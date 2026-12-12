@@ -47,6 +47,59 @@ int32_t range_coordinate(int32_t value, int32_t size, bool wrap) {
     return value < 0 ? remainder + size : remainder;
 }
 
+PlotCoord translate(PlotCoord origin, int32_t dq, int32_t dr) {
+    const auto q = add(subtract(origin.x, row_offset(origin.y)), dq);
+    const auto r = add(origin.y, dr);
+    return {add(q, row_offset(r)), r};
+}
+
+constexpr std::array offsets{
+    PlotCoord{0, 1}, PlotCoord{1, 0}, PlotCoord{1, -1},
+    PlotCoord{0, -1}, PlotCoord{-1, 0}, PlotCoord{-1, 1},
+};
+
+PlotCoord step(PlotCoord origin, int32_t direction) {
+    if (direction < -1 || direction >= static_cast<int32_t>(offsets.size())) {
+        throw std::invalid_argument("Geometry direction must be -1 or in [0, 5]");
+    }
+    if (direction == -1) {
+        return origin;
+    }
+    const auto delta = offsets[direction];
+    return translate(origin, delta.x, delta.y);
+}
+
+void visit_ring(const Map& map, PlotCoord center, uint32_t radius, bool clockwise,
+                const Map::Visitor& visit) {
+    if (radius == 0) {
+        if (const auto* plot = map.GetPlot(center)) {
+            visit(plot);
+        }
+        return;
+    }
+
+    // Host translation tables expressed as indices into the axial direction table.
+    constexpr std::array regular_order{0, 4, 2, 3, 1, 5};
+    constexpr std::array clockwise_order{0, 5, 4, 3, 2, 1};
+    constexpr std::array regular_steps{1, 2, 0, 4, 5, 3};
+    constexpr std::array clockwise_steps{2, 3, 4, 5, 0, 1};
+    const auto& order = clockwise ? clockwise_order : regular_order;
+    const auto& steps = clockwise ? clockwise_steps : regular_steps;
+    for (std::size_t i = 0; i < order.size(); ++i) {
+        const auto corner = offsets[order[i]];
+        const auto along = offsets[order[steps[i]]];
+        auto dq = std::bit_cast<int32_t>(radius * static_cast<uint32_t>(corner.x));
+        auto dr = std::bit_cast<int32_t>(radius * static_cast<uint32_t>(corner.y));
+        for (uint32_t j = 0; j < radius; ++j) {
+            if (const auto* plot = map.GetPlot(translate(center, dq, dr))) {
+                visit(plot);
+            }
+            dq = add(dq, along.x);
+            dr = add(dr, along.y);
+        }
+    }
+}
+
 int32_t read_integer(std::istream& input) {
     std::string token;
     if (!(input >> token)) {
@@ -122,24 +175,12 @@ int32_t Map::GetPlotDistance(
 PlotCoord Map::GetAdjacentPlotCoord(
     int32_t x, int32_t y, int32_t direction, int32_t width, int32_t height,
     bool wrap_x, bool wrap_y) {
-    constexpr std::array offsets{
-        PlotCoord{0, 1}, PlotCoord{1, 0}, PlotCoord{1, -1},
-        PlotCoord{0, -1}, PlotCoord{-1, 0}, PlotCoord{-1, 1},
-    };
-    if (direction < -1 || direction >= static_cast<int32_t>(offsets.size())) {
-        throw std::invalid_argument("Geometry direction must be -1 or in [0, 5]");
-    }
     if (width <= 0 || height <= 0) {
         throw std::invalid_argument("Geometry dimensions must be positive");
     }
-    if (direction != -1) {
-        const auto delta = offsets[direction];
-        const auto q = add(subtract(x, row_offset(y)), delta.x);
-        y = add(y, delta.y);
-        x = add(q, row_offset(y));
-    }
-    const auto ranged_x = range_coordinate(x, width, wrap_x);
-    const auto ranged_y = range_coordinate(y, height, wrap_y);
+    const auto next = step({x, y}, direction);
+    const auto ranged_x = range_coordinate(next.x, width, wrap_x);
+    const auto ranged_y = range_coordinate(next.y, height, wrap_y);
     if (ranged_x < 0 || ranged_y < 0 || ranged_x >= width || ranged_y >= height) {
         return invalid_plot;
     }
@@ -150,6 +191,166 @@ PlotCoord Map::GetAdjacentPlotCoord(
     PlotCoord origin, int32_t direction, int32_t width, int32_t height,
     bool wrap_x, bool wrap_y) {
     return GetAdjacentPlotCoord(origin.x, origin.y, direction, width, height, wrap_x, wrap_y);
+}
+
+Map::Map(int32_t width, int32_t height, bool wrap_x, bool wrap_y)
+    : width_(width), height_(height), wrap_x_(wrap_x), wrap_y_(wrap_y) {
+    const auto count = static_cast<std::int64_t>(width) * height;
+    if (width <= 0 || height <= 0 || count > std::numeric_limits<int32_t>::max()) {
+        throw std::invalid_argument("Map dimensions must yield a positive signed plot count");
+    }
+    plots_.reserve(count);
+    for (int32_t index = 0; index < count; ++index) {
+        plots_.push_back({index, GetPlotXY(index)});
+    }
+}
+
+uint32_t Map::GetPlotCount() const {
+    return static_cast<uint32_t>(plots_.size());
+}
+
+bool Map::IsPlot(uint32_t index) const {
+    return index < GetPlotCount();
+}
+
+bool Map::IsPlot(int32_t x, int32_t y) const {
+    return x >= 0 && x < width_ && y >= 0 && y < height_;
+}
+
+bool Map::IsPlot(PlotCoord coord) const {
+    return IsPlot(coord.x, coord.y);
+}
+
+int32_t Map::GetPlotIndex(int32_t x, int32_t y) const {
+    return std::bit_cast<int32_t>(static_cast<uint32_t>(y) * static_cast<uint32_t>(width_) +
+                                  static_cast<uint32_t>(x));
+}
+
+int32_t Map::GetPlotIndex(PlotCoord coord) const {
+    return GetPlotIndex(coord.x, coord.y);
+}
+
+PlotCoord Map::GetPlotXY(int32_t index) const {
+    return {index % width_, index / width_};
+}
+
+const Map::Plot* Map::GetPlot(int32_t index) const {
+    return IsPlot(static_cast<uint32_t>(index)) ? &plots_[index] : nullptr;
+}
+
+const Map::Plot* Map::GetPlot(int32_t x, int32_t y) const {
+    if (x == invalid_plot.x || y == invalid_plot.y) {
+        return nullptr;
+    }
+    x = range_coordinate(x, width_, wrap_x_);
+    y = range_coordinate(y, height_, wrap_y_);
+    return IsPlot(x, y) ? &plots_[GetPlotIndex(x, y)] : nullptr;
+}
+
+const Map::Plot* Map::GetPlot(PlotCoord coord) const {
+    return GetPlot(coord.x, coord.y);
+}
+
+const Map::Plot* Map::GetPlotAtHex(int32_t q, int32_t r) const {
+    return GetPlot(add(q, row_offset(r)), r);
+}
+
+const Map::Plot* Map::GetPlotFromDelta(PlotCoord origin, int32_t dq, int32_t dr) const {
+    return GetPlot(translate(origin, dq, dr));
+}
+
+const Map::Plot* Map::GetPlotFromDeltaWithRangeCheck(
+    PlotCoord origin, int32_t dq, int32_t dr, int32_t range) const {
+    return Hexspace::Distance(dq, dr) > range ? nullptr : GetPlotFromDelta(origin, dq, dr);
+}
+
+int32_t Map::GetPlotIndexFromDelta(PlotCoord origin, int32_t dq, int32_t dr) const {
+    const auto coord = translate(origin, dq, dr);
+    return IsPlot(coord) ? GetPlotIndex(coord) : -1;
+}
+
+int32_t Map::GetPlotIndexFromDeltaWithRangeCheck(
+    PlotCoord origin, int32_t dq, int32_t dr, int32_t range) const {
+    return Hexspace::Distance(dq, dr) > range ? -1 : GetPlotIndexFromDelta(origin, dq, dr);
+}
+
+const Map::Plot* Map::GetAdjacentPlot(int32_t x, int32_t y, int32_t direction) const {
+    return GetPlot(step({x, y}, direction));
+}
+
+const Map::Plot* Map::GetAdjacentPlot(PlotCoord origin, int32_t direction) const {
+    return GetAdjacentPlot(origin.x, origin.y, direction);
+}
+
+PlotCoord Map::GetAdjacentPlotLocation(PlotCoord origin, int32_t direction) const {
+    if (direction == -1) {
+        return origin;
+    }
+    const auto next = step(origin, direction);
+    return {range_coordinate(next.x, width_, wrap_x_), range_coordinate(next.y, height_, wrap_y_)};
+}
+
+int32_t Map::GetAdjacentPlotIndex(int32_t index, int32_t direction) const {
+    return direction == -1 ? index : GetPlotIndex(GetAdjacentPlotLocation(GetPlotXY(index), direction));
+}
+
+int32_t Map::WrapCoordDifference(int32_t delta, uint32_t size, bool wrap) {
+    const auto half = static_cast<int32_t>(size / 2);
+    if (wrap && delta > half) {
+        return std::bit_cast<int32_t>(static_cast<uint32_t>(delta) - size);
+    }
+    if (wrap && delta < -half) {
+        return std::bit_cast<int32_t>(static_cast<uint32_t>(delta) + size);
+    }
+    return delta;
+}
+
+PlotCoord Map::GetPlotDelta(
+    PlotCoord first, PlotCoord second, int32_t width, int32_t /*height*/, bool wrap_x, bool /*wrap_y*/) {
+    const auto dx = WrapCoordDifference(subtract(second.x, first.x), width, wrap_x);
+    const auto q1 = subtract(first.x, row_offset(first.y));
+    const auto q2 = subtract(add(first.x, dx), row_offset(second.y));
+    return {WrapCoordDifference(subtract(q1, q2), width, wrap_x), subtract(first.y, second.y)};
+}
+
+int32_t Map::GetDirectionToPlot(int32_t x1, int32_t y1, int32_t x2, int32_t y2) const {
+    const auto q1 = subtract(x1, row_offset(y1));
+    const auto q2 = subtract(x2, row_offset(y2));
+    const auto dq = WrapCoordDifference(subtract(q2, q1), width_, wrap_x_);
+    if (y2 > y1) {
+        return dq < 0 ? 5 : 0;
+    }
+    if (y2 < y1) {
+        return dq > 0 ? 2 : 3;
+    }
+    return dq > 0 ? 1 : (dq < 0 ? 4 : -1);
+}
+
+int32_t Map::GetDirectionToPlot(PlotCoord first, PlotCoord second) const {
+    return GetDirectionToPlot(first.x, first.y, second.x, second.y);
+}
+
+int32_t Map::GetDirectionToPlot(int32_t first, int32_t second) const {
+    return GetDirectionToPlot(GetPlotXY(first), GetPlotXY(second));
+}
+
+int32_t Map::GetPlotDistance(int32_t first, int32_t second) const {
+    return GetPlotDistance(GetPlotXY(first), GetPlotXY(second), width_, height_, wrap_x_, wrap_y_);
+}
+
+void Map::IterateNeighbors(int32_t x, int32_t y, uint32_t radius, Visitor visit) const {
+    visit_ring(*this, {x, y}, 0, false, visit);
+    for (uint32_t r = 0; r < radius; ++r) {
+        visit_ring(*this, {x, y}, r + 1, false, visit);
+    }
+}
+
+void Map::IterateRing(int32_t x, int32_t y, uint32_t radius, Visitor visit) const {
+    visit_ring(*this, {x, y}, radius, false, visit);
+}
+
+void Map::IterateRingClockwise(int32_t x, int32_t y, uint32_t radius, Visitor visit) const {
+    visit_ring(*this, {x, y}, radius, true, visit);
 }
 
 void geometry_command(std::istream& input, std::ostream& output) {
