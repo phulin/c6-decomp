@@ -94,6 +94,7 @@ cpp_checks!(research_init);
 cpp_checks!(production);
 cpp_checks!(training);
 cpp_checks!(movement);
+cpp_checks!(formation_commands);
 cpp_checks!(improvement_capture);
 cpp_checks!(improvement_entry);
 cpp_checks!(treasury);

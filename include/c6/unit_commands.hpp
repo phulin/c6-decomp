@@ -32,6 +32,7 @@ inline constexpr auto command_started = static_cast<skip_turn::EventType>(0xfc7d
 struct Values {
     std::map<Hash, Int> scalars{};
     std::map<Hash, std::vector<Int>> arrays{};
+    std::map<Hash, std::vector<NotificationTarget>> components{};
 };
 
 struct Parameters {
