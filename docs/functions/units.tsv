@@ -111,7 +111,7 @@ rva	implementation	test	status	limits
 0x2a0c9e0	c6::Processor::BeginPhase	tests/turn.cpp test_phase_activation	implemented	Host receives previous segment and current phase.
 0x2a0ca90	c6::Processor::EndPhase	tests/turn.cpp test_phase_reports	implemented	Phase signal and separate report.
 0x2a0cae0	c6::Processor::DoAutomation	tests/turn.cpp test_phase_progression	implemented	Live unit managers or host automation.
-0x2a0cb70	c6::Processor::Update	tests/turn.cpp test_handoffs	partial	Fixed roster. Host supplies AI jobs and completions. No full network or automation loop.
+0x2a0cb70	c6::Processor::Update	tests/turn.cpp test_handoffs, test_autoplay_update	partial	Fixed roster. Host supplies AI jobs and completions. No full network or automation loop.
 0x2a0d4a0	c6::Processor::NeedsUpdate	tests/turn.cpp test_phase_reports	implemented	-
 0x2a0d4b0	c6::Processor::SetNeedsUpdate	tests/turn.cpp test_phase_reports	implemented	-
 0x2a0d4c0	c6::Processor::NeedsTurnAdvance	tests/turn.cpp test_completion_delivery	implemented	-

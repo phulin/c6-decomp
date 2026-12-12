@@ -19,6 +19,8 @@
 #include "c6/fortify.hpp"
 #include "c6/heroes.hpp"
 #include "c6/upkeep.hpp"
+#include "c6/power.hpp"
+#include "c6/city_yield.hpp"
 #include "c6/trade.hpp"
 #include "c6/unit_activation.hpp"
 #include "c6/production.hpp"
@@ -1837,6 +1839,40 @@ void test_era_quest_trade() {
           "next world turn archives the quest without another draw");
 }
 
+void test_power_upkeep() {
+    using namespace c6;
+    research::GameTechs science;
+    research::PlayerTechs techs{science};
+    civics::GameCulture civic_rules;
+    civics::PlayerCulture culture{civic_rules};
+    Treasury treasury{0};
+    influence::PlayerInfluence influence;
+    PlayerResources stock{Economic{100}, {ResourceConsumption{true, 0, 2, 50}}};
+    PlayerUpkeep upkeep{science, techs, treasury, civic_rules, culture, influence, stock};
+    ResourceClimate climate;
+    climate.definitions[0] = {4, 3};
+    CityPower city{.required_q8=256, .required_from_modifiers_q8=256};
+    CityBuildings buildings{{{0}}};
+    CityBuildQueue queue;
+    PowerRules rules;
+    PowerCity cities[]{{{0, 7}, 0, city, {buildings, queue, rules}}};
+    PowerPlant plants[]{{0, 0, 0}};
+    Map map{6, 4, false, false};
+    PowerNetwork power{0, climate, cities, plants, &map};
+    RegionalDistrict district;
+    power.district = [&](int) { return &district; };
+    upkeep.power = &power;
+    BuildingResourceCost cost{0, 1, true};
+    upkeep.building_costs = {&cost, 1};
+    stock.Stock()[0].amounts[0] = 2;
+    Activation host;
+    host.manager.upkeep = &upkeep;
+    host.manager.DoTurnActivate(true);
+    check(city.GetTemporaryPower() == 256 && stock.GetPowerResourceDemandPerTurn(0) == 256 &&
+          !stock.GetResourceAmount(0, ResourceOwnership::Owned) && climate.consumed.size() == 1 &&
+          climate.consumed.front().amount_q8 == 512, "maintenance and power share stock and emissions");
+}
+
 void test_managed_upkeep() {
     using namespace c6;
     using Kind = ResourceOwnership;
@@ -2909,6 +2945,22 @@ void test_end_broadcast() {
     check(g.ai_turn_time == 1 && g.outbox.size() == 1, "invalid timing reset or broadcast");
 }
 
+void test_autoplay_update() {
+    Fixture f;
+    auto& s = f.state;
+    s.local_player = 0;
+    s.autoplay.SetActive(true);
+    s.autoplay.SetTurns(1);
+    s.autoplay.SetObserveAsPlayer(1);
+    s.Update(f);
+    check(s.players[0].human && s.players[0].active && s.autoplay.pending_change,
+          "new turn checks autoplay before activating the local player");
+    s.Update(f);
+    check(s.autoplay.active && !s.players[0].human && s.players[0].ai_updates > 0 &&
+          s.local_player == -1 && s.local_observer == 1 && !s.NeedsUpdate(),
+          "autoplay switches to AI before selecting players to update");
+}
+
 void test_autoplay_end() {
     Fixture f;
     auto& a = f.state.autoplay;
@@ -3052,6 +3104,7 @@ int main(int argc, char** argv) {
         test_unit_waking();
         test_ai_scheduler();
         test_era_quest_trade();
+        test_power_upkeep();
         test_managed_upkeep();
         test_unit_automation();
         test_unit_and_trade_upkeep();
@@ -3073,6 +3126,7 @@ int main(int argc, char** argv) {
         test_phase_progression();
         test_phase_reports();
         test_end_broadcast();
+        test_autoplay_update();
         test_autoplay_end();
         test_rejections_and_direct_end();
     } catch (const std::exception& error) {

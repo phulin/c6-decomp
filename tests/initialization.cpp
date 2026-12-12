@@ -135,6 +135,37 @@ void test_calendar() {
     expect(c.CalculateMaxTurn() == 500, "signed wrapped total");
 }
 
+void test_post_initialize() {
+    Fixture f;
+    auto& state = f.turn;
+    auto& g = f.game;
+    auto& a = state.autoplay;
+    auto& slot = f.config.slots[1];
+    slot.SetAsAI();
+    expect(slot.status == 1 && !slot.IsHuman(), "AI status");
+    slot.SetAsHuman();
+    state.players[1].valid = state.players[1].alive = state.players[1].human = true;
+    g.SetLocalPlayer(1);
+    g.InitializeAutoplay();
+    const auto original = state;
+    g.PostInitialize(false);
+    expect(state == original && f.calls.empty(), "new game has no pending autoplay change");
+    a.SetActive(true);
+    g.game_attached = false;
+    g.ContextPostInitialize(false, {});
+    expect(a.pending_change && !a.active, "detached game");
+    g.game_attached = true;
+    a.SetObserveAsPlayer(5);
+    a.SetReturnAsPlayer(1);
+    g.GamePostInitialize(true, {});
+    expect(a.active && !slot.IsHuman() && g.local_observer == 5 && g.autoplay_resume_as == 1,
+           "post init uses shared slot and observer");
+    a.SetActive(false);
+    g.PostInitialize(false);
+    expect(!a.active && slot.IsHuman() && state.local_player == 1 && g.local_observer == 1,
+           "restore local player");
+}
+
 void test_processor() {
     Fixture f;
     auto& g = f.game;
@@ -591,6 +622,7 @@ void test_new_game() {
 int main() {
     try {
         test_calendar();
+        test_post_initialize();
         test_processor();
         test_game_setup();
         test_slots();

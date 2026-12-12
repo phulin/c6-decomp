@@ -65,8 +65,8 @@ At `0x2a55010` the phase time limit uses independent maxima for city and
 unit counts across living human majors. A strategic blocker from the
 three queried types adds 30 once. Missing segment data allows all commands
 and yields a zero time limit. Bound notification managers supply these predicates. Unbound players use TurnEffects.
-Timer expiration, autoplay state application, player revival and asynchronous
-job execution are outside scope.
+Player activation runs [power conversion](power.md) during resource maintenance
+when the power manager is bound. Timer expiration and asynchronous jobs remain external.
 
 At `0x2a0bef0` each human at war with other humans loses simultaneous
 eligibility in dynamic mode. Each phase begins with simultaneous activations
@@ -485,8 +485,8 @@ then clears the phase, reports `0x66ade3b3`, signals the ending turn and
 runs `Autoplay::EndTurn` at `0x2824910`. Active autoplay decrements a
 nonnegative count, requests a stop on expiration and tests the
 `AutoPlayEndTurn` script even on expiration. The end signal flag is set
-also for inactive autoplay. Applying a pending state change and restoring
-control are outside this scheduler.
+also for inactive autoplay. The next valid update checks [pending changes](autoplay.md)
+and consumes the signal. Rejected updates preserve it.
 
 The new paths have direct synthetic tests. The archived comparison keeps
 its external player policies and does not verify these gameplay changes,

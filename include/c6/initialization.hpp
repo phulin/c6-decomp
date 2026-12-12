@@ -27,6 +27,8 @@ struct Slot {
     bool alive = false;
     PlotCoord position = invalid;
 
+    void SetAsAI() noexcept;
+    void SetAsHuman() noexcept;
     [[nodiscard]] bool IsParticipant() const noexcept;
     [[nodiscard]] bool IsHuman() const noexcept;
     [[nodiscard]] bool IsMajor() const noexcept;
@@ -175,9 +177,9 @@ struct Initializer {
     bool initialized = false, initializing = false;
     std::uint32_t game_state_locks = 0;
     Id max_turns = 0;
-    Id autoplay_resume_as = -1;
+    Id& autoplay_resume_as = processor.autoplay.resume_as;
     bool manager_initialized = false;
-    Id local_observer = -1;
+    Id& local_observer = processor.local_observer;
     std::array<Player, 64> players{};
     // Native lists traverse allocation slots, which can differ from player IDs.
     std::vector<Id> allocation{};
@@ -196,6 +198,9 @@ struct Initializer {
     void InitializePlayerProcessor();
     void InitializePhaseProcessor();
     void InitializeAutoplay();
+    void PostInitialize(bool loaded, const AutoplayEffects& hooks = {});
+    void ContextPostInitialize(bool loaded, const AutoplayEffects& hooks);
+    void GamePostInitialize(bool loaded, AutoplayEffects hooks);
     void InitializeProcessor();
     void InitializeBaseComponents();
     void InitializeComponents();

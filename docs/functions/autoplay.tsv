@@ -1,0 +1,20 @@
+rva	implementation	test	status	limits
+0x28ebd80	c6::initialization::Slot::SetAsHuman	tests/initialization.cpp test_post_initialize	implemented	Ordinary player slots.
+0x28ebd90	c6::initialization::Slot::SetAsAI	tests/initialization.cpp test_post_initialize	implemented	Ordinary player slots.
+0x2c7d0c0	c6::initialization::Initializer::PostInitialize	tests/initialization.cpp test_post_initialize	implemented	Attached game and supplied configuration.
+0x290cd80	c6::initialization::Initializer::ContextPostInitialize	tests/initialization.cpp test_post_initialize	implemented	Attached game and supplied configuration.
+0x2661e30	c6::initialization::Initializer::GamePostInitialize	tests/initialization.cpp test_post_initialize	implemented	Attached game and supplied configuration.
+0x2a0d490	c6::Processor::PostInitialize	tests/autoplay.cpp post_initialize	implemented	Normal roster. Reports and visibility use hooks.
+0x2824c20	c6::Autoplay::OnPostGameInitialize	tests/autoplay.cpp post_initialize	implemented	Script and visibility hooks supplied.
+0x2824820	c6::Autoplay::SetTurns	tests/autoplay.cpp transitions	implemented	Script and visibility hooks supplied.
+0x2824860	c6::Autoplay::SetReturnAsPlayer	tests/autoplay.cpp transitions	implemented	Script and visibility hooks supplied.
+0x2824870	c6::Autoplay::SetObserveAsPlayer	tests/autoplay.cpp transitions	implemented	Script and visibility hooks supplied.
+0x2b5caa0	c6::Processor::PlayerTypeChanged	tests/autoplay.cpp control	implemented	Normal roster. Reports and visibility use hooks.
+0x2b52a60	c6::Processor::SetAsHuman	tests/autoplay.cpp control	implemented	Normal roster. Reports and visibility use hooks.
+0x2b52af0	c6::Processor::SetAsAI	tests/autoplay.cpp control	implemented	Normal roster. Reports and visibility use hooks.
+0x2b52c30	c6::Processor::SetLocalObserverTo	tests/autoplay.cpp control	implemented	Normal roster. Reports and visibility use hooks.
+0x2b52c60	c6::Processor::SetLocalPlayerToObserver	tests/autoplay.cpp control	implemented	Normal roster. Reports and visibility use hooks.
+0x2b52c80	c6::Processor::SetLocalPlayerTo	tests/autoplay.cpp control	implemented	Normal roster. Reports and visibility use hooks.
+0x2b52ca0	c6::Processor::SetLocalPlayerAndObserver	tests/autoplay.cpp control	implemented	Normal roster. Reports and visibility use hooks.
+0x2824a30	c6::Autoplay::CheckStateChange	tests/autoplay.cpp transitions	implemented	Script and visibility hooks supplied.
+0x28249b0	c6::Autoplay::Update	tests/autoplay.cpp transitions	implemented	Script and visibility hooks supplied.

@@ -501,12 +501,24 @@ struct TurnNotifications {
     NotificationUpdate update{};
 };
 
+namespace initialization { struct Configuration; }
+class Processor;
+
+struct AutoplayEffects {
+    initialization::Configuration* config = nullptr;
+    std::function<void(std::int32_t)> control_changed{}, local_changed{}, swap_visibility{};
+    std::function<void()> restore_visibility{};
+    std::function<void(bool)> script{};
+    bool visibility_messages_disabled = false;
+};
+
 // Required dependencies for the sequential hotseat path. The caller owns the
 // world, policies and message queue. No default upkeep or NPC policy is assumed.
 class TurnEffects {
 public:
     // If bound, the processor runs XP2 upkeep before the BeginWorldTurn signal.
     WorldTurnManager* world = nullptr;
+    AutoplayEffects autoplay_effects{};
     diplomacy::Manager* diplomacy = nullptr;
     // For bound slots, use the manager instead of the five player turn hooks.
     std::array<PlayerTurnManager*, 64> managers{};
@@ -575,6 +587,14 @@ struct Autoplay {
     bool end_turn_signaled = false;
     std::int32_t turns = 0;
 
+    std::int32_t resume_as = -1, observe_as = -1;
+
+    void SetTurns(std::int32_t value) noexcept;
+    void SetReturnAsPlayer(std::int32_t id) noexcept;
+    void SetObserveAsPlayer(std::int32_t id) noexcept;
+    void CheckStateChange(Processor&, const AutoplayEffects&);
+    void Update(Processor&, const AutoplayEffects&);
+    void OnPostGameInitialize(bool loaded, Processor&, const AutoplayEffects&);
     void SetActive(bool value) noexcept;
     void EndTurn(TurnEffects& effects);
     bool operator==(const Autoplay&) const = default;
@@ -623,7 +643,7 @@ public:
     std::uint32_t last_valid_phase = 0xffffffffu;
     std::int32_t phase_time_limit = 0;
     bool network_multiplayer = false;
-    std::int32_t local_player = -1;
+    std::int32_t local_player = -1, local_observer = -1;
     bool new_game = true;
     bool turn_complete = false;
     bool advance_turn = false;
@@ -632,6 +652,16 @@ public:
     std::uint32_t active_count = 0;
     bool hotseat = true;
     Autoplay autoplay{};
+
+    void PostInitialize(bool loaded, const AutoplayEffects&);
+    void PlayerTypeChanged(std::int32_t player);
+    void SetAsHuman(std::int32_t player, const AutoplayEffects&);
+    void SetAsAI(std::int32_t player, const AutoplayEffects&);
+    bool SetLocalPlayerAndObserver(std::int32_t player, std::int32_t observer, bool control,
+                                   const AutoplayEffects&);
+    bool SetLocalObserverTo(std::int32_t observer, const AutoplayEffects&);
+    bool SetLocalPlayerTo(std::int32_t player, const AutoplayEffects&);
+    bool SetLocalPlayerToObserver(const AutoplayEffects&);
 
     static bool IsNewTurn(bool new_game, bool turn_complete, bool advance_turn) noexcept;
     [[nodiscard]] bool IsNewTurn() const noexcept;
@@ -696,6 +726,7 @@ public:
     bool operator==(const Processor&) const = default;
 
 private:
+    friend struct Autoplay;
     PlayerDecisions CurrentDecisions(std::int32_t id, const TurnNotifications& binding) const;
     void SyncDiplomacy(TurnEffects& effects) const;
     void ValidateRoster() const;

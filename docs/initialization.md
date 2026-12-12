@@ -3,7 +3,7 @@
 The [function records](functions/initialization.tsv) link 57 addresses to direct
 tests. Seven are partial. This is the script-map path starting at
 `Game::Initializer::InitializeNewGame` (0x29f6380). The caller supplies the
-configuration and manager dependencies. PostInitialize and subsequent updates
+configuration and manager dependencies. [PostInitialize](autoplay.md) and subsequent updates
 are separate calls.
 
 ## Running the model

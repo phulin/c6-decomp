@@ -335,8 +335,8 @@ void PlayerTurnManager::DoTurnActivate(bool first) {
 
         if (!IsBarbarian()) {
             if (upkeep) {
-                upkeep->resources.PayResourceMaintenanceCosts(upkeep->building_costs,
-                                                              upkeep->resource_effects);
+                upkeep->resources.DoTurnResourceMaintenance(upkeep->building_costs,
+                    upkeep->resource_effects, upkeep->power);
             } else {
                 effects.Run(resource_maintenance);
             }
@@ -1587,6 +1587,7 @@ void Processor::BeginTurn(TurnEffects& effects, bool from_update) {
     }
 
     if (from_update) {
+        autoplay.Update(*this, effects.autoplay_effects);
         SetNeedsUpdate(false);
     }
     active_count = 0;
@@ -1956,6 +1957,7 @@ void Processor::Update(TurnEffects& effects) {
             !active_count || active_count != std::ranges::count(players, true, &PlayerTurn::active)) {
             throw std::invalid_argument("inconsistent active roster or turn phase");
         }
+        autoplay.Update(*this, effects.autoplay_effects);
         SetNeedsUpdate(false);
     }
 

@@ -10,7 +10,7 @@ rva	implementation	test	status	limits
 0x26a7710	c6::world::Quests::DoTurn	tests/turn.cpp test_world_quests	implemented	Calls finished quest cleanup
 0x26a7720	c6::world::Quests::CleanupFinishedQuests	tests/turn.cpp test_world_quests	implemented	Archives state 2 and discards state 3
 0x2824880	c6::Autoplay::SetActive	tests/turn.cpp test_autoplay_end	implemented	Queues a pending state change. Platform logging excluded.
-0x2824910	c6::Autoplay::EndTurn	tests/turn.cpp test_autoplay_end	implemented	AutoPlayEndTurn script result supplied. Later application of changes is external.
+0x2824910	c6::Autoplay::EndTurn	tests/turn.cpp test_autoplay_end	implemented	AutoPlayEndTurn script result supplied. Pending transitions run on post-initialization or a valid update.
 0x29a8670	c6::WorldTurnManager::FalloutDoTurn	tests/turn.cpp test_world_dispatch, test_bound_fallout	implemented	Bound plot timers and reactor ages or external callbacks
 0x29cf480	c6::WorldTurnManager::GreatPeopleDoTurn	tests/turn.cpp test_world_dispatch	implemented	Timeline, guarantees and claims callbacks supplied
 0x2a0f470	c6::world::RandomEvents::DoTurn	tests/turn.cpp test_random_events, test_bound_sea_level	implemented	Resolved capability and parameters, supplied continuation, logging and notification
