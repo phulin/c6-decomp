@@ -2,6 +2,8 @@
 
 #include "c6/builder.hpp"
 
+namespace c6 { struct ClanEntry; }
+namespace c6::village { struct GoodyHut; }
 namespace c6::stats { struct Stats; }
 
 namespace c6::improvement_entry {
@@ -24,6 +26,8 @@ struct Rules {
     combat::HealthEffects& health;
     std::array<stats::Stats*, 64> stats{};
     bool clans_active = false;
+    ClanEntry* clans = nullptr;
+    std::array<village::GoodyHut*, 64> villages{};
     std::function<void(const Plot&, Hash)> visibility_report{};
     std::function<void(const TurnUnit&, Id owner, Id damage)> damage_signal{};
     std::function<void(StartingUnit&, const Plot&)> enter_camp{};

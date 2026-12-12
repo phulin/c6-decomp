@@ -18,5 +18,5 @@ rva	implementation	test	status	limits
 0x2bebd00	c6::improvement_entry::Rules::HandleImprovementVisUpdates	tests/improvement_entry.cpp movement_damage	implemented	Live owner, war and property inputs. External effect subscribers.
 0x2bebfa0	c6::improvement_entry::Rules::ApplyDamageAt	tests/improvement_entry.cpp movement_damage	implemented	Live owner, war and property inputs. External effect subscribers.
 0x2beb550	c6::improvement_entry::Rules::UnitTakeMovementDamage	tests/improvement_entry.cpp movement_damage	implemented	Live owner, war and property inputs. External effect subscribers.
-0x2bea9e0	c6::improvement_entry::Rules::UnitActivateImprovement	tests/improvement_entry.cpp activation, owner_and_placement	implemented	Supplied village and clan handlers. Optional stats. Localized reports omitted.
+0x2bea9e0	c6::improvement_entry::Rules::UnitActivateImprovement	tests/improvement_entry.cpp activation, owner_and_placement, live_entry, annex	implemented	Live village and clan handlers or host callbacks. Optional stats. Localized reports omitted.
 0x2bea990	c6::improvement_entry::Rules::UnitMoved	tests/improvement_entry.cpp owner_and_placement	implemented	Live roster, activation and damage.

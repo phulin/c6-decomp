@@ -1,6 +1,8 @@
 #include "c6/visibility.hpp"
 #include "c6/improvement_entry.hpp"
+#include "c6/clan_entry.hpp"
 #include "c6/stats.hpp"
+#include "c6/village.hpp"
 #include "construction_fixture.hpp"
 
 #include <iostream>
@@ -244,6 +246,56 @@ void owner_and_placement() {
           "zero gold skips faith and healing, placement applies neighboring damage");
 }
 
+void live_entry() {
+    Fixture f;
+    auto& def = f.builder.definitions[1];
+    def.camp = true;
+    f.place(f.p, 1, 2);
+    f.rules.clans_active = true;
+    ClanEntry clan{f.map};
+    f.rules.clans = &clan;
+    std::string events;
+    clan.entered = [&](TurnUnit& actor) {
+        check(&actor.health == &f.unit->health && actor.location == f.p->location, "clan actor");
+        events += 'e';
+    };
+    clan.report = [&](Hash event, TurnUnit&) {
+        check(event == 0xa06c349e, "camp report");
+        events += 'r';
+    };
+    check(f.grants.Set(*f.unit, f.p->location, false) && events == "er" &&
+          f.plot.improvement == 1, "live clan entry leaves camp intact");
+
+    f.rules.clans_active = false;
+    def.camp = false;
+    def.remove_on_entry = true;
+    f.player.modified_goody[1] = 2;
+    f.defs.improvements[2].goody = true;
+    village::GoodyHut hut{f.grants};
+    hut.types = {{.weight=1, .improvement=2, .subtypes={{.index=3, .weight=1}}}};
+    hut.plots = &f.yields;
+    hut.Initialize(0);
+    f.rules.villages[0] = &hut;
+    hut.complete_movement = [&](auto& unit) {
+        check(&unit == f.unit && f.plot.improvement == 1, "complete while on village");
+        events += 'm';
+    };
+    hut.unit_triggered = [&](auto& unit, const auto& row) {
+        check(&unit == f.unit && row.index == 3, "unit reward");
+        events += 'u';
+    };
+    hut.plot_triggered = [&](const auto& site, const auto& row) {
+        check(site.owner == 0 && site.city_id == 42 && row.index == 3, "city reward");
+        events += 'p';
+    };
+    f.rules.UnitMoved(*f.unit, {0, 0});
+    check(events == "ermu" && f.plot.improvement == -1 && hut.player_goodies.at(0) == 1,
+          "unit receives modified goody before cleanup");
+    f.place(f.p, 1, 0);
+    check(f.rules.UnitActivateImprovement(nullptr, f.p) && events == "ermup" &&
+          f.plot.improvement == -1 && hut.player_goodies.at(0) == 2, "owner shares player's goody history");
+}
+
 void live_sight() {
     Fixture f;
     f.game.allocation = f.game.lists.ever_alive = f.game.lists.alive;
@@ -319,6 +371,7 @@ int main() {
         movement_damage();
         activation();
         owner_and_placement();
+        live_entry();
         live_sight();
         annex();
     } catch (const std::exception& e) {

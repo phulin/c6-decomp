@@ -15,7 +15,10 @@ flag. Ordinary activation requires removal on entry. Trade route units and
 units tagged CLASS_RELIGIOUS_ALL cannot trigger it. With a null unit the
 owner can instead activate a plot, including camps without the removal flag.
 A goody or a goody replacement requires a major player. The village handler
-receives the modified improvement when present.
+receives the modified improvement when present. Bind `Rules::clans` to
+[clan entry](clan_entry.md) and `Rules::villages` by player to their
+[village rewards](village.md). The latter shares counters between unit
+and city activations. Either binding supersedes the corresponding callback.
 
 Dispersal adds the arithmetic right shift of the Q8 treasury modifier to the
 base gold. A zero sum skips the gold, faith and healing block. A unit scales

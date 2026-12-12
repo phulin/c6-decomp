@@ -1,7 +1,9 @@
 #include "c6/improvement_entry.hpp"
 
 #include "c6/npc.hpp"
+#include "c6/clan_entry.hpp"
 #include "c6/stats.hpp"
+#include "c6/village.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -176,8 +178,14 @@ bool Rules::UnitActivateImprovement(StartingUnit* unit, const Plot* plot) {
         return game.capability_manager ? Clans::IsActive(*game.capability_manager) : clans_active;
     };
     if (unit && type == camp && active()) {
-        if (!enter_camp) throw std::logic_error("missing clan entry handler");
-        enter_camp(*unit, *plot);
+        if (clans) {
+            TurnUnit actor{grants.State(owner).movement.units.at(unit->id), unit->health, unit->operations,
+                           {}, nullptr, unit->operations.location, unit->type, -1, game.IsHuman(owner)};
+            clans->OnUnitEnterBarbarianCamp(&actor, plot);
+        } else {
+            if (!enter_camp) throw std::logic_error("missing clan entry handler");
+            enter_camp(*unit, *plot);
+        }
         return true;
     }
     if (!definition.IsRemoveOnEntry() && (unit || type != camp)) return false;
@@ -194,8 +202,14 @@ bool Rules::UnitActivateImprovement(StartingUnit* unit, const Plot* plot) {
     }
     if (activated) activated(unit, *plot, type);
     if (goody()) {
-        if (!village) throw std::logic_error("missing village reward handler");
-        village(unit, *plot, modified == -1 ? type : modified);
+        const auto reward = modified == -1 ? type : modified;
+        if (auto* hut = villages.at(owner)) {
+            const village::Plot site{plot->location, tile.owner, tile.city_id};
+            hut->ApplyGoodyHut(unit, &site, reward);
+        } else {
+            if (!village) throw std::logic_error("missing village reward handler");
+            village(unit, *plot, reward);
+        }
     }
     const Id bonus = player.treasury.GetGoldDispersalForImprovmenet(type) >> 8;
     Id gold = add(definition.GetDispersalGold(), bonus);
