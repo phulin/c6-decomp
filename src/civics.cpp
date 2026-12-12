@@ -1,6 +1,8 @@
 #include "c6/civics.hpp"
+#include "c6/policies.hpp"
 
 #include <algorithm>
+#include <bit>
 #include <stdexcept>
 #include <utility>
 
@@ -22,11 +24,17 @@ constexpr Int Scale(Int amount_q8, Int percent_q8) {
     return Wrap(Wide{amount_q8} * percent_q8 / Q8(100));
 }
 
+// Native whole-percent calculations wrap the multiply before signed division.
+constexpr Int WholePercent(Int amount, Wide percent) {
+    return Wrap(Wide{amount} * Wrap(percent)) / 100;
+}
+
 template<class T>
 bool Valid(const std::vector<T>& values, Int index) {
     return index >= 0 && static_cast<std::size_t>(index) < values.size();
 }
 
+// Linux XP2 RVA 0x2a81180 (partial, nonempty draw)
 template<class Grant>
 void Draw(std::vector<CivicId>& pool, Int count, Random& gameplay, Grant grant) {
     for (Int draw = 0; draw < count && !pool.empty(); ++draw) {
@@ -43,6 +51,7 @@ GameCulture::GameCulture(Int speed_percent) : economic_(speed_percent) {
     (void)economic_.AdjustForGameSpeed(0);
 }
 
+// Linux XP2 RVA 0x2978330
 const CivicNode* GameCulture::GetCivicNode(CivicId id) const {
     if (id == no_civic) {
         return nullptr;
@@ -54,11 +63,13 @@ const CivicNode* GameCulture::GetCivicNode(CivicId id) const {
     return match == nodes.end() ? nullptr : &*match;
 }
 
+// Linux XP2 RVA 0x2978310
 bool GameCulture::HasCivic(CivicId id) const {
     const auto* node = GetCivicNode(id);
     return node && node->active;
 }
 
+// Linux XP2 RVA 0x29783d0
 Int GameCulture::GetCivicCost(CivicId id, bool base_cost) const {
     const auto* node = GetCivicNode(id);
     if (!node || !Valid(definitions, id)) {
@@ -78,13 +89,17 @@ Int GameCulture::GetCivicCost(CivicId id, bool base_cost) const {
     return cost <= 0 ? 1 : cost >> 8;
 }
 
+// Linux XP2 RVA 0x2842cd0 (partial, resolved civic boost)
 Int GameCulture::GetBoostValue(const Boost& boost) const {
     return Scale(Q8(GetCivicCost(boost.civic)), Q8(boost.percent)) >> 8;
 }
 
+// Linux XP2 RVA 0x2a6f5e0 (partial, fresh player)
 PlayerCulture::PlayerCulture(const GameCulture& game)
     : acquired(game.definitions.size()), boost_triggered(game.definitions.size()),
-      progress_q8(game.definitions.size()) {}
+      progress_q8(game.definitions.size()) {
+    turns_until_dominant.fill(-1);
+}
 
 void PlayerCulture::CheckStorage(const GameCulture& game) const {
     const auto n = game.definitions.size();
@@ -118,22 +133,27 @@ bool PlayerCulture::GovernmentChangeConsidered() const {
     return government_change_considered;
 }
 
+// Linux XP2 RVA 0x2a73e70
 bool PlayerCulture::HasCivic(const GameCulture& game, CivicId id) const {
     return Valid(acquired, id) && game.HasCivic(id) && acquired[id];
 }
 
+// Linux XP2 RVA 0x2a76710
 bool PlayerCulture::HasBoostBeenTriggered(const GameCulture& game, CivicId id) const {
     return Valid(boost_triggered, id) && game.HasCivic(id) && boost_triggered[id];
 }
 
+// Linux XP2 RVA 0x2a73d20
 Int PlayerCulture::GetCulturalProgress(const GameCulture& game, CivicId id) const {
     return Valid(progress_q8, id) && game.HasCivic(id) ? progress_q8[id] : 0;
 }
 
+// Linux XP2 RVA 0x2a73d00
 Int PlayerCulture::GetCultureCost(const GameCulture& game, CivicId id) const {
     return game.GetCivicCost(id);
 }
 
+// Linux XP2 RVA 0x2a73c60
 Int PlayerCulture::GetTurnsLeft(const GameCulture& game, CivicId id, Int yield_q8) const {
     if (id == no_civic) {
         return -1;
@@ -142,6 +162,7 @@ Int PlayerCulture::GetTurnsLeft(const GameCulture& game, CivicId id, Int yield_q
     return research::ComputeTurnsLeft(GetCultureCost(game, id), progress, yield_q8);
 }
 
+// Linux XP2 RVA 0x2a73d90
 Int PlayerCulture::EstimateTurnsTo(const GameCulture& game, CivicId id, Int yield_q8) const {
     // XP2 sums every path in the prerequisite DAG, including common ancestors.
     std::vector<bool> visiting(game.definitions.size());
@@ -164,6 +185,7 @@ Int PlayerCulture::EstimateTurnsTo(const GameCulture& game, CivicId id, Int yiel
     return estimate(estimate, id);
 }
 
+// Linux XP2 RVA 0x2a77590
 Int PlayerCulture::GetNumCivicsCompleted(const GameCulture& game, bool repeats) const {
     Int count = repeats ? repeated : 0;
     for (std::size_t i = 0; i < game.definitions.size(); ++i) {
@@ -174,6 +196,7 @@ Int PlayerCulture::GetNumCivicsCompleted(const GameCulture& game, bool repeats) 
     return count;
 }
 
+// Linux XP2 RVA 0x2a77500
 Int PlayerCulture::GetPercentCompleteAllCivics(const GameCulture& game) const {
     const auto n = static_cast<Int>(game.definitions.size());
     const auto owned = std::ranges::count_if(game.iteration,
@@ -181,6 +204,7 @@ Int PlayerCulture::GetPercentCompleteAllCivics(const GameCulture& game) const {
     return n == 0 || owned > n ? 100 : Wrap(owned * 100) / n;
 }
 
+// Linux XP2 RVA 0x2a77ee0
 bool PlayerCulture::MoreCivics(const GameCulture& game) const {
     return std::ranges::any_of(game.iteration, [&](CivicId id) {
         return Valid(game.definitions, id)
@@ -188,6 +212,7 @@ bool PlayerCulture::MoreCivics(const GameCulture& game) const {
     });
 }
 
+// Linux XP2 RVA 0x2a773d0
 bool PlayerCulture::IsCivicRevealed(const GameCulture& game, CivicId id) const {
     if (!Valid(game.definitions, id)) {
         return false;
@@ -201,6 +226,7 @@ bool PlayerCulture::IsCivicRevealed(const GameCulture& game, CivicId id) const {
         || std::ranges::any_of(node->prerequisites, [&](CivicId p) { return HasCivic(game, p); }));
 }
 
+// Linux XP2 RVA 0x2a77300
 bool PlayerCulture::CanProgress(const GameCulture& game, CivicId id) const {
     const auto* node = game.GetCivicNode(id);
     return node && node->active && IsCivicRevealed(game, id)
@@ -208,14 +234,17 @@ bool PlayerCulture::CanProgress(const GameCulture& game, CivicId id) const {
         && std::ranges::all_of(node->prerequisites, [&](CivicId p) { return HasCivic(game, p); });
 }
 
+// Linux XP2 RVA 0x2a72420
 CivicId PlayerCulture::GetProgressingCivic() const {
     return queue.empty() ? no_civic : queue.front();
 }
 
+// Linux XP2 RVA 0x2a73c00
 bool PlayerCulture::IsProgressingCivic(CivicId id) const {
     return !queue.empty() && queue.front() == id;
 }
 
+// Linux XP2 RVA 0x2a73ed0
 void PlayerCulture::SetProgressingCivic(const GameCulture& game, CivicId id, InsertMode mode) {
     if (!Valid(game.definitions, id) || !game.HasCivic(id)) {
         return;
@@ -244,6 +273,7 @@ void PlayerCulture::SetProgressingCivic(const GameCulture& game, CivicId id, Ins
     }
 }
 
+// Linux XP2 RVA 0x2a74130
 void PlayerCulture::SetProgressingCivic(std::vector<CivicId> incoming, InsertMode mode) {
     if (incoming == queue) {
         return;
@@ -267,6 +297,7 @@ void PlayerCulture::SetProgressingCivic(std::vector<CivicId> incoming, InsertMod
     }
 }
 
+// Linux XP2 RVA 0x2a764b0
 void PlayerCulture::SetCivic(const GameCulture& game, CivicId id, bool value) {
     CheckStorage(game);
     if (!Valid(acquired, id)) {
@@ -280,7 +311,9 @@ void PlayerCulture::SetCivic(const GameCulture& game, CivicId id, bool value) {
     }
 }
 
-bool PlayerCulture::SetCulturalProgress(const GameCulture& game, CivicId id, Int value_q8) {
+// Linux XP2 RVA 0x2a76d90
+bool PlayerCulture::SetCulturalProgress(const GameCulture& game, CivicId id, Int value_q8,
+    const TourismWorld* tourism, const Observer& report) {
     CheckStorage(game);
     if (!Valid(progress_q8, id) || !game.HasCivic(id)) {
         return false;
@@ -293,15 +326,21 @@ bool PlayerCulture::SetCulturalProgress(const GameCulture& game, CivicId id, Int
         lifetime_culture_q8 = Wrap(Wide{lifetime_culture_q8} + gain);
         staycationers = game.culture_per_citizen > 0
             ? Wrap(Wide{lifetime_culture_q8 >> 8} / game.culture_per_citizen
-                - total_tourists_from_my_civ)
+                - (tourism ? GetTotalTouristsFromMyCiv(game, *tourism) : total_tourists_from_my_civ))
             : 0;
     }
     if (capped < cost) {
+        if (report) report(Report::progress_changed, id);
+        CheckGovernmentNotifications(report);
         return false;
     }
 
     SetCivic(game, id, true);
     progress_q8[id] = 0;
+    if (report) {
+        report(Report::completed, id);
+        report(Report::completed_notification, id);
+    }
     completed_this_turn = true;
     completed_civic = id;
     if (IsProgressingCivic(id)) {
@@ -309,14 +348,18 @@ bool PlayerCulture::SetCulturalProgress(const GameCulture& game, CivicId id, Int
             [&](CivicId queued) { return HasCivic(game, queued); });
         queue.erase(queue.begin(), next);
     }
+    CheckGovernmentNotifications(report);
     return true;
 }
 
-bool PlayerCulture::ChangeCulturalProgress(const GameCulture& game, CivicId id, Int delta_q8) {
+// Linux XP2 RVA 0x2a72450
+bool PlayerCulture::ChangeCulturalProgress(const GameCulture& game, CivicId id, Int delta_q8,
+    const TourismWorld* tourism, const Observer& report) {
     CheckStorage(game);
     if (!Valid(progress_q8, id) || !game.HasCivic(id)
         || (HasCivic(game, id) && !game.definitions[id].repeatable)) {
         overflow_q8 = Wrap(Wide{overflow_q8} + delta_q8);
+        if (report) report(Report::culture_changed, -1);
         return false;
     }
     const Int next = Wrap(Wide{progress_q8[id]} + delta_q8);
@@ -324,13 +367,467 @@ bool PlayerCulture::ChangeCulturalProgress(const GameCulture& game, CivicId id, 
     if (next > cost) {
         overflow_q8 = Wrap(Wide{next} - cost);
     }
-    return SetCulturalProgress(game, id, next);
+    return SetCulturalProgress(game, id, next, tourism, report);
 }
 
+// Linux XP2 RVA 0x2a774c0
 bool PlayerCulture::ChangeCurrentCulturalProgress(const GameCulture& game, Int delta_q8) {
     return ChangeCulturalProgress(game, GetProgressingCivic(), delta_q8);
 }
 
+// Linux XP2 RVA 0x2a804e0
+Int PlayerCulture::GetCultureRateChange() const {
+    return culture_rate_change_q8;
+}
+
+// Linux XP2 RVA 0x2a73ba0
+void PlayerCulture::SetCultureRateChange(Int value_q8, const Observer& report) {
+    if (culture_rate_change_q8 == value_q8) return;
+    culture_rate_change_q8 = value_q8;
+    if (report) report(Report::culture_changed, -1);
+}
+
+// Linux XP2 RVA 0x2b35540
+void PlayerCulture::ChangeCultureRateChange(Int delta_q8, const Observer& report) {
+    SetCultureRateChange(Wrap(Wide{GetCultureRateChange()} + delta_q8), report);
+}
+
+// Linux XP2 RVA 0x2a736e0
+GameAttribute PlayerCulture::CalculateCultureYield(const CultureInputs& input) const {
+    GameAttribute result;
+    if (input.in_anarchy) return result;
+    Wide base = 0;
+    for (const Int city : input.cities_q8) base = Wrap(base + city);
+    base += Wide{input.beliefs_q8} + input.tokens_q8 + input.tributaries_q8;
+    base += Wide{Q8(input.delegations)} + Q8(input.embassies) + GetCultureRateChange();
+    result.base.total_q8 = Wrap(base);
+    auto& modifier = result.modifier.total_q8;
+    modifier = Wrap(Wide{input.tributaries_percent_q8} + input.great_people_percent_q8);
+    const Int before_alliances = result.Value();
+    if (before_alliances != 0) {
+        const Int numerator = Wrap(100LL * input.alliances_q8);
+        modifier = Wrap(Wide{modifier} + Wide{numerator} * 256 / before_alliances);
+    }
+    return result;
+}
+
+// Linux XP2 RVA 0x2a723d0
+Int PlayerCulture::GetCultureYield(const CultureInputs& input) const {
+    return CalculateCultureYield(input).Value();
+}
+
+// Linux XP2 RVA 0x27cb420
+bool PlayerCulture::IsInAnarchy(const policies::PlayerPolicies& state) {
+    return state.anarchy_end >= 0;
+}
+
+// Linux XP2 RVA 0x2a803f0
+void PlayerCulture::EndAnarchy(policies::PlayerPolicies& state) {
+    state.anarchy_end = -1;
+}
+
+// Linux XP2 RVA 0x2a734c0
+void PlayerCulture::CheckGovernmentNotifications(const Observer& report) const {
+    if (report) {
+        report(Report::consider_government, -1);
+        report(Report::fill_civic_slot, -1);
+    }
+}
+
+// Linux XP2 RVA 0x2a71e10
+void PlayerCulture::DoCulture(const GameCulture& game, const CultureTurn& input) {
+    CheckStorage(game);
+    const auto* context = input.context;
+    auto* state = input.policies;
+    const auto* world = input.tourism;
+    if ((context == nullptr) != (state == nullptr)
+        || (context && (&context->player != this || &context->culture != &game))
+        || (world && &world->owner.culture != this)) {
+        throw std::invalid_argument("culture turn has mismatched player or policy context");
+    }
+    const auto& report = input.report;
+    const Int turn = context ? context->turn : input.turn;
+    if (world) SetLastTurnStaycationers(GetStaycationers());
+    completed_civic = no_civic;
+    government_change_considered = false;
+    if (state && IsInAnarchy(*state) && turn >= state->anarchy_end) {
+        EndAnarchy(*state);
+        if (report) report(Report::anarchy_ended, -1);
+        completed_this_turn = true;
+        if (state->SetCurrentGovernment(*context, state->pending, input.policy_signal)) {
+            // Reporting tail of SetCurrentGovernment, after the government signals.
+            if (report) report(Report::government_changed, state->current);
+            CheckGovernmentNotifications(report);
+        }
+    }
+
+    auto sources = input.yield;
+    if (state) sources.in_anarchy = IsInAnarchy(*state);
+    const Int available = Wrap(Wide{GetCultureYield(sources)} + overflow_q8);
+    overflow_q8 = 0;
+    const auto current = GetProgressingCivic();
+    if (current != no_civic) {
+        ChangeCulturalProgress(game, current, available, world, report);
+    } else {
+        completed_this_turn = true;
+        overflow_q8 = available;
+    }
+    if (world) {
+        RecordTourism(*world);
+        ApplyTourism(game, *world);
+        DistributeTourists(*world);
+        CheckForDominance(*world, report);
+        SetLastTurnTouristsTo(GetTouristsTo(*world));
+    }
+
+    if (!completed_this_turn && (context ? context->dark : input.dark)
+        && input.era_start_turn == turn) completed_this_turn = true;
+    if (!completed_this_turn && (context ? context->golden : input.golden)
+        && input.era_start_turn == turn) completed_this_turn = true;
+    if (state) state->ObsoletePolicies(*context, input.policy_signal);
+    CheckGovernmentNotifications(report);
+    if (report) {
+        report(Report::choose_civic, -1);
+        report(Report::culture_turn, -1);
+    }
+}
+
+// Linux XP2 RVA 0x2a81400
+void PlayerCulture::ChangeStaycationers(Int delta) {
+    staycationers = Wrap(Wide{staycationers} + delta);
+}
+
+// Linux XP2 RVA 0x2a81510
+Int PlayerCulture::GetLastTurnStaycationers() const {
+    return last_turn_staycationers;
+}
+
+// Linux XP2 RVA 0x2a803d0
+void PlayerCulture::SetLastTurnStaycationers(Int value) {
+    last_turn_staycationers = value;
+}
+
+// Linux XP2 RVA 0x2a81520
+Int PlayerCulture::GetLastTurnTouristsTo() const {
+    return last_turn_tourists_to;
+}
+
+// Linux XP2 RVA 0x2a80410
+void PlayerCulture::SetLastTurnTouristsTo(Int value) {
+    last_turn_tourists_to = value;
+}
+
+// Linux XP2 RVA 0x2a79410
+Int PlayerCulture::GetTourismModifier() const {
+    return std::max(-100, tourism_modifier);
+}
+
+// Linux XP2 RVA 0x2a79430
+void PlayerCulture::ChangeTourismModifier(Int delta) {
+    tourism_modifier = Wrap(Wide{tourism_modifier} + delta);
+}
+
+// Linux XP2 RVA 0x2a79c70
+void PlayerCulture::AddTourismAtPlot(Int plot, Int amount) {
+    const Int value = WholePercent(amount, 100LL + GetTourismModifier());
+    const auto found = std::ranges::find(locations, plot, &TourismLocation::plot);
+    if (found == locations.end()) {
+        locations.push_back({plot, value});
+    } else {
+        found->tourism = Wrap(Wide{found->tourism} + value);
+    }
+}
+
+// Linux XP2 RVA 0x2a725c0
+void PlayerCulture::RecordTourism(const TourismWorld& world) {
+    for (const auto& city : world.cities) {
+        if (city.record) city.record(*this);
+    }
+    if (world.record_parks) world.record_parks(*this);
+}
+
+// Linux XP2 RVA 0x2a78be0
+Int PlayerCulture::ComputeTourismOn(const GameCulture& game, const TourismWorld& world,
+    const Major& other) const {
+    Int total = 0;
+    for (const auto& city : world.cities) {
+        Int religious = city.religious;
+        if (religious > 0) {
+            const Int reduction = other.culture.religious_tourism_reduction;
+            if (reduction > 0 && !always_full_religious_tourism) {
+                religious = WholePercent(religious, 100LL - reduction);
+            }
+            if (world.religion_created != -1 && other.majority_religion != -1
+                && world.religion_created != other.majority_religion) {
+                religious = WholePercent(religious, 100LL - game.different_religion_reduction);
+            }
+        }
+        Int amount = Wrap(Wide{religious} + city.nonreligious);
+        if (amount <= 0) continue;
+        if (Valid(game.eras, city.min_era) && Valid(game.eras, other.era)
+            && game.eras[other.era].chronology >= game.eras[city.min_era].chronology) {
+            amount = WholePercent(amount, 100LL + city.enhanced_percent);
+        }
+        total = Wrap(Wide{total} + Q8(amount));
+    }
+    if (total > 0) {
+        Wide modifier = 0;
+        if (other.trade_route) modifier += Wide{game.trade_route_bonus} + extra_trade_route_modifier;
+        if (other.open_borders_from) modifier += game.open_borders_bonus;
+        const auto& owner = world.owner;
+        if (owner.government != -1 && other.government != -1 && owner.government != other.government) {
+            const Int combined = Wrap(Wide{owner.intolerance} + other.intolerance);
+            modifier += Wide{combined} * game.conflicting_government_multiplier;
+        }
+        modifier += std::max(0, world.monopoly_bonus.value_or(0));
+        const Int change = std::max(-100, Wrap(modifier - other.culture.overall_tourism_reduction));
+        // The Q8 product is narrowed before the division by 100.
+        total = Wrap((Wide{total} * Q8(Wrap(100LL + change))) >> 8) / 100;
+    }
+    return Wrap(Wide{total} + alliance_tourism_q8);
+}
+
+// Linux XP2 RVA 0x2a79450
+Int PlayerCulture::GetTourismOn(Int player) const {
+    return player >= 0 && player < 22 ? tourism_on_q8[player] : 0;
+}
+
+// Linux XP2 RVA 0x2a790d0
+void PlayerCulture::ChangeTourismOn(Int player, Int delta_q8) {
+    if (player >= 0 && player < 22) {
+        tourism_on_q8[player] = Wrap(Wide{tourism_on_q8[player]} + delta_q8);
+    }
+}
+
+// Linux XP2 RVA 0x27cb520
+Int PlayerCulture::GetTouristsFrom(Int player) const {
+    return tourists_from.at(player);
+}
+
+// Linux XP2 RVA 0x2a79960
+Int PlayerCulture::GetTheoreticalTouristsFrom(const GameCulture& game, const TourismWorld& world,
+    const Major& origin) const {
+    Int total = 0;
+    if (world.ever_alive_majors <= 0 || game.tourism_to_move_citizen < 0) return 0;
+    for (const auto& destination : world.alive_majors) {
+        if (destination.id == origin.id || !origin.met.test(destination.id)) continue;
+        if (game.tourism_to_move_citizen == 0) {
+            throw std::invalid_argument("zero tourism divisor");
+        }
+        const Int tourism = destination.culture.GetTourismOn(origin.id) >> 8;
+        total = Wrap(Wide{total} + tourism / game.tourism_to_move_citizen / world.ever_alive_majors);
+    }
+    return total;
+}
+
+// Linux XP2 RVA 0x2a791b0
+Int PlayerCulture::ComputeTouristsFrom(const GameCulture& game, const TourismWorld& world,
+    const Major& origin) const {
+    if (game.culture_per_citizen <= 0 || game.tourism_to_move_citizen <= 0
+        || world.ever_alive_majors <= 0) return 0;
+    const Int citizens = (origin.culture.GetLifetimeCulture() >> 8) / game.culture_per_citizen;
+    const Int demand = GetTheoreticalTouristsFrom(game, world, origin);
+    const Int count = (GetTourismOn(origin.id) >> 8) / game.tourism_to_move_citizen
+        / world.ever_alive_majors;
+    return citizens < demand ? Wrap(Wide{count} * citizens) / std::max(1, demand) : count;
+}
+
+// Linux XP2 RVA 0x2a77240
+Int PlayerCulture::GetTotalTouristsFromMyCiv(const GameCulture& game, const TourismWorld& world) const {
+    Int total = 0;
+    for (const auto& destination : world.alive_majors) {
+        if (destination.id != world.owner.id && world.owner.met.test(destination.id)) {
+            total = Wrap(Wide{total} + destination.culture.ComputeTouristsFrom(game, world, world.owner));
+        }
+    }
+    return total;
+}
+
+// Linux XP2 RVA 0x2a79140
+void PlayerCulture::RecomputeTourismOn(const GameCulture& game, const TourismWorld& world,
+    const Major& other) {
+    const Int next = ComputeTouristsFrom(game, world, other);
+    const Int previous = GetTouristsFrom(other.id);
+    tourists_from.at(other.id) = next;
+    other.culture.ChangeStaycationers(Wrap(Wide{previous} - next));
+}
+
+// Linux XP2 RVA 0x2a726a0
+void PlayerCulture::ApplyTourism(const GameCulture& game, const TourismWorld& world) {
+    for (const auto& other : world.alive_majors) {
+        if (!world.owner.met.test(other.id)) continue;
+        alliance_tourism_q8 = world.alliances_q8;
+        ChangeTourismOn(other.id, ComputeTourismOn(game, world, other));
+        RecomputeTourismOn(game, world, other);
+    }
+}
+
+// Linux XP2 RVA 0x2a7dae0
+bool TourismLocation::HigherTourism(const TourismLocation& first, const TourismLocation& second) {
+    return first.tourism > second.tourism;
+}
+
+// The order of tied plots affects which plots receive the remaining tourists.
+// Linux XP2 RVA 0x2a7d620
+void TourismLocation::Sort(std::span<TourismLocation> plots) {
+    if (plots.empty()) return;
+    // The depth-limit path moves the lesser child up, choosing the right
+    // child on ties, then promotes the displaced entry from the leaf.
+    const auto heap_sort = [](std::span<TourismLocation> range) {
+        const auto adjust = [&](std::size_t root, std::size_t length, TourismLocation value) {
+            auto hole = root;
+            while (2 * hole + 1 < length) {
+                auto child = 2 * hole + 1;
+                if (child + 1 < length && !HigherTourism(range[child + 1], range[child])) ++child;
+                range[hole] = range[child];
+                hole = child;
+            }
+            while (hole > root && HigherTourism(range[(hole - 1) / 2], value)) {
+                range[hole] = range[(hole - 1) / 2];
+                hole = (hole - 1) / 2;
+            }
+            range[hole] = value;
+        };
+        for (auto i = range.size() / 2; i > 0; --i) adjust(i - 1, range.size(), range[i - 1]);
+        for (auto n = range.size(); n > 1; --n) {
+            const auto value = std::exchange(range[n - 1], range[0]);
+            adjust(0, n - 1, value);
+        }
+    };
+    const auto partition = [&](auto&& self, std::span<TourismLocation> range, int depth) -> void {
+        if (depth == 0) return heap_sort(range);
+        if (range.size() <= 28) return;
+        std::array<Int, 3> sample{
+            range.front().tourism, range[range.size() / 2].tourism, range.back().tourism};
+        std::ranges::sort(sample);
+        const Int pivot = sample[1];
+        std::size_t i = 0, j = range.size();
+        while (true) {
+            while (range[i].tourism > pivot) ++i;
+            do { --j; } while (range[j].tourism < pivot);
+            if (i >= j) break;
+            std::swap(range[i++], range[j]);
+        }
+        self(self, range.subspan(i), depth - 1);
+        self(self, range.first(i), depth - 1);
+    };
+    partition(partition, plots, 2 * (static_cast<int>(std::bit_width(plots.size())) - 1));
+    // A stable final pass preserves the partition order within ties.
+    std::stable_sort(plots.begin(), plots.end(), HigherTourism);
+}
+
+// Linux XP2 RVA 0x2a727f0
+void PlayerCulture::DistributeTourists(const TourismWorld& world) {
+    Int total = 0;
+    for (auto& location : locations) {
+        location.visitors.reset();
+        total = Wrap(Wide{total} + location.tourism);
+    }
+    Int tourists = 0;
+    for (const auto& other : world.alive_majors) {
+        if (other.id != world.owner.id) tourists = Wrap(Wide{tourists} + GetTouristsFrom(other.id));
+    }
+    if (total <= 0 || tourists <= 0) return;
+    TourismLocation::Sort(locations);
+    Int left = tourists;
+    for (auto& location : locations) {
+        const Int share = Wrap(Wide{location.tourism} * tourists + total / 2) / total;
+        location.visitors = std::clamp(share, 1, left);
+        left -= *location.visitors;
+        if (left == 0) return;
+    }
+    *locations.front().visitors += left;
+}
+
+// Linux XP2 RVA 0x2a73080
+Int PlayerCulture::GetTouristsTo(const TourismWorld& world) const {
+    Int total = 0;
+    for (const auto& other : world.alive_majors) {
+        if (other.id != world.owner.id && world.owner.met.test(other.id)) {
+            total = Wrap(Wide{total} + GetTouristsFrom(other.id));
+        }
+    }
+    return total;
+}
+
+// Linux XP2 RVA 0x20de340
+bool PlayerCulture::IsDominantOver(Int player) const {
+    return dominant_over.at(player);
+}
+
+// Linux XP2 RVA 0x2a814e0
+void PlayerCulture::SetDominantOver(Int player, bool value) {
+    dominant_over.at(player) = value;
+}
+
+// Linux XP2 RVA 0x27cb540
+Int PlayerCulture::GetTurnsUntilDominant(Int player) const {
+    return turns_until_dominant.at(player);
+}
+
+// Linux XP2 RVA 0x2a814b0
+void PlayerCulture::SetTurnsUntilDominant(Int player, Int turns) {
+    turns_until_dominant.at(player) = turns;
+}
+
+// Linux XP2 RVA 0x2a792e0
+Int PlayerCulture::ComputeTurnsUntilDominant(const TourismWorld& world, const Major& other) const {
+    const Int previous = other.culture.GetLastTurnStaycationers();
+    const Int current = other.culture.GetStaycationers();
+    const Int last = GetLastTurnTouristsTo();
+    const Int tourists = GetTouristsTo(world);
+    const Int rate = Wrap(Wide{previous} - current + tourists - last);
+    if (last <= 0 || rate <= 0) return -1;
+    return Wrap(1LL + Wrap(Wide{current} + 1 - tourists) / rate);
+}
+
+// Linux XP2 RVA 0x2a79360
+Int PlayerCulture::GetTurnsUntilVictory(const TourismWorld& world) const {
+    Int result = -1;
+    for (const auto& other : world.alive_majors) {
+        if (other.team == world.owner.team) continue;
+        const Int turns = GetTurnsUntilDominant(other.id);
+        if (turns == -1) return -1;
+        result = std::max(result, turns);
+    }
+    return result;
+}
+
+// Linux XP2 RVA 0x2a72a70
+void PlayerCulture::CheckForDominance(const TourismWorld& world, const Observer& report) {
+    const Int tourists = GetTouristsTo(world);
+    for (const auto& other : world.alive_majors) {
+        const Int id = other.id;
+        if (other.team == world.owner.team || !world.owner.met.test(id)) {
+            SetDominantOver(id, false);
+            SetTurnsUntilDominant(id, -1);
+            continue;
+        }
+        const Int domestic = other.culture.GetStaycationers();
+        if (tourists > domestic) {
+            SetTurnsUntilDominant(id, 0);
+            if (IsDominantOver(id)) continue;
+            SetDominantOver(id, true);
+            if (report) {
+                report(Report::my_dominant_culture, id);
+                report(Report::other_dominant_culture, id);
+            }
+        } else if (tourists < domestic) {
+            SetDominantOver(id, false);
+            SetTurnsUntilDominant(id, std::max(-1, ComputeTurnsUntilDominant(world, other)));
+        }
+        // Equality preserves both stored fields.
+    }
+    if (!world.game_present || world.winning_team || !world.culture_victory_enabled) return;
+    const Int turns = GetTurnsUntilVictory(world);
+    if (turns < 0 || turns > 10 || !report) return;
+    report(Report::my_victory_soon, -1);
+    for (const auto& other : world.alive_majors) {
+        if (world.owner.met.test(other.id)) report(Report::other_victory_soon, other.id);
+    }
+}
+
+// Linux XP2 RVA 0x2a71e10 (partial, resolved civic phase)
 void PlayerCulture::DoCulture(const GameCulture& game, Int yield_q8,
     bool anarchy_ended, bool dark_or_golden_age_started) {
     CheckStorage(game);
@@ -352,10 +849,12 @@ void PlayerCulture::DoCulture(const GameCulture& game, Int yield_q8,
     }
 }
 
+// Linux XP2 RVA 0x2a736c0
 void PlayerCulture::DoEndTurn() {
     completed_this_turn = false;
 }
 
+// Linux XP2 RVA 0x2a794e0
 void PlayerCulture::OnPlayerCivicCulturevated(const GameCulture& game, CivicId id,
     PlayerKind source, PlayerKind recipient, std::span<const PlayerCulture> alive_majors) {
     if (source != PlayerKind::Major || HasCivic(game, id) || recipient != PlayerKind::Other) {
@@ -369,6 +868,7 @@ void PlayerCulture::OnPlayerCivicCulturevated(const GameCulture& game, CivicId i
     }
 }
 
+// Linux XP2 RVA 0x2a77600
 bool PlayerCulture::CanTriggerBoost(const GameCulture& game, CivicId id,
     const research::GameTechs& techs, const research::PlayerTechs& player_techs,
     Int unique_districts_available) const {
@@ -394,6 +894,7 @@ bool PlayerCulture::CanTriggerBoost(const GameCulture& game, CivicId id,
     return boost->boost_kind != 33 || unique_districts_available >= boost->num_items;
 }
 
+// Linux XP2 RVA 0x2a76770
 void PlayerCulture::TriggerBoost(const GameCulture& game, CivicId id) {
     CheckStorage(game);
     if (!Valid(boost_triggered, id) || !game.HasCivic(id) || HasBoostBeenTriggered(game, id)
@@ -418,6 +919,7 @@ void PlayerCulture::TriggerBoost(const GameCulture& game, CivicId id) {
     ChangeCulturalProgress(game, id, std::min(remaining, award));
 }
 
+// Linux XP2 RVA 0x2a776e0
 void PlayerCulture::ReverseBoost(const GameCulture& game, CivicId id) {
     CheckStorage(game);
     if (!Valid(boost_triggered, id)) {
@@ -427,6 +929,7 @@ void PlayerCulture::ReverseBoost(const GameCulture& game, CivicId id) {
     SetCulturalProgress(game, id, 0);
 }
 
+// Linux XP2 RVA 0x2a77740
 void PlayerCulture::GrantRandomBoostsByEra(const GameCulture& game, Int count,
     Int first, Int last, Random& gameplay) {
     CheckStorage(game);
@@ -450,6 +953,7 @@ void PlayerCulture::GrantRandomBoostsByEra(const GameCulture& game, Int count,
     Draw(pool, count, gameplay, [&](CivicId id) { TriggerBoost(game, id); });
 }
 
+// Linux XP2 RVA 0x2a779e0
 void PlayerCulture::GrantRandomBoostGoodyHut(const GameCulture& game, Int count, Random& gameplay) {
     Int earliest = -1;
     for (const auto id : game.iteration) {
@@ -466,6 +970,7 @@ void PlayerCulture::GrantRandomBoostGoodyHut(const GameCulture& game, Int count,
     GrantRandomBoostsByEra(game, count, earliest, earliest, gameplay);
 }
 
+// Linux XP2 RVA 0x2a77cc0
 void PlayerCulture::GrantRandomCivics(const GameCulture& game, Int count, Random& gameplay) {
     CheckStorage(game);
     std::vector<CivicId> pool;
@@ -481,6 +986,7 @@ void PlayerCulture::GrantRandomCivics(const GameCulture& game, Int count, Random
     });
 }
 
+// Linux XP2 RVA 0x2a77e50
 void PlayerCulture::SetNumFreeCivicBoostOnNewEra(const GameCulture& game, Int change,
     bool immediate, Int player_era, Random& gameplay) {
     CheckStorage(game);

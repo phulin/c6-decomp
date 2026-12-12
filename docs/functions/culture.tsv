@@ -2,9 +2,13 @@ rva	implementation	test	status	limits
 0x1fe53a0	c6::GameAttribute::Value	tests/research.cpp CheckScienceYield	implemented	-
 0x1fe7290	c6::TrackedValue::Value	tests/research.cpp CheckScienceYield	implemented	Upper then lower Q8 limits.
 0x203f060	c6::civics::PlayerCulture::GetStaycationers	tests/civics.cpp CheckStateQueries, CheckProgress	implemented	-
+0x20de340	c6::civics::PlayerCulture::IsDominantOver	tests/civics.cpp CheckDominance, CheckActivation	implemented	-
 0x21d5ae0	c6::policies::PlayerPolicies::GetGovernmentUsageCount	tests/policies.cpp ArchivedChoices	implemented	-
 0x26ade70	c6::research::GameTechs::GetTechCost, c6::civics::GameCulture::GetCivicCost	tests/research.cpp CheckGraphAndCosts, tests/civics.cpp CheckGraph	partial	Chronology comparison folded into technology and civic costs. No direct era-return test.
 0x27cb400	c6::civics::PlayerCulture::GetLifetimeCulture	tests/civics.cpp CheckStateQueries, CheckProgress	implemented	-
+0x27cb420	c6::civics::PlayerCulture::IsInAnarchy	tests/civics.cpp CheckActivation	implemented	-
+0x27cb520	c6::civics::PlayerCulture::GetTouristsFrom	tests/civics.cpp CheckTouristFlows	implemented	-
+0x27cb540	c6::civics::PlayerCulture::GetTurnsUntilDominant	tests/civics.cpp CheckDominance	implemented	-
 0x27cb5b0	c6::civics::PlayerCulture::CivicCompletedThisTurn	tests/civics.cpp CheckStateQueries, CheckProgress	implemented	-
 0x27cb5c0	c6::civics::PlayerCulture::GetCivicCompletedThisTurn	tests/civics.cpp CheckStateQueries, CheckProgress	implemented	-
 0x27cb5d0	c6::civics::PlayerCulture::GovernmentChangeConsidered	tests/civics.cpp CheckStateQueries, CheckProgress	implemented	-
@@ -22,16 +26,25 @@ rva	implementation	test	status	limits
 0x2a2d180	c6::research::GameTechs::GetTechNode	tests/research.cpp CheckGraphAndCosts	implemented	-
 0x2a2d210	c6::research::GameTechs::GetTechCost	tests/research.cpp CheckGraphAndCosts	implemented	Requires resolved era references and a supported speed.
 0x2a2d3e0	c6::research::PlayerTechs::CanResearch	tests/research.cpp CheckEligibilityAndCounts	partial	Prerequisite lookup folded into eligibility. Missing-node fallback lacks a direct test.
-0x2a6f5e0	c6::civics::PlayerCulture::PlayerCulture, c6::policies::PlayerPolicies::PlayerPolicies	tests/civics.cpp CheckOwnership, tests/policies.cpp ArchivedChoices	partial	Fresh civic arrays only. Separate policy initialization and no full reset.
-0x2a71e10	c6::civics::PlayerCulture::DoCulture	tests/civics.cpp CheckProgress	partial	Civic progress and flags only. No tourism, government transitions, policy cleanup or notifications.
+0x2a6f5e0	c6::civics::PlayerCulture::PlayerCulture, c6::policies::PlayerPolicies::PlayerPolicies	tests/civics.cpp CheckOwnership, tests/policies.cpp ArchivedChoices	partial	Fresh civic and tourism arrays only. Separate policy initialization and no full reset.
+0x2a71e10	c6::civics::PlayerCulture::DoCulture	tests/civics.cpp CheckActivation, CheckProgress	implemented	CultureTurn path. Ordered major and policy state supplied. Integer overload retains only civic progress and flags.
 0x2a72100	c6::policies::PlayerPolicies::SetCurrentGovernment	tests/policies.cpp ArchivedChoices, Rebuilding	partial	No government notifications or reporting. Observer receives only signal and ID.
-0x2a72420	c6::civics::PlayerCulture::GetProgressingCivic	tests/civics.cpp CheckQueueAndForecast	partial	Only the empty result is asserted directly.
-0x2a72450	c6::civics::PlayerCulture::ChangeCulturalProgress	tests/civics.cpp CheckProgress, CheckCapturedCases	partial	Omits the overflow event.
+0x2a723d0	c6::civics::PlayerCulture::GetCultureYield	tests/civics.cpp CheckCultureYield	implemented	-
+0x2a72420	c6::civics::PlayerCulture::GetProgressingCivic	tests/civics.cpp CheckQueueAndForecast, CheckActivation	implemented	-
+0x2a72450	c6::civics::PlayerCulture::ChangeCulturalProgress	tests/civics.cpp CheckActivation, CheckProgress, CheckBoosts, CheckCapturedCases	implemented	Player-bound synchronous observer.
+0x2a725c0	c6::civics::PlayerCulture::RecordTourism	tests/civics.cpp CheckLocations	implemented	City and national park handlers supplied.
+0x2a726a0	c6::civics::PlayerCulture::ApplyTourism	tests/civics.cpp CheckTouristFlows	implemented	Resolved alliance amount and contacts. The unused religion read is omitted.
+0x2a727f0	c6::civics::PlayerCulture::DistributeTourists	tests/civics.cpp CheckLocations	implemented	Alive major span. Each anonymous count represented by an optional integer.
+0x2a72a70	c6::civics::PlayerCulture::CheckForDominance	tests/civics.cpp CheckDominance	implemented	Victory status and notification handlers supplied. Localized text omitted.
+0x2a73080	c6::civics::PlayerCulture::GetTouristsTo	tests/civics.cpp CheckLocations	implemented	-
 0x2a73140	c6::policies::PlayerPolicies::ObsoletePolicies	tests/policies.cpp Eligibility, ArchivedChoices	partial	Observer checks repeated removals. Omits reporting and full signal payloads.
+0x2a734c0	c6::civics::PlayerCulture::CheckGovernmentNotifications	tests/civics.cpp CheckActivation	implemented	Notification recipients supplied.
 0x2a73530	c6::policies::PlayerPolicies::IsPolicyActive	tests/policies.cpp Assignments	implemented	-
 0x2a73570	c6::policies::PlayerPolicies::IsPolicyObsolete	tests/policies.cpp ArchivedChoices, Eligibility	implemented	Great person class availability supplied.
 0x2a73680	c6::policies::PlayerPolicies::SetPolicyActive	tests/policies.cpp Eligibility, Assignments	implemented	-
 0x2a736c0	c6::civics::PlayerCulture::DoEndTurn	tests/civics.cpp CheckProgress	implemented	-
+0x2a736e0	c6::civics::PlayerCulture::CalculateCultureYield	tests/civics.cpp CheckCultureYield	implemented	City, religion, influence, diplomacy and great person values resolved. Localized breakdown omitted.
+0x2a73ba0	c6::civics::PlayerCulture::SetCultureRateChange	tests/civics.cpp CheckCultureYield	implemented	Player-bound synchronous observer.
 0x2a73c00	c6::civics::PlayerCulture::IsProgressingCivic	tests/civics.cpp CheckQueueAndForecast, CheckBoosts	implemented	-
 0x2a73c60	c6::civics::PlayerCulture::GetTurnsLeft	tests/civics.cpp CheckQueueAndForecast	implemented	-
 0x2a73d00	c6::civics::PlayerCulture::GetCultureCost	tests/civics.cpp CheckQueueAndForecast	implemented	-
@@ -80,7 +93,8 @@ rva	implementation	test	status	limits
 0x2a764b0	c6::civics::PlayerCulture::SetCivic	tests/civics.cpp CheckOwnership	partial	Ownership and repeats only. Omits signals, unit and district updates and team boosts.
 0x2a76710	c6::civics::PlayerCulture::HasBoostBeenTriggered	tests/civics.cpp CheckBoosts	implemented	-
 0x2a76770	c6::civics::PlayerCulture::TriggerBoost	tests/civics.cpp CheckBoosts, CheckCapturedCases	partial	Omits source-dependent reporting and signals. Assumes positive cost.
-0x2a76d90	c6::civics::PlayerCulture::SetCulturalProgress	tests/civics.cpp CheckProgress	partial	Outgoing tourists supplied. Omits events and completion and government notifications.
+0x2a76d90	c6::civics::PlayerCulture::SetCulturalProgress	tests/civics.cpp CheckTouristFlows, CheckProgress, CheckBoosts, CheckCapturedCases	implemented	TourismWorld resolves outgoing tourists, otherwise supplied count. Notification recipients external.
+0x2a77240	c6::civics::PlayerCulture::GetTotalTouristsFromMyCiv	tests/civics.cpp CheckTouristFlows	implemented	Alive major records and directed contacts supplied.
 0x2a77300	c6::civics::PlayerCulture::CanProgress	tests/civics.cpp CheckOwnership	implemented	-
 0x2a773d0	c6::civics::PlayerCulture::IsCivicRevealed	tests/civics.cpp CheckOwnership	implemented	-
 0x2a774c0	c6::civics::PlayerCulture::ChangeCurrentCulturalProgress	tests/civics.cpp CheckProgress	implemented	-
@@ -95,14 +109,37 @@ rva	implementation	test	status	limits
 0x2a77ee0	c6::civics::PlayerCulture::MoreCivics	tests/civics.cpp CheckOwnership	implemented	-
 0x2a784d0	c6::policies::PlayerPolicies::PolicyChangeMade	tests/policies.cpp Assignments	implemented	Current turn supplied.
 0x2a784f0	c6::policies::PlayerPolicies::GovernmentChangeMade	tests/policies.cpp ArchivedChoices	implemented	Current turn supplied.
+0x2a78be0	c6::civics::PlayerCulture::ComputeTourismOn	tests/civics.cpp CheckTourismYield	implemented	Resolved city, government, diplomatic, economic and religious queries.
+0x2a790d0	c6::civics::PlayerCulture::ChangeTourismOn	tests/civics.cpp CheckTourismYield, CheckTouristFlows, CheckActivation	implemented	-
+0x2a79140	c6::civics::PlayerCulture::RecomputeTourismOn	tests/civics.cpp CheckTouristFlows	implemented	-
+0x2a791b0	c6::civics::PlayerCulture::ComputeTouristsFrom	tests/civics.cpp CheckTouristFlows	implemented	-
+0x2a792e0	c6::civics::PlayerCulture::ComputeTurnsUntilDominant	tests/civics.cpp CheckDominance	implemented	-
+0x2a79360	c6::civics::PlayerCulture::GetTurnsUntilVictory	tests/civics.cpp CheckDominance	implemented	-
+0x2a79410	c6::civics::PlayerCulture::GetTourismModifier	tests/civics.cpp CheckLocations	implemented	-
+0x2a79430	c6::civics::PlayerCulture::ChangeTourismModifier	tests/civics.cpp CheckLocations	implemented	-
+0x2a79450	c6::civics::PlayerCulture::GetTourismOn	tests/civics.cpp CheckTourismYield, CheckTouristFlows	implemented	-
 0x2a794e0	c6::civics::PlayerCulture::OnPlayerCivicCulturevated	tests/civics.cpp CheckCapturedCases	partial	Tests player categories and a two-major threshold only.
+0x2a79960	c6::civics::PlayerCulture::GetTheoreticalTouristsFrom	tests/civics.cpp CheckTouristFlows	implemented	Zero divisor rejected locally at direct division. ComputeTouristsFrom guards it.
+0x2a79c70	c6::civics::PlayerCulture::AddTourismAtPlot	tests/civics.cpp CheckLocations, CheckActivation	implemented	-
 0x2a7d540	c6::civics::PlayerCulture::MoreCivics	tests/civics.cpp CheckOwnership	partial	Repeatability predicate tested through the tree scan only.
+0x2a7d620	c6::civics::TourismLocation::Sort	tests/civics.cpp CheckLocationOrder	implemented	Median partitions and depth-limit heap, with equivalent stable final pass.
+0x2a7dae0	c6::civics::TourismLocation::HigherTourism	tests/civics.cpp CheckLocationOrder	implemented	-
+0x2a803d0	c6::civics::PlayerCulture::SetLastTurnStaycationers	tests/civics.cpp CheckDominance	implemented	-
+0x2a803f0	c6::civics::PlayerCulture::EndAnarchy	tests/civics.cpp CheckActivation	implemented	-
+0x2a80410	c6::civics::PlayerCulture::SetLastTurnTouristsTo	tests/civics.cpp CheckDominance	implemented	-
+0x2a804e0	c6::civics::PlayerCulture::GetCultureRateChange	tests/civics.cpp CheckCultureYield	implemented	-
 0x2a80560	c6::civics::PlayerCulture::SetProgressingCivic	tests/civics.cpp CheckQueueAndForecast	partial	First-match removal folded into front insertion. No direct duplicate-removal test.
 0x2a80730	c6::civics::PlayerCulture::SetProgressingCivic	tests/civics.cpp CheckQueueAndForecast	partial	Overlap removal tested through bulk insertion only.
 0x2a81180	c6::civics::Draw	tests/civics.cpp CheckDraws	partial	Random removal tested through grants on nonempty pools only.
+0x2a81400	c6::civics::PlayerCulture::ChangeStaycationers	tests/civics.cpp CheckTouristFlows	implemented	-
+0x2a814b0	c6::civics::PlayerCulture::SetTurnsUntilDominant	tests/civics.cpp CheckDominance	implemented	-
+0x2a814e0	c6::civics::PlayerCulture::SetDominantOver	tests/civics.cpp CheckDominance	implemented	-
+0x2a81510	c6::civics::PlayerCulture::GetLastTurnStaycationers	tests/civics.cpp CheckDominance, CheckActivation	implemented	-
+0x2a81520	c6::civics::PlayerCulture::GetLastTurnTouristsTo	tests/civics.cpp CheckDominance, CheckActivation	implemented	-
 0x2a9a940	c6::policies::PlayerPolicies::StorePreviousGovernmentPolicies	tests/policies.cpp Rebuilding	partial	Uses stable sort. Native large-vector partition and heap paths omitted.
 0x2a9aed0	c6::policies::PlayerPolicies::StorePreviousGovernmentPolicies	tests/policies.cpp Rebuilding	partial	Comparison tested through sorting previous slots only.
 0x2a9b3b0	c6::civics::Draw	tests/civics.cpp CheckDraws	partial	Stable erase tested through successive draws only.
+0x2b35540	c6::civics::PlayerCulture::ChangeCultureRateChange	tests/civics.cpp CheckCultureYield	implemented	-
 0x2b355e0	c6::research::PlayerTechs::ChangeScienceRateChange	tests/research.cpp CheckScienceYield	implemented	-
 0x2b3d430	c6::research::PlayerTechs::GetScienceRateChange	tests/research.cpp CheckScienceYield	implemented	-
 0x2b8a280	c6::research::PlayerTechs::PlayerTechs	tests/research.cpp CheckEligibilityAndCounts	partial	Constructs fresh arrays and counters. No reset of an existing record.

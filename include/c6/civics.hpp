@@ -2,9 +2,19 @@
 
 #include "c6/research.hpp"
 
+#include <array>
+#include <bitset>
 #include <cstdint>
+#include <functional>
+#include <optional>
 #include <span>
 #include <vector>
+
+namespace c6::policies {
+struct PlayerPolicies;
+struct Context;
+enum class Signal;
+}
 
 namespace c6::civics {
 
@@ -57,6 +67,11 @@ struct GameCulture {
     std::int32_t after_era_percent_change = 20;
     std::int32_t before_era_percent_change = -20;
     std::int32_t culture_per_citizen = 100;
+    std::int32_t tourism_to_move_citizen = 200;
+    std::int32_t different_religion_reduction = 50;
+    std::int32_t trade_route_bonus = 25;
+    std::int32_t open_borders_bonus = 25;
+    std::int32_t conflicting_government_multiplier = 1;
 
     [[nodiscard]] const CivicNode* GetCivicNode(CivicId id) const;
     [[nodiscard]] bool HasCivic(CivicId id) const;
@@ -69,6 +84,100 @@ private:
 
 enum class InsertMode { Replace, Front, Back };
 enum class PlayerKind { Major, Barbarian, Other };
+
+struct CultureInputs {
+    bool in_anarchy = false;
+    std::span<const std::int32_t> cities_q8{};
+    std::int32_t beliefs_q8 = 0;
+    std::int32_t tokens_q8 = 0;
+    std::int32_t tributaries_q8 = 0;
+    std::int32_t delegations = 0;  // Whole yield.
+    std::int32_t embassies = 0;
+    std::int32_t tributaries_percent_q8 = 0;
+    std::int32_t great_people_percent_q8 = 0;
+    std::int32_t alliances_q8 = 0;  // Amount converted into a modifier after the other steps.
+};
+
+enum class Report : std::uint32_t {
+    culture_changed = 0x8aba2360,
+    progress_changed = 0xc5613042,
+    completed = 0x87667464,
+    completed_notification = 0xb73826b0,
+    anarchy_ended = 0x77838837,
+    government_changed = 0x90fb33e4,
+    consider_government = 0xb6bfb191,
+    fill_civic_slot = 0x6331a2b6,
+    choose_civic = 0xe1d3d3ac,
+    culture_turn = 0x80f1366d,
+    my_dominant_culture = 0xf813f600,
+    other_dominant_culture = 0x14b5c70d,
+    my_victory_soon = 0xe5c810ca,
+    other_victory_soon = 0x63eaf28c
+};
+
+// Bound to the active player. Argument is the civic, government, other player or -1.
+// For other_* notifications, the other player is the recipient.
+using Observer = std::function<void(Report, std::int32_t)>;
+
+struct PlayerCulture;
+
+struct TourismLocation {
+    std::int32_t plot;
+    std::int32_t tourism;
+    // XP2 clears the list and writes at most one entry with player -1.
+    std::optional<std::int32_t> visitors{};
+    static bool HigherTourism(const TourismLocation& first, const TourismLocation& second);
+    static void Sort(std::span<TourismLocation> plots);
+    bool operator==(const TourismLocation&) const = default;
+};
+
+struct TourismCity {
+    std::int32_t religious = 0;
+    std::int32_t nonreligious = 0;
+    std::int32_t min_era = -1;
+    std::int32_t enhanced_percent = 0;
+    std::function<void(PlayerCulture&)> record{};
+};
+
+struct Major {
+    std::int32_t id;
+    std::int32_t team;
+    PlayerCulture& culture;
+    std::bitset<64> met{};
+    std::int32_t majority_religion = -1;
+    std::int32_t era = -1;
+    std::int32_t government = -1;
+    std::int32_t intolerance = 0;
+    bool trade_route = false;       // Between the active player and this major.
+    bool open_borders_from = false;
+};
+
+struct TourismWorld {
+    const Major& owner;
+    std::span<const Major> alive_majors; // Manager order, including owner.
+    std::int32_t ever_alive_majors;
+    std::span<const TourismCity> cities{};
+    std::function<void(PlayerCulture&)> record_parks{};
+    std::int32_t religion_created = -1;
+    std::int32_t alliances_q8 = 0;
+    std::optional<std::int32_t> monopoly_bonus{}; // Absent when disallowed.
+    bool game_present = true;
+    bool winning_team = false;
+    bool culture_victory_enabled = true;
+};
+
+struct CultureTurn {
+    CultureInputs yield{};
+    const TourismWorld* tourism = nullptr; // Majors only.
+    policies::PlayerPolicies* policies = nullptr;
+    const policies::Context* context = nullptr;
+    std::int32_t turn = 0; // Used with dark and golden when no policy context is provided.
+    std::int32_t era_start_turn = -1;
+    bool dark = false;
+    bool golden = false;
+    Observer report{};
+    std::function<void(const policies::PlayerPolicies&, policies::Signal, std::int32_t)> policy_signal{};
+};
 
 struct PlayerCulture {
     explicit PlayerCulture(const GameCulture& game);
@@ -89,12 +198,67 @@ struct PlayerCulture {
     std::int32_t free_boosts_on_new_era = 0;
     std::int32_t repeated = 0;
 
+    std::int32_t last_turn_staycationers = 0;
+    std::int32_t last_turn_tourists_to = 0;
+    std::int32_t tourism_modifier = 0;
+    std::int32_t alliance_tourism_q8 = 0;
+    std::int32_t extra_trade_route_modifier = 0;
+    std::int32_t religious_tourism_reduction = 0;
+    std::int32_t overall_tourism_reduction = 0;
+    bool always_full_religious_tourism = false;
+    std::array<std::int32_t, 64> tourism_on_q8{};
+    std::array<std::int32_t, 64> tourists_from{};
+    std::array<bool, 64> dominant_over{};
+    std::array<std::int32_t, 64> turns_until_dominant{};
+    std::vector<TourismLocation> locations;
+
     bool operator==(const PlayerCulture&) const = default;
     [[nodiscard]] std::int32_t GetStaycationers() const;
     [[nodiscard]] std::int32_t GetLifetimeCulture() const;
     [[nodiscard]] bool CivicCompletedThisTurn() const;
     [[nodiscard]] CivicId GetCivicCompletedThisTurn() const;
     [[nodiscard]] bool GovernmentChangeConsidered() const;
+
+    [[nodiscard]] std::int32_t GetCultureRateChange() const;
+    void SetCultureRateChange(std::int32_t value_q8, const Observer& = {});
+    void ChangeCultureRateChange(std::int32_t delta_q8, const Observer& = {});
+    [[nodiscard]] GameAttribute CalculateCultureYield(const CultureInputs&) const;
+    [[nodiscard]] std::int32_t GetCultureYield(const CultureInputs&) const;
+    [[nodiscard]] static bool IsInAnarchy(const policies::PlayerPolicies&);
+    static void EndAnarchy(policies::PlayerPolicies&);
+    void CheckGovernmentNotifications(const Observer&) const;
+    void DoCulture(const GameCulture&, const CultureTurn&);
+
+    void ChangeStaycationers(std::int32_t delta);
+    [[nodiscard]] std::int32_t GetLastTurnStaycationers() const;
+    void SetLastTurnStaycationers(std::int32_t value);
+    [[nodiscard]] std::int32_t GetLastTurnTouristsTo() const;
+    void SetLastTurnTouristsTo(std::int32_t value);
+    [[nodiscard]] std::int32_t GetTourismModifier() const;
+    void ChangeTourismModifier(std::int32_t delta);
+    void AddTourismAtPlot(std::int32_t plot, std::int32_t amount);
+    void RecordTourism(const TourismWorld&);
+    [[nodiscard]] std::int32_t ComputeTourismOn(const GameCulture&, const TourismWorld&,
+        const Major& other) const;
+    [[nodiscard]] std::int32_t GetTourismOn(std::int32_t player) const;
+    void ChangeTourismOn(std::int32_t player, std::int32_t delta_q8);
+    [[nodiscard]] std::int32_t GetTouristsFrom(std::int32_t player) const;
+    [[nodiscard]] std::int32_t GetTheoreticalTouristsFrom(const GameCulture&, const TourismWorld&,
+        const Major& origin) const;
+    [[nodiscard]] std::int32_t ComputeTouristsFrom(const GameCulture&, const TourismWorld&,
+        const Major& origin) const;
+    [[nodiscard]] std::int32_t GetTotalTouristsFromMyCiv(const GameCulture&, const TourismWorld&) const;
+    void RecomputeTourismOn(const GameCulture&, const TourismWorld&, const Major& other);
+    void ApplyTourism(const GameCulture&, const TourismWorld&);
+    void DistributeTourists(const TourismWorld&);
+    [[nodiscard]] std::int32_t GetTouristsTo(const TourismWorld&) const;
+    [[nodiscard]] bool IsDominantOver(std::int32_t player) const;
+    void SetDominantOver(std::int32_t player, bool value);
+    [[nodiscard]] std::int32_t GetTurnsUntilDominant(std::int32_t player) const;
+    void SetTurnsUntilDominant(std::int32_t player, std::int32_t turns);
+    [[nodiscard]] std::int32_t ComputeTurnsUntilDominant(const TourismWorld&, const Major&) const;
+    [[nodiscard]] std::int32_t GetTurnsUntilVictory(const TourismWorld&) const;
+    void CheckForDominance(const TourismWorld&, const Observer& = {});
 
     [[nodiscard]] bool HasCivic(const GameCulture& game, CivicId id) const;
     [[nodiscard]] bool HasBoostBeenTriggered(const GameCulture& game, CivicId id) const;
@@ -117,8 +281,10 @@ struct PlayerCulture {
 
     // Progress setters report completion. Cross-player signals are separate.
     void SetCivic(const GameCulture& game, CivicId id, bool value);
-    bool SetCulturalProgress(const GameCulture& game, CivicId id, std::int32_t value_q8);
-    bool ChangeCulturalProgress(const GameCulture& game, CivicId id, std::int32_t delta_q8);
+    bool SetCulturalProgress(const GameCulture& game, CivicId id, std::int32_t value_q8,
+        const TourismWorld* tourism = nullptr, const Observer& = {});
+    bool ChangeCulturalProgress(const GameCulture& game, CivicId id, std::int32_t delta_q8,
+        const TourismWorld* tourism = nullptr, const Observer& = {});
     bool ChangeCurrentCulturalProgress(const GameCulture& game, std::int32_t delta_q8);
     // Civic portion only. Supply the final yield and resolved age/anarchy transitions.
     void DoCulture(const GameCulture& game, std::int32_t yield_q8,

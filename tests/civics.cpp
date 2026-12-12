@@ -1,4 +1,5 @@
 #include "c6/civics.hpp"
+#include "c6/policies.hpp"
 
 #include <array>
 #include <iostream>
@@ -91,6 +92,7 @@ void CheckQueueAndForecast() {
     PlayerCulture player{game};
     Check(player.GetProgressingCivic() == no_civic && !player.IsProgressingCivic(no_civic), "empty");
     player.SetProgressingCivic(game, 0, InsertMode::Replace);
+    Check(player.GetProgressingCivic() == 0, "selected civic at front");
     player.SetProgressingCivic(game, 2, InsertMode::Back);
     player.SetProgressingCivic(game, 2, InsertMode::Back);
     Check(player.queue == std::vector<CivicId>{0, 2}, "enqueue bypasses eligibility");
@@ -131,6 +133,354 @@ void CheckStateQueries() {
     Check(player.GetCivicCompletedThisTurn() == 4, "inactive civic ID survives cleared flag");
     Check(player.GovernmentChangeConsidered(), "government consideration independent of completion");
     Check(player == before, "culture queries preserve player state");
+}
+
+void CheckCultureYield() {
+    PlayerCulture player{Example()};
+    int changes = 0;
+    const Observer rate = [&](Report report, int id) {
+        Check(report == Report::culture_changed && id == -1, "rate event type");
+        ++changes;
+    };
+    player.SetCultureRateChange(-1, rate);
+    player.SetCultureRateChange(-1, rate);
+    player.ChangeCultureRateChange(0, rate);
+    player.ChangeCultureRateChange(17, rate);
+    Check(changes == 2 && player.GetCultureRateChange() == 16, "rate changes only");
+    const std::array cities{1025, 511};
+    CultureInputs input{false, cities, 256, -16, 512, -1, 2, 30 * 256, -5 * 256, 257};
+    const auto value = player.CalculateCultureYield(input);
+    Check(value.base.Value() == 2560 && value.modifier.Value() == 8456
+        && player.GetCultureYield(input) == 3405, "alliance ratio uses modified culture");
+    input.in_anarchy = true;
+    Check(player.GetCultureYield(input) == 0, "anarchy blocks every source including rate");
+    input.in_anarchy = false;
+    input.great_people_percent_q8 = -130 * 256;
+    Check(player.CalculateCultureYield(input).modifier.Value() == -25600
+        && player.GetCultureYield(input) == 0, "zero modified yield skips alliance division");
+    player.SetCultureRateChange(0);
+    input = {};
+    input.alliances_q8 = 256;
+    Check(player.GetCultureYield(input) == 0, "alliances require culture before their contribution");
+    input.beliefs_q8 = -777;
+    Check(player.CalculateCultureYield(input).modifier.Value() == -8434
+        && player.GetCultureYield(input) == -522, "negative alliance ratio truncates toward zero");
+    player.SetCultureRateChange(std::numeric_limits<int>::max());
+    player.ChangeCultureRateChange(1);
+    Check(player.GetCultureRateChange() == std::numeric_limits<int>::min(), "rate wraps at 32 bits");
+}
+
+void CheckTourismYield() {
+    auto game = Example();
+    PlayerCulture owner{game}, other{game};
+    std::array majors{Major{2, 0, owner}, Major{4, 1, other}};
+    auto& target = majors[1];
+    std::array cities{TourismCity{11, 2, 0, 50}, TourismCity{0, 1, 1, 25}, TourismCity{-5, 1}};
+    TourismWorld world{majors[0], majors, 2, cities};
+    owner.alliance_tourism_q8 = 17;
+    owner.extra_trade_route_modifier = 5;
+    world.religion_created = 1;
+    target.majority_religion = 2;
+    target.era = 1;
+    other.religious_tourism_reduction = 30;
+    // 11 -> 7 -> 3, plus two nonreligious and one in the second city.
+    Check(owner.ComputeTourismOn(game, world, target) == 6 * 256 + 17, "two religious reductions");
+    owner.always_full_religious_tourism = true;
+    Check(owner.ComputeTourismOn(game, world, target) == 8 * 256 + 17,
+        "full religious bypass leaves different-religion penalty");
+    target.majority_religion = -1;
+    target.era = 0;
+    Check(owner.ComputeTourismOn(game, world, target) == 20 * 256 + 17,
+        "era enhancement uses target chronology and truncates per city");
+    target.trade_route = target.open_borders_from = true;
+    majors[0].government = 4;
+    majors[0].intolerance = -4;
+    target.government = 2;
+    target.intolerance = -6;
+    world.monopoly_bonus = 3;
+    other.overall_tourism_reduction = 13;
+    Check(owner.ComputeTourismOn(game, world, target) == 27 * 256 + 17,
+        "trade, borders, different government, monopoly and overall modifier");
+    target.government = 4;
+    world.monopoly_bonus = -50;
+    Check(owner.ComputeTourismOn(game, world, target) == 7287,
+        "same government and negative monopoly ignored, fractional tourism retained");
+    other.overall_tourism_reduction = 250;
+    Check(owner.ComputeTourismOn(game, world, target) == 17, "alliance after floor");
+    world.cities = {};
+    Check(owner.ComputeTourismOn(game, world, target) == 17, "alliance with no city");
+    owner.ChangeTourismOn(21, 7);
+    owner.ChangeTourismOn(21, -8);
+    owner.ChangeTourismOn(22, 100);
+    owner.ChangeTourismOn(-1, 200);
+    Check(owner.GetTourismOn(21) == -1 && owner.GetTourismOn(22) == 0 && owner.GetTourismOn(-1) == 0
+        && owner.tourism_on_q8[22] == 0, "tourism only changes for IDs zero through 21");
+}
+
+void CheckTouristFlows() {
+    auto game = Example();
+    PlayerCulture a{game}, b{game}, c{game};
+    std::array majors{Major{4, 0, a}, Major{1, 0, b}, Major{6, 1, c}};
+    TourismWorld world{majors[0], majors, 4};
+    majors[0].met.set(1).set(6);
+    majors[1].met.set(4).set(6);
+    majors[2].met.set(4);
+    a.lifetime_culture_q8 = 300 * 256;
+    b.ChangeTourismOn(4, 4 * 800 * 256 - 1);
+    c.ChangeTourismOn(4, 2 * 800 * 256);
+    Check(b.GetTheoreticalTouristsFrom(game, world, majors[0]) == 5
+        && b.ComputeTouristsFrom(game, world, majors[0]) == 1
+        && c.ComputeTouristsFrom(game, world, majors[0]) == 1, "scarce citizens truncate per destination");
+    Check(a.GetTotalTouristsFromMyCiv(game, world) == 2, "recompute outflows from tourism");
+    a.total_tourists_from_my_civ = 99;
+    a.SetCulturalProgress(game, 0, 1, &world);
+    Check(a.staycationers == 1, "positive progress uses current outflows instead of injected count");
+    a.lifetime_culture_q8 = 500 * 256;
+    Check(a.GetTotalTouristsFromMyCiv(game, world) == 5, "supply equal to demand");
+    majors[0].met.reset(6);
+    Check(a.GetTotalTouristsFromMyCiv(game, world) == 3, "unmet destination excluded");
+    game.tourism_to_move_citizen = 0;
+    Check(b.ComputeTouristsFrom(game, world, majors[0]) == 0, "invalid tourism divisor");
+    CheckInvalid([&] { (void)b.GetTheoreticalTouristsFrom(game, world, majors[0]); },
+        "direct zero divisor rejected");
+    game.tourism_to_move_citizen = 200;
+    world.ever_alive_majors = 0;
+    Check(b.ComputeTouristsFrom(game, world, majors[0]) == 0
+        && b.GetTheoreticalTouristsFrom(game, world, majors[0]) == 0, "invalid major count");
+    world.ever_alive_majors = 4;
+    b.lifetime_culture_q8 = 200 * 256;
+    b.ChangeStaycationers(2);
+    a.ChangeTourismOn(1, 800 * 256 - 17);
+    world.alliances_q8 = 17;
+    a.ApplyTourism(game, world);
+    Check(a.alliance_tourism_q8 == 17 && a.GetTourismOn(1) == 800 * 256 && a.GetTourismOn(6) == 0
+        && a.GetTouristsFrom(1) == 1 && b.staycationers == 1, "met teammate receives alliance tourism");
+    a.ChangeTourismOn(1, -1);
+    a.RecomputeTourismOn(game, world, majors[1]);
+    Check(b.staycationers == 2 && a.GetTouristsFrom(1) == 0, "lost tourist returns immediately");
+    majors[0].met.reset();
+    world.alliances_q8 = 42;
+    a.ApplyTourism(game, world);
+    Check(a.alliance_tourism_q8 == 17, "no contacts leave alliance amount untouched");
+}
+
+void CheckLocationOrder() {
+    Check(TourismLocation::HigherTourism({1, 2}, {2, 1})
+        && !TourismLocation::HigherTourism({1, 2}, {2, 2}), "strict descending tourism");
+    TourismLocation::Sort({});
+    std::vector<TourismLocation> plots;
+    for (int i = 0; i < 28; ++i) plots.push_back({i, 1});
+    TourismLocation::Sort(plots);
+    Check(plots.front().plot == 0 && plots.back().plot == 27, "small equal range stays stable");
+    // The mirrored input reaches the heap fallback after 16 partitions.
+    plots.clear();
+    for (int i = 0; i < 256; ++i) plots.push_back({i, i < 128 ? i : 255 - i});
+    TourismLocation::Sort(plots);
+    for (int i = 0; i < 256; ++i) {
+        Check(plots[i].tourism == 127 - i / 2 && plots[i].plot + plots[i ^ 1].plot == 255,
+            "large symmetric range preserves both plots for each value");
+    }
+}
+
+void CheckLocations() {
+    const auto game = Example();
+    PlayerCulture a{game}, b{game}, c{game};
+    std::array majors{Major{0, 0, a}, Major{3, 1, b}, Major{1, 2, c}};
+    majors[0].met.set(3);
+    std::array<TourismCity, 2> cities{};
+    cities[0].record = [](PlayerCulture& p) { p.AddTourismAtPlot(8, 3); };
+    cities[1].record = [](PlayerCulture& p) { p.AddTourismAtPlot(4, 3); };
+    TourismWorld world{majors[0], majors, 3, cities};
+    world.record_parks = [](PlayerCulture& p) { p.AddTourismAtPlot(7, 3); };
+    a.ChangeTourismModifier(-125);
+    Check(a.GetTourismModifier() == -100, "plot rate lower limit");
+    a.ChangeTourismModifier(175);
+    Check(a.GetTourismModifier() == 50, "plot rate retains raw value");
+    a.RecordTourism(world);
+    Check(a.locations == std::vector<TourismLocation>{{8, 4}, {4, 4}, {7, 4}},
+        "city order then parks and whole amounts");
+    a.tourists_from[0] = 100;
+    a.tourists_from[3] = 2;
+    a.tourists_from[1] = 2;
+    Check(a.GetTouristsTo(world) == 2, "victory counts only met foreign players");
+    a.DistributeTourists(world);
+    Check(a.locations == std::vector<TourismLocation>{{8, 4, 2}, {4, 4, 1}, {7, 4, 1}},
+        "distribution includes unmet foreign tourists, remainder goes to first");
+    a.AddTourismAtPlot(7, 40);
+    Check(a.locations.back() == TourismLocation{7, 64, 1}, "accumulate without clearing previous count");
+    a.tourists_from[1] = 0;
+    a.DistributeTourists(world);
+    Check(a.locations == std::vector<TourismLocation>{{7, 64, 2}, {8, 4}, {4, 4}},
+        "largest receives both tourists, old counts cleared");
+    a.tourists_from[3] = 10;
+    a.locations = {{0, 100}, {1, 1}, {2, 5}};
+    a.DistributeTourists(world);
+    Check(a.locations == std::vector<TourismLocation>{{0, 100, 9}, {2, 5, 1}, {1, 1}},
+        "positive minimum allocation for a rounded zero");
+    a.locations = {{1, 0, 2}};
+    a.DistributeTourists(world);
+    Check(!a.locations[0].visitors, "clear on zero tourism");
+    a.locations.clear();
+    for (int i = 0; i < 29; ++i) a.locations.push_back({i, 1});
+    a.DistributeTourists(world);
+    Check(a.locations.front() == TourismLocation{28, 1, 1} && a.locations.back().plot == 0
+        && !a.locations[10].visitors, "native partition reverses an equal 29-plot range");
+}
+
+void CheckDominance() {
+    const auto game = Example();
+    PlayerCulture a{game}, b{game}, c{game};
+    std::array majors{Major{2, 0, a}, Major{5, 3, b}, Major{0, 0, c}};
+    TourismWorld world{majors[0], majors, 3};
+    majors[0].met.set(0).set(5);
+    a.tourists_from[5] = 8;
+    b.staycationers = 12;
+    b.SetLastTurnStaycationers(11);
+    Check(b.GetLastTurnStaycationers() == 11 && a.ComputeTurnsUntilDominant(world, majors[1]) == -1,
+        "no previous visitors");
+    a.SetLastTurnTouristsTo(6);
+    Check(a.GetLastTurnTouristsTo() == 6 && a.ComputeTurnsUntilDominant(world, majors[1]) == 6,
+        "distance plus one divided by net rate then one more turn");
+    a.SetDominantOver(0, true);
+    a.SetTurnsUntilDominant(0, 2);
+    std::vector<std::pair<Report, int>> reports;
+    const Observer report = [&](Report type, int id) { reports.emplace_back(type, id); };
+    a.CheckForDominance(world, report);
+    Check(!a.IsDominantOver(0) && a.GetTurnsUntilDominant(0) == -1 && a.GetTurnsUntilVictory(world) == 6
+        && reports == decltype(reports){{Report::my_victory_soon, -1}, {Report::other_victory_soon, 5},
+            {Report::other_victory_soon, 0}}, "victory excludes teammate but notifies all contacts");
+    world.winning_team = true;
+    b.staycationers = 7;
+    reports.clear();
+    a.CheckForDominance(world, report);
+    a.CheckForDominance(world, report);
+    Check(a.IsDominantOver(5) && a.GetTurnsUntilDominant(5) == 0 && reports == decltype(reports){
+        {Report::my_dominant_culture, 5}, {Report::other_dominant_culture, 5}},
+        "dominance transition reported once after victory");
+    b.staycationers = 8;
+    a.CheckForDominance(world, report);
+    Check(a.IsDominantOver(5) && a.GetTurnsUntilDominant(5) == 0, "tie preserves both fields");
+    b.staycationers = 15;
+    a.CheckForDominance(world);
+    Check(!a.IsDominantOver(5) && a.GetTurnsUntilVictory(world) == -1, "losing ground");
+    majors[0].met.reset(5);
+    a.SetTurnsUntilDominant(5, 7);
+    a.CheckForDominance(world);
+    Check(a.GetTurnsUntilDominant(5) == -1, "unmet player clears forecast");
+}
+
+void CheckActivation() {
+    namespace policy = c6::policies;
+    auto game = Example();
+    PlayerCulture a{game}, b{game};
+    policy::Rules rules;
+    rules.governments.resize(1);
+    rules.governments[0].slots = {{0, 1}};
+    rules.policies = {{0}, {0, 0}};
+    rules.obsolete = {{0, 1}};
+    policy::PlayerPolicies state{rules};
+    c6::research::GameTechs techs;
+    c6::research::PlayerTechs player_techs{techs};
+    policy::Context context{rules, game, a, techs, player_techs, 10};
+    state.anarchy_end = 0;
+    Check(a.IsInAnarchy(state), "turn zero still in anarchy");
+    a.EndAnarchy(state);
+    Check(!a.IsInAnarchy(state) && state.anarchy_end == -1, "end clears turn");
+    std::vector<Report> reports;
+    CultureTurn turn;
+    turn.report = [&](Report type, int id) {
+        if (type == Report::anarchy_ended) {
+            Check(!a.IsInAnarchy(state) && !a.completed_this_turn && state.current == -1,
+                "end report precedes flags and government");
+        }
+        if (type == Report::completed) {
+            Check(id == 0 && a.HasCivic(game, id) && a.progress_q8[id] == 0
+                && a.completed_civic == -1 && a.GetProgressingCivic() == id, "completion report order");
+        }
+        reports.push_back(type);
+    };
+    a.CheckGovernmentNotifications(turn.report);
+    Check(reports == std::vector{Report::consider_government, Report::fill_civic_slot},
+        "government prompts in order");
+    reports.clear();
+    Check(!a.ChangeCulturalProgress(game, 4, 8, nullptr, turn.report)
+        && reports == std::vector{Report::culture_changed}, "unavailable target reports banked change");
+    reports.clear();
+    a.queue = {0, 1};
+    state.anarchy_end = 11;
+    state.pending = 0;
+    turn.policies = &state;
+    turn.context = &context;
+    turn.yield.beliefs_q8 = 256;
+    a.DoCulture(game, turn);
+    Check(a.progress_q8[0] == 8 && !a.completed_this_turn && a.IsInAnarchy(state)
+        && reports == std::vector{Report::progress_changed, Report::consider_government,
+            Report::fill_civic_slot, Report::consider_government, Report::fill_civic_slot,
+            Report::choose_civic, Report::culture_turn}, "ongoing anarchy spends overflow only");
+    context.turn = 11;
+    reports.clear();
+    a.DoCulture(game, turn);
+    Check(a.completed_this_turn && state.current == 0 && state.adopted == 11 && a.progress_q8[0] == 264
+        && reports == std::vector{Report::anarchy_ended, Report::government_changed,
+            Report::consider_government, Report::fill_civic_slot, Report::progress_changed,
+            Report::consider_government, Report::fill_civic_slot, Report::consider_government,
+            Report::fill_civic_slot, Report::choose_civic, Report::culture_turn},
+        "pending government restored and yield resumes on expiration turn");
+    a.DoEndTurn();
+    reports.clear();
+    context.turn = 12;
+    state.slots[0].policy = 0;
+    state.SetPolicyActive(0, true);
+    a.staycationers = 9;
+    a.lifetime_culture_q8 = 99 * 256;
+    a.progress_q8[0] = 19 * 256;
+    b.lifetime_culture_q8 = 100 * 256;
+    b.staycationers = 1;
+    a.ChangeTourismOn(1, 399 * 256);
+    std::array majors{Major{0, 0, a}, Major{1, 1, b}};
+    majors[0].met.set(1);
+    majors[1].met.set(0);
+    std::array<TourismCity, 1> cities{TourismCity{0, 1}};
+    cities[0].record = [&](PlayerCulture& p) {
+        Check(p.completed_civic == 0 && p.queue == std::vector{1} && p.staycationers == 1
+            && p.GetLastTurnStaycationers() == 9 && state.IsPolicyActive(0), "before tourism");
+        p.AddTourismAtPlot(8, 1);
+    };
+    const TourismWorld world{majors[0], majors, 2, cities};
+    turn.tourism = &world;
+    bool obsolete = false;
+    turn.policy_signal = [&](const auto&, policy::Signal signal, int id) {
+        obsolete = signal == policy::Signal::PolicyObsoleted && id == 0
+            && a.GetLastTurnTouristsTo() == 1 && a.IsDominantOver(1);
+    };
+    a.DoCulture(game, turn);
+    Check(obsolete && !state.IsPolicyActive(0) && b.staycationers == 0
+        && a.locations == std::vector<TourismLocation>{{8, 1, 1}}
+        && reports == std::vector{Report::completed, Report::completed_notification,
+            Report::consider_government, Report::fill_civic_slot, Report::my_dominant_culture,
+            Report::other_dominant_culture, Report::my_victory_soon, Report::other_victory_soon,
+            Report::consider_government, Report::fill_civic_slot, Report::choose_civic,
+            Report::culture_turn}, "completion, major tourism, policy removal and final prompts");
+    a.DoEndTurn();
+    CultureTurn age;
+    age.turn = 15;
+    age.era_start_turn = 16;
+    age.dark = true;
+    a.DoCulture(game, age);
+    Check(!a.completed_this_turn && a.GetLastTurnStaycationers() == 9, "nonmajor outside age start");
+    age.turn = 16;
+    a.DoCulture(game, age);
+    Check(a.completed_this_turn, "dark age start");
+    a.DoEndTurn();
+    age.dark = false;
+    age.golden = true;
+    a.DoCulture(game, age);
+    Check(a.completed_this_turn, "golden age start");
+    b.DoCulture(game, CultureTurn{.yield = {.tokens_q8 = 77}});
+    Check(b.completed_this_turn && b.overflow_q8 == 77, "no queue banks yield");
+    const auto before = b;
+    CheckInvalid([&] { b.DoCulture(game, turn); }, "wrong player context");
+    Check(b == before, "reject mismatch before resetting turn state");
 }
 
 void CheckProgress() {
@@ -353,6 +703,13 @@ int main() {
         CheckOwnership();
         CheckQueueAndForecast();
         CheckStateQueries();
+        CheckCultureYield();
+        CheckTourismYield();
+        CheckTouristFlows();
+        CheckLocationOrder();
+        CheckLocations();
+        CheckDominance();
+        CheckActivation();
         CheckProgress();
         CheckBoosts();
         CheckDraws();
