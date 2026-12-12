@@ -232,6 +232,14 @@ is collected before a deal expires. Bind `faith` to run
 [religion](religion.md) at `0x2b5f430` after culture. Its inputs reference
 the world's pantheon and faith state. Unbound steps still call `Run`.
 
+Bind `WorldTurnManager::great_people` to use the shared gameplay random
+stream for timeline selection and the current candidates for lapsed
+claims. Guarantees still come from the host. `PlayerUpkeep::great_people`
+provides the matching points manager and yield IDs. Earned-person
+modifiers are refreshed at each yield step. Religion reads the previous
+round's unused points before the [points manager](great_people.md)
+records the current round.
+
 The binding borrows the player's current managers. Supply live city
 views in `science.cities` and `culture_turn.yield.cities` in owner order.
 These views override the resolved yield arrays. Each treasury and faith

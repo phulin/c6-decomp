@@ -327,6 +327,29 @@ struct World final : world::Effects {
     }
 };
 
+void test_world_great_people() {
+    World w;
+    auto& world = w.manager;
+    world.gameplay.Initialize(3);
+    c6::great_people::GreatPeople people;
+    people.eras = {{0, 50}};
+    people.start_era = people.current_era = 0;
+    people.classes.resize(1);
+    people.individuals = {{0, 0}, {0, 0}};
+    people.present = {{0}};
+    people.report_timeline = [&] {
+        check(!world.timeline_initialized && people.GetAvailablePersonByClass(0) == 1,
+              "report follows selection and precedes initialization flag");
+        w.f.trace.push_back("rolled");
+    };
+    world.great_people = &people;
+    world.GreatPeopleDoTurn();
+    world.GreatPeopleDoTurn();
+    check(world.gameplay.calls == 1 && world.gameplay.seed == 0xc5531b80 &&
+          w.f.trace == std::vector<std::string>{"rolled", "guarantees", "guarantees"},
+          "one timeline draw, per-turn guarantees and managed claim checks");
+}
+
 void test_world_dispatch() {
     World w;
     auto& m = w.manager;
@@ -1865,6 +1888,7 @@ int main(int argc, char** argv) {
             return 0;
         }
         check(argc == 1, "expected no arguments or --trace");
+        test_world_great_people();
         test_world_dispatch();
         test_pantheon_rotation();
         test_world_quests();

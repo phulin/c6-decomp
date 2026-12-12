@@ -1,5 +1,6 @@
 #include "c6/civics.hpp"
 #include "c6/city_yield.hpp"
+#include "c6/great_people.hpp"
 #include "c6/policies.hpp"
 
 #include <algorithm>
@@ -81,7 +82,7 @@ Int GameCulture::GetCivicCost(CivicId id, bool base_cost) const {
     Int cost = Q8(whole == -1 ? civic.cost : whole);
     if (!base_cost) {
         if (current_era != civic.era && Valid(eras, current_era) && Valid(eras, civic.era)) {
-            const bool later = eras[civic.era].chronology >= eras[current_era].chronology;
+            const bool later = great_people::GetMaxEra(eras, civic.era, current_era) == civic.era;
             const Int change = later ? after_era_percent_change : before_era_percent_change;
             cost = Scale(cost, Q8(Wrap(100LL + change)));
         }

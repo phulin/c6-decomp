@@ -528,6 +528,14 @@ void test_granary() {
     yields[0].rates = &rates;
     faith_cities[0].rates = &rates;
     const CityYields* current_cities[]{&rates};
+    great_people::GreatPeople people;
+    people.classes.resize(1);
+    people.present = {{0}};
+    people.faith_per_unused_point = 0.5f;
+    great_people::Player patron{.id = 0, .alive = true, .can_earn_great_people = true};
+    great_people::GreatPeoplePoints points{people, &patron};
+    points.SetBonusPointsPerTurn(0, 256);
+    upkeep.great_people.emplace(points, types);
     upkeep.science.cities = current_cities;
     upkeep.culture_turn.yield.cities = current_cities;
     inputs.yields = &rates;
@@ -615,7 +623,8 @@ void test_granary() {
           "activation score precedes the new building and population");
     check(techs.overflow_q8 == 640 && civics.overflow_q8 == 332,
           "Palace plus one citizen contributes to player science and culture");
-    check(events.balances == std::vector<int>{128} && world_faith.players[0].faith_q8 == 128,
+    check(points.GetPointsEarnedThisTurn(0) == 256 && events.balances == std::vector<int>{128} &&
+          world_faith.players[0].faith_q8 == 128,
           "faith credited once before first population change");
     check(events.reports == 1 && belief.entries == religion::List{{-1, 2, 25600, 0, true}} &&
           belief.turns == -1 && treasury.GetGoldBalance() == 4352,
@@ -638,8 +647,9 @@ void test_granary() {
           "next activation scores both gains");
     check(techs.overflow_q8 == 1408 && civics.overflow_q8 == 741,
           "next activation collects two citizens and the Palace");
-    check(events.balances == std::vector<int>{128, 384} && world_faith.players[0].faith_q8 == 384,
-          "shared faith balance must survive across turns");
+    check(events.balances == std::vector<int>{128, 512} && world_faith.players[0].faith_q8 == 512 &&
+          points.GetPointsTotal(0) == 512,
+          "unused points increase faith only on the next activation");
     check(events.reports == 1 && belief.entries[0].pressure == 25600 &&
           treasury.GetGoldBalance() == 6144 && treasury.GetLastIncome() == 1792,
           "second activation must collect tax without repeating population effects");

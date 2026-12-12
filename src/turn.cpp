@@ -129,11 +129,16 @@ void PlayerTurnManager::DoTurnActivate(bool first) {
                     continue;
                 }
                 auto& u = *upkeep;
+                auto& gp = u.great_people;
                 switch (step) {
                 case research:
+                    if (gp) u.science.great_people_percent_q8 =
+                        gp->points.GetYieldModifierFromEarnedGreatPeople(gp->types.science);
                     u.techs.DoResearch(u.tech_rules, u.science, u.research_effects);
                     break;
                 case tax:
+                    if (gp) u.gold.great_people_percent_q8 =
+                        gp->points.GetYieldModifierFromEarnedGreatPeople(gp->types.gold);
                     (void)u.treasury.DoTaxForGold(u.gold, u.disband);
                     break;
                 case deals:
@@ -144,12 +149,27 @@ void PlayerTurnManager::DoTurnActivate(bool first) {
                     }
                     break;
                 case culture:
+                    if (gp) u.culture_turn.yield.great_people_percent_q8 =
+                        gp->points.GetYieldModifierFromEarnedGreatPeople(gp->types.culture);
                     u.culture_turn.turn = u.turn;
                     u.culture.DoCulture(u.civic_rules, u.culture_turn);
                     break;
                 case religion:
                     if (auto& faith = u.faith) {
+                        if (gp) {
+                            faith->inputs.unused_great_people_points =
+                                gp->points.GetFaithFromUnusedGreatPeoplePoints();
+                            faith->inputs.great_people_percent =
+                                gp->points.GetYieldModifierFromEarnedGreatPeople(gp->types.faith);
+                        }
                         faith->player.DoReligion(faith->game, faith->inputs, faith->effects);
+                    } else {
+                        effects.Run(step);
+                    }
+                    break;
+                case great_people_points:
+                    if (gp) {
+                        gp->points.DoTurn();
                     } else {
                         effects.Run(step);
                     }
@@ -898,12 +918,15 @@ void WorldTurnManager::TradeDoTurn() {
 
 // Linux XP2 RVA 0x29cf480
 void WorldTurnManager::GreatPeopleDoTurn() {
+    if (great_people) great_people->gameplay = &gameplay;
     if (!timeline_initialized) {
-        effects.Run(world::Step::initialize_timeline);
+        if (great_people) great_people->InitializeTimeline(false);
+        else effects.Run(world::Step::initialize_timeline);
         timeline_initialized = true;
     }
     effects.CheckGuarantees(-1, -1);
-    effects.Run(world::Step::check_lapsed_claims);
+    if (great_people) great_people->CheckLapsedClaims();
+    else effects.Run(world::Step::check_lapsed_claims);
 }
 
 // Linux XP2 RVA 0x29a8670
@@ -926,6 +949,7 @@ void WorldTurnManager::DoBeginTurn(std::int32_t turn) {
     MapDoTurn();
     effects.Run(climate);
     TradeDoTurn();
+    if (great_people) great_people->turn = turn;
     GreatPeopleDoTurn();
     religion.DoTurn(effects.AliveMajors());
     quests.DoTurn();

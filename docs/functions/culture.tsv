@@ -4,7 +4,6 @@ rva	implementation	test	status	limits
 0x203f060	c6::civics::PlayerCulture::GetStaycationers	tests/civics.cpp CheckStateQueries, CheckProgress	implemented	-
 0x20de340	c6::civics::PlayerCulture::IsDominantOver	tests/civics.cpp CheckDominance, CheckActivation	implemented	-
 0x21d5ae0	c6::policies::PlayerPolicies::GetGovernmentUsageCount	tests/policies.cpp ArchivedChoices	implemented	-
-0x26ade70	c6::research::GameTechs::GetTechCost, c6::civics::GameCulture::GetCivicCost	tests/research.cpp CheckGraphAndCosts, tests/civics.cpp CheckGraph	partial	Chronology comparison folded into technology and civic costs. No direct era-return test.
 0x27cb400	c6::civics::PlayerCulture::GetLifetimeCulture	tests/civics.cpp CheckStateQueries, CheckProgress	implemented	-
 0x27cb420	c6::civics::PlayerCulture::IsInAnarchy	tests/civics.cpp CheckActivation	implemented	-
 0x27cb520	c6::civics::PlayerCulture::GetTouristsFrom	tests/civics.cpp CheckTouristFlows	implemented	-

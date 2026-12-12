@@ -1,5 +1,6 @@
 #include "c6/research.hpp"
 #include "c6/city_yield.hpp"
+#include "c6/great_people.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -56,6 +57,7 @@ bool GameTechs::HasTech(TechId id) const {
     return node && node->active;
 }
 
+// Linux XP2 RVA 0x2a2d210
 Int GameTechs::GetTechCost(TechId id, bool base_cost) const {
     const auto* node = GetTechNode(id);
     if (!node || !InRange(definitions, id)) {
@@ -69,7 +71,7 @@ Int GameTechs::GetTechCost(TechId id, bool base_cost) const {
         const auto era = definition.era;
         if (era != current_era && InRange(eras, era)
             && InRange(eras, current_era)) {
-            const auto change = eras[era].chronology >= eras[current_era].chronology
+            const auto change = great_people::GetMaxEra(eras, era, current_era) == era
                 ? after_era_percent_change : before_era_percent_change;
             cost = ScaleByPercentage(cost, Q8(Wrap(100LL + change)));
         }

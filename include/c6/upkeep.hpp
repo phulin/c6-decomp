@@ -2,6 +2,7 @@
 
 #include "c6/civics.hpp"
 #include "c6/influence.hpp"
+#include "c6/great_people.hpp"
 #include "c6/religion.hpp"
 #include "c6/stockpile.hpp"
 #include "c6/treasury.hpp"
@@ -19,6 +20,11 @@ namespace score { struct Scoring; }
 struct DealUpkeep {
     deals::Manager& manager;
     std::int32_t player;
+};
+
+struct GreatPeopleUpkeep {
+    great_people::GreatPeoplePoints& points;
+    plot_yield::YieldTypes types;
 };
 
 struct FaithUpkeep {
@@ -48,6 +54,7 @@ struct PlayerUpkeep {
     std::function<void()> disband{};
     std::optional<DealUpkeep> deals{};
     std::optional<FaithUpkeep> faith{};
+    std::optional<GreatPeopleUpkeep> great_people{};
     civics::CultureTurn culture_turn{};
     influence::Context influence_context{};
     influence::Observer observe_influence{};

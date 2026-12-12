@@ -412,6 +412,8 @@ struct Congress {
 
 } // namespace world
 
+namespace great_people { struct GreatPeople; }
+
 struct WorldTurnManager {
     Random& gameplay;
     world::Effects& effects;
@@ -422,6 +424,7 @@ struct WorldTurnManager {
     world::Quests quests{};
     world::RandomEvents random_events{};
     world::Congress congress{};
+    great_people::GreatPeople* great_people = nullptr;
 
     void MapDoTurn();
     std::uint32_t ClearTempRoutes();
