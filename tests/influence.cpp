@@ -68,12 +68,145 @@ void Eligibility() {
     Check(CanGiveTokensToPlayer(owner, target), "eligible without checking token balance");
     Recipient targets[] = {target, target};
     targets[0].blocked_from.set(0);
+    Check(!CanReceiveInfluenceFrom(targets[0], 0) && CanReceiveInfluenceFrom(targets[0], 1),
+          "blocking is specific to sender");
     Check(!CanGiveTokensToPlayer(owner, targets[0]) && CanGiveTokensToAnyPlayer(owner, targets),
           "skip blocked target");
     targets[1].player.alive = false;
     Check(!CanGiveTokensToAnyPlayer(owner, targets) && !CanGiveTokensToAnyPlayer(owner, {}),
           "no living unblocked recipient");
     Check(!CanGiveTokensToAnyPlayer(target.player, targets), "ineligible sender");
+}
+
+struct Envoys final : EnvoyEffects {
+    static constexpr Id city_state = 10;
+    static constexpr Id rival = 2;
+    Id suzerain = none;
+    int received = 0;
+    int virtual_tokens = 0;
+    Id rival_government = 1;
+    bool route = false;
+    Id sender_religion = none;
+    Id recipient_religion = none;
+    mutable int suzerain_queries = 0;
+    std::vector<int> changes;
+    std::optional<bool> logged;
+    std::function<void()> after_change;
+
+    Id GetSuzerain(Id recipient) const override {
+        Check(recipient == city_state, "suzerain recipient");
+        ++suzerain_queries;
+        return suzerain;
+    }
+    int GetTokensReceived(Id recipient, Id sender) const override {
+        Check(recipient == city_state && sender == owner.id, "received IDs");
+        return received;
+    }
+    int GetVirtualTokensReceived(Id recipient, Id sender) const override {
+        Check(recipient == city_state && sender == owner.id, "virtual IDs");
+        return virtual_tokens;
+    }
+    Id GetCurrentGovernment(Id player) const override {
+        Check(suzerain == rival && (player == rival || player == owner.id), "rival required");
+        return player == rival ? rival_government : 0;
+    }
+    bool HasAnyRoute(Id sender, Id recipient) const override {
+        Check(sender == owner.id && recipient == city_state, "route direction");
+        return route;
+    }
+    Id GetReligionInMajorityOfCities(Id player) const override {
+        Check(player == owner.id || player == city_state, "religion IDs");
+        return player == owner.id ? sender_religion : recipient_religion;
+    }
+    void ChangeTokensReceived(Id recipient, Id sender, int delta) override {
+        Check(recipient == city_state && sender == owner.id && !logged, "recipient before log");
+        changes.push_back(delta);
+        received += delta;
+        if (after_change) after_change();
+    }
+    void LogTokenGiven(Id sender, Id recipient, bool was_suzerain) override {
+        Check(sender == owner.id && recipient == city_state && !logged, "single grant log");
+        logged = was_suzerain;
+    }
+};
+
+void FreeToken() {
+    PlayerInfluence p;
+    p.duplicate_first_tokens = 2;
+    p.duplicate_tokens_when_rival_government = 3;
+    p.duplicate_tokens_when_trade_route_to = 4;
+    p.duplicate_tokens_when_same_religion = 5;
+    Recipient target{{Envoys::city_state, true, CivilizationLevel{false, true}}};
+    Envoys all;
+    Check(!p.GiveFreeTokenToPlayer(owner, target, all) && !all.suzerain_queries &&
+          all.changes.empty() && !all.logged, "unmet skips all grant work");
+
+    target.met_by_sender = true;
+    all.received = all.virtual_tokens = 6;
+    all.suzerain = Envoys::rival;
+    all.sender_religion = 0;
+    all.after_change = [&] {
+        if (all.changes.size() == 2) all.route = true;
+        if (all.changes.size() == 3) all.recipient_religion = 0;
+    };
+    Check(p.GiveFreeTokenToPlayer(owner, target, all) &&
+          all.changes == std::vector<int>{2, 3, 4, 5, 1} && all.received == 21 &&
+          all.logged == false && !p.tokens_to_give && p.giving_tokens_considered,
+          "virtual-only first envoy, live route and religion, base last");
+
+    Envoys takeover;
+    takeover.suzerain = Envoys::rival;
+    takeover.after_change = [&] { takeover.suzerain = owner.id; };
+    Check(p.GiveFreeTokenToPlayer(owner, target, takeover) &&
+          takeover.changes == std::vector<int>{2, 1} && takeover.logged == false,
+          "new suzerain suppresses rival bonus, log remembers previous control");
+
+    Envoys incumbent;
+    incumbent.suzerain = owner.id;
+    incumbent.received = 2;
+    incumbent.virtual_tokens = 3;
+    incumbent.after_change = [&] { incumbent.suzerain = none; };
+    Check(p.GiveFreeTokenToPlayer(owner, target, incumbent) &&
+          incumbent.changes == std::vector<int>{2, 1} && incumbent.logged == true,
+          "signed less-than also gets first bonus, absent suzerain and no religion");
+
+    Envoys same;
+    same.received = 1;
+    same.suzerain = Envoys::rival;
+    same.rival_government = 0;
+    same.sender_religion = 2;
+    same.recipient_religion = 3;
+    Check(p.GiveFreeTokenToPlayer(owner, target, same) &&
+          same.changes == std::vector<int>{1} && same.logged == false,
+          "existing real token, same government, different religion");
+}
+
+void PaidToken() {
+    PlayerInfluence p;
+    Recipient target{{Envoys::city_state, true, CivilizationLevel{false, true}}, {}, true};
+    Envoys effects;
+    std::vector<Signal> signals;
+    Observer observe = [&](const PlayerInfluence& state, Signal signal) {
+        Check(effects.logged == false && state.tokens_to_give == 1, "debit after delivery and log");
+        signals.push_back(signal);
+    };
+    for (int balance : {-1, 0}) {
+        p.tokens_to_give = balance;
+        Check(!p.GiveTokenToPlayer(owner, target, effects, observe) && p.tokens_to_give == balance,
+              "nonpositive balance rejected");
+    }
+    p.tokens_to_give = 2;
+    target.blocked_from.set(owner.id);
+    Check(!p.GiveTokenToPlayer(owner, target, effects, observe) && p.tokens_to_give == 2 &&
+          !effects.suzerain_queries && effects.changes.empty() && !effects.logged && signals.empty(),
+          "failed grants preserve balance without signals");
+
+    target.blocked_from.reset(owner.id);
+    effects.after_change = [&] { Check(p.tokens_to_give == 2, "balance during grants"); };
+    Check(p.GiveTokenToPlayer(owner, target, effects, observe) && p.tokens_to_give == 1 &&
+          effects.changes == std::vector<int>{0, 1} && p.giving_tokens_considered &&
+          signals == std::vector<Signal>{Signal::InfluenceChanged, Signal::SendTokenNotification},
+          "even zero duplicate goes through recipient, then one debit");
 }
 
 void Rates() {
@@ -141,6 +274,10 @@ void Awards() {
         {SendTokenNotification, 0, 2, true}, {UpdateEndTurnBlocking, 0, 2, true},
         {InfluenceChanged, 0, 2, true}, {SendTokenNotification, 0, 2, true},
         {InfluenceChanged, 0, 0, true}, {SendTokenNotification, 0, 0, true}}, "equal and lower balance");
+    p.SetTokensToGive(1, [&](const auto&, Signal signal) {
+        if (signal == InfluenceChanged) p.SetTokensToGive(0);
+    });
+    Check(!p.tokens_to_give && !p.giving_tokens_considered, "compare original grant across callbacks");
     p.SetNotEarningPoints(true);
     p.SetPointsEarned(c, 3 * 2560 + 129);
     p.AccrueTurn(c);
@@ -159,6 +296,19 @@ void Awards() {
     p.SetPointsEarned(c, std::numeric_limits<int>::max());
     p.ChangePointsEarned(c, 1);
     Check(!p.points_earned_q8, "wrap before clamp");
+
+    p.SetPointsThreshold(2);
+    p.SetTokensPerThreshold(3);
+    p.SetPointsEarned(c, 1025);
+    p.CheckForTokensEarned(c);
+    Check(p.tokens_to_give == 12 && p.points_earned_q8 == 1, "two awards and Q8 remainder");
+    p.SetPointsThreshold(1 << 24);
+    try {
+        p.CheckForTokensEarned(c);
+        Check(false, "wrapped divisor accepted");
+    } catch (const std::domain_error&) {
+        Check(p.tokens_to_give == 12 && p.points_earned_q8 == 1, "wrapped divisor preserves state");
+    }
 }
 
 void GovernmentChanges() {
@@ -200,6 +350,8 @@ void GovernmentChanges() {
 int main() {
     ArchivedRoundsAndGovernment();
     Eligibility();
+    FreeToken();
+    PaidToken();
     Rates();
     Awards();
     GovernmentChanges();

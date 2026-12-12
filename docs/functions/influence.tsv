@@ -1,0 +1,27 @@
+rva	implementation	test	status	limits
+0x2421460	c6::influence::PlayerInfluence::ChangeBasePointsPerTurn	tests/influence.cpp:Rates	implemented	-
+0x2423e90	c6::influence::PlayerInfluence::ChangeTokensToGive	tests/influence.cpp:Awards	implemented	-
+0x24287f0	c6::influence::PlayerInfluence::SetNotEarningPoints	tests/influence.cpp:Rates	implemented	-
+0x2aab950	c6::influence::GetEnvoyPointsBonusFromAlliances	tests/influence.cpp:Rates	implemented	Resolved ally and points per tributary supplied
+0x2b207a0	c6::influence::PlayerInfluence::AccrueTurn	tests/influence.cpp:Awards	partial	DoTurn accrual and award segment only
+0x2b20960	c6::influence::CanGiveInfluence	tests/influence.cpp:Eligibility	implemented	-
+0x2b20a00	c6::influence::PlayerInfluence::GetPointsPerTurn	tests/influence.cpp:Rates	implemented	Government bonus and alliance inputs supplied
+0x2b20ae0	c6::influence::PlayerInfluence::CheckForTokensEarned	tests/influence.cpp:Awards	implemented	Wrapped zero Q8 divisor raises domain_error
+0x2b20f90	c6::influence::CanGiveTokensToAnyPlayer	tests/influence.cpp:Eligibility	implemented	Live roster supplied
+0x2b21000	c6::influence::CanGiveTokensToPlayer	tests/influence.cpp:Eligibility	implemented	Contact and player facts supplied
+0x2b210a0	c6::influence::CanReceiveInfluenceFrom	tests/influence.cpp:Eligibility	implemented	-
+0x2b21140	c6::influence::PlayerInfluence::GiveTokenToPlayer	tests/influence.cpp:PaidToken	implemented	Recipient effects and sender observers supplied
+0x2b21180	c6::influence::PlayerInfluence::GiveFreeTokenToPlayer	tests/influence.cpp:FreeToken	implemented	EnvoyEffects supplies world queries, recipient changes and logging
+0x2b21660	c6::influence::CountTributaries	tests/influence.cpp:Rates	implemented	Live suzerain IDs supplied
+0x2b216f0	c6::influence::PlayerInfluence::SetBasePointsPerTurn	tests/influence.cpp:Rates	implemented	-
+0x2b21770	c6::influence::PlayerInfluence::SetTokensToGive	tests/influence.cpp:Awards	implemented	Notification and report observers supplied
+0x2b217f0	c6::influence::PlayerInfluence::SetGivingTokensConsidered	tests/influence.cpp:Awards	implemented	Notification and blocking observers supplied
+0x2b21ec0	c6::influence::CanReceiveInfluence	tests/influence.cpp:Eligibility	implemented	-
+0x2b234a0	c6::influence::PlayerInfluence::OnGovernmentEnacted	tests/influence.cpp:GovernmentChanges	implemented	Government definitions and speed supplied
+0x2b23570	c6::influence::PlayerInfluence::OnGovernmentRetracted	tests/influence.cpp:GovernmentChanges	implemented	Government definitions and speed supplied
+0x2b24310	c6::influence::PlayerInfluence::SetPointsEarned	tests/influence.cpp:Awards	implemented	-
+0x2b243a0	c6::influence::PlayerInfluence::SetPointsThreshold	tests/influence.cpp:Awards	implemented	-
+0x2b24400	c6::influence::PlayerInfluence::SetTokensPerThreshold	tests/influence.cpp:Awards	implemented	-
+0x2b25800	c6::influence::PlayerInfluence::ChangePointsEarned	tests/influence.cpp:Awards	implemented	-
+0x2b25a60	c6::influence::PlayerInfluence::ChangePointsThreshold	tests/influence.cpp:Awards	implemented	-
+0x2b25a90	c6::influence::PlayerInfluence::ChangeTokensPerThreshold	tests/influence.cpp:Awards	implemented	-

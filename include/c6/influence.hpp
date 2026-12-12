@@ -34,6 +34,20 @@ struct Recipient {
     bool met_by_sender = false;
 };
 
+// These queries and recipient writes are synchronous. Each change can alter
+// the suzerain, trade routes or religion seen by subsequent bonus checks.
+struct EnvoyEffects {
+    virtual ~EnvoyEffects() = default;
+    virtual Id GetSuzerain(Id recipient) const = 0;
+    virtual std::int32_t GetTokensReceived(Id recipient, Id sender) const = 0;
+    virtual std::int32_t GetVirtualTokensReceived(Id recipient, Id sender) const = 0;
+    virtual Id GetCurrentGovernment(Id player) const = 0;
+    virtual bool HasAnyRoute(Id sender, Id recipient) const = 0;
+    virtual Id GetReligionInMajorityOfCities(Id player) const = 0;
+    virtual void ChangeTokensReceived(Id recipient, Id sender, std::int32_t delta) = 0;
+    virtual void LogTokenGiven(Id sender, Id recipient, bool was_suzerain) = 0;
+};
+
 struct Context {
     Player owner;
     std::int32_t cities = 0;
@@ -66,6 +80,14 @@ struct PlayerInfluence {
     std::int32_t tokens_per_threshold = 0;
     std::int32_t tokens_to_give = 0;
     bool giving_tokens_considered = true;
+    std::int32_t duplicate_first_tokens = 0;
+    std::int32_t duplicate_tokens_when_rival_government = 0;
+    std::int32_t duplicate_tokens_when_trade_route_to = 0;
+    std::int32_t duplicate_tokens_when_same_religion = 0;
+
+    [[nodiscard]] bool GiveFreeTokenToPlayer(const Player& sender, const Recipient&, EnvoyEffects&);
+    [[nodiscard]] bool GiveTokenToPlayer(const Player& sender, const Recipient&, EnvoyEffects&,
+                                         const Observer& = {});
 
     [[nodiscard]] std::int32_t GetPointsPerTurn(const Context&) const;  // Q8
     void SetNotEarningPoints(bool value);
