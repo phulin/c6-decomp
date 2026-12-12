@@ -140,7 +140,7 @@ Id Initializer::GetGameEndTurn() const {
 void Initializer::InitializePlayerProcessor() {
     processor.human_first_activated = false;
     processor.active_count = 0;
-    processing_automation = -1;
+    processor.processing_automation = -1;
     for (auto& player : processor.players) {
         player.needs_activation_event = true;
         player.first_activation = true;

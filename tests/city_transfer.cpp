@@ -401,6 +401,70 @@ void ai_decisions() {
     }
 }
 
+void activation() {
+    Fixture f;
+    const auto first_id = f.create().key.id;
+    const auto second_id = f.create(0, {21,7}).key.id;
+    f.turns.players[1].human = true;
+    Roster roster{f.source};
+    auto& manager = roster.manager;
+    auto& owner = roster.grants;
+    auto standalone = PlayerTurnManager::Initialize(owner.movement, roster);
+    standalone.Reset();
+    standalone.Uninitialize();
+    check(&standalone.player == &owner.movement && &standalone.effects == &roster &&
+          &manager.Gameplay() == &f.gameplay, "turn manager retains initialization bindings");
+    std::array<GrowthBuilding,2> defs{};
+    BorderExpansion border{f.map,f.gameplay};
+    std::map<Hash, BuildingCompletion> completions;
+    for (auto key : roster.CityOrder()) {
+        auto* city = f.world.Find({0,key});
+        completions.try_emplace(key, city->buildings, 0);
+        city->turn.SetProjectProduction(true);
+    }
+    std::vector<Hash> visits;
+    roster.city_inputs = [&](Record& city, ActivationCity&) {
+        CityTurnInputs inputs{completions.at(city.key.id), border, {}, [] {}};
+        inputs.growth.buildings = defs;
+        inputs.activate_identity = [&, key=city.key.id] {
+            auto* previous = roster.FindCity(first_id);
+            check(previous && f.steps.empty(), "all city activations precede transfer");
+            if (key == first_id) previous->transfer_player = free_id;
+            else {
+                check(previous->transfer_player == free_id, "first city's pending target");
+                previous->transfer_player = 1;
+            }
+            visits.push_back(key);
+        };
+        return inputs;
+    };
+    bool maintained = false;
+    roster.run = [&](ActivationStep step) {
+        if (step == ActivationStep::resource_maintenance) {
+            check(visits == std::vector{first_id,second_id} && !roster.FindCity(first_id) &&
+                  roster.FindCity(second_id) && f.only(1).identity.owner == 1,
+                  "deferred transfer before maintenance");
+            maintained = true;
+        }
+    };
+    auto& unit = owner.units.emplace(first, init::StartingUnit{0, 0, first}).first->second;
+    unit.processed_turn = true;
+    auto& movement = owner.movement.units[first];
+    movement.base_moves = 2;
+    movement.attacks_remaining = 0;
+    movement.formation = first;
+    auto& group = owner.movement.formations[first];
+    group.members = {first};
+    group.has_moved = true;
+    manager.DoTurnActivate(true);
+    check(maintained && f.free.cities.empty() && f.only(0).key.id == second_id &&
+          !f.only(0).turn.GetProjectProduction() && f.world.FindCity(1,first)->GetJustRebelledFrom() == 0 &&
+          roster.CityOrder().size() == 1 && f.ages.players[1].cities.size() == 1,
+          "new recipient, roster and age views after the later city changes the target");
+    check(!unit.processed_turn && movement.attacks_remaining == 1 && movement.remaining_q8 == 512 &&
+          !group.has_moved && group.remaining_q8 == 512, "same activation restores the founding roster");
+}
+
 void dark_age() {
     Fixture f;
     f.create(0, center, true);
@@ -426,6 +490,7 @@ int main() {
         commands();
         rebellion();
         ai_decisions();
+        activation();
         dark_age();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

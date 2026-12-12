@@ -175,7 +175,7 @@ struct Initializer {
     bool initialized = false, initializing = false;
     std::uint32_t game_state_locks = 0;
     Id max_turns = 0;
-    Id processing_automation = -1, autoplay_resume_as = -1;
+    Id autoplay_resume_as = -1;
     bool manager_initialized = false;
     Id local_observer = -1;
     std::array<Player, 64> players{};

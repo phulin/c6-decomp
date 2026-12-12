@@ -500,4 +500,58 @@ void Player::TransferCityByCulturalIdentity(Hash id, Int target) {
     }
 }
 
+Roster::Roster(Player& owner)
+    : player(owner), grants(player.world.cities.grants.State(player.owner)),
+      manager(PlayerTurnManager::Initialize(grants.movement, *this)) {
+    manager.city_transfers = &player;
+    manager.gameplay = &player.world.cities.grants.game.gameplay;
+}
+
+void Roster::Run(ActivationStep step) { if (run) run(step); }
+void Roster::CalculateScore(bool value) { if (score) score(value); }
+void Roster::ActivateAIControl(bool first) { if (ai) ai(first); }
+
+std::span<const Hash> Roster::CityOrder() const {
+    const auto& order = player.world.cities.grants.game.players.at(player.owner).city_order;
+    cities.assign(order.begin(), order.end());
+    return cities;
+}
+
+ActivationCity* Roster::FindCity(Id key) {
+    return player.world.FindCity(player.owner, key);
+}
+
+void Roster::ActivateCity(Id key) {
+    auto* city = player.world.Find({player.owner,key});
+    if (!city) return;
+    if (!city_inputs) throw std::logic_error("missing activation inputs for live city");
+    auto inputs = city_inputs(*city, player.world.state(*city).activation);
+    CityTurnManager{&city->turn}.DoTurnActivate(inputs);
+}
+
+void Roster::TransferCityByCulturalIdentity(Id key, Int target) {
+    player.TransferCityByCulturalIdentity(key, target);
+}
+
+std::span<const Hash> Roster::UnitOrder() const {
+    units.clear();
+    for (const auto& [id, unit] : grants.units) units.push_back(id);
+    return units;
+}
+
+void Roster::TurnStartCheck(Id key) { if (unit_start) unit_start(key); }
+void Roster::CheckPromoteNotification(Id key) { if (promote) promote(key); }
+bool& Roster::ProcessedTurn(Id key) { return grants.units.at(key).processed_turn; }
+void Roster::ReportAttacksRemaining(Id key, Int value) { if (attacks) attacks(key, value); }
+void Roster::ReportProcessedTurn(Id key) { if (processed) processed(key); }
+
+std::span<const Hash> Roster::FormationOrder() const {
+    formations.clear();
+    for (const auto& [id, group] : grants.movement.formations) formations.push_back(id);
+    std::ranges::sort(formations, initialization::SlotOrder{});
+    return formations;
+}
+
+void Roster::Send(movement::Event event) { player.world.cities.grants.reports.Send(event); }
+
 } // namespace c6::city_transfer

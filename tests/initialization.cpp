@@ -141,12 +141,12 @@ void test_processor() {
     auto& t = f.turn;
     t.active_count = 2;
     t.human_first_activated = true;
-    g.processing_automation = 7;
+    t.processing_automation = 7;
     auto& last = t.players.back();
     last.major = last.automation_processed = last.turn_complete = last.game_turn_complete = true;
     last.phase_updates = last.turn_updates = last.ai_updates = 9;
     g.InitializePlayerProcessor();
-    expect(t.active_count == 0 && !t.human_first_activated && g.processing_automation == -1 && last.major,
+    expect(t.active_count == 0 && !t.human_first_activated && t.processing_automation == -1 && last.major,
            "player processor resets counters and preserves roster");
     for (auto& p : t.players) {
         expect(p.needs_activation_event && p.needs_activation && p.first_activation &&

@@ -2,6 +2,7 @@
 #include "c6/npc.hpp"
 #include "c6/quests.hpp"
 #include "c6/eras.hpp"
+#include "c6/city_transfer.hpp"
 #include "c6/espionage.hpp"
 #include "c6/stats.hpp"
 #include "c6/policies.hpp"
@@ -139,6 +140,17 @@ void PlayerCities::DoTurnActivate(std::int32_t player) noexcept {
 
 // Linux XP2 RVA 0x269be70
 void PlayerHeroes::DoTurn() noexcept {}
+
+// Linux XP2 RVA 0x2ba0b30
+PlayerTurnManager PlayerTurnManager::Initialize(movement::Player& owner, ActivationEffects& effects) {
+    return {owner, effects};
+}
+
+// Linux XP2 RVA 0x2ba0b40
+void PlayerTurnManager::Uninitialize() noexcept {}
+
+// Linux XP2 RVA 0x2ba0b50
+void PlayerTurnManager::Reset() noexcept {}
 
 // Linux XP2 RVA 0x2ba0b60
 void PlayerTurnManager::DoTurnActivate(bool first) {
@@ -309,7 +321,8 @@ void PlayerTurnManager::DoTurnActivate(bool first) {
         }
         for (const auto id : transfers) {
             if (const auto* city = effects.FindCity(id); city && city->owner != -1) {
-                effects.TransferCityByCulturalIdentity(id, city->transfer_player);
+                if (city_transfers) city_transfers->TransferCityByCulturalIdentity(id, city->transfer_player);
+                else effects.TransferCityByCulturalIdentity(id, city->transfer_player);
             }
         }
 

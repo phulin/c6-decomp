@@ -55,6 +55,7 @@ struct StartingUnit {
     std::set<Id> promotions{};
     skip_turn::Operations operations{};
     combat::MeleeUnit health{.owner = owner, .id = id};
+    bool processed_turn = false;
 };
 
 struct BasePromotion {

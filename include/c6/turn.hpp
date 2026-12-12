@@ -228,6 +228,7 @@ struct PlayerHeroes {
     static void DoTurn() noexcept;
 };
 
+namespace city_transfer { struct Player; }
 namespace eras { struct PlayerEras; struct GameEras; }
 namespace quests { struct Manager; }
 struct AIControl;
@@ -245,7 +246,11 @@ struct PlayerTurnManager {
     eras::PlayerEras* player_eras = nullptr;
     AIControl* ai_control = nullptr;
     Random* gameplay = nullptr; // Scheduler supplies the world stream when bound.
+    city_transfer::Player* city_transfers = nullptr;
     Random& Gameplay() const;
+    static PlayerTurnManager Initialize(movement::Player& owner, ActivationEffects& effects);
+    void Uninitialize() noexcept;
+    void Reset() noexcept;
 
     [[nodiscard]] bool IsBarbarian() const noexcept;
     void SetAttacksRemaining(movement::Id unit, std::int32_t value);

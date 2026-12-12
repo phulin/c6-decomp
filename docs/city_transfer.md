@@ -63,6 +63,16 @@ Free Cities were involved and the final city to identify the location and ID.
   construction queries. Other callbacks deliver synchronous subscribers,
   reporting, expulsion, blocking updates and placement effects.
 
+A `city_transfer::Roster` binds one player's starting grants, live city order,
+transfer records, unit store and formations to a player turn manager. Pass
+the stable address of `roster.manager` to the scheduler and supply
+`roster.city_inputs` for the current city's rules. The referenced completion
+and border objects must survive the city update. Supply missing player steps
+and reports through the callbacks. The roster forwards movement reports to
+the starting grants reporter. The activation test updates two cities, changes
+the first transfer target during the second city update, and checks the
+recipient roster before resource maintenance and the unit movement reset.
+
 ## Evidence and limits
 
 The Linux research notes and native probe sources under `c6-re` did not
