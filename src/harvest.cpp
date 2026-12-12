@@ -193,20 +193,6 @@ bool World::CanUnitRemoveFeature(const Plot* p, const StartingUnit* unit, bool, 
            CanPlayerRemoveFeature(p, unit->owner, false, out);
 }
 
-// Linux XP2 RVA 0x2d0c230
-bool World::UpdateRevealedAt(const Plot& p, Id player) {
-    const auto& game = build.game.grants.game;
-    if (player == -1 || (player != 1000 && std::ranges::find(game.lists.alive, player) == game.lists.alive.end()))
-        return false;
-    if (visibility.GetVisibility(player).GetRevealedState(p.index) == visibility::State::unknown)
-        return false;
-    const Id raw = build.yields.plots.at(p.index).resource;
-    const Id visible = build.yields.GetVisibleResource(player, raw);
-    const bool changed = visibility.SetRevealedResourceType(player, p.index, visible);
-    if (player != 1000 && resource_revealed) resource_revealed(player, raw);
-    return player == game.local_observer && !visibility.AreVisibilityUpdateMessagesDisabled() && changed;
-}
-
 // Linux XP2 RVA 0x2d0c470
 bool World::SetResourceCount(const Plot& p, Id count) {
     if (build.yields.plots.at(p.index).resource == -1) count = 0;
@@ -234,8 +220,8 @@ bool World::SetResourceType(const Plot& p, Id resource, Id count) {
     if (resource != -1) change(resource, 1);
     else if (resource_removed) resource_removed(p, old);
     const auto& game = build.game.grants.game;
-    for (Id id : game.lists.alive) UpdateRevealedAt(p, id);
-    UpdateRevealedAt(p, 1000);
+    for (Id id : game.lists.alive) reveal.UpdateRevealedAt(&p, id);
+    reveal.UpdateRevealedAt(&p, 1000);
     const Id local = game.local_observer;
     visibility.RefreshVisibility(local, p.index, visibility.GetVisibility(local).GetRevealedState(p.index), 4);
     return true;

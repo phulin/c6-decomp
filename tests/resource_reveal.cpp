@@ -316,6 +316,25 @@ void acquisition() {
     f.no_draws();
 }
 
+void previous_era() {
+    Fixture f;
+    f.config.eras = {{100, 0}, {101, 2}};
+    f.techs.iteration = f.culture.iteration = {1};
+    f.techs.definitions[1].era = f.culture.definitions[1].era = 0;
+    f.defs.resources[0].tech = 1;
+    f.defs.resources[1] = {456, 2, "bonus", 1, 1};
+    f.rules.plots[4].resource = 0;
+    f.rules.plots[5].resource = 1;
+    f.discover(4);
+    f.discover(5);
+    f.grants.SetAllTechsByPreviousEra(0, 1);
+    check(f.sight.GetRevealedResourceType(0, 4) == 0 && f.sight.GetRevealedResourceType(0, 5) == -1,
+          "prior technology unlocks only resources with all prerequisites");
+    f.grants.SetAllCivicsByPreviousEra(0, 1);
+    check(f.sight.GetRevealedResourceType(0, 5) == 1, "prior civic fulfills the second prerequisite");
+    f.no_draws();
+}
+
 void archived_research(bool iron) {
     // Sparse inputs from before-map and setup-turn0. All other layer entries are -1.
     Fixture f;
@@ -381,6 +400,7 @@ int main() {
         placement();
         visible_tiles();
         acquisition();
+        previous_era();
         archived_research(false);
         archived_research(true);
     } catch (const std::exception& error) {

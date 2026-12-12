@@ -31,9 +31,9 @@ flags, optional layouts and impassability rules.
   and chop bans. A planted feature remains removable.
 * A resource is cleared before improvement revalidation or yield calculation.
   Deposit counts use one per plot. The visibility manager updates the revealed
-  resource layer for alive players and the observer. The separate optional
-  `plot_yield::Player::revealed` snapshot used by builder boosts must be
-  synchronized by the host, for example in the resource reveal callback.
+  resource layer for alive players and the observer. Use `World::reveal`
+  as the [resource builder](resource_reveal.md) for sight changes and research.
+  Builder boosts and adjacency queries read this same live layer.
 * Feature clearance changes the terrain and emits the new feature and the
   old feature. The XP2 operation signals the old feature again, then tests
   the added flag. A planted feature gives no yield. Last-charge combat units

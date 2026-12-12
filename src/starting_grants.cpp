@@ -1,6 +1,7 @@
 #include "c6/starting_grants.hpp"
 #include "c6/fortify.hpp"
 #include "c6/plot_yield.hpp"
+#include "c6/resource_reveal.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -160,6 +161,8 @@ void StartingGrants::SetAllTechsByPreviousEra(Id owner, Id era) {
             emit(game_acquired, tech);
         }
         if (boost_manager) boost_manager->TechAcquired(owner, tech);
+        if (auto* resources = state.research_effects.resources)
+            resources->OnPlayerTechResearched(owner, tech);
     }
 }
 
@@ -171,9 +174,11 @@ void StartingGrants::SetAllCivicsByPreviousEra(Id owner, Id era) {
     for (Id civic : civics.iteration) {
         if (civic < 0 || static_cast<std::size_t>(civic) >= civics.definitions.size() ||
             !earlier(game.config, chronology, civics.definitions[civic].era)) continue;
-        State(owner).culture.acquired.at(civic) = true;
+        auto& culture = State(owner).culture;
+        culture.acquired.at(civic) = true;
         Signal(GrantStep::game_civic, owner, nullptr, civic);
         if (boost_manager) boost_manager->CivicAcquired(owner, civic);
+        if (culture.resources) culture.resources->OnPlayerCivicCulturevated(owner, civic);
         last = civic;
     }
     if (last != -1) Signal(GrantStep::player_civic, owner, nullptr, last);

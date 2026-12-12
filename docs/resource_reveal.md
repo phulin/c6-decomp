@@ -25,8 +25,9 @@ civic, suzerain and effect checks for direct yield queries.
 * Give each player a `resource_reveal::Resources{reveal, build, player, viewer}`.
   The mutable viewer must be the player in the matching yield slot. Bind its
   address to `ResearchEffects::resources` and `PlayerCulture::resources` and
-  set both owner IDs. The two acquisition handlers follow the existing boost
-  listener at the global dispatch site. Relative subscriber order is unverified.
+  set both owner IDs. Normal completion and previous-era grants dispatch both
+  acquisition handlers at their respective global signal sites. These follow
+  the existing boost listener. Relative subscriber order is unverified.
   Missing prerequisites are represented by -1. A free grant updates the
   viewer's unlock vector once.
 * Each eligible definition emits ResourceUnlocked (+0x1290) before scanning

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "c6/builder.hpp"
-#include "c6/visibility.hpp"
+#include "c6/resource_reveal.hpp"
 
 namespace c6::harvest {
 
@@ -65,7 +65,7 @@ struct World {
     std::set<Id> impassable_terrain{}, impassable_features{};
     std::function<void(const Plot&)> became_impassable{}, update_appeal{};
     std::function<void(const Plot&, Id)> feature_changed{}, feature_removed{}, resource_removed{};
-    std::function<void(Id, Id)> resource_revealed{};
+    resource_reveal::Builder reveal{build.game.grants.game, visibility, build.yields};
     std::function<const PopulationEffects*(Record&)> population_effects{};
     std::function<const BuildingCompletion*(Record&)> completion{};
 
@@ -80,7 +80,6 @@ struct World {
                                             Preview* = nullptr) const;
     [[nodiscard]] bool CanUnitRemoveFeature(const Plot*, const StartingUnit*, bool visible_only,
                                           Preview* = nullptr) const;
-    bool UpdateRevealedAt(const Plot&, Id player);
     bool SetResourceCount(const Plot&, Id count);
     bool SetResourceType(const Plot&, Id resource, Id count);
     void OnTerrainOrFeatureChanged(const Plot&);

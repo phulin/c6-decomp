@@ -53,6 +53,7 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
         config.slots[0] = init::Slot{3, 1, 2, init::major};
         game.grants = &grants;
         game.allocation = {0};
+        game.processor.players[0].valid = game.processor.players[0].alive = true;
         game.lists.alive = game.lists.ever_alive = {0};
         game.local_observer = 0;
         sight.Initialize(44, 26, true, false);
@@ -323,7 +324,7 @@ void map_changes() {
               f.sight.GetRevealedResourceType(0, p.index) == copper, "removal before visibility");
         signals.push_back(9);
     };
-    w.resource_revealed = [&](Id owner, Id raw) {
+    w.reveal.resource_revealed = [&](Id owner, Id raw) {
         check(owner == 0 && raw == f.sight.GetRevealedResourceType(owner, f.p.index), "reveal signal");
         signals.push_back(raw);
     };
@@ -337,14 +338,15 @@ void map_changes() {
     check(!w.SetResourceType(f.p, copper, 2) && w.SetResourceCount(f.p, 65537) &&
           tile.resource_count == 1 && signals == std::vector<Id>{0, 8}, "low word and unchanged deposit");
     check(w.SetResourceType(f.p, -1, 0) && !w.resource_count[0] && !w.land_resource_count[0] &&
-          !w.area_resources[3][0] && signals == std::vector<Id>{0, 8, 9, -1, 8}, "depletion signal order");
+          !w.area_resources[3][0] && signals == std::vector<Id>{0, 8, 9, -1, 8} &&
+          f.yields.ReadRevealedResource(0, f.p.index) == -1, "depletion signal order and live layer");
     f.plot.resource = copper;
-    check(!w.UpdateRevealedAt(f.p, -1) && !w.UpdateRevealedAt(f.p, 1) &&
-          !w.UpdateRevealedAt(*f.map.GetPlot(0), 0) && w.UpdateRevealedAt(f.p, 0) &&
-          !w.UpdateRevealedAt(f.p, 0), "dead, unknown, changed and unchanged visibility");
+    check(!w.reveal.UpdateRevealedAt(&f.p, -1) && !w.reveal.UpdateRevealedAt(&f.p, 1) &&
+          !w.reveal.UpdateRevealedAt(f.map.GetPlot(0), 0) && w.reveal.UpdateRevealedAt(&f.p, 0) &&
+          !w.reveal.UpdateRevealedAt(&f.p, 0), "dead, unknown, changed and unchanged visibility");
     f.game.visibility_disabled = true;
     f.plot.resource = -1;
-    check(!w.UpdateRevealedAt(f.p, 0) && f.sight.GetRevealedResourceType(0, f.p.index) == -1,
+    check(!w.reveal.UpdateRevealedAt(&f.p, 0) && f.sight.GetRevealedResourceType(0, f.p.index) == -1,
           "disabled messages still update layer");
 
     f.game.visibility_disabled = false;
