@@ -1,0 +1,384 @@
+#include "c6/elimination.hpp"
+#include "c6/emergency.hpp"
+
+#include <iostream>
+#include <stdexcept>
+
+namespace {
+using namespace c6;
+using elimination::Id;
+using elimination::Hash;
+using elimination::Record;
+namespace init = c6::initialization;
+
+void check(bool ok, const char* message) {
+    if (!ok) throw std::runtime_error(message);
+}
+
+struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movement::Reporter,
+                 TurnEffects {
+    init::Configuration config;
+    Processor processor;
+    Random gameplay, map_random;
+    Map map{44, 26, true, false};
+    init::Initializer game{config, processor, gameplay, map_random, *this, &map};
+    research::GameTechs techs;
+    civics::GameCulture culture;
+    policies::Rules policies;
+    world::Religion faith;
+    init::StartingGrants grants{game, techs, culture, policies, faith, *this, *this};
+    religion::GameReligion religions{map, *this};
+    found_city::World cities{grants, religions};
+    city_transfer::World transfers{cities};
+    elimination::World host{transfers, *this};
+    victory::VictoryManager victory{host};
+    std::vector<std::string> trace;
+    std::vector<Id> at_configuration;
+    int completions = 0;
+
+    Fixture() {
+        gameplay.Initialize(37);
+        map_random.Initialize(42);
+        game.InitializePlayerManager();
+        grants.types = {{init::MakeHash("UNIT_SETTLER")}, {init::MakeHash("UNIT_WARRIOR")}};
+        cities.capital_buildings = {true};
+        for (Id id : {2, 0, 3, 1}) {
+            auto& slot = config.slots[id];
+            slot.civilization = 300 + id;
+            slot.level = id == 3 ? religion::minor_level : init::major;
+            slot.status = id < 2 ? 3 : 1;
+            slot.team = id;
+            check(game.ManagerInitializePlayer(id, 0), "player setup");
+        }
+        host.defeats.push_back({init::MakeHash("DEFEAT_DEFAULT"), true, false});
+        host.report_alive = [&](Id id, bool alive) {
+            check(game.processor.players[id].alive == alive, "life event reports current state");
+            trace.push_back(alive ? "alive" : "dead");
+        };
+        victory.Initialize();
+        trace.clear();
+    }
+
+    Record& city(Id owner, Id previous = -1) {
+        auto* c = cities.Create(owner, {});
+        c->identity.location = {owner + 2, 5};
+        c->identity.occupied = previous != -1;
+        c->identity.owner_before_occupation = previous;
+        return *c;
+    }
+
+    void Run(init::Step step, Id id, Id) override {
+        if (step == init::Step::alive_configuration) {
+            check(config.slots[id].alive == processor.players[id].alive, "configuration order");
+            at_configuration = game.lists.alive;
+            trace.emplace_back("configuration");
+        }
+    }
+    bool AIActive() const override { return false; }
+    Hash ComponentCount() const override { return 0; }
+    Id EngineLocalPlayer() const override { return -1; }
+    Id HistoricalAgenda(Id) const override { return -1; }
+    void SelectRandomAgendas(const init::RandomAgenda&, Id) override {}
+    init::Script ResolveScriptPath() override { return init::Script::missing; }
+    bool GenerateRandomMap() override { return false; }
+    bool AssignStartingPositions() override { return false; }
+    void ReportError(init::Error, Hash) override {}
+    void Send(movement::Event) override {}
+    bool CanTrain(Hash, Id) override { return false; }
+    bool CanConstruct(Hash, Id) override { return false; }
+    Id PurchaseCost(Hash, religion::FaithItem, Id, Id) override { return 0; }
+    void NotifyPurchase(Id, religion::FaithItem, Id) override {}
+    void Notify(Id, religion::FaithNotice) override {}
+    void PurchaseSignal(Id, Id, Id) override {}
+    void BalanceSignal(Id, Id) override {}
+    void Report(Id, religion::FaithReport) override {}
+    void GiveFreeTokenToPlayer(Id, Id) override {}
+    void CityChangedReligion(religion::CityReligion&, Id, Id) override {}
+    void ReportReligion(const religion::CityReligion&, Id) override {}
+    void PlayerSignal(Id, Id, Id) override {}
+    void SetHasCityConvertedBy(Id, Id, const religion::CityReligion&) override {}
+    void ReportFollowers(const religion::CityReligion&) override {}
+    bool ReligiousAlliance(Id, Id) const override { return false; }
+    Id TradePressure(const religion::CityReligion&, const religion::CityReligion&, Id, bool) const override {
+        return 0;
+    }
+    void BeginPlayerTurn(Id) override {}
+    void BeginWorldTurn(Id) override {}
+    void BeginPhase(Id) override {}
+    void DoTurnActivate(Id, bool) override {}
+    void DoTurn(Id) override {}
+    void DoInactiveAITurn(Id) override {}
+    void ReportTurn(TurnReport) override {}
+    Id EndTurnBlockingState(Id, bool) override { return -1; }
+    bool IsDoneTurn(Id) override { return false; }
+    void DoSetTurnComplete(Id id, Hash reason) override {
+        check(reason == 0xb6fa1284 && host.IsAlive(id), "completion hook for living player only");
+        ++completions;
+    }
+    bool DoAutomation(Id) override { return false; }
+    void DoTurnDeactivate(Id id) override {
+        check(!host.IsAlive(id) && processor.players[id].turn_complete, "defeat precedes deactivation");
+        trace.emplace_back("deactivate");
+    }
+    void EndPhase(Id) override {}
+    void EndPlayerTurn(Id) override {}
+    void StartEndTurnTimer() override {}
+    double EndTurnSeconds() const override { return 0; }
+    void ReportRound(RoundReport) override {}
+    void BroadcastGameTurnComplete(GameTurnComplete) override {}
+    void EndWorldTurn(Id) override {}
+    bool TestAutoPlayEndTurn() override { return false; }
+    void ProcessPendingDiplomacy() override { trace.emplace_back("update"); }
+};
+
+void test_alive() {
+    Fixture f;
+    auto& host = f.host;
+    auto& p = f.processor.players[0];
+    p.needs_activation = true;
+    auto& city = f.city(0);
+    check(!host.IsAlive(-1) && !host.IsAlive(64) && !host.IsAlive(5) && host.IsAlive(0) &&
+          !host.WasEverAlive(65) && !host.WasEverAlive(-1) && !host.WasEverAlive(5) &&
+          host.WasEverAlive(0), "manager checks allocation and range");
+    const auto* zero = host.GetValidPlayer(0);
+    host.SetAlive(0, false);
+    check(!zero->alive && zero->ever_alive && !host.IsAlive(0) && host.WasEverAlive(0) &&
+          f.at_configuration == std::vector<Id>{2, 0, 3, 1} &&
+          f.game.lists.majors == std::vector<Id>{2, 1} &&
+          f.processor.alive_order == std::vector<Id>{2, 3, 1} &&
+          f.game.lists.teams.at(0) == std::vector<Id>{0} &&
+          f.transfers.alive.empty() && f.transfers.ever_alive.at(0) == &city.faith &&
+          !p.turn_complete, "roster and historical views after death");
+    f.processor.alive_order.clear();
+    host.SetAlive(0, false);
+    check(f.processor.alive_order == f.game.lists.alive, "unchanged state still rebuilds lists");
+    auto unsubscribe = host.SubscribePlayer([&](const victory::Player& player) {
+        check(&player == zero && player.alive && !p.needs_activation &&
+              p.turn_complete && p.automation_processed && f.completions == 4 &&
+              f.transfers.alive.at(0) == &city.faith, "revival precedes player signal");
+        f.trace.emplace_back("revived");
+    });
+    host.SetAlive(0, true);
+    host.SetAlive(0, true);
+    check(f.completions == 4 && f.trace == std::vector<std::string>{
+        "configuration", "dead", "configuration", "configuration", "revived", "alive",
+        "configuration"}, "life transition reports only changes");
+    unsubscribe();
+    check(f.victory.GetDefeatRequirements(0, 0) != nullptr, "revival registers stock defeat");
+}
+
+void test_defeat() {
+    Fixture f;
+    auto& host = f.host;
+    auto& home = f.city(0, 0);
+    auto& second = f.city(1, 0);
+    auto& first = f.city(2, 0);
+    auto& foreign = f.city(2, 3);
+    auto& minor = f.city(3, 0);
+    f.transfers.diplomacy[2].no_penalties = true;
+    auto* unit = f.grants.Create(0, 1);
+    auto* pending = f.grants.Create(0, 0);
+    f.cities.DelayedDestroy(pending);
+    f.cities.dispatch = [&](found_city::Step step, Record*, init::StartingUnit* u, Id) {
+        if (step != found_city::Step::delayed_death) return;
+        check(!host.IsAlive(0) && u == unit && first.identity.occupied, "delay after death");
+        f.trace.emplace_back("unit");
+    };
+    host.city_ceded = [&](Id previous, const Record& city) {
+        check(previous == 0 && !city.identity.occupied && &city == f.transfers.Find(city.key),
+              "ceded dispatch follows occupancy report");
+        f.trace.push_back("ceded" + std::to_string(city.key.owner));
+    };
+    congress::Manager session;
+    diplomacy::Manager diplomacy;
+    emergency::Manager emergencies{session, diplomacy};
+    auto& emergency = emergencies.add(1, 2);
+    emergency.members = {0, 2, 0};
+    host.emergencies = &emergencies;
+    host.captivity[2].spies = {{0, 1, 4, 1}};
+    host.captivity[0].spies = {{1, 1, 6, 3}};
+    host.destroyed = [&](Id id) {
+        check(id == 0 && !f.processor.players[0].turn_complete && host.captivity[0].spies.empty() &&
+              host.captivity[2].spies.empty() && emergency.members == std::vector<Id>{2},
+              "spy release and emergency subscribers before turn completion");
+        f.trace.emplace_back("destroyed");
+    };
+
+    host.PlayerDefeated(1, 0, 0);
+    host.OnPlayerDefeated(2, 0, 0);
+    check(f.trace.empty() && host.IsAlive(0), "nonmatching listeners do nothing");
+    host.OnPlayerDefeated(0, 0, -1);
+    check(f.trace == std::vector<std::string>{"configuration", "dead", "unit", "ceded2",
+              "ceded1", "destroyed"} && unit->health.delayed_death && pending->health.delayed_death &&
+          f.grants.State(0).units.size() == 2 && f.processor.players[0].turn_complete &&
+          f.completions == 0 && !second.identity.occupied && !first.identity.occupied &&
+          foreign.identity.occupied && minor.identity.occupied && home.identity.occupied,
+          "inactive defeat preserves delayed units and unrelated occupations");
+    host.occupied_forever = true;
+    host.destroyed = {};
+    host.PlayerDefeated(3, 3, 2);
+    check(foreign.identity.occupied && f.processor.players[3].turn_complete,
+          "permanent occupation suppresses cession only");
+    check(!f.gameplay.calls && !f.map_random.calls, "no elimination draws");
+}
+
+void test_liberation() {
+    Fixture f;
+    auto& h = f.host;
+    auto& city = f.city(0);
+    city.queue.effects.choose_production = [&] {
+        check(city.buildings.HasBuilding(0) && h.IsAlive(0), "palace before production");
+        f.trace.emplace_back("production");
+    };
+    h.report_revived = [&](Id player, Hash reason) {
+        check(player == 0 && reason == 0xd2022433, "liberation report subtype");
+        f.trace.emplace_back("report");
+    };
+    h.CityLiberated(0, &city, 5);
+    h.SetAlive(0, false);
+    f.trace.clear();
+    h.CityLiberated(-1, &city, 5);
+    h.CityLiberated(0, nullptr, 5);
+    h.CityLiberated(1, &city, 5);
+    f.game.players[0].ever_alive = false;
+    h.CityLiberated(0, &city, 5);
+    check(!h.IsAlive(0) && f.trace.empty(), "wrong owner, null and never-alive exclusions");
+    f.game.players[0].ever_alive = true;
+    h.OnCityLiberated(0, 1, &city);
+    h.OnCityLiberated(0, 2, &city);
+    check(f.trace == std::vector<std::string>{"configuration", "alive", "production", "report"},
+          "only first liberation revives");
+    h.SetAlive(0, false);
+    Record stale{{0, 45}, f.grants.State(0).religion};
+    h.report_revived = [&](Id owner, Hash type) {
+        check(owner == 0 && type == 9, "forward supplied subtype");
+        f.trace.emplace_back("missing");
+    };
+    h.CityLiberated(0, &stale, 9);
+    check(f.trace.back() == "missing" && h.IsAlive(0), "missing city still reports");
+}
+
+void test_spies() {
+    Fixture f;
+    auto& h = f.host;
+    const PromotionUnitType types[] = {{7, 0}};
+    const PromotionType promotions[] = {{7}, {7, {0}}};
+    PlayerPromotions player{f.gameplay, 5, types, promotions};
+    init::StartingUnit spy{1, 0, 42};
+    spy.citizen_name = 6;
+    spy.promotions = {1, 0};
+    bool can_promote = true, notify = true;
+    UnitExperience xp{spy, spy.health, player, can_promote, notify};
+    xp.level = 4;
+    xp.points = 9;
+    auto& held = h.captivity[0];
+    held.AddCapturedSpy(xp, f.grants);
+    spy.promotions.clear();
+    held.AddCapturedSpy(xp, f.grants);
+    held.spies.push_back({2, 9, 6, 1});
+    held.spies.push_back({1, 9, 8, 1});
+    const auto* first = held.GetCapturedSpy(1, 6);
+    check(first == &held.spies[0] && first->promotions == std::vector<Id>{0, 1} &&
+          first->type == f.grants.types[0].hash && first->level == 4 &&
+          !held.GetCapturedSpy(1, 2), "capture snapshot and first match");
+    check(first->OwnedBy(1) && !first->OwnedBy(2), "destruction predicate");
+    const auto saved = *first;
+    held.RemoveCapturedSpy(1, 6);
+    check(held.spies.size() == 2 && held.spies[0].owner == 2 && held.spies[1].name == 8,
+          "all matching pairs removed stably");
+    held.OnPlayerDestroyed(1);
+    check(held.spies.size() == 1 && held.spies[0].owner == 2, "owner removal");
+    f.city(1);
+    auto& capital = f.city(1);
+    capital.identity.capital = true;
+    check(h.GetCapitalCity(1) == &capital && !h.GetCapitalCity(2), "capital lookup by flag");
+    held.spies.push_back({-1, 1, 2, 1});
+    held.spies.push_back(saved);
+    held.spies.push_back(saved);
+    spy.citizen_name = -1;
+    SpyUnit restored{xp};
+    PlayerEspionage recipient{1};
+    h.espionage[1] = &recipient;
+    int returned = 0;
+    recipient.init_unit = [&](Id owner, PlotCoord pos, Hash type, bool flag) -> SpyUnit* {
+        check(flag && owner == 1 && pos == capital.identity.location && type == saved.type,
+              "return at original owner's capital");
+        if (++returned == 1) {
+            check(held.spies.empty(), "snapshot clears before creation");
+            held.spies.push_back({3, 5, 6, 1});
+            return nullptr;
+        }
+        return &restored;
+    };
+    h.ReturnAllCapturedSpies(0);
+    check(returned == 2 && xp.points == 0 && xp.level == 4 && spy.citizen_name == 6 &&
+          spy.promotions == std::set<Id>{0, 1} && held.spies.size() == 1 &&
+          held.spies.front().owner == 3 && !f.gameplay.calls, "release skips missing recipients, "
+          "continues on failed creation, restores level without experience");
+}
+
+void test_victory() {
+    Fixture f;
+    auto& h = f.host;
+    auto* settler = f.grants.Create(0, 0);
+    auto* other = f.grants.Create(0, 1);
+    f.victory.InitializePlayer(*h.GetValidPlayer(0));
+    h.UnitDestroyed(*other);
+    h.UnitDestroyed(*settler);
+    check(h.IsAlive(0), "live settler blocks defeat");
+    auto& p = f.processor;
+    p.GameUpdate(f);
+    p.GameUpdate(f);
+    check(p.ActivePlayer() == 0 && p.players[0].turn_updates == 1, "initial activation");
+    f.trace.clear();
+    p.local_player = 1;
+    diplomacy::PlayerDiplomacy observer;
+    observer.met[0] = observer.at_war[0] = true;
+    f.transfers.diplomacy[1].relations = &observer;
+    h.report = [&](victory::Event e, Id owner, Id type) {
+        check(e == victory::Event::PlayerDefeated && owner == 0 && !type &&
+              !f.victory.GetDefeatRequirements(0, owner), "victory requirements released");
+        f.trace.emplace_back("defeat");
+    };
+    h.request_session = [&](Id from, Id to, Hash statement) {
+        check(!from && to == 1 && statement == 0x07ad627c, "local war session");
+        f.trace.emplace_back("session");
+    };
+    f.cities.dispatch = [&](found_city::Step step, Record*, init::StartingUnit* unit, Id) {
+        if (step == found_city::Step::delayed_death) h.UnitDestroyed(*unit);
+    };
+    f.cities.DelayedDestroy(settler);
+    h.UnitDestroyed(*settler);
+    check(!h.IsAlive(0) && p.ActivePlayer() == 1 && p.active_count == 1 &&
+          p.players[0].turn_updates == 1 && other->operations.IsDelayedDeath() &&
+          f.trace == std::vector<std::string>{"configuration", "dead", "deactivate",
+              "update", "defeat", "session"}, "stock defeat hands off before victory report");
+
+    h.report = {};
+    auto& city = f.city(0);
+    h.OnCityLiberated(0, 1, &city);
+    auto& extra = f.city(0);
+    f.transfers.effects.signal = [&](city_transfer::Step step, Record& victim, Id) {
+        if (step == city_transfer::Step::destroying) h.CityDestroyed(victim);
+    };
+    f.transfers.Destroy(&extra);
+    check(h.IsAlive(0), "remaining city blocks defeat");
+    f.transfers.Destroy(&city);
+    check(!h.IsAlive(0) && !f.gameplay.calls && !f.map_random.calls,
+          "new registration sees loss of last city");
+}
+
+} // namespace
+
+int main() {
+    try {
+        test_alive();
+        test_defeat();
+        test_liberation();
+        test_spies();
+        test_victory();
+    } catch (const std::exception& error) {
+        std::cerr << error.what() << '\n';
+        return 1;
+    }
+}

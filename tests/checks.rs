@@ -45,6 +45,7 @@ cpp_checks!(skip_turn);
 cpp_checks!(policies);
 cpp_checks!(luxury);
 cpp_checks!(victory);
+cpp_checks!(elimination);
 cpp_checks!(blocking);
 cpp_checks!(civics);
 cpp_checks!(identity);

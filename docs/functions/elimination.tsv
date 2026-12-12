@@ -1,0 +1,15 @@
+rva	implementation	test	status	limits
+0x2a59930	c6::elimination::World::GetCapitalCity	tests/elimination.cpp test_spies	implemented	Initializer city order
+0x2af1870	c6::elimination::Captivity::OnPlayerDestroyed	tests/elimination.cpp test_spies	implemented	-
+0x2af2ac0	c6::elimination::Captivity::AddCapturedSpy	tests/elimination.cpp test_spies	implemented	Resolved citizen name index
+0x2af2c00	c6::elimination::Captivity::RemoveCapturedSpy	tests/elimination.cpp test_spies	implemented	-
+0x2af2cc0	c6::elimination::Captivity::GetCapturedSpy	tests/elimination.cpp test_spies	implemented	-
+0x2af2d20	c6::elimination::World::ReturnAllCapturedSpies	tests/elimination.cpp test_spies	implemented	Bind recipient espionage and its creation callback
+0x2af3f00	c6::elimination::CapturedSpy::OwnedBy	tests/elimination.cpp test_spies	implemented	-
+0x2b30140	c6::elimination::World::OnCityLiberated	tests/elimination.cpp test_liberation	implemented	-
+0x2b30170	c6::elimination::World::OnPlayerDefeated	tests/elimination.cpp test_defeat	implemented	-
+0x2b304e0	c6::elimination::World::SetAlive	tests/elimination.cpp test_alive	implemented	Allocated players, supplied reports and listeners
+0x2b52740	c6::elimination::World::IsAlive	tests/elimination.cpp test_alive	partial	Scratch player 64 absent
+0x2b52780	c6::elimination::World::WasEverAlive	tests/elimination.cpp test_alive	partial	Scratch player 64 absent
+0x2bf1460	c6::elimination::World::CityLiberated	tests/elimination.cpp test_liberation	implemented	Existing palace placement, caller supplies liberation signal
+0x2bf15b0	c6::elimination::World::PlayerDefeated	tests/elimination.cpp test_defeat, test_victory	implemented	Ordered callbacks for cession and additional destruction subscribers

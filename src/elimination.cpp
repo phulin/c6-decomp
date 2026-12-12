@@ -1,0 +1,281 @@
+#include "c6/elimination.hpp"
+#include "c6/emergency.hpp"
+
+#include <stdexcept>
+
+namespace c6::elimination {
+
+// Linux XP2 RVA 0x2af2ac0
+void Captivity::AddCapturedSpy(const UnitExperience& xp, const initialization::StartingGrants& grants) {
+    const auto& unit = xp.unit;
+    CapturedSpy spy{unit.owner, grants.types.at(unit.type).hash, unit.citizen_name, xp.GetLevel()};
+    if (!xp.GetPromotions().empty()) spy.promotions = xp.GetPromotions();
+    spies.push_back(std::move(spy));
+}
+
+// Linux XP2 RVA 0x2af2cc0
+const CapturedSpy* Captivity::GetCapturedSpy(Id owner, Id name) const {
+    for (const auto& spy : spies) {
+        if (spy.owner == owner && spy.name == name) return &spy;
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2af2c00
+void Captivity::RemoveCapturedSpy(Id owner, Id name) {
+    const auto snapshot = spies;
+    spies.clear();
+    for (const auto& spy : snapshot) {
+        if (spy.owner != owner || spy.name != name) spies.push_back(spy);
+    }
+}
+
+// Linux XP2 RVA 0x2af3f00
+bool CapturedSpy::OwnedBy(Id player) const {
+    return owner == player;
+}
+
+// Linux XP2 RVA 0x2af1870
+void Captivity::OnPlayerDestroyed(Id owner) {
+    std::erase_if(spies, [owner](const CapturedSpy& spy) { return spy.OwnedBy(owner); });
+}
+
+World::World(city_transfer::World& world, TurnEffects& effects)
+    : transfers(world), game(world.cities.grants.game), turns(effects) {
+    world_builder = game.config.world_builder;
+}
+
+// Partial. The local roster excludes scratch player 64.
+// Linux XP2 RVA 0x2b52740
+bool World::IsAlive(Id id) const {
+    return static_cast<Hash>(id) < game.processor.players.size() &&
+           game.processor.players[id].valid && game.processor.players[id].alive;
+}
+
+// Partial. The local roster excludes scratch player 64.
+// Linux XP2 RVA 0x2b52780
+bool World::WasEverAlive(Id id) const {
+    return static_cast<Hash>(id) < game.processor.players.size() &&
+           game.processor.players[id].valid && game.players[id].ever_alive;
+}
+
+// Linux XP2 RVA 0x2a59930
+const Record* World::GetCapitalCity(Id owner) const {
+    for (Id id : game.players.at(owner).city_order) {
+        const auto& city = transfers.cities.players.at(owner).cities.at(id);
+        if (city.identity.capital) return &city;
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2af2d20
+void World::ReturnAllCapturedSpies(Id captor) {
+    auto& held = captivity.at(captor).spies;
+    const auto snapshot = held;
+    held.clear();
+    for (const auto& spy : snapshot) {
+        if (!IsAlive(spy.owner) || !GetCapitalCity(spy.owner)) continue;
+        OffMapSpy saved;
+        saved.type_hash = spy.type;
+        saved.promotions = spy.promotions;
+        saved.level = spy.level;
+        saved.name = spy.name;
+        saved.destination = GetCapitalCity(spy.owner)->identity.location;
+        saved.controller = UINT32_MAX;
+        auto* recipient = espionage[spy.owner];
+        if (!recipient) throw std::logic_error("missing returning spy recipient");
+        recipient->AddReturningSpy(saved);
+    }
+}
+
+// Linux XP2 RVA 0x2b304e0
+void World::SetAlive(Id id, bool alive) {
+    auto& slot = game.processor.players.at(id);
+    if (!slot.valid) throw std::invalid_argument("life change requires an allocated player");
+    const bool changed = slot.alive != alive;
+    game.InitializeAliveState(id, alive);
+    game.InitializeLists();
+    transfers.RefreshViews();
+    const auto* player = GetValidPlayer(id);
+    if (alive && changed) {
+        game.processor.SetPlayerRevived(id, turns);
+        revived_.Emit(*player);
+    }
+    if (changed && report_alive) report_alive(id, slot.alive);
+}
+
+// Linux XP2 RVA 0x2b30170
+void World::OnPlayerDefeated(Id listener, Id player, Id defeat) {
+    PlayerDefeated(listener, player, defeat);
+}
+
+// Linux XP2 RVA 0x2bf15b0
+void World::PlayerDefeated(Id listener, Id player, Id) {
+    if (listener != player) return;
+    SetAlive(player, false);
+    auto& cities = transfers.cities;
+    if (auto it = cities.grants.players.find(player); it != cities.grants.players.end()) {
+        for (auto& [id, unit] : it->second.units) cities.DelayedDestroy(&unit);
+    }
+    if (!occupied_forever) {
+        for (Id owner : game.lists.majors) {
+            for (Id id : game.players[owner].city_order) {
+                auto& city = cities.players.at(owner).cities.at(id);
+                if (!transfers.IsOccupied(city, true) ||
+                    city_transfer::GetOwnerBeforeOccupation(city) != player) continue;
+                transfers.SetOccupied(city, false);
+                const auto* current = transfers.Find(city.key);
+                if (current && city_ceded) city_ceded(player, *current);
+            }
+        }
+    }
+    ReturnAllCapturedSpies(player);
+    // Bound subscribers to the player destruction signal (+0x900).
+    if (emergencies) emergencies->OnPlayerDestroyed(player);
+    for (Id id : game.allocation) captivity[id].OnPlayerDestroyed(player);
+    if (destroyed) destroyed(player);
+    game.processor.SetTurnComplete(player, true, 0xb6fa1284, turns);
+    if (game.processor.players[player].IsTurnActive()) game.processor.GameUpdate(turns);
+}
+
+// Linux XP2 RVA 0x2b30140
+void World::OnCityLiberated(Id listener, Id, const Record* city) {
+    CityLiberated(listener, city, 0xd2022433);
+}
+
+// Linux XP2 RVA 0x2bf1460
+void World::CityLiberated(Id listener, const Record* city, Hash reason) {
+    if (!GetValidPlayer(listener) || !city || listener != city->key.owner ||
+        IsAlive(listener) || !WasEverAlive(listener)) return;
+    SetAlive(listener, true);
+    if (auto* current = transfers.Find(city->key)) {
+        transfers.cities.AddPalace(*current);
+        current->queue.CheckProduction();
+    }
+    if (report_revived) report_revived(listener, reason);
+}
+
+// The adapters below project the game-owned objects into VictoryEffects and
+// DefeatEffects. The manager keeps player pointers across global defeats.
+const Player* World::GetValidPlayer(Id id) const {
+    if (static_cast<Hash>(id) >= players_.size() || !game.processor.players[id].valid) return nullptr;
+    const auto& slot = game.config.slots[id];
+    auto& player = players_[id];
+    player = {id, slot.team, slot.IsMajor(),
+              game.players[id].initialized && slot.civilization != initialization::none,
+              slot.level == initialization::barbarian, slot.level == initialization::free_cities,
+              IsAlive(id), WasEverAlive(id), slot.IsHuman()};
+    return &player;
+}
+
+std::span<const Player* const> World::GetAlive() const {
+    alive_.clear();
+    for (Id id : game.lists.alive) alive_.push_back(GetValidPlayer(id));
+    return alive_;
+}
+
+std::span<const Player* const> World::GetAliveMajors() const {
+    majors_.clear();
+    for (Id id : game.lists.majors) majors_.push_back(GetValidPlayer(id));
+    return majors_;
+}
+
+Id World::GetLocalPlayer() const { return game.processor.local_player; }
+
+bool World::HasMet(Id observer, Id player) const {
+    const auto* relations = transfers.diplomacy.at(observer).relations;
+    return relations && relations->met.at(player);
+}
+
+bool World::IsAtWarWith(Id observer, Id player) const {
+    const auto* relations = transfers.diplomacy.at(observer).relations;
+    return relations && relations->at_war.at(player);
+}
+
+void World::PlayerDefeated(Id player, Id defeat) {
+    const auto listeners = game.allocation;
+    for (Id id : listeners) OnPlayerDefeated(id, player, defeat);
+}
+
+void World::TeamWon(Id team, Id type) {
+    if (team_won) team_won(team, type);
+}
+
+void World::Report(victory::Event event, Id owner, Id type) {
+    if (report) report(event, owner, type);
+}
+
+void World::RequestSession(Id player, Id local, Hash statement) {
+    if (request_session) request_session(player, local, statement);
+}
+
+Unsubscribe World::SubscribePlayer(std::function<void(const Player&)> fn) {
+    return revived_.Subscribe(std::move(fn));
+}
+
+Unsubscribe World::SubscribeCityDestroyed(std::function<void(const victory::DefeatCity*)> fn) {
+    return city_destroyed_.Subscribe(std::move(fn));
+}
+
+Unsubscribe World::SubscribeUnitDestroyed(std::function<void(const victory::DefeatUnit*)> fn) {
+    return unit_destroyed_.Subscribe(std::move(fn));
+}
+
+static victory::DefeatUnit unit_view(const initialization::StartingUnit& unit) {
+    return {unit.owner, unit.type, unit.health.damage, unit.operations.IsDelayedDeath(),
+            unit.health.max_damage};
+}
+
+void World::UnitDestroyed(const initialization::StartingUnit& unit) {
+    const auto victim = unit_view(unit);
+    unit_destroyed_.Emit(&victim);
+}
+
+void World::CityDestroyed(Record& city) {
+    // The native city removal site sets delayed death before dispatch.
+    city.queue.effects.delayed_death = true;
+    const victory::DefeatCity victim{city.key.owner, city.queue.effects.delayed_death};
+    city_destroyed_.Emit(&victim);
+}
+
+const victory::DefeatRoster* World::GetRoster(Id id) const {
+    if (!GetValidPlayer(id)) return nullptr;
+    const auto& world = transfers.cities;
+    cities_.clear();
+    units_.clear();
+    Id peak_cities = 0, peak_units = 0;
+    if (auto it = world.players.find(id); it != world.players.end()) {
+        peak_cities = static_cast<Id>(it->second.peak);
+        for (Id key : game.players[id].city_order) {
+            const auto& city = it->second.cities.at(key);
+            cities_.push_back({id, city.queue.effects.delayed_death});
+        }
+    }
+    if (auto it = world.grants.players.find(id); it != world.grants.players.end()) {
+        peak_units = static_cast<Id>(it->second.peak_units);
+        for (const auto& [key, unit] : it->second.units) units_.push_back(unit_view(unit));
+    }
+    // Each live unit above carries its own resolved maximum damage.
+    roster_ = {100, peak_cities, peak_units, cities_, units_};
+    return &roster_;
+}
+
+std::shared_ptr<victory::RequirementSet> World::GetRequirementSet(
+        victory::Scope scope, Id owner, Id type) {
+    if (scope == victory::Scope::Player &&
+        defeats.at(type).type_hash == initialization::MakeHash("DEFEAT_DEFAULT")) {
+        // The stock requirement looks up just one unit name.
+        const auto& types = transfers.cities.grants.types;
+        std::vector<std::string_view> names(types.size());
+        const auto settler = initialization::MakeHash("UNIT_SETTLER");
+        for (std::size_t i = 0; i < types.size(); ++i) {
+            if (types[i].hash == settler) names[i] = "UNIT_SETTLER";
+        }
+        victory::PlayerDefaultDefeat rule;
+        if (!rule.OnInitialize(owner, names)) return {};
+        return rule.Bind(*this);
+    }
+    return other_set ? other_set(scope, owner, type) : nullptr;
+}
+
+} // namespace c6::elimination
