@@ -125,6 +125,7 @@ private:
 struct Pillage : skip_turn::BaseHandler {
     World& world;
     explicit Pillage(World&);
+    std::shared_ptr<skip_turn::Parameters> MakeParameters() const override;
     [[nodiscard]] static Hash GetOperationHash();
     [[nodiscard]] bool BaseCanStart(const Manager&, std::optional<PlotCoord>, bool visible_only,
                                     Preview* = nullptr) const;
@@ -137,6 +138,7 @@ struct Pillage : skip_turn::BaseHandler {
 struct Repair : skip_turn::BaseHandler {
     World& world;
     explicit Repair(World&);
+    std::shared_ptr<skip_turn::Parameters> MakeParameters() const override;
     [[nodiscard]] static Hash GetOperationHash();
     [[nodiscard]] bool BaseCanStart(const Manager&, std::optional<PlotCoord>) const;
     bool CanStart(const Manager&, const skip_turn::Operation&, std::optional<PlotCoord>,

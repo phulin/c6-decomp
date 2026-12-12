@@ -1,4 +1,7 @@
 #include "c6/unit_pillage.hpp"
+#include "c6/unit_operations.hpp"
+#include "c6/harvest.hpp"
+#include "c6/rest_repair.hpp"
 
 #include "c6/score.hpp"
 #include "c6/disaster_damage.hpp"
@@ -154,6 +157,66 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, comba
     void ProcessPending() override {}
     void UpdateEndTurnBlockingState(Id) override {}
 };
+
+void operation_requests() {
+    namespace uo = c6::unit_operations;
+    Fixture f;
+    const uo::Improvements types{f.build};
+    check(types.GetTypeIndex(farm) == farm && types.GetTypeIndex(farm_hash) == farm &&
+          types.GetTypeIndex(11) == -1 && types.GetIndex(UINT32_MAX) == -1 &&
+          types.GetIndex(farm_hash) == farm, "improvement hash and collection ID");
+    const Hash build_hash = builder::BuildImprovement::GetOperationHash();
+    visibility::Manager sight{f.game};
+    harvest::World harvest_world{f.build, sight};
+    religious_units::SpreadRules spread{f.cities, {}, {}, f.defs.types};
+    UnitStart activation{};
+    rest_repair::Rules rest{activation, {}};
+    const uo::Definitions definitions({
+        {f.repair.hash}, {build_hash}, {f.pillage.hash}, {f.cut.hash}, {f.mend.hash},
+        {found_city::FoundCity::GetOperationHash()}, {religious_units::SpreadReligion::GetOperationHash()},
+        {religious_units::RemoveHeresy::GetOperationHash()}, {harvest::HarvestResource::GetOperationHash()},
+        {harvest::RemoveFeature::GetOperationHash()}, {rest_repair::Heal::GetOperationHash()},
+        {rest_repair::Fortify::GetOperationHash()}, {rest_repair::Alert::GetOperationHash()},
+        {rest_repair::RestRepair::GetOperationHash()}});
+
+    uo::Registry registry(definitions);
+    registry.Initialize();
+    registry.RegisterAvailable({.cities = &f.cities, .spread = &spread, .build = &f.build,
+                                .harvest = &harvest_world, .rest = &rest, .pillage = &f.w});
+    registry.Bind(f.context);
+    check(f.context.handlers.size() == definitions.size() && f.context.skip_id == -1 &&
+          f.context.move_to_id == -1 && rest_repair::Alert::GetOperationType(f.context) == 12 &&
+          religious_units::SpreadReligion::GetOperationType(f.context) == 6 &&
+          dynamic_cast<religious_units::xp2::SpreadReligion*>(registry.GetHandler(6)),
+          "available handlers use loaded IDs and later XP2 override");
+    const builder::BuildImprovement build(f.build);
+    const auto b = build.MakeParameters();
+    const auto p = f.pillage.MakeParameters();
+    const auto r = f.repair.MakeParameters();
+    check(b->improvement == 0 && p->improvement == 0 && r->improvement == -1,
+          "individual factory defaults");
+    for (const auto& params : {b, p, r}) {
+        check(params->Read({{uo::key::improvement, farm_hash}}) && params->improvement == farm &&
+              params->Read({}) && params->improvement == -1, "typed improvement read and reset");
+    }
+    const uo::Arguments args{{uo::key::improvement, farm_hash}, {uo::key::modifiers, 23}};
+    ops::Request request;
+    check(registry.MakeRequest(build_hash, args, request) && request.runtime_id == 1 &&
+          build.GetRequestImprovementType(request) == farm && request.parameters->modifiers == 23,
+          "independent improvement and modifier fields");
+    build.SetAsRequestImprovementType(&request, 0);
+    check(request.parameters->improvement == 0 && request.parameters->modifiers == 23,
+          "programmatic edit preserves modifiers");
+    check(build.MakeRequest(f.context, farm, request) && request.runtime_id == 1 &&
+          request.parameters->improvement == farm, "existing request path uses bound builder");
+    check(registry.MakeRequest(f.pillage.hash, args, request) && request.runtime_id == 2 &&
+          request.parameters->improvement == farm && request.parameters->modifiers == 23,
+          "registered pillage parameters");
+    auto manager = f.manager();
+    check(manager.Execute(request) == ops::Result::started && f.plot.pillaged &&
+          f.score.tiles_pillaged == 1 && f.moving().remaining_q8 == 0 && f.gameplay.calls == 601 &&
+          f.gameplay.seed == 3017048674u, "registered handler executes against live farm");
+}
 
 void captures() {
     for (bool builder : {false, true}) {
@@ -588,6 +651,7 @@ void post_effects() {
 
 int main() {
     try {
+        operation_requests();
         captures();
         pillage_checks();
         repair_checks();

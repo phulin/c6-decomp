@@ -174,6 +174,7 @@ void ChangeBuildCharges(StartingUnit&, Id delta, skip_turn::Effects&);
 struct BuildImprovement : skip_turn::BaseHandler {
     World& world;
     explicit BuildImprovement(World&);
+    std::shared_ptr<skip_turn::Parameters> MakeParameters() const override;
     [[nodiscard]] static Hash GetOperationHash();
     [[nodiscard]] static Id GetRequestImprovementType(const skip_turn::Request&);
     void SetAsRequestImprovementType(skip_turn::Request*, Id type) const;

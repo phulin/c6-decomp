@@ -539,18 +539,16 @@ Hash BuildImprovement::GetOperationHash() {
     return 0x1d60e778;
 }
 
-// XP2 has a separate parameter class for each operation. In the shared operation
-// envelope only the integer field is used for a Build Improvement request.
 // Linux XP2 RVA 0x2dc3740
 Id BuildImprovement::GetRequestImprovementType(const ops::Request& request) {
-    return request.parameters ? request.parameters->modifiers : -1;
+    return request.parameters ? request.parameters->improvement : -1;
 }
 
 // Linux XP2 RVA 0x2dc3760
 void BuildImprovement::SetAsRequestImprovementType(ops::Request* request, Id type) const {
     if (!request) return;
-    if (!request->parameters) request->parameters = std::make_shared<ops::Parameters>();
-    request->parameters->modifiers = type;
+    if (!request->parameters) request->parameters = MakeParameters();
+    request->parameters->improvement = type;
 }
 
 // Linux XP2 RVA 0x2dc37f0
@@ -559,7 +557,7 @@ bool BuildImprovement::MakeRequest(const ops::Context& context, Id type, ops::Re
         if (const auto* builder = dynamic_cast<const BuildImprovement*>(handler);
             builder && builder->hash == GetOperationHash()) {
             request.runtime_id = id;
-            request.parameters = std::make_shared<ops::Parameters>();
+            request.parameters = builder->MakeParameters();
             builder->SetAsRequestImprovementType(&request, type);
             return true;
         }
@@ -599,7 +597,7 @@ bool BuildImprovement::CanStart(const ops::Manager& manager, const ops::Operatio
     if (!p) return false;
     const auto& plot = world.yields.plots.at(p->index);
     if (world.tiles.at(p->index).fallout && !world.can_work_fallout(plot.owner, p->index)) return false;
-    const Id key = op.parameters ? op.parameters->modifiers : -1;
+    const Id key = op.parameters ? op.parameters->improvement : -1;
     const Id type = world.GetImprovementReference(key);
     if (type != -1 && world.definitions.at(type).adjacent_plot) return false;
     if (visible_only) return true;
@@ -652,7 +650,7 @@ void BuildImprovement::Start(ops::Manager& manager, const ops::Node& node, ops::
     auto& unit = player.units.at(manager.context.unit_id);
     if (&unit.operations != &manager.operations || &player.movement.units.at(unit.id) != &manager.unit)
         throw std::invalid_argument("Build Improvement requires the live unit and operation queue");
-    const Id type = world.GetImprovementReference(node.parameters ? node.parameters->modifiers : -1);
+    const Id type = world.GetImprovementReference(node.parameters ? node.parameters->improvement : -1);
     if (type != -1) {
         const auto& row = world.definitions.at(type);
         const auto& map = world.yields.map;

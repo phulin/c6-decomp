@@ -1,0 +1,64 @@
+rva	implementation	test	status	limits
+0x20b3d20	c6::unit_operations::Definitions::Find	tests/unit_operations.cpp definitions	implemented	Loaded collection order with stable unsigned hash ordering.
+0x20b4030	c6::unit_operations::Definitions::At	tests/unit_operations.cpp definitions	implemented	-
+0x20b42c0	c6::unit_operations::Definition::GetCollectionIndex	tests/unit_operations.cpp definitions	implemented	-
+0x20b4900	c6::unit_operations::Definition::GetTypeHash	tests/unit_operations.cpp definitions	implemented	-
+0x20e9bd0	c6::unit_operations::Definitions::size	tests/unit_operations.cpp definitions	implemented	-
+0x270bbb0	c6::unit_operations::IsIndex	tests/unit_operations.cpp definitions	implemented	-
+0x2806020	c6::unit_operations::Cache::CanStartOperation	tests/unit_operations.cpp admission	partial	Live actor and map lookup. Omits engine locking and optional result map.
+0x28061a0	c6::unit_operations::Cache::RequestOperation	tests/unit_operations.cpp admission	implemented	Turn state and broadcast supplied by the host.
+0x29517b0	c6::unit_operations::Improvements::GetIndex	tests/unit_pillage.cpp operation_requests	implemented	-
+0x2954570	c6::unit_operations::Improvements::GetTypeIndex	tests/unit_pillage.cpp operation_requests	implemented	Aligned improvement collection with unique hashes.
+0x2c297e0	c6::unit_operations::Disabled::IsOperationDisabled	tests/unit_operations.cpp definitions	implemented	-
+0x2c29830	c6::unit_operations::Disabled::SetOperationDisabled	tests/unit_operations.cpp definitions	implemented	Archive bookkeeping omitted.
+0x2c2c220	c6::unit_operations::Definitions::FindIndex	tests/unit_operations.cpp definitions	implemented	-
+0x2c2c250	c6::unit_operations::Disabled::IsValidIndex	tests/unit_operations.cpp definitions	implemented	Uses the supplied live per-unit list length.
+0x2c7e2c0	c6::unit_operations::RequestUnitOperation	tests/unit_operations.cpp archived_skip	implemented	-
+0x2c94340	c6::unit_operations::UnitOperations::CanStart	tests/unit_operations.cpp admission	partial	No optional result map.
+0x2c94350	c6::unit_operations::UnitOperations::Request	tests/unit_operations.cpp admission	implemented	-
+0x2d289d0	c6::skip_turn::UnitOperation::Init	tests/unit_operations.cpp requests	implemented	-
+0x2d28e00	c6::skip_turn::UnitOperation::GetUnreadiesTurn	tests/unit_operations.cpp requests	implemented	-
+0x2d51d60	c6::unit_operations::SingleLocation::Read	tests/unit_operations.cpp requests	implemented	-
+0x2d51d80	c6::unit_operations::SingleLocation::Read(keys)	tests/unit_operations.cpp requests	implemented	-
+0x2d95610	c6::skip_turn::BaseHandler::GetType	tests/unit_operations.cpp registration	implemented	-
+0x2d956d0	c6::skip_turn::BaseHandler::GetTargetPlot	tests/unit_operations.cpp requests	implemented	-
+0x2d96490	c6::skip_turn::BaseHandler::Register	tests/unit_operations.cpp registration	implemented	-
+0x2d964a0	c6::skip_turn::BaseHandler::CanStart	tests/unit_operations.cpp requests	implemented	-
+0x2d96720	c6::skip_turn::BaseHandler::MakeRequestFromArguments	tests/unit_operations.cpp requests	implemented	32-bit scalar values after conversion. Other variant types unavailable.
+0x2d96820	c6::skip_turn::BaseHandler::MakeParameters	tests/unit_operations.cpp requests	implemented	-
+0x2d96830	c6::skip_turn::BaseHandler::GetTimeToComplete	tests/unit_operations.cpp requests	implemented	-
+0x2da1050	c6::skip_turn::Operations::GetAt	tests/unit_operations.cpp queue	implemented	-
+0x2da13b0	c6::unit_operations::Registry::Initialize	tests/unit_operations.cpp registration	implemented	Loaded definition count. Logging omitted.
+0x2da1450	c6::unit_operations::Registry::Uninitialize	tests/unit_operations.cpp registration	implemented	-
+0x2da14b0	c6::unit_operations::Registry::Reset	tests/unit_operations.cpp registration	implemented	-
+0x2da14c0	c6::unit_operations::Registry::Register	tests/unit_operations.cpp registration	implemented	Takes ownership on success and rejection. Logging omitted.
+0x2da15f0	c6::unit_operations::Registry::GetHandler(Id)	tests/unit_operations.cpp registration	implemented	Returns null for an out-of-bounds numeric index where native lookup is unchecked.
+0x2da1650	c6::unit_operations::Registry::GetHandler(Id) const	tests/unit_operations.cpp registration	implemented	Returns null for an out-of-bounds numeric index where native lookup is unchecked.
+0x2da16c0	c6::unit_operations::Registry::GetHandlerFromHash(Hash)	tests/unit_operations.cpp registration	implemented	-
+0x2da16f0	c6::unit_operations::Registry::GetHandlerFromHash(Hash) const	tests/unit_operations.cpp registration	implemented	-
+0x2da1720	c6::unit_operations::Registry::GetHandlerIDFromHash	tests/unit_operations.cpp registration	implemented	Owning registry version of the existing Context lookup.
+0x2da1780	c6::unit_operations::Registry::GetHandlerHash	tests/unit_operations.cpp registration	implemented	Throws for a null in-range slot where native code dereferences it.
+0x2da2440	c6::skip_turn::Manager::GetTargetPlot	tests/unit_operations.cpp queue	implemented	Requires live map and registered queue nodes.
+0x2da25d0	c6::skip_turn::Manager::GetNodeData	tests/unit_operations.cpp queue	implemented	-
+0x2da2a40	c6::skip_turn::Manager::GetQueue()	tests/unit_operations.cpp queue	implemented	Live queue reference. Archive edit omitted.
+0x2da2a50	c6::skip_turn::Manager::GetQueue() const	tests/unit_operations.cpp queue	implemented	-
+0x2da2af0	c6::unit_operations::Registry::MakeRequest	tests/unit_operations.cpp requests	implemented	32-bit scalar map and required output.
+0x2da2b50	c6::unit_operations::Registry::MakeParameters	tests/unit_operations.cpp requests	implemented	-
+0x2da2b90	c6::unit_operations::Registry::HoldCycling	tests/unit_operations.cpp queue	partial	Ordered predicates. Omits temporary preview map.
+0x2da2ce0	c6::unit_operations::Registry::GetTimeToComplete	tests/unit_operations.cpp requests	implemented	Requires registered index and corresponding time override.
+0x2da3220	c6::unit_operations::Definition::IsHoldCycling	tests/unit_operations.cpp definitions	implemented	-
+0x2da4240	c6::skip_turn::MoveTo::Register	tests/unit_operations.cpp registration	implemented	-
+0x2da4270	c6::skip_turn::MoveTo::Create	tests/unit_operations.cpp requests	implemented	-
+0x2da42b0	c6::skip_turn::MoveTo::GetOperationType	tests/unit_operations.cpp requests	implemented	-
+0x2da4c70	c6::skip_turn::MoveTo::MakeRequest(PlotCoord)	tests/unit_operations.cpp requests	implemented	Coordinate overload with nonnull output and compatible parameter factory.
+0x2da4d30	c6::skip_turn::MoveTo::MakeParameters	tests/unit_operations.cpp requests	implemented	-
+0x2da5320	c6::unit_operations::PillageParameters::Read	tests/unit_pillage.cpp operation_requests	implemented	-
+0x2da5be0	c6::unit_pillage::Pillage::MakeParameters	tests/unit_pillage.cpp operation_requests	implemented	-
+0x2daa1e0	c6::unit_operations::RepairParameters::Read	tests/unit_pillage.cpp operation_requests	implemented	-
+0x2daa660	c6::unit_pillage::Repair::MakeParameters	tests/unit_pillage.cpp operation_requests	implemented	-
+0x2dac810	c6::skip_turn::SkipTurn::Register	tests/unit_operations.cpp registration	implemented	-
+0x2dac840	c6::skip_turn::SkipTurn::Create	tests/unit_operations.cpp requests	implemented	-
+0x2dac880	c6::skip_turn::SkipTurn::GetOperationType	tests/unit_operations.cpp requests	implemented	-
+0x2daca30	c6::skip_turn::SkipTurn::MakeRequest	tests/unit_operations.cpp requests	implemented	-
+0x2dc2140	c6::unit_operations::BuildParameters::Read	tests/unit_pillage.cpp operation_requests	implemented	-
+0x2dc38b0	c6::builder::BuildImprovement::MakeParameters	tests/unit_pillage.cpp operation_requests	implemented	-

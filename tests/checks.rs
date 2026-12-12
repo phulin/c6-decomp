@@ -56,6 +56,7 @@ cpp_checks!(stockpile);
 cpp_checks!(power);
 cpp_checks!(influence);
 cpp_checks!(skip_turn);
+cpp_checks!(unit_operations);
 cpp_checks!(policies);
 cpp_checks!(capabilities);
 cpp_checks!(luxury);

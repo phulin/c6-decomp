@@ -1,0 +1,148 @@
+#pragma once
+
+#include "c6/skip_turn.hpp"
+
+namespace c6::found_city { struct World; }
+namespace c6::builder { struct World; }
+namespace c6::harvest { struct World; }
+namespace c6::unit_pillage { struct World; }
+namespace c6::rest_repair { struct Rules; }
+namespace c6::religious_units { struct FoundingRules; struct SpreadRules; }
+
+namespace c6::unit_operations {
+
+namespace ops = skip_turn;
+using Hash = std::uint32_t;
+using Id = std::int32_t;
+
+// The supplied scalar values preserve the 32 bits returned by the typed map.
+namespace key {
+inline constexpr Hash flags = 0xc65a8ea6, directive = 0x7d835547, modifiers = 0x97b20a17,
+                      x = 0x53777b05, y = 0x4a6c4a44, improvement = 0xcbcb6fb5;
+}
+
+[[nodiscard]] bool IsIndex(Hash value);
+
+struct Definition {
+    Hash hash;
+    bool hold_cycling = false;
+    Hash index = 0;
+    [[nodiscard]] Hash GetCollectionIndex() const;
+    [[nodiscard]] Hash GetTypeHash() const;
+    [[nodiscard]] bool IsHoldCycling() const;
+};
+
+// Load the rows in collection order. The second index is sorted by hash.
+class Definitions {
+public:
+    explicit Definitions(std::vector<Definition> rows);
+    [[nodiscard]] Hash size() const;
+    [[nodiscard]] const Definition* At(Hash index) const;
+    [[nodiscard]] const Definition* Find(Hash value) const;
+    [[nodiscard]] Hash FindIndex(Hash value) const;
+private:
+    std::vector<Definition> rows;
+    std::vector<Hash> by_hash;
+};
+
+struct Disabled {
+    const Definitions& definitions;
+    std::vector<bool> values;
+    [[nodiscard]] bool IsValidIndex(Hash index) const;
+    [[nodiscard]] bool IsOperationDisabled(Id value) const;
+    void SetOperationDisabled(Id value, bool disabled);
+};
+
+struct SingleLocation final : ops::Parameters {
+    bool Read(const Arguments&) override;
+    static bool Read(const Arguments&, Hash key_x, Hash key_y, PlotCoord&);
+};
+
+struct Improvements {
+    const builder::World& world;
+    [[nodiscard]] Id GetTypeIndex(Hash value) const;
+    [[nodiscard]] Id GetIndex(Hash value) const;
+};
+
+struct BuildParameters final : ops::Parameters {
+    Improvements definitions;
+    explicit BuildParameters(const builder::World& world) : definitions{world} {}
+    bool Read(const Arguments&) override;
+};
+
+struct PillageParameters final : ops::Parameters {
+    Improvements definitions;
+    explicit PillageParameters(const builder::World& world) : definitions{world} {}
+    bool Read(const Arguments&) override;
+};
+
+struct RepairParameters final : ops::Parameters {
+    Improvements definitions;
+    explicit RepairParameters(const builder::World& world) : definitions{world} {}
+    bool Read(const Arguments&) override;
+};
+
+// Optional dependencies of the reconstructed handlers. All are borrowed.
+struct Worlds {
+    found_city::World* cities = nullptr;
+    religious_units::FoundingRules* founding = nullptr;
+    religious_units::SpreadRules* spread = nullptr;
+    builder::World* build = nullptr;
+    harvest::World* harvest = nullptr;
+    const rest_repair::Rules* rest = nullptr;
+    unit_pillage::World* pillage = nullptr;
+};
+
+// Shared portion of Unit::Operations::Manager. The existing per-unit Manager
+// borrows these registrations through Context.
+class Registry {
+public:
+    explicit Registry(const Definitions& definitions) : definitions(definitions) {}
+    Registry(Definitions&&) = delete;
+    void Initialize();
+    void Uninitialize();
+    void Reset();
+    bool Register(std::unique_ptr<ops::BaseHandler>);
+
+    [[nodiscard]] ops::BaseHandler* GetHandler(Id value);
+    [[nodiscard]] const ops::BaseHandler* GetHandler(Id value) const;
+    [[nodiscard]] ops::BaseHandler* GetHandlerFromHash(Hash);
+    [[nodiscard]] const ops::BaseHandler* GetHandlerFromHash(Hash) const;
+    [[nodiscard]] Id GetHandlerIDFromHash(Hash) const;
+    [[nodiscard]] Hash GetHandlerHash(Id value) const;
+    [[nodiscard]] bool MakeRequest(Hash, const Arguments&, ops::Request&) const;
+    [[nodiscard]] std::shared_ptr<ops::Parameters> MakeParameters(Id value) const;
+    [[nodiscard]] bool HoldCycling(const ops::Manager&) const;
+    [[nodiscard]] Id GetTimeToComplete(Id index, const ops::Manager&) const;
+
+    // Local integration. Bind after the final registration and keep the
+    // registry and handler set stable while contexts borrow them.
+    void RegisterAvailable(const Worlds& = {});
+    void Bind(ops::Context&) const;
+    [[nodiscard]] std::size_t SlotCount() const { return handlers.size(); }
+private:
+    const Definitions& definitions;
+    std::vector<std::unique_ptr<ops::BaseHandler>> handlers;
+    std::map<Hash, Id> ids;
+};
+
+struct Cache {
+    const Registry& registry;
+    std::function<bool(Id)> turn_active;
+    std::function<void(const ops::UnitOperation&)> broadcast;
+    std::function<ops::Manager*(Id, movement::Id)> find;
+
+    [[nodiscard]] bool CanStartOperation(Id owner, movement::Id unit, Hash, std::optional<PlotCoord>,
+                                          const Arguments&, bool visible_only) const;
+    void RequestOperation(Id owner, movement::Id unit, Hash, const Arguments&) const;
+};
+
+struct UnitOperations {
+    const Cache& cache;
+    [[nodiscard]] bool CanStart(Id owner, movement::Id unit, Hash, const Arguments&, bool visible_only) const;
+    void Request(Id owner, movement::Id unit, Hash, const Arguments&) const;
+};
+
+void RequestUnitOperation(const Cache&, Id owner, movement::Id unit, Hash, const Arguments&);
+
+} // namespace c6::unit_operations

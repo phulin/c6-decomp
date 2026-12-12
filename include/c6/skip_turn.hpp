@@ -14,6 +14,12 @@ namespace c6::unit_sight { struct Manager; }
 namespace c6::improvement_entry { struct Rules; }
 namespace c6::fortify { struct ProcessingData; }
 
+namespace c6::unit_operations {
+class Registry;
+struct Disabled;
+using Arguments = std::map<std::uint32_t, std::uint32_t>;
+}
+
 namespace c6::skip_turn {
 
 using ProcessingData = fortify::ProcessingData;
@@ -53,8 +59,12 @@ struct PathCache {
 };
 
 struct Parameters {
-    PlotCoord target;
-    std::int32_t modifiers;
+    PlotCoord target{-9999, -9999};
+    std::int32_t modifiers = 0;
+    std::int32_t improvement = -1;
+
+    virtual ~Parameters() = default;
+    virtual bool Read(const unit_operations::Arguments&) = 0;
 };
 
 struct Operation {
@@ -104,6 +114,7 @@ struct Operations {
     bool delayed_death = false;
     PlotCoord location{-9999, -9999};
 
+    [[nodiscard]] const Node* GetAt(std::uint32_t index) const;
     [[nodiscard]] std::int32_t GetOperationTimer() const;
     [[nodiscard]] std::int32_t GetAutomateType() const;
     [[nodiscard]] bool GetNeedsMovementCompletion() const;
@@ -161,6 +172,9 @@ struct Context {
     std::function<std::optional<std::int32_t>(const Map::Plot&)> adjacent_cost{};
     std::function<bool()> command_holds_cycling{}, operation_holds_cycling{};
 
+    const unit_operations::Registry* registry = nullptr;
+    const unit_operations::Disabled* disabled_operations = nullptr;
+
     [[nodiscard]] std::int32_t GetHandlerIDFromHash(std::uint32_t hash) const;
 };
 
@@ -201,11 +215,17 @@ struct BaseHandler {
     const std::uint32_t hash;
     [[nodiscard]] std::uint32_t GetHash() const;
 
+    [[nodiscard]] std::int32_t GetType() const;
+    void Register(std::int32_t id);
+    [[nodiscard]] virtual std::shared_ptr<Parameters> MakeParameters() const;
+    virtual bool MakeRequestFromArguments(const unit_operations::Arguments&, Request&) const;
+    virtual const Map::Plot* GetTargetPlot(const Manager&, const Node&) const;
+    virtual std::int32_t GetTimeToComplete(const Manager&) const;
     virtual bool CheckInsert(Manager&, Request&) const;
     virtual bool CanBeInterrupted() const;
     virtual bool CheckAutoStart(Manager&, const Node&, StartData&) const;
     virtual bool CanStart(const Manager&, const Operation&, std::optional<PlotCoord> plot,
-                          bool visible_only) const = 0;
+                          bool visible_only) const;
     virtual void Start(Manager&, const Node&, StartData&) const;
     virtual bool Update(Manager&, const Node&, ProcessingData&) const;
     virtual bool CheckComplete(Manager&, const Node&, ProcessingData&) const;
@@ -213,11 +233,17 @@ struct BaseHandler {
     virtual std::int32_t CalculateTimer(const Manager&, const Node&, std::int32_t base,
                                         std::int32_t steps) const;
     virtual bool Deactivate(Manager&, const Node&) const;
+private:
+    std::int32_t runtime_id = -1;
 };
 
 struct SkipTurn : BaseHandler {
     // Linux XP2 RVA 0x2dac8b0
     SkipTurn() : BaseHandler(GetOperationHash()) {}
+    static std::unique_ptr<SkipTurn> Create();
+    static bool Register(unit_operations::Registry&);
+    static std::int32_t GetOperationType(const Context&);
+    static Request MakeRequest(const Context&);
     static std::uint32_t GetOperationHash();
     bool CanStart(const Manager&, const Operation&, std::optional<PlotCoord>, bool) const override;
     void Start(Manager&, const Node&, StartData&) const override;
@@ -226,9 +252,14 @@ struct SkipTurn : BaseHandler {
 struct MoveTo : BaseHandler {
     // Linux XP2 RVA 0x2da42e0
     MoveTo() : BaseHandler(GetOperationHash()) {}
+    static std::unique_ptr<MoveTo> Create();
+    static bool Register(unit_operations::Registry&);
+    static std::int32_t GetOperationType(const Context&);
+    static bool MakeRequest(const unit_operations::Registry&, PlotCoord, Request&);
+    std::shared_ptr<Parameters> MakeParameters() const override;
     static std::uint32_t GetOperationHash();
     static Request MakeRequest(const Context&, std::int32_t x, std::int32_t y, std::int32_t flags);
-    const Map::Plot* GetTargetPlot(const Manager&, const Node&) const;
+    const Map::Plot* GetTargetPlot(const Manager&, const Node&) const override;
     bool CanStart(const Manager&, const Operation&, std::optional<PlotCoord>, bool) const override;
     void Start(Manager&, const Node&, StartData&) const override;
     bool Update(Manager&, const Node&, ProcessingData&) const override;
@@ -250,6 +281,8 @@ struct UnitOperation {
     Request request;
     InsertMode mode = InsertMode::use_request;
 
+    void Init(std::int32_t owner, movement::Id, const Request&, InsertMode);
+    [[nodiscard]] bool GetUnreadiesTurn() const;
     Result Execute(const std::function<bool(std::int32_t)>& valid_owner,
                    const std::function<Manager*(std::int32_t, movement::Id)>& find) const;
 };
@@ -262,6 +295,11 @@ struct Manager {
     Effects& effects;
     FormationState* formation = nullptr;
     MoveServices* moves = nullptr;
+
+    [[nodiscard]] const Map::Plot* GetTargetPlot() const;
+    [[nodiscard]] const Node* GetNodeData(std::int32_t index) const;
+    [[nodiscard]] std::vector<Node>& GetQueue();
+    [[nodiscard]] const std::vector<Node>& GetQueue() const;
 
     // Shared placement query at this actor's layered location.
     [[nodiscard]] std::uint32_t FormationFriendlyCount() const;

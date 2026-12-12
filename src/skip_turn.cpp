@@ -1,4 +1,5 @@
 #include "c6/skip_turn.hpp"
+#include "c6/unit_operations.hpp"
 #include "c6/improvement_entry.hpp"
 
 #include "c6/fortify.hpp"
@@ -86,6 +87,7 @@ std::uint32_t BaseHandler::GetHash() const {
 
 // Linux XP2 RVA 0x2da1720
 std::int32_t Context::GetHandlerIDFromHash(std::uint32_t hash) const {
+    if (registry) return registry->GetHandlerIDFromHash(hash);
     // Invert the live registrations. Each hash and index must be unique.
     if (hash == skip_hash) return skip_id;
     if (hash == move_to_hash) return move_to_id;
@@ -179,10 +181,14 @@ std::uint32_t MoveTo::GetOperationHash() {
 // Linux XP2 RVA 0x2da4b70
 Request MoveTo::MakeRequest(const Context& context, std::int32_t x, std::int32_t y,
                             std::int32_t flags) {
-    if (context.move_to_id < 0) {
-        return {};
-    }
-    return {{context.move_to_id, -1, std::make_shared<Parameters>(PlotCoord{x, y}, flags), flags}};
+    const auto* handler = context.registry
+        ? context.registry->GetHandlerFromHash(move_to_hash) : nullptr;
+    if (context.registry ? !handler : context.move_to_id < 0) return {};
+    Request request{{GetOperationType(context)}};
+    request.parameters = handler ? handler->MakeParameters() : MoveTo{}.MakeParameters();
+    request.parameters->target = {x, y};
+    request.parameters->modifiers = request.flags = flags;
+    return request;
 }
 
 // Linux XP2 RVA 0x2da4970
@@ -892,6 +898,7 @@ bool MoveTo::Deactivate(Manager& manager, const Node& node) const {
 }
 
 const BaseHandler* Manager::FindHandler(std::int32_t id) const {
+    if (context.registry) return context.registry->GetHandler(id);
     static const SkipTurn skip;
     static const MoveTo move;
     if (id < 0) {
@@ -974,7 +981,9 @@ bool Manager::CanStart(const Operation& request, std::optional<PlotCoord> plot,
     if (!operations.queue.empty() && !CanCurrentOperationBeInterrupted(request.runtime_id)) {
         return false;
     }
-    if (request.runtime_id == context.move_to_id ? context.move_disabled : context.disabled) {
+    if (context.disabled_operations
+            ? context.disabled_operations->IsOperationDisabled(request.runtime_id)
+            : (request.runtime_id == context.move_to_id ? context.move_disabled : context.disabled)) {
         return false;
     }
     const auto script = effects.CanStartOperation(context.owner,
@@ -1271,7 +1280,8 @@ bool Manager::CanCyclePast() const {
     if (!operations.location.IsValid() || operations.IsDelayedDeath() || !formation) return true;
     if (unit.NeedsAttention() || HasAdjacentMove()) return false;
     if (context.command_holds_cycling && context.command_holds_cycling()) return false;
-    return !context.operation_holds_cycling || !context.operation_holds_cycling();
+    if (context.operation_holds_cycling) return !context.operation_holds_cycling();
+    return !context.registry || !context.registry->HoldCycling(*this);
 }
 
 // Linux XP2 RVA 0x2d964b0
@@ -1334,7 +1344,7 @@ Result Manager::Activate() {
 }
 
 Result Manager::Execute() {
-    return Execute(Request{{context.skip_id}});
+    return Execute(SkipTurn::MakeRequest(context));
 }
 
 // Local convenience for an already resolved actor.

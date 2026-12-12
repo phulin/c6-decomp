@@ -1,0 +1,494 @@
+#include "c6/unit_operations.hpp"
+
+#include "c6/builder.hpp"
+#include "c6/found_religion.hpp"
+#include "c6/harvest.hpp"
+#include "c6/pillage.hpp"
+#include "c6/rest_repair.hpp"
+#include "c6/unit_pillage.hpp"
+
+#include <algorithm>
+#include <numeric>
+#include <stdexcept>
+
+namespace c6::unit_operations {
+
+// Linux XP2 RVA 0x270bbb0
+bool IsIndex(Hash value) {
+    return value < 0x800;
+}
+
+// Linux XP2 RVA 0x20b42c0
+Hash Definition::GetCollectionIndex() const {
+    return index;
+}
+
+// Linux XP2 RVA 0x20b4900
+Hash Definition::GetTypeHash() const {
+    return hash;
+}
+
+// Linux XP2 RVA 0x2da3220
+bool Definition::IsHoldCycling() const {
+    return hold_cycling;
+}
+
+Definitions::Definitions(std::vector<Definition> input)
+    : rows(std::move(input)), by_hash(rows.size()) {
+    if (rows.size() > 0x800) throw std::invalid_argument("operation IDs must fit HashID indices");
+    for (Hash i = 0; i < rows.size(); ++i) rows[i].index = i;
+    std::iota(by_hash.begin(), by_hash.end(), 0u);
+    std::ranges::stable_sort(by_hash, {}, [&](Hash index) { return rows[index].hash; });
+}
+
+// Linux XP2 RVA 0x20e9bd0
+Hash Definitions::size() const {
+    return static_cast<Hash>(rows.size());
+}
+
+// Linux XP2 RVA 0x20b4030
+const Definition* Definitions::At(Hash index) const {
+    return index < rows.size() ? &rows[index] : nullptr;
+}
+
+// Linux XP2 RVA 0x20b3d20
+const Definition* Definitions::Find(Hash value) const {
+    if (value < rows.size()) return &rows[value];
+    const auto matches = std::ranges::equal_range(by_hash, value, {},
+        [&](Hash index) { return rows[index].GetTypeHash(); });
+    return matches.empty() ? nullptr : &rows[matches.front()];
+}
+
+// Linux XP2 RVA 0x2c2c220
+Hash Definitions::FindIndex(Hash value) const {
+    const auto* row = Find(value);
+    return row ? row->GetCollectionIndex() : UINT32_MAX;
+}
+
+// Linux XP2 RVA 0x2c2c250
+bool Disabled::IsValidIndex(Hash index) const {
+    return index < values.size();
+}
+
+// Linux XP2 RVA 0x2c297e0
+bool Disabled::IsOperationDisabled(Id value) const {
+    const auto index = definitions.FindIndex(value);
+    return IsValidIndex(index) && values[index];
+}
+
+// Linux XP2 RVA 0x2c29830
+void Disabled::SetOperationDisabled(Id value, bool disabled) {
+    const auto index = definitions.FindIndex(value);
+    if (IsValidIndex(index)) values[index] = disabled;
+}
+
+// Linux XP2 RVA 0x2da13b0
+void Registry::Initialize() {
+    Reset();
+    handlers.resize(definitions.size());
+}
+
+// Linux XP2 RVA 0x2da1450
+void Registry::Uninitialize() {
+    for (auto& handler : handlers) handler.reset();
+    handlers.clear();
+    ids.clear();
+}
+
+// Linux XP2 RVA 0x2da14b0
+void Registry::Reset() {}
+
+// Linux XP2 RVA 0x2da14c0
+bool Registry::Register(std::unique_ptr<ops::BaseHandler> handler) {
+    if (!handler) return false;
+    const auto* definition = definitions.Find(handler->GetHash());
+    if (!definition) {
+        handler.reset();
+        return false;
+    }
+    const auto index = definition->GetCollectionIndex();
+    if (index >= handlers.size()) handlers.resize(index + 1);
+    auto& slot = handlers[index];
+    slot.reset();
+    slot = std::move(handler);
+    ids[slot->GetHash()] = index;
+    slot->Register(index);
+    return true;
+}
+
+// Linux XP2 RVA 0x2da15f0
+ops::BaseHandler* Registry::GetHandler(Id value) {
+    if (!IsIndex(value)) return GetHandlerFromHash(value);
+    return Hash(value) < handlers.size() ? handlers[value].get() : nullptr;
+}
+
+// Linux XP2 RVA 0x2da1650
+const ops::BaseHandler* Registry::GetHandler(Id value) const {
+    if (!IsIndex(value)) return GetHandlerFromHash(value);
+    return Hash(value) < handlers.size() ? handlers[value].get() : nullptr;
+}
+
+// Linux XP2 RVA 0x2da16c0
+ops::BaseHandler* Registry::GetHandlerFromHash(Hash hash) {
+    const auto id = GetHandlerIDFromHash(hash);
+    return id == -1 ? nullptr : GetHandler(id);
+}
+
+// Linux XP2 RVA 0x2da16f0
+const ops::BaseHandler* Registry::GetHandlerFromHash(Hash hash) const {
+    const auto id = GetHandlerIDFromHash(hash);
+    return id == -1 ? nullptr : GetHandler(id);
+}
+
+// Linux XP2 RVA 0x2da1720
+Id Registry::GetHandlerIDFromHash(Hash hash) const {
+    const auto it = ids.find(hash);
+    return it == ids.end() ? -1 : it->second;
+}
+
+// Linux XP2 RVA 0x2da1780
+Hash Registry::GetHandlerHash(Id value) const {
+    if (!IsIndex(value)) return value;
+    if (Hash(value) >= handlers.size()) return 0;
+    if (!handlers[value]) throw std::invalid_argument("unregistered operation index");
+    return handlers[value]->GetHash();
+}
+
+// Linux XP2 RVA 0x2da2af0
+bool Registry::MakeRequest(Hash hash, const Arguments& args, ops::Request& out) const {
+    out.runtime_id = GetHandlerIDFromHash(hash);
+    if (out.runtime_id == -1) return false;
+    const auto* handler = GetHandler(out.runtime_id);
+    return handler && handler->MakeRequestFromArguments(args, out);
+}
+
+// Linux XP2 RVA 0x2da2b50
+std::shared_ptr<ops::Parameters> Registry::MakeParameters(Id value) const {
+    const auto* handler = GetHandler(value);
+    return handler ? handler->MakeParameters() : nullptr;
+}
+
+// Partial. The temporary preview map is absent from the manager interface.
+// Linux XP2 RVA 0x2da2b90
+bool Registry::HoldCycling(const ops::Manager& actor) const {
+    for (const auto& handler : handlers) {
+        if (!handler) continue;
+        const auto* row = definitions.Find(handler->GetHash());
+        if (!row || !row->IsHoldCycling()) continue;
+        const ops::Operation operation{GetHandlerIDFromHash(handler->GetHash())};
+        if (actor.CanStart(operation, {}, false)) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2da2ce0
+Id Registry::GetTimeToComplete(Id index, const ops::Manager& actor) const {
+    const auto* row = definitions.At(index);
+    const auto* handler = row ? GetHandlerFromHash(row->GetTypeHash()) : nullptr;
+    if (!handler) throw std::invalid_argument("expected a registered operation index");
+    return handler->GetTimeToComplete(actor);
+}
+
+// Local subset of the operation registrations in game initialization.
+void Registry::RegisterAvailable(const Worlds& worlds) {
+    using namespace religious_units;
+    ops::MoveTo::Register(*this);
+    if (worlds.cities) Register(std::make_unique<found_city::FoundCity>(*worlds.cities));
+    if (worlds.founding) Register(std::make_unique<FoundReligion>(*worlds.founding));
+    if (worlds.spread) {
+        Register(std::make_unique<RemoveHeresy>(*worlds.spread));
+        Register(std::make_unique<SpreadReligion>(*worlds.spread));
+    }
+    if (worlds.build) Register(std::make_unique<builder::BuildImprovement>(*worlds.build));
+    if (worlds.harvest) Register(std::make_unique<harvest::HarvestResource>(*worlds.harvest));
+    ops::SkipTurn::Register(*this);
+    Register(std::make_unique<rest_repair::Sleep>());
+    if (worlds.rest) {
+        Register(std::make_unique<rest_repair::Fortify>(*worlds.rest));
+        Register(std::make_unique<rest_repair::RestRepair>(*worlds.rest));
+        Register(std::make_unique<rest_repair::Heal>(*worlds.rest));
+    }
+    if (worlds.pillage) Register(std::make_unique<unit_pillage::PillageRoute>(*worlds.pillage));
+    if (worlds.harvest) Register(std::make_unique<harvest::RemoveFeature>(*worlds.harvest));
+    if (worlds.pillage) {
+        Register(std::make_unique<unit_pillage::Repair>(*worlds.pillage));
+        Register(std::make_unique<unit_pillage::RepairRoute>(*worlds.pillage));
+    }
+    if (worlds.rest) Register(std::make_unique<rest_repair::Alert>(*worlds.rest));
+    if (worlds.pillage) Register(std::make_unique<unit_pillage::Pillage>(*worlds.pillage));
+    if (worlds.spread) Register(std::make_unique<xp2::SpreadReligion>(*worlds.spread));
+}
+
+void Registry::Bind(ops::Context& context) const {
+    context.registry = this;
+    context.skip_id = GetHandlerIDFromHash(ops::skip_hash);
+    context.move_to_id = GetHandlerIDFromHash(ops::move_to_hash);
+    context.handlers.clear();
+    for (const auto& handler : handlers) {
+        if (handler) context.handlers.emplace(handler->GetType(), handler.get());
+    }
+}
+
+// Linux XP2 RVA 0x2d51d60
+bool SingleLocation::Read(const Arguments& args) {
+    Read(args, key::x, key::y, target);
+    return true;
+}
+
+// Linux XP2 RVA 0x2d51d80
+bool SingleLocation::Read(const Arguments& args, Hash key_x, Hash key_y, PlotCoord& out) {
+    const auto x = args.find(key_x);
+    const auto y = args.find(key_y);
+    out = x != args.end() && y != args.end()
+        ? PlotCoord{Id(x->second), Id(y->second)} : PlotCoord{-9999, -9999};
+    return true;
+}
+
+// Linux XP2 RVA 0x2954570
+Id Improvements::GetTypeIndex(Hash value) const {
+    const auto& rows = world.yields.defs.improvements;
+    if (value < rows.size()) return Id(value);
+    if (!IsHash(value)) return -1;
+    const auto it = std::ranges::find(rows, value, &plot_yield::Improvement::hash);
+    return it == rows.end() ? -1 : Id(it - rows.begin());
+}
+
+// Linux XP2 RVA 0x29517b0
+Id Improvements::GetIndex(Hash value) const {
+    return GetTypeIndex(value);
+}
+
+// Linux XP2 RVA 0x2dc2140
+bool BuildParameters::Read(const Arguments& args) {
+    const auto it = args.find(key::improvement);
+    improvement = it == args.end() ? -1 : definitions.GetIndex(it->second);
+    return true;
+}
+
+// Linux XP2 RVA 0x2da5320
+bool PillageParameters::Read(const Arguments& args) {
+    const auto it = args.find(key::improvement);
+    improvement = it == args.end() ? -1 : definitions.GetIndex(it->second);
+    return true;
+}
+
+// Linux XP2 RVA 0x2daa1e0
+bool RepairParameters::Read(const Arguments& args) {
+    const auto it = args.find(key::improvement);
+    improvement = it == args.end() ? -1 : definitions.GetIndex(it->second);
+    return true;
+}
+
+// Partial. Single-threaded lookup with no engine locks or optional result map.
+// Linux XP2 RVA 0x2806020
+bool Cache::CanStartOperation(Id owner, movement::Id unit, Hash hash, std::optional<PlotCoord> plot,
+                              const Arguments& args, bool visible_only) const {
+    if (Hash(owner) > 63) return false;
+    const auto* actor = find(owner, unit);
+    if (!actor) return false;
+    ops::Request request;
+    if (!registry.MakeRequest(hash, args, request)) return false;
+    if (plot) {
+        if (!actor->context.map) throw std::invalid_argument("cached plot requires the live map");
+        const auto* resolved = actor->context.map->GetPlot(*plot);
+        if (resolved) plot = resolved->location;
+        else plot.reset();
+    }
+    return actor->CanStart(request, plot, visible_only);
+}
+
+// Linux XP2 RVA 0x28061a0
+void Cache::RequestOperation(Id owner, movement::Id unit, Hash hash, const Arguments& args) const {
+    if (Hash(owner) > 63 || !turn_active(owner)) return;
+    ops::Request request;
+    if (!registry.MakeRequest(hash, args, request)) return;
+    ops::UnitOperation message{};
+    message.Init(owner, unit, request, ops::InsertMode::use_request);
+    broadcast(message);
+}
+
+// Partial. The optional typed results map is outside the current handler interface.
+// Linux XP2 RVA 0x2c94340
+bool UnitOperations::CanStart(Id owner, movement::Id unit, Hash hash, const Arguments& args,
+                              bool visible_only) const {
+    return cache.CanStartOperation(owner, unit, hash, {}, args, visible_only);
+}
+
+// Linux XP2 RVA 0x2c94350
+void UnitOperations::Request(Id owner, movement::Id unit, Hash hash, const Arguments& args) const {
+    cache.RequestOperation(owner, unit, hash, args);
+}
+
+// Linux XP2 RVA 0x2c7e2c0
+void RequestUnitOperation(const Cache& cache, Id owner, movement::Id unit, Hash hash,
+                          const Arguments& args) {
+    cache.RequestOperation(owner, unit, hash, args);
+}
+
+} // namespace c6::unit_operations
+
+namespace c6::skip_turn {
+
+// Linux XP2 RVA 0x2d95610
+std::int32_t BaseHandler::GetType() const {
+    return runtime_id;
+}
+
+// Linux XP2 RVA 0x2d96490
+void BaseHandler::Register(std::int32_t id) {
+    runtime_id = id;
+}
+
+// Linux XP2 RVA 0x2d964a0
+bool BaseHandler::CanStart(const Manager&, const Operation&, std::optional<PlotCoord>, bool) const {
+    return false;
+}
+
+// Linux XP2 RVA 0x2d96720
+bool BaseHandler::MakeRequestFromArguments(const unit_operations::Arguments& args, Request& out) const {
+    using namespace unit_operations;
+    out.parameters = MakeParameters();
+    if (const auto it = args.find(key::flags); it != args.end()) out.flags = Id(it->second);
+    if (const auto it = args.find(key::directive); it != args.end()) out.directive = Id(it->second);
+    if (out.parameters) {
+        if (const auto it = args.find(key::modifiers); it != args.end())
+            out.parameters->modifiers = Id(it->second);
+        out.parameters->Read(args);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2d96820
+std::shared_ptr<Parameters> BaseHandler::MakeParameters() const {
+    return {};
+}
+
+// Linux XP2 RVA 0x2d956d0
+const Map::Plot* BaseHandler::GetTargetPlot(const Manager&, const Node&) const {
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2d96830
+std::int32_t BaseHandler::GetTimeToComplete(const Manager&) const {
+    return 0;
+}
+
+// Linux XP2 RVA 0x2dac810
+bool SkipTurn::Register(unit_operations::Registry& registry) {
+    return registry.Register(Create());
+}
+
+// Linux XP2 RVA 0x2dac840
+std::unique_ptr<SkipTurn> SkipTurn::Create() {
+    return std::make_unique<SkipTurn>();
+}
+
+// Linux XP2 RVA 0x2dac880
+std::int32_t SkipTurn::GetOperationType(const Context& context) {
+    return context.GetHandlerIDFromHash(GetOperationHash());
+}
+
+// Linux XP2 RVA 0x2daca30
+Request SkipTurn::MakeRequest(const Context& context) {
+    return {{GetOperationType(context)}};
+}
+
+// Linux XP2 RVA 0x2da4240
+bool MoveTo::Register(unit_operations::Registry& registry) {
+    return registry.Register(Create());
+}
+
+// Linux XP2 RVA 0x2da4270
+std::unique_ptr<MoveTo> MoveTo::Create() {
+    return std::make_unique<MoveTo>();
+}
+
+// Linux XP2 RVA 0x2da42b0
+std::int32_t MoveTo::GetOperationType(const Context& context) {
+    return context.GetHandlerIDFromHash(GetOperationHash());
+}
+
+// Linux XP2 RVA 0x2da4c70
+bool MoveTo::MakeRequest(const unit_operations::Registry& registry, PlotCoord target, Request& out) {
+    const auto* handler = registry.GetHandlerFromHash(GetOperationHash());
+    if (!handler) return false;
+    out.runtime_id = registry.GetHandlerIDFromHash(GetOperationHash());
+    out.parameters = handler->MakeParameters();
+    out.parameters->target = target;
+    return true;
+}
+
+// Linux XP2 RVA 0x2da4d30
+std::shared_ptr<Parameters> MoveTo::MakeParameters() const {
+    return std::make_shared<unit_operations::SingleLocation>();
+}
+
+// Linux XP2 RVA 0x2d289d0
+void UnitOperation::Init(std::int32_t player, movement::Id id, const Request& order, InsertMode insert) {
+    owner = player;
+    unit = id;
+    request = order;
+    mode = insert;
+}
+
+// Linux XP2 RVA 0x2d28e00
+bool UnitOperation::GetUnreadiesTurn() const {
+    return true;
+}
+
+// Linux XP2 RVA 0x2da1050
+const Node* Operations::GetAt(std::uint32_t index) const {
+    return index < queue.size() ? &queue[index] : nullptr;
+}
+
+// Linux XP2 RVA 0x2da2440
+const Map::Plot* Manager::GetTargetPlot() const {
+    for (auto i = operations.queue.size(); i; --i) {
+        const auto& node = *operations.GetAt(i - 1);
+        const auto* handler = FindHandler(node.runtime_id);
+        if (!handler) throw std::invalid_argument("unregistered operation in queue");
+        if (const auto* plot = handler->GetTargetPlot(*this, node)) return plot;
+    }
+    if (!context.map) throw std::invalid_argument("current plot requires the live map");
+    return context.map->GetPlot(operations.location);
+}
+
+// Linux XP2 RVA 0x2da25d0
+const Node* Manager::GetNodeData(std::int32_t index) const {
+    return operations.GetAt(index);
+}
+
+// Linux XP2 RVA 0x2da2a40
+std::vector<Node>& Manager::GetQueue() {
+    return operations.queue;
+}
+
+// Linux XP2 RVA 0x2da2a50
+const std::vector<Node>& Manager::GetQueue() const {
+    return operations.queue;
+}
+
+} // namespace c6::skip_turn
+
+namespace c6 {
+
+// Linux XP2 RVA 0x2dc38b0
+std::shared_ptr<skip_turn::Parameters> builder::BuildImprovement::MakeParameters() const {
+    auto result = std::make_shared<unit_operations::BuildParameters>(world);
+    result->improvement = 0;
+    return result;
+}
+
+// Linux XP2 RVA 0x2da5be0
+std::shared_ptr<skip_turn::Parameters> unit_pillage::Pillage::MakeParameters() const {
+    auto result = std::make_shared<unit_operations::PillageParameters>(world.build);
+    result->improvement = 0;
+    return result;
+}
+
+// Linux XP2 RVA 0x2daa660
+std::shared_ptr<skip_turn::Parameters> unit_pillage::Repair::MakeParameters() const {
+    return std::make_shared<unit_operations::RepairParameters>(world.build);
+}
+
+} // namespace c6

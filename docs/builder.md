@@ -9,8 +9,8 @@ separate Build Improvement Adjacent operation is outside this component.
 
 Register a `builder::BuildImprovement` in `skip_turn::Context::handlers` at the
 initialized runtime ID. `MakeRequest` finds the handler by hash and allocates
-fresh parameters. For this operation the shared integer field
-`parameters->modifiers` stores the improvement reference. Queued copies share
+fresh parameters. The `parameters->improvement` field holds the improvement
+reference separately from [request modifiers](unit_operations.md). Queued copies share
 the same object. The manager supplies no result map. Call the preview overload
 directly with a fresh `Preview` to query choices or positive yield and extraction
 changes. A missing or unresolved reference can list choices but cannot execute.
