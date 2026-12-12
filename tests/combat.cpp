@@ -33,6 +33,216 @@ void check_damage(c6::DamageParameters input, std::int32_t expected, std::string
     }
 }
 
+void check_base_strength()
+{
+    using namespace c6::combat;
+    MeleeUnit unit{};
+    unit.combat = 20;
+    unit.combat_modifier = -3;
+    unit.strength_per_era = 4;
+    check(unit.GetEraStrengthModifier() == 0 && unit.GetCombat() == 20, "no era and negative base modifier");
+    unit.era = Era{2, 15};
+    unit.formation = MilitaryFormation::corps;
+    unit.formation_adjustment = 2;
+    unit.max_melee_trained = 30;
+    unit.combat_modifier = 4;
+    check(unit.GetEraStrengthModifier() == 8 && unit.GetCombat() == 54, "trained strength plus corps and era");
+    unit.embarked = true;
+    check(unit.GetCombat() == 39 && unit.GetCombat(true) == 54, "embarked era strength replaces trained strength");
+    unit.hero = true;
+    check(unit.GetCombat() == 54, "hero keeps ordinary combat");
+    unit.hero = false;
+    unit.can_fight_embarked = true;
+    unit.formation = MilitaryFormation::army;
+    unit.max_melee_trained = 1;
+    check(unit.GetCombat() == 51, "army with lower trained strength");
+    unit.formation_adjustment = -42;
+    check(unit.GetCombat() == -1, "nonpositive formation subtotal skips era");
+    unit = {};
+    unit.formation = MilitaryFormation::army;
+    unit.era = Era{3, 21};
+    unit.strength_per_era = 4;
+    check(unit.GetCombat() == 0, "zero strength cannot gain formation or era bonuses");
+    unit.formation = MilitaryFormation::standard;
+    unit.combat = i32_max;
+    unit.combat_modifier = 1;
+    check(unit.GetCombat() == i32_min + 12, "signed add flags gate the era bonus");
+}
+
+void check_wounds()
+{
+    using namespace c6::combat;
+    check(GetStrengthReductionForDamage(0, 0) == 0, "no wounds");
+    check(GetStrengthReductionForDamage(33, 0) == 840, "percent quantized before multiplication");
+    check(GetStrengthReductionForDamage(90, 0, -9) == 2300, "negative multiplier selects stock ten");
+    check(GetStrengthReductionForDamage(50, 25, 8) == 768, "custom multiplier and mitigation");
+    check(GetStrengthReductionForDamage(33, 33) == 564, "separate percentage conversions");
+    check(GetStrengthReductionForDamage(100, -1) == 2590, "negative percentage uses floor then fractional byte");
+    check(GetStrengthReductionForDamage(50, 125) == -320, "over-mitigation is not clamped");
+    check(GetStrengthReductionForDamage(100, 0, 0) == 0, "explicit zero multiplier");
+    check(Strength{0, 128}.RoundedModifier() == 1 && Strength{0, -128}.RoundedModifier() == 0,
+          "half ties towards positive infinity");
+    check(Strength{0, -129}.RoundedModifier() == -1 && Strength{0, i32_max}.RoundedModifier() == 8388608,
+          "round signed Q8 without overflow");
+
+    MeleeUnit unit{};
+    unit.damage = 5;
+    unit.max_damage = 50;
+    unit.fuel_reduction = 3;
+    check(GetAttackStrengthModifier(unit, {}, {}) == -120, "global HP denominator and minor player fuel exemption");
+    unit.major = true;
+    check(GetDefenseStrengthModifier(unit, {}, {}) == -888, "defense includes both wounds and fuel");
+    unit.no_reduction_for_damage = true;
+    check(GetAttackStrengthModifier(unit, {}, {}) == -768, "damage exemption preserves fuel penalty");
+    unit.fuel_reduction = -1;
+    check(GetDefenseStrengthModifier(unit, {}, {}) == 0, "negative fuel penalty ignored");
+}
+
+void check_melee_bonuses()
+{
+    using namespace c6::combat;
+    MeleeUnit unit{};
+    unit.owner = 3;
+    unit.id = 4;
+    unit.versus_barbarian = -2;
+    unit.fortify_turns = 3;
+    unit.owned_luxuries = 3;
+    unit.attack_per_luxury = 2;
+    unit.remaining_moves_q8 = 320;
+    unit.per_unused_move = 3;
+    check(GetBonusesVsOpponent(unit, false) == 0 && GetBonusesVsOpponent(unit, true) == -512,
+          "signed barbarian modifier");
+    check(GetFortificationBonus(unit) == 9 * 256, "no local cap on fortification turns");
+    check(GetMiscellaneousAttackBonus(unit) == 6 * 256, "owned luxury count");
+    check(GetUnusedMovementCombatBonus(unit) == 960, "fractional unused moves");
+    unit.fortify_turns = -1;
+    unit.attack_per_luxury = -1;
+    unit.per_unused_move = -1;
+    check(GetFortificationBonus(unit) == 0 && GetMiscellaneousAttackBonus(unit) == 0
+              && GetUnusedMovementCombatBonus(unit) == 0, "nonpositive bonus gates");
+
+    MeleeContext context{};
+    context.plot_defense = -2;
+    context.river_crossing = true;
+    context.building_defenses = {3, -1, 4};
+    check(GetTerrainBonus(unit, context) == 10 * 256, "river and positive building defenses");
+    context.improvement_defense = 5;
+    check(GetTerrainBonus(unit, context) == 8 * 256, "improvement displaces buildings");
+    context.improvement_pillaged = true;
+    unit.ignore_rivers = true;
+    check(GetTerrainBonus(unit, context) == -512, "pillaged improvement still precludes building lookup");
+
+    unit.embarked = true;
+    context.coastal_land = true;
+    check(GetAmphibiousAttackPenalty(unit, context) == -2560, "amphibious landing");
+    unit.ignore_shores = true;
+    check(GetAmphibiousAttackPenalty(unit, context) == 0, "ignore shores");
+
+    context.adjacent_to_defender = {
+        {3, 4, true, false, false}, {3, 5, true, false, false}, {3, 6, true, true, false},
+        {3, 7, true, false, true}, {3, 8, false, false, false}, {1, 5, true, false, false},
+    };
+    check(GetFlankingBonus(unit, context) == 0 && GetSupportBonus(unit, context) == 0, "adjacency locked");
+    unit.combat_adjacency = true;
+    unit.flanking_percent = -1;
+    unit.support_percent = 25;
+    check(GetFlankingBonus(unit, context) == 508, "one flanker with signed Q8 division");
+    check(GetSupportBonus(unit, context) == 1920, "support includes air and embarked combat units");
+
+    unit.damage = 10;
+    context.other_attack_q8 = 123;
+    context.other_defense_q8 = 456;
+    check(GetAttackStrengthModifier(unit, {}, context) == 381, "flanking plus other effects and wounds");
+    check(GetDefenseStrengthModifier(unit, {}, context) == -250, "embarked result path returns penalties only");
+    context.pass_results_to_modifiers = false;
+    check(GetDefenseStrengthModifier(unit, {}, context) == 2894, "attacker still crosses river with null results");
+    unit.delayed_death = true;
+    check(GetAttackStrengthModifier(unit, {}, context) == 0 && GetAttackStrengthModifier({}, unit, context) == 0,
+          "delayed death on either side cancels attack modifier");
+}
+
+void check_unit_damage()
+{
+    using namespace c6::combat;
+    // Two original wrapper calls from the native 60916 observation.
+    c6::Random random;
+    random.Initialize(0x33fda7af);
+    random.calls = 0xe1570;
+    random.SetSynchronous(true);
+    const Strength defender{130 * 256, 0};
+    const Strength attacker{85 * 256, 5 * 256};
+    check(CalculateUnitVsUnitDamage(defender, attacker, &random) == 6, "recorded unit damage");
+    check(random.seed == 0x8c71e7bc && random.calls == 0xe1571, "recorded first draw");
+    check(CalculateUnitVsUnitDamage(attacker, defender, &random) == 100, "recorded retaliation");
+    check(random.seed == 0x78832345 && random.calls == 0xe1572, "recorded second draw");
+    check(random.sync == 1 && random.locks == 0 && random.resets == 0, "other synchronous stream fields");
+
+    check(CalculateUnitVsUnitDamage({0, 256}, attacker, &random) == 65
+              && CalculateUnitVsUnitDamage({-1, 1000}, attacker, &random) == 65, "base gate precedes modifiers");
+    check(random.calls == 0xe1572 && random.seed == 0x78832345, "base gate skips draw");
+    check(CalculateUnitVsUnitDamage({256, -256}, attacker, &random) == 100 && random.calls == 0xe1573,
+          "modified zero defense draws once");
+    check(CalculateUnitVsUnitDamage({256, 0}, {i32_min, i32_min}) == 1, "wrapped zero attack");
+}
+
+void check_melee_damage()
+{
+    using namespace c6::combat;
+    MeleeUnit attacker{};
+    attacker.combat = 20;
+    MeleeUnit defender = attacker;
+    attacker.damage = 5;
+    auto result = GenerateMeleeDamage(attacker, defender, {});
+    check(result.attacker.strength.RoundedModifier() == 0 && result.defender.damage_to == 29,
+          "unrounded negative fractional strength reaches damage");
+    check(result.attacker.damage_to == 30 && result.attacker.final_damage_to == 35, "retaliation uses prior health");
+
+    attacker.damage = defender.damage = 90;
+    result = GenerateMeleeDamage(attacker, defender, {});
+    check(result.attacker.damage_to == 9 && result.attacker.final_damage_to == 99
+              && result.defender.final_damage_to == 120, "lethal tie preserves attacker and leaves overkill");
+    attacker.max_damage = 99;
+    result = GenerateMeleeDamage(attacker, defender, {});
+    check(result.defender.damage_to == 9 && result.defender.final_damage_to == 99
+              && result.attacker.final_damage_to == 120, "higher attacker overkill preserves defender");
+
+    attacker.damage = defender.damage = 0;
+    attacker.max_damage = 100;
+    c6::Random random;
+    random.Initialize(123456);
+    result = GenerateMeleeDamage(attacker, defender, {}, &random);
+    check(result.defender.damage_to == 33 && result.attacker.damage_to == 31, "defender takes first draw");
+    check(random.calls == 2 && random.seed == 2738643646u, "two ordered draws");
+    defender.embarked = true;
+    result = GenerateMeleeDamage(attacker, defender, {}, &random);
+    check(result.attacker.damage_to == 0 && random.calls == 3, "embarked defender cannot retaliate");
+    defender.embarked = false;
+    defender.formation_class = FormationClass::support;
+    defender.combat = 0;
+    defender.fortify_turns = 1;
+    result = GenerateMeleeDamage(attacker, defender, {}, &random);
+    check(result.defender.strength.modifier_q8 == 0 && result.defender.damage_to == 100
+              && result.attacker.damage_to == 1 && random.calls == 4, "support override follows both calls");
+    defender.formation_class = FormationClass::civilian;
+    result = GenerateMeleeDamage(attacker, defender, {}, &random);
+    check(result.defender.damage_to == 0 && result.attacker.damage_to == 0 && random.calls == 4,
+          "civilian defender bypasses both calls");
+
+    MeleeContext landing{};
+    landing.coastal_land = true;
+    landing.plot_defense = 3;
+    defender.formation_class = FormationClass::land_combat;
+    defender.combat = 20;
+    defender.barbarian = true;
+    attacker.versus_barbarian = 5;
+    attacker.embarked = true;
+    attacker.era = Era{1, 12};
+    result = GenerateMeleeDamage(attacker, defender, landing);
+    check(result.attacker.strength.base_q8 == 20 * 256 && result.attacker.strength.modifier_q8 == -5 * 256,
+          "coastal assault uses land base, barbarian bonus and landing penalty");
+    check(result.defender.strength.modifier_q8 == 6 * 256, "terrain and fortification stack on defense");
+}
+
 void check_formula()
 {
     check_damage(ordinary, 30, "equal strength uses average extra damage");
@@ -189,6 +399,11 @@ void check_command()
 int main()
 {
     try {
+        check_base_strength();
+        check_wounds();
+        check_melee_bonuses();
+        check_unit_damage();
+        check_melee_damage();
         check_formula();
         check_defenses();
         check_random();

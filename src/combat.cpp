@@ -117,6 +117,253 @@ std::int32_t CalculateDamage(const DamageParameters& inputs, Random* random)
     return damage > inputs.defender_max_hp ? inputs.defender_max_hp : damage;
 }
 
+namespace combat {
+namespace {
+
+constexpr std::int32_t max_hit_points = 100;
+
+std::int32_t add(std::int32_t left, std::int32_t right)
+{
+    return low_i32(static_cast<std::int64_t>(left) + right);
+}
+
+std::int32_t subtract(std::int32_t left, std::int32_t right)
+{
+    return low_i32(static_cast<std::int64_t>(left) - right);
+}
+
+std::int32_t multiply(std::int32_t left, std::int32_t right)
+{
+    return low_i32(static_cast<std::int64_t>(left) * right);
+}
+
+std::int32_t float_q8(float value)
+{
+    const float whole = std::floor(value);
+    const auto fraction = truncate_to_i32((value - whole) * 256.0f) & 255;
+    return q8(truncate_to_i32(whole)) | fraction;
+}
+
+std::int32_t health_and_fuel(const MeleeUnit& unit)
+{
+    std::int32_t modifier = 0;
+    if (!unit.no_reduction_for_damage) {
+        const auto percent = multiply(unit.damage, 100) / max_hit_points;
+        modifier = subtract(0, GetStrengthReductionForDamage(percent, unit.reduction_percent));
+    }
+    if (unit.major && unit.fuel_reduction > 0) {
+        modifier = subtract(modifier, q8(unit.fuel_reduction));
+    }
+    return modifier;
+}
+
+std::int32_t adjacency_bonus(const MeleeUnit& unit, const MeleeContext& context, bool flanking)
+{
+    if (!unit.combat_adjacency) {
+        return 0;
+    }
+    std::int32_t count = 0;
+    for (const auto& neighbor : context.adjacent_to_defender) {
+        if (neighbor.owner != unit.owner || neighbor.id == unit.id || !neighbor.combat) {
+            continue;
+        }
+        if (flanking && (neighbor.air || neighbor.embarked)) {
+            continue;
+        }
+        count = add(count, 1);
+    }
+    if (count <= 0) {
+        return 0;
+    }
+    const auto base = q8(multiply(count, 2));
+    const auto percent = flanking ? unit.flanking_percent : unit.support_percent;
+    // Q8 division by Q8(100) truncates toward zero, unlike the wounded percentage.
+    return add(base, q8_multiply(base, q8(percent) / 100));
+}
+
+} // namespace
+
+std::int32_t Strength::RoundedModifier() const
+{
+    return (modifier_q8 >> 8) + ((modifier_q8 >> 7) & 1);
+}
+
+std::int32_t CalculateUnitVsUnitDamage(Strength defender, Strength attacker, Random* random)
+{
+    if (defender.base_q8 <= 0) {
+        return truncate_to_i32((65.0f * 0.01f) * max_hit_points);
+    }
+
+    DamageParameters inputs{};
+    inputs.attacker_strength_q8 = add(attacker.base_q8, attacker.modifier_q8);
+    inputs.defender_strength_q8 = add(defender.base_q8, defender.modifier_q8);
+    inputs.defender_max_hp = max_hit_points;
+    inputs.defense_hash = 0xffffffffu;
+    inputs.power_scaling_q8 = float_q8(0.04f);
+    inputs.min_damage = 1;
+    inputs.base_damage = 24;
+    inputs.power_dampener = 5;
+    return CalculateDamage(inputs, random);
+}
+
+std::int32_t GetStrengthReductionForDamage(std::int32_t damage_percent, std::int32_t reduction_percent,
+                                           std::int32_t multiplier)
+{
+    const auto base = q8(multiplier < 0 ? 10 : multiplier);
+    const auto reduction = float_q8(static_cast<float>(reduction_percent) * 0.01f);
+    const auto adjusted = subtract(base, q8_multiply(base, reduction));
+    return q8_multiply(float_q8(static_cast<float>(damage_percent) * 0.01f), adjusted);
+}
+
+std::int32_t MeleeUnit::GetEraStrengthModifier() const
+{
+    return era ? multiply(strength_per_era, era->chronology_index) : 0;
+}
+
+std::int32_t MeleeUnit::GetCombat(bool ignore_embarkation) const
+{
+    auto base = combat;
+    if (max_melee_trained && *max_melee_trained > base) {
+        base = *max_melee_trained;
+    }
+    if (!ignore_embarkation && embarked && !can_fight_embarked && !hero && era
+        && formation_class != FormationClass::support && formation_class != FormationClass::civilian) {
+        base = era->embarked_strength;
+    }
+    // The signed branches use the flags of the additions themselves.
+    auto strength = static_cast<std::int64_t>(base) + (combat_modifier > 0 ? combat_modifier : 0);
+    if (strength > 0 && formation != MilitaryFormation::standard) {
+        const auto bonus = formation == MilitaryFormation::corps ? 10 : 17;
+        strength = static_cast<std::int64_t>(low_i32(strength)) + add(bonus, formation_adjustment);
+    }
+    return strength > 0 ? add(low_i32(strength), GetEraStrengthModifier()) : low_i32(strength);
+}
+
+std::int32_t GetBonusesVsOpponent(const MeleeUnit& unit, bool opponent_is_barbarian)
+{
+    return opponent_is_barbarian ? q8(unit.versus_barbarian) : 0;
+}
+
+std::int32_t GetFortificationBonus(const MeleeUnit& defender)
+{
+    return defender.fortify_turns > 0 ? q8(multiply(defender.fortify_turns, 3)) : 0;
+}
+
+std::int32_t GetTerrainBonus(const MeleeUnit& attacker, const MeleeContext& context)
+{
+    auto bonus = context.plot_defense;
+    if (context.improvement_defense) {
+        if (!context.improvement_pillaged && *context.improvement_defense > 0) {
+            bonus = add(bonus, *context.improvement_defense);
+        }
+    } else {
+        for (const auto defense : context.building_defenses) {
+            if (defense > 0) {
+                bonus = add(bonus, defense);
+            }
+        }
+    }
+    if (context.river_crossing && !attacker.ignore_rivers) {
+        bonus = add(bonus, 5);
+    }
+    return q8(bonus);
+}
+
+std::int32_t GetFlankingBonus(const MeleeUnit& attacker, const MeleeContext& context)
+{
+    return adjacency_bonus(attacker, context, true);
+}
+
+std::int32_t GetSupportBonus(const MeleeUnit& defender, const MeleeContext& context)
+{
+    return adjacency_bonus(defender, context, false);
+}
+
+std::int32_t GetMiscellaneousAttackBonus(const MeleeUnit& attacker)
+{
+    return attacker.attack_per_luxury > 0 ? q8(multiply(attacker.owned_luxuries, attacker.attack_per_luxury)) : 0;
+}
+
+std::int32_t GetAmphibiousAttackPenalty(const MeleeUnit& attacker, const MeleeContext& context)
+{
+    return attacker.embarked && !attacker.can_fight_embarked && !attacker.ignore_shores && context.coastal_land
+        ? q8(-10) : 0;
+}
+
+std::int32_t GetUnusedMovementCombatBonus(const MeleeUnit& unit)
+{
+    return unit.per_unused_move > 0 ? q8_multiply(unit.remaining_moves_q8, q8(unit.per_unused_move)) : 0;
+}
+
+std::int32_t GetAttackStrengthModifier(const MeleeUnit& attacker, const MeleeUnit& defender,
+                                       const MeleeContext& context)
+{
+    if (attacker.delayed_death || defender.delayed_death) {
+        return 0;
+    }
+    const auto penalties = add(health_and_fuel(attacker), GetAmphibiousAttackPenalty(attacker, context));
+    auto bonuses = GetBonusesVsOpponent(attacker, defender.barbarian);
+    bonuses = add(bonuses, GetFlankingBonus(attacker, context));
+    bonuses = add(bonuses, GetMiscellaneousAttackBonus(attacker));
+    bonuses = add(bonuses, GetUnusedMovementCombatBonus(attacker));
+    return add(add(bonuses, context.other_attack_q8), penalties);
+}
+
+std::int32_t GetDefenseStrengthModifier(const MeleeUnit& defender, const MeleeUnit& attacker,
+                                        const MeleeContext& context)
+{
+    if (defender.formation_class == FormationClass::support && defender.GetCombat() == 0
+        && defender.anti_air_combat == 0) {
+        return 0;
+    }
+    const auto penalties = health_and_fuel(defender);
+    if (defender.embarked && !defender.can_fight_embarked && context.pass_results_to_modifiers) {
+        return penalties;
+    }
+    auto bonuses = GetBonusesVsOpponent(defender, attacker.barbarian);
+    bonuses = add(bonuses, GetTerrainBonus(attacker, context));
+    bonuses = add(bonuses, GetFortificationBonus(defender));
+    bonuses = add(bonuses, GetSupportBonus(defender, context));
+    bonuses = add(bonuses, GetUnusedMovementCombatBonus(defender));
+    return add(add(bonuses, context.other_defense_q8), penalties);
+}
+
+MeleeDamage GenerateMeleeDamage(const MeleeUnit& attacker, const MeleeUnit& defender,
+                                const MeleeContext& context, Random* random)
+{
+    MeleeDamage result{};
+    auto& a = result.attacker;
+    auto& d = result.defender;
+    a.strength.base_q8 = q8(attacker.GetCombat(attacker.embarked && context.coastal_land));
+    d.strength.base_q8 = q8(defender.GetCombat());
+    if (defender.formation_class == FormationClass::civilian) {
+        return result;
+    }
+    a.strength.modifier_q8 = GetAttackStrengthModifier(attacker, defender, context);
+    d.strength.modifier_q8 = GetDefenseStrengthModifier(defender, attacker, context);
+    d.damage_to = CalculateUnitVsUnitDamage(d.strength, a.strength, random);
+    if (!defender.embarked || defender.can_fight_embarked) {
+        a.damage_to = CalculateUnitVsUnitDamage(a.strength, d.strength, random);
+    }
+    if (defender.formation_class == FormationClass::support) {
+        d.damage_to = max_hit_points;
+    }
+    d.final_damage_to = add(defender.damage, d.damage_to);
+    a.final_damage_to = add(attacker.damage, a.damage_to);
+    if (d.final_damage_to >= defender.max_damage && a.final_damage_to >= attacker.max_damage) {
+        // Preserve one HP on the side with less excess damage. Ties favor the attacker.
+        const bool save_defender = subtract(a.final_damage_to, attacker.max_damage)
+            > subtract(d.final_damage_to, defender.max_damage);
+        auto& survivor = save_defender ? d : a;
+        const auto& unit = save_defender ? defender : attacker;
+        survivor.final_damage_to = subtract(unit.max_damage, 1);
+        survivor.damage_to = subtract(survivor.final_damage_to, unit.damage);
+    }
+    return result;
+}
+
+} // namespace combat
+
 DamageParameters read_combat_inputs(std::istream& input)
 {
     DamageParameters inputs{};
