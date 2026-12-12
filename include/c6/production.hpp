@@ -1,18 +1,11 @@
 #pragma once
 
+#include "c6/estimates.hpp"
+
 #include <cstdint>
 #include <vector>
 
 namespace c6 {
-
-namespace Utilities {
-
-// Costs count whole production. Progress and rate are raw signed Q8 values.
-[[nodiscard]] std::int32_t ComputeTurnsLeft(
-    std::int32_t cost, std::int32_t progress_q8, std::int32_t rate_q8) noexcept;
-[[nodiscard]] std::int32_t ComputePercentComplete(std::int32_t cost, std::int32_t progress_q8);
-
-}  // namespace Utilities
 
 enum class ProductionKind : std::int32_t { unit, building, district, project };
 

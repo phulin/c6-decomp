@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/estimates.hpp"
 #include "c6/growth.hpp"
 #include "c6/random.hpp"
 
@@ -62,8 +63,7 @@ private:
 enum class InsertMode { Replace, Front, Back };
 enum class PlayerKind { Major, Barbarian, Other };
 
-[[nodiscard]] std::int32_t ComputeTurnsLeft(
-    std::int32_t cost, std::int32_t progress_q8, std::int32_t yield_q8);
+using Utilities::ComputeTurnsLeft;
 
 struct PlayerTechs {
     explicit PlayerTechs(const GameTechs& game);

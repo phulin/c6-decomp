@@ -81,21 +81,6 @@ Int GameTechs::GetBoostValue(const Boost& boost) const {
     return ScaleByPercentage(Q8(GetTechCost(boost.technology)), Q8(boost.percent)) >> 8;
 }
 
-Int ComputeTurnsLeft(Int cost, Int progress_q8, Int yield_q8) {
-    const auto remaining = Wrap(Wide{Q8(cost)} - progress_q8);
-    if (yield_q8 <= 0) {
-        return -1;
-    }
-    if (remaining <= 0) {
-        return 1;
-    }
-
-    const auto turns = Divide(remaining, yield_q8) >> 8;
-    // The final comparison uses single precision, even for a one-tick remainder.
-    const float produced = static_cast<float>(turns) * (static_cast<float>(yield_q8) / 256);
-    return turns + (static_cast<float>(remaining) / 256 > produced);
-}
-
 PlayerTechs::PlayerTechs(const GameTechs& game)
     : acquired(game.definitions.size()), boost_triggered(game.definitions.size()),
       progress_q8(game.definitions.size()) {}

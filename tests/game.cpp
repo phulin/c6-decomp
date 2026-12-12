@@ -1,4 +1,5 @@
 #include "c6/game.hpp"
+#include "c6/production.hpp"
 
 #include <iostream>
 #include <sstream>
@@ -85,6 +86,43 @@ void test_resume() {
     check(run(game, "snapshot") == snapshot, "restore did not replace existing state");
 }
 
+// Linux granary-growth/native-1, after the external Pottery and build choices.
+// This joins queue accounting and food. Building and worker yields are resolved
+// inputs until the corresponding completion and citizen callbacks exist.
+void test_granary_activation() {
+    constexpr c6::Economic standard{100};
+    c6::Game game;
+    run(game, "setup 11 22 33");
+    run(game, "city 9 1 3839");
+    auto& city = game.cities.at(9);
+    c6::CityBuildQueue queue;
+    constexpr c6::ProductionRules granary{.cost = 65};
+    queue.buildings_q8.resize(4);
+    queue.entries.push_back({{c6::ProductionKind::building, 3}});
+    check(!queue.AddProgress(granary, 16639), "Granary completed during setup");
+    c6::GrowthInputs inputs{1024, 6, 2};
+
+    // The building finishes before growth, so its food applies this turn.
+    check(queue.DoTurnActivate(granary, 1024, 1024), "Granary did not complete");
+    check(queue.entries.empty() && queue.overflow_q8 == 1023, "Granary overflow");
+    inputs.food_yield_q8 += 256;
+    inputs.housing += 2;
+    c6::CityGrowth::DoCityGrowth(city, inputs, standard);
+    check(city.population == 2 && city.growth.GetFood() == 767, "first Granary activation");
+
+    // Supply the observed two-food increase and next choice of Monument.
+    // The second production rate is a test input for overflow consumption.
+    inputs.food_yield_q8 += 512;
+    check(c6::CityGrowth::GetFoodSurplus(city, inputs.food_yield_q8, standard) == 768,
+          "food after population change");
+    queue.entries.push_back({{c6::ProductionKind::building, 0}});
+    check(!queue.DoTurnActivate({.cost = 60}, 1024, 1024), "unexpected Monument completion");
+    check(queue.entries.size() == 1 && queue.overflow_q8 == 0 &&
+              queue.GetCurrentBuildProgress() == 2047, "Monument did not consume overflow once");
+    c6::CityGrowth::DoCityGrowth(city, inputs, standard);
+    check(city.population == 2 && city.growth.GetFood() == 1535, "second Granary activation");
+}
+
 void test_validation() {
     c6::Game game;
     reject(game, "draw gameplay 8");
@@ -126,6 +164,7 @@ void test_one_line() {
 int main() {
     try {
         test_resume();
+        test_granary_activation();
         test_validation();
         test_one_line();
     } catch (const std::exception& error) {
