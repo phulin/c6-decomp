@@ -1,0 +1,563 @@
+#include "c6/wonders.hpp"
+#include "c6/improvement_capture.hpp"
+#include "c6/fallout.hpp"
+
+#include <stdexcept>
+
+namespace {
+using namespace c6;
+
+void check(bool ok, const char* why) {
+    if (!ok) throw std::runtime_error(why);
+}
+
+void feature_permissions() {
+    CityBuildQueue queue;
+    queue.valid_wonder_features = std::vector<bool>(3);
+    queue.SetModifierValidFeatureWonders(1, true);
+    check(!queue.GetValidFeatureForWonder(-1) && !queue.GetValidFeatureForWonder(0) &&
+          queue.GetValidFeatureForWonder(1) && !queue.GetValidFeatureForWonder(3), "feature bounds");
+    queue.SetModifierValidFeatureWonders(1, false);
+    check(!queue.GetValidFeatureForWonder(1), "clear permission");
+}
+
+namespace init = c6::initialization;
+namespace py = c6::plot_yield;
+
+struct Fixture : init::Effects, religion::Effects, religion::FaithEffects, movement::Reporter {
+    using Id = init::Id;
+    using Hash = init::Hash;
+    void Run(init::Step, Id, Id) override {}
+    bool AIActive() const override { return false; }
+    std::uint32_t ComponentCount() const override { return 0; }
+    Id EngineLocalPlayer() const override { return 0; }
+    Id HistoricalAgenda(Id) const override { return -1; }
+    void SelectRandomAgendas(const init::RandomAgenda&, Id) override {}
+    init::Script ResolveScriptPath() override { return init::Script::lua; }
+    bool GenerateRandomMap() override { return true; }
+    bool AssignStartingPositions() override { return false; }
+    void ReportError(init::Error, Hash) override { throw std::runtime_error("setup"); }
+    void Send(movement::Event) override {}
+    bool CanTrain(Hash, Id) override { return false; }
+    bool CanConstruct(Hash, Id) override { return false; }
+    Id PurchaseCost(Hash, religion::FaithItem, Id, Id) override { return 0; }
+    void NotifyPurchase(Id, religion::FaithItem, Id) override {}
+    void Notify(Id, religion::FaithNotice) override {}
+    void PurchaseSignal(Id, Id, Id) override {}
+    void BalanceSignal(Id, Id) override {}
+    void Report(Id, religion::FaithReport) override {}
+    void GiveFreeTokenToPlayer(Id, Id) override {}
+    void CityChangedReligion(religion::CityReligion&, Id, Id) override {}
+    void ReportReligion(const religion::CityReligion&, Id) override {}
+    void PlayerSignal(Id, Id, Id) override {}
+    void SetHasCityConvertedBy(Id, Id, const religion::CityReligion&) override {}
+    void ReportFollowers(const religion::CityReligion&) override {}
+    bool ReligiousAlliance(Id, Id) const override { return false; }
+    Id TradePressure(const religion::CityReligion&, const religion::CityReligion&, Id, bool) const override {
+        return 0;
+    }
+    init::Configuration config;
+    Processor processor;
+    Random gameplay, map_rng;
+    Map map{16, 12, true, false};
+    init::Initializer game{config, processor, gameplay, map_rng, *this, &map};
+    research::GameTechs techs;
+    civics::GameCulture culture;
+    policies::Rules policies;
+    world::Religion faith;
+    init::StartingGrants grants{game, techs, culture, policies, faith, *this, *this};
+    religion::GameReligion religions{map, *this};
+    found_city::World cities{grants, religions};
+    py::Definitions defs{{0,1,2,3,4,5}};
+    py::Rules yields{map, defs};
+    py::Player viewer;
+    builder::World builder{cities, yields};
+    wonders::World world{builder};
+    wonders::Definition& def = world.definitions[0];
+    found_city::Record& city = cities.players[0].cities.try_emplace(42, WorkerCityID{0, 42},
+        grants.State(0).religion).first->second;
+    CityBuildQueue& queue = city.queue;
+    wonders::Construction construction{world, city};
+    BuildingWork work;
+    BuildingCompletion completion{city.buildings, 3};
+    BuildingDefinition row;
+    BuildingProduction production{std::span{&row, 1}};
+    const Map::Plot* p = map.GetPlot(6, 6);
+    py::Plot& plot = yields.plots.at(p->index);
+    builder::Tile& tile = builder.tiles.at(p->index);
+    Fixture() {
+        cities.plots.resize(map.GetPlotCount());
+        city.identity.location = {5, 6};
+        city.buildings.entries.resize(1);
+        defs.terrains = {{100}, {101, true}, {102, true}};
+        defs.features = {{200}, {201, true}, {202}};
+        defs.districts = {{py::city_center}, {301}, {302}, {0x62f1b509}};
+        defs.resources = {{400, 500, "bonus"}, {401, 501, "strategic"}};
+        viewer.unlocked = std::vector<bool>(2);
+        yields.players.slots[0] = {0, &viewer};
+        yields.cities.push_back({city.key, map.GetPlotIndex(city.identity.location), &city.buildings});
+        plot.owner = 0;
+        plot.city_id = 42;
+        plot.terrain = 0;
+        completion.work = &work;
+        row.rules.cost = 100;
+        row.rules.wonder = true;
+        row.completion = &completion;
+        production.wonders = &construction;
+        queue.effects.buildings = &production;
+        queue.construction_plots = {-1};
+        queue.buildings_q8 = {0};
+        queue.valid_wonder_features = std::vector<bool>(3);
+        queue.wonder_feature_multipliers_q8.resize(3, 256);
+    }
+    const Map::Plot* neighbor(int d) const { return map.GetAdjacentPlot(p->location, d); }
+    py::Plot& other(int d) { return yields.plots.at(neighbor(d)->index); }
+    bool allowed(wonders::Permissions permissions = {}) const {
+        return world.CanHaveWonder(p, 0, 0, permissions, &city);
+    }
+};
+
+void multipliers() {
+    Fixture f;
+    auto& q = f.queue;
+    check(q.IsConstructionPlotValidAdjacentNaturalWonder(-1) == 0 &&
+          q.IsConstructionPlotValidAdjacentNaturalWonder(1) == 0 &&
+          q.IsConstructionPlotValidAdjacentNaturalWonder(0) == 256 && !q.IsConstructionPlotRiver(0),
+          "unplaced or invalid index");
+    q.SetConstructionPlot(0, f.p->index);
+    f.plot.river = true;
+    check(q.IsConstructionPlotRiver(0) && !q.IsConstructionPlotRiver(1), "live river");
+    q.ChangeWonderAdjacentNaturalWonderProductionModifier(50, 1);
+    q.ChangeWonderAdjacentNaturalWonderProductionModifier(10, 0);
+    q.ChangeWonderAdjacentNaturalWonderProductionModifier(-10, 2);
+    check(q.wonder_feature_multipliers_q8 == std::vector{281,384,230}, "signed Q8 feature changes");
+    f.other(0).feature = 1;
+    f.other(1).feature = 1;
+    f.other(2).feature = 2;
+    wonders::AdjacentFeature visit{f.yields, q.wonder_feature_multipliers_q8};
+    visit(f.neighbor(0));
+    visit(f.neighbor(2));
+    visit(f.neighbor(3));
+    check(visit.result_q8 == 384 && q.IsConstructionPlotValidAdjacentNaturalWonder(0) == 576,
+          "each occurrence above one multiplies");
+    f.other(1).feature = 0;
+    check(q.IsConstructionPlotValidAdjacentNaturalWonder(0) == 421, "no natural wonder flag filter");
+}
+
+void improvement() {
+    Fixture f;
+    f.def.adjacent_improvement = 2;
+    auto& plot = f.other(3);
+    auto* p = f.neighbor(3);
+    plot.improvement = 2;
+    wonders::AdjacentImprovement visit{f.world, 2};
+    visit(nullptr);
+    visit(p);
+    check(!visit.found, "unowned improvement");
+    plot.owner = 1;
+    plot.pillaged = true;
+    visit(p);
+    check(!visit.found, "pillaged improvement");
+    plot.pillaged = false;
+    ObjectPairing pairs;
+    ImprovementCapture capture{1, true, f.map, pairs};
+    movement::Unit movement;
+    movement.combat = 10;
+    combat::MeleeUnit health;
+    health.owner = 2;
+    skip_turn::Operations operations;
+    TurnUnit unit{movement, health, operations};
+    capture.plots[p->index].layer_zero.push_back(&unit);
+    capture.improvement_plots = {p->index};
+    capture.at_war = [](int owner) { return owner == 2; };
+    f.world.improvements[1] = &capture;
+    visit(p);
+    check(!visit.found && !f.allowed(), "occupied improvement");
+    health.delayed_death = true;
+    visit(p);
+    visit(f.neighbor(2));
+    check(visit.found && f.allowed(), "foreign improvement survives later misses");
+}
+
+void ownership() {
+    Fixture f;
+    check(f.allowed() && !f.world.CanHaveWonder(f.p, 1, 0, {}, &f.city), "definition and owner");
+    f.plot.owner = -1;
+    f.plot.city_id = UINT32_MAX;
+    check(!f.allowed() && f.allowed({.potential = true}), "unclaimed potential plot");
+    f.plot.owner = 0;
+    f.plot.city_id = 43;
+    check(!f.allowed({.potential = true}) && f.world.CanHaveWonder(f.p, 0, 0, {}, nullptr),
+          "city mismatch still matters for potential plots");
+    f.plot.city_id = 42;
+    f.city.identity.location = {2, 6};
+    check(!f.allowed(), "four tiles away");
+    f.city.identity.location = {3, 6};
+    check(f.allowed(), "three tiles away");
+    f.tile.national_park = true;
+    check(!f.allowed(), "protected land");
+    f.tile.national_park = false;
+    py::DistrictState district{1};
+    f.plot.district = &district;
+    check(!f.allowed(), "unfinished district");
+    f.plot.district = nullptr;
+    f.plot.wonder = 0;
+    check(f.allowed(), "incomplete wonder alone");
+    f.city.buildings.SetBuildingLocation(0, f.p->index);
+    check(!f.allowed(), "complete wonder");
+    check(!f.gameplay.GetCallCount() && !f.map_rng.GetCallCount(), "no random draws");
+}
+
+void land() {
+    Fixture f;
+    f.plot.resource = 0;
+    check(!f.allowed() && !f.allowed({.harvest = true}), "visible with no harvest row");
+    f.builder.harvestable.insert(0);
+    check(f.allowed({.harvest = true}), "visible and harvestable");
+    f.defs.conditions.push_back(py::Condition{400, true});
+    check(f.allowed(), "hidden resource");
+    f.plot.improvement = 1;
+    check(!f.allowed(), "permanent improvement");
+    f.world.removable_improvements.insert(1);
+    f.def.river = f.def.coast = true;
+    check(!f.allowed(), "missing river");
+    f.plot.river = true;
+    check(!f.allowed(), "missing coast");
+    f.tile.coastal_land = true;
+    check(f.allowed(), "river and coast");
+    f.def.adjacent_mountain = true;
+    check(!f.allowed(), "no mountain");
+    f.builder.tiles[f.neighbor(5)->index].mountain = true;
+    check(f.allowed(), "mountain at final direction");
+    f.def.adjacent_capital = true;
+    py::DistrictState center{0, true};
+    auto& other = f.other(0);
+    other.district = &center;
+    other.city_id = 42;
+    other.owner = 0;
+    check(!f.allowed(), "ordinary city fails capital check");
+    f.city.identity.capital = true;
+    check(f.allowed(), "adjacent capital");
+    other.owner = 1;
+    check(!f.allowed(), "foreign city");
+}
+
+void features() {
+    Fixture f;
+    f.plot.terrain = 1;
+    check(!f.allowed(), "water by default");
+    f.def.valid_terrains = {1};
+    f.plot.impassable = true;
+    check(f.allowed(), "explicit terrain overrides impassable");
+    f.def.valid_terrains = {0};
+    f.def.required_features = {1};
+    check(!f.allowed(), "required feature absent");
+    f.plot.feature = 0;
+    check(!f.allowed({.valid_feature = true}), "modifier does not replace requirement");
+    f.plot.feature = 1;
+    check(f.allowed(), "required feature bypasses terrain");
+    f.def.required_features.clear();
+    check(!f.allowed(), "feature has no permission");
+    f.def.valid_features = {1};
+    check(f.allowed() && !f.allowed({.valid_feature = true}), "city permission takes terrain path");
+    f.world.valid_wonder_placement.insert(1);
+    check(!f.allowed(), "XP2 flag also takes terrain path");
+    f.world.valid_wonder_placement.clear();
+    f.cities.features[1].removable = true;
+    check(!f.allowed({.remove_feature = true}), "feature removal takes terrain path");
+    f.def.valid_terrains = {1};
+    f.def.valid_features.clear();
+    check(f.allowed({.remove_feature = true}) && !f.allowed(), "removal permission");
+    f.def.required_features = {1};
+    f.tile.flooded = true;
+    check(!f.allowed(), "flooded required feature");
+    f.tile.flooded = false;
+    world::Fallout fallout{f.map};
+    f.world.fallout = &fallout;
+    fallout.OnMapInitialized();
+    fallout.SetFalloutTurnsRemaining(f.p->index, 2);
+    fallout.SetFalloutPreventsWork(f.p->index, true);
+    check(!f.allowed(), "fallout prevents work");
+    fallout.SetFalloutPreventsWork(f.p->index, false);
+    check(f.allowed(), "nonblocking fallout");
+}
+
+void district_and_resource() {
+    Fixture f;
+    f.def.adjacent_district = 1;
+    f.def.adjacent_resource = 1;
+    f.defs.districts[1].replaced_by = {-1, 2};
+    auto& other = f.other(1);
+    other.owner = 0;
+    other.city_id = 42;
+    py::DistrictState district{2, false, true};
+    other.district = &district;
+    check(!f.allowed({.skip_district = true}), "resource still required");
+    f.other(4).resource = 1;
+    check(f.allowed({.skip_district = true}) && !f.allowed(), "incomplete replacement");
+    district.complete = true;
+    check(f.allowed(), "completed replacement counts even pillaged");
+    district.type = 1;
+    check(f.allowed(), "direct district");
+    other.city_id = 41;
+    check(!f.allowed(), "same player other city");
+    other.city_id = 42;
+    other.owner = 1;
+    check(!f.allowed(), "different player same numeric ID");
+}
+
+void water() {
+    Fixture f;
+    f.def.valid_terrains = {1};
+    f.def.lake = true;
+    check(f.world.LandmassIsLake(true, 9) && !f.world.LandmassIsLake(false, 9) &&
+          !f.world.LandmassIsLake(true, 10), "lake size and water");
+    f.plot.terrain = 1;
+    check(!f.world.IsLake(*f.p) && !f.allowed(), "no landmass");
+    f.cities.plots[f.p->index].landmass = 7;
+    f.cities.landmass_sizes[7] = 9;
+    check(f.world.IsLake(*f.p) && f.allowed(), "lake limit");
+    f.def.lake = false;
+    f.def.not_lake = true;
+    check(!f.allowed(), "lake exclusion");
+    f.cities.landmass_sizes[7] = 10;
+    f.def.adjacent_land = true;
+    for (int d = 0; d < 6; ++d) f.other(d).terrain = 1;
+    check(!f.allowed(), "no adjacent land");
+    f.other(0).terrain = 0;
+    check(f.allowed(), "adjacent land");
+    f.def.bridge = true;
+    f.world.shallow_terrains.insert(1);
+    check(!f.allowed(), "too few water transitions");
+    f.other(3).terrain = 0;
+    check(f.allowed(), "three transitions and opposing banks");
+    f.other(3).impassable = true;
+    check(!f.allowed(), "impassable bank");
+    f.other(3).impassable = false;
+    f.other(3).terrain = 2;
+    check(!f.allowed(), "deep water does not count as land");
+    f.other(2).terrain = 0;
+    f.other(4).terrain = 0;
+    f.other(3).terrain = 1;
+    check(!f.allowed(), "five transitions");
+    f.other(0).terrain = f.other(2).terrain = 1;
+    f.other(1).terrain = 0;
+    check(f.allowed(), "four transitions");
+    f.def.bridge = false;
+    f.def.canal = true;
+    f.world.can_have_canal = [](const auto&) { return true; };
+    check(!f.allowed(), "ordinary canal excluded");
+    f.world.can_have_canal = [](const auto&) { return false; };
+    f.world.canal_wonder_direction = [](const auto&) { return -1; };
+    check(!f.allowed(), "canal direction missing");
+    f.world.canal_wonder_direction = [](const auto&) { return 0; };
+    check(f.allowed(), "canal direction zero");
+}
+
+void permissions() {
+    Fixture f;
+    auto& w = f.world;
+    f.cities.features[0].removable = true;
+    f.plot.feature = 0;
+    f.plot.resource = 0;
+    f.plot.improvement = 1;
+    w.removable_improvements.insert(1);
+    f.builder.harvestable.insert(0);
+    check(!w.CanCityRemoveFeature(nullptr, f.city, true) &&
+          !w.CanCityAutoHarvestResource(nullptr, f.city, true), "missing plot");
+    check(w.CanPlayerRemoveFeature(f.p, 0) && w.CanCityRemoveFeature(f.p, f.city, false) &&
+          !w.CanPlayerHarvestResource(f.p, 0, false, false) &&
+          w.CanCityAutoHarvestResource(f.p, f.city, false), "city permits existing improvement");
+    f.techs.nodes = {{0}};
+    w.feature_remove_tech[0] = w.first_harvest_tech[0] = 0;
+    check(!w.CanPlayerRemoveFeature(f.p, 0) && !w.CanPlayerHarvestResource(f.p, 0, false, true) &&
+          w.CanPlayerHarvestResource(f.p, 0, true, true), "removal research");
+    f.grants.players.at(0).techs.acquired = {true};
+    w.chop_rules[0] = {{0, false}, {1, false}, {0, true}};
+    w.prevent_harvest[0] = 1;
+    w.prevent_harvest[1] = -1;
+    check(w.IsChopBanned(0, 0) && !w.IsChopBanned(0, 1) && !w.IsChopBanned(1, 0) &&
+          w.IsPreventHarvestResource(0) && !w.IsPreventHarvestResource(1), "active bans only");
+    check(!w.CanPlayerRemoveFeature(f.p, 0) && !w.CanPlayerHarvestResource(f.p, 0, true, true),
+          "chop and harvest bans");
+    w.chop_rules.clear();
+    w.prevent_harvest.clear();
+    f.tile.fallout = true;
+    check(!w.CanPlayerRemoveFeature(f.p, 0) && !w.CanPlayerHarvestResource(f.p, 0, false, true),
+          "cannot clear fallout");
+    f.builder.can_work_fallout = [](int, int) { return true; };
+    check(w.CanPlayerRemoveFeature(f.p, 0) && w.CanPlayerHarvestResource(f.p, 0, false, true),
+          "fallout permission");
+    f.tile.fallout = false;
+    f.plot.owner = -1;
+    f.plot.city_id = UINT32_MAX;
+    check(!w.CanCityRemoveFeature(f.p, f.city, false) && !w.CanCityAutoHarvestResource(f.p, f.city, false) &&
+          w.CanCityRemoveFeature(f.p, f.city, true) && w.CanCityAutoHarvestResource(f.p, f.city, true),
+          "city bypass for planning");
+    check(w.CanHaveWonder(f.p, 0, 0, 42) && !w.CanHaveWonder(f.p, 0, 1, 42) &&
+          !w.CanHaveWonder(f.p, 0, 0, 41) && !w.CanHaveWonder(nullptr, 0, 0, 42), "potential city lookup");
+}
+
+struct Site : Fixture {
+    std::array<ZoningDefinition, 4> zones{};
+    PlayerDistrictProduction player{zones, std::vector<int>(4, 1)};
+    DistrictProduction districts{player, yields, {}};
+    py::DistrictState state{3};
+    DistrictWork district{state, p->index};
+    Site() {
+        zones[3].internal = true;
+        queue.effects.districts = &districts;
+        queue.zoning_plots.assign(4, -1);
+        queue.districts_q8.resize(4);
+        districts.set_district_type = [&](int type, int plot) {
+            check(type == 3 && plot == p->index, "wonder district creation");
+            if (districts.districts.empty()) districts.districts.push_back(&district);
+            return true;
+        };
+        world.destroy_district = [&](auto& record, int index) {
+            check(&record == &city && index == p->index && plot.wonder == -1, "clear before destruction");
+            districts.districts.clear();
+        };
+    }
+};
+
+void setter() {
+    Site f;
+    auto& w = f.world;
+    wonders::SetWonderType(f.plot, 65536);
+    check(f.plot.wonder == 0 && !w.SetWonderType(f.p, 0, 0), "signed short and unchanged");
+    f.plot.owner = -1;
+    check(!w.SetWonderType(f.p, 1, 0) && f.plot.wonder == -1, "missing city clears the wonder");
+    f.plot.owner = 0;
+    f.plot.improvement = 1;
+    f.plot.pillaged = true;
+    bool removed = false;
+    f.builder.destroyed = [&](const auto&, int, int type, bool pillaged) {
+        removed = type == 1 && !pillaged;
+    };
+    check(!w.SetWonderType(f.p, 1, 0) && removed && f.plot.improvement == -1,
+          "improvement removed before missing building rejection");
+    check(w.SetWonderType(6, 6, 0, 0) && f.plot.wonder == 0 && f.plot.IsDistrictComplete(),
+          "creates complete internal district");
+    check(w.SetWonderType(f.p, -1, -1) && f.plot.wonder == -1 && !f.plot.district &&
+          f.districts.districts.empty(), "destroy matching internal district");
+    f.districts.set_district_type = [](int, int) { return false; };
+    check(!w.SetWonderType(f.p, 0, 0) && f.plot.wonder == -1, "district creation failed");
+}
+
+void selection() {
+    Site f;
+    auto& q = f.queue;
+    const auto plot = f.p->index;
+    CityBuildOperation build;
+    BuildRequest request;
+    check(build.MakeBuilding(0, plot, request), "make request");
+    f.tile.flooded = true;
+    check(!q.CanConstruct(0, -1) && !build.CanStart(q, request) && !build.Start(q, request) &&
+          !q.Front() && !f.plot.district && !q.HasBuildingBeenPlaced(0), "rejected before queue insertion");
+    q.entries.push_back(*request.parameters);
+    check(!q.OnNewFrontBuilding() && q.entries.empty(), "invalidated explicit site popped");
+    f.tile.flooded = false;
+    check(f.construction.Allows(0, plot) && f.construction.Allows(0, -1) &&
+          q.CanConstruct(0, -1) && !q.CanConstruct(0, plot + 1), "scan versus explicit site");
+    f.plot.feature = 1;
+    check(!q.CanConstruct(0, -1) && q.CanConstruct(0, -1, true), "preview skips placement");
+    q.SetModifierValidFeatureWonders(1, true);
+    check(q.CanConstruct(0, plot), "feature permission consumed by queue");
+    check(!f.construction.GetBestWonderLocation(0) && build.MakeBuilding(0, request) &&
+          !build.Start(q, request) && !q.Front(), "automatic selector ignores feature modifier");
+    f.def.valid_features.insert(1);
+    check(f.construction.GetBestWonderLocation(0) == f.p, "first eligible site");
+    const auto* existing = found_city::CityHexspace::GetPlotFromCityIndex(f.map, f.city, 7);
+    f.yields.plots.at(existing->index).wonder = 0;
+    check(f.construction.GetBestWonderLocation(0) == existing, "existing site wins before eligibility scan");
+    f.yields.plots.at(existing->index).wonder = -1;
+    check(build.Start(q, request) && q.GetConstructionPlot(0) == plot && f.plot.feature == 1,
+          "automatic site preserves permitted feature");
+    check(q.JustRemoveBuilding(0, f.work) && !f.plot.district && f.plot.wonder == -1 &&
+          !q.HasBuildingBeenPlaced(0), "remove live construction");
+}
+
+void construction() {
+    Site f;
+    auto& q = f.queue;
+    const int index = f.p->index;
+    auto& site = f.construction;
+    f.plot.feature = f.cities.plots[index].feature = 0;
+    f.cities.features[0].removable = true;
+    f.plot.resource = 0;
+    f.tile.resource_count = 1;
+    f.builder.harvestable.insert(0);
+    f.plot.improvement = 1;
+    f.world.removable_improvements.insert(1);
+    f.other(1).feature = 1;
+    q.ChangeWonderAdjacentNaturalWonderProductionModifier(50, 1);
+    f.row.rules.river_q8 = 512;
+
+    std::vector<int> order;
+    site.pre_create = [&](int, int) { order.push_back(1); };
+    f.builder.destroyed = [&](const auto&, int, int, bool) { order.push_back(2); };
+    f.districts.completed = [&](auto&) { order.push_back(3); };
+    f.work.report = [&](BuildingEvent event, int, int, int) {
+        if (event == BuildingEvent::started) {
+            check(q.GetConstructionPlot(0) == index && f.plot.wonder == 0 && f.plot.resource == 0, "site first");
+            order.push_back(4);
+        } else if (event == BuildingEvent::feature_removed) {
+            check(f.plot.feature == 0 && f.plot.resource == 0, "announce before clearing");
+            order.push_back(5);
+        }
+    };
+    site.started = [&](int) {
+        check(f.plot.feature == -1 && f.cities.plots[index].feature == -1 &&
+              f.plot.resource == -1 && f.tile.resource_count == 0, "cleared before signal");
+        order.push_back(6);
+    };
+    site.reallocate_citizens = [&] { order.push_back(7); };
+    CityBuildOperation operation;
+    BuildRequest request;
+    check(operation.MakeBuilding(0, index, request) && operation.Start(q, request) &&
+          order == std::vector{1,2,3,4,5,6,7}, "placement order");
+    check(q.PreCreateBuilding(0, index, f.row.rules, f.completion) && site.Start(0, -1, f.work) &&
+          order == std::vector{1,2,3,4,5,6,7,7,7}, "resume only reallocates");
+    check(q.GetTurnsLeft(f.row.rules, 10 * 256) == 7, "adjacency affects estimate");
+    f.plot.river = true;
+    check(q.GetTurnsLeft(f.row.rules, 10 * 256) == 4 &&
+          !q.AddProgress(f.row.rules, 10 * 256) && q.buildings_q8[0] == 30 * 256,
+          "live adjacency and river affect estimate and progress");
+    check(!f.yields.IsWonderComplete(f.plot), "placed but not built");
+    site.yield_percent = {10, -5};
+    site.ChangeYieldPerWonderComplete(0, 5);
+    check(site.GetYieldPerWonderComplete(0) == 15, "wonder yield table");
+    const std::array<int, 2> building_yields{0, 90};
+    f.completion.yield_percent = building_yields;
+    f.completion.definition_cost = 120;
+    site.acquire_plots = [&](int count, bool flag) {
+        check(count == 2 && !flag && !f.city.buildings.HasBuilding(0), "tile grant first");
+        order.push_back(8);
+    };
+    f.completion.grant_yield = [&](int yield, int amount) {
+        check(order.back() == 8 && yield == 0 && amount == 18 * 256 && !f.city.buildings.HasBuilding(0),
+              "wonder percentage of definition cost before location");
+        order.push_back(9);
+    };
+    check(q.AddProgress(f.row.rules, 25 * 256) && order.back() == 9 && f.yields.IsWonderComplete(f.plot) &&
+          f.city.buildings.GetBuildingLocation(0) == index && f.city.buildings.GetEraCreated(0) == 3 &&
+          !q.HasBuildingBeenPlaced(0) && !q.Front(), "completion");
+    check(!f.gameplay.GetCallCount() && !f.map_rng.GetCallCount(), "no construction RNG");
+}
+} // namespace
+
+int main() {
+    feature_permissions();
+    multipliers();
+    improvement();
+    ownership();
+    land();
+    features();
+    district_and_resource();
+    water();
+    permissions();
+    setter();
+    selection();
+    construction();
+}

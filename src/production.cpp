@@ -1,5 +1,6 @@
 #include "c6/production.hpp"
 #include "c6/city_yield.hpp"
+#include "c6/wonders.hpp"
 #include "c6/turn.hpp"
 
 #include <algorithm>
@@ -100,6 +101,21 @@ std::int32_t ApplyPrerequisiteDistrict(
     return Multiply(value, queue.GetTotalDistrictBuildingModifier(rules.prerequisite_district));
 }
 
+wonders::Construction* WonderFor(const CityBuildQueue& queue, std::int32_t index) {
+    const auto* production = queue.effects.buildings;
+    if (!production || !production->wonders || static_cast<std::size_t>(index) >= production->definitions.size() ||
+        !production->definitions[index].rules.wonder) return nullptr;
+    return production->wonders;
+}
+
+ProductionRules BuildingModifiers(const CityBuildQueue& queue, std::int32_t index, ProductionRules rules) {
+    if (rules.wonder && WonderFor(queue, index)) {
+        if (!queue.IsConstructionPlotRiver(index)) rules.river_q8 = one;
+        rules.natural_wonder_q8 = queue.IsConstructionPlotValidAdjacentNaturalWonder(index);
+    }
+    return rules;
+}
+
 // Building updates combine the modifiers before scaling production.
 std::int32_t BuildingProgressMultiplier(const ProductionRules& rules, const CityBuildQueue& queue,
     std::int32_t initial_q8) {
@@ -151,9 +167,21 @@ void ValidateGrants(std::int32_t cost, const Completion& completion) {
     }
 }
 
-void ValidateCompletion(std::int32_t index, const BuildingCompletion& completion) {
+struct WonderGrants {
+    const Economic& economic;
+    const std::vector<std::int32_t>& yield_percent;
+    const decltype(BuildingCompletion::grant_yield)& grant_yield;
+};
+
+void ValidateCompletion(std::int32_t index, const BuildingCompletion& completion,
+    const wonders::Construction* wonder) {
     (void)completion.buildings.entries.at(index);
-    ValidateGrants(completion.definition_cost, completion);
+    if (wonder) {
+        ValidateGrants(completion.definition_cost,
+            WonderGrants{completion.economic, wonder->yield_percent, completion.grant_yield});
+    } else {
+        ValidateGrants(completion.definition_cost, completion);
+    }
 }
 
 void ValidateFront(const CityBuildQueue& queue, const ProductionRules& rules,
@@ -191,10 +219,9 @@ void ValidateFront(const CityBuildQueue& queue, const ProductionRules& rules,
             }
         }
         if (completion && item.kind == ProductionKind::building) {
-            if (rules.wonder) {
-                throw std::invalid_argument("wonder creation unsupported");
-            }
-            ValidateCompletion(item.index, *completion);
+            const auto* wonder = WonderFor(queue, item.index);
+            if (rules.wonder && !wonder) throw std::invalid_argument("missing wonder construction");
+            ValidateCompletion(item.index, *completion, wonder);
             const auto* work = completion->work;
             if (work && !work->resources && !queue.CanIgnoreStrategicResourceRequirements() &&
                 !queue.HasProductionProgress(item) &&
@@ -637,7 +664,7 @@ void ForBuildingCosts(const BuildingWork& work, std::int32_t index, Action actio
 }
 } // namespace
 
-// Partial. Ordinary buildings and resolved prerequisites. World-dependent
+// Partial. Buildings and resolved prerequisites. World-dependent
 // requirements outside the live district and building records are supplied.
 // Linux XP2 RVA 0x284e410
 bool CityBuildQueue::CanConstruct(std::int32_t index, ConstructionResults& result, bool queued) const {
@@ -647,7 +674,8 @@ bool CityBuildQueue::CanConstruct(std::int32_t index, ConstructionResults& resul
     if (effects.delayed_death || !production || !Valid(production->definitions, index)) return block();
     const auto& def = production->definitions[index];
     const auto district = def.rules.prerequisite_district;
-    if (!def.completion || !def.completion->work || def.internal || def.rules.wonder ||
+    if (!def.completion || !def.completion->work || def.internal ||
+        (def.rules.wonder && (!production->wonders || !production->wonders->world.definitions.contains(index))) ||
         (production->can_ever_construct && !production->can_ever_construct(index)) ||
         (production->banned && production->banned(index)) || def.capital ||
         (district != -1 && production->district_banned && production->district_banned(district))) return block();
@@ -716,18 +744,20 @@ bool CityBuildQueue::CanConstruct(std::int32_t index, ConstructionResults& resul
            !result.missing_building && !result.shortage;
 }
 
-// Partial. Ordinary buildings need no explicit placement. XP2 tests fields
+// Partial. Omits diagnostic and defense checks. XP2 tests fields
 // of Results instead of the inner call's return, including on missing tech.
 // Linux XP2 RVA 0x2855e60
-bool CityBuildQueue::CanConstruct(std::int32_t index, std::int32_t, bool preview) const {
+bool CityBuildQueue::CanConstruct(std::int32_t index, std::int32_t plot, bool preview) const {
     ConstructionResults result;
     (void)CanConstruct(index, result);
     if (result.blocked || result.district != -1) return false;
     if (preview || result.resumed) return result.technology == -1 && result.civic == -1;
-    return !result.missing_building && !result.shortage;
+    if (result.missing_building || result.shortage) return false;
+    const auto* wonder = WonderFor(*this, index);
+    return !wonder || HasBuildingBeenPlaced(index) || wonder->Allows(index, plot);
 }
 
-// Partial. Ordinary construction and repair. Wonders are unsupported.
+// Partial. Some construction requirements are supplied.
 // Linux XP2 RVA 0x285ada0
 bool CityBuildQueue::OnNewFrontBuilding() {
     const auto* production = effects.buildings;
@@ -750,7 +780,18 @@ bool CityBuildQueue::OnNewFrontBuilding() {
                     stock.ChangeReservedResourceAmount(resource, amount);
                 }
             });
-            if (accepted) accepted = PreCreateBuilding(index, plot, def.rules, *def.completion);
+            auto site = plot;
+            if (auto* wonder = WonderFor(*this, index); accepted && wonder) {
+                if (site == -1) {
+                    const auto* best = wonder->GetBestWonderLocation(index);
+                    if (best) site = best->index;
+                    else accepted = false;
+                } else {
+                    accepted = wonder->Allows(index, site);
+                }
+                if (!accepted) JustPopFront();
+            }
+            if (accepted) accepted = PreCreateBuilding(index, site, def.rules, *def.completion);
         }
     }
     if (production->report_front) production->report_front(index);
@@ -1392,7 +1433,7 @@ std::int32_t CityBuildQueue::GetTurnsLeft(ProductionItem item, const ProductionR
             ? GetUnitProductionMultiplier(item.index) : rules.multiplier_q8, adjustment_q8));
         if (item.kind == ProductionKind::building) {
             rate = ApplyPrerequisiteDistrict(rate, rules, *this);
-            rate = ApplyPlotModifiers(rate, rules, false);
+            rate = ApplyPlotModifiers(rate, BuildingModifiers(*this, item.index, rules), false);
         }
         break;
     case ProductionKind::district: {
@@ -1501,7 +1542,13 @@ bool CityBuildQueue::JustRemoveBuilding(std::int32_t index, const BuildingWork& 
         const auto plot = GetConstructionPlot(index);
         if (work.remove) work.remove(index, plot);
         if (!work.shutting_down && work.report) work.report(BuildingEvent::removed, index, plot, 0);
-        if (work.wonder && work.wonder(plot) == index && work.clear_wonder) work.clear_wonder(plot);
+        if (auto* wonder = WonderFor(*this, index)) {
+            auto& world = wonder->world;
+            if (world.builder.yields.plots.at(plot).wonder == index)
+                world.SetWonderType(world.builder.yields.map.GetPlot(plot), -1, wonder->city.key.owner);
+        } else if (work.wonder && work.wonder(plot) == index && work.clear_wonder) {
+            work.clear_wonder(plot);
+        }
     }
     SetConstructionPlot(index, -1);
     bool removed = false;
@@ -1528,10 +1575,15 @@ bool CityBuildQueue::JustRemoveBuilding(std::int32_t index, const BuildingWork& 
     return removed;
 }
 
+// Partial. Wonder startup uses supplied district allocation and rules subscribers.
 // Linux XP2 RVA 0x2852980
 bool CityBuildQueue::PreCreateBuilding(std::int32_t index, std::int32_t requested_plot,
     const ProductionRules& rules, const BuildingCompletion& completion) {
-    if (!completion.work || rules.wonder) return false;
+    if (!completion.work) return false;
+    if (rules.wonder) {
+        auto* wonder = WonderFor(*this, index);
+        return wonder && wonder->Start(index, requested_plot, *completion.work);
+    }
     const auto& work = *completion.work;
     auto plot = work.center;
     if (rules.prerequisite_district != -1) {
@@ -2246,7 +2298,8 @@ void CityBuildQueue::UpdateBuildingProgress(const BuildQueueNode& node, const Pr
         return;
     }
     const bool started = buildings_q8.at(index) > 0;
-    update.multiplier_q8 = BuildingProgressMultiplier(rules, *this, update.multiplier_q8);
+    update.multiplier_q8 = BuildingProgressMultiplier(BuildingModifiers(*this, index, rules), *this,
+        update.multiplier_q8);
     const auto* work = completion ? completion->work : nullptr;
     if (!started && !CanIgnoreStrategicResourceRequirements() && work) {
         for (const auto& row : work->costs) {
@@ -2278,6 +2331,43 @@ void CityBuildQueue::UpdateBuildingProgress(const BuildQueueNode& node, const Pr
     update.progress_q8 = buildings_q8[index];
 }
 
+// Linux XP2 RVA 0x242d020
+void CityBuildQueue::ChangeWonderAdjacentNaturalWonderProductionModifier(
+    std::int32_t percent, std::int32_t feature) {
+    auto& value = wonder_feature_multipliers_q8.at(feature);
+    value = Add(value, FromPercent(percent, 0.0f));
+}
+
+// Linux XP2 RVA 0x285e5e0
+void wonders::AdjacentFeature::operator()(const Plot* plot) {
+    const auto feature = world.plots.at(plot->index).feature;
+    if (feature == -1) return;
+    const auto factor = multipliers_q8.at(feature);
+    if (factor > one) result_q8 = Multiply(result_q8, factor);
+}
+
+// Linux XP2 RVA 0x28525f0
+bool CityBuildQueue::IsConstructionPlotRiver(std::int32_t index) const {
+    const auto* work = effects.buildings ? effects.buildings->wonders : nullptr;
+    if (!work) return false;
+    const auto& world = work->world.builder.yields;
+    const auto plot = GetConstructionPlot(index);
+    return world.map.GetPlot(plot) && world.plots.at(plot).river;
+}
+
+// Linux XP2 RVA 0x2852660
+std::int32_t CityBuildQueue::IsConstructionPlotValidAdjacentNaturalWonder(std::int32_t index) const {
+    if (!Valid(construction_plots, index)) return 0;
+    const auto* work = effects.buildings ? effects.buildings->wonders : nullptr;
+    if (!work) return one;
+    const auto& world = work->world.builder.yields;
+    const auto* plot = world.map.GetPlot(GetConstructionPlot(index));
+    if (!plot) return one;
+    wonders::AdjacentFeature visit{world, wonder_feature_multipliers_q8};
+    world.map.IterateNeighbors(plot->location.x, plot->location.y, 1, std::ref(visit));
+    return visit.result_q8;
+}
+
 // Linux XP2 RVA 0x2855900
 std::int32_t CityBuildQueue::GetConstructionPlot(std::int32_t index) const noexcept {
     return static_cast<std::size_t>(index) < construction_plots.size() ? construction_plots[index] : -1;
@@ -2290,6 +2380,7 @@ void CityBuildQueue::SetConstructionPlot(std::int32_t index, std::int32_t plot) 
     }
 }
 
+// Partial. Defense, appeal, global winner effects and other listeners remain external.
 // Linux XP2 RVA 0x2859570
 bool CityBuildQueue::PostCreateBuilding(std::int32_t index, std::int32_t plot,
     const BuildingCompletion& completion) {
@@ -2299,8 +2390,15 @@ bool CityBuildQueue::PostCreateBuilding(std::int32_t index, std::int32_t plot,
             return false;
         }
     }
-    ValidateCompletion(index, completion);
-    GrantCompletionYields(completion.definition_cost, completion);
+    const auto* wonder = WonderFor(*this, index);
+    ValidateCompletion(index, completion, wonder);
+    if (wonder) {
+        if (wonder->acquire_plots) wonder->acquire_plots(wonder->free_tiles, false);
+        GrantCompletionYields(completion.definition_cost,
+            WonderGrants{completion.economic, wonder->yield_percent, completion.grant_yield});
+    } else {
+        GrantCompletionYields(completion.definition_cost, completion);
+    }
     auto& buildings = completion.buildings;
     buildings.SetBuildingLocation(index, plot);
     buildings.SetEraCreatedToGameEra(index, completion.game_era);

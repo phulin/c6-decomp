@@ -1,0 +1,24 @@
+rva	implementation	test	status	limits
+0x2423210	c6::CityBuildQueue::SetModifierValidFeatureWonders	tests/wonders.cpp feature_permissions	implemented	Initialized feature vector.
+0x2423b80	c6::wonders::Construction::ChangeYieldPerWonderComplete	tests/wonders.cpp construction	implemented	Initialized city yield vector.
+0x242d020	c6::CityBuildQueue::ChangeWonderAdjacentNaturalWonderProductionModifier	tests/wonders.cpp multipliers	implemented	Initialized feature vector.
+0x26ac220	c6::wonders::Construction::GetBestWonderLocation	tests/wonders.cpp selection	implemented	City hexspace and resolved definitions.
+0x28525f0	c6::CityBuildQueue::IsConstructionPlotRiver	tests/wonders.cpp multipliers	implemented	Live plot river flag.
+0x2852660	c6::CityBuildQueue::IsConstructionPlotValidAdjacentNaturalWonder	tests/wonders.cpp multipliers	implemented	Uses bound map and per-feature multipliers.
+0x2857130	c6::CityBuildQueue::GetValidFeatureForWonder	tests/wonders.cpp feature_permissions	implemented	-
+0x285e5e0	c6::wonders::AdjacentFeature::operator()	tests/wonders.cpp multipliers	implemented	Map supplies a non-null neighbor.
+0x2860260	c6::wonders::Construction::GetYieldPerWonderComplete	tests/wonders.cpp construction	implemented	Initialized city yield vector.
+0x2a3c1f0	c6::wonders::World::SetWonderType(Id, Id, Id, Id)	tests/wonders.cpp setter	implemented	Delegates to partial plot overload.
+0x2a3c230	c6::wonders::World::SetWonderType(Plot*, Id, Id)	tests/wonders.cpp setter	partial	Uses live plot district and queue. District destruction, pillage subscribers and visibility messages external.
+0x2a3c4e0	c6::wonders::World::CanHaveWonder(Plot*, Id, Id, Permissions, CityRecord*)	tests/wonders.cpp ownership, land, features, district_and_resource, water, improvement	implemented	Resolved map, definitions, manager state and two canal queries.
+0x2a3d7e0	c6::wonders::AdjacentImprovement::operator()	tests/wonders.cpp improvement	implemented	Bind occupation state by adjacent plot owner.
+0x2a3e320	c6::wonders::SetWonderType	tests/wonders.cpp setter	implemented	-
+0x2b32350	c6::wonders::World::IsChopBanned	tests/wonders.cpp permissions	implemented	Ordered player feature rules.
+0x2bc9ae0	c6::wonders::World::IsLake	tests/wonders.cpp water	implemented	Plot terrain supplies landmass water flag.
+0x2bcba70	c6::wonders::World::CanCityAutoHarvestResource	tests/wonders.cpp permissions	implemented	Delegates to the player query without diagnostics.
+0x2bcbb00	c6::wonders::World::CanPlayerHarvestResource	tests/wonders.cpp permissions	partial	No diagnostic yield map. Resolved harvest rows and first prerequisite tech.
+0x2bcd360	c6::wonders::World::IsPreventHarvestResource	tests/wonders.cpp permissions	implemented	Player count.
+0x2bd5a70	c6::wonders::World::CanHaveWonder(Plot*, Id, Id, Hash)	tests/wonders.cpp permissions	implemented	Canonical map plots and initialized city records.
+0x2d02740	c6::wonders::World::LandmassIsLake	tests/wonders.cpp water	implemented	Resolved landmass size, water and maximum.
+0x2d18040	c6::wonders::World::CanCityRemoveFeature	tests/wonders.cpp permissions	implemented	Delegates to the player query without diagnostics.
+0x2d180d0	c6::wonders::World::CanPlayerRemoveFeature	tests/wonders.cpp permissions	partial	No diagnostic map. Resolved feature removal technology.

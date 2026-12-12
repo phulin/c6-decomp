@@ -1,0 +1,407 @@
+#include "c6/wonders.hpp"
+
+#include "c6/climate.hpp"
+#include "c6/fallout.hpp"
+#include "c6/improvement_capture.hpp"
+
+#include <algorithm>
+
+namespace c6 {
+
+// Linux XP2 RVA 0x2423210
+void CityBuildQueue::SetModifierValidFeatureWonders(std::int32_t feature, bool valid) {
+    valid_wonder_features.at(feature) = valid;
+}
+
+// Linux XP2 RVA 0x2857130
+bool CityBuildQueue::GetValidFeatureForWonder(std::int32_t feature) const noexcept {
+    return static_cast<std::size_t>(feature) < valid_wonder_features.size() && valid_wonder_features[feature];
+}
+
+} // namespace c6
+
+namespace c6::wonders {
+
+// Linux XP2 RVA 0x2a3d7e0
+void AdjacentImprovement::operator()(const Plot* p) {
+    if (!p || found) return;
+    const auto& plot = world.builder.yields.plots.at(p->index);
+    if (plot.owner == -1 || plot.improvement != required || plot.pillaged) return;
+    const auto it = world.improvements.find(plot.owner);
+    if (it != world.improvements.end() && it->second->IsOccupiedByEnemy(p->index)) return;
+    found = true;
+}
+
+namespace {
+
+CityRecord* find_city(found_city::World& game, Id player, Hash city) {
+    const auto owner = game.players.find(player);
+    if (owner == game.players.end()) return nullptr;
+    const auto record = owner->second.cities.find(city);
+    return record == owner->second.cities.end() ? nullptr : &record->second;
+}
+
+bool bridge_site(const World& world, const Plot& p) {
+    const auto& rules = world.builder.yields;
+    if (!rules.plots.at(p.index).IsWater(rules.defs)) return false;
+    bool previous = false;
+    Id changes = 0;
+    // Start with direction zero and do not wrap back to it from direction five.
+    for (Id d = 0; d < 6; ++d) {
+        const auto* q = rules.map.GetAdjacentPlot(p.location, d);
+        if (!q) continue;
+        const auto& tile = rules.plots.at(q->index);
+        const bool shallow = tile.IsWater(rules.defs) && world.shallow_terrains.contains(tile.terrain);
+        if (d && previous != shallow) ++changes;
+        previous = shallow;
+    }
+    if (changes != 3 && changes != 4) return false;
+    for (Id d = 0; d < 3; ++d) {
+        const auto* first = rules.map.GetAdjacentPlot(p.location, d);
+        const auto* last = rules.map.GetAdjacentPlot(p.location, d + 3);
+        if (!first || !last) continue;
+        const auto& a = rules.plots.at(first->index);
+        const auto& b = rules.plots.at(last->index);
+        if (!a.IsWater(rules.defs) && !b.IsWater(rules.defs) && !a.impassable && !b.impassable)
+            return true;
+    }
+    return false;
+}
+
+} // namespace
+
+// Linux XP2 RVA 0x2d02740
+bool World::LandmassIsLake(bool water, Id size) const {
+    return water && size <= lake_max_size;
+}
+
+// Linux XP2 RVA 0x2bc9ae0
+bool World::IsLake(const Plot& p) const {
+    const auto& game = builder.game;
+    const auto it = game.landmass_sizes.find(game.plots.at(p.index).landmass);
+    return it != game.landmass_sizes.end() &&
+        LandmassIsLake(builder.yields.plots.at(p.index).IsWater(builder.yields.defs), it->second);
+}
+
+// Linux XP2 RVA 0x2a3c4e0
+bool World::CanHaveWonder(const Plot* p, Id building, Id player, Permissions flags,
+                          const CityRecord* city) const {
+    const auto& rules = builder.yields;
+    const auto& map = rules.map;
+    const auto row = definitions.find(building);
+    if (!p || row == definitions.end()) return false;
+    const auto& def = row->second;
+    const auto& plot = rules.plots.at(p->index);
+    const auto& tile = builder.tiles.at(p->index);
+    if (plot.IsCity(rules.defs) || plot.GetDistrictType() != -1 || tile.national_park) return false;
+    if (!flags.potential && (player == -1 || plot.owner != player)) return false;
+    if (city) {
+        if (!(flags.potential && plot.city_id == UINT32_MAX) && plot.city_id != city->key.id) return false;
+        if (map.GetPlotDistance(map.GetPlotIndex(city->identity.location), p->index) > 3) return false;
+    }
+    if (rules.GetVisibleResource(player, plot.resource) != -1 &&
+        (!flags.harvest || !builder.harvestable.contains(plot.resource))) return false;
+    if (rules.IsWonderComplete(plot) || (def.river && !plot.river) || (def.coast && !tile.coastal_land) ||
+        (def.lake && !IsLake(*p))) return false;
+
+    const auto adjacent = [&](auto matches) {
+        bool found = false;
+        for (Id d = 0; d < 6; ++d) {
+            const auto* q = map.GetAdjacentPlot(p->location, d);
+            if (q && matches(*q)) found = true;
+        }
+        return found;
+    };
+    if (def.adjacent_land && !adjacent([&](const Plot& q) {
+        return !rules.plots.at(q.index).IsWater(rules.defs);
+    })) return false;
+    if (def.not_lake && IsLake(*p)) return false;
+    if (plot.improvement != -1 && !removable_improvements.contains(plot.improvement)) return false;
+    if (def.adjacent_mountain && !adjacent([&](const Plot& q) {
+        return builder.tiles.at(q.index).mountain;
+    })) return false;
+    if (def.adjacent_capital && !adjacent([&](const Plot& q) {
+        const auto& other = rules.plots.at(q.index);
+        if (!other.IsCity(rules.defs)) return false;
+        const auto* capital = find_city(builder.game, other.owner, other.city_id);
+        return capital && capital->identity.capital && capital->key.owner == plot.owner;
+    })) return false;
+    if (def.adjacent_improvement != -1) {
+        AdjacentImprovement visit{*this, def.adjacent_improvement};
+        map.IterateRing(p->location.x, p->location.y, 1, std::ref(visit));
+        if (!visit.found) return false;
+    }
+
+    const auto feature = plot.feature;
+    bool on_feature = false;
+    if (!def.required_features.empty()) {
+        if (feature == -1 || !def.required_features.contains(feature)) return false;
+        on_feature = true;
+    } else if (feature != -1 && !flags.valid_feature && !valid_wonder_placement.contains(feature)) {
+        const auto it = builder.game.features.find(feature);
+        if (!(flags.remove_feature && it != builder.game.features.end() && it->second.removable)) {
+            if (!def.valid_features.contains(feature)) return false;
+            on_feature = true;
+        }
+    }
+    if ((fallout ? fallout->GetFalloutPreventsWork(p->index) : tile.fallout) ||
+        (climate ? climate->IsFlooded(p->index) : tile.flooded)) return false;
+    // Only the building's own matching feature bypasses terrain. XP2 IsCanyon always returns false.
+    if (!on_feature) {
+        if (!def.valid_terrains.empty()) {
+            if (!def.valid_terrains.contains(plot.terrain)) return false;
+        } else if (plot.IsWater(rules.defs) || plot.impassable || tile.mountain) return false;
+    }
+    if (def.bridge) {
+        if (!bridge_site(*this, *p)) return false;
+    } else if (def.canal) {
+        if (can_have_canal(*p) || canal_wonder_direction(*p) == -1) return false;
+    }
+
+    const bool district_ok = def.adjacent_district == -1 || flags.skip_district || adjacent([&](const Plot& q) {
+        const auto& other = rules.plots.at(q.index);
+        if (other.owner != player || other.owner != plot.owner || other.city_id != plot.city_id) return false;
+        const auto type = other.GetDistrictType();
+        const auto& replacements = rules.defs.districts.at(def.adjacent_district).replaced_by;
+        return type != -1 && (type == def.adjacent_district ||
+            std::ranges::find(replacements, type) != replacements.end()) && other.IsDistrictComplete();
+    });
+    const bool resource_ok = def.adjacent_resource == -1 || adjacent([&](const Plot& q) {
+        return rules.plots.at(q.index).resource == def.adjacent_resource;
+    });
+    return district_ok && resource_ok;
+}
+
+namespace {
+
+bool can_clear(const World& world, Id player, const Plot& p) {
+    const auto& tile = world.builder.tiles.at(p.index);
+    if (tile.national_park) return false;
+    const bool fallout = world.fallout ? world.fallout->HasFallout(p.index) : tile.fallout;
+    return !fallout || (world.builder.can_work_fallout && world.builder.can_work_fallout(player, p.index));
+}
+
+bool has_tech(const World& world, Id player, const std::map<Id, Id>& requirements, Id type) {
+    const auto it = requirements.find(type);
+    if (it == requirements.end() || it->second == -1) return true;
+    const auto& grants = world.builder.game.grants;
+    return grants.players.at(player).techs.HasTech(grants.techs, it->second);
+}
+
+bool belongs_to(const plot_yield::Plot& plot, const CityRecord& city) {
+    return plot.owner == city.key.owner && plot.city_id == city.key.id;
+}
+
+} // namespace
+
+// Linux XP2 RVA 0x2b32350
+bool World::IsChopBanned(Id player, Id feature) const {
+    const auto it = chop_rules.find(player);
+    if (it == chop_rules.end()) return false;
+    for (const auto& [type, banned] : it->second) {
+        if (type == feature && banned) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2bcd360
+bool World::IsPreventHarvestResource(Id player) const {
+    const auto it = prevent_harvest.find(player);
+    return it != prevent_harvest.end() && it->second > 0;
+}
+
+// Partial. Construction uses a null diagnostic map.
+// Linux XP2 RVA 0x2d180d0
+bool World::CanPlayerRemoveFeature(const Plot* p, Id player) const {
+    if (!p) return false;
+    const auto feature = builder.yields.plots.at(p->index).feature;
+    const auto it = builder.game.features.find(feature);
+    return feature != -1 && it != builder.game.features.end() && it->second.removable &&
+        can_clear(*this, player, *p) && has_tech(*this, player, feature_remove_tech, feature) &&
+        !IsChopBanned(player, feature);
+}
+
+// Linux XP2 RVA 0x2d18040
+bool World::CanCityRemoveFeature(const Plot* p, const CityRecord& city, bool potential) const {
+    if (!p || (!potential && !belongs_to(builder.yields.plots.at(p->index), city))) return false;
+    return CanPlayerRemoveFeature(p, city.key.owner);
+}
+
+// Partial. No diagnostic harvest yield generation.
+// Linux XP2 RVA 0x2bcbb00
+bool World::CanPlayerHarvestResource(const Plot* p, Id player, bool ignore_tech, bool allow_improvement) const {
+    if (!p) return false;
+    const auto& plot = builder.yields.plots.at(p->index);
+    if (plot.resource == -1 || (!allow_improvement && plot.improvement != -1) ||
+        static_cast<std::size_t>(plot.resource) >= builder.yields.defs.resources.size() ||
+        !builder.harvestable.contains(plot.resource) || !can_clear(*this, player, *p) ||
+        IsPreventHarvestResource(player)) return false;
+    return ignore_tech || has_tech(*this, player, first_harvest_tech, plot.resource);
+}
+
+// Linux XP2 RVA 0x2bcba70
+bool World::CanCityAutoHarvestResource(const Plot* p, const CityRecord& city, bool potential) const {
+    if (!p || (!potential && !belongs_to(builder.yields.plots.at(p->index), city))) return false;
+    return CanPlayerHarvestResource(p, city.key.owner, false, true);
+}
+
+// Linux XP2 RVA 0x2bd5a70
+bool World::CanHaveWonder(const Plot* p, Id building, Id player, Hash city) const {
+    if (!p || !builder.yields.players.IsValid(player)) return false;
+    const auto* record = find_city(builder.game, player, city);
+    if (!record) return false;
+    const bool valid = record->queue.GetValidFeatureForWonder(builder.yields.plots.at(p->index).feature);
+    const bool remove = CanCityRemoveFeature(p, *record, true);
+    const bool harvest = CanCityAutoHarvestResource(p, *record, true);
+    return CanHaveWonder(p, building, player, {true, remove, harvest, false, valid}, record);
+}
+
+// Linux XP2 RVA 0x2a3e320
+void SetWonderType(plot_yield::Plot& plot, Id building) {
+    plot.wonder = static_cast<std::int16_t>(building);
+}
+
+// Partial. District destruction and improvement pillage subscribers are external.
+// Linux XP2 RVA 0x2a3c230
+bool World::SetWonderType(const Plot* p, Id building, Id player) {
+    if (!p) return false;
+    auto& rules = builder.yields;
+    auto& plot = rules.plots.at(p->index);
+    if (plot.wonder == building) return false;
+    if (plot.improvement != -1) {
+        plot.pillaged = false;
+        builder.SetImprovementType(p, -1, player, -1, false);
+    }
+    auto* city = find_city(builder.game, plot.owner, plot.city_id);
+    if (!city) {
+        wonders::SetWonderType(plot, -1);
+        return false;
+    }
+    const auto& rows = rules.defs.districts;
+    const auto it = std::ranges::find(rows, 0x62f1b509u, &plot_yield::District::hash);
+    const auto district = it == rows.end() ? -1 : static_cast<Id>(it - rows.begin());
+    if (building == -1) {
+        wonders::SetWonderType(plot, -1);
+        if (district != -1 && plot.GetDistrictType() == district) {
+            if (destroy_district) destroy_district(*city, p->index);
+            plot.district = nullptr;
+        }
+        return true;
+    }
+    if (!definitions.contains(building)) return false;
+    if (!plot.district && district != -1) city->queue.CreateDistrict(district, p->index, 100);
+    if (!plot.district) return false;
+    wonders::SetWonderType(plot, building);
+    return true;
+}
+
+// Linux XP2 RVA 0x2a3c1f0
+bool World::SetWonderType(Id x, Id y, Id building, Id player) {
+    return SetWonderType(builder.yields.map.GetPlot(x, y), building, player);
+}
+
+// Linux XP2 RVA 0x2860260
+Id Construction::GetYieldPerWonderComplete(Id yield) const {
+    return yield_percent.at(yield);
+}
+
+// Linux XP2 RVA 0x2423b80
+void Construction::ChangeYieldPerWonderComplete(Id yield, Id delta) {
+    auto& value = yield_percent.at(yield);
+    value = static_cast<Id>(std::int64_t{value} + delta);
+}
+
+// Linux XP2 RVA 0x26ac220
+const Plot* Construction::GetBestWonderLocation(Id building) const {
+    using found_city::CityHexspace;
+    const auto& rules = world.builder.yields;
+    for (std::uint32_t i = 1; i < CityHexspace::GetNumPlots(); ++i) {
+        const auto* p = CityHexspace::GetPlotFromCityIndex(rules.map, city, i);
+        if (p && rules.plots.at(p->index).wonder == building) return p;
+    }
+    // Unlike the public construction query this second pass supplies five false flags.
+    for (std::uint32_t i = 1; i < CityHexspace::GetNumPlots(); ++i) {
+        const auto* p = CityHexspace::GetPlotFromCityIndex(rules.map, city, i);
+        if (p && world.CanHaveWonder(p, building, city.key.owner, {}, &city)) return p;
+    }
+    return nullptr;
+}
+
+// Partial. Wonder placement branch of CanConstruct, without diagnostic outputs.
+// Linux XP2 RVA 0x2855e60
+bool Construction::Allows(Id building, Id plot) const {
+    const auto& rules = world.builder.yields;
+    const auto owner = city.key.owner;
+    const auto valid = [&](const Plot& p, bool scan) {
+        Permissions flags;
+        flags.valid_feature = city.queue.GetValidFeatureForWonder(rules.plots.at(p.index).feature);
+        flags.remove_feature = world.CanCityRemoveFeature(&p, city, false);
+        flags.harvest = world.CanCityAutoHarvestResource(&p, city, false);
+        if (world.CanHaveWonder(&p, building, owner, flags, &city)) return true;
+        if (scan && rules.plots.at(p.index).owner == owner) {
+            // XP2 also checks potential sites for its diagnostic map, even when not requested.
+            flags.potential = flags.remove_feature = flags.harvest = true;
+            (void)world.CanHaveWonder(&p, building, owner, flags, &city);
+        }
+        return false;
+    };
+    if (plot != -1) {
+        const auto* p = rules.map.GetPlot(plot);
+        return p && valid(*p, false);
+    }
+    bool found = false;
+    using found_city::CityHexspace;
+    for (std::uint32_t i = 1; i < CityHexspace::GetNumPlots(); ++i) {
+        const auto* p = CityHexspace::GetPlotFromCityIndex(rules.map, city, i);
+        if (p && valid(*p, true)) found = true;
+    }
+    return found;
+}
+
+// Partial. Wonder branch of PreCreateBuilding, without terrain and resource subscribers.
+// Linux XP2 RVA 0x2852980
+bool Construction::Start(Id building, Id plot, const BuildingWork& work) {
+    auto& queue = city.queue;
+    auto& rules = world.builder.yields;
+    const auto* p = plot == -1 ? GetBestWonderLocation(building) : rules.map.GetPlot(plot);
+    if (!p) return false;
+    plot = p->index;
+    if (!queue.HasProductionProgress({ProductionKind::building, building}) &&
+        queue.GetConstructionPlot(building) == -1) {
+        auto& tile = rules.plots.at(plot);
+        const auto owner = city.key.owner;
+        Permissions flags;
+        flags.remove_feature = world.CanCityRemoveFeature(p, city, false);
+        flags.harvest = world.CanCityAutoHarvestResource(p, city, false);
+        flags.valid_feature = queue.GetValidFeatureForWonder(tile.feature);
+        const bool allowed = world.CanHaveWonder(p, building, owner, flags, &city);
+        auto no_removal = flags;
+        no_removal.remove_feature = false;
+        const bool keep_feature = world.CanHaveWonder(p, building, owner, no_removal, &city);
+        flags.harvest = false;
+        const bool keep_resource = world.CanHaveWonder(p, building, owner, flags, &city);
+
+        // PreCreateBuilding uses the three answers only to decide what to clear.
+        if (pre_create) pre_create(building, plot);
+        if (!world.SetWonderType(p, building, owner)) return false;
+        queue.SetConstructionPlot(building, plot);
+        if (work.report) work.report(BuildingEvent::started, building, plot, 0);
+        if (!work.visibility_disabled && work.revealed && work.revealed(plot) && work.report)
+            work.report(BuildingEvent::revealed, building, plot, 1);
+        if (allowed && !keep_feature) {
+            if (work.report) work.report(BuildingEvent::feature_removed, building, plot, 0);
+            world.builder.game.plots.at(plot).feature = tile.feature = -1;
+        }
+        if (allowed && !keep_resource) {
+            tile.resource = -1;
+            world.builder.tiles.at(plot).resource_count = 0;
+            if (tile.improvement != -1 && !world.builder.CanHaveImprovement(*p, tile.improvement, owner, false))
+                world.builder.SetImprovementType(p, -1, -1, -1, false);
+        }
+        if (started) started(building);
+    }
+    if (reallocate_citizens) reallocate_citizens();
+    return true;
+}
+
+} // namespace c6::wonders

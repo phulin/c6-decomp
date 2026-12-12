@@ -146,9 +146,10 @@ front again. If empty it can bank generic yield and request a decision a
 second time. Bind `rules_for` when rejection could reveal an unbound order.
 
 Ordinary placement uses resolved district plots. Religious, government,
-coastal and defense restrictions require supplied results. Wonder placement,
-special repair cases and bypass flags remain open. These functions draw
-no RNG directly. Callback effects and RNG are outside the comparison.
+coastal and defense restrictions require supplied results. [Wonder placement](wonders.md)
+uses the bound map and builder. Special repair cases and bypass flags remain
+open. These functions draw no RNG directly. Callback effects and RNG are
+outside the comparison.
 
 ### Admission evidence
 
@@ -230,8 +231,8 @@ the following sequence.
    status finished. Overflow is calculated afterward by `AddProgress`.
 
 The creation path assumes ordinary noncapital buildings without Great Work
-slots, placement effects or defenses. Wonders are rejected with an attached
-completion context. City rules callbacks, appeal, reports and other signal
+slots, placement effects or defenses. Bound wonders use a separate completion
+yield table and free-plot hook. City rules callbacks, appeal, reports and other signal
 listeners remain outside this reconstruction. The local path draws no RNG.
 
 ## Unit training and completion
@@ -549,4 +550,4 @@ an idle city even when no order was removed.
 The tests exercise synthetic definitions, ordered resource callbacks,
 construction and repair reports and repeated orders. Map lookup,
 visibility, district filtering and world effects remain supplied.
-The wonder placement branch still needs terrain and harvesting behavior.
+See [wonder construction](wonders.md) for feature removal, harvesting and district creation.

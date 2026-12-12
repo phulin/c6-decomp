@@ -247,7 +247,7 @@ struct UnitTraining {
 };
 
 enum class BuildingEvent : std::uint32_t {
-    started = 0x07c83dae, removed = 0xe074eef4, progress = 0x4d2a6519,
+    feature_removed = 0x878cd252, started = 0x07c83dae, removed = 0xe074eef4, progress = 0x4d2a6519,
     plot_progress = 0xe66012a7, order_removed = 0x2842ce14, revealed = 0x037a1bee
 };
 
@@ -297,6 +297,8 @@ struct BuildingDefinition {
     std::int32_t max_player = -1, max_world = -1;
 };
 
+namespace wonders { struct Construction; }
+
 struct BuildingProduction {
     std::span<const BuildingDefinition> definitions;
     bool major = true;
@@ -309,6 +311,7 @@ struct BuildingProduction {
     std::function<bool(std::int32_t plot)> flooded{}, fallout{}, enemy_present{};
     std::function<void(std::int32_t index)> report_front{};
     std::function<std::int32_t(std::int32_t index)> build_building{};
+    wonders::Construction* wonders = nullptr;
 };
 
 struct ConstructionResults {
@@ -686,6 +689,13 @@ struct CityBuildQueue {
         std::int32_t yield_q8, std::int32_t adjustment_q8 = 0) const;
     [[nodiscard]] std::int32_t GetTurnsLeft(const ProductionRules& rules, std::int32_t yield_q8) const;
 
+    std::vector<bool> valid_wonder_features{};
+    std::vector<std::int32_t> wonder_feature_multipliers_q8{};
+    void SetModifierValidFeatureWonders(std::int32_t feature, bool valid);
+    [[nodiscard]] bool GetValidFeatureForWonder(std::int32_t feature) const noexcept;
+    void ChangeWonderAdjacentNaturalWonderProductionModifier(std::int32_t percent, std::int32_t feature);
+    [[nodiscard]] bool IsConstructionPlotRiver(std::int32_t index) const;
+    [[nodiscard]] std::int32_t IsConstructionPlotValidAdjacentNaturalWonder(std::int32_t index) const;
     [[nodiscard]] std::int32_t GetConstructionPlot(std::int32_t index) const noexcept;
     void SetConstructionPlot(std::int32_t index, std::int32_t plot) noexcept;
     bool PostCreateBuilding(std::int32_t index, std::int32_t plot, const BuildingCompletion& completion);
