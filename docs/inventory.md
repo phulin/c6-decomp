@@ -1,10 +1,10 @@
 # Linux Gathering Storm gameplay worklist
 
-Start with **981 confirmed function entries**. Another **9,185 candidates** bring
-the [full worklist](../target/inventory/worklist.tsv) to **10,166 distinct XP2
+Start with **1,167 confirmed function entries**. Another **9,038 candidates** bring
+the [full worklist](../target/inventory/worklist.tsv) to **10,205 distinct XP2
 RVAs**. Each row gives the complete symbol, subsystem, evidence and an available
 caller or root. The confirmed subset includes functions already partly
-implemented. The two counts measure scope, not outstanding implementations.
+implemented. Track implementation status separately in the [function index](functions/README.md).
 
 A confirmed entry has an identified gameplay role from the mechanic notes,
 a required game interface, a checked call site, a selected handler or the
@@ -26,9 +26,9 @@ predicates can belong in one simulation method.
 | End the game | `VictoryManager::InitializePlayer` `0x2a32420` installs callbacks `0x2a34540` and `0x2a34650` for team victory `0x2a337c0` and player defeat `0x2a32df0`. Check default defeat `0x237d810`, invalidation `0x233a290` and requirement-set changes `0x2337510`. |
 
 The call sites show possible order. Conditions, early returns and asynchronous
-callbacks still need individual checks. In particular the existing Granary
-test supplies yield changes and the damage formula alone cannot resolve an
-attack. Preserve state and RNG on both accepted and rejected actions.
+callbacks still need individual checks. The Granary test supplies plot food,
+worker choices and production rates. The damage formula alone cannot resolve
+an attack. Preserve state and RNG on both accepted and rejected actions.
 
 ## Function counts
 
@@ -37,26 +37,26 @@ Each RVA has one primary subsystem. Sampled entries are a subset of the total.
 | Subsystem | Confirmed | Candidate | Total | Sampled |
 |---|---:|---:|---:|---:|
 | NPCs | 9 | 122 | 131 | 28 |
-| cities and districts | 15 | 474 | 489 | 186 |
-| city growth and economy | 49 | 215 | 264 | 96 |
+| cities and districts | 22 | 467 | 489 | 186 |
+| city growth and economy | 64 | 200 | 264 | 96 |
 | climate and events | 4 | 192 | 196 | 40 |
-| combat | 21 | 373 | 394 | 27 |
-| commands | 278 | 78 | 356 | 45 |
-| diplomacy and congress | 29 | 955 | 984 | 149 |
+| combat | 22 | 372 | 394 | 27 |
+| commands | 280 | 78 | 358 | 45 |
+| diplomacy and congress | 58 | 934 | 992 | 149 |
 | effects and requirements | 13 | 3,263 | 3,276 | 119 |
-| map and geometry | 33 | 909 | 942 | 187 |
-| movement and sight | 68 | 252 | 320 | 131 |
-| players and governors | 14 | 490 | 504 | 123 |
-| production | 68 | 113 | 181 | 34 |
+| map and geometry | 61 | 882 | 943 | 187 |
+| movement and sight | 74 | 247 | 321 | 131 |
+| players and governors | 16 | 489 | 505 | 123 |
+| production | 70 | 111 | 181 | 34 |
 | religion | 3 | 180 | 183 | 27 |
-| research and civics | 94 | 278 | 372 | 114 |
+| research and civics | 137 | 247 | 384 | 114 |
 | setup and randomness | 29 | 43 | 72 | 8 |
-| treasury and trade | 34 | 365 | 399 | 80 |
-| turns and decisions | 109 | 57 | 166 | 81 |
-| units | 53 | 418 | 471 | 123 |
+| treasury and trade | 62 | 338 | 400 | 80 |
+| turns and decisions | 124 | 54 | 178 | 88 |
+| units | 60 | 411 | 471 | 123 |
 | victory | 36 | 46 | 82 | 18 |
-| world and rules | 22 | 362 | 384 | 78 |
-| **Total** | **981** | **9,185** | **10,166** | **1,694** |
+| world and rules | 23 | 362 | 385 | 78 |
+| **Total** | **1,167** | **9,038** | **10,205** | **1,701** |
 
 ## Scope and gaps
 
@@ -74,18 +74,27 @@ Each RVA has one primary subsystem. Sampled entries are a subset of the total.
   legality or turn completion. Leave UI, transport, scoring of external
   policy choices and generic infrastructure outside the worklist. Keep
   shared Q8 arithmetic semantics wherever callers depend on them.
-* Of 4,319 XP2 entries in the two stack samples, 1,694 appear in the worklist.
-  Those include 183 candidates missing from the static paths. Another 7,815
-  worklist entries have a static path only, and 657 have neither a path nor
+* Of 4,319 XP2 entries in the two stack samples, 1,701 appear in the worklist.
+  Those include 181 candidates missing from the static paths. Another 7,851
+  worklist entries have a static path only, and 653 have neither a path nor
   a sample. Those include prior evidence, configured callbacks and overrides.
   Sampling cannot prove absence. Script coverage includes the supplied XP2
   Pangaea, Continents and World Congress paths. Other maps, additional
   modes, indirect calls and multiplayer behavior may change the set.
 * The wider [classification](../target/inventory/functions.tsv) retains
-  3,863 unresolved entries, 37,500 shared entries, 479 exclusions and
+  3,855 unresolved entries, 37,507 shared entries, 479 exclusions and
   127 presentation entries. Shared code can contain required behavior.
-  Unresolved sites in the wider graph include 8,638 indirect calls and
-  1,087 indirect jumps. Neither figure counts distinct missing functions.
+  Unresolved sites in the wider graph include 8,641 indirect calls and
+  1,088 indirect jumps. Neither figure counts distinct missing functions.
+
+The inventory checks every `docs/functions/*.tsv` RVA against the XP2
+symbol table. The `implementation-index` tag keeps those entries visible in
+`functions.tsv` independently of their scope and implementation status.
+For example, the geometry, stockpile and policy notes establish the queries
+at `0x2d613f0`, `0x2b6d0f0` and `0x2a74490`. The blocking notes cover
+`ChooseCityProduction::IsDuplicate` at `0x2d297f0` inside the documented
+`0x2d297a0–0x2d29870` range. The victory manager destructor at `0x2a31af0`
+is classified as shared lifetime management.
 
 ## Reproduce and inspect
 
@@ -113,7 +122,7 @@ XP2 stack paths. The frame totals count stack appearances, not invocations.
 
 The supplied `c6-re` revision and XP2 image are pinned in [HANDOFF](../HANDOFF.md).
 The Linux evidence under `c6-re/evidence/linux` and the annotation index
-identify 7,388 prior entries, 2,012 on the worklist. See `prior.tsv` for
+identify 7,388 prior entries, 2,022 on the worklist. See `prior.tsv` for
 individual matches. `audited` means a byte-range hash matched, `referenced`
 means a named XP2 report supplied a note or decompilation reference, and
 `annotated` uses a long non-symbol comment inside the entry. These tags alone

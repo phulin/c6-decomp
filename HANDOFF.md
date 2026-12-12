@@ -8,7 +8,7 @@ Build a fresh, standalone C++20 simulator by reconstructing the simulation-relev
 
 ## Where to resume
 
-1. Choose related gameplay functions from the [inventory](docs/inventory.md) and [local worklist](target/inventory/worklist.tsv). The 981 confirmed XP2 entries and 9,185 candidates include partially reconstructed functions. Check the existing code and Linux research under `/home/phulin/c6-re` first. Supplement gaps with the matching executable and annotated project.
+1. Choose related gameplay functions from the [inventory](docs/inventory.md) and [local worklist](target/inventory/worklist.tsv). The 1,167 confirmed XP2 entries and 9,038 candidates include partially reconstructed functions. Check the existing code and Linux research under `/home/phulin/c6-re` first. Supplement gaps with the matching executable and annotated project.
 2. Connect the sequential hotseat scheduler to gameplay one dependency at a time. The current six-round fixture checks the observed handoffs with external decisions. Integrate player and world work, queued messages and the effects on gameplay state and RNG. Preserve a clear boundary between injected inputs and simulated state.
 3. Connect production completion to the city's actual yields and population callbacks. The two-step Granary test in `tests/game.cpp` still supplies plot food, worker choices and production rates. Keep unsupported commands explicit and preserve rejected cases as regressions.
 

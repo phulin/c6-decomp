@@ -720,17 +720,34 @@ def main():
     reviewed.update({0x293e7f0: "movement", 0x293e8d0: "movement", 0x293eb30: "movement",
                      0x2b8dc20: "research", 0x2a34420: "victory", 0x2a34540: "victory",
                      0x2a34650: "victory"})
-    # The mechanic notes identify contracts at exact entries, including
-    # overrides and predicates that do not have a direct caller in the graph.
-    for topic in ("blocking", "civics", "combat", "growth", "skip_turn", "victory"):
+    # Only reviewed XP2 mechanic notes contribute scope. Some notification
+    # overrides and growth getters occur inside compact ranges of entries.
+    for topic in ("blocking", "civics", "combat", "growth", "skip_turn", "victory",
+                  "geometry", "movement", "production", "fortify", "policies",
+                  "stockpile", "luxury", "influence"):
         doc = (ROOT / "docs" / (topic + ".md")).read_text()
-        for text in re.findall(r"0x[0-9a-f]{7}\b", doc):
-            a = int(text, 16)
+        entries = {int(text, 16) for text in re.findall(r"0x[0-9a-f]{7}\b", doc)}
+        if topic in ("blocking", "growth"):
+            for start, end in re.findall(r"(0x[0-9a-f]{7})[–-](0x[0-9a-f]{7})", doc):
+                lo, hi = int(start, 16), int(end, 16)
+                require(lo in names and hi in names and 0 < hi - lo < 4096, "unexpected entry range")
+                entries.update(range(lo, hi))
+        for a in entries:
             name = names.get(a, "")
             if not (DOMAIN.match(name) or name.startswith(("GameEffects::Requirements::", "GameEffects::RequirementSets::"))):
                 continue
-            if "::GetOperationHash(" not in name and "::operator==(" not in name:
+            if not any(t in name for t in ("::GetOperationHash(", "::GetHash(", "::operator==(")):
                 reviewed.setdefault(a, topic)
+
+    # Implementation links are a cross-check against the native symbol table.
+    # They neither seed reachability nor establish a function's gameplay role.
+    indexed = set()
+    for path in sorted((ROOT / "docs/functions").glob("*.tsv")):
+        with path.open(newline="") as f:
+            for row in csv.DictReader(f, delimiter="\t"):
+                a = int(row["rva"], 16)
+                require(a in names, f"{path.name}: {a:#x} is not an XP2 entry")
+                indexed.add(a)
     edges, pointers, relocs, indirect, unresolved = references(sizes)
     require((0x2a0c76c, "call", 0x2b5aa00) in edges[0x2a0c750], "PLT check failed")
     tags = prior_re.findings(OUT, IMAGE, MODULE, names, sizes, edges)
@@ -779,7 +796,7 @@ def main():
             if target in names and names[target].startswith(owner + "::"):
                 tags[target].add("virtual-method")
     sampled = set().union(*observed)
-    addresses = sorted(paths.keys() | sampled | tags.keys())
+    addresses = sorted(paths.keys() | sampled | tags.keys() | indexed)
     counts, reasons, cross = Counter(), Counter(), Counter()
     by_tag, systems = defaultdict(Counter), defaultdict(Counter)
     rows, work = [], []
@@ -788,6 +805,8 @@ def main():
             label, reason = "confirmed", "reviewed-" + reviewed[a]
         else:
             label, reason = category(names[a], roots.get(a), a in handlers, a in paths, a in anchored, tags[a])
+        if a in indexed:
+            tags[a].add("implementation-index")
         counts[label] += 1
         reasons[reason] += 1
         for tag in tags[a]:
