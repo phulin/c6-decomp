@@ -9,6 +9,7 @@
 #include "c6/deals.hpp"
 #include "c6/diplomacy.hpp"
 #include "c6/congress.hpp"
+#include "c6/climate.hpp"
 #include "c6/fortify.hpp"
 #include "c6/upkeep.hpp"
 #include "c6/trade.hpp"
@@ -2386,13 +2387,23 @@ void test_bound_congress() {
     for (auto id : w.majors) session.players[id].id = id;
     session.rules.baseline = 2;
     session.players[1].extra_favor = 3;
-    session.players[0].favor = 9;
+    ResourceClimate resources;
+    resources.definitions[0] = {4, 500};
+    resources.ConsumeResource(0, 0, 2, 3, true);
+    climate::Manager emissions{resources};
+    w.manager.climate_manager = &emissions;
+    session.rules.co2 = {1, -5, 0};
+    session.players[0].favor = 10;
     session.definitions = {{2, 102}, {16, 116}, {7, 107}};
     std::vector<congress::Signal> signals;
     session.signal = [&](auto signal, int) { signals.push_back(signal); };
     s.phases.insert(s.phases.begin(), {TurnPhase::simultaneous, C::regular,
                                       TurnSegment{C::regular, false, false, false, 60, 0, 0}});
     s.Update(f);
+    check(emissions.first_resource_turn == 120 && session.players[0].this_co2 == 2 &&
+          session.players[0].last_co2 == 0 && session.average_last_co2 == 1 &&
+          session.CalculateCO2Favor(0) == -1 && session.CalculateCO2Favor(1) == 0,
+          "unit consumption reaches Congress before favor awards");
     check(session.current_turn == 121 && session.last_regular == 121 &&
           session.alive_majors == w.majors && session.players[0].entering_favor == 11 &&
           session.players[1].entering_favor == 5 && w.favor.empty() && !w.discussion_checks,

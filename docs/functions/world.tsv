@@ -32,7 +32,7 @@ rva	implementation	test	status	limits
 0x2c4a830	c6::world::Congress::AwardFavor	tests/turn.cpp test_congress	implemented	Bound Congress players or external Q8 favor yield and balance change.
 0x2d23260	c6::GameTurnComplete::GameTurnComplete	tests/turn.cpp test_end_broadcast	implemented	Resolved message with type, name and sender. No serialization.
 0x2d233c0	c6::GameTurnComplete::GetUnreadiesTurn	tests/turn.cpp test_end_broadcast	implemented	-
-0x2d77fa0	c6::WorldTurnManager::DoBeginTurn	tests/turn.cpp test_world_dispatch, test_era_quest_trade	implemented	Stock manager dispatch, remaining managers injected
+0x2d77fa0	c6::WorldTurnManager::DoBeginTurn	tests/turn.cpp test_world_dispatch, test_era_quest_trade, test_bound_congress	implemented	Stock manager dispatch, remaining managers injected
 0x2dd4200	c6::world::Volcanoes::SetVolcanoActive	tests/turn.cpp test_volcanoes	implemented	Gameplay RNG and activation turn, report and visibility callbacks, no localization
 0x2dd45d0	c6::world::Volcanoes::SetVolcanoInactive	tests/turn.cpp test_volcanoes	implemented	Gameplay RNG and reset to -1, report and visibility callbacks, no localization
 0x2dd63a0	c6::world::Volcanoes::GetPercentVolcanoesActive	tests/turn.cpp test_volcanoes	implemented	Includes natural wonders in integer percentage

@@ -9,6 +9,7 @@
 #include "c6/deals.hpp"
 #include "c6/diplomacy.hpp"
 #include "c6/congress.hpp"
+#include "c6/climate.hpp"
 #include "c6/score.hpp"
 #include "c6/governors.hpp"
 #include "c6/fortify.hpp"
@@ -1089,7 +1090,9 @@ void WorldTurnManager::DoBeginTurn(std::int32_t turn) {
     using enum world::Step;
     if (quest_manager) quest_manager->turn = turn;
     MapDoTurn();
-    effects.Run(climate);
+    if (climate_manager) {
+        climate_manager->DoTurn(turn, effects.AliveMajors(), random_events.GetRealism());
+    } else effects.Run(climate);
     if (trade) trade->turn = turn;
     TradeDoTurn();
     if (great_people) great_people->turn = turn;
@@ -1108,6 +1111,14 @@ void WorldTurnManager::DoBeginTurn(std::int32_t turn) {
         session->current_turn = turn;
         const auto living = effects.AliveMajors();
         session->alive_majors.assign(living.begin(), living.end());
+        if (climate_manager) {
+            session->average_last_co2 = climate_manager->GetLastTurnAverageCO2();
+            for (const auto id : living) {
+                auto& player = session->players.at(id);
+                player.this_co2 = climate_manager->GetPlayerThisTurnCO2(id);
+                player.last_co2 = climate_manager->GetPlayerLastTurnCO2(id);
+            }
+        }
     }
     congress.DoTurn(effects);
     EconomicDoTurn();

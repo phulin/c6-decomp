@@ -282,6 +282,7 @@ struct TurnReport {
 };
 
 namespace congress { struct Manager; }
+namespace climate { struct Manager; }
 
 namespace world {
 
@@ -466,6 +467,7 @@ struct WorldTurnManager {
     trade::Manager* trade = nullptr;
     eras::GameEras* game_eras = nullptr;
     quests::Manager* quest_manager = nullptr;
+    climate::Manager* climate_manager = nullptr;
 
     void MapDoTurn();
     std::uint32_t ClearTempRoutes();
