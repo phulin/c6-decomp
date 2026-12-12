@@ -1,6 +1,7 @@
 #include "c6/turn.hpp"
 
 #include "c6/game.hpp"
+#include "c6/deals.hpp"
 #include "c6/fortify.hpp"
 #include "c6/upkeep.hpp"
 #include "c6/production.hpp"
@@ -1286,12 +1287,7 @@ void test_managed_upkeep() {
         void Run(Step step) override {
             Activation::Run(step);
             auto& u = *manager.upkeep;
-            if (step == Step::deals) {
-                check(u.techs.progress_q8[0] == 300 && u.treasury.GetGoldBalance() == 512,
-                      "research and tax must run before deals");
-                check(u.culture.progress_q8[0] == 0, "culture preceded deals");
-                u.culture_q8 = 275;
-            }
+            check(step != Step::deals, "bound deal manager also called externally");
             if (step == Step::religion) {
                 check(u.culture.progress_q8[0] == 275 && u.influence.points_earned_q8 == 0,
                       "expected new culture and old influence");
@@ -1321,7 +1317,7 @@ void test_managed_upkeep() {
     c6::civics::PlayerCulture culture{civics};
     culture.queue = {0};
     Treasury treasury{0};
-    CityGold gold[]{{.yield_q8 = 512}};
+    CityGold gold[]{{.yield_q8 = 768}};
     influence::PlayerInfluence influence;
     influence.base_points_per_turn_q8 = 256;
     PlayerResources resources{Economic{100}, {ResourceConsumption{true, 0, 2, 50}}};
@@ -1330,6 +1326,26 @@ void test_managed_upkeep() {
     PlayerUpkeep upkeep{science, techs, treasury, civics, culture, influence, resources};
     techs.SetScienceRateChange(256);
     upkeep.gold.cities = gold;
+    Treasury partner{1};
+    TreasuryInputs partner_gold;
+    PlayerResources partner_stock{Economic{100}, {}};
+    deals::Context context;
+    context.players.emplace(0, deals::Player{treasury, upkeep.gold, resources});
+    context.players.emplace(1, deals::Player{partner, partner_gold, partner_stock});
+    deals::Manager manager{context};
+    auto deal = manager.CreateDeal(0, 1);
+    deal->id = 17;
+    deal->Append<deals::Gold>(0, 1, 1, 1);
+    deal->Enact();
+    manager.AddDeal(std::move(deal));
+    context.turn = 1;
+    context.report_expired = [&](int from, int to, unsigned id) {
+        check(from == 0 && to == 1 && id == 17 && techs.progress_q8[0] == 300 &&
+              treasury.GetGoldBalance() == 512, "tax must include the final payment before expiry");
+        check(culture.progress_q8[0] == 0, "culture preceded deals");
+        upkeep.culture_q8 = 275;
+    };
+    upkeep.deals.emplace(manager, 0);
     upkeep.influence_context.owner = {0, true, influence::CivilizationLevel{true, false}};
     upkeep.influence_context.cities = 1;
     upkeep.resource_cities = cities;
@@ -1352,6 +1368,8 @@ void test_managed_upkeep() {
           resources.GetResourceAccumulationPerTurn(0) == 256 &&
           resources.GetResourceAmount(0, Kind::Owned) == 1,
           "first activation should run each manager exactly once");
+    check(!manager.PlayersHaveDeal(0, 1) && upkeep.gold.deal_items.empty() &&
+          partner_gold.deal_items.empty(), "expired payments must leave both ledgers");
     check(host.random.calls == 0 && host.visits == std::vector<std::string>{"end"},
           "managed steps should not replay their external callbacks");
 

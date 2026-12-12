@@ -222,8 +222,11 @@ research (`0x2b8a950`), tax (`0x2b99d30`), culture (`0x2a71e10`),
 influence accrual (`0x2b207a0`) and resource collection (`0x2b6e2d0`).
 Building maintenance (`0x2b6eee0`) uses the later barbarian check after
 city transfers. These six steps replace the corresponding `Run` callbacks.
-Other manager calls remain synchronous external effects. Leaving the
-binding empty keeps all six steps external.
+Bind `deals` to run [deal upkeep](deals.md) at `0x2c75470` between tax and
+culture. Use the same TreasuryInputs as the treasury so the final payment
+is collected before a deal expires. Bind `faith` to run
+[religion](religion.md) at `0x2b5f430` after culture. Its inputs reference
+the world's pantheon and faith state. Unbound steps still call `Run`.
 
 The binding borrows the player's current managers. Refresh yield inputs,
 contexts and spans when their sources change. An earlier callback can

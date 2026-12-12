@@ -1,4 +1,5 @@
 #include "c6/turn.hpp"
+#include "c6/deals.hpp"
 #include "c6/fortify.hpp"
 #include "c6/upkeep.hpp"
 #include "c6/production.hpp"
@@ -130,9 +131,23 @@ void PlayerTurnManager::DoTurnActivate(bool first) {
                 case tax:
                     (void)u.treasury.DoTaxForGold(u.gold, u.disband);
                     break;
+                case deals:
+                    if (u.deals) {
+                        u.deals->manager.DoTurn(u.deals->player);
+                    } else {
+                        effects.Run(step);
+                    }
+                    break;
                 case culture:
                     u.culture.DoCulture(u.civic_rules, u.culture_q8, u.anarchy_ended,
                                         u.dark_or_golden_age_started);
+                    break;
+                case religion:
+                    if (auto& faith = u.faith) {
+                        faith->player.DoReligion(faith->game, faith->inputs, faith->effects);
+                    } else {
+                        effects.Run(step);
+                    }
                     break;
                 case influence:
                     u.influence.AccrueTurn(u.influence_context, u.observe_influence);

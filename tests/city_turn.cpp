@@ -393,7 +393,19 @@ struct Owner final : ActivationEffects {
     void Send(movement::Event) override {}
 };
 
-struct ReligionEvents final : religion::Effects {
+struct ReligionEvents final : religion::Effects, religion::FaithEffects {
+    std::vector<int> balances;
+    bool CanTrain(unsigned, int) override { return false; }
+    bool CanConstruct(unsigned, int) override { return false; }
+    int PurchaseCost(unsigned, religion::FaithItem, int, int) override { return 0; }
+    void NotifyPurchase(int, religion::FaithItem, int) override { throw std::runtime_error("purchase"); }
+    void Notify(int, religion::FaithNotice) override {}
+    void PurchaseSignal(int, int, int) override {}
+    void BalanceSignal(int id, int value) override {
+        check(id == 0, "wrong player faith signal");
+        balances.push_back(value);
+    }
+    void Report(int, religion::FaithReport) override {}
     int reports = 0;
     void GiveFreeTokenToPlayer(int, int) override { throw std::runtime_error("unexpected envoy"); }
     void CityChangedReligion(religion::CityReligion&, int previous, int current) override {
@@ -468,6 +480,10 @@ void test_granary() {
     belief.entries = {{-1, 1, 12800, 0, true}};
     religion::CityReligion* live[] = {&belief};
     religion::GameReligion religions{map, events, {}, {}, live, live};
+    world::Religion world_faith;
+    const religion::FaithCity faith_cities[]{{owner.id, 128}};
+    upkeep.faith.emplace(founder, religions,
+                        religion::FaithInputs{world_faith, true, false, false, faith_cities}, events);
     namespace py = plot_yield;
     py::Definitions defs{{0, 1, 2, 3, 4, 5}};
     defs.terrains = {{111}, {112}};
@@ -563,6 +579,8 @@ void test_granary() {
     check(owner.trace == std::vector<std::string_view>{
               "religion", "culture", "identity", "citizens", "combat", "power"},
           "first activation order");
+    check(events.balances == std::vector<int>{128} && world_faith.players[0].faith_q8 == 128,
+          "faith credited once before first population change");
     check(events.reports == 1 && belief.entries == religion::List{{-1, 2, 25600, 0, true}} &&
           belief.turns == -1 && treasury.GetGoldBalance() == 4352,
           "first activation pressure, followers and tax");
@@ -581,6 +599,8 @@ void test_granary() {
     check(owner.trace == std::vector<std::string_view>{
               "culture", "identity", "citizens", "combat", "power", "transfer"},
           "second activation and transfer order");
+    check(events.balances == std::vector<int>{128, 256} && world_faith.players[0].faith_q8 == 256,
+          "shared faith balance must survive across turns");
     check(events.reports == 1 && belief.entries[0].pressure == 25600 &&
           treasury.GetGoldBalance() == 6144 && treasury.GetLastIncome() == 1792,
           "second activation must collect tax without repeating population effects");
