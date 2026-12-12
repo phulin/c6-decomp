@@ -56,7 +56,7 @@ rva	implementation	test	status	limits
 0x2a0c0c0	c6::Processor::Update	tests/turn.cpp test_handoffs	partial	Selects the single active player. No inactive AI processing.
 0x2a0c2b0	c6::Processor::Update	tests/turn.cpp test_unready_and_npc_done	partial	Checks only the active sequential player for completion or NPC termination.
 0x2a0c430	c6::Processor::IsNewTurn	tests/turn.cpp test_handoffs	implemented	-
-0x2a0c460	c6::Processor::BeginTurn	tests/turn.cpp test_handoffs	partial	Single phase, external world upkeep and no separate begin reports. Rejects signed turn overflow.
+0x2a0c460	c6::Processor::BeginTurn	tests/turn.cpp test_handoffs, test_world_dispatch	partial	Single phase, optional WorldTurnManager and no separate begin reports. Rejects signed turn overflow.
 0x2a0c750	c6::Processor::EndTurn	tests/turn.cpp test_handoffs	partial	Fixed roster and one phase. No autoplay or separate end report.
 0x2a0c9d0	c6::Processor::turn_complete	tests/turn.cpp test_handoffs	partial	Exposed as the round completion flag.
 0x2a0c9e0	c6::Processor::BeginTurn	tests/turn.cpp test_handoffs	partial	Phase zero only. No simultaneous player activation.

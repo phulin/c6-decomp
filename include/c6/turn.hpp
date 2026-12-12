@@ -1,10 +1,14 @@
 #pragma once
 
 #include "c6/movement.hpp"
+#include "c6/random.hpp"
 
 #include <array>
 #include <cstdint>
+#include <map>
+#include <optional>
 #include <span>
+#include <vector>
 
 namespace c6 {
 
@@ -119,10 +123,198 @@ struct TurnReport {
     bool operator==(const TurnReport&) const = default;
 };
 
+namespace world {
+
+using Id = std::int32_t;
+
+struct PlayerReligion {
+    Id pantheon = -1;
+    std::int32_t faith_q8 = 0;
+
+    [[nodiscard]] Id GetPantheon() const noexcept;
+    [[nodiscard]] bool HasCreatedPantheon() const noexcept;
+    [[nodiscard]] std::int32_t GetFaithBalance() const noexcept;
+};
+
+struct Religion {
+    std::array<PlayerReligion, 64> players{};
+    Id pantheon_player = -1;
+
+    void DoTurn(std::span<const Id> alive_majors);
+    [[nodiscard]] bool CanFoundPantheonThisTurn(Id player) const noexcept;
+};
+
+struct Quest {
+    Id state;
+    Id client;
+    Id actor;
+    Id type;
+    Id id;
+    std::int32_t started;
+    std::int32_t completed;
+    Id primary;
+    Id secondary;
+    bool operator==(const Quest&) const = default;
+};
+
+struct Quests {
+    std::vector<Quest> current;
+    std::vector<Quest> completed;
+
+    void CleanupFinishedQuests();
+    void DoTurn();
+};
+
+struct PossibleEvent {
+    Id type = -1;
+    Id severity = -1;
+    Id river = -1;
+    Id volcano = -1;
+    Id feature = -1;
+    Id plot = -1;
+    bool operator==(const PossibleEvent&) const = default;
+};
+
+struct WeightedIndex {
+    Id index;
+    std::int32_t weight;
+};
+
+struct EventChoices {
+    std::vector<PossibleEvent> events;
+    std::vector<WeightedIndex> weights;
+
+    [[nodiscard]] std::int32_t GetTotalWeight() const noexcept;
+    [[nodiscard]] Id ChooseByWeight(Random& gameplay) const noexcept;
+    [[nodiscard]] PossibleEvent ChooseEvent(Random& gameplay) const;
+};
+
+struct Effects;
+
+struct Volcano {
+    Id type;
+    Id plot;
+    std::int32_t active_since = -1;
+    [[nodiscard]] bool IsActive() const noexcept;
+};
+
+struct NaturalWonderVolcano {
+    Id feature;
+    [[nodiscard]] bool IsActive() const noexcept;
+};
+
+struct Volcanoes {
+    std::vector<Volcano> normal;
+    std::vector<NaturalWonderVolcano> wonders;
+
+    [[nodiscard]] std::int32_t GetNumNormalVolcanoes(bool named_only) const noexcept;
+    [[nodiscard]] std::int32_t GetNumActiveVolcanoes() const noexcept;
+    [[nodiscard]] std::int32_t GetPercentVolcanoesActive() const noexcept;
+    void SetVolcanoActive(bool named_only, std::int32_t turn, Random& gameplay, Effects& effects);
+    void SetVolcanoInactive(bool named_only, Random& gameplay, Effects& effects);
+};
+
+enum class Step {
+    climate, temp_routes_cleared, initialize_timeline, check_lapsed_claims,
+    continue_events, climate_notifications, update_fallout, update_reactor_status,
+    diplomatic_relations, eras, emergency, recalculate_values, heroes
+};
+
+struct Effects {
+    virtual ~Effects() = default;
+    virtual void Run(Step) = 0;
+    virtual std::uint32_t MapComponentCount() const = 0;
+    virtual void MapComponentTurn(std::uint32_t index) = 0;
+    virtual void CheckGuarantees(Id era, Id player) = 0;
+    virtual std::span<const Id> AliveMajors() const = 0;
+
+    virtual std::optional<std::int32_t> PercentVolcanoesActive(Id realism) const = 0;
+    virtual void ReportVolcano(Id plot, bool flag) = 0;
+    virtual bool IsRevealed(Id player, Id plot) const = 0;
+    virtual void NotifyVolcano(Id player, Id plot, std::uint32_t type) = 0;
+    virtual void CompilePossibleEvents(Id realism, EventChoices& choices) = 0;
+    virtual void LogPossibleEvents(Id realism) = 0;
+    virtual void ApplyEvent(const PossibleEvent&) = 0;
+
+    virtual std::int32_t DiplomaticFavorPerTurnQ8(Id player, bool detailed) const = 0;
+    virtual void ChangeDiplomaticFavor(Id player, std::int32_t amount, Id reason) = 0;
+    virtual bool HasDiscussions() const = 0;
+};
+
+struct RandomEvents {
+    bool enabled = false;
+    Id realism = -1;
+    Id configured_realism = -1;
+    std::int32_t game_start = 1;
+    std::int32_t game_end = 0;
+    std::int32_t start_turn = 1;
+    // Resolved game-speed increments. Empty if configuration or speed is absent.
+    std::vector<std::optional<std::int32_t>> speed_turns;
+    Volcanoes volcanoes;
+    EventChoices choices;
+
+    [[nodiscard]] Id GetRealism() const noexcept;
+    [[nodiscard]] std::int32_t GetExpectedGameTurns() const noexcept;
+    bool ChangeVolcanoStatus(Id setting, std::int32_t turn, Random& gameplay, Effects& effects);
+    void DoTurn(std::int32_t turn, Random& gameplay, Effects& effects);
+};
+
+struct TurnSegments {
+    // The host supplies Types::GetIndex results and the live disabled flags.
+    std::map<std::uint32_t, Id> indices;
+    std::vector<bool> disabled;
+
+    void SetTurnSegmentDisabled(std::uint32_t type, bool value);
+    [[nodiscard]] bool IsTurnSegmentDisabled(std::uint32_t type) const;
+};
+
+struct Congress {
+    static constexpr std::uint32_t regular = 0xb52a667bu;
+    static constexpr std::uint32_t special = 0x2c2337c1u;
+    static constexpr std::uint32_t resolution = 0xd74f83e5u;
+
+    bool enabled = false;
+    Id era = -1;
+    Id initial_era = -1;
+    std::int32_t turns_between_sessions = 0;
+    std::int32_t session_counter = 0;
+    std::int32_t elapsed = 0;
+    TurnSegments segments;
+
+    void AwardFavor(Effects& effects);
+    void DoTurn(Effects& effects);
+};
+
+} // namespace world
+
+struct WorldTurnManager {
+    Random& gameplay;
+    world::Effects& effects;
+    // Temporary routes are opaque handles in stock container order.
+    std::vector<world::Id> temp_routes{};
+    bool timeline_initialized = false;
+    world::Religion religion{};
+    world::Quests quests{};
+    world::RandomEvents random_events{};
+    world::Congress congress{};
+
+    void MapDoTurn();
+    std::uint32_t ClearTempRoutes();
+    void TradeDoTurn();
+    void GreatPeopleDoTurn();
+    void FalloutDoTurn();
+    void EconomicDoTurn();
+    void BaseDoBeginTurn() noexcept;
+    void DoBeginTurn(std::int32_t turn);
+};
+
 // Required dependencies for the sequential hotseat path. The caller owns the
 // world, policies and message queue. No default upkeep or NPC policy is assumed.
 class TurnEffects {
 public:
+    // If bound, the processor runs XP2 upkeep before the BeginWorldTurn signal.
+    WorldTurnManager* world = nullptr;
+
     virtual ~TurnEffects() = default;
     virtual void BeginPlayerTurn(std::int32_t player) = 0;
     virtual void BeginWorldTurn(std::int32_t turn) = 0;

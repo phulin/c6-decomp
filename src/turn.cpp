@@ -205,6 +205,376 @@ void PlayerTurnManager::DoTurnActivate(bool first) {
     effects.ActivateAIControl(true);
 }
 
+namespace world {
+
+// Linux XP2 RVA 0x2b60ff0
+Id PlayerReligion::GetPantheon() const noexcept {
+    return pantheon;
+}
+
+// Linux XP2 RVA 0x2b5fb10
+bool PlayerReligion::HasCreatedPantheon() const noexcept {
+    return GetPantheon() != -1;
+}
+
+// Linux XP2 RVA 0x20deaa0
+std::int32_t PlayerReligion::GetFaithBalance() const noexcept {
+    return faith_q8;
+}
+
+// Linux XP2 RVA 0x2b627b0
+bool Religion::CanFoundPantheonThisTurn(Id player) const noexcept {
+    return pantheon_player == player;
+}
+
+// Linux XP2 RVA 0x2a160c0
+void Religion::DoTurn(std::span<const Id> alive_majors) {
+    const auto previous = pantheon_player;
+    pantheon_player = -1;
+    std::int32_t best = 0;
+    for (const auto id : alive_majors) {
+        const auto& player = players.at(id);
+        if (player.HasCreatedPantheon() || id == previous) {
+            continue;
+        }
+        const auto faith = player.GetFaithBalance();
+        if (pantheon_player == -1 || faith > best) {
+            pantheon_player = id;
+            best = faith;
+        }
+    }
+    // Unlike the initial pass this lookup has no living-major requirement.
+    if (pantheon_player == -1 && previous != -1 && !players.at(previous).HasCreatedPantheon()) {
+        pantheon_player = previous;
+    }
+}
+
+// Linux XP2 RVA 0x26a7720
+void Quests::CleanupFinishedQuests() {
+    for (auto it = current.begin(); it != current.end();) {
+        if (it->state == 2) {
+            completed.push_back(*it);
+        }
+        if (it->state == 2 || it->state == 3) {
+            it = current.erase(it);
+        } else {
+            ++it;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x26a7710
+void Quests::DoTurn() {
+    CleanupFinishedQuests();
+}
+
+// Linux XP2 RVA 0x263ef30
+std::int32_t EventChoices::GetTotalWeight() const noexcept {
+    std::uint32_t sum = 0;
+    for (const auto& item : weights) {
+        sum += item.weight;
+    }
+    return static_cast<std::int32_t>(sum);
+}
+
+// Linux XP2 RVA 0x263ce80
+Id EventChoices::ChooseByWeight(Random& gameplay) const noexcept {
+    // XP2 truncates the bound to 16 bits, then subtracts full-width weights.
+    std::uint32_t remaining = gameplay.Get(static_cast<std::uint16_t>(GetTotalWeight()));
+    Id index = 0;
+    for (const auto& item : weights) {
+        index = item.index;
+        remaining -= item.weight;
+        if (static_cast<std::int32_t>(remaining) < 0) {
+            break;
+        }
+    }
+    return index;
+}
+
+// Linux XP2 RVA 0x2a0f990
+PossibleEvent EventChoices::ChooseEvent(Random& gameplay) const {
+    return events.at(ChooseByWeight(gameplay));
+}
+
+// Linux XP2 RVA 0x2dd9a50
+bool Volcano::IsActive() const noexcept {
+    return active_since > 0;
+}
+
+// Linux XP2 RVA 0x2dd9a90
+bool NaturalWonderVolcano::IsActive() const noexcept {
+    return true;
+}
+
+// Linux XP2 RVA 0x2dd6550
+std::int32_t Volcanoes::GetNumNormalVolcanoes(bool named_only) const noexcept {
+    return std::ranges::count_if(normal, [named_only](const auto& v) {
+        return !named_only || v.type != -1;
+    });
+}
+
+// Linux XP2 RVA 0x2dd6490
+std::int32_t Volcanoes::GetNumActiveVolcanoes() const noexcept {
+    return std::ranges::count_if(normal, &Volcano::IsActive);
+}
+
+// Linux XP2 RVA 0x2dd63a0
+std::int32_t Volcanoes::GetPercentVolcanoesActive() const noexcept {
+    const auto total = static_cast<std::uint32_t>(normal.size() + wonders.size());
+    const auto active = static_cast<std::uint32_t>(
+        GetNumActiveVolcanoes() + std::ranges::count_if(wonders, &NaturalWonderVolcano::IsActive));
+    return total == 0 ? 100 : (100u * active) / total;
+}
+
+namespace {
+
+void report_volcano(Effects& effects, Id plot, std::uint32_t notification) {
+    // Both native reports pass true, including the inactive transition.
+    effects.ReportVolcano(plot, true);
+    for (const auto player : effects.AliveMajors()) {
+        if (effects.IsRevealed(player, plot)) {
+            effects.NotifyVolcano(player, plot, notification);
+        }
+    }
+}
+
+} // namespace
+
+// Linux XP2 RVA 0x2dd4200
+void Volcanoes::SetVolcanoActive(bool named_only, std::int32_t turn, Random& gameplay,
+                                 Effects& effects) {
+    const auto available = GetNumNormalVolcanoes(named_only) - GetNumActiveVolcanoes();
+    if (available <= 0) {
+        return;
+    }
+    auto index = gameplay.Get(static_cast<std::uint16_t>(available));
+    for (auto& v : normal) {
+        if (!v.IsActive() && (!named_only || v.type != -1)) {
+            if (index == 0) {
+                v.active_since = turn;
+                report_volcano(effects, v.plot, 0x83a55269u);
+                return;
+            }
+            --index;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2dd45d0
+void Volcanoes::SetVolcanoInactive(bool named_only, Random& gameplay, Effects& effects) {
+    // All active normal volcanoes count towards the draw, even unnamed ones.
+    const auto active = GetNumActiveVolcanoes();
+    if (active <= 0) {
+        return;
+    }
+    auto index = gameplay.Get(static_cast<std::uint16_t>(active));
+    for (auto& v : normal) {
+        if ((!named_only || v.type != -1) && v.IsActive()) {
+            if (index == 0) {
+                v.active_since = -1;
+                report_volcano(effects, v.plot, 0xd387ec4du);
+                return;
+            }
+            --index;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2a0f570
+Id RandomEvents::GetRealism() const noexcept {
+    return realism == -1 ? configured_realism : realism;
+}
+
+// Linux XP2 RVA 0x2a11f30
+std::int32_t RandomEvents::GetExpectedGameTurns() const noexcept {
+    if (game_end > game_start) {
+        return static_cast<std::int32_t>(static_cast<std::uint32_t>(game_end) - game_start);
+    }
+    std::uint32_t sum = 0;
+    for (const auto increment : speed_turns) {
+        sum += increment.value_or(0);
+    }
+    const auto turns = static_cast<std::int32_t>(sum);
+    return turns > 0 ? turns : 500;
+}
+
+// Linux XP2 RVA 0x2a0f590
+bool RandomEvents::ChangeVolcanoStatus(Id setting, std::int32_t turn, Random& gameplay,
+                                       Effects& effects) {
+    const auto all = volcanoes.GetNumNormalVolcanoes(false);
+    const auto named = volcanoes.GetNumNormalVolcanoes(true);
+    const auto turns = GetExpectedGameTurns();
+    if (named <= 0 || turns <= 0) {
+        return false;
+    }
+    const auto target = effects.PercentVolcanoesActive(setting);
+    if (!target) {
+        return false;
+    }
+    const auto percent = volcanoes.GetPercentVolcanoesActive();
+    auto bound = turns / static_cast<std::int32_t>(2u * all);
+    const auto active = volcanoes.GetNumActiveVolcanoes();
+    const bool activate = percent < *target;
+    if (activate) {
+        if (named <= active) {
+            return false;
+        }
+        const auto gap = static_cast<std::uint32_t>(*target) - percent;
+        const auto deficit = static_cast<std::int32_t>(gap * named);
+        if (deficit >= 200) {
+            bound /= deficit / 100;
+        }
+    } else if (active <= 0) {
+        return false;
+    }
+    if (gameplay.Get(static_cast<std::uint16_t>(bound)) != 0) {
+        return false;
+    }
+    if (activate) {
+        volcanoes.SetVolcanoActive(true, turn, gameplay, effects);
+    } else {
+        volcanoes.SetVolcanoInactive(true, gameplay, effects);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2a0f470
+void RandomEvents::DoTurn(std::int32_t turn, Random& gameplay, Effects& effects) {
+    if (!enabled) {
+        return;
+    }
+    const auto setting = GetRealism();
+    const auto first = static_cast<std::uint32_t>(game_start) + start_turn - 1u;
+    if (turn < static_cast<std::int32_t>(first)) {
+        return;
+    }
+    effects.Run(Step::continue_events);
+    ChangeVolcanoStatus(setting, turn, gameplay, effects);
+    effects.CompilePossibleEvents(setting, choices);
+    effects.LogPossibleEvents(setting);
+    if (!choices.events.empty()) {
+        const auto selected = choices.ChooseEvent(gameplay);
+        if (selected.type != -1) {
+            effects.ApplyEvent(selected);
+        }
+    }
+    effects.Run(Step::climate_notifications);
+}
+
+// Linux XP2 RVA 0x2a55380
+void TurnSegments::SetTurnSegmentDisabled(std::uint32_t type, bool value) {
+    const auto it = indices.find(type);
+    if (it != indices.end() && it->second > 0 && it->second < std::ssize(disabled)) {
+        disabled[it->second] = value;
+    }
+}
+
+// Linux XP2 RVA 0x2a54f90
+bool TurnSegments::IsTurnSegmentDisabled(std::uint32_t type) const {
+    const auto it = indices.find(type);
+    return it == indices.end() || it->second < 0 || it->second >= std::ssize(disabled) ||
+           disabled[it->second];
+}
+
+// Linux XP2 RVA 0x2c4a830
+void Congress::AwardFavor(Effects& effects) {
+    for (const auto player : effects.AliveMajors()) {
+        const auto favor = effects.DiplomaticFavorPerTurnQ8(player, false);
+        effects.ChangeDiplomaticFavor(player, favor >> 8, -1);
+    }
+}
+
+// Linux XP2 RVA 0x2c4a600
+void Congress::DoTurn(Effects& effects) {
+    bool normal_session = false;
+    bool special_session = false;
+    if (enabled) {
+        const auto current_era = era;
+        AwardFavor(effects);
+        session_counter = static_cast<std::int32_t>(session_counter + 1u);
+        elapsed = static_cast<std::int32_t>(elapsed + 1u);
+        if (current_era >= initial_era) {
+            special_session = effects.HasDiscussions();
+            if (!special_session && session_counter >= turns_between_sessions) {
+                session_counter = 0;
+                normal_session = true;
+            }
+        }
+    }
+    segments.SetTurnSegmentDisabled(regular, !normal_session);
+    segments.SetTurnSegmentDisabled(special, !special_session);
+    segments.SetTurnSegmentDisabled(resolution, true);
+}
+
+} // namespace world
+
+// Linux XP2 RVA 0x2a480e0
+void WorldTurnManager::MapDoTurn() {
+    for (std::uint32_t i = 0; i < effects.MapComponentCount(); ++i) {
+        effects.MapComponentTurn(i);
+    }
+}
+
+// Linux XP2 RVA 0x2c05990
+std::uint32_t WorldTurnManager::ClearTempRoutes() {
+    const auto count = static_cast<std::uint32_t>(temp_routes.size());
+    while (!temp_routes.empty()) {
+        temp_routes.pop_back();
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x2c05960
+void WorldTurnManager::TradeDoTurn() {
+    if (ClearTempRoutes() != 0) {
+        effects.Run(world::Step::temp_routes_cleared);
+    }
+}
+
+// Linux XP2 RVA 0x29cf480
+void WorldTurnManager::GreatPeopleDoTurn() {
+    if (!timeline_initialized) {
+        effects.Run(world::Step::initialize_timeline);
+        timeline_initialized = true;
+    }
+    effects.CheckGuarantees(-1, -1);
+    effects.Run(world::Step::check_lapsed_claims);
+}
+
+// Linux XP2 RVA 0x29a8670
+void WorldTurnManager::FalloutDoTurn() {
+    effects.Run(world::Step::update_fallout);
+    effects.Run(world::Step::update_reactor_status);
+}
+
+// Linux XP2 RVA 0x26472b0
+void WorldTurnManager::EconomicDoTurn() {
+    effects.Run(world::Step::recalculate_values);
+}
+
+// Linux XP2 RVA 0x2661e40
+void WorldTurnManager::BaseDoBeginTurn() noexcept {}
+
+// Linux XP2 RVA 0x2d77fa0
+void WorldTurnManager::DoBeginTurn(std::int32_t turn) {
+    using enum world::Step;
+    MapDoTurn();
+    effects.Run(climate);
+    TradeDoTurn();
+    GreatPeopleDoTurn();
+    religion.DoTurn(effects.AliveMajors());
+    quests.DoTurn();
+    random_events.DoTurn(turn, gameplay, effects);
+    FalloutDoTurn();
+    effects.Run(diplomatic_relations);
+    effects.Run(eras);
+    effects.Run(emergency);
+    congress.DoTurn(effects);
+    EconomicDoTurn();
+    effects.Run(heroes);
+}
+
 bool Processor::IsNewTurn() const noexcept {
     return IsNewTurn(new_game, turn_complete, advance_turn);
 }
@@ -283,10 +653,14 @@ void Processor::ActivateNextPlayer(TurnEffects& effects) {
     }
 }
 
+// Partial. Sequential hotseat with one enabled phase.
+// Linux XP2 RVA 0x2a0c460
 void Processor::BeginTurn(TurnEffects& effects) {
     BeginTurn(effects, false);
 }
 
+// Partial. Sequential hotseat with one enabled phase.
+// Linux XP2 RVA 0x2a0c460
 void Processor::BeginTurn(TurnEffects& effects, bool from_update) {
     ValidateRoster();
     if (!IsNewTurn() || ActivePlayer() != -1 || phase != -1) {
@@ -321,6 +695,9 @@ void Processor::BeginTurn(TurnEffects& effects, bool from_update) {
     phase = -1;
     if (advance_turn) {
         ++turn;
+    }
+    if (effects.world) {
+        effects.world->DoBeginTurn(turn);
     }
     effects.BeginWorldTurn(turn);
     phase = 0;

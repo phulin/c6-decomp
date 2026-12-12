@@ -203,6 +203,407 @@ struct Fixture : c6::TurnEffects {
     }
 };
 
+namespace world = c6::world;
+
+struct World final : world::Effects {
+    using Step = world::Step;
+    Fixture f;
+    c6::WorldTurnManager manager{f.game.gameplay, *this};
+    std::vector<Id> majors{1, 0};
+    std::uint32_t components = 0;
+    bool resize_map = false;
+    bool interrupt = false;
+    std::optional<Id> target;
+    world::EventChoices candidates;
+    std::vector<world::PossibleEvent> applied;
+    bool discussions = false;
+    mutable unsigned discussion_checks = 0;
+    std::vector<std::pair<Id, Id>> favor;
+    std::vector<std::uint32_t> notices;
+    std::vector<Id> reports;
+
+    World() { f.world = &manager; }
+
+    void Run(Step step) override {
+        using enum Step;
+        switch (step) {
+        case climate: f.trace.emplace_back("climate"); break;
+        case temp_routes_cleared:
+            check(manager.temp_routes.empty(), "trade signal before route destruction");
+            f.trace.emplace_back("trade signal");
+            break;
+        case initialize_timeline:
+            check(!manager.timeline_initialized, "timeline initialized before callback");
+            f.trace.emplace_back("timeline");
+            if (interrupt) {
+                throw std::runtime_error("timeline interrupted");
+            }
+            break;
+        case check_lapsed_claims: f.trace.emplace_back("claims"); break;
+        case continue_events: f.trace.emplace_back("continue"); break;
+        case climate_notifications: f.trace.emplace_back("notifications"); break;
+        case update_fallout: f.trace.emplace_back("fallout"); break;
+        case update_reactor_status: f.trace.emplace_back("reactors"); break;
+        case diplomatic_relations: f.trace.emplace_back("relations"); break;
+        case eras: f.trace.emplace_back("eras"); break;
+        case emergency: f.trace.emplace_back("emergency"); break;
+        case recalculate_values: f.trace.emplace_back("economy"); break;
+        case heroes: f.trace.emplace_back("heroes"); break;
+        }
+    }
+    std::uint32_t MapComponentCount() const override { return components; }
+    void MapComponentTurn(std::uint32_t i) override {
+        f.trace.push_back("map " + std::to_string(i));
+        if (resize_map) {
+            components = i == 0 ? 3 : 1;
+        }
+    }
+    void CheckGuarantees(Id era, Id player) override {
+        check(manager.timeline_initialized && era == -1 && player == -1, "timeline or filters");
+        f.trace.emplace_back("guarantees");
+    }
+    std::span<const Id> AliveMajors() const override { return majors; }
+    std::optional<Id> PercentVolcanoesActive(Id setting) const override {
+        check(setting == 3, "volcano realism");
+        return target;
+    }
+    void ReportVolcano(Id plot, bool flag) override {
+        check(flag, "both transitions use the same true report flag");
+        reports.push_back(plot);
+    }
+    bool IsRevealed(Id player, Id plot) const override {
+        check(reports.back() == plot, "visibility before report");
+        return player == 0;
+    }
+    void NotifyVolcano(Id player, Id plot, std::uint32_t type) override {
+        check(player == 0 && reports.back() == plot, "volcano notice without visibility");
+        notices.push_back(type);
+    }
+    void CompilePossibleEvents(Id realism, world::EventChoices& choices) override {
+        check(realism == 3, "event realism");
+        f.trace.emplace_back("compile");
+        choices = candidates;
+    }
+    void LogPossibleEvents(Id realism) override {
+        check(realism == 3, "logging realism");
+        f.trace.emplace_back("log");
+    }
+    void ApplyEvent(const world::PossibleEvent& selected) override {
+        applied.push_back(selected);
+        f.trace.emplace_back("apply");
+    }
+    Id DiplomaticFavorPerTurnQ8(Id player, bool detailed) const override {
+        check(!detailed, "favor breakdown requested");
+        return player == 1 ? -257 : 255;
+    }
+    void ChangeDiplomaticFavor(Id player, Id amount, Id why) override {
+        check(why == -1, "unexpected favor reason");
+        favor.emplace_back(player, amount);
+        f.trace.push_back("favor " + std::to_string(player));
+    }
+    bool HasDiscussions() const override {
+        ++discussion_checks;
+        return discussions;
+    }
+};
+
+void test_world_dispatch() {
+    World w;
+    auto& m = w.manager;
+    auto& trace = w.f.trace;
+    m.temp_routes = {4, 5};
+    m.BaseDoBeginTurn();
+    m.MapDoTurn();
+    check(trace.empty() && m.temp_routes.size() == 2 && !m.timeline_initialized,
+          "base begin and empty map are inert");
+    w.components = 1;
+    w.resize_map = true;
+    m.MapDoTurn();
+    check(trace == std::vector<std::string>{"map 0", "map 1"}, "world map count was cached");
+
+    trace.clear();
+    check(m.ClearTempRoutes() == 2 && m.ClearTempRoutes() == 0, "temporary route count");
+    m.TradeDoTurn();
+    m.temp_routes = {4};
+    m.TradeDoTurn();
+    m.GreatPeopleDoTurn();
+    m.GreatPeopleDoTurn();
+    m.FalloutDoTurn();
+    m.EconomicDoTurn();
+    check(trace == std::vector<std::string>{"trade signal", "timeline", "guarantees", "claims",
+              "guarantees", "claims", "fallout", "reactors", "economy"},
+          "world manager callbacks, one-time timeline and route signal");
+
+    trace.clear();
+    w.resize_map = false;
+    m.random_events.enabled = true;
+    m.random_events.configured_realism = 3;
+    m.random_events.start_turn = 2;
+    m.congress.enabled = true;
+    m.DoBeginTurn(1);
+    check(trace == std::vector<std::string>{"map 0", "climate", "guarantees", "claims",
+              "fallout", "reactors", "relations", "eras", "emergency", "favor 1", "favor 0",
+              "economy", "heroes"} && m.religion.pantheon_player == 1, "world dispatch order");
+
+    trace.clear();
+    m.temp_routes = {17};
+    m.quests.current = {{2, 0, 1, 3, 4, 5, 6, 7, 8}};
+    auto& state = w.f.state;
+    state.new_game = false;
+    state.advance_turn = state.turn_complete = true;
+    state.Update(w.f);
+    check(state.turn == 2 && state.ActivePlayer() == 0 && m.religion.pantheon_player == 0 &&
+              m.quests.completed.size() == 1 && m.temp_routes.empty(), "world begin integration");
+    check(trace == std::vector<std::string>{"begin 0 on 1", "begin 1 on 1", "begin 62 on 1",
+              "begin 63 on 1", "map 0", "climate", "trade signal", "guarantees", "claims",
+              "continue", "compile", "log", "notifications", "fallout", "reactors",
+              "relations", "eras", "emergency", "favor 1", "favor 0", "economy", "heroes",
+              "world 2", "begin phase"}, "world dispatch must use advanced turn before signal");
+    state.Update(w.f);
+    check(m.religion.pantheon_player == 0 && w.f.game.gameplay.calls == 0,
+          "player update repeated world work or drew without candidates");
+
+    World interrupted;
+    interrupted.manager.temp_routes = {3};
+    interrupted.interrupt = true;
+    try {
+        interrupted.f.state.BeginTurn(interrupted.f);
+        check(false, "timeline error swallowed");
+    } catch (const std::runtime_error& e) {
+        check(std::string_view(e.what()) == "timeline interrupted", "wrong callback error");
+    }
+    check(interrupted.manager.temp_routes.empty() && !interrupted.manager.timeline_initialized &&
+              interrupted.f.state.phase == -1 && interrupted.f.state.new_game &&
+              interrupted.f.trace.back() == "timeline", "callback failure rolled back or continued");
+}
+
+void test_pantheon_rotation() {
+    world::Religion r;
+    const std::array<Id, 3> order{4, 2, 1};
+    r.players[4] = {-1, -512};
+    r.players[2] = {-1, -512};
+    r.players[1] = {7, 1000};
+    check(r.players[1].HasCreatedPantheon() && r.players[1].GetPantheon() == 7 &&
+              !r.players[2].HasCreatedPantheon() && r.players[2].GetFaithBalance() == -512,
+          "pantheon and faith state");
+    r.DoTurn(order);
+    check(r.CanFoundPantheonThisTurn(4) && !r.CanFoundPantheonThisTurn(1),
+          "negative balances and first tie");
+    r.players[4].faith_q8 = 500;
+    r.DoTurn(order);
+    check(r.pantheon_player == 2, "previous winner must sit out");
+    r.pantheon_player = -1;
+    r.players[2].faith_q8 = 501;
+    r.DoTurn(order);
+    check(r.pantheon_player == 2, "single Q8 unit should break a tie");
+    r.DoTurn({});
+    check(r.pantheon_player == 2, "previous player fallback outside alive roster");
+    r.players[2].pantheon = 0;
+    r.DoTurn({});
+    check(r.CanFoundPantheonThisTurn(-1), "previous pantheon holder retained");
+}
+
+void test_world_quests() {
+    world::Quests q;
+    const world::Quest done{2, 0, 1, 2, 3, 4, 5, 6, 7}, other{2, 7, 6, 5, 4, 3, 2, 1, 0};
+    const world::Quest dropped{3, 0, 1, 9, 8, 1, 3, 2, 5}, live{1, 0, 1, 3, 6, 0, -1, 6, 9};
+    auto unknown = live;
+    unknown.state = 7;
+    q.completed = {other};
+    q.current = {live, done, dropped, other, unknown, dropped};
+    q.CleanupFinishedQuests();
+    check(q.current == std::vector{live, unknown} && q.completed == std::vector{other, done, other},
+          "quest cleanup, archive order, or consecutive erases");
+    q.current = {done};
+    q.DoTurn();
+    q.DoTurn();
+    check(q.current.empty() && q.completed == std::vector{other, done, other, done},
+          "quest manager duplicated cleanup");
+}
+
+void test_event_choice() {
+    c6::Random rng;
+    world::EventChoices choices;
+    check(choices.GetTotalWeight() == 0 && choices.ChooseByWeight(rng) == 0 &&
+              rng.calls == 1 && rng.seed == 0x3039, "empty weight vector still draws");
+    choices.weights = {{4, 82}, {3, 18}};
+    check(choices.GetTotalWeight() == 100 && choices.ChooseByWeight(rng) == 3,
+          "exact weighted boundary must advance");
+    choices.weights = {{6, 1}, {2, 65535}};
+    check(choices.ChooseByWeight(rng) == 6 && rng.seed == 0xa70427df && rng.calls == 3,
+          "bound must narrow to zero and consume a draw");
+    choices.weights = {{7, 0}, {3, 0}};
+    check(choices.ChooseByWeight(rng) == 3, "zero weights must fall back to final index");
+    choices.weights = {{2, std::numeric_limits<Id>::max()}, {1, 1}};
+    check(choices.GetTotalWeight() == std::numeric_limits<Id>::min(), "weight sum wrap");
+
+    choices.events = {{7, 2, 3, 4, 5, 6}, {9, 6, 5, 4, 3, 2}};
+    choices.weights = {{1, 10}};
+    auto copy = choices.ChooseEvent(rng);
+    choices.events.clear();
+    check(copy == world::PossibleEvent{9, 6, 5, 4, 3, 2}, "selection must copy all six fields");
+    const auto calls = rng.calls;
+    try {
+        (void)choices.ChooseEvent(rng);
+        check(false, "invalid provider index accepted");
+    } catch (const std::out_of_range&) {
+        check(rng.calls == calls + 1, "invalid provider index must fail after selection");
+    }
+}
+
+void test_volcanoes() {
+    World w;
+    auto& rng = w.f.game.gameplay;
+    auto& events = w.manager.random_events;
+    auto& v = events.volcanoes;
+    check(v.GetPercentVolcanoesActive() == 100, "empty volcano percentage");
+    v.normal = {{-1, 4, 0}, {1, 5, -1}, {2, 6, 2}};
+    v.wonders = {{1}};
+    check(!v.normal[0].IsActive() && v.normal[2].IsActive() && v.wonders[0].IsActive() &&
+              v.GetNumNormalVolcanoes(false) == 3 && v.GetNumNormalVolcanoes(true) == 2 &&
+              v.GetNumActiveVolcanoes() == 1 && v.GetPercentVolcanoesActive() == 50,
+          "normal, named and natural wonder counts");
+    v.SetVolcanoActive(true, 42, rng, w);
+    check(v.normal[1].active_since == 42 && v.normal[0].active_since == 0 &&
+              w.reports == std::vector<Id>{5} && w.notices == std::vector{0x83a55269u},
+          "activation selection or visibility");
+    v.SetVolcanoActive(true, 43, rng, w);
+    check(rng.calls == 1, "no named volcano available");
+    v.SetVolcanoInactive(true, rng, w);
+    check(v.normal[1].active_since == -1 && w.reports == std::vector<Id>{5, 5} &&
+              w.notices == std::vector{0x83a55269u, 0xd387ec4du}, "deactivation reports");
+
+    v.wonders.clear();
+    v.normal = {{-1, 7, 9}, {1, 8, 3}};
+    rng.Initialize(11);
+    v.SetVolcanoInactive(true, rng, w);
+    check(v.GetNumActiveVolcanoes() == 2 && rng.calls == 1 && w.reports.size() == 2,
+          "unnamed active volcano affects bound but cannot be selected");
+    v.SetVolcanoInactive(false, rng, w);
+    check(v.normal[0].active_since == -1, "unnamed inactive target");
+    v.SetVolcanoActive(false, 3, rng, w);
+    check(v.normal[0].active_since == 3, "unnamed active target");
+
+    v.normal = {{-1, 1}};
+    rng.Initialize(1);
+    check(!events.ChangeVolcanoStatus(3, 5, rng, w), "unnamed volcano only");
+    v.normal = {{2, 2}, {3, 3}, {4, 4}};
+    check(!events.ChangeVolcanoStatus(3, 5, rng, w), "missing realism");
+    w.target = 0;
+    check(!events.ChangeVolcanoStatus(3, 5, rng, w) && rng.calls == 0, "no active volcano");
+    w.target = 100;
+    events.game_end = 31;
+    // 30 / (2 * 3) is 5, reduced to 1 for a deficit of three. Seed 1
+    // would give a nonzero roll at 5. The next draw picks index 1.
+    check(events.ChangeVolcanoStatus(3, 5, rng, w) && v.normal[1].active_since == 5 &&
+              rng.calls == 2 && rng.seed == 0x967eb0e7, "volcano catch-up and selection draws");
+    w.target = 33;
+    check(v.GetPercentVolcanoesActive() == 33, "integer volcano percentage");
+    events.game_end = 501;
+    check(!events.ChangeVolcanoStatus(3, 6, rng, w) && rng.calls == 3,
+          "failed status roll must skip selection");
+    events.game_end = 2;
+    check(events.ChangeVolcanoStatus(3, 7, rng, w) && v.normal[1].active_since == -1 &&
+              rng.calls == 5, "equal percentage deactivates, zero-bound draw");
+}
+
+void test_random_events() {
+    World w;
+    auto& events = w.manager.random_events;
+    auto& rng = w.f.game.gameplay;
+    auto& trace = w.f.trace;
+    events.game_start = 10;
+    events.start_turn = 3;
+    events.configured_realism = 3;
+    check(events.GetExpectedGameTurns() == 500 && events.GetRealism() == 3, "event defaults");
+    events.speed_turns = {10, std::nullopt, 20};
+    events.realism = 0;
+    check(events.GetExpectedGameTurns() == 30 && events.GetRealism() == 0, "event overrides");
+    events.realism = -1;
+    events.game_end = 40;
+    events.speed_turns = {-1};
+    check(events.GetExpectedGameTurns() == 30, "game length overrides speed");
+    events.DoTurn(15, rng, w);
+    events.enabled = true;
+    events.DoTurn(11, rng, w);
+    check(trace.empty() && rng.calls == 0, "early or disabled events");
+    events.DoTurn(12, rng, w);
+    const std::vector<std::string> no_event{"continue", "compile", "log", "notifications"};
+    check(trace == no_event && rng.calls == 0, "empty candidates still notify");
+    trace.clear();
+    w.candidates.events = {{}};
+    w.candidates.weights = {{0, 5}};
+    events.DoTurn(13, rng, w);
+    check(trace == no_event && rng.calls == 1 && w.applied.empty(), "sentinel event draw");
+    trace.clear();
+    rng.Initialize(0);
+    w.target = 80;
+    events.volcanoes.normal = {{1, 19}};
+    w.candidates.events = {{}, {9, 3, -1, 1, 4, 19}};
+    w.candidates.weights = {{0, 60}, {1, 40}};
+    events.DoTurn(14, rng, w);
+    check(trace == std::vector<std::string>{"continue", "compile", "log", "apply", "notifications"}
+              && w.applied == std::vector{w.candidates.events[1]} &&
+              events.volcanoes.normal[0].active_since == 14 && rng.calls == 3 &&
+              rng.seed == 0xa70427df && w.f.game.map.calls == 0 && w.f.game.policy.calls == 0,
+          "event selection after volcano transition, game RNG only");
+}
+
+void test_congress() {
+    World w;
+    using C = world::Congress;
+    auto& c = w.manager.congress;
+    auto& segments = c.segments;
+    segments.indices = {{C::regular, 1}, {C::special, 2}, {C::resolution, 3}, {11, 0},
+                        {12, -1}, {13, 4}};
+    segments.disabled = {false, false, false, false};
+    for (const auto type : {11u, 12u, 13u, 14u}) {
+        segments.SetTurnSegmentDisabled(type, true);
+        check(segments.IsTurnSegmentDisabled(type) == (type != 11),
+              "segment read accepts index zero, write rejects it, invalid reads disabled");
+    }
+    segments.SetTurnSegmentDisabled(C::regular, true);
+    check(segments.IsTurnSegmentDisabled(C::regular), "valid segment disable");
+    segments.SetTurnSegmentDisabled(C::regular, false);
+    check(!segments.IsTurnSegmentDisabled(C::regular), "valid segment enable");
+    c.AwardFavor(w);
+    check(w.favor == std::vector<std::pair<Id, Id>>{{1, -2}, {0, 0}},
+          "alive order, signed Q8 shift and zero award");
+    w.favor.clear();
+    c.DoTurn(w);
+    check(w.favor.empty() && c.session_counter == 0 && c.elapsed == 0 &&
+              segments.disabled == std::vector<bool>{false, true, true, true},
+          "disabled congress must disable every segment");
+    c.enabled = true;
+    c.era = 1;
+    c.initial_era = 2;
+    c.turns_between_sessions = 2;
+    c.DoTurn(w);
+    check(c.session_counter == 1 && c.elapsed == 1 && w.favor.size() == 2 &&
+              w.discussion_checks == 0, "favor and counters before congress era");
+    c.era = 2;
+    w.discussions = true;
+    c.DoTurn(w);
+    check(c.session_counter == 2 && c.elapsed == 2 &&
+              segments.disabled == std::vector<bool>{false, true, false, true},
+          "special session defers due normal session");
+    w.discussions = false;
+    c.DoTurn(w);
+    check(c.session_counter == 0 && c.elapsed == 3 &&
+              segments.disabled == std::vector<bool>{false, false, true, true},
+          "only normal counter resets");
+    c.DoTurn(w);
+    check(c.session_counter == 1 && segments.disabled == std::vector<bool>{false, true, true, true},
+          "disable stale segments");
+    c.DoTurn(w);
+    check(c.session_counter == 0 && c.elapsed == 5 && !segments.IsTurnSegmentDisabled(C::regular),
+          "regular session threshold is inclusive");
+    c.session_counter = c.elapsed = std::numeric_limits<Id>::max();
+    c.DoTurn(w);
+    check(c.session_counter == std::numeric_limits<Id>::min() && c.elapsed == c.session_counter,
+          "congress counter wrap");
+}
+
 struct Activation : c6::ActivationEffects {
     using Step = c6::ActivationStep;
     c6::movement::Player player;
@@ -874,6 +1275,13 @@ int main(int argc, char** argv) {
             return 0;
         }
         check(argc == 1, "expected no arguments or --trace");
+        test_world_dispatch();
+        test_pantheon_rotation();
+        test_world_quests();
+        test_event_choice();
+        test_volcanoes();
+        test_random_events();
+        test_congress();
         test_player_activation();
         test_activation_events();
         test_completion_delivery();

@@ -25,9 +25,9 @@ processor itself. The caller handles any outer game work after those calls.
 the relevant boundaries.
 
 Implement `TurnEffects` for the world, player managers, notification blocker
-query, policy work, automation and diplomacy. `BeginWorldTurn` includes the
-world upkeep boundary and begin signal. `EndWorldTurn` represents the end
-signal. Queue NPC commands externally and dispatch them after the processor
+query, policy work, automation and diplomacy. `BeginWorldTurn` handles the
+begin signal. If `TurnEffects::world` is unset, supply world upkeep there too.
+`EndWorldTurn` represents the end signal. Queue NPC commands externally and dispatch them after the processor
 returns. The processor stores no callback references or RNGs. Callbacks must
 preserve the roster and avoid reentrant scheduler calls. Exceptions from
 effects have no rollback guarantee. Integrating this state and the queue
@@ -51,7 +51,7 @@ The following rules come from its instructions and symbol relocations.
 | `0x2b5c720`, `0x2b5ac00`, `0x2b5acb0`, `0x2b5bd70` | Clear first-activation and event bits before the activation callback. Increment unsigned phase, turn and AI update counters after player work. Invalidate the blocker on the first phase update and refresh it unless complete. |
 | `0x2b5ad20`, `0x2b5b1a0`, `0x2a0cae0`, `0x2a54880` | Clear active before automation. Successful unready during deactivation suppresses a second activation event. The tactical phase revisits outstanding automation before it ends. |
 | `0x2a0ca90`, `0x2a0c750`, `0x2b5aa00`, `0x2a54870` | Phase end precedes round end. Set advance and completion, end living players' turns, clear phase to −1 and signal the ending turn. The turn number stays unchanged. |
-| `0x2a0c460`, `0x2b5a8c0`, `0x2a54860`, `0x2661e40`, `0x2a0c9e0`, `0x2b5ab10` | Begin players in slot order before incrementing the signed turn number if advancing. The virtual world call resolves to Game Instance DoBeginTurn. Begin the enabled phase, reset phase counters and activate the first player before clearing round flags. |
+| `0x2a0c460`, `0x2b5a8c0`, `0x2a54860`, `0x2d77fa0`, `0x2a0c9e0`, `0x2b5ab10` | Begin players in slot order before incrementing the signed turn number if advancing. The virtual world call resolves to Game Instance DoBeginTurn. Begin the enabled phase, reset phase counters and activate the first player before clearing round flags. |
 
 The base gameplay data in `turnphases.xml` describes the sequential phase.
 `expansion2_turnphases.xml` adds World Congress segments. This path assumes
@@ -61,6 +61,69 @@ jobs and diplomacy stalls are outside scope. The API rejects unsupported
 rosters, inactive senders and signed turn overflow. These are local checks.
 Stock ignores some invalid messages and has no equivalent active-sender guard
 in the inspected message handler.
+
+## World startup
+
+Assign a borrowed `WorldTurnManager` to `TurnEffects::world` for XP2 upkeep.
+Construct it with the game's gameplay `Random` by reference and a
+`world::Effects` implementation. Populate temporary routes, Great People
+timeline status, player religion, quest records, event settings, volcanoes
+and Congress state from the same game. Keep them live across calls. The
+host supplies living majors in manager order, stable during each pass.
+The world manager runs after the signed turn increment and before the
+begin report and signal at `0x2a0c6d6–0x2a0c71c`. A failed callback stops the
+sequence and leaves earlier mutations in place.
+
+The XP2 override at `0x2d77fa0` starts with map upkeep and ends with a tail
+call to Heroes. The base implementation at `0x2661e40` returns immediately.
+The order agrees with `c6-re/docs/linux-turn-progression.md` and the XP2 ELF
+dispatch targets recorded in `target/inventory/dispatch.tsv`. Each row
+below follows the previous row synchronously.
+
+| Stage | Evidence and behavior |
+| --- | --- |
+| Map, climate | `0x2a480e0` checks the live component count before every index. The host executes component calls and climate upkeep. |
+| Trade, Great People | `0x2c05960` and `0x2c05990` clear temporary routes in reverse order and signal once only if the old count was nonzero. Route handles stand in for route objects. `0x29cf480` marks the timeline initialized after its callback returns, checks guarantees with both IDs −1 and checks lapsed claims. |
+| Religion, quests | `0x2a160c0` resets the pantheon turn owner. Among living majors without a pantheon, skip the previous owner and keep the first highest signed Q8 balance, even if negative. If none qualifies, restore the previous owner if still without a pantheon. `0x26a7710` calls `0x26a7720`, which archives then erases state 2 and erases state 3 without archiving. |
+| Random events, fallout | `0x2a0f470` gates events on capability `0x72ce2afb` and the inclusive turn `game_start + RANDOM_EVENT_START_TURN - 1`. Continue existing climate events, check volcanoes, compile and log candidates, then choose if nonempty. Apply only a non-sentinel type. Send climate notifications even for an empty list. `0x29a8670` runs fallout before reactor updates. |
+| Relations, eras, emergency, Congress | The first three managers are supplied. `0x2c4a600` reads the era before awarding favor. Capability `0x7237dec9` enables favor and both counters even before the initial era. Once eligible, a special discussion takes precedence over a due regular session. Only a regular session resets its counter. Resolution starts disabled in every case. |
+| Economy, heroes | `0x26472b0` forwards to economic recalculation. The Heroes tail call at `0x2d7805f` completes the sequence. Both effects are supplied. |
+
+Congress uses the resolved turn segment indices and disabled flags. The
+setter at `0x2a55380` ignores index zero. The getter at `0x2a54f90` reads it
+and treats an invalid index as disabled. Provide the game-speed-adjusted
+session interval, discussion predicate, per-player favor rates and balance
+change callback. `0x2c4a830` uses the arithmetic right shift in
+`FixedPointT<8>::AsInt` at `0x1fccdb0`, including for negative fractions.
+The sequential processor still assumes no active Congress phase. Use the
+world manager directly to study session selection outside that subset.
+
+### Event draws
+
+The gameplay stream follows `c6-re/docs/linux-rng-inventory.md` and the
+`GetRandNum` reference at `0x3b1c648`. Volcano activity uses the virtual
+slots resolved at `0x3b04b10`, `0x3b04b18` and `0x3b04b28`. A normal volcano
+is active from a positive activation turn. Natural wonder volcanoes always
+count as active for the percentage. They never enter the normal selection
+pool. `0x2a0f590` can draw to change status and then draw again to select a
+normal volcano. Deactivation can select past the named subset because the
+bound counts unnamed active volcanoes too. Both transitions report a true
+flag. Only living majors with the plot revealed get a notification.
+
+Supply the realism percentage and the compiler's ordered event and weight
+vectors. Weight entries carry their own indices. `0x2a0f990` uses
+`0x263ce80` and `0x263ef30` to draw with the low 16 bits of the total weight
+and subtract signed 32-bit weights until negative. Even a zero bound
+consumes a draw. A malformed index throws locally after that draw.
+Application, climate continuation, map visibility, reports and nested RNG
+draws remain with the provider. Native dirty tracking, logging text and
+localization are outside this model.
+
+The [world function records](functions/world.tsv) identify the direct
+tests. They use synthetic inputs to verify changes to state, draw counts,
+seeds, callback failures and the processor boundary. The archived handoff
+fixture leaves the manager unbound. It provides no comparison of the new
+world behavior against a live engine.
 
 ## Ordered player activation
 
