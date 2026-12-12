@@ -1,0 +1,123 @@
+#pragma once
+
+#include "c6/growth.hpp"
+#include "c6/random.hpp"
+
+#include <cstdint>
+#include <span>
+#include <vector>
+
+namespace c6::research {
+
+using TechId = std::int32_t;
+inline constexpr TechId no_tech = -1;
+
+struct Technology {
+    std::int32_t cost;
+    std::int32_t era = -1;
+    bool repeatable = false;
+    bool hidden_until_prereq_complete = false;
+};
+
+struct TechNode {
+    TechId type;
+    bool active = true;
+    std::int32_t cost_q8 = -256;
+    std::vector<TechId> prerequisites{};
+};
+
+struct Era {
+    std::int32_t chronology;
+    std::vector<TechId> technologies{};
+};
+
+struct Boost {
+    TechId technology;
+    std::int32_t percent;
+};
+
+// The initialized graph can differ from the definition table and iteration order.
+// Technology and era references are resolved collection indexes.
+struct GameTechs {
+    explicit GameTechs(std::int32_t speed_percent = 100);
+
+    std::vector<Technology> definitions;
+    std::vector<TechNode> nodes;
+    std::vector<TechId> iteration;
+    std::vector<Boost> boosts;
+    std::vector<Era> eras;
+    std::int32_t current_era = -1;
+    std::int32_t after_era_percent_change = 20;
+    std::int32_t before_era_percent_change = -20;
+
+    [[nodiscard]] const TechNode* GetTechNode(TechId id) const;
+    [[nodiscard]] bool HasTech(TechId id) const;
+    [[nodiscard]] std::int32_t GetTechCost(TechId id, bool base_cost = false) const;
+    [[nodiscard]] std::int32_t GetBoostValue(const Boost& boost) const;
+
+private:
+    Economic economic_;
+};
+
+enum class InsertMode { Replace, Front, Back };
+enum class PlayerKind { Major, Barbarian, Other };
+
+[[nodiscard]] std::int32_t ComputeTurnsLeft(
+    std::int32_t cost, std::int32_t progress_q8, std::int32_t yield_q8);
+
+struct PlayerTechs {
+    explicit PlayerTechs(const GameTechs& game);
+
+    std::vector<TechId> queue;
+    std::int32_t overflow_q8 = 0;
+    std::int32_t science_rate_change_q8 = 0;
+    std::int32_t modified_boost = 0;
+    std::vector<bool> acquired;
+    std::vector<bool> boost_triggered;
+    std::vector<std::int32_t> progress_q8;
+    std::int32_t free_boosts_on_new_era = 0;
+    std::int32_t repeated = 0;
+    std::int32_t free_boost_wonder_era = 0;
+
+    bool operator==(const PlayerTechs&) const = default;
+
+    [[nodiscard]] bool HasTech(const GameTechs& game, TechId id) const;
+    [[nodiscard]] bool HasBoostBeenTriggered(const GameTechs& game, TechId id) const;
+    [[nodiscard]] std::int32_t GetResearchProgress(const GameTechs& game, TechId id) const;
+    [[nodiscard]] std::int32_t GetResearchCost(const GameTechs& game, TechId id) const;
+    [[nodiscard]] std::int32_t GetTurnsLeft(
+        const GameTechs& game, TechId id, std::int32_t yield_q8) const;
+    [[nodiscard]] std::int32_t GetNumTechsResearched(bool include_repeats) const;
+    [[nodiscard]] std::int32_t GetPercentCompleteAllTechs(const GameTechs& game) const;
+    [[nodiscard]] bool MoreToResearch(const GameTechs& game) const;
+    [[nodiscard]] bool IsTechRevealed(const GameTechs& game, TechId id) const;
+    [[nodiscard]] bool CanResearch(const GameTechs& game, TechId id) const;
+    [[nodiscard]] TechId GetResearchingTech() const;
+    [[nodiscard]] bool IsResearchingTech(TechId id) const;
+
+    // Low-level queue setters. Policy and command validation are separate.
+    void SetResearchingTech(const GameTechs& game, TechId id, InsertMode mode);
+    void SetResearchingTech(std::vector<TechId> incoming, InsertMode mode);
+
+    // Player-owned writes only. Progress methods return true on completion.
+    void SetTech(const GameTechs& game, TechId id, bool value);
+    bool SetResearchProgress(const GameTechs& game, TechId id, std::int32_t value_q8);
+    bool ChangeResearchProgress(const GameTechs& game, TechId id, std::int32_t delta_q8);
+    bool ChangeCurrentResearchProgress(const GameTechs& game, std::int32_t delta_q8);
+    void DoResearch(const GameTechs& game, std::int32_t yield_q8);
+    void TriggerBoost(const GameTechs& game, TechId id);
+    void ReverseBoost(const GameTechs& game, TechId id);
+    void GrantAllBoostsByEra(const GameTechs& game, std::int32_t first, std::int32_t last);
+    void GrantRandomBoostsByEra(const GameTechs& game, std::int32_t count,
+        std::int32_t first, std::int32_t last, Random& gameplay);
+    void GrantRandomBoostGoodyHut(const GameTechs& game, std::int32_t count, Random& gameplay);
+    void OnPlayerTechResearched(const GameTechs& game, TechId id, PlayerKind source,
+        PlayerKind recipient, std::span<const PlayerTechs> alive_majors);
+
+private:
+    [[nodiscard]] std::vector<TechId> BoostCandidates(
+        const GameTechs& game, std::int32_t first, std::int32_t last) const;
+    void CheckStorage(const GameTechs& game) const;
+};
+
+}  // namespace c6::research

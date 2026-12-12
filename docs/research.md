@@ -1,0 +1,39 @@
+# Technology research
+
+`c6::research` takes an initialized technology graph, resolved definition indexes and an independent `PlayerTechs` value for each player. Supply the final signed Q8 science yield to `DoResearch`, including any science rate change. One science equals 256 raw units. The queue setters are low-level operations. Use `CanResearch` to check a current choice separately. No policy selects a technology here.
+
+## Linux XP2 evidence
+
+These are module-relative addresses in `libGameCore_XP2.so` from Steam build 15296837, SHA-256 `a0b6611f45ed28fa7bf6e18d608cafddbdd5b1c20cfd880cb50937af731c1faa`. I checked the instructions and calls at these entries.
+
+| Operation | RVAs | Behavior covered |
+| --- | --- | --- |
+| Definition count, game availability and node lookup | `0x2a2d150`, `0x2a2d160`, `0x2a2d180` | Prefer a matching positional node, then search in node order. The active flag gates ownership and progress queries. |
+| Game cost, maximum era and player cost | `0x2a2d210`, `0x26ade70`, `0x2b8acb0` | Take the whole node cost, falling back to the definition for −1. For adjusted cost apply the era percentage by chronology, then game speed. Clamp nonpositive Q8 to one science before extracting whole units. A missing node returns −1. |
+| Player array initialization, ownership, progress and boost flags | `0x2b8a280`, `0x2b8ac60`, `0x2b8b080`, `0x2b8c170` | Arrays start at the definition count. Invalid or inactive query targets read as zero or false. |
+| Visibility and eligibility | `0x2b8c080`, `0x2b8bfb0` | A hidden technology with prerequisites is revealed by acquisition, a boost or any acquired prerequisite. Research requires all prerequisites. |
+| Current technology, membership and queue setters | `0x2b8aa50`, `0x2b8b890`, `0x2b8ba90`, `0x2b8bcf0`, `0x2b8e360`, `0x2b8e530` | Membership tests the front. A single front insertion removes the first old occurrence. A queue insertion removes all overlaps from the lower-priority side, keeping duplicates within the higher-priority side. |
+| Research turn, direct change and current change | `0x2b8a950`, `0x2b8aa80`, `0x2b8ac20` | A turn consumes overflow once, banking the total with no selection. Direct changes to unavailable targets add to overflow. A valid change replaces prior overflow only on strict excess. |
+| Absolute progress and acquisition | `0x2b8acd0`, `0x2b8b0f0` | At cost or higher, acquire, count repeats, clear progress, then prune the acquired queue prefix only if the completed technology was first. Absolute writes create no overflow. |
+| Turns left | `0x2b8b8f0`, `0x2d57990` | Include only positive overflow. The final remainder test compares single-precision values. |
+| Remaining research, percent and count | `0x2b8b010`, `0x2b8dc20`, `0x2b8d8e0`, `0x2b8d970` | Percentage uses the game iteration vector and definition count. Raw acquisition count can include repeats. |
+| Trigger, value and reversal | `0x2b8c1c0`, `0x2842cd0`, `0x2b8cd10` | Set the flag before finding the first matching boost. Convert the whole award to a Q8 ratio, multiply by 100, add the modifier, scale cost again, truncate to whole science and cap at the remaining Q8 cost. Reversal clears the flag and sets progress to zero. |
+| Era grants, tribal village selection and boost presence | `0x2b8cd70`, `0x2b8d010`, `0x2b8d220`, `0x2842870` | A village finds the earliest eligible chronology via the game iteration vector. Candidates come from ordered era technology references and must be active, unowned, unboosted and have a boost. |
+| Random removal, draw and erase | `0x2b8e870`, `0x1fe5240`, `0x2b92830` | Each selection takes one gameplay draw with the current 16-bit pool size, including size one. Erasure preserves order. |
+| Research catch-up listener | `0x2b8da30` | After a major researches a technology, a nonmajor, nonbarbarian recipient who lacks it gets progress set to cost minus one whole science if at least half of alive majors know it, rounded up with minimum one. |
+
+The Q8 assignment and conversion entries are `0x1fcdc10`, `0x1fccdb0` and `0x1fe2170`. Addition and subtraction at `0x1fceae0` and `0x1fe4aa0` retain 32 bits. Multiplication, division and percentage scaling at `0x1fceb20`, `0x1fe55e0` and `0x1fe7310` use wide intermediates. The rules database in the recorded scenarios has SHA-256 `c880adaedcfd6da7808302b3b76bb9cad7d3188b35ae78e780cff7b56e04477e`. Its global parameters give +20% for later and −20% for earlier eras.
+
+## Recorded observations
+
+The tests encode selected expected values independently of the local files. No engine ran for these checks. I inspected the version 6 technology records in the archived player streams using the field order of the writer at `0x2b89f90`. Each record contained 77 acquisition, boost and progress entries.
+
+- `c6-re/evidence/linux/small-research-batch-8258.json` identifies the original capture. In its `action` directory the player 0 record at offset `0x670d` had Pottery first, cost 25 and science rate change 2560 Q8. The `before` to `progress-after` case advances 0 to 2560. The separate `completion-before` to `after` case starts at 5120 and ends acquired with zero progress, 1280 overflow and an empty queue. Player 62 at offset `0x6600` reaches 6144 Q8 in that second case. The four gameplay random records match byte for byte. The tests supply the observed rate as the final yield and call the catch-up listener separately.
+- `c6-re/artifacts/linux-village-research-boost/native-2/action` shows Astrology boosted at 4864 Q8 by `alpine-hill-before`. Between `village-entry-before` and `village-entry-completed`, Bronze Working gains its boost and 7936 Q8. Both definitions specify 40%, with costs 50 and 80. The tests check the two awards and unchanged Pottery selection.
+- Village entry advances gameplay RNG from seed 4273876133 at call 612 to 3100894344 at call 615. The test **conditionally** isolates the third draw using seed 18982955 after two advances and Ancient technologies in definition order. It matches the observed award and final RNG. The endpoints alone do not establish which draw selected the technology or prove the reference order. The other two draws and the full reward procedure remain outside this test.
+
+## Limits
+
+The remaining checks use instruction-derived synthetic cases. The model expects resolved technology-only boost references, valid era links and caller-provided graph and era order. It does not construct the tree, resolve hashes, validate a full command, compute science yield, or serialize a game. An invalid boost reversal index, inconsistent player array sizes on progress writes and unsupported speed percentages are local input errors.
+
+Completion and boost methods cover the player's own fields. They omit synchronous event consumers, team sharing, diplomacy checks, unit and district updates, and notifications. The catch-up method is an independently callable listener. Its caller supplies the source and recipient categories and the current alive-major list. Integration with the turn driver and event dispatch remains open. The stored rate and free boost counters are preserved through these operations. The random grant methods take the gameplay stream explicitly.

@@ -28,6 +28,7 @@ macro_rules! cpp_checks {
 
 cpp_checks!(calendar, random, geometry, growth, combat, game);
 cpp_checks!(turn);
+cpp_checks!(research);
 
 #[test]
 #[ignore = "Requires the original Linux host, GameCore and matching local fixture catalogs"]
