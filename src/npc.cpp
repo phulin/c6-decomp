@@ -470,7 +470,7 @@ std::vector<NpcUnit*> BarbarianTribe::CreateUnits(BarbarianManager& m, std::stri
         if (static_cast<Int>(created.size()) >= count || !valid_site(player, *plot, defs[type].domain)) return;
         auto* unit = player.create(type, invalid);
         if (!unit) return;
-        unit->tribe = index;
+        unit->SetBarbarianTribeIndex(index);
         PlotCoord destination = invalid;
         if (!player.valid(*unit, plot->location, 16, destination, 2)) {
             player.destroy(*unit, true, -1);
@@ -486,14 +486,14 @@ std::vector<NpcUnit*> BarbarianTribe::CreateUnits(BarbarianManager& m, std::stri
 // Linux XP2 RVA 0x2825a00
 bool BarbarianTribe::CreateDefender(BarbarianManager& m, PlotCoord center) {
     auto units = CreateUnits(m, type_of(m, name).defender, center, 0, 1);
-    for (auto* unit : units) unit->ai_type = 4;
+    for (auto* unit : units) unit->SetAIType(4);
     return !units.empty();
 }
 
 // Linux XP2 RVA 0x2825bc0
 bool BarbarianTribe::CreateScouts(BarbarianManager& m, PlotCoord center, Int radius, Int count) {
     auto units = CreateUnits(m, type_of(m, name).scout, center, radius, count);
-    for (auto* unit : units) unit->ai_type = 2;
+    for (auto* unit : units) unit->SetAIType(2);
     scouts = add(scouts, static_cast<Int>(units.size()));
     return !units.empty();
 }
@@ -640,7 +640,7 @@ bool BarbarianTribe::StartCityAttackBehaviorTree(BarbarianManager& m, const Trib
 
 // Linux XP2 RVA 0x2826130
 void BarbarianTribe::OnTurnActivate(BarbarianManager& m, Random& gameplay) {
-    if (!alive || !camp.IsValid()) return;
+    if (!IsAlive() || !camp.IsValid()) return;
     RecalculateLocalFoodYield(m.player->world);
     if (auto* clans = m.clans) {
         if (IsConversionEnabled() && gameplay.Get(100) > clans->increment_chance) {
@@ -817,9 +817,10 @@ Int BarbarianManager::FindTribeOfType(Int type, bool allow_reuse, Random& gamepl
     auto unused = all;
     std::vector<Int> living, dead;
     for (const auto& tribe : tribes) {
-        if (names.at(tribe.name).type != type) continue;
-        std::erase(unused, tribe.name);
-        (tribe.alive ? living : dead).push_back(tribe.name);
+        const auto name = tribe.GetTribeNameType();
+        if (names.at(name).type != type) continue;
+        std::erase(unused, name);
+        (tribe.IsAlive() ? living : dead).push_back(name);
     }
     auto choose = [&](const auto& pool) { return pool[gameplay.Get(pool.size())]; };
     if (!unused.empty()) return choose(unused);

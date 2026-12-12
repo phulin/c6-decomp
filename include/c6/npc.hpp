@@ -21,6 +21,9 @@ namespace initialization { struct StartingGrants; struct GrantPlayer; struct Sta
 struct TurnUnit;
 struct BarbarianManager;
 struct ClanReports;
+struct TribeLifecycle;
+namespace builder { struct World; }
+namespace unit_lifetime { struct Manager; }
 struct FreeCitiesManager;
 namespace initialization { struct Slot; }
 
@@ -28,6 +31,11 @@ struct NpcUnit {
     std::uint32_t controller = 0xffffffff;
     std::int32_t tribe = -1, build_charges = 0, ai_type = -1;
     PlotCoord location{-9999, -9999};
+    // Optional live record, owned by the player's unit roster.
+    initialization::StartingUnit* record = nullptr;
+    [[nodiscard]] std::int32_t GetAIType() const;
+    void SetAIType(std::int32_t);
+    void SetBarbarianTribeIndex(std::int32_t);
 };
 
 struct AIController {
@@ -83,6 +91,7 @@ struct NpcUnitDefinition {
     bool has_trait = false;
     std::vector<std::int32_t> replaces{};
     std::int32_t ranged_combat = 0, base_moves = 0;
+    bool clan_excluded = false; // Unit property 0x850b3362
 };
 
 struct TreeTarget {
@@ -214,6 +223,12 @@ struct BarbarianTribe {
     std::optional<std::int32_t> last_hire{}, last_incite{}; // 0x5e92bc93, 0x7aecdbb9
     std::optional<std::int32_t> inciter{}, incited_against{}; // 0x7597d9a4, 0x0b1365e2
 
+    [[nodiscard]] bool IsAlive() const;
+    void SetAlive(bool);
+    [[nodiscard]] std::int32_t GetTribeNameType() const;
+    void OnUnitDied(const BarbarianManager&, const initialization::StartingUnit&);
+    void ExpelForeignUnitsFromCamp(TribeLifecycle&);
+    void ExpelTribeUnitsFromPlayerTerritory(TribeLifecycle&, std::int32_t player);
     void SetRampageTarget(std::int32_t player);
     [[nodiscard]] initialization::StartingUnit* FindFirstRansomUnit(
         initialization::GrantPlayer& barbarians, std::int32_t player) const;
@@ -276,6 +291,9 @@ struct Clans {
     [[nodiscard]] std::int32_t SelectBestTribeHireUnit(const BarbarianManager&, const BarbarianTribe&) const;
     std::function<void(BarbarianTribe&, std::int32_t, std::int32_t)> hired{}, incited{};
     std::function<void(BarbarianTribe&, initialization::StartingUnit&, std::int32_t)> ransomed{};
+    std::function<void(std::int32_t tribe)> destroyed_log{};
+    void OnTribeDestroyed(const BarbarianTribe*);
+    [[nodiscard]] bool IsClanExcludeUnitType(const NpcPlayer&, std::int32_t type) const;
 };
 
 struct BarbarianManager {
@@ -305,6 +323,15 @@ struct BarbarianManager {
     std::function<void(bool attack, std::int32_t name, const TribeTarget&)> operation_started{};
 
     std::vector<std::int32_t> allowed_raid_turn{};
+    std::function<void(BarbarianTribe&)> tribe_destroyed{};
+    std::int32_t boldness_per_scout_lost = 0, boldness_per_unit_lost = 0, boldness_per_kill = 0;
+    [[nodiscard]] PlotCoord GetCampForTribe(std::int32_t owner, std::int32_t index) const;
+    void OnCombatOccurred(const initialization::StartingUnit* attacker, const initialization::StartingUnit* defender);
+    void OnPillage(const initialization::StartingUnit*, std::int32_t improvement, std::int32_t building,
+                   std::int32_t district, std::int32_t plot);
+    void OnImprovementDestroyed(const unit_lifetime::Manager&, const Map::Plot&, std::int32_t owner,
+                                std::int32_t type, bool pillaged);
+    void RemoveTribe(builder::World&, std::int32_t index);
     [[nodiscard]] NpcPlayer* GetPlayer() const;
     [[nodiscard]] bool IsPlotBarbarianCamp(const Map::Plot*) const;
     [[nodiscard]] const BarbarianTribe* GetTribe(std::int32_t index) const;
