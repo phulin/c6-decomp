@@ -188,6 +188,12 @@ struct PlayerReligion {
     Id beliefs_earned = 0;
     Id natural_wonder_relic = 0;
     Id dispersal_faith = 0;
+    Id launched_inquisition = 0;
+    Id start_inquisition_charges = -1;
+    [[nodiscard]] bool HasLaunchedInquisition() const;
+    void SetLaunchedInquisition(bool);
+    [[nodiscard]] Id GetStartInquisitionCharges() const;
+    void SetStartInquisitionCharges(Id);
     [[nodiscard]] Id GetFaithFromDispersal() const;
 
     [[nodiscard]] Id GetNaturalWonderRelic() const;

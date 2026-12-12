@@ -31,6 +31,7 @@ cpp_checks!(sight_sharing);
 cpp_checks!(unit_sight);
 cpp_checks!(religion);
 cpp_checks!(religious_units);
+cpp_checks!(apostle_operations);
 cpp_checks!(found_religion);
 cpp_checks!(player_operations);
 cpp_checks!(unit_commands);

@@ -100,6 +100,26 @@ const ReligionData* GameReligion::GetReligionCreatedByPlayer(Id player) const {
     return nullptr;
 }
 
+// Linux XP2 RVA 0x2b61290
+bool PlayerReligion::HasLaunchedInquisition() const {
+    return launched_inquisition != 0;
+}
+
+// Linux XP2 RVA 0x2b612a0
+void PlayerReligion::SetLaunchedInquisition(bool value) {
+    launched_inquisition = value;
+}
+
+// Linux XP2 RVA 0x2da03f0
+Id PlayerReligion::GetStartInquisitionCharges() const {
+    return start_inquisition_charges;
+}
+
+// Linux XP2 RVA 0x24289b0
+void PlayerReligion::SetStartInquisitionCharges(Id value) {
+    start_inquisition_charges = value;
+}
+
 // Linux XP2 RVA 0x2b60fc0
 bool PlayerReligion::HasCreatedReligion(const GameReligion& game) const {
     const auto* row = game.GetReligionCreatedByPlayer(id);
