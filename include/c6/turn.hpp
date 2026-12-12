@@ -295,6 +295,7 @@ struct TurnReport {
 
 namespace congress { struct Manager; }
 namespace climate { struct Manager; }
+namespace random_events { struct Manager; }
 
 namespace world {
 
@@ -398,6 +399,7 @@ struct RandomEvents {
     std::vector<std::optional<std::int32_t>> speed_turns;
     Volcanoes volcanoes;
     EventChoices choices;
+    random_events::Manager* manager = nullptr;
 
     [[nodiscard]] Id GetRealism() const noexcept;
     [[nodiscard]] std::int32_t GetExpectedGameTurns() const noexcept;

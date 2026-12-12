@@ -11,6 +11,7 @@
 #include "c6/congress.hpp"
 #include "c6/emergency.hpp"
 #include "c6/climate.hpp"
+#include "c6/random_events.hpp"
 #include "c6/monopolies.hpp"
 #include "c6/fallout.hpp"
 #include "c6/relations.hpp"
@@ -974,12 +975,14 @@ void RandomEvents::DoTurn(std::int32_t turn, Random& gameplay, Effects& effects)
     }
     effects.Run(Step::continue_events);
     ChangeVolcanoStatus(setting, turn, gameplay, effects);
-    effects.CompilePossibleEvents(setting, choices);
+    if (manager) manager->CompilePossibleEvents(*this, setting, turn, gameplay);
+    else effects.CompilePossibleEvents(setting, choices);
     effects.LogPossibleEvents(setting);
     if (!choices.events.empty()) {
         const auto selected = choices.ChooseEvent(gameplay);
         if (selected.type != -1) {
-            effects.ApplyEvent(selected);
+            if (manager) manager->ApplyEvent(*this, selected, turn, gameplay);
+            else effects.ApplyEvent(selected);
         }
     }
     effects.Run(Step::climate_notifications);
@@ -1109,8 +1112,14 @@ void WorldTurnManager::DoBeginTurn(std::int32_t turn) {
     using enum world::Step;
     if (quest_manager) quest_manager->turn = turn;
     MapDoTurn(turn);
-    if (climate_manager) {
-        climate_manager->DoTurn(turn, effects.AliveMajors(), random_events.GetRealism());
+    auto* atmosphere = climate_manager;
+    if (auto* events = random_events.manager) {
+        atmosphere = &events->climate;
+        if (features.manager) events->features = features.manager;
+        if (rivers.manager) events->rivers = rivers.manager;
+    }
+    if (atmosphere) {
+        atmosphere->DoTurn(turn, effects.AliveMajors(), random_events.GetRealism());
     } else effects.Run(climate);
     if (trade) trade->turn = turn;
     TradeDoTurn();
@@ -1147,12 +1156,12 @@ void WorldTurnManager::DoBeginTurn(std::int32_t turn) {
                 }
             }
         }
-        if (climate_manager) {
-            session->average_last_co2 = climate_manager->GetLastTurnAverageCO2();
+        if (atmosphere) {
+            session->average_last_co2 = atmosphere->GetLastTurnAverageCO2();
             for (const auto id : living) {
                 auto& player = session->players.at(id);
-                player.this_co2 = climate_manager->GetPlayerThisTurnCO2(id);
-                player.last_co2 = climate_manager->GetPlayerLastTurnCO2(id);
+                player.this_co2 = atmosphere->GetPlayerThisTurnCO2(id);
+                player.last_co2 = atmosphere->GetPlayerLastTurnCO2(id);
             }
         }
     }

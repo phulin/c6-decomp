@@ -13,7 +13,7 @@ rva	implementation	test	status	limits
 0x2824910	c6::Autoplay::EndTurn	tests/turn.cpp test_autoplay_end	implemented	AutoPlayEndTurn script result supplied. Later application of changes is external.
 0x29a8670	c6::WorldTurnManager::FalloutDoTurn	tests/turn.cpp test_world_dispatch, test_bound_fallout	implemented	Bound plot timers and reactor ages or external callbacks
 0x29cf480	c6::WorldTurnManager::GreatPeopleDoTurn	tests/turn.cpp test_world_dispatch	implemented	Timeline, guarantees and claims callbacks supplied
-0x2a0f470	c6::world::RandomEvents::DoTurn	tests/turn.cpp test_random_events	implemented	Resolved capability and parameters, injected continuation, compilation, logging, application and notification
+0x2a0f470	c6::world::RandomEvents::DoTurn	tests/turn.cpp test_random_events, test_bound_sea_level	implemented	Resolved capability and parameters, supplied continuation, logging and notification
 0x2a0f570	c6::world::RandomEvents::GetRealism	tests/turn.cpp test_random_events	implemented	Configured realism supplied
 0x2a0f590	c6::world::RandomEvents::ChangeVolcanoStatus	tests/turn.cpp test_volcanoes	implemented	Resolved realism lookup and gameplay RNG, map-sized volcano counts
 0x2a0f990	c6::world::EventChoices::ChooseEvent	tests/turn.cpp test_event_choice	implemented	Provider must supply valid indices, no native archive tracking

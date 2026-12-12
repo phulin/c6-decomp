@@ -178,13 +178,17 @@ normal volcano. Deactivation can select past the named subset because the
 bound counts unnamed active volcanoes too. Both transitions report a true
 flag. Only living majors with the plot revealed get a notification.
 
-Supply the realism percentage and the compiler's ordered event and weight
-vectors. Weight entries carry their own indices. `0x2a0f990` uses
+A bound [event manager](random_events.md) compiles the candidate list and
+applies the weighted result using its own climate manager, the world RNG and
+the bound river and feature managers. Supply the realism percentage. With
+no manager the host supplies the ordered event and weight vectors. Weight entries carry their own indices. `0x2a0f990` uses
 `0x263ce80` and `0x263ef30` to draw with the low 16 bits of the total weight
 and subtract signed 32-bit weights until negative. Even a zero bound
 consumes a draw. A malformed index throws locally after that draw.
-Application, climate continuation, map visibility, reports and nested RNG
-draws remain with the provider. Native dirty tracking, logging text and
+The host supplies ongoing climate events, map visibility, reports and
+individual damage effects. The three-turn sea-level fixture starts with
+no event. Unit fuel use then reaches the threshold and floods a coastal
+improvement. A second turn at that threshold leaves event history unchanged. Native dirty tracking, logging text and
 localization are outside this model.
 
 The [world function records](functions/world.tsv) identify the direct

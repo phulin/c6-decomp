@@ -11,6 +11,7 @@
 #include "c6/congress.hpp"
 #include "c6/emergency.hpp"
 #include "c6/climate.hpp"
+#include "c6/random_events.hpp"
 #include "c6/monopolies.hpp"
 #include "c6/plot_yield.hpp"
 #include "c6/fallout.hpp"
@@ -605,6 +606,47 @@ void test_volcanoes() {
     events.game_end = 2;
     check(events.ChangeVolcanoStatus(3, 7, rng, w) && v.normal[1].active_since == -1 &&
               rng.calls == 5, "equal percentage deactivates, zero-bound draw");
+}
+
+void test_bound_sea_level() {
+    using namespace c6;
+    World w;
+    auto& state = w.manager.random_events;
+    state.enabled = true;
+    state.configured_realism = 3;
+    state.game_end = 101;
+    Map grid{5, 4, true, false};
+    plot_yield::Definitions definitions;
+    plot_yield::Rules tiles{grid, definitions};
+    auto& coast = tiles.plots[3];
+    coast.owner = 0;
+    coast.improvement = 1;
+    ResourceClimate resources;
+    resources.definitions[0] = {4, 500};
+    climate::Manager atmosphere{resources};
+    atmosphere.map = &tiles;
+    atmosphere.ever_alive_majors = w.majors;
+    atmosphere.co2_per_degree = 2000;
+    atmosphere.lowlands = {{1, 3}};
+    atmosphere.coastal_types = {{1, 99, 100}};
+    atmosphere.events = {{5, 99, 2, 0, 2, 11, true}};
+    random_events::Manager events{atmosphere};
+    events.definitions = {{.type=5, .effect_operator=climate::sea_level, .severity=2,
+                           .climate_points=2, .frequencies={{3, 1}}}};
+    state.manager = &events;
+    w.manager.DoBeginTurn(1);
+    check(events.history.empty() && !coast.pillaged && !w.manager.gameplay.calls,
+          "no event at the initial temperature");
+    resources.ConsumeResource(0, 0, 2, 3, true);
+    w.manager.DoBeginTurn(2);
+    check(atmosphere.IsFlooded(3) && coast.pillaged && atmosphere.last_sea_level_points == 2 &&
+          events.history.size() == 1 && events.history[0].type == 5 &&
+          events.history[0].start_turn == 2 && events.history[0].end_turn == 2 &&
+          w.manager.gameplay.calls == 1 && w.applied.empty(),
+          "fuel consumption triggers a single weighted sea level event and floods a worked improvement");
+    w.manager.DoBeginTurn(3);
+    check(events.history.size() == 1 && w.manager.gameplay.calls == 1 &&
+          state.choices.events.empty(), "sea level threshold cannot fire twice");
 }
 
 void test_random_events() {
@@ -2953,6 +2995,7 @@ int main(int argc, char** argv) {
         test_world_quests();
         test_event_choice();
         test_volcanoes();
+        test_bound_sea_level();
         test_random_events();
         test_congress();
         test_player_activation();
