@@ -1,0 +1,40 @@
+rva	implementation	test	status	limits
+0x20e3570	c6::unit_pillage::Route::IsRoute	tests/unit_pillage.cpp routes	implemented	-
+0x21f1380	c6::unit_pillage::NameToPlunderType	tests/unit_pillage.cpp plunder	implemented	-
+0x242d6a0	c6::unit_pillage::Route::GetRouteType	tests/unit_pillage.cpp routes	implemented	-
+0x28de530	c6::unit_pillage::World::AwardPlunder	tests/unit_pillage.cpp plunder	implemented	External joint-war partner selection and unit faith bonuses. No presentation.
+0x28df180	c6::unit_pillage::World::GetPlunderType	tests/unit_pillage.cpp plunder	implemented	Resolved definition records.
+0x28df210	c6::unit_pillage::World::GetPlunderAmount	tests/unit_pillage.cpp plunder	implemented	Supplied player percentages.
+0x28df340	c6::unit_pillage::World::GetAdditionalPlunderAmounts	tests/unit_pillage.cpp plunder	implemented	Supplied player rows and improvement percentage.
+0x28df520	c6::unit_pillage::World::ExecutePostPillageEffects	tests/unit_pillage.cpp post_effects	implemented	Converted property, diplomacy and identity inputs. No presentation.
+0x2a39570	c6::unit_pillage::World::SetImprovementPillaged	tests/unit_pillage.cpp resources	implemented	Early improvement listeners, notification and appeal callbacks. No presentation.
+0x2b32980	c6::unit_pillage::Player::GetAdditionalPillagingAmountImprovement	tests/unit_pillage.cpp plunder	implemented	-
+0x2b32a30	c6::unit_pillage::Player::GetAdditionalPillagingAmountDistrict	tests/unit_pillage.cpp plunder	implemented	-
+0x2b709c0	c6::unit_pillage::World::OnImprovementRepaired	tests/unit_pillage.cpp resources	implemented	Bound owner resource account and extraction queries.
+0x2b70a40	c6::unit_pillage::World::OnImprovementPillaged	tests/unit_pillage.cpp resources	implemented	Bound owner resource account and extraction queries.
+0x2bcd600	c6::unit_pillage::World::SetRoutePillaged(plot)	tests/unit_pillage.cpp routes	implemented	External connectivity calculation. No observer report.
+0x2bcd910	c6::unit_pillage::World::SetRoutePillaged(coord)	tests/unit_pillage.cpp routes	implemented	Valid coordinates.
+0x2bcea10	c6::unit_pillage::Route::IsRoutePillaged	tests/unit_pillage.cpp routes	implemented	-
+0x2be0760	c6::unit_pillage::World::CalculateDistrictPlunder	tests/unit_pillage.cpp plunder	implemented	Initialized tech and civic graphs and speed.
+0x2be0830	c6::unit_pillage::World::CalculateImprovementPlunder	tests/unit_pillage.cpp plunder	implemented	Initialized tech and civic graphs and speed.
+0x2be09d0	c6::unit_pillage::World::CalculateAdditionalPlunder	tests/unit_pillage.cpp plunder	implemented	Initialized tech and civic graphs and speed.
+0x2be0aa0	c6::unit_pillage::CanPillage	tests/unit_pillage.cpp pillage_checks	implemented	-
+0x2be2480	c6::unit_pillage::Modifiers::GetAdvancedPillaging	tests/unit_pillage.cpp pillage_checks	implemented	-
+0x2da53f0	c6::unit_pillage::Pillage::BaseCanStart	tests/unit_pillage.cpp pillage_checks	implemented	Inactive base check. Numeric preview only.
+0x2da5820	c6::unit_pillage::Pillage::Start	tests/unit_pillage.cpp post_effects, structures, captures	implemented	Live actor, score and city. External building selector, costs and signal subscribers. No presentation.
+0x2da5ed0	c6::unit_pillage::PillageRoute::PillageRoute	tests/unit_pillage.cpp routes	implemented	-
+0x2da5f00	c6::unit_pillage::PillageRoute::CanStart	tests/unit_pillage.cpp routes	implemented	Resolved war and tribe state.
+0x2da60e0	c6::unit_pillage::PillageRoute::Start	tests/unit_pillage.cpp routes	implemented	-
+0x2da61f0	c6::unit_pillage::PillageRoute::GetOperationHash	tests/unit_pillage.cpp routes	implemented	-
+0x2daa2b0	c6::unit_pillage::Repair::BaseCanStart	tests/unit_pillage.cpp repair_checks	implemented	Base handler. Resolved valid build rows and suzerain.
+0x2daa430	c6::unit_pillage::Repair::Start	tests/unit_pillage.cpp repair_checks, captures	implemented	Live map and formation. No presentation.
+0x2daa900	c6::unit_pillage::RepairRoute::RepairRoute	tests/unit_pillage.cpp routes	implemented	-
+0x2daa930	c6::unit_pillage::RepairRoute::CanStart	tests/unit_pillage.cpp routes	implemented	-
+0x2daa990	c6::unit_pillage::RepairRoute::Start	tests/unit_pillage.cpp routes	implemented	-
+0x2daaa50	c6::unit_pillage::RepairRoute::GetOperationHash	tests/unit_pillage.cpp routes	implemented	-
+0x2dc6da0	c6::unit_pillage::Pillage::Pillage	tests/unit_pillage.cpp pillage_checks	implemented	-
+0x2dc6dd0	c6::unit_pillage::Pillage::CanStart	tests/unit_pillage.cpp pillage_checks	implemented	XP2. Numeric preview and resolved diplomacy and clan state.
+0x2dc7280	c6::unit_pillage::Pillage::GetOperationHash	tests/unit_pillage.cpp pillage_checks	implemented	-
+0x2dc7c30	c6::unit_pillage::Repair::Repair	tests/unit_pillage.cpp repair_checks	implemented	-
+0x2dc7c60	c6::unit_pillage::Repair::CanStart	tests/unit_pillage.cpp repair_checks	implemented	XP2. Supplied valid build flags. Numeric drought failure.
+0x2dc7ed0	c6::unit_pillage::Repair::GetOperationHash	tests/unit_pillage.cpp repair_checks	implemented	-

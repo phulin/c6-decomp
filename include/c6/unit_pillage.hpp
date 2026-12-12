@@ -1,0 +1,166 @@
+#pragma once
+
+#include "c6/builder.hpp"
+#include "c6/stats.hpp"
+
+namespace c6::unit_pillage {
+
+using builder::Hash;
+using builder::Id;
+using builder::Plot;
+using builder::StartingUnit;
+using found_city::Record;
+using skip_turn::Manager;
+
+enum class Plunder : Id { none = -1, science, gold, culture, faith, heal };
+
+struct Preview {
+    std::vector<std::pair<Plunder, Id>> amounts{};
+    bool insufficient_moves = false, drought = false;
+};
+
+struct Reward {
+    Hash type = 0;
+    Id amount = 0;
+};
+
+struct Extra {
+    Plunder kind;
+    Id improvement, district, amount;
+};
+
+struct Partners {
+    std::vector<Id> players{};
+    Id percent = 0;
+};
+
+struct Modifiers {
+    bool advanced = false;
+    Id heal = 0; // Converted dynamic property 0x2c0247e5
+    Id improvement_faith = 0, district_faith = 0;
+    [[nodiscard]] bool GetAdvancedPillaging() const;
+};
+
+struct Player {
+    stats::Stats* stats = nullptr;
+    Id improvement_percent = 0, district_percent = 0;
+    Id local_loyalty = 0, foreign_loyalty = 0;
+    std::vector<Extra> additional{};
+    std::map<Hash, Modifiers> units{};
+
+    [[nodiscard]] std::vector<Id> GetAdditionalPillagingAmountImprovement(Id, Plunder) const;
+    [[nodiscard]] std::vector<Id> GetAdditionalPillagingAmountDistrict(Id, Plunder) const;
+};
+
+struct Route {
+    std::int8_t type = -1;
+    movement::Route movement{};
+    [[nodiscard]] bool IsRoute() const;
+    [[nodiscard]] Id GetRouteType() const;
+    [[nodiscard]] bool IsRoutePillaged() const;
+};
+
+struct World {
+    builder::World& build;
+    combat::HealthEffects& health;
+    std::map<Id, Player> players{};
+    std::vector<Route> routes = std::vector<Route>(build.yields.plots.size());
+    std::map<Id, Reward> improvements{}, districts{};
+    // Indices of ValidBuildUnit rows marked ValidRepairOnly, per improvement.
+    std::map<Id, std::set<Id>> repair_only{};
+    std::function<Id(const Record&, const DistrictWork&)> first_pillagable_building{};
+    std::function<Id(const Record&, Id)> production_cost{};
+    Id movement_cost = 3, advanced_cost = 1, escalation = 1000;
+    bool clans_active = false, messages_disabled = false;
+    Id camp = -1;
+    std::set<Id> clan_exclusions{};
+    std::map<std::pair<Id, Id>, Id> bribe_turns{}; // Tribe, player
+    std::function<bool(Id, Id)> at_war{};
+    std::function<Partners(Id, Id)> joint_war{};
+    std::function<void(const Plot&, Id, bool)> improvement_changed{};
+    std::function<void(const Plot&, Id)> notify_owner{};
+    std::function<void(const Plot&)> update_appeal{};
+    std::function<void(const Plot&, Hash)> connectivity{};
+    std::function<void(StartingUnit&, Id, Id, Id, Id)> on_pillage{};
+
+    void OnImprovementPillaged(Id player, const Plot*, Id type);
+    void OnImprovementRepaired(Id player, const Plot*, Id type);
+    void SetImprovementPillaged(const Plot*, bool, Id actor);
+    void SetRoutePillaged(const Plot&, bool);
+    void SetRoutePillaged(PlotCoord, bool);
+
+    [[nodiscard]] Plunder GetPlunderType(const Plot&) const;
+    [[nodiscard]] Id CalculateImprovementPlunder(const StartingUnit*, Id type) const;
+    [[nodiscard]] Id CalculateDistrictPlunder(const StartingUnit*, Id type) const;
+    [[nodiscard]] Id CalculateAdditionalPlunder(const StartingUnit*, Id improvement, Id amount) const;
+    [[nodiscard]] Id GetPlunderAmount(const StartingUnit&, const Plot&, bool scaled) const;
+    [[nodiscard]] Id GetAdditionalPlunderAmounts(const StartingUnit*, const Plot&, bool scaled,
+                                                 Plunder kind) const;
+    void ExecutePostPillageEffects(StartingUnit*, PlotCoord);
+    void AwardPlunder(StartingUnit&, const Plot&);
+
+private:
+    friend struct Pillage;
+    friend struct Repair;
+    friend struct PillageRoute;
+    friend struct RepairRoute;
+    [[nodiscard]] StartingUnit& Actor(const Manager&) const;
+    [[nodiscard]] Record* Owner(const Plot&) const;
+    [[nodiscard]] const Plot* Resolve(std::optional<PlotCoord>) const;
+    [[nodiscard]] const Modifiers& Effects(const StartingUnit&) const;
+    [[nodiscard]] Id Scale(const StartingUnit*, Id amount) const;
+    [[nodiscard]] bool Hostile(const Manager&, const Plot&) const;
+    [[nodiscard]] bool Target(const Manager&, const Plot*, bool xp2) const;
+    [[nodiscard]] bool PillageCheck(const Manager&, const Plot*, bool xp2, bool visible_only,
+                                    Preview*) const;
+    [[nodiscard]] bool Repairable(const Manager&, const Plot*, bool xp2) const;
+    [[nodiscard]] Id Cost(const StartingUnit&) const;
+    void Spend(const StartingUnit&);
+    void Finish(const StartingUnit&);
+};
+
+[[nodiscard]] bool CanPillage(const movement::Unit&);
+[[nodiscard]] Plunder NameToPlunderType(Hash);
+
+struct Pillage : skip_turn::BaseHandler {
+    World& world;
+    explicit Pillage(World&);
+    [[nodiscard]] static Hash GetOperationHash();
+    [[nodiscard]] bool BaseCanStart(const Manager&, std::optional<PlotCoord>, bool visible_only,
+                                    Preview* = nullptr) const;
+    bool CanStart(const Manager&, const skip_turn::Operation&, std::optional<PlotCoord>,
+                  bool visible_only) const override;
+    [[nodiscard]] bool CanStart(const Manager&, std::optional<PlotCoord>, bool visible_only, Preview*) const;
+    void Start(Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
+};
+
+struct Repair : skip_turn::BaseHandler {
+    World& world;
+    explicit Repair(World&);
+    [[nodiscard]] static Hash GetOperationHash();
+    [[nodiscard]] bool BaseCanStart(const Manager&, std::optional<PlotCoord>) const;
+    bool CanStart(const Manager&, const skip_turn::Operation&, std::optional<PlotCoord>,
+                  bool visible_only) const override;
+    [[nodiscard]] bool CanStart(const Manager&, std::optional<PlotCoord>, bool visible_only, Preview*) const;
+    void Start(Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
+};
+
+struct PillageRoute : skip_turn::BaseHandler {
+    World& world;
+    explicit PillageRoute(World&);
+    [[nodiscard]] static Hash GetOperationHash();
+    bool CanStart(const Manager&, const skip_turn::Operation&, std::optional<PlotCoord>,
+                  bool visible_only) const override;
+    void Start(Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
+};
+
+struct RepairRoute : skip_turn::BaseHandler {
+    World& world;
+    explicit RepairRoute(World&);
+    [[nodiscard]] static Hash GetOperationHash();
+    bool CanStart(const Manager&, const skip_turn::Operation&, std::optional<PlotCoord>,
+                  bool visible_only) const override;
+    void Start(Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
+};
+
+} // namespace c6::unit_pillage
