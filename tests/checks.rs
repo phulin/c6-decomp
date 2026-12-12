@@ -41,6 +41,7 @@ cpp_checks!(unit_upgrade);
 cpp_checks!(rest_repair);
 cpp_checks!(npc);
 cpp_checks!(tribe_lifecycle);
+cpp_checks!(tribe_conversion);
 cpp_checks!(clan_entry);
 cpp_checks!(clan_actions);
 cpp_checks!(ai_cities);

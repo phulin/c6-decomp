@@ -22,6 +22,7 @@ struct TurnUnit;
 struct BarbarianManager;
 struct ClanReports;
 struct TribeLifecycle;
+struct TribeConversion;
 namespace builder { struct World; }
 namespace unit_lifetime { struct Manager; }
 struct FreeCitiesManager;
@@ -92,6 +93,8 @@ struct NpcUnitDefinition {
     std::vector<std::int32_t> replaces{};
     std::int32_t ranged_combat = 0, base_moves = 0;
     bool clan_excluded = false; // Unit property 0x850b3362
+    std::int32_t bombard = 0;
+    std::optional<std::uint32_t> trait_hash{};
 };
 
 struct TreeTarget {
@@ -253,6 +256,10 @@ struct BarbarianTribe {
     [[nodiscard]] std::int32_t GetTribeIndex() const;
     [[nodiscard]] const ClanPlayerStats& GetStats(std::int32_t player) const;
     ClanPlayerStats& EditStats(std::int32_t player);
+    [[nodiscard]] const TribeName* GetTribeNameReference(const BarbarianManager&) const;
+    [[nodiscard]] std::int32_t GetConversionPoints() const;
+    [[nodiscard]] std::int32_t GetConversionPercent(const TribeConversion&) const;
+    void SetConversionEnabled(TribeConversion&, bool);
     void SetConversionPoints(BarbarianManager&, std::int32_t value);
     void ChangeConversionPoints(BarbarianManager&, std::int32_t delta);
     [[nodiscard]] std::int32_t GetRaidingTarget(const NpcPlayer&) const;
@@ -272,6 +279,10 @@ struct BarbarianTribe {
     void OnTurnActivate(BarbarianManager&, Random&);
 };
 
+struct UniqueUnitClaim {
+    std::int32_t unit = -1, tribe = -1, turn = -1;
+};
+
 struct Clans {
     static bool IsActive(const capabilities::Manager&);
     static void OnViewForeignUnit(BarbarianManager&, bool active, const TurnUnit*, const Map::Plot*,
@@ -286,7 +297,7 @@ struct Clans {
     std::function<void()> game_started{};
     std::function<void(BarbarianTribe&, std::int32_t)> conversion_changed{}, raided{}, bribed{};
     ClanReports* reports = nullptr;
-    std::vector<std::pair<std::int32_t, std::int32_t>> unique_claims{}; // Unit type, tribe index
+    std::vector<UniqueUnitClaim> unique_claims{};
     [[nodiscard]] std::int32_t GetUniqueUnitClaimTribe(std::int32_t type) const;
     [[nodiscard]] std::int32_t SelectBestTribeHireUnit(const BarbarianManager&, const BarbarianTribe&) const;
     std::function<void(BarbarianTribe&, std::int32_t, std::int32_t)> hired{}, incited{};

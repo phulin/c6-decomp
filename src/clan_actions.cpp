@@ -33,8 +33,8 @@ void ClanPlayerStats::AddHiredUnit(std::int32_t type) {
 // Linux XP2 RVA 0x2639bb0
 std::int32_t Clans::GetUniqueUnitClaimTribe(std::int32_t type) const {
     if (type != -1)
-        for (auto [unit, tribe] : unique_claims)
-            if (unit == type) return tribe;
+        for (const auto& claim : unique_claims)
+            if (claim.unit == type) return claim.tribe;
     return -1;
 }
 

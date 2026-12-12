@@ -49,7 +49,7 @@ layer separately. Only barbarians of this tribe stay. The single-unit
 placement query uses flags 32 and range two. Result 2 moves the unit and
 finishes its moves. Otherwise immediate destruction follows any human
 notification. This uses the [starting placement](starting_grants.md) subset
-and [unit lifetime](unit_lifetime.md). Conversion itself remains external.
+and [unit lifetime](unit_lifetime.md). The [conversion manager](tribe_conversion.md) calls this before removing the camp.
 
 A bribe visits the barbarian player's live roster in slot order. It checks
 tribe, unit exclusion property `0x850b3362` and current plot owner. Bind
