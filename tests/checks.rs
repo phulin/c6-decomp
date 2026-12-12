@@ -34,6 +34,7 @@ cpp_checks!(npc);
 cpp_checks!(espionage);
 cpp_checks!(requirements);
 cpp_checks!(relations);
+cpp_checks!(monopolies);
 cpp_checks!(plot_yield);
 cpp_checks!(city_yield);
 cpp_checks!(district_adjacency);
