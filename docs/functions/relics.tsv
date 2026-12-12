@@ -1,0 +1,26 @@
+rva	implementation	test	status	limits
+0x28640c0	c6::relics::Buildings::AddGreatWorkSlots	tests/relics.cpp construction	implemented	Resolved slot rules and caller-managed building lifecycle
+0x2864470	c6::relics::Buildings::RemoveGreatWorkSlots	tests/relics.cpp construction	implemented	Caller-managed building lifecycle
+0x2864ab0	c6::relics::Buildings::ChangeExtraGreatWorkSlots	tests/relics.cpp construction	implemented	Resolved definitions
+0x2865de0	c6::relics::Buildings::CanAddGreatWork	tests/relics.cpp placement	implemented	Valid list index and resolved object references
+0x28661e0	c6::relics::Buildings::AddGreatWorkToSlot	tests/relics.cpp slots	implemented	-
+0x2866300	c6::relics::Buildings::CheckForThemedBuilding	tests/relics.cpp theming	implemented	Live city view and supplied signal subscriber
+0x2866360	c6::relics::Buildings::GetNumGreatWorks	tests/relics.cpp slots	implemented	Resolved object types
+0x28665c0	c6::relics::Buildings::GetNumGreatWorkSlots	tests/relics.cpp slots	implemented	-
+0x2866620	c6::relics::Buildings::GetGreatWorkInSlot	tests/relics.cpp slots	implemented	-
+0x28666b0	c6::relics::Buildings::GetGreatWorkSlotType	tests/relics.cpp slots	implemented	-
+0x2866740	c6::relics::Buildings::GetFreeSlot	tests/relics.cpp slots	implemented	-
+0x28667f0	c6::relics::Buildings::GetFreeSlotOfType	tests/relics.cpp slots	implemented	-
+0x28668b0	c6::relics::Buildings::GetNumFreeSlots	tests/relics.cpp slots	implemented	-
+0x2866950	c6::relics::Buildings::AddGreatWork	tests/relics.cpp placement	implemented	Valid existing work and resolved definitions
+0x2866ba0	c6::relics::Buildings::GetExtraGreatWorkSlotsAnyType	tests/relics.cpp construction	implemented	-
+0x2866bf0	c6::relics::Buildings::GetExtraGreatWorkSlots	tests/relics.cpp construction	implemented	-
+0x2867ae0	c6::relics::Buildings::IsBuildingThemedCorrectly	tests/relics.cpp theming	implemented	Resolved building and work definitions, supplied player thresholds, valid collections
+0x29775b0	c6::relics::GreatWork::GreatWork	tests/relics.cpp selection	implemented	Supplied current turn
+0x2978660	c6::relics::Culture::HasGreatWorkBeenCreated	tests/relics.cpp selection	implemented	-
+0x2978a70	c6::relics::Culture::AddRelic	tests/relics.cpp selection	implemented	Resolved mode and governor data, supplied signal and notification delivery, excludes localization
+0x29794b0	c6::relics::Culture::IsValidObjectForSlot	tests/relics.cpp placement	implemented	Resolved subtype rows
+0x297aaa0	c6::relics::ChooseAtRandom	tests/relics.cpp selection	implemented	Nonempty equal-weight candidate list, gameplay delegate
+0x2a5a8f0	c6::relics::Player::AddGreatWork	tests/relics.cpp placement	implemented	Live cities in manager order
+0x2b612c0	c6::relics::Player::CreateRelic	tests/relics.cpp creation	implemented	Valid origin for native notification, report subscriber supplied
+0x2b613c0	c6::relics::Player::GetNearestRelicSlot	tests/relics.cpp nearest	implemented	Resolved building reference order and live city views

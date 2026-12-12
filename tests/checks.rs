@@ -92,6 +92,7 @@ cpp_checks!(rebase);
 cpp_checks!(score);
 cpp_checks!(great_people);
 cpp_checks!(great_grants);
+cpp_checks!(relics);
 cpp_checks!(trade);
 
 #[test]
