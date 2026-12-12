@@ -1,0 +1,99 @@
+# Movement costs and movement points
+
+The standalone C++ API in `c6/movement.hpp` evaluates a directed step and updates
+one owner's movement state. It doesn't issue a Move To command. Legality,
+pathfinding, placement, combat, effects of entering a plot and turn sequencing
+remain outside this component. The caller must keep query inputs current.
+
+## Evidence
+
+I inspected the supplied Linux XP2 ELF for Steam build 15296837, SHA-256
+`a0b6611f45ed28fa7bf6e18d608cafddbdd5b1c20cfd880cb50937af731c1faa`.
+The following entry addresses are relative to that module. The local research
+notes on movement costs, unit movement state and expenditure helped locate
+the corresponding methods. All fixed-point movement amounts use signed 32-bit
+Q8. A whole point is 256. Whole-point conversions, sums and differences wrap
+to 32 bits. Comparisons use signed values.
+
+| Original entry or family | RVA | Observed behavior |
+|---|---|---|
+| MovementCost values, defaults and parameterized initialization | `2945cc0`, `2945d40` | The C++ API separates query inputs from four accumulator words. The initial soft maximum is 8,388,607 whole points. |
+| GetFinalCost, ChangeRegularCost, UpdateHardMinimumCost, UpdateSoftMaximumCost, ChangeToPlotExitCost, GetToPlotExitCost | `2945de0`, `2945e70`, `2945e80`, `2945eb0`, `2945ee0`, `2945ef0` | Cap regular cost, apply the minimum, then replace nonpositive results with one whole point. Keep the destination exit addition separate. |
+| MovementCostNoZOC, MovementCost and its mutable values overload | `2948430`, `29484e0`, `2949170` | The first bypasses minimum selection. A slowed step uses positive remaining points or the maximum as the minimum. Other steps use the input exit amount, including when flag bit 11 suppresses zone of control. |
+| ApplyMovementRules | `2949850` | Run the nine phases below in order. |
+| City, terrain, feature, improvement | `2bed5a0`, `2bed5f0`, `2bed680`, `2bed700` | A city caps cost. Ignoring terrain still adds one when its definition exists. Ignoring a feature skips its change. Improvement change always applies when defined. |
+| AlongRoute, CrossingRiver, IsRiverCrossing, IsBridgeBetweenPlots | `2bed760`, `2bed890`, `2bed3b0`, `2bed460` | Water or a city at either endpoint excludes a river crossing. A crossing requires two intact bridged routes for a route discount. River cost can still accrue under that cap. |
+| Float assignment | `1fceb70` | A strictly greater destination route cost wins. Otherwise use the source. Convert the floor and low eight bits of the scaled fractional part separately using Linux binary32 arithmetic. |
+| CrossingPortal, IsAdjacentPlotCoord | `2bed8f0`, `26b1030` | Search six neighbors of the destination using the existing wrapped grid geometry. A portal adds cost only for a connected nonadjacent pair. |
+| Embarking, Disembarking | `2bed9f0`, `2bedbb0` | A water endpoint with city attributes valid for the formation domain needs no embarkation. Both district lookups test completion on the source. A destination district replaces the source free-embark flag. Even a free transition adds any remaining points above base to the exit cost. |
+| Unit terrain and feature ignores | `2c27cc0`, `2c27d00` | Use definition indices. The terrain bound comes from the invalid-terrain vector, then the ignore-terrain vector supplies the value. |
+| Formation terrain, feature, river and shore ignores | `293d4d0`, `293d590`, `293d830`, `293d6d0` | All found units must ignore the cost unless an ignoring escort confers it. |
+
+The caller supplies resolved definition values, city and district facts, source
+river direction result, portal connectivity, formation embark ability, and the
+spatial zone-of-control result including any exception plot. Missing optionals
+mean absent definitions or entities. Unresolved queries must be resolved before
+calling. The float profile assumes ordinary masked Linux x86-64 floating-point
+exceptions, round-to-nearest and subnormal support.
+
+## Accounting
+
+`movement::Player` owns unit and formation maps keyed by stable IDs. The reporter
+is synchronous. It receives local IDs and event values, and can change state
+during delivery. A subscriber failure interrupts the operation after the writes
+already completed. The supported scope keeps ownership, IDs, referenced objects
+and traversed member lists stable. A unit's current formation link can change.
+
+| Original entry or family | RVA | Observed behavior |
+|---|---|---|
+| Plot GetMovementCost, Unit GetBaseMoves and GetMaxMoves | `2bc9510`, `2c27990`, `2c27180` | Compute whole points using domain and embarked rules, extra and diplomatic movement, and starting plot bonuses. A city directly returns its configured plot cost. Missing terrain returns INT_MAX on other plots. |
+| Unit GetMovesRemaining, CanMove and HasMoved | `213cc90`, `2c27930`, `2c27b50` | Test raw points against zero or strictly below maximum. |
+| GetMaxNumAttacks, HasAttacked, MovementDisabledThisTurn and GetMovementMovesRemaining | `2c27140`, `2c27970`, `2c27780`, `2c27740` | A zero base attack count becomes one before bonuses. An attack disables available movement unless the move-after-attacking count is positive. Stock COMBAT_MAX_NUM_ATTACKS is one in Base globalparameters.xml. |
+| Formation GetBaseMoves, GetMaxMoves, GetMovesRemaining and CanMove | `293d130`, `293d160`, `213d320`, `293d100` | Base uses the current domain query. Formation remaining points are cached. |
+| Unit GetFormationMovesRemaining and GetFormationMaxMoves | `2c277a0`, `2c277d0` | An absent formation returns minus one in the corresponding units. |
+| GetFormationsMoves specializations | `293e7f0`, `293e8d0`, `293eb30` | Take the larger of the minimum member value initialized to 9,001 points and best escort initialized to zero. |
+| UpdateAttributes, SyncMovesRemaining | `293c830`, `293d400` | Recompute group attributes and usable movement. HasMoved stays set until explicitly cleared. A changed balance reports the group amount for each member. |
+| ChangeMovesRemaining on unit and formation | `2c277f0`, `293cf50` | Add then clamp below zero. Each occurrence of a member receives the original delta and updates healing eligibility. Check exhaustion after synchronous unit reporting, then refresh its current formation. |
+| SetHasMoved, SetHasMovedIntoZOC | `293d2c0`, `293cef0` | Clear member attention even on equal moved flags. ZOC assignment always emits a report. |
+| FinishMoves on unit and formation | `2c27d40`, `293d350` | A unit needs nonzero movement and a formation. Finish sends both reports and refreshes the formation captured before delivery. |
+| Manager RestoreMovement on unit and formation, Formation RestoreMovement | `26af6c0`, `26af7d0`, `293d190` | Restore members before resetting group flags. Unit healing eligibility reads the current owner level, activity and nonreligious health flag. A group's exact Q8 difference controls reporting while its integer part controls assignment. |
+| Player IsBarbarian, SetEligibleToHeal, SetNeedsAttention | `2b31590`, `26b0c90`, `293e9c0` | The configuration level determines barbarian status. Healing and attention writes are direct. |
+
+This component accepts resolved inputs for diplomacy, the current plot, owner
+bonuses, combat strength, abilities and applicable definitions. Supply the
+correct active rules and refreshed modifier inputs at each call. Unit-only
+and formation-level queries operate on resolved IDs. The native attribute
+refresh assumes all members resolve. Operations requiring it reject incomplete
+lists before refresh. Pure member reductions and SetHasMoved skip missing
+members. ID recycling, archive dirty tracking, gameplay subscribers and storage
+in the game driver's snapshots are still open.
+
+## Verification
+
+With checks enabled, run the direct C++ suite and then the archived comparison.
+
+```sh
+cargo nextest run --locked movement
+C6_RE_DIR=/home/phulin/c6-re cargo nextest run --locked --run-ignored only --success-output immediate captured_movement
+```
+
+The reader in `tests/movement.py` verifies SHA-256 before reading either capture.
+The first input is `artifacts/linux-movement-cost/native-expanded-cost-1/facts.jsonl`.
+All 7,461 queries and 67,149 phase states matched, including both final-cost paths,
+the mutable overload, adjacent and bridge results, and the four formation ignore
+answers computed from member inputs. The archive supplies the crossing result,
+budget and zone-of-control query answer. All steps are adjacent on an unwrapped
+106 × 66 grid and flags are zero. Synthetic tests cover portal travel, wrapping,
+forced selectors, unusual float inputs, overflow and callback ordering.
+
+The second input is
+`artifacts/linux-loaded-upkeep/native-consumer-38215/actual-restore-movement.jsonl`.
+One single-member restore matched unit and formation balances, healing eligibility,
+attacks, attention, HasMoved and the ZOC flag. This test feeds the captured
+pre-call maximum through an equivalent unmodified base value. It checks the
+restore transition only. Deriving that maximum, the complete attribute refresh,
+report subscribers and further turns still need independent comparison.
+
+The observed RNG bytes were unchanged in both captures. The scalar routines
+make no direct random draws. The archives cover a limited set of streams and
+the test reporter only records events. No live engine ran for this check.
