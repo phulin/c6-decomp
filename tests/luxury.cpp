@@ -1,4 +1,5 @@
 #include "c6/luxury.hpp"
+#include "c6/stockpile.hpp"
 
 #include <algorithm>
 #include <array>
@@ -86,6 +87,11 @@ void CheckCaptures() {
 }
 
 void CheckRanking() {
+    Check(luxury::LowerSurplus({90, -1}, {1, 0}) && !luxury::LowerSurplus({1, 0}, {90, -1}) &&
+        !luxury::LowerSurplus({1, -1}, {90, -1}), "ascending signed surplus, no ID tiebreak");
+    Check(luxury::MorePoints({2, 4, false}, {1, 1, true}) &&
+        !luxury::MorePoints({1, 1, true}, {2, 4, false}) &&
+        !luxury::MorePoints({1, 4, true}, {2, 4, false}), "descending points, no type or repeat tiebreak");
     constexpr ResourceDefinition definitions[]{{Luxury, 1}, {Luxury, 2}, {Luxury, 1}};
     PlayerResources player{definitions};
     for (auto& stock : player.Stock()) stock.amounts[0] = 3;
@@ -109,6 +115,30 @@ void CheckRanking() {
     for (auto& stock : player.Stock()) stock.bans = 1;
     player.AllocateLuxuries(cities, standard);
     CheckOrder(player, {});
+}
+
+void CheckSharedStock() {
+    constexpr ResourceDefinition definitions[]{{}, {Luxury, 4}};
+    constexpr ResourceConsumption iron{true, 0, 2, 50};
+    PlayerResources player{standard, {iron, std::nullopt}, definitions};
+    const LuxuryCity cities[]{{90, 1}};
+    ResourceEffects effects{};
+    effects.allocate_luxuries = [&] { player.AllocateLuxuries(cities, standard); };
+    player.ChangeResourceAmount(1, Owned, 1, effects);
+    CheckOrder(player, {{90, 1}});
+    player.ChangeReservedResourceAmount(1, 1);
+    player.ChangeFreeResourcesExtracted(0, 2);
+    player.DoTurnActivate({}, effects);
+    CheckOrder(player, {});
+    Check(player.Stock()[0].amounts[0] == 2 && player.Stock()[1].reserved == 1,
+        "activation and allocation read the same indexed stock");
+    player.ChangeResourceAmount(1, Imported, 1, effects);
+    CheckOrder(player, {{90, 1}});
+    Check(player.GetNumOwnedLuxuries() == 0, "imports supply amenities without restoring ownership");
+    try {
+        PlayerResources mismatched{standard, {iron}, definitions};
+        throw std::runtime_error("accepted mismatched resource collections");
+    } catch (const std::invalid_argument&) {}
 }
 
 void CheckModifiers() {
@@ -156,6 +186,7 @@ int main() {
         CheckQueries();
         CheckCaptures();
         CheckRanking();
+        CheckSharedStock();
         CheckModifiers();
         CheckLargeTies();
     } catch (const std::exception& error) {

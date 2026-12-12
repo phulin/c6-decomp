@@ -13,6 +13,32 @@ namespace c6 {
 
 enum class ResourceOwnership : std::int32_t { Owned, Imported, Exported };
 
+enum class ResourceClass { Other, Luxury, Bonus };
+
+struct ResourceDefinition {
+    ResourceClass resource_class = ResourceClass::Other;
+    std::int32_t happiness = 0;
+    std::optional<std::int32_t> peak_chronology{};
+
+    [[nodiscard]] std::int32_t GetHappinessInEra(
+        std::optional<std::int32_t> chronology) const noexcept;
+};
+
+struct LuxuryCity;
+
+struct ResourceStock {
+    std::array<std::int32_t, 3> amounts{};
+    std::int32_t reserved = 0;
+    std::int32_t bans = 0;
+    std::int32_t no_cap = 0;
+};
+
+struct CityResource {
+    std::uint32_t city;
+    std::int32_t resource;  // Definition index.
+    bool operator==(const CityResource&) const = default;
+};
+
 struct ResourceConsumption {
     bool accumulate;
     std::int32_t base_rate;
@@ -58,17 +84,27 @@ struct ResourceEffects {
 
 class PlayerResources {
 public:
-    // One entry per resource index. Empty means no Resource_Consumption row.
-    PlayerResources(Economic economic, std::vector<std::optional<ResourceConsumption>> definitions);
+    // Consumption and (when supplied) luxury definitions use the same resource indices.
+    // A missing Resource_Consumption row is nullopt. Borrowed definitions must outlive the player.
+    PlayerResources(Economic economic, std::vector<std::optional<ResourceConsumption>> consumption,
+                    std::span<const ResourceDefinition> definitions = {});
+    explicit PlayerResources(std::span<const ResourceDefinition> definitions);
 
-    [[nodiscard]] std::int32_t GetResourceAmount(std::int32_t id, ResourceOwnership kind,
-                                                 bool subtract_reserved = true) const;
-    [[nodiscard]] bool HasResource(std::int32_t id, ResourceOwnership kind) const;
-    [[nodiscard]] std::int32_t GetAvailableResourceAmount(std::int32_t id, bool subtract_reserved = true) const;
+    [[nodiscard]] std::span<ResourceStock> Stock() noexcept { return stock_; }
+    [[nodiscard]] std::span<const CityResource> Assignments() const noexcept { return assignments_; }
+
+    std::int32_t extra_per_owned_luxury = 0;
+    std::int32_t extra_per_owned_bonus = 0;
+
+    [[nodiscard]] std::int32_t GetReservedResourceAmount(std::int32_t type) const noexcept;
+    [[nodiscard]] std::int32_t GetResourceAmount(std::int32_t type, ResourceOwnership ownership,
+        bool subtract_reserved = true) const noexcept;
+    [[nodiscard]] std::int32_t GetAvailableResourceAmount(
+        std::int32_t type, bool subtract_reserved = true) const noexcept;
+    [[nodiscard]] bool HasResource(std::int32_t type, ResourceOwnership ownership) const noexcept;
     [[nodiscard]] std::vector<std::int32_t> GetAvailableResourceAmounts() const;
     void ChangeResourceAmount(std::int32_t id, ResourceOwnership kind, std::int32_t delta,
                               const ResourceEffects& effects = {});
-    [[nodiscard]] std::int32_t GetReservedResourceAmount(std::int32_t id) const;
     void ChangeReservedResourceAmount(std::int32_t id, std::int32_t delta);
     [[nodiscard]] std::int32_t GetResourceStockpileCap(std::int32_t id) const;
     void ChangeResourceStockpileCapModifier(std::int32_t id, std::int32_t delta);
@@ -88,10 +124,18 @@ public:
     void PayResourceMaintenanceCosts(std::span<const BuildingResourceCost> costs, const ResourceEffects& effects = {});
     void DoTurnDeactivate(const ResourceEffects& effects = {});
 
+    [[nodiscard]] bool IsBannedResource(std::int32_t type) const noexcept;
+    [[nodiscard]] bool IsNoCapResource(std::int32_t type) const noexcept;
+    [[nodiscard]] bool CanAccessResourceForAmenities(std::int32_t type) const noexcept;
+    [[nodiscard]] std::int32_t GetNumOwnedLuxuries() const noexcept;
+    [[nodiscard]] std::int32_t GetLuxuries(std::uint32_t city) const noexcept;
+
+    // Supply owned cities in player iterator order. Previous assignments are discarded.
+    void AllocateLuxuries(std::span<const LuxuryCity> cities, const Economic& economic,
+        std::optional<std::int32_t> chronology = std::nullopt);
+
 private:
     struct Account {
-        std::array<std::int32_t, 3> amounts{};
-        std::int32_t reserved = 0;
         std::int32_t cap_modifier = 0;
         std::int32_t extra = 0;
         std::int32_t imported = 0;
@@ -99,10 +143,13 @@ private:
         std::int32_t accumulated_q8 = 0;
     };
     Economic economic_;
-    std::vector<std::optional<ResourceConsumption>> definitions_;
+    std::vector<std::optional<ResourceConsumption>> consumption_;
+    std::span<const ResourceDefinition> definitions_;
+    std::vector<ResourceStock> stock_;
+    std::vector<CityResource> assignments_;
     std::vector<Account> accounts_;
 
-    [[nodiscard]] bool Valid(std::int32_t id) const;
+    [[nodiscard]] bool Valid(std::int32_t id) const noexcept;
     [[nodiscard]] bool Accumulates(std::int32_t id) const;
     [[nodiscard]] std::int32_t Extraction(const ResourceCity& city, const ResourcePlot& plot) const;
 };

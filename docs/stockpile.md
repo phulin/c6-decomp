@@ -1,5 +1,13 @@
 # Player strategic resources
 
+`PlayerResources` holds the stock used by [luxury allocation](luxury.md).
+For mixed resources, pass `PlayerResources{economic, consumption, definitions}`.
+Each consumption index must have a corresponding resource definition. Use
+`std::nullopt` for a missing consumption row. The player borrows the definitions
+and owns the consumption rows. Bind `ResourceEffects::allocate_luxuries` to
+the same player's `AllocateLuxuries` with the current cities and chronology.
+The [function ledger](functions/resources.tsv) covers both resource modules.
+
 The research starting point was `c6-re/evidence/linux/iron-mine-source/` (annotations,
 rules and activation assembly). In `c6-re/artifacts/linux-iron-mine-stockpile/native-2/action/`
 the three archived Iron Mine observations show 0 owned and 0 Q8 per turn both before and
@@ -41,7 +49,9 @@ city modifiers, local counts and building rows. For terrain supply zero if absen
 or the owning city's percentage if present. The missing owning-city branch uses
 1 at `0x2b6e90a`. Invalid indices are safely ignored even where the binary assumes
 valid input. Effects are synchronous hooks for an initialized game. The caller owns
-luxury allocation, signals, reporting, park amenities and climate changes.
+signals, reporting, park amenities and climate changes. The native change routine
+skips allocation during teardown and also skips the signal without a game.
+These two lifecycle checks are outside the current model.
 Power conversion and unit upkeep are separate work. No direct random draw appears
 in these routines. Callback RNG and side effects remain external.
 

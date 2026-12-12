@@ -1,6 +1,7 @@
 #include "c6/stockpile.hpp"
 
 #include <algorithm>
+#include <stdexcept>
 #include <utility>
 
 namespace c6 {
@@ -24,34 +25,44 @@ bool ValidKind(Kind kind) {
 
 }  // namespace
 
-PlayerResources::PlayerResources(Economic economic, std::vector<std::optional<ResourceConsumption>> definitions)
-    : economic_(economic), definitions_(std::move(definitions)), accounts_(definitions_.size()) {
+PlayerResources::PlayerResources(Economic economic, std::vector<std::optional<ResourceConsumption>> consumption,
+                                 std::span<const ResourceDefinition> definitions)
+    : economic_(economic), consumption_(std::move(consumption)), definitions_(definitions),
+      stock_(consumption_.size()), accounts_(consumption_.size()) {
+    if (!definitions.empty() && definitions.size() != consumption_.size())
+        throw std::invalid_argument("resource definition and consumption counts differ");
     (void)economic_.AdjustForGameSpeed(0);
 }
 
-bool PlayerResources::Valid(Int id) const {
+bool PlayerResources::Valid(Int id) const noexcept {
     return id >= 0 && static_cast<std::size_t>(id) < accounts_.size();
 }
 
 bool PlayerResources::Accumulates(Int id) const {
-    return Valid(id) && definitions_[id] && definitions_[id]->accumulate;
+    return Valid(id) && consumption_[id] && consumption_[id]->accumulate;
 }
 
-Int PlayerResources::GetResourceAmount(Int id, Kind kind, bool subtract_reserved) const {
+// Linux XP2 RVA 0x2b6cf70
+Int PlayerResources::GetResourceAmount(Int id, Kind kind, bool subtract_reserved) const noexcept {
     if (!Valid(id) || !ValidKind(kind)) return 0;
-    const Int amount = accounts_[id].amounts[static_cast<Int>(kind)];
-    return kind == Kind::Owned && subtract_reserved ? Add(amount, -GetReservedResourceAmount(id)) : amount;
+    const Int amount = stock_[id].amounts[static_cast<Int>(kind)];
+    if (kind == Kind::Owned && subtract_reserved)
+        return Add(amount, -std::max(0, GetReservedResourceAmount(id)));
+    return amount;
 }
 
-bool PlayerResources::HasResource(Int id, Kind kind) const {
+// Linux XP2 RVA 0x2b6cf50
+bool PlayerResources::HasResource(Int id, Kind kind) const noexcept {
     return GetResourceAmount(id, kind) > 0;
 }
 
-Int PlayerResources::GetAvailableResourceAmount(Int id, bool subtract_reserved) const {
+// Linux XP2 RVA 0x2b6d030
+Int PlayerResources::GetAvailableResourceAmount(Int id, bool subtract_reserved) const noexcept {
     return Add(GetResourceAmount(id, Kind::Owned, subtract_reserved),
                GetResourceAmount(id, Kind::Imported, subtract_reserved));
 }
 
+// Linux XP2 RVA 0x2b6d0f0
 std::vector<Int> PlayerResources::GetAvailableResourceAmounts() const {
     std::vector<Int> result(accounts_.size());
     for (Int id = 0; Valid(id); ++id) {
@@ -62,11 +73,12 @@ std::vector<Int> PlayerResources::GetAvailableResourceAmounts() const {
     return result;
 }
 
+// Linux XP2 RVA 0x2b6d820
 void PlayerResources::ChangeResourceAmount(Int id, Kind kind, Int delta, const ResourceEffects& effects) {
     if (!Valid(id) || !ValidKind(kind)) return;
     const bool accumulate = Accumulates(id);
     if (accumulate && kind != Kind::Owned) return;
-    auto& amount = accounts_[id].amounts[static_cast<Int>(kind)];
+    auto& amount = stock_[id].amounts[static_cast<Int>(kind)];
     amount = Add(amount, delta);
     if (accumulate) amount = std::max(0, amount);
     if (effects.allocate_luxuries) effects.allocate_luxuries();
@@ -74,61 +86,73 @@ void PlayerResources::ChangeResourceAmount(Int id, Kind kind, Int delta, const R
     if (effects.report_change) effects.report_change(id);
 }
 
-Int PlayerResources::GetReservedResourceAmount(Int id) const {
-    return Valid(id) ? accounts_[id].reserved : 0;
+// Linux XP2 RVA 0x2b6cff0
+Int PlayerResources::GetReservedResourceAmount(Int id) const noexcept {
+    return Valid(id) ? stock_[id].reserved : 0;
 }
 
+// Linux XP2 RVA 0x2b710b0
 void PlayerResources::ChangeReservedResourceAmount(Int id, Int delta) {
-    if (Valid(id)) accounts_[id].reserved = std::max(0, Add(accounts_[id].reserved, delta));
+    if (Valid(id)) stock_[id].reserved = std::max(0, Add(stock_[id].reserved, delta));
 }
 
+// Linux XP2 RVA 0x2b6d200
 Int PlayerResources::GetResourceStockpileCap(Int id) const {
-    if (!Valid(id) || !definitions_[id]) return 0;
-    const Int adjusted = economic_.AdjustForGameSpeed(ToQ8(definitions_[id]->stockpile_cap)) >> 8;
+    if (!Valid(id) || !consumption_[id]) return 0;
+    const Int adjusted = economic_.AdjustForGameSpeed(ToQ8(consumption_[id]->stockpile_cap)) >> 8;
     return Add(adjusted, accounts_[id].cap_modifier);
 }
 
+// Linux XP2 RVA 0x2b71210
 void PlayerResources::ChangeResourceStockpileCapModifier(Int id, Int delta) {
     if (!Valid(id)) return;
     const Int adjusted = economic_.AdjustForGameSpeed(ToQ8(delta)) >> 8;
     accounts_[id].cap_modifier = Add(accounts_[id].cap_modifier, adjusted);
 }
 
+// Linux XP2 RVA 0x2b70450
 Int PlayerResources::GetExtraAccumulationModifier(Int id) const {
     return Valid(id) ? accounts_[id].extra : 0;
 }
 
+// Linux XP2 RVA 0x2b711e0
 void PlayerResources::ChangeExtraAccumulationModifier(Int id, Int delta) {
     if (Valid(id)) accounts_[id].extra = Add(accounts_[id].extra, delta);
 }
 
+// Linux XP2 RVA 0x2b6d560
 Int PlayerResources::GetResourceImportedExtracted(Int id) const {
     return Valid(id) ? accounts_[id].imported : 0;
 }
 
+// Linux XP2 RVA 0x2b6dae0
 void PlayerResources::ChangeImportResourceExtracted(Int id, Int delta) {
     if (Valid(id)) accounts_[id].imported = Add(accounts_[id].imported, delta);
 }
 
+// Linux XP2 RVA 0x2b6db80
 Int PlayerResources::GetFreeResourcesExtracted(Int id) const {
     return Valid(id) ? accounts_[id].free : 0;
 }
 
+// Linux XP2 RVA 0x2b6db30
 void PlayerResources::ChangeFreeResourcesExtracted(Int id, Int delta) {
     if (Valid(id)) accounts_[id].free = Add(accounts_[id].free, delta);
 }
 
+// Linux XP2 RVA 0x20a12c0
 Int PlayerResources::GetResourceAccumulationPerTurn(Int id) const {
     return Valid(id) ? accounts_[id].accumulated_q8 : 0;
 }
 
+// Linux XP2 RVA 0x2b6d090
 void PlayerResources::ChangeAccumulatedResourcesPerTurn(Int id, Int delta) {
     if (Valid(id)) accounts_[id].accumulated_q8 = Add(accounts_[id].accumulated_q8, ToQ8(delta));
 }
 
 Int PlayerResources::Extraction(const ResourceCity& city, const ResourcePlot& plot) const {
     const Int id = plot.visible_resource;
-    const auto& definition = *definitions_[id];
+    const auto& definition = *consumption_[id];
     Int rate = definition.base_rate;
     if ((plot.compatible_improvement && !plot.improvement_pillaged) || (plot.district && !plot.district_pillaged)) {
         rate = Add(rate, definition.improved_rate);
@@ -149,6 +173,7 @@ Int PlayerResources::Extraction(const ResourceCity& city, const ResourcePlot& pl
     return (scaled >> 8) + ((scaled & 255) != 0);
 }
 
+// Linux XP2 RVA 0x2b6e310
 void PlayerResources::IncrementAccumulatedResources(std::span<const ResourceCity> cities, const ResourceEffects& effects) {
     for (auto& account : accounts_) account.accumulated_q8 = 0;
     if (effects.begin_change_block) effects.begin_change_block();
@@ -176,12 +201,14 @@ void PlayerResources::IncrementAccumulatedResources(std::span<const ResourceCity
     if (last != -1 && effects.report_change) effects.report_change(last);
 }
 
+// Linux XP2 RVA 0x2b6e2d0
 void PlayerResources::DoTurnActivate(std::span<const ResourceCity> cities, const ResourceEffects& effects) {
     IncrementAccumulatedResources(cities, effects);
     if (effects.allocate_luxuries) effects.allocate_luxuries();
     if (effects.compute_park_amenities) effects.compute_park_amenities();
 }
 
+// Linux XP2 RVA 0x2b6eee0
 void PlayerResources::PayResourceMaintenanceCosts(std::span<const BuildingResourceCost> costs,
                                                   const ResourceEffects& effects) {
     for (const auto& row : costs) {
@@ -193,6 +220,7 @@ void PlayerResources::PayResourceMaintenanceCosts(std::span<const BuildingResour
     }
 }
 
+// Linux XP2 RVA 0x2b70290
 void PlayerResources::DoTurnDeactivate(const ResourceEffects& effects) {
     for (Int id = 0; Valid(id); ++id) {
         if (!Accumulates(id)) continue;

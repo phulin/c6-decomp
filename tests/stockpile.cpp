@@ -32,6 +32,16 @@ void Mine() {
 
 void Accounts() {
     PlayerResources player{Economic{100}, {iron, std::nullopt, ResourceConsumption{false, 1, 1, 4}}};
+    player.ChangeReservedResourceAmount(-1, 3);
+    player.ChangeAccumulatedResourcesPerTurn(-1, 2);
+    player.ChangeExtraAccumulationModifier(-1, 4);
+    player.ChangeResourceStockpileCapModifier(-1, 3);
+    player.ChangeFreeResourcesExtracted(-1, 5);
+    player.ChangeImportResourceExtracted(-1, 6);
+    Check(player.GetReservedResourceAmount(-1) == 0 && player.GetResourceAccumulationPerTurn(-1) == 0 &&
+          player.GetExtraAccumulationModifier(-1) == 0 && player.GetResourceStockpileCap(-1) == 0 &&
+          player.GetFreeResourcesExtracted(-1) == 0 && player.GetResourceImportedExtracted(-1) == 0,
+          "missing resource sentinel ignores changes");
     int changes = 0;
     ResourceEffects effects{};
     effects.amount_changed = [&](Int id, Kind kind, Int delta) {

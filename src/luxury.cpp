@@ -4,21 +4,21 @@
 #include <utility>
 
 namespace c6 {
+
+// Linux XP2 RVA 0x2b723a0 (initial sort), 0x2b73800 (after each resource)
+bool luxury::LowerSurplus(CityScore a, CityScore b) noexcept {
+    return a.surplus < b.surplus;
+}
+
+// Linux XP2 RVA 0x2b72f00
+bool luxury::MorePoints(Supply a, Supply b) noexcept {
+    return a.points > b.points;
+}
+
 namespace {
 
 using i32 = std::int32_t;
 using i64 = std::int64_t;
-
-struct CityScore {
-    std::uint32_t id;
-    i32 surplus;
-};
-
-struct Supply {
-    i32 type;
-    i32 points;
-    bool repeat;
-};
 
 // The native heap fallback promotes the right child on a tie, then pushes
 // the saved element back up the path only on strict comparisons.
@@ -108,6 +108,7 @@ void AllocationSort(std::span<T> rows, std::size_t budget, Less less) {
 
 }  // namespace
 
+// Linux XP2 RVA 0x2be30c0
 i32 ResourceDefinition::GetHappinessInEra(std::optional<i32> chronology) const noexcept {
     if (happiness <= 0) return 0;
     if (!chronology || !peak_chronology) return happiness;
@@ -117,46 +118,25 @@ i32 ResourceDefinition::GetHappinessInEra(std::optional<i32> chronology) const n
 }
 
 PlayerResources::PlayerResources(std::span<const ResourceDefinition> definitions)
-    : definitions_(definitions), stock_(definitions.size()) {}
+    : PlayerResources(Economic{100}, std::vector<std::optional<ResourceConsumption>>(definitions.size()), definitions) {}
 
-i32 PlayerResources::GetReservedResourceAmount(i32 type) const noexcept {
-    return type >= 0 && std::cmp_less(type, stock_.size()) ? stock_[type].reserved : 0;
-}
-
-i32 PlayerResources::GetResourceAmount(
-    i32 type, ResourceOwnership ownership, bool subtract_reserved) const noexcept {
-    const auto channel = static_cast<i32>(ownership);
-    if (type < 0 || std::cmp_greater_equal(type, stock_.size()) || channel < 0 || channel > 2)
-        return 0;
-    const i32 amount = stock_[type].amounts[channel];
-    if (ownership == ResourceOwnership::Owned && subtract_reserved)
-        return static_cast<i32>(i64{amount} - std::max(0, GetReservedResourceAmount(type)));
-    return amount;
-}
-
-i32 PlayerResources::GetAvailableResourceAmount(i32 type, bool subtract_reserved) const noexcept {
-    const auto owned = GetResourceAmount(type, ResourceOwnership::Owned, subtract_reserved);
-    const auto imported = GetResourceAmount(type, ResourceOwnership::Imported, subtract_reserved);
-    return static_cast<i32>(i64{owned} + imported);
-}
-
-bool PlayerResources::HasResource(i32 type, ResourceOwnership ownership) const noexcept {
-    return GetResourceAmount(type, ownership) > 0;
-}
-
+// Linux XP2 RVA 0x2b71100
 bool PlayerResources::IsBannedResource(i32 type) const noexcept {
     return type >= 0 && std::cmp_less(type, stock_.size()) && stock_[type].bans > 0;
 }
 
+// Linux XP2 RVA 0x2b6ffc0
 bool PlayerResources::IsNoCapResource(i32 type) const noexcept {
     return type >= 0 && std::cmp_less(type, stock_.size()) && stock_[type].no_cap > 0;
 }
 
+// Linux XP2 RVA 0x2bcc800
 bool PlayerResources::CanAccessResourceForAmenities(i32 type) const noexcept {
     return (HasResource(type, ResourceOwnership::Owned) ||
             HasResource(type, ResourceOwnership::Imported)) && !IsBannedResource(type);
 }
 
+// Linux XP2 RVA 0x2b703c0
 i32 PlayerResources::GetNumOwnedLuxuries() const noexcept {
     i32 total = 0;
     for (i32 type = 0; std::cmp_less(type, definitions_.size()); ++type)
@@ -165,13 +145,15 @@ i32 PlayerResources::GetNumOwnedLuxuries() const noexcept {
     return total;
 }
 
+// Linux XP2 RVA 0x2b70350
 i32 PlayerResources::GetLuxuries(std::uint32_t city) const noexcept {
     return static_cast<i32>(std::ranges::count(assignments_, city, &CityResource::city));
 }
 
+// Linux XP2 RVA 0x2b6ea90
 void PlayerResources::AllocateLuxuries(std::span<const LuxuryCity> cities,
     const Economic& economic, std::optional<i32> chronology) {
-    std::vector<CityScore> scores;
+    std::vector<luxury::CityScore> scores;
     scores.reserve(cities.size());
     for (const auto& city : cities) {
         auto sources = city.sources;
@@ -184,12 +166,11 @@ void PlayerResources::AllocateLuxuries(std::span<const LuxuryCity> cities,
 
     assignments_.clear();
     const auto rank_cities = [&] {
-        AllocationSort(std::span{scores}, scores.size(),
-            [](CityScore a, CityScore b) { return a.surplus < b.surplus; });
+        AllocationSort(std::span{scores}, scores.size(), luxury::LowerSurplus);
     };
     rank_cities();
 
-    std::vector<Supply> supply;
+    std::vector<luxury::Supply> supply;
     for (i32 type = 0; std::cmp_less(type, definitions_.size()); ++type) {
         if (!CanAccessResourceForAmenities(type)) continue;
         const auto& definition = definitions_[type];
@@ -203,8 +184,7 @@ void PlayerResources::AllocateLuxuries(std::span<const LuxuryCity> cities,
         const auto amount = static_cast<i32>(points);
         if (amount > 0) supply.push_back({type, amount, copies > 1});
     }
-    AllocationSort(std::span{supply}, supply.size(),
-        [](Supply a, Supply b) { return a.points > b.points; });
+    AllocationSort(std::span{supply}, supply.size(), luxury::MorePoints);
 
     for (const auto& resource : supply) {
         std::size_t index = 0;

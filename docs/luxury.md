@@ -1,7 +1,10 @@
 # Player luxury assignment
 
 `PlayerResources` borrows the resource definitions in collection order. It owns
-the player's stock and the ordered list of city ID and resource index pairs.
+the player's [stockpile](stockpile.md) and the ordered list of city ID and resource
+index pairs. The definitions-only constructor uses Standard speed and no
+consumption rows. For mixed resources, supply the economic rules, consumption
+rows and matching definitions to the same player.
 Populate `Stock()` by index and pass the owner's cities to `AllocateLuxuries` in
 player iterator order. To resolve [growth](growth.md) afterward, supply
 `player.GetLuxuries(city.id)` as `sources.amenities.assigned_luxuries`.
@@ -51,6 +54,10 @@ median sampling change at 42 rows at `0x2b72310`, and the heap fallback at
 
 ## Checks and limits
 
+- [Function coverage](functions/resources.tsv) counts the four common resource
+  queries once. `CheckSharedStock` in `tests/luxury.cpp` exercises an owned
+  luxury, a reservation, a strategic grant on activation and a luxury import.
+  The allocation callback reads the same player's stock after each change.
 - The archived `c6-re/artifacts/linux-plantation-luxury/native-1/action/`
   records `plantation-{before-build,after-build,after-round}.json` show both
   cities going from one assignment to two and staying there. Amenities go
