@@ -1,0 +1,499 @@
+#include "c6/deals.hpp"
+
+#include <algorithm>
+
+namespace c6::deals {
+namespace {
+
+Int Add(Int a, Int b) { return static_cast<Int>(std::int64_t{a} + b); }
+Int Negate(Int a) { return static_cast<Int>(-std::int64_t{a}); }
+
+bool AtWar(const Item& item) {
+    return item.context.at_war && item.context.at_war(item.from, item.to);
+}
+
+Int Reject(const Context& context, Reason reason) {
+    if (context.reject) context.reject(reason);
+    return 0;
+}
+
+std::unique_ptr<Instance>& Slot(WorkingDeal& pair, Direction direction) {
+    return direction == Direction::outgoing ? pair.outgoing : pair.incoming;
+}
+
+}  // namespace
+
+bool Context::Valid(Int player) const {
+    auto it = players.find(player);
+    return it != players.end() && it->second.valid;
+}
+
+bool Context::Alive(Int player) const {
+    auto it = players.find(player);
+    return it != players.end() && it->second.alive;
+}
+
+bool Context::Accumulates(Int resource) const {
+    return resource >= 0 && static_cast<std::size_t>(resource) < consumption.size() &&
+           consumption[resource] && consumption[resource]->accumulate;
+}
+
+// Linux XP2 RVA 0x2b6d7f0
+void Player::BeginExportResource(Int resource, Int amount) {
+    resources.ChangeResourceAmount(resource, ResourceOwnership::Owned, Negate(amount), effects);
+    resources.ChangeResourceAmount(resource, ResourceOwnership::Exported, amount, effects);
+}
+
+// Linux XP2 RVA 0x2b6d9a0
+void Player::EndExportResource(Int resource, Int amount) {
+    resources.ChangeResourceAmount(resource, ResourceOwnership::Exported, Negate(amount), effects);
+    resources.ChangeResourceAmount(resource, ResourceOwnership::Owned, amount, effects);
+}
+
+// Linux XP2 RVA 0x2b6d9d0
+void Player::BeginImportResource(Int resource, Int amount) {
+    if (import_started) import_started(resource, amount);
+    resources.ChangeResourceAmount(resource, ResourceOwnership::Imported, amount, effects);
+}
+
+// Linux XP2 RVA 0x2b6da30
+void Player::EndImportResource(Int resource, Int amount) {
+    resources.ChangeResourceAmount(resource, ResourceOwnership::Imported, Negate(amount), effects);
+}
+
+// Linux XP2 RVA 0x2c72990
+Int Item::GetEndTurn() const {
+    return Add(enacted_turn, duration);
+}
+
+// Linux XP2 RVA 0x2c6a200
+bool Item::IsEnacted() const {
+    return enacted_turn >= 0;
+}
+
+// Linux XP2 RVA 0x2c71dd0
+bool Item::IsExpired() const {
+    return context.turn >= GetEndTurn() || AtWar(*this);
+}
+
+// Linux XP2 RVA 0x2c71e20
+Int Item::IsValid(const Instance*) const {
+    if (!context.Alive(from) || !context.Alive(to) || from == to)
+        return Reject(context, Reason::players);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2c72010
+void Item::Enact(Id) {
+    enacted_turn = context.turn;
+}
+
+// Linux XP2 RVA 0x2c6db40
+void Item::PostEnact(Id) {}
+
+// Linux XP2 RVA 0x2c6db70
+void Item::OnRemoveFromDeal(Instance&) {}
+
+// Local adapter for the lifetime of GetDealItemByID results. Destruction alone
+// does not unregister a treasury key or refresh its cached income.
+Gold::~Gold() {
+    if (lookup_) {
+        context.players.at(from).gold.deal_items.erase(*lookup_);
+        context.players.at(to).gold.deal_items.erase(*lookup_);
+    }
+}
+
+// Linux XP2 RVA 0x2c70d50
+Int Gold::GetMaxAmount() const {
+    if (!context.Valid(from)) return 0;
+    const auto& sender = context.players.at(from);
+    if (duration == 0) return sender.treasury.GetGoldBalance() >> 8;
+    const Int yield = sender.treasury.GetGoldYield(sender.gold);
+    const Int costs = sender.treasury.GetTotalMaintenance(sender.gold);
+    return Add(yield, Negate(costs)) >> 8;
+}
+
+// Linux XP2 RVA 0x2c707d0
+Int Gold::IsValid(const Instance* proposal) const {
+    // The native gold override leaves the success register set on base failure.
+    if (Item::IsValid(proposal) == 1 && GetMaxAmount() < amount)
+        return Reject(context, duration == 0 ? Reason::gold : Reason::gold_per_turn);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2c706c0
+void Gold::DoTransfer() {
+    if (!context.Alive(from) || !context.Alive(to)) return;
+    auto& sender = context.players.at(from).treasury;
+    auto& receiver = context.players.at(to).treasury;
+    const Int payment = std::min(amount, sender.GetGoldBalance() >> 8);
+    const Int q8 = static_cast<Int>(std::int64_t{payment} * 256);
+    sender.ChangeGoldBalance(Negate(q8));
+    receiver.ChangeGoldBalance(q8);
+}
+
+// Linux XP2 RVA 0x2c705c0
+void Gold::Enact(Id deal_id) {
+    Item::Enact(deal_id);
+    if (duration == 0) {
+        DoTransfer();
+        return;
+    }
+    auto& sender = context.players.at(from);
+    auto& receiver = context.players.at(to);
+    // The native balance comparison discards its result on the timed path.
+    lookup_ = GoldDealKey{deal_id, id};
+    sender.gold.deal_items[*lookup_] = receiver.gold.deal_items[*lookup_] = {from, to, amount};
+    sender.treasury.ChangeGoldDiplomaticDeal(*lookup_, true, sender.gold);
+    receiver.treasury.ChangeGoldDiplomaticDeal(*lookup_, true, receiver.gold);
+}
+
+// Linux XP2 RVA 0x2c704d0
+void Gold::DoTurn(Id deal_id) {
+    if (!IsExpired() || duration <= 0) return;
+    auto& sender = context.players.at(from);
+    auto& receiver = context.players.at(to);
+    sender.treasury.ChangeGoldDiplomaticDeal({deal_id, id}, false, sender.gold);
+    receiver.treasury.ChangeGoldDiplomaticDeal({deal_id, id}, false, receiver.gold);
+}
+
+// Linux XP2 RVA 0x2c73110
+Int Resources::GetRemainingResourceAmount(const Context& context, Int player,
+                                          Int resource, const Instance* proposal) {
+    if (!context.Valid(player)) return 0;
+    const auto& stock = context.players.at(player).resources;
+    Int remaining = stock.GetResourceAmount(resource, ResourceOwnership::Owned);
+    const Int cap = stock.GetResourceStockpileCap(resource);
+    if (cap > 0) remaining = std::min(remaining, cap);
+    if (proposal) {
+        for (const auto& term : proposal->items) {
+            const auto* item = dynamic_cast<const Resources*>(term.get());
+            if (item && item->from == player && item->resource == resource)
+                remaining = Add(remaining, Negate(item->amount));
+        }
+    }
+    return remaining;
+}
+
+// Linux XP2 RVA 0x2c738e0
+Int Resources::GetMaxAmount() const {
+    Int available = GetRemainingResourceAmount(context, from, resource, deal);
+    if (deal) available = Add(available, amount);
+    if (!context.Accumulates(resource)) return available;
+    const auto& receiver = context.players.at(to).resources;
+    const Int cap = receiver.GetResourceStockpileCap(resource);
+    const Int owned = receiver.GetResourceAmount(resource, ResourceOwnership::Owned);
+    return std::min(available, Add(cap, Negate(owned)));
+}
+
+// Linux XP2 RVA 0x2c72fd0
+Int Resources::IsValid(const Instance* proposal) const {
+    const Int result = Item::IsValid(proposal);
+    if (result != 1 || IsEnacted() || parent_id != 0) return result;
+    if (duration == 0) {
+        const auto& receiver = context.players.at(to).resources;
+        const Int cap = receiver.GetResourceStockpileCap(resource);
+        return cap > receiver.GetResourceAmount(resource, ResourceOwnership::Owned);
+    }
+    const Int available = proposal && proposal != deal
+        ? GetRemainingResourceAmount(context, from, resource, proposal)
+        : GetMaxAmount();
+    return available >= amount ? result : Reject(context, Reason::resources);
+}
+
+// Linux XP2 RVA 0x2c72db0
+void Resources::Enact(Id deal_id) {
+    Item::Enact(deal_id);
+    if (duration > 0) {
+        if (!context.Alive(from) || !context.Alive(to) || resource == -1) return;
+        context.players.at(from).BeginExportResource(resource, amount);
+        context.players.at(to).BeginImportResource(resource, amount);
+    } else if (context.Accumulates(resource)) {
+        auto& sender = context.players.at(from);
+        auto& receiver = context.players.at(to);
+        sender.resources.ChangeResourceAmount(resource, ResourceOwnership::Owned,
+                                              Negate(amount), sender.effects);
+        receiver.resources.ChangeResourceAmount(resource, ResourceOwnership::Owned,
+                                                amount, receiver.effects);
+    }
+}
+
+// Linux XP2 RVA 0x2c72c80
+void Resources::Revoke() {
+    if (!context.initialized || enacted_turn < 0) return;
+    if (duration > 0 && context.Valid(from) && context.Valid(to) && resource != -1) {
+        context.players.at(from).EndExportResource(resource, amount);
+        context.players.at(to).EndImportResource(resource, amount);
+    }
+    enacted_turn = -1;
+}
+
+// Linux XP2 RVA 0x2c72d90
+void Resources::DoTurn(Id) {
+    if (IsExpired()) Revoke();
+}
+
+// Linux XP2 RVA 0x2c72c40
+Resources::~Resources() {
+    Revoke();
+}
+
+// Linux XP2 RVA 0x2c682e0
+Id Instance::GetNextItemID() const {
+    if (items.empty()) return 1;
+    Id highest = 1;
+    for (const auto& item : items) highest = std::max(highest, item->id);
+    return highest + 1;
+}
+
+// Linux XP2 RVA 0x2c68f50
+const Item* Instance::GetItemByID(Id item_id) const {
+    for (const auto& item : items)
+        if (item->id == item_id) return item.get();
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2c682d0
+Int Instance::GetOtherPlayer(Int player) const {
+    return player == first ? second : first;
+}
+
+// Linux XP2 RVA 0x2c69230
+Int Instance::IsValid() const {
+    if (!context.Alive(first) || !context.Alive(second) || first == second)
+        return Reject(context, Reason::players);
+    Int result = 1;
+    for (const auto& item : items) {
+        const Int status = item->IsValid(this);
+        if (status != 1) result = status;
+    }
+    return result;
+}
+
+// Linux XP2 RVA 0x2c696b0
+bool Instance::IsExpired() const {
+    for (const auto& item : items)
+        if (!item->IsExpired()) return false;
+    return true;
+}
+
+// Linux XP2 RVA 0x2c67ea0
+void Instance::ClearItems() {
+    items.clear();
+    enacted = demand = gift = false;
+    id = 0;
+}
+
+// Linux XP2 RVA 0x2c68270
+std::size_t Instance::RemoveItem(std::size_t index) {
+    auto removed = std::move(items.at(index));
+    items.erase(items.begin() + index);
+    removed->deal = nullptr;
+    removed->OnRemoveFromDeal(*this);
+    return index;
+}
+
+// Linux XP2 RVA 0x2c69b30
+void Instance::RemoveExpiredItems() {
+    bool signaled = false;
+    for (std::size_t index = 0; index < items.size();) {
+        const auto& item = *items[index];
+        if (!item.IsExpired()) {
+            ++index;
+            continue;
+        }
+        if (AtWar(item) && !signaled) {
+            const bool sender_started = context.started_war && context.started_war(item.from, item.to);
+            if (context.war_expiration) {
+                if (sender_started) context.war_expiration(item.from, item.to, item);
+                else context.war_expiration(item.to, item.from, item);
+            }
+            signaled = true;
+        }
+        index = RemoveItem(index);
+    }
+}
+
+// Linux XP2 RVA 0x2c698a0
+void Instance::Enact() {
+    if (enacted) return;
+    enacted = true;
+    for (const auto& item : items)
+        if (item) item->Enact(id);
+    for (const auto& item : items) item->PostEnact(id);
+    if (context.enacted) context.enacted(first, second, *this);
+    RemoveExpiredItems();
+    if (demand && context.demand) context.demand(first, second);
+}
+
+// Linux XP2 RVA 0x2c69de0
+void Instance::DoTurn(Int player) {
+    if (!enacted) return;
+    for (const auto& item : items)
+        if (item->from == player) item->DoTurn(id);
+    RemoveExpiredItems();
+}
+
+// Linux XP2 RVA 0x2c74350
+std::unique_ptr<Instance> Manager::CreateDeal(Int first, Int second) const {
+    return std::make_unique<Instance>(context_, first, second);
+}
+
+// Linux XP2 RVA 0x2c75b90
+std::vector<WorkingDeal>* Manager::EditPlayerWorkingDeals(Int player) {
+    if (player < 0) return nullptr;
+    for (auto& [id, pairs] : working_)
+        if (id == player) return &pairs;
+    return &working_.emplace_back(player, std::vector<WorkingDeal>{}).second;
+}
+
+// Linux XP2 RVA 0x2c742b0
+WorkingDeal* Manager::EditPlayerWorkingDeals(Int first, Int second) {
+    auto* pairs = EditPlayerWorkingDeals(first);
+    if (!pairs) return nullptr;
+    for (auto& pair : *pairs)
+        if (pair.other == second) return &pair;
+    return &pairs->emplace_back(WorkingDeal{second});
+}
+
+// Linux XP2 RVA 0x2c74210
+Instance* Manager::GetWorkingDeal(Direction direction, Int first, Int second) {
+    if (!context_.Valid(first) || !context_.Valid(second)) return nullptr;
+    auto* pair = EditPlayerWorkingDeals(first, second);
+    if (!pair) return nullptr;
+    auto& deal = Slot(*pair, direction);
+    if (!deal) deal = CreateDeal(first, second);
+    return deal.get();
+}
+
+// Linux XP2 RVA 0x2c74420
+std::unique_ptr<Instance> Manager::RemoveWorkingDeal(Direction direction, Int first, Int second) {
+    auto* pair = EditPlayerWorkingDeals(first, second);
+    if (!pair) return {};
+    return std::move(Slot(*pair, direction));
+}
+
+// Linux XP2 RVA 0x2c74460
+void Manager::ClearWorkingDeal(Direction direction, Int first, Int second) {
+    if (auto* deal = GetWorkingDeal(direction, first, second)) deal->ClearItems();
+}
+
+// Linux XP2 RVA 0x2c74730
+Int Manager::EnactWorkingDeal(Int first, Int second) {
+    auto* deal = GetWorkingDeal(Direction::outgoing, first, second);
+    if (!deal) return 0;
+    const Int result = deal->IsValid();
+    if (result != 1) return result;
+    auto outgoing = RemoveWorkingDeal(Direction::outgoing, first, second);
+    outgoing->id = next_id++;
+    AddDeal(std::move(outgoing));
+    RemoveWorkingDeal(Direction::incoming, second, first);
+    UpdateDiploModifiers(*deal, first, second);
+    deal->Enact();
+    if (context_.recheck_visibility) {
+        context_.recheck_visibility(first, second);
+        context_.recheck_visibility(second, first);
+    }
+    if (context_.report_enacted) context_.report_enacted(first, second);
+    RemoveExpiredDeals();
+    return result;
+}
+
+// Linux XP2 RVA 0x2c748c0
+void Manager::UpdateDiploModifiers(const Instance& deal, Int first, Int second) {
+    if (context_.find_item_by_type &&
+        context_.find_item_by_type(deal, first, second, 0x8bbf84cc, 0x209afa81)) return;
+    if (!context_.evaluate_q8) return;
+    const Int a = context_.evaluate_q8(first, deal) >> 8;
+    const Int b = context_.evaluate_q8(second, deal) >> 8;
+    if (a > context_.lopsided_threshold && context_.change_one_sided_value)
+        context_.change_one_sided_value(second, first, a);
+    if (b > context_.lopsided_threshold && context_.change_one_sided_value)
+        context_.change_one_sided_value(first, second, b);
+}
+
+// Linux XP2 RVA 0x2c73f70
+Instance* Manager::GetDealByID(Id deal_id) const {
+    for (const auto& deal : deals_)
+        if (deal && deal->id == deal_id) return deal.get();
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2c73fd0
+const Item* Manager::GetDealItemByID(Id deal_id, Id item_id) const {
+    for (const auto& deal : deals_) {
+        if (!deal || deal->id != deal_id) continue;
+        for (const auto& item : deal->items)
+            if (item && item->id == item_id) return item.get();
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2c74090
+const std::vector<Instance*>& Manager::GetPlayerDeals(Int player) const {
+    static const std::vector<Instance*> empty;
+    for (const auto& [id, deals] : players_)
+        if (id == player) return deals;
+    return empty;
+}
+
+// Linux XP2 RVA 0x2c74150
+std::vector<Instance*>* Manager::EditPlayerDeals(Int player) {
+    if (player < 0) return nullptr;
+    for (auto& [id, deals] : players_)
+        if (id == player) return &deals;
+    return &players_.emplace_back(player, std::vector<Instance*>{}).second;
+}
+
+// Linux XP2 RVA 0x2c740f0
+bool Manager::PlayersHaveDeal(Int first, Int second) const {
+    for (auto* deal : GetPlayerDeals(first))
+        if (deal->GetOtherPlayer(first) == second) return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x2c744d0
+void Manager::AddDeal(std::unique_ptr<Instance> deal) {
+    if (!deal) return;
+    auto* entry = deal.get();
+    deals_.push_back(std::move(deal));
+    if (auto* first = EditPlayerDeals(entry->first)) first->push_back(entry);
+    if (auto* second = EditPlayerDeals(entry->second)) second->push_back(entry);
+}
+
+// Linux XP2 RVA 0x2c73a50
+void Manager::RemoveDealFromPlayers(const Instance* deal) {
+    for (auto& [id, deals] : players_) {
+        auto it = std::find(deals.begin(), deals.end(), deal);
+        if (it != deals.end()) deals.erase(it);
+    }
+}
+
+// Linux XP2 RVA 0x2c73af0
+std::size_t Manager::RemoveDeal(std::size_t index) {
+    RemoveDealFromPlayers(deals_.at(index).get());
+    deals_.erase(deals_.begin() + index);
+    return index;
+}
+
+// Linux XP2 RVA 0x2c749e0
+void Manager::RemoveExpiredDeals() {
+    for (std::size_t index = 0; index < deals_.size();) {
+        const auto& deal = *deals_[index];
+        if (!deal.IsExpired()) {
+            ++index;
+            continue;
+        }
+        if (context_.report_expired) context_.report_expired(deal.first, deal.second, deal.id);
+        index = RemoveDeal(index);
+    }
+}
+
+// Linux XP2 RVA 0x2c75470
+void Manager::DoTurn(Int player) {
+    if (auto* list = EditPlayerDeals(player))
+        for (auto* deal : *list) deal->DoTurn(player);
+    RemoveExpiredDeals();
+}
+
+}  // namespace c6::deals

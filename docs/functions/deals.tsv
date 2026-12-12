@@ -1,0 +1,52 @@
+rva	implementation	test	status	limits
+0x2b6d7f0	c6::deals::Player::BeginExportResource	tests/deals.cpp TestImports	implemented	Delegates both changes to PlayerResources
+0x2b6d9a0	c6::deals::Player::EndExportResource	tests/deals.cpp TestImports	implemented	Delegates both changes to PlayerResources
+0x2b6d9d0	c6::deals::Player::BeginImportResource	tests/deals.cpp TestImports	implemented	Player-bound import signal supplied
+0x2b6da30	c6::deals::Player::EndImportResource	tests/deals.cpp TestImports	implemented	Delegates to PlayerResources
+0x2c67ea0	c6::deals::Instance::ClearItems	tests/deals.cpp TestInstance	implemented	Working deals only
+0x2c68270	c6::deals::Instance::RemoveItem	tests/deals.cpp TestInstance	implemented	Valid index represents the native erase iterator
+0x2c682d0	c6::deals::Instance::GetOtherPlayer	tests/deals.cpp TestInstance	implemented	Fallback returns first player
+0x2c682e0	c6::deals::Instance::GetNextItemID	tests/deals.cpp TestInstance	implemented	Proposal setup supplies already selected items
+0x2c68f50	c6::deals::Instance::GetItemByID	tests/deals.cpp TestInstance	implemented	Non-null owned items
+0x2c69230	c6::deals::Instance::IsValid	tests/deals.cpp TestInstance	implemented	Item validation by virtual dispatch
+0x2c696b0	c6::deals::Instance::IsExpired	tests/deals.cpp TestInstance	implemented	Non-null owned items
+0x2c698a0	c6::deals::Instance::Enact	tests/deals.cpp TestInstance	implemented	Signals supplied and logging omitted
+0x2c69b30	c6::deals::Instance::RemoveExpiredItems	tests/deals.cpp TestWar	implemented	War queries and signal supplied and logging omitted
+0x2c69de0	c6::deals::Instance::DoTurn	tests/deals.cpp TestInstance	implemented	Stable item order during virtual calls
+0x2c6a200	c6::deals::Item::IsEnacted	tests/deals.cpp TestItem	implemented	Nonnegative enactment turn
+0x2c6db40	c6::deals::Item::PostEnact	tests/deals.cpp TestItem	implemented	Default implementation has no effects
+0x2c6db70	c6::deals::Item::OnRemoveFromDeal	tests/deals.cpp TestItem	implemented	Default implementation has no effects
+0x2c704d0	c6::deals::Gold::DoTurn	tests/deals.cpp TestGold	implemented	Expiration deregisters positive-duration terms only
+0x2c705c0	c6::deals::Gold::Enact	tests/deals.cpp TestGold	implemented	TreasuryInputs mirrors item lookup for both parties
+0x2c706c0	c6::deals::Gold::DoTransfer	tests/deals.cpp TestGold	implemented	Requires both treasury bindings when alive
+0x2c707d0	c6::deals::Gold::IsValid	tests/deals.cpp TestGold	implemented	Reason codes stand in for localization
+0x2c70d50	c6::deals::Gold::GetMaxAmount	tests/deals.cpp TestGold	implemented	Requires resolved treasury inputs
+0x2c71dd0	c6::deals::Item::IsExpired	tests/deals.cpp TestItem	implemented	Supplied current game turn and war relation
+0x2c71e20	c6::deals::Item::IsValid	tests/deals.cpp TestItem	implemented	Supplied alive flags and optional reason callback
+0x2c72010	c6::deals::Item::Enact	tests/deals.cpp TestItem	implemented	Current turn supplied by context
+0x2c72990	c6::deals::Item::GetEndTurn	tests/deals.cpp TestItem	implemented	Signed sum with 32-bit wrap
+0x2c72c40	c6::deals::Resources::~Resources	tests/deals.cpp TestResources	implemented	Context and bound resources must outlive item
+0x2c72c80	c6::deals::Resources::Revoke	tests/deals.cpp TestResources	implemented	Supplied initialized and valid flags
+0x2c72d90	c6::deals::Resources::DoTurn	tests/deals.cpp TestResources	implemented	Supplied game turn and war relation
+0x2c72db0	c6::deals::Resources::Enact	tests/deals.cpp TestResources	implemented	Consumption definitions and live player resources supplied
+0x2c72fd0	c6::deals::Resources::IsValid	tests/deals.cpp TestResourceQuotes	implemented	Reason codes stand in for localization
+0x2c73110	c6::deals::Resources::GetRemainingResourceAmount	tests/deals.cpp TestResourceQuotes	implemented	Matching resources use definition indices
+0x2c738e0	c6::deals::Resources::GetMaxAmount	tests/deals.cpp TestResourceQuotes	implemented	Consumption definitions supplied
+0x2c73a50	c6::deals::Manager::RemoveDealFromPlayers	tests/deals.cpp TestRegistry	implemented	First match in each list
+0x2c73af0	c6::deals::Manager::RemoveDeal	tests/deals.cpp TestRegistry	implemented	Valid index represents the native erase iterator
+0x2c73f70	c6::deals::Manager::GetDealByID	tests/deals.cpp TestRegistry	implemented	Active manager only
+0x2c73fd0	c6::deals::Manager::GetDealItemByID	tests/deals.cpp TestRegistry	implemented	Active manager only
+0x2c74090	c6::deals::Manager::GetPlayerDeals	tests/deals.cpp TestRegistry	implemented	Empty fallback for missing player
+0x2c740f0	c6::deals::Manager::PlayersHaveDeal	tests/deals.cpp TestRegistry	implemented	Non-owning player lists
+0x2c74150	c6::deals::Manager::EditPlayerDeals	tests/deals.cpp TestRegistry	implemented	Returns null for negative player
+0x2c74210	c6::deals::Manager::GetWorkingDeal	tests/deals.cpp TestWorking	implemented	Validity supplied by player bindings
+0x2c742b0	c6::deals::Manager::EditPlayerWorkingDeals(Int, Int)	tests/deals.cpp TestWorking	implemented	Per-pair working slots
+0x2c74350	c6::deals::Manager::CreateDeal	tests/deals.cpp TestRegistry	implemented	New detached instance with two participants
+0x2c74420	c6::deals::Manager::RemoveWorkingDeal	tests/deals.cpp TestWorking	implemented	Outgoing and incoming slots only
+0x2c74460	c6::deals::Manager::ClearWorkingDeal	tests/deals.cpp TestWorking	implemented	Working deals only
+0x2c744d0	c6::deals::Manager::AddDeal	tests/deals.cpp TestRegistry	implemented	Enacted IDs supplied before insertion
+0x2c74730	c6::deals::Manager::EnactWorkingDeal	tests/deals.cpp TestWorking	implemented	Supplied diplomacy and reporting calls
+0x2c748c0	c6::deals::Manager::UpdateDiploModifiers	tests/deals.cpp TestModifiers	implemented	Supplied exemption lookup, AI evaluations and blackboard changes
+0x2c749e0	c6::deals::Manager::RemoveExpiredDeals	tests/deals.cpp TestRegistry	implemented	Expiration report supplied
+0x2c75470	c6::deals::Manager::DoTurn	tests/deals.cpp TestUpkeep	implemented	Activation caller supplies player and stable manager bindings
+0x2c75b90	c6::deals::Manager::EditPlayerWorkingDeals(Int)	tests/deals.cpp TestWorking	implemented	Per-player working list
