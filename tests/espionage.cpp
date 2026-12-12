@@ -175,7 +175,7 @@ void transfer() {
     m.init_unit = [](int, PlotCoord, unsigned, bool) -> SpyUnit* { return nullptr; };
     check(!m.AddReturningSpy(saved), "creation failure");
     AIControl ai;
-    ai.controllers.push_back(11);
+    ai.controllers.push_back({11});
     m.control = &ai;
     f.player.proposed = {{2, f.unit.id}};
     f.unit.id = f.health.id = 27;
