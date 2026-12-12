@@ -90,6 +90,12 @@ struct PlayerCulture {
     std::int32_t repeated = 0;
 
     bool operator==(const PlayerCulture&) const = default;
+    [[nodiscard]] std::int32_t GetStaycationers() const;
+    [[nodiscard]] std::int32_t GetLifetimeCulture() const;
+    [[nodiscard]] bool CivicCompletedThisTurn() const;
+    [[nodiscard]] CivicId GetCivicCompletedThisTurn() const;
+    [[nodiscard]] bool GovernmentChangeConsidered() const;
+
     [[nodiscard]] bool HasCivic(const GameCulture& game, CivicId id) const;
     [[nodiscard]] bool HasBoostBeenTriggered(const GameCulture& game, CivicId id) const;
     [[nodiscard]] std::int32_t GetCulturalProgress(const GameCulture& game, CivicId id) const;

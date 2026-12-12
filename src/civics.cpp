@@ -93,6 +93,31 @@ void PlayerCulture::CheckStorage(const GameCulture& game) const {
     }
 }
 
+// Linux XP2 RVA 0x203f060
+Int PlayerCulture::GetStaycationers() const {
+    return staycationers;
+}
+
+// Linux XP2 RVA 0x27cb400
+Int PlayerCulture::GetLifetimeCulture() const {
+    return lifetime_culture_q8;
+}
+
+// Linux XP2 RVA 0x27cb5b0
+bool PlayerCulture::CivicCompletedThisTurn() const {
+    return completed_this_turn;
+}
+
+// Linux XP2 RVA 0x27cb5c0
+CivicId PlayerCulture::GetCivicCompletedThisTurn() const {
+    return completed_civic;
+}
+
+// Linux XP2 RVA 0x27cb5d0
+bool PlayerCulture::GovernmentChangeConsidered() const {
+    return government_change_considered;
+}
+
 bool PlayerCulture::HasCivic(const GameCulture& game, CivicId id) const {
     return Valid(acquired, id) && game.HasCivic(id) && acquired[id];
 }

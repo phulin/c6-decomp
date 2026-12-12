@@ -1,11 +1,11 @@
 rva	implementation	test	status	limits
-0x203f060	c6::civics::PlayerCulture::staycationers	tests/civics.cpp CheckProgress	implemented	-
+0x203f060	c6::civics::PlayerCulture::GetStaycationers	tests/civics.cpp CheckStateQueries, CheckProgress	implemented	-
 0x21d5ae0	c6::policies::PlayerPolicies::GetGovernmentUsageCount	tests/policies.cpp ArchivedChoices	implemented	-
 0x26ade70	c6::research::GameTechs::GetTechCost, c6::civics::GameCulture::GetCivicCost	tests/research.cpp CheckGraphAndCosts, tests/civics.cpp CheckGraph	partial	Chronology comparison folded into technology and civic costs. No direct era-return test.
-0x27cb400	c6::civics::PlayerCulture::lifetime_culture_q8	tests/civics.cpp CheckProgress	implemented	-
-0x27cb5b0	c6::civics::PlayerCulture::completed_this_turn	tests/civics.cpp CheckProgress	implemented	-
-0x27cb5c0	c6::civics::PlayerCulture::completed_civic	tests/civics.cpp CheckProgress	implemented	-
-0x27cb5d0	c6::civics::PlayerCulture::government_change_considered	tests/civics.cpp CheckProgress	implemented	-
+0x27cb400	c6::civics::PlayerCulture::GetLifetimeCulture	tests/civics.cpp CheckStateQueries, CheckProgress	implemented	-
+0x27cb5b0	c6::civics::PlayerCulture::CivicCompletedThisTurn	tests/civics.cpp CheckStateQueries, CheckProgress	implemented	-
+0x27cb5c0	c6::civics::PlayerCulture::GetCivicCompletedThisTurn	tests/civics.cpp CheckStateQueries, CheckProgress	implemented	-
+0x27cb5d0	c6::civics::PlayerCulture::GovernmentChangeConsidered	tests/civics.cpp CheckStateQueries, CheckProgress	implemented	-
 0x2842870	c6::research::PlayerTechs::BoostCandidates	tests/research.cpp CheckEraGrants	partial	Boost presence tested through pool construction on resolved references.
 0x28428c0	c6::civics::PlayerCulture::GrantRandomBoostsByEra	tests/civics.cpp CheckDraws	partial	Boost presence tested through pool construction on resolved references.
 0x2842910	c6::civics::PlayerCulture::CanTriggerBoost	tests/civics.cpp CheckBoosts	partial	Eligibility checks folded into civic boosts. Referenced objects supplied as prerequisite pairs.

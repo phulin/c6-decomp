@@ -118,14 +118,29 @@ void CheckQueueAndForecast() {
     CheckInvalid([&] { (void)player.EstimateTurnsTo(game, 2, 1); }, "cyclic graph");
 }
 
+void CheckStateQueries() {
+    PlayerCulture player{Example()};
+    player.lifetime_culture_q8 = 100 * 256 + 17;
+    player.staycationers = -3;
+    player.completed_civic = 4;
+    player.government_change_considered = true;
+    const auto before = player;
+    Check(player.GetStaycationers() == -3, "stored signed staycationer count");
+    Check(player.GetLifetimeCulture() == 100 * 256 + 17, "lifetime retains fractional ticks");
+    Check(!player.CivicCompletedThisTurn(), "stored ID does not set completion flag");
+    Check(player.GetCivicCompletedThisTurn() == 4, "inactive civic ID survives cleared flag");
+    Check(player.GovernmentChangeConsidered(), "government consideration independent of completion");
+    Check(player == before, "culture queries preserve player state");
+}
+
 void CheckProgress() {
     auto game = Example();
     PlayerCulture player{game};
     player.government_change_considered = true;
     player.DoCulture(game, 300);
-    Check(player.completed_this_turn && player.completed_civic == no_civic
-        && !player.government_change_considered && player.overflow_q8 == 300
-        && player.lifetime_culture_q8 == 0, "no selection stores yield and sets flag");
+    Check(player.CivicCompletedThisTurn() && player.GetCivicCompletedThisTurn() == no_civic
+        && !player.GovernmentChangeConsidered() && player.overflow_q8 == 300
+        && player.GetLifetimeCulture() == 0, "no selection stores yield and sets flag");
     player.DoEndTurn();
     Check(!player.ChangeCurrentCulturalProgress(game, -1) && player.overflow_q8 == 299,
         "unassigned delta");
@@ -133,32 +148,35 @@ void CheckProgress() {
     player.SetCivic(game, 1, true);
     player.SetCivic(game, 3, true);
     player.DoCulture(game, -300);
-    Check(player.GetCulturalProgress(game, 0) == -1 && player.lifetime_culture_q8 == 0
-        && !player.completed_this_turn && player.overflow_q8 == 0, "negative progress");
+    Check(player.GetCulturalProgress(game, 0) == -1 && player.GetLifetimeCulture() == 0
+        && !player.CivicCompletedThisTurn() && player.overflow_q8 == 0, "negative progress");
     player.overflow_q8 = 7;
     player.total_tourists_from_my_civ = 2;
     player.lifetime_culture_q8 = 80 * 256 - 1;
     Check(player.ChangeCurrentCulturalProgress(game, 5121), "exact threshold");
-    Check(player.lifetime_culture_q8 == 25600 && player.staycationers == -1
+    Check(player.GetLifetimeCulture() == 25600 && player.GetStaycationers() == -1
         && player.queue == std::vector<CivicId>{2, 0} && player.overflow_q8 == 7,
         "positive delta from negative progress, signed citizen count and acquired prefix");
     player.DoEndTurn();
-    Check(!player.completed_this_turn && player.completed_civic == 0, "end turn clears flag only");
+    Check(!player.CivicCompletedThisTurn() && player.GetCivicCompletedThisTurn() == 0,
+        "end turn clears flag only");
     player.DoCulture(game, 0, true);
-    Check(player.completed_this_turn && player.completed_civic == no_civic, "anarchy ended");
+    Check(player.CivicCompletedThisTurn() && player.GetCivicCompletedThisTurn() == no_civic,
+        "anarchy ended");
     player.DoEndTurn();
     player.DoCulture(game, 0, false, true);
-    Check(player.completed_this_turn && player.progress_q8[2] == 7, "age start");
+    Check(player.CivicCompletedThisTurn() && player.progress_q8[2] == 7, "age start");
     player.DoCulture(game, 0);
-    Check(player.completed_this_turn, "culture phase preserves prior flag");
+    Check(player.CivicCompletedThisTurn(), "culture phase preserves prior flag");
     Check(!player.ChangeCulturalProgress(game, 0, 9) && !player.ChangeCulturalProgress(game, 4, 4)
         && player.overflow_q8 == 13, "owned and inactive add to overflow");
     const auto prior = player;
     Check(!player.SetCulturalProgress(game, 4, 999) && player == prior, "inactive setter rejected");
     game.culture_per_citizen = 0;
     Check(player.ChangeCulturalProgress(game, 3, 70 * 256 + 1) && player.repeated == 1
-        && player.overflow_q8 == 1 && player.staycationers == 0 && player.completed_civic == 3
-        && player.lifetime_culture_q8 == prior.lifetime_culture_q8 + 70 * 256,
+        && player.overflow_q8 == 1 && player.GetStaycationers() == 0
+        && player.GetCivicCompletedThisTurn() == 3
+        && player.GetLifetimeCulture() == prior.lifetime_culture_q8 + 70 * 256,
         "off-queue excess replaces overflow and stays out of lifetime");
     Check(player.SetCulturalProgress(game, 0, 6000) && player.overflow_q8 == 1,
         "absolute setter completes owned and discards excess");
@@ -334,6 +352,7 @@ int main() {
         CheckGraph();
         CheckOwnership();
         CheckQueueAndForecast();
+        CheckStateQueries();
         CheckProgress();
         CheckBoosts();
         CheckDraws();
