@@ -1,6 +1,7 @@
 #include "c6/turn.hpp"
 #include "c6/deals.hpp"
 #include "c6/diplomacy.hpp"
+#include "c6/congress.hpp"
 #include "c6/score.hpp"
 #include "c6/governors.hpp"
 #include "c6/fortify.hpp"
@@ -191,6 +192,10 @@ void PlayerTurnManager::DoTurnActivate(bool first) {
                     break;
                 case influence:
                     u.influence.AccrueTurn(u.influence_context, u.observe_influence);
+                    break;
+                case congress:
+                    if (u.congress) u.congress->DoTurn();
+                    else effects.Run(step);
                     break;
                 case diplomacy:
                     if (u.diplomacy) u.diplomacy->DoTurn(u.turn);
@@ -910,8 +915,14 @@ bool TurnSegments::IsTurnSegmentDisabled(std::uint32_t type) const {
 // Linux XP2 RVA 0x2c4a830
 void Congress::AwardFavor(Effects& effects) {
     for (const auto player : effects.AliveMajors()) {
-        const auto favor = effects.DiplomaticFavorPerTurnQ8(player, false);
-        effects.ChangeDiplomaticFavor(player, favor >> 8, -1);
+        if (manager) {
+            auto& voter = manager->players.at(player);
+            const auto rate = voter.GetDiplomaticFavorPerTurn(*manager, false);
+            voter.ChangeDiplomaticFavor(rate.value_q8 >> 8, -1);
+        } else {
+            const auto favor = effects.DiplomaticFavorPerTurnQ8(player, false);
+            effects.ChangeDiplomaticFavor(player, favor >> 8, -1);
+        }
     }
 }
 
@@ -925,7 +936,7 @@ void Congress::DoTurn(Effects& effects) {
         session_counter = static_cast<std::int32_t>(session_counter + 1u);
         elapsed = static_cast<std::int32_t>(elapsed + 1u);
         if (current_era >= initial_era) {
-            special_session = effects.HasDiscussions();
+            special_session = manager ? manager->GetWorldCongressHasDiscussions() : effects.HasDiscussions();
             if (!special_session && session_counter >= turns_between_sessions) {
                 session_counter = 0;
                 normal_session = true;
@@ -1010,6 +1021,11 @@ void WorldTurnManager::DoBeginTurn(std::int32_t turn) {
     effects.Run(diplomatic_relations);
     effects.Run(eras);
     effects.Run(emergency);
+    if (auto* session = congress.manager) {
+        session->current_turn = turn;
+        const auto living = effects.AliveMajors();
+        session->alive_majors.assign(living.begin(), living.end());
+    }
     congress.DoTurn(effects);
     EconomicDoTurn();
     effects.Run(heroes);
@@ -1318,6 +1334,12 @@ void Processor::ActivatePlayersAtTurnStart(TurnEffects& effects) {
 // Linux XP2 RVA 0x2a0c9e0
 void Processor::BeginPhase(std::uint32_t previous, TurnEffects& effects) {
     BeginPlayerPhase(effects);
+    if (effects.world && effects.world->congress.manager) {
+        auto& session = *effects.world->congress.manager;
+        session.current_turn = turn;
+        session.segment = GetCurrentTurnSegment();
+        session.OnNewPhaseStarted(std::bit_cast<std::int32_t>(previous), effects.world->gameplay);
+    }
     effects.BeginPhase(previous, GetCurrentPhase());
     for (auto id : turn_order) {
         const auto& p = players.at(id);
@@ -1464,6 +1486,9 @@ void Processor::EndPlayerPhase(TurnEffects& effects) {
 
 // Linux XP2 RVA 0x2a0ca90
 void Processor::EndPhase(TurnEffects& effects) {
+    if (effects.world && effects.world->congress.manager) {
+        effects.world->congress.manager->OnPhaseEnded();
+    }
     effects.EndPhase(GetCurrentPhase());
     EndPlayerPhase(effects);
 }

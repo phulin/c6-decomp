@@ -25,3 +25,19 @@ Culture, trade, diplomacy, player stats, slot counts, climate, influence and cit
 The primary evidence is the supplied Linux build 15296837 `libGameCore_XP2.so` with SHA-256 `a0b6611f45ed28fa7bf6e18d608cafddbdd5b1c20cfd880cb50937af731c1faa`, the local function inventory and the two c6-re studies `docs/native-arena-congress-phase-boundary-scope.md` and `docs/native-arena-congress-pending-boundary.md`. The studies identify the turn-121 regular segment and its observed ballot. [Direct tests](../tests/congress.cpp) use synthetic definitions, previous session and seed to check those observed initial fields for resolution IDs 2 and 16, both owners' zero votes and −1 options, and winner −1. The original selection inputs, script outputs, legal choices, favor and stream state were not established by that observation. This is a field comparison, not a native replay. Remaining cases are unit tests from control flow and arithmetic. No original process was run.
 
 Build `check_congress` with CMake checks enabled and run `cargo nextest run --locked -E 'test(=congress)'`.
+
+## Turn integration
+
+Set `WorldTurnManager::congress.manager` to the live session manager.
+Supply player records and rule data. World upkeep refreshes the turn and
+living major order. It awards favor before selecting the regular or
+special phase. Segment flags, the previous segment hash and the world
+gameplay random stream feed phase entry. Phase end applies the results
+before the next begin signal. Bind the matching player record through
+`PlayerUpkeep::congress` to report changes to victory points.
+
+The synthetic two-player test in `tests/turn.cpp` starts on turn 121.
+Three candidate draws create two resolutions. The first player enters
+with 11 favor and pays 10 for two votes. Both resolutions run before
+the return to the sequential phase. Other phase signal listeners are
+external and their relative order is unverified.

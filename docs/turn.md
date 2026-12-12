@@ -152,8 +152,8 @@ below follows the previous row synchronously.
 Congress uses the resolved turn segment indices and disabled flags. The
 setter at `0x2a55380` ignores index zero. The getter at `0x2a54f90` reads it
 and treats an invalid index as disabled. Provide the game-speed-adjusted
-session interval, discussion predicate, per-player favor rates and balance
-change callback. `0x2c4a830` uses the arithmetic right shift in
+session interval and either a live [Congress manager](congress.md) or the
+discussion predicate, per-player favor rates and balance change callback. `0x2c4a830` uses the arithmetic right shift in
 `FixedPointT<8>::AsInt` at `0x1fccdb0`, including for negative fractions.
 The phase processor consumes the disabled bits after this pass.
 

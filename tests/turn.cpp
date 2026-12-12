@@ -3,6 +3,7 @@
 #include "c6/game.hpp"
 #include "c6/deals.hpp"
 #include "c6/diplomacy.hpp"
+#include "c6/congress.hpp"
 #include "c6/fortify.hpp"
 #include "c6/upkeep.hpp"
 #include "c6/trade.hpp"
@@ -1486,6 +1487,10 @@ void test_managed_upkeep() {
     relations.decay_war = 2;
     relations.weariness[1] = 7;
     upkeep.diplomacy = &relations;
+    congress::Player delegate{};
+    delegate.id = 0;
+    delegate.victory_points_q8 = 767;
+    upkeep.congress = &delegate;
     f.managers[0] = &host.manager;
     f.state.Update(f);
     check(!f.state.players[0].simultaneous && f.state.players[1].simultaneous &&
@@ -1497,6 +1502,7 @@ void test_managed_upkeep() {
     f.state.Update(f);
     f.state.Update(f);
     host.manager.DoTurnActivate(false);
+    check(delegate.reported_points == 2, "Congress reports whole victory points during activation");
     check(!relations.HasDenounced(1) && relations.GetWarWearinessFrom(1) == 5,
           "denouncement expires and war weariness falls once");
     check(upkeep.turn == 17 && techs.progress_q8[0] == 300 && techs.overflow_q8 == 0 &&
@@ -2079,6 +2085,50 @@ struct PhaseFixture final : Fixture {
     }
 };
 
+void test_bound_congress() {
+    using namespace c6;
+    using C = world::Congress;
+    using enum congress::Signal;
+    World w;
+    PhaseFixture f;
+    f.world = &w.manager;
+    auto& s = f.state;
+    s.turn = 121;
+    auto& congress = w.manager.congress;
+    congress.enabled = true;
+    congress.era = congress.initial_era = 3;
+    congress.turns_between_sessions = 1;
+    congress.segments.indices = {{C::regular, 1}, {C::special, 2}};
+    congress.segments.disabled = {false, true, false};
+    congress::Manager session;
+    congress.manager = &session;
+    for (auto id : w.majors) session.players[id].id = id;
+    session.rules.baseline = 2;
+    session.players[1].extra_favor = 3;
+    session.players[0].favor = 9;
+    session.definitions = {{2, 102}, {16, 116}, {7, 107}};
+    std::vector<congress::Signal> signals;
+    session.signal = [&](auto signal, int) { signals.push_back(signal); };
+    s.phases.insert(s.phases.begin(), {TurnPhase::simultaneous, C::regular,
+                                      TurnSegment{C::regular, false, false, false, 60, 0, 0}});
+    s.Update(f);
+    check(session.current_turn == 121 && session.last_regular == 121 &&
+          session.alive_majors == w.majors && session.players[0].entering_favor == 11 &&
+          session.players[1].entering_favor == 5 && w.favor.empty() && !w.discussion_checks,
+          "world accrues live favor before taking the ballot snapshot");
+    check(signals == std::vector<congress::Signal>{regular_start, regular_ready} &&
+          s.active_count == 2 && session.resolutions.size() == 2 && w.manager.gameplay.calls == 3,
+          "regular session draws use world gameplay RNG");
+    check(session.SubmitResolutionVotes(0, session.resolutions[0].type, 2) &&
+          session.players[0].favor == 1, "resolution vote debits live favor");
+    f.complete(0);
+    f.complete(1);
+    check(s.phase == 1 && s.GetCurrentTurnSegment() == TurnSegment::single_player &&
+          session.segment == s.GetCurrentTurnSegment() && s.ActivePlayer() == 0 &&
+          std::ranges::count(signals, resolved) == 2 && std::ranges::count(signals, closed) == 1,
+          "resolve before reporting Congress closure at the next segment");
+}
+
 void test_phase_definitions() {
     using namespace c6;
     PhaseFixture f;
@@ -2457,6 +2507,7 @@ int main(int argc, char** argv) {
         test_deactivation_diplomacy();
         test_unready_and_npc_done();
         test_phase_automation_and_upkeep();
+        test_bound_congress();
         test_phase_definitions();
         test_phase_activation();
         test_phase_progression();

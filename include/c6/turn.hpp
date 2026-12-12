@@ -260,6 +260,8 @@ struct TurnReport {
     bool operator==(const TurnReport&) const = default;
 };
 
+namespace congress { struct Manager; }
+
 namespace world {
 
 using Id = std::int32_t;
@@ -418,6 +420,7 @@ struct Congress {
     std::int32_t session_counter = 0;
     std::int32_t elapsed = 0;
     TurnSegments segments;
+    congress::Manager* manager = nullptr;
 
     void AwardFavor(Effects& effects);
     void DoTurn(Effects& effects);
