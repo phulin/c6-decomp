@@ -224,7 +224,7 @@ void dispatch() {
     m.Start(a, Request{});
     check(p.calls == std::vector{2}, "unknown start has no effect");
     bool failed = false;
-    try { m.MakeRequest(upgrade, {}, r); } catch (const std::logic_error&) { failed = true; }
+    try { m.MakeRequest(0x73cd1698, {}, r); } catch (const std::logic_error&) { failed = true; }
     check(failed, "unbound registration is explicit");
 }
 

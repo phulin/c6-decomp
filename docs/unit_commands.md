@@ -2,10 +2,27 @@
 
 The [function records](functions/unit_commands.tsv) cover the XP2 manager, shared request fields, Wake, Cancel, Promote and the underlying promotion effects. Use one `unit_commands::Manager` per game. The actor's starting unit, operation manager, health, movement and optional promotion state must refer to the same live unit.
 
+## Upgrades and clan commands
+
+Bind `Actor::upgrades` to the [upgrade manager](unit_upgrade.md) for that
+owner. The location request uses the same scalar pair decoder as
+[unit operations](unit_operations.md). The archived Warrior upgrade
+goes through the full command gates, including the XP2 slot replacement,
+the inactive-turn rejection and local completion on the old unit.
+
+Set `Manager::clans` to the live [dispersal rules](clan_entry.md).
+Registration caches the camp definition index for both commands.
+`Manager::Bind` connects the entry listener to the registry and a resolver
+for the unit's current actor. The manager and resolver must outlive the
+listener. The AI checks a distant raid twice. A raid on cooldown leads
+to a dispersal check on the same plot. Both successful actions finish
+movement before the command event. Explicit base completion callbacks
+on the underlying managers take precedence over default event delivery.
+
 ## Registration and dispatch
 
-* `Initialize` releases old handlers in slot order, clears both indexes, reserves 16 entries and runs the XP2 registration pass. The 43 registrations produce 40 dense IDs. XP2 Condemn Heretic, District Production and Name Unit replace slots 9, 6 and 10. XP2 Plunder Trade Route adds slot 39. At the end of component initialization, call `RegisterXP2Upgrade` to replace slot 15. This second stage is the tail call at `0x2d77f17`.
-* `Register` takes ownership. Replacement preserves both the ID and hash mapping. The host can provide a factory for external handlers, with a flag distinguishing expansion registrations, or replace them later. An unbound command keeps its slot and throws when invoked. Wake, Cancel and Promote have built-in implementations.
+* `Initialize` releases old handlers in slot order, clears both indexes, reserves 16 entries and runs the XP2 registration pass. The 43 registrations produce 40 dense IDs. XP2 Condemn Heretic, District Production and Name Unit replace slots 9, 6 and 10. XP2 Plunder Trade Route adds slot 39. Bind `Initializer::commands` to replace slot 15 at the end of component initialization, or call `RegisterXP2Upgrade` directly. This second stage is the tail call at `0x2d77f17`.
+* `Register` takes ownership. Replacement preserves both the ID and hash mapping. The host can provide a factory for external handlers, with a flag distinguishing expansion registrations, or replace them later. An unbound command keeps its slot and throws when invoked. Wake, Cancel, Promote and Upgrade have built-in implementations. Bind the clan rules before initialization for Raid Clan and Disperse Clan.
 * `MakeRequest` writes the ID before testing for a miss. The base handler replaces the shared parameters and reads optional scalar fields at keys `0xc65a8ea6` and `0x97b20a17` before dispatching to the parameter reader. The names of these fields and the extra request byte are local conventions. Inputs are decoded 32-bit values. Wire formats and generic typed variant conversion remain external.
 * Both `CanStart` and `GetResults` require permission for tactical commands and an active player. A pause blocks human players. Preview bypasses these turn checks. Either way, a nonempty queue must permit interruption by operation ID −1, and dead or delayed-death units fail. The processor supplies phase and player state when bound. Otherwise use the resolved operation context, which also supplies pause state. Both native checks assume a registered ID once the gates pass. Invalid IDs then throw here.
 * `Execute` validates without a results map before `Start`. Direct `Start` skips validation and ignores an unknown ID. Wake clears pending orders and sets activity to awake. Cancel clears orders. Both send the base command event only for the local owner. Command reports use the operation manager's existing component event sink.

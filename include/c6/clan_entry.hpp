@@ -77,8 +77,8 @@ struct ClanOperations {
     [[nodiscard]] Id GetBribeClanGoldCost(Id tribe, Id player) const;
     [[nodiscard]] Id GetRansomClanGoldCost(Id tribe, Id player, const TurnUnit&) const;
     [[nodiscard]] Id GetInciteClanGoldCost(Id tribe, Id player, Id target) const;
-    [[nodiscard]] bool CanStartRaid(const TurnUnit&, bool preview = false) const;
-    void StartRaid(TurnUnit*);
+    [[nodiscard]] bool CanStartRaid(const TurnUnit&, bool preview = false, std::optional<Id> camp = {}) const;
+    bool StartRaid(TurnUnit*);
 
     [[nodiscard]] bool active() const;
 };
@@ -101,8 +101,8 @@ struct ClanDispersal {
     void GrantBoostsFromStolenTechs(const BarbarianTribe*, Id player);
     [[nodiscard]] Id GetDispersalXPReward() const;
     void ClearCamp(PlotCoord at, Id player, Unit*);
-    [[nodiscard]] bool CanStart(const Unit&) const;
-    void Start(Unit*);
+    [[nodiscard]] bool CanStart(const Unit&, std::optional<Id> camp = {}) const;
+    bool Start(Unit*);
 };
 
 namespace player_operations {

@@ -1,4 +1,5 @@
 #include "c6/initialization.hpp"
+#include "c6/unit_commands.hpp"
 #include "c6/calendar.hpp"
 #include "c6/capabilities.hpp"
 #include "c6/victory.hpp"
@@ -198,11 +199,12 @@ void Initializer::InitializeBaseComponents() {
     }
 }
 
-// Partial. Command and operation registration is still supplied as one step.
+// Partial. The city and unit operation registrations precede the XP2 upgrade replacement.
 // Linux XP2 RVA 0x2d77d80
 void Initializer::InitializeComponents() {
     InitializeBaseComponents();
     effects.Run(Step::register_xp2_commands);
+    if (commands) commands->RegisterXP2Upgrade();
 }
 
 // Linux XP2 RVA 0x2661150

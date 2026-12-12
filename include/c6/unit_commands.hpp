@@ -11,6 +11,10 @@
 
 namespace c6 {
 class Processor;
+struct ClanDispersal;
+struct ClanEntry;
+struct TurnUnit;
+namespace unit_upgrade { struct Manager; }
 struct PromoteUnit;
 namespace combat { class HealthEffects; }
 }
@@ -69,6 +73,7 @@ struct Actor {
     Promotions* promotions = nullptr;
     const Processor* turns = nullptr;
     bool escaping_spy = false;
+    unit_upgrade::Manager* upgrades = nullptr;
 };
 
 struct BaseHandler {
@@ -93,10 +98,16 @@ struct Manager {
     // an expansion-specific replacement or addition.
     std::function<std::unique_ptr<BaseHandler>(Hash, bool)> factory{};
 
+    ClanDispersal* clans = nullptr;
+
     void Initialize();
     void Uninitialize();
     void RegisterCommands();
+    void Bind(ClanEntry&, std::function<Actor(TurnUnit&)> resolve);
+    void RegisterUpgrade();
     void RegisterXP2Upgrade();
+    void RegisterRaidClan();
+    void RegisterDisperseClan();
     void UnregisterCommands();
     void Register(std::unique_ptr<BaseHandler>);
     BaseHandler* GetHandler(Int);
@@ -116,6 +127,46 @@ private:
     std::vector<std::unique_ptr<BaseHandler>> handlers{};
     std::map<Hash, Int> ids{};
     void RegisterExternal(Hash, bool expansion = false);
+};
+
+struct Upgrade : BaseHandler {
+    struct Location final : Parameters {
+        PlotCoord target{-9999, -9999};
+        void SetAsLocation(PlotCoord);
+        bool Read(const Values&) override;
+    };
+    Upgrade();
+    static std::unique_ptr<Upgrade> Create();
+    static Int GetCommandType(const Manager&);
+    static Location& EditParameters(const std::shared_ptr<Parameters>&);
+    static bool MakeRequests(const Manager&, PlotCoord location, Request&);
+    std::shared_ptr<Parameters> MakeParameters() const override;
+    bool CanStart(const Actor&, const Command&, bool, Values*) override;
+    void Start(Actor&, const Command&) override;
+};
+
+struct XP2Upgrade final : Upgrade {
+    XP2Upgrade();
+    static std::unique_ptr<XP2Upgrade> Create();
+    void Start(Actor&, const Command&) override;
+};
+
+struct RaidClan final : BaseHandler {
+    ClanDispersal& clans;
+    Int camp;
+    explicit RaidClan(ClanDispersal&);
+    static std::unique_ptr<RaidClan> Create(ClanDispersal&);
+    bool CanStart(const Actor&, const Command&, bool, Values*) override;
+    void Start(Actor&, const Command&) override;
+};
+
+struct DisperseClan final : BaseHandler {
+    ClanDispersal& clans;
+    Int camp, xp;
+    explicit DisperseClan(ClanDispersal&);
+    static std::unique_ptr<DisperseClan> Create(ClanDispersal&);
+    bool CanStart(const Actor&, const Command&, bool, Values*) override;
+    void Start(Actor&, const Command&) override;
 };
 
 struct Wake final : BaseHandler {

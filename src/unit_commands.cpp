@@ -1,6 +1,10 @@
 #include "c6/unit_commands.hpp"
 
 #include "c6/fortify.hpp"
+#include "c6/builder.hpp"
+#include "c6/clan_entry.hpp"
+#include "c6/unit_upgrade.hpp"
+#include "c6/unit_operations.hpp"
 #include "c6/training.hpp"
 #include "c6/unit_lifetime.hpp"
 
@@ -94,6 +98,12 @@ struct Unbound final : BaseHandler {
 
 void Manager::RegisterExternal(Hash hash, bool expansion) {
     auto handler = factory ? factory(hash, expansion) : nullptr;
+    if (!handler && hash == upgrade) {
+        if (expansion) handler = XP2Upgrade::Create();
+        else handler = Upgrade::Create();
+    }
+    if (!handler && clans && hash == raid_clan) handler = RaidClan::Create(*clans);
+    if (!handler && clans && hash == disperse_clan) handler = DisperseClan::Create(*clans);
     if (!handler) handler = std::make_unique<Unbound>(hash);
     if (handler->GetHash() != hash) throw std::invalid_argument("unit command factory hash mismatch");
     Register(std::move(handler));
@@ -116,7 +126,7 @@ void Manager::RegisterCommands() {
     RegisterExternal(0x0f423544); // HarvestWonder
     Register(std::make_unique<Promote>());
     RegisterExternal(0x2a50a9d8); // Airlift
-    RegisterExternal(upgrade);
+    RegisterUpgrade();
     RegisterExternal(0x9ff82652); // Jump
     RegisterExternal(0x4d75cf01); // ExecuteScript
     RegisterExternal(0xfd1bd244); // BuildingProduction
@@ -132,8 +142,8 @@ void Manager::RegisterCommands() {
     RegisterExternal(0x5ea3895f); // HeroResourceInspire
     RegisterExternal(0x2b5d4664); // HeroAreaDamageHeal
     RegisterExternal(0xdfda903b); // HeroCreateRandomResource
-    RegisterExternal(disperse_clan);
-    RegisterExternal(raid_clan);
+    RegisterDisperseClan();
+    RegisterRaidClan();
     RegisterExternal(0xa366b090); // Unlevy
     RegisterExternal(0xba044881); // PetTheDog
     RegisterExternal(0xb3ec17d3); // ProjectProduction
@@ -145,6 +155,15 @@ void Manager::RegisterCommands() {
     RegisterExternal(0xad2ecad4, true); // XP2 NameUnit
     RegisterExternal(0x5ea751e8, true); // XP2 PlunderTradeRoute
 }
+
+// Linux XP2 RVA 0x2d917b0
+void Manager::RegisterUpgrade() { RegisterExternal(upgrade); }
+
+// Linux XP2 RVA 0x2d90480
+void Manager::RegisterRaidClan() { RegisterExternal(raid_clan); }
+
+// Linux XP2 RVA 0x2d7fca0
+void Manager::RegisterDisperseClan() { RegisterExternal(disperse_clan); }
 
 // Called at the end of XP2 InitializeComponents, after the component pass.
 // Linux XP2 RVA 0x2d94120
@@ -258,6 +277,135 @@ bool Manager::HoldCycling(const Actor& actor) {
         if (CanStart(actor, command, false, &results)) return true;
     }
     return false;
+}
+
+// ClansManager calls vtable slots 0x50 and 0x60. Its own final check
+// precedes Start, so Execute would validate the selected order twice.
+void Manager::Bind(ClanEntry& entry, std::function<Actor(TurnUnit&)> resolve) {
+    entry.command_index = [this](Hash hash) { return GetHandlerIDFromHash(hash); };
+    entry.can_start = [this, resolve](TurnUnit& unit, Int id) {
+        Request request;
+        request.runtime_id = id;
+        return CanStart(resolve(unit), request);
+    };
+    entry.execute = [this, resolve](TurnUnit& unit, Int id) {
+        Request request;
+        request.runtime_id = id;
+        auto actor = resolve(unit);
+        Start(actor, request);
+    };
+}
+
+// Linux XP2 RVA 0x2d91890
+Upgrade::Upgrade() : BaseHandler(upgrade) {}
+
+// Linux XP2 RVA 0x2d91830
+std::unique_ptr<Upgrade> Upgrade::Create() {
+    return std::make_unique<Upgrade>();
+}
+
+// Linux XP2 RVA 0x2d94210
+XP2Upgrade::XP2Upgrade() : Upgrade() {}
+
+// Linux XP2 RVA 0x2d941a0
+std::unique_ptr<XP2Upgrade> XP2Upgrade::Create() {
+    return std::make_unique<XP2Upgrade>();
+}
+
+// Linux XP2 RVA 0x2d91870
+Int Upgrade::GetCommandType(const Manager& manager) {
+    return manager.GetHandlerIDFromHash(upgrade);
+}
+
+// Linux XP2 RVA 0x2d92030
+Upgrade::Location& Upgrade::EditParameters(const std::shared_ptr<Parameters>& parameters) {
+    return static_cast<Location&>(*parameters);
+}
+
+// Linux XP2 RVA 0x281acb0
+void Upgrade::Location::SetAsLocation(PlotCoord location) {
+    target = location;
+}
+
+bool Upgrade::Location::Read(const Values& values) {
+    const unit_operations::Arguments args(values.scalars.begin(), values.scalars.end());
+    return unit_operations::SingleLocation::Read(args, unit_operations::key::x, unit_operations::key::y, target);
+}
+
+// Linux XP2 RVA 0x2d91fa0
+std::shared_ptr<Parameters> Upgrade::MakeParameters() const {
+    return std::make_shared<Location>();
+}
+
+// Linux XP2 RVA 0x2d91f10
+bool Upgrade::MakeRequests(const Manager& manager, PlotCoord location, Request& request) {
+    request.runtime_id = GetCommandType(manager);
+    if (!manager.MakeParameters(request) || !request.parameters) return false;
+    EditParameters(request.parameters).SetAsLocation(location);
+    return true;
+}
+
+namespace {
+unit_upgrade::Manager& upgrades(const Actor& actor) {
+    if (!actor.upgrades) throw std::logic_error("missing upgrade rules");
+    return *actor.upgrades;
+}
+
+TurnUnit turn_unit(const Actor& actor) {
+    auto& unit = actor.unit;
+    return {actor.operations.unit, unit.health, unit.operations, {}, nullptr,
+            unit.operations.location, unit.type, -1, human_owner(actor)};
+}
+}
+
+bool Upgrade::CanStart(const Actor& actor, const Command&, bool preview, Values*) {
+    return upgrades(actor).CanStart(&actor.unit, preview);
+}
+
+void Upgrade::Start(Actor& actor, const Command& cmd) {
+    auto& rules = upgrades(actor);
+    if (rules.Start(actor.unit) && !rules.base_start) BaseHandler::Start(actor, cmd);
+}
+
+void XP2Upgrade::Start(Actor& actor, const Command& cmd) {
+    auto& rules = upgrades(actor);
+    if (rules.StartXP2(actor.unit) && !rules.base_start) BaseHandler::Start(actor, cmd);
+}
+
+// Linux XP2 RVA 0x2d90570
+RaidClan::RaidClan(ClanDispersal& rules)
+    : BaseHandler(raid_clan), clans(rules), camp(rules.rules.world.GetBarbarianCampImprovement()) {}
+
+// Linux XP2 RVA 0x2d90500
+std::unique_ptr<RaidClan> RaidClan::Create(ClanDispersal& rules) {
+    return std::make_unique<RaidClan>(rules);
+}
+
+bool RaidClan::CanStart(const Actor& actor, const Command&, bool preview, Values*) {
+    return clans.rules.CanStartRaid(turn_unit(actor), preview, camp);
+}
+
+void RaidClan::Start(Actor& actor, const Command& cmd) {
+    auto unit = turn_unit(actor);
+    if (clans.rules.StartRaid(&unit) && !clans.rules.base_start) BaseHandler::Start(actor, cmd);
+}
+
+// Linux XP2 RVA 0x2d7fd90
+DisperseClan::DisperseClan(ClanDispersal& rules)
+    : BaseHandler(disperse_clan), clans(rules), camp(rules.rules.world.GetBarbarianCampImprovement()),
+      xp(rules.GetDispersalXPReward()) {}
+
+// Linux XP2 RVA 0x2d7fd20
+std::unique_ptr<DisperseClan> DisperseClan::Create(ClanDispersal& rules) {
+    return std::make_unique<DisperseClan>(rules);
+}
+
+bool DisperseClan::CanStart(const Actor& actor, const Command&, bool, Values*) {
+    return clans.CanStart(actor.unit, camp);
+}
+
+void DisperseClan::Start(Actor& actor, const Command& cmd) {
+    if (clans.Start(&actor.unit) && !clans.base_start) BaseHandler::Start(actor, cmd);
 }
 
 // Linux XP2 RVA 0x2d92120

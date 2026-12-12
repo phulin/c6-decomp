@@ -44,3 +44,19 @@ rva	implementation	test	status	limits
 0x2d92140	c6::unit_commands::Wake::CanStart	tests/unit_commands.cpp queue_commands	implemented	Escaping-spy flag supplied.
 0x2d92190	c6::unit_commands::Wake::Start	tests/unit_commands.cpp queue_commands	implemented	-
 0x2d94120	c6::unit_commands::Manager::RegisterXP2Upgrade	tests/unit_commands.cpp registration	implemented	Later XP2 registration with supplied Upgrade handler.
+0x2d917b0	c6::unit_commands::Manager::RegisterUpgrade	tests/unit_upgrade.cpp archived_command	implemented	Live registry and bound definitions.
+0x2d90480	c6::unit_commands::Manager::RegisterRaidClan	tests/improvement_entry.cpp registered_clans	implemented	Live registry and bound definitions.
+0x2d7fca0	c6::unit_commands::Manager::RegisterDisperseClan	tests/improvement_entry.cpp registered_clans	implemented	Live registry and bound definitions.
+0x2d91830	c6::unit_commands::Upgrade::Create	tests/unit_upgrade.cpp archived_command	implemented	Live registry and bound definitions.
+0x2d941a0	c6::unit_commands::XP2Upgrade::Create	tests/unit_upgrade.cpp archived_command	implemented	Live registry and bound definitions.
+0x2d91870	c6::unit_commands::Upgrade::GetCommandType	tests/unit_upgrade.cpp archived_command	implemented	Live registry and bound definitions.
+0x2d92030	c6::unit_commands::Upgrade::EditParameters	tests/unit_upgrade.cpp archived_command	implemented	Live registry and bound definitions.
+0x281acb0	c6::unit_commands::Upgrade::Location::SetAsLocation	tests/unit_upgrade.cpp archived_command	implemented	Live registry and bound definitions.
+0x2d91fa0	c6::unit_commands::Upgrade::MakeParameters	tests/unit_upgrade.cpp archived_command	implemented	Live registry and bound definitions.
+0x2d91f10	c6::unit_commands::Upgrade::MakeRequests	tests/unit_upgrade.cpp archived_command	implemented	Live registry and bound definitions.
+0x2d90500	c6::unit_commands::RaidClan::Create	tests/improvement_entry.cpp registered_clans	implemented	Live registry and bound definitions.
+0x2d7fd20	c6::unit_commands::DisperseClan::Create	tests/improvement_entry.cpp registered_clans	implemented	Live registry and bound definitions.
+0x2d91890	c6::unit_commands::Upgrade::Upgrade	tests/unit_upgrade.cpp archived_command	implemented	Resolved command and improvement definitions.
+0x2d94210	c6::unit_commands::XP2Upgrade::XP2Upgrade	tests/unit_upgrade.cpp archived_command	implemented	Resolved command and improvement definitions.
+0x2d90570	c6::unit_commands::RaidClan::RaidClan	tests/improvement_entry.cpp registered_clans	implemented	Resolved command and improvement definitions.
+0x2d7fd90	c6::unit_commands::DisperseClan::DisperseClan	tests/improvement_entry.cpp registered_clans	implemented	Resolved command and improvement definitions.

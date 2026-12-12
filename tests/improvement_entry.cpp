@@ -2,6 +2,7 @@
 #include "c6/improvement_entry.hpp"
 #include "c6/clan_entry.hpp"
 #include "c6/espionage.hpp"
+#include "c6/unit_commands.hpp"
 #include "c6/stats.hpp"
 #include "c6/village.hpp"
 #include "construction_fixture.hpp"
@@ -396,6 +397,80 @@ void dispersal() {
           f.stats.GetBarbarianCampsCleared() == 2 && xp.points == 4, "unitless rewards");
 }
 
+void registered_clans() {
+    namespace cmd = unit_commands;
+    namespace ops = skip_turn;
+    Fixture f;
+    Clans clans;
+    BarbarianManager npc;
+    npc.clans = &clans;
+    npc.names = {{0}};
+    npc.types.resize(1);
+    npc.types[0].raid_interval = 4;
+    auto& tribe = npc.tribes.emplace_back();
+    tribe.index = tribe.name = 0;
+    tribe.stats.resize(1);
+    tribe.camp = f.p->location;
+    f.processor.turn = 5;
+    f.builder.definitions[1].camp = true;
+    f.builder.definitions[1].dispersal_gold = 10;
+    ClanOperations rules{npc, f.builder};
+    ClanDispersal action{rules, f.rules};
+    cmd::Manager manager;
+    manager.clans = &action;
+    manager.Initialize();
+    manager.RegisterRaidClan();
+    manager.RegisterDisperseClan();
+    auto* raid = dynamic_cast<cmd::RaidClan*>(manager.GetHandlerFromHash(cmd::raid_clan));
+    auto* disperse = dynamic_cast<cmd::DisperseClan*>(manager.GetHandlerFromHash(cmd::disperse_clan));
+    check(raid && disperse && raid->camp == 1 && disperse->camp == 1 && !disperse->xp, "bound clan definitions");
+    struct Reports : ops::Effects {
+        std::vector<Hash> seen;
+        std::optional<bool> CanStartOperation(Id, Id, Id) override { return {}; }
+        void Send(Id, movement::Id, ops::Event event) override {
+            if (event.type == cmd::command_started) seen.push_back(event.subtype);
+        }
+        void ProcessPending() override {}
+        void UpdateEndTurnBlockingState(Id) override {}
+    } reports;
+    ops::Context context{};
+    context.unit_id = f.unit->id;
+    context.tactical_commands = true;
+    auto& movement = f.player.movement.units.at(f.unit->id);
+    ops::Manager operations{movement, f.unit->operations, nullptr, context, reports};
+    ClanEntry entry{f.map};
+    std::array<PlotCoord, 1> cities{{{0, 0}}};
+    entry.cities = [&](Id) { return std::span<const PlotCoord>(cities); };
+    entry.is_ai = [](Id) { return true; };
+    Id resolutions = 0;
+    manager.Bind(entry, [&](TurnUnit& unit) {
+        check(&unit.movement == &movement, "resolve same clan actor");
+        ++resolutions;
+        return cmd::Actor{operations, *f.unit};
+    });
+    f.rules.clans_active = true;
+    f.rules.clans = &entry;
+    check(f.grants.Set(*f.unit, f.p->location, false), "place actor");
+    movement.remaining_q8 = 512;
+    movement.combat = 10;
+    f.place(f.p, 1, 2);
+    auto enter = [&] { check(f.rules.UnitActivateImprovement(f.unit, f.p), "AI enters camp"); };
+    enter();
+    check(reports.seen.empty() && f.plot.improvement == 1 && movement.remaining_q8 == 512, "inactive gate");
+    context.turn_active = true;
+    resolutions = 0;
+    enter();
+    check(resolutions == 3 && reports.seen == std::vector<Hash>{cmd::raid_clan} &&
+          f.plot.improvement == 1 && !movement.remaining_q8 && tribe.last_raid == 5 &&
+          f.player.treasury.GetGoldBalance() == 2560, "two checks before raid and direct Start");
+    movement.remaining_q8 = 512;
+    resolutions = 0;
+    enter();
+    check(resolutions == 3 && reports.seen == std::vector<Hash>{cmd::raid_clan, cmd::disperse_clan} &&
+          f.plot.improvement == -1 && !movement.remaining_q8 && f.stats.GetBarbarianCampsCleared() == 1 &&
+          f.player.treasury.GetGoldBalance() == 2560, "raid cooldown selects registered dispersal");
+}
+
 void live_sight() {
     Fixture f;
     f.game.allocation = f.game.lists.ever_alive = f.game.lists.alive;
@@ -473,6 +548,7 @@ int main() {
         owner_and_placement();
         live_entry();
         dispersal();
+        registered_clans();
         live_sight();
         annex();
     } catch (const std::exception& e) {

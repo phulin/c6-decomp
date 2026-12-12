@@ -1,4 +1,5 @@
 #include "c6/unit_upgrade.hpp"
+#include "c6/unit_commands.hpp"
 
 #include <array>
 #include <stdexcept>
@@ -110,7 +111,13 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
     void ClearOperations(combat::MeleeUnit&) override {}
     void UnitHealed(const combat::MeleeUnit&, Id, Id) override {}
     std::optional<bool> CanStartOperation(Id, Id, Id) override { return {}; }
-    void Send(Id, Hash, ops::Event) override {}
+    std::vector<Hash> command_events{};
+    void Send(Id owner, Hash id, ops::Event event) override {
+        if (event.type == unit_commands::command_started) {
+            check(owner == 0 && id == old_id, "completion identifies the old unit");
+            command_events.push_back(event.subtype);
+        }
+    }
     void ProcessPending() override {}
     void UpdateEndTurnBlockingState(Id) override {}
     void Run(init::Step, Id, Id) override {}
@@ -423,7 +430,33 @@ void archived_command() {
           f.player.movement.units.at(old_id).formation == old_id, "Warrior identity");
     check(f.gameplay.seed == 3017048674u && f.gameplay.calls == 601 &&
           f.gameplay.resets == 0 && f.gameplay.sync == 1, "gameplay RNG before");
-    Unit* next = m.StartXP2(unit);
+    namespace cmd = unit_commands;
+    cmd::Manager commands;
+    commands.Initialize();
+    commands.RegisterUpgrade();
+    const auto slot = cmd::Upgrade::GetCommandType(commands);
+    check(slot == 15 && dynamic_cast<cmd::Upgrade*>(commands.GetHandler(slot)) &&
+          !dynamic_cast<cmd::XP2Upgrade*>(commands.GetHandler(slot)), "base upgrade registered");
+    f.game.commands = &commands;
+    f.game.InitializeComponents();
+    check(dynamic_cast<cmd::XP2Upgrade*>(commands.GetHandler(slot)), "XP2 replaces original slot");
+    ops::Context context{};
+    context.unit_id = old_id;
+    context.tactical_commands = true;
+    ops::Manager operations{f.player.movement.units.at(old_id), unit.operations, nullptr, context, f};
+    cmd::Actor actor{operations, unit};
+    actor.upgrades = &m;
+    cmd::Request request;
+    check(commands.MakeRequest(cmd::upgrade, {{{0x53777b05, 7}, {0x4a6c4a44, 4}}}, request) &&
+          cmd::Upgrade::EditParameters(request.parameters).target == PlotCoord{7, 4}, "shared location reader");
+    check(cmd::Upgrade::MakeRequests(commands, center, request) && request.runtime_id == 15 &&
+          cmd::Upgrade::EditParameters(request.parameters).target == center, "upgrade location");
+    commands.Execute(actor, request);
+    check(f.command_events.empty() && !unit.operations.IsDelayedDeath(), "inactive command suppressed");
+    context.turn_active = true;
+    commands.Execute(actor, request);
+    check(f.command_events == std::vector<Hash>{cmd::upgrade}, "local upgrade command event");
+    Unit* next = &f.player.units.at(new_id);
     check(next && next->id == new_id && next->type == 33 && f.player.units.size() == 3 &&
           f.player.units.contains(first) && f.player.units.contains(old_id), "post-command IDs");
     const auto& xp = f.xp(*next);

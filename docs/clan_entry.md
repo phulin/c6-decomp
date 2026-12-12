@@ -21,8 +21,10 @@ check. A failed second raid check ends the attempt.
 Bind `ClanEntry` to city locations in roster order, observer status and the
 command manager. The default AI test reads the unit's human flag. The manager
 resolves command hashes 0xad4cd51e and 0x25eb8706 to indices. Execution and
-validation use those indices. The raid test binds both calls to
-`ClanOperations`. The dispersal path uses `ClanDispersal` with the same
+validation use those indices. For live dispatch use
+[`unit_commands::Manager::Bind`](unit_commands.md) with a resolver for
+the actor's operation manager. The final vtable call at `0x26393f7`
+selects `Start`, as identified by relocation `0x3afcdc0`. The dispersal path uses `ClanDispersal` with the same
 [entry rules](improvement_entry.md) and [village rewards](village.md).
 
 ## Clearing a camp
@@ -99,5 +101,5 @@ see the camp or ransomed unit respectively. Incitement notifies the initiator
 and a human target. Visibility of the camp determines whether the target
 learns who paid. Notification payloads use tribe name indices. The log hook
 uses tribe instance indices. Localization, log formatting, UI feedback and
-notification delivery are outside this module. Hire, ransom and incitement
-execution still need their own operation handlers.
+notification delivery are outside this module. [Clan actions](clan_actions.md)
+provide hire, ransom and incitement execution.

@@ -353,13 +353,13 @@ void BribeClan::Start() {
 } // namespace player_operations
 
 // Linux XP2 RVA 0x2d905d0
-bool ClanOperations::CanStartRaid(const TurnUnit& unit, bool preview) const {
+bool ClanOperations::CanStartRaid(const TurnUnit& unit, bool preview, std::optional<Id> camp) const {
     if (!active() || !unit.movement.CanMove() || !fortify::IsCombat(unit.movement) ||
         !unit.location.IsValid()) return false;
     auto* plot = world.yields.map.GetPlot(unit.location);
     if (!plot) return false;
     const auto improvement = world.yields.plots.at(plot->index).GetImprovementType();
-    if (improvement == -1 || improvement != world.GetBarbarianCampImprovement()) return false;
+    if (improvement == -1 || improvement != (camp ? *camp : world.GetBarbarianCampImprovement())) return false;
     auto* tribe = manager.GetTribeByCampLocation(unit.location);
     auto* type = definition(manager, tribe);
     if (!type) return false;
@@ -375,13 +375,13 @@ bool ClanOperations::CanStartRaid(const TurnUnit& unit, bool preview) const {
 }
 
 // Linux XP2 RVA 0x2d90890
-void ClanOperations::StartRaid(TurnUnit* unit) {
-    if (!unit || !unit->location.IsValid()) return;
+bool ClanOperations::StartRaid(TurnUnit* unit) {
+    if (!unit || !unit->location.IsValid()) return false;
     const auto location = unit->location;
     const auto player = unit->movement.owner;
     auto* tribe = manager.GetTribeByCampLocation(location);
     auto* type = definition(manager, tribe);
-    if (!type) return;
+    if (!type) return false;
     auto& grants = world.game.grants;
     auto& owner = grants.players.at(player);
     owner.movement.FinishUnitMoves(unit->health.id, grants.reports);
@@ -399,6 +399,7 @@ void ClanOperations::StartRaid(TurnUnit* unit) {
     }
     if (report) report(0x35ee54b9, location, tribe->GetTribeIndex(), player);
     if (base_start) base_start(*unit);
+    return true;
 }
 
 // Linux XP2 RVA 0x263d630
@@ -477,7 +478,7 @@ void ClanDispersal::ClearCamp(PlotCoord at, Id player, Unit* unit) {
 }
 
 // Linux XP2 RVA 0x2d7fe20
-bool ClanDispersal::CanStart(const Unit& unit) const {
+bool ClanDispersal::CanStart(const Unit& unit, std::optional<Id> camp) const {
     if (!rules.active()) return false;
     const auto& build = entry.build;
     const auto& movement = build.game.grants.players.at(unit.owner).movement.units.at(unit.id);
@@ -486,18 +487,19 @@ bool ClanDispersal::CanStart(const Unit& unit) const {
     const auto* plot = build.yields.map.GetPlot(location);
     if (!plot || !fortify::IsCombat(movement)) return false;
     const auto type = build.yields.plots.at(plot->index).GetImprovementType();
-    return type != -1 && type == build.GetBarbarianCampImprovement();
+    return type != -1 && type == (camp ? *camp : build.GetBarbarianCampImprovement());
 }
 
 // Linux XP2 RVA 0x2d7ff80
-void ClanDispersal::Start(Unit* unit) {
-    if (!unit) return;
+bool ClanDispersal::Start(Unit* unit) {
+    if (!unit) return false;
     const auto at = unit->operations.location;
-    if (!at.IsValid() || !entry.build.yields.map.GetPlot(at)) return;
+    if (!at.IsValid() || !entry.build.yields.map.GetPlot(at)) return false;
     auto& grants = entry.build.game.grants;
     grants.State(unit->owner).movement.FinishUnitMoves(unit->id, grants.reports);
     ClearCamp(at, unit->owner, unit);
     if (base_start) base_start(*unit);
+    return true;
 }
 
 } // namespace c6

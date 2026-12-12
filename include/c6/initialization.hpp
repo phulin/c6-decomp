@@ -12,6 +12,7 @@
 #include <vector>
 
 namespace c6::victory { class VictoryManager; }
+namespace c6::unit_commands { struct Manager; }
 namespace c6::visibility { struct Manager; }
 namespace c6::research { struct BoostManager; struct GameTechs; }
 namespace c6::civics { struct GameCulture; }
@@ -212,6 +213,7 @@ struct Initializer {
     capabilities::Manager* capability_manager = nullptr;
     research::BoostManager* boosts = nullptr;
     ResearchComponents* graphs = nullptr;
+    unit_commands::Manager* commands = nullptr;
     StartingGrants* grants = nullptr; // Optional live player and unit managers.
 
     static void InitializeSyncRandomSeed(Random* stream, Id seed) noexcept;
