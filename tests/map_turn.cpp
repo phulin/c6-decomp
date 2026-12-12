@@ -1,0 +1,271 @@
+#include "c6/map_turn.hpp"
+
+#include "c6/plot_yield.hpp"
+
+#include <iostream>
+#include <limits>
+#include <stdexcept>
+
+namespace {
+
+using namespace c6;
+using map_turn::Report;
+using plot_yield::Flood;
+using plot_yield::River;
+using world::Eruption;
+
+void check(bool success, const char* message) {
+    if (!success) throw std::runtime_error(message);
+}
+
+struct Fixture {
+    Map grid{5, 4, true, false};
+    plot_yield::Definitions defs{};
+    plot_yield::Rules rules{grid, defs};
+    map_turn::FeatureManager features{rules};
+    map_turn::RiverManager rivers{rules};
+    world::Volcanoes volcanoes{};
+    std::vector<Report> reports;
+
+    Fixture() {
+        rules.local_observer = 3;
+        features.reports.revealed_state = [](int owner, int plot) {
+            return 100 * owner + plot;
+        };
+        features.reports.send = [this](const Report& report) { reports.push_back(report); };
+        rivers.reports = features.reports;
+    }
+};
+
+void volcano() {
+    Fixture f;
+    auto& manager = f.features;
+    world::Volcano v{5, 8, -1, {10, 3, 10}};
+    check(&v.GetAffectedPlots() == &v.affected_plots, "affected plot list belongs to the volcano");
+    int severity = -2, remaining = -3;
+    v.DoTurn(8, manager);
+    check(!v.IsErupting(8, &severity, &remaining) && severity == -2 && remaining == -3 &&
+          f.reports.empty(), "empty history leaves outputs alone");
+    manager.generating = true;
+    v.SetErupting({7, 2, 1}, manager);
+    check(v.GetEruptions(1) == 1 && f.reports.empty(), "generation records a silent eruption");
+    manager.generating = false;
+    v.SetErupting({8, 3, 2}, manager);
+    const auto eruption = Report::Type::eruption;
+    std::vector<Report> expected{{eruption, {3, 1}, true, 308}, {eruption, {0, 2}, true, 310},
+                                 {eruption, {3, 0}, true, 303}, {eruption, {0, 2}, true, 310}};
+    check(f.reports == expected && v.GetEruptions(-2) == 2 && v.GetEruptions(0) == 0 &&
+          v.GetEruptions(2) == 1, "start reports center then each affected plot in order");
+    check(v.IsErupting(6) && v.IsErupting(9, &severity, &remaining) && severity == 2 &&
+          remaining == 2 && v.IsErupting(10, nullptr, &remaining) && remaining == 1,
+          "only the last end turn gates active status");
+    check(!v.IsErupting(11, &severity, &remaining) && severity == 2 && remaining == 1,
+          "expiry does not overwrite outputs");
+    f.reports.clear();
+    v.DoTurn(9, manager);
+    v.DoTurn(12, manager);
+    check(f.reports.empty(), "ignore earlier eruptions and missed expiry");
+    for (auto& report : expected) report.active = false;
+    v.DoTurn(11, manager);
+    check(f.reports == expected && v.eruptions.size() == 2 && !v.IsActive(),
+          "even an inactive volcano reports expiry and retains history");
+    v.eruptions.push_back({std::numeric_limits<int>::max(), 1, 0});
+    check(!v.IsErupting(0), "signed comparison uses wrapped end turn");
+    f.reports.clear();
+    v.DoTurn(std::numeric_limits<int>::min(), manager);
+    check(f.reports == expected, "expiry addition wraps at 32 bits");
+}
+
+void wonder() {
+    Fixture f;
+    auto& manager = f.features;
+    world::NaturalWonderVolcano v{7};
+    v.DoTurn(2, manager);
+    check(!v.IsErupting(1), "empty wonder history");
+    v.SetErupting({2, 1, 0}, manager);
+    v.DoTurn(3, manager);
+    check(f.reports.empty() && v.GetEruptions(0) == 1, "empty footprint keeps silent history");
+    v.plots = {7, 1};
+    manager.generating = true;
+    v.SetErupting({3, 1, 1}, manager);
+    check(f.reports.empty(), "no start report while generating");
+    manager.generating = false;
+    v.SetErupting({4, 2, 1}, manager);
+    int severity = -1, remaining = -1;
+    check(v.GetEruptions(-5) == 3 && v.GetEruptions(1) == 2 && v.GetEruptions(3) == 0 &&
+          v.IsErupting(4, &severity) && severity == 1 && v.IsErupting(5, nullptr, &remaining) &&
+          remaining == 1 && !v.IsErupting(6, &severity, &remaining) && remaining == 1,
+          "wonder counts all events and reports the last duration");
+    v.DoTurn(4, manager);
+    f.rules.local_observer = 4;
+    v.DoTurn(6, manager);
+    v.DoTurn(7, manager);
+    check(f.reports == std::vector<Report>{{Report::Type::eruption, {2, 1}, true, 307},
+                                          {Report::Type::eruption, {2, 1}, false, 407}},
+          "wonder reports only the first plot with current observer state");
+}
+
+void volcano_history() {
+    Fixture f;
+    auto& v = f.volcanoes;
+    v.normal = {{2, 4}, {1, 6}, {2, 9}};
+    v.wonders = {{4}, {3, {2}}, {4, {3, 5}}, {4, {7}}};
+    check(v.GetVolcanoLocation(2, f.grid) == PlotCoord{4, 0} &&
+          !v.GetVolcanoLocation(8, f.grid).IsValid() &&
+          &v.GetNaturalWonderVolcanoLocation(4) == &v.wonders[2].plots &&
+          v.GetNaturalWonderVolcanoLocation(9).empty(), "first match, skipping empty wonders");
+    check(v.GetDefaultEruptionDuration(-1) == 1 && v.GetDefaultEruptionDuration(0) == 1 &&
+          v.GetDefaultEruptionDuration(1) == 2 && v.GetDefaultEruptionDuration(2) == 3 &&
+          v.GetDefaultEruptionDuration(3) == 1, "only severities 1 and 2 extend duration");
+    v.MarkErupted(8, 2, 98, f.features);
+    v.MarkEruptedNaturalWonder(8, 2, 98, f.features);
+    check(v.GetNumEruptions() == 0 && f.reports.empty(), "unknown type is a no-op");
+    v.MarkErupted(2, 1, 8, f.features);
+    v.MarkEruptedNaturalWonder(4, 2, 7, f.features);
+    check(v.normal[0].eruptions == std::vector<Eruption>{{8, 2, 1}} &&
+          v.normal[1].eruptions.empty() && v.normal[2].eruptions == v.normal[0].eruptions &&
+          v.wonders[0].eruptions == std::vector<Eruption>{{7, 3, 2}} &&
+          v.wonders[1].eruptions.empty() && v.GetNumNaturalWondersEruptions() == 3 &&
+          v.GetNumEruptions() == 5, "mark every matching entry, including empty wonders");
+    f.reports.clear();
+    f.features.UpdateVolcanoes(10, v);
+    const auto type = Report::Type::eruption;
+    check(f.reports == std::vector<Report>{{type, {4, 0}, false, 304}, {type, {4, 1}, false, 309},
+                                          {type, {3, 0}, false, 303}, {type, {2, 1}, false, 307}},
+          "normal volcanoes update before wonders, in vector order");
+}
+
+void susceptible_tiles() {
+    Fixture f;
+    auto& v = f.volcanoes;
+    auto& m = f.features;
+    auto& plots = f.rules.plots;
+    v.normal = {{0, 4, 1, {5, 2, 5, 3}}, {1, 6, 0, {1}}, {2, 9, 2, {8}}};
+    v.wonders = {{10, {6, 9, 3}}};
+    plots[2].impassable = true;
+    plots[7].feature = 1;
+    plots[12].feature = 0;
+    plots[5].feature = 3;
+    std::vector<int> affected{12, 12, 12, 12, 12, 12, 5, 5, 5, 5, 5, 5};
+    check(m.GetAffectedNaturalWonderPlots(10, v) == affected &&
+          m.GetAffectedNaturalWonderPlots(11, v).empty(),
+          "outer ordinal selects direction six times, including wrap and map edge");
+    plots[5].feature = -1;
+    plots[12].impassable = true;
+    check(m.GetAffectedNaturalWonderPlots(10, v).empty(),
+          "missing feature or impassable neighbor is ineligible");
+    m.susceptible = {17};
+    m.CalculateSusceptibleTiles(v);
+    check(m.susceptible == std::vector<int>{5, 2, 5, 3, 8},
+          "clear stale tiles and append affected lists of active volcanoes unfiltered");
+    std::vector<int> seen;
+    std::vector<int> visible{7};
+    m.GetEruptionSusceptibleTiles(9, visible, [&](int player, int plot) {
+        check(player == 9, "viewer");
+        seen.push_back(plot);
+        return plot != 3;
+    });
+    check(seen == m.susceptible && visible == std::vector<int>{5, 5, 8},
+          "visibility lookup precedes impassable filter and keeps duplicates");
+    v.normal.front().eruptions = {{6, 1, 0}};
+    m.reports.send = [&](const Report& report) {
+        check(m.susceptible.size() == 5, "expiry reports precede cache refresh");
+        f.reports.push_back(report);
+        plots[12].impassable = false;
+    };
+    m.DoTurn(7, v);
+    check(f.reports.size() == 5 &&
+          m.susceptible == std::vector<int>{5, 2, 5, 3, 8, 12, 12, 12, 12, 12, 12},
+          "rebuild reads the live plot after reports");
+    v = {};
+    m.DoTurn(8, v);
+    check(m.susceptible.empty(), "no volcanoes clears susceptibility");
+}
+
+void river() {
+    Fixture f;
+    auto& m = f.rivers;
+    River r{-1, {6, 15, 6}};
+    check(!r.IsFloodable() && r.IsPlotInFloodplain(15) && !r.IsPlotInFloodplain(9),
+          "floodplain membership is independent of the river name");
+    r.type = 2;
+    check(r.IsFloodable() && !River{2}.IsFloodable(), "name and footprint required");
+    Flood out{99, 1, 4};
+    r.DoTurn(5, m);
+    check(!r.IsFlooded(5, &out) && out.start == 99 && f.reports.empty(), "empty river history");
+    m.generating = true;
+    r.SetFlooded({4, 1, 0}, m);
+    check(f.reports.empty() && r.GetNumFloods() == 1, "generation retains flood history");
+    m.generating = false;
+    r.SetFlooded({5, 2, 2, true}, m);
+    const auto type = Report::Type::flood;
+    check(f.reports == std::vector<Report>{{type, {1, 1}, true, 306, true},
+          {type, {0, 3}, true, 315, true}, {type, {1, 1}, true, 306, true}},
+          "prevention is reported for each floodplain including duplicates");
+    check(r.IsFlooded(3) && r.IsFlooded(6, &out) && out == Flood{5, 2, 2, true} &&
+          !r.IsFlooded(7, &out) && out.prevented, "last entry copied only while active");
+    f.reports.clear();
+    r.DoTurn(5, m);
+    r.DoTurn(8, m);
+    check(f.reports.empty(), "no expiry for old history or skipped turn");
+    r.DoTurn(7, m);
+    check(f.reports == std::vector<Report>{{type, {1, 1}, false, 306},
+          {type, {0, 3}, false, 315}, {type, {1, 1}, false, 306}} &&
+          r.GetNumFloods() == 2 && r.GetFloods(2) == 1,
+          "expiry omits prevention and retains the flood count used by yields");
+}
+
+void river_manager() {
+    Fixture f;
+    auto& m = f.rivers;
+    River empty{5}, first{5, {8}}, second{3, {8, 9}}, last{5, {2}};
+    m.rivers = {&empty, &first, &second, &last};
+    map_turn::RiverDataModel model{m.rivers};
+    check(model.GetRiver(5) == &empty && m.GetRiver(5) == &empty &&
+          !model.GetRiver(1) && !m.GetRiver(1), "first matching river even without floodplains");
+    check(model.GetFloodplainLocation(5, f.grid) == PlotCoord{3, 1} &&
+          m.GetFloodplainLocation(5) == PlotCoord{3, 1} &&
+          !model.GetFloodplainLocation(1, f.grid).IsValid() &&
+          !m.GetFloodplainLocation(1).IsValid(), "location uses first nonempty match");
+    check(model.GetRiverInstanceForFloodplain(8) == &first &&
+          !model.GetRiverInstanceForFloodplain(7), "first river claiming the floodplain");
+    f.rules.plots[8].floodplain_river = model.GetRiverInstanceForFloodplain(8);
+    check(m.GetDefaultFloodDuration(2) == 1 && m.GetDefaultFloodDuration(-1) == 1,
+          "one turn for all severities");
+    m.MarkFlooded(99, 1, 6, true);
+    check(!m.GetNumFloods() && f.reports.empty(), "missing river");
+    m.MarkFlooded(5, 2, 6, false);
+    Flood out{};
+    check(model.GetNumFloods() == 3 && m.GetNumFloods() == 3 &&
+          f.rules.plots[8].floodplain_river->GetFloods(2) == 1 &&
+          model.IsFlooded(8, 6, &out) && out == Flood{6, 1, 2, false} &&
+          !model.IsFlooded(7, 6, &out) && !model.IsFlooded(8, 7),
+          "every matching river marked, shared with plot yield");
+    check(f.reports.size() == 2 && f.reports[0].prevented == false &&
+          f.reports[1].prevented == false, "false prevention has a report field");
+    f.reports.clear();
+    const auto type = Report::Type::flood;
+    const std::vector<Report> expected{{type, {3, 1}, false, 308}, {type, {2, 0}, false, 302}};
+    m.UpdateFloods(7);
+    check(f.reports == expected, "river model order");
+    f.reports.clear();
+    m.DoTurn(7);
+    check(f.reports == expected && m.GetNumFloods() == 3,
+          "running again on the same turn repeats reports without consuming history");
+}
+
+} // namespace
+
+int main() {
+    try {
+        volcano();
+        wonder();
+        volcano_history();
+        susceptible_tiles();
+        river();
+        river_manager();
+    } catch (const std::exception& e) {
+        std::cerr << e.what() << '\n';
+        return 1;
+    }
+}

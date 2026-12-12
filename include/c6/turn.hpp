@@ -2,6 +2,7 @@
 
 #include "c6/blocking.hpp"
 #include "c6/combat.hpp"
+#include "c6/map_turn.hpp"
 #include "c6/movement.hpp"
 #include "c6/skip_turn.hpp"
 #include "c6/random.hpp"
@@ -297,8 +298,6 @@ namespace climate { struct Manager; }
 
 namespace world {
 
-using Id = std::int32_t;
-
 struct PlayerReligion {
     Id pantheon = -1;
     std::int32_t faith_q8 = 0;
@@ -359,31 +358,6 @@ struct EventChoices {
     [[nodiscard]] std::int32_t GetTotalWeight() const noexcept;
     [[nodiscard]] Id ChooseByWeight(Random& gameplay) const noexcept;
     [[nodiscard]] PossibleEvent ChooseEvent(Random& gameplay) const;
-};
-
-struct Effects;
-
-struct Volcano {
-    Id type;
-    Id plot;
-    std::int32_t active_since = -1;
-    [[nodiscard]] bool IsActive() const noexcept;
-};
-
-struct NaturalWonderVolcano {
-    Id feature;
-    [[nodiscard]] bool IsActive() const noexcept;
-};
-
-struct Volcanoes {
-    std::vector<Volcano> normal;
-    std::vector<NaturalWonderVolcano> wonders;
-
-    [[nodiscard]] std::int32_t GetNumNormalVolcanoes(bool named_only) const noexcept;
-    [[nodiscard]] std::int32_t GetNumActiveVolcanoes() const noexcept;
-    [[nodiscard]] std::int32_t GetPercentVolcanoesActive() const noexcept;
-    void SetVolcanoActive(bool named_only, std::int32_t turn, Random& gameplay, Effects& effects);
-    void SetVolcanoInactive(bool named_only, Random& gameplay, Effects& effects);
 };
 
 enum class Step {

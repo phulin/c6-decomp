@@ -267,8 +267,8 @@ Index FeatureManager::GetPlotYield(Index plot, Index yield) const {
 
 // Linux XP2 RVA 0x2de4080
 Index River::GetFloods(Index severity) const {
-    return static_cast<Index>(std::ranges::count_if(flood_severities,
-        [severity](Index value) { return severity < 0 || value == severity; }));
+    return static_cast<Index>(std::ranges::count_if(floods,
+        [severity](const Flood& flood) { return severity < 0 || flood.severity == severity; }));
 }
 
 // Linux XP2 RVA 0x2969e40

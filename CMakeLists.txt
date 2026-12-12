@@ -3,7 +3,7 @@ project(c6_decomp LANGUAGES CXX)
 
 option(C6_CHECKS "Build standalone checks for the C++ functions" OFF)
 set(CMAKE_CXX_EXTENSIONS OFF)
-set(components random geometry calendar growth combat game)
+set(components random geometry map_turn calendar growth combat game)
 list(APPEND components religion)
 list(APPEND components fortify)
 list(APPEND components unit_activation)

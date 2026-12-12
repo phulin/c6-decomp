@@ -273,7 +273,7 @@ void CheckLateBonuses() {
     r.great_people = &people;
     Check(r.CalculateYieldChangePerEarnedGreatPersonClassOnResource(0, 3, 0) == 4
         && r.GetYield(f.center, 3, -1) == 4, "positive classes on raw, hidden resource");
-    River river{{1, 0, 1}};
+    River river{2, {}, {{1, 1, 1}, {4, 1, 0}, {9, 1, 1}}};
     f.plot.floodplain_river = &river;
     Check(river.GetFloods(-2) == 3 && river.GetFloods(1) == 2 && river.GetFloods(8) == 0,
           "negative severity selects all floods");

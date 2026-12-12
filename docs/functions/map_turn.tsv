@@ -1,0 +1,40 @@
+rva	implementation	test	status	limits
+0x21d59e0	c6::map_turn::RiverManager::GetRiver	tests/map_turn.cpp river_manager	implemented	-
+0x2a13560	c6::map_turn::RiverManager::GetNumFloods	tests/map_turn.cpp river_manager	implemented	-
+0x2a13670	c6::world::Volcano::GetAffectedPlots	tests/map_turn.cpp volcano	implemented	Initialized affected list
+0x2dd2150	c6::world::Volcano::GetEruptions	tests/map_turn.cpp volcano	implemented	-
+0x2dd21a0	c6::world::Volcano::SetErupting	tests/map_turn.cpp volcano	implemented	Optional reporting subscriber and visibility lookup
+0x2dd2410	c6::world::Volcano::DoTurn	tests/map_turn.cpp volcano	implemented	Supplied current turn, optional reporting subscriber and visibility lookup
+0x2dd2670	c6::world::Volcano::IsErupting	tests/map_turn.cpp volcano	implemented	Supplied current turn
+0x2dd26e0	c6::world::NaturalWonderVolcano::GetEruptions	tests/map_turn.cpp wonder	implemented	-
+0x2dd2730	c6::world::NaturalWonderVolcano::SetErupting	tests/map_turn.cpp wonder	implemented	Optional reporting subscriber and visibility lookup
+0x2dd2880	c6::world::NaturalWonderVolcano::DoTurn	tests/map_turn.cpp wonder	implemented	Supplied current turn, optional reporting subscriber and visibility lookup
+0x2dd29e0	c6::world::NaturalWonderVolcano::IsErupting	tests/map_turn.cpp wonder	implemented	Supplied current turn
+0x2dd33f0	c6::map_turn::FeatureManager::CalculateSusceptibleTiles	tests/map_turn.cpp susceptible_tiles	implemented	Initialized affected lists and wonder footprints
+0x2dd3610	c6::map_turn::FeatureManager::DoTurn	tests/map_turn.cpp susceptible_tiles	implemented	Supplied current turn, optional reporting subscriber and visibility lookup
+0x2dd3630	c6::map_turn::FeatureManager::UpdateVolcanoes	tests/map_turn.cpp volcano_history	implemented	Supplied current turn and reporting subscribers
+0x2dd5c30	c6::world::Volcanoes::MarkErupted	tests/map_turn.cpp volcano_history	implemented	Optional reporting subscriber and visibility lookup
+0x2dd6300	c6::world::Volcanoes::GetVolcanoLocation	tests/map_turn.cpp volcano_history	implemented	Initialized volcano indices
+0x2dd65d0	c6::world::Volcanoes::GetNumEruptions	tests/map_turn.cpp volcano_history	implemented	-
+0x2dd68f0	c6::map_turn::FeatureManager::GetEruptionSusceptibleTiles	tests/map_turn.cpp susceptible_tiles	implemented	Supplied revelation query
+0x2dd6c90	c6::world::Volcanoes::GetDefaultEruptionDuration	tests/map_turn.cpp volcano_history	implemented	-
+0x2dd6cb0	c6::map_turn::FeatureManager::GetAffectedNaturalWonderPlots	tests/map_turn.cpp susceptible_tiles	implemented	Live plot rules, wonder footprints of at most six tiles
+0x2dd7f90	c6::world::Volcanoes::GetNaturalWonderVolcanoLocation	tests/map_turn.cpp volcano_history	implemented	Initialized wonder footprints
+0x2dd8060	c6::world::Volcanoes::MarkEruptedNaturalWonder	tests/map_turn.cpp volcano_history	implemented	Optional reporting subscriber and visibility lookup
+0x2dd8110	c6::world::Volcanoes::GetNumNaturalWondersEruptions	tests/map_turn.cpp volcano_history	implemented	-
+0x2de4290	c6::plot_yield::River::SetFlooded	tests/map_turn.cpp river	implemented	Optional reporting subscriber and visibility lookup
+0x2de4450	c6::plot_yield::River::IsFlooded	tests/map_turn.cpp river	implemented	Supplied current turn
+0x2de44b0	c6::plot_yield::River::DoTurn	tests/map_turn.cpp river	implemented	Supplied current turn, optional reporting subscriber and visibility lookup
+0x2de4640	c6::plot_yield::River::IsPlotInFloodplain	tests/map_turn.cpp river	implemented	-
+0x2de4f50	c6::map_turn::RiverDataModel::GetRiver	tests/map_turn.cpp river_manager	implemented	-
+0x2de5930	c6::map_turn::RiverDataModel::GetFloodplainLocation	tests/map_turn.cpp river_manager	implemented	Initialized floodplain indices
+0x2de5b00	c6::map_turn::RiverDataModel::GetNumFloods	tests/map_turn.cpp river_manager	implemented	-
+0x2de5b50	c6::map_turn::RiverDataModel::GetRiverInstanceForFloodplain	tests/map_turn.cpp river_manager	implemented	River model order
+0x2de5c50	c6::map_turn::RiverDataModel::IsFlooded	tests/map_turn.cpp river_manager	implemented	Supplied current turn
+0x2de67b0	c6::map_turn::RiverManager::DoTurn	tests/map_turn.cpp river_manager	implemented	Supplied current turn, optional reporting subscriber and visibility lookup
+0x2de67c0	c6::map_turn::RiverManager::UpdateFloods	tests/map_turn.cpp river_manager	implemented	Supplied current turn and reporting subscribers
+0x2de92a0	c6::map_turn::RiverManager::MarkFlooded	tests/map_turn.cpp river_manager	implemented	Prevention supplied by caller, optional reporting subscriber
+0x2de9780	c6::map_turn::RiverManager::GetDefaultFloodDuration	tests/map_turn.cpp river_manager	implemented	-
+0x2de9d00	c6::plot_yield::River::IsFloodable	tests/map_turn.cpp river	implemented	-
+0x2de9d20	c6::plot_yield::River::GetNumFloods	tests/map_turn.cpp river	implemented	-
+0x2dea170	c6::map_turn::RiverManager::GetFloodplainLocation	tests/map_turn.cpp river_manager	implemented	Initialized floodplain indices
