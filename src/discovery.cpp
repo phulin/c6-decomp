@@ -1,4 +1,6 @@
 #include "c6/discovery.hpp"
+#include "c6/contact.hpp"
+#include "c6/relics.hpp"
 
 #include <stdexcept>
 
@@ -133,7 +135,8 @@ void Manager::ViewPlotContents(Id id, Id index, Id origin, bool first, State sta
     const auto& tile = rules.tiles.plots.at(index);
     auto& player = game_.players.at(id);
     const auto scout = rules.GetUnit(source);
-    if (rules.view_plot) rules.view_plot(id, plot, origin, first, state, source);
+    if (rules.contacts) rules.contacts->ViewPlot(id, plot, origin, first, state, source);
+    else if (rules.view_plot) rules.view_plot(id, plot, origin, first, state, source);
     if (state == State::visible) {
         const auto& occupants = rules.units.occupants;
         for (Id i = 0; i < occupants.GetLayerCount(); ++i) {
@@ -142,7 +145,8 @@ void Manager::ViewPlotContents(Id id, Id index, Id origin, bool first, State sta
                 if (entry.owner == id) continue;
                 auto unit = rules.GetUnit({static_cast<std::int16_t>(entry.owner), 0, entry.id});
                 if (!unit) continue;
-                if (rules.view_unit) rules.view_unit(id, &*unit, plot, origin, first, source);
+                if (rules.contacts) rules.contacts->ViewUnit(id, &*unit, plot, origin, first, source);
+                else if (rules.view_unit) rules.view_unit(id, &*unit, plot, origin, first, source);
                 rules.ViewUnit(id, *unit, origin, first);
             }
         }
@@ -167,8 +171,10 @@ void Manager::ViewPlotContents(Id id, Id index, Id origin, bool first, State sta
             if (faith.GetNaturalWonderRelic() > 0 && player.capital) {
                 const auto capital = *player.capital;
                 for (Id n = 0; n < faith.GetNaturalWonderRelic(); ++n) {
-                    if (!rules.create_relic) throw std::logic_error("missing relic creation");
-                    rules.create_relic(id, capital, 0x28c7ddf5);
+                    if (const auto* recipient = rules.relic_players.at(id))
+                        recipient->CreateRelic(capital, relics::natural_wonder);
+                    else if (rules.create_relic) rules.create_relic(id, capital, relics::natural_wonder);
+                    else throw std::logic_error("missing relic creation");
                 }
             }
         }

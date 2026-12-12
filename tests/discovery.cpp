@@ -1,4 +1,6 @@
 #include "c6/discovery.hpp"
+#include "c6/contact.hpp"
+#include "c6/relics.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -198,6 +200,83 @@ void contents() {
     check(trace == "P21G" && !f.gameplay.calls, "repeat sightings skip discovered types");
 }
 
+void first_contact() {
+    for (bool territory : {false, true}) {
+        Fixture f;
+        f.config.game_mode = 0xe9685ee7;
+        f.config.slots[0].SetAsHuman();
+        f.processor.players[0].human = true;
+        diplomacy::Manager sessions;
+        diplomacy::DiplomaticRelations relations{4};
+        diplomacy::PlayerDiplomacy people[4];
+        contact::Manager contacts{f.game, relations, sessions, 6, &f.sight};
+        for (Id id : f.game.allocation) {
+            auto& person = people[id];
+            person.player = id;
+            person.manager = &sessions;
+            relations.players[id] = &person;
+            sessions.players[id].ai = !f.config.slots[id].IsHuman();
+            sessions.players[id].major = f.config.slots[id].IsMajor();
+        }
+        sessions.ever_alive = f.game.lists.ever_alive;
+        sessions.local_player = 0;
+        contacts.owner = [&](const Map::Plot& plot) { return f.tiles.plots.at(plot.index).owner; };
+        f.rules.contacts = &contacts;
+        int encounters = 0, meetings = 0;
+        contacts.players_met = [&](Id first, Id second) {
+            check(first == 0 && second == 1 && sessions.open.size() == 1, "human meets AI");
+            ++meetings;
+        };
+        f.rules.encountered = [&](Id viewer, Id type) {
+            check(viewer == 0 && type == 1 && people[0].HasMet(1, relations) &&
+                  people[1].HasMet(0, relations) && meetings == 1, "meeting before unit encounter");
+            ++encounters;
+        };
+        if (territory) f.tiles.plots[index].owner = 0;
+        else f.add(1, 0x4000, 7);
+        const Id viewer = territory ? 1 : 0;
+        f.sight.ChangeVisibilityCount(viewer, index, 0);
+        check(meetings == int(territory) && !encounters, "revealed territory but hidden units");
+        f.sight.ChangeVisibilityCount(viewer, index, 1);
+        f.sight.ChangeVisibilityCount(viewer, index, -1);
+        f.sight.ChangeVisibilityCount(viewer, index, 1);
+        check(meetings == 1 && encounters == int(!territory) && sessions.open.size() == 1 &&
+              sessions.open.front().pending.size() == 1, "one meeting on repeated sight");
+        const auto& statement = sessions.open.front().pending.front();
+        check(statement.from == 1 && statement.to == 0 && statement.type == 3600420322u &&
+              statement.subtype == 3069842052u && !f.gameplay.calls && !f.map_random.calls,
+              "first meeting statement without random draws");
+    }
+}
+
+void wonder_relic() {
+    Fixture f;
+    auto& faith = f.units.State(0).religion;
+    faith.natural_wonder_relic = 2;
+    f.game.players[0].capital = PlotCoord{2, 0};
+    f.tiles.plots[index].feature = 1;
+    f.tiles.plots[6].feature = 1;
+    relics::Rules rules{4, {0}, {{4}, {4}}, {{8, 4}}};
+    rules.buildings.resize(1);
+    relics::Culture culture{f.gameplay, rules, 5};
+    City city{1, 0};
+    identity::CulturalIdentity capital{city, 0, *f.game.players[0].capital};
+    CityBuildings buildings{{{2}}};
+    relics::Buildings sites[]{{capital, buildings, {{0, {{8}}}}}};
+    relics::Player recipient{faith, f.map, culture, sites};
+    f.rules.relic_players[0] = &recipient;
+    f.gameplay.Initialize(3);
+    f.sight.ChangeVisibilityCount(0, index, 0);
+    check(culture.works.size() == 1 && culture.works[0].name == "LOC_NATURAL_WONDER_NAME" &&
+          culture.works[0].player == 0 && culture.works[0].turn == 5 &&
+          sites[0].GetGreatWorkInSlot(0, 0) == 0 && capital.great_works == 1 &&
+          f.gameplay.calls == 1 && !f.map_random.calls, "one slot available for two wonder relics");
+    sites[0].works[0].slots.push_back({8});
+    f.sight.ChangeVisibilityCount(0, 6, 1);
+    check(culture.works.size() == 1 && f.gameplay.calls == 1,
+          "second wonder tile cannot grant a duplicate award");
+}
+
 void columns() {
     Fixture f;
     auto& p = f.game.players[0];
@@ -224,6 +303,8 @@ int main() {
         memory();
         units();
         contents();
+        first_contact();
+        wonder_relic();
         columns();
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

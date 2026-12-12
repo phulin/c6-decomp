@@ -16,4 +16,4 @@ rva	implementation	test	status	limits
 0x2c15810	c6::visibility::Discovery::GetUnit	tests/discovery.cpp units	implemented	Ordinary roster only. Clan signal via callback.
 0x2bf4940	c6::visibility::Discovery::ViewUnit	tests/discovery.cpp units	implemented	Ordinary roster only. Clan signal via callback.
 0x2bf49d0	c6::visibility::Discovery::ViewUnit	tests/discovery.cpp units	implemented	Ordinary roster only. Clan signal via callback.
-0x2bc3790	c6::visibility::Manager::ViewPlotContents	tests/discovery.cpp contents, columns	implemented	Live unit and plot state. Supplied diplomacy, relic and signal recipients.
+0x2bc3790	c6::visibility::Manager::ViewPlotContents	tests/discovery.cpp contents, first_contact, wonder_relic, columns	implemented	Live unit and plot state, optional diplomacy and relic managers. Supplied signal recipients.

@@ -4,6 +4,9 @@
 #include "c6/starting_grants.hpp"
 #include "c6/visibility.hpp"
 
+namespace c6::contact { struct Manager; }
+namespace c6::relics { struct Player; }
+
 namespace c6::visibility {
 
 // Borrow the same player, unit and tile collections as the sight manager.
@@ -13,6 +16,8 @@ struct Discovery {
     const plot_yield::Rules& tiles;
     Index continent_count;
     bool clans_active = false;
+    contact::Manager* contacts = nullptr;
+    std::array<const relics::Player*, 64> relic_players{};
     std::function<void(Id, const Map::Plot*, Id, bool, State, NotificationTarget)> view_plot{};
     std::function<void(Id, const TurnUnit*, const Map::Plot*, Id, bool, NotificationTarget)> view_unit{};
     std::function<void(Id, Id)> encountered{}, found_continent{};

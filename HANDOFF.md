@@ -63,6 +63,7 @@ The production build is C++ only. CMake builds a static library and a line-orien
 | [stats](docs/stats.md) | Player activation updates favor, yield and strength caches, and science victory progress. Some history and event producers remain external. |
 | [unit activation](docs/unit_activation.md) | Unit maintenance, shortages, climate consumption, operation checks and promotion notifications. Supply definitions, operation managers and visibility. |
 | [capabilities](docs/capabilities.md) | Participant allowances use an engine callback. World Congress and random events read the loaded capability set. |
+| [relics](docs/relics.md) | Natural wonder discovery can award relics to the nearest vacant building slots, using gameplay RNG. |
 | [contact](docs/contact.md) | Plot and unit sightings can produce mutual contact and the opening diplomatic statement. |
 | [harvest](docs/harvest.md) | Resource harvest and feature removal, charges and delayed death. Terrain cleanup remains partial. |
 | [builder](docs/builder.md) | Build requests, charges, resource access and boosts. Archived Tobacco and Iron Mine checks cover production effects and resource accumulation. |

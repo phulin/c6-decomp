@@ -25,7 +25,15 @@ plot per column, independent of map wrapping.
 capital discovery described in `c6-re/docs/linux-first-contact-cities.md`,
 then positive sight on the same plot, missing units, a changing relic
 count, and discovery across a non-wrapping map. These are synthetic checks
-against the [pinned code paths](functions/discovery.tsv). Diplomacy,
-notifications, clan sighting, relic creation and event subscribers use hooks.
+against the [pinned code paths](functions/discovery.tsv).
+
+Bind `Discovery::contacts` to the [contact manager](contact.md) for diplomatic
+meetings. The test follows a unit and a territory revelation separately
+through to a single opening statement. A unit encounter listener sees both
+contact flags already set. Supply each player's [relic manager](relics.md)
+in `relic_players` to place awards. With two awards and one vacant slot the
+test records one work and one gameplay draw. Each binding replaces its
+respective callback. Notifications, clan sightings and other subscribers
+still use hooks.
 No native comparison ran. Scratch players, serialization, localization
 and changes to occupancy during delivery are outside this test.
