@@ -16,6 +16,7 @@
 #include "c6/score.hpp"
 #include "c6/governors.hpp"
 #include "c6/fortify.hpp"
+#include "c6/heroes.hpp"
 #include "c6/improvement_capture.hpp"
 #include "c6/upkeep.hpp"
 #include "c6/trade.hpp"
@@ -648,7 +649,8 @@ void PlayerTurnManager::UnitsDoEndTurn(std::int32_t turn, UnitEndEffects& end,
         }
         unit.movement_plot = -1;
         if (unit.health.hero) {
-            end.EndHeroTurn(id);
+            if (hero_manager) heroes::Hero{&unit, *hero_manager}.DoEndTurn();
+            else end.EndHeroTurn(id);
         }
         unit.Heal(end);
         const auto activity = unit.GetActivityType();

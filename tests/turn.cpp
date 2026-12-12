@@ -14,6 +14,7 @@
 #include "c6/fallout.hpp"
 #include "c6/relations.hpp"
 #include "c6/fortify.hpp"
+#include "c6/heroes.hpp"
 #include "c6/upkeep.hpp"
 #include "c6/trade.hpp"
 #include "c6/unit_activation.hpp"
@@ -1329,6 +1330,24 @@ void test_bound_fallout() {
     state.EndPlayerTurns(w.f);
     check(age == 1 && !fallout.HasFallout(41) && unit.health.damage == 13,
           "expired plot supersedes stale unit plot state");
+}
+
+void test_bound_hero() {
+    using namespace c6;
+    EndUnits e;
+    auto& unit = e.add(1);
+    unit.health.hero = true;
+    unit.hero_strength_per_turn = 3;
+    unit.hero_fortify = true;
+    unit.movement.ranged_combat = 10;
+    identity::Context no_cities;
+    heroes::Manager manager{no_cities};
+    manager.fortify_max = 4;
+    e.roster.manager.hero_manager = &manager;
+    e.roster.manager.UnitsDoEndTurn(3, e);
+    check(unit.health.combat_modifier == 3 && unit.ranged_modifier == 3 &&
+          unit.operations.fortify_turns == 4 && std::ranges::count(e.log, "hero 1") == 0,
+          "hero unit uses bound dynamic properties and shared operations");
 }
 
 void test_unit_lifetime() {
@@ -2904,6 +2923,7 @@ int main(int argc, char** argv) {
         test_end_unit();
         test_unit_environment();
         test_bound_fallout();
+        test_bound_hero();
         test_unit_lifetime();
         test_unit_waking();
         test_ai_scheduler();

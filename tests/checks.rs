@@ -50,6 +50,7 @@ cpp_checks!(governors);
 cpp_checks!(congress);
 cpp_checks!(eras);
 cpp_checks!(city_transfer);
+cpp_checks!(heroes);
 cpp_checks!(fallout);
 cpp_checks!(emergency);
 cpp_checks!(turn);

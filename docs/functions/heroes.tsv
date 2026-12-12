@@ -1,0 +1,9 @@
+rva	implementation	test	status	limits
+0x2422690	c6::TurnUnit::ChangeCombatStrengthModifier	tests/heroes.cpp test_hero	implemented	-
+0x24226a0	c6::TurnUnit::ChangeRangedStrengthModifier	tests/heroes.cpp test_hero	implemented	Ranged modifier stored on turn unit
+0x2655200	c6::heroes::Manager::IsActive	tests/heroes.cpp test_allowance	implemented	Resolved capability
+0x26560b0	c6::heroes::Manager::IsAllowedToUse	tests/heroes.cpp test_allowance	implemented	Resolved allowance and player flags
+0x2659b00	c6::heroes::Manager::CalculateLoyaltyChangePerTurn	tests/heroes.cpp test_hero	implemented	Resolved integer properties and valid locations
+0x265afc0	c6::heroes::Hero::GetClass	tests/heroes.cpp test_hero	implemented	-
+0x2c1bd10	c6::heroes::Hero::GetClassDefinition	tests/heroes.cpp test_hero	implemented	Supplied definitions
+0x2c1bdc0	c6::heroes::Hero::DoEndTurn	tests/heroes.cpp test_hero, tests/turn.cpp test_bound_hero	implemented	Borrowed live city lists, supplied properties and report sink
