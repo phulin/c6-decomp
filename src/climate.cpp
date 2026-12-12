@@ -439,7 +439,7 @@ void Manager::SubmergeCoast(Int type) {
     }
 }
 
-// Partial. Only the sea-level operator is handled here.
+// Sea-level branch. The other operators are in weather::Manager::TriggerEvent.
 // Linux XP2 RVA 0x296c600
 bool Manager::TriggerEvent(const world::PossibleEvent& event) {
     const auto row = std::ranges::find(events, event.type, &Event::type);

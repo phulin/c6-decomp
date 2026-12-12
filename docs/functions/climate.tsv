@@ -16,7 +16,6 @@ rva	implementation	test	status	limits
 0x296b470	c6::climate::Manager::DoTurn	tests/climate.cpp turns	implemented	Resolved definition joins, player lists and shared map. Absent map models zero plots.
 0x296bc30	c6::climate::Manager::GetCurrentTurnDeforestationPoints	tests/climate.cpp deforestation	implemented	Supplied ever-alive roster and live Barbarian Stats.
 0x296c380	c6::climate::Manager::SequesterCarbon	tests/climate.cpp consumption	implemented	Supplied major status and optional reporting subscriber.
-0x296c600	c6::climate::Manager::TriggerEvent	tests/climate.cpp sea_level	partial	Sea-level operator only. Other operators remain external.
 0x2974390	c6::climate::Manager::GetTotalForestedTiles	tests/climate.cpp turns	implemented	-
 0x29743a0	c6::climate::Manager::GetTurnFirstResourceConsumed	tests/climate.cpp turns	implemented	-
 0x29743f0	c6::climate::Manager::GetCO2FootprintModifier	tests/climate.cpp temperature	implemented	-

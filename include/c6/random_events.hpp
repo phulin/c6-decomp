@@ -14,6 +14,7 @@
 #include <vector>
 
 namespace c6 { struct CityBuildings; }
+namespace c6::weather { struct Manager; }
 
 namespace c6::random_events {
 
@@ -35,12 +36,15 @@ struct Frequency {
 
 struct DamageRule {
     Id index, percentage, extra_range_percentage = 0;
+    std::optional<Id> min_turn{}, max_turn{}, coastal_lowland_percentage{};
 };
 
 struct YieldRule {
     // Resolved joins. A missing definition has index -1.
     Id yield, feature, percentage;
     bool replace_feature = false;
+    Id amount = 1;
+    std::optional<Id> turn{};
 };
 
 struct Definition {
@@ -53,7 +57,10 @@ struct Definition {
     std::vector<DamageRule> damage{};
     std::vector<YieldRule> yields{};
     Id mitigated_yield_reduction = 0;
-    Id min_turn_at_risk = 0, hexes = 0;
+    Id min_turn_at_risk = 0, hexes = 0, spacing = 0, movement = 0;
+    bool global = false, avoid_territory = false, target_cities = false;
+    // Per-event definition joins in collection order. -1 marks an unresolved reference.
+    std::vector<Id> terrains{}, features{}, improvements{};
 };
 
 struct Chances {
@@ -61,7 +68,7 @@ struct Chances {
 };
 
 struct Damage {
-    Id tiles = 0, population = 0, units = 0;
+    Id tiles = 0, population = 0, units = 0, fertility = 0;
 };
 
 struct HistoricalEvent {
@@ -118,6 +125,7 @@ struct Manager {
     // Resolved HasDistrictOnFloodplain and HasWonderOnFloodplain owners, by river.
     std::map<Id, Id> prevention_districts{}, prevention_wonders{};
     MapEffects effects{};
+    weather::Manager* weather = nullptr;
     world::Fallout* fallout = nullptr;
     std::function<CityBuildings*(Id plot)> buildings_at{};
     std::function<void(Id plot, Id building)> pillage_reactor{};
@@ -137,6 +145,9 @@ struct Manager {
     void CompilePossibleEvents(world::RandomEvents&, Id setting, Id turn, Random& gameplay);
 
     void AddPlotYield(Id plot, Id yield, Id amount);
+    void RemovePlotYield(Id plot, Id yield, Id amount);
+    Id ComputePlotYieldDrop(Id plot, Id yield, Id chance, Random&) const;
+    Id DropAllYields(Id plot, Id chance, Random&);
     void SpreadRiverYields(Id river, Id type, bool prevented, Id& fertility, Random&);
     void SpreadVolcanoYields(const world::Volcanoes&, Id volcano, Id type, Id& fertility, Random&);
     void SpreadNaturalWondersYields(const world::Volcanoes&, Id wonder, Id type, Id& fertility, Random&);
@@ -153,5 +164,14 @@ struct Manager {
     [[nodiscard]] HistoricalEvent* GetCurrentTurnEventAtPlot(Id turn, Id plot);
     [[nodiscard]] HistoricalEvent* GetCurrentTurnEvent(Id turn);
 };
+
+// Shared local helpers for the event and weather implementations.
+namespace detail {
+const Definition* find_event(const Manager&, Id type);
+plot_yield::Rules& map_rules(const Manager&);
+void accumulate(Damage&, const Damage&);
+void finish_damage(const Manager&, Id type, const DamageByPlayer&, Damage&);
+void roll_damage(const Manager&, Id rule, Id percent, Id plot, DamageByPlayer&, Random&);
+}
 
 } // namespace c6::random_events

@@ -25,7 +25,7 @@ A positive whole adjusted emission rate enables forecasts. Search in definition 
 
 `TriggerEvent` accepts a [world event](turn.md) already selected by the host. It returns false for absent definitions and unsupported operators. A sea-level event applies matching coastal operations in definition order, then writes climate points, severity and fertility settings, melts registered ice, signals and reports. Matching flood and submerge hashes both fire. Flooding skips city centers and caches protected cities for a single pass. Submergence checks protection again for each owned plot. The flags change before their reports, counters and domain updates.
 
-The sea-level branch is partial relative to all of `TriggerEvent`. Storms, droughts, one-offs, event selection and continuation are outside this implementation. `SubmergeTile` is also partial. It delegates the four unit layers to the host before converting terrain to type 15. Individual spy mission abortion, trader cancellation or relocation and formation placement are open. Full builder bookkeeping, visibility-dependent reporting, default notification selection and other subscriber effects are outside these checks.
+The [weather manager](weather.md) handles storms, droughts, one-offs and continuation, delegating this sea-level branch to the climate manager. [Random events](random_events.md) selects the event and records history. `SubmergeTile` is also partial. It delegates the four unit layers to the host before converting terrain to type 15. Individual spy mission abortion, trader cancellation or relocation and formation placement are open. Full builder bookkeeping, visibility-dependent reporting, default notification selection and other subscriber effects are outside these checks.
 
 ## Evidence
 

@@ -1,0 +1,49 @@
+rva	implementation	test	status	limits
+0x29691f0	c6::weather::Manager::HaveActiveStorm	tests/weather.cpp storms	implemented	Supplied name selection, damage, visibility and subscribers.
+0x2969450	c6::weather::Manager::GetStormPlots	tests/weather.cpp footprints	implemented	-
+0x2969a50	c6::weather::Manager::GetPreviousStormDistanceFromPlot	tests/weather.cpp selection	implemented	Resolved definition joins and coastal predicates.
+0x2969b20	c6::weather::Manager::IsStormRevealed	tests/weather.cpp storms	implemented	Supplied name selection, damage, visibility and subscribers.
+0x2969cb0	c6::weather::Manager::HasHexSufferedStorm	tests/weather.cpp selection	implemented	Resolved definition joins and coastal predicates.
+0x2969d50	c6::weather::Manager::HaveActiveDrought	tests/weather.cpp droughts	implemented	Coastal predicates, damage, visibility and subscribers supplied.
+0x296a420	c6::weather::Manager::GetPreviousDroughtDistanceFromPlot	tests/weather.cpp selection	implemented	Resolved definition joins and coastal predicates.
+0x296a530	c6::weather::Manager::IsDroughtRevealed	tests/weather.cpp droughts	implemented	Coastal predicates, damage, visibility and subscribers supplied.
+0x296aad0	c6::weather::Manager::SetStormInactive	tests/weather.cpp storms	implemented	Supplied name selection, damage, visibility and subscribers.
+0x296acb0	c6::weather::Manager::SetDroughtInactive	tests/weather.cpp droughts	implemented	Coastal predicates, damage, visibility and subscribers supplied.
+0x296add0	c6::weather::Manager::SetOneOffInactive	tests/weather.cpp one_offs	implemented	Individual damage and full builder side effects supplied.
+0x296c600	c6::weather::Manager::TriggerEvent, c6::climate::Manager::TriggerEvent	tests/weather.cpp continuation, tests/climate.cpp sea_level	implemented	Initialized managers, roster, definitions and supplied effects.
+0x296d790	c6::weather::Manager::IsTerrainValid	tests/weather.cpp selection	implemented	Resolved definition joins and coastal predicates.
+0x296d840	c6::weather::Manager::ChooseStormStartPlot	tests/weather.cpp selection	implemented	Resolved definition joins and coastal predicates.
+0x296d9a0	c6::weather::Manager::GetStormDirection	tests/weather.cpp winds_and_names	implemented	Supplied wind, roster, map and name inputs.
+0x296daf0	c6::weather::Manager::GetStormName	tests/weather.cpp winds_and_names	implemented	Supplied wind, roster, map and name inputs.
+0x296db70	c6::weather::Manager::ApplyStormEffects	tests/weather.cpp storm_effects	implemented	Individual damage callee and subscribers supplied.
+0x296e330	c6::weather::Manager::SendNotification(Storm)	tests/weather.cpp storms	implemented	Supplied name selection, damage, visibility and subscribers.
+0x296ece0	c6::weather::Manager::IsValidDroughtTile	tests/weather.cpp selection	implemented	Resolved definition joins and coastal predicates.
+0x296ed60	c6::weather::Manager::ChooseDroughtStartPlot	tests/weather.cpp selection	implemented	Resolved definition joins and coastal predicates.
+0x296eea0	c6::weather::Manager::GetDroughtName	tests/weather.cpp winds_and_names	implemented	Supplied wind, roster, map and name inputs.
+0x296f010	c6::weather::Manager::ComputeDroughtPlots	tests/weather.cpp droughts	implemented	Coastal predicates, damage, visibility and subscribers supplied.
+0x296f0e0	c6::weather::Manager::ApplyDroughtEffects	tests/weather.cpp droughts	implemented	Coastal predicates, damage, visibility and subscribers supplied.
+0x296f3c0	c6::weather::Manager::SendNotification(Drought)	tests/weather.cpp droughts	implemented	Coastal predicates, damage, visibility and subscribers supplied.
+0x296f7c0	c6::weather::Manager::IsValidOneOffTile	tests/weather.cpp selection	implemented	Resolved definition joins and coastal predicates.
+0x296f860	c6::weather::Manager::ChooseOneOffStartPlot	tests/weather.cpp selection	implemented	Resolved definition joins and coastal predicates.
+0x296f9c0	c6::weather::Manager::ComputeOneOffPlots	tests/weather.cpp one_offs	implemented	Individual damage and full builder side effects supplied.
+0x296fae0	c6::weather::Manager::GetOneOffName	tests/weather.cpp winds_and_names	implemented	Supplied wind, roster, map and name inputs.
+0x296faf0	c6::weather::Manager::ApplyOneOffEffects	tests/weather.cpp one_offs	implemented	Individual damage and full builder side effects supplied.
+0x2970410	c6::weather::Manager::SendNotification(OneOff)	tests/weather.cpp notifications	implemented	Supplied notification definitions, visibility and delivery. Excludes localization.
+0x2970a50	c6::weather::Manager::MoveActiveStorms	tests/weather.cpp storms	implemented	Supplied name selection, damage, visibility and subscribers.
+0x29710f0	c6::weather::Manager::GetNextStormPlot	tests/weather.cpp winds_and_names	implemented	Supplied wind, roster, map and name inputs.
+0x29712e0	c6::weather::Manager::ScoreStormPlot	tests/weather.cpp selection	implemented	Resolved definition joins and coastal predicates.
+0x29713c0	c6::weather::Manager::FindRequiredTilesAroundPlot	tests/weather.cpp footprints	implemented	-
+0x29718f0	c6::weather::Manager::IsFeatureValid	tests/weather.cpp selection	implemented	Resolved definition joins and coastal predicates.
+0x2971a50	c6::weather::Manager::GetStormNearestPlayer	tests/weather.cpp winds_and_names	implemented	Supplied wind, roster, map and name inputs.
+0x2971c10	c6::weather::Manager::CheckForEndingDroughts	tests/weather.cpp droughts	implemented	Coastal predicates, damage, visibility and subscribers supplied.
+0x2972030	c6::weather::Manager::ScoreDroughtPlot	tests/weather.cpp selection	implemented	Resolved definition joins and coastal predicates.
+0x2972170	c6::weather::Manager::ScoreOneOffPlot	tests/weather.cpp selection	implemented	Resolved definition joins and coastal predicates.
+0x29722a0	c6::weather::Manager::ContinueEvents	tests/weather.cpp continuation	implemented	Initialized managers, roster, definitions and supplied effects.
+0x2972300	c6::weather::Manager::DoActiveOneOffs	tests/weather.cpp one_offs	implemented	Individual damage and full builder side effects supplied.
+0x29724d0	c6::weather::Manager::SendNotifications	tests/weather.cpp notifications	implemented	Supplied notification definitions, visibility and delivery. Excludes localization.
+0x2973f90	c6::weather::Storm::GetTurnEndPlot	tests/weather.cpp footprints	implemented	-
+0x2974040	c6::weather::Drought::GetTurnEndPlot	tests/weather.cpp droughts	implemented	Coastal predicates, damage, visibility and subscribers supplied.
+0x2a44760	c6::weather::Manager::GetPlotLatitude	tests/weather.cpp winds_and_names	implemented	Supplied wind, roster, map and name inputs.
+0x2dd39d0	c6::random_events::Manager::RemovePlotYield	tests/weather.cpp yield_drops	implemented	Supplied visibility and report delivery.
+0x2dd3c90	c6::random_events::Manager::ComputePlotYieldDrop	tests/weather.cpp yield_drops	implemented	Supplied visibility and report delivery.
+0x2dd3d50	c6::random_events::Manager::DropAllYields	tests/weather.cpp yield_drops	implemented	Supplied visibility and report delivery.

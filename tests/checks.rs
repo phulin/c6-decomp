@@ -67,6 +67,7 @@ cpp_checks!(unit_lifetime);
 cpp_checks!(purchase);
 cpp_checks!(climate);
 cpp_checks!(random_events);
+cpp_checks!(weather);
 cpp_checks!(research);
 cpp_checks!(production);
 cpp_checks!(training);

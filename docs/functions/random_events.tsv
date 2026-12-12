@@ -2,7 +2,7 @@ rva	implementation	test	status	limits
 0x2970890	c6::random_events::Manager::PopulateClimateEvents	tests/random_events.cpp weights	implemented	Initialized definitions and site histories.
 0x29709d0	c6::random_events::Manager::GetScaledWeightForMap	tests/random_events.cpp weights	implemented	Supplied standard map area.
 0x2a0e190	c6::random_events::Manager::CompilePossibleEvents	tests/random_events.cpp compilation, boundaries, sea_level	implemented	Accident population supplied.
-0x2a0fa00	c6::random_events::Manager::ApplyEvent	tests/random_events.cpp application, sea_level, flooding, eruptions	implemented	Non-sea climate triggers, accident triggers and type resolution supplied.
+0x2a0fa00	c6::random_events::Manager::ApplyEvent	tests/random_events.cpp application, sea_level, flooding, eruptions	implemented	Type resolution supplied. Weather and reactor managers or external handlers.
 0x2a11fe0	c6::random_events::Manager::GetFrequency	tests/random_events.cpp eligibility	implemented	Resolved setting joins and optional type lookup.
 0x2a12090	c6::random_events::Manager::IsEventAllowed	tests/random_events.cpp eligibility	implemented	Supplied local player, allowance and multiplayer flag.
 0x2a12120	c6::random_events::Manager::GetCurrentTurnEventAtPlot	tests/random_events.cpp application	implemented	-

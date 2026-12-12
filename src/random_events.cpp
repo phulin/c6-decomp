@@ -1,6 +1,7 @@
 #include "c6/random_events.hpp"
 #include "c6/fallout.hpp"
 #include "c6/production.hpp"
+#include "c6/weather.hpp"
 
 #include <algorithm>
 #include <limits>
@@ -27,10 +28,16 @@ Id index(const std::function<Id(Id)>& lookup, Id key) {
     return lookup ? lookup(key) : key;
 }
 
-const Definition* find_event(const Manager& manager, Id type) {
+} // namespace
+
+using namespace detail;
+
+const Definition* detail::find_event(const Manager& manager, Id type) {
     const auto row = std::ranges::find(manager.definitions, type, &Definition::type);
     return row == manager.definitions.end() ? nullptr : &*row;
 }
+
+namespace {
 
 void push_weight(EventChoices& out, Id weight) {
     out.weights.push_back({static_cast<Id>(out.events.size() - 1), weight});
@@ -228,27 +235,27 @@ void Manager::CompilePossibleEvents(world::RandomEvents& world, Id setting, Id t
     }
 }
 
-namespace {
-
-void accumulate(Damage& out, const Damage& incoming) {
+void detail::accumulate(Damage& out, const Damage& incoming) {
     out.tiles = add(out.tiles, incoming.tiles);
     out.population = add(out.population, incoming.population);
     out.units = add(out.units, incoming.units);
 }
 
-void finish_damage(const Manager& manager, Id type, const DamageByPlayer& damage, Damage& out) {
+void detail::finish_damage(const Manager& manager, Id type, const DamageByPlayer& damage, Damage& out) {
     if (manager.effects.damage_signal) manager.effects.damage_signal(type, damage);
     for (Id player : manager.alive_players) {
         if (auto it = damage.find(player); it != damage.end()) accumulate(out, it->second);
     }
 }
 
-void roll_damage(const Manager& manager, Id rule, Id percent, Id plot,
-                 DamageByPlayer& damage, Random& gameplay) {
+void detail::roll_damage(const Manager& manager, Id rule, Id percent, Id plot,
+                         DamageByPlayer& damage, Random& gameplay) {
     if (percent <= gameplay.Get(100)) return;
     if (!manager.effects.deal_damage) throw std::logic_error("missing event damage handler");
     manager.effects.deal_damage(rule, plot, damage, gameplay);
 }
+
+namespace {
 
 void record_site(const Manager& manager, const PossibleEvent& event, HistoricalEvent& record,
                  Id plot, const Damage& damage, Id fertility) {
@@ -259,10 +266,14 @@ void record_site(const Manager& manager, const PossibleEvent& event, HistoricalE
     if (manager.effects.site_name) record.name = manager.effects.site_name(event);
 }
 
-plot_yield::Rules& map_rules(const Manager& manager) {
+} // namespace
+
+plot_yield::Rules& detail::map_rules(const Manager& manager) {
     if (!manager.climate.map) throw std::logic_error("event requires a map");
     return *manager.climate.map;
 }
+
+namespace {
 
 void erupt_adjacent(Manager& manager, const Definition& row, PlotCoord origin,
                     DamageByPlayer& damage, Random& gameplay) {
@@ -394,6 +405,44 @@ void Manager::AddPlotYield(Id plot, Id yield, Id amount) {
     auto& values = valid ? data.changes.try_emplace(plot, data.fallback).first->second : data.fallback;
     if (values.size() < rules.defs.yields.size()) values.resize(rules.defs.yields.size());
     values[yield] = add(values[yield], amount);
+}
+
+// Linux XP2 RVA 0x2dd39d0
+void Manager::RemovePlotYield(Id plot, Id yield, Id amount) {
+    auto& rules = map_rules(*this);
+    if (yield < 0 || yield >= std::ssize(rules.defs.yields))
+        throw std::out_of_range("event yield index");
+    const bool valid = rules.map.GetPlot(plot) != nullptr;
+    if (amount > 0 && valid && effects.visible && effects.visible(plot) && effects.report_yield)
+        effects.report_yield(plot, yield, -amount);
+    auto& data = rules.features;
+    auto& values = valid ? data.changes.try_emplace(plot, data.fallback).first->second : data.fallback;
+    if (values.size() < rules.defs.yields.size()) values.resize(rules.defs.yields.size());
+    values[yield] = static_cast<Id>(static_cast<Hash>(values[yield]) - amount);
+}
+
+// Linux XP2 RVA 0x2dd3c90
+Id Manager::ComputePlotYieldDrop(Id plot, Id yield, Id chance, Random& gameplay) const {
+    const auto& rules = map_rules(*this);
+    if (chance <= 0 || !rules.map.GetPlot(plot)) return 0;
+    const auto amount = rules.features.GetPlotYield(plot, yield);
+    if (amount <= 0) return 0;
+    const auto scaled = multiply(amount, std::min(chance, 100));
+    return scaled / 100 + (scaled % 100 > gameplay.Get(100));
+}
+
+// Linux XP2 RVA 0x2dd3d50
+Id Manager::DropAllYields(Id plot, Id chance, Random& gameplay) {
+    Id total = 0;
+    const auto& yields = map_rules(*this).defs.yields;
+    for (Id yield = 0; yield < std::ssize(yields); ++yield) {
+        const Id drop = ComputePlotYieldDrop(plot, yield, chance, gameplay);
+        if (drop > 0) {
+            RemovePlotYield(plot, yield, drop);
+            total = add(total, drop);
+        }
+    }
+    return total;
 }
 
 // Linux XP2 RVA 0x2de8410
@@ -601,12 +650,14 @@ void Manager::ApplyEvent(world::RandomEvents& world, const PossibleEvent& select
         TriggerRiverEvent(event, record, gameplay);
         break;
     case climate::sea_level:
-        if (!climate.TriggerEvent(event)) throw std::logic_error("missing sea level definition");
+        if (weather) weather->TriggerEvent(event, record, gameplay);
+        else if (!climate.TriggerEvent(event)) throw std::logic_error("missing sea level definition");
         break;
     case storm: case drought: case fire:
     case meteor_shower: case solar_flare: case comet_strike: case one_off:
-        if (!trigger_climate) throw std::logic_error("missing climate trigger handler");
-        trigger_climate(event, record, gameplay);
+        if (weather) weather->TriggerEvent(event, record, gameplay);
+        else if (trigger_climate) trigger_climate(event, record, gameplay);
+        else throw std::logic_error("missing climate trigger handler");
         record.end_turn = add(record.start_turn, row->effect_operator == drought
             ? AdjustWholeForGameSpeed(economic, row->duration) : row->duration);
         break;
