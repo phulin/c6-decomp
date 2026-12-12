@@ -103,8 +103,8 @@ int32_t Map::GetPlotDistance(
     int32_t /*height*/, bool wrap_x, bool /*wrap_y*/) {
     const auto q1 = subtract(x1, row_offset(y1));
     const auto q2 = subtract(x2, row_offset(y2));
-    const auto dq = subtract(q1, q2);
-    const auto dr = subtract(y1, y2);
+    const auto dq = subtract(q2, q1);
+    const auto dr = subtract(y2, y1);
     const auto distance = Hexspace::Distance(dq, dr);
     if (!wrap_x) {
         return distance;

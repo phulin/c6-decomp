@@ -48,10 +48,16 @@ void distance() {
           "Vertical wrap and map height do not affect distance");
     check(Map::GetPlotDistance(1073741823, smallest, 0, 0, 0, 0, false, false) == 0,
           "The smallest row has the stock positive offset");
-    check(Map::GetPlotDistance(smallest, 1, 0, 0, 0, 0, false, false) == 1,
+    check(Map::GetPlotDistance(0, 0, smallest, 1, 0, 0, false, false) == 1,
           "Opposite-sign deltas compare wrapped absolute values as signed");
-    check(Map::GetPlotDistance(0, 0, smallest, 1, 0, 0, false, false) == smallest + 1,
+    check(Map::GetPlotDistance(smallest, 1, 0, 0, 0, 0, false, false) == smallest + 1,
           "Delta order is observable when the column delta is the smallest integer");
+    check(Map::GetPlotDistance(0, 0, 0, 1, smallest, 0, true, false) == 1,
+          "The stock wrapping calculation uses second minus first");
+    check(Map::GetPlotDistance(0, 1, 0, 0, smallest, 0, true, false) == smallest + 1,
+          "Reversing the endpoints can change the stock wrapped distance on overflow");
+    check(Map::GetPlotDistance(-2, -3, 0, 0, smallest, 0, true, false) == 3,
+          "The stock delta order applies to negative odd rows");
 }
 
 void adjacency() {
