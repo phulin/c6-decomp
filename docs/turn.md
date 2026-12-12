@@ -146,8 +146,17 @@ below follows the previous row synchronously.
 | Trade, Great People | `0x2c05960` and `0x2c05990` clear temporary routes in reverse order and signal once only if the old count was nonzero. A bound trade manager supplies live previews. Isolated fixtures use handles. `0x29cf480` marks the timeline initialized after its callback returns, checks guarantees with both IDs −1 and checks lapsed claims. |
 | Religion, quests | `0x2a160c0` resets the pantheon turn owner. Among living majors without a pantheon, skip the previous owner and keep the first highest signed Q8 balance, even if negative. If none qualifies, restore the previous owner if still without a pantheon. `0x26a7710` calls `0x26a7720`, which archives then erases state 2 and erases state 3 without archiving. |
 | Random events, fallout | `0x2a0f470` gates events on capability `0x72ce2afb` and the inclusive turn `game_start + RANDOM_EVENT_START_TURN - 1`. Continue existing climate events, check volcanoes, compile and log candidates, then choose if nonempty. Apply only a non-sentinel type. Send climate notifications even for an empty list. `0x29a8670` runs fallout before reactor updates. |
-| Relations, eras, emergency, Congress | The first three managers are supplied. `0x2c4a600` reads the era before awarding favor. Capability `0x7237dec9` enables favor and both counters even before the initial era. Once eligible, a special discussion takes precedence over a due regular session. Only a regular session resets its counter. Resolution starts disabled in every case. |
+| Relations, eras, emergency, Congress | Relations and emergency use callbacks. Bound game eras advance before Congress reads the era. `0x2c4a600` reads the era before awarding favor. Capability `0x7237dec9` enables favor and both counters even before the initial era. Once eligible, a special discussion takes precedence over a due regular session. Only a regular session resets its counter. Resolution starts disabled in every case. |
 | Economy, heroes | `0x26472b0` forwards to economic recalculation. The Heroes tail call at `0x2d7805f` completes the sequence. Both effects are supplied. |
+
+The [era manager](eras.md) updates the shared technology, civic and Great People era.
+The player reads the age and its starting turn during culture, then recalculates
+the personal era later in activation. The two era indices can differ.
+The synthetic `test_era_quest_trade` runs four world turns. It binds the
+[quest manager](quests.md) to the world's records and gameplay stream, subscribes
+it to the era and route-start signals, then checks the quest draw, Congress
+opening, rejection of an invalid route, one free envoy and next-turn archival.
+Supply the subscribers for other quest types and contacts.
 
 Congress uses the resolved turn segment indices and disabled flags. The
 setter at `0x2a55380` ignores index zero. The getter at `0x2a54f90` reads it
@@ -357,9 +366,10 @@ list the direct manager tests. The [scheduler](functions/units.tsv) and
 [round records](functions/world.tsv) cover the enclosing calls.
 
 A bound manager handles begin, activation, active updates, deactivation and
-end for its own slot. Other slots keep their original callbacks. Completion
-decisions, automation, blockers, inactive AI and the city overflow hook
-still go through `TurnEffects`. Keep the manager's civilization level
+end for its own slot. Other slots keep their original callbacks. The [AI controller](npc.md) handles
+active and inactive processing when bound. Other AI calls use the host.
+Completion decisions, automation and the city overflow hook can use
+`TurnEffects` callbacks. Keep the manager's civilization level
 consistent with the roster. The owner supplies the live human flag.
 The callback `deactivate_ai_control` denotes `DoTurnDeactivate(true)`.
 

@@ -1,6 +1,8 @@
 #include "c6/turn.hpp"
 #include "c6/npc.hpp"
 #include "c6/quests.hpp"
+#include "c6/eras.hpp"
+#include "c6/policies.hpp"
 #include "c6/deals.hpp"
 #include "c6/diplomacy.hpp"
 #include "c6/congress.hpp"
@@ -179,6 +181,23 @@ void PlayerTurnManager::DoTurnActivate(bool first) {
                     if (gp) u.culture_turn.yield.great_people_percent_q8 =
                         gp->points.GetYieldModifierFromEarnedGreatPeople(gp->types.culture);
                     u.culture_turn.turn = u.turn;
+                    if (player_eras) {
+                        auto& input = u.culture_turn;
+                        input.era_start_turn = player_eras->world.GetCurrentEraStartTurn();
+                        input.dark = player_eras->HasDarkAge();
+                        input.golden = player_eras->HasGoldenAge();
+                        if (input.context) {
+                            auto context = *input.context;
+                            context.turn = u.turn;
+                            context.dark = input.dark;
+                            context.golden = input.golden;
+                            context.player_game_era = player_eras->GetGameEra();
+                            auto live = input;
+                            live.context = &context;
+                            u.culture.DoCulture(u.civic_rules, live);
+                            break;
+                        }
+                    }
                     u.culture.DoCulture(u.civic_rules, u.culture_turn);
                     break;
                 case religion:
@@ -252,7 +271,8 @@ void PlayerTurnManager::DoTurnActivate(bool first) {
                 }
             }
         }
-        effects.Run(eras);
+        if (player_eras) player_eras->DoTurnActivate();
+        else effects.Run(eras);
         effects.Run(forced_unit_rebase);
         if (improvements) improvements->ExecuteImprovementCaptures();
         else effects.Run(improvement_captures);
@@ -1040,6 +1060,7 @@ void WorldTurnManager::BaseDoBeginTurn() noexcept {}
 // Linux XP2 RVA 0x2d77fa0
 void WorldTurnManager::DoBeginTurn(std::int32_t turn) {
     using enum world::Step;
+    if (quest_manager) quest_manager->turn = turn;
     MapDoTurn();
     effects.Run(climate);
     if (trade) trade->turn = turn;
@@ -1051,7 +1072,10 @@ void WorldTurnManager::DoBeginTurn(std::int32_t turn) {
     random_events.DoTurn(turn, gameplay, effects);
     FalloutDoTurn();
     effects.Run(diplomatic_relations);
-    effects.Run(eras);
+    if (game_eras) {
+        game_eras->DoTurn(turn);
+        congress.era = game_eras->GetCurrentEra();
+    } else effects.Run(eras);
     effects.Run(emergency);
     if (auto* session = congress.manager) {
         session->current_turn = turn;

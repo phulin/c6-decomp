@@ -1,6 +1,7 @@
 #include "c6/turn.hpp"
 #include "c6/npc.hpp"
 #include "c6/quests.hpp"
+#include "c6/eras.hpp"
 
 #include "c6/game.hpp"
 #include "c6/deals.hpp"
@@ -1439,6 +1440,114 @@ void test_ai_scheduler() {
     check(!f.GetAccumulatedTurnTime() && f.ai_turns == 2, "count survives time reset");
 }
 
+struct EraHost : c6::initialization::Effects, c6::influence::EnvoyEffects {
+    Id received = 0;
+    std::vector<Id> eras;
+    void Run(c6::initialization::Step step, Id player, Id arg) override {
+        if (step == c6::initialization::Step::player_era_signal && !player) eras.push_back(arg);
+    }
+    bool AIActive() const override { return false; }
+    unsigned ComponentCount() const override { return 0; }
+    Id EngineLocalPlayer() const override { return -1; }
+    Id HistoricalAgenda(Id) const override { return -1; }
+    void SelectRandomAgendas(const c6::initialization::RandomAgenda&, Id) override {}
+    c6::initialization::Script ResolveScriptPath() override { return c6::initialization::Script::missing; }
+    bool GenerateRandomMap() override { return false; }
+    bool AssignStartingPositions() override { return false; }
+    void ReportError(c6::initialization::Error, unsigned) override {}
+    Id GetSuzerain(Id) const override { return -1; }
+    Id GetTokensReceived(Id, Id) const override { return received; }
+    Id GetVirtualTokensReceived(Id, Id) const override { return 0; }
+    Id GetCurrentGovernment(Id) const override { return -1; }
+    bool HasAnyRoute(Id, Id) const override { return false; }
+    Id GetReligionInMajorityOfCities(Id) const override { return -1; }
+    void ChangeTokensReceived(Id to, Id from, Id delta) override {
+        check(to == 1 && from == 0, "quest envoy recipient");
+        received += delta;
+    }
+    void LogTokenGiven(Id, Id, bool) override {}
+};
+
+void test_era_quest_trade() {
+    using namespace c6;
+    World w;
+    auto& m = w.manager;
+    EraHost effects;
+    initialization::Configuration config;
+    config.start_era = 0x3000;
+    config.eras = {{0x3000, 0}, {0x4000, 1}};
+    config.start_eras = {{0x3000, -4000}};
+    config.turn_from_date = [](auto...) { return 1; };
+    initialization::Initializer game{config, w.f.state, m.gameplay, w.f.game.map, effects};
+    game.lists.majors = {0};
+    great_people::GreatPeople people;
+    people.eras = {{0,0}, {1,0}};
+    research::GameTechs science;
+    civics::GameCulture culture;
+    score::Eras scores;
+    eras::GameEras ages{game, people, science, culture, scores};
+    ages.durations = {{2,2}, {2,2}};
+    ages.rules.countdown = 1;
+    ages.Reset();
+    m.game_eras = &ages;
+    m.congress.enabled = true;
+    m.congress.initial_era = 1;
+    m.congress.turns_between_sessions = 1;
+    m.congress.segments = {{{world::Congress::regular, 1}}, {false, true}};
+    m.DoBeginTurn(1);
+    check(m.congress.era == 0 && m.congress.segments.disabled[1] &&
+          std::ranges::find(w.f.trace, "eras") == w.f.trace.end(), "initial era before Congress");
+    scores.ChangeEraScore(0, 35, 0);
+    influence::PlayerInfluence influence;
+    influence::Player major{0, true, influence::CivilizationLevel{true, false}};
+    influence::Player minor{1, true, influence::CivilizationLevel{false, true}};
+    quests::Manager missions{m.quests, m.gameplay, effects};
+    m.quest_manager = &missions;
+    missions.players[0].quests.Initialize(major, true);
+    missions.players[1].quests.Initialize(minor, true);
+    missions.players[0].influence = &influence;
+    missions.players[0].met.set(1);
+    missions.players[1].met.set(0);
+    missions.ever_alive = {1, 0};
+    missions.Initialize({quests::Kind::trade_route});
+    ages.effects.era_changed = [&](Id previous, Id next) {
+        check(previous == 0 && next == 1 && missions.era_signal == quests::EraSignal::game &&
+              ages.HasGoldenAge(0), "ages calculated before quest signal");
+        missions.OnGameEraChanged(previous, next);
+    };
+    m.DoBeginTurn(2);
+    check(ages.countdown == 0 && m.quests.current.empty(), "countdown should postpone quests");
+    m.DoBeginTurn(3);
+    check(m.congress.era == 1 && !m.congress.segments.disabled[1] &&
+          culture.current_era == 1 && science.current_era == 1 && m.gameplay.calls == 1 &&
+          m.quests.current.size() == 1 && m.quests.current[0].started == 3,
+          "single era change shares gameplay stream and opens Congress");
+    Map map{8, 6, false, false};
+    trade::Manager routes{map};
+    m.trade = &routes;
+    routes.turn = 3;
+    trade::CityID from{0,1}, to{1,2};
+    routes.cities = {{from,0}, {to,2}};
+    routes.players[0].capacity = 1;
+    routes.players[0].met.insert(1);
+    routes.players[0].revealed = {0,2};
+    routes.players[1].met.insert(0);
+    routes.effects.has_new_path = [](auto,auto) { return true; };
+    routes.effects.find_path = [](auto,auto) { return trade::Path{0,1,2}; };
+    routes.effects.started = [&](const trade::Route& r) {
+        missions.OnTradeRouteStarted(r.origin.owner, r.destination.owner);
+    };
+    trade::Unit trader{{0,7},0};
+    check(!routes.StartRoute(trader, from, to, 4) && effects.received == 0 &&
+          routes.StartRoute(trader, from, to, -1) && effects.received == 1 &&
+          m.quests.current[0].completed == 3 && m.quests.completed.empty(),
+          "accepted trade route grants a free envoy before quest archival");
+    m.DoBeginTurn(4);
+    check(m.quests.current.empty() && m.quests.completed.size() == 1 &&
+          missions.turn == 4 && routes.turn == 4 && m.gameplay.calls == 1,
+          "next world turn archives the quest without another draw");
+}
+
 void test_managed_upkeep() {
     using namespace c6;
     using Kind = ResourceOwnership;
@@ -1512,8 +1621,6 @@ void test_managed_upkeep() {
     const int city_culture[] = {256};
     upkeep.turn = -1;
     upkeep.culture_turn.yield.cities_q8 = city_culture;
-    upkeep.culture_turn.era_start_turn = 17;
-    upkeep.culture_turn.golden = true;
     std::vector<civics::Report> culture_reports;
     upkeep.culture_turn.report = [&](auto report, int) { culture_reports.push_back(report); };
     upkeep.influence_context.owner = {0, true, influence::CivilizationLevel{true, false}};
@@ -1528,6 +1635,21 @@ void test_managed_upkeep() {
         void ReportTurn(TurnReport report) override { reports.push_back(report); }
     } f;
     f.state.turn = 17;
+    EraHost era_effects;
+    initialization::Configuration config;
+    config.eras = {{0x3000, 0}, {0x4000, 1}};
+    initialization::Initializer game{config, f.state, f.game.gameplay, f.game.map, era_effects};
+    great_people::GreatPeople people;
+    people.eras = {{0,0}, {1,0}};
+    score::Eras scores;
+    eras::GameEras ages{game, people, science, civics, scores};
+    ages.Reset();
+    ages.players[0].techs = &techs;
+    ages.players[0].culture = &culture;
+    ages.SetCurrentEra(1, 17);
+    ages.SetGoldenAge(0, true);
+    eras::PlayerEras era{ages, 0};
+    host.manager.player_eras = &era;
     diplomacy::Manager sessions;
     f.diplomacy = &sessions;
     diplomacy::PlayerDiplomacy relations{.player = 0, .manager = &sessions, .alive_majors = {0, 1}};
@@ -1552,6 +1674,9 @@ void test_managed_upkeep() {
     f.state.Update(f);
     f.state.Update(f);
     host.manager.DoTurnActivate(false);
+    check(era_effects.eras == std::vector{0} && era.GetEra() == 0 && era.GetGameEra() == 1 &&
+          upkeep.culture_turn.era_start_turn == 17 && upkeep.culture_turn.golden,
+          "culture receives live age and activation records personal and game era separately");
     check(delegate.reported_points == 2, "Congress reports whole victory points during activation");
     check(!relations.HasDenounced(1) && relations.GetWarWearinessFrom(1) == 5,
           "denouncement expires and war weariness falls once");
@@ -2545,6 +2670,7 @@ int main(int argc, char** argv) {
         test_unit_lifetime();
         test_unit_waking();
         test_ai_scheduler();
+        test_era_quest_trade();
         test_managed_upkeep();
         test_unit_and_trade_upkeep();
         test_barbarian_activation();

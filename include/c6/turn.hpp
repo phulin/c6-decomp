@@ -227,6 +227,8 @@ struct PlayerHeroes {
     static void DoTurn() noexcept;
 };
 
+namespace eras { struct PlayerEras; struct GameEras; }
+namespace quests { struct Manager; }
 struct AIControl;
 
 struct PlayerTurnManager {
@@ -239,6 +241,7 @@ struct PlayerTurnManager {
     UnitStart* unit_start = nullptr;
     PlayerCities* completion_cities = nullptr;
     ImprovementCapture* improvements = nullptr;
+    eras::PlayerEras* player_eras = nullptr;
     AIControl* ai_control = nullptr;
     Random* gameplay = nullptr; // Scheduler supplies the world stream when bound.
     Random& Gameplay() const;
@@ -455,6 +458,8 @@ struct WorldTurnManager {
     world::Congress congress{};
     great_people::GreatPeople* great_people = nullptr;
     trade::Manager* trade = nullptr;
+    eras::GameEras* game_eras = nullptr;
+    quests::Manager* quest_manager = nullptr;
 
     void MapDoTurn();
     std::uint32_t ClearTempRoutes();
