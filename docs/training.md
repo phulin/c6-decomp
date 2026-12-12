@@ -25,7 +25,9 @@ Omitting the binding keeps the existing creation and purchase callbacks.
   [district records](improvement_capture.md) grouped by valid player. Supply
   the same `ObjectPairing` used for rebase. Keep district keys, state and
   spans current across ownership, completion and capacity changes.
-* Bind city and game religion state for religious units. The extra promotion
+* Bind city and game religion state for religious units. Supply
+  `religion_hashes` in definition order to run the [unit religion](religious_units.md)
+  setter. Without this lookup, use resolved collection indices. The extra promotion
   count comes from the city. Supply the ordered prerequisite buildings for
   archaeologists, using −1 for unresolved references. Bind subscribers
   without invalidating the active objects, district traversal or definitions.

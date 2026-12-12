@@ -240,7 +240,8 @@ CityTraining::Unit* CityTraining::CreateUnit(const UnitTraining* source, const D
         pairing->AddChild(district->key, {static_cast<std::int16_t>(owner), 1, unit->id});
     }
     if (def.tracks_religion) {
-        moving.religion = religion; // Resolved collection index.
+        if (religion_hashes.empty()) moving.religion = religion;
+        else unit->religion.SetReligionType(moving, religion, religion_hashes);
         if (GetNumExtraPromotions() > 0) ChangeStoredPromotions(*unit, GetNumExtraPromotions());
     }
     if (unit_type.archaeologist) {

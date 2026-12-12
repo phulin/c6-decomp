@@ -45,6 +45,7 @@ struct CityTraining {
     std::function<void(const Unit&)> formation_signal{};
     std::function<void(Unit&, bool subscribe)> home_subscription{};
     std::function<void(Unit&, Hash city)> created{};
+    std::span<const Hash> religion_hashes{};
 
     [[nodiscard]] Id GetNumExtraPromotions() const noexcept;
     static void ChangeStoredPromotions(Unit&, Id delta) noexcept;
