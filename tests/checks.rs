@@ -67,6 +67,7 @@ cpp_checks!(climate);
 cpp_checks!(random_events);
 cpp_checks!(research);
 cpp_checks!(production);
+cpp_checks!(training);
 cpp_checks!(movement);
 cpp_checks!(improvement_capture);
 cpp_checks!(treasury);

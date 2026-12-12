@@ -26,7 +26,9 @@ can leave stock, population, money and event changes in place.
   strategic requirement and an XP2 row, unless waived. Saved progress
   gives no exemption here. Formation class 2 bypasses the currency ban.
   Placement and ban failure still allow an affordability query.
-* For ordinary nonstackable units supply the ordered residents of the
+* Bind [city unit creation](training.md) to read live residents and formation
+  classes, allocate the unit and finish its movement. Without this binding,
+  for ordinary nonstackable units supply the ordered residents of the
   placement layer and the pairwise blocking query. Religious units and
   applicable heroes try the last qualifying holy district. Combat units
   try matching military districts in order. Both can fall back to the
@@ -149,6 +151,6 @@ ordering and executed rejection cases are synthetic. See the native probe
 Faith, districts, failures after payment and modifier variants have
 synthetic tests only. Remaining limits include other currencies, wire
 decoding, diagnostics beyond the plot list, partial production
-eligibility and placement, governor effect application, unit creation,
-movement, climate and event subscribers. The host supplies those callees
+eligibility and placement, governor effect application, special unit
+initialization, climate and event subscribers. The host supplies those callees
 and the local base-handler completion event.

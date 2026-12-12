@@ -574,10 +574,9 @@ void StartingGrants::CreateFormation(StartingUnit& unit) {
     roster.UpdateAttributes(id, reports);
 }
 
-// Partial. New-game parameters only, without requested IDs, existing
-// formations, scratch players or originating cities.
+// Partial. No requested IDs, existing formations or scratch players.
 // Linux XP2 RVA 0x2ba4f30
-StartingUnit* StartingGrants::Create(Id owner, Hash hash) {
+StartingUnit* StartingGrants::Create(Id owner, Hash hash, Hash city) {
     const auto* def = FindUnitDefinition(hash);
     if (!def) return nullptr;
     auto& state = State(owner);
@@ -600,14 +599,14 @@ StartingUnit* StartingGrants::Create(Id owner, Hash hash) {
         roster.units.erase(id);
         unit = nullptr;
     }
-    Signal(GrantStep::game_unit, owner, unit);
+    Signal(GrantStep::game_unit, owner, unit, static_cast<Id>(city));
     Signal(GrantStep::player_unit, owner, unit);
     return unit;
 }
 
 // Linux XP2 RVA 0x26aefa0
-StartingUnit* StartingGrants::InitUnit(Id owner, PlotCoord location, Hash hash) {
-    auto* unit = Create(owner, hash);
+StartingUnit* StartingGrants::InitUnit(Id owner, PlotCoord location, Hash hash, Hash city) {
+    auto* unit = Create(owner, hash, city);
     if (unit && location.IsValid()) Set(*unit, location, true);
     return unit;
 }

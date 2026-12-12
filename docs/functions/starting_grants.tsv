@@ -4,7 +4,7 @@ rva	implementation	test	status	limits
 0x2429090	c6::initialization::StartingGrants::SetInvalidTerrain	tests/starting_grants.cpp test_placement	implemented	-
 0x26aeeb0	c6::initialization::StartingGrants::InitUnitByName	tests/starting_grants.cpp test_lookup	implemented	-
 0x26aef20	c6::initialization::StartingGrants::InitUnit(Id, Id, PlotCoord)	tests/starting_grants.cpp test_unit_creation	implemented	-
-0x26aefa0	c6::initialization::StartingGrants::InitUnit(Id, PlotCoord, Hash)	tests/starting_grants.cpp test_unit_creation	implemented	Initialization parameters reduced to type hash for starting grants.
+0x26aefa0	c6::initialization::StartingGrants::InitUnit(Id, PlotCoord, Hash, Hash)	tests/starting_grants.cpp test_unit_creation, tests/training.cpp CheckScout	implemented	Initialization parameters reduced to type hash and originating city ID.
 0x26af8c0	c6::initialization::StartingGrants::AreTheSameType	tests/starting_grants.cpp test_placement	implemented	Stock domain IDs and resolved formation class hashes.
 0x26afa40	c6::initialization::StartingGrants::AreSameFormationClass	tests/starting_grants.cpp test_placement	implemented	-
 0x2a4dd00	c6::initialization::UnitContainer::AddLayer	tests/starting_grants.cpp test_layers	implemented	-
@@ -27,7 +27,7 @@ rva	implementation	test	status	limits
 0x2b81bf0	c6::initialization::GrantPlayer::UpdateMaxMeleeStrengthTrained	tests/starting_grants.cpp test_boosts_and_balances	implemented	-
 0x2b81c10	c6::initialization::GrantPlayer::UpdateMaxRangedStrengthTrained	tests/starting_grants.cpp test_boosts_and_balances	implemented	-
 0x2b8c6b0	c6::initialization::StartingGrants::SetAllTechsByPreviousEra	tests/starting_grants.cpp test_previous	implemented	Cost updates and subscribers supplied.
-0x2ba4f30	c6::initialization::StartingGrants::Create	tests/starting_grants.cpp test_unit_creation	partial	Automatic IDs and default parameters. No scratch players, originating cities, requested IDs or existing formations.
+0x2ba4f30	c6::initialization::StartingGrants::Create	tests/starting_grants.cpp test_unit_creation	partial	Automatic IDs and default parameters. No scratch players, requested IDs or existing formations.
 0x2ba5590	c6::initialization::GrantPlayer::Find	tests/starting_grants.cpp test_lookup	implemented	Unit slot order.
 0x2ba6bf0	c6::initialization::GrantPlayer::ChangeAddOnDistrictFounding	tests/starting_grants.cpp test_upgrade	implemented	-
 0x2ba71d0	c6::initialization::StartingGrants::AssignBasePromotions	tests/starting_grants.cpp test_unit_creation	implemented	Promotion effects supplied.

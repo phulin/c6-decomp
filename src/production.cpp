@@ -924,7 +924,7 @@ bool CityBuildQueue::CheckIfDistrictFinished(const ProductionRules& rules, Build
         if (unit != -1 && (!work->religious_strength || !work->religious_strength(unit) ||
                            work->majority_religion != -1)) {
             if (work->create_unit) work->create_unit(unit);
-            else if (effects.units && effects.units->create_unit) effects.units->create_unit(unit, 0);
+            else if (effects.units) (void)effects.units->CreateAtCity(unit, 0, work, true);
         }
         const auto& def = work->player.definitions[index];
         if (def.one_per_river && work->remove_one_per_river) work->remove_one_per_river(index, plot);
@@ -2211,12 +2211,10 @@ bool CityBuildQueue::CheckIfUnitFinished(const ProductionRules& rules, BuildProg
             if (definition.formation_class && *definition.formation_class != 2) {
                 GrantCompletionYields(definition.cost, *training);
             }
-            if (training->create_unit) {
-                const auto id = training->create_unit(index, formation);
-                if (id && training->city) {
-                    if (training->game_signal) training->game_signal(*id);
-                    if (training->player_signal) training->player_signal(*id);
-                }
+            const auto id = training->CreateAtCity(index, formation, effects.districts);
+            if (id && training->city) {
+                if (training->game_signal) training->game_signal(*id);
+                if (training->player_signal) training->player_signal(*id);
             }
         }
         if (auto* city = training->city) {

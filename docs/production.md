@@ -242,7 +242,9 @@ for the unit catalog. The owner supplies the technology, civic, replacement
 and remaining legality queries. For a changed front, bind `rules_for` to
 resolve the new whole cost and type hash. Creation receives the unit type
 and formation at the bound city location and returns a unit ID or no result.
-The policy for an unbound queue remains arithmetic on prevalidated orders.
+Bind [city unit creation](training.md) to allocate the roster entry, formation
+and placement, update statistics and recompute the next cost. An unbound
+queue retains arithmetic on prevalidated orders.
 
 * `CanTrain` at `0x2851040` is partial. The modeled calls check
   delayed death, definition, major-only flag, technology, civic and minimum

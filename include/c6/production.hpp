@@ -163,6 +163,8 @@ struct TrainingDefinition {
     bool major_only = false;
     std::int32_t domain = -1, combat = 0;
     bool stackable = false, tracks_religion = false, move_after_purchase = false;
+    std::int32_t model = -1, parameter = 0;
+    std::span<const std::int32_t> prerequisite_buildings{}; // -1 for a missing reference
 };
 
 struct PlayerUnitProduction {
@@ -197,11 +199,14 @@ enum class UnitProductionEvent : std::uint32_t {
     front = 0x2842ce14, progress = 0x4d2a6519, finished = 0x3182bc8e
 };
 
+struct CityTraining;
+struct DistrictProduction;
+
 // Borrow the owner, city and catalog for as long as the queue is bound.
 // Creation is bound to the city's location. A failed creation returns no ID.
 struct UnitTraining {
     std::span<const TrainingDefinition> definitions;
-    const PlayerUnitProduction& player;
+    PlayerUnitProduction& player;
     City* city;
     bool major = true;
     PlayerResources* resources = nullptr;
@@ -227,6 +232,11 @@ struct UnitTraining {
 
     bool production_yield_banned = false;
     std::function<void()> report_production_ban{};
+
+    // A live binding replaces create_unit and also handles purchase occupancy and movement.
+    CityTraining* creation = nullptr;
+    [[nodiscard]] std::optional<std::uint32_t> CreateAtCity(std::int32_t unit, std::int32_t formation,
+        const DistrictProduction* districts, bool use_replacement = false) const;
 
     [[nodiscard]] std::int32_t GetPopulationUnitCreated(std::int32_t index) const noexcept;
     [[nodiscard]] bool HasPrerequisites(const TrainingDefinition& definition) const;
@@ -330,6 +340,7 @@ struct ZoningDefinition {
     float max_per_player = -1;
     std::span<const std::int32_t> exclusive{};
     bool allows_holy_city = false;
+    std::string military_domain{};
 };
 
 struct DistrictCreationUnit {
@@ -364,7 +375,8 @@ struct DistrictWork {
     std::int32_t plot;
     std::int32_t cost = 0;
     TurnDistrict* combat = nullptr;
-    std::int32_t military_domain = -1;
+    std::int32_t military_domain = -1; // Pre-resolved fallback when no name is supplied.
+    [[nodiscard]] std::int32_t GetMilitaryDomain(const ZoningDefinition* definition) const;
     [[nodiscard]] std::int32_t GetCost() const noexcept;
     void SetCost(std::int32_t amount) noexcept;
 };
@@ -413,6 +425,7 @@ struct DistrictProduction {
     std::function<bool(std::int32_t plot)> flooded{}, blocked_location{};
     std::function<bool(std::int32_t district)> district_occupied{};
     std::function<bool()> population_allows_district{}, meets_population_threshold{};
+    [[nodiscard]] bool HasDistrictOfMilitaryDomain(std::int32_t domain) const;
     [[nodiscard]] bool IsPillaged(const DistrictWork* district) const noexcept;
     [[nodiscard]] bool AreAllPillaged(std::int32_t index) const;
     [[nodiscard]] bool IsContaminated(std::int32_t index) const;

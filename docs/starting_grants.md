@@ -33,7 +33,8 @@ the original synchronous setup callbacks remain available.
   The host can change revealed plots synchronously in the sight callback.
   `occupants` and `layer_zero_counts` track actual unit membership and
   surface counts. Seed both consistently for externally placed units.
-* `dispatch` passes a civic ID, promotion, previous plot index or diplomatic
+* `dispatch` passes a civic ID, promotion, previous plot index, originating
+  city ID for [trained units](training.md) or diplomatic
   points delta in its final argument. Unit creation signals run after the
   formation is restored and before placement. Sight, improvement and entry
   callbacks run on each placement. The extra starting-unit signal observes

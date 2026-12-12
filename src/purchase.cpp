@@ -4,6 +4,7 @@
 #include "c6/found_city.hpp"
 #include "c6/governors.hpp"
 #include "c6/plot_yield.hpp"
+#include "c6/training.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -367,7 +368,15 @@ bool CityPurchase::GetCanFaithPurchaseDistricts(const governors::Instance& gover
 // Linux XP2 RVA 0x2888e90
 bool CityPurchase::CanPlaceAtLocation(Int unit, Int plot) const {
     const auto* units = queue.effects.units;
-    if (!units || !Valid(units->definitions, unit) || plot < 0 || !units_at) return false;
+    if (!units || !Valid(units->definitions, unit) || plot < 0) return false;
+    if (const auto* live = units->creation) {
+        const auto* tile = live->grants.game.map->GetPlot(plot);
+        if (!tile || (units->definitions[unit].domain == 0 &&
+            tile->location == live->center &&
+            !live->CanBuildUnitsOfDomain(queue.effects.districts, 0, center_allows_domain_zero))) return false;
+        return !live->Blocked(unit, tile->location, true);
+    }
+    if (!units_at) return false;
     const auto residents = units_at(plot, unit);
     if (units->definitions[unit].domain == 0 && plot == center && !center_allows_domain_zero) return false;
     for (const auto resident : residents) {
@@ -382,7 +391,8 @@ bool CityPurchase::CanPlaceUnit(Int unit) const {
     if (!units || !Valid(units->definitions, unit)) return false;
     const auto& def = units->definitions[unit];
     if (def.stackable) return true;
-    const bool holy = def.tracks_religion || (hero_at_holy_site && hero_at_holy_site(unit));
+    const auto& hero = units->creation ? units->creation->hero_at_holy_site : hero_at_holy_site;
+    const bool holy = def.tracks_religion || (hero && hero(unit));
     const auto* work = queue.effects.districts;
     if (work && (holy || def.combat > 0)) {
         Int holy_site = -1;
@@ -393,13 +403,15 @@ bool CityPurchase::CanPlaceUnit(Int unit) const {
             if (holy) {
                 // The religious branch keeps the last eligible location.
                 if (work->player.definitions[type].allows_holy_city) holy_site = district->plot;
-            } else if (district->military_domain == def.domain && CanPlaceAtLocation(unit, district->plot)) {
+            } else if (district->GetMilitaryDomain(&work->player.definitions[type]) == def.domain &&
+                       CanPlaceAtLocation(unit, district->plot)) {
                 return true;
             }
         }
         if (holy_site >= 0 && CanPlaceAtLocation(unit, holy_site)) return true;
     }
-    return CanPlaceAtLocation(unit, center);
+    return CanPlaceAtLocation(unit, units->creation
+        ? units->creation->grants.game.map->GetPlotIndex(units->creation->center) : center);
 }
 
 // Partial. Decoded purchases with only the plot list diagnostic.
@@ -481,9 +493,13 @@ bool CityPurchase::StartXP1(const PurchaseRequest& request) const {
             const auto count = std::min(*def.population_cost, Subtract(training->city->GetPopulation(), 1));
             training->city->ChangePopulation(Subtract(0, count), training->population_effects);
         }
-        const auto id = training->create_unit ? training->create_unit(index, node.formation) : std::nullopt;
+        const auto id = training->CreateAtCity(index, node.formation, queue.effects.districts);
         if (id) {
-            if (!def.move_after_purchase && finish_moves) finish_moves(*id);
+            if (!def.move_after_purchase) {
+                if (auto* live = training->creation) {
+                    live->grants.State(live->owner).movement.FinishUnitMoves(*id, live->grants.reports);
+                } else if (finish_moves) finish_moves(*id);
+            }
             if (report) report(node.item);
             created = true;
         }

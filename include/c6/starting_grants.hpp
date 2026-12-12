@@ -51,6 +51,9 @@ struct StartingUnit {
     Id layer = -1, military_formation = -1;
     Id sight = 0, range = 0, build_charges = 0, park_charges = 0;
     Id disaster_charges = 0, action_charges = 0, citizen_name = -1;
+    Id stored_promotions = 0, home_building = -1;
+    Hash home_city = none;
+    bool levied = false;
     bool zoc = false;
     std::set<Id> promotions{};
     skip_turn::Operations operations{};
@@ -176,7 +179,7 @@ struct StartingGrants {
     std::function<PlacementPlot(const StartingUnit&, const Map::Plot&)> plot{};
     std::function<PlotCoord(PlotCoord, Id, Id)> closest_water{};
     // Arguments are step, player, unit (when applicable), and step-specific
-    // civic, promotion, previous plot or points delta. No invalidation of active traversals.
+    // civic, promotion, previous plot, originating city ID or points delta. No invalidation of active traversals.
     std::function<void(GrantStep, Id, StartingUnit*, Id)> dispatch{};
 
     GrantPlayer& State(Id owner);
@@ -207,8 +210,8 @@ struct StartingGrants {
     void AssignBasePromotions(StartingUnit*);
     bool InitializeUnit(StartingUnit&);
     void CreateFormation(StartingUnit&);
-    StartingUnit* Create(Id owner, Hash hash);
-    StartingUnit* InitUnit(Id owner, PlotCoord location, Hash hash);
+    StartingUnit* Create(Id owner, Hash hash, Hash city = none);
+    StartingUnit* InitUnit(Id owner, PlotCoord location, Hash hash, Hash city = none);
     StartingUnit* InitUnit(Id owner, Id type, PlotCoord location);
     StartingUnit* InitUnitByName(Id owner, const char* name, PlotCoord location);
     void InitializeStartingState(Id owner);
