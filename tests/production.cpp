@@ -1,4 +1,6 @@
 #include "c6/production.hpp"
+#include "c6/city_yield.hpp"
+#include "c6/turn.hpp"
 #include "c6/blocking.hpp"
 
 #include <array>
@@ -991,6 +993,562 @@ void CheckRecordedGranary() {
         && stats.GetNumBuildingsBuilt(3) == 1, "Granary building and global count");
 }
 
+namespace py = c6::plot_yield;
+
+struct DistrictFixture {
+    CityBuildQueue q = Queue();
+    c6::Map map{44, 26, true, false};
+    py::Definitions defs{{0, 1, 2, 3, 4, 5}};
+    py::Rules world{map, defs};
+    std::array<c6::ZoningDefinition, 3> types{};
+    c6::PlayerDistrictProduction player{types, {10, 12, 63}};
+    py::DistrictState state{0};
+    c6::DistrictWork instance{state, 503};
+    c6::DistrictProduction work{player, world, {&instance}, 502, 25};
+
+    DistrictFixture() {
+        types[0] = {.type = "fixture", .hash = 123, .cost = 10};
+        q.effects.districts = &work;
+        q.entries = {{district, 0, 503}};
+        q.district_multipliers_q8.assign(3, 256);
+        q.zoning_plots.assign(3, -1);
+    }
+};
+
+void CheckProductionCosts() {
+    c6::ProductionCosts costs{.tech_percent = 50, .civic_percent = 25,
+                              .game_escalation = 200, .era_chronology = 3};
+    Check(costs.ComputeCostEscalation(-1, 5, 7, 3) == 5 &&
+          costs.ComputeCostEscalation(0, 5, 7, 3) == 26 &&
+          costs.ComputeCostEscalation(6, 5, 7, 3) == 26 &&
+          costs.ComputeCostEscalation(7, 5, 7, 3) == 19 &&
+          costs.ComputeCostEscalation(8, 5, 7, 3) == 26, "linear and era costs");
+    Check(costs.ComputeCostEscalation(1, 19, 150, 53) == 23 &&
+          costs.ComputeCostEscalation(1, 1 << 30, 4, 100) == (1 << 30), "32-bit percent interpolation");
+    Check(costs.ComputeCostEscalation(2, 10, 100, 0) == 10 &&
+          costs.ComputeCostEscalation(2, 10, 100, 1) == 40 &&
+          costs.ComputeCostEscalation(3, 10, 100, 0) == 15 &&
+          costs.ComputeCostEscalation(4, 10, 100, 100) == 40 &&
+          costs.ComputeCostEscalation(5, 10, 30, 1) == 10, "staged exponential and discount escalation");
+
+    DistrictFixture f;
+    auto& player = f.player;
+    auto& def = f.types[0];
+    player.scaling = costs;
+    player.district_count = [](int) { return 1; };
+    player.average_constructable_q8 = [] { return 384; };
+    def.model = 5;
+    def.parameter = 30;
+    Check(player.RecomputeCost(0) == 10 && player.GetCost(0) == 10, "district below average");
+    player.average_constructable_q8 = [] { return 256; };
+    Check(player.RecomputeCost(0) == 15, "equal average gets no discount");
+    def.model = 4;
+    def.parameter = 100;
+    player.district_count = [](int) { return 2; };
+    Check(player.RecomputeCost(0) == 40, "above-average exponential model");
+    def.model = 1;
+    def.parameter = 200;
+    player.scaling.economic = c6::Economic{150};
+    player.era_rate = 10;
+    Check(player.RecomputeCost(0) == 19, "whole speed adjustment before Q8 era rate");
+    player.era_rate = 120;
+    Check(player.RecomputeCost(0) == 1, "district cost lower bound");
+
+    auto& q = f.q;
+    f.work.builder_cost = [] { return 51; };
+    f.work.has_feature_removal = [](int feature) { return feature == 2; };
+    Check(f.work.GetDistrict(0) == &f.instance && !f.work.GetDistrict(1) &&
+          q.GetDistrictProductionCost(0, 1) == 26 && q.GetDistrictProductionCost(0, 2) == 1 &&
+          q.GetDistrictProductionCost(1) == 12 && q.GetDistrictProductionCost(4) == -1,
+          "nonpositive instance cost falls back to player and optional half builder");
+    q.SetDistrictPercentComplete(0, 100);
+    q.SetDistrictPercentComplete(1, 50);
+    Check(!q.districts_q8[0] && q.districts_q8[1] == 1536, "percent setter accepts a zero instance cost");
+    f.instance.SetCost(31);
+    q.SetDistrictPercentComplete(0, 50);
+    Check(f.instance.GetCost() == 31 && q.GetDistrictProductionCost(0, 1) == 31 &&
+          q.districts_q8[0] == 15 * 256, "positive locked district cost overrides feature surcharge");
+    const c6::DistrictCreationUnit units[]{{1, 2}, {0, 5}, {0, 6}};
+    player.creation_units = units;
+    Check(player.GetDistrictCreationUnit(0) == 5 && player.GetDistrictCreationUnit(2) == -1,
+          "first matching creation unit");
+}
+
+void CheckDistrictProgress() {
+    DistrictFixture f;
+    auto& q = f.q;
+    auto& work = f.work;
+    Check(q.Front()->GetDistrictType() == 0 && q.Front()->GetProjectType() == -1 &&
+          !q.HasDistrictBeenPlaced(-1), "district node and invalid zoning");
+    q.SetZoningPlot(0, 65536 + 503);
+    q.SetZoningPlot(4, 24);
+    Check(q.GetZoningPlot(0) == 503 && q.GetZoningPlot(4) == -1 && q.HasDistrictBeenPlaced(0) &&
+          q.GetDistrictConstructionPlot(0) == 503 && q.GetDistrictConstructionPlot(-1) == -1,
+          "signed short zoning location");
+    work.river_q8 = 384;
+    work.adjacent_city_river_q8 = 320;
+    work.river_crossing = [&](int d) { return d == f.map.GetDirectionToPlot(502, 503); };
+    work.feature_multipliers_q8 = {384, 128};
+    f.world.plots[503].river = true;
+    f.world.plots[502].feature = f.world.plots[504].feature = 0;
+    f.world.plots[503].feature = 1;
+    q.district_multipliers_q8[0] = 320;
+    Check(q.IsZoningPlotRiver(0) && !q.IsZoningPlotRiver(-1) &&
+          q.GetDistrictProductionMultiplier(0) == 320 &&
+          q.IsZoningPlotValidAdjacentNaturalWonder(0) == 576 &&
+          q.IsZoningPlotValidAdjacentNaturalWonder(1) == 256 &&
+          q.IsZoningPlotValidAdjacentNaturalWonder(4) == 0, "feature multipliers stack above one");
+    Check(q.GetAdjacentCityRiverDistrictProductionMultiplier() == 320 &&
+          q.GetAdjacentCityRiverDistrictProductionMultiplierCalculated(1, 503) == 320 &&
+          q.GetAdjacentCityRiverDistrictProductionMultiplierCalculated(1, 504) == 256,
+          "city crossing uses fallback only for missing zoned plot");
+    Check(q.GetTurnsLeft({}, 256) == 2, "bound estimate uses cost, plot and district multiplier");
+    c6::ProgressUpdateParameters update;
+    update.amount_q8 = 256;
+    update.multiplier_q8 = 128;
+    std::vector<int> log;
+    work.occupied_by_enemy = [](int plot, bool check) { return plot == 503 && check; };
+    work.report = [&](c6::DistrictEvent event, int index, int plot, int percent) {
+        Check(!q.Front() && index == 0, "occupied order popped before credit");
+        if (event == c6::DistrictEvent::plot_progress) Check(plot == 503, "original location retained");
+        log.push_back(percent);
+    };
+    q.overflow_q8 = 256;
+    q.UpdateDistrictProgress(*q.Front(), {.district_percent = 20}, update);
+    Check(update.type == "fixture" && update.amount_q8 == 803 && update.multiplier_q8 == 803 &&
+          update.progress_q8 == 803 && q.districts_q8[0] == 803 && log == std::vector<int>{0, 41},
+          "incoming multiplier rounds before government, progress report includes old carry");
+    q.entries = {{{ProductionKind::district, -1}}};
+    q.UpdateDistrictProgress(*q.Front(), {}, update);
+    Check(!q.Front() && q.districts_q8[0] == 803, "missing district pops without credit");
+}
+
+void CheckDistrictPlacement() {
+    DistrictFixture f;
+    auto& q = f.q;
+    auto& work = f.work;
+    auto& tile = f.world.plots[503];
+    q.entries[0].plot = -1;
+    q.SetZoningPlot(0, 503);
+    work.can_zone = [](int, int plot) { return plot != 503; };
+    Check(!q.OnNewFrontDistrict() && !q.Front(), "restore plot before front legality");
+    work.can_zone = {};
+    work.set_district_type = [](int, int) { return false; };
+    Check(!q.PreCreateDistrict(0, 503) && q.GetZoningPlot(0) == -1, "placement failure clears zoning");
+    work.set_district_type = {};
+    work.placement = [](int, int) { return c6::DistrictPlacement{true, false, false, false}; };
+    work.has_feature_removal = [](int) { return false; };
+    work.builder_cost = [] { return 11; };
+    tile.feature = 1;
+    tile.resource = 2;
+    tile.improvement = 3;
+    std::vector<int> log;
+    work.started = [&](int) { log.push_back(1); };
+    work.reallocate_citizens = [&] { log.push_back(2); };
+    Check(q.PreCreateDistrict(0, 503) && tile.feature == -1 && tile.resource == -1 &&
+          tile.improvement == -1 && tile.district == &f.state && f.instance.cost == 15 &&
+          f.player.GetCost(0) == 10 && log == std::vector<int>{1, 2}, "lock cost, then recalculate");
+    q.entries = {{district}};
+    Check(q.OnNewFrontDistrict() && q.Front()->plot == 503, "front restores zoning");
+    Check(!q.PostCreateDistrict(0, -1, true) && !f.state.complete, "absent plot stops creation");
+    work.set_district_type = [](int, int) { return false; };
+    Check(q.PostCreateDistrict(0, 503, true) && !f.state.complete, "valid plot but unsuccessful assignment");
+    work.set_district_type = {};
+    f.types[0].canal = true;
+    f.types[0].one_per_river = true;
+    work.move_capital_district = 0;
+    log.clear();
+    work.completed = [&](auto&) {
+        Check(f.state.complete && q.Front() && q.districts_q8[0] > 0, "completion precedes reset");
+        log.push_back(1);
+    };
+    work.enable_canal = [&](int) { log.push_back(2); };
+    work.culture_bomb = [&](int, int) { log.push_back(3); };
+    work.move_capital = [&] { log.push_back(4); };
+    work.update_appeal = [&](int) { log.push_back(5); };
+    work.starting_buildings = [&](int, int) { log.push_back(6); };
+    work.report = [&](c6::DistrictEvent event, int, int, int) {
+        if (event == c6::DistrictEvent::finished) log.push_back(q.Front() ? 7 : 8);
+    };
+    const c6::DistrictCreationUnit units[]{{0, 3}};
+    f.player.creation_units = units;
+    work.religious_strength = [](int) { return 1; };
+    work.create_unit = [&](int index) { log.push_back(index + 6); };
+    work.remove_one_per_river = [&](int, int plot) {
+        Check(plot == 503 && q.previous_type_hash == 123, "river check keeps original plot");
+        log.push_back(10);
+    };
+    c6::BuildProgressStatus status;
+    Check(!q.CheckIfDistrictFinished({}, status) && status.cost == 15, "unfinished district");
+    q.districts_q8[0] = 3841;
+    Check(q.CheckIfDistrictFinished({}, status) && status.progress_q8 == 3841 && !q.Front() &&
+          q.GetZoningPlot(0) == -1 && !q.districts_q8[0] &&
+          log == std::vector<int>{1, 2, 3, 4, 5, 7, 6, 8, 10}, "two finish reports and religious unit gate");
+    q.entries = {{district}};
+    q.SetZoningPlot(0, 503);
+    work.majority_religion = 1;
+    log.clear();
+    Check(q.FinishProgress({}) && log == std::vector<int>{1, 2, 3, 4, 5, 7, 6, 8, 9, 10},
+          "majority permits a religious creation unit before river cleanup");
+}
+
+void CheckDistrictRepair() {
+    DistrictFixture f;
+    auto& q = f.q;
+    f.instance.cost = 11;
+    f.state = {0, true, true};
+    py::DistrictState state{0, true, true};
+    c6::DistrictWork other{state, 504, 30};
+    f.work.districts = {&f.instance, &other};
+    Check(q.OnDistrictPillagedStateChanged(nullptr) == 0 &&
+          q.OnDistrictPillagedStateChanged(&f.instance) == 75 &&
+          q.OnDistrictPillagedStateChanged(&other) == 75 && q.GetZoningPlot(0) == 503 &&
+          q.districts_q8[0] == 8 * 256, "only first pillage seeds progress");
+    q.RemoveDistrictProgress(&other);
+    Check(q.GetZoningPlot(0) == 503, "nonmatching plot leaves progress");
+    std::vector<int> log;
+    f.work.remove_fallout = [&](int plot) { log.push_back(plot); };
+    f.work.repaired = [&](auto& district) { Check(!district.state.pillaged, "repair before signal"); };
+    q.districts_q8[0] = 11 * 256;
+    c6::BuildProgressStatus status;
+    Check(q.CheckIfDistrictFinished({}, status) && !f.state.pillaged && state.pillaged &&
+          q.GetZoningPlot(0) == 504 && q.districts_q8[0] == 2048 && log == std::vector<int>{503},
+          "first pillaged district repaired, next inherits percentage using first instance cost");
+    q.RepairDistrict(other);
+    Check(!state.pillaged && q.GetZoningPlot(0) == -1 && !q.districts_q8[0] &&
+          log == std::vector<int>{503, 504}, "last repair clears zoning and progress");
+    q.SetZoningPlot(0, 503);
+    q.RemoveDistrictProgress(&f.instance);
+    Check(q.GetZoningPlot(0) == -1, "matching plot without another target");
+}
+
+void CheckRecordedCampus() {
+    DistrictFixture f;
+    f.types[2] = {.type = "campus", .hash = 0x71d9cd60, .cost = 63};
+    f.state.type = 2;
+    auto& q = f.q;
+    q.entries = {{{ProductionKind::district, 2}, 0, f.map.GetPlotIndex(19, 11)}};
+    q.pending_front = true;
+    Check(q.DoNewFrontCheck() && q.GetZoningPlot(2) == 503 && !f.state.complete &&
+          q.GetCurrentBuildProgressRequired({}) == 63 && f.instance.cost == 63, "selected Campus fields");
+    Check(q.AddProgress({}, 16641, 16385, true) && f.world.plots[503].IsDistrictComplete() &&
+          f.instance.cost == 63 && q.GetZoningPlot(2) == -1 && !q.Front() && !q.districts_q8[2] &&
+          q.previous_type_hash == 0x71d9cd60 && q.overflow_q8 == 257, "completed Campus fields");
+}
+
+struct ProjectFixture {
+    CityBuildQueue q = Queue();
+    std::array<c6::ProjectDefinition, 2> types{};
+    c6::ProjectStats stats{{0, 0}};
+    c6::ProjectProduction work{types, stats};
+    c6::CityBuildings buildings;
+    c6::BuildingWork building_work;
+    c6::BuildingCompletion completion{.buildings = buildings, .game_era = 2, .work = &building_work};
+    c6::PlayerResources resources{c6::Economic{100}, {std::nullopt, std::nullopt}};
+    ProjectFixture() {
+        buildings.entries.resize(3);
+        building_work.center = 502;
+        work.buildings = &completion;
+        work.resources = &resources;
+        types[0] = {.type = "fixture", .hash = 125, .cost = 10};
+        q.effects.projects = &work;
+        q.entries = {{project}};
+        q.project_multipliers_q8 = {256, 256};
+        q.projects_q8.resize(2);
+        q.construction_plots.assign(3, -1);
+    }
+};
+
+void CheckProjectCosts() {
+    ProjectFixture f;
+    auto& q = f.q;
+    auto& def = f.types[0];
+    auto& stats = f.stats;
+    stats.ProjectAdvanced(0);
+    stats.IncrementNumProjectsAdvanced(0);
+    stats.ProjectAdvanced(3);
+    Check(stats.GetNumProjectsAdvanced(0) == 2 && !stats.GetNumProjectsAdvanced(3) &&
+          !stats.GetNumProjectsAdvanced(-1), "project advancement checks bounds");
+    def.model = 1;
+    def.parameter = 176;
+    f.work.scaling.civic_percent = 50;
+    f.work.scaling.tech_percent = 25;
+    f.work.scaling.economic = c6::Economic{150};
+    Check(q.GetProjectProductionCost(-1) == -1 && q.GetCurrentBuildProgressRequired({}) == 19,
+          "project cost uses higher progress and discards fractions before speed adjustment");
+    def.model = 8;
+    def.parameter = 7;
+    def.cost_group = 10;
+    Check(q.GetProjectProductionCost(0) == 15 && stats.groups.empty(), "absent group preserves base cost");
+    stats.groups[10] = 2;
+    Check(q.GetProjectProductionCost(0) == 36 && q.GetProjectProductionMultiplier(0) == 256,
+          "cost group increment and base multiplier");
+    q.project_multipliers_q8[0] = 301;
+    def.create_building = 2;
+    f.work.building_multiplier_q8 = [](int index) { return index == 2 ? 307 : 0; };
+    Check(q.GetProjectProductionMultiplier(0) == 360 && q.GetTurnsLeft({}, 256) == 26,
+          "created building bonus scales project estimate");
+}
+
+void CheckProjectEligibility() {
+    ProjectFixture f;
+    auto& q = f.q;
+    auto& def = f.types[0];
+    auto& work = f.work;
+    Check(q.Front()->GetProjectType() == 0 && q.Front()->GetDistrictType() == -1 &&
+          !q.CanAdvance(2) && q.CanAdvance(0), "project definition and node");
+    q.effects.delayed_death = true;
+    Check(!q.CanAdvance(0), "dying city");
+    q.effects.delayed_death = false;
+    def.unlocks_from_effect = true;
+    Check(!q.CanAdvance(0), "effect required");
+    work.allowed = [](int) { return true; };
+    auto other = Queue();
+    other.entries = {{project}, {project}};
+    CityBuildQueue* cities[]{&q, &other};
+    work.cities = cities;
+    def.simultaneous_limit = 1;
+    Check(!q.CanAdvance(0), "other city already advancing");
+    def.simultaneous_limit = 2;
+    def.player_limit = 2;
+    Check(q.CanAdvance(0), "own front and waiting orders excluded");
+    f.stats.ProjectAdvanced(0);
+    Check(!q.CanAdvance(0), "completed plus other active reach player limit");
+    def.player_limit = 3;
+    const c6::ProjectRequirement prerequisites[]{{-1, 3}, {1, 1}};
+    def.prerequisites = prerequisites;
+    Check(!q.CanAdvance(0), "missing prior project");
+    f.stats.ProjectAdvanced(1);
+    def.technology = 7;
+    def.civic = 3;
+    work.has_tech = [](int tech) { return tech == 7; };
+    Check(!q.CanAdvance(0), "civic required");
+    work.has_civic = [](int civic) { return civic == 3; };
+    const int consumed[]{1, 2};
+    def.consumed_buildings = consumed;
+    Check(!q.CanAdvance(0), "no consumed building");
+    f.buildings.SetBuildingLocation(2, 503);
+    def.required_building = 1;
+    Check(!q.CanAdvance(0), "separate required building");
+    def.required_building = 2;
+    def.create_building = 0;
+    work.banned = [](auto item) { return item == building; };
+    Check(!q.CanAdvance(0), "created building banned");
+    work.banned = {};
+    work.move_capital_project = 0;
+    work.owns_original_capital = false;
+    Check(!q.CanAdvance(0), "lost original capital");
+    work.owns_original_capital = true;
+    Check(q.CanAdvance(0), "one consumed building suffices");
+    DistrictFixture district;
+    q.effects.districts = &district.work;
+    const int replacements[]{-1, 0};
+    def.prerequisite_district = 2;
+    def.replacements = replacements;
+    work.can_ever_zone = [](int type) { return type == 0; };
+    Check(!q.CanAdvance(0), "incomplete replacement cannot supply a prerequisite");
+    district.state.complete = true;
+    Check(q.CanAdvance(0), "complete replacement supplies a prerequisite");
+    district.state.pillaged = true;
+    Check(district.work.AreAllPillaged(0) && !district.work.AreAllPillaged(1) &&
+          !q.CanAdvance(0), "pillaged district blocks project");
+    district.state.pillaged = false;
+    district.work.fallout_turns = [](int plot) { return plot == 503 ? 1 : 0; };
+    Check(district.work.IsContaminated(&district.instance) && !district.work.IsContaminated(nullptr) &&
+          district.work.IsContaminated(0) && !district.work.IsContaminated(-1) && !q.CanAdvance(0),
+          "fallout blocks project");
+    district.work.fallout_turns = {};
+    Check(q.CanAdvance(0), "replacement usable again");
+    work.requirements = [](int) { return false; };
+    q.entries.push_back({unit});
+    q.effects.rules_for = [](const auto&) { return ProductionRules{1, 42}; };
+    q.units_q8[0] = 256;
+    q.projects_q8[0] = 4;
+    Check(q.AddProgress({}, 500) && !q.Front() && q.previous_type_hash == 42 &&
+          q.projects_q8[0] == 4 && !q.overflow_q8, "rejected update checks newly exposed front");
+}
+
+void CheckProjectProgress() {
+    ProjectFixture f;
+    auto& q = f.q;
+    auto& work = f.work;
+    auto& stock = f.resources.Stock()[0];
+    stock.amounts[0] = 12;
+    work.scaling.economic = c6::Economic{150};
+    const c6::ProjectStartCost costs[]{{1, 0, 100}, {0, -1, 300}, {0, 0, 3}};
+    work.costs = costs;
+    f.types[0].visual_building = 1;
+    std::vector<int> log;
+    work.report = [&](auto event, int, int) {
+        if (event == c6::ProjectEvent::front) log.push_back(1);
+        if (event == c6::ProjectEvent::progress) log.push_back(5);
+    };
+    Check(q.OnNewFrontProject() && stock.reserved == 4 && q.GetConstructionPlot(1) == 502,
+          "front reserves speed-adjusted amount and places project visual building");
+    q.RemoveReservedResources(q.Front());
+    Check(stock.reserved == 0, "unstarted project releases reservation");
+    stock.reserved = 4;
+    work.resource_effects.amount_changed = [&](int, auto, int) {
+        Check(!stock.reserved, "release precedes charge");
+        log.push_back(2);
+    };
+    work.consume = [&](int resource, int amount) {
+        Check(resource == 0 && amount == 4 && stock.amounts[0] == 8, "climate charge follows stockpile");
+        log.push_back(3);
+    };
+    work.started = [&](int) { Check(!q.projects_q8[0], "start before progress"); log.push_back(4); };
+    f.building_work.update = [&](int index, int plot, int percent) {
+        Check(index == 1 && plot == 502 && percent == 18, "visual percentage includes old overflow");
+        log.push_back(6);
+    };
+    q.overflow_q8 = 256;
+    q.project_multipliers_q8[0] = 301;
+    c6::ProgressUpdateParameters update;
+    update.amount_q8 = 512;
+    update.multiplier_q8 = 180;
+    q.UpdateProjectProgress(*q.Front(), {.government_percent = 10}, update);
+    Check(update.type == "fixture" && update.multiplier_q8 == 232 && update.progress_q8 == 464 &&
+          update.amount_q8 == 464 && log == std::vector<int>{1, 2, 3, 4, 5, 6},
+          "project start ordering and grouped multiplier");
+    f.building_work.update = {};
+    log.clear();
+    Check(!q.AddProgress({}, 50) && log == std::vector<int>{5}, "no repeat charge or start signal");
+    q.projects_q8[0] = 0;
+    q.SetIgnoreStrategicResourceRequirements(true);
+    Check(!q.AddProgress({}, 1) && stock.amounts[0] == 8, "waived project start costs");
+    stock.amounts[0] = 0;
+    Check(!q.OnNewFrontProject() && !q.Front(), "front reservation still checks stock on waiver and progress");
+    q.entries = {{{ProductionKind::project, -1}}};
+    q.UpdateProjectProgress(*q.Front(), {}, update);
+    Check(!q.Front() && update.progress_q8 == 464, "missing project leaves parameters unchanged");
+}
+
+void CheckProjectYields() {
+    ProjectFixture f;
+    auto& q = f.q;
+    c6::Map map{44, 26, true, false};
+    py::Definitions defs{{0, 1, 2, 3, 4, 5}};
+    py::Rules rules{map, defs};
+    py::CityState state{{0, 9}, 502, &f.buildings};
+    c6::City city{3, 0};
+    c6::CityCitizens citizens;
+    c6::CityYields yields{city, citizens, q, rules, state};
+    f.work.yields = &yields;
+    f.work.conversion_bonus_percent = 10;
+    const c6::ProjectConversion conversions[]{{1, 100}, {-1, 1}, {2, 33}, {2, 50}, {3, -20}};
+    f.types[0].conversions = conversions;
+    q.project_multipliers_q8[0] = 512;
+    q.projects_q8[0] = 2559;
+    yields.effects[2].project_q8 = 5;
+    Check(q.AddProgress({}, 4000) && yields.project == 125 && !yields.effects[1].project_q8 &&
+          yields.effects[2].project_q8 == 2332 && !yields.effects[3].project_q8,
+          "conversions use full unmodified cost cap, additive Q8 bonus and nonnegative clamp");
+    q.entries = {{project}};
+    q.ClearOverflow();
+    f.types[0].conversions = std::span{conversions}.first(2);
+    c6::BuildYields query{[](auto) { return c6::GameAttribute{10}; }, [&] { yields.ClearProjectYields(); }};
+    Check(!q.DoBuilds({}, query) && yields.project == 0xffffffffu && !yields.effects[2].project_q8,
+          "production and unresolved references do not set a new project hash");
+    f.types[0].conversions = std::span{conversions}.last(1);
+    Check(!q.DoBuilds({}, query) && yields.project == 125 && !yields.effects[3].project_q8,
+          "clamped zero conversion still supplies project identity");
+}
+
+void CheckProjectCompletion() {
+    ProjectFixture f;
+    auto& q = f.q;
+    auto& work = f.work;
+    auto& def = f.types[0];
+    const int consumed[]{1, 2};
+    def.consumed_buildings = consumed;
+    def.visual_building = 0;
+    def.create_building = 2;
+    def.cost_group = 77;
+    work.move_capital_project = 0;
+    q.SetConstructionPlot(0, 502);
+    f.buildings.entries[1] = {503, 2, true};
+    std::vector<int> log;
+    work.move_capital = [&] {
+        Check(q.projects_q8[0] == 2561 && q.Front(), "capital move before clearing");
+        log.push_back(1);
+    };
+    work.remove_building = [&](int index) {
+        Check(f.buildings.HasBuilding(0) && !q.Front() && q.previous_type_hash == 125,
+              "visual present during removal callbacks");
+        log.push_back(index == 1 ? 2 : 7);
+    };
+    work.create_building = [&](int index) {
+        Check(!f.buildings.HasBuilding(1) && !f.buildings.IsPillaged(1) &&
+              f.buildings.GetEraCreated(1) == -1 && index == 2, "consume before granting");
+        f.buildings.SetBuildingLocation(index, 504);
+        log.push_back(3);
+    };
+    work.player_signal = [&](int) { log.push_back(4); };
+    work.game_signal = [&](int) { log.push_back(5); };
+    work.report = [&](auto event, int, int visual) {
+        Check(event == c6::ProjectEvent::finished && visual == 0 && f.buildings.HasBuilding(0),
+              "report before visual removal");
+        log.push_back(6);
+    };
+    c6::BuildProgressStatus status;
+    Check(!q.CheckIfProjectFinished({}, status) && status.cost == 10, "unfinished project");
+    q.projects_q8[0] = 2561;
+    Check(q.CheckIfProjectFinished({}, status) && status.progress_q8 == 2561 && !q.projects_q8[0] &&
+          f.stats.groups.at(77) == 1 && f.stats.GetNumProjectsAdvanced(0) == 1 &&
+          !f.buildings.HasBuilding(0) && f.buildings.HasBuilding(2) &&
+          log == std::vector<int>{1, 2, 3, 4, 5, 6, 7}, "project completion order");
+    work.report = {};
+    Check(q.PostCreateProject(1) && f.stats.GetNumProjectsAdvanced(1) == 1 &&
+          f.stats.groups.size() == 1, "ungrouped project only updates statistics");
+    f.buildings.RemoveBuilding(2);
+    Check(f.buildings.GetBuildingLocation(2) == -1, "remove ordinary building locally");
+}
+
+struct RepairEffects final : c6::CityEndEffects {
+    std::vector<Id> changed;
+    void StartDestroy(Id, int) override {}
+    std::span<const Id> DistrictOrder(Id) const override { return {}; }
+    c6::TurnDistrict* FindDistrict(int, Id) override { return nullptr; }
+    void SignalBesieged(Id) override {}
+    void NotifyBesieged(int, Id, Id) override {}
+    int GarrisonHeal() const override { return 0; }
+    bool IsMajor(int) const override { return true; }
+    bool CanRaze(Id, int) const override { return true; }
+    void ReportDamage(Id id, Id defense, int, int) override {
+        Check(defense == c6::TurnDistrict::outer, "only outer damage changed");
+        changed.push_back(id);
+    }
+};
+
+void CheckProjectRepair() {
+    ProjectFixture f;
+    auto& q = f.q;
+    RepairEffects effects;
+    int garrison = 2, a = 9, b = 4, c = 18;
+    c6::TurnDistrict first{1, garrison, a}, second{2, garrison, b}, incomplete{3, garrison, c};
+    first.outer_max = second.outer_max = incomplete.outer_max = 20;
+    py::DistrictState complete{0, true}, partial{1};
+    c6::DistrictWork d1{complete, 1, 0, &first}, d2{complete, 2, 0, &second}, d3{partial, 3, 0, &incomplete};
+    c6::DistrictWork* districts[]{&d1, nullptr, &d2, &d3};
+    c6::OuterDefenseRepair repair{districts, effects, 2, 20, 10, 8, 3};
+    f.types[0].outer_repair = true;
+    f.work.repair = &repair;
+    Check(repair.GetHighestOuterDefenseDamage() == 9 && q.GetProjectProductionCost(0) == 4 &&
+          !q.CanAdvance(0), "highest complete district damage and cooldown");
+    repair.turn = 11;
+    Check(q.CanAdvance(0) && !repair.ApplyOuterDefenseHealing(511) && a == 8 && b == 3 &&
+          effects.changed == std::vector<unsigned>{1, 2}, "all complete districts receive whole healing");
+    c6::BuildProgressStatus status;
+    q.projects_q8[0] = 3 * 256 + 128;
+    Check(!q.CheckIfProjectFinished({}, status) && status.progress_q8 == 896 && q.Front() &&
+          !q.projects_q8[0] && a == 1 && b == 0 && c == 18 && garrison == 2,
+          "partial repair multiplies before dropping fractions and clears progress");
+    Check(q.GetProjectProductionCost(0) == 0 && !q.AddProgress({}, 1) && q.Front(),
+          "zero estimated cost does not force completion");
+    Check(q.AddProgress({}, 128) && !q.Front() && !a && !q.CanAdvance(0) &&
+          f.stats.GetNumProjectsAdvanced(0) == 1, "final repair ends project");
+}
+
 void CheckMalformedState() {
     auto queue = Queue();
     queue.entries = {{{ProductionKind::building, 1}}};
@@ -1088,6 +1646,17 @@ int main() {
         CheckUnitUpgrade();
         CheckUnitCompletion();
         CheckRecordedGranary();
+        CheckProductionCosts();
+        CheckDistrictProgress();
+        CheckDistrictPlacement();
+        CheckDistrictRepair();
+        CheckRecordedCampus();
+        CheckProjectCosts();
+        CheckProjectEligibility();
+        CheckProjectProgress();
+        CheckProjectYields();
+        CheckProjectCompletion();
+        CheckProjectRepair();
         CheckMalformedState();
         CheckRecordedProduction();
     } catch (const std::exception& error) {

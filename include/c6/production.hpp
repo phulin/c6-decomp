@@ -8,6 +8,7 @@
 #include <array>
 #include <cstdint>
 #include <functional>
+#include <map>
 #include <optional>
 #include <span>
 #include <string>
@@ -26,7 +27,10 @@ struct ProductionItem {
 struct BuildQueueNode {
     ProductionItem item;
     std::int32_t formation = 0;
+    std::int32_t plot = -1; // Resolved order location, separate from the zoning plot.
     bool operator==(const BuildQueueNode&) const = default;
+    [[nodiscard]] std::int32_t GetDistrictType() const noexcept;
+    [[nodiscard]] std::int32_t GetProjectType() const noexcept;
     [[nodiscard]] std::int32_t GetBuildingType() const noexcept;
 };
 
@@ -77,6 +81,7 @@ struct CityBuildings {
 
     [[nodiscard]] std::int32_t GetBuildingLocation(std::int32_t index) const noexcept;
     void SetBuildingLocation(std::int32_t index, std::int32_t plot) noexcept;
+    void RemoveBuilding(std::int32_t index, const std::function<void(std::int32_t)>& remove = {});
     [[nodiscard]] bool HasBuilding(std::int32_t index) const noexcept;
     [[nodiscard]] bool IsPillaged(std::int32_t index) const noexcept;
     [[nodiscard]] std::int32_t GetNumBuildingsAtLocation(std::int32_t plot) const noexcept;
@@ -212,6 +217,180 @@ struct BuildingCompletion {
     const BuildingWork* work = nullptr;
 };
 
+namespace plot_yield { struct DistrictState; struct Rules; }
+struct CityYields;
+struct TurnDistrict;
+struct CityEndEffects;
+struct CityBuildQueue;
+
+struct ProductionCosts {
+    Economic economic{100};
+    std::int32_t tech_percent = 0, civic_percent = 0, game_escalation = 0;
+    std::int32_t era_chronology = -1;
+    [[nodiscard]] std::int32_t ComputeCostEscalation(std::int32_t model, std::int32_t cost,
+        std::int32_t parameter, std::int32_t count) const;
+};
+
+struct ZoningDefinition {
+    std::string type{};
+    std::uint32_t hash = 0;
+    std::int32_t cost = 0, model = -1, parameter = 0;
+    bool requires_placement = true, internal = false, one_per_city = true;
+    bool canal = false, one_per_river = false;
+};
+
+struct DistrictCreationUnit {
+    std::int32_t district, unit; // Unit resolved through the unit definition catalog.
+};
+
+struct PlayerDistrictProduction {
+    std::span<const ZoningDefinition> definitions;
+    std::vector<std::int32_t> costs;
+    ProductionCosts scaling{};
+    std::int32_t city_count = 0;
+    std::optional<std::int32_t> era_rate{};
+    std::function<std::int32_t(std::int32_t)> district_count{};
+    std::function<std::int32_t()> average_constructable_q8{};
+    std::span<const DistrictCreationUnit> creation_units{};
+
+    [[nodiscard]] std::int32_t GetCost(std::int32_t index) const;
+    std::int32_t RecomputeCost(std::int32_t index);
+    [[nodiscard]] std::int32_t GetDistrictCreationUnit(std::int32_t index) const;
+};
+
+// Shares complete and pillaged flags with plot and city yield calculation.
+struct DistrictWork {
+    plot_yield::DistrictState& state;
+    std::int32_t plot;
+    std::int32_t cost = 0;
+    TurnDistrict* combat = nullptr;
+    [[nodiscard]] std::int32_t GetCost() const noexcept;
+    void SetCost(std::int32_t amount) noexcept;
+};
+
+enum class DistrictEvent : std::uint32_t {
+    front = 0x2842ce14, progress = 0x4d2a6519, plot_progress = 0x6d7163b0,
+    repair = 0x51330671, feature_removed = 0x878cd252, finished = 0x3182bc8e, revealed = 0x28d6ebbe
+};
+
+struct DistrictPlacement {
+    bool allowed = true;
+    bool without_feature_removal = true;
+    bool without_harvest = true;
+    bool improvement_valid = true;
+};
+
+struct DistrictProduction {
+    PlayerDistrictProduction& player;
+    plot_yield::Rules& world;
+    std::vector<DistrictWork*> districts; // Resolved city order. The map owns the records.
+    std::int32_t center = -1, repair_percent = 0;
+    std::vector<std::int32_t> feature_multipliers_q8{};
+    std::int32_t river_q8 = 256, adjacent_city_river_q8 = 256;
+    std::function<bool(std::int32_t direction)> river_crossing{};
+    std::function<bool(std::int32_t plot, bool)> occupied_by_enemy{};
+    std::function<bool(std::int32_t index, std::int32_t plot)> can_zone{};
+    std::function<DistrictPlacement(std::int32_t index, std::int32_t plot)> placement{};
+    std::function<bool(std::int32_t index, std::int32_t plot)> set_district_type{};
+    std::function<bool(std::int32_t feature)> has_feature_removal{};
+    std::function<std::int32_t()> builder_cost{};
+    std::function<void(std::int32_t index)> started{};
+    std::function<void()> reallocate_citizens{};
+    std::function<void(DistrictWork&)> completed{}, repaired{};
+    std::function<void(std::int32_t plot)> enable_canal{}, remove_fallout{}, update_appeal{};
+    std::function<void(std::int32_t index, std::int32_t plot)> culture_bomb{}, starting_buildings{};
+    std::int32_t move_capital_district = -1, majority_religion = -1;
+    std::function<void()> move_capital{};
+    std::function<std::int32_t(std::int32_t unit)> religious_strength{};
+    std::function<void(std::int32_t unit)> create_unit{};
+    std::function<void(std::int32_t index, std::int32_t plot)> remove_one_per_river{};
+    bool visibility_disabled = false;
+    std::function<std::int32_t(std::int32_t plot)> revealed{};
+    std::function<void(DistrictEvent, std::int32_t index, std::int32_t plot, std::int32_t value)> report{};
+
+    std::function<std::int32_t(std::int32_t plot)> fallout_turns{};
+    [[nodiscard]] bool AreAllPillaged(std::int32_t index) const;
+    [[nodiscard]] bool IsContaminated(std::int32_t index) const;
+    [[nodiscard]] bool IsContaminated(const DistrictWork* district) const;
+    [[nodiscard]] DistrictWork* GetDistrict(std::int32_t index) const;
+};
+
+struct ProjectConversion {
+    std::int32_t yield, percent;
+};
+
+struct ProjectRequirement {
+    std::int32_t project, minimum;
+};
+
+struct ProjectStartCost {
+    std::int32_t project, resource, amount;
+};
+
+struct ProjectDefinition {
+    std::string type{};
+    std::uint32_t hash = 0, cost_group = 0;
+    std::int32_t cost = 0, model = -1, parameter = 0;
+    std::int32_t visual_building = -1, create_building = -1;
+    std::span<const ProjectConversion> conversions{};
+    std::span<const std::int32_t> consumed_buildings{};
+    bool outer_repair = false, unlocks_from_effect = false;
+    std::optional<std::int32_t> simultaneous_limit{}, player_limit{};
+    std::span<const ProjectRequirement> prerequisites{};
+    std::int32_t technology = -1, civic = -1, required_building = -1;
+    std::int32_t prerequisite_district = -1;
+    std::span<const std::int32_t> replacements{};
+};
+
+struct ProjectStats {
+    std::vector<std::int32_t> counts;
+    std::map<std::uint32_t, std::int32_t> groups{};
+    void ProjectAdvanced(std::int32_t index);
+    void IncrementNumProjectsAdvanced(std::int32_t index);
+    [[nodiscard]] std::int32_t GetNumProjectsAdvanced(std::int32_t index) const noexcept;
+};
+
+struct OuterDefenseRepair {
+    std::span<DistrictWork* const> districts;
+    CityEndEffects& effects;
+    std::int32_t heal, hit_points, turn, last_damage_turn, cooldown;
+    [[nodiscard]] std::int32_t GetHighestOuterDefenseDamage() const;
+    bool ApplyOuterDefenseHealing(std::int32_t amount_q8) const;
+};
+
+enum class ProjectEvent : std::uint32_t {
+    front = 0x2842ce14, progress = 0x4d2a6519, finished = 0x3182bc8e
+};
+
+struct ProjectProduction {
+    std::span<const ProjectDefinition> definitions;
+    ProjectStats& stats;
+    ProductionCosts scaling{};
+    CityYields* yields = nullptr;
+    std::int32_t conversion_bonus_percent = 0;
+    std::span<const ProjectStartCost> costs{};
+    PlayerResources* resources = nullptr;
+    bool major = true;
+    ResourceEffects resource_effects{};
+    std::function<void(std::int32_t resource, std::int32_t amount)> consume{};
+    std::span<CityBuildQueue* const> cities{};
+    std::function<bool(ProductionItem)> banned{};
+    std::function<bool(std::int32_t)> allowed{}, has_tech{}, has_civic{};
+    std::function<bool(std::int32_t district)> can_ever_zone{};
+    // Hero rules and product mode requirements.
+    std::function<bool(std::int32_t)> requirements{};
+    std::int32_t move_capital_project = -1;
+    bool capital = false, original_owner = true, owns_original_capital = true;
+    OuterDefenseRepair* repair = nullptr;
+    const BuildingCompletion* buildings = nullptr;
+    ProductionRules visual_rules{};
+    std::function<std::int32_t(std::int32_t building)> building_multiplier_q8{};
+    std::function<void(std::int32_t building)> remove_building{}, create_building{};
+    std::function<void()> move_capital{};
+    std::function<void(std::int32_t)> started{}, player_signal{}, game_signal{};
+    std::function<void(ProjectEvent, std::int32_t index, std::int32_t visual)> report{};
+};
+
 struct ProgressUpdateParameters {
     std::int32_t amount_q8 = 0;
     std::int32_t progress_q8 = 0;
@@ -247,8 +426,11 @@ struct QueueEffects {
     std::function<void(QueueChange)> report{};
     std::function<void(std::int32_t index)> report_removed{}; // 0x2b00ae42
     std::function<void()> choose_production{};
-    // When bound, handles unit front checks and reservation release internally.
+    // Bound handlers replace the generic front and reservation callbacks for their categories.
     const UnitTraining* units = nullptr;
+    DistrictProduction* districts = nullptr;
+    ProjectProduction* projects = nullptr;
+    std::function<ProductionRules(const BuildQueueNode&)> rules_for{};
 };
 
 struct CityBuildQueue {
@@ -268,7 +450,40 @@ struct CityBuildQueue {
     bool ignore_strategic_resources = false;
     QueueEffects effects{};
     std::vector<CityUnitModifier> unit_modifiers{};
+    std::vector<std::int16_t> zoning_plots{};
+    std::vector<std::int32_t> district_multipliers_q8{}, project_multipliers_q8{};
     std::int32_t strategic_resource_modifier_q8 = 0;
+
+    [[nodiscard]] std::int32_t GetZoningPlot(std::int32_t index) const noexcept;
+    void SetZoningPlot(std::int32_t index, std::int32_t plot) noexcept;
+    [[nodiscard]] bool HasDistrictBeenPlaced(std::int32_t index) const noexcept;
+    [[nodiscard]] std::int32_t GetDistrictConstructionPlot(std::int32_t index) const;
+    [[nodiscard]] bool IsZoningPlotRiver(std::int32_t index) const;
+    [[nodiscard]] std::int32_t IsZoningPlotValidAdjacentNaturalWonder(std::int32_t index) const;
+    [[nodiscard]] std::int32_t GetAdjacentCityRiverDistrictProductionMultiplier() const;
+    [[nodiscard]] std::int32_t GetAdjacentCityRiverDistrictProductionMultiplierCalculated(
+        std::int32_t index, std::int32_t fallback_plot = -1) const;
+    [[nodiscard]] std::int32_t GetDistrictProductionCost(std::int32_t index, std::int32_t feature = -1) const;
+    [[nodiscard]] std::int32_t GetDistrictProductionMultiplier(std::int32_t index) const;
+    void SetDistrictPercentComplete(std::int32_t index, std::int32_t percent);
+    void RemoveDistrictProgress(const DistrictWork* district);
+    std::int32_t OnDistrictPillagedStateChanged(const DistrictWork* district);
+    bool OnNewFrontDistrict();
+    void RepairDistrict(DistrictWork& district);
+    bool PreCreateDistrict(std::int32_t index, std::int32_t plot);
+    bool PostCreateDistrict(std::int32_t index, std::int32_t plot, bool report);
+    void UpdateDistrictProgress(const BuildQueueNode& node, const ProductionRules& rules,
+        ProgressUpdateParameters& update);
+    bool CheckIfDistrictFinished(const ProductionRules& rules, BuildProgressStatus& status);
+
+    [[nodiscard]] std::int32_t GetProjectProductionCost(std::int32_t index) const;
+    [[nodiscard]] std::int32_t GetProjectProductionMultiplier(std::int32_t index) const;
+    [[nodiscard]] bool CanAdvance(std::int32_t index) const;
+    bool OnNewFrontProject();
+    bool PostCreateProject(std::int32_t index);
+    void UpdateProjectProgress(const BuildQueueNode& node, const ProductionRules& rules,
+        ProgressUpdateParameters& update);
+    bool CheckIfProjectFinished(const ProductionRules& rules, BuildProgressStatus& status);
 
     void ChangeProductionModifier(std::int32_t index, std::int32_t percent);
     void ChangeCorpsArmiesProductionDiscount(std::int32_t index, std::int32_t percent);
@@ -334,8 +549,8 @@ struct CityBuildQueue {
     bool CheckIfBuildingFinished(const ProductionRules& rules, BuildProgressStatus& status,
         const BuildingCompletion* completion = nullptr);
 
-    // True means an order completed. Bind effects.units for training and
-    // completion callbacks. Without it unit orders use resolved arithmetic only.
+    // True means an order completed. Bound districts and projects supply costs
+    // and hashes. Unbound categories retain the resolved arithmetic path.
     bool AddProgress(const ProductionRules& rules, std::int32_t amount_q8,
         std::int32_t base_q8, bool allow_overflow, const BuildingCompletion* completion = nullptr);
     bool AddProgress(const ProductionRules& rules, std::int32_t amount_q8,

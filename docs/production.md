@@ -40,7 +40,7 @@ building, district and project order.
 | DoTurnActivate, DoBuilds, AddSalvageProgress and ClearOverflow | `0x285e1b0`, `0x284dea0`, `0x2850f40`, `0x2850fc0` | Transfer deferred salvage to overflow and clear salvage before the build. Active owners receive salvage immediately. Invalid owners receive nothing. |
 | AddProgress and FinishProgress | `0x284e030`, `0x284e390`, `0x2850fd0` | An idle queue can bank generic yield. Otherwise add old overflow to the selected yield before modification. Finish submits the difference through normal progress processing. |
 | Update progress | `0x284f8c0`, `0x284ff30`, `0x28504d0`, `0x28507e0` | Combine multipliers before applying them to production. Government bonuses apply here. The estimate paths scale the yield in stages and can round differently. |
-| Check completion | `0x2858a00`, `0x2858e80`, `0x2859020`, `0x2859360` | Ordinary successful completion clears that type's progress, removes the front and records its hash in category-specific order. For districts we model the path with a matching plot and no other repair target at `0x2859bd5` and `0x285c6d5`. |
+| Check completion | `0x2858a00`, `0x2858e80`, `0x2859020`, `0x2859360` | Ordinary successful completion clears that type's progress, removes the front and records its hash in category-specific order. District progress removal depends on the zoned plot and any other repair target. Project defense repair uses remaining damage. |
 
 The overflow calculation at `0x284e1e5` uses the remaining cost measured
 **before** this update, floored at zero. When overflow is enabled and the
@@ -68,7 +68,7 @@ The query forwards the signed result without subtracting progress or carry.
 
 Bind `ProductionCostQueries` to the city and owner. The native owner lookup
 before reading the front ends in a pointer read at `0x1fcc1b0` whose result
-is unused. The four cost calculations remain external. `CheckRequiredProgress`
+is unused. Bound district and project contexts perform their own cost calculations. Units and buildings still use supplied costs. `CheckRequiredProgress`
 checks dispatch and arguments directly. Its injected Monument and Campus
 costs match the `required(queue)` observations in the archived city batches
 below, including Monument progress of 1281 Q8 at cost 60. These are unit
@@ -187,6 +187,136 @@ outside this check. The remaining training cases use synthetic inputs and
 expectations from the pinned Linux disassembly. No live comparison ran.
 There are no direct RNG draws here. External callees may use RNG.
 
+## District and project bindings
+
+The [city function records](functions/cities.tsv) give the direct tests,
+status and limitations by Linux XP2 RVA. These paths use the pinned binary,
+the local inventory of call edges and the district identity and save fields
+in `c6-re/docs/linux-city-district-state.md`. The map and definition catalogs,
+order legality and other players' managers are inputs. Bind the optional
+contexts in `QueueEffects` and keep the referenced objects alive. With no
+context, prevalidated orders still use resolved costs and multipliers.
+Bound district and project orders read costs, hashes and local multipliers
+from their context. The generic and district government percentages still
+come from `ProductionRules`.
+
+Size the two new Q8 multiplier vectors by definition and initialize them
+to 256. Initialize `zoning_plots` to −1. A node's `plot` is its resolved
+order location. A district's zoning plot is independent of that field.
+Supply `rules_for` if a rejection can expose an order without a bound cost.
+`AddProgress` checks that new front after clearing carry. Overflow still uses
+the previous front's remaining cost.
+
+### Districts
+
+* `OnNewFrontDistrict` at `0x285b190` restores a missing required location
+  from zoning, then calls CanZone. Failure removes the front. On a valid
+  plot, `PreCreateDistrict` at `0x285b640` writes zoning before the map
+  builder runs. The builder must expose the new instance in the city's
+  district order. The local model also accepts an already resolved record.
+  A failed builder or missing record clears zoning. The caller resolves
+  the three CanHaveDistrict queries, with removal and harvest enabled as
+  applicable, without feature removal and without resource harvest. The
+  local branch clears feature, resource and invalid improvement fields as
+  directed. Cross-map consequences remain external.
+* Queue cost at `0x2855510` accepts the first district's positive locked
+  cost. Otherwise it reads the player cache and can add half the normal
+  Builder cost for a removed feature with no removal rows. Placement locks
+  this cost before recomputing the player cache. The percent setter at
+  `0x2854a60` uses even a zero cost when an instance exists.
+* `RecomputeCost` at `0x2ae1310` uses model dispatch at `0x2f5d758`.
+  Models 0 and 2 use district count, 1 uses the greater technology or
+  civic percentage, 3 uses city count, and 4 and 5 use the difference
+  from the average constructable count. Model 5 requires a positive
+  whole average for a discount. The shared escalation table at
+  `0x2f6d370` selects wrapped integer or exponential arithmetic. Models
+  2–4 use the host double-precision exponential. Cross-library last-bit
+  agreement is unverified. After whole speed adjustment the cached cost
+  uses the Q8 ratio of 100 minus the era rate to 100, with a minimum of 1.
+* `UpdateDistrictProgress` at `0x28504d0` calls the enemy occupancy query
+  with the order location and true. Occupation pops the front at
+  `0x2850575` and falls through to credit the original district. A missing
+  type instead pops and returns. The incoming multiplier scales by the
+  district multiplier and then by the combined government percentage.
+  River, radius-one feature bonuses and an adjacent crossing from the city
+  use the zoning plot. Each qualifying feature above 1.0 contributes,
+  including duplicates. Progress reporting precedes the plot percentage
+  event, which includes carry and requires a district and a value below 100.
+* `CheckIfDistrictFinished` at `0x2859020` selects the first pillaged
+  district of this type for repair. `RemoveDistrictProgress` at `0x285c5b0`
+  acts only on the zoned plot. Another pillaged instance of the same type
+  inherits zoning and progress at 100 minus the repair percentage. Otherwise
+  both clear. Repair restores canal access, removes fallout and signals
+  before the order is removed. The general pillage and transfer paths
+  remain open.
+* On creation, `PostCreateDistrict` at `0x2859b00` sets the live completion
+  flag, invokes supplied completion effects and removes progress. Canal,
+  culture bomb, capital move, appeal, player cost recomputation and starting
+  buildings run through the corresponding bindings. A valid plot returns
+  success even if the builder fails. The caller ignores the return. On the
+  successful path event `0x3182bc8e` occurs both before and after the pop.
+  Only the latter occurs on repair. Creation can grant a unit in formation
+  zero. Nonzero religious strength requires a majority. River cleanup uses
+  the original plot. Repeatable districts then clear zoning.
+
+### Projects
+
+* `CanAdvance` at `0x2853600` implements the queued, non-preview path in
+  part. It checks bans, effect unlocks, counts in other cities, player
+  statistics, prerequisites, district replacements, consumed and required
+  buildings, capital eligibility, damage cooldown, pillaging and fallout.
+  Supply the resolved required building and prerequisite rows. Hero and
+  product mode decisions, previews and diagnostics remain external. The
+  queued flag bypasses the unreserved stock check at `0x2854097`.
+* `OnNewFrontProject` at `0x285b3a0` reserves each speed-adjusted resource
+  cost, even on resumed or waived orders. A shortage pops the front and
+  the loop continues. An accepted visual building uses PreCreateBuilding.
+  `UpdateProjectProgress` at `0x28507e0` rechecks eligibility. With
+  nonpositive progress and no waiver it releases the reservation, spends
+  owned stock and reports climate usage 1. The start signal precedes
+  adding progress. A major owner's removal hook at `0x285a1a0` can also
+  release reservations after progress clears.
+* Project cost at `0x2855620` uses model 1 for technology or civic progress
+  and model 8 for a positive player cost-group count. Supply the resolved
+  group key from property `0x49a686f6`, zero for none. A granted building's
+  multiplier affects project progress. Conversions use the smaller of the
+  entire cost and unscaled incoming amount, including old carry. They
+  skip production. Each signed percent goes through Q8 division, then
+  the bonus at `0xbcfe99b8` adds a second rounded product. Clamp each
+  contribution at zero. Even a zero contribution sets the city's project
+  hash. Bind the same `CityYields` that DoBuilds clears.
+* `CheckIfProjectFinished` at `0x2859360` records raw progress. Defense
+  repair estimates use the highest completed district damage divided by
+  positive healing, then apply speed. Each check spends all progress
+  regardless of cost. Healing multiplies in Q8 before taking whole points
+  and calls TurnDistrict::ChangeDamage on every complete district. The
+  project finishes only when none still has positive outer damage.
+* A capital move precedes clearing progress, popping and recording the
+  hash. `PostCreateProject` at `0x2859e60` increments statistics and the
+  optional group count. It finishes the visual building, removes each
+  present consumed building, requests the XP2 building grant, signals
+  player then game, reports completion and removes the visual building.
+  Supply the ordinary visual building's completion context and bind
+  `create_building` for the full grant with player replacements.
+  Building removal implements local state only. Great Work slots,
+  reactor state and other world subscribers remain external.
+
+### Evidence and limitations
+
+`CheckRecordedCampus` uses the selected and completed snapshots in the
+Campus capture listed below. In `city-campus-{selected,completed}-player-0-0.bin`
+the version 15 district starts at bytes 28528 and 28492 respectively.
+Instance 131073 is at (19, 11) in city 65536 with type hash `0x71d9cd60`.
+At relative bytes 40 and 44 the stored cost stays 63 and completion
+changes from false to true. The signed zoning value after the same
+hash at offsets 10835 and 10799 changes from 503 to −1. The three
+`city-campus-*-random.bin` files are byte-identical. The test supplies
+the initial player cost and district record, checks the local queue and
+district fields, and leaves the recorded science change outside its scope.
+The remaining district and project tests use synthetic inputs and
+disassembly-derived expectations. There are no direct RNG calls in these
+paths. Callback RNG and world effects were not compared. No engine ran.
+
 ## Checks against archived observations
 
 For `CheckRecordedGranary` I checked the Linux capture documented by
@@ -244,7 +374,7 @@ decoding.
 ## Boundaries
 
 The component still requires external order legality checks, general
-insertion and cost derivation, special projects, occupied plots, world
+insertion, unit and building cost derivation, occupancy queries, world
 creation, notifications and other subscribers. Queue vectors must be sized for the definition catalog.
 Out-of-range indexed updates throw before changing state. A positive cost
 that wraps to a zero Q8 denominator throws instead of attempting native
@@ -266,7 +396,7 @@ cause a nested check. A successful nested check also reports at the outer
 level. Shutdown preserves the pending flag.
 
 The city supplies front handlers and reservation removal through
-`QueueEffects`. Bound unit training handles the unit branches directly. Event `0x92492f56` carries change `0xd3a03c77` for a
+`QueueEffects`. Bound unit, project and district contexts handle their own front branches. Event `0x92492f56` carries change `0xd3a03c77` for a
 new front or `0x6f471c0c` for clearing a nonempty queue. `CheckProduction`
 at `0x284f6e0` requests a production decision for a live city with no
 front. `CheckProductionDecision` binds the request to the
