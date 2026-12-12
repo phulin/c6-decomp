@@ -1,0 +1,18 @@
+rva	implementation	test	status	limits
+0x26b0f80	c6::terrain::Edges::IsRiverCrossing	tests/terrain.cpp placement	implemented	Signed crossing mask.
+0x2bc9e80	c6::terrain::Builder::IsRiverSide	tests/terrain.cpp placement	implemented	Initialized crossing masks.
+0x2bc9f10	c6::terrain::Builder::IsRiverAdjacent	tests/terrain.cpp placement	implemented	Live yield plot flags.
+0x2cce650	c6::terrain::FeatureParam::FeatureParam	tests/terrain.cpp placement	implemented	Single argument.
+0x2cce680	c6::terrain::FeatureParam::FeatureParam	tests/terrain.cpp placement	implemented	Explicit direction.
+0x2d162b0	c6::terrain::Builder::GetMultiTileFeaturePlotList	tests/terrain.cpp shapes	implemented	Custom World Builder placement uses a supplied query.
+0x2d17660	c6::terrain::Builder::CanHaveFeature	tests/terrain.cpp placement	implemented	Index overload.
+0x2d176c0	c6::terrain::Builder::CanHaveFeature	tests/terrain.cpp placement, distances, shapes	implemented	Supply resolved definition lists, map and landmass state.
+0x2d17d50	c6::terrain::Builder::NaturalWonderDistanceCheck	tests/terrain.cpp distances	implemented	-
+0x2d17e70	c6::terrain::Builder::CanHaveMultiTiled	tests/terrain.cpp shapes	implemented	-
+0x2d17ee0	c6::terrain::Builder::IsNearFeature	tests/terrain.cpp distances	implemented	-
+0x2d18b10	c6::terrain::Builder::TwoAdjacent	tests/terrain.cpp shapes	implemented	-
+0x2d18c70	c6::terrain::Builder::ThreeAdjacent	tests/terrain.cpp shapes	implemented	-
+0x2d18e40	c6::terrain::Builder::ThreeTriangle	tests/terrain.cpp shapes	implemented	-
+0x2d19020	c6::terrain::Builder::FourL	tests/terrain.cpp shapes	implemented	-
+0x2d19260	c6::terrain::Builder::FourParallelogram	tests/terrain.cpp shapes	implemented	-
+0x2d195a0	c6::terrain::Builder::HasAdjacentLake	tests/terrain.cpp shapes	implemented	Logical scan result. Native callers discard it.
