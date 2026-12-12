@@ -1,0 +1,706 @@
+#include "c6/initialization.hpp"
+#include "c6/calendar.hpp"
+
+#include <algorithm>
+#include <stdexcept>
+#include <utility>
+
+namespace c6::initialization {
+namespace {
+
+template<class Row>
+Id find_index(const std::vector<Row>& rows, Hash key) {
+    if (key < rows.size()) return static_cast<Id>(key);
+    const auto found = std::ranges::find(rows, key, &Row::type);
+    return found == rows.end() ? -1 : static_cast<Id>(found - rows.begin());
+}
+
+Id find_index(const std::map<Hash, Id>& rows, Hash key) {
+    if (key < rows.size()) return static_cast<Id>(key);
+    const auto found = rows.find(key);
+    return found == rows.end() ? -1 : found->second;
+}
+
+bool missing(Hash key) {
+    return key == 0 || key == none;
+}
+
+} // namespace
+
+// Linux XP2 RVA 0x28ec1a0
+bool Slot::IsParticipant() const noexcept {
+    return status == 1 || status == 3;
+}
+
+// Linux XP2 RVA 0x28ec230
+bool Slot::IsHuman() const noexcept {
+    return status == 3;
+}
+
+// Linux XP2 RVA 0x28eb9c0
+bool Slot::IsMajor() const noexcept {
+    return level == major;
+}
+
+// Linux XP2 RVA 0x28e49c0
+void Configuration::SetStartEra(Hash type) {
+    const Id index = find_index(start_eras, type);
+    if (index != -1) start_era = start_eras[index].type;
+}
+
+// Linux XP2 RVA 0x29f56d0
+void Configuration::ValidateConfiguration() {
+    if (start_era != none && find_index(start_eras, start_era) == -1) {
+        SetStartEra(start_eras.empty() ? none : start_eras.front().type);
+    }
+}
+
+// Linux XP2 RVA 0x29f55d0
+Id Configuration::GetStartYear() const {
+    if (start_year) return *start_year;
+    if (start_era != none) {
+        for (const auto& row : start_eras) {
+            if (row.type == start_era) return row.year;
+        }
+    }
+    return -4000;
+}
+
+// Linux XP2 RVA 0x29f5680
+Id Configuration::GetStartTurn() const {
+    const Id year = GetStartYear();
+    if (turn_from_date) return turn_from_date(calendar, year, 0, speed, start_era);
+    return c6::GetTurnFromDate(year, 0);
+}
+
+// Linux XP2 RVA 0x2661420
+Id Configuration::CalculateMaxTurn() const noexcept {
+    if (turn_limit == none || turn_limit == 0x809925de) return 0;
+    if (turn_limit == 0x026a0850) return max_turns > 0 ? max_turns : 500;
+    std::uint32_t total = 0;
+    for (const auto& turns : speed_turns) total += turns.value_or(0);
+    return static_cast<Id>(total) > 0 ? static_cast<Id>(total) : 500;
+}
+
+// Linux XP2 RVA 0x290caf0
+void Initializer::InitializeSyncRandomSeed(Random* stream, Id seed) noexcept {
+    if (stream) stream->Initialize(static_cast<Hash>(seed));
+}
+
+// Linux XP2 RVA 0x2cb53a0
+Hash Initializer::GetRandomSeed() const noexcept {
+    return gameplay.GetSeed();
+}
+
+// Linux XP2 RVA 0x2cb5400
+void Initializer::SetRandomSeed(Hash seed) noexcept {
+    gameplay.Reseed(seed);
+}
+
+// Linux XP2 RVA 0x1fe5240
+std::uint16_t Initializer::GetRandNum(std::uint16_t bound) noexcept {
+    return gameplay.Get(bound);
+}
+
+// Linux XP2 RVA 0x29fb730
+void Initializer::SetCurrentGameTurn(Id turn) noexcept {
+    processor.turn = turn;
+}
+
+// Linux XP2 RVA 0x1fe4810
+Id Initializer::GetCurrentGameTurn() const noexcept {
+    return processor.turn;
+}
+
+// Linux XP2 RVA 0x2661d50
+Id Initializer::GetGameStartTurn() const {
+    return config.GetStartTurn();
+}
+
+// Linux XP2 RVA 0x2661d60
+Id Initializer::GetGameEndTurn() const {
+    const Id start = GetGameStartTurn();
+    if (config.turn_limit == none || config.turn_limit == 0x809925de) return 0;
+    const Id offset = config.turn_limit == 0xdef9f0af ? 1 : start;
+    return static_cast<Id>(static_cast<std::uint32_t>(max_turns) + offset);
+}
+
+// Linux XP2 RVA 0x2b5a7b0
+void Initializer::InitializePlayerProcessor() {
+    processor.human_first_activated = false;
+    processor.active_count = 0;
+    processing_automation = -1;
+    for (auto& player : processor.players) {
+        player.needs_activation_event = true;
+        player.first_activation = true;
+        player.needs_activation = true;
+        player.automation_processed = false;
+        player.turn_complete = false;
+        player.game_turn_complete = false;
+        player.phase_updates = player.turn_updates = player.ai_updates = 0;
+    }
+}
+
+// Linux XP2 RVA 0x2a54810
+void Initializer::InitializePhaseProcessor() {
+    processor.phase = -1;
+    phase_time_limit = 0;
+    std::fill(disabled_segments.begin(), disabled_segments.end(), false);
+    last_valid_phase = -1;
+    effects.Run(Step::turn_phase_data);
+}
+
+// Linux XP2 RVA 0x2824790
+void Initializer::InitializeAutoplay() {
+    processor.autoplay.turns = -1;
+    autoplay_resume_as = -1;
+    processor.autoplay.active = false;
+    processor.autoplay.pending_change = false;
+    processor.autoplay.pending_state = false;
+    processor.autoplay.end_turn_signaled = false;
+}
+
+// Linux XP2 RVA 0x2a0b240
+void Initializer::InitializeProcessor() {
+    InitializePlayerProcessor();
+    InitializePhaseProcessor();
+    for (Id id = 0; id < 64; ++id) {
+        last_initial_ai[id] = -1;
+        turn_order[id] = id;
+    }
+    processor.advance_turn = false;
+    processor.turn_complete = false;
+    last_ai_turn = -1;
+    processor.new_game = true;
+    InitializeAutoplay();
+}
+
+// Linux XP2 RVA 0x26614e0
+void Initializer::InitializeBaseComponents() {
+    for (std::uint32_t i = 0; i < effects.ComponentCount(); ++i) {
+        effects.Run(Step::initialize_component, static_cast<Id>(i));
+    }
+}
+
+// Partial. Command and operation registration is still supplied as one step.
+// Linux XP2 RVA 0x2d77d80
+void Initializer::InitializeComponents() {
+    InitializeBaseComponents();
+    effects.Run(Step::register_xp2_commands);
+}
+
+// Linux XP2 RVA 0x2661150
+bool Initializer::InitializeGame() {
+    if (initialized) return true;
+    initializing = true;
+    game_state_locks = 0;
+    gameplay.Lock();
+    effects.Run(Step::create_signals);
+    effects.Run(Step::create_game_effects);
+    effects.Run(Step::global_parameters);
+    effects.Run(Step::capabilities);
+    effects.Run(Step::rules);
+    processor.turn = 1;
+    max_turns = config.CalculateMaxTurn();
+    InitializePlayerManager();
+    effects.Run(Step::subscribe_map_initialized);
+    effects.Run(Step::formation_movement);
+    effects.Run(Step::trade_movement);
+    effects.Run(Step::uninitialize_global_ai);
+    if (effects.AIActive()) effects.Run(Step::initialize_global_ai);
+    effects.Run(Step::initialize_map_manager);
+    InitializeProcessor();
+    effects.Run(Step::messages);
+    effects.Run(Step::diplomacy);
+    effects.Run(Step::deals);
+    effects.Run(Step::operations);
+    effects.Run(Step::combat);
+    effects.Run(Step::victory_manager);
+    effects.Run(Step::game_summary);
+    effects.Run(Step::subscribe_lua);
+    InitializeComponents();
+    gameplay.Unlock();
+    initialized = true;
+    initializing = false;
+    return true;
+}
+
+// Linux XP2 RVA 0x29f5750
+void Initializer::InitializeGameInstance() {
+    InitializeGame();
+    config.ValidateConfiguration();
+    SetCurrentGameTurn(config.GetStartTurn());
+    effects.Run(Step::reset_boosts);
+    if (gameplay.GetSeed() == 0) gameplay.Reset(config.sync_seed);
+    for (std::uint32_t i = 0; i < effects.ComponentCount(); ++i) {
+        effects.Run(Step::game_component, static_cast<Id>(i));
+    }
+    effects.Run(Step::analysis);
+    if (effects.AIActive()) effects.Run(Step::ai_analyzers);
+}
+
+// Partial. Only the 64 gameplay slots are represented.
+// Linux XP2 RVA 0x2b51770
+bool Initializer::InitializePlayerManager() {
+    if (manager_initialized) return true;
+    allocation.clear();
+    players = {};
+    for (auto& turn : processor.players) {
+        turn.valid = turn.alive = turn.human = turn.major = turn.active = false;
+    }
+    processor.local_player = local_observer = -1;
+    processor.hotseat = config.hotseat;
+    manager_initialized = true;
+    return true;
+}
+
+// Linux XP2 RVA 0x2b30080
+void Initializer::InitializeAliveState(Id id, bool alive) {
+    processor.players.at(id).alive = alive;
+    config.slots.at(id).alive = alive;
+    effects.Run(Step::alive_configuration, id);
+}
+
+// Partial. The normal new-game parameters select alive, non-scratch players.
+// The unit, feature and continent arrays, signals and managers remain external.
+// Linux XP2 RVA 0x2b2f4c0
+bool Initializer::InitializePlayerInstance(Id id, Id difficulty) {
+    auto& player = players.at(id);
+    if (player.initialized) return true;
+    player.difficulty = difficulty;
+    auto& turn = processor.players[id];
+    turn.human = config.slots[id].IsHuman();
+    turn.major = config.slots[id].IsMajor();
+    InitializeAliveState(id, true);
+    player.ever_alive = true;
+    effects.Run(Step::player_instance_managers, id);
+    player.location = invalid;
+    player.initialized = true;
+    return true;
+}
+
+// Partial. Fresh allocations append, with component creation provided by the host.
+// Linux XP2 RVA 0x2b519d0
+Player* Initializer::AllocateInstance(Id id) {
+    auto& turn = processor.players.at(id);
+    if (!turn.valid) {
+        allocation.push_back(id);
+        turn.valid = true;
+        effects.Run(Step::create_player_components, id);
+    }
+    return &players[id];
+}
+
+// Linux XP2 RVA 0x2b51180
+Player* Initializer::ManagerInitializePlayer(Id id, Id difficulty) {
+    if (!manager_initialized) return nullptr;
+    auto* player = AllocateInstance(id);
+    if (player) {
+        InitializePlayerInstance(id, difficulty);
+        InitializeLists();
+        effects.Run(Step::visibility_player, id);
+        effects.Run(Step::player_report, id);
+    }
+    return player;
+}
+
+// Linux XP2 RVA 0x2b51c10
+void Initializer::InitializeLists() {
+    lists = {};
+    for (Id id : allocation) {
+        const auto& slot = config.slots.at(id);
+        if (processor.players[id].alive) {
+            lists.alive.push_back(id);
+            if (slot.IsMajor()) lists.majors.push_back(id);
+            else if (slot.level == barbarian) lists.barbarians.push_back(id);
+            else if (slot.level == free_cities) lists.free.push_back(id);
+            else lists.minors.push_back(id);
+        }
+        if (!players[id].ever_alive) continue;
+        lists.ever_alive.push_back(id);
+        if (slot.IsMajor()) {
+            lists.ever_majors.push_back(id);
+            if (slot.team != -1) lists.teams[slot.team].push_back(id);
+        } else if (slot.level != barbarian && slot.level != free_cities) {
+            lists.ever_minors.push_back(id);
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2b52d60
+void Initializer::SetLocalPlayer(Id id) {
+    processor.local_player = id;
+    local_observer = id == -1 ? 1000 : id;
+}
+
+// Linux XP2 RVA 0x2661930
+void Initializer::InitializeLocalPlayer() {
+    if (config.world_builder) {
+        SetLocalPlayer(-1);
+        local_observer = 1000;
+    } else if (!config.hotseat) {
+        const Id id = effects.EngineLocalPlayer();
+        SetLocalPlayer(id >= 0 && id < 64 && processor.players[id].valid ? id : -1);
+    } else {
+        Id local = 1000;
+        for (Id id : lists.alive) {
+            if (config.slots[id].IsHuman() && processor.players[id].active) {
+                local = id;
+                break;
+            }
+        }
+        if (local == 1000) {
+            for (Id id : lists.alive) {
+                if (config.slots[id].IsHuman()) {
+                    local = id;
+                    break;
+                }
+            }
+        }
+        SetLocalPlayer(local);
+    }
+}
+
+// Linux XP2 RVA 0x2aee770
+void Initializer::SetEra(Id id, Hash era) {
+    auto& player = players.at(id);
+    const Id next = find_index(config.eras, era);
+    if (next == player.era) return;
+    const Id previous = std::exchange(player.era, next);
+    effects.Run(Step::player_era_signal, id, next);
+    if (game_attached) effects.Run(Step::game_era_signal, id, previous);
+    for (Id city : player.city_order) effects.Run(Step::city_era_report, id, city);
+    effects.Run(Step::player_era_report, id, next);
+}
+
+// Linux XP2 RVA 0x2aee920
+void Initializer::SetStartingEra(Id id, Hash era) {
+    const Id index = era > 0x7ff ? find_index(config.eras, era) : static_cast<Id>(era);
+    SetEra(id, static_cast<Hash>(index));
+}
+
+// Linux XP2 RVA 0x29f6f20
+void Initializer::InitializePlayer(Id id) {
+    const auto& slot = config.slots.at(id);
+    if (!slot.IsParticipant() || missing(slot.civilization)) return;
+    if (missing(slot.leader) && slot.IsMajor()) return;
+    Id difficulty = find_index(config.difficulties, slot.handicap);
+    if (difficulty == -1) difficulty = find_index(config.difficulties, config.handicap);
+    ManagerInitializePlayer(id, difficulty);
+    if (!players[id].initialized) return;
+    effects.Run(Step::listeners, id);
+    SetStartingEra(id, missing(slot.era) ? config.start_era : slot.era);
+    effects.Run(Step::player_ai, id);
+    effects.Run(Step::civilization, id);
+    if (config.world_builder) return;
+    if (slot.level == barbarian) effects.Run(Step::barbarian_player, id);
+    else if (slot.level == free_cities) effects.Run(Step::free_cities_player, id);
+}
+
+// Linux XP2 RVA 0x29f6bb0
+void Initializer::InitializePlayers() {
+    for (Id id = 0; id < 64; ++id) {
+        if (config.slots[id].IsParticipant()) InitializePlayer(id);
+    }
+    effects.Run(Step::wait_ai_jobs);
+    for (Id id = 0; id < 64; ++id) {
+        if (config.slots[id].IsParticipant() && processor.players[id].valid) {
+            effects.Run(Step::player_signal, id);
+        }
+    }
+    InitializeLists();
+    InitializeLocalPlayer();
+}
+
+// Linux XP2 RVA 0x29f5830
+void Initializer::InitializeAISystems() {
+    effects.Run(Step::global_ai_systems);
+    for (Id id : lists.alive) effects.Run(Step::ai_post_load, id);
+    for (Id id : lists.barbarians) {
+        for (Id other : lists.ever_alive) {
+            const auto level = config.slots[other].level;
+            if (level != barbarian && level != free_cities) effects.Run(Step::war, id, other);
+        }
+    }
+    for (Id id : lists.free) {
+        for (Id other : lists.ever_majors) {
+            if (config.slots[other].level != free_cities) effects.Run(Step::war, id, other);
+        }
+    }
+}
+
+// Linux XP2 RVA 0x29f6d10
+void Initializer::InitializePlayerHistoricalAgendas() {
+    for (Id id : lists.majors) {
+        const Id agenda = effects.HistoricalAgenda(id);
+        if (agenda != -1) effects.Run(Step::historical_agenda, id, agenda);
+    }
+}
+
+// Linux XP2 RVA 0x29f70f0
+void Initializer::InitializePlayerRandomAgendasForEra(Id era) {
+    for (const auto& row : config.random_agendas) {
+        if (row.era == era) effects.SelectRandomAgendas(row, -1);
+    }
+}
+
+// Linux XP2 RVA 0x29f6d70
+void Initializer::InitializePlayerRandomAgendas() {
+    const Id start = find_index(config.eras, config.start_era);
+    if (start < 0) throw std::invalid_argument("missing start era for random agendas");
+    const Id chronology = config.eras[start].chronology;
+    for (std::size_t i = 0; i < config.eras.size(); ++i) {
+        if (config.eras[i].chronology <= chronology) {
+            InitializePlayerRandomAgendasForEra(static_cast<Id>(i));
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2d13500
+bool StartPosInfo::operator==(const StartPosInfo& other) const noexcept {
+    return type == other.type && index == other.index;
+}
+
+// Linux XP2 RVA 0x2d0f390
+Id StartPositioner::GetStartPosition(StartPosInfo info) const {
+    for (const auto& [plot, value] : positions) {
+        if (value == info) return plot;
+    }
+    return -1;
+}
+
+// Linux XP2 RVA 0x2d0f610
+Id StartPositioner::GetStartPositionCount(StartPosInfo info) const {
+    Id count = 0;
+    for (const auto& entry : positions) {
+        if (entry.second == info) ++count;
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x2d0f6a0
+Id StartPositioner::GetStartPositionByIndex(Id index, StartPosInfo info) const {
+    for (const auto& [plot, value] : positions) {
+        if (value != info) continue;
+        if (index <= 0) return plot;
+        --index;
+    }
+    return -1;
+}
+
+// Linux XP2 RVA 0x2d0f4e0
+void Initializer::SetPlotStartPositionState(Id plot, bool starting) {
+    if (!map || !map->GetPlot(plot)) return;
+    if (starting) starts.starting_plots.insert(plot);
+    else starts.starting_plots.erase(plot);
+    effects.Run(Step::plot_start_state, plot, starting);
+}
+
+// Partial. Scratch player 64 is outside the scheduler roster.
+// Linux XP2 RVA 0x2d0f1d0
+void Initializer::SetPlayerStartPositionConfig(Id id, Id plot) {
+    if (id < 0 || id >= 64) return;
+    const auto position = map && map->IsPlot(plot) ? map->GetPlotXY(plot) : invalid;
+    config.slots[id].position = position;
+    if (processor.players[id].valid) SetLocation(id, position);
+    effects.Run(Step::position_configuration, id);
+}
+
+// Linux XP2 RVA 0x2d0f430
+void Initializer::ClearStartPosition(Id plot) {
+    const auto found = starts.positions.find(plot);
+    if (found == starts.positions.end()) return;
+    const StartPosInfo previous = found->second;
+    starts.positions.erase(found);
+    SetPlotStartPositionState(plot, false);
+    if (previous.type == StartType::player) SetPlayerStartPositionConfig(previous.index, -1);
+}
+
+// Linux XP2 RVA 0x2d0f2e0
+void Initializer::SetStartPosition(Id plot, StartPosInfo info) {
+    if (info.type == StartType::empty) {
+        ClearStartPosition(plot);
+        return;
+    }
+    if (info.type != StartType::random_major && info.type != StartType::random_minor) {
+        const Id previous = starts.GetStartPosition(info);
+        if (previous == plot) return;
+        if (previous != -1) ClearStartPosition(previous);
+    }
+    auto& entry = starts.positions[plot];
+    if (entry.type == StartType::player) SetPlayerStartPositionConfig(entry.index, -1);
+    entry = info;
+    SetPlotStartPositionState(plot, true);
+    if (info.type == StartType::player) SetPlayerStartPositionConfig(info.index, plot);
+}
+
+// Linux XP2 RVA 0x2b2c810
+void Initializer::SetLocation(Id id, PlotCoord location) {
+    const auto configured = config.slots.at(id).position;
+    if (configured != location) {
+        if (!map) throw std::logic_error("setting a start position requires a map");
+        if (location.IsValid()) {
+            SetStartPosition(map->GetPlotIndex(location), {StartType::player, id});
+        } else if (configured.IsValid()) {
+            ClearStartPosition(map->GetPlotIndex(configured));
+        }
+    }
+    players[id].location = location;
+}
+
+// Linux XP2 RVA 0x29f62d0
+void Initializer::PlaceOnSameTeam(Id first, Id second) {
+    effects.Run(Step::permanent_alliance, first, second);
+    effects.Run(Step::permanent_alliance, second, first);
+    effects.Run(Step::recheck_visibility, first, second);
+    effects.Run(Step::recheck_visibility, second, first);
+}
+
+// Linux XP2 RVA 0x29f60c0
+void Initializer::InitializeTeams() {
+    std::vector<std::pair<Id, Id>> pairs;
+    for (Id first : lists.alive) {
+        const Id team = config.slots[first].team;
+        if (team == -1) continue;
+        for (Id second : lists.alive) {
+            if (first < second && config.slots[second].team == team) {
+                pairs.emplace_back(first, second);
+            }
+        }
+    }
+    for (const auto& [first, second] : pairs) PlaceOnSameTeam(first, second);
+}
+
+// Linux XP2 RVA 0x29f5aa0
+bool Initializer::InitializePlayersFromStartPositions(bool allow_assignment) {
+    if (config.world_builder) return true;
+    if (!map) throw std::logic_error("starting positions require a generated map");
+    const bool initially_empty = starts.positions.empty();
+    bool missing_plot = false;
+    const auto choose = [&](StartPosInfo info) {
+        const Id count = starts.GetStartPositionCount(info);
+        if (!count) return Id{-1};
+        const Id index = count == 1 ? 0 : GetRandNum(static_cast<std::uint16_t>(count));
+        return starts.GetStartPositionByIndex(index, info);
+    };
+    for (Id id : lists.alive) {
+        const auto& slot = config.slots[id];
+        const auto& player = players[id];
+        if (slot.level == barbarian || player.location.IsValid()) continue;
+        if (player.capital) {
+            SetLocation(id, *player.capital);
+        } else if (player.settler || player.first_unit) {
+            SetLocation(id, player.settler ? *player.settler : *player.first_unit);
+        } else if (slot.position.IsValid() && map->GetPlot(slot.position)) {
+            SetLocation(id, slot.position);
+        } else {
+            Id plot = choose({StartType::leader, find_index(config.leaders, slot.leader)});
+            if (plot == -1) {
+                plot = choose({StartType::civilization, find_index(config.civilizations, slot.civilization)});
+            }
+            if (plot == -1) {
+                if (slot.level == free_cities) continue;
+                plot = choose({slot.IsMajor() ? StartType::random_major : StartType::random_minor});
+            }
+            if (map->IsPlot(plot)) SetLocation(id, map->GetPlotXY(plot));
+            else missing_plot = true;
+        }
+    }
+    bool success = true;
+    if (missing_plot && allow_assignment && initially_empty) {
+        effects.Run(Step::create_generator);
+        success = effects.AssignStartingPositions();
+        effects.Run(Step::destroy_generator);
+    }
+    for (Id id : lists.alive) {
+        const Hash level = config.slots[id].level;
+        if (level != barbarian && level != free_cities && !players[id].location.IsValid()) {
+            success = false;
+        }
+    }
+    if (!success) return false;
+    for (Id id : lists.alive) {
+        const Hash level = config.slots[id].level;
+        if (level != barbarian && level != free_cities) {
+            effects.Run(Step::starting_state, id);
+        } else {
+            const Id era = players[id].era;
+            if (era != -1 && config.eras.at(era).chronology >= 2) {
+                effects.Run(Step::previous_techs, id, era);
+                effects.Run(Step::previous_civics, id, era);
+            }
+        }
+    }
+    effects.Run(Step::ai_start_positions);
+    InitializeTeams();
+    return true;
+}
+
+// Linux XP2 RVA 0x29f5a20
+void Initializer::InitializeVictoryConditions() {
+    effects.Run(Step::global_defeats);
+    for (Id id : lists.alive) effects.Run(Step::player_victory, id);
+}
+
+// Linux XP2 RVA 0x29fb890
+MapParameters::MapParameters(Id width, Id height, Id top, Id bottom, bool wrap_x, bool wrap_y, Hash size)
+    : width(width), height(height), top_latitude(top), bottom_latitude(bottom),
+      wrap_x(wrap_x), wrap_y(wrap_y), size(size) {}
+
+// Linux XP2 RVA 0x29fb8c0
+bool Initializer::DisableVisibilityUpdateMessages(bool disabled) noexcept {
+    return std::exchange(visibility_disabled, disabled);
+}
+
+// Linux XP2 RVA 0x29f6df0
+bool Initializer::IsGenerating() const noexcept {
+    return generating;
+}
+
+// Partial. The serialized World Builder map path is unsupported.
+// Linux XP2 RVA 0x29f6380
+bool Initializer::InitializeNewGame() {
+    generating = true;
+    if (config.world_builder) config.map_world_builder = true;
+    InitializeGameInstance();
+    InitializePlayers();
+    if (!config.world_builder) {
+        InitializeAISystems();
+        InitializePlayerHistoricalAgendas();
+        InitializePlayerRandomAgendas();
+    }
+    parameters.emplace(0, 0, 90, -90, true, false, none);
+    const bool previous = DisableVisibilityUpdateMessages(true);
+    bool success = false;
+    const Script script = effects.ResolveScriptPath();
+    if (script == Script::lua) {
+        effects.Run(Step::create_generator);
+        if (config.world_builder) parameters->wrap_x = config.map_wrap;
+        effects.Run(Step::map_init_data);
+        map_random.Reset(config.map_seed);
+        effects.Run(Step::initialize_map);
+        DisableVisibilityUpdateMessages(true);
+        if (!effects.GenerateRandomMap()) {
+            effects.ReportError(Error::generate_map, 0x5c1317d7);
+        } else {
+            effects.Run(Step::map_generated, 0x1386bf43);
+            success = InitializePlayersFromStartPositions(false);
+            if (!success) effects.ReportError(Error::initialize_players, 0x5c1317d7);
+        }
+        effects.Run(Step::destroy_generator);
+    }
+    if (success) {
+        effects.Run(Step::load_gameplay_scripts);
+        if (!config.world_builder) InitializeVictoryConditions();
+        if (!config.world_builder) {
+            effects.Run(Step::new_game_lua);
+            effects.Run(Step::new_game_signal);
+        }
+    }
+    effects.Run(Step::close_world_builder_map);
+    DisableVisibilityUpdateMessages(previous);
+    generating = false;
+    return success;
+}
+
+} // namespace c6::initialization

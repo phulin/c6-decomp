@@ -1,0 +1,58 @@
+rva	implementation	test	status	limits
+0x1fe4810	c6::initialization::Initializer::GetCurrentGameTurn	tests/initialization.cpp test_calendar	implemented	-
+0x1fe5240	c6::initialization::Initializer::GetRandNum	tests/initialization.cpp test_game_setup	implemented	-
+0x2661150	c6::initialization::Initializer::InitializeGame	tests/initialization.cpp test_game_setup	implemented	Manager setup, signal subscription and component bodies supplied.
+0x2661420	c6::initialization::Configuration::CalculateMaxTurn	tests/initialization.cpp test_calendar	implemented	Resolved speed-turn rows, empty when speed lookup failed.
+0x26614e0	c6::initialization::Initializer::InitializeBaseComponents	tests/initialization.cpp test_game_setup	implemented	Game component bodies supplied.
+0x2661930	c6::initialization::Initializer::InitializeLocalPlayer	tests/initialization.cpp test_slots	partial	Engine player supplied. Scratch slot 64 is unsupported.
+0x2661d50	c6::initialization::Initializer::GetGameStartTurn	tests/initialization.cpp test_calendar	implemented	-
+0x2661d60	c6::initialization::Initializer::GetGameEndTurn	tests/initialization.cpp test_calendar	implemented	Attached game configuration required.
+0x2824790	c6::initialization::Initializer::InitializeAutoplay	tests/initialization.cpp test_processor	implemented	Logging excluded.
+0x28e49c0	c6::initialization::Configuration::SetStartEra	tests/initialization.cpp test_calendar	implemented	-
+0x28eb9c0	c6::initialization::Slot::IsMajor	tests/initialization.cpp test_slots	implemented	-
+0x28ec1a0	c6::initialization::Slot::IsParticipant	tests/initialization.cpp test_slots	implemented	-
+0x28ec230	c6::initialization::Slot::IsHuman	tests/initialization.cpp test_slots	implemented	-
+0x290caf0	c6::initialization::Initializer::InitializeSyncRandomSeed	tests/initialization.cpp test_game_setup	implemented	Null stream represents absent game. Logging excluded.
+0x29f55d0	c6::initialization::Configuration::GetStartYear	tests/initialization.cpp test_calendar	implemented	-
+0x29f5680	c6::initialization::Configuration::GetStartTurn	tests/initialization.cpp test_calendar	implemented	Uses supplied date conversion or Standard speed and Ancient start.
+0x29f56d0	c6::initialization::Configuration::ValidateConfiguration	tests/initialization.cpp test_calendar	implemented	-
+0x29f5750	c6::initialization::Initializer::InitializeGameInstance	tests/initialization.cpp test_game_setup	implemented	Boost reset, component bodies and analysis supplied.
+0x29f5830	c6::initialization::Initializer::InitializeAISystems	tests/initialization.cpp test_ai_and_teams	implemented	AI setup and declaration of war supplied.
+0x29f5a20	c6::initialization::Initializer::InitializeVictoryConditions	tests/initialization.cpp test_ai_and_teams	implemented	Global and individual victory manager calls supplied.
+0x29f5aa0	c6::initialization::Initializer::InitializePlayersFromStartPositions	tests/initialization.cpp test_start_selection	implemented	Resolved capital and unit lookups. Map assignment, initial grants and AI supplied.
+0x29f60c0	c6::initialization::Initializer::InitializeTeams	tests/initialization.cpp test_ai_and_teams	implemented	-
+0x29f62d0	c6::initialization::Initializer::PlaceOnSameTeam	tests/initialization.cpp test_ai_and_teams	implemented	Alliance mutation and visibility recalculation supplied.
+0x29f6380	c6::initialization::Initializer::InitializeNewGame	tests/initialization.cpp test_new_game	partial	Lua map path only. Serialized World Builder maps unsupported. Map generation and scripting supplied.
+0x29f6bb0	c6::initialization::Initializer::InitializePlayers	tests/initialization.cpp test_players	implemented	64 slots in ID order. AI wait and signal subscribers supplied.
+0x29f6d10	c6::initialization::Initializer::InitializePlayerHistoricalAgendas	tests/initialization.cpp test_ai_and_teams	implemented	Agenda lookup and installation supplied.
+0x29f6d70	c6::initialization::Initializer::InitializePlayerRandomAgendas	tests/initialization.cpp test_ai_and_teams	implemented	Requires a valid starting era definition.
+0x29f6df0	c6::initialization::Initializer::IsGenerating	tests/initialization.cpp test_new_game	implemented	-
+0x29f6f20	c6::initialization::Initializer::InitializePlayer	tests/initialization.cpp test_players	implemented	Player component setup and manager calls supplied.
+0x29f70f0	c6::initialization::Initializer::InitializePlayerRandomAgendasForEra	tests/initialization.cpp test_ai_and_teams	implemented	Tag collection and visibility resolved. Selection supplied.
+0x29fb730	c6::initialization::Initializer::SetCurrentGameTurn	tests/initialization.cpp test_calendar	implemented	-
+0x29fb890	c6::initialization::MapParameters::MapParameters	tests/initialization.cpp test_new_game	implemented	-
+0x29fb8c0	c6::initialization::Initializer::DisableVisibilityUpdateMessages	tests/initialization.cpp test_new_game	implemented	-
+0x2a0b240	c6::initialization::Initializer::InitializeProcessor	tests/initialization.cpp test_processor	implemented	Processor consumes the initial identity order only.
+0x2a54810	c6::initialization::Initializer::InitializePhaseProcessor	tests/initialization.cpp test_processor	implemented	Caller sizes segment flags and supplies phase data.
+0x2aee770	c6::initialization::Initializer::SetEra	tests/initialization.cpp test_players	implemented	Signals and reports supplied, city order provided.
+0x2aee920	c6::initialization::Initializer::SetStartingEra	tests/initialization.cpp test_players	implemented	-
+0x2b2c810	c6::initialization::Initializer::SetLocation	tests/initialization.cpp test_positioner	implemented	-
+0x2b2f4c0	c6::initialization::Initializer::InitializePlayerInstance	tests/initialization.cpp test_slots	partial	Only ordinary new-game parameters. Archive, signals, arrays and managers grouped into one supplied step.
+0x2b30080	c6::initialization::Initializer::InitializeAliveState	tests/initialization.cpp test_slots	implemented	Configuration event supplied.
+0x2b51180	c6::initialization::Initializer::ManagerInitializePlayer	tests/initialization.cpp test_slots	implemented	Visibility and event reporting supplied.
+0x2b51770	c6::initialization::Initializer::InitializePlayerManager	tests/initialization.cpp test_slots	partial	64 gameplay slots only. No scratch slot 64 or reloading a roster.
+0x2b519d0	c6::initialization::Initializer::AllocateInstance	tests/initialization.cpp test_slots	partial	Fresh allocation and duplicate access. No hole reuse or component factory loops.
+0x2b51c10	c6::initialization::Initializer::InitializeLists	tests/initialization.cpp test_slots	implemented	Uses one ordered ID list per category for both pointer and ID lookups.
+0x2b52d60	c6::initialization::Initializer::SetLocalPlayer	tests/initialization.cpp test_slots	implemented	-
+0x2b5a7b0	c6::initialization::Initializer::InitializePlayerProcessor	tests/initialization.cpp test_processor	implemented	-
+0x2cb53a0	c6::initialization::Initializer::GetRandomSeed	tests/initialization.cpp test_game_setup	implemented	-
+0x2cb5400	c6::initialization::Initializer::SetRandomSeed	tests/initialization.cpp test_game_setup	implemented	-
+0x2d0f1d0	c6::initialization::Initializer::SetPlayerStartPositionConfig	tests/initialization.cpp test_positioner	partial	Scratch slot 64 is unsupported.
+0x2d0f2e0	c6::initialization::Initializer::SetStartPosition	tests/initialization.cpp test_positioner	implemented	-
+0x2d0f390	c6::initialization::StartPositioner::GetStartPosition	tests/initialization.cpp test_positioner	implemented	-
+0x2d0f430	c6::initialization::Initializer::ClearStartPosition	tests/initialization.cpp test_positioner	implemented	-
+0x2d0f4e0	c6::initialization::Initializer::SetPlotStartPositionState	tests/initialization.cpp test_positioner	implemented	Plot report supplied.
+0x2d0f610	c6::initialization::StartPositioner::GetStartPositionCount	tests/initialization.cpp test_positioner	implemented	-
+0x2d0f6a0	c6::initialization::StartPositioner::GetStartPositionByIndex	tests/initialization.cpp test_positioner	implemented	-
+0x2d13500	c6::initialization::StartPosInfo::operator==	tests/initialization.cpp test_positioner	implemented	-
+0x2d77d80	c6::initialization::Initializer::InitializeComponents	tests/initialization.cpp test_game_setup	partial	XP2 command and operation registrations grouped into one supplied step.

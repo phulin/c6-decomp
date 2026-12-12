@@ -1,0 +1,602 @@
+#include "c6/initialization.hpp"
+
+#include <algorithm>
+#include <iostream>
+#include <limits>
+#include <stdexcept>
+#include <tuple>
+
+namespace {
+
+using namespace c6;
+using namespace c6::initialization;
+using enum Step;
+constexpr Hash ancient = 0x10000, classical = 0x20000, medieval = 0x30000;
+using Ids = std::vector<Id>;
+
+void expect(bool ok, const char* message) {
+    if (!ok) throw std::runtime_error(message);
+}
+
+struct Call {
+    Step step;
+    Id first = -1, second = -1;
+    bool operator==(const Call&) const = default;
+};
+using Calls = std::vector<Call>;
+
+struct Fixture : Effects {
+    Configuration config;
+    Processor turn;
+    Random gameplay, map_random;
+    Map map{10, 6, true, false};
+    Initializer game{config, turn, gameplay, map_random, *this, &map};
+    Calls calls;
+    std::vector<Error> errors;
+    std::vector<std::tuple<Id, Id, Id>> agendas;
+    bool ai = false, generated = true, assigned = true;
+    Id local = -1;
+    std::uint32_t components = 0;
+    Script script = Script::lua;
+    std::function<void(Step)> observe;
+    std::function<void()> assign;
+
+    Fixture() {
+        config.sync_seed = 591941;
+        config.map_seed = 917431;
+        config.start_era = ancient;
+        config.start_eras = {{ancient, -4000}, {classical, -1000}, {medieval, 400}};
+        config.eras = {{ancient, 0}, {classical, 1}, {medieval, 2}};
+        config.leaders = {{0x1111, 0}, {0x1112, 1}};
+        config.civilizations = {{0x2222, 0}, {0x2223, 1}};
+    }
+
+    void slot(Id id, Hash level = major, Id status = 3) {
+        config.slots.at(id) = Slot{status, 0x2222, 0x1111, level};
+    }
+
+    void Run(Step step, Id a, Id b) override {
+        calls.push_back({step, a, b});
+        if (observe) observe(step);
+    }
+    bool AIActive() const override { return ai; }
+    std::uint32_t ComponentCount() const override { return components; }
+    Id EngineLocalPlayer() const override { return local; }
+    Id HistoricalAgenda(Id player) const override { return player == 4 ? 7 : -1; }
+    void SelectRandomAgendas(const RandomAgenda& row, Id player) override {
+        expect(player == -1 && row.tags == Ids{4, 8}, "agenda arguments");
+        agendas.emplace_back(row.era, row.count, row.visibility);
+    }
+    Script ResolveScriptPath() override {
+        expect(game.IsGenerating() && game.visibility_disabled, "resolution flags");
+        return script;
+    }
+    bool GenerateRandomMap() override {
+        expect(game.visibility_disabled && map_random.seed == config.map_seed, "map reset before generation");
+        return generated;
+    }
+    bool AssignStartingPositions() override {
+        if (assign) assign();
+        return assigned;
+    }
+    void ReportError(Error error, Hash code) override {
+        expect(code == 0x5c1317d7, "generation error code");
+        errors.push_back(error);
+    }
+    bool saw(Step step) const {
+        return std::ranges::find(calls, step, &Call::step) != calls.end();
+    }
+};
+
+void test_calendar() {
+    Fixture f;
+    auto& c = f.config;
+    c.SetStartEra(1);
+    expect(c.start_era == classical && c.GetStartYear() == -1000, "index converted to era hash");
+    c.SetStartEra(0x9999);
+    expect(c.start_era == classical, "unknown setter no-op");
+    c.start_era = 0x9999;
+    c.ValidateConfiguration();
+    expect(c.start_era == ancient, "first definition fallback");
+    c.start_era = none;
+    c.ValidateConfiguration();
+    expect(c.start_era == none && c.GetStartYear() == -4000, "unspecified era");
+    c.start_era = 1;
+    c.ValidateConfiguration();
+    expect(c.start_era == 1 && c.GetStartYear() == -4000, "year compares hash only");
+    c.start_eras.clear();
+    c.ValidateConfiguration();
+    expect(c.start_era == 1, "empty collection rejects sentinel write");
+    c.start_year = -1000;
+    expect(c.GetStartYear() == -1000 && c.GetStartTurn() == 76, "explicit year and Standard calendar");
+    c.calendar = 12;
+    c.speed = 21;
+    c.turn_from_date = [](Hash calendar, Id year, Id month, Hash speed, Hash era) {
+        expect(calendar == 12 && year == -1000 && month == 0 && speed == 21 && era == 1, "calendar call");
+        return 91;
+    };
+    f.game.SetCurrentGameTurn(-9);
+    expect(f.game.GetCurrentGameTurn() == -9 && f.game.GetGameStartTurn() == 91, "turn independence");
+    f.game.max_turns = 200;
+    for (Hash mode : {none, 0x809925deu}) {
+        c.turn_limit = mode;
+        expect(c.CalculateMaxTurn() == 0 && f.game.GetGameEndTurn() == 0, "no limit");
+    }
+    c.turn_limit = 0x026a0850;
+    c.max_turns = -8;
+    expect(c.CalculateMaxTurn() == 500, "nonpositive custom fallback");
+    c.max_turns = 200;
+    expect(c.CalculateMaxTurn() == 200 && f.game.GetGameEndTurn() == 291, "custom limit");
+    c.turn_limit = 0xdef9f0af;
+    expect(c.CalculateMaxTurn() == 500 && f.game.GetGameEndTurn() == 201, "fixed calendar limit");
+    c.speed_turns = {10, std::nullopt, 22};
+    expect(c.CalculateMaxTurn() == 32, "speed increments");
+    c.speed_turns = {std::numeric_limits<Id>::max(), 1};
+    expect(c.CalculateMaxTurn() == 500, "signed wrapped total");
+}
+
+void test_processor() {
+    Fixture f;
+    auto& g = f.game;
+    auto& t = f.turn;
+    t.active_count = 2;
+    t.human_first_activated = true;
+    g.processing_automation = 7;
+    auto& last = t.players.back();
+    last.major = last.automation_processed = last.turn_complete = last.game_turn_complete = true;
+    last.phase_updates = last.turn_updates = last.ai_updates = 9;
+    g.InitializePlayerProcessor();
+    expect(t.active_count == 0 && !t.human_first_activated && g.processing_automation == -1 && last.major,
+           "player processor resets counters and preserves roster");
+    for (auto& p : t.players) {
+        expect(p.needs_activation_event && p.needs_activation && p.first_activation &&
+               !p.automation_processed && !p.turn_complete && !p.game_turn_complete &&
+               !p.phase_updates && !p.turn_updates && !p.ai_updates, "activation flags");
+    }
+    t.phase = g.last_valid_phase = g.phase_time_limit = 9;
+    g.disabled_segments = {true, false, true};
+    g.InitializePhaseProcessor();
+    expect(t.phase == -1 && g.last_valid_phase == -1 && !g.phase_time_limit &&
+           g.disabled_segments == std::vector<bool>(3, false) && f.calls == Calls{{turn_phase_data}},
+           "phase data reset");
+    t.autoplay = {true, true, true, true, 8};
+    g.autoplay_resume_as = 2;
+    g.InitializeAutoplay();
+    expect(t.autoplay == Autoplay{false, false, false, false, -1} && g.autoplay_resume_as == -1,
+           "autoplay sentinels");
+    t.new_game = false;
+    t.advance_turn = t.turn_complete = t.needs_update = true;
+    g.last_ai_turn = 98;
+    g.InitializeProcessor();
+    expect(t.new_game && !t.advance_turn && !t.turn_complete && t.needs_update &&
+           g.last_ai_turn == -1, "round flags and untouched update");
+    for (Id id = 0; id < 64; ++id) {
+        expect(g.turn_order[id] == id && g.last_initial_ai[id] == -1, "identity order");
+    }
+}
+
+void test_game_setup() {
+    Fixture f;
+    auto& g = f.game;
+    auto& r = f.gameplay;
+    r.calls = r.resets = r.locks = 4;
+    Initializer::InitializeSyncRandomSeed(nullptr, 3);
+    Initializer::InitializeSyncRandomSeed(&r, -1);
+    expect(g.GetRandomSeed() == none && !r.calls && !r.resets && !r.locks, "context initialize");
+    g.SetRandomSeed(2);
+    expect(g.GetRandNum(3) == 1 && g.GetRandomSeed() == 2207042835u && r.calls == 1 && r.resets == 1,
+           "sync stream forwarding");
+    f.components = 2;
+    g.InitializeBaseComponents();
+    expect(f.calls == Calls{{initialize_component, 0}, {initialize_component, 1}}, "component pass");
+    f.calls.clear();
+    g.InitializeComponents();
+    expect(f.calls == Calls{{initialize_component, 0}, {initialize_component, 1},
+           {register_xp2_commands}}, "XP2 registration after base");
+    f.calls.clear();
+    f.components = 0;
+    g.game_state_locks = 5;
+    r.Lock();
+    f.config.turn_limit = 0x026a0850;
+    f.config.max_turns = 12;
+    f.turn.turn = 99;
+    f.observe = [&](Step) { expect(g.initializing && !g.game_state_locks && r.locks == 2, "lock during setup"); };
+    expect(g.InitializeGame() && g.initialized && !g.initializing && r.locks == 1 &&
+           f.turn.turn == 1 && g.max_turns == 12, "initial setup");
+    expect(f.calls == Calls{{create_signals}, {create_game_effects}, {global_parameters}, {capabilities},
+        {rules}, {subscribe_map_initialized}, {formation_movement}, {trade_movement},
+        {uninitialize_global_ai}, {initialize_map_manager}, {turn_phase_data}, {messages},
+        {diplomacy}, {deals}, {operations}, {combat}, {victory_manager}, {game_summary},
+        {subscribe_lua}, {register_xp2_commands}}, "game manager order");
+    f.calls.clear();
+    f.turn.turn = 23;
+    expect(g.InitializeGame() && f.calls.empty() && f.turn.turn == 23, "setup once");
+    f.observe = {};
+    f.config.start_year = -1000;
+    g.InitializeGameInstance();
+    expect(r.seed == 2207042835u && r.resets == 1 && r.calls == 1 && f.turn.turn == 76 &&
+           f.calls == Calls{{reset_boosts}, {analysis}}, "nonzero stream preserved");
+    Fixture fresh;
+    fresh.ai = true;
+    fresh.config.start_era = 0x9999;
+    fresh.gameplay.calls = 7;
+    fresh.components = 1;
+    fresh.observe = [&](Step step) {
+        if (step == reset_boosts) expect(!fresh.gameplay.seed && fresh.config.start_era == ancient,
+                                    "boost before seed");
+        if (step == game_component) {
+            expect(fresh.gameplay.seed == 591941 && !fresh.gameplay.locks, "component sees seed");
+            fresh.components = 2;
+        }
+    };
+    fresh.game.InitializeGameInstance();
+    expect(fresh.gameplay.resets == 2 && fresh.gameplay.calls == 7 && fresh.saw(initialize_global_ai),
+           "zero seed reset preserves calls");
+    expect(Calls(fresh.calls.end() - 5, fresh.calls.end()) == Calls{{reset_boosts}, {game_component, 0},
+           {game_component, 1}, {analysis}, {ai_analyzers}}, "live component count");
+}
+
+void test_slots() {
+    Fixture f;
+    auto& g = f.game;
+    auto& c = f.config;
+    for (Id status = -1; status <= 6; ++status) {
+        const Slot slot{status};
+        expect(slot.IsParticipant() == (status == 1 || status == 3) &&
+               slot.IsHuman() == (status == 3) && !slot.IsMajor(), "slot status");
+    }
+    f.slot(5);
+    expect(c.slots[5].IsMajor(), "major level");
+    expect(!g.ManagerInitializePlayer(5, 1) && f.calls.empty(), "inactive manager");
+    expect(g.InitializePlayerManager(), "manager ready");
+    auto* first = g.AllocateInstance(5);
+    expect(first == g.AllocateInstance(5) && g.allocation == Ids{5} &&
+           f.calls == Calls{{create_player_components, 5}}, "unique allocation");
+    g.InitializeAliveState(5, false);
+    expect(!c.slots[5].alive && !f.turn.players[5].alive && f.saw(alive_configuration), "dead state");
+    expect(g.InitializePlayerInstance(5, 2) && g.InitializePlayerInstance(5, 3) &&
+           first->ever_alive && first->difficulty == 2 && c.slots[5].alive && f.turn.players[5].human,
+           "initialize once");
+    expect(g.InitializePlayerManager() && g.allocation == Ids{5}, "manager guard");
+    f.slot(1, free_cities, 1);
+    f.slot(2, barbarian, 1);
+    f.slot(4, 0x7788, 1);
+    f.slot(3);
+    c.slots[3].team = c.slots[5].team = 8;
+    for (Id id : {1, 2, 4, 3}) expect(g.ManagerInitializePlayer(id, 7), "allocate");
+    g.InitializeAliveState(3, false);
+    g.InitializeLists();
+    expect(g.lists.alive == Ids{5, 1, 2, 4} && g.lists.majors == Ids{5} &&
+           g.lists.free == Ids{1} && g.lists.barbarians == Ids{2} && g.lists.minors == Ids{4} &&
+           g.lists.ever_alive == g.allocation && g.lists.ever_minors == Ids{4} &&
+           g.lists.ever_majors == Ids{5, 3} && g.lists.teams.at(8) == Ids{5, 3}, "allocation order");
+    g.SetLocalPlayer(-1);
+    expect(g.local_observer == 1000 && f.turn.local_player == -1, "observer fallback");
+    g.InitializeLocalPlayer();
+    expect(f.turn.local_player == 5 && g.local_observer == 5, "first alive human");
+    g.InitializeAliveState(3, true);
+    g.InitializeLists();
+    f.turn.players[3].active = true;
+    g.InitializeLocalPlayer();
+    expect(f.turn.local_player == 3, "active human preferred");
+    c.slots[5].status = c.slots[3].status = 1;
+    g.InitializeLocalPlayer();
+    expect(f.turn.local_player == 1000, "hotseat without human");
+    c.hotseat = false;
+    f.local = 2;
+    g.InitializeLocalPlayer();
+    expect(f.turn.local_player == 2, "engine local player");
+    f.local = 12;
+    g.InitializeLocalPlayer();
+    expect(f.turn.local_player == -1, "invalid local player");
+    c.world_builder = true;
+    f.local = 5;
+    g.InitializeLocalPlayer();
+    expect(f.turn.local_player == -1 && g.local_observer == 1000, "builder observer");
+}
+
+void test_players() {
+    Fixture f;
+    auto& g = f.game;
+    auto& c = f.config;
+    g.InitializePlayerManager();
+    f.slot(2);
+    auto& slot = c.slots[2];
+    slot.status = 5;
+    g.InitializePlayer(2);
+    slot.status = 3;
+    for (Hash absent : {none, 0u}) {
+        slot.civilization = absent;
+        g.InitializePlayer(2);
+        slot.civilization = 0x2222;
+        slot.leader = absent;
+        g.InitializePlayer(2);
+    }
+    expect(f.calls.empty(), "invalid major rejected");
+    slot.level = barbarian;
+    slot.era = 0;
+    c.handicap = 0x3333;
+    c.difficulties = {{0x3333, 0}, {0x4444, 1}};
+    g.InitializePlayer(2);
+    expect(g.players[2].difficulty == 0 && g.players[2].era == 0 &&
+           f.calls == Calls{{create_player_components, 2}, {alive_configuration, 2},
+           {player_instance_managers, 2}, {visibility_player, 2}, {player_report, 2},
+           {listeners, 2}, {player_era_signal, 2, 0}, {game_era_signal, 2, -1},
+           {player_era_report, 2, 0}, {player_ai, 2}, {civilization, 2}, {barbarian_player, 2}},
+           "minor without leader and game fallbacks");
+    f.slot(1, free_cities, 1);
+    c.slots[1].handicap = 0x4444;
+    c.slots[1].era = medieval;
+    f.slot(3);
+    f.slot(4);
+    c.slots[4].leader = none;
+    f.calls.clear();
+    g.InitializePlayers();
+    expect(f.saw(free_cities_player) && g.players[1].difficulty == 1 && g.players[1].era == 2 &&
+           g.lists.alive == Ids{2, 1, 3}, "slot overrides");
+    expect(Calls(f.calls.end() - 4, f.calls.end()) == Calls{{wait_ai_jobs}, {player_signal, 1},
+           {player_signal, 2}, {player_signal, 3}}, "signals use configuration order");
+    f.calls.clear();
+    g.players[1].city_order = {17, 3};
+    g.SetEra(1, medieval);
+    expect(f.calls.empty(), "same era is silent");
+    g.SetStartingEra(1, 1);
+    expect(g.players[1].era == 1 && f.calls == Calls{{player_era_signal, 1, 1},
+           {game_era_signal, 1, 2}, {city_era_report, 1, 17}, {city_era_report, 1, 3},
+           {player_era_report, 1, 1}}, "era and city order");
+    g.game_attached = false;
+    f.calls.clear();
+    g.SetStartingEra(1, 0xf123);
+    expect(g.players[1].era == -1 && !f.saw(game_era_signal), "unknown era");
+    c.world_builder = true;
+    c.difficulties.clear();
+    f.slot(7, free_cities);
+    g.InitializePlayer(7);
+    expect(!f.saw(free_cities_player) && g.players[7].difficulty == -1, "builder and no difficulty");
+}
+
+void test_ai_and_teams() {
+    Fixture f;
+    auto& g = f.game;
+    auto& c = f.config;
+    g.InitializePlayerManager();
+    f.slot(1, barbarian, 1);
+    f.slot(2, free_cities, 1);
+    f.slot(3, 0x9876, 1);
+    f.slot(4);
+    f.slot(5);
+    f.slot(6);
+    g.InitializePlayers();
+    g.InitializeAliveState(5, false);
+    g.InitializeLists();
+    f.calls.clear();
+    g.InitializeAISystems();
+    expect(f.calls == Calls{{global_ai_systems}, {ai_post_load, 1}, {ai_post_load, 2},
+        {ai_post_load, 3}, {ai_post_load, 4}, {ai_post_load, 6}, {war, 1, 3}, {war, 1, 4},
+        {war, 1, 5}, {war, 1, 6}, {war, 2, 4}, {war, 2, 5}, {war, 2, 6}}, "initial wars include dead");
+    f.calls.clear();
+    g.InitializePlayerHistoricalAgendas();
+    expect(f.calls == Calls{{historical_agenda, 4, 7}}, "skip absent historical agendas");
+    c.start_era = classical;
+    c.eras = {{classical, 1}, {medieval, 2}, {ancient, 0}};
+    c.random_agendas = {{2, 1, {4, 8}, 1}, {0, 2, {4, 8}, 5}, {0, 3, {4, 8}, 6}, {1, 4, {4, 8}, 7}};
+    g.InitializePlayerRandomAgendasForEra(1);
+    g.InitializePlayerRandomAgendas();
+    expect(f.agendas == decltype(f.agendas){{1, 4, 7}, {0, 2, 5}, {0, 3, 6}, {2, 1, 1}},
+           "filter by chronology, visit collection order");
+    f.calls.clear();
+    g.PlaceOnSameTeam(6, 4);
+    expect(f.calls == Calls{{permanent_alliance, 6, 4}, {permanent_alliance, 4, 6},
+           {recheck_visibility, 6, 4}, {recheck_visibility, 4, 6}}, "team direction");
+    f.calls.clear();
+    for (Id id : {3, 4, 5, 6}) c.slots[id].team = 2;
+    f.observe = [&](Step step) { if (step == permanent_alliance) c.slots[6].team = -1; };
+    g.InitializeTeams();
+    expect(f.calls.size() == 12 && f.calls[0] == Call{permanent_alliance, 3, 4} &&
+           f.calls[4] == Call{permanent_alliance, 3, 6} && f.calls[8] == Call{permanent_alliance, 4, 6},
+           "team pairs fixed before effects");
+    f.calls.clear();
+    g.InitializeVictoryConditions();
+    expect(f.calls == Calls{{global_defeats}, {player_victory, 1}, {player_victory, 2},
+           {player_victory, 3}, {player_victory, 4}, {player_victory, 6}}, "victory order");
+}
+
+void test_positioner() {
+    Fixture f;
+    auto& g = f.game;
+    auto& starts = g.starts;
+    constexpr StartPosInfo random{StartType::random_major};
+    constexpr StartPosInfo owner{StartType::player, 2};
+    expect(owner == StartPosInfo{StartType::player, 2} &&
+           owner != StartPosInfo{StartType::player, 3} && owner != StartPosInfo{StartType::leader, 2},
+           "both start fields matter");
+    g.SetPlotStartPositionState(-1, true);
+    expect(f.calls.empty(), "invalid plot ignored");
+    g.SetPlotStartPositionState(2, true);
+    expect(starts.starting_plots.contains(2), "starting flag");
+    g.SetPlotStartPositionState(2, false);
+    expect(starts.starting_plots.empty(), "clear starting flag");
+    for (Id plot : {27, 5, 16}) g.SetStartPosition(plot, random);
+    expect(starts.GetStartPosition(random) == 5 && starts.GetStartPosition(owner) == -1 &&
+           starts.GetStartPositionCount(random) == 3 && starts.GetStartPositionByIndex(-1, random) == 5 &&
+           starts.GetStartPositionByIndex(1, random) == 16 &&
+           starts.GetStartPositionByIndex(3, random) == -1, "sorted matching plots");
+    g.SetPlayerStartPositionConfig(3, 16);
+    expect(f.config.slots[3].position == PlotCoord{6, 1} && g.players[3].location == invalid,
+           "configuration before player exists");
+    g.SetPlayerStartPositionConfig(3, 99);
+    expect(f.config.slots[3].position == invalid, "out of map");
+    f.turn.players[2].valid = true;
+    g.SetLocation(2, {7, 2});
+    expect(starts.positions.at(27) == owner && f.config.slots[2].position == PlotCoord{7, 2},
+           "nested position update");
+    f.calls.clear();
+    g.SetLocation(2, {7, 2});
+    g.SetStartPosition(27, owner);
+    expect(f.calls.empty(), "same configuration and position");
+    g.SetStartPosition(5, owner);
+    expect(f.calls == Calls{{plot_start_state, 27, 0}, {position_configuration, 2},
+           {plot_start_state, 5, 1}, {position_configuration, 2}} &&
+           g.players[2].location == PlotCoord{5, 0} && !starts.positions.contains(27),
+           "move unique owner");
+    f.calls.clear();
+    g.SetStartPosition(5, random);
+    expect(f.calls == Calls{{position_configuration, 2}, {plot_start_state, 5, 1}} &&
+           g.players[2].location == invalid, "displace player");
+    g.ClearStartPosition(5);
+    g.SetStartPosition(16, {StartType::empty});
+    expect(starts.positions.empty() && starts.starting_plots.empty(), "erase plot records");
+    g.SetLocation(2, {1, 1});
+    g.SetLocation(2, invalid);
+    expect(starts.positions.empty() && f.config.slots[2].position == invalid, "clear via player");
+}
+
+void test_start_selection() {
+    Fixture f;
+    auto& g = f.game;
+    auto& c = f.config;
+    g.InitializePlayerManager();
+    for (Id id = 0; id <= 8; ++id) f.slot(id);
+    f.slot(9, 0x4567, 1);
+    f.slot(62, free_cities, 1);
+    f.slot(63, barbarian, 1);
+    c.slots[63].era = medieval;
+    c.slots[62].era = classical;
+    g.InitializePlayers();
+    auto& p = g.players;
+    p[0].location = {0, 0};
+    p[0].capital = {8, 1};
+    p[1].capital = {1, 0};
+    p[1].settler = {9, 1};
+    p[2].settler = {2, 0};
+    p[2].first_unit = {9, 1};
+    p[3].first_unit = {3, 0};
+    c.slots[3].position = {6, 4};
+    c.slots[4].position = {4, 0};
+    c.slots[5].position = {2, 999};
+    p[63].capital = {9, 5};
+    g.SetStartPosition(5, {StartType::leader, 0});
+    g.SetStartPosition(6, {StartType::civilization, 0});
+    g.SetStartPosition(7, {StartType::random_major});
+    g.SetStartPosition(8, {StartType::random_major});
+    g.SetStartPosition(9, {StartType::random_minor});
+    f.calls.clear();
+    f.gameplay.Initialize(2);
+    expect(g.InitializePlayersFromStartPositions(false), "complete roster");
+    for (Id id = 0; id < 10; ++id) {
+        const Id plot = id == 7 ? 8 : id == 8 ? 7 : id;
+        expect(p[id].location == PlotCoord{plot, 0}, "location priority");
+    }
+    expect(p[62].location == invalid && p[63].location == invalid &&
+           f.gameplay.calls == 1 && f.gameplay.seed == 2207042835u && !f.map_random.calls,
+           "special slots and exactly one gameplay draw");
+    expect(Calls(f.calls.end() - 4, f.calls.end()) == Calls{{starting_state, 9},
+           {previous_techs, 63, 2}, {previous_civics, 63, 2}, {ai_start_positions}},
+           "late special slots receive previous era unlocks");
+    Fixture retry;
+    retry.slot(0);
+    auto& setup = retry.game;
+    setup.InitializePlayerManager();
+    setup.InitializePlayers();
+    retry.calls.clear();
+    expect(!setup.InitializePlayersFromStartPositions(false) && retry.calls.empty(), "no fallback");
+    setup.SetStartPosition(30, {StartType::random_minor});
+    expect(!setup.InitializePlayersFromStartPositions(true) && !retry.saw(create_generator),
+           "existing position suppresses fallback");
+    setup.ClearStartPosition(30);
+    retry.assign = [&] { setup.SetLocation(0, {4, 1}); };
+    retry.assigned = false;
+    expect(!setup.InitializePlayersFromStartPositions(true) && retry.saw(destroy_generator) &&
+           !retry.saw(starting_state) && setup.players[0].location == PlotCoord{4, 1},
+           "failed generator status survives successful location check");
+    setup.SetLocation(0, invalid);
+    retry.assigned = true;
+    expect(setup.InitializePlayersFromStartPositions(true) && retry.saw(starting_state), "assign fallback");
+    retry.config.world_builder = true;
+    retry.calls.clear();
+    expect(setup.InitializePlayersFromStartPositions(false) && retry.calls.empty(), "builder bypass");
+}
+
+void test_new_game() {
+    Fixture f;
+    auto& g = f.game;
+    MapParameters params{34, 28, 66, -51, false, true, 8};
+    expect(params.width == 34 && params.height == 28 && params.top_latitude == 66 &&
+           params.bottom_latitude == -51 && !params.wrap_x && params.wrap_y && params.size == 8,
+           "map parameters");
+    expect(!g.IsGenerating() && !g.DisableVisibilityUpdateMessages(true) &&
+           g.DisableVisibilityUpdateMessages(false), "visibility exchange");
+    f.slot(0);
+    f.slot(1);
+    f.config.slots[0].position = {3, 0};
+    f.config.slots[1].position = {7, 0};
+    f.map_random.seed = 123;
+    f.map_random.calls = 3;
+    f.observe = [&](Step step) {
+        expect(g.IsGenerating(), "generation lifetime");
+        if (step == map_init_data) expect(f.map_random.seed == 123, "map data before reset");
+        if (step == initialize_map) {
+            expect(f.map_random.seed == 917431 && f.map_random.calls == 3, "reset preserves calls");
+            g.DisableVisibilityUpdateMessages(false);
+        }
+    };
+    expect(g.InitializeNewGame() && !g.IsGenerating() && !g.visibility_disabled &&
+           f.turn.IsNewTurn() && f.turn.turn == 1 && f.turn.local_player == 0 &&
+           f.turn.players[1].alive && f.gameplay.seed == 591941 && !f.gameplay.calls &&
+           f.map_random.resets == 2, "successful script game");
+    // Archived plantation hotseat startup, pass 0. Pending and AI are external inputs.
+    expect(f.turn.GetCurrentPhase() == -1 && !f.turn.NeedsUpdate() && !f.turn.NeedsTurnAdvance() &&
+           !f.turn.IsTurnProcessing() && f.turn.players[0].human && !f.turn.players[0].active &&
+           !f.turn.players[0].IsTurnActiveComplete() && !f.turn.PlayerDecisionReady(0, false, false),
+           "pre-update processor state");
+    expect(Calls(f.calls.end() - 15, f.calls.end()) == Calls{{create_generator}, {map_init_data},
+           {initialize_map}, {map_generated, 0x1386bf43}, {starting_state, 0}, {starting_state, 1},
+           {ai_start_positions}, {destroy_generator}, {load_gameplay_scripts}, {global_defeats},
+           {player_victory, 0}, {player_victory, 1}, {new_game_lua}, {new_game_signal},
+           {close_world_builder_map}}, "generation and script order");
+    for (auto script : {Script::missing, Script::other, Script::world_builder_map}) {
+        Fixture fail;
+        fail.script = script;
+        fail.game.visibility_disabled = true;
+        expect(!fail.game.InitializeNewGame() && fail.game.visibility_disabled &&
+               !fail.game.IsGenerating() && fail.map_random.resets == 1 &&
+               !fail.saw(create_generator) && fail.saw(close_world_builder_map), "script rejection");
+    }
+    for (bool generated : {false, true}) {
+        Fixture fail;
+        fail.slot(1);
+        fail.generated = generated;
+        expect(!fail.game.InitializeNewGame() && !fail.game.IsGenerating() &&
+               !fail.game.visibility_disabled && fail.turn.players[1].valid &&
+               fail.saw(map_generated) == generated && fail.saw(destroy_generator) &&
+               !fail.saw(load_gameplay_scripts) && fail.saw(close_world_builder_map) &&
+               fail.errors == std::vector<Error>{generated ? Error::initialize_players : Error::generate_map},
+               "failure leaves roster and unwinds generator");
+    }
+    Fixture builder;
+    builder.config.world_builder = true;
+    builder.config.map_wrap = false;
+    expect(builder.game.InitializeNewGame() && builder.config.map_world_builder &&
+           !builder.game.parameters->wrap_x && !builder.saw(global_ai_systems) &&
+           builder.saw(load_gameplay_scripts) && !builder.saw(global_defeats) &&
+           !builder.saw(new_game_lua), "builder script branch");
+}
+
+} // namespace
+
+int main() {
+    try {
+        test_calendar();
+        test_processor();
+        test_game_setup();
+        test_slots();
+        test_players();
+        test_ai_and_teams();
+        test_positioner();
+        test_start_selection();
+        test_new_game();
+    } catch (const std::exception& error) {
+        std::cerr << error.what() << '\n';
+        return 1;
+    }
+}

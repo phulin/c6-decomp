@@ -1,0 +1,233 @@
+#pragma once
+
+#include "c6/geometry.hpp"
+#include "c6/turn.hpp"
+
+#include <array>
+#include <cstdint>
+#include <functional>
+#include <map>
+#include <optional>
+#include <set>
+#include <vector>
+
+namespace c6::initialization {
+
+using Id = std::int32_t;
+using Hash = std::uint32_t;
+inline constexpr Hash none = 0xffffffffu;
+inline constexpr Hash major = 0x253718b0, barbarian = 0xd959ec24, free_cities = 0x04e6b0a0;
+inline constexpr PlotCoord invalid{-9999, -9999};
+
+struct Slot {
+    Id status = 2;
+    Hash civilization = none, leader = none, level = none;
+    Id team = -1;
+    Hash handicap = none, era = none;
+    bool alive = false;
+    PlotCoord position = invalid;
+
+    [[nodiscard]] bool IsParticipant() const noexcept;
+    [[nodiscard]] bool IsHuman() const noexcept;
+    [[nodiscard]] bool IsMajor() const noexcept;
+};
+
+struct StartEra {
+    Hash type;
+    Id year;
+};
+
+struct Era {
+    Hash type;
+    Id chronology;
+};
+
+struct RandomAgenda {
+    Id era;
+    Id count;
+    std::vector<Id> tags;
+    Id visibility;
+};
+
+struct Configuration {
+    Hash start_era = none;
+    std::optional<Id> start_year;
+    Hash calendar = none, speed = none;
+    // No override selects the existing Standard / Ancient date conversion.
+    std::function<Id(Hash calendar, Id year, Id month, Hash speed, Hash era)> turn_from_date;
+    Hash turn_limit = none;
+    Id max_turns = 0;
+    std::vector<std::optional<Id>> speed_turns;
+    Hash handicap = none;
+    std::vector<StartEra> start_eras;
+    std::vector<Era> eras;
+    std::vector<RandomAgenda> random_agendas;
+    std::map<Hash, Id> difficulties, civilizations, leaders;
+    std::uint32_t sync_seed = 0, map_seed = 0;
+    Hash map_size = none;
+    bool hotseat = true, world_builder = false;
+    bool map_world_builder = false, map_wrap = true;
+    std::array<Slot, 64> slots{};
+
+    void SetStartEra(Hash type);
+    void ValidateConfiguration();
+    [[nodiscard]] Id GetStartYear() const;
+    [[nodiscard]] Id GetStartTurn() const;
+    [[nodiscard]] Id CalculateMaxTurn() const noexcept;
+};
+
+struct MapParameters {
+    Id width, height, top_latitude, bottom_latitude;
+    bool wrap_x, wrap_y;
+    Hash size;
+
+    MapParameters(Id width, Id height, Id top, Id bottom, bool wrap_x, bool wrap_y, Hash size);
+};
+
+struct Player {
+    bool initialized = false, ever_alive = false;
+    Id difficulty = -1, era = -1;
+    PlotCoord location = invalid;
+    std::vector<Id> city_order;
+    // External starting objects. The host resolves Units::Find(UNIT_SETTLER).
+    std::optional<PlotCoord> capital, settler, first_unit;
+};
+
+struct Lists {
+    std::vector<Id> alive, majors, minors, barbarians, free;
+    std::vector<Id> ever_alive, ever_majors, ever_minors;
+    std::map<Id, std::vector<Id>> teams;
+};
+
+enum class StartType : Id { empty, player, leader, civilization, random_major, random_minor };
+struct StartPosInfo {
+    StartType type;
+    Id index = -1;
+    bool operator==(const StartPosInfo&) const noexcept;
+};
+
+struct StartPositioner {
+    std::map<Id, StartPosInfo> positions;
+    std::set<Id> starting_plots;
+    [[nodiscard]] Id GetStartPosition(StartPosInfo info) const;
+    [[nodiscard]] Id GetStartPositionCount(StartPosInfo info) const;
+    [[nodiscard]] Id GetStartPositionByIndex(Id index, StartPosInfo info) const;
+};
+
+// Each step calls a missing manager or signal synchronously. Arguments are
+// player IDs unless noted. No callback may invalidate the current traversal.
+enum class Step {
+    create_signals, create_game_effects, global_parameters, capabilities, rules,
+    subscribe_map_initialized, formation_movement, trade_movement, uninitialize_global_ai,
+    initialize_global_ai, initialize_map_manager, turn_phase_data, messages, diplomacy,
+    deals, operations, combat, victory_manager, game_summary, subscribe_lua, initialize_component, register_xp2_commands,
+    reset_boosts, game_component, analysis, ai_analyzers,
+    create_player_components, alive_configuration, player_instance_managers,
+    visibility_player, player_report, listeners, player_era_signal, game_era_signal,
+    city_era_report, player_era_report, player_ai, civilization,
+    barbarian_player, free_cities_player, wait_ai_jobs, player_signal,
+    global_ai_systems, ai_post_load, war, historical_agenda,
+    create_generator, map_init_data, initialize_map, map_generated, destroy_generator,
+    plot_start_state, position_configuration, previous_techs, previous_civics,
+    starting_state, ai_start_positions, permanent_alliance, recheck_visibility,
+    load_gameplay_scripts, global_defeats, player_victory, new_game_lua, new_game_signal,
+    close_world_builder_map
+};
+
+enum class Script { missing, lua, world_builder_map, other };
+enum class Error { generate_map, initialize_players };
+
+struct Effects {
+    virtual ~Effects() = default;
+    // game_component takes a component index. Era and agenda steps take
+    // player and new index, except game_era_signal (player, previous era)
+    // and city_era_report (player, city). plot_start_state takes plot and flag.
+    virtual void Run(Step, Id first = -1, Id second = -1) = 0;
+    virtual bool AIActive() const = 0;
+    virtual std::uint32_t ComponentCount() const = 0;
+    virtual Id EngineLocalPlayer() const = 0;
+    virtual Id HistoricalAgenda(Id player) const = 0;
+    virtual void SelectRandomAgendas(const RandomAgenda&, Id player) = 0;
+    virtual Script ResolveScriptPath() = 0;
+    virtual bool GenerateRandomMap() = 0;
+    virtual bool AssignStartingPositions() = 0;
+    virtual void ReportError(Error, Hash code) = 0;
+};
+
+struct Initializer {
+    Configuration& config;
+    Processor& processor;
+    Random& gameplay;
+    Random& map_random;
+    Effects& effects;
+    // The map generator supplies this before starts are assigned.
+    const Map* map = nullptr;
+    StartPositioner starts{};
+    std::optional<MapParameters> parameters{};
+    bool game_attached = true;
+    bool generating = false, visibility_disabled = false;
+    bool initialized = false, initializing = false;
+    std::uint32_t game_state_locks = 0;
+    Id max_turns = 0;
+    std::array<Id, 64> last_initial_ai{}, turn_order{};
+    Id last_ai_turn = -1, processing_automation = -1, autoplay_resume_as = -1;
+    Id phase_time_limit = 0, last_valid_phase = -1;
+    std::vector<bool> disabled_segments{};
+    bool manager_initialized = false;
+    Id local_observer = -1;
+    std::array<Player, 64> players{};
+    // Native lists traverse allocation slots, which can differ from player IDs.
+    std::vector<Id> allocation{};
+    Lists lists{};
+
+    static void InitializeSyncRandomSeed(Random* stream, Id seed) noexcept;
+    [[nodiscard]] Hash GetRandomSeed() const noexcept;
+    void SetRandomSeed(Hash seed) noexcept;
+    std::uint16_t GetRandNum(std::uint16_t bound) noexcept;
+    void SetCurrentGameTurn(Id turn) noexcept;
+    [[nodiscard]] Id GetCurrentGameTurn() const noexcept;
+    [[nodiscard]] Id GetGameStartTurn() const;
+    [[nodiscard]] Id GetGameEndTurn() const;
+
+    void InitializePlayerProcessor();
+    void InitializePhaseProcessor();
+    void InitializeAutoplay();
+    void InitializeProcessor();
+    void InitializeBaseComponents();
+    void InitializeComponents();
+    bool InitializeGame();
+    void InitializeGameInstance();
+
+    bool InitializePlayerManager();
+    void InitializeAliveState(Id id, bool alive);
+    bool InitializePlayerInstance(Id id, Id difficulty);
+    Player* AllocateInstance(Id id);
+    Player* ManagerInitializePlayer(Id id, Id difficulty);
+    void InitializeLists();
+    void SetLocalPlayer(Id id);
+    void InitializeLocalPlayer();
+    void SetEra(Id id, Hash era);
+    void SetStartingEra(Id id, Hash era);
+    void InitializePlayer(Id id);
+    void InitializePlayers();
+    void InitializeAISystems();
+    void InitializePlayerHistoricalAgendas();
+    void InitializePlayerRandomAgendasForEra(Id era);
+    void InitializePlayerRandomAgendas();
+
+    void SetPlotStartPositionState(Id plot, bool starting);
+    void SetPlayerStartPositionConfig(Id id, Id plot);
+    void ClearStartPosition(Id plot);
+    void SetStartPosition(Id plot, StartPosInfo info);
+    void SetLocation(Id id, PlotCoord location);
+    void PlaceOnSameTeam(Id first, Id second);
+    void InitializeTeams();
+    bool InitializePlayersFromStartPositions(bool allow_assignment);
+
+    void InitializeVictoryConditions();
+    bool DisableVisibilityUpdateMessages(bool disabled) noexcept;
+    [[nodiscard]] bool IsGenerating() const noexcept;
+    bool InitializeNewGame();
+};
+
+} // namespace c6::initialization

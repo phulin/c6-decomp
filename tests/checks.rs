@@ -40,6 +40,7 @@ cpp_checks!(victory);
 cpp_checks!(blocking);
 cpp_checks!(civics);
 cpp_checks!(turn);
+cpp_checks!(initialization);
 cpp_checks!(research);
 cpp_checks!(production);
 cpp_checks!(movement);

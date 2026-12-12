@@ -1,0 +1,85 @@
+# Linux XP2 new-game initialization
+
+The [function records](functions/initialization.tsv) link 57 addresses to direct
+tests. Seven are partial. This is the script-map path starting at
+`Game::Initializer::InitializeNewGame` (0x29f6380). The caller supplies the
+configuration and manager dependencies. PostInitialize and subsequent updates
+are separate calls.
+
+## Running the model
+
+Bind `initialization::Initializer` to a configuration, the [turn processor](turn.md),
+two distinct Random streams and an Effects implementation. Keep these objects
+alive throughout setup. Use a fresh processor and initializer for a fresh game.
+The setup model borrows the generated geometry through `map`. Assign it before
+player start selection. The map generator can write `parameters`, install
+starting plots through `SetStartPosition` and use both streams. The existing
+CLI setup command and snapshots are independent.
+
+Configuration uses slot ID order. Supply definition hashes and collection
+indices, complete lookup tables for the referenced types, and ordered era and
+agenda rows. The default date conversion uses Standard speed and calendar
+with an Ancient start. Supply `turn_from_date` for other rules. The initial
+era needs a valid era row for agenda selection. An invalid reference there
+raises an exception. Supply speed turn increments separately to calculate the
+turn limit. An empty speed table falls back to 500 for speed-based limits.
+
+* A context seed uses Random initialization, clearing calls, resets and locks.
+  Game initialization locks gameplay RNG while creating managers, setting
+  initial turn 1 and building the identity order. It unlocks before validating
+  the start era, applying the calculated turn and resetting boosts. Only a
+  zero gameplay seed then triggers a reset. Map RNG always resets after the
+  generator obtains map data. A reset preserves the call count.
+* The roster accepts statuses 1 and 3. A major needs both civilization and
+  leader. Other levels can lack a leader. The player manager rebuilds living
+  and historical lists in allocation order, including teams for ever-living
+  majors. Signals use a second configuration pass after waiting for AI jobs.
+  Hotseat chooses an active living human first, then any living human,
+  otherwise 1000. The processor owns the turn fields and initial player flags.
+* Start selection can reuse a location, capital, settler, first unit or
+  configured position. Failing those it tries leader, civilization and then
+  random starts of the correct level. Matches use ascending plot index and a
+  gameplay RNG draw only for multiple candidates. Assigning a player replaces
+  that plot's marker, updating both the configuration and the starting values.
+  Validation checks all ordinary living players before initial grants. Team
+  pairs are collected before any permanent alliance or visibility callback.
+* The script path returns false on path, generation or placement failure.
+  It restores the previous visibility setting and clears the generation flag
+  on normal returns. Already-applied setup changes and draws persist.
+  Exceptions from supplied dependencies have no rollback guarantee.
+
+## Boundaries
+
+Effects are mandatory synchronous calls. In particular, the host handles
+component bodies, boost reset, AI systems and random agenda selection, map
+generation, gameplay scripts, starting grants and diplomatic changes. The
+`war` step represents reason 0x4396d725, historical agenda insertion uses
+argument zero, and the player allocation report is 0x237ddda8. Connect
+`victory_manager`, `global_defeats` and `player_victory` to the corresponding
+[victory manager](victory.md) calls with a live roster. Reports and signals
+can read the state at their call site. Preserve active container traversals
+during callbacks.
+
+The supported roster has 64 gameplay slots. Scratch player 64, reusing freed
+allocation slots, some player instance internals and individual XP2 command
+registrations are missing. Serialized World Builder maps return false.
+Generator path resolution, Lua execution, non-gameplay logging, telemetry and
+engine test harness work are outside this component.
+
+## Evidence
+
+The setup inputs and expected pre-update state come from the supplied
+`c6-re/native/linux/new_game_fixture.c`, `new_game_startup.c` and
+`c6-re/artifacts/linux-plantation-luxury/native-1/initial-summary.json` pass 0.
+The script test checks turn 1, phase -1, local human 0, a new turn without
+active processing, advance or update, and incomplete activation. Pending
+messages and AI processing are supplied as false. This comparison covers
+selected scheduler fields only. The generated map and unit records are
+synthetic or absent.
+
+Control flow comes from static inspection of the pinned Linux XP2
+`libGameCore_XP2.so` and local inventory. The XP2 virtual call at 0x2661396
+resolves through relocation 0x3af9628 to 0x2d77d80. The boost call at
+0x29f5787 resolves through 0x3abba80 to Reset at 0x2842200.
+The remaining checks use synthetic inputs and recorded callback order in
+the C++ test. No live engine comparison was performed.
