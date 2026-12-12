@@ -242,9 +242,9 @@ void detail::accumulate(Damage& out, const Damage& incoming) {
 }
 
 void detail::finish_damage(const Manager& manager, Id type, const DamageByPlayer& damage, Damage& out) {
-    if (manager.effects.damage_signal) manager.effects.damage_signal(type, damage);
+    damage.SendSignal(manager, type);
     for (Id player : manager.alive_players) {
-        if (auto it = damage.find(player); it != damage.end()) accumulate(out, it->second);
+        if (auto it = damage.totals.find(player); it != damage.totals.end()) accumulate(out, it->second);
     }
 }
 
@@ -385,10 +385,10 @@ void Manager::TriggerNuclearAccident(const PossibleEvent& event, HistoricalEvent
     // This operator totals living players and updates history before sending the signal.
     Damage total;
     for (Id player : alive_players) {
-        if (const auto it = damage.find(player); it != damage.end()) accumulate(total, it->second);
+        if (const auto it = damage.totals.find(player); it != damage.totals.end()) accumulate(total, it->second);
     }
     record_site(*this, event, record, event.plot, total, 0);
-    if (effects.damage_signal) effects.damage_signal(event.type, damage);
+    damage.SendSignal(*this, event.type);
     if (effects.report_event) effects.report_event(event.type, event.plot, row->severity, false);
     if (effects.notify) effects.notify(event, false, total, 0);
 }

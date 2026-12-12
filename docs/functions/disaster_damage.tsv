@@ -1,0 +1,34 @@
+rva	implementation	test	status	limits
+0x28647f0	c6::disaster_damage::Manager::GetWonderAtLocation	tests/disaster_damage.cpp structures	implemented	Building definitions in collection order.
+0x2920650	c6::disaster_damage::Manager::GetFirstPillagableBuilding	tests/disaster_damage.cpp structures	implemented	Resolved district hit points and base building costs.
+0x2a0fcb0	c6::disaster_damage::Manager::DealEventDamage	tests/disaster_damage.cpp event	implemented	Resolved definition array, manager bindings and subscriber inputs.
+0x2a102b0	c6::disaster_damage::Manager::PillageImprovement(Id, Id&)	tests/disaster_damage.cpp improvements	implemented	Governor lookup, resistance and pillage subscribers supplied. Existing builder handles removal.
+0x2a103a0	c6::disaster_damage::Manager::DestroyImprovement(Id, Id&)	tests/disaster_damage.cpp improvements	implemented	Governor lookup, resistance and pillage subscribers supplied. Existing builder handles removal.
+0x2a10500	c6::disaster_damage::Manager::PillageSpecifiedImprovement	tests/disaster_damage.cpp improvements	implemented	Governor lookup, resistance and pillage subscribers supplied. Existing builder handles removal.
+0x2a10620	c6::disaster_damage::Manager::DestroySpecifiedBuilding	tests/disaster_damage.cpp structures	implemented	Resolved definitions and district views. Pillage subscribers supplied.
+0x2a107f0	c6::disaster_damage::Manager::PillageSpecifiedDistrict	tests/disaster_damage.cpp structures	implemented	Resolved definitions and district views. Pillage subscribers supplied.
+0x2a10af0	c6::disaster_damage::Manager::DamageSpecifiedUnit	tests/disaster_damage.cpp units	implemented	Resolved player modifiers, retreat rules, health and operation effects supplied.
+0x2a10e40	c6::disaster_damage::Manager::DestroySpecifiedImprovement	tests/disaster_damage.cpp improvements	implemented	Governor lookup, resistance and pillage subscribers supplied. Existing builder handles removal.
+0x2a10f70	c6::disaster_damage::Manager::PillageBuilding	tests/disaster_damage.cpp structures	implemented	Resolved definitions and district views. Pillage subscribers supplied.
+0x2a110f0	c6::disaster_damage::Manager::PillageDistrict(Id, Id&)	tests/disaster_damage.cpp structures	implemented	Resolved definitions and district views. Pillage subscribers supplied.
+0x2a11380	c6::disaster_damage::Manager::DestroyCity	tests/disaster_damage.cpp cities	implemented	Destruction signal and DestroyCityAndMoveCapital supplied.
+0x2a11440	c6::disaster_damage::Manager::LosePopulation	tests/disaster_damage.cpp cities	implemented	Population effects supplied.
+0x2a114d0	c6::disaster_damage::Manager::KillCivilian	tests/disaster_damage.cpp civilians	implemented	Retreat and player immunity supplied. Existing delayed unit lifetime.
+0x2a116e0	c6::disaster_damage::Manager::DamageUnit	tests/disaster_damage.cpp units	implemented	Resolved player modifiers, retreat rules, health and operation effects supplied.
+0x2a11a50	c6::disaster_damage::Manager::DamageGarrison	tests/disaster_damage.cpp defenses	implemented	Shared TurnDistrict maxima and reporting effects supplied.
+0x2a11bb0	c6::disaster_damage::Manager::DamageOuterDefenses	tests/disaster_damage.cpp defenses	implemented	Shared TurnDistrict maxima and reporting effects supplied.
+0x2a11d30	c6::disaster_damage::Manager::SpreadEvent	tests/disaster_damage.cpp spread	implemented	Type resolution, weather and initialized feature and river managers.
+0x2a125c0	c6::disaster_damage::Manager::PillageImprovement(Id)	tests/disaster_damage.cpp improvements	implemented	Governor lookup, resistance and pillage subscribers supplied. Existing builder handles removal.
+0x2a125d0	c6::disaster_damage::Manager::DestroyImprovement(Id)	tests/disaster_damage.cpp improvements	implemented	Governor lookup, resistance and pillage subscribers supplied. Existing builder handles removal.
+0x2a125e0	c6::disaster_damage::Manager::PillageDistrict(Id)	tests/disaster_damage.cpp structures	implemented	Resolved definitions and district views. Pillage subscribers supplied.
+0x2a12620	c6::disaster_damage::Manager::IsPossibleEventOkayForTile	tests/disaster_damage.cpp spread	implemented	Type resolution, weather and initialized feature and river managers.
+0x2a12d70	c6::random_events::DamageByPlayer::DamageByPlayer	tests/disaster_damage.cpp counters	implemented	-
+0x2a12df0	c6::random_events::DamageByPlayer::SendSignal	tests/disaster_damage.cpp counters	implemented	Living majors and signal subscribers supplied.
+0x2a12ee0	c6::random_events::DamageByPlayer::GetAffectedTilesCount	tests/disaster_damage.cpp counters	implemented	-
+0x2a12ff0	c6::random_events::DamageByPlayer::GetKilledPopCount	tests/disaster_damage.cpp counters	implemented	-
+0x2a13020	c6::random_events::DamageByPlayer::GetKilledUnitsCount	tests/disaster_damage.cpp counters	implemented	-
+0x2a130b0	c6::random_events::DamageByPlayer::AdjustFertility	tests/disaster_damage.cpp counters	implemented	-
+0x2a130e0	c6::random_events::DamageByPlayer::GetFertilityAdded	tests/disaster_damage.cpp counters	implemented	-
+0x2a13110	c6::random_events::DamageByPlayer::GetDistrictsPillaged	tests/disaster_damage.cpp counters	implemented	-
+0x2a131f0	c6::disaster_damage::Manager::CollectSpread	tests/disaster_damage.cpp spread	implemented	Type resolution, weather and initialized feature and river managers.
+0x2bc9930	c6::disaster_damage::Manager::IsAdjacent	tests/disaster_damage.cpp spread	implemented	-

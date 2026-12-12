@@ -1,0 +1,549 @@
+#include "c6/disaster_damage.hpp"
+#include "c6/fallout.hpp"
+#include "c6/weather.hpp"
+
+#include <algorithm>
+#include <stdexcept>
+
+namespace c6::random_events {
+
+// Linux XP2 RVA 0x2a12d70
+DamageByPlayer::DamageByPlayer() : counts{} {}
+
+// Maintain the aggregate view used by event history and external damage handlers.
+void DamageByPlayer::add_count(Id player, Id slot, Id amount) {
+    if (static_cast<Hash>(player) >= counts.size()) return;
+    auto& value = counts[player].at(slot);
+    value = static_cast<Id>(static_cast<Hash>(value) + amount);
+    auto& summary = totals[player];
+    summary.tiles = GetAffectedTilesCount(player);
+    summary.population = GetKilledPopCount(player);
+    summary.units = GetKilledUnitsCount(player);
+}
+
+// Linux XP2 RVA 0x2a12ee0
+Id DamageByPlayer::GetAffectedTilesCount(Id player) const {
+    if (static_cast<Hash>(player) >= counts.size()) return 0;
+    Hash sum = 0;
+    // Both 0x2a12f66 and 0x2a12fb4 read slot two.
+    for (Id slot : {0, 1, 4, 5, 2, 11, 15, 2, 17}) sum += counts[player][slot];
+    return static_cast<Id>(sum);
+}
+
+// Linux XP2 RVA 0x2a12ff0
+Id DamageByPlayer::GetKilledPopCount(Id player) const {
+    return static_cast<Hash>(player) < counts.size() ? counts[player][6] : 0;
+}
+
+// Linux XP2 RVA 0x2a13020
+Id DamageByPlayer::GetKilledUnitsCount(Id player) const {
+    if (static_cast<Hash>(player) >= counts.size()) return 0;
+    const auto& row = counts[player];
+    return static_cast<Id>(static_cast<Hash>(row[8]) + row[9] + row[7] + row[16]);
+}
+
+// Linux XP2 RVA 0x2a130b0
+void DamageByPlayer::AdjustFertility(Id player, Id amount) {
+    if (static_cast<Hash>(player) >= counts.size()) return;
+    auto& value = counts[player][13];
+    value = static_cast<Id>(static_cast<Hash>(value) + amount);
+    totals[player].fertility = value;
+}
+
+// Linux XP2 RVA 0x2a130e0
+Id DamageByPlayer::GetFertilityAdded(Id player) const {
+    return static_cast<Hash>(player) < counts.size() ? counts[player][13] : 0;
+}
+
+// Linux XP2 RVA 0x2a13110
+const std::vector<Id>& DamageByPlayer::GetDistrictsPillaged() const {
+    return districts;
+}
+
+// Linux XP2 RVA 0x2a12df0
+void DamageByPlayer::SendSignal(const Manager& manager, Id event) const {
+    const auto& effects = manager.effects;
+    if (effects.damage_signal) effects.damage_signal(event, *this);
+    if (!effects.player_damage) return;
+    const auto& majors = manager.weather ? manager.weather->alive_majors : manager.alive_majors;
+    for (Id player : majors) {
+        const auto it = totals.find(player);
+        const auto damage = it == totals.end() ? Damage{} : it->second;
+        effects.player_damage(event, player, damage.tiles, damage.population, damage.units);
+    }
+}
+
+} // namespace c6::random_events
+
+namespace c6::disaster_damage {
+namespace {
+
+Id resolve(const std::function<Id(Id)>& index, Id key) {
+    return index ? index(key) : key;
+}
+
+Id roll(Id low, Id high, Random& random) {
+    const auto bound = static_cast<std::uint16_t>(static_cast<Hash>(high) - low);
+    return static_cast<Id>(static_cast<Hash>(low) + random.Get(bound));
+}
+
+} // namespace
+
+void Manager::Bind() {
+    if (events.climate.map != &builder.yields || &builder.game != &lifetime.world)
+        throw std::logic_error("disaster damage managers must share the map and roster");
+    events.effects.deal_damage = [this](Id rule, Id plot, DamageByPlayer& damage, Random& random) {
+        DealEventDamage(rule, plot, damage, random);
+    };
+}
+
+Record* Manager::city_at(Id plot) const {
+    const auto& tile = builder.yields.plots.at(plot);
+    auto& players = builder.game.players;
+    const auto player = players.find(tile.owner);
+    if (player == players.end()) return nullptr;
+    auto& cities = player->second.cities;
+    const auto city = cities.find(tile.city_id);
+    return city == cities.end() ? nullptr : &city->second;
+}
+
+bool Manager::protected_city(const Record& city) const {
+    const auto* governor = assigned ? assigned(city.key) : nullptr;
+    return governor && governor->established && prevents_damage && prevents_damage(*governor);
+}
+
+DistrictWork* Manager::district_at(Id plot) const {
+    const auto it = districts.find(plot);
+    return it == districts.end() ? nullptr : it->second;
+}
+
+Id Manager::change_improvement(Id plot, Id& owner, bool destroy, std::optional<Id> event) {
+    auto& tile = builder.yields.plots.at(plot);
+    if (tile.owner == -1 || tile.improvement == -1) return 0;
+    if (event && !builder.IsDroughtRelatedImprovement(resolve(events.event_index, *event),
+                                                      tile.improvement)) return 0;
+    const auto* city = city_at(plot);
+    if (!city || protected_city(*city)) return 0;
+    if (destroy) {
+        if (!event) {
+            const Id type = builder.GetImprovementReference(tile.improvement);
+            if (type == -1) return 0;
+            // The one-argument overload discards the owner even on success.
+            if (resistant.contains(type)) return PillageImprovement(plot);
+        }
+        builder.SetImprovementType(builder.yields.map.GetPlot(plot), -1, -1, -1, false);
+    } else {
+        tile.pillaged = true;
+        if (improvement_pillaged) improvement_pillaged(plot);
+    }
+    owner = tile.owner;
+    return 1;
+}
+
+// Linux XP2 RVA 0x2a102b0
+Id Manager::PillageImprovement(Id plot, Id& owner) {
+    return change_improvement(plot, owner, false, {});
+}
+
+// Linux XP2 RVA 0x2a103a0
+Id Manager::DestroyImprovement(Id plot, Id& owner) {
+    return change_improvement(plot, owner, true, {});
+}
+
+// Linux XP2 RVA 0x2a10500
+Id Manager::PillageSpecifiedImprovement(Id plot, Id event, Id& owner) {
+    return change_improvement(plot, owner, false, event);
+}
+
+// Linux XP2 RVA 0x2a10e40
+Id Manager::DestroySpecifiedImprovement(Id plot, Id event, Id& owner) {
+    return change_improvement(plot, owner, true, event);
+}
+
+// Linux XP2 RVA 0x2a125c0
+Id Manager::PillageImprovement(Id plot) {
+    Id owner = -1;
+    return PillageImprovement(plot, owner);
+}
+
+// Linux XP2 RVA 0x2a125d0
+Id Manager::DestroyImprovement(Id plot) {
+    Id owner = -1;
+    return DestroyImprovement(plot, owner);
+}
+
+// Linux XP2 RVA 0x28647f0
+Id Manager::GetWonderAtLocation(const CityBuildings& city, Id plot) const {
+    for (Id i = 0; i < std::ssize(buildings); ++i) {
+        if (buildings[i].wonder && city.HasBuilding(i) && city.GetBuildingLocation(i) == plot)
+            return i;
+    }
+    return -1;
+}
+
+// Linux XP2 RVA 0x2920650
+Id Manager::GetFirstPillagableBuilding(const Record& city, const DistrictWork& district) const {
+    if (district.combat && district.combat->garrison_max > 0) return -1;
+    if (builder.yields.defs.districts.at(district.state.type).internal_only) return -1;
+    std::vector<Id> local;
+    (void)builder.yields.GetBuildingsAtLocation(city.buildings, district.plot, local);
+    Id best = -1, cost = -1;
+    for (Id type : local) {
+        if (city.buildings.IsPillaged(type)) continue;
+        const Id candidate = buildings.at(type).cost;
+        if (candidate > cost) {
+            best = type;
+            cost = candidate;
+        }
+    }
+    return best;
+}
+
+void Manager::pillage(Record& city, Id building) {
+    city.buildings.entries.at(building).pillaged = true;
+    if (building_pillaged) building_pillaged(city, building);
+}
+
+// Linux XP2 RVA 0x2a10f70
+Id Manager::PillageBuilding(Id plot, Id& owner) {
+    const auto& tile = builder.yields.plots.at(plot);
+    if (tile.owner == -1 || tile.GetDistrictType() == -1 || tile.IsCity(builder.yields.defs))
+        return 0;
+    auto* city = city_at(plot);
+    auto* district = district_at(plot);
+    if (!city || !district) return 0;
+    const Id type = GetFirstPillagableBuilding(*city, *district);
+    if (type == -1 || !buildings.at(type).pillage || protected_city(*city)) return 0;
+    pillage(*city, type);
+    owner = city->key.owner;
+    return 1;
+}
+
+// Linux XP2 RVA 0x2a10620
+Id Manager::DestroySpecifiedBuilding(Id plot, Id event, Id& owner) {
+    const auto& tile = builder.yields.plots.at(plot);
+    if (tile.owner == -1 || !tile.IsCity(builder.yields.defs)) return 0;
+    auto* city = city_at(plot);
+    if (!city || protected_city(*city)) return 0;
+    const Id type = resolve(events.event_index, event);
+    if (!random_events::detail::find_event(events, type)) return 0;
+    if (const auto it = targets.find(type); it != targets.end()) {
+        for (Id building : it->second.buildings) {
+            if (building == -1 || !city->buildings.HasBuilding(building)) continue;
+            city->buildings.RemoveBuilding(building, [&](Id index) {
+                if (remove_building) remove_building(*city, index);
+            });
+        }
+    }
+    owner = city->key.owner;
+    return 1;
+}
+
+Id Manager::pillage_district(Id plot, Id& owner, bool specified) {
+    auto* city = city_at(plot);
+    if (!city || GetWonderAtLocation(city->buildings, plot) != -1 || protected_city(*city))
+        return 0;
+    auto* district = district_at(plot);
+    if (!district || !district->state.complete ||
+        builder.yields.defs.districts.at(district->state.type).hash == 0x62f1b509) return 0;
+    for (Id i = 0; i < std::ssize(buildings); ++i) {
+        if (city->buildings.HasBuilding(i) && city->buildings.GetBuildingLocation(i) == plot &&
+            (specified || buildings[i].pillage)) pillage(*city, i);
+    }
+    district->state.pillaged = true;
+    if (district->combat) district->combat->pillaged = true;
+    if (district_pillaged) district_pillaged(*city, *district);
+    owner = city->key.owner;
+    return 1;
+}
+
+// Linux XP2 RVA 0x2a110f0
+Id Manager::PillageDistrict(Id plot, Id& owner) {
+    const auto& tile = builder.yields.plots.at(plot);
+    if (tile.owner == -1 || tile.GetDistrictType() == -1 || tile.IsCity(builder.yields.defs))
+        return 0;
+    return pillage_district(plot, owner, false);
+}
+
+// Linux XP2 RVA 0x2a125e0
+Id Manager::PillageDistrict(Id plot) {
+    Id owner = -1;
+    return PillageDistrict(plot, owner);
+}
+
+// Linux XP2 RVA 0x2a107f0
+Id Manager::PillageSpecifiedDistrict(Id plot, Id event, Id& owner) {
+    const Id district = builder.yields.plots.at(plot).GetDistrictType();
+    const Id type = resolve(events.event_index, event);
+    if (!random_events::detail::find_event(events, type) ||
+        static_cast<Hash>(district) >= builder.yields.defs.districts.size()) return 0;
+    const auto it = targets.find(type);
+    if (it == targets.end()) return 0;
+    for (Id target : it->second.districts) {
+        if (target == district && pillage_district(plot, owner, true)) return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2a11380
+Id Manager::DestroyCity(Id plot, Id& owner) {
+    if (builder.yields.plots.at(plot).owner == -1) return 0;
+    auto* city = city_at(plot);
+    if (!city || builder.yields.map.GetPlotIndex(city->identity.location) != plot) return 0;
+    if (!destroy_and_move_capital) throw std::logic_error("missing city destruction manager");
+    owner = city->key.owner;
+    if (city_signal) city_signal(owner, *city);
+    destroy_and_move_capital(*city, false);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2a11440
+Id Manager::LosePopulation(Id plot, Id& owner) {
+    if (builder.yields.plots.at(plot).owner == -1) return 0;
+    auto* city = city_at(plot);
+    if (!city || city->city.GetPopulation() < 2) return 0;
+    city->city.ChangePopulation(-1, population ? population(*city) : nullptr);
+    owner = city->key.owner;
+    return 1;
+}
+
+TurnDistrict* Manager::defense_at(Id plot) const {
+    if (builder.yields.plots.at(plot).GetDistrictType() == -1) return nullptr;
+    const auto* city = city_at(plot);
+    if (!city || protected_city(*city)) return nullptr;
+    auto* district = district_at(plot);
+    return district && district->state.complete ? district->combat : nullptr;
+}
+
+// Linux XP2 RVA 0x2a11a50
+Id Manager::DamageGarrison(Id plot, Id low, Id high, Id, Id&, Random& random) {
+    auto* district = defense_at(plot);
+    if (!district || district->garrison_max <= 0) return 0;
+    district->ChangeDamage(TurnDistrict::garrison, roll(low, high, random), -1,
+                           builder.game.grants.game.GetCurrentGameTurn(), defenses);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2a11bb0
+Id Manager::DamageOuterDefenses(Id plot, Id low, Id high, Id, Id&, Random& random) {
+    auto* district = defense_at(plot);
+    if (!district || district->outer_max <= 0 ||
+        district->outer_max <= district->GetDamage(TurnDistrict::outer)) return 0;
+    district->ChangeDamage(TurnDistrict::outer, roll(low, high, random), -1,
+                           builder.game.grants.game.GetCurrentGameTurn(), defenses);
+    return 1;
+}
+
+std::span<const initialization::Occupant> Manager::occupants(Id plot) const {
+    const auto location = builder.yields.map.GetPlotXY(plot);
+    return builder.game.grants.occupants.GetUnits(location, 0);
+}
+
+// Linux XP2 RVA 0x2a114d0
+Id Manager::KillCivilian(Id plot, Id event, Id& owner) {
+    std::vector<initialization::Occupant> victims;
+    for (auto key : occupants(plot)) {
+        const auto* unit = lifetime.EditUnit(key);
+        if (!unit || unit->health.delayed_death ||
+            unit->health.formation_class != combat::FormationClass::civilian ||
+            retreat_on_capture.contains(unit->type)) continue;
+        const Id type = resolve(events.event_index, event);
+        if (!random_events::detail::find_event(events, type) ||
+            (immune && immune(unit->owner, type))) continue;
+        victims.push_back(key);
+        owner = unit->owner;
+    }
+    for (auto key : victims) lifetime.Kill(lifetime.EditUnit(key), true, -1);
+    return static_cast<Id>(victims.size());
+}
+
+bool Manager::damage_unit(StartingUnit& unit, Id plot, Id event, Id& owner, Id amount,
+                          bool specified) {
+    if (unit.owner != -1) {
+        const Id defender = builder.yields.plots.at(plot).owner;
+        if (defender != -1 && lifetime.at_war && lifetime.at_war(unit.owner, defender)) {
+            const Id adjustment = opposing_percent ? opposing_percent(defender, event) : 0;
+            amount = static_cast<Id>((100u + adjustment) * amount) / 100;
+        }
+        if (immune && immune(unit.owner, event)) amount = 0;
+        if (!specified && (unit.disaster_charges > 0 || retreat_xp1.contains(unit.type)))
+            amount = 0;
+        owner = unit.owner;
+    }
+    combat::ChangeDamage(unit.health, amount, -1, health);
+    if (unit.health.IsDead()) return true;
+    if (!specified) {
+        if (!operations) throw std::logic_error("missing unit operations manager");
+        auto& manager = operations(unit);
+        manager.Clear();
+        manager.SetActivityType(skip_turn::awake);
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2a116e0
+Id Manager::DamageUnit(Id plot, Id domain, Id low, Id high, Id event, Id& owner, Random& random) {
+    const auto layer = occupants(plot);
+    const std::vector<initialization::Occupant> order(layer.begin(), layer.end());
+    Id killed = 0;
+    for (auto key : order) {
+        auto* unit = lifetime.EditUnit(key);
+        if (!unit || unit->health.delayed_death ||
+            unit->health.formation_class == combat::FormationClass::civilian) continue;
+        const auto& units = builder.game.grants.players.at(key.owner).movement.units;
+        if (units.at(unit->id).domain != domain) continue;
+        killed += damage_unit(*unit, plot, event, owner, roll(low, high, random), false);
+    }
+    return killed;
+}
+
+// Linux XP2 RVA 0x2a10af0
+Id Manager::DamageSpecifiedUnit(Id plot, Id event, Id& owner, Id low, Id high, Random& random) {
+    const Id type = resolve(events.event_index, event);
+    if (!random_events::detail::find_event(events, type)) return 0;
+    const auto it = targets.find(type);
+    if (it == targets.end()) return 0;
+    const auto layer = occupants(plot);
+    const std::vector<initialization::Occupant> order(layer.begin(), layer.end());
+    Id killed = 0;
+    for (auto key : order) {
+        auto* unit = lifetime.EditUnit(key);
+        if (!unit || unit->health.delayed_death) continue;
+        for (Id target : it->second.units) {
+            if (target == -1 || target != unit->type) continue;
+            killed += damage_unit(*unit, plot, event, owner, roll(low, high, random), true);
+        }
+    }
+    return killed;
+}
+
+// Linux XP2 RVA 0x2bc9930
+bool Manager::IsAdjacent(const Map::Plot& plot, const Map::Plot* other) const {
+    if (!other) return false;
+    for (Id direction = 0; direction < 6; ++direction) {
+        if (builder.yields.map.GetAdjacentPlot(plot.location, direction) == other) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2a12620
+bool Manager::IsPossibleEventOkayForTile(PossibleEvent& event, Id plot) const {
+    namespace re = random_events;
+    event.type = resolve(events.event_index, event.type);
+    event.river = resolve(events.river_index, event.river);
+    event.volcano = resolve(events.volcano_index, event.volcano);
+    event.feature = resolve(events.feature_index, event.feature);
+    const auto* row = re::detail::find_event(events, event.type);
+    if (!row) return false;
+    const auto& map = builder.yields.map;
+    const auto* tile = map.GetPlot(plot);
+    auto* weather = events.weather;
+    switch (row->effect_operator) {
+    case re::volcano:
+        return event.volcano != -1 && tile && IsAdjacent(*tile,
+            map.GetPlot(world.volcanoes.GetVolcanoLocation(event.volcano, map)));
+    case re::feature:
+        if (event.feature == -1 || !tile) return false;
+        for (Id site : world.volcanoes.GetNaturalWonderVolcanoLocation(event.feature)) {
+            if (IsAdjacent(*tile, map.GetPlot(site))) return true;
+        }
+        return false;
+    case re::nuclear_accident:
+        return event.plot != -1 && event.plot == plot;
+    case re::floodplain: {
+        if (event.river == -1 || !events.rivers) return false;
+        const auto* river = events.rivers->GetRiver(event.river);
+        return river && river->IsPlotInFloodplain(plot);
+    }
+    case re::storm: case re::drought: case re::one_off: case re::fire:
+    case re::meteor_shower: case re::solar_flare: case re::comet_strike:
+        if (!tile) return false;
+        if (!weather) throw std::logic_error("missing event tile scoring manager");
+        if (row->effect_operator == re::storm)
+            return weather->IsTerrainValid(event.type, builder.yields.plots.at(plot).terrain) &&
+                   weather->ScoreStormPlot(event.type, plot, row->hexes, 0) != 0;
+        if (row->effect_operator == re::drought)
+            return weather->IsValidDroughtTile(event.type, plot) &&
+                   weather->ScoreDroughtPlot(event.type, plot, row->hexes, 0) != 0;
+        return weather->IsValidOneOffTile(event.type, plot) &&
+               weather->ScoreOneOffPlot(event.type, plot, row->hexes) != 0;
+    default:
+        return false;
+    }
+}
+
+// Linux XP2 RVA 0x2a131f0
+void Manager::CollectSpread(std::vector<PossibleEvent>& out, Id event, const Map::Plot& plot) const {
+    PossibleEvent candidate{event, -2};
+    if (IsPossibleEventOkayForTile(candidate, plot.index)) {
+        candidate.plot = plot.index;
+        out.push_back(candidate);
+    }
+}
+
+// Linux XP2 RVA 0x2a11d30
+Id Manager::SpreadEvent(Id plot, Id event, Id&, Random& random) {
+    if (event == 0) return 0;
+    const auto& map = builder.yields.map;
+    const auto center = map.GetPlotXY(plot);
+    std::vector<PossibleEvent> candidates;
+    map.IterateRing(center.x, center.y, 1, [&](const Map::Plot* tile) {
+        CollectSpread(candidates, event, *tile);
+    });
+    for (auto candidate : candidates) {
+        const auto* city = city_at(candidate.plot);
+        if (city && protected_city(*city)) continue;
+        if (IsPossibleEventOkayForTile(candidate, candidate.plot))
+            events.ApplyEvent(world, candidate, builder.game.grants.game.GetCurrentGameTurn(), random);
+    }
+    return static_cast<Id>(candidates.size());
+}
+
+// Linux XP2 RVA 0x2a0fcb0
+void Manager::DealEventDamage(Hash index, Id plot, DamageByPlayer& damage, Random& random) {
+    if (index >= rules.size()) return;
+    const auto& rule = rules[index];
+    const Id event = rule.event;
+    Id owner = -1;
+    const auto record = [&](Id slot, Id count) { damage.add_count(owner, slot, count); };
+    switch (rule.type) {
+    case 0x8400a083: record(0, PillageImprovement(plot, owner)); break;
+    case 0x33c793b8: record(1, DestroyImprovement(plot, owner)); break;
+    case 0x02593f1f: record(2, PillageSpecifiedImprovement(plot, event, owner)); break;
+    case 0xcaf81548: record(3, DestroySpecifiedImprovement(plot, event, owner)); break;
+    case 0x940c14e1: record(4, PillageBuilding(plot, owner)); break;
+    case 0x17548057:
+        record(5, PillageDistrict(plot, owner));
+        damage.districts.push_back(plot);
+        break;
+    case 0x5c2e7a7d: record(6, LosePopulation(plot, owner)); break;
+    case 0xb1e8a5d9: record(7, KillCivilian(plot, event, owner)); break;
+    case 0xe8571d69: case 0x5e6ed6b7: {
+        const bool land = rule.type == 0xe8571d69;
+        record(land ? 8 : 9, DamageUnit(plot, land ? 2 : 0, rule.min_hp, rule.max_hp,
+                                        resolve(events.event_index, event), owner, random));
+        break;
+    }
+    case 0xef4e980b:
+        if (rule.duration > 0) {
+            if (!events.fallout) throw std::logic_error("missing fallout manager");
+            events.fallout->AddFallout(plot, rule.duration);
+        }
+        break;
+    case 0xd1597c97:
+        record(11, DamageGarrison(plot, rule.min_hp, rule.max_hp, event, owner, random));
+        break;
+    case 0xff852d6c:
+        record(12, DamageOuterDefenses(plot, rule.min_hp, rule.max_hp, event, owner, random));
+        break;
+    case 0x24424839: record(14, DestroyCity(plot, owner)); break;
+    case 0x73b29801: record(15, SpreadEvent(plot, event, owner, random)); break;
+    case 0xfdf34e62:
+        record(16, DamageSpecifiedUnit(plot, event, owner, rule.min_hp, rule.max_hp, random));
+        break;
+    case 0x94d0056f: record(17, PillageSpecifiedDistrict(plot, event, owner)); break;
+    case 0xb8eaa363: record(18, DestroySpecifiedBuilding(plot, event, owner)); break;
+    }
+}
+
+} // namespace c6::disaster_damage

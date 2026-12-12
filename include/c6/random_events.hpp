@@ -5,6 +5,7 @@
 #include "c6/plot_yield.hpp"
 #include "c6/turn.hpp"
 
+#include <array>
 #include <cstdint>
 #include <functional>
 #include <map>
@@ -82,7 +83,27 @@ struct HistoricalEvent {
     bool spread = false;
 };
 
-using DamageByPlayer = std::map<Id, Damage>;
+struct Manager;
+
+struct DamageByPlayer {
+    DamageByPlayer();
+    std::array<std::array<Id, 19>, 64> counts;
+    std::vector<Id> districts{};
+    // Summary view for existing event consumers and externally supplied damage.
+    std::map<Id, Damage> totals{};
+    Damage& operator[](Id player) { return totals[player]; }
+    const Damage& at(Id player) const { return totals.at(player); }
+    bool empty() const { return totals.empty(); }
+
+    void add_count(Id player, Id slot, Id amount);
+    void SendSignal(const Manager&, Id event) const;
+    [[nodiscard]] Id GetAffectedTilesCount(Id player) const;
+    [[nodiscard]] Id GetKilledPopCount(Id player) const;
+    [[nodiscard]] Id GetKilledUnitsCount(Id player) const;
+    void AdjustFertility(Id player, Id amount);
+    [[nodiscard]] Id GetFertilityAdded(Id player) const;
+    [[nodiscard]] const std::vector<Id>& GetDistrictsPillaged() const;
+};
 using Trigger = std::function<void(PossibleEvent&, HistoricalEvent&, Random&)>;
 
 // These calls have their own map effects and may consume the same gameplay stream.
@@ -94,6 +115,7 @@ struct MapEffects {
     std::function<void(Id plot, Id type)> notify_avoided{};
     std::function<void(Id rule, Id plot, DamageByPlayer&, Random&)> deal_damage{};
     std::function<void(Id type, const DamageByPlayer&)> damage_signal{};
+    std::function<void(Id type, Id player, Hash tiles, Hash population, Hash units)> player_damage{};
     std::function<void(Id plot, Id feature)> feature_changed{};
     std::function<bool(Id plot)> visible{};
     std::function<void(Id plot, Id yield, Id amount)> report_yield{};
@@ -122,6 +144,7 @@ struct Manager {
     std::set<Id> eruptable_features{};
     bool extra_range = false;
     std::vector<Id> alive_players{};
+    std::vector<Id> alive_majors{}; // Used for damage signals when weather is absent.
     // Resolved HasDistrictOnFloodplain and HasWonderOnFloodplain owners, by river.
     std::map<Id, Id> prevention_districts{}, prevention_wonders{};
     MapEffects effects{};

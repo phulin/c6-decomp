@@ -483,10 +483,7 @@ void Manager::ApplyStormEffects(Storm& site, Id scale, Id turn, Damage& total,
                         continue;
                     events.AddPlotYield(plot, rule.yield, rule.amount);
                     fertility = add(fertility, 1);
-                    if (tile.owner >= 0) {
-                        auto& count = damage[tile.owner].fertility;
-                        count = add(count, 1);
-                    }
+                    damage.AdjustFertility(tile.owner, 1);
                 }
             } else if (events.climate.fertility_removal_chance > 0) {
                 fertility = subtract(fertility, events.DropAllYields(plot,
