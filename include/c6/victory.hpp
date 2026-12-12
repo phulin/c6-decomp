@@ -5,6 +5,7 @@
 #include <memory>
 #include <optional>
 #include <span>
+#include <string_view>
 #include <vector>
 
 namespace c6::victory {
@@ -57,6 +58,63 @@ public:
     virtual bool IsMet() const = 0;
     virtual bool GetProgress(std::int32_t& current, std::int32_t& total) const = 0;
     virtual Unsubscribe Subscribe(std::function<void(const RequirementSet*)> changed) = 0;
+};
+
+struct DefeatCity {
+    Id owner;
+    bool delayed_death = false;
+};
+
+struct DefeatUnit {
+    Id owner;
+    Id type;
+    std::int32_t damage;
+    bool delayed_death = false;
+    std::optional<std::int32_t> max_damage{};
+
+    [[nodiscard]] std::int32_t GetMaxDamage(std::int32_t combat_max_hit_points) const;
+    [[nodiscard]] bool IsDead(std::int32_t combat_max_hit_points) const;
+};
+
+// The player collections include delayed victims until the host removes them.
+struct DefeatRoster {
+    std::int32_t combat_max_hit_points;
+    std::int32_t peak_cities;
+    std::int32_t peak_units;
+    std::span<const DefeatCity> cities;
+    std::span<const DefeatUnit> units;
+};
+
+class DefeatEffects {
+public:
+    virtual ~DefeatEffects() = default;
+    virtual const DefeatRoster* GetRoster(Id subject) const = 0;
+    virtual Unsubscribe SubscribeCityDestroyed(std::function<void(const DefeatCity*)> fn) = 0;
+    virtual Unsubscribe SubscribeUnitDestroyed(std::function<void(const DefeatUnit*)> fn) = 0;
+};
+
+struct DefeatArguments {
+    bool ignore_units = false;
+    bool ignore_cities = false;
+    std::string_view unit_type{};
+};
+
+class PlayerDefaultDefeat {
+public:
+    // Unit names are in collection-index order. Supply the resolved subject ID.
+    bool OnInitialize(Id owner, std::span<const std::string_view> unit_names,
+                      DefeatArguments arguments = {});
+    [[nodiscard]] std::int32_t Test(const DefeatRoster* subject) const;
+    // Bind a copy as the sole member of DEFAULT_DEFEAT_REQUIREMENTS.
+    // The host must outlive the set and allow unsubscribe during dispatch.
+    [[nodiscard]] std::shared_ptr<RequirementSet> Bind(DefeatEffects& host) const;
+
+private:
+    class Set;
+    Id owner_ = none;
+    bool ignore_units_ = false;
+    bool ignore_cities_ = false;
+    Id unit_type_ = none;
 };
 
 enum class Scope { Game, Player, Team };

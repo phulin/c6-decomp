@@ -44,6 +44,164 @@ void DetachIf(auto& entries, auto predicate) {
 
 } // namespace
 
+// The stock TestAll set has one nonpersistent requirement. State 2
+// removes that requirement, so the set can only change once.
+class PlayerDefaultDefeat::Set final : public RequirementSet {
+public:
+    Set(PlayerDefaultDefeat rule, DefeatEffects& host) : rule_(rule), host_(host) {}
+    ~Set() override { Detach(); }
+
+    Unsubscribe city;
+    Unsubscribe unit;
+
+    std::int32_t GetState() override { return state_; }
+    bool IsMet() const override { return state_ == 2; }
+    bool GetProgress(std::int32_t& current, std::int32_t& total) const override {
+        total = 1;
+        current = IsMet() ? 1 : 0;
+        return true;
+    }
+
+    using Callback = std::function<void(const RequirementSet*)>;
+    Unsubscribe Subscribe(Callback changed) override {
+        if (IsMet()) {
+            return [] {};
+        }
+        auto slot = std::make_shared<Callback>(std::move(changed));
+        listeners_.push_back(slot);
+        return [weak = std::weak_ptr(slot)] {
+            if (auto callback = weak.lock()) {
+                *callback = {};
+            }
+        };
+    }
+
+    void OnCityDestroyed(const DefeatCity* victim) {
+        if (victim && victim->owner == rule_.owner_) {
+            Evaluate();
+        }
+    }
+
+    void OnUnitDestroyed(const DefeatUnit* victim) {
+        if (victim && victim->owner == rule_.owner_ &&
+            (rule_.unit_type_ == none || victim->type == rule_.unit_type_)) {
+            Evaluate();
+        }
+    }
+
+    void Evaluate() {
+        if (IsMet()) {
+            return;
+        }
+        state_ = rule_.Test(host_.GetRoster(rule_.owner_));
+        if (!IsMet()) {
+            return;
+        }
+        // Initial testing precedes any listeners. A destruction callback
+        // holds both the set and the removed requirement through dispatch.
+        auto listeners = std::move(listeners_);
+        for (const auto& listener : listeners) {
+            if (auto invoke = *listener) {
+                invoke(this);
+            }
+        }
+        Detach();
+    }
+
+private:
+    void Detach() {
+        if (city) {
+            std::exchange(city, {})();
+        }
+        if (unit) {
+            std::exchange(unit, {})();
+        }
+    }
+
+    PlayerDefaultDefeat rule_;
+    DefeatEffects& host_;
+    std::int32_t state_ = 1;
+    std::vector<std::shared_ptr<Callback>> listeners_;
+};
+
+std::int32_t DefeatUnit::GetMaxDamage(std::int32_t combat_max_hit_points) const {
+    return max_damage.value_or(combat_max_hit_points);
+}
+
+bool DefeatUnit::IsDead(std::int32_t combat_max_hit_points) const {
+    return damage >= GetMaxDamage(combat_max_hit_points);
+}
+
+bool PlayerDefaultDefeat::OnInitialize(Id owner, std::span<const std::string_view> unit_names,
+                                      DefeatArguments arguments) {
+    owner_ = owner;
+    if (owner_ == none) {
+        return false;
+    }
+    ignore_units_ = arguments.ignore_units;
+    ignore_cities_ = arguments.ignore_cities;
+    unit_type_ = none;
+    const auto name = arguments.unit_type.empty() ? "UNIT_SETTLER" : arguments.unit_type;
+    if (name != "NO_UNIT") {
+        const auto it = std::ranges::find(unit_names, name);
+        if (it != unit_names.end()) {
+            unit_type_ = static_cast<Id>(it - unit_names.begin());
+        }
+    }
+    return true;
+}
+
+std::int32_t PlayerDefaultDefeat::Test(const DefeatRoster* subject) const {
+    if (owner_ == none) {
+        return 3;
+    }
+    if (!subject) {
+        return 1;
+    }
+    if (!ignore_cities_ && subject->peak_cities != 0) {
+        for (const auto& city : subject->cities) {
+            if (!city.delayed_death) {
+                return 1;
+            }
+        }
+        return 2;
+    }
+    if (ignore_units_ || subject->peak_units == 0) {
+        return 1;
+    }
+    for (const auto& unit : subject->units) {
+        if (!unit.IsDead(subject->combat_max_hit_points) && !unit.delayed_death &&
+            (unit_type_ == none || unit.type == unit_type_)) {
+            return 1;
+        }
+    }
+    return 2;
+}
+
+std::shared_ptr<RequirementSet> PlayerDefaultDefeat::Bind(DefeatEffects& host) const {
+    if (owner_ == none) {
+        return {};
+    }
+    auto set = std::make_shared<Set>(*this, host);
+    const std::weak_ptr weak = set;
+    if (!ignore_cities_) {
+        set->city = host.SubscribeCityDestroyed([weak](const DefeatCity* city) {
+            if (auto live = weak.lock()) {
+                live->OnCityDestroyed(city);
+            }
+        });
+    }
+    if (!ignore_units_) {
+        set->unit = host.SubscribeUnitDestroyed([weak](const DefeatUnit* unit) {
+            if (auto live = weak.lock()) {
+                live->OnUnitDestroyed(unit);
+            }
+        });
+    }
+    set->Evaluate();
+    return set;
+}
+
 VictoryManager::VictoryManager(VictoryEffects& effects) : effects_(effects) {}
 
 VictoryManager::~VictoryManager() {

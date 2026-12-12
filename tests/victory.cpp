@@ -62,6 +62,7 @@ struct Host final : VictoryEffects {
     bool met = true;
     bool war = true;
     std::string missing;
+    std::shared_ptr<RequirementSet> default_defeat;
 
     Host() {
         defeats = {{123, true, false}, {124, false, true, true}, {125, true, false, false}};
@@ -79,6 +80,9 @@ struct Host final : VictoryEffects {
         std::string key = scope == Scope::Team ? "t" : scope == Scope::Player ? "p" : "g";
         key += std::to_string(owner) + "/" + std::to_string(type);
         log.push_back("get " + key);
+        if (key == "p0/0" && default_defeat) {
+            return std::move(default_defeat);
+        }
         if (key == missing) {
             return {};
         }
@@ -255,6 +259,157 @@ void CheckDefeat() {
     Check(m.GetWinningTeam() == none, "no automatic win on defeat");
 }
 
+constexpr std::array<std::string_view, 3> names{"UNIT_OTHER", "UNIT_SETTLER", "UNIT_SETTLER"};
+
+void CheckRoster() {
+    DefeatCity cities[]{{0, true}, {0}};
+    DefeatUnit units[]{{0, 0, 0}, {0, 1, 100}, {0, 1, 0, true}};
+    DefeatRoster roster{100, 0, 0, cities, units};
+    PlayerDefaultDefeat rule;
+    Check(!rule.OnInitialize(none, names) && rule.Test(nullptr) == 3, "reject missing owner first");
+    Check(rule.OnInitialize(0, names) && rule.Test(nullptr) == 1, "missing subject after setup");
+    Check(rule.Test(&roster) == 1, "no unit peak yet");
+    roster.peak_units = 1;
+    Check(rule.Test(&roster) == 2, "unrelated, dead and delayed units cannot save player");
+    auto& settler = units[1];
+    Check(settler.GetMaxDamage(100) == 100 && settler.IsDead(100), "global damage threshold");
+    settler.max_damage = 101;
+    Check(settler.GetMaxDamage(85) == 101 && !settler.IsDead(85) && rule.Test(&roster) == 1,
+          "first matching definition, dynamic threshold, later living unit");
+    settler.max_damage = 0;
+    Check(settler.IsDead(100), "zero override retained");
+    settler.damage = -1;
+    Check(!settler.IsDead(100), "signed damage");
+    roster.peak_cities = -1;
+    roster.units = {};
+    Check(rule.Test(&roster) == 1, "nonzero city peak and later living city");
+    cities[1].delayed_death = true;
+    roster.units = units;
+    Check(rule.Test(&roster) == 2, "no living city takes precedence over living settler");
+    roster.cities = {};
+    Check(rule.Test(&roster) == 2, "empty city collection after founding");
+    Check(rule.OnInitialize(0, names, {.ignore_cities = true}) && rule.Test(&roster) == 1,
+          "ignore cities uses unit branch");
+    roster.units = {};
+    Check(rule.Test(&roster) == 2, "empty collection after first unit");
+    Check(rule.OnInitialize(0, names, {.ignore_units = true}) && rule.Test(&roster) == 2,
+          "ignore units still tests cities");
+    roster.peak_cities = 0;
+    Check(rule.Test(&roster) == 1, "ignore units before first city");
+
+    roster.units = units;
+    settler.delayed_death = true;
+    for (auto name : {"NO_UNIT", "unit_settler"}) {
+        Check(rule.OnInitialize(0, names, {.unit_type = name}) && rule.Test(&roster) == 1,
+              "explicit wildcard and unresolved case-sensitive name");
+        units[0].delayed_death = true;
+        Check(rule.Test(&roster) == 2, "wildcard rejects delayed units");
+        units[0].delayed_death = false;
+    }
+    Check(rule.OnInitialize(0, names, {.unit_type = "UNIT_OTHER"}) && rule.Test(&roster) == 1,
+          "explicit type index zero");
+}
+
+struct RosterHost final : DefeatEffects {
+    explicit RosterHost(Log& log) : log(log) {}
+    Log& log;
+    DefeatRoster roster{100, 0, 0, {}, {}};
+    std::function<void(const DefeatCity*)> city;
+    std::function<void(const DefeatUnit*)> unit;
+
+    const DefeatRoster* GetRoster(Id owner) const override {
+        Check(owner == 0, "resolve original subject");
+        log.emplace_back("test");
+        return &roster;
+    }
+    Unsubscribe SubscribeCityDestroyed(std::function<void(const DefeatCity*)> fn) override {
+        log.emplace_back("+city");
+        city = std::move(fn);
+        return [this] { city = {}; log.emplace_back("-city"); };
+    }
+    Unsubscribe SubscribeUnitDestroyed(std::function<void(const DefeatUnit*)> fn) override {
+        log.emplace_back("+unit");
+        unit = std::move(fn);
+        return [this] { unit = {}; log.emplace_back("-unit"); };
+    }
+};
+
+void CheckDefaultDefeat() {
+    Host h;
+    RosterHost events(h.log);
+    PlayerDefaultDefeat rule;
+    Check(!rule.Bind(events) && h.log.empty(), "no subscriptions for absent owner");
+    rule.OnInitialize(0, names);
+    h.default_defeat = rule.Bind(events);
+    Check(h.log == Log{"+city", "+unit", "test"}, "subscribe city then unit before evaluation");
+    VictoryManager manager(h);
+    manager.Initialize();
+    h.add(h.a);
+    auto set = manager.GetDefeatRequirements(0, 0);
+    int current = 8, total = 9;
+    Check(set->GetState() == 1 && !set->IsMet() && set->GetProgress(current, total) &&
+          current == 0 && total == 1, "initial unmet state");
+    h.log.clear();
+    DefeatCity other_city{1};
+    DefeatUnit other_owner{1, 1, 100}, other_type{0, 0, 100};
+    events.city(nullptr);
+    events.city(&other_city);
+    events.unit(nullptr);
+    events.unit(&other_owner);
+    events.unit(&other_type);
+    Check(h.log.empty(), "null, foreign or mismatched destruction ignored");
+    DefeatUnit settler{0, 1, 0};
+    events.roster.peak_units = 1;
+    events.roster.units = {&settler, 1};
+    events.unit(&settler);
+    Check(h.log == Log{"test"} && set->GetState() == 1, "roster still contains living victim");
+    const std::weak_ptr pending = set;
+    h.on_defeat = [&](Id player) {
+        auto live = pending.lock();
+        Check(player == 0 && !manager.GetDefeatRequirements(0, 0) && live && live->GetState() == 2 &&
+              live->IsMet() && live->GetProgress(current, total) && current == 1 && total == 1,
+              "state and binding removal visible during loss");
+    };
+    auto late = set->Subscribe([&](const RequirementSet*) { h.log.emplace_back("late"); });
+    auto removed = set->Subscribe([&](const RequirementSet*) { h.log.emplace_back("removed"); });
+    removed();
+    set.reset(); // The manager holds the only remaining strong reference.
+    auto notify = events.unit;
+    settler.delayed_death = true;
+    notify(&settler);
+    Check(pending.expired(), "last reference released after dispatch");
+    notify(&settler);
+    late();
+    Check(h.log == Log{"test", "test", "lost 0/0", "D 0/0", "late", "-city", "-unit"} &&
+          !events.unit && !events.city, "one terminal change, safe self-removal and teardown");
+
+    h.log.clear();
+    rule.OnInitialize(0, names, {.ignore_units = true});
+    events.roster.peak_cities = 1;
+    DefeatCity city{0};
+    events.roster.cities = {&city, 1};
+    set = rule.Bind(events);
+    city.delayed_death = true;
+    auto destroy = events.city;
+    destroy(&city);
+    Check(set->IsMet() && h.log == Log{"+city", "test", "test", "-city"}, "city loss alone");
+    h.log.clear();
+    rule.OnInitialize(0, names, {.ignore_cities = true, .unit_type = "NO_UNIT"});
+    set = rule.Bind(events);
+    set->Subscribe([&](const RequirementSet*) { h.log.emplace_back("unexpected"); });
+    Check(set->IsMet() && h.log == Log{"+unit", "test", "-unit"}, "initial loss has no replay");
+    h.log.clear();
+    events.roster.peak_units = 0;
+    set = rule.Bind(events);
+    events.unit(&other_type);
+    set.reset();
+    Check(h.log == Log{"+unit", "test", "test", "-unit"}, "wildcard event and early destruction");
+    h.log.clear();
+    rule.OnInitialize(0, names, {.ignore_units = true, .ignore_cities = true});
+    set = rule.Bind(events);
+    Check(h.log == Log{"test"} && !set->IsMet(), "both ignored skips subscriptions");
+}
+
 void CheckGlobalDefeat() {
     Host h;
     VictoryManager m(h);
@@ -284,6 +439,8 @@ int main() {
         CheckVictory();
         CheckDefeat();
         CheckGlobalDefeat();
+        CheckRoster();
+        CheckDefaultDefeat();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;

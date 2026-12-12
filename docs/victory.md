@@ -35,6 +35,42 @@ implementation assumes dense definitions with unique hashes. The handlers
 use index-only `At` at `0x295c6c0` and `0x295c8e0`. The enablement flags
 gate registration. Direct handlers do not recheck those flags.
 
+## Stock player defeat
+
+The Linux rules in
+`c6-re/artifacts/linux-granary-growth/native-1/rules/gameplay.sqlite`
+give `DEFEAT_DEFAULT` a TestAll set with one nonpersistent, non-inverted,
+non-triggered `REQUIREMENT_PLAYER_DEFAULT_DEFEAT` and no argument rows.
+The separate time defeat is global. For the player set, initialize
+`PlayerDefaultDefeat` with the subject ID and unit names in collection order.
+Return its `Bind` result from the host's `GetRequirementSet`. The host
+provides current per-player collections, historical peaks and synchronous
+destruction signals through `DefeatEffects`.
+
+The Linux evidence files `default-defeat-live-units-{annotation,source,leaves}.json`
+under `c6-re/evidence/linux` cover the test and unit predicates. Additional
+XP2 instruction checks cover setup, event filtering and the narrow path
+through the requirement set.
+
+| Entry | RVA | Observed behavior |
+| --- | --- | --- |
+| PlayerDefaultDefeat::OnInitialize and name predicate | `0x237d3e0`, `0x2400440` | Reject owner −1. IgnoreUnits and IgnoreCities default to false. Empty UnitType selects UNIT_SETTLER. The first exact match supplies its index. NO_UNIT and unresolved names leave −1 for any unit. Subscribe city then unit unless individually ignored. |
+| Test and city predicate | `0x237d810`, `0x2400670` | Owner −1 returns 3. A missing subject returns 1. Unless cities are ignored, any nonzero city peak makes cities decisive. A city without delayed death returns 1. Exhaustion returns 2 even with a living settler. |
+| Typed and wildcard predicates | `0x2400680`, `0x24006c0` | When the city branch is skipped, ignored units or a zero unit peak return 1. Search for a unit that passes IsDead, delayed death and optional type checks in that order. A survivor returns 1, exhaustion 2. |
+| IsDead, GetMaxDamage, IsDelayedDeath, GetType | `0x20a8dc0`, `0x2c27600`, `0x2004610`, `0x1fe4ef0` | Signed damage at least the maximum means dead. Dynamic property `0x7d3fc711` overrides COMBAT_MAX_HIT_POINTS. The host supplies the converted integer if present. Type is the definition index. |
+| OnCityDestroyed, OnUnitDestroyed, destructor | `0x237da90`, `0x237dac0`, `0x237d770` | Ignore null or foreign victims and mismatched unit types. Otherwise invalidate using the current roster, including delayed victims. Release city then unit subscriptions. |
+| SimpleRequirement initialization, invalidation and state change | `0x233abe0`, `0x233a290`, `0x233ad40`, `0x233b060` | Activate and test silently. Invalidation retests and stores state before notifying listeners on change. |
+| SimpleRequirementSet initialization, change, TestAll and removal | `0x2336720`, `0x2337510`, `0x2337850`, `0x23375b0`, `0x2337000` | For the stock single member, 1 stays unmet. State 2 removes the member and leaves a met set. There is no initial notification. The changed set survives dispatch even if the manager releases its binding. |
+| GetState, IsMet, TestAll::GetProgress and leaf progress | `0x2337150`, `0x2337160`, `0x2337720`, `0x233adc0` | Only 1 and 2 are reachable after successful player setup. Report 0/1 and 1/1 respectively. |
+
+`Bind` completes subscription and initial testing. It specializes the
+single-member set and assumes no other owner retains the underlying leaf.
+An invalid owner yields no binding. The native fallback for a missing
+requirement definition, arbitrary set composition, requirement sharing and
+general signal routing are outside the implementation. Direct tests use a
+synthetic roster, including a terminal change routed through VictoryManager.
+No random draw was observed in these checks.
+
 ## Test and integration limits
 
 `tests/victory.cpp` uses a synthetic host to check setup, removal, rejected
@@ -43,8 +79,8 @@ The supplied `c6-re/evidence/linux/victory-requirements-before-31769.json`
 describes a two-team input and explicitly lacks native test results.
 There is no live or archived outcome comparison for these functions.
 
-Configuration conversion, requirement lookup and evaluation, signal
-infrastructure, diplomacy and player elimination remain external. Game
+Configuration conversion, definition lookup, other requirement evaluation,
+world signals, diplomacy and player elimination remain external. Game
 scope uses owner −1 as a registration key. For each scope the host resolves
 the definition's requirement set with the same context and subject. The
 caller supplies team-map iteration order to `Fill`. The host exposes one
