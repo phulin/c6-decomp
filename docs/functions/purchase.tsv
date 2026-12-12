@@ -1,0 +1,23 @@
+rva	implementation	test	status	limits
+0x2428500	c6::CityPurchase::SetCanPurchaseDistricts	tests/purchase.cpp CheckDistricts	implemented	Caller applies the grant.
+0x2704ff0	c6::CityPurchase::CanStart	tests/purchase.cpp CheckDispatch, CheckRecordedPurchases, CheckUnits, CheckBuildings, CheckDistricts	partial	Gold and faith for units, buildings and districts. Partial production checks and supplied unit preview. No plots or typed diagnostics.
+0x27057e0	c6::CityPurchase::Start	tests/purchase.cpp CheckRecordedPurchases, CheckUnits, CheckBuildings, CheckDistricts	partial	Three production kinds. No plot purchases. Climate, creation, movement and event callbacks supplied.
+0x2705c40	c6::CityPurchase::CanPurchaseDistricts	tests/purchase.cpp CheckDistricts	implemented	City flag.
+0x2705c60	c6::CityPurchase::GetCanFaithPurchaseDistricts	tests/purchase.cpp CheckDistricts	implemented	Grant count supplied for the assigned governor.
+0x2705d40	c6::CityPurchase::UpdatesEndTurnBlockingState	tests/purchase.cpp CheckDispatch	implemented	-
+0x281b1b0	c6::StartCityCommand, c6::CityCommandManager::Start	tests/purchase.cpp CheckDispatch, CheckRecordedPurchases	partial	Handler lookup supplied. Purchase does not trigger a blocker update.
+0x281b230	c6::CheckCityCommand, c6::CityCommandManager::CanStart	tests/purchase.cpp CheckDispatch, CheckRecordedPurchases	partial	Resolved city owner, pause flag and handler. No typed diagnostics.
+0x281d620	c6::PurchaseRequest::SetBuilding	tests/purchase.cpp CheckDispatch	implemented	Decoded parameter block and resolved plot.
+0x281d690	c6::PurchaseRequest::SetUnit	tests/purchase.cpp CheckDispatch	implemented	Decoded parameter block and resolved plot.
+0x281d7c0	c6::CityCommandManager::MakeBuilding	tests/purchase.cpp CheckDispatch, CheckRecordedPurchases	implemented	Explicit plot and yield. Handler registration supplied.
+0x281d930	c6::CityCommandManager::MakeUnit	tests/purchase.cpp CheckDispatch, CheckRecordedPurchases	implemented	Explicit formation, plot and yield. Handler registration supplied.
+0x2820bd0	c6::CityPurchase::StartXP1	tests/purchase.cpp CheckUnits, CheckBuildings, CheckDistricts	partial	Three production kinds. No plot annexation. Resolved district plots, unit creation, movement and reports.
+0x2887bc0	c6::CityPurchase::GetUnitPurchaseCost	tests/purchase.cpp CheckUnitPrices, CheckRecordedPurchases	implemented	Player cost cache, owner bonus and stock divisor.
+0x2887e30	c6::CityPurchase::GetBuildingPurchaseCost	tests/purchase.cpp CheckCityPrices, CheckRecordedPurchases	implemented	Definition cost, owner bonus, majority building eligibility and founder discount supplied.
+0x2887ff0	c6::CityPurchase::GetDistrictPurchaseCost	tests/purchase.cpp CheckCityPrices	implemented	Player cost cache, owner bonus and stock divisor.
+0x2888bb0	c6::CityPurchase::CanPlaceUnit	tests/purchase.cpp CheckPlacement	implemented	Resolved city, domain, district and hero traits. Unused placement-layer query omitted.
+0x2888e90	c6::CityPurchase::CanPlaceAtLocation	tests/purchase.cpp CheckPlacement	implemented	Placement-layer residents, domain permission and pairwise blocking queries supplied.
+0x2889710	c6::CityPurchase::GetUnitCostModifier	tests/purchase.cpp CheckUnitPrices	implemented	Empty vector represents all zeroes.
+0x2889740	c6::CityPurchase::GetBuildingCostModifier	tests/purchase.cpp CheckCityPrices	implemented	Empty vector represents all zeroes.
+0x2889770	c6::CityPurchase::GetDistrictCostModifier	tests/purchase.cpp CheckCityPrices	implemented	Empty vector represents all zeroes.
+0x2be3740	c6::CityPurchase::CalculatePurchaseCostFromProductionCost	tests/purchase.cpp CheckUnitPrices	implemented	Stock multipliers.

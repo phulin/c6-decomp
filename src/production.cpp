@@ -231,10 +231,6 @@ std::int32_t Truncate(double value) noexcept {
         ? static_cast<std::int32_t>(value) : std::numeric_limits<std::int32_t>::min();
 }
 
-std::int32_t AdjustWhole(const Economic& economic, std::int32_t cost) {
-    return economic.AdjustForGameSpeed(FromWhole(cost)) >> 8;
-}
-
 std::int32_t PercentRatio(std::int32_t percent) {
     return Divide(FromWhole(percent), FromWhole(100));
 }
@@ -275,11 +271,16 @@ void ForProjectCosts(const ProjectProduction& work, std::int32_t index, Action a
     for (const auto& row : work.costs) {
         if (row.project != index || row.resource < 0) continue;
         if (!work.resources) throw std::invalid_argument("project start cost requires resources");
-        action(*work.resources, row.resource, AdjustWhole(work.scaling.economic, row.amount));
+        action(*work.resources, row.resource, AdjustWholeForGameSpeed(work.scaling.economic, row.amount));
     }
 }
 
 } // namespace
+
+// Linux XP2 RVA 0x2be38b0
+std::int32_t AdjustWholeForGameSpeed(const Economic& economic, std::int32_t cost) {
+    return economic.AdjustForGameSpeed(FromWhole(cost)) >> 8;
+}
 
 // Linux XP2 RVA 0x2be2ea0
 std::int32_t ProductionCosts::ComputeCostEscalation(std::int32_t model, std::int32_t cost,
@@ -333,7 +334,7 @@ std::int32_t PlayerDistrictProduction::RecomputeCost(std::int32_t index) {
         cost = scaling.ComputeCostEscalation(def.model, cost, def.parameter, count);
     }
     const auto multiplier = era_rate ? PercentRatio(Subtract(100, *era_rate)) : one;
-    const auto adjusted = FromWhole(AdjustWhole(scaling.economic, cost));
+    const auto adjusted = FromWhole(AdjustWholeForGameSpeed(scaling.economic, cost));
     return costs.at(index) = std::max(1, Multiply(adjusted, multiplier) >> 8);
 }
 
@@ -363,6 +364,11 @@ DistrictWork* DistrictProduction::GetDistrict(std::int32_t index) const {
         if (!district || district->state.type == index) return district;
     }
     return nullptr;
+}
+
+// Linux XP2 RVA 0x2885980
+bool DistrictProduction::IsPillaged(const DistrictWork* district) const noexcept {
+    return district && district->state.pillaged;
 }
 
 // Linux XP2 RVA 0x2885990
@@ -983,7 +989,7 @@ std::int32_t CityBuildQueue::GetProjectProductionCost(std::int32_t index) const 
         if (found != work.stats.groups.end() && found->second > 0)
             cost = scaling.ComputeCostEscalation(8, cost, def.parameter, found->second);
     }
-    return AdjustWhole(scaling.economic, cost);
+    return AdjustWholeForGameSpeed(scaling.economic, cost);
 }
 
 // Linux XP2 RVA 0x2854680
@@ -1565,6 +1571,137 @@ bool CityBuildQueue::PreCreateBuilding(std::int32_t index, std::int32_t requeste
     return true;
 }
 
+// Linux XP2 RVA 0x2705c80
+PurchaseYield PlayerUnitProduction::GetBannedProductionYield() const noexcept {
+    return banned;
+}
+
+// Linux XP2 RVA 0x285f7c0
+PurchaseYield PlayerUnitProduction::GetFavoredProductionYield() const noexcept {
+    return favored;
+}
+
+// Linux XP2 RVA 0x285f7d0
+std::int32_t PlayerUnitProduction::GetFavoredProductionYieldModifier() const noexcept {
+    return favored_modifier_q8;
+}
+
+// Linux XP2 RVA 0x2ba5960
+std::int32_t PlayerUnitProduction::GetCost(std::int32_t index) const {
+    return entries.at(index).cost;
+}
+
+// Linux XP2 RVA 0x2705c90
+std::int32_t UnitTraining::GetPopulationUnitCreated(std::int32_t index) const noexcept {
+    return Valid(population_unit_created, index) ? population_unit_created[index] : 0;
+}
+
+// Linux XP2 RVA 0x28557c0
+std::int32_t CityBuildQueue::GetUnitCorpsProductionCost(std::int32_t index) const {
+    if (!effects.units || !Valid(effects.units->definitions, index)) return -1;
+    const auto base = effects.units->player.GetCost(index);
+    const auto cost = Add(base, base);
+    return Subtract(cost, Multiply(unit_modifiers.at(index).formation_discount_q8, FromWhole(cost)) >> 8);
+}
+
+// Linux XP2 RVA 0x2855860
+std::int32_t CityBuildQueue::GetUnitArmyProductionCost(std::int32_t index) const {
+    if (!effects.units || !Valid(effects.units->definitions, index)) return -1;
+    const auto base = effects.units->player.GetCost(index);
+    const auto cost = Add(base, Add(base, base));
+    return Subtract(cost, Multiply(unit_modifiers.at(index).formation_discount_q8, FromWhole(cost)) >> 8);
+}
+
+// Linux XP2 RVA 0x28553d0
+std::int32_t CityBuildQueue::GetUnitProductionCost(std::int32_t index, std::int32_t formation) const {
+    if (!effects.units || !Valid(effects.units->definitions, index)) return 0;
+    const auto& player = effects.units->player;
+    std::int32_t cost;
+    switch (formation) {
+    case -1: case 0: cost = player.GetCost(index); break;
+    case 1: cost = GetUnitCorpsProductionCost(index); break;
+    case 2: cost = GetUnitArmyProductionCost(index); break;
+    default: return 0;
+    }
+    if (cost > 0 && effects.units->definitions[index].formation_class != 2 &&
+        player.GetFavoredProductionYield() == PurchaseYield::production) {
+        cost = Subtract(cost, Multiply(player.GetFavoredProductionYieldModifier(), FromWhole(cost)) >> 8);
+    }
+    return cost;
+}
+
+// Linux XP2 RVA 0x285a170
+void CityBuildQueue::CheckActiveProduction() {
+    if (effects.delayed_death) return;
+    DoNewFrontCheck();
+    CheckProduction();
+}
+
+// Partial. Ordinary buildings with resolved replacements and placement hooks.
+// Linux XP2 RVA 0x285bea0
+bool CityBuildQueue::CreateBuilding(std::int32_t index, std::int32_t plot, std::int32_t percent,
+    bool replace, bool salvage) {
+    const auto* production = effects.buildings;
+    if (!production) return false;
+    if (replace && production->build_building) index = production->build_building(index);
+    if (!Valid(production->definitions, index)) return false;
+    const auto& def = production->definitions[index];
+    if (!def.completion || !def.completion->work) return false;
+    const auto& work = *def.completion->work;
+    bool recheck = false, completed = false;
+    std::int32_t saved = 0;
+    if (percent >= 100 && IsBuildingQueued(index)) {
+        if (salvage) saved = buildings_q8.at(index);
+        recheck = JustRemoveBuilding(index, work);
+    }
+    if (PreCreateBuilding(index, plot, def.rules, *def.completion)) {
+        if (percent >= 100) {
+            if (salvage) overflow_q8 = Add(overflow_q8, saved);
+            completed = PostCreateBuilding(index, plot, *def.completion);
+            const auto front = GetCurrentProductionBuilding();
+            ConstructionResults result;
+            if (completed && front != -1 && !CanConstruct(front, result)) {
+                PopFront();
+                recheck = true;
+            }
+        } else {
+            percent = std::max(0, percent);
+            SetBuildingPercentComplete(index, def.rules.cost, percent);
+            const auto site = GetConstructionPlot(index);
+            if (site >= 0) {
+                if (work.update) work.update(index, site, percent);
+                if (work.report) work.report(BuildingEvent::plot_progress, index, site, percent);
+            }
+        }
+    }
+    if (recheck) CheckActiveProduction();
+    return completed;
+}
+
+// Linux XP2 RVA 0x285c800
+bool CityBuildQueue::CreateDistrict(std::int32_t index, std::int32_t plot, std::int32_t percent) {
+    auto* work = effects.districts;
+    if (!work || !Valid(work->player.definitions, index) || !PreCreateDistrict(index, plot)) return false;
+    if (percent < 100) {
+        if (!work->GetDistrict(index)) return false;
+        const auto cost = GetDistrictProductionCost(index);
+        // 0x285c971 divides cost * 100 by percent, unlike the building setter.
+        const auto product = static_cast<std::int32_t>(std::int64_t{cost} * 100);
+        districts_q8.at(index) = percent > 0 ? FromWhole(product / percent) : 0;
+        if (work->report) work->report(DistrictEvent::plot_progress, index, plot, std::max(0, percent));
+        return false;
+    }
+    if (!PostCreateDistrict(index, plot, false)) return false;
+    districts_q8.at(index) = 0;
+    const auto front = GetCurrentProduction(ProductionKind::district);
+    if (front != -1 && !CanZoneFront(front, plot)) {
+        PopFront();
+        CheckProduction();
+        if (work->report) work->report(DistrictEvent::front, -1, -1, -1);
+    }
+    return true;
+}
+
 // Linux XP2 RVA 0x21c1290
 std::int32_t PlayerUnitProduction::GetUnitProductionMultiplier(std::int32_t index) const {
     return entries.at(index).multiplier_q8;
@@ -1734,10 +1871,12 @@ std::int32_t UnitTraining::GetAvailableUpgrade(const TrainingDefinition& definit
     return further == -1 ? next : further;
 }
 
-// Partial. The two training calls use false preview and no failure report.
+// Partial. Non-preview calls only. Purchase defers the stock check at
+// 0x285201e until after placement. Ordinary training leaves the flag clear.
 // Remaining legality checks are supplied by the owner and world.
 // Linux XP2 RVA 0x2851040
-bool CityBuildQueue::CanTrain(std::int32_t index, std::int32_t formation, bool queued) const {
+bool CityBuildQueue::CanTrain(std::int32_t index, std::int32_t formation, bool queued,
+    bool skip_stock_check) const {
     const auto* training = effects.units;
     if (!training || effects.delayed_death ||
         static_cast<std::size_t>(index) >= training->definitions.size()) return false;
@@ -1751,8 +1890,8 @@ bool CityBuildQueue::CanTrain(std::int32_t index, std::int32_t formation, bool q
     }
     if (training->city && training->city->GetPopulation() < minimum) return false;
     const auto resource = definition.strategic_resource;
-    if (!queued && training->major && resource >= 0 && !CanIgnoreStrategicResourceRequirements() &&
-        !HasProductionProgress({ProductionKind::unit, index})) {
+    if (!queued && !skip_stock_check && training->major && resource >= 0 &&
+        !CanIgnoreStrategicResourceRequirements() && !HasProductionProgress({ProductionKind::unit, index})) {
         const auto cost = GetUnitResourceCost(index, formation);
         const auto owned = UnitResources(*training).GetResourceAmount(resource, ResourceOwnership::Owned, true);
         if (Subtract(cost, owned) > 0) return false;
@@ -1852,7 +1991,8 @@ bool CityBuildOperation::CanStart(const CityBuildQueue& queue, const BuildReques
         if (preview) return effects.preview && effects.preview(node);
         if (!queue.CanTrain(index, node.formation, false)) return false;
         const auto& training = *effects.units;
-        if (training.definitions[index].formation_class == 2 || !training.production_yield_banned) return true;
+        if (training.definitions[index].formation_class == 2 || (!training.production_yield_banned &&
+            training.player.GetBannedProductionYield() != PurchaseYield::production)) return true;
         if (training.report_production_ban) training.report_production_ban();
         return false;
     }
@@ -2084,8 +2224,7 @@ bool CityBuildQueue::CheckIfUnitFinished(const ProductionRules& rules, BuildProg
                 const auto cost = std::min(*definition.population_cost, Subtract(city->GetPopulation(), 1));
                 city->ChangePopulation(Subtract(0, cost), training->population_effects);
             }
-            const auto delta = static_cast<std::size_t>(index) < training->population_unit_created.size()
-                ? training->population_unit_created[index] : 0;
+            const auto delta = training->GetPopulationUnitCreated(index);
             if (Add(city->GetPopulation(), delta) >= 2) {
                 city->ChangePopulation(delta, training->population_effects);
             }

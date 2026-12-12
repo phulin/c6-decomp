@@ -89,8 +89,10 @@ Plot indices stand for resolved coordinates.
    general boolean contract for those two entries. A false result after
    insertion may still leave changes to the queue or reservations.
 
-Only the Build handler is modeled. There is no wire decoder, operation
-registry, typed diagnostic map or presentation output. Unit and project
+The operation manager models Build. The separate
+[city command manager](purchase.md) handles purchases. There is no wire
+decoder, operation registry, typed diagnostic map or presentation output.
+Unit and project
 preview queries, production bans, and remaining player and map checks are
 supplied. Missing unit or project preview bindings return false.
 
@@ -177,8 +179,10 @@ The query forwards the signed result without subtracting progress or carry.
 
 Bind `ProductionCostQueries` to the city and owner. The native owner lookup
 before reading the front ends in a pointer read at `0x1fcc1b0` whose result
-is unused. Bound district and project contexts perform their own cost calculations. Units and buildings still use supplied costs. `CheckRequiredProgress`
-checks dispatch and arguments directly. Its injected Monument and Campus
+is unused. Bound district and project contexts perform their own cost
+calculations. This query still accepts supplied unit and building costs.
+Purchases can use the queue’s unit cost calculation.
+`CheckRequiredProgress` checks dispatch and arguments directly. Its injected Monument and Campus
 costs match the `required(queue)` observations in the archived city batches
 below, including Monument progress of 1281 Q8 at cost 60. These are unit
 tests of the query, with no live engine comparison or cost derivation.
@@ -240,7 +244,7 @@ resolve the new whole cost and type hash. Creation receives the unit type
 and formation at the bound city location and returns a unit ID or no result.
 The policy for an unbound queue remains arithmetic on prevalidated orders.
 
-* `CanTrain` at `0x2851040` is partial. The two calls used here check
+* `CanTrain` at `0x2851040` is partial. The modeled calls check
   delayed death, definition, major-only flag, technology, civic and minimum
   population. A population cost can raise that minimum even when the city
   waives consumption. The stock check at `0x2851fe4` uses unreserved owned

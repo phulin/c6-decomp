@@ -16,6 +16,10 @@
 
 namespace c6 {
 
+[[nodiscard]] std::int32_t AdjustWholeForGameSpeed(const Economic& economic, std::int32_t cost);
+
+enum class PurchaseYield : std::int32_t { none = -1, production = 1, gold = 2, faith = 5 };
+
 enum class ProductionKind : std::int32_t { unit, building, district, project };
 
 struct ProductionItem {
@@ -157,6 +161,8 @@ struct TrainingDefinition {
     std::int32_t civic = -1;
     std::int32_t prerequisite_population = 0;
     bool major_only = false;
+    std::int32_t domain = -1, combat = 0;
+    bool stackable = false, tracks_religion = false, move_after_purchase = false;
 };
 
 struct PlayerUnitProduction {
@@ -164,8 +170,15 @@ struct PlayerUnitProduction {
         std::int32_t multiplier_q8 = 256;
         std::int32_t extra_copies = 0;
         std::int32_t resource_cost = 0;
+        std::int32_t cost = 0; // Current player cost, before city and formation modifiers.
     };
     std::vector<Entry> entries{};
+    PurchaseYield banned = PurchaseYield::none, favored = PurchaseYield::none;
+    std::int32_t favored_modifier_q8 = 0;
+    [[nodiscard]] PurchaseYield GetBannedProductionYield() const noexcept;
+    [[nodiscard]] PurchaseYield GetFavoredProductionYield() const noexcept;
+    [[nodiscard]] std::int32_t GetFavoredProductionYieldModifier() const noexcept;
+    [[nodiscard]] std::int32_t GetCost(std::int32_t index) const;
     [[nodiscard]] std::int32_t GetUnitProductionMultiplier(std::int32_t index) const;
     [[nodiscard]] std::int32_t GetExtraUnitCopy(std::int32_t index) const;
     [[nodiscard]] std::int32_t GetResourceCost(std::int32_t index, std::int32_t formation,
@@ -215,6 +228,7 @@ struct UnitTraining {
     bool production_yield_banned = false;
     std::function<void()> report_production_ban{};
 
+    [[nodiscard]] std::int32_t GetPopulationUnitCreated(std::int32_t index) const noexcept;
     [[nodiscard]] bool HasPrerequisites(const TrainingDefinition& definition) const;
     [[nodiscard]] std::int32_t GetNextUpgrade(const TrainingDefinition& definition) const;
     [[nodiscard]] std::int32_t GetNextUpgrade(std::int32_t index) const;
@@ -284,6 +298,7 @@ struct BuildingProduction {
     std::function<bool(std::int32_t index, bool queued)> requirements{};
     std::function<bool(std::int32_t plot)> flooded{}, fallout{}, enemy_present{};
     std::function<void(std::int32_t index)> report_front{};
+    std::function<std::int32_t(std::int32_t index)> build_building{};
 };
 
 struct ConstructionResults {
@@ -314,6 +329,7 @@ struct ZoningDefinition {
     bool requires_population = false;
     float max_per_player = -1;
     std::span<const std::int32_t> exclusive{};
+    bool allows_holy_city = false;
 };
 
 struct DistrictCreationUnit {
@@ -348,6 +364,7 @@ struct DistrictWork {
     std::int32_t plot;
     std::int32_t cost = 0;
     TurnDistrict* combat = nullptr;
+    std::int32_t military_domain = -1;
     [[nodiscard]] std::int32_t GetCost() const noexcept;
     void SetCost(std::int32_t amount) noexcept;
 };
@@ -396,6 +413,7 @@ struct DistrictProduction {
     std::function<bool(std::int32_t plot)> flooded{}, blocked_location{};
     std::function<bool(std::int32_t district)> district_occupied{};
     std::function<bool()> population_allows_district{}, meets_population_threshold{};
+    [[nodiscard]] bool IsPillaged(const DistrictWork* district) const noexcept;
     [[nodiscard]] bool AreAllPillaged(std::int32_t index) const;
     [[nodiscard]] bool IsContaminated(std::int32_t index) const;
     [[nodiscard]] bool IsContaminated(const DistrictWork* district) const;
@@ -567,6 +585,7 @@ struct CityBuildQueue {
     bool OnNewFrontDistrict();
     void RepairDistrict(DistrictWork& district);
     bool PreCreateDistrict(std::int32_t index, std::int32_t plot);
+    bool CreateDistrict(std::int32_t index, std::int32_t plot, std::int32_t percent);
     bool PostCreateDistrict(std::int32_t index, std::int32_t plot, bool report);
     void UpdateDistrictProgress(const BuildQueueNode& node, const ProductionRules& rules,
         ProgressUpdateParameters& update);
@@ -588,7 +607,11 @@ struct CityBuildQueue {
     [[nodiscard]] std::int32_t GetExtraUnitCopy(std::int32_t index) const;
     [[nodiscard]] std::int32_t GetUnitProductionMultiplier(std::int32_t index) const;
     [[nodiscard]] std::int32_t GetUnitResourceCost(std::int32_t index, std::int32_t formation) const;
-    [[nodiscard]] bool CanTrain(std::int32_t index, std::int32_t formation, bool queued) const;
+    [[nodiscard]] std::int32_t GetUnitCorpsProductionCost(std::int32_t index) const;
+    [[nodiscard]] std::int32_t GetUnitArmyProductionCost(std::int32_t index) const;
+    [[nodiscard]] std::int32_t GetUnitProductionCost(std::int32_t index, std::int32_t formation) const;
+    [[nodiscard]] bool CanTrain(std::int32_t index, std::int32_t formation, bool queued,
+        bool skip_stock_check = false) const;
     bool OnNewFrontUnit();
     void RemoveReservedResources(const BuildQueueNode* node);
     bool AddOrder(const BuildRequest&);
@@ -610,6 +633,8 @@ struct CityBuildQueue {
     [[nodiscard]] bool CanConstruct(std::int32_t index, ConstructionResults&, bool queued = false) const;
     [[nodiscard]] bool CanConstruct(std::int32_t index, std::int32_t plot, bool preview = false) const;
     bool OnNewFrontBuilding();
+    bool CreateBuilding(std::int32_t index, std::int32_t plot, std::int32_t percent,
+        bool replace, bool salvage);
     bool JustRemoveBuilding(std::int32_t index, const BuildingWork& work);
     bool PreCreateBuilding(std::int32_t index, std::int32_t requested_plot,
         const ProductionRules& rules, const BuildingCompletion& completion);
@@ -623,6 +648,7 @@ struct CityBuildQueue {
     bool OnNewFrontEntry();
     bool DoNewFrontCheck();
     void Clear();
+    void CheckActiveProduction();
     void CheckProduction();
 
     [[nodiscard]] std::uint32_t NumEntries(ProductionItem item) const noexcept;
