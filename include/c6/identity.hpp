@@ -72,7 +72,7 @@ struct Context {
     Economic economic{100};
     // Without these world queries, assume no starvation and content citizens.
     std::function<Int(const CulturalIdentity&)> food_yield_q8{}, amenities{};
-    std::function<Int(Int loyalty_q8)> loyalty_level{};  // Required on ordinary activation.
+    std::function<Int(Int loyalty_q8)> loyalty_level = CityGrowth::GetLoyaltyLevel;
     std::function<void(const CulturalIdentity&)> signal{};
     std::function<void(const CulturalIdentity&, std::uint32_t, std::optional<Int>)> event{};
     std::function<void(const CulturalIdentity&, std::uint32_t)> notify{};

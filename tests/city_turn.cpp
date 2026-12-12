@@ -1,5 +1,6 @@
 #include "c6/city_turn.hpp"
 #include "c6/city_yield.hpp"
+#include "c6/identity.hpp"
 #include "c6/plot_yield.hpp"
 #include "c6/score.hpp"
 #include "c6/turn.hpp"
@@ -588,13 +589,18 @@ void test_granary() {
         state.culture.GetBuyablePlotList(map, influence, result);
         return result;
     };
-    inputs.activate_identity = [&] {
+    identity::CulturalIdentity loyalty{city, 0, map.GetPlotXY(center), 0};
+    const identity::Player players[]{{.id = 0}, {.id = 2, .major = false, .free_cities = true}};
+    const identity::CulturalIdentity* sources[]{&loyalty};
+    identity::Context context{.map = &map, .alive = players, .cities = sources};
+    context.amenities = [&](const auto&) { return state.ResolveGrowth(inputs).amenities; };
+    context.food_yield_q8 = [&](const auto&) { return rates.GetYield(types.food); };
+    context.signal = [&](const auto& changed) {
         check(state.culture.next_plot == 503 && rng.calls == (first ? 1u : 2u), "culture before identity");
+        check(&changed.city == &city && city.population == 2, "loyalty reads the new population");
         owner.trace.push_back("identity");
-        if (!first) {
-            owner.record.transfer_player = 2;
-        }
     };
+    inputs.identity.emplace(loyalty, context, owner.record);
     constexpr std::uint32_t ids[] = {5};
     DistrictCombat district{200};
     inputs.defenses = {.urban_defenses = 400, .max_ranged_strength_trained = 10, .districts = ids};
@@ -632,7 +638,10 @@ void test_granary() {
     check(queue.entries.empty() && queue.GetConstructionPlot(granary) == -1 &&
           buildings.GetBuildingLocation(granary) == center && buildings.GetEraCreated(granary) == 0 &&
           stats.GetNumBuildingsBuilt(granary) == 1 && rng.seed == 0x41c67ea6, "Granary completion");
+    check(loyalty.GetLoyalty() == 25600 && loyalty.GetTransferPlayer() == -1,
+          "unopposed city remains fully loyal");
     first = false;
+    loyalty.per_turn_q8 = -150 * 256;
     owner.trace.clear();
     state.SetProjectProduction(true);
     district.attacks_remaining = 0;
@@ -643,6 +652,9 @@ void test_granary() {
     check(owner.trace == std::vector<std::string_view>{
               "culture", "identity", "citizens", "combat", "power", "transfer"},
           "second activation and transfer order");
+    check(loyalty.GetLoyalty() == 0 && loyalty.GetTransferPlayer() == 2 &&
+          owner.record.transfer_player == 2 && rates.loyalty_q8 == 0,
+          "loyalty selects Free Cities and updates yield context before transfer");
     check(scoring.cached_turn == 2 && scoring.cached_score == 9,
           "next activation scores both gains");
     check(techs.overflow_q8 == 1408 && civics.overflow_q8 == 741,
@@ -702,6 +714,13 @@ void test_activation_guards() {
     inputs.yields = &mismatched;
     reject();
     inputs.yields = nullptr;
+    identity::CulturalIdentity local_identity{city, 0, map.GetPlotXY(0)};
+    const identity::Player players[]{{.id = 0}};
+    const identity::Context world{.map = &map, .alive = players};
+    ActivationCity wrong{1, -1};
+    inputs.identity.emplace(local_identity, world, wrong);
+    reject();
+    inputs.identity.reset();
     inputs.production.wonder = true;
     reject();
 

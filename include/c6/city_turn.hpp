@@ -182,10 +182,18 @@ struct CityPower {
     void DoTurnActivate(const PowerContext& context);
 };
 
+struct CityYields;
+struct ActivationCity;
+namespace identity { struct Context; struct CulturalIdentity; }
+
+struct CityIdentity {
+    identity::CulturalIdentity& local;
+    const identity::Context& world;
+    ActivationCity& record;
+};
+
 // Borrowed inputs for one activation. The completion object supplies the live
 // building collection, economic rules and current era to all stages.
-struct CityYields;
-
 struct CityTurnInputs {
     const BuildingCompletion& completion;
     const BorderExpansion& border;
@@ -205,6 +213,7 @@ struct CityTurnInputs {
     const PopulationEffects* population = nullptr;
     // Use this city's live production and food instead of resolved values.
     CityYields* yields = nullptr;
+    std::optional<CityIdentity> identity{};
 };
 
 struct CityTurnState {

@@ -1,5 +1,7 @@
 #include "c6/city_turn.hpp"
 #include "c6/city_yield.hpp"
+#include "c6/identity.hpp"
+#include "c6/turn.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -441,11 +443,15 @@ GrowthSources CurrentSources(const CityTurnState& state, const CityTurnInputs& i
     return sources;
 }
 
+std::int32_t Loyalty(const CityTurnInputs& inputs) {
+    return inputs.identity ? inputs.identity->local.GetLoyalty() : inputs.loyalty_q8;
+}
+
 void RefreshYields(CityYields& yields, const CityTurnInputs& inputs,
                    const GrowthSources& sources, std::int32_t amenities) {
     yields.game_era = inputs.completion.game_era;
     yields.fully_powered = sources.amenities.fully_powered;
-    yields.loyalty_q8 = inputs.loyalty_q8;
+    yields.loyalty_q8 = Loyalty(inputs);
     yields.happiness = CityGrowth::GetHappiness(yields.city, amenities, inputs.completion.economic);
 }
 
@@ -475,7 +481,7 @@ GrowthInputs CityTurnState::ResolveGrowth(const CityTurnInputs& inputs) const {
     } else {
         growth = CityGrowth::ResolveInputs(city, sources, citizens, inputs.completion.economic);
     }
-    growth.loyalty_q8 = inputs.loyalty_q8;
+    growth.loyalty_q8 = Loyalty(inputs);
     growth.city_modifier_q8 = inputs.city_modifier_q8;
     growth.start_era_growth_percent = inputs.start_era_growth_percent;
     return growth;
@@ -503,6 +509,12 @@ void CityTurnManager::DoTurnActivate(const CityTurnInputs& inputs) const {
     if (inputs.population && &inputs.population->citizens != &state->citizens) {
         throw std::invalid_argument("population effects must use the active city's citizens");
     }
+    if (const auto& identity = inputs.identity) {
+        if (&identity->local.city != &state->city || identity->local.owner != identity->record.owner ||
+            !identity->world.find(identity->local.owner)) {
+            throw std::invalid_argument("identity must belong to the active city and its owner");
+        }
+    }
     if (auto* yields = inputs.yields) {
         if (&yields->city != &state->city || &yields->citizens != &state->citizens ||
             &yields->queue != &state->queue || yields->state.buildings != &completion.buildings ||
@@ -524,7 +536,17 @@ void CityTurnManager::DoTurnActivate(const CityTurnInputs& inputs) const {
     CityGrowth::DoCityGrowth(state->city, state->ResolveGrowth(inputs), completion.economic,
                              inputs.population);
     state->culture.DoBorderExpansion(inputs.border, completion.economic);
-    inputs.activate_identity();
+    if (const auto& identity = inputs.identity) {
+        auto& local = identity->local;
+        if (inputs.yields && inputs.yields->religion) {
+            local.majority_religion = inputs.yields->religion->GetMajorityReligion();
+        }
+        local.DoTurnActivate(identity->world);
+        identity->record.transfer_player = local.GetTransferPlayer();
+        if (inputs.yields) inputs.yields->loyalty_q8 = local.GetLoyalty();
+    } else {
+        inputs.activate_identity();
+    }
     if (inputs.population) {
         state->citizens.AssignCitizens(state->city, inputs.population->workers);
     } else {

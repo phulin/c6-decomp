@@ -55,9 +55,8 @@ City population. No player culture means no dominance bonus.
 Food yield and amenities callbacks enable the growth queries for starvation
 and happiness. Omitting them assumes no starvation and content citizens.
 The caller supplies resolved district, governor, trade destination,
-religion, project, building, diplomatic and policy inputs. The required
-ordinary activation callback `loyalty_level` resolves the level for the
-updated Q8 loyalty. The event, notification and signal hooks represent
+religion, project, building, diplomatic and policy inputs. The `loyalty_level` callback defaults to the stock
+`CityGrowth::GetLoyaltyLevel` query for the updated Q8 loyalty. The event, notification and signal hooks represent
 subscribers. Actual transfer, initialization and persistence are outside
 this component. Tests cover normal game ranges, with valid coordinates
 for occupied cities and nonnegative radii.
