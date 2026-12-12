@@ -128,6 +128,10 @@ void test_recorded_start() {
         for (auto id : {first, second}) {
             const auto& movement = state.movement;
             const auto& formation = movement.formations.at(id);
+            const auto& member = movement.units.at(id);
+            expect(member.type == units.at(id).type && member.owner == owner &&
+                   member.original_owner == owner && member.layer == units.at(id).layer,
+                   "eligibility and fuel queries see the granted unit");
             expect(movement.units.at(id).formation == id && formation.members.size() == 1 &&
                 formation.members[0] == id && formation.remaining_q8 == 512 && formation.domain == 2 &&
                 state.formation_locations.at(id) == units.at(id).operations.location,

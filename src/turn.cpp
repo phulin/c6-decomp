@@ -4,6 +4,8 @@
 #include "c6/governors.hpp"
 #include "c6/fortify.hpp"
 #include "c6/upkeep.hpp"
+#include "c6/trade.hpp"
+#include "c6/unit_activation.hpp"
 #include "c6/production.hpp"
 
 #include <algorithm>
@@ -179,6 +181,22 @@ void PlayerTurnManager::DoTurnActivate(bool first) {
                 case influence:
                     u.influence.AccrueTurn(u.influence_context, u.observe_influence);
                     break;
+                case reset_resource_consumption:
+                    if (auto* manager = u.unit_activation) {
+                        manager->climate.ResetPlayerTurnResourceConsumption(manager->owner);
+                    } else effects.Run(step);
+                    break;
+                case units:
+                    if (u.unit_activation) {
+                        u.unit_activation->DoTurnActivate(*this, u.resources, u.resource_effects);
+                    } else effects.Run(step);
+                    break;
+                case trade:
+                    if (u.trade) {
+                        u.trade->manager.turn = u.turn;
+                        u.trade->manager.DoTurnActivate(u.trade->player);
+                    } else effects.Run(step);
+                    break;
                 case governors:
                     if (u.governors) u.governors->DoTurn();
                     else effects.Run(step);
@@ -226,7 +244,9 @@ void PlayerTurnManager::DoTurnActivate(bool first) {
                 effects.Run(resource_maintenance);
             }
             effects.Run(resource_notifications);
-            effects.Run(trade_capacity_notification);
+            if (upkeep && upkeep->trade) {
+                upkeep->trade->manager.CheckCapacityNotification(upkeep->trade->player);
+            } else effects.Run(trade_capacity_notification);
         }
 
         for (std::size_t i = 0;; ++i) {
@@ -237,8 +257,13 @@ void PlayerTurnManager::DoTurnActivate(bool first) {
             const auto id = order[i];
             player.RestoreUnitMovement(id, effects);
             RestoreAttacksRemaining(id);
-            effects.TurnStartCheck(id);
-            effects.CheckPromoteNotification(id);
+            if (unit_start) {
+                unit_start->TurnStartCheck(id);
+                unit_start->CheckPromoteNotification(id);
+            } else {
+                effects.TurnStartCheck(id);
+                effects.CheckPromoteNotification(id);
+            }
             SetProcessedTurn(id, false);
         }
         // Only the formation pass retains its end. Members already ran above.
@@ -908,6 +933,11 @@ void WorldTurnManager::MapDoTurn() {
 
 // Linux XP2 RVA 0x2c05990
 std::uint32_t WorldTurnManager::ClearTempRoutes() {
+    if (trade) {
+        const auto count = static_cast<std::uint32_t>(trade->temporary.size());
+        while (!trade->temporary.empty()) trade->temporary.pop_back();
+        return count;
+    }
     const auto count = static_cast<std::uint32_t>(temp_routes.size());
     while (!temp_routes.empty()) {
         temp_routes.pop_back();
@@ -954,6 +984,7 @@ void WorldTurnManager::DoBeginTurn(std::int32_t turn) {
     using enum world::Step;
     MapDoTurn();
     effects.Run(climate);
+    if (trade) trade->turn = turn;
     TradeDoTurn();
     if (great_people) great_people->turn = turn;
     GreatPeopleDoTurn();
@@ -1625,7 +1656,9 @@ bool Processor::SetTurnComplete(std::int32_t id, bool complete, std::uint32_t re
         // either the roster or the sender's life state during iteration.
         for (const auto& slot : players) {
             if (slot.valid && player.alive) {
-                effects.DoSetTurnComplete(id, reason);
+                if (auto* manager = effects.managers[id]; manager && manager->completion_cities) {
+                    manager->DoSetTurnComplete(*manager->completion_cities, reason);
+                } else effects.DoSetTurnComplete(id, reason);
             }
         }
     }

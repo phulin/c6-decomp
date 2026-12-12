@@ -17,6 +17,13 @@ namespace c6 {
 namespace deals { class Manager; }
 namespace score { struct Scoring; }
 namespace governors { struct Governors; }
+namespace trade { struct Manager; }
+struct UnitActivation;
+
+struct TradeUpkeep {
+    trade::Manager& manager;
+    std::int32_t player;
+};
 
 struct DealUpkeep {
     deals::Manager& manager;
@@ -62,7 +69,9 @@ struct PlayerUpkeep {
     std::span<const ResourceCity> resource_cities{};
     std::span<const BuildingResourceCost> building_costs{};
     ResourceEffects resource_effects{};
+    UnitActivation* unit_activation = nullptr;
     governors::Governors* governors = nullptr;
+    std::optional<TradeUpkeep> trade{};
 };
 
 } // namespace c6

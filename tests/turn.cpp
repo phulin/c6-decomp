@@ -4,8 +4,11 @@
 #include "c6/deals.hpp"
 #include "c6/fortify.hpp"
 #include "c6/upkeep.hpp"
+#include "c6/trade.hpp"
+#include "c6/unit_activation.hpp"
 #include "c6/production.hpp"
 
+#include <algorithm>
 #include <cstdint>
 #include <iostream>
 #include <limits>
@@ -884,6 +887,12 @@ void test_completion_delivery() {
     s.players[0].human = true;
     f.a.manager.DoSetTurnComplete(f.cities, timer);
     check(!f.idle.overflow_q8, "human timer did not discard idle overflow");
+    f.idle.overflow_q8 = 53;
+    f.a.manager.completion_cities = &f.cities;
+    f.managers[0] = &f.a.manager;
+    check(s.SetTurnComplete(0, true, timer, f) && !f.idle.overflow_q8 && !f.calls,
+          "scheduler delivers the forced completion directly to the bound city manager");
+    f.managers[0] = nullptr;
     f.idle.overflow_q8 = 89;
     f.kill_sender = true;
     check(s.SetTurnComplete(0, true, forced, f) && f.calls == 1 && !f.idle.overflow_q8,
@@ -1300,6 +1309,85 @@ void test_unit_waking() {
         check(u.GetActivityType() == expected && u.health.damage == (id == 6 ? 0 : 10),
               "post-healing human, automated or fortified wake condition");
     }
+}
+
+void test_unit_and_trade_upkeep() {
+    using namespace c6;
+    struct OperationsHost final : skip_turn::Effects {
+        std::optional<bool> CanStartOperation(Id, Id, Id) override { return {}; }
+        void Send(Id, movement::Id, skip_turn::Event) override {}
+        void ProcessPending() override {}
+        void UpdateEndTurnBlockingState(Id) override {}
+    } signals;
+    const Map map{6, 4, false, false};
+    trade::Manager trade{map};
+    trade.temporary.resize(2);
+    World world;
+    world.manager.trade = &trade;
+    world.manager.DoBeginTurn(13);
+    check(trade.turn == 13 && trade.temporary.empty() &&
+          std::ranges::count(world.f.trace, "trade signal") == 1, "world clears the trade preview cache");
+
+    EndUnits roster;
+    auto& host = roster.roster;
+    host.player.civilization_level = 0x253718b0;
+    auto& unit = roster.add(3);
+    unit.movement.type = unit.type;
+    unit.movement.base_moves = 2;
+    unit.operations.timer = 8;
+    unit.human = true;
+    host.processed[3] = true;
+    skip_turn::Context context{};
+    skip_turn::Manager operations{unit.movement, unit.operations, nullptr, context, signals};
+    UnitStart start;
+    start.actors.emplace(3, UnitStartActor{unit, operations, true, true});
+    host.manager.unit_start = &start;
+    PromoteUnit notice;
+    start.find_promotion = [](Id) -> PromoteUnit* { return nullptr; };
+    start.create_promotion = [&](Id) { return &notice; };
+    start.send_promotion = [&](Id id, auto& record) {
+        check(id == 4 && record.GetTarget().id == 3 && unit.operations.timer == 0 &&
+              unit.movement.remaining_q8 == 512 && host.processed.at(3),
+              "promotion follows restoration and operation checks before clearing processed");
+        host.visits.emplace_back("promotion");
+    };
+
+    research::GameTechs science;
+    research::PlayerTechs techs{science};
+    civics::GameCulture civic_rules;
+    civics::PlayerCulture culture{civic_rules};
+    influence::PlayerInfluence influence;
+    Treasury treasury{4};
+    PlayerResources stock{Economic{100}, {ResourceConsumption{true, 0, 0, 100}}};
+    stock.Stock()[0].amounts[0] = 1;
+    PlayerUpkeep upkeep{science, techs, treasury, civic_rules, culture, influence, stock};
+    host.manager.upkeep = &upkeep;
+    upkeep.turn = 13;
+    ResourceClimate climate;
+    climate.definitions[0] = {4, 3};
+    climate.ConsumeResource(4, 0, 2, 3, true);
+    UnitActivation maintenance{4, climate};
+    maintenance.units.emplace(3, UnitMaintenance{unit});
+    maintenance.definitions[unit.type] = {0, 2};
+    upkeep.unit_activation = &maintenance;
+    upkeep.trade.emplace(trade, 4);
+    trade.players[4].capacity = 1;
+    trade.effects.available_capacity = [&](Id owner) {
+        check(owner == 4 && unit.operations.timer == 8 && unit.health.fuel_reduction != 0 &&
+              host.steps.back() == ActivationStep::resource_notifications,
+              "capacity check between resource notification and unit start");
+        host.visits.emplace_back("capacity");
+    };
+    host.manager.DoTurnActivate(true);
+    check(maintenance.GetResourceDemandPerTurn(0) == 2 && stock.Stock()[0].amounts[0] == 0 &&
+          climate.consumed[0].turn_amount_q8 == 256 && climate.consumed[0].amount_q8 == 768,
+          "reset turn consumption before charging available fuel");
+    check(!host.processed.at(3) && host.visits.front() == "capacity" &&
+          std::ranges::count(host.visits, "promotion") == 1 && trade.players[4].last_capacity == 1,
+          "bound trade and unit activation");
+    host.manager.DoTurnActivate(false);
+    check(climate.consumed[0].turn_amount_q8 == 256 &&
+          std::ranges::count(host.visits, "capacity") == 1, "reactivation skips upkeep");
 }
 
 void test_managed_upkeep() {
@@ -2200,6 +2288,7 @@ int main(int argc, char** argv) {
         test_unit_lifetime();
         test_unit_waking();
         test_managed_upkeep();
+        test_unit_and_trade_upkeep();
         test_barbarian_activation();
         test_unit_resets();
         test_player_predicates();

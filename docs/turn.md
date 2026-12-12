@@ -125,7 +125,7 @@ below follows the previous row synchronously.
 | Stage | Evidence and behavior |
 | --- | --- |
 | Map, climate | `0x2a480e0` checks the live component count before every index. The host executes component calls and climate upkeep. |
-| Trade, Great People | `0x2c05960` and `0x2c05990` clear temporary routes in reverse order and signal once only if the old count was nonzero. Route handles stand in for route objects. `0x29cf480` marks the timeline initialized after its callback returns, checks guarantees with both IDs −1 and checks lapsed claims. |
+| Trade, Great People | `0x2c05960` and `0x2c05990` clear temporary routes in reverse order and signal once only if the old count was nonzero. A bound trade manager supplies live previews. Isolated fixtures use handles. `0x29cf480` marks the timeline initialized after its callback returns, checks guarantees with both IDs −1 and checks lapsed claims. |
 | Religion, quests | `0x2a160c0` resets the pantheon turn owner. Among living majors without a pantheon, skip the previous owner and keep the first highest signed Q8 balance, even if negative. If none qualifies, restore the previous owner if still without a pantheon. `0x26a7710` calls `0x26a7720`, which archives then erases state 2 and erases state 3 without archiving. |
 | Random events, fallout | `0x2a0f470` gates events on capability `0x72ce2afb` and the inclusive turn `game_start + RANDOM_EVENT_START_TURN - 1`. Continue existing climate events, check volcanoes, compile and log candidates, then choose if nonempty. Apply only a non-sentinel type. Send climate notifications even for an empty list. `0x29a8670` runs fallout before reactor updates. |
 | Relations, eras, emergency, Congress | The first three managers are supplied. `0x2c4a600` reads the era before awarding favor. Capability `0x7237dec9` enables favor and both counters even before the initial era. Once eligible, a special discussion takes precedence over a due regular session. Only a regular session resets its counter. Resolution starts disabled in every case. |
@@ -257,7 +257,7 @@ world state, all RNG streams and command legality remain unverified.
 ## Player manager integration
 
 Bind a `PlayerUpkeep` from `c6/upkeep.hpp` to `PlayerTurnManager::upkeep`.
-Set `turn` to the game turn. When `scoring` is bound, a first activation
+The scheduler sets `turn` before activation. Set it manually for standalone calls. When `scoring` is bound, a first activation
 calculates the [score](score.md) after the begin signal and before the
 barbarian check. The Granary fixture scores seven points, then nine on
 the next activation after gaining a building and a citizen. The
@@ -279,6 +279,16 @@ provides the matching points manager and yield IDs. Earned-person
 modifiers are refreshed at each yield step. Religion reads the previous
 round's unused points before the [points manager](great_people.md)
 records the current round.
+
+Bind `unit_activation` to reset per-turn climate totals before extraction.
+[Unit maintenance](unit_activation.md) charges the newly available stock,
+records emissions and sets strength reductions before [governors](governors.md)
+and [trade](trade.md) run. The later capacity check sees building charges
+and resource notifications. Bind `unit_start` on the player manager to run
+operation and promotion checks between restoration and the processed flag
+write. Bind `completion_cities` for forced or timed completion to clear
+overflow in idle queues. The same trade manager can supply world preview
+cleanup, player upkeep and city yields. Keep its city and unit views current.
 
 The binding borrows the player's current managers. Supply live city
 views in `science.cities` and `culture_turn.yield.cities` in owner order.

@@ -26,7 +26,7 @@ rva	implementation	test	status	limits
 0x2b60ff0	c6::world::PlayerReligion::GetPantheon	tests/turn.cpp test_pantheon_rotation	implemented	Player religion state supplied
 0x2b627b0	c6::world::Religion::CanFoundPantheonThisTurn	tests/turn.cpp test_pantheon_rotation	implemented	Compares current winner only
 0x2c05960	c6::WorldTurnManager::TradeDoTurn	tests/turn.cpp test_world_dispatch	implemented	Trade signal callback supplied
-0x2c05990	c6::WorldTurnManager::ClearTempRoutes	tests/turn.cpp test_world_dispatch	implemented	Temporary route records represented by opaque handles
+0x2c05990	c6::WorldTurnManager::ClearTempRoutes	tests/turn.cpp test_world_dispatch	implemented	Bound trade preview records or standalone fixture handles
 0x2c4a600	c6::world::Congress::DoTurn	tests/turn.cpp test_congress	implemented	Resolved capability, era, interval and discussion predicate, excludes log formatting and later phase execution
 0x2c4a830	c6::world::Congress::AwardFavor	tests/turn.cpp test_congress	implemented	Per-player Q8 favor yield and balance change supplied
 0x2d23260	c6::GameTurnComplete::GameTurnComplete	tests/turn.cpp test_end_broadcast	implemented	Resolved message with type, name and sender. No serialization.

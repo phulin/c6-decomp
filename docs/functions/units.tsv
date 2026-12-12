@@ -164,7 +164,7 @@ rva	implementation	test	status	limits
 0x2b5ad20	c6::Processor::DeactivatePlayer	tests/turn.cpp test_activation_events	implemented	Automation and deactivation effects supplied.
 0x2b5adc0	c6::Processor::SetTurnActive	tests/turn.cpp test_activation_events	implemented	Local player selection uses the configured hotseat flag. Platform logging omitted.
 0x2b5b1a0	c6::Processor::DoAutomation	tests/turn.cpp test_phase_automation_and_upkeep	partial	Automation and unready outcome supplied as one callback. No network or timer work.
-0x2b5b840	c6::Processor::SetTurnComplete	tests/turn.cpp test_completion_delivery	implemented	Supplied synchronous completion hook.
+0x2b5b840	c6::Processor::SetTurnComplete	tests/turn.cpp test_completion_delivery	implemented	Bound city queues or supplied synchronous completion hook.
 0x2b5bb60	c6::PlayerTurn::IsTurnComplete	tests/turn.cpp test_activation_events	implemented	-
 0x2b5bb80	c6::PlayerTurn::IsGameTurnComplete	tests/turn.cpp test_activation_events	implemented	-
 0x2b5bba0	c6::PlayerTurn::SetGameTurnComplete	tests/turn.cpp test_activation_events	implemented	-

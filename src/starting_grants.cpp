@@ -442,6 +442,7 @@ Id StartingGrants::Set(StartingUnit& unit, PlotCoord destination, bool validate)
     unit.operations.SetLocation(destination);
     if (moving.formation) state.formation_locations[*moving.formation] = destination;
     unit.layer = layer == -1 ? types.at(unit.type).layer : layer;
+    moving.layer = unit.layer;
     occupants.AddUnit(key, destination, unit.layer, map);
     if (unit.layer == 0) ++layer_zero_counts[map.GetPlotIndex(destination)];
     const auto tile = plot(unit, *dest);
@@ -521,6 +522,8 @@ bool StartingGrants::InitializeUnit(StartingUnit& unit) {
     const auto& type = types.at(unit.type);
     auto& moving = State(unit.owner).movement.units.at(unit.id);
     unit.military_formation = type.combat > 0 ? 0 : -1;
+    moving.owner = moving.original_owner = unit.owner;
+    moving.type = unit.type;
     moving.domain = type.domain;
     moving.combat = type.combat;
     moving.ranged_combat = type.ranged;

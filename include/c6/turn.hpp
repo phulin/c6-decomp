@@ -216,6 +216,8 @@ struct UnitEndEffects : combat::HealthEffects {
     virtual void Destroy(Id id) = 0;
 };
 
+struct UnitStart;
+
 struct PlayerTurnManager {
     movement::Player& player;
     ActivationEffects& effects;
@@ -223,6 +225,8 @@ struct PlayerTurnManager {
     PlayerUpkeep* upkeep = nullptr;
     CityEndEffects* city_end = nullptr;
     UnitEndEffects* unit_end = nullptr;
+    UnitStart* unit_start = nullptr;
+    PlayerCities* completion_cities = nullptr;
 
     [[nodiscard]] bool IsBarbarian() const noexcept;
     void SetAttacksRemaining(movement::Id unit, std::int32_t value);
@@ -418,6 +422,7 @@ struct Congress {
 } // namespace world
 
 namespace great_people { struct GreatPeople; }
+namespace trade { struct Manager; }
 
 struct WorldTurnManager {
     Random& gameplay;
@@ -430,6 +435,7 @@ struct WorldTurnManager {
     world::RandomEvents random_events{};
     world::Congress congress{};
     great_people::GreatPeople* great_people = nullptr;
+    trade::Manager* trade = nullptr;
 
     void MapDoTurn();
     std::uint32_t ClearTempRoutes();
