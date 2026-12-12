@@ -171,6 +171,7 @@ std::int32_t CityGrowth::GetFood() const noexcept {
     return food_q8;
 }
 
+// Linux XP2 RVA 0x286f480
 std::int32_t CityCitizens::GetPlotIndexWorkers(std::int32_t index) const noexcept {
     if (index < 0 || static_cast<std::size_t>(index) >= plots.size()) {
         return 0;
@@ -179,6 +180,8 @@ std::int32_t CityCitizens::GetPlotIndexWorkers(std::int32_t index) const noexcep
     return static_cast<std::int32_t>(std::int64_t{plot.ordinary} + plot.forced);
 }
 
+// Partial. Plot selection and capacity are inputs. Omits the worker-change signal.
+// Linux XP2 RVA 0x286ec00
 void CityCitizens::AssignCitizenToWorkPlot(
     std::int32_t index, std::int32_t capacity, bool use_unassigned) noexcept {
     if (index < 0 || static_cast<std::size_t>(index) >= plots.size()) {
@@ -197,6 +200,8 @@ void CityCitizens::AssignCitizenToWorkPlot(
     }
 }
 
+// Partial. Supplied plot food only. Omits outside-territory improvements.
+// Linux XP2 RVA 0x2895950
 std::int32_t City::GetFoodFromTiles(
     const FoodSources& food, const CityCitizens& citizens) noexcept {
     std::int64_t total = 0;
@@ -210,6 +215,8 @@ std::int32_t City::GetFoodFromTiles(
     return static_cast<std::int32_t>(total);
 }
 
+// Partial. Assumes a valid definition and rows selected for food.
+// Linux XP2 RVA 0x28969f0
 std::int32_t City::CalculateFoodFromBuildingType(
     const BuildingFood& food, bool fully_powered, std::int32_t powered_row_bonus) noexcept {
     std::int64_t total = food.base;
@@ -221,6 +228,8 @@ std::int32_t City::CalculateFoodFromBuildingType(
     return WholeToQ8(static_cast<std::int32_t>(total));
 }
 
+// Partial. Food only. Feature and building effects are inputs.
+// Linux XP2 RVA 0x2896bb0
 std::int32_t City::ApplyBuildingFoodModifiers(
     std::int32_t base_q8, const BuildingFood& food) noexcept {
     auto value = static_cast<std::int32_t>(std::int64_t{base_q8} +
@@ -233,6 +242,8 @@ std::int32_t City::ApplyBuildingFoodModifiers(
     return static_cast<std::int32_t>(std::int64_t{value} + WholeToQ8(food.city_states));
 }
 
+// Partial. Valid local buildings only. Omits regional district bonuses.
+// Linux XP2 RVA 0x2897020
 std::int32_t City::CalculateFoodFromOwnedBuilding(
     const GrowthBuilding& building, const GrowthSources& sources) {
     if (!building.present || building.pillaged) {
@@ -251,6 +262,8 @@ std::int32_t City::CalculateFoodFromOwnedBuilding(
     return ApplyBuildingFoodModifiers(static_cast<std::int32_t>(subtotal), food);
 }
 
+// Partial. Local food only. Omits regional selection and yield tracking.
+// Linux XP2 RVA 0x2895b60
 std::int32_t City::CalculateFoodFromBuildings(const GrowthSources& sources) {
     std::int64_t total = 0;
     for (const auto& building : sources.buildings) {
@@ -262,10 +275,14 @@ std::int32_t City::CalculateFoodFromBuildings(const GrowthSources& sources) {
     return static_cast<std::int32_t>(total);
 }
 
+// Partial. Food only. The extra yield per citizen is an input.
+// Linux XP2 RVA 0x2895f50
 std::int32_t City::GetFoodFromPopulation(const FoodSources& food) const noexcept {
     return static_cast<std::int32_t>(std::int64_t{food.extra_per_population_q8} * population);
 }
 
+// Partial. Uncached food only. Other base and modifier steps are aggregated inputs.
+// Linux XP2 RVA 0x2894ee0
 std::int32_t City::GetFoodYield(
     const GrowthSources& sources, const CityCitizens& citizens) const {
     const auto& food = sources.food;

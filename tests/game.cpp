@@ -95,35 +95,59 @@ void test_granary_activation() {
     run(game, "setup 11 22 33");
     run(game, "city 9 1 3839");
     auto& city = game.cities.at(9);
+    constexpr int monument = 0, palace = 1, granary = 3;
+    constexpr int center = 502;
+    constexpr c6::ProductionRules granary_rules{.cost = 65, .type_hash = 0xd26a83b4u};
+    c6::CityBuildings buildings;
+    buildings.entries.resize(4);
+    buildings.SetBuildingLocation(palace, center);
+    buildings.SetEraCreatedToGameEra(palace, 0);
+    const c6::BuildingCompletion completion{.buildings = buildings, .game_era = 0};
     c6::CityBuildQueue queue;
-    constexpr c6::ProductionRules granary{.cost = 65};
     queue.buildings_q8.resize(4);
-    queue.entries.push_back({{c6::ProductionKind::building, 3}});
-    check(!queue.AddProgress(granary, 16639), "Granary completed during setup");
-    c6::GrowthBuilding buildings[] = {
-        {.housing = 1, .entertainment = 2, .present = true},  // Palace
-        {.housing = 2, .food = {.base = 1}},                 // Granary
-    };
+    queue.construction_plots.resize(4, -1);
+    queue.SetConstructionPlot(granary, center);
+    queue.entries.push_back({{c6::ProductionKind::building, granary}});
+    check(!queue.AddProgress(granary_rules, 16639, &completion) &&
+              queue.GetConstructionPlot(granary) == center && !buildings.HasBuilding(granary) &&
+              buildings.GetEraCreated(granary) == -1, "Granary state before completion");
+    c6::GrowthBuilding rows[4]{};
+    rows[palace] = {.housing = 1, .entertainment = 2};
+    rows[granary] = {.housing = 2, .food = {.base = 1}};
     constexpr std::int32_t plot_food[] = {2, 2, 2};
-    c6::GrowthSources sources{buildings};
+    c6::GrowthSources sources{rows};
     sources.housing.fresh_water = true;
     sources.food.plot_food = plot_food;
+    sources.food.current_era = completion.game_era;
     c6::CityCitizens citizens;
+    const auto resolve_inputs = [&] {
+        for (const auto index : {palace, granary}) {
+            rows[index].present = buildings.HasBuilding(index);
+            rows[index].pillaged = buildings.IsPillaged(index);
+            rows[index].food.era_created = buildings.GetEraCreated(index);
+        }
+        return c6::CityGrowth::ResolveInputs(city, sources, citizens, standard);
+    };
     citizens.plots.resize(3);
     citizens.AssignCitizenToWorkPlot(0, 0, false);
     citizens.unassigned = city.population;
     citizens.AssignCitizenToWorkPlot(1, 1);
-    const auto before = c6::CityGrowth::ResolveInputs(city, sources, citizens, standard);
+    const auto before = resolve_inputs();
     check(before.food_yield_q8 == 1024 && before.housing == 6 && before.amenities == 2 &&
+              c6::CityGrowth::GetHousingFromBuildings(sources) == 1 &&
               c6::CityGrowth::GetFoodSurplus(city, before.food_yield_q8, standard) == 512,
           "Granary initial yields");
 
     // The building finishes before growth, so its food applies this turn.
-    buildings[1].present = queue.DoTurnActivate(granary, 1024, 1024);
-    check(buildings[1].present, "Granary did not complete");
-    check(queue.entries.empty() && queue.overflow_q8 == 1023, "Granary overflow");
-    const auto first = c6::CityGrowth::ResolveInputs(city, sources, citizens, standard);
-    check(first.food_yield_q8 == 1280 && first.housing == 8, "Granary completion yields");
+    check(queue.DoTurnActivate(granary_rules, 1024, 1024, &completion), "Granary did not complete");
+    check(buildings.HasBuilding(granary) && buildings.GetBuildingLocation(granary) == center &&
+              !buildings.IsPillaged(granary) && buildings.GetEraCreated(granary) == 0,
+          "Granary state after completion");
+    check(queue.entries.empty() && queue.GetConstructionPlot(granary) == -1 &&
+              queue.overflow_q8 == 1023, "Granary queue after completion");
+    const auto first = resolve_inputs();
+    check(first.food_yield_q8 == 1280 && first.housing == 8 &&
+              c6::CityGrowth::GetHousingFromBuildings(sources) == 3, "Granary completion yields");
     const auto old_population = city.population;
     c6::CityGrowth::DoCityGrowth(city, first, standard);
     check(city.population == 2 && city.growth.GetFood() == 767, "first Granary activation");
@@ -131,16 +155,20 @@ void test_granary_activation() {
     // Supply the next plot choice and order. The production rate is a test input.
     citizens.unassigned += city.population - old_population;
     citizens.AssignCitizenToWorkPlot(2, 1);
-    const auto second = c6::CityGrowth::ResolveInputs(city, sources, citizens, standard);
-    check(second.food_yield_q8 == 1792 && second.housing == 8 &&
-              c6::CityGrowth::GetFoodSurplus(city, second.food_yield_q8, standard) == 768,
+    const auto assigned = resolve_inputs();
+    check(assigned.food_yield_q8 == 1792 && assigned.housing == 8 &&
+              c6::CityGrowth::GetFoodSurplus(city, assigned.food_yield_q8, standard) == 768,
           "food after population change");
-    queue.entries.push_back({{c6::ProductionKind::building, 0}});
-    check(!queue.DoTurnActivate({.cost = 60}, 1024, 1024), "unexpected Monument completion");
+    queue.SetConstructionPlot(monument, center);
+    queue.entries.push_back({{c6::ProductionKind::building, monument}});
+    check(!queue.DoTurnActivate({.cost = 60}, 1280, 1280, &completion), "unexpected Monument completion");
     check(queue.entries.size() == 1 && queue.overflow_q8 == 0 &&
-              queue.GetCurrentBuildProgress() == 2047, "Monument did not consume overflow once");
+              queue.GetCurrentBuildProgress() == 2303 && queue.GetConstructionPlot(monument) == center &&
+              !buildings.HasBuilding(monument), "Monument did not consume overflow once");
+    const auto second = resolve_inputs();
     c6::CityGrowth::DoCityGrowth(city, second, standard);
-    check(city.population == 2 && city.growth.GetFood() == 1535, "second Granary activation");
+    check(city.population == 2 && city.growth.GetFood() == 1535 &&
+              second.food_yield_q8 == 1792 && second.housing == 8, "second Granary activation");
 }
 
 void test_validation() {

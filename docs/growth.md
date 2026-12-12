@@ -152,13 +152,26 @@ subsequent deficit takes food below zero.
   `c6-re/artifacts/linux-granary-growth/native-1/action/granary-turn-*.json`.
   In `tests/game.cpp`, the stock `Buildings` and `Building_YieldChanges`
   rows supply Palace housing 1 and entertainment 2, Granary housing 2 and food
-  1. Fresh water, a two-food center, two selected two-food plots and otherwise
+  1. The test follows the order in `c6-re/evidence/linux/granary-turn-source.asm`
+  at `0x28c8f64` and `0x28c8f74`, activating production before growth.
+  [Building completion](production.md#ordinary-building-completion) moves
+  the Granary from construction on plot 502 to an intact building there in
+  era 0. Before each growth query the fixture reads ownership, pillage and
+  creation era from `CityBuildings` for the Palace and Granary. This connection
+  is local to the test. The game snapshot still excludes building records.
+  Fresh water, a two-food center, two selected two-food plots and otherwise
   neutral sources are fixture assumptions consistent with the totals. Before
   completion the test checks yield 1024 and surplus 512. The inferred yield
   just before growth is 1280, an intermediate value absent from the capture.
   After worker assignment the recorded yield is 1792 and surplus 768.
   The test checks stored food 3839→767→1535, population 1→2→2 and housing
-  6→8→8. It still supplies the production rate and next order.
+  6→8→8, including building housing 1→3. It supplies the next order and
+  production rates of 1024 and 1280 Q8. With neutral production modifiers,
+  the second rate follows from the recorded Monument progress of 2303 Q8
+  less the first round's 1023 Q8 overflow. In the same capture's final
+  `action/after-player-0-0.bin`, bytes at offsets 7797 and 8673 following
+  Monument hash `0x874bf3a0` give progress 2303 and construction plot 502.
+  These offsets are specific to this fixture.
 - The Tobacco records at `c6-re/artifacts/linux-plantation-luxury/native-1/action/plantation-{before-build,after-build,after-round}.json`
   give assigned luxuries 1→2 for both cities. With Palace entertainment in the
   first city, amenities match 3→4 and 1→2. The tests supply the recorded
