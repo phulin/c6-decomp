@@ -694,6 +694,156 @@ void CheckUnitModifiers() {
     Check(queue.GetUnitResourceCost(0, 1) == 1, "minimum strategic cost");
 }
 
+void CheckTrainableUnits() {
+    TrainingFixture f;
+    auto& [queue, defs, player, city, resources, training] = f;
+    const int bases[]{-1, 0, 2};
+    defs[0].found_city = true;
+    defs[1].trait = 12;
+    defs[1].replaces = bases;
+    defs[1].properties[0x029fc499] = false;
+    defs[2].can_train = false;
+    defs[3].properties[0x029fc499] = false;
+    c6::TrainingTraits traits{c6::initialization::major, false};
+    training.SetCanEverTrain(traits);
+    Check(player.build_units == std::vector<int>({-1, -1, -1, -1}) &&
+          !training.CanEverTrain(-1) && !training.CanEverTrain(1), "founding, trait, can-train and level");
+    traits.leaders = {{10}, {12}};
+    training.SetCanEverTrain(traits);
+    Check(player.build_units == std::vector<int>({1, 1, 1, -1}) && training.CanEverTrain(1) &&
+          !training.CanEverTrain(0) && !training.CanEverTrain(2), "inherited trait and replacement order");
+    player.free_passes = {2, 3};
+    Check(player.FindFreePass(3) && !player.FindFreePass(1), "free pass lookup");
+    training.SetCanEverTrain(traits);
+    Check(player.build_units == std::vector<int>({1, 1, 2, 3}), "free pass supersedes earlier replacement");
+    traits.leaders.clear();
+    traits.level = c6::initialization::barbarian;
+    defs[1].allow_barbarians = true;
+    training.SetCanEverTrain(traits);
+    Check(training.CanEverTrain(1), "barbarian trait exception");
+    traits.level = c6::initialization::major;
+    const int civilization[]{12};
+    traits.civilization = civilization;
+    player.free_passes = {1};
+    training.SetCanEverTrain(traits);
+    Check(player.build_units == std::vector<int>({-1, 1, -1, -1}), "free pass skips replacement writes");
+    player.free_passes.clear();
+    training.SetCanEverTrain(traits);
+    Check(!player.IsBuildDisabled(-1) && !player.IsBuildDisabled(1) && queue.CanTrain(1, 0, false),
+          "civilization trait unlocks the replacement");
+    player.entries[1].build_disabled = true;
+    Check(player.IsBuildDisabled(1) && !queue.CanTrain(1, 0, false) && !queue.CanTrain(0, 0, false),
+          "disabled and replaced types fail admission");
+}
+
+void CheckObsoleteUnits() {
+    TrainingFixture f;
+    auto& [queue, defs, player, city, resources, training] = f;
+    auto& def = defs[0];
+    def.mandatory_obsolete_tech = 1;
+    def.mandatory_obsolete_civic = 2;
+    def.obsolete_tech = 3;
+    def.obsolete_civic = 4;
+    std::vector<int> calls;
+    int acquired = 0;
+    training.has_tech = [&](int i) { calls.push_back(i); return acquired == i; };
+    training.has_civic = [&](int i) { calls.push_back(-i); return acquired == i; };
+    Check(!training.IsUnitObsolete(0) && calls == std::vector<int>({1, -2, 3, -4}), "obsolete reference order");
+    for (acquired = 1; acquired <= 4; ++acquired) {
+        calls.clear();
+        Check(training.IsUnitObsolete(0) && static_cast<int>(calls.size()) == acquired &&
+              !queue.CanTrain(0, 0, true), "each obsolete reference rejects and short circuits");
+    }
+    def = {};
+    const int replacements[]{-1, 2, 3};
+    defs[1].replaced_by = replacements;
+    defs[2].technology = 6;
+    defs[2].civic = 7;
+    calls.clear();
+    Check(training.HasAvailableReplacementForUnit(1) == -1 && calls == std::vector{6},
+          "first trainable replacement ends search before later eligible row");
+    acquired = 6;
+    Check(training.HasAvailableReplacementForUnit(1) == -1 && calls.back() == -7, "replacement civic");
+    player.build_units = {0, 1, -1, 3};
+    Check(training.HasAvailableReplacementForUnit(1) == 3 &&
+          training.HasAvailableReplacementForUnit(0) == -1, "skip untrainable and missing rows");
+    const int upgrades[]{-1, 1, 3};
+    def.upgrades = upgrades;
+    defs[1].replaced_by = {};
+    defs[1].technology = 8;
+    defs[1].civic = 9;
+    calls.clear();
+    Check(!queue.CanTrain(0, 0, false) && calls == std::vector<int>({8, -9}),
+          "query both prerequisites on first upgrade and reject for second upgrade");
+    training.major = false;
+    Check(queue.CanTrain(0, 0, false), "upgrade rule only suppresses major training");
+}
+
+void CheckFormationRules() {
+    TrainingFixture f;
+    auto& [q, defs, p, city, resources, training] = f;
+    for (int i = 0; i < 4; ++i) {
+        p.SetCorpsArmyUnlockCivic(i < 2, !(i & 1), 10 + i);
+        p.SetCorpsArmyUnlockTech(i < 2, !(i & 1), 20 + i);
+    }
+    for (int i = 0; i < 4; ++i) {
+        Check(p.GetCorpsArmyUnlockCivic(i < 2, !(i & 1)) == 10 + i &&
+              p.GetCorpsArmyUnlockTech(i < 2, !(i & 1)) == 20 + i, "independent formation unlocks");
+    }
+    int civic = 10, tech = 20;
+    std::vector<int> calls;
+    training.has_civic = [&](int i) { calls.push_back(i); return i == civic; };
+    training.has_tech = [&](int i) { calls.push_back(i); return i == tech; };
+    Check(!training.CanFormMilitaryFormation(1, 1) && !training.CanFormMilitaryFormation(-1, 0) &&
+          training.CanFormMilitaryFormation(0, 0) && calls.empty(), "domains and unranked queries");
+    Check(training.CanFormMilitaryFormation(2, 1) && !training.CanFormMilitaryFormation(0, 1) &&
+          calls == std::vector<int>({10, 20, 12}), "land corps and naval civic short circuit");
+    civic = 13;
+    Check(!training.CanFormMilitaryFormation(0, 2), "armada also needs technology");
+    tech = 23;
+    Check(training.CanFormMilitaryFormation(0, 2), "armada tech and civic");
+    p.unlock_civics.fill(-1);
+    p.unlock_techs.fill(-1);
+    c6::FormationUnit unit{0, 2, 1, true, 0, true, false};
+    const auto eligible = [&](int formation = 2) { return training.CanFormMilitaryFormation(2, formation, &unit); };
+    Check(!eligible(1) && eligible(), "corps can join an army");
+    unit.formation = 2;
+    Check(!eligible(1) && !eligible() && eligible(0), "army cannot join another formation");
+    unit.formation = -1;
+    unit.combat = false;
+    Check(!eligible(), "noncombat instance");
+    unit.combat = true;
+    unit.air_slots = 1;
+    Check(!eligible(), "carrier");
+    unit.air_slots = 0;
+    unit.domain = 1;
+    Check(!eligible(), "air unit");
+    unit.domain = 2;
+    defs[0].can_form_military_formation = false;
+    Check(!eligible(), "expansion flag");
+    defs[0].can_form_military_formation = true;
+    defs[0].use_max_melee_trained_strength = true;
+    Check(!eligible(), "maximum trained strength exception");
+    defs[0].use_max_melee_trained_strength = false;
+    unit.can_move = false;
+    Check(!eligible(), "immobile unit");
+    unit.can_move = true;
+    unit.levied = true;
+    Check(!eligible(), "levied unit");
+    unit.levied = false;
+    Check(eligible(1), "ordinary combat unit");
+    defs[0].domain = 2;
+    Check(q.CanTrain(0, -1, false) && !q.CanTrain(0, 1, false), "noncombat orders permit -1 and zero only");
+    defs[0].combat = 1;
+    Check(!q.CanTrain(0, 1, false), "forming in city requires positive discount");
+    q.ChangeCorpsArmiesProductionDiscount(0, 1);
+    Check(q.GetCorpsArmiesProductionDiscount(0) == 2 && q.CanTrain(0, 2, true), "positive Q8 unlock");
+    training.army_command = false;
+    Check(q.CanTrain(0, 1, false) && !q.CanTrain(0, 2, false), "independent command availability");
+    defs[0].can_form_military_formation = false;
+    Check(!q.CanTrain(0, 1, false) && q.CanTrain(0, 0, false), "formation flag leaves single units available");
+}
+
 void CheckTrainingEligibility() {
     TrainingFixture fixture;
     auto& [queue, definitions, player, city, resources, training] = fixture;
@@ -723,6 +873,10 @@ void CheckTrainingEligibility() {
     Check(training.GetNextUpgrade(0) == 3 && training.GetAvailableUpgrade(definitions[0]) == 3,
           "owner-specific replacement");
     auto& def = definitions[0];
+    def.upgrades = {};
+    def.domain = 2;
+    def.combat = 1;
+    queue.unit_modifiers[0].formation_discount_q8 = 1;
     def.major_only = true;
     training.major = false;
     Check(!queue.CanTrain(0, 0, true), "major-only unit");
@@ -751,7 +905,8 @@ void CheckUnitProgress() {
     using Event = c6::UnitProductionEvent;
     TrainingFixture fixture;
     auto& [q, definitions, player, city, resources, training] = fixture;
-    definitions[0] = {.type = "A", .strategic_resource = 0};
+    definitions[0] = {.type = "A", .strategic_resource = 0, .domain = 2, .combat = 1};
+    q.unit_modifiers[0].formation_discount_q8 = 1;
     player.entries[0].resource_cost = 3;
     auto& stock = resources.Stock()[0];
     stock.amounts[0] = 8;
@@ -828,7 +983,8 @@ void CheckUnitUpgrade() {
     auto& [q, definitions, player, city, resources, training] = fixture;
     const std::array upgrades{1};
     definitions[0].upgrades = upgrades;
-    definitions[1] = {.type = "B", .strategic_resource = 0};
+    definitions[1] = {.type = "B", .strategic_resource = 0, .domain = 2, .combat = 1};
+    q.unit_modifiers[1].formation_discount_q8 = 1;
     player.entries[1] = {.multiplier_q8 = 384, .resource_cost = 2};
     auto& stock = resources.Stock()[0];
     stock.amounts[0] = 10;
@@ -865,7 +1021,7 @@ void CheckUnitUpgrade() {
     Check(q.AddProgress({2, 0x22}, 24) && q.units_q8[0] == -42 && q.units_q8[1] == 0 &&
           !q.Front() && q.previous_type_hash == 0x44 && q.overflow_q8 == 12 &&
           !stock.reserved && stock.amounts[0] == 4, "upgrade completes at new cost with old remainder");
-    Check(checks == std::vector<std::array<int, 3>>{{0, 2, 1}, {1, 0, 0}, {1, 2, 1}} &&
+    Check(checks == std::vector<std::array<int, 3>>{{1, 0, 0}, {1, 2, 1}} &&
           events == std::vector{Event::front, Event::progress, Event::finished}, "training and event order");
     q.entries = {{unit, 2}};
     q.units_q8[0] = 20;
@@ -1615,6 +1771,19 @@ void CheckRecordedProduction() {
     }) {
         auto queue = Queue();
         const ProductionRules rules{cost, hash};
+        std::array<c6::TrainingDefinition, 22> catalog{};
+        c6::PlayerUnitProduction costs;
+        c6::City starting_city{1, 0};
+        c6::UnitTraining units{catalog, costs, &starting_city};
+        if (item.kind == ProductionKind::unit) {
+            queue.effects.units = &units;
+            queue.unit_modifiers.resize(catalog.size());
+            costs.entries.resize(catalog.size());
+            catalog[item.index].cost = cost;
+            catalog[item.index].domain = 2;
+            catalog[item.index].combat = item.index == 1 ? 0 : item.index == 20 ? 10 : 20;
+            Check(queue.CanTrain(item.index, 0, false), "archived builder-legality at population one");
+        }
         if (item == building) {
             queue.DoTurnActivate({}, 1024, 1024);
             Check(queue.overflow_q8 == 1024, "empty city production");
@@ -1635,6 +1804,7 @@ void CheckRecordedProduction() {
     auto& [queue, definitions, player, city, resources, training] = fixture;
     city.population = 2;
     definitions[0].population_cost = 1;
+    Check(queue.CanTrain(0, 0, false), "archived Settler admission after population increase");
     int attempts = 0;
     training.create_unit = [&](int index, int formation) {
         Check(!index && !formation && city.population == 2, "Settler request before population cost");
@@ -1690,6 +1860,9 @@ void CheckBuildDispatch() {
     auto& build = manager.build;
     Check(!build.CanStart(queue, request) && !build.Start(queue, request), "null build parameters");
     build.MakeUnit(0, 2, request);
+    f.definitions[0].combat = 1;
+    f.definitions[0].domain = 2;
+    queue.unit_modifiers[0].formation_discount_q8 = 1;
     std::vector<int> checks;
     f.training.requirements = [&](int index, int formation, bool queued) {
         Check(index == 0, "training receives requested type");
@@ -1702,7 +1875,9 @@ void CheckBuildDispatch() {
     player.active = false;
     manager.paused = true;
     Check(!manager.CanStart(queue, request) && checks.empty(), "pause blocks human even when inactive");
-    queue.effects.preview = [](const auto& node) { return node.formation == 2; };
+    f.definitions[0].technology = 0;
+    Check(!manager.CanStart(queue, request, true), "preview still needs technology");
+    f.definitions[0].technology = -1;
     Check(manager.CanStart(queue, request, true) && checks.empty(), "preview bypasses phase and pause");
     player.human = false;
     f.training.production_yield_banned = true;
@@ -1979,6 +2154,9 @@ int main() {
         CheckBuildingPlacement();
         CheckBuildingCompletion();
         CheckUnitModifiers();
+        CheckTrainableUnits();
+        CheckObsoleteUnits();
+        CheckFormationRules();
         CheckTrainingEligibility();
         CheckUnitProgress();
         CheckUnitUpgrade();

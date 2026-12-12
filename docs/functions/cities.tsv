@@ -1,11 +1,14 @@
 rva	implementation	test	status	limits
+0x1fe2700	c6::CityBuildings::GetNumUnitsSupported	tests/training.cpp CheckSpecialUnits	implemented	Signed 16-bit support count per building.
 0x1fe4a50	c6::BuildRequest::BuildRequest	tests/production.cpp CheckBuildRequests	implemented	Decoded request, with no shared-parameter storage details.
 0x1fe4bc0	c6::City::GetPopulation	tests/growth.cpp CheckPopulationEffects	implemented	-
 0x206f350	c6::Treasury::GetLastIncomeExcludingTrade	tests/treasury.cpp CheckDeals	implemented	-
 0x206f700	c6::Treasury::GetGoldBalance	tests/treasury.cpp CheckBalance	implemented	-
 0x20a8d60	c6::Treasury::GetLastIncome	tests/treasury.cpp CheckTurn	implemented	-
+0x21c10a0	c6::UnitTraining::CanEverTrain	tests/production.cpp CheckTrainableUnits, tests/training.cpp CheckLiveEligibility	implemented	Shared player replacement table. Standalone empty table assumes identity.
 0x21c1290	c6::PlayerUnitProduction::GetUnitProductionMultiplier	tests/production.cpp CheckUnitModifiers	implemented	Player cache by unit definition.
 0x21c12c0	c6::PlayerUnitProduction::GetExtraUnitCopy	tests/production.cpp CheckUnitModifiers	implemented	Player cache by unit definition.
+0x21d6390	c6::PlayerUnitProduction::GetSpyCapacity	tests/training.cpp CheckTrainingRestrictions	implemented	Resolved player capacity. Off-map spies come from PlayerEspionage.
 0x241ff60	c6::CityBuildQueue::ChangeProductionModifier	tests/production.cpp CheckUnitModifiers	implemented	-
 0x2420040	c6::CityBuildQueue::ChangeCorpsArmiesProductionDiscount	tests/production.cpp CheckUnitModifiers	implemented	-
 0x2424f00	c6::BuildQueueNode::GetProjectType	tests/production.cpp CheckProjectEligibility	implemented	Single active production item.
@@ -27,7 +30,7 @@ rva	implementation	test	status	limits
 0x2822f10	c6::CityOperationManager::Add	tests/production.cpp CheckBuildDispatch	partial	Only the XP2 Build handler. Exposes downstream result for testing.
 0x2822f60	c6::CityOperationManager::CanStart	tests/production.cpp CheckBuildDispatch	partial	Bound owner and XP2 Build handler. Typed diagnostics omitted.
 0x28243c0	c6::CityBuildOperation::Start	tests/production.cpp CheckBuildDispatch, CheckConstruction, CheckZoningAdmission, CheckProjectAdmission	implemented	Decoded parameters. Calls partial category checks. Exposes insertion result for testing.
-0x28244f0	c6::CityBuildOperation::CanStart	tests/production.cpp CheckBuildDispatch, CheckRecordedGranary, CheckZoningAdmission, CheckProjectAdmission	partial	Production ban supplied. Unit and project previews supplied. Typed diagnostics omitted.
+0x28244f0	c6::CityBuildOperation::CanStart	tests/production.cpp CheckBuildDispatch, CheckRecordedGranary, CheckZoningAdmission, CheckProjectAdmission	partial	Production ban and project preview supplied. Unit preview uses CanTrain. Typed diagnostics omitted.
 0x284d880	c6::CityBuildQueue::RemoveAll	tests/production.cpp CheckBuildEdits	implemented	-
 0x284db80	c6::CityBuildQueue::JustPopFront	tests/production.cpp CheckQueueFront	implemented	Checks resource reservation before removing the order.
 0x284dea0	c6::CityBuildQueue::DoBuilds	tests/production.cpp CheckBuilds	implemented	Uses bound city yield and project reset operations.
@@ -45,7 +48,7 @@ rva	implementation	test	status	limits
 0x2850f40	c6::CityBuildQueue::AddSalvageProgress	tests/production.cpp CheckSalvageAndFinish	implemented	Owner validity and turn activity supplied.
 0x2850fc0	c6::CityBuildQueue::ClearOverflow	tests/production.cpp CheckModifierOrder, CheckSalvageAndFinish	implemented	-
 0x2850fd0	c6::CityBuildQueue::FinishProgress	tests/production.cpp CheckSalvageAndFinish, CheckDistrictPlacement	implemented	Uses the bound district or project cost when available.
-0x2851040	c6::CityBuildQueue::CanTrain	tests/production.cpp CheckTrainingEligibility, tests/purchase.cpp CheckUnits	partial	Queued, new and purchase training. Omits preview, diagnostics and world, formation and obsolescence checks covered by supplied requirements.
+0x2851040	c6::CityBuildQueue::CanTrain	tests/production.cpp CheckTrainingEligibility, CheckRecordedProduction, tests/training.cpp CheckLiveEligibility, CheckTrainingSites, CheckTrainingRestrictions, CheckSpecialUnits, tests/purchase.cpp CheckUnits	partial	Preview, new, queued and purchase calls. Typed diagnostics omitted. Hero and religious enablement, occupation and initialized player flags supplied.
 0x2852450	c6::CityBuildQueue::GetUnitProductionMultiplier	tests/production.cpp CheckUnitModifiers	implemented	-
 0x28524c0	c6::CityBuildQueue::GetUnitResourceCost	tests/production.cpp CheckUnitModifiers	implemented	-
 0x28525e0	c6::CityBuildQueue::AddOrder	tests/production.cpp CheckRecordedGranary, CheckRecordedCampus	implemented	Request overload. Uses decoded Build parameters.
@@ -84,6 +87,7 @@ rva	implementation	test	status	limits
 0x2855c90	c6::CityBuildQueue::GetProgress	tests/production.cpp CheckQueries	implemented	-
 0x2855cb0	c6::CityBuildQueue::GetProgress	tests/production.cpp CheckQueries	implemented	-
 0x2855cd0	c6::CityBuildQueue::GetProgress	tests/production.cpp CheckQueries	implemented	-
+0x2855cf0	c6::CityBuildQueue::IsValidDomainForUnit	tests/training.cpp CheckTrainingSites	implemented	Resolved domain enum. Naval units query city and districts.
 0x2855db0	c6::CityBuildQueue::HasProductionProgress	tests/production.cpp CheckQueries	implemented	-
 0x2855e60	c6::CityBuildQueue::CanConstruct, c6::wonders::Construction::Allows	tests/production.cpp CheckRecordedGranary, CheckConstruction, tests/wonders.cpp selection, construction	partial	Includes wonder site selection. Omits defense and diagnostic map.
 0x28570f0	c6::CityBuildQueue::HasBuildingBeenPlaced	tests/production.cpp CheckBuildingPlacement	implemented	-
@@ -129,6 +133,8 @@ rva	implementation	test	status	limits
 0x285f7c0	c6::PlayerUnitProduction::GetFavoredProductionYield	tests/purchase.cpp CheckUnitPrices	implemented	-
 0x285f7d0	c6::PlayerUnitProduction::GetFavoredProductionYieldModifier	tests/purchase.cpp CheckUnitPrices	implemented	Raw Q8.
 0x285f940	c6::CityBuildQueue::GetAdjacentCityRiverDistrictProductionMultiplier	tests/production.cpp CheckDistrictProgress	implemented	-
+0x285fa00	c6::PlayerUnitProduction::IsBuildDisabled	tests/production.cpp CheckTrainableUnits	implemented	Per-unit flag, negative indices return false.
+0x285fb30	c6::CityBuildQueue::GetCorpsArmiesProductionDiscount	tests/production.cpp CheckFormationRules	implemented	Q8 discount indexed by unit.
 0x28606f0	c6::DistrictWork::SetCost	tests/production.cpp CheckProductionCosts	implemented	-
 0x28642c0	c6::CityBuildings::RemoveBuilding	tests/production.cpp CheckProjectCompletion	partial	Ordinary local state only. World removal, reactor, Great Work and report effects external.
 0x286ebc0	c6::CityCitizens::DoFoundCity	tests/growth.cpp CheckWorkerReset	implemented	Center presence and assignment queries supplied.
@@ -154,6 +160,8 @@ rva	implementation	test	status	limits
 0x2885990	c6::DistrictProduction::AreAllPillaged	tests/production.cpp CheckProjectEligibility	implemented	District list resolved for the owning city.
 0x2885f70	c6::DistrictProduction::IsContaminated	tests/production.cpp CheckProjectEligibility	implemented	Resolved city districts.
 0x2886000	c6::DistrictProduction::IsContaminated	tests/production.cpp CheckProjectEligibility	implemented	Resolved fallout turns or contamination flag.
+0x2886040	c6::DistrictProduction::IsOccupiedByEnemy	tests/training.cpp CheckTrainingSites	implemented	Type overload. Movement occupation supplied.
+0x28860b0	c6::DistrictProduction::IsOccupiedByEnemy	tests/training.cpp CheckTrainingSites	implemented	District overload. Movement occupation supplied.
 0x288a2b0	c6::CityGrowth::DoCityGrowth	tests/growth.cpp CheckCityGrowth	partial	Applies adjusted food. Omits subsequent city notification checks.
 0x288a790	c6::CityGrowth::GetFoodSurplus	tests/growth.cpp CheckFoodSurplus	partial	Resolved food yield. Rejects signed Q8 overflow.
 0x288a810	c6::CityGrowth::GetOverallGrowthModifier	tests/growth.cpp CheckGrowthModifiers	partial	Uses resolved city inputs and rejects Q8 overflow.
@@ -214,9 +222,16 @@ rva	implementation	test	status	limits
 0x2b9c870	c6::CityGold::GetSiphonedGold	tests/treasury.cpp CheckSiphoning	implemented	-
 0x2b9c880	c6::CityGold::ChangeSiphonedGold	tests/treasury.cpp CheckSiphoning	implemented	-
 0x2b9c960	c6::Treasury::GetGoldInterestPercent	tests/treasury.cpp CheckYield	implemented	-
+0x2ba2a30	c6::UnitTraining::SetCanEverTrain	tests/production.cpp CheckTrainableUnits, tests/training.cpp CheckLiveEligibility	implemented	Resolved level, properties, civilization traits and ordered leader inheritance chain.
+0x2ba5830	c6::PlayerUnitProduction::FindFreePass	tests/production.cpp CheckTrainableUnits	implemented	-
 0x2ba5960	c6::PlayerUnitProduction::GetCost	tests/purchase.cpp CheckUnitPrices	implemented	Whole player cost cache indexed by definition.
 0x2ba5b10	c6::PlayerUnitProduction::GetResourceCost	tests/production.cpp CheckUnitModifiers	implemented	Player cache by unit definition.
 0x2ba5b60	c6::PlayerUnitProduction::RecomputeResourceCost	tests/production.cpp CheckUnitModifiers	implemented	Player cache by unit definition.
+0x2ba6160	c6::UnitTraining::GetNumUnitsFromCity	tests/training.cpp CheckSpecialUnits	implemented	Bound player roster and archaeology home city.
+0x2ba6950	c6::PlayerUnitProduction::GetCorpsArmyUnlockCivic	tests/production.cpp CheckFormationRules	implemented	-
+0x2ba6990	c6::PlayerUnitProduction::SetCorpsArmyUnlockCivic	tests/production.cpp CheckFormationRules	implemented	No archive tracking.
+0x2ba69d0	c6::PlayerUnitProduction::GetCorpsArmyUnlockTech	tests/production.cpp CheckFormationRules	implemented	-
+0x2ba6a10	c6::PlayerUnitProduction::SetCorpsArmyUnlockTech	tests/production.cpp CheckFormationRules	implemented	No archive tracking.
 0x2be2ea0	c6::ProductionCosts::ComputeCostEscalation	tests/production.cpp CheckProductionCosts	implemented	Resolved game escalation, chronology and tech and civic percentages. Host exp for models 2–4.
 0x2be31c0	c6::Economic::GetAmenitiesNeeded	tests/growth.cpp CheckAmenities	implemented	Stock demand rules and population 1–1000.
 0x2be3230	c6::Economic::GetGrowthThreshold	tests/growth.cpp CheckThresholds	implemented	Stock growth parameters, five speeds and population 1–1000.
@@ -226,8 +241,11 @@ rva	implementation	test	status	limits
 0x2be3420	c6::Economic::GetHappinessFromSurplusAmenities	tests/growth.cpp CheckAmenities	implemented	Stock happiness bands.
 0x2be3500	c6::Economic::GetHappinessGrowthModifier	tests/growth.cpp CheckAmenities	implemented	Stock growth modifiers.
 0x2be38b0	c6::AdjustWholeForGameSpeed	tests/purchase.cpp CheckCityPrices	implemented	Whole overload using Economic speeds. Also modeled in starting grants and Great People.
-0x2bf4080	c6::UnitTraining::GetAvailableUpgrade	tests/production.cpp CheckTrainingEligibility	implemented	Player replacements, technology and civic queries supplied.
-0x2bf4100	c6::UnitTraining::GetNextUpgrade	tests/production.cpp CheckTrainingEligibility	implemented	Player replacements, technology and civic queries supplied.
-0x2bf4190	c6::UnitTraining::HasPrerequisites	tests/production.cpp CheckTrainingEligibility	implemented	Player replacements, technology and civic queries supplied.
-0x2bf4200	c6::UnitTraining::CheckForUnitUpgradeCycle	tests/production.cpp CheckTrainingEligibility	implemented	Player replacements, technology and civic queries supplied.
-0x2bf52e0	c6::UnitTraining::GetNextUpgrade	tests/production.cpp CheckTrainingEligibility	implemented	Player replacements, technology and civic queries supplied.
+0x2bf4080	c6::UnitTraining::GetAvailableUpgrade	tests/production.cpp CheckTrainingEligibility	implemented	Live grant roster and research or supplied queries.
+0x2bf4100	c6::UnitTraining::GetNextUpgrade	tests/production.cpp CheckTrainingEligibility	implemented	Live grant roster and research or supplied queries.
+0x2bf4190	c6::UnitTraining::HasPrerequisites	tests/production.cpp CheckTrainingEligibility	implemented	Live grant roster and research or supplied queries.
+0x2bf4200	c6::UnitTraining::CheckForUnitUpgradeCycle	tests/production.cpp CheckTrainingEligibility	implemented	Live grant roster and research or supplied queries.
+0x2bf4560	c6::UnitTraining::IsUnitObsolete	tests/production.cpp CheckObsoleteUnits	implemented	Ordered technology and civic references.
+0x2bf4650	c6::UnitTraining::HasAvailableReplacementForUnit	tests/production.cpp CheckObsoleteUnits	implemented	Ordered replacement references, player table and research.
+0x2bf4770	c6::UnitTraining::CanFormMilitaryFormation	tests/production.cpp CheckFormationRules	implemented	Live player unlocks, resolved combat, mobility, domain and levy state for optional field unit.
+0x2bf52e0	c6::UnitTraining::GetNextUpgrade	tests/production.cpp CheckTrainingEligibility	implemented	Live grant roster and research or supplied queries.

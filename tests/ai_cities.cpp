@@ -275,6 +275,7 @@ void scoring() {
     units[0].promotion_class = false;
     check(a.GetBestUnit(score, true, true) == -1 && score == invalid_value, "no valid combat candidate");
     f.unit_defs[1].domain = 0;
+    f.training.sea_domain_valid = true;
     std::vector<Int> queries;
     f.training.requirements = [&](Int i, Int formation, bool queued) {
         check(!formation && !queued, "ordinary train check");
@@ -293,6 +294,9 @@ void orders() {
     Fixture f;
     auto& a = f.ai();
     auto& q = f.queue;
+    check(GetBestFormationFor(q, 0) == 0, "aircraft cannot form an army");
+    f.unit_defs[0].domain = 2;
+    q.ChangeCorpsArmiesProductionDiscount(0, 10);
     check(GetBestFormationFor(q, 0) == 2, "army first");
     f.training.requirements = [](Int, Int formation, bool) { return formation < 2; };
     check(GetBestFormationFor(q, 0) == 1 && a.BuildUnit(0, 777) &&

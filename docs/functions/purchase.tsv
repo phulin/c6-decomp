@@ -2,7 +2,7 @@ rva	implementation	test	status	limits
 0x2422180	c6::CityPurchase::ChangePlotCostModifier	tests/found_city.cpp test_plot_quotes	implemented	-
 0x2428500	c6::CityPurchase::SetCanPurchaseDistricts	tests/purchase.cpp CheckDistricts	implemented	Caller applies the grant.
 0x242cad0	c6::CityPurchase::ChangePlotCostTerrainModifier	tests/found_city.cpp test_plot_quotes	implemented	Initialized terrain modifier table.
-0x2704ff0	c6::CityPurchase::CanStart	tests/purchase.cpp CheckDispatch, CheckRecordedPurchases, CheckUnits, CheckBuildings, CheckDistricts, tests/found_city.cpp test_plot_admission	partial	Partial production checks, supplied unit preview. Only the plot list diagnostic.
+0x2704ff0	c6::CityPurchase::CanStart	tests/purchase.cpp CheckDispatch, CheckRecordedPurchases, CheckUnits, CheckBuildings, CheckDistricts, tests/found_city.cpp test_plot_admission	partial	Partial production checks including CanTrain preview. Only the plot list diagnostic.
 0x27057e0	c6::CityPurchase::Start	tests/purchase.cpp CheckRecordedPurchases, CheckUnits, CheckBuildings, CheckDistricts, tests/found_city.cpp test_plot_admission	partial	Climate, creation, movement and event callbacks supplied. Plot branch delegates to XP1.
 0x2705c40	c6::CityPurchase::CanPurchaseDistricts	tests/purchase.cpp CheckDistricts	implemented	City flag.
 0x2705c60	c6::CityPurchase::GetCanFaithPurchaseDistricts	tests/purchase.cpp CheckDistricts	implemented	Grant count supplied for the assigned governor.

@@ -3,6 +3,11 @@
 #include "c6/wonders.hpp"
 #include "c6/district_placement.hpp"
 #include "c6/turn.hpp"
+#include "c6/training.hpp"
+#include "c6/found_city.hpp"
+#include "c6/espionage.hpp"
+#include "c6/relics.hpp"
+#include "c6/trade.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -1646,7 +1651,7 @@ std::int32_t CityBuildQueue::GetUnitCorpsProductionCost(std::int32_t index) cons
     if (!effects.units || !Valid(effects.units->definitions, index)) return -1;
     const auto base = effects.units->player.GetCost(index);
     const auto cost = Add(base, base);
-    return Subtract(cost, Multiply(unit_modifiers.at(index).formation_discount_q8, FromWhole(cost)) >> 8);
+    return Subtract(cost, Multiply(GetCorpsArmiesProductionDiscount(index), FromWhole(cost)) >> 8);
 }
 
 // Linux XP2 RVA 0x2855860
@@ -1654,7 +1659,7 @@ std::int32_t CityBuildQueue::GetUnitArmyProductionCost(std::int32_t index) const
     if (!effects.units || !Valid(effects.units->definitions, index)) return -1;
     const auto base = effects.units->player.GetCost(index);
     const auto cost = Add(base, Add(base, base));
-    return Subtract(cost, Multiply(unit_modifiers.at(index).formation_discount_q8, FromWhole(cost)) >> 8);
+    return Subtract(cost, Multiply(GetCorpsArmiesProductionDiscount(index), FromWhole(cost)) >> 8);
 }
 
 // Linux XP2 RVA 0x28553d0
@@ -1825,7 +1830,7 @@ std::int32_t CityBuildQueue::GetUnitResourceCost(std::int32_t index, std::int32_
         training->definitions[index].strategic_resource < 0) return 0;
     auto cost = training->player.GetResourceCost(index, formation);
     if (formation == 1 || formation == 2) {
-        const auto discount = unit_modifiers.at(index).formation_discount_q8;
+        const auto discount = GetCorpsArmiesProductionDiscount(index);
         cost = Subtract(cost, Multiply(discount, FromWhole(cost)) >> 8);
     }
     const auto reduction = Multiply(strategic_resource_modifier_q8, FromWhole(cost));
@@ -1871,17 +1876,214 @@ void CityBuildQueue::RemoveReservedResources(const BuildQueueNode* node) {
     UnitResources(*training).ChangeReservedResourceAmount(resource, Subtract(0, amount));
 }
 
+namespace {
+// Share the table with starting grants and placement when the player exists.
+std::vector<std::int32_t>& BuildUnits(const UnitTraining& training) {
+    const auto* live = training.creation;
+    return live ? live->grants.players.at(live->owner).build_units : training.player.build_units;
+}
+
+bool KnowsTech(const UnitTraining& training, std::int32_t id) {
+    if (training.has_tech) return training.has_tech(id);
+    const auto* live = training.creation;
+    return live && live->grants.players.at(live->owner).techs.HasTech(live->grants.techs, id);
+}
+
+bool KnowsCivic(const UnitTraining& training, std::int32_t id) {
+    if (training.has_civic) return training.has_civic(id);
+    const auto* live = training.creation;
+    return live && live->grants.players.at(live->owner).culture.HasCivic(live->grants.civics, id);
+}
+
+std::uint32_t TrainingProperty(std::uint32_t level) {
+    switch (level) {
+    case initialization::major: return 0x029fc499;
+    case initialization::barbarian: return 0x36816838;
+    case initialization::free_cities: return 0xa536e7ce;
+    case religion::minor_level: return 0xcfccbbbe;
+    default: return 0;
+    }
+}
+} // namespace
+
+// Linux XP2 RVA 0x2ba5830
+bool PlayerUnitProduction::FindFreePass(std::int32_t index) const {
+    return std::ranges::find(free_passes, index) != free_passes.end();
+}
+
+// Linux XP2 RVA 0x2ba2a30
+void UnitTraining::SetCanEverTrain(const TrainingTraits& traits) const {
+    auto& table = BuildUnits(*this);
+    table.assign(definitions.size(), -1);
+    const auto property = TrainingProperty(traits.level);
+    for (std::size_t i = 0; i < definitions.size(); ++i) {
+        const auto index = static_cast<std::int32_t>(i);
+        if (player.FindFreePass(index)) {
+            table[i] = index;
+            continue;
+        }
+        if (table[i] != -1) continue;
+        table[i] = index;
+        const auto& def = definitions[i];
+        if (const auto it = def.properties.find(property);
+            property && it != def.properties.end() && !it->second) table[i] = -1;
+        if (!def.can_train || (def.found_city && !traits.can_found_cities)) {
+            table[i] = -1;
+            continue;
+        }
+        if (def.trait == -1) continue;
+        table[i] = -1;
+        const auto has_trait = [&](const auto& ids) {
+            return std::ranges::find(ids, def.trait) != ids.end();
+        };
+        if (!(traits.level == initialization::barbarian && def.allow_barbarians) &&
+            !has_trait(traits.civilization) && !std::ranges::any_of(traits.leaders, has_trait)) continue;
+        table[i] = index;
+        for (const auto base : def.replaces) {
+            if (base != -1) table.at(base) = index;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x21c10a0
+bool UnitTraining::CanEverTrain(std::int32_t index) const {
+    if (!Valid(definitions, index)) return false;
+    const auto& table = BuildUnits(*this);
+    return table.empty() ? !creation : Valid(table, index) && table[index] == index;
+}
+
+// Linux XP2 RVA 0x285fa00
+bool PlayerUnitProduction::IsBuildDisabled(std::int32_t index) const {
+    return Valid(entries, index) && entries[index].build_disabled;
+}
+
+// Linux XP2 RVA 0x2bf4560
+bool UnitTraining::IsUnitObsolete(std::int32_t index) const {
+    if (!Valid(definitions, index)) return false;
+    const auto& def = definitions[index];
+    return (def.mandatory_obsolete_tech != -1 && KnowsTech(*this, def.mandatory_obsolete_tech)) ||
+           (def.mandatory_obsolete_civic != -1 && KnowsCivic(*this, def.mandatory_obsolete_civic)) ||
+           (def.obsolete_tech != -1 && KnowsTech(*this, def.obsolete_tech)) ||
+           (def.obsolete_civic != -1 && KnowsCivic(*this, def.obsolete_civic));
+}
+
+// Linux XP2 RVA 0x2bf4650
+std::int32_t UnitTraining::HasAvailableReplacementForUnit(std::int32_t index) const {
+    if (!Valid(definitions, index)) return -1;
+    for (const auto type : definitions[index].replaced_by) {
+        if (type == -1 || !CanEverTrain(type)) continue;
+        // Failure here ends the search, even when a later row is unlocked.
+        return HasPrerequisites(definitions[type]) ? type : -1;
+    }
+    return -1;
+}
+
+namespace {
+std::size_t UnlockSlot(bool land, bool corps) {
+    return (land ? 0 : 2) + (corps ? 0 : 1);
+}
+} // namespace
+
+// Linux XP2 RVA 0x2ba6950
+std::int32_t PlayerUnitProduction::GetCorpsArmyUnlockCivic(bool land, bool corps) const {
+    return unlock_civics[UnlockSlot(land, corps)];
+}
+
+// Linux XP2 RVA 0x2ba6990
+void PlayerUnitProduction::SetCorpsArmyUnlockCivic(bool land, bool corps, std::int32_t civic) {
+    unlock_civics[UnlockSlot(land, corps)] = civic;
+}
+
+// Linux XP2 RVA 0x2ba69d0
+std::int32_t PlayerUnitProduction::GetCorpsArmyUnlockTech(bool land, bool corps) const {
+    return unlock_techs[UnlockSlot(land, corps)];
+}
+
+// Linux XP2 RVA 0x2ba6a10
+void PlayerUnitProduction::SetCorpsArmyUnlockTech(bool land, bool corps, std::int32_t tech) {
+    unlock_techs[UnlockSlot(land, corps)] = tech;
+}
+
+// Linux XP2 RVA 0x2bf4770
+bool UnitTraining::CanFormMilitaryFormation(std::int32_t domain, std::int32_t formation,
+    const FormationUnit* unit) const {
+    if (domain != 0 && domain != 2) return false;
+    if (formation == 1 || formation == 2) {
+        const auto civic = player.GetCorpsArmyUnlockCivic(domain == 2, formation == 1);
+        const auto tech = player.GetCorpsArmyUnlockTech(domain == 2, formation == 1);
+        if (civic != -1 && !KnowsCivic(*this, civic)) return false;
+        if (tech != -1 && !KnowsTech(*this, tech)) return false;
+    }
+    if (!unit) return true;
+    if (!unit->combat || unit->air_slots > 0 || unit->domain == 1) return false;
+    const auto* def = Valid(definitions, unit->type) ? &definitions[unit->type] : nullptr;
+    if (def && !def->can_form_military_formation) return false;
+    if (formation == 1 && unit->formation == 1) return false;
+    if ((formation == 1 || formation == 2) && unit->formation == 2) return false;
+    if (def && def->use_max_melee_trained_strength) return false;
+    return unit->can_move && !unit->levied;
+}
+
+// Linux XP2 RVA 0x285fb30
+std::int32_t CityBuildQueue::GetCorpsArmiesProductionDiscount(std::int32_t index) const {
+    return unit_modifiers.at(index).formation_discount_q8;
+}
+
+// Linux XP2 RVA 0x2855cf0
+bool CityBuildQueue::IsValidDomainForUnit(std::int32_t index) const {
+    const auto* training = effects.units;
+    if (!training || !Valid(training->definitions, index)) return false;
+    if (training->definitions[index].domain != 0) return true;
+    if (training->creation)
+        return training->creation->CanBuildUnitsOfDomain(effects.districts, 0, training->sea_domain_valid);
+    return (effects.districts && effects.districts->HasDistrictOfMilitaryDomain(0)) ||
+           training->sea_domain_valid;
+}
+
+// Linux XP2 RVA 0x1fe2700
+std::int32_t CityBuildings::GetNumUnitsSupported(std::int32_t index) const {
+    return entries.at(index).units_supported;
+}
+
+// Linux XP2 RVA 0x2ba6160
+std::int32_t UnitTraining::GetNumUnitsFromCity(std::int32_t type, std::uint32_t home_city) const {
+    if (!creation) return 0;
+    std::int32_t count = 0;
+    for (const auto& [id, unit] : creation->grants.players.at(creation->owner).units) {
+        if (unit.type == type && unit.home_city == home_city) count = Add(count, 1);
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x21d6390
+std::int32_t PlayerUnitProduction::GetSpyCapacity() const {
+    return spy_capacity;
+}
+
+// Linux XP2 RVA 0x28860b0
+bool DistrictProduction::IsOccupiedByEnemy(const DistrictWork* district) const {
+    if (!district) return false;
+    if (district_occupied) return district_occupied(district->GetType());
+    return occupied_by_enemy && occupied_by_enemy(district->plot, true);
+}
+
+// Linux XP2 RVA 0x2886040
+bool DistrictProduction::IsOccupiedByEnemy(std::int32_t index) const {
+    return IsOccupiedByEnemy(GetDistrict(index, false));
+}
+
 // Linux XP2 RVA 0x2bf4190
 bool UnitTraining::HasPrerequisites(const TrainingDefinition& definition) const {
-    return (definition.technology < 0 || (has_tech && has_tech(definition.technology))) &&
-           (definition.civic < 0 || (has_civic && has_civic(definition.civic)));
+    return (definition.technology < 0 || KnowsTech(*this, definition.technology)) &&
+           (definition.civic < 0 || KnowsCivic(*this, definition.civic));
 }
 
 // Linux XP2 RVA 0x2bf4100
 std::int32_t UnitTraining::GetNextUpgrade(const TrainingDefinition& definition) const {
     for (const auto target : definition.upgrades) {
         if (target == -1) continue;
-        const auto replacement = build_unit ? build_unit(target) : -1;
+        const auto& table = BuildUnits(*this);
+        const auto replacement = build_unit ? build_unit(target) : Valid(table, target) ? table[target] : -1;
         return replacement == -1 ? target : replacement;
     }
     return -1;
@@ -1916,32 +2118,192 @@ std::int32_t UnitTraining::GetAvailableUpgrade(const TrainingDefinition& definit
     return further == -1 ? next : further;
 }
 
-// Partial. Non-preview calls only. Purchase defers the stock check at
-// 0x285201e until after placement. Ordinary training leaves the flag clear.
-// Remaining legality checks are supplied by the owner and world.
+namespace {
+bool TrainingBuilding(const CityBuildQueue& queue, const UnitTraining& training,
+                      std::int32_t index, const TrainingDefinition& def) {
+    bool accepted = def.prerequisite_buildings.empty();
+    for (const auto building : def.prerequisite_buildings) {
+        if (building == -1) continue;
+        const auto* buildings = training.buildings;
+        if (!buildings && training.great_works) buildings = &training.great_works->buildings;
+        const auto* catalog = queue.effects.buildings;
+        if (!buildings && catalog && Valid(catalog->definitions, building)) {
+            const auto* completion = catalog->definitions[building].completion;
+            if (completion) buildings = &completion->buildings;
+        }
+        if (!buildings || !buildings->HasBuilding(building) || buildings->IsPillaged(building)) continue;
+        const auto supported = buildings->GetNumUnitsSupported(building);
+        if (supported != -1) {
+            const auto city = training.creation ? training.creation->city : UINT32_MAX;
+            if (supported <= training.GetNumUnitsFromCity(index, city)) continue;
+            const auto* works = training.great_works;
+            if (works && works->GetNumGreatWorkSlots(building) && works->GetFreeSlot(building) == -1) continue;
+        }
+        accepted = true;
+    }
+    return accepted;
+}
+
+bool TrainingReligion(const UnitTraining& training, std::int32_t index, const TrainingDefinition& def) {
+    const auto* city = training.creation ? training.creation->city_religion : training.city_religion;
+    if (def.enabled_by_religion) {
+        if (!city || !training.enabled_by_religion) return false;
+        if (training.player.gains_all_follower_beliefs) {
+            bool enabled = false;
+            for (const auto type : training.religions) {
+                if (!training.enabled_by_religion(type, index)) continue;
+                if (city->GetNumFollowers(type) <= 0) return false;
+                enabled = true;
+            }
+            if (!enabled) return false;
+        } else {
+            const auto majority = city->GetMajorityReligion();
+            if (majority == -1 || !training.enabled_by_religion(majority, index)) return false;
+        }
+    }
+    if (def.religious_strength > 0 && (!city || city->GetMajorityReligion() == -1)) return false;
+    return !def.requires_inquisition || training.player.launched_inquisition;
+}
+
+// Include newly created units even when the statistics view predates them.
+// The queue being checked does not consume a second capacity slot.
+std::int32_t OtherUnits(const CityBuildQueue& queue, const CityTraining* live, std::int32_t index) {
+    if (!live) return 0;
+    std::vector<stats::Unit> units;
+    for (const auto& [id, unit] : live->grants.players.at(live->owner).units) {
+        units.push_back({unit.health, unit.type, -1, 0, 0, 0, 0, unit.levied, unit.military_formation == -1});
+    }
+    const auto cities = live->stats.cities;
+    const stats::Stats stats{live->stats.treasury, live->stats.congress, units, cities};
+    const auto count = stats.GetNumUnitsOfType(index, 0, false, true);
+    if (queue.GetCurrentProduction(ProductionKind::unit) == index &&
+        std::ranges::any_of(cities, [&](const auto* c) { return &c->queue == &queue; })) return Subtract(count, 1);
+    return count;
+}
+
+bool TrainingSite(const CityBuildQueue& queue, const UnitTraining& training, const TrainingDefinition& def) {
+    const auto* work = queue.effects.districts;
+    const auto required = def.prerequisite_district;
+    if (!work) return required == -1;
+    bool pillaged = false, contaminated = false, occupied = false;
+    const auto* live = training.creation;
+    if (required != -1) {
+        bool complete = false;
+        for (const auto* district : work->districts) {
+            if (!district) break;
+            if (district->GetType() == required && district->state.complete) {
+                complete = true;
+                break;
+            }
+        }
+        if (!complete) return false;
+        pillaged = work->AreAllPillaged(required);
+        contaminated = work->IsContaminated(required);
+        occupied = work->IsOccupiedByEnemy(required);
+        if (!pillaged && !contaminated && !occupied && def.domain == 1) {
+            const auto* district = work->GetDistrict(required);
+            if (district) {
+                if (!live || !live->district_map || !live->pairing) return false;
+                const auto* airbase = live->district_map->GetDistrictAt(district->GetLocation(work->world.map));
+                if (!airbase || airbase->GetAirSlots() <= live->pairing->GetNumChildren(airbase->key)) return false;
+            }
+        }
+    } else {
+        const auto* center = DistrictAt(*work, work->center);
+        const auto type = center ? center->GetType() : -1;
+        const bool center_pillaged = center && work->AreAllPillaged(type);
+        const bool center_contaminated = center && work->IsContaminated(type) && !training.train_when_contaminated;
+        const bool center_occupied = center && work->IsOccupiedByEnemy(type);
+        bool matched = false;
+        if (def.combat > 0 || def.ranged > 0 || def.bombard > 0) {
+            for (const auto* district : work->districts) {
+                if (!district || !district->state.complete) continue;
+                const auto id = district->GetType();
+                const auto domain = district->GetMilitaryDomain(&work->player.definitions[id]);
+                if (domain != def.domain) continue;
+                matched = true;
+                const bool damaged = work->AreAllPillaged(id);
+                const bool fallout = work->IsContaminated(id);
+                const bool enemy = work->IsOccupiedByEnemy(id);
+                bool inland = domain == 0 && !training.sea_domain_valid;
+                if (domain == 0 && live && live->territory) {
+                    const auto& tile = live->territory->plots.at(live->grants.game.map->GetPlotIndex(live->center));
+                    movement::Plot plot{};
+                    plot.city_domains = tile.valid_domains;
+                    inland = tile.city && !plot.IsDomainMaskValid(1);
+                }
+                pillaged |= damaged && (inland || center_pillaged);
+                contaminated |= fallout && (inland || center_contaminated);
+                occupied |= enemy && (inland || center_occupied);
+            }
+        }
+        if (!matched) {
+            pillaged = center_pillaged;
+            contaminated = center_contaminated;
+        }
+    }
+    // XP2 tests damage only when fallout is clear. Charges bypass fallout.
+    return !occupied && (contaminated ? def.build_charges > 0 : !pillaged);
+}
+} // namespace
+
+// Partial. No typed diagnostic map. World hero and religion enablement
+// queries are external. Queued and purchase calls set the same stock bypass.
 // Linux XP2 RVA 0x2851040
 bool CityBuildQueue::CanTrain(std::int32_t index, std::int32_t formation, bool queued,
-    bool skip_stock_check) const {
+    bool skip_stock_check, bool preview, bool ignore_prerequisites) const {
     const auto* training = effects.units;
-    if (!training || effects.delayed_death ||
-        static_cast<std::size_t>(index) >= training->definitions.size()) return false;
-    const auto& definition = training->definitions[index];
-    if (definition.major_only && !training->major) return false;
-    if (!training->HasPrerequisites(definition)) return false;
-    if (training->requirements && !training->requirements(index, formation, queued)) return false;
-    auto minimum = definition.prerequisite_population;
-    if (definition.population_cost && *definition.population_cost >= minimum) {
-        minimum = Add(*definition.population_cost, 1);
+    if (!training || effects.delayed_death || !training->CanEverTrain(index) ||
+        training->player.IsBuildDisabled(index) || !IsValidDomainForUnit(index)) return false;
+    const auto& def = training->definitions[index];
+    if (def.major_only && !training->major) return false;
+    if (!ignore_prerequisites && !training->HasPrerequisites(def)) return false;
+    if (training->IsUnitObsolete(index) && !ignore_prerequisites) return false;
+    for (const auto upgrade : def.upgrades) {
+        if (!Valid(training->definitions, upgrade)) continue;
+        const auto replacement = training->HasAvailableReplacementForUnit(upgrade);
+        const auto target = replacement == -1 ? upgrade : replacement;
+        const auto& next = training->definitions[target];
+        const bool tech = next.technology == -1 || KnowsTech(*training, next.technology);
+        const bool civic = next.civic == -1 || KnowsCivic(*training, next.civic);
+        if (!training->CanEverTrain(target) || !tech || !civic || !training->major) continue;
+        if (next.strategic_resource == -1 || CanIgnoreStrategicResourceRequirements()) return false;
+        const auto owned = UnitResources(*training).GetResourceAmount(
+            next.strategic_resource, ResourceOwnership::Owned, true);
+        if (owned >= GetUnitResourceCost(target, formation)) return false;
     }
+    if (!ignore_prerequisites && !TrainingBuilding(*this, *training, index, def)) return false;
+    if (def.hero_class != -1 && (!training->hero_can_train || !training->hero_can_train(index, preview)))
+        return false;
+    if (!TrainingReligion(*training, index, def)) return false;
+    const auto& player = training->player;
+    if (def.spy) {
+        const auto capacity = player.GetSpyCapacity();
+        auto count = OtherUnits(*this, training->creation, index);
+        if (player.espionage) count = Add(count, static_cast<std::int32_t>(player.espionage->GetNumSpiesOffMap()));
+        if (capacity <= count) return false;
+    }
+    if (preview || ignore_prerequisites) return true;
+    if (training->requirements && !training->requirements(index, formation, queued)) return false;
+    if (def.trader && (player.free_cities || !player.trade ||
+        player.trade->capacity <= OtherUnits(*this, training->creation, index))) return false;
+    if (!TrainingSite(*this, *training, def)) return false;
+    auto minimum = def.prerequisite_population;
+    if (def.population_cost && *def.population_cost >= minimum) minimum = Add(*def.population_cost, 1);
     if (training->city && training->city->GetPopulation() < minimum) return false;
-    const auto resource = definition.strategic_resource;
-    if (!queued && !skip_stock_check && training->major && resource >= 0 &&
-        !CanIgnoreStrategicResourceRequirements() && !HasProductionProgress({ProductionKind::unit, index})) {
+    if (training->major && !CanIgnoreStrategicResourceRequirements() && def.strategic_resource >= 0 &&
+        !queued && !skip_stock_check && !HasProductionProgress({ProductionKind::unit, index})) {
         const auto cost = GetUnitResourceCost(index, formation);
-        const auto owned = UnitResources(*training).GetResourceAmount(resource, ResourceOwnership::Owned, true);
+        const auto owned = UnitResources(*training).GetResourceAmount(
+            def.strategic_resource, ResourceOwnership::Owned, true);
         if (Subtract(cost, owned) > 0) return false;
     }
-    return true;
+    if (def.combat <= 0) return formation == -1 || formation == 0;
+    const bool corps = def.can_form_military_formation && training->corps_command &&
+        training->CanFormMilitaryFormation(def.domain, 1) && GetCorpsArmiesProductionDiscount(index) > 0;
+    const bool army = def.can_form_military_formation && training->army_command &&
+        training->CanFormMilitaryFormation(def.domain, 2) && GetCorpsArmiesProductionDiscount(index) > 0;
+    return (formation != 1 || corps) && (formation != 2 || army);
 }
 
 // Linux XP2 RVA 0x285abd0
@@ -2023,7 +2385,7 @@ static bool QueueEdit(const BuildQueueNode& node) {
     return type >= 7 && type <= 9;
 }
 
-// Partial. The owner supplies unit/project preview eligibility and the
+// Partial. The owner supplies project preview eligibility and the
 // reporting sink for the production ban. No typed diagnostic map.
 // Linux XP2 RVA 0x28244f0
 bool CityBuildOperation::CanStart(const CityBuildQueue& queue, const BuildRequest& request, bool preview) const {
@@ -2033,8 +2395,8 @@ bool CityBuildOperation::CanStart(const CityBuildQueue& queue, const BuildReques
     const auto& effects = queue.effects;
     switch (node.item.kind) {
     case ProductionKind::unit: {
-        if (preview) return effects.preview && effects.preview(node);
-        if (!queue.CanTrain(index, node.formation, false)) return false;
+        if (!queue.CanTrain(index, node.formation, false, false, preview)) return false;
+        if (preview) return true;
         const auto& training = *effects.units;
         if (training.definitions[index].formation_class == 2 || (!training.production_yield_banned &&
             training.player.GetBannedProductionYield() != PurchaseYield::production)) return true;

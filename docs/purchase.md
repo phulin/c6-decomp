@@ -19,8 +19,9 @@ can leave stock, population, money and event changes in place.
 
 ## Validation and costs
 
-* In XP2 CanStart at `0x2704ff0`, a unit preview returns the supplied
-  training preview. Execution calls CanTrain with the final flag set.
+* In XP2 CanStart at `0x2704ff0`, a unit preview returns the shared
+  [training preview](production.md#unit-eligibility). Both preview and
+  execution call CanTrain with the final flag set.
   This skips the normal stock check at `0x285201e`. After placement, the
   purchase check looks at unreserved owned stock for a major owner with a
   strategic requirement and an XP2 row, unless waived. Saved progress

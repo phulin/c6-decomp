@@ -92,9 +92,9 @@ Plot indices stand for resolved coordinates.
 The operation manager models Build. The separate
 [city command manager](purchase.md) handles purchases. There is no wire
 decoder, operation registry, typed diagnostic map or presentation output.
-Unit and project
+Project
 preview queries, production bans, and remaining player and map checks are
-supplied. Missing unit or project preview bindings return false.
+supplied. Missing project preview bindings return false.
 
 ### Insertion and removal
 
@@ -234,25 +234,100 @@ slots, placement effects or defenses. Bound wonders use a separate completion
 yield table and free-plot hook. City rules callbacks, appeal, reports and other signal
 listeners remain outside this reconstruction. The local path draws no RNG.
 
+## Unit eligibility
+
+Build, purchase and queue updates now use the same partial `CanTrain` at
+`0x2851040`. The inputs mirror the native call sites at `0x282457e`,
+`0x27050cd`, `0x285ac40` and `0x284f98b`. The local interface distinguishes
+a queued order from a purchase so the optional execution callback can
+identify the caller. Both set the same final stock bypass in XP2.
+
+* `SetCanEverTrain` at `0x2ba2a30` resets the player's build table and visits
+  definitions in order. Bind the civilization level, founding permission,
+  civilization traits and leader traits in inheritance order. A free pass
+  writes the unit itself even over an earlier replacement and skips its
+  own replacement writes. Other rows keep an existing replacement. A
+  matching trait or Barbarian permission can restore a trait unit after
+  a negative level property. Enabled trait units overwrite the listed
+  base rows. Supply both reference directions in catalog order. With
+  `UnitTraining::creation` bound this writes the grant player's own
+  `build_units` table. An empty standalone table assumes identity.
+* Eligibility first checks death, the player's table and disabled flag,
+  domain, major-only status, technology and civic. Only a sea domain needs
+  a completed military district or a valid city domain mask. The live
+  binding reads the grant player's technology and civic graphs unless a
+  query override is provided. Obsolescence at `0x2bf4560` accepts any known
+  mandatory technology, mandatory civic, ordinary technology or ordinary
+  civic, in that order.
+* At `0x2851204` the queue scans **every** upgrade row. For each upgrade
+  `0x2bf4650` tests the first replacement allowed by the player's table.
+  Missing research on that replacement ends this search with −1. The
+  queue then evaluates the original upgrade. A major owner cannot train
+  the old unit when the selected target has its research, passes
+  `CanEverTrain` and either needs no stock, has a waiver or can afford its
+  formation cost in unreserved owned stock. This check also runs during
+  preview, purchase and revalidation with saved progress. The separate
+  recursive upgrade selection for a rejected order uses the player's
+  build table and the first non-null upgrade link.
+* At least one prerequisite building must be intact if any rows exist.
+  A support count of −1 bypasses slot checks. Otherwise the building must
+  support more units than the roster holds of this type with this home
+  city, and a building with Great Work slots needs a vacant one. Bind
+  `UnitTraining::great_works` for slot checks. Building records can also
+  come from the queue's building completion catalog or an explicit view.
+* Heroes query an external manager. Units enabled by religion need an
+  enabling majority. With all follower beliefs, XP2 instead requires at
+  least one enabling religion and positive followers of **each** enabling
+  religion. Religious strength and inquisition add independent checks.
+  Spy capacity includes off-map spies. Both spy and trader counts use
+  non-levied standard units and current production in other cities. Bind
+  the placement roster and its statistics city list to include these.
+* Preview returns after spies at `0x285176c`. The separate prerequisite
+  bypass also returns here, skipping the base research, obsolescence
+  rejection and building requirements earlier. Execution then checks
+  traders, districts, population, strategic resources and formations.
+  A prerequisite district needs the exact completed type. A usable
+  required air district must have more slots than paired children.
+  Without a required district, combat units test each completed matching
+  military district together with the city center. The inland naval
+  branch can reject on the district alone. With no matching site the
+  center contributes damage and fallout only. At `0x2851eb7` build charges
+  permit fallout, and the damage rejection applies only without fallout.
+* A population cost can raise the minimum even if consumption is waived.
+  The stock check at `0x2851fe4` uses unreserved owned stock for a new
+  order with no positive progress. Units without positive melee combat
+  accept only formation −1 or 0. For combat units XP2 checks both command
+  definitions, the expansion permission and a positive city Q8 discount.
+  `CanFormMilitaryFormation` at `0x2bf4770` checks domain 0 or 2 and the
+  corresponding civic then technology for rank 1 or 2. Field units also
+  require the supplied combat, air slot, rank, movement and levy state.
+
+`CheckLiveEligibility` changes live research and reservations, revalidates
+a queued unit and checks replacement, progress, stock and unchanged gameplay
+RNG. Other synthetic tests cover order, preview, rejection and live placement
+effects. The archived `original_CanTrain` result for Settler index 0 is true
+in `c6-re/artifacts/linux-settler-production/native-1/action/setup-turn0/settler-turn-setup.json`.
+`CheckRecordedProduction` checks that result at population two and three
+positive `builder-legality` observations at population one for the Builder,
+Scout and Warrior in the city batches listed below. These checks use a
+simplified catalog. No engine process ran. The typed diagnostics
+and their formation flags remain omitted. Supply the hero and religion
+enablement queries, occupation, player flags, definition references,
+unlock values, and any additional execution restrictions. The unbound
+city has no existing roster or Great Works and uses a supplied sea mask.
+
 ## Unit training and completion
 
 Bind `QueueEffects::units` to the owning city's `UnitTraining`. Size the
 queue's `unit_modifiers`, the player's `entries` and the progress vector
-for the unit catalog. The owner supplies the technology, civic, replacement
-and remaining legality queries. For a changed front, bind `rules_for` to
+for the unit catalog. Without a live grant player, supply research and
+replacement queries or the standalone player table. For a changed front, bind `rules_for` to
 resolve the new whole cost and type hash. Creation receives the unit type
 and formation at the bound city location and returns a unit ID or no result.
 Bind [city unit creation](training.md) to allocate the roster entry, formation
 and placement, update statistics and recompute the next cost. An unbound
 queue retains arithmetic on prevalidated orders.
 
-* `CanTrain` at `0x2851040` is partial. The modeled calls check
-  delayed death, definition, major-only flag, technology, civic and minimum
-  population. A population cost can raise that minimum even when the city
-  waives consumption. The stock check at `0x2851fe4` uses unreserved owned
-  stock for a new order with no positive saved progress. The queued call
-  skips this test. Supply the remaining eligibility checks, including
-  obsolescence, domain, buildings, special units and formation eligibility.
 * The first non-null upgrade reference goes through the player's build
   replacement lookup (`0x2bf4100`). `GetAvailableUpgrade` at `0x2bf4080`
   follows eligible upgrades recursively. Technology precedes civic at

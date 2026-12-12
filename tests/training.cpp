@@ -2,6 +2,9 @@
 
 #include "c6/purchase.hpp"
 #include "c6/found_city.hpp"
+#include "c6/espionage.hpp"
+#include "c6/relics.hpp"
+#include "c6/trade.hpp"
 
 #include <algorithm>
 #include <array>
@@ -383,6 +386,185 @@ void CheckFormationAndCost() {
           "unused progression only scales for speed");
 }
 
+void CheckLiveEligibility() {
+    Fixture f;
+    f.techs.definitions = {{20}, {25}};
+    f.techs.nodes = {{0}, {1}};
+    f.culture.definitions = {{20}};
+    f.culture.nodes = {{0}};
+    auto& player = f.player;
+    player.techs.Reset(f.techs);
+    player.culture = civics::PlayerCulture{f.culture};
+    auto& q = f.queue;
+    auto& def = f.defs[scout];
+    def.technology = 0;
+    def.civic = 0;
+    def.obsolete_tech = 1;
+    f.player.treasury.SetGoldBalance(256000);
+    PurchaseRequest request;
+    request.SetUnit(scout, 0, 502, PurchaseYield::gold);
+    Check(!q.CanTrain(scout, 0, false) && !f.purchase.CanStart(request, true), "locked technology");
+    player.techs.SetTech(f.techs, 0, true);
+    Check(!q.CanTrain(scout, 0, true), "civic still locked");
+    player.culture.SetCivic(f.culture, 0, true);
+    Check(q.CanTrain(scout, 0, false) && f.purchase.CanStart(request), "live player unlocks training and purchase");
+    player.techs.SetTech(f.techs, 1, true);
+    Check(!q.CanTrain(scout, 0, true) && !f.purchase.CanStart(request) &&
+          q.CanTrain(scout, 1, false, false, false, true), "obsolescence and prerequisite bypass");
+    player.techs.SetTech(f.techs, 1, false);
+    const Id upgrades[]{-1, 1}, replacements[]{2}, bases[]{1};
+    def.upgrades = upgrades;
+    f.defs[1].replaced_by = replacements;
+    f.defs[2].replaces = bases;
+    f.defs[2].trait = 7;
+    f.defs[2].technology = 1;
+    f.defs[2].strategic_resource = 0;
+    f.costs.entries[2].resource_cost = 4;
+    f.training.SetCanEverTrain({major, true, {}, {{7}}});
+    Check(player.GetBuildUnit(1) == 2 && !f.training.CanEverTrain(1) && f.training.GetNextUpgrade(def) == 2 &&
+          q.CanTrain(scout, 0, false), "grant roster, upgrades and admission share replacement table");
+    PlayerResources stock{Economic{100}, {ResourceConsumption{true, 0, 0, 50}}};
+    f.training.resources = &stock;
+    stock.Stock()[0].amounts[0] = 6;
+    stock.Stock()[0].reserved = 3;
+    player.techs.SetTech(f.techs, 1, true);
+    def.obsolete_tech = -1;
+    Check(f.training.GetAvailableUpgrade(def) == 2 && q.CanTrain(scout, 0, false) && f.purchase.CanStart(request),
+          "existing reservations leave too little stock for replacement");
+    stock.Stock()[0].reserved = 2;
+    q.units_q8[scout] = 500;
+    q.unit_modifiers[scout].formation_discount_q8 = 1;
+    Check(!q.CanTrain(scout, 0, true) && !f.purchase.CanStart(request, true) && !f.purchase.CanStart(request) &&
+          q.CanTrain(scout, 1, true), "upgrade checks formation and stock even for previews, purchases and saved orders");
+    q.SetIgnoreStrategicResourceRequirements(true);
+    Check(!q.CanTrain(scout, 1, true), "waiver enables upgrade without stock");
+    q.SetIgnoreStrategicResourceRequirements(false);
+    q.entries = {{{ProductionKind::unit, scout}}};
+    ProgressUpdateParameters update;
+    update.amount_q8 = 12;
+    q.UpdateUnitProgress(*q.Front(), {}, update);
+    Check(q.GetCurrentProduction(ProductionKind::unit) == 2 && q.units_q8[2] == 512 &&
+          q.units_q8[scout] == -12 && stock.Stock()[0].amounts[0] == 2 && stock.Stock()[0].reserved == 2 &&
+          player.treasury.GetGoldBalance() == 256000 && f.gameplay.calls == 601,
+          "researched upgrade replaces the front, charges stock and transfers progress without drawing RNG");
+}
+
+void CheckTrainingSites() {
+    Fixture f;
+    auto& def = f.defs[scout];
+    auto& work = f.districts;
+    auto& q = f.queue;
+    const auto eligible = [&] { return q.CanTrain(scout, 0, false); };
+    def.prerequisite_district = 0;
+    Check(!eligible() && q.CanTrain(scout, 0, false, false, true), "preview skips required district");
+    f.first.plot = work.center;
+    work.districts = {&f.first, &f.second};
+    f.a.complete = false;
+    Check(!eligible(), "incomplete prerequisite");
+    f.a.complete = true;
+    f.a.pillaged = true;
+    def.build_charges = 1;
+    Check(!eligible(), "charges do not waive damage alone");
+    work.fallout_turns = [](int) { return 1; };
+    Check(eligible(), "charges bypass fallout even with damage");
+    def.build_charges = 0;
+    Check(!eligible(), "fallout blocks ordinary units");
+    f.a.pillaged = false;
+    work.fallout_turns = {};
+    work.occupied_by_enemy = [](int plot, bool include) { return include && plot == 502; };
+    Check(work.IsOccupiedByEnemy(0) && work.IsOccupiedByEnemy(&f.first) &&
+          !work.IsOccupiedByEnemy(1) && !work.IsOccupiedByEnemy(nullptr) && !work.IsOccupiedByEnemy(-1) &&
+          !eligible(), "owner district occupation query");
+    def.prerequisite_district = -1;
+    f.first.military_domain = -1;
+    Check(eligible(), "unoccupied military district");
+    work.occupied_by_enemy = [](int, bool) { return true; };
+    Check(!eligible(), "both sites occupied");
+    work.occupied_by_enemy = {};
+    f.a.pillaged = true;
+    Check(eligible(), "intact military district offsets damaged center");
+    f.b.pillaged = true;
+    Check(!eligible(), "both sites damaged");
+    f.a.pillaged = false;
+    def.domain = 0;
+    f.second.military_domain = 0;
+    Check(q.IsValidDomainForUnit(scout) && !eligible(), "inland damaged harbor cannot fall back to center");
+    f.training.sea_domain_valid = true;
+    Check(eligible(), "coastal center can train despite damaged harbor");
+    f.training.sea_domain_valid = false;
+    f.b.complete = false;
+    Check(!q.IsValidDomainForUnit(scout) && !q.IsValidDomainForUnit(-1) && !eligible(), "incomplete harbor");
+    def.domain = 2;
+    work.fallout_turns = [](int plot) { return plot == 502; };
+    Check(!eligible(), "no alternative to contaminated center");
+    f.training.train_when_contaminated = true;
+    Check(eligible(), "city center contamination parameter");
+}
+
+void CheckTrainingRestrictions() {
+    Fixture f;
+    auto& q = f.queue;
+    auto& def = f.defs[scout];
+    const auto preview = [&] { return q.CanTrain(scout, 0, false, false, true); };
+    const auto eligible = [&] { return q.CanTrain(scout, 0, false); };
+    def.hero_class = 1;
+    f.training.hero_can_train = [](Id type, bool preview) { return type == scout && preview; };
+    Check(!eligible() && preview(), "hero receives preview mode");
+    def.hero_class = -1;
+    def.enabled_by_religion = true;
+    const Id religions[]{0, 1, 2};
+    f.training.religions = religions;
+    f.training.enabled_by_religion = [](int r, int u) { return r > 0 && u == scout; };
+    Check(!preview(), "religious enablement requires majority");
+    f.city_religion.majority = 1;
+    Check(eligible(), "majority grants unit");
+    f.costs.gains_all_follower_beliefs = true;
+    f.city_religion.entries = {{1, 2}};
+    Check(!eligible(), "all enabling religions need followers");
+    f.city_religion.entries.push_back({2, 1});
+    f.city_religion.majority = -1;
+    Check(eligible(), "follower beliefs bypass majority");
+    def.religious_strength = 1;
+    Check(!preview(), "religious strength separately requires majority");
+    f.city_religion.majority = 2;
+    def.requires_inquisition = true;
+    Check(!preview(), "inquisition required");
+    f.costs.launched_inquisition = true;
+    Check(eligible(), "inquisition launched");
+
+    CityCitizens citizens;
+    plot_yield::CityState state{{0, 65536}, 502};
+    CityBuildQueue other;
+    CityYields local{f.city, citizens, q, f.plots, state}, remote{f.city, citizens, other, f.plots, state};
+    const CityYields* cities[]{&local, &remote};
+    f.stats.cities = cities;
+    q.entries = {{{ProductionKind::unit, scout}}};
+    def.trader = true;
+    trade::Player trade;
+    f.costs.trade = &trade;
+    Check(!eligible() && preview(), "trader capacity only in execution");
+    trade.capacity = 1;
+    Check(eligible(), "current production excludes own queue");
+    other.entries = q.entries;
+    Check(!eligible(), "second queue counted");
+    other.entries.clear();
+    f.costs.free_cities = true;
+    Check(!eligible(), "Free Cities cannot train traders");
+    def.trader = false;
+    PlayerEspionage spies{0};
+    f.costs.espionage = &spies;
+    f.costs.spy_capacity = 1;
+    def.spy = true;
+    Check(f.costs.GetSpyCapacity() == 1 && eligible(), "spy capacity");
+    spies.off_map.emplace_back();
+    Check(!preview(), "off-map spies also limit preview");
+    spies.off_map.clear();
+    auto* unit = f.Create();
+    Check(!preview(), "newly trained spy is counted immediately");
+    unit->levied = true;
+    Check(eligible(), "levied units excluded from spy capacity");
+}
+
 void CheckSpecialUnits() {
     Fixture f;
     ObjectPairing pairing;
@@ -402,7 +584,12 @@ void CheckSpecialUnits() {
     pairing.report = [&](Hash, NotificationTarget, NotificationTarget unit) {
         Check(!f.player.units.at(unit.id).operations.location.IsValid(), "pair before placement");
     };
+    f.first.plot = 502;
+    f.districts.districts = {&f.first};
+    f.defs[1].prerequisite_district = 0;
+    Check(f.queue.CanTrain(1, 0, false), "free aircraft slot");
     auto* aircraft = f.Create(1);
+    Check(!f.queue.CanTrain(1, 0, false), "paired aircraft fills last slot");
     Check(pairing.GetParent({0, 1, aircraft->id}) == airport.key, "air district child");
     airport.air_slots = 0;
     f.Create(1);
@@ -420,10 +607,31 @@ void CheckSpecialUnits() {
     f.live.home_subscription = [&](StartingUnit& unit, bool subscribe) {
         events.push_back(subscribe ? unit.home_building : -unit.home_building);
     };
+    CityBuildings owned;
+    owned.entries.resize(9);
+    identity::CulturalIdentity identity{f.city, 0, center};
+    relics::Buildings works{identity, owned};
+    works.works.push_back({7, {{1, 2}}});
+    f.training.great_works = &works;
+    Check(!f.queue.CanTrain(2, 0, false, false, true), "building required even for preview");
+    owned.entries[7].location = 502;
+    Check(owned.GetNumUnitsSupported(7) == -1 && f.queue.CanTrain(2, 0, false), "unlimited support ignores slots");
+    owned.entries[7].units_supported = 1;
+    Check(!f.queue.CanTrain(2, 0, false), "full artifact slots");
+    owned.entries[8].location = 502;
+    Check(f.queue.CanTrain(2, 0, false), "any alternative prerequisite suffices");
+    owned.entries[8].pillaged = true;
+    Check(!f.queue.CanTrain(2, 0, false), "pillaged alternative ignored");
+    works.works[0].slots[0].work = -1;
+    Check(f.queue.CanTrain(2, 0, false), "artifact slot now free");
     auto* dig = f.Create(2);
+    Check(f.training.GetNumUnitsFromCity(2, 65536) == 1 && !f.training.GetNumUnitsFromCity(1, 65536) &&
+          !f.queue.CanTrain(2, 0, false), "support limit follows same type in this city");
     Check(dig->home_city == 65536 && dig->home_building == 7 && dig->citizen_name == 0 &&
           f.gameplay.calls == 602 && f.player.name_counts.front() == 1, "first resolved building, name draw");
     CityTraining::SetHomeCityID(*dig, 37);
+    Check(f.training.GetNumUnitsFromCity(2, 37) == 1 && f.queue.CanTrain(2, 0, false),
+          "support released when home city changes");
     f.live.SetHomeBuilding(*dig, 8);
     f.live.SetHomeCityCallback(*dig);
     Check(dig->home_city == 37 && events == std::vector<Id>{-7, 7, -8, 8, -8, 8},
@@ -459,6 +667,9 @@ int main() {
         CheckDomains();
         CheckReligion();
         CheckFormationAndCost();
+        CheckLiveEligibility();
+        CheckTrainingSites();
+        CheckTrainingRestrictions();
         CheckSpecialUnits();
         CheckDistrictGrant();
     } catch (const std::exception& e) {

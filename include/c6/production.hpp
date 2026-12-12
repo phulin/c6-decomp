@@ -123,11 +123,13 @@ struct CityBuilding {
     std::int16_t location = -1;
     std::int16_t era_created = -1;
     bool pillaged = false;
+    std::int16_t units_supported = -1;
 };
 
 struct CityBuildings {
     std::vector<CityBuilding> entries;  // One per building definition.
 
+    [[nodiscard]] std::int32_t GetNumUnitsSupported(std::int32_t index) const;
     [[nodiscard]] std::int32_t GetBuildingLocation(std::int32_t index) const noexcept;
     void SetBuildingLocation(std::int32_t index, std::int32_t plot) noexcept;
     void RemoveBuilding(std::int32_t index, const std::function<void(std::int32_t)>& remove = {});
@@ -154,6 +156,20 @@ struct BuildingStartCost {
     std::int32_t amount;
 };
 
+namespace relics { struct Buildings; }
+namespace trade { struct Player; }
+namespace religion { struct CityReligion; }
+struct PlayerEspionage;
+
+// Resolved civilization and leader definitions. Leader traits are grouped
+// in inheritance order, starting with the configured leader.
+struct TrainingTraits {
+    std::uint32_t level;
+    bool can_found_cities = true;
+    std::span<const std::int32_t> civilization{};
+    std::vector<std::vector<std::int32_t>> leaders{};
+};
+
 struct TrainingDefinition {
     std::string type{};
     std::int32_t cost = 0; // Unadjusted definition cost for completion yields.
@@ -170,6 +186,16 @@ struct TrainingDefinition {
     bool stackable = false, tracks_religion = false, move_after_purchase = false;
     std::int32_t model = -1, parameter = 0;
     std::span<const std::int32_t> prerequisite_buildings{}; // -1 for a missing reference
+    std::int32_t mandatory_obsolete_tech = -1, mandatory_obsolete_civic = -1;
+    std::int32_t obsolete_tech = -1, obsolete_civic = -1;
+    std::span<const std::int32_t> replaced_by{}, replaces{};
+    std::int32_t trait = -1;
+    bool can_train = true, found_city = false, allow_barbarians = false;
+    std::map<std::uint32_t, bool> properties{};
+    bool can_form_military_formation = true, use_max_melee_trained_strength = false;
+    std::int32_t ranged = 0, bombard = 0, build_charges = 0, prerequisite_district = -1;
+    bool enabled_by_religion = false, requires_inquisition = false, spy = false, trader = false;
+    std::int32_t religious_strength = 0, hero_class = -1;
 };
 
 struct PlayerUnitProduction {
@@ -178,10 +204,24 @@ struct PlayerUnitProduction {
         std::int32_t extra_copies = 0;
         std::int32_t resource_cost = 0;
         std::int32_t cost = 0; // Current player cost, before city and formation modifiers.
+        bool build_disabled = false;
     };
     std::vector<Entry> entries{};
     PurchaseYield banned = PurchaseYield::none, favored = PurchaseYield::none;
     std::int32_t favored_modifier_q8 = 0;
+    std::vector<std::int32_t> free_passes{}, build_units{}; // Standalone table without a grants roster.
+    std::array<std::int32_t, 4> unlock_civics{-1, -1, -1, -1}, unlock_techs{-1, -1, -1, -1};
+    bool gains_all_follower_beliefs = false, launched_inquisition = false, free_cities = false;
+    std::int32_t spy_capacity = 0;
+    const PlayerEspionage* espionage = nullptr;
+    const trade::Player* trade = nullptr;
+    [[nodiscard]] bool FindFreePass(std::int32_t index) const;
+    [[nodiscard]] bool IsBuildDisabled(std::int32_t index) const;
+    [[nodiscard]] std::int32_t GetCorpsArmyUnlockCivic(bool land, bool corps) const;
+    [[nodiscard]] std::int32_t GetCorpsArmyUnlockTech(bool land, bool corps) const;
+    void SetCorpsArmyUnlockCivic(bool land, bool corps, std::int32_t civic);
+    void SetCorpsArmyUnlockTech(bool land, bool corps, std::int32_t tech);
+    [[nodiscard]] std::int32_t GetSpyCapacity() const;
     [[nodiscard]] PurchaseYield GetBannedProductionYield() const noexcept;
     [[nodiscard]] PurchaseYield GetFavoredProductionYield() const noexcept;
     [[nodiscard]] std::int32_t GetFavoredProductionYieldModifier() const noexcept;
@@ -204,6 +244,15 @@ enum class UnitProductionEvent : std::uint32_t {
     front = 0x2842ce14, progress = 0x4d2a6519, finished = 0x3182bc8e
 };
 
+// Instance-only queries for forming a corps or army in the field.
+// BuildQueue passes no unit and checks its own definition separately.
+struct FormationUnit {
+    std::int32_t type, domain, formation;
+    bool combat;
+    std::int32_t air_slots;
+    bool can_move, levied;
+};
+
 struct CityTraining;
 struct DistrictProduction;
 
@@ -220,7 +269,7 @@ struct UnitTraining {
     std::function<bool(std::int32_t technology)> has_tech{};
     std::function<bool(std::int32_t civic)> has_civic{};
     std::function<std::int32_t(std::int32_t unit)> build_unit{};
-    // Remaining player, domain, obsolescence, building and world checks.
+    // Additional external restrictions on execution and queue revalidation.
     std::function<bool(std::int32_t unit, std::int32_t formation, bool queued)> requirements{};
     // Resolve cost and hash if a unit update exposes a different front.
     std::function<ProductionRules(const BuildQueueNode&)> rules_for{};
@@ -240,6 +289,21 @@ struct UnitTraining {
 
     // A live binding replaces create_unit and also handles purchase occupancy and movement.
     CityTraining* creation = nullptr;
+    const CityBuildings* buildings = nullptr;
+    const relics::Buildings* great_works = nullptr;
+    const religion::CityReligion* city_religion = nullptr;
+    std::span<const std::int32_t> religions{};
+    std::function<bool(std::int32_t religion, std::int32_t unit)> enabled_by_religion{};
+    std::function<bool(std::int32_t unit, bool preview)> hero_can_train{};
+    bool sea_domain_valid = false, train_when_contaminated = false;
+    bool corps_command = true, army_command = true;
+    void SetCanEverTrain(const TrainingTraits&) const;
+    [[nodiscard]] bool CanEverTrain(std::int32_t index) const;
+    [[nodiscard]] bool IsUnitObsolete(std::int32_t index) const;
+    [[nodiscard]] std::int32_t HasAvailableReplacementForUnit(std::int32_t index) const;
+    [[nodiscard]] bool CanFormMilitaryFormation(std::int32_t domain, std::int32_t formation,
+        const FormationUnit* unit = nullptr) const;
+    [[nodiscard]] std::int32_t GetNumUnitsFromCity(std::int32_t type, std::uint32_t home_city) const;
     [[nodiscard]] std::optional<std::uint32_t> CreateAtCity(std::int32_t unit, std::int32_t formation,
         const DistrictProduction* districts, bool use_replacement = false) const;
 
@@ -464,6 +528,8 @@ struct DistrictProduction {
     [[nodiscard]] bool HasDistrictOfMilitaryDomain(std::int32_t domain) const;
     [[nodiscard]] bool IsPillaged(const DistrictWork* district) const noexcept;
     [[nodiscard]] bool AreAllPillaged(std::int32_t index) const;
+    [[nodiscard]] bool IsOccupiedByEnemy(std::int32_t index) const;
+    [[nodiscard]] bool IsOccupiedByEnemy(const DistrictWork* district) const;
     [[nodiscard]] bool IsContaminated(std::int32_t index) const;
     [[nodiscard]] bool IsContaminated(const DistrictWork* district) const;
     [[nodiscard]] DistrictWork* GetDistrict(std::int32_t type, bool replacements = false) const;
@@ -594,7 +660,7 @@ struct QueueEffects {
     ProjectProduction* projects = nullptr;
     const BuildingProduction* buildings = nullptr;
     std::function<void(std::int32_t index)> report_inserted{}; // 0xd3a03c77 with index
-    // Preview-only eligibility for unit and project definitions.
+    // Preview-only eligibility for project definitions.
     std::function<bool(const BuildQueueNode&)> preview{};
     std::function<ProductionRules(const BuildQueueNode&)> rules_for{};
     const PillageEffects* pillage = nullptr;
@@ -666,8 +732,10 @@ struct CityBuildQueue {
     [[nodiscard]] std::int32_t GetUnitCorpsProductionCost(std::int32_t index) const;
     [[nodiscard]] std::int32_t GetUnitArmyProductionCost(std::int32_t index) const;
     [[nodiscard]] std::int32_t GetUnitProductionCost(std::int32_t index, std::int32_t formation) const;
+    [[nodiscard]] std::int32_t GetCorpsArmiesProductionDiscount(std::int32_t index) const;
+    [[nodiscard]] bool IsValidDomainForUnit(std::int32_t index) const;
     [[nodiscard]] bool CanTrain(std::int32_t index, std::int32_t formation, bool queued,
-        bool skip_stock_check = false) const;
+        bool skip_stock_check = false, bool preview = false, bool ignore_prerequisites = false) const;
     bool OnNewFrontUnit();
     void RemoveReservedResources(const BuildQueueNode* node);
     bool AddOrder(const BuildRequest&);

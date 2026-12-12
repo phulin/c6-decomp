@@ -424,10 +424,10 @@ bool CityPurchase::CanStart(const PurchaseRequest& request, bool preview,
     const auto index = node.item.index;
     switch (node.item.kind) {
     case Kind::unit: {
-        if (preview) return queue.effects.preview && queue.effects.preview(node);
         // CanTrain's final argument suppresses its normal stock test. The
         // purchase-specific test below applies even with saved progress.
-        if (!queue.CanTrain(index, node.formation, false, true)) return false;
+        if (!queue.CanTrain(index, node.formation, false, true, preview)) return false;
+        if (preview) return true;
         bool allowed = CanPlaceUnit(index);
         const auto& training = *queue.effects.units;
         const auto& def = training.definitions[index];

@@ -261,7 +261,9 @@ void CheckDispatch() {
     stale.SetPlot({1, 2});
     stale.SetUnit(2, 1, 0, Yield::faith);
     Check(!stale.plot && stale.parameters->item.index == 2, "unit replaces plot request");
-    f.queue.effects.preview = [](const auto& node) { return node.formation == 1; };
+    f.units.entries[0].build_disabled = true;
+    Check(!manager.CanStart(faith_unit, true), "purchase preview checks player training restrictions");
+    f.units.entries[0].build_disabled = false;
     Check(!manager.CanStart(gold_unit) && manager.CanStart(faith_unit, true), "inactive only previews");
     player.active = true;
     turns.phases[0].segment->strategic = false;
@@ -289,13 +291,20 @@ void CheckUnits() {
     auto& def = f.unit_defs[0];
     def.strategic_resource = 0;
     def.resource_cost = 3;
+    def.combat = 1;
+    def.domain = 2;
+    f.queue.unit_modifiers[0].formation_discount_q8 = 1;
     f.units.entries[0].resource_cost = 3;
     f.stock.Stock()[0].amounts[0] = 7;
     f.stock.Stock()[0].reserved = 2;
     Check(!f.queue.CanTrain(0, 1, false) && f.queue.CanTrain(0, 1, false, true),
           "purchase defers stock validation to command");
     f.queue.units_q8[0] = 1;
-    f.queue.effects.preview = [](const auto&) { return true; };
+    def.obsolete_tech = 2;
+    f.training.has_tech = [](int id) { return id == 2; };
+    Check(!p.CanStart(faith_unit, true) && !p.CanStart(gold_unit) && f.signals.events.empty(),
+          "obsolete unit rejected even in purchase preview");
+    def.obsolete_tech = -1;
     Check(!p.CanStart(faith_unit) && p.CanStart(faith_unit, true), "saved progress still needs unreserved stock");
     f.stock.Stock()[0].amounts[0] = 8;
     f.units.banned = Yield::production;
