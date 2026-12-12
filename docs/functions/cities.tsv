@@ -150,10 +150,8 @@ rva	implementation	test	status	limits
 0x2871d60	c6::OuterDefenseRepair::GetHighestOuterDefenseDamage	tests/production.cpp CheckProjectRepair	implemented	Resolved live district list and TurnDistrict damage storage.
 0x2871ef0	c6::OuterDefenseRepair::ApplyOuterDefenseHealing	tests/production.cpp CheckProjectRepair	implemented	Resolved live district list and TurnDistrict damage storage.
 0x2874ab0	c6::CityGrowth::GetLoyaltyLevel	tests/growth.cpp CheckGrowthModifiers	implemented	Stock loyalty levels and supplied Q8 loyalty.
-0x28852f0	c6::DistrictProduction::GetDistrict	tests/production.cpp CheckProductionCosts	partial	Exact district type only. Replacement mode omitted.
 0x2885980	c6::DistrictProduction::IsPillaged	tests/purchase.cpp CheckDistricts	implemented	District flag shared with plot yields.
 0x2885990	c6::DistrictProduction::AreAllPillaged	tests/production.cpp CheckProjectEligibility	implemented	District list resolved for the owning city.
-0x2885c00	c6::CityBuildQueue::RepairDistrict	tests/production.cpp CheckDistrictRepair	partial	Production repair branch only. No pillage or transfer branch.
 0x2885f70	c6::DistrictProduction::IsContaminated	tests/production.cpp CheckProjectEligibility	implemented	Resolved city districts.
 0x2886000	c6::DistrictProduction::IsContaminated	tests/production.cpp CheckProjectEligibility	implemented	Resolved fallout turns or contamination flag.
 0x288a2b0	c6::CityGrowth::DoCityGrowth	tests/growth.cpp CheckCityGrowth	partial	Applies adjusted food. Omits subsequent city notification checks.

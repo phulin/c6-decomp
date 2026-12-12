@@ -2,6 +2,7 @@
 
 #include "c6/attribute.hpp"
 #include "c6/estimates.hpp"
+#include "c6/geometry.hpp"
 #include "c6/growth.hpp"
 #include "c6/stockpile.hpp"
 
@@ -54,6 +55,7 @@ struct BuildRequest {
 };
 
 struct CityBuildQueue;
+struct PillageEffects;
 class Processor;
 
 struct CityBuildOperation {
@@ -130,6 +132,8 @@ struct CityBuildings {
     void RemoveBuilding(std::int32_t index, const std::function<void(std::int32_t)>& remove = {});
     [[nodiscard]] bool HasBuilding(std::int32_t index) const noexcept;
     [[nodiscard]] bool IsPillaged(std::int32_t index) const noexcept;
+    void SetPillaged(std::int32_t index, bool value, bool force, std::int32_t player,
+        CityBuildQueue& queue, std::int32_t cost);
     [[nodiscard]] std::int32_t GetNumBuildingsAtLocation(std::int32_t plot) const noexcept;
     [[nodiscard]] std::int32_t GetEraCreated(std::int32_t index) const;
     void SetEraCreatedToGameEra(std::int32_t index, std::int32_t game_era);
@@ -363,6 +367,7 @@ struct PlayerDistrictProduction {
     std::span<const std::int32_t> build_districts{};
     std::function<bool(std::int32_t)> has_tech{}, has_civic{}, modified_tech{}, modified_civic{}, banned{};
     [[nodiscard]] bool CanEverZone(std::int32_t index) const;
+    [[nodiscard]] std::int32_t GetDistrictIndex(std::int32_t type) const;
     [[nodiscard]] bool HaveTechToZone(std::int32_t index, std::int32_t* missing = nullptr) const;
     [[nodiscard]] bool HaveCivicToZone(std::int32_t index, std::int32_t* missing = nullptr) const;
     [[nodiscard]] bool HaveTechAndCivicToZone(std::int32_t index) const;
@@ -382,6 +387,11 @@ struct DistrictWork {
     [[nodiscard]] std::int32_t GetMilitaryDomain(const ZoningDefinition* definition) const;
     [[nodiscard]] std::int32_t GetCost() const noexcept;
     void SetCost(std::int32_t amount) noexcept;
+    [[nodiscard]] std::int32_t GetType() const noexcept;
+    [[nodiscard]] PlotCoord GetLocation(const Map& map) const;
+    [[nodiscard]] const Map::Plot* GetPlot(const Map& map) const;
+    [[nodiscard]] bool IsPillaged() const noexcept;
+    void SetPillaged(bool value) noexcept;
 };
 
 enum class DistrictEvent : std::uint32_t {
@@ -397,10 +407,11 @@ struct DistrictPlacement {
 };
 
 struct DistrictProduction {
+    static constexpr std::int32_t default_repair_percent = 25;
     PlayerDistrictProduction& player;
     plot_yield::Rules& world;
     std::vector<DistrictWork*> districts; // Resolved city order. The map owns the records.
-    std::int32_t center = -1, repair_percent = 0;
+    std::int32_t center = -1, repair_percent = default_repair_percent;
     std::vector<std::int32_t> feature_multipliers_q8{};
     std::int32_t river_q8 = 256, adjacent_city_river_q8 = 256;
     std::function<bool(std::int32_t direction)> river_crossing{};
@@ -433,7 +444,12 @@ struct DistrictProduction {
     [[nodiscard]] bool AreAllPillaged(std::int32_t index) const;
     [[nodiscard]] bool IsContaminated(std::int32_t index) const;
     [[nodiscard]] bool IsContaminated(const DistrictWork* district) const;
-    [[nodiscard]] DistrictWork* GetDistrict(std::int32_t index) const;
+    [[nodiscard]] DistrictWork* GetDistrict(std::int32_t type, bool replacements = false) const;
+    [[nodiscard]] DistrictWork* EditDistrictAt(PlotCoord location) const;
+    void SetPillaged(std::int32_t type, PlotCoord location, bool value, std::int32_t actor,
+        std::int32_t transfer, CityBuildQueue& queue);
+    void SetPillaged(DistrictWork* district, bool value, std::int32_t actor,
+        std::int32_t transfer, CityBuildQueue& queue);
 };
 
 struct ProjectConversion {
@@ -559,6 +575,7 @@ struct QueueEffects {
     // Preview-only eligibility for unit and project definitions.
     std::function<bool(const BuildQueueNode&)> preview{};
     std::function<ProductionRules(const BuildQueueNode&)> rules_for{};
+    const PillageEffects* pillage = nullptr;
 };
 
 struct CityBuildQueue {
@@ -595,6 +612,7 @@ struct CityBuildQueue {
     [[nodiscard]] std::int32_t GetDistrictProductionMultiplier(std::int32_t index) const;
     void SetDistrictPercentComplete(std::int32_t index, std::int32_t percent);
     void RemoveDistrictProgress(const DistrictWork* district);
+    [[nodiscard]] std::int32_t PillageRepairPercent() const;
     std::int32_t OnDistrictPillagedStateChanged(const DistrictWork* district);
     [[nodiscard]] bool CanZone(std::int32_t index, std::int32_t plot, bool preview = false) const;
     [[nodiscard]] bool CanZoneFront(std::int32_t index, std::int32_t plot) const;

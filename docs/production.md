@@ -207,11 +207,10 @@ the following sequence.
    The status preserves progress before clearing, including excess Q8. Meeting
    cost pops the front and sets the previous hash. The model uses the progress
    vector extent for the definition lookup.
-2. Pillaged buildings take the repair branch. On an ordinary existing plot
-   the local effects of `SetPillaged` at `0x2864ba0` clear the flag and set
-   progress to 100 percent at `0x2864dbd`. Repair clears the construction plot
-   and updates the era without granting creation bonuses or changing the count.
-   Bridge effects, notifications, signals and appeal changes are omitted.
+2. Pillaged buildings call [SetPillaged](pillage.md) at `0x2864ba0`.
+   On an existing plot this clears the flag and sets progress to 100 percent
+   at `0x2864dbd`. Repair then clears the construction plot and updates the era
+   without granting creation bonuses or changing the count.
 3. Otherwise plot −1 skips creation. `PostCreateBuilding` at `0x2859570`
    falls back to the stored plot for an invalid direct argument. For ordinary
    buildings the loop at `0x2859744` grants positive completion percentages
@@ -369,8 +368,8 @@ the previous front's remaining cost.
   acts only on the zoned plot. Another pillaged instance of the same type
   inherits zoning and progress at 100 minus the repair percentage. Otherwise
   both clear. Repair restores canal access, removes fallout and signals
-  before the order is removed. The general pillage and transfer paths
-  remain open.
+  before the order is removed. See [district pillage](pillage.md) for
+  transfer handling and the other effects of the shared setter.
 * On creation, `PostCreateDistrict` at `0x2859b00` sets the live completion
   flag, invokes supplied completion effects and removes progress. Canal,
   culture bomb, capital move, appeal, player cost recomputation and starting

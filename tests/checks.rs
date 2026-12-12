@@ -40,6 +40,7 @@ cpp_checks!(relations);
 cpp_checks!(monopolies);
 cpp_checks!(plot_yield);
 cpp_checks!(city_yield);
+cpp_checks!(pillage);
 cpp_checks!(district_adjacency);
 cpp_checks!(stockpile);
 cpp_checks!(power);

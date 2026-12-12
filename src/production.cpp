@@ -268,11 +268,8 @@ bool Valid(const Collection& collection, std::int32_t index) {
 }
 
 DistrictWork* DistrictAt(const DistrictProduction& work, std::int32_t plot) {
-    if (!work.world.map.GetPlot(plot)) return nullptr;
-    for (auto* district : work.districts) {
-        if (district && district->plot == plot) return district;
-    }
-    return nullptr;
+    const auto* tile = work.world.map.GetPlot(plot);
+    return tile ? work.EditDistrictAt(tile->location) : nullptr;
 }
 
 ProductionRules DistrictModifiers(const CityBuildQueue& queue, std::int32_t index, ProductionRules rules) {
@@ -383,19 +380,9 @@ void DistrictWork::SetCost(std::int32_t amount) noexcept {
     cost = amount;
 }
 
-// Partial. Exact definition index only, as used in build cost and repair queries.
-// Linux XP2 RVA 0x28852f0
-DistrictWork* DistrictProduction::GetDistrict(std::int32_t index) const {
-    if (index == -1) return nullptr;
-    for (auto* district : districts) {
-        if (!district || district->state.type == index) return district;
-    }
-    return nullptr;
-}
-
 // Linux XP2 RVA 0x2885980
 bool DistrictProduction::IsPillaged(const DistrictWork* district) const noexcept {
-    return district && district->state.pillaged;
+    return district && district->IsPillaged();
 }
 
 // Linux XP2 RVA 0x2885990
@@ -520,7 +507,7 @@ void CityBuildQueue::RemoveDistrictProgress(const DistrictWork* district) {
     auto& work = *effects.districts;
     for (const auto* other : work.districts) {
         if (other && other != district && other->state.type == index && other->state.pillaged) {
-            SetDistrictPercentComplete(index, Subtract(100, work.repair_percent));
+            SetDistrictPercentComplete(index, Subtract(100, PillageRepairPercent()));
             SetZoningPlot(index, other->plot);
             return;
         }
@@ -532,12 +519,12 @@ void CityBuildQueue::RemoveDistrictProgress(const DistrictWork* district) {
 // Linux XP2 RVA 0x285cd70
 std::int32_t CityBuildQueue::OnDistrictPillagedStateChanged(const DistrictWork* district) {
     if (!district) return 0;
-    if (!district->state.pillaged) {
+    if (!district->IsPillaged()) {
         RemoveDistrictProgress(district);
         return 100;
     }
     const auto index = district->state.type;
-    const auto percent = Subtract(100, effects.districts->repair_percent);
+    const auto percent = Subtract(100, PillageRepairPercent());
     if (GetZoningPlot(index) == -1) {
         SetDistrictPercentComplete(index, percent);
         SetZoningPlot(index, district->plot);
@@ -917,20 +904,8 @@ bool CityBuildQueue::PostCreateDistrict(std::int32_t index, std::int32_t plot, b
     return true;
 }
 
-// Partial. Repair branch only, for an ordinary production completion.
-// Linux XP2 RVA 0x2885c00
 void CityBuildQueue::RepairDistrict(DistrictWork& district) {
-    auto& work = *effects.districts;
-    district.state.pillaged = false;
-    if (district.combat) district.combat->pillaged = false;
-    const auto percent = OnDistrictPillagedStateChanged(&district);
-    const auto index = district.state.type;
-    if (work.player.definitions[index].canal && work.enable_canal) work.enable_canal(district.plot);
-    if (district.combat) district.combat->contaminated = false;
-    if (work.remove_fallout) work.remove_fallout(district.plot);
-    if (work.repaired) work.repaired(district);
-    if (work.report) work.report(DistrictEvent::repair, index, district.plot, percent);
-    if (work.update_appeal) work.update_appeal(district.plot);
+    effects.districts->SetPillaged(&district, false, -1, -1, *this);
 }
 
 // Linux XP2 RVA 0x2859020
@@ -2432,10 +2407,7 @@ bool CityBuildQueue::CheckIfBuildingFinished(const ProductionRules& rules, Build
     if (completion) {
         auto& buildings = completion->buildings;
         if (buildings.IsPillaged(index)) {
-            if (buildings.HasBuilding(index)) {
-                buildings.entries[index].pillaged = false;
-                SetBuildingPercentComplete(index, rules.cost, 100);
-            }
+            buildings.SetPillaged(index, false, false, -1, *this, rules.cost);
             SetConstructionPlot(index, -1);
             buildings.SetEraCreatedToGameEra(index, completion->game_era);
         } else if (const auto plot = GetConstructionPlot(index); plot != -1) {
