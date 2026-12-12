@@ -8,9 +8,15 @@ Build a fresh, standalone C++20 simulator by reconstructing the simulation-relev
 
 ## Where to resume
 
-1. Use the function inventory to choose coherent groups of related gameplay functions. Start with the existing Linux research under `/home/phulin/c6-re`. Supplement gaps with the matching executable and annotated project.
+1. Choose related gameplay functions from the [inventory](docs/inventory.md) and [local worklist](target/inventory/worklist.tsv). The 981 confirmed XP2 entries and 9,185 candidates include partially reconstructed functions. Check the existing code and Linux research under `/home/phulin/c6-re` first. Supplement gaps with the matching executable and annotated project.
 2. Connect the sequential hotseat scheduler to gameplay one dependency at a time. The current six-round fixture checks the observed handoffs with external decisions. Integrate player and world work, queued messages and the effects on gameplay state and RNG. Preserve a clear boundary between injected inputs and simulated state.
-3. Connect production completion to the city's actual yields and population callbacks. The two-step Granary test in `tests/game.cpp` still supplies the building and citizen yield changes. Keep unsupported commands explicit and preserve rejected cases as regressions.
+3. Connect production completion to the city's actual yields and population callbacks. The two-step Granary test in `tests/game.cpp` still supplies plot food, worker choices and production rates. Keep unsupported commands explicit and preserve rejected cases as regressions.
+
+## Decompile one native function at a time
+
+Give each agent a coherent area and specific Linux XP2 functions. For each original function, follow its control flow and side effects, implement a corresponding C++ function and write direct unit tests. Preserve the call boundaries when a callee is still missing. Identify any skipped branches or injected behavior explicitly.
+
+Put a comment with the original function's module-relative address immediately above **every reconstructed C++ function definition**, including inline definitions and overloads. Use the form `// Linux XP2 RVA 0x2ba0b60` with the actual address from the pinned `libGameCore_XP2.so`. Leave local helpers without invented addresses. Mark incomplete reconstructions as partial and describe the missing behavior. Report progress by distinct native address and separate partial implementations.
 
 ## What works
 
@@ -19,15 +25,24 @@ The production build is C++ only. CMake builds a static library and a line-orien
 | Files under include/c6, src and tests | Scope and evidence |
 |---|---|
 | random | Random and ScopedRandom, counters, lock behavior, seed-only equality, copy vs assignment, normal 18-byte serialization. Live native comparisons cover Random operations and the normal wire format. ScopedRandom has direct tests. Legacy vectors are rejected. |
-| geometry | PlotCoord, Hexspace, distance and adjacency overloads. Live checks on 44×26 and 84×54 horizontal cylinders. Native edge cases exposed 103 incorrect results in the first version. Commit 094b184 corrected the subtraction order and added regression tests. |
-| combat | DamageParameters and CalculateDamage with average or synchronized draws. Tested against captured native results including RNG state. Assumes global extra damage 12 and the Linux x86-64 glibc math profile. Strength calculation, combat legality and applying damage are missing. |
-| [growth](docs/growth.md) | City owns population and food in signed Q8 units. DoCityGrowth applies resolved food, housing, amenities, loyalty and modifiers. AddGrowth takes a modified delta. Population 1–1000 is an implementation limit. Full population callbacks are missing. |
+| [geometry](docs/geometry.md) | Live distance and adjacency checks on 44×26 and 84×54 horizontal cylinders. Commit 094b184 corrected the subtraction order for 103 edge cases. Dense plot lookup, directions, neighbors and ring traversal have direct unit tests. |
+| [combat](docs/combat.md) | Non-air melee strength, damage and retaliation, health changes, death requests and healing. Damage checks include recorded RNG states. Tests for the full exchange and health effects use synthetic inputs. Attack legality and destruction remain external. |
+| [growth](docs/growth.md) | City owns population and food in signed Q8 units. Housing and amenities include checks against the Granary and Tobacco fixtures. DoCityGrowth applies resolved food, housing, amenities, loyalty and modifiers. Population 1–1000 is an implementation limit. Full population callbacks are missing. |
+| [luxury](docs/luxury.md) | Resource access, era happiness and amenity assignments across owned cities. Selected assignments and amenity totals match the Cotton and Plantation fixtures. Event reporting remains external. |
 | [turn](docs/turn.md) | Processor handles sequential hotseat activation and round boundaries. TurnEffects supplies world, policy, notification and diplomacy work. |
+| [blocking](docs/blocking.md) | Per-player notifications and end-turn blocker selection. The caller supplies decision inputs and connects the manager to TurnEffects. |
+| [victory](docs/victory.md) | Victory registration, saved progress, callbacks and stock player defeat checks. General requirement evaluation, global time defeat and elimination remain external. |
 | [movement](docs/movement.md) | Directed movement costs, formation and unit movement accounting. Requires resolved plot, movement and zone of control inputs. Pathfinding and Move To execution remain open. |
+| [skip_turn](docs/skip_turn.md) | Skip Turn validation, queue replacement, activation and path clearing. Covers empty queues and single Skip Turn or Move To nodes without pending movement completion. |
+| [fortify](docs/fortify.md) | Fortify eligibility, shared fortification counter and transition to Sentry. The caller manages the queue and scheduling. |
 | [research](docs/research.md) | Technology eligibility, costs, queues, progress, overflow and Eureka grants with explicit gameplay RNG. Supply the initialized graph and final yield. |
+| [civics](docs/civics.md) | Civic eligibility, costs, queues, culture progress, overflow, inspirations and random grants. Supply the civic graph, final culture yield and age transitions. |
+| [policies](docs/policies.md) | Government changes, policy eligibility and slot assignment. Archived checks cover selected Chiefdom, Autocracy and Enlightenment fields. Subscribers and anarchy expiration remain external. |
+| [influence](docs/influence.md) | Influence accrual, government changes and envoy awards. Archived checks cover 24 rounds and a government transition. |
 | [production](docs/production.md) | CityBuildQueue handles progress, estimates, modifiers, overflow and salvage for validated orders. Entity creation and other completion callbacks remain open. |
 | calendar | Standard calendar and speed, Ancient start. Live checks include all schedule transitions, inverse queries and extrapolation. |
 | [treasury](docs/treasury.md) | Tax collection, deal payments, maintenance, siphon losses and bankruptcy. Disbanding units requires a callback. |
+| [stockpile](docs/stockpile.md) | Strategic resource extraction, building maintenance, reservations and caps. The Iron Mine test matches the next round's two Iron. Unit upkeep and power conversion remain open. |
 | game | External commands, three independently seeded Random objects, sorted city IDs, versioned snapshots, replay and rejection checks. This is a partial driver. Setup and snapshots are local conventions. It cannot run a match. |
 
 A smoke example after building is available through the CLI.
