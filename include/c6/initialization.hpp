@@ -90,6 +90,7 @@ struct MapParameters {
 struct Player {
     bool initialized = false, ever_alive = false;
     Id difficulty = -1, era = -1;
+    Id game_era = -1; // World era at the end of the last Player::Eras activation.
     PlotCoord location = invalid;
     std::vector<Id> city_order;
     // External starting objects. The host resolves Units::Find(UNIT_SETTLER).

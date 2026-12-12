@@ -1,0 +1,56 @@
+rva	implementation	test	status	limits
+0x2036940	c6::eras::PlayerEras::GetGameEra	tests/eras.cpp TestPlayer	implemented	Initializer owns the player era fields
+0x20de3f0	c6::eras::GameEras::GetCurrentEra	tests/eras.cpp TestTiming	implemented	Shared with Great People
+0x21d5c00	c6::eras::GameEras::GetThresholdShiftFromGovernment	tests/eras.cpp TestShifts	implemented	Always returns zero in this build
+0x24235f0	c6::eras::PlayerEras::GetEra	tests/eras.cpp TestPlayer	implemented	Initializer owns the player era fields
+0x26adc20	c6::eras::GameEras::GetFirstEra	tests/eras.cpp TestPlayer	implemented	Dense era definitions in collection order
+0x274c3c0	c6::eras::GameEras::GetCurrentEraStartTurn	tests/eras.cpp TestTiming	implemented	Initialized era and game contexts
+0x2994540	c6::eras::PlayerChoices::PlayerChoices	tests/eras.cpp TestChoices	implemented	Fresh choice vectors
+0x2994590	c6::eras::PlayerChoices::Reset	tests/eras.cpp TestChoices	implemented	Fresh choice vectors
+0x29946a0	c6::eras::PlayerThresholds::PlayerThresholds	tests/eras.cpp TestThresholds	implemented	Resolved speed and scaling rows
+0x29946e0	c6::eras::PlayerThresholds::Reset	tests/eras.cpp TestThresholds	implemented	Resolved speed and scaling rows
+0x2994720	c6::eras::PlayerThresholds::SetBaseline	tests/eras.cpp TestThresholds	implemented	Resolved speed and scaling rows
+0x2994790	c6::eras::PlayerThresholds::GetGoldenAgeThreshold	tests/eras.cpp TestThresholds	implemented	Resolved speed and scaling rows
+0x29947e0	c6::eras::PlayerThresholds::GetDarkAgeThreshold	tests/eras.cpp TestThresholds	implemented	Resolved speed and scaling rows
+0x2994830	c6::eras::PlayerThresholds::GetBaseline	tests/eras.cpp TestThresholds	implemented	Resolved speed and scaling rows
+0x29961d0	c6::eras::GameEras::SetCurrentEra	tests/eras.cpp TestTiming	implemented	Game turn supplied, listeners external
+0x2996430	c6::eras::GameEras::GetCurrentEraMinimumEndTurn	tests/eras.cpp TestTiming	implemented	Resolved durations, ordinary supported speeds
+0x29964f0	c6::eras::GameEras::GetCurrentEraMaximumEndTurn	tests/eras.cpp TestTiming	implemented	Bound game supplies fallback end turn, ordinary supported speeds
+0x2996610	c6::eras::GameEras::GetCurrentEraNumPlayersMoreAdvanced	tests/eras.cpp TestTiming	implemented	Initialized era and game contexts
+0x29966c0	c6::eras::GameEras::GetCurrentEraNumPlayersAsOrLessAdvanced	tests/eras.cpp TestTiming	implemented	Initialized era and game contexts
+0x29966f0	c6::eras::GameEras::HasGoldenAge	tests/eras.cpp TestAges	implemented	Bound world, signals supplied
+0x2996730	c6::eras::GameEras::HasHeroicGoldenAge	tests/eras.cpp TestAges	implemented	Bound world, signals supplied
+0x29967a0	c6::eras::GameEras::HasDarkAge	tests/eras.cpp TestAges	implemented	Bound world, signals supplied
+0x29967e0	c6::eras::GameEras::GetPlayerCommemorateChoices	tests/eras.cpp TestChoices	implemented	Decision inputs and listeners supplied
+0x2996830	c6::eras::GameEras::GetPlayerComplimentChoices	tests/eras.cpp TestChoices	implemented	Decision inputs and listeners supplied
+0x2996920	c6::eras::GameEras::HasActiveCommemoration	tests/eras.cpp TestChoices	implemented	Decision inputs and listeners supplied
+0x29969a0	c6::eras::GameEras::GetPlayerActiveCommemorations	tests/eras.cpp TestChoices	implemented	Decision inputs and listeners supplied
+0x29969f0	c6::eras::GameEras::GetPlayerNumAllowedCommemorations	tests/eras.cpp TestChoices	implemented	Decision inputs and listeners supplied
+0x2996a30	c6::eras::GameEras::GetPlayerGoldenAgeThreshold	tests/eras.cpp TestShifts	implemented	Initialized rows, live cities and acquisition state
+0x2996a80	c6::eras::GameEras::GetPlayerDarkAgeThreshold	tests/eras.cpp TestShifts	implemented	Initialized rows, live cities and acquisition state
+0x2996ad0	c6::eras::GameEras::GetPlayerPreviousGoldenAgeThreshold	tests/eras.cpp TestShifts	implemented	Initialized rows, live cities and acquisition state
+0x2996b20	c6::eras::GameEras::GetPlayerPreviousDarkAgeThreshold	tests/eras.cpp TestShifts	implemented	Initialized rows, live cities and acquisition state
+0x2996b70	c6::eras::GameEras::IsPlayerAlwaysAllowedCommemorationQuest	tests/eras.cpp TestChoices	implemented	Decision inputs and listeners supplied
+0x2996cd0	c6::eras::GameEras::DoTurn	tests/eras.cpp TestTransition	implemented	Resolved definitions and external agenda selection, excludes logging
+0x29972b0	c6::eras::GameEras::RecalculateThresholdShifts	tests/eras.cpp TestShifts	implemented	Initialized rows, live cities and acquisition state
+0x2997890	c6::eras::GameEras::IsReadyForTransition	tests/eras.cpp TestTiming	implemented	Initialized era and game contexts
+0x2997ad0	c6::eras::GameEras::UncommemorateAll	tests/eras.cpp TestChoices	implemented	Decision inputs and listeners supplied
+0x2997bf0	c6::eras::GameEras::DoGoldenAgesAndDarkAges	tests/eras.cpp TestAges	implemented	Initialized rows and supplied effects, excludes logging
+0x2999b40	c6::eras::GameEras::Commemorate	tests/eras.cpp TestChoices	implemented	Command legality external, excludes logging
+0x2999d50	c6::eras::GameEras::ComplimentPrideMoment	tests/eras.cpp TestChoices	implemented	History supplied as moment IDs, types and actors
+0x2999e70	c6::eras::GameEras::ChangePlayerAlwaysAllowedCommemorationQuestCount	tests/eras.cpp TestChoices	implemented	Decision inputs and listeners supplied
+0x2999ec0	c6::eras::GameEras::Reset	tests/eras.cpp TestShifts	implemented	Initializes all 64 player slots for a fresh game
+0x299a2a0	c6::eras::GameEras::SetGoldenAge	tests/eras.cpp TestAges	implemented	Bound world, signals supplied
+0x299a320	c6::eras::GameEras::SetDarkAge	tests/eras.cpp TestAges	implemented	Bound world, signals supplied
+0x299a3a0	c6::eras::GameEras::HandleDarkAgeCityLoss	tests/eras.cpp TestCityLoss	implemented	Identity context and transfer effects supplied
+0x299aee0	c6::eras::GameEras::SortByPressure	tests/eras.cpp TestCityLoss	implemented	Pure pressure queries, median partitions above 28 cities
+0x299b4e0	c6::eras::GameEras::LessPressure	tests/eras.cpp TestCityLoss	implemented	Identity context and transfer effects supplied
+0x2aee750	c6::eras::PlayerEras::Reset	tests/eras.cpp TestPlayer	implemented	Initializer owns the player era fields
+0x2aee980	c6::eras::PlayerEras::HasGoldenAge	tests/eras.cpp TestPlayer	implemented	Initializer owns the player era fields
+0x2aeea00	c6::eras::PlayerEras::HasDarkAge	tests/eras.cpp TestPlayer	implemented	Initializer owns the player era fields
+0x2aeea80	c6::eras::PlayerEras::DoTurnActivate	tests/eras.cpp TestPlayer	implemented	Reuses initializer SetEra and its supplied effects
+0x2aeead0	c6::eras::PlayerEras::CalculateEra	tests/eras.cpp TestPlayer	implemented	Resolved definition rows, live techs and culture
+0x2be3980	c6::eras::Speed::GameSpeedScalingMultiplier	tests/eras.cpp TestThresholds	implemented	Resolved speed and scaling rows
+0x2be3a70	c6::eras::Speed::AdjustForGameSpeed	tests/eras.cpp TestThresholds	implemented	Resolved speed and scaling rows
+0x2d578f0	c6::eras::ClampToInt	tests/eras.cpp TestThresholds	implemented	Symmetric signed range
+0x2d57930	c6::eras::ScaleByPercentageClamped	tests/eras.cpp TestThresholds	implemented	Signed 64-bit product

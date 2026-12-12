@@ -1,0 +1,627 @@
+#include "c6/eras.hpp"
+
+#include <algorithm>
+#include <bit>
+#include <cmath>
+#include <limits>
+#include <stdexcept>
+#include <utility>
+
+namespace c6::eras {
+namespace {
+
+constexpr Int maximum = std::numeric_limits<Int>::max();
+constexpr Hash age_report = 0x2c333ac8;
+
+bool valid(const auto& rows, Int i) {
+    return i >= 0 && static_cast<std::size_t>(i) < rows.size();
+}
+
+Int add(Int a, Int b) {
+    return static_cast<Int>(static_cast<std::uint32_t>(a) + b);
+}
+
+Int subtract(Int a, Int b) {
+    return static_cast<Int>(static_cast<std::uint32_t>(a) - b);
+}
+
+Int multiply(Int a, Int b) {
+    return static_cast<Int>(static_cast<std::uint32_t>(a) * b);
+}
+
+Int starting_era(const initialization::Configuration& config) {
+    if (config.start_era < config.eras.size()) return static_cast<Int>(config.start_era);
+    auto it = std::ranges::find(config.eras, config.start_era, &initialization::Era::type);
+    return it == config.eras.end() ? -1 : static_cast<Int>(it - config.eras.begin());
+}
+
+void report(const Effects& effects, Hash type, Int first, std::optional<Int> second = {}) {
+    if (effects.report) effects.report(type, first, second);
+}
+
+} // namespace
+
+// Linux XP2 RVA 0x2d578f0
+Int ClampToInt(std::int64_t value) {
+    return static_cast<Int>(std::clamp<std::int64_t>(value, -maximum, maximum));
+}
+
+// Linux XP2 RVA 0x2d57930
+Int ScaleByPercentageClamped(Int value, Int percent) {
+    return ClampToInt(static_cast<std::int64_t>(value) * percent / 100);
+}
+
+// Linux XP2 RVA 0x2be3980
+Int Speed::GameSpeedScalingMultiplier(Int value, Hash type) const {
+    for (const auto& row : scaling) {
+        if (row.type != type) continue;
+        for (const auto& [standard, scaled] : row.durations) {
+            if (standard == value) return scaled;
+        }
+        return ScaleByPercentageClamped(value, row.percent);
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2be3a70
+Int Speed::AdjustForGameSpeed(Int value, Hash type) const {
+    if (cost_percent) {
+        const Int adjusted = GameSpeedScalingMultiplier(value, type);
+        if (adjusted != 0) return adjusted;
+    }
+    return ScaleByPercentageClamped(value, cost_percent.value_or(100));
+}
+
+// Linux XP2 RVA 0x29946a0
+PlayerThresholds::PlayerThresholds(const Rules& rules) {
+    Reset(rules);
+}
+
+// Linux XP2 RVA 0x29946e0
+void PlayerThresholds::Reset(const Rules& rules) {
+    SetBaseline(0, rules);
+    shifts.assign(11, 0);
+}
+
+// Linux XP2 RVA 0x2994720
+void PlayerThresholds::SetBaseline(Int score, const Rules& rules) {
+    baseline = score;
+    golden = add(score, rules.speed.AdjustForGameSpeed(rules.golden, 0x50b150fa));
+    dark = add(score, rules.speed.AdjustForGameSpeed(rules.dark, 0x50b150fa));
+}
+
+// Linux XP2 RVA 0x2994830
+Int PlayerThresholds::GetBaseline() const {
+    return baseline;
+}
+
+// Linux XP2 RVA 0x2994790
+Int PlayerThresholds::GetGoldenAgeThreshold() const {
+    Int result = golden;
+    for (Int shift : shifts) result = add(result, shift);
+    return std::max(0, result);
+}
+
+// Linux XP2 RVA 0x29947e0
+Int PlayerThresholds::GetDarkAgeThreshold() const {
+    Int result = dark;
+    for (Int shift : shifts) result = add(result, shift);
+    return std::max(0, result);
+}
+
+// Linux XP2 RVA 0x2994540
+PlayerChoices::PlayerChoices() {
+    Reset();
+}
+
+// Linux XP2 RVA 0x2994590
+void PlayerChoices::Reset() {
+    available.clear();
+    compliments.clear();
+    active.clear();
+    remaining = 0;
+}
+
+// Linux XP2 RVA 0x2999ec0
+void GameEras::Reset() {
+    people.current_era = technologies.current_era = civics.current_era = -1;
+    start_turn = countdown = -1;
+    player_eras_changed = thresholds_calculated = false;
+    golden.assign(64, false);
+    dark.assign(64, false);
+    credits.assign(64, 0);
+    always_allowed.assign(64, 0);
+    scores.extra_per_pride_moment.assign(64, 0);
+    scores.minimum_for_extra.assign(64, 1);
+    scores.current.assign(64, score::PlayerScores{});
+    scores.previous.assign(64, score::PlayerScores{});
+    older_scores.assign(64, score::PlayerScores{});
+    choices.assign(64, PlayerChoices{});
+    thresholds.assign(64, PlayerThresholds{rules});
+    previous_thresholds.assign(64, PlayerThresholds{rules});
+}
+
+// Linux XP2 RVA 0x26adc20
+Int GameEras::GetFirstEra() const {
+    Int first = -1, lowest = maximum;
+    for (Int era = 0; valid(people.eras, era); ++era) {
+        if (people.eras[era].chronology < lowest) {
+            lowest = people.eras[era].chronology;
+            first = era;
+        }
+    }
+    return first;
+}
+
+// Linux XP2 RVA 0x20de3f0
+Int GameEras::GetCurrentEra() const {
+    return people.current_era;
+}
+
+// Linux XP2 RVA 0x29961d0
+void GameEras::SetCurrentEra(Int era, Int turn) {
+    const Int previous = GetCurrentEra();
+    if (era == previous) return;
+    people.current_era = technologies.current_era = civics.current_era = era;
+    if (!game.game_attached || !configuration_present) return;
+    start_turn = era == starting_era(game.config) ? game.config.GetStartTurn() : turn;
+    if (effects.era_changed) effects.era_changed(previous, era);
+    report(effects, 0xf50673b7, previous, era);
+}
+
+// Linux XP2 RVA 0x274c3c0
+Int GameEras::GetCurrentEraStartTurn() const {
+    return start_turn;
+}
+
+// Linux XP2 RVA 0x2996430
+Int GameEras::GetCurrentEraMinimumEndTurn() const {
+    const auto era = GetCurrentEra();
+    if (GetCurrentEraStartTurn() < 0 || !valid(people.eras, era) || !valid(durations, era)
+        || !durations[era].minimum) return 0;
+    return add(start_turn, people.AdjustForGameSpeed(*durations[era].minimum));
+}
+
+// Linux XP2 RVA 0x29964f0
+Int GameEras::GetCurrentEraMaximumEndTurn() const {
+    if (!game.game_attached) return maximum;
+    const auto era = GetCurrentEra();
+    if (GetCurrentEraStartTurn() < 0 || !valid(people.eras, era) || !valid(durations, era)
+        || !durations[era].maximum) return game.GetGameEndTurn();
+    return add(start_turn, people.AdjustForGameSpeed(*durations[era].maximum));
+}
+
+// Linux XP2 RVA 0x2996610
+Int GameEras::GetCurrentEraNumPlayersMoreAdvanced() const {
+    const auto era = GetCurrentEra();
+    if (era == -1) return 0;
+    Int count = 0;
+    for (Int id : game.lists.majors) {
+        if (!valid(game.players, id)) continue;
+        const auto other = game.players[id].era;
+        if (era != other && great_people::GetMaxEra(people.eras, era, other) == other) ++count;
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x29966c0
+Int GameEras::GetCurrentEraNumPlayersAsOrLessAdvanced() const {
+    return static_cast<Int>(game.lists.majors.size()) - GetCurrentEraNumPlayersMoreAdvanced();
+}
+
+// Linux XP2 RVA 0x2997890
+bool GameEras::IsReadyForTransition(Int turn) const {
+    if (!game.game_attached || turn < subtract(GetCurrentEraMinimumEndTurn(), rules.countdown))
+        return false;
+    if (turn >= subtract(GetCurrentEraMaximumEndTurn(), rules.countdown)) return true;
+    return GetCurrentEraNumPlayersMoreAdvanced() >= GetCurrentEraNumPlayersAsOrLessAdvanced();
+}
+
+// Linux XP2 RVA 0x29966f0
+bool GameEras::HasGoldenAge(Int player) const {
+    return valid(golden, player) && golden[player];
+}
+
+// Linux XP2 RVA 0x29967a0
+bool GameEras::HasDarkAge(Int player) const {
+    return valid(dark, player) && dark[player];
+}
+
+// Linux XP2 RVA 0x2996730
+bool GameEras::HasHeroicGoldenAge(Int player) const {
+    if (!valid(choices, player) || !HasGoldenAge(player)) return false;
+    const auto& row = choices[player];
+    return add(static_cast<Int>(row.active.size()), row.remaining) > 1;
+}
+
+// Linux XP2 RVA 0x299a2a0
+void GameEras::SetGoldenAge(Int player, bool value) {
+    if (!valid(golden, player) || HasGoldenAge(player) == value) return;
+    golden[player] = value;
+    if (game.game_attached && effects.golden_changed) effects.golden_changed(player, value);
+}
+
+// Linux XP2 RVA 0x299a320
+void GameEras::SetDarkAge(Int player, bool value) {
+    if (!valid(golden, player) || HasDarkAge(player) == value) return;
+    dark.at(player) = value;
+    if (game.game_attached && effects.dark_changed) effects.dark_changed(player, value);
+}
+
+// Linux XP2 RVA 0x2996a30
+Int GameEras::GetPlayerGoldenAgeThreshold(Int player) const {
+    return valid(thresholds, player) ? thresholds[player].GetGoldenAgeThreshold() : rules.golden;
+}
+
+// Linux XP2 RVA 0x2996a80
+Int GameEras::GetPlayerDarkAgeThreshold(Int player) const {
+    return valid(thresholds, player) ? thresholds[player].GetDarkAgeThreshold() : rules.dark;
+}
+
+// Linux XP2 RVA 0x2996ad0
+Int GameEras::GetPlayerPreviousGoldenAgeThreshold(Int player) const {
+    return valid(previous_thresholds, player)
+        ? previous_thresholds[player].GetGoldenAgeThreshold() : rules.golden;
+}
+
+// Linux XP2 RVA 0x2996b20
+Int GameEras::GetPlayerPreviousDarkAgeThreshold(Int player) const {
+    return valid(previous_thresholds, player)
+        ? previous_thresholds[player].GetDarkAgeThreshold() : rules.dark;
+}
+
+// Linux XP2 RVA 0x21d5c00
+Int GameEras::GetThresholdShiftFromGovernment(Int) {
+    return 0;
+}
+
+// Linux XP2 RVA 0x29972b0
+void GameEras::RecalculateThresholdShifts(Int player, Int era) {
+    if (!valid(thresholds, player) || thresholds[player].shifts.size() != 11) return;
+    auto& shifts = thresholds[player].shifts;
+    const auto& p = players.at(player);
+    const auto& order = game.players[player].city_order;
+    shifts[0] = multiply(std::max(0, static_cast<Int>(order.size()) - 1), rules.per_city);
+    shifts[1] = 0;
+    for (Int city : order) {
+        const auto& view = p.cities.at(city);
+        const auto amenities = CityGrowth::GetAmenities(view.growth, people.economic);
+        const auto needed = people.economic.GetAmenitiesNeeded(view.identity.city.GetPopulation());
+        const auto surplus = subtract(amenities, needed);
+        if (surplus < 0) shifts[1] = subtract(shifts[1], multiply(rules.per_missing_amenity, surplus));
+    }
+    shifts[2] = GetThresholdShiftFromGovernment(p.government);
+    shifts[3] = shifts[5] = 0;
+    for (Int i = 0; valid(technologies.definitions, i); ++i) {
+        const auto ref = technologies.definitions[i].era;
+        if (!valid(people.eras, ref) || (p.techs && p.techs->HasTech(technologies, i))) continue;
+        if (ref == era) shifts[3] = add(shifts[3], rules.era_tech);
+        else if (great_people::GetMaxEra(people.eras, era, ref) == era)
+            shifts[5] = add(shifts[5], rules.old_tech);
+    }
+    shifts[4] = shifts[6] = 0;
+    for (Int i = 0; valid(civics.definitions, i); ++i) {
+        const auto ref = civics.definitions[i].era;
+        if (!valid(people.eras, ref) || (p.culture && p.culture->HasCivic(civics, i))) continue;
+        if (ref == era) shifts[4] = add(shifts[4], rules.era_civic);
+        else if (great_people::GetMaxEra(people.eras, era, ref) == era)
+            shifts[6] = add(shifts[6], rules.old_civic);
+    }
+    shifts[10] = valid(people.eras, era) && valid(durations, era) ? durations[era].threshold_shift : 0;
+    report(effects, 0x788b7534, player);
+}
+
+// Linux XP2 RVA 0x29967e0
+void GameEras::GetPlayerCommemorateChoices(Int player, std::vector<Int>& result) const {
+    result.clear();
+    if (valid(choices, player)) result = choices[player].available;
+}
+
+// Linux XP2 RVA 0x2996830
+void GameEras::GetPlayerComplimentChoices(Int player, std::vector<Int>& result) const {
+    result.clear();
+    if (valid(choices, player)) result = choices[player].compliments;
+}
+
+// Linux XP2 RVA 0x29969a0
+void GameEras::GetPlayerActiveCommemorations(Int player, std::vector<Int>& result) const {
+    result.clear();
+    if (valid(choices, player)) result = choices[player].active;
+}
+
+// Linux XP2 RVA 0x29969f0
+Int GameEras::GetPlayerNumAllowedCommemorations(Int player) const {
+    return valid(choices, player) ? choices[player].remaining : 0;
+}
+
+// Linux XP2 RVA 0x2996920
+bool GameEras::HasActiveCommemoration(Int player, Int choice) const {
+    if (choice == -1 || !valid(choices, player)) return false;
+    const auto& active = choices[player].active;
+    return std::ranges::find(active, choice) != active.end();
+}
+
+// Linux XP2 RVA 0x2996b70
+bool GameEras::IsPlayerAlwaysAllowedCommemorationQuest(Int player) const {
+    return valid(always_allowed, player) && always_allowed[player] > 0;
+}
+
+// Linux XP2 RVA 0x2999e70
+void GameEras::ChangePlayerAlwaysAllowedCommemorationQuestCount(Int player, Int delta) {
+    if (valid(always_allowed, player)) always_allowed[player] = add(always_allowed[player], delta);
+}
+
+// Linux XP2 RVA 0x2999b40
+void GameEras::Commemorate(Int player, Int choice) {
+    if (!valid(choices, player) || !valid(commemorations, choice) || choices[player].remaining <= 0)
+        return;
+    --choices[player].remaining;
+    choices[player].active.push_back(choice);
+    if (!game.game_attached) return;
+    if (effects.commemorated) effects.commemorated(choice, player);
+    report(effects, age_report, player);
+}
+
+// Linux XP2 RVA 0x2997ad0
+void GameEras::UncommemorateAll(Int player) {
+    if (!game.game_attached || !valid(choices, player)) return;
+    auto& active = choices[player].active;
+    for (std::size_t i = 0; i < active.size(); ++i) {
+        if (active[i] == -1) continue;
+        const Int choice = std::exchange(active[i], -1);
+        if (effects.uncommemorated) effects.uncommemorated(choice, player);
+    }
+    active.clear();
+}
+
+// Linux XP2 RVA 0x2999d50
+void GameEras::ComplimentPrideMoment(Int player, Int moment) {
+    if (!valid(choices, player)) return;
+    auto& offered = choices[player].compliments;
+    if (std::ranges::find(offered, moment) == offered.end()) return;
+    offered.clear();
+    if (!game.game_attached) return;
+    const auto it = moments.find(moment);
+    if (it != moments.end() && it->second.actor != -1 && effects.complimented)
+        effects.complimented(moment, it->second.type, player, it->second.actor);
+}
+
+// Linux XP2 RVA 0x299b4e0
+bool GameEras::LessPressure(Int player, Int first, Int second) const {
+    const auto& cities = players.at(player).cities;
+    const auto a = cities.find(first), b = cities.find(second);
+    if (a == cities.end() || b == cities.end()) return false;
+    if (!pressure) throw std::logic_error("dark age city loss requires identity pressure");
+    const auto raw = [&](const identity::CulturalIdentity& city) {
+        identity::PressureQuery query{*pressure, city.owner, city.location, city.liberator, false};
+        return query.GetLoyaltyPerTurnFromIdentityPressureRatio(nullptr, true);
+    };
+    const Int left = raw(a->second.identity);
+    return left < raw(b->second.identity);
+}
+
+// Equal-pressure cities can change places during partitioning. Use the same
+// cutoff, pivot and right-child heap tie break as the tourism plot sort.
+// Linux XP2 RVA 0x299aee0
+void GameEras::SortByPressure(Int player, std::span<Int> cities) const {
+    if (cities.empty()) return;
+    const auto less = [&](Int a, Int b) { return LessPressure(player, a, b); };
+    const auto heap_sort = [&](std::span<Int> rows) {
+        const auto adjust = [&](std::size_t root, std::size_t n, Int city) {
+            auto hole = root;
+            while (2 * hole + 1 < n) {
+                auto child = 2 * hole + 1;
+                if (child + 1 < n && !less(rows[child + 1], rows[child])) ++child;
+                rows[hole] = rows[child];
+                hole = child;
+            }
+            while (hole > root && less(rows[(hole - 1) / 2], city)) {
+                rows[hole] = rows[(hole - 1) / 2];
+                hole = (hole - 1) / 2;
+            }
+            rows[hole] = city;
+        };
+        for (auto i = rows.size() / 2; i > 0; --i) adjust(i - 1, rows.size(), rows[i - 1]);
+        for (auto n = rows.size(); n > 1; --n) {
+            const auto city = std::exchange(rows[n - 1], rows.front());
+            adjust(0, n - 1, city);
+        }
+    };
+    const auto partition = [&](auto&& self, std::span<Int> rows, int depth) -> void {
+        if (depth == 0) return heap_sort(rows);
+        if (rows.size() <= 28) return;
+        std::array sample{rows.front(), rows[rows.size() / 2], rows.back()};
+        std::ranges::sort(sample, less);
+        const auto pivot = sample[1];
+        std::size_t i = 0, j = rows.size();
+        for (;;) {
+            while (less(rows[i], pivot)) ++i;
+            do { --j; } while (less(pivot, rows[j]));
+            if (i >= j) break;
+            std::swap(rows[i++], rows[j]);
+        }
+        self(self, rows.subspan(i), depth - 1);
+        self(self, rows.first(i), depth - 1);
+    };
+    partition(partition, cities, 2 * (static_cast<int>(std::bit_width(cities.size())) - 1));
+    std::stable_sort(cities.begin(), cities.end(), less);
+}
+
+// Linux XP2 RVA 0x299a3a0
+void GameEras::HandleDarkAgeCityLoss(Int player) {
+    if (!valid(players, player)) return;
+    const auto& owner = game.processor.players[player];
+    if (!owner.alive || !owner.major) return;
+    const auto& state = game.players[player];
+    if (!valid(difficulties, state.difficulty)) return;
+    const auto& difficulty = difficulties[state.difficulty];
+    const Int percent = owner.human ? difficulty.human_loss_percent : difficulty.ai_loss_percent;
+    if (!percent || game.lists.free.empty() || game.lists.free.front() == -1) return;
+    const Int target = game.lists.free.front();
+    const auto& p = players[player];
+    std::vector<Int> eligible;
+    for (Int city : state.city_order) {
+        if (!p.cities.at(city).identity.capital) eligible.push_back(city);
+    }
+    SortByPressure(player, eligible);
+    const auto product = static_cast<std::uint32_t>(eligible.size()) * static_cast<Hash>(percent);
+    const auto count = std::max(1u, static_cast<unsigned>(std::round(static_cast<float>(product) / 100.f)));
+    for (std::size_t i = 0; i < eligible.size() && i < count; ++i) {
+        const Int city = eligible[i];
+        if (!p.cities.contains(city)) continue;
+        if (!game.game_attached) break;
+        if (!p.transfers) throw std::logic_error("dark age city loss requires a transfer manager");
+        if (effects.city_lost) effects.city_lost(player, city);
+        p.transfers->TransferCityByCulturalIdentity(city, target);
+    }
+}
+
+// Linux XP2 RVA 0x2997bf0
+void GameEras::DoGoldenAgesAndDarkAges(Int previous, Int next) {
+    if (!valid(people.eras, previous) || !valid(people.eras, next)) return;
+    for (Int id : game.lists.majors) {
+        const bool was_dark = HasDarkAge(id);
+        SetDarkAge(id, false);
+        SetGoldenAge(id, false);
+        const Int score = scores.GetPlayerCurrentScore(id);
+        if (score >= GetPlayerGoldenAgeThreshold(id)) {
+            SetGoldenAge(id, true);
+            report(effects, age_report, id);
+            if (was_dark) {
+                if (!valid(choices, id)) continue;
+                auto& row = choices[id];
+                row.remaining = std::min(static_cast<Int>(row.available.size()), rules.maximum_choices);
+            }
+            const auto excess = subtract(score, GetPlayerGoldenAgeThreshold(id));
+            players.at(id).excess_score = excess;
+            if (players[id].loyalty) players[id].loyalty->excess_score = excess;
+        } else if (score < GetPlayerDarkAgeThreshold(id)) {
+            SetDarkAge(id, true);
+            report(effects, 0xa7e78c7a, id);
+            report(effects, age_report, id);
+            HandleDarkAgeCityLoss(id);
+        }
+        if (!valid(thresholds, id) || thresholds[id].shifts.size() != 11) continue;
+        auto& row = thresholds[id];
+        row.shifts[9] = 0;
+        row.SetBaseline(score, rules);
+        RecalculateThresholdShifts(id, next);
+        if (HasGoldenAge(id)) row.shifts[7] = add(row.shifts[7], rules.past_golden);
+        else if (HasDarkAge(id)) row.shifts[8] = add(row.shifts[8], rules.past_dark);
+        report(effects, age_report, id);
+    }
+}
+
+// Linux XP2 RVA 0x2996cd0
+void GameEras::DoTurn(Int turn) {
+    if (!enabled) return;
+    if (GetCurrentEra() == -1 || !thresholds_calculated) {
+        Int first = GetCurrentEra();
+        if (first == -1) first = configuration_present ? starting_era(game.config) : GetFirstEra();
+        if (!thresholds_calculated) {
+            for (Int id : game.lists.majors) RecalculateThresholdShifts(id, first);
+        }
+        thresholds_calculated = true;
+        if (GetCurrentEra() == -1) SetCurrentEra(first, turn);
+    }
+    if (GetCurrentEra() == people.GetLastEra()) return;
+    if (countdown == -1 && IsReadyForTransition(turn)) {
+        countdown = rules.countdown;
+        for (Int id : game.lists.majors) {
+            if (id != -1) report(effects, 0xa47d34e3, id, countdown);
+        }
+    }
+    if (countdown < 0 || countdown-- > 0) return;
+    countdown = -1;
+    const Int previous = GetCurrentEra();
+    const Int next = people.GetNextEra(previous);
+    if (previous == next) return;
+    older_scores = scores.previous;
+    scores.previous = scores.current;
+    previous_thresholds = thresholds;
+
+    // The global top-six moments feed logging only.
+    for (Int id : game.lists.majors) {
+        if (!valid(choices, id)) continue;
+        UncommemorateAll(id);
+        PlayerChoices row;
+        for (Int i = 0; valid(commemorations, i); ++i) {
+            const auto [minimum, maximum] = commemorations[i];
+            if (minimum != -1 && minimum != next
+                && great_people::GetMaxEra(people.eras, minimum, next) == minimum) continue;
+            if (maximum != -1 && maximum != next
+                && great_people::GetMaxEra(people.eras, maximum, next) == next) continue;
+            row.available.push_back(i);
+        }
+        row.remaining = std::min(static_cast<Int>(row.available.size()), rules.base_choices);
+        choices[id] = std::move(row);
+        if (game.processor.players[id].human && effects.notify) {
+            effects.notify(id, 0x403ba153);
+            effects.notify(id, 0x23ec7eff);
+        }
+    }
+    if (ages_enabled) {
+        DoGoldenAgesAndDarkAges(previous, next);
+        game.InitializePlayerRandomAgendasForEra(next);
+    }
+    SetCurrentEra(next, turn);
+}
+
+// Linux XP2 RVA 0x2aee750
+void PlayerEras::Reset() {
+    world.game.players.at(id).era = -1;
+}
+
+// Linux XP2 RVA 0x24235f0
+Int PlayerEras::GetEra() const {
+    return world.game.players.at(id).era;
+}
+
+// Linux XP2 RVA 0x2036940
+Int PlayerEras::GetGameEra() const {
+    return world.game.players.at(id).game_era;
+}
+
+// Linux XP2 RVA 0x2aee980
+bool PlayerEras::HasGoldenAge() const {
+    return world.game.game_attached && id != -1 && world.HasGoldenAge(id);
+}
+
+// Linux XP2 RVA 0x2aeea00
+bool PlayerEras::HasDarkAge() const {
+    return world.game.game_attached && id != -1 && world.HasDarkAge(id);
+}
+
+// Linux XP2 RVA 0x2aeead0
+Int PlayerEras::CalculateEra() const {
+    Int tech = world.GetFirstEra();
+    if (id == -1) return tech;
+    const auto& p = world.players.at(id);
+    const auto& eras = world.people.eras;
+    Int highest = std::numeric_limits<Int>::min();
+    for (Int i = 0; valid(world.technologies.definitions, i); ++i) {
+        if (!p.techs || !p.techs->HasTech(world.technologies, i)) continue;
+        const auto era = world.technologies.definitions[i].era;
+        if (!valid(eras, era) || eras[era].chronology <= highest) continue;
+        highest = eras[era].chronology;
+        tech = era;
+    }
+    Int civic = world.GetFirstEra();
+    highest = std::numeric_limits<Int>::min();
+    for (Int i = 0; valid(world.civics.definitions, i); ++i) {
+        if (!p.culture || !p.culture->HasCivic(world.civics, i)) continue;
+        const auto era = world.civics.definitions[i].era;
+        if (!valid(eras, era) || eras[era].chronology <= highest) continue;
+        highest = eras[era].chronology;
+        civic = era;
+    }
+    return great_people::GetMaxEra(eras, tech, civic);
+}
+
+// Linux XP2 RVA 0x2aeea80
+void PlayerEras::DoTurnActivate() {
+    world.game.SetEra(id, static_cast<Hash>(CalculateEra()));
+    world.game.players.at(id).game_era = world.GetCurrentEra();
+}
+
+} // namespace c6::eras
