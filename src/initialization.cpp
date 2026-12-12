@@ -1,5 +1,6 @@
 #include "c6/initialization.hpp"
 #include "c6/calendar.hpp"
+#include "c6/starting_grants.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -589,6 +590,7 @@ void Initializer::InitializeTeams() {
 bool Initializer::InitializePlayersFromStartPositions(bool allow_assignment) {
     if (config.world_builder) return true;
     if (!map) throw std::logic_error("starting positions require a generated map");
+    const auto settler_type = static_cast<Id>(MakeHash("UNIT_SETTLER"));
     const bool initially_empty = starts.positions.empty();
     bool missing_plot = false;
     const auto choose = [&](StartPosInfo info) {
@@ -603,6 +605,12 @@ bool Initializer::InitializePlayersFromStartPositions(bool allow_assignment) {
         if (slot.level == barbarian || player.location.IsValid()) continue;
         if (player.capital) {
             SetLocation(id, *player.capital);
+        } else if (grants && !grants->State(id).units.empty()) {
+            const auto& state = grants->State(id);
+            // XP2 passes a raw hash to a predicate comparing numeric type IDs.
+            const auto* match = state.Find(settler_type);
+            if (!match) match = &state.units.begin()->second;
+            SetLocation(id, match->operations.location);
         } else if (player.settler || player.first_unit) {
             SetLocation(id, player.settler ? *player.settler : *player.first_unit);
         } else if (slot.position.IsValid() && map->GetPlot(slot.position)) {
@@ -636,12 +644,18 @@ bool Initializer::InitializePlayersFromStartPositions(bool allow_assignment) {
     for (Id id : lists.alive) {
         const Hash level = config.slots[id].level;
         if (level != barbarian && level != free_cities) {
-            effects.Run(Step::starting_state, id);
+            if (grants) grants->InitializeStartingState(id);
+            else effects.Run(Step::starting_state, id);
         } else {
             const Id era = players[id].era;
             if (era != -1 && config.eras.at(era).chronology >= 2) {
-                effects.Run(Step::previous_techs, id, era);
-                effects.Run(Step::previous_civics, id, era);
+                if (grants) {
+                    grants->SetAllTechsByPreviousEra(id, era);
+                    grants->SetAllCivicsByPreviousEra(id, era);
+                } else {
+                    effects.Run(Step::previous_techs, id, era);
+                    effects.Run(Step::previous_civics, id, era);
+                }
             }
         }
     }

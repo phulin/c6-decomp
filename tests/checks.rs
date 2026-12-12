@@ -43,6 +43,7 @@ cpp_checks!(civics);
 cpp_checks!(identity);
 cpp_checks!(turn);
 cpp_checks!(initialization);
+cpp_checks!(starting_grants);
 cpp_checks!(research);
 cpp_checks!(production);
 cpp_checks!(movement);

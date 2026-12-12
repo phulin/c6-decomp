@@ -157,6 +157,8 @@ struct Effects {
     virtual void ReportError(Error, Hash code) = 0;
 };
 
+struct StartingGrants;
+
 struct Initializer {
     Configuration& config;
     Processor& processor;
@@ -181,6 +183,7 @@ struct Initializer {
     // Native lists traverse allocation slots, which can differ from player IDs.
     std::vector<Id> allocation{};
     Lists lists{};
+    StartingGrants* grants = nullptr; // Optional live player and unit managers.
 
     static void InitializeSyncRandomSeed(Random* stream, Id seed) noexcept;
     [[nodiscard]] Hash GetRandomSeed() const noexcept;

@@ -1,0 +1,47 @@
+rva	implementation	test	status	limits
+0x1fccc80	c6::initialization::GrantPlayer::GetBuildUnit	tests/starting_grants.cpp test_upgrade	implemented	-
+0x1ffc150	c6::initialization::StartingGrants::FindUnitDefinition	tests/starting_grants.cpp test_lookup	implemented	Equivalent collision precedence via reverse traversal.
+0x2429090	c6::initialization::StartingGrants::SetInvalidTerrain	tests/starting_grants.cpp test_placement	implemented	-
+0x26aeeb0	c6::initialization::StartingGrants::InitUnitByName	tests/starting_grants.cpp test_lookup	implemented	-
+0x26aef20	c6::initialization::StartingGrants::InitUnit(Id, Id, PlotCoord)	tests/starting_grants.cpp test_unit_creation	implemented	-
+0x26aefa0	c6::initialization::StartingGrants::InitUnit(Id, PlotCoord, Hash)	tests/starting_grants.cpp test_unit_creation	implemented	Initialization parameters reduced to type hash for starting grants.
+0x26af8c0	c6::initialization::StartingGrants::AreTheSameType	tests/starting_grants.cpp test_placement	implemented	Stock domain IDs and resolved formation class hashes.
+0x26afa40	c6::initialization::StartingGrants::AreSameFormationClass	tests/starting_grants.cpp test_placement	implemented	-
+0x2a4dd00	c6::initialization::UnitContainer::AddLayer	tests/starting_grants.cpp test_layers	implemented	-
+0x2a4e010	c6::initialization::UnitLayer::Get(Hash)	tests/starting_grants.cpp test_layers	implemented	-
+0x2a4e030	c6::initialization::UnitLayer::Get(PlotCoord)	tests/starting_grants.cpp test_layers	implemented	-
+0x2a4e040	c6::initialization::UnitLayer::Add(Occupant, Hash)	tests/starting_grants.cpp test_layers	implemented	-
+0x2a4e0b0	c6::initialization::UnitLayer::Add(Occupant, PlotCoord)	tests/starting_grants.cpp test_layers	implemented	-
+0x2a4e100	c6::initialization::UnitLayer::Remove	tests/starting_grants.cpp test_layers	implemented	-
+0x2a4e6c0	c6::initialization::UnitContainer::GetUnits	tests/starting_grants.cpp test_layers	implemented	-
+0x2a4e7f0	c6::initialization::UnitContainer::AddUnit	tests/starting_grants.cpp test_layers	implemented	-
+0x2a4e820	c6::initialization::UnitContainer::RemoveUnit	tests/starting_grants.cpp test_layers	implemented	-
+0x2a76c10	c6::initialization::StartingGrants::SetAllCivicsByPreviousEra	tests/starting_grants.cpp test_previous	implemented	Subscribers supplied.
+0x2b04e20	c6::initialization::StartingGrants::CreateFormation	tests/starting_grants.cpp test_unit_creation	partial	One new member per fresh formation. No reuse or transfers.
+0x2b2b000	c6::initialization::StartingGrants::InitializeStartingState	tests/starting_grants.cpp test_upgrade, test_minor, test_boosts_and_balances, test_recorded_start	partial	Only the starting contribution to diplomatic victory points is stored. General tracked values omitted.
+0x2b2bae0	c6::initialization::StartingGrants::BoostCivics	tests/starting_grants.cpp test_boosts_and_balances	implemented	Uses the existing civic boost callee, which omits source reports.
+0x2b2bb90	c6::initialization::StartingGrants::BoostTechs	tests/starting_grants.cpp test_boosts_and_balances	implemented	Technology boost effects bound per player.
+0x2b55220	c6::initialization::StartingGrants::GetNextCitizenNameIndex	tests/starting_grants.cpp test_names	implemented	An impossible nonempty candidate pool raises instead of searching indefinitely.
+0x2b55830	c6::initialization::StartingGrants::ChooseByWeight	tests/starting_grants.cpp test_names	implemented	-
+0x2b55f40	c6::initialization::StartingGrants::GetTotalWeight	tests/starting_grants.cpp test_names	implemented	-
+0x2b81bf0	c6::initialization::GrantPlayer::UpdateMaxMeleeStrengthTrained	tests/starting_grants.cpp test_boosts_and_balances	implemented	-
+0x2b81c10	c6::initialization::GrantPlayer::UpdateMaxRangedStrengthTrained	tests/starting_grants.cpp test_boosts_and_balances	implemented	-
+0x2b8c6b0	c6::initialization::StartingGrants::SetAllTechsByPreviousEra	tests/starting_grants.cpp test_previous	implemented	Cost updates and subscribers supplied.
+0x2ba4f30	c6::initialization::StartingGrants::Create	tests/starting_grants.cpp test_unit_creation	partial	Fresh IDs and default parameters. No scratch players, originating cities, requested IDs or existing formations.
+0x2ba5590	c6::initialization::GrantPlayer::Find	tests/starting_grants.cpp test_lookup	implemented	Fresh allocation order.
+0x2ba6bf0	c6::initialization::GrantPlayer::ChangeAddOnDistrictFounding	tests/starting_grants.cpp test_upgrade	implemented	-
+0x2ba71d0	c6::initialization::StartingGrants::AssignBasePromotions	tests/starting_grants.cpp test_unit_creation	implemented	Promotion effects supplied.
+0x2ba88e0	c6::initialization::GrantPlayer::MatchesType	tests/starting_grants.cpp test_lookup	implemented	-
+0x2be38b0	c6::initialization::StartingGrants::AdjustForGameSpeed	tests/starting_grants.cpp test_boosts_and_balances	implemented	Same supported speed percentages as Economic.
+0x2bf4080	c6::initialization::StartingGrants::GetAvailableUpgrade	tests/starting_grants.cpp test_upgrade	implemented	-
+0x2bf4100	c6::initialization::StartingGrants::GetNextUpgrade(UnitType)	tests/starting_grants.cpp test_upgrade	implemented	-
+0x2bf4190	c6::initialization::StartingGrants::HasPrerequisites	tests/starting_grants.cpp test_upgrade	implemented	-
+0x2bf4200	c6::initialization::StartingGrants::CheckForUnitUpgradeCycle	tests/starting_grants.cpp test_upgrade	implemented	-
+0x2bf52e0	c6::initialization::StartingGrants::GetNextUpgrade(Id)	tests/starting_grants.cpp test_upgrade	implemented	-
+0x2c26ab0	c6::initialization::StartingGrants::InitializeUnit	tests/starting_grants.cpp test_unit_creation	partial	New units only. Special subsystems, AI and some reset fields omitted. Supplied abilities and experience.
+0x2c27c30	c6::initialization::StartingGrants::GetInvalidTerrain	tests/starting_grants.cpp test_placement	implemented	-
+0x2c41520	c6::initialization::StartingGrants::Set	tests/starting_grants.cpp test_placement	partial	Initial and alternate placement. Visibility, reporting, embark effects and plot entry incomplete. Also partial in units.tsv.
+0x2c424c0	c6::initialization::StartingGrants::IsValidLocation	tests/starting_grants.cpp test_placement	partial	No custom filters or clan rules. Resolved map, defender and diplomacy queries.
+0x2c42d70	c6::initialization::StartingGrants::FindAlternateLocation	tests/starting_grants.cpp test_placement	partial	Empty filter only. Resolved visibility, area and closest-water inputs.
+0x2c43240	c6::initialization::StartingGrants::AreUnitsOfSameType	tests/starting_grants.cpp test_placement	implemented	-
+0x2d577c0	c6::initialization::MakeHash	tests/starting_grants.cpp test_lookup	implemented	-

@@ -36,9 +36,12 @@ turn limit. An empty speed table falls back to 500 for speed-based limits.
   majors. Signals use a second configuration pass after waiting for AI jobs.
   Hotseat chooses an active living human first, then any living human,
   otherwise 1000. The processor owns the turn fields and initial player flags.
-* Start selection can reuse a location, capital, settler, first unit or
-  configured position. Failing those it tries leader, civilization and then
-  random starts of the correct level. Matches use ascending plot index and a
+* Start selection can reuse a location, capital, unit or configured position.
+  With [starting grants](starting_grants.md) bound, the live roster checks
+  the raw settler hash against numeric unit types and falls back to its
+  first entry. Otherwise the host supplies the lookup results. Without a
+  position it tries leader, civilization and then random starts of the
+  correct level. Matches use ascending plot index and a
   gameplay RNG draw only for multiple candidates. Assigning a player replaces
   that plot's marker, updating both the configuration and the starting values.
   Validation checks all ordinary living players before initial grants. Team
@@ -52,7 +55,9 @@ turn limit. An empty speed table falls back to 500 for speed-based limits.
 
 Effects are mandatory synchronous calls. In particular, the host handles
 component bodies, boost reset, AI systems and random agenda selection, map
-generation, gameplay scripts, starting grants and diplomatic changes. The
+generation, gameplay scripts and diplomatic changes. Bind
+`Initializer::grants` to run [starting grants](starting_grants.md) or supply
+the starting-state and previous-era callbacks. The
 `war` step represents reason 0x4396d725, historical agenda insertion uses
 argument zero, and the player allocation report is 0x237ddda8. Connect
 `victory_manager`, `global_defeats` and `player_victory` to the corresponding
@@ -74,8 +79,8 @@ The setup inputs and expected pre-update state come from the supplied
 The script test checks turn 1, phase -1, local human 0, a new turn without
 active processing, advance or update, and incomplete activation. Pending
 messages and AI processing are supplied as false. This comparison covers
-selected scheduler fields only. The generated map and unit records are
-synthetic or absent.
+selected scheduler fields only. This test uses a synthetic map. A
+[separate check](starting_grants.md) covers four archived starting unit records.
 
 Control flow comes from static inspection of the pinned Linux XP2
 `libGameCore_XP2.so` and local inventory. The XP2 virtual call at 0x2661396

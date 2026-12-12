@@ -1,0 +1,697 @@
+#include "c6/starting_grants.hpp"
+#include "c6/fortify.hpp"
+
+#include <algorithm>
+#include <cmath>
+#include <limits>
+#include <numeric>
+#include <stdexcept>
+
+namespace c6::initialization {
+namespace {
+
+Id whole(Id value) {
+    return static_cast<Id>(static_cast<Hash>(value) << 8);
+}
+
+bool earlier(const Configuration& config, Id chronology, Id era) {
+    return era >= 0 && static_cast<std::size_t>(era) < config.eras.size() &&
+           config.eras[era].chronology < chronology;
+}
+
+std::optional<Id> quantity(const UnitGrant& row, Hash handicap) {
+    if (!row.min_difficulty) return row.quantity;
+    const auto minimum = static_cast<Hash>(*row.min_difficulty);
+    if (handicap < minimum) return std::nullopt;
+    const float delta = std::floor(static_cast<float>(handicap - minimum) * row.difficulty_delta);
+    const Id adjustment = delta >= -0x1p31f && delta < 0x1p31f
+        ? static_cast<Id>(delta) : std::numeric_limits<Id>::min();
+    return static_cast<Id>(static_cast<Hash>(row.quantity) + adjustment);
+}
+
+// Fresh, contiguous slots only. Each successful allocation increments the
+// high word before combining it with the low 16-bit slot.
+movement::Id fresh_id(std::size_t size) {
+    if (size > 0xffff) throw std::length_error("starting component slots exhausted");
+    const auto slot = static_cast<movement::Id>(size);
+    return ((slot + 1) << 16) | slot;
+}
+
+} // namespace
+
+// Linux XP2 RVA 0x2d577c0
+Hash MakeHash(const char* name) {
+    Hash crc = none;
+    while (*name) {
+        crc ^= static_cast<unsigned char>(*name++);
+        for (unsigned bit = 0; bit < 8; ++bit) {
+            crc = (crc >> 1) ^ ((crc & 1) ? 0xedb88320u : 0u);
+        }
+    }
+    return crc;
+}
+
+GrantPlayer& StartingGrants::State(Id owner) {
+    if (auto it = players.find(owner); it != players.end()) return it->second;
+    const auto& slot = game.config.slots.at(owner);
+    GrantPlayer state{Treasury{owner}, religion::PlayerReligion{owner, slot.level, slot.IsMajor()},
+        research::PlayerTechs{techs}, civics::PlayerCulture{civics}, policies::PlayerPolicies{policies}};
+    state.movement.civilization_level = slot.level;
+    state.research_effects.player = owner;
+    state.research_effects.team = slot.team;
+    state.build_units.resize(types.size());
+    std::iota(state.build_units.begin(), state.build_units.end(), 0);
+    return players.emplace(owner, std::move(state)).first->second;
+}
+
+const UnitType* StartingGrants::Definition(Id index) const {
+    return index >= 0 && static_cast<std::size_t>(index) < types.size() ? &types[index] : nullptr;
+}
+
+// Linux XP2 RVA 0x1ffc150
+const UnitType* StartingGrants::FindUnitDefinition(Hash key) const {
+    if (key < types.size()) return &types[key];
+    // Equal hashes were inserted at lower_bound, so the newest wins.
+    const auto it = std::find_if(types.rbegin(), types.rend(),
+        [key](const UnitType& type) { return type.hash == key; });
+    return it == types.rend() ? nullptr : &*it;
+}
+
+Id StartingGrants::ConfiguredEra() const {
+    const auto& config = game.config;
+    auto era = config.start_era;
+    if (era > 0x7ff) {
+        const auto row = std::ranges::find(config.eras, era, &Era::type);
+        if (row == config.eras.end()) return -1;
+        era = static_cast<Hash>(row - config.eras.begin());
+    }
+    return era < config.eras.size() ? static_cast<Id>(era) : -1;
+}
+
+void StartingGrants::Signal(GrantStep step, Id owner, StartingUnit* unit, Id value) {
+    if (dispatch) dispatch(step, owner, unit, value);
+}
+
+// Linux XP2 RVA 0x2be38b0
+Id StartingGrants::AdjustForGameSpeed(Id value) const {
+    return economic.AdjustForGameSpeed(whole(value)) >> 8;
+}
+
+// Linux XP2 RVA 0x2b2bae0
+void StartingGrants::BoostCivics(Id owner) {
+    if (const Id era = ConfiguredEra(); era != -1) {
+        for (Id civic : eras.at(era).boosted_civics) {
+            if (civic != -1) State(owner).culture.TriggerBoost(civics, civic);
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2b2bb90
+void StartingGrants::BoostTechs(Id owner) {
+    if (const Id era = ConfiguredEra(); era != -1) {
+        for (Id tech : eras.at(era).boosted_techs) {
+            if (tech == -1) continue;
+            auto& state = State(owner);
+            state.techs.TriggerBoost(techs, tech, -1, state.research_effects);
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2b8c6b0
+void StartingGrants::SetAllTechsByPreviousEra(Id owner, Id era) {
+    const Id chronology = game.config.eras.at(era).chronology;
+    if (chronology < 2) return;
+    auto& state = State(owner);
+    for (Id tech : techs.iteration) {
+        if (tech < 0 || static_cast<std::size_t>(tech) >= techs.definitions.size() ||
+            !earlier(game.config, chronology, techs.definitions[tech].era)) continue;
+        state.techs.acquired.at(tech) = true;
+        if (const auto& emit = state.research_effects.dispatch) {
+            using enum research::ResearchStep;
+            emit(unit_costs, tech);
+            emit(district_costs, tech);
+            emit(game_acquired, tech);
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2a76c10
+void StartingGrants::SetAllCivicsByPreviousEra(Id owner, Id era) {
+    const Id chronology = game.config.eras.at(era).chronology;
+    if (chronology < 2) return;
+    Id last = -1;
+    for (Id civic : civics.iteration) {
+        if (civic < 0 || static_cast<std::size_t>(civic) >= civics.definitions.size() ||
+            !earlier(game.config, chronology, civics.definitions[civic].era)) continue;
+        State(owner).culture.acquired.at(civic) = true;
+        Signal(GrantStep::game_civic, owner, nullptr, civic);
+        last = civic;
+    }
+    if (last != -1) Signal(GrantStep::player_civic, owner, nullptr, last);
+}
+
+// Linux XP2 RVA 0x2b81bf0
+void GrantPlayer::UpdateMaxMeleeStrengthTrained(Id value) {
+    if (value > max_melee) max_melee = value;
+}
+
+// Linux XP2 RVA 0x2b81c10
+void GrantPlayer::UpdateMaxRangedStrengthTrained(Id value) {
+    if (value > max_ranged) max_ranged = value;
+}
+
+// Linux XP2 RVA 0x2ba6bf0
+void GrantPlayer::ChangeAddOnDistrictFounding(Hash district, Hash unit, Id delta) {
+    on_district[district][unit] += delta;
+}
+
+// Linux XP2 RVA 0x2ba88e0
+bool GrantPlayer::MatchesType(const StartingUnit& unit, Id type) {
+    return unit.type == type;
+}
+
+// Linux XP2 RVA 0x2ba5590
+const StartingUnit* GrantPlayer::Find(Id type) const {
+    for (const auto& [id, unit] : units) {
+        if (MatchesType(unit, type)) return &unit;
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x1fccc80
+Id GrantPlayer::GetBuildUnit(Id type) const {
+    return type < 0 ? -1 : build_units.at(type);
+}
+
+// Linux XP2 RVA 0x2bf4100
+Id StartingGrants::GetNextUpgrade(Id owner, const UnitType& type) {
+    for (Id id : type.upgrades) {
+        if (!Definition(id)) continue;
+        const Id replacement = State(owner).GetBuildUnit(id);
+        return replacement == -1 ? id : replacement;
+    }
+    return -1;
+}
+
+// Linux XP2 RVA 0x2bf52e0
+Id StartingGrants::GetNextUpgrade(Id owner, Id type) {
+    return type == -1 ? -1 : GetNextUpgrade(owner, types.at(type));
+}
+
+// Linux XP2 RVA 0x2bf4190
+bool StartingGrants::HasPrerequisites(Id owner, const UnitType& type) {
+    return (type.tech == -1 || State(owner).techs.HasTech(techs, type.tech)) &&
+           (type.civic == -1 || State(owner).culture.HasCivic(civics, type.civic));
+}
+
+// Linux XP2 RVA 0x2bf4200
+bool StartingGrants::CheckForUnitUpgradeCycle(Id owner, const UnitType& type) {
+    Id slow = GetNextUpgrade(owner, type);
+    Id fast = GetNextUpgrade(owner, slow);
+    while (slow != -1 && fast != -1) {
+        if (slow == fast) return true;
+        slow = GetNextUpgrade(owner, slow);
+        fast = GetNextUpgrade(owner, GetNextUpgrade(owner, fast));
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2bf4080
+Id StartingGrants::GetAvailableUpgrade(Id owner, const UnitType& type) {
+    const Id next = GetNextUpgrade(owner, type);
+    if (next == -1 || !HasPrerequisites(owner, types.at(next))) return -1;
+    if (CheckForUnitUpgradeCycle(owner, types[next])) return next;
+    const Id higher = GetAvailableUpgrade(owner, types[next]);
+    return higher == -1 ? next : higher;
+}
+
+// Linux XP2 RVA 0x26afa40
+bool StartingGrants::AreSameFormationClass(const UnitType* a, const UnitType* b) {
+    return a && b && a->formation_class == b->formation_class;
+}
+
+// Linux XP2 RVA 0x26af8c0
+bool StartingGrants::AreTheSameType(Id a, Id b) const {
+    const auto* first = Definition(a);
+    const auto* second = Definition(b);
+    if (!first || !second) return false;
+    const Id domain = first->domain == 4 ? second->domain : first->domain;
+    if ((second->domain != 4 && domain != second->domain) || domain == 1 ||
+        first->trader || second->trader) return false;
+    if (AreSameFormationClass(first, second)) return true;
+    const bool first_combat = first->combat > 0 || first->range > 0;
+    const bool second_combat = second->combat > 0 || second->range > 0;
+    return first_combat == second_combat && AreSameFormationClass(first, second);
+}
+
+// Linux XP2 RVA 0x2c43240
+bool StartingGrants::AreUnitsOfSameType(const StartingUnit& a, const StartingUnit& b, bool) const {
+    return AreTheSameType(a.type, b.type);
+}
+
+// Linux XP2 RVA 0x2429090
+void StartingGrants::SetInvalidTerrain(movement::Unit& unit, Id terrain) {
+    unit.invalid_terrain.at(terrain) = true;
+}
+
+// Linux XP2 RVA 0x2c27c30
+bool StartingGrants::GetInvalidTerrain(const movement::Unit& unit, Id terrain) {
+    return terrain >= 0 && static_cast<std::size_t>(terrain) < unit.invalid_terrain.size() &&
+           unit.invalid_terrain[terrain];
+}
+
+// Linux XP2 RVA 0x2a4e010
+const std::vector<Occupant>* UnitLayer::Get(Hash index) const {
+    if (!map.IsPlot(index)) return nullptr;
+    const auto it = plots.find(index);
+    return it == plots.end() ? nullptr : &it->second;
+}
+
+// Linux XP2 RVA 0x2a4e030
+const std::vector<Occupant>* UnitLayer::Get(PlotCoord location) const {
+    return Get(map.GetPlotIndex(location));
+}
+
+// Linux XP2 RVA 0x2a4e040
+bool UnitLayer::Add(Occupant unit, Hash index) {
+    if (!map.IsPlot(index)) return false;
+    auto& list = plots[index];
+    if (std::ranges::find(list, unit) == list.end()) list.push_back(unit);
+    return true;
+}
+
+// Linux XP2 RVA 0x2a4e0b0
+bool UnitLayer::Add(Occupant unit, PlotCoord location) {
+    return Add(unit, map.GetPlotIndex(location));
+}
+
+// Linux XP2 RVA 0x2a4e100
+bool UnitLayer::Remove(Occupant unit, PlotCoord location) {
+    const auto it = plots.find(map.GetPlotIndex(location));
+    if (it == plots.end()) return false;
+    auto& list = it->second;
+    const auto found = std::ranges::find(list, unit);
+    if (found == list.end()) return false;
+    list.erase(found);
+    if (list.empty()) plots.erase(it);
+    return true;
+}
+
+// Linux XP2 RVA 0x2a4dd00
+UnitLayer& UnitContainer::AddLayer(Id layer, const Map& map) {
+    const auto it = std::ranges::find(layers, layer, &UnitLayer::id);
+    if (it != layers.end()) return *it;
+    layers.push_back({layer, map});
+    return layers.back();
+}
+
+// Linux XP2 RVA 0x2a4e6c0
+std::span<const Occupant> UnitContainer::GetUnits(PlotCoord location, Id layer) const {
+    if (layer != -1) {
+        for (const auto& grid : layers) {
+            if (grid.id == layer) {
+                if (const auto* units = grid.Get(location)) return *units;
+            }
+        }
+    }
+    return {};
+}
+
+// Linux XP2 RVA 0x2a4e7f0
+void UnitContainer::AddUnit(Occupant unit, PlotCoord location, Id layer, const Map& map) {
+    AddLayer(layer, map).Add(unit, location);
+}
+
+// Linux XP2 RVA 0x2a4e820
+Id UnitContainer::RemoveUnit(Occupant unit, PlotCoord location, Id layer) {
+    Id last = -1;
+    for (auto& grid : layers) {
+        if ((layer == -1 || grid.id == layer) && grid.Remove(unit, location)) last = grid.id;
+    }
+    return last;
+}
+
+bool StartingGrants::Conflict(const StartingUnit& unit, PlotCoord location, Id layer) const {
+    for (const auto& other : occupants.GetUnits(location, layer)) {
+        if (other.owner != unit.owner) return true;
+        if (other.id != unit.id &&
+            AreUnitsOfSameType(unit, players.at(other.owner).units.at(other.id), false)) return true;
+    }
+    return false;
+}
+
+// Partial. Starting placements pass an empty filter.
+// Linux XP2 RVA 0x2c42d70
+const Map::Plot* StartingGrants::FindAlternateLocation(const StartingUnit& unit, PlotCoord center,
+                                                       Id range, bool skip_center) const {
+    if (!game.map || !plot) throw std::logic_error("alternate placement requires map queries");
+    const auto& map = *game.map;
+    const auto& type = types.at(unit.type);
+    const Id layer = unit.layer == -1 ? type.layer : unit.layer;
+    const auto* origin = map.GetPlot(center);
+    if (!origin) return nullptr;
+    const auto home = plot(unit, *origin);
+    Id area = home.area;
+    if (type.domain == 0 && !home.water) {
+        if (const auto* water = map.GetPlot(closest_water(center, 31, -1))) {
+            area = plot(unit, *water).area;
+        }
+    }
+    Id score = std::numeric_limits<Id>::max();
+    const Map::Plot* best = nullptr;
+    for (std::int64_t q = -std::int64_t{range}; q <= range; ++q) {
+        for (std::int64_t r = -std::int64_t{range}; r <= range; ++r) {
+            const auto* candidate = map.GetPlotFromDeltaWithRangeCheck(center, q, r, range);
+            if (!candidate || (skip_center && q == 0 && r == 0)) continue;
+            const auto location = candidate->location;
+            if (!IsValidLocation(unit, location, 0x40, nullptr, INT32_MAX)) continue;
+            const auto tile = plot(unit, *candidate);
+            if (!tile.revealed || Conflict(unit, location, layer)) continue;
+            const auto distance = map.GetPlotDistance(origin->index, candidate->index);
+            const Id cost = tile.area == area ? distance : static_cast<Id>(3u * distance);
+            if (cost < score) {
+                score = cost;
+                best = candidate;
+            }
+        }
+    }
+    return best;
+}
+
+// Partial. Starting units only, without custom filters or barbarian clan rules.
+// Linux XP2 RVA 0x2c424c0
+Id StartingGrants::IsValidLocation(const StartingUnit& unit, PlotCoord location, Hash flags,
+                                    PlotCoord* result, Id range) const {
+    if (!game.map || !plot) throw std::logic_error("placement requires map queries");
+    const auto* target = game.map->GetPlot(location);
+    bool invalid_plot = !target;
+    if (target && !(flags & 0x20)) {
+        const auto tile = plot(unit, *target);
+        const auto& moving = players.at(unit.owner).movement.units.at(unit.id);
+        const auto& type = types.at(unit.type);
+        invalid_plot = tile.impassable || GetInvalidTerrain(moving, tile.terrain);
+        if (!tile.city_domain_valid &&
+            ((moving.domain == 2 && tile.water && !moving.can_embark) ||
+             (moving.domain == 0 && !tile.water && !(flags & 0x80)))) invalid_plot = true;
+        if (type.spy && !tile.district) invalid_plot = true;
+        const bool foreign = tile.owner != -1 && tile.owner != unit.owner;
+        if (foreign && tile.blocked_entry) invalid_plot = true;
+        if (tile.defender && (!(flags & 1) || (moving.embarked && tile.defender_embarked))) {
+            invalid_plot = true;
+        }
+        if (!invalid_plot && foreign && !type.spy && !type.trader) {
+            if (tile.war) {
+                invalid_plot = tile.defensible &&
+                    (moving.ranged_combat > moving.combat || (flags & 0x40) ||
+                     moving.bombard_combat > moving.combat ||
+                     (fortify::IsCombat(moving) && !(flags & 1)));
+            } else if ((flags & 3) != 3) {
+                invalid_plot = tile.borders_closed || (tile.district && tile.district_defense_q8 > 0);
+            }
+        }
+    }
+    if (invalid_plot && !(flags & 0x30)) return 0;
+    if (!invalid_plot && !(flags & 0x20)) {
+        if (result) *result = target->location;
+        return 1;
+    }
+    const auto* alternate = FindAlternateLocation(unit, location, range == INT32_MAX ? 10 : range, true);
+    if (!result || !alternate) return 0;
+    *result = alternate->location;
+    return 2;
+}
+
+// Partial. The initial placement and relocation paths use (1,0) and (0,0).
+// Sight, improvement and other plot entry effects remain synchronous calls.
+// Linux XP2 RVA 0x2c41520
+Id StartingGrants::Set(StartingUnit& unit, PlotCoord destination, bool validate) {
+    if (!game.map || !plot) throw std::logic_error("unit placement requires map queries");
+    if (validate && !IsValidLocation(unit, destination, 0, nullptr, INT32_MAX)) return 0;
+    auto& state = State(unit.owner);
+    auto& moving = state.movement.units.at(unit.id);
+    const auto from = unit.operations.location;
+    const auto& map = *game.map;
+    const auto* dest = map.GetPlot(destination);
+    if (!dest) throw std::invalid_argument("missing starting destination");
+    const Occupant key{unit.owner, unit.id};
+    Id layer = -1;
+    if (from.IsValid()) {
+        layer = occupants.RemoveUnit(key, from, -1);
+        if (layer == 0) --layer_zero_counts[map.GetPlotIndex(from)];
+    }
+    unit.operations.SetLocation(destination);
+    if (moving.formation) state.formation_locations[*moving.formation] = destination;
+    unit.layer = layer == -1 ? types.at(unit.type).layer : layer;
+    occupants.AddUnit(key, destination, unit.layer, map);
+    if (unit.layer == 0) ++layer_zero_counts[map.GetPlotIndex(destination)];
+    const auto tile = plot(unit, *dest);
+    moving.embarked = tile.water && !tile.city_domain_valid && moving.can_embark;
+    const Id prior = from.IsValid() ? map.GetPlotIndex(from) : -1;
+    Signal(GrantStep::sight, unit.owner, &unit, prior);
+    Signal(GrantStep::improvement_moved, unit.owner, &unit, prior);
+    fortify::SetFortifyTurns(unit.operations, 0);
+    const auto turns = plot(unit, *dest).fortification;
+    if (turns > 0) fortify::SetFortifyTurns(unit.operations, turns);
+    Signal(GrantStep::entry_effects, unit.owner, &unit, prior);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2b55f40
+Id StartingGrants::GetTotalWeight(std::span<const WeightedChoice> choices) {
+    Hash total = 0;
+    for (const auto& item : choices) total += item.weight;
+    return static_cast<Id>(total);
+}
+
+// Linux XP2 RVA 0x2b55830
+Id StartingGrants::ChooseByWeight(std::span<const WeightedChoice> choices) {
+    Hash roll = game.GetRandNum(static_cast<std::uint16_t>(GetTotalWeight(choices)));
+    Id selected = 0;
+    for (const auto& item : choices) {
+        selected = item.index;
+        roll -= item.weight;
+        if (static_cast<Id>(roll) < 0) break;
+    }
+    return selected;
+}
+
+// Linux XP2 RVA 0x2b55220
+Id StartingGrants::GetNextCitizenNameIndex(Id owner, Id source) {
+    auto& state = State(owner);
+    if (state.names.empty()) return -1;
+    const auto count = std::min(state.names.size(), state.name_counts.size());
+    std::vector<WeightedChoice> pool;
+    Id minimum = INT32_MAX;
+    // Equivalent to trying successive use counts from zero, preserving row order.
+    for (std::size_t i = 0; i < count; ++i) {
+        const auto [female, modern] = state.names[i];
+        const bool eligible = source == 0 || (source == 1 && female) || (source == 2 && !female) ||
+            (source == 3 && female && !modern) || (source == 4 && !female && !modern) ||
+            (source == 5 && female && modern) || (source == 6 && !female && modern);
+        const Id uses = state.name_counts[i];
+        if (!eligible || uses < 0 || uses > minimum) continue;
+        if (uses < minimum) {
+            pool.clear();
+            minimum = uses;
+        }
+        pool.push_back({static_cast<Id>(i), 1});
+    }
+    if (pool.empty()) throw std::invalid_argument("no eligible citizen names");
+    const Id index = ChooseByWeight(pool);
+    state.name_counts[index] = static_cast<std::int16_t>(state.name_counts[index] + 1);
+    return index;
+}
+
+// Linux XP2 RVA 0x2ba71d0
+void StartingGrants::AssignBasePromotions(StartingUnit* unit) {
+    if (!unit) return;
+    auto& promotions = State(unit->owner).base_promotions;
+    for (std::size_t i = 0; i < promotions.size(); ++i) {
+        const auto row = promotions[i];
+        if (row.type == unit->type && row.count > 0 && unit->promotions.insert(row.promotion).second) {
+            Signal(GrantStep::promotion, unit->owner, unit, row.promotion);
+        }
+    }
+}
+
+// Partial. Ordinary new units. AI, special unit subsystems and ability,
+// promotion and experience effects are outside the initialized fields here.
+// Linux XP2 RVA 0x2c26ab0
+bool StartingGrants::InitializeUnit(StartingUnit& unit) {
+    const auto& type = types.at(unit.type);
+    auto& moving = State(unit.owner).movement.units.at(unit.id);
+    unit.military_formation = type.combat > 0 ? 0 : -1;
+    moving.domain = type.domain;
+    moving.combat = type.combat;
+    moving.ranged_combat = type.ranged;
+    moving.bombard_combat = type.bombard;
+    moving.base_moves = type.base_moves;
+    moving.can_capture = type.capture;
+    moving.can_attack = type.attack;
+    moving.attacks_remaining = moving.GetMaxNumAttacks();
+    unit.sight = type.sight;
+    unit.range = type.range;
+    moving.remaining_q8 = whole(moving.GetMaxMoves());
+    unit.build_charges = type.build_charges;
+    unit.park_charges = type.park_charges;
+    unit.disaster_charges = type.disaster_charges;
+    unit.zoc = type.zoc;
+    unit.action_charges = type.action_charges;
+    moving.invalid_terrain.resize(terrain_count);
+    SetInvalidTerrain(moving, 16);
+    Signal(GrantStep::initial_abilities, unit.owner, &unit);
+    AssignBasePromotions(&unit);
+    if (type.initial_level >= 2) Signal(GrantStep::initial_experience, unit.owner, &unit);
+    return true;
+}
+
+// Partial. First member of a fresh formation, no recycled slots or reattachment.
+// Linux XP2 RVA 0x2b04e20
+void StartingGrants::CreateFormation(StartingUnit& unit) {
+    auto& state = State(unit.owner);
+    auto& roster = state.movement;
+    const auto id = fresh_id(roster.formations.size());
+    auto& member = roster.units.at(unit.id);
+    if (member.formation || roster.formations.contains(id)) {
+        throw std::logic_error("expected an unassigned starting unit and fresh formation");
+    }
+    roster.formations[id].members.push_back(unit.id);
+    member.formation = id;
+    state.formation_locations[id] = invalid;
+    roster.UpdateAttributes(id, reports);
+}
+
+// Partial. New-game parameters only, without requested IDs, existing
+// formations, scratch players, originating cities or recycled slots.
+// Linux XP2 RVA 0x2ba4f30
+StartingUnit* StartingGrants::Create(Id owner, Hash hash) {
+    const auto* def = FindUnitDefinition(hash);
+    if (!def) return nullptr;
+    auto& state = State(owner);
+    auto& roster = state.movement;
+    const auto id = fresh_id(state.units.size());
+    const Id type = static_cast<Id>(def - types.data());
+    if (state.units.contains(id) || roster.units.contains(id)) {
+        throw std::logic_error("expected fresh starting unit slots");
+    }
+    auto* unit = &state.units.emplace(id, StartingUnit{owner, type, id}).first->second;
+    roster.units.try_emplace(id);
+    if (InitializeUnit(*unit)) {
+        state.peak_units = std::max(state.peak_units, static_cast<Hash>(state.units.size()));
+        CreateFormation(*unit);
+        roster.RestoreMovement(*roster.units.at(id).formation, reports);
+        if (def->spy || def->archaeologist) unit->citizen_name = GetNextCitizenNameIndex(owner, 0);
+    } else {
+        state.units.erase(id);
+        roster.units.erase(id);
+        unit = nullptr;
+    }
+    Signal(GrantStep::game_unit, owner, unit);
+    Signal(GrantStep::player_unit, owner, unit);
+    return unit;
+}
+
+// Linux XP2 RVA 0x26aefa0
+StartingUnit* StartingGrants::InitUnit(Id owner, PlotCoord location, Hash hash) {
+    auto* unit = Create(owner, hash);
+    if (unit && location.IsValid()) Set(*unit, location, true);
+    return unit;
+}
+
+// Linux XP2 RVA 0x26aef20
+StartingUnit* StartingGrants::InitUnit(Id owner, Id type, PlotCoord location) {
+    const auto* def = FindUnitDefinition(static_cast<Hash>(type));
+    return def ? InitUnit(owner, location, def->hash) : nullptr;
+}
+
+// Linux XP2 RVA 0x26aeeb0
+StartingUnit* StartingGrants::InitUnitByName(Id owner, const char* name, PlotCoord location) {
+    return InitUnit(owner, location, MakeHash(name));
+}
+
+// Partial. The start-era diplomatic victory point contribution is stored
+// separately. The general tracked-value history and tooltip are omitted.
+// Linux XP2 RVA 0x2b2b000
+void StartingGrants::InitializeStartingState(Id owner) {
+    const auto& player = game.players.at(owner);
+    const Id era = player.era;
+    if (era == -1) return;
+    const auto& rules = eras.at(era);
+    const auto start = player.location;
+    auto& state = State(owner);
+    state.treasury.ChangeGoldBalance(whole(AdjustForGameSpeed(rules.gold)));
+    state.religion.ChangeFaithBalance(whole(AdjustForGameSpeed(rules.faith)), faith, faith_effects);
+    const auto chronology = game.config.eras.at(era).chronology;
+    BoostCivics(owner);
+    BoostTechs(owner);
+    if (chronology >= 2) {
+        SetAllTechsByPreviousEra(owner, era);
+        SetAllCivicsByPreviousEra(owner, era);
+    }
+
+    const auto& slot = game.config.slots[owner];
+    const bool is_major = slot.IsMajor();
+    const bool has_objects = !state.units.empty() || player.first_unit || player.settler ||
+        !player.city_order.empty() || player.capital;
+    if (!has_objects && (is_major || FindUnitDefinition(MakeHash("UNIT_SETTLER")))) {
+        bool first = true;
+        if (!is_major) {
+            if (auto* unit = InitUnitByName(owner, "UNIT_SETTLER", start)) {
+                Signal(GrantStep::starting_unit, owner, unit);
+            }
+        }
+        for (const auto& row : is_major ? rules.major_units : rules.minor_bonus) {
+            if (is_major && slot.IsHuman() && row.ai_only) continue;
+            const auto* type = Definition(row.unit);
+            if (!type) continue;
+            const auto count = quantity(row, player.difficulty);
+            if (!count) continue;
+            if (row.on_district) {
+                state.ChangeAddOnDistrictFounding(*row.on_district, type->hash, *count);
+                continue;
+            }
+            for (Id n = 0; n < *count; ++n) {
+                Id build = row.unit;
+                if (is_major && GetAvailableUpgrade(owner, *type) != -1) {
+                    build = GetAvailableUpgrade(owner, *type);
+                }
+                auto* unit = InitUnit(owner, state.GetBuildUnit(build), start);
+                if (!unit) {
+                    if (is_major) continue;
+                    throw std::invalid_argument("invalid minor bonus unit");
+                }
+                // Only the first successfully created major unit bypasses
+                // both the alternate-location check and the extra game signal.
+                if (is_major && first) {
+                    first = false;
+                    continue;
+                }
+                if (!is_major || row.not_start_tile || (!type->trader && Conflict(*unit, start, unit->layer))) {
+                    PlotCoord destination = invalid;
+                    if (IsValidLocation(*unit, start, 0x20, &destination, is_major ? 2 : 1) == 2) {
+                        Set(*unit, destination, false);
+                    }
+                }
+                Signal(GrantStep::starting_unit, owner, unit);
+            }
+        }
+    }
+    state.UpdateMaxMeleeStrengthTrained(is_major ? rules.major_melee : rules.minor_melee);
+    state.UpdateMaxRangedStrengthTrained(is_major ? rules.major_ranged : rules.minor_ranged);
+    if (is_major && rules.diplo_vp) {
+        const auto delta = whole(*rules.diplo_vp);
+        state.other_diplo_vp_q8 = static_cast<Id>(static_cast<Hash>(state.other_diplo_vp_q8) + delta);
+        Signal(GrantStep::diplo_vp, owner, nullptr, *rules.diplo_vp);
+    }
+    for (const auto& gov : rules.governments) {
+        if (gov.id == -1 || gov.change) continue;
+        const policies::Context context{policies, civics, state.culture, techs, state.techs,
+            game.GetCurrentGameTurn(), ConfiguredEra(), player.era};
+        state.policies.SetCurrentGovernment(context, gov.id, state.policy_observer);
+    }
+    for (Id civic : rules.starting_civics) {
+        if (civic != -1) state.culture.SetProgressingCivic(civics, civic, civics::InsertMode::Replace);
+    }
+}
+
+} // namespace c6::initialization

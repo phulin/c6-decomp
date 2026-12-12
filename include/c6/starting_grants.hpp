@@ -1,0 +1,204 @@
+#pragma once
+
+#include "c6/initialization.hpp"
+#include "c6/policies.hpp"
+#include "c6/religion.hpp"
+#include "c6/treasury.hpp"
+
+#include <deque>
+
+namespace c6::initialization {
+
+[[nodiscard]] Hash MakeHash(const char* name);
+
+struct UnitGrant {
+    Id unit = -1, quantity = 1;
+    bool not_start_tile = false, ai_only = false;
+    std::optional<Hash> on_district{};
+    std::optional<Id> min_difficulty{};
+    float difficulty_delta = 0;
+};
+
+struct GovernmentGrant {
+    Id id;
+    bool change = false;
+};
+
+struct EraGrants {
+    Id gold = 0, faith = 0;
+    Id major_melee = 0, major_ranged = 0, minor_melee = 0, minor_ranged = 0;
+    std::optional<Id> diplo_vp{};
+    std::vector<Id> boosted_civics{}, boosted_techs{}, starting_civics{};
+    std::vector<GovernmentGrant> governments{};
+    std::vector<UnitGrant> major_units{}, minor_bonus{};
+};
+
+struct UnitType {
+    Hash hash = none, formation_class = none;
+    Id domain = 2, layer = 0;
+    Id base_moves = 0, combat = 0, ranged = 0, bombard = 0;
+    Id sight = 0, range = 0, build_charges = 0, park_charges = 0;
+    Id disaster_charges = 0, action_charges = 0, initial_level = 1;
+    bool trader = false, spy = false, archaeologist = false;
+    bool zoc = false, capture = false, attack = false;
+    Id tech = -1, civic = -1;
+    std::vector<Id> upgrades{};
+};
+
+struct StartingUnit {
+    Id owner, type;
+    movement::Id id;
+    Id layer = -1, military_formation = -1;
+    Id sight = 0, range = 0, build_charges = 0, park_charges = 0;
+    Id disaster_charges = 0, action_charges = 0, citizen_name = -1;
+    bool zoc = false;
+    std::set<Id> promotions{};
+    skip_turn::Operations operations{};
+};
+
+struct BasePromotion {
+    Id type, promotion, count;
+};
+
+struct CitizenName {
+    bool female, modern;
+};
+
+struct WeightedChoice {
+    Id index, weight;
+};
+
+struct GrantPlayer {
+    Treasury treasury;
+    religion::PlayerReligion religion;
+    research::PlayerTechs techs;
+    civics::PlayerCulture culture;
+    policies::PlayerPolicies policies;
+    research::ResearchEffects research_effects{};
+    policies::Observer policy_observer{};
+    movement::Player movement{};
+    std::map<movement::Id, StartingUnit> units{};
+    std::map<movement::Id, PlotCoord> formation_locations{};
+    std::vector<Id> build_units{};
+    std::vector<BasePromotion> base_promotions{};
+    std::vector<CitizenName> names{};
+    std::vector<std::int16_t> name_counts{};
+    std::map<Hash, std::map<Hash, Hash>> on_district{};
+    Id max_melee = 0, max_ranged = 0, other_diplo_vp_q8 = 0;
+    std::uint32_t peak_units = 0;
+
+    [[nodiscard]] static bool MatchesType(const StartingUnit&, Id type);
+    [[nodiscard]] const StartingUnit* Find(Id type) const;
+    [[nodiscard]] Id GetBuildUnit(Id type) const;
+    void ChangeAddOnDistrictFounding(Hash district, Hash unit, Id delta);
+    void UpdateMaxMeleeStrengthTrained(Id value);
+    void UpdateMaxRangedStrengthTrained(Id value);
+};
+
+// Results of map, visibility, diplomacy and defender queries for a particular unit.
+struct PlacementPlot {
+    Id area = 0, terrain = -1, owner = -1;
+    bool impassable = false, revealed = false, water = false;
+    bool city_domain_valid = false, district = false, defensible = false;
+    Id district_defense_q8 = 0;
+    bool blocked_entry = false, borders_closed = false, war = false;
+    bool defender = false, defender_embarked = false;
+    Id fortification = 0;
+};
+
+struct Occupant {
+    Id owner;
+    movement::Id id;
+    bool operator==(const Occupant&) const = default;
+};
+
+struct UnitLayer {
+    Id id;
+    const Map& map;
+    std::map<Hash, std::vector<Occupant>> plots{};
+
+    [[nodiscard]] const std::vector<Occupant>* Get(Hash index) const;
+    [[nodiscard]] const std::vector<Occupant>* Get(PlotCoord) const;
+    bool Add(Occupant, Hash index);
+    bool Add(Occupant, PlotCoord);
+    bool Remove(Occupant, PlotCoord);
+};
+
+struct UnitContainer {
+    std::deque<UnitLayer> layers{};
+    UnitLayer& AddLayer(Id layer, const Map& map);
+    [[nodiscard]] std::span<const Occupant> GetUnits(PlotCoord, Id layer) const;
+    void AddUnit(Occupant, PlotCoord, Id layer, const Map& map);
+    Id RemoveUnit(Occupant, PlotCoord, Id layer);
+};
+
+enum class GrantStep {
+    game_civic, player_civic, initial_abilities, promotion, initial_experience,
+    game_unit, player_unit, sight, improvement_moved, entry_effects, starting_unit, diplo_vp
+};
+
+// Entries in the two rule tables use collection indices. Supply the player
+// replacement map and initialized graphs before running the starting-state pass.
+struct StartingGrants {
+    Initializer& game;
+    const research::GameTechs& techs;
+    const civics::GameCulture& civics;
+    const policies::Rules& policies;
+    world::Religion& faith;
+    religion::FaithEffects& faith_effects;
+    movement::Reporter& reports;
+    Economic economic{100};
+    std::vector<EraGrants> eras{};
+    std::vector<UnitType> types{};
+    std::size_t terrain_count = 17;
+    std::map<Id, GrantPlayer> players{};
+    UnitContainer occupants{};
+    std::map<Id, std::uint8_t> layer_zero_counts{};
+    std::function<PlacementPlot(const StartingUnit&, const Map::Plot&)> plot{};
+    std::function<PlotCoord(PlotCoord, Id, Id)> closest_water{};
+    // Arguments are step, player, unit (when applicable), and step-specific
+    // civic, promotion, previous plot or points delta. No invalidation of active traversals.
+    std::function<void(GrantStep, Id, StartingUnit*, Id)> dispatch{};
+
+    GrantPlayer& State(Id owner);
+    [[nodiscard]] const UnitType* FindUnitDefinition(Hash key) const;
+    [[nodiscard]] Id AdjustForGameSpeed(Id value) const;
+    void BoostCivics(Id owner);
+    void BoostTechs(Id owner);
+    void SetAllTechsByPreviousEra(Id owner, Id era);
+    void SetAllCivicsByPreviousEra(Id owner, Id era);
+    [[nodiscard]] bool HasPrerequisites(Id owner, const UnitType& type);
+    [[nodiscard]] Id GetNextUpgrade(Id owner, const UnitType& type);
+    [[nodiscard]] Id GetNextUpgrade(Id owner, Id type);
+    [[nodiscard]] bool CheckForUnitUpgradeCycle(Id owner, const UnitType& type);
+    [[nodiscard]] Id GetAvailableUpgrade(Id owner, const UnitType& type);
+    [[nodiscard]] static bool AreSameFormationClass(const UnitType* a, const UnitType* b);
+    [[nodiscard]] bool AreTheSameType(Id a, Id b) const;
+    [[nodiscard]] bool AreUnitsOfSameType(const StartingUnit&, const StartingUnit&, bool) const;
+    [[nodiscard]] static bool GetInvalidTerrain(const movement::Unit&, Id terrain);
+    static void SetInvalidTerrain(movement::Unit&, Id terrain);
+    [[nodiscard]] const Map::Plot* FindAlternateLocation(const StartingUnit&, PlotCoord, Id range,
+                                                         bool skip_center) const;
+    [[nodiscard]] Id IsValidLocation(const StartingUnit&, PlotCoord, Hash flags,
+                                     PlotCoord* result, Id range) const;
+    Id Set(StartingUnit&, PlotCoord, bool validate);
+    static Id GetTotalWeight(std::span<const WeightedChoice> choices);
+    Id ChooseByWeight(std::span<const WeightedChoice> choices);
+    Id GetNextCitizenNameIndex(Id owner, Id source);
+    void AssignBasePromotions(StartingUnit*);
+    bool InitializeUnit(StartingUnit&);
+    void CreateFormation(StartingUnit&);
+    StartingUnit* Create(Id owner, Hash hash);
+    StartingUnit* InitUnit(Id owner, PlotCoord location, Hash hash);
+    StartingUnit* InitUnit(Id owner, Id type, PlotCoord location);
+    StartingUnit* InitUnitByName(Id owner, const char* name, PlotCoord location);
+    void InitializeStartingState(Id owner);
+
+private:
+    [[nodiscard]] const UnitType* Definition(Id index) const;
+    [[nodiscard]] Id ConfiguredEra() const;
+    [[nodiscard]] bool Conflict(const StartingUnit&, PlotCoord, Id layer) const;
+    void Signal(GrantStep step, Id owner, StartingUnit* unit = nullptr, Id value = -1);
+};
+
+} // namespace c6::initialization
