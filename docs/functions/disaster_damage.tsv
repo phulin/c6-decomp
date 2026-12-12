@@ -10,7 +10,7 @@ rva	implementation	test	status	limits
 0x2a10af0	c6::disaster_damage::Manager::DamageSpecifiedUnit	tests/disaster_damage.cpp units	implemented	Resolved player modifiers, retreat rules, health and operation effects supplied.
 0x2a10e40	c6::disaster_damage::Manager::DestroySpecifiedImprovement	tests/disaster_damage.cpp improvements	implemented	Governor lookup, resistance and pillage subscribers supplied. Existing builder handles removal.
 0x2a10f70	c6::disaster_damage::Manager::PillageBuilding	tests/disaster_damage.cpp structures	implemented	Resolved definitions and district views. Pillage subscribers supplied.
-0x2a110f0	c6::disaster_damage::Manager::PillageDistrict(Id, Id&)	tests/disaster_damage.cpp structures	implemented	Resolved definitions and district views. Pillage subscribers supplied.
+0x2a110f0	c6::disaster_damage::Manager::PillageDistrict(Id, Id&)	tests/disaster_damage.cpp structures, repair_progress	implemented	Resolved definitions and district views. Pillage subscribers supplied.
 0x2a11380	c6::disaster_damage::Manager::DestroyCity	tests/disaster_damage.cpp cities	implemented	Destruction signal and DestroyCityAndMoveCapital supplied.
 0x2a11440	c6::disaster_damage::Manager::LosePopulation	tests/disaster_damage.cpp cities	implemented	Population effects supplied.
 0x2a114d0	c6::disaster_damage::Manager::KillCivilian	tests/disaster_damage.cpp civilians	implemented	Retreat and player immunity supplied. Existing delayed unit lifetime.

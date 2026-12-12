@@ -1,5 +1,6 @@
 #include "c6/disaster_damage.hpp"
 #include "c6/fallout.hpp"
+#include "c6/pillage.hpp"
 #include "c6/weather.hpp"
 
 #include <iostream>
@@ -251,6 +252,40 @@ void improvements() {
     tile.owner = 2;
     tile.city_id = 42;
     check(!d.PillageImprovement(10) && !tile.pillaged, "lost city");
+}
+
+void repair_progress() {
+    Fixture f;
+    auto& queue = f.city().queue;
+    queue.buildings_q8.resize(4);
+    queue.districts_q8.resize(2);
+    queue.zoning_plots.resize(2, -1);
+    ZoningDefinition types[2]{};
+    types[1].canal = true;
+    PlayerDistrictProduction costs{types, {10, 52}};
+    DistrictProduction districts{costs, f.yields, {&f.work}};
+    f.work.cost = 33;
+    PillageEffects effects{f.map};
+    effects.plots = f.cities.plots;
+    effects.plots[11].valid_domains = 7;
+    List order;
+    effects.building_changed = [&](Id b, bool value) {
+        check(value && queue.buildings_q8[b] == 15 * 256, "whole building progress before signal");
+        order.push_back(b);
+    };
+    effects.district_pillaged = [&](DistrictWork& work) {
+        check(work.IsPillaged() && queue.districts_q8[1] == 24 * 256 &&
+              queue.zoning_plots[1] == 11 && effects.plots[11].valid_domains == 6,
+              "repair progress and closed canal before district signal");
+        order.push_back(9);
+    };
+    effects.notify = [](auto, auto, auto) { throw std::runtime_error("no named pillager"); };
+    queue.effects.pillage = &effects;
+    queue.effects.districts = &districts;
+    f.damage.building_cost = [](const Record&, Id) { return 21; };
+    check(f.damage.PillageDistrict(11) && f.damage.PillageDistrict(11) &&
+          order == List{0, 1, 2, 9, 9} && f.defense.pillaged && !f.rng.calls,
+          "same district hit twice, changed buildings signal once");
 }
 
 void structures() {
@@ -551,6 +586,7 @@ void event() {
 int main() try {
     counters();
     improvements();
+    repair_progress();
     structures();
     cities();
     defenses();

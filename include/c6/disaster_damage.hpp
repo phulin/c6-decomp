@@ -47,6 +47,7 @@ struct Manager {
     std::function<bool(const governors::Instance&)> prevents_damage{};
     std::function<const PopulationEffects*(Record&)> population{};
     std::function<void(Id plot)> improvement_pillaged{};
+    std::function<Id(const Record&, Id building)> building_cost{};
     std::function<void(Record&, Id building)> building_pillaged{}, remove_building{};
     std::function<void(Record&, DistrictWork&)> district_pillaged{};
     std::function<void(Id owner, Record&)> city_signal{};

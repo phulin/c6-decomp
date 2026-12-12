@@ -200,7 +200,8 @@ Id Manager::GetFirstPillagableBuilding(const Record& city, const DistrictWork& d
 }
 
 void Manager::pillage(Record& city, Id building) {
-    city.buildings.entries.at(building).pillaged = true;
+    const Id cost = building_cost ? building_cost(city, building) : buildings.at(building).cost;
+    city.buildings.SetPillaged(building, true, false, -1, city.queue, cost);
     if (building_pillaged) building_pillaged(city, building);
 }
 
@@ -250,8 +251,9 @@ Id Manager::pillage_district(Id plot, Id& owner, bool specified) {
         if (city->buildings.HasBuilding(i) && city->buildings.GetBuildingLocation(i) == plot &&
             (specified || buildings[i].pillage)) pillage(*city, i);
     }
-    district->state.pillaged = true;
-    if (district->combat) district->combat->pillaged = true;
+    if (auto* production = city->queue.effects.districts)
+        production->SetPillaged(district, true, -1, -1, city->queue);
+    else district->SetPillaged(true);
     if (district_pillaged) district_pillaged(*city, *district);
     owner = city->key.owner;
     return 1;
