@@ -1,0 +1,471 @@
+#include "c6/city_turn.hpp"
+
+#include <algorithm>
+#include <cmath>
+#include <limits>
+#include <stdexcept>
+
+namespace c6 {
+namespace {
+
+std::int32_t Add(std::int32_t a, std::int32_t b) noexcept {
+    return static_cast<std::int32_t>(std::int64_t{a} + b);
+}
+
+std::int32_t FromWhole(std::int32_t value) noexcept {
+    return static_cast<std::int32_t>(std::int64_t{value} * 256);
+}
+
+const ProjectPower* ActiveProject(const PowerContext& context) {
+    const auto project = context.queue.GetCurrentProduction(ProductionKind::project);
+    if (project == -1) {
+        return nullptr;
+    }
+    const auto rows = context.rules.projects;
+    const auto row = std::ranges::find(rows, project, &ProjectPower::project);
+    return row == rows.end() ? nullptr : &*row;
+}
+
+}  // namespace
+
+// Linux XP2 RVA 0x241faf0
+void CityCulture::ChangeBorderExpansionModifier(std::int32_t delta) noexcept {
+    expansion_modifier = Add(expansion_modifier, delta);
+}
+
+// Linux XP2 RVA 0x2882d50
+std::int32_t CityCulture::GetBorderExpansionModifier() const noexcept {
+    return expansion_modifier;
+}
+
+// Linux XP2 RVA 0x242d6c0
+void CityCulture::SetNoCultureBorderExpansion(bool value) noexcept {
+    no_expansion = value;
+}
+
+// Linux XP2 RVA 0x2882d30
+bool CityCulture::GetNoCultureBorderExpansion() const noexcept {
+    return no_expansion;
+}
+
+// Linux XP2 RVA 0x28804c0
+std::int32_t CityCulture::GetCultureCostNextPlot(
+    const BorderExpansion& border, const Economic& economic) const {
+    const auto base = static_cast<std::int32_t>(std::int64_t{plots_acquired} * border.later_multiplier);
+    const auto cost = std::pow(static_cast<double>(base), static_cast<double>(border.later_exponent));
+    // cvttsd2si returns INT_MIN for a nonrepresentable result.
+    const auto increase = cost >= -2147483648.0 && cost < 2147483648.0
+        ? static_cast<std::int32_t>(cost) : std::numeric_limits<std::int32_t>::min();
+    return economic.AdjustForGameSpeed(FromWhole(Add(border.first_cost, increase))) >> 8;
+}
+
+// Linux XP2 RVA 0x2881e20
+void CityCulture::GetBuyablePlotList(const Map& map, const PlotInfluence& rules,
+    std::vector<std::int32_t>& candidates) const {
+    const auto* center = map.GetPlot(rules.center);
+    if (!center || rules.plots.size() != map.GetPlotCount()) {
+        throw std::invalid_argument("border expansion requires a city and matching map plots");
+    }
+    candidates.reserve(16);
+    auto best = std::numeric_limits<std::int32_t>::max();
+    const auto limit = std::int64_t{rules.max_distance};
+    for (auto dx = -limit; dx <= limit; ++dx) {
+        for (auto dy = -limit; dy <= limit; ++dy) {
+            const auto* plot = map.GetPlotFromDeltaWithRangeCheck(center->location,
+                static_cast<std::int32_t>(dx), static_cast<std::int32_t>(dy), rules.max_distance);
+            if (!plot || rules.plots[plot->index].owner != -1) {
+                continue;
+            }
+            bool adjacent = false;
+            for (int direction = 0; direction < 6; ++direction) {
+                if (const auto* neighbor = map.GetAdjacentPlot(plot->location, direction)) {
+                    const auto& row = rules.plots[neighbor->index];
+                    if (row.owner == rules.owner && row.purchased_by_city == rules.city) {
+                        adjacent = true;
+                        break;
+                    }
+                }
+            }
+            if (!adjacent) {
+                continue;
+            }
+            const auto distance = map.GetPlotDistance(plot->index, rules.center);
+            auto score = static_cast<std::int32_t>(
+                std::int64_t{distance} * rules.distance_multiplier * 2);
+            if (score <= 0) {
+                continue;
+            }
+            const auto& row = rules.plots[plot->index];
+            if (row.visible_resource) {
+                if (distance <= 3) {
+                    score = Add(score, rules.resource_cost);
+                }
+            } else {
+                if (row.water) {
+                    score = Add(score, rules.water_cost);
+                }
+                if (distance > 3) {
+                    score = Add(score, rules.ring_cost);
+                }
+            }
+            if (row.improvement != -1) {
+                score = Add(score, row.improvement == rules.barbarian_camp
+                    ? rules.ring_cost : rules.improvement_cost);
+            }
+            if (row.natural_wonder) {
+                score = Add(score, rules.natural_wonder_cost);
+            }
+            for (const auto yield : row.yields) {
+                score = Add(score, static_cast<std::int32_t>(std::int64_t{yield} * rules.yield_point_cost));
+            }
+            bool near_wonder = false;
+            for (int direction = 0; direction < 6; ++direction) {
+                const auto* neighbor = map.GetAdjacentPlot(plot->location, direction);
+                if (!neighbor || rules.plots[neighbor->index].owner != -1) {
+                    continue;
+                }
+                const auto& other = rules.plots[neighbor->index];
+                if (other.visible_resource) {
+                    score = Add(score, -1);
+                }
+                if (other.natural_wonder) {
+                    score = Add(score, -1);
+                    if (map.GetPlotDistance(neighbor->index, rules.center) < 4) {
+                        near_wonder = true;
+                    }
+                }
+            }
+            if (near_wonder) {
+                score = Add(score, -1);
+            }
+            if (score < best) {
+                candidates.clear();
+                best = score;
+            }
+            if (score == best) {
+                candidates.push_back(plot->index);
+            }
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2880530
+const Map::Plot* CityCulture::GetNextBuyablePlot(const BorderExpansion& border) const {
+    const auto candidates = border.buyable_plots();
+    if (static_cast<std::int32_t>(candidates.size()) <= 0) {
+        return nullptr;
+    }
+    const auto choice = border.gameplay.Get(static_cast<std::uint16_t>(candidates.size()));
+    return border.map.GetPlot(candidates[choice]);
+}
+
+// Linux XP2 RVA 0x2880290
+void CityCulture::DoBorderExpansion(const BorderExpansion& border, const Economic& economic) {
+    if (!border.capability || GetNoCultureBorderExpansion() || !border.has_city || !border.can_annex) {
+        return;
+    }
+    if (*border.can_annex) {
+        auto amount = border.culture_yield_q8();
+        const auto modifier = GetBorderExpansionModifier();
+        if (modifier != 0) {
+            // The multiply stores a signed Q8 intermediate before the division.
+            const auto scale = FromWhole(Add(100, modifier));
+            amount = static_cast<std::int32_t>((std::int64_t{amount} * scale) >> 8) / 100;
+        }
+        stored_q8 = Add(stored_q8, amount);
+        const auto cost = FromWhole(GetCultureCostNextPlot(border, economic));
+        if (stored_q8 >= cost) {
+            stored_q8 = static_cast<std::int32_t>(std::int64_t{stored_q8} - cost);
+            auto* plot = next_plot == -1 ? nullptr : border.map.GetPlot(next_plot);
+            if (!plot || border.owner(plot->index) != -1) {
+                plot = GetNextBuyablePlot(border);
+            }
+            if (plot) {
+                border.annex(plot->location);
+                plots_acquired = Add(plots_acquired, 1);
+            }
+        }
+    }
+
+    // A valid level refreshes the candidate even if it cannot annex tiles.
+    next_plot = -1;
+    if (const auto* plot = GetNextBuyablePlot(border)) {
+        next_plot = plot->index;
+    }
+}
+
+// Linux XP2 RVA 0x24284d0
+void CityCombat::ChangeAttacksPerTurn(std::int32_t delta) noexcept {
+    attacks_per_turn = Add(attacks_per_turn, delta);
+}
+
+// Linux XP2 RVA 0x291cc00
+std::int32_t CityCombat::GetAttacksPerTurn() const noexcept {
+    return attacks_per_turn;
+}
+
+// Linux XP2 RVA 0x2420410
+void CityCombat::ChangeRangedStrikeStrengthModifier(std::int32_t delta) noexcept {
+    ranged_modifier = Add(ranged_modifier, delta);
+}
+
+// Linux XP2 RVA 0x2921ab0
+std::int32_t CityCombat::GetRangedStrikeStrengthModifier() const noexcept {
+    return ranged_modifier;
+}
+
+// Linux XP2 RVA 0x241f760
+void CityCombat::ChangeHitPointsModifier(std::int32_t delta) noexcept {
+    hit_points_modifier = Add(hit_points_modifier, delta);
+}
+
+// Linux XP2 RVA 0x2872100
+std::int32_t CityCombat::GetHitPointsModifier() const noexcept {
+    return hit_points_modifier;
+}
+
+// Linux XP2 RVA 0x2871c20
+std::int32_t CityCombat::GetOuterDefenseHitPoints(
+    const CityDefenses& defenses, const CityBuildings& buildings) const {
+    auto hp = defenses.free_cities ? defenses.free_city_defenses.value_or(0) : defenses.urban_defenses;
+    if (hp <= 0) {
+        hp = 0;
+        for (std::size_t i = 0; i < defenses.building_hit_points.size(); ++i) {
+            // XP2 only checks ownership here, including pillaged buildings.
+            if (buildings.HasBuilding(static_cast<std::int32_t>(i))) {
+                hp = Add(hp, defenses.building_hit_points[i].value_or(0));
+            }
+        }
+    }
+    return std::max(0, Add(hp, GetHitPointsModifier()));
+}
+
+// Linux XP2 RVA 0x291f760
+std::int32_t DistrictCombat::GetDamage(Defense type) const noexcept {
+    if (type == Defense::garrison) {
+        return damage;
+    }
+    return type == Defense::outer ? outer_damage : 0;
+}
+
+// Linux XP2 RVA 0x291f6b0
+std::int32_t DistrictCombat::GetMaxDamage(Defense type, std::int32_t outer_hp) const noexcept {
+    if (type == Defense::garrison) {
+        return hit_points.value_or(0);
+    }
+    return type == Defense::outer && GetMaxDamage(Defense::garrison, outer_hp) > 0 ? outer_hp : 0;
+}
+
+// Linux XP2 RVA 0x2002ca0
+bool DistrictCombat::HasWalls(std::int32_t outer_hp) const noexcept {
+    return GetDamage(Defense::outer) < GetMaxDamage(Defense::outer, outer_hp);
+}
+
+// Linux XP2 RVA 0x2920150
+std::int32_t DistrictCombat::GetAttackStrength(bool ignore_walls, std::int32_t outer_hp,
+    std::int32_t max_ranged, const CityCombat& city) const noexcept {
+    if (!HasWalls(outer_hp) && !ignore_walls) {
+        return 0;
+    }
+    return Add(FromWhole(max_ranged), FromWhole(city.GetRangedStrikeStrengthModifier()));
+}
+
+// Linux XP2 RVA 0x21433e0
+bool DistrictCombat::CanAttack(std::int32_t outer_hp, std::int32_t max_ranged,
+    const CityCombat& city) const noexcept {
+    return GetAttackStrength(false, outer_hp, max_ranged, city) > 0;
+}
+
+// Linux XP2 RVA 0x291cb60
+void DistrictCombat::Restore(std::int32_t outer_hp, std::int32_t max_ranged,
+    const CityCombat& city) noexcept {
+    if (CanAttack(outer_hp, max_ranged, city) && has_city) {
+        attacks_remaining = city.GetAttacksPerTurn();
+    }
+}
+
+// Linux XP2 RVA 0x2871ba0
+void CityCombat::Restore(const CityDefenses& defenses, const CityBuildings& buildings) const {
+    for (const auto id : defenses.districts) {
+        if (auto* district = defenses.find_district(id)) {
+            district->Restore(GetOuterDefenseHitPoints(defenses, buildings),
+                defenses.max_ranged_strength_trained, *this);
+        }
+    }
+}
+
+// Linux XP2 RVA 0x28c0430
+RequiredPowerSource::RequiredPowerSource(std::int32_t amount, std::int32_t building,
+    std::int32_t project) noexcept : amount_q8(amount), building(building), project(project) {}
+
+// Linux XP2 RVA 0x28bfc80
+bool RequiredPowerSource::Matches(std::int32_t building_id, std::int32_t project_id) const noexcept {
+    return building == building_id && project == project_id;
+}
+
+// Linux XP2 RVA 0x28c0140
+std::int32_t CityPower::GetModifiedFreePower() const noexcept {
+    return free_percent;
+}
+
+// Linux XP2 RVA 0x28bec90
+std::int32_t CityPower::GetFreePower() const noexcept {
+    if (GetModifiedFreePower() <= 0) {
+        return free_q8;
+    }
+    const auto percentage = FromWhole(Add(100, GetModifiedFreePower()));
+    return static_cast<std::int32_t>(std::int64_t{free_q8} * percentage / (100 * 256));
+}
+
+// Linux XP2 RVA 0x21d6920
+std::int32_t CityPower::GetTemporaryPower() const noexcept {
+    return temporary_q8;
+}
+
+// Linux XP2 RVA 0x28bec70
+std::int32_t CityPower::GetRequiredPower() const noexcept {
+    return required_q8;
+}
+
+// Linux XP2 RVA 0x21d5390
+std::int32_t CityPower::GetMissingPower() const noexcept {
+    return static_cast<std::int32_t>(
+        std::int64_t{GetRequiredPower()} - GetFreePower() - GetTemporaryPower());
+}
+
+// Linux XP2 RVA 0x28bf6a0
+bool CityPower::IsFullyPoweredByActiveProject(const PowerContext& context) const {
+    const auto* project = ActiveProject(context);
+    return project && project->fully_powered.value_or(false);
+}
+
+// Linux XP2 RVA 0x28bec20
+bool CityPower::IsFullyPowered(const PowerContext& context) const {
+    return GetMissingPower() <= 0 || IsFullyPoweredByActiveProject(context);
+}
+
+// Linux XP2 RVA 0x28bf870
+void CityPower::ResetRequiredPower() noexcept {
+    required_q8 = 0;
+    sources.clear();
+}
+
+// Linux XP2 RVA 0x28bf890
+void CityPower::ChangeRequiredPower(std::int32_t delta_q8, std::int32_t building, std::int32_t project) {
+    if ((building != -1 && project != -1) || delta_q8 == 0) {
+        return;
+    }
+    required_q8 = std::max(0, Add(required_q8, delta_q8));
+    for (auto& source : sources) {
+        if (source.Matches(building, project)) {
+            source.amount_q8 = std::max(0, Add(source.amount_q8, delta_q8));
+            return;
+        }
+    }
+    sources.emplace_back(std::max(0, delta_q8), building, project);
+}
+
+// Linux XP2 RVA 0x28bf620
+void CityPower::ChangeRequiredPowerFromModifiers(std::int32_t delta_q8, const PowerContext& context) {
+    if (delta_q8 != 0) {
+        required_from_modifiers_q8 = std::max(0, Add(required_from_modifiers_q8, delta_q8));
+        RecalculatePower(context);
+    }
+}
+
+// Linux XP2 RVA 0x28bf090
+void CityPower::ChangeModifiedFreePower(std::int32_t delta, const PowerContext& context) {
+    free_percent = Add(free_percent, delta);
+    RecalculatePower(context);
+}
+
+// Linux XP2 RVA 0x28be6f0
+void CityPower::RecalculatePower(const PowerContext& context) {
+    ResetRequiredPower();
+    // The first shortage sample is taken *after* discarding the old demand.
+    const bool missing_before = GetMissingPower() > 0;
+    const auto& rules = context.rules;
+    if (rules.major) {
+        for (const auto& [building, required] : rules.buildings) {
+            const auto amount = FromWhole(required);
+            if (amount > 0 && building != -1 && context.buildings.HasBuilding(building)
+                && !context.buildings.IsPillaged(building)) {
+                ChangeRequiredPower(amount, building, -1);
+            }
+        }
+        if (const auto* project = ActiveProject(context); project && project->required != 0) {
+            ChangeRequiredPower(FromWhole(project->required), -1, project->project);
+        }
+        if (required_from_modifiers_q8 != 0) {
+            ChangeRequiredPower(required_from_modifiers_q8, -1, -1);
+        }
+    }
+
+    if (rules.signal) {
+        const bool first_power = !ever_powered && Add(GetFreePower(), GetTemporaryPower()) > 0;
+        rules.signal(first_power);
+        if (!ever_powered && first_power) {
+            ever_powered = true;
+        }
+    }
+    if (missing_before != (GetMissingPower() > 0) && rules.report) {
+        rules.report(0xd210fbfbu);
+    }
+}
+
+// Linux XP2 RVA 0x28be6e0
+void CityPower::DoTurnActivate(const PowerContext& context) {
+    RecalculatePower(context);
+}
+
+GrowthInputs CityTurnState::ResolveGrowth(const CityTurnInputs& inputs) const {
+    const auto& completion = inputs.completion;
+    const auto& buildings = completion.buildings;
+    auto sources = inputs.growth;
+    std::vector<GrowthBuilding> rows(sources.buildings.begin(), sources.buildings.end());
+    for (std::size_t i = 0; i < rows.size(); ++i) {
+        const auto index = static_cast<std::int32_t>(i);
+        rows[i].present = buildings.HasBuilding(index);
+        rows[i].pillaged = buildings.IsPillaged(index);
+        rows[i].food.era_created = buildings.GetEraCreated(index);
+    }
+    sources.buildings = rows;
+    sources.food.current_era = completion.game_era;
+    sources.amenities.fully_powered = power.IsFullyPowered({buildings, queue, inputs.power});
+    auto growth = CityGrowth::ResolveInputs(city, sources, citizens, completion.economic);
+    growth.loyalty_q8 = inputs.loyalty_q8;
+    growth.city_modifier_q8 = inputs.city_modifier_q8;
+    growth.start_era_growth_percent = inputs.start_era_growth_percent;
+    return growth;
+}
+
+// Linux XP2 RVA 0x2d8f8e0
+bool CityTurnState::GetProjectProduction() const noexcept {
+    return project_production;
+}
+
+// Linux XP2 RVA 0x28c9010
+void CityTurnState::SetProjectProduction(bool value) noexcept {
+    project_production = value;
+}
+
+// Linux XP2 RVA 0x28c8f50
+void CityTurnManager::DoTurnActivate(const CityTurnInputs& inputs) const {
+    if (!state) {
+        return;
+    }
+    const auto& completion = inputs.completion;
+    if (inputs.growth.buildings.size() != completion.buildings.entries.size()) {
+        throw std::invalid_argument("growth and production require the same building catalog");
+    }
+    state->queue.DoTurnActivate(inputs.production, inputs.yield_q8, inputs.base_q8, &completion);
+    CityGrowth::DoCityGrowth(state->city, state->ResolveGrowth(inputs), completion.economic);
+    state->culture.DoBorderExpansion(inputs.border, completion.economic);
+    inputs.activate_identity();
+    inputs.assign_citizens();
+    state->combat.Restore(inputs.defenses, completion.buildings);
+    state->SetProjectProduction(false);
+    state->power.DoTurnActivate({completion.buildings, state->queue, inputs.power});
+}
+
+}  // namespace c6

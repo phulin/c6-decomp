@@ -1,0 +1,222 @@
+#pragma once
+
+#include "c6/geometry.hpp"
+#include "c6/production.hpp"
+#include "c6/random.hpp"
+
+#include <cstdint>
+#include <functional>
+#include <optional>
+#include <span>
+#include <vector>
+
+namespace c6 {
+
+// Indexed by map plot. Resource visibility and current whole yields are
+// evaluated for the expanding city's owner.
+struct CulturePlot {
+    std::int32_t owner = -1;
+    std::uint32_t purchased_by_city = 0;
+    bool visible_resource = false;
+    bool water = false;
+    bool natural_wonder = false;
+    std::int32_t improvement = -1;
+    std::span<const std::int32_t> yields{};
+};
+
+struct PlotInfluence {
+    std::span<const CulturePlot> plots;
+    std::int32_t center;
+    std::int32_t owner;
+    std::uint32_t city;
+    std::int32_t max_distance;
+    std::int32_t distance_multiplier;
+    std::int32_t ring_cost;
+    std::int32_t water_cost;
+    std::int32_t improvement_cost;
+    std::int32_t resource_cost;
+    std::int32_t natural_wonder_cost;
+    std::int32_t yield_point_cost;
+    std::int32_t barbarian_camp;
+};
+
+// The list and ownership queries must reflect each completed annexation.
+struct BorderExpansion {
+    const Map& map;
+    Random& gameplay;
+    bool capability = false;
+    bool has_city = true;
+    std::optional<bool> can_annex{};  // Missing civilization level if disengaged.
+    std::int32_t first_cost = 0;
+    std::int32_t later_multiplier = 0;
+    float later_exponent = 0;
+    std::function<std::int32_t()> culture_yield_q8{};
+    std::function<std::vector<std::int32_t>()> buyable_plots{};
+    std::function<std::int32_t(std::int32_t)> owner{};
+    std::function<void(PlotCoord)> annex{};
+};
+
+struct CityCulture {
+    std::int32_t stored_q8 = 0;
+    std::int32_t plots_acquired = 0;
+    std::int32_t expansion_modifier = 0;
+    std::int32_t next_plot = -1;
+    bool no_expansion = false;
+
+    void ChangeBorderExpansionModifier(std::int32_t delta) noexcept;
+    [[nodiscard]] std::int32_t GetBorderExpansionModifier() const noexcept;
+    void SetNoCultureBorderExpansion(bool value) noexcept;
+    [[nodiscard]] bool GetNoCultureBorderExpansion() const noexcept;
+    [[nodiscard]] std::int32_t GetCultureCostNextPlot(
+        const BorderExpansion& border, const Economic& economic) const;
+    void GetBuyablePlotList(const Map& map, const PlotInfluence& rules,
+        std::vector<std::int32_t>& candidates) const;
+    [[nodiscard]] const Map::Plot* GetNextBuyablePlot(const BorderExpansion& border) const;
+    void DoBorderExpansion(const BorderExpansion& border, const Economic& economic);
+};
+
+struct DistrictCombat;
+
+struct CityDefenses {
+    bool free_cities = false;
+    std::optional<std::int32_t> free_city_defenses{};
+    std::int32_t urban_defenses = 0;
+    std::int32_t max_ranged_strength_trained = 0;
+    std::span<const std::optional<std::int32_t>> building_hit_points{};
+    std::span<const std::uint32_t> districts{};
+    std::function<DistrictCombat*(std::uint32_t)> find_district{};
+};
+
+struct CityCombat {
+    std::int32_t attacks_per_turn = 1;
+    std::int32_t ranged_modifier = 0;
+    std::int32_t hit_points_modifier = 0;
+
+    void ChangeAttacksPerTurn(std::int32_t delta) noexcept;
+    [[nodiscard]] std::int32_t GetAttacksPerTurn() const noexcept;
+    void ChangeRangedStrikeStrengthModifier(std::int32_t delta) noexcept;
+    [[nodiscard]] std::int32_t GetRangedStrikeStrengthModifier() const noexcept;
+    void ChangeHitPointsModifier(std::int32_t delta) noexcept;
+    [[nodiscard]] std::int32_t GetHitPointsModifier() const noexcept;
+    [[nodiscard]] std::int32_t GetOuterDefenseHitPoints(
+        const CityDefenses& defenses, const CityBuildings& buildings) const;
+    void Restore(const CityDefenses& defenses, const CityBuildings& buildings) const;
+};
+
+enum class Defense : std::uint32_t { garrison = 0x5e97d629, outer = 0x6da56a3d };
+
+struct DistrictCombat {
+    std::optional<std::int32_t> hit_points{};  // Absent definition or no hit points.
+    std::int32_t damage = 0;
+    std::int32_t outer_damage = 0;
+    std::int32_t attacks_remaining = 0;
+    bool has_city = true;  // Result of the city lookup after CanAttack.
+
+    [[nodiscard]] std::int32_t GetDamage(Defense type) const noexcept;
+    [[nodiscard]] std::int32_t GetMaxDamage(Defense type, std::int32_t outer_hp) const noexcept;
+    [[nodiscard]] bool HasWalls(std::int32_t outer_hp) const noexcept;
+    [[nodiscard]] std::int32_t GetAttackStrength(bool ignore_walls, std::int32_t outer_hp,
+        std::int32_t max_ranged, const CityCombat& city) const noexcept;
+    [[nodiscard]] bool CanAttack(std::int32_t outer_hp, std::int32_t max_ranged,
+        const CityCombat& city) const noexcept;
+    void Restore(std::int32_t outer_hp, std::int32_t max_ranged, const CityCombat& city) noexcept;
+};
+
+struct BuildingPower {
+    std::int32_t building;  // Resolved base definition index, -1 if missing.
+    std::int32_t required;  // Whole units.
+};
+
+struct ProjectPower {
+    std::int32_t project;
+    std::int32_t required;
+    std::optional<bool> fully_powered{};
+};
+
+struct PowerRules {
+    bool major = true;
+    std::span<const BuildingPower> buildings{};  // Building_XP2 collection order.
+    std::span<const ProjectPower> projects{};  // Joined to base definitions by hash.
+    // Empty signal models no game. Otherwise dispatch even when first_power is false.
+    std::function<void(bool first_power)> signal{};
+    std::function<void(std::uint32_t event)> report{};
+};
+
+struct PowerContext {
+    const CityBuildings& buildings;
+    const CityBuildQueue& queue;
+    const PowerRules& rules;
+};
+
+struct RequiredPowerSource {
+    std::int32_t amount_q8;
+    std::int32_t building;
+    std::int32_t project;
+
+    RequiredPowerSource(std::int32_t amount_q8, std::int32_t building, std::int32_t project) noexcept;
+    [[nodiscard]] bool Matches(std::int32_t building, std::int32_t project) const noexcept;
+    bool operator==(const RequiredPowerSource&) const = default;
+};
+
+struct CityPower {
+    std::int32_t free_q8 = 0;
+    std::int32_t temporary_q8 = 0;
+    std::int32_t required_q8 = 0;
+    std::int32_t required_from_modifiers_q8 = 0;
+    std::vector<RequiredPowerSource> sources{};
+    bool ever_powered = false;
+    std::int32_t free_percent = 0;
+
+    [[nodiscard]] std::int32_t GetModifiedFreePower() const noexcept;
+    [[nodiscard]] std::int32_t GetFreePower() const noexcept;
+    [[nodiscard]] std::int32_t GetTemporaryPower() const noexcept;
+    [[nodiscard]] std::int32_t GetRequiredPower() const noexcept;
+    [[nodiscard]] std::int32_t GetMissingPower() const noexcept;
+    [[nodiscard]] bool IsFullyPoweredByActiveProject(const PowerContext& context) const;
+    [[nodiscard]] bool IsFullyPowered(const PowerContext& context) const;
+    void ResetRequiredPower() noexcept;
+    void ChangeRequiredPower(std::int32_t delta_q8, std::int32_t building, std::int32_t project);
+    void ChangeRequiredPowerFromModifiers(std::int32_t delta_q8, const PowerContext& context);
+    void ChangeModifiedFreePower(std::int32_t delta, const PowerContext& context);
+    void RecalculatePower(const PowerContext& context);
+    void DoTurnActivate(const PowerContext& context);
+};
+
+// Borrowed inputs for one activation. The completion object supplies the live
+// building collection, economic rules and current era to all stages.
+struct CityTurnInputs {
+    const BuildingCompletion& completion;
+    const BorderExpansion& border;
+    std::function<void()> activate_identity;
+    std::function<void()> assign_citizens;
+    ProductionRules production{};
+    std::int32_t yield_q8 = 0;
+    std::int32_t base_q8 = 0;
+    GrowthSources growth{};
+    std::int32_t loyalty_q8 = 100 * 256;
+    std::int32_t city_modifier_q8 = 0;
+    std::int32_t start_era_growth_percent = 0;
+    CityDefenses defenses{};
+    PowerRules power{};
+};
+
+struct CityTurnState {
+    City& city;
+    CityBuildQueue& queue;
+    CityCitizens& citizens;
+    CityCulture culture{};
+    CityCombat combat{};
+    CityPower power{};
+    bool project_production = false;
+
+    [[nodiscard]] bool GetProjectProduction() const noexcept;
+    void SetProjectProduction(bool value) noexcept;
+    [[nodiscard]] GrowthInputs ResolveGrowth(const CityTurnInputs& inputs) const;
+};
+
+struct CityTurnManager {
+    CityTurnState* state = nullptr;
+    void DoTurnActivate(const CityTurnInputs& inputs) const;
+};
+
+}  // namespace c6
