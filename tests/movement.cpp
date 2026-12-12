@@ -50,6 +50,409 @@ PathSearch PlainSearch() {
     return search;
 }
 
+struct Board {
+    c6::Map map{5, 5, true, false};
+    Player player, foreign, third;
+    Unit& actor = player.units[1];
+    Unit& other = foreign.units[1];
+    Unit& friend_unit = player.units[2];
+    Unit& rival = third.units[1];
+    Formation& group = player.formations[1];
+    Placement rules{map, group, player.units, 0, 3};
+    std::array<Plot, 25> tiles{};
+    Plot& origin = tiles[10];
+    Plot& target = tiles[14];
+    std::vector<const Unit*> list{};
+    const Unit* dead = nullptr;
+    bool hidden = false, seen = true;
+    int visits = 0;
+
+    Board() {
+        for (int i = 0; i < 25; ++i) {
+            tiles[i].location = map.GetPlotXY(i);
+            tiles[i].terrain = 1;
+        }
+        group.members = {1};
+        actor.owner = actor.original_owner = 0;
+        other.owner = other.original_owner = 1;
+        rival.owner = rival.original_owner = 2;
+        friend_unit.owner = 0;
+        actor.layer = 3;
+        actor.domain = 2;
+        actor.type = other.type = rival.type = 0;
+        friend_unit.type = 1;
+        rules.definitions[0] = {"FOOT", 10, 5};
+        rules.definitions[1] = {"SUPPORT", 10, 6};
+        rules.relations = {3, {-1, -1, -1}, {-1, -1, -1}, {false, false, false}};
+        rules.players[0].player = &player;
+        rules.players[1].player = &foreign;
+        rules.players[2].player = &third;
+        for (auto& [id, state] : rules.players) {
+            state.valid = state.alive = state.visibility = true;
+            state.blocked_entry = {false, false};
+        }
+        rules.plot = [&](auto pos) -> const Plot& { return tiles.at(map.GetPlotIndex(pos)); };
+        rules.occupants = [&](auto pos, auto layer) -> Occupants {
+            ++visits;
+            return pos == target.location && layer == 3 ? Occupants{list} : Occupants{};
+        };
+        rules.location = [&](const Unit& u) { return &actor == &u ? origin.location : target.location; };
+        rules.delayed_death = [&](const Unit& u) { return &u == dead; };
+        rules.visible = [&](auto, auto) { return seen; };
+        rules.hidden_visible = [&](auto, auto) { return hidden; };
+    }
+};
+
+void CheckPlacementRelations() {
+    Board b;
+    auto& r = b.rules;
+    auto& d = r.relations;
+    auto& a = r.players.at(0);
+    auto& second = r.players.at(1);
+    d.war_types = {0, -1, -2};
+    Check(d.IsAtWar(0, 2) && d.IsAtWar(2, 0) && d.IsAtWar(1, 0) && !d.IsAtWar(2, 1)
+        && !d.IsAtWar(-1, -1), "reverse triangular war types and equal-player exemption");
+    Check(r.IsAtWarWith(0, 1) && !r.IsAtWarWith(0, -1), "living target");
+    second.alive = false;
+    Check(!r.IsAtWarWith(0, 1) && r.IsAtWarWith(1, 0), "only target has to be alive");
+    second.player = nullptr;
+    Check(!r.IsAtWarWith(0, 1) && !r.AreOnSameTeam(1, 1), "missing valid player");
+    second.player = &b.foreign;
+    Check(r.AreOnSameTeam(1, 1) && !r.AreOnSameTeam(0, 1), "distinct no-team players");
+    second.team = a.team = 4;
+    Check(r.AreOnSameTeam(0, 1), "same valid team");
+
+    second.open_borders_from[0] = 1;
+    Check(!r.HasOpenBordersFrom(0, 1) && r.HasOpenBordersFrom(1, 0), "directed borders");
+    d.permanent[2] = true;
+    Check(!d.IsPermanentlyAllied(0, 0) && d.IsPermanentlyAllied(1, 0)
+          && r.HasOpenBordersFrom(0, 1), "permanent alliance grants entry");
+    d.permanent.clear();
+    d.alliance_types[2] = 0;
+    Check(!d.IsAllied(1, 1) && d.IsAllied(1, 0) && r.HasOpenBordersFrom(0, 1),
+          "ordinary alliance precedes permanent lookup");
+    d.alliance_types.clear();
+    a.open_borders_from[1] = -2;
+    Check(r.HasOpenBordersFrom(0, 1), "negative count bypasses alliances");
+    second.blocked_entry[1] = true;
+    Check(second.IsBlockedEntry(1) && !second.IsBlockedEntry(0), "unit definition index block");
+}
+
+void CheckEmbarkGrants() {
+    Board b;
+    auto& r = b.rules;
+    auto& u = b.actor;
+    auto& a = r.players.at(0);
+    r.unlock_embarkation = true;
+    u.domain = 0;
+    Check(!r.CanEmbark(u) && r.CanEmbark(0, 99), "naval veto before global unlock");
+    b.player.civilization_level = 0xd959ec24;
+    u.domain = 2;
+    Check(!r.CanEmbark(u), "barbarian veto before global unlock");
+    b.player.civilization_level = 0;
+    r.unlock_embarkation = false;
+    a.embark_passes = {-1, 99};
+    Check(a.HasEmbarkUnitPass(-1) && !a.HasEmbarkUnitPass(0) && r.CanEmbark(0, 99)
+        && !r.CanEmbark(0, 100), "pass precedes definition");
+    r.technologies = {{3, true, {}}, {5, false, "foot"}, {8, false, {}}};
+    r.civics = {{4, false, "FOOT"}, {6, true, {}}};
+    std::vector<int> queries;
+    a.has_tech = [&](int id) { queries.push_back(id); return id != 3; };
+    a.has_civic = [&](int id) { queries.push_back(-id); return true; };
+    Check(r.CanEmbark(u) && queries == std::vector{3, 5, 8, -4},
+          "acquired exact unit name and early civic exit");
+    r.technologies[1].all = true;
+    queries.clear();
+    Check(r.CanEmbark(u) && queries == std::vector{3, 5}, "technology before civic");
+    r.technologies.clear();
+    r.civics.clear();
+    u.original_owner = 1;
+    r.players.at(1).embark_passes = {0};
+    r.players.at(1).valid = false;
+    Check(!r.CanEmbark(u), "invalid original owner");
+    r.players.at(1).valid = true;
+    Check(r.CanEmbark(u), "original owner pass");
+}
+
+void CheckStacking() {
+    Board b;
+    auto& r = b.rules;
+    auto& first = r.definitions.at(0);
+    auto& second = r.definitions.at(1);
+    Check(!AreSameFormationClass(&first, &second) && !AreSameFormationClass(nullptr, &first)
+        && !r.AreTheSameType(0, 2) && !r.AreUnitsOfSameType(b.actor, b.friend_unit, false),
+        "missing and unequal formation classes");
+    second.formation_class_hash = first.formation_class_hash;
+    second.domain_hash = 0x44c22cdb;
+    Check(AreSameFormationClass(&first, &second) && r.AreTheSameType(0, 1)
+        && r.AreUnitsOfSameType(b.friend_unit, b.actor, true), "wildcard in either direction");
+    first.domain_hash = 0x5397d46f;
+    Check(!r.AreTheSameType(0, 1) && !r.AreTheSameType(1, 0), "excluded domain");
+    first.domain_hash = second.domain_hash = 10;
+    second.trader = true;
+    Check(!r.AreTheSameType(0, 1) && !b.actor.IsCargo(), "trade exclusion and cargo stub");
+    second.trader = false;
+    second.formation_class_hash = 6;
+    b.list = {nullptr, &b.actor, &b.friend_unit, &b.friend_unit, &b.other, &b.rival};
+    b.group.members = {1, 99, 2, 1};
+    std::vector<const Unit*> members{nullptr};
+    Check(b.group.GetUnits(b.player.units, members) == 3 &&
+          members == std::vector<const Unit*>{&b.actor, &b.friend_unit, &b.actor},
+          "formation skips missing and preserves duplicates");
+    b.other.type = 1;
+    b.rival.type = 99;
+    b.dead = &b.friend_unit;
+    Check(r.GetFriendlyUnitsOfTypeCount(b.actor, b.list, false) == 3 &&
+          r.GetFriendlyUnitsOfTypeCount(b.list, true) == 3, "foreign any type, skip dead member");
+    b.dead = &b.other;
+    Check(r.GetFriendlyUnitsOfTypeCount(b.list, false) == 4,
+          "maximum, no delayed death filter on occupants");
+    second.spy = true;
+    Check(r.GetFriendlyUnitsOfTypeCount(b.list, false) == 2, "spy candidate excluded");
+    second.spy = false;
+    r.relations.war_types[0] = 0;
+    Check(r.GetFriendlyUnitsOfTypeCount(b.actor, b.list, true) == 2, "enemy excluded");
+    b.actor.religious_strength = b.other.religious_strength = 1;
+    b.actor.religion = 1;
+    Check(r.AreRivalUnits(b.actor, b.other) &&
+          r.GetFriendlyUnitsOfTypeCount(b.actor, b.list, false) == 1,
+          "different religious rivals excluded for religious member");
+    r.players.at(1).team = r.players.at(0).team = 5;
+    Check(!r.AreRivalUnits(b.actor, b.other), "team nullifies religious rivalry");
+}
+
+void CheckVisibility() {
+    Board b;
+    auto& r = b.rules;
+    auto& u = b.other;
+    b.seen = false;
+    u.hidden_visibility = true;
+    Check(!r.IsUnitVisible(0, &u, 0) && r.IsUnitVisible(0, &u, 0x100),
+          "placement bypasses plot visibility");
+    b.seen = true;
+    Check(!r.IsUnitVisible(0, &u, 0), "hidden unit needs layer visibility");
+    r.definitions.at(0).team_visibility = true;
+    Check(!r.IsUnitVisible(0, &u, 0x100) && r.IsUnitVisible(1, &u, 0x100),
+          "team visibility still restricts owner");
+    b.list = {nullptr, &b.actor, &u, &b.rival, &u};
+    std::vector<const Unit*> out{nullptr};
+    Check(r.GetVisibleOpposingUnits(0, b.list, out) == 1 && out[0] == &b.rival,
+          "opposing list strips same owner, missing and hidden entries");
+    b.hidden = true;
+    Check(r.GetVisibleOpposingUnits(0, b.list, out) == 3 && out.front() == &u && out.back() == &u,
+          "opposing list preserves order and aliases independently of team visibility");
+    bool blocks = true;
+    Check(!r.HasVisibleEnemyUnit(nullptr, b.list, &blocks) && blocks &&
+          !r.HasVisibleEnemyUnit(&b.group, {}, &blocks) && blocks, "empty lookup preserves output");
+    Check(!r.HasEnemyUnit(0, out, &blocks) && !blocks, "peaceful list resets obstruction");
+    u.religious_strength = b.actor.religious_strength = 1;
+    u.religion = 4;
+    Check(r.HasRivalUnit(b.group, out, &blocks) && blocks &&
+          r.HasVisibleEnemyUnit(&b.group, b.list, nullptr), "rival obstructs");
+    r.relations.war_types[0] = 1;
+    Check(r.HasVisibleEnemyUnit(&b.group, b.list, &blocks) && !blocks,
+          "war with a civilian suppresses religious fallback");
+    b.rival.bombard_combat = 1;
+    Check(r.HasEnemyUnit(0, out, &blocks) && blocks, "combat enemy obstructs");
+}
+
+void CheckDefenders() {
+    Board b;
+    auto& r = b.rules;
+    auto& a = b.actor;
+    auto& u = b.other;
+    auto& v = b.rival;
+    const auto pos = b.target.location;
+    const auto best = [&](unsigned flags) { return r.GetBestDefender(pos, -1, 0, &a, flags); };
+    b.list = {nullptr, &a, &u, &v};
+    Check(IsBetterDefenderThan(nullptr, nullptr) && !IsBetterDefenderThan(nullptr, &u)
+        && !IsBetterDefenderThan(&v, &u) && best(0x108) == &u && !best(0x100),
+        "first tie wins and bit three admits civilians");
+    v.combat = 3;
+    Check(IsBetterDefenderThan(&v, &u) && best(0x108) == &v && !best(0x109),
+          "placement includes non-enemies unless requested");
+    b.dead = &v;
+    Check(best(0x108) == &u, "delayed death excluded");
+    b.dead = nullptr;
+    a.religious_strength = u.religious_strength = 2;
+    Check(best(0x108) == &u, "religious priority");
+    a.religious_strength = 0;
+    a.bypass_combat = true;
+    u.formation_class = 1;
+    Check(best(0x120) == &u, "bypass formation priority");
+    u.formation_class = 2;
+    u.embarked = true;
+    Check(best(0x120) == &u && !best(0x124), "bypass embarked priority and movement filter");
+    u.fight_while_embarked = true;
+    v.remaining_q8 = 1;
+    Check(best(0x124) == &v && r.GetBestDefender(pos, 1, 0, &a, 0x108) == &u
+        && !r.GetBestDefender(pos, -1, 0, nullptr, 0x108), "owner and layer filters");
+    r.relations.war_types[0] = 0;
+    Check(r.IsEnemyAt(a, pos), "enemy combat defender");
+    v.domain = 1;
+    Check(!best(0x111) && !r.IsEnemyAt(a, pos), "inactive air defender");
+    v.activity = 0x5ff1bbdf;
+    Check(r.IsEnemyAt(a, pos), "intercepting air defender");
+    b.list.clear();
+    b.target.city_owner = 2;
+    b.target.district = PlacementDistrict{2, 0, true};
+    auto& district = *b.target.district;
+    Check(r.IsEnemyCity(pos, 0) && !r.IsEnemyCity(pos, 1) &&
+          r.GetEnemyDistrict(pos, 0) == &district && !r.IsEnemyAt(a, pos), "unfinished district");
+    district.complete = true;
+    Check(r.IsEnemyAt(a, pos), "complete enemy district");
+    district.pillaged = true;
+    Check(!r.IsEnemyAt(a, pos), "pillaged enemy district");
+    district.city_center = true;
+    Check(r.IsEnemyAt(a, pos), "center bypasses condition");
+}
+
+void CheckUnitPlacement() {
+    Board b;
+    auto& r = b.rules;
+    auto& u = b.actor;
+    auto& p = b.target;
+    auto& def = r.definitions.at(0);
+    auto& foreign = r.players.at(1);
+    const auto valid = [&](unsigned flags = 0) { return r.IsValidLocation(u, p.location, flags); };
+    c6::PlotCoord out{-1, -1};
+    Check(!r.IsValidLocation(u, {-1, -1}, 0, &out) && !b.visits &&
+          r.IsValidLocation(u, p.location, 0, &out) == 1 && out == p.location, "plot and output");
+    u.invalid_terrain = {false, true};
+    Check(!u.GetInvalidTerrain(-1) && !u.GetInvalidTerrain(2) && u.GetInvalidTerrain(1)
+          && !valid(), "invalid terrain index and bounds");
+    p.impassable = true;
+    p.owner = 1;
+    foreign.blocked_entry.clear();
+    int before = b.visits;
+    bool filtered = false;
+    Check(!r.IsValidLocation(u, p.location, 1, &out, 0, [&](auto tile, auto unit, auto definition) {
+        filtered = tile == &p && unit == &u && definition == &def && b.visits == before + 1;
+        return false;
+    }) && filtered, "rejection skips blocked-entry but still evaluates defender and filter");
+    p.owner = -1;
+    p.impassable = false;
+    u.invalid_terrain.clear();
+    p.water = true;
+    Check(!valid(), "land unit cannot embark");
+    p.has_city_attributes = true;
+    p.city_domains = 4;
+    Check(p.GetDomainMask(-1) == 8 && p.GetDomainMask(4) == 16 && p.IsDomainMaskValid(6)
+        && p.IsDomainValid(2) && valid(), "water city with land domain");
+    p.water = false;
+    u.domain = 0;
+    Check(!valid() && valid(128), "naval exception");
+    p.city_domains = 1;
+    Check(valid(), "naval city");
+    u.domain = 2;
+    b.list = {&b.other};
+    Check(!valid() && valid(1) && valid(8), "defender flags and enemy-only option");
+    u.embarked = b.other.embarked = true;
+    Check(!valid(1), "embarked collision even for an attack");
+    b.list.clear();
+    u.embarked = false;
+    p.owner = 1;
+    foreign.blocked_entry = {true};
+    def.trader = true;
+    Check(!valid(), "trader still subject to type block");
+    foreign.blocked_entry[0] = false;
+    foreign.enforces_borders = true;
+    Check(valid(), "trader bypasses borders");
+    def.trader = false;
+    def.spy = true;
+    Check(!valid(), "spy needs district type");
+    p.district_type = 5;
+    Check(valid(), "spy with district");
+    def.spy = false;
+    Check(!valid() && !valid(2) && valid(3), "peaceful border bypass requires both bits");
+    r.players.at(0).open_borders_from[1] = 1;
+    Check(valid(), "directed border permission");
+    p.district = PlacementDistrict{1, 1, true};
+    Check(!valid(), "one raw Q8 defense rejects even with open borders");
+    r.players.at(0).open_borders_from[1] = 0;
+    u.enter_foreign = true;
+    p.district->base_defense_q8 = 0;
+    Check(valid(), "foreign ability and zero defense");
+    r.relations.war_types[2] = 1;
+    Check(valid() && !valid(0x41), "defensible enemy district with civilian");
+    u.combat = 2;
+    Check(!valid() && valid(1), "combat entry requires attack");
+    u.ranged_combat = 3;
+    Check(!valid(3), "ranged exceeds melee even with both bits");
+    u.ranged_combat = 2;
+    u.bombard_combat = 3;
+    Check(!valid(1), "bombard exceeds melee");
+    b.player.civilization_level = 0xd959ec24;
+    u.tribe = 7;
+    r.clans_active = true;
+    int bribes = 0;
+    r.bribe_turns = [&](int tribe, int owner) {
+        Check(tribe == 7 && owner == 1, "bribe arguments");
+        ++bribes;
+        return 1;
+    };
+    r.clan_excludes = [](int) { return false; };
+    Check(!valid(1) && bribes == 1, "clan lookup after district rejection");
+    u.bombard_combat = 2;
+    Check(!valid(1), "positive bribe");
+    r.clan_excludes = [](int type) { return type == 0; };
+    Check(valid(1), "excluded clan unit");
+    int alternates = 0;
+    r.find_alternate = [&](const Unit&, auto, auto range, bool skip, PlacementFilter filter) {
+        Check(skip && range == (alternates ? -2 : 10) && bool(filter) == !alternates,
+              "alternate policy and filter copy");
+        ++alternates;
+        return &b.origin;
+    };
+    Check(r.IsValidLocation(u, p.location, 0x11, &out, INT32_MAX,
+          [](auto, auto, auto) { return true; }) == 2 && out == b.origin.location,
+          "custom rejection enters alternate search");
+    before = b.visits;
+    Check(!r.IsValidLocation(u, p.location, 0x20, nullptr, -2) && alternates == 2 &&
+          b.visits == before, "forced alternate runs without output and skips original check");
+}
+
+void CheckShorePlacement() {
+    Board b;
+    auto& r = b.rules;
+    auto& p = b.origin;
+    auto& dest = b.target;
+    dest.water = true;
+    b.group.can_embark = true;
+    Check(!dest.IsShallowWater() && !r.IsAdjacentToShallowWater(p.location),
+          "no shallow definition");
+    dest.terrain_shallow = true;
+    Check(dest.IsShallowWater() && r.IsAdjacentToShallowWater(p.location) &&
+          r.IsAdjacentToLand(dest.location), "wrapped shore");
+    const auto embark = [&](bool relaxed) { return r.CanEmbarkTo(p.location, dest.location, relaxed); };
+    const auto disembark = [&](bool relaxed, bool naval) {
+        return r.CanDisembarkTo(dest.location, p.location, relaxed, naval);
+    };
+    Check(!embark(false), "group capability still requires individual placement");
+    r.unlock_embarkation = true;
+    Check(embark(false) && !disembark(false, false) && disembark(true, false),
+          "normal and preview entry");
+    b.group.embarked = true;
+    Check(!embark(false) && embark(true), "preview ignores current embarked flag");
+    p.cliffs = -128;
+    Check(!p.IsCliffCrossing(-1) && p.IsCliffCrossing(31) && p.IsCliffCrossing(39),
+          "cliff sign extension and wrapped bit index");
+    p.cliffs = 1 << b.map.GetDirectionToPlot(p.location, dest.location);
+    Check(!embark(true) && disembark(false, false), "cliff is directional");
+    p.city = true;
+    Check(embark(true), "city cliff exemption");
+    p.city = false;
+    b.group.members = {1, 99, 2};
+    b.friend_unit.ignore_cliffs = true;
+    b.friend_unit.domain = 0;
+    Check(!b.group.GetIgnoreCliffs(b.player.units) && !embark(true), "one non-ignoring member");
+    b.friend_unit.escort_mobility = true;
+    Check(b.group.GetIgnoreCliffs(b.player.units) && embark(true) &&
+          !disembark(false, false) && disembark(false, true), "escort and naval separation option");
+    b.group.can_embark = false;
+    Check(!embark(true) && !disembark(true, true), "cached group gate");
+}
+
 void CheckFormationPlacement() {
     Formation group{};
     Units units;
@@ -1176,6 +1579,13 @@ int main(int argc, char** argv) {
             }
             return 0;
         }
+        CheckPlacementRelations();
+        CheckEmbarkGrants();
+        CheckStacking();
+        CheckVisibility();
+        CheckDefenders();
+        CheckUnitPlacement();
+        CheckShorePlacement();
         CheckFormationPlacement();
         CheckPathDestination();
         CheckPathCache();

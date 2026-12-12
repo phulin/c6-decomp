@@ -16,10 +16,10 @@ script calls. The event hashes are separate. The two handlers use the
 registered IDs from `Context`, with extra handlers supplied through
 `Context::handlers`. Supply distinct IDs, stable registrations and live
 member references. The disabled inputs cover Move To and the other requested
-operation separately. The friendly count for Skip Turn is the resolved
-formation query at the unit's layered location, with the boolean argument
-false. It takes the maximum across eligible members. The comparison with
-the plot limit is unsigned.
+operation separately. Skip Turn queries the formation at the unit's
+layered location with the boolean argument false. The count is the
+maximum across eligible members. Without a bound query it uses the count
+supplied in `Context`. The comparison with the plot limit is unsigned.
 
 ## Ordered transitions
 
@@ -72,6 +72,14 @@ owner, including paired children. Keep the bindings stable for each
 invocation. Supply reached effects and queries synchronously. Failure
 preserves earlier writes.
 
+For [placement and stacking rules](movement.md), call
+`MoveServices::BindPlacement` after setting the finder. It installs
+`movement::Placement` queries for that formation on both the finder and
+the operation manager. Keep the map, owner, visibility, layer and member
+bindings consistent across both. The final stop in Update counts friendly
+units against the actor alone. Skip Turn and path search use the formation
+maximum. Independent callers can still supply these queries separately.
+
 * `MoveTo::Update` collects formation members for current-turn orders, then
   clears and wakes each other unit. Current-turn orders and orders with
   modifier 0x10 can enter the target, tutorial and attack checks. A tutorial
@@ -84,7 +92,14 @@ preserves earlier writes.
   layer, map, placement rules and directed edges as execution. The finder
   owns the working chain until the next request. A refused host gate
   can leave the previous chain available even when generation fails.
-* `GeneratePath` stores the destination and copies the chain in reverse,
+* The const overloads at `0x2948ce0` and `0x2948a30` preview movement
+  without updating the operation cache. They use the same finder and
+  placement checks. Air and early rejection preserve any supplied result.
+  For land search, `0x2948b90` copies the reverse chain and visibility flags
+  to a caller-provided path, leaving its location field alone. Without
+  a path output it reads turns from the last working node. The mutable
+  plot overload at `0x21a3bc0` returns zero for null.
+* Mutable `GeneratePath` stores the destination and copies the chain in reverse,
   even on failure. It adds flag 0x100 before the formation has moved and
   0x2000 for mixed naval groups with domain 2 or 4 members. The next step
   is the penultimate result. The last entry is the origin. Flags mark the
@@ -120,9 +135,9 @@ preserves earlier writes.
   action, zero marks done and a negative value ends the segment. The
   manager then handles completion, timing, events and deletion.
 
-Script, tutorial, visibility, combat, paired-object, placement validation,
-formation removal and creation, diplomacy and blocking calls remain
-external. The best-defender query uses no designated defender, the
+Script, tutorial, visibility, combat resolution, paired-object, exceptional
+placement, formation removal and creation, pending diplomacy and blocking
+calls remain external. The best-defender query uses no designated defender, the
 formation owner, no attacker and flags 0x101. Keep member lists stable
 while traversed and borrowed queue nodes alive until their last use.
 The caller maintains the layered occupancy view. Native pathfinder pooling,
@@ -198,3 +213,14 @@ full game state or RNG. No engine ran.
 Synthetic queue tests also cover a cheaper two-edge alternative, a
 three-edge detour after an intermediate placement rejection, and the
 retained path when the first turn's movement runs out.
+
+`LegalRoutes` uses the common placement binding and live synthetic lists.
+It crosses a friendly occupied intermediate tile, rejects a full endpoint
+and a foreign defender, and switches between a three-edge detour and
+a direct route as open borders change. Making the cached intermediate
+impassable prevents placement and expenditure. A two-edge embark preview
+uses a unit pass and the refreshed formation, with the shore surcharge
+moving arrival to turn two. `PreviewRoutes` checks independent paths,
+turns-only results, host refusal, air placement and preserved cache state.
+These are synthetic checks. The recorded adjacent move above used the
+earlier supplied placement inputs.

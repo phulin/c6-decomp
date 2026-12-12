@@ -1,10 +1,13 @@
 #include "c6/movement.hpp"
 
+#include "c6/fortify.hpp"
+
 #include <algorithm>
 #include <cmath>
 #include <iterator>
 #include <limits>
 #include <stdexcept>
+#include <utility>
 
 namespace c6::movement {
 namespace {
@@ -245,6 +248,530 @@ int32_t Step::MovementCost(Values& values, int32_t exit_moves_q8, ZoneOfControl 
     values.UpdateHardMinimumCost(slowed ? penalty : exit_moves_q8);
     ApplyMovementRules(values);
     return values.GetFinalCost();
+}
+
+namespace {
+
+// Shared arithmetic of the symmetric relationship lookups at 0x29885d0,
+// 0x2988430 and 0x2988140. The products wrap before the arithmetic right shift.
+std::size_t relation_index(int32_t n, int32_t a, int32_t b) {
+    const auto [lo, hi] = std::minmax(a, b);
+    if (lo < 0 || hi >= n || hi == lo) {
+        throw std::out_of_range("invalid diplomatic relationship");
+    }
+    const auto pairs = [](uint32_t count) {
+        return static_cast<int32_t>(count * (count - 1)) >> 1;
+    };
+    return add(subtract(pairs(n), pairs(static_cast<uint32_t>(hi) + 1)), lo);
+}
+
+}  // namespace
+
+// Linux XP2 RVA 0x2983ba0
+bool Relations::IsAtWar(int32_t a, int32_t b) const {
+    return a != b && war_types.at(relation_index(player_count, a, b)) != -1;
+}
+
+// Linux XP2 RVA 0x2983170
+bool Relations::IsAllied(int32_t a, int32_t b) const {
+    return a != b && alliance_types.at(relation_index(player_count, a, b)) != -1;
+}
+
+// Linux XP2 RVA 0x2983880
+bool Relations::IsPermanentlyAllied(int32_t a, int32_t b) const {
+    return a != b && permanent.at(relation_index(player_count, a, b));
+}
+
+// Linux XP2 RVA 0x2aa4bb0
+bool Placement::IsAtWarWith(int32_t a, int32_t b) const {
+    if (b == -1) {
+        return false;
+    }
+    const auto& target = players.at(b);
+    return target.player && target.alive && relations.IsAtWar(a, b);
+}
+
+// Linux XP2 RVA 0x2aa8730
+bool Placement::HasOpenBordersFrom(int32_t a, int32_t b) const {
+    return players.at(a).open_borders_from.at(b) != 0 || relations.IsAllied(a, b)
+        || relations.IsPermanentlyAllied(a, b);
+}
+
+// Linux XP2 RVA 0x2ab1010
+bool PlacementPlayer::IsBlockedEntry(int32_t type) const {
+    return blocked_entry.at(type);
+}
+
+// Linux XP2 RVA 0x26ae6c0
+bool Placement::AreOnSameTeam(int32_t a, int32_t b) const {
+    const auto* first = a == -1 ? nullptr : &players.at(a);
+    const auto* second = b == -1 ? nullptr : &players.at(b);
+    return first && first->player && second && second->player &&
+        (a == b || (first->team != -1 && first->team == second->team));
+}
+
+const UnitDefinition* Placement::Definition(int32_t type) const {
+    const auto it = definitions.find(type);
+    return it == definitions.end() ? nullptr : &it->second;
+}
+
+// Linux XP2 RVA 0x2ba5e40
+bool PlacementPlayer::HasEmbarkUnitPass(int32_t type) const {
+    return std::find(embark_passes.begin(), embark_passes.end(), type) != embark_passes.end();
+}
+
+// Linux XP2 RVA 0x2ba5c70
+bool Placement::CanEmbark(int32_t player, int32_t type) const {
+    const auto& state = players.at(player);
+    if (!state.player) {
+        throw std::invalid_argument("embark query requires a player");
+    }
+    if (state.player->civilization_level == 0xd959ec24) {
+        return false;
+    }
+    if (unlock_embarkation || state.HasEmbarkUnitPass(type)) {
+        return true;
+    }
+    const auto* def = Definition(type);
+    if (!def) {
+        return false;
+    }
+    const auto granted = [&](const auto& entries, const auto& acquired) {
+        for (const auto& entry : entries) {
+            if (acquired(entry.index) && (entry.all || entry.unit_type == def->type)) {
+                return true;
+            }
+        }
+        return false;
+    };
+    return granted(technologies, state.has_tech) || granted(civics, state.has_civic);
+}
+
+// Linux XP2 RVA 0x2c27a90
+bool Placement::CanEmbark(const Unit& unit) const {
+    if (unit.domain == 0) {
+        return false;
+    }
+    return CanEmbark(unit.owner, unit.type) ||
+        (unit.original_owner != unit.owner && unit.original_owner != -1 &&
+         players.at(unit.original_owner).valid && CanEmbark(unit.original_owner, unit.type));
+}
+
+// Linux XP2 RVA 0x2c27c30
+bool Unit::GetInvalidTerrain(int32_t index) const {
+    return index != -1 && index < static_cast<int32_t>(invalid_terrain.size())
+        && invalid_terrain.at(index);
+}
+
+// Linux XP2 RVA 0x28e04f0
+bool Unit::IsCargo() const {
+    return false;
+}
+
+// Linux XP2 RVA 0x293c3b0
+uint32_t Formation::GetUnits(const Units& owner_units, std::vector<const Unit*>& out) const {
+    out.clear();
+    for (const auto id : members) {
+        const auto member = owner_units.find(id);
+        if (member != owner_units.end()) {
+            out.push_back(&member->second);
+        }
+    }
+    return static_cast<uint32_t>(out.size());
+}
+
+// Linux XP2 RVA 0x26afa40
+bool AreSameFormationClass(const UnitDefinition* a, const UnitDefinition* b) {
+    return a && b && a->formation_class_hash == b->formation_class_hash;
+}
+
+// Linux XP2 RVA 0x26af8c0
+bool Placement::AreTheSameType(int32_t a, int32_t b) const {
+    const auto* first = Definition(a);
+    const auto* second = Definition(b);
+    if (!first || !second) {
+        return false;
+    }
+    constexpr uint32_t wildcard = 0x44c22cdb, excluded = 0x5397d46f;
+    const auto left = first->domain_hash == wildcard ? second->domain_hash : first->domain_hash;
+    const auto right = second->domain_hash == wildcard ? first->domain_hash : second->domain_hash;
+    if (left != right || left == excluded || first->trader || second->trader) {
+        return false;
+    }
+    if (AreSameFormationClass(first, second)) {
+        return true;
+    }
+    const bool first_combat = first->combat > 0 || first->range > 0;
+    const bool second_combat = second->combat > 0 || second->range > 0;
+    return first_combat == second_combat && AreSameFormationClass(first, second);
+}
+
+// Linux XP2 RVA 0x2c43240
+bool Placement::AreUnitsOfSameType(const Unit& a, const Unit& b, bool) const {
+    return AreTheSameType(a.type, b.type);
+}
+
+// Linux XP2 RVA 0x2be1250
+bool Placement::AreRivalUnits(const Unit& a, const Unit& b) const {
+    return a.owner != b.owner && a.religious_strength > 0 && b.religious_strength > 0
+        && a.religion != b.religion && !AreOnSameTeam(a.owner, b.owner);
+}
+
+// Linux XP2 RVA 0x2c432a0
+uint32_t Placement::GetFriendlyUnitsOfTypeCount(const Unit& subject, Occupants list, bool) const {
+    uint32_t count = 0;
+    for (const auto* other : list) {
+        if (!other || IsAtWarWith(subject.owner, other->owner) ||
+            (subject.owner == other->owner && !AreUnitsOfSameType(subject, *other, false)) ||
+            other->IsCargo()) {
+            continue;
+        }
+        const auto* def = Definition(other->type);
+        if (!(def && (def->trader || def->spy)) && !AreRivalUnits(subject, *other)) {
+            ++count;
+        }
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x2c433f0
+uint32_t Placement::GetFriendlyUnitsOfTypeCount(Occupants list, bool flag) const {
+    uint32_t count = 0;
+    for (const auto id : formation.members) {
+        const auto member = units.find(id);
+        if (member != units.end() && !delayed_death(member->second)) {
+            count = std::max(count, GetFriendlyUnitsOfTypeCount(member->second, list, flag));
+        }
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x2c434b0
+uint32_t Placement::GetVisibleOpposingUnits(int32_t player, Occupants list,
+                                            std::vector<const Unit*>& result) const {
+    result.clear();
+    if (player != -1 && players.at(player).valid) {
+        for (const auto* other : list) {
+            if (other && other->owner != player &&
+                (!other->hidden_visibility || hidden_visible(player, location(*other)))) {
+                result.push_back(other);
+            }
+        }
+    }
+    return static_cast<uint32_t>(result.size());
+}
+
+// Linux XP2 RVA 0x2be1780
+bool Placement::HasEnemyUnit(int32_t player, Occupants list, bool* obstructs) const {
+    if (obstructs) {
+        *obstructs = false;
+    }
+    if (player == -1 || !players.at(player).player) {
+        return false;
+    }
+    bool found = false;
+    // Both native iterators traverse the full list.
+    for (std::size_t pass = 0; pass < list.size(); ++pass) {
+        for (const auto* other : list) {
+            if (IsAtWarWith(player, other->owner)) {
+                found = true;
+                if (obstructs) {
+                    *obstructs |= fortify::IsCombat(*other);
+                }
+            }
+        }
+    }
+    return found;
+}
+
+// Linux XP2 RVA 0x2be14e0
+bool Placement::HasRivalUnit(const Formation& group, Occupants list, bool* obstructs) const {
+    if (obstructs) {
+        *obstructs = false;
+    }
+    bool found = false;
+    std::vector<const Unit*> members;
+    (void)group.GetUnits(units, members);
+    for (const auto* member : members) {
+        for (const auto* other : list) {
+            if (AreRivalUnits(*member, *other)) {
+                found = true;
+                if (obstructs) {
+                    *obstructs = true;
+                }
+            }
+        }
+    }
+    return found;
+}
+
+// Linux XP2 RVA 0x2c437b0
+bool Placement::HasVisibleEnemyUnit(const Formation* group, Occupants list, bool* obstructs) const {
+    std::vector<const Unit*> opposing;
+    return group && GetVisibleOpposingUnits(owner, list, opposing) &&
+        (HasEnemyUnit(owner, opposing, obstructs) || HasRivalUnit(*group, opposing, obstructs));
+}
+
+// Linux XP2 RVA 0x28cecc0
+bool Placement::IsUnitVisible(int32_t player, const Unit* unit, uint32_t flags) const {
+    if (player == -1 || !unit) {
+        return false;
+    }
+    const auto pos = location(*unit);
+    if (!pos.IsValid() || (!(flags & 0x100) && (!visible(player, pos) ||
+            (unit->owner != player && unit->hidden_visibility && !hidden_visible(player, pos))))) {
+        return false;
+    }
+    const auto* def = Definition(unit->type);
+    return def && (!def->team_visibility || unit->owner == player);
+}
+
+// Linux XP2 RVA 0x2bdfdb0
+bool IsBetterDefenderThan(const Unit* candidate, const Unit* incumbent) {
+    return !incumbent || (candidate && candidate->combat > incumbent->combat);
+}
+
+// Linux XP2 RVA 0x28c9e70
+const Unit* Placement::GetBestDefender(PlotCoord dest, int32_t defender_owner,
+        int32_t attacker_owner, const Unit* attacker, uint32_t flags) const {
+    const bool bypass = (flags & 0x20) && attacker && attacker->bypass_combat;
+    const auto list = occupants(dest, attacker ? attacker->layer : 0);
+    const bool check_visibility = attacker_owner != -1 && players.at(attacker_owner).visibility;
+    const Unit* best = nullptr;
+    for (const auto* other : list) {
+        if (!other || delayed_death(*other) ||
+            (defender_owner != -1 && defender_owner != other->owner) ||
+            other->owner == attacker_owner ||
+            ((flags & 1) && attacker_owner != -1 && !IsAtWarWith(other->owner, attacker_owner)) ||
+            (!(flags & 8) && !bypass && !fortify::IsCombat(*other)) || other == attacker ||
+            (check_visibility && !IsUnitVisible(attacker_owner, other, flags)) ||
+            ((flags & 4) && (!other->CanMove() || other->IsCargo())) ||
+            ((flags & 0x10) && other->domain == 1)) {
+            continue;
+        }
+        if ((attacker && attacker->religious_strength > 0 && other->religious_strength > 0)
+            || (bypass && (other->formation_class == 1 ||
+                           (other->embarked && !other->fight_while_embarked)))) {
+            return other;
+        }
+        if (IsBetterDefenderThan(other, best)) {
+            best = other;
+        }
+    }
+    return best;
+}
+
+// Linux XP2 RVA 0x28cc4c0
+const PlacementDistrict* Placement::GetEnemyDistrict(PlotCoord dest, int32_t player) const {
+    if (!dest.IsValid()) {
+        return nullptr;
+    }
+    const auto& district = plot(dest).district;
+    return district && district->owner != -1 && IsAtWarWith(district->owner, player)
+        ? &*district : nullptr;
+}
+
+// Linux XP2 RVA 0x28ce9d0
+bool Placement::IsEnemyAt(const Unit& unit, PlotCoord dest) const {
+    const auto* defender = GetBestDefender(dest, -1, unit.owner, &unit, 0x101);
+    if (defender && (defender->domain != 1 || defender->activity == skip_turn::intercept)) {
+        return true;
+    }
+    const auto* district = GetEnemyDistrict(dest, unit.owner);
+    return district && (district->city_center ||
+        (!district->max_damage && district->complete && !district->pillaged));
+}
+
+// Linux XP2 RVA 0x28cf040
+bool Placement::IsEnemyCity(PlotCoord dest, int32_t player) const {
+    const auto city = plot(dest).city_owner;
+    return city != -1 && IsAtWarWith(city, player);
+}
+
+// Linux XP2 RVA 0x2bc8370
+int32_t Plot::GetDomainMask(int32_t domain) {
+    return static_cast<uint32_t>(domain) <= 4 ? 1 << domain : 8;
+}
+
+// Linux XP2 RVA 0x2bc8330
+bool Plot::IsDomainMaskValid(int32_t mask) const {
+    return (city_domains & mask) != 0;
+}
+
+// Linux XP2 RVA 0x2bc8350
+bool Plot::IsDomainValid(int32_t domain) const {
+    return IsDomainMaskValid(GetDomainMask(domain));
+}
+
+// Linux XP2 RVA 0x2c424c0
+int32_t Placement::IsValidLocation(const Unit& unit, PlotCoord dest, uint32_t options,
+        PlotCoord* result, int32_t range, PlacementFilter filter) const {
+    const Plot* target = map.IsPlot(dest) ? &plot(dest) : nullptr;
+    if (target && !(options & 0x20)) {
+        const auto& p = *target;
+        bool rejected = p.impassable;
+        rejected |= unit.GetInvalidTerrain(p.terrain);
+        if ((unit.domain == 0 && !p.water && !(options & 0x80)) ||
+            (unit.domain == 2 && p.water && !CanEmbark(unit))) {
+            rejected |= !p.has_city_attributes || !p.IsDomainValid(unit.domain);
+        }
+        const auto* def = Definition(unit.type);
+        if (def && def->spy && p.district_type == -1) {
+            rejected = true;
+        }
+        const auto territory = p.owner;
+        const auto subject = unit.owner;
+        const bool foreign = territory != -1 && territory != subject;
+        if (!rejected && foreign && players.at(territory).IsBlockedEntry(unit.type)) {
+            rejected = true;
+        }
+
+        // Defender and filter evaluation are mandatory even after rejection.
+        const auto* defender = GetBestDefender(dest, -1, subject, &unit, 0x108 | ((options >> 3) & 1));
+        if (defender) {
+            rejected |= !(options & 1);
+            rejected |= unit.embarked && defender->embarked;
+        }
+        if (filter) {
+            rejected |= filter(target, &unit, def);
+        }
+        if (def && foreign && !rejected && !def->spy && !def->trader) {
+            const bool war = IsAtWarWith(subject, territory);
+            if (!war && (options & 3) != 3) {
+                if (!unit.enter_foreign && !HasOpenBordersFrom(subject, territory)
+                    && players.at(territory).enforces_borders) {
+                    rejected = true;
+                } else if (p.district_type != -1 && p.district && p.district->base_defense_q8 > 0) {
+                    rejected = true;
+                }
+            } else if (war && p.district && p.district->defensible) {
+                rejected = unit.ranged_combat > unit.combat || unit.bombard_combat > unit.combat
+                    || (options & 0x40) || (fortify::IsCombat(unit) && !(options & 1));
+            }
+            const auto* player = players.at(subject).player;
+            if (!player) {
+                throw std::invalid_argument("foreign placement requires a unit owner");
+            }
+            if (player->civilization_level == 0xd959ec24 && unit.tribe >= 0 && clans_active) {
+                const auto turns = bribe_turns(unit.tribe, territory);
+                if (turns && *turns > 0 && !clan_excludes(unit.type)) {
+                    rejected = true;
+                }
+            }
+        }
+        if (!rejected) {
+            if (result) {
+                *result = p.location;
+            }
+            return 1;
+        }
+    }
+    if (options & 0x30) {
+        const auto* other = find_alternate(unit, dest, range == INT32_MAX ? 10 : range, true, filter);
+        if (result && other) {
+            *result = other->location;
+            return 2;
+        }
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2424370
+bool Plot::IsCliffCrossing(int32_t direction) const {
+    return direction != -1 && (static_cast<uint32_t>(cliffs) & (1u << (direction & 31)));
+}
+
+// Linux XP2 RVA 0x2bc99f0
+bool Plot::IsShallowWater() const {
+    return water && terrain_shallow.value_or(false);
+}
+
+// Linux XP2 RVA 0x2bc9990
+bool Placement::IsAdjacentToLand(PlotCoord pos) const {
+    for (int32_t i = 0; i < 6; ++i) {
+        const auto* neighbor = map.GetAdjacentPlot(pos, i);
+        if (neighbor && !plot(neighbor->location).water) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2bc9a70
+bool Placement::IsAdjacentToShallowWater(PlotCoord pos) const {
+    for (int32_t i = 0; i < 6; ++i) {
+        const auto* neighbor = map.GetAdjacentPlot(pos, i);
+        if (neighbor && plot(neighbor->location).IsShallowWater()) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x293d780
+bool Formation::GetIgnoreCliffs(const Units& owner_units) const {
+    return ignores(*this, owner_units, [](const Unit& unit) { return unit.ignore_cliffs; });
+}
+
+UnitPlacement Placement::Validator() const {
+    return [this](const Unit& unit, PlotCoord dest, uint32_t options, PlotCoord* result,
+                  int32_t range, PlacementFilter filter) {
+        return IsValidLocation(unit, dest, options, result, range, std::move(filter));
+    };
+}
+
+bool Placement::ShoreAllowed(const Plot& from, const Plot& to, uint32_t options) const {
+    if (from.IsCliffCrossing(map.GetDirectionToPlot(from.location, to.location)) &&
+        !from.city && !to.city && !formation.GetIgnoreCliffs(units)) {
+        return false;
+    }
+    return formation.IsValidLocation(units, to.location, options, nullptr, INT32_MAX, {},
+                                     Validator()) == 1;
+}
+
+// Linux XP2 RVA 0x2bedd70
+bool Placement::CanEmbarkTo(PlotCoord from, PlotCoord to, bool allow_embarked) const {
+    return (!formation.embarked || allow_embarked) && plot(to).water && formation.can_embark
+        && IsAdjacentToShallowWater(from) && ShoreAllowed(plot(from), plot(to), 1);
+}
+
+// Linux XP2 RVA 0x2bedeb0
+bool Placement::CanDisembarkTo(PlotCoord from, PlotCoord to, bool allow_unembarked,
+                                bool allow_naval) const {
+    return formation.can_embark && (formation.embarked || allow_unembarked) && plot(from).water
+        && IsAdjacentToLand(from) && ShoreAllowed(plot(from), plot(to), allow_naval ? 129 : 1);
+}
+
+void Placement::BindPath(PathQueries& q) const {
+    q.placement = [this](auto pos, auto options) {
+        return formation.IsValidLocation(units, pos, options, nullptr, INT32_MAX, {}, Validator());
+    };
+    q.friendly_count = [this](auto pos) {
+        return GetFriendlyUnitsOfTypeCount(occupants(pos, layer), false);
+    };
+    q.occupants = [this](auto pos) {
+        const auto& p = plot(pos);
+        PathOccupants out{p.city_owner, {}, false, false};
+        if (p.district && p.district->defensible) {
+            out.defensible_district_owner = p.district->owner;
+        }
+        out.enemy_unit = HasVisibleEnemyUnit(&formation, occupants(pos, layer), &out.enemy_obstructs);
+        return out;
+    };
+    q.can_embark = [this](auto from, auto to) { return CanEmbarkTo(from, to, true); };
+    q.can_disembark = [this](auto from, auto to, bool naval) {
+        return CanDisembarkTo(from, to, true, naval);
+    };
+    q.visible = [this](auto pos) { return visible(owner, pos); };
+    q.impassable = [this](auto pos) { return plot(pos).impassable; };
+    q.mountain = [this](auto pos) { return plot(pos).mountain; };
+    q.water = [this](auto pos) { return plot(pos).water; };
+    q.plot_owner = [this](auto pos) { return plot(pos).owner; };
+    q.at_war = [this](auto a, auto b) { return IsAtWarWith(a, b); };
+    q.open_borders_from = [this](auto a, auto b) { return HasOpenBordersFrom(a, b); };
+    q.enforces_borders = [this](auto player) { return players.at(player).enforces_borders; };
+    q.clans_active = [this] { return clans_active; };
+    q.bribe_turns = [this](auto tribe, auto player) { return bribe_turns(tribe, player).value(); };
 }
 
 // Linux XP2 RVA 0x2c43140

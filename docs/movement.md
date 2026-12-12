@@ -3,8 +3,9 @@
 The standalone C++ API in `c6/movement.hpp` evaluates directed steps,
 searches for formation paths and updates one owner's movement state.
 [Move To execution](skip_turn.md) uses the resulting path, formation
-budget and movement accounting. Unit placement rules, combat, plot entry
-effects and turn sequencing remain external.
+budget and movement accounting. Placement rules can use layered occupancy,
+terrain and player state. Combat resolution, plot entry effects and turn
+sequencing remain external.
 
 ## Evidence
 
@@ -109,12 +110,90 @@ movement rule if present. Missing reached callbacks throw.
 The formation placement traversal follows `c6-re/docs/linux-shore-placement.md`
 and the XP2 call at `0x29464d5`. Supply the owner's unit map and bind
 `PathQueries::placement` to `Formation::IsValidLocation` for that formation.
-The unit overload at `0x2c424c0` remains a callback. Each call receives a
+`Placement::Validator()` supplies the unit overload at `0x2c424c0`. Each call receives a
 fresh filter copy and the same output pointer. Earlier writes survive rejection.
 
 Direct tests check the path functions against static evidence, including
 state after rejection, memo reuse, hidden movement, wrapped attack adjacency
 and independent influence queries. The functions make no direct RNG draws.
+
+## Unit placement, stacking and shores
+
+`movement::Placement` binds one map, formation, owner unit map and movement
+layer. Use `BindPath` on a finder's queries or
+[`MoveServices::BindPlacement`](skip_turn.md) to install the same rules
+for both search and execution. These bindings borrow the rules object.
+Keep the referenced objects alive and rebind for a different formation or
+layer. Keep each plot's location, owner, terrain, city domain mask, city
+owner and resolved district consistent with the map. Supply the ordered
+occupants at a location and layer, with null pointers for missing units.
+A unit's coordinates alone do not determine membership. The caller
+maintains the list when placement removes and adds units.
+
+The evidence starts with the local c6-re notes `linux-unit-placement.md`,
+`linux-shore-placement.md`, `linux-shore-defender.md`,
+`linux-shore-unit-decision.md`, `linux-placement-blocked-entry.md`,
+`linux-placement-foreign-entry.md`, `linux-placement-unit-embark.md` and
+`linux-adjacent-shore-legality.md`. I checked the pinned Linux module and
+inventory call edges, including the general options beyond shore flags
+1 and 129. The [function records](functions/units.tsv) map entries to tests.
+
+* Unit placement at `0x2c424c0` accumulates impassability, invalid terrain,
+  domain and spy restrictions. A naval unit can use a land city with a
+  matching domain mask or option 0x80. Land units on water need individual
+  embark capability or a matching city domain. The city mask uses the
+  runtime domain enum and the lookup table at `0x2f6b180`.
+* Only a still-valid foreign destination checks its owner's unit-type
+  block. The defender query at `0x2c426a7` and a supplied custom filter
+  still run after earlier rejection. Option 8 changes defender flags from
+  0x108 to 0x109, restricting that query to enemies. Option 1 allows a
+  defender, except when both units are embarked. The filter returns true
+  to reject. Success writes the plot coordinate when requested.
+* A remaining foreign check excludes spies and traders. At peace, options
+  1 and 2 together bypass the border and district checks. Otherwise test
+  foreign entry, the mover's directed open-border count, alliances and the
+  destination owner's enforcement. Even with permission, positive Q8
+  district defense rejects. At war a defensible district rejects stronger
+  ranged or bombard attacks, option 0x40 and combat units without option
+  1. Entering this branch also reaches the barbarian clan and bribe tests
+  after a district or border rejection.
+* Option 0x10 permits alternate lookup on failure. Option 0x20 forces
+  lookup without testing the primary plot. The supplied FindAlternateLocation
+  receives range 10 for INT_MAX and the skip-origin argument true. A found
+  alternate returns 2 only when it can write an output coordinate.
+* The formation count at `0x2c433f0` takes the maximum across live members.
+  The unit count at `0x2c432a0` includes duplicate occupants and evaluates
+  delayed-death candidates. Same-owner units need compatible domain and
+  formation-class hashes. Other peaceful units need no class match.
+  Traders, spies and religious rivals are excluded. War, ordinary alliance
+  and permanent alliance use separate reverse-triangular vectors. Team -1
+  does not join different owners.
+* Best defender at `0x28c9e70` uses the attacker's layer, or zero with
+  no attacker. It skips delayed death, applies owner, combat and visibility
+  gates, admits priority religious or bypass targets, then compares signed
+  melee strength with earlier ties retained. Flag 0x100 bypasses plot and
+  hidden visibility but still requires valid coordinates and an eligible
+  definition when the player has visibility state. Path obstruction uses
+  a separate list at `0x2c434b0`. A war enemy suppresses the rivalry check
+  even if the enemy is a civilian that does not obstruct.
+* Shore legality at `0x2bedd70` and `0x2bedeb0` checks cached formation
+  capability, source neighbors, directional cliffs with city and escort
+  exceptions, then formation placement. Embark grants check the current
+  player before a different valid original owner, with barbarian veto,
+  global unlock, per-type passes, then ordered technology and civic grants.
+  Use `Placement::CanEmbark(unit)` to refresh each `unit.can_embark`
+  before updating formation attributes and movement budgets.
+
+Supply initialized player slots, collection indices, definition hashes,
+resolved combat strengths, religion, visibility layers, current technology
+and civic acquisition queries, and any reached clan and alternate-search
+callees. The combat and district reads assume stable resolved values.
+The cost interface still needs directed edge facts, including the city
+domain answer for the formation. Map import, recycled ID resolution,
+visibility updates and exceptional unit placement remain external.
+Direct placement tests and the integrated paths use synthetic inputs.
+No original legality queries were replayed. None of these functions
+draws randomness directly. Supplied callees may have effects.
 
 ## Two-layer formation search
 

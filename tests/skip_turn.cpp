@@ -1149,6 +1149,163 @@ void MoveUpdate() {
           "next step in later turn defers without placement");
 }
 
+struct LegalWalk : Walk {
+    mv::Placement rules{map, formation, player.units, ctx.owner, 2};
+    mv::Player outsider;
+    mv::Unit& other = outsider.units[8];
+    mv::Unit& ally = player.units[9];
+    std::array<mv::Plot, 100> tiles{};
+    std::array<std::vector<const mv::Unit*>, 100> lists{};
+    std::vector<PlotCoord> entered{};
+
+    mv::Plot& Tile(PlotCoord pos) { return tiles.at(map.GetPlotIndex(pos)); }
+    auto& List(PlotCoord pos) { return lists.at(map.GetPlotIndex(pos)); }
+
+    LegalWalk() {
+        for (int i = 0; i < 100; ++i) {
+            tiles[i].location = map.GetPlotXY(i);
+            tiles[i].terrain = 0;
+        }
+        unit.owner = unit.original_owner = ally.owner = ctx.owner;
+        unit.layer = other.layer = ally.layer = 2;
+        unit.type = other.type = ally.type = 0;
+        other.owner = 0;
+        rules.players[ctx.owner].player = &player;
+        rules.players[0].player = &outsider;
+        for (auto& [id, state] : rules.players) {
+            state.valid = state.alive = state.visibility = true;
+            state.blocked_entry = {false};
+        }
+        rules.relations = {4, std::vector<int>(6, -1), std::vector<int>(6, -1),
+                           std::vector<bool>(6, false)};
+        rules.definitions[0] = {"BUILDER", 10, 5};
+        rules.plot = [&](auto pos) -> const mv::Plot& { return Tile(pos); };
+        rules.occupants = [&](auto pos, auto layer) -> mv::Occupants {
+            return layer == 2 ? mv::Occupants{List(pos)} : mv::Occupants{};
+        };
+        rules.location = [&](const auto& u) { return &u == &unit ? ops.location : goal; };
+        rules.delayed_death = [](auto&) { return false; };
+        rules.visible = [&](auto, auto pos) { return ctx.visible_to_owner(*map.GetPlot(pos)); };
+        world.edge = [&](auto from, auto to) {
+            mv::Step step{{1, 2, 2, 1}, {10, 10, false, false}, Tile(from), Tile(to), {},
+                          formation.can_embark, false, false, {}};
+            step.to.terrain_cost = 1;
+            return step;
+        };
+        List(origin).push_back(&unit);
+        world.BindPlacement(rules);
+        world.ordinary.remove = [&](auto& actor, auto pos) {
+            Check(std::erase(List(pos), &actor.unit) == 1, "remove existing map reference");
+        };
+        world.ordinary.add = [&](auto& actor, auto pos) {
+            List(pos).push_back(&actor.unit);
+            entered.push_back(pos);
+        };
+    }
+};
+
+void PreviewRoutes() {
+    LegalWalk w;
+    MoveExecution movement(w.manager);
+    const MoveExecution& preview = movement;
+    PathCache output;
+    output.location = w.origin;
+    w.cache.location = w.middle;
+    w.cache.path.push_back({0, 4, 0, 2, 2});
+    Check(preview.TestMoveTo(w.goal, 0) == 1 && w.cache.location == w.middle &&
+          w.cache.path.front().data2 == 4 && w.searches.size() == 1,
+          "turns-only preview preserves cached order");
+    Check(preview.GetPathTurns(w.finder.last_node) == 1 && preview.GetPathTurns(nullptr) == INT32_MAX,
+          "working node turns and null sentinel");
+    Check(preview.TestMoveTo(&output, w.goal, 0) == 1 && output.path.size() == 3 &&
+          output.location == w.origin && w.last_flags == 0x100 && w.searches.size() == 2,
+          "independent preview chain without cache coordinates");
+    w.Tile(w.goal).impassable = true;
+    Check(!preview.TestMoveTo(&output, w.goal, 0) && !preview.TestMoveTo(&output, w.origin, 0)
+          && !preview.TestMoveTo(&output, {-2, -2}, 0) && output.path.size() == 3 &&
+          w.searches.size() == 2, "early rejection preserves supplied output");
+    w.Tile(w.goal).impassable = false;
+    w.unit.domain = 1;
+    Check(preview.TestMoveTo(&output, w.middle, 0) == 1 && output.path.size() == 3 &&
+          w.searches.size() == 2, "air preview only validates");
+    w.unit.domain = 2;
+    w.finder.execution = {true, true};
+    int turns = 0;
+    output.path.clear();
+    Check(!preview.GeneratePath(&output, w.middle, 0, false, &turns) &&
+          turns == INT32_MAX && output.path.size() == 3 && output.path.front().GetLocation() == w.goal,
+          "failed host gate still copies previous path");
+    w.finder.execution = {false, true};
+    w.ctx.visible_to_owner = [&](const auto& p) { return p.location != w.goal; };
+    Check(preview.GeneratePath(&output, w.goal, 0, false, &turns) && turns == 1 &&
+          output.path.front().GetFlag(1) && !w.cache.path.front().flags, "preview metadata");
+    w.cache.ClearPathCache();
+    Check(!movement.TestMoveTo(nullptr, 0) && movement.TestMoveTo(w.map.GetPlot(w.middle), 0) == 1
+          && w.cache.location == w.middle, "mutable plot overload populates operation cache");
+}
+
+void LegalRoutes() {
+    LegalWalk w;
+    w.List(w.origin).push_back(&w.ally);
+    Check(!w.manager.HandlerCanStart(), "overstacked formation cannot skip");
+    w.List(w.origin).pop_back();
+    w.ctx.friendly_count = UINT32_MAX;
+    Check(w.manager.HandlerCanStart(), "live occupancy replaces external Skip Turn count");
+    w.List(w.middle).push_back(&w.ally);
+    Check(w.manager.Execute(w.move) == Result::continued &&
+          w.entered == std::vector{w.middle, w.goal} && w.List(w.middle).size() == 1 &&
+          w.List(w.goal).front() == &w.unit && !w.unit.remaining_q8 && w.ops.queue.empty(),
+          "cross occupied friendly tile, update occupancy and finish on empty tile");
+
+    LegalWalk blocked;
+    blocked.List(blocked.goal).push_back(&blocked.ally);
+    Check(blocked.manager.Execute(blocked.move) == Result::continued && blocked.finder.path.abort &&
+          blocked.ops.queue.empty() && blocked.stages.empty() && blocked.entered.empty() &&
+          blocked.unit.remaining_q8 == 512 && blocked.formation.remaining_q8 == 512 &&
+          blocked.List(blocked.origin).front() == &blocked.unit,
+          "stacking rejects visible endpoint without displacement or expenditure");
+
+    LegalWalk enemy;
+    enemy.List(enemy.goal).push_back(&enemy.other);
+    enemy.other.combat = 20;
+    enemy.rules.relations.war_types[0] = 0;
+    Check(enemy.manager.Execute(enemy.move) == Result::continued && enemy.searches.empty() &&
+          enemy.entered.empty() && enemy.ops.location == enemy.origin && enemy.reports.empty(),
+          "foreign defender prevents non-attack destination before search");
+
+    LegalWalk detour;
+    auto& gate = detour.Tile(detour.middle);
+    gate.owner = 0;
+    detour.rules.players.at(0).enforces_borders = true;
+    MoveExecution m(detour.manager);
+    Check(m.TestMoveTo(detour.goal, 0) == 2 && detour.cache.path.size() == 4 &&
+          detour.cache.GetPathFirstNode()->GetLocation() != detour.middle,
+          "closed foreign border forces three-step route");
+    detour.cache.ClearPathCache();
+    detour.rules.players.at(detour.ctx.owner).open_borders_from[0] = 1;
+    Check(m.TestMoveTo(detour.goal, 0) == 1 && detour.cache.path.size() == 3 &&
+          detour.cache.GetPathFirstNode()->GetLocation() == detour.middle,
+          "open borders restores direct route");
+    gate.impassable = true;
+    Check(m.MoveTo(detour.goal, 0) == 0 && detour.cache.path.empty() && detour.reports.empty()
+          && detour.unit.remaining_q8 == 512 && detour.entered.empty(),
+          "changed intermediate fails placement on cached route before expenditure");
+
+    LegalWalk shore;
+    auto& water = shore.Tile(shore.goal);
+    water.water = true;
+    water.terrain_shallow = true;
+    MoveExecution boat(shore.manager);
+    Check(!boat.TestMoveTo(shore.goal, 0) && shore.searches.empty(),
+          "unavailable embark blocks visible target");
+    shore.rules.players.at(shore.ctx.owner).embark_passes = {0};
+    shore.unit.can_embark = shore.rules.CanEmbark(shore.unit);
+    shore.player.UpdateAttributes(7, shore);
+    Check(boat.TestMoveTo(shore.goal, 0) == 2 && shore.cache.path.size() == 3 &&
+          shore.cache.GetPathFirstNode()->GetLocation() == shore.middle,
+          "unit pass enables two-edge route, embark surcharge pushes arrival to turn two");
+}
+
 void AlternativeRoutes() {
     Walk w;
     // Two steps via (5,5) or (5,6). Entering (5,5) would use all movement.
@@ -1280,6 +1437,8 @@ int main() {
         SplitFormation();
         EntryCaptures();
         MoveUpdate();
+        PreviewRoutes();
+        LegalRoutes();
         AlternativeRoutes();
         QueuedMovement();
         Limits();

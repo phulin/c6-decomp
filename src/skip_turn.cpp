@@ -134,7 +134,9 @@ bool SkipTurn::CanStart(const Manager& manager, const Operation&, std::optional<
         if (operations.fortify_turns > 0 || unit.activity == hold || unit.activity == sleep) {
             return false;
         }
-        if (context.friendly_count > context.plot_unit_limit) {
+        const auto count = manager.moves && manager.moves->formation_friendly_count
+            ? manager.moves->formation_friendly_count(manager) : context.friendly_count;
+        if (count > context.plot_unit_limit) {
             return false;
         }
     }
@@ -329,6 +331,30 @@ MoveServices& require_services(Manager& actor) {
 
 }  // namespace
 
+void MoveServices::BindPlacement(const movement::Placement& rules) {
+    if (!finder || &rules.units != &player.units) {
+        throw std::invalid_argument("placement needs a finder and the same live unit map");
+    }
+    rules.BindPath(finder->path.queries);
+    validate = rules.Validator();
+    water = finder->path.queries.water;
+    friendly_count = [&rules](const Manager& actor) {
+        const auto list = rules.occupants(actor.operations.location, actor.unit.layer);
+        return rules.GetFriendlyUnitsOfTypeCount(actor.unit, list, false);
+    };
+    formation_friendly_count = [&rules](const Manager& actor) {
+        const auto list = rules.occupants(actor.operations.location, actor.unit.layer);
+        return rules.GetFriendlyUnitsOfTypeCount(list, false);
+    };
+    best_defender = [&rules](auto dest) {
+        return rules.GetBestDefender(dest, -1, rules.owner, nullptr, 0x101) != nullptr;
+    };
+    enemy_city = [&rules](auto dest) { return rules.IsEnemyCity(dest, rules.owner); };
+    enemy_at = [&rules](const Manager& actor, auto dest) {
+        return rules.IsEnemyAt(actor.unit, dest);
+    };
+}
+
 MoveExecution::MoveExecution(Manager& actor)
     : world(require_services(actor)), group(*actor.formation), cache(*actor.cache),
       context(actor.context), id(*actor.unit.formation) {}
@@ -339,7 +365,7 @@ std::int32_t MoveExecution::Valid(PlotCoord location, std::uint32_t options) con
 }
 
 // Linux XP2 RVA 0x294a150
-SearchResult MoveExecution::GeneratePathTo(PlotCoord dest, std::uint32_t flags, bool reuse) {
+SearchResult MoveExecution::GeneratePathTo(PlotCoord dest, std::uint32_t flags, bool reuse) const {
     if (!world.finder) {
         throw std::invalid_argument("Move To requires a formation pathfinder");
     }
@@ -350,8 +376,8 @@ SearchResult MoveExecution::GeneratePathTo(PlotCoord dest, std::uint32_t flags, 
 }
 
 // Linux XP2 RVA 0x2948e60
-void MoveExecution::AddPathMetaData() {
-    auto& path = cache.path;
+void MoveExecution::AddPathMetaData(PathCache* output) const {
+    auto& path = output ? output->path : cache.path;
     const auto hidden = [&](const PathNode& node) {
         return context.map->IsPlot(node.GetLocation()) &&
                !context.visible_to_owner(*context.map->GetPlot(node.GetLocation()));
@@ -370,9 +396,7 @@ void MoveExecution::AddPathMetaData() {
     }
 }
 
-// Linux XP2 RVA 0x2948d20
-bool MoveExecution::GeneratePath(PlotCoord dest, std::uint32_t flags, bool reuse,
-                                 std::int32_t* turns) {
+std::uint32_t MoveExecution::SearchFlags(std::uint32_t flags) const {
     const auto& formation = group.formation;
     if (!formation.HasMoved()) {
         flags |= 0x100;
@@ -382,7 +406,39 @@ bool MoveExecution::GeneratePath(PlotCoord dest, std::uint32_t flags, bool reuse
         (formation.IncludesUnitOfDomain(units, 2) || formation.IncludesUnitOfDomain(units, 4))) {
         flags |= 0x2000;
     }
-    const auto result = GeneratePathTo(dest, flags, reuse);
+    return flags;
+}
+
+// Linux XP2 RVA 0x2a51d30
+std::int32_t MoveExecution::GetPathTurns(const movement::PathNode* last) {
+    return last ? last->turn : INT32_MAX;
+}
+
+// Linux XP2 RVA 0x2948b90
+bool MoveExecution::GeneratePath(PathCache* output, PlotCoord dest, std::uint32_t flags,
+                                 bool reuse, std::int32_t* turns) const {
+    const auto result = GeneratePathTo(dest, SearchFlags(flags), reuse);
+    if (output) {
+        output->CopyPath(result.last);
+        AddPathMetaData(output);
+    }
+    if (turns) {
+        *turns = INT32_MAX;
+        if (result.found) {
+            if (!output) {
+                *turns = GetPathTurns(result.last);
+            } else if (!output->path.empty()) {
+                *turns = output->path.front().data2;
+            }
+        }
+    }
+    return result.found;
+}
+
+// Linux XP2 RVA 0x2948d20
+bool MoveExecution::GeneratePath(PlotCoord dest, std::uint32_t flags, bool reuse,
+                                 std::int32_t* turns) {
+    const auto result = GeneratePathTo(dest, SearchFlags(flags), reuse);
     cache.location = dest;
     cache.CopyPath(result.last);
     AddPathMetaData();
@@ -419,6 +475,32 @@ bool MoveExecution::UpdatePathCache(PlotCoord dest, std::uint32_t flags) {
     }
     const auto location = end->GetLocation();
     return context.map->GetPlot(location) && retry(location);
+}
+
+// Linux XP2 RVA 0x2948a30
+std::int32_t MoveExecution::TestMoveTo(PathCache* output, PlotCoord dest, std::uint32_t flags) const {
+    if (group.location == dest || !context.map->IsPlot(dest)) {
+        return 0;
+    }
+    if (group.formation.IncludesUnitOfDomain(world.player.units, 1)) {
+        return Valid(dest, 1) == 1;
+    }
+    if (!(flags & 0x10) && context.visible_to_owner(*context.map->GetPlot(dest)) &&
+        Valid(dest, 0) == 0) {
+        return 0;
+    }
+    std::int32_t turns = INT32_MAX;
+    return GeneratePath(output, dest, flags, false, &turns) ? turns : 0;
+}
+
+// Linux XP2 RVA 0x2948ce0
+std::int32_t MoveExecution::TestMoveTo(PlotCoord dest, std::uint32_t flags) const {
+    return TestMoveTo(nullptr, dest, flags);
+}
+
+// Linux XP2 RVA 0x21a3bc0
+std::int32_t MoveExecution::TestMoveTo(const Map::Plot* dest, std::uint32_t flags) {
+    return dest ? TestMoveTo(dest->location, flags) : 0;
 }
 
 // Linux XP2 RVA 0x29482c0

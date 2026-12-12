@@ -9,6 +9,7 @@
 #include <functional>
 #include <map>
 #include <optional>
+#include <string>
 #include <vector>
 
 namespace c6::movement {
@@ -35,6 +36,16 @@ struct Route {
     std::optional<float> cost;
 };
 
+struct PlacementDistrict {
+    std::int32_t owner = -1;
+    std::int32_t base_defense_q8 = 0;
+    bool defensible = false;
+    bool city_center = false;
+    bool max_damage = false;
+    bool complete = false;
+    bool pillaged = false;
+};
+
 // A missing definition contributes no change. A missing district has no free-embark flag.
 struct Plot {
     PlotCoord location{};
@@ -49,6 +60,18 @@ struct Plot {
     std::optional<std::int32_t> improvement_change;
     std::optional<Route> route;
 
+    std::int32_t terrain = -1, owner = -1, city_owner = -1, district_type = -1;
+    bool impassable = false, mountain = false;
+    std::optional<bool> terrain_shallow{};
+    std::int8_t cliffs = 0;
+    std::int16_t city_domains = 0;
+    std::optional<PlacementDistrict> district{};
+
+    [[nodiscard]] bool IsShallowWater() const;
+    [[nodiscard]] bool IsCliffCrossing(std::int32_t direction) const;
+    [[nodiscard]] static std::int32_t GetDomainMask(std::int32_t domain);
+    [[nodiscard]] bool IsDomainMaskValid(std::int32_t mask) const;
+    [[nodiscard]] bool IsDomainValid(std::int32_t domain) const;
     [[nodiscard]] std::int32_t GetMovementCost(std::int32_t city_cost) const;
 };
 
@@ -292,6 +315,13 @@ struct Unit {
     std::int32_t ranged_combat = 0;
     std::int32_t bombard_combat = 0;
 
+    std::int32_t type = -1, owner = -1, original_owner = -1, layer = 0, tribe = -1;
+    std::int32_t formation_class = -1, religion = -1, religious_strength = 0;
+    bool hidden_visibility = false, bypass_combat = false;
+    bool ignore_cliffs = false, enter_foreign = false;
+
+    [[nodiscard]] bool GetInvalidTerrain(std::int32_t index) const;
+    [[nodiscard]] bool IsCargo() const;
     void SetNeedsAttention(bool value);
     [[nodiscard]] bool GetIgnoreTerrain(std::int32_t index) const;
     [[nodiscard]] bool GetIgnoreFeature(std::int32_t index) const;
@@ -308,9 +338,14 @@ struct Unit {
 
 using Units = std::map<Id, Unit>;
 
+struct UnitDefinition {
+    std::string type{};
+    std::uint32_t domain_hash = 0, formation_class_hash = 0;
+    bool trader = false, spy = false, team_visibility = false;
+    std::int32_t combat = 0, range = 0;
+};
+
 // The formation overload forwards a fresh filter copy to each unit query.
-// Only the unit-level placement rules need to interpret the definition.
-struct UnitDefinition;
 using PlacementFilter = std::function<bool(const Plot*, const Unit*, const UnitDefinition*)>;
 using UnitPlacement = std::function<std::int32_t(const Unit&, const PlotCoord&, std::uint32_t,
     PlotCoord*, std::int32_t, PlacementFilter)>;
@@ -328,6 +363,8 @@ struct Formation {
     bool includes_ranged = false;
     bool can_capture = false;
 
+    [[nodiscard]] std::uint32_t GetUnits(const Units&, std::vector<const Unit*>& out) const;
+    [[nodiscard]] bool GetIgnoreCliffs(const Units&) const;
     [[nodiscard]] bool IncludesUnitOfDomain(const Units&, std::int32_t domain) const;
     [[nodiscard]] bool HasMoved() const;
     [[nodiscard]] bool HasMovedIntoZOC() const;
@@ -443,5 +480,105 @@ struct Player {
     void FinishUnitMoves(Id unit, Reporter&);
     void FinishFormationMoves(Id formation, Reporter&);
 };
+
+// XP2 stores these as three parallel reverse-triangular relation arrays.
+struct Relations {
+    std::int32_t player_count = 0;
+    std::vector<std::int32_t> war_types{}, alliance_types{};
+    std::vector<bool> permanent{};
+
+    [[nodiscard]] bool IsAtWar(std::int32_t a, std::int32_t b) const;
+    [[nodiscard]] bool IsAllied(std::int32_t a, std::int32_t b) const;
+    [[nodiscard]] bool IsPermanentlyAllied(std::int32_t a, std::int32_t b) const;
+};
+
+struct EmbarkGrant {
+    std::int32_t index;
+    bool all;
+    std::optional<std::string> unit_type;
+};
+
+struct PlacementPlayer {
+    const Player* player = nullptr; // null GetValidPlayer result
+    bool valid = false;             // Manager::IsValid
+    bool alive = false;
+    std::int32_t team = -1;
+    bool visibility = false;
+    bool enforces_borders = false;
+    std::vector<bool> blocked_entry{};
+    std::array<std::int32_t, 64> open_borders_from{};
+    std::vector<std::int32_t> embark_passes{};
+    std::function<bool(std::int32_t)> has_tech{}, has_civic{};
+
+    [[nodiscard]] bool IsBlockedEntry(std::int32_t type) const;
+    [[nodiscard]] bool HasEmbarkUnitPass(std::int32_t type) const;
+};
+
+using Occupants = std::span<const Unit* const>;
+
+// Bound to one formation. Supply live locations, ordered occupancy by layer
+// (including nulls), definition indices and current player state.
+struct Placement {
+    const Map& map;
+    const Formation& formation;
+    const Units& units;
+    std::int32_t owner, layer;
+    std::map<std::int32_t, UnitDefinition> definitions{};
+    std::map<std::int32_t, PlacementPlayer> players{};
+    Relations relations{};
+    bool unlock_embarkation = false;
+    std::vector<EmbarkGrant> technologies{}, civics{};
+    std::function<const Plot&(PlotCoord)> plot{};
+    std::function<PlotCoord(const Unit&)> location{};
+    std::function<bool(const Unit&)> delayed_death{};
+    std::function<Occupants(PlotCoord, std::int32_t)> occupants{};
+    std::function<bool(std::int32_t, PlotCoord)> visible{}, hidden_visible{};
+    bool clans_active = false;
+    std::function<std::optional<std::int32_t>(std::int32_t, std::int32_t)> bribe_turns{};
+    std::function<bool(std::int32_t)> clan_excludes{};
+    std::function<const Plot*(const Unit&, PlotCoord, std::int32_t, bool, PlacementFilter)>
+        find_alternate{};
+
+    [[nodiscard]] bool IsAtWarWith(std::int32_t a, std::int32_t b) const;
+    [[nodiscard]] bool HasOpenBordersFrom(std::int32_t a, std::int32_t b) const;
+    [[nodiscard]] bool AreOnSameTeam(std::int32_t a, std::int32_t b) const;
+    [[nodiscard]] bool CanEmbark(std::int32_t player, std::int32_t type) const;
+    [[nodiscard]] bool CanEmbark(const Unit&) const;
+    [[nodiscard]] bool AreTheSameType(std::int32_t a, std::int32_t b) const;
+    [[nodiscard]] bool AreUnitsOfSameType(const Unit&, const Unit&, bool) const;
+    [[nodiscard]] bool AreRivalUnits(const Unit&, const Unit&) const;
+    [[nodiscard]] std::uint32_t GetFriendlyUnitsOfTypeCount(const Unit&, Occupants, bool) const;
+    [[nodiscard]] std::uint32_t GetFriendlyUnitsOfTypeCount(Occupants, bool) const;
+    [[nodiscard]] std::uint32_t GetVisibleOpposingUnits(std::int32_t player, Occupants,
+        std::vector<const Unit*>& result) const;
+    [[nodiscard]] bool HasEnemyUnit(std::int32_t player, Occupants, bool* obstructs) const;
+    [[nodiscard]] bool HasRivalUnit(const Formation&, Occupants, bool* obstructs) const;
+    [[nodiscard]] bool HasVisibleEnemyUnit(const Formation*, Occupants, bool* obstructs) const;
+
+    [[nodiscard]] bool IsUnitVisible(std::int32_t player, const Unit*, std::uint32_t flags) const;
+    [[nodiscard]] const Unit* GetBestDefender(PlotCoord, std::int32_t defender_owner,
+        std::int32_t attacker_owner, const Unit* attacker, std::uint32_t flags) const;
+    [[nodiscard]] const PlacementDistrict* GetEnemyDistrict(PlotCoord, std::int32_t player) const;
+    [[nodiscard]] bool IsEnemyAt(const Unit&, PlotCoord) const;
+    [[nodiscard]] bool IsEnemyCity(PlotCoord, std::int32_t player) const;
+
+    [[nodiscard]] std::int32_t IsValidLocation(const Unit&, PlotCoord, std::uint32_t options,
+        PlotCoord* result = nullptr, std::int32_t range = INT32_MAX, PlacementFilter = {}) const;
+    [[nodiscard]] bool IsAdjacentToLand(PlotCoord) const;
+    [[nodiscard]] bool IsAdjacentToShallowWater(PlotCoord) const;
+    [[nodiscard]] bool CanEmbarkTo(PlotCoord from, PlotCoord to, bool allow_embarked) const;
+    [[nodiscard]] bool CanDisembarkTo(PlotCoord from, PlotCoord to, bool allow_unembarked,
+        bool allow_naval) const;
+
+    [[nodiscard]] UnitPlacement Validator() const;
+    void BindPath(PathQueries&) const;
+
+private:
+    [[nodiscard]] const UnitDefinition* Definition(std::int32_t type) const;
+    [[nodiscard]] bool ShoreAllowed(const Plot& from, const Plot& to, std::uint32_t options) const;
+};
+
+[[nodiscard]] bool AreSameFormationClass(const UnitDefinition*, const UnitDefinition*);
+[[nodiscard]] bool IsBetterDefenderThan(const Unit* candidate, const Unit* incumbent);
 
 }  // namespace c6::movement

@@ -9,10 +9,15 @@ rva	implementation	test	status	limits
 0x213cc90	c6::movement::Unit::GetMovesRemaining	tests/movement.cpp CheckUnit	implemented	-
 0x213d050	c6::movement::Formation::CanCapture	tests/movement.cpp CheckFormation	implemented	-
 0x213d320	c6::movement::Formation::GetMovesRemaining	tests/movement.cpp CheckFormation	implemented	-
+0x21a3bc0	c6::skip_turn::MoveExecution::TestMoveTo(plot)	tests/skip_turn.cpp PreviewRoutes	implemented	Mutable plot overload, null-safe.
+0x2424370	c6::movement::Plot::IsCliffCrossing	tests/movement.cpp CheckShorePlacement	implemented	Signed cliff byte and wrapped bit index.
 0x265b300	c6::TurnUnit::GetActivityType	tests/turn.cpp test_end_unit	implemented	Live movement record.
 0x2661ba0	c6::Processor::GameUpdate	tests/turn.cpp test_completion_delivery	implemented	Pending diplomacy provided by the caller.
+0x26ae6c0	c6::movement::Placement::AreOnSameTeam	tests/movement.cpp CheckPlacementRelations	implemented	Resolved player and team inputs.
 0x26af6c0	c6::movement::Player::RestoreUnitMovement	tests/movement.cpp CheckManagerRestore	implemented	Resolved civilization level, movement modifiers and healing ability.
 0x26af7d0	c6::movement::Player::RestoreFormationMovement	tests/movement.cpp CheckManagerRestore	implemented	Stable complete member list during reports.
+0x26af8c0	c6::movement::Placement::AreTheSameType	tests/movement.cpp CheckStacking	implemented	Definition domain and formation class hashes.
+0x26afa40	c6::movement::AreSameFormationClass	tests/movement.cpp CheckStacking	implemented	Resolved definition pointers.
 0x26b0c10	c6::movement::Formation::HasMovedIntoZOC	tests/movement.cpp CheckFinishAndRestore	implemented	-
 0x26b0c90	c6::TurnUnit::SetEligibleToHeal	tests/turn.cpp test_end_unit	implemented	Updates the movement and combat views.
 0x26b0d90	c6::movement::Unit::attacks_remaining	tests/skip_turn.cpp Replacement	partial	Direct state access. No standalone getter test.
@@ -20,6 +25,13 @@ rva	implementation	test	status	limits
 0x26b1030	c6::movement::Grid::IsAdjacentPlotCoord	tests/movement.cpp CheckPortalAndShore	implemented	-
 0x2702e40	c6::movement::Formation::domain	tests/movement.cpp CheckFormation	partial	Direct state access. No standalone getter test.
 0x27b3af0	c6::skip_turn::PathNode::GetTurns	tests/skip_turn.cpp ResultNodes	implemented	-
+0x28c9e70	c6::movement::Placement::GetBestDefender	tests/movement.cpp CheckDefenders	implemented	Unit overload. Resolved ordered layer, strengths and visibility.
+0x28cc4c0	c6::movement::Placement::GetEnemyDistrict	tests/movement.cpp CheckDefenders	implemented	Resolved district and owner identity.
+0x28ce9d0	c6::movement::Placement::IsEnemyAt	tests/movement.cpp CheckDefenders	implemented	Unit overload with resolved district state and combat values.
+0x28cecc0	c6::movement::Placement::IsUnitVisible	tests/movement.cpp CheckVisibility	implemented	Supplied location and visibility layers.
+0x28cf040	c6::movement::Placement::IsEnemyCity	tests/movement.cpp CheckDefenders	implemented	Resolved city owner.
+0x28e04f0	c6::movement::Unit::IsCargo	tests/movement.cpp CheckStacking	implemented	Constant false on this target.
+0x293c3b0	c6::movement::Formation::GetUnits	tests/movement.cpp CheckStacking	implemented	Const member links, resolved owner unit map.
 0x293c830	c6::movement::Player::UpdateAttributes	tests/movement.cpp CheckFormation	partial	Requires all members. Definition and combat inputs are resolved.
 0x293cbd0	c6::skip_turn::FormationState::GetUnits	tests/skip_turn.cpp ResultNodes	implemented	Supplied member lookup.
 0x293cc70	c6::skip_turn::FormationState::GetCombatUnit	tests/skip_turn.cpp EntryCaptures	implemented	Requires all visited members.
@@ -37,6 +49,7 @@ rva	implementation	test	status	limits
 0x293d4d0	c6::movement::Formation::GetIgnores	tests/movement.cpp CheckFormation	implemented	Terrain overload.
 0x293d590	c6::movement::Formation::GetIgnores	tests/movement.cpp CheckFormation	implemented	Feature overload.
 0x293d6d0	c6::movement::Formation::GetIgnores	tests/movement.cpp CheckFormation	implemented	Shore flag.
+0x293d780	c6::movement::Formation::GetIgnoreCliffs	tests/movement.cpp CheckShorePlacement	implemented	Resolved member mobility modifiers.
 0x293d830	c6::movement::Formation::GetIgnores	tests/movement.cpp CheckFormation	implemented	River flag.
 0x293d8e0	c6::skip_turn::PathCache::ClearPathCache	tests/skip_turn.cpp HandlerContracts	implemented	-
 0x293d910	c6::skip_turn::PathCache::GetPathFirstPlot	tests/skip_turn.cpp ResultNodes	implemented	-
@@ -59,12 +72,15 @@ rva	implementation	test	status	limits
 0x2947510	c6::movement::PathSearch::PathNodeExtraChildrenCount	tests/movement.cpp CheckPathExpansion	implemented	Ordered portal exits supplied.
 0x2947550	c6::movement::PathSearch::PathNodeGetExtraChildren	tests/movement.cpp CheckPathExpansion	implemented	Stable portal exits and nonnegative index.
 0x2947680	c6::skip_turn::MoveExecution::MoveTo	tests/skip_turn.cpp StepExecution, SplitFormation, EntryCaptures	implemented	Supplied combat, placement effects, split and spatial queries. See skip_turn.md.
-0x29482c0	c6::skip_turn::MoveExecution::TestMoveTo	tests/skip_turn.cpp SearchCache	implemented	Mutable formation overload. Supplied unit placement checks.
+0x29482c0	c6::skip_turn::MoveExecution::TestMoveTo	tests/skip_turn.cpp SearchCache, LegalRoutes	implemented	Mutable formation overload. Optional bound placement rules.
 0x2948430	c6::movement::Step::MovementCostNoZOC	tests/movement.cpp CheckRoutesAndRivers	implemented	Resolved step and movement budget.
 0x29484e0	c6::movement::Step::MovementCost	tests/movement.cpp CheckZoneOfControl	implemented	Boolean overload with supplied spatial ZOC result.
 0x29485a0	c6::skip_turn::MoveExecution::MoveChildren	tests/skip_turn.cpp PlacementAndChildren	implemented	Supplied pairings, rebasing and unit placement.
 0x29487d0	c6::skip_turn::MoveExecution::IsInZOC	tests/skip_turn.cpp PlacementAndChildren	implemented	Supplied IsSlowedByZOC for current plot.
 0x2948820	c6::skip_turn::MoveExecution::UpdatePathCache	tests/skip_turn.cpp SearchCache	implemented	Owner visibility supplied. Uses the two-layer finder.
+0x2948a30	c6::skip_turn::MoveExecution::TestMoveTo(output,coord,flags) const	tests/skip_turn.cpp PreviewRoutes	implemented	Optional caller path, independent of the operation cache.
+0x2948b90	c6::skip_turn::MoveExecution::GeneratePath(output,coord,flags,reuse,turns) const	tests/skip_turn.cpp PreviewRoutes	implemented	Bound finder, no native pool or locking.
+0x2948ce0	c6::skip_turn::MoveExecution::TestMoveTo(coord,flags) const	tests/skip_turn.cpp PreviewRoutes	implemented	No output chain.
 0x2948d20	c6::skip_turn::MoveExecution::GeneratePath	tests/skip_turn.cpp SearchCache, AlternativeRoutes	implemented	Caller owns the search and working chain. Excludes native locking and scratch allocation.
 0x2948e60	c6::skip_turn::MoveExecution::AddPathMetaData	tests/skip_turn.cpp SearchCache	implemented	Owner visibility supplied.
 0x2949170	c6::movement::Step::MovementCost	tests/movement.cpp CheckZoneOfControl	implemented	Mutable Values overload with supplied spatial ZOC result.
@@ -77,6 +93,9 @@ rva	implementation	test	status	limits
 0x294ae50	c6::movement::AddClamped	tests/movement.cpp CheckPathCost	implemented	Signed Q8 raw words and optional overflow flag.
 0x294aee0	c6::skip_turn::Operations::IsAutomated	tests/skip_turn.cpp StateChanges	implemented	-
 0x294af90	c6::skip_turn::PathNode::SetFlag	tests/skip_turn.cpp ResultNodes	implemented	-
+0x2983170	c6::movement::Relations::IsAllied	tests/movement.cpp CheckPlacementRelations	implemented	Reverse triangular AllianceTypes array.
+0x2983880	c6::movement::Relations::IsPermanentlyAllied	tests/movement.cpp CheckPlacementRelations	implemented	Separate symmetric bool array.
+0x2983ba0	c6::movement::Relations::IsAtWar	tests/movement.cpp CheckPlacementRelations	implemented	Reverse triangular WarTypes array.
 0x2a0bef0	c6::Processor::BeginTurn	tests/turn.cpp test_handoffs	partial	Fixed sequential activation. No diplomacy-dependent simultaneous mode.
 0x2a0bf90	c6::Processor::ActivateNextPlayer	tests/turn.cpp test_handoffs	partial	Identity turn order and one sequential phase only.
 0x2a0c0c0	c6::Processor::Update	tests/turn.cpp test_handoffs	partial	Selects the single active player. No inactive AI processing.
@@ -104,6 +123,7 @@ rva	implementation	test	status	limits
 0x2a51bf0	c6::movement::TwoLayer::Push	tests/movement.cpp CheckPathOrder	implemented	-
 0x2a51c50	c6::movement::TwoLayer::Pop	tests/movement.cpp CheckPathOrder	implemented	-
 0x2a51c90	c6::skip_turn::PathCache::CopyPath	tests/skip_turn.cpp ResultNodes	implemented	-
+0x2a51d30	c6::skip_turn::MoveExecution::GetPathTurns	tests/skip_turn.cpp PreviewRoutes	implemented	-
 0x2a51d40	c6::skip_turn::PathCache::GetTurnDest	tests/skip_turn.cpp ResultNodes	implemented	-
 0x2a521f0	c6::movement::TwoLayer::isValid	tests/movement.cpp CheckPathOrder	implemented	-
 0x2a52210	c6::movement::PathNode::Clear	tests/movement.cpp CheckPathOrder	implemented	-
@@ -119,6 +139,9 @@ rva	implementation	test	status	limits
 0x2a55220	c6::Processor::GetCurrentPhase	tests/turn.cpp test_phase_reports	implemented	-
 0x2a5b570	c6::PlayerCities::RemoveUnassignedProductionOverflow	tests/turn.cpp test_completion_delivery	implemented	Queues resolved in owner iteration order.
 0x2a5b640	c6::PlayerCities::DoSetTurnComplete	tests/turn.cpp test_completion_delivery	implemented	-
+0x2aa4bb0	c6::movement::Placement::IsAtWarWith	tests/movement.cpp CheckPlacementRelations	implemented	Requires resolved target player availability and alive state.
+0x2aa8730	c6::movement::Placement::HasOpenBordersFrom	tests/movement.cpp CheckPlacementRelations	implemented	Signed directed counts with alliance fallbacks.
+0x2ab1010	c6::movement::PlacementPlayer::IsBlockedEntry	tests/movement.cpp CheckPlacementRelations	implemented	Requires initialized unit type slots.
 0x2b316e0	c6::PlayerTurn::IsTurnActiveComplete	tests/turn.cpp test_player_predicates	implemented	-
 0x2b5a8c0	c6::Processor::BeginTurn	tests/turn.cpp test_handoffs	implemented	Fixed valid roster and injected player upkeep.
 0x2b5aa00	c6::Processor::EndPlayerTurns	tests/turn.cpp test_end_broadcast	implemented	Host supplies timer readings and broadcast transport.
@@ -144,7 +167,19 @@ rva	implementation	test	status	limits
 0x2b5c890	c6::Processor::AnyNeedTurnActivate	tests/turn.cpp test_phase_reports	implemented	Scans the living roster.
 0x2b5cb10	c6::movement::Unit::needs_attention	tests/movement.cpp CheckFinishAndRestore	partial	Direct state access. No standalone getter test.
 0x2ba17b0	c6::PlayerTurnManager::DoSetTurnComplete	tests/turn.cpp test_completion_delivery	implemented	Bound player's city collection.
+0x2ba5c70	c6::movement::Placement::CanEmbark(player,type)	tests/movement.cpp CheckEmbarkGrants	implemented	Ordered grants and supplied HasTech and HasCivic.
+0x2ba5e40	c6::movement::PlacementPlayer::HasEmbarkUnitPass	tests/movement.cpp CheckEmbarkGrants	implemented	-
+0x2bc8330	c6::movement::Plot::IsDomainMaskValid	tests/movement.cpp CheckUnitPlacement	implemented	Mask overload. Initialized city domain bits.
+0x2bc8350	c6::movement::Plot::IsDomainValid	tests/movement.cpp CheckUnitPlacement	implemented	Domain enum overload.
+0x2bc8370	c6::movement::Plot::GetDomainMask	tests/movement.cpp CheckUnitPlacement	implemented	Domain lookup table at 0x2f6b180.
 0x2bc9510	c6::movement::Plot::GetMovementCost	tests/movement.cpp CheckPlotCosts	implemented	Resolved definitions and city cost.
+0x2bc9990	c6::movement::Placement::IsAdjacentToLand	tests/movement.cpp CheckShorePlacement	implemented	Initialized map and plot lookup.
+0x2bc99f0	c6::movement::Plot::IsShallowWater	tests/movement.cpp CheckShorePlacement	implemented	Optional terrain definition flag.
+0x2bc9a70	c6::movement::Placement::IsAdjacentToShallowWater	tests/movement.cpp CheckShorePlacement	implemented	Initialized map and plot lookup.
+0x2bdfdb0	c6::movement::IsBetterDefenderThan	tests/movement.cpp CheckDefenders	implemented	Resolved GetCombat(false).
+0x2be1250	c6::movement::Placement::AreRivalUnits	tests/movement.cpp CheckStacking	implemented	Supplied religion IDs and strengths.
+0x2be14e0	c6::movement::Placement::HasRivalUnit	tests/movement.cpp CheckVisibility	implemented	Output pointer overload. Requires resolved non-null vector.
+0x2be1780	c6::movement::Placement::HasEnemyUnit	tests/movement.cpp CheckVisibility	implemented	Output pointer overload. Requires resolved non-null vector.
 0x2bed3b0	c6::movement::Step::IsRiverCrossing	tests/movement.cpp CheckRoutesAndRivers	implemented	Caller supplies the directional river query.
 0x2bed460	c6::movement::Step::IsBridgeBetweenPlots	tests/movement.cpp CheckRoutesAndRivers	implemented	Resolved routes and bridge flags.
 0x2bed5a0	c6::movement::Step::ToPlotCity	tests/movement.cpp CheckPlotCosts	implemented	-
@@ -156,6 +191,8 @@ rva	implementation	test	status	limits
 0x2bed8f0	c6::movement::Step::CrossingPortal	tests/movement.cpp CheckPortalAndShore	implemented	Caller supplies portal connectivity.
 0x2bed9f0	c6::movement::Step::Embarking	tests/movement.cpp CheckPortalAndShore	implemented	Resolved embark ability, city domain and district data.
 0x2bedbb0	c6::movement::Step::Disembarking	tests/movement.cpp CheckPortalAndShore	implemented	Resolved embark ability, city domain and district data.
+0x2bedd70	c6::movement::Placement::CanEmbarkTo	tests/movement.cpp CheckShorePlacement	implemented	Cached formation capability, resolved source and destination.
+0x2bedeb0	c6::movement::Placement::CanDisembarkTo	tests/movement.cpp CheckShorePlacement	implemented	Cached formation capability, resolved source and destination.
 0x2beefd0	c6::movement::Formation::embarked	tests/movement.cpp CheckFormation	partial	Direct state access. No standalone getter test.
 0x2bf5590	c6::movement::Unit::eligible_to_heal	tests/movement.cpp CheckManagerRestore	partial	Direct state access. No standalone getter test.
 0x2c12cc0	c6::fortify::IsWaiting	tests/fortify.cpp Eligibility	implemented	-
@@ -170,7 +207,9 @@ rva	implementation	test	status	limits
 0x2c27930	c6::movement::Unit::CanMove	tests/movement.cpp CheckUnit	implemented	-
 0x2c27970	c6::movement::Unit::HasAttacked	tests/movement.cpp CheckUnit	implemented	-
 0x2c27990	c6::movement::Unit::GetBaseMoves	tests/movement.cpp CheckUnit	implemented	Resolved unit and embark modifiers.
+0x2c27a90	c6::movement::Placement::CanEmbark(unit)	tests/movement.cpp CheckEmbarkGrants	implemented	Resolved current and original player slots.
 0x2c27b50	c6::movement::Unit::HasMoved	tests/movement.cpp CheckUnit	implemented	-
+0x2c27c30	c6::movement::Unit::GetInvalidTerrain	tests/movement.cpp CheckUnitPlacement	implemented	Definition index or -1.
 0x2c27cc0	c6::movement::Unit::GetIgnoreTerrain	tests/movement.cpp CheckFormation	implemented	Requires compatible invalid and ignore vector sizes.
 0x2c27d00	c6::movement::Unit::GetIgnoreFeature	tests/movement.cpp CheckFormation	implemented	-
 0x2c27d40	c6::movement::Player::FinishUnitMoves	tests/movement.cpp CheckFinishAndRestore	implemented	Stable units and complete formation membership during reports.
@@ -181,8 +220,14 @@ rva	implementation	test	status	limits
 0x2c2c2c0	c6::skip_turn::Operations::GetOperationTimer	tests/skip_turn.cpp StateChanges	implemented	-
 0x2c2c4b0	c6::skip_turn::Operations::GetAutomateType	tests/skip_turn.cpp StateChanges	implemented	-
 0x2c41520	c6::skip_turn::MoveExecution::SetUnit	tests/skip_turn.cpp PlacementAndChildren	partial	Adjacent land moves with stable visibility. Map membership, reports, sight and entry effects supplied. Other profiles require external Set.
+0x2c424c0	c6::movement::Placement::IsValidLocation	tests/movement.cpp CheckUnitPlacement	implemented	Supplied FindAlternateLocation, resolved definitions, districts, strengths and clan data. See movement.md.
 0x2c42ab0	c6::skip_turn::Manager::CompleteMovement	tests/skip_turn.cpp FormationCompletion	implemented	-
 0x2c42b10	c6::skip_turn::MoveExecution::SetFormation	tests/skip_turn.cpp PlacementAndChildren	implemented	Unit placement can require a supplied callee.
+0x2c43240	c6::movement::Placement::AreUnitsOfSameType	tests/movement.cpp CheckStacking	implemented	Stock XP2 Unit Manager dispatch.
+0x2c432a0	c6::movement::Placement::GetFriendlyUnitsOfTypeCount(unit)	tests/movement.cpp CheckStacking	implemented	Resolved occupancy list in layer order.
+0x2c433f0	c6::movement::Placement::GetFriendlyUnitsOfTypeCount(formation)	tests/movement.cpp CheckStacking	implemented	Bound formation and supplied live delayed death query.
+0x2c434b0	c6::movement::Placement::GetVisibleOpposingUnits	tests/movement.cpp CheckVisibility	implemented	Supplied hidden visibility layer and player validity.
+0x2c437b0	c6::movement::Placement::HasVisibleEnemyUnit	tests/movement.cpp CheckVisibility	implemented	Output pointer overload. Owner and unit map bound to the formation.
 0x2c438f0	c6::skip_turn::FormationState::CompleteMovement	tests/skip_turn.cpp FormationCompletion	implemented	Caller supplies the owner member lookup.
 0x2c439a0	c6::skip_turn::Operations::SetLocation	tests/skip_turn.cpp ResultNodes	implemented	-
 0x2c439b0	c6::skip_turn::Operations::SetNeedsMovementCompletion	tests/skip_turn.cpp StateChanges	implemented	-
@@ -229,7 +274,7 @@ rva	implementation	test	status	limits
 0x2da3200	c6::fortify::ProcessingData	tests/skip_turn.cpp HandlerContracts	implemented	Default member initialization shared by both operation components.
 0x2da42e0	c6::skip_turn::MoveTo::MoveTo	tests/skip_turn.cpp MoveHandler	implemented	-
 0x2da4310	c6::skip_turn::MoveTo::Start	tests/skip_turn.cpp MoveHandler	implemented	Owner visibility supplied by the caller.
-0x2da4380	c6::skip_turn::MoveTo::Update	tests/skip_turn.cpp MoveUpdate, QueuedMovement	implemented	Supplied tutorial, visibility, combat and placement callees. Stable actor and formation bindings.
+0x2da4380	c6::skip_turn::MoveTo::Update	tests/skip_turn.cpp MoveUpdate, QueuedMovement, LegalRoutes	implemented	Supplied tutorial, visibility, attacks and entry effects. Stable actor and formation bindings.
 0x2da48f0	c6::skip_turn::MoveTo::CheckComplete	tests/skip_turn.cpp MoveHandler	implemented	-
 0x2da4950	c6::skip_turn::MoveTo::TimerComplete	tests/skip_turn.cpp MoveHandler	implemented	-
 0x2da4970	c6::skip_turn::MoveTo::GetTargetPlot	tests/skip_turn.cpp MoveHandler	implemented	-
@@ -241,5 +286,5 @@ rva	implementation	test	status	limits
 0x2da4de0	c6::skip_turn::PathNode::GetTurn	tests/skip_turn.cpp ResultNodes	implemented	-
 0x2dac8b0	c6::skip_turn::SkipTurn::SkipTurn	tests/skip_turn.cpp HandlerContracts	implemented	-
 0x2dac8e0	c6::skip_turn::SkipTurn::Start	tests/skip_turn.cpp HandlerContracts	implemented	-
-0x2dac950	c6::skip_turn::SkipTurn::CanStart	tests/skip_turn.cpp HandlerContracts	implemented	Caller supplies the friendly count and plot limit.
+0x2dac950	c6::skip_turn::SkipTurn::CanStart	tests/skip_turn.cpp HandlerContracts, LegalRoutes	implemented	Live formation count or supplied count. Caller supplies plot limit.
 0x2daca50	c6::skip_turn::SkipTurn::GetOperationHash	tests/skip_turn.cpp HandlerContracts	implemented	-

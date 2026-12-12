@@ -344,15 +344,26 @@ struct MoveServices {
     // A supplied full Unit::Placement::Set handles exceptional placement profiles.
     std::function<std::int32_t(Manager&, PlotCoord, std::uint32_t, std::uint32_t)> placement{};
     PlacementEffects ordinary{};
+    std::function<std::uint32_t(const Manager&)> formation_friendly_count{};
+
+    // Install a common borrowed placement world for the finder and this manager.
+    void BindPlacement(const movement::Placement&);
 };
 
 struct MoveExecution {
     explicit MoveExecution(Manager&);
-    [[nodiscard]] SearchResult GeneratePathTo(PlotCoord, std::uint32_t flags, bool reuse);
+    [[nodiscard]] SearchResult GeneratePathTo(PlotCoord, std::uint32_t flags, bool reuse) const;
+    [[nodiscard]] static std::int32_t GetPathTurns(const movement::PathNode*);
+    bool GeneratePath(PathCache* output, PlotCoord, std::uint32_t flags, bool reuse,
+                      std::int32_t* turns) const;
     bool GeneratePath(PlotCoord, std::uint32_t flags, bool reuse = false,
                       std::int32_t* turns = nullptr);
-    void AddPathMetaData();
+    void AddPathMetaData(PathCache* output = nullptr) const;
     bool UpdatePathCache(PlotCoord, std::uint32_t flags);
+    // Const overloads leave the formation operation cache alone.
+    std::int32_t TestMoveTo(PathCache* output, PlotCoord, std::uint32_t flags) const;
+    std::int32_t TestMoveTo(PlotCoord, std::uint32_t flags) const;
+    std::int32_t TestMoveTo(const Map::Plot*, std::uint32_t flags);
     std::int32_t TestMoveTo(PlotCoord, std::uint32_t flags);
     std::int32_t MoveTo(PlotCoord, std::uint32_t flags);
     std::int32_t SetUnit(Manager&, PlotCoord, std::uint32_t options, std::uint32_t validate);
@@ -368,6 +379,7 @@ private:
     movement::Id id;
 
     void ResolveCaptures(PlotCoord entered, PlotCoord target);
+    [[nodiscard]] std::uint32_t SearchFlags(std::uint32_t flags) const;
     [[nodiscard]] std::int32_t Valid(PlotCoord, std::uint32_t options) const;
 };
 
