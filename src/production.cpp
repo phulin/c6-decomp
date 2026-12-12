@@ -103,9 +103,7 @@ std::int32_t ProgressMultiplier(
     ProductionKind kind, const ProductionRules& rules, const CityBuildQueue& queue,
     std::int32_t initial_q8 = one) {
     auto percent = rules.government_percent;
-    if (kind == ProductionKind::unit) {
-        percent = Add(percent, rules.unit_percent);
-    } else if (kind == ProductionKind::district) {
+    if (kind == ProductionKind::district) {
         percent = Add(percent, rules.district_percent);
     }
     auto government = FromPercent(percent, 1.0f);
@@ -121,14 +119,50 @@ std::int32_t ProgressMultiplier(
     return kind == ProductionKind::district ? ApplyPlotModifiers(combined, rules, true) : combined;
 }
 
+template <typename Completion>
+void GrantCompletionYields(std::int32_t definition_cost, const Completion& completion) {
+    for (std::size_t yield = 0; yield < completion.yield_percent.size(); ++yield) {
+        const auto percent = completion.yield_percent[yield];
+        if (percent > 0) {
+            if (!completion.grant_yield) throw std::invalid_argument("missing completion yield sink");
+            // The integer speed adjustment discards fractions before ScaleByPercentage.
+            const auto cost = completion.economic.AdjustForGameSpeed(FromWhole(definition_cost)) >> 8;
+            const auto scaled = std::int64_t{FromWhole(cost)} * FromWhole(percent) / FromWhole(100);
+            completion.grant_yield(static_cast<std::int32_t>(yield), static_cast<std::int32_t>(scaled));
+        }
+    }
+}
+
+PlayerResources& UnitResources(const UnitTraining& training) {
+    if (!training.resources) throw std::invalid_argument("unit start cost requires resources");
+    return *training.resources;
+}
+
+void ChargeForUnit(const CityBuildQueue& queue, std::int32_t index, std::int32_t formation) {
+    const auto* training = queue.effects.units;
+    if (!training || !training->major || queue.CanIgnoreStrategicResourceRequirements() ||
+        static_cast<std::size_t>(index) >= training->definitions.size()) return;
+    const auto resource = training->definitions[index].strategic_resource;
+    if (resource < 0) return;
+    auto& resources = UnitResources(*training);
+    const auto amount = queue.GetUnitResourceCost(index, formation);
+    const auto delta = Subtract(0, amount);
+    resources.ChangeReservedResourceAmount(resource, delta);
+    resources.ChangeResourceAmount(resource, ResourceOwnership::Owned, delta, training->resource_effects);
+    if (training->consume_for_unit) training->consume_for_unit(resource, amount);
+}
+
+template <typename Completion>
+void ValidateGrants(std::int32_t cost, const Completion& completion) {
+    if (std::ranges::any_of(completion.yield_percent, [](auto percent) { return percent > 0; })) {
+        if (!completion.grant_yield) throw std::invalid_argument("missing completion yield sink");
+        (void)completion.economic.AdjustForGameSpeed(FromWhole(cost));
+    }
+}
+
 void ValidateCompletion(std::int32_t index, const BuildingCompletion& completion) {
     (void)completion.buildings.entries.at(index);
-    if (std::ranges::any_of(completion.yield_percent, [](auto percent) { return percent > 0; })) {
-        if (!completion.grant_yield) {
-            throw std::invalid_argument("building completion requires a player yield sink");
-        }
-        (void)completion.economic.AdjustForGameSpeed(FromWhole(completion.definition_cost));
-    }
+    ValidateGrants(completion.definition_cost, completion);
 }
 
 void ValidateFront(const CityBuildQueue& queue, const ProductionRules& rules,
@@ -136,6 +170,20 @@ void ValidateFront(const CityBuildQueue& queue, const ProductionRules& rules,
     if (!queue.entries.empty()) {
         const auto item = queue.entries.front().item;
         (void)ProgressList(queue, item.kind).at(item.index);
+        if (const auto* training = queue.effects.units; training && item.kind == ProductionKind::unit) {
+            (void)queue.unit_modifiers.at(item.index);
+            (void)training->player.entries.at(item.index);
+            if (static_cast<std::size_t>(item.index) < training->definitions.size()) {
+                const auto& definition = training->definitions[item.index];
+                if (definition.formation_class && *definition.formation_class != 2) {
+                    ValidateGrants(definition.cost, *training);
+                }
+                if (definition.strategic_resource >= 0 && training->major &&
+                    !queue.CanIgnoreStrategicResourceRequirements() && !queue.HasProductionProgress(item)) {
+                    (void)UnitResources(*training);
+                }
+            }
+        }
         if (completion && item.kind == ProductionKind::building) {
             if (rules.wonder) {
                 throw std::invalid_argument("wonder creation unsupported");
@@ -287,6 +335,7 @@ std::int32_t CityBuildQueue::GetTotalDistrictBuildingModifier(std::int32_t distr
     return total;
 }
 
+// Linux XP2 RVA 0x2854e80 (unit), 0x2854f50 (building), 0x2855160 (district), 0x28552f0 (project)
 std::int32_t CityBuildQueue::GetTurnsLeft(ProductionItem item, const ProductionRules& rules,
     std::int32_t yield_q8, std::int32_t adjustment_q8) const {
     if (item.index < 0) {
@@ -297,7 +346,8 @@ std::int32_t CityBuildQueue::GetTurnsLeft(ProductionItem item, const ProductionR
     switch (item.kind) {
     case ProductionKind::unit:
     case ProductionKind::building:
-        rate = Multiply(rate, Add(rules.multiplier_q8, adjustment_q8));
+        rate = Multiply(rate, Add(item.kind == ProductionKind::unit && effects.units
+            ? GetUnitProductionMultiplier(item.index) : rules.multiplier_q8, adjustment_q8));
         if (item.kind == ProductionKind::building) {
             rate = ApplyPrerequisiteDistrict(rate, rules, *this);
             rate = ApplyPlotModifiers(rate, rules, false);
@@ -475,6 +525,316 @@ bool CityBuildQueue::PreCreateBuilding(std::int32_t index, std::int32_t requeste
     return true;
 }
 
+// Linux XP2 RVA 0x21c1290
+std::int32_t PlayerUnitProduction::GetUnitProductionMultiplier(std::int32_t index) const {
+    return entries.at(index).multiplier_q8;
+}
+
+// Linux XP2 RVA 0x21c12c0
+std::int32_t PlayerUnitProduction::GetExtraUnitCopy(std::int32_t index) const {
+    return entries.at(index).extra_copies;
+}
+
+// Linux XP2 RVA 0x2ba5b10
+std::int32_t PlayerUnitProduction::GetResourceCost(std::int32_t index, std::int32_t formation,
+    bool has_definition) const {
+    const auto base = entries.at(index).resource_cost;
+    if (!has_definition) return base;
+    if (formation == 1) return Add(base, base);
+    if (formation == 2) return Add(base, Add(base, base));
+    return base;
+}
+
+// Linux XP2 RVA 0x2ba5b60
+std::int32_t PlayerUnitProduction::RecomputeResourceCost(std::int32_t index,
+    const TrainingDefinition& definition, const Economic& economic) {
+    std::int32_t cost = 0;
+    if (definition.strategic_resource >= 0 && definition.resource_cost) {
+        const auto base = *definition.resource_cost;
+        cost = economic.AdjustForGameSpeed(FromWhole(base)) >> 8;
+        if (base > 0) cost = std::max(1, cost);
+    }
+    entries.at(index).resource_cost = cost;
+    return cost;
+}
+
+// Linux XP2 RVA 0x241ff60
+void CityBuildQueue::ChangeProductionModifier(std::int32_t index, std::int32_t percent) {
+    auto& modifier = unit_modifiers.at(index).production_q8;
+    modifier = Add(modifier, FromPercent(percent, 0.0f));
+}
+
+// Linux XP2 RVA 0x2420040
+void CityBuildQueue::ChangeCorpsArmiesProductionDiscount(std::int32_t index, std::int32_t percent) {
+    auto& discount = unit_modifiers.at(index).formation_discount_q8;
+    discount = Add(discount, FromPercent(percent, 0.0f));
+}
+
+// Linux XP2 RVA 0x242b4a0
+void CityBuildQueue::ChangeStrategicResourceRequirementModifier(std::int32_t percent) noexcept {
+    strategic_resource_modifier_q8 = Add(strategic_resource_modifier_q8, FromPercent(percent, 0.0f));
+}
+
+// Linux XP2 RVA 0x28588b0
+void CityBuildQueue::ChangeExtraUnitCopy(std::int32_t index, std::int32_t delta) noexcept {
+    if (static_cast<std::size_t>(index) < unit_modifiers.size()) {
+        auto& copies = unit_modifiers[index].extra_copies;
+        copies = Add(copies, delta);
+    }
+}
+
+// Linux XP2 RVA 0x2858990
+std::int32_t CityBuildQueue::GetExtraUnitCopy(std::int32_t index) const {
+    if (static_cast<std::size_t>(index) >= unit_modifiers.size()) return 0;
+    const auto owner = effects.units ? effects.units->player.GetExtraUnitCopy(index) : 0;
+    return Add(owner, unit_modifiers[index].extra_copies);
+}
+
+// Linux XP2 RVA 0x2852450
+std::int32_t CityBuildQueue::GetUnitProductionMultiplier(std::int32_t index) const {
+    const auto owner = effects.units ? effects.units->player.GetUnitProductionMultiplier(index) : one;
+    return Add(owner, unit_modifiers.at(index).production_q8);
+}
+
+// Linux XP2 RVA 0x28524c0
+std::int32_t CityBuildQueue::GetUnitResourceCost(std::int32_t index, std::int32_t formation) const {
+    const auto* training = effects.units;
+    if (!training || static_cast<std::size_t>(index) >= training->definitions.size() ||
+        training->definitions[index].strategic_resource < 0) return 0;
+    auto cost = training->player.GetResourceCost(index, formation);
+    if (formation == 1 || formation == 2) {
+        const auto discount = unit_modifiers.at(index).formation_discount_q8;
+        cost = Subtract(cost, Multiply(discount, FromWhole(cost)) >> 8);
+    }
+    const auto reduction = Multiply(strategic_resource_modifier_q8, FromWhole(cost));
+    // FixedPointT::Round adds fraction bit 7 to the arithmetic whole part.
+    return std::max(1, Subtract(cost, (reduction >> 8) + ((reduction >> 7) & 1)));
+}
+
+// Partial. Non-unit reservation removal remains a supplied queue hook.
+// Linux XP2 RVA 0x285a1a0
+void CityBuildQueue::RemoveReservedResources(const BuildQueueNode* node) {
+    if (!node) return;
+    const auto* training = effects.units;
+    if (node->item.kind != ProductionKind::unit || !training) {
+        if (effects.release_reservation) effects.release_reservation(*node);
+        return;
+    }
+    const auto index = node->item.index;
+    if (!training->major || HasProductionProgress(node->item) ||
+        static_cast<std::size_t>(index) >= training->definitions.size()) return;
+    const auto resource = training->definitions[index].strategic_resource;
+    if (resource < 0) return;
+    const auto amount = GetUnitResourceCost(index, node->formation);
+    UnitResources(*training).ChangeReservedResourceAmount(resource, Subtract(0, amount));
+}
+
+// Linux XP2 RVA 0x2bf4190
+bool UnitTraining::HasPrerequisites(const TrainingDefinition& definition) const {
+    return (definition.technology < 0 || (has_tech && has_tech(definition.technology))) &&
+           (definition.civic < 0 || (has_civic && has_civic(definition.civic)));
+}
+
+// Linux XP2 RVA 0x2bf4100
+std::int32_t UnitTraining::GetNextUpgrade(const TrainingDefinition& definition) const {
+    for (const auto target : definition.upgrades) {
+        if (target == -1) continue;
+        const auto replacement = build_unit ? build_unit(target) : -1;
+        return replacement == -1 ? target : replacement;
+    }
+    return -1;
+}
+
+// Linux XP2 RVA 0x2bf52e0
+std::int32_t UnitTraining::GetNextUpgrade(std::int32_t index) const {
+    if (static_cast<std::size_t>(index) >= definitions.size()) return -1;
+    return GetNextUpgrade(definitions[index]);
+}
+
+// Linux XP2 RVA 0x2bf4200
+bool UnitTraining::CheckForUnitUpgradeCycle(const TrainingDefinition& definition) const {
+    auto slow = GetNextUpgrade(definition);
+    auto fast = GetNextUpgrade(slow);
+    while (slow != -1 && fast != -1) {
+        if (slow == fast) return true;
+        slow = GetNextUpgrade(slow);
+        fast = GetNextUpgrade(GetNextUpgrade(fast));
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2bf4080
+std::int32_t UnitTraining::GetAvailableUpgrade(const TrainingDefinition& definition) const {
+    const auto next = GetNextUpgrade(definition);
+    if (static_cast<std::size_t>(next) >= definitions.size()) return -1;
+    const auto& candidate = definitions[next];
+    if (!HasPrerequisites(candidate)) return -1;
+    if (CheckForUnitUpgradeCycle(candidate)) return next;
+    const auto further = GetAvailableUpgrade(candidate);
+    return further == -1 ? next : further;
+}
+
+// Partial. The two training calls use false preview and no failure report.
+// Remaining legality checks are supplied by the owner and world.
+// Linux XP2 RVA 0x2851040
+bool CityBuildQueue::CanTrain(std::int32_t index, std::int32_t formation, bool queued) const {
+    const auto* training = effects.units;
+    if (!training || effects.delayed_death ||
+        static_cast<std::size_t>(index) >= training->definitions.size()) return false;
+    const auto& definition = training->definitions[index];
+    if (definition.major_only && !training->major) return false;
+    if (!training->HasPrerequisites(definition)) return false;
+    if (training->requirements && !training->requirements(index, formation, queued)) return false;
+    auto minimum = definition.prerequisite_population;
+    if (definition.population_cost && *definition.population_cost >= minimum) {
+        minimum = Add(*definition.population_cost, 1);
+    }
+    if (training->city && training->city->GetPopulation() < minimum) return false;
+    const auto resource = definition.strategic_resource;
+    if (!queued && training->major && resource >= 0 && !CanIgnoreStrategicResourceRequirements() &&
+        !HasProductionProgress({ProductionKind::unit, index})) {
+        const auto cost = GetUnitResourceCost(index, formation);
+        const auto owned = UnitResources(*training).GetResourceAmount(resource, ResourceOwnership::Owned, true);
+        if (Subtract(cost, owned) > 0) return false;
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x285abd0
+bool CityBuildQueue::OnNewFrontUnit() {
+    const auto* training = effects.units;
+    if (!training || !Front() || Front()->item.kind != ProductionKind::unit) return false;
+    const auto [item, formation] = *Front();
+    const auto index = item.index;
+    bool accepted = static_cast<std::size_t>(index) < training->definitions.size();
+    if (accepted) {
+        const auto resource = training->definitions[index].strategic_resource;
+        if (!CanTrain(index, formation, true)) {
+            JustPopFront();
+            accepted = false;
+        } else if (resource >= 0 && !HasProductionProgress(item)) {
+            auto& resources = UnitResources(*training);
+            const auto amount = GetUnitResourceCost(index, formation);
+            if (resources.GetResourceAmount(resource, ResourceOwnership::Owned, true) < amount) {
+                // This rejection uses the underlying queue, bypassing reservation release.
+                entries.erase(entries.begin());
+                if (!entries.empty()) pending_front = true;
+                accepted = false;
+            } else {
+                resources.ChangeReservedResourceAmount(resource, amount);
+            }
+        }
+    }
+    if (training->report) training->report(UnitProductionEvent::front, index, formation);
+    return accepted;
+}
+
+// Partial. Only insertion mode 2, used by UpdateUnitProgress.
+// Linux XP2 RVA 0x285a7c0
+bool CityBuildQueue::AddFrontOrder(BuildQueueNode node) {
+    if (entries.empty()) previous_type_hash = 0;
+    entries.insert(entries.begin(), node);
+    pending_front = true;
+    return DoNewFrontCheck();
+}
+
+// Linux XP2 RVA 0x284f8c0
+void CityBuildQueue::UpdateUnitProgress(const BuildQueueNode& node, const ProductionRules& rules,
+    ProgressUpdateParameters& update) {
+    if (node.item.kind != ProductionKind::unit) return;
+    const auto [item, formation] = node;
+    const auto index = item.index;
+    if (index == -1) {
+        PopFront();
+        return;
+    }
+    const auto* training = effects.units;
+    const bool started = units_q8.at(index) > 0;
+    const bool upgrade = training && !CanTrain(index, formation, true);
+    auto target = index;
+    if (upgrade) {
+        target = static_cast<std::size_t>(index) < training->definitions.size()
+            ? training->GetAvailableUpgrade(training->definitions[index]) : -1;
+        if (target == -1) {
+            PopFront();
+            return;
+        }
+        (void)units_q8.at(target);
+    }
+    const auto stored = units_q8[index];
+    const auto multiplier = training ? GetUnitProductionMultiplier(target) : rules.multiplier_q8;
+    const auto government = FromPercent(Add(rules.government_percent, rules.unit_percent), 1.0f);
+    update.multiplier_q8 = Multiply(update.multiplier_q8, Multiply(multiplier, government));
+    if (!upgrade && !started) ChargeForUnit(*this, index, formation);
+    update.amount_q8 = Multiply(update.amount_q8, update.multiplier_q8);
+    if (upgrade) {
+        const auto transferred = Add(stored, update.amount_q8);
+        if (!CanTrain(target, 0, false)) return;
+        PopFront();
+        // XP2 ignores the result of Add and overwrites the destination even
+        // when the second queued training check removed the replacement.
+        AddFrontOrder({{ProductionKind::unit, target}, formation});
+        units_q8[target] = transferred;
+        units_q8[index] = Subtract(units_q8[index], transferred);
+        if (transferred > 0) ChargeForUnit(*this, target, formation);
+    } else {
+        units_q8[index] = Add(units_q8[index], update.amount_q8);
+    }
+    if (training && static_cast<std::size_t>(target) < training->definitions.size()) {
+        update.type = training->definitions[target].type;
+    }
+    update.progress_q8 = units_q8[target];
+    if (training && training->report) training->report(UnitProductionEvent::progress, target, formation);
+}
+
+// Linux XP2 RVA 0x2858a00
+bool CityBuildQueue::CheckIfUnitFinished(const ProductionRules& rules, BuildProgressStatus& status) {
+    status.finished = false;
+    if (!Front() || Front()->item.kind != ProductionKind::unit) return false;
+    const auto index = Front()->item.index;
+    status.cost = rules.cost;
+    const auto* training = effects.units;
+    if (static_cast<std::size_t>(index) >= units_q8.size() ||
+        (training && static_cast<std::size_t>(index) >= training->definitions.size())) return false;
+    status.progress_q8 = units_q8[index];
+    if (status.progress_q8 < FromWhole(status.cost)) return false;
+
+    const auto formation = Front()->formation == -1 ? 0 : Front()->formation;
+    if (training) {
+        const auto& definition = training->definitions[index];
+        // Each creation may change the number of extra copies.
+        for (std::int64_t copy = 0; copy <= GetExtraUnitCopy(index); ++copy) {
+            if (definition.formation_class && *definition.formation_class != 2) {
+                GrantCompletionYields(definition.cost, *training);
+            }
+            if (training->create_unit) {
+                const auto id = training->create_unit(index, formation);
+                if (id && training->city) {
+                    if (training->game_signal) training->game_signal(*id);
+                    if (training->player_signal) training->player_signal(*id);
+                }
+            }
+        }
+        if (auto* city = training->city) {
+            if (definition.population_cost && training->settler_consume_pop) {
+                const auto cost = std::min(*definition.population_cost, Subtract(city->GetPopulation(), 1));
+                city->ChangePopulation(Subtract(0, cost), training->population_effects);
+            }
+            const auto delta = static_cast<std::size_t>(index) < training->population_unit_created.size()
+                ? training->population_unit_created[index] : 0;
+            if (Add(city->GetPopulation(), delta) >= 2) {
+                city->ChangePopulation(delta, training->population_effects);
+            }
+        }
+    }
+    JustPopFront();
+    units_q8[index] = 0;
+    previous_type_hash = rules.type_hash;
+    if (training && training->report) training->report(UnitProductionEvent::finished, index, formation);
+    status.finished = true;
+    return true;
+}
+
 // Linux XP2 RVA 0x284ff30
 void CityBuildQueue::UpdateBuildingProgress(const BuildQueueNode& node, const ProductionRules& rules,
     ProgressUpdateParameters& update, const BuildingCompletion* completion) {
@@ -539,15 +899,7 @@ bool CityBuildQueue::PostCreateBuilding(std::int32_t index, std::int32_t plot,
         }
     }
     ValidateCompletion(index, completion);
-    for (std::size_t yield = 0; yield < completion.yield_percent.size(); ++yield) {
-        const auto percent = completion.yield_percent[yield];
-        if (percent > 0) {
-            // The integer speed adjustment discards fractions before ScaleByPercentage.
-            const auto cost = completion.economic.AdjustForGameSpeed(FromWhole(completion.definition_cost)) >> 8;
-            const auto scaled = std::int64_t{FromWhole(cost)} * FromWhole(percent) / FromWhole(100);
-            completion.grant_yield(static_cast<std::int32_t>(yield), static_cast<std::int32_t>(scaled));
-        }
-    }
+    GrantCompletionYields(completion.definition_cost, completion);
     auto& buildings = completion.buildings;
     buildings.SetBuildingLocation(index, plot);
     buildings.SetEraCreatedToGameEra(index, completion.game_era);
@@ -596,6 +948,33 @@ bool CityBuildQueue::CheckIfBuildingFinished(const ProductionRules& rules, Build
     return true;
 }
 
+// Linux XP2 RVA 0x2850eb0
+bool CityBuildQueue::CheckIfBuildFinished(const ProductionRules& rules, BuildProgressStatus& status,
+    const BuildingCompletion* completion) {
+    if (!Front()) return false;
+    const auto item = Front()->item;
+    switch (item.kind) {
+    case ProductionKind::unit: return CheckIfUnitFinished(rules, status);
+    case ProductionKind::building: return CheckIfBuildingFinished(rules, status, completion);
+    case ProductionKind::district:
+    case ProductionKind::project: {
+        // Partial. Ordinary accounting for these two kinds only.
+        auto& progress = ProgressList(*this, item.kind).at(item.index);
+        status.cost = rules.cost;
+        status.progress_q8 = progress;
+        status.finished = progress >= FromWhole(status.cost);
+        if (status.finished) {
+            progress = 0;
+            JustPopFront();
+            previous_type_hash = rules.type_hash;
+        }
+        return status.finished;
+    }
+    }
+    return false;
+}
+
+// Partial. Building legality and special district and project effects remain external.
 // Linux XP2 RVA 0x284e030
 bool CityBuildQueue::AddProgress(const ProductionRules& rules, std::int32_t amount_q8,
     std::int32_t base_q8, bool allow_overflow, const BuildingCompletion* completion) {
@@ -608,34 +987,29 @@ bool CityBuildQueue::AddProgress(const ProductionRules& rules, std::int32_t amou
         return false;
     }
 
-    const auto item = entries.front().item;
-    auto& progress = ProgressList(*this, item.kind).at(item.index);
-    const auto cost = FromWhole(rules.cost);
-    const auto remaining = std::max(0, Subtract(cost, progress));
-    const auto available = Add(amount_q8, overflow_q8);
-    if (item.kind == ProductionKind::building) {
-        ProgressUpdateParameters update;
-        update.amount_q8 = available;
-        UpdateBuildingProgress(entries.front(), rules, update, completion);
+    const auto front = *Front();
+    const auto item = front.item;
+    const auto remaining = std::max(0, Subtract(FromWhole(rules.cost), GetCurrentBuildProgress()));
+    ProgressUpdateParameters update;
+    update.amount_q8 = Add(amount_q8, overflow_q8);
+    if (item.kind == ProductionKind::unit) {
+        UpdateUnitProgress(front, rules, update);
+    } else if (item.kind == ProductionKind::building) {
+        UpdateBuildingProgress(front, rules, update, completion);
     } else {
-        progress = Add(progress, Multiply(available, ProgressMultiplier(item.kind, rules, *this)));
+        auto& progress = ProgressList(*this, item.kind).at(item.index);
+        progress = Add(progress, Multiply(update.amount_q8, ProgressMultiplier(item.kind, rules, *this)));
     }
     ClearOverflow();
-    bool finished = false;
-    if (item.kind == ProductionKind::building) {
-        BuildProgressStatus status;
-        finished = CheckIfBuildingFinished(rules, status, completion);
-    } else if (progress >= cost) {
-        finished = true;
-        if (item.kind != ProductionKind::unit) {
-            progress = 0;
+    BuildProgressStatus status;
+    auto current = rules;
+    if (Front() && *Front() != front) {
+        if (!effects.units || !effects.units->rules_for) {
+            throw std::invalid_argument("missing cost and hash for replacement order");
         }
-        JustPopFront();
-        if (item.kind == ProductionKind::unit) {
-            progress = 0;
-        }
-        previous_type_hash = rules.type_hash;
+        current = effects.units->rules_for(*Front());
     }
+    const bool finished = CheckIfBuildFinished(current, status, completion);
     if (finished && allow_overflow && base_q8 >= remaining) {
         overflow_q8 = std::max(0, Subtract(std::min(base_q8, amount_q8), remaining));
     }
@@ -719,9 +1093,7 @@ void CityBuildQueue::OnRemoveFrontEntry() {
     case ProductionKind::unit:
     case ProductionKind::building:
     case ProductionKind::project:
-        if (!HasProductionProgress(front->item) && effects.release_reservation) {
-            effects.release_reservation(*front);
-        }
+        if (!HasProductionProgress(front->item)) RemoveReservedResources(front);
         break;
     default: break;
     }
@@ -744,8 +1116,9 @@ void CityBuildQueue::PopFront() {
 bool CityBuildQueue::OnNewFrontEntry() {
     if (!GetSize()) return false;
     const auto kind = static_cast<std::size_t>(Front()->item.kind);
-    const bool changed = kind < effects.new_front.size() && effects.new_front[kind]
-                      && effects.new_front[kind]();
+    const bool changed = effects.units && Front()->item.kind == ProductionKind::unit
+        ? OnNewFrontUnit()
+        : kind < effects.new_front.size() && effects.new_front[kind] && effects.new_front[kind]();
     return DoNewFrontCheck() || changed;
 }
 
@@ -783,7 +1156,6 @@ BuildQueueNode* CityBuildQueue::Front() noexcept {
     return entries.empty() ? nullptr : &entries.front();
 }
 
-// Linux XP2 RVA 0x2850fc0
 // Linux XP2 RVA 0x2850fc0
 void CityBuildQueue::ClearOverflow() noexcept {
     overflow_q8 = 0;

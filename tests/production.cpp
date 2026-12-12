@@ -637,6 +637,338 @@ void CheckBuildingCompletion() {
         && queue.entries.size() == 1, "failed validation precedes salvage transfer");
 }
 
+struct TrainingFixture {
+    CityBuildQueue queue = Queue();
+    std::array<c6::TrainingDefinition, 4> definitions{};
+    c6::PlayerUnitProduction player;
+    c6::City city{3, 17};
+    c6::PlayerResources resources{c6::Economic{100}, {c6::ResourceConsumption{true, 0, 0, 50}}};
+    c6::UnitTraining training{definitions, player, &city};
+
+    TrainingFixture() {
+        player.entries.resize(definitions.size());
+        queue.unit_modifiers.resize(definitions.size());
+        queue.effects.units = &training;
+        training.resources = &resources;
+    }
+};
+
+void CheckUnitModifiers() {
+    TrainingFixture fixture;
+    auto& [queue, definitions, player, city, resources, training] = fixture;
+    auto& row = player.entries[0];
+    row.extra_copies = 2;
+    row.multiplier_q8 = 266;
+    queue.ChangeExtraUnitCopy(0, -1);
+    queue.ChangeExtraUnitCopy(-1, 5);
+    queue.ChangeExtraUnitCopy(4, 2);
+    Check(player.GetExtraUnitCopy(0) == 2 && queue.GetExtraUnitCopy(0) == 1 &&
+          !queue.GetExtraUnitCopy(4) && !queue.GetExtraUnitCopy(-1), "bounded extra copies");
+    queue.ChangeProductionModifier(0, 10);
+    queue.ChangeProductionModifier(0, 10);
+    Check(player.GetUnitProductionMultiplier(0) == 266 && queue.GetUnitProductionMultiplier(0) == 316,
+          "city modifiers truncate separately before adding player multiplier");
+    Check(queue.GetTurnsLeft(unit, {6}, 256) == 5, "unit estimate uses city and owner modifiers");
+    const c6::Economic speed{50};
+    auto& def = definitions[0];
+    def.resource_cost = 1;
+    Check(!player.RecomputeResourceCost(0, def, speed) && !queue.GetUnitResourceCost(0, 1) &&
+          !queue.GetUnitResourceCost(-1, 0), "no strategic requirement or definition");
+    def.strategic_resource = 0;
+    Check(player.RecomputeResourceCost(0, def, speed) == 1, "positive base cost floors at one");
+    def.resource_cost.reset();
+    Check(!player.RecomputeResourceCost(0, def, speed) && queue.GetUnitResourceCost(0, 0) == 1,
+          "missing expansion row clears player cost but city still charges one");
+    def.resource_cost = 15;
+    Check(player.RecomputeResourceCost(0, def, speed) == 7 && player.GetResourceCost(0, 1) == 14 &&
+          player.GetResourceCost(0, 2) == 21 && player.GetResourceCost(0, 2, false) == 7 &&
+          player.GetResourceCost(0, -1) == 7, "whole speed adjustment then formation");
+    queue.ChangeCorpsArmiesProductionDiscount(0, 25);
+    queue.ChangeStrategicResourceRequirementModifier(50);
+    Check(queue.GetUnitResourceCost(0, 0) == 3 && queue.GetUnitResourceCost(0, 1) == 5 &&
+          queue.GetUnitResourceCost(0, 2) == 8, "formation truncation then rounded city reduction");
+    queue.ChangeStrategicResourceRequirementModifier(100);
+    Check(queue.GetUnitResourceCost(0, 1) == 1, "minimum strategic cost");
+}
+
+void CheckTrainingEligibility() {
+    TrainingFixture fixture;
+    auto& [queue, definitions, player, city, resources, training] = fixture;
+    const std::array first{-1, 1, 3};
+    const std::array next{2};
+    const std::array back{0};
+    definitions[0].upgrades = first;
+    definitions[1].upgrades = next;
+    definitions[2].technology = 7;
+    definitions[2].civic = 8;
+    Check(training.GetNextUpgrade(definitions[0]) == 1 && training.GetNextUpgrade(1) == 2 &&
+          training.GetNextUpgrade(-1) == -1 && training.GetNextUpgrade(2) == -1,
+          "first valid upgrade reference and chain terminator");
+    Check(!training.CheckForUnitUpgradeCycle(definitions[0]) &&
+          training.GetAvailableUpgrade(definitions[0]) == 1 &&
+          training.GetAvailableUpgrade(definitions[1]) == -1, "unmet requirements stop recursion");
+    training.has_civic = [](int) -> bool { throw std::runtime_error("civic queried before tech"); };
+    Check(!training.HasPrerequisites(definitions[2]), "technology short circuit");
+    training.has_tech = [](int index) { return index == 7; };
+    training.has_civic = [](int index) { return index == 8; };
+    Check(training.HasPrerequisites(definitions[2]) && training.GetAvailableUpgrade(definitions[0]) == 2,
+          "furthest reachable upgrade");
+    definitions[2].upgrades = back;
+    Check(training.CheckForUnitUpgradeCycle(definitions[0]) && training.GetAvailableUpgrade(definitions[0]) == 1,
+          "cycle stops at immediate eligible target");
+    training.build_unit = [](int index) { return index == 1 ? 3 : -1; };
+    Check(training.GetNextUpgrade(0) == 3 && training.GetAvailableUpgrade(definitions[0]) == 3,
+          "owner-specific replacement");
+    auto& def = definitions[0];
+    def.major_only = true;
+    training.major = false;
+    Check(!queue.CanTrain(0, 0, true), "major-only unit");
+    training.major = true;
+    queue.effects.delayed_death = true;
+    Check(!queue.CanTrain(0, 0, true), "dying city");
+    queue.effects.delayed_death = false;
+    def.prerequisite_population = 4;
+    Check(!queue.CanTrain(0, 0, true), "minimum population");
+    def.prerequisite_population = 2;
+    def.population_cost = 3;
+    training.settler_consume_pop = false;
+    Check(!queue.CanTrain(0, 0, true), "population cost still constrains training");
+    def.population_cost = 2;
+    def.strategic_resource = 0;
+    player.entries[0].resource_cost = 3;
+    resources.Stock()[0].amounts = {8, 10, 0};
+    resources.Stock()[0].reserved = 3;
+    Check(queue.CanTrain(0, 1, true) && !queue.CanTrain(0, 1, false) && queue.CanTrain(0, 0, false),
+          "queued check bypasses available owned stock and new order checks formation");
+    queue.units_q8[0] = 1;
+    Check(queue.CanTrain(0, 1, false), "fractional progress bypasses stock test");
+}
+
+void CheckUnitProgress() {
+    using Event = c6::UnitProductionEvent;
+    TrainingFixture fixture;
+    auto& [q, definitions, player, city, resources, training] = fixture;
+    definitions[0] = {.type = "A", .strategic_resource = 0};
+    player.entries[0].resource_cost = 3;
+    auto& stock = resources.Stock()[0];
+    stock.amounts[0] = 8;
+    stock.reserved = 3;
+    std::vector<Event> events;
+    training.report = [&](Event event, int index, int formation) {
+        Check(index == 0 && formation == 1, "unit report keeps formation");
+        events.push_back(event);
+    };
+    q.entries = {{unit, 1}, {building}};
+    training.resources = nullptr;
+    q.salvage_q8 = 8;
+    CheckThrows<std::invalid_argument>([&] { q.DoTurnActivate({2}, 256, 256); },
+          "missing resources reject before activation");
+    Check(q.salvage_q8 == 8 && !q.overflow_q8 && !q.units_q8[0] && events.empty(),
+          "no salvage or progress changes on validation failure");
+    training.resources = &resources;
+    q.salvage_q8 = 0;
+    Check(!q.OnNewFrontUnit() && q.pending_front && q.Front()->item == building &&
+          stock.reserved == 3 && events == std::vector{Event::front},
+          "insufficient stock rejects without releasing another reservation");
+    q.PopFront();
+    stock.amounts[0] = 9;
+    q.previous_type_hash = 17;
+    Check(q.AddFrontOrder({unit, 1}) && stock.reserved == 9 && !q.previous_type_hash,
+          "reserve when inserting into empty queue");
+    q.units_q8[0] = 1;
+    q.RemoveReservedResources(q.Front());
+    Check(stock.reserved == 9, "started order has no release");
+    q.units_q8[0] = 0;
+    q.Clear();
+    Check(stock.reserved == 3, "active unit removal releases its reservation");
+    q.entries = {{unit, 1}};
+    Check(q.OnNewFrontUnit() && stock.reserved == 9, "exact available owned resources");
+    stock.amounts[0] = 4;
+    std::vector<int> order;
+    training.resource_effects.amount_changed = [&](int id, auto ownership, int delta) {
+        Check(id == 0 && ownership == c6::ResourceOwnership::Owned && delta == -6 &&
+              stock.reserved == 3 && stock.amounts[0] == 0, "reservation then actual clamped charge");
+        order.push_back(1);
+    };
+    training.consume_for_unit = [&](int id, int amount) {
+        Check(id == 0 && amount == 6 && q.units_q8[0] == 0, "climate uses full cost before progress");
+        order.push_back(2);
+    };
+    c6::ProgressUpdateParameters update;
+    update.amount_q8 = 257;
+    update.multiplier_q8 = 128;
+    q.ChangeProductionModifier(0, 25);
+    q.UpdateUnitProgress({building}, {}, update);
+    Check(update.amount_q8 == 257 && order.empty(), "wrong kind leaves update intact");
+    q.UpdateUnitProgress(*q.Front(), {.government_percent = 30, .unit_percent = 20}, update);
+    Check(update.multiplier_q8 == 240 && update.amount_q8 == 240 && update.type == "A" &&
+          update.progress_q8 == 240 && q.units_q8[0] == 240 && events.back() == Event::progress &&
+          order == std::vector{1, 2}, "combine multipliers then scale");
+    Check(!q.AddProgress({10}, 256) && q.units_q8[0] == 560 && order.size() == 2,
+          "positive saved progress avoids recharge");
+    q.units_q8[0] = 0;
+    q.SetIgnoreStrategicResourceRequirements(true);
+    q.AddProgress({10}, 256);
+    q.units_q8[0] = 0;
+    q.SetIgnoreStrategicResourceRequirements(false);
+    training.major = false;
+    q.AddProgress({10}, 256);
+    Check(order.size() == 2 && stock.reserved == 3, "waiver and nonmajor skip charging");
+    q.entries = {{{ProductionKind::unit, -1}}};
+    q.UpdateUnitProgress(*q.Front(), {}, update);
+    Check(!q.Front(), "invalid unit pops the order");
+}
+
+void CheckUnitUpgrade() {
+    using Event = c6::UnitProductionEvent;
+    TrainingFixture fixture;
+    auto& [q, definitions, player, city, resources, training] = fixture;
+    const std::array upgrades{1};
+    definitions[0].upgrades = upgrades;
+    definitions[1] = {.type = "B", .strategic_resource = 0};
+    player.entries[1] = {.multiplier_q8 = 384, .resource_cost = 2};
+    auto& stock = resources.Stock()[0];
+    stock.amounts[0] = 10;
+    q.entries = {{unit, 2}};
+    q.units_q8[0] = 500;
+    q.units_q8[1] = 812;
+    std::vector<std::array<int, 3>> checks;
+    bool eligible = false;
+    training.requirements = [&](int index, int formation, bool queued) {
+        checks.push_back({index, formation, queued});
+        return index == 1 && eligible;
+    };
+    c6::ProgressUpdateParameters update;
+    update.amount_q8 = 8;
+    q.UpdateUnitProgress(*q.Front(), {}, update);
+    Check(update.amount_q8 == 12 && update.multiplier_q8 == 384 && !update.progress_q8 &&
+          q.Front()->item == unit && q.units_q8[0] == 500 && q.units_q8[1] == 812,
+          "rejected upgrade scales parameters but saves no progress");
+    eligible = true;
+    checks.clear();
+    std::vector<Event> events;
+    training.report = [&](Event event, int index, int formation) {
+        Check(index == 1 && formation == 2, "replacement event");
+        if (event == Event::front) {
+            Check(q.units_q8[1] == (events.empty() ? 812 : 0), "front precedes transfer");
+        }
+        events.push_back(event);
+    };
+    training.rules_for = [](const auto& node) {
+        Check(node.item.index == 1 && node.formation == 2, "completion re-reads front");
+        return ProductionRules{2, 0x44};
+    };
+    q.overflow_q8 = 4;
+    Check(q.AddProgress({2, 0x22}, 24) && q.units_q8[0] == -42 && q.units_q8[1] == 0 &&
+          !q.Front() && q.previous_type_hash == 0x44 && q.overflow_q8 == 12 &&
+          !stock.reserved && stock.amounts[0] == 4, "upgrade completes at new cost with old remainder");
+    Check(checks == std::vector<std::array<int, 3>>{{0, 2, 1}, {1, 0, 0}, {1, 2, 1}} &&
+          events == std::vector{Event::front, Event::progress, Event::finished}, "training and event order");
+    q.entries = {{unit, 2}};
+    q.units_q8[0] = 20;
+    update = {};
+    update.amount_q8 = 10;
+    q.UpdateUnitProgress(*q.Front(), {}, update);
+    Check(!q.Front() && q.units_q8[1] == 35 && q.units_q8[0] == -15 && stock.amounts[0] == 0 &&
+          update.type == "B" && update.progress_q8 == 35,
+          "failed formation reservation does not undo transfer or prevent charging");
+    q.entries = {{unit}};
+    definitions[0].upgrades = {};
+    q.overflow_q8 = 2;
+    Check(!q.AddProgress({1}, 9) && !q.Front() && q.units_q8[0] == -15 && !q.overflow_q8,
+          "no candidate pops obsolete order without saving incoming production");
+}
+
+void CheckUnitCompletion() {
+    using Event = c6::UnitProductionEvent;
+    TrainingFixture fixture;
+    auto& [q, definitions, player, city, resources, training] = fixture;
+    c6::BuildProgressStatus status;
+    status.cost = 13;
+    status.progress_q8 = 29;
+    status.finished = true;
+    Check(!q.CheckIfBuildFinished({2}, status) && status.finished, "empty dispatch preserves status");
+    q.entries = {{building}};
+    Check(!q.CheckIfUnitFinished({2}, status) && !status.finished && status.cost == 13 &&
+          status.progress_q8 == 29, "wrong kind clears only finished");
+    for (const auto item : {building, district, project}) {
+        q.entries = {{item}};
+        Check(!q.CheckIfBuildFinished({1}, status) && !status.finished && status.cost == 1 &&
+              status.progress_q8 == 0, "dispatch checks current non-unit front");
+    }
+    status.progress_q8 = 29;
+    q.entries = {{{ProductionKind::unit, 4}}};
+    Check(!q.CheckIfUnitFinished({2}, status) && status.cost == 2 && status.progress_q8 == 29,
+          "absent definition preserves old progress");
+    q.entries = {{unit, -1}, {building}};
+    q.units_q8[0] = 511;
+    Check(!q.CheckIfUnitFinished({2}, status) && status.progress_q8 == 511, "fraction below cost");
+    definitions[0] = {.cost = 65, .formation_class = 1, .population_cost = 5};
+    player.entries[0].extra_copies = 2;
+    const std::array yields{3, 0, -2};
+    const std::array population{1};
+    training.economic = c6::Economic{67};
+    training.yield_percent = yields;
+    training.population_unit_created = population;
+    std::vector<int> order;
+    training.grant_yield = [&](int yield, int amount) {
+        Check(yield == 0 && amount == 330, "whole speed-adjusted cost then percentage");
+        order.push_back(1);
+    };
+    int attempts = 0;
+    training.create_unit = [&](int index, int formation) -> std::optional<std::uint32_t> {
+        Check(index == 0 && formation == 0 && q.Front()->item == unit && city.population == 3,
+              "creation normalizes formation before population or removal");
+        order.push_back(2);
+        if (++attempts == 1) return std::nullopt;
+        return 19;
+    };
+    training.game_signal = [&](auto id) {
+        Check(id == 19, "game signal uses created unit");
+        order.push_back(3);
+        q.ChangeExtraUnitCopy(0, -1);
+    };
+    training.player_signal = [&](auto id) {
+        Check(id == 19, "player signal uses created unit");
+        order.push_back(4);
+    };
+    c6::CityCitizens citizens{.unassigned = 3};
+    c6::PopulationEffects effects{.citizens = citizens};
+    effects.workers.food_surplus_q8 = [] { return 0; };
+    effects.workers.get_yield = [](int, int, int) { return 0; };
+    effects.signal = [&](const auto&, int delta) {
+        Check(q.Front()->item == unit, "population change precedes removal");
+        order.push_back(delta);
+    };
+    training.population_effects = &effects;
+    training.report = [&](Event event, int index, int formation) {
+        Check(event == Event::finished && index == 0 && formation == 0 && !status.finished &&
+              q.pending_front && q.Front()->item == building && !q.units_q8[0] &&
+              q.previous_type_hash == 123, "completion report sees new queue before finished flag");
+        order.push_back(5);
+    };
+    q.units_q8[0] = 518;
+    Check(q.CheckIfUnitFinished({2, 123}, status) && status.finished && status.progress_q8 == 518 &&
+          city.population == 2 && order == std::vector{1, 2, 1, 2, 3, 4, -2, 1, 5},
+          "per-copy yields, failed creation, dynamic copies and independent population changes");
+    training.report = {};
+    training.create_unit = {};
+    training.settler_consume_pop = false;
+    const std::array penalty{-1};
+    training.population_unit_created = penalty;
+    definitions[0].formation_class = 2;
+    q.entries = {{unit}};
+    q.units_q8[0] = 512;
+    order.clear();
+    Check(q.CheckIfBuildFinished({2}, status) && city.population == 2 && order.empty(),
+          "excluded class, waived cost and population penalty below two");
+    q.ChangeExtraUnitCopy(0, -2);
+    definitions[0].formation_class = 0;
+    q.entries = {{unit}};
+    q.units_q8[0] = 512;
+    Check(q.CheckIfBuildFinished({2}, status) && order.empty(), "negative extra count skips creation");
+}
+
 void CheckRecordedGranary() {
     CityBuildQueue queue;
     queue.buildings_q8.resize(4);
@@ -711,13 +1043,23 @@ void CheckRecordedProduction() {
             && queue.salvage_q8 == 0 && queue.previous_type_hash == hash,
             "recorded completion fields");
     }
-    auto queue = Queue();
+    TrainingFixture fixture;
+    auto& [queue, definitions, player, city, resources, training] = fixture;
+    city.population = 2;
+    definitions[0].population_cost = 1;
+    int attempts = 0;
+    training.create_unit = [&](int index, int formation) {
+        Check(!index && !formation && city.population == 2, "Settler request before population cost");
+        ++attempts;
+        return std::nullopt; // No world factory in this test.
+    };
     queue.entries = {{unit}};
     Check(!queue.AddProgress({80, 0xd0649d28u}, 20479) && queue.units_q8[0] == 20479,
         "Settler seeded one raw unit below completion");
     Check(queue.DoTurnActivate({80, 0xd0649d28u}, 1280, 1280), "Settler turn activation");
     Check(queue.entries.empty() && queue.units_q8[0] == 0 && queue.overflow_q8 == 1279
-        && queue.previous_type_hash == 0xd0649d28u, "Settler completion fields");
+        && queue.previous_type_hash == 0xd0649d28u && city.GetPopulation() == 1 && attempts == 1,
+          "Settler completion fields and population");
 }
 
 }  // namespace
@@ -740,6 +1082,11 @@ int main() {
         CheckBuildingProgress();
         CheckBuildingPlacement();
         CheckBuildingCompletion();
+        CheckUnitModifiers();
+        CheckTrainingEligibility();
+        CheckUnitProgress();
+        CheckUnitUpgrade();
+        CheckUnitCompletion();
         CheckRecordedGranary();
         CheckMalformedState();
         CheckRecordedProduction();

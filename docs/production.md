@@ -8,7 +8,8 @@ hash. Two orders for the same unit share progress even if their formations
 differ. A completed front consumes one order at most.
 
 The caller supplies the definition hash, whole cost, yield and resolved
-modifiers for the item being evaluated. For an update, use the current
+modifiers for the item being evaluated. With unit training bound, the
+per-unit multiplier comes from player and city state. For an update, use the current
 formation's cost. For a front turn estimate or unit percent, XP2 asks for
 the default formation's cost. The `yield_q8` argument is the city's yield
 for the production kind. Projects use the ordinary production yield in
@@ -120,6 +121,72 @@ slots, placement effects or defenses. Wonders are rejected with an attached
 completion context. City rules callbacks, appeal, reports and other signal
 listeners remain outside this reconstruction. The local path draws no RNG.
 
+## Unit training and completion
+
+Bind `QueueEffects::units` to the owning city's `UnitTraining`. Size the
+queue's `unit_modifiers`, the player's `entries` and the progress vector
+for the unit catalog. The owner supplies the technology, civic, replacement
+and remaining legality queries. For a changed front, bind `rules_for` to
+resolve the new whole cost and type hash. Creation receives the unit type
+and formation at the bound city location and returns a unit ID or no result.
+The policy for an unbound queue remains arithmetic on prevalidated orders.
+
+* `CanTrain` at `0x2851040` is partial. The two calls used here check
+  delayed death, definition, major-only flag, technology, civic and minimum
+  population. A population cost can raise that minimum even when the city
+  waives consumption. The stock check at `0x2851fe4` uses unreserved owned
+  stock for a new order with no positive saved progress. The queued call
+  skips this test. Supply the remaining eligibility checks, including
+  obsolescence, domain, buildings, special units and formation eligibility.
+* The first non-null upgrade reference goes through the player's build
+  replacement lookup (`0x2bf4100`). `GetAvailableUpgrade` at `0x2bf4080`
+  follows eligible upgrades recursively. Technology precedes civic at
+  `0x2bf4190`. A cycle reachable from the candidate stops recursion at that
+  candidate (`0x2bf4200`). The cycle walk advances one and two links at a time.
+* The player's speed-adjusted resource cost (`0x2ba5b60`) doubles for
+  formation 1 and triples for formation 2 (`0x2ba5b10`). At `0x28524c0`
+  the city subtracts the whole part of the formation discount, then rounds
+  the citywide reduction on that remainder and subtracts it. A strategic
+  requirement costs at least one. These inputs assume resolved references.
+* `OnNewFrontUnit` at `0x285abd0` reserves the cost when progress is
+  nonpositive, even for a minor owner or waived requirement. Insufficient
+  stock removes the order directly. A failed training check instead uses
+  `JustPopFront`, which can release a major player's reservation through
+  `0x285a1a0`. Both outcomes report `0x2842ce14`.
+* `UpdateUnitProgress` at `0x284f8c0` sums the owner and city Q8 multipliers,
+  multiplies by the combined government bonus and then scales the incoming
+  multiplier. On the first ordinary update, a major player without a waiver
+  releases the reservation, spends owned resources and reports the full
+  cost to climate usage 3 before adding progress. Event `0x4d2a6519` uses
+  kind `0x15d11e18` and carries unit index and formation.
+* Failed training without an upgrade pops the order. A candidate uses its
+  own multiplier and gets tested in formation 0. Rejection leaves stored
+  progress alone. Otherwise XP2 pops the old front and inserts the candidate
+  with the old formation via mode 2 (`0x285a955`). It overwrites destination
+  progress with old plus incoming, then subtracts that entire sum from the
+  original slot. This can leave a negative balance. The transfer and charge
+  for positive transferred progress proceed even if insertion rejected the
+  replacement. `CheckIfBuildFinished` re-reads the front after clearing
+  overflow. Overflow still uses the original order's remaining cost.
+* `CheckIfUnitFinished` at `0x2858a00` treats formation −1 as 0. It rechecks
+  the sum of player and city extra copies after each creation attempt.
+  A present formation class other than 2 grants positive completion yields
+  per attempt using the speed-adjusted definition cost, as for buildings.
+  Creation with a valid unit and city signals the game before the player.
+  Then the city pays population cost once, capped at population minus one,
+  unless waived. The independent unit population delta runs when the result
+  is at least two. These effects precede popping the order, clearing progress,
+  storing the hash and reporting `0x3182bc8e`. Creation failure suppresses
+  the signals and leaves the remaining completion steps intact.
+
+The Settler test also checks population 2 → 1 against the observation in
+`c6-re/docs/linux-settler-production.md`. It observes the request for one
+Settler and supplies an empty factory result. World allocation, placement,
+the recorded unit ID, subsequent movement and signal subscriber state are
+outside this check. The remaining training cases use synthetic inputs and
+expectations from the pinned Linux disassembly. No live comparison ran.
+There are no direct RNG draws here. External callees may use RNG.
+
 ## Checks against archived observations
 
 For `CheckRecordedGranary` I checked the Linux capture documented by
@@ -176,12 +243,9 @@ decoding.
 
 ## Boundaries
 
-The component accepts prevalidated, ordinary orders and resolved inputs.
-It omits order legality, insertion, cost and yield derivation,
-upgrades, special projects, occupied plots, resource handling, entity
-creation beyond the ordinary buildings above, population changes, new-front
-processing, notifications and
-other callbacks. Queue vectors must be sized for the definition catalog.
+The component still requires external order legality checks, general
+insertion and cost derivation, special projects, occupied plots, world
+creation, notifications and other subscribers. Queue vectors must be sized for the definition catalog.
 Out-of-range indexed updates throw before changing state. A positive cost
 that wraps to a zero Q8 denominator throws instead of attempting native
 integer division by zero. These are standalone safety checks.
@@ -201,8 +265,8 @@ overflow has been updated. A new front handler can remove its order and
 cause a nested check. A successful nested check also reports at the outer
 level. Shutdown preserves the pending flag.
 
-The city supplies the four front handlers and reservation removal through
-`QueueEffects`. Event `0x92492f56` carries change `0xd3a03c77` for a
+The city supplies front handlers and reservation removal through
+`QueueEffects`. Bound unit training handles the unit branches directly. Event `0x92492f56` carries change `0xd3a03c77` for a
 new front or `0x6f471c0c` for clearing a nonempty queue. `CheckProduction`
 at `0x284f6e0` requests a production decision for a live city with no
 front. `CheckProductionDecision` binds the request to the

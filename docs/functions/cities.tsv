@@ -3,7 +3,12 @@ rva	implementation	test	status	limits
 0x206f350	c6::Treasury::GetLastIncomeExcludingTrade	tests/treasury.cpp CheckDeals	implemented	-
 0x206f700	c6::Treasury::GetGoldBalance	tests/treasury.cpp CheckBalance	implemented	-
 0x20a8d60	c6::Treasury::GetLastIncome	tests/treasury.cpp CheckTurn	implemented	-
+0x21c1290	c6::PlayerUnitProduction::GetUnitProductionMultiplier	tests/production.cpp CheckUnitModifiers	implemented	Player cache by unit definition.
+0x21c12c0	c6::PlayerUnitProduction::GetExtraUnitCopy	tests/production.cpp CheckUnitModifiers	implemented	Player cache by unit definition.
+0x241ff60	c6::CityBuildQueue::ChangeProductionModifier	tests/production.cpp CheckUnitModifiers	implemented	-
+0x2420040	c6::CityBuildQueue::ChangeCorpsArmiesProductionDiscount	tests/production.cpp CheckUnitModifiers	implemented	-
 0x2428600	c6::CityBuildQueue::SetIgnoreStrategicResourceRequirements	tests/production.cpp CheckBuildingProgress	implemented	-
+0x242b4a0	c6::CityBuildQueue::ChangeStrategicResourceRequirementModifier	tests/production.cpp CheckUnitModifiers	implemented	-
 0x2705c70	c6::CityBuildQueue::CanIgnoreStrategicResourceRequirements	tests/production.cpp CheckBuildingProgress	implemented	-
 0x270bb70	c6::BuildQueueNode::GetBuildingType	tests/production.cpp CheckBuildingProgress	implemented	Single active production item.
 0x271a2d0	c6::Treasury::GetBankruptcyAmenities	tests/treasury.cpp CheckPenalties	implemented	-
@@ -15,14 +20,17 @@ rva	implementation	test	status	limits
 0x284e390	c6::CityBuildQueue::AddProgress	tests/production.cpp CheckOverflow	implemented	Forwards equal selected and generic amounts with overflow enabled.
 0x284e3e0	c6::CityBuildQueue::GetCurrentProductionBuilding	tests/production.cpp CheckBuildingProgress	implemented	-
 0x284f760	c6::CityBuildQueue::GetCurrentBuildProgress	tests/production.cpp CheckQueries	implemented	Requires progress vectors sized for the catalog.
-0x284f8c0	c6::CityBuildQueue::AddProgress	tests/production.cpp CheckModifierOrder	partial	Unit progress arithmetic only. No training check, upgrade, resource consumption or event.
+0x284f8c0	c6::CityBuildQueue::UpdateUnitProgress	tests/production.cpp CheckUnitProgress, CheckUnitUpgrade	implemented	Uses partial CanTrain and mode 2 insertion. Climate and reporting supplied.
 0x284ff30	c6::CityBuildQueue::UpdateBuildingProgress	tests/production.cpp CheckBuildingProgress	implemented	Definition and production modifiers supplied. Placement delegated to PreCreateBuilding.
 0x28504d0	c6::CityBuildQueue::AddProgress	tests/production.cpp CheckModifierOrder	partial	District progress arithmetic only. No occupied plot rejection, removal or events.
 0x28507e0	c6::CityBuildQueue::AddProgress	tests/production.cpp CheckModifierOrder	partial	Project progress arithmetic only. No advancement checks, resources, conversions or signals.
-0x2850eb0	c6::CityBuildQueue::AddProgress	tests/production.cpp CheckOverflow	partial	Completion dispatch folded into progress accounting. No separate status record or front recheck.
+0x2850eb0	c6::CityBuildQueue::CheckIfBuildFinished	tests/production.cpp CheckUnitCompletion	implemented	Front dispatch and status. District and project completion paths are partial.
 0x2850f40	c6::CityBuildQueue::AddSalvageProgress	tests/production.cpp CheckSalvageAndFinish	implemented	Owner validity and turn activity supplied.
 0x2850fc0	c6::CityBuildQueue::ClearOverflow	tests/production.cpp CheckModifierOrder, CheckSalvageAndFinish	implemented	-
 0x2850fd0	c6::CityBuildQueue::FinishProgress	tests/production.cpp CheckSalvageAndFinish	implemented	Caller supplies the current order cost.
+0x2851040	c6::CityBuildQueue::CanTrain	tests/production.cpp CheckTrainingEligibility	partial	Queued and new training. Omits preview, diagnostics and world, formation and obsolescence checks covered by supplied requirements.
+0x2852450	c6::CityBuildQueue::GetUnitProductionMultiplier	tests/production.cpp CheckUnitModifiers	implemented	-
+0x28524c0	c6::CityBuildQueue::GetUnitResourceCost	tests/production.cpp CheckUnitModifiers	implemented	-
 0x28528c0	c6::CityBuildQueue::GetTotalDistrictBuildingModifier	tests/production.cpp CheckDistrictModifiers	implemented	-
 0x2852980	c6::CityBuildQueue::PreCreateBuilding	tests/production.cpp CheckBuildingPlacement	partial	Ordinary placement with district plots supplied. Wonder placement and terrain mutation missing.
 0x2853260	c6::CityBuildQueue::GetPercentComplete	tests/production.cpp CheckQueries	implemented	Building cost supplied.
@@ -36,7 +44,7 @@ rva	implementation	test	status	limits
 0x2854d00	c6::CityBuildQueue::GetCurrentProduction	tests/production.cpp CheckQueries	implemented	-
 0x2854d30	c6::CityBuildQueue::GetCurrentProductionTypeModifier	tests/production.cpp CheckQueries	implemented	-
 0x2854d60	c6::CityBuildQueue::GetTurnsLeft	tests/production.cpp CheckQueries	implemented	Supplied front yield and rules use default formation for units.
-0x2854e80	c6::CityBuildQueue::GetTurnsLeft	tests/production.cpp CheckModifierOrder	implemented	Unit yield, formation cost and multiplier supplied.
+0x2854e80	c6::CityBuildQueue::GetTurnsLeft	tests/production.cpp CheckModifierOrder	implemented	Unit yield and formation cost supplied. UnitTraining optionally binds the player and city modifiers.
 0x2854f50	c6::CityBuildQueue::GetTurnsLeft	tests/production.cpp CheckModifierOrder	implemented	Building cost, yield and applicable plot multipliers supplied.
 0x2855160	c6::CityBuildQueue::GetTurnsLeft	tests/production.cpp CheckModifierOrder	implemented	District cost, yield and applicable plot multipliers supplied.
 0x28552f0	c6::CityBuildQueue::GetTurnsLeft	tests/production.cpp CheckModifierOrder	implemented	Project cost, generic yield and multiplier supplied.
@@ -52,16 +60,21 @@ rva	implementation	test	status	limits
 0x2858620	c6::CityBuildQueue::HasProductionProgress	tests/production.cpp CheckQueries	implemented	-
 0x2858670	c6::CityBuildQueue::HasProductionProgress	tests/production.cpp CheckQueries	implemented	-
 0x28586c0	c6::CityBuildQueue::HasProductionProgress	tests/production.cpp CheckQueries	implemented	-
-0x2858a00	c6::CityBuildQueue::AddProgress	tests/production.cpp CheckRecordedProduction	partial	Queue accounting only. No unit creation, grants, population cost or signals.
-0x2859020	c6::CityBuildQueue::AddProgress	tests/production.cpp CheckRecordedProduction	partial	Matching plot accounting only. Omits repair, district creation and follow-up effects.
-0x2859360	c6::CityBuildQueue::AddProgress	tests/production.cpp CheckOverflow	partial	Ordinary project accounting only. No defense repair, capital move or completion effects.
+0x28588b0	c6::CityBuildQueue::ChangeExtraUnitCopy	tests/production.cpp CheckUnitModifiers	implemented	-
+0x2858990	c6::CityBuildQueue::GetExtraUnitCopy	tests/production.cpp CheckUnitModifiers	implemented	-
+0x2858a00	c6::CityBuildQueue::CheckIfUnitFinished	tests/production.cpp CheckUnitCompletion, CheckRecordedProduction	implemented	World creation, grants and signal subscribers supplied. Population uses City::ChangePopulation.
+0x2859020	c6::CityBuildQueue::CheckIfBuildFinished	tests/production.cpp CheckRecordedProduction	partial	Matching plot accounting only. Omits repair, district creation and follow-up effects.
+0x2859360	c6::CityBuildQueue::CheckIfBuildFinished	tests/production.cpp CheckOverflow	partial	Ordinary project accounting only. No defense repair, capital move or completion effects.
+0x285a1a0	c6::CityBuildQueue::RemoveReservedResources	tests/production.cpp CheckUnitProgress	partial	Unit branch only. Other reservation releases supplied.
 0x285a4b0	c6::CityBuildQueue::NumEntries	tests/production.cpp CheckQueries	implemented	-
 0x285a530	c6::CityBuildQueue::NumEntries	tests/production.cpp CheckQueries	implemented	-
 0x285a5b0	c6::CityBuildQueue::NumEntries	tests/production.cpp CheckQueries	implemented	-
 0x285a630	c6::CityBuildQueue::NumEntries	tests/production.cpp CheckQueries	implemented	-
+0x285a7c0	c6::CityBuildQueue::AddFrontOrder	tests/production.cpp CheckUnitProgress	partial	Mode 2 for an already decoded order. Other insert, swap and removal modes omitted.
+0x285abd0	c6::CityBuildQueue::OnNewFrontUnit	tests/production.cpp CheckUnitProgress	implemented	Uses partial CanTrain and supplied city event sink.
 0x285bbe0	c6::CityBuildQueue::JustRemoveBuilding	tests/production.cpp CheckBuildingPlacement	implemented	World callbacks and resolved plots.
 0x285c210	c6::CityBuildQueue::IsBuildingQueued	tests/production.cpp CheckQueries	implemented	-
-0x285c5b0	c6::CityBuildQueue::AddProgress	tests/production.cpp CheckRecordedProduction	partial	Clears district progress for matching plot only. No zoning update or repair target selection.
+0x285c5b0	c6::CityBuildQueue::CheckIfBuildFinished	tests/production.cpp CheckRecordedProduction	partial	Clears district progress for matching plot only. No zoning update or repair target selection.
 0x285e1b0	c6::CityBuildQueue::DoTurnActivate	tests/production.cpp CheckBuilds, CheckSalvageAndFinish	implemented	Transfers salvage before the build. Requires a valid queue.
 0x285f560	c6::ProgressUpdateParameters::ProgressUpdateParameters	tests/production.cpp CheckBuildingProgress	implemented	-
 0x285f5a0	c6::BuildProgressStatus::BuildProgressStatus	tests/production.cpp CheckBuildingCompletion	implemented	-
@@ -132,6 +145,8 @@ rva	implementation	test	status	limits
 0x2b9c870	c6::CityGold::GetSiphonedGold	tests/treasury.cpp CheckSiphoning	implemented	-
 0x2b9c880	c6::CityGold::ChangeSiphonedGold	tests/treasury.cpp CheckSiphoning	implemented	-
 0x2b9c960	c6::Treasury::GetGoldInterestPercent	tests/treasury.cpp CheckYield	implemented	-
+0x2ba5b10	c6::PlayerUnitProduction::GetResourceCost	tests/production.cpp CheckUnitModifiers	implemented	Player cache by unit definition.
+0x2ba5b60	c6::PlayerUnitProduction::RecomputeResourceCost	tests/production.cpp CheckUnitModifiers	implemented	Player cache by unit definition.
 0x2be31c0	c6::Economic::GetAmenitiesNeeded	tests/growth.cpp CheckAmenities	implemented	Stock demand rules and population 1–1000.
 0x2be3230	c6::Economic::GetGrowthThreshold	tests/growth.cpp CheckThresholds	implemented	Stock growth parameters, five speeds and population 1–1000.
 0x2be3300	c6::Economic::AdjustForGameSpeed	tests/growth.cpp CheckGameSpeedAdjustment	implemented	Supports speed percentages 50, 67, 100, 150 and 300.
@@ -139,3 +154,8 @@ rva	implementation	test	status	limits
 0x2be33a0	c6::Economic::GetHousingSurplusReduction	tests/growth.cpp CheckHousingSurplusReduction	implemented	Stock housing thresholds.
 0x2be3420	c6::Economic::GetHappinessFromSurplusAmenities	tests/growth.cpp CheckAmenities	implemented	Stock happiness bands.
 0x2be3500	c6::Economic::GetHappinessGrowthModifier	tests/growth.cpp CheckAmenities	implemented	Stock growth modifiers.
+0x2bf4080	c6::UnitTraining::GetAvailableUpgrade	tests/production.cpp CheckTrainingEligibility	implemented	Player replacements, technology and civic queries supplied.
+0x2bf4100	c6::UnitTraining::GetNextUpgrade	tests/production.cpp CheckTrainingEligibility	implemented	Player replacements, technology and civic queries supplied.
+0x2bf4190	c6::UnitTraining::HasPrerequisites	tests/production.cpp CheckTrainingEligibility	implemented	Player replacements, technology and civic queries supplied.
+0x2bf4200	c6::UnitTraining::CheckForUnitUpgradeCycle	tests/production.cpp CheckTrainingEligibility	implemented	Player replacements, technology and civic queries supplied.
+0x2bf52e0	c6::UnitTraining::GetNextUpgrade	tests/production.cpp CheckTrainingEligibility	implemented	Player replacements, technology and civic queries supplied.

@@ -8,6 +8,7 @@
 #include <array>
 #include <cstdint>
 #include <functional>
+#include <optional>
 #include <span>
 #include <string>
 #include <vector>
@@ -97,6 +98,80 @@ struct BuildingStartCost {
     std::int32_t amount;
 };
 
+struct TrainingDefinition {
+    std::string type{};
+    std::int32_t cost = 0; // Unadjusted definition cost for completion yields.
+    std::optional<std::int32_t> formation_class{};
+    std::optional<std::int32_t> population_cost{};
+    std::int32_t strategic_resource = -1;
+    std::optional<std::int32_t> resource_cost{}; // Unit_XP2 row
+    std::span<const std::int32_t> upgrades{}; // -1 for a missing reference
+    std::int32_t technology = -1;
+    std::int32_t civic = -1;
+    std::int32_t prerequisite_population = 0;
+    bool major_only = false;
+};
+
+struct PlayerUnitProduction {
+    struct Entry {
+        std::int32_t multiplier_q8 = 256;
+        std::int32_t extra_copies = 0;
+        std::int32_t resource_cost = 0;
+    };
+    std::vector<Entry> entries{};
+    [[nodiscard]] std::int32_t GetUnitProductionMultiplier(std::int32_t index) const;
+    [[nodiscard]] std::int32_t GetExtraUnitCopy(std::int32_t index) const;
+    [[nodiscard]] std::int32_t GetResourceCost(std::int32_t index, std::int32_t formation,
+        bool has_definition = true) const;
+    std::int32_t RecomputeResourceCost(std::int32_t index, const TrainingDefinition& definition,
+        const Economic& economic);
+};
+
+struct CityUnitModifier {
+    std::int32_t production_q8 = 0;
+    std::int32_t formation_discount_q8 = 0;
+    std::int32_t extra_copies = 0;
+};
+
+enum class UnitProductionEvent : std::uint32_t {
+    front = 0x2842ce14, progress = 0x4d2a6519, finished = 0x3182bc8e
+};
+
+// Borrow the owner, city and catalog for as long as the queue is bound.
+// Creation is bound to the city's location. A failed creation returns no ID.
+struct UnitTraining {
+    std::span<const TrainingDefinition> definitions;
+    const PlayerUnitProduction& player;
+    City* city;
+    bool major = true;
+    PlayerResources* resources = nullptr;
+    ResourceEffects resource_effects{};
+    std::function<void(std::int32_t resource, std::int32_t amount)> consume_for_unit{};
+    std::function<bool(std::int32_t technology)> has_tech{};
+    std::function<bool(std::int32_t civic)> has_civic{};
+    std::function<std::int32_t(std::int32_t unit)> build_unit{};
+    // Remaining player, domain, obsolescence, building and world checks.
+    std::function<bool(std::int32_t unit, std::int32_t formation, bool queued)> requirements{};
+    // Resolve cost and hash if a unit update exposes a different front.
+    std::function<ProductionRules(const BuildQueueNode&)> rules_for{};
+    Economic economic{100};
+    std::span<const std::int32_t> yield_percent{};
+    std::function<void(std::int32_t yield, std::int32_t amount_q8)> grant_yield{};
+    std::function<std::optional<std::uint32_t>(std::int32_t unit, std::int32_t formation)> create_unit{};
+    std::function<void(std::uint32_t id)> game_signal{};
+    std::function<void(std::uint32_t id)> player_signal{};
+    bool settler_consume_pop = true;
+    std::span<const std::int32_t> population_unit_created{};
+    const PopulationEffects* population_effects = nullptr;
+    std::function<void(UnitProductionEvent, std::int32_t unit, std::int32_t formation)> report{};
+
+    [[nodiscard]] bool HasPrerequisites(const TrainingDefinition& definition) const;
+    [[nodiscard]] std::int32_t GetNextUpgrade(const TrainingDefinition& definition) const;
+    [[nodiscard]] std::int32_t GetNextUpgrade(std::int32_t index) const;
+    [[nodiscard]] bool CheckForUnitUpgradeCycle(const TrainingDefinition& definition) const;
+    [[nodiscard]] std::int32_t GetAvailableUpgrade(const TrainingDefinition& definition) const;
+};
+
 enum class BuildingEvent : std::uint32_t {
     started = 0x07c83dae, removed = 0xe074eef4, progress = 0x4d2a6519,
     plot_progress = 0xe66012a7, order_removed = 0x2842ce14, revealed = 0x037a1bee
@@ -172,6 +247,8 @@ struct QueueEffects {
     std::function<void(QueueChange)> report{};
     std::function<void(std::int32_t index)> report_removed{}; // 0x2b00ae42
     std::function<void()> choose_production{};
+    // When bound, handles unit front checks and reservation release internally.
+    const UnitTraining* units = nullptr;
 };
 
 struct CityBuildQueue {
@@ -190,6 +267,25 @@ struct CityBuildQueue {
     bool pending_front = false;
     bool ignore_strategic_resources = false;
     QueueEffects effects{};
+    std::vector<CityUnitModifier> unit_modifiers{};
+    std::int32_t strategic_resource_modifier_q8 = 0;
+
+    void ChangeProductionModifier(std::int32_t index, std::int32_t percent);
+    void ChangeCorpsArmiesProductionDiscount(std::int32_t index, std::int32_t percent);
+    void ChangeStrategicResourceRequirementModifier(std::int32_t percent) noexcept;
+    void ChangeExtraUnitCopy(std::int32_t index, std::int32_t delta) noexcept;
+    [[nodiscard]] std::int32_t GetExtraUnitCopy(std::int32_t index) const;
+    [[nodiscard]] std::int32_t GetUnitProductionMultiplier(std::int32_t index) const;
+    [[nodiscard]] std::int32_t GetUnitResourceCost(std::int32_t index, std::int32_t formation) const;
+    [[nodiscard]] bool CanTrain(std::int32_t index, std::int32_t formation, bool queued) const;
+    bool OnNewFrontUnit();
+    void RemoveReservedResources(const BuildQueueNode* node);
+    bool AddFrontOrder(BuildQueueNode node); // Request insertion mode 2
+    void UpdateUnitProgress(const BuildQueueNode& node, const ProductionRules& rules,
+        ProgressUpdateParameters& update);
+    bool CheckIfUnitFinished(const ProductionRules& rules, BuildProgressStatus& status);
+    bool CheckIfBuildFinished(const ProductionRules& rules, BuildProgressStatus& status,
+        const BuildingCompletion* completion = nullptr);
 
     [[nodiscard]] std::int32_t GetCurrentProductionBuilding() const noexcept;
     [[nodiscard]] bool CanIgnoreStrategicResourceRequirements() const noexcept;
@@ -238,8 +334,8 @@ struct CityBuildQueue {
     bool CheckIfBuildingFinished(const ProductionRules& rules, BuildProgressStatus& status,
         const BuildingCompletion* completion = nullptr);
 
-    // Ordinary, already validated orders. True means the front was completed
-    // in the queue. Gameplay effects such as unit creation are outside this component.
+    // True means an order completed. Bind effects.units for training and
+    // completion callbacks. Without it unit orders use resolved arithmetic only.
     bool AddProgress(const ProductionRules& rules, std::int32_t amount_q8,
         std::int32_t base_q8, bool allow_overflow, const BuildingCompletion* completion = nullptr);
     bool AddProgress(const ProductionRules& rules, std::int32_t amount_q8,
