@@ -7,6 +7,8 @@
 #include <span>
 #include <vector>
 
+namespace c6::world { struct Religion; }
+
 namespace c6::religion {
 
 using Id = std::int32_t;
@@ -35,6 +37,101 @@ struct ReligionData {
 struct CityReligion;
 struct GameReligion;
 
+enum class BeliefYieldType : Id {
+    cities, followers, foreign_cities, foreign_followers, districts, cities_with_wonders
+};
+
+struct BeliefYield {
+    BeliefYieldType kind;
+    Id yield;
+    std::int32_t amount;
+    std::int32_t divisor;
+    Id district = none;
+};
+
+struct FaithCity {
+    std::uint32_t id;
+    Q8 yield;
+};
+
+struct FaithUnit {
+    std::int32_t religious_strength;
+    bool enabled_by_religion;
+};
+
+struct MajorDiplomacy {
+    Id player;
+    bool met;
+    bool at_war_with_any_major;
+};
+
+// One player's inputs. Share the world turn manager's balance and pantheon
+// state. City and major lists follow player and manager iteration order.
+struct FaithInputs {
+    world::Religion& world;
+    bool is_human = false;
+    bool accepts_notifications = false;
+    bool in_anarchy = false;
+    std::span<const FaithCity> cities{};
+    std::span<const MajorDiplomacy> alive_majors{};
+    // Indexed by definition ID.
+    std::span<const FaithUnit> units{};
+    std::span<const bool> buildings_enabled_by_religion{};
+    Q8 tokens = 0;
+    Q8 tributaries = 0;
+    std::int32_t delegations = 0;
+    std::int32_t embassies = 0;
+    Q8 alliances = 0;
+    Q8 unused_great_people_points = 0;
+    Q8 tributaries_percent = 0;
+    Q8 great_people_percent = 0;
+};
+
+struct FaithYield {
+    Q8 base = 0;
+    Q8 modifier_percent = 0;
+};
+
+enum class FaithItem { unit, building, district };
+enum class FaithNotice : std::uint32_t {
+    can_purchase = 0x0c0377c5, choose_pantheon = 0x9456ed4a,
+    choose_religion = 0xa6fdd52e, choose_belief = 0x276cf66c
+};
+enum class FaithReport : std::uint32_t {
+    balance = 0xbc4e7323, rate = 0x36053ec2
+};
+
+struct FaithEffects {
+    virtual ~FaithEffects() = default;
+    // Per-player build queue and gold manager queries. Costs are whole faith.
+    virtual bool CanTrain(std::uint32_t city, Id unit) = 0;
+    virtual bool CanConstruct(std::uint32_t city, Id building) = 0;
+    virtual std::int32_t PurchaseCost(std::uint32_t city, FaithItem kind, Id type, Id formation) = 0;
+    virtual void NotifyPurchase(Id player, FaithItem kind, Id type) = 0; // can_purchase
+    virtual void Notify(Id player, FaithNotice) = 0;
+    virtual void PurchaseSignal(Id player, Q8 projected, Q8 current) = 0;
+    virtual void BalanceSignal(Id player, Q8 balance) = 0;
+    virtual void Report(Id player, FaithReport) = 0; // Event group 0xb3495127
+};
+
+struct BeliefDefinitions {
+    std::span<const std::uint32_t> hashes{};
+    [[nodiscard]] Id GetTypeIndex(std::uint32_t index_or_hash) const;
+    [[nodiscard]] Id GetIndex(std::uint32_t index_or_hash) const;
+};
+
+struct PantheonEffects : FaithEffects {
+    virtual void BeliefAdded(Id player, Id religion, Id belief) = 0;
+    virtual void CityPantheonChanged(CityReligion&, Id previous, Id belief) = 0;
+    virtual void ReportPantheon(Id player, Id belief) = 0; // 0x565abe26
+    virtual void PantheonFounded(Id player, Id belief) = 0;
+};
+
+struct ReligiousAI {
+    bool pantheon_pending = false;
+    void ChoosePantheon();
+};
+
 struct PlayerReligion {
     Id id;
     std::uint32_t level = 0;
@@ -49,11 +146,58 @@ struct PlayerReligion {
     std::int32_t tech_modifier = 0;
     bool has_spread_tech = false;
 
+    Q8 faith_rate_change = 0;
+    std::int32_t faith_per_peaceful_founder = 0;
+    std::vector<BeliefYield> belief_yields{};
+    ReligiousAI ai{};
+
+    void DoReligion(const GameReligion&, const FaithInputs&, FaithEffects&);
+    void SetFaithBalance(Q8 balance, world::Religion&, FaithEffects&);
+    void ChangeFaithBalance(Q8 delta, world::Religion&, FaithEffects&);
+    [[nodiscard]] Q8 GetFaithRateChange() const;
+    void SetFaithRateChange(Q8 rate, FaithEffects&);
+    void ChangeFaithRateChange(Q8 delta, FaithEffects&);
+    void SetPantheon(Id belief, world::Religion&);
+    [[nodiscard]] bool CanCreatePantheon(bool check_faith, const GameReligion&,
+        const world::Religion&) const;
+    void CheckNotifications(const GameReligion&, FaithEffects&) const;
+    void CheckNewPurchases(Q8 delta, const FaithInputs&, FaithEffects&) const;
+    [[nodiscard]] bool CanAffordUnit(std::uint32_t city, Id unit, Id formation,
+        const FaithInputs&, FaithEffects&) const;
+    [[nodiscard]] bool CanAffordBuilding(std::uint32_t city, Id building,
+        const FaithInputs&, FaithEffects&) const;
+    [[nodiscard]] bool CanAffordDistrict(std::uint32_t city, Id district,
+        const FaithInputs&, FaithEffects&) const;
+    [[nodiscard]] bool CanAffordPlot(std::uint32_t city, PlotCoord&) const;
+    [[nodiscard]] FaithYield CalculateFaithYield(const GameReligion&, const FaithInputs&) const;
+    [[nodiscard]] Q8 GetFaithYield(const GameReligion&, const FaithInputs&) const;
+    void AddBeliefYield(BeliefYieldType, Id yield, std::int32_t amount,
+        std::int32_t divisor, Id district = none);
+    [[nodiscard]] Q8 GetYieldFromBeliefs(Id yield, const GameReligion&) const;
+    void ChangeFaithPerPeacefulReligionFounder(std::int32_t delta);
+    [[nodiscard]] std::int32_t GetFaithFromPeacefulReligionFounders(
+        const GameReligion&, std::span<const MajorDiplomacy> alive_majors) const;
+    [[nodiscard]] Id GetReligionInMajorityOfCities(const GameReligion&) const;
+    void SpreadReligionFromOneCity(Id type, const CityReligion* source, const GameReligion&) const;
+    void SpreadMyReligion(const GameReligion&) const;
+
     [[nodiscard]] bool HasCreatedReligion(const GameReligion&) const;
     [[nodiscard]] Id GetReligionTypeCreated(const GameReligion&) const;
     [[nodiscard]] std::int32_t GetSpreadModifier() const;
     [[nodiscard]] Q8 GetAdjacentCityReligiousPressure(Id type, const CityReligion& source,
         const CityReligion& target, const GameReligion&) const;
+};
+
+struct ReligionStats {
+    const PlayerReligion& owner;
+    const GameReligion& game;
+
+    [[nodiscard]] std::int32_t GetNumCitiesFollowingReligion(bool founded_only) const;
+    [[nodiscard]] std::int32_t GetNumFollowers(bool founded_only, bool include_minorities) const;
+    [[nodiscard]] std::int32_t GetNumForeignCitiesFollowingReligion(bool founded_only) const;
+    [[nodiscard]] std::int32_t GetNumForeignFollowers(bool founded_only) const;
+    [[nodiscard]] std::int32_t GetNumDistrictsFollowingReligion(Id district, bool founded_only) const;
+    [[nodiscard]] std::int32_t GetNumCitiesFollowingReligionWithWonder(bool founded_only) const;
 };
 
 struct Site {
@@ -69,6 +213,9 @@ struct CityView {
     std::span<const Site> districts{};
     std::span<const Site> buildings{};
     std::int32_t project_modifier = 0; // Active Project_XP2 row, zero if absent.
+    // GetNumDistrictsOfType(type, true, true) by district ID. Missing means zero.
+    std::span<const std::int32_t> district_counts{};
+    bool has_wonder = false;
 };
 
 struct Effects {
@@ -96,6 +243,9 @@ struct Rules {
     std::int32_t holy_site_multiplier = 2;
     std::int32_t adjacent_distance = 10;
     std::int32_t speed_percent = 100;
+    bool found_pantheons = true;
+    bool found_religions = true;
+    Id faith_yield = 5;
 
     [[nodiscard]] Q8 AdjustForGameSpeedInverted(Q8 amount) const;
 };
@@ -108,6 +258,16 @@ struct GameReligion {
     // Player order, then city order, for each manager query.
     std::span<CityReligion* const> alive_cities{};
     std::span<CityReligion* const> ever_alive_cities{};
+    std::int32_t minimum_faith_next_pantheon = 25;
+    std::span<const Id> ever_alive_players{};
+    BeliefDefinitions beliefs{};
+
+    [[nodiscard]] bool IsInSomePantheon(Id belief, const world::Religion&) const;
+    void UpdatePlayerCities(Id player) const;
+    void FoundPantheon(PlayerReligion&, std::uint32_t belief, world::Religion&, PantheonEffects&) const;
+
+    [[nodiscard]] std::int32_t GetMinimumFaithNextPantheon() const;
+    void UpdateNextReligionForCities() const;
 
     [[nodiscard]] const ReligionData* GetReligion(Id type) const;
     [[nodiscard]] const ReligionData* GetReligionCreatedByPlayer(Id player) const;
@@ -126,6 +286,7 @@ struct CityReligion {
 
     void Initialize(const CityView&);
     void DoConquest(Id previous, Id responsible, const CityView&, const GameReligion&);
+    [[nodiscard]] Id GetActivePantheon(const world::Religion&) const;
     [[nodiscard]] Id GetMajorityReligion() const;
     void SetMajorityReligion(Id type);
     [[nodiscard]] std::int32_t GetNumFollowers(Id type) const;

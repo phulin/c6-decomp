@@ -1,7 +1,9 @@
 #include "c6/religion.hpp"
+#include "c6/turn.hpp"
 
 #include <algorithm>
 #include <limits>
+#include <map>
 #include <stdexcept>
 
 namespace c6::religion {
@@ -15,8 +17,26 @@ I32 subtract(I32 a, I32 b) { return I32(I64{a} - b); }
 Q8 whole(I32 n) { return Q8(I64{n} * 256); }
 Q8 multiply(Q8 a, Q8 b) { return Q8((I64{a} * b) >> 8); }
 Q8 divide(Q8 a, Q8 b) {
-    if (!b) throw std::domain_error("zero Q8 divisor in city religion");
+    if (!b) throw std::domain_error("zero Q8 divisor in religion");
     return Q8((I64{a} * 256) / b);
+}
+
+Q8 add_clamped(Q8 a, Q8 b) {
+    return Q8(std::clamp<I64>(I64{a} + b, std::numeric_limits<Q8>::min(),
+                              std::numeric_limits<Q8>::max()));
+}
+
+bool affordable(Id player, std::uint32_t city, FaithItem kind, Id type, Id formation,
+                const FaithInputs& in, FaithEffects& effects) {
+    if (std::ranges::find(in.cities, city, &FaithCity::id) == in.cities.end()) return false;
+    const auto cost = effects.PurchaseCost(city, kind, type, formation);
+    return cost <= (in.world.players.at(player).GetFaithBalance() >> 8);
+}
+
+Id religion_for_stats(const ReligionStats& stats, bool founded_only) {
+    const auto type = stats.owner.GetReligionTypeCreated(stats.game);
+    if (type != none || founded_only) return type;
+    return stats.owner.GetReligionInMajorityOfCities(stats.game);
 }
 
 Q8 total_pressure(const List& list) {
@@ -80,6 +100,382 @@ bool PlayerReligion::HasCreatedReligion(const GameReligion& game) const {
 Id PlayerReligion::GetReligionTypeCreated(const GameReligion& game) const {
     const auto* row = game.GetReligionCreatedByPlayer(id);
     return row ? row->type : none;
+}
+
+// Linux XP2 RVA 0x2956d30
+Id BeliefDefinitions::GetTypeIndex(std::uint32_t index_or_hash) const {
+    if (index_or_hash < hashes.size()) return Id(index_or_hash);
+    if (index_or_hash <= 0x7ff) return none;
+    const auto found = std::ranges::find(hashes, index_or_hash);
+    return found == hashes.end() ? none : Id(found - hashes.begin());
+}
+
+// Linux XP2 RVA 0x2952330
+Id BeliefDefinitions::GetIndex(std::uint32_t index_or_hash) const {
+    return GetTypeIndex(index_or_hash);
+}
+
+// Linux XP2 RVA 0x2a16480
+bool GameReligion::IsInSomePantheon(Id belief, const world::Religion& world) const {
+    for (const auto player : ever_alive_players) {
+        const auto current = world.players.at(player).GetPantheon();
+        if (current == belief && current != none) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2a164f0
+void GameReligion::UpdatePlayerCities(Id player) const {
+    for (const auto* city : ever_alive_cities) {
+        if (city->parent->owner.id == player) effects.ReportReligion(*city, 0);
+    }
+}
+
+// Linux XP2 RVA 0x2a16230
+void GameReligion::FoundPantheon(PlayerReligion& player, std::uint32_t index_or_hash,
+                                world::Religion& world, PantheonEffects& handlers) const {
+    const auto belief = beliefs.GetIndex(index_or_hash);
+    const auto id = player.id;
+    if (id == none || belief == none || IsInSomePantheon(belief, world) ||
+        world.players.at(id).GetPantheon() != none) return;
+
+    player.SetPantheon(belief, world);
+    handlers.BeliefAdded(id, 0, belief);
+    player.ChangeFaithBalance(whole(subtract(0, GetMinimumFaithNextPantheon())), world, handlers);
+    for (auto* city : ever_alive_cities) {
+        if (city->parent->owner.id == id) handlers.CityPantheonChanged(*city, none, belief);
+    }
+    handlers.ReportPantheon(id, belief);
+    handlers.PantheonFounded(id, belief);
+    UpdatePlayerCities(id);
+}
+
+// Linux XP2 RVA 0x2767400
+I32 GameReligion::GetMinimumFaithNextPantheon() const {
+    return minimum_faith_next_pantheon;
+}
+
+// Linux XP2 RVA 0x2a17330
+void GameReligion::UpdateNextReligionForCities() const {
+    for (auto* city : alive_cities) city->RecomputeNextReligion(*this);
+}
+
+// Linux XP2 RVA 0x28c3420
+Id CityReligion::GetActivePantheon(const world::Religion& world) const {
+    return world.players.at(parent->owner.id).GetPantheon();
+}
+
+// Linux XP2 RVA 0x2b61000
+void PlayerReligion::SetPantheon(Id belief, world::Religion& world) {
+    world.players.at(id).pantheon = belief;
+}
+
+// Linux XP2 RVA 0x2b5fb20
+bool PlayerReligion::CanCreatePantheon(bool check_faith, const GameReligion& game,
+                                      const world::Religion& world) const {
+    if (!game.rules.found_pantheons || world.players.at(id).HasCreatedPantheon() ||
+        HasCreatedReligion(game) || !world.CanFoundPantheonThisTurn(id)) return false;
+    return !check_faith || world.players.at(id).GetFaithBalance() >=
+                           whole(game.GetMinimumFaithNextPantheon());
+}
+
+// Linux XP2 RVA 0x2b624c0
+void ReligiousAI::ChoosePantheon() {
+    pantheon_pending = true;
+}
+
+// Linux XP2 RVA 0x2b60d80
+void PlayerReligion::SetFaithBalance(Q8 balance, world::Religion& world, FaithEffects& effects) {
+    auto& state = world.players.at(id);
+    if (state.GetFaithBalance() == balance) return;
+    state.faith_q8 = balance;
+    effects.BalanceSignal(id, balance);
+    effects.Report(id, FaithReport::balance);
+}
+
+// Linux XP2 RVA 0x2b5fad0
+void PlayerReligion::ChangeFaithBalance(Q8 delta, world::Religion& world, FaithEffects& effects) {
+    SetFaithBalance(add_clamped(world.players.at(id).GetFaithBalance(), delta), world, effects);
+}
+
+// Linux XP2 RVA 0x2b3d450
+Q8 PlayerReligion::GetFaithRateChange() const {
+    return faith_rate_change;
+}
+
+// Linux XP2 RVA 0x2b60d20
+void PlayerReligion::SetFaithRateChange(Q8 rate, FaithEffects& effects) {
+    if (faith_rate_change == rate) return;
+    faith_rate_change = rate;
+    effects.Report(id, FaithReport::rate);
+}
+
+// Linux XP2 RVA 0x2b35630
+void PlayerReligion::ChangeFaithRateChange(Q8 delta, FaithEffects& effects) {
+    SetFaithRateChange(add(GetFaithRateChange(), delta), effects);
+}
+
+// Linux XP2 RVA 0x2b5ee50
+Id PlayerReligion::GetReligionInMajorityOfCities(const GameReligion& game) const {
+    // Only positive definition IDs compete. Every owned city counts in the denominator.
+    std::map<Id, I32> counts;
+    I32 total = 0;
+    for (const auto* city : game.ever_alive_cities) {
+        if (city->parent->owner.id != id) continue;
+        ++total;
+        const auto type = city->GetMajorityReligion();
+        if (type > 0) ++counts[type];
+    }
+    for (const auto& [type, count] : counts) if (count > total / 2) return type;
+    return none;
+}
+
+// Linux XP2 RVA 0x2b82780
+I32 ReligionStats::GetNumCitiesFollowingReligion(bool founded_only) const {
+    const auto type = religion_for_stats(*this, founded_only);
+    if (type == none) return 0;
+    I32 count = 0;
+    for (const auto* city : game.ever_alive_cities) {
+        if (city->GetMajorityReligion() == type) ++count;
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x2b829a0
+I32 ReligionStats::GetNumFollowers(bool founded_only, bool include_minorities) const {
+    const auto type = religion_for_stats(*this, founded_only);
+    if (type == none) return 0;
+    I32 count = 0;
+    for (const auto* city : game.ever_alive_cities) {
+        if (city->GetMajorityReligion() == type || include_minorities) {
+            count = add(count, city->GetNumFollowers(type));
+        }
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x2b82b40
+I32 ReligionStats::GetNumForeignCitiesFollowingReligion(bool founded_only) const {
+    const auto type = religion_for_stats(*this, founded_only);
+    if (type == none) return 0;
+    I32 count = 0;
+    for (const auto* city : game.ever_alive_cities) {
+        if (city->parent->owner.id != owner.id && city->GetMajorityReligion() == type) ++count;
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x2b82cd0
+I32 ReligionStats::GetNumForeignFollowers(bool founded_only) const {
+    const auto type = religion_for_stats(*this, founded_only);
+    if (type == none) return 0;
+    I32 count = 0;
+    for (const auto* city : game.ever_alive_cities) {
+        if (city->parent->owner.id != owner.id) count = add(count, city->GetNumFollowers(type));
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x2b82e90
+I32 ReligionStats::GetNumDistrictsFollowingReligion(Id district, bool founded_only) const {
+    const auto type = religion_for_stats(*this, founded_only);
+    if (type == none) return 0;
+    I32 count = 0;
+    for (const auto* city : game.ever_alive_cities) {
+        if (city->GetMajorityReligion() != type) continue;
+        const auto counts = city->parent->district_counts;
+        if (district >= 0 && district < std::ssize(counts)) count = add(count, counts[district]);
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x2b82ff0
+I32 ReligionStats::GetNumCitiesFollowingReligionWithWonder(bool founded_only) const {
+    const auto type = religion_for_stats(*this, founded_only);
+    if (type == none) return 0;
+    I32 count = 0;
+    for (const auto* city : game.ever_alive_cities) {
+        if (city->GetMajorityReligion() == type && city->parent->has_wonder) ++count;
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x2b605b0
+void PlayerReligion::AddBeliefYield(BeliefYieldType kind, Id yield, I32 amount,
+                                    I32 divisor, Id district) {
+    belief_yields.push_back({kind, yield, amount, divisor, district});
+}
+
+// Linux XP2 RVA 0x2b602c0
+Q8 PlayerReligion::GetYieldFromBeliefs(Id yield, const GameReligion& game) const {
+    const ReligionStats stats{*this, game};
+    Q8 total = 0;
+    for (const auto& row : belief_yields) {
+        if (row.yield != yield) continue;
+        I32 count = 0;
+        switch (row.kind) {
+        case BeliefYieldType::cities:
+            count = stats.GetNumCitiesFollowingReligion(false);
+            break;
+        case BeliefYieldType::followers:
+            count = stats.GetNumFollowers(false, true);
+            break;
+        case BeliefYieldType::foreign_cities:
+            count = stats.GetNumForeignCitiesFollowingReligion(false);
+            break;
+        case BeliefYieldType::foreign_followers:
+            count = stats.GetNumForeignFollowers(false);
+            break;
+        case BeliefYieldType::districts:
+            count = stats.GetNumDistrictsFollowingReligion(row.district, false);
+            break;
+        case BeliefYieldType::cities_with_wonders:
+            count = stats.GetNumCitiesFollowingReligionWithWonder(false);
+            break;
+        default:
+            break;
+        }
+        const auto amount = whole(I32(I64{count} * row.amount));
+        if (row.divisor > 0) total = add(total, divide(amount, whole(row.divisor)));
+    }
+    return total;
+}
+
+// Linux XP2 RVA 0x24210c0
+void PlayerReligion::ChangeFaithPerPeacefulReligionFounder(I32 delta) {
+    faith_per_peaceful_founder = add(faith_per_peaceful_founder, delta);
+}
+
+// Linux XP2 RVA 0x2b604b0
+I32 PlayerReligion::GetFaithFromPeacefulReligionFounders(
+    const GameReligion& game, std::span<const MajorDiplomacy> alive_majors) const {
+    const auto rate = faith_per_peaceful_founder;
+    if (rate <= 0) return rate;
+    I32 count = 0;
+    for (const auto& other : alive_majors) {
+        if (other.player != id && !other.met) continue;
+        const auto* founded = game.GetReligionCreatedByPlayer(other.player);
+        if (founded && founded->type > 0 && !other.at_war_with_any_major) ++count;
+    }
+    return I32(I64{rate} * count);
+}
+
+// Linux XP2 RVA 0x2b5fe00
+FaithYield PlayerReligion::CalculateFaithYield(const GameReligion& game, const FaithInputs& in) const {
+    if (in.in_anarchy) return {};
+    Q8 base = 0;
+    for (const auto& city : in.cities) base = add(base, city.yield);
+    base = add(base, GetYieldFromBeliefs(game.rules.faith_yield, game));
+    base = add(base, in.tokens);
+    base = add(base, in.tributaries);
+    base = add(base, whole(in.delegations));
+    base = add(base, whole(in.embassies));
+    base = add(base, whole(GetFaithFromPeacefulReligionFounders(game, in.alive_majors)));
+    base = add(base, GetFaithRateChange());
+    base = add(base, in.alliances);
+    base = add(base, in.unused_great_people_points);
+    return {base, add(in.tributaries_percent, in.great_people_percent)};
+}
+
+// Linux XP2 RVA 0x2b5f500
+Q8 PlayerReligion::GetFaithYield(const GameReligion& game, const FaithInputs& in) const {
+    const auto yield = CalculateFaithYield(game, in);
+    return add(yield.base, Q8(I64{yield.base} * yield.modifier_percent / whole(100)));
+}
+
+// Linux XP2 RVA 0x2b60e30
+bool PlayerReligion::CanAffordUnit(std::uint32_t city, Id unit, Id formation,
+                                   const FaithInputs& in, FaithEffects& effects) const {
+    return affordable(id, city, FaithItem::unit, unit, formation, in, effects);
+}
+
+// Linux XP2 RVA 0x2b60eb0
+bool PlayerReligion::CanAffordBuilding(std::uint32_t city, Id building,
+                                       const FaithInputs& in, FaithEffects& effects) const {
+    return affordable(id, city, FaithItem::building, building, 0, in, effects);
+}
+
+// Linux XP2 RVA 0x2b60f30
+bool PlayerReligion::CanAffordDistrict(std::uint32_t city, Id district,
+                                       const FaithInputs& in, FaithEffects& effects) const {
+    return affordable(id, city, FaithItem::district, district, 0, in, effects);
+}
+
+// Linux XP2 RVA 0x2b60fb0
+bool PlayerReligion::CanAffordPlot(std::uint32_t, PlotCoord&) const {
+    return false;
+}
+
+// Linux XP2 RVA 0x2b5f550
+void PlayerReligion::CheckNewPurchases(Q8 delta, const FaithInputs& in, FaithEffects& effects) const {
+    if (!in.accepts_notifications) return;
+    const auto& state = in.world.players.at(id);
+    const auto projected = add_clamped(state.GetFaithBalance(), delta);
+    const auto check_item = [&](FaithItem kind, Id type) {
+        for (const auto& city : in.cities) {
+            const bool eligible = kind == FaithItem::unit ? effects.CanTrain(city.id, type)
+                                                          : effects.CanConstruct(city.id, type);
+            if (!eligible) continue;
+            const auto cost = effects.PurchaseCost(city.id, kind, type, 0);
+            if (cost <= (projected >> 8) && cost > (state.GetFaithBalance() >> 8)) {
+                effects.NotifyPurchase(id, kind, type);
+                break;
+            }
+        }
+    };
+    for (Id type = 0; type < std::ssize(in.units); ++type) {
+        const auto& unit = in.units[type];
+        if (unit.religious_strength > 0 || unit.enabled_by_religion) check_item(FaithItem::unit, type);
+    }
+    for (Id type = 0; type < std::ssize(in.buildings_enabled_by_religion); ++type) {
+        if (in.buildings_enabled_by_religion[type]) check_item(FaithItem::building, type);
+    }
+    effects.PurchaseSignal(id, projected, state.GetFaithBalance());
+}
+
+// Linux XP2 RVA 0x2b5fcd0
+void PlayerReligion::CheckNotifications(const GameReligion& game, FaithEffects& effects) const {
+    if (game.rules.found_pantheons) effects.Notify(id, FaithNotice::choose_pantheon);
+    if (game.rules.found_religions) {
+        effects.Notify(id, FaithNotice::choose_religion);
+        effects.Notify(id, FaithNotice::choose_belief);
+    }
+}
+
+// Linux XP2 RVA 0x2b60740
+void PlayerReligion::SpreadReligionFromOneCity(Id type, const CityReligion* source,
+                                                const GameReligion& game) const {
+    if (!source) return;
+    for (auto* target : game.ever_alive_cities) {
+        if (source->parent->location == target->parent->location) continue;
+        const auto pressure = GetAdjacentCityReligiousPressure(type, *source, *target, game);
+        if (pressure <= 0) continue;
+        target->AddReligiousPressure(type, pressure, none, game);
+        target->SetNextReligionDirty();
+    }
+}
+
+// Linux XP2 RVA 0x2b5fbd0
+void PlayerReligion::SpreadMyReligion(const GameReligion& game) const {
+    const auto type = GetReligionTypeCreated(game);
+    if (type == none) return;
+    for (const auto* city : game.ever_alive_cities) {
+        if (city->GetMajorityReligion() == type) SpreadReligionFromOneCity(type, city, game);
+    }
+}
+
+// Linux XP2 RVA 0x2b5f430
+void PlayerReligion::DoReligion(const GameReligion& game, const FaithInputs& in, FaithEffects& effects) {
+    const auto delta = GetFaithYield(game, in);
+    CheckNewPurchases(delta, in, effects);
+    ChangeFaithBalance(delta, in.world, effects);
+    if (!in.world.players.at(id).HasCreatedPantheon() &&
+        CanCreatePantheon(true, game, in.world) && !in.is_human) {
+        ai.ChoosePantheon();
+    }
+    SpreadMyReligion(game);
+    game.UpdateNextReligionForCities();
+    CheckNotifications(game, effects);
 }
 
 // Linux XP2 RVA 0x28c2c70

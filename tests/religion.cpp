@@ -1,4 +1,5 @@
 #include "c6/religion.hpp"
+#include "c6/turn.hpp"
 
 #include <iostream>
 #include <limits>
@@ -23,6 +24,7 @@ struct Recorder : Effects {
     Id responsible = none, owner = none;
     bool before = false, after = false;
     int turns_on_report = 0;
+    std::vector<const CityReligion*> reports{};
     bool alliance = false;
     Q8 outgoing = 0, reverse = 0;
     mutable std::string queries;
@@ -42,6 +44,7 @@ struct Recorder : Effects {
     }
     void ReportReligion(const CityReligion& city, Id type) override {
         events += 'R';
+        reports.push_back(&city);
         after = city.HasBeenInitiated(type);
         check(type == current, "report carries new majority");
     }
@@ -82,6 +85,476 @@ struct Fixture {
     CityReligion* cities[1]{&state};
     GameReligion game{map, record, {}, religions, cities, cities};
 };
+
+struct FaithFixture : Fixture, PantheonEffects {
+    c6::world::Religion world{};
+    FaithInputs in{world};
+    std::string events, queries;
+    Q8 projected = 0, current = 0;
+    Id quote = 25, last_formation = none;
+    bool alter_on_signal = false;
+    Q8 before_payment = 0;
+    std::vector<const CityReligion*> city_signals{};
+
+    void BeliefAdded(Id player, Id religion, Id belief) override {
+        events += 'A';
+        check(player == owner.id && religion == 0 && world.players.at(player).GetPantheon() == belief,
+              "belief signal sees updated pantheon");
+        before_payment = world.players.at(player).GetFaithBalance();
+    }
+    void CityPantheonChanged(CityReligion& target, Id previous, Id belief) override {
+        events += 'Y';
+        check(previous == none && belief == target.GetActivePantheon(world), "city pantheon payload");
+        city_signals.push_back(&target);
+    }
+    void ReportPantheon(Id player, Id belief) override {
+        events += 'H';
+        check(player == owner.id && belief == state.GetActivePantheon(world), "pantheon report");
+    }
+    void PantheonFounded(Id player, Id belief) override {
+        events += 'X';
+        check(player == owner.id && belief == state.GetActivePantheon(world) && record.reports.empty(),
+              "final signal before city reports");
+    }
+
+    bool CanTrain(std::uint32_t city_id, Id type) override {
+        queries += "u" + std::to_string(type) + std::to_string(city_id);
+        return city_id != 9;
+    }
+    bool CanConstruct(std::uint32_t city_id, Id type) override {
+        queries += "b" + std::to_string(type) + std::to_string(city_id);
+        return city_id != 3;
+    }
+    Id PurchaseCost(std::uint32_t city_id, FaithItem kind, Id type, Id formation) override {
+        last_formation = formation;
+        queries += kind == FaithItem::unit ? 'U' : kind == FaithItem::building ? 'B' : 'D';
+        if (type == 2 && city_id == 3) return quote - 1;
+        if (type == 1 && city_id == 9) return quote + 1;
+        return quote;
+    }
+    void NotifyPurchase(Id player, FaithItem kind, Id type) override {
+        check(player == owner.id, "purchase recipient");
+        events += kind == FaithItem::unit ? 'U' : 'B';
+        events += std::to_string(type);
+    }
+    void Notify(Id player, FaithNotice notice) override {
+        check(player == owner.id, "choice recipient");
+        check(state.turns != -1, "forecast refreshed before choice notifications");
+        switch (notice) {
+        case FaithNotice::choose_pantheon: events += 'P'; break;
+        case FaithNotice::choose_religion: events += 'R'; break;
+        case FaithNotice::choose_belief: events += 'B'; break;
+        default: throw std::runtime_error("unexpected faith notice");
+        }
+    }
+    void PurchaseSignal(Id player, Q8 next, Q8 old) override {
+        check(player == owner.id && old == world.players.at(player).GetFaithBalance(),
+              "purchase signal reads live balance");
+        events += 'S';
+        projected = next;
+        current = old;
+        if (alter_on_signal) {
+            world.players.at(player).faith_q8 += 5;
+            owner.faith_rate_change = 300;
+        }
+    }
+    void BalanceSignal(Id player, Q8 value) override {
+        check(player == owner.id && world.players.at(player).GetFaithBalance() == value,
+              "write before balance signal");
+        events += 'C';
+    }
+    void Report(Id player, FaithReport report) override {
+        check(player == owner.id, "report owner");
+        events += report == FaithReport::rate ? 'T' : 'F';
+    }
+};
+
+void faith_state() {
+    FaithFixture f;
+    auto& p = f.owner;
+    auto& state = f.world.players.at(p.id);
+    constexpr auto low = std::numeric_limits<Q8>::min();
+    constexpr auto high = std::numeric_limits<Q8>::max();
+    p.SetFaithBalance(-1, f.world, f);
+    p.SetFaithBalance(-1, f.world, f);
+    p.ChangeFaithBalance(low, f.world, f);
+    p.ChangeFaithBalance(-1, f.world, f);
+    check(state.GetFaithBalance() == low && f.events == "CFCF", "signed saturation and no-op");
+    p.ChangeFaithBalance(high, f.world, f);
+    check(state.GetFaithBalance() == -1, "opposite signs");
+    p.SetFaithBalance(1, f.world, f);
+    p.ChangeFaithBalance(high, f.world, f);
+    check(state.GetFaithBalance() == high && f.events == "CFCFCFCFCF", "maximum faith");
+    f.events.clear();
+    p.SetFaithRateChange(high, f);
+    p.SetFaithRateChange(high, f);
+    p.ChangeFaithRateChange(1, f);
+    check(p.GetFaithRateChange() == low && f.events == "TT", "rate wraps and only reports changes");
+}
+
+void pantheon_eligibility() {
+    FaithFixture f;
+    auto& p = f.owner;
+    p.id = 1;
+    f.world.pantheon_player = 1;
+    p.SetFaithBalance(6399, f.world, f);
+    check(!p.CanCreatePantheon(true, f.game, f.world) &&
+          p.CanCreatePantheon(false, f.game, f.world), "skip cost only");
+    // native-major-npc-pantheon-3/action/setup/faith.json
+    p.SetFaithBalance(6400, f.world, f);
+    check(f.world.CanFoundPantheonThisTurn(1) && p.CanCreatePantheon(true, f.game, f.world),
+          "archived NPC eligibility at threshold");
+    f.world.pantheon_player = 0;
+    check(!p.CanCreatePantheon(false, f.game, f.world), "wrong turn even without cost");
+    p.id = 0;
+    // native-small-pantheon-1/action/pantheon-{setup,result}.json
+    p.SetFaithBalance(6400, f.world, f);
+    check(f.game.GetMinimumFaithNextPantheon() == 25 && p.CanCreatePantheon(true, f.game, f.world),
+          "threshold from archived player zero setup");
+    p.SetPantheon(15, f.world);
+    check(f.state.GetActivePantheon(f.world) == 15 && !p.CanCreatePantheon(false, f.game, f.world) &&
+          !p.CanCreatePantheon(true, f.game, f.world), "archived pantheon and repeat rejection");
+    p.SetPantheon(none, f.world);
+    f.game.rules.found_pantheons = false;
+    check(!p.CanCreatePantheon(true, f.game, f.world), "disabled capability");
+    f.game.rules.found_pantheons = true;
+    p.id = f.world.pantheon_player = 5;
+    check(!p.CanCreatePantheon(false, f.game, f.world), "founded religion");
+    p.id = f.world.pantheon_player = 6;
+    check(p.CanCreatePantheon(false, f.game, f.world), "type zero does not block");
+    p.ai.ChoosePantheon();
+    check(p.ai.pantheon_pending && f.state.GetActivePantheon(f.world) == none, "queue AI choice only");
+}
+
+void found_pantheon() {
+    FaithFixture f;
+    auto& game = f.game;
+    auto& p = f.owner;
+    p.id = 0;
+    constexpr std::uint32_t initiation = 2186833651u;
+    std::uint32_t hashes[16]{};
+    hashes[1] = 0x7ff;
+    hashes[2] = 0x800;
+    hashes[15] = initiation;
+    game.beliefs.hashes = hashes;
+    check(game.beliefs.GetTypeIndex(0x7ff) == none && game.beliefs.GetTypeIndex(0x800) == 2 &&
+          game.beliefs.GetTypeIndex(1) == 1 && game.beliefs.GetIndex(initiation) == 15 &&
+          game.beliefs.GetIndex(16) == none && game.beliefs.GetIndex(0x801) == none,
+          "direct indices, unsigned hash threshold and missing definitions");
+    const Id roster[]{0, 1, 2, 3};
+    game.ever_alive_players = roster;
+    PlayerReligion other{1};
+    CityView foreign_view{f.city, other, {4, 2}};
+    CityView owned_view{f.city, p, {5, 2}};
+    CityReligion foreign{&foreign_view}, owned{&owned_view};
+    CityReligion* cities[]{&f.state, &foreign, &owned};
+    game.ever_alive_cities = cities;
+    f.record.current = 0;
+    game.UpdatePlayerCities(1);
+    check(f.record.reports == std::vector<const CityReligion*>{&foreign}, "ordered owner reports");
+    f.record.reports.clear();
+
+    auto& state = f.world.players.at(0);
+    f.world.players.at(2).pantheon = 1;
+    state.faith_q8 = 6400;
+    check(game.IsInSomePantheon(1, f.world) && !game.IsInSomePantheon(none, f.world) &&
+          !game.IsInSomePantheon(15, f.world), "includes cityless former players, excludes none");
+    game.FoundPantheon(p, 1, f.world, f);
+    game.FoundPantheon(p, 9999, f.world, f);
+    PlayerReligion invalid{none};
+    game.FoundPantheon(invalid, initiation, f.world, f);
+    check(f.events.empty() && state.GetFaithBalance() == 6400 && !state.HasCreatedPantheon(),
+          "duplicate belief and invalid inputs do nothing");
+    // native-small-pantheon-1/action streams at byte 35887.
+    f.world.pantheon_player = 0;
+    game.FoundPantheon(p, initiation, f.world, f);
+    check(f.events == "ACFYYHX" && f.before_payment == 6400 && state.GetFaithBalance() == 0 &&
+          state.GetPantheon() == 15 && f.record.reports == f.city_signals &&
+          f.city_signals == std::vector<const CityReligion*>{&f.state, &owned},
+          "archived balance and belief, synthetic ordered propagation");
+    game.FoundPantheon(p, 2, f.world, f);
+    game.FoundPantheon(other, initiation, f.world, f);
+    check(f.events == "ACFYYHX" && state.GetPantheon() == 15 && !f.world.players.at(1).HasCreatedPantheon(),
+          "already founded and already used rejected independently");
+    f.record.reports.clear();
+    f.events.clear();
+    f.city_signals.clear();
+    f.world.pantheon_player = 0;
+    f.owner.id = 3;
+    game.FoundPantheon(p, 2, f.world, f);
+    check(f.world.players.at(3).GetFaithBalance() == -6400 && f.events == "ACFYYHX",
+          "low-level founding does not recheck threshold or rotation");
+}
+
+void tobacco_faith() {
+    // linux-plantation-luxury/native-1/action owner 0 streams. Supply the
+    // single Tobacco yield explicitly across the observed endpoint interval.
+    FaithFixture f;
+    f.owner.id = 0;
+    f.in.is_human = true;
+    f.in.accepts_notifications = true;
+    const FaithCity cities[]{{65536, 0}, {131073, unit}};
+    f.in.cities = cities;
+    f.owner.DoReligion(f.game, f.in, f);
+    const auto& state = f.world.players.at(0);
+    check(f.current == 0 && f.projected == 256 && state.GetFaithBalance() == 256 &&
+          f.owner.GetFaithRateChange() == 0 && state.GetPantheon() == none, "Tobacco interval fields");
+}
+
+void belief_yields() {
+    Fixture f;
+    auto& p = f.owner;
+    PlayerReligion other{9};
+    CityView other_view{f.city, other, {4, 2}};
+    CityView third_view{f.city, other, {5, 2}};
+    CityReligion second{&other_view}, third{&third_view};
+    CityReligion* cities[]{&f.state, &second, &third};
+    f.game.ever_alive_cities = cities;
+    const Id districts[]{1, 3};
+    f.view.district_counts = districts;
+    third_view.district_counts = districts;
+    other_view.has_wonder = third_view.has_wonder = true;
+    f.state.majority = second.majority = 2;
+    f.state.entries = {{2, 2, 200}};
+    second.entries = {{2, 3, 300}};
+    third.majority = 1;
+    third.entries = {{1, 2, 200}, {2, 1, 100}};
+    ReligionStats stats{p, f.game};
+    check(stats.GetNumCitiesFollowingReligion(true) == 2 &&
+          stats.GetNumForeignCitiesFollowingReligion(true) == 1, "world and foreign majorities");
+    check(stats.GetNumFollowers(true, false) == 5 && stats.GetNumFollowers(true, true) == 6 &&
+          stats.GetNumForeignFollowers(true) == 4, "foreign count includes minorities");
+    check(stats.GetNumDistrictsFollowingReligion(1, true) == 3 &&
+          stats.GetNumDistrictsFollowingReligion(2, true) == 0 &&
+          stats.GetNumCitiesFollowingReligionWithWonder(true) == 1, "only majority cities qualify");
+
+    p.id = 8;
+    check(p.GetReligionInMajorityOfCities(f.game) == 2 && stats.GetNumCitiesFollowingReligion(false) == 2 &&
+          !stats.GetNumCitiesFollowingReligion(true) && !stats.GetNumForeignCitiesFollowingReligion(true) &&
+          !stats.GetNumFollowers(true, true) && !stats.GetNumForeignFollowers(true) &&
+          !stats.GetNumDistrictsFollowingReligion(1, true) &&
+          !stats.GetNumCitiesFollowingReligionWithWonder(true), "fallback disabled for founded-only");
+    CityView fourth_view{f.city, p, {6, 2}};
+    CityReligion fourth{&fourth_view};
+    CityReligion* tied[]{&f.state, &fourth};
+    f.game.ever_alive_cities = tied;
+    check(p.GetReligionInMajorityOfCities(f.game) == none, "exactly half of cities insufficient");
+    fourth.majority = f.state.majority = 0;
+    check(p.GetReligionInMajorityOfCities(f.game) == none, "zero excluded from majority");
+    f.state.majority = 2;
+    f.game.ever_alive_cities = cities;
+
+    for (Id kind = 0; kind < 6; ++kind) p.AddBeliefYield(BeliefYieldType(kind), kind, 1, 1, 1);
+    check(p.belief_yields.size() == 6 && p.belief_yields[4].district == 1, "ordered belief append");
+    const Id expected[]{2, 6, 1, 4, 3, 1};
+    for (Id kind = 0; kind < 6; ++kind) {
+        check(p.GetYieldFromBeliefs(kind, f.game) == expected[kind] * unit, "belief dispatch table");
+    }
+    p.AddBeliefYield(BeliefYieldType::cities, 0, -1, 3);
+    p.AddBeliefYield(BeliefYieldType::cities, 0, -1, 3);
+    p.AddBeliefYield(BeliefYieldType::cities, 0, 5, 0);
+    p.AddBeliefYield(BeliefYieldType::cities, 0, 5, -2);
+    p.AddBeliefYield(BeliefYieldType(7), 0, 5, 1);
+    check(p.GetYieldFromBeliefs(0, f.game) == 172, "divide each signed contribution before summing");
+}
+
+void faith_yield() {
+    FaithFixture f;
+    auto& p = f.owner;
+    auto& in = f.in;
+    MajorDiplomacy majors[]{{5, false, false}, {4, false, false}, {6, true, false}, {8, true, false}};
+    in.alive_majors = majors;
+    p.ChangeFaithPerPeacefulReligionFounder(-1);
+    check(p.GetFaithFromPeacefulReligionFounders(f.game, majors) == -1, "nonpositive rate returned raw");
+    p.ChangeFaithPerPeacefulReligionFounder(3);
+    check(p.GetFaithFromPeacefulReligionFounders(f.game, majors) == 2, "self bypasses contact");
+    majors[1].met = true;
+    check(p.GetFaithFromPeacefulReligionFounders(f.game, majors) == 4, "met founder at peace");
+    majors[1].at_war_with_any_major = true;
+    check(p.GetFaithFromPeacefulReligionFounders(f.game, majors) == 2, "war excludes founder");
+
+    f.state.majority = 2;
+    p.AddBeliefYield(BeliefYieldType::cities, 5, 1, 2);
+    p.SetFaithRateChange(-20, f);
+    const FaithCity cities[]{{7, 100}, {2, 200}};
+    in.cities = cities;
+    in.tokens = 37;
+    in.tributaries = 60;
+    in.delegations = 1;
+    in.embassies = 2;
+    in.alliances = 15;
+    in.unused_great_people_points = 1;
+    in.tributaries_percent = 20 * unit;
+    in.great_people_percent = -7 * unit - 128;
+    const auto yield = p.CalculateFaithYield(f.game, in);
+    check(yield.base == 1801 && yield.modifier_percent == 3200 &&
+          p.GetFaithYield(f.game, in) == 2026, "base, combined percentage and truncation");
+    in.in_anarchy = true;
+    const auto zero = p.CalculateFaithYield(f.game, in);
+    check(!zero.base && !zero.modifier_percent && !p.GetFaithYield(f.game, in), "anarchy suppresses all");
+    FaithInputs empty{f.world};
+    empty.great_people_percent = 3200;
+    p.belief_yields.clear();
+    check(p.GetFaithYield(f.game, empty) == -22, "no cities, negative percentage product toward zero");
+}
+
+void faith_purchases() {
+    FaithFixture f;
+    auto& p = f.owner;
+    auto& state = f.world.players.at(p.id);
+    const FaithCity cities[]{{9, 0}, {3, 0}, {8, 0}};
+    const FaithUnit units[]{{0, false}, {1, false}, {-1, true}};
+    const bool buildings[]{false, true, true};
+    f.in.cities = cities;
+    f.in.units = units;
+    f.in.buildings_enabled_by_religion = buildings;
+    state.faith_q8 = 6399;
+    p.CheckNewPurchases(1, f.in, f);
+    check(f.queries.empty() && f.events.empty(), "purchase scan and signal gated together");
+    f.in.accepts_notifications = true;
+    p.CheckNewPurchases(1, f.in, f);
+    check(f.events == "U1U2B1B2S" && f.projected == 6400 && f.current == 6399 &&
+          state.GetFaithBalance() == 6399, "newly affordable definitions in order, one each");
+    check(f.queries == "u19u13Uu29u23Uu28Ub19Bb13b18Bb29B" && !f.last_formation,
+          "eligibility before cost, skip already affordable and expensive quotes");
+    f.events.clear();
+    p.CheckNewPurchases(0, f.in, f);
+    p.CheckNewPurchases(-1, f.in, f);
+    check(f.events == "SS", "equal and lower projected balance still dispatch");
+    f.queries.clear();
+    check(!p.CanAffordUnit(0, 1, 2, f.in, f) && !p.CanAffordBuilding(0, 1, f.in, f) &&
+          !p.CanAffordDistrict(0, 1, f.in, f) && f.queries.empty(), "missing cities never quote");
+    check(!p.CanAffordUnit(8, 1, 2, f.in, f) && f.last_formation == 2 &&
+          !p.CanAffordBuilding(8, 1, f.in, f) && !p.CanAffordDistrict(8, 1, f.in, f),
+          "fraction short and requested formation forwarded");
+    state.faith_q8 = 6400;
+    check(p.CanAffordUnit(8, 1, 1, f.in, f) && p.CanAffordBuilding(8, 1, f.in, f) &&
+          p.CanAffordDistrict(8, 1, f.in, f) && f.queries == "UBDUBD", "exact cost");
+    c6::PlotCoord plot{9, 4};
+    check(!p.CanAffordPlot(8, plot) && plot == c6::PlotCoord{9, 4}, "plot never affordable");
+    state.faith_q8 = -1;
+    f.quote = 0;
+    check(!p.CanAffordDistrict(8, 0, f.in, f), "negative Q8 floors below zero");
+    f.in.units = {};
+    f.in.buildings_enabled_by_religion = {};
+    p.CheckNewPurchases(std::numeric_limits<Q8>::min(), f.in, f);
+    check(f.projected == std::numeric_limits<Q8>::min(), "saturation also applies to scan");
+}
+
+void faith_notifications() {
+    FaithFixture f;
+    f.owner.CheckNotifications(f.game, f);
+    f.game.rules.found_pantheons = false;
+    f.owner.CheckNotifications(f.game, f);
+    f.game.rules.found_religions = false;
+    f.owner.CheckNotifications(f.game, f);
+    f.game.rules.found_pantheons = true;
+    f.owner.CheckNotifications(f.game, f);
+    check(f.events == "PRBRBP", "independent capability gates, no prior eligibility filter");
+}
+
+void turn_spread() {
+    Fixture f;
+    PlayerReligion foreign{9};
+    foreign.spread_distance = 0;
+    f.owner.spread_distance = 1;
+    f.city.population = 1;
+    f.state.entries = {{2, 1, 100}};
+    f.state.majority = 2;
+    CityView near_view{f.city, foreign, {4, 2}};
+    CityView far_view{f.city, foreign, {5, 2}};
+    CityReligion near{&near_view}, far{&far_view};
+    near.entries = far.entries = {{none, 1, 100}};
+    CityReligion* all[]{&f.state, &near, &far};
+    f.game.ever_alive_cities = all;
+    f.game.alive_cities = {};
+    auto& p = f.owner;
+    p.SpreadReligionFromOneCity(2, nullptr, f.game);
+    check(f.record.queries.empty(), "null source");
+    f.record.reverse = -unit;
+    p.SpreadReligionFromOneCity(2, &f.state, f.game);
+    check(!near.turns && !far.turns && near.entries.size() == 1 && f.record.queries == "OBOB",
+          "skip self, zero and negative net pressure");
+    f.record.reverse = 0;
+    p.SpreadReligionFromOneCity(2, &f.state, f.game);
+    check(near.majority == 2 && near.entries.back().pressure == unit &&
+          near.turns == -1 && !far.turns && f.record.responsible == none &&
+          f.record.turns_on_report == 0, "positive pressure applied before explicit invalidation");
+    near.turns = 0;
+    p.SpreadReligionFromOneCity(2, &f.state, f.game);
+    check(near.entries.back().pressure == 2 * unit && near.turns == -1,
+          "target stays dirty when no followers change");
+    near.entries = {{none, 1, 100}};
+    near.majority = none;
+    f.record.queries.clear();
+    foreign.SpreadMyReligion(f.game);
+    check(f.record.queries.empty(), "unfounded player does no work");
+    p.SpreadMyReligion(f.game);
+    check(far.majority == 2 && near.entries.back().pressure == 2 * unit &&
+          f.state.entries[0].pressure == 100 + unit && far.turns == -1,
+          "newly converted foreign cities spread immediately using founder range");
+    f.game.alive_cities = std::span(all).first(2);
+    f.game.UpdateNextReligionForCities();
+    check(!f.state.turns && !near.turns && far.turns == -1, "refresh only living cities");
+    near.majority = 0;
+    p.id = 6;
+    p.SpreadMyReligion(f.game);
+    check(far.entries.back().type == 0, "created type zero still spreads");
+}
+
+void religion_activation() {
+    FaithFixture f;
+    auto& p = f.owner;
+    p.id = 1;
+    auto& state = f.world.players.at(p.id);
+    state.faith_q8 = 6399;
+    const Id order[]{0, 1};
+    f.world.DoTurn(order);
+    check(f.world.pantheon_player == 1, "world selected highest faith");
+    const FaithCity cities[]{{8, 1}};
+    const FaithUnit units[]{{1, false}};
+    f.in.cities = cities;
+    f.in.units = units;
+    f.in.accepts_notifications = true;
+    f.state.SetNextReligionDirty();
+    p.DoReligion(f.game, f.in, f);
+    check(f.events == "U0SCFPRB" && state.GetFaithBalance() == 6400 &&
+          p.ai.pantheon_pending && !state.HasCreatedPantheon() && !f.state.turns,
+          "preview, write, pending choice, unconditional forecast and notifications");
+    f.events.clear();
+    p.ai.pantheon_pending = false;
+    f.in.is_human = true;
+    f.alter_on_signal = true;
+    p.DoReligion(f.game, f.in, f);
+    check(!p.ai.pantheon_pending && state.GetFaithBalance() == 6406 &&
+          f.projected == 6401 && f.events == "SCFPRB",
+          "single yield evaluation, live balance after callback, no human AI");
+    f.world.DoTurn(order);
+    check(f.world.pantheon_player == 0, "world reuses same balance and previous selection");
+    f.in.is_human = false;
+    f.in.accepts_notifications = false;
+    f.in.in_anarchy = true;
+    f.events.clear();
+    p.DoReligion(f.game, f.in, f);
+    check(!p.ai.pantheon_pending && f.events == "PRB", "no rotation eligibility, still checks choices");
+
+    f.world.pantheon_player = p.id;
+    state.pantheon = 15;
+    p.DoReligion(f.game, f.in, f);
+    check(!p.ai.pantheon_pending, "existing pantheon prevents AI request");
+
+    p.id = 5;
+    f.state.majority = 2;
+    f.state.entries = {{2, 3, 300}};
+    CityView other_view{f.city, p, {4, 2}};
+    CityReligion other{&other_view};
+    other.entries = {{none, 3, 3000}};
+    CityReligion* both[]{&f.state, &other};
+    f.game.ever_alive_cities = f.game.alive_cities = both;
+    p.DoReligion(f.game, f.in, f);
+    check(other.entries.back().pressure == unit && other.next == 2 && other.turns == 11,
+          "founder spread precedes refresh even in anarchy");
+}
 
 void lookup_and_state() {
     Fixture f;
@@ -441,6 +914,16 @@ void incoming_and_forecast() {
 int main() {
     try {
         lookup_and_state();
+        faith_state();
+        pantheon_eligibility();
+        found_pantheon();
+        tobacco_faith();
+        belief_yields();
+        faith_yield();
+        faith_purchases();
+        faith_notifications();
+        turn_spread();
+        religion_activation();
         granary_and_population();
         allocation();
         majority_and_conquest();

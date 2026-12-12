@@ -1,11 +1,14 @@
 rva	implementation	test	status	limits
 0x2002a80	c6::religion::CityReligion::GetMajorityReligion	tests/religion.cpp lookup_and_state	implemented	Cached majority
+0x24210c0	c6::religion::PlayerReligion::ChangeFaithPerPeacefulReligionFounder	tests/religion.cpp faith_yield	implemented	Signed whole rate
 0x2428640	c6::religion::CityReligion::SetReligionIgnorePressure	tests/religion.cpp incoming_and_forecast	implemented	Stores flag directly
 0x2428660	c6::religion::CityReligion::ChangePressureModifier	tests/religion.cpp outgoing_pressure	implemented	Signed additive percentage
+0x2767400	c6::religion::GameReligion::GetMinimumFaithNextPantheon	tests/religion.cpp pantheon_eligibility	implemented	Current whole faith threshold
 0x28c2c70	c6::religion::CityReligion::Initialize	tests/religion.cpp lookup_and_state	implemented	Borrowed city view
 0x28c2d50	c6::religion::CityReligion::DoConquest	tests/religion.cpp majority_and_conquest	implemented	Caller supplies new parent and previous majority
 0x28c2da0	c6::religion::CityReligion::RecomputeFollowers	tests/religion.cpp allocation, change_effects	implemented	Synchronous envoy, signal, reporting and diplomacy consumers supplied
 0x28c32f0	c6::religion::CityReligion::ComputeReligiousMajority	tests/religion.cpp majority_and_conquest	implemented	Supplied suzerain and adoption effect
+0x28c3420	c6::religion::CityReligion::GetActivePantheon	tests/religion.cpp pantheon_eligibility	implemented	Reads current owner's world state
 0x28c3440	c6::religion::CityReligion::HasHolySite	tests/religion.cpp outgoing_pressure	implemented	Supplied district and building definition order and presence
 0x28c3530	c6::religion::CityReligion::GetNumFollowers	tests/religion.cpp lookup_and_state, majority_and_conquest, change_effects	implemented	First matching row
 0x28c3590	c6::religion::CityReligion::DoPopulationChange	tests/religion.cpp granary_and_population	implemented	Caller updates population and citizens first
@@ -29,12 +32,47 @@ rva	implementation	test	status	limits
 0x28c4e10	c6::religion::CityReligion::SetMajorityReligion	tests/religion.cpp lookup_and_state	implemented	Preserves previous nonempty majority
 0x28c4e30	c6::religion::CityReligion::SetNextReligionDirty	tests/religion.cpp incoming_and_forecast	implemented	Invalidates both cached fields
 0x28c4e40	c6::religion::CityReligion::RecomputeNextReligion	tests/religion.cpp granary_and_population, incoming_and_forecast	implemented	Supplied religion and city lists
+0x2952330	c6::religion::BeliefDefinitions::GetIndex	tests/religion.cpp found_pantheon	implemented	Uses the active belief definitions
+0x2956d30	c6::religion::BeliefDefinitions::GetTypeIndex	tests/religion.cpp found_pantheon	implemented	Supplied belief hashes in collection order, unsigned index and hash threshold
+0x2a16230	c6::religion::GameReligion::FoundPantheon	tests/religion.cpp found_pantheon	implemented	Shared world state, ordered external signal and report consumers, diagnostic logging omitted
+0x2a16480	c6::religion::GameReligion::IsInSomePantheon	tests/religion.cpp found_pantheon	implemented	Supplied ever-alive player order, including players without cities
+0x2a164f0	c6::religion::GameReligion::UpdatePlayerCities	tests/religion.cpp found_pantheon	implemented	Sends religion report with zero to each owned city, diagnostic logging omitted
 0x2a16d90	c6::religion::GameReligion::GetReligion	tests/religion.cpp lookup_and_state	implemented	First matching row in the supplied game religions
 0x2a16e00	c6::religion::GameReligion::GetReligionCreatedByPlayer	tests/religion.cpp lookup_and_state	implemented	First matching founder in the supplied game religions
+0x2a17330	c6::religion::GameReligion::UpdateNextReligionForCities	tests/religion.cpp turn_spread	implemented	Supplied living players' city order
 0x2a173f0	c6::religion::GameReligion::MarkNearbyCitiesDirty	tests/religion.cpp incoming_and_forecast	implemented	Ordered cities of alive players supplied
+0x2b35630	c6::religion::PlayerReligion::ChangeFaithRateChange	tests/religion.cpp faith_state	implemented	Wrapping signed Q8
+0x2b3d450	c6::religion::PlayerReligion::GetFaithRateChange	tests/religion.cpp faith_state	implemented	Signed Q8 rate
 0x2b5ee20	c6::religion::PlayerReligion::GetReligionTypeCreated	tests/religion.cpp lookup_and_state	implemented	Includes type zero
+0x2b5ee50	c6::religion::PlayerReligion::GetReligionInMajorityOfCities	tests/religion.cpp belief_yields	implemented	Valid definition IDs, strict majority of all owned cities
+0x2b5f430	c6::religion::PlayerReligion::DoReligion	tests/religion.cpp religion_activation, tobacco_faith	implemented	Caller supplies world religion, city and manager inputs, event and notification consumers
+0x2b5f500	c6::religion::PlayerReligion::GetFaithYield	tests/religion.cpp faith_yield, tobacco_faith	implemented	Base plus signed Q8 percentage change
+0x2b5f550	c6::religion::PlayerReligion::CheckNewPurchases	tests/religion.cpp faith_purchases	implemented	Supplied notification acceptance, definitions, eligibility and quote queries, localized strings omitted
+0x2b5fad0	c6::religion::PlayerReligion::ChangeFaithBalance	tests/religion.cpp faith_state	implemented	Saturating signed Q8
+0x2b5fb20	c6::religion::PlayerReligion::CanCreatePantheon	tests/religion.cpp pantheon_eligibility	implemented	Supplied capability and world selection, optional balance check
+0x2b5fbd0	c6::religion::PlayerReligion::SpreadMyReligion	tests/religion.cpp turn_spread	implemented	Live majorities, founder's spread range
+0x2b5fcd0	c6::religion::PlayerReligion::CheckNotifications	tests/religion.cpp faith_notifications	implemented	Capability-gated requests, filtering and delivery external
+0x2b5fe00	c6::religion::PlayerReligion::CalculateFaithYield	tests/religion.cpp faith_yield	implemented	External city, influence, diplomacy and Great People terms, presentation tracking omitted
+0x2b602c0	c6::religion::PlayerReligion::GetYieldFromBeliefs	tests/religion.cpp belief_yields	implemented	Six statistics and per-row Q8 division, zero Q8 divisor raises domain error
+0x2b604b0	c6::religion::PlayerReligion::GetFaithFromPeacefulReligionFounders	tests/religion.cpp faith_yield	implemented	Supplied living majors and diplomacy responses
+0x2b605b0	c6::religion::PlayerReligion::AddBeliefYield	tests/religion.cpp belief_yields	implemented	Ordered append, no coalescing
+0x2b60740	c6::religion::PlayerReligion::SpreadReligionFromOneCity	tests/religion.cpp turn_spread	implemented	Ever-alive targets and supplied directed pressure inputs
 0x2b60910	c6::religion::PlayerReligion::GetAdjacentCityReligiousPressure	tests/religion.cpp incoming_and_forecast	implemented	Supplied founder alliance and trade manager queries
+0x2b60d20	c6::religion::PlayerReligion::SetFaithRateChange	tests/religion.cpp faith_state	implemented	Changed value report only
+0x2b60d80	c6::religion::PlayerReligion::SetFaithBalance	tests/religion.cpp faith_state, pantheon_eligibility	implemented	Changed balance signal before report, subscriber effects supplied
+0x2b60e30	c6::religion::PlayerReligion::CanAffordUnit	tests/religion.cpp faith_purchases	implemented	Supplied owned city and formation-sensitive cost query
+0x2b60eb0	c6::religion::PlayerReligion::CanAffordBuilding	tests/religion.cpp faith_purchases	implemented	Supplied owned city and faith cost
+0x2b60f30	c6::religion::PlayerReligion::CanAffordDistrict	tests/religion.cpp faith_purchases	implemented	Supplied owned city and faith cost
+0x2b60fb0	c6::religion::PlayerReligion::CanAffordPlot	tests/religion.cpp faith_purchases	implemented	Always false, no plot mutation
 0x2b60fc0	c6::religion::PlayerReligion::HasCreatedReligion	tests/religion.cpp lookup_and_state	implemented	Requires a positive founded type
+0x2b61000	c6::religion::PlayerReligion::SetPantheon	tests/religion.cpp pantheon_eligibility	implemented	Stores a resolved belief ID in world state
 0x2b61690	c6::religion::PlayerReligion::GetSpreadModifier	tests/religion.cpp outgoing_pressure	implemented	Supplied technology possession
+0x2b624c0	c6::religion::ReligiousAI::ChoosePantheon	tests/religion.cpp pantheon_eligibility	implemented	Only sets the pending flag, later AI activation external
 0x2b625c0	c6::religion::CityReligion::IsReligionIgnorePressure	tests/religion.cpp incoming_and_forecast	implemented	Reads city flag
+0x2b82780	c6::religion::ReligionStats::GetNumCitiesFollowingReligion	tests/religion.cpp belief_yields	implemented	Ordered cities of ever-alive players
+0x2b829a0	c6::religion::ReligionStats::GetNumFollowers	tests/religion.cpp belief_yields	implemented	Optional minority followers
+0x2b82b40	c6::religion::ReligionStats::GetNumForeignCitiesFollowingReligion	tests/religion.cpp belief_yields	implemented	Foreign owner and matching majority
+0x2b82cd0	c6::religion::ReligionStats::GetNumForeignFollowers	tests/religion.cpp belief_yields	implemented	Includes minority followers
+0x2b82e90	c6::religion::ReligionStats::GetNumDistrictsFollowingReligion	tests/religion.cpp belief_yields	implemented	Supplied district counts for both flags true
+0x2b82ff0	c6::religion::ReligionStats::GetNumCitiesFollowingReligionWithWonder	tests/religion.cpp belief_yields	implemented	Supplied HasAnyWonders results
 0x2be3af0	c6::religion::Rules::AdjustForGameSpeedInverted	tests/religion.cpp outgoing_pressure	implemented	Supplied game speed cost percentage
