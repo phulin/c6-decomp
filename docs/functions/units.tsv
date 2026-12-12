@@ -98,18 +98,18 @@ rva	implementation	test	status	limits
 0x2983ba0	c6::movement::Relations::IsAtWar	tests/movement.cpp CheckPlacementRelations	implemented	Reverse triangular WarTypes array.
 0x2a0b2e0	c6::Processor::SetInitialAIProcessed	tests/turn.cpp test_player_selection	implemented	Caller supplies ordered unit predicates and receives local engine requests.
 0x2a0beb0	c6::Processor::SetAIProcessed	tests/turn.cpp test_player_selection	implemented	Engine request delivered by the host.
-0x2a0bef0	c6::Processor::BeginTurn	tests/turn.cpp test_handoffs	partial	Fixed sequential activation. No diplomacy-dependent simultaneous mode.
-0x2a0bf90	c6::Processor::ActivateNextPlayer	tests/turn.cpp test_handoffs	partial	One sequential phase only.
+0x2a0bef0	c6::Processor::ActivatePlayersAtTurnStart	tests/turn.cpp test_phase_activation	implemented	War predicate supplied by diplomacy host.
+0x2a0bf90	c6::Processor::ActivateNextPlayer	tests/turn.cpp test_phase_activation	implemented	Network priority uses the resolved network flag.
 0x2a0c0c0	c6::Processor::GetPlayersToProcess	tests/turn.cpp test_player_selection	implemented	AI Control supplies out-of-turn work.
 0x2a0c2b0	c6::Processor::GetPlayersToDeactivate	tests/turn.cpp test_deactivation_diplomacy	implemented	Caller supplies AI completion, unit and pending diplomacy queries.
 0x2a0c430	c6::Processor::IsNewTurn	tests/turn.cpp test_handoffs	implemented	-
-0x2a0c460	c6::Processor::BeginTurn	tests/turn.cpp test_handoffs, test_world_dispatch	partial	Single phase, optional WorldTurnManager. Rejects signed turn overflow.
-0x2a0c750	c6::Processor::EndTurn	tests/turn.cpp test_end_broadcast	implemented	Local admission checks enforce one sequential phase. Platform logging excluded.
+0x2a0c460	c6::Processor::BeginTurn	tests/turn.cpp test_handoffs, test_world_dispatch	partial	Optional WorldTurnManager, preloaded phase definitions. Rejects signed turn overflow.
+0x2a0c750	c6::Processor::EndTurn	tests/turn.cpp test_end_broadcast	implemented	Local admission checks require an exhausted phase. Platform logging excluded.
 0x2a0c9d0	c6::Processor::IsTurnProcessing	tests/turn.cpp test_phase_reports	implemented	Round completion bit. Also checked in test_end_broadcast.
-0x2a0c9e0	c6::Processor::BeginTurn	tests/turn.cpp test_handoffs	partial	Phase zero only. No simultaneous player activation.
+0x2a0c9e0	c6::Processor::BeginPhase	tests/turn.cpp test_phase_activation	implemented	Host receives previous segment and current phase.
 0x2a0ca90	c6::Processor::EndPhase	tests/turn.cpp test_phase_reports	implemented	Phase signal and separate report.
-0x2a0cae0	c6::Processor::FinishPhase	tests/turn.cpp test_phase_automation_and_upkeep	partial	Sequential automation in identity order only.
-0x2a0cb70	c6::Processor::Update	tests/turn.cpp test_handoffs	partial	Fixed hotseat roster and one sequential phase. Host supplies AI jobs. No simultaneous activation.
+0x2a0cae0	c6::Processor::DoAutomation	tests/turn.cpp test_phase_progression	implemented	Individual player automation is still partial.
+0x2a0cb70	c6::Processor::Update	tests/turn.cpp test_handoffs	partial	Fixed roster. Host supplies AI jobs and completions. No full network or automation loop.
 0x2a0d4a0	c6::Processor::NeedsUpdate	tests/turn.cpp test_phase_reports	implemented	-
 0x2a0d4b0	c6::Processor::SetNeedsUpdate	tests/turn.cpp test_phase_reports	implemented	-
 0x2a0d4c0	c6::Processor::NeedsTurnAdvance	tests/turn.cpp test_completion_delivery	implemented	-
@@ -135,15 +135,26 @@ rva	implementation	test	status	limits
 0x2a54180	c6::movement::TwoLayer::GetPartialMoveNode	tests/movement.cpp CheckPathPropagation	implemented	Valid plot coordinates.
 0x2a54220	c6::movement::TwoLayer::GeneratePath	tests/movement.cpp CheckGeneratedPaths	implemented	Explicit application thread and core execution state. Excludes diagnostic logging.
 0x2a545e0	c6::movement::TwoLayer::SetData	tests/movement.cpp CheckGeneratedPaths	implemented	Bound formation identity.
-0x2a54860	c6::Processor::BeginTurn	tests/turn.cpp test_handoffs	partial	Initial phase already must be invalid. Tests cannot distinguish the reset from a no-op.
-0x2a54870	c6::Processor::EndTurn	tests/turn.cpp test_rejections_and_direct_end	implemented	Phase reset inlined before world end.
-0x2a54880	c6::Processor::FinishPhase	tests/turn.cpp test_phase_automation_and_upkeep	partial	Only one enabled phase. No definition traversal or World Congress segments.
+0x2a54860	c6::Processor::BeginPhaseTurn	tests/turn.cpp test_phase_definitions	implemented	-
+0x2a54870	c6::Processor::EndPhaseTurn	tests/turn.cpp test_phase_definitions	implemented	-
+0x2a54880	c6::Processor::ActivateNextTurnPhase	tests/turn.cpp test_phase_progression	implemented	Requires ordered phase definitions and resolved segment indices.
+0x2a54f20	c6::Processor::GetTurnPhases	tests/turn.cpp test_phase_definitions	implemented	-
+0x2a54f30	c6::Processor::IsAllowTacticalCommands	tests/turn.cpp test_phase_definitions	implemented	-
+0x2a54f60	c6::Processor::GetCurrentTurnSegment	tests/turn.cpp test_phase_definitions	implemented	-
+0x2a55010	c6::Processor::CalcPhaseTimeLimit	tests/turn.cpp test_phase_definitions	implemented	City and unit counts from manager or host, supplied blocker predicates.
 0x2a55220	c6::Processor::GetCurrentPhase	tests/turn.cpp test_phase_reports	implemented	-
+0x2a55230	c6::Processor::GetCurrentPhaseDefinition	tests/turn.cpp test_phase_definitions	implemented	-
+0x2a55260	c6::Processor::IsAllowStrategicCommands	tests/turn.cpp test_phase_definitions	implemented	-
+0x2a55290	c6::Processor::IsAllowTurnUnready	tests/turn.cpp test_phase_definitions	implemented	-
+0x2a552c0	c6::Processor::HasDynamicTurnPhases	tests/turn.cpp test_phase_definitions	implemented	-
+0x2a55320	c6::Processor::GetPhaseTurnMode	tests/turn.cpp test_phase_definitions	implemented	-
+0x2a55370	c6::Processor::GetPhaseTimeLimit	tests/turn.cpp test_phase_progression	implemented	-
 0x2a5b570	c6::PlayerCities::RemoveUnassignedProductionOverflow	tests/turn.cpp test_completion_delivery	implemented	Queues resolved in owner iteration order.
 0x2a5b640	c6::PlayerCities::DoSetTurnComplete	tests/turn.cpp test_completion_delivery	implemented	-
 0x2aa4bb0	c6::movement::Placement::IsAtWarWith	tests/movement.cpp CheckPlacementRelations	implemented	Requires resolved target player availability and alive state.
 0x2aa8730	c6::movement::Placement::HasOpenBordersFrom	tests/movement.cpp CheckPlacementRelations	implemented	Signed directed counts with alliance fallbacks.
 0x2ab1010	c6::movement::PlacementPlayer::IsBlockedEntry	tests/movement.cpp CheckPlacementRelations	implemented	Requires initialized unit type slots.
+0x2b316a0	c6::PlayerTurn::IsSimultaneousTurns	tests/turn.cpp test_phase_activation	implemented	-
 0x2b316e0	c6::PlayerTurn::IsTurnActiveComplete	tests/turn.cpp test_player_predicates	implemented	-
 0x2b5a8c0	c6::Processor::BeginTurn	tests/turn.cpp test_handoffs	implemented	Fixed valid roster and injected player upkeep.
 0x2b5aa00	c6::Processor::EndPlayerTurns	tests/turn.cpp test_end_broadcast	implemented	Host supplies timer readings and broadcast transport.
@@ -161,9 +172,11 @@ rva	implementation	test	status	limits
 0x2b5bbf0	c6::PlayerTurn::NeedsTurnActivate	tests/turn.cpp test_player_predicates	implemented	-
 0x2b5bc30	c6::PlayerTurn::NeedsTurnActivateUpdate	tests/turn.cpp test_player_predicates	implemented	-
 0x2b5bc70	c6::PlayerTurn::IsTurnActiveAndUpdated	tests/turn.cpp test_player_predicates	implemented	-
+0x2b5bcb0	c6::PlayerTurn::NeedsSimultaneousActivate	tests/turn.cpp test_phase_activation	implemented	-
 0x2b5bd10	c6::PlayerTurn::GetPhaseUpdateCount	tests/turn.cpp test_activation_events	implemented	-
 0x2b5bd30	c6::PlayerTurn::GetTurnUpdateCount	tests/turn.cpp test_activation_events	implemented	-
 0x2b5bd50	c6::PlayerTurn::GetAITurnUpdateCount	tests/turn.cpp test_activation_events	implemented	-
+0x2b5be80	c6::Processor::SetSimultaneousTurns	tests/turn.cpp test_phase_activation	implemented	Host receives notification hash. Localization excluded.
 0x2b5c230	c6::PlayerTurn::HasProcessedAutomation	tests/turn.cpp test_activation_events	implemented	-
 0x2b5c720	c6::Processor::UpdatePlayer	tests/turn.cpp test_activation_events	implemented	External AI and blocking state. Performance logging omitted.
 0x2b5c890	c6::Processor::AnyNeedTurnActivate	tests/turn.cpp test_phase_reports	implemented	Scans the living roster.

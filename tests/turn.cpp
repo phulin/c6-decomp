@@ -1796,6 +1796,160 @@ void test_phase_automation_and_upkeep() {
           "new turn must immediately process an initial NPC");
 }
 
+struct PhaseFixture final : Fixture {
+    std::vector<std::pair<unsigned, Id>> begun;
+    std::vector<Id> ended, wars;
+    std::vector<std::pair<Id, unsigned>> notices;
+    std::vector<unsigned> blockers;
+    PhaseFixture() {
+        state.players[62] = state.players[63] = {};
+        state.hotseat = false;
+    }
+    void BeginPhase(unsigned previous, Id phase) override {
+        check(state.phase == phase && !state.active_count && !state.players[0].phase_updates,
+              "begin signal after counters and before activations");
+        begun.emplace_back(previous, phase);
+    }
+    void EndPhase(Id phase) override {
+        check(state.last_valid_phase == state.GetCurrentTurnSegment(), "old segment before end");
+        ended.push_back(phase);
+    }
+    void EndPlayerTurn(Id) override {}
+    void DoTurnActivate(Id id, bool first) override {
+        check(first == (state.players[id].turn_updates == 0), "repeat phase activation");
+        trace.push_back("activate " + std::to_string(id));
+    }
+    bool IsAtWarWithHumans(Id id) override {
+        wars.push_back(id);
+        return id == 1;
+    }
+    void TurnModeNotification(Id id, unsigned type) override {
+        notices.emplace_back(id, type);
+    }
+    unsigned PhaseCityCount(Id id) override { return id ? 1 : 4; }
+    unsigned PhaseUnitCount(Id id) override { return id ? 7 : 2; }
+    bool HasPhaseBlocker(Id id, unsigned type) override {
+        blockers.push_back(type);
+        return type == (id ? 0xa0064eea : 0x86bfebd1);
+    }
+};
+
+void test_phase_definitions() {
+    using namespace c6;
+    PhaseFixture f;
+    auto& s = f.state;
+    s.phase = 3;
+    s.BeginPhaseTurn();
+    check(!s.GetCurrentPhaseDefinition() && s.GetCurrentTurnSegment() == 0xffffffffu &&
+          s.GetPhaseTurnMode() == TurnPhase::sequential && !s.CalcPhaseTimeLimit(f) &&
+          s.IsAllowStrategicCommands(1) && s.IsAllowTacticalCommands(1) && s.IsAllowTurnUnready(1),
+          "unset phase defaults");
+    s.phase = 0;
+    check(&s.GetTurnPhases() == &s.phases && s.GetCurrentPhaseDefinition() == &s.phases[0] &&
+          s.GetCurrentTurnSegment() == TurnSegment::single_player && !s.HasDynamicTurnPhases(),
+          "current segment definition");
+    s.players[2] = npc;
+    s.players[2].major = true;
+    s.players[3] = human;
+    s.players[3].major = false;
+    check(s.CalcPhaseTimeLimit(f) == 30 + 40 + 35 + 30 &&
+          f.blockers == std::vector<unsigned>{0xa0064eea, 0x57bcfe42, 0x86bfebd1, 0xa0064eea},
+          "independent maxima and one blocker allowance");
+    s.phases[0].segment = TurnSegment{9, false, false, false, -10, 1, 2};
+    f.blockers.clear();
+    check(!s.IsAllowStrategicCommands(1) && !s.IsAllowTacticalCommands(1) &&
+          !s.IsAllowTurnUnready(1) && s.CalcPhaseTimeLimit(f) == 8 && f.blockers.empty(),
+          "phase permissions and no strategic allowance");
+    s.phases[0].segment.reset();
+    check(s.GetCurrentTurnSegment() == 0xffffffffu && !s.CalcPhaseTimeLimit(f) &&
+          s.IsAllowStrategicCommands(0) && s.IsAllowTacticalCommands(0) && s.IsAllowTurnUnready(0),
+          "unresolved segment defaults");
+    s.EndPhaseTurn();
+    check(s.phase == -1, "round end reset");
+}
+
+void test_phase_activation() {
+    using namespace c6;
+    PhaseFixture f;
+    auto& s = f.state;
+    s.phases[0].mode = TurnPhase::dynamic;
+    s.players[0].needs_activation = s.players[1].needs_activation = true;
+    s.alive_order = {1, 0};
+    s.ActivatePlayersAtTurnStart(f);
+    check(s.HasDynamicTurnPhases() && f.wars == std::vector<Id>{1, 0} &&
+          s.players[0].IsSimultaneousTurns(s.GetPhaseTurnMode()) &&
+          !s.players[1].IsSimultaneousTurns(s.GetPhaseTurnMode()) &&
+          !npc.IsSimultaneousTurns(TurnPhase::simultaneous) &&
+          s.players[0].active && s.players[1].active && s.active_count == 2,
+          "dynamic mode activates peaceful humans and one sequential player");
+    s.SetSimultaneousTurns(0, true, f);
+    s.SetSimultaneousTurns(0, false, f);
+    check(f.notices == std::vector<std::pair<Id, unsigned>>{{0, 0x2f25b411}, {0, 0x798f27ff}},
+          "notify on dynamic transition only");
+    PhaseFixture g;
+    auto& t = g.state;
+    t.phase = 0;
+    t.phases[0].mode = TurnPhase::simultaneous;
+    std::swap(t.turn_order[0], t.turn_order[1]);
+    t.players[1].needs_activation = true;
+    check(t.players[1].NeedsSimultaneousActivate(true) &&
+          !t.players[1].NeedsSimultaneousActivate(false) && !t.players[0].NeedsSimultaneousActivate(true),
+          "simultaneous activation requires both predicates");
+    t.BeginPhase(29, g);
+    check(g.begun.front().first == 29 && g.reports[0].player == 1 && g.reports[1].player == 0 &&
+          !t.players[1].NeedsSimultaneousActivate(true), "begin phase activation order");
+    PhaseFixture n;
+    n.state.network_multiplayer = true;
+    n.state.players[62] = npc;
+    n.state.players[0].needs_activation = n.state.players[62].needs_activation = true;
+    check(!n.state.ActivateNextPlayer(n) && n.state.ActivePlayer() == 62 && n.state.phase == -1,
+          "network nonhuman priority precedes phase traversal");
+}
+
+void test_phase_progression() {
+    using namespace c6;
+    PhaseFixture f;
+    auto& s = f.state;
+    constexpr auto regular = world::Congress::regular, special = world::Congress::special;
+    s.phases.push_back({TurnPhase::simultaneous, special, TurnSegment{special}});
+    s.phases.push_back({TurnPhase::simultaneous, regular, TurnSegment{regular, false, false, false, 60, 0, 0}});
+    s.segments.indices[special] = 1;
+    s.segments.indices[regular] = 2;
+    s.segments.disabled = {false, true, false};
+    s.Update(f);
+    check(s.GetPhaseTimeLimit() == 135 && f.begun.front().first == 0xffffffffu,
+          "phase limit set at round start");
+    s.Update(f);
+    f.complete(0);
+    f.complete(1);
+    check(s.phase == 2 && s.active_count == 2 && s.GetPhaseTimeLimit() == 60 &&
+          s.last_valid_phase == TurnSegment::single_player && f.begun.back().first == s.last_valid_phase &&
+          f.ended == std::vector<Id>{0}, "skip disabled segment and begin both human turns");
+    // The completing sender is active again, so the message has already run its second update.
+    check(s.players[0].phase_updates == 1 && s.players[1].phase_updates == 1,
+          "update both humans in a single pass");
+    f.complete(1);
+    check(s.ActivePlayer() == 0, "remaining simultaneous player stays active");
+    f.complete(0);
+    check(s.IsNewTurn() && s.last_valid_phase == regular && f.ended == std::vector<Id>{0, 2} &&
+          s.phase == -1, "last phase exhausted and round ended");
+    PhaseFixture g;
+    auto& t = g.state;
+    bool changed = false;
+    check(t.ActivateNextTurnPhase(changed, g) && changed && t.phase == 0, "initial traversal");
+    g.unready = 0;
+    check(t.ActivateNextTurnPhase(changed, g) && !changed && t.players[0].active &&
+          g.ended.empty(), "tactical automation retains phase");
+    t.players[0].active = false;
+    t.active_count = 0;
+    t.players[0].automation_processed = true;
+    t.players[1].turn_complete = true;
+    t.DoAutomation(g);
+    check(t.players[1].automation_processed, "automation advances past processed slot");
+    check(!t.ActivateNextTurnPhase(changed, g) && changed && t.phase == 0,
+          "exhaustion retains phase until end turn");
+}
+
 void test_phase_reports() {
     using enum c6::RoundReport::Type;
     struct PhaseHost final : Fixture {
@@ -2054,6 +2208,9 @@ int main(int argc, char** argv) {
         test_deactivation_diplomacy();
         test_unready_and_npc_done();
         test_phase_automation_and_upkeep();
+        test_phase_definitions();
+        test_phase_activation();
+        test_phase_progression();
         test_phase_reports();
         test_end_broadcast();
         test_autoplay_end();

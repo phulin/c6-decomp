@@ -153,11 +153,11 @@ void test_processor() {
                !p.automation_processed && !p.turn_complete && !p.game_turn_complete &&
                !p.phase_updates && !p.turn_updates && !p.ai_updates, "activation flags");
     }
-    t.phase = g.last_valid_phase = g.phase_time_limit = 9;
-    g.disabled_segments = {true, false, true};
+    t.phase = t.last_valid_phase = t.phase_time_limit = 9;
+    t.segments.disabled = {true, false, true};
     g.InitializePhaseProcessor();
-    expect(t.phase == -1 && g.last_valid_phase == -1 && !g.phase_time_limit &&
-           g.disabled_segments == std::vector<bool>(3, false) && f.calls == Calls{{turn_phase_data}},
+    expect(t.phase == -1 && t.last_valid_phase == 0xffffffffu && !t.phase_time_limit &&
+           t.segments.disabled == std::vector<bool>(3, false) && f.calls == Calls{{turn_phase_data}},
            "phase data reset");
     t.autoplay = {true, true, true, true, 8};
     g.autoplay_resume_as = 2;

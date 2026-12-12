@@ -155,9 +155,9 @@ void Initializer::InitializePlayerProcessor() {
 // Linux XP2 RVA 0x2a54810
 void Initializer::InitializePhaseProcessor() {
     processor.phase = -1;
-    phase_time_limit = 0;
-    std::fill(disabled_segments.begin(), disabled_segments.end(), false);
-    last_valid_phase = -1;
+    processor.phase_time_limit = 0;
+    std::fill(processor.segments.disabled.begin(), processor.segments.disabled.end(), false);
+    processor.last_valid_phase = -1;
     effects.Run(Step::turn_phase_data);
 }
 

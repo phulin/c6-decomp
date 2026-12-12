@@ -7,6 +7,7 @@
 #include "c6/production.hpp"
 
 #include <algorithm>
+#include <bit>
 #include <iterator>
 #include <limits>
 #include <stdexcept>
@@ -1092,25 +1093,195 @@ void Processor::SetTurnActive(std::int32_t id, bool active, TurnEffects& effects
     effects.ReportTurn({type, id});
 }
 
-// Partial. Sequential scan only. The scheduler handles phase transitions separately.
-// Linux XP2 RVA 0x2a0bf90
-void Processor::ActivateNextPlayer(TurnEffects& effects) {
+// Linux XP2 RVA 0x2a54860
+void Processor::BeginPhaseTurn() noexcept {
+    phase = -1;
+}
+
+// Linux XP2 RVA 0x2a54870
+void Processor::EndPhaseTurn() noexcept {
+    phase = -1;
+}
+
+// Linux XP2 RVA 0x2a54f20
+const std::vector<TurnPhase>& Processor::GetTurnPhases() const noexcept {
+    return phases;
+}
+
+// Linux XP2 RVA 0x2a55230
+const TurnPhase* Processor::GetCurrentPhaseDefinition() const {
+    return phase == -1 ? nullptr : &phases.at(phase);
+}
+
+// Linux XP2 RVA 0x2a54f60
+std::uint32_t Processor::GetCurrentTurnSegment() const {
+    const auto* def = GetCurrentPhaseDefinition();
+    return def && def->segment ? def->segment->hash : 0xffffffffu;
+}
+
+// Linux XP2 RVA 0x2a55320
+std::uint32_t Processor::GetPhaseTurnMode() const {
+    const auto* def = GetCurrentPhaseDefinition();
+    return def ? def->mode : TurnPhase::sequential;
+}
+
+// Linux XP2 RVA 0x2a552c0
+bool Processor::HasDynamicTurnPhases() const {
+    return std::ranges::any_of(phases, [](const auto& def) { return def.mode == TurnPhase::dynamic; });
+}
+
+// Linux XP2 RVA 0x2a54f30
+bool Processor::IsAllowTacticalCommands(std::int32_t) const {
+    const auto* def = GetCurrentPhaseDefinition();
+    return !def || !def->segment || def->segment->tactical;
+}
+
+// Linux XP2 RVA 0x2a55260
+bool Processor::IsAllowStrategicCommands(std::int32_t) const {
+    const auto* def = GetCurrentPhaseDefinition();
+    return !def || !def->segment || def->segment->strategic;
+}
+
+// Linux XP2 RVA 0x2a55290
+bool Processor::IsAllowTurnUnready(std::int32_t) const {
+    const auto* def = GetCurrentPhaseDefinition();
+    return !def || !def->segment || def->segment->unready;
+}
+
+// Linux XP2 RVA 0x2a55370
+std::int32_t Processor::GetPhaseTimeLimit() const noexcept {
+    return phase_time_limit;
+}
+
+std::vector<std::int32_t> Processor::LivingPlayers() const {
+    if (!alive_order.empty()) return alive_order;
+    std::vector<std::int32_t> alive;
+    for (std::int32_t id = 0; id < std::ssize(players); ++id) {
+        if (players[id].alive) alive.push_back(id);
+    }
+    return alive;
+}
+
+// Linux XP2 RVA 0x2a55010
+std::int32_t Processor::CalcPhaseTimeLimit(TurnEffects& effects) const {
+    const auto* def = GetCurrentPhaseDefinition();
+    if (!def || !def->segment) return 0;
+    const auto& seg = *def->segment;
+    std::uint32_t cities = 0, units = 0, extra = 0;
+    for (auto id : LivingPlayers()) {
+        const auto& p = players.at(id);
+        if (!p.major || !p.human) continue;
+        cities = std::max(cities, effects.PhaseCityCount(id));
+        units = std::max(units, effects.PhaseUnitCount(id));
+        if (IsAllowStrategicCommands(id) &&
+            (effects.HasPhaseBlocker(id, 0xa0064eea) || effects.HasPhaseBlocker(id, 0x57bcfe42) ||
+             effects.HasPhaseBlocker(id, 0x86bfebd1))) extra = 30;
+    }
+    return std::bit_cast<std::int32_t>(extra + seg.base + seg.per_city * cities + seg.per_unit * units);
+}
+
+// Linux XP2 RVA 0x2b316a0
+bool PlayerTurn::IsSimultaneousTurns(std::uint32_t mode) const noexcept {
+    return human && (mode == TurnPhase::dynamic ? simultaneous : mode == TurnPhase::simultaneous);
+}
+
+// Linux XP2 RVA 0x2b5bcb0
+bool PlayerTurn::NeedsSimultaneousActivate(bool simultaneous_turns) const noexcept {
+    return NeedsTurnActivate() && simultaneous_turns;
+}
+
+// Linux XP2 RVA 0x2b5be80
+void Processor::SetSimultaneousTurns(std::int32_t id, bool value, TurnEffects& effects) {
+    auto& p = players.at(id);
+    if (p.simultaneous == value) return;
+    p.simultaneous = value;
+    if (HasDynamicTurnPhases()) effects.TurnModeNotification(id, value ? 0x2f25b411 : 0x798f27ff);
+}
+
+// Linux XP2 RVA 0x2a0bef0
+void Processor::ActivatePlayersAtTurnStart(TurnEffects& effects) {
+    for (auto id : LivingPlayers()) {
+        SetSimultaneousTurns(id, !players.at(id).human || !effects.IsAtWarWithHumans(id), effects);
+    }
+    ActivateNextPlayer(effects);
+}
+
+// Linux XP2 RVA 0x2a0c9e0
+void Processor::BeginPhase(std::uint32_t previous, TurnEffects& effects) {
+    BeginPlayerPhase(effects);
+    effects.BeginPhase(previous, GetCurrentPhase());
     for (auto id : turn_order) {
-        const auto& player = players.at(id);
-        if (player.valid && player.NeedsSequentialActivate(/*simultaneous_turns=*/false)) {
+        const auto& p = players.at(id);
+        if (p.valid && p.NeedsSimultaneousActivate(p.IsSimultaneousTurns(GetPhaseTurnMode()))) {
             SetTurnActive(id, true, effects);
-            return;
         }
     }
 }
 
-// Partial. Sequential hotseat with one enabled phase.
+// Linux XP2 RVA 0x2a0cae0
+void Processor::DoAutomation(TurnEffects& effects) {
+    for (auto id : turn_order) {
+        const auto& p = players.at(id);
+        if (!p.valid) continue;
+        DoAutomation(id, effects);
+        if (!p.IsSimultaneousTurns(GetPhaseTurnMode()) && (p.active || !p.HasProcessedAutomation())) break;
+    }
+}
+
+// Linux XP2 RVA 0x2a54880
+bool Processor::ActivateNextTurnPhase(bool& changed, TurnEffects& effects) {
+    if (phase != -1 && IsAllowTacticalCommands(-1)) {
+        DoAutomation(effects);
+        if (active_count) {
+            changed = false;
+            return true;
+        }
+    }
+    if (phase != -1) {
+        last_valid_phase = GetCurrentTurnSegment();
+        EndPhase(effects);
+    }
+    changed = true;
+    for (auto next = phase + 1; next < std::ssize(phases); ++next) {
+        const auto type = phases[next].segment_type;
+        const auto& flags = effects.world && effects.world->congress.segments.indices.contains(type)
+                                ? effects.world->congress.segments : segments;
+        if (flags.IsTurnSegmentDisabled(type)) continue;
+        phase = next;
+        phase_time_limit = CalcPhaseTimeLimit(effects);
+        BeginPhase(last_valid_phase, effects);
+        return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2a0bf90
+bool Processor::ActivateNextPlayer(TurnEffects& effects) {
+    auto activate = [&](bool nonhuman_only) {
+        for (auto id : turn_order) {
+            const auto& p = players.at(id);
+            if (p.valid && p.NeedsSequentialActivate(p.IsSimultaneousTurns(GetPhaseTurnMode())) &&
+                !(nonhuman_only && p.human)) {
+                SetTurnActive(id, true, effects);
+                return true;
+            }
+        }
+        return false;
+    };
+    if (network_multiplayer && activate(true)) return false;
+    bool changed = false;
+    if ((phase == -1 || !AnyNeedTurnActivate()) && !ActivateNextTurnPhase(changed, effects)) return false;
+    activate(false);
+    return changed;
+}
+
+// Partial. Player and world work depend on manager bindings.
 // Linux XP2 RVA 0x2a0c460
 void Processor::BeginTurn(TurnEffects& effects) {
     BeginTurn(effects, false);
 }
 
-// Partial. Sequential hotseat with one enabled phase.
+// Partial. Player and world work depend on manager bindings.
 // Linux XP2 RVA 0x2a0c460
 void Processor::BeginTurn(TurnEffects& effects, bool from_update) {
     ValidateRoster();
@@ -1124,6 +1295,7 @@ void Processor::BeginTurn(TurnEffects& effects, bool from_update) {
     if (from_update) {
         SetNeedsUpdate(false);
     }
+    active_count = 0;
     human_first_activated = false;
     for (std::int32_t id = 0; id < std::ssize(players); ++id) {
         auto& player = players[id];
@@ -1147,7 +1319,7 @@ void Processor::BeginTurn(TurnEffects& effects, bool from_update) {
         }
     }
 
-    phase = -1;
+    BeginPhaseTurn();
     if (advance_turn) {
         ++turn;
     }
@@ -1156,10 +1328,7 @@ void Processor::BeginTurn(TurnEffects& effects, bool from_update) {
     }
     effects.ReportRound({RoundReport::Type::begin_turn, turn});
     effects.BeginWorldTurn(turn);
-    phase = 0;
-    BeginPlayerPhase(effects);
-    effects.BeginPhase(phase);
-    ActivateNextPlayer(effects);
+    ActivatePlayersAtTurnStart(effects);
     turn_complete = false;
     advance_turn = false;
     new_game = false;
@@ -1217,14 +1386,14 @@ void Processor::EndPlayerTurns(TurnEffects& effects) {
 // Linux XP2 RVA 0x2a0c750
 void Processor::EndTurn(TurnEffects& effects) {
     ValidateRoster();
-    if (phase != 0 || IsNewTurn() || ActivePlayer() != -1 || AnyNeedTurnActivate()) {
+    if (phase < 0 || phase >= std::ssize(phases) || IsNewTurn() || active_count || AnyNeedTurnActivate()) {
         throw std::invalid_argument("cannot end turn with outstanding player activations");
     }
 
     advance_turn = true;
     turn_complete = true;
     EndPlayerTurns(effects);
-    phase = -1;
+    EndPhaseTurn();
     effects.ReportRound({RoundReport::Type::end_turn, turn});
     effects.EndWorldTurn(turn);
     autoplay.EndTurn(effects);
@@ -1309,27 +1478,6 @@ void Processor::DeactivatePlayer(std::int32_t id, TurnEffects& effects) {
     }
 }
 
-// Partial. Sequential tactical phase only.
-// Linux XP2 RVA 0x2a0cae0
-void Processor::FinishPhase(TurnEffects& effects) {
-    // The sequential tactical phase gives unfinished automation another pass.
-    for (std::int32_t id = 0; id < std::ssize(players); ++id) {
-        const auto& player = players[id];
-        if (!player.valid) {
-            continue;
-        }
-        DoAutomation(id, effects);
-        if (player.active) {
-            return;
-        }
-        if (!player.automation_processed) {
-            break;
-        }
-    }
-    EndPhase(effects);
-    EndTurn(effects);
-}
-
 // Linux XP2 RVA 0x2a0beb0
 void Processor::SetAIProcessed(TurnEffects& effects) {
     const auto current = turn;
@@ -1353,14 +1501,7 @@ void Processor::SetInitialAIProcessed(std::int32_t id, TurnEffects& effects) {
 
 // Linux XP2 RVA 0x2a0c0c0
 std::vector<std::int32_t> Processor::GetPlayersToProcess(TurnEffects& effects) {
-    // Standalone rosters without a player manager allocate in slot order.
-    std::vector<std::int32_t> fallback;
-    if (alive_order.empty()) {
-        for (std::int32_t id = 0; id < std::ssize(players); ++id) {
-            if (players[id].alive) fallback.push_back(id);
-        }
-    }
-    const auto& alive = alive_order.empty() ? fallback : alive_order;
+    const auto alive = LivingPlayers();
     for (auto id : alive) {
         const auto& p = players.at(id);
         if (p.active && !p.human) return {id};
@@ -1411,7 +1552,7 @@ std::vector<std::int32_t> Processor::GetPlayersToDeactivate(TurnEffects& effects
     return selected;
 }
 
-// Partial. One sequential phase, with AI work supplied by TurnEffects.
+// Partial. The host supplies AI jobs and completion messages.
 // Linux XP2 RVA 0x2a0cb70
 void Processor::Update(TurnEffects& effects) {
     if (IsNewTurn()) {
@@ -1422,8 +1563,9 @@ void Processor::Update(TurnEffects& effects) {
             })) return;
     } else {
         ValidateRoster();
-        if (phase != 0 || ActivePlayer() == -1) {
-            throw std::invalid_argument("expected one active player in the sequential phase");
+        if ((phase < 0 && !network_multiplayer) || phase >= std::ssize(phases) ||
+            !active_count || active_count != std::ranges::count(players, true, &PlayerTurn::active)) {
+            throw std::invalid_argument("inconsistent active roster or turn phase");
         }
         SetNeedsUpdate(false);
     }
@@ -1435,13 +1577,18 @@ void Processor::Update(TurnEffects& effects) {
             UpdatePlayer(id, effects);
         }
         for (auto id : GetPlayersToDeactivate(effects)) DeactivatePlayer(id, effects);
-        if (ActivePlayer() == -1) {
-            ActivateNextPlayer(effects);
-            if (ActivePlayer() == -1) FinishPhase(effects);
+        if (!active_count) {
+            const bool changed = ActivateNextPlayer(effects);
+            if (!active_count && !changed) EndTurn(effects);
             return;
         }
         effects.WaitForJobs();
-        if (human || (!any_multiplayer && pending_diplomacy(effects, ActivePlayer(), true))) return;
+        if (human) return;
+        if (!any_multiplayer) {
+            for (auto id : LivingPlayers()) {
+                if (players.at(id).active && pending_diplomacy(effects, id, true)) return;
+            }
+        }
     }
 }
 
@@ -1550,8 +1697,8 @@ void Processor::ExecutePlayerTurnComplete(std::int32_t id, std::uint32_t reason,
         throw std::invalid_argument("player turn already complete");
     }
     ValidateRoster();
-    if (ActivePlayer() != id || phase != 0 || IsNewTurn()) {
-        throw std::invalid_argument("only active sequential turn requests are supported");
+    if (!player.active || (phase < 0 && !network_multiplayer) || phase >= std::ssize(phases) || IsNewTurn()) {
+        throw std::invalid_argument("turn request outside an activation");
     }
     PlayerTurnComplete{id, reason}.Execute(*this, paused, effects);
 }

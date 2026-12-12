@@ -175,8 +175,6 @@ struct Initializer {
     std::uint32_t game_state_locks = 0;
     Id max_turns = 0;
     Id processing_automation = -1, autoplay_resume_as = -1;
-    Id phase_time_limit = 0, last_valid_phase = -1;
-    std::vector<bool> disabled_segments{};
     bool manager_initialized = false;
     Id local_observer = -1;
     std::array<Player, 64> players{};

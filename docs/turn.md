@@ -1,7 +1,7 @@
-# Sequential hotseat turn handoff
+# Turn processing and phases
 
 The C++ `Processor` models the scheduler for a fixed roster with at least one living
-major civilization and one sequential tactical phase. The fixture begins on turn 1 with humans 0 and 1
+major civilization. The sequential hotseat fixture begins on turn 1 with humans 0 and 1
 and nonhumans 62 and 63. The human who just finished remains the local player
 through NPC activations. A new human activation becomes decision-ready on a
 subsequent update.
@@ -54,10 +54,27 @@ The following rules come from its instructions and symbol relocations.
 | `0x2a0c460`, `0x2b5a8c0`, `0x2a54860`, `0x2d77fa0`, `0x2a0c9e0`, `0x2b5ab10` | Begin players in slot order before incrementing the signed turn number if advancing. The virtual world call resolves to Game Instance DoBeginTurn. Begin the enabled phase, reset phase counters and activate the first player before clearing round flags. |
 
 The base gameplay data in `turnphases.xml` describes the sequential phase.
-`expansion2_turnphases.xml` adds World Congress segments. This path assumes
-those additional segments are disabled. Network, simultaneous and dynamic
-activation, turn expiration timers, autoplay state application, player
-revival and the execution of asynchronous jobs are outside scope. The API rejects unsupported
+`expansion2_turnphases.xml` adds World Congress segments. Supply filtered definitions in native
+order. The default is TURNSEG_SINGLEPLAYER. Phase traversal reads live
+Congress flags when bound and falls back to the processor's segment map.
+The current index stays on the old phase when the definitions run out.
+Begin and end of the round reset only the current index. The last valid
+segment hash survives for the next begin signal.
+
+At `0x2a55010` the phase time limit uses independent maxima for city and
+unit counts across living human majors. A strategic blocker from the
+three queried types adds 30 once. Missing segment data allows all commands
+and yields a zero time limit. Supply notification predicates in TurnEffects.
+Timer expiration, autoplay state application, player revival and asynchronous
+job execution are outside scope.
+
+At `0x2a0bef0` each human at war with other humans loses simultaneous
+eligibility in dynamic mode. Each phase begins with simultaneous activations
+in turn order, followed by at most one eligible sequential player. Network
+mode prioritizes sequential NPCs before phase selection. Use the active bits
+or count with simultaneous turns. The single-player convenience query
+`ActivePlayer` rejects multiple active slots. Multi-phase, dynamic and
+network-priority cases have synthetic tests only. The API rejects unsupported
 rosters, inactive senders and signed turn overflow. These are local checks.
 Stock ignores some invalid messages and has no equivalent active-sender guard
 in the inspected message handler.
@@ -120,8 +137,7 @@ and treats an invalid index as disabled. Provide the game-speed-adjusted
 session interval, discussion predicate, per-player favor rates and balance
 change callback. `0x2c4a830` uses the arithmetic right shift in
 `FixedPointT<8>::AsInt` at `0x1fccdb0`, including for negative fractions.
-The sequential processor still assumes no active Congress phase. Use the
-world manager directly to study session selection outside that subset.
+The phase processor consumes the disabled bits after this pass.
 
 ### Event draws
 
@@ -188,7 +204,7 @@ flag. Ordinary deactivation runs the manager and sends `0x6c4dc5c4`.
 count and automation flag before choosing local or remote reporting.
 Initialize the count consistently when constructing an already active roster.
 In hotseat, local player selection precedes the report. Disabling hotseat
-leaves local selection external. The scheduler still assumes a sequential phase.
+leaves local selection external.
 
 `UpdatePlayer` at `0x2b5c720` calls AI control alone when the player is
 inactive. This entry point supports explicit calls outside the active-player

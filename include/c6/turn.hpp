@@ -21,6 +21,7 @@ struct PlayerTurn {
     bool alive = false;
     bool human = false;
     bool major = false;
+    bool simultaneous = false;
 
     bool active = false;
     bool needs_activation = false;
@@ -35,6 +36,8 @@ struct PlayerTurn {
     std::int32_t blocking_state = 0;
 
     [[nodiscard]] bool NeedsTurnActivate() const noexcept;
+    [[nodiscard]] bool IsSimultaneousTurns(std::uint32_t mode) const noexcept;
+    [[nodiscard]] bool NeedsSimultaneousActivate(bool simultaneous_turns) const noexcept;
     [[nodiscard]] bool NeedsSequentialActivate(bool simultaneous_turns) const noexcept;
     [[nodiscard]] bool NeedsTurnActivateUpdate() const noexcept;
     [[nodiscard]] bool IsTurnActiveComplete() const noexcept;
@@ -390,6 +393,7 @@ struct TurnSegments {
     std::map<std::uint32_t, Id> indices;
     std::vector<bool> disabled;
 
+    bool operator==(const TurnSegments&) const = default;
     void SetTurnSegmentDisabled(std::uint32_t type, bool value);
     [[nodiscard]] bool IsTurnSegmentDisabled(std::uint32_t type) const;
 };
@@ -473,9 +477,19 @@ public:
     virtual bool HasPendingDeal(std::int32_t, std::int32_t) { return false; }
     virtual bool HasOpenSession(std::int32_t, std::int32_t) { return false; }
     virtual void WaitForJobs() {}
+    virtual bool IsAtWarWithHumans(std::int32_t) { return false; }
+    virtual void TurnModeNotification(std::int32_t, std::uint32_t) {}
+    virtual std::uint32_t PhaseCityCount(std::int32_t id) {
+        return managers[id] ? managers[id]->effects.CityOrder().size() : 0;
+    }
+    virtual std::uint32_t PhaseUnitCount(std::int32_t id) {
+        return managers[id] ? managers[id]->effects.UnitOrder().size() : 0;
+    }
+    virtual bool HasPhaseBlocker(std::int32_t, std::uint32_t) { return false; }
     virtual void BeginPlayerTurn(std::int32_t player) = 0;
     virtual void BeginWorldTurn(std::int32_t turn) = 0;
     virtual void BeginPhase(std::int32_t phase) = 0;
+    virtual void BeginPhase(std::uint32_t, std::int32_t phase) { BeginPhase(phase); }
     virtual void DoTurnActivate(std::int32_t player, bool first) = 0;
     virtual void DoTurn(std::int32_t player) = 0;
     virtual void DoInactiveAITurn(std::int32_t player) = 0;
@@ -509,6 +523,23 @@ struct Autoplay {
     bool operator==(const Autoplay&) const = default;
 };
 
+struct TurnSegment {
+    static constexpr std::uint32_t single_player = 0xf980657b;
+    std::uint32_t hash = single_player;
+    bool strategic = true, tactical = true, unready = true;
+    std::int32_t base = 30, per_city = 10, per_unit = 5;
+    bool operator==(const TurnSegment&) const = default;
+};
+
+struct TurnPhase {
+    static constexpr std::uint32_t sequential = 0x5681fb60, simultaneous = 0xfd4af2d1,
+                                   dynamic = 0xbe9088c4;
+    std::uint32_t mode = sequential;
+    std::uint32_t segment_type = TurnSegment::single_player;
+    std::optional<TurnSegment> segment = TurnSegment{};
+    bool operator==(const TurnPhase&) const = default;
+};
+
 class Processor {
 public:
     // Player manager order can differ from sequential activation order.
@@ -530,6 +561,11 @@ public:
     std::array<PlayerTurn, 64> players{};
     std::int32_t turn = 1;
     std::int32_t phase = -1;
+    std::vector<TurnPhase> phases{TurnPhase{}};
+    world::TurnSegments segments{{{TurnSegment::single_player, 0}}, {false}};
+    std::uint32_t last_valid_phase = 0xffffffffu;
+    std::int32_t phase_time_limit = 0;
+    bool network_multiplayer = false;
     std::int32_t local_player = -1;
     bool new_game = true;
     bool turn_complete = false;
@@ -551,6 +587,24 @@ public:
     void SetNeedsUpdate(bool value) noexcept;
     [[nodiscard]] bool AnyNeedTurnActivate() const noexcept;
     [[nodiscard]] std::int32_t GetCurrentPhase() const noexcept;
+    void BeginPhaseTurn() noexcept;
+    void EndPhaseTurn() noexcept;
+    [[nodiscard]] const std::vector<TurnPhase>& GetTurnPhases() const noexcept;
+    [[nodiscard]] const TurnPhase* GetCurrentPhaseDefinition() const;
+    [[nodiscard]] std::uint32_t GetCurrentTurnSegment() const;
+    [[nodiscard]] std::uint32_t GetPhaseTurnMode() const;
+    [[nodiscard]] bool HasDynamicTurnPhases() const;
+    [[nodiscard]] bool IsAllowStrategicCommands(std::int32_t player) const;
+    [[nodiscard]] bool IsAllowTacticalCommands(std::int32_t player) const;
+    [[nodiscard]] bool IsAllowTurnUnready(std::int32_t player) const;
+    [[nodiscard]] std::int32_t CalcPhaseTimeLimit(TurnEffects& effects) const;
+    [[nodiscard]] std::int32_t GetPhaseTimeLimit() const noexcept;
+    bool ActivateNextTurnPhase(bool& changed, TurnEffects& effects);
+    void BeginPhase(std::uint32_t previous, TurnEffects& effects);
+    void DoAutomation(TurnEffects& effects);
+    void SetSimultaneousTurns(std::int32_t id, bool value, TurnEffects& effects);
+    void ActivatePlayersAtTurnStart(TurnEffects& effects);
+    bool ActivateNextPlayer(TurnEffects& effects);
     void BeginTurn(TurnEffects& effects);
     void BeginPlayerPhase(TurnEffects& effects);
     void EndPlayerPhase(TurnEffects& effects);
@@ -578,9 +632,8 @@ public:
 private:
     void ValidateRoster() const;
     void BeginTurn(TurnEffects& effects, bool from_update);
-    void ActivateNextPlayer(TurnEffects& effects);
+    std::vector<std::int32_t> LivingPlayers() const;
     void DoAutomation(std::int32_t id, TurnEffects& effects);
-    void FinishPhase(TurnEffects& effects);
 };
 
 // Delivery is distinct from the driver's active-player request checks.
