@@ -83,6 +83,10 @@ void adjacency() {
 }
 
 void lookup() {
+    const Map cylinder(7, 4, true, false), vertical(3, 5, false, true);
+    check(cylinder.IsWrapX() && !cylinder.IsWrapY() && !vertical.IsWrapX() && vertical.IsWrapY() &&
+          cylinder.GetGridWidth() == 7 && cylinder.GetGridHeight() == 4 &&
+          vertical.GetGridWidth() == 3 && vertical.GetGridHeight() == 5, "Independent map axes");
     const Map map(6, 4, true, true);
     check(map.GetPlotCount() == 24 && map.IsPlot(23) && !map.IsPlot(24) && !map.IsPlot(-1),
           "Index bounds use an unsigned comparison");

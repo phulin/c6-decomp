@@ -10,6 +10,8 @@ rva	implementation	test	status	limits
 0x1fe6c70	c6::translate	tests/geometry.cpp deltas	partial	Axial to plot conversion folded into callers without an isolated test
 0x2004e60	c6::Map::GetPlotDistance	tests/geometry.cpp direction	partial	Instance xy distance folded into the index overload without a separate test
 0x2004ef0	c6::Hexspace::Distance	tests/geometry.cpp distance	implemented	-
+0x2004f10	c6::Map::IsWrapX	tests/geometry.cpp lookup	implemented	-
+0x2004f20	c6::Map::GetGridWidth	tests/geometry.cpp lookup	implemented	-
 0x2036a60	c6::Map::GetPlotCount	tests/geometry.cpp lookup	implemented	-
 0x20a8dc0	c6::combat::MeleeUnit::IsDead	tests/combat.cpp check_apply_damage	implemented	-
 0x20a8e50	c6::Map::GetPlotIndex(PlotCoord)	tests/geometry.cpp lookup	implemented	-
@@ -20,6 +22,8 @@ rva	implementation	test	status	limits
 0x2143600	c6::Map::GetPlotIndexFromDelta	tests/geometry.cpp deltas	implemented	-
 0x2143670	c6::Map::IsPlot(int32_t, int32_t)	tests/geometry.cpp lookup	implemented	-
 0x21436b0	c6::Map::GetPlotIndex(int32_t, int32_t)	tests/geometry.cpp lookup	implemented	-
+0x21436d0	c6::Map::GetGridHeight	tests/geometry.cpp lookup	implemented	-
+0x2166e60	c6::Map::IsWrapY	tests/geometry.cpp lookup	implemented	-
 0x2166e70	c6::Map::GetPlotDelta	tests/geometry.cpp deltas	implemented	-
 0x2167b50	c6::Map::WrapCoordDifference	tests/geometry.cpp deltas	implemented	-
 0x21a38c0	c6::Map::GetPlotDistance(int32_t, int32_t)	tests/geometry.cpp direction	implemented	-

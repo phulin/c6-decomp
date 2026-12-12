@@ -41,10 +41,20 @@ rva	implementation	test	status	limits
 0x2b2c810	c6::initialization::Initializer::SetLocation	tests/initialization.cpp test_positioner	implemented	-
 0x2b2f4c0	c6::initialization::Initializer::InitializePlayerInstance	tests/initialization.cpp test_slots	partial	Only ordinary new-game parameters. Archive, signals, arrays and managers grouped into one supplied step.
 0x2b30080	c6::initialization::Initializer::InitializeAliveState	tests/initialization.cpp test_slots	implemented	Configuration event supplied.
-0x2b51180	c6::initialization::Initializer::ManagerInitializePlayer	tests/initialization.cpp test_slots	implemented	Visibility and event reporting supplied.
+0x2b51180	c6::initialization::Initializer::ManagerInitializePlayer	tests/initialization.cpp test_slots, test_visibility_setup	implemented	Optional visibility manager and supplied reporting.
+0x2b51570	c6::initialization::Initializer::ClearLists	tests/initialization.cpp test_roster_queries	implemented	Ordered ID lists project the allocation slots.
 0x2b51770	c6::initialization::Initializer::InitializePlayerManager	tests/initialization.cpp test_slots	partial	64 gameplay slots only. No scratch slot 64 or reloading a roster.
+0x2b51830	c6::initialization::Initializer::IsPlayerManagerInitialized	tests/initialization.cpp test_roster_queries	implemented	Ordered ID lists project the allocation slots.
 0x2b519d0	c6::initialization::Initializer::AllocateInstance	tests/initialization.cpp test_slots	partial	Fresh allocation and duplicate access. No hole reuse or component factory loops.
 0x2b51c10	c6::initialization::Initializer::InitializeLists	tests/initialization.cpp test_slots	implemented	Uses one ordered ID list per category for both pointer and ID lookups.
+0x2b51f30	c6::initialization::Initializer::EditTeamPlayers	tests/initialization.cpp test_roster_queries	implemented	Ordered ID lists project the allocation slots.
+0x2b527c0	c6::initialization::Initializer::IsBarbarian	tests/initialization.cpp test_roster_queries	partial	Scratch slot 64 absent.
+0x2b52800	c6::initialization::Initializer::IsFreeCities	tests/initialization.cpp test_roster_queries	partial	Scratch slot 64 absent.
+0x2b52840	c6::initialization::Initializer::IsMajor	tests/initialization.cpp test_roster_queries	partial	Scratch slot 64 absent.
+0x2b52880	c6::initialization::Initializer::IsMinor	tests/initialization.cpp test_roster_queries	partial	Scratch slot 64 absent.
+0x2b528c0	c6::initialization::Initializer::IsHuman	tests/initialization.cpp test_roster_queries	partial	Scratch slot 64 absent.
+0x2b52940	c6::initialization::Initializer::GetTeamPlayers	tests/initialization.cpp test_roster_queries	implemented	Ordered ID lists project the allocation slots.
+0x2b529b0	c6::initialization::Initializer::GetListTeamID	tests/initialization.cpp test_roster_queries	implemented	Ordered ID lists project the allocation slots.
 0x2b52d60	c6::initialization::Initializer::SetLocalPlayer	tests/initialization.cpp test_slots	implemented	-
 0x2b5a7b0	c6::initialization::Initializer::InitializePlayerProcessor	tests/initialization.cpp test_processor	implemented	-
 0x2cb53a0	c6::initialization::Initializer::GetRandomSeed	tests/initialization.cpp test_game_setup	implemented	-

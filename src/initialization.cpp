@@ -1,6 +1,7 @@
 #include "c6/initialization.hpp"
 #include "c6/calendar.hpp"
 #include "c6/victory.hpp"
+#include "c6/visibility.hpp"
 #include "c6/starting_grants.hpp"
 
 #include <algorithm>
@@ -309,20 +310,78 @@ Player* Initializer::AllocateInstance(Id id) {
 
 // Linux XP2 RVA 0x2b51180
 Player* Initializer::ManagerInitializePlayer(Id id, Id difficulty) {
-    if (!manager_initialized) return nullptr;
+    if (!IsPlayerManagerInitialized()) return nullptr;
     auto* player = AllocateInstance(id);
     if (player) {
         InitializePlayerInstance(id, difficulty);
         InitializeLists();
-        effects.Run(Step::visibility_player, id);
+        if (visibility) visibility->InitializePlayer(id);
+        else effects.Run(Step::visibility_player, id);
         effects.Run(Step::player_report, id);
     }
     return player;
 }
 
+// Linux XP2 RVA 0x2b51830
+bool Initializer::IsPlayerManagerInitialized() const noexcept {
+    return manager_initialized;
+}
+
+// The manager uses the allocation map, including players who have died.
+static bool allocated(const Processor& processor, Id id) {
+    return static_cast<Hash>(id) < processor.players.size() && processor.players[id].valid;
+}
+
+// Linux XP2 RVA 0x2b527c0
+bool Initializer::IsBarbarian(Id id) const {
+    return allocated(processor, id) && config.slots[id].level == barbarian;
+}
+
+// Linux XP2 RVA 0x2b52800
+bool Initializer::IsFreeCities(Id id) const {
+    return allocated(processor, id) && config.slots[id].level == free_cities;
+}
+
+// Linux XP2 RVA 0x2b52840
+bool Initializer::IsMajor(Id id) const {
+    return allocated(processor, id) && config.slots[id].IsMajor();
+}
+
+// Linux XP2 RVA 0x2b52880
+bool Initializer::IsMinor(Id id) const {
+    return allocated(processor, id) && config.slots[id].level == religion::minor_level;
+}
+
+// Linux XP2 RVA 0x2b528c0
+bool Initializer::IsHuman(Id id) const {
+    return allocated(processor, id) && config.slots[id].IsHuman();
+}
+
+// Linux XP2 RVA 0x2b51f30
+std::vector<Id>& Initializer::EditTeamPlayers(Id team) {
+    return lists.teams[team];
+}
+
+// Linux XP2 RVA 0x2b52940
+const std::vector<Id>* Initializer::GetTeamPlayers(Id team) const {
+    const auto it = lists.teams.find(team);
+    return it == lists.teams.end() ? nullptr : &it->second;
+}
+
+// Linux XP2 RVA 0x2b529b0
+Id Initializer::GetListTeamID(const std::vector<Id>* members) const {
+    return !members || members->empty() ? -1 : config.slots.at(members->front()).team;
+}
+
+// Linux XP2 RVA 0x2b51570
+void Initializer::ClearLists() {
+    lists = {};
+    processor.alive_order.clear();
+}
+
 // Linux XP2 RVA 0x2b51c10
 void Initializer::InitializeLists() {
-    lists = {};
+    ClearLists();
     for (Id id : allocation) {
         const auto& slot = config.slots.at(id);
         if (processor.players[id].alive) {
@@ -336,7 +395,7 @@ void Initializer::InitializeLists() {
         lists.ever_alive.push_back(id);
         if (slot.IsMajor()) {
             lists.ever_majors.push_back(id);
-            if (slot.team != -1) lists.teams[slot.team].push_back(id);
+            if (slot.team != -1) EditTeamPlayers(slot.team).push_back(id);
         } else if (slot.level != barbarian && slot.level != free_cities) {
             lists.ever_minors.push_back(id);
         }
@@ -361,14 +420,14 @@ void Initializer::InitializeLocalPlayer() {
     } else {
         Id local = 1000;
         for (Id id : lists.alive) {
-            if (config.slots[id].IsHuman() && processor.players[id].active) {
+            if (IsHuman(id) && processor.players[id].active) {
                 local = id;
                 break;
             }
         }
         if (local == 1000) {
             for (Id id : lists.alive) {
-                if (config.slots[id].IsHuman()) {
+                if (IsHuman(id)) {
                     local = id;
                     break;
                 }
@@ -713,6 +772,10 @@ bool Initializer::InitializeNewGame() {
         effects.Run(Step::map_init_data);
         map_random.Reset(config.map_seed);
         effects.Run(Step::initialize_map);
+        if (visibility) {
+            if (!map) throw std::logic_error("visibility requires a map before generation");
+            visibility->Initialize(map->GetGridWidth(), map->GetGridHeight(), map->IsWrapX(), map->IsWrapY());
+        }
         DisableVisibilityUpdateMessages(true);
         if (!effects.GenerateRandomMap()) {
             effects.ReportError(Error::generate_map, 0x5c1317d7);

@@ -1,7 +1,7 @@
 # Linux XP2 new-game initialization
 
-The [function records](functions/initialization.tsv) link 57 addresses to direct
-tests. Seven are partial. This is the script-map path starting at
+The [function records](functions/initialization.tsv) link the tests and
+known gaps for the script-map path starting at
 `Game::Initializer::InitializeNewGame` (0x29f6380). The caller supplies the
 configuration and manager dependencies. [PostInitialize](autoplay.md) and subsequent updates
 are separate calls.
@@ -15,6 +15,17 @@ The setup model borrows the generated geometry through `map`. Assign it before
 player start selection. The map generator can write `parameters`, install
 starting plots through `SetStartPosition` and use both streams. The existing
 CLI setup command and snapshots are independent.
+
+If `Initializer::visibility` is bound, supply the map by the end of the
+`initialize_map` callback. The [visibility manager](visibility.md) reads
+both axes and wrapping flags from this map. It initializes existing players,
+then allocates later arrivals after each roster refresh. Generation restores
+the message suppression switch before running the map script.
+
+Team lookup reads the first member's current configuration, even if that
+member is dead. Missing and empty teams both give −1. The minor predicate
+requires the exact minor civilization level. Roster construction places
+any unrecognized level in the minor list.
 
 Configuration uses slot ID order. Supply definition hashes and collection
 indices, complete lookup tables for the referenced types, and ordered era and

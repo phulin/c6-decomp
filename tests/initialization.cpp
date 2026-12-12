@@ -1,4 +1,5 @@
 #include "c6/initialization.hpp"
+#include "c6/visibility.hpp"
 
 #include <algorithm>
 #include <iostream>
@@ -265,6 +266,41 @@ void test_game_setup() {
            "zero seed reset preserves calls");
     expect(Calls(fresh.calls.end() - 5, fresh.calls.end()) == Calls{{reset_boosts}, {game_component, 0},
            {game_component, 1}, {analysis}, {ai_analyzers}}, "live component count");
+}
+
+void test_roster_queries() {
+    Fixture f;
+    auto& g = f.game;
+    f.slot(5);
+    f.slot(1, free_cities, 1);
+    f.slot(2, barbarian, 1);
+    f.slot(4, 0xc2577075, 1);
+    f.slot(3, 0x7788, 1);
+    f.config.slots[5].team = 7;
+    expect(!g.IsPlayerManagerInitialized() && !g.IsMajor(5) && !g.IsHuman(5) &&
+           !g.IsBarbarian(2) && !g.IsFreeCities(-1) && !g.IsMinor(64), "unallocated players");
+    g.InitializePlayerManager();
+    for (auto id : {5, 2, 3, 4, 1}) g.ManagerInitializePlayer(id, 0);
+    g.InitializeAliveState(5, false);
+    g.InitializeLists();
+    expect(g.IsPlayerManagerInitialized() && g.IsHuman(5) && g.IsMajor(5) &&
+           g.IsBarbarian(2) && g.IsFreeCities(1) && !g.IsHuman(2) &&
+           g.IsMinor(4) && !g.IsMinor(3) && g.lists.minors == Ids{3, 4},
+           "allocated dead major and strict minor type versus residual list");
+    const auto* members = g.GetTeamPlayers(7);
+    expect(members && *members == Ids{5} && g.GetListTeamID(members) == 7 &&
+           g.GetListTeamID(g.GetTeamPlayers(8)) == -1 && g.lists.teams.size() == 1,
+           "missing team lookup is read only");
+    auto& empty = g.EditTeamPlayers(8);
+    expect(g.GetTeamPlayers(8) == &empty && g.GetListTeamID(&empty) == -1, "empty team");
+    f.config.slots[5].team = 9;
+    f.config.slots[5].SetAsAI();
+    expect(g.GetListTeamID(members) == 9 && !g.IsHuman(5), "live first member configuration");
+    g.ClearLists();
+    expect(!g.GetTeamPlayers(7) && g.lists.ever_alive.empty() && g.lists.alive.empty() &&
+           g.processor.alive_order.empty() && g.IsMajor(5), "clear preserves allocation");
+    g.InitializeLists();
+    expect(g.GetTeamPlayers(9) && g.lists.alive == Ids{2, 3, 4, 1}, "rebuild after team change");
 }
 
 void test_slots() {
@@ -552,6 +588,29 @@ void test_start_selection() {
     expect(setup.InitializePlayersFromStartPositions(false) && retry.calls.empty(), "builder bypass");
 }
 
+void test_visibility_setup() {
+    Fixture f;
+    auto& g = f.game;
+    visibility::Manager sight{g};
+    g.visibility = &sight;
+    f.slot(5);
+    f.config.slots[5].position = {3, 0};
+    f.observe = [&](Step step) {
+        if (step == initialize_map) expect(!sight.IsValid(5), "sight awaits map");
+        if (step == map_generated) {
+            expect(sight.IsValid(5) && sight.GetVisibility(5).GetPlayerID() == 5 &&
+                   sight.GetVisibility(1000).IsRevealed(59) && !sight.GetVisibility(5).IsRevealed(59) &&
+                   sight.AreVisibilityUpdateMessagesDisabled(), "visibility layers before starting grants");
+        }
+    };
+    expect(g.InitializeNewGame() && !f.saw(visibility_player) && sight.GetPlayerCount() == 1 &&
+           !sight.AreVisibilityUpdateMessagesDisabled(), "initial roster and restored message switch");
+    f.slot(2);
+    g.ManagerInitializePlayer(2, 0);
+    expect(sight.GetPlayerCount() == 2 && sight.GetVisibility(2).GetPlayerID() == 2 &&
+           !sight.GetVisibility(2).IsRevealed(0), "late allocation gets fresh sight");
+}
+
 void test_new_game() {
     Fixture f;
     auto& g = f.game;
@@ -625,11 +684,13 @@ int main() {
         test_post_initialize();
         test_processor();
         test_game_setup();
+        test_roster_queries();
         test_slots();
         test_players();
         test_ai_and_teams();
         test_positioner();
         test_start_selection();
+        test_visibility_setup();
         test_new_game();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

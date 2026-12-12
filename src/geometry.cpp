@@ -205,6 +205,27 @@ Map::Map(int32_t width, int32_t height, bool wrap_x, bool wrap_y)
     }
 }
 
+// Linux XP2 RVA 0x2004f10
+bool Map::IsWrapX() const {
+    return wrap_x_;
+}
+
+// Linux XP2 RVA 0x2166e60
+bool Map::IsWrapY() const {
+    return wrap_y_;
+}
+
+// Linux XP2 RVA 0x2004f20
+int32_t Map::GetGridWidth() const {
+    return width_;
+}
+
+// Linux XP2 RVA 0x21436d0
+int32_t Map::GetGridHeight() const {
+    return height_;
+}
+
+// Linux XP2 RVA 0x2036a60
 uint32_t Map::GetPlotCount() const {
     return static_cast<uint32_t>(plots_.size());
 }

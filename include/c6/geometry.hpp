@@ -31,6 +31,10 @@ struct Map {
 
     Map(std::int32_t width, std::int32_t height, bool wrap_x, bool wrap_y);
 
+    [[nodiscard]] bool IsWrapX() const;
+    [[nodiscard]] bool IsWrapY() const;
+    [[nodiscard]] std::int32_t GetGridWidth() const;
+    [[nodiscard]] std::int32_t GetGridHeight() const;
     [[nodiscard]] std::uint32_t GetPlotCount() const;
     [[nodiscard]] bool IsPlot(std::uint32_t index) const;
     [[nodiscard]] bool IsPlot(std::int32_t x, std::int32_t y) const;

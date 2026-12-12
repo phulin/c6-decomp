@@ -12,6 +12,7 @@
 #include <vector>
 
 namespace c6::victory { class VictoryManager; }
+namespace c6::visibility { struct Manager; }
 
 namespace c6::initialization {
 
@@ -186,6 +187,7 @@ struct Initializer {
     // Native lists traverse allocation slots, which can differ from player IDs.
     std::vector<Id> allocation{};
     Lists lists{};
+    visibility::Manager* visibility = nullptr;
     victory::VictoryManager* victory = nullptr;
     StartingGrants* grants = nullptr; // Optional live player and unit managers.
 
@@ -215,7 +217,17 @@ struct Initializer {
     bool InitializePlayerInstance(Id id, Id difficulty);
     Player* AllocateInstance(Id id);
     Player* ManagerInitializePlayer(Id id, Id difficulty);
+    [[nodiscard]] bool IsPlayerManagerInitialized() const noexcept;
+    [[nodiscard]] bool IsBarbarian(Id id) const;
+    [[nodiscard]] bool IsFreeCities(Id id) const;
+    [[nodiscard]] bool IsMajor(Id id) const;
+    [[nodiscard]] bool IsMinor(Id id) const;
+    [[nodiscard]] bool IsHuman(Id id) const;
+    void ClearLists();
     void InitializeLists();
+    std::vector<Id>& EditTeamPlayers(Id team);
+    [[nodiscard]] const std::vector<Id>* GetTeamPlayers(Id team) const;
+    [[nodiscard]] Id GetListTeamID(const std::vector<Id>* members) const;
     void SetLocalPlayer(Id id);
     void InitializeLocalPlayer();
     void SetEra(Id id, Hash era);
