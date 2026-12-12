@@ -1,0 +1,331 @@
+#include "c6/production.hpp"
+
+#include <array>
+#include <cstdint>
+#include <iostream>
+#include <limits>
+#include <stdexcept>
+
+namespace {
+
+using c6::CityBuildQueue;
+using c6::ProductionItem;
+using c6::ProductionKind;
+using c6::ProductionOwnerTurn;
+using c6::ProductionRules;
+
+constexpr ProductionItem unit{ProductionKind::unit, 0};
+constexpr ProductionItem building{ProductionKind::building, 0};
+constexpr ProductionItem district{ProductionKind::district, 0};
+constexpr ProductionItem project{ProductionKind::project, 0};
+
+void Check(bool result, const char* message) {
+    if (!result) {
+        throw std::runtime_error(message);
+    }
+}
+
+template <typename Error, typename Action>
+void CheckThrows(Action action, const char* message) {
+    try {
+        action();
+    } catch (const Error&) {
+        return;
+    }
+    throw std::runtime_error(message);
+}
+
+CityBuildQueue Queue() {
+    CityBuildQueue queue;
+    queue.units_q8.resize(22);
+    queue.buildings_q8.resize(1);
+    queue.districts_q8.resize(3);
+    queue.projects_q8.resize(1);
+    return queue;
+}
+
+void CheckTurns() {
+    using c6::Utilities::ComputeTurnsLeft;
+    Check(ComputeTurnsLeft(5, 1280, 0) == -1, "no rate takes priority over completion");
+    Check(ComputeTurnsLeft(5, 0, -1) == -1, "negative rate");
+    Check(ComputeTurnsLeft(5, 1280, 1) == 1, "exact completion");
+    Check(ComputeTurnsLeft(5, 1281, 1) == 1, "over completion");
+    Check(ComputeTurnsLeft(5, 128, 384) == 3, "three exact turns");
+    Check(ComputeTurnsLeft(5, 127, 384) == 4, "one raw unit beyond an exact turn");
+    Check(ComputeTurnsLeft(5, 1279, 384) == 1, "tiny positive remainder");
+    Check(ComputeTurnsLeft(65537, 255, 256) == 65536, "binary32 rounds away a raw unit");
+    Check(ComputeTurnsLeft(32768, 0, 1) == -8388607, "Q8 quotient wraps before AsInt");
+    Check(ComputeTurnsLeft(8388608, 0, 256) == 1, "cost conversion wraps before comparison");
+}
+
+void CheckPercent() {
+    using c6::Utilities::ComputePercentComplete;
+    Check(ComputePercentComplete(0, 0) == -1, "zero cost");
+    Check(ComputePercentComplete(-1, 100) == -1, "negative cost");
+    Check(ComputePercentComplete(3, 256) == 33, "integer percentage");
+    Check(ComputePercentComplete(80, 20479) == 99, "fractional completion");
+    Check(ComputePercentComplete(80, 30720) == 100, "percentage cap");
+    Check(ComputePercentComplete(100, -1) == -1, "no lower clamp");
+    Check(ComputePercentComplete(200, -1) == 0, "signed division precedes shift");
+    Check(ComputePercentComplete(100, 1 << 30) == 0, "multiply by one hundred wraps");
+    CheckThrows<std::domain_error>([] { (void)ComputePercentComplete(1 << 24, 1); },
+        "reject wrapped zero denominator");
+}
+
+void CheckQueries() {
+    auto queue = Queue();
+    Check(queue.GetCurrentBuildProgress() == 0 && queue.GetPreviousProductionTypeHash() == 0,
+        "empty queue has no progress or history");
+    Check(queue.GetCurrentProductionKind() == 0xffffffffu && queue.GetCurrentProductionTypeModifier() == -1,
+        "empty queue kind and formation");
+    Check(queue.GetTurnsLeft({10}, 256) == -1, "empty queue turns");
+    queue.entries = {{unit, 2}, {building}, {unit, 0}, {project}, {district}};
+    Check(queue.NumEntries(unit) == 2 && queue.NumEntries(building) == 1
+            && queue.NumEntries(project) == 1 && queue.NumEntries(district) == 1,
+        "entry count includes all formations and distinguishes equal indices");
+    Check(queue.IsBuildingQueued(0) && !queue.IsBuildingQueued(1), "queued building search");
+    Check(queue.GetCurrentProductionTypeModifier() == 2, "front formation");
+    queue.units_q8[0] = 127;
+    queue.buildings_q8[0] = 511;
+    queue.districts_q8[0] = -1;
+    queue.projects_q8[0] = 0;
+    queue.overflow_q8 = 1025;
+    queue.salvage_q8 = 10000;
+    struct Expected {
+        ProductionItem item;
+        std::uint32_t kind_hash;
+        std::int32_t stored;
+        std::int32_t percent;
+    };
+    for (const auto& [item, hash, raw, percent] : std::array{
+        Expected{unit, 0x15d11e18u, 127, 45},
+        Expected{building, 0xd8a30267u, 511, 60},
+        Expected{district, 0x080d3734u, -1, 40},
+        Expected{project, 0xffffffffu, 0, 40},
+    }) {
+        queue.entries = {{item}};
+        Check(queue.GetCurrentProductionKind() == hash, "production yield kind");
+        Check(queue.GetCurrentProduction(item.kind) == 0, "front index");
+        Check(queue.GetCurrentProduction(item == unit ? building.kind : unit.kind) == -1,
+            "mismatched kind");
+        Check(queue.GetCurrentProductionTypeModifier() == (item == unit ? 0 : -1),
+            "formation applies only to units");
+        Check(queue.GetCurrentBuildProgress() == raw, "current progress preserves fractions");
+        Check(queue.GetProgress(item) == (raw >> 8), "whole progress excludes overflow");
+        Check(queue.HasProductionProgress(item) == (raw > 0), "strict raw progress test");
+        Check(queue.GetPercentComplete(item, 10) == percent, "percent includes only current overflow");
+        Check(queue.GetTurnsLeft({10}, 10 * 256 - raw - 1025) == 1, "turns include overflow");
+        Check(queue.GetTurnsLeft({10}, 10 * 256 - raw - 1026) == 2, "turns exclude salvage");
+        Check(!queue.HasProductionProgress({item.kind, -1})
+            && !queue.HasProductionProgress({item.kind, 22}), "out of range progress probe");
+        Check(queue.GetTurnsLeft({item.kind, -1}, {10}, 256) == 0, "negative type index");
+    }
+    Check(queue.overflow_q8 == 1025 && queue.salvage_q8 == 10000, "queries preserve carried production");
+}
+
+void CheckPercentSetters() {
+    auto queue = Queue();
+    queue.overflow_q8 = 17;
+    queue.SetBuildingPercentComplete(0, 63, 50);
+    queue.SetDistrictPercentComplete(2, 63, 120);
+    Check(queue.buildings_q8[0] == 31 * 256, "building truncates before Q8 conversion");
+    Check(queue.districts_q8[2] == 75 * 256, "district accepts percentages above 100");
+    queue.SetBuildingPercentComplete(0, 63, -50);
+    queue.SetDistrictPercentComplete(2, 1 << 30, 4);
+    Check(queue.buildings_q8[0] == -31 * 256, "negative product truncates toward zero");
+    Check(queue.districts_q8[2] == 0, "integer multiply wraps before divide");
+    queue.SetBuildingPercentComplete(-1, 100, 100);
+    queue.SetDistrictPercentComplete(3, 100, 100);
+    Check(queue.buildings_q8.size() == 1 && queue.districts_q8.size() == 3 && queue.overflow_q8 == 17,
+        "unknown types and percent changes preserve unrelated state");
+}
+
+void CheckDistrictModifiers() {
+    auto queue = Queue();
+    Check(queue.GetTotalDistrictBuildingModifier(2) == 256, "identity modifier");
+    queue.AddDistrictBuildingModifier(2, 10);
+    queue.AddDistrictBuildingModifier(1, 50);
+    queue.AddDistrictBuildingModifier(2, -10);
+    queue.AddDistrictBuildingModifier(2, 10);
+    Check(queue.GetTotalDistrictBuildingModifier(2) == 280, "convert each signed percent separately");
+    queue.RemoveDistrictBuildingModifier(2, 50);
+    Check(queue.district_building_modifiers.size() == 4, "removal matches both fields");
+    queue.RemoveDistrictBuildingModifier(2, 10);
+    Check(queue.district_building_modifiers.size() == 3
+            && queue.district_building_modifiers[0].district == 1
+            && queue.district_building_modifiers[2].percent == 10,
+        "remove first duplicate and retain order");
+    Check(queue.GetTotalDistrictBuildingModifier(2) == 255, "opposite bonuses round down separately");
+}
+
+void CheckModifierOrder() {
+    auto queue = Queue();
+    queue.AddDistrictBuildingModifier(2, 9);
+    ProductionRules rules{.cost = 10, .multiplier_q8 = 301, .government_percent = 10,
+        .unit_percent = 11, .district_percent = 11, .wonder_percent = 10,
+        .prerequisite_district = 2, .wonder_q8 = 299, .non_wonder_q8 = 281,
+        .river_q8 = 281, .natural_wonder_q8 = 311, .adjacent_city_river_q8 = 305};
+    auto check = [&](ProductionItem item, int rate, int multiplier, int adjustment = 0) {
+        auto copy = queue;
+        copy.entries = {{item}};
+        copy.overflow_q8 = 2560 - rate;
+        Check(copy.GetTurnsLeft(item, rules, 543, adjustment) == 1, "exact estimated yield");
+        --copy.overflow_q8;
+        Check(copy.GetTurnsLeft(item, rules, 543, adjustment) == 2, "one raw unit below estimate");
+        copy.ClearOverflow();
+        Check(!copy.AddProgress(rules, 256), "one production below cost");
+        Check(copy.GetCurrentBuildProgress() == multiplier, "combined update multiplier");
+    };
+    check(unit, 774, 363, 64);
+    check(project, 797, 330, 64);
+    check(building, 908, 468);
+    rules.wonder = true;
+    check(building, 1081, 608);
+    rules.wonder = false;
+    rules.multiplier_q8 = 299;
+    rules.natural_wonder_q8 = 301;
+    rules.adjacent_city_river_q8 = 278;
+    check(district, 1077, 503, 311);
+    rules = {.cost = 10, .natural_wonder_q8 = 128, .adjacent_city_river_q8 = 128};
+    check(district, 543, 256);
+    check(building, 543, 256);
+    check(building, 678, 256, 64);
+}
+
+void CheckOverflow() {
+    auto queue = Queue();
+    queue.overflow_q8 = 10;
+    Check(!queue.AddProgress({}, 500, 251, true) && queue.overflow_q8 == 261,
+        "empty queue saves generic amount");
+    Check(!queue.AddProgress({}, 500, 251, false) && queue.overflow_q8 == 261,
+        "empty queue preserves overflow when disabled");
+    Check(!queue.FinishProgress({}) && queue.overflow_q8 == 261, "empty finish is inert");
+    queue.entries = {{unit}, {unit}, {project}};
+    const ProductionRules doubled{.cost = 5, .type_hash = 123, .multiplier_q8 = 512};
+    Check(!queue.AddProgress(doubled, 100), "partial progress");
+    Check(queue.units_q8[0] == 722 && queue.overflow_q8 == 0, "old overflow scaled with new production");
+    Check(queue.AddProgress(doubled, 300), "bonus reaches cost");
+    Check(queue.entries.size() == 2 && queue.units_q8[0] == 0 && queue.overflow_q8 == 0,
+        "bonus alone yields no overflow or second completion");
+    Check(queue.GetPreviousProductionTypeHash() == 123, "completion records type hash");
+    queue.overflow_q8 = 400;
+    Check(queue.AddProgress(doubled, 1500, 1800, true) && queue.overflow_q8 == 220,
+        "overflow excludes prior carry and uses lesser incoming amount");
+    Check(queue.AddProgress({1, 456}, 512, 512, false), "overflow disabled on completed project");
+    Check(queue.entries.empty() && queue.overflow_q8 == 0 && queue.projects_q8[0] == 0
+        && queue.GetPreviousProductionTypeHash() == 456, "project completion");
+    queue.entries = {{unit}};
+    queue.units_q8[0] = 300;
+    Check(queue.AddProgress({1}, 40, 35, true) && queue.overflow_q8 == 35,
+        "already complete clamps remaining cost to zero");
+}
+
+void CheckSalvageAndFinish() {
+    auto queue = Queue();
+    queue.entries = {{unit}};
+    const ProductionRules rules{.cost = 5, .multiplier_q8 = 128};
+    Check(!queue.AddSalvageProgress(rules, 100, ProductionOwnerTurn::invalid)
+        && queue.salvage_q8 == 0 && queue.units_q8[0] == 0, "missing owner");
+    queue.AddSalvageProgress(rules, 300, ProductionOwnerTurn::inactive);
+    queue.AddSalvageProgress(rules, 100, ProductionOwnerTurn::inactive);
+    queue.AddSalvageProgress(rules, 200, ProductionOwnerTurn::active);
+    Check(queue.salvage_q8 == 400 && queue.units_q8[0] == 100,
+        "only active salvage updates production immediately");
+    queue.overflow_q8 = 100;
+    Check(!queue.DoTurnActivate(rules, 200, 10) && queue.units_q8[0] == 450
+            && queue.overflow_q8 == 0 && queue.salvage_q8 == 0,
+        "activation moves salvage into overflow before scaling");
+    Check(!queue.FinishProgress(rules) && queue.units_q8[0] == 865,
+        "finish submits remaining production through normal multipliers");
+    Check(queue.FinishProgress({5}) && queue.entries.empty(), "finish with identity multiplier");
+    queue.salvage_q8 = 257;
+    queue.ClearOverflow();
+    Check(queue.salvage_q8 == 257, "clearing overflow retains deferred salvage");
+    queue.DoTurnActivate({}, 500, 200);
+    Check(queue.salvage_q8 == 0 && queue.overflow_q8 == 457, "idle activation saves both sources");
+    queue.overflow_q8 = std::numeric_limits<std::int32_t>::max();
+    queue.AddProgress({}, 1);
+    Check(queue.overflow_q8 == std::numeric_limits<std::int32_t>::min(), "Q8 addition wraps");
+}
+
+void CheckMalformedState() {
+    auto queue = Queue();
+    queue.entries = {{{ProductionKind::building, 1}}};
+    queue.overflow_q8 = 100;
+    queue.salvage_q8 = 50;
+    CheckThrows<std::out_of_range>([&] { queue.DoTurnActivate({1}, 50, 60); }, "bad queue index");
+    Check(queue.overflow_q8 == 100 && queue.salvage_q8 == 50 && queue.entries.size() == 1,
+        "rejected activation preserves queue");
+    queue.entries.front().item = {static_cast<ProductionKind>(4), 0};
+    Check(queue.GetCurrentBuildProgress() == 0 && queue.GetTurnsLeft({1}, 50) == -1,
+        "unknown front query sentinels");
+    CheckThrows<std::invalid_argument>([&] { queue.AddProgress({1}, 50); }, "unsupported order");
+    CheckThrows<std::invalid_argument>([&] { queue.DoTurnActivate({1}, 50, 50); },
+        "unsupported activation");
+    Check(queue.overflow_q8 == 100 && queue.salvage_q8 == 50 && queue.entries.size() == 1,
+        "rejected order preserves queue");
+}
+
+// Selected observations from original XP2 owner-zero captures, detailed in docs/production.md.
+void CheckRecordedProduction() {
+    struct Order {
+        ProductionItem item;
+        std::uint32_t hash;
+        int cost;
+        int selected;
+        int generic;
+    };
+    for (const auto& [item, hash, cost, selected, generic] : std::array{
+        Order{{ProductionKind::unit, 1}, 0x11d57532u, 50, 13313, 13057},  // Builder
+        Order{{ProductionKind::unit, 20}, 0x6f961899u, 30, 8193, 7937},  // Scout
+        Order{{ProductionKind::unit, 21}, 0xe9b57b30u, 40, 10753, 10497},  // Warrior
+        Order{{ProductionKind::district, 2}, 0x71d9cd60u, 63, 16641, 16385},  // Campus
+        Order{building, 0x874bf3a0u, 60, 14592, 14336},  // Monument
+    }) {
+        auto queue = Queue();
+        const ProductionRules rules{cost, hash};
+        if (item == building) {
+            queue.DoTurnActivate({}, 1024, 1024);
+            Check(queue.overflow_q8 == 1024, "empty city production");
+        }
+        queue.entries = {{item}};
+        if (item == building) {
+            queue.AddProgress(rules, 257, 129, true);
+            Check(queue.GetCurrentBuildProgress() == 1281 && queue.overflow_q8 == 0,
+                "Monument progress uses prior overflow");
+        }
+        Check(queue.AddProgress(rules, selected, generic, true), "recorded threshold");
+        Check(queue.entries.empty() && !queue.HasProductionProgress(item)
+            && queue.GetProgress(item) == 0 && queue.overflow_q8 == 257
+            && queue.salvage_q8 == 0 && queue.previous_type_hash == hash,
+            "recorded completion fields");
+    }
+    auto queue = Queue();
+    queue.entries = {{unit}};
+    Check(!queue.AddProgress({80, 0xd0649d28u}, 20479) && queue.units_q8[0] == 20479,
+        "Settler seeded one raw unit below completion");
+    Check(queue.DoTurnActivate({80, 0xd0649d28u}, 1280, 1280), "Settler turn activation");
+    Check(queue.entries.empty() && queue.units_q8[0] == 0 && queue.overflow_q8 == 1279
+        && queue.previous_type_hash == 0xd0649d28u, "Settler completion fields");
+}
+
+}  // namespace
+
+int main() {
+    try {
+        CheckTurns();
+        CheckPercent();
+        CheckQueries();
+        CheckPercentSetters();
+        CheckDistrictModifiers();
+        CheckModifierOrder();
+        CheckOverflow();
+        CheckSalvageAndFinish();
+        CheckMalformedState();
+        CheckRecordedProduction();
+    } catch (const std::exception& error) {
+        std::cerr << error.what() << '\n';
+        return 1;
+    }
+    return 0;
+}

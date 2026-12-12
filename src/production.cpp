@@ -1,0 +1,351 @@
+#include "c6/production.hpp"
+
+#include <algorithm>
+#include <cmath>
+#include <stdexcept>
+
+namespace c6 {
+namespace {
+
+constexpr std::int32_t one = 256;
+
+// Widen first, then keep the low 32 bits of each Q8 operation.
+std::int32_t Add(std::int32_t a, std::int32_t b) noexcept {
+    return static_cast<std::int32_t>(std::int64_t{a} + b);
+}
+
+std::int32_t Subtract(std::int32_t a, std::int32_t b) noexcept {
+    return static_cast<std::int32_t>(std::int64_t{a} - b);
+}
+
+std::int32_t FromWhole(std::int32_t value) noexcept {
+    return static_cast<std::int32_t>(std::int64_t{value} * one);
+}
+
+std::int32_t Multiply(std::int32_t a, std::int32_t b) noexcept {
+    return static_cast<std::int32_t>((std::int64_t{a} * b) >> 8);
+}
+
+std::int32_t Divide(std::int32_t a, std::int32_t b) noexcept {
+    return static_cast<std::int32_t>(std::int64_t{a} * one / b);
+}
+
+float AsFloat(std::int32_t value) noexcept {
+    return static_cast<float>(value >> 8) + static_cast<float>(value & 255) / one;
+}
+
+std::int32_t FromPercent(std::int32_t percent, float base) noexcept {
+    const float value = base + static_cast<float>(percent) * 0.01f;
+    const float whole = std::floor(value);
+    const auto fraction = static_cast<std::int32_t>((value - whole) * one);
+    return FromWhole(static_cast<std::int32_t>(whole)) | (fraction & 255);
+}
+
+bool HasOrdinaryFront(const CityBuildQueue& queue) noexcept {
+    if (queue.entries.empty()) {
+        return false;
+    }
+    const auto kind = queue.entries.front().item.kind;
+    return kind >= ProductionKind::unit && kind <= ProductionKind::project;
+}
+
+template <typename Queue>
+auto& ProgressList(Queue& queue, ProductionKind kind) {
+    switch (kind) {
+    case ProductionKind::unit: return queue.units_q8;
+    case ProductionKind::building: return queue.buildings_q8;
+    case ProductionKind::district: return queue.districts_q8;
+    case ProductionKind::project: return queue.projects_q8;
+    }
+    throw std::invalid_argument("unknown production kind");
+}
+
+void SetPercent(std::vector<std::int32_t>& list, std::int32_t index,
+    std::int32_t cost, std::int32_t percent) {
+    if (index >= 0 && static_cast<std::size_t>(index) < list.size()) {
+        const auto product = static_cast<std::int32_t>(std::int64_t{cost} * percent);
+        list[index] = FromWhole(product / 100);
+    }
+}
+
+std::int32_t ApplyPlotModifiers(std::int32_t value, const ProductionRules& rules, bool district) {
+    if (district || rules.wonder) {
+        if (!district) {
+            value = Multiply(value, rules.wonder_q8);
+        }
+        value = Multiply(value, rules.river_q8);
+        if (rules.natural_wonder_q8 > one) {
+            value = Multiply(value, rules.natural_wonder_q8);
+        }
+    }
+    if (district || !rules.wonder) {
+        if (rules.adjacent_city_river_q8 > one) {
+            value = Multiply(value, rules.adjacent_city_river_q8);
+        }
+        if (!district) {
+            value = Multiply(value, rules.non_wonder_q8);
+        }
+    }
+    return value;
+}
+
+std::int32_t ApplyPrerequisiteDistrict(
+    std::int32_t value, const ProductionRules& rules, const CityBuildQueue& queue) {
+    if (rules.prerequisite_district == -1) {
+        return value;
+    }
+    return Multiply(value, queue.GetTotalDistrictBuildingModifier(rules.prerequisite_district));
+}
+
+// Updates build a single multiplier first. Estimates instead scale the
+// yield at each step, so their intermediate rounding can differ.
+std::int32_t ProgressMultiplier(
+    ProductionKind kind, const ProductionRules& rules, const CityBuildQueue& queue) {
+    auto percent = rules.government_percent;
+    if (kind == ProductionKind::unit) {
+        percent = Add(percent, rules.unit_percent);
+    } else if (kind == ProductionKind::district) {
+        percent = Add(percent, rules.district_percent);
+    }
+    auto government = FromPercent(percent, 1.0f);
+    if (kind == ProductionKind::building) {
+        if (rules.wonder) {
+            government = Add(government, FromPercent(rules.wonder_percent, 0.0f));
+        }
+        const auto plot = ApplyPlotModifiers(one, rules, false);
+        const auto combined = Multiply(plot, Multiply(government, rules.multiplier_q8));
+        return ApplyPrerequisiteDistrict(combined, rules, queue);
+    }
+    const auto combined = Multiply(government, rules.multiplier_q8);
+    return kind == ProductionKind::district ? ApplyPlotModifiers(combined, rules, true) : combined;
+}
+
+}  // namespace
+
+std::int32_t Utilities::ComputeTurnsLeft(
+    std::int32_t cost, std::int32_t progress_q8, std::int32_t rate_q8) noexcept {
+    const auto remaining = Subtract(FromWhole(cost), progress_q8);
+    if (rate_q8 <= 0) {
+        return -1;
+    }
+    if (remaining <= 0) {
+        return 1;
+    }
+    const auto turns = Divide(remaining, rate_q8) >> 8;
+    const float produced = static_cast<float>(turns) * AsFloat(rate_q8);
+    return turns + (produced < AsFloat(remaining));
+}
+
+std::int32_t Utilities::ComputePercentComplete(std::int32_t cost, std::int32_t progress_q8) {
+    if (cost <= 0) {
+        return -1;
+    }
+    const auto cost_q8 = FromWhole(cost);
+    if (cost_q8 == 0) {
+        throw std::domain_error("production cost wraps to zero in Q8");
+    }
+    const auto percent = Divide(Multiply(progress_q8, FromWhole(100)), cost_q8);
+    return std::min(100, percent >> 8);
+}
+
+std::uint32_t CityBuildQueue::NumEntries(ProductionItem item) const noexcept {
+    return static_cast<std::uint32_t>(std::ranges::count(entries, item, &BuildQueueNode::item));
+}
+
+bool CityBuildQueue::IsBuildingQueued(std::int32_t index) const noexcept {
+    return NumEntries({ProductionKind::building, index}) != 0;
+}
+
+std::int32_t CityBuildQueue::GetCurrentProduction(ProductionKind kind) const noexcept {
+    return !entries.empty() && entries.front().item.kind == kind ? entries.front().item.index : -1;
+}
+
+std::int32_t CityBuildQueue::GetCurrentProductionTypeModifier() const noexcept {
+    return !entries.empty() && entries.front().item.kind == ProductionKind::unit
+        ? entries.front().formation : -1;
+}
+
+std::uint32_t CityBuildQueue::GetCurrentProductionKind() const noexcept {
+    if (GetCurrentProduction(ProductionKind::building) != -1) {
+        return 0xd8a30267u;
+    }
+    if (GetCurrentProduction(ProductionKind::unit) != -1) {
+        return 0x15d11e18u;
+    }
+    if (GetCurrentProduction(ProductionKind::district) != -1) {
+        return 0x080d3734u;
+    }
+    return 0xffffffffu;
+}
+
+std::uint32_t CityBuildQueue::GetPreviousProductionTypeHash() const noexcept {
+    return previous_type_hash;
+}
+
+std::int32_t CityBuildQueue::GetCurrentBuildProgress() const {
+    if (!HasOrdinaryFront(*this)) {
+        return 0;
+    }
+    const auto item = entries.front().item;
+    return ProgressList(*this, item.kind).at(item.index);
+}
+
+std::int32_t CityBuildQueue::GetProgress(ProductionItem item) const {
+    return ProgressList(*this, item.kind).at(item.index) >> 8;
+}
+
+bool CityBuildQueue::HasProductionProgress(ProductionItem item) const {
+    const auto& list = ProgressList(*this, item.kind);
+    return item.index >= 0 && static_cast<std::size_t>(item.index) < list.size()
+        && list[item.index] > 0;
+}
+
+std::int32_t CityBuildQueue::GetPercentComplete(ProductionItem item, std::int32_t cost) const {
+    const auto stored = ProgressList(*this, item.kind).at(item.index);
+    return Utilities::ComputePercentComplete(cost, Add(stored, overflow_q8));
+}
+
+void CityBuildQueue::SetBuildingPercentComplete(
+    std::int32_t index, std::int32_t cost, std::int32_t percent) {
+    SetPercent(buildings_q8, index, cost, percent);
+}
+
+void CityBuildQueue::SetDistrictPercentComplete(
+    std::int32_t index, std::int32_t cost, std::int32_t percent) {
+    SetPercent(districts_q8, index, cost, percent);
+}
+
+void CityBuildQueue::AddDistrictBuildingModifier(std::int32_t district, std::int32_t percent) {
+    district_building_modifiers.push_back({district, percent});
+}
+
+void CityBuildQueue::RemoveDistrictBuildingModifier(std::int32_t district, std::int32_t percent) {
+    auto& list = district_building_modifiers;
+    const auto match = std::ranges::find(list, DistrictBuildingModifier{district, percent});
+    if (match != list.end()) {
+        list.erase(match);
+    }
+}
+
+std::int32_t CityBuildQueue::GetTotalDistrictBuildingModifier(std::int32_t district) const noexcept {
+    std::int32_t total = one;
+    for (const auto& entry : district_building_modifiers) {
+        if (entry.district == district) {
+            total = Add(total, FromPercent(entry.percent, 0.0f));
+        }
+    }
+    return total;
+}
+
+std::int32_t CityBuildQueue::GetTurnsLeft(ProductionItem item, const ProductionRules& rules,
+    std::int32_t yield_q8, std::int32_t adjustment_q8) const {
+    if (item.index < 0) {
+        return 0;
+    }
+    const auto stored = ProgressList(*this, item.kind).at(item.index);
+    auto rate = yield_q8;
+    switch (item.kind) {
+    case ProductionKind::unit:
+    case ProductionKind::building:
+        rate = Multiply(rate, Add(rules.multiplier_q8, adjustment_q8));
+        if (item.kind == ProductionKind::building) {
+            rate = ApplyPrerequisiteDistrict(rate, rules, *this);
+            rate = ApplyPlotModifiers(rate, rules, false);
+        }
+        break;
+    case ProductionKind::district:
+        rate = ApplyPlotModifiers(rate, rules, true);
+        rate = Multiply(rate, rules.multiplier_q8);
+        if (adjustment_q8 != 0) {
+            rate = Multiply(rate, adjustment_q8);
+        }
+        break;
+    case ProductionKind::project:
+        rate = Multiply(Multiply(rate, rules.multiplier_q8), Add(one, adjustment_q8));
+        break;
+    }
+    return Utilities::ComputeTurnsLeft(rules.cost, Add(stored, overflow_q8), rate);
+}
+
+std::int32_t CityBuildQueue::GetTurnsLeft(const ProductionRules& rules, std::int32_t yield_q8) const {
+    return HasOrdinaryFront(*this) ? GetTurnsLeft(entries.front().item, rules, yield_q8) : -1;
+}
+
+bool CityBuildQueue::AddProgress(const ProductionRules& rules, std::int32_t amount_q8,
+    std::int32_t base_q8, bool allow_overflow) {
+    if (entries.empty()) {
+        if (allow_overflow) {
+            overflow_q8 = Add(overflow_q8, base_q8);
+        }
+        return false;
+    }
+
+    const auto item = entries.front().item;
+    auto& progress = ProgressList(*this, item.kind).at(item.index);
+    const auto cost = FromWhole(rules.cost);
+    const auto remaining = std::max(0, Subtract(cost, progress));
+    const auto available = Add(amount_q8, overflow_q8);
+    progress = Add(progress, Multiply(available, ProgressMultiplier(item.kind, rules, *this)));
+    ClearOverflow();
+    if (progress < cost) {
+        return false;
+    }
+
+    // Only one order completes. Preserve the per-kind write order around
+    // the pop, even though the native callbacks aren't part of this model.
+    if (item.kind == ProductionKind::project || item.kind == ProductionKind::district) {
+        progress = 0;
+    }
+    entries.erase(entries.begin());
+    if (item.kind == ProductionKind::unit) {
+        progress = 0;
+    }
+    previous_type_hash = rules.type_hash;
+    if (item.kind == ProductionKind::building) {
+        progress = 0;
+    }
+    if (allow_overflow && base_q8 >= remaining) {
+        overflow_q8 = std::max(0, Subtract(std::min(base_q8, amount_q8), remaining));
+    }
+    return true;
+}
+
+bool CityBuildQueue::AddProgress(const ProductionRules& rules, std::int32_t amount_q8) {
+    return AddProgress(rules, amount_q8, amount_q8, true);
+}
+
+bool CityBuildQueue::FinishProgress(const ProductionRules& rules) {
+    if (entries.empty()) {
+        return false;
+    }
+    return AddProgress(rules, Subtract(FromWhole(rules.cost), GetCurrentBuildProgress()));
+}
+
+bool CityBuildQueue::AddSalvageProgress(const ProductionRules& rules, std::int32_t amount_q8,
+    ProductionOwnerTurn owner_turn) {
+    if (owner_turn == ProductionOwnerTurn::active) {
+        return AddProgress(rules, amount_q8);
+    }
+    if (owner_turn == ProductionOwnerTurn::inactive) {
+        salvage_q8 = Add(salvage_q8, amount_q8);
+    }
+    return false;
+}
+
+bool CityBuildQueue::DoTurnActivate(
+    const ProductionRules& rules, std::int32_t yield_q8, std::int32_t base_q8) {
+    // Validate the front before changing the pending salvage.
+    if (!entries.empty()) {
+        const auto item = entries.front().item;
+        (void)ProgressList(*this, item.kind).at(item.index);
+    }
+    overflow_q8 = Add(overflow_q8, salvage_q8);
+    salvage_q8 = 0;
+    return AddProgress(rules, yield_q8, base_q8, true);
+}
+
+void CityBuildQueue::ClearOverflow() noexcept {
+    overflow_q8 = 0;
+}
+
+}  // namespace c6
