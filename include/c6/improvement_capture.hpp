@@ -9,6 +9,32 @@
 
 namespace c6 {
 
+// The same player component key is also used for notification targets.
+struct ObjectPairing {
+    using Key = NotificationTarget;
+    static constexpr Key invalid{-1, 0, UINT32_MAX};
+    static constexpr std::uint32_t added = 0x9442ce92, removed = 0x67872549;
+    std::function<void(std::uint32_t subtype, Key parent, Key child)> report{};
+    void Reset();
+    void DoTurn() noexcept;
+    bool AddChild(Key parent, Key child);
+    bool RemoveChild(Key parent, Key child);
+    bool MoveChild(Key parent, Key child);
+    [[nodiscard]] Key GetParent(Key child) const;
+    [[nodiscard]] const std::vector<Key>& GetChildren(Key parent) const;
+    [[nodiscard]] std::int32_t GetNumChildren(Key parent) const;
+
+private:
+    std::map<std::uint64_t, std::vector<Key>> children;
+    std::map<std::uint64_t, Key> parents;
+};
+
+struct CaptureDistrict {
+    NotificationTarget key;
+    std::int32_t plot, air_slots;
+    bool complete = true, has_city = true, pillaged = false;
+};
+
 struct CaptureDefinition {
     bool outside_territory = false;
     bool capturable = false;
@@ -18,8 +44,8 @@ struct CaptureDefinition {
 struct CapturePlot {
     std::int32_t type = -1, improvement_owner = -1;
     // The caller resolves the owning city independently of improvement ownership.
-    bool has_owning_city = false, improvement_is_parent = false;
-    std::vector<NotificationTarget> children{};
+    bool has_owning_city = false, pillaged = false;
+    [[nodiscard]] NotificationTarget GetImprovementID(std::int32_t index) const noexcept;
     std::vector<TurnUnit*> layer_zero{};
 };
 
@@ -28,6 +54,8 @@ struct ImprovementCapture {
     Id player;
     bool major;
     const Map& map;
+    ObjectPairing& pairing;
+    std::vector<CaptureDistrict> districts{};
     std::vector<Id> improvement_plots{};
     std::map<Id, CaptureDefinition> definitions{};
     std::map<Id, CapturePlot> plots{};
@@ -44,6 +72,9 @@ struct ImprovementCapture {
     [[nodiscard]] bool IsOccupiedByEnemy(Id index) const;
     [[nodiscard]] Id GetOccupyingPlayer(Id index) const;
     static void HandleImprovementVisResets(Id player) noexcept;
+    void ExecuteForcedUnitRebase(std::span<const NotificationTarget> children, PlotCoord location);
+    void ExecuteForcedUnitRebase(NotificationTarget parent, PlotCoord location);
+    void ExecuteForcedUnitRebase();
     void ExecuteImprovementCaptures();
 };
 

@@ -2,6 +2,7 @@
 #include "c6/npc.hpp"
 #include "c6/quests.hpp"
 #include "c6/eras.hpp"
+#include "c6/espionage.hpp"
 
 #include "c6/game.hpp"
 #include "c6/deals.hpp"
@@ -1556,6 +1557,7 @@ void test_managed_upkeep() {
         void Run(Step step) override {
             Activation::Run(step);
             auto& u = *manager.upkeep;
+            check(step != Step::espionage, "bound spies called externally");
             check(step != Step::quests, "bound quests called externally");
             check(step != Step::deals, "bound deal manager also called externally");
             if (step == Step::religion) {
@@ -1663,6 +1665,15 @@ void test_managed_upkeep() {
     delegate.id = 0;
     delegate.victory_points_q8 = 767;
     upkeep.congress = &delegate;
+    PlayerEspionage spies{.owner = 0};
+    spies.sources = {{{1,2},17}, {{1,3},18}};
+    std::vector<unsigned> notices;
+    spies.notify = [&](Id id, const Notification& event) {
+        check(!id && delegate.reported_points == 2 && spies.sources.size() == 1 &&
+              resources.GetResourceAmount(0, Kind::Owned) == 0, "spy checks between Congress and resource extraction");
+        notices.push_back(event.type);
+    };
+    upkeep.espionage = &spies;
     f.managers[0] = &host.manager;
     f.state.Update(f);
     check(!f.state.players[0].simultaneous && f.state.players[1].simultaneous &&
@@ -1677,6 +1688,8 @@ void test_managed_upkeep() {
     check(era_effects.eras == std::vector{0} && era.GetEra() == 0 && era.GetGameEra() == 1 &&
           upkeep.culture_turn.era_start_turn == 17 && upkeep.culture_turn.golden,
           "culture receives live age and activation records personal and game era separately");
+    check(spies.sources.front().city.id == 3 &&
+          notices == std::vector{spies.escape_route, spies.dragnet_priority}, "spy source expiry and notices once");
     check(delegate.reported_points == 2, "Congress reports whole victory points during activation");
     check(!relations.HasDenounced(1) && relations.GetWarWearinessFrom(1) == 5,
           "denouncement expires and war weariness falls once");

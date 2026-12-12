@@ -62,7 +62,21 @@ struct NotificationTarget {
     std::int16_t owner = -1;
     std::int16_t type = -1;
     std::uint32_t id = UINT32_MAX;
-    bool operator==(const NotificationTarget&) const = default;
+    // Linux XP2 RVA 0x2006720
+    bool operator==(const NotificationTarget& rhs) const {
+        return owner == rhs.owner && id == rhs.id && type == rhs.type;
+    }
+    // Linux XP2 RVA 0x1fe2480
+    bool operator!=(const NotificationTarget& rhs) const {
+        return owner != rhs.owner || id != rhs.id || type != rhs.type;
+    }
+    // Linux XP2 RVA 0x2166b20
+    [[nodiscard]] std::int32_t GetType() const noexcept { return type; }
+    // Linux XP2 RVA 0x1fe5c30
+    [[nodiscard]] std::uint64_t GetBits() const noexcept {
+        return (std::uint64_t{id} << 32) | (std::uint32_t{static_cast<std::uint16_t>(type)} << 16)
+            | static_cast<std::uint16_t>(owner);
+    }
 };
 
 enum class DecisionType : std::uint32_t {

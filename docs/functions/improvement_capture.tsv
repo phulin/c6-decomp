@@ -1,9 +1,24 @@
 rva	implementation	test	status	limits
+0x1fe2480	c6::NotificationTarget::operator!=	tests/improvement_capture.cpp test_pairing	implemented	Player component ID.
+0x1fe5c30	c6::NotificationTarget::GetBits	tests/improvement_capture.cpp test_pairing	implemented	Player component ID.
 0x20e0990	c6::ImprovementCapture::GetImprovementPlots	tests/improvement_capture.cpp test_occupation	implemented	Live player plot list.
+0x2166b20	c6::NotificationTarget::GetType	tests/improvement_capture.cpp test_pairing	implemented	Player component ID.
+0x2696760	c6::ObjectPairing::Reset	tests/improvement_capture.cpp test_pairing	implemented	The host supplies pairing event subscribers.
+0x2696790	c6::ObjectPairing::DoTurn	tests/improvement_capture.cpp test_pairing	implemented	The host supplies pairing event subscribers.
+0x26967b0	c6::ObjectPairing::AddChild	tests/improvement_capture.cpp test_pairing	implemented	The host supplies pairing event subscribers.
+0x26969d0	c6::ObjectPairing::RemoveChild	tests/improvement_capture.cpp test_pairing	implemented	The host supplies pairing event subscribers.
+0x2696b40	c6::ObjectPairing::MoveChild	tests/improvement_capture.cpp test_pairing	implemented	The host supplies pairing event subscribers.
+0x2696bb0	c6::ObjectPairing::GetParent	tests/improvement_capture.cpp test_pairing	implemented	The host supplies pairing event subscribers.
+0x2696c70	c6::ObjectPairing::GetChildren	tests/improvement_capture.cpp test_pairing	implemented	The host supplies pairing event subscribers.
+0x2696d60	c6::ObjectPairing::GetNumChildren	tests/improvement_capture.cpp test_pairing	implemented	The host supplies pairing event subscribers.
 0x269be70	c6::PlayerHeroes::DoTurn	tests/improvement_capture.cpp test_occupation	implemented	Empty native player hook.
+0x26b11b0	c6::CapturePlot::GetImprovementID	tests/improvement_capture.cpp test_air_slots	implemented	Plot index and current improvement owner.
 0x2a5b250	c6::PlayerCities::DoTurnActivate	tests/improvement_capture.cpp test_occupation	implemented	Dispatches improvement visibility reset.
 0x2b1d1d0	c6::ImprovementCapture::IsOccupiedByEnemy	tests/improvement_capture.cpp test_occupation	implemented	Checks player list before the movement rule.
 0x2b1d270	c6::ImprovementCapture::GetOccupyingPlayer	tests/improvement_capture.cpp test_occupation	implemented	Caller supplies layer-zero roster in native order.
 0x2beb930	c6::ImprovementCapture::ExecuteImprovementCaptures	tests/improvement_capture.cpp test_air_slots	implemented	Requires stable plot and improvement iteration. Host supplies pairing, rebase, kill, city and builder effects.
 0x2bebea0	c6::ImprovementCapture::HandleImprovementVisResets	tests/improvement_capture.cpp test_occupation	implemented	Empty native rule.
 0x2bee850	c6::ImprovementCapture::IsOccupiedByEnemy	tests/improvement_capture.cpp test_occupation	implemented	Uses resolved occupation, combat and war state.
+0x2bef760	c6::ImprovementCapture::ExecuteForcedUnitRebase(children, location)	tests/improvement_capture.cpp test_rebase	implemented	Live player district and plot order. Resolved slots, city, rebase result and loss callbacks.
+0x2bef910	c6::ImprovementCapture::ExecuteForcedUnitRebase(parent, location)	tests/improvement_capture.cpp test_rebase	implemented	Live player district and plot order. Resolved slots, city, rebase result and loss callbacks.
+0x2bef9a0	c6::ImprovementCapture::ExecuteForcedUnitRebase()	tests/improvement_capture.cpp test_rebase	implemented	Live player district and plot order. Resolved slots, city, rebase result and loss callbacks.

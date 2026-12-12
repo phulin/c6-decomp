@@ -23,7 +23,8 @@ struct Actor {
 
 void test_occupation() {
     Map map{6, 4, false, false};
-    ImprovementCapture rules{0, false, map};
+    ObjectPairing pairing;
+    ImprovementCapture rules{0, false, map, pairing};
     Actor fighter{1, 10}, civilian{2, 0}, dead{3, 20};
     dead.health.delayed_death = true;
     auto& site = rules.plots[7];
@@ -47,9 +48,88 @@ void test_occupation() {
     check(rules.GetOccupyingPlayer(7) == 2, "inert activation hooks");
 }
 
+void test_pairing() {
+    using Key = NotificationTarget;
+    ObjectPairing pairs;
+    constexpr auto invalid = ObjectPairing::invalid;
+    const Key base{2, 70, 7}, other{2, 70, 8}, a{2, 1, 7}, b{1, 1, 7};
+    check(base.GetBits() == 0x0000000700460002ULL && invalid.GetBits() == 0xffffffff0000ffffULL &&
+          Key{2,-1,0}.GetType() == -1 && a.GetType() == 1, "component packing and sign extension");
+    check(base != a && a != b && base != other && !(base != base) &&
+          !(base == a) && !(a == b) && !(base == other), "all three key fields participate");
+    std::vector<unsigned> reports;
+    pairs.report = [&](unsigned subtype, Key parent, Key child) {
+        reports.push_back(subtype);
+        check(pairs.GetParent(child) == (subtype == pairs.added ? parent : invalid),
+              "both maps updated before event");
+    };
+    check(!pairs.AddChild(invalid, a) && !pairs.AddChild(base, invalid) &&
+          !pairs.RemoveChild(base, a) && pairs.GetChildren(invalid).empty() &&
+          pairs.GetParent(invalid) == invalid, "invalid and absent keys");
+    check(pairs.AddChild(base, b) && pairs.AddChild(base, a) && !pairs.AddChild(base, b) &&
+          pairs.GetNumChildren(base) == 2 && pairs.GetChildren(base) == std::vector{b,a},
+          "insertion order and duplicates");
+    pairs.DoTurn();
+    check(!pairs.MoveChild(base, b) && pairs.MoveChild(other, b) && pairs.GetChildren(base) == std::vector{a}
+          && pairs.GetParent(b) == other && !pairs.RemoveChild(base, b), "move by full key");
+    check(!pairs.MoveChild(invalid, b) && !pairs.GetNumChildren(other) &&
+          reports == std::vector{pairs.added, pairs.added, pairs.removed, pairs.added, pairs.removed},
+          "moving to invalid removes the previous pairing before failed add");
+    pairs.Reset();
+    check(!pairs.GetNumChildren(base) && pairs.GetParent(a) == invalid && reports.size() == 5,
+          "reset without removal events");
+}
+
+void test_rebase() {
+    Map map{6, 4, false, false};
+    ObjectPairing pairs;
+    ImprovementCapture rules{0, true, map, pairs};
+    Actor enemy{1, 10}, plane{0, 10};
+    rules.at_war = [](int other) { return other == 1; };
+    std::vector<int> visits;
+    rules.find_unit = [&](NotificationTarget key) -> TurnUnit* {
+        visits.push_back(key.id);
+        return key.id == 11 ? nullptr : &plane.unit;
+    };
+    rules.try_rebase = [&](TurnUnit&, const Map::Plot& plot, bool forced) {
+        check(forced, "forced placement flag");
+        visits.push_back(-plot.index);
+        return true;
+    };
+    const NotificationTarget children[]{{0, 3, 10}, {0, 1, 11}, {0, 1, 12}};
+    rules.ExecuteForcedUnitRebase(children, map.GetPlotXY(8));
+    check(visits == std::vector{11,12,-8}, "unit children only and missing unit");
+    for (int i = 1; i <= 6; ++i) {
+        NotificationTarget id{0, 3, static_cast<unsigned>(i)};
+        rules.districts.push_back({id, i, i == 2 ? 0 : 1, i != 1, i != 3, i < 5});
+        pairs.AddChild(id, {0, 1, 100u + id.id});
+    }
+    visits.clear();
+    rules.ExecuteForcedUnitRebase(rules.districts[0].key, map.GetPlotXY(1));
+    check(visits == std::vector{101,-1}, "component dispatch");
+    rules.plots[6].layer_zero = {&enemy.unit};
+    rules.improvement_plots = {7,8,9,10,11};
+    rules.definitions[2] = {false, false, 2};
+    for (int i : rules.improvement_plots) {
+        auto& site = rules.plots[i];
+        site.type = i == 11 ? 3 : 2;
+        site.improvement_owner = 0;
+        site.pillaged = i != 8 && i != 9;
+        const auto key = site.GetImprovementID(i);
+        if (i == 10) pairs.AddChild(key, key);
+        if (i == 9) site.layer_zero = {&enemy.unit};
+        pairs.AddChild(key, {0,1,200u + key.id});
+    }
+    visits.clear();
+    rules.ExecuteForcedUnitRebase();
+    check(visits == std::vector{104,-4,106,-6,207,-7,209,-9},
+          "pillaged or occupied districts first, then air improvements except self-parent");
+}
+
 void test_air_slots() {
     Map map{6, 4, false, false};
-    ImprovementCapture rules{0, true, map};
+    ObjectPairing pairing;
+    ImprovementCapture rules{0, true, map, pairing};
     Actor fighter{1, 10}, air{0, 20}, stranded{0, 10};
     rules.improvement_plots = {1, 2, 3, 4, 5, 7, 8};
     rules.definitions = {{2, {false, true}}, {3, {true, false}}, {4, {true, true, 1}}};
@@ -62,8 +142,14 @@ void test_air_slots() {
     rules.plots[4].has_owning_city = true;
     rules.plots[5].layer_zero.clear();
     auto& site = rules.plots[7];
-    site.improvement_is_parent = true;
-    site.children = {{0, 3, 1}, {0, 1, 2}, {0, 1, 3}, {0, 1, 4}};
+    const auto base = site.GetImprovementID(7);
+    check(base == NotificationTarget{0, 0x46, 7}, "owner, component type and plot");
+    for (auto child : std::vector<NotificationTarget>{{0, 3, 1}, {0, 1, 2}, {0, 1, 3}, {0, 1, 4}}) {
+        pairing.AddChild(base, child);
+    }
+    const auto self = rules.plots[8].GetImprovementID(8);
+    pairing.AddChild(self, self);
+    pairing.AddChild(self, {0, 1, 9});
     rules.at_war = [](int other) { return other == 1; };
     std::vector<int> order;
     rules.find_unit = [&](NotificationTarget child) -> TurnUnit* {
@@ -73,7 +159,7 @@ void test_air_slots() {
     };
     rules.try_rebase = [&](TurnUnit& unit, const auto& plot, bool force) {
         check(force && plot.location == map.GetPlotXY(7), "force rebase on original plot");
-        site.children.clear();
+        pairing.RemoveChild(base, {0, 1, 4});
         return &unit == &air.unit;
     };
     rules.notify = [&](int owner, unsigned hash, PlotCoord where) {
@@ -102,6 +188,8 @@ void test_air_slots() {
 int main() {
     try {
         test_occupation();
+        test_pairing();
+        test_rebase();
         test_air_slots();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

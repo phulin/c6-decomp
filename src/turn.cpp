@@ -2,6 +2,7 @@
 #include "c6/npc.hpp"
 #include "c6/quests.hpp"
 #include "c6/eras.hpp"
+#include "c6/espionage.hpp"
 #include "c6/policies.hpp"
 #include "c6/deals.hpp"
 #include "c6/diplomacy.hpp"
@@ -238,6 +239,10 @@ void PlayerTurnManager::DoTurnActivate(bool first) {
                     if (u.congress) u.congress->DoTurn();
                     else effects.Run(step);
                     break;
+                case espionage:
+                    if (u.espionage) u.espionage->DoTurn(u.turn);
+                    else effects.Run(step);
+                    break;
                 case diplomacy:
                     if (u.diplomacy) u.diplomacy->DoTurn(u.turn);
                     else effects.Run(step);
@@ -273,9 +278,13 @@ void PlayerTurnManager::DoTurnActivate(bool first) {
         }
         if (player_eras) player_eras->DoTurnActivate();
         else effects.Run(eras);
-        effects.Run(forced_unit_rebase);
-        if (improvements) improvements->ExecuteImprovementCaptures();
-        else effects.Run(improvement_captures);
+        if (improvements) {
+            improvements->ExecuteForcedUnitRebase();
+            improvements->ExecuteImprovementCaptures();
+        } else {
+            effects.Run(forced_unit_rebase);
+            effects.Run(improvement_captures);
+        }
 
         // XP2 defers transfers by ID. Later city work can change both the
         // owner and the transfer target of an already visited city.

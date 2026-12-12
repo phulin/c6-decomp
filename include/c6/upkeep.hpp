@@ -22,6 +22,7 @@ namespace score { struct Scoring; }
 namespace governors { struct Governors; }
 namespace trade { struct Manager; }
 struct UnitActivation;
+struct PlayerEspionage;
 
 struct TradeUpkeep {
     trade::Manager& manager;
@@ -78,6 +79,7 @@ struct PlayerUpkeep {
     governors::Governors* governors = nullptr;
     std::optional<TradeUpkeep> trade{};
     quests::PlayerQuests* quests = nullptr;
+    PlayerEspionage* espionage = nullptr;
 };
 
 } // namespace c6

@@ -1,5 +1,5 @@
 rva	implementation	test	status	limits
-0x2006720	c6::NotificationTarget::operator==	tests/blocking.cpp test_records	partial	Duplicate test varies owner only. Type and numeric ID differences untested.
+0x2006720	c6::NotificationTarget::operator==	tests/improvement_capture.cpp test_pairing	implemented	Compares owner, ID and type.
 0x208e9e0	c6::IsNotification	tests/blocking.cpp test_component_ids	implemented	Owner and ID validation followed by notification type check
 0x20a8dc0	c6::victory::DefeatUnit::IsDead	tests/victory.cpp CheckRoster	implemented	Resolved damage threshold
 0x2336720	c6::victory::PlayerDefaultDefeat::Bind	tests/victory.cpp CheckDefaultDefeat	partial	Only the stock single-member TestAll set

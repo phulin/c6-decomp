@@ -43,6 +43,7 @@ The production build is C++ only. CMake builds a static library and a line-orien
 | [religion](docs/religion.md) | Faith accrual, pantheons, city pressure, followers, majority and forecasts. The caller supplies purchasing queries and belief choices. |
 | [founding](docs/found_city.md) | The Settler operation creates the city, claims initial territory and removes the unit from the map. Later cleanup and some effects require the host. |
 | [NPC turns](docs/npc.md) | AI priority polling, job boundaries, controller cleanup, Barbarian camps and Free Cities activation. Scheduler uses the world RNG. Strategy and behavior tree listeners remain external. |
+| [espionage](docs/espionage.md) | Source expiry, returning spies, promotions and notification requests. The host supplies placement and notification delivery. |
 | [quests](docs/quests.md) | City-state quests, cancellation, rewards and world cleanup. The host provides player contacts and gameplay events. |
 | [Congress](docs/congress.md) | Favor, voting, refunds, emergencies and phase signals. Resolutions support player targets. The scheduler test uses synthetic rules. |
 | [diplomacy](docs/diplomacy.md) | Pending sessions, actions and deals, weariness, war flags and denouncement expiry. The scheduler validates pending sessions before NPC deactivation and closes them at turn end. |
@@ -54,7 +55,7 @@ The production build is C++ only. CMake builds a static library and a line-orien
 | [trade](docs/trade.md) | Trader activation, capacity, world preview cleanup, route lifecycle and city yields. Pathfinder queries and dispatch remain external. |
 | [unit activation](docs/unit_activation.md) | Unit maintenance, shortages, climate consumption, operation checks and promotion notifications. Supply definitions, operation managers and visibility. |
 | [builder](docs/builder.md) | Build requests, charges, resource access and boosts. Archived Tobacco and Iron Mine checks cover production effects and resource accumulation. |
-| [improvement capture](docs/improvement_capture.md) | Enemy occupation, air-slot eviction and paired builder changes before city upkeep. The host supplies rebase outcomes and map subscribers. |
+| [improvement capture](docs/improvement_capture.md) | Enemy occupation, object pairing, forced rebase from districts and improvements and paired builder changes before city upkeep. The host supplies rebase outcomes and map subscribers. |
 | [movement](docs/movement.md) | Directed movement costs, formation and unit accounting, path validation, node caching and preview costs. Requires resolved world queries. Move To executes a supplied route with ordinary adjacent land placement. Two-layer formation path search is connected. Stacking, border and shore rules use supplied map, occupancy and visibility queries. Exceptional placement effects remain external. |
 | [skip_turn](docs/skip_turn.md) | Skip Turn validation, queue replacement, activation and path clearing. Message execution, queue changes and Move To continuation include one recorded step. The caller resolves world queries. |
 | [fortify](docs/fortify.md) | Fortify eligibility, shared fortification counter and transition to Sentry. The caller manages the queue and scheduling. |
