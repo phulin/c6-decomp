@@ -93,6 +93,7 @@ cpp_checks!(disaster_damage);
 cpp_checks!(research);
 cpp_checks!(research_init);
 cpp_checks!(production);
+cpp_checks!(city_operation_requests);
 cpp_checks!(training);
 cpp_checks!(movement);
 cpp_checks!(formation_commands);

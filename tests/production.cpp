@@ -1,4 +1,5 @@
 #include "c6/production.hpp"
+#include "c6/city_operation_requests.hpp"
 #include "c6/found_city.hpp"
 #include "c6/city_yield.hpp"
 #include "c6/turn.hpp"
@@ -1161,8 +1162,17 @@ void CheckRecordedGranary() {
     Check(build.CanStart(queue, request) && !build.Start(queue, request) && !queue.Front() &&
           queue.GetConstructionPlot(3) == -1, "synthetic pre-Pottery front rejection");
     pottery = true;
+    c6::Map map{44, 26, true, false};
+    c6::city_operations::Cache cache{manager, map, queue};
+    cache.player.active = true;
+    cache.find = [&](auto id) { return id == city.key.id ? &queue : nullptr; };
+    int updates = 0;
+    cache.update_blocking = [&](int owner) { Check(owner == 0, "Granary owner"); ++updates; };
+    cache.broadcast = [&](const auto& message) { message.Execute(cache); };
+    c6::city_operations::RequestCityOperation(cache, city.key.owner, city.key.id,
+        c6::CityBuildOperation::hash, {{0xb5361112, granary.type_hash}});
     Check(queue.CanConstruct(3, result) && result.technology == -1 && queue.CanConstruct(3, 502) &&
-          queue.AddOrder(request) && city.queue.GetSize() == 1 && !queue.GetCurrentBuildProgress() &&
+          updates == 1 && city.queue.GetSize() == 1 && !queue.GetCurrentBuildProgress() &&
           queue.GetConstructionPlot(3) == 502, "Granary selection after Pottery");
     Check(!queue.AddProgress(granary, 16639, &completion) && !buildings.HasBuilding(3)
         && queue.GetConstructionPlot(3) == 502, "Granary before activation");

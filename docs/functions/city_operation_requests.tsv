@@ -1,0 +1,18 @@
+rva	implementation	test	status	limits
+0x1fe6f30	c6::BuildOperation::BuildOperation	tests/city_operation_requests.cpp messages	implemented	-
+0x2d21920	c6::BuildOperation::operator=	tests/city_operation_requests.cpp messages	implemented	-
+0x2d21850	c6::BuildRequest::operator=	tests/city_operation_requests.cpp messages	implemented	-
+0x271c960	c6::CachedTurn::IsTurnActive	tests/city_operation_requests.cpp dispatch	implemented	Bound owner, decoded fields and supplied event sinks.
+0x27e3260	c6::CachedTurn::CanUnreadyTurn	tests/city_operation_requests.cpp dispatch	implemented	Bound owner, decoded fields and supplied event sinks.
+0x2d21840	c6::city_operations::Message::GetInstanceName	tests/city_operation_requests.cpp messages	implemented	-
+0x2d215b0	c6::city_operations::Message::Message	tests/city_operation_requests.cpp messages	implemented	-
+0x2d21610	c6::city_operations::Message::Message	tests/city_operation_requests.cpp messages	implemented	-
+0x2d218a0	c6::city_operations::Message::CreateMessage	tests/city_operation_requests.cpp messages	implemented	-
+0x2d21680	c6::city_operations::Message::Init	tests/city_operation_requests.cpp messages	implemented	-
+0x2d21910	c6::city_operations::Message::GetUnreadiesTurn	tests/city_operation_requests.cpp messages	implemented	-
+0x2d216b0	c6::city_operations::Message::Execute	tests/city_operation_requests.cpp dispatch	implemented	Bound owner, decoded fields and supplied event sinks.
+0x271c4b0	c6::city_operations::Cache::CanStartOperation	tests/city_operation_requests.cpp dispatch	implemented	Bound owner, decoded fields and supplied event sinks.
+0x271c5c0	c6::city_operations::Cache::RequestOperation	tests/city_operation_requests.cpp dispatch	implemented	Bound owner, decoded fields and supplied event sinks.
+0x2c7bf20	c6::city_operations::CityOperations::CanStart	tests/city_operation_requests.cpp dispatch	implemented	Bound owner, decoded fields and supplied event sinks.
+0x2c7c010	c6::city_operations::CityOperations::Request	tests/city_operation_requests.cpp dispatch	implemented	Bound owner, decoded fields and supplied event sinks.
+0x2c7e2d0	c6::city_operations::RequestCityOperation	tests/city_operation_requests.cpp dispatch	implemented	Bound owner, decoded fields and supplied event sinks.

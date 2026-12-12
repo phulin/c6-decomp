@@ -2,7 +2,7 @@ rva	implementation	test	status	limits
 0x1fccc30	c6::PlayerBuildingProduction::GetBuildBuilding	tests/production.cpp CheckPlayerBuildings	implemented	Resolved indices, negative or out of range gives -1.
 0x1fe2700	c6::CityBuildings::GetNumUnitsSupported	tests/training.cpp CheckSpecialUnits	implemented	Signed 16-bit support count per building.
 0x1fe29e0	c6::PlayerBuildingProduction::CanEverConstruct	tests/production.cpp CheckPlayerBuildings	implemented	Checks the initialized player replacement table.
-0x1fe4a50	c6::BuildRequest::BuildRequest	tests/production.cpp CheckBuildRequests	implemented	Decoded request, shared parameters. Trailing transport flag omitted.
+0x1fe4a50	c6::BuildRequest::BuildRequest	tests/production.cpp CheckBuildRequests	implemented	Decoded request with shared parameters and trailing flag.
 0x1fe4b40	c6::CityBuildOperation::GetParameters	tests/production.cpp CheckOperationFields	implemented	Borrowed view of the shared Build block.
 0x1fe4b50	c6::BuildQueueNode::GetUnitType	tests/production.cpp CheckOperationFields	implemented	Single active category.
 0x1fe4bc0	c6::City::GetPopulation	tests/growth.cpp CheckPopulationEffects	implemented	-

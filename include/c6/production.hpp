@@ -75,14 +75,30 @@ struct BuildParameters : BuildQueueNode {
     BuildParameters() : BuildQueueNode{{static_cast<ProductionKind>(-1), -1}, -1} {}
 };
 
-struct BuildRequest {
+struct BuildOperation {
     std::int32_t operation = -1;
     std::shared_ptr<BuildParameters> parameters{};
     std::uint32_t flags = 0;
+    // Linux XP2 RVA 0x1fe6f30
+    BuildOperation() = default;
+    BuildOperation(const BuildOperation&) = default;
+    BuildOperation(BuildOperation&&) noexcept = default;
+    // Linux XP2 RVA 0x2d21920
+    BuildOperation& operator=(const BuildOperation&) = default;
+    BuildOperation& operator=(BuildOperation&&) noexcept = default;
+};
+
+struct BuildRequest : BuildOperation {
     BuildInsertMode mode = BuildInsertMode::back;
     std::int32_t index = -1, source = -1;
+    bool from_user = false;
     // Linux XP2 RVA 0x1fe4a50
     BuildRequest() = default;
+    BuildRequest(const BuildRequest&) = default;
+    BuildRequest(BuildRequest&&) noexcept = default;
+    // Linux XP2 RVA 0x2d21850
+    BuildRequest& operator=(const BuildRequest&) = default;
+    BuildRequest& operator=(BuildRequest&&) noexcept = default;
 };
 
 struct CityBuildQueue;
