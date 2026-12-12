@@ -375,6 +375,11 @@ void test_player_predicates() {
         p.needs_activation = mask & 4;
         p.needs_activation_event = mask & 8;
         check(p.NeedsTurnActivate() == (mask == 5 || mask == 13), "activation candidate");
+        const auto before = p;
+        check(p.NeedsSequentialActivate(false) == (mask == 5 || mask == 13),
+              "sequential activation candidate");
+        check(!p.NeedsSequentialActivate(true), "simultaneous player selected for sequential turn");
+        check(p == before, "sequential activation query mutated player state");
         check(p.NeedsTurnActivateUpdate() == (mask == 11 || mask == 15), "activation update");
         check(p.IsTurnActiveComplete() == ((mask & 2) != 0 && mask != 11 && mask != 15),
               "instance completion predicate");

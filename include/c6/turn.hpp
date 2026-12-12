@@ -27,6 +27,7 @@ struct PlayerTurn {
     std::int32_t blocking_state = 0;
 
     [[nodiscard]] bool NeedsTurnActivate() const noexcept;
+    [[nodiscard]] bool NeedsSequentialActivate(bool simultaneous_turns) const noexcept;
     [[nodiscard]] bool NeedsTurnActivateUpdate() const noexcept;
     [[nodiscard]] bool IsTurnActiveComplete() const noexcept;
     [[nodiscard]] bool IsTurnActiveAndUpdated() const noexcept;

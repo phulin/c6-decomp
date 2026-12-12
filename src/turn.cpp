@@ -8,30 +8,42 @@
 
 namespace c6 {
 
+// Linux XP2 RVA 0x2b5bbf0
 bool PlayerTurn::NeedsTurnActivate() const noexcept {
     return alive && !active && needs_activation;
 }
 
+// Linux XP2 RVA 0x2b5bce0
+bool PlayerTurn::NeedsSequentialActivate(bool simultaneous_turns) const noexcept {
+    return NeedsTurnActivate() && !simultaneous_turns;
+}
+
+// Linux XP2 RVA 0x2b5bc30
 bool PlayerTurn::NeedsTurnActivateUpdate() const noexcept {
     return alive && active && needs_activation_event;
 }
 
+// Linux XP2 RVA 0x2b316e0
 bool PlayerTurn::IsTurnActiveComplete() const noexcept {
     return active && !NeedsTurnActivateUpdate();
 }
 
+// Linux XP2 RVA 0x2b5bc70
 bool PlayerTurn::IsTurnActiveAndUpdated() const noexcept {
     return alive && active && !needs_activation_event;
 }
 
+// Linux XP2 RVA 0x2b5bbc0
 bool PlayerTurn::PreviouslyActiveThisTurn() const noexcept {
     return !needs_activation_event && !active;
 }
 
+// Linux XP2 RVA 0x2b31590
 bool PlayerTurnManager::IsBarbarian() const noexcept {
     return player.civilization_level == 0xd959ec24u;
 }
 
+// Linux XP2 RVA 0x2c27eb0
 void PlayerTurnManager::SetAttacksRemaining(movement::Id id, std::int32_t value) {
     auto& unit = player.units.at(id);
     if (unit.attacks_remaining != value) {
@@ -40,10 +52,12 @@ void PlayerTurnManager::SetAttacksRemaining(movement::Id id, std::int32_t value)
     }
 }
 
+// Linux XP2 RVA 0x26af860
 void PlayerTurnManager::RestoreAttacksRemaining(movement::Id id) {
     SetAttacksRemaining(id, player.units.at(id).GetMaxNumAttacks());
 }
 
+// Linux XP2 RVA 0x2c27f70
 void PlayerTurnManager::SetProcessedTurn(movement::Id id, bool processed) {
     auto& flag = effects.ProcessedTurn(id);
     if (flag != processed) {
@@ -54,6 +68,7 @@ void PlayerTurnManager::SetProcessedTurn(movement::Id id, bool processed) {
     }
 }
 
+// Linux XP2 RVA 0x2ba0b60
 void PlayerTurnManager::DoTurnActivate(bool first) {
     using enum ActivationStep;
     if (first) {
@@ -175,9 +190,12 @@ void Processor::ActivatePlayer(std::int32_t id) {
     }
 }
 
+// Partial. Sequential scan only. The scheduler handles phase transitions separately.
+// Linux XP2 RVA 0x2a0bf90
 void Processor::ActivateNextPlayer() {
     for (std::int32_t id = 0; id < std::ssize(players); ++id) {
-        if (players[id].NeedsTurnActivate()) {
+        const auto& player = players[id];
+        if (player.valid && player.NeedsSequentialActivate(/*simultaneous_turns=*/false)) {
             ActivatePlayer(id);
             return;
         }
