@@ -120,6 +120,30 @@ std::int32_t ProgressMultiplier(
     return kind == ProductionKind::district ? ApplyPlotModifiers(combined, rules, true) : combined;
 }
 
+void ValidateCompletion(std::int32_t index, const BuildingCompletion& completion) {
+    (void)completion.buildings.entries.at(index);
+    if (std::ranges::any_of(completion.yield_percent, [](auto percent) { return percent > 0; })) {
+        if (!completion.grant_yield) {
+            throw std::invalid_argument("building completion requires a player yield sink");
+        }
+        (void)completion.economic.AdjustForGameSpeed(FromWhole(completion.definition_cost));
+    }
+}
+
+void ValidateFront(const CityBuildQueue& queue, const ProductionRules& rules,
+    const BuildingCompletion* completion) {
+    if (!queue.entries.empty()) {
+        const auto item = queue.entries.front().item;
+        (void)ProgressList(queue, item.kind).at(item.index);
+        if (completion && item.kind == ProductionKind::building) {
+            if (rules.wonder) {
+                throw std::invalid_argument("wonder creation unsupported");
+            }
+            ValidateCompletion(item.index, *completion);
+        }
+    }
+}
+
 }  // namespace
 
 std::int32_t Utilities::ComputeTurnsLeft(
@@ -271,8 +295,140 @@ std::int32_t CityBuildQueue::GetTurnsLeft(const ProductionRules& rules, std::int
     return HasOrdinaryFront(*this) ? GetTurnsLeft(entries.front().item, rules, yield_q8) : -1;
 }
 
+// Linux XP2 RVA 0x2863e90
+std::int32_t CityBuildings::GetBuildingLocation(std::int32_t index) const noexcept {
+    return static_cast<std::size_t>(index) < entries.size() ? entries[index].location : -1;
+}
+
+// Linux XP2 RVA 0x2863f50
+void CityBuildings::SetBuildingLocation(std::int32_t index, std::int32_t plot) noexcept {
+    if (static_cast<std::size_t>(index) < entries.size()) {
+        entries[index].location = static_cast<std::int16_t>(plot);
+    }
+}
+
+// Linux XP2 RVA 0x2863e70
+bool CityBuildings::HasBuilding(std::int32_t index) const noexcept {
+    return GetBuildingLocation(index) >= 0;
+}
+
+// Linux XP2 RVA 0x2864b60
+bool CityBuildings::IsPillaged(std::int32_t index) const noexcept {
+    return static_cast<std::size_t>(index) < entries.size() && entries[index].pillaged;
+}
+
+// Linux XP2 RVA 0x28646f0
+std::int32_t CityBuildings::GetNumBuildingsAtLocation(std::int32_t plot) const noexcept {
+    return static_cast<std::int32_t>(std::ranges::count_if(entries, [plot](const auto& entry) {
+        return entry.location >= 0 && entry.location == plot;
+    }));
+}
+
+// Linux XP2 RVA 0x289c360
+std::int32_t CityBuildings::GetEraCreated(std::int32_t index) const {
+    return entries.at(index).era_created;
+}
+
+// Linux XP2 RVA 0x2864f00
+void CityBuildings::SetEraCreatedToGameEra(std::int32_t index, std::int32_t game_era) {
+    entries.at(index).era_created = static_cast<std::int16_t>(game_era);
+}
+
+// Linux XP2 RVA 0x2a1be80
+void BuildingStats::OnBuildingConstructed(std::int32_t index, std::int32_t plot, bool constructed) {
+    if (plot >= 0 && index != -1 && constructed) {
+        auto& count = static_cast<std::size_t>(index) < counts.size() ? counts[index] : fallback;
+        count = Add(count, 1);
+    }
+}
+
+// Linux XP2 RVA 0x28bcd80
+std::int32_t BuildingStats::GetNumBuildingsBuilt(std::int32_t index) const {
+    return static_cast<std::size_t>(index) < counts.size() ? counts[index] : fallback;
+}
+
+// Linux XP2 RVA 0x2855900
+std::int32_t CityBuildQueue::GetConstructionPlot(std::int32_t index) const noexcept {
+    return static_cast<std::size_t>(index) < construction_plots.size() ? construction_plots[index] : -1;
+}
+
+// Linux XP2 RVA 0x2858710
+void CityBuildQueue::SetConstructionPlot(std::int32_t index, std::int32_t plot) noexcept {
+    if (static_cast<std::size_t>(index) < construction_plots.size()) {
+        construction_plots[index] = static_cast<std::int16_t>(plot);
+    }
+}
+
+// Linux XP2 RVA 0x2859570
+bool CityBuildQueue::PostCreateBuilding(std::int32_t index, std::int32_t plot,
+    const BuildingCompletion& completion) {
+    if (plot < 0) {
+        plot = GetConstructionPlot(index);
+        if (plot < 0) {
+            return false;
+        }
+    }
+    ValidateCompletion(index, completion);
+    for (std::size_t yield = 0; yield < completion.yield_percent.size(); ++yield) {
+        const auto percent = completion.yield_percent[yield];
+        if (percent > 0) {
+            // The integer speed adjustment discards fractions before ScaleByPercentage.
+            const auto cost = completion.economic.AdjustForGameSpeed(FromWhole(completion.definition_cost)) >> 8;
+            const auto scaled = std::int64_t{FromWhole(cost)} * FromWhole(percent) / FromWhole(100);
+            completion.grant_yield(static_cast<std::int32_t>(yield), static_cast<std::int32_t>(scaled));
+        }
+    }
+    auto& buildings = completion.buildings;
+    buildings.SetBuildingLocation(index, plot);
+    buildings.SetEraCreatedToGameEra(index, completion.game_era);
+    SetConstructionPlot(index, -1);
+    if (completion.stats) {
+        completion.stats->OnBuildingConstructed(index, buildings.GetBuildingLocation(index), true);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2858e80
+bool CityBuildQueue::CheckIfBuildingFinished(const ProductionRules& rules, BuildProgressStatus& status,
+    const BuildingCompletion* completion) {
+    status.finished = false;
+    if (entries.empty() || entries.front().item.kind != ProductionKind::building) {
+        return false;
+    }
+    const auto index = entries.front().item.index;
+    status.cost = rules.cost;
+    if (static_cast<std::size_t>(index) >= buildings_q8.size()) {
+        return false;
+    }
+    status.progress_q8 = buildings_q8[index];
+    if (status.progress_q8 < FromWhole(status.cost)) {
+        return false;
+    }
+
+    ValidateFront(*this, rules, completion);
+    entries.erase(entries.begin());
+    previous_type_hash = rules.type_hash;
+    if (completion) {
+        auto& buildings = completion->buildings;
+        if (buildings.IsPillaged(index)) {
+            if (buildings.HasBuilding(index)) {
+                buildings.entries[index].pillaged = false;
+                SetBuildingPercentComplete(index, rules.cost, 100);
+            }
+            SetConstructionPlot(index, -1);
+            buildings.SetEraCreatedToGameEra(index, completion->game_era);
+        } else if (const auto plot = GetConstructionPlot(index); plot != -1) {
+            PostCreateBuilding(index, plot, *completion);
+        }
+    }
+    buildings_q8[index] = 0;
+    status.finished = true;
+    return true;
+}
+
 bool CityBuildQueue::AddProgress(const ProductionRules& rules, std::int32_t amount_q8,
-    std::int32_t base_q8, bool allow_overflow) {
+    std::int32_t base_q8, bool allow_overflow, const BuildingCompletion* completion) {
+    ValidateFront(*this, rules, completion);
     if (entries.empty()) {
         if (allow_overflow) {
             overflow_q8 = Add(overflow_q8, base_q8);
@@ -287,22 +443,23 @@ bool CityBuildQueue::AddProgress(const ProductionRules& rules, std::int32_t amou
     const auto available = Add(amount_q8, overflow_q8);
     progress = Add(progress, Multiply(available, ProgressMultiplier(item.kind, rules, *this)));
     ClearOverflow();
-    if (progress < cost) {
-        return false;
-    }
-
-    // Only one order completes. Preserve the per-kind write order around
-    // the pop, even though the native callbacks aren't part of this model.
-    if (item.kind == ProductionKind::project || item.kind == ProductionKind::district) {
-        progress = 0;
-    }
-    entries.erase(entries.begin());
-    if (item.kind == ProductionKind::unit) {
-        progress = 0;
-    }
-    previous_type_hash = rules.type_hash;
     if (item.kind == ProductionKind::building) {
-        progress = 0;
+        BuildProgressStatus status;
+        if (!CheckIfBuildingFinished(rules, status, completion)) {
+            return false;
+        }
+    } else {
+        if (progress < cost) {
+            return false;
+        }
+        if (item.kind != ProductionKind::unit) {
+            progress = 0;
+        }
+        entries.erase(entries.begin());
+        if (item.kind == ProductionKind::unit) {
+            progress = 0;
+        }
+        previous_type_hash = rules.type_hash;
     }
     if (allow_overflow && base_q8 >= remaining) {
         overflow_q8 = std::max(0, Subtract(std::min(base_q8, amount_q8), remaining));
@@ -310,21 +467,22 @@ bool CityBuildQueue::AddProgress(const ProductionRules& rules, std::int32_t amou
     return true;
 }
 
-bool CityBuildQueue::AddProgress(const ProductionRules& rules, std::int32_t amount_q8) {
-    return AddProgress(rules, amount_q8, amount_q8, true);
+bool CityBuildQueue::AddProgress(const ProductionRules& rules, std::int32_t amount_q8,
+    const BuildingCompletion* completion) {
+    return AddProgress(rules, amount_q8, amount_q8, true, completion);
 }
 
-bool CityBuildQueue::FinishProgress(const ProductionRules& rules) {
+bool CityBuildQueue::FinishProgress(const ProductionRules& rules, const BuildingCompletion* completion) {
     if (entries.empty()) {
         return false;
     }
-    return AddProgress(rules, Subtract(FromWhole(rules.cost), GetCurrentBuildProgress()));
+    return AddProgress(rules, Subtract(FromWhole(rules.cost), GetCurrentBuildProgress()), completion);
 }
 
 bool CityBuildQueue::AddSalvageProgress(const ProductionRules& rules, std::int32_t amount_q8,
-    ProductionOwnerTurn owner_turn) {
+    ProductionOwnerTurn owner_turn, const BuildingCompletion* completion) {
     if (owner_turn == ProductionOwnerTurn::active) {
-        return AddProgress(rules, amount_q8);
+        return AddProgress(rules, amount_q8, completion);
     }
     if (owner_turn == ProductionOwnerTurn::inactive) {
         salvage_q8 = Add(salvage_q8, amount_q8);
@@ -333,15 +491,12 @@ bool CityBuildQueue::AddSalvageProgress(const ProductionRules& rules, std::int32
 }
 
 bool CityBuildQueue::DoTurnActivate(
-    const ProductionRules& rules, std::int32_t yield_q8, std::int32_t base_q8) {
-    // Validate the front before changing the pending salvage.
-    if (!entries.empty()) {
-        const auto item = entries.front().item;
-        (void)ProgressList(*this, item.kind).at(item.index);
-    }
+    const ProductionRules& rules, std::int32_t yield_q8, std::int32_t base_q8,
+    const BuildingCompletion* completion) {
+    ValidateFront(*this, rules, completion);
     overflow_q8 = Add(overflow_q8, salvage_q8);
     salvage_q8 = 0;
-    return AddProgress(rules, yield_q8, base_q8, true);
+    return AddProgress(rules, yield_q8, base_q8, true, completion);
 }
 
 void CityBuildQueue::ClearOverflow() noexcept {

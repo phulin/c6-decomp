@@ -48,9 +48,79 @@ incoming amount less the remainder, floored at zero. Previous overflow
 and production bonuses can complete the item without generating any new
 overflow.
 
+## Ordinary building completion
+
+Pass a borrowed `BuildingCompletion` to the queue update to connect it to
+the city's `CityBuildings` and optionally game-wide `BuildingStats`. Omitting
+the argument retains the isolated queue accounting path. Size the building
+records, construction plots and progress by building definition and initialize
+unused construction plots to −1. Placement legality is an input. A nonnegative
+plot index represents a valid, resolved map location. The native coordinate
+conversion and map lookup at `0x2864270` are outside this component.
+
+The [per-function table](functions/building_completion.tsv) lists the direct
+tests and RVAs. The Linux XP2 call sites in `edges.tsv` and disassembly show
+the following sequence.
+
+1. `CheckIfBuildingFinished` at `0x2858e80` resets the finished flag. A building
+   front sets the whole cost, then a known definition supplies raw progress.
+   The status preserves progress before clearing, including excess Q8. Meeting
+   cost pops the front and sets the previous hash. The model uses the progress
+   vector extent for the definition lookup.
+2. Pillaged buildings take the repair branch. On an ordinary existing plot
+   the local effects of `SetPillaged` at `0x2864ba0` clear the flag and set
+   progress to 100 percent at `0x2864dbd`. Repair clears the construction plot
+   and updates the era without granting creation bonuses or changing the count.
+   Bridge effects, notifications, signals and appeal changes are omitted.
+3. Otherwise plot −1 skips creation. `PostCreateBuilding` at `0x2859570`
+   falls back to the stored plot for an invalid direct argument. For ordinary
+   buildings the loop at `0x2859744` grants positive completion percentages
+   in yield definition order. A caller-supplied player yield sink receives
+   Q8 amounts. The definition cost goes through whole speed adjustment
+   (`0x2be38b0`) before `ScaleByPercentage` (`0x1fe7310`) divides the widened
+   Q8 product by 25600. These one-time grants are independent of recurring
+   building food or housing. Supply the unmodified definition cost when
+   using grants. The sink must return normally.
+4. Creation stores the building location, stamps the game era and clears
+   the construction plot in that order. All three fields use signed 16-bit
+   storage. The game construction signal at `0x2859a7b` reaches the statistics
+   listener at `0x2a1be80`. Its index list shares one fallback count across
+   invalid indices (`0x2a1c600`, `0x28bcfd0`). A negative plot, building −1
+   or false construction flag suppresses the increment.
+5. In all three completion cases the queue clears progress and marks the
+   status finished. Overflow is calculated afterward by `AddProgress`.
+
+The creation path assumes ordinary noncapital buildings without Great Work
+slots, placement effects or defenses. Wonders are rejected with an attached
+completion context. City rules callbacks, appeal, reports and other signal
+listeners remain outside this reconstruction. The local path draws no RNG.
+
 ## Checks against archived observations
 
-`tests/production.cpp` includes six cases transcribed from the supplied
+For `CheckRecordedGranary` I checked the Linux capture documented by
+`c6-re/docs/linux-granary-growth.md` in
+`c6-re/artifacts/linux-granary-growth/native-1/action`. The Granary has
+index 3 and hash `0xd26a83b4`. The values immediately after this hash in
+`before-player-0-0.bin` and `granary-round-1/after-player-0-0.bin` give
+these fixture-specific offsets and changes.
+
+| Field | Before offset | Round 1 offset | Before → Round 1 |
+| --- | ---: | ---: | ---: |
+| Progress Q8 | 7877 | 7785 | 16639 → 0 |
+| Construction plot | 8747 | 8655 | 502 → −1 |
+| Location | 15377 | 15285 | −1 → 502 |
+| Pillaged | 16032 | 15940 | 0 → 0 |
+| Era created | 16584 | 16492 | −1 → 0 |
+
+The round-one empty queue starts at byte 7201 and records 1023 Q8 overflow
+and the Granary hash. The test supplies production 1024 Q8 for both amounts.
+The count changes from zero to one in the companion
+`inputs-1/turn-building-production-{before,after}.json` observations. Those
+counts bracket both rounds. The isolated repair and percentage examples use
+disassembly-derived expectations. No live engine comparison ran for them.
+
+
+`tests/production.cpp` also includes six cases transcribed from the supplied
 Linux captures under `c6-re/artifacts`. These are small numeric regressions.
 The test needs no game files. For the first five cases the inputs are in
 `action/city-batch.jsonl` under the roots below. The native fixture driver
@@ -82,9 +152,10 @@ decoding.
 ## Boundaries
 
 The component accepts prevalidated, ordinary orders and resolved inputs.
-It omits order legality, insertion, cost and yield derivation, repairs,
+It omits order legality, insertion, cost and yield derivation,
 upgrades, special projects, occupied plots, resource handling, entity
-creation, population changes, new-front processing, notifications and
+creation beyond the ordinary buildings above, population changes, new-front
+processing, notifications and
 other callbacks. Queue vectors must be sized for the definition catalog.
 Out-of-range indexed updates throw before changing state. A positive cost
 that wraps to a zero Q8 denominator throws instead of attempting native

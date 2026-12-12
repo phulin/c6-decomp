@@ -1,0 +1,14 @@
+rva	implementation	test	status	limits
+0x2863e90	c6::CityBuildings::GetBuildingLocation	tests/production.cpp::CheckBuildingRecords	implemented	-
+0x2863f50	c6::CityBuildings::SetBuildingLocation	tests/production.cpp::CheckBuildingRecords	partial	Ordinary buildings only. Omits capital, Great Works and placement effects.
+0x2863e70	c6::CityBuildings::HasBuilding	tests/production.cpp::CheckBuildingRecords	implemented	-
+0x2864b60	c6::CityBuildings::IsPillaged	tests/production.cpp::CheckBuildingRecords	implemented	-
+0x28646f0	c6::CityBuildings::GetNumBuildingsAtLocation	tests/production.cpp::CheckBuildingRecords	implemented	-
+0x289c360	c6::CityBuildings::GetEraCreated	tests/production.cpp::CheckBuildingRecords	implemented	-
+0x2864f00	c6::CityBuildings::SetEraCreatedToGameEra	tests/production.cpp::CheckBuildingRecords	implemented	-
+0x2a1be80	c6::BuildingStats::OnBuildingConstructed	tests/production.cpp::CheckBuildingRecords	implemented	-
+0x28bcd80	c6::BuildingStats::GetNumBuildingsBuilt	tests/production.cpp::CheckBuildingRecords	implemented	-
+0x2855900	c6::CityBuildQueue::GetConstructionPlot	tests/production.cpp::CheckBuildingRecords	implemented	-
+0x2858710	c6::CityBuildQueue::SetConstructionPlot	tests/production.cpp::CheckBuildingRecords	implemented	-
+0x2859570	c6::CityBuildQueue::PostCreateBuilding	tests/production.cpp::CheckBuildingCompletion	partial	Resolved plots and ordinary buildings. Omits wonders, defenses, appeal, rules and other listeners.
+0x2858e80	c6::CityBuildQueue::CheckIfBuildingFinished	tests/production.cpp::CheckBuildingCompletion	partial	Front order only. Assumes resolved plots, ordinary creation and local repairs.

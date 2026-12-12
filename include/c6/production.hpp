@@ -1,8 +1,11 @@
 #pragma once
 
 #include "c6/estimates.hpp"
+#include "c6/growth.hpp"
 
 #include <cstdint>
+#include <functional>
+#include <span>
 #include <vector>
 
 namespace c6 {
@@ -48,10 +51,55 @@ struct DistrictBuildingModifier {
 
 enum class ProductionOwnerTurn { invalid, inactive, active };
 
+struct CityBuilding {
+    std::int16_t location = -1;
+    std::int16_t era_created = -1;
+    bool pillaged = false;
+};
+
+struct CityBuildings {
+    std::vector<CityBuilding> entries;  // One per building definition.
+
+    [[nodiscard]] std::int32_t GetBuildingLocation(std::int32_t index) const noexcept;
+    void SetBuildingLocation(std::int32_t index, std::int32_t plot) noexcept;
+    [[nodiscard]] bool HasBuilding(std::int32_t index) const noexcept;
+    [[nodiscard]] bool IsPillaged(std::int32_t index) const noexcept;
+    [[nodiscard]] std::int32_t GetNumBuildingsAtLocation(std::int32_t plot) const noexcept;
+    [[nodiscard]] std::int32_t GetEraCreated(std::int32_t index) const;
+    void SetEraCreatedToGameEra(std::int32_t index, std::int32_t game_era);
+};
+
+struct BuildingStats {
+    std::vector<std::int32_t> counts;  // Game-wide, in definition order.
+    std::int32_t fallback = 0;
+
+    void OnBuildingConstructed(std::int32_t index, std::int32_t plot, bool constructed);
+    [[nodiscard]] std::int32_t GetNumBuildingsBuilt(std::int32_t index) const;
+};
+
+// Borrowed for one update. Positive completion bonuses use the definition's
+// original cost and a player yield sink, independently of recurring city yields.
+struct BuildingCompletion {
+    CityBuildings& buildings;
+    std::int32_t game_era;
+    BuildingStats* stats = nullptr;
+    std::int32_t definition_cost = 0;
+    Economic economic{100};
+    std::span<const std::int32_t> yield_percent{};
+    std::function<void(std::int32_t yield, std::int32_t amount_q8)> grant_yield{};
+};
+
+struct BuildProgressStatus {
+    std::int32_t cost = 0;
+    std::int32_t progress_q8 = 0;
+    bool finished = false;
+};
+
 struct CityBuildQueue {
     std::vector<BuildQueueNode> entries;
     std::vector<std::int32_t> units_q8;
     std::vector<std::int32_t> buildings_q8;
+    std::vector<std::int16_t> construction_plots;  // Building index, -1 if absent.
     std::vector<std::int32_t> districts_q8;
     std::vector<std::int32_t> projects_q8;
     std::vector<DistrictBuildingModifier> district_building_modifiers;
@@ -80,15 +128,23 @@ struct CityBuildQueue {
         std::int32_t yield_q8, std::int32_t adjustment_q8 = 0) const;
     [[nodiscard]] std::int32_t GetTurnsLeft(const ProductionRules& rules, std::int32_t yield_q8) const;
 
+    [[nodiscard]] std::int32_t GetConstructionPlot(std::int32_t index) const noexcept;
+    void SetConstructionPlot(std::int32_t index, std::int32_t plot) noexcept;
+    bool PostCreateBuilding(std::int32_t index, std::int32_t plot, const BuildingCompletion& completion);
+    bool CheckIfBuildingFinished(const ProductionRules& rules, BuildProgressStatus& status,
+        const BuildingCompletion* completion = nullptr);
+
     // Ordinary, already validated orders. True means the front was completed
     // in the queue. Gameplay effects such as unit creation are outside this component.
     bool AddProgress(const ProductionRules& rules, std::int32_t amount_q8,
-        std::int32_t base_q8, bool allow_overflow);
-    bool AddProgress(const ProductionRules& rules, std::int32_t amount_q8);
-    bool FinishProgress(const ProductionRules& rules);
+        std::int32_t base_q8, bool allow_overflow, const BuildingCompletion* completion = nullptr);
+    bool AddProgress(const ProductionRules& rules, std::int32_t amount_q8,
+        const BuildingCompletion* completion = nullptr);
+    bool FinishProgress(const ProductionRules& rules, const BuildingCompletion* completion = nullptr);
     bool AddSalvageProgress(const ProductionRules& rules, std::int32_t amount_q8,
-        ProductionOwnerTurn owner_turn);
-    bool DoTurnActivate(const ProductionRules& rules, std::int32_t yield_q8, std::int32_t base_q8);
+        ProductionOwnerTurn owner_turn, const BuildingCompletion* completion = nullptr);
+    bool DoTurnActivate(const ProductionRules& rules, std::int32_t yield_q8, std::int32_t base_q8,
+        const BuildingCompletion* completion = nullptr);
     void ClearOverflow() noexcept;
 };
 

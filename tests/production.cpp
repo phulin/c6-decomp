@@ -5,6 +5,8 @@
 #include <iostream>
 #include <limits>
 #include <stdexcept>
+#include <utility>
+#include <vector>
 
 namespace {
 
@@ -248,6 +250,127 @@ void CheckSalvageAndFinish() {
     Check(queue.overflow_q8 == std::numeric_limits<std::int32_t>::min(), "Q8 addition wraps");
 }
 
+void CheckBuildingRecords() {
+    auto queue = Queue();
+    queue.construction_plots.resize(2, -1);
+    queue.SetConstructionPlot(0, 65538);
+    queue.SetConstructionPlot(1, 32768);
+    queue.SetConstructionPlot(2, 12);
+    Check(queue.GetConstructionPlot(0) == 2 && queue.GetConstructionPlot(1) == -32768
+        && queue.GetConstructionPlot(-1) == -1 && queue.GetConstructionPlot(2) == -1,
+        "construction plot bounds and signed storage");
+    c6::CityBuildings buildings;
+    buildings.entries.resize(3);
+    buildings.SetBuildingLocation(0, 65538);
+    buildings.SetBuildingLocation(1, 2);
+    buildings.SetBuildingLocation(2, 32768);
+    buildings.SetBuildingLocation(-1, 0);
+    buildings.entries[1].pillaged = true;
+    Check(buildings.HasBuilding(0) && buildings.HasBuilding(1) && !buildings.HasBuilding(2)
+        && !buildings.HasBuilding(-1) && buildings.GetBuildingLocation(3) == -1
+        && buildings.GetBuildingLocation(2) == -32768, "presence uses signed plot index");
+    Check(buildings.IsPillaged(1) && !buildings.IsPillaged(-1) && !buildings.IsPillaged(3)
+        && buildings.GetNumBuildingsAtLocation(2) == 2 && buildings.GetNumBuildingsAtLocation(-32768) == 0,
+        "location count includes pillaged buildings and excludes absent ones");
+    buildings.SetEraCreatedToGameEra(1, 65534);
+    Check(buildings.GetEraCreated(1) == -2, "signed era storage");
+
+    c6::BuildingStats stats{{std::numeric_limits<std::int32_t>::max()}};
+    stats.OnBuildingConstructed(-1, 3, true);
+    stats.OnBuildingConstructed(0, -2, true);
+    stats.OnBuildingConstructed(0, 0, false);
+    Check(stats.GetNumBuildingsBuilt(0) == std::numeric_limits<std::int32_t>::max(),
+        "construction signal guards");
+    stats.OnBuildingConstructed(0, 0, true);
+    Check(stats.GetNumBuildingsBuilt(0) == std::numeric_limits<std::int32_t>::min(),
+        "plot zero accepted and count wraps");
+    stats.OnBuildingConstructed(-2, 1, true);
+    stats.OnBuildingConstructed(1, 1, true);
+    Check(stats.GetNumBuildingsBuilt(-1) == 2 && stats.GetNumBuildingsBuilt(20) == 2,
+        "out of range indices share a fallback count");
+}
+
+void CheckBuildingCompletion() {
+    auto queue = Queue();
+    queue.construction_plots.resize(1, -1);
+    c6::CityBuildings buildings;
+    buildings.entries.resize(1);
+    c6::BuildingStats stats{{0}};
+    const ProductionRules rules{.cost = 5, .type_hash = 123};
+    const std::array percents{0, 7, -4, 100};
+    std::vector<std::pair<int, int>> grants;
+    c6::BuildingCompletion completion{.buildings = buildings, .game_era = 3, .stats = &stats,
+        .definition_cost = 65, .economic = c6::Economic{67}, .yield_percent = percents,
+        .grant_yield = [&](int yield, int amount) {
+            Check(!buildings.HasBuilding(0) && stats.GetNumBuildingsBuilt(0) == 0
+                && queue.GetConstructionPlot(0) == 9, "grant precedes location, era and statistics");
+            grants.emplace_back(yield, amount);
+        }};
+    c6::BuildProgressStatus status{11, 23, true};
+    queue.entries = {{unit}};
+    Check(!queue.CheckIfBuildingFinished(rules, status, &completion) && !status.finished
+        && status.cost == 11 && status.progress_q8 == 23, "wrong kind resets only finished");
+    queue.entries = {{{ProductionKind::building, 1}}};
+    Check(!queue.CheckIfBuildingFinished(rules, status, &completion) && status.cost == 5
+        && status.progress_q8 == 23, "missing definition stops before progress read");
+    queue.entries = {{building}, {unit}};
+    queue.buildings_q8[0] = 1279;
+    Check(!queue.CheckIfBuildingFinished(rules, status, &completion) && status.progress_q8 == 1279
+        && queue.entries.size() == 2 && queue.previous_type_hash == 0, "below threshold is inert");
+    queue.buildings_q8[0] = 1281;
+    Check(queue.CheckIfBuildingFinished(rules, status, &completion) && status.finished
+        && status.progress_q8 == 1281 && queue.buildings_q8[0] == 0 && queue.previous_type_hash == 123
+        && queue.entries.size() == 1 && queue.entries.front().item == unit && !buildings.HasBuilding(0)
+        && grants.empty(), "absent plot completes order without creating a building");
+
+    Check(!queue.PostCreateBuilding(0, -1, completion), "no plot to fall back to");
+    queue.SetConstructionPlot(0, 9);
+    Check(queue.PostCreateBuilding(0, -1, completion) && buildings.GetBuildingLocation(0) == 9
+        && buildings.GetEraCreated(0) == 3 && queue.GetConstructionPlot(0) == -1
+        && stats.GetNumBuildingsBuilt(0) == 1, "fallback plot and creation effects");
+    Check(grants == std::vector<std::pair<int, int>>{{1, 770}, {3, 11008}},
+        "positive percentages in definition order use whole 43 after speed adjustment");
+
+    buildings.entries[0].pillaged = true;
+    queue.entries = {{building}};
+    queue.SetConstructionPlot(0, 10);
+    completion.game_era = 4;
+    Check(queue.FinishProgress(rules, &completion) && !buildings.IsPillaged(0)
+        && buildings.GetBuildingLocation(0) == 9 && buildings.GetEraCreated(0) == 4
+        && queue.GetConstructionPlot(0) == -1 && queue.buildings_q8[0] == 0
+        && stats.GetNumBuildingsBuilt(0) == 1 && grants.size() == 2, "repair preserves location and count");
+
+    queue.entries = {{building}};
+    queue.salvage_q8 = 8;
+    completion.grant_yield = {};
+    CheckThrows<std::invalid_argument>([&] { queue.DoTurnActivate(rules, 1280, 1280, &completion); },
+        "a positive bonus requires a yield sink");
+    Check(queue.salvage_q8 == 8 && queue.overflow_q8 == 0 && queue.buildings_q8[0] == 0
+        && queue.entries.size() == 1, "failed validation precedes salvage transfer");
+}
+
+void CheckRecordedGranary() {
+    CityBuildQueue queue;
+    queue.buildings_q8.resize(4);
+    queue.construction_plots.resize(4, -1);
+    queue.SetConstructionPlot(3, 502);
+    queue.entries = {{{ProductionKind::building, 3}}};
+    c6::CityBuildings buildings;
+    buildings.entries.resize(4);
+    buildings.SetBuildingLocation(1, 502);  // Palace
+    c6::BuildingStats stats{{0, 1, 0, 0}};
+    c6::BuildingCompletion completion{.buildings = buildings, .game_era = 0, .stats = &stats};
+    const ProductionRules granary{.cost = 65, .type_hash = 0xd26a83b4u};
+    Check(!queue.AddProgress(granary, 16639, &completion) && !buildings.HasBuilding(3)
+        && queue.GetConstructionPlot(3) == 502, "Granary before activation");
+    Check(queue.DoTurnActivate(granary, 1024, 1024, &completion) && queue.entries.empty()
+        && queue.GetConstructionPlot(3) == -1 && queue.previous_type_hash == granary.type_hash
+        && queue.buildings_q8[3] == 0 && queue.overflow_q8 == 1023, "Granary queue after activation");
+    Check(buildings.GetBuildingLocation(3) == 502 && buildings.GetEraCreated(3) == 0
+        && !buildings.IsPillaged(3) && buildings.GetNumBuildingsAtLocation(502) == 2
+        && stats.GetNumBuildingsBuilt(3) == 1, "Granary building and global count");
+}
+
 void CheckMalformedState() {
     auto queue = Queue();
     queue.entries = {{{ProductionKind::building, 1}}};
@@ -321,6 +444,9 @@ int main() {
         CheckModifierOrder();
         CheckOverflow();
         CheckSalvageAndFinish();
+        CheckBuildingRecords();
+        CheckBuildingCompletion();
+        CheckRecordedGranary();
         CheckMalformedState();
         CheckRecordedProduction();
     } catch (const std::exception& error) {
