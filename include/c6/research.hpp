@@ -11,6 +11,7 @@
 #include <vector>
 
 namespace c6 { struct CityYields; }
+namespace c6::resource_reveal { struct Resources; }
 
 namespace c6::research {
 
@@ -134,6 +135,7 @@ struct ResearchEffects {
     std::function<void(BoostReport, TechId, std::int32_t, std::int32_t)> boost{};
     bool game_present = true;
     BoostManager* boost_manager = nullptr;
+    resource_reveal::Resources* resources = nullptr;
 };
 
 struct PlayerTechs {

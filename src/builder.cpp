@@ -174,8 +174,7 @@ bool World::ValidAdjacentResource(const Plot& p, Id type, Id player) const {
                 return;
             }
             if (row.sea_resource && !tile.IsWater(yields.defs)) return;
-            const auto* viewer = yields.players.GetValidPlayer(player);
-            const auto id = viewer ? viewer->GetRevealedResourceType(q->index) : -1;
+            const auto id = yields.ReadRevealedResource(player, q->index);
             if (id == -1) return;
             const Hash kind = yields.defs.resources.at(id).class_hash;
             if (row.sea_resource) result |= kind != plot_yield::artifact_class;
@@ -401,8 +400,7 @@ Id World::GetNumImprovementsOfType(Id player, Id type) const {
 void World::OnImprovementConstructed(const Plot& p, Id type, const Boost& boost) {
     const Id owner = yields.plots.at(p.index).owner;
     if (boost.improvement == -1 || owner == -1) return;
-    const auto* player = yields.players.GetValidPlayer(owner);
-    const auto resource = player ? player->GetRevealedResourceType(p.index) : -1;
+    const auto resource = yields.ReadRevealedResource(owner, p.index);
     if (boost.improvement != type || GetNumImprovementsOfType(owner, type) < boost.count) return;
     if ((boost.kind == 0x15 && (resource != -1 || !boost.requires_resource)) ||
         (boost.kind == 0xb && boost.resource != -1 && boost.resource == resource)) {

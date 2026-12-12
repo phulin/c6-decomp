@@ -1,5 +1,6 @@
 #include "c6/research.hpp"
 #include "c6/research_init.hpp"
+#include "c6/resource_reveal.hpp"
 #include "c6/city_yield.hpp"
 #include "c6/great_people.hpp"
 
@@ -254,6 +255,7 @@ void PlayerTechs::SetTech(const GameTechs& game, TechId id, bool value,
     }
     if (effects.dispatch) effects.dispatch(game_acquired, id);
     if (effects.boost_manager) effects.boost_manager->TechAcquired(effects.player, id);
+    if (effects.resources) effects.resources->OnPlayerTechResearched(effects.player, id);
 }
 
 // Linux XP2 RVA 0x2b8acd0

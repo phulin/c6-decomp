@@ -228,6 +228,7 @@ struct PlayerCulture {
     // Optional binding for the global civic acquisition signal.
     research::BoostManager* boost_manager = nullptr;
     std::int32_t owner = -1;
+    resource_reveal::Resources* resources = nullptr;
 
     bool operator==(const PlayerCulture&) const = default;
     [[nodiscard]] std::int32_t GetStaycationers() const;

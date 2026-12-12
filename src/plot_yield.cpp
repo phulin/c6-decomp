@@ -1,4 +1,5 @@
 #include "c6/plot_yield.hpp"
+#include "c6/visibility.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -149,6 +150,12 @@ Index Player::GetRevealedResourceType(Index plot) const {
         return -1;
     }
     return in_range(*revealed, plot) ? static_cast<std::int16_t>((*revealed)[plot]) : 0;
+}
+
+Index Rules::ReadRevealedResource(Index player, Index plot) const {
+    if (visibility) return visibility->GetRevealedResourceType(player, plot);
+    const auto* viewer = players.GetValidPlayer(player);
+    return viewer ? viewer->GetRevealedResourceType(plot) : -1;
 }
 
 // Linux XP2 RVA 0x2870f70
@@ -481,7 +488,6 @@ Index Rules::GetPlayerYieldFrom(Index player, const Adjacency* row, Index yield,
         || (yield != -1 && row->change.yield != yield)) {
         return 0;
     }
-    const auto& owner = player_at(player);
     const auto amount = q8(row->change.amount);
     Index total = row->self ? amount : 0;
     if (row->river && plots.at(plot->index).river) {
@@ -501,7 +507,7 @@ Index Rules::GetPlayerYieldFrom(Index player, const Adjacency* row, Index yield,
             total = add(total, amount);
             include = true;
         };
-        const auto resource = owner.GetRevealedResourceType(neighbor->index);
+        const auto resource = ReadRevealedResource(player, neighbor->index);
         if (row->sea_resource && other.IsWater(defs) && resource != -1
             && defs.resources.at(resource).class_hash != artifact_class) {
             contribute();

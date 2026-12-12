@@ -13,6 +13,7 @@
 #include <string>
 #include <vector>
 
+namespace c6::visibility { struct Manager; }
 namespace c6::map_turn { struct RiverManager; }
 
 namespace c6::plot_yield {
@@ -60,6 +61,9 @@ struct Feature {
     bool natural_wonder = false;
     bool double_adjacent_terrain = false;
     std::vector<Change> adjacent{};
+    bool no_resource = false;
+
+    [[nodiscard]] bool IsNoResource() const;
 };
 
 struct Resource {
@@ -68,6 +72,21 @@ struct Resource {
     std::string class_name;
     Index tech = -1, civic = -1;
     std::vector<std::optional<Change>> changes{};
+    std::string name{};
+    std::vector<Index> valid_terrains{};
+    bool no_river = false, lake_eligible = false, requires_river = false, adjacent_land = false;
+
+    [[nodiscard]] bool IsNoRiver() const;
+    [[nodiscard]] bool IsLakeEligible() const;
+    [[nodiscard]] bool IsRequiresRiver() const;
+    [[nodiscard]] bool IsAdjacentToLand() const;
+};
+
+struct ResourceFeature {
+    std::string resource, feature;
+
+    [[nodiscard]] const char* GetResourceType() const;
+    [[nodiscard]] const char* GetFeatureType() const;
 };
 
 struct Condition {
@@ -158,6 +177,7 @@ struct Definitions {
     std::vector<Index> great_person_classes{};
     Index terrain_class_count = 0;
     Index city_food = 2, city_production = 1, drought_loss = 1;
+    std::vector<ResourceFeature> resource_features{};
 
     [[nodiscard]] bool AreSameOrReplacement(Index first, Index second) const;
     [[nodiscard]] Index NormalizeYields(Index value_q8, Index yield,
@@ -360,6 +380,9 @@ struct Rules {
     FeatureManager features{};
     Climate climate{};
     Players players{};
+    // Live content layers take precedence over isolated Player::revealed inputs.
+    const visibility::Manager* visibility = nullptr;
+    [[nodiscard]] Index ReadRevealedResource(Index player, Index plot) const;
     std::vector<CityState> cities{};
     const research::GameTechs* techs = nullptr;
     const civics::GameCulture* culture = nullptr;

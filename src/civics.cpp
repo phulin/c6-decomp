@@ -1,5 +1,6 @@
 #include "c6/civics.hpp"
 #include "c6/research_init.hpp"
+#include "c6/resource_reveal.hpp"
 #include "c6/city_yield.hpp"
 #include "c6/great_people.hpp"
 #include "c6/policies.hpp"
@@ -313,6 +314,7 @@ void PlayerCulture::SetCivic(const GameCulture& game, CivicId id, bool value) {
         repeated = Wrap(Wide{repeated} + 1);
     }
     if (boost_manager) boost_manager->CivicAcquired(owner, id);
+    if (resources) resources->OnPlayerCivicCulturevated(owner, id);
 }
 
 // Linux XP2 RVA 0x2a76d90
