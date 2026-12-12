@@ -61,6 +61,7 @@ cpp_checks!(city_turn);
 cpp_checks!(deals);
 cpp_checks!(diplomacy);
 cpp_checks!(quests);
+cpp_checks!(stats);
 cpp_checks!(score);
 cpp_checks!(great_people);
 cpp_checks!(trade);

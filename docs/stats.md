@@ -1,0 +1,98 @@
+# Player statistics
+
+[Stats](../include/c6/stats.hpp) models the gameplay state updated at the
+player's statistics step, including the activation call at Linux XP2
+`0x2ba0cf2`. The [function records](functions/stats.tsv) link each body
+to its [direct checks](../tests/stats.cpp).
+
+## Activation
+
+`DoTurnActivate` at `0x2b7fc20` writes these values in order.
+
+1. Calculate strength for all units, then air, land and sea. Each matching
+   unit contributes the larger of melee and ranged strength scaled by its
+   remaining fraction of maximum health. This loop includes units awaiting
+   removal. The combat unit counts separately exclude them and also consider
+   bombard strength.
+2. The all-domain calculation includes one twelfth of the treasury balance
+   before the final arithmetic shift. Cache that gold contribution separately
+   as a whole number. A query excluding gold subtracts this cached integer
+   from the cached total. For example, 22 points of unit strength and 18 gold
+   yield 23 including gold. With 22.5 points of unit strength the same gold
+   yields 24 including gold and 23 excluding gold.
+3. For each yield definition, sum the live `CityYields::GetYield` results
+   in city order and write raw signed Q8 at its collection index. A cached
+   query uses the stored index directly. Only the live path special-cases
+   the missing yield `-1`.
+4. Save previous favor, read current Congress favor and accumulate only
+   positive net gains. `GetNewFavor` returns the signed difference. This
+   statistic is independent of favor earned on individual transactions.
+5. Add a nonzero science victory rate, including a negative rate, then signal
+   the player. Changing the rate itself is silent.
+
+Each unit's division truncates toward zero in Q8 before summation. Three
+one-point units each at one third health sum to 255 raw units. The final
+shift gives zero. The fixed-point evidence is multiplication at `0x1fceb20`,
+division at `0x1fe55e0` and conversion at `0x1fccdb0`.
+
+## Borrowed state and supplied inputs
+
+Construct `stats::Stats{treasury, congress}` using the player's live managers.
+The Congress object supplies the player ID, met set and shared diplomatic
+victory total. Supply city and unit views in container order. Unit views
+borrow the live melee and health record and supply domain, base ranged and
+bombard strengths, modifiers, formation availability, levies and religious
+charges. The stock corps and army bonuses are 10 and 17. Only ranged
+strength adds the owner's extra formation adjustment among those two attacks.
+
+Set definition sizes and player views before initialization. The default
+configuration has six yields in ascending order. Supply `yield_order` for
+other definition orders. `Initialize` binds the starting grant player,
+clears observations, requests event subscriptions and resets statistics.
+Scratch players skip the damage subscription. Bind the score view for
+building and pillage queries. Reset clears starting strength maxima, pillage
+and diplomatic progress on the bound components, so initialize before
+applying starting grants. The host owns subscription handles and refreshes
+borrowed views when player containers change.
+
+* Era queries accept resolved graph indices and follow the era's reference
+  list, including repeated references. Total counts omit future repeats.
+  The strongest trainable unit queries take a supplied `CanEverTrain`
+  predicate and favor the later definition on equal strength.
+* The improved tile count scans owned tiles and excludes districts, camps
+  and pillaged improvements. The percentage uses purchased plot lists for
+  the player's cities. It excludes districts, natural wonders and mountains
+  from the denominator and accepts any remaining improvement, including a
+  pillaged one. Plot district pointers must agree with the city's district
+  lookup. Three of five eligible plots give 59 after the Q8 division.
+* Supply the transfer-time city owner, event effect operator hash or a
+  missing definition, and resolved per-player damage. A transfer matching
+  `0xd3fb88ac` updates the revolt or annexation counter. The separate
+  disloyalty totals, alliance and governor histories have getters here.
+  Their producers remain external.
+* Diplomatic points use the existing Congress Q8 total and ordered top-level
+  steps. Updating a tooltip hash removes all its steps and appends their sum
+  plus the change, then signals the original whole change. Localization,
+  generic nested step editing, serialization metadata and CSV output are
+  outside this component.
+
+## Evidence and limits
+
+The Linux research in `c6-re/docs/native-arena-stats-logging-effects.md`
+distinguishes the subsequent diagnostic `LogStats` call at `0x2ba0d02`
+from activation and documents the city query boundary. The local inventory
+in `target/inventory/edges.tsv` identifies the activation callees. The
+control flow and field accesses were checked against the pinned Linux XP2
+library with SHA-256
+`a0b6611f45ed28fa7bf6e18d608cafddbdd5b1c20cfd880cb50937af731c1faa`.
+
+The direct tests use synthetic inputs. They cover the ordering of callbacks,
+rejected updates, rounding, caching and event filtering. The reconstructed
+code has no direct RNG calls. Supplied callbacks and producers can have
+additional effects. No original-engine run or recorded turn comparison was
+performed for this component.
+
+```sh
+cmake --build target/cpp --target check_stats
+cargo nextest run --locked -E 'test(=stats)'
+```
