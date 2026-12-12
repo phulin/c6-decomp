@@ -1343,9 +1343,16 @@ void test_managed_upkeep() {
         check(from == 0 && to == 1 && id == 17 && techs.progress_q8[0] == 300 &&
               treasury.GetGoldBalance() == 512, "tax must include the final payment before expiry");
         check(culture.progress_q8[0] == 0, "culture preceded deals");
-        upkeep.culture_q8 = 275;
+        upkeep.culture_turn.yield.tokens_q8 = 19;
     };
     upkeep.deals.emplace(manager, 0);
+    const int city_culture[] = {256};
+    upkeep.turn = 17;
+    upkeep.culture_turn.yield.cities_q8 = city_culture;
+    upkeep.culture_turn.era_start_turn = 17;
+    upkeep.culture_turn.golden = true;
+    std::vector<civics::Report> culture_reports;
+    upkeep.culture_turn.report = [&](auto report, int) { culture_reports.push_back(report); };
     upkeep.influence_context.owner = {0, true, influence::CivilizationLevel{true, false}};
     upkeep.influence_context.cities = 1;
     upkeep.resource_cities = cities;
@@ -1368,6 +1375,10 @@ void test_managed_upkeep() {
           resources.GetResourceAccumulationPerTurn(0) == 256 &&
           resources.GetResourceAmount(0, Kind::Owned) == 1,
           "first activation should run each manager exactly once");
+    check(culture.completed_this_turn && culture_reports.size() >= 2 &&
+          culture_reports[culture_reports.size()-2] == civics::Report::choose_civic &&
+          culture_reports.back() == civics::Report::culture_turn,
+          "activation applies the new golden age and delivers civic reports");
     check(!manager.PlayersHaveDeal(0, 1) && upkeep.gold.deal_items.empty() &&
           partner_gold.deal_items.empty(), "expired payments must leave both ledgers");
     check(host.random.calls == 0 && host.visits == std::vector<std::string>{"end"},

@@ -14,6 +14,7 @@
 namespace c6 {
 
 namespace deals { class Manager; }
+namespace score { struct Scoring; }
 
 struct DealUpkeep {
     deals::Manager& manager;
@@ -39,15 +40,15 @@ struct PlayerUpkeep {
     influence::PlayerInfluence& influence;
     PlayerResources& resources;
 
+    std::int32_t turn = 0;
+    score::Scoring* scoring = nullptr;
     research::ScienceInputs science{};
     research::ResearchEffects research_effects{};
     TreasuryInputs gold{};
     std::function<void()> disband{};
     std::optional<DealUpkeep> deals{};
     std::optional<FaithUpkeep> faith{};
-    std::int32_t culture_q8 = 0;
-    bool anarchy_ended = false;
-    bool dark_or_golden_age_started = false;
+    civics::CultureTurn culture_turn{};
     influence::Context influence_context{};
     influence::Observer observe_influence{};
     std::span<const ResourceCity> resource_cities{};

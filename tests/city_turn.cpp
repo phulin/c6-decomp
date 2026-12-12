@@ -1,5 +1,6 @@
 #include "c6/city_turn.hpp"
 #include "c6/plot_yield.hpp"
+#include "c6/score.hpp"
 #include "c6/turn.hpp"
 #include "c6/religion.hpp"
 #include "c6/upkeep.hpp"
@@ -471,6 +472,13 @@ void test_granary() {
     PlayerResources resources{Economic{100}, {}};
     PlayerUpkeep upkeep{technology, techs, treasury, culture, civics, envoys, resources};
     upkeep.gold.cities = yields;
+    const score::CityView owned[]{{city, buildings}};
+    const score::BuildingDefinition definitions[4]{};
+    const score::Player empire{.id = 0, .cities = owned, .building_definitions = definitions,
+                               .game_culture = &culture, .culture = &civics, .techs = &techs};
+    score::Scoring scoring{empire};
+    upkeep.scoring = &scoring;
+    upkeep.turn = 1;
     PlayerTurnManager turn{player, owner, &upkeep};
 
     ReligionEvents events;
@@ -573,12 +581,14 @@ void test_granary() {
     };
 
     turn.DoTurnActivate(false);
-    check(owner.trace.empty() && queue.GetCurrentBuildProgress() == 16639 && city.population == 1,
+    check(scoring.cached_turn == -1 && owner.trace.empty() && queue.GetCurrentBuildProgress() == 16639 && city.population == 1,
           "repeat player activation leaves city unchanged");
     turn.DoTurnActivate(true);
     check(owner.trace == std::vector<std::string_view>{
               "religion", "culture", "identity", "citizens", "combat", "power"},
           "first activation order");
+    check(scoring.cached_turn == 1 && scoring.cached_score == 7 && scoring.GetScore(2) == 9,
+          "activation score precedes the new building and population");
     check(events.balances == std::vector<int>{128} && world_faith.players[0].faith_q8 == 128,
           "faith credited once before first population change");
     check(events.reports == 1 && belief.entries == religion::List{{-1, 2, 25600, 0, true}} &&
@@ -595,10 +605,13 @@ void test_granary() {
     queue.entries.push_back({{ProductionKind::building, monument}});
     inputs.production = {.cost = 60};
     inputs.yield_q8 = inputs.base_q8 = 1280;
+    ++upkeep.turn;
     turn.DoTurnActivate(true);
     check(owner.trace == std::vector<std::string_view>{
               "culture", "identity", "citizens", "combat", "power", "transfer"},
           "second activation and transfer order");
+    check(scoring.cached_turn == 2 && scoring.cached_score == 9,
+          "next activation scores both gains");
     check(events.balances == std::vector<int>{128, 256} && world_faith.players[0].faith_q8 == 256,
           "shared faith balance must survive across turns");
     check(events.reports == 1 && belief.entries[0].pressure == 25600 &&

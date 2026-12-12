@@ -217,7 +217,11 @@ world state, all RNG streams and command legality remain unverified.
 ## Player manager integration
 
 Bind a `PlayerUpkeep` from `c6/upkeep.hpp` to `PlayerTurnManager::upkeep`.
-For first activations the nonbarbarian path at `0x2ba0b60` then calls
+Set `turn` to the game turn. When `scoring` is bound, a first activation
+calculates the [score](score.md) after the begin signal and before the
+barbarian check. The Granary fixture scores seven points, then nine on
+the next activation after gaining a building and a citizen. The
+nonbarbarian path at `0x2ba0b60` then calls
 research (`0x2b8a950`), tax (`0x2b99d30`), culture (`0x2a71e10`),
 influence accrual (`0x2b207a0`) and resource collection (`0x2b6e2d0`).
 Building maintenance (`0x2b6eee0`) uses the later barbarian check after
@@ -233,7 +237,9 @@ contexts and spans when their sources change. An earlier callback can
 update a later input during the same activation. In particular, a building
 completed during city activation can incur maintenance that turn.
 `test_managed_upkeep` checks these transitions with synthetic inputs.
-Technology notifications, tourism, non-accrual influence effects and the
+Culture uses the live sources and optional tourism and policy bindings in
+`culture_turn`. Keep its policy context on the same game turn as the owner.
+Technology notifications, non-accrual influence effects and the
 other omissions documented by the individual components remain open.
 
 ## Turn completion delivery

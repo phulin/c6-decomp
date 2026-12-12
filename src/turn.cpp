@@ -1,5 +1,6 @@
 #include "c6/turn.hpp"
 #include "c6/deals.hpp"
+#include "c6/score.hpp"
 #include "c6/fortify.hpp"
 #include "c6/upkeep.hpp"
 #include "c6/production.hpp"
@@ -113,7 +114,11 @@ void PlayerTurnManager::DoTurnActivate(bool first) {
     using enum ActivationStep;
     if (first) {
         effects.Run(begin_signal);
-        effects.CalculateScore(false);
+        if (upkeep && upkeep->scoring) {
+            upkeep->scoring->CalculateScore(upkeep->turn, false);
+        } else {
+            effects.CalculateScore(false);
+        }
         if (!IsBarbarian()) {
             for (auto step : {research, tax, deals, culture, religion, great_people_points,
                               influence, quests, diplomacy, cities, heroes, congress, espionage,
@@ -139,8 +144,8 @@ void PlayerTurnManager::DoTurnActivate(bool first) {
                     }
                     break;
                 case culture:
-                    u.culture.DoCulture(u.civic_rules, u.culture_q8, u.anarchy_ended,
-                                        u.dark_or_golden_age_started);
+                    u.culture_turn.turn = u.turn;
+                    u.culture.DoCulture(u.civic_rules, u.culture_turn);
                     break;
                 case religion:
                     if (auto& faith = u.faith) {
