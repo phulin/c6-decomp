@@ -1,0 +1,25 @@
+rva	implementation	test	status	limits
+0x283eb90	c6::research::BoostManager::Initialize	tests/research_init.cpp listeners	partial	Only global acquisition listeners for boost kinds 10 and 39.
+0x2842120	c6::research::BoostManager::Uninitialize	tests/research_init.cpp listeners	implemented	External handle and requirement unsubscriptions supplied.
+0x2842200	c6::research::BoostManager::Reset	tests/research_init.cpp listeners	implemented	Initialize is partial.
+0x2842570	c6::research::BoostManager::TriggerBoost	tests/research_init.cpp listeners	implemented	Live player managers. Logging and telemetry excluded.
+0x2844b60	c6::research::BoostManager::OnResearchedTech	tests/research_init.cpp listeners, tests/starting_grants.cpp test_previous_boosts	implemented	Resolved reference and live player lookup.
+0x2844bc0	c6::research::BoostManager::OnCulturvatedCivic	tests/research_init.cpp listeners, tests/starting_grants.cpp test_previous_boosts	implemented	Resolved reference and live player lookup.
+0x2977130	c6::civics::GameCulture::ClearCivics	tests/research_init.cpp nodes	implemented	-
+0x2977450	c6::civics::CivicNode::AddPrereq	tests/research_init.cpp nodes	implemented	-
+0x2977a90	c6::civics::GameCulture::Reset	tests/research_init.cpp fixed_graphs	implemented	-
+0x2977aa0	c6::civics::GameCulture::InitializeNewGame	tests/research_init.cpp fixed_graphs, tests/research_init.py	implemented	Resolved definitions and gameplay RNG.
+0x2977ab0	c6::civics::GameCulture::BuildCivics	tests/research_init.cpp fixed_graphs, random_graphs	implemented	Resolved XP2 extension, random cost and prerequisite references.
+0x29783c0	c6::civics::GameCulture::GetNumCivics	tests/research_init.cpp fixed_graphs	implemented	-
+0x29795b0	c6::civics::GameCulture::EditCivicNode	tests/research_init.cpp nodes	implemented	-
+0x297ad70	c6::research::ChooseRandomCost	tests/research_init.cpp draws	implemented	Nonempty cost pool.
+0x297af80	c6::research::ChooseCivicByWeight	tests/research_init.cpp draws	implemented	Gameplay stream supplied.
+0x2a2c260	c6::research::GameTechs::ClearTechs	tests/research_init.cpp nodes	implemented	-
+0x2a2c580	c6::research::TechNode::AddPrereq	tests/research_init.cpp nodes	implemented	-
+0x2a2c8d0	c6::research::GameTechs::InitializeNewGame	tests/research_init.cpp fixed_graphs, tests/research_init.py	implemented	Resolved definitions and gameplay RNG.
+0x2a2c8e0	c6::research::GameTechs::BuildTechs	tests/research_init.cpp fixed_graphs, random_graphs	implemented	Resolved XP2 extension, random cost and prerequisite references.
+0x2a2d110	c6::research::GameTechs::Reset	tests/research_init.cpp fixed_graphs	implemented	-
+0x2a2d150	c6::research::GameTechs::GetNumTechs	tests/research_init.cpp fixed_graphs	implemented	-
+0x2a2d460	c6::research::GameTechs::EditTechNode	tests/research_init.cpp nodes	implemented	-
+0x2a2e740	c6::research::ChooseTechByWeight	tests/research_init.cpp draws	implemented	Gameplay stream supplied.
+0x2b8a280	c6::research::PlayerTechs::Reset	tests/research_init.cpp player_reset	implemented	Live game definition count.

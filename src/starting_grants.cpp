@@ -53,6 +53,14 @@ Hash MakeHash(const char* name) {
     return crc;
 }
 
+std::optional<research::BoostPlayer> StartingGrants::FindBoostPlayer(Id owner) {
+    const auto it = players.find(owner);
+    if (it == players.end()) return std::nullopt;
+    auto& state = it->second;
+    return research::BoostPlayer{state.techs, state.culture, state.research_effects,
+                                 false, game.config.slots.at(owner).level == barbarian};
+}
+
 GrantPlayer& StartingGrants::State(Id owner) {
     if (auto it = players.find(owner); it != players.end()) return it->second;
     const auto& slot = game.config.slots.at(owner);
@@ -61,6 +69,9 @@ GrantPlayer& StartingGrants::State(Id owner) {
     state.movement.civilization_level = slot.level;
     state.research_effects.player = owner;
     state.research_effects.team = slot.team;
+    state.research_effects.boost_manager = boost_manager;
+    state.culture.boost_manager = boost_manager;
+    state.culture.owner = owner;
     state.build_units.resize(types.size());
     std::iota(state.build_units.begin(), state.build_units.end(), 0);
     return players.emplace(owner, std::move(state)).first->second;
@@ -148,6 +159,7 @@ void StartingGrants::SetAllTechsByPreviousEra(Id owner, Id era) {
             emit(district_costs, tech);
             emit(game_acquired, tech);
         }
+        if (boost_manager) boost_manager->TechAcquired(owner, tech);
     }
 }
 
@@ -161,6 +173,7 @@ void StartingGrants::SetAllCivicsByPreviousEra(Id owner, Id era) {
             !earlier(game.config, chronology, civics.definitions[civic].era)) continue;
         State(owner).culture.acquired.at(civic) = true;
         Signal(GrantStep::game_civic, owner, nullptr, civic);
+        if (boost_manager) boost_manager->CivicAcquired(owner, civic);
         last = civic;
     }
     if (last != -1) Signal(GrantStep::player_civic, owner, nullptr, last);

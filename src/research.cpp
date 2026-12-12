@@ -1,4 +1,5 @@
 #include "c6/research.hpp"
+#include "c6/research_init.hpp"
 #include "c6/city_yield.hpp"
 #include "c6/great_people.hpp"
 
@@ -41,6 +42,7 @@ GameTechs::GameTechs(Int speed_percent) : economic_(speed_percent) {
     (void)economic_.AdjustForGameSpeed(0);
 }
 
+// Linux XP2 RVA 0x2a2d180
 const TechNode* GameTechs::GetTechNode(TechId id) const {
     if (id == no_tech) {
         return nullptr;
@@ -84,9 +86,9 @@ Int GameTechs::GetBoostValue(const Boost& boost) const {
     return ScaleByPercentage(Q8(GetTechCost(boost.technology)), Q8(boost.percent)) >> 8;
 }
 
-PlayerTechs::PlayerTechs(const GameTechs& game)
-    : acquired(game.definitions.size()), boost_triggered(game.definitions.size()),
-      progress_q8(game.definitions.size()) {}
+PlayerTechs::PlayerTechs(const GameTechs& game) {
+    Reset(game);
+}
 
 void PlayerTechs::CheckStorage(const GameTechs& game) const {
     const auto count = game.definitions.size();
@@ -251,6 +253,7 @@ void PlayerTechs::SetTech(const GameTechs& game, TechId id, bool value,
         }
     }
     if (effects.dispatch) effects.dispatch(game_acquired, id);
+    if (effects.boost_manager) effects.boost_manager->TechAcquired(effects.player, id);
 }
 
 // Linux XP2 RVA 0x2b8acd0

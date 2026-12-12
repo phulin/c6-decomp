@@ -34,9 +34,9 @@ The tests encode selected expected values independently of the local files. No e
 
 ## Limits
 
-The remaining checks use instruction-derived synthetic cases. The model expects resolved technology-only boost references, valid era links and caller-provided graph and era order. It does not construct the tree, resolve hashes, validate a full command, or serialize a game. An invalid boost reversal index, inconsistent player array sizes on progress writes and unsupported speed percentages are local input errors.
+The remaining checks use instruction-derived synthetic cases. The model expects resolved technology boost references, valid era links and era order. [New-game construction](research_init.md) builds the graph from resolved rows. Hash resolution, full command validation and serialization remain external. An invalid boost reversal index, inconsistent player array sizes on progress writes and unsupported speed percentages are local input errors.
 
-The acquisition path delegates signal recipients, diplomacy checks and unit and district updates to the caller. The catch-up method is an independently callable listener. Its caller supplies the source and recipient categories and the current alive-major list. The turn manager binds science inputs and `ResearchEffects` via `PlayerUpkeep`. Automatic registration of acquisition listeners remains open. The stored rate and free boost counters are preserved through these operations. The random grant methods take the gameplay stream explicitly.
+The acquisition path delegates signal recipients, diplomacy checks and unit and district updates to the caller. The catch-up method is an independently callable listener. Its caller supplies the source and recipient categories and the current alive-major list. The turn manager binds science inputs and `ResearchEffects` via `PlayerUpkeep`. The optional boost manager registers research and civic acquisition listeners. Other subscribers remain external. The stored rate and free boost counters are preserved through these operations. The random grant methods take the gameplay stream explicitly.
 
 ## Science and reports
 

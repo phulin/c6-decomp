@@ -185,6 +185,33 @@ void test_previous() {
         g.State(63).culture.acquired == earlier && g.State(63).units.empty(), "barbarian grants");
 }
 
+void test_previous_boosts() {
+    Fixture f;
+    auto& grants = f.grants;
+    research::BoostManager boosts;
+    grants.boost_manager = &boosts;
+    research::BoostWorld world{f.techs, f.culture, {{10, 0, -1, -1, 1}, {39, -1, 2, 1}}};
+    world.player = [&](Id id) { return grants.FindBoostPlayer(id); };
+    boosts.Initialize(&world);
+    boosts.Reset();
+    f.techs.boosts = {{1, 50}};
+    f.culture.boosts = {{1, 50}};
+    f.culture.InitializeNewGame(f.gameplay);
+    f.techs.InitializeNewGame(f.gameplay);
+    expect(!grants.FindBoostPlayer(0), "uncreated slot has no boost recipient");
+    f.config.slots[63] = Slot{1, 0x1234, none, barbarian};
+    for (Id owner : {0, 63}) {
+        grants.SetAllTechsByPreviousEra(owner, 1);
+        grants.SetAllCivicsByPreviousEra(owner, 1);
+        auto& state = grants.State(owner);
+        expect(state.techs.acquired[0] && state.culture.acquired[2], "earlier era grants");
+        const auto progress = owner == 0 ? 5120 : 0;
+        expect(state.techs.progress_q8[1] == progress && state.culture.progress_q8[1] == progress,
+               "earlier-era signals boost both managers except for barbarians");
+    }
+    expect(!f.gameplay.calls, "fixed graphs and triggered boosts do not draw");
+}
+
 void test_boosts_and_balances() {
     Fixture f;
     auto& g = f.grants;
@@ -517,6 +544,7 @@ int main() {
     try {
         test_recorded_start();
         test_previous();
+        test_previous_boosts();
         test_boosts_and_balances();
         test_upgrade();
         test_minor();

@@ -17,10 +17,8 @@ rva	implementation	test	status	limits
 0x2842cd0	c6::research::GameTechs::GetBoostValue, c6::civics::GameCulture::GetBoostValue	tests/research.cpp CheckBoosts, tests/civics.cpp CheckBoosts	partial	Separate resolved technology and civic paths. No mixed or missing reference handling.
 0x2978310	c6::civics::GameCulture::HasCivic	tests/civics.cpp CheckGraph	implemented	-
 0x2978330	c6::civics::GameCulture::GetCivicNode	tests/civics.cpp CheckGraph	implemented	-
-0x29783c0	c6::civics::GameCulture::definitions	tests/civics.cpp CheckOwnership	partial	Definition count folded into vector size. Tested through completion percentage.
 0x29783d0	c6::civics::GameCulture::GetCivicCost	tests/civics.cpp CheckGraph	implemented	Requires resolved era references and a supported speed.
 0x29785a0	c6::civics::PlayerCulture::CanProgress	tests/civics.cpp CheckOwnership	partial	Prerequisite lookup folded into eligibility. Missing-node fallback lacks a direct test.
-0x2a2d150	c6::research::GameTechs::definitions	tests/research.cpp CheckEligibilityAndCounts	partial	Definition count folded into vector size. Tested through completion percentage.
 0x2a2d160	c6::research::GameTechs::HasTech	tests/research.cpp CheckGraphAndCosts	implemented	-
 0x2a2d180	c6::research::GameTechs::GetTechNode	tests/research.cpp CheckGraphAndCosts	implemented	-
 0x2a2d210	c6::research::GameTechs::GetTechCost	tests/research.cpp CheckGraphAndCosts	implemented	Requires resolved era references and a supported speed.
@@ -89,7 +87,7 @@ rva	implementation	test	status	limits
 0x2a76230	c6::policies::PlayerPolicies::ClearPolicySlot	tests/policies.cpp Assignments	partial	Observer checks removal state. Omits reporting and full signal payload.
 0x2a76320	c6::policies::PlayerPolicies::HasPolicyBeenEnacted	tests/policies.cpp ArchivedChoices, Assignments	implemented	-
 0x2a76360	c6::policies::PlayerPolicies::SetPolicyBanned	tests/policies.cpp Assignments	implemented	-
-0x2a764b0	c6::civics::PlayerCulture::SetCivic	tests/civics.cpp CheckOwnership	partial	Ownership and repeats only. Omits signals, unit and district updates and team boosts.
+0x2a764b0	c6::civics::PlayerCulture::SetCivic	tests/civics.cpp CheckOwnership	partial	Ownership, repeats and acquisition boost listeners. Omits other signals, unit and district updates and team boosts.
 0x2a76710	c6::civics::PlayerCulture::HasBoostBeenTriggered	tests/civics.cpp CheckBoosts	implemented	-
 0x2a76770	c6::civics::PlayerCulture::TriggerBoost	tests/civics.cpp CheckBoosts, CheckCapturedCases	partial	Omits source-dependent reporting and signals. Assumes positive cost.
 0x2a76d90	c6::civics::PlayerCulture::SetCulturalProgress	tests/civics.cpp CheckTouristFlows, CheckProgress, CheckBoosts, CheckCapturedCases	implemented	TourismWorld resolves outgoing tourists, otherwise supplied count. Notification recipients external.
@@ -141,7 +139,6 @@ rva	implementation	test	status	limits
 0x2b35540	c6::civics::PlayerCulture::ChangeCultureRateChange	tests/civics.cpp CheckCultureYield	implemented	-
 0x2b355e0	c6::research::PlayerTechs::ChangeScienceRateChange	tests/research.cpp CheckScienceYield	implemented	-
 0x2b3d430	c6::research::PlayerTechs::GetScienceRateChange	tests/research.cpp CheckScienceYield	implemented	-
-0x2b8a280	c6::research::PlayerTechs::PlayerTechs	tests/research.cpp CheckEligibilityAndCounts	partial	Constructs fresh arrays and counters. No reset of an existing record.
 0x2b8a950	c6::research::PlayerTechs::DoResearch	tests/research.cpp CheckCapturedPottery	implemented	Science inputs resolved. Subscriber effects supplied.
 0x2b8aa00	c6::research::PlayerTechs::GetScienceYield	tests/research.cpp CheckScienceYield	implemented	-
 0x2b8aa50	c6::research::PlayerTechs::GetResearchingTech	tests/research.cpp CheckReports	implemented	-

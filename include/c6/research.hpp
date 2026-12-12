@@ -22,6 +22,11 @@ struct Technology {
     std::int32_t era = -1;
     bool repeatable = false;
     bool hidden_until_prereq_complete = false;
+    // Definition references and matching random costs in collection order.
+    std::vector<TechId> prerequisites{};
+    bool random_prereqs = false;
+    std::vector<std::int32_t> random_costs{};
+    bool present = true;
 };
 
 struct TechNode {
@@ -29,6 +34,7 @@ struct TechNode {
     bool active = true;
     std::int32_t cost_q8 = -256;
     std::vector<TechId> prerequisites{};
+    void AddPrereq(TechId id);
 };
 
 struct Era {
@@ -55,6 +61,12 @@ struct GameTechs {
     std::int32_t after_era_percent_change = 20;
     std::int32_t before_era_percent_change = -20;
 
+    void ClearTechs();
+    void Reset();
+    void InitializeNewGame(Random& gameplay, bool game_present = true);
+    void BuildTechs(Random& gameplay, bool game_present = true);
+    [[nodiscard]] std::int32_t GetNumTechs() const;
+    [[nodiscard]] TechNode* EditTechNode(TechId id);
     [[nodiscard]] const TechNode* GetTechNode(TechId id) const;
     [[nodiscard]] bool HasTech(TechId id) const;
     [[nodiscard]] std::int32_t GetTechCost(TechId id, bool base_cost = false) const;
@@ -97,6 +109,7 @@ using Observer = std::function<void(Report, TechId)>;
 
 struct PlayerTechs;
 struct ResearchEffects;
+struct BoostManager;
 
 // The player manager supplies alive majors in its own iteration order.
 struct Major {
@@ -120,10 +133,12 @@ struct ResearchEffects {
     // Arguments after the type are technology, pre-trigger whole progress and source.
     std::function<void(BoostReport, TechId, std::int32_t, std::int32_t)> boost{};
     bool game_present = true;
+    BoostManager* boost_manager = nullptr;
 };
 
 struct PlayerTechs {
     explicit PlayerTechs(const GameTechs& game);
+    void Reset(const GameTechs& game);
 
     std::vector<TechId> queue;
     std::int32_t overflow_q8 = 0;

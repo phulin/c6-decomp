@@ -1,0 +1,79 @@
+"""Compare XP2 batch 8258 graph streams, conditional on the inferred first RNG draw."""
+
+from hashlib import sha256
+import os
+from pathlib import Path
+import sqlite3
+import struct
+import subprocess
+import sys
+
+ROOT = Path(os.environ.get("C6_RE_DIR", Path(__file__).resolve().parents[2] / "c6-re"))
+CAPTURE = ROOT / "artifacts/linux-research-batch/frozen-6321bbe/source/artifacts/native-research-batch-1"
+
+
+def verified(path, digest):
+    data = (CAPTURE / path).read_bytes()
+    if sha256(data).hexdigest() != digest:
+        raise ValueError(f"unexpected batch 8258 file {path}")
+    return data
+
+
+def definitions(db, table, name, short):
+    rows = db.execute(f"""SELECT {name}Type, Cost, Hash FROM {table}
+                          JOIN Types ON Type = {name}Type ORDER BY {table}.rowid""").fetchall()
+    index = {row[0]: i for i, row in enumerate(rows)}
+    randomized = dict(db.execute(f"SELECT {name}Type, RandomPrereqs FROM {table}_XP2"))
+    inputs = [len(rows)]
+    for key, cost, _ in rows:
+        refs = [index[ref] for ref, in db.execute(
+            f"SELECT Prereq{short} FROM {name}Prereqs WHERE {name}=? ORDER BY rowid", (key,))]
+        options = [value for value, in db.execute(
+            f"SELECT Cost FROM {name}RandomCosts WHERE {name}Type=? ORDER BY rowid", (key,))]
+        inputs.extend([cost, randomized.get(key, 0), len(refs), len(options), *refs, *options])
+    return inputs, [row[2] for row in rows]
+
+
+def compare(lines, hashes, stream, version, expected_rng):
+    if next(lines) != expected_rng:
+        raise ValueError("unexpected draw count or seed under the assumed graph entry state")
+    if struct.unpack_from("<ii", stream) != (version, len(hashes)):
+        raise ValueError("unsupported graph header")
+    index = {value: i for i, value in enumerate(hashes)}
+    pos = 8
+    for i in range(len(hashes)):
+        node_version, key, active, cost, count = struct.unpack_from("<iiBii", stream, pos)
+        pos += 17
+        refs = struct.unpack_from(f"<{count}i", stream, pos)
+        pos += count * 4
+        expected = [index[key], active, cost, *(index[key] for key in refs)]
+        actual = next(lines)
+        if node_version != version or actual != expected:
+            raise ValueError(f"node {i} native {expected} C++ {actual}")
+    count, = struct.unpack_from("<i", stream, pos)
+    order = struct.unpack_from(f"<{count}i", stream, pos + 4)
+    if next(lines) != [index[key] for key in order]:
+        raise ValueError("iteration order mismatch")
+
+
+def main(executable):
+    verified("rules/gameplay.sqlite", "c880adaedcfd6da7808302b3b76bb9cad7d3188b35ae78e780cff7b56e04477e")
+    with sqlite3.connect(f"file:{CAPTURE}/rules/gameplay.sqlite?immutable=1", uri=True) as db:
+        civics, civic_hashes = definitions(db, "Civics", "Civic", "Civic")
+        techs, tech_hashes = definitions(db, "Technologies", "Technology", "Tech")
+    # Gameplay seed 591941 after 30 draws. The capture only records a later endpoint.
+    inputs = " ".join(map(str, [30, 899892879, *civics, *techs]))
+    output = subprocess.run([executable, "--archive"], input=inputs, check=True,
+                            text=True, stdout=subprocess.PIPE, timeout=300)
+    lines = (list(map(int, row.split())) for row in output.stdout.splitlines())
+    compare(lines, civic_hashes, verified("action/before-game-culture.bin",
+            "8e97cea7d41e371ab6970649d83ace696574f3c3d42c772e9d6346bcef23b5ee"), 6, [50, 1256531611])
+    compare(lines, tech_hashes, verified("action/before-game-techs.bin",
+            "620ac17f96188b1391156717a64fb993b47a087bc85ae09b277e516705cce367"), 3, [75, 2369312128])
+    if next(lines, None) is not None:
+        raise ValueError("extra graph output")
+    print("Matched 61 civics and 77 technologies including order, assuming entry after draw 30")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])

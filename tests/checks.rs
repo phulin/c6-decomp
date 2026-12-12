@@ -72,6 +72,7 @@ cpp_checks!(climate);
 cpp_checks!(random_events);
 cpp_checks!(weather);
 cpp_checks!(research);
+cpp_checks!(research_init);
 cpp_checks!(production);
 cpp_checks!(training);
 cpp_checks!(movement);
@@ -97,6 +98,14 @@ fn native() {
         .arg(dir.join("c6-decomp"))
         .arg(dir.join("runs"))
         .arg("--focused"));
+}
+
+#[test]
+#[ignore = "Requires XP2 batch 8258 graph streams and the matching rules catalog"]
+fn captured_research_init() {
+    run(Command::new("python3")
+        .arg("tests/research_init.py")
+        .arg(build().join("check_research_init")));
 }
 
 #[test]

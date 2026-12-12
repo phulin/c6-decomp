@@ -4,6 +4,7 @@
 #include "c6/policies.hpp"
 #include "c6/religion.hpp"
 #include "c6/religious_units.hpp"
+#include "c6/research_init.hpp"
 #include "c6/treasury.hpp"
 
 #include <deque>
@@ -171,7 +172,7 @@ enum class GrantStep {
 };
 
 // Entries in the two rule tables use collection indices. Supply the player
-// replacement map and initialized graphs before running the starting-state pass.
+// replacement map and build both graphs before running the starting-state pass.
 struct StartingGrants {
     Initializer& game;
     const research::GameTechs& techs;
@@ -193,6 +194,9 @@ struct StartingGrants {
     // civic, promotion, previous plot, originating city ID or points delta. No invalidation of active traversals.
     std::function<void(GrantStep, Id, StartingUnit*, Id)> dispatch{};
 
+    // Bind before creating players. Use FindBoostPlayer for BoostWorld::player.
+    research::BoostManager* boost_manager = nullptr;
+    [[nodiscard]] std::optional<research::BoostPlayer> FindBoostPlayer(Id owner);
     GrantPlayer& State(Id owner);
     [[nodiscard]] const UnitType* FindUnitDefinition(Hash key) const;
     [[nodiscard]] Id AdjustForGameSpeed(Id value) const;

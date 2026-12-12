@@ -26,6 +26,11 @@ struct Civic {
     std::int32_t era = -1;
     bool repeatable = false;
     bool hidden_until_prereq_complete = false;
+    // Definition references and matching random costs in collection order.
+    std::vector<CivicId> prerequisites{};
+    bool random_prereqs = false;
+    std::vector<std::int32_t> random_costs{};
+    bool present = true;
 };
 
 struct CivicNode {
@@ -33,6 +38,7 @@ struct CivicNode {
     bool active = true;
     std::int32_t cost_q8 = -256;
     std::vector<CivicId> prerequisites{};
+    void AddPrereq(CivicId id);
 };
 
 struct Era {
@@ -73,6 +79,12 @@ struct GameCulture {
     std::int32_t open_borders_bonus = 25;
     std::int32_t conflicting_government_multiplier = 1;
 
+    void ClearCivics();
+    void Reset();
+    void InitializeNewGame(Random& gameplay, bool game_present = true);
+    void BuildCivics(Random& gameplay, bool game_present = true);
+    [[nodiscard]] std::int32_t GetNumCivics() const;
+    [[nodiscard]] CivicNode* EditCivicNode(CivicId id);
     [[nodiscard]] const CivicNode* GetCivicNode(CivicId id) const;
     [[nodiscard]] bool HasCivic(CivicId id) const;
     [[nodiscard]] std::int32_t GetCivicCost(CivicId id, bool base_cost = false) const;
@@ -213,6 +225,9 @@ struct PlayerCulture {
     std::array<bool, 64> dominant_over{};
     std::array<std::int32_t, 64> turns_until_dominant{};
     std::vector<TourismLocation> locations;
+    // Optional binding for the global civic acquisition signal.
+    research::BoostManager* boost_manager = nullptr;
+    std::int32_t owner = -1;
 
     bool operator==(const PlayerCulture&) const = default;
     [[nodiscard]] std::int32_t GetStaycationers() const;

@@ -1,4 +1,5 @@
 #include "c6/civics.hpp"
+#include "c6/research_init.hpp"
 #include "c6/city_yield.hpp"
 #include "c6/great_people.hpp"
 #include "c6/policies.hpp"
@@ -98,8 +99,7 @@ Int GameCulture::GetBoostValue(const Boost& boost) const {
 
 // Linux XP2 RVA 0x2a6f5e0 (partial, fresh player)
 PlayerCulture::PlayerCulture(const GameCulture& game)
-    : acquired(game.definitions.size()), boost_triggered(game.definitions.size()),
-      progress_q8(game.definitions.size()) {
+    : acquired(game.GetNumCivics()), boost_triggered(acquired.size()), progress_q8(acquired.size()) {
     turns_until_dominant.fill(-1);
 }
 
@@ -308,9 +308,11 @@ void PlayerCulture::SetCivic(const GameCulture& game, CivicId id, bool value) {
     // The raw civic bit changes before checking graph activity.
     const bool owned = acquired[id];
     acquired[id] = value;
-    if (game.HasCivic(id) && value && owned && game.definitions[id].repeatable) {
+    if (!game.HasCivic(id) || !value) return;
+    if (owned && game.definitions[id].repeatable) {
         repeated = Wrap(Wide{repeated} + 1);
     }
+    if (boost_manager) boost_manager->CivicAcquired(owner, id);
 }
 
 // Linux XP2 RVA 0x2a76d90
