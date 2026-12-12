@@ -82,6 +82,15 @@ struct ActivationEffects : movement::Reporter {
 };
 
 struct PlayerUpkeep;
+struct CityBuildQueue;
+
+struct PlayerCities {
+    const PlayerTurn& owner;
+    // Resolved queues in live city container order.
+    std::span<CityBuildQueue* const> queues;
+    void RemoveUnassignedProductionOverflow();
+    void DoSetTurnComplete(std::uint32_t reason);
+};
 
 struct PlayerTurnManager {
     movement::Player& player;
@@ -94,13 +103,14 @@ struct PlayerTurnManager {
     void RestoreAttacksRemaining(movement::Id unit);
     void SetProcessedTurn(movement::Id unit, bool processed);
     void DoTurnActivate(bool first);
+    void DoSetTurnComplete(PlayerCities& cities, std::uint32_t reason);
 };
 
 struct TurnReport {
     enum class Type : std::uint32_t {
         local_active = 0x11c07b90, local_inactive = 0x6e63a083,
         other_active = 0xd7b3572b, other_inactive = 0xf16721cf,
-        activated = 0x8953f126, deactivated = 0x6c4dc5c4
+        activated = 0x8953f126, deactivated = 0x6c4dc5c4, paused_completion = 0xa7b85261
     };
     Type type;
     std::int32_t player;
@@ -157,6 +167,9 @@ public:
     void BeginTurn(TurnEffects& effects);
     void EndTurn(TurnEffects& effects);
     void Update(TurnEffects& effects);
+    void GameUpdate(TurnEffects& effects);
+    [[nodiscard]] bool NeedsTurnAdvance() const noexcept;
+    bool SetTurnComplete(std::int32_t id, bool complete, std::uint32_t reason, TurnEffects& effects);
     void SetTurnActive(std::int32_t id, bool active, TurnEffects& effects);
     void DoTurnActivate(std::int32_t id, TurnEffects& effects);
     void DoTurn(std::int32_t id, TurnEffects& effects);
@@ -173,6 +186,18 @@ private:
     void ActivateNextPlayer(TurnEffects& effects);
     void DoAutomation(std::int32_t id, TurnEffects& effects);
     void FinishPhase(TurnEffects& effects);
+};
+
+// Delivery is distinct from the driver's active-player request checks.
+struct PlayerTurnComplete {
+    std::int32_t player;
+    std::uint32_t reason;
+    void Execute(Processor& processor, bool paused, TurnEffects& effects) const;
+};
+
+struct GameTurnComplete {
+    std::int32_t player;
+    void Execute(Processor& processor, TurnEffects& effects) const;
 };
 
 } // namespace c6

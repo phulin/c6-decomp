@@ -17,7 +17,7 @@ requires the local human's activation to be complete and all six processing
 flags clear. It takes pending-message and AI-processing status from the host.
 It does not test any particular action's legality.
 
-Use `ExecutePlayerTurnComplete` at message delivery. It invokes an update
+Use `ExecutePlayerTurnComplete` for a checked local request. It invokes an update
 and pending diplomacy processing, then repeats those steps once if automation
 has reactivated the sender. Standalone `Update` calls correspond to the
 processor itself. The caller handles any outer game work after those calls.
@@ -167,3 +167,29 @@ completed during city activation can incur maintenance that turn.
 `test_managed_upkeep` checks these transitions with synthetic inputs.
 Technology notifications, tourism, non-accrual influence effects and the
 other omissions documented by the individual components remain open.
+
+## Turn completion delivery
+
+`PlayerTurnComplete::Execute` (`0x2d27b50`) accepts resolved messages.
+Out-of-range players return immediately. A paused human causes synchronous
+report `0xa7b85261` before the duplicate check. Duplicates return without
+updating. There is no additional active-player gate in this function.
+`Processor::ExecutePlayerTurnComplete` retains the standalone driver's
+stricter validation for local requests. `GameTurnComplete::Execute`
+(`0x2d232b0`) checks the advance flag first and sets the separate game
+completion flag. Both delivery paths run `GameUpdate` (`0x2661ba0`) once
+and repeat if the sender is still active after pending diplomacy.
+
+`SetTurnComplete` (`0x2b5b840`) calls the sender's hook once per valid
+slot on true, retesting whether the sender is alive before each call.
+Bind the hook to `PlayerTurnManager::DoSetTurnComplete` (`0x2ba17b0`)
+and pass the sender's live `PlayerCities`. The cities hook (`0x2a5b640`)
+only removes unassigned overflow (`0x2a5b570`) for forced and timed-out
+human turns. Pass non-null queues in city order. A null front, including
+on the const path at `0x1fe5090`, triggers `ClearOverflow`.
+
+These paths were checked against the pinned XP2 instructions and
+`c6-re/docs/linux-turn-progression.md`. The tests exercise synchronous
+hooks, rejected messages, repeat delivery and mutations in those hooks.
+Network transport and unavailable in-range player objects remain outside
+this model.

@@ -515,6 +515,17 @@ bool CityBuildQueue::DoTurnActivate(
     return AddProgress(rules, yield_q8, base_q8, true, completion);
 }
 
+// Linux XP2 RVA 0x1fe5090
+const BuildQueueNode* CityBuildQueue::Front() const noexcept {
+    return entries.empty() ? nullptr : &entries.front();
+}
+
+// Linux XP2 RVA 0x1fe48a0
+BuildQueueNode* CityBuildQueue::Front() noexcept {
+    return entries.empty() ? nullptr : &entries.front();
+}
+
+// Linux XP2 RVA 0x2850fc0
 void CityBuildQueue::ClearOverflow() noexcept {
     overflow_q8 = 0;
 }

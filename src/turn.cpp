@@ -1,5 +1,6 @@
 #include "c6/turn.hpp"
 #include "c6/upkeep.hpp"
+#include "c6/production.hpp"
 
 #include <algorithm>
 #include <iterator>
@@ -475,6 +476,90 @@ void Processor::Update(TurnEffects& effects) {
     }
 }
 
+// Linux XP2 RVA 0x2a5b570
+void PlayerCities::RemoveUnassignedProductionOverflow() {
+    for (auto* queue : queues) {
+        const auto& read = *queue;
+        if (!read.Front()) {
+            queue->ClearOverflow();
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2a5b640
+void PlayerCities::DoSetTurnComplete(std::uint32_t reason) {
+    constexpr std::uint32_t user_forced = 0x720b6468, timer_expired = 0x4601eac9;
+    if ((reason == user_forced || reason == timer_expired) && owner.human) {
+        RemoveUnassignedProductionOverflow();
+    }
+}
+
+// Linux XP2 RVA 0x2ba17b0
+void PlayerTurnManager::DoSetTurnComplete(PlayerCities& cities, std::uint32_t reason) {
+    cities.DoSetTurnComplete(reason);
+}
+
+// Linux XP2 RVA 0x2b5b840
+bool Processor::SetTurnComplete(std::int32_t id, bool complete, std::uint32_t reason,
+                                TurnEffects& effects) {
+    auto& player = players.at(id);
+    player.turn_complete = complete;
+    if (complete) {
+        // The receiver is always the completing player. A hook can change
+        // either the roster or the sender's life state during iteration.
+        for (const auto& slot : players) {
+            if (slot.valid && player.alive) {
+                effects.DoSetTurnComplete(id, reason);
+            }
+        }
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2661ba0
+void Processor::GameUpdate(TurnEffects& effects) {
+    Update(effects);
+    effects.ProcessPendingDiplomacy();
+}
+
+// Linux XP2 RVA 0x2a0d4c0
+bool Processor::NeedsTurnAdvance() const noexcept {
+    return advance_turn;
+}
+
+// Linux XP2 RVA 0x2d27b50
+void PlayerTurnComplete::Execute(Processor& processor, bool paused, TurnEffects& effects) const {
+    if (player < 0 || player >= std::ssize(processor.players)) {
+        return;
+    }
+    const auto& sender = processor.players[player];
+    if (sender.human && paused) {
+        effects.ReportTurn({TurnReport::Type::paused_completion, player});
+        return;
+    }
+    if (sender.IsTurnComplete()) {
+        return;
+    }
+    processor.SetTurnComplete(player, true, reason, effects);
+    processor.GameUpdate(effects);
+    if (sender.active) {
+        processor.GameUpdate(effects);
+    }
+}
+
+// Linux XP2 RVA 0x2d232b0
+void GameTurnComplete::Execute(Processor& processor, TurnEffects& effects) const {
+    if (processor.NeedsTurnAdvance() || player < 0 || player >= std::ssize(processor.players)) {
+        return;
+    }
+    const auto& sender = processor.players[player];
+    processor.players[player].SetGameTurnComplete(true);
+    processor.GameUpdate(effects);
+    if (sender.active) {
+        processor.GameUpdate(effects);
+    }
+}
+
 void Processor::ExecutePlayerTurnComplete(std::int32_t id, std::uint32_t reason, bool paused,
                                           TurnEffects& effects) {
     if (id < 0 || id >= std::ssize(players) || !players[id].valid) {
@@ -491,19 +576,7 @@ void Processor::ExecutePlayerTurnComplete(std::int32_t id, std::uint32_t reason,
     if (ActivePlayer() != id || phase != 0 || IsNewTurn()) {
         throw std::invalid_argument("only active sequential turn requests are supported");
     }
-    player.turn_complete = true;
-    // The receiver is always the completing player, once per valid slot.
-    for (const auto& slot : players) {
-        if (slot.valid && player.alive) {
-            effects.DoSetTurnComplete(id, reason);
-        }
-    }
-    Update(effects);
-    effects.ProcessPendingDiplomacy();
-    if (player.active) {
-        Update(effects);
-        effects.ProcessPendingDiplomacy();
-    }
+    PlayerTurnComplete{id, reason}.Execute(*this, paused, effects);
 }
 
 } // namespace c6

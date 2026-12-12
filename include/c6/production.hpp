@@ -106,6 +106,8 @@ struct BuildProgressStatus {
 
 struct CityBuildQueue {
     std::vector<BuildQueueNode> entries;
+    [[nodiscard]] const BuildQueueNode* Front() const noexcept;
+    [[nodiscard]] BuildQueueNode* Front() noexcept;
     std::vector<std::int32_t> units_q8;
     std::vector<std::int32_t> buildings_q8;
     std::vector<std::int16_t> construction_plots;  // Building index, -1 if absent.

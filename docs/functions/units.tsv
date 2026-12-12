@@ -1,5 +1,7 @@
 rva	implementation	test	status	limits
 0x1fcce90	c6::fortify::ProcessingData::last_valid_location	tests/fortify.cpp Progress	partial	Explicit invalid location on ProcessingData only. No direct default coordinate assertion.
+0x1fe48a0	c6::CityBuildQueue::Front()	tests/turn.cpp test_completion_delivery	implemented	Mutable queue front or null.
+0x1fe5090	c6::CityBuildQueue::Front() const	tests/turn.cpp test_completion_delivery	implemented	Const queue front or null.
 0x1fe5510	c6::skip_turn::PathCache::ClearPathCache	tests/skip_turn.cpp Replacement	partial	Invalid coordinate assignment inlined in cache clearing.
 0x20dee90	c6::fortify::IsCombat	tests/fortify.cpp Eligibility	implemented	Caller supplies melee, ranged and bombard strength.
 0x20f33b0	c6::fortify::GetFortifyTurns	tests/fortify.cpp Counter	implemented	-
@@ -7,7 +9,7 @@ rva	implementation	test	status	limits
 0x213d050	c6::movement::Formation::can_capture	tests/movement.cpp CheckFormation	partial	Direct state access. No standalone getter test.
 0x213d320	c6::movement::Formation::GetMovesRemaining	tests/movement.cpp CheckFormation	implemented	-
 0x265b300	c6::movement::Unit::activity	tests/skip_turn.cpp Replacement	partial	Direct state access. No standalone getter test.
-0x2661ba0	c6::Processor::ExecutePlayerTurnComplete	tests/turn.cpp test_unready_and_npc_done	partial	Processor update followed by diplomacy only at completion delivery. Profiling omitted.
+0x2661ba0	c6::Processor::GameUpdate	tests/turn.cpp test_completion_delivery	implemented	Pending diplomacy provided by the caller.
 0x26af6c0	c6::movement::Player::RestoreUnitMovement	tests/movement.cpp CheckManagerRestore	implemented	Resolved civilization level, movement modifiers and healing ability.
 0x26af7d0	c6::movement::Player::RestoreFormationMovement	tests/movement.cpp CheckManagerRestore	implemented	Stable complete member list during reports.
 0x26b0c10	c6::movement::Formation::moved_into_zoc	tests/movement.cpp CheckFinishAndRestore	partial	Direct state access. No standalone getter test.
@@ -63,11 +65,13 @@ rva	implementation	test	status	limits
 0x2a0cb70	c6::Processor::Update	tests/turn.cpp test_handoffs	partial	Fixed hotseat roster and one sequential phase. No simultaneous, asynchronous or out-of-turn work.
 0x2a0d4a0	c6::Processor::needs_update	tests/turn.cpp test_handoffs	partial	Direct flag read.
 0x2a0d4b0	c6::Processor::needs_update	tests/turn.cpp test_handoffs	partial	Direct flag assignment.
-0x2a0d4c0	c6::Processor::advance_turn	tests/turn.cpp test_handoffs	partial	Direct flag read.
+0x2a0d4c0	c6::Processor::NeedsTurnAdvance	tests/turn.cpp test_completion_delivery	implemented	-
 0x2a54860	c6::Processor::BeginTurn	tests/turn.cpp test_handoffs	partial	Initial phase already must be invalid. Tests cannot distinguish the reset from a no-op.
 0x2a54870	c6::Processor::EndTurn	tests/turn.cpp test_rejections_and_direct_end	implemented	Phase reset inlined before world end.
 0x2a54880	c6::Processor::FinishPhase	tests/turn.cpp test_phase_automation_and_upkeep	partial	Only one enabled phase. No definition traversal or World Congress segments.
 0x2a55220	c6::Processor::phase	tests/turn.cpp test_handoffs	partial	Direct state access. No standalone getter test.
+0x2a5b570	c6::PlayerCities::RemoveUnassignedProductionOverflow	tests/turn.cpp test_completion_delivery	implemented	Queues resolved in owner iteration order.
+0x2a5b640	c6::PlayerCities::DoSetTurnComplete	tests/turn.cpp test_completion_delivery	implemented	-
 0x2b316e0	c6::PlayerTurn::IsTurnActiveComplete	tests/turn.cpp test_player_predicates	implemented	-
 0x2b5a8c0	c6::Processor::BeginTurn	tests/turn.cpp test_handoffs	implemented	Fixed valid roster and injected player upkeep.
 0x2b5aa00	c6::Processor::EndTurn	tests/turn.cpp test_handoffs	partial	Living player callbacks only. No timing report or GameTurnComplete broadcast.
@@ -77,7 +81,7 @@ rva	implementation	test	status	limits
 0x2b5ad20	c6::Processor::DeactivatePlayer	tests/turn.cpp test_activation_events	implemented	Automation and deactivation effects supplied.
 0x2b5adc0	c6::Processor::SetTurnActive	tests/turn.cpp test_activation_events	implemented	Local player selection uses the configured hotseat flag. Platform logging omitted.
 0x2b5b1a0	c6::Processor::DoAutomation	tests/turn.cpp test_phase_automation_and_upkeep	partial	Automation and unready outcome supplied as one callback. No network or timer work.
-0x2b5b840	c6::Processor::ExecutePlayerTurnComplete	tests/turn.cpp test_unready_and_npc_done	partial	Completion callbacks for living active senders only. No independent setter.
+0x2b5b840	c6::Processor::SetTurnComplete	tests/turn.cpp test_completion_delivery	implemented	Supplied synchronous completion hook.
 0x2b5bb60	c6::PlayerTurn::IsTurnComplete	tests/turn.cpp test_activation_events	implemented	-
 0x2b5bb80	c6::PlayerTurn::IsGameTurnComplete	tests/turn.cpp test_activation_events	implemented	-
 0x2b5bba0	c6::PlayerTurn::SetGameTurnComplete	tests/turn.cpp test_activation_events	implemented	-
@@ -92,6 +96,7 @@ rva	implementation	test	status	limits
 0x2b5c720	c6::Processor::UpdatePlayer	tests/turn.cpp test_activation_events	implemented	External AI and blocking state. Performance logging omitted.
 0x2b5c890	c6::Processor::EndTurn	tests/turn.cpp test_rejections_and_direct_end	partial	Pending activation check inlined in the end-turn guard. No isolated rejection test.
 0x2b5cb10	c6::movement::Unit::needs_attention	tests/movement.cpp CheckFinishAndRestore	partial	Direct state access. No standalone getter test.
+0x2ba17b0	c6::PlayerTurnManager::DoSetTurnComplete	tests/turn.cpp test_completion_delivery	implemented	Bound player's city collection.
 0x2bc9510	c6::movement::Plot::GetMovementCost	tests/movement.cpp CheckPlotCosts	implemented	Resolved definitions and city cost.
 0x2bed3b0	c6::movement::Step::IsRiverCrossing	tests/movement.cpp CheckRoutesAndRivers	implemented	Caller supplies the directional river query.
 0x2bed460	c6::movement::Step::IsBridgeBetweenPlots	tests/movement.cpp CheckRoutesAndRivers	implemented	Resolved routes and bridge flags.
@@ -130,7 +135,8 @@ rva	implementation	test	status	limits
 0x2c2c4b0	c6::skip_turn::Operations::automation	tests/skip_turn.cpp ImmediateAndBusy	partial	Direct state access. No standalone getter test.
 0x2c42ab0	c6::skip_turn::Manager::Execute	tests/skip_turn.cpp Limits	partial	Only the no-work branch. Rejects pending movement instead of clearing it and reporting.
 0x2c43a70	c6::skip_turn::Operations::needs_movement_completion	tests/skip_turn.cpp Limits	partial	Direct state access. No standalone getter test.
-0x2d27b50	c6::Processor::ExecutePlayerTurnComplete	tests/turn.cpp test_rejections_and_direct_end	partial	Sequential active sender required. Invalid and duplicate requests throw locally.
+0x2d232b0	c6::GameTurnComplete::Execute	tests/turn.cpp test_completion_delivery	implemented	Game update uses the current scheduler.
+0x2d27b50	c6::PlayerTurnComplete::Execute	tests/turn.cpp test_completion_delivery	implemented	In-range player objects must be available. Uses the current scheduler.
 0x2d28a00	c6::skip_turn::Manager::Execute	tests/skip_turn.cpp Replacement	partial	Valid actor and parameter-free Skip Turn replacement only.
 0x2d964c0	c6::skip_turn::Manager::PopFront	tests/skip_turn.cpp Replacement	partial	Reports deactivation for two known hashes only.
 0x2d96520	c6::skip_turn::Manager::PopFront	tests/skip_turn.cpp FailedActivation	partial	Readiness assumes a single node. No longer queue or nonlocal owner test.

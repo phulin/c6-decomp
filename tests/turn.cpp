@@ -2,6 +2,7 @@
 
 #include "c6/game.hpp"
 #include "c6/upkeep.hpp"
+#include "c6/production.hpp"
 
 #include <cstdint>
 #include <iostream>
@@ -31,7 +32,7 @@ constexpr PlayerTurn npc{.valid = true, .alive = true};
 
 // The capture used an external policy. Queue the NPC completion on the first
 // update and leave it pending until the caller processes the message.
-struct Fixture final : c6::TurnEffects {
+struct Fixture : c6::TurnEffects {
     Processor state;
     c6::PlayerTurnManager* activation = nullptr;
     c6::Game game;
@@ -401,6 +402,88 @@ void test_activation_events() {
     check(ai.GetPhaseUpdateCount() == 8 && ai.GetTurnUpdateCount() == 14 &&
           ai.GetAITurnUpdateCount() == 0 && f.reports.back() == c6::TurnReport{activated, 62, false},
           "NPC continuation and counter wrap");
+}
+
+void test_completion_delivery() {
+    using namespace c6;
+    struct Delivery final : Fixture {
+        Activation a;
+        CityBuildQueue idle, busy;
+        CityBuildQueue* queues[2] = {&busy, &idle};
+        PlayerCities cities{state.players[0], queues};
+        unsigned calls = 0;
+        bool kill_sender = false;
+
+        void DoSetTurnComplete(Id owner, std::uint32_t subtype) override {
+            check(owner == 0 && state.players[owner].IsTurnComplete(), "wrong completion owner");
+            ++calls;
+            a.manager.DoSetTurnComplete(cities, subtype);
+            if (kill_sender) state.players[owner].alive = false;
+        }
+    } f;
+    auto& s = f.state;
+    constexpr std::uint32_t forced = 0x720b6468, timer = 0x4601eac9;
+    const auto& busy = f.busy;
+    check(!f.busy.Front() && !busy.Front(), "empty production front");
+    f.busy.entries.push_back({{ProductionKind::building, 2}});
+    check(f.busy.Front() == &f.busy.entries[0] && f.busy.Front() == busy.Front(),
+          "front must refer to the queued node");
+    f.idle.overflow_q8 = 41;
+    f.busy.overflow_q8 = 13;
+    f.cities.RemoveUnassignedProductionOverflow();
+    check(!f.idle.overflow_q8 && f.busy.overflow_q8 == 13, "clear only idle queues");
+    f.idle.overflow_q8 = 77;
+    f.cities.DoSetTurnComplete(reason);
+    s.players[0].human = false;
+    f.cities.DoSetTurnComplete(forced);
+    check(f.idle.overflow_q8 == 77, "NPC or ordinary completion cleared overflow");
+    s.players[0].human = true;
+    f.a.manager.DoSetTurnComplete(f.cities, timer);
+    check(!f.idle.overflow_q8, "human timer did not discard idle overflow");
+    f.idle.overflow_q8 = 89;
+    f.kill_sender = true;
+    check(s.SetTurnComplete(0, true, forced, f) && f.calls == 1 && !f.idle.overflow_q8,
+          "completion should retest the sender after each hook");
+    check(s.SetTurnComplete(0, false, forced, f) && !s.players[0].turn_complete && f.calls == 1,
+          "clearing completion must skip city hooks");
+    f.kill_sender = false;
+    s.players[0].alive = true;
+    const auto initial = s;
+    for (int id : {-1, 64}) {
+        PlayerTurnComplete{id, forced}.Execute(s, false, f);
+        GameTurnComplete{id}.Execute(s, f);
+    }
+    check(s == initial && f.reports.empty() && f.trace.empty(), "invalid encoded player");
+    s.GameUpdate(f);
+    check(f.trace.back() == "diplomacy" && !s.NeedsTurnAdvance(), "game update tail");
+    s.GameUpdate(f);
+    f.trace.clear();
+    f.reports.clear();
+    f.idle.overflow_q8 = 89;
+    PlayerTurnComplete{0, forced}.Execute(s, true, f);
+    check(f.reports == std::vector<TurnReport>{{TurnReport::Type::paused_completion, 0}} &&
+          f.trace.empty() && f.calls == 1 && f.idle.overflow_q8 == 89, "paused completion");
+    PlayerTurnComplete{0, forced}.Execute(s, false, f);
+    check(f.calls == 5 && !f.idle.overflow_q8 && f.busy.overflow_q8 == 13 &&
+          s.ActivePlayer() == 1, "forced request multiplicity");
+    const auto after = s;
+    f.trace.clear();
+    PlayerTurnComplete{0, timer}.Execute(s, false, f);
+    check(s == after && f.trace.empty() && f.calls == 5, "duplicate completion");
+
+    Fixture g;
+    g.state.Update(g);
+    g.state.Update(g);
+    g.trace.clear();
+    GameTurnComplete{1}.Execute(g.state, g);
+    check(g.state.players[1].IsGameTurnComplete() && !g.state.players[1].IsTurnComplete() &&
+          g.state.ActivePlayer() == 0 && g.trace.back() == "diplomacy",
+          "game completion of an inactive sender");
+    g.state.advance_turn = true;
+    g.trace.clear();
+    GameTurnComplete{0}.Execute(g.state, g);
+    check(g.state.NeedsTurnAdvance() && !g.state.players[0].game_turn_complete &&
+          g.trace.empty(), "game completion ignored when already advancing");
 }
 
 void test_managed_upkeep() {
@@ -793,6 +876,7 @@ int main(int argc, char** argv) {
         check(argc == 1, "expected no arguments or --trace");
         test_player_activation();
         test_activation_events();
+        test_completion_delivery();
         test_managed_upkeep();
         test_barbarian_activation();
         test_unit_resets();
