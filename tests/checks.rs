@@ -31,6 +31,7 @@ cpp_checks!(religion);
 cpp_checks!(fortify);
 cpp_checks!(unit_activation);
 cpp_checks!(npc);
+cpp_checks!(ai_cities);
 cpp_checks!(espionage);
 cpp_checks!(requirements);
 cpp_checks!(relations);
