@@ -77,7 +77,7 @@ does not decode the whole archive or reproduce setup.
 Resource harvest, alternative yields, rejection, signal order, movement
 exceptions and layout cases have synthetic tests. No new engine run was made.
 Neither handler draws RNG directly. External subscribers can consume RNG.
-The feature setter covers clearing only. Cleanup when a plot becomes
-impassable, appeal updates, gameplay signal subscribers and completion
+Clearance uses the shared [feature setter](terrain.md). Cleanup when a
+plot becomes impassable, appeal updates, gameplay signals and completion
 effects require host bindings. Localized reports and observer presentation
 are omitted.

@@ -1,5 +1,6 @@
 #include "c6/harvest.hpp"
 #include "c6/fortify.hpp"
+#include "c6/terrain.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -236,6 +237,8 @@ void World::OnTerrainOrFeatureChanged(const Plot& p) {
     if (blocked == plot.impassable) return;
     plot.impassable = blocked;
     build.game.plots.at(p.index).impassable = blocked;
+    if (!visibility.AreVisibilityUpdateMessagesDisabled() && terrain_report)
+        terrain_report(0x73d763a3, p.location, blocked);
     if (blocked) became_impassable(p);
 }
 
@@ -258,7 +261,7 @@ void World::RemoveFeature(const Plot& p, Hash depth) {
     plot.feature = -1;
     build.game.plots.at(p.index).feature = -1;
     tile.layout = 0;
-    tile.direction.reset();
+    tile.SetDirection(-1);
     if (depth <= 1 && build.yields.defs.features[old].natural_wonder) {
         natural_wonders = add(natural_wonders, -1);
         const Id area = build.tiles.at(p.index).area;
@@ -270,23 +273,15 @@ void World::RemoveFeature(const Plot& p, Hash depth) {
             build.SetImprovementType(&p, -1, -1, -1, false);
     }
     OnTerrainOrFeatureChanged(p);
-    if (!visibility.AreVisibilityUpdateMessagesDisabled() && update_appeal) update_appeal(p);
+    if (!visibility.AreVisibilityUpdateMessagesDisabled()) {
+        if (terrain_report) terrain_report(0xda20b653, p.location, old);
+        if (update_appeal) update_appeal(p);
+    }
 }
 
-// Partial. Only the removal branch of _SetFeatureType. The volcano manager
-// returns immediately for a new feature of -1.
-// Linux XP2 RVA 0x2d15b60
+// Clearance needs no feature definitions beyond the ones already in the world.
 bool World::ClearFeature(const Plot& p) {
-    auto& plot = build.yields.plots.at(p.index);
-    const Id old = plot.feature;
-    if (old == -1) return true;
-    RemoveFeature(p, 0);
-    plot.feature = -1;
-    build.game.plots.at(p.index).feature = -1;
-    OnTerrainOrFeatureChanged(p);
-    if (feature_changed) feature_changed(p, -1);
-    if (feature_removed) feature_removed(p, old);
-    return true;
+    return terrain::Builder{*this, wonders::World{build}}.SetFeatureType(p, -1, -1);
 }
 
 StartingUnit& World::Actor(const ops::Manager& manager) const {

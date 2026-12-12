@@ -12,7 +12,6 @@ rva	implementation	test	status	limits
 0x2d0bf00	c6::harvest::World::SetResourceType	tests/harvest.cpp map_changes	implemented	Initialized area and map totals. External signal subscribers.
 0x2d0c470	c6::harvest::World::SetResourceCount	tests/harvest.cpp map_changes	implemented	-
 0x2d15250	c6::harvest::World::OnTerrainOrFeatureChanged	tests/harvest.cpp map_changes	partial	Cleanup when becoming impassable is a callback.
-0x2d15b60	c6::harvest::World::ClearFeature	tests/harvest.cpp map_changes	partial	Only the feature clearance branch.
 0x2d15f60	c6::harvest::World::RemoveFeature	tests/harvest.cpp map_changes	implemented	Supplied layouts and appeal callback.
 0x2d180d0	c6::harvest::World::CanPlayerRemoveFeature	tests/harvest.cpp eligibility	implemented	Numeric preview and resolved definitions. No localization.
 0x2d188e0	c6::harvest::World::CanUnitRemoveFeature	tests/harvest.cpp eligibility	implemented	-

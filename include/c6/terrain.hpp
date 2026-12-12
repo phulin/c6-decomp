@@ -52,8 +52,6 @@ struct Builder {
     Id avoid_feature_max_threshold = 24;
     // Zero falls back to shape rules. One accepts, other nonzero results reject.
     std::function<Id(const Plot&, Id, const std::string&, std::vector<Id>&)> custom_placement{};
-    std::function<bool(const Plot*, Id, bool, const wonders::World&)> can_have_resource{};
-    std::function<void(Hash, PlotCoord, Id)> report{};
     std::function<void(Hash, PlotCoord, Id, PlotCoord)> edge_report{};
     world::Volcanoes* volcanoes = nullptr;
     std::map<Id, std::pair<bool, Hash>> volcano_by_plot{}; // Wonder flag and vector index.
@@ -76,6 +74,27 @@ struct Builder {
     [[nodiscard]] bool FourParallelogram(PlotCoord, FeatureParam, FeatureCheckOptions, std::vector<Id>&) const;
     [[nodiscard]] bool HasAdjacentLake(const std::vector<Id>&) const;
 
+    void UpdateRiverCrossing(const Plot&, Id direction);
+    void UpdateRiverCrossing(const Plot&);
+    void UpdateCliffCrossing(const Plot&, Id direction);
+    void UpdateCliffCrossing(const Plot&);
+    bool ApplyTerrainType(const Plot*, Id terrain);
+    void SetTerrainType(const Plot*, Id terrain);
+
+    void AddVolcano(Id plot);
+    void AddNaturalWonderVolcano(const std::vector<Id>&, Id feature);
+    void OnFeatureChanged(Id plot, Id feature, Id previous);
+    void OnFeatureChanged(const std::vector<Id>&, Id feature, Id previous);
+    bool SetMultiTiledFeatureType(const std::vector<Id>&, FeatureParam);
+    bool SetMultiTiledFeatureType(const Plot&, FeatureParam);
+    bool ApplyFeatureType(const Plot&, FeatureParam, Hash position);
+    bool SetFeatureType(const Plot&, Id feature, Id direction);
+    bool SetFeatureType(const Plot&, FeatureParam);
+    bool SetFeatureType(Id x, Id y, FeatureParam);
+
+private:
+    void ClearEdges(const Plot&, bool rivers);
+    [[nodiscard]] Id FindFeature(Id key) const;
 };
 
 } // namespace c6::terrain

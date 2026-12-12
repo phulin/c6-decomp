@@ -40,6 +40,7 @@ struct FeaturePlot {
     bool added = false;
     std::uint16_t layout = 0;
     std::optional<Id> direction{};
+    void SetDirection(Id direction);
 };
 
 struct Preview {
@@ -64,6 +65,7 @@ struct World {
     std::map<Id, Id> area_wonders{};
     std::set<Id> impassable_terrain{}, impassable_features{};
     std::function<void(const Plot&)> became_impassable{}, update_appeal{};
+    std::function<void(Hash, PlotCoord, Id)> terrain_report{};
     std::function<void(const Plot&, Id)> feature_changed{}, feature_removed{}, resource_removed{};
     resource_reveal::Builder reveal{build.game.grants.game, visibility, build.yields};
     std::function<const PopulationEffects*(Record&)> population_effects{};

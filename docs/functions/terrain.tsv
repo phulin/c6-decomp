@@ -1,10 +1,23 @@
 rva	implementation	test	status	limits
 0x26b0f80	c6::terrain::Edges::IsRiverCrossing	tests/terrain.cpp placement	implemented	Signed crossing mask.
+0x293b3e0	c6::harvest::FeaturePlot::SetDirection	tests/terrain.cpp features	implemented	Optional direction property.
+0x2bc9c10	c6::terrain::Builder::UpdateRiverCrossing	tests/terrain.cpp crossings	implemented	Directional overload with supplied masks and signed count.
+0x2bc9d40	c6::terrain::Builder::UpdateRiverCrossing	tests/terrain.cpp crossings	implemented	All directions.
 0x2bc9e80	c6::terrain::Builder::IsRiverSide	tests/terrain.cpp placement	implemented	Initialized crossing masks.
 0x2bc9f10	c6::terrain::Builder::IsRiverAdjacent	tests/terrain.cpp placement	implemented	Live yield plot flags.
+0x2bca080	c6::terrain::Builder::UpdateCliffCrossing	tests/terrain.cpp crossings	implemented	Directional overload.
+0x2bca190	c6::terrain::Builder::UpdateCliffCrossing	tests/terrain.cpp crossings	implemented	All directions.
 0x2cce650	c6::terrain::FeatureParam::FeatureParam	tests/terrain.cpp placement	implemented	Single argument.
 0x2cce680	c6::terrain::FeatureParam::FeatureParam	tests/terrain.cpp placement	implemented	Explicit direction.
+0x2d146e0	c6::terrain::Builder::SetTerrainType	tests/terrain.cpp terrain_changes	implemented	Report and appeal hooks.
+0x2d14770	c6::terrain::Builder::ApplyTerrainType	tests/terrain.cpp terrain_changes, crossings	implemented	Initialized counts, map and edge state. Impassability cleanup remains a harvest callback.
+0x2d15b30	c6::terrain::Builder::SetFeatureType	tests/terrain.cpp features, layouts	implemented	Direction overload.
+0x2d15b60	c6::terrain::Builder::ApplyFeatureType	tests/terrain.cpp features, layouts	implemented	Shared with harvest clearance. Supply subscribers and impassability cleanup.
+0x2d15e60	c6::terrain::Builder::SetFeatureType	tests/terrain.cpp features	implemented	Coordinate overload for valid plots.
+0x2d15ea0	c6::terrain::Builder::SetFeatureType	tests/terrain.cpp features	implemented	Parameter overload.
+0x2d15eb0	c6::terrain::Builder::SetMultiTiledFeatureType	tests/terrain.cpp layouts	implemented	Origin overload.
 0x2d162b0	c6::terrain::Builder::GetMultiTileFeaturePlotList	tests/terrain.cpp shapes	implemented	Custom World Builder placement uses a supplied query.
+0x2d16610	c6::terrain::Builder::SetMultiTiledFeatureType	tests/terrain.cpp layouts	implemented	Valid plot list. Supply recycled allocation order when required.
 0x2d17660	c6::terrain::Builder::CanHaveFeature	tests/terrain.cpp placement	implemented	Index overload.
 0x2d176c0	c6::terrain::Builder::CanHaveFeature	tests/terrain.cpp placement, distances, shapes	implemented	Supply resolved definition lists, map and landmass state.
 0x2d17d50	c6::terrain::Builder::NaturalWonderDistanceCheck	tests/terrain.cpp distances	implemented	-
@@ -16,3 +29,7 @@ rva	implementation	test	status	limits
 0x2d19020	c6::terrain::Builder::FourL	tests/terrain.cpp shapes	implemented	-
 0x2d19260	c6::terrain::Builder::FourParallelogram	tests/terrain.cpp shapes	implemented	-
 0x2d195a0	c6::terrain::Builder::HasAdjacentLake	tests/terrain.cpp shapes	implemented	Logical scan result. Native callers discard it.
+0x2dd3dd0	c6::terrain::Builder::AddVolcano	tests/terrain.cpp volcano_sites	implemented	Supply StoreVolcanoData.
+0x2dd6dc0	c6::terrain::Builder::AddNaturalWonderVolcano	tests/terrain.cpp volcano_sites	implemented	Logical list kind and index.
+0x2dd8310	c6::terrain::Builder::OnFeatureChanged	tests/terrain.cpp volcano_sites	implemented	Single plot. Resolved XP2 definition.
+0x2dd8400	c6::terrain::Builder::OnFeatureChanged	tests/terrain.cpp volcano_sites	implemented	Plot list. Resolved XP2 definition.

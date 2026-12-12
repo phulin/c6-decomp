@@ -32,6 +32,39 @@ terrain would otherwise fail.
   built-in shape. The pair, triangle and parallelogram paths scan adjacent
   lakes after appending the plots but preserve their success flag.
 
+## Map changes
+
+Use `SetTerrainType` for a terrain index or hash. It resolves a missing
+definition through the fallback hash, then the first row. The report carries
+the requested value. The live founding and yield plots receive the resolved
+terrain. The builder changes the land count, clears river and cliff edges
+on land to water changes, and clears cliffs on water to land changes.
+Removal visits directions 3, 2, 1, 0, 5, 4 before recalculating crossings
+on the original terrain. A direction-zero river removal sends the neighbor's
+X twice. Supply river counts, masks and area totals consistently. The active
+World Builder manager bypasses edge cleanup and [resource validation](resource_reveal.md).
+This flag is independent of the map configuration used by placement.
+
+Use `SetFeatureType` to add, replace or clear a feature. A single-tile setter
+does no legality check. A multi-tile setter first resolves the shape while
+ignoring existing features. It removes old features across the entire list
+before allocating a layout and assigning new members. Supply valid plot
+indices for the explicit list overload. A lake sets terrain 15. Only the
+first member affects the map and area natural wonder counts. For a fresh
+layout cache the simulator uses the first free nonzero 16-bit slot. Supply
+`allocate_layout` when recycled slot order matters. Harvest removal uses
+the same layout store and feature setter.
+
+Bind the map's [volcano lists](map_turn.md) for volcanic definitions. Ordinary
+volcanoes require a `store_volcano_data` binding for affected plots and
+event frequencies. The plot lookup stores the list kind and index. Removal
+does not unregister volcanoes in the observed change handlers. Reports,
+appeal and cleanup when a plot becomes impassable use the harvest world
+hooks. The caller maintains landmass membership, area sizes and independent
+builder snapshots such as mountain and coastal land flags. The tests check
+that terrain and feature changes make no direct gameplay or map RNG draws.
+Subscribers can consume RNG.
+
 ## Evidence
 
 The harvest dependency notes under `c6-re/evidence/linux/builder-chop-*`
