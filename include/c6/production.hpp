@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/attribute.hpp"
 #include "c6/estimates.hpp"
 #include "c6/growth.hpp"
 
@@ -104,6 +105,12 @@ struct BuildProgressStatus {
     bool finished = false;
 };
 
+// Borrow a city's production query and its pending project yields.
+struct BuildYields {
+    std::function<GameAttribute(std::uint32_t kind)> calculate;
+    std::function<void()> clear_project;
+};
+
 struct CityBuildQueue {
     std::vector<BuildQueueNode> entries;
     [[nodiscard]] const BuildQueueNode* Front() const noexcept;
@@ -155,6 +162,10 @@ struct CityBuildQueue {
     bool FinishProgress(const ProductionRules& rules, const BuildingCompletion* completion = nullptr);
     bool AddSalvageProgress(const ProductionRules& rules, std::int32_t amount_q8,
         ProductionOwnerTurn owner_turn, const BuildingCompletion* completion = nullptr);
+    bool DoBuilds(const ProductionRules& rules, const BuildYields& yields,
+        const BuildingCompletion* completion = nullptr);
+    bool DoTurnActivate(const ProductionRules& rules, const BuildYields& yields,
+        const BuildingCompletion* completion = nullptr);
     bool DoTurnActivate(const ProductionRules& rules, std::int32_t yield_q8, std::int32_t base_q8,
         const BuildingCompletion* completion = nullptr);
     void ClearOverflow() noexcept;

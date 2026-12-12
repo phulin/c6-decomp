@@ -6,7 +6,7 @@ rva	implementation	test	status	limits
 0x271a2d0	c6::Treasury::GetBankruptcyAmenities	tests/treasury.cpp CheckPenalties	implemented	-
 0x271a320	c6::CityGrowth::GetFood	tests/growth.cpp CheckFood	implemented	-
 0x284db80	c6::CityBuildQueue::AddProgress	tests/production.cpp CheckOverflow	partial	Erases completed front only. Omits removal hook and pending front flag.
-0x284dea0	c6::CityBuildQueue::DoTurnActivate	tests/production.cpp CheckSalvageAndFinish	partial	Applies supplied selected and generic yields. Omits city yield list and type resets.
+0x284dea0	c6::CityBuildQueue::DoBuilds	tests/production.cpp CheckBuilds	implemented	Uses bound city yield and project reset operations.
 0x284dff0	c6::CityBuildQueue::GetCurrentProductionKind	tests/production.cpp CheckQueries	implemented	-
 0x284e030	c6::CityBuildQueue::AddProgress	tests/production.cpp CheckOverflow	partial	Prevalidated orders only. Omits legality checks, front callbacks and production rechecks.
 0x284e390	c6::CityBuildQueue::AddProgress	tests/production.cpp CheckOverflow	implemented	Forwards equal selected and generic amounts with overflow enabled.
@@ -56,7 +56,7 @@ rva	implementation	test	status	limits
 0x285a630	c6::CityBuildQueue::NumEntries	tests/production.cpp CheckQueries	implemented	-
 0x285c210	c6::CityBuildQueue::IsBuildingQueued	tests/production.cpp CheckQueries	implemented	-
 0x285c5b0	c6::CityBuildQueue::AddProgress	tests/production.cpp CheckRecordedProduction	partial	Clears district progress for matching plot only. No zoning update or repair target selection.
-0x285e1b0	c6::CityBuildQueue::DoTurnActivate	tests/production.cpp CheckSalvageAndFinish	implemented	Transfers salvage before the build. Requires a valid queue and supplied yields.
+0x285e1b0	c6::CityBuildQueue::DoTurnActivate	tests/production.cpp CheckBuilds, CheckSalvageAndFinish	implemented	Transfers salvage before the build. Requires a valid queue.
 0x286ebc0	c6::CityCitizens::DoFoundCity	tests/growth.cpp CheckWorkerReset	implemented	Center presence and assignment queries supplied.
 0x286ecc0	c6::CityCitizens::ReallocateCitizens	tests/growth.cpp CheckWorkerReset	implemented	Compares saved ordinary workers to new combined counts. Reports supplied.
 0x286ed70	c6::CityCitizens::AssignCitizens	tests/growth.cpp CheckWorkerReset	implemented	Forwards to reallocation with borrowed worker inputs.

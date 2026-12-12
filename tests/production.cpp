@@ -271,6 +271,40 @@ void CheckOverflow() {
         "already complete clamps remaining cost to zero");
 }
 
+void CheckBuilds() {
+    auto queue = Queue();
+    queue.entries = {{building}};
+    queue.buildings_q8[0] = 128;
+    std::vector<std::uint32_t> kinds;
+    int clears = 0;
+    c6::BuildYields yields{[&](std::uint32_t kind) {
+        Check(clears == 0 && queue.buildings_q8[0] == 128, "both queries precede reset");
+        kinds.push_back(kind);
+        return kind ? c6::GameAttribute{{512}, {50 * 256}}
+                    : c6::GameAttribute{{256}, {100 * 256}};
+    }, [&] {
+        Check(kinds == std::vector<std::uint32_t>{0xd8a30267u, 0} &&
+              queue.buildings_q8[0] == 128, "reset order");
+        ++clears;
+    }};
+    Check(queue.DoBuilds({2}, yields) && clears == 1 && queue.overflow_q8 == 128,
+          "generic modified yield caps overflow");
+    queue.salvage_q8 = 4;
+    kinds.clear();
+    yields.calculate = [&](std::uint32_t kind) {
+        Check(queue.salvage_q8 == 0 && queue.overflow_q8 == 132, "salvage precedes calculation");
+        kinds.push_back(kind);
+        return c6::GameAttribute{{kind ? 111 : 222}};
+    };
+    yields.clear_project = [&] { ++clears; };
+    Check(!queue.DoTurnActivate({}, yields) && clears == 2 && queue.overflow_q8 == 354 &&
+          kinds == std::vector<std::uint32_t>{0xffffffffu, 0}, "idle reset and generic yield");
+    queue.salvage_q8 = 99;
+    yields.clear_project = {};
+    CheckThrows<std::invalid_argument>([&] { queue.DoTurnActivate({}, yields); }, "unbound reset");
+    Check(queue.salvage_q8 == 99 && queue.overflow_q8 == 354, "rejected activation changed state");
+}
+
 void CheckSalvageAndFinish() {
     auto queue = Queue();
     queue.entries = {{unit}};
@@ -493,6 +527,7 @@ int main() {
         CheckDistrictModifiers();
         CheckModifierOrder();
         CheckOverflow();
+        CheckBuilds();
         CheckSalvageAndFinish();
         CheckBuildingRecords();
         CheckBuildingCompletion();

@@ -189,6 +189,7 @@ std::int32_t CityBuildQueue::GetCurrentProductionTypeModifier() const noexcept {
         ? entries.front().formation : -1;
 }
 
+// Linux XP2 RVA 0x284dff0
 std::uint32_t CityBuildQueue::GetCurrentProductionKind() const noexcept {
     if (GetCurrentProduction(ProductionKind::building) != -1) {
         return 0xd8a30267u;
@@ -442,6 +443,7 @@ bool CityBuildQueue::CheckIfBuildingFinished(const ProductionRules& rules, Build
     return true;
 }
 
+// Linux XP2 RVA 0x284e030
 bool CityBuildQueue::AddProgress(const ProductionRules& rules, std::int32_t amount_q8,
     std::int32_t base_q8, bool allow_overflow, const BuildingCompletion* completion) {
     ValidateFront(*this, rules, completion);
@@ -483,11 +485,13 @@ bool CityBuildQueue::AddProgress(const ProductionRules& rules, std::int32_t amou
     return true;
 }
 
+// Linux XP2 RVA 0x284e390
 bool CityBuildQueue::AddProgress(const ProductionRules& rules, std::int32_t amount_q8,
     const BuildingCompletion* completion) {
     return AddProgress(rules, amount_q8, amount_q8, true, completion);
 }
 
+// Linux XP2 RVA 0x2850fd0
 bool CityBuildQueue::FinishProgress(const ProductionRules& rules, const BuildingCompletion* completion) {
     if (entries.empty()) {
         return false;
@@ -495,6 +499,7 @@ bool CityBuildQueue::FinishProgress(const ProductionRules& rules, const Building
     return AddProgress(rules, Subtract(FromWhole(rules.cost), GetCurrentBuildProgress()), completion);
 }
 
+// Linux XP2 RVA 0x2850f40
 bool CityBuildQueue::AddSalvageProgress(const ProductionRules& rules, std::int32_t amount_q8,
     ProductionOwnerTurn owner_turn, const BuildingCompletion* completion) {
     if (owner_turn == ProductionOwnerTurn::active) {
@@ -506,13 +511,35 @@ bool CityBuildQueue::AddSalvageProgress(const ProductionRules& rules, std::int32
     return false;
 }
 
+// Linux XP2 RVA 0x284dea0
+bool CityBuildQueue::DoBuilds(const ProductionRules& rules, const BuildYields& yields,
+    const BuildingCompletion* completion) {
+    const auto selected = yields.calculate(GetCurrentProductionKind());
+    const auto generic = yields.calculate(0);
+    yields.clear_project();
+    return AddProgress(rules, selected.Value(), generic.Value(), true, completion);
+}
+
+// Linux XP2 RVA 0x285e1b0
+bool CityBuildQueue::DoTurnActivate(const ProductionRules& rules, const BuildYields& yields,
+    const BuildingCompletion* completion) {
+    ValidateFront(*this, rules, completion);
+    if (!yields.calculate || !yields.clear_project) {
+        throw std::invalid_argument("missing production yield binding");
+    }
+    overflow_q8 = Add(overflow_q8, salvage_q8);
+    salvage_q8 = 0;
+    return DoBuilds(rules, yields, completion);
+}
+
+// Linux XP2 RVA 0x285e1b0
 bool CityBuildQueue::DoTurnActivate(
     const ProductionRules& rules, std::int32_t yield_q8, std::int32_t base_q8,
     const BuildingCompletion* completion) {
-    ValidateFront(*this, rules, completion);
-    overflow_q8 = Add(overflow_q8, salvage_q8);
-    salvage_q8 = 0;
-    return AddProgress(rules, yield_q8, base_q8, true, completion);
+    // Resolved inputs have no pending project state.
+    return DoTurnActivate(rules, BuildYields{[=](std::uint32_t kind) {
+        return GameAttribute{{kind ? yield_q8 : base_q8}};
+    }, [] {}}, completion);
 }
 
 // Linux XP2 RVA 0x1fe5090
@@ -525,6 +552,7 @@ BuildQueueNode* CityBuildQueue::Front() noexcept {
     return entries.empty() ? nullptr : &entries.front();
 }
 
+// Linux XP2 RVA 0x2850fc0
 // Linux XP2 RVA 0x2850fc0
 void CityBuildQueue::ClearOverflow() noexcept {
     overflow_q8 = 0;

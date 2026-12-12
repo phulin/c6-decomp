@@ -48,6 +48,13 @@ incoming amount less the remainder, floored at zero. Previous overflow
 and production bonuses can complete the item without generating any new
 overflow.
 
+`DoBuilds` queries the current kind at `0x284ded4` and kind zero at
+`0x284deed`. It clears all project yields and resets the project type to
+all ones before reading both attribute values and applying progress.
+Bind these operations through `BuildYields`. The resolved Q8 overload
+assumes the caller has no pending project state. The generic yield also
+includes its own modifiers, which can affect the overflow cap.
+
 ## Required production
 
 [GetCurrentBuildProgressRequired](functions/queue_query.tsv) returns the
