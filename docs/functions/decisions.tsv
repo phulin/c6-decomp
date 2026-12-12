@@ -1,6 +1,6 @@
 rva	implementation	test	status	limits
 0x2006720	c6::NotificationTarget::operator==	tests/improvement_capture.cpp test_pairing	implemented	Compares owner, ID and type.
-0x208e9e0	c6::IsNotification	tests/blocking.cpp test_component_ids	implemented	Owner and ID validation followed by notification type check
+0x208e9e0	c6::NotificationTarget::IsValid	tests/discovery.cpp units, tests/blocking.cpp test_component_ids	implemented	Owner and ID validation independent of type
 0x20a8dc0	c6::victory::DefeatUnit::IsDead	tests/victory.cpp CheckRoster	implemented	Resolved damage threshold
 0x237d3e0	c6::victory::PlayerDefaultDefeat::OnInitialize	tests/victory.cpp CheckRoster, CheckDefaultDefeat	implemented	Resolved arguments and subject ID. PlayerDefaultDefeat::Bind installs the subscriptions.
 0x237d770	c6::victory::PlayerDefaultDefeat::Leaf::~Leaf	tests/victory.cpp CheckDefaultDefeat	implemented	City then unit unsubscription when the leaf is released

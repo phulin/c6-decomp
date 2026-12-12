@@ -1,0 +1,32 @@
+#pragma once
+
+#include "c6/plot_yield.hpp"
+#include "c6/starting_grants.hpp"
+#include "c6/visibility.hpp"
+
+namespace c6::visibility {
+
+// Borrow the same player, unit and tile collections as the sight manager.
+// Signals run synchronously. Keep the visited occupant prefix stable.
+struct Discovery {
+    initialization::StartingGrants& units;
+    const plot_yield::Rules& tiles;
+    Index continent_count;
+    bool clans_active = false;
+    std::function<void(Id, const Map::Plot*, Id, bool, State, NotificationTarget)> view_plot{};
+    std::function<void(Id, const TurnUnit*, const Map::Plot*, Id, bool, NotificationTarget)> view_unit{};
+    std::function<void(Id, Id)> encountered{}, found_continent{};
+    std::function<void(const TurnUnit&, const Map::Plot&)> clan_sighting{};
+    std::function<void(const TurnUnit&, Id)> unit_continent{};
+    std::function<void(Id, Id, PlotCoord)> found_wonder{};
+    std::function<void(const TurnUnit&, Id, PlotCoord)> unit_wonder{};
+    std::function<void(Id, Index, PlotCoord)> notify{};
+    std::function<void(Id, PlotCoord, Index)> create_relic{};
+    std::function<void(Id, PlotCoord)> circumnavigated{};
+
+    [[nodiscard]] std::optional<TurnUnit> GetUnit(NotificationTarget) const;
+    void ViewUnit(Id viewer, const TurnUnit& unit);
+    void ViewUnit(Id viewer, const TurnUnit& unit, Id origin, bool first);
+};
+
+} // namespace c6::visibility

@@ -1,0 +1,19 @@
+rva	implementation	test	status	limits
+0x2b31dd0	c6::initialization::Player::HasFoundContinent	tests/discovery.cpp memory	implemented	Definition-sized vectors.
+0x2b31e10	c6::initialization::Player::SetHasFoundContinent	tests/discovery.cpp memory	implemented	Definition-sized vectors.
+0x2b31e60	c6::initialization::Player::GetRevealedFeature	tests/discovery.cpp memory	implemented	Definition-sized vectors.
+0x2b31ea0	c6::initialization::Player::SetRevealedFeature	tests/discovery.cpp memory	implemented	Definition-sized vectors.
+0x2b31f30	c6::initialization::Player::HasEncountered	tests/discovery.cpp memory	implemented	Definition-sized vectors.
+0x2b31f50	c6::initialization::Player::SetHasEncountered	tests/discovery.cpp memory	implemented	Definition-sized vectors.
+0x242d2b0	c6::initialization::Player::HasCircumnavigatedWorld	tests/discovery.cpp memory	implemented	Definition-sized vectors.
+0x2bc5860	c6::initialization::Player::SetHasCircumnavigatedWorld	tests/discovery.cpp memory	implemented	Definition-sized vectors.
+0x2a4e530	c6::initialization::UnitContainer::GetLayerCount	tests/discovery.cpp units	implemented	Sparse layers in insertion order.
+0x2424230	c6::initialization::UnitContainer::GetUnitsByIndex	tests/discovery.cpp units	implemented	Sparse layers in insertion order.
+0x2a4e770	c6::initialization::UnitContainer::GetUnitsByIndex	tests/discovery.cpp units	implemented	Sparse layers in insertion order.
+0x20f3320	c6::plot_yield::Plot::GetContinentType	tests/discovery.cpp memory	implemented	Resolved plot and definition data.
+0x2bca550	c6::plot_yield::Plot::IsGoodyNotify	tests/discovery.cpp memory	implemented	Resolved plot and definition data.
+0x2bc5850	c6::religion::PlayerReligion::GetNaturalWonderRelic	tests/discovery.cpp contents	implemented	Live player religion.
+0x2c15810	c6::visibility::Discovery::GetUnit	tests/discovery.cpp units	implemented	Ordinary roster only. Clan signal via callback.
+0x2bf4940	c6::visibility::Discovery::ViewUnit	tests/discovery.cpp units	implemented	Ordinary roster only. Clan signal via callback.
+0x2bf49d0	c6::visibility::Discovery::ViewUnit	tests/discovery.cpp units	implemented	Ordinary roster only. Clan signal via callback.
+0x2bc3790	c6::visibility::Manager::ViewPlotContents	tests/discovery.cpp contents, columns	implemented	Live unit and plot state. Supplied diplomacy, relic and signal recipients.

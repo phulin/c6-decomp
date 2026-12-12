@@ -58,6 +58,7 @@ cpp_checks!(congress);
 cpp_checks!(eras);
 cpp_checks!(city_transfer);
 cpp_checks!(autoplay);
+cpp_checks!(discovery);
 cpp_checks!(heroes);
 cpp_checks!(fallout);
 cpp_checks!(emergency);

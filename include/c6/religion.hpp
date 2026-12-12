@@ -185,6 +185,9 @@ struct PlayerReligion {
     PlotCoord holy_city{-9999, -9999};
     Id great_person_founder = none;
     Id beliefs_earned = 0;
+    Id natural_wonder_relic = 0;
+
+    [[nodiscard]] Id GetNaturalWonderRelic() const;
 
     [[nodiscard]] CityReligion* GetHolyCity(const GameReligion&) const;
     void SetHolyCity(CityReligion*, FoundingEffects&);

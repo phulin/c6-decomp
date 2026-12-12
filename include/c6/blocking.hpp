@@ -62,6 +62,10 @@ struct NotificationTarget {
     std::int16_t owner = -1;
     std::int16_t type = -1;
     std::uint32_t id = UINT32_MAX;
+    // Linux XP2 RVA 0x208e9e0
+    [[nodiscard]] bool IsValid() const {
+        return owner != -1 && id != UINT32_MAX;
+    }
     // Linux XP2 RVA 0x2006720
     bool operator==(const NotificationTarget& rhs) const {
         return owner == rhs.owner && id == rhs.id && type == rhs.type;

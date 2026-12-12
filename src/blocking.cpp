@@ -232,7 +232,7 @@ void PlayerNotifications::Cleanup() {
 namespace {
 
 bool IsNotification(NotificationTarget target) {
-    return target.owner != -1 && target.id != UINT32_MAX && target.type == 0x26;
+    return target.IsValid() && target.type == 0x26;
 }
 
 } // namespace

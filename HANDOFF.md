@@ -74,9 +74,13 @@ The production build is C++ only. CMake builds a static library and a line-orien
 | [purchase](docs/purchase.md) | City purchases with gold and faith. Archived Scout and Monument cases check gold prices and resulting balances. Plot purchases use live borders and worker reassignment. Purchase and training can use the same unit placement manager. Some eligibility checks remain external. |
 | [production](docs/production.md) | CityBuildQueue handles request admission, queue insertion, progress, estimates, modifiers, overflow and salvage. Ordinary building completion updates placement, era and statistics. Unit training charges resources, checks upgrades and applies completion effects. District and project completion include repair and project costs. Some placement effects remain open. |
 | [training](docs/training.md) | Scout training and purchase checks match unit ID, formation, plot, remaining movement and RNG. Religious units retain their strength and charges. |
-| [visibility](docs/visibility.md) | The new-game path allocates player sight and discovery from map geometry. Sight sharing, hidden layers and revealed tiles have direct tests. |
+| [visibility](docs/visibility.md) | The new-game path allocates player sight and discovery from map geometry. Sight sharing, hidden layers and [plot discovery](docs/discovery.md) have direct tests. |
 | [religion founding](docs/found_religion.md) | The unit operation reads the granted individual and class, sets a holy city and removes the founder. Separate player operations choose the religion and add beliefs. |
 | [religious units](docs/religious_units.md) | Spread Religion, Remove Heresy, charges and initiation yields. Some observers remain external. |
+| [disaster damage](docs/disaster_damage.md) | The event manager dispatches damage to live cities, units, districts and tiles with ordered per-player results. Some destruction and modifier effects are external. |
+| [pillage](docs/pillage.md) | Buildings and districts track damage, repair, production and bridge effects. |
+| [wonders](docs/wonders.md) | Construction checks, placement, clearing and completion use live plots and city queues. |
+| [research initialization](docs/research_init.md) | The archived graph comparison matches costs, prerequisites, activity and iteration for both graphs with an inferred RNG entry point. |
 | [weather](docs/weather.md) | Storm movement, drought expiry and recurring effects run before event selection. Grouped notices follow selection. Names and visibility use callbacks. |
 | [autoplay](docs/autoplay.md) | Post-initialization and turn updates transfer player control and restore the selected observer. Scripts and visibility changes use hooks. |
 | calendar | Standard calendar and speed, Ancient start. Live checks include all schedule transitions, inverse queries and extrapolation. |

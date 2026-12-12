@@ -39,7 +39,7 @@ rva	implementation	test	status	limits
 0x2aee770	c6::initialization::Initializer::SetEra	tests/initialization.cpp test_players	implemented	Signals and reports supplied, city order provided.
 0x2aee920	c6::initialization::Initializer::SetStartingEra	tests/initialization.cpp test_players	implemented	-
 0x2b2c810	c6::initialization::Initializer::SetLocation	tests/initialization.cpp test_positioner	implemented	-
-0x2b2f4c0	c6::initialization::Initializer::InitializePlayerInstance	tests/initialization.cpp test_slots	partial	Only ordinary new-game parameters. Archive, signals, arrays and managers grouped into one supplied step.
+0x2b2f4c0	c6::initialization::Initializer::InitializePlayerInstance	tests/initialization.cpp test_slots	partial	Only ordinary new-game parameters. Unit, feature and continent flags use bound discovery definitions. Other arrays, archive and managers supplied.
 0x2b30080	c6::initialization::Initializer::InitializeAliveState	tests/initialization.cpp test_slots	implemented	Configuration event supplied.
 0x2b51180	c6::initialization::Initializer::ManagerInitializePlayer	tests/initialization.cpp test_slots, test_visibility_setup	implemented	Optional visibility manager and supplied reporting.
 0x2b51570	c6::initialization::Initializer::ClearLists	tests/initialization.cpp test_roster_queries	implemented	Ordered ID lists project the allocation slots.

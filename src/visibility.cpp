@@ -639,7 +639,8 @@ State Manager::ChangeVisibilityCount(Id player, Id plot, Id delta, Id hidden, bo
             effects.update_revealed_at(game_.map->GetPlot(plot), id);
         result = count > 0 ? State::visible : view.GetRevealedState(plot);
         propagate(result, 0xff, first);
-        if (effects.view_plot_contents)
+        if (discovery) ViewPlotContents(id, plot, count > 0 ? origin : -1, first, result, source);
+        else if (effects.view_plot_contents)
             effects.view_plot_contents(id, plot, count > 0 ? origin : -1, first, result, source);
     }
     return result;

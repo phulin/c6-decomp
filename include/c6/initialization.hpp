@@ -100,6 +100,17 @@ struct Player {
     std::vector<Id> city_order;
     // External starting objects. The host resolves Units::Find(UNIT_SETTLER).
     std::optional<PlotCoord> capital, settler, first_unit;
+    std::vector<bool> encountered_units{}, revealed_features{}, found_continents{};
+    bool circumnavigated = false;
+
+    [[nodiscard]] bool HasEncountered(Id unit) const;
+    void SetHasEncountered(Id unit, bool value);
+    [[nodiscard]] bool HasFoundContinent(Id continent) const;
+    void SetHasFoundContinent(Id continent, bool value);
+    [[nodiscard]] bool GetRevealedFeature(Id feature) const;
+    void SetRevealedFeature(Id feature, bool value);
+    [[nodiscard]] bool HasCircumnavigatedWorld() const;
+    void SetHasCircumnavigatedWorld(bool value);
 };
 
 struct Lists {

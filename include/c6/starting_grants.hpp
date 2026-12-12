@@ -162,6 +162,9 @@ struct UnitContainer {
     std::deque<UnitLayer> layers{};
     UnitLayer& AddLayer(Id layer, const Map& map);
     [[nodiscard]] std::span<const Occupant> GetUnits(PlotCoord, Id layer) const;
+    [[nodiscard]] Id GetLayerCount() const;
+    [[nodiscard]] std::span<const Occupant> GetUnitsByIndex(PlotCoord, Id index) const;
+    [[nodiscard]] std::span<const Occupant> GetUnitsByIndex(Id x, Id y, Id index) const;
     void AddUnit(Occupant, PlotCoord, Id layer, const Map& map);
     Id RemoveUnit(Occupant, PlotCoord, Id layer);
 };

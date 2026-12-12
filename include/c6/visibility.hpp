@@ -26,6 +26,7 @@ struct PlayerCount {
 };
 
 struct Manager;
+struct Discovery;
 
 struct Instance {
     struct Layer {
@@ -129,6 +130,8 @@ struct Manager {
     Manager(const Manager&) = delete;
     Manager& operator=(const Manager&) = delete;
     Effects effects{};
+    Discovery* discovery = nullptr;
+    void ViewPlotContents(Id player, Id plot, Id origin, bool first, State, NotificationTarget);
 
     void Initialize(Index width, Index height, bool wrap_x, bool wrap_y);
     void InitializePlayer(Id player);

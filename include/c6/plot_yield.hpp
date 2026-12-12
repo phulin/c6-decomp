@@ -131,6 +131,7 @@ struct Improvement {
     std::vector<std::optional<Bonus>> bonuses{};
     Hash appeal_yield = 0;
     Index appeal_percent = 0;
+    bool goody = false, goody_notify = false;
 };
 
 struct DroughtRule {
@@ -321,6 +322,10 @@ struct Plot {
     const PlotYieldData* effects = nullptr;
     // Resolved integer members of improvement property 0x877b95f0.
     std::map<Hash, Index> improvement_yields{};
+    Index continent = -1;
+
+    [[nodiscard]] Index GetContinentType() const;
+    [[nodiscard]] bool IsGoodyNotify(const Definitions& defs) const;
 
     [[nodiscard]] Index GetDistrictType() const;
     [[nodiscard]] bool IsDistrictComplete() const;

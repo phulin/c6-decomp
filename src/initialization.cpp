@@ -1,7 +1,7 @@
 #include "c6/initialization.hpp"
 #include "c6/calendar.hpp"
 #include "c6/victory.hpp"
-#include "c6/visibility.hpp"
+#include "c6/discovery.hpp"
 #include "c6/starting_grants.hpp"
 
 #include <algorithm>
@@ -279,7 +279,7 @@ void Initializer::InitializeAliveState(Id id, bool alive) {
 }
 
 // Partial. The normal new-game parameters select alive, non-scratch players.
-// The unit, feature and continent arrays, signals and managers remain external.
+// The host supplies remaining player managers and signals.
 // Linux XP2 RVA 0x2b2f4c0
 bool Initializer::InitializePlayerInstance(Id id, Id difficulty) {
     auto& player = players.at(id);
@@ -290,6 +290,12 @@ bool Initializer::InitializePlayerInstance(Id id, Id difficulty) {
     turn.major = config.slots[id].IsMajor();
     InitializeAliveState(id, true);
     player.ever_alive = true;
+    if (visibility && visibility->discovery) {
+        const auto& discovery = *visibility->discovery;
+        player.encountered_units.assign(discovery.units.types.size(), false);
+        player.revealed_features.assign(discovery.tiles.defs.features.size(), false);
+        player.found_continents.assign(discovery.continent_count, false);
+    }
     effects.Run(Step::player_instance_managers, id);
     player.location = invalid;
     player.initialized = true;
