@@ -1,10 +1,12 @@
 #pragma once
 
+#include "c6/attribute.hpp"
 #include "c6/estimates.hpp"
 #include "c6/growth.hpp"
 #include "c6/random.hpp"
 
 #include <cstdint>
+#include <functional>
 #include <span>
 #include <vector>
 
@@ -65,6 +67,30 @@ enum class PlayerKind { Major, Barbarian, Other };
 
 using Utilities::ComputeTurnsLeft;
 
+struct ScienceInputs {
+    bool in_anarchy = false;
+    std::span<const std::int32_t> cities_q8{};
+    std::int32_t beliefs_q8 = 0;
+    std::int32_t tokens_q8 = 0;
+    std::int32_t tributaries_q8 = 0;
+    std::int32_t delegations = 0; // Whole yield across delegations.
+    std::int32_t embassies = 0;   // Whole yield across embassies.
+    std::int32_t tributaries_percent_q8 = 0;
+    std::int32_t great_people_percent_q8 = 0;
+    std::int32_t alliances_percent_q8 = 0;
+};
+
+enum class Report : std::uint32_t {
+    science_changed = 0xdca96e74,
+    progress_changed = 0x48062f97,
+    completed = 0xf621c5ac,
+    completed_notification = 0x715a6581,
+    choose_tech = 0x592df4c8
+};
+
+// Bound to this player. Subscribers run immediately and may change the queue.
+using Observer = std::function<void(Report, TechId)>;
+
 struct PlayerTechs {
     explicit PlayerTechs(const GameTechs& game);
 
@@ -80,6 +106,13 @@ struct PlayerTechs {
     std::int32_t free_boost_wonder_era = 0;
 
     bool operator==(const PlayerTechs&) const = default;
+
+    [[nodiscard]] std::int32_t GetScienceRateChange() const noexcept;
+    void SetScienceRateChange(std::int32_t value_q8, const Observer& = {});
+    void ChangeScienceRateChange(std::int32_t delta_q8, const Observer& = {});
+    [[nodiscard]] GameAttribute CalculateScienceYield(const ScienceInputs&) const;
+    [[nodiscard]] std::int32_t GetScienceYield(const ScienceInputs&) const;
+    void NotifyIfTechChange(const Observer&) const;
 
     [[nodiscard]] bool HasTech(const GameTechs& game, TechId id) const;
     [[nodiscard]] bool HasBoostBeenTriggered(const GameTechs& game, TechId id) const;
@@ -99,12 +132,17 @@ struct PlayerTechs {
     void SetResearchingTech(const GameTechs& game, TechId id, InsertMode mode);
     void SetResearchingTech(std::vector<TechId> incoming, InsertMode mode);
 
-    // Player-owned writes only. Progress methods return true on completion.
+    // Progress methods return true on completion.
     void SetTech(const GameTechs& game, TechId id, bool value);
-    bool SetResearchProgress(const GameTechs& game, TechId id, std::int32_t value_q8);
-    bool ChangeResearchProgress(const GameTechs& game, TechId id, std::int32_t delta_q8);
-    bool ChangeCurrentResearchProgress(const GameTechs& game, std::int32_t delta_q8);
-    void DoResearch(const GameTechs& game, std::int32_t yield_q8);
+    bool SetResearchProgress(const GameTechs& game, TechId id, std::int32_t value_q8,
+                             const Observer& = {});
+    bool ChangeResearchProgress(const GameTechs& game, TechId id, std::int32_t delta_q8,
+                                const Observer& = {});
+    bool ChangeCurrentResearchProgress(const GameTechs& game, std::int32_t delta_q8,
+                                       const Observer& = {});
+    void DoResearch(const GameTechs& game, const ScienceInputs&, const Observer& = {});
+    // For callers with a final science amount including all modifiers.
+    void DoResearch(const GameTechs& game, std::int32_t yield_q8, const Observer& = {});
     void TriggerBoost(const GameTechs& game, TechId id);
     void ReverseBoost(const GameTechs& game, TechId id);
     void GrantAllBoostsByEra(const GameTechs& game, std::int32_t first, std::int32_t last);

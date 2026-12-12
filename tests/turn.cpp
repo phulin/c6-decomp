@@ -937,7 +937,7 @@ void test_managed_upkeep() {
     const ResourcePlot mine[]{{.visible_resource = 0, .compatible_improvement = true}};
     const ResourceCity cities[]{{mine}};
     PlayerUpkeep upkeep{science, techs, treasury, civics, culture, influence, resources};
-    upkeep.science_q8 = 256;
+    techs.SetScienceRateChange(256);
     upkeep.gold.cities = gold;
     upkeep.influence_context.owner = {0, true, influence::CivilizationLevel{true, false}};
     upkeep.influence_context.cities = 1;

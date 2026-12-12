@@ -124,7 +124,7 @@ void PlayerTurnManager::DoTurnActivate(bool first) {
                 auto& u = *upkeep;
                 switch (step) {
                 case research:
-                    u.techs.DoResearch(u.tech_rules, u.science_q8);
+                    u.techs.DoResearch(u.tech_rules, u.science, u.observe_research);
                     break;
                 case tax:
                     (void)u.treasury.DoTaxForGold(u.gold, u.disband);

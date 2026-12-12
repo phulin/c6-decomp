@@ -1,4 +1,6 @@
 rva	implementation	test	status	limits
+0x1fe53a0	c6::GameAttribute::Value	tests/research.cpp CheckScienceYield	implemented	-
+0x1fe7290	c6::TrackedValue::Value	tests/research.cpp CheckScienceYield	implemented	Upper then lower Q8 limits.
 0x203f060	c6::civics::PlayerCulture::GetStaycationers	tests/civics.cpp CheckStateQueries, CheckProgress	implemented	-
 0x21d5ae0	c6::policies::PlayerPolicies::GetGovernmentUsageCount	tests/policies.cpp ArchivedChoices	implemented	-
 0x26ade70	c6::research::GameTechs::GetTechCost, c6::civics::GameCulture::GetCivicCost	tests/research.cpp CheckGraphAndCosts, tests/civics.cpp CheckGraph	partial	Chronology comparison folded into technology and civic costs. No direct era-return test.
@@ -101,17 +103,23 @@ rva	implementation	test	status	limits
 0x2a9a940	c6::policies::PlayerPolicies::StorePreviousGovernmentPolicies	tests/policies.cpp Rebuilding	partial	Uses stable sort. Native large-vector partition and heap paths omitted.
 0x2a9aed0	c6::policies::PlayerPolicies::StorePreviousGovernmentPolicies	tests/policies.cpp Rebuilding	partial	Comparison tested through sorting previous slots only.
 0x2a9b3b0	c6::civics::Draw	tests/civics.cpp CheckDraws	partial	Stable erase tested through successive draws only.
+0x2b355e0	c6::research::PlayerTechs::ChangeScienceRateChange	tests/research.cpp CheckScienceYield	implemented	-
+0x2b3d430	c6::research::PlayerTechs::GetScienceRateChange	tests/research.cpp CheckScienceYield	implemented	-
 0x2b8a280	c6::research::PlayerTechs::PlayerTechs	tests/research.cpp CheckEligibilityAndCounts	partial	Constructs fresh arrays and counters. No reset of an existing record.
-0x2b8a950	c6::research::PlayerTechs::DoResearch	tests/research.cpp CheckProgress, CheckCapturedPottery	partial	Final science supplied. Omits the technology change notification check.
-0x2b8aa50	c6::research::PlayerTechs::GetResearchingTech	tests/research.cpp CheckQueue	partial	Only the empty result is asserted directly.
-0x2b8aa80	c6::research::PlayerTechs::ChangeResearchProgress	tests/research.cpp CheckProgress	partial	Omits the overflow event.
+0x2b8a950	c6::research::PlayerTechs::DoResearch	tests/research.cpp CheckCapturedPottery	implemented	Science inputs resolved. Subscriber effects supplied.
+0x2b8aa00	c6::research::PlayerTechs::GetScienceYield	tests/research.cpp CheckScienceYield	implemented	-
+0x2b8aa50	c6::research::PlayerTechs::GetResearchingTech	tests/research.cpp CheckReports	implemented	-
+0x2b8aa80	c6::research::PlayerTechs::ChangeResearchProgress	tests/research.cpp CheckReports	implemented	Player-bound observer.
+0x2b8abe0	c6::research::PlayerTechs::NotifyIfTechChange	tests/research.cpp CheckReports	implemented	Choose-tech notification recipient supplied.
 0x2b8ac20	c6::research::PlayerTechs::ChangeCurrentResearchProgress	tests/research.cpp CheckProgress	implemented	-
 0x2b8ac60	c6::research::PlayerTechs::HasTech	tests/research.cpp CheckEligibilityAndCounts	implemented	-
 0x2b8acb0	c6::research::PlayerTechs::GetResearchCost	tests/research.cpp CheckTurnsLeft	implemented	-
-0x2b8acd0	c6::research::PlayerTechs::SetResearchProgress	tests/research.cpp CheckProgress	partial	Omits completion and queue events and notifications.
+0x2b8acd0	c6::research::PlayerTechs::SetResearchProgress	tests/research.cpp CheckReports	implemented	Localized text omitted. SetTech still partial and event recipients external.
 0x2b8b010	c6::research::PlayerTechs::MoreToResearch	tests/research.cpp CheckEligibilityAndCounts	implemented	-
 0x2b8b080	c6::research::PlayerTechs::GetResearchProgress	tests/research.cpp CheckProgress	implemented	-
 0x2b8b0f0	c6::research::PlayerTechs::SetTech	tests/research.cpp CheckEligibilityAndCounts	partial	Ownership and repeats only. Omits signals, unit and district updates, diplomacy and team boosts.
+0x2b8b390	c6::research::PlayerTechs::CalculateScienceYield	tests/research.cpp CheckScienceYield	implemented	Resolved city, belief, influence, diplomacy and great person yields. Localized breakdown omitted.
+0x2b8b830	c6::research::PlayerTechs::SetScienceRateChange	tests/research.cpp CheckScienceYield	implemented	Player-bound observer.
 0x2b8b890	c6::research::PlayerTechs::IsResearchingTech	tests/research.cpp CheckQueue	implemented	-
 0x2b8b8f0	c6::research::PlayerTechs::GetTurnsLeft	tests/research.cpp CheckTurnsLeft	implemented	-
 0x2b8ba90	c6::research::PlayerTechs::SetResearchingTech	tests/research.cpp CheckQueue	partial	Single selection. Omits queue change events.

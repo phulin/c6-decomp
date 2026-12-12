@@ -1,6 +1,6 @@
 # Technology research
 
-`c6::research` takes an initialized technology graph, resolved definition indexes and an independent `PlayerTechs` value for each player. Supply the final signed Q8 science yield to `DoResearch`, including any science rate change. One science equals 256 raw units. The queue setters are low-level operations. Use `CanResearch` to check a current choice separately. No policy selects a technology here.
+`c6::research` takes an initialized technology graph, resolved definition indexes and an independent `PlayerTechs` value for each player. Pass `ScienceInputs` to `DoResearch` for the player calculation. The integer overload takes an already resolved signed Q8 yield including the science rate change. One science equals 256 raw units. The queue setters are low-level operations. Use `CanResearch` to check a current choice separately. No policy selects a technology here.
 
 ## Linux XP2 evidence
 
@@ -28,12 +28,34 @@ The Q8 assignment and conversion entries are `0x1fcdc10`, `0x1fccdb0` and `0x1fe
 
 The tests encode selected expected values independently of the local files. No engine ran for these checks. I inspected the version 6 technology records in the archived player streams using the field order of the writer at `0x2b89f90`. Each record contained 77 acquisition, boost and progress entries.
 
-- `c6-re/evidence/linux/small-research-batch-8258.json` identifies the original capture. In its `action` directory the player 0 record at offset `0x670d` had Pottery first, cost 25 and science rate change 2560 Q8. The `before` to `progress-after` case advances 0 to 2560. The separate `completion-before` to `after` case starts at 5120 and ends acquired with zero progress, 1280 overflow and an empty queue. Player 62 at offset `0x6600` reaches 6144 Q8 in that second case. The four gameplay random records match byte for byte. The tests supply the observed rate as the final yield and call the catch-up listener separately.
+- `c6-re/evidence/linux/small-research-batch-8258.json` identifies the original capture. In its `action` directory the player 0 record at offset `0x670d` had Pottery first, cost 25 and science rate change 2560 Q8. The `before` to `progress-after` case advances 0 to 2560. The separate `completion-before` to `after` case starts at 5120 and ends acquired with zero progress, 1280 overflow and an empty queue. Player 62 at offset `0x6600` reaches 6144 Q8 in that second case. The four gameplay random records match byte for byte. The tests set the observed rate with zero additional sources and call the catch-up listener separately.
 - `c6-re/artifacts/linux-village-research-boost/native-2/action` shows Astrology boosted at 4864 Q8 by `alpine-hill-before`. Between `village-entry-before` and `village-entry-completed`, Bronze Working gains its boost and 7936 Q8. Both definitions specify 40%, with costs 50 and 80. The tests check the two awards and unchanged Pottery selection.
 - Village entry advances gameplay RNG from seed 4273876133 at call 612 to 3100894344 at call 615. The test **conditionally** isolates the third draw using seed 18982955 after two advances and Ancient technologies in definition order. It matches the observed award and final RNG. The endpoints alone do not establish which draw selected the technology or prove the reference order. The other two draws and the full reward procedure remain outside this test.
 
 ## Limits
 
-The remaining checks use instruction-derived synthetic cases. The model expects resolved technology-only boost references, valid era links and caller-provided graph and era order. It does not construct the tree, resolve hashes, validate a full command, compute science yield, or serialize a game. An invalid boost reversal index, inconsistent player array sizes on progress writes and unsupported speed percentages are local input errors.
+The remaining checks use instruction-derived synthetic cases. The model expects resolved technology-only boost references, valid era links and caller-provided graph and era order. It does not construct the tree, resolve hashes, validate a full command, or serialize a game. An invalid boost reversal index, inconsistent player array sizes on progress writes and unsupported speed percentages are local input errors.
 
-Completion and boost methods cover the player's own fields. They omit synchronous event consumers, team sharing, diplomacy checks, unit and district updates, and notifications. The catch-up method is an independently callable listener. Its caller supplies the source and recipient categories and the current alive-major list. Integration with the turn driver and event dispatch remains open. The stored rate and free boost counters are preserved through these operations. The random grant methods take the gameplay stream explicitly.
+The acquisition path still omits team sharing, diplomacy checks, unit and district updates, and automatic subscriber dispatch. The catch-up method is an independently callable listener. Its caller supplies the source and recipient categories and the current alive-major list. The turn manager binds science inputs and the observer via `PlayerUpkeep`. Automatic registration of acquisition listeners remains open. The stored rate and free boost counters are preserved through these operations. The random grant methods take the gameplay stream explicitly.
+
+## Science and reports
+
+The research call sites described in `c6-re/docs/linux-research.md` and
+the pinned XP2 instructions at `0x2b8b390` and `0x2b8aa00` show a zero
+result during anarchy. Otherwise sum the cities, beliefs, given tokens,
+tributaries, whole delegation and embassy yields, and science rate change.
+Apply the sum of tributary, Great People and alliance percentage modifiers
+once. `TrackedValue::Value` at `0x1fe7290` applies the upper limit before
+the lower one. `GameAttribute::Value` at `0x1fe53a0` adds the signed Q8
+percentage term after truncation toward zero. Tracking labels are omitted.
+
+The observer is bound to the player and runs synchronously. At `0x2b8b830`
+a changed rate sends `0xdca96e74` after storing it. This also occurs when
+`0x2b8aa80` banks a delta on an unavailable target. A below-cost progress
+write at `0x2b8acd0` sends `0x48062f97`. On completion, reset progress,
+send `0xf621c5ac` and notification `0x715a6581` with the technology index,
+then read the current selection again before pruning. At the end of
+`DoResearch`, `0x2b8abe0` sends the choose-tech request unconditionally,
+including when nothing is selected. The notification manager determines
+whether to keep it. No notification is automatically added to a player
+without an observer. The observer tests use synthetic state.

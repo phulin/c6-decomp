@@ -124,6 +124,78 @@ void CheckQueue() {
     Check(player.queue.empty(), "empty replacement clears queue");
 }
 
+void CheckScienceYield() {
+    const auto game = Example();
+    PlayerTechs p{game};
+    c6::TrackedValue value{10, 20, 4};
+    Check(value.Value() == 20, "maximum applied before minimum");
+    value.minimum_q8.reset();
+    Check(value.Value() == 4, "tracked maximum");
+    c6::GameAttribute attribute{{-513}, {50 * 256}};
+    Check(attribute.Value() == -769, "negative percentage truncates toward zero");
+    attribute.base.total_q8 = std::numeric_limits<std::int32_t>::max();
+    attribute.modifier.total_q8 = 100 * 256;
+    Check(attribute.Value() == -2, "attribute final add wraps");
+    std::vector<int> changes;
+    Observer observe = [&](Report type, TechId tech) {
+        Check(type == Report::science_changed && tech == no_tech, "science report");
+        changes.push_back(p.GetScienceRateChange());
+    };
+    p.SetScienceRateChange(100, observe);
+    p.SetScienceRateChange(100, observe);
+    p.ChangeScienceRateChange(12, observe);
+    Check(changes == std::vector<int>{100, 112}, "changed rate reported after the write");
+    constexpr int cities[] = {384, 128};
+    ScienceInputs input{.cities_q8 = cities, .beliefs_q8 = -12, .tokens_q8 = 256,
+        .tributaries_q8 = 50, .delegations = 2, .embassies = 1, .tributaries_percent_q8 = 2560,
+        .great_people_percent_q8 = 1280, .alliances_percent_q8 = -128};
+    const auto science = p.CalculateScienceYield(input);
+    Check(science.base.Value() == 1686 && science.modifier.Value() == 3712 &&
+          p.GetScienceYield(input) == 1930, "flat sources combine before percentage scaling");
+    input.in_anarchy = true;
+    Check(p.GetScienceYield(input) == 0, "anarchy suppresses the full science calculation");
+    p.SetScienceRateChange(std::numeric_limits<int>::max());
+    p.ChangeScienceRateChange(1);
+    Check(p.GetScienceYield({}) == std::numeric_limits<int>::min(), "rate wraps with no cities");
+}
+
+void CheckReports() {
+    const auto game = Example();
+    PlayerTechs p{game};
+    using enum Report;
+    std::vector<Report> events;
+    Observer observe = [&](Report event, TechId id) {
+        events.push_back(event);
+        if (event == choose_tech || event == science_changed) {
+            Check(id == no_tech, "player-only report");
+        } else if (event == progress_changed) {
+            Check(id == 0 && p.progress_q8[0] == 128, "progress before report");
+        } else {
+            Check(id == 0 && p.progress_q8[0] == 0 && p.acquired[0] &&
+                p.GetResearchingTech() == 0, "completion reports precede queue changes");
+        }
+    };
+    p.NotifyIfTechChange(observe);
+    Check(events == std::vector<Report>{choose_tech}, "notify unconditionally");
+    events.clear();
+    p.DoResearch(game, ScienceInputs{.beliefs_q8 = 100}, observe);
+    Check(p.overflow_q8 == 100 && events == std::vector<Report>{choose_tech}, "no queue");
+    p.queue = {0, 1};
+    p.DoResearch(game, ScienceInputs{.tokens_q8 = 28}, observe);
+    Check(events == std::vector<Report>{choose_tech, progress_changed, choose_tech}, "progress events");
+    events.clear();
+    p.DoResearch(game, 6400, observe);
+    Check(events == std::vector<Report>{completed, completed_notification, choose_tech} &&
+          p.GetResearchingTech() == 1 && p.overflow_q8 == 128, "completion order");
+    events.clear();
+    Check(!p.ChangeResearchProgress(game, 0, 64, observe) && p.overflow_q8 == 192 &&
+          events == std::vector<Report>{science_changed}, "invalid target overflow event");
+    Check(p.SetResearchProgress(game, 1, 12800, [&](Report type, TechId id) {
+        Check(id == 1, "completed target");
+        if (type == completed_notification) p.queue = {2, 1};
+    }) && p.queue == std::vector<TechId>{2, 1}, "reread selection after completion subscribers");
+}
+
 void CheckProgress() {
     const auto game = Example();
     PlayerTechs player{game};
@@ -223,16 +295,16 @@ void CheckCapturedPottery() {
     game.current_era = 0;
     std::array majors{PlayerTechs{game}, PlayerTechs{game}};
     auto& player = majors[0];
-    player.science_rate_change_q8 = 2560;
+    player.SetScienceRateChange(2560);
     player.SetResearchingTech(game, 0, InsertMode::Replace);
-    player.DoResearch(game, 2560);
+    player.DoResearch(game, ScienceInputs{});
     PlayerTechs expected{game};
     expected.science_rate_change_q8 = 2560;
     expected.queue = {0};
     expected.progress_q8[0] = 2560;
     Check(player == expected, "Pottery progress case");
     player.SetResearchProgress(game, 0, 5120);
-    player.DoResearch(game, 2560);
+    player.DoResearch(game, ScienceInputs{});
     expected.queue.clear();
     expected.progress_q8[0] = 0;
     expected.acquired[0] = true;
@@ -340,6 +412,8 @@ int main() {
         CheckEligibilityAndCounts();
         CheckQueue();
         CheckProgress();
+        CheckScienceYield();
+        CheckReports();
         CheckBoosts();
         CheckTurnsLeft();
         CheckCapturedPottery();

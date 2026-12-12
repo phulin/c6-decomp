@@ -161,6 +161,7 @@ bool PlayerTechs::CanResearch(const GameTechs& game, TechId id) const {
         [&](TechId prereq) { return HasTech(game, prereq); });
 }
 
+// Linux XP2 RVA 0x2b8aa50
 TechId PlayerTechs::GetResearchingTech() const {
     return queue.empty() ? no_tech : queue.front();
 }
@@ -232,18 +233,25 @@ void PlayerTechs::SetTech(const GameTechs& game, TechId id, bool value) {
     }
 }
 
-bool PlayerTechs::SetResearchProgress(const GameTechs& game, TechId id, Int value_q8) {
+// Linux XP2 RVA 0x2b8acd0
+bool PlayerTechs::SetResearchProgress(const GameTechs& game, TechId id, Int value_q8,
+                                      const Observer& observe) {
     CheckStorage(game);
     if (!InRange(game.definitions, id) || !game.HasTech(id)) {
         return false;
     }
     progress_q8[id] = value_q8;
     if (value_q8 < Q8(GetResearchCost(game, id))) {
+        if (observe) observe(Report::progress_changed, id);
         return false;
     }
 
     SetTech(game, id, true);
     progress_q8[id] = 0;
+    if (observe) {
+        observe(Report::completed, id);
+        observe(Report::completed_notification, id);
+    }
     if (IsResearchingTech(id)) {
         const auto next = std::find_if_not(queue.begin() + 1, queue.end(),
             [&](TechId queued) { return HasTech(game, queued); });
@@ -252,11 +260,14 @@ bool PlayerTechs::SetResearchProgress(const GameTechs& game, TechId id, Int valu
     return true;
 }
 
-bool PlayerTechs::ChangeResearchProgress(const GameTechs& game, TechId id, Int delta_q8) {
+// Linux XP2 RVA 0x2b8aa80
+bool PlayerTechs::ChangeResearchProgress(const GameTechs& game, TechId id, Int delta_q8,
+                                         const Observer& observe) {
     CheckStorage(game);
     if (!InRange(game.definitions, id) || !game.HasTech(id)
         || (HasTech(game, id) && !game.definitions[id].repeatable)) {
         overflow_q8 = Wrap(Wide{overflow_q8} + delta_q8);
+        if (observe) observe(Report::science_changed, no_tech);
         return false;
     }
     const auto next = Wrap(Wide{progress_q8[id]} + delta_q8);
@@ -264,22 +275,73 @@ bool PlayerTechs::ChangeResearchProgress(const GameTechs& game, TechId id, Int d
     if (next > cost) {
         overflow_q8 = Wrap(Wide{next} - cost);
     }
-    return SetResearchProgress(game, id, next);
+    return SetResearchProgress(game, id, next, observe);
 }
 
-bool PlayerTechs::ChangeCurrentResearchProgress(const GameTechs& game, Int delta_q8) {
-    return ChangeResearchProgress(game, GetResearchingTech(), delta_q8);
+// Linux XP2 RVA 0x2b8ac20
+bool PlayerTechs::ChangeCurrentResearchProgress(const GameTechs& game, Int delta_q8,
+                                                const Observer& observe) {
+    return ChangeResearchProgress(game, GetResearchingTech(), delta_q8, observe);
 }
 
-void PlayerTechs::DoResearch(const GameTechs& game, Int yield_q8) {
+// Linux XP2 RVA 0x2b3d430
+Int PlayerTechs::GetScienceRateChange() const noexcept {
+    return science_rate_change_q8;
+}
+
+// Linux XP2 RVA 0x2b8b830
+void PlayerTechs::SetScienceRateChange(Int value_q8, const Observer& observe) {
+    if (science_rate_change_q8 == value_q8) return;
+    science_rate_change_q8 = value_q8;
+    if (observe) observe(Report::science_changed, no_tech);
+}
+
+// Linux XP2 RVA 0x2b355e0
+void PlayerTechs::ChangeScienceRateChange(Int delta_q8, const Observer& observe) {
+    SetScienceRateChange(Wrap(Wide{GetScienceRateChange()} + delta_q8), observe);
+}
+
+// Linux XP2 RVA 0x2b8b390
+GameAttribute PlayerTechs::CalculateScienceYield(const ScienceInputs& input) const {
+    GameAttribute result;
+    if (input.in_anarchy) return result;
+    Wide base = 0;
+    for (auto value : input.cities_q8) base = Wrap(base + value);
+    base += Wide{input.beliefs_q8} + input.tokens_q8 + input.tributaries_q8;
+    base += Wide{Q8(input.delegations)} + Q8(input.embassies) + GetScienceRateChange();
+    result.base.total_q8 = Wrap(base);
+    result.modifier.total_q8 = Wrap(Wide{input.tributaries_percent_q8} +
+        input.great_people_percent_q8 + input.alliances_percent_q8);
+    return result;
+}
+
+// Linux XP2 RVA 0x2b8aa00
+Int PlayerTechs::GetScienceYield(const ScienceInputs& input) const {
+    return CalculateScienceYield(input).Value();
+}
+
+// Linux XP2 RVA 0x2b8abe0
+void PlayerTechs::NotifyIfTechChange(const Observer& observe) const {
+    if (observe) observe(Report::choose_tech, no_tech);
+}
+
+// Linux XP2 RVA 0x2b8a950
+void PlayerTechs::DoResearch(const GameTechs& game, const ScienceInputs& input, const Observer& observe) {
+    DoResearch(game, GetScienceYield(input), observe);
+}
+
+// Linux XP2 RVA 0x2b8a950 (after the science yield call)
+void PlayerTechs::DoResearch(const GameTechs& game, Int yield_q8, const Observer& observe) {
     CheckStorage(game);
     const auto science = Wrap(Wide{yield_q8} + overflow_q8);
     overflow_q8 = 0;
-    if (GetResearchingTech() == no_tech) {
+    const auto current = GetResearchingTech();
+    if (current == no_tech) {
         overflow_q8 = science;
     } else {
-        ChangeCurrentResearchProgress(game, science);
+        ChangeResearchProgress(game, current, science, observe);
     }
+    NotifyIfTechChange(observe);
 }
 
 void PlayerTechs::TriggerBoost(const GameTechs& game, TechId id) {

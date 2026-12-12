@@ -23,7 +23,8 @@ struct PlayerUpkeep {
     influence::PlayerInfluence& influence;
     PlayerResources& resources;
 
-    std::int32_t science_q8 = 0;
+    research::ScienceInputs science{};
+    research::Observer observe_research{};
     TreasuryInputs gold{};
     std::function<void()> disband{};
     std::int32_t culture_q8 = 0;
