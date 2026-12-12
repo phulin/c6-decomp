@@ -1,6 +1,7 @@
 #include "c6/turn.hpp"
 
 #include "c6/game.hpp"
+#include "c6/fortify.hpp"
 #include "c6/upkeep.hpp"
 #include "c6/production.hpp"
 
@@ -38,6 +39,12 @@ struct Fixture : c6::TurnEffects {
     c6::Game game;
     std::vector<std::string> trace;
     std::vector<c6::TurnReport> reports;
+    std::vector<c6::RoundReport> rounds;
+    std::vector<c6::GameTurnComplete> outbox;
+    bool timer_started = false;
+    double seconds = 0;
+    int autoplay_calls = 0;
+    bool stop_autoplay = false;
     Id pending = -1;
     bool ai_processing = false;
     Id unready = -1;
@@ -183,6 +190,18 @@ struct Fixture : c6::TurnEffects {
         check(state.turn_complete && state.advance_turn && state.phase == 0,
               "player end callbacks must see both turn flags and the old phase");
         trace.push_back("end " + std::to_string(id));
+    }
+
+    void StartEndTurnTimer() override { timer_started = true; }
+    double EndTurnSeconds() const override {
+        check(timer_started, "round timer was never started");
+        return seconds;
+    }
+    void ReportRound(c6::RoundReport report) override { rounds.push_back(report); }
+    void BroadcastGameTurnComplete(c6::GameTurnComplete message) override { outbox.push_back(message); }
+    bool TestAutoPlayEndTurn() override {
+        ++autoplay_calls;
+        return stop_autoplay;
     }
 
     void EndWorldTurn(Id turn) override {
@@ -887,6 +906,378 @@ void test_completion_delivery() {
           g.trace.empty(), "game completion ignored when already advancing");
 }
 
+void test_player_end_manager() {
+    using enum c6::ActivationStep;
+    using Steps = std::vector<c6::ActivationStep>;
+    Activation a;
+    a.player.civilization_level = 0x253718b0;
+    check(a.manager.IsMajor(), "major civilization level");
+    a.manager.DoBeginTurn();
+    a.manager.DoTurn(human);
+    check(a.steps == Steps{begin_ai_turn}, "human ran AI control");
+    a.manager.DoTurn(npc);
+    a.manager.DoTurnDeactivate(human);
+    a.manager.DoEndTurn(13);
+    check(a.steps == Steps{begin_ai_turn, ai_turn, record_visibility, deactivate_ai_control,
+                           deactivate_cities, deactivate_resources, end_units, end_cities, end_culture},
+          "ordered player managers");
+    a.steps.clear();
+    a.player.civilization_level = 0xd959ec24;
+    check(!a.manager.IsMajor(), "barbarian considered major");
+    a.manager.DoTurnDeactivate(npc);
+    a.manager.DoEndTurn(13);
+    check(a.steps == Steps{deactivate_ai_control, deactivate_cities, deactivate_resources,
+                           end_units, end_cities, end_culture}, "barbarian end path");
+
+    struct Bound final : Fixture {
+        void ReportTurn(c6::TurnReport report) override { reports.push_back(report); }
+    } f;
+    f.state.players.fill({});
+    f.state.players[1] = human;
+    f.managers[1] = &a.manager;
+    a.steps.clear();
+    f.state.Update(f);
+    f.state.Update(f);
+    f.unready = 1;
+    f.complete(1);
+    check(a.steps.front() == begin_ai_turn && a.steps.back() == update_influence_map &&
+          a.ai_activations == 1 && f.outbox.empty(), "reactivation must skip deactivation");
+    f.unready = -1;
+    a.steps.clear();
+    f.complete(1);
+    check(a.steps == Steps{deactivate_ai_control, deactivate_cities, deactivate_resources,
+                           end_units, end_cities, end_culture} && f.outbox.size() == 1,
+          "bound scheduler end managers missing or duplicated");
+    f.state.players[1].human = false;
+    f.state.DoTurn(1, f);
+    check(a.steps.back() == ai_turn, "bound AI turn");
+}
+
+struct EndCities final : c6::CityEndEffects {
+    Activation roster;
+    c6::CityEndTurn manager{roster, *this};
+    std::map<Id, c6::TurnDistrict> districts;
+    std::map<Id, std::int32_t> damage, outer;
+    c6::TurnDistrict& add(Id id, std::int32_t current = 0) {
+        damage[id] = current;
+        return districts.emplace(id, c6::TurnDistrict{.id = id, .garrison_damage = damage[id],
+                                 .outer_damage = outer[id],
+                                 .garrison_max = 100}).first->second;
+    }
+    std::map<Id, std::vector<Id>> orders;
+    std::vector<std::string> log;
+    bool can_raze = false;
+    void StartDestroy(Id city, std::int32_t directive) override {
+        check(directive == 2, "unexpected city directive");
+        log.push_back("command " + std::to_string(city));
+        if (city == 9) {
+            roster.cities.erase(1);
+            roster.cities.at(2).just_rebelled_from = -1;
+            roster.cities.at(3).just_conquered_from = 4;
+        }
+    }
+    std::span<const Id> DistrictOrder(Id city) const override { return orders.at(city); }
+    c6::TurnDistrict* FindDistrict(std::int32_t owner, Id id) override {
+        check(owner == 4, "district owner");
+        return districts.contains(id) ? &districts.at(id) : nullptr;
+    }
+    void SignalBesieged(Id city) override {
+        log.push_back("siege " + std::to_string(city));
+        orders.at(city).push_back(5);
+    }
+    void NotifyBesieged(std::int32_t owner, Id city, std::uint32_t type) override {
+        check(owner == 4 && city == 2 && type == 0x17ca2d2f, "siege notification");
+        log.emplace_back("notify");
+    }
+    std::int32_t GarrisonHeal() const override { return 15; }
+    bool IsMajor(std::int32_t player) const override { return player == 3; }
+    bool CanRaze(Id, std::int32_t) const override { return can_raze; }
+    void ReportDamage(Id district, std::uint32_t defense, std::int32_t current,
+                      std::int32_t previous) override {
+        check(districts.at(district).GetDamage(defense) == current && current != previous,
+              "district report must follow a change");
+        log.push_back("damage " + std::to_string(district) + " " +
+                      std::to_string(previous) + " " + std::to_string(current));
+    }
+};
+
+void test_city_decisions() {
+    EndCities c;
+    auto& a = c.roster;
+    a.cities = {{9, {4, -1}}, {1, {4, -1, 1}}, {2, {4, -1, -1, 5}}, {3, {4, -1}}};
+    a.city_order = {9, 1, 2, 3};
+    auto& city = a.cities.at(9);
+    city.SetJustConqueredFrom(7);
+    city.SetJustRebelledFrom(8);
+    check(city.GetJustConqueredFrom() == 7 && city.GetJustRebelledFrom() == 8, "city origins");
+    c.manager.CheckUnhandledCityDecisions(human);
+    check(c.log == std::vector<std::string>{"command 9", "command 2"} &&
+          city.GetJustConqueredFrom() == 7, "deferred human decisions and live lookup");
+    a.city_order = {9, 2, 3};
+    c.manager.DoTurnDeactivate(npc);
+    check(city.GetJustConqueredFrom() == -1 && city.GetJustRebelledFrom() == -1 &&
+          a.cities.at(3).GetJustConqueredFrom() == -1 && c.log.size() == 2,
+          "NPC must clear both origins without commands");
+    a.city_order.push_back(1);
+    try {
+        c.manager.DoTurnDeactivate(human);
+        throw std::runtime_error("missing first-pass city accepted");
+    } catch (const std::invalid_argument&) {}
+}
+
+void test_district_damage() {
+    using D = c6::TurnDistrict;
+    EndCities c;
+    auto& d = c.add(4);
+    d.city_center = true;
+    d.outer_max = 30;
+    d.SetDamage(D::outer, 45, c);
+    d.SetDamage(D::outer, 30, c);
+    d.SetDamage(D::garrison, -20, c);
+    d.SetDamage(9, 40, c);
+    check(d.GetDamage(D::outer) == 30 && d.GetDamage(9) == 0 && d.GetDamage(D::garrison) == 0 &&
+          c.log == std::vector<std::string>{"damage 4 0 30"}, "district damage clamp and silence");
+    d.SetLastTurnDamaged(3);
+    d.ChangeDamage(D::garrison, 120, 9, 7, c);
+    check(d.garrison_damage == 99 && d.last_turn_damaged == 7, "minor non-raze damage limit");
+    d.ChangeDamage(D::garrison, 10, 9, 8, c);
+    check(d.last_turn_damaged == 7, "zero capped delta marked as damage");
+    d.ChangeDamage(D::garrison, 5, 3, 9, c);
+    d.ChangeDamage(D::garrison, 5, -1, 10, c);
+    check(d.garrison_damage == 100 && d.last_turn_damaged == 10,
+          "positive applied delta marks even when already capped");
+    d.ChangeDamage(D::garrison, -105, -1, 11, c);
+    check(d.garrison_damage == 0 && d.last_turn_damaged == 10, "healing changed damage turn");
+    c.can_raze = true;
+    d.ChangeDamage(D::garrison, 100, 9, 12, c);
+    check(d.garrison_damage == 100, "raze allowed");
+}
+
+void test_city_healing() {
+    EndCities c;
+    auto& a = c.roster;
+    a.cities = {{2, {4, -1}}, {3, {4, -1}}};
+    a.city_order = {2, 3};
+    c.orders = {{2, {99, 1, 2, 3, 4}}, {3, {6}}};
+    for (unsigned i = 1; i <= 6; ++i) {
+        auto& d = c.add(i, 20);
+        d.besieged = i <= 2;
+        d.city_center = i == 2;
+        d.contaminated = i == 3;
+        d.pillaged = i == 4;
+        d.outer_max = 60;
+        d.outer_damage = 18;
+    }
+    c.manager.Heal(2, a.cities.at(2), 9);
+    check(c.log == std::vector<std::string>{"siege 2", "notify", "damage 5 20 5"} &&
+          c.outer[5] == 18, "siege order and appended district");
+    c.orders.at(2) = {5};
+    c.log.clear();
+    c.manager.DoEndTurn(10);
+    check(c.log == std::vector<std::string>{"damage 5 5 0", "damage 6 20 5"},
+          "garrison-only healing in current city order");
+    a.city_order = {42};
+    try {
+        c.manager.DoEndTurn(11);
+        throw std::runtime_error("missing city accepted during healing");
+    } catch (const std::invalid_argument&) {}
+}
+
+struct EndUnits final : c6::UnitEndEffects {
+    using Health = c6::combat::MeleeUnit;
+    Activation roster;
+    Activation* owner = &roster;
+    std::map<Id, Health> health;
+    std::map<Id, c6::skip_turn::Operations> operations;
+    std::map<Id, c6::TurnUnit> units;
+    std::vector<std::string> log;
+    std::vector<std::uint32_t> reports;
+    std::vector<c6::UnitLoss> losses;
+    mutable unsigned water_reads = 0;
+    bool mark_movement = false;
+    std::int32_t water = 0;
+    c6::UnitEndPlot land{41};
+
+    c6::TurnUnit& add(Id id) {
+        owner->unit_order.push_back(id);
+        health[id].id = id;
+        auto& u = units.emplace(id, c6::TurnUnit{owner->player.units[id], health[id],
+                                                 operations[id]}).first->second;
+        u.plot = &land;
+        u.type = 25;
+        u.health.owner = 4;
+        u.location = {7, 9};
+        u.movement.eligible_to_heal = true;
+        u.healing.territory = c6::combat::Territory::neutral;
+        return u;
+    }
+    std::int32_t WaterDamage() const override { ++water_reads; return water; }
+    std::int32_t FalloutDamage() const override { return 30; }
+    c6::TurnUnit& FindUnit(Id id) override { return units.at(id); }
+    void ReportUnit(Id id, std::uint32_t type, std::optional<std::int32_t> value) override {
+        check(type == 0x705fc8ec ? value == 25 : !value, "unit report type payload");
+        reports.push_back(type);
+        log.push_back("report " + std::to_string(id));
+    }
+    void NotifyLoss(c6::UnitLossNotification notification) override {
+        const auto [id, cause, type, recipient, location, hero_class] = notification;
+        check(recipient == 4 && location == c6::PlotCoord{7, 9}, "loss notification recipient");
+        check(cause == c6::UnitLoss::hero_expired ? hero_class == 6 : !hero_class,
+              "hero notification payload");
+        check(type == (cause == c6::UnitLoss::hero_expired ? 0xd1b78a2b : 0x3f11d594),
+              "unit loss notification");
+        losses.push_back(cause);
+        log.push_back("notify " + std::to_string(id));
+    }
+    void SignalProperty(Id id, std::uint32_t key) override {
+        check(key == 0xb16c65f9, "lifespan signal hash");
+        log.push_back("life " + std::to_string(*units.at(id).lifespan));
+        if (id == 4) units.at(id).lifespan = 2;
+    }
+    void UnitTakeMovementDamage(Id id, std::int32_t plot) override {
+        check(plot == units.at(id).plot->index, "stale movement plot");
+        log.push_back("move " + std::to_string(id));
+        if (mark_movement) units.at(id).movement_plot = plot;
+    }
+    void EndHeroTurn(Id id) override { log.push_back("hero " + std::to_string(id)); }
+    void ReportActivity(Id id, std::uint32_t value) override {
+        check(units.at(id).movement.activity == value, "activity reported before assignment");
+        log.push_back("awake " + std::to_string(id));
+    }
+    void Destroy(Id id) override { log.push_back("destroy " + std::to_string(id)); }
+    void DamageChanged(const Health& unit, std::int32_t value, std::int32_t,
+                       std::int32_t) override {
+        log.push_back("damage " + std::to_string(unit.id) + " " + std::to_string(value));
+    }
+    bool HealOperationAtFront(const Health&) override { return false; }
+    void ClearOperations(Health&) override { throw std::runtime_error("unexpected clear"); }
+    void UnitHealed(const Health& unit, std::int32_t, std::int32_t) override {
+        log.push_back("heal " + std::to_string(unit.id));
+    }
+    void Kill(Health& unit, bool delay, std::int32_t player) override {
+        check(delay && player == -1, "expected unattributed delayed death");
+        unit.delayed_death = true;
+        log.push_back("kill " + std::to_string(unit.id));
+    }
+};
+
+void test_end_unit() {
+    using namespace c6;
+    EndUnits e;
+    auto& u = e.add(7);
+    u.health.damage = 12;
+    u.fallout_resistance = -21;
+    u.water_resistance = 12;
+    check(!u.IsDelayedDeath() && !u.IsAutomated() && u.GetWMDFalloutResistance() == -21 &&
+          u.GetWaterDamageResistance() == 12, "unit end inputs");
+    u.operations.automation = 0;
+    u.health.delayed_death = true;
+    check(u.IsAutomated() && u.IsDelayedDeath(), "automation and death flags");
+    u.health.delayed_death = false;
+    u.SetEligibleToHeal(false);
+    u.Heal(e);
+    check(!u.movement.eligible_to_heal && !u.health.eligible_to_heal && u.health.damage == 12,
+          "ineligible unit healed");
+    u.SetEligibleToHeal(true);
+    u.Heal(e);
+    e.roster.manager.SetActivityType(u, skip_turn::awake, e);
+    e.roster.manager.SetActivityType(u, skip_turn::awake, e);
+    check(u.GetActivityType() == 0x6b25012e && u.health.damage == 2 &&
+          e.log == std::vector<std::string>{"damage 7 2", "heal 7", "awake 7"},
+          "unit manager healing and change-only activity report");
+}
+
+void test_unit_environment() {
+    using namespace c6;
+    EndUnits e;
+    auto& m = e.roster.manager;
+    m.UnitsDoEndTurn(4, e);
+    check(!e.water_reads, "empty unit manager read its water parameter");
+    e.water = 10;
+    UnitEndPlot sea{14, true, 1, 3};
+    UnitEndPlot recent{16, true, 1, 4};
+    auto& u = e.add(1);
+    u.plot = &sea;
+    u.fallout_resistance = 20; // 51/256 * 30 floors to 5
+    u.water_resistance = 50;
+    auto& v = e.add(2);
+    v.plot = &recent;
+    v.health.damage = 98;
+    auto& w = e.add(3);
+    w.plot = &sea;
+    w.health.damage = 99;
+    m.UnitsDoEndTurn(4, e);
+    check(e.water_reads == 1 && u.health.damage == 30 && !u.movement.eligible_to_heal &&
+          !v.movement.eligible_to_heal && v.health.delayed_death && w.health.delayed_death,
+          "Q8 resistance, fallout age and water damage");
+    check(e.reports == std::vector<std::uint32_t>{0x754cbd1b, 0x705fc8ec, 0x754cbd1b, 0x754cbd1b} &&
+          e.losses == std::vector<UnitLoss>{UnitLoss::water, UnitLoss::fallout, UnitLoss::water} &&
+          e.log.back() == "move 3", "damage ordering, repeated water check or early destruction");
+    e.log.clear();
+    e.roster.player.civilization_level = 0xd959ec24;
+    m.UnitsDoEndTurn(5, e);
+    check(e.log == std::vector<std::string>{"destroy 2", "destroy 3"} && u.health.damage == 30,
+          "barbarian upkeep must only collect delayed deaths");
+
+    EndUnits immune;
+    immune.land.fallout_turns = 1;
+    auto& safe = immune.add(7);
+    safe.health.damage = 30;
+    safe.fallout_resistance = 100;
+    immune.roster.manager.UnitsDoEndTurn(2, immune);
+    check(safe.health.damage == 30 && !safe.movement.eligible_to_heal,
+          "zero damage must still prevent healing when the plot property is absent");
+}
+
+void test_unit_lifetime() {
+    using namespace c6;
+    EndUnits e;
+    e.mark_movement = true;
+    e.add(6).health.delayed_death = true;
+    auto& hero = e.add(4);
+    hero.health.hero = true;
+    hero.hero_class = 6;
+    hero.lifespan = 1;
+    hero.plot = nullptr;
+    auto& ordinary = e.add(7);
+    ordinary.lifespan = 0;
+    ordinary.movement_plot = 41;
+    auto& moved = e.add(5);
+    moved.lifespan = 2;
+    moved.health.damage = 18;
+    e.add(8).health.delayed_death = true;
+    e.roster.manager.UnitsDoEndTurn(10, e);
+    check(hero.lifespan == 2 && hero.health.delayed_death && ordinary.health.delayed_death &&
+          moved.lifespan == 1 && !moved.movement.eligible_to_heal && moved.health.damage == 18 &&
+          moved.movement_plot == -1 && hero.movement_plot == -1 && ordinary.movement_plot == -1,
+          "expiry must use original lifespan and movement must reread property");
+    check(e.reports == std::vector<std::uint32_t>{0x35c46e9e, 0x35c46e9e} &&
+          e.losses == std::vector<UnitLoss>{UnitLoss::hero_expired, UnitLoss::expired} &&
+          e.log == std::vector<std::string>{"life 0", "report 4", "notify 4", "kill 4", "hero 4",
+              "report 7", "notify 7", "kill 7", "life 1", "move 5", "destroy 6", "destroy 8"},
+          "lifespan signal, hero callback and deferred destruction order");
+}
+
+void test_unit_waking() {
+    using namespace c6;
+    EndUnits e;
+    for (unsigned id = 0; id < 7; ++id) {
+        auto& u = e.add(id);
+        u.human = id == 0 || id >= 4;
+        u.movement.activity = id < 3 ? skip_turn::hold : fortify::heal;
+        u.operations.fortify_turns = id == 2 ? 0 : 1;
+        if (id == 5) u.operations.automation = 0;
+        u.health.damage = id == 6 ? 10 : 20;
+    }
+    e.roster.manager.UnitsDoEndTurn(10, e);
+    for (unsigned id = 0; id < 7; ++id) {
+        auto& u = e.units.at(id);
+        const auto expected = id == 1 ? skip_turn::hold : id == 4 ? fortify::heal : skip_turn::awake;
+        check(u.GetActivityType() == expected && u.health.damage == (id == 6 ? 0 : 10),
+              "post-healing human, automated or fortified wake condition");
+    }
+}
+
 void test_managed_upkeep() {
     using namespace c6;
     using Kind = ResourceOwnership;
@@ -963,6 +1354,36 @@ void test_managed_upkeep() {
           "first activation should run each manager exactly once");
     check(host.random.calls == 0 && host.visits == std::vector<std::string>{"end"},
           "managed steps should not replay their external callbacks");
+
+    EndCities city_end;
+    EndUnits units;
+    units.owner = &host;
+    auto& unit = units.add(5);
+    unit.health.damage = 30;
+    unit.movement.activity = skip_turn::hold;
+    host.manager.unit_end = &units;
+    host.manager.city_end = &city_end;
+    host.cities.at(5).just_conquered_from = 7;
+    host.cities.at(5).owner = 4;
+    city_end.orders[5] = {2};
+    city_end.add(2, 19);
+    culture.completed_this_turn = true;
+    culture.completed_civic = 0;
+    resources.ChangeResourceAmount(0, Kind::Owned, 59);
+    upkeep.resource_effects.amount_changed = [&](Id, Kind kind, Id amount) {
+        check(kind == Kind::Owned && amount == -10 &&
+              city_end.log == std::vector<std::string>{"command 5"},
+              "resource cap must follow city commands");
+    };
+    host.steps.clear();
+    host.manager.DoTurnDeactivate(human);
+    check(resources.GetResourceAmount(0, Kind::Owned) == 50 && culture.completed_this_turn &&
+          unit.health.damage == 30, "upkeep ran at the wrong boundary");
+    host.manager.DoEndTurn(1);
+    check(host.steps == std::vector<ActivationStep>{ActivationStep::deactivate_ai_control} &&
+          unit.health.damage == 20 && unit.movement.activity == skip_turn::awake &&
+          city_end.damage[2] == 4 && !culture.completed_this_turn &&
+          culture.completed_civic == 0, "bound unit, city and culture end path");
 }
 
 void test_barbarian_activation() {
@@ -1185,6 +1606,143 @@ void test_phase_automation_and_upkeep() {
           "new turn must immediately process an initial NPC");
 }
 
+void test_phase_reports() {
+    using enum c6::RoundReport::Type;
+    struct PhaseHost final : Fixture {
+        void EndPhase(Id phase) override {
+            check(rounds.size() == 2, "phase end report preceded signal");
+            Fixture::EndPhase(phase);
+        }
+    } f;
+    auto& s = f.state;
+    check(!s.IsTurnProcessing() && !s.NeedsUpdate() && s.GetCurrentPhase() == -1 &&
+          !s.AnyNeedTurnActivate(), "initial round state");
+    s.SetNeedsUpdate(true);
+    check(s.NeedsUpdate(), "update flag write");
+    s.SetNeedsUpdate(false);
+    s.new_game = false;
+    s.phase = 0;
+    s.players[0].phase_updates = 5;
+    s.players[9].human = true;
+    s.players[9].phase_updates = 7;
+    s.BeginPlayerPhase(f);
+    check(s.AnyNeedTurnActivate() && s.players[0].needs_activation &&
+          !s.players[9].needs_activation && !s.players[62].needs_activation &&
+          !s.players[0].phase_updates && !s.players[9].phase_updates,
+          "begin phase must request only living humans and clear all counters");
+    s.EndPlayerPhase(f);
+    check(f.trace.empty(), "player phase report sent a signal");
+    s.EndPhase(f);
+    check(f.trace == std::vector<std::string>{"end phase"} &&
+          f.rounds == std::vector<c6::RoundReport>{{begin_phase, 0}, {end_phase, 0}, {end_phase, 0}},
+          "phase end signal and report");
+    Fixture g;
+    g.state.BeginTurn(g);
+    check(g.rounds == std::vector<c6::RoundReport>{{begin_turn, 1}, {begin_phase, 0}},
+          "round begin report before phase report");
+}
+
+void test_end_broadcast() {
+    using namespace c6;
+    using enum RoundReport::Type;
+    struct Host final : Fixture {
+        void EndPlayerTurn(Id id) override {
+            check(timer_started && state.phase == 0 && state.IsTurnProcessing() &&
+                  state.NeedsTurnAdvance(), "end callbacks require old phase, flags and timer");
+            Fixture::EndPlayerTurn(id);
+            if (id == 0) {
+                state.players[1].alive = false;
+                state.players[62].valid = false;
+                ai_turn_time += 3;
+            }
+        }
+        void ReportRound(RoundReport report) override {
+            if (report.type == timing) {
+                check(!GetAccumulatedTurnTime() && outbox.empty() && state.phase == 0,
+                      "timing must follow AI reset and precede broadcast and phase reset");
+                state.local_player = 7;
+            } else if (report.type == end_turn) {
+                check(outbox.size() == 1 && state.GetCurrentPhase() == -1 &&
+                      !state.autoplay.end_turn_signaled, "end report order");
+            }
+            Fixture::ReportRound(report);
+        }
+        void BroadcastGameTurnComplete(GameTurnComplete message) override {
+            check(state.GetCurrentPhase() == 0 && rounds.back().type == timing,
+                  "broadcast timing");
+            Fixture::BroadcastGameTurnComplete(message);
+        }
+        void EndWorldTurn(Id turn) override {
+            check(rounds.back().type == end_turn && !state.autoplay.end_turn_signaled,
+                  "end signal order");
+            Fixture::EndWorldTurn(turn);
+        }
+    } f;
+    const GameTurnComplete test{-1};
+    check(test.player == -1 && !test.GetUnreadiesTurn() && test.type == 0x1bdb4f5c &&
+          test.name == "GameTurnComplete",
+          "completion metadata or sender");
+    f.ai_turn_time = 0x100000004ULL;
+    check(f.GetAccumulatedTurnTime() == 0x100000004ULL, "AI time truncated on read");
+    f.ResetAccumulatedTurnTime();
+    check(f.GetAccumulatedTurnTime() == 0, "reset AI time");
+    auto& s = f.state;
+    s.phase = 0;
+    s.new_game = false;
+    s.local_player = 1;
+    s.turn = 6;
+    f.seconds = 0.12575;
+    f.ai_turn_time = 0x1fffffffeULL;
+    s.EndTurn(f);
+    check(f.trace == std::vector<std::string>{"end 0", "end 63", "end world 6"} &&
+          f.rounds == std::vector<RoundReport>{{timing, 125, 1}, {end_turn, 6}} &&
+          f.outbox.size() == 1 && f.outbox.front().player == 7 && s.autoplay.end_turn_signaled,
+          "live valid and alive filters, low timing words or late local-player lookup");
+    const auto ended = s;
+    f.outbox.front().Execute(s, f);
+    check(s == ended && f.trace.back() == "end world 6", "outbound completion advanced the round");
+
+    Fixture g;
+    auto& t = g.state;
+    t.players.fill({});
+    t.phase = 4;
+    g.seconds = 4294967.2975;
+    t.EndPlayerTurns(g);
+    check(g.outbox.size() == 1 && g.outbox[0].player == -1 && t.phase == 4 &&
+          !t.IsTurnProcessing() && g.rounds == std::vector<RoundReport>{{timing, 1, 0}},
+          "empty roster or no local sender suppressed the player-end broadcast");
+    g.seconds = -1;
+    g.ai_turn_time = 1;
+    try {
+        t.EndPlayerTurns(g);
+        throw std::runtime_error("negative timing accepted");
+    } catch (const std::invalid_argument&) {}
+    check(g.ai_turn_time == 1 && g.outbox.size() == 1, "invalid timing reset or broadcast");
+}
+
+void test_autoplay_end() {
+    Fixture f;
+    auto& a = f.state.autoplay;
+    a.SetActive(false);
+    check(!a.pending_change, "unchanged autoplay");
+    a.SetActive(true);
+    check(!a.active && a.pending_state && a.pending_change, "autoplay must request a transition");
+    a.EndTurn(f);
+    check(a.end_turn_signaled && !f.autoplay_calls, "inactive autoplay invoked script");
+    for (int turns : {-1, 0, 1, 2}) {
+        a = {.active = true, .turns = turns};
+        a.EndTurn(f);
+        check(a.active && a.end_turn_signaled && a.turns == (turns < 1 ? turns : turns - 1) &&
+              a.pending_change == (turns == 0 || turns == 1) && !a.pending_state,
+              "autoplay countdown or pending state");
+    }
+    a = {.active = true, .turns = -1};
+    f.stop_autoplay = true;
+    a.EndTurn(f);
+    check(f.autoplay_calls == 5 && a.pending_change && !a.pending_state && a.turns == -1,
+          "script can stop indefinite autoplay");
+}
+
 void test_rejections_and_direct_end() {
     Fixture f;
     auto& state = f.state;
@@ -1221,6 +1779,9 @@ void test_rejections_and_direct_end() {
     state.new_game = false;
     state.phase = 0;
     state.players[1] = human;
+    state.players[1].needs_activation = true;
+    reject([&] { state.EndTurn(f); });
+    state.players[1].needs_activation = false;
     state.turn = std::numeric_limits<std::int32_t>::max();
     state.EndTurn(f);
     check(state.IsNewTurn() && state.phase == -1 && state.local_player == -1,
@@ -1285,6 +1846,14 @@ int main(int argc, char** argv) {
         test_player_activation();
         test_activation_events();
         test_completion_delivery();
+        test_player_end_manager();
+        test_city_decisions();
+        test_district_damage();
+        test_city_healing();
+        test_end_unit();
+        test_unit_environment();
+        test_unit_lifetime();
+        test_unit_waking();
         test_managed_upkeep();
         test_barbarian_activation();
         test_unit_resets();
@@ -1292,6 +1861,9 @@ int main(int argc, char** argv) {
         test_handoffs();
         test_unready_and_npc_done();
         test_phase_automation_and_upkeep();
+        test_phase_reports();
+        test_end_broadcast();
+        test_autoplay_end();
         test_rejections_and_direct_end();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

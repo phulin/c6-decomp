@@ -1,4 +1,5 @@
 #include "c6/turn.hpp"
+#include "c6/fortify.hpp"
 #include "c6/upkeep.hpp"
 #include "c6/production.hpp"
 
@@ -203,6 +204,349 @@ void PlayerTurnManager::DoTurnActivate(bool first) {
     effects.Run(activation_signal);
     effects.Run(update_influence_map);
     effects.ActivateAIControl(true);
+}
+
+// Linux XP2 RVA 0x206e2d0
+std::int32_t ActivationCity::GetJustConqueredFrom() const noexcept {
+    return just_conquered_from;
+}
+
+// Linux XP2 RVA 0x206e2f0
+std::int32_t ActivationCity::GetJustRebelledFrom() const noexcept {
+    return just_rebelled_from;
+}
+
+// Linux XP2 RVA 0x281a2b0
+void ActivationCity::SetJustConqueredFrom(std::int32_t from) noexcept {
+    just_conquered_from = from;
+}
+
+// Linux XP2 RVA 0x2820600
+void ActivationCity::SetJustRebelledFrom(std::int32_t from) noexcept {
+    just_rebelled_from = from;
+}
+
+// Linux XP2 RVA 0x2a5b290
+void CityEndTurn::CheckUnhandledCityDecisions(const PlayerTurn& owner) {
+    std::vector<std::uint32_t> decisions;
+    for (std::size_t i = 0;; ++i) {
+        const auto order = roster.CityOrder();
+        if (i >= order.size()) {
+            break;
+        }
+        const auto id = order[i];
+        const auto* city = roster.FindCity(id);
+        if (!city) {
+            throw std::invalid_argument("city missing from the decision pass");
+        }
+        if (city->GetJustConqueredFrom() != -1 || city->GetJustRebelledFrom() != -1) {
+            decisions.push_back(id);
+        }
+    }
+    for (const auto id : decisions) {
+        if (auto* city = roster.FindCity(id)) {
+            if (owner.human) {
+                effects.StartDestroy(id, 2);
+            } else {
+                city->SetJustConqueredFrom(-1);
+                city->SetJustRebelledFrom(-1);
+            }
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2a5b280
+void CityEndTurn::DoTurnDeactivate(const PlayerTurn& owner) {
+    CheckUnhandledCityDecisions(owner);
+}
+
+// Linux XP2 RVA 0x291f760
+std::int32_t TurnDistrict::GetDamage(std::uint32_t defense) const noexcept {
+    return defense == garrison ? garrison_damage : (defense == outer ? outer_damage : 0);
+}
+
+// Linux XP2 RVA 0x291f790
+void TurnDistrict::SetDamage(std::uint32_t defense, std::int32_t value, CityEndEffects& effects) {
+    if (defense != garrison && defense != outer) {
+        return;
+    }
+    const auto maximum = defense == garrison ? garrison_max : outer_max;
+    auto& current = defense == garrison ? garrison_damage : outer_damage;
+    const auto previous = current;
+    current = value < 0 ? 0 : std::min(value, maximum);
+    if (current != previous) {
+        effects.ReportDamage(id, defense, current, previous);
+    }
+}
+
+// Linux XP2 RVA 0x2921a40
+void TurnDistrict::SetLastTurnDamaged(std::int32_t turn) noexcept {
+    last_turn_damaged = turn;
+}
+
+// Linux XP2 RVA 0x291f840
+void TurnDistrict::ChangeDamage(std::uint32_t defense, std::int32_t delta, std::int32_t attacker,
+                                std::int32_t turn, CityEndEffects& effects) {
+    if (defense == garrison && attacker != -1 && !effects.IsMajor(attacker) && city_center &&
+        !effects.CanRaze(id, attacker)) {
+        const auto limit = static_cast<std::int32_t>(
+            static_cast<std::uint32_t>(garrison_max) - GetDamage(defense) - 1u);
+        delta = std::min(delta, limit);
+    }
+    SetDamage(defense, static_cast<std::int32_t>(
+        static_cast<std::uint32_t>(GetDamage(defense)) + delta), effects);
+    if (delta > 0) {
+        SetLastTurnDamaged(turn);
+    }
+}
+
+// Linux XP2 RVA 0x28b94f0
+void CityEndTurn::Heal(std::uint32_t city, const ActivationCity& record, std::int32_t turn) {
+    const auto owner = record.owner;
+    for (std::size_t i = 0;; ++i) {
+        const auto order = effects.DistrictOrder(city);
+        if (i >= order.size()) {
+            break;
+        }
+        auto* district = effects.FindDistrict(owner, order[i]);
+        if (!district) {
+            continue;
+        }
+        if (district->besieged) {
+            if (district->city_center) {
+                effects.SignalBesieged(city);
+                effects.NotifyBesieged(owner, city, 0x17ca2d2f);
+            }
+        } else if (!district->contaminated && !district->pillaged) {
+            const auto delta = static_cast<std::int32_t>(0u - effects.GarrisonHeal());
+            district->ChangeDamage(TurnDistrict::garrison, delta, -1, turn, effects);
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2a5b190
+void CityEndTurn::DoEndTurn(std::int32_t turn) {
+    for (std::size_t i = 0;; ++i) {
+        const auto order = roster.CityOrder();
+        if (i >= order.size()) {
+            break;
+        }
+        const auto id = order[i];
+        const auto* city = roster.FindCity(id);
+        if (!city) {
+            throw std::invalid_argument("city missing from the healing pass");
+        }
+        Heal(id, *city, turn);
+    }
+}
+
+// Linux XP2 RVA 0x2004610
+bool TurnUnit::IsDelayedDeath() const noexcept {
+    return health.delayed_death;
+}
+
+// Linux XP2 RVA 0x265b300
+std::uint32_t TurnUnit::GetActivityType() const noexcept {
+    return movement.activity;
+}
+
+// Linux XP2 RVA 0x294aee0
+bool TurnUnit::IsAutomated() const noexcept {
+    return operations.automation != -1;
+}
+
+// Linux XP2 RVA 0x2bab300
+std::int32_t TurnUnit::GetWMDFalloutResistance() const noexcept {
+    return fallout_resistance;
+}
+
+// Linux XP2 RVA 0x2bab310
+std::int32_t TurnUnit::GetWaterDamageResistance() const noexcept {
+    return water_resistance;
+}
+
+// Linux XP2 RVA 0x26b0c90
+void TurnUnit::SetEligibleToHeal(bool eligible) noexcept {
+    movement.eligible_to_heal = eligible;
+    health.eligible_to_heal = eligible;
+}
+
+// Linux XP2 RVA 0x26af6a0
+void TurnUnit::Heal(combat::HealthEffects& effects) {
+    health.eligible_to_heal = movement.eligible_to_heal;
+    healing.has_plot = plot != nullptr;
+    combat::HealUnit(&health, healing, effects);
+}
+
+// Linux XP2 RVA 0x2da1840
+void PlayerTurnManager::SetActivityType(TurnUnit& unit, std::uint32_t activity, UnitEndEffects& end) {
+    if (unit.GetActivityType() != activity) {
+        unit.movement.activity = activity;
+        end.ReportActivity(unit.health.id, activity);
+    }
+}
+
+namespace {
+
+// XP2 first converts the float percentage to Q8. The product is narrowed
+// to a signed Q8 word before the final arithmetic shift to whole damage.
+std::int32_t resisted_damage(std::int32_t damage, std::int32_t resistance) {
+    if (resistance <= 0) {
+        return damage;
+    }
+    const auto percent = static_cast<float>(resistance) * 0.01f;
+    const auto factor = static_cast<std::int32_t>(static_cast<std::int64_t>(percent * 256.f));
+    const auto base = static_cast<std::int32_t>(static_cast<std::uint32_t>(damage) << 8);
+    const auto reduction = static_cast<std::int32_t>((std::int64_t{factor} * base) >> 8) >> 8;
+    return static_cast<std::int32_t>(static_cast<std::uint32_t>(damage) - reduction);
+}
+
+void apply_plot_damage(TurnUnit& unit, UnitEndEffects& end, UnitLoss cause, std::int32_t amount,
+                       std::int32_t owner, PlotCoord location) {
+    combat::ChangeDamage(unit.health, amount, -1, end);
+    if (unit.health.IsDead()) {
+        const auto id = unit.health.id;
+        if (cause == UnitLoss::fallout) {
+            end.ReportUnit(id, 0x705fc8ec, unit.type);
+        }
+        end.ReportUnit(id, 0x754cbd1b);
+        end.NotifyLoss({id, cause, 0x3f11d594, owner, location});
+    }
+    unit.SetEligibleToHeal(false);
+}
+
+} // namespace
+
+// Linux XP2 RVA 0x2ba79e0
+void PlayerTurnManager::UnitsDoEndTurn(std::int32_t turn, UnitEndEffects& end) {
+    if (effects.UnitOrder().empty()) {
+        return;
+    }
+    const auto water_damage = end.WaterDamage();
+    std::vector<movement::Id> deferred;
+    for (std::size_t i = 0;; ++i) {
+        const auto order = effects.UnitOrder();
+        if (i >= order.size()) {
+            break;
+        }
+        const auto id = order[i];
+        auto& unit = end.FindUnit(id);
+        if (unit.IsDelayedDeath()) {
+            deferred.push_back(id);
+            continue;
+        }
+        if (IsBarbarian()) {
+            continue;
+        }
+        const auto owner = unit.health.owner;
+        const auto location = unit.location;
+        if (const auto* plot = unit.plot) {
+            if (plot->fallout_turns > 0 && (!plot->fallout_turn || *plot->fallout_turn < turn)) {
+                const auto damage = end.FalloutDamage();
+                apply_plot_damage(unit, end, UnitLoss::fallout,
+                    resisted_damage(damage, unit.GetWMDFalloutResistance()), owner, location);
+            }
+            if (water_damage != 0 && plot->water) {
+                apply_plot_damage(unit, end, UnitLoss::water,
+                    resisted_damage(water_damage, unit.GetWaterDamageResistance()), owner, location);
+            }
+        }
+
+        if (unit.lifespan) {
+            const auto before = *unit.lifespan;
+            if (before > 0) {
+                unit.lifespan = before - 1;
+                end.SignalProperty(id, 0xb16c65f9);
+            }
+            if (before <= 1) {
+                end.ReportUnit(id, 0x35c46e9e);
+                if (unit.health.hero) {
+                    end.NotifyLoss({id, UnitLoss::hero_expired, 0xd1b78a2b, owner, location,
+                                    unit.hero_class});
+                } else {
+                    end.NotifyLoss({id, UnitLoss::expired, 0x3f11d594, owner, location});
+                }
+                unit.SetEligibleToHeal(false);
+                end.Kill(unit.health, true, -1);
+            }
+        }
+
+        // Re-read both the dynamic property and plot after the rules call.
+        if (unit.plot && unit.movement_plot != unit.plot->index) {
+            end.UnitTakeMovementDamage(id, unit.plot->index);
+        }
+        if (unit.plot && unit.movement_plot == unit.plot->index) {
+            unit.SetEligibleToHeal(false);
+        }
+        unit.movement_plot = -1;
+        if (unit.health.hero) {
+            end.EndHeroTurn(id);
+        }
+        unit.Heal(end);
+        const auto activity = unit.GetActivityType();
+        if ((activity == skip_turn::hold && (unit.human || fortify::GetFortifyTurns(unit.operations) == 0)) ||
+            (activity == fortify::heal && (!unit.human || unit.IsAutomated() || unit.health.damage == 0))) {
+            SetActivityType(unit, skip_turn::awake, end);
+        }
+    }
+    // Only units already marked on entry to their visit are destroyed here.
+    for (const auto id : deferred) {
+        end.Destroy(id);
+    }
+}
+
+// Linux XP2 RVA 0x2b315c0
+bool PlayerTurnManager::IsMajor() const noexcept {
+    return player.civilization_level == 0x253718b0u;
+}
+
+// Linux XP2 RVA 0x2ba1750
+void PlayerTurnManager::DoBeginTurn() {
+    effects.Run(ActivationStep::begin_ai_turn);
+}
+
+// Linux XP2 RVA 0x2ba16c0
+void PlayerTurnManager::DoTurn(const PlayerTurn& owner) {
+    if (!owner.human) {
+        effects.Run(ActivationStep::ai_turn);
+    }
+}
+
+// Linux XP2 RVA 0x2ba16f0
+void PlayerTurnManager::DoTurnDeactivate(const PlayerTurn& owner) {
+    if (IsMajor()) {
+        effects.Run(ActivationStep::record_visibility);
+    }
+    effects.Run(ActivationStep::deactivate_ai_control); // DoTurnDeactivate(true)
+    if (city_end) {
+        CityEndTurn{effects, *city_end}.DoTurnDeactivate(owner);
+    } else {
+        effects.Run(ActivationStep::deactivate_cities);
+    }
+    if (upkeep) {
+        upkeep->resources.DoTurnDeactivate(upkeep->resource_effects);
+    } else {
+        effects.Run(ActivationStep::deactivate_resources);
+    }
+}
+
+// Linux XP2 RVA 0x2ba1770
+void PlayerTurnManager::DoEndTurn(std::int32_t turn) {
+    if (unit_end) {
+        UnitsDoEndTurn(turn, *unit_end);
+    } else {
+        effects.Run(ActivationStep::end_units);
+    }
+    if (city_end) {
+        CityEndTurn{effects, *city_end}.DoEndTurn(turn);
+    } else {
+        effects.Run(ActivationStep::end_cities);
+    }
+    if (upkeep) {
+        upkeep->culture.DoEndTurn();
+    } else {
+        effects.Run(ActivationStep::end_culture);
+    }
 }
 
 namespace world {
@@ -575,6 +919,64 @@ void WorldTurnManager::DoBeginTurn(std::int32_t turn) {
     effects.Run(heroes);
 }
 
+// Linux XP2 RVA 0x1fc9510
+std::uint64_t TurnEffects::GetAccumulatedTurnTime() const noexcept {
+    return ai_turn_time;
+}
+
+// Linux XP2 RVA 0x1fc9520
+void TurnEffects::ResetAccumulatedTurnTime() noexcept {
+    ai_turn_time = 0;
+}
+
+// Linux XP2 RVA 0x2824880
+void Autoplay::SetActive(bool value) noexcept {
+    if (active != value) {
+        pending_change = true;
+        pending_state = value;
+    }
+}
+
+// Linux XP2 RVA 0x2824910
+void Autoplay::EndTurn(TurnEffects& effects) {
+    if (active) {
+        if (turns >= 0 && --turns <= 0) {
+            SetActive(false);
+            turns = 0;
+        }
+        if (effects.TestAutoPlayEndTurn()) {
+            SetActive(false);
+        }
+    }
+    end_turn_signaled = true;
+}
+
+// Linux XP2 RVA 0x2a0c9d0
+bool Processor::IsTurnProcessing() const noexcept {
+    return turn_complete;
+}
+
+// Linux XP2 RVA 0x2a0d4a0
+bool Processor::NeedsUpdate() const noexcept {
+    return needs_update;
+}
+
+// Linux XP2 RVA 0x2a0d4b0
+void Processor::SetNeedsUpdate(bool value) noexcept {
+    needs_update = value;
+}
+
+// Linux XP2 RVA 0x2a55220
+std::int32_t Processor::GetCurrentPhase() const noexcept {
+    return phase;
+}
+
+// Linux XP2 RVA 0x2b5c890
+bool Processor::AnyNeedTurnActivate() const noexcept {
+    return std::ranges::any_of(players, &PlayerTurn::NeedsTurnActivate);
+}
+
+// Linux XP2 RVA 0x2a0c430
 bool Processor::IsNewTurn() const noexcept {
     return IsNewTurn(new_game, turn_complete, advance_turn);
 }
@@ -598,8 +1000,8 @@ bool Processor::PlayerDecisionReady(std::int32_t id, bool pending_messages,
         return false;
     }
     const auto& player = players[id];
-    return player.human && player.IsTurnActiveComplete() && !pending_messages && !needs_update &&
-           !ai_processing && !advance_turn && !turn_complete && !IsNewTurn();
+    return player.human && player.IsTurnActiveComplete() && !pending_messages && !NeedsUpdate() &&
+           !ai_processing && !NeedsTurnAdvance() && !IsTurnProcessing() && !IsNewTurn();
 }
 
 void Processor::ValidateRoster() const {
@@ -671,7 +1073,7 @@ void Processor::BeginTurn(TurnEffects& effects, bool from_update) {
     }
 
     if (from_update) {
-        needs_update = false;
+        SetNeedsUpdate(false);
     }
     human_first_activated = false;
     for (std::int32_t id = 0; id < std::ssize(players); ++id) {
@@ -688,7 +1090,11 @@ void Processor::BeginTurn(TurnEffects& effects, bool from_update) {
             player.blocking_state = 0;
         }
         if (player.alive) {
-            effects.BeginPlayerTurn(id);
+            if (auto* manager = effects.managers[id]) {
+                manager->DoBeginTurn();
+            } else {
+                effects.BeginPlayerTurn(id);
+            }
         }
     }
 
@@ -699,11 +1105,10 @@ void Processor::BeginTurn(TurnEffects& effects, bool from_update) {
     if (effects.world) {
         effects.world->DoBeginTurn(turn);
     }
+    effects.ReportRound({RoundReport::Type::begin_turn, turn});
     effects.BeginWorldTurn(turn);
     phase = 0;
-    for (auto& player : players) {
-        player.phase_updates = 0;
-    }
+    BeginPlayerPhase(effects);
     effects.BeginPhase(phase);
     ActivateNextPlayer(effects);
     turn_complete = false;
@@ -711,22 +1116,69 @@ void Processor::BeginTurn(TurnEffects& effects, bool from_update) {
     new_game = false;
 }
 
+// Linux XP2 RVA 0x2b5ab10
+void Processor::BeginPlayerPhase(TurnEffects& effects) {
+    for (auto& player : players) {
+        if (player.alive && player.human) {
+            player.needs_activation = true;
+        }
+    }
+    for (auto& player : players) {
+        player.phase_updates = 0;
+    }
+    effects.ReportRound({RoundReport::Type::begin_phase, GetCurrentPhase()});
+}
+
+// Linux XP2 RVA 0x2b5abe0
+void Processor::EndPlayerPhase(TurnEffects& effects) {
+    effects.ReportRound({RoundReport::Type::end_phase, GetCurrentPhase()});
+}
+
+// Linux XP2 RVA 0x2a0ca90
+void Processor::EndPhase(TurnEffects& effects) {
+    effects.EndPhase(GetCurrentPhase());
+    EndPlayerPhase(effects);
+}
+
+// Linux XP2 RVA 0x2b5aa00
+void Processor::EndPlayerTurns(TurnEffects& effects) {
+    effects.StartEndTurnTimer();
+    for (std::int32_t id = 0; id < std::ssize(players); ++id) {
+        if (!players[id].valid || !players[id].alive) {
+            continue;
+        }
+        if (auto* manager = effects.managers[id]) {
+            manager->DoEndTurn(turn);
+        } else {
+            effects.EndPlayerTurn(id);
+        }
+    }
+    const double milliseconds = effects.EndTurnSeconds() * 1000.0;
+    if (!(milliseconds >= 0 && milliseconds < 0x1p64)) {
+        throw std::invalid_argument("invalid end-turn timer reading");
+    }
+    const auto elapsed = static_cast<std::uint64_t>(milliseconds);
+    const auto ai = effects.GetAccumulatedTurnTime();
+    effects.ResetAccumulatedTurnTime();
+    effects.ReportRound({RoundReport::Type::timing, static_cast<std::int32_t>(elapsed),
+                         static_cast<std::int32_t>(ai)});
+    effects.BroadcastGameTurnComplete(GameTurnComplete{local_player});
+}
+
+// Linux XP2 RVA 0x2a0c750
 void Processor::EndTurn(TurnEffects& effects) {
     ValidateRoster();
-    if (phase != 0 || IsNewTurn() || ActivePlayer() != -1 ||
-        std::ranges::any_of(players, &PlayerTurn::NeedsTurnActivate)) {
+    if (phase != 0 || IsNewTurn() || ActivePlayer() != -1 || AnyNeedTurnActivate()) {
         throw std::invalid_argument("cannot end turn with outstanding player activations");
     }
 
     advance_turn = true;
     turn_complete = true;
-    for (std::int32_t id = 0; id < std::ssize(players); ++id) {
-        if (players[id].alive) {
-            effects.EndPlayerTurn(id);
-        }
-    }
+    EndPlayerTurns(effects);
     phase = -1;
+    effects.ReportRound({RoundReport::Type::end_turn, turn});
     effects.EndWorldTurn(turn);
+    autoplay.EndTurn(effects);
 }
 
 // Linux XP2 RVA 0x2b5ac00
@@ -736,7 +1188,11 @@ void Processor::DoTurnActivate(std::int32_t id, TurnEffects& effects) {
         const bool first = player.first_activation;
         player.first_activation = false;
         player.needs_activation_event = false;
-        effects.DoTurnActivate(id, first);
+        if (auto* manager = effects.managers[id]) {
+            manager->DoTurnActivate(first);
+        } else {
+            effects.DoTurnActivate(id, first);
+        }
         effects.ReportTurn({TurnReport::Type::activated, id, first});
     }
 }
@@ -744,7 +1200,11 @@ void Processor::DoTurnActivate(std::int32_t id, TurnEffects& effects) {
 // Linux XP2 RVA 0x2b5acb0
 void Processor::DoTurn(std::int32_t id, TurnEffects& effects) {
     auto& player = players.at(id);
-    effects.DoTurn(id);
+    if (auto* manager = effects.managers[id]) {
+        manager->DoTurn(player);
+    } else {
+        effects.DoTurn(id);
+    }
     ++player.phase_updates;
     ++player.turn_updates;
     if (!player.human) {
@@ -767,6 +1227,8 @@ void Processor::UpdatePlayer(std::int32_t id, TurnEffects& effects) {
     player.blocking_state = effects.EndTurnBlockingState(id, !player.turn_complete);
 }
 
+// Partial. The provider resolves automation and unready requests.
+// Linux XP2 RVA 0x2b5b1a0
 void Processor::DoAutomation(std::int32_t id, TurnEffects& effects) {
     auto& player = players[id];
     if (player.HasProcessedAutomation()) {
@@ -788,11 +1250,17 @@ void Processor::DeactivatePlayer(std::int32_t id, TurnEffects& effects) {
         player.needs_activation_event = false;
         effects.ReportTurn({TurnReport::Type::activated, id, false, 0x07085d90});
     } else {
-        effects.DoTurnDeactivate(id);
+        if (auto* manager = effects.managers[id]) {
+            manager->DoTurnDeactivate(player);
+        } else {
+            effects.DoTurnDeactivate(id);
+        }
         effects.ReportTurn({TurnReport::Type::deactivated, id});
     }
 }
 
+// Partial. Sequential tactical phase only.
+// Linux XP2 RVA 0x2a0cae0
 void Processor::FinishPhase(TurnEffects& effects) {
     // The sequential tactical phase gives unfinished automation another pass.
     for (std::int32_t id = 0; id < std::ssize(players); ++id) {
@@ -808,10 +1276,12 @@ void Processor::FinishPhase(TurnEffects& effects) {
             break;
         }
     }
-    effects.EndPhase(phase);
+    EndPhase(effects);
     EndTurn(effects);
 }
 
+// Partial. Sequential phase, no asynchronous or out-of-turn work.
+// Linux XP2 RVA 0x2a0cb70
 void Processor::Update(TurnEffects& effects) {
     std::int32_t active;
     if (IsNewTurn()) {
@@ -827,7 +1297,7 @@ void Processor::Update(TurnEffects& effects) {
         if (phase != 0 || active == -1) {
             throw std::invalid_argument("expected one active player in the sequential phase");
         }
-        needs_update = false;
+        SetNeedsUpdate(false);
     }
 
     // An active NPC can consume up to 100 iterations in one GameCore update.
@@ -922,6 +1392,14 @@ void PlayerTurnComplete::Execute(Processor& processor, bool paused, TurnEffects&
     if (sender.active) {
         processor.GameUpdate(effects);
     }
+}
+
+// Linux XP2 RVA 0x2d23260
+GameTurnComplete::GameTurnComplete(std::int32_t player) noexcept : player(player) {}
+
+// Linux XP2 RVA 0x2d233c0
+bool GameTurnComplete::GetUnreadiesTurn() const noexcept {
+    return false;
 }
 
 // Linux XP2 RVA 0x2d232b0

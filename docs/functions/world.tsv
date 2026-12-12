@@ -1,4 +1,6 @@
 rva	implementation	test	status	limits
+0x1fc9510	c6::TurnEffects::GetAccumulatedTurnTime	tests/turn.cpp test_end_broadcast	implemented	AI time accumulated by the host.
+0x1fc9520	c6::TurnEffects::ResetAccumulatedTurnTime	tests/turn.cpp test_end_broadcast	implemented	-
 0x20deaa0	c6::world::PlayerReligion::GetFaithBalance	tests/turn.cpp test_pantheon_rotation	implemented	Signed Q8 raw balance
 0x263ce80	c6::world::EventChoices::ChooseByWeight	tests/turn.cpp test_event_choice	implemented	Gameplay RNG delegate and 16-bit bound
 0x263ef30	c6::world::EventChoices::GetTotalWeight	tests/turn.cpp test_event_choice	implemented	Signed 32-bit weight sum with wrap
@@ -6,6 +8,8 @@ rva	implementation	test	status	limits
 0x2661e40	c6::WorldTurnManager::BaseDoBeginTurn	tests/turn.cpp test_world_dispatch	implemented	Empty base implementation
 0x26a7710	c6::world::Quests::DoTurn	tests/turn.cpp test_world_quests	implemented	Calls finished quest cleanup
 0x26a7720	c6::world::Quests::CleanupFinishedQuests	tests/turn.cpp test_world_quests	implemented	Archives state 2 and discards state 3
+0x2824880	c6::Autoplay::SetActive	tests/turn.cpp test_autoplay_end	implemented	Queues a pending state change. Platform logging excluded.
+0x2824910	c6::Autoplay::EndTurn	tests/turn.cpp test_autoplay_end	implemented	AutoPlayEndTurn script result supplied. Later application of changes is external.
 0x29a8670	c6::WorldTurnManager::FalloutDoTurn	tests/turn.cpp test_world_dispatch	implemented	Fallout and reactor updates supplied
 0x29cf480	c6::WorldTurnManager::GreatPeopleDoTurn	tests/turn.cpp test_world_dispatch	implemented	Timeline, guarantees and claims callbacks supplied
 0x2a0f470	c6::world::RandomEvents::DoTurn	tests/turn.cpp test_random_events	implemented	Resolved capability and parameters, injected continuation, compilation, logging, application and notification
@@ -17,6 +21,7 @@ rva	implementation	test	status	limits
 0x2a480e0	c6::WorldTurnManager::MapDoTurn	tests/turn.cpp test_world_dispatch	implemented	Live map count and component virtual calls supplied
 0x2a54f90	c6::world::TurnSegments::IsTurnSegmentDisabled	tests/turn.cpp test_congress	implemented	Resolved segment indices
 0x2a55380	c6::world::TurnSegments::SetTurnSegmentDisabled	tests/turn.cpp test_congress	implemented	Resolved segment indices, index zero is read-only
+0x2b5abe0	c6::Processor::EndPlayerPhase	tests/turn.cpp test_phase_reports	implemented	Current phase report recipient supplied.
 0x2b5fb10	c6::world::PlayerReligion::HasCreatedPantheon	tests/turn.cpp test_pantheon_rotation	implemented	Pantheon ID comparison
 0x2b60ff0	c6::world::PlayerReligion::GetPantheon	tests/turn.cpp test_pantheon_rotation	implemented	Player religion state supplied
 0x2b627b0	c6::world::Religion::CanFoundPantheonThisTurn	tests/turn.cpp test_pantheon_rotation	implemented	Compares current winner only
@@ -24,6 +29,8 @@ rva	implementation	test	status	limits
 0x2c05990	c6::WorldTurnManager::ClearTempRoutes	tests/turn.cpp test_world_dispatch	implemented	Temporary route records represented by opaque handles
 0x2c4a600	c6::world::Congress::DoTurn	tests/turn.cpp test_congress	implemented	Resolved capability, era, interval and discussion predicate, excludes log formatting and later phase execution
 0x2c4a830	c6::world::Congress::AwardFavor	tests/turn.cpp test_congress	implemented	Per-player Q8 favor yield and balance change supplied
+0x2d23260	c6::GameTurnComplete::GameTurnComplete	tests/turn.cpp test_end_broadcast	implemented	Resolved message with type, name and sender. No serialization.
+0x2d233c0	c6::GameTurnComplete::GetUnreadiesTurn	tests/turn.cpp test_end_broadcast	implemented	-
 0x2d77fa0	c6::WorldTurnManager::DoBeginTurn	tests/turn.cpp test_world_dispatch	implemented	Stock manager dispatch, remaining managers injected
 0x2dd4200	c6::world::Volcanoes::SetVolcanoActive	tests/turn.cpp test_volcanoes	implemented	Gameplay RNG and activation turn, report and visibility callbacks, no localization
 0x2dd45d0	c6::world::Volcanoes::SetVolcanoInactive	tests/turn.cpp test_volcanoes	implemented	Gameplay RNG and reset to -1, report and visibility callbacks, no localization

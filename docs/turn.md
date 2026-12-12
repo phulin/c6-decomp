@@ -27,9 +27,10 @@ the relevant boundaries.
 Implement `TurnEffects` for the world, player managers, notification blocker
 query, policy work, automation and diplomacy. `BeginWorldTurn` handles the
 begin signal. If `TurnEffects::world` is unset, supply world upkeep there too.
-`EndWorldTurn` represents the end signal. Queue NPC commands externally and dispatch them after the processor
-returns. The processor stores no callback references or RNGs. Callbacks must
-preserve the roster and avoid reentrant scheduler calls. Exceptions from
+`EndWorldTurn` represents the end signal. Queue NPC commands and outbound
+game completions externally. Deliver pending messages after the processor
+returns. The processor stores no callback references or RNGs. Callbacks
+must preserve the roster and avoid reentrant scheduler calls. Exceptions from
 effects have no rollback guarantee. Integrating this state and the queue
 into `Game`, snapshots and the CLI is separate work.
 
@@ -56,8 +57,8 @@ The following rules come from its instructions and symbol relocations.
 The base gameplay data in `turnphases.xml` describes the sequential phase.
 `expansion2_turnphases.xml` adds World Congress segments. This path assumes
 those additional segments are disabled. Network, simultaneous and dynamic
-activation, timers, autoplay, player revival, changed turn order, asynchronous
-jobs and diplomacy stalls are outside scope. The API rejects unsupported
+activation, turn expiration timers, autoplay state application, player
+revival, changed turn order, asynchronous jobs and diplomacy stalls are outside scope. The API rejects unsupported
 rosters, inactive senders and signed turn overflow. These are local checks.
 Stock ignores some invalid messages and has no equivalent active-sender guard
 in the inspected message handler.
@@ -127,8 +128,9 @@ world behavior against a live engine.
 
 ## Ordered player activation
 
-From `TurnEffects::DoTurnActivate(player, first)`, select that owner's
-`PlayerTurnManager` and call `DoTurnActivate(first)`. It borrows the live
+Bind the owner's `PlayerTurnManager` to `TurnEffects::managers[player]`
+or call `DoTurnActivate(first)` from the external activation hook.
+The manager borrows the live
 [unit and formation state](movement.md) and an `ActivationEffects` provider
 bound to the same player. The provider executes each remaining manager,
 signal, report and operation callback synchronously. It also supplies live
@@ -256,3 +258,117 @@ These paths were checked against the pinned XP2 instructions and
 hooks, rejected messages, repeat delivery and mutations in those hooks.
 Network transport and unavailable in-range player objects remain outside
 this model.
+
+## From player deactivation to round completion
+
+The XP2 ELF and the call edges in `target/inventory/edges.tsv` confirm the
+order in `c6-re/docs/linux-turn-progression.md` and
+`c6-re/docs/linux-unit-turn-upkeep.md`. The [activation records](functions/activation.tsv)
+list the direct manager tests. The [scheduler](functions/units.tsv) and
+[round records](functions/world.tsv) cover the enclosing calls.
+
+A bound manager handles begin, activation, active updates, deactivation and
+end for its own slot. Other slots keep their original callbacks. Completion
+decisions, automation, blockers, inactive AI and the city overflow hook
+still go through `TurnEffects`. Keep the manager's civilization level
+consistent with the roster. The owner supplies the live human flag.
+The callback `deactivate_ai_control` denotes `DoTurnDeactivate(true)`.
+
+| RVA | Synchronous work |
+| --- | --- |
+| `0x2ba1750`, `0x2ba16c0` | All owners start AI Control at player begin. Active updates call AI Control only for a nonhuman. |
+| `0x2ba16f0` | Record diplomatic visibility only at major level `0x253718b0`. Then deactivate AI Control, cities and resources, including for barbarians. Successful automation reactivation bypasses this path. |
+| `0x2ba1770` | End units, then cities, then culture. This runs at the global round boundary, after all deactivations. |
+
+Bind `PlayerTurnManager::upkeep` for the stockpile cap at `0x2b70290` and the
+culture completion flag reset at `0x2a736c0`. Bind `city_end` and `unit_end`
+independently for the passes below. An unbound dependency invokes the
+corresponding external manager step. Visibility recording, AI policies and
+their RNG draws remain external.
+
+### City decisions and district healing
+
+At `0x2a5b280` and `0x2a5b290` the city manager collects IDs with either a
+conquest or a rebellion origin. It looks each up again, skips lost cities
+and reads the owner's human flag each time. For a human, supply the Destroy
+request with directive 2 and command Start with no district. The virtual
+slot at `0x3ab9b28` resolves to `0x281b1b0`. For an NPC, clear both origins.
+The caller resolves the command and all changes to city ownership.
+
+At `0x2a5b190` and `0x28b94f0` every city visits its districts in order.
+Missing districts are skipped. A besieged center signals before notification
+`0x17ca2d2f`. Besieged, contaminated or pillaged districts cannot heal here.
+Other districts receive the negative garrison heal parameter with attacker
+−1. `TurnDistrict` borrows the live garrison and outer damage words.
+Supply current maxima, the city's contamination result for that district
+type, siege and pillage state. Refresh those inputs after changes.
+The setter at `0x291f790` clamps before sending event `0xf74afc79` with
+the defense subtype and current and previous damage. At `0x291f840` an
+attacking nonmajor unable to raze a center leaves at least one garrison
+hit point. The adjusted delta must be positive to stamp the damage turn.
+The initial city records must resolve in both passes. An invalid initial
+ID throws locally.
+
+### Unit end work
+
+At `0x2ba79e0` the water parameter is read once for a nonempty container.
+The pass collects previously delayed deaths in encounter order, then
+skips other barbarian work. Destruction of the collected units follows
+the entire pass. Death requests during a visit can mark a unit for the
+next pass. Maintain each ID and its live object until destruction. Preserve
+the visited prefix of each order. The code rereads container lengths.
+
+`TurnUnit` borrows the owner's movement, combat and operation records.
+Use the same ID in the combat record and the order. Movement supplies the
+healing flag to combat and combat supplies delayed death. Keep any other
+views of those flags synchronized. Supply resolved human status, healing
+inputs, the current location, plot, type and hero metadata, and converted
+integer properties. Keep the initial plot alive through damage callbacks.
+
+* Fallout needs positive remaining turns and either no plot property
+  `0x170a779f` or a value strictly below the current turn. Water damage
+  independently follows on the initial plot. Positive resistance uses a
+  float percentage truncated to Q8 before multiplication. Either call
+  clears healing eligibility, even when the damage resolves to zero.
+* Decrement a positive lifespan `0xb16c65f9` and signal the write. A
+  present original value at most one expires the unit, even if a signal
+  recipient changes it. The hero notification carries the hero class.
+* Apply the improvement damage rule when the current plot differs from
+  property `0xa281ca07` or the property is absent. Reread both values,
+  disable healing on a match, then set the property to −1. Run hero work
+  before healing. Wake a holding human or an unfortified holding AI.
+  A healing unit wakes for AI, automation or zero remaining damage.
+* ELF slots `0x3ab31b8`, `0x3ab31a8`, `0x3ab31d0` and `0x3aff948`
+  resolve to damage, kill, heal and activity change respectively.
+  Existing combat rules supply damage and healing. The host supplies
+  improvement damage, kill requests, destruction, hero work, subscribers,
+  operation clearing and notifications. Localization is omitted.
+
+### Phase reports, timing and delivery
+
+At phase start `0x2b5ab10` requests activation for living humans, clears
+all phase update counters and reports the phase. At phase end
+`0x2a0ca90` signals first, then `0x2b5abe0` reports the current phase.
+At `0x2a0c750` the advance and completion flags become true before
+`EndPlayerTurns` (`0x2b5aa00`). The latter starts a supplied timer and
+checks slots 0 through 63 for validity and life at each visit. Supply
+elapsed seconds and the accumulated AI timer. XP2 truncates seconds times
+1000, reads and resets the AI counter, then reports the low signed words
+of both values as `0x1be52206`. Invalid timer readings outside the unsigned
+64-bit millisecond range throw locally.
+
+After that report, read the local player and broadcast `GameTurnComplete`
+even for −1. The message does not request unready (`0x2d233c0`).
+`BroadcastGameTurnComplete` receives the resolved value by copy.
+Serialization, network transport and the delivery decision remain with the
+host. Delivery while advance is true returns immediately. The scheduler
+then clears the phase, reports `0x66ade3b3`, signals the ending turn and
+runs `Autoplay::EndTurn` at `0x2824910`. Active autoplay decrements a
+nonnegative count, requests a stop on expiration and tests the
+`AutoPlayEndTurn` script even on expiration. The end signal flag is set
+also for inactive autoplay. Applying a pending state change and restoring
+control are outside this scheduler.
+
+The new paths have direct synthetic tests. The archived comparison keeps
+its external player policies and does not verify these gameplay changes,
+timer values, subscribers, RNG effects or message transport against XP2.

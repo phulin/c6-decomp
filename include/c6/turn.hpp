@@ -1,6 +1,8 @@
 #pragma once
 
+#include "c6/combat.hpp"
 #include "c6/movement.hpp"
+#include "c6/skip_turn.hpp"
 #include "c6/random.hpp"
 
 #include <array>
@@ -8,6 +10,7 @@
 #include <map>
 #include <optional>
 #include <span>
+#include <string_view>
 #include <vector>
 
 namespace c6 {
@@ -46,7 +49,7 @@ struct PlayerTurn {
     bool operator==(const PlayerTurn&) const = default;
 };
 
-// Player-scoped dependencies of TurnManager::DoTurnActivate. Each step is a
+// Player-scoped dependencies of the turn manager. Each step is a
 // synchronous call. In particular, cities and units here are player managers,
 // separate from the subsequent visits to individual objects.
 enum class ActivationStep {
@@ -55,12 +58,21 @@ enum class ActivationStep {
     reset_resource_consumption, resources, units, governors, trade, stats, log_stats,
     eras, forced_unit_rebase, improvement_captures, resource_maintenance,
     resource_notifications, trade_capacity_notification, end_signal,
-    activation_signal, update_influence_map
+    activation_signal, update_influence_map,
+    begin_ai_turn, ai_turn, record_visibility, deactivate_ai_control,
+    deactivate_cities, deactivate_resources, end_units, end_cities, end_culture
 };
 
 struct ActivationCity {
     std::int32_t owner;
     std::int32_t transfer_player;
+    std::int32_t just_conquered_from = -1;
+    std::int32_t just_rebelled_from = -1;
+
+    [[nodiscard]] std::int32_t GetJustConqueredFrom() const noexcept;
+    [[nodiscard]] std::int32_t GetJustRebelledFrom() const noexcept;
+    void SetJustConqueredFrom(std::int32_t from) noexcept;
+    void SetJustRebelledFrom(std::int32_t from) noexcept;
 };
 
 struct ActivationEffects : movement::Reporter {
@@ -96,17 +108,130 @@ struct PlayerCities {
     void DoSetTurnComplete(std::uint32_t reason);
 };
 
+struct TurnDistrict;
+
+struct CityEndEffects {
+    using Id = std::uint32_t;
+
+    virtual ~CityEndEffects() = default;
+    virtual void StartDestroy(Id city, std::int32_t directive) = 0;
+    virtual std::span<const Id> DistrictOrder(Id city) const = 0;
+    virtual TurnDistrict* FindDistrict(std::int32_t owner, Id district) = 0;
+    virtual void SignalBesieged(Id city) = 0;
+    virtual void NotifyBesieged(std::int32_t owner, Id city, std::uint32_t type) = 0;
+    virtual std::int32_t GarrisonHeal() const = 0;
+    virtual bool IsMajor(std::int32_t player) const = 0;
+    virtual bool CanRaze(Id district, std::int32_t player) const = 0;
+    virtual void ReportDamage(Id district, std::uint32_t defense, std::int32_t current,
+                              std::int32_t previous) = 0;
+};
+
+struct TurnDistrict {
+    static constexpr std::uint32_t garrison = 0x5e97d629, outer = 0x6da56a3d;
+    std::uint32_t id;
+    // Live district damage storage shared with the combat manager.
+    std::int32_t& garrison_damage;
+    std::int32_t& outer_damage;
+    bool besieged = false;
+    bool city_center = false;
+    bool contaminated = false;
+    bool pillaged = false;
+    std::int32_t garrison_max = 0, outer_max = 0;
+    std::int32_t last_turn_damaged = -1;
+
+    [[nodiscard]] std::int32_t GetDamage(std::uint32_t defense) const noexcept;
+    void SetDamage(std::uint32_t defense, std::int32_t value, CityEndEffects& effects);
+    void SetLastTurnDamaged(std::int32_t turn) noexcept;
+    void ChangeDamage(std::uint32_t defense, std::int32_t delta, std::int32_t attacker,
+                      std::int32_t turn, CityEndEffects& effects);
+};
+
+struct CityEndTurn {
+    ActivationEffects& roster;
+    CityEndEffects& effects;
+    void CheckUnhandledCityDecisions(const PlayerTurn& owner);
+    void DoTurnDeactivate(const PlayerTurn& owner);
+    void Heal(std::uint32_t city, const ActivationCity& record, std::int32_t turn);
+    void DoEndTurn(std::int32_t turn);
+};
+
+struct UnitEndPlot {
+    std::int32_t index;
+    bool water = false;
+    std::int32_t fallout_turns = 0;
+    std::optional<std::int32_t> fallout_turn{}; // plot property 0x170a779f
+};
+
+// Borrow the same movement, combat and operation records used during play.
+// The host refreshes the plot and resolved healing inputs when the unit moves.
+struct TurnUnit {
+    movement::Unit& movement;
+    combat::MeleeUnit& health;
+    skip_turn::Operations& operations;
+    combat::HealingContext healing{};
+    UnitEndPlot* plot = nullptr;
+    PlotCoord location{-9999, -9999};
+    std::int32_t type = -1, hero_class = -1;
+    bool human = false;
+    std::int32_t fallout_resistance = 0, water_resistance = 0;
+    std::optional<std::int32_t> lifespan{};       // 0xb16c65f9
+    std::optional<std::int32_t> movement_plot{}; // 0xa281ca07
+
+    [[nodiscard]] bool IsDelayedDeath() const noexcept;
+    [[nodiscard]] std::uint32_t GetActivityType() const noexcept;
+    [[nodiscard]] bool IsAutomated() const noexcept;
+    [[nodiscard]] std::int32_t GetWMDFalloutResistance() const noexcept;
+    [[nodiscard]] std::int32_t GetWaterDamageResistance() const noexcept;
+    void SetEligibleToHeal(bool eligible) noexcept;
+    void Heal(combat::HealthEffects& effects);
+};
+
+enum class UnitLoss { fallout, water, expired, hero_expired };
+
+struct UnitLossNotification {
+    movement::Id unit;
+    UnitLoss cause;
+    std::uint32_t type;
+    std::int32_t owner;
+    PlotCoord location;
+    std::optional<std::int32_t> hero_class{};
+};
+
+struct UnitEndEffects : combat::HealthEffects {
+    using Id = movement::Id;
+
+    virtual std::int32_t WaterDamage() const = 0;
+    virtual std::int32_t FalloutDamage() const = 0;
+    virtual TurnUnit& FindUnit(Id id) = 0;
+    virtual void ReportUnit(Id id, std::uint32_t type, std::optional<std::int32_t> value = {}) = 0;
+    virtual void NotifyLoss(UnitLossNotification notification) = 0;
+    virtual void SignalProperty(Id id, std::uint32_t key) = 0;
+    virtual void UnitTakeMovementDamage(Id id, std::int32_t plot) = 0;
+    virtual void EndHeroTurn(Id id) = 0;
+    virtual void ReportActivity(Id id, std::uint32_t activity) = 0;
+    virtual void Destroy(Id id) = 0;
+};
+
 struct PlayerTurnManager {
     movement::Player& player;
     ActivationEffects& effects;
     // Without a binding all player-manager calls go to the external provider.
     PlayerUpkeep* upkeep = nullptr;
+    CityEndEffects* city_end = nullptr;
+    UnitEndEffects* unit_end = nullptr;
 
     [[nodiscard]] bool IsBarbarian() const noexcept;
     void SetAttacksRemaining(movement::Id unit, std::int32_t value);
     void RestoreAttacksRemaining(movement::Id unit);
     void SetProcessedTurn(movement::Id unit, bool processed);
     void DoTurnActivate(bool first);
+    [[nodiscard]] bool IsMajor() const noexcept;
+    void DoBeginTurn();
+    void DoTurn(const PlayerTurn& owner);
+    void DoTurnDeactivate(const PlayerTurn& owner);
+    void SetActivityType(TurnUnit& unit, std::uint32_t activity, UnitEndEffects& end);
+    void UnitsDoEndTurn(std::int32_t turn, UnitEndEffects& end);
+    void DoEndTurn(std::int32_t turn);
     void DoSetTurnComplete(PlayerCities& cities, std::uint32_t reason);
 };
 
@@ -308,12 +433,30 @@ struct WorldTurnManager {
     void DoBeginTurn(std::int32_t turn);
 };
 
+struct RoundReport {
+    enum class Type : std::uint32_t {
+        begin_turn = 0x21535587, begin_phase = 0xd3f37746, end_phase = 0x93dd170f,
+        timing = 0x1be52206, end_turn = 0x66ade3b3
+    };
+    Type type;
+    std::int32_t first;
+    std::optional<std::int32_t> second{};
+    bool operator==(const RoundReport&) const = default;
+};
+
+struct GameTurnComplete;
+
 // Required dependencies for the sequential hotseat path. The caller owns the
 // world, policies and message queue. No default upkeep or NPC policy is assumed.
 class TurnEffects {
 public:
     // If bound, the processor runs XP2 upkeep before the BeginWorldTurn signal.
     WorldTurnManager* world = nullptr;
+    // For bound slots, use the manager instead of the five player turn hooks.
+    std::array<PlayerTurnManager*, 64> managers{};
+    std::uint64_t ai_turn_time = 0;
+    [[nodiscard]] std::uint64_t GetAccumulatedTurnTime() const noexcept;
+    void ResetAccumulatedTurnTime() noexcept;
 
     virtual ~TurnEffects() = default;
     virtual void BeginPlayerTurn(std::int32_t player) = 0;
@@ -331,8 +474,25 @@ public:
     virtual void DoTurnDeactivate(std::int32_t player) = 0;
     virtual void EndPhase(std::int32_t phase) = 0;
     virtual void EndPlayerTurn(std::int32_t player) = 0;
+    virtual void StartEndTurnTimer() = 0;
+    virtual double EndTurnSeconds() const = 0;
+    virtual void ReportRound(RoundReport report) = 0;
+    virtual void BroadcastGameTurnComplete(GameTurnComplete message) = 0;
     virtual void EndWorldTurn(std::int32_t turn) = 0;
+    virtual bool TestAutoPlayEndTurn() = 0;
     virtual void ProcessPendingDiplomacy() = 0;
+};
+
+struct Autoplay {
+    bool active = false;
+    bool pending_change = false;
+    bool pending_state = false;
+    bool end_turn_signaled = false;
+    std::int32_t turns = 0;
+
+    void SetActive(bool value) noexcept;
+    void EndTurn(TurnEffects& effects);
+    bool operator==(const Autoplay&) const = default;
 };
 
 class Processor {
@@ -349,6 +509,7 @@ public:
     bool human_first_activated = false;
     std::uint32_t active_count = 0;
     bool hotseat = true;
+    Autoplay autoplay{};
 
     static bool IsNewTurn(bool new_game, bool turn_complete, bool advance_turn) noexcept;
     [[nodiscard]] bool IsNewTurn() const noexcept;
@@ -356,7 +517,16 @@ public:
     [[nodiscard]] bool PlayerDecisionReady(std::int32_t player, bool pending_messages,
                                            bool ai_processing) const noexcept;
 
+    [[nodiscard]] bool IsTurnProcessing() const noexcept;
+    [[nodiscard]] bool NeedsUpdate() const noexcept;
+    void SetNeedsUpdate(bool value) noexcept;
+    [[nodiscard]] bool AnyNeedTurnActivate() const noexcept;
+    [[nodiscard]] std::int32_t GetCurrentPhase() const noexcept;
     void BeginTurn(TurnEffects& effects);
+    void BeginPlayerPhase(TurnEffects& effects);
+    void EndPlayerPhase(TurnEffects& effects);
+    void EndPhase(TurnEffects& effects);
+    void EndPlayerTurns(TurnEffects& effects);
     void EndTurn(TurnEffects& effects);
     void Update(TurnEffects& effects);
     void GameUpdate(TurnEffects& effects);
@@ -388,7 +558,11 @@ struct PlayerTurnComplete {
 };
 
 struct GameTurnComplete {
+    static constexpr std::uint32_t type = 0x1bdb4f5c;
+    static constexpr std::string_view name = "GameTurnComplete";
     std::int32_t player;
+    explicit GameTurnComplete(std::int32_t player) noexcept;
+    [[nodiscard]] bool GetUnreadiesTurn() const noexcept;
     void Execute(Processor& processor, TurnEffects& effects) const;
 };
 

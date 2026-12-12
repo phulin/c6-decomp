@@ -1,7 +1,31 @@
 rva	implementation	test	status	limits
+0x2004610	c6::TurnUnit::IsDelayedDeath	tests/turn.cpp test_end_unit	implemented	Reads the combat record.
+0x206e2d0	c6::ActivationCity::GetJustConqueredFrom	tests/turn.cpp test_city_decisions	implemented	-
+0x206e2f0	c6::ActivationCity::GetJustRebelledFrom	tests/turn.cpp test_city_decisions	implemented	-
+0x26af6a0	c6::TurnUnit::Heal	tests/turn.cpp test_end_unit	implemented	Delegates to the current combat healing rules.
 0x26af860	c6::PlayerTurnManager::RestoreAttacksRemaining	tests/turn.cpp test_unit_resets	implemented	Requires a live unit and resolved attack parameters
+0x281a2b0	c6::ActivationCity::SetJustConqueredFrom	tests/turn.cpp test_city_decisions	implemented	-
+0x2820600	c6::ActivationCity::SetJustRebelledFrom	tests/turn.cpp test_city_decisions	implemented	-
+0x28b94f0	c6::CityEndTurn::Heal	tests/turn.cpp test_city_healing	implemented	Resolved siege, contamination and pillage, supplied parameter and message recipients.
+0x291f760	c6::TurnDistrict::GetDamage	tests/turn.cpp test_district_damage	implemented	Live borrowed garrison and outer damage.
+0x291f790	c6::TurnDistrict::SetDamage	tests/turn.cpp test_district_damage	implemented	Resolved maximum damage and synchronous event recipient.
+0x291f840	c6::TurnDistrict::ChangeDamage	tests/turn.cpp test_district_damage	implemented	Resolved attacker level, raze rules, maxima and current turn.
+0x2921a40	c6::TurnDistrict::SetLastTurnDamaged	tests/turn.cpp test_district_damage	implemented	-
+0x294aee0	c6::TurnUnit::IsAutomated	tests/turn.cpp test_end_unit	implemented	Operation automation sentinel.
+0x2a5b190	c6::CityEndTurn::DoEndTurn	tests/turn.cpp test_city_healing	implemented	Live iteration order and valid current city required.
+0x2a5b280	c6::CityEndTurn::DoTurnDeactivate	tests/turn.cpp test_city_decisions	implemented	-
+0x2a5b290	c6::CityEndTurn::CheckUnhandledCityDecisions	tests/turn.cpp test_city_decisions	implemented	Valid initial city IDs. Supplied Destroy request and Start.
 0x2b31590	c6::PlayerTurnManager::IsBarbarian	tests/turn.cpp test_barbarian_activation	implemented	Uses the current civilization level from movement::Player
+0x2b315c0	c6::PlayerTurnManager::IsMajor	tests/turn.cpp test_player_end_manager	implemented	Uses the live civilization level.
 0x2b5bce0	c6::PlayerTurn::NeedsSequentialActivate	tests/turn.cpp test_player_predicates	implemented	Caller supplies IsSimultaneousTurns for the player in the current phase
 0x2ba0b60	c6::PlayerTurnManager::DoTurnActivate	tests/turn.cpp test_player_activation, test_managed_upkeep, test_barbarian_activation	implemented	Injected managers and live orders, stable visited prefix and formation order, stock virtual dispatch
+0x2ba16c0	c6::PlayerTurnManager::DoTurn	tests/turn.cpp test_player_end_manager	implemented	Resolved human flag and supplied AI Control.
+0x2ba16f0	c6::PlayerTurnManager::DoTurnDeactivate	tests/turn.cpp test_player_end_manager, test_managed_upkeep	implemented	Visibility recording and AI Control supplied. Optional city and resource bindings.
+0x2ba1750	c6::PlayerTurnManager::DoBeginTurn	tests/turn.cpp test_player_end_manager	implemented	AI Control supplied.
+0x2ba1770	c6::PlayerTurnManager::DoEndTurn	tests/turn.cpp test_player_end_manager, test_managed_upkeep	implemented	Optional unit, city and culture bindings.
+0x2ba79e0	c6::PlayerTurnManager::UnitsDoEndTurn	tests/turn.cpp test_unit_environment, test_unit_lifetime, test_unit_waking	implemented	Stable live handles, converted properties and resolved plot inputs. Host supplies notifications, improvement damage, heroes, death and destruction.
+0x2bab300	c6::TurnUnit::GetWMDFalloutResistance	tests/turn.cpp test_end_unit	implemented	-
+0x2bab310	c6::TurnUnit::GetWaterDamageResistance	tests/turn.cpp test_end_unit	implemented	-
 0x2c27eb0	c6::PlayerTurnManager::SetAttacksRemaining	tests/turn.cpp test_unit_resets	implemented	Player-bound report callback
 0x2c27f70	c6::PlayerTurnManager::SetProcessedTurn	tests/turn.cpp test_unit_resets	implemented	Player-bound flag and report callback
+0x2da1840	c6::PlayerTurnManager::SetActivityType	tests/turn.cpp test_end_unit	implemented	Synchronous report after assignment.
