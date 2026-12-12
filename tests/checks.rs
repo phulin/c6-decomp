@@ -29,6 +29,7 @@ macro_rules! cpp_checks {
 cpp_checks!(calendar, random, geometry, map_turn, visibility, growth, combat, game);
 cpp_checks!(religion);
 cpp_checks!(religious_units);
+cpp_checks!(found_religion);
 cpp_checks!(fortify);
 cpp_checks!(unit_activation);
 cpp_checks!(npc);

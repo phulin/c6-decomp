@@ -5,6 +5,7 @@
 
 #include <cstdint>
 #include <span>
+#include <string>
 #include <vector>
 
 namespace c6 { struct CityYields; }
@@ -28,11 +29,38 @@ struct ReligionInCity {
 };
 using List = std::vector<ReligionInCity>;
 
+struct BeliefDefinitions;
+struct FoundingEffects;
+
 struct ReligionData {
     Id type;
     Id founder;
     PlotCoord holy_city;
     bool awards_envoy = false;
+    Id founded_turn = none;
+    std::string custom_name{};
+    std::vector<Id> beliefs{};
+
+    void SetCustomName(std::string name);
+    [[nodiscard]] bool HasBelief(std::uint32_t index_or_hash, const BeliefDefinitions&) const;
+    [[nodiscard]] Id GetNumBeliefs() const;
+};
+
+// Existing read-only scenarios can borrow their initial rows. A game that
+// starts editing takes its own copy so that additions preserve manager order.
+class ReligionStore {
+public:
+    ReligionStore() = default;
+    ReligionStore(std::span<const ReligionData> rows) : initial(rows) {}
+    ReligionStore(const ReligionData* rows, std::size_t count) : initial(rows, count) {}
+    template<std::size_t N>
+    ReligionStore(const ReligionData (&rows)[N]) : initial(rows) {}
+    [[nodiscard]] std::span<const ReligionData> Rows() const;
+    std::vector<ReligionData>& Edit();
+
+private:
+    std::span<const ReligionData> initial{};
+    std::vector<ReligionData> owned{};
 };
 
 struct CityReligion;
@@ -118,6 +146,8 @@ struct FaithEffects {
 
 struct BeliefDefinitions {
     std::span<const std::uint32_t> hashes{};
+    std::span<const std::uint32_t> class_hashes{}; // Indexed by belief.
+    Id class_count = 0;
     [[nodiscard]] Id GetTypeIndex(std::uint32_t index_or_hash) const;
     [[nodiscard]] Id GetIndex(std::uint32_t index_or_hash) const;
 };
@@ -152,6 +182,15 @@ struct PlayerReligion {
     std::int32_t faith_per_peaceful_founder = 0;
     std::vector<BeliefYield> belief_yields{};
     ReligiousAI ai{};
+    PlotCoord holy_city{-9999, -9999};
+    Id great_person_founder = none;
+    Id beliefs_earned = 0;
+
+    [[nodiscard]] CityReligion* GetHolyCity(const GameReligion&) const;
+    void SetHolyCity(CityReligion*, FoundingEffects&);
+    void SetGreatPersonFounder(Id individual);
+    [[nodiscard]] Id GetNumBeliefsEarned() const;
+    void ChangeNumBeliefsEarned(Id delta, const GameReligion&, FoundingEffects&);
 
     void DoReligion(const GameReligion&, const FaithInputs&, FaithEffects&);
     void SetFaithBalance(Q8 balance, world::Religion&, FaithEffects&);
@@ -256,13 +295,25 @@ struct GameReligion {
     const Map& map;
     Effects& effects;
     Rules rules{};
-    std::span<const ReligionData> religions{};
+    ReligionStore religions{};
     // Player order, then city order, for each manager query.
     std::span<CityReligion* const> alive_cities{};
     std::span<CityReligion* const> ever_alive_cities{};
     std::int32_t minimum_faith_next_pantheon = 25;
     std::span<const Id> ever_alive_players{};
     BeliefDefinitions beliefs{};
+    std::span<const std::uint32_t> religion_hashes{};
+
+    [[nodiscard]] std::span<const ReligionData> GetReligions() const;
+    [[nodiscard]] ReligionData* EditReligionCreatedByPlayer(Id player);
+    void FoundReligion(const PlayerReligion&, std::uint32_t religion, const char* name,
+                       Id turn, FoundingEffects&);
+    void AddBelief(Id player, std::uint32_t belief, FoundingEffects&);
+    void UpdateCitiesInReligion(Id type) const;
+    [[nodiscard]] bool IsInSomeReligion(Id belief) const;
+    [[nodiscard]] bool HasBeliefEachType(Id type, const PlayerReligion&) const;
+    [[nodiscard]] bool HasBeliefOfClass(std::uint32_t class_hash, Id type) const;
+    [[nodiscard]] bool IsNewTypeForReligion(Id belief, Id type) const;
 
     [[nodiscard]] bool IsInSomePantheon(Id belief, const world::Religion&) const;
     void UpdatePlayerCities(Id player) const;

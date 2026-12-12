@@ -81,13 +81,13 @@ const ReligionData* adopted_religion(const PlayerReligion& owner, const GameReli
 
 // Linux XP2 RVA 0x2a16d90
 const ReligionData* GameReligion::GetReligion(Id type) const {
-    for (const auto& row : religions) if (row.type == type) return &row;
+    for (const auto& row : GetReligions()) if (row.type == type) return &row;
     return nullptr;
 }
 
 // Linux XP2 RVA 0x2a16e00
 const ReligionData* GameReligion::GetReligionCreatedByPlayer(Id player) const {
-    for (const auto& row : religions) if (row.founder == player) return &row;
+    for (const auto& row : GetReligions()) if (row.founder == player) return &row;
     return nullptr;
 }
 
@@ -837,7 +837,7 @@ void CityReligion::RecomputeNextReligion(const GameReligion& game) {
     Id strongest = none;
     Q8 best = 0;
     Q8 incoming = 0;
-    for (const auto& religion : game.religions) {
+    for (const auto& religion : game.GetReligions()) {
         const auto pressure = GetTotalPressureOnCity(religion.type, game);
         if (pressure > best) {
             best = pressure;
