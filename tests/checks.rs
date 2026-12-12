@@ -31,6 +31,7 @@ cpp_checks!(religion);
 cpp_checks!(fortify);
 cpp_checks!(unit_activation);
 cpp_checks!(npc);
+cpp_checks!(espionage);
 cpp_checks!(plot_yield);
 cpp_checks!(city_yield);
 cpp_checks!(district_adjacency);

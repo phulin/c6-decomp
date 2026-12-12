@@ -1,0 +1,157 @@
+#pragma once
+
+#include "c6/blocking.hpp"
+#include "c6/growth.hpp"
+#include "c6/movement.hpp"
+#include "c6/random.hpp"
+
+#include <cstdint>
+#include <functional>
+#include <optional>
+#include <span>
+#include <vector>
+
+namespace c6 {
+
+struct AIControl;
+struct TurnUnit;
+namespace combat { struct MeleeUnit; }
+namespace initialization { struct StartingUnit; }
+
+struct CityWithSources {
+    WorkerCityID city;
+    std::int32_t expires;
+    bool operator==(const CityWithSources&) const = default;
+};
+
+struct OffMapSpy {
+    std::uint32_t type_hash = 0;
+    std::int32_t name = -1, level = 1, experience = 0, return_turn = 0;
+    std::uint32_t controller = UINT32_MAX;
+    PlotCoord destination{-9999, -9999};
+    std::int32_t destination_owner = -1;
+    std::vector<std::int32_t> promotions{};
+    movement::Id previous_id = UINT32_MAX;
+    bool operator==(const OffMapSpy&) const = default;
+};
+
+struct PromotionUnitType {
+    std::uint32_t promotion_class;
+    std::int32_t random_choices;
+};
+
+struct PromotionType {
+    std::uint32_t promotion_class;
+    std::vector<std::int32_t> prerequisites{};
+};
+
+struct RandomPromotionSelection {
+    std::int32_t promotion, count;
+    bool operator==(const RandomPromotionSelection&) const = default;
+};
+
+struct ProposedPromotion {
+    std::int32_t promotion;
+    movement::Id unit;
+    bool operator==(const ProposedPromotion&) const = default;
+};
+
+// Owned by the player's unit manager. Both definition spans use collection indices.
+struct PlayerPromotions {
+    Random& gameplay;
+    std::int32_t level_multiplier;
+    std::span<const PromotionUnitType> types;
+    std::span<const PromotionType> definitions;
+    std::vector<std::int32_t> unlimited{};
+    std::vector<RandomPromotionSelection> selections{};
+    std::vector<ProposedPromotion> proposed{};
+
+    [[nodiscard]] bool IsPromotionOfValidClass(std::int32_t type, std::int32_t promotion) const;
+    [[nodiscard]] bool UnitTypeReceievesUnlimitedPromotionChoices(std::int32_t type) const;
+    static RandomPromotionSelection RemoveAtRandom(std::vector<RandomPromotionSelection>&, Random&);
+    static void SortByCount(std::span<RandomPromotionSelection> pool);
+    void GenerateRandomPromotions(std::int32_t type, movement::Id unit);
+    [[nodiscard]] bool IsProposedPromotion(movement::Id unit, std::int32_t promotion) const;
+    void SetPromotionSelected(movement::Id unit, std::int32_t promotion, bool clear);
+    void SwapProposedPromotionUnitID(movement::Id previous, movement::Id current);
+    [[nodiscard]] bool HasProposedPromotions(movement::Id unit) const;
+};
+
+// Share the unit's citizen name and promotion set. Bind the two flags to
+// UnitStartActor when using the later promotion notification pass.
+struct UnitExperience {
+    initialization::StartingUnit& unit;
+    const combat::MeleeUnit& health;
+    PlayerPromotions& player;
+    bool& can_promote;
+    bool& notify_needed;
+    bool at_threshold = false;
+    std::int32_t level = 1, points = 0;
+    std::function<void(std::int32_t)> promoted{};
+    // Event type and optional promotion index. Floating text is omitted.
+    std::function<void(std::uint32_t, std::int32_t)> report{};
+
+    [[nodiscard]] bool CanEarnPromotion(std::int32_t promotion, bool ignore_choices) const;
+    [[nodiscard]] bool HasPromotion(std::int32_t promotion) const;
+    [[nodiscard]] std::vector<std::int32_t> GetPromotions() const;
+    void SetPromotion(std::int32_t promotion);
+    void GrantPromotion(std::int32_t promotion, bool ignore_choices);
+    [[nodiscard]] std::int32_t GetExperienceForNextLevel() const;
+    [[nodiscard]] std::int32_t GetExperiencePoints() const;
+    void ChangeExperience(std::int32_t delta);
+    [[nodiscard]] std::int32_t GetLevel() const;
+    void SetVeteranName(std::int32_t name);
+    void SetLevelAndExperience(std::int32_t new_level, std::int32_t experience);
+};
+
+struct SpyUnit {
+    UnitExperience& experience;
+    std::uint32_t controller = UINT32_MAX;
+    void SetAiController(std::uint32_t value);
+};
+
+struct SpyDecisionUnit {
+    const TurnUnit& unit;
+    bool spy, escaping;
+    std::int32_t plot_owner;
+};
+
+struct PlayerEspionage {
+    static constexpr std::uint32_t escape_route = 0x23d49db5, dragnet_priority = 0x652183a2,
+                                   mission_aborted = 0xc50ce99b;
+    std::int32_t owner;
+    std::vector<CityWithSources> sources{};
+    std::vector<OffMapSpy> off_map{};
+    const AIControl* control = nullptr;
+    const movement::Relations* relations = nullptr;
+    // The host supplies live city queries and unit creation/removal when reached.
+    std::function<std::optional<WorkerCityID>(PlotCoord)> city_at{};
+    std::function<std::optional<PlotCoord>()> capital{};
+    std::function<SpyUnit*(std::int32_t owner, PlotCoord, std::uint32_t hash, bool)> init_unit{};
+    std::function<void(SpyUnit&, bool, std::int32_t)> destroy{};
+    std::function<void(SpyUnit&)> unit_created{};
+    std::function<void(SpyUnit&, std::uint32_t event, std::uint32_t subtype)> report{};
+    // Requests before subclass creation, phase, expiry and duplicate checks.
+    std::function<void(std::int32_t, const Notification&)> notify{};
+
+    void DoTurn(std::int32_t turn);
+    void TurnStartExpireSources(std::int32_t turn);
+    void TurnStartReturnSpies(std::int32_t turn);
+    void CheckNotifications() const;
+    void MoveSpyOffMap(SpyUnit&, std::uint32_t type_hash, std::int32_t return_turn, PlotCoord);
+    SpyUnit* AddReturningSpy(const OffMapSpy&);
+    [[nodiscard]] std::uint32_t GetNumSpiesOffMap() const;
+    [[nodiscard]] const OffMapSpy& GetNthOffMapSpy(std::int32_t index) const;
+    void AddCityWithSources(WorkerCityID, std::int32_t turn, std::int32_t operation_turns,
+                            std::int32_t multiplier, const Economic&);
+    [[nodiscard]] bool IsCityWithSources(WorkerCityID) const;
+    [[nodiscard]] std::int32_t GetSourceTurnsRemaining(const WorkerCityID*, std::int32_t turn) const;
+
+    // Own units and flattened living major rosters respectively, in native order.
+    [[nodiscard]] bool HasEscapingSpy(std::span<const SpyDecisionUnit> own) const;
+    [[nodiscard]] bool IsTrackingSpy(std::span<const SpyDecisionUnit> majors) const;
+    [[nodiscard]] const TurnUnit* GetNextEscapingSpy(std::span<const SpyDecisionUnit> own) const;
+    [[nodiscard]] const TurnUnit* GetNextPursuedSpy(std::span<const SpyDecisionUnit> majors) const;
+};
+
+} // namespace c6
