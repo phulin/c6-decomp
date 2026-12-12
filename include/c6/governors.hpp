@@ -66,10 +66,18 @@ struct AdjustPlayerGovernorPoints {
     bool Remove(Governors&) const;
 };
 
+struct AdjustChangeResourcePowerProvidedGovernor {
+    Int amount = 0;
+    bool Initialize(std::optional<Int> amount_q8);
+    bool Apply(Governors&, Instance&) const;
+    bool Remove(Governors&, Instance&) const;
+};
+
 struct Modifier {
     Int promotion;
     std::variant<AdjustCityYieldModifier, AdjustGovernorIdentityPressure,
-        GovernorAdjustIdentityPerTitle, AdjustIgnoreIdentityPressure> effect;
+        GovernorAdjustIdentityPerTitle, AdjustIgnoreIdentityPressure,
+        AdjustChangeResourcePowerProvidedGovernor> effect;
 };
 
 struct Promotion {
@@ -111,6 +119,10 @@ struct Instance {
     Int neutralized = 0, pressure = 0, per_title = 0, ignore_pressure = 0;
     Int domestic = 0, foreign = 0, domestic_once = 0, foreign_once = 0;
 
+    Int resource_power_change = 0;
+
+    void ChangeResourcePowerProvidedChange(Int delta);
+    [[nodiscard]] Int GetResourcePowerProvidedChange() const;
     [[nodiscard]] bool HasPromotion(Int promotion) const;
     void SetPromotion(Int promotion);
     [[nodiscard]] Int GetNumTitles() const;

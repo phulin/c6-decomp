@@ -1,5 +1,8 @@
 #include "c6/stockpile.hpp"
 
+#include "c6/power.hpp"
+#include "c6/unit_activation.hpp"
+
 #include <algorithm>
 #include <stdexcept>
 #include <utility>
@@ -210,13 +213,14 @@ void PlayerResources::DoTurnActivate(std::span<const ResourceCity> cities, const
 
 // Linux XP2 RVA 0x2b6eee0
 void PlayerResources::PayResourceMaintenanceCosts(std::span<const BuildingResourceCost> costs,
-                                                  const ResourceEffects& effects) {
+                                                  const ResourceEffects& effects, const PowerNetwork* power) {
     for (const auto& row : costs) {
         if (!row.present || row.pillaged || row.maintenance <= 0 || !HasResource(row.resource, Kind::Owned)) continue;
         const Int paid = std::min(row.maintenance, GetResourceAmount(row.resource, Kind::Owned));
         ChangeResourceAmount(row.resource, Kind::Owned, -paid, effects);
         ChangeAccumulatedResourcesPerTurn(row.resource, -paid);
         if (effects.consume_for_building) effects.consume_for_building(row.resource, paid);
+        else if (power) power->climate.ConsumeResource(power->owner, row.resource, paid, 0, power->major);
     }
 }
 

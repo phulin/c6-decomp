@@ -82,6 +82,7 @@ struct PlayerUpkeep {
     quests::PlayerQuests* quests = nullptr;
     PlayerEspionage* espionage = nullptr;
     stats::Stats* stats = nullptr;
+    const PowerNetwork* power = nullptr;
 };
 
 } // namespace c6

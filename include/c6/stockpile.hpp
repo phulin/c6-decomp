@@ -25,6 +25,11 @@ struct ResourceDefinition {
 };
 
 struct LuxuryCity;
+struct PowerCity;
+struct PowerNetwork;
+struct PlotCoord;
+struct ConvertResourceResults;
+struct PowerFuel;
 
 struct ResourceStock {
     std::array<std::int32_t, 3> amounts{};
@@ -121,8 +126,21 @@ public:
     void IncrementAccumulatedResources(std::span<const ResourceCity> cities, const ResourceEffects& effects = {});
     void DoTurnActivate(std::span<const ResourceCity> cities, const ResourceEffects& effects = {});
     // Ordered by city, then by Building_ResourceCost row.
-    void PayResourceMaintenanceCosts(std::span<const BuildingResourceCost> costs, const ResourceEffects& effects = {});
+    void PayResourceMaintenanceCosts(std::span<const BuildingResourceCost> costs,
+        const ResourceEffects& effects = {}, const PowerNetwork* power = nullptr);
+    void DoTurnResourceMaintenance(std::span<const BuildingResourceCost> costs,
+        const ResourceEffects& effects = {}, const PowerNetwork* power = nullptr);
     void DoTurnDeactivate(const ResourceEffects& effects = {});
+
+    // Demand is stored in raw Q8. The change takes whole resource units.
+    [[nodiscard]] std::int32_t GetPowerResourceDemandPerTurn(std::int32_t id) const;
+    void ChangePowerResourceDemandPerTurn(std::int32_t id, std::int32_t delta);
+    [[nodiscard]] bool PreferPowerFuel(PowerFuel first, PowerFuel second) const;
+    [[nodiscard]] ConvertResourceResults ConvertAvailableResourceToPowerCity(
+        const PowerCity& target, const PowerCity& generator, PlotCoord plot,
+        std::int32_t resource, std::int32_t surplus_q8, const PowerNetwork& power,
+        const ResourceEffects& effects = {});
+    void SupplementCityPowerWithResources(const PowerNetwork& power, const ResourceEffects& effects = {});
 
     [[nodiscard]] bool IsBannedResource(std::int32_t type) const noexcept;
     [[nodiscard]] bool IsNoCapResource(std::int32_t type) const noexcept;
@@ -141,6 +159,7 @@ private:
         std::int32_t imported = 0;
         std::int32_t free = 0;
         std::int32_t accumulated_q8 = 0;
+        std::int32_t power_demand_q8 = 0;
     };
     Economic economic_;
     std::vector<std::optional<ResourceConsumption>> consumption_;

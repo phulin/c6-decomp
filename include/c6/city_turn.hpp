@@ -148,6 +148,35 @@ struct PowerContext {
     const PowerRules& rules;
 };
 
+struct FreePowerSource {
+    std::int32_t amount_q8, type, count;
+    PlotCoord plot;
+
+    FreePowerSource(std::int32_t amount_q8, std::int32_t type, std::int32_t count, PlotCoord plot);
+    [[nodiscard]] bool Matches(std::int32_t type, PlotCoord plot) const;
+    bool operator==(const FreePowerSource&) const = default;
+};
+
+struct TemporaryPowerSource {
+    std::int32_t amount_q8, resource;
+    WorkerCityID generator;
+
+    TemporaryPowerSource(std::int32_t amount_q8, std::int32_t resource, WorkerCityID generator);
+    [[nodiscard]] bool Matches(std::int32_t resource, WorkerCityID generator) const;
+    bool operator==(const TemporaryPowerSource&) const = default;
+};
+
+struct GeneratedPowerSource {
+    std::int32_t amount_q8, resource, fuel_q8;
+    WorkerCityID recipient;
+    PlotCoord plot;
+
+    GeneratedPowerSource(std::int32_t amount_q8, std::int32_t resource, std::int32_t fuel_q8,
+        WorkerCityID recipient, PlotCoord plot);
+    [[nodiscard]] bool Matches(std::int32_t resource, WorkerCityID recipient, PlotCoord plot) const;
+    bool operator==(const GeneratedPowerSource&) const = default;
+};
+
 struct RequiredPowerSource {
     std::int32_t amount_q8;
     std::int32_t building;
@@ -166,6 +195,20 @@ struct CityPower {
     std::vector<RequiredPowerSource> sources{};
     bool ever_powered = false;
     std::int32_t free_percent = 0;
+    std::int32_t last_notification_turn = 0;
+    std::vector<FreePowerSource> free_sources{};
+    std::vector<TemporaryPowerSource> temporary_sources{};
+    std::vector<GeneratedPowerSource> generated_sources{};
+
+    void InitializeLists();
+    void ResetTemporaryPower();
+    void ChangeFreePower(std::int32_t delta_q8, std::int32_t type, PlotCoord plot,
+        const PowerContext& context);
+    void ChangeGeneratedPower(std::int32_t delta_q8, std::int32_t resource, std::int32_t fuel_q8,
+        WorkerCityID recipient, PlotCoord plot);
+    void ChangeTemporaryPower(std::int32_t delta_q8, std::int32_t resource, std::int32_t fuel_q8,
+        WorkerCityID generator, PlotCoord plot, const PowerCity& target, const PowerNetwork& network);
+    void CheckNotifications(const PowerCity& target, const PowerNetwork& network);
 
     [[nodiscard]] std::int32_t GetModifiedFreePower() const noexcept;
     [[nodiscard]] std::int32_t GetFreePower() const noexcept;

@@ -40,6 +40,7 @@ cpp_checks!(plot_yield);
 cpp_checks!(city_yield);
 cpp_checks!(district_adjacency);
 cpp_checks!(stockpile);
+cpp_checks!(power);
 cpp_checks!(influence);
 cpp_checks!(skip_turn);
 cpp_checks!(policies);
