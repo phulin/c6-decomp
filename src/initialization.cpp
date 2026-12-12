@@ -798,6 +798,11 @@ bool Initializer::InitializeNewGame() {
         effects.Run(Step::map_init_data);
         map_random.Reset(config.map_seed);
         effects.Run(Step::initialize_map);
+        if (grants && map) {
+            // Map::Instance::Initialize(parameters) sets up the surface before generation.
+            grants->occupants.Initialize(map->GetGridWidth(), map->GetGridHeight());
+            grants->occupants.AddLayer(0, *map);
+        }
         if (visibility) {
             if (!map) throw std::logic_error("visibility requires a map before generation");
             visibility->Initialize(map->GetGridWidth(), map->GetGridHeight(), map->IsWrapX(), map->IsWrapY());

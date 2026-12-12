@@ -164,10 +164,23 @@ struct Occupant {
     bool operator==(const Occupant&) const = default;
 };
 
+Occupant* FindOccupant(std::vector<Occupant>&, Occupant);
+const Occupant* FindOccupant(const std::vector<Occupant>&, Occupant);
+bool RemoveOccupant(std::vector<Occupant>&, Occupant);
+
 struct UnitLayer {
     Id id;
     const Map& map;
     std::map<Hash, std::vector<Occupant>> plots{};
+    Hash allocations = 0;
+
+    [[nodiscard]] Id GetID() const;
+    [[nodiscard]] Hash GetAllocationCount() const;
+    [[nodiscard]] Hash GetWidth() const;
+    [[nodiscard]] Hash GetHeight() const;
+    [[nodiscard]] bool Contains(Occupant, Id x, Id y) const;
+    void Clear(Id x, Id y);
+    void Clear();
 
     [[nodiscard]] const std::vector<Occupant>* Get(Hash index) const;
     [[nodiscard]] const std::vector<Occupant>* Get(PlotCoord) const;
@@ -178,6 +191,27 @@ struct UnitLayer {
 
 struct UnitContainer {
     std::deque<UnitLayer> layers{};
+    Hash width = 0, height = 0;
+    void Initialize(Hash columns, Hash rows);
+    void Uninitialize();
+    void Clear();
+    void DestroyLayers();
+    [[nodiscard]] Id GetLayerIDIndex(Id layer) const;
+    [[nodiscard]] Id GetLayerIndexID(Id index) const;
+    UnitLayer* FindLayer(Id layer);
+    [[nodiscard]] const UnitLayer* FindLayer(Id layer) const;
+    [[nodiscard]] bool IsUnitAt(Occupant, Id x, Id y, Id layer) const;
+    [[nodiscard]] Id GetUnitLayerID(Occupant, Id x, Id y) const;
+    [[nodiscard]] std::span<const Occupant> GetUnits(Id x, Id y, const UnitLayer*) const;
+    [[nodiscard]] std::span<const Occupant> GetUnits(PlotCoord, const UnitLayer*) const;
+    [[nodiscard]] std::span<const Occupant> GetUnits(PlotCoord) const;
+    [[nodiscard]] std::span<const Occupant> GetUnits(Id x, Id y, Id layer) const;
+    [[nodiscard]] Id GetUnitCount(Id x, Id y, Id layer) const;
+    [[nodiscard]] Id GetUnitCount(PlotCoord, Id layer) const;
+    [[nodiscard]] Id GetUnitCount(Id x, Id y) const;
+    [[nodiscard]] Id GetUnitCount(PlotCoord) const;
+    [[nodiscard]] Id GetUnitCountByIndex(Id x, Id y, Id index) const;
+    [[nodiscard]] Id GetUnitCountByIndex(PlotCoord, Id index) const;
     UnitLayer& AddLayer(Id layer, const Map& map);
     [[nodiscard]] std::span<const Occupant> GetUnits(PlotCoord, Id layer) const;
     [[nodiscard]] Id GetLayerCount() const;

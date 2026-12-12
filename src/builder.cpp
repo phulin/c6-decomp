@@ -1,3 +1,4 @@
+#include "c6/visibility.hpp"
 #include "c6/builder.hpp"
 #include "c6/fortify.hpp"
 
@@ -442,11 +443,14 @@ void World::SetImprovementOwner(const Plot& p, Id owner) {
     auto& old = game.plots.at(p.index).improvement_owner;
     if (old == owner) return;
     const auto sight = [&](Id player, Id delta) {
-        if (!visibility) return;
-        visibility(player, p.index, delta);
+        const auto change = [&](Id plot) {
+            if (auto* manager = game.grants.game.visibility) manager->ChangeVisibilityCount(player, plot, delta, -1, true);
+            else if (visibility) visibility(player, plot, delta);
+        };
+        change(p.index);
         for (Id d = 0; d < 6; ++d) {
             if (const auto* q = yields.map.GetAdjacentPlot(p.location, d))
-                visibility(player, q->index, delta);
+                change(q->index);
         }
     };
     if (old != -1) {

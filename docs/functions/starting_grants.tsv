@@ -13,7 +13,7 @@ rva	implementation	test	status	limits
 0x2a4e040	c6::initialization::UnitLayer::Add(Occupant, Hash)	tests/starting_grants.cpp test_layers	implemented	-
 0x2a4e0b0	c6::initialization::UnitLayer::Add(Occupant, PlotCoord)	tests/starting_grants.cpp test_layers	implemented	-
 0x2a4e100	c6::initialization::UnitLayer::Remove	tests/starting_grants.cpp test_layers	implemented	-
-0x2a4e6c0	c6::initialization::UnitContainer::GetUnits	tests/starting_grants.cpp test_layers	implemented	-
+0x2a4e6c0	c6::initialization::UnitContainer::GetUnits(Id, Id, Id)	tests/starting_grants.cpp test_layer_queries	implemented	-
 0x2a4e7f0	c6::initialization::UnitContainer::AddUnit	tests/starting_grants.cpp test_layers	implemented	-
 0x2a4e820	c6::initialization::UnitContainer::RemoveUnit	tests/starting_grants.cpp test_layers	implemented	-
 0x2a76c10	c6::initialization::StartingGrants::SetAllCivicsByPreviousEra	tests/starting_grants.cpp test_previous	implemented	Subscribers supplied.
@@ -45,3 +45,33 @@ rva	implementation	test	status	limits
 0x2c42d70	c6::initialization::StartingGrants::FindAlternateLocation	tests/starting_grants.cpp test_placement	partial	Empty filter only. Resolved visibility, area and closest-water inputs.
 0x2c43240	c6::initialization::StartingGrants::AreUnitsOfSameType	tests/starting_grants.cpp test_placement	implemented	-
 0x2d577c0	c6::initialization::MakeHash	tests/starting_grants.cpp test_lookup	implemented	-
+0x2a4ece0	c6::initialization::FindOccupant	tests/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x2a4ede0	c6::initialization::FindOccupant	tests/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x2a4ed80	c6::initialization::RemoveOccupant	tests/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x2a4ec80	c6::initialization::UnitLayer::GetID	tests/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x2a4ef60	c6::initialization::UnitLayer::GetAllocationCount	tests/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x2a4ef70	c6::initialization::UnitLayer::GetWidth	tests/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x2a4ef80	c6::initialization::UnitLayer::GetHeight	tests/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x2a4e170	c6::initialization::UnitLayer::Contains	tests/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x2a4e1a0	c6::initialization::UnitLayer::Clear	tests/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x2a4ddc0	c6::initialization::UnitLayer::Clear	tests/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x2a4e270	c6::initialization::UnitContainer::DestroyLayers	tests/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x2a4e480	c6::initialization::UnitContainer::Initialize	tests/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x2a4e520	c6::initialization::UnitContainer::Uninitialize	tests/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x2a4eb90	c6::initialization::UnitContainer::Clear	tests/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x2a4e540	c6::initialization::UnitContainer::GetLayerIDIndex	tests/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x2a4e5b0	c6::initialization::UnitContainer::GetLayerIndexID	tests/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x2a4e600	c6::initialization::UnitContainer::FindLayer	tests/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x2a4e660	c6::initialization::UnitContainer::FindLayer	tests/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x2a4e8f0	c6::initialization::UnitContainer::IsUnitAt	tests/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x2a4e990	c6::initialization::UnitContainer::GetUnitLayerID(Occupant, Id, Id)	tests/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x2a4e740	c6::initialization::UnitContainer::GetUnits(Id, Id, const UnitLayer*)	tests/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x21ac9c0	c6::initialization::UnitContainer::GetUnits(PlotCoord, const UnitLayer*)	tests/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x2a4e7d0	c6::initialization::UnitContainer::GetUnits(PlotCoord)	tests/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x213d060	c6::initialization::UnitContainer::GetUnits(PlotCoord, Id)	tests/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x2a4ea30	c6::initialization::UnitContainer::GetUnitCount(Id, Id, Id)	tests/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x27b5c20	c6::initialization::UnitContainer::GetUnitCount(PlotCoord, Id)	tests/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x2a4ea70	c6::initialization::UnitContainer::GetUnitCount(Id, Id)	tests/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x2167940	c6::initialization::UnitContainer::GetUnitCount(PlotCoord)	tests/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x2a4eab0	c6::initialization::UnitContainer::GetUnitCountByIndex(Id, Id, Id)	tests/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x27b5c30	c6::initialization::UnitContainer::GetUnitCountByIndex(PlotCoord, Id)	tests/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.

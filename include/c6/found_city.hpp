@@ -134,6 +134,8 @@ struct World {
     // Plot index in the last argument. -1 when no plot is involved.
     std::function<void(Step, Record*, StartingUnit*, Id)> dispatch{};
     std::function<PromoteUnit*(Id owner)> find_promotion{};
+    // Report location identifies the prior city or district in the map.
+    std::function<void(Hash event, initialization::Occupant, PlotCoord)> removal_report{};
 
     [[nodiscard]] Id GetStartingCapitalPopulation() const;
     [[nodiscard]] Id GetStartingOtherPopulation() const;

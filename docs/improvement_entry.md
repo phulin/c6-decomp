@@ -48,3 +48,9 @@ list in `c6-re/artifacts/linux-unit-activation-managers`, the pinned instruction
 and relocations. The [entry](../tests/improvement_entry.cpp), [turn](../tests/turn.cpp)
 and [discovery](../tests/discovery.cpp) tests use synthetic state. No engine
 run or recorded end-state comparison covers these paths.
+
+When the entry rules are bound, founding and annexation activate the
+improvement with the plot owner and a null unit. Ownership updates the
+yield record before the reward lookup. Unit and improvement sight can
+overlap territory sight in the same visibility manager. Losing the last
+source preserves discovery.

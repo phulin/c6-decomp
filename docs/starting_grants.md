@@ -102,3 +102,19 @@ and the general diplomatic point history remain incomplete. A missing minor
 bonus unit after replacement raises because XP2 proceeds into placement
 without a null check. Existing manager limitations apply, including civic
 boost reporting. RNG consumed by subscribers depends on the supplied effects.
+
+## Map unit layers
+
+Map initialization at `0x2a47c4b` initializes the unit container with
+the grid dimensions and adds layer zero before generation. The container
+checks only its first layer for allocations and matching dimensions when
+deciding whether to keep existing layers. A single-cell clear erases the
+cell but leaves its allocation count unchanged. Removing its last unit
+decrements the count and a full layer clear resets it.
+
+Default counts use the first allocated layer. Default unit lists resolve
+layer ID zero. The tests create layer 8 first to distinguish these paths.
+A layer ID of −1 searches across layers for membership, while an explicit
+count for that ID returns zero. The Linux XP2 Map::UnitContainer and
+Map::UnitLayer symbols and instructions at `0x2a4ddc0` through `0x2a4ef80`
+supply the layer behavior.

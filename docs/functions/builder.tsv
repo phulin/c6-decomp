@@ -23,7 +23,7 @@ rva	implementation	test	status	limits
 0x2b708c0	c6::builder::World::HandleResourceChangeOnTile	tests/builder.cpp resources	implemented	Requires the same consumption rows as the stockpile.
 0x2b70ac0	c6::builder::World::OnImprovementDestroyed	tests/builder.cpp resources	implemented	-
 0x2b82640	c6::builder::World::GetNumImprovementsOfType	tests/builder.cpp mine_capture	implemented	-
-0x2bc9260	c6::builder::World::SetImprovementOwner	tests/builder.cpp placement	implemented	Visibility subscriber supplied. Reports omitted.
+0x2bc9260	c6::builder::World::SetImprovementOwner	tests/builder.cpp placement, tests/improvement_entry.cpp live_sight	implemented	Live visibility or supplied subscriber. Reports omitted.
 0x2bca4a0	c6::builder::World::IsAdjacentNotOwnedByPlayer	tests/builder.cpp adjacency	implemented	-
 0x2bca5a0	c6::builder::World::GetCountImprovementsAdjacent	tests/builder.cpp adjacency	implemented	-
 0x2c28ae0	c6::builder::ChangeBuildCharges	tests/builder.cpp charges	implemented	-

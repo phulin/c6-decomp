@@ -1,3 +1,4 @@
+#include "c6/visibility.hpp"
 #include "c6/improvement_entry.hpp"
 #include "c6/stats.hpp"
 #include "construction_fixture.hpp"
@@ -243,6 +244,73 @@ void owner_and_placement() {
           "zero gold skips faith and healing, placement applies neighboring damage");
 }
 
+void live_sight() {
+    Fixture f;
+    f.game.allocation = f.game.lists.ever_alive = f.game.lists.alive;
+    visibility::Manager vis{f.game};
+    f.game.visibility = &vis;
+    vis.Initialize(16, 12, true, false);
+    unit_sight::Manager vision{f.grants, f.yields, vis};
+    f.grants.unit_sight = &vision;
+    const auto& view = vis.GetVisibility(0);
+    const auto center = f.p->index;
+    const auto covered = [&](Id count) {
+        check(view.GetVisibilityCount(center) == count, "center visibility");
+        for (Id d = 0; d < 6; ++d)
+            check(view.GetVisibilityCount(f.neighbor(d)->index) == count, "neighbor visibility");
+    };
+    f.unit->sight = 1;
+    check(f.grants.Set(*f.unit, f.p->location, false) && f.unit->GetSightPlots().size() == 7, "add sight");
+    covered(1);
+    std::vector<Hash> reports;
+    f.cities.removal_report = [&](Hash event, init::Occupant key, PlotCoord previous) {
+        check(key == init::Occupant{0, f.unit->id} && previous == f.p->location &&
+              !f.unit->operations.location.IsValid() && f.unit->GetSightPlots().empty() &&
+              f.grants.layer_zero_counts.at(center) == 0, "reports follow removal");
+        covered(0);
+        reports.push_back(event);
+    };
+    auto& prior = f.cities.plots.at(center);
+    prior.city = true;
+    prior.district = 1;
+    f.cities.Remove(*f.unit);
+    f.cities.Remove(*f.unit);
+    check(reports == std::vector<Hash>{0xd8adfd71, 0x8ee31e6f}, "city precedes district, remove once");
+    prior.city = false;
+    check(f.grants.Set(*f.unit, f.p->location, false), "replace");
+    f.cities.Remove(*f.unit);
+    check(reports == std::vector<Hash>{0xd8adfd71, 0x8ee31e6f, 0xd8adfd71, 0x4ce3627a}, "district removal");
+    f.cities.owner_signal = [&](auto, auto, auto) { covered(prior.owner == 0 ? 0 : 1); };
+    f.cities.SetOwner(*f.p, 0, 42);
+    covered(1);
+    f.builder.SetImprovementOwner(*f.p, 0);
+    covered(2);
+    f.cities.SetOwner(*f.p, -1, init::none);
+    covered(1);
+    f.builder.SetImprovementOwner(*f.p, -1);
+    covered(0);
+    check(view.IsRevealed(center) && f.plot.owner == -1 && f.plot.city_id == init::none, "persistent discovery");
+}
+
+void annex() {
+    Fixture f;
+    std::vector<WorkerPlot> plots{{f.city.identity.location}};
+    std::array<WorkerYield, 1> yields{{{0}}};
+    f.cities.workers = [&](auto& city) {
+        WorkerInputs inputs{city.key, plots, yields};
+        inputs.food_surplus_q8 = [] { return 0; };
+        inputs.get_yield = [](Id, Id, Id) { return 1; };
+        return inputs;
+    };
+    f.place(f.p, 1, 0);
+    f.plot.owner = -1;
+    f.builder.definitions[1].camp = true;
+    f.builder.definitions[1].dispersal_gold = 10;
+    f.cities.AnnexPlot(f.city, f.p->location);
+    check(f.plot.owner == 0 && f.plot.city_id == 42 && f.plot.improvement == -1 &&
+          f.player.treasury.GetGoldBalance() == 2560, "annexation activates improvement for new owner");
+}
+
 } // namespace
 
 int main() {
@@ -251,6 +319,8 @@ int main() {
         movement_damage();
         activation();
         owner_and_placement();
+        live_sight();
+        annex();
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';
         return 1;

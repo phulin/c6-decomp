@@ -461,6 +461,33 @@ uint32_t Placement::GetVisibleOpposingUnits(int32_t player, Occupants list,
     return static_cast<uint32_t>(result.size());
 }
 
+// Linux XP2 RVA 0x2be16c0
+bool Placement::HasEnemyUnit(int32_t player, Occupants list) const {
+    if (player == -1 || !players.at(player).player) return false;
+    // XP2 restarts the inner scan at begin on each pass (0x2be1719).
+    for (std::size_t pass = 0; pass < list.size(); ++pass)
+        for (const auto* other : list)
+            if (IsAtWarWith(player, other->owner)) return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x2be1410
+bool Placement::HasRivalUnit(const Formation& group, Occupants list) const {
+    std::vector<const Unit*> members;
+    if (!group.GetUnits(units, members)) return false;
+    for (const auto* member : members)
+        for (const auto* other : list)
+            if (AreRivalUnits(*member, *other)) return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x2c43690
+bool Placement::HasVisibleEnemyUnit(const Formation* group, Occupants list) const {
+    std::vector<const Unit*> opposing;
+    return group && GetVisibleOpposingUnits(owner, list, opposing) &&
+        (HasEnemyUnit(owner, opposing) || HasRivalUnit(*group, opposing));
+}
+
 // Linux XP2 RVA 0x2be1780
 bool Placement::HasEnemyUnit(int32_t player, Occupants list, bool* obstructs) const {
     if (obstructs) {

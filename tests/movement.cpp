@@ -242,14 +242,20 @@ void CheckVisibility() {
     Check(r.GetVisibleOpposingUnits(0, b.list, out) == 3 && out.front() == &u && out.back() == &u,
           "opposing list preserves order and aliases independently of team visibility");
     bool blocks = true;
+    Check(!r.HasEnemyUnit(-1, out) && !r.HasEnemyUnit(0, out) && !r.HasRivalUnit(b.group, out) &&
+          !r.HasVisibleEnemyUnit(nullptr, b.list) && !r.HasVisibleEnemyUnit(&b.group, {}),
+          "no hostile units before the first rivalry");
     Check(!r.HasVisibleEnemyUnit(nullptr, b.list, &blocks) && blocks &&
           !r.HasVisibleEnemyUnit(&b.group, {}, &blocks) && blocks, "empty lookup preserves output");
     Check(!r.HasEnemyUnit(0, out, &blocks) && !blocks, "peaceful list resets obstruction");
     u.religious_strength = b.actor.religious_strength = 1;
     u.religion = 4;
+    Check(r.HasRivalUnit(b.group, out) && r.HasVisibleEnemyUnit(&b.group, b.list),
+          "visible religious rival without obstruction query");
     Check(r.HasRivalUnit(b.group, out, &blocks) && blocks &&
           r.HasVisibleEnemyUnit(&b.group, b.list, nullptr), "rival obstructs");
     r.relations.war_types[0] = 1;
+    Check(r.HasEnemyUnit(0, out) && r.HasVisibleEnemyUnit(&b.group, b.list), "visible civilian enemy");
     Check(r.HasVisibleEnemyUnit(&b.group, b.list, &blocks) && !blocks,
           "war with a civilian suppresses religious fallback");
     b.rival.bombard_combat = 1;

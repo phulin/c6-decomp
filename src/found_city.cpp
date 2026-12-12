@@ -1,3 +1,5 @@
+#include "c6/improvement_entry.hpp"
+#include "c6/visibility.hpp"
 #include "c6/found_city.hpp"
 #include "c6/unit_lifetime.hpp"
 
@@ -281,15 +283,24 @@ void World::SetOwner(const Map::Plot& p, Id player, Hash city) {
     const Id before = tile.owner;
     if (before == player && (player == -1 || (old && old->id == city))) return;
     const auto sight = [&](Id owner, Id delta) {
-        if (!visibility || owner == -1) return;
-        visibility(owner, p.index, delta);
+        if (owner == -1) return;
+        const auto change = [&](Id plot) {
+            if (auto* manager = grants.game.visibility) manager->ChangeVisibilityCount(owner, plot, delta, -1, true);
+            else if (visibility) visibility(owner, plot, delta);
+        };
+        change(p.index);
         for (Id direction = 0; direction < 6; ++direction) {
             if (const auto* neighbor = Geometry().GetAdjacentPlot(p.location, direction))
-                visibility(owner, neighbor->index, delta);
+                change(neighbor->index);
         }
     };
     if (before != player) sight(before, -1);
     tile.owner = player;
+    if (grants.entry) {
+        auto& live = grants.entry->build.yields.plots.at(p.index);
+        live.owner = static_cast<std::int8_t>(player);
+        live.city_id = player == -1 ? initialization::none : city;
+    }
     if (player == -1) {
         tile.purchased.reset();
         tile.working.reset();
@@ -354,8 +365,7 @@ void Plot::SetWorkingCity(Id, Hash city) {
     else working = WorkerCityID{owner, city};
 }
 
-// Partial. Ownership, improvements and counters use live state. Expulsion,
-// improvement activation, plot subscribers and visibility are external.
+// Partial. Expulsion and plot subscribers remain external.
 // Linux XP2 RVA 0x28805e0
 void World::AnnexPlot(Record& city, PlotCoord location) {
     const auto* p = Geometry().GetPlot(location);
@@ -366,7 +376,10 @@ void World::AnnexPlot(Record& city, PlotCoord location) {
     SetWorkingCity(location, city.key.owner, city.key.id);
     if (tile.improvement != -1 && tile.improvement_owner != tile.owner) {
         if (capturable_improvements.contains(tile.improvement)) {
-            tile.improvement_owner = tile.owner;
+            if (grants.entry) grants.entry->build.SetImprovementOwner(*p, tile.owner);
+            else tile.improvement_owner = tile.owner;
+        } else if (grants.entry) {
+            grants.entry->build.SetImprovementType(p, -1, -1, -1, false);
         } else {
             tile.improvement = tile.improvement_owner = -1;
         }
@@ -374,7 +387,8 @@ void World::AnnexPlot(Record& city, PlotCoord location) {
     if (grants.layer_zero_counts.contains(p->index) && grants.layer_zero_counts.at(p->index)) {
         Signal(Step::expel, &city, nullptr, p->index);
     }
-    Signal(Step::activate_improvement, &city, nullptr, p->index);
+    if (grants.entry) grants.entry->UnitActivateImprovement(nullptr, p);
+    else Signal(Step::activate_improvement, &city, nullptr, p->index);
     city.turn.culture.next_plot = -1;
     city.turn.culture.plots_acquired = add(city.turn.culture.plots_acquired, 1);
     city.citizens.ReallocateCitizens(city.city, Workers(city));
@@ -549,7 +563,8 @@ bool World::Set(Record& city, Id x, Id y, bool transfer) {
         DoFoundCity(city);
         city.citizens.DoFoundCity(city.city, Workers(city));
     }
-    Signal(Step::activate_improvement, &city, nullptr, center);
+    if (grants.entry) grants.entry->UnitActivateImprovement(nullptr, Geometry().GetPlot(center));
+    else Signal(Step::activate_improvement, &city, nullptr, center);
     Signal(Step::district_costs, &city);
     if (grants.game.effects.AIActive()) Signal(Step::city_ai, &city);
     if (!loading && !transfer) Signal(Step::starting_buildings, &city, nullptr, center);
@@ -616,20 +631,27 @@ Record* World::Create(Id owner, const Parameters& params, PlotCoord location, bo
     return city;
 }
 
-// Partial. Sight changes run through the supplied subscriber. Unit and city
-// removal reports are omitted. The formation retains its location.
+// Placement removes the unit's sight while its old location is still valid.
+// The formation retains its location.
 // Linux XP2 RVA 0x2c42bb0
 void World::Remove(StartingUnit& unit) {
     const auto location = unit.operations.location;
     if (!location.IsValid() || !grants.game.map) return;
     const initialization::Occupant key{unit.owner, unit.id};
-    const auto surface = grants.occupants.GetUnits(location, 0);
-    const bool present = std::ranges::find(surface, key) != surface.end();
+    const bool present = grants.occupants.IsUnitAt(key, location.x, location.y, 0);
     if (grants.occupants.RemoveUnit(key, location, -1) == -1) return;
     const auto index = Geometry().GetPlotIndex(location);
     if (present) --grants.layer_zero_counts[index];
-    Signal(Step::remove_sight, nullptr, &unit, index);
+    if (grants.unit_sight) grants.unit_sight->UpdateMap(unit, location, false);
+    else Signal(Step::remove_sight, nullptr, &unit, index);
     unit.operations.SetLocation(initialization::invalid);
+    if (!removal_report) return;
+    removal_report(0xd8adfd71, key, location);
+    const auto* previous = Geometry().GetPlot(location);
+    if (!previous) return;
+    const auto& tile = plots.at(previous->index);
+    if (tile.city) removal_report(0x8ee31e6f, key, location);
+    else if (tile.district != -1) removal_report(0x4ce3627a, key, location);
 }
 
 // Partial. Update the surviving members and dispatch the split signal.

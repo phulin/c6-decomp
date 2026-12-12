@@ -80,6 +80,11 @@ retains its roster and formation entries. Later disposal through
 the processing boundary after releasing the operation manager and any
 formation references.
 
+`World::Remove` drops occupancy before withdrawing the cached sight
+footprint. It then invalidates the unit location and emits the unit
+removal report. A city on the old tile gets the city report, otherwise
+a district gets the district report. Repeated removal has no effect.
+
 ## Plot ownership
 
 Founding and [gold purchases](purchase.md) share the city's owning and
@@ -93,9 +98,10 @@ base pass before district-specific effects.
 
 A player change removes sight from the plot and six neighbors in direction
 order before the ownership report and signal. The new owner gains sight
-afterward. A same-player city change leaves sight alone. Supply the
-visibility manager through `visibility` and populate the starting grant
-roster for valid players. The ordered yield collection appends a new
+afterward. A same-player city change leaves sight alone. Bind the manager
+through `grants.game.visibility` for both territory and improvement sight.
+The `visibility` callback remains available without a manager. The grant
+roster provides player validity. The ordered yield collection appends a new
 effect and signals addition before removing the old effect. Object
 construction, modifier evaluation and destruction listeners are external.
 Ownership sets the working city separately after this replacement.

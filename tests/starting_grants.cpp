@@ -428,6 +428,64 @@ void test_layers() {
     expect(container.RemoveUnit(b, center, 8) == 8, "targeted removal");
 }
 
+void test_layer_queries() {
+    Fixture f;
+    auto& grid = f.grants.occupants;
+    const auto& read = grid;
+    const Occupant a{0, first}, b{1, first};
+    std::vector<Occupant> ids{b, a, b};
+    const auto& view = ids;
+    expect(FindOccupant(ids, b) == ids.data() && FindOccupant(view, a) == ids.data() + 1 &&
+           RemoveOccupant(ids, b) && ids == std::vector<Occupant>{a, b} &&
+           !RemoveOccupant(ids, {1, second}), "component lookup and first match erase");
+    const Hash width = f.map.GetGridWidth(), height = f.map.GetGridHeight();
+    grid.Initialize(width, height);
+    expect(grid.GetUnitCount(center) == 0 && !grid.FindLayer(0), "empty container");
+    auto& layer = grid.AddLayer(8, f.map);
+    grid.AddUnit(a, center, 0, f.map);
+    grid.Initialize(width, height);
+    const auto [x, y] = center;
+    expect(layer.GetID() == 8 && layer.GetWidth() == width && layer.GetHeight() == height &&
+           !layer.GetAllocationCount() && grid.GetLayerCount() == 2 && grid.FindLayer(8) == &layer &&
+           read.FindLayer(8) == &layer && !read.FindLayer(7), "reuse based on first layer only");
+    expect(grid.GetLayerIDIndex(0) == 1 && grid.GetLayerIDIndex(7) == -1 &&
+           grid.GetLayerIndexID(0) == 8 && grid.GetLayerIndexID(-1) == -1 && grid.GetLayerIndexID(2) == -1,
+           "layer IDs and insertion indices");
+    expect(grid.GetUnits(center).size() == 1 && grid.GetUnitCount(center) == 0 &&
+           grid.GetUnits(x, y, 0).size() == 1 && grid.GetUnits(center, 0).front() == a,
+           "implicit units select layer zero, implicit count selects the first grid");
+    grid.AddUnit(b, center, 8, f.map);
+    grid.AddUnit(a, center, 8, f.map);
+    expect(layer.Contains(a, x, y) && !layer.Contains(a, -1, 0) && layer.GetAllocationCount() == 1 &&
+           grid.IsUnitAt(b, x, y, -1) && !grid.IsUnitAt(b, x, y, 0) && !grid.IsUnitAt(b, x, y, 3) &&
+           grid.GetUnitLayerID(a, x, y) == 8 && grid.GetUnitLayerID(a, 0, 0) == -1,
+           "one allocation per plot, first containing layer wins");
+    expect(grid.GetUnits(x, y, &layer).size() == 2 && grid.GetUnits(center, &layer).front() == b &&
+           grid.GetUnits(x, y, nullptr).empty() && grid.GetUnitCount(x, y) == 2 &&
+           grid.GetUnitCount(x, y, 0) == 1 && grid.GetUnitCount(center, 8) == 2 &&
+           !grid.GetUnitCount(center, -1) && grid.GetUnitCountByIndex(center, 1) == 1 &&
+           grid.GetUnitCountByIndex(x, y, 0) == 2 && !grid.GetUnitCountByIndex(x, y, 2),
+           "counts, resolved grids and missing layers");
+    layer.Clear(x, y);
+    expect(!layer.Get(center) && layer.GetAllocationCount() == 1, "single-cell clear retains counter");
+    layer.Clear();
+    expect(layer.GetAllocationCount() == 0, "whole grid clear resets counter");
+    grid.Clear();
+    expect(grid.GetLayerCount() == 2 && grid.GetUnits(center).empty(), "clear retains layers");
+    grid.AddUnit(b, center, 8, f.map);
+    grid.Initialize(width, height);
+    expect(!grid.GetLayerCount(), "live first grid forces recreation");
+    grid.AddLayer(0, f.map);
+    grid.Initialize(width + 1, height);
+    expect(!grid.GetLayerCount() && grid.width == width + 1u, "dimension change");
+    grid.AddLayer(0, f.map);
+    grid.DestroyLayers();
+    expect(grid.layers.empty(), "destroy layers");
+    grid.AddLayer(0, f.map);
+    grid.Uninitialize();
+    expect(grid.layers.empty(), "uninitialize layers");
+}
+
 void test_placement() {
     Fixture f;
     auto& g = f.grants;
@@ -551,6 +609,7 @@ int main() {
         test_lookup();
         test_unit_creation();
         test_layers();
+        test_layer_queries();
         test_placement();
         test_water_search();
         test_names();

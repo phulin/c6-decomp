@@ -554,6 +554,9 @@ struct Placement {
     [[nodiscard]] std::uint32_t GetFriendlyUnitsOfTypeCount(Occupants, bool) const;
     [[nodiscard]] std::uint32_t GetVisibleOpposingUnits(std::int32_t player, Occupants,
         std::vector<const Unit*>& result) const;
+    [[nodiscard]] bool HasEnemyUnit(std::int32_t player, Occupants) const;
+    [[nodiscard]] bool HasRivalUnit(const Formation&, Occupants) const;
+    [[nodiscard]] bool HasVisibleEnemyUnit(const Formation*, Occupants) const;
     [[nodiscard]] bool HasEnemyUnit(std::int32_t player, Occupants, bool* obstructs) const;
     [[nodiscard]] bool HasRivalUnit(const Formation&, Occupants, bool* obstructs) const;
     [[nodiscard]] bool HasVisibleEnemyUnit(const Formation*, Occupants, bool* obstructs) const;

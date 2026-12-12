@@ -8,7 +8,7 @@ rva	implementation	test	status	limits
 0x287fff0	c6::found_city::World::GetNumStartingPlots	tests/found_city.cpp test_rules	implemented	Civilization level and modifier values supplied.
 0x28800d0	c6::found_city::World::AcquirePlots	tests/found_city.cpp test_territory	implemented	Uses supplied ordered buyable plot candidates.
 0x28801d0	c6::found_city::World::OnPlayerGaveInfluenceToken	tests/found_city.cpp test_territory	implemented	Resolved influence totals and civilization capability.
-0x28805e0	c6::found_city::World::AnnexPlot	tests/found_city.cpp test_territory	partial	Improvement builders, expulsion, visibility and plot signal effects incomplete.
+0x28805e0	c6::found_city::World::AnnexPlot	tests/found_city.cpp test_territory, tests/improvement_entry.cpp annex	partial	Live improvement ownership, activation and sight. Expulsion and plot listeners supplied.
 0x28826f0	c6::found_city::World::AcquireRingPlot	tests/found_city.cpp test_territory	implemented	-
 0x2894390	c6::found_city::World::Initialize	tests/found_city.cpp test_rules	partial	Fresh records only. Omits AI, cached yields and many component resets.
 0x2894da0	c6::found_city::World::SetAsCapital	tests/found_city.cpp test_placement	implemented	Signal subscriber supplied. Reporting omitted.
@@ -41,12 +41,12 @@ rva	implementation	test	status	limits
 0x2ba5310	c6::found_city::World::Destroy	tests/unit_lifetime.cpp test_promotions, tests/found_city.cpp test_second	implemented	Caller supplies destruction timing and promotion lookup.
 0x2ba54b0	c6::found_city::World::DelayedDestroy	tests/found_city.cpp test_removal, tests/unit_lifetime.cpp test_promotions	implemented	Retains the roster until disposal.
 0x2bc8390	c6::found_city::Plot::SetDomainValid	tests/found_city.cpp test_plot_domains	implemented	-
-0x2bc8db0	c6::found_city::World::SetOwner	tests/found_city.cpp test_ownership	partial	Grant roster supplies player validity. Visibility, reporting and signal subscribers external. Sparse allocation omitted.
+0x2bc8db0	c6::found_city::World::SetOwner	tests/found_city.cpp test_ownership, tests/improvement_entry.cpp live_sight	partial	Grant roster supplies player validity. Live visibility. Report and signal listeners supplied. Sparse allocation omitted.
 0x2bc9710	c6::found_city::World::IsCoastalLand	tests/found_city.cpp test_plot_domains	implemented	Supplied landmass sizes. Stock ocean minimum ten.
 0x2bd5680	c6::found_city::World::EnumerateCityMinimumDistancePlots	tests/found_city.cpp test_location	implemented	Directly tested. Placement visitor produces reports only.
 0x2bd57d0	c6::found_city::World::FindCityWithinMinimumDistanceToCity	tests/found_city.cpp test_location	implemented	-
 0x2bf1580	c6::found_city::World::CanSetOriginalCapital	tests/found_city.cpp test_rules	implemented	-
-0x2c42bb0	c6::found_city::World::Remove	tests/found_city.cpp test_removal	partial	Sight subscriber supplied. Omitted unit, city and district removal reports.
+0x2c42bb0	c6::found_city::World::Remove	tests/found_city.cpp test_removal, tests/improvement_entry.cpp live_sight	implemented	Subscriber receives event ID, unit and prior location. No wire serialization.
 0x2d9e170	c6::found_city::FoundCity::FoundCity	tests/found_city.cpp test_preview	implemented	-
 0x2d9e1a0	c6::found_city::FoundCity::CanStart	tests/found_city.cpp test_preview, test_opening	implemented	FoundCity and feature definition flags supplied. Optional preview result.
 0x2d9e2b0	c6::found_city::FoundCity::Start	tests/found_city.cpp test_second, test_opening	partial	Opening roster. Terrain and city creation partial. Observer, visibility and consumption reports omitted.

@@ -305,6 +305,185 @@ bool StartingGrants::GetInvalidTerrain(const movement::Unit& unit, Id terrain) {
            unit.invalid_terrain[terrain];
 }
 
+// Linux XP2 RVA 0x2a4ece0
+Occupant* FindOccupant(std::vector<Occupant>& units, Occupant unit) {
+    const auto it = std::ranges::find(units, unit);
+    return it == units.end() ? nullptr : &*it;
+}
+
+// Linux XP2 RVA 0x2a4ede0
+const Occupant* FindOccupant(const std::vector<Occupant>& units, Occupant unit) {
+    const auto it = std::ranges::find(units, unit);
+    return it == units.end() ? nullptr : &*it;
+}
+
+// Linux XP2 RVA 0x2a4ed80
+bool RemoveOccupant(std::vector<Occupant>& units, Occupant unit) {
+    const auto it = std::ranges::find(units, unit);
+    if (it == units.end()) return false;
+    units.erase(it);
+    return true;
+}
+
+// Linux XP2 RVA 0x2a4ec80
+Id UnitLayer::GetID() const {
+    return id;
+}
+
+// Linux XP2 RVA 0x2a4ef60
+Hash UnitLayer::GetAllocationCount() const {
+    return allocations;
+}
+
+// Linux XP2 RVA 0x2a4ef70
+Hash UnitLayer::GetWidth() const {
+    return map.GetGridWidth();
+}
+
+// Linux XP2 RVA 0x2a4ef80
+Hash UnitLayer::GetHeight() const {
+    return map.GetGridHeight();
+}
+
+// Linux XP2 RVA 0x2a4e170
+bool UnitLayer::Contains(Occupant unit, Id x, Id y) const {
+    const auto* list = Get({x, y});
+    return list && FindOccupant(*list, unit);
+}
+
+// Linux XP2 RVA 0x2a4e1a0
+void UnitLayer::Clear(Id x, Id y) {
+    // This overload leaves the allocation counter unchanged.
+    plots.erase(map.GetPlotIndex(x, y));
+}
+
+// Linux XP2 RVA 0x2a4ddc0
+void UnitLayer::Clear() {
+    plots.clear();
+    allocations = 0;
+}
+
+// Linux XP2 RVA 0x2a4e270
+void UnitContainer::DestroyLayers() {
+    layers.clear();
+}
+
+// Linux XP2 RVA 0x2a4e480
+void UnitContainer::Initialize(Hash columns, Hash rows) {
+    if (!layers.empty()) {
+        const auto& first = layers.front();
+        if (first.GetAllocationCount() || first.GetWidth() != columns || first.GetHeight() != rows)
+            DestroyLayers();
+    }
+    width = columns;
+    height = rows;
+}
+
+// Linux XP2 RVA 0x2a4e520
+void UnitContainer::Uninitialize() {
+    DestroyLayers();
+}
+
+// Linux XP2 RVA 0x2a4eb90
+void UnitContainer::Clear() {
+    for (auto& layer : layers) layer.Clear();
+}
+
+// Linux XP2 RVA 0x2a4e540
+Id UnitContainer::GetLayerIDIndex(Id layer) const {
+    for (Id i = 0; i < std::ssize(layers); ++i)
+        if (layers[i].id == layer) return i;
+    return -1;
+}
+
+// Linux XP2 RVA 0x2a4e5b0
+Id UnitContainer::GetLayerIndexID(Id index) const {
+    return index >= 0 && index < std::ssize(layers) ? layers[index].GetID() : -1;
+}
+
+// Linux XP2 RVA 0x2a4e600
+UnitLayer* UnitContainer::FindLayer(Id layer) {
+    const auto it = std::ranges::find(layers, layer, &UnitLayer::id);
+    return it == layers.end() ? nullptr : &*it;
+}
+
+// Linux XP2 RVA 0x2a4e660
+const UnitLayer* UnitContainer::FindLayer(Id layer) const {
+    const auto it = std::ranges::find(layers, layer, &UnitLayer::id);
+    return it == layers.end() ? nullptr : &*it;
+}
+
+// Linux XP2 RVA 0x2a4e8f0
+bool UnitContainer::IsUnitAt(Occupant unit, Id x, Id y, Id layer) const {
+    if (layer != -1) {
+        const auto* grid = FindLayer(layer);
+        return grid && grid->Contains(unit, x, y);
+    }
+    for (const auto& grid : layers)
+        if (grid.Contains(unit, x, y)) return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x2a4e990
+Id UnitContainer::GetUnitLayerID(Occupant unit, Id x, Id y) const {
+    for (Id i = 0; i < std::ssize(layers); ++i)
+        if (layers[i].Contains(unit, x, y)) return GetLayerIndexID(i);
+    return -1;
+}
+
+// Linux XP2 RVA 0x2a4e740
+std::span<const Occupant> UnitContainer::GetUnits(Id x, Id y, const UnitLayer* layer) const {
+    if (layer)
+        if (const auto* list = layer->Get({x, y})) return *list;
+    return {};
+}
+
+// Linux XP2 RVA 0x21ac9c0
+std::span<const Occupant> UnitContainer::GetUnits(PlotCoord location, const UnitLayer* layer) const {
+    return GetUnits(location.x, location.y, layer);
+}
+
+// Linux XP2 RVA 0x2a4e7d0
+std::span<const Occupant> UnitContainer::GetUnits(PlotCoord location) const {
+    return GetUnits(location.x, location.y, 0);
+}
+
+// Linux XP2 RVA 0x213d060
+std::span<const Occupant> UnitContainer::GetUnits(PlotCoord location, Id layer) const {
+    return GetUnits(location.x, location.y, layer);
+}
+
+// Linux XP2 RVA 0x2a4ea30
+Id UnitContainer::GetUnitCount(Id x, Id y, Id layer) const {
+    return static_cast<Id>(GetUnits(x, y, FindLayer(layer)).size());
+}
+
+// Linux XP2 RVA 0x27b5c20
+Id UnitContainer::GetUnitCount(PlotCoord location, Id layer) const {
+    return GetUnitCount(location.x, location.y, layer);
+}
+
+// Linux XP2 RVA 0x2a4ea70
+Id UnitContainer::GetUnitCount(Id x, Id y) const {
+    // The count overload uses the first allocated layer even if its ID is nonzero.
+    return layers.empty() ? 0 : static_cast<Id>(GetUnits(x, y, &layers.front()).size());
+}
+
+// Linux XP2 RVA 0x2167940
+Id UnitContainer::GetUnitCount(PlotCoord location) const {
+    return GetUnitCount(location.x, location.y);
+}
+
+// Linux XP2 RVA 0x2a4eab0
+Id UnitContainer::GetUnitCountByIndex(Id x, Id y, Id index) const {
+    return static_cast<Id>(GetUnitsByIndex(x, y, index).size());
+}
+
+// Linux XP2 RVA 0x27b5c30
+Id UnitContainer::GetUnitCountByIndex(PlotCoord location, Id index) const {
+    return GetUnitCountByIndex(location.x, location.y, index);
+}
+
 // Linux XP2 RVA 0x2a4e010
 const std::vector<Occupant>* UnitLayer::Get(Hash index) const {
     if (!map.IsPlot(index)) return nullptr;
@@ -320,8 +499,9 @@ const std::vector<Occupant>* UnitLayer::Get(PlotCoord location) const {
 // Linux XP2 RVA 0x2a4e040
 bool UnitLayer::Add(Occupant unit, Hash index) {
     if (!map.IsPlot(index)) return false;
-    auto& list = plots[index];
-    if (std::ranges::find(list, unit) == list.end()) list.push_back(unit);
+    auto [it, created] = plots.try_emplace(index);
+    if (created) ++allocations;
+    if (!FindOccupant(it->second, unit)) it->second.push_back(unit);
     return true;
 }
 
@@ -334,24 +514,24 @@ bool UnitLayer::Add(Occupant unit, PlotCoord location) {
 bool UnitLayer::Remove(Occupant unit, PlotCoord location) {
     const auto it = plots.find(map.GetPlotIndex(location));
     if (it == plots.end()) return false;
-    auto& list = it->second;
-    const auto found = std::ranges::find(list, unit);
-    if (found == list.end()) return false;
-    list.erase(found);
-    if (list.empty()) plots.erase(it);
+    if (!RemoveOccupant(it->second, unit)) return false;
+    if (it->second.empty()) {
+        plots.erase(it);
+        --allocations;
+    }
     return true;
 }
 
 // Linux XP2 RVA 0x2a4dd00
 UnitLayer& UnitContainer::AddLayer(Id layer, const Map& map) {
-    const auto it = std::ranges::find(layers, layer, &UnitLayer::id);
-    if (it != layers.end()) return *it;
+    if (auto* existing = FindLayer(layer)) return *existing;
     layers.push_back({layer, map});
     return layers.back();
 }
 
 // Linux XP2 RVA 0x2a4e6c0
-std::span<const Occupant> UnitContainer::GetUnits(PlotCoord location, Id layer) const {
+std::span<const Occupant> UnitContainer::GetUnits(Id x, Id y, Id layer) const {
+    const PlotCoord location{x, y};
     if (layer != -1) {
         for (const auto& grid : layers) {
             if (grid.id == layer) {

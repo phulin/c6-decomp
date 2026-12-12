@@ -328,3 +328,6 @@ rva	implementation	test	status	limits
 0x2dac8e0	c6::skip_turn::SkipTurn::Start	tests/skip_turn.cpp HandlerContracts	implemented	-
 0x2dac950	c6::skip_turn::SkipTurn::CanStart	tests/skip_turn.cpp HandlerContracts, LegalRoutes	implemented	Live formation count or supplied count. Caller supplies plot limit.
 0x2daca50	c6::skip_turn::SkipTurn::GetOperationHash	tests/skip_turn.cpp HandlerContracts	implemented	-
+0x2be16c0	c6::movement::Placement::HasEnemyUnit	tests/movement.cpp CheckVisibility	implemented	Resolved members and visibility. No obstruction output.
+0x2be1410	c6::movement::Placement::HasRivalUnit	tests/movement.cpp CheckVisibility	implemented	Resolved members and visibility. No obstruction output.
+0x2c43690	c6::movement::Placement::HasVisibleEnemyUnit	tests/movement.cpp CheckVisibility	implemented	Resolved members and visibility. No obstruction output.
