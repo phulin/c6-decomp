@@ -1,0 +1,90 @@
+# GameEffects requirements
+
+The [function records](functions/requirements.tsv) cover the Linux XP2
+`SimpleRequirement`, `SimpleRequirementSet`, `TestAll` and `TestAny` gameplay
+methods. The implementation uses shared ownership for definitions, modifier
+objects and individual requirements. The caller supplies a leaf's `Test`
+method and any specialized initialization or progress query. A set's resolver
+gets the context, subject and each requirement ID in definition order. It can
+return the same initialized leaf more than once or share it across sets.
+
+## State and dispatch
+
+The matching Linux XP2 debug information names the five 32-bit states.
+The inverse table at `0x2e957a0` and the tests at `0x233adb0` and `0x2337160`
+give the following behavior.
+
+| State | Value | IsMet | Inverse |
+| --- | --- | --- | --- |
+| Met | 0 | true | NotMet |
+| NotMet | 1 | false | Met |
+| AlwaysMet | 2 | true | NeverMet |
+| NeverMet | 3 | false | AlwaysMet |
+| MetOnce | 4 | false | NotMet |
+
+A new leaf starts inactive and NotMet. Initialization stores the definition,
+context and subject before calling the derived hook. Failure returns before
+activation. Success activates the leaf and evaluates it silently, except that
+a triggered leaf starts NotMet without testing. Invalidation does nothing
+while inactive. Otherwise the result is inverted if requested, then a triggered
+Met becomes MetOnce. A notifying update signals a change or a repeated MetOnce.
+`ForceState` bypasses all of those checks.
+
+Set initialization retries a missing requirement as `NEVER_MET` and skips
+it if the retry fails. The literal is at `0x2e13e85`. The set attaches one
+listener per retained entry, tests and stores the result silently. A listener
+forwards the new state (`0x23f9980`, `0x23f9990`). The set retests before
+delivery. A MetOnce input with a successful aggregate signals MetOnce even
+if repeated. Listeners see IsTriggered true and IsMet false. After dispatch
+the set quietly resets to Met if the state is still MetOnce. Other inputs
+notify only on a change. A shared reference keeps each sender alive through
+its callbacks.
+
+## Membership and progress
+
+| Operation | TestAll | TestAny |
+| --- | --- | --- |
+| Empty at entry | Met | NotMet |
+| Immediate terminal result | NeverMet clears every member | AlwaysMet clears every member |
+| Second pass | Remove nonpersistent AlwaysMet entries | Remove all NeverMet entries |
+| Empty after pruning | AlwaysMet | NeverMet |
+| Remaining members | NotMet if any NotMet, otherwise Met | Met if any Met or MetOnce, otherwise NotMet |
+
+Both second passes retain shared references to the members being removed in
+scan order. Each removal finds the first matching pointer and moves the last
+member and its matching subscription into that slot. This reproduces the
+ordering seen in `c6-re/evidence/linux/requirement-set-remove-child-source.json`
+and its annotation plan. Clearing all members empties the set before
+unsubscribing in member order and releasing members in reverse. Detach leaves
+the members available for reattachment. References compares object instance
+IDs and visits nested requirements, while Has compares pointer identity.
+
+A met set reports 1/1. Otherwise an empty set reports 0/1 and a singleton
+delegates to its leaf, including its success flag. For multiple members,
+only successful reads with positive progress weight participate.
+
+* TestAll (`0x2337720`) divides in double precision, multiplies by 100 and
+  truncates each percentage before weighting. The denominator accumulates
+  100 times the weights. No contributors gives 0/0. Invalid conversions use
+  the signed 32-bit minimum, matching CVTTSD2SI. Products and sums wrap.
+* TestAny (`0x2337a20`) keeps the original pair for the first highest ratio
+  with positive denominator. The initial best is −1 and the default is 0/1.
+  The magnitude of a positive weight has no effect. The two floating-point
+  constants are at `0x2e957b8` and `0x2e957c0`.
+
+## Verification and limits
+
+These observations come from static inspection of the pinned Linux XP2
+library in the [handoff](../HANDOFF.md). The [direct tests](../tests/requirements.cpp)
+use synthetic definitions, shared members and signal listeners. The
+[victory checks](../tests/victory.cpp) exercise stock player defeat, a
+multi-member team victory, a transient trigger and saved progress. There
+is no live or recorded outcome comparison for this component. No direct RNG
+draw was found in these methods. A supplied leaf or listener can have effects.
+
+The host provides initialized rule data, modifier object IDs, requirement
+lookup and caching, and game-specific tests. Object-pool allocation, the
+broader message system, save loading, type registration and text are outside
+this component. The local signal adapter delivers synchronously in subscription
+order and permits removal during delivery. Behavior under arbitrary nested
+signal traffic has no native comparison.

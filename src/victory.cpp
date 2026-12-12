@@ -6,6 +6,7 @@
 namespace c6::victory {
 namespace {
 
+// Linux XP2 RVA 0x2907400 (victory) and 0x295c6e0 (defeat)
 template <typename Definition>
 Id Find(const std::vector<Definition>& definitions, Id type) {
     const auto key = static_cast<std::uint32_t>(type);
@@ -44,94 +45,58 @@ void DetachIf(auto& entries, auto predicate) {
 
 } // namespace
 
-// The stock TestAll set has one nonpersistent requirement. State 2
-// removes that requirement, so the set can only change once.
-class PlayerDefaultDefeat::Set final : public RequirementSet {
+class PlayerDefaultDefeat::Leaf final : public requirements::SimpleRequirement {
 public:
-    Set(PlayerDefaultDefeat rule, DefeatEffects& host) : rule_(rule), host_(host) {}
-    ~Set() override { Detach(); }
+    Leaf(PlayerDefaultDefeat rule, DefeatEffects& host) : rule_(rule), host_(host) {}
+
+    // Linux XP2 RVA 0x237d770
+    ~Leaf() override {
+        if (city) {
+            city();
+        }
+        if (unit) {
+            unit();
+        }
+    }
 
     Unsubscribe city;
     Unsubscribe unit;
 
-    std::int32_t GetState() override { return state_; }
-    bool IsMet() const override { return state_ == 2; }
-    bool GetProgress(std::int32_t& current, std::int32_t& total) const override {
-        total = 1;
-        current = IsMet() ? 1 : 0;
-        return true;
+    requirements::State Test() override {
+        return static_cast<requirements::State>(rule_.Test(host_.GetRoster(rule_.owner_)));
     }
 
-    using Callback = std::function<void(const RequirementSet*)>;
-    Unsubscribe Subscribe(Callback changed) override {
-        if (IsMet()) {
-            return [] {};
-        }
-        auto slot = std::make_shared<Callback>(std::move(changed));
-        listeners_.push_back(slot);
-        return [weak = std::weak_ptr(slot)] {
-            if (auto callback = weak.lock()) {
-                *callback = {};
-            }
-        };
-    }
-
+    // Linux XP2 RVA 0x237da90
     void OnCityDestroyed(const DefeatCity* victim) {
         if (victim && victim->owner == rule_.owner_) {
-            Evaluate();
+            Invalidate();
         }
     }
 
+    // Linux XP2 RVA 0x237dac0
     void OnUnitDestroyed(const DefeatUnit* victim) {
         if (victim && victim->owner == rule_.owner_ &&
             (rule_.unit_type_ == none || victim->type == rule_.unit_type_)) {
-            Evaluate();
+            Invalidate();
         }
-    }
-
-    void Evaluate() {
-        if (IsMet()) {
-            return;
-        }
-        state_ = rule_.Test(host_.GetRoster(rule_.owner_));
-        if (!IsMet()) {
-            return;
-        }
-        // Initial testing precedes any listeners. A destruction callback
-        // holds both the set and the removed requirement through dispatch.
-        auto listeners = std::move(listeners_);
-        for (const auto& listener : listeners) {
-            if (auto invoke = *listener) {
-                invoke(this);
-            }
-        }
-        Detach();
     }
 
 private:
-    void Detach() {
-        if (city) {
-            std::exchange(city, {})();
-        }
-        if (unit) {
-            std::exchange(unit, {})();
-        }
-    }
-
     PlayerDefaultDefeat rule_;
     DefeatEffects& host_;
-    std::int32_t state_ = 1;
-    std::vector<std::shared_ptr<Callback>> listeners_;
 };
 
+// Linux XP2 RVA 0x2c27600
 std::int32_t DefeatUnit::GetMaxDamage(std::int32_t combat_max_hit_points) const {
     return max_damage.value_or(combat_max_hit_points);
 }
 
+// Linux XP2 RVA 0x20a8dc0
 bool DefeatUnit::IsDead(std::int32_t combat_max_hit_points) const {
     return damage >= GetMaxDamage(combat_max_hit_points);
 }
 
+// Linux XP2 RVA 0x237d3e0
 bool PlayerDefaultDefeat::OnInitialize(Id owner, std::span<const std::string_view> unit_names,
                                       DefeatArguments arguments) {
     owner_ = owner;
@@ -151,6 +116,7 @@ bool PlayerDefaultDefeat::OnInitialize(Id owner, std::span<const std::string_vie
     return true;
 }
 
+// Linux XP2 RVA 0x237d810
 std::int32_t PlayerDefaultDefeat::Test(const DefeatRoster* subject) const {
     if (owner_ == none) {
         return 3;
@@ -178,40 +144,51 @@ std::int32_t PlayerDefaultDefeat::Test(const DefeatRoster* subject) const {
     return 2;
 }
 
-std::shared_ptr<RequirementSet> PlayerDefaultDefeat::Bind(DefeatEffects& host) const {
+std::shared_ptr<RequirementSet> PlayerDefaultDefeat::Bind(
+    DefeatEffects& host, requirements::Object subject) const {
     if (owner_ == none) {
         return {};
     }
-    auto set = std::make_shared<Set>(*this, host);
-    const std::weak_ptr weak = set;
+    auto leaf = std::make_shared<Leaf>(*this, host);
+    const std::weak_ptr weak = leaf;
     if (!ignore_cities_) {
-        set->city = host.SubscribeCityDestroyed([weak](const DefeatCity* city) {
+        leaf->city = host.SubscribeCityDestroyed([weak](const DefeatCity* city) {
             if (auto live = weak.lock()) {
                 live->OnCityDestroyed(city);
             }
         });
     }
     if (!ignore_units_) {
-        set->unit = host.SubscribeUnitDestroyed([weak](const DefeatUnit* unit) {
+        leaf->unit = host.SubscribeUnitDestroyed([weak](const DefeatUnit* unit) {
             if (auto live = weak.lock()) {
                 live->OnUnitDestroyed(unit);
             }
         });
     }
-    set->Evaluate();
+    leaf->Initialize({std::make_shared<requirements::Definition>(), subject, subject});
+    auto definition = std::make_shared<requirements::SetDefinition>();
+    definition->members.emplace_back("DEFAULT_DEFEAT_REQUIREMENT");
+    auto set = std::make_shared<requirements::TestAll>();
+    set->Initialize({definition, subject, subject, [&](const auto&, const auto&, auto) {
+        return leaf;
+    }});
     return set;
 }
 
+// Linux XP2 RVA 0x2a31aa0
 VictoryManager::VictoryManager(VictoryEffects& effects) : effects_(effects) {}
 
+// Linux XP2 RVA 0x2a31af0
 VictoryManager::~VictoryManager() {
     Uninitialize();
 }
 
+// Linux XP2 RVA 0x2a31b30
 bool VictoryManager::Initialize() {
     if (initialized_) {
         return true;
     }
+    // Linux XP2 RVA 0x2a34340
     unsubscribe_player_ = effects_.SubscribePlayer([this](const Player& player) {
         InitializePlayer(player);
     });
@@ -226,10 +203,12 @@ bool VictoryManager::Initialize() {
     return true;
 }
 
+// Linux XP2 RVA 0x2a31db0
 bool VictoryManager::IsInitialized() const {
     return initialized_;
 }
 
+// Linux XP2 RVA 0x2a31dc0
 void VictoryManager::Uninitialize() {
     if (!initialized_) {
         return;
@@ -251,6 +230,7 @@ void VictoryManager::Bind(Scope scope, Id owner, Id type) {
     if (!set) {
         return;
     }
+    // Linux XP2 RVA 0x2a34420 (global), 0x2a34650 (player), 0x2a34540 (team)
     auto unsubscribe = set->Subscribe([this, scope, owner, type](const RequirementSet* changed) {
         if (!changed || !changed->IsMet()) {
             return;
@@ -267,6 +247,7 @@ void VictoryManager::Bind(Scope scope, Id owner, Id type) {
                        team && effects_.victories[type].requires_multiple_teams});
 }
 
+// Linux XP2 RVA 0x2a31f00
 bool VictoryManager::InitializeGlobalDefeats() {
     for (std::size_t i = 0; i < enabled_defeats_.size(); ++i) {
         if (effects_.defeats[i].global && enabled_defeats_[i]) {
@@ -277,6 +258,7 @@ bool VictoryManager::InitializeGlobalDefeats() {
     return true;
 }
 
+// Linux XP2 RVA 0x2a32420
 bool VictoryManager::InitializePlayer(const Player& player) {
     if (effects_.world_builder || player.barbarian || player.free_cities) {
         return true;
@@ -302,30 +284,39 @@ bool VictoryManager::InitializePlayer(const Player& player) {
     return true;
 }
 
+// Linux XP2 RVA 0x2a32320
 void VictoryManager::CullRequirements() {
-    const auto cull = [](const Binding& entry) { return entry.set->GetState() == 3; };
+    // Linux XP2 RVA 0x2a346d0 (defeat) and 0x2a346f0 (victory)
+    const auto cull = [](const Binding& entry) {
+        return entry.set->GetState() == requirements::NeverMet;
+    };
     DetachIf(defeats_, cull);
     DetachIf(victories_, cull);
 }
 
+// Linux XP2 RVA 0x2a32d40
 bool VictoryManager::IsDefeatEnabled(Id type) const {
     const auto index = static_cast<std::uint32_t>(Find(effects_.defeats, type));
     return index < enabled_defeats_.size() && enabled_defeats_[index];
 }
 
+// Linux XP2 RVA 0x2a32d90
 bool VictoryManager::IsVictoryEnabled(Id type) const {
     const auto index = static_cast<std::uint32_t>(Find(effects_.victories, type));
     return index < enabled_victories_.size() && enabled_victories_[index];
 }
 
+// Linux XP2 RVA 0x2a33790
 Id VictoryManager::GetWinningTeam() const {
     return winning_team_;
 }
 
+// Linux XP2 RVA 0x2a33ac0
 Id VictoryManager::GetWinningVictoryType() const {
     return winning_victory_;
 }
 
+// Linux XP2 RVA 0x2a34690 (defeat) and 0x2a346b0 (victory)
 std::shared_ptr<RequirementSet> VictoryManager::Lookup(
     const std::vector<Binding>& entries, Id owner, Id type) {
     for (const auto& entry : entries) {
@@ -336,14 +327,17 @@ std::shared_ptr<RequirementSet> VictoryManager::Lookup(
     return {};
 }
 
+// Linux XP2 RVA 0x2a33ad0
 std::shared_ptr<RequirementSet> VictoryManager::GetDefeatRequirements(Id type, Id player) const {
     return Lookup(defeats_, player, Find(effects_.defeats, type));
 }
 
+// Linux XP2 RVA 0x2a33b80
 std::shared_ptr<RequirementSet> VictoryManager::GetVictoryRequirements(Id type, Id team) const {
     return Lookup(victories_, team, Find(effects_.victories, type));
 }
 
+// Linux XP2 RVA 0x2a33c40
 bool VictoryManager::GetVictoryProgress(Id team, Id type, std::int32_t& current,
                                          std::int32_t& total) const {
     const Id index = Find(effects_.victories, type);
@@ -363,6 +357,7 @@ bool VictoryManager::GetVictoryProgress(Id team, Id type, std::int32_t& current,
     return false;
 }
 
+// Linux XP2 RVA 0x2a340b0
 void VictoryManager::Fill(std::span<const Id> team_map_order, std::vector<Progress>& out) const {
     out.clear();
     for (const Id team : team_map_order) {
@@ -389,6 +384,7 @@ bool VictoryManager::MultipleTeams(std::optional<Id> defeated) const {
     return std::unique(teams.begin(), teams.end()) - teams.begin() > 1;
 }
 
+// Linux XP2 RVA 0x2a337a0
 bool VictoryManager::SetWinningTeam(Id team, Id victory) {
     if (team == none || victory == none || winning_team_ != none) {
         return false;
@@ -397,6 +393,7 @@ bool VictoryManager::SetWinningTeam(Id team, Id victory) {
     return true;
 }
 
+// Linux XP2 RVA 0x2a337c0
 void VictoryManager::HandleTeamVictory(Id team, Id victory) {
     if (static_cast<std::uint32_t>(victory) >= effects_.victories.size() ||
         (effects_.victories[victory].requires_multiple_teams && !MultipleTeams(std::nullopt))) {
@@ -417,6 +414,7 @@ void VictoryManager::HandleTeamVictory(Id team, Id victory) {
     effects_.Report(Event::TeamWon, GetWinningTeam(), victory);
 }
 
+// Linux XP2 RVA 0x2a32df0
 void VictoryManager::HandlePlayerDefeat(Id player, Id defeat) {
     const auto* subject = effects_.GetValidPlayer(player);
     if (!subject || static_cast<std::uint32_t>(defeat) >= effects_.defeats.size()) {
@@ -461,10 +459,12 @@ void VictoryManager::HandlePlayerDefeat(Id player, Id defeat) {
     }
 }
 
+// Linux XP2 RVA 0x2a32de0
 void VictoryManager::RetirePlayer(Id player) {
     HandlePlayerDefeat(player, 0);
 }
 
+// Linux XP2 RVA 0x2a33e00
 void VictoryManager::HandleGlobalDefeat(Id defeat) {
     DetachAll(victories_);
     const auto majors = effects_.GetAliveMajors();

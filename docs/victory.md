@@ -49,8 +49,8 @@ destruction signals through `DefeatEffects`.
 
 The Linux evidence files `default-defeat-live-units-{annotation,source,leaves}.json`
 under `c6-re/evidence/linux` cover the test and unit predicates. Additional
-XP2 instruction checks cover setup, event filtering and the narrow path
-through the requirement set.
+XP2 instruction checks cover setup, event filtering and the shared
+[requirement set implementation](requirements.md).
 
 | Entry | RVA | Observed behavior |
 | --- | --- | --- |
@@ -63,23 +63,25 @@ through the requirement set.
 | SimpleRequirementSet initialization, change, TestAll and removal | `0x2336720`, `0x2337510`, `0x2337850`, `0x23375b0`, `0x2337000` | For the stock single member, 1 stays unmet. State 2 removes the member and leaves a met set. There is no initial notification. The changed set survives dispatch even if the manager releases its binding. |
 | GetState, IsMet, TestAll::GetProgress and leaf progress | `0x2337150`, `0x2337160`, `0x2337720`, `0x233adc0` | Only 1 and 2 are reachable after successful player setup. Report 0/1 and 1/1 respectively. |
 
-`Bind` completes subscription and initial testing. It specializes the
-single-member set and assumes no other owner retains the underlying leaf.
-An invalid owner yields no binding. The native fallback for a missing
-requirement definition, arbitrary set composition, requirement sharing and
-general signal routing are outside the implementation. Direct tests use a
-synthetic roster, including a terminal change routed through VictoryManager.
+`Bind` creates a [SimpleRequirement leaf and TestAll set](requirements.md).
+Supply an optional modifier object to preserve the same context and subject
+on both. The resolved player ID still drives roster lookup. An invalid owner
+yields no binding. The leaf owns the destruction subscriptions until its
+last reference is released. The shared set handles pruning and dispatch.
 No random draw was observed in these checks.
 
 ## Test and integration limits
 
 `tests/victory.cpp` uses a synthetic host to check setup, removal, rejected
 operations, live and frozen progress, and the state seen by callbacks.
+The two-member team test checks weighted progress while one condition is
+unmet, a transient trigger that does not win, and the saved 1/1 after a
+subsequent permanent success.
 The supplied `c6-re/evidence/linux/victory-requirements-before-31769.json`
 describes a two-team input and explicitly lacks native test results.
 There is no live or archived outcome comparison for these functions.
 
-Configuration conversion, definition lookup, other requirement evaluation,
+Configuration conversion, definition lookup, other leaf tests,
 world signals, diplomacy and player elimination remain external. Game
 scope uses owner −1 as a registration key. For each scope the host resolves
 the definition's requirement set with the same context and subject. The

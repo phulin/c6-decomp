@@ -63,6 +63,7 @@ struct Host final : VictoryEffects {
     bool war = true;
     std::string missing;
     std::shared_ptr<RequirementSet> default_defeat;
+    std::shared_ptr<RequirementSet> team_set;
 
     Host() {
         defeats = {{123, true, false}, {124, false, true, true}, {125, true, false, false}};
@@ -82,6 +83,9 @@ struct Host final : VictoryEffects {
         log.push_back("get " + key);
         if (key == "p0/0" && default_defeat) {
             return std::move(default_defeat);
+        }
+        if (key == "t7/0" && team_set) {
+            return std::move(team_set);
         }
         if (key == missing) {
             return {};
@@ -340,7 +344,14 @@ void CheckDefaultDefeat() {
     PlayerDefaultDefeat rule;
     Check(!rule.Bind(events) && h.log.empty(), "no subscriptions for absent owner");
     rule.OnInitialize(0, names);
-    h.default_defeat = rule.Bind(events);
+    auto subject = std::make_shared<c6::requirements::ModifierObject>(39);
+    h.default_defeat = rule.Bind(events, subject);
+    {
+        auto bound = std::dynamic_pointer_cast<c6::requirements::TestAll>(h.default_defeat);
+        Check(bound && bound->GetContext() == subject && bound->GetSubject() == subject &&
+              bound->GetRequirements().size() == 1 &&
+              bound->GetRequirements().front()->GetSubject() == subject, "stock set and leaf");
+    }
     Check(h.log == Log{"+city", "+unit", "test"}, "subscribe city then unit before evaluation");
     VictoryManager manager(h);
     manager.Initialize();
@@ -410,6 +421,48 @@ void CheckDefaultDefeat() {
     Check(h.log == Log{"test"} && !set->IsMet(), "both ignored skips subscriptions");
 }
 
+void CheckTeamRequirements() {
+    namespace req = c6::requirements;
+    struct Condition final : req::SimpleRequirement {
+        req::State state = req::NotMet;
+        req::State Test() override { return state; }
+    };
+    auto first = std::make_shared<Condition>();
+    auto second = std::make_shared<Condition>();
+    first->Initialize({std::make_shared<req::Definition>(2)});
+    second->Initialize({std::make_shared<req::Definition>(1)});
+    auto definition = std::make_shared<req::SetDefinition>();
+    definition->members = {"one", "two"};
+    auto set = std::make_shared<req::TestAll>();
+    set->Initialize({definition, {}, {}, [&](auto&, auto&, auto id) {
+        return id == "one" ? first : second;
+    }});
+    Host h;
+    h.team_set = set;
+    VictoryManager manager(h);
+    manager.Initialize();
+    h.add(h.a);
+    int current, total;
+    first->state = req::Met;
+    first->Invalidate();
+    Check(manager.GetVictoryProgress(7, 0, current, total) && current == 200 && total == 300 &&
+          manager.GetWinningTeam() == none, "weighted live team progress");
+    second->SetState(req::MetOnce, true);
+    Check(set->IsMet() && manager.GetWinningTeam() == none,
+          "trigger resets silently after the callback sees a transient state");
+    second->Invalidate();
+    second->state = req::AlwaysMet;
+    second->Invalidate();
+    Check(manager.GetWinningTeam() == 7 && manager.GetWinningVictoryType() == 0 &&
+          set->GetRequirements() == std::vector<req::Leaf>{first},
+          "permanent success pruned before dispatch");
+    first->state = req::NotMet;
+    first->Invalidate();
+    Check(!set->IsMet() && !manager.GetVictoryRequirements(0, 7) &&
+          manager.GetVictoryProgress(7, 0, current, total) && current == 1 && total == 1,
+          "manager froze progress before disconnecting");
+}
+
 void CheckGlobalDefeat() {
     Host h;
     VictoryManager m(h);
@@ -438,6 +491,7 @@ int main() {
         CheckSetup();
         CheckVictory();
         CheckDefeat();
+        CheckTeamRequirements();
         CheckGlobalDefeat();
         CheckRoster();
         CheckDefaultDefeat();

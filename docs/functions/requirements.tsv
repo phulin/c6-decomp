@@ -1,0 +1,59 @@
+rva	implementation	test	status	limits
+0x2336430	c6::requirements::SimpleRequirementSet::SimpleRequirementSet	tests/requirements.cpp CheckSet	implemented	-
+0x2336530	c6::requirements::SimpleRequirementSet::RemoveAllRequirements	tests/requirements.cpp CheckSet	implemented	-
+0x2336720	c6::requirements::SimpleRequirementSet::Initialize	tests/requirements.cpp CheckSet	implemented	Host supplies definition and named requirement resolution including NEVER_MET
+0x2336eb0	c6::requirements::SimpleRequirementSet::Attach	tests/requirements.cpp CheckSet, CheckLifetime	implemented	Local signal adapter, preserving member order and handle pairing
+0x2337000	c6::requirements::SimpleRequirementSet::SetState	tests/requirements.cpp CheckSet	implemented	Signals changed state through synchronous adapter
+0x2337080	c6::requirements::SimpleRequirementSet::Detach	tests/requirements.cpp CheckSet	implemented	-
+0x2337100	c6::requirements::SimpleRequirementSet::GetInstanceId	tests/requirements.cpp CheckSet	implemented	-
+0x2337110	c6::requirements::SimpleRequirementSet::SetInstanceId	tests/requirements.cpp CheckSet	implemented	-
+0x2337120	c6::requirements::SimpleRequirementSet::GetDefinition	tests/requirements.cpp CheckSet	implemented	-
+0x2337130	c6::requirements::SimpleRequirementSet::GetContext	tests/requirements.cpp CheckSet	implemented	-
+0x2337140	c6::requirements::SimpleRequirementSet::GetSubject	tests/requirements.cpp CheckSet	implemented	-
+0x2337150	c6::requirements::SimpleRequirementSet::GetState	tests/requirements.cpp CheckSet	implemented	-
+0x2337160	c6::requirements::SimpleRequirementSet::IsMet	tests/requirements.cpp CheckSet	implemented	-
+0x2337170	c6::requirements::SimpleRequirementSet::GetProgress	tests/requirements.cpp CheckSet	implemented	-
+0x2337180	c6::requirements::SimpleRequirementSet::IsTriggered	tests/requirements.cpp CheckSet	implemented	-
+0x2337190	c6::requirements::SimpleRequirementSet::ResetTrigger	tests/requirements.cpp CheckSet, CheckTrigger	implemented	-
+0x23371a0	c6::requirements::SimpleRequirementSet::GetOnStateChanged	tests/requirements.cpp CheckSet	implemented	-
+0x23371b0	c6::requirements::SimpleRequirementSet::GetRequirements	tests/requirements.cpp CheckSet	implemented	-
+0x23371c0	c6::requirements::SimpleRequirementSet::Has	tests/requirements.cpp CheckSet	implemented	-
+0x2337210	c6::requirements::SimpleRequirementSet::References	tests/requirements.cpp CheckSet	implemented	Objects expose resolved instance IDs
+0x23374f0	c6::requirements::SimpleRequirementSet::OnStateInvalid	tests/requirements.cpp CheckSet	implemented	-
+0x2337510	c6::requirements::SimpleRequirementSet::RequirementChangedState	tests/requirements.cpp CheckSet, CheckTrigger	implemented	Trigger dispatch and conditional reset after retesting
+0x23375b0	c6::requirements::SimpleRequirementSet::RemoveRequirement	tests/requirements.cpp CheckSet, CheckAll	implemented	Swap last child and handle into first matching slot
+0x2337720	c6::requirements::TestAll::GetProgress	tests/requirements.cpp CheckProgress	implemented	Weighted truncated double percentages over retained children
+0x2337850	c6::requirements::TestAll::Test	tests/requirements.cpp CheckAll	implemented	Nonpersistent AlwaysMet children removed after scanning
+0x2337a20	c6::requirements::TestAny::GetProgress	tests/requirements.cpp CheckProgress	implemented	Strict best ratio over retained positive-weight children
+0x2337b60	c6::requirements::TestAny::Test	tests/requirements.cpp CheckAny	implemented	NeverMet children removed irrespective of persistence
+0x23396e0	c6::requirements::SimpleRequirement::References	tests/requirements.cpp CheckLeaf	implemented	Checks context, subject and supplied nested leaves by instance ID
+0x2339b70	c6::requirements::SimpleRequirement::GetSubject	tests/requirements.cpp CheckLeaf	implemented	-
+0x233a290	c6::requirements::SimpleRequirement::Invalidate	tests/requirements.cpp CheckLeaf	implemented	-
+0x233aae0	c6::requirements::SimpleRequirement::SimpleRequirement	tests/requirements.cpp CheckLeaf	implemented	-
+0x233aba0	c6::requirements::SimpleRequirement::Deactivate	tests/requirements.cpp CheckLeaf	implemented	-
+0x233abc0	c6::requirements::SimpleRequirement::GetInstanceId	tests/requirements.cpp CheckLeaf	implemented	-
+0x233abd0	c6::requirements::SimpleRequirement::SetInstanceId	tests/requirements.cpp CheckLeaf	implemented	-
+0x233abe0	c6::requirements::SimpleRequirement::Initialize	tests/requirements.cpp CheckLeaf, CheckTrigger	implemented	Host supplies resolved definition, objects and derived initialization
+0x233ad20	c6::requirements::SimpleRequirement::Activate	tests/requirements.cpp CheckLeaf	implemented	-
+0x233ad30	c6::requirements::SimpleRequirement::ForceState	tests/requirements.cpp CheckLeaf	implemented	-
+0x233ad40	c6::requirements::SimpleRequirement::SetState	tests/requirements.cpp CheckLeaf	implemented	SetState(bool) tests active leaves via their supplied Test method
+0x233ad80	c6::requirements::SimpleRequirement::GetDefinition	tests/requirements.cpp CheckLeaf	implemented	-
+0x233ad90	c6::requirements::SimpleRequirement::GetContext	tests/requirements.cpp CheckLeaf	implemented	-
+0x233ada0	c6::requirements::SimpleRequirement::GetState	tests/requirements.cpp CheckLeaf	implemented	-
+0x233adb0	c6::requirements::SimpleRequirement::IsMet	tests/requirements.cpp CheckLeaf	implemented	-
+0x233adc0	c6::requirements::SimpleRequirement::GetProgress	tests/requirements.cpp CheckLeaf	implemented	-
+0x233ade0	c6::requirements::SimpleRequirement::IsActive	tests/requirements.cpp CheckLeaf	implemented	-
+0x233adf0	c6::requirements::SimpleRequirement::IsEphemeral	tests/requirements.cpp CheckLeaf	implemented	-
+0x233ae00	c6::requirements::SimpleRequirement::GetOnStateChanged	tests/requirements.cpp CheckLeaf	implemented	-
+0x233ae10	c6::requirements::SimpleRequirement::GetInnerRequirements	tests/requirements.cpp CheckLeaf	implemented	-
+0x233ae20	c6::requirements::SimpleRequirement::GetInnerRequirementSets	tests/requirements.cpp CheckLeaf	implemented	-
+0x233b060	c6::requirements::SimpleRequirement::SetState	tests/requirements.cpp CheckLeaf, CheckTrigger	implemented	SetState(State, bool) applies inversion then trigger conversion
+0x233b120	c6::requirements::SimpleRequirement::Inverse	tests/requirements.cpp CheckLeaf	implemented	-
+0x233b140	c6::requirements::SimpleRequirement::OnInitialize	tests/requirements.cpp CheckLeaf	implemented	-
+0x233b6d0	c6::requirements::Definition::GetProgressWeight	tests/requirements.cpp CheckLeaf	implemented	-
+0x233b6e0	c6::requirements::Definition::IsInverse	tests/requirements.cpp CheckLeaf	implemented	-
+0x233b6f0	c6::requirements::Definition::IsPersistent	tests/requirements.cpp CheckLeaf	implemented	-
+0x233b710	c6::requirements::Definition::IsTriggered	tests/requirements.cpp CheckLeaf	implemented	-
+0x23f88b0	c6::requirements::SimpleRequirementSet::~SimpleRequirementSet	tests/requirements.cpp CheckLifetime	implemented	-
+0x23f8ad0	c6::requirements::SimpleRequirement::~SimpleRequirement	tests/requirements.cpp CheckLifetime	implemented	-
+0x23f9990	c6::requirements::SimpleRequirementSet::Attach	tests/requirements.cpp CheckSet	implemented	Attached callback forwards new state only

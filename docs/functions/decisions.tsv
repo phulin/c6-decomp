@@ -2,24 +2,11 @@ rva	implementation	test	status	limits
 0x2006720	c6::NotificationTarget::operator==	tests/improvement_capture.cpp test_pairing	implemented	Compares owner, ID and type.
 0x208e9e0	c6::IsNotification	tests/blocking.cpp test_component_ids	implemented	Owner and ID validation followed by notification type check
 0x20a8dc0	c6::victory::DefeatUnit::IsDead	tests/victory.cpp CheckRoster	implemented	Resolved damage threshold
-0x2336720	c6::victory::PlayerDefaultDefeat::Bind	tests/victory.cpp CheckDefaultDefeat	partial	Only the stock single-member TestAll set
-0x2337000	c6::victory::PlayerDefaultDefeat::Set::Evaluate	tests/victory.cpp CheckDefaultDefeat	partial	Only the initial test and terminal change to met
-0x2337150	c6::victory::PlayerDefaultDefeat::Set::GetState	tests/victory.cpp CheckDefaultDefeat	implemented	Stock set stores states 1 and 2
-0x2337160	c6::victory::PlayerDefaultDefeat::Set::IsMet	tests/victory.cpp CheckDefaultDefeat	partial	State 0 also counts as met natively but is outside the stock set
-0x2337510	c6::victory::PlayerDefaultDefeat::Set::Evaluate	tests/victory.cpp CheckDefaultDefeat	partial	Only one nonpersistent member and one terminal transition
-0x23375b0	c6::victory::PlayerDefaultDefeat::Set::Evaluate	tests/victory.cpp CheckDefaultDefeat	partial	Removes the sole member without general lookup or sharing
-0x2337720	c6::victory::PlayerDefaultDefeat::Set::GetProgress	tests/victory.cpp CheckDefaultDefeat	partial	Only the stock one-member denominator
-0x2337850	c6::victory::PlayerDefaultDefeat::Set::Evaluate	tests/victory.cpp CheckDefaultDefeat	partial	Only the stock untriggered nonpersistent member
-0x233a290	c6::victory::PlayerDefaultDefeat::Set::Evaluate	tests/victory.cpp CheckDefaultDefeat	partial	Retests only an active default defeat
-0x233abe0	c6::victory::PlayerDefaultDefeat::Bind	tests/victory.cpp CheckDefaultDefeat	partial	Stock default defeat only, no generic argument or definition handling
-0x233ad40	c6::victory::PlayerDefaultDefeat::Set::Evaluate	tests/victory.cpp CheckDefaultDefeat	partial	Only the default defeat test without inversion or persistence
-0x233adc0	c6::victory::PlayerDefaultDefeat::Set::GetProgress	tests/victory.cpp CheckDefaultDefeat	partial	Leaf progress folded into single-member set progress
-0x233b060	c6::victory::PlayerDefaultDefeat::Set::Evaluate	tests/victory.cpp CheckDefaultDefeat	partial	State and callbacks shared with the single-member set
 0x237d3e0	c6::victory::PlayerDefaultDefeat::OnInitialize	tests/victory.cpp CheckRoster, CheckDefaultDefeat	implemented	Resolved arguments and subject ID. PlayerDefaultDefeat::Bind installs the subscriptions.
-0x237d770	c6::victory::PlayerDefaultDefeat::Set::Detach	tests/victory.cpp CheckDefaultDefeat	implemented	City then unit unsubscription when the sole member is released
+0x237d770	c6::victory::PlayerDefaultDefeat::Leaf::~Leaf	tests/victory.cpp CheckDefaultDefeat	implemented	City then unit unsubscription when the leaf is released
 0x237d810	c6::victory::PlayerDefaultDefeat::Test	tests/victory.cpp CheckRoster	implemented	Caller supplies current roster and historical peaks
-0x237da90	c6::victory::PlayerDefaultDefeat::Set::OnCityDestroyed	tests/victory.cpp CheckDefaultDefeat	implemented	Evaluates the stock defeat on matching victims
-0x237dac0	c6::victory::PlayerDefaultDefeat::Set::OnUnitDestroyed	tests/victory.cpp CheckDefaultDefeat	implemented	Evaluates the stock defeat on matching victims
+0x237da90	c6::victory::PlayerDefaultDefeat::Leaf::OnCityDestroyed	tests/victory.cpp CheckDefaultDefeat	implemented	Evaluates the stock defeat on matching victims
+0x237dac0	c6::victory::PlayerDefaultDefeat::Leaf::OnUnitDestroyed	tests/victory.cpp CheckDefaultDefeat	implemented	Evaluates the stock defeat on matching victims
 0x2400440	c6::victory::PlayerDefaultDefeat::OnInitialize	tests/victory.cpp CheckRoster	implemented	First exact unit name in collection order
 0x2400670	c6::victory::PlayerDefaultDefeat::Test	tests/victory.cpp CheckRoster	implemented	City survival predicate
 0x2400680	c6::victory::PlayerDefaultDefeat::Test	tests/victory.cpp CheckRoster	implemented	Typed unit survival predicate

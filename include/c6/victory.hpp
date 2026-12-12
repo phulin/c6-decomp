@@ -1,5 +1,7 @@
 #pragma once
 
+#include "c6/requirements.hpp"
+
 #include <cstdint>
 #include <functional>
 #include <memory>
@@ -49,16 +51,8 @@ struct Progress {
     bool operator==(const Progress&) const = default;
 };
 
-using Unsubscribe = std::function<void()>;
-
-class RequirementSet {
-public:
-    virtual ~RequirementSet() = default;
-    virtual std::int32_t GetState() = 0;
-    virtual bool IsMet() const = 0;
-    virtual bool GetProgress(std::int32_t& current, std::int32_t& total) const = 0;
-    virtual Unsubscribe Subscribe(std::function<void(const RequirementSet*)> changed) = 0;
-};
+using requirements::Unsubscribe;
+using requirements::RequirementSet;
 
 struct DefeatCity {
     Id owner;
@@ -106,11 +100,12 @@ public:
                       DefeatArguments arguments = {});
     [[nodiscard]] std::int32_t Test(const DefeatRoster* subject) const;
     // Bind a copy as the sole member of DEFAULT_DEFEAT_REQUIREMENTS.
-    // The host must outlive the set and allow unsubscribe during dispatch.
-    [[nodiscard]] std::shared_ptr<RequirementSet> Bind(DefeatEffects& host) const;
+    // The host must outlive the leaf and allow unsubscribe during dispatch.
+    [[nodiscard]] std::shared_ptr<RequirementSet> Bind(
+        DefeatEffects& host, requirements::Object subject = {}) const;
 
 private:
-    class Set;
+    class Leaf;
     Id owner_ = none;
     bool ignore_units_ = false;
     bool ignore_cities_ = false;
