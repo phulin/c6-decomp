@@ -17,6 +17,16 @@
 
 namespace c6 {
 
+// Linux XP2 RVA 0x2021030
+bool PlayerTurn::IsTurnActive() const noexcept {
+    return active;
+}
+
+// Linux XP2 RVA 0x2b31700
+bool PlayerTurn::CanUnreadyTurn(std::uint32_t mode, bool processing) const noexcept {
+    return !IsTurnActive() && IsSimultaneousTurns(mode) && !NeedsTurnActivate() && !processing;
+}
+
 // Linux XP2 RVA 0x2b5bb60
 bool PlayerTurn::IsTurnComplete() const noexcept {
     return turn_complete;
@@ -1193,6 +1203,36 @@ std::vector<std::int32_t> Processor::LivingPlayers() const {
     return alive;
 }
 
+// Linux XP2 RVA 0x2b5be70
+bool Processor::IsHumanFirstActivated() const noexcept {
+    return human_first_activated;
+}
+
+// Linux XP2 RVA 0x2b5c610
+std::uint32_t Processor::GetActivePlayerCount() const noexcept {
+    return active_count;
+}
+
+// Linux XP2 RVA 0x2b5c620
+std::uint32_t Processor::GetActiveAIPlayerCount() const {
+    std::uint32_t count = 0;
+    for (auto id : LivingPlayers()) {
+        const auto& p = players.at(id);
+        if (!p.human && p.IsTurnActive()) ++count;
+    }
+    return count;
+}
+
+PlayerDecisions Processor::CurrentDecisions(std::int32_t id, const TurnNotifications& binding) const {
+    auto current = binding.decisions;
+    current.player = id;
+    current.human = players.at(id).human;
+    current.turn = turn;
+    current.strategic_commands = IsAllowStrategicCommands(id);
+    current.tactical_commands = IsAllowTacticalCommands(id);
+    return current;
+}
+
 // Linux XP2 RVA 0x2a55010
 std::int32_t Processor::CalcPhaseTimeLimit(TurnEffects& effects) const {
     const auto* def = GetCurrentPhaseDefinition();
@@ -1204,9 +1244,15 @@ std::int32_t Processor::CalcPhaseTimeLimit(TurnEffects& effects) const {
         if (!p.major || !p.human) continue;
         cities = std::max(cities, effects.PhaseCityCount(id));
         units = std::max(units, effects.PhaseUnitCount(id));
+        auto blocked = [&](std::uint32_t type) {
+            if (const auto* n = effects.notifications[id]) {
+                return n->manager.HasEndTurnBlocking(std::bit_cast<std::int32_t>(type),
+                                                     CurrentDecisions(id, *n));
+            }
+            return effects.HasPhaseBlocker(id, type);
+        };
         if (IsAllowStrategicCommands(id) &&
-            (effects.HasPhaseBlocker(id, 0xa0064eea) || effects.HasPhaseBlocker(id, 0x57bcfe42) ||
-             effects.HasPhaseBlocker(id, 0x86bfebd1))) extra = 30;
+            (blocked(0xa0064eea) || blocked(0x57bcfe42) || blocked(0x86bfebd1))) extra = 30;
     }
     return std::bit_cast<std::int32_t>(extra + seg.base + seg.per_city * cities + seg.per_unit * units);
 }
@@ -1474,7 +1520,16 @@ void Processor::UpdatePlayer(std::int32_t id, TurnEffects& effects) {
     if (player.GetPhaseUpdateCount() == 1) {
         player.blocking_state = -1;
     }
-    player.blocking_state = effects.EndTurnBlockingState(id, !player.turn_complete);
+    if (auto* n = effects.notifications[id]) {
+        auto update = n->update;
+        update.local_player = local_player;
+        update.turn_active = player.IsTurnActive();
+        update.network = network_multiplayer;
+        n->manager.UpdateEndTurnBlockingState(player.blocking_state, !player.IsTurnComplete(),
+                                              CurrentDecisions(id, *n), update, n->effects);
+    } else {
+        player.blocking_state = effects.EndTurnBlockingState(id, !player.turn_complete);
+    }
 }
 
 // Partial. The provider resolves automation and unready requests.
@@ -1674,6 +1729,61 @@ void Processor::GameUpdate(TurnEffects& effects) {
 // Linux XP2 RVA 0x2a0d4c0
 bool Processor::NeedsTurnAdvance() const noexcept {
     return advance_turn;
+}
+
+// Linux XP2 RVA 0x2b5bb00
+bool Processor::RequestTurnUnready(const PlayerTurn& player, std::uint32_t reason,
+                                   TurnEffects& effects) const {
+    const auto it = std::ranges::find_if(players, [&](const auto& p) { return &p == &player; });
+    if (it == players.end()) throw std::invalid_argument("unbound player");
+    const auto id = static_cast<std::int32_t>(it - players.begin());
+    return IsAllowTurnUnready(id) && effects.ApproveTurnUnready(id, reason);
+}
+
+// Partial. The native ID overload also forwards slot 64 to the global resolver.
+// Linux XP2 RVA 0x2b5b8d0
+bool Processor::RequestTurnUnready(std::int32_t id, std::uint32_t reason, TurnEffects& effects) const {
+    return id >= 0 && id < std::ssize(players) && RequestTurnUnready(players[id], reason, effects);
+}
+
+// Linux XP2 RVA 0x2d24090
+bool Processor::HandleSendTurnUnready(bool unreadies, TurnEffects& effects,
+                                      const std::function<void(PlayerTurnUnready)>& send) const {
+    const auto id = local_player;
+    if (!unreadies || id < 0 || id >= std::ssize(players)) return false;
+    const auto& p = players[id];
+    if (!p.CanUnreadyTurn(GetPhaseTurnMode(), IsTurnProcessing()) ||
+        !RequestTurnUnready(p, 0xd60b7e54, effects)) return false;
+    send(PlayerTurnUnready{id});
+    return true;
+}
+
+// Linux XP2 RVA 0x2d28140
+PlayerTurnUnready::PlayerTurnUnready() noexcept : player(-1) {}
+
+// Linux XP2 RVA 0x2d28170
+PlayerTurnUnready::PlayerTurnUnready(std::int32_t id) noexcept : player(id) {}
+
+// Linux XP2 RVA 0x2d281b0
+void PlayerTurnUnready::Init(std::int32_t id) noexcept {
+    player = id;
+}
+
+// Linux XP2 RVA 0x2d28520
+bool PlayerTurnUnready::GetUnreadiesTurn() const noexcept {
+    return false;
+}
+
+// Linux XP2 RVA 0x2d281c0
+void PlayerTurnUnready::Execute(Processor& processor, TurnEffects& effects) const {
+    if (player < 0 || player >= std::ssize(processor.players)) return;
+    const auto& p = processor.players[player];
+    if (!p.CanUnreadyTurn(processor.GetPhaseTurnMode(), processor.IsTurnProcessing()) ||
+        !processor.RequestTurnUnready(p, 0x0a99df6c, effects)) return;
+    processor.SetTurnComplete(player, false, 0xb6fa1284, effects);
+    processor.SetTurnActive(player, true, effects);
+    using enum TurnReport::Type;
+    effects.ReportTurn({player == processor.local_player ? local_unready : other_unready, player});
 }
 
 // Linux XP2 RVA 0x2d27b50

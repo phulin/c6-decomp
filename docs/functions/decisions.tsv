@@ -64,7 +64,7 @@ rva	implementation	test	status	limits
 0x2a34730	c6::victory::VictoryManager::HandlePlayerDefeat	tests/victory.cpp CheckDefeat	implemented	Multiple-team requirement removal predicate
 0x2ab70e0	c6::PlayerNotifications::FindAutoActivate	tests/blocking.cpp test_auto_activate	implemented	Positive lock predicate
 0x2b5bd70	c6::NotificationManager::UpdateEndTurnBlockingState	tests/blocking.cpp test_refresh	implemented	Caller passes refresh for an incomplete turn
-0x2b5be10	c6::NotificationManager::UpdateEndTurnBlockingState	tests/blocking.cpp test_refresh	implemented	State change and local event dispatch
+0x2b5be10	c6::NotificationManager::SetEndTurnBlockingState	tests/blocking.cpp test_set_blocker	implemented	State change and local event dispatch
 0x2b5c0d0	c6::GetUnitCounts	tests/blocking.cpp test_unit_counts	implemented	Caller supplies stable unit and formation predicates
 0x2c27600	c6::victory::DefeatUnit::GetMaxDamage	tests/victory.cpp CheckRoster	implemented	Caller supplies converted dynamic override and global maximum
 0x2d29200	c6::Notification::IsValidForPhase	tests/blocking.cpp test_queries	implemented	Base records always qualify

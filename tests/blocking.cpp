@@ -219,6 +219,17 @@ void test_records() {
            "unit count part of key and unneeded candidate rejected");
 }
 
+void test_set_blocker() {
+    Events events;
+    std::int32_t state = 42;
+    events.observed_state = &state;
+    NotificationManager::SetEndTurnBlockingState(state, 42, true, events);
+    NotificationManager::SetEndTurnBlockingState(state, 17, false, events);
+    NotificationManager::SetEndTurnBlockingState(state, -1, true, events);
+    expect(state == -1 && events.trace == std::vector<std::string>{"change 17/-1"},
+           "only changed local values send the previous and new state");
+}
+
 void test_refresh() {
     NotificationManager manager;
     Events events;
@@ -323,6 +334,7 @@ int main() {
         test_decisions();
         test_queries();
         test_records();
+        test_set_blocker();
         test_refresh();
         test_component_ids();
         test_auto_activate();

@@ -63,3 +63,14 @@ use base instance behavior and are suitable only for base records.
 Out-of-range array indices throw locally. Unknown decision initializers
 are rejected. The component is standalone and has no driver, snapshot, UI
 or match integration.
+
+## Turn integration
+
+Set `TurnEffects::notifications[id]` to a live `TurnNotifications` binding.
+The scheduler supplies the current phase permissions, owner, human flag,
+turn, local player, activity and network state. The caller owns the unit
+and city spans, research and civic state, automatic definitions, configured
+human and cloud flags. The same binding supplies the timer's three blocker
+queries, the unit count pass and the first phase update. The manager virtual
+slot at offset 0xc0 resolves to HasEndTurnBlocking in the pinned XP2 vtable.
+The new integration checks use synthetic decisions and events.

@@ -167,6 +167,8 @@ struct NotificationManager {
                 NotificationEffects& effects);
     // Pass the scheduler's blocking_state by reference so the local event
     // observes the new state. Return it for TurnEffects::EndTurnBlockingState.
+    static void SetEndTurnBlockingState(std::int32_t& state, std::int32_t next, bool local,
+                                        NotificationEffects& effects);
     std::int32_t UpdateEndTurnBlockingState(std::int32_t& state, bool refresh,
                                             const PlayerDecisions& player,
                                             const NotificationUpdate& update,

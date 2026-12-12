@@ -1679,6 +1679,110 @@ void test_handoffs() {
           "first update of next human turn");
 }
 
+void test_unready_message() {
+    using namespace c6;
+    struct Host final : Fixture {
+        bool approve = false;
+        std::vector<std::pair<Id, unsigned>> requests;
+        bool ApproveTurnUnready(Id id, unsigned subtype) override {
+            requests.emplace_back(id, subtype);
+            return approve;
+        }
+    } f;
+    auto& s = f.state;
+    auto& p = s.players[0];
+    s.hotseat = false;
+    s.local_player = 0;
+    s.phase = 0;
+    s.new_game = false;
+    s.phases[0].mode = TurnPhase::simultaneous;
+    check(!p.IsTurnActive() && p.CanUnreadyTurn(TurnPhase::simultaneous, false) &&
+          !p.CanUnreadyTurn(TurnPhase::sequential, false) && !p.CanUnreadyTurn(TurnPhase::simultaneous, true),
+          "unready requires simultaneous mode outside turn processing");
+    p.needs_activation = true;
+    check(!p.CanUnreadyTurn(TurnPhase::simultaneous, false), "future activation already pending");
+    p.needs_activation = false;
+    p.turn_complete = true;
+    PlayerTurnUnready message;
+    check(message.player == -1 && !message.GetUnreadiesTurn() && PlayerTurnUnready{7}.player == 7,
+          "unready is nonrecursive");
+    message.Execute(s, f);
+    message.Init(64);
+    message.Execute(s, f);
+    check(!s.RequestTurnUnready(-1, reason, f) && !s.RequestTurnUnready(64, reason, f) &&
+          f.requests.empty(), "bad sender must not reach the provider");
+    s.phases[0].segment->unready = false;
+    check(!s.RequestTurnUnready(p, reason, f) && f.requests.empty(), "phase gate before approval");
+    s.phases[0].segment->unready = true;
+    std::vector<PlayerTurnUnready> sent;
+    auto send = [&](auto m) { sent.push_back(m); };
+    check(!s.HandleSendTurnUnready(false, f, send) && !s.HandleSendTurnUnready(true, f, send) &&
+          sent.empty() && f.requests.size() == 1, "inert message or rejected request");
+    f.approve = true;
+    check(s.RequestTurnUnready(0, reason, f) && s.HandleSendTurnUnready(true, f, send) &&
+          f.requests.back() == std::pair<Id, unsigned>{0, 0xd60b7e54} &&
+          sent.size() == 1 && sent[0].player == 0 && p.turn_complete && !p.active,
+          "sending requests approval but only queues the message");
+    f.approve = false;
+    sent.front().Execute(s, f);
+    check(p.turn_complete && !p.active && f.requests.back().second == 0x0a99df6c,
+          "delivery requests separate approval");
+    f.approve = true;
+    sent.front().Execute(s, f);
+    const auto accepted = f.requests.size();
+    sent.front().Execute(s, f);
+    check(!p.turn_complete && p.active && p.needs_activation_event && s.IsHumanFirstActivated() &&
+          f.reports.back().type == TurnReport::Type::local_unready && f.requests.size() == accepted,
+          "local unready restores activity once");
+    PlayerTurnUnready{1}.Execute(s, f);
+    check(s.GetActivePlayerCount() == 2 && !s.GetActiveAIPlayerCount() &&
+          f.reports.back().type == TurnReport::Type::other_unready, "remote unready");
+    s.SetTurnActive(62, true, f);
+    check(s.GetActivePlayerCount() == 3 && s.GetActiveAIPlayerCount() == 1, "NPC activity count");
+}
+
+void test_bound_notifications() {
+    using namespace c6;
+    struct Events final : NotificationEffects {
+        std::vector<std::pair<Id, Id>> changes;
+        void Added(Id owner, const Notification& n) override {
+            check(owner == 0 && n.added_turn == 9, "live turn and sender for auto decisions");
+        }
+        void Activated(Id, const Notification&, bool) override {}
+        void Dismissed(Id, const Notification&) override {}
+        void LocalBlockingChanged(Id old, Id current) override { changes.emplace_back(old, current); }
+    } events;
+    Fixture f;
+    auto& s = f.state;
+    s.turn = 9;
+    NotificationManager manager;
+    TurnNotifications binding{manager, events};
+    UnitDecision units[]{{.can_move = true, .ready_to_move = true}};
+    binding.decisions.units = units;
+    const AutoDecision automatic[]{{DecisionType::CommandUnits, 3, false}};
+    binding.update.automatic = automatic;
+    binding.update.configured_human = true;
+    f.notifications[0] = &binding;
+    auto& records = manager.players[0].records;
+    records.push_back(Notification{.blocking = 0x57bcfe42, .added_turn = 8, .id = 1});
+    s.Update(f);
+    check(s.GetPhaseTimeLimit() == 60 && f.Decisions(0).size() == 1,
+          "phase timer sees the current manager");
+    records.clear();
+    s.Update(f);
+    constexpr int command = 0x0169297f;
+    check(events.changes == std::vector<std::pair<Id, Id>>{{-1, command}} &&
+          s.players[0].blocking_state == command && records.size() == 1, "first tactical blocker");
+    s.phases[0].segment->tactical = false;
+    s.Update(f);
+    check(events.changes.back() == std::pair{command, 0} && records.size() == 1,
+          "live phase suppresses the matching record");
+    units[0].can_move = false;
+    s.players[0].turn_complete = true;
+    s.Update(f);
+    check(records.size() == 1 && events.changes.size() == 2, "completed turn skips expiry pass");
+}
+
 void test_player_selection() {
     struct Host final : Fixture {
         std::vector<unsigned> requests;
@@ -2293,6 +2397,8 @@ int main(int argc, char** argv) {
         test_unit_resets();
         test_player_predicates();
         test_handoffs();
+        test_unready_message();
+        test_bound_notifications();
         test_player_selection();
         test_deactivation_diplomacy();
         test_unready_and_npc_done();

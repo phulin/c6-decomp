@@ -64,7 +64,7 @@ segment hash survives for the next begin signal.
 At `0x2a55010` the phase time limit uses independent maxima for city and
 unit counts across living human majors. A strategic blocker from the
 three queried types adds 30 once. Missing segment data allows all commands
-and yields a zero time limit. Supply notification predicates in TurnEffects.
+and yields a zero time limit. Bound notification managers supply these predicates. Unbound players use TurnEffects.
 Timer expiration, autoplay state application, player revival and asynchronous
 job execution are outside scope.
 
@@ -78,6 +78,24 @@ network-priority cases have synthetic tests only. The API rejects unsupported
 rosters, inactive senders and signed turn overflow. These are local checks.
 Stock ignores some invalid messages and has no equivalent active-sender guard
 in the inspected message handler.
+
+## Reopening a simultaneous turn
+
+The original send path checks the outgoing message property before sending
+the original operation. Call `HandleSendTurnUnready` with that property
+and the same send delegate. A true result means that a separate unready
+message was sent first. The caller still sends the original operation
+on either result. The send and execution checks use distinct request
+subtypes and both require phase permission and engine approval.
+`PlayerTurnUnready::Execute` checks eligibility again, clears turn
+completion and restores the player's activity before reporting. The
+host owns message transport. These tests use an in-memory queue.
+
+The two checks follow `c6-re/docs/linux-gameplay-oracle-scope.md` and the
+pinned entry points at `0x2d24090`, `0x2d281c0`, `0x2b31700` and
+`0x2b5bb00`. The direct ID overload at `0x2b5b8d0` permits ID 64 in
+the native comparison. The standalone roster only resolves IDs 0–63.
+The message handler itself rejects 64.
 
 ## Player selection and pending diplomacy
 

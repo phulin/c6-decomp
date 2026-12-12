@@ -27,6 +27,7 @@ void GetUnitCounts(std::span<const UnitDecision> units, bool human, UnitCounts& 
     }
 }
 
+// Linux XP2 RVA 0x2d2aa20
 std::int32_t PlayerDecisions::CommandUnitCount() const {
     UnitCounts counts;
     if (player != -1 && human) {
@@ -124,6 +125,7 @@ const Notification* PlayerNotifications::FindType(std::uint32_t type) const {
     return it == records.end() ? nullptr : &*it;
 }
 
+// Linux XP2 RVA 0x2d30d80
 const Notification* PlayerNotifications::FindEndTurnBlocking(std::int32_t state,
                                                               const PlayerDecisions& player) const {
     for (const auto& record : records) {
@@ -134,10 +136,12 @@ const Notification* PlayerNotifications::FindEndTurnBlocking(std::int32_t state,
     return nullptr;
 }
 
+// Linux XP2 RVA 0x2d30e20
 bool PlayerNotifications::HasEndTurnBlocking(std::int32_t state, const PlayerDecisions& player) const {
     return FindEndTurnBlocking(state, player) != nullptr;
 }
 
+// Linux XP2 RVA 0x2d31060
 std::int32_t PlayerNotifications::GetEndTurnBlocking(const PlayerDecisions& player) const {
     const Notification* best = nullptr;
     for (const auto& record : records) {
@@ -251,19 +255,23 @@ const Notification* NotificationManager::FindType(std::uint32_t type, std::int32
     return player == -1 ? nullptr : players.at(player).FindType(type);
 }
 
+// Linux XP2 RVA 0x2d2f430
 const Notification* NotificationManager::FindEndTurnBlocking(std::int32_t state,
                                                              const PlayerDecisions& player) const {
     return player.player == -1 ? nullptr : players.at(player.player).FindEndTurnBlocking(state, player);
 }
 
+// Linux XP2 RVA 0x2d2f450
 bool NotificationManager::HasEndTurnBlocking(std::int32_t state, const PlayerDecisions& player) const {
     return player.player != -1 && players.at(player.player).HasEndTurnBlocking(state, player);
 }
 
+// Linux XP2 RVA 0x2d2f330
 std::int32_t NotificationManager::GetEndTurnBlocking(const PlayerDecisions& player) const {
     return players.at(player.player).GetEndTurnBlocking(player);
 }
 
+// Linux XP2 RVA 0x2d2f360
 void NotificationManager::Update(const PlayerDecisions& player, const NotificationUpdate& update,
                                  NotificationEffects& effects) {
     auto& owner = players.at(player.player);
@@ -293,6 +301,7 @@ void NotificationManager::Update(const PlayerDecisions& player, const Notificati
     owner.Cleanup();
 }
 
+// Linux XP2 RVA 0x2b5bd70
 std::int32_t NotificationManager::UpdateEndTurnBlockingState(std::int32_t& state, bool refresh,
                                                              const PlayerDecisions& player,
                                                              const NotificationUpdate& update,
@@ -302,14 +311,17 @@ std::int32_t NotificationManager::UpdateEndTurnBlockingState(std::int32_t& state
         Update(player, update, effects);
         next = GetEndTurnBlocking(player);
     }
-    if (state != next) {
-        const auto previous = state;
-        state = next;
-        if (update.local_player == player.player) {
-            effects.LocalBlockingChanged(previous, next);
-        }
-    }
+    SetEndTurnBlockingState(state, next, update.local_player == player.player, effects);
     return state;
+}
+
+// Linux XP2 RVA 0x2b5be10
+void NotificationManager::SetEndTurnBlockingState(std::int32_t& state, std::int32_t next,
+                                                  bool local, NotificationEffects& effects) {
+    if (state == next) return;
+    const auto previous = state;
+    state = next;
+    if (local) effects.LocalBlockingChanged(previous, next);
 }
 
 } // namespace c6

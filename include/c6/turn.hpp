@@ -8,6 +8,7 @@
 
 #include <array>
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <optional>
 #include <span>
@@ -36,6 +37,8 @@ struct PlayerTurn {
     std::int32_t blocking_state = 0;
 
     [[nodiscard]] bool NeedsTurnActivate() const noexcept;
+    [[nodiscard]] bool IsTurnActive() const noexcept;
+    [[nodiscard]] bool CanUnreadyTurn(std::uint32_t mode, bool processing) const noexcept;
     [[nodiscard]] bool IsSimultaneousTurns(std::uint32_t mode) const noexcept;
     [[nodiscard]] bool NeedsSimultaneousActivate(bool simultaneous_turns) const noexcept;
     [[nodiscard]] bool NeedsSequentialActivate(bool simultaneous_turns) const noexcept;
@@ -247,7 +250,8 @@ struct TurnReport {
     enum class Type : std::uint32_t {
         local_active = 0x11c07b90, local_inactive = 0x6e63a083,
         other_active = 0xd7b3572b, other_inactive = 0xf16721cf,
-        activated = 0x8953f126, deactivated = 0x6c4dc5c4, paused_completion = 0xa7b85261
+        activated = 0x8953f126, deactivated = 0x6c4dc5c4, paused_completion = 0xa7b85261,
+        local_unready = 0x1100e2cb, other_unready = 0x24e93f28
     };
     Type type;
     std::int32_t player;
@@ -459,6 +463,14 @@ struct RoundReport {
 };
 
 struct GameTurnComplete;
+struct PlayerTurnUnready;
+
+struct TurnNotifications {
+    NotificationManager& manager;
+    NotificationEffects& effects;
+    PlayerDecisions decisions{};
+    NotificationUpdate update{};
+};
 
 // Required dependencies for the sequential hotseat path. The caller owns the
 // world, policies and message queue. No default upkeep or NPC policy is assumed.
@@ -468,13 +480,17 @@ public:
     WorldTurnManager* world = nullptr;
     // For bound slots, use the manager instead of the five player turn hooks.
     std::array<PlayerTurnManager*, 64> managers{};
+    std::array<TurnNotifications*, 64> notifications{};
     std::uint64_t ai_turn_time = 0;
     [[nodiscard]] std::uint64_t GetAccumulatedTurnTime() const noexcept;
     void ResetAccumulatedTurnTime() noexcept;
 
     virtual ~TurnEffects() = default;
     virtual void EngineRequest(std::uint32_t) {}
-    virtual std::span<const UnitDecision> Decisions(std::int32_t) { return {}; }
+    virtual bool ApproveTurnUnready(std::int32_t, std::uint32_t) { return false; }
+    virtual std::span<const UnitDecision> Decisions(std::int32_t id) {
+        return notifications[id] ? notifications[id]->decisions.units : std::span<const UnitDecision>{};
+    }
     virtual bool HasOutOfTurnProcessing(std::int32_t) { return false; }
     virtual void ValidatePending(std::int32_t) {}
     virtual bool HasPendingSessionStatements(std::int32_t, std::int32_t) { return false; }
@@ -589,6 +605,9 @@ public:
                                            bool ai_processing) const noexcept;
 
     [[nodiscard]] bool IsTurnProcessing() const noexcept;
+    [[nodiscard]] bool IsHumanFirstActivated() const noexcept;
+    [[nodiscard]] std::uint32_t GetActivePlayerCount() const noexcept;
+    [[nodiscard]] std::uint32_t GetActiveAIPlayerCount() const;
     [[nodiscard]] bool NeedsUpdate() const noexcept;
     void SetNeedsUpdate(bool value) noexcept;
     [[nodiscard]] bool AnyNeedTurnActivate() const noexcept;
@@ -630,12 +649,17 @@ public:
     void DoTurn(std::int32_t id, TurnEffects& effects);
     void UpdatePlayer(std::int32_t id, TurnEffects& effects);
     void DeactivatePlayer(std::int32_t id, TurnEffects& effects);
+    bool RequestTurnUnready(const PlayerTurn& player, std::uint32_t reason, TurnEffects& effects) const;
+    bool RequestTurnUnready(std::int32_t player, std::uint32_t reason, TurnEffects& effects) const;
+    bool HandleSendTurnUnready(bool unreadies, TurnEffects& effects,
+                               const std::function<void(PlayerTurnUnready)>& send) const;
     void ExecutePlayerTurnComplete(std::int32_t player, std::uint32_t reason, bool paused,
                                    TurnEffects& effects);
 
     bool operator==(const Processor&) const = default;
 
 private:
+    PlayerDecisions CurrentDecisions(std::int32_t id, const TurnNotifications& binding) const;
     void ValidateRoster() const;
     void BeginTurn(TurnEffects& effects, bool from_update);
     std::vector<std::int32_t> LivingPlayers() const;
@@ -643,6 +667,16 @@ private:
 };
 
 // Delivery is distinct from the driver's active-player request checks.
+struct PlayerTurnUnready {
+    static constexpr std::uint32_t type = 0xe8a26b84;
+    std::int32_t player;
+    PlayerTurnUnready() noexcept;
+    explicit PlayerTurnUnready(std::int32_t player) noexcept;
+    void Init(std::int32_t player) noexcept;
+    [[nodiscard]] bool GetUnreadiesTurn() const noexcept;
+    void Execute(Processor& processor, TurnEffects& effects) const;
+};
+
 struct PlayerTurnComplete {
     std::int32_t player;
     std::uint32_t reason;
