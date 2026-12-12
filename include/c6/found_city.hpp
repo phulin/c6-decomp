@@ -1,0 +1,162 @@
+#pragma once
+
+#include "c6/city_turn.hpp"
+#include "c6/identity.hpp"
+#include "c6/starting_grants.hpp"
+
+#include <string>
+
+namespace c6::found_city {
+
+using initialization::Hash;
+using initialization::Id;
+using initialization::StartingUnit;
+
+struct Plot {
+    Id owner = -1, landmass = -1, continent = -1;
+    bool water = false, impassable = false, city = false;
+    Id feature = -1, district = -1, improvement = -1, improvement_owner = -1;
+    std::optional<WorkerCityID> purchased{}, working{};
+};
+
+struct Feature {
+    bool settlement = true, removable = false;
+};
+
+struct Era {
+    Id capital_population = 1, other_population = 1;
+    Id capital_housing = 0, other_housing = 0;
+    Id capital_amenities = 0, other_amenities = 0, tiles = 0;
+};
+
+struct Parameters {
+    Id original_owner = -1;
+    bool capital = false, original_capital = false;
+    Hash transfer = initialization::none;
+    Id founded = -1;
+    std::string name{};
+};
+
+// Addresses must remain stable. The city turn, identity and religion components
+// borrow their owning city's population and the live player's religion.
+struct Record {
+    WorkerCityID key;
+    City city{0, 0};
+    CityBuildQueue queue{};
+    CityBuildings buildings{};
+    CityCitizens citizens{};
+    CityTurnState turn{city, queue, citizens};
+    GrowthSources growth{};
+    identity::CulturalIdentity identity;
+    religion::CityView view;
+    religion::CityReligion faith{};
+    bool original_capital = false, center_complete = false;
+    Id founded = -1;
+    Hash transfer = initialization::none;
+    std::string name{};
+
+    Record(WorkerCityID, const religion::PlayerReligion&);
+    Record(const Record&) = delete;
+    Record& operator=(const Record&) = delete;
+    void ChangeHousingFromStartingEraModifier(Id delta);
+    void ChangeAmenitiesFromStartingEra(Id delta);
+};
+
+struct Player {
+    std::map<Hash, Record> cities{};
+    Hash peak = 0, serial = 0;
+    Id home_continent = -1, extra_off_continent = 0, modified_tiles = 0;
+    std::vector<Id> continents{};
+    bool settling_disabled = false, annex_with_tokens = false;
+    Id most_tokens = 0;
+    std::map<Id, Id> tokens{};
+    [[nodiscard]] bool IsSettlingDisabled() const;
+};
+
+enum class Step {
+    feature_removed, initialized, appeal, district_complete, valid_domains,
+    population, expel, activate_improvement, annexed, district_costs, city_ai,
+    starting_buildings, created, new_continent, capital_changed, failed_placement,
+    identity_created, delayed_death, remove_sight, formation_changed
+};
+
+// Per-game city stores, shared map queries, definitions and subscriber hooks.
+// The initializer supplies the map, player lists, turn, configuration and RNG.
+struct World {
+    initialization::StartingGrants& grants;
+    religion::GameReligion& religions;
+    std::map<Id, Player> players{};
+    std::vector<Plot> plots{};
+    std::map<Id, Feature> features{};
+    std::set<Id> founders{}, auto_spread{}, capturable_improvements{};
+    std::map<Hash, Id> starting_tiles{};
+    std::map<Id, Era> eras{}; // StartEra entries keyed by configured era index.
+    Id minimum_range = 3, center_district = -1, game_era = 0;
+    std::vector<bool> capital_buildings{};
+    BuildingStats* stats = nullptr;
+    bool unserializing = false;
+    const identity::Context* identities = nullptr;
+    std::function<std::string(Id, bool, PlotCoord)> generate_name{};
+    std::function<void(const std::string&)> mark_name{};
+    std::function<WorkerInputs(Record&)> workers{};
+    std::function<std::vector<Id>(const Record&)> buyable{};
+    // Plot index in the last argument. -1 when no plot is involved.
+    std::function<void(Step, Record*, StartingUnit*, Id)> dispatch{};
+
+    [[nodiscard]] Id GetStartingCapitalPopulation() const;
+    [[nodiscard]] Id GetStartingOtherPopulation() const;
+    [[nodiscard]] Id GetStartingCapitalHousing() const;
+    [[nodiscard]] Id GetStartingOtherHousing() const;
+    [[nodiscard]] Id GetStartingCapitalAmenities() const;
+    [[nodiscard]] Id GetStartingOtherAmenities() const;
+    [[nodiscard]] Id GetNumTiles() const;
+    [[nodiscard]] const Record* GetOriginalCapitalCity(Id owner) const;
+    [[nodiscard]] bool CanSetOriginalCapital(Id owner) const;
+    [[nodiscard]] std::optional<WorkerCityID> FindCityWithinMinimumDistanceToCity(
+        const Map::Plot&) const;
+    void EnumerateCityMinimumDistancePlots(const Record*, const Map::Visitor&) const;
+    [[nodiscard]] bool IsValidFoundLocation(Id owner, Id x, Id y) const;
+    [[nodiscard]] bool IsValidFoundLocation(Id owner, PlotCoord) const;
+    [[nodiscard]] bool IsValidLocation(const Record&, Id x, Id y) const;
+    [[nodiscard]] Id GetNumStartingPlots(const Record*) const;
+    void AnnexPlot(Record&, PlotCoord);
+    void AcquireRingPlot(Record&, const Map::Plot&, Id& remaining);
+    void AcquirePlots(Record&, Id count, bool include_ring);
+    void OnPlayerGaveInfluenceToken(Record*, Id sender, Id count);
+    void DoFoundCity(Record&);
+    void Initialize(Record&, const Parameters&);
+    Record* Create(Id owner, const Parameters&);
+    Record* Create(Id owner, const Parameters&, PlotCoord, bool transfer);
+    bool Set(Record&, PlotCoord, bool transfer);
+    bool Set(Record&, Id x, Id y, bool transfer);
+    void SetAsCapital(Record&, bool);
+    void AddPalace(Record&);
+    void Remove(StartingUnit&);
+    void RemoveUnit(Id owner, movement::Id formation, movement::Id unit);
+    void DestroyFormation(Id owner, std::optional<movement::Id> formation);
+    void DelayedDestroy(StartingUnit*);
+    // Call only after releasing references to the unit and its formation.
+    void Destroy(StartingUnit*);
+
+private:
+    friend struct FoundCity;
+    [[nodiscard]] const Era* StartingEra() const;
+    [[nodiscard]] const Feature* Removable(const Plot&) const;
+    [[nodiscard]] const Map& Geometry() const;
+    [[nodiscard]] WorkerInputs Workers(Record&) const;
+    [[nodiscard]] const Map::Plot* Near(const Map::Plot&, Id dq, Id dr) const;
+    void Signal(Step, Record*, StartingUnit* = nullptr, Id plot = -1);
+};
+
+struct FoundCity : skip_turn::BaseHandler {
+    World& world;
+    // Optional native preview result map. Only key 0x947248c1 is written.
+    std::map<Hash, Id>* results;
+    explicit FoundCity(World&, std::map<Hash, Id>* = nullptr);
+    [[nodiscard]] static Hash GetOperationHash();
+    bool CanStart(const skip_turn::Manager&, const skip_turn::Operation&,
+                  std::optional<PlotCoord>, bool visible_only) const override;
+    void Start(skip_turn::Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
+};
+
+} // namespace c6::found_city
