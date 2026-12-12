@@ -15,6 +15,8 @@
 #include <utility>
 #include <vector>
 
+namespace c6::city_transfer { struct Player; }
+
 namespace c6::eras {
 
 using Int = std::int32_t;
@@ -96,6 +98,7 @@ struct Player {
     identity::Player* loyalty = nullptr;
     ActivationEffects* transfers = nullptr;
     std::optional<Int> excess_score{}; // Player dynamic property 0xdee04aee
+    city_transfer::Player* city_transfers = nullptr;
 };
 
 struct Effects {

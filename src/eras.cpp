@@ -1,4 +1,5 @@
 #include "c6/eras.hpp"
+#include "c6/city_transfer.hpp"
 
 #include <algorithm>
 #include <bit>
@@ -470,9 +471,11 @@ void GameEras::HandleDarkAgeCityLoss(Int player) {
         const Int city = eligible[i];
         if (!p.cities.contains(city)) continue;
         if (!game.game_attached) break;
-        if (!p.transfers) throw std::logic_error("dark age city loss requires a transfer manager");
+        if (!p.city_transfers && !p.transfers)
+            throw std::logic_error("dark age city loss requires a transfer manager");
         if (effects.city_lost) effects.city_lost(player, city);
-        p.transfers->TransferCityByCulturalIdentity(city, target);
+        if (p.city_transfers) p.city_transfers->TransferCityByCulturalIdentity(city, target);
+        else p.transfers->TransferCityByCulturalIdentity(city, target);
     }
 }
 

@@ -47,6 +47,7 @@ cpp_checks!(identity);
 cpp_checks!(governors);
 cpp_checks!(congress);
 cpp_checks!(eras);
+cpp_checks!(city_transfer);
 cpp_checks!(turn);
 cpp_checks!(initialization);
 cpp_checks!(starting_grants);
