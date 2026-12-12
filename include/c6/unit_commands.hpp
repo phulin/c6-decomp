@@ -1,0 +1,150 @@
+#pragma once
+
+#include "c6/espionage.hpp"
+#include "c6/skip_turn.hpp"
+
+#include <cstdint>
+#include <functional>
+#include <map>
+#include <memory>
+#include <vector>
+
+namespace c6 {
+class Processor;
+struct PromoteUnit;
+namespace combat { class HealthEffects; }
+}
+
+namespace c6::unit_commands {
+
+using Hash = std::uint32_t;
+using Int = std::int32_t;
+inline constexpr Hash wake = 0x0bf458e5, cancel = 0x1fc9af6d, promote = 0xb4edd43f,
+                      upgrade = 0xd34b69c0, disperse_clan = 0x25eb8706, raid_clan = 0xad4cd51e;
+inline constexpr auto command_started = static_cast<skip_turn::EventType>(0xfc7db95e);
+
+// Decoded scalar input and scalar/array output for the supported handlers.
+struct Values {
+    std::map<Hash, Int> scalars{};
+    std::map<Hash, std::vector<Int>> arrays{};
+};
+
+struct Parameters {
+    Int modifiers;
+    Parameters();
+    virtual ~Parameters() = default;
+    virtual bool Read(const Values&) = 0;
+};
+
+struct Command {
+    Int runtime_id;
+    std::shared_ptr<Parameters> parameters;
+    Int flags;
+    Command();
+};
+
+struct Request : Command {
+    bool from_user;
+    Request();
+};
+
+struct Actor;
+
+struct Promotions {
+    UnitExperience& xp;
+    combat::HealthEffects& health_effects;
+    Int heal_amount, no_finish_moves = 0;
+    std::function<PromoteUnit*(Int owner)> find_notification{};
+    std::function<void(Int)> level_changed{}, promotion_signal{};
+
+    bool GetPromoteNoFinishMoves() const;
+    void Promote(const Actor&, Int promotion);
+};
+
+// All references describe the same unit. Without a live processor the
+// operations context supplies the resolved turn and player queries.
+struct Actor {
+    skip_turn::Manager& operations;
+    initialization::StartingUnit& unit;
+    Promotions* promotions = nullptr;
+    const Processor* turns = nullptr;
+    bool escaping_spy = false;
+};
+
+struct BaseHandler {
+    explicit BaseHandler(Hash type) : hash(type) {}
+    virtual ~BaseHandler() = default;
+    const Hash hash;
+    Int runtime_id = -1;
+    Hash GetHash() const;
+    void Register(Int id);
+    virtual bool CanStart(const Actor&, const Command&, bool preview, Values*) = 0;
+    virtual bool GetResults(const Actor&, const Command&, bool preview, Values*);
+    virtual void Start(Actor&, const Command&);
+    virtual bool MakeRequest(const Values&, Request&) const;
+    virtual std::shared_ptr<Parameters> MakeParameters() const;
+};
+
+struct Manager {
+    // Loaded UnitCommands entries indexed by type hash. Absent definitions
+    // remain registered, but cannot hold cycling.
+    std::map<Hash, bool> hold_cycling{};
+    // Optional factory for external commands. The second argument marks
+    // an expansion-specific replacement or addition.
+    std::function<std::unique_ptr<BaseHandler>(Hash, bool)> factory{};
+
+    void Initialize();
+    void Uninitialize();
+    void RegisterCommands();
+    void RegisterXP2Upgrade();
+    void UnregisterCommands();
+    void Register(std::unique_ptr<BaseHandler>);
+    BaseHandler* GetHandler(Int);
+    const BaseHandler* GetHandler(Int) const;
+    Int GetHandlerIDFromHash(Hash) const;
+    BaseHandler* GetHandlerFromHash(Hash);
+    const BaseHandler* GetHandlerFromHash(Hash) const;
+    bool MakeRequest(Hash, const Values&, Request&) const;
+    bool MakeParameters(Request&) const;
+    bool CanStart(const Actor&, const Command&, bool preview = false, Values* = nullptr);
+    bool GetResults(const Actor&, const Command&, bool preview = false, Values* = nullptr);
+    void Start(Actor&, const Request&);
+    void Execute(Actor&, const Request&);
+    bool HoldCycling(const Actor&);
+
+private:
+    std::vector<std::unique_ptr<BaseHandler>> handlers{};
+    std::map<Hash, Int> ids{};
+    void RegisterExternal(Hash, bool expansion = false);
+};
+
+struct Wake final : BaseHandler {
+    Wake();
+    bool CanStart(const Actor&, const Command&, bool, Values*) override;
+    void Start(Actor&, const Command&) override;
+};
+
+struct Cancel final : BaseHandler {
+    Cancel();
+    bool CanStart(const Actor&, const Command&, bool, Values*) override;
+    void Start(Actor&, const Command&) override;
+    static Request MakeRequest(const Manager&);
+    using BaseHandler::MakeRequest;
+};
+
+struct Promote final : BaseHandler {
+    struct ClassParameters final : Parameters {
+        Int promotion;
+        ClassParameters();
+        bool Read(const Values&) override;
+    };
+    Promote();
+    std::shared_ptr<Parameters> MakeParameters() const override;
+    static Int GetCommandType(const Manager&);
+    static bool MakeRequests(const Manager&, Int promotion, Request&);
+    bool CanStart(const Actor&, const Command&, bool, Values*) override;
+    bool GetResults(const Actor&, const Command&, bool, Values*) override;
+    void Start(Actor&, const Command&) override;
+};
+
+} // namespace c6::unit_commands

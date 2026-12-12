@@ -1,0 +1,419 @@
+#include "c6/unit_commands.hpp"
+
+#include "c6/fortify.hpp"
+#include "c6/training.hpp"
+#include "c6/unit_lifetime.hpp"
+
+#include <stdexcept>
+#include <string>
+#include <utility>
+
+namespace c6::unit_commands {
+
+// Linux XP2 RVA 0x2021b80
+Command::Command() : runtime_id(-1), parameters(), flags(0) {}
+
+// Linux XP2 RVA 0x20214d0
+Request::Request() : from_user(false) {}
+
+// Linux XP2 RVA 0x2d51cb0
+Parameters::Parameters() : modifiers(0) {}
+
+// Linux XP2 RVA 0x2d7d1f0
+Hash BaseHandler::GetHash() const { return hash; }
+
+// Linux XP2 RVA 0x2d7e720
+void BaseHandler::Register(Int id) { runtime_id = id; }
+
+// Linux XP2 RVA 0x2d8bc30
+void Manager::Register(std::unique_ptr<BaseHandler> handler) {
+    if (!handler) throw std::invalid_argument("missing unit command handler");
+    for (std::size_t i = 0; i < handlers.size(); ++i) {
+        if (handlers[i]->GetHash() != handler->GetHash()) continue;
+        handlers[i].reset();
+        handlers[i] = std::move(handler);
+        handlers[i]->Register(static_cast<Int>(i));
+        return;
+    }
+    const auto id = static_cast<Int>(handlers.size());
+    handler->Register(id);
+    handlers.push_back(std::move(handler));
+    ids[handlers.back()->GetHash()] = id;
+}
+
+// Linux XP2 RVA 0x2d8b650
+BaseHandler* Manager::GetHandler(Int id) {
+    return static_cast<Hash>(id) < handlers.size() ? handlers[id].get() : nullptr;
+}
+
+// Linux XP2 RVA 0x2d8b680
+const BaseHandler* Manager::GetHandler(Int id) const {
+    return static_cast<Hash>(id) < handlers.size() ? handlers[id].get() : nullptr;
+}
+
+// Linux XP2 RVA 0x2d8b710
+Int Manager::GetHandlerIDFromHash(Hash hash) const {
+    const auto found = ids.find(hash);
+    return found == ids.end() ? -1 : found->second;
+}
+
+// Linux XP2 RVA 0x2d8b6b0
+BaseHandler* Manager::GetHandlerFromHash(Hash hash) {
+    const auto id = GetHandlerIDFromHash(hash);
+    return id == -1 ? nullptr : GetHandler(id);
+}
+
+// Linux XP2 RVA 0x2d8b6e0
+const BaseHandler* Manager::GetHandlerFromHash(Hash hash) const {
+    const auto id = GetHandlerIDFromHash(hash);
+    return id == -1 ? nullptr : GetHandler(id);
+}
+
+// Linux XP2 RVA 0x2d8b5f0
+void Manager::UnregisterCommands() {
+    for (auto& handler : handlers) handler.reset();
+    handlers.clear();
+    ids.clear();
+}
+
+// Linux XP2 RVA 0x2d8b5c0
+void Manager::Uninitialize() { UnregisterCommands(); }
+
+namespace {
+struct Unbound final : BaseHandler {
+    using BaseHandler::BaseHandler;
+    [[noreturn]] void Missing() const {
+        throw std::logic_error("unbound unit command at runtime ID " + std::to_string(runtime_id));
+    }
+    bool CanStart(const Actor&, const Command&, bool, Values*) override { Missing(); }
+    bool GetResults(const Actor&, const Command&, bool, Values*) override { Missing(); }
+    void Start(Actor&, const Command&) override { Missing(); }
+    std::shared_ptr<Parameters> MakeParameters() const override { Missing(); }
+};
+}
+
+void Manager::RegisterExternal(Hash hash, bool expansion) {
+    auto handler = factory ? factory(hash, expansion) : nullptr;
+    if (!handler) handler = std::make_unique<Unbound>(hash);
+    if (handler->GetHash() != hash) throw std::invalid_argument("unit command factory hash mismatch");
+    Register(std::move(handler));
+}
+
+// Linux XP2 RVA 0x2d7bed0
+void Manager::RegisterCommands() {
+    Register(std::make_unique<Wake>());
+    Register(std::make_unique<Cancel>());
+    RegisterExternal(0x73cd1698); // Delete
+    RegisterExternal(0xc9903c80); // EnterFormation
+    RegisterExternal(0xfcfe4c4d); // ExitFormation
+    RegisterExternal(0x165502d8); // ActivateGreatPerson
+    RegisterExternal(0xb8e60f7f); // DistrictProduction
+    RegisterExternal(0x1d13421d); // FormCorps
+    RegisterExternal(0xae2337d1); // FormArmy
+    RegisterExternal(0xdc60e164); // CondemnHeretic
+    RegisterExternal(0xad2ecad4); // NameUnit
+    RegisterExternal(0x666d2d87); // WonderProduction
+    RegisterExternal(0x0f423544); // HarvestWonder
+    Register(std::make_unique<Promote>());
+    RegisterExternal(0x2a50a9d8); // Airlift
+    RegisterExternal(upgrade);
+    RegisterExternal(0x9ff82652); // Jump
+    RegisterExternal(0x4d75cf01); // ExecuteScript
+    RegisterExternal(0xfd1bd244); // BuildingProduction
+    RegisterExternal(0x19d6e65c); // HeroKillWeakerUnit
+    RegisterExternal(0xa46efbb1); // HeroTransformUnit
+    RegisterExternal(0xa3acd12f); // HeroGrantRandomTechBoost
+    RegisterExternal(0xbd267d77); // HeroGrantEnvoy
+    RegisterExternal(0xe6a84cbe); // HeroForceLevyMilitary
+    RegisterExternal(0xcc3352ac); // HeroCompleteDistrict
+    RegisterExternal(0x55fbb654); // HeroDestroyDevelopment
+    RegisterExternal(0x5fb835b2); // HeroRestoreUnitMoves
+    RegisterExternal(0x9b988476); // HeroNavalGoldRaid
+    RegisterExternal(0x5ea3895f); // HeroResourceInspire
+    RegisterExternal(0x2b5d4664); // HeroAreaDamageHeal
+    RegisterExternal(0xdfda903b); // HeroCreateRandomResource
+    RegisterExternal(disperse_clan);
+    RegisterExternal(raid_clan);
+    RegisterExternal(0xa366b090); // Unlevy
+    RegisterExternal(0xba044881); // PetTheDog
+    RegisterExternal(0xb3ec17d3); // ProjectProduction
+    RegisterExternal(0xd854f833); // Paradrop
+    RegisterExternal(0x940a6c81); // PriorityTarget
+    RegisterExternal(0xb45e3413); // SpreadDissent
+    RegisterExternal(0xdc60e164, true); // XP2 CondemnHeretic
+    RegisterExternal(0xb8e60f7f, true); // XP2 DistrictProduction
+    RegisterExternal(0xad2ecad4, true); // XP2 NameUnit
+    RegisterExternal(0x5ea751e8, true); // XP2 PlunderTradeRoute
+}
+
+// Called at the end of XP2 InitializeComponents, after the component pass.
+// Linux XP2 RVA 0x2d94120
+void Manager::RegisterXP2Upgrade() { RegisterExternal(upgrade, true); }
+
+// Linux XP2 RVA 0x2d8b590
+void Manager::Initialize() {
+    Uninitialize();
+    handlers.reserve(16);
+    RegisterCommands();
+}
+
+// Linux XP2 RVA 0x2d7e870
+std::shared_ptr<Parameters> BaseHandler::MakeParameters() const { return {}; }
+
+// Linux XP2 RVA 0x2d7e7a0
+bool BaseHandler::MakeRequest(const Values& values, Request& out) const {
+    out.parameters = MakeParameters();
+    if (const auto i = values.scalars.find(0xc65a8ea6); i != values.scalars.end())
+        out.flags = i->second;
+    if (out.parameters) {
+        if (const auto i = values.scalars.find(0x97b20a17); i != values.scalars.end())
+            out.parameters->modifiers = i->second;
+        out.parameters->Read(values);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2d8ba30
+bool Manager::MakeRequest(Hash hash, const Values& values, Request& out) const {
+    out.runtime_id = GetHandlerIDFromHash(hash);
+    if (out.runtime_id == -1) return false;
+    const auto* handler = GetHandler(out.runtime_id);
+    return handler && handler->MakeRequest(values, out);
+}
+
+// Linux XP2 RVA 0x2d8ba80
+bool Manager::MakeParameters(Request& out) const {
+    if (out.runtime_id == -1) return false;
+    const auto* handler = GetHandler(out.runtime_id);
+    if (!handler) return false;
+    out.parameters = handler->MakeParameters();
+    return true;
+}
+
+// Linux XP2 RVA 0x2d7d200
+bool BaseHandler::GetResults(const Actor&, const Command&, bool, Values*) { return false; }
+
+// Linux XP2 RVA 0x2d7e730
+void BaseHandler::Start(Actor& actor, const Command&) {
+    const auto local = actor.turns ? actor.turns->local_player : actor.operations.context.local_player;
+    if (actor.unit.owner == local) actor.operations.Send({command_started, GetHash()});
+}
+
+namespace {
+bool human_owner(const Actor& actor) {
+    return actor.turns ? actor.turns->players.at(actor.unit.owner).human
+                       : actor.operations.context.player_human;
+}
+
+bool eligible(const Actor& actor, bool preview) {
+    const auto& manager = actor.operations;
+    const auto& context = manager.context;
+    if (!preview) {
+        const auto owner = actor.unit.owner;
+        if (actor.turns) {
+            if (!actor.turns->IsAllowTacticalCommands(owner) ||
+                !actor.turns->players.at(owner).IsTurnActive()) return false;
+        } else if (!context.tactical_commands || !context.turn_active) return false;
+        if (human_owner(actor) && context.paused) return false;
+    }
+    if (!manager.operations.queue.empty() && !manager.CanCurrentOperationBeInterrupted(-1)) return false;
+    return !actor.unit.health.IsDead() && !manager.operations.IsDelayedDeath();
+}
+}
+
+// Linux XP2 RVA 0x2d8b7b0
+bool Manager::CanStart(const Actor& actor, const Command& command, bool preview, Values* results) {
+    if (!eligible(actor, preview)) return false;
+    auto* handler = GetHandler(command.runtime_id);
+    if (!handler) throw std::invalid_argument("CanStart requires a registered unit command");
+    return handler->CanStart(actor, command, preview, results);
+}
+
+// Linux XP2 RVA 0x2d8b8d0
+bool Manager::GetResults(const Actor& actor, const Command& command, bool preview, Values* results) {
+    if (!eligible(actor, preview)) return false;
+    auto* handler = GetHandler(command.runtime_id);
+    if (!handler) throw std::invalid_argument("GetResults requires a registered unit command");
+    return handler->GetResults(actor, command, preview, results);
+}
+
+// Linux XP2 RVA 0x2d8b770
+void Manager::Start(Actor& actor, const Request& request) {
+    if (auto* handler = GetHandler(request.runtime_id)) handler->Start(actor, request);
+}
+
+// Linux XP2 RVA 0x2d8b9f0
+void Manager::Execute(Actor& actor, const Request& request) {
+    if (CanStart(actor, request, false, nullptr)) Start(actor, request);
+}
+
+// Linux XP2 RVA 0x2d8bb00
+bool Manager::HoldCycling(const Actor& actor) {
+    for (const auto& handler : handlers) {
+        const auto def = hold_cycling.find(handler->GetHash());
+        if (def == hold_cycling.end() || !def->second) continue;
+        Command command;
+        Values results;
+        command.runtime_id = GetHandlerIDFromHash(handler->GetHash());
+        if (CanStart(actor, command, false, &results)) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2d92120
+Wake::Wake() : BaseHandler(wake) {}
+
+// Linux XP2 RVA 0x2d92140
+bool Wake::CanStart(const Actor& actor, const Command&, bool, Values*) {
+    const auto& manager = actor.operations;
+    return manager.unit.activity != skip_turn::intercept && !actor.escaping_spy &&
+        !manager.operations.IsAutomated() && fortify::IsWaiting(manager.unit);
+}
+
+// Linux XP2 RVA 0x2d92190
+void Wake::Start(Actor& actor, const Command& cmd) {
+    auto& manager = actor.operations;
+    if (manager.operations.HasPendingOperations()) manager.Clear();
+    manager.SetActivityType(skip_turn::awake);
+    BaseHandler::Start(actor, cmd);
+}
+
+// Linux XP2 RVA 0x2d7f030
+Cancel::Cancel() : BaseHandler(cancel) {}
+
+// Linux XP2 RVA 0x2d7f050
+bool Cancel::CanStart(const Actor& actor, const Command&, bool, Values*) {
+    const auto& ops = actor.operations.operations;
+    return !ops.IsAutomated() && ops.HasPendingOperations();
+}
+
+// Linux XP2 RVA 0x2d7f080
+void Cancel::Start(Actor& actor, const Command& cmd) {
+    actor.operations.Clear();
+    BaseHandler::Start(actor, cmd);
+}
+
+// Linux XP2 RVA 0x2d7f0c0
+Request Cancel::MakeRequest(const Manager& manager) {
+    Request request;
+    request.runtime_id = manager.GetHandlerIDFromHash(cancel);
+    return request;
+}
+
+// Linux XP2 RVA 0x2d8faa0
+Promote::Promote() : BaseHandler(promote) {}
+
+// Storage is zero-filled by MakeParameters before construction.
+// Linux XP2 RVA 0x2d90180
+Promote::ClassParameters::ClassParameters() : promotion(0) {}
+
+// Linux XP2 RVA 0x2d8fa50
+bool Promote::ClassParameters::Read(const Values& values) {
+    if (const auto i = values.scalars.find(0xc8b78a39); i != values.scalars.end())
+        promotion = i->second;
+    return true;
+}
+
+// Linux XP2 RVA 0x2d8ff70
+std::shared_ptr<Parameters> Promote::MakeParameters() const {
+    return std::make_shared<ClassParameters>();
+}
+
+// Linux XP2 RVA 0x2d8fa80
+Int Promote::GetCommandType(const Manager& manager) {
+    return manager.GetHandlerIDFromHash(promote);
+}
+
+// Linux XP2 RVA 0x2d8fef0
+bool Promote::MakeRequests(const Manager& manager, Int promotion, Request& request) {
+    request.runtime_id = manager.GetHandlerIDFromHash(promote);
+    if (!manager.MakeParameters(request) || !request.parameters)
+        throw std::logic_error("missing Promote registration");
+    dynamic_cast<ClassParameters&>(*request.parameters).promotion = promotion;
+    return true;
+}
+
+namespace {
+Promotions& promotions(const Actor& actor) {
+    if (!actor.promotions) throw std::logic_error("missing promotion bindings");
+    return *actor.promotions;
+}
+
+bool choices(const UnitExperience& xp, const Command& cmd, Values* results) {
+    if (!results) {
+        if (!cmd.parameters) return false;
+        const auto id = dynamic_cast<const Promote::ClassParameters&>(*cmd.parameters).promotion;
+        return id != -1 && xp.CanEarnPromotion(id, false);
+    }
+    std::vector<Int> available;
+    for (std::size_t i = 0; i < xp.player.definitions.size(); ++i) {
+        const auto id = static_cast<Int>(i);
+        if (xp.CanEarnPromotion(id, false)) available.push_back(id);
+    }
+    const bool found = !available.empty();
+    results->arrays[0x315247e7] = std::move(available);
+    return found;
+}
+}
+
+// Linux XP2 RVA 0x2d8fac0
+bool Promote::CanStart(const Actor& actor, const Command& cmd, bool, Values* results) {
+    const auto& xp = promotions(actor).xp;
+    return actor.operations.unit.CanMove() && xp.can_promote &&
+        !actor.operations.operations.HasPendingOperations() && choices(xp, cmd, results);
+}
+
+// Linux XP2 RVA 0x2d8fc70
+bool Promote::GetResults(const Actor& actor, const Command& cmd, bool, Values* results) {
+    const auto xp = promotions(actor).xp;
+    return choices(xp, cmd, results);
+}
+
+// Linux XP2 RVA 0x2d90160
+bool Promotions::GetPromoteNoFinishMoves() const { return no_finish_moves > 0; }
+
+// Linux XP2 RVA 0x2c184c0
+void Promotions::Promote(const Actor& actor, Int promotion) {
+    if (!xp.can_promote) return;
+    auto& unit = xp.unit;
+    if (promotion != -1 && xp.CanEarnPromotion(promotion, false)) {
+        xp.SetPromotion(promotion);
+        if (fortify::IsCombat(actor.operations.unit))
+            unit.health.ChangeDamage(static_cast<Int>(0u - static_cast<Hash>(heal_amount)), health_effects);
+        xp.level = static_cast<Int>(static_cast<Hash>(xp.level) + 1);
+        xp.can_promote = false;
+        if (xp.player.types[unit.type].random_choices > 0)
+            xp.player.SetPromotionSelected(unit.id, promotion, true);
+        xp.notify_needed = false;
+        if (human_owner(actor) && find_notification) {
+            if (auto* notice = find_notification(unit.owner))
+                unit_lifetime::RemovePromotableUnit(*notice, unit_lifetime::GetComponentID(unit));
+        }
+        if (level_changed) level_changed(xp.level);
+        if (xp.report) xp.report(0xa038d885, xp.level);
+        if (unit.stored_promotions > 0) {
+            const auto delta = static_cast<Hash>(xp.GetExperienceForNextLevel()) - xp.GetExperiencePoints();
+            xp.at_threshold = false;
+            xp.ChangeExperience(static_cast<Int>(delta));
+            CityTraining::ChangeStoredPromotions(unit, -1);
+        }
+    }
+    xp.at_threshold = false;
+    if (promotion_signal) promotion_signal(promotion);
+}
+
+// Linux XP2 RVA 0x2d8fe30
+void Promote::Start(Actor& actor, const Command& cmd) {
+    if (!cmd.parameters) throw std::invalid_argument("Promote requires a promotion");
+    const auto id = dynamic_cast<const ClassParameters&>(*cmd.parameters).promotion;
+    auto& manager = actor.operations;
+    manager.Send({command_started, GetHash(), id});
+    auto& state = promotions(actor);
+    state.Promote(actor, id);
+    if (!state.GetPromoteNoFinishMoves()) {
+        if (!manager.moves) throw std::logic_error("Promote requires movement services");
+        manager.moves->player.FinishUnitMoves(actor.unit.id, manager.moves->reports);
+    }
+}
+
+} // namespace c6::unit_commands

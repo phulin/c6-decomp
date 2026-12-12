@@ -33,6 +33,7 @@ cpp_checks!(religion);
 cpp_checks!(religious_units);
 cpp_checks!(found_religion);
 cpp_checks!(player_operations);
+cpp_checks!(unit_commands);
 cpp_checks!(fortify);
 cpp_checks!(unit_activation);
 cpp_checks!(unit_upgrade);

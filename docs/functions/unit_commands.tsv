@@ -1,0 +1,46 @@
+rva	implementation	test	status	limits
+0x20214d0	c6::unit_commands::Request::Request	tests/unit_commands.cpp registration	implemented	-
+0x2021b80	c6::unit_commands::Command::Command	tests/unit_commands.cpp registration	implemented	-
+0x2c184c0	c6::unit_commands::Promotions::Promote	tests/unit_commands.cpp stored_promotions, battlecry	implemented	Supplied rules, health and subscriber bindings. Selected archived Battlecry fields and RNG.
+0x2d51cb0	c6::unit_commands::Parameters::Parameters	tests/unit_commands.cpp requests	implemented	-
+0x2d7bed0	c6::unit_commands::Manager::RegisterCommands	tests/unit_commands.cpp registration	implemented	XP2 pass with 43 registrations. External handlers retain IDs and require bindings.
+0x2d7d1f0	c6::unit_commands::BaseHandler::GetHash	tests/unit_commands.cpp registration	implemented	-
+0x2d7d200	c6::unit_commands::BaseHandler::GetResults	tests/unit_commands.cpp queue_commands	implemented	-
+0x2d7e720	c6::unit_commands::BaseHandler::Register	tests/unit_commands.cpp registration	implemented	-
+0x2d7e730	c6::unit_commands::BaseHandler::Start	tests/unit_commands.cpp queue_commands	implemented	-
+0x2d7e7a0	c6::unit_commands::BaseHandler::MakeRequest	tests/unit_commands.cpp requests	implemented	Decoded scalar inputs and handler-specific reader.
+0x2d7e870	c6::unit_commands::BaseHandler::MakeParameters	tests/unit_commands.cpp queue_commands	implemented	-
+0x2d7f030	c6::unit_commands::Cancel::Cancel	tests/unit_commands.cpp queue_commands	implemented	-
+0x2d7f050	c6::unit_commands::Cancel::CanStart	tests/unit_commands.cpp queue_commands	implemented	-
+0x2d7f080	c6::unit_commands::Cancel::Start	tests/unit_commands.cpp queue_commands	implemented	-
+0x2d7f0c0	c6::unit_commands::Cancel::MakeRequest	tests/unit_commands.cpp queue_commands	implemented	-
+0x2d8b590	c6::unit_commands::Manager::Initialize	tests/unit_commands.cpp registration	implemented	Game-owned registry. XP2 Upgrade follows separately.
+0x2d8b5c0	c6::unit_commands::Manager::Uninitialize	tests/unit_commands.cpp registration	implemented	-
+0x2d8b5f0	c6::unit_commands::Manager::UnregisterCommands	tests/unit_commands.cpp registration	implemented	-
+0x2d8b650	c6::unit_commands::Manager::GetHandler	tests/unit_commands.cpp registration	implemented	-
+0x2d8b680	c6::unit_commands::Manager::GetHandler	tests/unit_commands.cpp registration	implemented	Const overload.
+0x2d8b6b0	c6::unit_commands::Manager::GetHandlerFromHash	tests/unit_commands.cpp registration	implemented	-
+0x2d8b6e0	c6::unit_commands::Manager::GetHandlerFromHash	tests/unit_commands.cpp registration	implemented	Const overload.
+0x2d8b710	c6::unit_commands::Manager::GetHandlerIDFromHash	tests/unit_commands.cpp registration	implemented	-
+0x2d8b770	c6::unit_commands::Manager::Start	tests/unit_commands.cpp dispatch	implemented	-
+0x2d8b7b0	c6::unit_commands::Manager::CanStart	tests/unit_commands.cpp dispatch	implemented	Live processor or resolved turn fields. Registered ID required after gates.
+0x2d8b8d0	c6::unit_commands::Manager::GetResults	tests/unit_commands.cpp dispatch	implemented	Live processor or resolved turn fields. Registered ID required after gates.
+0x2d8b9f0	c6::unit_commands::Manager::Execute	tests/unit_commands.cpp dispatch	implemented	-
+0x2d8ba30	c6::unit_commands::Manager::MakeRequest	tests/unit_commands.cpp requests	implemented	-
+0x2d8ba80	c6::unit_commands::Manager::MakeParameters	tests/unit_commands.cpp requests	implemented	-
+0x2d8bb00	c6::unit_commands::Manager::HoldCycling	tests/unit_commands.cpp cycling	implemented	Loaded hold-cycling definitions supplied by hash.
+0x2d8bc30	c6::unit_commands::Manager::Register	tests/unit_commands.cpp registration	implemented	-
+0x2d8fa50	c6::unit_commands::Promote::ClassParameters::Read	tests/unit_commands.cpp requests	implemented	-
+0x2d8fa80	c6::unit_commands::Promote::GetCommandType	tests/unit_commands.cpp requests	implemented	-
+0x2d8faa0	c6::unit_commands::Promote::Promote	tests/unit_commands.cpp requests	implemented	-
+0x2d8fac0	c6::unit_commands::Promote::CanStart	tests/unit_commands.cpp promotion_queries	implemented	Definition indices in collection order.
+0x2d8fc70	c6::unit_commands::Promote::GetResults	tests/unit_commands.cpp promotion_queries	implemented	Read-only copy of experience view with shared unit and player.
+0x2d8fe30	c6::unit_commands::Promote::Start	tests/unit_commands.cpp stored_promotions, battlecry	implemented	Existing operation event sink and movement player.
+0x2d8fef0	c6::unit_commands::Promote::MakeRequests	tests/unit_commands.cpp requests	implemented	Requires registered Promote handler.
+0x2d8ff70	c6::unit_commands::Promote::MakeParameters	tests/unit_commands.cpp requests	implemented	-
+0x2d90160	c6::unit_commands::Promotions::GetPromoteNoFinishMoves	tests/unit_commands.cpp stored_promotions, battlecry	implemented	-
+0x2d90180	c6::unit_commands::Promote::ClassParameters::ClassParameters	tests/unit_commands.cpp requests	implemented	Zero-filled allocation modeled with explicit initialization.
+0x2d92120	c6::unit_commands::Wake::Wake	tests/unit_commands.cpp queue_commands	implemented	-
+0x2d92140	c6::unit_commands::Wake::CanStart	tests/unit_commands.cpp queue_commands	implemented	Escaping-spy flag supplied.
+0x2d92190	c6::unit_commands::Wake::Start	tests/unit_commands.cpp queue_commands	implemented	-
+0x2d94120	c6::unit_commands::Manager::RegisterXP2Upgrade	tests/unit_commands.cpp registration	implemented	Later XP2 registration with supplied Upgrade handler.

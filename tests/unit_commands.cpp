@@ -1,0 +1,479 @@
+#include "c6/unit_commands.hpp"
+
+#include "c6/unit_lifetime.hpp"
+
+#include <iostream>
+#include <stdexcept>
+
+namespace {
+using namespace c6;
+using namespace c6::unit_commands;
+namespace ops = c6::skip_turn;
+
+void check(bool condition, const char* message) {
+    if (!condition) throw std::runtime_error(message);
+}
+
+struct Probe : BaseHandler {
+    using BaseHandler::BaseHandler;
+    std::function<void()> destroyed{};
+    std::vector<int> calls{};
+    bool accept = false;
+    ~Probe() override { if (destroyed) destroyed(); }
+    bool CanStart(const Actor&, const Command& cmd, bool preview, Values* out) override {
+        check(cmd.runtime_id == runtime_id, "wrong handler");
+        calls.push_back(preview ? 1 : 2);
+        if (out) {
+            check(out->scalars.empty(), "fresh results");
+            out->scalars[hash] = cmd.flags;
+        }
+        return accept;
+    }
+    bool GetResults(const Actor&, const Command&, bool preview, Values* out) override {
+        calls.push_back(preview ? 3 : 4);
+        if (out) out->scalars[hash] = 9;
+        return true;
+    }
+    void Start(Actor&, const Command&) override { calls.push_back(5); }
+};
+
+void registration() {
+    Command cmd;
+    Request request;
+    check(cmd.runtime_id == -1 && !cmd.parameters && !cmd.flags &&
+          request.runtime_id == -1 && !request.from_user, "empty command and request");
+    Manager m;
+    const Manager& registry = m;
+    check(!m.GetHandler(0) && !registry.GetHandler(-1) && !m.GetHandlerFromHash(42) &&
+        !registry.GetHandlerFromHash(42) && m.GetHandlerIDFromHash(42) == -1, "empty lookups");
+    std::vector<int> removals;
+    auto p = std::make_unique<Probe>(42);
+    p->Register(99);
+    check(p->runtime_id == 99 && p->GetHash() == 42, "handler state");
+    p->destroyed = [&] { removals.push_back(1); };
+    m.Register(std::move(p));
+    auto second = std::make_unique<Probe>(0xffffffff);
+    second->destroyed = [&] { removals.push_back(2); };
+    m.Register(std::move(second));
+    auto third = std::make_unique<Probe>(42);
+    third->destroyed = [&] { removals.push_back(3); };
+    const auto* current = third.get();
+    m.Register(std::move(third));
+    check(removals == std::vector{1} && current->runtime_id == 0 &&
+        registry.GetHandlerFromHash(42) == current && registry.GetHandler(0) == current &&
+        m.GetHandler(1) == m.GetHandlerFromHash(UINT32_MAX) && m.GetHandlerIDFromHash(UINT32_MAX) == 1 &&
+        !m.GetHandler(-2) && !registry.GetHandler(2), "stable slot on replacement");
+    m.UnregisterCommands();
+    check(removals == std::vector{1, 3, 2} && !m.GetHandler(0) &&
+        !m.GetHandlerFromHash(42), "ordered release and both indexes cleared");
+    std::vector<Hash> expansion;
+    m.factory = [&](Hash h, bool xp2) -> std::unique_ptr<BaseHandler> {
+        if (xp2) {
+            expansion.push_back(h);
+            return std::make_unique<Probe>(h);
+        }
+        return nullptr;
+    };
+    m.RegisterCommands();
+    check(expansion == std::vector<Hash>{0xdc60e164, 0xb8e60f7f, 0xad2ecad4, 0x5ea751e8} &&
+        dynamic_cast<Probe*>(m.GetHandler(9)) && dynamic_cast<Probe*>(m.GetHandler(6)) &&
+        dynamic_cast<Probe*>(m.GetHandler(10)) && dynamic_cast<Probe*>(m.GetHandler(39)) &&
+        !dynamic_cast<Probe*>(m.GetHandler(15)), "expansion replacement order");
+    m.RegisterXP2Upgrade();
+    check(expansion.back() == upgrade && dynamic_cast<Probe*>(m.GetHandler(15)) &&
+        m.GetHandlerIDFromHash(upgrade) == 15, "late upgrade replacement");
+    m.Register(std::make_unique<Probe>(42));
+    m.Initialize();
+    constexpr Hash expected[]{
+        0x0bf458e5, 0x1fc9af6d, 0x73cd1698, 0xc9903c80, 0xfcfe4c4d,
+        0x165502d8, 0xb8e60f7f, 0x1d13421d, 0xae2337d1, 0xdc60e164,
+        0xad2ecad4, 0x666d2d87, 0x0f423544, 0xb4edd43f, 0x2a50a9d8,
+        0xd34b69c0, 0x9ff82652, 0x4d75cf01, 0xfd1bd244, 0x19d6e65c,
+        0xa46efbb1, 0xa3acd12f, 0xbd267d77, 0xe6a84cbe, 0xcc3352ac,
+        0x55fbb654, 0x5fb835b2, 0x9b988476, 0x5ea3895f, 0x2b5d4664,
+        0xdfda903b, 0x25eb8706, 0xad4cd51e, 0xa366b090, 0xba044881,
+        0xb3ec17d3, 0xd854f833, 0x940a6c81, 0xb45e3413, 0x5ea751e8};
+    for (int i = 0; i < 40; ++i) {
+        const auto* h = m.GetHandler(i);
+        check(h && h->GetHash() == expected[i] && h->runtime_id == i &&
+            registry.GetHandlerFromHash(expected[i]) == h, "XP2 runtime slot");
+    }
+    check(!registry.GetHandler(40) && !m.GetHandlerFromHash(42) &&
+        !dynamic_cast<Probe*>(m.GetHandler(15)), "reinitialize");
+    m.Uninitialize();
+    check(!m.GetHandler(0) && m.GetHandlerIDFromHash(promote) == -1, "uninitialize");
+}
+
+struct Fixture : ops::Effects, movement::Reporter, combat::HealthEffects {
+    initialization::StartingUnit unit{0, 21, 131073};
+    movement::Player player{};
+    movement::Unit& mover = player.units[unit.id];
+    ops::Context context{0, unit.id, 0, -1, 1, 8, 10, true, true, true, false,
+                         false, true, true, 1, 1};
+    ops::PathCache cache;
+    ops::FormationState group{player.formations[unit.id], {1, 2}, {}};
+    ops::MoveServices moves{player, *this};
+    ops::Manager operations{mover, unit.operations, &cache, context, *this, &group, &moves};
+    Actor actor{operations, unit};
+    Manager manager;
+    std::vector<ops::Event> events{};
+    std::vector<Hash> order{};
+    Fixture() {
+        unit.operations.location = group.location;
+        mover.remaining_q8 = group.formation.remaining_q8 = 512;
+        mover.base_moves = 2;
+        mover.formation = unit.id;
+        mover.combat = 20;
+        mover.activity = ops::awake;
+        group.formation.members = {unit.id};
+        manager.Initialize();
+    }
+    void Send(int owner, movement::Id id, ops::Event event) override {
+        check(owner == unit.owner && id == unit.id, "command actor");
+        events.push_back(event);
+        order.push_back(static_cast<Hash>(event.type));
+    }
+    void Send(movement::Event event) override { order.push_back(static_cast<Hash>(event.type)); }
+    std::optional<bool> CanStartOperation(int, int, int) override { throw std::logic_error("script"); }
+    void ProcessPending() override { throw std::logic_error("process pending"); }
+    void UpdateEndTurnBlockingState(int) override { throw std::logic_error("blocking state"); }
+    void Kill(combat::MeleeUnit&, bool, int) override { throw std::logic_error("kill"); }
+    void DamageChanged(const combat::MeleeUnit&, int, int, int) override { order.push_back(1); }
+    void ClearOperations(combat::MeleeUnit&) override { operations.Clear(); }
+    bool HealOperationAtFront(const combat::MeleeUnit&) override { return false; }
+    void UnitHealed(const combat::MeleeUnit&, int, int) override { throw std::logic_error("heal"); }
+
+    Probe& add(Hash h) {
+        auto p = std::make_unique<Probe>(h);
+        auto& result = *p;
+        manager.Register(std::move(p));
+        return result;
+    }
+};
+
+struct Locked : ops::BaseHandler {
+    Locked() : BaseHandler(77) {}
+    bool CanBeInterrupted() const override { return false; }
+    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override {
+        return false;
+    }
+};
+
+void dispatch() {
+    Fixture f;
+    auto& m = f.manager;
+    auto& a = f.actor;
+    auto& p = f.add(42);
+    Request r;
+    r.runtime_id = p.runtime_id;
+    r.flags = 7;
+    Values v;
+    check(!m.CanStart(a, r, false, &v) && v.scalars.at(42) == 7 &&
+          m.GetResults(a, r, false, &v) && v.scalars.at(42) == 9, "distinct queries");
+    m.Execute(a, r);
+    m.Start(a, r);
+    p.accept = true;
+    m.Execute(a, r);
+    check(p.calls == std::vector{2,4,2,5,2,5}, "direct start bypass, rejected and accepted execute");
+    p.calls.clear();
+    auto blocked = [&](bool preview = false) {
+        check(!m.CanStart(a, r, preview, &v) && !m.GetResults(a, r, preview, &v) &&
+              p.calls.empty() && v.scalars.at(42) == 9, "rejected before handler");
+    };
+    f.context.tactical_commands = false;
+    blocked();
+    f.context.tactical_commands = true;
+    f.context.turn_active = false;
+    f.context.automation_player = f.unit.owner;
+    blocked();
+    f.context.turn_active = true;
+    f.context.paused = true;
+    blocked();
+    f.context.turn_active = f.context.tactical_commands = false;
+    check(m.CanStart(a, r, true) && m.GetResults(a, r, true) && p.calls == std::vector{1,3},
+          "preview bypasses all turn gates");
+    p.calls.clear();
+    f.unit.health.damage = 100;
+    blocked(true);
+    f.unit.health.damage = 0;
+    f.unit.operations.delayed_death = true;
+    blocked(true);
+    f.unit.operations.delayed_death = false;
+    Locked locked;
+    f.context.handlers.emplace(r.runtime_id, &locked);
+    f.unit.operations.queue.emplace_back(r.runtime_id, 1, ops::awake, -1);
+    blocked(true); // Same index in different registries still asks to interrupt with -1.
+    f.unit.operations.queue.clear();
+    f.context.turn_active = f.context.tactical_commands = true;
+    f.context.player_human = false;
+    f.unit.operations.timer = 10;
+    check(m.CanStart(a, r) && m.GetResults(a, r), "AI ignores pause, timer alone allowed");
+    p.calls.clear();
+    Processor turns;
+    a.turns = &turns;
+    turns.phase = 0;
+    blocked();
+    turns.players[0].active = true;
+    turns.phases[0].segment->tactical = false;
+    blocked();
+    turns.phases[0].segment->tactical = true;
+    turns.players[0].human = true;
+    blocked();
+    f.context.paused = false;
+    check(m.CanStart(a, r), "live processor");
+    m.Start(a, Request{});
+    check(p.calls == std::vector{2}, "unknown start has no effect");
+    bool failed = false;
+    try { m.MakeRequest(upgrade, {}, r); } catch (const std::logic_error&) { failed = true; }
+    check(failed, "unbound registration is explicit");
+}
+
+void cycling() {
+    Fixture f;
+    auto& m = f.manager;
+    check(!m.HoldCycling(f.actor), "missing definitions");
+    auto& first = f.add(100);
+    auto& next = f.add(101);
+    auto& last = f.add(90);
+    next.accept = last.accept = true;
+    m.hold_cycling = {{upgrade, false}, {100, true}, {101, true}, {90, true}};
+    Map map{5, 5, false, false};
+    f.context.map = &map;
+    f.context.adjacent_cost = [](const auto&) { return std::nullopt; };
+    f.context.command_holds_cycling = [&] { return m.HoldCycling(f.actor); };
+    check(!f.operations.CanCyclePast() && first.calls == std::vector{2} &&
+        next.calls == std::vector{2} && last.calls.empty(), "registration order, stop on first success");
+    f.context.turn_active = false;
+    check(!m.HoldCycling(f.actor) && first.calls.size() == 1, "cycling uses normal turn gate");
+    f.context.turn_active = true;
+    next.accept = last.accept = false;
+    check(!m.HoldCycling(f.actor) && last.calls == std::vector{2}, "all failed");
+}
+
+void queue_commands() {
+    Fixture f;
+    auto& a = f.actor;
+    Wake w;
+    Cancel c;
+    auto r = Cancel::MakeRequest(f.manager);
+    check(r.runtime_id == 1 && !r.parameters && c.GetHash() == cancel && w.GetHash() == wake,
+          "command identities");
+    check(!w.MakeParameters() && !c.GetResults(a, r, false, nullptr), "base defaults");
+    w.BaseHandler::Start(a, r);
+    check(f.events == std::vector<ops::Event>{{command_started, wake}}, "base report");
+    f.context.local_player = 2;
+    c.BaseHandler::Start(a, r);
+    check(f.events.size() == 1, "other owner");
+    check(!c.CanStart(a, r, false, nullptr) && !w.CanStart(a, r, false, nullptr), "idle");
+    f.unit.operations.queue.emplace_back(8, 1, ops::awake, -1);
+    f.unit.operations.automation = 0;
+    f.mover.activity = ops::hold;
+    check(!c.CanStart(a, r, true, nullptr) && !w.CanStart(a, r, true, nullptr), "automated");
+    f.unit.operations.automation = -1;
+    f.unit.operations.timer = 1;
+    check(c.CanStart(a, r, false, nullptr), "pending");
+    c.Start(a, r);
+    check(f.unit.operations.queue.empty() && !f.unit.operations.timer &&
+          f.events.back().type == ops::EventType::emptied && f.mover.activity == ops::hold,
+          "cancel clears without wake or remote report");
+    f.context.local_player = 0;
+    f.mover.activity = ops::intercept;
+    check(!w.CanStart(a, r, false, nullptr), "intercept");
+    f.mover.activity = ops::sleep;
+    a.escaping_spy = true;
+    check(!w.CanStart(a, r, false, nullptr), "escaping");
+    a.escaping_spy = false;
+    check(w.CanStart(a, r, false, nullptr), "sleeping");
+    f.unit.operations.queue.emplace_back(8, 1, ops::sleep, -1);
+    w.Start(a, r);
+    check(f.unit.operations.queue.empty() && f.mover.activity == ops::awake &&
+          f.events.back() == ops::Event{command_started, wake}, "clear before wake report");
+    f.mover.activity = ops::hold;
+    check(f.manager.MakeRequest(wake, {}, r), "wake request");
+    f.manager.Execute(a, r);
+    check(f.mover.activity == ops::awake && f.events.back().subtype == wake, "wake with empty queue");
+}
+
+void requests() {
+    Manager m;
+    m.Initialize();
+    Request r;
+    Promote p;
+    Promote::ClassParameters params;
+    check(!params.modifiers && !params.promotion && params.Read({}), "zero initialized");
+    Values v{{{0xc65a8ea6,-7}, {0x97b20a17,13}, {0xc8b78a39,8}}};
+    check(params.Read(v) && params.promotion == 8 && params.Read({}) && params.promotion == 8,
+          "only read the present promotion");
+    check(p.GetHash() == promote && Promote::GetCommandType(m) == 13 &&
+          dynamic_cast<Promote::ClassParameters*>(p.MakeParameters().get()), "promote identity");
+    r.from_user = true;
+    check(p.MakeRequest(v, r) && r.runtime_id == -1 && r.flags == -7 &&
+          r.parameters->modifiers == 13 && r.from_user, "base request leaves ID and request flag");
+    auto old = r.parameters;
+    check(!m.MakeRequest(0, {}, r) && r.runtime_id == -1 && r.parameters == old &&
+          !m.MakeParameters(r) && r.parameters == old, "missing hash preserves parameters");
+    r.runtime_id = 99;
+    check(!m.MakeParameters(r) && r.parameters == old, "missing index");
+    check(m.MakeRequest(promote, v, r) && r.runtime_id == 13 && old != r.parameters &&
+          dynamic_cast<Promote::ClassParameters&>(*r.parameters).promotion == 8,
+          "manager delegates to parameter reader");
+    check(m.MakeParameters(r) && !r.parameters->modifiers && r.flags == -7,
+          "parameter allocation resets modifiers only");
+    check(Promote::MakeRequests(m, -1, r) && r.runtime_id == 13 && r.flags == -7 &&
+          dynamic_cast<Promote::ClassParameters&>(*r.parameters).promotion == -1,
+          "direct request stores sentinel");
+    check(m.MakeRequest(wake, {}, r) && !r.parameters && r.flags == -7 &&
+          m.MakeParameters(r) && !r.parameters, "missing flags and no parameter object");
+}
+
+struct PromotionFixture : Fixture {
+    Random rng;
+    PromotionUnitType types[22]{};
+    PromotionType defs[10]{};
+    PlayerPromotions player_xp{rng, 5, types, defs};
+    TurnUnit view{mover, unit.health, unit.operations};
+    UnitStartActor start{view, operations};
+    UnitExperience xp{unit, unit.health, player_xp, start.can_promote, start.notify_needed};
+    Promotions state{xp, *this, 50};
+    PromoteUnit notice{};
+    PromotionFixture() {
+        actor.promotions = &state;
+        types[21] = {3, 0};
+        defs[7] = {3};
+        defs[8] = {3, {7}};
+        defs[9] = {3};
+        state.find_notification = [&](int owner) {
+            check(owner == 0, "notification owner");
+            return &notice;
+        };
+        unit.health.damage = 25;
+        xp.SetLevelAndExperience(1, 15);
+    }
+};
+
+void promotion_queries() {
+    PromotionFixture f;
+    Promote p;
+    Request r;
+    Values results;
+    auto& a = f.actor;
+    check(!p.CanStart(a, r, false, nullptr) && !p.GetResults(a, r, true, nullptr),
+          "without output map a choice is required");
+    Promote::MakeRequests(f.manager, -1, r);
+    check(!p.CanStart(a, r, true, nullptr) && !p.GetResults(a, r, false, nullptr) &&
+        p.CanStart(a, r, true, &results) && results.arrays.at(0x315247e7) == std::vector{7,9},
+        "result map ignores requested promotion and preserves collection order");
+    Promote::MakeRequests(f.manager, 8, r);
+    check(!p.CanStart(a, r, false, nullptr), "missing prerequisite");
+    Promote::MakeRequests(f.manager, 7, r);
+    check(p.CanStart(a, r, false, nullptr) && p.GetResults(a, r, false, nullptr), "available");
+    f.unit.operations.queue.emplace_back(8, 1, ops::awake, -1);
+    check(!p.CanStart(a, r, true, nullptr) && p.GetResults(a, r, false, nullptr), "pending queue");
+    f.unit.operations.queue.clear();
+    f.mover.remaining_q8 = 0;
+    check(!p.CanStart(a, r, true, nullptr) && p.GetResults(a, r, true, nullptr), "no moves");
+    f.mover.remaining_q8 = 512;
+    f.start.can_promote = false;
+    check(!p.CanStart(a, r, false, &results) && p.GetResults(a, r, false, &results), "no threshold");
+    f.types[21].promotion_class = 999;
+    check(!p.GetResults(a, r, false, &results) && results.arrays.at(0x315247e7).empty(), "empty list");
+}
+
+void battlecry() {
+    // linux-small-unit-promotion, phase 4 before-start and phase 5 duplicate probe.
+    PromotionFixture f;
+    f.context.local_player = 1;
+    f.rng.seed = 0xb3d48262;
+    f.rng.calls = 601;
+    f.rng.resets = 0;
+    f.rng.sync = 1;
+    Request r;
+    auto& xp = f.xp;
+    check(Promote::MakeRequests(f.manager, 7, r) && f.manager.CanStart(f.actor, r) &&
+          xp.GetLevel() == 1 && xp.GetExperiencePoints() == 15 && xp.GetExperienceForNextLevel() == 15 &&
+          f.start.CanPromote() && f.start.notify_needed && xp.at_threshold && !xp.HasPromotion(7) &&
+          f.unit.health.damage == 25 && f.mover.CanMove(), "before Battlecry");
+
+    // Additional synthetic subscriber and notification checks.
+    const auto component = unit_lifetime::GetComponentID(f.unit);
+    const NotificationTarget other{0, 1, 3};
+    f.notice.AddPromotableUnit(component);
+    f.notice.AddPromotableUnit(other);
+    f.notice.SetTarget(component);
+    xp.report = [&](Hash h, int value) {
+        check(value == (h == 0x661109d9 ? 7 : 2), "promotion and level values");
+        f.order.push_back(h);
+    };
+    f.state.level_changed = [&](int level) {
+        check(level == 2 && !xp.can_promote && !xp.notify_needed && xp.at_threshold &&
+              f.notice.GetTarget() == other, "notice removed before level signal");
+        f.order.push_back(2);
+    };
+    f.state.promotion_signal = [&](int promotion) {
+        check(promotion == 7 && !xp.at_threshold && f.mover.CanMove(), "unlocked before finish");
+        f.order.push_back(3);
+    };
+    f.manager.Start(f.actor, r);
+    check(!f.manager.CanStart(f.actor, r) && xp.GetLevel() == 2 && xp.GetExperiencePoints() == 15 &&
+          xp.GetExperienceForNextLevel() == 45 && !f.start.CanPromote() && !f.start.notify_needed &&
+          !xp.at_threshold && xp.HasPromotion(7) && !f.unit.health.damage && !f.mover.CanMove(),
+          "after Battlecry and duplicate probe");
+    const auto order = f.order;
+    f.manager.Execute(f.actor, r);
+    check(f.order == order && f.events == std::vector<ops::Event>{{command_started, promote, 7}} &&
+          order == std::vector<Hash>{0xfc7db95e, 0x661109d9, 1, 2, 0xa038d885, 3,
+                                     0xc50d66d6, 0xe992f3cd, 0xc50d66d6},
+          "command report even for remote player, XP and movement effects once");
+    check(f.rng.seed == 0xb3d48262 && f.rng.calls == 601 && !f.rng.resets &&
+        f.rng.sync == 1 && !f.rng.locks, "archived gameplay RNG unchanged");
+}
+
+void stored_promotions() {
+    PromotionFixture f;
+    auto& s = f.state;
+    auto& xp = f.xp;
+    s.no_finish_moves = -1;
+    check(!s.GetPromoteNoFinishMoves(), "negative modifier");
+    int signal = 0;
+    s.promotion_signal = [&](int id) { signal = id; };
+    xp.can_promote = false;
+    s.Promote(f.actor, 7);
+    check(signal == 0 && xp.at_threshold, "not ready returns without unlock");
+    xp.can_promote = true;
+    s.Promote(f.actor, -1);
+    check(signal == -1 && !xp.at_threshold && xp.can_promote, "sentinel unlocks and signals");
+    s.Promote(f.actor, 8);
+    check(signal == 8 && xp.level == 1 && xp.notify_needed, "invalid choice still signals");
+    f.types[21].random_choices = 1;
+    f.player_xp.proposed = {{7, f.unit.id}, {9, 10}};
+    f.player_xp.selections = {{7, 0}, {9, 0}};
+    f.unit.stored_promotions = 1;
+    f.mover.combat = 0;
+    s.find_notification = [](int) -> PromoteUnit* { throw std::logic_error("AI notification"); };
+    xp.promoted = [&](int) { s.no_finish_moves = 1; f.context.player_human = false; };
+    f.rng.seed = 9;
+    Request r;
+    Promote::MakeRequests(f.manager, 7, r);
+    Promote p;
+    p.Start(f.actor, r);
+    check(signal == 7 && xp.level == 2 && xp.points == 45 && xp.can_promote && xp.notify_needed &&
+          !xp.at_threshold && f.unit.stored_promotions == 0 && f.unit.health.damage == 25 &&
+          s.GetPromoteNoFinishMoves() && f.mover.CanMove(), "stored level and post-promotion ability");
+    check(f.player_xp.selections.front().count == 1 && f.rng.calls == 2 &&
+          f.player_xp.proposed == std::vector<ProposedPromotion>{{9,10},{9,f.unit.id}},
+          "clear proposals, draw again with new counts");
+}
+
+} // namespace
+
+int main() {
+    registration();
+    dispatch();
+    cycling();
+    queue_commands();
+    requests();
+    promotion_queries();
+    battlecry();
+    stored_promotions();
+    std::cout << "unit commands passed\n";
+}
