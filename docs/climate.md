@@ -1,0 +1,34 @@
+# World climate
+
+The Linux XP2 world turn calls `Climate::Manager::DoTurn` at `0x2d77fba`, after map work and before temporary trade route cleanup. This call records emissions and forecasts. The sea-level operator in `TriggerEvent` applies map changes separately. Neither path makes a direct RNG draw. External subscribers and the random event selector have their own behavior.
+
+## Inputs and ownership
+
+Construct `climate::Manager` with the game's [ResourceClimate](unit_activation.md). Unit upkeep, production and building maintenance must charge that same object. The climate pass reads its ordered consumption rows, including rows for eliminated players. It leaves the per-turn amounts for the existing player activation reset. The world calls `DoTurn(turn, alive_majors, setting)` with the current random-event realism index. Supply these other inputs before the call.
+
+* Populate `ever_alive_majors` for global emissions and `ever_alive` for forest statistics. Both can contain eliminated players. Use valid IDs in 0–63. Supply the living Barbarian players' [stats](stats.md) in roster order, with nulls for absent entries. The first non-null observer contributes removals and planted forests for each ever-alive player.
+* Set `map` to the shared [plot yield rules](plot_yield.md) and supply the resolved set of removable feature indices before the first turn. The initial baseline counts all removable features in column order. An absent map represents zero plots for an isolated accounting check. Actual tile effects require a map. The optional parallel movement plot span shares route and terrain state.
+* Supply levels, effects, events, lowland types and map lowlands in native collection order. Use event collection indices for `type` and ice registrations. Use event type hashes for the coastal definition joins. Supply the realism table, resource consumption rows, speed cost multiplier and resolved Map_XP2 CO2For1DegreeTempRise. An absent map-size join leaves `co2_per_degree` empty. Supply resource indices with positive sea frequency in `sea_resources`.
+* Keep rosters, definitions, ice and lowland records stable during callbacks. The host supplies protection, city and district managers, additional terrain builder effects, notifications and signal subscribers. Map actions use the tile's owner and city ID for its owning city. Improvement callbacks replace the isolated plot writes. Resource change callbacks observe the writes. The host can bind `IsFlooded` to production checks.
+
+## Turn behavior
+
+The snapshots used by Congress are cumulative player footprints. The worst and average are computed from their signed changes across **living** majors. The worst starts at zero. Divide the signed sum by at least one. The world total for temperature uses **ever-alive** majors and applies the current forest modifier once.
+
+For each fuel, shift the Q8 weighted amount to whole units, multiply by power, and include positive power products times CO2 per kWh. Sum in 64 bits. For positive speed percentages, divide the sum by the percentage before multiplying by 100. Subtract the player's cumulative carbon sequestration even for a turn-only query. Divide by 1,000 with truncation toward zero and cap positive overflow at INT32_MAX. The individual fuel query omits sequestration. Per-usage counters from `ConsumeResource` use different rounding.
+
+The first nonempty consumption vector dates the start to the previous turn. After that marker becomes nonnegative, each turn adds the points from the first level whose maximum strictly exceeds the signed integer deforestation percentage. The first effect whose maximum strictly exceeds the single-precision running average supplies the modifier. A missing match preserves the corresponding previous field.
+
+A positive whole adjusted emission rate enables forecasts. Search in definition order for future sea-level events strictly above both the last event and the current climate level. Track the last event's ice loss to exclude repeated amounts. The first qualifying ice loss and the first event referenced by a lowland can differ. Convert their points above realism to half degrees, subtract current temperature change, multiply by the whole map scale, truncate, divide by the adjusted rate and add one. Unmatched forecasts keep their old values.
+
+## Separate sea-level events
+
+`TriggerEvent` accepts a [world event](turn.md) already selected by the host. It returns false for absent definitions and unsupported operators. A sea-level event applies matching coastal operations in definition order, then writes climate points, severity and fertility settings, melts registered ice, signals and reports. Matching flood and submerge hashes both fire. Flooding skips city centers and caches protected cities for a single pass. Submergence checks protection again for each owned plot. The flags change before their reports, counters and domain updates.
+
+The sea-level branch is partial relative to all of `TriggerEvent`. Storms, droughts, one-offs, event selection and continuation are outside this implementation. `SubmergeTile` is also partial. It delegates the four unit layers to the host before converting terrain to type 15. Individual spy mission abortion, trader cancellation or relocation and formation placement are open. Full builder bookkeeping, visibility-dependent reporting, default notification selection and other subscriber effects are outside these checks.
+
+## Evidence
+
+The local c6-re research and the inventory's climate and events rows identify the world call path. The algorithm comes from static inspection of the matching build 15296837 Linux XP2 ELF, SHA-256 `a0b6611f45ed28fa7bf6e18d608cafddbdd5b1c20cfd880cb50937af731c1faa`. Key evidence includes initialization at `0x29686e0`, the player and climate calculations at `0x2968b00–0x29691ee`, turn processing at `0x296b470–0x296bdf5`, the sea-level branch at `0x296cff4–0x296d1f2`, ice at `0x2dd8170` and coastal mutations at `0x2dee660–0x2defd45`. The Q8 assignment and integer conversion at `0x1fceb70` and `0x1fccdb0` explain the floor for negative temperature changes.
+
+[Function records](functions/climate.tsv) count distinct native entries. The C++ manager groups climate data, resource queries and map handlers. Pure forwarding layers such as `0x242d2e0`, `0x2430380`, `0x2974490` and `0x29744a0` resolve to the corresponding data queries. The [tests](../tests/climate.cpp) use synthetic definitions and state. There is no live engine comparison for this component.

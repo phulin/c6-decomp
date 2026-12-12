@@ -1,0 +1,39 @@
+rva	implementation	test	status	limits
+0x2939650	c6::climate::Manager::GetPlayerThisTurnCO2	tests/climate.cpp turns	implemented	-
+0x2939680	c6::climate::Manager::GetPlayerLastTurnCO2	tests/climate.cpp turns	implemented	-
+0x29396b0	c6::climate::Manager::GetLastTurnWorstCO2	tests/climate.cpp turns	implemented	-
+0x29396d0	c6::climate::Manager::GetLastTurnAverageCO2	tests/climate.cpp turns	implemented	-
+0x2968b00	c6::climate::Manager::GetClimateChangeLevel	tests/climate.cpp temperature	implemented	-
+0x2968b20	c6::climate::Manager::GetClimateChangeFromRealism	tests/climate.cpp temperature	implemented	Supplied realism index and lookup.
+0x2968b60	c6::climate::Manager::GetClimateChangeFromTemperature	tests/climate.cpp temperature	implemented	-
+0x2968b90	c6::climate::Manager::GetTemperatureChange	tests/climate.cpp temperature	implemented	Resolved map size and XP2 row.
+0x2968c50	c6::climate::Manager::GetTotalCO2Footprint	tests/climate.cpp temperature	implemented	Supplied ever-alive major IDs.
+0x2968e30	c6::climate::Manager::GetPlayerCO2Footprint	tests/climate.cpp consumption	implemented	Supplied resource and fuel joins and speed.
+0x2968f90	c6::climate::Manager::GetPlayerResourceConsumption	tests/climate.cpp consumption	implemented	-
+0x2969010	c6::climate::Manager::GetPlayerCarbonSequestered	tests/climate.cpp consumption	implemented	-
+0x2969060	c6::climate::Manager::GetPlayerRawResourceConsumption	tests/climate.cpp consumption	implemented	-
+0x29690e0	c6::climate::Manager::GetPlayerResourceCO2Footprint	tests/climate.cpp consumption	implemented	Supplied resource and fuel join and speed.
+0x296b470	c6::climate::Manager::DoTurn	tests/climate.cpp turns	implemented	Resolved definition joins, player lists and shared map. Absent map models zero plots.
+0x296bc30	c6::climate::Manager::GetCurrentTurnDeforestationPoints	tests/climate.cpp deforestation	implemented	Supplied ever-alive roster and live Barbarian Stats.
+0x296c380	c6::climate::Manager::SequesterCarbon	tests/climate.cpp consumption	implemented	Supplied major status and optional reporting subscriber.
+0x296c600	c6::climate::Manager::TriggerEvent	tests/climate.cpp sea_level	partial	Sea-level operator only. Other operators remain external.
+0x2974390	c6::climate::Manager::GetTotalForestedTiles	tests/climate.cpp turns	implemented	-
+0x29743a0	c6::climate::Manager::GetTurnFirstResourceConsumed	tests/climate.cpp turns	implemented	-
+0x29743f0	c6::climate::Manager::GetCO2FootprintModifier	tests/climate.cpp temperature	implemented	-
+0x2974420	c6::climate::Manager::GetClimateChangeForLastSeaLevelEvent	tests/climate.cpp turns	implemented	-
+0x2dd8170	c6::climate::Manager::AddIce	tests/climate.cpp ice_and_flags	implemented	Volatile flag stored in a parallel plot set.
+0x2dd81f0	c6::climate::Manager::MeltIce	tests/climate.cpp ice_and_flags	implemented	Shared feature field and report. Terrain builder subscribers external.
+0x2dd82c0	c6::climate::Manager::GetIceLossEvent	tests/climate.cpp ice_and_flags	implemented	-
+0x2dedd70	c6::climate::Manager::GetCoastalLowLand	tests/climate.cpp ice_and_flags	implemented	-
+0x2deddc0	c6::climate::Manager::GetCoastalLowlandType	tests/climate.cpp ice_and_flags	implemented	-
+0x2dedde0	c6::climate::Manager::IsFlooded	tests/climate.cpp ice_and_flags	implemented	-
+0x2dede00	c6::climate::Manager::IsSubmerged	tests/climate.cpp ice_and_flags	implemented	-
+0x2dee610	c6::climate::Manager::EditCoastalLowLand	tests/climate.cpp ice_and_flags	implemented	-
+0x2dee660	c6::climate::Manager::SetFlooded	tests/climate.cpp ice_and_flags	implemented	External reports and city domain refresh.
+0x2dee7f0	c6::climate::Manager::SetSubmerged	tests/climate.cpp ice_and_flags	implemented	External reports and city domain refresh.
+0x2deead0	c6::climate::Manager::FloodCoast	tests/climate.cpp coastline	implemented	Protection and subscribers supplied. Presentation excluded.
+0x2def300	c6::climate::Manager::FloodTile	tests/climate.cpp coastline	implemented	Supplied district and improvement managers, optional route view.
+0x2def3f0	c6::climate::Manager::SubmergeCoast	tests/climate.cpp coastline	implemented	Protection supplied. Calls partial SubmergeTile. Presentation excluded.
+0x2def840	c6::climate::Manager::SubmergeTile	tests/climate.cpp sea_level	partial	Unit layer effects delegated. Other builder, district and signal effects supplied.
+0x2df3320	c6::climate::Manager::ChangeTilesFlooded	tests/climate.cpp ice_and_flags	implemented	-
+0x2df3350	c6::climate::Manager::ChangeTilesSubmerged	tests/climate.cpp ice_and_flags	implemented	-

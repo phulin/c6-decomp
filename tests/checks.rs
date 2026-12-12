@@ -56,6 +56,7 @@ cpp_checks!(found_city);
 cpp_checks!(builder);
 cpp_checks!(unit_lifetime);
 cpp_checks!(purchase);
+cpp_checks!(climate);
 cpp_checks!(research);
 cpp_checks!(production);
 cpp_checks!(movement);
