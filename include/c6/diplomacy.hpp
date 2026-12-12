@@ -193,6 +193,7 @@ struct PlayerDiplomacy {
 
     [[nodiscard]] Int GetAlliancePointsWithPlayer(Int other) const;
     void ChangeAlliancePointsWithPlayer(Int other, Int delta);
+    [[nodiscard]] Int GetGrievancesFromPlayer(Int other, const DiplomaticRelations&) const;
     [[nodiscard]] Int GetAllianceLevelWithPlayer(Int other, const DiplomaticRelations&) const;
     [[nodiscard]] Int GetAllianceResearchTurns() const;
     void SetHasOpenBordersFrom(Int other, bool open, DiplomaticRelations&, Int turn);

@@ -450,4 +450,9 @@ void DiplomaticRelations::DoTurn(Int turn, std::span<const Int> living) {
         if (a < b && !IsAtWar(a, b) && HasMet(a, b)) DecayGrievanceScore(a, b, turn);
 }
 
+// Linux XP2 RVA 0x2aac4e0
+Int PlayerDiplomacy::GetGrievancesFromPlayer(Int other, const DiplomaticRelations& game) const {
+    return game.GetGrievanceScore(player, other);
+}
+
 } // namespace c6::diplomacy

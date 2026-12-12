@@ -10,6 +10,8 @@
 #include "c6/diplomacy.hpp"
 #include "c6/congress.hpp"
 #include "c6/climate.hpp"
+#include "c6/fallout.hpp"
+#include "c6/relations.hpp"
 #include "c6/score.hpp"
 #include "c6/governors.hpp"
 #include "c6/fortify.hpp"
@@ -581,7 +583,8 @@ void apply_plot_damage(TurnUnit& unit, UnitEndEffects& end, UnitLoss cause, std:
 } // namespace
 
 // Linux XP2 RVA 0x2ba79e0
-void PlayerTurnManager::UnitsDoEndTurn(std::int32_t turn, UnitEndEffects& end) {
+void PlayerTurnManager::UnitsDoEndTurn(std::int32_t turn, UnitEndEffects& end,
+                                       const world::Fallout* fallout) {
     if (effects.UnitOrder().empty()) {
         return;
     }
@@ -604,8 +607,9 @@ void PlayerTurnManager::UnitsDoEndTurn(std::int32_t turn, UnitEndEffects& end) {
         const auto owner = unit.health.owner;
         const auto location = unit.location;
         if (const auto* plot = unit.plot) {
-            if (plot->fallout_turns > 0 && (!plot->fallout_turn || *plot->fallout_turn < turn)) {
-                const auto damage = end.FalloutDamage();
+            const bool exposed = fallout ? fallout->HasFallout(plot->index) : plot->fallout_turns > 0;
+            if (exposed && (!plot->fallout_turn || *plot->fallout_turn < turn)) {
+                const auto damage = fallout ? fallout->GetFalloutDamage() : end.FalloutDamage();
                 apply_plot_damage(unit, end, UnitLoss::fallout,
                     resisted_damage(damage, unit.GetWMDFalloutResistance()), owner, location);
             }
@@ -702,9 +706,9 @@ void PlayerTurnManager::DoTurnDeactivate(const PlayerTurn& owner) {
 }
 
 // Linux XP2 RVA 0x2ba1770
-void PlayerTurnManager::DoEndTurn(std::int32_t turn) {
+void PlayerTurnManager::DoEndTurn(std::int32_t turn, const world::Fallout* fallout) {
     if (unit_end) {
-        UnitsDoEndTurn(turn, *unit_end);
+        UnitsDoEndTurn(turn, *unit_end, fallout);
     } else {
         effects.Run(ActivationStep::end_units);
     }
@@ -1073,6 +1077,11 @@ void WorldTurnManager::GreatPeopleDoTurn() {
 
 // Linux XP2 RVA 0x29a8670
 void WorldTurnManager::FalloutDoTurn() {
+    if (fallout) {
+        fallout->UpdateFallout();
+        fallout->UpdateNuclearReactorStatus();
+        return;
+    }
     effects.Run(world::Step::update_fallout);
     effects.Run(world::Step::update_reactor_status);
 }
@@ -1101,7 +1110,8 @@ void WorldTurnManager::DoBeginTurn(std::int32_t turn) {
     quests.DoTurn();
     random_events.DoTurn(turn, gameplay, effects);
     FalloutDoTurn();
-    effects.Run(diplomatic_relations);
+    if (relations) relations->DoTurn(turn, effects.AliveMajors());
+    else effects.Run(diplomatic_relations);
     if (game_eras) {
         game_eras->DoTurn(turn);
         congress.era = game_eras->GetCurrentEra();
@@ -1111,6 +1121,16 @@ void WorldTurnManager::DoBeginTurn(std::int32_t turn) {
         session->current_turn = turn;
         const auto living = effects.AliveMajors();
         session->alive_majors.assign(living.begin(), living.end());
+        if (relations) {
+            for (const auto id : living) {
+                const auto& source = relations->player(id);
+                auto& target = session->players.at(id);
+                for (const auto other : living) {
+                    if (other != id)
+                        target.grievances_from[other] = source.GetGrievancesFromPlayer(other, *relations);
+                }
+            }
+        }
         if (climate_manager) {
             session->average_last_co2 = climate_manager->GetLastTurnAverageCO2();
             for (const auto id : living) {
@@ -1616,7 +1636,7 @@ void Processor::EndPlayerTurns(TurnEffects& effects) {
             continue;
         }
         if (auto* manager = effects.managers[id]) {
-            manager->DoEndTurn(turn);
+            manager->DoEndTurn(turn, effects.world ? effects.world->fallout : nullptr);
         } else {
             effects.EndPlayerTurn(id);
         }

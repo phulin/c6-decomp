@@ -33,3 +33,4 @@ rva	implementation	test	status	limits
 0x2aac370	c6::diplomacy::RelationSources::IsOccupyingOriginalCapital	tests/relations.cpp TestOccupation	implemented	Bound city records with original capital flags
 0x2b8d710	c6::diplomacy::DiplomaticRelations::FindBestTechtoStealFromPlayer	tests/relations.cpp TestResearch	implemented	Initialized graph iteration and critical technology flags
 0x2c0b740	c6::diplomacy::CountOutgoingRoutesTo	tests/relations.cpp TestPoints	implemented	Bound trade graph with initialized city list
+0x2aac4e0	c6::diplomacy::PlayerDiplomacy::GetGrievancesFromPlayer	tests/turn.cpp test_bound_congress	implemented	-

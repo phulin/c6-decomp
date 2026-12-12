@@ -233,6 +233,9 @@ namespace eras { struct PlayerEras; struct GameEras; }
 namespace quests { struct Manager; }
 struct AIControl;
 
+namespace world { struct Fallout; }
+namespace diplomacy { struct DiplomaticRelations; }
+
 struct PlayerTurnManager {
     movement::Player& player;
     ActivationEffects& effects;
@@ -262,8 +265,8 @@ struct PlayerTurnManager {
     void DoTurn(const PlayerTurn& owner);
     void DoTurnDeactivate(const PlayerTurn& owner);
     void SetActivityType(TurnUnit& unit, std::uint32_t activity, UnitEndEffects& end);
-    void UnitsDoEndTurn(std::int32_t turn, UnitEndEffects& end);
-    void DoEndTurn(std::int32_t turn);
+    void UnitsDoEndTurn(std::int32_t turn, UnitEndEffects& end, const world::Fallout* fallout = nullptr);
+    void DoEndTurn(std::int32_t turn, const world::Fallout* fallout = nullptr);
     void DoSetTurnComplete(PlayerCities& cities, std::uint32_t reason);
 };
 
@@ -468,6 +471,8 @@ struct WorldTurnManager {
     eras::GameEras* game_eras = nullptr;
     quests::Manager* quest_manager = nullptr;
     climate::Manager* climate_manager = nullptr;
+    world::Fallout* fallout = nullptr;
+    diplomacy::DiplomaticRelations* relations = nullptr;
 
     void MapDoTurn();
     std::uint32_t ClearTempRoutes();

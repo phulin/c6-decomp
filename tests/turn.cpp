@@ -10,6 +10,8 @@
 #include "c6/diplomacy.hpp"
 #include "c6/congress.hpp"
 #include "c6/climate.hpp"
+#include "c6/fallout.hpp"
+#include "c6/relations.hpp"
 #include "c6/fortify.hpp"
 #include "c6/upkeep.hpp"
 #include "c6/trade.hpp"
@@ -1270,6 +1272,42 @@ void test_unit_environment() {
           "zero damage must still prevent healing when the plot property is absent");
 }
 
+void test_bound_fallout() {
+    using namespace c6;
+    World w;
+    Map map{8, 6, false, false};
+    world::Fallout fallout{map};
+    w.manager.fallout = &fallout;
+    fallout.OnMapInitialized();
+    fallout.SetFalloutDamageOverride(13);
+    fallout.AddNuclearReactor(3, 0);
+    fallout.AddFallout(41, 2);
+    int age = -1;
+    fallout.signal = [&](PlotCoord, int, bool) { age = fallout.GetReactorAge(3); };
+    EndUnits e;
+    auto& unit = e.add(3);
+    auto& manager = e.roster.manager;
+    manager.unit_end = &e;
+    w.f.managers[0] = &manager;
+    auto& state = w.f.state;
+    state.players.fill({});
+    state.players[0].valid = state.players[0].alive = true;
+    e.land.fallout_turn = state.turn = 4;
+    state.EndPlayerTurns(w.f);
+    check(!unit.health.damage, "no exposure on the event turn");
+    ++state.turn;
+    w.manager.FalloutDoTurn();
+    state.EndPlayerTurns(w.f);
+    check(age == 0 && fallout.GetReactorAge(3) == 1 && unit.health.damage == 13,
+          "plot update precedes reactor ageing and live unit damage");
+    ++state.turn;
+    e.land.fallout_turns = 2;
+    w.manager.FalloutDoTurn();
+    state.EndPlayerTurns(w.f);
+    check(age == 1 && !fallout.HasFallout(41) && unit.health.damage == 13,
+          "expired plot supersedes stale unit plot state");
+}
+
 void test_unit_lifetime() {
     using namespace c6;
     EndUnits e;
@@ -2393,6 +2431,18 @@ void test_bound_congress() {
     climate::Manager emissions{resources};
     w.manager.climate_manager = &emissions;
     session.rules.co2 = {1, -5, 0};
+    diplomacy::PlayerDiplomacy a, b;
+    a.player = 0;
+    b.player = 1;
+    a.met[1] = b.met[0] = true;
+    diplomacy::DiplomaticRelations relations;
+    relations.players[0] = &a;
+    relations.players[1] = &b;
+    relations.ever_alive_majors = {0, 1};
+    relations.grievance_decay_rate = 4;
+    relations.ChangeGrievanceScore(0, 1, 11, 0);
+    w.manager.relations = &relations;
+    session.rules.grievances = {7, -5, 0};
     session.players[0].favor = 10;
     session.definitions = {{2, 102}, {16, 116}, {7, 107}};
     std::vector<congress::Signal> signals;
@@ -2400,13 +2450,17 @@ void test_bound_congress() {
     s.phases.insert(s.phases.begin(), {TurnPhase::simultaneous, C::regular,
                                       TurnSegment{C::regular, false, false, false, 60, 0, 0}});
     s.Update(f);
+    check(a.GetGrievancesFromPlayer(1, relations) == 7 &&
+          b.GetGrievancesFromPlayer(0, relations) == -7 &&
+          session.CalculateGrievancesFavor(1) == -1 && session.CalculateGrievancesFavor(0) == 0,
+          "grievance decay precedes Congress and preserves direction");
     check(emissions.first_resource_turn == 120 && session.players[0].this_co2 == 2 &&
           session.players[0].last_co2 == 0 && session.average_last_co2 == 1 &&
           session.CalculateCO2Favor(0) == -1 && session.CalculateCO2Favor(1) == 0,
           "unit consumption reaches Congress before favor awards");
     check(session.current_turn == 121 && session.last_regular == 121 &&
           session.alive_majors == w.majors && session.players[0].entering_favor == 11 &&
-          session.players[1].entering_favor == 5 && w.favor.empty() && !w.discussion_checks,
+          session.players[1].entering_favor == 4 && w.favor.empty() && !w.discussion_checks,
           "world accrues live favor before taking the ballot snapshot");
     check(signals == std::vector<congress::Signal>{regular_start, regular_ready} &&
           s.active_count == 2 && session.resolutions.size() == 2 && w.manager.gameplay.calls == 3,
@@ -2784,6 +2838,7 @@ int main(int argc, char** argv) {
         test_city_healing();
         test_end_unit();
         test_unit_environment();
+        test_bound_fallout();
         test_unit_lifetime();
         test_unit_waking();
         test_ai_scheduler();
