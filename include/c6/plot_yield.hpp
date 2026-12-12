@@ -1,0 +1,366 @@
+#pragma once
+
+#include "c6/civics.hpp"
+#include "c6/production.hpp"
+
+#include <array>
+#include <cstdint>
+#include <functional>
+#include <map>
+#include <optional>
+#include <span>
+#include <string>
+#include <vector>
+
+namespace c6::plot_yield {
+
+using Index = std::int32_t;
+using Hash = std::uint32_t;
+
+inline constexpr Hash food = 0x24f057ec, production = 0xbb19ce0a, gold = 0xb761634a,
+    science = 0x3a81f8ab, culture = 0xeb3f55e8, faith = 0x7f0f8e76;
+inline constexpr Hash city_center = 0x8a32007d, artifact_class = 0x438194d8;
+
+struct YieldTypes {
+    Index food, production, gold, science, culture, faith;
+    [[nodiscard]] Index NameToYieldType(Hash name) const;
+};
+
+struct Change {
+    Index yield; // Resolved yield reference. -1 represents a null reference.
+    Index amount;
+};
+
+struct NamedChange {
+    Hash yield;
+    Index amount;
+};
+
+struct BaseChange {
+    Hash type;
+    NamedChange change;
+};
+
+struct Yield {
+    Hash hash;
+    float default_value = 1;
+};
+
+struct Terrain {
+    Hash hash;
+    bool water = false;
+    std::vector<Index> classes{};
+};
+
+struct Feature {
+    Hash hash;
+    bool natural_wonder = false;
+    bool double_adjacent_terrain = false;
+    std::vector<Change> adjacent{};
+};
+
+struct Resource {
+    Hash hash;
+    Hash class_hash;
+    std::string class_name;
+    Index tech = -1, civic = -1;
+    std::vector<std::optional<Change>> changes{};
+};
+
+struct Condition {
+    Hash resource;
+    bool unlocks_from_effect;
+};
+
+struct AppealChange {
+    Change change;
+    Index minimum, maximum;
+    Hash building;
+    bool unimproved;
+};
+
+using CitizenChanges = std::vector<std::optional<NamedChange>>;
+
+struct District {
+    Hash hash;
+    bool internal_only = false;
+    CitizenChanges citizens{};
+    std::vector<AppealChange> adjacent{};
+    std::vector<Index> replaced_by{}; // -1 for a null row or reference.
+};
+
+struct Building {
+    Hash hash;
+    CitizenChanges citizens{};
+};
+
+struct Bonus {
+    Change change;
+    Index tech = -1, civic = -1;
+};
+
+struct Adjacency {
+    std::string id;
+    Change change;
+    Index tiles_required = 1;
+    Index civic = -1, obsolete_civic = -1, tech = -1, obsolete_tech = -1;
+    bool self = false, river = false, sea_resource = false, resource = false;
+    std::string resource_class{};
+    bool wonder = false, other_district = false, natural_wonder = false;
+    Index feature = -1, improvement = -1, terrain = -1, district = -1;
+};
+
+struct AdjacencyReference {
+    Index row;
+    Hash id_hash; // MakeHash of the referencing row's yield change ID.
+};
+
+struct Exclusion {
+    std::string id;
+    Index trait;
+};
+
+struct Improvement {
+    Hash hash;
+    std::vector<Change> changes{};
+    std::vector<AdjacencyReference> adjacency{};
+    std::vector<std::optional<Bonus>> bonuses{};
+    Hash appeal_yield = 0;
+    Index appeal_percent = 0;
+};
+
+struct DroughtRule {
+    Hash type;
+    bool prevents;
+};
+
+// All definition arrays and references retain native collection order.
+struct Definitions {
+    YieldTypes types;
+    std::vector<Yield> yields{};
+    std::vector<Terrain> terrains{};
+    std::vector<BaseChange> terrain_changes{};
+    std::vector<Feature> features{};
+    std::vector<BaseChange> feature_changes{};
+    std::vector<Resource> resources{};
+    std::vector<std::optional<Condition>> conditions{};
+    std::vector<Improvement> improvements{};
+    std::vector<Adjacency> adjacency{};
+    std::vector<Exclusion> excluded{};
+    std::vector<District> districts{};
+    std::vector<Building> buildings{};
+    std::vector<DroughtRule> district_xp2{}, improvement_xp2{};
+    std::vector<Index> great_person_classes{};
+    Index terrain_class_count = 0;
+    Index city_food = 2, city_production = 1, drought_loss = 1;
+
+    [[nodiscard]] bool AreSameOrReplacement(Index first, Index second) const;
+    [[nodiscard]] Index NormalizeYields(Index value_q8, Index yield,
+        std::optional<Index> strategic_bonus_q8 = {}) const;
+};
+
+struct PlotYieldData {
+    std::vector<Change> changes{};
+    [[nodiscard]] Index GetPlotYield(Index yield) const;
+};
+
+struct FeatureManager {
+    std::vector<Index> fallback{};
+    std::map<Index, std::vector<Index>> changes{};
+    [[nodiscard]] Index GetPlotYield(Index plot, Index yield) const;
+};
+
+struct River {
+    std::vector<Index> flood_severities{};
+    [[nodiscard]] Index GetFloods(Index severity) const;
+};
+
+struct Drought {
+    Index type;
+    bool active;
+    std::vector<Index> plots;
+};
+
+struct Climate {
+    std::vector<std::optional<Drought>> droughts{}; // Resolved ID order.
+    [[nodiscard]] Index GetActiveDroughtTypeAtPlot(Index plot) const;
+};
+
+struct DistrictState {
+    Index type;
+    bool complete = false, pillaged = false;
+};
+
+struct TerrainModifier {
+    Index terrain, improvement;
+    Change change;
+};
+
+struct TerrainClassModifier {
+    Index improvement;
+    Change change;
+};
+
+struct CityState {
+    WorkerCityID key;
+    Index center = -1;
+    const CityBuildings* buildings = nullptr;
+    std::vector<const DistrictState*> districts{};
+    std::vector<Index> plots{}; // Hexspace city order, missing entries -1.
+    std::vector<Index> per_flood{};
+    std::vector<TerrainModifier> terrain_modifiers{};
+    std::vector<TerrainClassModifier> class_modifiers{};
+
+    [[nodiscard]] bool HasDistrict(const Definitions& defs, Index type, bool complete,
+        bool replacements) const;
+    [[nodiscard]] Index GetYieldPerFlood(Index yield) const;
+    [[nodiscard]] bool HasCityTerrainAdjacentImprovementModifier(Index terrain, Index yield) const;
+    [[nodiscard]] Index GetCityTerrainAdjacentImprovementModifier(
+        Index terrain, Index improvement, Index yield) const; // Q8
+    [[nodiscard]] Index GetYieldPerTerrainClassCitiesImprovement(Index yield, Index improvement) const;
+};
+
+struct TimelineEntry {
+    Index person_class, player;
+};
+
+struct GreatPeople {
+    std::vector<TimelineEntry> timeline{};
+    [[nodiscard]] Index CountPeopleReceivedByPlayer(Index person_class, Index player) const;
+};
+
+struct ResourceModifier {
+    Index yield, person_class, resource, amount;
+};
+
+struct Player {
+    const research::PlayerTechs* techs = nullptr;
+    const civics::PlayerCulture* culture = nullptr;
+    Index suzerain = -1;
+    std::vector<bool> unlocked{};
+    std::vector<Index> terrain_work{};
+    // Null means no resource layer. The layer stores unsigned short counts.
+    std::optional<std::vector<std::uint16_t>> revealed{};
+    // Null means the configured definition did not resolve.
+    std::optional<std::vector<Index>> civilization_traits{}, leader_traits{};
+    std::vector<ResourceModifier> resource_modifiers{};
+
+    [[nodiscard]] Index GetRevealedResourceType(Index plot) const;
+    [[nodiscard]] bool GetTerrainWorkImpassable(Index terrain) const;
+    [[nodiscard]] Index GetYieldChangePerEarnedGreatPersonClassOnResource(
+        Index yield, Index person_class, Index resource) const;
+};
+
+struct PlayerSlot {
+    Index mapping = -1;
+    const Player* player = nullptr;
+};
+
+struct Players {
+    std::array<PlayerSlot, 65> slots{};
+    [[nodiscard]] bool IsValidRange(Index id) const;
+    [[nodiscard]] bool IsValid(Index id) const;
+    [[nodiscard]] const Player* GetValidPlayer(Index id) const;
+};
+
+struct Rules;
+
+struct Plot {
+    std::int8_t owner = -1;
+    std::uint32_t city_id = 0xffffffff;
+    const DistrictState* district = nullptr;
+    std::int16_t wonder = -1, terrain = -1, feature = -1, resource = -1, improvement = -1;
+    std::int16_t appeal = 0;
+    bool impassable = false, pillaged = false, river = false;
+    const River* floodplain_river = nullptr;
+    const PlotYieldData* effects = nullptr;
+    // Resolved integer members of improvement property 0x877b95f0.
+    std::map<Hash, Index> improvement_yields{};
+
+    [[nodiscard]] Index GetDistrictType() const;
+    [[nodiscard]] bool IsDistrictComplete() const;
+    [[nodiscard]] bool IsDistrictPillaged() const;
+    [[nodiscard]] bool IsCity(const Definitions& defs) const;
+    [[nodiscard]] bool IsWater(const Definitions& defs) const;
+    [[nodiscard]] bool IsNaturalWonder(const Definitions& defs) const;
+};
+
+struct MapChange {
+    Index plot, district;
+};
+
+struct Contribution {
+    Hash id;
+    std::vector<Index> tiles;
+};
+
+struct PlotEffects {
+    std::function<Hash(const Map::Plot&, const CityState*, Index improvement)> add;
+    std::function<const PlotYieldData&(Hash)> get;
+    std::function<void(Hash)> remove;
+};
+
+struct Rules {
+    Rules(const Map& map, const Definitions& defs);
+
+    const Map& map;
+    const Definitions& defs;
+    std::vector<Plot> plots; // Parallel to Map, in plot index order.
+    FeatureManager features{};
+    Climate climate{};
+    Players players{};
+    std::vector<CityState> cities{};
+    const research::GameTechs* techs = nullptr;
+    const civics::GameCulture* culture = nullptr;
+    const GreatPeople* great_people = nullptr; // Null if no game.
+    const PlotEffects* effects = nullptr; // Null if no game or effects manager.
+    Index local_observer = -1;
+    std::function<Index(const Map::Plot&)> unowned_appeal{};
+
+    [[nodiscard]] Index GetYield(const Map::Plot& plot, Index yield, Index player,
+        bool natural_only = false) const;
+    [[nodiscard]] Index GetPlotYield(const Map::Plot& plot, Index yield, Index player,
+        bool natural_only) const;
+    [[nodiscard]] Index GetPlotYield(const Map::Plot& plot, Index yield) const;
+    [[nodiscard]] Index GetAppeal(const Map::Plot& plot) const;
+    [[nodiscard]] bool IsWonderComplete(const Plot& plot) const;
+    [[nodiscard]] Index GetBuildingsAtLocation(const CityBuildings& buildings,
+        Index plot, std::vector<Index>& result) const;
+    [[nodiscard]] bool IsResourceVisible(const Player& player, Index resource) const;
+    [[nodiscard]] Index GetPlayerVisibleResource(const Player& player, Index resource) const;
+    [[nodiscard]] Index GetVisibleResource(const Player& player, Index resource) const;
+    [[nodiscard]] Index GetVisibleResource(Index player, Index resource) const;
+    [[nodiscard]] Index CalculateYieldChangePerEarnedGreatPersonClassOnResource(
+        Index player, Index yield, Index resource) const;
+    [[nodiscard]] Index GetNumDifferentTerrainTypesForCities(Index player) const;
+    [[nodiscard]] bool HasDroughtPrevention(const CityState& city) const;
+
+    [[nodiscard]] bool IsBonusValid(Index player, const Adjacency* row) const;
+    [[nodiscard]] Index GetPlayerYieldFrom(Index player, const Adjacency* row, Index yield,
+        const Map::Plot* plot, std::span<const MapChange> changes = {},
+        std::vector<Index>* tiles = nullptr) const;
+    // The three bonus helpers return signed Q8. Composition returns whole units.
+    [[nodiscard]] Index GetPlayerBonusTechYieldFrom(Index player, Index improvement, Index yield) const;
+    [[nodiscard]] Index GetPlayerBonusCivicYieldFrom(Index player, Index improvement, Index yield) const;
+    [[nodiscard]] Index GetPlayerBonusYieldFromModifiers(Index improvement,
+        const Map::Plot& plot, Index yield) const;
+    [[nodiscard]] Index GetPlayerYieldFrom(Index player, Index improvement, Index yield,
+        const Map::Plot* plot, std::vector<Contribution>* contributions = nullptr) const;
+    [[nodiscard]] Index GetYieldFrom(Index improvement, Index yield, const Map::Plot* plot,
+        std::vector<Contribution>* contributions = nullptr) const;
+
+private:
+    [[nodiscard]] const CityState* owning_city(const Plot& plot) const;
+    [[nodiscard]] const Player& player_at(Index player) const;
+    [[nodiscard]] bool has_tech(const Player& player, Index tech) const;
+    [[nodiscard]] bool has_civic(const Player& player, Index civic) const;
+};
+
+// Borrow both inputs for as long as WorkerInputs::get_yield is bound.
+struct WorkerQuery {
+    const Rules& rules;
+    std::span<const WorkerPlot> plots;
+    [[nodiscard]] Index operator()(Index plot, Index yield, Index player) const;
+};
+
+} // namespace c6::plot_yield

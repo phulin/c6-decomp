@@ -1,0 +1,560 @@
+#include "c6/plot_yield.hpp"
+
+#include <iostream>
+#include <limits>
+#include <stdexcept>
+
+namespace {
+using namespace c6::plot_yield;
+constexpr auto limit = std::numeric_limits<Index>::max();
+constexpr auto low = std::numeric_limits<Index>::min();
+constexpr YieldTypes types{0, 1, 2, 3, 4, 5};
+
+void Check(bool value, const char* label) {
+    if (!value) {
+        throw std::runtime_error(label);
+    }
+}
+
+struct Fixture {
+    c6::Map map{5, 5, true, false};
+    Definitions defs{types};
+    Rules rules{map, defs};
+    const c6::Map::Plot& center = *map.GetPlot(0, 2);
+    Plot& plot = rules.plots[center.index];
+    c6::research::GameTechs techs;
+    c6::civics::GameCulture culture;
+    c6::research::PlayerTechs tech_state{techs};
+    c6::civics::PlayerCulture civic_state{culture};
+    Player owner;
+    c6::CityBuildings buildings;
+
+    Fixture() {
+        defs.yields = {{food}, {production}, {gold, 0.5f}, {science}, {c6::plot_yield::culture}, {faith}};
+        defs.terrains = {{111}, {112, true}};
+        defs.features = {{222}, {223, true}, {224, false, true}};
+        defs.districts = {{city_center}, {0x1001}, {0x1002}};
+        defs.improvements = {{0x2001}, {0x2002}};
+        defs.buildings = {{0x3001}, {0x3002}, {0x3003}};
+        defs.resources = {{0x4001, 0x5001, "bonus"}, {0x4002, artifact_class, "artifact"}};
+        techs.definitions.resize(2);
+        techs.nodes = {{0}, {1}};
+        culture.definitions.resize(2);
+        culture.nodes = {{0}, {1}};
+        tech_state = c6::research::PlayerTechs(techs);
+        civic_state = c6::civics::PlayerCulture(culture);
+        rules.techs = &techs;
+        rules.culture = &culture;
+        owner.techs = &tech_state;
+        owner.culture = &civic_state;
+        owner.unlocked = {false, false};
+        owner.terrain_work.resize(2);
+        rules.players.slots[0] = {1, &owner};
+        buildings.entries.resize(3);
+        rules.cities.push_back({{0, 7}, center.index, &buildings});
+        plot.owner = 0;
+        plot.city_id = 7;
+    }
+
+    Index index(Index dir) const { return map.GetAdjacentPlot(center.location, dir)->index; }
+    Plot& neighbor(Index dir) { return rules.plots.at(index(dir)); }
+};
+
+void CheckNamesAndPlayers() {
+    const YieldTypes permuted{4, 1, 5, 0, 3, 2};
+    Check(permuted.NameToYieldType(food) == 4 && permuted.NameToYieldType(production) == 1
+        && permuted.NameToYieldType(gold) == 5 && permuted.NameToYieldType(science) == 0
+        && permuted.NameToYieldType(culture) == 3 && permuted.NameToYieldType(faith) == 2
+        && permuted.NameToYieldType(2) == -1, "six globals by hash");
+    Fixture f;
+    auto& p = f.rules.players;
+    Check(!p.IsValidRange(-1) && p.IsValidRange(64) && !p.IsValidRange(65), "slot bounds");
+    p.slots[64] = {2, nullptr};
+    Check(p.IsValid(64) && !p.IsValid(1) && !p.IsValid(65), "player mapping");
+    Check(p.GetValidPlayer(0) == &f.owner && !p.GetValidPlayer(64) && !p.GetValidPlayer(-1),
+          "valid slot with null player");
+    f.owner.terrain_work = {-1, 2};
+    Check(!f.owner.GetTerrainWorkImpassable(0) && f.owner.GetTerrainWorkImpassable(1),
+          "positive terrain work counts");
+    Check(f.owner.GetRevealedResourceType(0) == -1, "missing resource layer");
+    f.owner.revealed = {0xffff, 0x8000, 99};
+    Check(f.owner.GetRevealedResourceType(1) == -32768 && f.owner.GetRevealedResourceType(2) == 99
+        && f.owner.GetRevealedResourceType(-1) == 0, "short resource layer");
+}
+
+void CheckVisibility() {
+    Fixture f;
+    auto& r = f.rules;
+    auto& resource = f.defs.resources[0];
+    resource.tech = resource.civic = 0;
+    resource.changes = {std::nullopt, Change{-1, 99}, Change{1, 5}, Change{1, 88}};
+    f.plot.resource = 0;
+    Check(!r.IsResourceVisible(f.owner, -1) && !r.IsResourceVisible(f.owner, 999)
+        && !r.IsResourceVisible(f.owner, 0), "unresolved and locked resources");
+    f.tech_state.acquired[0] = true;
+    Check(r.GetPlayerVisibleResource(f.owner, 0) == -1, "civic still required");
+    f.civic_state.acquired[0] = true;
+    Check(r.GetVisibleResource(f.owner, 0x4001) == 0x4001, "hash input kept");
+    f.defs.conditions = {std::nullopt, Condition{0x4002, true}, Condition{0x4001, false}};
+    Check(r.GetVisibleResource(0, 0) == 0, "both prerequisites met");
+    f.defs.conditions.push_back(Condition{0x4001, true});
+    Check(!r.IsResourceVisible(f.owner, 0) && r.GetVisibleResource(-1, 0) == 0
+        && r.GetVisibleResource(1000, 0) == 0, "effect lock and observer bypass");
+    Check(r.GetPlotYield(f.center, 1, 1000, true) == 0, "political owner overrides fallback");
+    f.plot.owner = -1;
+    r.local_observer = 0;
+    Check(r.GetPlotYield(f.center, 1) == 0 && r.GetYield(f.center, 1, -1, true) == 5,
+          "local observer and first resource row");
+    Player suzerain;
+    suzerain.unlocked = {true, false};
+    r.players.slots[1] = {0, &suzerain};
+    f.owner.suzerain = 1;
+    Check(r.IsResourceVisible(f.owner, 0) && r.GetPlotYield(f.center, 1) == 5,
+          "suzerain grant precedes condition");
+}
+
+void CheckBase() {
+    Fixture f;
+    auto& r = f.rules;
+    auto& p = f.plot;
+    Check(!p.IsWater(f.defs) && !p.IsNaturalWonder(f.defs), "missing definitions");
+    for (auto i : {1, 15, 16}) {
+        p.terrain = i;
+        Check(p.IsWater(f.defs), "water shortcuts and definition");
+    }
+    p.terrain = 0;
+    p.impassable = true;
+    f.defs.terrain_changes = {{111, {food, 2}}, {111, {food, 9}}, {111, {faith, limit}}};
+    Check(r.GetYield(f.center, 0, -1) == 0, "owner cannot work impassable");
+    f.owner.terrain_work[0] = 1;
+    Check(r.GetYield(f.center, 0, -1) == 2, "impassable allowed");
+    p.owner = -1;
+    Check(r.GetYield(f.center, 0, 0) == 0, "fallback cannot work impassable");
+    p.impassable = false;
+    p.wonder = 0;
+    Check(r.GetYield(f.center, 0, 0) == 0, "even an unfinished wonder blocks");
+    p.wonder = -1;
+    f.neighbor(0).feature = f.neighbor(5).feature = 2;
+    f.defs.features[2].adjacent = {{-1, 90}, {0, 1}, {0, 2}, {3, 3}};
+    Check(r.GetYield(f.center, 0, -1, true) == 10 && r.GetYield(f.center, 5, -1) == -2,
+          "single doubling across seam, every adjacent row and wrapping product");
+    f.defs.feature_changes = {{222, {food, -3}}, {222, {food, 12}}, {223, {food, 1}}};
+    p.feature = 0;
+    Check(r.GetYield(f.center, 0, -1) == 7, "first matching feature row");
+    p.feature = 1;
+    Check(p.IsNaturalWonder(f.defs) && r.GetYield(f.center, 0, -1) == 7,
+          "natural wonder clears terrain");
+    r.features.fallback = {8, 2};
+    r.features.changes[f.center.index] = {4};
+    Check(r.features.GetPlotYield(-1, 1) == 2 && r.features.GetPlotYield(f.center.index, 1) == 0
+        && r.features.GetPlotYield(f.center.index, -1) == 0, "sparse and index defaults");
+    Check(r.GetYield(f.center, 0, -1) == 11, "stored feature yield");
+    p.feature = -1;
+    p.terrain = -1;
+    Check(r.GetYield(f.center, 0, -1) == 10, "stored change without a current feature");
+    DistrictState center{0};
+    p.district = &center;
+    PlotYieldData effects{{{0, -3}, {0, 6}, {1, 5}}};
+    Check(effects.GetPlotYield(0) == -3 && effects.GetPlotYield(4) == 0, "first effect entry");
+    p.effects = &effects;
+    r.features.changes[f.center.index] = {-8};
+    Check(p.IsCity(f.defs) && r.GetYield(f.center, 0, -1) == 5
+        && r.GetYield(f.center, 1, -1) == 6 && r.GetYield(f.center, 0, -1, true) == -2,
+          "center minima precede effects and neighbors");
+}
+
+void CheckDistricts() {
+    Fixture f;
+    auto& p = f.plot;
+    auto& r = f.rules;
+    Check(p.GetDistrictType() == -1 && !p.IsDistrictComplete() && !p.IsDistrictPillaged()
+        && !p.IsCity(f.defs), "missing district");
+    DistrictState district{1, false, true};
+    p.district = &district;
+    f.defs.districts[1].citizens = {std::nullopt, NamedChange{food, 1}, NamedChange{food, 3}};
+    f.defs.buildings[0].citizens = {NamedChange{food, 4}, NamedChange{science, 3}};
+    f.defs.buildings[1].citizens = {NamedChange{food, 20}};
+    f.defs.buildings[2].citizens = {std::nullopt, NamedChange{food, -1}, NamedChange{food, 1}};
+    f.buildings.SetBuildingLocation(0, f.center.index);
+    f.buildings.SetBuildingLocation(1, f.index(1));
+    f.buildings.SetBuildingLocation(2, f.center.index);
+    f.buildings.entries[0].pillaged = true;
+    std::vector<Index> found{123};
+    Check(r.GetBuildingsAtLocation(f.buildings, f.center.index, found) == 2
+        && found == std::vector<Index>{0, 2}, "location lookup clears output in definition order");
+    Check(p.GetDistrictType() == 1 && p.IsDistrictPillaged() && r.GetYield(f.center, 0, 0) == 0,
+          "unfinished district");
+    district.complete = true;
+    r.climate.droughts = {Drought{0, true, {f.center.index}}};
+    Check(p.IsDistrictComplete() && r.GetYield(f.center, 0, 0) == 8
+        && r.GetYield(f.center, 3, 0) == 3 && r.GetYield(f.center, 0, 0, true) == 0,
+          "district and pillaged building citizen rows bypass drought");
+    p.city_id = 8;
+    Check(r.GetYield(f.center, 0, 0) == 4, "unresolved city skips buildings");
+    p.district = nullptr;
+    p.appeal = 3;
+    auto& adjacent = f.neighbor(1);
+    adjacent.district = &district;
+    adjacent.owner = 0;
+    adjacent.city_id = 7;
+    f.defs.districts[1].adjacent = {{{4, 2}, 3, 7, 0x3002, true}, {{4, 4}, -2, 3, 0xffff, false},
+        {{4, 8}, 4, 9, 0xffff, false}, {{4, 16}, 3, 3, 0x3003, false}};
+    Check(r.GetYield(f.center, 4, 0) == 6 && r.GetYield(f.center, 4, 0, true) == 0,
+          "inclusive appeal bounds, unknown and misplaced buildings");
+    f.buildings.entries[1].pillaged = true;
+    Check(r.GetYield(f.center, 4, 0) == 4, "adjacent building pillage matters");
+    f.buildings.entries[1].pillaged = false;
+    p.improvement = 0;
+    p.pillaged = true;
+    Check(r.GetYield(f.center, 4, 0) == 4, "pillaged improvement still blocks unimproved rule");
+    p.owner = -1;
+    Check(r.GetYield(f.center, 4, 0) == 0, "same-owner guard before unowned appeal");
+}
+
+void CheckDrought() {
+    Fixture f;
+    auto& r = f.rules;
+    auto& city = r.cities[0];
+    r.climate.droughts = {std::nullopt, Drought{1, false, {f.center.index}},
+        Drought{2, true, {f.center.index}}, Drought{3, true, {f.center.index}}};
+    Check(r.climate.GetActiveDroughtTypeAtPlot(f.center.index) == 2
+        && r.climate.GetActiveDroughtTypeAtPlot(7) == -1, "first active drought");
+    r.features.fallback = {low, -1};
+    Check(r.GetYield(f.center, 0, 0, true) == limit && r.GetYield(f.center, 1, 0) == -1,
+          "even natural food wraps before the drought clamp");
+    r.features.fallback = {-3};
+    Check(r.GetYield(f.center, 0, 0) == 0, "drought clamps negative");
+    r.features.fallback = {3};
+    f.defs.districts[1].replaced_by = {-1, 2};
+    Check(f.defs.AreSameOrReplacement(2, 1) && f.defs.AreSameOrReplacement(1, 2)
+        && f.defs.AreSameOrReplacement(0, 0) && !f.defs.AreSameOrReplacement(1, -1),
+          "symmetric direct replacements");
+    DistrictState dam{2, false, true};
+    city.districts = {nullptr, &dam};
+    Check(!city.HasDistrict(f.defs, 2, false, true), "missing instance terminates district lookup");
+    city.districts = {&dam};
+    Check(city.HasDistrict(f.defs, 0x1001, false, true) && !city.HasDistrict(f.defs, 1, false, false)
+        && !city.HasDistrict(f.defs, 1, true, true), "district completion and replacement flags");
+    f.defs.district_xp2 = {{0x1001, true}};
+    Check(!r.HasDroughtPrevention(city) && r.GetYield(f.center, 0, 0) == 2, "incomplete dam");
+    dam.complete = true;
+    Check(r.HasDroughtPrevention(city) && r.GetYield(f.center, 0, 0, true) == 3,
+          "completed pillaged replacement district prevents drought");
+    city.districts.clear();
+    f.defs.improvement_xp2 = {{0x2001, true}};
+    city.plots = {-1, f.index(1)};
+    auto& neighbor = f.neighbor(1);
+    neighbor.improvement = 0;
+    neighbor.city_id = 7;
+    neighbor.owner = 0;
+    neighbor.pillaged = true;
+    Check(!r.HasDroughtPrevention(city), "pillaged improvement");
+    neighbor.pillaged = false;
+    Check(r.HasDroughtPrevention(city), "present city improvement");
+    neighbor.owner = 1;
+    Check(!r.HasDroughtPrevention(city), "owning city must resolve");
+    r.cities.push_back({{1, 7}});
+    Check(r.HasDroughtPrevention(r.cities[0]), "native city ID comparison omits owner");
+}
+
+void CheckLateBonuses() {
+    Fixture f;
+    auto& r = f.rules;
+    f.plot.resource = 0;
+    f.defs.conditions = {Condition{0x4001, true}};
+    f.defs.great_person_classes = {0, 1};
+    f.owner.resource_modifiers = {{3, 0, 0, 3}, {3, 0, 0, -1}, {3, 0, 1, 8}, {3, 1, 0, -2}};
+    GreatPeople people{{{0, 0}, {1, 0}, {0, 1}, {0, 0}}};
+    Check(people.CountPeopleReceivedByPlayer(0, 0) == 2 && people.CountPeopleReceivedByPlayer(-1, 0) == 3,
+          "timeline by class and player");
+    Check(f.owner.GetYieldChangePerEarnedGreatPersonClassOnResource(3, 0, 0) == 2
+        && r.CalculateYieldChangePerEarnedGreatPersonClassOnResource(0, 3, 0) == 0,
+          "summed class modifiers without a game");
+    r.great_people = &people;
+    Check(r.CalculateYieldChangePerEarnedGreatPersonClassOnResource(0, 3, 0) == 4
+        && r.GetYield(f.center, 3, -1) == 4, "positive classes on raw, hidden resource");
+    River river{{1, 0, 1}};
+    f.plot.floodplain_river = &river;
+    Check(river.GetFloods(-2) == 3 && river.GetFloods(1) == 2 && river.GetFloods(8) == 0,
+          "negative severity selects all floods");
+    f.plot.terrain = 0;
+    f.plot.improvement = 0;
+    f.neighbor(2).terrain = 1;
+    f.neighbor(2).owner = 0;
+    f.neighbor(2).improvement = 1;
+    f.neighbor(2).pillaged = true;
+    f.neighbor(1).improvement = 1;
+    f.defs.terrain_class_count = 4;
+    f.defs.terrains[0].classes = {0, 0, 2};
+    f.defs.terrains[1].classes = {1, 2};
+    r.cities.push_back({{0, 8}, f.index(2)});
+    r.cities.push_back({{0, 9}, -1});
+    Check(r.GetNumDifferentTerrainTypesForCities(0) == 3
+        && r.GetNumDifferentTerrainTypesForCities(1) == 0, "distinct terrain classes across centers");
+    auto& city = r.cities[0];
+    city.per_flood = {0, 0, 0, 2};
+    city.terrain_modifiers = {{0, 1, {3, 1}}, {0, 1, {3, -4}}, {0, 0, {3, 17}}, {0, 1, {2, 9}}};
+    city.class_modifiers = {{0, {3, 1}}, {0, {3, 2}}, {1, {3, 11}}};
+    Check(city.GetYieldPerFlood(3) == 2 && city.GetYieldPerFlood(8) == 0, "per flood index list");
+    Check(city.HasCityTerrainAdjacentImprovementModifier(0, 3)
+        && !city.HasCityTerrainAdjacentImprovementModifier(1, 3)
+        && city.GetCityTerrainAdjacentImprovementModifier(0, 1, 3) == -768,
+          "terrain precheck and matching Q8 rows");
+    Check(city.GetYieldPerTerrainClassCitiesImprovement(3, 0) == 3
+        && city.GetYieldPerTerrainClassCitiesImprovement(4, 0) == 0, "whole class modifiers");
+    Check(r.GetYield(f.center, 3, 1000) == 16 && r.GetYield(f.center, 3, 0, true) == 0,
+          "4 people + 6 flood - 3 pillaged same-owner neighbor + 9 terrain classes");
+    city.per_flood[3] = limit;
+    city.class_modifiers = {{0, {3, limit}}};
+    Check(r.GetYield(f.center, 3, 0) == -5, "wrapping flood and class products");
+}
+
+void CheckBonuses() {
+    Fixture f;
+    auto& r = f.rules;
+    auto& d = f.defs;
+    Check(d.NormalizeYields(-257, 2) == -129 && d.NormalizeYields(256, -1) == 0
+        && d.NormalizeYields(256, 1, 12 * 256) == 2560
+        && d.NormalizeYields(256, 1, -128) == 128, "normalization and upper bonus cap");
+    d.yields[3].default_value = -0.1f;
+    Check(d.NormalizeYields(256, 3) == -26, "negative fractional weight");
+    d.improvements[1].hash = d.improvements[0].hash;
+    d.improvements[0].bonuses = {Bonus{{0, 100}, 0, 0}};
+    d.improvements[1].bonuses = {std::nullopt, Bonus{{-1, 10}, 0, 0}, Bonus{{1, 20}, 0, 0},
+        Bonus{{0, 3}, 0, 0}, Bonus{{0, 4}, 0}, Bonus{{0, -1}, -1, 0}, Bonus{{0, 11}, 1, 1}};
+    f.tech_state.acquired[0] = f.civic_state.acquired[0] = true;
+    Check(r.GetPlayerBonusTechYieldFrom(0, 0x2001, 0) == 7 * 256
+        && r.GetPlayerBonusTechYieldFrom(0, 0, 0) == 100 * 256
+        && r.GetPlayerBonusTechYieldFrom(-1, 0, 0) == 0, "tech duplicate hash and direct index");
+    Check(r.GetPlayerBonusCivicYieldFrom(0, 0x2001, 0) == 2 * 256
+        && r.GetPlayerBonusCivicYieldFrom(0, 123, 0) == 0
+        && r.GetPlayerBonusCivicYieldFrom(1, 1, 0) == 0, "civic rows and missing player");
+    auto& type = d.improvements[1];
+    type.changes = {{0, 2}, {0, 5}, {2, 3}};
+    Check(r.GetPlayerYieldFrom(0, 0x2001, 0, &f.center) == 0
+        && r.GetPlayerYieldFrom(0, 1, 0, &f.center) == 11
+        && r.GetPlayerYieldFrom(0, 1, -1, &f.center) == 8
+        && r.GetPlayerYieldFrom(-1, 1, 0, nullptr) == 2, "At, first match, normalization and no player");
+    Check(r.GetYieldFrom(1, 0, &f.center) == 11 && r.GetYieldFrom(-1, 0, &f.center) == 0
+        && r.GetYieldFrom(1, 0, nullptr) == 0, "political owner wrapper");
+    f.plot.improvement = 1;
+    Check(r.GetYield(f.center, 1, 0) == 0, "no improvement bonus without declared yield");
+    type.changes.push_back({1, 0});
+    Check(r.GetYield(f.center, 1, 0) == 40, "both prerequisite paths for zero base");
+    type.changes[0].amount = 8388607;
+    Check(r.GetYieldFrom(1, 0, &f.center) == -8388600, "fixed point sum wraps");
+    f.plot.owner = -1;
+    Check(r.GetYieldFrom(1, 0, &f.center) == 0 && r.GetYield(f.center, 0, 0) == 0,
+          "fallback never substituted for improvement owner");
+    type.appeal_yield = culture;
+    type.appeal_percent = 75;
+    f.plot.improvement_yields[culture] = 2;
+    bool missing_appeal = false;
+    try {
+        (void)r.GetYield(f.center, 4, 0);
+    } catch (const std::invalid_argument&) {
+        missing_appeal = true;
+    }
+    Check(missing_appeal && r.GetYield(f.center, 4, 0, true) == 0,
+          "missing appeal is required only on the reached path");
+    int calls = 0;
+    r.unowned_appeal = [&](const c6::Map::Plot& plot) {
+        Check(&plot == &f.center, "appeal input");
+        ++calls;
+        return -5;
+    };
+    Check(r.GetAppeal(f.center) == -5 && r.GetYield(f.center, 4, 0) == -1 && calls == 2,
+          "unowned appeal truncates toward zero before property");
+    f.plot.owner = 0;
+    f.plot.appeal = -1;
+    type.appeal_percent = -838860800;
+    Check(r.GetAppeal(f.center) == -1 && r.GetYield(f.center, 4, 0) == -8388606 && calls == 2,
+          "owned cache and fixed point conversion wrap");
+    f.plot.appeal = 2;
+    type.appeal_percent = limit;
+    Check(r.GetYield(f.center, 4, 0) == 2, "appeal multiply wraps before signed division");
+    f.plot.pillaged = true;
+    Check(r.GetYield(f.center, 4, 0) == 0, "pillaged improvement skips properties and appeal");
+}
+
+void CheckAdjacency() {
+    Fixture f;
+    auto& r = f.rules;
+    Adjacency row{"coast", {2, 1}};
+    row.civic = row.tech = 0;
+    row.obsolete_civic = row.obsolete_tech = 1;
+    Check(!r.IsBonusValid(0, nullptr) && !r.IsBonusValid(0, &row), "unmet civic");
+    f.civic_state.acquired[0] = true;
+    Check(!r.IsBonusValid(0, &row), "unmet technology");
+    f.tech_state.acquired[0] = true;
+    f.civic_state.acquired[1] = true;
+    Check(!r.IsBonusValid(0, &row), "obsolete civic");
+    f.civic_state.acquired[1] = false;
+    f.tech_state.acquired[1] = true;
+    Check(!r.IsBonusValid(0, &row), "obsolete technology");
+    f.tech_state.acquired[1] = false;
+    f.defs.excluded = {{"else", 2}, {"coast", 1}};
+    Check(!r.IsBonusValid(0, &row), "missing configured civilization");
+    f.owner.civilization_traits = {2};
+    f.owner.leader_traits = {1};
+    Check(!r.IsBonusValid(0, &row), "excluded leader");
+    f.owner.leader_traits = {2};
+    f.owner.civilization_traits = {1};
+    Check(!r.IsBonusValid(0, &row), "excluded civilization");
+    f.owner.civilization_traits = {2};
+    Check(r.IsBonusValid(0, &row), "eligible bonus");
+    f.owner.revealed.emplace(25, 0xffff);
+    f.owner.revealed->at(f.index(0)) = 0;
+    f.owner.revealed->at(f.index(1)) = 1;
+    f.neighbor(0).terrain = f.neighbor(1).terrain = 1;
+    f.neighbor(0).feature = 1;
+    f.neighbor(0).wonder = 1;
+    f.neighbor(0).owner = 0;
+    f.neighbor(0).city_id = 7;
+    Check(!r.IsWonderComplete(f.neighbor(0)), "missing wonder building");
+    f.buildings.SetBuildingLocation(1, f.index(0));
+    Check(r.IsWonderComplete(f.neighbor(0)), "complete wonder by building ownership");
+    f.plot.river = true;
+    row.self = row.river = row.sea_resource = row.resource = row.wonder = row.natural_wonder = true;
+    row.resource_class = "bonus";
+    row.feature = row.terrain = 1;
+    std::vector<Index> tiles{-1};
+    Check(r.GetPlayerYieldFrom(0, &row, 2, &f.center, {}, &tiles) == 10
+        && tiles == std::vector<Index>{-1, f.center.index, f.index(0), f.index(1)},
+          "self, river, overlapping matches, artifact exclusion and tile order");
+    row.tiles_required = 3;
+    row.change.amount = -1;
+    Check(r.GetPlayerYieldFrom(0, &row, 2, &f.center) == -4
+        && r.GetPlayerYieldFrom(0, &row, -1, &f.center) == 0
+        && r.GetPlayerYieldFrom(0, &row, 3, &f.center) == 0, "signed Q8 division before AsInt");
+    row = {"district", {2, 1}};
+    row.other_district = true;
+    row.district = 1;
+    DistrictState district{1, true};
+    f.neighbor(2).district = &district;
+    f.neighbor(3).district = &district;
+    f.neighbor(2).owner = 0;
+    Check(r.GetPlayerYieldFrom(0, &row, 2, &f.center) == 3, "specific district ignores owner");
+    f.defs.districts[1].internal_only = true;
+    Check(r.GetPlayerYieldFrom(0, &row, 2, &f.center) == 2, "internal-only excludes generic district");
+    district.pillaged = true;
+    Check(r.GetPlayerYieldFrom(0, &row, 2, &f.center) == 0, "pillaged real districts");
+    const MapChange changes[]{{f.index(2), 1}, {f.index(3), 0}, {f.index(3), 1}, {f.index(4), 1}};
+    Check(r.GetPlayerYieldFrom(0, &row, 2, &f.center, changes) == 3, "first change per plot");
+    f.neighbor(5).improvement = 0;
+    f.neighbor(5).pillaged = true;
+    row = {"farm", {2, 5}};
+    row.improvement = 0;
+    tiles.clear();
+    Check(r.GetPlayerYieldFrom(0, &row, 2, &f.center, {}, &tiles) == 0
+        && tiles == std::vector<Index>{f.index(5)}, "pillaged tile included without yield");
+    f.neighbor(5).pillaged = false;
+    f.defs.adjacency = {row};
+    f.defs.improvements[1].adjacency = {{0, 7}, {0, 7}, {-1, 8}};
+    f.defs.improvements[1].changes = {{2, 1}};
+    f.plot.improvement = 1;
+    Check(r.GetPlayerBonusYieldFromModifiers(1, f.center, 2) == 0, "no game effects");
+    std::string order;
+    PlotYieldData data{{{2, -2}}};
+    PlotEffects effects{
+        [&](const c6::Map::Plot& plot, const CityState* city, Index type) {
+            Check(plot.index == f.center.index && city == &r.cities[0] && type == 1, "effect arguments");
+            order += 'a';
+            return 9;
+        },
+        [&](Hash handle) -> const PlotYieldData& {
+            Check(handle == 9, "effect lookup");
+            order += 'g';
+            return data;
+        },
+        [&](Hash handle) {
+            Check(handle == 9, "effect removal");
+            order += 'r';
+        }};
+    r.effects = &effects;
+    Check(r.GetYield(f.center, 2, 0) == 11 && order.empty(), "duplicate adjacency, null output");
+    Check(r.GetPlayerBonusYieldFromModifiers(1, f.center, 2) == -512 && order == "agr",
+          "temporary effect lifetime");
+    std::vector<Contribution> contributions;
+    Check(r.GetYieldFrom(1, 2, &f.center, &contributions) == 9 && order == "agragr"
+        && contributions.size() == 2 && contributions[1].id == 7
+        && contributions[1].tiles == tiles, "contribution order and modifier branch");
+}
+
+void CheckGranary() {
+    const c6::Map map{44, 26, true, false};
+    Definitions defs{types};
+    defs.terrains = {{111}, {112}};
+    defs.terrain_changes = {{111, {food, 1}}, {112, {food, 2}}, {112, {production, 1}}};
+    defs.districts = {{city_center}};
+    Rules rules{map, defs};
+    Player owner;
+    rules.players.slots[0] = {0, &owner};
+    DistrictState center{0, true};
+    const Index indices[]{502, 503, 501};
+    c6::WorkerPlot plots[3]{};
+    for (Index i = 0; i < 3; ++i) {
+        auto& plot = rules.plots[indices[i]];
+        plot.terrain = i == 0 ? 0 : 1;
+        plot.owner = 0;
+        plot.city_id = 9;
+        plots[i].owner = 0;
+        plots[i].location = map.GetPlotXY(indices[i]);
+    }
+    rules.plots[502].district = &center;
+    const WorkerQuery query{rules, plots};
+    const c6::WorkerYield yields[]{{0}, {1}, {2}, {3}, {4}, {5}};
+    c6::City city{1, 3839};
+    c6::CityCitizens citizens;
+    citizens.plots.resize(3);
+    constexpr c6::Economic standard{100};
+    c6::GrowthBuilding buildings[]{{.housing = 1, .entertainment = 2, .present = true},
+        {.housing = 2, .food = {.base = 1}}};
+    c6::GrowthSources sources{buildings};
+    sources.housing.fresh_water = true;
+    std::array<Index, 3> plot_food{};
+    sources.food.plot_food = plot_food;
+    const auto resolve = [&] {
+        for (Index i = 0; i < 3; ++i) {
+            plot_food[i] = query(i, types.food, 0);
+        }
+        return c6::CityGrowth::ResolveInputs(city, sources, citizens, standard);
+    };
+    const c6::WorkerInputs inputs{.city = {0, 9}, .plots = plots, .yields = yields,
+        .food_surplus_q8 = [&] {
+            return c6::CityGrowth::GetFoodSurplus(city, resolve().food_yield_q8, standard);
+        }, .get_yield = query};
+    citizens.DoFoundCity(city, inputs);
+    Check(query(-1, 0, 0) == 0 && query(0, 1, -1) == 1 && query(2, 0, 0) == 2
+        && citizens.GetPlotIndexWorkers(1) == 1 && citizens.GetPlotIndexWorkers(2) == 0,
+          "first city index wins tie even though its map index is higher");
+    Check(resolve().food_yield_q8 == 1024 && resolve().housing == 6, "initial Granary fixture");
+    buildings[1].present = true;
+    const c6::PopulationEffects effects{citizens, inputs};
+    const auto first = resolve();
+    Check(first.food_yield_q8 == 1280 && first.housing == 8, "completed Granary");
+    c6::CityGrowth::DoCityGrowth(city, first, standard, &effects);
+    Check(city.population == 2 && city.growth.GetFood() == 767 && citizens.GetPlotIndexWorkers(2) == 1
+        && resolve().food_yield_q8 == 1792, "callback resolves second plot from live yields");
+    c6::CityGrowth::DoCityGrowth(city, resolve(), standard, &effects);
+    Check(city.growth.GetFood() == 1535, "Granary second activation");
+}
+
+} // namespace
+
+int main() {
+    try {
+        CheckNamesAndPlayers();
+        CheckVisibility();
+        CheckBase();
+        CheckDistricts();
+        CheckDrought();
+        CheckLateBonuses();
+        CheckBonuses();
+        CheckAdjacency();
+        CheckGranary();
+    } catch (const std::exception& error) {
+        std::cerr << error.what() << '\n';
+        return 1;
+    }
+}
