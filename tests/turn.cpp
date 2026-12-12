@@ -608,6 +608,43 @@ void test_volcanoes() {
               rng.calls == 5, "equal percentage deactivates, zero-bound draw");
 }
 
+void test_reactor_timing() {
+    using namespace c6;
+    World w;
+    Map map{5, 5, false, false};
+    world::Fallout fallout{map};
+    fallout.OnMapInitialized();
+    fallout.buildings = {{true, 0}};
+    fallout.AddNuclearReactor(12, 1);
+    fallout.reactors[0].age = 3;
+    fallout.district_type = [](int) { return 7; };
+    fallout.is_city = [](int) { return false; };
+    w.manager.fallout = &fallout;
+    ResourceClimate resources;
+    climate::Manager atmosphere{resources};
+    random_events::Manager events{atmosphere};
+    CityBuildings buildings{{{12}}};
+    events.buildings_at = [&](int) { return &buildings; };
+    events.definitions = {{.type=9, .effect_operator=random_events::nuclear_accident,
+        .frequencies={{3, 26}}, .damage={{1, 0}}, .min_turn_at_risk=4}};
+    auto& state = w.manager.random_events;
+    state.manager = &events;
+    state.enabled = true;
+    state.configured_realism = 3;
+    state.game_end = 11;
+    w.manager.DoBeginTurn(4);
+    check(fallout.GetReactorAge(12) == 4 && events.history.empty() && !w.manager.gameplay.calls,
+          "event selection sees age before increment");
+    w.manager.DoBeginTurn(5);
+    check(fallout.GetReactorAge(12) == 5 && fallout.reactors[0].last_accident == 5 &&
+          events.history.size() == 1 && events.history[0].start_plot == 12 &&
+          buildings.IsPillaged(0) && w.manager.gameplay.calls == 2,
+          "weighted selection, building update and zero-percent center draw");
+    w.manager.DoBeginTurn(6);
+    check(events.history.size() == 1 && w.manager.gameplay.calls == 2 &&
+          fallout.GetReactorAge(12) == 6, "pillage stops selection without pausing age");
+}
+
 void test_bound_sea_level() {
     using namespace c6;
     World w;
@@ -2995,6 +3032,7 @@ int main(int argc, char** argv) {
         test_world_quests();
         test_event_choice();
         test_volcanoes();
+        test_reactor_timing();
         test_bound_sea_level();
         test_random_events();
         test_congress();

@@ -13,6 +13,8 @@
 #include <string>
 #include <vector>
 
+namespace c6 { struct CityBuildings; }
+
 namespace c6::random_events {
 
 using world::EventChoices;
@@ -51,6 +53,7 @@ struct Definition {
     std::vector<DamageRule> damage{};
     std::vector<YieldRule> yields{};
     Id mitigated_yield_reduction = 0;
+    Id min_turn_at_risk = 0, hexes = 0;
 };
 
 struct Chances {
@@ -115,6 +118,12 @@ struct Manager {
     // Resolved HasDistrictOnFloodplain and HasWonderOnFloodplain owners, by river.
     std::map<Id, Id> prevention_districts{}, prevention_wonders{};
     MapEffects effects{};
+    world::Fallout* fallout = nullptr;
+    std::function<CityBuildings*(Id plot)> buildings_at{};
+    std::function<void(Id plot, Id building)> pillage_reactor{};
+    Id PopulatePossibleNuclearAccidents(Id setting, Id type, EventChoices& out) const;
+    void RollAccidentDamage(const DamageRule&, const Map::Plot&, DamageByPlayer&, Random&) const;
+    void TriggerNuclearAccident(const PossibleEvent&, HistoricalEvent&, Id turn, Random&);
 
     [[nodiscard]] float GetFrequency(Id setting, Id type) const;
     [[nodiscard]] bool IsEventAllowed(const Definition& row) const;

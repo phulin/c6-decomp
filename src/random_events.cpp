@@ -1,4 +1,6 @@
 #include "c6/random_events.hpp"
+#include "c6/fallout.hpp"
+#include "c6/production.hpp"
 
 #include <algorithm>
 #include <limits>
@@ -173,8 +175,9 @@ void Manager::CompilePossibleEvents(world::RandomEvents& world, Id setting, Id t
             contribution = PopulateRiverEvents(row.type, frequency, out, increase);
             break;
         case nuclear_accident:
-            if (!populate_accidents) throw std::logic_error("missing accident population handler");
-            contribution = populate_accidents(setting, row.type, out, turn, gameplay);
+            if (populate_accidents) contribution = populate_accidents(setting, row.type, out, turn, gameplay);
+            else if (fallout) contribution = PopulatePossibleNuclearAccidents(setting, row.type, out);
+            else throw std::logic_error("missing accident population handler");
             if (!row.unit_triggered) accident_weight = add(accident_weight, contribution);
             continue;
         case storm: case drought: case fire:
@@ -304,6 +307,80 @@ void spread_adjacent(Manager& manager, PlotCoord origin, const Definition& row,
 }
 
 } // namespace
+
+// Linux XP2 RVA 0x29a91c0
+Id Manager::PopulatePossibleNuclearAccidents(Id setting, Id type, EventChoices& out) const {
+    const auto* row = find_event(*this, type);
+    if (!row || row->effect_operator != nuclear_accident) return 0;
+    float frequency = 1;
+    for (const auto& entry : row->frequencies) {
+        if (entry.setting == setting) {
+            frequency = entry.occurrences;
+            break;
+        }
+    }
+    const auto building = fallout->reactor_building();
+    if (building == -1) return 0;
+    Id total = 0;
+    for (const auto& reactor : fallout->reactors) {
+        if (fallout->map.GetPlot(reactor.plot) && buildings_at) {
+            const auto* buildings = buildings_at(reactor.plot);
+            if (buildings && buildings->IsPillaged(building)) continue;
+        }
+        const auto minimum = AdjustWholeForGameSpeed(economic, row->min_turn_at_risk);
+        if (reactor.age < minimum) continue;
+        out.events.push_back({type, row->severity, -1, -1, -1, reactor.plot});
+        const auto weight = truncate(static_cast<float>(reactor.age) * frequency - minimum);
+        push_weight(out, weight);
+        total = add(total, weight);
+    }
+    return total;
+}
+
+// Linux XP2 RVA 0x29aa690
+void Manager::RollAccidentDamage(const DamageRule& rule, const Map::Plot& plot,
+                                 DamageByPlayer& damage, Random& gameplay) const {
+    if (map_rules(*this).plots.at(plot.index).impassable) return;
+    roll_damage(*this, rule.index, rule.percentage, plot.index, damage, gameplay);
+}
+
+// Linux XP2 RVA 0x29a9690
+void Manager::TriggerNuclearAccident(const PossibleEvent& event, HistoricalEvent& record,
+                                     Id turn, Random& gameplay) {
+    const auto* center = fallout->map.GetPlot(event.plot);
+    if (!center || !center->location.IsValid()) return;
+    fallout->SetReactorAccidentTurn(event.plot, turn);
+    const auto* row = find_event(*this, event.type);
+    if (!row) return;
+    DamageByPlayer damage;
+    for (const auto& rule : row->damage) {
+        const auto building = fallout->reactor_building();
+        if (building != -1 && fallout->district_type && fallout->district_type(event.plot) != -1 &&
+            fallout->is_city && !fallout->is_city(event.plot)) {
+            if (pillage_reactor) pillage_reactor(event.plot, building);
+            else if (buildings_at) {
+                if (auto* buildings = buildings_at(event.plot))
+                    buildings->entries.at(building).pillaged = true;
+            }
+        }
+        roll_damage(*this, rule.index, rule.percentage, event.plot, damage, gameplay);
+        const auto [x, y] = center->location;
+        for (Id i = 0; i < row->hexes; ++i) {
+            fallout->map.IterateRing(x, y, static_cast<Hash>(i) + 1, [&](const Map::Plot* plot) {
+                RollAccidentDamage(rule, *plot, damage, gameplay);
+            });
+        }
+    }
+    // This operator totals living players and updates history before sending the signal.
+    Damage total;
+    for (Id player : alive_players) {
+        if (const auto it = damage.find(player); it != damage.end()) accumulate(total, it->second);
+    }
+    record_site(*this, event, record, event.plot, total, 0);
+    if (effects.damage_signal) effects.damage_signal(event.type, damage);
+    if (effects.report_event) effects.report_event(event.type, event.plot, row->severity, false);
+    if (effects.notify) effects.notify(event, false, total, 0);
+}
 
 // Linux XP2 RVA 0x2dd36f0
 void Manager::AddPlotYield(Id plot, Id yield, Id amount) {
@@ -534,8 +611,9 @@ void Manager::ApplyEvent(world::RandomEvents& world, const PossibleEvent& select
             ? AdjustWholeForGameSpeed(economic, row->duration) : row->duration);
         break;
     case nuclear_accident:
-        if (!trigger_accident) throw std::logic_error("missing accident trigger handler");
-        trigger_accident(event, record, gameplay);
+        if (trigger_accident) trigger_accident(event, record, gameplay);
+        else if (fallout) TriggerNuclearAccident(event, record, turn, gameplay);
+        else throw std::logic_error("missing accident trigger handler");
         break;
     default:
         break;

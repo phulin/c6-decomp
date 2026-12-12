@@ -58,6 +58,7 @@ struct Fallout {
     void AddNuclearReactor(Int plot, Int owner);
     void RemoveNuclearReactor(Int plot);
     [[nodiscard]] bool HasNuclearReactor(Int plot) const;
+    [[nodiscard]] Int reactor_building() const;
     void ResetReactorAge(Int plot);
     [[nodiscard]] Int GetReactorAge(Int plot) const;
     void SetReactorAccidentTurn(Int plot, Int turn);

@@ -1115,6 +1115,7 @@ void WorldTurnManager::DoBeginTurn(std::int32_t turn) {
     auto* atmosphere = climate_manager;
     if (auto* events = random_events.manager) {
         atmosphere = &events->climate;
+        if (fallout) events->fallout = fallout;
         if (features.manager) events->features = features.manager;
         if (rivers.manager) events->rivers = rivers.manager;
     }

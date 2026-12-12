@@ -1,4 +1,6 @@
 #include "c6/random_events.hpp"
+#include "c6/fallout.hpp"
+#include "c6/production.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -240,6 +242,82 @@ void sea_level() {
     m.CompilePossibleEvents(f.state, 1, 10, f.rng);
     check(choices.events == std::vector<PossibleEvent>{{1, 0}, {}} &&
           choices.ChooseEvent(f.rng).type == -1 && f.rng.calls == 2, "threshold cannot repeat");
+}
+
+void accidents() {
+    Fixture f;
+    auto& events = f.events;
+    world::Fallout fallout{f.grid};
+    events.fallout = &fallout;
+    events.definitions = {{.type=9, .effect_operator=nuclear_accident, .severity=3,
+        .frequencies={{1, 1.5f}}, .damage={{7, 100}, {8, 0}}, .min_turn_at_risk=4, .hexes=1}};
+    fallout.AddNuclearReactor(1, 0);
+    fallout.AddNuclearReactor(12, 1);
+    fallout.AddNuclearReactor(18, 5);
+    fallout.reactors[0].age = 3;
+    fallout.reactors[1].age = 5;
+    fallout.reactors[2].age = 4;
+    CityBuildings city{{{12, 0, false}}}, other{{{18, 0, true}}};
+    events.buildings_at = [&](int i) -> CityBuildings* {
+        return i == 12 ? &city : i == 18 ? &other : nullptr;
+    };
+    fallout.is_city = [](int) { return false; };
+    fallout.district_type = [](int) { return 0; };
+    EventChoices out;
+    check(!events.PopulatePossibleNuclearAccidents(1, 9, out) && out.events.empty(),
+          "no matching building definition");
+    fallout.buildings = {{true, {}}, {false, 1}, {true, 0}};
+    out.events.push_back({});
+    check(events.PopulatePossibleNuclearAccidents(1, 9, out) == 3 && out.events.size() == 2 &&
+          out.weights[0].index == 1 && out.events[1] == PossibleEvent{9, 3, -1, -1, -1, 12},
+          "age times frequency minus threshold, pillage and append index");
+    other.entries[0].pillaged = false;
+    out = {};
+    check(events.PopulatePossibleNuclearAccidents(2, 9, out) == 1 && out.events.size() == 2 &&
+          out.weights[1].weight == 0, "fallback frequency and inclusive threshold");
+    other.entries[0].pillaged = true;
+    events.CompilePossibleEvents(f.state, 1, 20, f.rng);
+    check(f.state.choices.GetTotalWeight() == 100 && f.state.choices.weights.back().weight == 97 &&
+          !f.rng.calls, "live accident weight in the no-event remainder");
+
+    f.map.plots[13].impassable = true;
+    DamageByPlayer probe;
+    events.RollAccidentDamage({7, 100}, *f.grid.GetPlot(13), probe, f.rng);
+    check(!f.rng.calls && probe.empty(), "impassable ring tile skips draw");
+    HistoricalEvent record;
+    events.TriggerNuclearAccident({9, 3}, record, 20, f.rng);
+    check(!f.rng.calls && fallout.reactors[1].last_accident == -1, "invalid accident site");
+    std::vector<int> hits;
+    std::string log;
+    events.effects.deal_damage = [&](int rule, int plot, DamageByPlayer& damage, Random& stream) {
+        check(rule == 7 && &stream == &f.rng && city.IsPillaged(0) &&
+              fallout.reactors[1].last_accident == 20, "stamp and pillage precede damage");
+        ++damage[1].tiles;
+        ++damage[5].units;
+        ++damage[2].population;
+        hits.push_back(plot);
+    };
+    events.effects.site_name = [](const PossibleEvent&) { return "Coast"; };
+    events.effects.damage_signal = [&](int type, const DamageByPlayer& damage) {
+        check(type == 9 && record.damage.tiles == 6 && damage.at(2).population == 6,
+              "history precedes damage signal and excludes nonliving totals");
+        log += 'S';
+    };
+    events.effects.report_event = [&](int type, int site, int severity, bool prevented) {
+        check(type == 9 && site == 12 && severity == 3 && !prevented, "accident report");
+        log += 'R';
+    };
+    events.effects.notify = [&](const PossibleEvent&, bool, Damage damage, int) {
+        check(damage.tiles == 6 && damage.units == 6 && !damage.population, "living damage totals");
+        log += 'N';
+    };
+    events.TriggerNuclearAccident(out.events.front(), record, 20, f.rng);
+    check(record.name == "Coast" && record.current_plot == 12 && record.start_plot == 12 &&
+          log == "SRN" && hits.size() == 6 && hits.front() == 12 && f.rng.calls == 12,
+          "each rule visits the center and five passable neighbors");
+    out = {};
+    check(!events.PopulatePossibleNuclearAccidents(1, 9, out) && out.events.empty(),
+          "pillaged building prevents a repeat");
 }
 
 void application() {
@@ -528,6 +606,7 @@ int main() {
         compilation();
         boundaries();
         sea_level();
+        accidents();
         application();
         flooding();
         eruptions();

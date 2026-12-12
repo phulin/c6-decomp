@@ -136,6 +136,13 @@ bool Fallout::HasNuclearReactor(Int plot) const {
     return plot >= 0 && std::ranges::find(reactors, plot, &Reactor::plot) != reactors.end();
 }
 
+Fallout::Int Fallout::reactor_building() const {
+    for (const auto& building : buildings) {
+        if (building.reactor && building.index) return *building.index;
+    }
+    return -1;
+}
+
 // Linux XP2 RVA 0x29a8f30
 void Fallout::ResetReactorAge(Int plot) {
     if (plot < 0) return;
@@ -143,12 +150,9 @@ void Fallout::ResetReactorAge(Int plot) {
     if (entry == reactors.end()) return;
     entry->age = 0;
     if (map.GetPlot(plot)) {
-        for (const auto& building : buildings) {
-            if (!building.reactor || !building.index) continue;
-            if (*building.index != -1 && district_type && district_type(plot) != -1 &&
-                is_city && !is_city(plot) && repair) repair(plot, *building.index);
-            break;
-        }
+        const auto building = reactor_building();
+        if (building != -1 && district_type && district_type(plot) != -1 &&
+            is_city && !is_city(plot) && repair) repair(plot, building);
     }
     if (report_reset) report_reset(plot);
 }
