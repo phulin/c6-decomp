@@ -47,6 +47,7 @@ cpp_checks!(power);
 cpp_checks!(influence);
 cpp_checks!(skip_turn);
 cpp_checks!(policies);
+cpp_checks!(capabilities);
 cpp_checks!(luxury);
 cpp_checks!(victory);
 cpp_checks!(elimination);
@@ -133,4 +134,12 @@ fn captured_movement() {
     run(Command::new("python3")
         .arg("tests/movement.py")
         .arg(build().join("check_movement")));
+}
+
+#[test]
+#[ignore = "Requires the pinned Linux XP2 trade rules catalog"]
+fn captured_capabilities() {
+    run(Command::new("python3")
+        .arg("tests/capabilities.py")
+        .arg(build().join("check_capabilities")));
 }

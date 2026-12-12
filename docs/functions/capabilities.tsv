@@ -1,0 +1,23 @@
+rva	implementation	test	status	limits
+0x29652b0	c6::capabilities::PlayerAllowances::Get	tests/capabilities.cpp allowances	implemented	-
+0x29652d0	c6::capabilities::PlayerAllowances::Set	tests/capabilities.cpp allowances	implemented	-
+0x29652f0	c6::capabilities::PlayerAllowances::ClearTo	tests/capabilities.cpp allowances	implemented	-
+0x2965310	c6::capabilities::PlayerAllowances::operator==	tests/capabilities.cpp allowances	implemented	-
+0x2965360	c6::capabilities::Manager::Manager	tests/capabilities.cpp rules	implemented	Supplied rule query results
+0x29653b0	c6::capabilities::Manager::Initialize(const Rules*)	tests/capabilities.cpp rules, archived	implemented	Supplied count and joined hashes, including missing results
+0x2965520	c6::capabilities::Manager::Initialize(const initialization::Configuration&)	tests/capabilities.cpp participants, multiplayer	implemented	Uses the bound game configuration
+0x2965530	c6::capabilities::Manager::IntializePlayerAllowances	tests/capabilities.cpp participants	implemented	Current participant list derived from slots, engine utility supplied
+0x2965670	c6::capabilities::Manager::GetSharedAllowance	tests/capabilities.cpp allowances	implemented	-
+0x29656e0	c6::capabilities::Manager::HasCapability(const char*)	tests/capabilities.cpp rules, archived	implemented	-
+0x2965700	c6::capabilities::Manager::HasCapability(Hash)	tests/capabilities.cpp rules, archived	implemented	-
+0x2965730	c6::capabilities::Manager::GetAllowance(Int, const char*)	tests/capabilities.cpp rules, participants	implemented	Engine utility supplied for missing hashes
+0x2965760	c6::capabilities::Manager::GetAllowance(Int, Hash)	tests/capabilities.cpp rules, participants	implemented	Engine utility supplied for missing hashes
+0x2965ac0	c6::capabilities::Instance::Instance	tests/capabilities.cpp instances	implemented	-
+0x2965ae0	c6::capabilities::PlayerAllowances::PlayerAllowances()	tests/capabilities.cpp allowances	implemented	-
+0x2965af0	c6::capabilities::Instance::GetType	tests/capabilities.cpp instances	implemented	-
+0x2965b00	c6::capabilities::Instance::SetAllowances	tests/capabilities.cpp instances	implemented	-
+0x2965b70	c6::capabilities::Instance::GetAllowance	tests/capabilities.cpp instances	implemented	-
+0x2966370	c6::capabilities::Instance::operator<	tests/capabilities.cpp instances	implemented	-
+0x29667f0	c6::capabilities::PlayerAllowances::PlayerAllowances(const PlayerAllowances&)	tests/capabilities.cpp allowances	implemented	-
+0x29669b0	c6::capabilities::InstanceComparator::operator()(const Instance&, Hash)	tests/capabilities.cpp instances	implemented	-
+0x29669c0	c6::capabilities::InstanceComparator::operator()(const Instance&, const Instance&)	tests/capabilities.cpp instances	implemented	-
