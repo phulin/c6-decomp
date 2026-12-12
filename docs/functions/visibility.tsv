@@ -1,0 +1,91 @@
+rva	implementation	test	status	limits
+0x1fe2370	c6::visibility::Instance::IsRevealed	tests/visibility.cpp plot_queries	implemented	-
+0x1fe6b40	c6::visibility::Instance::GetGroupRevealedStateArray	tests/visibility.cpp plot_queries	implemented	-
+0x2004030	c6::visibility::Instance::IsVisible	tests/visibility.cpp plot_queries	implemented	-
+0x2005450	c6::visibility::Instance::Layer::GetCount	tests/visibility.cpp layer_storage	implemented	-
+0x2036a70	c6::visibility::Instance::IsRevealed	tests/visibility.cpp plot_queries	implemented	-
+0x213d300	c6::visibility::Instance::IsVisible	tests/visibility.cpp plot_queries	implemented	-
+0x26b0ce0	c6::visibility::Instance::GetRevealedState	tests/visibility.cpp plot_queries	implemented	-
+0x26b0d00	c6::visibility::Manager::AreVisibilityUpdateMessagesDisabled	tests/visibility.cpp setup	implemented	-
+0x26b1230	c6::visibility::Instance::GetRevealedState	tests/visibility.cpp plot_queries	implemented	-
+0x27227b0	c6::visibility::Manager::IsValid	tests/visibility.cpp setup	implemented	-
+0x27bd880	c6::visibility::Instance::GetVisibilityCount	tests/visibility.cpp layers	implemented	-
+0x27be1c0	c6::visibility::Instance::Layer::IsInitialized	tests/visibility.cpp layer_storage	implemented	-
+0x27f5080	c6::visibility::Instance::GetPlayerID	tests/visibility.cpp setup	implemented	-
+0x27f50c0	c6::visibility::Instance::GetLayerIndex	tests/visibility.cpp layers	implemented	-
+0x27f5110	c6::visibility::Instance::Layer::GetSize	tests/visibility.cpp layer_storage	implemented	-
+0x27f5e60	c6::visibility::Manager::GetPlayerCount	tests/visibility.cpp setup	implemented	-
+0x2849c10	c6::visibility::Instance::IsRevealed	tests/visibility.cpp plot_queries	implemented	-
+0x28bdf50	c6::visibility::Instance::GetRevealedState	tests/visibility.cpp plot_queries	implemented	-
+0x28e04a0	c6::visibility::Instance::IsLayerVisible	tests/visibility.cpp layers	implemented	-
+0x28e04d0	c6::visibility::Manager::GetHiddenVisibilityLayerID	tests/visibility.cpp setup	implemented	-
+0x28e1500	c6::visibility::Instance::IsLayerVisible	tests/visibility.cpp layers	implemented	-
+0x294ac50	c6::visibility::Instance::IsVisible	tests/visibility.cpp plot_queries	implemented	-
+0x294ad30	c6::visibility::Instance::GetAdjacentNonRevealedCount	tests/visibility.cpp plot_queries	implemented	-
+0x2a4fdb0	c6::visibility::Builder::SetRevealed	tests/visibility.cpp plot_queries	implemented	-
+0x2a4fe30	c6::visibility::Builder::ChangeVisibilityCount	tests/visibility.cpp plot_queries	implemented	-
+0x2a4fea0	c6::visibility::Instance::SetGroupRevealed	tests/visibility.cpp plot_queries	implemented	-
+0x2bba5a0	c6::visibility::Instance::InitializeVisibilityLayer	tests/visibility.cpp layers	implemented	-
+0x2bba5e0	c6::visibility::Instance::AddLayer	tests/visibility.cpp layers	implemented	-
+0x2bbaa50	c6::visibility::Instance::Layer::Destroy	tests/visibility.cpp layer_storage	implemented	-
+0x2bbaa80	c6::visibility::Instance::Layer::Initialize	tests/visibility.cpp layer_storage	implemented	-
+0x2bbab00	c6::visibility::Instance::Layer::Clear	tests/visibility.cpp layer_storage	implemented	-
+0x2bbb280	c6::visibility::Instance::Destroy	tests/visibility.cpp layers	implemented	Excludes archive bookkeeping
+0x2bbb2f0	c6::visibility::Instance::Initialize	tests/visibility.cpp layers	implemented	Excludes archive bookkeeping
+0x2bbb510	c6::visibility::Instance::EditLayer	tests/visibility.cpp layers	implemented	-
+0x2bbb630	c6::visibility::Instance::FindLayer	tests/visibility.cpp layers	implemented	-
+0x2bbb780	c6::visibility::Instance::ChangeGroupVisibilityCount	tests/visibility.cpp layers	implemented	-
+0x2bbb7a0	c6::visibility::Instance::ChangeGroupVisibilityCount	tests/visibility.cpp layers	implemented	-
+0x2bbb7d0	c6::visibility::Instance::IsGroupLayerVisible	tests/visibility.cpp layers	implemented	-
+0x2bbb800	c6::visibility::Instance::FindLayer	tests/visibility.cpp layers	implemented	-
+0x2bbb8c0	c6::visibility::Instance::GetAdjacentRevealedCount	tests/visibility.cpp plot_queries	implemented	-
+0x2bbb950	c6::visibility::Instance::GetAdjacentNonRevealedCount	tests/visibility.cpp plot_queries	implemented	-
+0x2bbb9e0	c6::visibility::Instance::IsVisible	tests/visibility.cpp unit_queries	implemented	Live TurnUnit and supplied definition lookup
+0x2bbbac0	c6::visibility::Instance::GetRevealedState	tests/visibility.cpp unit_queries	implemented	Live TurnUnit and supplied definition lookup
+0x2bbbb30	c6::visibility::Instance::GetNumRevealedHexes	tests/visibility.cpp plot_queries	implemented	-
+0x2bbbbd0	c6::visibility::Instance::AddOutgoingVisibility	tests/visibility.cpp sharing	implemented	-
+0x2bbbc60	c6::visibility::Instance::RemoveOutgoingVisibility	tests/visibility.cpp sharing	implemented	-
+0x2bbbcd0	c6::visibility::Instance::HasOutgoingVisibilityTo	tests/visibility.cpp sharing	implemented	-
+0x2bbbd40	c6::visibility::Instance::AddOutgoingVisibilityBlocker	tests/visibility.cpp sharing	implemented	-
+0x2bbbdd0	c6::visibility::Instance::RemoveOutgoingVisibilityBlocker	tests/visibility.cpp sharing	implemented	-
+0x2bbbe40	c6::visibility::Instance::HasOutgoingVisibilityBlocker	tests/visibility.cpp sharing	implemented	-
+0x2bbc5a0	c6::visibility::Instance::Layer::SetCount	tests/visibility.cpp layer_storage	implemented	-
+0x2bbc610	c6::visibility::Instance::Layer::ChangeCount	tests/visibility.cpp layer_storage	implemented	-
+0x2bc1180	c6::visibility::Manager::InitializeCachedValues	tests/visibility.cpp setup	implemented	-
+0x2bc1570	c6::visibility::Manager::Initialize	tests/visibility.cpp setup	implemented	Requires matching dimensions and initialized roster
+0x2bc1650	c6::visibility::Manager::InitializePlayer	tests/visibility.cpp setup	implemented	Allocation and ever-alive lists from Initializer
+0x2bc1880	c6::visibility::Manager::GetRevealedImprovementType	tests/visibility.cpp contents	implemented	-
+0x2bc18c0	c6::visibility::Manager::GetVisibility	tests/visibility.cpp setup	implemented	-
+0x2bc1910	c6::visibility::Manager::SetRevealedImprovementType	tests/visibility.cpp contents	implemented	-
+0x2bc1960	c6::visibility::Manager::EditVisibility	tests/visibility.cpp setup	implemented	-
+0x2bc1990	c6::visibility::Manager::GetRevealedResourceType	tests/visibility.cpp contents	implemented	Also modeled with resolved layer in plot_yield
+0x2bc19d0	c6::visibility::Manager::SetRevealedResourceType	tests/visibility.cpp contents	implemented	-
+0x2bc1a20	c6::visibility::Manager::GetRevealedRouteType	tests/visibility.cpp contents	implemented	-
+0x2bc1a60	c6::visibility::Manager::SetRevealedRouteType	tests/visibility.cpp contents	implemented	-
+0x2bc1ab0	c6::visibility::Manager::RefreshVisibility	tests/visibility.cpp transitions	implemented	Supplied propagation
+0x2bc3030	c6::visibility::Manager::SetGroupRevealed	tests/visibility.cpp plot_queries	implemented	-
+0x2bc3080	c6::visibility::Manager::ChangeGroupHiddenVisibilityCount	tests/visibility.cpp transitions	implemented	-
+0x2bc30f0	c6::visibility::Manager::ChangeVisibilityCount	tests/visibility.cpp transitions	implemented	Resource update, propagation and viewing contents supplied synchronously
+0x2bc36f0	c6::visibility::Manager::GetOutgoingVisibility	tests/visibility.cpp sharing	implemented	-
+0x2bc4ea0	c6::visibility::Manager::IsVisibleToAnyPlayer	tests/visibility.cpp setup	implemented	-
+0x2bc50b0	c6::visibility::Manager::ChangeRadiusVisibilityCount	tests/visibility.cpp discovery	implemented	-
+0x2bc5170	c6::visibility::Manager::RevealAllPlots	tests/visibility.cpp discovery	implemented	-
+0x2bc5330	c6::visibility::Manager::ChangeRadiusPlot	tests/visibility.cpp discovery	implemented	Radius visitor exposed for direct testing
+0x2bc54a0	c6::visibility::Instance::SetGroupVisibilityCount	tests/visibility.cpp layers	implemented	-
+0x2bc54c0	c6::visibility::Instance::GetLayerIDIndex	tests/visibility.cpp layers	implemented	-
+0x2bc54f0	c6::visibility::Instance::EditLayerIndexEntry	tests/visibility.cpp contents	implemented	-
+0x2bc5510	c6::visibility::Instance::IsRevealedToGroup	tests/visibility.cpp plot_queries	implemented	-
+0x2bc5530	c6::visibility::Instance::EditLayerEntry	tests/visibility.cpp layers	implemented	-
+0x2bc5550	c6::visibility::Instance::GetGroupVisibilityCount	tests/visibility.cpp layers	implemented	-
+0x2bc5580	c6::visibility::Instance::GetOutgoingVisibility	tests/visibility.cpp sharing	implemented	-
+0x2bc5590	c6::visibility::Instance::GetOutgoingVisibilityBlockers	tests/visibility.cpp sharing	implemented	-
+0x2bc5920	c6::visibility::Instance::GetVisibilityCount	tests/visibility.cpp layers	implemented	-
+0x2bc5970	c6::visibility::Instance::Layer::GetIndex	tests/visibility.cpp layer_storage	implemented	-
+0x2bc5980	c6::visibility::Instance::EditLayerIndex	tests/visibility.cpp contents	implemented	-
+0x2bc59e0	c6::visibility::Instance::Layer::GetEntry	tests/visibility.cpp layer_storage	implemented	-
+0x2c91870	c6::visibility::Instance::IsValid	tests/visibility.cpp plot_queries	implemented	-
+0x2c918b0	c6::visibility::Instance::IsValid	tests/visibility.cpp plot_queries	implemented	-
+0x2c918e0	c6::visibility::Instance::IsValid	tests/visibility.cpp plot_queries	implemented	-
+0x2c91910	c6::visibility::Instance::IsLayerVisible	tests/visibility.cpp layers	implemented	-
+0x2c91f40	c6::visibility::Manager::IsVisibleToAnyPlayer	tests/visibility.cpp setup	implemented	-
+0x2d61ee0	c6::visibility::Instance::GetVisibilityCount	tests/visibility.cpp layers	implemented	-
