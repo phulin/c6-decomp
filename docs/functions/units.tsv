@@ -1,0 +1,155 @@
+rva	implementation	test	status	limits
+0x1fcce90	c6::fortify::ProcessingData::last_valid_location	tests/fortify.cpp Progress	partial	Explicit invalid location on ProcessingData only. No direct default coordinate assertion.
+0x1fe5510	c6::skip_turn::PathCache::ClearPathCache	tests/skip_turn.cpp Replacement	partial	Invalid coordinate assignment inlined in cache clearing.
+0x20dee90	c6::fortify::IsCombat	tests/fortify.cpp Eligibility	implemented	Caller supplies melee, ranged and bombard strength.
+0x20f33b0	c6::fortify::GetFortifyTurns	tests/fortify.cpp Counter	implemented	-
+0x213cc90	c6::movement::Unit::GetMovesRemaining	tests/movement.cpp CheckUnit	implemented	-
+0x213d050	c6::movement::Formation::can_capture	tests/movement.cpp CheckFormation	partial	Direct state access. No standalone getter test.
+0x213d320	c6::movement::Formation::GetMovesRemaining	tests/movement.cpp CheckFormation	implemented	-
+0x265b300	c6::movement::Unit::activity	tests/skip_turn.cpp Replacement	partial	Direct state access. No standalone getter test.
+0x2661ba0	c6::Processor::ExecutePlayerTurnComplete	tests/turn.cpp test_unready_and_npc_done	partial	Processor update followed by diplomacy only at completion delivery. Profiling omitted.
+0x26af6c0	c6::movement::Player::RestoreUnitMovement	tests/movement.cpp CheckManagerRestore	implemented	Resolved civilization level, movement modifiers and healing ability.
+0x26af7d0	c6::movement::Player::RestoreFormationMovement	tests/movement.cpp CheckManagerRestore	implemented	Stable complete member list during reports.
+0x26b0c10	c6::movement::Formation::moved_into_zoc	tests/movement.cpp CheckFinishAndRestore	partial	Direct state access. No standalone getter test.
+0x26b0c90	c6::movement::Player::ChangeFormationMovesRemaining	tests/movement.cpp CheckExpenditure	partial	Inlined healing flag assignment.
+0x26b0d90	c6::movement::Unit::attacks_remaining	tests/skip_turn.cpp Replacement	partial	Direct state access. No standalone getter test.
+0x26b1030	c6::movement::Grid::IsAdjacentPlotCoord	tests/movement.cpp CheckPortalAndShore	implemented	-
+0x2702e40	c6::movement::Formation::domain	tests/movement.cpp CheckFormation	partial	Direct state access. No standalone getter test.
+0x293c830	c6::movement::Player::UpdateAttributes	tests/movement.cpp CheckFormation	partial	Requires all members. Tests omit some refreshed flags including attack and ZOC.
+0x293cef0	c6::movement::Player::SetHasMovedIntoZOC	tests/movement.cpp CheckFinishAndRestore	implemented	-
+0x293cf50	c6::movement::Player::ChangeFormationMovesRemaining	tests/movement.cpp CheckExpenditure	implemented	Stable complete member list during reports.
+0x293d100	c6::movement::Formation::CanMove	tests/movement.cpp CheckFormation	implemented	-
+0x293d130	c6::movement::Formation::GetBaseMoves	tests/movement.cpp CheckFormation	partial	Only the current domain is queried. No explicit domain argument.
+0x293d160	c6::movement::Formation::GetMaxMoves	tests/movement.cpp CheckFormation	implemented	-
+0x293d190	c6::movement::Player::RestoreMovement	tests/movement.cpp CheckFinishAndRestore	implemented	Stable complete member list during reports.
+0x293d2c0	c6::movement::Formation::SetHasMoved	tests/movement.cpp CheckFinishAndRestore	partial	Tests check clearing an already false flag and member attention. No direct true assignment test.
+0x293d350	c6::movement::Player::FinishFormationMoves	tests/movement.cpp CheckFinishAndRestore	implemented	Stable complete member list during reports.
+0x293d400	c6::movement::Player::ChangeUnitMovesRemaining	tests/movement.cpp CheckExpenditure	partial	Sync forwards to UpdateAttributes inline. Only the movement change path is tested.
+0x293d4d0	c6::movement::Formation::GetIgnores	tests/movement.cpp CheckFormation	implemented	Terrain overload.
+0x293d590	c6::movement::Formation::GetIgnores	tests/movement.cpp CheckFormation	implemented	Feature overload.
+0x293d6d0	c6::movement::Formation::GetIgnores	tests/movement.cpp CheckFormation	implemented	Shore flag.
+0x293d830	c6::movement::Formation::GetIgnores	tests/movement.cpp CheckFormation	implemented	River flag.
+0x293d8e0	c6::skip_turn::PathCache::ClearPathCache	tests/skip_turn.cpp Replacement	implemented	Path contents and coordinates checked at the empty queue report.
+0x293e7f0	c6::movement::formation_moves	tests/movement.cpp CheckFormation	partial	Domain specialization exercised through GetBaseMoves with the default domain only.
+0x293e8d0	c6::movement::formation_moves	tests/movement.cpp CheckFormation	implemented	Integer reduction checked through GetMaxMoves.
+0x293e9c0	c6::movement::Formation::SetHasMoved	tests/movement.cpp CheckFinishAndRestore	partial	Only the false assignment is implemented and tested.
+0x293eb30	c6::movement::formation_moves	tests/movement.cpp CheckFormation	implemented	Q8 reduction checked through UpdateAttributes.
+0x2945cc0	c6::movement::Values	tests/movement.cpp CheckValues	partial	Only the accumulator defaults are constructed here. Query fields live on Step.
+0x2945d40	c6::movement::Step	tests/movement.cpp CheckZoneOfControl	partial	Inputs are split across Step and MovementCost arguments. No unified constructor test.
+0x2945de0	c6::movement::Values::GetFinalCost	tests/movement.cpp CheckValues	implemented	-
+0x2945e70	c6::movement::Values::ChangeRegularCost	tests/movement.cpp CheckValues	implemented	-
+0x2945e80	c6::movement::Values::UpdateHardMinimumCost	tests/movement.cpp CheckValues	implemented	-
+0x2945eb0	c6::movement::Values::UpdateSoftMaximumCost	tests/movement.cpp CheckValues	implemented	-
+0x2945ee0	c6::movement::Values::ChangeToPlotExitCost	tests/movement.cpp CheckValues	implemented	-
+0x2945ef0	c6::movement::Values::GetToPlotExitCost	tests/movement.cpp CheckValues	implemented	-
+0x2948430	c6::movement::Step::MovementCostNoZOC	tests/movement.cpp CheckRoutesAndRivers	implemented	Resolved step and movement budget.
+0x29484e0	c6::movement::Step::MovementCost	tests/movement.cpp CheckZoneOfControl	implemented	Boolean overload with supplied spatial ZOC result.
+0x2949170	c6::movement::Step::MovementCost	tests/movement.cpp CheckZoneOfControl	implemented	Mutable Values overload with supplied spatial ZOC result.
+0x2949850	c6::movement::Step::ApplyMovementRules	tests/movement.cpp CheckPlotCosts	implemented	Nine stock rules with resolved plot and unit inputs.
+0x294abb0	c6::movement::Formation::has_moved	tests/movement.cpp CheckFormation	partial	Direct state access. No standalone getter test.
+0x294aee0	c6::skip_turn::Manager::PopFront	tests/skip_turn.cpp FailedActivation	partial	Automation sentinel comparison inlined into readiness.
+0x2a0b240	c6::Processor	tests/turn.cpp test_handoffs	partial	New-game defaults and implicit identity order only. Roster provided externally.
+0x2a0bef0	c6::Processor::BeginTurn	tests/turn.cpp test_handoffs	partial	Fixed sequential activation. No diplomacy-dependent simultaneous mode.
+0x2a0bf90	c6::Processor::ActivateNextPlayer	tests/turn.cpp test_handoffs	partial	Identity turn order and one sequential phase only.
+0x2a0c0c0	c6::Processor::Update	tests/turn.cpp test_handoffs	partial	Selects the single active player. No inactive AI processing.
+0x2a0c2b0	c6::Processor::Update	tests/turn.cpp test_unready_and_npc_done	partial	Checks only the active sequential player for completion or NPC termination.
+0x2a0c430	c6::Processor::IsNewTurn	tests/turn.cpp test_handoffs	implemented	-
+0x2a0c460	c6::Processor::BeginTurn	tests/turn.cpp test_handoffs	partial	Single phase, external world upkeep and no separate begin reports. Rejects signed turn overflow.
+0x2a0c750	c6::Processor::EndTurn	tests/turn.cpp test_handoffs	partial	Fixed roster and one phase. No autoplay or separate end report.
+0x2a0c9d0	c6::Processor::turn_complete	tests/turn.cpp test_handoffs	partial	Exposed as the round completion flag.
+0x2a0c9e0	c6::Processor::BeginTurn	tests/turn.cpp test_handoffs	partial	Phase zero only. No simultaneous player activation.
+0x2a0ca90	c6::Processor::FinishPhase	tests/turn.cpp test_handoffs	partial	One callback combines the end signal and player phase report.
+0x2a0cae0	c6::Processor::FinishPhase	tests/turn.cpp test_phase_automation_and_upkeep	partial	Sequential automation in identity order only.
+0x2a0cb70	c6::Processor::Update	tests/turn.cpp test_handoffs	partial	Fixed hotseat roster and one sequential phase. No simultaneous, asynchronous or out-of-turn work.
+0x2a0d4a0	c6::Processor::needs_update	tests/turn.cpp test_handoffs	partial	Direct flag read.
+0x2a0d4b0	c6::Processor::needs_update	tests/turn.cpp test_handoffs	partial	Direct flag assignment.
+0x2a0d4c0	c6::Processor::advance_turn	tests/turn.cpp test_handoffs	partial	Direct flag read.
+0x2a54860	c6::Processor::BeginTurn	tests/turn.cpp test_handoffs	partial	Initial phase already must be invalid. Tests cannot distinguish the reset from a no-op.
+0x2a54870	c6::Processor::EndTurn	tests/turn.cpp test_rejections_and_direct_end	implemented	Phase reset inlined before world end.
+0x2a54880	c6::Processor::FinishPhase	tests/turn.cpp test_phase_automation_and_upkeep	partial	Only one enabled phase. No definition traversal or World Congress segments.
+0x2a55220	c6::Processor::phase	tests/turn.cpp test_handoffs	partial	Direct state access. No standalone getter test.
+0x2b316e0	c6::PlayerTurn::IsTurnActiveComplete	tests/turn.cpp test_player_predicates	implemented	-
+0x2b5a8c0	c6::Processor::BeginTurn	tests/turn.cpp test_handoffs	implemented	Fixed valid roster and injected player upkeep.
+0x2b5aa00	c6::Processor::EndTurn	tests/turn.cpp test_handoffs	partial	Living player callbacks only. No timing report or GameTurnComplete broadcast.
+0x2b5ab10	c6::Processor::BeginTurn	tests/turn.cpp test_handoffs	partial	Resets phase counters and calls the begin hook. No separate human flag reset on later phases.
+0x2b5ac00	c6::Processor::UpdatePlayer	tests/turn.cpp test_handoffs	partial	Activation flags and manager callback only. Separate activation report omitted.
+0x2b5acb0	c6::Processor::UpdatePlayer	tests/turn.cpp test_handoffs	implemented	Injected player work precedes phase, turn and AI counter updates.
+0x2b5ad20	c6::Processor::DeactivatePlayer	tests/turn.cpp test_unready_and_npc_done	partial	Reactivation and deactivation state covered. Separate reporting events omitted.
+0x2b5adc0	c6::Processor::ActivatePlayer	tests/turn.cpp test_handoffs	partial	Hotseat activation only. Deactivation is separate and other turn modes are absent.
+0x2b5b1a0	c6::Processor::DoAutomation	tests/turn.cpp test_phase_automation_and_upkeep	partial	Automation and unready outcome supplied as one callback. No network or timer work.
+0x2b5b840	c6::Processor::ExecutePlayerTurnComplete	tests/turn.cpp test_unready_and_npc_done	partial	Completion callbacks for living active senders only. No independent setter.
+0x2b5bb60	c6::PlayerTurn::turn_complete	tests/turn.cpp test_unready_and_npc_done	partial	Direct state access. No standalone getter test.
+0x2b5bb80	c6::PlayerTurn::game_turn_complete	tests/turn.cpp test_unready_and_npc_done	partial	Direct state access. No standalone getter test.
+0x2b5bbc0	c6::PlayerTurn::PreviouslyActiveThisTurn	tests/turn.cpp test_player_predicates	implemented	-
+0x2b5bbf0	c6::PlayerTurn::NeedsTurnActivate	tests/turn.cpp test_player_predicates	implemented	-
+0x2b5bc30	c6::PlayerTurn::NeedsTurnActivateUpdate	tests/turn.cpp test_player_predicates	implemented	-
+0x2b5bc70	c6::PlayerTurn::IsTurnActiveAndUpdated	tests/turn.cpp test_player_predicates	implemented	-
+0x2b5c230	c6::PlayerTurn::automation_processed	tests/turn.cpp test_phase_automation_and_upkeep	partial	Direct state access. No standalone getter test.
+0x2b5c720	c6::Processor::UpdatePlayer	tests/turn.cpp test_handoffs	partial	Active player only. No inactive AI branch.
+0x2b5c890	c6::Processor::EndTurn	tests/turn.cpp test_rejections_and_direct_end	partial	Pending activation check inlined in the end-turn guard. No isolated rejection test.
+0x2b5cb10	c6::movement::Unit::needs_attention	tests/movement.cpp CheckFinishAndRestore	partial	Direct state access. No standalone getter test.
+0x2bc9510	c6::movement::Plot::GetMovementCost	tests/movement.cpp CheckPlotCosts	implemented	Resolved definitions and city cost.
+0x2bed3b0	c6::movement::Step::IsRiverCrossing	tests/movement.cpp CheckRoutesAndRivers	implemented	Caller supplies the directional river query.
+0x2bed460	c6::movement::Step::IsBridgeBetweenPlots	tests/movement.cpp CheckRoutesAndRivers	implemented	Resolved routes and bridge flags.
+0x2bed5a0	c6::movement::Step::ToPlotCity	tests/movement.cpp CheckPlotCosts	implemented	-
+0x2bed5f0	c6::movement::Step::ToPlotTerrain	tests/movement.cpp CheckPlotCosts	implemented	Resolved terrain definition and ignore flag.
+0x2bed680	c6::movement::Step::ToPlotFeature	tests/movement.cpp CheckPlotCosts	implemented	Resolved feature definition and ignore flag.
+0x2bed700	c6::movement::Step::ToPlotImprovement	tests/movement.cpp CheckPlotCosts	implemented	Resolved improvement definition.
+0x2bed760	c6::movement::Step::AlongRoute	tests/movement.cpp CheckRoutesAndRivers	implemented	Resolved routes and bridge flags.
+0x2bed890	c6::movement::Step::CrossingRiver	tests/movement.cpp CheckRoutesAndRivers	implemented	Resolved directional river and ignore flags.
+0x2bed8f0	c6::movement::Step::CrossingPortal	tests/movement.cpp CheckPortalAndShore	implemented	Caller supplies portal connectivity.
+0x2bed9f0	c6::movement::Step::Embarking	tests/movement.cpp CheckPortalAndShore	implemented	Resolved embark ability, city domain and district data.
+0x2bedbb0	c6::movement::Step::Disembarking	tests/movement.cpp CheckPortalAndShore	implemented	Resolved embark ability, city domain and district data.
+0x2beefd0	c6::movement::Formation::embarked	tests/movement.cpp CheckFormation	partial	Direct state access. No standalone getter test.
+0x2bf5590	c6::movement::Unit::eligible_to_heal	tests/movement.cpp CheckManagerRestore	partial	Direct state access. No standalone getter test.
+0x2c12cc0	c6::fortify::IsWaiting	tests/fortify.cpp Eligibility	implemented	-
+0x2c27140	c6::movement::Unit::GetMaxNumAttacks	tests/movement.cpp CheckUnit	implemented	Resolved base attack parameter and bonus.
+0x2c27180	c6::movement::Unit::GetMaxMoves	tests/movement.cpp CheckUnit	implemented	Resolved diplomacy, plot cost and starting bonuses.
+0x2c27360	c6::skip_turn::Manager::CanStart	tests/skip_turn.cpp ManagerGates	partial	Signed timer test inlined before visibility checks.
+0x2c27740	c6::movement::Unit::GetMovementMovesRemaining	tests/movement.cpp CheckUnit	implemented	-
+0x2c27780	c6::movement::Unit::MovementDisabledThisTurn	tests/movement.cpp CheckUnit	implemented	-
+0x2c277a0	c6::movement::Player::GetFormationMovesRemaining	tests/movement.cpp CheckFormation	implemented	-
+0x2c277d0	c6::movement::Player::GetFormationMaxMoves	tests/movement.cpp CheckFormation	implemented	-
+0x2c277f0	c6::movement::Player::ChangeUnitMovesRemaining	tests/movement.cpp CheckExpenditure	implemented	Stable units and complete formation membership during reports.
+0x2c27930	c6::movement::Unit::CanMove	tests/movement.cpp CheckUnit	implemented	-
+0x2c27970	c6::movement::Unit::HasAttacked	tests/movement.cpp CheckUnit	implemented	-
+0x2c27990	c6::movement::Unit::GetBaseMoves	tests/movement.cpp CheckUnit	implemented	Resolved unit and embark modifiers.
+0x2c27b50	c6::movement::Unit::HasMoved	tests/movement.cpp CheckUnit	implemented	-
+0x2c27cc0	c6::movement::Unit::GetIgnoreTerrain	tests/movement.cpp CheckFormation	implemented	Requires compatible invalid and ignore vector sizes.
+0x2c27d00	c6::movement::Unit::GetIgnoreFeature	tests/movement.cpp CheckFormation	implemented	-
+0x2c27d40	c6::movement::Player::FinishUnitMoves	tests/movement.cpp CheckFinishAndRestore	implemented	Stable units and complete formation membership during reports.
+0x2c28da0	c6::fortify::IsFortifyable	tests/fortify.cpp Eligibility	implemented	-
+0x2c28db0	c6::fortify::IsEverFortifyable	tests/fortify.cpp Eligibility	implemented	-
+0x2c28df0	c6::fortify::NoDefensiveBonus	tests/fortify.cpp Eligibility	implemented	-
+0x2c29020	c6::fortify::SetFortifyTurns	tests/fortify.cpp Counter	implemented	-
+0x2c2c2c0	c6::skip_turn::Operations::timer	tests/skip_turn.cpp ImmediateAndBusy	partial	Direct state access. No standalone getter test.
+0x2c2c4b0	c6::skip_turn::Operations::automation	tests/skip_turn.cpp ImmediateAndBusy	partial	Direct state access. No standalone getter test.
+0x2c42ab0	c6::skip_turn::Manager::Execute	tests/skip_turn.cpp Limits	partial	Only the no-work branch. Rejects pending movement instead of clearing it and reporting.
+0x2c43a70	c6::skip_turn::Operations::needs_movement_completion	tests/skip_turn.cpp Limits	partial	Direct state access. No standalone getter test.
+0x2d27b50	c6::Processor::ExecutePlayerTurnComplete	tests/turn.cpp test_rejections_and_direct_end	partial	Sequential active sender required. Invalid and duplicate requests throw locally.
+0x2d28a00	c6::skip_turn::Manager::Execute	tests/skip_turn.cpp Replacement	partial	Valid actor and parameter-free Skip Turn replacement only.
+0x2d964c0	c6::skip_turn::Manager::PopFront	tests/skip_turn.cpp Replacement	partial	Reports deactivation for two known hashes only.
+0x2d96520	c6::skip_turn::Manager::PopFront	tests/skip_turn.cpp FailedActivation	partial	Readiness assumes a single node. No longer queue or nonlocal owner test.
+0x2d9dec0	c6::fortify::Handler::CanStart	tests/fortify.cpp Placement	implemented	Caller supplies formation presence, friendly count and plot limit.
+0x2d9df90	c6::fortify::Handler::Start	tests/fortify.cpp Progress	implemented	Synchronous event callback. No StartData changes.
+0x2d9dfe0	c6::fortify::Handler::Update	tests/fortify.cpp Counter	implemented	-
+0x2d9e020	c6::fortify::Handler::CheckComplete	tests/fortify.cpp Progress	implemented	Caller supplies the turn maximum and event subscriber.
+0x2d9e0a0	c6::fortify::fortify_hash	tests/fortify.cpp Progress	partial	Constant checked via the start event. No standalone hash accessor.
+0x2da1840	c6::skip_turn::Manager::SetActivityType	tests/skip_turn.cpp ImmediateAndBusy	implemented	Synchronous reporting on activity change.
+0x2da1a20	c6::skip_turn::Manager::Execute	tests/skip_turn.cpp Replacement	partial	Single-node replacement with default flags. No append, user request or handler veto.
+0x2da1cc0	c6::skip_turn::Manager::PopFront	tests/skip_turn.cpp Replacement	partial	Only one supported node. No remaining queue or next activation.
+0x2da20f0	c6::skip_turn::Manager::CanStart	tests/skip_turn.cpp ManagerGates	partial	Registered Skip Turn only. Two interruptible queue types and an injected script result.
+0x2da2340	c6::skip_turn::Manager::Activate	tests/skip_turn.cpp ImmediateAndBusy	partial	Only the Skip Turn start and immediate deletion path.
+0x2da25e0	c6::skip_turn::Manager::Execute	tests/skip_turn.cpp ImmediateAndBusy	partial	Inserts at the end of an empty queue with activation requested.
+0x2da2680	c6::skip_turn::Manager::PopFront	tests/skip_turn.cpp Replacement	partial	Only deletion of the sole front node.
+0x2da2710	c6::skip_turn::Manager::Execute	tests/skip_turn.cpp Replacement	partial	Clear handles at most one old Move To or Skip Turn node.
+0x2da2790	c6::skip_turn::Manager::Activate	tests/skip_turn.cpp FailedActivation	partial	Fresh or retained Skip Turn only. No continuation or other handlers.
+0x2da29c0	c6::skip_turn::Manager::Deactivate	tests/skip_turn.cpp Replacement	partial	Called only for nonempty queues. No standalone empty-queue guard.
+0x2da2a20	c6::skip_turn::Manager::Deactivate	tests/skip_turn.cpp Replacement	partial	Only the zero timer assignment is implemented.
+0x2da2a60	c6::skip_turn::Manager::CanStart	tests/skip_turn.cpp Replacement	partial	Assumes interruption is permitted for the two supported operations. No refusal path.
+0x2da3200	c6::fortify::ProcessingData	tests/fortify.cpp Progress	partial	Only part of the default state is asserted after construction.
+0x2da4b40	c6::skip_turn::Manager::PopFront	tests/skip_turn.cpp Replacement	partial	Move To cancellation only when movement completion is unnecessary.
+0x2da4dc0	c6::skip_turn::move_to_hash	tests/skip_turn.cpp Replacement	partial	Event test uses the same constant for its expected hash.
+0x2dac8e0	c6::skip_turn::Manager::Activate	tests/skip_turn.cpp Replacement	partial	Start effects are inlined. Deletion is immediate with no observable StartData record.
+0x2dac950	c6::skip_turn::Manager::HandlerCanStart	tests/skip_turn.cpp Legality	implemented	Caller supplies the friendly count and plot limit.
+0x2daca50	c6::skip_turn::skip_hash	tests/skip_turn.cpp Replacement	partial	Event test uses the same constant for its expected hash.

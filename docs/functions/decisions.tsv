@@ -1,0 +1,133 @@
+rva	implementation	test	status	limits
+0x2006720	c6::NotificationTarget::operator==	tests/blocking.cpp test_records	partial	Duplicate test varies owner only. Type and numeric ID differences untested.
+0x208e9e0	c6::IsNotification	tests/blocking.cpp test_component_ids	implemented	Owner and ID validation followed by notification type check
+0x20a8dc0	c6::victory::DefeatUnit::IsDead	tests/victory.cpp CheckRoster	implemented	Resolved damage threshold
+0x2336720	c6::victory::PlayerDefaultDefeat::Bind	tests/victory.cpp CheckDefaultDefeat	partial	Only the stock single-member TestAll set
+0x2337000	c6::victory::PlayerDefaultDefeat::Set::Evaluate	tests/victory.cpp CheckDefaultDefeat	partial	Only the initial test and terminal change to met
+0x2337150	c6::victory::PlayerDefaultDefeat::Set::GetState	tests/victory.cpp CheckDefaultDefeat	implemented	Stock set stores states 1 and 2
+0x2337160	c6::victory::PlayerDefaultDefeat::Set::IsMet	tests/victory.cpp CheckDefaultDefeat	partial	State 0 also counts as met natively but is outside the stock set
+0x2337510	c6::victory::PlayerDefaultDefeat::Set::Evaluate	tests/victory.cpp CheckDefaultDefeat	partial	Only one nonpersistent member and one terminal transition
+0x23375b0	c6::victory::PlayerDefaultDefeat::Set::Evaluate	tests/victory.cpp CheckDefaultDefeat	partial	Removes the sole member without general lookup or sharing
+0x2337720	c6::victory::PlayerDefaultDefeat::Set::GetProgress	tests/victory.cpp CheckDefaultDefeat	partial	Only the stock one-member denominator
+0x2337850	c6::victory::PlayerDefaultDefeat::Set::Evaluate	tests/victory.cpp CheckDefaultDefeat	partial	Only the stock untriggered nonpersistent member
+0x233a290	c6::victory::PlayerDefaultDefeat::Set::Evaluate	tests/victory.cpp CheckDefaultDefeat	partial	Retests only an active default defeat
+0x233abe0	c6::victory::PlayerDefaultDefeat::Bind	tests/victory.cpp CheckDefaultDefeat	partial	Stock default defeat only, no generic argument or definition handling
+0x233ad40	c6::victory::PlayerDefaultDefeat::Set::Evaluate	tests/victory.cpp CheckDefaultDefeat	partial	Only the default defeat test without inversion or persistence
+0x233adc0	c6::victory::PlayerDefaultDefeat::Set::GetProgress	tests/victory.cpp CheckDefaultDefeat	partial	Leaf progress folded into single-member set progress
+0x233b060	c6::victory::PlayerDefaultDefeat::Set::Evaluate	tests/victory.cpp CheckDefaultDefeat	partial	State and callbacks shared with the single-member set
+0x237d3e0	c6::victory::PlayerDefaultDefeat::OnInitialize	tests/victory.cpp CheckRoster, CheckDefaultDefeat	implemented	Resolved arguments and subject ID. PlayerDefaultDefeat::Bind installs the subscriptions.
+0x237d770	c6::victory::PlayerDefaultDefeat::Set::Detach	tests/victory.cpp CheckDefaultDefeat	implemented	City then unit unsubscription when the sole member is released
+0x237d810	c6::victory::PlayerDefaultDefeat::Test	tests/victory.cpp CheckRoster	implemented	Caller supplies current roster and historical peaks
+0x237da90	c6::victory::PlayerDefaultDefeat::Set::OnCityDestroyed	tests/victory.cpp CheckDefaultDefeat	implemented	Evaluates the stock defeat on matching victims
+0x237dac0	c6::victory::PlayerDefaultDefeat::Set::OnUnitDestroyed	tests/victory.cpp CheckDefaultDefeat	implemented	Evaluates the stock defeat on matching victims
+0x2400440	c6::victory::PlayerDefaultDefeat::OnInitialize	tests/victory.cpp CheckRoster	implemented	First exact unit name in collection order
+0x2400670	c6::victory::PlayerDefaultDefeat::Test	tests/victory.cpp CheckRoster	implemented	City survival predicate
+0x2400680	c6::victory::PlayerDefaultDefeat::Test	tests/victory.cpp CheckRoster	implemented	Typed unit survival predicate
+0x24006c0	c6::victory::PlayerDefaultDefeat::Test	tests/victory.cpp CheckRoster	implemented	Wildcard unit survival predicate
+0x27a9f20	c6::UnitCounts::UnitCounts	tests/blocking.cpp test_unit_counts	implemented	Zero initialization of all four counters
+0x2907400	c6::victory::Find	tests/victory.cpp CheckSetup	implemented	Victory index or unsigned type hash for dense unique definitions
+0x295c6c0	c6::victory::VictoryManager::HandlePlayerDefeat	tests/victory.cpp CheckDefeat	implemented	Index-only defeat lookup folded into the bounds check
+0x295c6e0	c6::victory::Find	tests/victory.cpp CheckSetup	implemented	Defeat index or unsigned type hash for dense unique definitions
+0x295c8e0	c6::victory::VictoryManager::HandleTeamVictory	tests/victory.cpp CheckVictory	implemented	Index-only victory lookup folded into the bounds check
+0x2a31aa0	c6::victory::VictoryManager::VictoryManager	tests/victory.cpp CheckSetup	implemented	-
+0x2a31af0	c6::victory::VictoryManager::~VictoryManager	tests/victory.cpp CheckSetup	partial	Adds explicit teardown at destruction. Only explicit teardown is asserted.
+0x2a31b30	c6::victory::VictoryManager::Initialize	tests/victory.cpp CheckSetup, CheckVictory	implemented	Configuration overrides supplied as optional booleans
+0x2a31db0	c6::victory::VictoryManager::IsInitialized	tests/victory.cpp CheckSetup	implemented	-
+0x2a31dc0	c6::victory::VictoryManager::Uninitialize	tests/victory.cpp CheckSetup, CheckVictory	implemented	-
+0x2a31f00	c6::victory::VictoryManager::InitializeGlobalDefeats	tests/victory.cpp CheckSetup, CheckGlobalDefeat	implemented	Host resolves requirement sets for the game
+0x2a32320	c6::victory::VictoryManager::CullRequirements	tests/victory.cpp CheckSetup	implemented	-
+0x2a32420	c6::victory::VictoryManager::InitializePlayer	tests/victory.cpp CheckSetup, CheckVictory	implemented	Host resolves requirement sets for teams and players
+0x2a32d40	c6::victory::VictoryManager::IsDefeatEnabled	tests/victory.cpp CheckSetup	implemented	-
+0x2a32d90	c6::victory::VictoryManager::IsVictoryEnabled	tests/victory.cpp CheckSetup	implemented	-
+0x2a32de0	c6::victory::VictoryManager::RetirePlayer	tests/victory.cpp CheckDefeat	implemented	-
+0x2a32df0	c6::victory::VictoryManager::HandlePlayerDefeat	tests/victory.cpp CheckDefeat, CheckDefaultDefeat	partial	Omits human defeat notifications and location searches. Uses one local-player query.
+0x2a33790	c6::victory::VictoryManager::GetWinningTeam	tests/victory.cpp CheckSetup, CheckVictory	implemented	-
+0x2a337a0	c6::victory::VictoryManager::SetWinningTeam	tests/victory.cpp CheckVictory	implemented	-
+0x2a337c0	c6::victory::VictoryManager::HandleTeamVictory	tests/victory.cpp CheckVictory	implemented	Alive majors, requirement sets and event delivery supplied
+0x2a33ac0	c6::victory::VictoryManager::GetWinningVictoryType	tests/victory.cpp CheckSetup, CheckVictory	implemented	-
+0x2a33ad0	c6::victory::VictoryManager::GetDefeatRequirements	tests/victory.cpp CheckSetup, CheckDefeat	implemented	-
+0x2a33b80	c6::victory::VictoryManager::GetVictoryRequirements	tests/victory.cpp CheckSetup, CheckVictory	implemented	-
+0x2a33c40	c6::victory::VictoryManager::GetVictoryProgress	tests/victory.cpp CheckVictory, CheckGlobalDefeat	implemented	-
+0x2a33e00	c6::victory::VictoryManager::HandleGlobalDefeat	tests/victory.cpp CheckGlobalDefeat	implemented	Host supplies alive majors and handles individual elimination
+0x2a340b0	c6::victory::VictoryManager::Fill	tests/victory.cpp CheckVictory	implemented	Caller supplies team-map order
+0x2a34340	c6::victory::VictoryManager::Initialize	tests/victory.cpp CheckSetup	implemented	Player registration callback
+0x2a34420	c6::victory::VictoryManager::Bind	tests/victory.cpp CheckGlobalDefeat	partial	Global defeat callback tested only with a met set
+0x2a34460	c6::victory::VictoryManager::InitializePlayer	tests/victory.cpp CheckSetup, CheckVictory	implemented	Existing team predicate
+0x2a34540	c6::victory::VictoryManager::Bind	tests/victory.cpp CheckVictory	implemented	Team victory callback
+0x2a34650	c6::victory::VictoryManager::Bind	tests/victory.cpp CheckDefeat, CheckDefaultDefeat	partial	Player defeat callback tested with met and unmet sets. Null tested only on team callback.
+0x2a34690	c6::victory::VictoryManager::Lookup	tests/victory.cpp CheckSetup, CheckDefeat	implemented	Defeat owner and index predicate
+0x2a346b0	c6::victory::VictoryManager::Lookup	tests/victory.cpp CheckSetup, CheckVictory	implemented	Victory owner and index predicate
+0x2a346d0	c6::victory::VictoryManager::CullRequirements	tests/victory.cpp CheckSetup	implemented	Defeat removal predicate
+0x2a346f0	c6::victory::VictoryManager::CullRequirements	tests/victory.cpp CheckSetup	implemented	Victory removal predicate
+0x2a34710	c6::victory::VictoryManager::HandlePlayerDefeat	tests/victory.cpp CheckDefeat	implemented	Defeated team's victory removal predicate
+0x2a34720	c6::victory::VictoryManager::HandlePlayerDefeat	tests/victory.cpp CheckDefeat	implemented	Defeated player's requirement removal predicate
+0x2a34730	c6::victory::VictoryManager::HandlePlayerDefeat	tests/victory.cpp CheckDefeat	implemented	Multiple-team requirement removal predicate
+0x2ab70e0	c6::PlayerNotifications::FindAutoActivate	tests/blocking.cpp test_auto_activate	implemented	Positive lock predicate
+0x2b5bd70	c6::NotificationManager::UpdateEndTurnBlockingState	tests/blocking.cpp test_refresh	implemented	Caller passes refresh for an incomplete turn
+0x2b5be10	c6::NotificationManager::UpdateEndTurnBlockingState	tests/blocking.cpp test_refresh	implemented	State change and local event dispatch
+0x2b5c0d0	c6::GetUnitCounts	tests/blocking.cpp test_unit_counts	implemented	Caller supplies stable unit and formation predicates
+0x2c27600	c6::victory::DefeatUnit::GetMaxDamage	tests/victory.cpp CheckRoster	implemented	Caller supplies converted dynamic override and global maximum
+0x2d29200	c6::Notification::IsValidForPhase	tests/blocking.cpp test_queries	implemented	Base records always qualify
+0x2d297a0	c6::Notification::InitializeDecision	tests/blocking.cpp test_decisions	implemented	Sets production type on a fresh record
+0x2d297c0	c6::Notification::InitializeDecision	tests/blocking.cpp test_decisions	implemented	Production overrides on a definition-initialized record
+0x2d297f0	c6::Notification::IsDuplicate	tests/blocking.cpp test_records	partial	Production delegates to the tested base comparison. No production duplicate case.
+0x2d29800	c6::Notification::IsExpired	tests/blocking.cpp test_decisions	implemented	Owner's city range and queue state supplied
+0x2d29870	c6::Notification::IsValidForPhase	tests/blocking.cpp test_decisions	implemented	Strategic phase result for production
+0x2d29980	c6::Notification::InitializeDecision	tests/blocking.cpp test_decisions	implemented	Sets civic type on a fresh record
+0x2d299a0	c6::Notification::InitializeDecision	tests/blocking.cpp test_decisions	implemented	Civic overrides on a definition-initialized record
+0x2d299d0	c6::Notification::IsExpired	tests/blocking.cpp test_decisions	implemented	Current civic and eligibility supplied
+0x2d29a40	c6::Notification::IsValidForPhase	tests/blocking.cpp test_decisions	implemented	Strategic phase result for civics
+0x2d2a2d0	c6::Notification::InitializeDecision	tests/blocking.cpp test_decisions	implemented	Sets technology type on a fresh record
+0x2d2a2f0	c6::Notification::InitializeDecision	tests/blocking.cpp test_decisions	implemented	Technology overrides on a definition-initialized record
+0x2d2a320	c6::Notification::IsExpired	tests/blocking.cpp test_decisions	implemented	Current technology, eligibility and human control supplied
+0x2d2a3a0	c6::Notification::IsValidForPhase	tests/blocking.cpp test_decisions	implemented	Strategic phase result for technologies
+0x2d2a9c0	c6::Notification::InitializeDecision	tests/blocking.cpp test_unit_counts	implemented	Sets command type on a fresh record
+0x2d2a9e0	c6::Notification::InitializeDecision	tests/blocking.cpp test_unit_counts, test_records	implemented	Unit command overrides on a definition-initialized record
+0x2d2aa20	c6::PlayerDecisions::CommandUnitCount	tests/blocking.cpp test_unit_counts	partial	Counts all four fields internally but returns only movable minus excluded
+0x2d2aa70	c6::Notification::IsDuplicate	tests/blocking.cpp test_records, test_refresh	implemented	Unit command count compared after base fields
+0x2d2aab0	c6::Notification::IsExpired	tests/blocking.cpp test_unit_counts	implemented	Command count change or exhaustion
+0x2d2aae0	c6::Notification::IsValidForPhase	tests/blocking.cpp test_unit_counts	implemented	Tactical phase result for unit commands
+0x2d2d6a0	c6::Notification::Notification	tests/blocking.cpp test_decisions, test_records	partial	Default fields for gameplay records only. Type assigned separately.
+0x2d2d7e0	c6::NotificationManager::Update	tests/blocking.cpp test_refresh	partial	Copies resolved definition fields for automatic records only. No parameter decoding.
+0x2d2dd80	c6::PlayerNotifications::Activate	tests/blocking.cpp test_records, test_component_ids	implemented	Stores activation before the event callback
+0x2d2e1f0	c6::Notification::IsAutoActivate	tests/blocking.cpp test_auto_activate	implemented	Offline definition override supplied
+0x2d2e250	c6::Notification::IsExpired	tests/blocking.cpp test_decisions	implemented	Base deadline
+0x2d2e290	c6::Notification::IsNeeded	tests/blocking.cpp test_decisions	implemented	-
+0x2d2e2b0	c6::Notification::IsExpired	tests/blocking.cpp test_decisions	implemented	Positive deadline delta predicate
+0x2d2e2c0	c6::PlayerNotifications::CanUserDismiss	tests/blocking.cpp test_component_ids	implemented	Returns the instance flag after ID lookup
+0x2d2e2d0	c6::Notification::IsDuplicate	tests/blocking.cpp test_records	implemented	Caller supplies duplicate parameters as a boolean and optional integer
+0x2d2e3b0	c6::Notification::GetEndTurnBlocking	tests/blocking.cpp test_decisions, test_queries	implemented	-
+0x2d2e3e0	c6::PlayerNotifications::Add	tests/blocking.cpp test_records	partial	Stores numeric ID. Owner implicit in the player list.
+0x2d2e410	c6::PlayerNotifications::Add	tests/blocking.cpp test_records	implemented	Caller supplies current turn
+0x2d2e450	c6::PlayerNotifications::Dismiss	tests/blocking.cpp test_records, test_component_ids	implemented	Stores dismissal before the event callback
+0x2d2ee00	c6::NotificationManager::NotificationManager	tests/blocking.cpp test_queries, test_refresh	partial	Constructs 64 player lists without game registration or lifecycle checks
+0x2d2f000	c6::NotificationManager::Update	tests/blocking.cpp test_refresh	partial	Configured human gate only. Assumes initialized game outside teardown.
+0x2d2f270	c6::NotificationManager::Activate	tests/blocking.cpp test_component_ids	implemented	-
+0x2d2f2d0	c6::NotificationManager::Dismiss	tests/blocking.cpp test_component_ids	implemented	-
+0x2d2f330	c6::NotificationManager::GetEndTurnBlocking	tests/blocking.cpp test_queries	implemented	Invalid array indices throw locally
+0x2d2f350	c6::NotificationManager::GetEndTurnBlocking	tests/blocking.cpp test_queries	implemented	Const owner lookup by player index
+0x2d2f360	c6::NotificationManager::Update	tests/blocking.cpp test_auto_activate, test_refresh	partial	Assumes a running game. No missing game branch for cloud play.
+0x2d2f3d0	c6::NotificationManager::Find	tests/blocking.cpp test_component_ids	implemented	-
+0x2d2f430	c6::NotificationManager::FindEndTurnBlocking	tests/blocking.cpp test_queries	implemented	-
+0x2d2f450	c6::NotificationManager::HasEndTurnBlocking	tests/blocking.cpp test_queries	implemented	-
+0x2d2f480	c6::NotificationManager::FindType	tests/blocking.cpp test_queries	implemented	-
+0x2d2f4a0	c6::NotificationManager::Update	tests/blocking.cpp test_refresh	implemented	Per-player expiry dispatch
+0x2d2f4b0	c6::NotificationManager::Update	tests/blocking.cpp test_refresh	partial	Prefiltered automatic definitions for four types. Creation failures omitted.
+0x2d2f5a0	c6::NotificationManager::Update	tests/blocking.cpp test_auto_activate, test_refresh	implemented	Activation loop with resolved acceptance, activity and network mode
+0x2d2f640	c6::NotificationManager::Update	tests/blocking.cpp test_refresh	implemented	Per-player cleanup dispatch
+0x2d2fa90	c6::NotificationManager::Update	tests/blocking.cpp test_refresh	implemented	Mutable owner lookup by player index
+0x2d30840	c6::PlayerNotifications::PlayerNotifications	tests/blocking.cpp test_refresh	partial	Initial counter only. Owner implicit in array position and no reinitialization.
+0x2d30850	c6::PlayerNotifications::Dismiss	tests/blocking.cpp test_records	implemented	-
+0x2d30920	c6::PlayerNotifications::CanUserDismiss	tests/blocking.cpp test_component_ids	implemented	-
+0x2d30940	c6::PlayerNotifications::Find	tests/blocking.cpp test_component_ids	implemented	Mutable native lookup shares the const search
+0x2d309f0	c6::PlayerNotifications::Activate	tests/blocking.cpp test_records	implemented	-
+0x2d30ad0	c6::PlayerNotifications::IsRedundant	tests/blocking.cpp test_records, test_refresh	implemented	-
+0x2d30b90	c6::PlayerNotifications::Add	tests/blocking.cpp test_records, test_refresh	partial	Omits OnAdd and supersession hooks. Component ID available through callback only.
+0x2d30cd0	c6::PlayerNotifications::Find	tests/blocking.cpp test_queries, test_records	implemented	Const ID lookup
+0x2d30d80	c6::PlayerNotifications::FindEndTurnBlocking	tests/blocking.cpp test_queries	implemented	-
+0x2d30e20	c6::PlayerNotifications::HasEndTurnBlocking	tests/blocking.cpp test_queries	implemented	-
+0x2d30ec0	c6::PlayerNotifications::FindAutoActivate	tests/blocking.cpp test_auto_activate	partial	Owned records cannot represent null entries. Severity bypass supplied.
+0x2d30fd0	c6::PlayerNotifications::FindType	tests/blocking.cpp test_queries, test_component_ids	implemented	-
+0x2d31060	c6::PlayerNotifications::GetEndTurnBlocking	tests/blocking.cpp test_queries	implemented	Stable phase and expiry inputs
+0x2d31130	c6::PlayerNotifications::DismissExpired	tests/blocking.cpp test_refresh	partial	Tested through refresh only. No already dismissed entry in that pass.
+0x2d311e0	c6::PlayerNotifications::Cleanup	tests/blocking.cpp test_records, test_refresh	implemented	Erases owned records in list order
