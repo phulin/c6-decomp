@@ -1,0 +1,462 @@
+#include "c6/identity.hpp"
+#include "c6/civics.hpp"
+
+#include <iostream>
+#include <stdexcept>
+
+namespace {
+using namespace c6::identity;
+
+void check(bool ok, const char* reason) {
+    if (!ok) throw std::runtime_error(reason);
+}
+
+struct Fixture {
+    c6::Map map{44, 26, true, false};
+    c6::City local{3, 0}, other{4, 0}, third{4, 0};
+    CulturalIdentity a{local, 0, {20, 12}, 0};
+    CulturalIdentity b{other, 1, {25, 12}, 1};
+    CulturalIdentity c{third, 2, {15, 12}, 2};
+    Player players[5]{
+        {.id = 0, .met = {1, 2, 62}},
+        {.id = 1, .met = {0, 2, 62}},
+        {.id = 2, .met = {0, 1, 62}},
+        {.id = 60, .major = false, .minor = true},
+        {.id = 62, .major = false, .free_cities = true},
+    };
+    const CulturalIdentity* cities[3]{&a, &b, nullptr};
+    Context w{.map = &map, .alive = players, .cities = cities,
+              .loyalty_level = [](Int loyalty) { return loyalty / 256; }};
+};
+
+void TestPopulation() {
+    Fixture f;
+    auto& w = f.w;
+    auto& p = f.players[1];
+    auto& b = f.b;
+    p.capital = &f.c;
+    f.c.ChangeExtraIdentityPerTurnPerCitizen(96);
+    b.ChangeExtraIdentityPerTurnPerCitizen(64);
+    check(f.c.GetExtraIdentityPerTurnPerCitizen() == 96, "extra per citizen");
+    check(p.GetCivWideLoyaltyPerCivilian(w.rules) == 352, "capital bonus in player rate");
+    check(p.GetCivWideLoyaltyPerCivilian(w.rules, false) == 256, "no player parent");
+    b.project_per_citizen = 0.1f;
+    check(b.GetIdentityPerTurnPerCitizen(w) == 345, "city bonus substituted before project");
+    p.capital = nullptr;
+    b.capital = true;
+    check(b.GetIdentityPerTurnPerCitizen(w) == 537, "no capital lookup skips local bonus");
+    w.rules.excess_score_multiplier = 0.5f;
+    p.excess_score = 10;
+    check(p.GetCivWideLoyaltyPerCivilian(w.rules) == 1536, "score linear");
+    p.excess_score = 12;
+    check(p.GetCivWideLoyaltyPerCivilian(w.rules) == 1664, "score square root");
+
+    w.rules = {};
+    b.capital = false;
+    b.project_per_citizen.reset();
+    b.great_works = 1;
+    b.citizens_per_work = 2;
+    b.location.x = 23;
+    c6::civics::GameCulture rules;
+    c6::civics::PlayerCulture culture{rules};
+    p.culture = &culture;
+    culture.SetDominantOver(0, true);
+    check(b.GetIdentityPressureFromPopulation(w, f.a.location) == 1342,
+          "six citizens, dominance, then Q8 distance 179/256");
+    w.plot_owner = [](c6::PlotCoord) { return -1; };
+    check(b.GetIdentityPressureFromPopulation(w, f.a.location) == 1074, "unowned target");
+    b.location.x = 30;
+    check(b.GetIdentityPressureFromPopulation(w, f.a.location) == 0, "at radius");
+    b.location.x = 31;
+    check(b.GetIdentityPressureFromPopulation(w, f.a.location) == 0, "outside radius");
+    w.rules.radius = 0;
+    check(b.GetIdentityPressureFromPopulation(w, b.location) == 0, "zero radius");
+    w.rules.radius = 10;
+    f.other.population = 0;
+    check(b.GetIdentityPressureFromPopulation(w, b.location) == 0, "no citizens");
+    f.other.population = 4;
+    b.location.x = 43;
+    check(b.GetIdentityPressureFromPopulation(w, {0, 12}) == 1380, "wrap and distance truncation");
+}
+
+void TestPressure() {
+    Fixture f;
+    auto& w = f.w;
+    auto& b = f.b;
+    PressureQuery q{w, 0, f.a.location};
+    std::vector<CityIdentityPressure> rows;
+    Int home = 0, away = 0;
+    q.VisitPlot(nullptr, home, away, &rows);
+    q.VisitPlot(f.map.GetPlot(b.location), home, away, &rows);
+    check(home == 0 && away == 512 && rows.size() == 1 &&
+          rows.front().GetIdentityPressureTotal() == 512, "foreign details");
+    check(q.GetLoyaltyPerTurnFromIdentityPressureRatio(&rows) == 1280 &&
+          rows.size() == 3 && rows[1].source == &f.a && rows[2].source == &b, "append and ratio");
+    check(q.GetLoyaltyPerTurnFromIdentityPressureRatio(nullptr, true) == 256, "raw difference");
+    f.local.population = 1;
+    check(q.GetLoyaltyPerTurnFromIdentityPressureRatio() == -2560, "foreign majority");
+    f.other.population = 3;
+    f.local.population = 2;
+    check(q.GetLoyaltyPerTurnFromIdentityPressureRatio() == 840, "two Q8 divisions");
+    w.rules.max_ratio = 1;
+    check(q.GetLoyaltyPerTurnFromIdentityPressureRatio() == 0, "degenerate ratio");
+    w.rules = {};
+    f.other.population = 20;
+    check(q.GetLoyaltyPerTurnFromIdentityPressureRatio() == -5120, "pressure capped");
+    f.local.population = 0;
+    check(q.GetLoyaltyPerTurnFromIdentityPressureRatio() == -5120, "only foreign");
+    f.players[1].met.clear();
+    check(q.GetLoyaltyPerTurnFromIdentityPressureRatio() == 0, "no pressure before contact");
+    f.local.population = 3;
+    check(q.GetLoyaltyPerTurnFromIdentityPressureRatio() == 5120, "only domestic");
+    f.players[1].met = {0};
+    f.players[1].teammates = {0};
+    check(q.GetLoyaltyPerTurnFromIdentityPressureRatio() == 5120, "teammate");
+    f.players[1].teammates.clear();
+    f.players[0].cultural_ally = 1;
+    check(q.CanIgnoreIdentityPressureFromPlayer(1) &&
+          !q.CanIgnoreIdentityPressureFromPlayer(0), "alliance and self");
+    f.players[0].cultural_ally = -1;
+    f.players[0].governors = {{&b, true}};
+    check(q.CanIgnoreIdentityPressureFromPlayer(1), "assigned governor ignores pressure");
+    f.players[0].governors.clear();
+    q.liberator = 1;
+    check(q.GetLoyaltyPerTurnFromIdentityPressureRatio() == 5120, "liberator");
+    q.liberator = -1;
+    f.a.accumulated = {{1, 0, true}};
+    check(q.GetLoyaltyPerTurnFromIdentityPressureRatio() == 5120, "rejected");
+    f.a.accumulated.clear();
+
+    b.owner = 62;
+    check(q.GetLoyaltyPerTurnFromIdentityPressureRatio() == 5120, "missing difficulty");
+    f.players[0].free_city_factor = 0.5f;
+    rows.clear();
+    check(q.GetLoyaltyPerTurnFromIdentityPressureRatio(&rows, true) == -512 &&
+          rows.back().population_q8 == 1280, "free city population scaled for major");
+    b.ChangeIdentityPressureFromAges(-92);
+    check(b.GetIdentityPressureFromAges(0) == 0, "negative age pressure");
+    b.ChangeIdentityPressureFromAges(300);
+    b.ChangeIdentityPressureFromModifiers(-87);
+    check(b.GetIdentityPressureFromAges(0) == 208 && b.GetIdentityPressureFromAges(-1) == 0 &&
+          b.GetIdentityPressureFromModifiers(0) == -87 && b.GetIdentityPressureFromModifiers(-1) == 0,
+          "age and signed pressure modifiers");
+    w.rules.foreign_city = -2;
+    check(b.GetIdentityPressureFromOwnership(w.rules, 0) == 0, "negative ownership ignored");
+    b.capital = true;
+    w.rules.foreign_capital = 1;
+    check(b.GetIdentityPressureFromOwnership(w.rules, 0) == 256 &&
+          b.GetIdentityPressureFromOwnership(w.rules, -1) == 0, "capital ownership");
+    check(q.GetLoyaltyPerTurnFromIdentityPressureRatio(nullptr, true) == -2169, "four components");
+    f.cities[0] = nullptr;
+    w.starting_capital_population = 2;
+    w.continent = [](c6::PlotCoord) { return 3; };
+    f.players[0].home_continent = 1;
+    f.players[0].extra_starting_population_off_continent = 1;
+    q.liberator = 62;
+    check(q.GetLoyaltyPerTurnFromIdentityPressureRatio(nullptr, true) == 768, "future capital");
+    f.players[0].capital = &f.c;
+    w.starting_other_population = 1;
+    f.c.pressure_modifier_q8 = 64;
+    check(q.GetLoyaltyPerTurnFromIdentityPressureRatio(nullptr, true) == 640, "future city");
+    f.cities[0] = &f.a;
+    f.a.owner = 1;
+    q.assume_owner = true;
+    rows.clear();
+    check(q.GetLoyaltyPerTurnFromIdentityPressureRatio(&rows, true) == 768 &&
+          rows.size() == 1 && rows.front().source->owner == 1,
+          "hypothetical owner affects pressure side and preserves component owner");
+    q.owner = -1;
+    check(q.GetLoyaltyPerTurnFromIdentityPressureRatio() == 0, "absent player");
+}
+
+void TestLocal() {
+    Fixture f;
+    auto& a = f.a;
+    auto& p = f.players[0];
+    auto& w = f.w;
+    a.capital = true;
+    w.rules.domestic_city = 1;
+    w.rules.domestic_capital = 2;
+    check(a.GetIdentityPerTurnFromOwnership(w) == 512, "owner capital");
+    a.capital = false;
+    check(a.GetIdentityPerTurnFromOwnership(w) == 256, "owner city");
+    w.rules = {};
+    a.districts = {{false, true}, {true, false}, {true, true}, {true, true}};
+    p.martial_law_modifier = 1;
+    check(a.GetIdentityPerTurnFromMartialLaw(w) == 0, "peace");
+    a.occupied = true;
+    check(a.GetIdentityPerTurnFromMartialLaw(w) == 2304, "one defensible garrison");
+    a.grievances = 100;
+    check(a.GetIdentityPerTurnFromOccupation(w) == 0, "original owner");
+    a.original_owner = 1;
+    check(a.GetIdentityPerTurnFromOccupation(w) == -600, "occupation multiplier floors to 6/256");
+    a.grievances = 500;
+    check(a.GetIdentityPerTurnFromOccupation(w) == -2560, "occupation cap");
+    a.grievances = 100;
+    check(a.GetIdentityPerTurnFromStarvation(w) == 0, "not starving");
+    w.food_yield_q8 = [](const auto&) { return 6 * 256; };
+    check(a.GetIdentityPerTurnFromStarvation(w) == 0, "enough food");
+    w.food_yield_q8 = [](const auto&) { return 6 * 256 - 1; };
+    check(a.GetIdentityPerTurnFromStarvation(w) == -1024, "starvation");
+    a.outgoing_destinations = {0, 1, 0};
+    p.domestic_route_q8 = 77;
+    check(a.GetIdentityPerTurnFromTradeRoutes(w) == 154, "domestic outgoing routes");
+    check(a.GetIdentityPerTurnFromGovernor() == 0, "no governor");
+    a.assigned_governor_pressure = 8;
+    check(a.GetIdentityPerTurnFromGovernor() == 2048, "assigned governor");
+    check(w.rules.GetHappinessIdentityPerTurnChange(c6::Happiness::Content) == 0 &&
+          w.rules.GetHappinessIdentityPerTurnChange(c6::Happiness::None) == 0 &&
+          w.rules.GetHappinessIdentityPerTurnChange(c6::Happiness::Ecstatic) == 6,
+          "missing and present happiness definitions");
+    w.amenities = [](const auto&) { return 1; };
+    check(a.GetIdentityPerTurnFromHappiness(w) == -768, "happiness");
+    p.founded_religion = 5;
+    a.majority_religion = 0;
+    check(a.GetIdentityPerTurnFromReligion(w) == 0, "pantheon");
+    a.majority_religion = 4;
+    check(a.GetIdentityPerTurnFromReligion(w) == -768, "another religion");
+    a.majority_religion = 5;
+    check(a.GetIdentityPerTurnFromReligion(w) == 768, "founded religion");
+    Int reports = 0;
+    w.event = [&](const auto&, auto id, auto trend) {
+        check(id == 0x312df0f6 && trend == 0, "modifier event");
+        ++reports;
+    };
+    a.ChangeIdentityPerTurnFromModifiers(w, -50);
+    a.ChangeIdentityPerTurnFromModifiers(w, 0);
+    check(a.GetIdentityPerTurnFromModifiers() == -50 && reports == 2, "modifier and zero event");
+    check(a.CalculateIdentityPerTurn(w, 0) == 2832 && a.CalculateIdentityPerTurn(w, 3) == 0 &&
+          a.CalculateIdentityPerTurn(w, -1) == 0, "owner modifiers and dead player");
+    check(a.CalculateLoyaltyPerTurn(w) == 4112, "all sources plus pressure ratio");
+
+    a.owner = 60;
+    f.players[3].most_tokens = 4;
+    check(a.GetIdentityPerTurnFromInfluenceTokens(w) == 0, "city state flag");
+    a.city_state = true;
+    check(a.GetIdentityPerTurnFromInfluenceTokens(w) == 2048 &&
+          a.GetIdentityPerTurnFromCityStates(w) == 5120, "minor and tokens");
+    a.owner = 62;
+    a.owner_before_occupation = 2;
+    w.rules.original_owner = 3;
+    w.rules.before_occupation = 4;
+    check(a.GetIdentityPerTurnFromFreeCities(w) == 2560 &&
+          a.GetIdentityPerTurnFromHappiness(w) == 0 && a.GetIdentityPerTurnFromStarvation(w) == 0,
+          "free city modifiers");
+    check(a.GetIdentityPerTurnFromOriginalOwnership(w) == 768 &&
+          a.GetIdentityPerTurnFromOwnershipBeforeOccupation(w) == 1024 &&
+          a.CalculateIdentityPerTurn(w, 1) == 768 && a.CalculateIdentityPerTurn(w, 2) == 1024,
+          "previous owners");
+}
+
+void TestNearby() {
+    Fixture f;
+    auto& w = f.w;
+    auto& a = f.a;
+    auto& b = f.b;
+    auto& p = f.players[1];
+    p.capital = &b;
+    p.extra_capital_radius = -11;
+    w.rules.capital_max = 10;
+    w.rules.capital_min = 2;
+    check(p.GetCapitalPressureRadius(w.rules) == 0 &&
+          a.GetIdentityPerTurnFromCapitalRadius(w, 1) == 0, "radius clamped");
+    p.extra_capital_radius = 0;
+    check(a.GetIdentityPerTurnFromCapitalRadius(w, 1) == 1280 &&
+          b.GetIdentityPerTurnFromCapitalRadius(w, 1) == 2560, "capital falloff and inner radius");
+    p.extra_capital_radius = -5;
+    check(a.GetIdentityPerTurnFromCapitalRadius(w, 1) == 512, "minimum at radius");
+    w.rules = {};
+    Nearby records;
+    p.governors = {{}, {&b, false, 1, 2}, {&b, false, 1, 2, 3, 4}, {&b, false, 1, 2, 5, 6}};
+    check(a.GovernorPressure(w, p, &records) == 2560 && records.size() == 3 &&
+          records[1].amount_q8 == 1536, "first nonzero once modifier");
+    check(b.GetIdentityPerTurnFromNearbyGovernors(w, -1, &records) == 1536 &&
+          records.size() == 3, "domestic governors at own plot and output cleared");
+    p.foreign_work_q8 = 128;
+    p.foreign_wonder_q8 = 100;
+    b.great_works = 3;
+    b.wonders = 2;
+    check(a.GreatWorkPressure(w, p, nullptr) == 384 && a.WonderPressure(w, p, nullptr) == 200,
+          "per collection rates");
+    check(a.GetIdentityPerTurnFromNearbyGreatWorks(w, -1, &records) == 384 &&
+          records.size() == 1 && records.front().source == &b, "work record");
+    check(a.GetIdentityPerTurnFromNearbyWonders(w, 1, &records) == 200 &&
+          records.size() == 1 && records.front().player == 1, "wonder record");
+    check(a.CalculateLoyaltyPerTurn(w) == 1280 - 2560 - 384 - 200, "foreign sources subtracted");
+    a.accumulated = {{1, 0, true}};
+    check(a.GovernorPressure(w, p, nullptr) == 0 && a.GreatWorkPressure(w, p, nullptr) == 384,
+          "governor checks rejection at recipient");
+    b.accumulated = {{1, 0, true}};
+    check(!a.GreatWorkPressure(w, p, nullptr) && !a.WonderPressure(w, p, nullptr),
+          "collections check rejection at source");
+    a.accumulated.clear();
+    b.accumulated.clear();
+    p.met.clear();
+    check(!a.GreatWorkPressure(w, p, nullptr) && !a.WonderPressure(w, p, nullptr) &&
+          a.GovernorPressure(w, p, nullptr) == 2560, "contact required only for collections");
+    p.met = {0};
+    p.major = false;
+    check(!a.WonderPressure(w, p, nullptr) && a.GreatWorkPressure(w, p, nullptr) == 384,
+          "wonders require major");
+    a.liberator = 1;
+    check(a.CalculateIdentityPerTurn(w, 1) == 0, "liberator excluded");
+}
+
+void TestTransfer() {
+    Fixture f;
+    auto& a = f.a;
+    auto& w = f.w;
+    f.cities[2] = &f.c;
+    a.ChangeAccumulatedIdentity(w, 1, 34);
+    check(a.accumulated.empty() && a.GetPotentialTransferPlayer(w) == 62, "ordinary free city step");
+    f.players[2].skip_free_city = true;
+    check(a.GetPotentialTransferPlayer(w) == 62, "first leader controls skip");
+    f.players[1].skip_free_city = true;
+    check(a.GetPotentialTransferPlayer(w) == 1, "first tied major");
+    f.players[2].foreign_work_q8 = 1;
+    f.c.great_works = 1;
+    check(a.GetPotentialTransferPlayer(w) == 2, "great work breaks tie");
+    f.players[1].foreign_wonder_q8 = 2;
+    f.b.wonders = 1;
+    check(a.GetPotentialTransferPlayer(w) == 1, "wonder breaks tie");
+    f.players[2].governors = {{&f.c, false, 0, 1}};
+    check(a.GetPotentialTransferPlayer(w) == 2, "governor breaks tie");
+    w.alive = w.alive.first(4);
+    f.players[2].skip_free_city = false;
+    check(a.GetPotentialTransferPlayer(w) == -1, "no free city player");
+    w.alive = f.players;
+
+    a.owner = 62;
+    a.ChangeAccumulatedIdentity(w, 60, 1);
+    a.ChangeAccumulatedIdentity(w, 1, -1);
+    check(a.accumulated.empty() && a.GetPotentialTransferPlayer(w) == -1, "no positive major");
+    a.ChangeAccumulatedIdentity(w, 1, 15);
+    a.ChangeAccumulatedIdentity(w, 1, -25);
+    check(a.accumulated.size() == 1 && a.GetAccumulatedIdentity(w, 1) == 0, "clamp and retain");
+    a.ChangeAccumulatedIdentity(w, 1, 30);
+    a.ChangeAccumulatedIdentity(w, 2, 30);
+    check(a.GetPotentialTransferPlayer(w) == -1, "accumulated tie resets recipient");
+    a.ChangeAccumulatedIdentity(w, 0, 31);
+    check(a.GetPotentialTransferPlayer(w) == 0, "higher after tie");
+    a.DoRejectedByPlayer(w, 0);
+    a.DoRejectedByPlayer(w, 40);
+    a.ChangeAccumulatedIdentity(w, 0, 2000);
+    check(a.HasBeenRejectedByPlayer(0) && a.HasBeenRejectedByPlayer(40) &&
+          !a.HasBeenRejectedByPlayer(1) && !a.GetAccumulatedIdentity(w, 0), "reject and block");
+    a.ResetAccumulatedIdentity();
+    check(a.accumulated.empty(), "reset all");
+    a.loyalty_q8 = 5;
+    f.other.population = 24;
+    a.DoTurnActivate(w);
+    check(a.GetAccumulatedIdentity(w, 1) == 3074 && a.GetAccumulatedIdentity(w, 2) == 769,
+          "collect individual pressure before loyalty");
+    check(a.GetTransferPlayer() == 1 && a.GetLoyalty() == 0 && a.owner == 62, "pending transfer");
+    a.ChangeLoyalty(w, 0);
+    check(a.GetTransferPlayer() == 1, "zero leaves pending");
+    a.ChangeLoyalty(w, 1);
+    check(a.GetTransferPlayer() == -1, "recovery clears pending");
+}
+
+void TestTrends() {
+    Fixture f;
+    auto& a = f.a;
+    auto& w = f.w;
+    a.loyalty_q8 = 2561;
+    a.per_turn_q8 = -3840;
+    a.RecalculateConversionTrends(w);
+    check(a.trend == Trend::falling && a.turns == 1, "fixed division truncates before ceiling");
+    a.loyalty_q8 = 256 * 13;
+    a.DoCityCreated(w);
+    check(a.turns == 2, "created");
+    a.per_turn_q8 = 0;
+    a.DoCityUnitChanged(w);
+    check(a.trend == Trend::rising && a.turns == 18, "unit change");
+    a.per_turn_q8 = -1280;
+    a.DoCityKept(w);
+    check(a.trend == Trend::steady && a.turns == -1, "kept");
+    a.assigned_governor_pressure = 8;
+    a.DoGovernorChanged(w);
+    check(a.trend == Trend::rising && a.turns == 11, "governor change");
+    f.players[0].loyal_coast = true;
+    f.players[0].home_continent = 3;
+    a.coastal = true;
+    a.continent = 3;
+    check(a.IsAlwaysFullyLoyalAtLocation(w) && a.IsAlwaysFullyLoyal(w), "coastal home continent");
+    a.original_owner = 1;
+    check(!a.IsAlwaysFullyLoyalAtLocation(w), "captured coastal city");
+    a.always_loyal = 1;
+    a.cached_level = 22;
+    w.loyalty_level = {};
+    a.DoTurnActivate(w);
+    check(a.GetLoyalty() == 25600 && a.GetLastLoyaltyChnage() == 87 * 256 &&
+          a.cached_level == 22 && a.trend == Trend::steady && a.turns == -1, "forced loyal path");
+}
+
+void TestActivation() {
+    Fixture f;
+    auto& a = f.a;
+    auto& w = f.w;
+    a.loyalty_q8 = 35 * 256;
+    a.per_turn_q8 = -10 * 256;
+    std::vector<std::uint32_t> order;
+    w.signal = [&](const auto&) { order.push_back(1); };
+    w.event = [&](const auto&, auto type, auto value) {
+        check((type == 0x89de2474 && !value) ||
+              (type == 0x0242e68c && value == 1), "event argument");
+        order.push_back(type);
+    };
+    w.loyalty_level = [&](Int loyalty) { order.push_back(2); return loyalty / 256; };
+    w.notify = [&](const auto&, auto type) { order.push_back(type); };
+    const std::vector<std::uint32_t> warning{1, 0x89de2474, 0x0242e68c, 2, 0x8d5c2ec4};
+    a.DoTurnActivate(w);
+    check(order == warning && a.cached_level == 30 && a.turns == 6, "fall begins in order");
+    order.clear();
+    a.DoTurnActivate(w);
+    check(order == warning && a.cached_level == 25, "quarter crossed");
+    order.clear();
+    a.DoTurnActivate(w);
+    check(order.size() == 4 && order.back() == 2, "already below quarter");
+    order.clear();
+    a.ChangeLoyalty(w, 0);
+    check(order.empty() && a.GetLastLoyaltyChnage() == -1280, "zero preserves previous delta");
+    a.ChangeLoyalty(w, -6000);
+    check(a.GetLoyalty() == 0 && a.GetLastLoyaltyChnage() == -6000 &&
+          a.GetTransferPlayer() == 62 && order.size() == 2, "zero suppresses trend event");
+
+    Fixture changed;
+    changed.a.loyalty_q8 = 40 * 256;
+    changed.w.loyalty_level = [&](Int loyalty) {
+        check(changed.a.trend == Trend::rising && changed.a.turns == 11,
+              "first trend pass before level");
+        changed.a.per_turn_q8 = -6 * 256;
+        return loyalty;
+    };
+    changed.a.DoTurnActivate(changed.w);
+    check(changed.a.trend == Trend::falling && changed.a.turns == 45 &&
+          changed.a.GetLoyalty() == 45 * 256, "second trend pass uses updated sources");
+
+    // Governor probe records pressure 8 and capped loyalty on turns 1 and 5.
+    // The neighborhood and therefore the requested change are synthetic.
+    Fixture opening;
+    opening.a.assigned_governor_pressure = 8;
+    opening.a.DoTurnActivate(opening.w);
+    check(opening.a.GetLoyalty() == 25600 && opening.a.GetLastLoyaltyChnage() == 3328 &&
+          opening.a.turns == 0, "upper clamp records full delta");
+}
+
+}  // namespace
+
+int main() {
+    try {
+        TestPopulation();
+        TestPressure();
+        TestLocal();
+        TestNearby();
+        TestTransfer();
+        TestTrends();
+        TestActivation();
+    } catch (const std::exception& ex) {
+        std::cerr << ex.what() << '\n';
+        return 1;
+    }
+}

@@ -39,6 +39,7 @@ cpp_checks!(luxury);
 cpp_checks!(victory);
 cpp_checks!(blocking);
 cpp_checks!(civics);
+cpp_checks!(identity);
 cpp_checks!(turn);
 cpp_checks!(initialization);
 cpp_checks!(research);
