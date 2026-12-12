@@ -3,6 +3,9 @@ rva	implementation	test	status	limits
 0x206f350	c6::Treasury::GetLastIncomeExcludingTrade	tests/treasury.cpp CheckDeals	implemented	-
 0x206f700	c6::Treasury::GetGoldBalance	tests/treasury.cpp CheckBalance	implemented	-
 0x20a8d60	c6::Treasury::GetLastIncome	tests/treasury.cpp CheckTurn	implemented	-
+0x2428600	c6::CityBuildQueue::SetIgnoreStrategicResourceRequirements	tests/production.cpp CheckBuildingProgress	implemented	-
+0x2705c70	c6::CityBuildQueue::CanIgnoreStrategicResourceRequirements	tests/production.cpp CheckBuildingProgress	implemented	-
+0x270bb70	c6::BuildQueueNode::GetBuildingType	tests/production.cpp CheckBuildingProgress	implemented	Single active production item.
 0x271a2d0	c6::Treasury::GetBankruptcyAmenities	tests/treasury.cpp CheckPenalties	implemented	-
 0x271a320	c6::CityGrowth::GetFood	tests/growth.cpp CheckFood	implemented	-
 0x284db80	c6::CityBuildQueue::JustPopFront	tests/production.cpp CheckQueueFront	implemented	Checks resource reservation before removing the order.
@@ -10,10 +13,10 @@ rva	implementation	test	status	limits
 0x284dff0	c6::CityBuildQueue::GetCurrentProductionKind	tests/production.cpp CheckQueries	implemented	-
 0x284e030	c6::CityBuildQueue::AddProgress	tests/production.cpp CheckOverflow	partial	Prevalidated orders only. Omits CanConstruct and rejection before reading the front.
 0x284e390	c6::CityBuildQueue::AddProgress	tests/production.cpp CheckOverflow	implemented	Forwards equal selected and generic amounts with overflow enabled.
-0x284e3e0	c6::CityBuildQueue::GetCurrentProduction	tests/production.cpp CheckQueries	implemented	-
+0x284e3e0	c6::CityBuildQueue::GetCurrentProductionBuilding	tests/production.cpp CheckBuildingProgress	implemented	-
 0x284f760	c6::CityBuildQueue::GetCurrentBuildProgress	tests/production.cpp CheckQueries	implemented	Requires progress vectors sized for the catalog.
 0x284f8c0	c6::CityBuildQueue::AddProgress	tests/production.cpp CheckModifierOrder	partial	Unit progress arithmetic only. No training check, upgrade, resource consumption or event.
-0x284ff30	c6::CityBuildQueue::AddProgress	tests/production.cpp CheckModifierOrder	partial	Building progress arithmetic only. No removal, resource consumption, precreation or events.
+0x284ff30	c6::CityBuildQueue::UpdateBuildingProgress	tests/production.cpp CheckBuildingProgress	implemented	Definition and production modifiers supplied. Placement delegated to PreCreateBuilding.
 0x28504d0	c6::CityBuildQueue::AddProgress	tests/production.cpp CheckModifierOrder	partial	District progress arithmetic only. No occupied plot rejection, removal or events.
 0x28507e0	c6::CityBuildQueue::AddProgress	tests/production.cpp CheckModifierOrder	partial	Project progress arithmetic only. No advancement checks, resources, conversions or signals.
 0x2850eb0	c6::CityBuildQueue::AddProgress	tests/production.cpp CheckOverflow	partial	Completion dispatch folded into progress accounting. No separate status record or front recheck.
@@ -21,6 +24,7 @@ rva	implementation	test	status	limits
 0x2850fc0	c6::CityBuildQueue::ClearOverflow	tests/production.cpp CheckModifierOrder, CheckSalvageAndFinish	implemented	-
 0x2850fd0	c6::CityBuildQueue::FinishProgress	tests/production.cpp CheckSalvageAndFinish	implemented	Caller supplies the current order cost.
 0x28528c0	c6::CityBuildQueue::GetTotalDistrictBuildingModifier	tests/production.cpp CheckDistrictModifiers	implemented	-
+0x2852980	c6::CityBuildQueue::PreCreateBuilding	tests/production.cpp CheckBuildingPlacement	partial	Ordinary placement with district plots supplied. Wonder placement and terrain mutation missing.
 0x2853260	c6::CityBuildQueue::GetPercentComplete	tests/production.cpp CheckQueries	implemented	Building cost supplied.
 0x28535a0	c6::CityBuildQueue::GetPercentComplete	tests/production.cpp CheckQueries	implemented	District cost supplied.
 0x2854730	c6::CityBuildQueue::GetPercentComplete	tests/production.cpp CheckQueries	implemented	Project cost supplied.
@@ -44,6 +48,7 @@ rva	implementation	test	status	limits
 0x2855cb0	c6::CityBuildQueue::GetProgress	tests/production.cpp CheckQueries	implemented	-
 0x2855cd0	c6::CityBuildQueue::GetProgress	tests/production.cpp CheckQueries	implemented	-
 0x2855db0	c6::CityBuildQueue::HasProductionProgress	tests/production.cpp CheckQueries	implemented	-
+0x28570f0	c6::CityBuildQueue::HasBuildingBeenPlaced	tests/production.cpp CheckBuildingPlacement	implemented	-
 0x2858620	c6::CityBuildQueue::HasProductionProgress	tests/production.cpp CheckQueries	implemented	-
 0x2858670	c6::CityBuildQueue::HasProductionProgress	tests/production.cpp CheckQueries	implemented	-
 0x28586c0	c6::CityBuildQueue::HasProductionProgress	tests/production.cpp CheckQueries	implemented	-
@@ -54,9 +59,12 @@ rva	implementation	test	status	limits
 0x285a530	c6::CityBuildQueue::NumEntries	tests/production.cpp CheckQueries	implemented	-
 0x285a5b0	c6::CityBuildQueue::NumEntries	tests/production.cpp CheckQueries	implemented	-
 0x285a630	c6::CityBuildQueue::NumEntries	tests/production.cpp CheckQueries	implemented	-
+0x285bbe0	c6::CityBuildQueue::JustRemoveBuilding	tests/production.cpp CheckBuildingPlacement	implemented	World callbacks and resolved plots.
 0x285c210	c6::CityBuildQueue::IsBuildingQueued	tests/production.cpp CheckQueries	implemented	-
 0x285c5b0	c6::CityBuildQueue::AddProgress	tests/production.cpp CheckRecordedProduction	partial	Clears district progress for matching plot only. No zoning update or repair target selection.
 0x285e1b0	c6::CityBuildQueue::DoTurnActivate	tests/production.cpp CheckBuilds, CheckSalvageAndFinish	implemented	Transfers salvage before the build. Requires a valid queue.
+0x285f560	c6::ProgressUpdateParameters::ProgressUpdateParameters	tests/production.cpp CheckBuildingProgress	implemented	-
+0x285f5a0	c6::BuildProgressStatus::BuildProgressStatus	tests/production.cpp CheckBuildingCompletion	implemented	-
 0x286ebc0	c6::CityCitizens::DoFoundCity	tests/growth.cpp CheckWorkerReset	implemented	Center presence and assignment queries supplied.
 0x286ecc0	c6::CityCitizens::ReallocateCitizens	tests/growth.cpp CheckWorkerReset	implemented	Compares saved ordinary workers to new combined counts. Reports supplied.
 0x286ed70	c6::CityCitizens::AssignCitizens	tests/growth.cpp CheckWorkerReset	implemented	Forwards to reallocation with borrowed worker inputs.

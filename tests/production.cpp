@@ -457,6 +457,123 @@ void CheckBuildingRecords() {
         "out of range indices share a fallback count");
 }
 
+void CheckBuildingProgress() {
+    using enum c6::BuildingEvent;
+    using enum c6::ResourceOwnership;
+    auto q = Queue();
+    q.construction_plots = {-1};
+    c6::CityBuildings buildings;
+    buildings.entries.resize(1);
+    c6::BuildingWork work;
+    c6::BuildingCompletion completion{.buildings = buildings, .game_era = 2, .work = &work};
+    c6::ProgressUpdateParameters update;
+    Check(update.type.empty() && !update.amount_q8 && !update.progress_q8 && update.multiplier_q8 == 256,
+          "initial progress parameters");
+    const ProductionRules rules{.cost = 8, .multiplier_q8 = 128};
+    Check(!q.CanIgnoreStrategicResourceRequirements() && q.GetCurrentProductionBuilding() == -1,
+          "empty order and default requirements");
+    q.entries = {{unit}, {{ProductionKind::building, -1}}, {building}};
+    q.UpdateBuildingProgress(*q.Front(), rules, update, &completion);
+    Check(q.GetSize() == 3 && q.GetCurrentProductionBuilding() == -1, "ignore non-building node");
+    q.PopFront();
+    q.UpdateBuildingProgress(*q.Front(), rules, update, &completion);
+    Check(q.GetSize() == 1 && q.Front()->GetBuildingType() == 0 && q.GetCurrentProductionBuilding() == 0,
+          "missing building type removes front");
+    c6::PlayerResources stock{c6::Economic{100}, {c6::ResourceConsumption{true, 0, 1, 50}}};
+    stock.ChangeResourceAmount(0, Owned, 10);
+    stock.ChangeReservedResourceAmount(0, 5);
+    c6::BuildingStartCost costs[]{{1, 0, 5}, {0, -1, 7}, {0, 0, 2}, {0, 0, 3}};
+    work.costs = costs;
+    q.salvage_q8 = 32;
+    CheckThrows<std::invalid_argument>([&] { q.DoTurnActivate(rules, 1, 1, &completion); },
+                                       "missing building resource manager");
+    Check(q.salvage_q8 == 32 && !q.buildings_q8[0], "invalid binding consumed salvage");
+    q.salvage_q8 = 0;
+    work.resources = &stock;
+    work.center = 502;
+    work.type = "fixture";
+    std::vector<int> trace;
+    work.resource_effects.amount_changed = [&](int resource, auto kind, int delta) {
+        Check(!q.buildings_q8[0] && resource == 0 && kind == Owned &&
+              stock.GetResourceAmount(0, Owned) == 5, "release reservation before charge and production");
+        trace.push_back(delta);
+    };
+    work.resource_effects.consume_for_building = [&](int, int amount) { trace.push_back(amount); };
+    work.place = [&](int i, int plot, bool is_new) {
+        Check(q.GetConstructionPlot(i) == plot && plot == 502 && is_new && q.buildings_q8[0] == 256,
+              "place after progress");
+        trace.push_back(4);
+    };
+    work.update = [&](int, int plot, int percent) {
+        Check(plot == 502 && percent == 25, "includes old overflow when reporting percent");
+        trace.push_back(6);
+    };
+    work.report = [&](auto event, int index, int, int) {
+        Check(!index, "building event index");
+        trace.push_back(event == started ? 5 : event == progress ? 8 : 7);
+    };
+    q.overflow_q8 = 256;
+    update.amount_q8 = 512;
+    q.UpdateBuildingProgress(*q.Front(), rules, update, &completion);
+    Check(trace == std::vector<int>{-2, 2, -3, 3, 4, 5, 8, 6, 7} && update.amount_q8 == 256 &&
+          update.progress_q8 == 256 && update.type == "fixture" && update.multiplier_q8 == 128 &&
+          stock.GetReservedResourceAmount(0) == 0 && stock.GetResourceAmount(0, Owned, false) == 5,
+          "order of start costs, creation, rules and reporting");
+    trace.clear();
+    work.update = {};
+    Check(q.AddProgress(rules, 3328, &completion) && trace == std::vector<int>{8} &&
+          buildings.HasBuilding(0), "completion skips repeat costs and incomplete plot report");
+    q.entries = {{building}};
+    q.SetIgnoreStrategicResourceRequirements(true);
+    work.place = {};
+    Check(q.CanIgnoreStrategicResourceRequirements() && !q.AddProgress(rules, 512, &completion) &&
+          stock.GetResourceAmount(0, Owned, false) == 5, "ignore resource costs");
+}
+
+void CheckBuildingPlacement() {
+    using enum c6::BuildingEvent;
+    auto q = Queue();
+    q.buildings_q8 = {0, 22, 33};
+    q.construction_plots = {-1, 10, 10};
+    q.entries = {{building}, {{ProductionKind::building, 2}}, {{ProductionKind::building, 2}}};
+    c6::CityBuildings buildings;
+    buildings.entries.resize(3);
+    c6::BuildingWork work;
+    c6::BuildingCompletion completion{.buildings = buildings, .game_era = 0, .work = &work};
+    ProductionRules rules{.prerequisite_district = 4};
+    Check(!q.PreCreateBuilding(0, -1, rules, completion), "missing prerequisite");
+    const int districts[]{10, 11}, conflicts[]{1}, religious[]{0, 2};
+    work.district_plots = districts;
+    work.exclusive = conflicts;
+    work.religious_buildings = religious;
+    work.religious = true;
+    Check(!q.PreCreateBuilding(0, 12, rules, completion) && !q.HasBuildingBeenPlaced(0) &&
+          !q.HasBuildingBeenPlaced(-1) && !q.HasBuildingBeenPlaced(3), "wrong district plot");
+    std::vector<c6::BuildingEvent> events;
+    std::vector<int> removed_indices;
+    q.effects.report_removed = [&](int i) { removed_indices.push_back(i); };
+    work.report = [&](auto event, int, int, int) { events.push_back(event); };
+    work.revealed = [](int plot) { return plot == 10; };
+    work.wonder = [](int) { return 2; };
+    int cleared = -1;
+    work.clear_wonder = [&](int plot) { cleared = plot; };
+    Check(q.PreCreateBuilding(0, -1, rules, completion) && q.HasBuildingBeenPlaced(0) &&
+          q.GetConstructionPlot(0) == 10 && q.HasBuildingBeenPlaced(1) && !q.HasBuildingBeenPlaced(2) &&
+          cleared == 10 && q.GetSize() == 1 && !q.buildings_q8[2] &&
+          events == std::vector{removed, order_removed, order_removed, started, revealed} &&
+          removed_indices == std::vector{1, 1}, "religious conflict overrides exclusion, rescan queue");
+    work.shutting_down = true;
+    events.clear();
+    Check(!q.JustRemoveBuilding(1, work) && !q.HasBuildingBeenPlaced(1) && !q.buildings_q8[1] &&
+          events.empty(), "unplaced queue order absent, suppress shutdown report");
+    Check(q.JustRemoveBuilding(0, work) && q.GetSize() == 0, "remove the active building order");
+    work.visibility_disabled = true;
+    buildings.SetBuildingLocation(0, 10);
+    events.clear();
+    Check(q.PreCreateBuilding(0, 11, rules, completion) && q.GetConstructionPlot(0) == 11 &&
+          events == std::vector{plot_progress}, "existing building emits zero progress");
+}
+
 void CheckBuildingCompletion() {
     auto queue = Queue();
     queue.construction_plots.resize(1, -1);
@@ -473,7 +590,11 @@ void CheckBuildingCompletion() {
                 && queue.GetConstructionPlot(0) == 9, "grant precedes location, era and statistics");
             grants.emplace_back(yield, amount);
         }};
-    c6::BuildProgressStatus status{11, 23, true};
+    c6::BuildProgressStatus status;
+    Check(!status.cost && !status.progress_q8 && !status.finished, "initial progress status");
+    status.cost = 11;
+    status.progress_q8 = 23;
+    status.finished = true;
     queue.entries = {{unit}};
     Check(!queue.CheckIfBuildingFinished(rules, status, &completion) && !status.finished
         && status.cost == 11 && status.progress_q8 == 23, "wrong kind resets only finished");
@@ -616,6 +737,8 @@ int main() {
         CheckBuilds();
         CheckSalvageAndFinish();
         CheckBuildingRecords();
+        CheckBuildingProgress();
+        CheckBuildingPlacement();
         CheckBuildingCompletion();
         CheckRecordedGranary();
         CheckMalformedState();

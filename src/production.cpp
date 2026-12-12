@@ -100,7 +100,8 @@ std::int32_t ApplyPrerequisiteDistrict(
 // Updates build a single multiplier first. Estimates instead scale the
 // yield at each step, so their intermediate rounding can differ.
 std::int32_t ProgressMultiplier(
-    ProductionKind kind, const ProductionRules& rules, const CityBuildQueue& queue) {
+    ProductionKind kind, const ProductionRules& rules, const CityBuildQueue& queue,
+    std::int32_t initial_q8 = one) {
     auto percent = rules.government_percent;
     if (kind == ProductionKind::unit) {
         percent = Add(percent, rules.unit_percent);
@@ -112,7 +113,7 @@ std::int32_t ProgressMultiplier(
         if (rules.wonder) {
             government = Add(government, FromPercent(rules.wonder_percent, 0.0f));
         }
-        const auto plot = ApplyPlotModifiers(one, rules, false);
+        const auto plot = ApplyPlotModifiers(initial_q8, rules, false);
         const auto combined = Multiply(plot, Multiply(government, rules.multiplier_q8));
         return ApplyPrerequisiteDistrict(combined, rules, queue);
     }
@@ -140,6 +141,14 @@ void ValidateFront(const CityBuildQueue& queue, const ProductionRules& rules,
                 throw std::invalid_argument("wonder creation unsupported");
             }
             ValidateCompletion(item.index, *completion);
+            const auto* work = completion->work;
+            if (work && !work->resources && !queue.CanIgnoreStrategicResourceRequirements() &&
+                !queue.HasProductionProgress(item) &&
+                std::ranges::any_of(work->costs, [&](const auto& row) {
+                    return row.building == item.index && row.resource >= 0;
+                })) {
+                throw std::invalid_argument("building start cost requires resources");
+            }
         }
     }
 }
@@ -191,7 +200,7 @@ std::int32_t CityBuildQueue::GetCurrentProductionTypeModifier() const noexcept {
 
 // Linux XP2 RVA 0x284dff0
 std::uint32_t CityBuildQueue::GetCurrentProductionKind() const noexcept {
-    if (GetCurrentProduction(ProductionKind::building) != -1) {
+    if (GetCurrentProductionBuilding() != -1) {
         return 0xd8a30267u;
     }
     if (GetCurrentProduction(ProductionKind::unit) != -1) {
@@ -364,6 +373,150 @@ std::int32_t BuildingStats::GetNumBuildingsBuilt(std::int32_t index) const {
     return static_cast<std::size_t>(index) < counts.size() ? counts[index] : fallback;
 }
 
+// Linux XP2 RVA 0x270bb70
+std::int32_t BuildQueueNode::GetBuildingType() const noexcept {
+    return item.kind == ProductionKind::building ? item.index : -1;
+}
+
+// Linux XP2 RVA 0x284e3e0
+std::int32_t CityBuildQueue::GetCurrentProductionBuilding() const noexcept {
+    const auto* order = Front();
+    return order && order->item.kind == ProductionKind::building ? order->GetBuildingType() : -1;
+}
+
+// Linux XP2 RVA 0x2705c70
+bool CityBuildQueue::CanIgnoreStrategicResourceRequirements() const noexcept {
+    return ignore_strategic_resources;
+}
+
+// Linux XP2 RVA 0x2428600
+void CityBuildQueue::SetIgnoreStrategicResourceRequirements(bool value) noexcept {
+    ignore_strategic_resources = value;
+}
+
+// Linux XP2 RVA 0x28570f0
+bool CityBuildQueue::HasBuildingBeenPlaced(std::int32_t index) const noexcept {
+    return static_cast<std::size_t>(index) < construction_plots.size() && construction_plots[index] >= 0;
+}
+
+// Linux XP2 RVA 0x285bbe0
+bool CityBuildQueue::JustRemoveBuilding(std::int32_t index, const BuildingWork& work) {
+    if (HasBuildingBeenPlaced(index)) {
+        const auto plot = GetConstructionPlot(index);
+        if (work.remove) work.remove(index, plot);
+        if (!work.shutting_down && work.report) work.report(BuildingEvent::removed, index, plot, 0);
+        if (work.wonder && work.wonder(plot) == index && work.clear_wonder) work.clear_wonder(plot);
+    }
+    SetConstructionPlot(index, -1);
+    bool removed = false;
+    for (std::size_t i = 0; i < entries.size();) {
+        if (entries[i].item != ProductionItem{ProductionKind::building, index}) {
+            ++i;
+            continue;
+        }
+        if (i == 0) JustPopFront();
+        else entries.erase(entries.begin() + i);
+        if (!effects.delayed_death) {
+            if (work.report) work.report(BuildingEvent::order_removed, index, -1, -1);
+            if (entries.empty()) {
+                if (effects.report) effects.report(QueueChange::cleared);
+            } else if (effects.report_removed) {
+                effects.report_removed(static_cast<std::int32_t>(i));
+            }
+        }
+        removed = true;
+        i = 0;
+    }
+    if (static_cast<std::size_t>(index) < buildings_q8.size()) buildings_q8[index] = 0;
+    CheckProduction();
+    return removed;
+}
+
+// Linux XP2 RVA 0x2852980
+bool CityBuildQueue::PreCreateBuilding(std::int32_t index, std::int32_t requested_plot,
+    const ProductionRules& rules, const BuildingCompletion& completion) {
+    if (!completion.work || rules.wonder) return false;
+    const auto& work = *completion.work;
+    auto plot = work.center;
+    if (rules.prerequisite_district != -1) {
+        const auto plots = work.district_plots;
+        if (plots.empty()) return false;
+        if (requested_plot >= 0 && std::ranges::find(plots, requested_plot) == plots.end()) return false;
+        plot = requested_plot < 0 ? plots.front() : requested_plot;
+    }
+    if (plot < 0 || static_cast<std::size_t>(index) >= construction_plots.size()) return false;
+    auto conflict = -1;
+    for (auto other : work.exclusive) {
+        if (GetConstructionPlot(other) == plot) {
+            conflict = other;
+            break;
+        }
+    }
+    if (work.religious) {
+        for (auto other : work.religious_buildings) {
+            if (other != index && GetConstructionPlot(other) == plot) {
+                conflict = other;
+                break;
+            }
+        }
+    }
+    if (conflict != -1) JustRemoveBuilding(conflict, work);
+    if (conflict != -1 || GetConstructionPlot(index) == -1) {
+        const bool is_new = conflict != -1 || !completion.buildings.HasBuilding(index);
+        SetConstructionPlot(index, plot);
+        if (work.place) work.place(index, plot, is_new);
+        if (work.report) {
+            work.report(is_new ? BuildingEvent::started : BuildingEvent::plot_progress, index, plot, 0);
+        }
+    }
+    if (!work.visibility_disabled && work.revealed && work.revealed(plot) && work.report) {
+        work.report(BuildingEvent::revealed, index, plot, 0);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x284ff30
+void CityBuildQueue::UpdateBuildingProgress(const BuildQueueNode& node, const ProductionRules& rules,
+    ProgressUpdateParameters& update, const BuildingCompletion* completion) {
+    if (node.item.kind != ProductionKind::building) return;
+    const auto index = node.GetBuildingType();
+    if (index == -1) {
+        PopFront();
+        return;
+    }
+    const bool started = buildings_q8.at(index) > 0;
+    update.multiplier_q8 = ProgressMultiplier(node.item.kind, rules, *this, update.multiplier_q8);
+    const auto* work = completion ? completion->work : nullptr;
+    if (!started && !CanIgnoreStrategicResourceRequirements() && work) {
+        for (const auto& row : work->costs) {
+            if (row.building != index || row.resource < 0) continue;
+            if (!work->resources) throw std::invalid_argument("building start cost requires resources");
+            auto& resources = *work->resources;
+            const auto delta = Subtract(0, row.amount);
+            resources.ChangeReservedResourceAmount(row.resource, delta);
+            resources.ChangeResourceAmount(row.resource, ResourceOwnership::Owned, delta,
+                                           work->resource_effects);
+            if (work->resource_effects.consume_for_building) {
+                work->resource_effects.consume_for_building(row.resource, row.amount);
+            }
+        }
+    }
+    update.amount_q8 = Multiply(update.amount_q8, update.multiplier_q8);
+    buildings_q8[index] = Add(buildings_q8[index], update.amount_q8);
+    if (work) {
+        if (!HasBuildingBeenPlaced(index)) PreCreateBuilding(index, -1, rules, *completion);
+        const auto percent = GetPercentComplete({ProductionKind::building, index}, rules.cost);
+        if (work->report) work->report(BuildingEvent::progress, index, -1, 0);
+        const auto plot = GetConstructionPlot(index);
+        if (percent < 100 && plot >= 0) {
+            if (work->update) work->update(index, plot, percent);
+            if (work->report) work->report(BuildingEvent::plot_progress, index, plot, percent);
+        }
+        update.type = work->type;
+    }
+    update.progress_q8 = buildings_q8[index];
+}
+
 // Linux XP2 RVA 0x2855900
 std::int32_t CityBuildQueue::GetConstructionPlot(std::int32_t index) const noexcept {
     return static_cast<std::size_t>(index) < construction_plots.size() ? construction_plots[index] : -1;
@@ -460,7 +613,13 @@ bool CityBuildQueue::AddProgress(const ProductionRules& rules, std::int32_t amou
     const auto cost = FromWhole(rules.cost);
     const auto remaining = std::max(0, Subtract(cost, progress));
     const auto available = Add(amount_q8, overflow_q8);
-    progress = Add(progress, Multiply(available, ProgressMultiplier(item.kind, rules, *this)));
+    if (item.kind == ProductionKind::building) {
+        ProgressUpdateParameters update;
+        update.amount_q8 = available;
+        UpdateBuildingProgress(entries.front(), rules, update, completion);
+    } else {
+        progress = Add(progress, Multiply(available, ProgressMultiplier(item.kind, rules, *this)));
+    }
     ClearOverflow();
     bool finished = false;
     if (item.kind == ProductionKind::building) {

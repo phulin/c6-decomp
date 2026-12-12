@@ -3,11 +3,13 @@
 #include "c6/attribute.hpp"
 #include "c6/estimates.hpp"
 #include "c6/growth.hpp"
+#include "c6/stockpile.hpp"
 
 #include <array>
 #include <cstdint>
 #include <functional>
 #include <span>
+#include <string>
 #include <vector>
 
 namespace c6 {
@@ -24,6 +26,7 @@ struct BuildQueueNode {
     ProductionItem item;
     std::int32_t formation = 0;
     bool operator==(const BuildQueueNode&) const = default;
+    [[nodiscard]] std::int32_t GetBuildingType() const noexcept;
 };
 
 // Resolved for one item at the time of the query or update. Use identity
@@ -88,6 +91,39 @@ struct BuildingStats {
     [[nodiscard]] std::int32_t GetNumBuildingsBuilt(std::int32_t index) const;
 };
 
+struct BuildingStartCost {
+    std::int32_t building;
+    std::int32_t resource;
+    std::int32_t amount;
+};
+
+enum class BuildingEvent : std::uint32_t {
+    started = 0x07c83dae, removed = 0xe074eef4, progress = 0x4d2a6519,
+    plot_progress = 0xe66012a7, order_removed = 0x2842ce14, revealed = 0x037a1bee
+};
+
+struct BuildingWork {
+    std::string type{};
+    std::span<const BuildingStartCost> costs{};
+    PlayerResources* resources = nullptr;
+    ResourceEffects resource_effects{};
+    std::int32_t center = -1;
+    // District plots in prerequisite lookup order, already filtered for this definition.
+    std::span<const std::int32_t> district_plots{};
+    std::span<const std::int32_t> exclusive{};
+    bool religious = false;
+    std::span<const std::int32_t> religious_buildings{};
+    bool shutting_down = false;
+    bool visibility_disabled = false;
+    std::function<bool(std::int32_t plot)> revealed{};
+    std::function<void(std::int32_t building, std::int32_t plot, bool is_new)> place{};
+    std::function<void(std::int32_t building, std::int32_t plot)> remove{};
+    std::function<std::int32_t(std::int32_t plot)> wonder{};
+    std::function<void(std::int32_t plot)> clear_wonder{};
+    std::function<void(std::int32_t building, std::int32_t plot, std::int32_t percent)> update{};
+    std::function<void(BuildingEvent, std::int32_t building, std::int32_t plot, std::int32_t value)> report{};
+};
+
 // Borrowed for one update. Positive completion bonuses use the definition's
 // original cost and a player yield sink, independently of recurring city yields.
 struct BuildingCompletion {
@@ -98,9 +134,21 @@ struct BuildingCompletion {
     Economic economic{100};
     std::span<const std::int32_t> yield_percent{};
     std::function<void(std::int32_t yield, std::int32_t amount_q8)> grant_yield{};
+    const BuildingWork* work = nullptr;
+};
+
+struct ProgressUpdateParameters {
+    std::int32_t amount_q8 = 0;
+    std::int32_t progress_q8 = 0;
+    std::int32_t multiplier_q8 = 256;
+    std::string type;
+    // Linux XP2 RVA 0x285f560
+    ProgressUpdateParameters() = default;
 };
 
 struct BuildProgressStatus {
+    // Linux XP2 RVA 0x285f5a0
+    BuildProgressStatus() = default;
     std::int32_t cost = 0;
     std::int32_t progress_q8 = 0;
     bool finished = false;
@@ -122,6 +170,7 @@ struct QueueEffects {
     std::function<void(const BuildQueueNode&)> release_reservation{};
     std::array<std::function<bool()>, 4> new_front{}; // ProductionKind order
     std::function<void(QueueChange)> report{};
+    std::function<void(std::int32_t index)> report_removed{}; // 0x2b00ae42
     std::function<void()> choose_production{};
 };
 
@@ -139,8 +188,18 @@ struct CityBuildQueue {
     std::int32_t salvage_q8 = 0;
     std::uint32_t previous_type_hash = 0;
     bool pending_front = false;
+    bool ignore_strategic_resources = false;
     QueueEffects effects{};
 
+    [[nodiscard]] std::int32_t GetCurrentProductionBuilding() const noexcept;
+    [[nodiscard]] bool CanIgnoreStrategicResourceRequirements() const noexcept;
+    void SetIgnoreStrategicResourceRequirements(bool value) noexcept;
+    [[nodiscard]] bool HasBuildingBeenPlaced(std::int32_t index) const noexcept;
+    bool JustRemoveBuilding(std::int32_t index, const BuildingWork& work);
+    bool PreCreateBuilding(std::int32_t index, std::int32_t requested_plot,
+        const ProductionRules& rules, const BuildingCompletion& completion);
+    void UpdateBuildingProgress(const BuildQueueNode& node, const ProductionRules& rules,
+        ProgressUpdateParameters& update, const BuildingCompletion* completion);
     [[nodiscard]] std::uint32_t GetSize() const noexcept;
     [[nodiscard]] const BuildQueueNode* GetAt(std::uint32_t index) const noexcept;
     void OnRemoveFrontEntry();

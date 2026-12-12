@@ -208,3 +208,28 @@ at `0x284f6e0` requests a production decision for a live city with no
 front. `CheckProductionDecision` binds the request to the
 [notification](blocking.md) and checks expiry when a new order arrives.
 The host owns delivery and duplicate filtering.
+
+## Building start and placement
+
+The progress path at `0x284ff30` checks saved progress before scaling
+the incoming production. On nonpositive stored progress it visits matching
+start costs in definition order unless strategic resources are waived.
+Each cost first reduces the reservation, then owned stock and finally
+calls the climate consumption handler. The stockpile can clamp the amount
+while the handler still receives the definition cost. This path has no
+major-player check. The reported percentage includes the carried overflow
+that is cleared when the update returns.
+
+Bind `BuildingCompletion::work` for those costs, building type, city center,
+district plots and event handlers. Ordinary placement at `0x2852980`
+uses the center without a prerequisite, otherwise the requested valid
+district plot or the first matching one. An existing religious building
+under construction at that plot takes precedence over a conflicting
+exclusive building. Removal at `0x285bbe0` restarts at the beginning after
+each matching queue deletion. It clears the saved progress and checks for
+an idle city even when no order was removed.
+
+The tests exercise synthetic definitions, ordered resource callbacks,
+construction and repair reports and repeated orders. Map lookup,
+visibility, district filtering and world effects remain supplied.
+The wonder placement branch still needs terrain and harvesting behavior.
