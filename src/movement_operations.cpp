@@ -1,0 +1,332 @@
+#include "c6/movement_operations.hpp"
+
+#include "c6/formation_commands.hpp"
+#include "c6/fortify.hpp"
+
+#include <algorithm>
+#include <stdexcept>
+
+namespace c6::skip_turn {
+
+// Linux XP2 RVA 0x2d9c430
+std::int32_t Parameters::GetModifiers() const {
+    return modifiers;
+}
+
+// Linux XP2 RVA 0x2da4960
+bool MoveTo::ChangeSelectionCycle(Manager&) {
+    return false;
+}
+
+} // namespace c6::skip_turn
+
+namespace c6::unit_operations {
+
+// Linux XP2 RVA 0x2705c50
+PlotCoord SingleLocation::AsLocation() const {
+    return target;
+}
+
+// Linux XP2 RVA 0x2d9c9c0
+void SingleLocation::SetAsLocation(Id x, Id y) {
+    target = {x, y};
+}
+
+} // namespace c6::unit_operations
+
+namespace c6::movement_operations {
+
+// Linux XP2 RVA 0x2d9cca0
+Hash Embark::GetOperationHash() {
+    return 0x1124b3d3;
+}
+
+// Linux XP2 RVA 0x2d9cc20
+Id Embark::GetOperationType(const ops::Context& context) {
+    return context.GetHandlerIDFromHash(GetOperationHash());
+}
+
+// Linux XP2 RVA 0x2d9cc50
+Embark::Embark() : MoveTo(GetOperationHash()) {}
+
+// Linux XP2 RVA 0x2d9cbb0
+std::unique_ptr<Embark> Embark::Create() {
+    return std::make_unique<Embark>();
+}
+
+// Linux XP2 RVA 0x2d9cb80
+bool Embark::Register(Registry& registry) {
+    return registry.Register(Create());
+}
+
+// Linux XP2 RVA 0x2d9cc80
+bool Embark::CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const {
+    return false;
+}
+
+// Linux XP2 RVA 0x2d9cc90
+void Embark::Start(ops::Manager&, const ops::Node&, ops::StartData& data) const {
+    data.action = true;
+}
+
+// Linux XP2 RVA 0x2d9cb30
+Hash Disembark::GetOperationHash() {
+    return 0x324e52e7;
+}
+
+// Linux XP2 RVA 0x2d9cab0
+Id Disembark::GetOperationType(const ops::Context& context) {
+    return context.GetHandlerIDFromHash(GetOperationHash());
+}
+
+// Linux XP2 RVA 0x2d9cae0
+Disembark::Disembark() : MoveTo(GetOperationHash()) {}
+
+// Linux XP2 RVA 0x2d9ca40
+std::unique_ptr<Disembark> Disembark::Create() {
+    return std::make_unique<Disembark>();
+}
+
+// Linux XP2 RVA 0x2d9ca10
+bool Disembark::Register(Registry& registry) {
+    return registry.Register(Create());
+}
+
+// Linux XP2 RVA 0x2d9cb10
+bool Disembark::CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const {
+    return false;
+}
+
+// Linux XP2 RVA 0x2d9cb20
+void Disembark::Start(ops::Manager&, const ops::Node&, ops::StartData& data) const {
+    data.action = true;
+}
+
+// Linux XP2 RVA 0x2c12c50
+bool IsImmobile(const ops::Manager& actor) {
+    return actor.unit.domain == 3 || actor.context.immobile;
+}
+
+namespace {
+
+// Adapt the operation map to the shared command-side SingleUnit reader.
+struct UnitTarget final : ops::Parameters {
+    formation_commands::SingleUnit unit;
+
+    bool Read(const unit_operations::Arguments& args) override {
+        unit_commands::Values values;
+        for (auto [key, value] : args) values.scalars.emplace(key, Id(value));
+        return unit.Read(values);
+    }
+};
+
+auto unit_id(const ops::Operation& order) {
+    if (!order.parameters) throw std::invalid_argument("Move To Unit requires target parameters");
+    return dynamic_cast<const UnitTarget&>(*order.parameters).unit.AsUnitID();
+}
+
+} // namespace
+
+// Linux XP2 RVA 0x2da5190
+Hash MoveToUnit::GetOperationHash() {
+    return 0x59047564;
+}
+
+// Linux XP2 RVA 0x2da4e80
+Id MoveToUnit::GetOperationType(const ops::Context& context) {
+    return context.GetHandlerIDFromHash(GetOperationHash());
+}
+
+// Linux XP2 RVA 0x2da4eb0
+MoveToUnit::MoveToUnit(const World& world) : BaseHandler(GetOperationHash()), world(world) {}
+
+// Linux XP2 RVA 0x2da4e40
+std::unique_ptr<MoveToUnit> MoveToUnit::Create(const World& world) {
+    return std::make_unique<MoveToUnit>(world);
+}
+
+// Linux XP2 RVA 0x2da4e10
+bool MoveToUnit::Register(Registry& registry, const World& world) {
+    return registry.Register(Create(world));
+}
+
+// Linux XP2 RVA 0x2da5100
+std::shared_ptr<ops::Parameters> MoveToUnit::MakeParameters() const {
+    return std::make_shared<UnitTarget>();
+}
+
+// Partial. XP2 queries immobility on the target before its null check. Guard stale IDs.
+// Linux XP2 RVA 0x2da5040
+bool MoveToUnit::CanStart(const ops::Manager&, const ops::Operation& order,
+                          std::optional<PlotCoord> plot, bool) const {
+    if (!order.parameters) return false;
+    const auto id = unit_id(order);
+    if (!id.IsValid()) return false;
+    const auto* target = world.find(id.owner, id.id);
+    return target && !IsImmobile(*target) && plot && target->operations.location != *plot;
+}
+
+// Linux XP2 RVA 0x2da4ee0
+bool MoveToUnit::Update(ops::Manager&, const ops::Node&, ops::ProcessingData&) const {
+    return false;
+}
+
+// Partial. The non-null branch sets done even at a different location.
+// The native null branch tries to read a location from the missing unit.
+// Linux XP2 RVA 0x2da4ef0
+bool MoveToUnit::CheckComplete(ops::Manager&, const ops::Node& node, ops::ProcessingData& data) const {
+    const auto id = unit_id(node);
+    if (!world.find(id.owner, id.id)) throw std::invalid_argument("Move To Unit target disappeared");
+    data.done = true;
+    return false;
+}
+
+// Linux XP2 RVA 0x2da4f60
+const Map::Plot* MoveToUnit::GetTargetPlot(const ops::Manager&, const ops::Node& node) const {
+    const auto id = unit_id(node);
+    const auto* target = world.find(id.owner, id.id);
+    if (!target || !target->context.has_plot) return nullptr;
+    if (!target->context.map) throw std::invalid_argument("Move To Unit needs a map");
+    return target->context.map->GetPlot(target->operations.location);
+}
+
+// Linux XP2 RVA 0x2da4fb0
+Id MoveToUnit::CalculateTimer(const ops::Manager& actor, const ops::Node& node, Id base, Id steps) const {
+    const auto* plot = GetTargetPlot(actor, node);
+    if (plot && actor.operations.location == plot->location) return Id(Hash(base) + steps);
+    return std::min(base, 2);
+}
+
+// Linux XP2 RVA 0x2da5030
+bool MoveToUnit::TimerComplete(ops::Manager& actor, const ops::Node&, ops::ProcessingData&) const {
+    return ops::MoveTo::ChangeSelectionCycle(actor);
+}
+
+// Linux XP2 RVA 0x2c28e30
+bool HasMovedIntoZOC(const ops::Manager& actor) {
+    return actor.formation && actor.formation->formation.HasMovedIntoZOC();
+}
+
+// Linux XP2 RVA 0x26af9f0
+bool AreSameFormationClass(const movement::Placement& placement, Id first, Id second) {
+    const auto lookup = [&](Id type) -> const movement::UnitDefinition* {
+        const auto row = placement.definitions.find(type);
+        return row == placement.definitions.end() ? nullptr : &row->second;
+    };
+    return movement::AreSameFormationClass(lookup(first), lookup(second));
+}
+
+// Linux XP2 RVA 0x2db7e80
+Hash SwapUnits::GetOperationHash() {
+    return 0x7fa205d1;
+}
+
+// Linux XP2 RVA 0x2db7740
+Id SwapUnits::GetOperationType(const ops::Context& context) {
+    return context.GetHandlerIDFromHash(GetOperationHash());
+}
+
+// Linux XP2 RVA 0x2db7770
+SwapUnits::SwapUnits(const World& world) : BaseHandler(GetOperationHash()), world(world) {}
+
+// Linux XP2 RVA 0x2db7700
+std::unique_ptr<SwapUnits> SwapUnits::Create(const World& world) {
+    return std::make_unique<SwapUnits>(world);
+}
+
+// Linux XP2 RVA 0x2db76d0
+bool SwapUnits::Register(Registry& registry, const World& world) {
+    return registry.Register(Create(world));
+}
+
+// Linux XP2 RVA 0x2db7b30
+std::shared_ptr<ops::Parameters> SwapUnits::MakeParameters() const {
+    return std::make_shared<unit_operations::SingleLocation>();
+}
+
+// Linux XP2 RVA 0x2db7a20
+ops::Request SwapUnits::MakeRequest(const Registry& registry, Id x, Id y, Id flags) {
+    const auto* handler = registry.GetHandlerFromHash(GetOperationHash());
+    if (!handler) return {};
+    ops::Request request{{handler->GetType()}};
+    request.parameters = handler->MakeParameters();
+    dynamic_cast<unit_operations::SingleLocation&>(*request.parameters).SetAsLocation(x, y);
+    request.parameters->modifiers = request.flags = flags;
+    return request;
+}
+
+// Linux XP2 RVA 0x2db7bc0
+ops::Manager* SwapUnits::GetSwapUnit(const ops::Manager* actor, PlotCoord dest) const {
+    if (!actor || !actor->unit.CanMove() || HasMovedIntoZOC(*actor)) return nullptr;
+    const auto origin = actor->operations.location;
+    if (!actor->context.map) throw std::invalid_argument("Swap Units requires a map");
+    const auto& map = *actor->context.map;
+    if (!map.GetPlot(dest) || Map::GetPlotDistance(origin, dest, map.GetGridWidth(),
+            map.GetGridHeight(), map.IsWrapX(), map.IsWrapY()) != 1) return nullptr;
+    if (actor->unit.HasMoved()) {
+        const ops::MoveExecution preview(*actor);
+        if (!preview.TestMoveTo(dest, 4)) return nullptr;
+    }
+    const auto* home = map.GetPlot(origin);
+    const auto& rules = world.placement(*actor);
+    const auto occupants = rules.occupants(dest, actor->unit.layer);
+    if (!home) return nullptr;
+    for (const auto* unit : occupants) {
+        if (!unit) continue;
+        auto* other = world.edit(*unit);
+        if (!other || other->context.owner != actor->context.owner ||
+            !AreSameFormationClass(rules, other->unit.type, actor->unit.type) ||
+            !other->unit.CanMove() || HasMovedIntoZOC(*other)) continue;
+        const auto remaining = other->unit.GetMovesRemaining();
+        const auto cost = rules.plot(home->location).GetMovementCost(world.city_cost);
+        if (remaining < Id(Hash(cost) << 8) && other->unit.HasMoved()) continue;
+        // Both mutable checks populate the respective formation caches.
+        if (ops::MoveExecution(*actor).TestMoveTo(dest, 4) &&
+            ops::MoveExecution(*other).TestMoveTo(origin, 4)) return other;
+    }
+    return nullptr;
+}
+
+namespace {
+
+PlotCoord destination(const ops::Operation& order) {
+    return order.parameters
+        ? dynamic_cast<const unit_operations::SingleLocation&>(*order.parameters).AsLocation()
+        : PlotCoord{-9999, -9999};
+}
+
+} // namespace
+
+// Linux XP2 RVA 0x2db77a0
+bool SwapUnits::CanStart(const ops::Manager& actor, const ops::Operation& order,
+                         std::optional<PlotCoord>, bool) const {
+    return GetSwapUnit(&actor, destination(order)) != nullptr;
+}
+
+// Linux XP2 RVA 0x2db7800
+void SwapUnits::Start(ops::Manager& actor, const ops::Node& node, ops::StartData& data) const {
+    data.remove = true;
+    const auto dest = destination(node);
+    auto* other = GetSwapUnit(&actor, dest);
+    if (!other) return;
+    const auto parameters = node.parameters;
+    std::vector<ops::Manager*> members;
+    (void)actor.formation->GetUnits(members);
+    for (auto* member : members) {
+        if (&member->unit == &actor.unit) continue;
+        member->Clear();
+        member->SetActivityType(ops::awake);
+    }
+    const auto origin = actor.operations.location;
+    // The second attempt runs even if the first failed. Read modifiers again
+    // after the first placement and queue callbacks, as in the native handler.
+    ops::MoveExecution(actor).MoveTo(dest, parameters->GetModifiers() | 4);
+    (void)other->formation->GetUnits(members);
+    for (auto* member : members) {
+        member->Clear();
+        member->SetActivityType(ops::awake);
+    }
+    ops::MoveExecution(*other).MoveTo(origin, parameters->GetModifiers());
+}
+
+} // namespace c6::movement_operations

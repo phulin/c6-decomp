@@ -3,6 +3,7 @@
 #include "c6/builder.hpp"
 #include "c6/found_religion.hpp"
 #include "c6/harvest.hpp"
+#include "c6/movement_operations.hpp"
 #include "c6/pillage.hpp"
 #include "c6/rest_repair.hpp"
 #include "c6/unit_pillage.hpp"
@@ -193,6 +194,12 @@ Id Registry::GetTimeToComplete(Id index, const ops::Manager& actor) const {
 void Registry::RegisterAvailable(const Worlds& worlds) {
     using namespace religious_units;
     ops::MoveTo::Register(*this);
+    if (worlds.movement) {
+        movement_operations::MoveToUnit::Register(*this, *worlds.movement);
+        movement_operations::SwapUnits::Register(*this, *worlds.movement);
+    }
+    movement_operations::Embark::Register(*this);
+    movement_operations::Disembark::Register(*this);
     if (worlds.cities) Register(std::make_unique<found_city::FoundCity>(*worlds.cities));
     if (worlds.founding) Register(std::make_unique<FoundReligion>(*worlds.founding));
     if (worlds.spread) {

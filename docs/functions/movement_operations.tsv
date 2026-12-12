@@ -1,0 +1,44 @@
+rva	implementation	test	status	limits
+0x26af9f0	c6::movement_operations::AreSameFormationClass	tests/movement_operations.cpp swap_candidates	implemented	Uses loaded unit definition indices.
+0x2705c50	c6::unit_operations::SingleLocation::AsLocation	tests/movement_operations.cpp registration	implemented	-
+0x2c12c50	c6::movement_operations::IsImmobile	tests/movement_operations.cpp move_to_unit	implemented	Uses live domain and supplied immobility flag.
+0x2c28e30	c6::movement_operations::HasMovedIntoZOC	tests/movement_operations.cpp swap_candidates	implemented	-
+0x2d9c430	c6::skip_turn::Parameters::GetModifiers	tests/movement_operations.cpp registration	implemented	-
+0x2d9c9c0	c6::unit_operations::SingleLocation::SetAsLocation	tests/movement_operations.cpp registration	implemented	-
+0x2d9ca10	c6::movement_operations::Disembark::Register	tests/movement_operations.cpp registration	implemented	-
+0x2d9ca40	c6::movement_operations::Disembark::Create	tests/movement_operations.cpp registration	implemented	-
+0x2d9cab0	c6::movement_operations::Disembark::GetOperationType	tests/movement_operations.cpp registration	implemented	-
+0x2d9cae0	c6::movement_operations::Disembark::Disembark	tests/movement_operations.cpp registration	implemented	-
+0x2d9cb10	c6::movement_operations::Disembark::CanStart	tests/movement_operations.cpp shore	implemented	-
+0x2d9cb20	c6::movement_operations::Disembark::Start	tests/movement_operations.cpp shore	implemented	-
+0x2d9cb30	c6::movement_operations::Disembark::GetOperationHash	tests/movement_operations.cpp registration	implemented	-
+0x2d9cb80	c6::movement_operations::Embark::Register	tests/movement_operations.cpp registration	implemented	-
+0x2d9cbb0	c6::movement_operations::Embark::Create	tests/movement_operations.cpp registration	implemented	-
+0x2d9cc20	c6::movement_operations::Embark::GetOperationType	tests/movement_operations.cpp registration	implemented	-
+0x2d9cc50	c6::movement_operations::Embark::Embark	tests/movement_operations.cpp registration	implemented	-
+0x2d9cc80	c6::movement_operations::Embark::CanStart	tests/movement_operations.cpp shore	implemented	-
+0x2d9cc90	c6::movement_operations::Embark::Start	tests/movement_operations.cpp shore	implemented	-
+0x2d9cca0	c6::movement_operations::Embark::GetOperationHash	tests/movement_operations.cpp registration	implemented	-
+0x2da4960	c6::skip_turn::MoveTo::ChangeSelectionCycle	tests/movement_operations.cpp move_to_unit	implemented	-
+0x2da4e10	c6::movement_operations::MoveToUnit::Register	tests/movement_operations.cpp registration	implemented	-
+0x2da4e40	c6::movement_operations::MoveToUnit::Create	tests/movement_operations.cpp registration	implemented	-
+0x2da4e80	c6::movement_operations::MoveToUnit::GetOperationType	tests/movement_operations.cpp registration	implemented	-
+0x2da4eb0	c6::movement_operations::MoveToUnit::MoveToUnit	tests/movement_operations.cpp registration	implemented	-
+0x2da4ee0	c6::movement_operations::MoveToUnit::Update	tests/movement_operations.cpp move_to_unit	implemented	-
+0x2da4ef0	c6::movement_operations::MoveToUnit::CheckComplete	tests/movement_operations.cpp move_to_unit	partial	Live target sets done even at distance. Missing target throws at native null dereference.
+0x2da4f60	c6::movement_operations::MoveToUnit::GetTargetPlot	tests/movement_operations.cpp move_to_unit	implemented	Requires current target lookup and map.
+0x2da4fb0	c6::movement_operations::MoveToUnit::CalculateTimer	tests/movement_operations.cpp move_to_unit	implemented	-
+0x2da5030	c6::movement_operations::MoveToUnit::TimerComplete	tests/movement_operations.cpp move_to_unit	implemented	-
+0x2da5040	c6::movement_operations::MoveToUnit::CanStart	tests/movement_operations.cpp move_to_unit	partial	A missing target or plot rejects the request before a native unsafe dereference.
+0x2da5100	c6::movement_operations::MoveToUnit::MakeParameters	tests/movement_operations.cpp move_to_unit	implemented	Uses the shared SingleUnit reader through a scalar argument adapter.
+0x2da5190	c6::movement_operations::MoveToUnit::GetOperationHash	tests/movement_operations.cpp registration	implemented	-
+0x2db76d0	c6::movement_operations::SwapUnits::Register	tests/movement_operations.cpp registration	implemented	-
+0x2db7700	c6::movement_operations::SwapUnits::Create	tests/movement_operations.cpp registration	implemented	-
+0x2db7740	c6::movement_operations::SwapUnits::GetOperationType	tests/movement_operations.cpp registration	implemented	-
+0x2db7770	c6::movement_operations::SwapUnits::SwapUnits	tests/movement_operations.cpp registration	implemented	-
+0x2db77a0	c6::movement_operations::SwapUnits::CanStart	tests/movement_operations.cpp swap_execution	implemented	-
+0x2db7800	c6::movement_operations::SwapUnits::Start	tests/movement_operations.cpp swap_failures	implemented	Uses existing formation movement and its placement limits. No rollback.
+0x2db7a20	c6::movement_operations::SwapUnits::MakeRequest	tests/movement_operations.cpp registration	implemented	-
+0x2db7b30	c6::movement_operations::SwapUnits::MakeParameters	tests/movement_operations.cpp registration	implemented	-
+0x2db7bc0	c6::movement_operations::SwapUnits::GetSwapUnit	tests/movement_operations.cpp swap_candidates	implemented	Ordered layered occupancy, plot data and definitions supplied by the live placement world.
+0x2db7e80	c6::movement_operations::SwapUnits::GetOperationHash	tests/movement_operations.cpp registration	implemented	-

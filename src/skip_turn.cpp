@@ -343,7 +343,7 @@ std::size_t FormationState::GetUnits(std::vector<Manager*>& out) const {
 
 namespace {
 
-MoveServices& require_services(Manager& actor) {
+MoveServices& require_services(const Manager& actor) {
     if (!actor.moves || !actor.context.map || !actor.formation || !actor.cache ||
         !actor.unit.formation) {
         throw std::invalid_argument("Move To requires live formation, cache, map and movement services");
@@ -382,7 +382,7 @@ void MoveServices::BindPlacement(const movement::Placement& rules) {
     };
 }
 
-MoveExecution::MoveExecution(Manager& actor)
+MoveExecution::MoveExecution(const Manager& actor)
     : world(require_services(actor)), group(*actor.formation), cache(*actor.cache),
       context(actor.context), id(*actor.unit.formation) {}
 

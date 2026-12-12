@@ -2,6 +2,7 @@
 
 #include "c6/skip_turn.hpp"
 
+namespace c6::movement_operations { struct World; }
 namespace c6::found_city { struct World; }
 namespace c6::builder { struct World; }
 namespace c6::harvest { struct World; }
@@ -54,6 +55,8 @@ struct Disabled {
 };
 
 struct SingleLocation final : ops::Parameters {
+    [[nodiscard]] PlotCoord AsLocation() const;
+    void SetAsLocation(Id x, Id y);
     bool Read(const Arguments&) override;
     static bool Read(const Arguments&, Hash key_x, Hash key_y, PlotCoord&);
 };
@@ -91,6 +94,7 @@ struct Worlds {
     harvest::World* harvest = nullptr;
     const rest_repair::Rules* rest = nullptr;
     unit_pillage::World* pillage = nullptr;
+    const movement_operations::World* movement = nullptr;
 };
 
 // Shared portion of Unit::Operations::Manager. The existing per-unit Manager

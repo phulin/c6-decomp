@@ -63,6 +63,7 @@ struct Parameters {
     std::int32_t modifiers = 0;
     std::int32_t improvement = -1;
 
+    [[nodiscard]] std::int32_t GetModifiers() const;
     virtual ~Parameters() = default;
     virtual bool Read(const unit_operations::Arguments&) = 0;
 };
@@ -250,6 +251,11 @@ struct SkipTurn : BaseHandler {
 };
 
 struct MoveTo : BaseHandler {
+protected:
+    // The shore operation subclasses replace the native Move To hash.
+    explicit MoveTo(std::uint32_t derived_hash) : BaseHandler(derived_hash) {}
+public:
+    static bool ChangeSelectionCycle(Manager&);
     // Linux XP2 RVA 0x2da42e0
     MoveTo() : BaseHandler(GetOperationHash()) {}
     static std::unique_ptr<MoveTo> Create();
@@ -411,7 +417,7 @@ struct MoveServices {
 };
 
 struct MoveExecution {
-    explicit MoveExecution(Manager&);
+    explicit MoveExecution(const Manager&);
     [[nodiscard]] SearchResult GeneratePathTo(PlotCoord, std::uint32_t flags, bool reuse) const;
     [[nodiscard]] static std::int32_t GetPathTurns(const movement::PathNode*);
     bool GeneratePath(PathCache* output, PlotCoord, std::uint32_t flags, bool reuse,

@@ -1,0 +1,75 @@
+#pragma once
+
+#include "c6/unit_operations.hpp"
+
+namespace c6::movement_operations {
+
+using unit_operations::Hash;
+using unit_operations::Id;
+using unit_operations::Registry;
+namespace ops = skip_turn;
+
+// Borrowed unit manager and placement lookups. The ordered occupant list comes
+// from the actor's Placement. Resolve each live unit to its operation manager.
+struct World {
+    std::function<ops::Manager*(Id, movement::Id)> find;
+    std::function<const movement::Placement&(const ops::Manager&)> placement;
+    std::function<ops::Manager*(const movement::Unit&)> edit;
+    Id city_cost;
+};
+
+[[nodiscard]] bool HasMovedIntoZOC(const ops::Manager&);
+[[nodiscard]] bool IsImmobile(const ops::Manager&);
+[[nodiscard]] bool AreSameFormationClass(const movement::Placement&, Id, Id);
+
+struct Embark final : ops::MoveTo {
+    Embark();
+    static Hash GetOperationHash();
+    static Id GetOperationType(const ops::Context&);
+    static std::unique_ptr<Embark> Create();
+    static bool Register(Registry&);
+    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
+    void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
+};
+
+struct Disembark final : ops::MoveTo {
+    Disembark();
+    static Hash GetOperationHash();
+    static Id GetOperationType(const ops::Context&);
+    static std::unique_ptr<Disembark> Create();
+    static bool Register(Registry&);
+    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
+    void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
+};
+
+struct MoveToUnit final : ops::BaseHandler {
+    const World& world;
+    explicit MoveToUnit(const World&);
+    static Hash GetOperationHash();
+    static Id GetOperationType(const ops::Context&);
+    static std::unique_ptr<MoveToUnit> Create(const World&);
+    static bool Register(Registry&, const World&);
+    std::shared_ptr<ops::Parameters> MakeParameters() const override;
+    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
+    bool Update(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
+    bool CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
+    const Map::Plot* GetTargetPlot(const ops::Manager&, const ops::Node&) const override;
+    Id CalculateTimer(const ops::Manager&, const ops::Node&, Id base, Id steps) const override;
+    bool TimerComplete(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
+};
+
+struct SwapUnits final : ops::BaseHandler {
+    const World& world;
+    explicit SwapUnits(const World&);
+    static Hash GetOperationHash();
+    static Id GetOperationType(const ops::Context&);
+    static std::unique_ptr<SwapUnits> Create(const World&);
+    static bool Register(Registry&, const World&);
+    static ops::Request MakeRequest(const Registry&, Id x, Id y, Id flags);
+    std::shared_ptr<ops::Parameters> MakeParameters() const override;
+    [[nodiscard]] ops::Manager* GetSwapUnit(const ops::Manager*, PlotCoord) const;
+    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
+    void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
+};
+
+} // namespace c6::movement_operations

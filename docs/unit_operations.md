@@ -14,8 +14,9 @@ its queue and retains shared parameter objects across request copies.
    does nothing. Resize appends null slots and preserves existing entries.
    Use `Uninitialize` for ordered destruction followed by clearing both tables.
 3. Call `RegisterAvailable` with the borrowed gameplay worlds. Move To,
-   Skip Turn and Sleep need no additional worlds. Other implemented choices
-   include [Fortify, Rest Repair, Heal and Alert](rest_repair.md),
+   [Embark and Disembark](movement_operations.md), Skip Turn and Sleep need
+   no additional worlds. Bind `movement` for Move To Unit and Swap Units.
+   Other implemented choices include [Fortify, Rest Repair, Heal and Alert](rest_repair.md),
    [Found City](found_city.md), [Found Religion](found_religion.md),
    [Spread Religion and Remove Heresy](religious_units.md),
    [Build Improvement](builder.md), [Harvest Resource and Remove Feature](harvest.md)
