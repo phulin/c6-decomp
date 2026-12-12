@@ -1,0 +1,40 @@
+rva	implementation	test	status	limits
+0x2002a80	c6::religion::CityReligion::GetMajorityReligion	tests/religion.cpp lookup_and_state	implemented	Cached majority
+0x2428640	c6::religion::CityReligion::SetReligionIgnorePressure	tests/religion.cpp incoming_and_forecast	implemented	Stores flag directly
+0x2428660	c6::religion::CityReligion::ChangePressureModifier	tests/religion.cpp outgoing_pressure	implemented	Signed additive percentage
+0x28c2c70	c6::religion::CityReligion::Initialize	tests/religion.cpp lookup_and_state	implemented	Borrowed city view
+0x28c2d50	c6::religion::CityReligion::DoConquest	tests/religion.cpp majority_and_conquest	implemented	Caller supplies new parent and previous majority
+0x28c2da0	c6::religion::CityReligion::RecomputeFollowers	tests/religion.cpp allocation, change_effects	implemented	Synchronous envoy, signal, reporting and diplomacy consumers supplied
+0x28c32f0	c6::religion::CityReligion::ComputeReligiousMajority	tests/religion.cpp majority_and_conquest	implemented	Supplied suzerain and adoption effect
+0x28c3440	c6::religion::CityReligion::HasHolySite	tests/religion.cpp outgoing_pressure	implemented	Supplied district and building definition order and presence
+0x28c3530	c6::religion::CityReligion::GetNumFollowers	tests/religion.cpp lookup_and_state, majority_and_conquest, change_effects	implemented	First matching row
+0x28c3590	c6::religion::CityReligion::DoPopulationChange	tests/religion.cpp granary_and_population	implemented	Caller updates population and citizens first
+0x28c3620	c6::religion::CityReligion::AddReligiousPressure	tests/religion.cpp change_effects	implemented	Reason 8 floating text excluded from simulation
+0x28c37f0	c6::religion::CityReligion::DoReligionFounded	tests/religion.cpp change_pressure	implemented	Pressure update only, caller manages game religion records
+0x28c38a0	c6::religion::CityReligion::RemoveOtherReligions	tests/religion.cpp change_pressure	implemented	Unused player argument omitted, no recomputation
+0x28c38d0	c6::religion::CityReligion::PressureNeededForMajority	tests/religion.cpp change_pressure	implemented	Q8 result with staged rounding
+0x28c3a40	c6::religion::CityReligion::GetPressureFromCity	tests/religion.cpp outgoing_pressure	implemented	Supplied rules, project modifier and owner effects
+0x28c3d20	c6::religion::CityReligion::GetTotalPressureOnCity	tests/religion.cpp incoming_and_forecast	implemented	Ordered cities of ever-alive players supplied
+0x28c4200	c6::religion::CityReligion::HasBeenInitiated	tests/religion.cpp lookup_and_state, majority_and_conquest	implemented	First matching row
+0x28c42b0	c6::religion::CityReligion::SetInitiated	tests/religion.cpp lookup_and_state	implemented	Absent row unchanged
+0x28c4360	c6::religion::CityReligion::CanConvert	tests/religion.cpp majority_and_conquest	implemented	Supplied suzerain and adoption effect
+0x28c43e0	c6::religion::CityReligion::AddOneFollower	tests/religion.cpp force_followers	implemented	Zero Q8 divisor raises domain error
+0x28c4620	c6::religion::CityReligion::SetAllCityToReligion	tests/religion.cpp force_followers	implemented	Caller supplies pressure parameter
+0x28c46d0	c6::religion::CityReligion::AddReligiousPressureToList	tests/religion.cpp change_pressure	implemented	Signed Q8 pressure
+0x28c4770	c6::religion::CityReligion::RemoveOtherReligionsFromList	tests/religion.cpp change_pressure	implemented	Percentage removal exempts unaffiliated rows
+0x28c48a0	c6::religion::CityReligion::RemovePressureOneReligion	tests/religion.cpp change_pressure	implemented	Positive rows retained
+0x28c4a20	c6::religion::CityReligion::SimulateSpreadReligion	tests/religion.cpp change_pressure	implemented	Local copy, no signal dispatch
+0x28c4b20	c6::religion::CityReligion::RecomputeFollowersForList	tests/religion.cpp allocation	implemented	Unused native arguments omitted, zero Q8 divisor raises domain error
+0x28c4d70	c6::religion::CityReligion::OnPlayerGaveInfluenceToken	tests/religion.cpp majority_and_conquest	implemented	Caller supplies updated suzerain, unused native arguments omitted
+0x28c4e10	c6::religion::CityReligion::SetMajorityReligion	tests/religion.cpp lookup_and_state	implemented	Preserves previous nonempty majority
+0x28c4e30	c6::religion::CityReligion::SetNextReligionDirty	tests/religion.cpp incoming_and_forecast	implemented	Invalidates both cached fields
+0x28c4e40	c6::religion::CityReligion::RecomputeNextReligion	tests/religion.cpp granary_and_population, incoming_and_forecast	implemented	Supplied religion and city lists
+0x2a16d90	c6::religion::GameReligion::GetReligion	tests/religion.cpp lookup_and_state	implemented	First matching row in the supplied game religions
+0x2a16e00	c6::religion::GameReligion::GetReligionCreatedByPlayer	tests/religion.cpp lookup_and_state	implemented	First matching founder in the supplied game religions
+0x2a173f0	c6::religion::GameReligion::MarkNearbyCitiesDirty	tests/religion.cpp incoming_and_forecast	implemented	Ordered cities of alive players supplied
+0x2b5ee20	c6::religion::PlayerReligion::GetReligionTypeCreated	tests/religion.cpp lookup_and_state	implemented	Includes type zero
+0x2b60910	c6::religion::PlayerReligion::GetAdjacentCityReligiousPressure	tests/religion.cpp incoming_and_forecast	implemented	Supplied founder alliance and trade manager queries
+0x2b60fc0	c6::religion::PlayerReligion::HasCreatedReligion	tests/religion.cpp lookup_and_state	implemented	Requires a positive founded type
+0x2b61690	c6::religion::PlayerReligion::GetSpreadModifier	tests/religion.cpp outgoing_pressure	implemented	Supplied technology possession
+0x2b625c0	c6::religion::CityReligion::IsReligionIgnorePressure	tests/religion.cpp incoming_and_forecast	implemented	Reads city flag
+0x2be3af0	c6::religion::Rules::AdjustForGameSpeedInverted	tests/religion.cpp outgoing_pressure	implemented	Supplied game speed cost percentage

@@ -27,6 +27,7 @@ macro_rules! cpp_checks {
 }
 
 cpp_checks!(calendar, random, geometry, growth, combat, game);
+cpp_checks!(religion);
 cpp_checks!(fortify);
 cpp_checks!(stockpile);
 cpp_checks!(influence);
