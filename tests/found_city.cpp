@@ -1,5 +1,6 @@
 #include "c6/found_city.hpp"
 #include "c6/unit_lifetime.hpp"
+#include "c6/purchase.hpp"
 
 #include <algorithm>
 #include <iostream>
@@ -411,6 +412,17 @@ void test_placement() {
     check(!w.Create(0, {}, center, false) && player.cities.size() == size &&
           player.peak == size + 1 && f.tile(center).purchased == c->key, "failed placement");
 
+    Fixture replaced;
+    auto& territory = replaced.w;
+    auto* previous = territory.Create(0, {});
+    territory.SetPurchasedByCity(center, 0, previous->key.id);
+    territory.SetWorkingCity(center, 0, previous->key.id);
+    territory.center_district = -1;
+    check(!territory.Create(0, {}, center, false) && replaced.tile(center).purchased == previous->key &&
+          replaced.tile(center).yield_effect == 1 && territory.yield_effects.size() == 1 &&
+          territory.yield_effects.front().id == 1 && territory.yield_effects.front().city == previous->key,
+          "failed center placement restores prior yield reference");
+
     Fixture failure;
     failure.w.center_district = -1;
     auto manager = failure.manager();
@@ -467,6 +479,306 @@ void test_territory() {
           "most tokens less acquired surplus, singleton draws");
 }
 
+constexpr PlotCoord target{19, 13};
+constexpr std::uint32_t target_index = 591;
+
+struct PlotFixture : Fixture {
+    Record& founded;
+    religion::FaithInputs inputs{faith};
+    CityPurchase purchase;
+    CityCommandManager commands{processor, &purchase};
+    PurchaseRequest request;
+
+    Record& create_capital() {
+        check(manager().Execute(ops::Request{{command}}) == ops::Result::started, "found purchase city");
+        return w.players.at(0).cities.at(first);
+    }
+
+    PlotFixture() : founded(create_capital()),
+        purchase{founded.queue, first, roster().treasury, roster().religion, inputs, *this} {
+        processor.phase = 0;
+        processor.phases[0].segment->strategic = true;
+        processor.players[0].active = true;
+        purchase.territory = &w;
+        purchase.plot_purchase_enabled = true;
+        techs.definitions.resize(4);
+        culture.definitions.resize(5);
+        techs.nodes = {{0}, {1}, {2}, {3}};
+        culture.nodes = {{0}, {1}, {2}, {3}, {4}};
+        techs.iteration = {0, 1, 2, 3};
+        culture.iteration = {0, 1, 2, 3, 4};
+        roster().techs.acquired.resize(4);
+        roster().culture.acquired.resize(5);
+        check(commands.MakePlot(target, request), "make purchase request");
+    }
+};
+
+void test_ownership() {
+    Fixture f;
+    auto& w = f.w;
+    const auto* plot = f.map.GetPlot(center);
+    auto& tile = f.tile(center);
+    auto& first_city = *w.Create(0, {});
+    auto& second_city = *w.Create(0, {});
+    auto& foreign = *w.Create(1, {});
+    std::vector<Id> sight;
+    std::string events;
+    w.visibility = [&](Id player, Id index, Id delta) {
+        check(player == tile.owner, "visibility changes while player owns plot");
+        sight.push_back(index * delta);
+    };
+    w.owner_report = [&](PlotCoord location, Id before) {
+        check(location == center && (before == -1 || before == 0 || before == 1), "owner report");
+        events += 'R';
+    };
+    w.owner_signal = [&](PlotCoord location, auto current, auto before) {
+        check(location == center && current == tile.purchased && current != before, "new and previous owner");
+        events += 'S';
+    };
+    w.yield_added = [&](const auto& effect) {
+        check(w.yield_effects.back().id == effect.id && effect.plot == 502, "yield appended before add signal");
+        events += '+';
+    };
+    w.yield_destroyed = [&](const auto& effect) {
+        check(std::ranges::count(w.yield_effects, effect.id, &PlotYieldEffect::id) == 0,
+              "yield erased before destruction");
+        events += '-';
+    };
+    w.SetPurchasedByCity(init::invalid, 0, first);
+    w.SetWorkingCity(init::invalid, 0, first);
+    check(!tile.working && events.empty(), "missing plot ignores city setters");
+    w.SetPurchasedByCity(center, 0, first);
+    w.SetWorkingCity(center, 0, first);
+    check(tile.purchased == first_city.key && tile.working == first_city.key && events == "RS+" &&
+          tile.yield_effect == 1 && tile.valid_domains == 22 &&
+          sight == std::vector<Id>{502, 547, 503, 459, 458, 501, 546}, "owner and ordered visibility gain");
+    sight.clear();
+    w.SetOwner(*plot, 0, first);
+    check(events == "RS+" && sight.empty(), "unchanged owner and city");
+    w.SetPurchasedByCity(center, 0, next);
+    check(events == "RS+RS+-" && sight.empty() && tile.purchased == second_city.key &&
+          tile.working == first_city.key && tile.yield_effect == 2 && w.yield_effects.size() == 1,
+          "same owner changes city and replaces yield before changing worker city");
+    tile.SetWorkingCity(1, next);
+    check(tile.working == second_city.key, "only the working ID changes");
+    w.SetOwner(*plot, 1, first);
+    check(tile.purchased == foreign.key && tile.working == WorkerCityID{1, next} &&
+          sight == std::vector<Id>{-502, -547, -503, -459, -458, -501, -546,
+                                     502, 547, 503, 459, 458, 501, 546}, "transfer removes then adds sight");
+    const Hash id = w.AddPlotYields(*plot, foreign, 3);
+    check(id == 3 && w.yield_effects.back().city == foreign.key &&
+          w.yield_effects.back().improvement == 3, "ordered effect parameters");
+    w.RemovePlotYields(4);
+    w.RemovePlotYields(id);
+    check(events == "RS+RS+-RS+-" && w.yield_effects.size() == 1, "remove only matching object");
+    w.SetOwner(*plot, -1, init::none);
+    check(!tile.purchased && !tile.working && !tile.valid_domains && !tile.yield_effect &&
+          events == "RS+RS+-RS+-RS", "clear ownership and city attributes");
+}
+
+void test_plot_domains() {
+    Fixture f;
+    auto& w = f.w;
+    auto& tile = f.tile(center);
+    const auto& plot = *f.map.GetPlot(center);
+    tile.SetDomainValid(0x8001, true);
+    tile.SetDomainValid(1, false);
+    check(tile.valid_domains == -32768, "16-bit domain mask");
+    w.SetValidDomains(plot);
+    check(tile.valid_domains == 22 && w.IsValidForDomain(plot, 1) && w.IsValidForDomain(plot, 2) &&
+          w.IsValidForDomain(plot, 4) && !w.IsValidForDomain(plot, 3) && !w.IsValidForDomain(plot, 5),
+          "ordinary land domain reset");
+    auto& water = f.tile({19, 11});
+    water.water = true;
+    water.landmass = 2;
+    check(w.IsCoastalLand(plot, 0) && !w.IsCoastalLand(plot, 1), "positive minimum needs landmass");
+    w.landmass_sizes[2] = 9;
+    check(!w.IsCoastalLand(plot, -1) && w.IsCoastalLand(plot, 9) && !w.IsValidForDomain(plot, 0),
+          "stock minimum ten, ordinary coast cannot accept ships");
+    tile.city = true;
+    w.SetValidDomains(plot);
+    check(tile.valid_domains == 23, "coastal city");
+    water.impassable = true;
+    check(!w.IsCoastalLand(plot, 0) && !w.IsValidForDomain(plot, 0), "impassable water excluded");
+    tile.water = true;
+    w.SetValidDomains(plot);
+    check(!w.IsCoastalLand(plot, 0) && tile.valid_domains == 19, "water domains");
+}
+
+void test_city_hexspace() {
+    Fixture f;
+    Record city{{0, first}, f.roster().religion};
+    using Hex = CityHexspace;
+    check(Hex::ComputePlotsFromRadius(-1) == 0 && Hex::ComputePlotsFromRadius(0) == 1 &&
+          Hex::ComputePlotsFromRadius(2) == 19 && Hex::ComputePlotsFromRadius(4) == 61 &&
+          Hex::GetNumPlots() == 37, "city ring sizes");
+    check(!Hex::GetPlotFromCityIndex(f.map, city, 0) &&
+          !Hex::GetPlotFromCenterLocation(f.map, center, -1) &&
+          !Hex::GetPlotFromCenterLocation(f.map, center, 37), "invalid city or index");
+    city.identity.location = center;
+    check(Hex::GetPlotFromCityIndex(f.map, city, 0) == f.map.GetPlot(center) &&
+          Hex::GetPlotFromCityIndex(f.map, city, 7) == f.map.GetPlot(target) &&
+          Hex::GetPlotFromCityIndex(f.map, city, 36) == f.map.GetPlot(635), "center and ring positions");
+    check(!Hex::GetPlotFromCenterLocation(f.map, {0, 0}, 4) &&
+          Hex::GetPlotFromCenterLocation(f.map, {0, 0}, 5) == f.map.GetPlot(43),
+          "clipped ring retains indices and wraps horizontally");
+}
+
+void test_plot_quotes() {
+    PlotFixture f;
+    auto& p = f.purchase;
+    check(p.GetPlotPurchaseCost(init::invalid) == -1 && p.GetPlotPurchaseCost({18, 26}) == -1 &&
+          p.GetPlotPurchaseCost(center, true) == -1 && p.GetPlotPurchaseCost({22, 11}, true) == -1,
+          "invalid, owned and distant tiles");
+    check(p.GetPlotPurchaseCost({21, 11}) == -1 && p.GetPlotPurchaseCost({21, 11}, true) == 75,
+          "bypass relaxes only owner adjacency");
+    f.roster().techs.acquired[0] = true;
+    f.roster().culture.acquired[0] = true;
+    check(p.GetPlotPurchaseCost(target) == 100, "25 percent technology outruns 20 percent civics");
+    f.roster().culture.acquired[1] = true;
+    check(p.GetPlotPurchaseCost(target) == 130, "40 percent civics outruns technology");
+    f.grants.economic = Economic{67};
+    check(p.GetPlotPurchaseCost(target) == 85, "speed applied before divisor");
+    p.terrain_modifiers.resize(2);
+    p.ChangePlotCostModifier(-21);
+    p.ChangePlotCostTerrainModifier(1, 33);
+    check(p.GetPlotCostModifier() == -21 && p.GetPlotCostTerrainModifier(0) == 0 &&
+          p.GetPlotCostTerrainModifier(1) == 33 && p.GetPlotPurchaseCost(target) == 67,
+          "city percentage follows rounding, unknown terrain skips modifier");
+    f.tile(target).terrain = 1;
+    check(p.GetPlotPurchaseCost(target) == 89, "terrain percentage applied to truncated city quote");
+    p.ChangePlotCostModifier(-79);
+    std::vector<Hash> result{999};
+    check(p.GetPlotPurchaseCost(target) == 0 && !p.CanPurchasePlots(&result) &&
+          result == std::vector<Hash>{999}, "no positive quotes leaves result untouched");
+    p.ChangePlotCostModifier(-10);
+    check(p.GetPlotPurchaseCost(target) == -10 && !p.CanPurchasePlots(), "no minimum price");
+    p.ChangePlotCostModifier(110);
+    f.founded.identity.location = {0, 11};
+    f.tile({43, 11}).owner = 0;
+    check(p.GetPlotPurchaseCost({42, 11}) == 85, "seam adjacency and wrapped pricing distance");
+    p.territory = nullptr;
+    check(!p.CanPurchasePlots() && !p.treasury.CanAffordPlot(first, target, p), "no parent city");
+}
+
+void test_plot_admission() {
+    PlotFixture f;
+    auto& p = f.purchase;
+    std::vector<Hash> result{999};
+    p.plot_purchase_enabled = false;
+    check(p.CanPurchasePlots() && !p.CanStart(f.request, true, &result) && result.front() == 999,
+          "capability checked in command even in preview");
+    p.plot_purchase_enabled = true;
+    f.config.slots[0].level = init::none;
+    check(!p.CanPurchasePlots(&result) && !f.commands.CanStart(f.request), "missing level");
+    f.config.slots[0].level = init::major;
+    f.w.annex_with_gold.clear();
+    check(!p.CanPurchasePlots(&result) && result.front() == 999, "level cannot annex with gold");
+    f.w.annex_with_gold.insert(init::major);
+    check(p.CanPurchasePlots(&result) && result == std::vector<Hash>{
+        591, 548, 504, 460, 415, 414, 413, 457, 500, 545, 589, 590}, "city index order");
+    auto& neighbor = f.w.plots.at(547);
+    bool found = false;
+    neighbor.purchased = WorkerCityID{1, first};
+    p.CheckOwningCity(f.map.GetPlot(547), found);
+    check(!found, "component owner mismatch");
+    neighbor.purchased = WorkerCityID{0, next};
+    p.CheckOwningCity(f.map.GetPlot(547), found);
+    check(!found && p.GetPlotPurchaseCost(target) == 50 &&
+          std::ranges::count(p.GetPurchasablePlots(), target_index) == 0,
+          "owner adjacency permits quote while list requires matching city");
+    neighbor.purchased = f.founded.key;
+    p.CheckOwningCity(f.map.GetPlot(547), found);
+    p.CheckOwningCity(nullptr, found);
+    p.CheckOwningCity(f.map.GetPlot(target), found);
+    check(found, "ring match retained");
+    f.request.SetPlot(init::invalid);
+    int completions = 0;
+    p.base_start = [&] { ++completions; };
+    p.treasury.SetGoldBalance(50 * 256 - 1);
+    check(p.CanStart(f.request) && !p.StartXP1(f.request) && completions == 1, "invalid location reaches base");
+    f.request.SetPlot(target);
+    check(!p.treasury.CanAffordPlot(next, target, p) && !p.treasury.CanAffordPlot(first, target, p) &&
+          p.CanStart(f.request) && !p.Start(f.request) && completions == 2 &&
+          p.treasury.GetGoldBalance() == 50 * 256 - 1 && f.tile(target).owner == -1 &&
+          f.founded.turn.culture.plots_acquired == 6 && f.gameplay.calls == 601, "one Q8 short");
+    p.treasury.ChangeGoldBalance(1);
+    check(p.treasury.CanAffordPlot(first, target, p) && !p.treasury.CanAffordPlot(next, target, p),
+          "exact balance and city lookup");
+    p.plot_purchase_enabled = false;
+    check(!p.CanStart(f.request) && p.StartXP1(f.request) && completions == 3 &&
+          !p.treasury.GetGoldBalance(), "direct execution trusts command capability");
+    check(!p.Start(f.request) && completions == 4 && f.founded.turn.culture.plots_acquired == 7,
+          "owned plot cannot be purchased twice");
+}
+
+void test_recorded_plot_purchase() {
+    // Archived native-small-city-plot-purchase-2, case 63283. The worker
+    // yields, cached next plot and callback observations are synthetic.
+    PlotFixture f;
+    auto& p = f.purchase;
+    auto& treasury = p.treasury;
+    auto& city = f.founded;
+    const auto& tile = f.tile(target);
+    auto& border = city.turn.culture;
+    std::vector<Hash> list;
+    treasury.SetGoldBalance(2560);
+    treasury.SetGoldBalance(0);
+    check(f.request.plot == target && !f.request.parameters && tile.owner == -1 &&
+          p.GetPlotPurchaseCost(target) == 50 && f.commands.CanStart(f.request, false, &list) &&
+          list.size() == 12 && list.front() == target_index &&
+          !treasury.CanAffordPlot(first, target, p), "zero-gold probe without execution");
+    treasury.SetGoldBalance(256000);
+    check(f.commands.CanStart(f.request) && treasury.CanAffordPlot(first, target, p) &&
+          f.commands.CanStart(f.request), "funded and selected");
+    border.next_plot = 591;
+    border.stored_q8 = 712;
+    std::string events;
+    treasury.gold_report = [&](Id player) {
+        check(!player && treasury.GetGoldBalance() == 243200 && tile.owner == -1, "debit before ownership");
+        events += 'G';
+    };
+    treasury.gold_signal = [&](Id player, Id amount) {
+        check(!player && amount == 950 && tile.owner == -1, "gold signal before annexation");
+        events += 'S';
+    };
+    const auto workers = f.w.workers;
+    city.citizens.plots.resize(8);
+    f.w.workers = [&](Record& record) {
+        auto inputs = workers(record);
+        auto& plots = f.plots.at(first);
+        plots.push_back(WorkerPlot{target, true, tile.working == record.key});
+        inputs.plots = plots;
+        inputs.get_yield = [](Id index, Id, Id) { return index == 7 ? 8 : 1; };
+        return inputs;
+    };
+    f.w.dispatch = [&](Step step, Record* record, StartingUnit*, Id index) {
+        check(record == &city && index == 591 && tile.purchased == city.key && tile.working == city.key,
+              "new ownership visible during annexation");
+        if (step == Step::activate_improvement) events += 'I';
+        if (step == Step::annexed) {
+            check(border.next_plot == -1 && border.plots_acquired == 7 &&
+                  city.citizens.GetPlotIndexWorkers(7) == 1, "border and workers updated before report");
+            events += 'A';
+        }
+    };
+    p.plot_report = [&](PlotCoord location) { check(location == target, "report location"); events += 'R'; };
+    p.plot_signal = [&](const Map::Plot& plot) { check(plot.index == 591, "signal tile"); events += 'P'; };
+    p.base_start = [&] { events += 'B'; };
+    check(f.commands.Start(f.request) && events == "GSIARPB", "funded execution order");
+    check(treasury.GetGoldBalance() == 243200 && tile.owner == 0 && p.GetPlotPurchaseCost(target) == -1 &&
+          f.commands.CanStart(f.request, false, &list) && treasury.CanAffordPlot(first, target, p),
+          "completed probe, invalid quote still affordable");
+    check(f.w.yield_serial == 8 && f.w.yield_effects.size() == 8 && tile.yield_effect == 8 &&
+          f.w.yield_effects.back().city == city.key && f.w.yield_effects.back().plot == 591 &&
+          tile.valid_domains == 22, "yield effect follows center and first ring on supplied land");
+    check(border.stored_q8 == 712 && list.size() == 14 && list.front() == 548 &&
+          p.GetPlotPurchaseCost({20, 14}) == 75 && city.citizens.assigned == 1 && !city.queue.Front(),
+          "new third-ring options without culture or production spending");
+    check(f.gameplay.seed == 3017048674u && f.gameplay.calls == 601 && !f.gameplay.resets &&
+          !f.gameplay.locks && f.gameplay.sync == 1, "recorded gameplay random state");
+}
+
 void test_removal() {
     Fixture f;
     auto& w = f.w;
@@ -511,6 +823,12 @@ int main() {
         test_second();
         test_placement();
         test_territory();
+        test_ownership();
+        test_plot_domains();
+        test_city_hexspace();
+        test_plot_quotes();
+        test_plot_admission();
+        test_recorded_plot_purchase();
         test_removal();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

@@ -5,6 +5,7 @@
 #include "c6/treasury.hpp"
 
 namespace c6 {
+namespace found_city { struct World; }
 namespace governors { struct Governors; struct Instance; }
 
 // Decoded city command. Production kinds 0, 1 and 2 share Build's item,
@@ -12,6 +13,9 @@ namespace governors { struct Governors; struct Instance; }
 struct PurchaseRequest {
     std::optional<BuildQueueNode> parameters{};
     PurchaseYield yield = PurchaseYield::none;
+    // Kind 4 carries a coordinate even when invalid. It has no production node.
+    std::optional<PlotCoord> plot{};
+    void SetPlot(PlotCoord location);
     void SetBuilding(std::int32_t index, std::int32_t plot, PurchaseYield);
     void SetUnit(std::int32_t index, std::int32_t formation, std::int32_t plot, PurchaseYield);
 };
@@ -48,6 +52,24 @@ struct CityPurchase {
     std::function<void(ProductionItem)> report{}; // City event 0x418bc436.
     std::function<void()> base_start{}; // Local command completion.
 
+    // The territory owns the city record, plots, research graphs and speed.
+    found_city::World* territory = nullptr;
+    bool plot_purchase_enabled = false; // Capability 0x44f5fe2a.
+    std::int32_t plot_cost_modifier = 0;
+    std::vector<std::int32_t> terrain_modifiers{};
+    std::function<void(PlotCoord)> plot_report{}; // Event 0x418bc436 / 0x77d19dc2.
+    std::function<void(const Map::Plot&)> plot_signal{}; // Game +0x10e0.
+
+    void ChangePlotCostModifier(std::int32_t delta) noexcept;
+    void ChangePlotCostTerrainModifier(std::int32_t terrain, std::int32_t delta);
+    [[nodiscard]] std::int32_t GetPlotCostModifier() const noexcept;
+    [[nodiscard]] std::int32_t GetPlotCostTerrainModifier(std::int32_t terrain) const;
+    [[nodiscard]] std::int32_t GetPlotPurchaseCost(PlotCoord, bool ignore_adjacency = false) const;
+    void CheckOwningCity(const Map::Plot*, bool& found) const;
+    [[nodiscard]] std::vector<std::uint32_t> GetPurchasablePlots() const;
+    // Optional output corresponds to typed result key 0x7341ab55.
+    [[nodiscard]] bool CanPurchasePlots(std::vector<std::uint32_t>* results = nullptr) const;
+
     [[nodiscard]] static std::int32_t CalculatePurchaseCostFromProductionCost(
         std::int32_t cost, PurchaseYield yield) noexcept;
     [[nodiscard]] std::int32_t GetUnitCostModifier(std::int32_t index) const;
@@ -63,7 +85,8 @@ struct CityPurchase {
     [[nodiscard]] bool CanPlaceAtLocation(std::int32_t unit, std::int32_t plot) const;
     [[nodiscard]] bool CanPlaceUnit(std::int32_t unit) const;
 
-    [[nodiscard]] bool CanStart(const PurchaseRequest&, bool preview = false) const;
+    [[nodiscard]] bool CanStart(const PurchaseRequest&, bool preview = false,
+        std::vector<std::uint32_t>* plot_results = nullptr) const;
     // These native handlers do not repeat CanStart. Their local result tells
     // whether creation succeeded. Failure can retain debits and reports.
     bool Start(const PurchaseRequest&) const;
@@ -77,10 +100,12 @@ struct CityCommandManager {
     const Processor& turns;
     const CityPurchase* purchase;
     bool paused = false;
+    bool MakePlot(PlotCoord, PurchaseRequest&) const;
     bool MakeBuilding(std::int32_t index, std::int32_t plot, PurchaseYield, PurchaseRequest&) const;
     bool MakeUnit(std::int32_t index, std::int32_t formation, std::int32_t plot,
         PurchaseYield, PurchaseRequest&) const;
-    [[nodiscard]] bool CanStart(const PurchaseRequest&, bool preview = false) const;
+    [[nodiscard]] bool CanStart(const PurchaseRequest&, bool preview = false,
+        std::vector<std::uint32_t>* plot_results = nullptr) const;
     bool Start(const PurchaseRequest&) const;
     // Local convenience for callers that have not yet validated the request.
     bool Execute(const PurchaseRequest& request) const {

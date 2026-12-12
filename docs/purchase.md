@@ -73,6 +73,39 @@ at 100 percent and report even on failure. The partial-progress branch
 of CreateDistrict at `0x285c971` divides the whole cost times 100 by the
 percentage. That branch is tested separately from purchases.
 
+## Buying land
+
+Bind `CityPurchase::territory` to the [founding world](found_city.md), with
+the same owner, city ID, queue and treasury. Supply the initialized technology
+and civic graphs and their player acquisition flags. Empty definition lists
+count as 100 percent completion. Set `plot_purchase_enabled` from capability
+`0x44f5fe2a`. The world's `annex_with_gold` set holds civilization levels with
+permission. The stock full civilization level is enabled by default.
+
+`MakePlot` constructs kind 4 with the original coordinate. An invalid
+coordinate is distinct from a missing command. For both preview and execution,
+CanStart checks the capability, level and existence of **any** eligible plot.
+Its optional result vector carries the ordered indices for key `0x7341ab55`
+and remains unchanged on failure. City indices 1 through 36 cover the three
+rings. A candidate must neighbor a tile purchased by this particular city
+and have a positive quote. A quote by itself only requires adjacency to the
+player, even through a different city.
+
+The stock quote rejects owned and out-of-range tiles with −1. The bypass
+argument skips the adjacency requirement alone. Distance times 100 divided
+by 2 gives the influence factor. Multiply by the base cost of 50, divide
+by 100, then run economic model 1 with parameter 500 and the larger of the
+two research completion percentages. Speed scaling precedes rounding down
+to a multiple of five. Apply the city and terrain percentages separately,
+truncating after each. Neither modifier has a minimum clamp.
+
+XP2 delegates plot execution to XP1. It checks the coordinate and positive
+price before `Treasury::CanAffordPlot` looks up the city and quotes it
+again. The first quote determines the debit. The treasury report and signal
+precede annexation. The city purchase report and game signal follow worker
+reallocation. A bad target or insufficient funds still reaches base command
+completion. The affordability comparison alone can accept a quote of −1.
+
 ## Evidence and limits
 
 The pinned Linux XP2 module matches SHA-256
@@ -99,9 +132,23 @@ fields for the four recorded RNG owners in each case. The command code
 draws no RNG directly. Callback draws and complete RNG coverage remain
 unverified. No engine process ran for these checks.
 
+The plot test in `tests/found_city.cpp` uses case 63283 under
+`c6-re/artifacts/linux-small-city-plot-purchase/native-small-city-plot-purchase-2/action`.
+The archived `city-plot-purchase.jsonl` records 12 choices, first index 591
+at (19, 13), a quote of 50, and successful admission at zero gold with
+failed affordability. That probe never called Start. The funded purchase
+changed the owner from −1 to 0 and the balance from 256000 to 243200 Q8.
+The next quote was −1 with both admission and affordability true. Phase
+4 and 5 snapshots show the gameplay RNG unchanged at seed 3017048674,
+601 calls, zero resets and locks, synchronous byte 1. The test checks these
+fields with a supplied starting state. The worker yields, terrain, callback
+ordering and executed rejection cases are synthetic. See the native probe
+`native/linux/city_plot_purchase_batch.h`, the ELF call edges and
+`docs/linux-city-plot-purchase.md` in the research workspace.
+
 Faith, districts, failures after payment and modifier variants have
-synthetic tests only. Remaining limits include plot purchases, other
-currencies, wire decoding, typed diagnostics, partial production
+synthetic tests only. Remaining limits include other currencies, wire
+decoding, diagnostics beyond the plot list, partial production
 eligibility and placement, governor effect application, unit creation,
 movement, climate and event subscribers. The host supplies those callees
 and the local base-handler completion event.

@@ -1,5 +1,9 @@
 rva	implementation	test	status	limits
+0x1fe3bf0	c6::found_city::CityHexspace::GetNumPlots	tests/found_city.cpp test_city_hexspace	implemented	Radius three.
+0x1fe6e30	c6::found_city::CityHexspace::ComputePlotsFromRadius	tests/found_city.cpp test_city_hexspace	implemented	Closed form of ring recurrence.
 0x21269c0	c6::found_city::World::IsValidFoundLocation(Id, PlotCoord)	tests/found_city.cpp test_location	implemented	-
+0x23f1840	c6::found_city::World::AddPlotYields	tests/found_city.cpp test_ownership	partial	ID, ordered collection and addition signal only. Modifier object construction omitted.
+0x23f1970	c6::found_city::World::RemovePlotYields	tests/found_city.cpp test_ownership	implemented	Ordered IDs. Object destruction subscriber supplied.
 0x287ff20	c6::found_city::World::DoFoundCity	tests/found_city.cpp test_territory	implemented	Alive major list from the initializer.
 0x287fff0	c6::found_city::World::GetNumStartingPlots	tests/found_city.cpp test_rules	implemented	Civilization level and modifier values supplied.
 0x28800d0	c6::found_city::World::AcquirePlots	tests/found_city.cpp test_territory	implemented	Uses supplied ordered buyable plot candidates.
@@ -13,7 +17,14 @@ rva	implementation	test	status	limits
 0x28bda20	c6::found_city::World::IsValidFoundLocation(Id, Id, Id)	tests/found_city.cpp test_location	implemented	-
 0x28bdec0	c6::found_city::Record::ChangeHousingFromStartingEraModifier	tests/found_city.cpp test_rules	implemented	-
 0x28bded0	c6::found_city::Record::ChangeAmenitiesFromStartingEra	tests/found_city.cpp test_rules	implemented	-
+0x28c9230	c6::found_city::CityHexspace::GetPlotFromCityIndex	tests/found_city.cpp test_city_hexspace	implemented	Live city identity location.
+0x28c9260	c6::found_city::CityHexspace::GetPlotFromCenterLocation	tests/found_city.cpp test_city_hexspace	implemented	City offsets computed from adjacent axial corners.
 0x293c5c0	c6::found_city::World::RemoveUnit	tests/found_city.cpp test_removal	partial	Live members only. No empty-group refresh or former group reports.
+0x2a41a80	c6::found_city::World::SetValidDomains	tests/found_city.cpp test_plot_domains	implemented	Base domain mask.
+0x2a41b40	c6::found_city::World::IsValidForDomain	tests/found_city.cpp test_plot_domains	implemented	Resolved terrain, city and water flags.
+0x2a41ca0	c6::found_city::World::SetWorkingCity	tests/found_city.cpp test_ownership	implemented	-
+0x2a41e70	c6::found_city::World::SetPurchasedByCity	tests/found_city.cpp test_ownership	implemented	Grant roster supplies player validity. SetOwner and AddPlotYields are partial.
+0x2a42630	c6::found_city::Plot::SetWorkingCity	tests/found_city.cpp test_ownership	implemented	Working player follows current owner.
 0x2a58e10	c6::found_city::World::Create(Id, const Parameters&)	tests/found_city.cpp test_rules	partial	Fresh slots only. Recycled city ID allocation omitted.
 0x2a58ef0	c6::found_city::World::Create(Id, const Parameters&, PlotCoord, bool)	tests/found_city.cpp test_placement, test_second	partial	Supplied names and signals. Failed placement cleanup only. Optional cultural identity context.
 0x2a59150	c6::found_city::World::AddPalace	tests/found_city.cpp test_placement	partial	Complete ordinary buildings in a fresh capital. No conflicting orders, resource effects or replacement logic.
@@ -29,6 +40,9 @@ rva	implementation	test	status	limits
 0x2b2be30	c6::found_city::World::GetNumTiles	tests/found_city.cpp test_rules	implemented	-
 0x2ba5310	c6::found_city::World::Destroy	tests/unit_lifetime.cpp test_promotions, tests/found_city.cpp test_second	implemented	Caller supplies destruction timing and promotion lookup.
 0x2ba54b0	c6::found_city::World::DelayedDestroy	tests/found_city.cpp test_removal, tests/unit_lifetime.cpp test_promotions	implemented	Retains the roster until disposal.
+0x2bc8390	c6::found_city::Plot::SetDomainValid	tests/found_city.cpp test_plot_domains	implemented	-
+0x2bc8db0	c6::found_city::World::SetOwner	tests/found_city.cpp test_ownership	partial	Grant roster supplies player validity. Visibility, reporting and signal subscribers external. Sparse allocation omitted.
+0x2bc9710	c6::found_city::World::IsCoastalLand	tests/found_city.cpp test_plot_domains	implemented	Supplied landmass sizes. Stock ocean minimum ten.
 0x2bd5680	c6::found_city::World::EnumerateCityMinimumDistancePlots	tests/found_city.cpp test_location	implemented	Directly tested. Placement visitor produces reports only.
 0x2bd57d0	c6::found_city::World::FindCityWithinMinimumDistanceToCity	tests/found_city.cpp test_location	implemented	-
 0x2bf1580	c6::found_city::World::CanSetOriginalCapital	tests/found_city.cpp test_rules	implemented	-

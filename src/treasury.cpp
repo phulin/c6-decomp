@@ -55,22 +55,30 @@ void CityGold::ChangeSiphonedGold(Int delta) noexcept {
     siphoned_gold = Add(siphoned_gold, delta);
 }
 
+// Linux XP2 RVA 0x206f700
 Int Treasury::GetGoldBalance() const noexcept {
     return balance_q8_;
 }
 
-void Treasury::SetGoldBalance(Int balance_q8) noexcept {
+// Linux XP2 RVA 0x2b9a3a0
+void Treasury::SetGoldBalance(Int balance_q8) {
+    if (balance_q8 == balance_q8_) return;
     balance_q8_ = balance_q8;
+    if (gold_report) gold_report(player_id_);
+    if (gold_signal) gold_signal(player_id_, balance_q8_ >> 8);
 }
 
-void Treasury::ChangeGoldBalance(Int delta_q8) noexcept {
+// Linux XP2 RVA 0x2b9a240
+void Treasury::ChangeGoldBalance(Int delta_q8) {
     SetGoldBalance(Saturate(Wide{balance_q8_} + delta_q8));
 }
 
-void Treasury::MultiplyGoldBalance(Int percent_q8) noexcept {
+// Linux XP2 RVA 0x2b9ad80
+void Treasury::MultiplyGoldBalance(Int percent_q8) {
     SetGoldBalance(Saturate(Percentage(balance_q8_, Add(full_percent, percent_q8))));
 }
 
+// Linux XP2 RVA 0x2b9b1f0 (unit), 0x2b9b270 (building), 0x2b9b380 (district)
 bool Treasury::CanAfford(std::optional<Int> city_quote) const noexcept {
     return city_quote && *city_quote <= (balance_q8_ >> 8);
 }

@@ -1,6 +1,7 @@
 #include "c6/purchase.hpp"
 
 #include "c6/city_commands.hpp"
+#include "c6/found_city.hpp"
 #include "c6/governors.hpp"
 #include "c6/plot_yield.hpp"
 
@@ -29,6 +30,16 @@ Int RoundQuote(Int value) {
 template<class Rows>
 bool Valid(const Rows& rows, Int index) {
     return static_cast<std::size_t>(index) < rows.size();
+}
+
+found_city::Record* PlotCity(const CityPurchase& purchase) {
+    auto* world = purchase.territory;
+    if (!world || !world->grants.game.map) return nullptr;
+    const auto owner = world->players.find(purchase.owner.id);
+    if (owner == world->players.end()) return nullptr;
+    auto& cities = owner->second.cities;
+    const auto city = cities.find(purchase.city);
+    return city == cities.end() ? nullptr : &city->second;
 }
 
 bool Supported(const PurchaseRequest& request) {
@@ -121,15 +132,31 @@ bool PurchaseDistrict(const CityPurchase& p, const BuildQueueNode& node, Yield y
 }
 } // namespace
 
+// Linux XP2 RVA 0x281d6e0
+void PurchaseRequest::SetPlot(PlotCoord location) {
+    parameters.reset();
+    plot = location;
+}
+
+// Linux XP2 RVA 0x281d9f0
+bool CityCommandManager::MakePlot(PlotCoord location, PurchaseRequest& request) const {
+    if (!purchase) return false;
+    request = {};
+    request.SetPlot(location);
+    return true;
+}
+
 // Linux XP2 RVA 0x281d620
 void PurchaseRequest::SetBuilding(Int index, Int plot, Yield currency) {
     const auto formation = parameters ? parameters->formation : 0;
+    this->plot.reset();
     parameters = BuildQueueNode{{Kind::building, index}, formation, plot};
     yield = currency;
 }
 
 // Linux XP2 RVA 0x281d690
 void PurchaseRequest::SetUnit(Int index, Int formation, Int plot, Yield currency) {
+    this->plot.reset();
     parameters = BuildQueueNode{{Kind::unit, index}, formation, plot};
     yield = currency;
 }
@@ -219,6 +246,109 @@ Int CityPurchase::GetDistrictPurchaseCost(Yield yield, Int index) const {
     return RoundQuote(cost);
 }
 
+// Linux XP2 RVA 0x2422180
+void CityPurchase::ChangePlotCostModifier(Int delta) noexcept {
+    plot_cost_modifier = Add(plot_cost_modifier, delta);
+}
+
+// Linux XP2 RVA 0x242cad0
+void CityPurchase::ChangePlotCostTerrainModifier(Int terrain, Int delta) {
+    auto& entry = terrain_modifiers.at(terrain);
+    entry = Add(entry, delta);
+}
+
+// Linux XP2 RVA 0x28897c0
+Int CityPurchase::GetPlotCostModifier() const noexcept {
+    return plot_cost_modifier;
+}
+
+// Linux XP2 RVA 0x28897d0
+Int CityPurchase::GetPlotCostTerrainModifier(Int terrain) const {
+    return terrain_modifiers.empty() ? 0 : terrain_modifiers.at(terrain);
+}
+
+// Linux XP2 RVA 0x28884b0
+Int CityPurchase::GetPlotPurchaseCost(PlotCoord location, bool ignore_adjacency) const {
+    const auto* record = PlotCity(*this);
+    if (!record || !record->identity.location.IsValid()) return -1;
+    const auto& grants = territory->grants;
+    const auto& map = *grants.game.map;
+    const auto* tile = map.GetPlot(location);
+    if (!tile || !tile->location.IsValid()) return -1;
+    const auto origin = map.GetPlotIndex(record->identity.location);
+    const auto& state = territory->plots.at(tile->index);
+    if (map.GetPlotDistance(tile->index, origin) > 3 || state.owner != -1) return -1;
+
+    bool adjacent = false;
+    for (Int direction = 0; direction < 6; ++direction) {
+        const auto* neighbor = map.GetAdjacentPlot(tile->location, direction);
+        if (neighbor && neighbor->location.IsValid() && territory->plots.at(neighbor->index).owner == owner.id) {
+            adjacent = true;
+            break;
+        }
+    }
+    if (!adjacent && !ignore_adjacency) return -1;
+
+    // Stock distance factor 100/2 and base 50. The pricing distance uses
+    // the city first, reversing the arguments of the range check.
+    const Int distance = map.GetPlotDistance(origin, tile->index);
+    const Int influence = Int(Wide{distance} * 100) / 2;
+    const Int base = Int(Wide{influence} * 50) / 100;
+    const auto& player = grants.players.at(owner.id);
+    const auto progress = std::max(player.techs.GetPercentCompleteAllTechs(grants.techs),
+        player.culture.GetPercentCompleteAllCivics(grants.civics));
+    const ProductionCosts scaling{grants.economic};
+    const auto escalated = scaling.ComputeCostEscalation(1, base, 500, progress);
+    Int cost = RoundQuote(AdjustWholeForGameSpeed(scaling.economic, escalated));
+    const auto apply = [&](Int modifier) {
+        if (modifier != 0) cost = Int(Wide{cost} * Add(100, modifier)) / 100;
+    };
+    apply(GetPlotCostModifier());
+    if (state.terrain != -1) apply(GetPlotCostTerrainModifier(state.terrain));
+    return cost;
+}
+
+// Linux XP2 RVA 0x2889330
+void CityPurchase::CheckOwningCity(const Map::Plot* tile, bool& found) const {
+    if (tile && territory->plots.at(tile->index).purchased == WorkerCityID{owner.id, city}) found = true;
+}
+
+// Linux XP2 RVA 0x2888930
+std::vector<std::uint32_t> CityPurchase::GetPurchasablePlots() const {
+    using found_city::CityHexspace;
+    std::vector<std::uint32_t> indices;
+    const auto* record = PlotCity(*this);
+    if (!record) return indices;
+    const auto& map = *territory->grants.game.map;
+    for (std::uint32_t index = 1; index < CityHexspace::GetNumPlots(); ++index) {
+        const auto* tile = CityHexspace::GetPlotFromCityIndex(map, *record, index);
+        if (!tile) continue;
+        bool found = false;
+        map.IterateRing(tile->location.x, tile->location.y, 1,
+            [&](const Map::Plot* neighbor) { CheckOwningCity(neighbor, found); });
+        if (found && GetPlotPurchaseCost(tile->location, false) > 0) indices.push_back(tile->index);
+    }
+    return indices;
+}
+
+// Linux XP2 RVA 0x2888a90
+bool CityPurchase::CanPurchasePlots(std::vector<std::uint32_t>* results) const {
+    if (!PlotCity(*this)) return false;
+    const auto level = territory->grants.game.config.slots.at(owner.id).level;
+    if (!territory->annex_with_gold.contains(level)) return false;
+    auto plots = GetPurchasablePlots();
+    if (plots.empty()) return false;
+    if (results) *results = std::move(plots);
+    return true;
+}
+
+// Linux XP2 RVA 0x2b9b2f0
+bool Treasury::CanAffordPlot(std::uint32_t id, PlotCoord location, const CityPurchase& purchase) const {
+    if (purchase.owner.id != player_id_ || purchase.city != id || !PlotCity(purchase)) return false;
+    // Affordability alone accepts even the invalid-plot quote of -1.
+    return CanAfford(purchase.GetPlotPurchaseCost(location, false));
+}
+
 // Linux XP2 RVA 0x2428500
 void CityPurchase::SetCanPurchaseDistricts(bool value) noexcept {
     purchase_districts = value;
@@ -272,10 +402,11 @@ bool CityPurchase::CanPlaceUnit(Int unit) const {
     return CanPlaceAtLocation(unit, center);
 }
 
-// Partial. Gold and faith for decoded unit, building and district parameters.
-// Plot purchases and diagnostics are outside this handler.
+// Partial. Decoded purchases with only the plot list diagnostic.
 // Linux XP2 RVA 0x2704ff0
-bool CityPurchase::CanStart(const PurchaseRequest& request, bool preview) const {
+bool CityPurchase::CanStart(const PurchaseRequest& request, bool preview,
+    std::vector<std::uint32_t>* plot_results) const {
+    if (request.plot) return plot_purchase_enabled && CanPurchasePlots(plot_results);
     if (!Supported(request)) return false;
     const auto& node = *request.parameters;
     const auto index = node.item.index;
@@ -319,9 +450,23 @@ bool CityPurchase::CanStart(const PurchaseRequest& request, bool preview) const 
     return preview || Affordable(*this, request);
 }
 
-// Partial. Only the three production kinds. No plot annexation.
+// Partial. Placement and event listeners are supplied. AnnexPlot has partial map effects.
 // Linux XP2 RVA 0x2820bd0
 bool CityPurchase::StartXP1(const PurchaseRequest& request) const {
+    if (request.plot) {
+        const auto location = *request.plot;
+        const auto cost = location.IsValid() ? GetPlotPurchaseCost(location, false) : -1;
+        const bool bought = cost > 0 && treasury.CanAffordPlot(city, location, *this);
+        if (bought) {
+            auto& record = *PlotCity(*this);
+            treasury.ChangeGoldBalance(Whole(-cost));
+            territory->AnnexPlot(record, location);
+            if (plot_report) plot_report(location);
+            if (plot_signal) plot_signal(*territory->grants.game.map->GetPlot(location));
+        }
+        if (base_start) base_start();
+        return bought;
+    }
     if (!Supported(request)) return false;
     const auto& node = *request.parameters;
     const auto index = node.item.index;
@@ -366,6 +511,7 @@ bool CityPurchase::StartXP1(const PurchaseRequest& request) const {
 // execution. Only the faith district path bypasses XP1 among these kinds.
 // Linux XP2 RVA 0x27057e0
 bool CityPurchase::Start(const PurchaseRequest& request) const {
+    if (request.plot) return StartXP1(request);
     if (!Supported(request)) return false;
     const auto& node = *request.parameters;
     const auto index = node.item.index;
@@ -411,10 +557,11 @@ bool CityPurchase::UpdatesEndTurnBlockingState() const noexcept {
 
 // Partial. Bind the common command manager to this city's purchase handler.
 // Linux XP2 RVA 0x281b230
-bool CityCommandManager::CanStart(const PurchaseRequest& request, bool preview) const {
+bool CityCommandManager::CanStart(const PurchaseRequest& request, bool preview,
+    std::vector<std::uint32_t>* plot_results) const {
     if (!purchase) return false;
     return CheckCityCommand(turns, purchase->owner.id, paused, preview,
-        [&] { return purchase->CanStart(request, preview); });
+        [&] { return purchase->CanStart(request, preview, plot_results); });
 }
 
 // Partial. Purchase never requests a blocker update.

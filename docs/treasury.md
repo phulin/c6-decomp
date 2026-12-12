@@ -43,16 +43,16 @@ The following RVAs come from its symbols and instructions.
 | Siphons | `0x2b99ee0`, `0x2b9c880` | For positive outstanding amounts take the smaller of that amount and the city's floored yield. Subtract it from the whole city counter. This also runs in anarchy. |
 | Maintenance | `0x2b9a070`, `0x2b9b400`, `0x2b9b6d0`, `0x2b9b940`, `0x2b9bc60` | Add building costs, present districts unless all pillaged, units, WMD upkeep and outgoing deals. For a positive unit cost, round formation cost before applying each discount, then multiply the positive remainder by count. A positive WMD modifier divided by 100 gives a Q8 multiplier, otherwise use one. |
 | Income excluding trade | `0x2b9a0c0`, `0x2b9b140` | Recompute gross yield before the balance changes. Subtract incoming payments and add outgoing payments at face value. Ignore missing items. Appending permits duplicate keys. Removal erases every match. Both operations refresh this cache. |
-| Balance and rate | `0x2b9a240`, `0x2b9a3a0`, `0x2b9ad80`, `0x2b35590`, `0x2b9ac30`, `0x2b9ad00` | Balance addition saturates. Multiplication scales by 100 plus the supplied percentage and saturates. Rate and interest changes add normally, then interest is floored at zero. |
+| Balance and rate | `0x2b9a240`, `0x2b9a3a0`, `0x2b9ad80`, `0x2b35590`, `0x2b9ac30`, `0x2b9ad00` | Balance addition saturates. A changed Q8 balance produces a player report followed by an optional whole-gold signal. Multiplication scales by 100 plus the supplied percentage and saturates. Rate and interest changes add normally, then interest is floored at zero. |
 | Read access | `0x206f700`, `0x2b3d410`, `0x2b9c960`, `0x20a8d60`, `0x206f350`, `0x271a2d0` | Balance, rate, interest percentage, net income, income excluding trade and whole amenity penalty. |
-| Affordability | `0x2b9b1f0`, `0x2b9b270`, `0x2b9b2f0`, `0x2b9b380` | The unit, building, plot and district checks share a signed comparison against the floored balance. A missing city fails. `CanAfford` takes the resolved quote or an empty optional for a missing city. |
+| Affordability | `0x2b9b1f0`, `0x2b9b270`, `0x2b9b2f0`, `0x2b9b380` | The unit, building, plot and district checks share a signed comparison against the floored balance. A missing city fails. `CanAffordPlot` resolves the bound city and gets a fresh quote. `CanAfford` takes a resolved quote or an empty optional. |
 | Bankruptcy | `0x2b9a280`, `0x2b9ae00` | A negative balance incurs one amenity loss plus another and a disband attempt per ten whole gold of debt after flooring the signed balance. Even −9 gold minus one Q8 unit triggers a disband. The tax routine resets negative balances to zero after penalties. A nonnegative turn clears the amenity penalty. |
 
 `SelectUnitToDisband` covers only the selection loop. Base maintenance must
 exceed both zero and the discount. A strict new minimum in either paired child
 count or promotion count replaces the selected ID, with independent running
 minima. The actual unit lookup, removal, pairing changes, notifications,
-signals, modifier callbacks, city quote calculations and purchase execution
+signal listeners, modifier callbacks and [purchase execution](purchase.md)
 remain outside this component. The direct treasury arithmetic has no RNG calls.
 No comparison of downstream RNG, full turns or live engine runs was performed.
 

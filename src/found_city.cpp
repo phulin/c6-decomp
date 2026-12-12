@@ -17,6 +17,41 @@ Record::Record(WorkerCityID key, const religion::PlayerReligion& player)
     : key(key), identity{city, key.owner, initialization::invalid},
       view{city, player, initialization::invalid} {}
 
+// Linux XP2 RVA 0x1fe6e30
+std::uint32_t CityHexspace::ComputePlotsFromRadius(Id radius) {
+    if (radius < 0) return 0;
+    // Center plus 6 plots per side length in each successive ring.
+    const auto r = static_cast<std::uint32_t>(radius);
+    return 1 + 3 * r * (r + 1);
+}
+
+// Linux XP2 RVA 0x1fe3bf0
+std::uint32_t CityHexspace::GetNumPlots() {
+    return ComputePlotsFromRadius(3);
+}
+
+// Linux XP2 RVA 0x28c9260
+const Map::Plot* CityHexspace::GetPlotFromCenterLocation(const Map& map, PlotCoord center, Id index) {
+    if (!center.IsValid() || static_cast<std::uint32_t>(index) >= GetNumPlots()) return nullptr;
+    if (index == 0) return map.GetPlot(center);
+    // Generate the axial offsets in city index order, including missing
+    // positions on clipped rings. Interpolate between adjacent corners.
+    Id radius = 1;
+    while (static_cast<std::uint32_t>(index) >= ComputePlotsFromRadius(radius)) ++radius;
+    const Id offset = index - static_cast<Id>(ComputePlotsFromRadius(radius - 1));
+    const Id side = offset / radius;
+    const Id step = offset % radius;
+    constexpr PlotCoord corners[]{{0, 1}, {1, 0}, {1, -1}, {0, -1}, {-1, 0}, {-1, 1}};
+    const auto a = corners[side], b = corners[(side + 1) % 6];
+    return map.GetPlotFromDelta(center, (radius - step) * a.x + step * b.x,
+        (radius - step) * a.y + step * b.y);
+}
+
+// Linux XP2 RVA 0x28c9230
+const Map::Plot* CityHexspace::GetPlotFromCityIndex(const Map& map, const Record& city, Id index) {
+    return GetPlotFromCenterLocation(map, city.identity.location, index);
+}
+
 const Map& World::Geometry() const {
     if (!grants.game.map) throw std::logic_error("founding requires a map");
     return *grants.game.map;
@@ -195,6 +230,130 @@ Id World::GetNumStartingPlots(const Record* city) const {
     return slot.IsMajor() ? add(total, GetNumTiles()) : total;
 }
 
+// Linux XP2 RVA 0x2bc8390
+void Plot::SetDomainValid(Id mask, bool enabled) {
+    valid_domains = static_cast<std::int16_t>(enabled ? valid_domains | mask : valid_domains & ~mask);
+}
+
+// Linux XP2 RVA 0x2bc9710
+bool World::IsCoastalLand(const Map::Plot& p, Id minimum) const {
+    if (plots.at(p.index).water) return false;
+    if (minimum == -1) minimum = 10; // OCEAN_MIN_WATER_SIZE
+    for (Id direction = 0; direction < 6; ++direction) {
+        const auto* neighbor = Geometry().GetAdjacentPlot(p.location, direction);
+        if (!neighbor) continue;
+        const auto& tile = plots.at(neighbor->index);
+        if (!tile.water || tile.impassable) continue;
+        if (minimum <= 0) return true;
+        const auto it = landmass_sizes.find(tile.landmass);
+        if (it != landmass_sizes.end() && it->second >= minimum) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2a41b40
+bool World::IsValidForDomain(const Map::Plot& p, Id domain) const {
+    const auto& tile = plots.at(p.index);
+    switch (domain) {
+    case 0: return tile.water || (tile.city && IsCoastalLand(p, 1));
+    case 1: case 4: return true;
+    case 2: return !tile.water;
+    default: return false;
+    }
+}
+
+// Linux XP2 RVA 0x2a41a80
+void World::SetValidDomains(const Map::Plot& p) {
+    auto& tile = plots.at(p.index);
+    tile.valid_domains = 0;
+    for (Id domain : {0, 2, 4, 1}) {
+        if (IsValidForDomain(p, domain)) tile.SetDomainValid(movement::Plot::GetDomainMask(domain), true);
+    }
+}
+
+// Partial. The grant roster resolves valid players. The visibility manager
+// and event listeners receive calls in order. Sparse allocation is omitted.
+// Linux XP2 RVA 0x2bc8db0
+void World::SetOwner(const Map::Plot& p, Id player, Hash city) {
+    if (!grants.players.contains(player)) player = -1;
+    auto& tile = plots.at(p.index);
+    const auto old = tile.purchased;
+    const Id before = tile.owner;
+    if (before == player && (player == -1 || (old && old->id == city))) return;
+    const auto sight = [&](Id owner, Id delta) {
+        if (!visibility || owner == -1) return;
+        visibility(owner, p.index, delta);
+        for (Id direction = 0; direction < 6; ++direction) {
+            if (const auto* neighbor = Geometry().GetAdjacentPlot(p.location, direction))
+                visibility(owner, neighbor->index, delta);
+        }
+    };
+    if (before != player) sight(before, -1);
+    tile.owner = player;
+    if (player == -1) {
+        tile.purchased.reset();
+        tile.working.reset();
+        tile.district = -1;
+        tile.city = false;
+        tile.valid_domains = 0;
+        tile.yield_effect = 0;
+    } else {
+        tile.purchased = WorkerCityID{player, city};
+        if (tile.working) tile.working->owner = player;
+    }
+    if (owner_report) owner_report(p.location, before);
+    if (owner_signal) owner_signal(p.location, tile.purchased, old);
+    if (before != player) sight(player, 1);
+}
+
+// Partial. The collection records the owner and plot. Object construction,
+// modifier requirements and effect subscribers are supplied separately.
+// Linux XP2 RVA 0x23f1840
+Hash World::AddPlotYields(const Map::Plot& p, const Record& city, Id improvement) {
+    const PlotYieldEffect effect{++yield_serial, p.index, city.key, improvement};
+    yield_effects.push_back(effect);
+    if (yield_added) yield_added(effect);
+    return effect.id;
+}
+
+// Linux XP2 RVA 0x23f1970
+void World::RemovePlotYields(Hash id) {
+    const auto it = std::ranges::lower_bound(yield_effects, id, {}, &PlotYieldEffect::id);
+    if (it == yield_effects.end() || it->id != id) return;
+    const auto effect = *it;
+    yield_effects.erase(it);
+    if (yield_destroyed) yield_destroyed(effect);
+}
+
+// Linux XP2 RVA 0x2a41e70
+void World::SetPurchasedByCity(PlotCoord location, Id owner, Hash city) {
+    const auto* p = Geometry().GetPlot(location);
+    if (!p) return;
+    SetOwner(*p, owner, city);
+    if (!grants.players.contains(owner) || !players.contains(owner)) return;
+    const auto& cities = players.at(owner).cities;
+    const auto it = cities.find(city);
+    if (it == cities.end()) return;
+    const auto effect = AddPlotYields(*p, it->second, -1);
+    auto& tile = plots.at(p->index);
+    if (tile.yield_effect) RemovePlotYields(tile.yield_effect);
+    tile.yield_effect = effect;
+    SetValidDomains(*p);
+}
+
+// Linux XP2 RVA 0x2a41ca0
+void World::SetWorkingCity(PlotCoord location, Id owner, Hash city) {
+    const auto* p = Geometry().GetPlot(location);
+    if (p) plots.at(p->index).SetWorkingCity(owner, city);
+}
+
+// Linux XP2 RVA 0x2a42630
+void Plot::SetWorkingCity(Id, Hash city) {
+    // Only the city ID is stored. The player comes from the owning city.
+    if (city == initialization::none) working.reset();
+    else working = WorkerCityID{owner, city};
+}
+
 // Partial. Ownership, improvements and counters use live state. Expulsion,
 // improvement activation, plot subscribers and visibility are external.
 // Linux XP2 RVA 0x28805e0
@@ -203,9 +362,8 @@ void World::AnnexPlot(Record& city, PlotCoord location) {
     if (!p) return;
     auto& tile = plots.at(p->index);
     const auto prior = tile.purchased;
-    tile.owner = city.key.owner;
-    tile.purchased = city.key;
-    tile.working = city.key;
+    SetPurchasedByCity(location, city.key.owner, city.key.id);
+    SetWorkingCity(location, city.key.owner, city.key.id);
     if (tile.improvement != -1 && tile.improvement_owner != tile.owner) {
         if (capturable_improvements.contains(tile.improvement)) {
             tile.improvement_owner = tile.owner;
@@ -349,9 +507,8 @@ bool World::Set(Record& city, Id x, Id y, bool transfer) {
     city.identity.location = city.view.location = {x, y};
     const auto center = Geometry().GetPlot(x, y)->index;
     auto& tile = plots.at(center);
-    tile.owner = city.key.owner;
-    tile.purchased = city.key;
-    tile.working = city.key;
+    SetPurchasedByCity(city.identity.location, city.key.owner, city.key.id);
+    SetWorkingCity(city.identity.location, city.key.owner, city.key.id);
     if (Removable(tile)) {
         tile.feature = -1;
         Signal(Step::feature_removed, &city, nullptr, center);
@@ -376,6 +533,7 @@ bool World::Set(Record& city, Id x, Id y, bool transfer) {
         tile.district = center_district;
         tile.city = city.center_complete = true;
         Signal(Step::district_complete, &city, nullptr, center);
+        SetValidDomains(*Geometry().GetPlot(center));
         Signal(Step::valid_domains, &city, nullptr, center);
     }
     if (!city.center_complete) return false;
@@ -415,10 +573,28 @@ Record* World::Create(Id owner, const Parameters& params, PlotCoord location, bo
     auto& player = players.at(owner);
     const auto* p = grants.game.map ? grants.game.map->GetPlot(location) : nullptr;
     const auto prior = p ? plots.at(p->index) : Plot{};
+    // The local failed-placement path restores the previous center. Keep
+    // its effect as well, since SetPurchasedByCity can replace that entry.
+    std::optional<PlotYieldEffect> prior_effect;
+    if (prior.yield_effect) {
+        const auto it = std::ranges::lower_bound(yield_effects, prior.yield_effect, {}, &PlotYieldEffect::id);
+        if (it != yield_effects.end() && it->id == prior.yield_effect) prior_effect = *it;
+    }
     if (!Set(*city, location, transfer)) {
         const auto id = city->key.id;
         Signal(Step::failed_placement, city);
-        if (p && city->identity.location.IsValid()) plots.at(p->index) = prior;
+        if (p && city->identity.location.IsValid()) {
+            auto& tile = plots.at(p->index);
+            if (tile.yield_effect != prior.yield_effect) {
+                RemovePlotYields(tile.yield_effect);
+                if (prior_effect) {
+                    const auto pos = std::ranges::lower_bound(yield_effects, prior.yield_effect,
+                        {}, &PlotYieldEffect::id);
+                    yield_effects.insert(pos, *prior_effect);
+                }
+            }
+            tile = prior;
+        }
         std::erase(grants.game.players.at(owner).city_order, static_cast<Id>(id));
         player.cities.erase(id);
         return nullptr;

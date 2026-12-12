@@ -19,6 +19,8 @@ struct DistrictUpkeep {
 };
 
 struct CityYields;
+struct CityPurchase;
+struct PlotCoord;
 
 struct CityGold {
     std::int32_t yield_q8 = 0;
@@ -83,9 +85,12 @@ public:
     explicit Treasury(std::int32_t player_id) noexcept : player_id_(player_id) {}
 
     [[nodiscard]] std::int32_t GetGoldBalance() const noexcept;
-    void SetGoldBalance(std::int32_t balance_q8) noexcept;
-    void ChangeGoldBalance(std::int32_t delta_q8) noexcept;
-    void MultiplyGoldBalance(std::int32_t percent_q8) noexcept;
+    void SetGoldBalance(std::int32_t balance_q8);
+    void ChangeGoldBalance(std::int32_t delta_q8);
+    void MultiplyGoldBalance(std::int32_t percent_q8);
+    std::function<void(std::int32_t player)> gold_report{}; // Event 0x20f2116e.
+    std::function<void(std::int32_t player, std::int32_t whole)> gold_signal{}; // Game +0x9f0.
+    [[nodiscard]] bool CanAffordPlot(std::uint32_t city, PlotCoord, const CityPurchase&) const;
     // An absent quote represents an unavailable city.
     [[nodiscard]] bool CanAfford(std::optional<std::int32_t> city_quote) const noexcept;
     [[nodiscard]] std::int32_t GetGoldRateChange() const noexcept;

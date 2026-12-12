@@ -1,7 +1,7 @@
 # Settler founding on Linux XP2
 
-[Function records](functions/found_city.tsv) cover 39 distinct addresses.
-30 have their gameplay control flow implemented and nine are partial. The
+[Function records](functions/found_city.tsv) cover 53 distinct addresses.
+42 have their gameplay control flow implemented and eleven are partial. The
 [tests](../tests/found_city.cpp) call each directly.
 
 ## Using the operation
@@ -79,6 +79,28 @@ retains its roster and formation entries. Later disposal through
 [unit lifetime](unit_lifetime.md) invalidates those references. Supply
 the processing boundary after releasing the operation manager and any
 formation references.
+
+## Plot ownership
+
+Founding and [gold purchases](purchase.md) share the city's owning and
+working IDs, terrain, base domain mask and yield effect. CityHexspace
+generates the axial offsets in increasing ring order, starting at the
+positive row corner. It preserves indices for positions outside the map.
+Use the landmass sizes for coastal checks. Sea is valid on water and in
+cities with passable water of at least one tile next to them. The mask
+also permits air and hover, and permits land on dry plots. This is the
+base pass before district-specific effects.
+
+A player change removes sight from the plot and six neighbors in direction
+order before the ownership report and signal. The new owner gains sight
+afterward. A same-player city change leaves sight alone. Supply the
+visibility manager through `visibility` and populate the starting grant
+roster for valid players. The ordered yield collection appends a new
+effect and signals addition before removing the old effect. Object
+construction, modifier evaluation and destruction listeners are external.
+Ownership sets the working city separately after this replacement.
+The ELF at `0x2a41e70`, `0x2bc8db0` and `0x2a41a80` and the supplied
+`c6-re/docs/linux-city-district-state.md` establish these paths.
 
 ## Evidence and limits
 

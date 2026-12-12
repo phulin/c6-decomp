@@ -39,6 +39,22 @@ void CheckBalance() {
     Check(treasury.GetGoldBalance() == -160, "positive percentage increase");
     treasury.MultiplyGoldBalance(-100 * gold);
     Check(treasury.GetGoldBalance() == 0, "remove entire balance");
+    std::vector<int> events;
+    treasury.gold_report = [&](int player) {
+        Check(!player, "balance report owner");
+        events.push_back(treasury.GetGoldBalance());
+    };
+    treasury.gold_signal = [&](int player, int whole) {
+        Check(!player, "balance signal owner");
+        events.push_back(whole);
+    };
+    treasury.SetGoldBalance(257);
+    treasury.SetGoldBalance(257);
+    treasury.ChangeGoldBalance(0);
+    treasury.ChangeGoldBalance(-258);
+    treasury.gold_signal = {};
+    treasury.SetGoldBalance(1);
+    Check(events == std::vector<int>{257, 1, -1, -1, 1}, "change-only report precedes signed whole signal");
 }
 
 void CheckCityQuote() {

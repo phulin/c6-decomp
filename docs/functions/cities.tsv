@@ -196,18 +196,18 @@ rva	implementation	test	status	limits
 0x2b99ee0	c6::Treasury::ApplySiphonLosses	tests/treasury.cpp CheckSiphoning	implemented	Live city yields or resolved Q8 inputs.
 0x2b9a070	c6::Treasury::GetTotalMaintenance	tests/treasury.cpp CheckMaintenance	implemented	Numeric total from supplied upkeep and deal records.
 0x2b9a0c0	c6::Treasury::CalculateGoldYieldExcludingTrade	tests/treasury.cpp CheckDeals	implemented	Deal items supplied by key.
-0x2b9a240	c6::Treasury::ChangeGoldBalance	tests/treasury.cpp CheckBalance	implemented	Setter omits events and signals.
+0x2b9a240	c6::Treasury::ChangeGoldBalance	tests/treasury.cpp CheckBalance	implemented	Saturating balance addition.
 0x2b9a280	c6::Treasury::ApplyBankruptcyPenalties	tests/treasury.cpp CheckPenalties	partial	Stock thresholds and disband callback. Omits bankruptcy notification.
-0x2b9a3a0	c6::Treasury::SetGoldBalance	tests/treasury.cpp CheckBalance	partial	Stores balance without change detection, event or signal.
+0x2b9a3a0	c6::Treasury::SetGoldBalance	tests/treasury.cpp CheckBalance	implemented	Optional report and game signal subscribers.
 0x2b9a450	c6::Treasury::CalculateGoldYield	tests/treasury.cpp CheckYield	implemented	Park tourism and monopoly eligibility supplied. Localized tracking omitted.
 0x2b9ac30	c6::Treasury::SetGoldRateChange	tests/treasury.cpp CheckYield	partial	Stores rate without change detection, event or signal.
 0x2b9ad00	c6::Treasury::ChangeGoldInterestPercent	tests/treasury.cpp CheckYield	implemented	-
-0x2b9ad80	c6::Treasury::MultiplyGoldBalance	tests/treasury.cpp CheckBalance	implemented	Setter omits events and signals.
+0x2b9ad80	c6::Treasury::MultiplyGoldBalance	tests/treasury.cpp CheckBalance	implemented	Saturating percentage change.
 0x2b9ae00	c6::Treasury::SelectUnitToDisband	tests/treasury.cpp CheckPenalties	partial	Candidate selection only. No unit lookup, removal, pairing changes or notifications.
 0x2b9b140	c6::Treasury::ChangeGoldDiplomaticDeal	tests/treasury.cpp CheckDeals	implemented	Deal items supplied by key.
 0x2b9b1f0	c6::Treasury::CanAfford	tests/treasury.cpp CheckCityQuote	implemented	Caller supplies unit quote or missing city.
 0x2b9b270	c6::Treasury::CanAfford	tests/treasury.cpp CheckCityQuote	implemented	Caller supplies building quote or missing city.
-0x2b9b2f0	c6::Treasury::CanAfford	tests/treasury.cpp CheckCityQuote	implemented	Caller supplies plot quote or missing city.
+0x2b9b2f0	c6::Treasury::CanAffordPlot	tests/found_city.cpp test_plot_admission, test_recorded_plot_purchase	implemented	CityPurchase binds one city. Looks up its live record and recomputes the quote.
 0x2b9b380	c6::Treasury::CanAfford	tests/treasury.cpp CheckCityQuote	implemented	Caller supplies district quote or missing city.
 0x2b9b400	c6::Treasury::GetTotalMaintenance	tests/treasury.cpp CheckMaintenance	partial	Numeric path only. No tracked breakdown of maintenance and deals.
 0x2b9b6d0	c6::Treasury::CalculateMaintenanceFromCities	tests/treasury.cpp CheckMaintenance	partial	Supplied building costs and district states. No tracked breakdown.

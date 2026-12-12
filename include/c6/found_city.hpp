@@ -19,6 +19,18 @@ struct Plot {
     bool water = false, impassable = false, city = false;
     Id feature = -1, district = -1, improvement = -1, improvement_owner = -1;
     std::optional<WorkerCityID> purchased{}, working{};
+    Id terrain = -1;
+    std::int16_t valid_domains = 0;
+    Hash yield_effect = 0;
+    void SetDomainValid(Id mask, bool enabled);
+    void SetWorkingCity(Id owner, Hash city);
+};
+
+struct PlotYieldEffect {
+    Hash id;
+    Id plot;
+    WorkerCityID city;
+    Id improvement;
 };
 
 struct Feature {
@@ -64,6 +76,13 @@ struct Record {
     void ChangeAmenitiesFromStartingEra(Id delta);
 };
 
+struct CityHexspace {
+    [[nodiscard]] static std::uint32_t ComputePlotsFromRadius(Id radius);
+    [[nodiscard]] static std::uint32_t GetNumPlots();
+    [[nodiscard]] static const Map::Plot* GetPlotFromCenterLocation(const Map&, PlotCoord, Id index);
+    [[nodiscard]] static const Map::Plot* GetPlotFromCityIndex(const Map&, const Record&, Id index);
+};
+
 struct Player {
     std::map<Hash, Record> cities{};
     Hash peak = 0, serial = 0;
@@ -89,8 +108,17 @@ struct World {
     religion::GameReligion& religions;
     std::map<Id, Player> players{};
     std::vector<Plot> plots{};
+    std::map<Id, Id> landmass_sizes{};
+    Hash yield_serial = 0;
+    std::vector<PlotYieldEffect> yield_effects{};
+    std::function<void(const PlotYieldEffect&)> yield_added{}, yield_destroyed{};
+    std::function<void(Id player, Id plot, Id delta)> visibility{};
+    std::function<void(PlotCoord, Id previous)> owner_report{}; // 0xf4fe1b62
+    std::function<void(PlotCoord, std::optional<WorkerCityID> current,
+        std::optional<WorkerCityID> prior)> owner_signal{}; // Game +0x1128
     std::map<Id, Feature> features{};
     std::set<Id> founders{}, auto_spread{}, capturable_improvements{};
+    std::set<Hash> annex_with_gold{initialization::major}; // Civilization levels with permission.
     std::map<Hash, Id> starting_tiles{};
     std::map<Id, Era> eras{}; // StartEra entries keyed by configured era index.
     Id minimum_range = 3, center_district = -1, game_era = 0;
@@ -122,6 +150,14 @@ struct World {
     [[nodiscard]] bool IsValidFoundLocation(Id owner, PlotCoord) const;
     [[nodiscard]] bool IsValidLocation(const Record&, Id x, Id y) const;
     [[nodiscard]] Id GetNumStartingPlots(const Record*) const;
+    [[nodiscard]] bool IsCoastalLand(const Map::Plot&, Id minimum) const;
+    [[nodiscard]] bool IsValidForDomain(const Map::Plot&, Id domain) const;
+    void SetValidDomains(const Map::Plot&);
+    void SetOwner(const Map::Plot&, Id player, Hash city);
+    Hash AddPlotYields(const Map::Plot&, const Record&, Id improvement);
+    void RemovePlotYields(Hash id);
+    void SetPurchasedByCity(PlotCoord, Id owner, Hash city);
+    void SetWorkingCity(PlotCoord, Id owner, Hash city);
     void AnnexPlot(Record&, PlotCoord);
     void AcquireRingPlot(Record&, const Map::Plot&, Id& remaining);
     void AcquirePlots(Record&, Id count, bool include_ring);

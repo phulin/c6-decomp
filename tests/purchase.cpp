@@ -249,7 +249,18 @@ void CheckDispatch() {
     Check(!manager.MakeBuilding(1, 1, Yield::faith, stale) && !manager.MakeUnit(1, 1, 1, Yield::gold, stale) &&
           stale.parameters->item.index == 4, "failed handler lookup preserves request");
     Check(!manager.CanStart(gold_unit, true) && !manager.Start(gold_unit), "unregistered purchase");
+    Check(!manager.MakePlot({1, 2}, stale) && stale.parameters->item.index == 4, "failed plot lookup");
+    stale.SetPlot({1, 2});
+    Check(stale.plot == PlotCoord{1, 2} && !stale.parameters && stale.yield == Yield::gold,
+          "plot setter changes kind and location without changing currency");
     manager.purchase = &f.p;
+    Check(manager.MakePlot({3, 4}, stale) && stale.plot == PlotCoord{3, 4} &&
+          stale.yield == Yield::none && !manager.CanStart(stale, true), "fresh plot request, no territory");
+    stale.SetBuilding(1, 2, Yield::gold);
+    Check(!stale.plot && stale.parameters->item.index == 1, "building replaces plot request");
+    stale.SetPlot({1, 2});
+    stale.SetUnit(2, 1, 0, Yield::faith);
+    Check(!stale.plot && stale.parameters->item.index == 2, "unit replaces plot request");
     f.queue.effects.preview = [](const auto& node) { return node.formation == 1; };
     Check(!manager.CanStart(gold_unit) && manager.CanStart(faith_unit, true), "inactive only previews");
     player.active = true;
