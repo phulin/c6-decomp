@@ -673,6 +673,10 @@ public:
     [[nodiscard]] bool IsHumanFirstActivated() const noexcept;
     [[nodiscard]] std::uint32_t GetActivePlayerCount() const noexcept;
     [[nodiscard]] std::uint32_t GetActiveAIPlayerCount() const;
+    [[nodiscard]] std::uint32_t GetActiveHumanPlayerCount() const;
+    [[nodiscard]] std::uint32_t GetUnprocessedAutomationCount(bool skip_game_complete) const;
+    [[nodiscard]] std::vector<std::int32_t> GetUnprocessedAutomationIDList() const;
+    [[nodiscard]] std::int32_t GetPlayerProcessingAutomation() const noexcept;
     [[nodiscard]] bool NeedsUpdate() const noexcept;
     void SetNeedsUpdate(bool value) noexcept;
     [[nodiscard]] bool AnyNeedTurnActivate() const noexcept;

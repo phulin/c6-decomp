@@ -1405,6 +1405,30 @@ bool Processor::IsHumanFirstActivated() const noexcept {
     return human_first_activated;
 }
 
+// Linux XP2 RVA 0x2b5c250
+std::uint32_t Processor::GetUnprocessedAutomationCount(bool skip_game_complete) const {
+    std::uint32_t count = 0;
+    for (auto id : LivingPlayers()) {
+        const auto& p = players.at(id);
+        if (!p.HasProcessedAutomation() && !(skip_game_complete && p.IsGameTurnComplete())) ++count;
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x2b5c300
+std::vector<std::int32_t> Processor::GetUnprocessedAutomationIDList() const {
+    std::vector<std::int32_t> result;
+    for (auto id : LivingPlayers()) {
+        if (!players.at(id).HasProcessedAutomation()) result.push_back(id);
+    }
+    return result;
+}
+
+// Linux XP2 RVA 0x2b5c3c0
+std::int32_t Processor::GetPlayerProcessingAutomation() const noexcept {
+    return processing_automation;
+}
+
 // Linux XP2 RVA 0x2b5c610
 std::uint32_t Processor::GetActivePlayerCount() const noexcept {
     return active_count;
@@ -1416,6 +1440,16 @@ std::uint32_t Processor::GetActiveAIPlayerCount() const {
     for (auto id : LivingPlayers()) {
         const auto& p = players.at(id);
         if (!p.human && p.IsTurnActive()) ++count;
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x2b5c6a0
+std::uint32_t Processor::GetActiveHumanPlayerCount() const {
+    std::uint32_t count = 0;
+    for (auto id : LivingPlayers()) {
+        const auto& p = players.at(id);
+        if (p.human && p.IsTurnActive()) ++count;
     }
     return count;
 }
@@ -1801,19 +1835,21 @@ void Processor::DoAutomation(std::int32_t id, TurnEffects& effects) {
     }
     const bool human = player.human;
     auto* roster = effects.automation[id];
+    processing_automation = id;
     if (!roster) {
-        if (effects.DoAutomation(id)) SetTurnActive(id, true, effects);
+        const bool reactivate = effects.DoAutomation(id);
+        processing_automation = -1;
+        if (reactivate) SetTurnActive(id, true, effects);
         player.automation_processed = player.turn_complete || !human;
         return;
     }
-    processing_automation = id;
     bool needs_attention = false;
     for (std::size_t i = 0; i < roster->size(); ++i) {
         auto& bound = *roster->at(i);
         const bool pending = bound.operations.HasPendingOperations();
         auto ctx = bound.context;
         ctx.turn = turn;
-        ctx.automation_player = id;
+        ctx.automation_player = GetPlayerProcessingAutomation();
         ctx.turn_active = player.active;
         ctx.tactical_commands = true;
         ctx.player_human = human;

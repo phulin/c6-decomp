@@ -192,6 +192,7 @@ struct Fixture : c6::TurnEffects {
     }
 
     bool DoAutomation(Id id) override {
+        check(state.GetPlayerProcessingAutomation() == id, "host automation sees its owner");
         check(!state.players[id].active && !state.players[id].automation_processed,
               "automation before deactivation");
         trace.push_back("automation " + std::to_string(id));
@@ -1584,14 +1585,14 @@ void test_unit_automation() {
         int engine_queries = 0;
         void ReportTurn(TurnReport report) override { reports.push_back(report); }
         bool ApproveTurnUnready(Id id, unsigned reason) override {
-            check(id == 0 && state.processing_automation == -1, "approval after all unit operations");
+            check(id == 0 && state.GetPlayerProcessingAutomation() == -1, "approval after all unit operations");
             requests.push_back(reason);
             return accept;
         }
         bool EngineWantsUnready(Id) override { ++engine_queries; return engine; }
         bool HasOpenSession(Id, Id) override { return pending_session; }
         std::optional<bool> CanStartOperation(Id id, Id, Id) override {
-            check(state.processing_automation == id, "automation owner during script");
+            check(state.GetPlayerProcessingAutomation() == id, "automation owner during script");
             return false;
         }
         void Send(Id, movement::Id, skip_turn::Event) override {}
@@ -2309,6 +2310,27 @@ void test_live_diplomacy() {
     s.Update(f);
     check(s.IsNewTurn() && diplomacy.open.empty() && !diplomacy.closed.empty(),
           "game turn ended closes sessions");
+}
+
+void test_automation_queries() {
+    Fixture f;
+    auto& s = f.state;
+    s.alive_order = {63, 1, 62, 0};
+    s.players[63].automation_processed = true;
+    s.players[1].game_turn_complete = true;
+    s.players[62].turn_complete = true;
+    s.players[62].active = s.players[0].active = true;
+    s.players[3].human = s.players[3].active = true;
+    check(s.GetPlayerProcessingAutomation() == -1 && s.GetActiveHumanPlayerCount() == 1 &&
+          s.GetUnprocessedAutomationCount(false) == 3 && s.GetUnprocessedAutomationCount(true) == 2 &&
+          s.GetUnprocessedAutomationIDList() == std::vector<Id>{1, 62, 0},
+          "living order, independent completion bits and active humans");
+    s.players[1].active = true;
+    s.players[1].automation_processed = true;
+    s.players[62].game_turn_complete = true;
+    check(s.GetActiveHumanPlayerCount() == 2 && s.GetUnprocessedAutomationCount(true) == 1 &&
+          s.GetUnprocessedAutomationIDList() == std::vector<Id>{62, 0},
+          "automation ID list includes game-complete players");
 }
 
 void test_unready_message() {
@@ -3168,6 +3190,7 @@ int main(int argc, char** argv) {
         test_player_predicates();
         test_handoffs();
         test_live_diplomacy();
+        test_automation_queries();
         test_unready_message();
         test_bound_notifications();
         test_player_selection();

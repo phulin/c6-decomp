@@ -186,8 +186,12 @@ rva	implementation	test	status	limits
 0x2b5be70	c6::Processor::IsHumanFirstActivated	tests/turn.cpp test_unready_message	implemented	-
 0x2b5be80	c6::Processor::SetSimultaneousTurns	tests/turn.cpp test_phase_activation	implemented	Host receives notification hash. Localization excluded.
 0x2b5c230	c6::PlayerTurn::HasProcessedAutomation	tests/turn.cpp test_activation_events	implemented	-
+0x2b5c250	c6::Processor::GetUnprocessedAutomationCount	tests/turn.cpp test_automation_queries	implemented	Living roster.
+0x2b5c300	c6::Processor::GetUnprocessedAutomationIDList	tests/turn.cpp test_automation_queries	implemented	Living roster.
+0x2b5c3c0	c6::Processor::GetPlayerProcessingAutomation	tests/turn.cpp test_automation_queries, test_unit_automation	implemented	-
 0x2b5c610	c6::Processor::GetActivePlayerCount	tests/turn.cpp test_unready_message	implemented	-
 0x2b5c620	c6::Processor::GetActiveAIPlayerCount	tests/turn.cpp test_unready_message	implemented	-
+0x2b5c6a0	c6::Processor::GetActiveHumanPlayerCount	tests/turn.cpp test_automation_queries	implemented	Living roster.
 0x2b5c720	c6::Processor::UpdatePlayer	tests/turn.cpp test_activation_events	implemented	External AI and blocking state. Performance logging omitted.
 0x2b5c890	c6::Processor::AnyNeedTurnActivate	tests/turn.cpp test_phase_reports	implemented	Scans the living roster.
 0x2b5cb10	c6::movement::Unit::NeedsAttention	tests/skip_turn.cpp Automation	implemented	-

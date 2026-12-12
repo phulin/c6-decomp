@@ -366,6 +366,12 @@ this model.
 
 ## Unit automation and returning control
 
+The pending ID list follows the living roster and includes players whose
+game turn is complete. The count optionally skips those players. Ordinary
+turn completion alone has no effect on either query. During automation the
+processor exposes the current player ID to unit and host callbacks. It
+clears the ID before asking to return control.
+
 Supply `TurnEffects::automation[id]` in player unit order. An empty bound
 roster still performs diplomacy and engine queries. XP2 clears each operation
 timer before the front handler checks automatic activation. A human who
