@@ -720,6 +720,11 @@ void CheckGrowthModifiers() {
         "housing is clamped to zero before subtracting population");
     Check(CityGrowth::GetHousingGrowthModifier(city, 3, standard) == 128,
         "housing uses the current population");
+    Check(CityGrowth::GetLoyaltyLevel(-1) == -1 && CityGrowth::GetLoyaltyLevel(0) == 0
+        && CityGrowth::GetLoyaltyLevel(26 * 256 - 1) == 0 && CityGrowth::GetLoyaltyLevel(26 * 256) == 1
+        && CityGrowth::GetLoyaltyLevel(51 * 256) == 2 && CityGrowth::GetLoyaltyLevel(76 * 256) == 3
+        && CityGrowth::GetLoyaltyLevel(101 * 256 - 1) == 3 && CityGrowth::GetLoyaltyLevel(101 * 256) == -1,
+        "whole loyalty selects the first inclusive stock level");
     Check(CityGrowth::GetLoyaltyGrowthModifier(-1) == 256, "no loyalty level gives full growth");
     Check(CityGrowth::GetLoyaltyGrowthModifier(26 * 256 - 1) == 0, "25 fractional loyalty");
     Check(CityGrowth::GetLoyaltyGrowthModifier(26 * 256) == 64, "26 loyalty");

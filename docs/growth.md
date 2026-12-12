@@ -59,9 +59,10 @@ loyalty and other growth modifiers. Refresh these inputs after completion or
 assignment changes. The caller owns the worker state and borrowed source rows.
 Neither these rows nor the worker array is stored in the game snapshot.
 
-The following paths were inspected in the Linux binary above. The
-[function inventory](functions/food.tsv) lists direct tests and the scope of
-each implementation.
+This section describes the food-only projection used by the growth helpers.
+The [city yield calculation](city_yield.md) also accepts live plots, regional
+buildings and the other yield types. The [function inventory](functions/food.tsv)
+links the shared addresses to those expanded implementations and direct tests.
 
 | Query | Linux RVAs | Behavior |
 |---|---|---|

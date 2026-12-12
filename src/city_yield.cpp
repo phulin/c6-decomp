@@ -1,0 +1,577 @@
+#include "c6/city_yield.hpp"
+
+#include <algorithm>
+#include <array>
+#include <tuple>
+
+namespace c6 {
+namespace {
+using Index = CityYields::Index;
+using Hash = CityYields::Hash;
+
+Index add(Index a, Index b) {
+    return static_cast<Index>(static_cast<Hash>(a) + b);
+}
+
+Index product(Index a, Index b) {
+    return static_cast<Index>(std::int64_t{a} * b);
+}
+
+Index q8(Index amount) {
+    return product(amount, 256);
+}
+
+Index multiply(Index a, Index b) {
+    return static_cast<Index>((std::int64_t{a} * b) >> 8);
+}
+
+Index sum_rows(const std::vector<plot_yield::Change>& rows, Index yield) {
+    Index total = 0;
+    for (const auto& row : rows) {
+        if (row.yield != -1 && row.yield == yield) total = add(total, row.amount);
+    }
+    return total;
+}
+
+const BuildingAdjustment* first_adjustment(
+    const std::vector<BuildingAdjustment>& rows, Index type, Index yield,
+    const std::map<Index, Index>& replacements) {
+    for (const auto& row : rows) {
+        if (row.building == type && row.yield == yield) return &row;
+        const auto it = replacements.find(row.building);
+        if (it != replacements.end() && it->second == type && row.yield == yield) return &row;
+    }
+    return nullptr;
+}
+
+GameAttribute zero_yield() {
+    GameAttribute result;
+    result.modifier.minimum_q8 = q8(-100);
+    return result;
+}
+
+} // namespace
+
+// Linux XP2 RVA 0x286f450
+Index CityYields::GetPlotWorkers(const Map::Plot& plot) const {
+    const auto found = std::ranges::find(state.plots, plot.index);
+    const auto index = found == state.plots.end() ? -1 : static_cast<Index>(found - state.plots.begin());
+    return citizens.GetPlotIndexWorkers(index);
+}
+
+// Linux XP2 RVA 0x2895950
+Index CityYields::GetYieldFromTiles(Index yield) const {
+    Index total = 0;
+    for (const auto index : state.plots) {
+        const auto* plot = rules.map.GetPlot(index);
+        if (!plot) continue;
+        const auto workers = GetPlotWorkers(*plot);
+        if (workers > 0) {
+            const auto amount = rules.GetPlotYield(*plot, yield, state.key.owner, false);
+            total = add(total, q8(product(workers, amount)));
+        }
+    }
+    if (capital) {
+        for (const auto type : outside_improvements) {
+            if (type == -1) continue;
+            for (const auto index : improvement_plots) {
+                const auto* plot = rules.map.GetPlot(index);
+                if (plot && rules.plots.at(index).improvement == type) {
+                    total = add(total, q8(rules.GetPlotYield(*plot, yield, state.key.owner, false)));
+                }
+            }
+        }
+    }
+    return total;
+}
+
+// Linux XP2 RVA 0x2895f50
+Index CityYields::GetYieldFromPopulation(Index yield) const {
+    const auto& types = rules.defs.types;
+    Index total = 0;
+    if (yield == types.science || yield == types.culture) {
+        const auto percent = yield == types.science ? 50 : 30;
+        total = multiply(q8(city.GetPopulation()), q8(percent)) / 100;
+    } else if (yield == types.gold && citizens.unassigned > 0) {
+        total = multiply(q8(citizens.unassigned), q8(50)) / 100;
+    }
+    return add(total, multiply(effects.at(yield).extra_per_population_q8, q8(city.GetPopulation())));
+}
+
+// Linux XP2 RVA 0x2889060
+Index CityYields::GetGoldFromCitizens() const {
+    return gold_per_citizen > 0 ? q8(product(city.GetPopulation(), gold_per_citizen)) : 0;
+}
+
+// Linux XP2 RVA 0x26ac150
+Index CityYields::GetGenericEquivalent(Index type) const {
+    const auto& rows = buildings.at(type).replaces;
+    return rows.empty() ? type : rows.front();
+}
+
+// Linux XP2 RVA 0x2865510
+const BuildingAdjustment* CityYields::FindYieldModifier(Index type, Index yield) const {
+    for (const auto& row : modifiers) {
+        if (row.building == type && row.yield == yield) return &row;
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2865970
+const BuildingAdjustment* CityYields::FindYieldChange(Index type, Index yield) const {
+    return first_adjustment(adjustments, type, yield, build_building);
+}
+
+// Linux XP2 RVA 0x2865d50
+const BuildingAdjustment* CityYields::FindYieldChangeCityStates(Index type, Index yield) const {
+    return first_adjustment(city_states, type, yield, build_building);
+}
+
+// Linux XP2 RVA 0x2865780
+Index CityYields::GetYieldChange(Index type, Index yield) const {
+    const auto& def = buildings.at(type);
+    DistrictCopy copy{-1, -1};
+    for (const auto& row : def.copies) {
+        if (row) copy = *row;
+    }
+    Index amount = 0;
+    if (copy.new_yield == yield && copy.old_yield != -1 && def.prerequisite) {
+        amount = district_yield(*def.prerequisite, copy.old_yield);
+    }
+    if (def.wonder) {
+        for (const auto& row : wonder_changes) {
+            if (row.yield == yield) {
+                amount = add(amount, row.amount);
+                break;
+            }
+        }
+    }
+    const auto* row = FindYieldChange(type, yield);
+    return row ? add(amount, row->amount) : amount;
+}
+
+// Linux XP2 RVA 0x2865b00
+Index CityYields::GetYieldChangeFromFeature(Index feature, Index yield) const {
+    Index total = 0;
+    for (const auto& row : features) {
+        if (row.feature == feature && row.yield == yield) total = add(total, row.amount);
+    }
+    return total;
+}
+
+// Linux XP2 RVA 0x28654c0
+Index CityYields::GetYieldModifier(Index type, Index yield) const {
+    const auto* row = FindYieldModifier(GetGenericEquivalent(type), yield);
+    return row ? row->amount : 0;
+}
+
+// Linux XP2 RVA 0x2865d10
+Index CityYields::GetYieldChangeCityStates(Index type, Index yield) const {
+    const auto* row = FindYieldChangeCityStates(type, yield);
+    return row ? row->amount : 0;
+}
+
+// Linux XP2 RVA 0x28969f0
+Index CityYields::CalculateYieldFromBuildingType(Index type, Index yield, bool powered) const {
+    const auto& def = buildings.at(type);
+    if (!def.valid) return 0;
+    Index total = q8(sum_rows(def.changes, yield));
+    if (powered) {
+        for (const auto& row : def.powered) {
+            if (row.yield != -1 && row.yield == yield) {
+                total = add(total, q8(row.amount));
+                total = add(total, q8(effects.at(yield).powered_row_bonus));
+            }
+        }
+    }
+    return total;
+}
+
+// Linux XP2 RVA 0x2896bb0
+Index CityYields::ApplyYieldModifiers(Index base_q8, Index type, Index yield) const {
+    // Use the same fixed-point steps as the growth component's food projection.
+    BuildingFood steps;
+    steps.adjustment = GetYieldChange(type, yield);
+    const auto location = state.buildings ? state.buildings->GetBuildingLocation(type) : -1;
+    if (rules.map.GetPlot(location)) {
+        const auto feature = rules.plots.at(location).feature;
+        if (feature != -1) steps.feature = GetYieldChangeFromFeature(feature, yield);
+    }
+    steps.modifier_percent = GetYieldModifier(type, yield);
+    steps.city_states = GetYieldChangeCityStates(type, yield);
+    return City::ApplyBuildingFoodModifiers(base_q8, steps);
+}
+
+// Linux XP2 RVA 0x2897020
+Index CityYields::CalculateYieldFromOwnedBuilding(Index type, Index yield) const {
+    const auto* owned = state.buildings;
+    if (!owned || !owned->HasBuilding(type) || owned->IsPillaged(type)) return 0;
+    const auto& def = buildings.at(type);
+    if (!def.valid) return 0;
+    auto value = CalculateYieldFromBuildingType(type, yield, fully_powered);
+    const auto age = static_cast<Index>(std::int64_t{game_era} - owned->GetEraCreated(type));
+    if (age > 0) value = add(value, q8(product(age, sum_rows(def.per_era, yield))));
+    value = ApplyYieldModifiers(value, type, yield);
+    if (def.regional_range > 0) {
+        const auto it = regional_districts.find(owned->GetBuildingLocation(type));
+        if (it != regional_districts.end()) value = add(value, q8(sum_rows(it->second.extra, yield)));
+    }
+    return value;
+}
+
+// Linux XP2 RVA 0x2896d00
+Index CityYields::CalculateRegionalYield(Index type, Index yield, Index& sum_q8) const {
+    Index best = 0;
+    sum_q8 = 0;
+    const auto& def = buildings.at(type);
+    const auto visit = [&](const plot_yield::CityState& source) {
+        const auto* owned = source.buildings;
+        if (!owned || !owned->HasBuilding(type) || owned->IsPillaged(type) || !def.valid) return;
+        const auto plot = owned->GetBuildingLocation(type);
+        const auto it = regional_districts.find(plot);
+        const auto extra = it == regional_districts.end() ? nullptr : &it->second;
+        const auto range = add(def.regional_range, extra ? extra->range : 0);
+        if (rules.map.GetPlotDistance(state.center, plot) > range) return;
+        const bool local = source.key == state.key;
+        const bool powered = local ? fully_powered : other_power.at(source.key.id);
+        auto value = CalculateYieldFromBuildingType(type, yield, powered);
+        if (local) value = ApplyYieldModifiers(value, type, yield);
+        if (extra) value = add(value, q8(sum_rows(extra->extra, yield)));
+        sum_q8 = add(sum_q8, value);
+        best = std::max(best, value);
+    };
+    bool visited_self = false;
+    for (const auto& source : rules.cities) {
+        if (source.key.owner != state.key.owner) continue;
+        if (source.key == state.key) visited_self = true;
+        visit(source);
+    }
+    if (!visited_self) visit(state);
+    return best;
+}
+
+// Linux XP2 RVA 0x2896ff0
+bool CityYields::IsAllowIncomingRegionalStacking(Index yield) const {
+    return static_cast<Hash>(yield) < effects.size() && effects[yield].regional_stacking > 0;
+}
+
+// Linux XP2 RVA 0x2895b60
+TrackedValue CityYields::CalculateYieldFromBuildings(Index yield) const {
+    TrackedValue total;
+    for (Index type = 0; static_cast<Hash>(type) < buildings.size(); ++type) {
+        const auto& def = buildings[type];
+        if (!def.valid) return {};
+        Index value;
+        if (def.regional_range <= 0) {
+            value = CalculateYieldFromOwnedBuilding(type, yield);
+        } else {
+            Index sum = 0;
+            value = CalculateRegionalYield(type, yield, sum);
+            if (IsAllowIncomingRegionalStacking(yield)) {
+                value = sum;
+            } else {
+                Index winner = type;
+                for (auto other : def.mutually_exclusive) {
+                    if (other == -1 || other == type) continue;
+                    const auto candidate = CalculateRegionalYield(other, yield, sum);
+                    if (std::tie(candidate, buildings.at(other).cost, other)
+                        > std::tie(value, buildings[winner].cost, winner)) {
+                        winner = other;
+                        value = candidate;
+                    }
+                }
+                if (winner != type) continue;
+            }
+        }
+        total.total_q8 = add(total.total_q8, value);
+    }
+    return total;
+}
+
+// Linux XP2 RVA 0x28973c0
+Index CityYields::GetYieldFromBuildings(Index yield) const {
+    return CalculateYieldFromBuildings(yield).Value();
+}
+
+// Linux XP2 RVA 0x291edc0
+Index DistrictYields::GetAppealYield(Index yield) const {
+    Index total = 0;
+    for (const auto& row : appeal) {
+        if (row.yield == yield && rules.GetAppeal(plot) >= row.minimum) {
+            total = add(total, row.amount);
+        }
+    }
+    return total;
+}
+
+// Linux XP2 RVA 0x291ed00
+Index DistrictYields::GetAdjacencyYield(Index yield, bool modified) const {
+    if (state.pillaged) return 0;
+    auto value = map_adjacency(state.type, yield, plot);
+    value = add(value, sum_rows(base_changes, yield));
+    value = add(value, GetAppealYield(yield));
+    if (modified) {
+        const auto percent = sum_rows(adjacency_percent, yield);
+        if (percent != 0) value = product(add(percent, 100), value) / 100;
+    }
+    return value;
+}
+
+// Linux XP2 RVA 0x291ebd0
+Index DistrictYields::GetBaseYield(Index yield) const {
+    if (state.pillaged) return 0;
+    auto base = sum_rows(changes, yield);
+    for (const auto& row : mirrors) {
+        if (row.new_yield == yield) {
+            // The native loop repeats the modified adjacency calculation
+            // for the source yield. It never follows another mirror.
+            base = add(base, GetAdjacencyYield(row.old_yield, true));
+        }
+    }
+    return base;
+}
+
+// Linux XP2 RVA 0x291eba0
+Index DistrictYields::GetYield(Index yield) const {
+    const auto base = GetBaseYield(yield);
+    return add(base, GetAdjacencyYield(yield, true));
+}
+
+// Linux XP2 RVA 0x2896100
+TrackedValue CityYields::CalculateYieldFromDistricts(Index yield) const {
+    TrackedValue total;
+    for (const auto* instance : state.districts) {
+        if (instance && instance->complete) {
+            total.total_q8 = add(total.total_q8, q8(district_yield(*instance, yield)));
+        }
+    }
+    const auto extra = effects.at(yield).per_district;
+    if (extra > 0) total.total_q8 = add(total.total_q8, q8(product(district_count, extra)));
+    return total;
+}
+
+// Linux XP2 RVA 0x2896290
+Index CityYields::GetYieldFromOutgoingTradeRoutes(Index yield) const {
+    return outgoing_q8 ? outgoing_q8(state.key, yield) : 0;
+}
+
+// Linux XP2 RVA 0x28962e0
+Index CityYields::GetYieldFromIncomingTradeRoutes(Index yield) const {
+    return incoming_q8 ? incoming_q8(state.key, yield) : 0;
+}
+
+// Linux XP2 RVA 0x28c8770
+Index CityYields::GetYieldFromForeignRoutesPassingThrough(Index yield) const {
+    if (static_cast<Hash>(yield) >= effects.size()) return 0;
+    return multiply(effects[yield].per_foreign_route_q8, q8(foreign_routes));
+}
+
+// Linux XP2 RVA 0x2896330
+Index CityYields::GetYieldFromMajorTradePartners(Index yield) const {
+    const auto extra = effects.at(yield).per_major_partner_q8;
+    return extra > 0 ? multiply(extra, q8(major_partners)) : 0;
+}
+
+// Linux XP2 RVA 0x28c6bc0
+Index CityYields::GetCalculatedResourceYieldByCount(Index yield) const {
+    if (yield == -1) return 0;
+    const auto bonus = effects.at(yield).per_resource_count;
+    if (bonus <= 0) return 0;
+    Index total = 0;
+    for (const auto count : local_resources) {
+        if (count > 0) total = add(total, product(product(count, bonus), count));
+    }
+    return total;
+}
+
+// Linux XP2 RVA 0x28c6c70
+Index CityYields::GetCalculatedYieldByNumberOfResources(Index yield) const {
+    if (yield == -1) return 0;
+    const auto bonus = effects.at(yield).per_resource_type;
+    if (bonus <= 0) return 0;
+    const auto count = std::ranges::count_if(local_resources, [](Index n) { return n > 0; });
+    return product(static_cast<Index>(count), bonus);
+}
+
+// Linux XP2 RVA 0x28963f0
+Index CityYields::CalculateYieldPerTerrainType(Index yield) const {
+    Index total = 0;
+    for (const auto& row : terrain_yields) {
+        if (row.yield != yield) continue;
+        Index count = 0;
+        for (const auto index : state.plots) {
+            if (!rules.map.GetPlot(index)) continue;
+            const auto working = working_cities.find(index);
+            if (working == working_cities.end() || working->second != state.key.id) continue;
+            const auto terrain = rules.plots.at(index).terrain;
+            if (terrain != -1 && terrain == row.terrain) ++count;
+        }
+        total = add(total, multiply(q8(count), row.amount_q8) >> 8);
+    }
+    return total;
+}
+
+// Linux XP2 RVA 0x26ad840
+Index CityYields::GetYieldOffsetFromFaith(Index yield) const {
+    const auto percent = q8(effects.at(yield).from_faith_percent);
+    const auto faith = rules.defs.types.faith;
+    if (yield == faith || percent <= 0) return 0;
+    return multiply(CalculateYield(faith).Value(), percent) / 100;
+}
+
+// Linux XP2 RVA 0x28965a0
+void CityYields::AddProductionSpecificYield(GameAttribute& value, Index yield, Hash kind) const {
+    if (yield != rules.defs.types.production) return;
+    const ProductionYield* effect;
+    switch (kind) {
+    case 0xd8a30267u: effect = &building; break;
+    case 0x080d3734u: effect = &district; break;
+    case 0x15d11e18u: effect = &unit; break;
+    default: return;
+    }
+    value.base.total_q8 = add(value.base.total_q8, q8(effect->bonus));
+    if (effect->multiplier_q8 != 256) {
+        const auto percent = multiply(q8(100), add(effect->multiplier_q8, -256));
+        const auto rounded = (percent >> 8) + ((percent >> 7) & 1);
+        value.modifier.total_q8 = add(value.modifier.total_q8, q8(rounded));
+    }
+}
+
+// Linux XP2 RVA 0x28968f0
+GameAttribute CityYields::CalculateProductionSpecificYield(Index yield, Hash kind) const {
+    auto value = zero_yield();
+    AddProductionSpecificYield(value, yield, kind);
+    return value;
+}
+
+// Linux XP2 RVA 0x2b60620
+Index WorshipYields::GetReligiousBuildingYieldMultiplier(Index yield, bool domestic) const {
+    Index total = 0;
+    for (const auto& row : modifiers) {
+        if (row.yield == yield && (domestic || !row.founder_only)) total = add(total, row.percent);
+    }
+    return total;
+}
+
+// Linux XP2 RVA 0x2897e70
+Index CityYields::GetCityHappinessYieldModifier(Happiness level, Index yield) const {
+    Index total = 0;
+    for (const auto& row : happiness_modifiers) {
+        if (row.happiness == level && row.yield == yield) total = add(total, q8(row.percent));
+    }
+    return total;
+}
+
+// Linux XP2 RVA 0x2be3590
+Index CityYields::GetHappinessNonFoodYieldModifier(Happiness level, Index yield) const {
+    constexpr std::array percentages{-40, -30, -20, -10, 0, 10, 20};
+    const auto index = static_cast<Hash>(level);
+    if (index >= percentages.size()) return 0;
+    return add(q8(percentages[index]), GetCityHappinessYieldModifier(level, yield));
+}
+
+// Linux XP2 RVA 0x2be36b0
+Index CityYields::GetPowerYieldModifier(Index) const {
+    return 0;
+}
+
+// Linux XP2 RVA 0x2894ee0
+GameAttribute CityYields::CalculateYield(Index yield, Hash kind) const {
+    auto result = zero_yield();
+    auto& base = result.base.total_q8;
+    auto& modifier = result.modifier.total_q8;
+    const auto& row = effects.at(yield);
+    base = GetYieldFromTiles(yield);
+    base = add(base, CalculateYieldFromBuildings(yield).Value());
+    base = add(base, GetYieldFromPopulation(yield));
+    base = add(base, CalculateYieldFromDistricts(yield).Value());
+    base = add(base, GetYieldFromOutgoingTradeRoutes(yield));
+    base = add(base, GetYieldFromIncomingTradeRoutes(yield));
+    base = add(base, GetYieldFromMajorTradePartners(yield));
+    base = add(base, GetYieldFromForeignRoutesPassingThrough(yield));
+    base = add(base, q8(row.great_works));
+    base = add(base, q8(GetCalculatedResourceYieldByCount(yield)));
+    base = add(base, q8(GetCalculatedYieldByNumberOfResources(yield)));
+    base = add(base, q8(CalculateYieldPerTerrainType(yield)));
+    base = add(base, q8(row.change));
+    if (row.project_q8 > 0) base = add(base, row.project_q8);
+    const auto faith = GetYieldOffsetFromFaith(yield);
+    if (faith > 0) base = add(base, faith);
+    AddProductionSpecificYield(result, yield, kind);
+    if (yield == rules.defs.types.gold) base = add(base, GetGoldFromCitizens());
+
+    const auto majority = religion ? religion->GetMajorityReligion() : -1;
+    if (majority > 0 && worship) {
+        const auto* founder = worship(majority);
+        if (founder && founder->building != -1 && state.buildings
+            && state.buildings->HasBuilding(founder->building)) {
+            const bool domestic = state.key.owner == founder->founder;
+            modifier = add(modifier, q8(founder->GetReligiousBuildingYieldMultiplier(yield, domestic)));
+        }
+    }
+    if (row.follower_percent && religion) {
+        modifier = add(modifier, q8(product(row.follower_percent, religion->GetNumFollowers(majority))));
+    }
+    if (row.per_title_percent_q8 && established_governor_titles) {
+        modifier = add(modifier, multiply(row.per_title_percent_q8, q8(*established_governor_titles)));
+    }
+    modifier = add(modifier, add(q8(row.modifier_percent), q8(row.diplomatic_percent)));
+    modifier = add(modifier, GetPowerYieldModifier(yield));
+    if (yield != rules.defs.types.food) {
+        modifier = add(modifier, GetHappinessNonFoodYieldModifier(happiness, yield));
+        const auto level = CityGrowth::GetLoyaltyLevel(loyalty_q8);
+        constexpr std::array loyalty_percent{-100, -50, -25, 0};
+        if (level != -1) modifier = add(modifier, q8(loyalty_percent[level]));
+    }
+    return result;
+}
+
+// Linux XP2 RVA 0x2894ea0
+GameAttribute CityYields::CalculateYield(Index yield) const {
+    return CalculateYield(yield, queue.GetCurrentProductionKind());
+}
+
+// Linux XP2 RVA 0x2897270
+Index CityYields::GetYield(Index yield) const {
+    auto index = static_cast<Hash>(yield);
+    if (index >= effects.size()) {
+        if (index <= 0x7ff) return 0;
+        const auto& defs = rules.defs.yields;
+        const auto found = std::ranges::find(defs.rbegin(), defs.rend(), index, &plot_yield::Yield::hash);
+        if (found == defs.rend()) return 0;
+        index = static_cast<Hash>(found.base() - defs.begin() - 1);
+    }
+    if (!locked) return CalculateYield(index).Value();
+    auto& cached = cache.at(index);
+    if (!cached) cached = CalculateYield(index).Value();
+    return *cached;
+}
+
+// Linux XP2 RVA 0x2897370
+Index CityYields::GetYield(Index yield, Hash kind) const {
+    return CalculateYield(yield, kind).Value();
+}
+
+// Linux XP2 RVA 0x2894950
+void CityYields::OnGameStateLocked(bool value) {
+    if (value) {
+        for (auto& entry : cache) entry.reset();
+    }
+}
+
+// Linux XP2 RVA 0x2854780
+Index CityYields::GetProductionYield() const {
+    return GetYield(rules.defs.types.production);
+}
+
+// Linux XP2 RVA 0x28547b0
+Index CityYields::GetProductionYield(Hash kind) const {
+    return GetYield(rules.defs.types.production, kind);
+}
+
+void CityYields::ClearProjectYields() {
+    for (auto& effect : effects) effect.project_q8 = 0;
+    project = 0xffffffffu;
+}
+
+} // namespace c6

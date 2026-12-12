@@ -841,16 +841,24 @@ std::int32_t CityGrowth::GetHousingGrowthModifier(
     return economic.GetHousingSurplusReduction(std::max(housing, 0) - city.population);
 }
 
+// Linux XP2 RVA 0x2874ab0
+std::int32_t CityGrowth::GetLoyaltyLevel(std::int32_t loyalty_q8) noexcept {
+    const auto loyalty = loyalty_q8 >> 8;
+    constexpr std::array minimum{0, 26, 51, 76};
+    constexpr std::array maximum{25, 50, 75, 100};
+    for (std::size_t i = 0; i < minimum.size(); ++i) {
+        if (loyalty <= maximum[i] && loyalty >= minimum[i]) {
+            return static_cast<std::int32_t>(i);
+        }
+    }
+    return -1;
+}
+
 // Linux XP2 RVA 0x288af10
 std::int32_t CityGrowth::GetLoyaltyGrowthModifier(std::int32_t loyalty_q8) noexcept {
-    const auto loyalty = loyalty_q8 >> 8;
-    if (loyalty < 0 || loyalty > 75) {
-        return q8_scale;  // Fully loyal or no matching level.
-    }
-    if (loyalty <= 25) {
-        return 0;
-    }
-    return loyalty <= 50 ? q8_scale / 4 : 3 * q8_scale / 4;
+    constexpr std::array factors{0, q8_scale / 4, 3 * q8_scale / 4, q8_scale};
+    const auto level = GetLoyaltyLevel(loyalty_q8);
+    return level == -1 ? q8_scale : factors[level];
 }
 
 // Linux XP2 RVA 0x288aeb0

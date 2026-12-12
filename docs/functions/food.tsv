@@ -1,10 +1,10 @@
 rva	implementation	test	status	limits
 0x286f480	c6::CityCitizens::GetPlotIndexWorkers	tests/growth.cpp CheckPlotWorkers	implemented	-
 0x286ec00	c6::CityCitizens::AssignCitizenToWorkPlot	tests/growth.cpp CheckPlotWorkers, CheckWorkerReports	implemented	Resolved index and capacity. Optional worker-change reports.
-0x2895950	c6::City::GetFoodFromTiles	tests/growth.cpp CheckPlotWorkers	partial	Food only. Caller supplies plot food. No outside-territory improvement rows.
-0x28969f0	c6::City::CalculateFoodFromBuildingType	tests/growth.cpp CheckBuildingFood	partial	Valid definitions only. Food rows selected by caller.
-0x2896bb0	c6::City::ApplyBuildingFoodModifiers	tests/growth.cpp CheckBuildingFood	partial	Food only. Caller supplies applicable feature and building effects.
-0x2897020	c6::City::CalculateFoodFromOwnedBuilding	tests/growth.cpp CheckBuildingFood	partial	Local food only. No missing definition or regional district bonus.
-0x2895b60	c6::City::CalculateFoodFromBuildings	tests/growth.cpp CheckBuildingFood	partial	Local food only. No regional selection, missing definitions or tracked steps.
-0x2895f50	c6::City::GetFoodFromPopulation	tests/growth.cpp CheckFoodYield	partial	Food only. Extra Q8 yield supplied.
-0x2894ee0	c6::City::GetFoodYield	tests/growth.cpp CheckFoodYield	partial	Food only. Remaining base and modifier steps supplied in aggregate. Returns final Q8 value.
+0x2895950	c6::CityYields::GetYieldFromTiles	tests/city_yield.cpp CheckTiles	implemented	Resolved capital improvement rows and player plot list. Uses plot_yield::Rules.
+0x28969f0	c6::CityYields::CalculateYieldFromBuildingType	tests/city_yield.cpp CheckBuildings	implemented	Powered rows joined by building and yield index.
+0x2896bb0	c6::CityYields::ApplyYieldModifiers	tests/city_yield.cpp CheckBuildings	implemented	Uses common numeric steps with the food projection.
+0x2897020	c6::CityYields::CalculateYieldFromOwnedBuilding	tests/city_yield.cpp CheckBuildings	implemented	Resolved era rows, local power and extra regional yield.
+0x2895b60	c6::CityYields::CalculateYieldFromBuildings	tests/city_yield.cpp CheckRegional	implemented	Includes regional selection and stacking. No localized labels.
+0x2895f50	c6::CityYields::GetYieldFromPopulation	tests/city_yield.cpp CheckPopulation	implemented	Stock science, culture and unassigned gold parameters.
+0x2894ee0	c6::CityYields::CalculateYield	tests/city_yield.cpp CheckBase, CheckModifiers, CheckProduction, CheckGranary	implemented	Explicit production kind. Numeric steps only. Supplied trade, district, Great Work, religion, governor, diplomacy and power inputs.

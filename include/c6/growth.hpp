@@ -325,6 +325,7 @@ struct CityGrowth {
     // These modifiers are Q8 fractions. An overall multiplier of 256 means full growth.
     [[nodiscard]] static std::int32_t GetHousingGrowthModifier(
         const City& city, std::int32_t housing, const Economic& economic);
+    [[nodiscard]] static std::int32_t GetLoyaltyLevel(std::int32_t loyalty_q8) noexcept;
     [[nodiscard]] static std::int32_t GetLoyaltyGrowthModifier(std::int32_t loyalty_q8) noexcept;
     [[nodiscard]] static std::int32_t GetOtherGrowthModifier(const GrowthInputs& inputs);
     [[nodiscard]] static std::int32_t GetOverallGrowthModifier(

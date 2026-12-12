@@ -1,0 +1,189 @@
+#pragma once
+
+#include "c6/attribute.hpp"
+#include "c6/plot_yield.hpp"
+#include "c6/religion.hpp"
+
+#include <cstdint>
+#include <functional>
+#include <map>
+#include <optional>
+#include <vector>
+
+namespace c6 {
+
+struct CityYieldEffects {
+    std::int32_t extra_per_population_q8 = 0, per_district = 0;
+    std::int32_t per_major_partner_q8 = 0, per_foreign_route_q8 = 0;
+    std::int32_t great_works = 0, per_resource_count = 0, per_resource_type = 0;
+    std::int32_t change = 0, project_q8 = 0, from_faith_percent = 0;
+    std::int32_t follower_percent = 0, per_title_percent_q8 = 0;
+    std::int32_t modifier_percent = 0, diplomatic_percent = 0;
+    std::int32_t powered_row_bonus = 0, regional_stacking = 0;
+};
+
+struct ProductionYield {
+    std::int32_t bonus = 0;
+    std::int32_t multiplier_q8 = 256;
+};
+
+struct DistrictCopy {
+    std::int32_t old_yield, new_yield;
+};
+
+struct DistrictAppeal {
+    std::int32_t yield, minimum, amount;
+};
+
+// Whole units. Map adjacency is the result of the district overload of
+// Map::Improvement::Yields::GetYieldFrom, before district adjustments.
+struct DistrictYields {
+    using Index = std::int32_t;
+    const plot_yield::Rules& rules;
+    const plot_yield::DistrictState& state;
+    const Map::Plot& plot;
+    std::vector<plot_yield::Change> changes{}, base_changes{}, adjacency_percent{};
+    std::vector<DistrictAppeal> appeal{};
+    std::vector<DistrictCopy> mirrors{};
+    std::function<Index(Index type, Index yield, const Map::Plot&)> map_adjacency{};
+
+    [[nodiscard]] Index GetAppealYield(Index yield) const;
+    [[nodiscard]] Index GetAdjacencyYield(Index yield, bool modified) const;
+    [[nodiscard]] Index GetBaseYield(Index yield) const;
+    [[nodiscard]] Index GetYield(Index yield) const;
+};
+
+struct BuildingYields {
+    std::vector<plot_yield::Change> changes{}, powered{}, per_era{};
+    bool valid = true, wonder = false;
+    std::vector<std::int32_t> replaces{};
+    std::vector<std::optional<DistrictCopy>> copies{};
+    // Resolved GetDistrict(GetBuildDistrict(prerequisite), false).
+    const plot_yield::DistrictState* prerequisite = nullptr;
+    std::int32_t regional_range = 0, cost = 0;
+    std::vector<std::int32_t> mutually_exclusive{};
+};
+
+struct BuildingAdjustment {
+    std::int32_t building, yield, amount;
+};
+
+struct FeatureAdjustment {
+    std::int32_t feature, yield, amount;
+};
+
+struct TerrainYield {
+    std::int32_t terrain, yield, amount_q8;
+};
+
+struct RegionalDistrict {
+    std::int32_t range = 0;
+    std::vector<plot_yield::Change> extra{};
+};
+
+struct HappinessYield {
+    Happiness happiness;
+    std::int32_t yield, percent;
+};
+
+struct WorshipModifier {
+    std::int32_t yield, percent;
+    bool founder_only;
+};
+
+struct WorshipYields {
+    std::int32_t founder, building;
+    std::vector<WorshipModifier> modifiers{};
+
+    [[nodiscard]] std::int32_t GetReligiousBuildingYieldMultiplier(
+        std::int32_t yield, bool domestic) const;
+};
+
+// Borrow the live components for the duration of the query. Plot and district
+// indices are resolved in city order. Definition rows use collection indices.
+struct CityYields {
+    using Index = std::int32_t;
+    using Hash = std::uint32_t;
+    const City& city;
+    const CityCitizens& citizens;
+    const CityBuildQueue& queue;
+    const plot_yield::Rules& rules;
+    const plot_yield::CityState& state;
+    std::vector<CityYieldEffects> effects = std::vector<CityYieldEffects>(
+        rules.defs.yields.empty() ? 6 : rules.defs.yields.size());
+    ProductionYield unit{}, building{}, district{};
+    Index game_era = 0;
+    bool fully_powered = false, capital = false;
+    Happiness happiness = Happiness::Content;
+    Index loyalty_q8 = 100 * 256;
+    std::vector<HappinessYield> happiness_modifiers{};
+    std::vector<Index> outside_improvements{}, improvement_plots{};
+    std::vector<TerrainYield> terrain_yields{};
+    // Map index to working city ID, independently of the owning city.
+    std::map<Index, Hash> working_cities{};
+    std::vector<BuildingYields> buildings{};
+    std::vector<BuildingAdjustment> adjustments{}, modifiers{}, city_states{};
+    std::vector<FeatureAdjustment> features{};
+    std::vector<plot_yield::Change> wonder_changes{};
+    std::map<Index, Index> build_building{}; // Player replacements.
+    std::map<Index, RegionalDistrict> regional_districts{}; // By map index.
+    // For regional effects, rules.cities holds the owner's other cities.
+    std::map<Hash, bool> other_power{}; // By city ID.
+    Index district_count = 0; // GetNumDistricts(true, true, false, true, true)
+    std::function<Index(const plot_yield::DistrictState&, Index)> district_yield{};
+    std::vector<Index> local_resources{}; // CountLocalResourceTypes(type, true).
+    Index major_partners = 0, foreign_routes = 0, gold_per_citizen = 0;
+    // Empty queries mean the city has no applicable routes.
+    std::function<Index(WorkerCityID, Index yield)> outgoing_q8{}, incoming_q8{};
+    const religion::CityReligion* religion = nullptr;
+    // Resolve majority religion, valid founder and worship building.
+    std::function<const WorshipYields*(Index)> worship{};
+    std::optional<Index> established_governor_titles{};
+    Hash project = 0xffffffffu;
+    bool locked = false;
+    mutable std::vector<std::optional<Index>> cache = std::vector<std::optional<Index>>(effects.size());
+
+    [[nodiscard]] Index GetPlotWorkers(const Map::Plot& plot) const;
+    [[nodiscard]] Index GetYieldFromTiles(Index yield) const;
+    [[nodiscard]] Index GetYieldFromPopulation(Index yield) const;
+    [[nodiscard]] Index GetGoldFromCitizens() const;
+    [[nodiscard]] Index GetGenericEquivalent(Index type) const;
+    [[nodiscard]] const BuildingAdjustment* FindYieldModifier(Index type, Index yield) const;
+    [[nodiscard]] const BuildingAdjustment* FindYieldChange(Index type, Index yield) const;
+    [[nodiscard]] const BuildingAdjustment* FindYieldChangeCityStates(Index type, Index yield) const;
+    [[nodiscard]] Index GetYieldChange(Index type, Index yield) const;
+    [[nodiscard]] Index GetYieldChangeFromFeature(Index feature, Index yield) const;
+    [[nodiscard]] Index GetYieldModifier(Index type, Index yield) const;
+    [[nodiscard]] Index GetYieldChangeCityStates(Index type, Index yield) const;
+    [[nodiscard]] Index CalculateYieldFromBuildingType(Index type, Index yield, bool powered) const;
+    [[nodiscard]] Index ApplyYieldModifiers(Index base_q8, Index type, Index yield) const;
+    [[nodiscard]] Index CalculateYieldFromOwnedBuilding(Index type, Index yield) const;
+    [[nodiscard]] Index CalculateRegionalYield(Index type, Index yield, Index& sum_q8) const;
+    [[nodiscard]] bool IsAllowIncomingRegionalStacking(Index yield) const;
+    [[nodiscard]] TrackedValue CalculateYieldFromBuildings(Index yield) const;
+    [[nodiscard]] Index GetYieldFromBuildings(Index yield) const;
+    [[nodiscard]] TrackedValue CalculateYieldFromDistricts(Index yield) const;
+    [[nodiscard]] Index GetYieldFromOutgoingTradeRoutes(Index yield) const;
+    [[nodiscard]] Index GetYieldFromIncomingTradeRoutes(Index yield) const;
+    [[nodiscard]] Index GetYieldFromMajorTradePartners(Index yield) const;
+    [[nodiscard]] Index GetYieldFromForeignRoutesPassingThrough(Index yield) const;
+    [[nodiscard]] Index GetCalculatedResourceYieldByCount(Index yield) const;
+    [[nodiscard]] Index GetCalculatedYieldByNumberOfResources(Index yield) const;
+    [[nodiscard]] Index CalculateYieldPerTerrainType(Index yield) const;
+    [[nodiscard]] Index GetYieldOffsetFromFaith(Index yield) const;
+    void AddProductionSpecificYield(GameAttribute& value, Index yield, Hash kind) const;
+    [[nodiscard]] GameAttribute CalculateProductionSpecificYield(Index yield, Hash kind) const;
+    [[nodiscard]] Index GetCityHappinessYieldModifier(Happiness level, Index yield) const;
+    [[nodiscard]] Index GetHappinessNonFoodYieldModifier(Happiness level, Index yield) const;
+    [[nodiscard]] Index GetPowerYieldModifier(Index yield) const;
+    [[nodiscard]] GameAttribute CalculateYield(Index yield, Hash kind) const;
+    [[nodiscard]] GameAttribute CalculateYield(Index yield) const;
+    [[nodiscard]] Index GetYield(Index yield, Hash kind) const;
+    [[nodiscard]] Index GetYield(Index yield) const;
+    [[nodiscard]] Index GetProductionYield() const;
+    [[nodiscard]] Index GetProductionYield(Hash kind) const;
+    void OnGameStateLocked(bool value);
+    void ClearProjectYields();
+};
+
+} // namespace c6
