@@ -15,7 +15,7 @@ Bind `religious_units::FoundReligion` to the [city world](found_city.md), the [u
 
 ## Player commands
 
-`religion::PlayerOperations` implements the religion branches of the shared player manager. The three operation hashes and parameter keys come from `MakeRequest` and `Process`.
+The [shared player operation manager](player_operations.md) binds these commands through `player_operations::Religion`. The three operation hashes and parameter keys come from `MakeRequest` and `Process`.
 
 | Operation | Hash | Required key | Optional name |
 |---|---|---|---|
@@ -33,4 +33,4 @@ Add Belief rejects an invalid definition, missing founded record or duplicate in
 
 Supply definition hashes in collection order, belief class hashes by belief index, the total class count, and ordered living and ever-alive city views. Initial borrowed scenarios retain their original row addresses until editing. The first edit copies the initial rows into an owned vector. Reacquire views after mutations. Keep the player and city objects and iteration order stable through synchronous callbacks. Rebind consumers of external belief spans such as score after appending.
 
-The player manager remains partial. Other player commands, handler factories, wire serialization and generic variant conversions are outside this component. The caller supplies the current turn, phase permission, pause state, observer and local visibility, subscriber behavior and downstream reports. The initialized game and its signals are assumed present. The tests cover live C++ records, event order, rejected orders, queue retention and unchanged gameplay and map RNG streams with synthetic input. No original-engine run or archived founding comparison was performed.
+See the [player operation records](functions/player_operations.tsv) for the shared dispatcher, runtime handlers and other commands. Wire serialization and generic variant conversions remain outside this component. The caller supplies the current turn, phase permission, pause state, observer and local visibility, subscriber behavior and downstream reports. The initialized game and its signals are assumed present. The tests cover live C++ records, event order, rejected orders, queue retention and unchanged gameplay and map RNG streams with synthetic input. No original-engine run or archived founding comparison was performed.

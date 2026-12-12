@@ -1,6 +1,9 @@
 #include "c6/found_religion.hpp"
 #include "c6/found_city.hpp"
 #include "c6/plot_yield.hpp"
+#include "c6/visibility.hpp"
+#include "c6/eras.hpp"
+#include "c6/great_grants.hpp"
 
 #include <iostream>
 #include <limits>
@@ -13,7 +16,8 @@ namespace rel = religion;
 namespace ru = religious_units;
 namespace ops = skip_turn;
 using rel::Id;
-using rel::Operation;
+namespace po = player_operations;
+using po::Operation;
 using ru::Hash;
 using ru::FoundingFailure;
 constexpr Hash religions[]{0x1000, 0xabc12345, 0x2000};
@@ -88,7 +92,11 @@ struct Fixture : init::Effects, rel::Effects, rel::FoundingEffects, movement::Re
     movement::Unit& moving() { return grants.players.at(0).movement.units.at(unit_id); }
     rel::PlayerReligion& player(Id owner = 0) { return grants.State(owner).religion; }
     ops::Manager manager() { return {moving(), unit().operations, &cache, context, *this}; }
-    rel::PlayerOperations commands() { return {game, world, *this, player(), 31, true, true, true, false}; }
+    po::Registry registry;
+    po::Manager commands() {
+        registry.Initialize();
+        return {registry, *this, 0, true, true, true, false, po::Religion{game, world, player(), *this, 31}};
+    }
 
     found_city::Record& city(Id owner, PlotCoord location, bool has_site = true) {
         const auto index = map.GetPlotIndex(location);
@@ -313,44 +321,44 @@ void beliefs_and_counts() {
 void player_requests() {
     Fixture f;
     auto commands = f.commands();
-    rel::Request request;
-    rel::Parameters params;
+    po::Request request;
+    po::Parameters params;
     check(Hash(request.type) == 0xffffffff && request.mode == 2 && request.parameters == params,
           "request default");
     request.mode = 1;
     check(commands.GetInsertMode(params, request) && request.mode == 1, "absent mode preserves");
-    params.insert_mode = 0x97fea5c6;
+    params[po::key::insert_mode] = 0x97fea5c6;
     check(commands.GetInsertMode(params, request) && request.mode == 0, "mode zero");
-    params.insert_mode = 0x39d9fbb1;
+    params[po::key::insert_mode] = 0x39d9fbb1u;
     check(commands.GetInsertMode(params, request) && request.mode == 1, "mode one");
-    params.insert_mode = 0x1609071a;
+    params[po::key::insert_mode] = 0x1609071au;
     check(commands.GetInsertMode(params, request) && request.mode == 2, "mode two");
-    params.insert_mode = 21;
+    params[po::key::insert_mode] = 21u;
     check(!commands.GetInsertMode(params, request) && request.mode == 2, "invalid mode");
-    params.belief = 1;
+    params[po::key::belief] = 1u;
     check(!commands.MakeRequest(Operation::add_belief, params, request) &&
-          request.type == Operation::add_belief && !request.parameters.belief, "type before validation");
-    params.insert_mode.reset();
+          request.type == Operation::add_belief && !request.parameters.contains(po::key::belief), "type before validation");
+    params.erase(po::key::insert_mode);
     check(!commands.CanStart(Operation::found_religion, params, true) &&
           !commands.CanStart(Operation::add_belief, {}, true), "preview needs valid keys");
-    params.religion = 0xa000;
-    params.belief = 0xc000;
+    params[po::key::religion] = 0xa000u;
+    params[po::key::belief] = 0xc000u;
     check(!commands.MakeRequest(Operation::found_religion, params, request) &&
           !commands.MakeRequest(Operation::found_pantheon, params, request), "invalid type hashes");
 
     f.world.players[0].faith_q8 = 25 * 256;
-    params.belief = beliefs[0];
+    params[po::key::belief] = beliefs[0];
     check(commands.MakeRequest(Operation::found_pantheon, params, request), "pantheon request");
     commands.Process(request);
     check(f.world.players[0].pantheon == 0 && !f.world.players[0].faith_q8 &&
           f.trace == "added balance pantheon founded op block " && f.operation == 0x9671c7d1,
           "pantheon branch");
     f.trace.clear();
-    params.religion = religions[1];
-    params.name = "Test";
+    params[po::key::religion] = religions[1];
+    params[po::key::religion_name] = "Test";
     check(commands.MakeRequest(Operation::found_religion, params, request) &&
           request.parameters == params, "store raw parameters");
-    params.name = "Edited";
+    params[po::key::religion_name] = "Edited";
     commands.turn_active = false;
     check(commands.CanStart(request, true) && !commands.CanStart(request, false) &&
           commands.CanStart(Operation::found_religion, params, true), "turn gate");
@@ -372,18 +380,91 @@ void player_requests() {
     f.trace.clear();
     commands.Process(request);
     check(f.trace == "op block ", "operation succeeds even on duplicate founding");
-    params.belief = beliefs[1];
+    params[po::key::belief] = beliefs[1];
     check(commands.MakeRequest(Operation::add_belief, params, request), "add belief request");
     f.trace.clear();
     commands.Process(request);
     check(f.trace == "added belief ai op block " && f.operation == 0xf8828e24 &&
           f.game.IsInSomeReligion(1), "belief command");
     f.trace.clear();
-    f.player().id = 64;
+    commands.player = 64;
     commands.Process(request);
-    f.player().id = -1;
+    commands.player = -1;
     commands.Process(request);
     check(f.trace.empty(), "player bounds");
+    f.unchanged_rng();
+}
+
+void live_operations() {
+    Fixture f;
+    auto commands = f.commands();
+    auto& state = f.grants.State(0);
+    commands.culture.emplace(f.civics, state.culture);
+    po::Unlock unlock{4, true, nullptr, [&](Id player) {
+        check(!player && state.culture.completed_this_turn, "faith unlock");
+        f.trace += "unlock ";
+    }};
+    commands.unlock = &unlock;
+    f.world.players[0].faith_q8 = 10 * 256;
+    po::Request q;
+    check(commands.MakeRequest(Operation::unlock_policies, {}, q), "unlock request");
+    commands.Process(q);
+    check(f.world.players[0].faith_q8 == 6 * 256 && f.trace == "balance unlock op block ",
+          "faith debit then grant");
+    great_people::GreatPeople people;
+    score::Eras scores;
+    eras::GameEras eras{f.setup, people, f.techs, f.civics, scores};
+    eras.choices.resize(1);
+    eras.choices[0].remaining = 1;
+    eras.choices[0].compliments = {4};
+    eras.commemorations.resize(1);
+    commands.eras = &eras;
+    check(commands.MakeRequest(Operation::commemorate, {{po::key::commemoration, 0u}}, q), "commemorate");
+    commands.Process(q);
+    check(commands.MakeRequest(Operation::compliment_pride_moment, {{po::key::moment, 4u}}, q), "compliment");
+    commands.Process(q);
+    check(eras.choices[0].active == std::vector<Id>{0} && eras.choices[0].compliments.empty(), "era choices");
+
+    plot_yield::Definitions defs{{0, 1, 2, 3, 4, 5}};
+    great_people::GreatGrants grants{f.grants, eras, defs};
+    people.grants = &grants;
+    great_people::Player owner{.id = 0, .alive = true, .can_earn_great_people = true};
+    great_people::GreatPeoplePoints points(people, &owner);
+    commands.people = &people;
+    commands.points = &points;
+    f.trace.clear();
+    check(commands.MakeRequest(Operation::patronize_great_person,
+                               {{po::key::individual, 7u}, {po::key::yield, 2u}}, q), "patronage");
+    commands.Process(q);
+    check(f.trace == "op block " && state.treasury.GetGoldBalance() == 0, "unavailable patronage");
+
+    f.setup.allocation = {0};
+    f.setup.lists.ever_alive = {0};
+    visibility::Manager sight(f.setup);
+    sight.Initialize(12, 9, true, false);
+    f.trace.clear();
+    Id changes = 0;
+    auto observer = [&](Id player) {
+        ++changes;
+        for (Hash plot = 0; plot < f.map.GetPlotCount(); ++plot)
+            check(sight.GetVisibility(player).GetVisibilityCount(plot) == changes * 2,
+                  "all sight increments precede observer change");
+        f.trace += "observer ";
+    };
+    po::StartObserverMode handler(f.map, sight, observer);
+    po::Parameters input{{po::key::insert_mode, 42u}};
+    check(handler.type == Operation::start_observer_mode && handler.CanStart(false, nullptr) &&
+          !handler.MakeRequest(0, input, nullptr) && handler.MakeRequest(0, input, &q) &&
+          q.type == handler.type && q.parameters == input && q.mode == 2, "observer request");
+    handler.Initialize(0, q);
+    handler.Start();
+    f.registry.Initialize({.observer = [&] {
+        return std::make_unique<po::StartObserverMode>(f.map, sight, observer);
+    }});
+    commands.turn_active = false;
+    check(commands.CanStart(handler.type, input, false), "registered observer check");
+    commands.Process(q);
+    check(f.trace == "observer observer op block ", "observer start and blocking order");
     f.unchanged_rng();
 }
 
@@ -483,8 +564,8 @@ void unit_operation() {
     check(player.GetNumBeliefsEarned() == 2 && player.GetHolyCity(f.game) == &city.faith &&
           player.great_person_founder == 41 && !player.HasCreatedReligion(f.game), "pending choice");
     auto commands = f.commands();
-    rel::Request choose;
-    check(commands.MakeRequest(Operation::found_religion, {.religion = 1}, choose), "choice");
+    po::Request choose;
+    check(commands.MakeRequest(Operation::found_religion, {{po::key::religion, 1u}}, choose), "choice");
     commands.Process(choose);
     check(player.HasCreatedReligion(f.game) && f.game.GetReligion(1)->holy_city == site &&
           city.faith.majority == 1, "unit then player command");
@@ -523,6 +604,7 @@ int main() {
         founding();
         beliefs_and_counts();
         player_requests();
+        live_operations();
         holy_site();
         unit_operation();
     } catch (const std::exception& e) {

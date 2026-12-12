@@ -1,12 +1,13 @@
 #pragma once
 
 #include "c6/religious_units.hpp"
+#include "c6/player_operations.hpp"
 
 #include <string>
 
 namespace c6::religion {
 
-struct FoundingEffects : PantheonEffects {
+struct FoundingEffects : PantheonEffects, player_operations::Effects {
     virtual void ReportHolyCity(const CityReligion&) = 0;
     virtual void ReportFounding(Id player, Id type) = 0;
     virtual void ReligionFounded(Id player, Id type) = 0;
@@ -14,43 +15,8 @@ struct FoundingEffects : PantheonEffects {
     virtual void FoundedReligionAIEvent(Id player) = 0;
     virtual void BeliefEarned(Id player) = 0;
     virtual void ReportBeliefsEarned(Id player) = 0;
-    virtual void ReportOperation(Id player, std::uint32_t hash) = 0;
-    virtual void UpdateEndTurnBlockingState(Id player) = 0;
     virtual void FounderActivated(initialization::StartingUnit&, Id individual) = 0;
     virtual void FounderChosen(Id player) = 0;
-};
-
-// The three non-handler player operations share the same turn restrictions.
-enum class Operation : std::uint32_t {
-    found_pantheon = 0x9671c7d1, found_religion = 0xa4daffb5, add_belief = 0xf8828e24
-};
-
-struct Parameters {
-    std::optional<std::uint32_t> belief{}, religion{}, insert_mode{};
-    std::optional<std::string> name{};
-    bool operator==(const Parameters&) const = default;
-};
-
-struct Request {
-    Operation type;
-    Id mode;
-    Parameters parameters{};
-    Request();
-};
-
-struct PlayerOperations {
-    GameReligion& game;
-    world::Religion& world;
-    FoundingEffects& effects;
-    PlayerReligion& player;
-    Id turn;
-    bool turn_active, strategic_commands, human, paused;
-
-    static bool GetInsertMode(const Parameters&, Request&);
-    [[nodiscard]] bool MakeRequest(Operation, const Parameters&, Request&) const;
-    [[nodiscard]] bool CanStart(Operation, const Parameters&, bool visible_only) const;
-    [[nodiscard]] bool CanStart(const Request&, bool visible_only) const;
-    void Process(const Request&) const;
 };
 
 } // namespace c6::religion

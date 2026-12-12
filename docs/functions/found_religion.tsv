@@ -1,5 +1,4 @@
 rva	implementation	test	status	limits
-0x203b5d0	c6::religion::Request::Request	tests/found_religion.cpp player_requests	implemented	Empty local parameter representation
 0x20a0df0	c6::religion::GameReligion::GetReligions	tests/found_religion.cpp beliefs_and_counts	implemented	Initial borrowed rows become owned on edit
 0x217a5a0	c6::religion::PlayerReligion::GetNumBeliefsEarned	tests/found_religion.cpp beliefs_and_counts	implemented	Signed count
 0x2645840	c6::religion::ReligionData::GetNumBeliefs	tests/found_religion.cpp beliefs_and_counts	implemented	Stored beliefs only
@@ -13,11 +12,6 @@ rva	implementation	test	status	limits
 0x2a16f10	c6::religion::GameReligion::IsInSomeReligion	tests/found_religion.cpp beliefs_and_counts	implemented	Direct index comparison
 0x2a16fa0	c6::religion::GameReligion::IsNewTypeForReligion	tests/found_religion.cpp beliefs_and_counts	implemented	Belief class hashes by index
 0x2a16fe0	c6::religion::GameReligion::HasBeliefOfClass	tests/found_religion.cpp beliefs_and_counts	implemented	All matching religion rows
-0x2b56d60	c6::religion::PlayerOperations::CanStart	tests/found_religion.cpp player_requests	partial	Parameter overload for three built-in religion commands
-0x2b56e20	c6::religion::PlayerOperations::MakeRequest	tests/found_religion.cpp player_requests	partial	Three religion commands and typed parameters only
-0x2b57570	c6::religion::PlayerOperations::CanStart	tests/found_religion.cpp player_requests	partial	Request overload restricted to three strategic religion commands
-0x2b57830	c6::religion::PlayerOperations::GetInsertMode	tests/found_religion.cpp player_requests	implemented	Optional resolved scalar
-0x2b57890	c6::religion::PlayerOperations::Process	tests/found_religion.cpp player_requests	partial	Three religion commands, supplied blocking update
 0x2b610d0	c6::religion::PlayerReligion::ChangeNumBeliefsEarned	tests/found_religion.cpp beliefs_and_counts	implemented	Signed wrap, spent floor, external signal and notification consumers
 0x2b61200	c6::religion::PlayerReligion::SetGreatPersonFounder	tests/found_religion.cpp beliefs_and_counts	implemented	Resolved individual
 0x2b61220	c6::religion::PlayerReligion::GetHolyCity	tests/found_religion.cpp founding	implemented	World lookup via current city views

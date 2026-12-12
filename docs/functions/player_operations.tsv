@@ -1,0 +1,21 @@
+rva	implementation	test	status	limits
+0x203b5d0	c6::player_operations::Request::Request	tests/player_operations.cpp handler_creation	implemented	Owned local parameter map
+0x2b55ff0	c6::player_operations::BaseHandler::Initialize	tests/player_operations.cpp handler_creation	implemented	Player and copied parameters
+0x2b56020	c6::player_operations::BaseHandler::MakeRequest	tests/player_operations.cpp handler_creation	implemented	Base only stores its type
+0x2b56860	c6::player_operations::Registry::RegisterName	tests/player_operations.cpp registration	implemented	Per-session registry and native MakeHash
+0x2b568f0	c6::player_operations::Registry::GetKeyName	tests/player_operations.cpp registration	implemented	Borrowed name or null
+0x2b56990	c6::player_operations::Registry::Initialize	tests/player_operations.cpp registration	implemented	25 names and six factory bindings, script and clan handlers supplied
+0x2b56c40	c6::player_operations::Registry::RegisterHandler	tests/player_operations.cpp registration	implemented	Named insertion and replacement
+0x2b56d60	c6::player_operations::Manager::CanStart	tests/player_operations.cpp handler_dispatch	implemented	Parameter overload builds a request before the second factory lookup
+0x2b56e20	c6::player_operations::Manager::MakeRequest	tests/player_operations.cpp builtins, choices and tests/found_religion.cpp player_requests	implemented	32 builtin hashes and registered handlers, supplied definitions and typed values
+0x2b57540	c6::player_operations::Registry::CreateHandler	tests/player_operations.cpp handler_creation	implemented	Request overload, calls Initialize on success
+0x2b57570	c6::player_operations::Manager::CanStart	tests/player_operations.cpp request_gate	implemented	Request overload with supplied turn and pause state
+0x2b577a0	c6::player_operations::Manager::CanStart	tests/player_operations.cpp handler_gate	implemented	Handler overload with optional result map
+0x2b577c0	c6::player_operations::Registry::CreateHandler	tests/player_operations.cpp registration	implemented	Type overload, missing stock factory bindings throw
+0x2b57830	c6::player_operations::Manager::GetInsertMode	tests/found_religion.cpp player_requests	implemented	Optional resolved scalar
+0x2b57890	c6::player_operations::Manager::Process	tests/player_operations.cpp handler_dispatch, choices, appointments, congress_commands, external_calls, works_and_artifacts and tests/found_religion.cpp player_requests, live_operations	implemented	Builtin and handler dispatch with supplied manager queries, effects, typed parameters and reports
+0x2b59510	c6::player_operations::Registry::RegisterHandler	tests/player_operations.cpp registration	implemented	Hash-only insertion and replacement
+0x2b5a450	c6::player_operations::StartObserverMode::StartObserverMode	tests/found_religion.cpp live_operations	implemented	Borrowed map and sight, external observer change
+0x2b5a470	c6::player_operations::StartObserverMode::CanStart	tests/found_religion.cpp live_operations	implemented	Unconditional
+0x2b5a480	c6::player_operations::StartObserverMode::Start	tests/found_religion.cpp live_operations	implemented	Live visibility increments then supplied observer change
+0x2b5a520	c6::player_operations::StartObserverMode::MakeRequest	tests/found_religion.cpp live_operations	implemented	Stores type and copies parameters
