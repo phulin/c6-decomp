@@ -47,6 +47,7 @@ struct UnitType {
     Id tech = -1, civic = -1;
     std::vector<Id> upgrades{};
     Id religious_strength = 0, spread_charges = 0, religious_heal_charges = 0, religion_evict_percent = 0;
+    bool class_all_eras = false;
 };
 
 struct StartingUnit {
@@ -64,6 +65,11 @@ struct StartingUnit {
     combat::MeleeUnit health{.owner = owner, .id = id};
     bool processed_turn = false;
     religious_units::UnitReligion religion{};
+    Id great_person_individual = -1, great_person_class = -1, great_person_charges = 0;
+
+    [[nodiscard]] bool IsGreatPerson() const;
+    [[nodiscard]] Id GetActionCharges() const;
+    [[nodiscard]] Id GetGreatPersonActionCharges() const;
 };
 
 struct BasePromotion {

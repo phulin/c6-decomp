@@ -1,5 +1,7 @@
 #include "c6/great_people.hpp"
 
+#include "c6/great_grants.hpp"
+
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -126,7 +128,8 @@ Q8 CityView::GetCityHappinessGreatPersonModifier(Happiness state, Int type) cons
 // Local binding. Initialize only the storage used by these functions.
 GreatPeoplePoints::GreatPeoplePoints(GreatPeople& game, Player* owner)
     : game(game), player(owner), totals(game.classes.size()), earned(game.classes.size()),
-      bonus(game.classes.size()), bonus_percent(game.classes.size()), yield_modifiers(game.yield_count) {}
+      bonus(game.classes.size()), bonus_percent(game.classes.size()), yield_modifiers(game.yield_count),
+      patronage_discounts(game.yield_count) {}
 
 // Linux XP2 RVA 0x2b13940
 Player* GreatPeoplePoints::GetPlayer() const {
@@ -170,6 +173,33 @@ Int GreatPeoplePoints::GetPointsRefundPercent() const {
 // Linux XP2 RVA 0x2b12840
 void GreatPeoplePoints::ChangePointsRefundPercent(Int delta) {
     refund_percent = std::clamp(add(refund_percent, delta), 0, 100);
+}
+
+// Linux XP2 RVA 0x2b128b0
+Int GreatPeoplePoints::GetPatronageDiscountPercent(Int yield) const {
+    return valid(patronage_discounts, yield) ? patronage_discounts[yield] : 0;
+}
+
+// Linux XP2 RVA 0x2b128f0
+void GreatPeoplePoints::ChangePatronageDiscountPercent(Int yield, Int delta) {
+    if (valid(patronage_discounts, yield))
+        patronage_discounts[yield] = std::clamp(add(patronage_discounts[yield], delta), 0, 100);
+}
+
+// Linux XP2 RVA 0x2b12990
+bool GreatPeoplePoints::IsNoPatronageWith(Int yield) const {
+    if (!game.grants) throw std::logic_error("missing patronage yield types");
+    const auto& types = game.grants->defs.types;
+    if (yield == types.gold) return no_gold;
+    return yield == types.faith && no_faith;
+}
+
+// Linux XP2 RVA 0x2b129c0
+void GreatPeoplePoints::SetNoPatronageWith(Int yield, bool blocked) {
+    if (!game.grants) throw std::logic_error("missing patronage yield types");
+    const auto& types = game.grants->defs.types;
+    if (yield == types.gold) no_gold = blocked;
+    else if (yield == types.faith) no_faith = blocked;
 }
 
 // Linux XP2 RVA 0x2b123f0
@@ -540,7 +570,10 @@ bool GreatPeople::CanEverEarnClass(const GreatPeoplePoints& points, Int type, bo
     }
     if (rule.max_player_instances &&
         past.CountPeopleReceivedByPlayer(type, player->id) >= *rule.max_player_instances) eligible = false;
-    if (spawn && (!player->has_spawn_location || !player->has_spawn_location(type))) eligible = false;
+    if (spawn) {
+        if (grants) eligible &= GetBestSpawnLocation(type, player->id).IsValid();
+        else if (!player->has_spawn_location || !player->has_spawn_location(type)) eligible = false;
+    }
     return eligible;
 }
 
@@ -620,12 +653,75 @@ void GreatPeople::RecruitPerson(GreatPeoplePoints& points, Int person) {
     auto* row = EditAvailablePerson(person);
     if (!row || !row->IsValid()) return;
     const auto cost = GetRecruitCost(points, person);
-    if (!grant_person) throw std::logic_error("missing Great Person grant");
-    if (!grant_person(*row, points.GetPlayer()->id)) return;
+    if (!grants && !grant_person) throw std::logic_error("missing Great Person grant");
+    const auto player = points.GetPlayer()->id;
+    if (!(grants ? GrantPerson(*row, player) : grant_person(*row, player))) return;
     Q8 delta = whole(Int(-Wide{cost}));
     const auto refund = points.GetPointsRefundPercent();
     if (refund > 0) delta = add(delta, fixed(float(product(refund, cost)) / 100.0f));
     points.ChangePointsTotal(type, delta);
+}
+
+// Linux XP2 RVA 0x29cf190
+Int GreatPeople::GetPatronizeCost(const GreatPeoplePoints& points, Int person, Int yield) const {
+    if (!grants) throw std::logic_error("missing patronage yield types");
+    const auto& types = grants->defs.types;
+    const bool gold = yield == types.gold;
+    if ((!gold && yield != types.faith) || !CanEverEarnIndividual(points, person)) return maximum;
+    const auto balance = points.GetPointsTotal(GetClassOfIndividual(person)) >> 8;
+    const auto missing = add(GetRecruitCost(points, person), -balance);
+    Int cost = gold ? 200 : 150;
+    if (missing > 0) cost = add(cost, product(missing, gold ? 15 : 10));
+    const auto discount = points.GetPatronageDiscountPercent(yield);
+    if (discount > 0) cost = add(cost, -(multiply(whole(cost), whole(discount) / 100) >> 8));
+    return std::max(1, cost);
+}
+
+// Linux XP2 RVA 0x29cf310
+bool GreatPeople::CanPatronizePerson(const GreatPeoplePoints& points, Int person, Int yield) const {
+    if (!CanEverEarnIndividual(points, person)) return false;
+    const auto* row = GetAvailablePerson(person);
+    const auto player = points.GetPlayer()->id;
+    if (!row || !row->IsValid() || row->player == player) return false;
+    if (!grants) throw std::logic_error("missing patronage balances");
+    const auto& types = grants->defs.types;
+    const auto& units = grants->units;
+    Q8 balance;
+    if (yield == types.gold) balance = units.players.at(player).treasury.GetGoldBalance();
+    else if (yield == types.faith) balance = units.faith.players.at(player).GetFaithBalance();
+    else return false;
+    return balance >= whole(GetPatronizeCost(points, person, yield)) && !points.IsNoPatronageWith(yield);
+}
+
+// Linux XP2 RVA 0x29d0240
+void GreatPeople::PatronizePerson(GreatPeoplePoints& points, Int person, Int yield) {
+    if (!grants) throw std::logic_error("missing patronage balances");
+    const auto& types = grants->defs.types;
+    if ((yield != types.gold && yield != types.faith) || !CanPatronizePerson(points, person, yield)) return;
+    const auto player = points.GetPlayer()->id;
+    const auto type = GetClassOfIndividual(person);
+    auto* row = EditAvailablePerson(person);
+    if (!row || !row->IsValid()) return;
+    const auto balance = points.GetPointsTotal(type) >> 8;
+    const auto price = GetPatronizeCost(points, person, yield);
+    const auto cost = GetRecruitCost(points, person);
+    NewPersonInitializationParameters parameters;
+    parameters.finish_moves = true;
+    parameters.yield = yield;
+    if (cost != 0) {
+        if (!whole(cost)) throw std::overflow_error("Great Person cost outside Q8 range");
+        const auto fraction = Q8(Wide{whole(add(cost, -balance))} * 256 / whole(cost));
+        parameters.percent = multiply(fraction, whole(100)) >> 8;
+    }
+    if (!GrantPerson(*row, player, parameters)) return;
+    Q8 delta = whole(add(points.GetFreeGreatPersonPoints(), -balance));
+    const auto refund = points.GetPointsRefundPercent();
+    if (refund > 0) delta = add(delta, fixed(float(product(refund, cost)) / 100.0f));
+    points.ChangePointsTotal(type, delta);
+    auto& units = grants->units;
+    auto& owner = units.State(player);
+    if (yield == types.gold) owner.treasury.ChangeGoldBalance(whole(-price));
+    else owner.religion.ChangeFaithBalance(whole(-price), units.faith, units.faith_effects);
 }
 
 // Linux XP2 RVA 0x29cfe60

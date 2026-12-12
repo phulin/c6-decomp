@@ -38,10 +38,13 @@ struct PersonClass {
     bool generate_duplicates = false;
     bool has_unit = true;
     bool found_religion = false;
+    Int unit = none, district = none; // Collection indices for grants
 };
 
 struct Individual {
     Int person_class, era;
+    Int action_charges = 0;
+    bool birth_modifiers = false; // Resolved nonempty birth modifier query
 };
 
 struct MapLimit {
@@ -101,6 +104,7 @@ struct Player {
 };
 
 struct GreatPeople;
+struct GreatGrants;
 
 class GreatPeoplePoints {
 public:
@@ -114,6 +118,10 @@ public:
     void ChangeFreeGreatPersonPoints(Int delta);
     [[nodiscard]] Int GetPointsRefundPercent() const;
     void ChangePointsRefundPercent(Int delta);
+    [[nodiscard]] Int GetPatronageDiscountPercent(Int yield) const;
+    void ChangePatronageDiscountPercent(Int yield, Int delta);
+    [[nodiscard]] bool IsNoPatronageWith(Int yield) const;
+    void SetNoPatronageWith(Int yield, bool blocked);
     [[nodiscard]] Q8 GetPointsTotal(Int type) const;
     void SetPointsTotal(Int type, Q8 amount);
     void ChangePointsTotal(Int type, Q8 delta);
@@ -138,6 +146,8 @@ private:
     std::vector<Q8> totals, earned, bonus;
     std::vector<Int> bonus_percent, blocked_classes;
     std::vector<Q8> yield_modifiers;
+    std::vector<Int> patronage_discounts;
+    bool no_faith = false, no_gold = false;
     Int free_points = 0, refund_percent = 0;
 
     [[nodiscard]] Q8 apply_bonuses(Int type, Q8 total) const;
@@ -145,6 +155,17 @@ private:
 
 struct Rejection {
     Int individual, player;
+};
+
+struct NewPersonInitializationParameters {
+    bool finish_moves, outside_timeline;
+    Int yield, percent;
+    NewPersonInitializationParameters();
+};
+
+struct GuaranteeEntry {
+    Int person_class, player, era;
+    GuaranteeEntry(Int type, Int recipient, Int required_era);
 };
 
 struct GreatPeople {
@@ -173,8 +194,10 @@ struct GreatPeople {
     std::function<void(Int player)> report_points{}; // 0x884c48ce
     std::function<void(Int player)> notify_claim{}; // 0xeb9cfe56
     std::function<void()> report_timeline{}; // 0x49ebbfc5
-    // Supply GrantPerson for recruitment. It owns unit creation, signals,
-    // timeline replacement and further checks. Return false on grant failure.
+    // With no live roster the legacy spawn and recruitment callbacks remain available.
+    GreatGrants* grants = nullptr;
+    std::vector<GuaranteeEntry> guarantees{};
+    bool has_game_effects = true;
     std::function<bool(Entry&, Int player)> grant_person{};
 
     [[nodiscard]] Int GetLastEra() const;
@@ -210,6 +233,15 @@ struct GreatPeople {
     void OnGreatPersonPointsChanged(GreatPeoplePoints* points, Int type, Q8 total, Q8 delta);
     void ClaimPerson(GreatPeoplePoints& points, Int person);
     void RecruitPerson(GreatPeoplePoints& points, Int person);
+    [[nodiscard]] PlotCoord GetBestSpawnLocation(Int type, Int player) const;
+    [[nodiscard]] bool HasPassiveEffect(Int person) const;
+    bool GrantPerson(Entry& entry, Int player, NewPersonInitializationParameters parameters = {});
+    bool AwardFreePersonByClass(Int player, Int type);
+    void AddGuarantee(Int player, Int type, Int era);
+    void CheckGuarantees(Int era, Int player);
+    [[nodiscard]] Int GetPatronizeCost(const GreatPeoplePoints&, Int person, Int yield) const;
+    [[nodiscard]] bool CanPatronizePerson(const GreatPeoplePoints&, Int person, Int yield) const;
+    void PatronizePerson(GreatPeoplePoints&, Int person, Int yield);
     void RejectPerson(GreatPeoplePoints& points, Int person);
     void CheckLapsedClaims();
 };

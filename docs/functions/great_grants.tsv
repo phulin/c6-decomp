@@ -1,0 +1,25 @@
+rva	implementation	test	status	limits
+0x203b890	c6::initialization::StartingUnit::IsGreatPerson	tests/great_grants.cpp component	implemented	-
+0x213ccd0	c6::initialization::StartingUnit::GetActionCharges	tests/great_grants.cpp component	implemented	Unit mode charges
+0x2803530	c6::initialization::StartingUnit::GetGreatPersonActionCharges	tests/great_grants.cpp component	implemented	Great Person component charges
+0x29ce4c0	c6::great_people::GuaranteeEntry::GuaranteeEntry	tests/great_grants.cpp guarantees	implemented	-
+0x29cf190	c6::great_people::GreatPeople::GetPatronizeCost	tests/great_grants.cpp patronage	implemented	Resolved yields and Q8 costs
+0x29cf310	c6::great_people::GreatPeople::CanPatronizePerson	tests/great_grants.cpp patronage	implemented	Bound treasury and faith balances
+0x29cf630	c6::great_people::GreatPeople::CheckGuarantees	tests/great_grants.cpp guarantees	implemented	Resolved start-era religion flag and era manager
+0x29cfb30	c6::great_people::GreatPeople::GrantPerson	tests/great_grants.cpp grant, recruitment	implemented	Shared unit creation and placement, supplied signal and AI subscribers, excludes logs
+0x29d0240	c6::great_people::GreatPeople::PatronizePerson	tests/great_grants.cpp patronage	implemented	Representable Q8 costs and initialized roster
+0x29d04c0	c6::great_people::GreatPeople::AwardFreePersonByClass	tests/great_grants.cpp grant	implemented	-
+0x29d0570	c6::great_people::GreatPeople::AddGuarantee	tests/great_grants.cpp guarantees	implemented	-
+0x29d0a00	c6::great_people::GreatPeople::GetBestSpawnLocation	tests/great_grants.cpp spawn	implemented	Ordered city and district views, plot masks, resolved class references and capital
+0x29d2040	c6::great_people::GreatPeople::HasPassiveEffect	tests/great_grants.cpp component	implemented	Resolved birth modifier query
+0x29d3b60	c6::great_people::NewPersonInitializationParameters::NewPersonInitializationParameters	tests/great_grants.cpp grant	implemented	-
+0x2b128b0	c6::great_people::GreatPeoplePoints::GetPatronageDiscountPercent	tests/great_grants.cpp patronage	implemented	-
+0x2b128f0	c6::great_people::GreatPeoplePoints::ChangePatronageDiscountPercent	tests/great_grants.cpp patronage	implemented	-
+0x2b12990	c6::great_people::GreatPeoplePoints::IsNoPatronageWith	tests/great_grants.cpp patronage	implemented	Resolved yield indices
+0x2b129c0	c6::great_people::GreatPeoplePoints::SetNoPatronageWith	tests/great_grants.cpp patronage	implemented	Resolved yield indices
+0x2c195c0	c6::great_people::GreatGrants::ChangeActionCharges	tests/great_grants.cpp component	implemented	Report subscriber supplied
+0x2c19610	c6::great_people::GreatGrants::HasUsedActionCharges	tests/great_grants.cpp component	implemented	Resolved individual definition
+0x2c196b0	c6::great_people::GreatGrants::HasPassiveEffect	tests/great_grants.cpp component	implemented	Shared game manager
+0x2c19790	c6::great_people::GreatGrants::Set	tests/great_grants.cpp component	implemented	Report subscriber supplied
+0x2c197e0	c6::great_people::GreatGrants::GetGreatPersonEra	tests/great_grants.cpp component	implemented	Resolved unit tag and era references
+0x2c198a0	c6::great_people::GreatGrants::GetGreatPersonEraChronologyIndex	tests/great_grants.cpp component	implemented	Resolved unit tag and era references
