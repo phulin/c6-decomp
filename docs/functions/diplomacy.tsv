@@ -1,0 +1,70 @@
+rva	implementation	test	status	limits
+0x2911670	c6::diplomacy::Manager::HasOpenSession	tests/diplomacy.cpp TestQueries	implemented	Only the second player may be a wildcard
+0x29116f0	c6::diplomacy::Manager::FindOpenSession	tests/diplomacy.cpp TestQueries	implemented	First open session by ID
+0x2911740	c6::diplomacy::Manager::HasOpenControlSession	tests/diplomacy.cpp TestQueries	implemented	Valid endpoints only
+0x29117f0	c6::diplomacy::Manager::HasOpenSession	tests/diplomacy.cpp TestQueries	implemented	ID lookup
+0x2911800	c6::diplomacy::Manager::FindOpenSession	tests/diplomacy.cpp TestQueries	implemented	Unordered pair lookup
+0x2911810	c6::diplomacy::Manager::GetOpenSessionCount	tests/diplomacy.cpp TestQueries	implemented	Counts open sessions containing player
+0x2911870	c6::diplomacy::Manager::GetOpenSession	tests/diplomacy.cpp TestQueries	implemented	Zero-based traversal
+0x29118b0	c6::diplomacy::Manager::FindClosedSession	tests/diplomacy.cpp TestProcessing	implemented	First closed session by ID
+0x2911900	c6::diplomacy::Manager::ProcessPendingSessionStatement	tests/diplomacy.cpp TestProcessing	implemented	True on removal regardless of delivery
+0x29119b0	c6::diplomacy::Manager::ProcessStatement	tests/diplomacy.cpp TestProcessing, TestMultiplayer	implemented	Supplied local player, configuration, notifications and virtual processing
+0x2911d60	c6::diplomacy::Manager::HasPendingSessionStatements	tests/diplomacy.cpp TestQueries	implemented	Participant and direction query
+0x2911dd0	c6::diplomacy::Manager::HasPendingSessionStatements	tests/diplomacy.cpp TestQueries	implemented	Both participants required, no wildcard
+0x2911e60	c6::diplomacy::Manager::HasPendingControlStatements	tests/diplomacy.cpp TestQueries	implemented	Control -1 bypasses validity check
+0x2911fa0	c6::diplomacy::Manager::RequestSession	tests/diplomacy.cpp TestStatements	implemented	Sender checked for major status, supplied statement processing
+0x2912200	c6::diplomacy::Manager::IsDiplomacyAllowed	tests/diplomacy.cpp TestStatements	implemented	Capability bit supplied
+0x2912a20	c6::diplomacy::Manager::AddStatement	tests/diplomacy.cpp TestStatements	implemented	Remote human ignored before session lookup
+0x2912c20	c6::diplomacy::Manager::GetActiveSession	tests/diplomacy.cpp TestQueries	implemented	Unique IDs within open list
+0x2912c30	c6::diplomacy::Manager::AbandonSession	tests/diplomacy.cpp TestValidation	implemented	Actor authorization, immediate destruction
+0x2912d00	c6::diplomacy::Manager::SetActiveSession	tests/diplomacy.cpp TestQueries	implemented	Unknown ID clears active session
+0x2912d70	c6::diplomacy::Manager::HandleCloseSession	tests/diplomacy.cpp TestProcessing	implemented	Actor authorization and supplied reporting
+0x2912eb0	c6::diplomacy::Manager::HasQueuedSession	tests/diplomacy.cpp TestValidation	implemented	Either endpoint
+0x2912f20	c6::diplomacy::Manager::ProcessAction	tests/diplomacy.cpp TestActions	implemented	Action supplied after factory and variant decoding, virtual execution supplied
+0x29131c0	c6::diplomacy::Manager::RemovePendingAction	tests/diplomacy.cpp TestActions	implemented	Remove first matching action type and directed pair
+0x2913290	c6::diplomacy::Manager::HasPendingDeal	tests/diplomacy.cpp TestDeals	implemented	Native direction argument discarded
+0x2913300	c6::diplomacy::Manager::CloseAllOpenSessions	tests/diplomacy.cpp TestProcessing	implemented	Snapshot IDs before closing
+0x2913420	c6::diplomacy::Manager::Process	tests/diplomacy.cpp TestProcessing	implemented	Local player and AI state supplied
+0x2913510	c6::diplomacy::Manager::ProcessPending	tests/diplomacy.cpp TestProcessing	implemented	Caller supplies ever-alive order and AI state
+0x2913b70	c6::diplomacy::Manager::SendAction	tests/diplomacy.cpp TestActions	implemented	Resolved action and flags, serialization and execution supplied
+0x2913d30	c6::diplomacy::Manager::IsActionAllowed	tests/diplomacy.cpp TestActions	implemented	Capability and game mode flags supplied
+0x2913ef0	c6::diplomacy::Manager::HasPendingAction	tests/diplomacy.cpp TestActions	implemented	Direction and participant filter
+0x2913f90	c6::diplomacy::Manager::HasPendingSessionStatements	tests/diplomacy.cpp TestQueries	implemented	No-argument overload checks open session count
+0x2913fa0	c6::diplomacy::Manager::HasPendingActions	tests/diplomacy.cpp TestActions	implemented	Pending vector size
+0x2914aa0	c6::diplomacy::Manager::ValidatePending	tests/diplomacy.cpp TestValidation	implemented	Abandon after scanning all candidate sessions
+0x2914bd0	c6::diplomacy::Manager::OnGameTurnEnded	tests/diplomacy.cpp TestProcessing	implemented	Turn signal supplied, logging omitted
+0x2917030	c6::diplomacy::Session::HasPendingStatement	tests/diplomacy.cpp TestQueries	implemented	Direction 2 checks pending list size alone
+0x2917270	c6::diplomacy::Session::RemoveNextPendingStatement	tests/diplomacy.cpp TestStatements	implemented	Remove first outgoing match
+0x2917360	c6::diplomacy::Session::Validate	tests/diplomacy.cpp TestValidation	implemented	Supplied virtual statement validity predicate
+0x2917470	c6::diplomacy::Session::HasQueuedStatements	tests/diplomacy.cpp TestValidation	implemented	Separate from pending list
+0x29176d0	c6::diplomacy::Session::Add	tests/diplomacy.cpp TestStatements	implemented	Broadcast handler supplied, payload already decoded
+0x2917970	c6::diplomacy::Session::Process	tests/diplomacy.cpp TestStatements	implemented	Supplied virtual process handler
+0x29179c0	c6::diplomacy::Session::RemoveMatchingPendingStatement	tests/diplomacy.cpp TestStatements	implemented	Match by sender only
+0x2917ac0	c6::diplomacy::Session::ProcessQueue	tests/diplomacy.cpp TestStatements	implemented	Processes at most one queued statement
+0x2917b10	c6::diplomacy::Session::AddToQueue	tests/diplomacy.cpp TestStatements	implemented	Append non-null statement
+0x2917b40	c6::diplomacy::MakeID	tests/diplomacy.cpp TestQueries	implemented	Signed player order before packing each low half
+0x291af20	c6::diplomacy::DealRequiresResponse	tests/diplomacy.cpp TestNotices	implemented	Proposal actions 3 through 7
+0x291c220	c6::diplomacy::GetPromiseType	tests/diplomacy.cpp TestMessages	implemented	Five supported warning reason hashes
+0x2aa2c70	c6::diplomacy::PlayerDiplomacy::DoTurn	tests/diplomacy.cpp TestTurn	implemented	Supplied blackboard update, city weariness distribution, adjusted denounce limit and Casus Belli update
+0x2aa2e80	c6::diplomacy::PlayerDiplomacy::DoWarWearinessDecay	tests/diplomacy.cpp TestTurn	implemented	Supplied alive major order, contact, war status and decay parameters
+0x2aa39f0	c6::diplomacy::PlayerDiplomacy::SendKudoTo	tests/diplomacy.cpp TestMessages	implemented	Supplied war state, statement factory fields and signal consumer
+0x2aa3ae0	c6::diplomacy::PlayerDiplomacy::SendWarningTo	tests/diplomacy.cpp TestMessages	implemented	Supplied alliance and war state, statement factory fields and signal consumer
+0x2aa6e90	c6::diplomacy::PlayerDiplomacy::ChangeWarWearinessFrom	tests/diplomacy.cpp TestTurn	implemented	Wrapped addition clamped at zero, logging omitted
+0x2aa7290	c6::diplomacy::PlayerDiplomacy::HasDenounced	tests/diplomacy.cpp TestTurn	implemented	Nonnegative stamp
+0x2aa8b60	c6::diplomacy::ConvertAIDiplomaticActionID	tests/diplomacy.cpp TestNotices	implemented	Resolved diplomatic action hashes
+0x2aa8d50	c6::diplomacy::Manager::HasPendingNotificationForAction	tests/diplomacy.cpp TestNotices	implemented	Both directional queries, action hashes resolved
+0x2aa8e00	c6::diplomacy::Manager::HasDirectionalNotification	tests/diplomacy.cpp TestNotices	implemented	Notification subclass data and expiry supplied, action hashes resolved
+0x2aa9090	c6::diplomacy::Manager::RemoveDirectionalNotification	tests/diplomacy.cpp TestNotices	implemented	Supplied payload and expiry, optional excluded ID scoped to player
+0x2aa9280	c6::diplomacy::Manager::RemovePendingNotificationsForAction	tests/diplomacy.cpp TestNotices	implemented	Attempt one dismissal in each direction
+0x2aaae30	c6::diplomacy::PlayerDiplomacy::ResetDenouncement	tests/diplomacy.cpp TestTurn	implemented	Ignores -1
+0x2aaae60	c6::diplomacy::PlayerDiplomacy::GetDenouncedTurn	tests/diplomacy.cpp TestTurn	implemented	Valid player index
+0x2aac1f0	c6::diplomacy::PlayerDiplomacy::GetWarWearinessFrom	tests/diplomacy.cpp TestTurn	implemented	Invalid index returns zero
+0x2aaeab0	c6::diplomacy::PlayerDiplomacy::HasFavorFor	tests/diplomacy.cpp TestMessages	implemented	Caller supplies XP2 costs and Congress favor
+0x2b31580	c6::diplomacy::Participant::GetControlType	tests/diplomacy.cpp TestQueries	implemented	Resolved human or AI configuration
+0x2b52900	c6::diplomacy::Manager::IsAI	tests/diplomacy.cpp TestQueries	implemented	Valid player map and configuration
+0x2c67f50	c6::diplomacy::AssignDeal	tests/diplomacy.cpp TestDeals	partial	Only unenacted non-equivalent gold and resource proposals, no other terms or parameters
+0x2c74700	c6::diplomacy::SetWorkingDeal	tests/diplomacy.cpp TestDeals	implemented	Uses existing working slots and partial proposal copy
+0x2c74fb0	c6::diplomacy::Manager::ProcessDeal	tests/diplomacy.cpp TestDeals	implemented	Uses partial proposal copy, external AI disposition
+0x2c750a0	c6::diplomacy::Manager::RemoveNotifications	tests/diplomacy.cpp TestNotices	implemented	Recipient first if alive, two action hashes
+0x2c75160	c6::diplomacy::Manager::RemovePendingDeal	tests/diplomacy.cpp TestDeals	implemented	Remove first directed pair
+0x2c757c0	c6::diplomacy::Manager::HasPendingDealBetween	tests/diplomacy.cpp TestNotices, TestDeals	implemented	Pending pairs followed by live players' notifications

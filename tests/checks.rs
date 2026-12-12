@@ -52,6 +52,7 @@ cpp_checks!(movement);
 cpp_checks!(treasury);
 cpp_checks!(city_turn);
 cpp_checks!(deals);
+cpp_checks!(diplomacy);
 cpp_checks!(score);
 cpp_checks!(great_people);
 cpp_checks!(trade);
