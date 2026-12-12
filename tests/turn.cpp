@@ -36,6 +36,7 @@ struct Fixture final : c6::TurnEffects {
     c6::PlayerTurnManager* activation = nullptr;
     c6::Game game;
     std::vector<std::string> trace;
+    std::vector<c6::TurnReport> reports;
     Id pending = -1;
     bool ai_processing = false;
     Id unready = -1;
@@ -116,6 +117,28 @@ struct Fixture final : c6::TurnEffects {
             }
         }
         trace.push_back("update " + std::to_string(id));
+    }
+
+    void DoInactiveAITurn(Id id) override {
+        check(!state.players[id].active, "inactive AI called on active player");
+        trace.push_back("inactive " + std::to_string(id));
+    }
+
+    void ReportTurn(c6::TurnReport report) override {
+        const auto& player = state.players[report.player];
+        using enum c6::TurnReport::Type;
+        if (report.type == activated) {
+            check(player.active && !player.needs_activation_event,
+                  "report preceded activation flag consumption");
+            if (!report.subtype) {
+                check(trace.back() == "activate " + std::to_string(report.player),
+                      "activation report precedes manager");
+            }
+        } else if (report.type == deactivated) {
+            check(!player.active && trace.back() == "deactivate " + std::to_string(report.player),
+                  "deactivation report precedes manager");
+        }
+        reports.push_back(report);
     }
 
     std::int32_t EndTurnBlockingState(Id id, bool refresh) override {
@@ -320,6 +343,64 @@ void test_player_activation() {
               a.ai_activations == 2 && a.scores == 1 && a.random.calls == 1 && a.visits.empty() &&
               unit.remaining_q8 == 0 && unit.attacks_remaining == 0 && a.processed.at(8),
           "non-first activation repeated upkeep or skipped continuation");
+}
+
+void test_activation_events() {
+    using enum c6::TurnReport::Type;
+    using Reports = std::vector<c6::TurnReport>;
+    Fixture f;
+    auto& s = f.state;
+    auto& p = s.players[1];
+    p.turn_complete = true;
+    p.first_activation = true;
+    p.automation_processed = true;
+    check(!p.IsGameTurnComplete() && p.SetGameTurnComplete(true) && p.SetGameTurnComplete(true) &&
+              p.IsGameTurnComplete() && p.SetGameTurnComplete(false) && p.IsTurnComplete() &&
+              p.HasProcessedAutomation(), "completion flags not independent");
+    const auto inactive = p;
+    s.UpdatePlayer(1, f);
+    check(p == inactive && f.reports.empty() && f.trace == std::vector<std::string>{"inactive 1"},
+          "inactive player update must only run AI control");
+    s.SetTurnActive(1, true, f);
+    s.SetTurnActive(1, true, f);
+    check(f.reports == Reports{{local_active, 1}} && s.local_player == 1 &&
+          s.active_count == 1 && s.human_first_activated && !p.HasProcessedAutomation() &&
+          !p.IsTurnComplete() && p.needs_activation_event, "hotseat activation and repeated set");
+    s.DoTurnActivate(1, f);
+    s.DoTurnActivate(1, f);
+    check(f.reports == Reports{{local_active, 1}, {activated, 1, true}} &&
+          !p.first_activation && !p.needs_activation_event, "first activation report count");
+    s.DoTurn(1, f);
+    check(p.GetTurnUpdateCount() == 1 && p.GetPhaseUpdateCount() == 1 &&
+          p.GetAITurnUpdateCount() == 0, "human update counters");
+    f.reports.clear();
+    f.unready = 1;
+    s.DeactivatePlayer(1, f);
+    check(s.active_count == 1 && p.active && !p.needs_activation_event &&
+          f.reports == Reports{{local_inactive, 1}, {local_active, 1},
+                              {activated, 1, false, 0x07085d90}}, "reactivation reports");
+    f.unready = -1;
+    f.reports.clear();
+    s.DeactivatePlayer(1, f);
+    s.SetTurnActive(1, false, f);
+    check(s.active_count == 0 && f.reports == Reports{{local_inactive, 1}, {deactivated, 1}},
+          "ordinary deactivation reports");
+    s.hotseat = false;
+    f.reports.clear();
+    s.SetTurnActive(0, true, f);
+    s.SetTurnActive(0, false, f);
+    check(f.reports == Reports{{other_active, 0}, {other_inactive, 0}} && s.local_player == 1,
+          "non-hotseat local player changed");
+
+    auto& ai = s.players[62];
+    ai.phase_updates = 7;
+    ai.turn_updates = 13;
+    ai.ai_updates = std::numeric_limits<std::uint32_t>::max();
+    s.SetTurnActive(62, true, f);
+    s.UpdatePlayer(62, f);
+    check(ai.GetPhaseUpdateCount() == 8 && ai.GetTurnUpdateCount() == 14 &&
+          ai.GetAITurnUpdateCount() == 0 && f.reports.back() == c6::TurnReport{activated, 62, false},
+          "NPC continuation and counter wrap");
 }
 
 void test_managed_upkeep() {
@@ -711,6 +792,7 @@ int main(int argc, char** argv) {
         }
         check(argc == 1, "expected no arguments or --trace");
         test_player_activation();
+        test_activation_events();
         test_managed_upkeep();
         test_barbarian_activation();
         test_unit_resets();

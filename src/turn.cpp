@@ -9,6 +9,42 @@
 
 namespace c6 {
 
+// Linux XP2 RVA 0x2b5bb60
+bool PlayerTurn::IsTurnComplete() const noexcept {
+    return turn_complete;
+}
+
+// Linux XP2 RVA 0x2b5bb80
+bool PlayerTurn::IsGameTurnComplete() const noexcept {
+    return game_turn_complete;
+}
+
+// Linux XP2 RVA 0x2b5bba0
+bool PlayerTurn::SetGameTurnComplete(bool complete) noexcept {
+    game_turn_complete = complete;
+    return true;
+}
+
+// Linux XP2 RVA 0x2b5c230
+bool PlayerTurn::HasProcessedAutomation() const noexcept {
+    return automation_processed;
+}
+
+// Linux XP2 RVA 0x2b5bd10
+std::uint32_t PlayerTurn::GetPhaseUpdateCount() const noexcept {
+    return phase_updates;
+}
+
+// Linux XP2 RVA 0x2b5bd30
+std::uint32_t PlayerTurn::GetTurnUpdateCount() const noexcept {
+    return turn_updates;
+}
+
+// Linux XP2 RVA 0x2b5bd50
+std::uint32_t PlayerTurn::GetAITurnUpdateCount() const noexcept {
+    return ai_updates;
+}
+
 // Linux XP2 RVA 0x2b5bbf0
 bool PlayerTurn::NeedsTurnActivate() const noexcept {
     return alive && !active && needs_activation;
@@ -208,26 +244,39 @@ void Processor::ValidateRoster() const {
     }
 }
 
-void Processor::ActivatePlayer(std::int32_t id) {
-    auto& player = players[id];
-    player.active = true;
-    player.automation_processed = false;
-    player.turn_complete = false;
-    player.needs_activation = false;
-    player.needs_activation_event = true;
-    if (player.human) {
-        human_first_activated = true;
-        local_player = id;
+// Linux XP2 RVA 0x2b5adc0
+void Processor::SetTurnActive(std::int32_t id, bool active, TurnEffects& effects) {
+    auto& player = players.at(id);
+    if (player.active == active) {
+        return;
     }
+    active_count += active ? 1u : -1u;
+    player.active = active;
+    player.automation_processed = false;
+    if (active) {
+        player.turn_complete = false;
+        player.needs_activation = false;
+        player.needs_activation_event = true;
+        if (player.human) {
+            human_first_activated = true;
+            if (hotseat) {
+                local_player = id;
+            }
+        }
+    }
+    using enum TurnReport::Type;
+    const auto type = id == local_player ? (active ? local_active : local_inactive)
+                                         : (active ? other_active : other_inactive);
+    effects.ReportTurn({type, id});
 }
 
 // Partial. Sequential scan only. The scheduler handles phase transitions separately.
 // Linux XP2 RVA 0x2a0bf90
-void Processor::ActivateNextPlayer() {
+void Processor::ActivateNextPlayer(TurnEffects& effects) {
     for (std::int32_t id = 0; id < std::ssize(players); ++id) {
         const auto& player = players[id];
         if (player.valid && player.NeedsSequentialActivate(/*simultaneous_turns=*/false)) {
-            ActivatePlayer(id);
+            SetTurnActive(id, true, effects);
             return;
         }
     }
@@ -278,7 +327,7 @@ void Processor::BeginTurn(TurnEffects& effects, bool from_update) {
         player.phase_updates = 0;
     }
     effects.BeginPhase(phase);
-    ActivateNextPlayer();
+    ActivateNextPlayer(effects);
     turn_complete = false;
     advance_turn = false;
     new_game = false;
@@ -302,21 +351,39 @@ void Processor::EndTurn(TurnEffects& effects) {
     effects.EndWorldTurn(turn);
 }
 
-void Processor::UpdatePlayer(std::int32_t id, TurnEffects& effects) {
-    auto& player = players[id];
+// Linux XP2 RVA 0x2b5ac00
+void Processor::DoTurnActivate(std::int32_t id, TurnEffects& effects) {
+    auto& player = players.at(id);
     if (player.needs_activation_event) {
         const bool first = player.first_activation;
         player.first_activation = false;
         player.needs_activation_event = false;
         effects.DoTurnActivate(id, first);
+        effects.ReportTurn({TurnReport::Type::activated, id, first});
     }
+}
+
+// Linux XP2 RVA 0x2b5acb0
+void Processor::DoTurn(std::int32_t id, TurnEffects& effects) {
+    auto& player = players.at(id);
     effects.DoTurn(id);
     ++player.phase_updates;
     ++player.turn_updates;
     if (!player.human) {
         ++player.ai_updates;
     }
-    if (player.phase_updates == 1) {
+}
+
+// Linux XP2 RVA 0x2b5c720
+void Processor::UpdatePlayer(std::int32_t id, TurnEffects& effects) {
+    auto& player = players.at(id);
+    if (!player.active) {
+        effects.DoInactiveAITurn(id);
+        return;
+    }
+    DoTurnActivate(id, effects);
+    DoTurn(id, effects);
+    if (player.GetPhaseUpdateCount() == 1) {
         player.blocking_state = -1;
     }
     player.blocking_state = effects.EndTurnBlockingState(id, !player.turn_complete);
@@ -324,25 +391,27 @@ void Processor::UpdatePlayer(std::int32_t id, TurnEffects& effects) {
 
 void Processor::DoAutomation(std::int32_t id, TurnEffects& effects) {
     auto& player = players[id];
-    if (player.automation_processed) {
+    if (player.HasProcessedAutomation()) {
         return;
     }
     if (player.alive && effects.DoAutomation(id)) {
-        ActivatePlayer(id);
+        SetTurnActive(id, true, effects);
     }
     player.automation_processed = !player.alive || player.turn_complete || !player.human;
 }
 
+// Linux XP2 RVA 0x2b5ad20
 void Processor::DeactivatePlayer(std::int32_t id, TurnEffects& effects) {
-    auto& player = players[id];
-    player.active = false;
-    player.automation_processed = false;
+    auto& player = players.at(id);
+    SetTurnActive(id, false, effects);
     DoAutomation(id, effects);
     if (player.active) {
         // Automation reactivated the player in the same activation.
         player.needs_activation_event = false;
+        effects.ReportTurn({TurnReport::Type::activated, id, false, 0x07085d90});
     } else {
         effects.DoTurnDeactivate(id);
+        effects.ReportTurn({TurnReport::Type::deactivated, id});
     }
 }
 
@@ -388,13 +457,13 @@ void Processor::Update(TurnEffects& effects) {
     for (int pass = 0; pass < 100 && active != -1; ++pass) {
         UpdatePlayer(active, effects);
         const auto& player = players[active];
-        if (player.turn_complete || player.game_turn_complete ||
+        if (player.IsTurnComplete() || player.IsGameTurnComplete() ||
             (!player.human && effects.IsDoneTurn(active))) {
             DeactivatePlayer(active, effects);
         }
 
         if (!player.active) {
-            ActivateNextPlayer();
+            ActivateNextPlayer(effects);
             if (ActivePlayer() == -1) {
                 FinishPhase(effects);
             }

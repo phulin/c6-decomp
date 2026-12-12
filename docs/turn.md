@@ -90,7 +90,27 @@ sites below, checked against `c6-re/docs/linux-turn-progression.md` and
 | `0x2c27eb0`, `0x2c27f70` | Attack restoration uses the live maximum. A changed count reports `0x35597c21` after assignment. A processed flag change reports `0xd70ba51f` only when setting true. |
 | `0x2ba103e–0x2ba1077` | End the first activation with a signal. Every activation dispatches the continuation signal, updates the influence map and calls AI Control with true. |
 
-The enclosing processor report `0x8953f126` at `0x2b5ac93` remains external.
+The enclosing processor sends `0x8953f126` at `0x2b5ac93` after the manager
+returns. `TurnEffects::ReportTurn` supplies the synchronous recipient.
+At `0x2b5ad20`, automation can reactivate the player. A reactivation clears
+the event flag again and reports subtype `0x07085d90` with a false first
+flag. Ordinary deactivation runs the manager and sends `0x6c4dc5c4`.
+`SetTurnActive` at `0x2b5adc0` skips unchanged values and updates the active
+count and automation flag before choosing local or remote reporting.
+Initialize the count consistently when constructing an already active roster.
+In hotseat, local player selection precedes the report. Disabling hotseat
+leaves local selection external. The scheduler still assumes a sequential phase.
+
+`UpdatePlayer` at `0x2b5c720` calls AI control alone when the player is
+inactive. This entry point supports explicit calls outside the active-player
+loop. The three update counters are independent unsigned words read at
+`0x2b5bd10`, `0x2b5bd30` and `0x2b5bd50`. Completion, game completion and
+automation use separate arrays at the native level. The game completion
+setter at `0x2b5bba0` always returns true, even for an unchanged value.
+These paths follow the supplied XP2 machine code and
+`c6-re/docs/linux-turn-progression.md`. Direct tests check event order,
+counter wrap and unchanged state. Platform diagnostics are excluded.
+
 The manager makes no direct RNG draw. Nested gameplay, subscriber effects,
 policy choices and their draws depend on the provider. These tests use a
 synthetic provider, including a draw during research, and check callback

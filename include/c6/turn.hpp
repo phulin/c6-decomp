@@ -32,6 +32,13 @@ struct PlayerTurn {
     [[nodiscard]] bool IsTurnActiveComplete() const noexcept;
     [[nodiscard]] bool IsTurnActiveAndUpdated() const noexcept;
     [[nodiscard]] bool PreviouslyActiveThisTurn() const noexcept;
+    [[nodiscard]] bool IsTurnComplete() const noexcept;
+    [[nodiscard]] bool IsGameTurnComplete() const noexcept;
+    bool SetGameTurnComplete(bool complete) noexcept;
+    [[nodiscard]] bool HasProcessedAutomation() const noexcept;
+    [[nodiscard]] std::uint32_t GetPhaseUpdateCount() const noexcept;
+    [[nodiscard]] std::uint32_t GetTurnUpdateCount() const noexcept;
+    [[nodiscard]] std::uint32_t GetAITurnUpdateCount() const noexcept;
     bool operator==(const PlayerTurn&) const = default;
 };
 
@@ -89,6 +96,19 @@ struct PlayerTurnManager {
     void DoTurnActivate(bool first);
 };
 
+struct TurnReport {
+    enum class Type : std::uint32_t {
+        local_active = 0x11c07b90, local_inactive = 0x6e63a083,
+        other_active = 0xd7b3572b, other_inactive = 0xf16721cf,
+        activated = 0x8953f126, deactivated = 0x6c4dc5c4
+    };
+    Type type;
+    std::int32_t player;
+    bool first = false;
+    std::uint32_t subtype = 0;
+    bool operator==(const TurnReport&) const = default;
+};
+
 // Required dependencies for the sequential hotseat path. The caller owns the
 // world, policies and message queue. No default upkeep or NPC policy is assumed.
 class TurnEffects {
@@ -99,6 +119,8 @@ public:
     virtual void BeginPhase(std::int32_t phase) = 0;
     virtual void DoTurnActivate(std::int32_t player, bool first) = 0;
     virtual void DoTurn(std::int32_t player) = 0;
+    virtual void DoInactiveAITurn(std::int32_t player) = 0;
+    virtual void ReportTurn(TurnReport report) = 0;
     virtual std::int32_t EndTurnBlockingState(std::int32_t player, bool refresh) = 0;
     virtual bool IsDoneTurn(std::int32_t npc) = 0;
     virtual void DoSetTurnComplete(std::int32_t player, std::uint32_t reason) = 0;
@@ -123,6 +145,8 @@ public:
     bool advance_turn = false;
     bool needs_update = false;
     bool human_first_activated = false;
+    std::uint32_t active_count = 0;
+    bool hotseat = true;
 
     static bool IsNewTurn(bool new_game, bool turn_complete, bool advance_turn) noexcept;
     [[nodiscard]] bool IsNewTurn() const noexcept;
@@ -133,6 +157,11 @@ public:
     void BeginTurn(TurnEffects& effects);
     void EndTurn(TurnEffects& effects);
     void Update(TurnEffects& effects);
+    void SetTurnActive(std::int32_t id, bool active, TurnEffects& effects);
+    void DoTurnActivate(std::int32_t id, TurnEffects& effects);
+    void DoTurn(std::int32_t id, TurnEffects& effects);
+    void UpdatePlayer(std::int32_t id, TurnEffects& effects);
+    void DeactivatePlayer(std::int32_t id, TurnEffects& effects);
     void ExecutePlayerTurnComplete(std::int32_t player, std::uint32_t reason, bool paused,
                                    TurnEffects& effects);
 
@@ -141,12 +170,9 @@ public:
 private:
     void ValidateRoster() const;
     void BeginTurn(TurnEffects& effects, bool from_update);
-    void ActivatePlayer(std::int32_t id);
-    void ActivateNextPlayer();
+    void ActivateNextPlayer(TurnEffects& effects);
     void DoAutomation(std::int32_t id, TurnEffects& effects);
     void FinishPhase(TurnEffects& effects);
-    void UpdatePlayer(std::int32_t id, TurnEffects& effects);
-    void DeactivatePlayer(std::int32_t id, TurnEffects& effects);
 };
 
 } // namespace c6
