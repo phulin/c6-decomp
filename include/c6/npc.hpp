@@ -1,0 +1,292 @@
+#pragma once
+
+#include "c6/plot_yield.hpp"
+
+#include <array>
+#include <cstdint>
+#include <functional>
+#include <optional>
+#include <span>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <variant>
+#include <vector>
+
+namespace c6 {
+
+struct BarbarianManager;
+struct FreeCitiesManager;
+namespace initialization { struct Slot; }
+
+struct NpcUnit {
+    std::uint32_t controller = 0xffffffff;
+    std::int32_t tribe = -1, build_charges = 0, ai_type = -1;
+    PlotCoord location{-9999, -9999};
+};
+
+struct AIControl {
+    using Listener = std::function<void(std::int32_t, bool, Random&)>;
+    enum class Step { start_timer, lock, process_ai, wait, unlock, report };
+    std::int32_t player = -1, priority = 4;
+    bool human = false, running_as_human = false, has_out_of_turn_processing = false;
+    std::vector<NpcUnit*> units{};
+    std::vector<std::uint32_t> controllers{};
+    std::vector<std::variant<BarbarianManager*, FreeCitiesManager*, Listener>> listeners{};
+    std::function<void(Step)> run{};
+    std::function<bool()> off_turn_signal{};
+    [[nodiscard]] bool Find(std::uint32_t id) const;
+    void DoTurnActivate(bool first, Random& gameplay);
+};
+
+struct NpcUnitDefinition {
+    std::string name;
+    std::vector<std::string> tags;
+    std::int32_t combat, domain = 1;
+    bool can_ever_train = true, major_only = false;
+    std::int32_t tech = -1, civic = -1;
+    bool enabled_by_religion = false;
+    std::int32_t religious_strength = 0, formation_class = 0, build_charges = 0;
+    bool has_trait = false;
+    std::vector<std::int32_t> replaces{};
+};
+
+// The host owns units and maintains live occupancy and roster order through
+// creation, placement and destruction. Both NPCs read the ordinary yield map.
+struct NpcPlayer {
+    std::int32_t id;
+    plot_yield::Rules& world;
+    const std::vector<NpcUnitDefinition>& definitions;
+    std::vector<NpcUnit*> units{};
+    std::function<bool(std::uint32_t)> tree_exists{};
+    std::function<bool(std::int32_t plot)> occupied{};
+    std::function<NpcUnit*(std::int32_t type, PlotCoord)> create{};
+    std::function<void(NpcUnit&, bool, std::int32_t)> destroy{};
+    std::function<bool(NpcUnit&, PlotCoord, std::uint32_t, PlotCoord&, std::uint32_t)> valid{};
+    std::function<void(NpcUnit&, PlotCoord, std::uint32_t, std::uint32_t)> place{};
+    std::function<void(NpcUnit&)> unit_created{};
+    std::function<void(std::uint32_t, std::uint32_t)> destroy_tree{};
+};
+
+struct NpcKnowledge {
+    const research::GameTechs& technologies;
+    const civics::GameCulture& civics;
+    research::PlayerTechs& techs;
+    civics::PlayerCulture& culture;
+    research::ResearchEffects effects{};
+    std::vector<bool> free_techs{}, free_civics{};
+    std::int32_t tech_percent = 0;
+};
+
+struct NpcMajor {
+    std::int32_t id;
+    const research::PlayerTechs& techs;
+    const civics::PlayerCulture& culture;
+    bool human = false;
+    std::int32_t handicap = -1;
+    std::function<bool(PlotCoord)> revealed{};
+};
+
+struct CampPlot {
+    std::int32_t region = -1, area_size = -1;
+    bool visible = false, visible_to_major = false, can_have_camp = false;
+    bool coastal_land = false, lake = false;
+};
+
+struct CampSite {
+    std::int32_t index = -1, score_q8 = -256;
+    [[nodiscard]] bool operator<(const CampSite& other) const;
+};
+
+struct CampRegion {
+    std::int32_t id;
+    std::vector<CampSite> sites;
+    bool has_location = false, complete = false;
+    void Execute(const BarbarianManager& manager);
+};
+
+struct TribeType {
+    std::vector<std::int32_t> names{};
+    bool coastal = false;
+    std::int32_t resource = -1, resource_range = 0;
+    std::int32_t spawn_interval = 15, ranged_percent = 25;
+    std::int32_t raid_boldness = 0, attack_boldness = 0;
+    std::string defender{}, scout{}, melee{}, ranged{}, siege{}, support{};
+    std::vector<std::pair<std::string, std::int32_t>> bonus{};
+    std::uint32_t raid_operation = 0, attack_operation = 0;
+};
+
+struct TribeName {
+    std::int32_t type;
+    std::optional<std::int32_t> scouts{}, military{}, interval{}, ranged_percent{}, raid_boldness{};
+    std::optional<std::uint32_t> raid_operation{};
+};
+
+struct TribeCity {
+    std::int32_t owner;
+    std::uint32_t id;
+};
+
+struct TribeTarget {
+    PlotCoord location;
+    std::int32_t owner, handicap;
+};
+
+struct TribeOperation {
+    PlotCoord target{-9999, -9999}, rally{-9999, -9999};
+    std::int32_t enemy = -1;
+    std::uint32_t tree = 0xffffffff;
+};
+
+struct ClanPlayerStats {
+    // Raid, hire, bribe, incite and ransom, in that order.
+    std::array<std::int32_t, 5> counts, last_turns;
+    std::vector<std::int32_t> hired{};
+    ClanPlayerStats();
+};
+
+struct BarbarianTribe {
+    std::int32_t index = -1, name = -1;
+    PlotCoord camp{-9999, -9999};
+    bool alive = false;
+    std::int32_t rampage_target = -1, turns_in_enemy_territory = 0;
+    std::int32_t boldness = 0, max_scouts = 1, scouts = 0, turns_since_scout_death = 0;
+    std::int32_t max_military = 5, military = 0;
+    std::uint32_t scouting_tree = 0xffffffff, raiding_tree = 0xffffffff, attack_tree = 0xffffffff;
+    std::vector<TribeCity> scouted{}, raided{};
+    std::int32_t raid_score = 0, turns_since_spawn = 0, percent_ranged = 25, interval = 15;
+    std::vector<std::string> needed{};
+    std::int32_t melee = 0, ranged = 0, siege = 0, support = 0;
+    std::vector<std::int32_t> clan_techs{}, bribes{};
+    std::vector<ClanPlayerStats> stats{};
+    std::vector<std::pair<std::int32_t, std::int32_t>> incite_targets{};
+    std::int32_t steal_cooldown = -1, conversion = 0, local_food = 0;
+
+    void Initialize(BarbarianManager&, std::int32_t id, std::int32_t tribe_name, PlotCoord location);
+    void SetWarriorSpawnRate(const BarbarianManager&, std::int32_t turns);
+    void RecalculateLocalFoodYield(const plot_yield::Rules& world);
+    [[nodiscard]] bool IsConversionEnabled() const;
+    [[nodiscard]] bool HasClanTech(std::int32_t tech) const;
+    void SetHasClanTech(std::int32_t tech, bool value);
+    void StealTech(BarbarianManager&, std::int32_t tech);
+    [[nodiscard]] std::int32_t FindBestAvailableUnit(const BarbarianManager&, std::string_view tag) const;
+    std::vector<NpcUnit*> CreateUnits(BarbarianManager&, std::string_view tag, PlotCoord center,
+                                      std::int32_t radius, std::int32_t count, bool exact = false);
+    bool CreateDefender(BarbarianManager&, PlotCoord);
+    bool CreateScouts(BarbarianManager&, PlotCoord, std::int32_t radius, std::int32_t count);
+    bool CreateBonusUnits(BarbarianManager&, PlotCoord, std::int32_t radius);
+    bool CreateMeleeUnit(BarbarianManager&, PlotCoord, std::int32_t radius);
+    bool CreateRangedUnit(BarbarianManager&, PlotCoord, std::int32_t radius);
+    bool CreateSiegeUnit(BarbarianManager&, PlotCoord, std::int32_t radius);
+    bool CreateSupportUnit(BarbarianManager&, PlotCoord, std::int32_t radius);
+    void ResetRaidScore();
+    bool StartRaidingBehaviorTree(BarbarianManager&, const TribeTarget&);
+    bool StartCityAttackBehaviorTree(BarbarianManager&, const TribeTarget&);
+    void OnTurnActivate(BarbarianManager&, Random&);
+};
+
+struct Clans {
+    std::int32_t increment_chance, interval, variance;
+    std::function<std::int32_t(std::int32_t plot)> select_type{};
+    std::function<bool(const BarbarianTribe&, std::int32_t unit)> can_train{};
+    std::function<std::int32_t(BarbarianTribe&)> best_tech{};
+    std::function<void(BarbarianTribe&, std::int32_t)> expired{}, stolen{};
+    std::function<void(bool)> activate{};
+    std::function<void()> game_started{};
+};
+
+struct BarbarianManager {
+    NpcPlayer* player = nullptr;
+    NpcKnowledge* knowledge = nullptr;
+    std::int32_t control_priority = 4, current_turn = 0, boldness_per_turn = 0;
+    Economic economic{100};
+    Clans* clans = nullptr;
+    std::vector<NpcMajor> alive_majors{};
+    std::vector<TribeType> types{};
+    std::vector<TribeName> names{};
+    std::vector<BarbarianTribe> tribes{};
+    std::vector<CampPlot> plots{};
+    std::vector<CampRegion> regions{};
+    std::vector<std::int32_t> previous_camps{};
+    std::uint32_t desired_camps = 0, num_camps = 0, total_camps_placed = 0;
+    std::int32_t improvement = -1, first_percent = 0, min_city = 0, min_camp = 0, extra_distance = 0;
+    bool ignore_improvement = false, create_initial_units = true;
+
+    // Set the improvement and return whether the creation signal fires.
+    std::function<bool(std::int32_t plot, std::int32_t improvement, std::int32_t owner)> set_improvement{};
+    std::function<void(std::int32_t player, PlotCoord)> notify{};
+    std::function<void(BarbarianTribe&)> tribe_created{};
+    std::function<std::optional<TribeTarget>(TribeCity)> city{};
+    std::function<TribeOperation*(std::uint32_t operation, PlotCoord, bool)> start{};
+    std::function<std::uint32_t(std::uint32_t tree, const BarbarianTribe&, const TribeTarget&)> assign{};
+    std::function<void(bool attack, std::int32_t name, const TribeTarget&)> operation_started{};
+
+    std::vector<std::int32_t> allowed_raid_turn{};
+    void InitializePlayer(NpcPlayer&, const initialization::Slot&, std::uint32_t agenda,
+        std::span<const std::int32_t> camp_improvements, std::int32_t max_per_major,
+        const std::function<void()>& initialize_signals);
+    void OnGameStarted(std::span<const std::int32_t> region_order);
+    void AcquireTechsAndCivics();
+    [[nodiscard]] bool CanTribeTrainUnitNow(std::int32_t tribe, std::int32_t unit) const;
+    void InitializeCampEvaluators(std::span<const std::int32_t> region_order);
+    [[nodiscard]] std::int32_t GetPreviousCampDistanceFromPlot(std::int32_t plot) const;
+    bool EvaluateCampLocation(std::int32_t plot, CampSite& result) const;
+    [[nodiscard]] bool IsCoastalPlot(std::int32_t plot) const;
+    std::int32_t FindTribeOfType(std::int32_t type, bool allow_reuse, Random&) const;
+    void OnImprovementCreated(std::int32_t plot, std::int32_t type, Random&);
+    void CreateCamps(Random&);
+    void DoTurnActivate(std::int32_t priority, bool first, Random& gameplay);
+};
+
+struct FreeCitySite {
+    CityBuildQueue& queue;
+    const CityBuildings& buildings;
+    std::vector<std::int32_t> city_plots{}; // CityHexspace order, -1 for absent.
+    std::vector<std::optional<PlotCoord>> all_pillaged{}; // By district definition.
+    std::function<bool(ProductionItem)> can_build{};
+    std::function<bool(ProductionItem, PlotCoord)> can_request{};
+    std::function<void(ProductionItem, PlotCoord)> request{};
+};
+
+struct FreeCityTarget {
+    bool high_priority_unit;
+    const NpcUnit* unit;
+};
+
+// Resolve CanTrain and CanConstruct against the city before ownership changes.
+struct FreeCityTransfer {
+    std::int32_t owner;
+    PlotCoord location;
+    std::int32_t urban_defenses = 0;
+    std::vector<std::int32_t> outer_defense_hp{};
+    std::function<bool(std::int32_t)> can_train{}, can_construct{};
+};
+
+struct FreeCity {
+    std::int32_t index = -1;
+    PlotCoord location{-9999, -9999};
+    bool alive = false;
+    std::int32_t turns_since_unit = 0, urban_defenses = 0, retaliation_target = -1;
+    std::uint32_t retaliation_tree = 0xffffffff;
+    std::vector<bool> buildable_units{}, buildable_walls{};
+    void Initialize(NpcPlayer&, const FreeCityTransfer&, std::int32_t id);
+    void SetAlive(NpcPlayer&, bool value);
+    [[nodiscard]] bool NearbyTarget(const Map&, FreeCityTarget target) const;
+    std::vector<NpcUnit*> CreateUnits(NpcPlayer&, std::string_view tag, PlotCoord center,
+                                      std::int32_t radius, std::int32_t count);
+    void OnTurnActivate(FreeCitiesManager&, Random&);
+};
+
+struct FreeCitiesManager {
+    NpcPlayer* player = nullptr;
+    std::int32_t control_priority = 4;
+    std::vector<FreeCity> cities{};
+    std::vector<FreeCityTarget> targets{};
+    std::function<FreeCitySite*(PlotCoord)> city_at{};
+    void InitializePlayer(NpcPlayer&, const initialization::Slot&,
+        const std::function<void(std::int32_t)>& reveal_all, const std::function<void()>& initialize_signals);
+    void OnCityTransferred(const FreeCityTransfer&, std::int32_t new_owner);
+    void DoTurnActivate(std::int32_t priority, bool first, Random& gameplay);
+};
+
+} // namespace c6
