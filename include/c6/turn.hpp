@@ -50,6 +50,7 @@ struct PlayerTurn {
     [[nodiscard]] bool IsGameTurnComplete() const noexcept;
     bool SetGameTurnComplete(bool complete) noexcept;
     [[nodiscard]] bool HasProcessedAutomation() const noexcept;
+    void SetNeedsTurnActivate(bool value) noexcept;
     [[nodiscard]] std::uint32_t GetPhaseUpdateCount() const noexcept;
     [[nodiscard]] std::uint32_t GetTurnUpdateCount() const noexcept;
     [[nodiscard]] std::uint32_t GetAITurnUpdateCount() const noexcept;
@@ -504,6 +505,9 @@ public:
     // For bound slots, use the manager instead of the five player turn hooks.
     std::array<PlayerTurnManager*, 64> managers{};
     std::array<TurnNotifications*, 64> notifications{};
+    // A bound empty list still checks diplomacy and engine unready requests.
+    std::array<std::vector<skip_turn::Manager*>*, 64> automation{};
+    virtual bool EngineWantsUnready(std::int32_t) { return false; }
     std::uint64_t ai_turn_time = 0;
     std::uint32_t ai_turns = 0;
     void TurnComplete(double seconds);
@@ -602,7 +606,7 @@ public:
         return turns;
     }();
     std::array<std::int32_t, 64> slot_status{};
-    std::int32_t last_ai_turn = -1;
+    std::int32_t last_ai_turn = -1, processing_automation = -1;
     bool auto_player_game = false;
     bool any_multiplayer = true;
     std::array<PlayerTurn, 64> players{};
@@ -652,6 +656,7 @@ public:
     bool ActivateNextTurnPhase(bool& changed, TurnEffects& effects);
     void BeginPhase(std::uint32_t previous, TurnEffects& effects);
     void DoAutomation(TurnEffects& effects);
+    void DoAutomation(std::int32_t id, TurnEffects& effects);
     void SetSimultaneousTurns(std::int32_t id, bool value, TurnEffects& effects);
     void ActivatePlayersAtTurnStart(TurnEffects& effects);
     bool ActivateNextPlayer(TurnEffects& effects);
@@ -670,6 +675,7 @@ public:
     [[nodiscard]] bool NeedsTurnAdvance() const noexcept;
     bool SetTurnComplete(std::int32_t id, bool complete, std::uint32_t reason, TurnEffects& effects);
     void SetTurnActive(std::int32_t id, bool active, TurnEffects& effects);
+    void SetPlayerRevived(std::int32_t id, TurnEffects& effects);
     void DoTurnActivate(std::int32_t id, TurnEffects& effects);
     void DoTurn(std::int32_t id, TurnEffects& effects);
     void UpdatePlayer(std::int32_t id, TurnEffects& effects);
@@ -689,7 +695,6 @@ private:
     void ValidateRoster() const;
     void BeginTurn(TurnEffects& effects, bool from_update);
     std::vector<std::int32_t> LivingPlayers() const;
-    void DoAutomation(std::int32_t id, TurnEffects& effects);
 };
 
 // Delivery is distinct from the driver's active-player request checks.

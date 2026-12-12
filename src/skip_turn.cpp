@@ -1201,6 +1201,69 @@ void Manager::Continue(ProcessingData& data) {
     }
 }
 
+// Linux XP2 RVA 0x2702cd0
+bool Operations::HasPendingOperations() const {
+    return !queue.empty();
+}
+
+// Linux XP2 RVA 0x2c28180
+bool Manager::IsFormationMemberReadyToMove(const Manager* member) {
+    if (!member) return true;
+    const auto& ops = member->operations;
+    return !ops.IsDelayedDeath() && member->unit.CanMove() && !ops.HasPendingOperations() &&
+           member->unit.activity == awake && ops.GetAutomateType() == -1 && !ops.IsBusy();
+}
+
+// Linux XP2 RVA 0x2c28020
+bool Manager::IsReadyToMove() const {
+    if (!IsFormationMemberReadyToMove(this)) return false;
+    if (!formation || formation->formation.members.size() < 2) return true;
+    for (const auto id : formation->formation.members) {
+        if (id != context.unit_id && !IsFormationMemberReadyToMove(formation->find(id))) return false;
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2c28200
+bool Manager::HasAdjacentMove() const {
+    const auto remaining = unit.GetMovesRemaining();
+    if (!context.map || !context.adjacent_cost) {
+        throw std::logic_error("unit cycling requires map and placement queries");
+    }
+    for (int direction = 0; direction < 6; ++direction) {
+        const auto* plot = context.map->GetAdjacentPlot(operations.location, direction);
+        if (!plot || !plot->location.IsValid()) continue;
+        const auto cost = context.adjacent_cost(*plot);
+        if (cost && (!unit.HasMoved() || *cost <= (remaining >> 8))) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2c280f0
+bool Manager::CanCyclePast() const {
+    if (!operations.location.IsValid() || operations.IsDelayedDeath() || !formation) return true;
+    if (unit.NeedsAttention() || HasAdjacentMove()) return false;
+    if (context.command_holds_cycling && context.command_holds_cycling()) return false;
+    return !context.operation_holds_cycling || !context.operation_holds_cycling();
+}
+
+// Linux XP2 RVA 0x2d964b0
+bool BaseHandler::CheckAutoStart(Manager&, const Node&, StartData&) const {
+    return true;
+}
+
+// Linux XP2 RVA 0x2da18b0
+void Manager::UpdateAutomation() {
+    SetTimer(0);
+    if (operations.queue.empty() || operations.IsDelayedDeath()) return;
+    StartData data;
+    if (FrontHandler().CheckAutoStart(*this, operations.queue.front(), data)) {
+        Activate();
+    } else if (data.remove) {
+        Clear();
+    }
+}
+
 // Linux XP2 RVA 0x2da2790
 Result Manager::Activate() {
     auto& queue = operations.queue;

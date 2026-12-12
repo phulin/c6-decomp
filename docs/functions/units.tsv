@@ -24,6 +24,7 @@ rva	implementation	test	status	limits
 0x26b0d90	c6::movement::Unit::attacks_remaining	tests/skip_turn.cpp Replacement	partial	Direct state access. No standalone getter test.
 0x26b1010	c6::skip_turn::PathNode::GetLocation	tests/skip_turn.cpp ResultNodes	implemented	-
 0x26b1030	c6::movement::Grid::IsAdjacentPlotCoord	tests/movement.cpp CheckPortalAndShore	implemented	-
+0x2702cd0	c6::skip_turn::Operations::HasPendingOperations	tests/skip_turn.cpp Automation	implemented	-
 0x2702e40	c6::movement::Formation::domain	tests/movement.cpp CheckFormation	partial	Direct state access. No standalone getter test.
 0x27b3af0	c6::skip_turn::PathNode::GetTurns	tests/skip_turn.cpp ResultNodes	implemented	-
 0x28c9e70	c6::movement::Placement::GetBestDefender	tests/movement.cpp CheckDefenders	implemented	Unit overload. Resolved ordered layer, strengths and visibility.
@@ -109,7 +110,7 @@ rva	implementation	test	status	limits
 0x2a0c9d0	c6::Processor::IsTurnProcessing	tests/turn.cpp test_phase_reports	implemented	Round completion bit. Also checked in test_end_broadcast.
 0x2a0c9e0	c6::Processor::BeginPhase	tests/turn.cpp test_phase_activation	implemented	Host receives previous segment and current phase.
 0x2a0ca90	c6::Processor::EndPhase	tests/turn.cpp test_phase_reports	implemented	Phase signal and separate report.
-0x2a0cae0	c6::Processor::DoAutomation	tests/turn.cpp test_phase_progression	implemented	Individual player automation is still partial.
+0x2a0cae0	c6::Processor::DoAutomation	tests/turn.cpp test_phase_progression	implemented	Live unit managers or host automation.
 0x2a0cb70	c6::Processor::Update	tests/turn.cpp test_handoffs	partial	Fixed roster. Host supplies AI jobs and completions. No full network or automation loop.
 0x2a0d4a0	c6::Processor::NeedsUpdate	tests/turn.cpp test_phase_reports	implemented	-
 0x2a0d4b0	c6::Processor::SetNeedsUpdate	tests/turn.cpp test_phase_reports	implemented	-
@@ -165,7 +166,9 @@ rva	implementation	test	status	limits
 0x2b5acb0	c6::Processor::DoTurn	tests/turn.cpp test_activation_events	implemented	Player work injected before the live human check.
 0x2b5ad20	c6::Processor::DeactivatePlayer	tests/turn.cpp test_activation_events	implemented	Automation and deactivation effects supplied.
 0x2b5adc0	c6::Processor::SetTurnActive	tests/turn.cpp test_activation_events	implemented	Local player selection uses the configured hotseat flag. Platform logging omitted.
-0x2b5b1a0	c6::Processor::DoAutomation	tests/turn.cpp test_phase_automation_and_upkeep	partial	Automation and unready outcome supplied as one callback. No network or timer work.
+0x2b5b1a0	c6::Processor::DoAutomation	tests/turn.cpp test_unit_automation, test_phase_automation_and_upkeep	implemented	Stable visited unit prefix. The engine unready query and permission provider are supplied.
+0x2b5b7d0	c6::PlayerTurn::SetNeedsTurnActivate	tests/turn.cpp test_unit_automation	implemented	-
+0x2b5b7f0	c6::Processor::SetPlayerRevived	tests/turn.cpp test_unit_automation	implemented	-
 0x2b5b840	c6::Processor::SetTurnComplete	tests/turn.cpp test_completion_delivery	implemented	Bound city queues or supplied synchronous completion hook.
 0x2b5b8d0	c6::Processor::RequestTurnUnready	tests/turn.cpp test_unready_message	partial	Native forwards ID 64 to a global resolver. The local roster rejects it.
 0x2b5bb00	c6::Processor::RequestTurnUnready	tests/turn.cpp test_unready_message	implemented	Uses the phase permission and external engine decision.
@@ -187,7 +190,7 @@ rva	implementation	test	status	limits
 0x2b5c620	c6::Processor::GetActiveAIPlayerCount	tests/turn.cpp test_unready_message	implemented	-
 0x2b5c720	c6::Processor::UpdatePlayer	tests/turn.cpp test_activation_events	implemented	External AI and blocking state. Performance logging omitted.
 0x2b5c890	c6::Processor::AnyNeedTurnActivate	tests/turn.cpp test_phase_reports	implemented	Scans the living roster.
-0x2b5cb10	c6::movement::Unit::needs_attention	tests/movement.cpp CheckFinishAndRestore	partial	Direct state access. No standalone getter test.
+0x2b5cb10	c6::movement::Unit::NeedsAttention	tests/skip_turn.cpp Automation	implemented	-
 0x2ba17b0	c6::PlayerTurnManager::DoSetTurnComplete	tests/turn.cpp test_completion_delivery	implemented	Bound player's city collection.
 0x2ba5c70	c6::movement::Placement::CanEmbark(player,type)	tests/movement.cpp CheckEmbarkGrants	implemented	Ordered grants and supplied HasTech and HasCivic.
 0x2ba5e40	c6::movement::PlacementPlayer::HasEmbarkUnitPass	tests/movement.cpp CheckEmbarkGrants	implemented	-
@@ -235,6 +238,10 @@ rva	implementation	test	status	limits
 0x2c27cc0	c6::movement::Unit::GetIgnoreTerrain	tests/movement.cpp CheckFormation	implemented	Requires compatible invalid and ignore vector sizes.
 0x2c27d00	c6::movement::Unit::GetIgnoreFeature	tests/movement.cpp CheckFormation	implemented	-
 0x2c27d40	c6::movement::Player::FinishUnitMoves	tests/movement.cpp CheckFinishAndRestore	implemented	Stable units and complete formation membership during reports.
+0x2c28020	c6::skip_turn::Manager::IsReadyToMove	tests/skip_turn.cpp Automation	implemented	-
+0x2c280f0	c6::skip_turn::Manager::CanCyclePast	tests/skip_turn.cpp Automation	implemented	Registered command and operation cycling queries supplied.
+0x2c28180	c6::skip_turn::Manager::IsFormationMemberReadyToMove	tests/skip_turn.cpp Automation	implemented	-
+0x2c28200	c6::skip_turn::Manager::HasAdjacentMove	tests/skip_turn.cpp Automation	implemented	Supplied placement legality and integer plot cost.
 0x2c28da0	c6::fortify::IsFortifyable	tests/fortify.cpp Eligibility	implemented	-
 0x2c28db0	c6::fortify::IsEverFortifyable	tests/fortify.cpp Eligibility	implemented	-
 0x2c28df0	c6::fortify::NoDefensiveBonus	tests/fortify.cpp Eligibility	implemented	-
@@ -269,6 +276,7 @@ rva	implementation	test	status	limits
 0x2d956a0	c6::skip_turn::BaseHandler::TimerComplete	tests/skip_turn.cpp HandlerContracts	implemented	-
 0x2d956b0	c6::skip_turn::BaseHandler::CalculateTimer	tests/skip_turn.cpp HandlerContracts	implemented	-
 0x2d956c0	c6::skip_turn::BaseHandler::CheckInsert	tests/skip_turn.cpp HandlerContracts	implemented	-
+0x2d964b0	c6::skip_turn::BaseHandler::CheckAutoStart	tests/skip_turn.cpp Automation	implemented	-
 0x2d964c0	c6::skip_turn::BaseHandler::Deactivate	tests/skip_turn.cpp HandlerContracts	implemented	-
 0x2d96520	c6::skip_turn::Manager::IsReadyToSelect	tests/skip_turn.cpp StateChanges	implemented	-
 0x2d96890	c6::skip_turn::BaseHandler::Update	tests/skip_turn.cpp HandlerContracts	implemented	-
@@ -279,6 +287,7 @@ rva	implementation	test	status	limits
 0x2d9e0a0	c6::fortify::fortify_hash	tests/fortify.cpp Progress	partial	Constant checked via the start event. No standalone hash accessor.
 0x2da17e0	c6::skip_turn::Manager::SetAutomateType	tests/skip_turn.cpp StateChanges	implemented	-
 0x2da1840	c6::skip_turn::Manager::SetActivityType	tests/skip_turn.cpp StateChanges	implemented	-
+0x2da18b0	c6::skip_turn::Manager::UpdateAutomation	tests/skip_turn.cpp Automation	implemented	Registered queue handlers.
 0x2da19e0	c6::skip_turn::Manager::GetPushNodeDefaults	tests/skip_turn.cpp StateChanges	implemented	Null actor leaves pre-operation fields unchanged.
 0x2da1a20	c6::skip_turn::Manager::Add	tests/skip_turn.cpp AddModes	implemented	Resolved numeric registrations and shared typed parameters. Logging and archive tracking omitted.
 0x2da1cc0	c6::skip_turn::Manager::PopFront	tests/skip_turn.cpp QueueEdits	implemented	-

@@ -3,6 +3,7 @@
 #include "c6/quests.hpp"
 #include "c6/eras.hpp"
 #include "c6/espionage.hpp"
+#include "c6/stats.hpp"
 
 #include "c6/game.hpp"
 #include "c6/deals.hpp"
@@ -1317,6 +1318,91 @@ void test_unit_waking() {
     }
 }
 
+void test_unit_automation() {
+    using namespace c6;
+    struct Bound final : Fixture, skip_turn::Effects {
+        std::vector<unsigned> requests;
+        bool accept = true, engine = false, pending_session = false;
+        int engine_queries = 0;
+        void ReportTurn(TurnReport report) override { reports.push_back(report); }
+        bool ApproveTurnUnready(Id id, unsigned reason) override {
+            check(id == 0 && state.processing_automation == -1, "approval after all unit operations");
+            requests.push_back(reason);
+            return accept;
+        }
+        bool EngineWantsUnready(Id) override { ++engine_queries; return engine; }
+        bool HasOpenSession(Id, Id) override { return pending_session; }
+        std::optional<bool> CanStartOperation(Id id, Id, Id) override {
+            check(state.processing_automation == id, "automation owner during script");
+            return false;
+        }
+        void Send(Id, movement::Id, skip_turn::Event) override {}
+        void ProcessPending() override {}
+        void UpdateEndTurnBlockingState(Id) override {}
+    } f;
+    auto& s = f.state;
+    s.phase = 0;
+    auto& p = s.players[0];
+    p.SetNeedsTurnActivate(true);
+    check(p.needs_activation, "pending activation");
+    s.SetPlayerRevived(0, f);
+    check(!p.needs_activation && p.automation_processed && p.turn_complete && f.trace.size() == 4,
+          "revival completes and skips this round");
+    Map map{6,4,false,false};
+    movement::Unit unit;
+    unit.base_moves = 2;
+    unit.remaining_q8 = 512;
+    unit.activity = skip_turn::awake;
+    unit.formation = 1;
+    movement::Formation formation;
+    formation.members = {9};
+    skip_turn::FormationState group{formation,{2,2}, {}};
+    skip_turn::PathCache cache;
+    skip_turn::Context ctx{0,9,0,-1,1,17,8,true,false,true,false,false,true,true,1,1};
+    ctx.map = &map;
+    ctx.adjacent_cost = [](const Map::Plot&) { return 1; };
+    skip_turn::Operations ops;
+    ops.location = group.location;
+    ops.queue.emplace_back(skip_turn::Operation{17});
+    skip_turn::Manager manager{unit, ops, &cache, ctx, f, &group};
+    std::vector roster{&manager};
+    f.automation[0] = &roster;
+    s.DoAutomation(0, f);
+    check(!ops.queue.empty() && !f.engine_queries, "revived player skips automation");
+    p.automation_processed = false;
+    s.phases[0].segment->tactical = false;
+    s.DoAutomation(0, f);
+    check(p.automation_processed && !ops.queue.empty() && !f.engine_queries, "phase disallows units");
+    s.phases[0].segment->tactical = true;
+    s.SetTurnActive(0, true, f);
+    p.turn_complete = true;
+    s.DeactivatePlayer(0, f);
+    check(ops.queue.empty() && unit.NeedsAttention() && p.active && !p.turn_complete &&
+          !p.automation_processed && !p.needs_activation_event && f.requests == std::vector{0x05006ddau},
+          "rejected queued order requests attention and reopens the turn");
+    f.accept = false;
+    p.turn_complete = true;
+    f.engine = true;
+    f.pending_session = true;
+    s.any_multiplayer = false;
+    s.DeactivatePlayer(0, f);
+    check(f.requests.back() == 0xfc731e25 && p.automation_processed && !p.active && p.turn_complete,
+          "single player diplomacy has priority and denied automation stays complete");
+    p.automation_processed = false;
+    s.any_multiplayer = true;
+    s.DoAutomation(0, f);
+    check(f.requests.back() == 0xd60b7e54 && f.engine_queries == 3, "engine request in hotseat");
+    p.automation_processed = false;
+    s.network_multiplayer = true;
+    s.DoAutomation(0, f);
+    check(f.requests.size() == 3 && f.engine_queries == 3, "network gate and no prior orders");
+    p.automation_processed = false;
+    p.alive = false;
+    ops.timer = 3;
+    s.DoAutomation(0, f);
+    check(p.automation_processed && ops.timer == 3, "dead player bypass");
+}
+
 void test_unit_and_trade_upkeep() {
     using namespace c6;
     struct OperationsHost final : skip_turn::Effects {
@@ -1557,6 +1643,7 @@ void test_managed_upkeep() {
         void Run(Step step) override {
             Activation::Run(step);
             auto& u = *manager.upkeep;
+            check(step != Step::stats, "bound statistics called externally");
             check(step != Step::espionage, "bound spies called externally");
             check(step != Step::quests, "bound quests called externally");
             check(step != Step::deals, "bound deal manager also called externally");
@@ -1665,6 +1752,10 @@ void test_managed_upkeep() {
     delegate.id = 0;
     delegate.victory_points_q8 = 767;
     upkeep.congress = &delegate;
+    delegate.favor = 5;
+    stats::Stats statistics{treasury, delegate};
+    statistics.ChangeScienceVictoryPointsPerTurn(128);
+    upkeep.stats = &statistics;
     PlayerEspionage spies{.owner = 0};
     spies.sources = {{{1,2},17}, {{1,3},18}};
     std::vector<unsigned> notices;
@@ -1688,6 +1779,8 @@ void test_managed_upkeep() {
     check(era_effects.eras == std::vector{0} && era.GetEra() == 0 && era.GetGameEra() == 1 &&
           upkeep.culture_turn.era_start_turn == 17 && upkeep.culture_turn.golden,
           "culture receives live age and activation records personal and game era separately");
+    check(statistics.GetNewFavor() == 5 && statistics.GetScienceVictoryPoints() == 128,
+          "first activation updates statistics once");
     check(spies.sources.front().city.id == 3 &&
           notices == std::vector{spies.escape_route, spies.dragnet_priority}, "spy source expiry and notices once");
     check(delegate.reported_points == 2, "Congress reports whole victory points during activation");
@@ -2685,6 +2778,7 @@ int main(int argc, char** argv) {
         test_ai_scheduler();
         test_era_quest_trade();
         test_managed_upkeep();
+        test_unit_automation();
         test_unit_and_trade_upkeep();
         test_barbarian_activation();
         test_unit_resets();

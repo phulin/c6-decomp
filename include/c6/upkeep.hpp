@@ -18,6 +18,7 @@ namespace quests { struct PlayerQuests; }
 namespace deals { class Manager; }
 namespace diplomacy { struct PlayerDiplomacy; }
 namespace congress { struct Player; }
+namespace stats { struct Stats; }
 namespace score { struct Scoring; }
 namespace governors { struct Governors; }
 namespace trade { struct Manager; }
@@ -80,6 +81,7 @@ struct PlayerUpkeep {
     std::optional<TradeUpkeep> trade{};
     quests::PlayerQuests* quests = nullptr;
     PlayerEspionage* espionage = nullptr;
+    stats::Stats* stats = nullptr;
 };
 
 } // namespace c6

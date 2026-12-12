@@ -322,6 +322,8 @@ struct Unit {
 
     [[nodiscard]] bool GetInvalidTerrain(std::int32_t index) const;
     [[nodiscard]] bool IsCargo() const;
+    // Linux XP2 RVA 0x2b5cb10
+    [[nodiscard]] bool NeedsAttention() const noexcept { return needs_attention; }
     void SetNeedsAttention(bool value);
     [[nodiscard]] bool GetIgnoreTerrain(std::int32_t index) const;
     [[nodiscard]] bool GetIgnoreFeature(std::int32_t index) const;

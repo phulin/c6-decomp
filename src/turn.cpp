@@ -3,6 +3,7 @@
 #include "c6/quests.hpp"
 #include "c6/eras.hpp"
 #include "c6/espionage.hpp"
+#include "c6/stats.hpp"
 #include "c6/policies.hpp"
 #include "c6/deals.hpp"
 #include "c6/diplomacy.hpp"
@@ -237,6 +238,10 @@ void PlayerTurnManager::DoTurnActivate(bool first) {
                     break;
                 case congress:
                     if (u.congress) u.congress->DoTurn();
+                    else effects.Run(step);
+                    break;
+                case stats:
+                    if (u.stats) u.stats->DoTurnActivate();
                     else effects.Run(step);
                     break;
                 case espionage:
@@ -1234,7 +1239,7 @@ void Processor::SetTurnActive(std::int32_t id, bool active, TurnEffects& effects
     player.automation_processed = false;
     if (active) {
         player.turn_complete = false;
-        player.needs_activation = false;
+        player.SetNeedsTurnActivate(false);
         player.needs_activation_event = true;
         if (player.human) {
             human_first_activated = true;
@@ -1517,7 +1522,7 @@ void Processor::BeginTurn(TurnEffects& effects, bool from_update) {
         auto& player = players[id];
         player.needs_activation_event = true;
         player.first_activation = true;
-        player.needs_activation = true;
+        player.SetNeedsTurnActivate(true);
         player.automation_processed = false;
         player.turn_complete = false;
         player.game_turn_complete = false;
@@ -1556,7 +1561,7 @@ void Processor::BeginTurn(TurnEffects& effects, bool from_update) {
 void Processor::BeginPlayerPhase(TurnEffects& effects) {
     for (auto& player : players) {
         if (player.alive && player.human) {
-            player.needs_activation = true;
+            player.SetNeedsTurnActivate(true);
         }
     }
     for (auto& player : players) {
@@ -1681,17 +1686,78 @@ void Processor::UpdatePlayer(std::int32_t id, TurnEffects& effects) {
     }
 }
 
-// Partial. The provider resolves automation and unready requests.
+// Linux XP2 RVA 0x2b5b7d0
+void PlayerTurn::SetNeedsTurnActivate(bool value) noexcept {
+    needs_activation = value;
+}
+
+// Linux XP2 RVA 0x2b5b7f0
+void Processor::SetPlayerRevived(std::int32_t id, TurnEffects& effects) {
+    SetTurnComplete(id, true, 0xb6fa1284, effects);
+    players.at(id).automation_processed = true;
+    players[id].SetNeedsTurnActivate(false);
+}
+
+static bool automation_diplomacy(TurnEffects& effects, std::int32_t id) {
+    // The second statement query follows the open-session query in XP2.
+    if (auto* d = effects.diplomacy) {
+        return d->HasPendingSessionStatements(id, 2) || d->HasOpenSession(id, -1) ||
+               d->HasPendingSessionStatements(id, 2) || d->HasPendingAction(id, 2) ||
+               d->HasPendingDeal(id, 2) || d->HasPendingControlStatements(1, 2);
+    }
+    return effects.HasPendingSessionStatements(id, 2) || effects.HasOpenSession(id, -1) ||
+           effects.HasPendingSessionStatements(id, 2) || effects.HasPendingAction(id, 2) ||
+           effects.HasPendingDeal(id, 2) || effects.HasPendingControlStatements(1, 2);
+}
+
 // Linux XP2 RVA 0x2b5b1a0
 void Processor::DoAutomation(std::int32_t id, TurnEffects& effects) {
-    auto& player = players[id];
-    if (player.HasProcessedAutomation()) {
+    auto& player = players.at(id);
+    if (player.HasProcessedAutomation()) return;
+    if (!IsAllowTacticalCommands(id) || !player.alive) {
+        player.automation_processed = true;
         return;
     }
-    if (player.alive && effects.DoAutomation(id)) {
-        SetTurnActive(id, true, effects);
+    const bool human = player.human;
+    auto* roster = effects.automation[id];
+    if (!roster) {
+        if (effects.DoAutomation(id)) SetTurnActive(id, true, effects);
+        player.automation_processed = player.turn_complete || !human;
+        return;
     }
-    player.automation_processed = !player.alive || player.turn_complete || !player.human;
+    processing_automation = id;
+    bool needs_attention = false;
+    for (std::size_t i = 0; i < roster->size(); ++i) {
+        auto& bound = *roster->at(i);
+        const bool pending = bound.operations.HasPendingOperations();
+        auto ctx = bound.context;
+        ctx.turn = turn;
+        ctx.automation_player = id;
+        ctx.turn_active = player.active;
+        ctx.tactical_commands = true;
+        ctx.player_human = human;
+        skip_turn::Manager manager{bound.unit, bound.operations, bound.cache, ctx, bound.effects,
+                                   bound.formation, bound.moves};
+        manager.UpdateAutomation();
+        if (human && !manager.IsDoingPartialMove() && pending && player.turn_complete &&
+            manager.IsReadyToMove() && !manager.operations.IsDelayedDeath() &&
+            !manager.operations.IsAutomated() && !manager.CanCyclePast()) {
+            manager.unit.SetNeedsAttention(true);
+            needs_attention = true;
+        }
+    }
+    processing_automation = -1;
+
+    const bool diplomacy = automation_diplomacy(effects, id) && !any_multiplayer;
+    const bool engine = !network_multiplayer && effects.EngineWantsUnready(id);
+    if (diplomacy || engine || (human && needs_attention)) {
+        const auto reason = diplomacy ? 0xfc731e25u : engine ? 0xd60b7e54u : 0x05006ddau;
+        if (RequestTurnUnready(player, reason, effects)) {
+            player.turn_complete = false;
+            SetTurnActive(id, true, effects);
+        }
+    }
+    if (player.turn_complete || !human) player.automation_processed = true;
 }
 
 // Linux XP2 RVA 0x2b5ad20

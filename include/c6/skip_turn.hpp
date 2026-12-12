@@ -108,6 +108,7 @@ struct Operations {
     void SetLocation(PlotCoord);
     [[nodiscard]] bool IsDelayedDeath() const;
     [[nodiscard]] bool IsBusy() const;
+    [[nodiscard]] bool HasPendingOperations() const;
     [[nodiscard]] bool IsAutomated() const;
 };
 
@@ -153,6 +154,9 @@ struct Context {
     std::function<bool(PlotCoord)> visible_to_any_human{};
     // Optional additional runtime registrations. Built-ins use skip_id and move_to_id.
     std::map<std::int32_t, const BaseHandler*> handlers{};
+    // A legal adjacent location returns its integer plot movement cost.
+    std::function<std::optional<std::int32_t>(const Map::Plot&)> adjacent_cost{};
+    std::function<bool()> command_holds_cycling{}, operation_holds_cycling{};
 };
 
 enum class EventType : std::uint32_t {
@@ -193,6 +197,7 @@ struct BaseHandler {
 
     virtual bool CheckInsert(Manager&, Request&) const;
     virtual bool CanBeInterrupted() const;
+    virtual bool CheckAutoStart(Manager&, const Node&, StartData&) const;
     virtual bool CanStart(const Manager&, const Operation&, std::optional<PlotCoord> plot,
                           bool visible_only) const = 0;
     virtual void Start(Manager&, const Node&, StartData&) const;
@@ -265,6 +270,11 @@ struct Manager {
     void GetPushNodeDefaults(Node&, bool has_unit = true) const;
     Result InsertAtEnd(const Node&, bool activate);
     Result Activate();
+    void UpdateAutomation();
+    [[nodiscard]] static bool IsFormationMemberReadyToMove(const Manager* member);
+    [[nodiscard]] bool IsReadyToMove() const;
+    [[nodiscard]] bool HasAdjacentMove() const;
+    [[nodiscard]] bool CanCyclePast() const;
     void Start(StartData&);
     void Continue(ProcessingData&);
     void PopFront();

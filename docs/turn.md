@@ -357,6 +357,22 @@ hooks, rejected messages, repeat delivery and mutations in those hooks.
 Network transport and unavailable in-range player objects remain outside
 this model.
 
+## Unit automation and returning control
+
+Supply `TurnEffects::automation[id]` in player unit order. An empty bound
+roster still performs diplomacy and engine queries. XP2 clears each operation
+timer before the front handler checks automatic activation. A human who
+already completed the turn can regain control when a pending order ends
+and the unit is ready with an action left. Readiness checks other members
+of the formation. Cycling uses placement, remaining whole moves, and command
+and operation availability. The host supplies those queries.
+
+The unready reasons in priority order are single-player diplomacy
+(`0xfc731e25`), the non-network engine request (`0xd60b7e54`), and unit
+attention (`0x05006dda`). Successful approval clears completion and
+reactivates the player without another activation signal. See
+`test_unit_automation` and the operation checks in `tests/skip_turn.cpp`.
+
 ## From player deactivation to round completion
 
 The XP2 ELF and the call edges in `target/inventory/edges.tsv` confirm the

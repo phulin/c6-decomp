@@ -507,6 +507,82 @@ void MoveHandler() {
           "missing registration returns default request");
 }
 
+void Automation() {
+    Fixture f, escort;
+    auto& m = f.manager;
+    Check(!f.unit.NeedsAttention() && !f.ops.HasPendingOperations() &&
+          Manager::IsFormationMemberReadyToMove(nullptr) && m.IsReadyToMove(), "initial readiness");
+    f.formation.members.push_back(4);
+    f.group.find = [&](auto id) { return id == 4 ? &escort.manager : &m; };
+    escort.ops.timer = 2;
+    Check(!m.IsReadyToMove(), "busy escort");
+    escort.ops.timer = 0;
+    escort.ops.delayed_death = true;
+    Check(!Manager::IsFormationMemberReadyToMove(&escort.manager), "delayed member");
+    escort.ops.delayed_death = false;
+    escort.ops.automation = 3;
+    Check(!m.IsReadyToMove(), "automated member");
+    escort.ops.automation = -1;
+    escort.unit.remaining_q8 = 0;
+    Check(!m.IsReadyToMove(), "member without moves");
+    escort.unit.remaining_q8 = 256;
+    escort.unit.activity = hold;
+    Check(!m.IsReadyToMove(), "member on hold");
+    escort.unit.activity = awake;
+    f.group.find = [](auto) -> Manager* { return nullptr; };
+    Check(m.IsReadyToMove(), "missing members are skipped");
+    f.formation.members.pop_back();
+    int tested = 0;
+    f.ctx.adjacent_cost = [&](const auto&) -> std::optional<int> {
+        return ++tested == 2 ? std::optional{3} : std::nullopt;
+    };
+    Check(m.HasAdjacentMove() && tested == 2, "first move may exceed remaining moves");
+    f.unit.remaining_q8 = 511;
+    tested = 0;
+    Check(!m.HasAdjacentMove() && tested == 6, "after moving use whole moves left");
+    f.ctx.adjacent_cost = [](const auto&) { return 1; };
+    Check(!m.CanCyclePast(), "affordable adjacent plot");
+    f.ctx.adjacent_cost = [](const auto&) { return 2; };
+    Check(m.CanCyclePast(), "all moves too expensive");
+    f.ctx.command_holds_cycling = [] { return true; };
+    f.ctx.operation_holds_cycling = []() -> bool { throw std::runtime_error("query order"); };
+    Check(!m.CanCyclePast(), "command holds cycling before operation");
+    f.ctx.command_holds_cycling = {};
+    f.ctx.operation_holds_cycling = [] { return true; };
+    Check(!m.CanCyclePast(), "operation holds cycling");
+    f.unit.SetNeedsAttention(true);
+    f.ctx.adjacent_cost = {};
+    Check(f.unit.NeedsAttention() && !m.CanCyclePast(), "attention before adjacency query");
+    f.ops.location = {-9999,-9999};
+    Check(m.CanCyclePast(), "off map ignores attention");
+    f.ops.location = f.group.location;
+    f.ops.timer = 9;
+    f.ops.delayed_death = true;
+    f.ops.queue.emplace_back(f.skip);
+    m.UpdateAutomation();
+    Check(f.ops.HasPendingOperations() && !m.IsReadyToMove() && !f.ops.timer,
+          "delayed death clears timer but does not activate");
+    f.ops.delayed_death = false;
+    StartData start;
+    Check(SkipTurn{}.CheckAutoStart(m, f.ops.queue.front(), start), "default auto-start");
+    m.UpdateAutomation();
+    Check(!f.ops.HasPendingOperations() && f.unit.activity == hold, "skip activates on automation");
+    struct Reject final : Supplied {
+        bool clear = false;
+        bool CheckAutoStart(Manager&, const Node&, StartData& data) const override {
+            data.remove = clear;
+            return false;
+        }
+    } handler;
+    f.ctx.handlers[72] = &handler;
+    f.ops.queue.emplace_back(Operation{72});
+    m.UpdateAutomation();
+    Check(f.ops.queue.size() == 1, "keep on declined auto-start");
+    handler.clear = true;
+    m.UpdateAutomation();
+    Check(!f.ops.HasPendingOperations(), "clear on declined auto-start with removal");
+}
+
 void Timers() {
     Fixture f;
     auto& m = f.manager;
@@ -1426,6 +1502,7 @@ int main() {
         AddModes();
         OtherHandlers();
         MoveHandler();
+        Automation();
         Timers();
         FormationCompletion();
         Continuation();
