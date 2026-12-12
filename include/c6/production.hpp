@@ -34,6 +34,48 @@ struct BuildQueueNode {
     [[nodiscard]] std::int32_t GetBuildingType() const noexcept;
 };
 
+enum class BuildInsertMode : std::int32_t {
+    replace_all = 1, front = 2, back = 3, insert_at = 4, remove_front = 5,
+    remove_back = 6, remove_at = 7, swap = 9, move = 10, replace_at = 11
+};
+
+// Decoded Build operation only. A missing parameter block is distinct from
+// a valid block with a missing definition. Indices are signed on the wire.
+struct BuildRequest {
+    std::optional<BuildQueueNode> parameters{};
+    BuildInsertMode mode = BuildInsertMode::back;
+    std::int32_t index = -1, source = -1;
+    // Linux XP2 RVA 0x1fe4a50
+    BuildRequest() = default;
+};
+
+struct CityBuildQueue;
+class Processor;
+
+struct CityBuildOperation {
+    // Lookup of the Build handler (0x2c0f4a46) in the initialized manager.
+    bool registered = true;
+    bool MakeBuilding(std::int32_t index, BuildRequest&) const;
+    bool MakeBuilding(std::int32_t index, std::int32_t plot, BuildRequest&) const;
+    bool MakeUnit(std::int32_t index, BuildRequest&) const;
+    bool MakeUnit(std::int32_t index, std::int32_t formation, BuildRequest&) const;
+    bool MakeDistrict(std::int32_t index, std::int32_t plot, BuildRequest&) const;
+    bool MakeProject(std::int32_t index, BuildRequest&) const;
+    [[nodiscard]] bool CanStart(const CityBuildQueue&, const BuildRequest&, bool preview = false) const;
+    bool Start(CityBuildQueue&, const BuildRequest&) const;
+};
+
+// Bound to one city's owner. The return from Add and Start exposes the
+// downstream queue result for tests, including failed front checks.
+struct CityOperationManager {
+    const Processor& turns;
+    std::int32_t owner;
+    bool paused = false;
+    CityBuildOperation build{};
+    [[nodiscard]] bool CanStart(const CityBuildQueue&, const BuildRequest&, bool preview = false) const;
+    bool Add(CityBuildQueue&, const BuildRequest&, BuildInsertMode mode) const;
+};
+
 // Resolved for one item at the time of the query or update. Use identity
 // multipliers for inapplicable plot conditions and ordinary buildings.
 struct ProductionRules {
@@ -170,6 +212,9 @@ struct UnitTraining {
     const PopulationEffects* population_effects = nullptr;
     std::function<void(UnitProductionEvent, std::int32_t unit, std::int32_t formation)> report{};
 
+    bool production_yield_banned = false;
+    std::function<void()> report_production_ban{};
+
     [[nodiscard]] bool HasPrerequisites(const TrainingDefinition& definition) const;
     [[nodiscard]] std::int32_t GetNextUpgrade(const TrainingDefinition& definition) const;
     [[nodiscard]] std::int32_t GetNextUpgrade(std::int32_t index) const;
@@ -217,11 +262,39 @@ struct BuildingCompletion {
     const BuildingWork* work = nullptr;
 };
 
+// The completion binding is per definition because the prerequisite plots,
+// build costs and placement hooks can change when a new front is exposed.
+struct BuildingDefinition {
+    ProductionRules rules{};
+    const BuildingCompletion* completion = nullptr;
+    std::int32_t technology = -1, civic = -1;
+    bool internal = false, capital = false;
+    std::span<const std::int32_t> prerequisites{};
+    std::int32_t max_player = -1, max_world = -1;
+};
+
+struct BuildingProduction {
+    std::span<const BuildingDefinition> definitions;
+    bool major = true;
+    std::function<bool(std::int32_t)> can_ever_construct{}, banned{}, district_banned{};
+    std::function<bool(std::int32_t)> has_tech{}, has_civic{};
+    std::function<std::int32_t(std::int32_t)> player_count{}, world_count{};
+    std::span<CityBuildQueue* const> cities{};
+    // Remaining religious, government, flooding and defense checks.
+    std::function<bool(std::int32_t index, bool queued)> requirements{};
+    std::function<bool(std::int32_t plot)> flooded{}, fallout{}, enemy_present{};
+    std::function<void(std::int32_t index)> report_front{};
+};
+
+struct ConstructionResults {
+    bool blocked = false, missing_building = false, shortage = false, resumed = false;
+    std::int32_t technology = -1, civic = -1, district = -1;
+};
+
 namespace plot_yield { struct DistrictState; struct Rules; }
 struct CityYields;
 struct TurnDistrict;
 struct CityEndEffects;
-struct CityBuildQueue;
 
 struct ProductionCosts {
     Economic economic{100};
@@ -237,6 +310,10 @@ struct ZoningDefinition {
     std::int32_t cost = 0, model = -1, parameter = 0;
     bool requires_placement = true, internal = false, one_per_city = true;
     bool canal = false, one_per_river = false;
+    std::int32_t technology = -1, civic = -1;
+    bool requires_population = false;
+    float max_per_player = -1;
+    std::span<const std::int32_t> exclusive{};
 };
 
 struct DistrictCreationUnit {
@@ -252,6 +329,13 @@ struct PlayerDistrictProduction {
     std::function<std::int32_t(std::int32_t)> district_count{};
     std::function<std::int32_t()> average_constructable_q8{};
     std::span<const DistrictCreationUnit> creation_units{};
+    // Empty replacement table means identity for valid definitions.
+    std::span<const std::int32_t> build_districts{};
+    std::function<bool(std::int32_t)> has_tech{}, has_civic{}, modified_tech{}, modified_civic{}, banned{};
+    [[nodiscard]] bool CanEverZone(std::int32_t index) const;
+    [[nodiscard]] bool HaveTechToZone(std::int32_t index, std::int32_t* missing = nullptr) const;
+    [[nodiscard]] bool HaveCivicToZone(std::int32_t index, std::int32_t* missing = nullptr) const;
+    [[nodiscard]] bool HaveTechAndCivicToZone(std::int32_t index) const;
 
     [[nodiscard]] std::int32_t GetCost(std::int32_t index) const;
     std::int32_t RecomputeCost(std::int32_t index);
@@ -309,6 +393,9 @@ struct DistrictProduction {
     std::function<void(DistrictEvent, std::int32_t index, std::int32_t plot, std::int32_t value)> report{};
 
     std::function<std::int32_t(std::int32_t plot)> fallout_turns{};
+    std::function<bool(std::int32_t plot)> flooded{}, blocked_location{};
+    std::function<bool(std::int32_t district)> district_occupied{};
+    std::function<bool()> population_allows_district{}, meets_population_threshold{};
     [[nodiscard]] bool AreAllPillaged(std::int32_t index) const;
     [[nodiscard]] bool IsContaminated(std::int32_t index) const;
     [[nodiscard]] bool IsContaminated(const DistrictWork* district) const;
@@ -340,6 +427,8 @@ struct ProjectDefinition {
     std::int32_t technology = -1, civic = -1, required_building = -1;
     std::int32_t prerequisite_district = -1;
     std::span<const std::int32_t> replacements{};
+    // Base project row, distinct from the XP2 required_building above.
+    std::int32_t prerequisite_resource = -1, prerequisite_building = -1;
 };
 
 struct ProjectStats {
@@ -377,6 +466,7 @@ struct ProjectProduction {
     std::function<bool(ProductionItem)> banned{};
     std::function<bool(std::int32_t)> allowed{}, has_tech{}, has_civic{};
     std::function<bool(std::int32_t district)> can_ever_zone{};
+    std::function<bool(std::int32_t resource)> can_access_resource{};
     // Hero rules and product mode requirements.
     std::function<bool(std::int32_t)> requirements{};
     std::int32_t move_capital_project = -1;
@@ -430,6 +520,10 @@ struct QueueEffects {
     const UnitTraining* units = nullptr;
     DistrictProduction* districts = nullptr;
     ProjectProduction* projects = nullptr;
+    const BuildingProduction* buildings = nullptr;
+    std::function<void(std::int32_t index)> report_inserted{}; // 0xd3a03c77 with index
+    // Preview-only eligibility for unit and project definitions.
+    std::function<bool(const BuildQueueNode&)> preview{};
     std::function<ProductionRules(const BuildQueueNode&)> rules_for{};
 };
 
@@ -468,6 +562,8 @@ struct CityBuildQueue {
     void SetDistrictPercentComplete(std::int32_t index, std::int32_t percent);
     void RemoveDistrictProgress(const DistrictWork* district);
     std::int32_t OnDistrictPillagedStateChanged(const DistrictWork* district);
+    [[nodiscard]] bool CanZone(std::int32_t index, std::int32_t plot, bool preview = false) const;
+    [[nodiscard]] bool CanZoneFront(std::int32_t index, std::int32_t plot) const;
     bool OnNewFrontDistrict();
     void RepairDistrict(DistrictWork& district);
     bool PreCreateDistrict(std::int32_t index, std::int32_t plot);
@@ -478,7 +574,7 @@ struct CityBuildQueue {
 
     [[nodiscard]] std::int32_t GetProjectProductionCost(std::int32_t index) const;
     [[nodiscard]] std::int32_t GetProjectProductionMultiplier(std::int32_t index) const;
-    [[nodiscard]] bool CanAdvance(std::int32_t index) const;
+    [[nodiscard]] bool CanAdvance(std::int32_t index, bool queued = true) const;
     bool OnNewFrontProject();
     bool PostCreateProject(std::int32_t index);
     void UpdateProjectProgress(const BuildQueueNode& node, const ProductionRules& rules,
@@ -495,7 +591,12 @@ struct CityBuildQueue {
     [[nodiscard]] bool CanTrain(std::int32_t index, std::int32_t formation, bool queued) const;
     bool OnNewFrontUnit();
     void RemoveReservedResources(const BuildQueueNode* node);
-    bool AddFrontOrder(BuildQueueNode node); // Request insertion mode 2
+    bool AddOrder(const BuildRequest&);
+    // Local convenience wrapper for insertion mode 2.
+    bool AddFrontOrder(BuildQueueNode node) { return AddOrder(node, BuildInsertMode::front); }
+    bool AddOrder(BuildQueueNode node, BuildInsertMode mode, std::int32_t index = -1, std::int32_t source = -1);
+    void Remove(BuildInsertMode mode, std::int32_t index = -1);
+    void RemoveAll();
     void UpdateUnitProgress(const BuildQueueNode& node, const ProductionRules& rules,
         ProgressUpdateParameters& update);
     bool CheckIfUnitFinished(const ProductionRules& rules, BuildProgressStatus& status);
@@ -506,6 +607,9 @@ struct CityBuildQueue {
     [[nodiscard]] bool CanIgnoreStrategicResourceRequirements() const noexcept;
     void SetIgnoreStrategicResourceRequirements(bool value) noexcept;
     [[nodiscard]] bool HasBuildingBeenPlaced(std::int32_t index) const noexcept;
+    [[nodiscard]] bool CanConstruct(std::int32_t index, ConstructionResults&, bool queued = false) const;
+    [[nodiscard]] bool CanConstruct(std::int32_t index, std::int32_t plot, bool preview = false) const;
+    bool OnNewFrontBuilding();
     bool JustRemoveBuilding(std::int32_t index, const BuildingWork& work);
     bool PreCreateBuilding(std::int32_t index, std::int32_t requested_plot,
         const ProductionRules& rules, const BuildingCompletion& completion);

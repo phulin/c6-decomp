@@ -1,7 +1,7 @@
 # City production
 
-`CityBuildQueue` models the accounting for a city's ordinary, already legal
-production orders. It owns an ordered list of items, separate signed Q8
+`CityBuildQueue` handles Build requests, ordered production and completion.
+It owns an ordered list of items, separate signed Q8
 progress vectors indexed by definition within each category, district
 building bonuses, shared overflow, deferred salvage and the previous type
 hash. Two orders for the same unit share progress even if their formations
@@ -55,6 +55,115 @@ all ones before reading both attribute values and applying progress.
 Bind these operations through `BuildYields`. The resolved Q8 overload
 assumes the caller has no pending project state. The generic yield also
 includes its own modifiers, which can affect the overflow cap.
+
+## Build requests and admission
+
+The [city records](functions/cities.tsv) list individual entries and tests.
+I used the Linux XP2 instruction stream, the local inventory of calls and the
+archived Linux fixtures below. No original engine process ran for this work.
+
+Bind `CityOperationManager` to the city's owner and the current `Processor`.
+Use the queue owned by `found_city::Record`, also referenced by
+`CityTurnState`. The caller supplies a live pause flag, a resolved Build
+handler and initialized catalogs. The six MakeRequest paths use handler hash
+`0x2c0f4a46`. They replace the decoded parameters and subtype while preserving
+the insert fields. A fresh request appends with both indices set to −1.
+Plot indices stand for resolved coordinates.
+
+1. Manager CanStart at `0x2822f60` blocks an active owner when the phase
+   disallows strategic commands. Inactive owners skip this check. Pause
+   blocks human owners. Preview bypasses both restrictions. Manager Add
+   at `0x2822f10` always checks in execution mode and dispatches Start on
+   success. Its separate insertion argument is unused.
+2. XP2 Build CanStart at `0x28244f0` and Start at `0x28243c0` both require
+   parameters. The jump tables at `0x2f19168` and `0x2f19140` dispatch
+   subtypes 0–3 to training, construction, zoning and projects. Subtypes
+   7–9 pass both checks directly for edits. Others fail. For units the
+   first check uses the requested formation, then checks a production
+   yield ban outside preview except for formation class 2. Start checks
+   formation zero. The queue keeps the original formation. This can mean
+   three different checks including activation of the new front.
+3. Start sends the request mode, destination and source to the queue.
+   The simulator exposes the resulting insertion status through Start
+   and Manager Add for tests. Native early returns do not establish a
+   general boolean contract for those two entries. A false result after
+   insertion may still leave changes to the queue or reservations.
+
+Only the Build handler is modeled. There is no wire decoder, operation
+registry, typed diagnostic map or presentation output. Unit and project
+preview queries, production bans, and remaining player and map checks are
+supplied. Missing unit or project preview bindings return false.
+
+### Insertion and removal
+
+Queue Add at `0x28525e0` unpacks the same three fields directly. Its
+callee at `0x285a7c0` uses the following modes. The ordered vector holds
+one decoded production item per node, its formation and its plot.
+
+| Mode | Effect |
+| --- | --- |
+| 1 | Clear with reservation release, then append. |
+| 2, 3 | Push front, append respectively. |
+| 4 | Insert at a signed index clamped to [0, size]. |
+| 5, 6, 7 | Remove front, back or indexed entry through `0x285aad0`. |
+| 9, 10 | Swap or move source to destination. Reject equal or out-of-range indices. |
+| 11 | Replace the clamped entry, appending at size. |
+| Other | No insertion. Run the common reporting or front-check path. |
+
+An empty queue clears the previous hash before even a failing swap. Direct
+front insertion skips reservation release. Replacement, movement and swaps
+that touch slot zero call the removal hook first. An affected front runs
+the recursive pending check. Other edits report the destination index.
+Removing the only order clears the queue and checks for a new decision.
+With multiple orders, back removal reports the old size, and indexed removal
+caps at the last slot. A negative index leaves the entries intact and still
+reports. Add returns true for removal modes even on an empty queue.
+
+### Building admission and activation
+
+Bind `QueueEffects::buildings` to a catalog with per-definition rules and
+completion bindings. Use the same city building records and stockpile for
+placement and progress. The inner CanConstruct at `0x284e410` builds a set
+of results including missing technology and civic. The public check at
+`0x2855e60` reads individual fields. An ordinary new building can pass that
+check without its technology even when the inner call failed. Preview and
+the saved-site path test the missing technology and civic fields. World
+counts also include the owner's other cities with a construction plot.
+The player count includes other active fronts. Supply player and world
+counts of completed buildings separately.
+
+The new front at `0x285ada0` uses the inner queued check. Failure pops the
+entry. Otherwise the queue examines unreserved owned stock for each start
+cost, even on resumed construction. Shortage pops the front and continues
+the loop. Sufficient stock is reserved without speed adjustment. Ordinary
+placement returns the PreCreateBuilding result. A failure there alone does
+not pop the order. The major-player release path at `0x285a1a0` skips a
+positive saved balance. Before applying production, `0x284e030` rechecks
+the building, pops a rejected order, calls CheckProduction and reads the
+front again. If empty it can bank generic yield and request a decision a
+second time. Bind `rules_for` when rejection could reveal an unbound order.
+
+Ordinary placement uses resolved district plots. Religious, government,
+coastal and defense restrictions require supplied results. Wonder placement,
+special repair cases and bypass flags remain open. These functions draw
+no RNG directly. Callback effects and RNG are outside the comparison.
+
+### Admission evidence
+
+* In `c6-re/artifacts/linux-granary-selection/native-2/action`, the
+  `granary-selection-prerequisites.json` and `granary-selection-result.json`
+  observations show the public check passing both before and after Pottery,
+  the inner check changing from false to true and one successful Add after
+  Pottery with no progress seeded. `CheckRecordedGranary` starts from a
+  local founding record and checks these fields, then follows the separate
+  growth fixture below. The pre-Pottery insertion failure is a synthetic
+  regression based on the disassembly.
+* `CheckRecordedCampus` now checks the original CanZone result for (19, 11)
+  in the archived `city-batch.jsonl`, inserts a district request and checks
+  selection and completion. The builder supplies the district instance.
+  The captured fixtures call the queue's request overload directly. Manager
+  admission, edit modes, resource changes and rejected operations have
+  synthetic tests only.
 
 ## Required production
 
@@ -193,7 +302,7 @@ The [city function records](functions/cities.tsv) give the direct tests,
 status and limitations by Linux XP2 RVA. These paths use the pinned binary,
 the local inventory of call edges and the district identity and save fields
 in `c6-re/docs/linux-city-district-state.md`. The map and definition catalogs,
-order legality and other players' managers are inputs. Bind the optional
+remaining legality queries and other players' managers are inputs. Bind the optional
 contexts in `QueueEffects` and keep the referenced objects alive. With no
 context, prevalidated orders still use resolved costs and multipliers.
 Bound district and project orders read costs, hashes and local multipliers
@@ -210,7 +319,13 @@ the previous front's remaining cost.
 ### Districts
 
 * `OnNewFrontDistrict` at `0x285b190` restores a missing required location
-  from zoning, then calls CanZone. Failure removes the front. On a valid
+  from zoning, then calls the separate results overload at `0x2857170`.
+  This checks an incomplete one-per-city district against its zoning plot.
+  For a completed repair, fallout sets a result flag without failing this
+  call. Public CanZone at `0x28577e0` instead rejects fallout in execution
+  mode. Supplies include placement, occupancy, population thresholds and
+  unlock modifiers. The public call checks both technology and civic even
+  when the former is missing. Front failure removes the order. On a valid
   plot, `PreCreateDistrict` at `0x285b640` writes zoning before the map
   builder runs. The builder must expose the new instance in the city's
   district order. The local model also accepts an already resolved record.
@@ -261,13 +376,15 @@ the previous front's remaining cost.
 
 ### Projects
 
-* `CanAdvance` at `0x2853600` implements the queued, non-preview path in
-  part. It checks bans, effect unlocks, counts in other cities, player
+* `CanAdvance` at `0x2853600` implements new and queued non-preview paths
+  in part. It checks bans, effect unlocks, counts in other cities, player
   statistics, prerequisites, district replacements, consumed and required
   buildings, capital eligibility, damage cooldown, pillaging and fallout.
   Supply the resolved required building and prerequisite rows. Hero and
   product mode decisions, previews and diagnostics remain external. The
-  queued flag bypasses the unreserved stock check at `0x2854097`.
+  queued flag at `0x2854097` bypasses resource access, speed-adjusted
+  unreserved stock checks and the base project's prerequisite building
+  and pillage check. The XP2 required building is separate.
 * `OnNewFrontProject` at `0x285b3a0` reserves each speed-adjusted resource
   cost, even on resumed or waived orders. A shortage pops the front and
   the loop continues. An accepted visual building uses PreCreateBuilding.
@@ -373,8 +490,8 @@ decoding.
 
 ## Boundaries
 
-The component still requires external order legality checks, general
-insertion, unit and building cost derivation, occupancy queries, world
+The component still requires some external legality checks, unit and
+building cost derivation, occupancy queries, world
 creation, notifications and other subscribers. Queue vectors must be sized for the definition catalog.
 Out-of-range indexed updates throw before changing state. A positive cost
 that wraps to a zero Q8 denominator throws instead of attempting native
@@ -396,7 +513,7 @@ cause a nested check. A successful nested check also reports at the outer
 level. Shutdown preserves the pending flag.
 
 The city supplies front handlers and reservation removal through
-`QueueEffects`. Bound unit, project and district contexts handle their own front branches. Event `0x92492f56` carries change `0xd3a03c77` for a
+`QueueEffects`. Bound contexts handle the four category-specific front branches. Event `0x92492f56` carries change `0xd3a03c77` for a
 new front or `0x6f471c0c` for clearing a nonempty queue. `CheckProduction`
 at `0x284f6e0` requests a production decision for a live city with no
 front. `CheckProductionDecision` binds the request to the

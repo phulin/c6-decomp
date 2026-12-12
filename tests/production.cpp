@@ -1,4 +1,5 @@
 #include "c6/production.hpp"
+#include "c6/found_city.hpp"
 #include "c6/city_yield.hpp"
 #include "c6/turn.hpp"
 #include "c6/blocking.hpp"
@@ -972,17 +973,37 @@ void CheckUnitCompletion() {
 }
 
 void CheckRecordedGranary() {
-    CityBuildQueue queue;
+    c6::religion::PlayerReligion religion{0};
+    c6::found_city::Record city{{0, 65536}, religion};
+    auto& queue = city.turn.queue;
+    auto& buildings = city.buildings;
     queue.buildings_q8.resize(4);
     queue.construction_plots.resize(4, -1);
-    queue.SetConstructionPlot(3, 502);
-    queue.entries = {{{ProductionKind::building, 3}}};
-    c6::CityBuildings buildings;
     buildings.entries.resize(4);
     buildings.SetBuildingLocation(1, 502);  // Palace
     c6::BuildingStats stats{{0, 1, 0, 0}};
-    c6::BuildingCompletion completion{.buildings = buildings, .game_era = 0, .stats = &stats};
-    const ProductionRules granary{.cost = 65, .type_hash = 0xd26a83b4u};
+    const int centers[]{502};
+    c6::BuildingWork work{.center = 502, .district_plots = centers};
+    c6::BuildingCompletion completion{.buildings = buildings, .game_era = 0, .stats = &stats, .work = &work};
+    const ProductionRules granary{.cost = 65, .type_hash = 0xd26a83b4u, .prerequisite_district = 0};
+    std::array<c6::BuildingDefinition, 4> definitions{};
+    definitions[3] = {.rules = granary, .completion = &completion, .technology = 0};
+    c6::BuildingProduction production{definitions};
+    bool pottery = false;
+    production.has_tech = [&](int id) { return id == 0 && pottery; };
+    queue.effects.buildings = &production;
+    c6::ConstructionResults result;
+    Check(!queue.CanConstruct(3, result) && result.technology == 0 && queue.CanConstruct(3, 502) &&
+          !queue.CanConstruct(3, 502, true), "Granary wrapper passes before Pottery despite inner failure");
+    c6::CityBuildOperation build;
+    c6::BuildRequest request;
+    build.MakeBuilding(3, request);
+    Check(build.CanStart(queue, request) && !build.Start(queue, request) && !queue.Front() &&
+          queue.GetConstructionPlot(3) == -1, "synthetic pre-Pottery front rejection");
+    pottery = true;
+    Check(queue.CanConstruct(3, result) && result.technology == -1 && queue.CanConstruct(3, 502) &&
+          queue.AddOrder(request) && city.queue.GetSize() == 1 && !queue.GetCurrentBuildProgress() &&
+          queue.GetConstructionPlot(3) == 502, "Granary selection after Pottery");
     Check(!queue.AddProgress(granary, 16639, &completion) && !buildings.HasBuilding(3)
         && queue.GetConstructionPlot(3) == 502, "Granary before activation");
     Check(queue.DoTurnActivate(granary, 1024, 1024, &completion) && queue.entries.empty()
@@ -1226,10 +1247,19 @@ void CheckRecordedCampus() {
     DistrictFixture f;
     f.types[2] = {.type = "campus", .hash = 0x71d9cd60, .cost = 63};
     f.state.type = 2;
+    f.work.districts.clear();
+    f.work.set_district_type = [&](int index, int plot) {
+        Check(index == 2 && plot == 503, "Campus placement request");
+        f.work.districts.push_back(&f.instance);
+        return true;
+    };
     auto& q = f.q;
-    q.entries = {{{ProductionKind::district, 2}, 0, f.map.GetPlotIndex(19, 11)}};
-    q.pending_front = true;
-    Check(q.DoNewFrontCheck() && q.GetZoningPlot(2) == 503 && !f.state.complete &&
+    q.entries.clear();
+    const auto plot = f.map.GetPlotIndex(19, 11);
+    c6::BuildRequest request;
+    c6::CityBuildOperation build;
+    Check(q.CanZone(2, plot) && build.MakeDistrict(2, plot, request) && q.AddOrder(request) &&
+          q.GetZoningPlot(2) == 503 && !f.state.complete &&
           q.GetCurrentBuildProgressRequired({}) == 63 && f.instance.cost == 63, "selected Campus fields");
     Check(q.AddProgress({}, 16641, 16385, true) && f.world.plots[503].IsDistrictComplete() &&
           f.instance.cost == 63 && q.GetZoningPlot(2) == -1 && !q.Front() && !q.districts_q8[2] &&
@@ -1620,10 +1650,318 @@ void CheckRecordedProduction() {
           "Settler completion fields and population");
 }
 
+void CheckBuildRequests() {
+    c6::CityBuildOperation build;
+    c6::BuildRequest request;
+    Check(!request.parameters && request.mode == c6::BuildInsertMode::back &&
+          request.index == -1 && request.source == -1, "fresh request appends");
+    request.index = 2;
+    request.source = 5;
+    request.mode = c6::BuildInsertMode::replace_at;
+    Check(build.MakeUnit(4, 2, request) && request.parameters == c6::BuildQueueNode{{ProductionKind::unit, 4}, 2},
+          "unit request with army");
+    Check(build.MakeUnit(0, request) && request.parameters == c6::BuildQueueNode{unit}, "default formation");
+    Check(build.MakeBuilding(0, 521, request) && request.parameters == c6::BuildQueueNode{building, 0, 521},
+          "building location");
+    Check(build.MakeBuilding(0, request) && request.parameters == c6::BuildQueueNode{building},
+          "unplaced building resets old plot");
+    Check(build.MakeDistrict(0, 503, request) && request.parameters == c6::BuildQueueNode{district, 0, 503},
+          "district retains location");
+    Check(build.MakeProject(0, request) && request.parameters == c6::BuildQueueNode{project} &&
+          request.index == 2 && request.source == 5 && request.mode == c6::BuildInsertMode::replace_at,
+          "new parameters leave insert fields alone");
+    build.registered = false;
+    Check(!build.MakeUnit(1, request) && !build.MakeUnit(1, 2, request) &&
+          !build.MakeBuilding(0, request) && !build.MakeBuilding(0, 502, request) &&
+          !build.MakeProject(1, request) && !build.MakeDistrict(1, 501, request) &&
+          request.parameters == c6::BuildQueueNode{project}, "missing handler leaves request intact");
+}
+
+void CheckBuildDispatch() {
+    using Mode = c6::BuildInsertMode;
+    TrainingFixture f;
+    auto& queue = f.queue;
+    c6::Processor turns;
+    turns.phase = 0;
+    auto& player = turns.players[0];
+    player.active = player.human = true;
+    c6::CityOperationManager manager{turns, 0};
+    c6::BuildRequest request;
+    auto& build = manager.build;
+    Check(!build.CanStart(queue, request) && !build.Start(queue, request), "null build parameters");
+    build.MakeUnit(0, 2, request);
+    std::vector<int> checks;
+    f.training.requirements = [&](int index, int formation, bool queued) {
+        Check(index == 0, "training receives requested type");
+        checks.push_back(formation + 10 * queued);
+        return true;
+    };
+    turns.phases[0].segment->strategic = false;
+    Check(!manager.CanStart(queue, request) && !manager.Add(queue, request, Mode::back) && checks.empty(),
+          "active owner needs strategic commands");
+    player.active = false;
+    manager.paused = true;
+    Check(!manager.CanStart(queue, request) && checks.empty(), "pause blocks human even when inactive");
+    queue.effects.preview = [](const auto& node) { return node.formation == 2; };
+    Check(manager.CanStart(queue, request, true) && checks.empty(), "preview bypasses phase and pause");
+    player.human = false;
+    f.training.production_yield_banned = true;
+    int bans = 0;
+    f.training.report_production_ban = [&] { ++bans; };
+    Check(!build.CanStart(queue, request) && bans == 1 && checks == std::vector{2},
+          "production ban follows training");
+    f.definitions[0].formation_class = 2;
+    checks.clear();
+    Check(manager.CanStart(queue, request) && checks == std::vector{2}, "class 2 exemption, inactive AI");
+    queue.entries = {{building}};
+    request.mode = Mode::replace_all;
+    checks.clear();
+    Check(manager.Add(queue, request, Mode::back) && checks == std::vector{2, 0, 12} &&
+          queue.GetSize() == 1 && queue.Front()->formation == 2, "manager uses request mode and three formations");
+    f.training.requirements = [](int, int formation, bool) { return formation != 0; };
+    const auto before = queue.entries;
+    Check(build.CanStart(queue, request) && !build.Start(queue, request) &&
+          !manager.Add(queue, request, Mode::back) && queue.entries == before,
+          "Start failure in formation zero preserves previous order");
+    for (int type : {-1, 4, 5, 6, 7, 8, 9, 10}) {
+        request.parameters = c6::BuildQueueNode{{static_cast<ProductionKind>(type), -1}};
+        request.mode = Mode::remove_front;
+        const bool edit = type >= 7 && type <= 9;
+        Check(build.CanStart(queue, request) == edit && build.Start(queue, request) == edit,
+              "matching subtype switches");
+    }
+    Check(queue.entries.empty(), "edit subtype removes front");
+}
+
+void CheckBuildEdits() {
+    using Mode = c6::BuildInsertMode;
+    auto q = Queue();
+    std::vector<int> log;
+    for (auto& front : q.effects.new_front) front = [&] { log.push_back(10); return true; };
+    q.effects.report_inserted = [&](int index) { log.push_back(index); };
+    q.effects.report_removed = [&](int index) { log.push_back(index + 20); };
+    q.effects.release_reservation = [&](const auto&) { log.push_back(30); };
+    q.effects.choose_production = [&] { log.push_back(40); };
+    q.effects.report = [&](auto change) { log.push_back(change == c6::QueueChange::cleared ? 50 : 60); };
+    q.previous_type_hash = 55;
+    Check(!q.AddOrder({unit}, Mode::swap, 0, 0) && !q.previous_type_hash, "empty edit clears previous hash");
+    Check(q.AddOrder({unit}, Mode::back) && log == std::vector{10, 60}, "first append runs front");
+    log.clear();
+    q.previous_type_hash = 77;
+    Check(q.AddOrder({project}, Mode::insert_at, 8) && q.AddOrder({district}, Mode::insert_at, 1) &&
+          q.AddOrder({building}, Mode::replace_at, 3) && q.previous_type_hash == 77 &&
+          log == std::vector{1, 1, 3}, "clamp large indices, append at end and report actual slot");
+    const auto before = q.entries;
+    Check(!q.AddOrder({unit}, Mode::move, -1, 0) && !q.AddOrder({unit}, Mode::swap, 0, 4) &&
+          !q.AddOrder({unit}, Mode::move, 1, 1) && q.entries == before, "bad queue edits");
+    log.clear();
+    Check(q.AddOrder({unit}, Mode::move, 3, 1) && q.entries[3].item == district &&
+          q.entries[1].item == project && log == std::vector{3}, "move forward, preserve intervening order");
+    log.clear();
+    Check(q.AddOrder({unit}, Mode::move, 0, 2) && q.Front()->item == building &&
+          q.entries[1].item == unit && log == std::vector{30, 10, 60}, "move backward releases old front");
+    log.clear();
+    Check(q.AddOrder({unit}, Mode::swap, 1, 0) && q.Front()->item == unit &&
+          q.entries[1].item == building && log == std::vector{30, 10, 60}, "swap front");
+    log.clear();
+    Check(q.AddOrder({project}, Mode::replace_at, -3) && q.GetSize() == 4 &&
+          log == std::vector{30, 10, 60}, "negative replace targets first slot");
+    log.clear();
+    Check(q.AddOrder({unit}, Mode::insert_at, -1) && q.GetSize() == 5 &&
+          log == std::vector{10, 60}, "front insertion skips old reservation release");
+    log.clear();
+    q.Remove(Mode::remove_at, -1);
+    q.Remove(Mode::remove_at, 99);
+    q.Remove(Mode::remove_back);
+    Check(q.GetSize() == 3 && log == std::vector{19, 24, 24}, "negative no-op, capped last and old size");
+    log.clear();
+    Check(q.AddOrder({unit}, Mode::remove_at, 0) && q.Front()->item == project &&
+          log == std::vector{30, 20, 10, 60}, "remove before checking next");
+    log.clear();
+    Check(q.AddOrder({unit}, Mode::replace_all) && !q.previous_type_hash &&
+          log == std::vector{30, 50, 10, 60}, "clear before replacing with one order");
+    log.clear();
+    q.Remove(Mode::remove_at, -1);
+    Check(!q.Front() && log == std::vector{30, 50, 40}, "singleton clears and requests decision");
+    log.clear();
+    q.RemoveAll();
+    Check(q.AddOrder({unit}, Mode::remove_back) && log.empty(), "empty removal succeeds silently");
+    q.entries = {{project}, {unit}};
+    q.RemoveAll();
+    Check(!q.Front() && log == std::vector{30, 50}, "RemoveAll omits decision");
+}
+
+void CheckConstruction() {
+    using Mode = c6::BuildInsertMode;
+    auto q = Queue();
+    q.construction_plots = {-1};
+    c6::CityBuildings buildings;
+    buildings.entries.resize(3);
+    c6::PlayerResources resources{c6::Economic{100}, {std::nullopt}};
+    auto& stock = resources.Stock()[0];
+    const c6::BuildingStartCost costs[]{{1, 0, 22}, {0, -1, 10}, {0, 0, 3}};
+    c6::BuildingWork work{.costs = costs, .resources = &resources, .center = 502};
+    c6::BuildingCompletion completion{.buildings = buildings, .game_era = 1, .work = &work};
+    c6::BuildingDefinition definition{.rules = {5, 123}, .completion = &completion};
+    c6::BuildingProduction production{{&definition, 1}};
+    q.effects.buildings = &production;
+    c6::ConstructionResults result;
+    stock.amounts[0] = 4;
+    stock.reserved = 2;
+    Check(!q.CanConstruct(0, result) && result.shortage && !q.CanConstruct(0, -1) &&
+          q.CanConstruct(0, result, true), "queued eligibility bypasses unreserved stock");
+    stock.reserved = 0;
+    definition.capital = true;
+    Check(!q.CanConstruct(0, -1), "capital blocked");
+    definition.capital = false;
+    const int prerequisites[]{1, 2};
+    definition.prerequisites = prerequisites;
+    Check(!q.CanConstruct(0, -1) && q.CanConstruct(0, -1, true), "preview bypasses missing buildings");
+    buildings.SetBuildingLocation(2, 502);
+    Check(q.CanConstruct(0, -1), "one intact prerequisite suffices");
+    buildings.entries[2].pillaged = true;
+    Check(!q.CanConstruct(0, result) && result.missing_building, "pillaged prerequisite");
+    buildings.entries[2].pillaged = false;
+    auto other = Queue();
+    CityBuildQueue* cities[]{&q, &other};
+    production.cities = cities;
+    other.construction_plots = {503};
+    definition.max_world = 1;
+    Check(!q.CanConstruct(0, -1), "other city has world instance under construction");
+    definition.max_world = -1;
+    definition.max_player = 1;
+    Check(q.CanConstruct(0, -1), "player limit counts active fronts only");
+    other.entries = {{building}};
+    Check(!q.CanConstruct(0, -1), "player limit reached");
+    other.entries.clear();
+    q.entries = {{building}};
+    Check(q.OnNewFrontBuilding() && stock.reserved == 3 && q.GetConstructionPlot(0) == 502,
+          "building reserves unscaled start cost before placement");
+    q.RemoveReservedResources(q.Front());
+    Check(!stock.reserved, "direct release");
+    q.Clear();
+    c6::CityBuildOperation build;
+    c6::BuildRequest request;
+    build.MakeBuilding(0, request);
+    Check(build.CanStart(q, request) && build.Start(q, request) && stock.reserved == 3,
+          "building dispatch reserves");
+    Check(!q.AddProgress(definition.rules, 256) && q.buildings_q8[0] == 256 &&
+          stock.amounts[0] == 1 && !stock.reserved, "first progress releases and charges");
+    definition.technology = 4;
+    Check(q.CanConstruct(0, result) && result.resumed && result.technology == 4 &&
+          !q.CanConstruct(0, 502), "saved construction can progress despite missing tech but cannot be selected");
+    definition.technology = -1;
+    Check(q.CanConstruct(0, -1), "saved site bypasses new-order stock check");
+    production.enemy_present = [](int plot) { return plot == 502; };
+    Check(!q.CanConstruct(0, result, true), "hostile occupancy blocks saved site");
+    production.enemy_present = {};
+    q.AddOrder({unit}, Mode::back);
+    q.effects.new_front[0] = [] { return true; };
+    q.effects.rules_for = [](const auto&) { return ProductionRules{8, 5}; };
+    production.banned = [](int) { return true; };
+    Check(!q.AddProgress(definition.rules, 300) && q.Front()->item == unit && q.units_q8[0] == 300 &&
+          q.buildings_q8[0] == 256, "invalidated building gives current production to next front");
+    q.entries = {{building}};
+    int decisions = 0;
+    q.effects.choose_production = [&] { ++decisions; };
+    Check(!q.AddProgress(definition.rules, 100, 77, true) && !q.GetSize() && q.overflow_q8 == 77 && decisions == 2,
+          "invalidated final order checks decision twice and banks generic yield");
+}
+
+void CheckZoningAdmission() {
+    DistrictFixture f;
+    auto& player = f.player;
+    auto& q = f.q;
+    auto& def = f.types[0];
+    def.technology = 4;
+    def.civic = 8;
+    int missing = -1;
+    Check(!player.HaveTechToZone(0, &missing) && missing == 4 &&
+          !player.HaveCivicToZone(0, &missing) && missing == 8 &&
+          player.HaveTechToZone(-1) && player.HaveCivicToZone(-1), "missing references");
+    int civic_checks = 0;
+    player.has_civic = [&](int id) { ++civic_checks; return id == 8; };
+    Check(!player.HaveTechAndCivicToZone(0) && civic_checks == 1, "check civic despite missing technology");
+    player.modified_tech = [](int id) { return id == 0; };
+    Check(player.HaveTechAndCivicToZone(0) && player.CanEverZone(0) && !player.CanEverZone(-1), "unlock override");
+    const int replacements[]{1, 1, 2};
+    player.build_districts = replacements;
+    Check(!player.CanEverZone(0) && !q.CanZone(0, 503), "replaced district");
+    player.build_districts = {};
+    q.SetZoningPlot(0, 503);
+    Check(q.CanZoneFront(0, 503) && !q.CanZoneFront(0, 504), "incomplete district requires zoned plot");
+    q.SetZoningPlot(0, -1);
+    f.state.complete = true;
+    Check(!q.CanZone(0, 503) && !q.CanZoneFront(0, 503), "finished one-per-city district");
+    f.state.pillaged = true;
+    f.work.placement = [](int, int) { return c6::DistrictPlacement{false}; };
+    Check(q.CanZone(0, 503) && !q.CanZone(0, 504), "same-plot repair skips placement");
+    f.work.fallout_turns = [](int) { return 1; };
+    Check(!q.CanZone(0, 503) && q.CanZoneFront(0, 503), "repair front marks fallout but still accepts");
+    f.work.fallout_turns = {};
+    f.work.flooded = [](int) { return true; };
+    Check(!q.CanZone(0, 503) && q.CanZone(0, 503, true), "flooding is not a preview gate");
+    f.work.districts.clear();
+    f.work.placement = {};
+    def.max_per_player = 0;
+    Check(!q.CanZone(0, 503), "zero is an active district limit");
+    def.max_per_player = -1;
+    def.requires_population = true;
+    f.work.population_allows_district = [] { return false; };
+    Check(!q.CanZone(0, 503) && !q.CanZoneFront(0, 503), "district cap");
+    f.work.meets_population_threshold = [] { return true; };
+    Check(q.CanZoneFront(0, 503), "queued population threshold exception");
+    f.work.population_allows_district = [] { return true; };
+    q.entries.clear();
+    c6::BuildRequest request;
+    c6::CityBuildOperation build;
+    build.MakeDistrict(0, 503, request);
+    f.work.set_district_type = [&](int, int) {
+        f.state = {0};
+        f.work.districts.push_back(&f.instance);
+        return true;
+    };
+    Check(build.CanStart(q, request) && build.Start(q, request) && q.GetZoningPlot(0) == 503,
+          "manager-independent district dispatch reaches map builder");
+}
+
+void CheckProjectAdmission() {
+    ProjectFixture f;
+    f.q.entries.clear();
+    c6::BuildRequest request;
+    c6::CityBuildOperation build;
+    build.MakeProject(0, request);
+    const c6::ProjectStartCost costs[]{{0, 0, 3}};
+    f.work.scaling.economic = c6::Economic{150};
+    f.work.costs = costs;
+    auto& stock = f.resources.Stock()[0];
+    stock.amounts[0] = 5;
+    stock.reserved = 2;
+    Check(!f.q.CanAdvance(0, false) && f.q.CanAdvance(0) && !build.CanStart(f.q, request) &&
+          !build.Start(f.q, request) && !f.q.Front() && stock.reserved == 2, "shortage before project insertion");
+    stock.reserved = 1;
+    f.types[0].prerequisite_resource = 7;
+    Check(!build.CanStart(f.q, request), "project resource access");
+    f.work.can_access_resource = [](int id) { return id == 7; };
+    f.types[0].prerequisite_building = 1;
+    f.buildings.SetBuildingLocation(1, 502);
+    f.buildings.entries[1].pillaged = true;
+    Check(!f.q.CanAdvance(0, false) && f.q.CanAdvance(0), "base project building checked on admission");
+    f.buildings.entries[1].pillaged = false;
+    Check(build.CanStart(f.q, request) && build.Start(f.q, request) && stock.reserved == 5,
+          "project reserves exact remaining adjusted amount");
+}
+
 }  // namespace
 
 int main() {
     try {
+        CheckBuildRequests();
+        CheckBuildDispatch();
+        CheckBuildEdits();
+        CheckConstruction();
+        CheckZoningAdmission();
+        CheckProjectAdmission();
         CheckTurns();
         CheckPercent();
         CheckQueries();

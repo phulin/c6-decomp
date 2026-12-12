@@ -512,7 +512,246 @@ std::int32_t CityBuildQueue::OnDistrictPillagedStateChanged(const DistrictWork* 
     return percent;
 }
 
-// Partial. Plot callbacks resolve CanZone and terrain eligibility.
+// Linux XP2 RVA 0x2ae2620
+bool PlayerDistrictProduction::CanEverZone(std::int32_t index) const {
+    return Valid(definitions, index) && (build_districts.empty() ||
+        (Valid(build_districts, index) && build_districts[index] == index));
+}
+
+// Linux XP2 RVA 0x2ae2690
+bool PlayerDistrictProduction::HaveTechToZone(std::int32_t index, std::int32_t* missing) const {
+    if (!Valid(definitions, index)) return true;
+    const auto technology = definitions[index].technology;
+    if (technology == -1 || (has_tech && has_tech(technology)) || (modified_tech && modified_tech(index)))
+        return true;
+    if (missing) *missing = technology;
+    return false;
+}
+
+// Linux XP2 RVA 0x2ae2720
+bool PlayerDistrictProduction::HaveCivicToZone(std::int32_t index, std::int32_t* missing) const {
+    if (!Valid(definitions, index)) return true;
+    const auto civic = definitions[index].civic;
+    if (civic == -1 || (has_civic && has_civic(civic)) || (modified_civic && modified_civic(index)))
+        return true;
+    if (missing) *missing = civic;
+    return false;
+}
+
+// Partial. No diagnostic map. Both prerequisite queries run even on failure.
+// Linux XP2 RVA 0x2ae27b0
+bool PlayerDistrictProduction::HaveTechAndCivicToZone(std::int32_t index) const {
+    const bool tech = HaveTechToZone(index);
+    const bool civic = HaveCivicToZone(index);
+    return tech && civic;
+}
+
+// Partial. Resolved indices and world queries. The caller supplies the
+// existence of a valid plot when XP2 would scan the city hexspace.
+// Linux XP2 RVA 0x28577e0
+bool CityBuildQueue::CanZone(std::int32_t index, std::int32_t plot, bool preview) const {
+    if (effects.delayed_death || !effects.districts) return false;
+    const auto& work = *effects.districts;
+    const auto& player = work.player;
+    if (!Valid(player.definitions, index) || !player.HaveTechAndCivicToZone(index) ||
+        !player.CanEverZone(index) || (player.banned && player.banned(index))) return false;
+    const auto& def = player.definitions[index];
+    if (def.internal) return false;
+    const auto repair = std::ranges::find_if(work.districts, [=](const auto* instance) {
+        return instance && instance->state.type == index && instance->state.pillaged;
+    });
+    const bool repairing = repair != work.districts.end();
+    const auto* current = repairing ? *repair : work.GetDistrict(index);
+    if (def.max_per_player > -1) {
+        const auto count = player.district_count ? player.district_count(index) : 0;
+        if (static_cast<float>(count) >= def.max_per_player && !current) return false;
+    }
+    if (current && def.one_per_city && current->state.complete && !repairing) return false;
+    for (auto other : def.exclusive) {
+        if (Valid(player.build_districts, other)) other = player.build_districts[other];
+        if (work.GetDistrict(other)) return false;
+    }
+    if (current && work.blocked_location && work.blocked_location(current->plot)) return false;
+    if (preview) return true;
+    if (current && ((work.flooded && work.flooded(current->plot)) || work.IsContaminated(current))) return false;
+    if (work.district_occupied && work.district_occupied(index)) return false;
+    if (!repairing && def.requires_population && work.population_allows_district &&
+        !work.population_allows_district() && !current) return false;
+    if (work.can_zone && !work.can_zone(index, plot)) return false;
+    if (plot < 0) return HasDistrictBeenPlaced(index) || bool(work.can_zone);
+    if (repairing && current->plot == plot) return true;
+    return work.world.map.GetPlot(plot) && (!work.placement || work.placement(index, plot).allowed);
+}
+
+// Partial. Front-order overload with all bypass flags clear. The caller
+// resolves enemy presence, placement and the city build AI's plot search.
+// Linux XP2 RVA 0x2857170
+bool CityBuildQueue::CanZoneFront(std::int32_t index, std::int32_t plot) const {
+    if (effects.delayed_death || !effects.districts) return false;
+    const auto& work = *effects.districts;
+    const auto& player = work.player;
+    if (!Valid(player.definitions, index) || player.definitions[index].internal) return false;
+    const auto& def = player.definitions[index];
+    if (work.can_zone && !work.can_zone(index, plot)) return false;
+    if (def.one_per_city) {
+        if (const auto* current = work.GetDistrict(index)) {
+            if (!current->state.complete) return plot < 0 || plot == GetZoningPlot(index);
+            if ((plot >= 0 && current->plot != plot) || (work.flooded && work.flooded(current->plot)) ||
+                !current->state.pillaged || (work.district_occupied && work.district_occupied(index))) return false;
+            // Fallout marks the unused Results field but leaves the return true.
+            (void)work.IsContaminated(index);
+            return true;
+        }
+        if (HasDistrictBeenPlaced(index)) return false;
+    }
+    for (auto other : def.exclusive) {
+        if (Valid(player.build_districts, other)) other = player.build_districts[other];
+        if (work.GetDistrict(other)) return false;
+    }
+    const bool tech = player.HaveTechToZone(index);
+    const bool civic = player.HaveCivicToZone(index);
+    bool enough_population = true;
+    if (def.requires_population && work.population_allows_district && !work.population_allows_district() &&
+        !HasDistrictBeenPlaced(index)) {
+        enough_population = work.meets_population_threshold && work.meets_population_threshold();
+    }
+    if (plot >= 0 && (!work.world.map.GetPlot(plot) ||
+        (work.placement && !work.placement(index, plot).allowed))) return false;
+    return tech && civic && enough_population;
+}
+
+namespace {
+template<class Action>
+void ForBuildingCosts(const BuildingWork& work, std::int32_t index, Action action) {
+    for (const auto& row : work.costs) {
+        if (row.building != index || row.resource < 0) continue;
+        if (!work.resources) throw std::invalid_argument("building start cost requires resources");
+        action(*work.resources, row.resource, row.amount);
+    }
+}
+} // namespace
+
+// Partial. Ordinary buildings and resolved prerequisites. World-dependent
+// requirements outside the live district and building records are supplied.
+// Linux XP2 RVA 0x284e410
+bool CityBuildQueue::CanConstruct(std::int32_t index, ConstructionResults& result, bool queued) const {
+    result = {};
+    const auto block = [&] { result.blocked = true; return false; };
+    const auto* production = effects.buildings;
+    if (effects.delayed_death || !production || !Valid(production->definitions, index)) return block();
+    const auto& def = production->definitions[index];
+    const auto district = def.rules.prerequisite_district;
+    if (!def.completion || !def.completion->work || def.internal || def.rules.wonder ||
+        (production->can_ever_construct && !production->can_ever_construct(index)) ||
+        (production->banned && production->banned(index)) || def.capital ||
+        (district != -1 && production->district_banned && production->district_banned(district))) return block();
+    if (def.technology != -1 && (!production->has_tech || !production->has_tech(def.technology)))
+        result.technology = def.technology;
+    if (def.civic != -1 && (!production->has_civic || !production->has_civic(def.civic)))
+        result.civic = def.civic;
+
+    const auto& buildings = def.completion->buildings;
+    const auto& work = *def.completion->work;
+    if (buildings.HasBuilding(index)) {
+        if (!buildings.IsPillaged(index) ||
+            (production->flooded && production->flooded(buildings.GetBuildingLocation(index)))) return block();
+    } else {
+        const auto at_limit = [&](bool world, auto limit, const auto& count) {
+            if (limit < 0) return false;
+            auto total = count ? count(index) : 0;
+            for (const auto* city : production->cities) {
+                if (city != this && (city->GetCurrentProductionBuilding() == index ||
+                    (world && city->GetConstructionPlot(index) != -1))) total = Add(total, 1);
+            }
+            return total >= limit;
+        };
+        if (at_limit(false, def.max_player, production->player_count) ||
+            at_limit(true, def.max_world, production->world_count)) return block();
+        for (auto other : work.exclusive) {
+            if (buildings.HasBuilding(other)) return block();
+        }
+        const auto plot = GetConstructionPlot(index);
+        if (plot != -1 && HasProductionProgress({ProductionKind::building, index})) {
+            for (auto other : def.prerequisites) {
+                if (buildings.HasBuilding(other) && buildings.IsPillaged(other)) {
+                    result.missing_building = true;
+                    return false;
+                }
+            }
+            const auto* instance = effects.districts ? DistrictAt(*effects.districts, plot) : nullptr;
+            if ((production->flooded && production->flooded(plot)) || (instance && instance->state.pillaged) ||
+                (production->fallout && production->fallout(plot)) ||
+                (production->enemy_present && production->enemy_present(plot))) return block();
+            // A usable saved site sets both success and the early-return flag.
+            result.resumed = true;
+            return true;
+        }
+    }
+    result.missing_building = !def.prerequisites.empty() &&
+        std::ranges::none_of(def.prerequisites, [&](auto other) {
+            return buildings.HasBuilding(other) && !buildings.IsPillaged(other);
+        });
+    if (district != -1) {
+        if (const auto* districts = effects.districts) {
+            const auto* record = districts->GetDistrict(district);
+            if (!record || !record->state.complete) result.district = district;
+            else if (districts->AreAllPillaged(district) || districts->IsContaminated(district) ||
+                     (districts->district_occupied && districts->district_occupied(district)) ||
+                     (districts->flooded && districts->flooded(record->plot))) return block();
+        } else if (work.district_plots.empty()) result.district = district;
+    }
+    if (production->requirements && !production->requirements(index, queued)) return block();
+    if (!queued && !buildings.HasBuilding(index)) {
+        ForBuildingCosts(work, index, [&](auto& stock, auto resource, auto amount) {
+            if (stock.GetResourceAmount(resource, ResourceOwnership::Owned) < amount) result.shortage = true;
+        });
+    }
+    return result.technology == -1 && result.civic == -1 && result.district == -1 &&
+           !result.missing_building && !result.shortage;
+}
+
+// Partial. Ordinary buildings need no explicit placement. XP2 tests fields
+// of Results instead of the inner call's return, including on missing tech.
+// Linux XP2 RVA 0x2855e60
+bool CityBuildQueue::CanConstruct(std::int32_t index, std::int32_t, bool preview) const {
+    ConstructionResults result;
+    (void)CanConstruct(index, result);
+    if (result.blocked || result.district != -1) return false;
+    if (preview || result.resumed) return result.technology == -1 && result.civic == -1;
+    return !result.missing_building && !result.shortage;
+}
+
+// Partial. Ordinary construction and repair. Wonders are unsupported.
+// Linux XP2 RVA 0x285ada0
+bool CityBuildQueue::OnNewFrontBuilding() {
+    const auto* production = effects.buildings;
+    if (!production || !Front()) return false;
+    const auto index = Front()->GetBuildingType();
+    const auto plot = Front()->plot;
+    bool accepted = false;
+    if (Valid(production->definitions, index)) {
+        ConstructionResults result;
+        if (!CanConstruct(index, result, true)) {
+            JustPopFront();
+        } else {
+            const auto& def = production->definitions[index];
+            accepted = true;
+            ForBuildingCosts(*def.completion->work, index, [&](auto& stock, auto resource, auto amount) {
+                if (stock.GetResourceAmount(resource, ResourceOwnership::Owned) < amount) {
+                    JustPopFront();
+                    accepted = false;
+                } else {
+                    stock.ChangeReservedResourceAmount(resource, amount);
+                }
+            });
+            if (accepted) accepted = PreCreateBuilding(index, plot, def.rules, *def.completion);
+        }
+    }
+    if (production->report_front) production->report_front(index);
+    return accepted;
+}
+
+// Partial. Map builders resolve terrain eligibility.
 // Linux XP2 RVA 0x285b190
 bool CityBuildQueue::OnNewFrontDistrict() {
     auto& work = *effects.districts;
@@ -524,7 +763,7 @@ bool CityBuildQueue::OnNewFrontDistrict() {
         if (work.player.definitions[index].requires_placement && order->plot < 0 && HasDistrictBeenPlaced(index))
             order->plot = GetDistrictConstructionPlot(index);
         const auto plot = order->plot;
-        if (work.can_zone && !work.can_zone(index, plot)) JustPopFront();
+        if (!CanZoneFront(index, plot)) JustPopFront();
         else if (work.world.map.GetPlot(plot)) changed = PreCreateDistrict(index, plot);
     }
     if (work.report) work.report(DistrictEvent::front, index, -1, -1);
@@ -759,9 +998,10 @@ std::int32_t CityBuildQueue::GetProjectProductionMultiplier(std::int32_t index) 
     return value;
 }
 
-// Partial. Non-preview queued call only. Hero and product mode queries supplied.
+// Partial. Non-preview calls. Hero and product mode queries supplied.
 // Linux XP2 RVA 0x2853600
-bool CityBuildQueue::CanAdvance(std::int32_t index) const {
+bool CityBuildQueue::CanAdvance(std::int32_t index, bool queued) const {
+    if (!effects.projects) return false;
     const auto& work = *effects.projects;
     if (effects.delayed_death || !Valid(work.definitions, index)) return false;
     const auto& def = work.definitions[index];
@@ -822,7 +1062,17 @@ bool CityBuildQueue::CanAdvance(std::int32_t index) const {
         }
         if (districts->AreAllPillaged(district_type) || districts->IsContaminated(district_type)) return false;
     }
-    // The queued flag at 0x2854097 bypasses the unreserved-stock test.
+    if (!queued) {
+        if (def.prerequisite_resource != -1 &&
+            (!work.can_access_resource || !work.can_access_resource(def.prerequisite_resource))) return false;
+        bool enough = true;
+        ForProjectCosts(work, index, [&](auto& stock, auto resource, auto amount) {
+            if (amount > stock.GetResourceAmount(resource, ResourceOwnership::Owned)) enough = false;
+        });
+        if (!enough) return false;
+        if (def.prerequisite_building != -1 && (!has_building(def.prerequisite_building) ||
+            work.buildings->buildings.IsPillaged(def.prerequisite_building))) return false;
+    }
     return true;
 }
 
@@ -1401,10 +1651,21 @@ std::int32_t CityBuildQueue::GetUnitResourceCost(std::int32_t index, std::int32_
     return std::max(1, Subtract(cost, (reduction >> 8) + ((reduction >> 7) & 1)));
 }
 
-// Partial. Building reservation removal remains a supplied queue hook.
 // Linux XP2 RVA 0x285a1a0
 void CityBuildQueue::RemoveReservedResources(const BuildQueueNode* node) {
     if (!node) return;
+    if (node->item.kind == ProductionKind::building && effects.buildings) {
+        const auto index = node->GetBuildingType();
+        const auto& production = *effects.buildings;
+        if (!production.major || !Valid(production.definitions, index) || HasProductionProgress(node->item)) return;
+        const auto* completion = production.definitions[index].completion;
+        if (completion && completion->work) {
+            ForBuildingCosts(*completion->work, index, [](auto& stock, auto resource, auto amount) {
+                stock.ChangeReservedResourceAmount(resource, Subtract(0, amount));
+            });
+        }
+        return;
+    }
     if (node->item.kind == ProductionKind::project && effects.projects) {
         const auto index = node->GetProjectType();
         if (index != -1 && effects.projects->major && !HasProductionProgress(node->item)) {
@@ -1529,11 +1790,213 @@ bool CityBuildQueue::OnNewFrontUnit() {
     return accepted;
 }
 
-// Partial. Only insertion mode 2, used by UpdateUnitProgress.
+// Linux XP2 RVA 0x2822180
+bool CityBuildOperation::MakeBuilding(std::int32_t index, BuildRequest& request) const {
+    if (!registered) return false;
+    request.parameters = BuildQueueNode{{ProductionKind::building, index}};
+    return true;
+}
+
+// Linux XP2 RVA 0x2822230
+bool CityBuildOperation::MakeBuilding(std::int32_t index, std::int32_t plot, BuildRequest& request) const {
+    if (!registered) return false;
+    request.parameters = BuildQueueNode{{ProductionKind::building, index}, 0, plot};
+    return true;
+}
+
+// Linux XP2 RVA 0x2822300
+bool CityBuildOperation::MakeUnit(std::int32_t index, BuildRequest& request) const {
+    if (!registered) return false;
+    request.parameters = BuildQueueNode{{ProductionKind::unit, index}};
+    return true;
+}
+
+// Linux XP2 RVA 0x28223d0
+bool CityBuildOperation::MakeUnit(std::int32_t index, std::int32_t formation, BuildRequest& request) const {
+    if (!registered) return false;
+    request.parameters = BuildQueueNode{{ProductionKind::unit, index}, formation};
+    return true;
+}
+
+// Linux XP2 RVA 0x28224a0
+bool CityBuildOperation::MakeDistrict(std::int32_t index, std::int32_t plot, BuildRequest& request) const {
+    if (!registered) return false;
+    request.parameters = BuildQueueNode{{ProductionKind::district, index}, 0, plot};
+    return true;
+}
+
+// Linux XP2 RVA 0x2822570
+bool CityBuildOperation::MakeProject(std::int32_t index, BuildRequest& request) const {
+    if (!registered) return false;
+    request.parameters = BuildQueueNode{{ProductionKind::project, index}};
+    return true;
+}
+
+// Build subtypes 7–9 pass both switches directly. The request's insertion
+// mode, not the subtype, determines what happens to the queue.
+static bool QueueEdit(const BuildQueueNode& node) {
+    const auto type = static_cast<std::int32_t>(node.item.kind);
+    return type >= 7 && type <= 9;
+}
+
+// Partial. The owner supplies unit/project preview eligibility and the
+// reporting sink for the production ban. No typed diagnostic map.
+// Linux XP2 RVA 0x28244f0
+bool CityBuildOperation::CanStart(const CityBuildQueue& queue, const BuildRequest& request, bool preview) const {
+    if (!request.parameters) return false;
+    const auto& node = *request.parameters;
+    const auto index = node.item.index;
+    const auto& effects = queue.effects;
+    switch (node.item.kind) {
+    case ProductionKind::unit: {
+        if (preview) return effects.preview && effects.preview(node);
+        if (!queue.CanTrain(index, node.formation, false)) return false;
+        const auto& training = *effects.units;
+        if (training.definitions[index].formation_class == 2 || !training.production_yield_banned) return true;
+        if (training.report_production_ban) training.report_production_ban();
+        return false;
+    }
+    case ProductionKind::building: return queue.CanConstruct(index, node.plot, preview);
+    case ProductionKind::district: return queue.CanZone(index, node.plot, preview);
+    case ProductionKind::project:
+        if (preview) return effects.preview && effects.preview(node);
+        return queue.CanAdvance(index, false);
+    }
+    return QueueEdit(node);
+}
+
+// Linux XP2 RVA 0x28243c0
+bool CityBuildOperation::Start(CityBuildQueue& queue, const BuildRequest& request) const {
+    if (!request.parameters) return false;
+    const auto& node = *request.parameters;
+    const auto index = node.item.index;
+    switch (node.item.kind) {
+    case ProductionKind::unit:
+        if (!queue.CanTrain(index, 0, false)) return false;
+        break;
+    case ProductionKind::building:
+        if (!queue.CanConstruct(index, node.plot)) return false;
+        break;
+    case ProductionKind::district:
+        if (!queue.CanZone(index, node.plot)) return false;
+        break;
+    case ProductionKind::project:
+        if (!queue.CanAdvance(index, false)) return false;
+        break;
+    default:
+        if (!QueueEdit(node)) return false;
+    }
+    return queue.AddOrder(node, request.mode, request.index, request.source);
+}
+
+// Partial. Dispatch is restricted to the resolved XP2 Build handler.
+// Linux XP2 RVA 0x2822f60
+bool CityOperationManager::CanStart(const CityBuildQueue& queue, const BuildRequest& request, bool preview) const {
+    const auto& player = turns.players.at(owner);
+    if (!preview) {
+        if (player.IsTurnActive() && !turns.IsAllowStrategicCommands(owner)) return false;
+        if (player.human && paused) return false;
+    }
+    return build.registered && build.CanStart(queue, request, preview);
+}
+
+// Partial. The separate mode argument is unused in XP2. Start reads the
+// three insert fields from the request. Only Build dispatch is bound.
+// Linux XP2 RVA 0x2822f10
+bool CityOperationManager::Add(CityBuildQueue& queue, const BuildRequest& request, BuildInsertMode) const {
+    if (!CanStart(queue, request) || !build.registered) return false;
+    return build.Start(queue, request);
+}
+
+// Linux XP2 RVA 0x28525e0
+bool CityBuildQueue::AddOrder(const BuildRequest& request) {
+    if (!request.parameters) return false;
+    return AddOrder(*request.parameters, request.mode, request.index, request.source);
+}
+
+// Linux XP2 RVA 0x284d880
+void CityBuildQueue::RemoveAll() {
+    if (GetSize()) Clear();
+}
+
+// Linux XP2 RVA 0x285aad0
+void CityBuildQueue::Remove(BuildInsertMode mode, std::int32_t index) {
+    const auto count = static_cast<std::int32_t>(GetSize());
+    if (!count) return;
+    if (count == 1) {
+        RemoveAll();
+    } else {
+        if (mode == BuildInsertMode::remove_back) {
+            index = count; // The removal report carries the old size.
+            entries.pop_back();
+        } else if (mode == BuildInsertMode::remove_front) {
+            JustPopFront();
+            index = 0;
+        } else if (mode == BuildInsertMode::remove_at) {
+            index = std::min(index, count - 1);
+            if (index == 0) JustPopFront();
+            else if (index > 0) entries.erase(entries.begin() + index);
+        }
+        if (effects.report_removed) effects.report_removed(index);
+        DoNewFrontCheck();
+    }
+    CheckProduction();
+}
+
 // Linux XP2 RVA 0x285a7c0
-bool CityBuildQueue::AddFrontOrder(BuildQueueNode node) {
-    if (entries.empty()) previous_type_hash = 0;
-    entries.insert(entries.begin(), node);
+bool CityBuildQueue::AddOrder(BuildQueueNode node, BuildInsertMode mode, std::int32_t index, std::int32_t source) {
+    using Mode = BuildInsertMode;
+    if (mode >= Mode::remove_front && mode <= Mode::remove_at) {
+        Remove(mode, index);
+        return true;
+    }
+    if (mode == Mode::replace_all) Clear();
+    const auto count = static_cast<std::int32_t>(GetSize());
+    bool check_front = count == 0;
+    if (check_front) previous_type_hash = 0;
+    if (mode == Mode::insert_at || mode == Mode::replace_at) {
+        index = std::clamp(index, 0, count);
+        if (index == count) mode = Mode::back;
+    }
+    switch (mode) {
+    case Mode::replace_all:
+    case Mode::back:
+        index = count;
+        entries.push_back(node);
+        break;
+    case Mode::front:
+    case Mode::insert_at:
+        // Insertion at zero bypasses OnRemoveFrontEntry even when occupied.
+        if (mode == Mode::front) index = 0;
+        entries.insert(entries.begin() + index, node);
+        check_front = index == 0;
+        break;
+    case Mode::swap:
+    case Mode::move:
+        if (index == source || !Valid(entries, source) || !Valid(entries, index)) return false;
+        check_front = source == 0 || index == 0;
+        if (check_front) OnRemoveFrontEntry();
+        if (mode == Mode::swap) {
+            std::swap(entries[index], entries[source]);
+        } else {
+            const auto moved = entries[source];
+            entries.erase(entries.begin() + source);
+            entries.insert(entries.begin() + index, moved);
+        }
+        break;
+    case Mode::replace_at:
+        check_front = index == 0;
+        if (check_front) OnRemoveFrontEntry();
+        entries[index] = node;
+        break;
+    default:
+        // The native switch falls through to the common epilogue for 0 and 8.
+        break;
+    }
+    if (!check_front) {
+        if (effects.report_inserted) effects.report_inserted(index);
+        return true;
+    }
     pending_front = true;
     return DoNewFrontCheck();
 }
@@ -1574,7 +2037,7 @@ void CityBuildQueue::UpdateUnitProgress(const BuildQueueNode& node, const Produc
         PopFront();
         // XP2 ignores the result of Add and overwrites the destination even
         // when the second queued training check removed the replacement.
-        AddFrontOrder({{ProductionKind::unit, target}, formation});
+        AddOrder({{ProductionKind::unit, target}, formation}, BuildInsertMode::front);
         units_q8[target] = transferred;
         units_q8[index] = Subtract(units_q8[index], transferred);
         if (transferred > 0) ChargeForUnit(*this, target, formation);
@@ -1763,10 +2226,32 @@ bool CityBuildQueue::CheckIfBuildFinished(const ProductionRules& rules, BuildPro
     return false;
 }
 
-// Partial. Building legality remains external.
 // Linux XP2 RVA 0x284e030
-bool CityBuildQueue::AddProgress(const ProductionRules& rules, std::int32_t amount_q8,
+bool CityBuildQueue::AddProgress(const ProductionRules& supplied, std::int32_t amount_q8,
     std::int32_t base_q8, bool allow_overflow, const BuildingCompletion* completion) {
+    auto rules = supplied;
+    const auto building = GetCurrentProductionBuilding();
+    if (effects.buildings && building != -1) {
+        ConstructionResults result;
+        if (!CanConstruct(building, result, true)) {
+            PopFront();
+            CheckProduction();
+            completion = nullptr;
+            if (Front()) {
+                if (effects.rules_for) rules = effects.rules_for(*Front());
+                else if (Front()->item.kind == ProductionKind::building &&
+                         Valid(effects.buildings->definitions, Front()->item.index))
+                    rules = effects.buildings->definitions[Front()->item.index].rules;
+                else if (effects.units && effects.units->rules_for) rules = effects.units->rules_for(*Front());
+                else if (!(effects.districts && Front()->item.kind == ProductionKind::district) &&
+                         !(effects.projects && Front()->item.kind == ProductionKind::project))
+                    throw std::invalid_argument("missing cost and hash after building rejection");
+            }
+        }
+        const auto index = GetCurrentProductionBuilding();
+        if (!completion && Valid(effects.buildings->definitions, index))
+            completion = effects.buildings->definitions[index].completion;
+    }
     ValidateFront(*this, rules, completion);
     if (entries.empty()) {
         if (allow_overflow) {
@@ -1912,6 +2397,7 @@ bool CityBuildQueue::OnNewFrontEntry() {
     const auto kind = static_cast<std::size_t>(Front()->item.kind);
     bool changed;
     if (effects.units && Front()->item.kind == ProductionKind::unit) changed = OnNewFrontUnit();
+    else if (effects.buildings && Front()->item.kind == ProductionKind::building) changed = OnNewFrontBuilding();
     else if (effects.districts && Front()->item.kind == ProductionKind::district) changed = OnNewFrontDistrict();
     else if (effects.projects && Front()->item.kind == ProductionKind::project) changed = OnNewFrontProject();
     else changed = kind < effects.new_front.size() && effects.new_front[kind] && effects.new_front[kind]();
