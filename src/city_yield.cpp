@@ -293,6 +293,68 @@ Index CityYields::GetYieldFromBuildings(Index yield) const {
     return CalculateYieldFromBuildings(yield).Value();
 }
 
+// Linux XP2 RVA 0x212a180
+Index& YieldIndexList::operator[](Index index) {
+    return static_cast<Hash>(index) < values.size() ? values[index] : fallback;
+}
+
+// Linux XP2 RVA 0x212a1d0
+const Index& YieldIndexList::operator[](Index index) const {
+    return static_cast<Hash>(index) < values.size() ? values[index] : fallback;
+}
+
+// Linux XP2 RVA 0x2420ec0
+void DistrictYields::ChangeYieldChange(Index yield, Index amount) {
+    changes[yield] = add(changes[yield], amount);
+}
+
+// Linux XP2 RVA 0x2420d10
+void DistrictYields::ChangeBaseYieldChange(Index yield, Index amount) {
+    base_changes[yield] = add(base_changes[yield], amount);
+}
+
+// Linux XP2 RVA 0x2420f00
+void DistrictYields::ChangeAdjacencyYieldModifier(Index yield, Index percent) {
+    adjacency_percent[yield] = add(adjacency_percent[yield], percent);
+}
+
+// Linux XP2 RVA 0x21d5870
+Index DistrictYields::GetYieldChange(Index yield) const {
+    return changes[yield];
+}
+
+// Linux XP2 RVA 0x21d5890
+Index DistrictYields::GetBaseYieldChange(Index yield) const {
+    return base_changes[yield];
+}
+
+// Linux XP2 RVA 0x29218c0
+Index DistrictYields::GetAdjacencyYieldModifier(Index yield) const {
+    return adjacency_percent[yield];
+}
+
+// Linux XP2 RVA 0x291efb0
+void DistrictYields::AddYieldAdjacencyBonusMirror(Index from, Index to) {
+    for (auto& row : mirrors) {
+        if (row.old_yield == from && row.new_yield == to) {
+            row.count = add(row.count, 1);
+            return;
+        }
+    }
+    mirrors.push_back({from, to, 1});
+}
+
+// Linux XP2 RVA 0x291f0b0
+void DistrictYields::RemoveYieldAdjacencyBonusMirror(Index from, Index to) {
+    for (auto it = mirrors.begin(); it != mirrors.end(); ++it) {
+        if (it->old_yield == from && it->new_yield == to) {
+            if (it->count > 1) --it->count;
+            else mirrors.erase(it);
+            return;
+        }
+    }
+}
+
 // Linux XP2 RVA 0x291edc0
 Index DistrictYields::GetAppealYield(Index yield) const {
     Index total = 0;
@@ -307,11 +369,11 @@ Index DistrictYields::GetAppealYield(Index yield) const {
 // Linux XP2 RVA 0x291ed00
 Index DistrictYields::GetAdjacencyYield(Index yield, bool modified) const {
     if (state.pillaged) return 0;
-    auto value = map_adjacency(state.type, yield, plot);
-    value = add(value, sum_rows(base_changes, yield));
+    auto value = rules.GetDistrictYieldFrom(state.type, yield, &plot);
+    value = add(value, GetBaseYieldChange(yield));
     value = add(value, GetAppealYield(yield));
     if (modified) {
-        const auto percent = sum_rows(adjacency_percent, yield);
+        const auto percent = GetAdjacencyYieldModifier(yield);
         if (percent != 0) value = product(add(percent, 100), value) / 100;
     }
     return value;
@@ -320,7 +382,7 @@ Index DistrictYields::GetAdjacencyYield(Index yield, bool modified) const {
 // Linux XP2 RVA 0x291ebd0
 Index DistrictYields::GetBaseYield(Index yield) const {
     if (state.pillaged) return 0;
-    auto base = sum_rows(changes, yield);
+    auto base = GetYieldChange(yield);
     for (const auto& row : mirrors) {
         if (row.new_yield == yield) {
             // The native loop repeats the modified adjacency calculation

@@ -88,6 +88,7 @@ struct District {
     CitizenChanges citizens{};
     std::vector<AppealChange> adjacent{};
     std::vector<Index> replaced_by{}; // -1 for a null row or reference.
+    std::vector<Index> adjacency{}; // Indices in Definitions::adjacency, -1 for null.
 };
 
 struct Building {
@@ -202,6 +203,16 @@ struct TerrainClassModifier {
     Change change;
 };
 
+struct DynamicAdjacencyBonus {
+    Index district, terrain, feature, improvement;
+    bool river, adjacent_district;
+    Index minimum_appeal, yield, tiles_required, amount;
+
+    [[nodiscard]] bool MatchesDynamic(Index type, Index terrain_type, Index feature_type,
+        bool on_river, Index appeal, bool other_district, Index yield_type) const;
+    [[nodiscard]] bool MatchesImprovement(Index type, Index improvement_type, Index yield_type) const;
+};
+
 struct CityState {
     WorkerCityID key;
     Index center = -1;
@@ -211,6 +222,17 @@ struct CityState {
     std::vector<Index> per_flood{};
     std::vector<TerrainModifier> terrain_modifiers{};
     std::vector<TerrainClassModifier> class_modifiers{};
+    std::vector<DynamicAdjacencyBonus> dynamic_adjacency{};
+
+    void AddDynamicAdjacencyBonus(Index district, Index terrain, Index feature, bool river,
+        Index minimum_appeal, bool adjacent_district, Index yield, Index tiles_required, Index amount);
+    void RemoveDynamicAdjacencyBonus(Index district, Index terrain, Index feature, bool river,
+        Index minimum_appeal, bool adjacent_district, Index yield);
+    void AddImprovementAdjacencyBonus(Index district, Index improvement, Index yield,
+        Index tiles_required, Index amount);
+    void RemoveImprovementAdjacencyBonus(Index district, Index improvement, Index yield);
+    [[nodiscard]] std::vector<DynamicAdjacencyBonus> GetDynamicAdjacencyBonuses(
+        const Definitions& defs, Index district, Index yield) const;
 
     [[nodiscard]] bool HasDistrict(const Definitions& defs, Index type, bool complete,
         bool replacements) const;
@@ -293,6 +315,7 @@ struct Plot {
 
 struct MapChange {
     Index plot, district;
+    [[nodiscard]] bool MatchesPlot(const Map::Plot& target) const;
 };
 
 struct Contribution {
@@ -340,6 +363,25 @@ struct Rules {
         Index player, Index yield, Index resource) const;
     [[nodiscard]] Index GetNumDifferentTerrainTypesForCities(Index player) const;
     [[nodiscard]] bool HasDroughtPrevention(const CityState& city) const;
+
+    [[nodiscard]] const CityState* FindCity(Index player, Hash id) const;
+
+    // District overloads use whole units. Planning changes only affect the dynamic
+    // adjacent-district bonus in GetPlayerDistrictYieldFrom.
+    [[nodiscard]] Index GetDistrictYieldFrom(Index district, Index yield, const Map::Plot* plot,
+        std::span<const MapChange> changes = {}) const;
+    [[nodiscard]] Index GetDistrictYieldFrom(Index district, Index yield, PlotCoord location,
+        std::span<const MapChange> changes = {}) const;
+    [[nodiscard]] Index GetPlayerDistrictYieldFrom(Index player, Hash city, Index district,
+        Index yield, const Map::Plot* plot, std::span<const MapChange> changes = {}) const;
+    [[nodiscard]] Index GetYieldFromTerrain(Index terrain, Index amount, const Map::Plot& plot) const;
+    [[nodiscard]] Index GetYieldFromFeature(Index feature, Index amount, const Map::Plot& plot) const;
+    [[nodiscard]] Index GetYieldFromImprovement(Index improvement, Index amount,
+        const Map::Plot& plot) const;
+    [[nodiscard]] Index GetYieldFromAdjacentDistrict(Index amount, const Map::Plot* plot,
+        std::span<const MapChange> changes = {}) const;
+    void AccumulateAdjacentDistrict(Index player, Index amount, const Map::Plot& neighbor,
+        std::span<const MapChange> changes, Index& total) const;
 
     [[nodiscard]] bool IsBonusValid(Index player, const Adjacency* row) const;
     [[nodiscard]] Index GetPlayerYieldFrom(Index player, const Adjacency* row, Index yield,

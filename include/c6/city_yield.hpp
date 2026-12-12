@@ -35,17 +35,37 @@ struct DistrictAppeal {
     std::int32_t yield, minimum, amount;
 };
 
-// Whole units. Map adjacency is the result of the district overload of
-// Map::Improvement::Yields::GetYieldFrom, before district adjustments.
+struct YieldIndexList {
+    std::vector<std::int32_t> values;
+    std::int32_t fallback = 0;
+    [[nodiscard]] std::int32_t& operator[](std::int32_t index);
+    [[nodiscard]] const std::int32_t& operator[](std::int32_t index) const;
+};
+
+struct AdjacencyBonusMirror {
+    std::int32_t old_yield, new_yield, count = 1;
+};
+
+// Whole units. Changes and modifiers are indexed by the initialized yield collection.
 struct DistrictYields {
     using Index = std::int32_t;
     const plot_yield::Rules& rules;
     const plot_yield::DistrictState& state;
     const Map::Plot& plot;
-    std::vector<plot_yield::Change> changes{}, base_changes{}, adjacency_percent{};
+    YieldIndexList changes{std::vector<Index>(rules.defs.yields.empty() ? 6 : rules.defs.yields.size())};
+    YieldIndexList base_changes{std::vector<Index>(changes.values.size())};
+    YieldIndexList adjacency_percent{std::vector<Index>(changes.values.size())};
     std::vector<DistrictAppeal> appeal{};
-    std::vector<DistrictCopy> mirrors{};
-    std::function<Index(Index type, Index yield, const Map::Plot&)> map_adjacency{};
+    std::vector<AdjacencyBonusMirror> mirrors{};
+
+    void ChangeYieldChange(Index yield, Index amount);
+    void ChangeBaseYieldChange(Index yield, Index amount);
+    void ChangeAdjacencyYieldModifier(Index yield, Index percent);
+    void AddYieldAdjacencyBonusMirror(Index from, Index to);
+    void RemoveYieldAdjacencyBonusMirror(Index from, Index to);
+    [[nodiscard]] Index GetYieldChange(Index yield) const;
+    [[nodiscard]] Index GetBaseYieldChange(Index yield) const;
+    [[nodiscard]] Index GetAdjacencyYieldModifier(Index yield) const;
 
     [[nodiscard]] Index GetAppealYield(Index yield) const;
     [[nodiscard]] Index GetAdjacencyYield(Index yield, bool modified) const;

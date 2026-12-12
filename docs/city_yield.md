@@ -68,6 +68,44 @@ its direct tests.
   bands come from the read-only `GlobalParameters`, `Happinesses` and
   `LoyaltyLevels` tables in the archived [growth fixture](growth.md).
 
+## District adjacency
+
+The [district adjacency records](functions/district_adjacency.tsv) trace the map
+calculation and its modifiers. Each district definition holds indices into
+`Definitions::adjacency` in reference order. Place city bonuses in the owning
+entry of `rules.cities`. The player's city lookup rejects ID `0xffffffff` and
+uses the low 16 bits of every other ID, as documented in
+`c6-re/docs/linux-city-district-state.md`. Supply one live city per owner and
+occupied slot. Neighbor district pointers must resolve to the district on
+that plot.
+
+* `0x2a3e980` uses the plot's political owner and owning city. At `0x2a3ea80`
+  each definition row goes through the existing [plot adjacency calculation](plot_yield.md)
+  with no planning changes or tile output. Each row becomes whole units before
+  addition. A missing city still allows the definition rows to contribute.
+* City bonuses match replacement districts and retain insertion order. Single
+  terrain, feature and improvement checks scan six directions. The district
+  check walks ring one and counts completed, owned, non-internal districts.
+  These dynamic district and improvement checks allow pillaged neighbors.
+  A planned district on the first matching change supersedes that neighbor's
+  check. A change with district −1 falls through to the real plot.
+* The dynamic district, center appeal and river amounts can combine on one
+  row. Division by a tile requirement above one truncates toward zero. Static
+  rows use Q8 and can round a negative fraction down. The virtual appeal
+  call at `0x2a3ecae` resolves through the plot vtable to `0x2bc96c0`.
+* `DistrictYields` keeps independent indexed change, base change and percentage
+  lists. Each list has a shared fallback for out-of-range indices. Multiple
+  grants of a mirror increment a count while contributing modified adjacency
+  once. The last removal drops the pair. The district's own pillage check
+  precedes both ordinary yield and mirrored adjacency.
+
+[Direct tests](../tests/district_adjacency.cpp) use synthetic maps and selected
+Campus, Industrial Zone, Harbor, Commercial Hub and Machu Picchu values from
+the archived [Granary rules database](growth.md). The sources are
+`District_Adjacencies`, `Adjacency_YieldChanges` and `ModifierArguments`.
+These tests exercise arithmetic and state changes. They do not load a rules
+database at runtime or compare results against a running engine.
+
 ## Inputs and evidence limits
 
 The view expects resolved definition indices. Initialize the yield definitions
@@ -77,7 +115,9 @@ and their power status for regional buildings, building effects and player
 replacements, district instances, and the actual working city IDs for terrain
 effects. Bind `district_yield` for completed districts or building district
 copies. `DistrictYields` implements pillage, appeal, mirrored adjacency and
-district modifiers. Its map-level district adjacency query remains external.
+district modifiers. Supply initialized definition rows, city bonuses,
+visibility, district state and the corresponding map. Effect registration
+and event dispatch remain external.
 
 The caller supplies route calculations and counts, local resource counts,
 Great Work yields, city and queue effects, current era, power, governor,

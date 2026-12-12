@@ -190,15 +190,22 @@ void CheckDistricts() {
     plot.owner = 0;
     plot.appeal = 4;
     DistrictYields d{f.rules, district, *f.map.GetPlot(502)};
-    d.changes = {{production, 1}, {gold, 8}};
+    d.ChangeYieldChange(production, 1);
+    d.ChangeYieldChange(gold, 8);
     d.appeal = {{production, 1, 2}, {production, 4, 1}, {production, 5, 2}, {gold, 0, 3}};
-    d.base_changes = {{production, -1}, {gold, -1}};
-    d.adjacency_percent = {{production, 50}, {gold, -25}};
-    d.mirrors = {{gold, production}, {production, gold}};
-    d.map_adjacency = [](Index type, Index yield, const Map::Plot& plot) {
-        Check(plot.index == 502 && type == 2, "district map query");
-        return yield == production ? 1 : 2;
-    };
+    d.ChangeBaseYieldChange(production, -1);
+    d.ChangeBaseYieldChange(gold, -1);
+    d.ChangeAdjacencyYieldModifier(production, 50);
+    d.ChangeAdjacencyYieldModifier(gold, -25);
+    d.AddYieldAdjacencyBonusMirror(gold, production);
+    d.AddYieldAdjacencyBonusMirror(production, gold);
+    f.defs.districts.resize(3);
+    f.defs.districts[2].adjacency = {0, 1};
+    f.defs.adjacency = {{"Quarry", {production, 1}}, {"River", {gold, 2}}};
+    f.defs.adjacency[0].improvement = 0;
+    f.defs.adjacency[1].river = true;
+    f.rules.plots[501].improvement = 0;
+    plot.river = true;
     f.yields.district_yield = [&](const py::DistrictState&, Index yield) { return d.GetYield(yield); };
     Check(d.GetAppealYield(production) == 3, "all qualifying appeal bands including equality");
     Check(d.GetAdjacencyYield(production, false) == 3 && d.GetAdjacencyYield(production, true) == 4,
@@ -206,7 +213,7 @@ void CheckDistricts() {
     Check(d.GetBaseYield(production) == 4 && d.GetYield(production) == 8
         && f.yields.GetProductionYield() == 2048, "mirrors only source adjacency and not its base");
     district.pillaged = true;
-    d.map_adjacency = {};
+    f.defs.adjacency.clear(); // Any map query would now fail on a dangling row.
     Check(d.GetBaseYield(production) == 0 && d.GetAdjacencyYield(production, true) == 0
         && f.yields.GetProductionYield() == 0, "pillaged district skips map query");
 }

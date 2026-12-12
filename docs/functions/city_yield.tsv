@@ -31,8 +31,8 @@ rva	implementation	test	status	limits
 0x28c6c70	c6::CityYields::GetCalculatedYieldByNumberOfResources	tests/city_yield.cpp CheckBase	implemented	Supplied local counts by resource definition.
 0x28c8770	c6::CityYields::GetYieldFromForeignRoutesPassingThrough	tests/city_yield.cpp CheckBase	implemented	Supplied passing route count.
 0x291eba0	c6::DistrictYields::GetYield	tests/city_yield.cpp CheckDistricts	implemented	-
-0x291ebd0	c6::DistrictYields::GetBaseYield	tests/city_yield.cpp CheckDistricts	implemented	Map district adjacency query supplied for each matching mirror.
-0x291ed00	c6::DistrictYields::GetAdjacencyYield	tests/city_yield.cpp CheckDistricts	implemented	Map district adjacency query supplied.
+0x291ebd0	c6::DistrictYields::GetBaseYield	tests/city_yield.cpp CheckDistricts	implemented	Each matching mirror reads the live map.
+0x291ed00	c6::DistrictYields::GetAdjacencyYield	tests/city_yield.cpp CheckDistricts	implemented	Uses plot_yield::Rules and resolved district plot.
 0x291edc0	c6::DistrictYields::GetAppealYield	tests/city_yield.cpp CheckDistricts	implemented	Resolved district plot.
 0x2b60620	c6::WorshipYields::GetReligiousBuildingYieldMultiplier	tests/city_yield.cpp CheckModifiers	implemented	-
 0x2be3590	c6::CityYields::GetHappinessNonFoodYieldModifier	tests/city_yield.cpp CheckModifiers	implemented	Stock Happinesses definitions.

@@ -69,10 +69,19 @@ bool matches(const Change& change, Index yield) {
 Rules::Rules(const Map& map, const Definitions& defs)
     : map(map), defs(defs), plots(map.GetPlotCount()) {}
 
+// Linux XP2 RVA 0x2a5cc90
+const CityState* Rules::FindCity(Index player, Hash id) const {
+    if (id == 0xffffffffu) return nullptr;
+    // The owner's occupied slots are represented by cities. The native
+    // container indexes the slot without comparing generation bits.
+    for (const auto& city : cities) {
+        if (city.key.owner == player && (city.key.id & 0xffffu) == (id & 0xffffu)) return &city;
+    }
+    return nullptr;
+}
+
 const CityState* Rules::owning_city(const Plot& plot) const {
-    const WorkerCityID key{plot.owner, plot.city_id};
-    const auto found = std::ranges::find(cities, key, &CityState::key);
-    return found == cities.end() ? nullptr : &*found;
+    return FindCity(plot.owner, plot.city_id);
 }
 
 const Player& Rules::player_at(Index player) const {
