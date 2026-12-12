@@ -1,0 +1,31 @@
+rva	implementation	test	status	limits
+0x23473d0	c6::village::AdjustCityPopulation::operator()	tests/village.cpp nearest_city	implemented	Population subscribers bound by caller
+0x234fdb0	c6::village::AdjustPlayerRandomCivicBoostGoodyHut::operator()	tests/village.cpp civic_boost, archived_entries	partial	Boost source omitted
+0x234ff30	c6::village::AdjustPlayerRandomTechnologyBoostGoodyHut::operator()	tests/village.cpp tech_boost, archived_entries	partial	Boost source omitted
+0x2357c50	c6::village::AdjustUnitGrantExperience::operator()	tests/village.cpp experience_grant, archived_entries	implemented	Requires live unit experience
+0x2358100	c6::village::AdjustUnitHeal::operator()	tests/village.cpp healing	implemented	Health effects bound by caller
+0x235bec0	c6::village::AdjustUnitUpgradeGoodyHut::operator()	tests/village.cpp replacement	implemented	Bound upgrade manager
+0x236b080	c6::village::GrantFreeUnitByClass::operator()	tests/village.cpp free_units	implemented	Bound city training manager and eligibility query
+0x236b490	c6::village::GrantFreeUnitInCity::operator()	tests/village.cpp free_units	implemented	Bound city training manager
+0x236bad0	c6::village::GrantInfluenceToken::operator()	tests/village.cpp envoy	implemented	Bound player influence
+0x236be60	c6::village::GrantPlayerRandomTechnology::operator()	tests/village.cpp technology	implemented	Player interface resolved by caller
+0x236d0b0	c6::village::GrantRelic::operator()	tests/village.cpp relic_grant	implemented	Bound player religion and capital
+0x236ece0	c6::village::GrantYield::operator()	tests/village.cpp yield_grant, attachments	implemented	Yield indices supplied
+0x23a06f0	c6::village::UnitNearestOwnerCity::GetItems	tests/village.cpp nearest_city	implemented	Resolved unit or city subject
+0x23cc8d0	c6::village::AddFavor::operator()	tests/village.cpp favor	implemented	Emergency modifier resolved by caller
+0x23d1f50	c6::village::AdjustMostAdvancedStrategicResourceCount::operator()	tests/village.cpp strategic	implemented	Resolved resource prerequisites and era references
+0x23e4b20	c6::village::GoodyHut::OnUnitGoodyHutTriggered_AttachGameEffects	tests/village.cpp attachments	implemented	Resolved subtype and immediate modifier bindings
+0x23e4dd0	c6::village::GoodyHut::OnPlotGoodyHutTriggered_AttachGameEffects	tests/village.cpp attachments	implemented	Resolved subtype, city and immediate modifier bindings
+0x2b062b0	c6::village::GoodyHut::Initialize	tests/village.cpp lifecycle	implemented	Participant flag defaults to configured slot
+0x2b06320	c6::village::GoodyHut::Reset	tests/village.cpp lifecycle	implemented	Resolved category collection
+0x2b06380	c6::village::GoodyHut::Uninitialize	tests/village.cpp lifecycle	implemented	-
+0x2b06390	c6::village::GoodyHut::GetNewType	tests/village.cpp selection, archived_entries	implemented	Ordered definition references and initialized counters
+0x2b068e0	c6::village::GoodyHut::IsValid	tests/village.cpp eligibility, selection, relic_grant	implemented	Resolved XP2 flags and live city order
+0x2b06db0	c6::village::GoodyHut::ApplyGoodyHut	tests/village.cpp application, archived_entries, notifications	implemented	Excludes visualization. Movement event and promotion check require bindings
+0x2b2be60	c6::village::GoodyHut::GetIgnoreGoodyHutTurn	tests/village.cpp start_era	implemented	StartEra flags by index
+0x2b8d500	c6::village::GoodyHut::GrantRandomTechs	tests/village.cpp technology	implemented	Initialized graph and research effects
+0x2bf50f0	c6::village::GoodyHut::GetUpgradeUnitTypeForGoodyHut	tests/village.cpp upgrades	implemented	Resolved upgrade references and era links
+0x2bf52d0	c6::village::GoodyHut::CanUpgradeUnitWithGoodyHut	tests/village.cpp upgrades	implemented	-
+0x2c18b60	c6::village::Experience::CanEarnExperience	tests/village.cpp modifiers	implemented	Base and XP2 definition flags supplied
+0x2c18be0	c6::village::Experience::GetExperienceModifier	tests/village.cpp modifiers	implemented	Resolved government bonus and Q8 unit modifiers
+0x2c49380	c6::village::Upgrade::GoodyHutUpgradeUnit	tests/village.cpp replacement	implemented	Level and promotion reset supplied. Embarkation and processed event subscribers optional
