@@ -1,0 +1,209 @@
+#pragma once
+
+#include "c6/identity.hpp"
+
+#include <cstdint>
+#include <deque>
+#include <functional>
+#include <map>
+#include <optional>
+#include <span>
+#include <string>
+#include <variant>
+#include <vector>
+
+namespace c6 { struct CityYields; }
+
+namespace c6::governors {
+
+using Int = std::int32_t;
+using Hash = std::uint32_t;
+using CityID = WorkerCityID;
+constexpr CityID unassigned{-1, 0xffffffffu};
+
+struct Governors;
+struct Instance;
+
+// The same player's view of each city, including possible assignments abroad.
+struct Site {
+    Hash id;
+    identity::CulturalIdentity& identity;
+    CityYields* yields = nullptr;
+    bool revealed = true, at_war = false, can_give_tokens = false, can_receive_influence = false;
+
+    [[nodiscard]] CityID key() const { return {identity.owner, id}; }
+    void ChangeYieldModifier(Governors&, Int yield, Int delta);
+};
+
+struct AdjustCityYieldModifier {
+    std::vector<Int> yields{}, amounts{};
+    bool Apply(Governors&, Site&) const;
+    bool Remove(Governors&, Site&) const;
+};
+
+struct AdjustGovernorIdentityPressure {
+    Int amount;
+    bool domestic = false, foreign = false, once_per_city = false;
+    bool Apply(Governors&, Instance&) const;
+    bool Remove(Governors&, Instance&) const;
+};
+
+struct GovernorAdjustIdentityPerTitle {
+    Int amount;
+    bool Apply(Governors&, Instance&) const;
+    bool Remove(Governors&, Instance&) const;
+};
+
+struct AdjustIgnoreIdentityPressure {
+    bool enabled;
+    bool Apply(Governors&, Instance&) const;
+    bool Remove(Governors&, Instance&) const;
+};
+
+struct AdjustPlayerGovernorPoints {
+    Int amount;
+    bool Apply(Governors&) const;
+    bool Remove(Governors&) const;
+};
+
+struct Modifier {
+    Int promotion;
+    std::variant<AdjustCityYieldModifier, AdjustGovernorIdentityPressure,
+        GovernorAdjustIdentityPerTitle, AdjustIgnoreIdentityPressure> effect;
+};
+
+struct Promotion {
+    bool base = false;
+    std::vector<Int> prerequisites{}, earliest_eras{};
+};
+
+struct Definition {
+    Hash hash = 0;
+    std::string name{};
+    Int pressure = 8, transition_strength = 100;
+    bool city_state = false, foreign_major = false, cannot_assign = false;
+    std::vector<Int> promotions{}, societies{};
+    std::optional<Hash> trait{};
+};
+
+struct Rules {
+    // Collection ordinals index both vectors. References retain definition order.
+    std::vector<Definition> governors{};
+    std::vector<Promotion> promotions{};
+    std::vector<Modifier> modifiers{};
+    std::vector<std::pair<Int, Int>> replacements{}; // Base and replacement row index.
+    Int base_turns = 5, max_appointments = 8;
+};
+
+struct CityOrder {
+    bool operator()(CityID a, CityID b) const;
+};
+
+struct Instance {
+    Hash id = 0xffffffffu;
+    Int owner = -1, type = -1;
+    std::string name{};
+    CityID assigned = unassigned;
+    std::map<CityID, Int, CityOrder> turns{};
+    std::vector<std::uint8_t> promotions{};
+    std::vector<std::size_t> attached{}; // Indices in Rules::modifiers.
+    bool established = false, city_state = false, foreign_major = false;
+    Int neutralized = 0, pressure = 0, per_title = 0, ignore_pressure = 0;
+    Int domestic = 0, foreign = 0, domestic_once = 0, foreign_once = 0;
+
+    [[nodiscard]] bool HasPromotion(Int promotion) const;
+    void SetPromotion(Int promotion);
+    [[nodiscard]] Int GetNumTitles() const;
+    [[nodiscard]] Int GetIdentityPressure() const;
+    void EditIdentityPressure(Governors&, Int);
+    void EditIdentityPressureDomestic(Governors&, Int);
+    void EditIdentityPressureForeign(Governors&, Int);
+    void EditIdentityPressureDomesticOncePerCity(Governors&, Int);
+    void EditIdentityPressureForeignOncePerCity(Governors&, Int);
+    void ChangeIdentityPerTitle(Governors&, Int);
+    void ChangeIgnoreIdentityPressure(Governors&, Int);
+    [[nodiscard]] bool GetIgnoreIdentityPressure() const;
+
+    [[nodiscard]] Site* GetAssignedCity(const Governors&) const;
+    [[nodiscard]] Int GetTurnsOnSite(CityID) const;
+    void EditTurnsOnSite(Governors&, CityID, Int);
+    void SetEstablished(Governors&, bool);
+    [[nodiscard]] Int GetNeutralizedTurns(const Governors&) const;
+    void ChangeNeutralizedTurns(Governors&, Int);
+};
+
+enum class Signal { established, assigned, removed, promoted, appointed };
+
+struct Events {
+    std::function<void(Signal, const Instance&, Site*, Int promotion)> signal{};
+    // The first integer is governor type, points delta or yield index, by hash.
+    std::function<void(Hash, Int owner, Int, Int promotion, CityID)> report{};
+    std::function<void(Hash, Int owner, CityID)> notify{};
+    std::function<void()> update_blocking{};
+    std::function<void(Int amount, bool)> change_favor{};
+};
+
+struct Governors {
+    identity::Player& player;
+    const identity::Context& world;
+    const Rules& rules;
+    std::span<Site> cities{};
+    Events events{};
+
+    // Active slot order is independent of the generation bits in the ID.
+    std::map<Hash, Instance> instances{};
+    std::deque<Hash> free_slots{};
+    Hash capacity = 0, generation = 0;
+    Int points = 0, maximum = static_cast<Int>(rules.promotions.size());
+    Int indefinite = 0, target = -1, favor = 0;
+    bool considered = false;
+    std::vector<Hash> traits{}; // Combined civilization and leader traits.
+    std::vector<Int> aware{};
+    Int society = -1, era = 0;
+    std::function<Int(Int, Int)> max_era{};
+
+    Site* find(CityID) const;
+    void sync();
+    void Reset();
+    void AddBlock();
+    Instance* Add();
+    [[nodiscard]] bool HasGovernor(Int type) const;
+    [[nodiscard]] const Instance* GetGovernor(Int type) const;
+    Instance* EditGovernor(Int type);
+    [[nodiscard]] const Instance* GetAssignedGovernor(CityID) const;
+    [[nodiscard]] const Instance* GetAssignedGovernor(const Site&) const;
+
+    [[nodiscard]] bool AppointmentExpired(bool human) const;
+    [[nodiscard]] Int GetGovernorPointsSpent() const;
+    void ChangeGovernorPoints(Int delta);
+    void SetTitleConsidered(bool);
+    void HandleGovernorTitleMessaging();
+    [[nodiscard]] bool CanAppoint() const;
+    [[nodiscard]] bool CanPromote() const;
+    [[nodiscard]] bool CanEverAppointGovernor(Int type) const;
+    [[nodiscard]] bool CanAppointGovernor(Int type) const;
+    bool AppointGovernor(Int type);
+    [[nodiscard]] bool CanPromoteGovernor(Int type) const;
+    [[nodiscard]] bool CanEarnPromotion(Int type, Int promotion) const;
+    [[nodiscard]] bool CanEarnPromotion(const Instance*, Int promotion) const;
+    bool PromoteGovernor(Int type, Int promotion);
+
+    [[nodiscard]] bool CanAssignGovernor(Int type, CityID) const;
+    [[nodiscard]] bool CanAssignGovernor(const Instance*, const Site*) const;
+    void AssignGovernor(Int type, CityID);
+    void AssignGovernor(Instance*, Site*);
+    void UnassignGovernor(Instance&, bool silent, bool removed);
+    void RemoveGovernorFromCity(const Site&);
+    [[nodiscard]] bool HaveIdleGovernors() const;
+    [[nodiscard]] Int GetTurnsToEstablish(Hash) const;
+    [[nodiscard]] bool GetNeutralizedIndefinitely() const;
+    void ChangeNeutralizedIndefinitely(Int delta);
+    void NeutralizeGovernor(Instance*, Int);
+    void DoTurn();
+
+    void OnGovernorEstablished(Instance&, Site&);
+    void OnGovernorPromoted(Instance&, Int promotion);
+    void OnGovernorRemovedFromCity(Instance&, Site&);
+};
+
+} // namespace c6::governors

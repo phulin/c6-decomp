@@ -41,6 +41,7 @@ cpp_checks!(victory);
 cpp_checks!(blocking);
 cpp_checks!(civics);
 cpp_checks!(identity);
+cpp_checks!(governors);
 cpp_checks!(turn);
 cpp_checks!(initialization);
 cpp_checks!(starting_grants);
