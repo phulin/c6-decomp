@@ -27,6 +27,7 @@ macro_rules! cpp_checks {
 }
 
 cpp_checks!(calendar, random, geometry, growth, combat, game);
+cpp_checks!(skip_turn);
 cpp_checks!(victory);
 cpp_checks!(blocking);
 cpp_checks!(civics);
