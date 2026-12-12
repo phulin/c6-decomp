@@ -4,7 +4,7 @@ Continue in `/home/phulin/c6-decomp` on local `main`. There is no published remo
 
 ## User intent
 
-Build a fresh, standalone C++20 simulator by reconstructing the simulation-relevant Linux Gathering Storm GameCore functions one at a time from the user-supplied material. Ignore the Rust simulator entirely. Exclude UI, graphics, and presentation. Preserve the logical data structures, ownership, numeric widths, rounding, and ordered state changes. Native addresses, padding, vtables and identical in-memory layouts are unnecessary. Add direct unit tests for each function as it lands. Compare results and changes to state against the original, including RNG consumption and rejected operations. Report the limits of the evidence.
+Build a fresh, standalone C++20 simulator by reconstructing the simulation-relevant Linux Gathering Storm GameCore functions one at a time from the user-supplied material. Ignore the Rust simulator entirely. Exclude UI, graphics, and presentation. Preserve the logical data structures, ownership, numeric widths, rounding, and ordered state changes. Record native function addresses in comments. The runtime needs no matching padding, vtables or memory layouts. Add direct unit tests for each function as it lands. Compare results and changes to state against the original, including RNG consumption and rejected operations. Report the limits of the evidence.
 
 ## Where to resume
 
@@ -18,6 +18,8 @@ Give each agent a coherent area and specific Linux XP2 functions. For each origi
 
 Put a comment with the original function's module-relative address immediately above **every reconstructed C++ function definition**, including inline definitions and overloads. Use the form `// Linux XP2 RVA 0x2ba0b60` with the actual address from the pinned `libGameCore_XP2.so`. Leave local helpers without invented addresses. Mark incomplete reconstructions as partial and describe the missing behavior. Report progress by distinct native address and separate partial implementations.
 
+The [function records](docs/functions/) connect addresses to C++ definitions, tests and known limitations. Count an entry as implemented when its control flow is present and tested directly. A supplied callee can still have its own missing implementation. Partial entries include missing branches and functions covered only through their callers.
+
 ## What works
 
 The production build is C++ only. CMake builds a static library and a line-oriented CLI. `Cargo.toml` and `tests/checks.rs` are dependency-free launchers for the required test runner. They have no simulator dependency.
@@ -29,17 +31,17 @@ The production build is C++ only. CMake builds a static library and a line-orien
 | [combat](docs/combat.md) | Non-air melee strength, damage and retaliation, health changes, death requests and healing. Damage checks include recorded RNG states. Tests for the full exchange and health effects use synthetic inputs. Attack legality and destruction remain external. |
 | [growth](docs/growth.md) | City owns population and food in signed Q8 units. Housing and amenities include checks against the Granary and Tobacco fixtures. DoCityGrowth applies resolved food, housing, amenities, loyalty and modifiers. Population 1–1000 is an implementation limit. Full population callbacks are missing. |
 | [luxury](docs/luxury.md) | Resource access, era happiness and amenity assignments across owned cities. Selected assignments and amenity totals match the Cotton and Plantation fixtures. Event reporting remains external. |
-| [turn](docs/turn.md) | Processor handles sequential hotseat activation and round boundaries. TurnEffects supplies world, policy, notification and diplomacy work. |
+| [turn](docs/turn.md) | Processor handles sequential hotseat activation and round boundaries. PlayerTurnManager orders activation calls, restores movement and resets unit flags. Many calls still use supplied managers. |
 | [blocking](docs/blocking.md) | Per-player notifications and end-turn blocker selection. The caller supplies decision inputs and connects the manager to TurnEffects. |
 | [victory](docs/victory.md) | Victory registration, saved progress, callbacks and stock player defeat checks. General requirement evaluation, global time defeat and elimination remain external. |
-| [movement](docs/movement.md) | Directed movement costs, formation and unit movement accounting. Requires resolved plot, movement and zone of control inputs. Pathfinding and Move To execution remain open. |
+| [movement](docs/movement.md) | Directed movement costs, formation and unit accounting, path validation, node caching and preview costs. Requires resolved world queries. Full path search and Move To execution remain open. |
 | [skip_turn](docs/skip_turn.md) | Skip Turn validation, queue replacement, activation and path clearing. Covers empty queues and single Skip Turn or Move To nodes without pending movement completion. |
 | [fortify](docs/fortify.md) | Fortify eligibility, shared fortification counter and transition to Sentry. The caller manages the queue and scheduling. |
 | [research](docs/research.md) | Technology eligibility, costs, queues, progress, overflow and Eureka grants with explicit gameplay RNG. Supply the initialized graph and final yield. |
 | [civics](docs/civics.md) | Civic eligibility, costs, queues, culture progress, overflow, inspirations and random grants. Supply the civic graph, final culture yield and age transitions. |
 | [policies](docs/policies.md) | Government changes, policy eligibility and slot assignment. Archived checks cover selected Chiefdom, Autocracy and Enlightenment fields. Subscribers and anarchy expiration remain external. |
 | [influence](docs/influence.md) | Influence accrual, government changes and envoy awards. Archived checks cover 24 rounds and a government transition. |
-| [production](docs/production.md) | CityBuildQueue handles progress, estimates, modifiers, overflow and salvage for validated orders. Entity creation and other completion callbacks remain open. |
+| [production](docs/production.md) | CityBuildQueue handles progress, estimates, modifiers, overflow and salvage for validated orders. Ordinary building completion updates placement, era and statistics. Wonders and other placement effects remain open. |
 | calendar | Standard calendar and speed, Ancient start. Live checks include all schedule transitions, inverse queries and extrapolation. |
 | [treasury](docs/treasury.md) | Tax collection, deal payments, maintenance, siphon losses and bankruptcy. Disbanding units requires a callback. |
 | [stockpile](docs/stockpile.md) | Strategic resource extraction, building maintenance, reservations and caps. The Iron Mine test matches the next round's two Iron. Unit upkeep and power conversion remain open. |
