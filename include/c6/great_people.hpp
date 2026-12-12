@@ -1,0 +1,219 @@
+#pragma once
+
+#include "c6/plot_yield.hpp"
+#include "c6/random.hpp"
+
+#include <cstdint>
+#include <functional>
+#include <optional>
+#include <span>
+#include <vector>
+
+namespace c6::great_people {
+
+using Int = std::int32_t;
+using Q8 = std::int32_t;
+using Entry = plot_yield::TimelineEntry;
+inline constexpr Int none = -1;
+
+// Era IDs are resolved collection indexes. Techs, civics and Great People
+// use the same chronology comparison, including the tie in favor of first.
+// Linux XP2 RVA 0x26ade70
+template<class Eras>
+[[nodiscard]] Int GetMaxEra(const Eras& eras, Int first, Int second) {
+    if (first < 0 || second < 0 || std::size_t(first) >= eras.size()
+        || std::size_t(second) >= eras.size()) return none;
+    return eras[first].chronology >= eras[second].chronology ? first : second;
+}
+
+struct Era {
+    Int chronology, base_cost;
+};
+
+struct PersonClass {
+    Int pseudo_yield = none;
+    std::vector<Int> exclusions{};
+    std::optional<Int> max_player_instances{};
+    bool available_in_timeline = true;
+    bool generate_duplicates = false;
+    bool has_unit = true;
+    bool found_religion = false;
+};
+
+struct Individual {
+    Int person_class, era;
+};
+
+struct MapLimit {
+    Int person_class;
+    std::optional<Int> max_world_instances;
+};
+
+struct PointRule {
+    Int source, person_class, points; // Resolved district or building and whole points
+};
+
+struct District {
+    Int type;
+    bool complete = true, pillaged = false;
+    Int plot_index = none; // Resolved city plot index
+    std::vector<Q8> changes{};
+    Int multiplier = 0, adjuster = 0;
+
+    [[nodiscard]] Q8 GetGreatPersonPointChange(Int type) const;
+    void ChangeGreatPersonPointChange(Int type, Q8 delta);
+    [[nodiscard]] Int GetGreatPersonPointMultiplier() const;
+    void ChangeGreatPersonPointMultiplier(Q8 delta);
+    [[nodiscard]] Int GetGreatPersonPointAdjuster() const;
+    void ChangeGreatPersonPointAdjuster(Q8 delta);
+};
+
+struct HappinessBonus {
+    Happiness happiness;
+    Int person_class, amount;
+};
+
+struct CityView {
+    std::span<const District> districts{};
+    const CityCitizens* citizens = nullptr;
+    const CityBuildings* buildings = nullptr;
+    Int bonus_percent = 0;
+    Happiness happiness = Happiness::None;
+    std::span<const HappinessBonus> happiness_bonuses{};
+    // Null for a city without CityBuild AI.
+    std::vector<Q8>* pseudo_yields = nullptr;
+
+    [[nodiscard]] Int GetGreatPersonPointBonusPercent() const;
+    void ChangeGreatPersonPointBonusPercent(Int delta);
+    [[nodiscard]] Q8 GetCityHappinessGreatPersonModifier(Happiness state, Int type) const;
+};
+
+struct Player {
+    Int id = none;
+    bool alive = false;
+    std::optional<bool> can_earn_great_people{}; // Absent civilization level
+    bool human = true;
+    Int government_percent = 0; // Government bonus 0xf8705d00
+    std::span<const CityView> cities{};
+    // Missing leader or civilization definitions skip both trait tests.
+    std::optional<std::vector<Int>> leader_traits{}, civilization_traits{};
+    std::function<bool(Int type)> has_spawn_location{};
+};
+
+struct GreatPeople;
+
+class GreatPeoplePoints {
+public:
+    // Local binding and initial storage. Keep definition counts stable.
+    GreatPeoplePoints(GreatPeople& game, Player* owner);
+    [[nodiscard]] Player* GetPlayer() const;
+    [[nodiscard]] bool CanEarnPoints() const;
+    [[nodiscard]] bool IsGreatPersonClassNoPoints(Int type) const;
+    void SetGreatPersonClassNoPoints(Int type, bool blocked);
+    [[nodiscard]] Int GetFreeGreatPersonPoints() const;
+    void ChangeFreeGreatPersonPoints(Int delta);
+    [[nodiscard]] Int GetPointsRefundPercent() const;
+    void ChangePointsRefundPercent(Int delta);
+    [[nodiscard]] Q8 GetPointsTotal(Int type) const;
+    void SetPointsTotal(Int type, Q8 amount);
+    void ChangePointsTotal(Int type, Q8 delta);
+    [[nodiscard]] Q8 GetPointsEarnedThisTurn(Int type) const;
+    [[nodiscard]] Q8 GetBonusPointsPerTurn(Int type) const;
+    void SetBonusPointsPerTurn(Int type, Q8 amount);
+    void ChangeBonusPointsPerTurn(Int type, Q8 delta);
+    [[nodiscard]] Int GetBonusPointsPerTurnPercent(Int type) const;
+    void ChangeBonusPointsPerTurnPercent(Int type, Int delta);
+    [[nodiscard]] Q8 CalculatePointsPerTurn(Int type);
+    [[nodiscard]] Q8 GetCachedPointsPerTurn(Int type) const;
+    void DoTurn();
+    [[nodiscard]] Q8 GetFaithFromUnusedGreatPeoplePoints() const;
+    [[nodiscard]] Q8 GetYieldModifierPerEarnedGreatPerson(Int yield) const;
+    void SetYieldModifierPerEarnedGreatPerson(Int yield, Q8 amount);
+    void ChangeYieldModifierPerEarnedGreatPerson(Int yield, Q8 delta);
+    [[nodiscard]] Q8 GetYieldModifierFromEarnedGreatPeople(Int yield) const;
+
+private:
+    GreatPeople& game;
+    Player* player;
+    std::vector<Q8> totals, earned, bonus;
+    std::vector<Int> bonus_percent, blocked_classes;
+    std::vector<Q8> yield_modifiers;
+    Int free_points = 0, refund_percent = 0;
+
+    [[nodiscard]] Q8 apply_bonuses(Int type, Q8 total) const;
+};
+
+struct Rejection {
+    Int individual, player;
+};
+
+struct GreatPeople {
+    // Class, individual and era definitions in collection order.
+    std::vector<PersonClass> classes{};
+    std::vector<Individual> individuals{};
+    std::vector<Era> eras{};
+    std::vector<PointRule> district_rules{}, citizen_rules{}, building_rules{};
+    std::vector<MapLimit> map_limits{};
+    std::vector<Int> belief_classes{};
+    bool has_game = true, has_map_definition = true;
+    Int start_era = none, current_era = none, turn = none;
+    Economic economic{100};
+    Int purchase_divisor = 5, yield_modifier_cap = 30;
+    float faith_per_unused_point = 1.0f;
+    std::size_t yield_count = 6;
+    Random* gameplay = nullptr;
+
+    // Past entries are shared with score and plot yields. Current slots
+    // stay indexed by class, including empty slots.
+    plot_yield::GreatPeople past{};
+    std::vector<Entry> present{};
+    std::vector<Rejection> rejections{};
+    std::vector<GreatPeoplePoints*> alive{}; // Player manager order
+    std::function<void(Int player, Int type, Q8 total, Q8 delta)> points_changed{};
+    std::function<void(Int player)> report_points{}; // 0x884c48ce
+    std::function<void(Int player)> notify_claim{}; // 0xeb9cfe56
+    std::function<void()> report_timeline{}; // 0x49ebbfc5
+    // Supply GrantPerson for recruitment. It owns unit creation, signals,
+    // timeline replacement and further checks. Return false on grant failure.
+    std::function<bool(Entry&, Int player)> grant_person{};
+
+    [[nodiscard]] Int GetLastEra() const;
+    [[nodiscard]] Int GetNextEra(Int era) const;
+    [[nodiscard]] Int AdjustForGameSpeed(Int cost) const;
+    [[nodiscard]] Int CalculatePersonCost(Int type, Int era) const;
+    [[nodiscard]] Int CalculateNewPersonEra() const;
+    [[nodiscard]] bool IsPersonAnywhereInTimeline(Int person) const;
+    [[nodiscard]] bool IsPersonClaimedAnywhereInTimeline(Int person, Int player) const;
+    [[nodiscard]] Int CountPeopleAnywhereInTimeline(Int type) const;
+    [[nodiscard]] Int GetMaximumPeopleAllowedInTimeline(Int type, bool ignore_map) const;
+    void FindNewPeopleCandidates(Int type, Int era, bool ignore_map, Int player,
+                                 std::vector<Int>& candidates) const;
+    [[nodiscard]] Entry RollNewPerson(Int type, Int era, bool ignore_map, Int player);
+    void InitializeTimeline(bool already_initialized);
+    bool RemoveAndReplacePerson(Entry& entry);
+    [[nodiscard]] const Entry* GetAvailablePersonForClass(Int type) const;
+    [[nodiscard]] Entry* EditAvailablePersonForClass(Int type);
+    [[nodiscard]] const Entry* GetAvailablePerson(Int person) const;
+    [[nodiscard]] Entry* EditAvailablePerson(Int person);
+    [[nodiscard]] bool IsClassAvailable(Int type) const;
+    [[nodiscard]] Int GetAvailablePersonByClass(Int type) const;
+    [[nodiscard]] Int GetAvailablePersonEraByClass(Int type) const;
+    [[nodiscard]] Int GetNumActiveClaims(Int player) const;
+    [[nodiscard]] Int GetClassOfIndividual(Int person) const;
+    [[nodiscard]] bool CanEverEarnClass(const GreatPeoplePoints& points, Int type, bool spawn) const;
+    [[nodiscard]] bool CanEverEarnIndividual(const GreatPeoplePoints& points, Int person) const;
+    [[nodiscard]] Int GetRecruitCost(const GreatPeoplePoints& points, Int person) const;
+    [[nodiscard]] Int GetRejectCost(const GreatPeoplePoints& points, Int person) const;
+    [[nodiscard]] bool CanRecruitPerson(const GreatPeoplePoints& points, Int person) const;
+    [[nodiscard]] bool CanClaimPerson(const GreatPeoplePoints& points, Int person) const;
+    [[nodiscard]] bool CanRejectPerson(const GreatPeoplePoints& points, Int person) const;
+    void OnGreatPersonPointsChanged(GreatPeoplePoints* points, Int type, Q8 total, Q8 delta);
+    void ClaimPerson(GreatPeoplePoints& points, Int person);
+    void RecruitPerson(GreatPeoplePoints& points, Int person);
+    void RejectPerson(GreatPeoplePoints& points, Int person);
+    void CheckLapsedClaims();
+};
+
+[[nodiscard]] Int ChooseAtRandom(std::span<const Int> candidates, Random& gameplay);
+
+} // namespace c6::great_people

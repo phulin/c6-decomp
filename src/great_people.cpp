@@ -1,0 +1,667 @@
+#include "c6/great_people.hpp"
+
+#include <algorithm>
+#include <cmath>
+#include <limits>
+#include <stdexcept>
+
+// Linux XP2 RVA 0x29ce2b0
+bool c6::plot_yield::TimelineEntry::IsValid() const {
+    return individual != -1 && person_class != -1 && era != -1;
+}
+
+namespace c6::great_people {
+namespace {
+
+using Wide = std::int64_t;
+constexpr Int maximum = std::numeric_limits<Int>::max();
+
+bool valid(const auto& rows, Int id) { return id >= 0 && std::size_t(id) < rows.size(); }
+Int add(Int a, Int b) { return Int(Wide{a} + b); }
+Int product(Int a, Int b) { return Int(Wide{a} * b); }
+Q8 whole(Int n) { return product(n, 256); }
+Q8 fixed(float n) { return Q8(std::floor(n * 256.0f)); }
+Q8 multiply(Q8 a, Q8 b) { return Q8((Wide{a} * b) >> 8); }
+
+Q8 city_points(const GreatPeople& game, const CityView& city, Int type) {
+    Q8 total = 0;
+    for (const auto& district : city.districts) {
+        if (!district.complete || district.pillaged) continue;
+        for (const auto& row : game.district_rules) {
+            if (row.source == none || row.source != district.type ||
+                row.person_class == none || row.person_class != type) continue;
+            total = add(total, whole(district.GetGreatPersonPointAdjuster()));
+            const auto percent = add(100, district.GetGreatPersonPointMultiplier());
+            total = add(total, whole(product(row.points, percent) / 100));
+        }
+        total = add(total, district.GetGreatPersonPointChange(type));
+        for (const auto& row : game.citizen_rules) {
+            if (row.source == none || row.source != district.type ||
+                row.person_class == none || row.person_class != type) continue;
+            if (district.plot_index == none || !city.citizens) break;
+            // GetPlotWorkers dispatches to GetPlotIndexWorkers, which already
+            // includes forced workers. This caller adds the forced count again.
+            const auto workers = add(city.citizens->GetPlotIndexWorkers(district.plot_index),
+                                     city.citizens->GetPlotForcedWorkers(district.plot_index));
+            if (workers > 0) total = add(total, whole(product(workers, row.points)));
+        }
+    }
+    if (city.buildings) {
+        for (const auto& row : game.building_rules) {
+            if (row.person_class != none && row.person_class == type && row.source != none &&
+                city.buildings->HasBuilding(row.source) && !city.buildings->IsPillaged(row.source))
+                total = add(total, whole(row.points));
+        }
+    }
+    const auto percent = city.GetGreatPersonPointBonusPercent();
+    if (percent && total) total = multiply(total, whole(add(100, percent))) / 100;
+    return total;
+}
+
+GreatPeoplePoints* best_claimant(const GreatPeople& game, Int type, Int person) {
+    Q8 best = whole(-1);
+    GreatPeoplePoints* winner = nullptr;
+    for (auto* player : game.alive) {
+        if (!player || !game.CanClaimPerson(*player, person)) continue;
+        const auto total = player->GetPointsTotal(type);
+        if (total > best) {
+            winner = player;
+            best = total;
+        }
+    }
+    return winner;
+}
+
+} // namespace
+
+// Linux XP2 RVA 0x291f370
+Q8 District::GetGreatPersonPointChange(Int type) const {
+    return valid(changes, type) ? changes[type] : 0;
+}
+
+// Linux XP2 RVA 0x291f320
+void District::ChangeGreatPersonPointChange(Int type, Q8 delta) {
+    if (valid(changes, type)) changes[type] = add(changes[type], delta);
+}
+
+// Linux XP2 RVA 0x2b14620
+Int District::GetGreatPersonPointMultiplier() const {
+    return multiplier;
+}
+
+// Linux XP2 RVA 0x2428860
+void District::ChangeGreatPersonPointMultiplier(Q8 delta) {
+    multiplier = add(multiplier, delta >> 8);
+}
+
+// Linux XP2 RVA 0x2b14610
+Int District::GetGreatPersonPointAdjuster() const {
+    return adjuster;
+}
+
+// Linux XP2 RVA 0x24288a0
+void District::ChangeGreatPersonPointAdjuster(Q8 delta) {
+    adjuster = add(adjuster, delta >> 8);
+}
+
+// Linux XP2 RVA 0x2b146b0
+Int CityView::GetGreatPersonPointBonusPercent() const {
+    return bonus_percent;
+}
+
+// Linux XP2 RVA 0x2428560
+void CityView::ChangeGreatPersonPointBonusPercent(Int delta) {
+    bonus_percent = add(bonus_percent, delta);
+}
+
+// Linux XP2 RVA 0x2897f00
+Q8 CityView::GetCityHappinessGreatPersonModifier(Happiness state, Int type) const {
+    Q8 total = 0;
+    for (const auto& row : happiness_bonuses)
+        if (row.happiness == state && row.person_class == type)
+            total = add(total, whole(row.amount));
+    return total;
+}
+
+// Local binding. Initialize only the storage used by these functions.
+GreatPeoplePoints::GreatPeoplePoints(GreatPeople& game, Player* owner)
+    : game(game), player(owner), totals(game.classes.size()), earned(game.classes.size()),
+      bonus(game.classes.size()), bonus_percent(game.classes.size()), yield_modifiers(game.yield_count) {}
+
+// Linux XP2 RVA 0x2b13940
+Player* GreatPeoplePoints::GetPlayer() const {
+    return player;
+}
+
+// Linux XP2 RVA 0x2b11c10
+bool GreatPeoplePoints::CanEarnPoints() const {
+    return player && player->alive && player->can_earn_great_people.value_or(false);
+}
+
+// Linux XP2 RVA 0x2b12a00
+bool GreatPeoplePoints::IsGreatPersonClassNoPoints(Int type) const {
+    return std::ranges::find(blocked_classes, type) != blocked_classes.end();
+}
+
+// Linux XP2 RVA 0x2b137e0
+void GreatPeoplePoints::SetGreatPersonClassNoPoints(Int type, bool blocked) {
+    if (type == none) return;
+    if (blocked) blocked_classes.push_back(type);
+    else if (auto it = std::ranges::find(blocked_classes, type); it != blocked_classes.end())
+        blocked_classes.erase(it);
+}
+
+// Linux XP2 RVA 0x29d3be0
+Int GreatPeoplePoints::GetFreeGreatPersonPoints() const {
+    return free_points;
+}
+
+// Linux XP2 RVA 0x2b127d0
+void GreatPeoplePoints::ChangeFreeGreatPersonPoints(Int delta) {
+    free_points = add(free_points, delta);
+    if (game.report_points) game.report_points(player->id);
+}
+
+// Linux XP2 RVA 0x2b12830
+Int GreatPeoplePoints::GetPointsRefundPercent() const {
+    return refund_percent;
+}
+
+// Linux XP2 RVA 0x2b12840
+void GreatPeoplePoints::ChangePointsRefundPercent(Int delta) {
+    refund_percent = std::clamp(add(refund_percent, delta), 0, 100);
+}
+
+// Linux XP2 RVA 0x2b123f0
+Q8 GreatPeoplePoints::GetPointsTotal(Int type) const {
+    return valid(totals, type) ? add(totals[type], whole(free_points)) : 0;
+}
+
+// Linux XP2 RVA 0x2b12460
+void GreatPeoplePoints::SetPointsTotal(Int type, Q8 amount) {
+    if (!valid(totals, type)) return;
+    amount = std::max(0, amount);
+    const auto old = totals[type];
+    if ((!CanEarnPoints() && amount > old) || amount == old) return;
+    totals[type] = amount;
+    const auto delta = amount - old;
+    if (game.points_changed) game.points_changed(player->id, type, amount, delta);
+    game.OnGreatPersonPointsChanged(this, type, amount, delta);
+    if (game.report_points) game.report_points(player->id);
+}
+
+// Linux XP2 RVA 0x2b12350
+void GreatPeoplePoints::ChangePointsTotal(Int type, Q8 delta) {
+    if (!valid(totals, type) || (!CanEarnPoints() && delta > 0)) return;
+    SetPointsTotal(type, add(totals[type], delta));
+}
+
+// Linux XP2 RVA 0x20a10a0
+Q8 GreatPeoplePoints::GetPointsEarnedThisTurn(Int type) const {
+    return earned.at(type);
+}
+
+// Linux XP2 RVA 0x2b125d0
+Q8 GreatPeoplePoints::GetBonusPointsPerTurn(Int type) const {
+    return valid(bonus, type) ? bonus[type] : 0;
+}
+
+// Linux XP2 RVA 0x2b12620
+void GreatPeoplePoints::SetBonusPointsPerTurn(Int type, Q8 amount) {
+    if (valid(bonus, type)) bonus[type] = (amount >> 8) < 0 ? 0 : amount;
+}
+
+// Linux XP2 RVA 0x2b12680
+void GreatPeoplePoints::ChangeBonusPointsPerTurn(Int type, Q8 delta) {
+    if (valid(bonus, type)) SetBonusPointsPerTurn(type, add(bonus[type], delta));
+}
+
+// Linux XP2 RVA 0x2b126f0
+Int GreatPeoplePoints::GetBonusPointsPerTurnPercent(Int type) const {
+    return valid(bonus, type) ? add(bonus_percent[type], player->government_percent) : 0;
+}
+
+// Linux XP2 RVA 0x2b12750
+void GreatPeoplePoints::ChangeBonusPointsPerTurnPercent(Int type, Int delta) {
+    if (valid(bonus, type)) bonus_percent[type] = std::max(0, add(bonus_percent[type], delta));
+}
+
+Q8 GreatPeoplePoints::apply_bonuses(Int type, Q8 total) const {
+    total = add(total, whole(GetBonusPointsPerTurn(type) >> 8));
+    const auto percent = GetBonusPointsPerTurnPercent(type);
+    if (percent > 0) total = add(total, multiply(total, whole(percent) / 100));
+    return total;
+}
+
+// Linux XP2 RVA 0x2b11cb0
+Q8 GreatPeoplePoints::CalculatePointsPerTurn(Int type) {
+    if (!CanEarnPoints() || IsGreatPersonClassNoPoints(type)) return 0;
+    Q8 total = 0;
+    for (const auto& city : player->cities) {
+        const auto amount = city_points(game, city, type);
+        total = add(total, amount);
+        if (city.pseudo_yields) city.pseudo_yields->at(game.classes.at(type).pseudo_yield) = amount;
+    }
+    for (const auto& city : player->cities)
+        total = add(total, city.GetCityHappinessGreatPersonModifier(city.happiness, type));
+    return apply_bonuses(type, total);
+}
+
+// Linux XP2 RVA 0x2b12a50
+Q8 GreatPeoplePoints::GetCachedPointsPerTurn(Int type) const {
+    if (!CanEarnPoints()) return 0;
+    Q8 total = 0;
+    for (const auto& city : player->cities) {
+        if (city.pseudo_yields)
+            total = add(total, city.pseudo_yields->at(game.classes.at(type).pseudo_yield));
+        total = add(total, city.GetCityHappinessGreatPersonModifier(city.happiness, type));
+    }
+    return apply_bonuses(type, total);
+}
+
+// Linux XP2 RVA 0x2b11b20
+void GreatPeoplePoints::DoTurn() {
+    if (!CanEarnPoints()) return;
+    for (Int type = 0; valid(game.classes, type); ++type) {
+        const auto points = CalculatePointsPerTurn(type);
+        earned.at(type) = points;
+        if (points != 0) ChangePointsTotal(type, points);
+    }
+}
+
+// Linux XP2 RVA 0x2b12c20
+Q8 GreatPeoplePoints::GetFaithFromUnusedGreatPeoplePoints() const {
+    Q8 total = 0;
+    for (Int type = 0; valid(game.classes, type); ++type)
+        if (!game.CanEverEarnClass(*this, type, false))
+            total = add(total, GetPointsEarnedThisTurn(type));
+    return total > 0 ? multiply(fixed(game.faith_per_unused_point), total) : 0;
+}
+
+// Linux XP2 RVA 0x2b12e50
+Q8 GreatPeoplePoints::GetYieldModifierPerEarnedGreatPerson(Int yield) const {
+    return valid(yield_modifiers, yield) ? yield_modifiers[yield] : 0;
+}
+
+// Linux XP2 RVA 0x2b12ea0
+void GreatPeoplePoints::SetYieldModifierPerEarnedGreatPerson(Int yield, Q8 amount) {
+    if (valid(yield_modifiers, yield)) yield_modifiers[yield] = amount;
+}
+
+// Linux XP2 RVA 0x24220a0
+void GreatPeoplePoints::ChangeYieldModifierPerEarnedGreatPerson(Int yield, Q8 delta) {
+    SetYieldModifierPerEarnedGreatPerson(yield, add(GetYieldModifierPerEarnedGreatPerson(yield), delta));
+}
+
+// Linux XP2 RVA 0x2b12d50
+Q8 GreatPeoplePoints::GetYieldModifierFromEarnedGreatPeople(Int yield) const {
+    Q8 total = 0;
+    if (game.has_game) {
+        const auto per_person = GetYieldModifierPerEarnedGreatPerson(yield);
+        if (per_person > 0)
+            total = multiply(per_person, whole(game.past.CountPeopleReceivedByPlayer(none, player->id)));
+    }
+    return std::min(total, whole(game.yield_modifier_cap));
+}
+
+// Linux XP2 RVA 0x26adcb0
+Int GreatPeople::GetLastEra() const {
+    Int last = none, highest = std::numeric_limits<Int>::min();
+    for (Int id = 0; valid(eras, id); ++id) {
+        if (eras[id].chronology > highest) {
+            highest = eras[id].chronology;
+            last = id;
+        }
+    }
+    return last;
+}
+
+// Linux XP2 RVA 0x26add40
+Int GreatPeople::GetNextEra(Int era) const {
+    if (!valid(eras, era)) return era;
+    Int next = era, lowest = maximum;
+    for (Int id = 0; valid(eras, id); ++id) {
+        if (eras[id].chronology > eras[era].chronology && eras[id].chronology < lowest) {
+            lowest = eras[id].chronology;
+            next = id;
+        }
+    }
+    return next;
+}
+
+// Linux XP2 RVA 0x2be38b0
+Int GreatPeople::AdjustForGameSpeed(Int cost) const {
+    return economic.AdjustForGameSpeed(whole(cost)) >> 8;
+}
+
+// Linux XP2 RVA 0x29d2bb0
+Int GreatPeople::CalculatePersonCost(Int, Int era) const {
+    Int cost = valid(eras, era) ? eras[era].base_cost : maximum;
+    if (has_game && valid(eras, start_era) && current_era != era && current_era != start_era &&
+        current_era != none && GetMaxEra(eras, era, current_era) == era) {
+        std::uint32_t steps = 0;
+        auto cursor = current_era;
+        while (cursor != GetLastEra() && steps <= eras.size()) {
+            ++steps;
+            cursor = GetNextEra(cursor);
+            if (cursor == era) break;
+        }
+        // Each step uses the same rate based on the full era distance.
+        const auto percent = 30u * steps;
+        while (steps) {
+            cost = add(cost, Int((percent * std::uint32_t(cost)) / 100u));
+            --steps;
+        }
+    }
+    cost = AdjustForGameSpeed(cost);
+    if (purchase_divisor <= 0) throw std::invalid_argument("invalid purchase divisor");
+    return cost - cost % purchase_divisor;
+}
+
+// Linux XP2 RVA 0x29d2d30
+Int GreatPeople::CalculateNewPersonEra() const {
+    return has_game ? current_era : none;
+}
+
+// Linux XP2 RVA 0x29d2500
+bool GreatPeople::IsPersonAnywhereInTimeline(Int person) const {
+    return std::ranges::find(past.timeline, person, &Entry::individual) != past.timeline.end()
+        || GetAvailablePerson(person);
+}
+
+// Linux XP2 RVA 0x29d2580
+bool GreatPeople::IsPersonClaimedAnywhereInTimeline(Int person, Int player) const {
+    const auto matches = [&](const Entry& row) {
+        return row.individual == person && row.player == player;
+    };
+    return std::ranges::any_of(past.timeline, matches) || std::ranges::any_of(present, matches);
+}
+
+// Linux XP2 RVA 0x29d2620
+Int GreatPeople::CountPeopleAnywhereInTimeline(Int type) const {
+    const auto matches = [&](const Entry& row) {
+        return row.IsValid() && (type == none || row.person_class == type);
+    };
+    return Int(std::ranges::count_if(past.timeline, matches) + std::ranges::count_if(present, matches));
+}
+
+// Linux XP2 RVA 0x29d26f0
+Int GreatPeople::GetMaximumPeopleAllowedInTimeline(Int type, bool ignore_map) const {
+    Int limit = maximum;
+    if (!ignore_map) {
+        if (!has_map_definition) return 0;
+        for (const auto& row : map_limits)
+            if (row.max_world_instances && row.person_class != none && row.person_class == type)
+                limit = std::min(limit, *row.max_world_instances);
+    }
+    if (!has_game || !valid(classes, type) || !classes[type].has_unit) return 0;
+    if (!classes[type].found_religion) return limit;
+    Int first = 0, other = 0;
+    for (auto belief : belief_classes) {
+        if (belief == 1) ++first;
+        else if (belief != none) ++other;
+    }
+    return std::min({limit, first, other});
+}
+
+// Linux XP2 RVA 0x29d28d0
+void GreatPeople::FindNewPeopleCandidates(Int type, Int era, bool ignore_map, Int player,
+                                           std::vector<Int>& candidates) const {
+    candidates.clear();
+    if (type == none || era == none ||
+        CountPeopleAnywhereInTimeline(type) >= GetMaximumPeopleAllowedInTimeline(type, ignore_map)) return;
+    for (Int person = 0; valid(individuals, person); ++person) {
+        const auto& row = individuals[person];
+        if (row.person_class != type || row.era != era) continue;
+        if (classes[type].generate_duplicates) {
+            if (player == none || IsPersonClaimedAnywhereInTimeline(person, player)) continue;
+        } else if (IsPersonAnywhereInTimeline(person)) continue;
+        candidates.push_back(person);
+    }
+}
+
+// Linux XP2 RVA 0x29d4220
+Int ChooseAtRandom(std::span<const Int> candidates, Random& gameplay) {
+    if (candidates.empty()) throw std::invalid_argument("empty Great Person candidate list");
+    return candidates[gameplay.Get(std::uint16_t(candidates.size()))];
+}
+
+// Linux XP2 RVA 0x29d2a30
+Entry GreatPeople::RollNewPerson(Int type, Int era, bool ignore_map, Int player) {
+    std::vector<Int> candidates;
+    Int last = none;
+    while (era != last && era != none && candidates.empty()) {
+        FindNewPeopleCandidates(type, era, ignore_map, player, candidates);
+        last = era;
+        era = GetNextEra(era);
+    }
+    if (candidates.empty()) return {};
+    if (!gameplay) throw std::logic_error("missing Great People gameplay RNG");
+    const auto person = ChooseAtRandom(candidates, *gameplay);
+    const auto actual = GetClassOfIndividual(person);
+    if (actual == none) return {};
+    const auto selected_era = individuals[person].era;
+    return {actual, none, person, selected_era, CalculatePersonCost(actual, selected_era)};
+}
+
+// Linux XP2 RVA 0x29cf4e0
+void GreatPeople::InitializeTimeline(bool already_initialized) {
+    if (already_initialized || !valid(eras, start_era)) return;
+    for (Int type = 0; valid(classes, type); ++type) {
+        if (!classes[type].available_in_timeline) continue;
+        const auto person = RollNewPerson(type, start_era, false, none);
+        if (person.IsValid()) present.at(type) = person;
+    }
+    if (report_timeline) report_timeline();
+}
+
+// Linux XP2 RVA 0x29d00f0
+bool GreatPeople::RemoveAndReplacePerson(Entry& entry) {
+    if (!entry.IsValid()) return false;
+    const auto old = entry;
+    past.timeline.push_back(old);
+    auto& slot = present.at(old.person_class);
+    slot = Entry{old.person_class};
+    const auto era = GetMaxEra(eras, CalculateNewPersonEra(), old.era);
+    const auto replacement = RollNewPerson(old.person_class, era, false, none);
+    if (replacement.IsValid()) slot = replacement;
+    // The native code discards remove_if's new end. The compacted tail
+    // remains part of the rejection vector.
+    auto out = rejections.begin();
+    for (const auto& rejection : rejections)
+        if (rejection.individual != old.individual) *out++ = rejection;
+    return true;
+}
+
+// Linux XP2 RVA 0x29ceba0
+const Entry* GreatPeople::GetAvailablePersonForClass(Int type) const {
+    return valid(present, type) ? &present[type] : nullptr;
+}
+
+// Linux XP2 RVA 0x29d0530
+Entry* GreatPeople::EditAvailablePersonForClass(Int type) {
+    return valid(present, type) ? &present[type] : nullptr;
+}
+
+// Linux XP2 RVA 0x29ced60
+const Entry* GreatPeople::GetAvailablePerson(Int person) const {
+    for (const auto& row : present) if (row.individual == person) return &row;
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x29cf9a0
+Entry* GreatPeople::EditAvailablePerson(Int person) {
+    for (auto& row : present) if (row.individual == person) return &row;
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x29ceb80
+bool GreatPeople::IsClassAvailable(Int type) const {
+    const auto* row = GetAvailablePersonForClass(type);
+    return row && row->IsValid();
+}
+
+// Linux XP2 RVA 0x29cebe0
+Int GreatPeople::GetAvailablePersonByClass(Int type) const {
+    const auto* row = GetAvailablePersonForClass(type);
+    return row && row->IsValid() ? row->individual : none;
+}
+
+// Linux XP2 RVA 0x29cec10
+Int GreatPeople::GetAvailablePersonEraByClass(Int type) const {
+    const auto* row = GetAvailablePersonForClass(type);
+    return row && row->IsValid() ? row->era : none;
+}
+
+// Linux XP2 RVA 0x29cecb0
+Int GreatPeople::GetNumActiveClaims(Int player) const {
+    return Int(std::ranges::count(present, player, &Entry::player));
+}
+
+// Linux XP2 RVA 0x29cf040
+Int GreatPeople::GetClassOfIndividual(Int person) const {
+    return valid(individuals, person) ? individuals[person].person_class : none;
+}
+
+// Linux XP2 RVA 0x29d05c0
+bool GreatPeople::CanEverEarnClass(const GreatPeoplePoints& points, Int type, bool spawn) const {
+    if (!IsClassAvailable(type) || !valid(classes, type)) return false;
+    bool eligible = points.CanEarnPoints();
+    const auto* player = points.GetPlayer();
+    if (!player) return false;
+    const auto& rule = classes[type];
+    if (player->leader_traits && player->civilization_traits) {
+        for (auto trait : rule.exclusions) {
+            if (trait == none) continue;
+            if (std::ranges::find(*player->civilization_traits, trait) != player->civilization_traits->end()
+                || std::ranges::find(*player->leader_traits, trait) != player->leader_traits->end())
+                eligible = false;
+        }
+    }
+    if (rule.max_player_instances &&
+        past.CountPeopleReceivedByPlayer(type, player->id) >= *rule.max_player_instances) eligible = false;
+    if (spawn && (!player->has_spawn_location || !player->has_spawn_location(type))) eligible = false;
+    return eligible;
+}
+
+// Linux XP2 RVA 0x29cee80
+bool GreatPeople::CanEverEarnIndividual(const GreatPeoplePoints& points, Int person) const {
+    const auto* row = GetAvailablePerson(person);
+    if (!row || !row->IsValid()) return false;
+    const auto type = GetClassOfIndividual(person);
+    if (type == none || !CanEverEarnClass(points, type, true)) return false;
+    const auto id = points.GetPlayer()->id;
+    if (row->player != none && row->player != id) return false;
+    for (const auto& rejection : rejections)
+        if (rejection.player == id && rejection.individual == person) return false;
+    return true;
+}
+
+// Linux XP2 RVA 0x29cee30
+Int GreatPeople::GetRecruitCost(const GreatPeoplePoints& points, Int person) const {
+    if (!CanEverEarnIndividual(points, person)) return maximum;
+    const auto* row = GetAvailablePerson(person);
+    return row && row->IsValid() ? row->cost : maximum;
+}
+
+// Linux XP2 RVA 0x29cf080
+Int GreatPeople::GetRejectCost(const GreatPeoplePoints& points, Int person) const {
+    if (!CanEverEarnIndividual(points, person)) return maximum;
+    const auto* row = GetAvailablePerson(person);
+    return row && row->IsValid() ? row->cost / 5 : maximum;
+}
+
+// Linux XP2 RVA 0x29cedb0
+bool GreatPeople::CanRecruitPerson(const GreatPeoplePoints& points, Int person) const {
+    if (!CanEverEarnIndividual(points, person)) return false;
+    const auto balance = points.GetPointsTotal(GetClassOfIndividual(person)) >> 8;
+    return balance >= GetRecruitCost(points, person);
+}
+
+// Linux XP2 RVA 0x29ced00
+bool GreatPeople::CanClaimPerson(const GreatPeoplePoints& points, Int person) const {
+    const auto* row = GetAvailablePerson(person);
+    return row && row->IsValid() && CanRecruitPerson(points, person) && row->player == none;
+}
+
+// Linux XP2 RVA 0x29cf0e0
+bool GreatPeople::CanRejectPerson(const GreatPeoplePoints& points, Int person) const {
+    const auto* row = GetAvailablePerson(person);
+    if (!row || !row->IsValid() || row->player != points.GetPlayer()->id) return false;
+    const auto balance = points.GetPointsTotal(GetClassOfIndividual(person)) >> 8;
+    return balance >= GetRejectCost(points, person) && GetRecruitCost(points, person) > 0;
+}
+
+// Linux XP2 RVA 0x29d2e60
+void GreatPeople::OnGreatPersonPointsChanged(GreatPeoplePoints* points, Int type, Q8, Q8) {
+    if (!points || !points->CanEarnPoints()) return;
+    auto* row = EditAvailablePersonForClass(type);
+    if (!row || !row->IsValid()) return;
+    const auto* winner = best_claimant(*this, type, row->individual);
+    if (winner && winner->GetPlayer()->id == points->GetPlayer()->id)
+        ClaimPerson(*points, row->individual);
+}
+
+// Linux XP2 RVA 0x29cf8f0
+void GreatPeople::ClaimPerson(GreatPeoplePoints& points, Int person) {
+    if (!CanClaimPerson(points, person)) return;
+    auto* row = EditAvailablePerson(person);
+    if (!row || !row->IsValid()) return;
+    row->player = points.GetPlayer()->id;
+    if (notify_claim) notify_claim(row->player);
+    if (!points.GetPlayer()->human) RecruitPerson(points, person);
+    if (report_timeline) report_timeline();
+}
+
+// Linux XP2 RVA 0x29cf9f0
+void GreatPeople::RecruitPerson(GreatPeoplePoints& points, Int person) {
+    if (person == none || !CanRecruitPerson(points, person)) return;
+    const auto type = GetClassOfIndividual(person);
+    auto* row = EditAvailablePerson(person);
+    if (!row || !row->IsValid()) return;
+    const auto cost = GetRecruitCost(points, person);
+    if (!grant_person) throw std::logic_error("missing Great Person grant");
+    if (!grant_person(*row, points.GetPlayer()->id)) return;
+    Q8 delta = whole(Int(-Wide{cost}));
+    const auto refund = points.GetPointsRefundPercent();
+    if (refund > 0) delta = add(delta, fixed(float(product(refund, cost)) / 100.0f));
+    points.ChangePointsTotal(type, delta);
+}
+
+// Linux XP2 RVA 0x29cfe60
+void GreatPeople::RejectPerson(GreatPeoplePoints& points, Int person) {
+    if (!CanRejectPerson(points, person)) return;
+    const auto type = GetClassOfIndividual(person);
+    auto* row = EditAvailablePerson(person);
+    if (!row || !row->IsValid()) return;
+    const auto cost = GetRejectCost(points, person);
+    row->player = none;
+    rejections.push_back({person, points.GetPlayer()->id});
+    points.ChangePointsTotal(type, whole(-cost));
+    row->cost = std::max(0, Int(Wide{row->cost} - cost));
+    if (auto* winner = best_claimant(*this, type, person)) {
+        ClaimPerson(*winner, person);
+    } else if (std::ranges::none_of(alive, [&](auto* p) {
+                   return p && CanEverEarnIndividual(*p, person);
+               })) {
+        row->player = none;
+        if (has_game) row->turn = turn;
+        RemoveAndReplacePerson(*row);
+    }
+    if (report_timeline) report_timeline();
+}
+
+// Linux XP2 RVA 0x29cf880
+void GreatPeople::CheckLapsedClaims() {
+    for (auto& entry : present) {
+        if (!entry.IsValid() || entry.player == none) continue;
+        for (auto* points : alive) {
+            if (points && points->GetPlayer()->id == entry.player) {
+                RecruitPerson(*points, entry.individual);
+                break;
+            }
+        }
+    }
+}
+
+} // namespace c6::great_people

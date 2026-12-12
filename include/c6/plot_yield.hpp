@@ -6,6 +6,7 @@
 #include <array>
 #include <cstdint>
 #include <functional>
+#include <limits>
 #include <map>
 #include <optional>
 #include <span>
@@ -221,7 +222,12 @@ struct CityState {
 };
 
 struct TimelineEntry {
-    Index person_class, player;
+    Index person_class = -1, player = -1;
+    Index individual = -1, era = -1;
+    Index cost = std::numeric_limits<Index>::max();
+    Index turn = -1;
+
+    [[nodiscard]] bool IsValid() const;
 };
 
 struct GreatPeople {
