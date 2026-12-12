@@ -11,6 +11,8 @@
 #include "c6/congress.hpp"
 #include "c6/emergency.hpp"
 #include "c6/climate.hpp"
+#include "c6/monopolies.hpp"
+#include "c6/plot_yield.hpp"
 #include "c6/fallout.hpp"
 #include "c6/relations.hpp"
 #include "c6/fortify.hpp"
@@ -365,18 +367,58 @@ void test_world_great_people() {
           "one timeline draw, per-turn guarantees and managed claim checks");
 }
 
+void test_live_map_turn() {
+    using namespace c6;
+    World w;
+    Map map{5, 4, true, false};
+    plot_yield::Definitions definitions;
+    plot_yield::Rules rules{map, definitions};
+    map_turn::FeatureManager features{rules};
+    map_turn::RiverManager rivers{rules};
+    plot_yield::River river{7, {3}, {{7, 1, 2, true}}};
+    rivers.rivers = {&river};
+    w.manager.random_events.volcanoes.normal = {{2, 6, 5, {1}, {{6, 2, 1}}}};
+    w.components = 3;
+    w.manager.rivers = {0, &rivers};
+    w.manager.features = {2, &features};
+    auto& trace = w.f.trace;
+    features.reports.revealed_state = [](int, int) { return 2; };
+    features.reports.send = [&](const map_turn::Report& report) {
+        check(!report.active, "expiry reports clear activity");
+        trace.emplace_back(report.type == map_turn::Report::Type::eruption ? "eruption" : "flood");
+    };
+    rivers.reports = features.reports;
+    monopolies::Manager economy;
+    economy.capability = [&](unsigned key) {
+        check(key == 0x10c40410 && trace.back() == "emergency", "economic capability and order");
+        trace.emplace_back("monopolies");
+        return false;
+    };
+    w.manager.economy = &economy;
+    w.manager.DoBeginTurn(8);
+    check(trace == std::vector<std::string>{"flood", "map 1", "eruption", "eruption",
+              "climate", "timeline", "guarantees", "claims", "fallout", "reactors",
+              "relations", "eras", "emergency", "monopolies", "heroes"} &&
+          features.susceptible == std::vector<int>{1} && rivers.GetNumFloods() == 1,
+          "bound map slots, retained flood and rebuilt eruption cache");
+    trace.clear();
+    w.manager.MapDoTurn(9);
+    check(trace == std::vector<std::string>{"map 1"} && !w.manager.gameplay.calls,
+          "expiry does not repeat or consume gameplay draws");
+}
+
 void test_world_dispatch() {
     World w;
     auto& m = w.manager;
     auto& trace = w.f.trace;
     m.temp_routes = {4, 5};
     m.BaseDoBeginTurn();
-    m.MapDoTurn();
+    m.MapDoTurn(1);
     check(trace.empty() && m.temp_routes.size() == 2 && !m.timeline_initialized,
           "base begin and empty map are inert");
     w.components = 1;
     w.resize_map = true;
-    m.MapDoTurn();
+    m.MapDoTurn(1);
     check(trace == std::vector<std::string>{"map 0", "map 1"}, "world map count was cached");
 
     trace.clear();
@@ -2905,6 +2947,7 @@ int main(int argc, char** argv) {
         }
         check(argc == 1, "expected no arguments or --trace");
         test_world_great_people();
+        test_live_map_turn();
         test_world_dispatch();
         test_pantheon_rotation();
         test_world_quests();

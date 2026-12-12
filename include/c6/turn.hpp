@@ -437,6 +437,7 @@ struct Congress {
 
 namespace great_people { struct GreatPeople; }
 namespace trade { struct Manager; }
+namespace monopolies { struct Manager; }
 
 struct WorldTurnManager {
     Random& gameplay;
@@ -456,7 +457,16 @@ struct WorldTurnManager {
     world::Fallout* fallout = nullptr;
     diplomacy::DiplomaticRelations* relations = nullptr;
 
-    void MapDoTurn();
+    // Slots follow the host's live component collection.
+    template<class T> struct MapSlot {
+        std::uint32_t index = 0;
+        T* manager = nullptr;
+    };
+    MapSlot<map_turn::FeatureManager> features{};
+    MapSlot<map_turn::RiverManager> rivers{};
+    monopolies::Manager* economy = nullptr;
+
+    void MapDoTurn(std::int32_t turn);
     std::uint32_t ClearTempRoutes();
     void TradeDoTurn();
     void GreatPeopleDoTurn();

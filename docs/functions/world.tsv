@@ -5,7 +5,7 @@ rva	implementation	test	status	limits
 0x20deaa0	c6::world::PlayerReligion::GetFaithBalance	tests/turn.cpp test_pantheon_rotation	implemented	Signed Q8 raw balance
 0x263ce80	c6::world::EventChoices::ChooseByWeight	tests/turn.cpp test_event_choice	implemented	Gameplay RNG delegate and 16-bit bound
 0x263ef30	c6::world::EventChoices::GetTotalWeight	tests/turn.cpp test_event_choice	implemented	Signed 32-bit weight sum with wrap
-0x26472b0	c6::WorldTurnManager::EconomicDoTurn	tests/turn.cpp test_world_dispatch	implemented	Recalculation supplied
+0x26472b0	c6::WorldTurnManager::EconomicDoTurn	tests/turn.cpp test_world_dispatch, test_live_map_turn	implemented	Bound resource monopolies or external recalculation
 0x2661e40	c6::WorldTurnManager::BaseDoBeginTurn	tests/turn.cpp test_world_dispatch	implemented	Empty base implementation
 0x26a7710	c6::world::Quests::DoTurn	tests/turn.cpp test_world_quests	implemented	Calls finished quest cleanup
 0x26a7720	c6::world::Quests::CleanupFinishedQuests	tests/turn.cpp test_world_quests	implemented	Archives state 2 and discards state 3
@@ -19,7 +19,7 @@ rva	implementation	test	status	limits
 0x2a0f990	c6::world::EventChoices::ChooseEvent	tests/turn.cpp test_event_choice	implemented	Provider must supply valid indices, no native archive tracking
 0x2a11f30	c6::world::RandomEvents::GetExpectedGameTurns	tests/turn.cpp test_random_events	implemented	Speed increments supplied, empty for absent configuration or definition
 0x2a160c0	c6::world::Religion::DoTurn	tests/turn.cpp test_pantheon_rotation	implemented	Requires ordered living majors and religion state including previous winner
-0x2a480e0	c6::WorldTurnManager::MapDoTurn	tests/turn.cpp test_world_dispatch	implemented	Live map count and component virtual calls supplied
+0x2a480e0	c6::WorldTurnManager::MapDoTurn	tests/turn.cpp test_world_dispatch, test_live_map_turn	implemented	Supplied count and order, optional river and feature bindings
 0x2a54f90	c6::world::TurnSegments::IsTurnSegmentDisabled	tests/turn.cpp test_congress	implemented	Resolved segment indices
 0x2a55380	c6::world::TurnSegments::SetTurnSegmentDisabled	tests/turn.cpp test_congress	implemented	Resolved segment indices, index zero is read-only
 0x2b5abe0	c6::Processor::EndPlayerPhase	tests/turn.cpp test_phase_reports	implemented	Current phase report recipient supplied.

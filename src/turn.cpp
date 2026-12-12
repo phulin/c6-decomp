@@ -11,6 +11,7 @@
 #include "c6/congress.hpp"
 #include "c6/emergency.hpp"
 #include "c6/climate.hpp"
+#include "c6/monopolies.hpp"
 #include "c6/fallout.hpp"
 #include "c6/relations.hpp"
 #include "c6/score.hpp"
@@ -1038,9 +1039,14 @@ void Congress::DoTurn(Effects& effects) {
 } // namespace world
 
 // Linux XP2 RVA 0x2a480e0
-void WorldTurnManager::MapDoTurn() {
+void WorldTurnManager::MapDoTurn(std::int32_t turn) {
     for (std::uint32_t i = 0; i < effects.MapComponentCount(); ++i) {
-        effects.MapComponentTurn(i);
+        if (features.manager && i == features.index)
+            features.manager->DoTurn(turn, random_events.volcanoes);
+        else if (rivers.manager && i == rivers.index)
+            rivers.manager->DoTurn(turn);
+        else
+            effects.MapComponentTurn(i);
     }
 }
 
@@ -1091,7 +1097,8 @@ void WorldTurnManager::FalloutDoTurn() {
 
 // Linux XP2 RVA 0x26472b0
 void WorldTurnManager::EconomicDoTurn() {
-    effects.Run(world::Step::recalculate_values);
+    if (economy) economy->RecalculateValues();
+    else effects.Run(world::Step::recalculate_values);
 }
 
 // Linux XP2 RVA 0x2661e40
@@ -1101,7 +1108,7 @@ void WorldTurnManager::BaseDoBeginTurn() noexcept {}
 void WorldTurnManager::DoBeginTurn(std::int32_t turn) {
     using enum world::Step;
     if (quest_manager) quest_manager->turn = turn;
-    MapDoTurn();
+    MapDoTurn(turn);
     if (climate_manager) {
         climate_manager->DoTurn(turn, effects.AliveMajors(), random_events.GetRealism());
     } else effects.Run(climate);
