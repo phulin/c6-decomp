@@ -1,5 +1,6 @@
 #include "c6/congress.hpp"
 
+#include "c6/emergency.hpp"
 #include "c6/turn.hpp"
 
 #include <algorithm>
@@ -354,8 +355,7 @@ bool Discussion::SetPlayerVotes(Int player, Int amount) {
 const Emergency* Manager::DiscussionToEmergency(const Discussion& d) const {
     const auto* def = find_definition(discussion_definitions, d.type);
     if (!def || def->emergency == -1) return nullptr;
-    const auto it = emergencies.find({d.target, def->emergency});
-    return it == emergencies.end() ? nullptr : &it->second;
+    return emergencies.GetEmergency(d.target, def->emergency);
 }
 
 // Linux XP2 RVA 0x2c4a900
@@ -492,8 +492,8 @@ void Manager::FindDiscussionInjections(Random& gameplay) {
     Discussion d;
     for (const auto& def : discussion_definitions) {
         if (def.emergency == -1) continue;
-        auto it = emergencies.find({-1, def.emergency});
-        if (it != emergencies.end() && it->second.target == -1 && it->second.end == -1)
+        const auto* e = emergencies.GetEmergency(-1, def.emergency);
+        if (e && e->target == -1 && e->end == -1)
             d.choices.push_back(static_cast<Int>(def.hash));
     }
     if (!d.choices.empty()) {
@@ -580,8 +580,9 @@ void Manager::OnNewPhaseStarted(Int previous, Random& gameplay) {
         }
         for (const auto& d : discussions) {
             const auto* e = DiscussionToEmergency(d);
-            if (e && e->end == -1 && !e->expired && prepare_emergency)
-                prepare_emergency(e->target, e->type);
+            if (!e || e->end != -1 || e->expired) continue;
+            if (emergency_manager) emergency_manager->PrepareEmergencyForCongress(e->target, e->type);
+            else if (prepare_emergency) prepare_emergency(e->target, e->type);
         }
         StoreFavorEnteringCongress();
         emit(*this, Signal::special_ready);
@@ -612,10 +613,12 @@ void Manager::ApplyDiscussion(Discussion& d) {
     }
     d.passed = total > 0 && member_support != 0;
     if (!found) return;
-    auto& e = emergencies.at({found->target, found->type});
+    auto& e = *emergencies.EditEmergency(found->target, found->type);
     if (d.passed) {
         for (Int i = 0; i < 64; ++i) {
-            if (d.votes[i] <= 0 && reject_emergency) reject_emergency(i, d.target, e.type);
+            if (d.votes[i] > 0) continue;
+            if (emergency_manager) emergency_manager->RejectEmergency(i, d.target, e.type);
+            else if (reject_emergency) reject_emergency(i, d.target, e.type);
         }
         if (e.adjusted_duration) {
             e.start = current_turn;

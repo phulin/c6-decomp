@@ -1,0 +1,62 @@
+rva	implementation	test	status	limits
+0x206dd10	c6::congress::Emergency::GetData	tests/emergency.cpp test_instance	implemented	Returned span represents the typed iterator range
+0x2430320	c6::congress::Emergency::GetPlayerScore	tests/emergency.cpp test_scores	implemented	64 score slots
+0x292c470	c6::emergency::Manager::DoTurn	tests/emergency.cpp test_turn	implemented	Initialized definitions, ordered emergency records, supplied player and city state, external subscribers
+0x292d0d0	c6::emergency::Manager::ConfirmEmergency	tests/emergency.cpp test_confirm_fill	implemented	Supplied city and capital lookups, initialized trigger hashes
+0x292d280	c6::emergency::Manager::ApplyEmergency	tests/emergency.cpp test_effects	implemented	Bound stats and player state, external modifier, diplomacy and reporting effects
+0x292db40	c6::emergency::Manager::RemoveEmergency	tests/emergency.cpp test_effects	implemented	Bound stats and player state, external modifier, diplomacy and reporting effects
+0x292e7d0	c6::congress::Emergency::GetNumMembers	tests/emergency.cpp test_instance	implemented	-
+0x292e7e0	c6::congress::Emergency::IsGoalCompleted	tests/emergency.cpp test_instance	implemented	-
+0x292e830	c6::congress::EmergencyStore::EditEmergency	tests/emergency.cpp test_start	implemented	Shared ordered store
+0x292e950	c6::congress::EmergencyStore::EditEmergency	tests/emergency.cpp test_history	implemented	Shared ordered store
+0x292ea00	c6::congress::EmergencyStore::EditEmergency	tests/emergency.cpp test_history	implemented	Shared ordered store
+0x292ea20	c6::congress::EmergencyStore::GetEmergency	tests/emergency.cpp test_start	implemented	Shared ordered store
+0x292eb20	c6::congress::EmergencyStore::GetEmergency	tests/emergency.cpp test_history	implemented	Shared ordered store
+0x292ebc0	c6::congress::EmergencyStore::GetEmergency	tests/emergency.cpp test_history	implemented	Shared ordered store
+0x292ebe0	c6::congress::EmergencyStore::GetPlayersEmergencies	tests/emergency.cpp test_history	implemented	Shared ordered store
+0x292eca0	c6::congress::Emergency::ContainsPlayerID	tests/emergency.cpp test_instance	implemented	-
+0x292ecf0	c6::congress::EmergencyStore::GetPlayersEmergencies	tests/emergency.cpp test_history	implemented	Shared ordered store
+0x292edf0	c6::congress::EmergencyStore::GetPlayersCompletedEmergencies	tests/emergency.cpp test_history	implemented	Shared ordered store
+0x292eee0	c6::congress::EmergencyStore::EditPlayersEmergencies	tests/emergency.cpp test_history	implemented	Shared ordered store
+0x292efa0	c6::congress::EmergencyStore::GetCurrentEmergencies	tests/emergency.cpp test_history	implemented	Shared ordered store
+0x292f080	c6::congress::EmergencyStore::GetPendingEmergencies	tests/emergency.cpp test_history	implemented	Shared ordered store
+0x292f240	c6::congress::Emergency::HasPlayerExamined	tests/emergency.cpp test_instance	implemented	Initialized attention vector for participants
+0x292f2c0	c6::emergency::Manager::FillEmergency	tests/emergency.cpp test_confirm_fill	implemented	Supplied city and capital lookups, initialized trigger hashes
+0x292f5c0	c6::emergency::Manager::StartEmergency	tests/emergency.cpp test_start	implemented	Supplied player and requirement queries
+0x292fcb0	c6::emergency::Manager::ApplyBuffs	tests/emergency.cpp test_effects	implemented	Modifier ownership and execution supplied
+0x292fe20	c6::emergency::Manager::ApplyPeace	tests/emergency.cpp test_relations	implemented	Diplomacy or visibility commands via synchronous callbacks
+0x292fed0	c6::emergency::Manager::ApplyWar	tests/emergency.cpp test_relations	implemented	Diplomacy or visibility commands via synchronous callbacks
+0x2930050	c6::emergency::Manager::ApplyNotDeclaredFriends	tests/emergency.cpp test_relations	implemented	Diplomacy or visibility commands via synchronous callbacks
+0x29300e0	c6::emergency::Manager::ApplyOpenBorders	tests/emergency.cpp test_relations	implemented	Diplomacy or visibility commands via synchronous callbacks
+0x2930190	c6::emergency::Manager::ApplySharedVis	tests/emergency.cpp test_relations	implemented	Diplomacy or visibility commands via synchronous callbacks
+0x2930220	c6::emergency::Manager::TargetNeedsToLookAtEmergency	tests/emergency.cpp test_instance	implemented	-
+0x2930290	c6::emergency::Manager::RemoveBuffs	tests/emergency.cpp test_effects	implemented	Modifier ownership and execution supplied
+0x2930480	c6::emergency::Manager::ApplyRewards	tests/emergency.cpp test_effects	implemented	Modifier ownership and execution supplied
+0x2930760	c6::emergency::Manager::RemoveOpenBorders	tests/emergency.cpp test_relations	implemented	Diplomacy or visibility commands via synchronous callbacks
+0x2930810	c6::emergency::Manager::RemoveSharedVis	tests/emergency.cpp test_relations	implemented	Diplomacy or visibility commands via synchronous callbacks
+0x29308a0	c6::emergency::Manager::MembersNeedToLookAtEmergency	tests/emergency.cpp test_instance	implemented	-
+0x2930920	c6::emergency::Manager::RejectEmergency	tests/emergency.cpp test_start	implemented	Signal dispatch via callback
+0x29309e0	c6::emergency::Manager::PlayerGlancedAtEmergency	tests/emergency.cpp test_instance	implemented	-
+0x2930a10	c6::congress::Emergency::IsPlayerInFirstPlace	tests/emergency.cpp test_scores	implemented	Valid player slots, up to 64 members
+0x2930ad0	c6::congress::Emergency::IsPlayerInTopScoreBracket	tests/emergency.cpp test_scores	implemented	Valid player slots, up to 64 members
+0x2930c30	c6::congress::Emergency::IsPlayerInBottomScoreBracket	tests/emergency.cpp test_scores	implemented	Valid player slots, up to 64 members
+0x2930da0	c6::congress::Emergency::SetPlayerExamined	tests/emergency.cpp test_instance	implemented	-
+0x2930e40	c6::emergency::Manager::ApplyFunctionToMatchingEmergencies	tests/emergency.cpp test_religious	implemented	Supplied callback
+0x2931930	c6::emergency::Manager::CheckNewReligiousGoal	tests/emergency.cpp test_religious	implemented	Supplied event and founded religion query
+0x2931b70	c6::emergency::Manager::OnPlayerTurnStarted	tests/emergency.cpp test_effects	implemented	Reporting via callback
+0x2931cb0	c6::emergency::Manager::OnPlayerDestroyed	tests/emergency.cpp test_history	implemented	Member removal signal via callback
+0x2931de0	c6::emergency::Manager::ChangePlayerScore	tests/emergency.cpp test_scores	implemented	Resolved emergency collection index
+0x2931ee0	c6::emergency::Manager::ChangePlayerScore	tests/emergency.cpp test_scores	implemented	Resolved emergency collection index
+0x29320b0	c6::emergency::Manager::ScoreOnMilitaryInEnemyTerritory	tests/emergency.cpp test_sources	implemented	Supplied ordered unit views and plot ownership query
+0x2932980	c6::congress::Emergency::GetTurnsRemaining	tests/emergency.cpp test_instance	implemented	-
+0x2932c10	c6::emergency::Manager::ScoreOnFavorPerTurn	tests/emergency.cpp test_sources	implemented	Live stats, listener timing supplied
+0x2932ce0	c6::emergency::Manager::ScoreOnCO2PerTurn	tests/emergency.cpp test_sources	implemented	Supplied climate values
+0x2932dd0	c6::emergency::Manager::ScoreOnBadCO2PerTurn	tests/emergency.cpp test_sources	implemented	Supplied climate values
+0x29331f0	c6::emergency::Manager::ScoreFromBuilding	tests/emergency.cpp test_sources	implemented	Resolved base and replacement indices, live city views
+0x29333a0	c6::emergency::Manager::ScoreFromDistrict	tests/emergency.cpp test_sources	implemented	Resolved base and replacement indices, live district views
+0x2933560	c6::emergency::Manager::PrepareEmergencyForCongress	tests/emergency.cpp test_start	implemented	Supplied player and requirement queries
+0x2933580	c6::emergency::Manager::ExpandEmergencyInvitees	tests/emergency.cpp test_start	implemented	Supplied player and requirement queries
+0x2933880	c6::congress::Emergency::GetPlayerTier	tests/emergency.cpp test_scores	implemented	Valid player slots, up to 64 members
+0x29338f0	c6::congress::Emergency::IsActive	tests/emergency.cpp test_instance	implemented	-
+0x2936a50	c6::emergency::Manager::CheckReligiousProgress	tests/emergency.cpp test_religious	implemented	Supplied event and founded religion query
+0x2939020	c6::emergency::EmergencySignal::EmergencySignal	tests/emergency.cpp test_effects	implemented	-

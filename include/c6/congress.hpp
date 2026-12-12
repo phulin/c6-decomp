@@ -6,14 +6,18 @@
 #include <array>
 #include <cstdint>
 #include <functional>
+#include <list>
 #include <map>
 #include <memory>
 #include <optional>
 #include <set>
+#include <span>
 #include <string>
+#include <tuple>
 #include <vector>
 
 namespace c6::world { struct Congress; }
+namespace c6::emergency { struct Manager; }
 
 namespace c6::congress {
 
@@ -145,6 +149,46 @@ struct Emergency {
     std::vector<Int> members{};
     std::optional<Int> adjusted_duration{};
     std::optional<bool> hostile{};
+    bool failed = false;
+    std::vector<bool> examined{}, goals{};
+    Int data_type = -1;
+    std::vector<Hash> data{};
+    Slots scores{};
+
+    [[nodiscard]] std::span<const Hash> GetData(Int kind) const;
+    [[nodiscard]] Hash GetNumMembers() const;
+    [[nodiscard]] bool ContainsPlayerID(Int player) const;
+    [[nodiscard]] bool HasPlayerExamined(Int player) const;
+    void SetPlayerExamined(Int player, bool value);
+    [[nodiscard]] bool IsGoalCompleted() const;
+    [[nodiscard]] bool IsActive() const;
+    [[nodiscard]] Int GetTurnsRemaining(Int turn) const;
+    [[nodiscard]] Int GetPlayerScore(Int player) const;
+    [[nodiscard]] bool IsPlayerInFirstPlace(Int player) const;
+    [[nodiscard]] bool IsPlayerInTopScoreBracket(Int player) const;
+    [[nodiscard]] bool IsPlayerInBottomScoreBracket(Int player) const;
+    [[nodiscard]] Int GetPlayerTier(Int player) const;
+};
+
+// Shared with the emergency manager. Expired entries retain their history
+// when a new emergency starts for the same target and type.
+struct EmergencyStore {
+    std::list<Emergency> entries{}, evaluating{};
+
+    using Key = std::tuple<Int, Int, Int>;
+    [[nodiscard]] const Emergency* GetEmergency(Int target, Int type) const;
+    [[nodiscard]] const Emergency* GetEmergency(Int target, Int type, Int start) const;
+    [[nodiscard]] const Emergency* GetEmergency(Key key) const;
+    Emergency* EditEmergency(Int target, Int type);
+    Emergency* EditEmergency(Int target, Int type, Int start);
+    Emergency* EditEmergency(Key key);
+    void EditPlayersEmergencies(std::vector<Emergency*>& result, Int player);
+    void GetPlayersEmergencies(std::vector<const Emergency*>& result, Int player) const;
+    [[nodiscard]] std::vector<const Emergency*> GetPlayersEmergencies(Int player, Int type) const;
+    [[nodiscard]] std::vector<const Emergency*> GetPlayersCompletedEmergencies(Int player, Int type) const;
+    void GetCurrentEmergencies(std::vector<const Emergency*>& result, Int turn) const;
+    void GetPendingEmergencies(std::vector<const Emergency*>& result, Int turn) const;
+    Emergency& operator[](std::pair<Int, Int> key);
 };
 
 enum class Signal { regular_start, regular_ready, special_start, special_ready, special_event,
@@ -164,7 +208,8 @@ struct Manager {
     std::map<Int, Resolution> history;
     std::vector<DiscussionDefinition> discussion_definitions;
     std::vector<Discussion> discussions;
-    std::map<std::pair<Int, Int>, Emergency> emergencies; // (target, emergency type)
+    EmergencyStore emergencies{};
+    emergency::Manager* emergency_manager = nullptr; // Borrowed while the manager is attached.
 
     // nullopt models a failed processor call. A successful empty result removes every entry.
     std::function<std::optional<std::vector<Hash>>(const std::vector<Hash>&)> validate_resolutions;

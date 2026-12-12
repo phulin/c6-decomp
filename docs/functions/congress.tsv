@@ -15,15 +15,15 @@ rva	implementation	test	status	limits
 0x2c4ab50	c6::congress::Manager::CalculateCO2Favor	tests/congress.cpp test_rates	implemented	Supplied climate totals
 0x2c4abd0	c6::congress::Manager::CalculateOriginalCapitalFavor	tests/congress.cpp test_rates	implemented	Supplied city ownership records
 0x2c4ad00	c6::congress::Manager::StoreFavorEnteringCongress	tests/congress.cpp test_player	implemented	-
-0x2c4b460	c6::congress::Manager::OnNewPhaseStarted	tests/congress.cpp test_regular	partial	Player targets only, supplied validators, signals and emergency preparation
+0x2c4b460	c6::congress::Manager::OnNewPhaseStarted	tests/congress.cpp test_regular	partial	Player targets only, supplied validators and signals, optional emergency manager
 0x2c4c250	c6::congress::Manager::DiscussionToEmergency	tests/congress.cpp test_sessions	implemented	Resolved definitions and emergency instances
 0x2c4c2c0	c6::congress::Manager::FindDiscussionInjections	tests/congress.cpp test_injections	implemented	Resolved discussion and emergency definitions
 0x2c4c480	c6::congress::Manager::FindResolutionOptions	tests/congress.cpp test_resolution	implemented	Delegates target validation
-0x2c4c4d0	c6::congress::Manager::OnPhaseEnded	tests/congress.cpp test_regular	implemented	Supplied modifiers, notifications and emergency calls
+0x2c4c4d0	c6::congress::Manager::OnPhaseEnded	tests/congress.cpp test_regular	implemented	Supplied modifiers and notifications, optional emergency manager
 0x2c4c750	c6::congress::Manager::ApplyResolution	tests/congress.cpp test_winner	implemented	Player target, supplied modifier hook
 0x2c4c9b0	c6::congress::Manager::RefundVotes	tests/congress.cpp test_winner	implemented	Supplied stats hook or basic point increment
 0x2c4cbd0	c6::congress::Manager::GetDiscussionsToApplyThisTurn	tests/congress.cpp test_sessions	implemented	-
-0x2c4cd30	c6::congress::Manager::ApplyDiscussion	tests/congress.cpp test_sessions	implemented	Supplied duration and emergency rejections
+0x2c4cd30	c6::congress::Manager::ApplyDiscussion	tests/congress.cpp test_sessions	implemented	Bound emergency manager or supplied duration and rejections
 0x2c4cf40	c6::congress::Manager::RefundVotes	tests/congress.cpp test_sessions	implemented	-
 0x2c4d010	c6::congress::Manager::SubmitResolutionVotes	tests/congress.cpp test_submission	implemented	Initialized resolution IDs and registered players, excludes logging
 0x2c4d1b0	c6::congress::Manager::SubmitVotes	tests/congress.cpp test_submission	implemented	Discussion policies only, excludes logging
