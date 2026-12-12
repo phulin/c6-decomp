@@ -1,0 +1,162 @@
+#pragma once
+
+#include "c6/civics.hpp"
+
+#include <functional>
+
+namespace c6::policies {
+
+using PolicyId = std::int32_t;
+using SlotType = std::int32_t;
+using GovernmentId = std::int32_t;
+inline constexpr std::int32_t none = -1;
+
+struct Policy {
+    SlotType type = none;
+    civics::CivicId civic = none;
+    research::TechId tech = none;
+    bool explicit_unlock = false;
+    bool requires_government_unlock = false;
+    std::int32_t minimum_era = none;
+    std::int32_t maximum_era = none;
+    bool dark = false;
+    bool golden = false;
+    std::vector<GovernmentId> exclusive_to{};
+};
+
+struct ObsoletePolicy {
+    PolicyId policy;
+    PolicyId replacement = none;
+    std::int32_t required_great_person_class = none;
+};
+
+struct SlotCount {
+    SlotType type;
+    std::int32_t count;
+};
+
+struct Government {
+    std::vector<SlotCount> slots{};
+    civics::CivicId civic = none;
+    PolicyId policy_to_unlock = none;
+    std::int32_t tier = none;
+};
+
+struct Rules {
+    std::vector<Policy> policies;
+    std::vector<Government> governments;
+    std::vector<bool> allows_any;
+    std::vector<ObsoletePolicy> obsolete;
+    std::int32_t base_anarchy_turns = 2;
+};
+
+struct Context {
+    const Rules& rules;
+    const civics::GameCulture& culture;
+    const civics::PlayerCulture& player;
+    const research::GameTechs& technologies;
+    const research::PlayerTechs& techs;
+    std::int32_t turn = 0;
+    std::int32_t start_era = 0;
+    std::int32_t player_game_era = 0;
+    bool dark = false;
+    bool golden = false;
+    bool allow_dark_policies = false;
+    std::vector<bool> can_ever_earn_class{};
+};
+
+struct Slot {
+    SlotType type = none;
+    PolicyId policy = none;
+    bool operator==(const Slot&) const = default;
+};
+
+struct SlotReplacement {
+    SlotType from;
+    SlotType to;
+    bool all;
+};
+
+struct SlotModifier {
+    GovernmentId government;
+    SlotType type;
+    std::int32_t delta;
+};
+
+enum class Signal {
+    PolicyAdded, PolicyRemoved, PolicyObsoleted, SlotsBuilt,
+    GovernmentRemoved, GovernmentAdded, Anarchy
+};
+
+struct PlayerPolicies;
+// Read-only, synchronous observer. ID is a policy, government, or none for SlotsBuilt.
+using Observer = std::function<void(const PlayerPolicies&, Signal, std::int32_t)>;
+
+struct PlayerPolicies {
+    explicit PlayerPolicies(const Rules& rules);
+
+    GovernmentId current = none;
+    GovernmentId pending = none;
+    std::int32_t adopted = none;
+    std::int32_t anarchy_end = none;
+    std::int32_t policy_change_turn = none;
+    std::vector<bool> government_grants;
+    std::vector<std::int32_t> usage;
+    std::vector<GovernmentId> by_tier;
+    std::vector<bool> grants, enacted, active, banned;
+    std::vector<Slot> slots, previous;
+    std::vector<SlotType> additions, removals;
+    std::vector<SlotModifier> modifiers;
+    std::vector<SlotReplacement> replacements;
+
+    [[nodiscard]] bool HasPolicy(PolicyId id) const;
+    void UnlockPolicy(PolicyId id);
+    void LockPolicy(PolicyId id);
+    [[nodiscard]] bool IsPolicyUnlocked(const Context&, PolicyId id) const;
+    [[nodiscard]] bool CanPolicyBeSlotted(const Context&, PolicyId id, GovernmentId government = none) const;
+    [[nodiscard]] bool IsPolicyObsolete(const Context&, PolicyId id) const;
+    void ObsoletePolicies(const Context&, const Observer& = {});
+
+    [[nodiscard]] bool IsPolicyActive(PolicyId id) const;
+    void SetPolicyActive(PolicyId id, bool value);
+    [[nodiscard]] bool HasPolicyBeenEnacted(PolicyId id) const;
+    void SetPolicyEnacted(PolicyId id);
+    [[nodiscard]] bool IsPolicyBanned(PolicyId id) const;
+    void SetPolicyBanned(PolicyId id, bool value, const Observer& = {});
+    [[nodiscard]] bool PolicyChangeMade(std::int32_t turn) const;
+    void SetPolicyChangeMade(bool value, std::int32_t turn);
+    [[nodiscard]] std::int32_t GetEnactPolicyCost(PolicyId id) const;
+
+    [[nodiscard]] std::int32_t GetNumPoliciesEnacted() const;
+    [[nodiscard]] std::int32_t GetNumPoliciesEnactedSpecificType(const Rules&, SlotType type) const;
+    [[nodiscard]] std::int32_t GetNumPolicySlots() const;
+    [[nodiscard]] std::int32_t GetNumPolicySlotsOpen() const;
+    [[nodiscard]] std::int32_t GetNumPolicySlotsSpecificType(SlotType type) const;
+    [[nodiscard]] std::int32_t GetNumPoliciesUnlocked(const Context&) const;
+    [[nodiscard]] std::int32_t GetNumPoliciesUnlockedOfType(const Context&, SlotType type) const;
+    [[nodiscard]] bool CanFillAllPolicySlots(const Context&) const;
+
+    [[nodiscard]] PolicyId GetSlotPolicy(std::int32_t index) const;
+    [[nodiscard]] SlotType GetSlotType(std::int32_t index) const;
+    [[nodiscard]] bool CanSlotPolicy(const Context&, PolicyId id, std::int32_t index) const;
+    bool SlotPolicy(const Context&, PolicyId id, std::int32_t index, const Observer& = {});
+    bool ClearPolicySlot(std::int32_t index, const Observer& = {});
+    void ClearPolicies(SlotType type, const Observer& = {});
+    void StorePreviousGovernmentPolicies(const Context&);
+    Slot GetAppropriatePreviousGovernmentPolicy(SlotType type);
+    void BuildSlots(const Context&, GovernmentId id, const Observer& = {});
+
+    [[nodiscard]] bool HasGovernment(GovernmentId id) const;
+    void UnlockGovernment(const Context&, GovernmentId id);
+    [[nodiscard]] bool IsGovernmentUnlocked(const Context&, GovernmentId id) const;
+    [[nodiscard]] bool CanChangeGovernment(const Context&, GovernmentId id) const;
+    [[nodiscard]] bool CanChangeGovernmentAtAll(const Context&) const;
+    [[nodiscard]] bool GovernmentChangeMade(std::int32_t turn) const;
+    [[nodiscard]] bool GetGovernmentUsageCount(GovernmentId id) const;
+    [[nodiscard]] std::int32_t GetAnarchyTurns(const Rules&, GovernmentId id) const;
+    void PlaceInAnarchy(std::int32_t turn, std::int32_t duration);
+    // Direct setter. Command eligibility is checked separately.
+    bool SetCurrentGovernment(const Context&, GovernmentId id, const Observer& = {});
+};
+
+}  // namespace c6::policies
