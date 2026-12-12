@@ -52,7 +52,7 @@ the plot limit is unsigned.
   the path before PopFront reports the empty queue. Clear first deactivates,
   drains all nodes, then clears the path again.
 
-## Move To boundary
+## Move To request
 
 `MoveTo::MakeRequest` stores the coordinates and copies flags into both the
 shared parameter modifiers and the operation flags. Supply a map and owner
@@ -63,17 +63,72 @@ CalculateTimer compares to the resolved target plot. Supply visibility to any
 human for action timers. XP2's ShouldShowMoves always returns false even
 after reading the quick-movement setting.
 
-`Manager::update_move` supplies MoveTo::Update at `0x2da4380`. It receives
-the live unit, front node and processing data. Include `c6/fortify.hpp` for
-the shared ProcessingData definition. The callback must perform actual
-movement, placement, combat decisions and resulting state changes when
-applicable. Missing Update throws at dispatch. This work does not reconstruct
-path search or a full move. Scripts, visibility queries, reports, member
-lookups, diplomacy and blocking updates run synchronously. Subscribers must
-keep live objects and any borrowed front node valid while in use. The queue
-is read again after handler calls that can consume a node. Exceptions stop
-without rollback. Archive tracking, transport, logging, turn scheduling,
-snapshots and game driver integration remain outside this component.
+## Move To execution
+
+Bind `Manager::moves` to `MoveServices` for the owner. The actor and
+formation must reference the same objects in `movement::Player`. The
+formation lookup returns the live operation manager for any unit of that
+owner, including paired children. Keep the bindings stable for each
+invocation. Supply reached effects and queries synchronously. Failure
+preserves earlier writes.
+
+* `MoveTo::Update` collects formation members for current-turn orders, then
+  clears and wakes each other unit. Current-turn orders and orders with
+  modifier 0x10 can enter the target, tutorial and attack checks. A tutorial
+  result of one interrupts Continue. The attack output can preserve an
+  otherwise invalid location. Overfull or illegal final stops can send the
+  actor back to its last valid location.
+* `TestMoveTo` validates the destination, with separate air and visibility
+  branches. The two-layer search itself is supplied. It receives origin,
+  destination, adjusted flags and reuse. Return success separately from
+  a borrowed last working node. Keep its parent chain alive through
+  `CopyPath`. In tests the proposed chain uses the existing
+  `PathDestValid`, `PathValid` and `PathAdd` callbacks. There is no
+  search over alternative routes.
+* `GeneratePath` stores the destination and copies the chain in reverse,
+  even on failure. It adds flag 0x100 before the formation has moved and
+  0x2000 for mixed naval groups with domain 2 or 4 members. The next step
+  is the penultimate result. The last entry is the origin. Flags mark the
+  first unseen step, the preceding intermediate plot and an unseen final
+  target. During evaluation the cache can suppress a repeated failure or
+  retry to a revealed target or turn-one endpoint.
+* `MoveExecution::MoveTo` retests movement and charges the directed edge
+  from the original location. The caller supplies the resolved terrain,
+  routes, ignores and other edge facts. The executor fills in the live
+  formation budget. Attack-capable formations bypass the edge ZOC minimum.
+  A later-turn step or an unaffordable step after the first move returns
+  -1. A successful first move can overspend. Every member receives the
+  same signed Q8 delta through `ChangeFormationMovesRemaining`.
+* Placement visits members in order until a result differs from one. The
+  ordinary unit implementation covers adjacent land moves with an existing
+  map, unchanged local visibility and no embark transition. Supply map
+  removal and addition including layer counters, movement reporting,
+  sight, improvement effects and fortification grants. The aftermath
+  callback owns signals, city and district effects, siege checks,
+  diplomacy and other entry consequences. For any other placement profile,
+  including air, water, visibility changes, teleports and re-placement
+  during naval separation, supply the full `placement` callee. It takes
+  precedence over the ordinary implementation.
+* After placement succeeds, eligible formations inspect occupants in reverse
+  order before expenditure. Capture, kill, notification and religious
+  effects are supplied. The capture query uses the civilian's location,
+  default unit type, false and an empty city ID. The loss notification uses
+  the requested destination, while religious effects use the formation's
+  current location. Paired children move after expenditure. A supplied
+  rebase handles interceptors beyond their maximum range. Attributes,
+  attention, ZOC, pending completion and path consumption follow.
+* The first normal movement result sets ETA. A positive value marks
+  action, zero marks done and a negative value ends the segment. The
+  manager then handles completion, timing, events and deletion.
+
+Script, tutorial, visibility, combat, paired-object, placement validation,
+formation removal and creation, diplomacy and blocking calls remain
+external. The best-defender query uses no designated defender, the
+formation owner, no attacker and flags 0x101. Keep member lists stable
+while traversed and borrowed queue nodes alive until their last use.
+The caller maintains the layered occupancy view. Path search allocation,
+locking, archive tracking, logging, snapshots, turn scheduling and game
+driver integration remain outside this component.
 
 ## Evidence and checks
 
@@ -89,7 +144,7 @@ at `0x2da1ffe` and `0x2da1e67`. The loop guard uses a signed comparison
 at `0x2da1e0d`. TimerComplete dispatches at `0x2da20d0`.
 
 Build the C++ checks and run
-`cargo nextest run --locked -E 'test(=skip_turn) | test(=fortify)'`.
+`cargo nextest run --locked -E 'test(=skip_turn) | test(=fortify) | test(=movement)'`.
 Tests use synthetic actors and supplied callbacks. They cover rejections,
 ordered reports, shared parameter changes, queue ownership, movement
 completion, continuation exits and timer writes. These functions make no
@@ -103,4 +158,38 @@ matched, as did activity, automation, timer, raw moves, formation ID, queue
 length, path length and cache coordinates. The check supplied permissive
 activation inputs and a path of matching length. It did not check path
 contents, predicate inputs, all subscribers or notification aftermath.
-This batch ran neither that comparison nor a live engine.
+The new Move To checks did not repeat that Skip Turn comparison.
+
+## Recorded adjacent move
+
+I checked the operation and movement branches against the pinned XP2
+module and the local inventory dispatch at `0x2da1ffe`. The Manager slots
+at offsets 0x70 and 0xc8 used at `0x2da4415` and `0x2da442c` resolve to
+Clear and SetActivityType. The placement call at `0x2947ac9` precedes
+expenditure at `0x2947e33`. Additional local references are
+`c6-re/docs/linux-movement-expenditure.md`,
+`c6-re/docs/linux-move-to-native-contract.md` and
+`c6-re/evidence/linux/formation-move-to-source.json`.
+
+A one-off offline check used the original worker capture identified by
+`c6-re/evidence/linux/move-to-33165.json`. The observer's
+`observations.jsonl` SHA-256 was
+`c71dcf5483c0ae3fbd947c2604d3b8dde4211bbf1fe8f7737f4388a6c5e9cefe`.
+The `trace/events.jsonl` SHA-256 was
+`6b4f0f66ab2be10754c9cda1e449830942359f6922f81d9e22156ceeaef88945`.
+
+A Move To replacement for one builder moved the actor and formation
+from (81,58) to (80,57) and spent the final 256 Q8 units. **23 final
+fields matched** across the actor and formation. They covered both
+locations and balances, activity, fortification, timer, completion,
+healing eligibility, attention, queue length, domain, embark state,
+embark ability, attack, ranged, capture, moved, ZOC entry, ZOC immunity,
+evaluation, path length and cache location. The nine filtered unit
+identity reports matched in order by type and integer arguments.
+
+The harness used the recorded scalar inputs, prior queue and path lengths,
+a supplied one-edge candidate with one-point terrain cost, permissive
+placement and visibility, no enemy or ZOC and inert entry effects. It
+compared the actor fields at the recorded final marker. It did not verify
+path selection, original path contents, occupancy changes, other report
+families, Lua, visibility changes, full game state or RNG. No engine ran.

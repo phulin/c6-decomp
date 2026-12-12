@@ -15,6 +15,7 @@ namespace c6::skip_turn {
 
 using ProcessingData = fortify::ProcessingData;
 struct Manager;
+struct MoveServices;
 struct BaseHandler;
 
 inline constexpr std::uint32_t awake = 0x6b25012e;
@@ -28,6 +29,13 @@ inline constexpr std::uint32_t move_to_hash = 0x580f2f68;
 struct PathNode {
     std::int32_t data1_q8, data2, flags;
     std::int16_t x, y;
+
+    PathNode& operator=(const movement::PathNode&);
+    [[nodiscard]] PlotCoord GetLocation() const;
+    [[nodiscard]] std::int32_t GetTurn() const;
+    [[nodiscard]] std::int32_t GetTurns() const;
+    [[nodiscard]] bool GetFlag(std::int32_t mask) const;
+    void SetFlag(std::int32_t mask);
 };
 
 struct PathCache {
@@ -35,6 +43,10 @@ struct PathCache {
     PlotCoord location{-9999, -9999};
 
     void ClearPathCache();
+    void CopyPath(const movement::PathNode* last);
+    [[nodiscard]] const PathNode* GetPathFirstNode() const;
+    [[nodiscard]] const Map::Plot* GetPathFirstPlot(const Map&) const;
+    [[nodiscard]] const PathNode* GetTurnDest(std::int32_t turn) const;
 };
 
 struct Parameters {
@@ -93,6 +105,7 @@ struct Operations {
     [[nodiscard]] std::int32_t GetAutomateType() const;
     [[nodiscard]] bool GetNeedsMovementCompletion() const;
     void SetNeedsMovementCompletion(bool);
+    void SetLocation(PlotCoord);
     [[nodiscard]] bool IsDelayedDeath() const;
     [[nodiscard]] bool IsBusy() const;
     [[nodiscard]] bool IsAutomated() const;
@@ -106,6 +119,10 @@ struct FormationState {
     bool evaluating = false;
 
     void SetEvaluatingOperation(bool);
+    [[nodiscard]] bool IsEvaluatingOperation() const;
+    [[nodiscard]] const Manager* GetCombatUnit() const;
+    [[nodiscard]] Manager* EditCombatUnit();
+    [[nodiscard]] std::size_t GetUnits(std::vector<Manager*>& out) const;
     void CompleteMovement();
 };
 
@@ -233,7 +250,7 @@ struct Manager {
     const Context& context;
     Effects& effects;
     FormationState* formation = nullptr;
-    std::function<bool(movement::Unit&, const Node&, ProcessingData&)> update_move{};
+    MoveServices* moves = nullptr;
 
     // Convenience entry points for a parameter-free Skip Turn.
     [[nodiscard]] bool HandlerCanStart() const;
@@ -271,6 +288,86 @@ private:
     [[nodiscard]] const BaseHandler& FrontHandler() const;
     [[nodiscard]] std::optional<PlotCoord> CurrentPlot() const;
     void CheckQueue() const;
+};
+
+// The search owns the linked working nodes until CopyPath has read them.
+struct SearchResult {
+    bool found;
+    const movement::PathNode* last;
+};
+
+struct Child {
+    std::uint32_t type;
+    movement::Id id;
+};
+
+// For ordinary adjacent placements with no visibility or embark transition.
+// Subscribers must operate on the live objects and keep their identities valid.
+struct PlacementEffects {
+    std::function<void(Manager&, PlotCoord)> remove, add, report_move, update_sight,
+        improvement_moved;
+    std::function<void(Manager&, PlotCoord, PlotCoord)> aftermath;
+    std::function<std::vector<std::int32_t>(PlotCoord)> fortification_grants;
+};
+
+// Occupants for the formation's layer at the entered plot, in map order.
+// A null slot represents a component ID with no live unit.
+struct CaptureServices {
+    std::function<const std::vector<Manager*>&(PlotCoord)> occupants;
+    std::function<bool(std::int32_t, std::int32_t)> at_war;
+    std::function<std::int32_t(Manager&, Manager&, PlotCoord)> try_capture;
+    std::function<void(Manager&, bool, std::int32_t)> kill;
+    std::function<void(Manager&, Manager&, std::uint32_t, PlotCoord)> notify;
+    std::function<std::int32_t(const Manager&)> religious_strength, religion;
+    std::function<void(std::int32_t, std::int32_t, PlotCoord, std::int32_t, bool)> impact;
+};
+
+// Services are owner-specific. Each reached query or effect must be supplied.
+struct MoveServices {
+    movement::Player& player;
+    movement::Reporter& reports;
+    movement::UnitPlacement validate{};
+    std::function<SearchResult(PlotCoord, PlotCoord, std::uint32_t, bool)> search{};
+    std::function<movement::Step(PlotCoord, PlotCoord)> edge{};
+    std::function<bool(PlotCoord, PlotCoord, PlotCoord)> slowed_by_zoc{};
+    std::function<void(Manager&)> remove_unit{}, create_formation{};
+    std::function<bool(PlotCoord)> water{}, in_zoc{}, best_defender{}, enemy_city{};
+    std::function<std::uint32_t(const Manager&)> friendly_count{};
+    std::function<bool(const Manager&, const Map::Plot&)> test_target_attack{};
+    std::function<bool(const Manager&, PlotCoord)> test_attack{}, enemy_at{};
+    std::function<void(Manager&, PlotCoord, bool&)> attack{};
+    std::function<std::int32_t(Manager&, PlotCoord)> tutorial{};
+    CaptureServices captures{};
+    std::function<std::vector<Child>(const Manager&)> children{};
+    std::function<void(Manager&, PlotCoord, PlotCoord, bool)> rebase_unit{};
+    // A supplied full Unit::Placement::Set handles exceptional placement profiles.
+    std::function<std::int32_t(Manager&, PlotCoord, std::uint32_t, std::uint32_t)> placement{};
+    PlacementEffects ordinary{};
+};
+
+struct MoveExecution {
+    explicit MoveExecution(Manager&);
+    [[nodiscard]] SearchResult GeneratePathTo(PlotCoord, std::uint32_t flags, bool reuse);
+    bool GeneratePath(PlotCoord, std::uint32_t flags, bool reuse = false,
+                      std::int32_t* turns = nullptr);
+    void AddPathMetaData();
+    bool UpdatePathCache(PlotCoord, std::uint32_t flags);
+    std::int32_t TestMoveTo(PlotCoord, std::uint32_t flags);
+    std::int32_t MoveTo(PlotCoord, std::uint32_t flags);
+    std::int32_t SetUnit(Manager&, PlotCoord, std::uint32_t options, std::uint32_t validate);
+    std::int32_t SetFormation(PlotCoord, std::uint32_t options, std::uint32_t validate);
+    bool MoveChildren(PlotCoord from, PlotCoord to, bool complete);
+    [[nodiscard]] bool IsInZOC() const;
+
+private:
+    MoveServices& world;
+    FormationState& group;
+    PathCache& cache;
+    const Context& context;
+    movement::Id id;
+
+    void ResolveCaptures(PlotCoord entered, PlotCoord target);
+    [[nodiscard]] std::int32_t Valid(PlotCoord, std::uint32_t options) const;
 };
 
 }  // namespace c6::skip_turn

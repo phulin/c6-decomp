@@ -2,8 +2,9 @@
 
 The standalone C++ API in `c6/movement.hpp` evaluates a directed step and updates
 one owner's movement state. It also previews and validates a proposed path
-edge. Full path search, Move To execution, unit placement rules, combat, plot entry
-effects and turn sequencing remain outside this component.
+edge. [Move To execution](skip_turn.md) uses the formation budget, placement
+checks, edge costs and movement accounting. Full path search, unit placement
+rules, combat, plot entry effects and turn sequencing remain external.
 
 ## Evidence
 
@@ -49,7 +50,7 @@ and traversed member lists stable. A unit's current formation link can change.
 | Plot GetMovementCost, Unit GetBaseMoves and GetMaxMoves | `2bc9510`, `2c27990`, `2c27180` | Compute whole points using domain and embarked rules, extra and diplomatic movement, and starting plot bonuses. A city directly returns its configured plot cost. Missing terrain returns INT_MAX on other plots. |
 | Unit GetMovesRemaining, CanMove and HasMoved | `213cc90`, `2c27930`, `2c27b50` | Test raw points against zero or strictly below maximum. |
 | GetMaxNumAttacks, HasAttacked, MovementDisabledThisTurn and GetMovementMovesRemaining | `2c27140`, `2c27970`, `2c27780`, `2c27740` | A zero base attack count becomes one before bonuses. An attack disables available movement unless the move-after-attacking count is positive. Stock COMBAT_MAX_NUM_ATTACKS is one in Base globalparameters.xml. |
-| Formation GetBaseMoves, GetMaxMoves, GetMovesRemaining and CanMove | `293d130`, `293d160`, `213d320`, `293d100` | Base uses the current domain query. Formation remaining points are cached. |
+| Formation GetBaseMoves, GetMaxMoves, GetMovesRemaining and CanMove | `293d130`, `293d160`, `213d320`, `293d100` | Base always passes -1 to the member reduction, even when called with a specific domain. Formation remaining points are cached. |
 | Unit GetFormationMovesRemaining and GetFormationMaxMoves | `2c277a0`, `2c277d0` | An absent formation returns minus one in the corresponding units. |
 | GetFormationsMoves specializations | `293e7f0`, `293e8d0`, `293eb30` | Take the larger of the minimum member value initialized to 9,001 points and best escort initialized to zero. |
 | UpdateAttributes, SyncMovesRemaining | `293c830`, `293d400` | Recompute group attributes and usable movement. HasMoved stays set until explicitly cleared. A changed balance reports the group amount for each member. |

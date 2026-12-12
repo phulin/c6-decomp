@@ -593,9 +593,16 @@ void CheckFormation() {
     u.can_capture = true;
     u.domain = 2;
     u.ranged_combat = 1;
+    u.can_attack = true;
+    u.ignores_zoc = true;
+    u.can_embark = true;
+    u.modifiers.embarked_base = 12;
+    Check(g.IncludesUnitOfDomain(p.units, 2) && !g.IncludesUnitOfDomain(p.units, 1)
+          && g.GetBaseMoves(p.units, 0) == 2, "formation ignores the requested base domain");
     p.units[3].embarked = true;
     p.UpdateAttributes(7, r);
-    Check(g.domain == 0 && g.embarked && g.includes_ranged && !g.can_capture && g.has_moved,
+    Check(g.domain == 0 && g.embarked && g.includes_ranged && !g.CanCapture() && g.HasMoved()
+          && g.CanAttack() && g.ignores_zoc && g.can_embark,
           "attribute refresh and missing capture definition");
     Check(g.GetMovesRemaining() == 512 && r.events == std::vector<Event>{
         {EventType::unit_moves, 4, 512}, {EventType::unit_moves, 3, 512}},
@@ -672,11 +679,20 @@ void CheckFinishAndRestore() {
     auto p = Group();
     auto& g = p.formations.at(7);
     Reports r;
+    auto& first = p.units.at(4);
+    first.SetNeedsAttention(false);
+    Check(!first.needs_attention, "attention off");
+    first.SetNeedsAttention(true);
+    Check(first.needs_attention && !g.HasMoved(), "attention on");
+    g.SetHasMoved(p.units, true);
+    Check(g.HasMoved() && !first.needs_attention, "movement clears attention");
+    g.SetHasMoved(p.units, false);
+    first.SetNeedsAttention(true);
     g.SetHasMoved(p.units, false);
     Check(!p.units.at(4).needs_attention && !g.has_moved, "equal flag clears attention");
     p.SetHasMovedIntoZOC(7, true, r);
     p.SetHasMovedIntoZOC(7, true, r);
-    Check(g.moved_into_zoc && r.events.size() == 2, "equal ZOC still reported");
+    Check(g.HasMovedIntoZOC() && r.events.size() == 2, "equal ZOC still reported");
     g.remaining_q8 = 257;
     p.units.at(3).remaining_q8 = 257;
     r.events.clear();

@@ -570,7 +570,44 @@ int32_t Unit::GetMovementMovesRemaining() const {
     return MovementDisabledThisTurn() ? 0 : remaining_q8;
 }
 
-int32_t Formation::GetBaseMoves(const Units& units) const {
+// Linux XP2 RVA 0x293e9c0
+void Unit::SetNeedsAttention(bool value) {
+    needs_attention = value;
+}
+
+// Linux XP2 RVA 0x293cd80
+bool Formation::IncludesUnitOfDomain(const Units& units, int32_t requested) const {
+    for (const auto id : members) {
+        if (units.at(id).domain == requested) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x294abb0
+bool Formation::HasMoved() const {
+    return has_moved;
+}
+
+// Linux XP2 RVA 0x26b0c10
+bool Formation::HasMovedIntoZOC() const {
+    return moved_into_zoc;
+}
+
+// Linux XP2 RVA 0x294aba0
+bool Formation::CanAttack() const {
+    return can_attack;
+}
+
+// Linux XP2 RVA 0x213d050
+bool Formation::CanCapture() const {
+    return can_capture;
+}
+
+// Linux XP2 RVA 0x293d130
+int32_t Formation::GetBaseMoves(const Units& units, int32_t /*requested_domain*/) const {
+    // XP2 always passes -1 to the member reduction, even for a water step.
     return formation_moves(*this, units, 9001, [](const Unit& unit) { return unit.GetBaseMoves(); });
 }
 
@@ -595,11 +632,12 @@ Ignores Formation::GetIgnores(const Units& units, int32_t terrain, int32_t featu
     };
 }
 
+// Linux XP2 RVA 0x293d2c0
 void Formation::SetHasMoved(Units& units, bool value) {
     has_moved = value;
     for (const auto id : members) {
         if (auto found = units.find(id); found != units.end()) {
-            found->second.needs_attention = false;
+            found->second.SetNeedsAttention(false);
         }
     }
 }

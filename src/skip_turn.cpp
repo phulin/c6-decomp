@@ -192,13 +192,556 @@ void MoveTo::Start(Manager& manager, const Node& node, StartData&) const {
     }
 }
 
-// Partial. Move To's path execution is supplied by the caller.
+// Linux XP2 RVA 0x2a52740
+PathNode& PathNode::operator=(const movement::PathNode& working) {
+    x = working.x;
+    y = working.y;
+    data1_q8 = working.remaining_q8;
+    data2 = working.turn;
+    flags = 0;
+    return *this;
+}
+
+// Linux XP2 RVA 0x26b1010
+PlotCoord PathNode::GetLocation() const {
+    return {x, y};
+}
+
+// Linux XP2 RVA 0x2da4de0
+std::int32_t PathNode::GetTurn() const {
+    return data2;
+}
+
+// Linux XP2 RVA 0x27b3af0
+std::int32_t PathNode::GetTurns() const {
+    return data2;
+}
+
+// Linux XP2 RVA 0x294ac10
+bool PathNode::GetFlag(std::int32_t mask) const {
+    return (flags & mask) != 0;
+}
+
+// Linux XP2 RVA 0x294af90
+void PathNode::SetFlag(std::int32_t mask) {
+    flags |= mask;
+}
+
+// Linux XP2 RVA 0x2a51c90
+void PathCache::CopyPath(const movement::PathNode* last) {
+    std::size_t length = 0;
+    for (auto* n = last; n; n = n->parent) {
+        ++length;
+    }
+    path.resize(length);
+    for (auto& result : path) {
+        result = *last;
+        last = last->parent;
+    }
+}
+
+// Linux XP2 RVA 0x293d9c0
+const PathNode* PathCache::GetPathFirstNode() const {
+    if (path.empty()) {
+        return nullptr;
+    }
+    return path.size() == 1 ? &path.front() : &path[path.size() - 2];
+}
+
+// Linux XP2 RVA 0x293d910
+const Map::Plot* PathCache::GetPathFirstPlot(const Map& map) const {
+    const auto* node = GetPathFirstNode();
+    return node ? map.GetPlot(node->x, node->y) : nullptr;
+}
+
+// Linux XP2 RVA 0x2a51d40
+const PathNode* PathCache::GetTurnDest(std::int32_t turn) const {
+    for (std::size_t i = path.size(); i > 0; --i) {
+        if (path[i - 1].data2 == turn && (i == 1 || path[i - 2].data2 > turn)) {
+            return &path[i - 1];
+        }
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2c439a0
+void Operations::SetLocation(PlotCoord value) {
+    location = value;
+}
+
+// Linux XP2 RVA 0x294ac00
+bool FormationState::IsEvaluatingOperation() const {
+    return evaluating;
+}
+
+namespace {
+
+Manager* first_combat_unit(const FormationState& group) {
+    for (auto id : group.formation.members) {
+        auto* member = group.find(id);
+        if (!member) {
+            throw std::invalid_argument("combat lookup requires all formation members");
+        }
+        if (fortify::IsCombat(member->unit)) {
+            return member;
+        }
+    }
+    return nullptr;
+}
+
+}  // namespace
+
+// Linux XP2 RVA 0x293cc70
+const Manager* FormationState::GetCombatUnit() const {
+    return first_combat_unit(*this);
+}
+
+// Linux XP2 RVA 0x293ccf0
+Manager* FormationState::EditCombatUnit() {
+    return first_combat_unit(*this);
+}
+
+// Linux XP2 RVA 0x293cbd0
+std::size_t FormationState::GetUnits(std::vector<Manager*>& out) const {
+    out.clear();
+    for (const auto member : formation.members) {
+        if (auto* manager = find(member)) {
+            out.push_back(manager);
+        }
+    }
+    return out.size();
+}
+
+namespace {
+
+MoveServices& require_services(Manager& actor) {
+    if (!actor.moves || !actor.context.map || !actor.formation || !actor.cache ||
+        !actor.unit.formation) {
+        throw std::invalid_argument("Move To requires live formation, cache, map and movement services");
+    }
+    const auto& owner = actor.moves->player;
+    if (&owner.units.at(actor.context.unit_id) != &actor.unit ||
+        &owner.formations.at(*actor.unit.formation) != &actor.formation->formation) {
+        throw std::invalid_argument("Move To must use the owner's live unit and formation");
+    }
+    return *actor.moves;
+}
+
+}  // namespace
+
+MoveExecution::MoveExecution(Manager& actor)
+    : world(require_services(actor)), group(*actor.formation), cache(*actor.cache),
+      context(actor.context), id(*actor.unit.formation) {}
+
+std::int32_t MoveExecution::Valid(PlotCoord location, std::uint32_t options) const {
+    return group.formation.IsValidLocation(world.player.units, location, options, nullptr,
+                                           INT32_MAX, {}, world.validate);
+}
+
+// Linux XP2 RVA 0x294a150
+SearchResult MoveExecution::GeneratePathTo(PlotCoord dest, std::uint32_t flags, bool reuse) {
+    return world.search(group.location, dest, flags, reuse);
+}
+
+// Linux XP2 RVA 0x2948e60
+void MoveExecution::AddPathMetaData() {
+    auto& path = cache.path;
+    const auto hidden = [&](const PathNode& node) {
+        return context.map->IsPlot(node.GetLocation()) &&
+               !context.visible_to_owner(*context.map->GetPlot(node.GetLocation()));
+    };
+    for (auto i = path.size(); i > 0; --i) {
+        if (hidden(path[i - 1])) {
+            path[i - 1].SetFlag(1);
+            if (i + 1 < path.size()) {
+                path[i].SetFlag(2);
+            }
+            if (hidden(path.front())) {
+                path.front().SetFlag(1);
+            }
+            break;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2948d20
+bool MoveExecution::GeneratePath(PlotCoord dest, std::uint32_t flags, bool reuse,
+                                 std::int32_t* turns) {
+    const auto& formation = group.formation;
+    if (!formation.HasMoved()) {
+        flags |= 0x100;
+    }
+    const auto& units = world.player.units;
+    if (formation.domain == 0 && formation.members.size() >= 2 &&
+        (formation.IncludesUnitOfDomain(units, 2) || formation.IncludesUnitOfDomain(units, 4))) {
+        flags |= 0x2000;
+    }
+    const auto result = GeneratePathTo(dest, flags, reuse);
+    cache.location = dest;
+    cache.CopyPath(result.last);
+    AddPathMetaData();
+    if (turns) {
+        *turns = result.found && !cache.path.empty() ? cache.path.front().data2 : INT32_MAX;
+    }
+    return result.found;
+}
+
+// Linux XP2 RVA 0x2948820
+bool MoveExecution::UpdatePathCache(PlotCoord dest, std::uint32_t flags) {
+    if (!group.IsEvaluatingOperation()) {
+        return GeneratePath(dest, flags);
+    }
+    if (cache.path.size() < 2) {
+        return cache.location != dest && GeneratePath(dest, flags);
+    }
+    const auto retry = [&](PlotCoord first) {
+        return GeneratePath(first, flags) || (dest != first && GeneratePath(dest, flags));
+    };
+    const auto& last = cache.path.front();
+    if (last.GetFlag(1)) {
+        const auto* plot = context.map->GetPlot(last.x, last.y);
+        if (plot && context.visible_to_owner(*plot)) {
+            return retry(plot->location);
+        }
+    }
+    if (!cache.GetPathFirstNode()->GetFlag(1)) {
+        return true;
+    }
+    const auto* end = cache.GetTurnDest(1);
+    if (!end) {
+        return GeneratePath(dest, flags);
+    }
+    const auto location = end->GetLocation();
+    return context.map->GetPlot(location) && retry(location);
+}
+
+// Linux XP2 RVA 0x29482c0
+std::int32_t MoveExecution::TestMoveTo(PlotCoord dest, std::uint32_t flags) {
+    if (group.location == dest || !context.map->IsPlot(dest)) {
+        return 0;
+    }
+    if (group.formation.IncludesUnitOfDomain(world.player.units, 1)) {
+        if (Valid(dest, 1) != 1) {
+            return 0;
+        }
+        cache.ClearPathCache();
+        return 1;
+    }
+    if (!(flags & 0x10) && context.visible_to_owner(*context.map->GetPlot(dest)) &&
+        Valid(dest, 0) == 0) {
+        cache.ClearPathCache();
+        return 0;
+    }
+    return UpdatePathCache(dest, flags) && !cache.path.empty() ? cache.path.front().data2 : 0;
+}
+
+// Partial. Ordinary adjacent moves on an initialized map, with stable local
+// visibility and no embark transition. Other profiles need the full Set callee.
+// Linux XP2 RVA 0x2c41520
+std::int32_t MoveExecution::SetUnit(Manager& member, PlotCoord dest, std::uint32_t options,
+                                  std::uint32_t validate) {
+    if (world.placement) {
+        return world.placement(member, dest, options, validate);
+    }
+    const auto initial = member.operations.location;
+    std::int32_t status = 1;
+    if (options & 1) {
+        PlotCoord alternate{-9999, -9999};
+        status = world.validate(member.unit, dest, validate, &alternate, INT32_MAX, {});
+        if (!status) {
+            return 0;
+        }
+        if (status == 2) {
+            dest = alternate;
+        }
+    }
+    const auto from = member.operations.location;
+    const auto& map = *context.map;
+    if (!map.IsPlot(from) || !map.IsPlot(dest) || !(options & 2) || member.unit.domain == 1 ||
+        member.unit.embarked || world.water(dest) ||
+        map.GetPlotDistance(map.GetPlotIndex(from), map.GetPlotIndex(dest)) != 1) {
+        throw std::invalid_argument("this placement requires the full Unit::Placement::Set");
+    }
+    auto& effects = world.ordinary;
+    effects.remove(member, from);
+    member.operations.SetLocation(dest);
+    if (member.formation) {
+        member.formation->location = dest;
+    }
+    effects.add(member, dest);
+    member.operations.SetNeedsMovementCompletion(true);
+    effects.report_move(member, from);
+    effects.update_sight(member, dest);
+    effects.improvement_moved(member, from);
+    fortify::SetFortifyTurns(member.operations, 0);
+    for (const auto turns : effects.fortification_grants(dest)) {
+        if (turns > 0) {
+            fortify::SetFortifyTurns(member.operations, turns);
+        }
+    }
+    effects.aftermath(member, initial, from);
+    return status;
+}
+
+// Linux XP2 RVA 0x2c42b10
+std::int32_t MoveExecution::SetFormation(PlotCoord dest, std::uint32_t options,
+                                        std::uint32_t validate) {
+    const auto count = group.formation.members.size();
+    for (std::size_t i = 0; i < count; ++i) {
+        if (auto* member = group.find(group.formation.members.at(i))) {
+            const auto status = SetUnit(*member, dest, options, validate);
+            if (status != 1) {
+                return status;
+            }
+        }
+    }
+    return 1;
+}
+
+// Linux XP2 RVA 0x29485a0
+bool MoveExecution::MoveChildren(PlotCoord /*from*/, PlotCoord to, bool complete) {
+    bool found = false;
+    const auto count = group.formation.members.size();
+    for (std::size_t i = 0; i < count; ++i) {
+        auto* parent = group.find(group.formation.members.at(i));
+        if (!parent) {
+            continue;
+        }
+        for (auto child : world.children(*parent)) {
+            if (child.type != 1) {
+                continue;
+            }
+            auto* unit = group.find(child.id);
+            if (!unit) {
+                continue;
+            }
+            if (unit->unit.activity == intercept) {
+                const auto& map = *context.map;
+                const auto maximum = unit->unit.GetMaxMoves();
+                if (map.GetPlotDistance(map.GetPlotIndex(unit->operations.location),
+                                        map.GetPlotIndex(to)) > maximum) {
+                    world.rebase_unit(*unit, unit->operations.location,
+                                      parent->operations.location, true);
+                }
+            } else {
+                SetUnit(*unit, to, 0xa, 0);
+            }
+            found = true;
+            if (complete) {
+                unit->CompleteMovement();
+            }
+        }
+    }
+    return found;
+}
+
+// Linux XP2 RVA 0x29487d0
+bool MoveExecution::IsInZOC() const {
+    const auto* plot = context.map->GetPlot(group.location);
+    return plot && world.in_zoc(plot->location);
+}
+
+// Local extraction of the reverse occupant loop in Formation::Movement::MoveTo.
+void MoveExecution::ResolveCaptures(PlotCoord entered, PlotCoord target) {
+    auto& combat = world.captures;
+    const auto& occupants = combat.occupants(entered);
+    for (auto i = occupants.size(); i > 0; --i) {
+        auto* other = occupants.at(i - 1);
+        if (!other || other->operations.IsDelayedDeath() || fortify::IsCombat(other->unit) ||
+            other->context.spy || !combat.at_war(context.owner, other->context.owner)) {
+            continue;
+        }
+        auto* attacker = group.EditCombatUnit();
+        if (!attacker || combat.try_capture(*other, *attacker, other->operations.location)) {
+            continue;
+        }
+        combat.kill(*other, true, context.owner);
+        combat.notify(*other, *attacker, 0x3f11d594, target);
+        if (combat.religious_strength(*other) > 0) {
+            const auto religion = combat.religion(*other);
+            combat.impact(-1, religion, group.location, context.owner, true);
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2947680
+std::int32_t MoveExecution::MoveTo(PlotCoord dest, std::uint32_t flags) {
+    if (!TestMoveTo(dest, flags)) {
+        return 0;
+    }
+    auto& player = world.player;
+    auto& formation = group.formation;
+    const auto* target = context.map->GetPlot(dest);
+    const auto from = group.location;
+    const bool air = formation.IncludesUnitOfDomain(player.units, 1);
+    const auto* first = air ? target : cache.GetPathFirstPlot(*context.map);
+    if (!first) {
+        return 0;
+    }
+    const auto to = first->location;
+    bool requeue = false;
+    if (!cache.path.empty()) {
+        if (!air && cache.path.size() > 1 && cache.GetPathFirstNode()->GetTurns() > 1) {
+            return -1;
+        }
+        if (!(flags & 0x10) && cache.path.front().GetTurns() == 1 && Valid(dest, 0) != 1 &&
+            !world.best_defender(dest) && !world.enemy_city(dest) && Valid(dest, 1) == 1) {
+            flags |= 0x10;
+        }
+        const auto option = (flags >> 4) & 1u;
+        // A naval member can separate on land when the relaxed check succeeds.
+        if (Valid(to, option) != 1 && formation.GetMovesRemaining() > 0 &&
+            formation.IncludesUnitOfDomain(player.units, 0) && !world.water(to) &&
+            Valid(to, option | 0x80) == 1) {
+            std::vector<Manager*> members;
+            (void)group.GetUnits(members);
+            for (auto* member : members) {
+                if (member->unit.domain == 0) {
+                    world.remove_unit(*member);
+                    world.create_formation(*member);
+                    SetUnit(*member, member->operations.location, 1, 0);
+                    requeue |= !member->operations.queue.empty();
+                }
+            }
+        }
+    }
+    const auto resume = [&] {
+        if (requeue) {
+            std::vector<Manager*> members;
+            if (group.GetUnits(members)) {
+                members.front()->Add(skip_turn::MoveTo::MakeRequest(
+                    context, dest.x, dest.y, static_cast<std::int32_t>(flags)));
+            }
+        }
+    };
+    // Cache the old edge's cost before placement callbacks can move members.
+    const bool attack = formation.CanAttack();
+    auto step = world.edge(from, to);
+    step.moves = {formation.GetBaseMoves(player.units, step.to.water ? 0 : -1),
+        static_cast<std::int32_t>(static_cast<std::uint32_t>(formation.GetMaxMoves(player.units)) << 8),
+        formation.GetMovesRemaining()};
+    const auto cost = attack ? step.MovementCostNoZOC() :
+        step.MovementCost(!(flags & 0x800) && world.slowed_by_zoc(from, to, dest), flags);
+    if (formation.HasMoved() && cost > formation.GetMovesRemaining()) {
+        group.CompleteMovement();
+        resume();
+        return -1;
+    }
+    auto validation = movement::MoveOptionsToPlacementValidateOptions(flags);
+    if (first != target) {
+        validation |= 8;
+    }
+    const auto placed = SetFormation(to, 3, validation);
+    if (placed == 1) {
+        if (formation.CanCapture()) {
+            ResolveCaptures(to, dest);
+        }
+        player.ChangeFormationMovesRemaining(id, static_cast<std::int32_t>(
+            0u - static_cast<std::uint32_t>(cost)), world.reports);
+        const bool complete = first == target || cost > formation.GetMovesRemaining();
+        MoveChildren(from, to, complete);
+        player.UpdateAttributes(id, world.reports);
+        formation.SetHasMoved(player.units, true);
+        const bool zoc = IsInZOC();
+        if (formation.HasMovedIntoZOC() != zoc) {
+            player.SetHasMovedIntoZOC(id, zoc, world.reports);
+        }
+        resume();
+        if (complete) {
+            group.CompleteMovement();
+        }
+    }
+    if (cache.path.empty()) {
+        return 1;
+    }
+    const auto turns = placed == 1 ? cache.path.front().data2 : 0;
+    if (placed == 1 && cache.path.size() >= 3) {
+        cache.path.pop_back();
+    } else {
+        cache.ClearPathCache();
+    }
+    return turns;
+}
+
 // Linux XP2 RVA 0x2da4380
 bool MoveTo::Update(Manager& manager, const Node& node, ProcessingData& data) const {
-    if (!manager.update_move) {
-        throw std::invalid_argument("Move To requires an Update callback");
+    MoveExecution execution(manager);
+    const auto& context = manager.context;
+    auto& world = *manager.moves;
+    if (node.push_turn == context.turn) {
+        std::vector<Manager*> members;
+        (void)manager.formation->GetUnits(members);
+        for (auto* member : members) {
+            if (&member->unit != &manager.unit) {
+                member->Clear();
+                member->SetActivityType(awake);
+            }
+        }
     }
-    return manager.update_move(manager.unit, node, data);
+    if (!node.parameters) {
+        throw std::invalid_argument("Move To requires target parameters");
+    }
+    const auto flags = static_cast<std::uint32_t>(node.parameters->modifiers);
+    const bool automation = context.automation_player == context.owner;
+    if (((flags & 0x10) || node.push_turn == context.turn) &&
+        node.runtime_id == context.move_to_id) {
+        const auto* target = GetTargetPlot(manager, node);
+        if (!target || ((automation || manager.operations.IsAutomated()) &&
+                       context.visible_to_owner(*target) && world.test_target_attack(manager, *target))) {
+            if (automation && target && node.push_turn == context.turn) {
+                data.segment_done = true;
+            } else {
+                data.done = true;
+            }
+        } else {
+            if (world.tutorial(manager, target->location) == 1) {
+                return true;
+            }
+            if (execution.TestMoveTo(node.parameters->target, flags) <= 0) {
+                data.done = true;
+            } else if (const auto* next = manager.cache->GetPathFirstNode();
+                       next && next->GetTurn() <= 1) {
+                if ((flags & 0x10) && !next->GetFlag(1) && world.test_attack(manager, next->GetLocation())) {
+                    bool teleported = false;
+                    world.attack(manager, next->GetLocation(), teleported);
+                    data.teleported = teleported;
+                    data.done = true;
+                } else if (world.enemy_at(manager, next->GetLocation())) {
+                    data.done = true;
+                }
+            }
+        }
+    }
+    if (!data.done) {
+        if (manager.unit.domain == 1) {
+            execution.MoveTo(node.parameters->target, flags);
+            data.done = true;
+        } else if (manager.formation->formation.HasMovedIntoZOC()) {
+            data.segment_done = true;
+        } else {
+            const auto turns = execution.MoveTo(node.parameters->target, flags);
+            if (turns > 0) {
+                data.action = true;
+            } else if (turns == 0) {
+                data.done = true;
+            } else {
+                data.segment_done = true;
+            }
+            if (!data.steps) {
+                data.eta = turns;
+            }
+        }
+    }
+    const auto here = manager.operations.location;
+    if (!here.IsValid()) {
+        data.done = true;
+    } else if ((world.friendly_count(manager) <= context.plot_unit_limit &&
+               world.validate(manager.unit, here, 0, nullptr, INT32_MAX, {})) || data.teleported) {
+        data.last_valid_location = here;
+    } else if (data.done && data.last_valid_location.IsValid()) {
+        execution.SetUnit(manager, data.last_valid_location, 1, 0);
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2da48f0

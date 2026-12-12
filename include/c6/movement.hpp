@@ -267,6 +267,7 @@ struct Unit {
     std::int32_t ranged_combat = 0;
     std::int32_t bombard_combat = 0;
 
+    void SetNeedsAttention(bool value);
     [[nodiscard]] bool GetIgnoreTerrain(std::int32_t index) const;
     [[nodiscard]] bool GetIgnoreFeature(std::int32_t index) const;
     [[nodiscard]] std::int32_t GetBaseMoves(std::int32_t requested_domain = -1) const;
@@ -302,7 +303,12 @@ struct Formation {
     bool includes_ranged = false;
     bool can_capture = false;
 
-    [[nodiscard]] std::int32_t GetBaseMoves(const Units&) const;
+    [[nodiscard]] bool IncludesUnitOfDomain(const Units&, std::int32_t domain) const;
+    [[nodiscard]] bool HasMoved() const;
+    [[nodiscard]] bool HasMovedIntoZOC() const;
+    [[nodiscard]] bool CanAttack() const;
+    [[nodiscard]] bool CanCapture() const;
+    [[nodiscard]] std::int32_t GetBaseMoves(const Units&, std::int32_t requested_domain = -1) const;
     [[nodiscard]] std::int32_t GetMaxMoves(const Units&) const;
     [[nodiscard]] std::int32_t GetMovesRemaining() const;
     [[nodiscard]] bool CanMove() const;

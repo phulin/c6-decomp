@@ -3,6 +3,7 @@
 
 #include <iostream>
 #include <stdexcept>
+#include <string>
 
 namespace {
 
@@ -17,13 +18,14 @@ void Check(bool ok, const char* message) {
 }
 
 struct Fixture : Effects {
-    c6::movement::Unit unit;
+    c6::movement::Player player;
+    c6::movement::Unit& unit = player.units[UINT32_MAX - 1];
     Operations ops;
     PathCache cache;
     Context ctx{3, UINT32_MAX - 1, 3, -1, 20, 17, 8, true, true, true, false,
                 false, true, true, 1, 1};
     c6::Map map{10, 10, false, false};
-    c6::movement::Formation formation;
+    c6::movement::Formation& formation = player.formations[7];
     FormationState group{formation, {4, 5}, [this](auto id) {
         return id == ctx.unit_id ? &manager : nullptr;
     }};
@@ -484,11 +486,6 @@ void MoveHandler() {
     Check(!start.action && !start.remove && request.parameters->modifiers == -17 &&
           node.flags == -1 && request.flags == -1, "hidden target changes only shared modifiers");
     ProcessingData data;
-    m.update_move = [&](auto& unit, const Node& front, ProcessingData& info) {
-        Check(&unit == &f.unit && &front == &node && &info == &data, "live Move To arguments");
-        return true;
-    };
-    Check(move.Update(m, node, data), "supplied Move To Update result");
     Check(!move.CheckComplete(m, node, data) && !data.done &&
           move.CalculateTimer(m, node, 6, 9) == 2, "in transit");
     f.ops.location = there;
@@ -555,6 +552,18 @@ void FormationCompletion() {
           "formation completes valid members in order and skips missing members");
 }
 
+// Isolate the manager loop from the real path and movement effects.
+struct ScriptedMove : MoveTo {
+    explicit ScriptedMove(Fixture& f) {
+        f.ctx.handlers.emplace(f.ctx.move_to_id, this);
+        f.ctx.move_to_id = 99;
+    }
+    std::function<bool(c6::movement::Unit&, const Node&, ProcessingData&)> run;
+    bool Update(Manager& manager, const Node& node, ProcessingData& data) const override {
+        return run(manager.unit, node, data);
+    }
+};
+
 void Continuation() {
     Fixture f;
     ProcessingData data;
@@ -570,7 +579,8 @@ void Continuation() {
     f.ops.needs_movement_completion = true;
     f.events.clear();
     f.unit.remaining_q8 = 0;
-    f.manager.update_move = [&](auto&, const Node&, ProcessingData& state) {
+    ScriptedMove f_move(f);
+    f_move.run = [&](auto&, const Node&, ProcessingData& state) {
         Check(f.group.evaluating && state.segment_done, "formation can move despite stationary actor");
         state.action = true;
         return false;
@@ -590,7 +600,7 @@ void Continuation() {
           "without movement CheckComplete still runs, Continue leaves deletion to Activate");
     f.ops.location = {1, 2};
     f.unit.remaining_q8 = 1;
-    f.manager.update_move = [&](auto&, const Node&, ProcessingData& state) {
+    f_move.run = [&](auto&, const Node&, ProcessingData& state) {
         state.action = true;
         return true;
     };
@@ -598,7 +608,7 @@ void Continuation() {
     f.manager.Continue(data);
     Check(data.action && !data.done && !f.group.evaluating && f.events.empty() && !f.ops.timer,
           "true Update skips completion, timing and segment report");
-    f.manager.update_move = [&](auto&, const Node&, ProcessingData&) {
+    f_move.run = [&](auto&, const Node&, ProcessingData&) {
         f.manager.DeleteNode(0);
         return false;
     };
@@ -609,7 +619,8 @@ void Continuation() {
     Fixture limit;
     limit.ops.queue.push_back({limit.move});
     int iterations = 0;
-    limit.manager.update_move = [&](auto&, const Node&, ProcessingData& state) {
+    ScriptedMove limit_move(limit);
+    limit_move.run = [&](auto&, const Node&, ProcessingData& state) {
         Check(state.steps == iterations++ && !state.action && !state.done && limit.group.evaluating,
               "per-step reset and step number");
         state.action = true;
@@ -628,7 +639,8 @@ void ActivationLoop() {
     f.ops.timer = 1;
     Check(f.manager.Activate() == Result::busy && !f.script_calls, "busy activation");
     f.ops.timer = 0;
-    f.manager.update_move = [&](auto&, const Node& node, ProcessingData& data) {
+    ScriptedMove f_move(f);
+    f_move.run = [&](auto&, const Node& node, ProcessingData& data) {
         Check(f.unit.activity == operation && node.parameters == f.move.parameters &&
               f.ops.queue.size() == 2 && f.cache.path.empty(), "start enters continuation");
         f.ops.location = node.parameters->target;
@@ -649,7 +661,8 @@ void ActivationLoop() {
     hidden.ops.queue = {{hidden.move}};
     hidden.unit.activity = operation;
     hidden.ctx.visible_to_any_human = [](PlotCoord) { return false; };
-    hidden.manager.update_move = [&](auto&, const Node&, ProcessingData& data) {
+    ScriptedMove hidden_move(hidden);
+    hidden_move.run = [&](auto&, const Node&, ProcessingData& data) {
         data.action = true;
         hidden.formation.remaining_q8 = 0;
         return false;
@@ -661,13 +674,14 @@ void ActivationLoop() {
     Fixture h;
     h.ops.queue = {{h.move}, {h.skip}};
     h.unit.activity = operation;
-    h.manager.update_move = [&](auto&, const Node&, ProcessingData& data) {
+    ScriptedMove h_move(h);
+    h_move.run = [&](auto&, const Node&, ProcessingData& data) {
         data.segment_done = true;
         return false;
     };
     Check(h.manager.Activate() == Result::continued && !h.script_calls && h.ops.queue.size() == 2 &&
           h.events.back().type == Type::segment_ended, "continuation bypasses CanStart");
-    h.manager.update_move = [&](auto&, const Node&, ProcessingData& data) {
+    h_move.run = [&](auto&, const Node&, ProcessingData& data) {
         h.ops.delayed_death = true;
         data.done = true;
         return false;
@@ -689,6 +703,484 @@ void ActivationLoop() {
     Check(rejection.manager.Activate() == Result::started && rejection.ops.queue.empty() &&
           rejection.events.front() == Event{Type::deactivated, 0, move_to_hash, 0} &&
           rejection.scripts == std::vector<std::int32_t>{17}, "rejected move advances to Skip Turn");
+}
+
+namespace mv = c6::movement;
+
+struct Walk : Fixture, mv::Reporter {
+    MoveServices world{player, *this};
+    std::vector<mv::Event> reports;
+    std::vector<std::string> stages;
+    std::vector<PlotCoord> searches;
+    std::vector<mv::PathNode> nodes;
+    std::uint32_t last_flags = 0;
+    int terrain = 1;
+    bool blocked = false;
+    PlotCoord origin{4, 5};
+    PlotCoord middle{5, 5};
+    PlotCoord goal{6, 5};
+
+    Walk() {
+        move = MoveTo::MakeRequest(ctx, goal.x, goal.y, 0);
+        manager.moves = &world;
+        formation.domain = unit.domain = 2;
+        unit.needs_attention = true;
+        cache.ClearPathCache();
+        group.evaluating = true;
+        world.validate = [](const auto&, auto, auto, auto*, auto range, auto filter) {
+            Check(range == INT32_MAX && !filter, "unrestricted placement range and no filter");
+            return 1;
+        };
+        world.friendly_count = [](auto&) { return 1u; };
+        world.tutorial = [](auto&, auto) { return 0; };
+        world.enemy_at = world.test_attack = [](auto&, auto) { return false; };
+        world.edge = [this](auto from, auto to) {
+            mv::Step step{{1, 2, 2, 2}, {10, 10, false, false}, {}, {}, {},
+                          false, false, false, {}};
+            step.from.location = from;
+            step.to.location = to;
+            step.to.terrain_cost = terrain;
+            return step;
+        };
+        world.slowed_by_zoc = [](auto, auto, auto) { return false; };
+        world.water = [](auto) { return false; };
+        world.in_zoc = [](auto) { return false; };
+        world.children = [](auto&) { return std::vector<Child>{}; };
+        world.search = [this](auto from, auto dest, auto flags, bool reuse) {
+            Check(!reuse, "cache miss requests fresh search");
+            searches.push_back(dest);
+            last_flags = flags;
+            // Supply a fixed candidate chain to the real edge callbacks.
+            mv::PathSearch path{{10, 10, false, false}, from, dest, flags, ctx.owner, 2, -1,
+                true, false, false, true, false, 1, formation.remaining_q8, 2, 2, 2, {}};
+            auto& q = path.queries;
+            q.visible = q.revealed = [](auto) { return true; };
+            q.mountain = q.impassable = q.water = [](auto) { return false; };
+            q.placement = [this](auto p, auto opt) {
+                return formation.IsValidLocation(player.units, p, opt, nullptr, INT32_MAX, {},
+                                                 world.validate);
+            };
+            q.friendly_count = [&](auto p) { return unsigned(p == from || (blocked && p == dest)); };
+            q.occupants = [](auto) { return mv::PathOccupants{-1, {}, false, false}; };
+            q.feature = [](auto) { return std::nullopt; };
+            q.plot_owner = [](auto) { return -1; };
+            q.edge = world.edge;
+            q.renewal_zoc = q.slowed_by_zoc = [](auto, auto) { return false; };
+            nodes.clear();
+            nodes.reserve(3);
+            if (!path.PathDestValid(dest, true)) {
+                return SearchResult{false, nullptr};
+            }
+            auto add = [&](PlotCoord p) {
+                const auto* parent = nodes.empty() ? nullptr : &nodes.back();
+                auto& next = nodes.emplace_back(static_cast<std::int16_t>(p.x),
+                                                 static_cast<std::int16_t>(p.y), parent);
+                return path.PathValid(parent, next) && path.PathAdd(parent, next, 0);
+            };
+            if (!add(from) || (from == origin && dest == goal && !add(middle)) || !add(dest)) {
+                return SearchResult{false, nullptr};
+            }
+            return SearchResult{true, &nodes.back()};
+        };
+        auto& effects = world.ordinary;
+        effects.remove = [&](auto& m, auto from) {
+            Check(m.operations.location == from, "remove before location write");
+            stages.emplace_back("remove");
+        };
+        effects.add = [&](auto& m, auto to) {
+            Check(m.operations.location == to && m.formation->location == to,
+                  "unit and formation locations assigned before add");
+            stages.emplace_back("add");
+        };
+        effects.report_move = [&](auto& m, auto) {
+            Check(m.operations.needs_movement_completion, "mark movement before reporting");
+            stages.emplace_back("report");
+        };
+        effects.update_sight = [&](auto& m, auto to) {
+            Check(m.operations.location == to, "add sight at new location");
+            stages.emplace_back("sight");
+        };
+        effects.improvement_moved = [&](auto&, auto) { stages.emplace_back("improvement"); };
+        effects.fortification_grants = [](auto) { return std::vector<std::int32_t>{}; };
+        effects.aftermath = [&](auto&, auto, auto) { stages.emplace_back("aftermath"); };
+    }
+
+    void Send(mv::Event event) override {
+        reports.push_back(event);
+        stages.emplace_back("points");
+    }
+};
+
+void ResultNodes() {
+    Walk w;
+    mv::PathNode a{-3, 4, nullptr, 512, 1}, b{2, 4, &a, 100, 1}, c{3, 4, &b, 0, 2};
+    PathNode result{100, 3, 4, 1, 1};
+    Check(&(result = a) == &result && result.data1_q8 == 512 && !result.flags &&
+          result.GetTurn() == 1 && result.GetTurns() == 1 &&
+          result.GetLocation() == PlotCoord{-3, 4}, "signed working coordinates, reset flags");
+    result.SetFlag(1);
+    result.SetFlag(4);
+    Check(result.GetFlag(6) && !result.GetFlag(2) && result.flags == 5, "mask union and any-bit test");
+    auto& cache = w.cache;
+    cache.CopyPath(&c);
+    Check(cache.path.size() == 3 && cache.path.front().data2 == 2 &&
+          cache.GetTurnDest(1) == &cache.path[1] && cache.GetTurnDest(2) == &cache.path[0] &&
+          !cache.GetTurnDest(3) && cache.GetPathFirstNode() == &cache.path[1] &&
+          cache.GetPathFirstPlot(w.map) == w.map.GetPlot(2, 4), "reverse chain and turn boundaries");
+    cache.CopyPath(&a);
+    Check(cache.GetPathFirstNode() == &cache.path[0] && !cache.GetPathFirstPlot(w.map),
+          "single node outside map");
+    cache.CopyPath(nullptr);
+    Check(!cache.GetPathFirstNode() && !cache.GetPathFirstPlot(w.map) && !cache.GetTurnDest(1),
+          "null search clears path");
+    w.group.formation.members = {100, w.ctx.unit_id, 101, w.ctx.unit_id};
+    std::vector<Manager*> units{nullptr};
+    Check(w.group.GetUnits(units) == 2 && units == std::vector<Manager*>{&w.manager, &w.manager} &&
+          w.group.IsEvaluatingOperation(), "GetUnits skips nulls and retains duplicates");
+    w.ops.SetLocation({-8, 1});
+    Check(w.ops.location == PlotCoord{-8, 1}, "unit location assignment");
+}
+
+void SearchCache() {
+    Walk w;
+    MoveExecution m(w.manager);
+    Check(m.GeneratePathTo(w.goal, 7, false).found && w.last_flags == 7 &&
+          w.searches == std::vector{w.goal}, "forward raw path request");
+    std::int32_t turns = 0;
+    Check(m.GeneratePath(w.goal, 4, false, &turns) && w.last_flags == 0x104 &&
+          w.cache.location == w.goal && w.cache.path.size() == 3 && turns == 1,
+          "generate and copy path with first-step allowance");
+    Check(m.UpdatePathCache(w.middle, 4) && w.searches.size() == 2,
+          "cache hit ignores new target while evaluating");
+    w.ctx.visible_to_owner = [](auto& p) { return p.location.x == 4; };
+    m.AddPathMetaData();
+    Check(w.cache.path[0].flags == 1 && w.cache.path[1].flags == 1 && !w.cache.path[2].flags,
+          "hidden next step and hidden destination leave origin unmarked");
+    w.cache.CopyPath(&w.nodes.back());
+    w.ctx.visible_to_owner = [](auto& p) { return p.location.x != 6; };
+    m.AddPathMetaData();
+    Check(w.cache.path[0].flags == 1 && w.cache.path[1].flags == 2,
+          "last visible intermediate before fog");
+    w.ctx.visible_to_owner = [](auto&) { return true; };
+    w.blocked = true;
+    Check(!m.UpdatePathCache(w.middle, 0) && w.searches[2] == w.goal && w.searches[3] == w.middle &&
+          w.cache.path.empty() && !m.UpdatePathCache(w.middle, 0) && w.searches.size() == 4,
+          "revealed destination retry, alternate target, failed search memo");
+    Check(!m.GeneratePath(w.middle, 0, false, &turns) && turns == INT32_MAX,
+          "failed path sentinel");
+    w.blocked = false;
+    w.group.evaluating = false;
+    w.formation.has_moved = true;
+    w.formation.domain = 0;
+    w.formation.members.push_back(9);
+    w.player.units[9].domain = 0;
+    Check(m.UpdatePathCache(w.goal, 0) && w.last_flags == 0x2000,
+          "mixed naval group regenerates outside evaluation");
+    w.group.evaluating = true;
+    w.cache.path[1].SetFlag(1);
+    w.cache.path[0].data2 = 2;
+    Check(m.UpdatePathCache(w.goal, 0) && w.searches.back() == w.middle,
+          "recheck hidden step to turn-one destination");
+    Check(!m.TestMoveTo(w.origin, 0) && !m.TestMoveTo({100, 100}, 0) && !w.cache.path.empty(),
+          "same or invalid target preserves cache");
+    w.world.validate = [](const auto&, auto, auto flags, auto*, auto, auto) {
+        return flags == 1 ? 1 : 0;
+    };
+    Check(!m.TestMoveTo(w.goal, 0) && w.cache.path.empty() && !w.cache.location.IsValid(),
+          "visible invalid destination clears cache");
+    w.unit.domain = 1;
+    Check(m.TestMoveTo(w.goal, 0) == 1 && w.cache.path.empty(), "air uses option one without a path");
+}
+
+void PlacementAndChildren() {
+    Walk w;
+    MoveExecution m(w.manager);
+    w.world.validate = [&](const auto&, auto p, auto opt, auto* out, auto, auto) {
+        Check(out && opt == 7 && p == w.goal, "requested validation and alternate output");
+        *out = w.middle;
+        return 2;
+    };
+    w.ops.fortify_turns = 10;
+    w.world.ordinary.fortification_grants = [&](auto p) {
+        Check(w.ops.fortify_turns == 0 && p == w.middle, "reset before grants");
+        return std::vector{4, -1, 2};
+    };
+    Check(m.SetUnit(w.manager, w.goal, 3, 7) == 2 && w.ops.location == w.middle &&
+          w.group.location == w.middle && w.ops.needs_movement_completion &&
+          w.ops.fortify_turns == 2 && w.stages == std::vector<std::string>{
+              "remove", "add", "report", "sight", "improvement", "aftermath"},
+          "alternate plot, report and entry order");
+    w.world.validate = [](const auto&, auto, auto, auto*, auto, auto) { return 0; };
+    Check(m.SetUnit(w.manager, w.goal, 3, 0) == 0 && w.stages.size() == 6,
+          "placement failure before removal");
+
+    Fixture second;
+    second.ctx.unit_id = 9;
+    w.group.find = [&](auto id) -> Manager* {
+        return id == 9 ? &second.manager : id == w.ctx.unit_id ? &w.manager : nullptr;
+    };
+    w.formation.members = {77, w.ctx.unit_id, 9, w.ctx.unit_id};
+    std::vector<mv::Id> visits;
+    w.world.placement = [&](auto& member, auto p, auto options, auto validation) {
+        Check(p == w.goal && options == 3 && validation == 8, "forward formation options");
+        visits.push_back(member.context.unit_id);
+        return &member == &second.manager ? 2 : 1;
+    };
+    Check(m.SetFormation(w.goal, 3, 8) == 2 && visits == std::vector<mv::Id>{w.ctx.unit_id, 9},
+          "skip null, stop on second unit and keep first placement");
+    w.formation.members = {w.ctx.unit_id};
+    w.world.children = [](auto&) { return std::vector<Child>{{2, 9}, {1, 77}, {1, 9}}; };
+    w.world.placement = [&](auto& member, auto p, auto options, auto validation) {
+        Check(&member == &second.manager && p == w.goal && options == 10 && !validation,
+              "unit child uses paired placement");
+        member.operations.needs_movement_completion = true;
+        return 0;
+    };
+    Check(m.MoveChildren(w.origin, w.goal, true) && second.events.size() == 1,
+          "complete child despite placement return");
+    second.unit.activity = intercept;
+    second.unit.base_moves = 1;
+    bool relocated = false;
+    w.world.rebase_unit = [&](auto& child, auto from, auto to, bool flag) {
+        Check(&child == &second.manager && from == w.origin && to == w.middle && flag,
+              "out-of-range interceptor follows current parent");
+        relocated = true;
+    };
+    Check(m.MoveChildren(w.origin, w.goal, false) && relocated, "relocate interceptor");
+    relocated = false;
+    Check(m.MoveChildren(w.origin, w.middle, false) && !relocated, "interceptor in range");
+    w.group.location = {-9999, -9999};
+    w.world.in_zoc = [](auto) { return true; };
+    Check(!m.IsInZOC(), "missing formation plot");
+    w.group.location = w.goal;
+    Check(m.IsInZOC(), "current formation plot in ZOC");
+}
+
+void StepExecution() {
+    Walk w;
+    MoveExecution m(w.manager);
+    w.world.in_zoc = [&](auto here) { return here == w.goal; };
+    Check(m.MoveTo(w.goal, 0) == 1 && w.ops.location == w.middle && w.group.location == w.middle &&
+          w.formation.has_moved && w.unit.remaining_q8 == 256 && w.formation.remaining_q8 == 256 &&
+          !w.unit.needs_attention && w.cache.path.size() == 2 && w.ops.needs_movement_completion &&
+          w.events.empty() && w.stages.back() == "points", "first step, equal cost remains");
+    w.terrain = 2;
+    Check(m.MoveTo(w.goal, 0) == -1 && w.unit.remaining_q8 == 256 && w.ops.location == w.middle &&
+          !w.ops.needs_movement_completion && w.cache.path.size() == 2 && w.events.size() == 1,
+          "cost recomputed, overspend after movement closes segment before placement");
+    w.terrain = 1;
+    Check(m.MoveTo(w.goal, 0) == 1 && w.ops.location == w.goal && !w.formation.remaining_q8 &&
+          !w.unit.remaining_q8 && w.cache.path.empty() && w.searches.size() == 1 &&
+          w.formation.HasMovedIntoZOC() && w.events.size() == 2 && w.reports.back() ==
+          mv::Event{mv::EventType::formation_zoc, 7, 1}, "cached final step updates ZOC, clears cache");
+
+    Walk fresh;
+    fresh.terrain = 3;
+    fresh.unit.can_attack = fresh.formation.can_attack = true;
+    fresh.formation.can_capture = true;
+    std::vector<Manager*> empty;
+    fresh.world.captures.occupants = [&](auto to) -> const auto& {
+        Check(to == fresh.middle && fresh.group.location == to && fresh.reports.empty(),
+              "capture after placement before payment");
+        fresh.stages.emplace_back("capture");
+        return empty;
+    };
+    fresh.world.slowed_by_zoc = {};
+    Check(MoveExecution(fresh.manager).MoveTo(fresh.middle, 0) == 1 && !fresh.unit.remaining_q8 &&
+          fresh.stages.at(6) == "capture", "first-step overspend and attacking cost");
+    Walk fail;
+    fail.world.validate = [](const auto&, auto, auto, auto* result, auto, auto) {
+        return result ? 0 : 1;
+    };
+    Check(!MoveExecution(fail.manager).MoveTo(fail.goal, 0) && fail.cache.path.empty() &&
+          !fail.formation.HasMoved() && fail.ops.location == fail.origin && fail.stages.empty(),
+          "placement rejection clears path and skips payment");
+    Walk slow;
+    slow.world.slowed_by_zoc = [&](auto from, auto to, auto dest) {
+        Check(from == slow.origin && to == slow.middle && dest == slow.goal, "ZOC edge and exception");
+        return true;
+    };
+    Check(MoveExecution(slow.manager).MoveTo(slow.goal, 0) == 1 &&
+          !slow.unit.remaining_q8 && !slow.ops.needs_movement_completion,
+          "noncombat ZOC minimum consumes remaining moves");
+}
+
+void SplitFormation() {
+    Walk w;
+    Fixture naval;
+    naval.ctx.unit_id = 9;
+    naval.unit.domain = 0;
+    w.formation.domain = 0;
+    w.formation.members.push_back(9);
+    w.player.units[9] = naval.unit;
+    w.group.find = [&](auto id) { return id == 9 ? &naval.manager : &w.manager; };
+    w.cache.path = {{256, 1, 0, 5, 5}, {512, 1, 0, 4, 5}};
+    w.world.validate = [&](const auto& unit, auto, auto flags, auto*, auto, auto) {
+        return int(unit.domain != 0 || flags == 0x81);
+    };
+    w.world.remove_unit = [&](auto& member) {
+        Check(&member == &naval.manager, "split only naval member");
+        w.formation.members.pop_back();
+        w.stages.emplace_back("remove naval");
+    };
+    w.world.create_formation = [&](auto&) { w.stages.emplace_back("create naval"); };
+    w.world.placement = [&](auto& actor, auto location, auto options, auto flags) {
+        if (&actor == &naval.manager) {
+            Check(location == w.origin && options == 1 && !flags, "re-place at origin");
+            w.stages.emplace_back("place naval");
+        } else {
+            Check(location == w.middle && options == 3 && flags == 1, "move land unit");
+            w.ops.location = w.group.location = location;
+            w.stages.emplace_back("place land");
+        }
+        return 1;
+    };
+    Check(MoveExecution(w.manager).MoveTo(w.middle, 0x10) == 1 &&
+          w.stages == std::vector<std::string>{"remove naval", "create naval", "place naval",
+                                                "place land", "points"} &&
+          w.unit.remaining_q8 == 256 && w.player.units.at(9).remaining_q8 == 512,
+          "formation split before placement and charging remaining members");
+}
+
+void EntryCaptures() {
+    Walk w;
+    Fixture spy, doomed, saved, dead;
+    Check(!w.group.GetCombatUnit() && !w.group.EditCombatUnit(), "civilian formation");
+    w.unit.combat = 4;
+    w.formation.can_capture = true;
+    Check(w.group.GetCombatUnit() == &w.manager && w.group.EditCombatUnit() == &w.manager,
+          "combat member lookup");
+    spy.ctx.spy = true;
+    dead.ops.delayed_death = true;
+    saved.ctx.owner = doomed.ctx.owner = 7;
+    saved.ops.location = doomed.ops.location = w.middle;
+    const std::vector<Manager*> occupants{&doomed.manager, &dead.manager, &spy.manager,
+                                         &saved.manager, &w.manager, nullptr};
+    auto& c = w.world.captures;
+    c.occupants = [&](auto p) -> const auto& {
+        Check(p == w.middle && w.group.location == p, "occupants on entered plot");
+        return occupants;
+    };
+    c.at_war = [](auto first, auto second) { return first == 3 && second == 7; };
+    std::vector<Manager*> attempts;
+    c.try_capture = [&](auto& other, auto& attacker, auto p) {
+        Check(&attacker == &w.manager && p == w.middle, "capture arguments");
+        attempts.push_back(&other);
+        return int(&other == &saved.manager);
+    };
+    c.kill = [&](auto& other, bool delayed, int owner) {
+        Check(&other == &doomed.manager && delayed && owner == w.ctx.owner, "uncaptured unit loss");
+        other.operations.delayed_death = true;
+    };
+    bool notified = false, impact = false;
+    c.notify = [&](auto& other, auto& attacker, auto type, auto p) {
+        Check(other.operations.delayed_death && &attacker == &w.manager &&
+              type == 0x3f11d594 && p == w.goal, "notify at final target after kill");
+        notified = true;
+    };
+    c.religious_strength = [](auto&) { return 1; };
+    c.religion = [](auto&) { return 12; };
+    c.impact = [&](auto winner, auto loser, auto p, auto owner, bool flag) {
+        Check(notified && winner == -1 && loser == 12 && p == w.middle && owner == w.ctx.owner &&
+              flag && w.reports.empty(), "religious impact before charging at current formation plot");
+        impact = true;
+    };
+    Check(MoveExecution(w.manager).MoveTo(w.goal, 0) == 1 && impact &&
+          attempts == std::vector<Manager*>{&saved.manager, &doomed.manager},
+          "reverse capture traversal skips missing, combat, spy and delayed units");
+}
+
+void MoveUpdate() {
+    Walk w;
+    MoveTo move;
+    ProcessingData data;
+    const Node order{w.move, w.ctx.turn};
+    Fixture peer;
+    peer.unit.activity = hold;
+    peer.ops.queue.push_back({peer.skip});
+    w.formation.members.push_back(9);
+    w.group.find = [&](auto id) { return id == 9 ? &peer.manager : &w.manager; };
+    w.world.tutorial = [&](auto& actor, auto target) {
+        Check(&actor == &w.manager && peer.ops.queue.empty() && peer.unit.activity == awake &&
+              target == w.goal, "same-turn peers cleared before tutorial");
+        return 1;
+    };
+    Check(move.Update(w.manager, order, data) && data == ProcessingData{} && w.searches.empty(),
+          "tutorial interruption skips all remaining work");
+    w.formation.members.pop_back();
+    w.world.tutorial = [](auto&, auto) { return 0; };
+    Check(!move.Update(w.manager, order, data) && data.action && !data.done &&
+          data.last_valid_location == w.middle && data.eta == 1, "step records first ETA");
+    data.steps = 1;
+    data.eta = 99;
+    data.action = false;
+    w.formation.moved_into_zoc = true;
+    Check(!move.Update(w.manager, Node{w.move}, data) && data.segment_done && !data.done &&
+          !data.action && data.eta == 99 && w.ops.location == w.middle,
+          "older request and ZOC stop without changing ETA");
+
+    Walk combat;
+    combat.move.parameters->modifiers = 0x10;
+    combat.world.test_attack = [&](auto&, auto p) { return p == combat.middle; };
+    combat.world.attack = [&](auto& actor, auto p, bool& teleported) {
+        Check(!teleported, "teleport output initialized");
+        actor.operations.location = p;
+        teleported = true;
+    };
+    combat.world.friendly_count = [](auto&) { return UINT32_MAX; };
+    data = {};
+    Check(!move.Update(combat.manager, Node{combat.move}, data) && data.done && data.teleported &&
+          !data.action && data.last_valid_location == combat.middle && combat.reports.empty(),
+          "attack on visible first step permits teleported location even when overfull");
+    Walk enemy;
+    enemy.world.enemy_at = [](auto&, auto) { return true; };
+    enemy.world.friendly_count = [](auto&) { return 2u; };
+    bool restored = false;
+    enemy.world.placement = [&](auto&, auto dest, auto options, auto validation) {
+        restored = dest == enemy.middle && options == 1 && !validation;
+        return 1;
+    };
+    data = {};
+    data.last_valid_location = enemy.middle;
+    Check(!move.Update(enemy.manager, Node{enemy.move, enemy.ctx.turn}, data) && restored &&
+          data.done && !data.action, "enemy stops move and invalid final placement restores prior plot");
+    Walk automated;
+    automated.ctx.automation_player = automated.ctx.owner;
+    automated.world.test_target_attack = [](auto&, const auto&) { return true; };
+    data = {};
+    Check(!move.Update(automated.manager, Node{automated.move, automated.ctx.turn}, data) &&
+          data.segment_done && data.action && automated.ops.location == automated.middle,
+          "automation sets segment flag but still attempts formation movement");
+    Walk later;
+    later.terrain = 3;
+    later.formation.has_moved = true;
+    data = {};
+    Check(!move.Update(later.manager, Node{later.move, later.ctx.turn}, data) &&
+          data.segment_done && data.eta == -1 && !data.action && later.stages.empty(),
+          "next step in later turn defers without placement");
+}
+
+void QueuedMovement() {
+    Walk w;
+    Check(w.manager.Execute(w.move) == Result::continued && w.ops.location == w.goal &&
+          w.group.location == w.goal && !w.unit.remaining_q8 && !w.formation.remaining_q8 &&
+          w.ops.queue.empty() && w.cache.path.empty() && !w.group.evaluating &&
+          w.unit.activity == awake && !w.ops.timer && w.searches.size() == 1 &&
+          w.events.at(2).type == Type::movement_completed && w.aftermath == 2,
+          "two-step movement completes from queue with one search");
+    Walk stopped;
+    stopped.unit.remaining_q8 = stopped.formation.remaining_q8 = 256;
+    Check(stopped.manager.Execute(stopped.move) == Result::continued &&
+          stopped.ops.location == stopped.middle && stopped.ops.queue.size() == 1 &&
+          stopped.cache.path.size() == 2 && stopped.unit.activity == operation &&
+          stopped.events.back().type == Type::segment_ended,
+          "exhaustion preserves queued operation for the next turn");
+    Walk invalid;
+    invalid.blocked = true;
+    Check(invalid.manager.Execute(invalid.move) == Result::continued &&
+          invalid.ops.queue.empty() && invalid.cache.path.empty() && invalid.unit.remaining_q8 == 512 &&
+          invalid.ops.location == invalid.origin && invalid.stages.empty(),
+          "PathValid rejection reaches queue completion without spending points");
 }
 
 void Limits() {
@@ -716,7 +1208,7 @@ void Limits() {
     move.ops.queue.push_back({move.move});
     try {
         move.manager.Activate();
-        Check(false, "missing Move To update was accepted");
+        Check(false, "missing movement services were accepted");
     } catch (const std::invalid_argument&) {
         Check(move.ops.queue.size() == 1 && move.unit.activity == operation &&
               move.cache.path.empty() && move.group.evaluating,
@@ -753,6 +1245,14 @@ int main() {
         FormationCompletion();
         Continuation();
         ActivationLoop();
+        ResultNodes();
+        SearchCache();
+        PlacementAndChildren();
+        StepExecution();
+        SplitFormation();
+        EntryCaptures();
+        MoveUpdate();
+        QueuedMovement();
         Limits();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
