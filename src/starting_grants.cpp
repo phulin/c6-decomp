@@ -1,5 +1,6 @@
 #include "c6/starting_grants.hpp"
 #include "c6/fortify.hpp"
+#include "c6/plot_yield.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -96,6 +97,20 @@ void StartingGrants::Signal(GrantStep step, Id owner, StartingUnit* unit, Id val
 // Linux XP2 RVA 0x2be38b0
 Id StartingGrants::AdjustForGameSpeed(Id value) const {
     return economic.AdjustForGameSpeed(whole(value)) >> 8;
+}
+
+// Linux XP2 RVA 0x2b31b00
+void StartingGrants::GrantYield(Id owner, Id yield, Id amount_q8, const plot_yield::YieldTypes& indices) {
+    auto& player = players.at(owner);
+    if (yield == indices.culture) {
+        player.culture.ChangeCurrentCulturalProgress(civics, amount_q8);
+    } else if (yield == indices.gold) {
+        player.treasury.ChangeGoldBalance(amount_q8);
+    } else if (yield == indices.science) {
+        player.techs.ChangeCurrentResearchProgress(techs, amount_q8, player.research_effects);
+    } else if (yield == indices.faith) {
+        player.religion.ChangeFaithBalance(amount_q8, faith, faith_effects);
+    }
 }
 
 // Linux XP2 RVA 0x2b2bae0
@@ -549,6 +564,7 @@ bool StartingGrants::InitializeUnit(StartingUnit& unit) {
     unit.build_charges = type.build_charges;
     unit.park_charges = type.park_charges;
     unit.disaster_charges = type.disaster_charges;
+    unit.religion.Initialize(unit, moving, type);
     unit.zoc = type.zoc;
     unit.action_charges = type.action_charges;
     moving.invalid_terrain.resize(terrain_count);

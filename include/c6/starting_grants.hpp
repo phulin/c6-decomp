@@ -3,9 +3,12 @@
 #include "c6/initialization.hpp"
 #include "c6/policies.hpp"
 #include "c6/religion.hpp"
+#include "c6/religious_units.hpp"
 #include "c6/treasury.hpp"
 
 #include <deque>
+
+namespace c6::plot_yield { struct YieldTypes; }
 
 namespace c6::initialization {
 
@@ -43,6 +46,7 @@ struct UnitType {
     bool zoc = false, capture = false, attack = false;
     Id tech = -1, civic = -1;
     std::vector<Id> upgrades{};
+    Id religious_strength = 0, spread_charges = 0, religious_heal_charges = 0, religion_evict_percent = 0;
 };
 
 struct StartingUnit {
@@ -59,6 +63,7 @@ struct StartingUnit {
     skip_turn::Operations operations{};
     combat::MeleeUnit health{.owner = owner, .id = id};
     bool processed_turn = false;
+    religious_units::UnitReligion religion{};
 };
 
 struct BasePromotion {
@@ -185,6 +190,7 @@ struct StartingGrants {
     GrantPlayer& State(Id owner);
     [[nodiscard]] const UnitType* FindUnitDefinition(Hash key) const;
     [[nodiscard]] Id AdjustForGameSpeed(Id value) const;
+    void GrantYield(Id owner, Id yield, Id amount_q8, const plot_yield::YieldTypes& indices);
     void BoostCivics(Id owner);
     void BoostTechs(Id owner);
     void SetAllTechsByPreviousEra(Id owner, Id era);

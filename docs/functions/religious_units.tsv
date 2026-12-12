@@ -1,0 +1,58 @@
+rva	implementation	test	status	limits
+0x20e0910	c6::religious_units::UnitReligion::IsNoForeignSpread	tests/religious_units.cpp component	implemented	-
+0x213ccc0	c6::religious_units::UnitReligion::GetSpreadCharges	tests/religious_units.cpp component	implemented	-
+0x213ccf0	c6::religious_units::UnitReligion::GetEvictPercent	tests/religious_units.cpp component	implemented	-
+0x213ce80	c6::religious_units::UnitReligion::GetReligionType	tests/religious_units.cpp component	implemented	-
+0x213ce90	c6::religious_units::UnitReligion::GetReligiousStrength	tests/religious_units.cpp component	implemented	-
+0x213cfd0	c6::religious_units::UnitReligion::GetReligiousHealCharges	tests/religious_units.cpp component	implemented	-
+0x2422700	c6::religious_units::UnitReligion::SetConvertsBarbarians	tests/religious_units.cpp component	implemented	-
+0x2422840	c6::religious_units::UnitReligion::ChangeEvictPercent	tests/religious_units.cpp component	implemented	-
+0x2422920	c6::religious_units::UnitReligion::ChangeForeignSpreadModifier	tests/religious_units.cpp component	implemented	-
+0x2422bb0	c6::religious_units::UnitReligion::SetInitiationYield	tests/religious_units.cpp component	implemented	-
+0x2422bc0	c6::religious_units::UnitReligion::SetInitiationAmount	tests/religious_units.cpp component	implemented	-
+0x2422be0	c6::religious_units::UnitReligion::AddLandVictorySpread	tests/religious_units.cpp component	implemented	-
+0x2422bf0	c6::religious_units::UnitReligion::RemoveLandVictorySpread	tests/religious_units.cpp component	implemented	-
+0x2422ce0	c6::religious_units::UnitReligion::ChangeNWDeferredCharges	tests/religious_units.cpp component	implemented	-
+0x2422d20	c6::religious_units::UnitReligion::SetNoForeignSpread	tests/religious_units.cpp component	implemented	-
+0x2423080	c6::religious_units::UnitReligion::SetRelicUponDeath	tests/religious_units.cpp component	implemented	-
+0x2428fc0	c6::religious_units::UnitReligion::ChangeDistrictFaithOnPlunder	tests/religious_units.cpp component	implemented	-
+0x2428fe0	c6::religious_units::UnitReligion::ChangeImprovementFaithOnPlunder	tests/religious_units.cpp component	implemented	-
+0x28e0430	c6::religious_units::UnitReligion::IsRelicUponDeath	tests/religious_units.cpp component	implemented	Returns the signed relic source.
+0x28e0b20	c6::religious_units::UnitReligion::GetDistrictFaithOnPlunder	tests/religious_units.cpp component	implemented	-
+0x28e0b30	c6::religious_units::UnitReligion::GetImprovementFaithOnPlunder	tests/religious_units.cpp component	implemented	-
+0x28e1200	c6::religious_units::UnitReligion::IsLandVictorySpread	tests/religious_units.cpp component	implemented	-
+0x29522b0	c6::religious_units::ReligionDefinitions::GetIndex	tests/religious_units.cpp component	implemented	Religion definitions supplied.
+0x2956b70	c6::religious_units::ReligionDefinitions::GetTypeIndex	tests/religious_units.cpp component	implemented	Ordered collection indices and hashes.
+0x2b31b00	c6::initialization::StartingGrants::GrantYield	tests/religious_units.cpp grant_yield	implemented	Yield indices and initialized player managers supplied.
+0x2bf0eb0	c6::religious_units::UnitReligion::GetNWDeferredCharges	tests/religious_units.cpp component	implemented	-
+0x2c43e80	c6::religious_units::UnitReligion::Initialize	tests/religious_units.cpp component	implemented	Reporting identity from the roster entry.
+0x2c43ec0	c6::religious_units::UnitReligion::Reset	tests/religious_units.cpp component	implemented	Initialized unit definition supplied.
+0x2c43fa0	c6::religious_units::UnitReligion::SetReligionType	tests/religious_units.cpp component	implemented	Ordered religion definition hashes supplied.
+0x2c44090	c6::religious_units::UnitReligion::ChangeSpreadCharges	tests/religious_units.cpp component	implemented	Parent report on nonzero change.
+0x2c44100	c6::religious_units::UnitReligion::ChangeReligiousHealCharges	tests/religious_units.cpp component	implemented	Parent report on nonzero change.
+0x2c44170	c6::religious_units::UnitReligion::ChangeInitiationYieldPopulation	tests/religious_units.cpp component	implemented	Negative changes remove every exact pair.
+0x2c44230	c6::religious_units::UnitReligion::GetInitiationYieldPopulation	tests/religious_units.cpp component	implemented	-
+0x2ce6290	c6::religious_units::UnitReligion::ChangeReligiousStrength	tests/religious_units.cpp component	implemented	-
+0x2ce6350	c6::religious_units::UnitReligion::GetInitiationYield	tests/religious_units.cpp component	implemented	-
+0x2ce63d0	c6::religious_units::UnitReligion::GetInitiationAmount	tests/religious_units.cpp component	implemented	-
+0x2ce63e0	c6::religious_units::UnitReligion::SetEvictPercent	tests/religious_units.cpp component	implemented	-
+0x2ce63f0	c6::religious_units::UnitReligion::GetForeignSpreadModifier	tests/religious_units.cpp component	implemented	-
+0x2ce6400	c6::religious_units::UnitReligion::SetForeignSpreadModifier	tests/religious_units.cpp component	implemented	-
+0x2ce6460	c6::religious_units::UnitReligion::IsConvertsBarbarians	tests/religious_units.cpp component	implemented	-
+0x2da97f0	c6::religious_units::RemoveHeresy::GetOperationType	tests/religious_units.cpp dispatch	implemented	Supplied operation registry.
+0x2da9820	c6::religious_units::RemoveHeresy::RemoveHeresy	tests/religious_units.cpp dispatch	implemented	-
+0x2da9850	c6::religious_units::RemoveHeresy::CanStart	tests/religious_units.cpp eligibility	implemented	Resolved tag query. Numeric preview without localized text.
+0x2da9cb0	c6::religious_units::RemoveHeresy::MakeRequest	tests/religious_units.cpp dispatch	implemented	Supplied operation registry.
+0x2da9cd0	c6::religious_units::RemoveHeresy::GetOperationHash	tests/religious_units.cpp dispatch	implemented	-
+0x2dacd60	c6::religious_units::SpreadReligion::GetOperationType	tests/religious_units.cpp dispatch	implemented	Supplied operation registry.
+0x2dacd90	c6::religious_units::SpreadReligion::SpreadReligion	tests/religious_units.cpp dispatch	implemented	-
+0x2dacdc0	c6::religious_units::SpreadReligion::CanStart	tests/religious_units.cpp eligibility	implemented	Resolved tag query. Numeric preview without localized text.
+0x2dad1f0	c6::religious_units::SpreadReligion::Start	tests/religious_units.cpp base_start	partial	Base flat grant. Observer, visibility and localized reports omitted.
+0x2dad800	c6::religious_units::SpreadReligion::GetEligibleTargetCity	tests/religious_units.cpp targets	implemented	Live record lookup by center coordinates.
+0x2dad960	c6::religious_units::SpreadReligion::ComputePressure	tests/religious_units.cpp pressure	implemented	Supplied strength multiplier. Damage from live roster.
+0x2dadaa0	c6::religious_units::SpreadReligion::MakeRequest	tests/religious_units.cpp dispatch	implemented	Supplied operation registry.
+0x2dadac0	c6::religious_units::SpreadReligion::GetOperationHash	tests/religious_units.cpp dispatch	implemented	-
+0x2dc85f0	c6::religious_units::xp2::SpreadReligion::GetOperationType	tests/religious_units.cpp dispatch	implemented	Supplied operation registry.
+0x2dc8620	c6::religious_units::xp2::SpreadReligion::SpreadReligion	tests/religious_units.cpp dispatch	implemented	-
+0x2dc8650	c6::religious_units::xp2::SpreadReligion::Start	tests/religious_units.cpp xp2_start, rejection	partial	Ordered yield definitions supplied. Observer, visibility and localized reports omitted.
+0x2dc8cc0	c6::religious_units::xp2::SpreadReligion::GetOperationHash	tests/religious_units.cpp dispatch	implemented	-
