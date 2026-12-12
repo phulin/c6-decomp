@@ -51,6 +51,21 @@ struct Era {
     std::int32_t embarked_strength;
 };
 
+class HealthEffects;
+
+enum class Territory : std::int32_t { none = -1, all, friendly, neutral, enemy };
+
+struct HealingModifiers {
+    std::int32_t enemy = 0;
+    std::int32_t neutral = 0;
+    std::int32_t friendly = 0;
+
+    bool operator==(const HealingModifiers&) const = default;
+};
+
+// Supply the converted dynamic property if present.
+std::int32_t GetMaxDamage(std::optional<std::int32_t> override_value);
+
 // Resolved unit and owner inputs for non-air melee combat.
 struct MeleeUnit {
     std::int32_t owner = 0;
@@ -88,9 +103,62 @@ struct MeleeUnit {
     std::int32_t remaining_moves_q8 = 0;
     std::int32_t per_unused_move = 0;
 
+    bool eligible_to_heal = false;
+    bool naval_domain = false;
+    std::int32_t religious_strength = 0;
+    HealingModifiers healing;
+    HealingModifiers religious_healing;
+
+    [[nodiscard]] bool IsDead() const;
+    void SetDamage(std::int32_t value, HealthEffects& effects);
+    void ChangeDamage(std::int32_t delta, HealthEffects& effects);
+    void ChangeTerritoryHealing(Territory territory, std::int32_t delta);
+    void ChangeTerritoryHealingReligion(Territory territory, std::int32_t delta);
+
     [[nodiscard]] std::int32_t GetEraStrengthModifier() const;
     [[nodiscard]] std::int32_t GetCombat(bool ignore_embarkation = false) const;
 };
+
+// The caller owns the operation queue and unit lifetime. Kill is a manager request.
+class HealthEffects {
+public:
+    virtual ~HealthEffects() = default;
+    virtual void DamageChanged(const MeleeUnit& unit, std::int32_t current, std::int32_t previous,
+                               std::int32_t maximum) = 0;
+    virtual bool HealOperationAtFront(const MeleeUnit& unit) = 0;
+    virtual void ClearOperations(MeleeUnit& unit) = 0;
+    virtual void UnitHealed(const MeleeUnit& unit, std::int32_t requested, std::int32_t actual) = 0;
+    virtual void Kill(MeleeUnit& unit, bool delay, std::int32_t player) = 0;
+};
+
+// Manager entry points. Only the manager checks for death after damage.
+void ChangeDamage(MeleeUnit& unit, std::int32_t delta, std::int32_t player, HealthEffects& effects);
+bool DoDelayedDeath(MeleeUnit& unit, HealthEffects& effects);
+
+struct HealingResource {
+    bool ignores_requirement = false;
+    std::int32_t owned = 0;
+    std::int32_t imported = 0;
+};
+
+struct HealingContext {
+    bool has_plot = false;
+    Territory territory = Territory::none;
+    bool no_foreign_heal = false;
+    bool no_neutral_heal = false;
+    std::optional<HealingResource> strategic_resource;
+    bool city = false;
+    bool owned_plot = false;
+    // Supply only for the purchasing city's established governor.
+    std::int32_t governor_extra_heal = 0;
+    std::int32_t district_religious_rate = 0;
+    std::int32_t improvement_religious_rate = 0;
+    bool improvement_pillaged = false;
+    std::int32_t city_extra_religious_heal = 0;
+};
+
+bool CanAccessResourceForUnitHealing(const HealingResource& resource);
+void HealUnit(MeleeUnit* unit, const HealingContext& context, HealthEffects& effects);
 
 struct AdjacentUnit {
     std::int32_t owner;

@@ -66,3 +66,46 @@ The tests for calculating these operands, gating retaliation, allocating
 overkill and composing melee damage are instruction-derived synthetic cases.
 There was no live engine run or full melee result comparison. The separate
 `tests/damage.py` archive replay checks the existing inner damage routine.
+
+## Applying unit damage and healing
+
+The functions below mutate one `MeleeUnit`. The caller still chooses which
+results to apply and in what order. `GenerateMeleeDamage` remains a calculation.
+For a dynamic maximum, assign `GetMaxDamage(converted_property)` to
+`unit.max_damage`. Pass an empty optional for the stock cap. The caller
+resolves the dynamic property and keeps the field current.
+
+`HealthEffects` supplies the operation queue, reporting, signals and unit
+manager. `HealOperationAtFront` means the queue is nonempty and its first
+operation is Heal. `ClearOperations` requests a clear of the entire queue.
+Queue mutation, event subscribers and destruction are external. Callbacks
+must preserve the unit's lifetime through any subsequent work in that call.
+The following addresses refer to the same Linux XP2 binary as above.
+
+| RVA | Observed behavior |
+|---|---|
+| `0x2c27600`, `0x20a8dc0` | GetMaxDamage selects dynamic property `0x7d3fc711` if present, otherwise global 100. IsDead compares signed damage >= that threshold independently of the delayed death flag. |
+| `0x2c27520`, `0x2d578c0`, `0x2702cd0` | SetDamage stores the input clamped to 0–100, even for a different unit maximum. A change sends event `0xf8a5ab14` with component ID, current, previous and unit maximum. It then checks the stored damage again. At zero it checks the front operation and may call Clear (`0x2da2710`), even after an unchanged write. |
+| `0x2c27630` | Unit ChangeDamage adds in 32 bits before SetDamage. Neither instance function calls Kill or emits UnitHealed. This agrees with the earlier tribal village investigation in `c6-re/evidence/linux/tribal-village-source-resolved.txt` around line 600. |
+| `0x26af2c0`, `0x26af300` | Manager ChangeDamage runs the instance change first and then requests Kill with delay and the supplied player whenever IsDead holds, even after a no-op or an earlier request. DoDelayedDeath checks only the delayed flag, requests immediate Kill with player -1 and returns true if set. |
+| `0x2c27640`, `0x2c276c0` | ChangeTerritoryHealing and ChangeTerritoryHealingReligion update separate signed counters. Territory 0 changes all three, 1–3 select friendly, neutral or enemy and other values do nothing. Additions wrap (`0x2c2c2e0`–`0x2c2c350`). |
+| `0x2bcc770` | CanAccessResourceForUnitHealing accepts a civilization level exemption or a signed sum of owned and imported amounts at least one. Supply the two GetResourceAmount results with final argument true. |
+| `0x2bf4c10` | HealUnit skips a missing unit, ineligibility, delayed death or missing plot. A strategic resource requirement accepts either the access predicate or positive owned amount. The player's foreign prohibition blocks enemy territory, the neutral prohibition blocks neutral territory. |
+| `0x2bf4d38`–`0x2bf50e3` | Naval uses 20/0/0 plus ordinary modifiers in friendly/neutral/enemy territory. Other units with positive religious strength take the larger of district rate and positive intact owned improvement rate, then religious territory and owned purchasing city extras. Remaining units use 15/10/5, with 20 in a friendly city. Embarkation suppresses ordinary neutral and enemy rates including modifiers. Only this last branch adds the owned purchasing city's established governor bonus. |
+| `0x2bf5051` | A positive rate always calls instance ChangeDamage with its negative, then signals UnitHealed with the rate and the before-minus-after difference, even when zero HP was restored. Eligibility is unchanged. |
+
+The caller supplies eligibility (see movement restoration), diplomatic
+territory, plot ownership, definition and resource values, and district,
+improvement, city and governor queries. Absent bonuses are zero. Naval domain
+is independent of formation class. Stock rates and the strategic minimum
+come from the base global parameters XML. No local RNG draw occurs.
+
+The Kill callback marks the limit of this reconstruction. The native manager
+forwards to DestroyUnit (`0x26aeff0`, `0x26af000`), which also checks nearby
+formations, pairings and siege. The player path DelayedDestroy
+(`0x2ba54b0`) guards an already delayed unit and sets the flag before
+signaling, formation work and placement removal. The test callback sets
+the flag to exercise the later manager check. It does not simulate these
+world changes, owner removal or repeated destruction. The new direct tests
+are instruction-derived, with no native replay or live comparison for these
+state transitions.

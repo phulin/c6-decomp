@@ -243,6 +243,199 @@ void check_melee_damage()
     check(result.defender.strength.modifier_q8 == 6 * 256, "terrain and fortification stack on defense");
 }
 
+using c6::combat::MeleeUnit;
+
+struct HealthLog final : c6::combat::HealthEffects {
+    std::string calls;
+    bool healing = false;
+    std::int32_t requested = 0;
+    std::int32_t actual = 0;
+    std::int32_t previous = 0;
+    std::int32_t killer = 0;
+
+    void DamageChanged(const MeleeUnit& unit, std::int32_t current, std::int32_t old,
+                       std::int32_t maximum) override
+    {
+        check(unit.damage == current && unit.max_damage == maximum && old != current, "damage event arguments");
+        previous = old;
+        calls += 'D';
+    }
+
+    bool HealOperationAtFront(const MeleeUnit& unit) override
+    {
+        check(unit.damage == 0, "only query operations at zero");
+        calls += 'Q';
+        return healing;
+    }
+
+    void ClearOperations(MeleeUnit&) override
+    {
+        check(healing, "only clear a leading heal operation");
+        healing = false;
+        calls += 'C';
+    }
+
+    void UnitHealed(const MeleeUnit&, std::int32_t amount, std::int32_t change) override
+    {
+        requested = amount;
+        actual = change;
+        calls += 'H';
+    }
+
+    void Kill(MeleeUnit& unit, bool delay, std::int32_t player) override
+    {
+        killer = player;
+        calls += delay ? 'K' : 'X';
+        // Stand in for the external unit owner.
+        if (delay) {
+            unit.delayed_death = true;
+        }
+    }
+};
+
+void check_apply_damage()
+{
+    using namespace c6::combat;
+    HealthLog log;
+    MeleeUnit unit;
+    check(GetMaxDamage(std::nullopt) == 100 && GetMaxDamage(-2) == -2, "dynamic override is unbounded");
+    unit.max_damage = GetMaxDamage(60);
+    unit.SetDamage(59, log);
+    check(unit.damage == 59 && !unit.IsDead() && log.previous == 0 && log.calls == "D", "one HP left");
+    unit.ChangeDamage(1, log);
+    check(unit.IsDead() && log.calls == "DD" && !unit.delayed_death, "instance setter leaves death to manager");
+    check(!DoDelayedDeath(unit, log), "dead without delay flag");
+    log.calls.clear();
+    ChangeDamage(unit, 80, 4, log);
+    check(unit.damage == 100 && log.calls == "DK" && log.previous == 60 && log.killer == 4,
+          "manager reports globally capped damage before kill");
+    ChangeDamage(unit, 1, 5, log);
+    check(log.calls == "DKK" && log.killer == 5, "already dead still requests delayed kill");
+    unit.ChangeDamage(i32_max, log);
+    check(unit.damage == 0 && log.calls == "DKKDQ" && !unit.IsDead(), "wrapped addition precedes clamp");
+    check(DoDelayedDeath(unit, log) && log.calls == "DKKDQX" && log.killer == -1,
+          "delayed cleanup uses the flag alone and no killer");
+
+    unit = {};
+    log = {};
+    unit.max_damage = 120;
+    ChangeDamage(unit, 145, 2, log);
+    check(!unit.IsDead() && unit.damage == 100 && log.calls == "D", "override above cap cannot be reached");
+    log.healing = true;
+    unit.SetDamage(-1, log);
+    check(log.calls == "DDQC" && !log.healing && log.previous == 100, "direct healing clears without healed signal");
+    log.healing = true;
+    unit.max_damage = 0;
+    ChangeDamage(unit, 0, 7, log);
+    check(log.calls == "DDQCQCK", "unchanged zero still clears before manager death check");
+}
+
+void check_healing_modifiers()
+{
+    using namespace c6::combat;
+    MeleeUnit unit;
+    unit.ChangeTerritoryHealing(Territory::none, 9);
+    unit.ChangeTerritoryHealing(Territory::all, 3);
+    unit.ChangeTerritoryHealing(Territory::enemy, -5);
+    unit.ChangeTerritoryHealing(Territory::neutral, 2);
+    unit.ChangeTerritoryHealing(Territory::friendly, i32_max);
+    unit.ChangeTerritoryHealingReligion(Territory::all, -1);
+    unit.ChangeTerritoryHealingReligion(Territory::enemy, 4);
+    unit.ChangeTerritoryHealingReligion(Territory::neutral, -7);
+    unit.ChangeTerritoryHealingReligion(Territory::friendly, 9);
+    unit.ChangeTerritoryHealingReligion(static_cast<Territory>(4), 123);
+    check(unit.healing == HealingModifiers{-2, 5, i32_min + 2}, "ordinary healing uses wrapped territory changes");
+    check(unit.religious_healing == HealingModifiers{3, -8, 8}, "religious modifiers stored separately");
+}
+
+void check_healing_gates()
+{
+    using namespace c6::combat;
+    check(!CanAccessResourceForUnitHealing({}) && CanAccessResourceForUnitHealing({true, 0, 0})
+              && CanAccessResourceForUnitHealing({false, 0, 1}), "resource exemption and imports");
+    check(!CanAccessResourceForUnitHealing({false, i32_max, 1}), "resource sum wraps");
+    MeleeUnit unit;
+    unit.damage = 50;
+    HealingContext context;
+    context.territory = Territory::friendly;
+    HealthLog log;
+    unit.eligible_to_heal = true;
+    HealUnit(&unit, context, log);
+    context.has_plot = true;
+    HealUnit(nullptr, context, log);
+    unit.eligible_to_heal = false;
+    HealUnit(&unit, context, log);
+    unit.eligible_to_heal = true;
+    unit.delayed_death = true;
+    HealUnit(&unit, context, log);
+    unit.delayed_death = false;
+    context.strategic_resource = HealingResource{};
+    HealUnit(&unit, context, log);
+    context.strategic_resource = HealingResource{false, 1, -1};
+    context.no_foreign_heal = context.no_neutral_heal = true;
+    context.territory = Territory::neutral;
+    HealUnit(&unit, context, log);
+    context.territory = Territory::enemy;
+    HealUnit(&unit, context, log);
+    check(unit.damage == 50 && log.calls.empty(), "rejected heals leave damage and callbacks unchanged");
+    context.territory = Territory::friendly;
+    HealUnit(&unit, context, log);
+    check(unit.damage == 35 && log.calls == "DH" && unit.eligible_to_heal, "owned resource fallback");
+    unit.damage = 4;
+    log.calls.clear();
+    log.healing = true;
+    HealUnit(&unit, context, log);
+    check(unit.damage == 0 && log.calls == "DQCH" && log.requested == 15 && log.actual == 4,
+          "report damage then clear then signal actual healing");
+    HealUnit(&unit, context, log);
+    check(log.calls == "DQCHQH" && log.requested == 15 && log.actual == 0, "full HP still sends heal signal");
+}
+
+void check_healing_rates()
+{
+    using namespace c6::combat;
+    MeleeUnit unit;
+    unit.eligible_to_heal = true;
+    unit.healing = {2, 3, 4};
+    HealingContext context;
+    context.has_plot = true;
+    context.governor_extra_heal = 6;
+    auto expect = [&](Territory territory, std::int32_t rate, std::string_view message) {
+        HealthLog log;
+        context.territory = territory;
+        unit.damage = 80;
+        HealUnit(&unit, context, log);
+        check(unit.damage == 80 - rate && log.requested == rate && log.actual == rate
+                  && log.calls == (rate ? "DH" : ""), message);
+    };
+    expect(Territory::enemy, 7, "enemy land");
+    expect(Territory::neutral, 13, "neutral land");
+    unit.embarked = true;
+    expect(Territory::enemy, 0, "no embarked enemy healing");
+    expect(Territory::neutral, 0, "no embarked neutral healing");
+    expect(Territory::friendly, 19, "embarked friendly healing");
+    context.owned_plot = context.city = true;
+    expect(Territory::friendly, 30, "garrison plus governor");
+    unit.religious_strength = 1;
+    unit.religious_healing = {1, 2, 3};
+    context.district_religious_rate = 9;
+    context.improvement_religious_rate = 12;
+    context.city_extra_religious_heal = 4;
+    expect(Territory::friendly, 19, "higher improvement replaces district plus religious bonuses");
+    context.improvement_pillaged = true;
+    expect(Territory::friendly, 16, "pillaged improvement");
+    context.improvement_pillaged = context.owned_plot = false;
+    expect(Territory::neutral, 11, "foreign plot excludes improvement and purchasing city");
+    expect(Territory::enemy, 10, "religious enemy bonus survives embarkation");
+    unit.naval_domain = true;
+    context.owned_plot = true;
+    expect(Territory::friendly, 24, "naval precedes religion and excludes governor");
+    expect(Territory::neutral, 3, "neutral naval bonus alone");
+    expect(Territory::enemy, 2, "enemy naval bonus alone");
+    unit.healing.enemy = -1;
+    expect(Territory::enemy, 0, "nonpositive rate suppressed");
+}
+
 void check_formula()
 {
     check_damage(ordinary, 30, "equal strength uses average extra damage");
@@ -404,6 +597,10 @@ int main()
         check_melee_bonuses();
         check_unit_damage();
         check_melee_damage();
+        check_apply_damage();
+        check_healing_modifiers();
+        check_healing_gates();
+        check_healing_rates();
         check_formula();
         check_defenses();
         check_random();
