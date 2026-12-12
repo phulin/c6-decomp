@@ -53,6 +53,7 @@ cpp_checks!(city_turn);
 cpp_checks!(deals);
 cpp_checks!(score);
 cpp_checks!(great_people);
+cpp_checks!(trade);
 
 #[test]
 #[ignore = "Requires the original Linux host, GameCore and matching local fixture catalogs"]

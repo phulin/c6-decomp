@@ -1,0 +1,273 @@
+#pragma once
+
+#include "c6/geometry.hpp"
+#include "c6/growth.hpp"
+
+#include <cstdint>
+#include <deque>
+#include <functional>
+#include <map>
+#include <optional>
+#include <set>
+#include <vector>
+
+namespace c6 {
+struct CityYields;
+}
+
+namespace c6::trade {
+
+using Int = std::int32_t;
+using CityID = WorkerCityID;
+using Path = std::vector<Int>;
+using Amounts = std::vector<Int>; // Raw signed Q8 by yield index.
+constexpr CityID no_city{-1, 0xffffffffu};
+
+struct UnitID {
+    Int owner = -1;
+    std::uint32_t id = 0xffffffffu;
+    bool operator==(const UnitID&) const = default;
+};
+
+struct Manager;
+
+struct Unit {
+    UnitID key;
+    Int plot = -1;
+    CityID origin = no_city, destination = no_city;
+    bool delayed_death = false, dead = false, definition = true, trader = true;
+    bool formation = true, can_move = true;
+
+    bool IsOnActiveRoute(const Manager* game) const;
+    void SetActiveRoute(CityID from, CityID to, const std::function<void(UnitID)>& report);
+};
+
+struct Route {
+    Int id = -1, turn = -1;
+    UnitID trader{};
+    CityID origin = no_city, destination = no_city;
+    Int resource = -1;
+    Amounts origin_bonus{}, destination_bonus{};
+    bool finalizing = false;
+
+    void Initialize(Int number, Int start, UnitID unit, CityID from, CityID to, Int yields);
+    void AdjustOriginYieldAmount(Int yield, Int delta);
+    void AdjustDestinationYieldAmount(Int yield, Int delta);
+    Int GetOriginYieldBonus(Int yield) const;
+    Int GetDestinationYieldBonus(Int yield) const;
+    Int GetOriginYieldAmount(Manager& game, Int yield) const;
+    Int GetDestinationYieldAmount(Manager& game, Int yield) const;
+};
+
+// The graph stores a path independently of the active route. Only city vertices
+// are used here. Reverse directions have separate edges and separate paths.
+struct Edge {
+    Int id = -1;
+    CityID origin = no_city, destination = no_city;
+    Route route{};
+    bool active = false;
+    Int starts = 0, ends = 0;
+    Path path{};
+    Int cursor = -1;
+    bool forward = false;
+
+    void AddNewRoute(const Route& value);
+    void RemoveCurrentRoute();
+    void AddNewPathFromCacheResult(const Map& map, const std::vector<PlotCoord>& nodes);
+    Int AdvancePathToNextPlot();
+};
+
+struct Graph {
+    std::deque<Edge> edges{};
+    Int next_id = 0;
+
+    Edge* EditEdge(CityID from, CityID to);
+    Edge* AddEdge(CityID from, CityID to);
+    void AddPath(CityID from, CityID to, const Path& path);
+    void AddRoute(CityID from, CityID to, const Route& route);
+    Route* EditRoute(CityID from, CityID to);
+    const Edge* GetEdge(CityID from, CityID to) const;
+    const Route* GetRoute(CityID from, CityID to) const;
+    const Path* GetPath(CityID from, CityID to) const;
+    bool HasRoute(CityID from, CityID to) const;
+    bool HasRoute(CityID from, CityID to, UnitID trader) const;
+    bool RemoveRouteByCityPair(CityID from, CityID to, Route& removed);
+    Int CountOutgoingRoutes(CityID city) const;
+    Int CountIncomingRoutes(CityID city) const;
+    Int CountOutgoingRoutesYield(Manager& game, CityID city, Int yield) const;
+    Int CountIncomingRoutesYield(Manager& game, CityID city, Int yield) const;
+    void UpdatePaths(Manager& game, CityID from, Int owner);
+    void UpdatePathsFromCity(Manager& game, CityID city);
+};
+
+struct DistrictRow {
+    Int district, yield;
+    float origin, domestic_destination, international_destination;
+};
+
+struct Efficiency {
+    Int domains = 0, portals = 0, best_route = 0, water = 0;
+    Int max_ratio_q8 = 0;
+};
+
+struct Features {
+    Int foreign_posts = 0, own_posts = 0;
+    Int domains = 0, portals = 0, best_route = 0, water = 0;
+
+    Int CalculateTransportationEfficiencyScore(const Efficiency* parameters) const;
+};
+
+struct Plot {
+    Int owner = -1, road = -1, buildable_road = -1;
+    bool pillaged = false, water = false, multiple_domains = false;
+};
+
+struct LocalPlot {
+    CityID owner = no_city;
+    Int terrain = -1, improvement = -1;
+};
+
+struct CityRates {
+    Int domestic = 0, international = 0;
+    Int give_domestic = 0, give_foreign = 0, receive_foreign = 0;
+    Int domestic_bonus = 0, domestic_destination_strategic = 0;
+    Int foreign_bonus = 0, foreign_luxury = 0, foreign_strategic = 0;
+    Int foreign_destination_luxury = 0, foreign_destination_strategic = 0;
+};
+
+struct CityTrade {
+    CityID key;
+    Int plot = -1;
+    bool delayed_death = false;
+    Int continent = -1, foreign_routes = 0;
+    std::vector<bool> posts{};
+    std::map<Int, Int> districts{}; // GetNumDistrictsOfType(type, true, false)
+    Int specialties = 0, bonus = 0, strategic = 0, luxury = 0;
+    std::map<Int, Int> followers{};
+    std::vector<LocalPlot> hexspace{};
+    std::map<Int, CityRates> rates{};
+
+    bool HasActiveTradingPost(Int owner, const Manager& game) const;
+    bool HasInactiveTradingPost(Int owner, const Manager& game) const;
+    void SetHasConstructedTradingPost(Int owner, bool value, Manager* game);
+    void ChangeNumForeignRoutesPassingThrough(Int delta);
+};
+
+struct PlayerRates {
+    Int flat = 0, domestic = 0, international = 0;
+    Int domestic_specialty = 0, international_specialty = 0;
+    Int domestic_overseas = 0, international_overseas = 0;
+    Int give_foreign = 0, cultural = 0, city_state = 0, city_state_district = 0;
+    Int per_follower = 0;
+    Int ally_origin = 0, ally_destination = 0, suzerain_origin = 0, suzerain_destination = 0;
+    Int foreign_post = 0, own_post = 0, path_tile = 0;
+    Int origin_multiplier = 256, destination_multiplier = 256, international_multiplier = 256;
+    std::map<Int, Int> origin_improvement{}, destination_improvement{}, local_improvement{};
+    std::map<Int, Int> origin_domestic_terrain{}, destination_domestic_terrain{};
+    std::map<Int, Int> origin_international_terrain{}, destination_international_terrain{};
+};
+
+struct Player {
+    Int civics = 0, technologies = 0, progress_divisor = 0; // Excluding repeats.
+    Int capacity = 0, last_capacity = 0, suzerain = -1, follower_religion = -1;
+    bool alive = true, major = true, city_state = false, immediate_post = false;
+    bool domestic_disabled = false, majors_disabled = false, minors_disabled = false;
+    std::optional<Int> gain_radius{}, minor_bonus{};
+    std::map<Int, Int> congress_percent{};
+    std::set<Int> met{}, war{}, allied{}, dominant{}, revealed{};
+    std::map<Int, PlayerRates> rates{};
+    std::vector<Unit> units{};
+};
+
+struct Effects {
+    // The cache query supplies destination-first pathfinder nodes. The direct
+    // search supplies origin-first map indices, including the endpoints.
+    std::function<std::optional<std::vector<PlotCoord>>(CityID, CityID)> test_path{};
+    std::function<bool(CityID, CityID)> has_new_path{};
+    std::function<Path(CityID, CityID)> find_path{};
+    std::function<void(Int)> available_capacity{};
+    std::function<void(UnitID)> active_route{}, reset_operations{};
+    std::function<void(Unit&, Int, Int)> placement{};
+    std::function<void(Int, Int, Int)> set_road{};
+    std::function<void(Int)> connectivity{};
+    std::function<void(CityID, Int)> annex{}, creating_post{}, notify_post{};
+    std::function<void(CityID, Int, bool)> post_changed{};
+    std::function<void(Route&)> preview{}, finalizing{};
+    std::function<void(Int, CityID, CityID)> resource{};
+    std::function<void(const Route&)> started{};
+    std::function<void(const Route&, bool)> ended{};
+};
+
+struct Manager {
+    const Map& map;
+    Economic economic{100};
+    Int turn = 1, base_duration = 0, next_id = 0, yield_count = 6;
+    std::optional<Int> era_change{};
+    Int science = -1, culture = -1;
+    Int gold = -1, dominance_gold = 0, foreign_post_gold = 0, own_post_gold = 0;
+    Int best_road = -1;
+    bool place_roads = false;
+    Efficiency efficiency{};
+    std::map<Int, Player> players{};
+    std::vector<CityTrade> cities{}; // Alive player and city list order for cache work.
+    std::map<Int, Plot> plots{};
+    std::vector<DistrictRow> district_rows{};
+    Graph graph{};
+    std::deque<Route> temporary{};
+    Effects effects{};
+
+    void DoTurnActivate(Int owner);
+    void UpdatePathsForIdleTrader(const Unit& unit);
+    void CheckCapacityNotification(Int owner);
+    Int CountOutgoingRoutes(Int owner) const;
+    Int CountOutgoingRoutesTo(CityID from, Int other) const;
+    Int CountOutgoingMajorTradingPartners(CityID city) const;
+    bool HasOutgoingRoute(CityID from, CityID to) const;
+    bool HasOutgoingRoute(CityID from, CityID to, UnitID unit) const;
+    bool IsRouteAllowed(CityID from, CityID to, bool ignore_capacity) const;
+    bool HasAnyPath(CityID from, CityID to) const;
+    bool CanStartRoute(CityID from, CityID to, bool ignore_capacity) const;
+    bool CanStartRouteWithResource(CityID from, CityID to, Int resource) const;
+    // Return indicates that the native start body ran, even if a second path query failed.
+    bool StartRoute(Unit& unit, CityID from, CityID to, Int resource);
+    void UpdateCitiesAlongPath(const Path& path, Int owner, Int delta);
+    void ExpireRoute(CityID from, CityID to);
+    void CancelRoute(CityID from, CityID to);
+    void CleanupRemovedRoute(const Route& route, bool relocate, Int reason);
+    void RelocateTrader(Unit* unit, Int preferred);
+    Int GetEarliestEndTurnForRoute(Int start) const;
+    CityTrade* GetNearestPlayerCity(Int owner, Int plot, Int radius);
+    void MoveTo(Unit& unit, Int destination);
+
+    Route* EditTempRoute(CityID from, CityID to);
+    Route& CreateTempRoute(CityID from, CityID to, Int resource);
+    void DestroyTempRoute(const Route& route);
+    void CountTransportationFeaturesAlongPath(const Path& path, Int owner,
+                                              Features& counts, bool include_start) const;
+    Int GetYieldBonusForProgressDifference(Int owner, Int yield, Int other) const;
+    Int CalculateOriginYieldFromPath(CityID from, CityID to, Int yield) const;
+    Int CalculateDestinationYieldFromPath(CityID from, CityID to, Int yield) const;
+    Int CalculateOriginYieldFromPotentialRoute(CityID from, CityID to, Int yield) const;
+    Int CalculateDestinationYieldFromPotentialRoute(CityID from, CityID to, Int yield) const;
+    Int CalculateOriginYieldFromAttachingResource(CityID from, CityID to, Int yield, Int resource) const;
+    Int CalculateDestinationYieldFromAttachingResource(CityID from, CityID to, Int yield, Int resource) const;
+    Amounts CalculateOriginYieldsFromModifiers(CityID from, CityID to, Int resource, bool use_route, Int filter);
+    Amounts CalculateDestinationYieldsFromModifiers(CityID from, CityID to, Int resource, bool use_route, Int filter);
+    Int CalculateOriginYieldFromModifiers(CityID from, CityID to, Int yield, Int resource, bool use_route);
+    Int CalculateDestinationYieldFromModifiers(CityID from, CityID to, Int yield, Int resource, bool use_route);
+    Int CalculateTradeRouteOriginYield(CityID from, CityID to, Int yield, Int resource, bool skip_path);
+    Int CalculateTradeRouteDestinationYield(CityID from, CityID to, Int yield, Int resource, bool skip_path);
+    Int CalculateYieldFromOutgoingRoutes(CityID city, Int yield);
+    Int CalculateYieldFromIncomingRoutes(CityID city, Int yield);
+
+    // Local adapter. Keep this manager alive while the callbacks are installed.
+    void Bind(CityYields& yields);
+};
+
+struct MakeTradeRoute {
+    Int origin_plot = -1, destination_plot = -1, start_turn = -1;
+    Int Update(Manager& game, Unit& unit) const;
+    Int CheckComplete(Manager& game, const Unit& unit, bool& complete) const;
+};
+
+} // namespace c6::trade
