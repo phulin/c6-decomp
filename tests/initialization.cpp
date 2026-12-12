@@ -166,12 +166,12 @@ void test_processor() {
            "autoplay sentinels");
     t.new_game = false;
     t.advance_turn = t.turn_complete = t.needs_update = true;
-    g.last_ai_turn = 98;
+    g.processor.last_ai_turn = 98;
     g.InitializeProcessor();
     expect(t.new_game && !t.advance_turn && !t.turn_complete && t.needs_update &&
-           g.last_ai_turn == -1, "round flags and untouched update");
+           g.processor.last_ai_turn == -1, "round flags and untouched update");
     for (Id id = 0; id < 64; ++id) {
-        expect(g.turn_order[id] == id && g.last_initial_ai[id] == -1, "identity order");
+        expect(g.processor.turn_order[id] == id && g.processor.last_initial_ai[id] == -1, "identity order");
     }
 }
 
@@ -266,7 +266,7 @@ void test_slots() {
     for (Id id : {1, 2, 4, 3}) expect(g.ManagerInitializePlayer(id, 7), "allocate");
     g.InitializeAliveState(3, false);
     g.InitializeLists();
-    expect(g.lists.alive == Ids{5, 1, 2, 4} && g.lists.majors == Ids{5} &&
+    expect(g.processor.alive_order == g.lists.alive && g.lists.alive == Ids{5, 1, 2, 4} && g.lists.majors == Ids{5} &&
            g.lists.free == Ids{1} && g.lists.barbarians == Ids{2} && g.lists.minors == Ids{4} &&
            g.lists.ever_alive == g.allocation && g.lists.ever_minors == Ids{4} &&
            g.lists.ever_majors == Ids{5, 3} && g.lists.teams.at(8) == Ids{5, 3}, "allocation order");
@@ -282,7 +282,11 @@ void test_slots() {
     c.slots[5].status = c.slots[3].status = 1;
     g.InitializeLocalPlayer();
     expect(f.turn.local_player == 1000, "hotseat without human");
-    c.hotseat = false;
+    expect(c.IsHotseat() && c.IsAnyMultiplayer(), "hotseat game mode");
+    c.game_mode = 0;
+    expect(!c.IsHotseat() && c.IsAnyMultiplayer(), "other game modes");
+    c.game_mode = 0xe9685ee7;
+    expect(!c.IsHotseat() && !c.IsAnyMultiplayer(), "single player");
     f.local = 2;
     g.InitializeLocalPlayer();
     expect(f.turn.local_player == 2, "engine local player");

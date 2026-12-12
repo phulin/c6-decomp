@@ -1090,8 +1090,8 @@ void Processor::SetTurnActive(std::int32_t id, bool active, TurnEffects& effects
 // Partial. Sequential scan only. The scheduler handles phase transitions separately.
 // Linux XP2 RVA 0x2a0bf90
 void Processor::ActivateNextPlayer(TurnEffects& effects) {
-    for (std::int32_t id = 0; id < std::ssize(players); ++id) {
-        const auto& player = players[id];
+    for (auto id : turn_order) {
+        const auto& player = players.at(id);
         if (player.valid && player.NeedsSequentialActivate(/*simultaneous_turns=*/false)) {
             SetTurnActive(id, true, effects);
             return;
@@ -1233,6 +1233,7 @@ void Processor::DoTurnActivate(std::int32_t id, TurnEffects& effects) {
         player.first_activation = false;
         player.needs_activation_event = false;
         if (auto* manager = effects.managers[id]) {
+            if (manager->upkeep) manager->upkeep->turn = turn;
             manager->DoTurnActivate(first);
         } else {
             effects.DoTurnActivate(id, first);
@@ -1324,46 +1325,118 @@ void Processor::FinishPhase(TurnEffects& effects) {
     EndTurn(effects);
 }
 
-// Partial. Sequential phase, no asynchronous or out-of-turn work.
+// Linux XP2 RVA 0x2a0beb0
+void Processor::SetAIProcessed(TurnEffects& effects) {
+    const auto current = turn;
+    if (last_ai_turn != current) {
+        effects.EngineRequest(0x4fc6296a);
+        last_ai_turn = current;
+    }
+}
+
+// Linux XP2 RVA 0x2a0b2e0
+void Processor::SetInitialAIProcessed(std::int32_t id, TurnEffects& effects) {
+    const auto current = turn;
+    if (last_initial_ai.at(id) == current) return;
+    const auto& player = players[id];
+    UnitCounts counts;
+    GetUnitCounts(effects.Decisions(id), player.human, counts);
+    if (player.active && counts.excluded) return;
+    last_initial_ai[id] = current;
+    if (id == local_player) effects.EngineRequest(0x91d5ac36);
+}
+
+// Linux XP2 RVA 0x2a0c0c0
+std::vector<std::int32_t> Processor::GetPlayersToProcess(TurnEffects& effects) {
+    // Standalone rosters without a player manager allocate in slot order.
+    std::vector<std::int32_t> fallback;
+    if (alive_order.empty()) {
+        for (std::int32_t id = 0; id < std::ssize(players); ++id) {
+            if (players[id].alive) fallback.push_back(id);
+        }
+    }
+    const auto& alive = alive_order.empty() ? fallback : alive_order;
+    for (auto id : alive) {
+        const auto& p = players.at(id);
+        if (p.active && !p.human) return {id};
+    }
+
+    SetAIProcessed(effects);
+    if (local_player >= 0 && local_player < std::ssize(slot_status) && slot_status[local_player] == 4) {
+        effects.EngineRequest(0x715c87d1);
+    }
+    bool skip_inactive = auto_player_game;
+    std::vector<std::int32_t> selected;
+    for (auto id : alive) {
+        SetInitialAIProcessed(id, effects);
+        const auto& p = players[id];
+        if (p.active && p.human) {
+            selected.push_back(id);
+        } else if (!skip_inactive && !p.active && effects.HasOutOfTurnProcessing(id)) {
+            selected.push_back(id);
+            skip_inactive = true;
+        }
+    }
+    return selected;
+}
+
+static bool pending_diplomacy(TurnEffects& effects, std::int32_t id, bool include_open) {
+    return effects.HasPendingSessionStatements(id, 2) || effects.HasPendingAction(id, 2) ||
+           (include_open && effects.HasOpenSession(id, -1)) || effects.HasPendingDeal(id, 2) ||
+           effects.HasPendingControlStatements(1, 1);
+}
+
+// Linux XP2 RVA 0x2a0c2b0
+std::vector<std::int32_t> Processor::GetPlayersToDeactivate(TurnEffects& effects) {
+    std::vector<std::int32_t> selected;
+    for (auto id : turn_order) {
+        const auto& p = players.at(id);
+        if (!p.valid || !p.active) continue;
+        if (p.IsTurnComplete() || p.IsGameTurnComplete()) {
+            auto_player_game = false;
+        } else {
+            if (p.human || !effects.IsDoneTurn(id)) continue;
+            effects.ValidatePending(id);
+            if (pending_diplomacy(effects, id, false) && !any_multiplayer) continue;
+            UnitCounts counts;
+            GetUnitCounts(effects.Decisions(id), p.human, counts);
+        }
+        selected.push_back(id);
+    }
+    return selected;
+}
+
+// Partial. One sequential phase, with AI work supplied by TurnEffects.
 // Linux XP2 RVA 0x2a0cb70
 void Processor::Update(TurnEffects& effects) {
-    std::int32_t active;
     if (IsNewTurn()) {
         BeginTurn(effects, true);
-        active = ActivePlayer();
-        // The initial human activation yields before the first player update.
-        if (active != -1 && players[active].human) {
-            return;
-        }
+        const auto selected = GetPlayersToProcess(effects);
+        if (std::ranges::any_of(selected, [&](auto id) {
+                return players[id].human && players[id].alive;
+            })) return;
     } else {
         ValidateRoster();
-        active = ActivePlayer();
-        if (phase != 0 || active == -1) {
+        if (phase != 0 || ActivePlayer() == -1) {
             throw std::invalid_argument("expected one active player in the sequential phase");
         }
         SetNeedsUpdate(false);
     }
 
-    // An active NPC can consume up to 100 iterations in one GameCore update.
-    // A newly queued message waits until control returns to the caller.
-    for (int pass = 0; pass < 100 && active != -1; ++pass) {
-        UpdatePlayer(active, effects);
-        const auto& player = players[active];
-        if (player.IsTurnComplete() || player.IsGameTurnComplete() ||
-            (!player.human && effects.IsDoneTurn(active))) {
-            DeactivatePlayer(active, effects);
+    for (int pass = 0; pass < 100; ++pass) {
+        bool human = false;
+        for (auto id : GetPlayersToProcess(effects)) {
+            human |= players[id].human;
+            UpdatePlayer(id, effects);
         }
-
-        if (!player.active) {
+        for (auto id : GetPlayersToDeactivate(effects)) DeactivatePlayer(id, effects);
+        if (ActivePlayer() == -1) {
             ActivateNextPlayer(effects);
-            if (ActivePlayer() == -1) {
-                FinishPhase(effects);
-            }
+            if (ActivePlayer() == -1) FinishPhase(effects);
             return;
         }
-        if (player.human) {
-            return;
-        }
+        effects.WaitForJobs();
+        if (human || (!any_multiplayer && pending_diplomacy(effects, ActivePlayer(), true))) return;
     }
 }
 

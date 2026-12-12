@@ -1370,7 +1370,7 @@ void test_managed_upkeep() {
     };
     upkeep.deals.emplace(manager, 0);
     const int city_culture[] = {256};
-    upkeep.turn = 17;
+    upkeep.turn = -1;
     upkeep.culture_turn.yield.cities_q8 = city_culture;
     upkeep.culture_turn.era_start_turn = 17;
     upkeep.culture_turn.golden = true;
@@ -1384,15 +1384,18 @@ void test_managed_upkeep() {
     host.city_order = {5};
     host.cities = {{5, {0, -1}}};
 
-    Fixture f;
-    f.activation = &host.manager;
+    struct Bound final : Fixture {
+        void ReportTurn(TurnReport report) override { reports.push_back(report); }
+    } f;
+    f.state.turn = 17;
+    f.managers[0] = &host.manager;
     f.state.Update(f);
     check(techs.overflow_q8 == 44 && treasury.GetGoldBalance() == 0,
           "first scheduler yield ran player upkeep");
     f.state.Update(f);
     f.state.Update(f);
     host.manager.DoTurnActivate(false);
-    check(techs.progress_q8[0] == 300 && techs.overflow_q8 == 0 &&
+    check(upkeep.turn == 17 && techs.progress_q8[0] == 300 && techs.overflow_q8 == 0 &&
           treasury.GetGoldBalance() == 512 && culture.progress_q8[0] == 275 &&
           influence.points_earned_q8 == 256 &&
           resources.GetResourceAccumulationPerTurn(0) == 256 &&
@@ -1586,6 +1589,141 @@ void test_handoffs() {
     boundary(2, 0, 0, 0, 0, true, false, false, false);
     check(state.players[0].turn_updates == 1 && state.players[0].ai_updates == 0,
           "first update of next human turn");
+}
+
+void test_player_selection() {
+    struct Host final : Fixture {
+        std::vector<unsigned> requests;
+        std::vector<Id> queries;
+        std::vector<c6::UnitDecision> units;
+        void EngineRequest(unsigned hash) override {
+            if (hash == 0x4fc6296a) check(state.last_ai_turn != state.turn, "AI write order");
+            if (hash == 0x91d5ac36)
+                check(state.last_initial_ai.at(state.local_player) == state.turn, "local write order");
+            requests.push_back(hash);
+        }
+        std::span<const c6::UnitDecision> Decisions(Id id) override {
+            if (id == 0) return units;
+            return {};
+        }
+        bool HasOutOfTurnProcessing(Id id) override {
+            queries.push_back(id);
+            return true;
+        }
+    } f;
+    auto& s = f.state;
+    s.local_player = 0;
+    s.SetAIProcessed(f);
+    s.SetAIProcessed(f);
+    s.players[0].active = true;
+    f.units = {{.can_move = true}};
+    s.SetInitialAIProcessed(0, f);
+    check(s.last_initial_ai[0] == -1 && f.requests == std::vector<unsigned>{0x4fc6296a},
+          "active player with excluded unit");
+    f.units[0].ready_to_move = true;
+    s.SetInitialAIProcessed(0, f);
+    s.SetInitialAIProcessed(0, f);
+    check(f.requests == std::vector<unsigned>{0x4fc6296a, 0x91d5ac36}, "request once per turn");
+    ++s.turn;
+    f.units[0].ready_to_move = false;
+    s.players[0].active = false;
+    s.SetInitialAIProcessed(0, f);
+    check(f.requests.size() == 3 && s.last_initial_ai[0] == s.turn, "inactive exclusions");
+
+    s.alive_order = {63, 1, 62, 0};
+    for (Id id : s.alive_order) s.players[id].active = true;
+    s.slot_status[0] = 4;
+    check(s.GetPlayersToProcess(f) == std::vector<Id>{63} && s.last_ai_turn != s.turn &&
+          f.queries.empty() && f.requests.size() == 3, "first active NPC preempts both passes");
+    s.players[63].active = s.players[62].active = false;
+    check(s.GetPlayersToProcess(f) == std::vector<Id>{63, 1, 0} && f.queries == std::vector<Id>{63} &&
+          s.last_initial_ai[62] == s.turn && s.last_ai_turn == s.turn && !s.auto_player_game &&
+          f.requests.back() == 0x715c87d1, "all humans and one inactive in manager order");
+    s.auto_player_game = true;
+    check(s.GetPlayersToProcess(f) == std::vector<Id>{1, 0} && f.queries.size() == 1 &&
+          f.requests.size() == 6, "observer signal repeats while auto player suppresses inactive work");
+
+    Host g;
+    g.state.alive_order = {63, 0, 1, 62};
+    std::swap(g.state.turn_order[0], g.state.turn_order[1]);
+    g.state.Update(g);
+    check(g.state.ActivePlayer() == 1 && !g.state.players[1].turn_updates &&
+          g.state.last_initial_ai[1] == 1, "turn order and initial yield");
+    g.trace.clear();
+    g.state.Update(g);
+    check(g.trace == std::vector<std::string>{"inactive 63", "activate 1", "update 1"} &&
+          g.state.players[63].turn_updates == 0, "out-of-turn work before the human update");
+}
+
+void test_deactivation_diplomacy() {
+    struct Host final : Fixture {
+        std::string queries;
+        char pending_kind = 0;
+        void ValidatePending(Id id) override {
+            check(id == 62, "unexpected NPC validation");
+            queries += 'v';
+        }
+        bool HasPendingSessionStatements(Id id, Id mode) override {
+            check(id == 62 && mode == 2, "statement query");
+            queries += 's';
+            return pending_kind == 's';
+        }
+        bool HasPendingAction(Id id, Id mode) override {
+            check(id == 62 && mode == 2, "action query");
+            queries += 'a';
+            return pending_kind == 'a';
+        }
+        bool HasPendingDeal(Id id, Id mode) override {
+            check(id == 62 && mode == 2, "deal query");
+            queries += 'd';
+            return pending_kind == 'd';
+        }
+        bool HasPendingControlStatements(Id first, Id second) override {
+            check(first == 1 && second == 1, "control type statement query");
+            queries += 'g';
+            return pending_kind == 'g';
+        }
+        bool HasOpenSession(Id id, Id other) override {
+            check(id == 62 && other == -1, "open session query");
+            queries += 'o';
+            return pending_kind == 'o';
+        }
+        void WaitForJobs() override { queries += 'w'; }
+    } f;
+    auto& s = f.state;
+    s.hotseat = s.any_multiplayer = false;
+    s.auto_player_game = true;
+    s.players[62].active = true;
+    f.npc_done = true;
+    for (std::string expected : {"vs", "vsa", "vsad", "vsadg"}) {
+        f.queries.clear();
+        f.pending_kind = expected.back();
+        check(s.GetPlayersToDeactivate(f).empty() && f.queries == expected,
+              "pending diplomacy short circuit");
+    }
+    s.any_multiplayer = true;
+    check(s.GetPlayersToDeactivate(f) == std::vector<Id>{62} && s.auto_player_game,
+          "multiplayer pending exception");
+    f.queries.clear();
+    s.players[62].game_turn_complete = s.players[0].active = s.players[0].turn_complete = true;
+    std::swap(s.turn_order[62], s.turn_order[0]);
+    check(s.GetPlayersToDeactivate(f) == std::vector<Id>{62, 0} && !s.auto_player_game &&
+          f.queries.empty(), "explicit completion bypasses validation in turn order");
+
+    Host g;
+    g.state.any_multiplayer = g.state.hotseat = false;
+    std::swap(g.state.turn_order[0], g.state.turn_order[62]);
+    g.npc_done = true;
+    g.pending_kind = 'd';
+    g.state.Update(g);
+    check(g.queries == "vsadwsaod" && g.state.players[62].turn_updates == 1 &&
+          g.state.ActivePlayer() == 62, "pending deal yields after AI jobs");
+    g.pending_kind = 'o';
+    g.queries.clear();
+    g.npc_done = false;
+    g.state.Update(g);
+    check(g.queries == "wsao" && g.state.players[62].turn_updates == 2,
+          "open session yields without claiming completion");
 }
 
 void test_unready_and_npc_done() {
@@ -1912,6 +2050,8 @@ int main(int argc, char** argv) {
         test_unit_resets();
         test_player_predicates();
         test_handoffs();
+        test_player_selection();
+        test_deactivation_diplomacy();
         test_unready_and_npc_done();
         test_phase_automation_and_upkeep();
         test_phase_reports();

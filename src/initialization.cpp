@@ -42,6 +42,16 @@ bool Slot::IsMajor() const noexcept {
     return level == major;
 }
 
+// Linux XP2 RVA 0x28e4cf0
+bool Configuration::IsAnyMultiplayer() const noexcept {
+    return game_mode != 0xe9685ee7;
+}
+
+// Linux XP2 RVA 0x28e4d70
+bool Configuration::IsHotseat() const noexcept {
+    return game_mode == 0x0c67cee3;
+}
+
 // Linux XP2 RVA 0x28e49c0
 void Configuration::SetStartEra(Hash type) {
     const Id index = find_index(start_eras, type);
@@ -165,12 +175,13 @@ void Initializer::InitializeProcessor() {
     InitializePlayerProcessor();
     InitializePhaseProcessor();
     for (Id id = 0; id < 64; ++id) {
-        last_initial_ai[id] = -1;
-        turn_order[id] = id;
+        processor.last_initial_ai[id] = -1;
+        processor.turn_order[id] = id;
+        processor.slot_status[id] = config.slots[id].status;
     }
     processor.advance_turn = false;
     processor.turn_complete = false;
-    last_ai_turn = -1;
+    processor.last_ai_turn = -1;
     processor.new_game = true;
     InitializeAutoplay();
 }
@@ -249,7 +260,9 @@ bool Initializer::InitializePlayerManager() {
         turn.valid = turn.alive = turn.human = turn.major = turn.active = false;
     }
     processor.local_player = local_observer = -1;
-    processor.hotseat = config.hotseat;
+    processor.hotseat = config.IsHotseat();
+    processor.any_multiplayer = config.IsAnyMultiplayer();
+    processor.alive_order.clear();
     manager_initialized = true;
     return true;
 }
@@ -325,6 +338,7 @@ void Initializer::InitializeLists() {
             lists.ever_minors.push_back(id);
         }
     }
+    processor.alive_order = lists.alive;
 }
 
 // Linux XP2 RVA 0x2b52d60
@@ -338,7 +352,7 @@ void Initializer::InitializeLocalPlayer() {
     if (config.world_builder) {
         SetLocalPlayer(-1);
         local_observer = 1000;
-    } else if (!config.hotseat) {
+    } else if (!config.IsHotseat()) {
         const Id id = effects.EngineLocalPlayer();
         SetLocalPlayer(id >= 0 && id < 64 && processor.players[id].valid ? id : -1);
     } else {

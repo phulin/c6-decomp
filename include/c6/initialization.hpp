@@ -65,10 +65,13 @@ struct Configuration {
     std::map<Hash, Id> difficulties, civilizations, leaders;
     std::uint32_t sync_seed = 0, map_seed = 0;
     Hash map_size = none;
-    bool hotseat = true, world_builder = false;
+    Hash game_mode = 0x0c67cee3;
+    bool world_builder = false;
     bool map_world_builder = false, map_wrap = true;
     std::array<Slot, 64> slots{};
 
+    [[nodiscard]] bool IsHotseat() const noexcept;
+    [[nodiscard]] bool IsAnyMultiplayer() const noexcept;
     void SetStartEra(Hash type);
     void ValidateConfiguration();
     [[nodiscard]] Id GetStartYear() const;
@@ -169,8 +172,7 @@ struct Initializer {
     bool initialized = false, initializing = false;
     std::uint32_t game_state_locks = 0;
     Id max_turns = 0;
-    std::array<Id, 64> last_initial_ai{}, turn_order{};
-    Id last_ai_turn = -1, processing_automation = -1, autoplay_resume_as = -1;
+    Id processing_automation = -1, autoplay_resume_as = -1;
     Id phase_time_limit = 0, last_valid_phase = -1;
     std::vector<bool> disabled_segments{};
     bool manager_initialized = false;

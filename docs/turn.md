@@ -1,8 +1,7 @@
 # Sequential hotseat turn handoff
 
-The C++ `Processor` models the scheduler for a fixed roster, identity turn
-order, at least one living major civilization, one sequential tactical phase
-and no out-of-turn AI work. The fixture begins on turn 1 with humans 0 and 1
+The C++ `Processor` models the scheduler for a fixed roster with at least one living
+major civilization and one sequential tactical phase. The fixture begins on turn 1 with humans 0 and 1
 and nonhumans 62 and 63. The human who just finished remains the local player
 through NPC activations. A new human activation becomes decision-ready on a
 subsequent update.
@@ -58,10 +57,35 @@ The base gameplay data in `turnphases.xml` describes the sequential phase.
 `expansion2_turnphases.xml` adds World Congress segments. This path assumes
 those additional segments are disabled. Network, simultaneous and dynamic
 activation, turn expiration timers, autoplay state application, player
-revival, changed turn order, asynchronous jobs and diplomacy stalls are outside scope. The API rejects unsupported
+revival and the execution of asynchronous jobs are outside scope. The API rejects unsupported
 rosters, inactive senders and signed turn overflow. These are local checks.
 Stock ignores some invalid messages and has no equivalent active-sender guard
 in the inspected message handler.
+
+## Player selection and pending diplomacy
+
+The manager supplies living players in allocation order. Standalone fixtures
+default to slot order. The separate 64-entry turn order determines who
+activates next and the order of deactivations. Keep both lists current.
+
+* At `0x2a0c0c0` the first active nonhuman preempts all other work. Otherwise
+  the scheduler marks global AI processing once per round (`0x2a0beb0`), sends
+  an extra request for local slot status 4 on every pass, and checks each
+  living player's initial processing (`0x2a0b2e0`). Only active players with
+  a nonzero excluded count at offset 8 of UnitCounts defer this last mark.
+  Global notification precedes its timestamp write. The local one follows it.
+* All active humans and at most one inactive player can run in one pass.
+  Auto player mode suppresses that inactive work. The initial human yield
+  occurs after selection, before any player update.
+* At `0x2a0c2b0` either explicit completion bit clears auto player mode.
+  Otherwise a done nonhuman validates pending diplomacy. Single player
+  waits for statements, actions, deals or statements matching control type 1
+  and direction 1. At `0x2a0d280` the scheduler waits for AI jobs and also
+  yields for open sessions before repeating an NPC pass. Hotseat is a
+  multiplayer mode (`0x28e4cf0`, `0x28e4d70`).
+* These branches have direct synthetic tests. The archived replay supplies
+  NPC decisions. The scheduler refreshes the bound upkeep turn at activation
+  so score and culture use the current round.
 
 ## World startup
 

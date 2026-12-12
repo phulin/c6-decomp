@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/blocking.hpp"
 #include "c6/combat.hpp"
 #include "c6/movement.hpp"
 #include "c6/skip_turn.hpp"
@@ -462,6 +463,16 @@ public:
     void ResetAccumulatedTurnTime() noexcept;
 
     virtual ~TurnEffects() = default;
+    virtual void EngineRequest(std::uint32_t) {}
+    virtual std::span<const UnitDecision> Decisions(std::int32_t) { return {}; }
+    virtual bool HasOutOfTurnProcessing(std::int32_t) { return false; }
+    virtual void ValidatePending(std::int32_t) {}
+    virtual bool HasPendingSessionStatements(std::int32_t, std::int32_t) { return false; }
+    virtual bool HasPendingControlStatements(std::int32_t, std::int32_t) { return false; }
+    virtual bool HasPendingAction(std::int32_t, std::int32_t) { return false; }
+    virtual bool HasPendingDeal(std::int32_t, std::int32_t) { return false; }
+    virtual bool HasOpenSession(std::int32_t, std::int32_t) { return false; }
+    virtual void WaitForJobs() {}
     virtual void BeginPlayerTurn(std::int32_t player) = 0;
     virtual void BeginWorldTurn(std::int32_t turn) = 0;
     virtual void BeginPhase(std::int32_t phase) = 0;
@@ -500,7 +511,22 @@ struct Autoplay {
 
 class Processor {
 public:
-    // Identity turn order, exactly one sequential phase, no out-of-turn work.
+    // Player manager order can differ from sequential activation order.
+    std::vector<std::int32_t> alive_order{};
+    std::array<std::int32_t, 64> turn_order = [] {
+        std::array<std::int32_t, 64> ids{};
+        for (int i = 0; i < 64; ++i) ids[i] = i;
+        return ids;
+    }();
+    std::array<std::int32_t, 64> last_initial_ai = [] {
+        std::array<std::int32_t, 64> turns{};
+        turns.fill(-1);
+        return turns;
+    }();
+    std::array<std::int32_t, 64> slot_status{};
+    std::int32_t last_ai_turn = -1;
+    bool auto_player_game = false;
+    bool any_multiplayer = true;
     std::array<PlayerTurn, 64> players{};
     std::int32_t turn = 1;
     std::int32_t phase = -1;
@@ -531,6 +557,10 @@ public:
     void EndPhase(TurnEffects& effects);
     void EndPlayerTurns(TurnEffects& effects);
     void EndTurn(TurnEffects& effects);
+    void SetAIProcessed(TurnEffects& effects);
+    void SetInitialAIProcessed(std::int32_t player, TurnEffects& effects);
+    std::vector<std::int32_t> GetPlayersToProcess(TurnEffects& effects);
+    std::vector<std::int32_t> GetPlayersToDeactivate(TurnEffects& effects);
     void Update(TurnEffects& effects);
     void GameUpdate(TurnEffects& effects);
     [[nodiscard]] bool NeedsTurnAdvance() const noexcept;

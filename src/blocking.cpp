@@ -6,6 +6,7 @@
 
 namespace c6 {
 
+// Linux XP2 RVA 0x2b5c0d0
 void GetUnitCounts(std::span<const UnitDecision> units, bool human, UnitCounts& counts) {
     for (const auto& unit : units) {
         ++counts.total;

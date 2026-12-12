@@ -96,10 +96,12 @@ rva	implementation	test	status	limits
 0x2983170	c6::movement::Relations::IsAllied	tests/movement.cpp CheckPlacementRelations	implemented	Reverse triangular AllianceTypes array.
 0x2983880	c6::movement::Relations::IsPermanentlyAllied	tests/movement.cpp CheckPlacementRelations	implemented	Separate symmetric bool array.
 0x2983ba0	c6::movement::Relations::IsAtWar	tests/movement.cpp CheckPlacementRelations	implemented	Reverse triangular WarTypes array.
+0x2a0b2e0	c6::Processor::SetInitialAIProcessed	tests/turn.cpp test_player_selection	implemented	Caller supplies ordered unit predicates and receives local engine requests.
+0x2a0beb0	c6::Processor::SetAIProcessed	tests/turn.cpp test_player_selection	implemented	Engine request delivered by the host.
 0x2a0bef0	c6::Processor::BeginTurn	tests/turn.cpp test_handoffs	partial	Fixed sequential activation. No diplomacy-dependent simultaneous mode.
-0x2a0bf90	c6::Processor::ActivateNextPlayer	tests/turn.cpp test_handoffs	partial	Identity turn order and one sequential phase only.
-0x2a0c0c0	c6::Processor::Update	tests/turn.cpp test_handoffs	partial	Selects the single active player. No inactive AI processing.
-0x2a0c2b0	c6::Processor::Update	tests/turn.cpp test_unready_and_npc_done	partial	Checks only the active sequential player for completion or NPC termination.
+0x2a0bf90	c6::Processor::ActivateNextPlayer	tests/turn.cpp test_handoffs	partial	One sequential phase only.
+0x2a0c0c0	c6::Processor::GetPlayersToProcess	tests/turn.cpp test_player_selection	implemented	AI Control supplies out-of-turn work.
+0x2a0c2b0	c6::Processor::GetPlayersToDeactivate	tests/turn.cpp test_deactivation_diplomacy	implemented	Caller supplies AI completion, unit and pending diplomacy queries.
 0x2a0c430	c6::Processor::IsNewTurn	tests/turn.cpp test_handoffs	implemented	-
 0x2a0c460	c6::Processor::BeginTurn	tests/turn.cpp test_handoffs, test_world_dispatch	partial	Single phase, optional WorldTurnManager. Rejects signed turn overflow.
 0x2a0c750	c6::Processor::EndTurn	tests/turn.cpp test_end_broadcast	implemented	Local admission checks enforce one sequential phase. Platform logging excluded.
@@ -107,7 +109,7 @@ rva	implementation	test	status	limits
 0x2a0c9e0	c6::Processor::BeginTurn	tests/turn.cpp test_handoffs	partial	Phase zero only. No simultaneous player activation.
 0x2a0ca90	c6::Processor::EndPhase	tests/turn.cpp test_phase_reports	implemented	Phase signal and separate report.
 0x2a0cae0	c6::Processor::FinishPhase	tests/turn.cpp test_phase_automation_and_upkeep	partial	Sequential automation in identity order only.
-0x2a0cb70	c6::Processor::Update	tests/turn.cpp test_handoffs	partial	Fixed hotseat roster and one sequential phase. No simultaneous, asynchronous or out-of-turn work.
+0x2a0cb70	c6::Processor::Update	tests/turn.cpp test_handoffs	partial	Fixed hotseat roster and one sequential phase. Host supplies AI jobs. No simultaneous activation.
 0x2a0d4a0	c6::Processor::NeedsUpdate	tests/turn.cpp test_phase_reports	implemented	-
 0x2a0d4b0	c6::Processor::SetNeedsUpdate	tests/turn.cpp test_phase_reports	implemented	-
 0x2a0d4c0	c6::Processor::NeedsTurnAdvance	tests/turn.cpp test_completion_delivery	implemented	-

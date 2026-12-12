@@ -9,6 +9,8 @@ rva	implementation	test	status	limits
 0x2661d60	c6::initialization::Initializer::GetGameEndTurn	tests/initialization.cpp test_calendar	implemented	Attached game configuration required.
 0x2824790	c6::initialization::Initializer::InitializeAutoplay	tests/initialization.cpp test_processor	implemented	Logging excluded.
 0x28e49c0	c6::initialization::Configuration::SetStartEra	tests/initialization.cpp test_calendar	implemented	-
+0x28e4cf0	c6::initialization::Configuration::IsAnyMultiplayer	tests/initialization.cpp test_slots	implemented	Reads the configured game mode hash.
+0x28e4d70	c6::initialization::Configuration::IsHotseat	tests/initialization.cpp test_slots	implemented	Reads the configured game mode hash.
 0x28eb9c0	c6::initialization::Slot::IsMajor	tests/initialization.cpp test_slots	implemented	-
 0x28ec1a0	c6::initialization::Slot::IsParticipant	tests/initialization.cpp test_slots	implemented	-
 0x28ec230	c6::initialization::Slot::IsHuman	tests/initialization.cpp test_slots	implemented	-
@@ -32,7 +34,7 @@ rva	implementation	test	status	limits
 0x29fb730	c6::initialization::Initializer::SetCurrentGameTurn	tests/initialization.cpp test_calendar	implemented	-
 0x29fb890	c6::initialization::MapParameters::MapParameters	tests/initialization.cpp test_new_game	implemented	-
 0x29fb8c0	c6::initialization::Initializer::DisableVisibilityUpdateMessages	tests/initialization.cpp test_new_game	implemented	-
-0x2a0b240	c6::initialization::Initializer::InitializeProcessor	tests/initialization.cpp test_processor	implemented	Processor consumes the initial identity order only.
+0x2a0b240	c6::initialization::Initializer::InitializeProcessor	tests/initialization.cpp test_processor	implemented	Initial order and AI timestamps live on Processor.
 0x2a54810	c6::initialization::Initializer::InitializePhaseProcessor	tests/initialization.cpp test_processor	implemented	Caller sizes segment flags and supplies phase data.
 0x2aee770	c6::initialization::Initializer::SetEra	tests/initialization.cpp test_players	implemented	Signals and reports supplied, city order provided.
 0x2aee920	c6::initialization::Initializer::SetStartingEra	tests/initialization.cpp test_players	implemented	-
