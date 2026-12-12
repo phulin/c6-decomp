@@ -78,7 +78,7 @@ Integer read_decimal(std::istream& input, const char* field)
 
 } // namespace
 
-std::int32_t combat_damage(const CombatInputs& inputs, Random* random)
+std::int32_t CalculateDamage(const DamageParameters& inputs, Random* random)
 {
     const std::int32_t extra = random ? random->Get(extra_damage_bound) : extra_damage_bound / 2;
     if (inputs.defender_strength_q8 == 0) {
@@ -117,9 +117,9 @@ std::int32_t combat_damage(const CombatInputs& inputs, Random* random)
     return damage > inputs.defender_max_hp ? inputs.defender_max_hp : damage;
 }
 
-CombatInputs read_combat_inputs(std::istream& input)
+DamageParameters read_combat_inputs(std::istream& input)
 {
-    CombatInputs inputs{};
+    DamageParameters inputs{};
     inputs.attacker_strength_q8 = read_decimal<std::int32_t>(input, "invalid attacker strength");
     inputs.defender_strength_q8 = read_decimal<std::int32_t>(input, "invalid defender strength");
     inputs.defender_max_hp = read_decimal<std::int32_t>(input, "invalid defender max HP");
@@ -129,8 +129,8 @@ CombatInputs read_combat_inputs(std::istream& input)
     inputs.power_scaling_q8 = read_decimal<std::int32_t>(input, "invalid power scaling");
     inputs.min_damage = read_decimal<std::int32_t>(input, "invalid minimum damage");
     inputs.base_damage = read_decimal<std::int32_t>(input, "invalid base damage");
-    read_decimal<std::int32_t>(input, "invalid power dampener");
-    read_decimal<std::int32_t>(input, "invalid maximum extra damage");
+    inputs.power_dampener = read_decimal<std::int32_t>(input, "invalid power dampener");
+    inputs.max_extra_damage = read_decimal<std::int32_t>(input, "invalid maximum extra damage");
     const auto bypass = read_decimal<std::int32_t>(input, "invalid outer defense bypass");
     if (bypass != 0 && bypass != 1) {
         throw std::invalid_argument("outer defense bypass must be 0 or 1");
@@ -143,7 +143,7 @@ void combat_command(std::istream& input, std::ostream& output)
 {
     const auto inputs = read_combat_inputs(input);
     if ((input >> std::ws).eof()) {
-        output << combat_damage(inputs) << '\n';
+        output << CalculateDamage(inputs) << '\n';
         return;
     }
 
@@ -153,7 +153,7 @@ void combat_command(std::istream& input, std::ostream& output)
     if (!(input >> std::ws).eof()) {
         throw std::invalid_argument("unexpected trailing combat argument");
     }
-    const auto damage = combat_damage(inputs, &random);
+    const auto damage = CalculateDamage(inputs, &random);
     output << damage << ' ' << random.seed << ' ' << random.calls << '\n';
 }
 

@@ -71,8 +71,8 @@ void test_resume() {
               same_random(restored.map, game.map) && same_random(restored.policy, game.policy),
           "restore lost random state");
     check(restored.cities.size() == 2 && restored.cities.at(2).population == 2 &&
-              restored.cities.at(2).food_q8 == 1024 && restored.cities.at(9).population == 2 &&
-              restored.cities.at(9).food_q8 == 0,
+              restored.cities.at(2).growth.GetFood() == 1024 && restored.cities.at(9).population == 2 &&
+              restored.cities.at(9).growth.GetFood() == 0,
           "restore lost city state");
     check(run(restored, "snapshot") == snapshot, "snapshot round trip lost state");
 

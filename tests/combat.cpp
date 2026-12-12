@@ -11,7 +11,7 @@
 
 namespace {
 
-constexpr c6::CombatInputs ordinary{256, 256, 100, 0, 0, 0, 256, 1, 24, false};
+constexpr c6::DamageParameters ordinary{256, 256, 100, 0, 0, 0, 256, 1, 24, 0, 0, false};
 constexpr std::uint32_t garrison = 0x5e97d629;
 constexpr auto i32_min = std::numeric_limits<std::int32_t>::min();
 constexpr auto i32_max = std::numeric_limits<std::int32_t>::max();
@@ -23,9 +23,9 @@ void check(bool condition, std::string_view failure)
     }
 }
 
-void check_damage(c6::CombatInputs input, std::int32_t expected, std::string_view failure)
+void check_damage(c6::DamageParameters input, std::int32_t expected, std::string_view failure)
 {
-    const auto actual = c6::combat_damage(input);
+    const auto actual = c6::CalculateDamage(input);
     if (actual != expected) {
         std::ostringstream error;
         error << failure << " (expected " << expected << ", got " << actual << ')';
@@ -44,6 +44,10 @@ void check_formula()
     input.attacker_strength_q8 = 512;
     input.power_scaling_q8 = 64;
     check_damage(input, 39, "positive fractional exponent");
+
+    input.power_dampener = i32_min;
+    input.max_extra_damage = i32_max;
+    check_damage(input, 39, "power dampener and maximum extra damage leave damage unchanged");
 
     input.attacker_strength_q8 = i32_max;
     input.defender_strength_q8 = i32_min;
@@ -88,7 +92,7 @@ void check_defenses()
     input.outer_max_hp = 1 << 24;
     input.outer_damage = -1;
     try {
-        c6::combat_damage(input);
+        c6::CalculateDamage(input);
     } catch (const std::invalid_argument&) {
         return;
     }
@@ -102,18 +106,18 @@ void check_random()
     actual.calls = 42;
     auto expected = actual;
     const auto extra = expected.Get(12);
-    check(c6::combat_damage(ordinary, &actual) == ordinary.base_damage + extra, "randomized extra damage");
+    check(c6::CalculateDamage(ordinary, &actual) == ordinary.base_damage + extra, "randomized extra damage");
     check(actual.seed == expected.seed && actual.calls == expected.calls, "ordinary damage advances the RNG once");
 
     auto input = ordinary;
     input.attacker_strength_q8 = 0;
     expected.Get(12);
-    check(c6::combat_damage(input, &actual) == input.min_damage, "zero attacker strength returns the minimum");
+    check(c6::CalculateDamage(input, &actual) == input.min_damage, "zero attacker strength returns the minimum");
     check(actual.seed == expected.seed && actual.calls == expected.calls, "zero attacker strength still draws once");
 
     input.defender_strength_q8 = 0;
     expected.Get(12);
-    check(c6::combat_damage(input, &actual) == input.defender_max_hp, "zero defender strength wins over zero attacker");
+    check(c6::CalculateDamage(input, &actual) == input.defender_max_hp, "zero defender strength wins over zero attacker");
     check(actual.seed == expected.seed && actual.calls == expected.calls, "zero defender strength still draws once");
 }
 
@@ -133,6 +137,28 @@ void expect_invalid(std::string_view line)
         return;
     }
     throw std::runtime_error("accepted malformed command: " + std::string(line));
+}
+
+void check_read_combat_inputs()
+{
+    std::istringstream input("128 -64 90 24 50 4294967295 32 2 18 -20 99 1 115 42");
+    const auto parameters = c6::read_combat_inputs(input);
+    check(parameters.attacker_strength_q8 == 128, "read attacker strength");
+    check(parameters.defender_strength_q8 == -64, "read defender strength");
+    check(parameters.defender_max_hp == 90, "read defender max HP");
+    check(parameters.outer_damage == 24, "read outer damage");
+    check(parameters.outer_max_hp == 50, "read outer max HP");
+    check(parameters.defense_hash == std::numeric_limits<std::uint32_t>::max(), "read defense hash");
+    check(parameters.power_scaling_q8 == 32, "read power scaling");
+    check(parameters.min_damage == 2, "read minimum damage");
+    check(parameters.base_damage == 18, "read base damage");
+    check(parameters.power_dampener == -20, "read power dampener");
+    check(parameters.max_extra_damage == 99, "read maximum extra damage");
+    check(parameters.bypass_outer_defenses, "read outer defense bypass");
+
+    std::uint32_t seed = 0;
+    std::uint32_t calls = 0;
+    check(static_cast<bool>(input >> seed >> calls) && seed == 115 && calls == 42, "leave random arguments available");
 }
 
 void check_command()
@@ -166,6 +192,7 @@ int main()
         check_formula();
         check_defenses();
         check_random();
+        check_read_combat_inputs();
         check_command();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

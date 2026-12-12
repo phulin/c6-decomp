@@ -16,7 +16,7 @@ namespace c6 {
 namespace {
 
 constexpr char snapshot_version[] = "c6-game-v1";
-constexpr std::int32_t standard_speed = 100;
+constexpr Economic standard{100};
 
 std::string read_token(std::istream& input, const char* field) {
     std::string token;
@@ -58,20 +58,20 @@ Random& named_stream(Game& game, const std::string& name) {
     throw std::invalid_argument("unknown game random stream: " + name);
 }
 
-std::pair<std::uint32_t, CityGrowth> read_city(std::istream& input) {
+std::pair<std::uint32_t, City> read_city(std::istream& input) {
     const auto id = read_number<std::uint32_t>(input, "city ID");
-    const CityGrowth city{
+    const City city{
         read_number<std::int32_t>(input, "population"),
         read_number<std::int32_t>(input, "food_q8"),
     };
-    (void)city.GetGrowthThreshold(standard_speed);
-    if (city.food_q8 < 0) {
+    (void)standard.GetGrowthThreshold(city.population);
+    if (city.growth.GetFood() < 0) {
         throw std::invalid_argument("stored food must be nonnegative");
     }
     return {id, city};
 }
 
-void add_city(Game& game, const std::pair<std::uint32_t, CityGrowth>& city) {
+void add_city(Game& game, const std::pair<std::uint32_t, City>& city) {
     if (!game.cities.insert(city).second) {
         throw std::invalid_argument("duplicate city ID");
     }
@@ -99,7 +99,7 @@ void write_snapshot(std::ostream& output, const Game& game) {
     write_random(snapshot, game.policy);
     snapshot << ' ' << game.cities.size();
     for (const auto& [id, city] : game.cities) {
-        snapshot << ' ' << id << ' ' << city.population << ' ' << city.food_q8;
+        snapshot << ' ' << id << ' ' << city.population << ' ' << city.growth.GetFood();
     }
     output << snapshot.str() << '\n';
 }
@@ -135,7 +135,7 @@ void setup(std::istream& input, Game& game) {
     game = std::move(configured);
 }
 
-CityGrowth apply_growth(std::istream& input, Game& game) {
+City apply_growth(std::istream& input, Game& game) {
     const auto id = read_number<std::uint32_t>(input, "city ID");
     const auto delta = read_number<std::int32_t>(input, "delta_q8");
     require_end(input);
@@ -145,7 +145,7 @@ CityGrowth apply_growth(std::istream& input, Game& game) {
     }
     auto next = entry->second;
     try {
-        next.AddGrowth(delta, standard_speed);
+        CityGrowth::AddGrowth(next, delta, standard);
     } catch (const std::overflow_error& error) {
         throw std::invalid_argument(error.what());
     }
@@ -198,13 +198,13 @@ void game_command(std::istream& input, std::ostream& output, Game& game) {
         output << "ok\n";
     } else if (command == "growth") {
         const auto city = apply_growth(fields, game);
-        output << city.population << ' ' << city.food_q8 << '\n';
+        output << city.population << ' ' << city.growth.GetFood() << '\n';
     } else if (command == "combat") {
         const auto parameters = read_combat_inputs(fields);
         require_end(fields);
         Random gameplay;
         gameplay = game.gameplay;
-        const auto damage = combat_damage(parameters, &gameplay);
+        const auto damage = CalculateDamage(parameters, &gameplay);
         game.gameplay = gameplay;
         output << damage << '\n';
     } else {

@@ -10,7 +10,11 @@
 namespace {
 
 constexpr std::int32_t food_unit = 256;
-constexpr std::int32_t standard = 100;
+constexpr c6::Economic standard{100};
+constexpr c6::Economic online{50};
+constexpr c6::Economic quick{67};
+constexpr c6::Economic epic{150};
+constexpr c6::Economic marathon{300};
 
 void Check(bool condition, const char* message) {
     if (!condition) {
@@ -32,88 +36,123 @@ void CheckThresholds() {
     constexpr std::array<std::int32_t, 10> standard_thresholds{
         15, 24, 33, 44, 55, 66, 77, 89, 101, 114,
     };
-    c6::CityGrowth city;
+    std::int32_t population = 1;
     for (const auto threshold : standard_thresholds) {
-        Check(city.GetGrowthThreshold(standard) == threshold, "Standard threshold");
-        ++city.population;
+        Check(standard.GetGrowthThreshold(population) == threshold, "Standard threshold");
+        ++population;
     }
 
-    city.population = 3;
-    Check(city.GetGrowthThreshold(50) == 16, "Online threshold");
-    Check(city.GetGrowthThreshold(67) == 22, "Quick threshold");
-    Check(city.GetGrowthThreshold(150) == 50, "Epic threshold");
-    Check(city.GetGrowthThreshold(300) == 101, "Marathon retains fractional food during scaling");
-
-    using Limits = std::numeric_limits<std::int32_t>;
-    Check(c6::CityGrowth::AdjustForGameSpeed(-3, 50) == -1, "speed truncates toward zero");
-    Check(c6::CityGrowth::AdjustForGameSpeed(Limits::max(), 300) == Limits::max(),
-        "speed saturates at the signed maximum");
-    Check(c6::CityGrowth::AdjustForGameSpeed(Limits::min(), 300) == Limits::min(),
-        "speed saturates at the signed minimum");
+    Check(online.GetGrowthThreshold(3) == 16, "Online threshold");
+    Check(quick.GetGrowthThreshold(3) == 22, "Quick threshold");
+    Check(epic.GetGrowthThreshold(3) == 50, "Epic threshold");
+    Check(marathon.GetGrowthThreshold(3) == 101, "Marathon retains fractional food during scaling");
+    CheckThrows<std::invalid_argument>([] { (void)standard.GetGrowthThreshold(0); },
+        "threshold validates population");
 }
 
-void CheckFoodAndHousing() {
-    const c6::CityGrowth city{7, 1023};
-    Check(city.GetFood() == 1023, "food preserves raw Q8");
-    Check(city.GetFoodConsumption() == 14, "food consumption is two per citizen");
-    Check(city.GetFoodSurplus(13 * food_unit + 1) == -food_unit + 1,
-        "negative food surplus preserves fractions");
+void CheckGameSpeedAdjustment() {
+    using Limits = std::numeric_limits<std::int32_t>;
+    Check(online.AdjustForGameSpeed(-3) == -1, "speed truncates toward zero");
+    Check(quick.AdjustForGameSpeed(300) == 201, "Quick scales Q8 food by 67 percent");
+    Check(marathon.AdjustForGameSpeed(Limits::max()) == Limits::max(),
+        "speed saturates at the signed maximum");
+    Check(marathon.AdjustForGameSpeed(Limits::min()) == Limits::min(),
+        "speed saturates at the signed minimum");
+    CheckThrows<std::invalid_argument>([] { (void)c6::Economic{75}.AdjustForGameSpeed(1); },
+        "unsupported game speed");
+}
 
-    Check(city.GetHousingGrowthMultiplier(2) == 0, "five over housing prevents growth");
-    Check(city.GetHousingGrowthMultiplier(3) == 64, "four over housing quarters growth");
-    Check(city.GetHousingGrowthMultiplier(7) == 64, "no free housing quarters growth");
-    Check(city.GetHousingGrowthMultiplier(8) == 128, "one free housing halves growth");
-    Check(city.GetHousingGrowthMultiplier(9) == 256, "two free housing gives full growth");
-    Check(city.GetHousingGrowthMultiplier(std::numeric_limits<std::int32_t>::min()) == 0,
-        "housing difference is computed in a wide signed type");
+void CheckFoodConsumption() {
+    Check(standard.GetFoodConsumption(7) == 14, "food consumption is two per citizen");
+    CheckThrows<std::invalid_argument>([] { (void)standard.GetFoodConsumption(1001); },
+        "consumption validates population");
+}
+
+void CheckFood() {
+    const c6::City city{7, 1023};
+    Check(city.growth.GetFood() == 1023, "food preserves raw Q8");
+}
+
+void CheckFoodSurplus() {
+    const c6::City city{7, 1023};
+    Check(c6::CityGrowth::GetFoodSurplus(city, 13 * food_unit + 1, standard) == -food_unit + 1,
+        "negative food surplus preserves fractions");
+    Check(c6::CityGrowth::GetFoodSurplus(city, 14 * food_unit + 1, standard) == 1,
+        "positive food surplus preserves fractions");
+    constexpr auto minimum_yield = std::numeric_limits<std::int32_t>::min();
+    CheckThrows<std::overflow_error>([&] {
+        (void)c6::CityGrowth::GetFoodSurplus(city, minimum_yield, standard);
+    }, "overflow calculating surplus");
+}
+
+void CheckHousingSurplusReduction() {
+    Check(standard.GetHousingSurplusReduction(-5) == 0, "five over housing prevents growth");
+    Check(standard.GetHousingSurplusReduction(-4) == 64, "four over housing quarters growth");
+    Check(standard.GetHousingSurplusReduction(0) == 64, "no free housing quarters growth");
+    Check(standard.GetHousingSurplusReduction(1) == 128, "one free housing halves growth");
+    Check(standard.GetHousingSurplusReduction(2) == 256, "two free housing gives full growth");
 }
 
 void CheckPopulationChanges() {
-    c6::CityGrowth city{1, 3839};
-    city.AddGrowth(768, standard);
-    Check(city.population == 2 && city.food_q8 == 767, "growth preserves fractional carryover");
-    city.AddGrowth(768, standard);
-    Check(city.population == 2 && city.food_q8 == 1535, "growth accumulates food below threshold");
+    c6::City city{1, 3839};
+    c6::CityGrowth::AddGrowth(city, 768, standard);
+    Check(city.population == 2 && city.growth.GetFood() == 767, "growth preserves fractional carryover");
+    c6::CityGrowth::AddGrowth(city, 768, standard);
+    Check(city.population == 2 && city.growth.GetFood() == 1535, "growth accumulates food below threshold");
 
-    city = c6::CityGrowth{1, 0};
-    city.AddGrowth((15 + 24) * food_unit, standard);
-    Check(city.population == 2 && city.food_q8 == 24 * food_unit,
+    city = c6::City{1, 0};
+    c6::CityGrowth::AddGrowth(city, (15 + 24) * food_unit, standard);
+    Check(city.population == 2 && city.growth.GetFood() == 24 * food_unit,
         "carryover may equal the new threshold");
-    city.AddGrowth(0, standard);
-    Check(city.population == 3 && city.food_q8 == 0, "an exact threshold is enough to grow");
+    c6::CityGrowth::AddGrowth(city, 0, standard);
+    Check(city.population == 3 && city.growth.GetFood() == 0, "an exact threshold is enough to grow");
 
-    city = c6::CityGrowth{1, 0};
-    city.AddGrowth((15 + 24) * food_unit + 1, standard);
-    Check(city.population == 2 && city.food_q8 == 23 * food_unit,
+    city = c6::City{1, 0};
+    c6::CityGrowth::AddGrowth(city, (15 + 24) * food_unit + 1, standard);
+    Check(city.population == 2 && city.growth.GetFood() == 23 * food_unit,
         "excess carryover becomes one whole food short of the new threshold");
 
-    city = c6::CityGrowth{2, food_unit};
-    city.AddGrowth(-2 * food_unit, standard);
-    Check(city.population == 1 && city.food_q8 == 13 * food_unit,
+    city = c6::City{2, food_unit};
+    c6::CityGrowth::AddGrowth(city, -2 * food_unit, standard);
+    Check(city.population == 1 && city.growth.GetFood() == 13 * food_unit,
         "starvation applies the original delta to the smaller city's threshold");
-    city.AddGrowth(-14 * food_unit, standard);
-    Check(city.population == 1 && city.food_q8 == 0, "starvation at population one clears food");
+    c6::CityGrowth::AddGrowth(city, -14 * food_unit, standard);
+    Check(city.population == 1 && city.growth.GetFood() == 0, "starvation at population one clears food");
 
-    city = c6::CityGrowth{5, 1};
-    city.AddGrowth(-100 * food_unit, standard);
-    Check(city.population == 4 && city.food_q8 == 0, "starvation removes at most one citizen");
+    city = c6::City{5, 1};
+    c6::CityGrowth::AddGrowth(city, -100 * food_unit, standard);
+    Check(city.population == 4 && city.growth.GetFood() == 0, "starvation removes at most one citizen");
 }
 
-void CheckInvalidInputs() {
-    using Limits = std::numeric_limits<std::int32_t>;
-    c6::CityGrowth city{2, 1};
-    CheckThrows<std::invalid_argument>([&] { city.AddGrowth(0, 75); }, "unsupported game speed");
-    CheckThrows<std::overflow_error>([&] { city.AddGrowth(Limits::max(), standard); },
-        "overflow adding food");
-    CheckThrows<std::overflow_error>([&] { static_cast<void>(city.GetFoodSurplus(Limits::min())); },
-        "overflow calculating surplus");
-    Check(city.population == 2 && city.food_q8 == 1, "failed updates preserve the city");
+void CheckGrowthRollback() {
+    c6::City city{2, 1};
+    CheckThrows<std::invalid_argument>([&] { c6::CityGrowth::AddGrowth(city, 0, c6::Economic{75}); },
+        "unsupported game speed");
+    Check(city.population == 2 && city.growth.GetFood() == 1, "invalid speed preserves the city");
 
-    city = c6::CityGrowth{1000, 0};
-    const auto threshold = city.GetGrowthThreshold(standard) * food_unit;
-    CheckThrows<std::invalid_argument>([&] { city.AddGrowth(threshold, standard); },
+    constexpr auto maximum_delta = std::numeric_limits<std::int32_t>::max();
+    CheckThrows<std::overflow_error>([&] { c6::CityGrowth::AddGrowth(city, maximum_delta, standard); },
+        "overflow adding food");
+    Check(city.population == 2 && city.growth.GetFood() == 1, "overflow preserves the city");
+
+    city = c6::City{1000, 1};
+    const auto threshold_q8 = standard.GetGrowthThreshold(city.population) * food_unit;
+    CheckThrows<std::invalid_argument>([&] { c6::CityGrowth::AddGrowth(city, threshold_q8, standard); },
         "growth beyond the supported population");
-    Check(city.population == 1000 && city.food_q8 == 0, "population limit preserves the city");
+    Check(city.population == 1000 && city.growth.GetFood() == 1, "population limit preserves the city");
+}
+
+void CheckCityCopies() {
+    const c6::City original{1, 15 * food_unit - 1};
+    auto copy = original;
+    c6::CityGrowth::AddGrowth(copy, 1, standard);
+    Check(copy.population == 2 && copy.growth.GetFood() == 0, "growth updates the city copy");
+    Check(original.population == 1 && original.growth.GetFood() == 15 * food_unit - 1,
+        "growth on a copy preserves the original city");
+    Check(c6::CityGrowth::GetFoodSurplus(copy, 3 * food_unit, standard) == -food_unit,
+        "copied growth reads the copied city's new population");
+    Check(c6::CityGrowth::GetFoodSurplus(original, 3 * food_unit, standard) == food_unit,
+        "original growth reads the original city's population");
 }
 
 void CheckCommand() {
@@ -139,9 +178,14 @@ void CheckCommand() {
 int main() {
     try {
         CheckThresholds();
-        CheckFoodAndHousing();
+        CheckGameSpeedAdjustment();
+        CheckFoodConsumption();
+        CheckFood();
+        CheckFoodSurplus();
+        CheckHousingSurplusReduction();
         CheckPopulationChanges();
-        CheckInvalidInputs();
+        CheckGrowthRollback();
+        CheckCityCopies();
         CheckCommand();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

@@ -58,7 +58,7 @@ std::int32_t ReadInteger(std::istream& input) {
 
 }  // namespace
 
-std::int32_t CityGrowth::GetGrowthThreshold(std::int32_t speed_percent) const {
+std::int32_t Economic::GetGrowthThreshold(std::int32_t population) const {
     ValidatePopulation(population);
     const auto previous_population = population - 1;
     const float nonlinear = std::pow(static_cast<float>(previous_population), 1.5f);
@@ -66,12 +66,11 @@ std::int32_t CityGrowth::GetGrowthThreshold(std::int32_t speed_percent) const {
     const auto nonlinear_q8 = static_cast<std::int32_t>(whole) * q8_scale
         + static_cast<std::int32_t>((nonlinear - whole) * q8_scale);
     const auto threshold_q8 = (15 + 8 * previous_population) * q8_scale + nonlinear_q8;
-    return AdjustForGameSpeed(threshold_q8, speed_percent) >> 8;
+    return AdjustForGameSpeed(threshold_q8) >> 8;
 }
 
-std::int32_t CityGrowth::AdjustForGameSpeed(
-    std::int32_t value_q8, std::int32_t speed_percent) {
-    switch (speed_percent) {
+std::int32_t Economic::AdjustForGameSpeed(std::int32_t value_q8) const {
+    switch (speed_percent_) {
     case 50:
     case 67:
     case 100:
@@ -82,62 +81,65 @@ std::int32_t CityGrowth::AdjustForGameSpeed(
         throw std::invalid_argument("unsupported game speed percentage");
     }
 
-    const auto scaled_q8 = static_cast<std::int64_t>(value_q8) * speed_percent / 100;
+    const auto scaled_q8 = static_cast<std::int64_t>(value_q8) * speed_percent_ / 100;
     return static_cast<std::int32_t>(
         std::clamp<std::int64_t>(scaled_q8, minimum_int, maximum_int));
 }
 
-std::int32_t CityGrowth::GetFoodConsumption() const {
+std::int32_t Economic::GetFoodConsumption(std::int32_t population) const {
     ValidatePopulation(population);
     return 2 * population;
+}
+
+std::int32_t Economic::GetHousingSurplusReduction(std::int64_t housing_surplus) const {
+    if (housing_surplus < -4) {
+        return 0;
+    }
+    if (housing_surplus <= 0) {
+        return q8_scale / 4;
+    }
+    if (housing_surplus == 1) {
+        return q8_scale / 2;
+    }
+    return q8_scale;
 }
 
 std::int32_t CityGrowth::GetFood() const noexcept {
     return food_q8;
 }
 
-std::int32_t CityGrowth::GetFoodSurplus(std::int32_t yield_q8) const {
-    return CheckedFood(static_cast<std::int64_t>(yield_q8) - GetFoodConsumption() * q8_scale);
+std::int32_t CityGrowth::GetFoodSurplus(
+    const City& city, std::int32_t yield_q8, const Economic& economic) {
+    const auto consumption_q8 = economic.GetFoodConsumption(city.population) * q8_scale;
+    return CheckedFood(static_cast<std::int64_t>(yield_q8) - consumption_q8);
 }
 
-std::int32_t CityGrowth::GetHousingGrowthMultiplier(std::int32_t housing) const {
-    ValidatePopulation(population);
-    const auto housing_left = static_cast<std::int64_t>(housing) - population;
-    if (housing_left < -4) {
-        return 0;
-    }
-    if (housing_left <= 0) {
-        return q8_scale / 4;
-    }
-    if (housing_left == 1) {
-        return q8_scale / 2;
-    }
-    return q8_scale;
-}
-
-void CityGrowth::AddGrowth(std::int32_t delta_q8, std::int32_t speed_percent) {
-    const auto old_threshold_q8 = GetGrowthThreshold(speed_percent) * q8_scale;
+void CityGrowth::AddGrowth(City& city, std::int32_t delta_q8, const Economic& economic) {
+    const auto old_threshold_q8 = economic.GetGrowthThreshold(city.population) * q8_scale;
+    const auto food_q8 = city.growth.GetFood();
     if (food_q8 < 0) {
         throw std::invalid_argument("stored food must be nonnegative");
     }
 
-    CityGrowth next{population, CheckedFood(static_cast<std::int64_t>(food_q8) + delta_q8)};
-    if (next.food_q8 >= old_threshold_q8) {
-        next.food_q8 -= old_threshold_q8;
-        ++next.population;
-        const auto new_threshold_q8 = next.GetGrowthThreshold(speed_percent) * q8_scale;
-        if (next.food_q8 > new_threshold_q8) {
-            next.food_q8 = new_threshold_q8 - q8_scale;
+    auto next_population = city.population;
+    auto next_food_q8 = CheckedFood(static_cast<std::int64_t>(food_q8) + delta_q8);
+    if (next_food_q8 >= old_threshold_q8) {
+        next_food_q8 -= old_threshold_q8;
+        ++next_population;
+        const auto new_threshold_q8 = economic.GetGrowthThreshold(next_population) * q8_scale;
+        if (next_food_q8 > new_threshold_q8) {
+            next_food_q8 = new_threshold_q8 - q8_scale;
         }
-    } else if (next.food_q8 < 0) {
-        next.food_q8 = 0;
-        if (next.population > 1) {
-            --next.population;
-            const auto new_threshold_q8 = next.GetGrowthThreshold(speed_percent) * q8_scale;
-            next.food_q8 = std::max<std::int32_t>(0, new_threshold_q8 + delta_q8);
+    } else if (next_food_q8 < 0) {
+        next_food_q8 = 0;
+        if (next_population > 1) {
+            --next_population;
+            const auto new_threshold_q8 = economic.GetGrowthThreshold(next_population) * q8_scale;
+            next_food_q8 = std::max<std::int32_t>(0, new_threshold_q8 + delta_q8);
         }
     }
-    *this = next;
+    city.population = next_population;
+    city.growth.food_q8 = next_food_q8;
 }
 
 void growth_command(std::istream& input, std::ostream& output) {
@@ -147,7 +149,7 @@ void growth_command(std::istream& input, std::ostream& output) {
     }
 
     std::istringstream fields(line);
-    CityGrowth city{ReadInteger(fields), ReadInteger(fields)};
+    City city{ReadInteger(fields), ReadInteger(fields)};
     const auto speed_percent = ReadInteger(fields);
     const auto delta_q8 = ReadInteger(fields);
     std::string trailing;
@@ -155,8 +157,9 @@ void growth_command(std::istream& input, std::ostream& output) {
         throw std::invalid_argument("unexpected input after growth arguments");
     }
 
-    city.AddGrowth(delta_q8, speed_percent);
-    output << city.population << ' ' << city.GetFood() << '\n';
+    const Economic economic{speed_percent};
+    CityGrowth::AddGrowth(city, delta_q8, economic);
+    output << city.population << ' ' << city.growth.GetFood() << '\n';
 }
 
 }  // namespace c6

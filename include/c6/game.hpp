@@ -13,7 +13,7 @@ struct Game {
     Random gameplay;
     Random map;
     Random policy;
-    std::map<std::uint32_t, CityGrowth> cities;
+    std::map<std::uint32_t, City> cities;
     bool initialized = false;
 
     Game() = default;
