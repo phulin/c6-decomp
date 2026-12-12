@@ -79,12 +79,59 @@ capacity, district and trade contributions, other base steps and the aggregate
 city yield modifier. The stock `GlobalParameters` row
 `CITY_FOOD_CONSUMPTION_PER_POPULATION` is 2. Consumption follows the yield
 modifier and precedes the positive-surplus growth multiplier. City yield
-tracking, locked caches and worker-change notifications are omitted.
-`ChangeNumCitizens` at `0x286fb30` adjusts the unassigned pool and branches
-to assignment or removal. The Granary test applies the population delta to
-the pool and supplies the selected plot for `AssignCitizenToWorkPlot` as at
-`0x286f24e`. Scoring and selection in `TryAssignAllWorkers` at `0x286f050`
-remain external. These queries and the assignment step consume no RNG.
+tracking and locked caches are omitted.
+
+## Population and citizen assignment
+
+Pass `&effects` as the fourth argument of `DoCityGrowth` or `AddGrowth` to bind
+a `PopulationEffects` record for one step. The caller owns its `CityCitizens`
+component and all referenced plot and yield data. The CLI and calls without
+effects still update just population and food. Snapshots exclude worker state.
+
+`AddGrowth` at `0x288a900` subtracts the old threshold before calling
+`City::ChangePopulation(+1)`. Subscribers see the carryover before any cap.
+After they return, carryover strictly above the new threshold becomes one
+whole food less than that threshold. On starvation at population two or above,
+`ChangePopulation(-1)` sees negative food. The refill uses the threshold of the
+resulting population plus the original delta, floored at zero. Population one
+clears the deficit without calling any subscriber.
+
+`ChangePopulation` at `0x2894cf0` rejects a nonpositive result. A zero delta
+at positive population still runs the sequence. First store population, then
+change the citizen count, invoke religion and dispatch the signal with the
+delta. Finally report event `0x10419f1f` with the city ID and **current**
+population, read after the signal. The handlers are supplied by the caller.
+The simulator validates speed, food and the growth population limit up front.
+Exceptions from external handlers propagate with preceding writes intact.
+
+### Worker queries and effects
+
+Use matching `WorkerInputs::plots` and `CityCitizens::plots` in city index order.
+Index zero holds the center location. Mark missing plots with `present = false`.
+Supply all yield definitions in collection order, including each preference
+and numeric yield index. The defaults use food index 0, gold index 2 and
+`CITY_NORMAL_PLOT_WORKER_CAPACITY` 1 from the stock Granary rules. Bind
+`food_surplus_q8` to read the current city and worker counts and `get_yield`
+to read whole plot yields. Both yield paths use the native false flag.
+The optional appeal callback runs before each workability check, including
+for missing plots. It receives a predicate that accepts a different owning
+city by owner or ID. The caller supplies map resolution, appeal effects,
+permissions, slot definitions and subscribers.
+
+| Linux RVAs | Behavior |
+|---|---|
+| `0x286fb30`, `0x286ed70`, `0x286ebc0` | Add the delta to the signed unassigned count. A negative result triggers reallocation. Otherwise try immediate assignment even at zero. Turn assignment always reallocates. Founding assigns a present center without consuming a worker and then reallocates. |
+| `0x286ecc0`, `0x286ed80` | Save ordinary counts. Reset the pool to population minus positive forced workers, cap forced counts by capacity and restore the ordinary center to one. If still overcommitted, XP2 exits the release loop after the first positive forced count leaves the pool at or below zero, then clears the remaining deficit. Reassign with immediate reporting disabled. Compare each saved ordinary count with the new **combined** count in index order. |
+| `0x286fb50`, `0x286f660` | Reject missing plots, the center, other working cities, wonders and denied terrain or fallout. Query city-owner yields in numeric order until a positive value appears. Reject unworkable improvements. Use normal capacity or a complete, unpillaged district's slots plus signed slots from intact buildings. Any nonzero capacity passes `CanWork`. |
+| `0x286f050`, `0x286ff00`, `0x286fbd0` | Read food surplus once before visiting candidates. Round down to whole food, negate and clamp at zero for the deficit. Query every definition for player −1 on workable plots. Food counts toward the target even if disfavored. Other scoring skips disfavored yields, weights gold once and all others twice, and tracks favored and ordinary totals separately. |
+| `0x286f4e0`, `0x286ff40`, `0x2870430`, `0x286fb70`, `0x286fbb0` | Requery capacity after scoring. Make one candidate per slot remaining after subtracting both combined workers and forced workers again. For each candidate and available worker count, compare adding the candidate to the previous row at one fewer worker against keeping the prior choice. A trial reaching the food target beats an incumbent below it. Otherwise compare favored then ordinary score, keeping the incumbent on ties. Trace back from the last row. |
+| `0x286ec00`, `0x286f2b0` | Recheck capacity and assign in traceback order. Changed counts on valid plots report `0x67001fe1` with city, location, new count and zero. An improvement belonging to the city owner also reports `0x30ae2a3d` when work starts or stops. Typed callbacks distinguish these events. |
+
+The static evidence includes `c6-re/docs/native-arena-citizen-reallocate-yield.md`,
+the corresponding Linux evidence directory and direct XP2 disassembly. The
+[city function records](functions/cities.tsv) identify the unit tests.
+No RNG draws appear in the reconstructed bodies. External callbacks may
+have effects of their own.
 
 ## Housing and amenity sources
 
@@ -164,6 +211,11 @@ subsequent deficit takes food below zero.
   completion the test checks yield 1024 and surplus 512. The inferred yield
   just before growth is 1280, an intermediate value absent from the capture.
   After worker assignment the recorded yield is 1792 and surplus 768.
+  The game test supplies the worker choice. In `tests/growth.cpp`,
+  `CheckPopulationEffects` instead runs selection using the assumed two-food
+  plots and the Granary contribution. It matches both food endpoints and
+  the recorded population. These totals do not identify the native plot
+  selection or validate subscriber effects.
   The test checks stored food 3839→767→1535, population 1→2→2 and housing
   6→8→8, including building housing 1→3. It supplies the next order and
   production rates of 1024 and 1280 Q8. With neutral production modifiers,
@@ -185,7 +237,6 @@ subsequent deficit takes food below zero.
   building locations expressed as distances, regional copies across the owner's
   cities (including local copies), local resource counts, power, followers,
   project effects, losses and stored adjustments. Loyalty changes and effect
-  lifetimes remain external. `ChangePopulation` at
-  `0x2894cf0` updates citizens and religion, dispatches a signal and reports an
-  event. These callbacks and the notification checks after `0x288a326` are
-  omitted. Only food and population are updated here.
+  lifetimes remain external. Religion changes, signal subscribers and event
+  delivery require callbacks. The notification checks after `0x288a326`
+  remain outside `DoCityGrowth`.

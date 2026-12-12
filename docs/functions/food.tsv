@@ -1,6 +1,6 @@
 rva	implementation	test	status	limits
 0x286f480	c6::CityCitizens::GetPlotIndexWorkers	tests/growth.cpp CheckPlotWorkers	implemented	-
-0x286ec00	c6::CityCitizens::AssignCitizenToWorkPlot	tests/growth.cpp CheckPlotWorkers	partial	Resolved index and capacity. Worker-change signal omitted.
+0x286ec00	c6::CityCitizens::AssignCitizenToWorkPlot	tests/growth.cpp CheckPlotWorkers, CheckWorkerReports	implemented	Resolved index and capacity. Optional worker-change reports.
 0x2895950	c6::City::GetFoodFromTiles	tests/growth.cpp CheckPlotWorkers	partial	Food only. Caller supplies plot food. No outside-territory improvement rows.
 0x28969f0	c6::City::CalculateFoodFromBuildingType	tests/growth.cpp CheckBuildingFood	partial	Valid definitions only. Food rows selected by caller.
 0x2896bb0	c6::City::ApplyBuildingFoodModifiers	tests/growth.cpp CheckBuildingFood	partial	Food only. Caller supplies applicable feature and building effects.

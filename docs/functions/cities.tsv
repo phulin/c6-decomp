@@ -1,4 +1,5 @@
 rva	implementation	test	status	limits
+0x1fe4bc0	c6::City::GetPopulation	tests/growth.cpp CheckPopulationEffects	implemented	-
 0x206f350	c6::Treasury::GetLastIncomeExcludingTrade	tests/treasury.cpp CheckDeals	implemented	-
 0x206f700	c6::Treasury::GetGoldBalance	tests/treasury.cpp CheckBalance	implemented	-
 0x20a8d60	c6::Treasury::GetLastIncome	tests/treasury.cpp CheckTurn	implemented	-
@@ -56,11 +57,27 @@ rva	implementation	test	status	limits
 0x285c210	c6::CityBuildQueue::IsBuildingQueued	tests/production.cpp CheckQueries	implemented	-
 0x285c5b0	c6::CityBuildQueue::AddProgress	tests/production.cpp CheckRecordedProduction	partial	Clears district progress for matching plot only. No zoning update or repair target selection.
 0x285e1b0	c6::CityBuildQueue::DoTurnActivate	tests/production.cpp CheckSalvageAndFinish	implemented	Transfers salvage before the build. Requires a valid queue and supplied yields.
+0x286ebc0	c6::CityCitizens::DoFoundCity	tests/growth.cpp CheckWorkerReset	implemented	Center presence and assignment queries supplied.
+0x286ecc0	c6::CityCitizens::ReallocateCitizens	tests/growth.cpp CheckWorkerReset	implemented	Compares saved ordinary workers to new combined counts. Reports supplied.
+0x286ed70	c6::CityCitizens::AssignCitizens	tests/growth.cpp CheckWorkerReset	implemented	Forwards to reallocation with borrowed worker inputs.
+0x286ed80	c6::CityCitizens::RemoveAllCitizenWorkers	tests/growth.cpp CheckWorkerReset	implemented	Resolved city plot order and plot presence.
+0x286f050	c6::CityCitizens::TryAssignAllWorkers	tests/growth.cpp CheckWorkerAssignment	implemented	Surplus, appeal update, yield queries and plot mapping supplied.
+0x286f2b0	c6::CityCitizens::SendPlotIndexWorkerChange	tests/growth.cpp CheckWorkerReports	implemented	Typed event subscribers and resolved plot data supplied.
+0x286f4e0	c6::CityCitizens::GetPlotForcedWorkers	tests/growth.cpp CheckWorkerAssignment	implemented	Resolved city plot index.
+0x286f660	c6::CityCitizens::GetPlotWorkerCapacity	tests/growth.cpp CheckWorkerCapacity	implemented	Supplied ownership, permissions, yield lookups, slots and building rows.
+0x286fb30	c6::CityCitizens::ChangeNumCitizens	tests/growth.cpp CheckWorkerAssignment	implemented	Caller supplies the city and worker query services.
+0x286fb50	c6::CityCitizens::CanWork	tests/growth.cpp CheckWorkerCapacity	implemented	Plot presence supplied.
+0x286fb70	c6::SimpleScoring::operator+	tests/growth.cpp CheckWorkerScores	implemented	-
+0x286fbb0	c6::SimpleScoring::operator>	tests/growth.cpp CheckWorkerScores	implemented	-
+0x286fbd0	c6::SimpleScoring::Initialize	tests/growth.cpp CheckWorkerScores	implemented	Supplied yield definitions, plot values and preferences.
+0x286ff00	c6::OtherOwningCity::operator()	tests/growth.cpp CheckWorkerAssignment	implemented	Caller supplies owning city ID to the appeal filter.
+0x286ff40	c6::SelectWorkers	tests/growth.cpp CheckWorkerScores	implemented	Unit-weight solver for city worker scores. Omits redundant columns above item count.
+0x2870430	c6::SimpleScoring::Beats	tests/growth.cpp CheckWorkerScores	implemented	-
 0x2874ab0	c6::CityGrowth::GetLoyaltyGrowthModifier	tests/growth.cpp CheckGrowthModifiers	partial	Stock loyalty thresholds folded into growth. No separate level result or definition lookup.
 0x288a2b0	c6::CityGrowth::DoCityGrowth	tests/growth.cpp CheckCityGrowth	partial	Applies adjusted food. Omits subsequent city notification checks.
 0x288a790	c6::CityGrowth::GetFoodSurplus	tests/growth.cpp CheckFoodSurplus	partial	Resolved food yield. Rejects signed Q8 overflow.
 0x288a810	c6::CityGrowth::GetOverallGrowthModifier	tests/growth.cpp CheckGrowthModifiers	partial	Uses resolved city inputs and rejects Q8 overflow.
-0x288a900	c6::CityGrowth::AddGrowth	tests/growth.cpp CheckPopulationChanges	partial	Population 1–1000. Checked food addition and no population callbacks.
+0x288a900	c6::CityGrowth::AddGrowth	tests/growth.cpp CheckPopulationChanges, CheckPopulationEffects	implemented	Population 1–1000. Signed Q8 addition checked before writes. Optional population services.
 0x288ab20	c6::CityGrowth::GetHousingGrowthModifier	tests/growth.cpp CheckGrowthModifiers	implemented	Resolved housing and population 1–1000.
 0x288ab70	c6::CityGrowth::GetAmenities	tests/growth.cpp CheckAmenitySources	implemented	Caller supplies stored effects, war weariness and bankruptcy loss.
 0x288ac90	c6::CityGrowth::GetTurnsUntilGrowth	tests/growth.cpp CheckGrowthForecasts	implemented	Current resolved modifiers and supported speed and population.
@@ -79,7 +96,7 @@ rva	implementation	test	status	limits
 0x288b850	c6::CityGrowth::GetAmenitiesFromLuxuries	tests/growth.cpp CheckAmenitySources	partial	Uses precomputed adjacent luxury count and local counts. No ring traversal.
 0x288b9e0	c6::CityGrowth::GetAmenitiesFromEntertainment	tests/growth.cpp CheckAmenitySources	partial	Regional copies and district states supplied. Active project validity and bonus resolved externally.
 0x288beb0	c6::CityGrowth::GetAmenitiesFromReligion	tests/growth.cpp CheckAmenitySources	implemented	Caller supplies follower counts in religion order.
-0x2894cf0	c6::CityGrowth::AddGrowth	tests/growth.cpp CheckPopulationChanges	partial	Only growth and starvation population writes. No citizen or religion changes, signal or event.
+0x2894cf0	c6::City::ChangePopulation	tests/growth.cpp CheckPopulationEffects	implemented	Supply citizen component, religion, signal and report handlers. Without effects only population changes.
 0x2b35590	c6::Treasury::ChangeGoldRateChange	tests/treasury.cpp CheckYield	implemented	Setter omits events and signals.
 0x2b3d410	c6::Treasury::GetGoldRateChange	tests/treasury.cpp CheckYield	implemented	-
 0x2b99d30	c6::Treasury::DoTaxForGold	tests/treasury.cpp CheckTurn	implemented	Gold capability and yield inputs supplied. Disband requests use a callback.

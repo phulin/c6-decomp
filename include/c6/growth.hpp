@@ -1,8 +1,13 @@
 #pragma once
 
+#include "c6/geometry.hpp"
+
 #include <array>
+#include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <iosfwd>
+#include <optional>
 #include <span>
 #include <vector>
 
@@ -156,15 +161,114 @@ struct PlotWorkers {
     std::int32_t forced = 0;
 };
 
+struct WorkerCityID {
+    std::int32_t owner;
+    std::uint32_t id;
+    bool operator==(const WorkerCityID&) const = default;
+};
+
+struct WorkerBuilding {
+    std::optional<std::int32_t> slots{};  // Empty for missing definition or unset slots.
+    bool pillaged = false;
+};
+
+struct WorkerPlot {
+    PlotCoord location{};
+    bool present = true;
+    bool working_city_matches = true;
+    bool wonder = false;
+    bool impassable = false;
+    std::int32_t owner = -1;
+    bool owner_can_work_impassable = false;
+    bool fallout = false;
+    bool allowed_to_work_fallout = false;
+    std::int32_t improvement = -1;
+    std::int32_t improvement_owner = -1;
+    std::optional<bool> improvement_workable{};  // Empty for missing definition.
+    bool district = false;
+    bool district_complete = false;
+    bool district_pillaged = false;  // False for a missing instance.
+    std::optional<std::int32_t> district_slots{};
+    std::span<const WorkerBuilding> buildings{};  // At this plot.
+};
+
+struct WorkerYield {
+    std::int32_t index;
+    bool favored = false;
+    bool disfavored = false;
+};
+
+struct OtherOwningCity {
+    WorkerCityID city;
+    [[nodiscard]] bool operator()(WorkerCityID owning_city) const noexcept;
+};
+
+enum class ImprovementWork : std::uint32_t { Started = 0x6461324a, Stopped = 0xb973bf06 };
+
+// Borrowed for a single assignment. Plot indices are city indices, center first.
+// Capacity uses owner yields in numeric index order. Scoring asks for player -1.
+struct WorkerInputs {
+    WorkerCityID city{};
+    std::span<const WorkerPlot> plots{};
+    std::span<const WorkerYield> yields{};  // All definitions in collection order.
+    std::int32_t food_index = 0;
+    std::int32_t gold_index = 2;
+    std::int32_t normal_capacity = 1;
+    // Bind both queries for assignment. Appeal and report subscribers are optional.
+    std::function<std::int32_t()> food_surplus_q8{};
+    std::function<std::int32_t(std::int32_t plot, std::int32_t yield, std::int32_t player)> get_yield{};
+    std::function<void(std::int32_t plot, OtherOwningCity)> update_appeal{};
+    std::function<void(WorkerCityID, PlotCoord, std::int32_t count, std::int32_t)> report_workers{};
+    std::function<void(PlotCoord, ImprovementWork)> report_improvement{};
+};
+
+struct SimpleScoring {
+    std::int32_t plot = -1;
+    std::int32_t food = 0;
+    std::int32_t favored = 0;
+    std::int32_t other = 0;
+
+    void Initialize(std::int32_t index, const WorkerInputs& inputs);
+    [[nodiscard]] SimpleScoring operator+(const SimpleScoring& rhs) const noexcept;
+    [[nodiscard]] bool operator>(const SimpleScoring& rhs) const noexcept;
+    [[nodiscard]] bool Beats(const SimpleScoring& previous, std::int32_t deficit) const noexcept;
+};
+
+// Moves selected items to the prefix in traceback order and returns its length.
+[[nodiscard]] std::size_t SelectWorkers(std::span<SimpleScoring> candidates,
+    std::uint32_t available, std::int32_t deficit);
+
 struct CityCitizens {
     std::vector<PlotWorkers> plots{};  // City index order, center first.
     std::int32_t unassigned = 0;
     std::int32_t assigned = 0;
 
     [[nodiscard]] std::int32_t GetPlotIndexWorkers(std::int32_t index) const noexcept;
-    // Supply an already selected plot and its current worker capacity.
+    [[nodiscard]] std::int32_t GetPlotForcedWorkers(std::int32_t index) const noexcept;
+    [[nodiscard]] static std::int32_t GetPlotWorkerCapacity(
+        std::int32_t index, const WorkerInputs& inputs);
+    [[nodiscard]] static bool CanWork(std::int32_t index, const WorkerInputs& inputs);
+    void SendPlotIndexWorkerChange(std::int32_t index, std::int32_t before,
+        const WorkerInputs& inputs) const;
+    // Supply the selected index and capacity. A non-null notify enables reports.
     void AssignCitizenToWorkPlot(std::int32_t index, std::int32_t capacity,
-        bool use_unassigned = true) noexcept;
+        bool use_unassigned = true, const WorkerInputs* notify = nullptr);
+    void RemoveAllCitizenWorkers(const City& city, bool notify, const WorkerInputs& inputs);
+    bool TryAssignAllWorkers(bool notify, const WorkerInputs& inputs);
+    void ReallocateCitizens(const City& city, const WorkerInputs& inputs);
+    void AssignCitizens(const City& city, const WorkerInputs& inputs);
+    void DoFoundCity(const City& city, const WorkerInputs& inputs);
+    void ChangeNumCitizens(const City& city, std::int32_t delta, const WorkerInputs& inputs);
+};
+
+// No borrowed state is retained by City. The caller binds its citizen component
+// and the external religion, signal and reporting subscribers for this step.
+struct PopulationEffects {
+    CityCitizens& citizens;
+    WorkerInputs workers{};
+    std::function<void(City&, std::int32_t delta)> religion{};
+    std::function<void(const City&, std::int32_t delta)> signal{};
+    std::function<void(WorkerCityID, std::int32_t population)> report_population{};
 };
 
 struct FoodSources {
@@ -230,9 +334,11 @@ struct CityGrowth {
         const City& city, const GrowthInputs& inputs, const Economic& economic);
     [[nodiscard]] static std::int32_t GetTurnsUntilStarvation(
         const City& city, std::int32_t yield_q8, const Economic& economic);
-    // Updates stored food and population. Citizen and religion callbacks are outside this step.
-    static void DoCityGrowth(City& city, const GrowthInputs& inputs, const Economic& economic);
-    static void AddGrowth(City& city, std::int32_t delta_q8, const Economic& economic);
+    // Omit effects for the isolated food/population calculation used by the CLI.
+    static void DoCityGrowth(City& city, const GrowthInputs& inputs, const Economic& economic,
+        const PopulationEffects* effects = nullptr);
+    static void AddGrowth(City& city, std::int32_t delta_q8, const Economic& economic,
+        const PopulationEffects* effects = nullptr);
 };
 
 struct City {
@@ -241,6 +347,9 @@ struct City {
 
     std::int32_t population;
     CityGrowth growth;
+
+    [[nodiscard]] std::int32_t GetPopulation() const noexcept;
+    void ChangePopulation(std::int32_t delta, const PopulationEffects* effects = nullptr);
 
     // Food-specific paths of the city yield queries. Results are signed Q8.
     [[nodiscard]] static std::int32_t GetFoodFromTiles(
