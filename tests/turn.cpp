@@ -12,6 +12,7 @@
 #include "c6/emergency.hpp"
 #include "c6/climate.hpp"
 #include "c6/random_events.hpp"
+#include "c6/weather.hpp"
 #include "c6/monopolies.hpp"
 #include "c6/plot_yield.hpp"
 #include "c6/fallout.hpp"
@@ -686,6 +687,59 @@ void test_bound_sea_level() {
     w.manager.DoBeginTurn(3);
     check(events.history.size() == 1 && w.manager.gameplay.calls == 1 &&
           state.choices.events.empty(), "sea level threshold cannot fire twice");
+}
+
+void test_weather_turn() {
+    using namespace c6;
+    World w;
+    auto& state = w.manager.random_events;
+    auto& rng = w.manager.gameplay;
+    rng.Initialize(0);
+    Map grid{5, 5, false, false};
+    plot_yield::Definitions defs;
+    plot_yield::Rules tiles{grid, defs};
+    for (auto& tile : tiles.plots) tile.terrain = 0;
+    ResourceClimate resources;
+    climate::Manager atmosphere{resources, &tiles};
+    random_events::Manager events{atmosphere};
+    weather::Manager weather{events};
+    events.weather = &weather;
+    state.manager = &events;
+    state.enabled = true;
+    state.start_turn = 6;
+    state.configured_realism = 3;
+    state.game_start = 0;
+    events.definitions = {
+        {.type=0, .effect_operator=random_events::storm, .severity=2, .duration=3,
+         .hexes=3, .movement=1, .terrains={0}},
+        {.type=1, .effect_operator=random_events::one_off, .duration=2, .hexes=1}
+    };
+    weather.winds = {{1, -90, 90, 1}};
+    weather.alive_majors = {0, 1};
+    weather.notices = {{1, 88}};
+    weather.effects.revealed = [](Id id, Id) { return id == 1; };
+    std::vector<std::uint32_t> messages;
+    weather.effects.notify = [&](Id player, const weather::Notice& notice) {
+        check(player == 1, "unrevealed event notice");
+        messages.push_back(notice.notification);
+    };
+    events.ApplyEvent(state, {.type=0, .plot=11}, 4, rng);
+    events.ApplyEvent(state, {.type=1, .plot=12}, 4, rng);
+    state.DoTurn(4, rng, w);
+    check(weather.pending.size() == 1 && messages.size() == 1 && rng.calls == 1 &&
+          events.history[0].current_plot == 11, "early turn preserves pending notice and storm");
+    messages.clear();
+    state.DoTurn(5, rng, w);
+    check(weather.pending.empty() && state.choices.events.empty() &&
+          messages == std::vector<std::uint32_t>{0x64ef5109, 88} &&
+          events.history[0].current_plot == 12 && rng.calls == 4,
+          "move before grouped delivery, even with no new events");
+    state.DoTurn(6, rng, w);
+    check(weather.active_one_offs.empty() && !weather.HaveActiveStorm() &&
+          weather.storms.at(0).endpoints == std::vector<Id>{11, 12, 13} &&
+          events.history[0].current_plot == 13 && rng.calls == 7 &&
+          w.f.trace == std::vector<std::string>{"log", "log"},
+          "storm expires after final move and skips external continuations");
 }
 
 void test_random_events() {
@@ -3087,6 +3141,7 @@ int main(int argc, char** argv) {
         test_reactor_timing();
         test_bound_sea_level();
         test_random_events();
+        test_weather_turn();
         test_congress();
         test_player_activation();
         test_activation_events();

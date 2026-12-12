@@ -75,6 +75,7 @@ The production build is C++ only. CMake builds a static library and a line-orien
 | [production](docs/production.md) | CityBuildQueue handles request admission, queue insertion, progress, estimates, modifiers, overflow and salvage. Ordinary building completion updates placement, era and statistics. Unit training charges resources, checks upgrades and applies completion effects. District and project completion include repair and project costs. Some placement effects remain open. |
 | [training](docs/training.md) | Scout training and purchase checks match unit ID, formation, plot, remaining movement and RNG. Religious units retain their strength and charges. |
 | [religious units](docs/religious_units.md) | Spread Religion, Remove Heresy, charges and initiation yields. Some observers remain external. |
+| [weather](docs/weather.md) | Storm movement, drought expiry and recurring effects run before event selection. Grouped notices follow selection. Names and visibility use callbacks. |
 | [autoplay](docs/autoplay.md) | Post-initialization and turn updates transfer player control and restore the selected observer. Scripts and visibility changes use hooks. |
 | calendar | Standard calendar and speed, Ancient start. Live checks include all schedule transitions, inverse queries and extrapolation. |
 | [treasury](docs/treasury.md) | Tax collection, deal payments, maintenance, siphon losses and bankruptcy. Disbanding units requires a callback. |

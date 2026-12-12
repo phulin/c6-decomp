@@ -12,6 +12,7 @@
 #include "c6/emergency.hpp"
 #include "c6/climate.hpp"
 #include "c6/random_events.hpp"
+#include "c6/weather.hpp"
 #include "c6/monopolies.hpp"
 #include "c6/fallout.hpp"
 #include "c6/relations.hpp"
@@ -973,7 +974,8 @@ void RandomEvents::DoTurn(std::int32_t turn, Random& gameplay, Effects& effects)
     if (turn < static_cast<std::int32_t>(first)) {
         return;
     }
-    effects.Run(Step::continue_events);
+    if (manager && manager->weather) manager->weather->ContinueEvents(turn, gameplay);
+    else effects.Run(Step::continue_events);
     ChangeVolcanoStatus(setting, turn, gameplay, effects);
     if (manager) manager->CompilePossibleEvents(*this, setting, turn, gameplay);
     else effects.CompilePossibleEvents(setting, choices);
@@ -985,7 +987,8 @@ void RandomEvents::DoTurn(std::int32_t turn, Random& gameplay, Effects& effects)
             else effects.ApplyEvent(selected);
         }
     }
-    effects.Run(Step::climate_notifications);
+    if (manager && manager->weather) manager->weather->SendNotifications(turn);
+    else effects.Run(Step::climate_notifications);
 }
 
 // Linux XP2 RVA 0x2a55380

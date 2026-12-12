@@ -185,8 +185,11 @@ no manager the host supplies the ordered event and weight vectors. Weight entrie
 `0x263ce80` and `0x263ef30` to draw with the low 16 bits of the total weight
 and subtract signed 32-bit weights until negative. Even a zero bound
 consumes a draw. A malformed index throws locally after that draw.
-The host supplies ongoing climate events, map visibility, reports and
-individual damage effects. The three-turn sea-level fixture starts with
+A bound [weather manager](weather.md) advances existing events before
+volcano selection and delivers grouped notices after event selection. The
+three-turn storm fixture checks a delayed notice, two eastward moves,
+expiration and seven gameplay draws. The host supplies visibility, reports
+and individual damage effects. The three-turn sea-level fixture starts with
 no event. Unit fuel use then reaches the threshold and floods a coastal
 improvement. A second turn at that threshold leaves event history unchanged. Native dirty tracking, logging text and
 localization are outside this model.
