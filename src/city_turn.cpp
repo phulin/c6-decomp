@@ -430,6 +430,18 @@ GrowthInputs CityTurnState::ResolveGrowth(const CityTurnInputs& inputs) const {
         rows[i].food.era_created = buildings.GetEraCreated(index);
     }
     sources.buildings = rows;
+    std::vector<std::int32_t> food;
+    if (sources.food.plot_food.empty() && inputs.population) {
+        const auto& workers = inputs.population->workers;
+        food.resize(workers.plots.size());
+        for (std::size_t i = 0; i < food.size(); ++i) {
+            const auto index = static_cast<std::int32_t>(i);
+            if (citizens.GetPlotIndexWorkers(index) > 0) {
+                food[i] = workers.get_yield(index, workers.food_index, workers.city.owner);
+            }
+        }
+        sources.food.plot_food = food;
+    }
     sources.food.current_era = completion.game_era;
     sources.amenities.fully_powered = power.IsFullyPowered({buildings, queue, inputs.power});
     auto growth = CityGrowth::ResolveInputs(city, sources, citizens, completion.economic);

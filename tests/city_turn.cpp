@@ -1,4 +1,5 @@
 #include "c6/city_turn.hpp"
+#include "c6/plot_yield.hpp"
 #include "c6/turn.hpp"
 #include "c6/religion.hpp"
 #include "c6/upkeep.hpp"
@@ -440,14 +441,9 @@ void test_granary() {
     GrowthBuilding rows[4]{};
     rows[palace] = {.housing = 1, .entertainment = 2};
     rows[granary] = {.housing = 2, .food = {.base = 1}};
-    constexpr std::int32_t food[] = {2, 2, 2};
     inputs.growth.buildings = rows;
     inputs.growth.housing.fresh_water = true;
-    inputs.growth.food.plot_food = food;
     citizens.plots.resize(3);
-    citizens.AssignCitizenToWorkPlot(0, 0, false);
-    citizens.unassigned = 1;
-    citizens.AssignCitizenToWorkPlot(1, 1);
 
     CityTurnState state{city, queue, citizens};
     Owner owner{state, inputs};
@@ -472,12 +468,30 @@ void test_granary() {
     belief.entries = {{-1, 1, 12800, 0, true}};
     religion::CityReligion* live[] = {&belief};
     religion::GameReligion religions{map, events, {}, {}, live, live};
-    const WorkerPlot plots_for_work[] = {{.location = map.GetPlotXY(center)},
-        {.location = map.GetPlotXY(center - 1)}, {.location = map.GetPlotXY(center + 1)}};
-    constexpr WorkerYield worker_yields[]{{0}};
+    namespace py = plot_yield;
+    py::Definitions defs{{0, 1, 2, 3, 4, 5}};
+    defs.terrains = {{111}, {112}};
+    defs.terrain_changes = {{111, {py::food, 1}}, {112, {py::food, 2}}, {112, {py::production, 1}}};
+    defs.districts = {{py::city_center}};
+    py::Rules rules{map, defs};
+    py::Player ruler;
+    rules.players.slots[0] = {0, &ruler};
+    py::DistrictState capital{0, true};
+    constexpr int indices[]{center, center - 1, center + 1};
+    WorkerPlot plots_for_work[3]{};
+    for (int i = 0; i < 3; ++i) {
+        auto& plot = rules.plots[indices[i]];
+        plot.terrain = i == 0 ? 0 : 1;
+        plot.owner = 0;
+        plot.city_id = owner.id;
+        plots_for_work[i].owner = 0;
+        plots_for_work[i].location = map.GetPlotXY(indices[i]);
+    }
+    rules.plots[center].district = &capital;
+    constexpr WorkerYield worker_yields[]{{0}, {1}, {2}, {3}, {4}, {5}};
     PopulationEffects population{citizens, {.city = {0, owner.id}, .plots = plots_for_work,
                                           .yields = worker_yields}};
-    population.workers.get_yield = [&](int index, int, int) { return food[index]; };
+    population.workers.get_yield = py::WorkerQuery{rules, plots_for_work};
     population.workers.food_surplus_q8 = [&] {
         if (!owner.trace.empty() && owner.trace.back() == "identity") {
             owner.trace.push_back("citizens");
@@ -492,6 +506,9 @@ void test_granary() {
         owner.trace.push_back("religion");
     };
     inputs.population = &population;
+    citizens.DoFoundCity(city, population.workers);
+    check(citizens.GetPlotIndexWorkers(1) == 1 && !citizens.GetPlotIndexWorkers(2),
+          "first worker breaks yield ties in city order");
     state.SetProjectProduction(true);
     check(state.GetProjectProduction(), "set project production");
     const auto before = state.ResolveGrowth(inputs);
