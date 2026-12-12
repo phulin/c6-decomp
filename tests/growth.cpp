@@ -85,6 +85,170 @@ void CheckFoodSurplus() {
     }, "overflow calculating surplus");
 }
 
+void CheckHousingSources() {
+    using c6::CityGrowth;
+    c6::GrowthSources sources;
+    auto& housing = sources.housing;
+    Check(CityGrowth::GetHousingFromWater(housing) == 2, "dry land");
+    housing.coastal_land = true;
+    Check(CityGrowth::GetHousingFromWater(housing) == 3, "coast");
+    housing.owner_fresh_water_bonus = true;
+    Check(CityGrowth::GetHousingFromWater(housing) == 5, "owner bonus supersedes coast");
+    housing.adjacent[0] = {true, false};
+    housing.adjacent[1] = {true, true, true};
+    housing.adjacent[2] = {false, true};
+    Check(!CityGrowth::HasAqueduct(housing), "ignore incomplete, pillaged and unrelated districts");
+    housing.adjacent[5] = {true, true};
+    Check(CityGrowth::HasAqueduct(housing), "check all six directions");
+    Check(CityGrowth::GetHousingFromWater(housing) == 7, "aqueduct boost on fresh water");
+    housing.no_fresh_water_housing = true;
+    Check(CityGrowth::GetHousingFromWater(housing) == 6, "aqueduct minimum survives suppression");
+    housing.adjacent[5].pillaged = true;
+    Check(CityGrowth::GetHousingFromWater(housing) == 2, "suppression also skips the coast");
+    housing.water_adjustment = -1;
+    housing.adjacent[5].pillaged = false;
+    Check(CityGrowth::GetHousingFromWater(housing) == 5, "water adjustment follows minimum");
+    housing.has_plot = false;
+    Check(CityGrowth::GetHousingFromWater(housing) == 0, "missing plot skips adjustment");
+
+    constexpr c6::GrowthBuilding buildings[] = {
+        {1, 0, true}, {-5, 0, true}, {4, 0, false}, {2, 0, true, true},
+    };
+    sources.buildings = buildings;
+    housing.building_adjustment = -2;
+    Check(CityGrowth::GetHousingFromBuildings(sources) == -1,
+        "only positive intact buildings count before signed adjustment");
+
+    c6::ImprovementHousing plots[] = {
+        {2, 1, true}, {1, 2, true}, {5, 3, false}, {4, 3, true, true}, {0, 1, true},
+    };
+    housing.improvements = plots;
+    housing.improvement_adjustment = 1;
+    Check(CityGrowth::GetHousingFromImprovements(housing) == 2,
+        "last qualifying divisor truncates the combined sum before adjustment");
+    plots[1].tiles_required = 0;
+    Check(CityGrowth::GetHousingFromImprovements(housing) == 4, "divisor below two skips division");
+
+    constexpr c6::AppealHousingChange changes[] = {{4, 2}, {2, 1}, {-1, 0}, {-3, -1}, {-100, -2}};
+    const c6::DistrictHousing districts[] = {
+        {4, true, false, 4, changes}, {4, true, false, -2, changes},
+        {0, true, false, 5, changes}, {5, false, false}, {3, true, true}, {-1, true, false},
+    };
+    Check(CityGrowth::AdjustHousingForAppeal(districts[0]) == 6, "first inclusive appeal threshold");
+    Check(CityGrowth::AdjustHousingForAppeal(districts[1]) == 3, "negative appeal");
+    Check(CityGrowth::AdjustHousingForAppeal(districts[5]) == -1, "no appeal rows");
+    housing.districts = districts;
+    housing.housing_per_district = 2;
+    housing.district_count = 3;
+    housing.district_adjustment = -1;
+    Check(CityGrowth::GetHousingFromDistricts(housing) == 13,
+        "per-district bonus plus complete intact districts with nonzero housing");
+    housing.civics = 1;
+    housing.great_people = 2;
+    housing.starting_era = 3;
+    housing.great_works = 4;
+    Check(CityGrowth::GetHousing(sources) == 26, "sum signed housing components before clamp");
+    housing.great_works = -30;
+    Check(CityGrowth::GetHousing(sources) == 0, "negative total housing clamps to zero");
+    housing.great_works = std::numeric_limits<std::int32_t>::max();
+    Check(CityGrowth::GetHousing(sources) == 0, "housing wraps to signed 32 bits before clamp");
+}
+
+void CheckAmenitySources() {
+    using c6::CityGrowth;
+    c6::GrowthSources sources;
+    auto& amenities = sources.amenities;
+    constexpr std::int32_t luxuries[] = {2, 0, 1};
+    amenities.assigned_luxuries = 1;
+    amenities.local_luxury_counts = luxuries;
+    amenities.extra_per_local_luxury = 2;
+    amenities.adjacent_luxury_plots = 3;
+    Check(CityGrowth::GetAmenitiesFromLuxuries(amenities) == 5, "local bonus once per luxury type");
+    amenities.add_per_adjacent_luxury = true;
+    Check(CityGrowth::GetAmenitiesFromLuxuries(amenities) == 8, "adjacency bonus counts plots");
+    amenities.extra_per_local_luxury = -1;
+    Check(CityGrowth::GetAmenitiesFromLuxuries(amenities) == 4, "negative local bonus skipped");
+
+    constexpr std::int32_t followers[] = {1, 2, 6};
+    amenities.followers = followers;
+    amenities.religion = -1;
+    amenities.per_qualifying_religion = 2;
+    amenities.minimum_followers = 2;
+    Check(CityGrowth::GetAmenitiesFromReligion(amenities) == 3, "bonus per qualifying religion");
+    amenities.minimum_followers = 0;
+    Check(CityGrowth::GetAmenitiesFromReligion(amenities) == -1, "zero threshold disables bonus");
+
+    constexpr c6::RegionalBuilding copies[] = {
+        {5}, {7, 1, 2, true}, {8, 1, 10, true}, {4, 0, 10, true, true},
+    };
+    const c6::GrowthBuilding buildings[] = {
+        {0, 2, true, false, 1}, {0, 5, true, true}, {0, 6, false}, {0, -1, true},
+        {0, 1, false, false, 2, 6, copies}, {0, 1, true, false, 0, 6, copies},
+    };
+    sources.buildings = buildings;
+    Check(CityGrowth::GetAmenitiesFromEntertainment(sources) == 10,
+        "local two plus best in-range copy per type (five and three), using source power");
+    constexpr c6::DistrictEntertainment districts[] = {
+        {1, 1, true, false}, {-1, 1, true, false}, {5, 1, false, false}, {5, 1, true, true},
+    };
+    amenities.fully_powered = true;
+    amenities.district_entertainment = districts;
+    amenities.active_project = -2;
+    Check(CityGrowth::GetAmenitiesFromEntertainment(sources) == 12,
+        "powered local building, district base and extra, signed active project");
+    amenities.entertainment_adjustment = 1;
+    amenities.civics = 2;
+    amenities.great_people = 3;
+    amenities.city_states = 4;
+    amenities.national_parks = 5;
+    amenities.starting_era = 6;
+    amenities.improvements = 7;
+    amenities.governors = 8;
+    amenities.districts = 9;
+    amenities.natural_wonders = 10;
+    amenities.traits = 11;
+    amenities.war_weariness = 3;
+    amenities.bankruptcy = 2;
+    Check(CityGrowth::GetAmenities(sources, standard) == 76, "net amenities before citizen demand");
+    amenities.war_weariness = 80;
+    Check(CityGrowth::GetAmenities(sources, standard) == -1, "losses can make amenities negative");
+    constexpr c6::Economic disabled{100, false};
+    Check(!disabled.AmenitiesEnabled() && CityGrowth::GetAmenities(sources, disabled) == 0 &&
+            disabled.GetAmenitiesNeeded(5) == 0, "capability disables supply and demand");
+    Check(CityGrowth::GetHappiness({5, 0}, -8, disabled) == c6::Happiness::Content,
+        "disabled amenities ignore resolved supply as well as demand");
+}
+
+void CheckArchivedGrowthSources() {
+    using c6::CityGrowth;
+    c6::GrowthBuilding buildings[] = {{1, 2, true}, {2, 0, false}};  // Palace and Granary.
+    c6::GrowthSources capital{buildings};
+    capital.housing.fresh_water = true;
+    Check(CityGrowth::GetHousingFromBuildings(capital) == 1 && CityGrowth::GetHousing(capital) == 6,
+        "Granary fixture before completion");
+    buildings[1].present = true;
+    Check(CityGrowth::GetHousingFromBuildings(capital) == 3 && CityGrowth::GetHousing(capital) == 8,
+        "Granary fixture after completion");
+    c6::City city{2, 767};
+    const c6::GrowthInputs inputs{1792, CityGrowth::GetHousing(capital),
+        CityGrowth::GetAmenities(capital, standard)};
+    Check(CityGrowth::GetHousingGrowthModifier(city, inputs.housing, standard) == 256,
+        "Granary housing modifier");
+    CityGrowth::DoCityGrowth(city, inputs, standard);
+    Check(city.population == 2 && city.growth.GetFood() == 1535, "Granary second round");
+
+    buildings[1].present = false;
+    c6::GrowthSources second_city;
+    for (const auto assigned : {1, 2}) {
+        capital.amenities.assigned_luxuries = assigned;
+        second_city.amenities.assigned_luxuries = assigned;
+        Check(CityGrowth::GetAmenitiesFromLuxuries(capital.amenities) == assigned &&
+                CityGrowth::GetAmenities(capital, standard) == assigned + 2 &&
+                CityGrowth::GetAmenities(second_city, standard) == assigned,
+            "Tobacco plantation changes both cities' assigned amenities");
+    }
+}
+
 void CheckHousingSurplusReduction() {
     Check(standard.GetHousingSurplusReduction(-5) == 0, "five over housing prevents growth");
     Check(standard.GetHousingSurplusReduction(-4) == 64, "four over housing quarters growth");
@@ -216,7 +380,12 @@ void CheckCityGrowth() {
     using c6::CityGrowth;
     // Neutral modifiers and query values from the archived city production batch.
     c6::City city{1, 0};
-    c6::GrowthInputs inputs{1024, 6, 2};
+    constexpr c6::GrowthBuilding palace[] = {{1, 2, true}};
+    c6::GrowthSources sources{palace};
+    sources.housing.fresh_water = true;
+    c6::GrowthInputs inputs{1024, CityGrowth::GetHousing(sources),
+        CityGrowth::GetAmenities(sources, standard)};
+    Check(inputs.housing == 6 && inputs.amenities == 2, "city batch housing and amenities");
     Check(CityGrowth::GetFoodSurplus(city, inputs.food_yield_q8, standard) == 512,
         "city batch surplus");
     Check(CityGrowth::GetHappiness(city, inputs.amenities, standard) == c6::Happiness::Content,
@@ -357,6 +526,9 @@ int main() {
         CheckFoodConsumption();
         CheckFood();
         CheckFoodSurplus();
+        CheckHousingSources();
+        CheckAmenitySources();
+        CheckArchivedGrowthSources();
         CheckHousingSurplusReduction();
         CheckAmenities();
         CheckGrowthModifiers();

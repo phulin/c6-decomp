@@ -141,7 +141,7 @@ std::int32_t Economic::GetHousingSurplusReduction(std::int64_t housing_surplus) 
 
 std::int32_t Economic::GetAmenitiesNeeded(std::int32_t population) const {
     ValidatePopulation(population);
-    return (population + 1) / 2;
+    return AmenitiesEnabled() ? (population + 1) / 2 : 0;
 }
 
 Happiness Economic::GetHappinessFromSurplusAmenities(std::int32_t surplus) const noexcept {
@@ -172,10 +172,184 @@ std::int32_t CityGrowth::GetFoodSurplus(
     return CheckedQ8(static_cast<std::int64_t>(yield_q8) - consumption_q8);
 }
 
+bool CityGrowth::HasAqueduct(const HousingSources& sources) noexcept {
+    return std::any_of(sources.adjacent.begin(), sources.adjacent.end(), [](const auto& district) {
+        return district.complete && !district.pillaged && district.aqueduct;
+    });
+}
+
+std::int32_t CityGrowth::GetHousingFromWater(const HousingSources& sources) noexcept {
+    if (!sources.has_plot) {
+        return 0;
+    }
+
+    std::int32_t housing = 2;
+    if (!sources.no_fresh_water_housing) {
+        if (sources.owner_fresh_water_bonus || sources.fresh_water) {
+            housing = 5;
+        } else if (sources.coastal_land) {
+            housing = 3;
+        }
+    }
+    if (HasAqueduct(sources)) {
+        housing = std::max(6, housing + 2);
+    }
+    return static_cast<std::int32_t>(std::int64_t{housing} + sources.water_adjustment);
+}
+
+std::int32_t CityGrowth::GetHousingFromBuildings(const GrowthSources& sources) noexcept {
+    std::int64_t total = 0;
+    for (const auto& building : sources.buildings) {
+        if (building.present && !building.pillaged) {
+            total += std::max(0, building.housing);
+        }
+    }
+    return static_cast<std::int32_t>(total + sources.housing.building_adjustment);
+}
+
+std::int32_t CityGrowth::GetHousingFromImprovements(const HousingSources& sources) noexcept {
+    std::int64_t total = 0;
+    std::int32_t divisor = 1;
+    for (const auto& plot : sources.improvements) {
+        if (plot.working_city_matches && !plot.pillaged && plot.housing > 0) {
+            total += plot.housing;
+            // The last qualifying plot supplies the divisor for the entire sum.
+            divisor = std::max(1, plot.tiles_required);
+        }
+    }
+    const auto housing = static_cast<std::int32_t>(total) / divisor;
+    return static_cast<std::int32_t>(std::int64_t{housing} + sources.improvement_adjustment);
+}
+
+std::int32_t CityGrowth::AdjustHousingForAppeal(const DistrictHousing& district) noexcept {
+    for (const auto& band : district.changes) {
+        if (district.appeal >= band.minimum) {
+            return static_cast<std::int32_t>(std::int64_t{district.housing} + band.change);
+        }
+    }
+    return district.housing;
+}
+
+std::int32_t CityGrowth::GetHousingFromDistricts(const HousingSources& sources) noexcept {
+    auto total = std::int64_t{sources.housing_per_district} * sources.district_count;
+    for (const auto& district : sources.districts) {
+        if (district.complete && !district.pillaged && district.housing != 0) {
+            total += AdjustHousingForAppeal(district);
+        }
+    }
+    return static_cast<std::int32_t>(total + sources.district_adjustment);
+}
+
+std::int32_t CityGrowth::GetHousing(const GrowthSources& sources) noexcept {
+    const auto& housing = sources.housing;
+    std::int64_t total = GetHousingFromWater(housing);
+    total += GetHousingFromBuildings(sources);
+    total += GetHousingFromImprovements(housing);
+    total += GetHousingFromDistricts(housing);
+    total += housing.civics;
+    total += housing.great_people;
+    total += housing.starting_era;
+    total += housing.great_works;
+    return std::max(0, static_cast<std::int32_t>(total));
+}
+
+std::int32_t CityGrowth::GetAmenitiesFromLuxuries(const AmenitySources& sources) noexcept {
+    std::int64_t total = sources.assigned_luxuries;
+    if (sources.add_per_adjacent_luxury) {
+        total += sources.adjacent_luxury_plots;
+    }
+    if (sources.extra_per_local_luxury > 0) {
+        for (const auto count : sources.local_luxury_counts) {
+            if (count > 0) {
+                total += sources.extra_per_local_luxury;
+            }
+        }
+    }
+    return static_cast<std::int32_t>(total);
+}
+
+std::int32_t CityGrowth::GetAmenitiesFromEntertainment(const GrowthSources& sources) noexcept {
+    const auto& amenities = sources.amenities;
+    std::int64_t total = 0;
+    for (const auto& building : sources.buildings) {
+        if (building.entertainment <= 0 && building.power_bonus <= 0) {
+            continue;
+        }
+        if (building.regional_range <= 0) {
+            if (building.present && !building.pillaged) {
+                total += building.entertainment;
+                if (amenities.fully_powered) {
+                    total += building.power_bonus;
+                }
+            }
+            continue;
+        }
+
+        std::int32_t best = 0;
+        for (const auto& copy : building.regional_copies) {
+            const auto range = std::int64_t{building.regional_range} + copy.extra_range;
+            if (copy.pillaged || copy.distance > static_cast<std::int32_t>(range)) {
+                continue;
+            }
+            auto value = std::int64_t{building.entertainment} + copy.extra_entertainment;
+            if (copy.fully_powered) {
+                value += building.power_bonus;
+            }
+            best = std::max(best, static_cast<std::int32_t>(value));
+        }
+        total += best;
+    }
+    for (const auto& district : amenities.district_entertainment) {
+        if (district.present && !district.all_pillaged) {
+            total += district.extra;
+            total += std::max(0, district.entertainment);
+        }
+    }
+    return static_cast<std::int32_t>(total + amenities.active_project);
+}
+
+std::int32_t CityGrowth::GetAmenitiesFromReligion(const AmenitySources& sources) noexcept {
+    std::int64_t total = sources.religion;
+    if (sources.per_qualifying_religion > 0 && sources.minimum_followers > 0) {
+        for (const auto count : sources.followers) {
+            if (count >= sources.minimum_followers) {
+                total += sources.per_qualifying_religion;
+            }
+        }
+    }
+    return static_cast<std::int32_t>(total);
+}
+
+std::int32_t CityGrowth::GetAmenities(
+    const GrowthSources& sources, const Economic& economic) noexcept {
+    if (!economic.AmenitiesEnabled()) {
+        return 0;
+    }
+    const auto& amenities = sources.amenities;
+    std::int64_t total = GetAmenitiesFromLuxuries(amenities);
+    total += GetAmenitiesFromEntertainment(sources);
+    total += amenities.entertainment_adjustment;
+    total += amenities.civics;
+    total += amenities.great_people;
+    total += amenities.city_states;
+    total += GetAmenitiesFromReligion(amenities);
+    total += amenities.national_parks;
+    total += amenities.starting_era;
+    total += amenities.improvements;
+    total += amenities.governors;
+    total += amenities.districts;
+    total += amenities.natural_wonders;
+    total += amenities.traits;
+    total -= amenities.war_weariness;
+    total -= amenities.bankruptcy;
+    return static_cast<std::int32_t>(total);
+}
+
 Happiness CityGrowth::GetHappiness(
     const City& city, std::int32_t amenities, const Economic& economic) {
     const auto needed = economic.GetAmenitiesNeeded(city.population);
-    const auto surplus = static_cast<std::int64_t>(amenities) - needed;
+    const auto available = economic.AmenitiesEnabled() ? amenities : 0;
+    const auto surplus = static_cast<std::int64_t>(available) - needed;
     return economic.GetHappinessFromSurplusAmenities(static_cast<std::int32_t>(surplus));
 }
 

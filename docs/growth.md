@@ -51,6 +51,45 @@ so −15 percent contributes −38 Q8. Float conversion at `0x1fceb70` floors
 the whole part and truncates the nonnegative fraction. Integer extraction
 at `0x1fccdb0` uses an arithmetic shift.
 
+## Housing and amenity sources
+
+`GrowthSources` borrows the building, plot, district and other query results for
+one city. Array storage must remain valid through the calls. The same building
+definition supplies housing and entertainment. Use one row per type.
+
+```cpp
+const c6::Economic economic{100};
+const c6::GrowthBuilding buildings[] = {
+    {.housing = 1, .entertainment = 2, .present = true},  // Palace
+    {.housing = 2, .present = true},                      // Granary
+};
+c6::GrowthSources sources{buildings};
+sources.housing.fresh_water = true;
+c6::GrowthInputs inputs{1792, c6::CityGrowth::GetHousing(sources),
+    c6::CityGrowth::GetAmenities(sources, economic)};
+// Eight housing, two amenities before population demand.
+```
+
+| Query | Linux RVAs | Behavior |
+|---|---|---|
+| Housing | `0x288af70`, `0x271a210–0x271a240` | Sum water, buildings, improvements, districts, civics, great people, starting era and great works. Clamp only the final sum to zero. |
+| Water and aqueduct | `0x288b250`, `0x288b6c0` | Missing city plot returns zero. Start at 2. Unless suppressed, fresh water or the owner bonus gives 5, otherwise coast gives 3. Any complete intact aqueduct in the six neighbors adds 2 with a minimum result of 6. Apply the water adjustment last. |
+| Buildings | `0x288b340` | Include positive housing for each present, unpillaged building. Apply the signed building adjustment even with no buildings. |
+| Improvements | `0x288b3f0` | In city plot order, sum positive housing on unpillaged improvements whose working city matches both ID and owner. Divide the whole sum by the **last qualifying** TilesRequired if above one. Add the adjustment after division. |
+| Districts and appeal | `0x288b560`, `0x288b7a0` | Start with the separate count times housing per district. For each intact, complete instance with nonzero housing, add its base and the first appeal change whose minimum is met in reference order. Add the district adjustment last. |
+| Amenities | `0x288ab70`, `0x271a260–0x271a310`, `0x288bf80` | Add luxury, entertainment, religion and stored contributions, including a separate entertainment adjustment. Subtract city war weariness and player Treasury bankruptcy amenities. Negative results survive. Capability `0xc7762424` gates both supply and demand. Pass `Economic{100, false}` to disable both on Standard speed. |
+| Luxuries | `0x288b850`, `0x288c450` | Start with the player's assignment. Optionally count adjacent luxury plots, then add a positive local bonus once per luxury type with positive local count. |
+| Entertainment | `0x288b9e0` | Skip types with neither positive base nor positive power bonus. Local buildings must be present and intact. For each regional type take the best intact copy within adjusted range, starting at zero. Include the source city's power bonus when fully powered and the source district's regional extra. Add nonnegative base plus signed extra per eligible district type, then active project amenities. |
+| Religion | `0x288beb0` | When threshold and bonus are positive, add the bonus to the stored amount once per religion meeting the follower threshold. |
+
+The queries narrow signed sums to 32 bits at return and before signed division,
+comparisons or clamping. All housing and amenity amounts are whole points.
+The queries consume no RNG and leave their inputs untouched. The Linux source
+observations include `c6-re/evidence/linux/granary-turn-source.asm`,
+`native-arena-city-player-profile/city_{amenities,entertainment}.asm` and
+`native-arena-gpp-zero-happiness/luxury-ring-visitor.asm` under the same evidence
+directory. Direct inspection of the XP2 binary supplied the remaining branches.
+
 ## Forecasts
 
 `GetTurnsUntilGrowth` at `0x288ac90` returns −1 for a nonpositive surplus or
@@ -78,12 +117,22 @@ subsequent deficit takes food below zero.
   `c6-re/artifacts/linux-granary-growth/native-1/action/granary-turn-*.json`.
   The snapshots give post-growth yield and housing. The first step uses the
   observed delta, since the yield at the instant of growth is unavailable there.
+  The source test changes Granary presence and checks building housing 1→3,
+  total housing 6→8 and the next food step 767→1535. Fresh water, Palace and
+  otherwise neutral sources are fixture assumptions consistent with the totals.
+- The Tobacco records at `c6-re/artifacts/linux-plantation-luxury/native-1/action/plantation-{before-build,after-build,after-round}.json`
+  give assigned luxuries 1→2 for both cities. With Palace entertainment in the
+  first city, amenities match 3→4 and 1→2. The tests supply the recorded
+  assignments. Resource allocation itself remains external.
 - Non-neutral modifiers, rounding boundaries, forecasts and errors have
   instruction-derived unit tests. No live engine run was made for this change.
-  The implementation assumes stock amenities are enabled and population is
+  The implementation defaults to enabled amenities and supports population
   between 1 and 1000. It checks for out-of-range food and growth calculations
   before committing city changes. These failures are simulator limits.
-- Source aggregation for housing and amenities, food production, loyalty
+- Callers still supply map lookups, working city matches, district counts,
+  building locations expressed as distances, regional copies across the owner's
+  cities (including local copies), local resource counts, power, followers,
+  project effects, losses and stored adjustments. Food production, loyalty
   changes and effect lifetimes remain external. `ChangePopulation` at
   `0x2894cf0` updates citizens and religion, dispatches a signal and reports an
   event. These callbacks and the notification checks after `0x288a326` are

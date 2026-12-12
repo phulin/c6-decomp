@@ -1,7 +1,9 @@
 #pragma once
 
+#include <array>
 #include <cstdint>
 #include <iosfwd>
+#include <span>
 
 namespace c6 {
 
@@ -11,8 +13,10 @@ enum class Happiness : std::int32_t {
 
 class Economic {
 public:
-    explicit constexpr Economic(std::int32_t speed_percent) noexcept
-        : speed_percent_(speed_percent) {}
+    explicit constexpr Economic(std::int32_t speed_percent, bool amenities_enabled = true) noexcept
+        : speed_percent_(speed_percent), amenities_enabled_(amenities_enabled) {}
+
+    [[nodiscard]] constexpr bool AmenitiesEnabled() const noexcept { return amenities_enabled_; }
 
     // Threshold and consumption count whole food.
     [[nodiscard]] std::int32_t GetGrowthThreshold(std::int32_t population) const;
@@ -26,9 +30,118 @@ public:
 
 private:
     std::int32_t speed_percent_;
+    bool amenities_enabled_;
 };
 
 struct City;
+
+// Borrowed query data. One row per building definition with local ownership
+// and, for regional entertainment, all copies in the owner's cities.
+struct RegionalBuilding {
+    std::int32_t distance;
+    std::int32_t extra_range = 0;
+    std::int32_t extra_entertainment = 0;
+    bool fully_powered = false;
+    bool pillaged = false;
+};
+
+struct GrowthBuilding {
+    std::int32_t housing = 0;
+    std::int32_t entertainment = 0;
+    bool present = false;
+    bool pillaged = false;
+    std::int32_t power_bonus = 0;
+    std::int32_t regional_range = 0;
+    std::span<const RegionalBuilding> regional_copies{};
+};
+
+struct ImprovementHousing {
+    std::int32_t housing;
+    std::int32_t tiles_required;
+    bool working_city_matches;  // Both city ID and owner.
+    bool pillaged = false;
+};
+
+struct AppealHousingChange {
+    std::int32_t minimum;
+    std::int32_t change;
+};
+
+struct DistrictHousing {
+    std::int32_t housing;
+    bool complete;
+    bool pillaged;
+    std::int32_t appeal = 0;
+    std::span<const AppealHousingChange> changes{};
+};
+
+struct AdjacentDistrict {
+    bool aqueduct = false;
+    bool complete = false;
+    bool pillaged = false;
+};
+
+struct HousingSources {
+    bool has_plot = true;
+    bool fresh_water = false;
+    bool coastal_land = false;
+    bool owner_fresh_water_bonus = false;
+    bool no_fresh_water_housing = false;
+    std::array<AdjacentDistrict, 6> adjacent{};
+    std::span<const ImprovementHousing> improvements{};  // City plot order.
+    std::span<const DistrictHousing> districts{};  // Per instance.
+    std::int32_t housing_per_district = 0;
+    std::int32_t district_count = 0;  // GetNumDistricts(true, true, false, true, true)
+    std::int32_t water_adjustment = 0;
+    std::int32_t building_adjustment = 0;
+    std::int32_t improvement_adjustment = 0;
+    std::int32_t district_adjustment = 0;
+    std::int32_t civics = 0;
+    std::int32_t great_people = 0;
+    std::int32_t starting_era = 0;
+    std::int32_t great_works = 0;
+};
+
+struct DistrictEntertainment {
+    std::int32_t entertainment;
+    std::int32_t extra;
+    bool present;  // HasDistrict(type, true, false)
+    bool all_pillaged;
+};
+
+struct AmenitySources {
+    std::int32_t assigned_luxuries = 0;
+    bool add_per_adjacent_luxury = false;
+    std::int32_t adjacent_luxury_plots = 0;
+    std::int32_t extra_per_local_luxury = 0;
+    std::span<const std::int32_t> local_luxury_counts{};  // Per luxury type.
+    bool fully_powered = false;
+    std::span<const DistrictEntertainment> district_entertainment{};  // Per type.
+    std::int32_t active_project = 0;
+    std::int32_t entertainment_adjustment = 0;
+    std::int32_t civics = 0;
+    std::int32_t great_people = 0;
+    std::int32_t city_states = 0;
+    std::int32_t religion = 0;
+    std::int32_t per_qualifying_religion = 0;
+    std::int32_t minimum_followers = 0;
+    std::span<const std::int32_t> followers{};  // Per religion.
+    std::int32_t national_parks = 0;
+    std::int32_t starting_era = 0;
+    std::int32_t improvements = 0;
+    std::int32_t governors = 0;
+    std::int32_t districts = 0;
+    std::int32_t natural_wonders = 0;
+    std::int32_t traits = 0;
+    std::int32_t war_weariness = 0;
+    std::int32_t bankruptcy = 0;
+};
+
+struct GrowthSources {
+    std::span<const GrowthBuilding> buildings{};
+    HousingSources housing{};
+    AmenitySources amenities{};
+};
 
 // Resolved for this growth step, after production and before population changes.
 struct GrowthInputs {
@@ -46,6 +159,18 @@ struct CityGrowth {
     [[nodiscard]] std::int32_t GetFood() const noexcept;
     [[nodiscard]] static std::int32_t GetFoodSurplus(
         const City& city, std::int32_t yield_q8, const Economic& economic);
+    [[nodiscard]] static bool HasAqueduct(const HousingSources& sources) noexcept;
+    [[nodiscard]] static std::int32_t GetHousingFromWater(const HousingSources& sources) noexcept;
+    [[nodiscard]] static std::int32_t GetHousingFromBuildings(const GrowthSources& sources) noexcept;
+    [[nodiscard]] static std::int32_t GetHousingFromImprovements(const HousingSources& sources) noexcept;
+    [[nodiscard]] static std::int32_t AdjustHousingForAppeal(const DistrictHousing& district) noexcept;
+    [[nodiscard]] static std::int32_t GetHousingFromDistricts(const HousingSources& sources) noexcept;
+    [[nodiscard]] static std::int32_t GetHousing(const GrowthSources& sources) noexcept;
+    [[nodiscard]] static std::int32_t GetAmenitiesFromLuxuries(const AmenitySources& sources) noexcept;
+    [[nodiscard]] static std::int32_t GetAmenitiesFromEntertainment(const GrowthSources& sources) noexcept;
+    [[nodiscard]] static std::int32_t GetAmenitiesFromReligion(const AmenitySources& sources) noexcept;
+    [[nodiscard]] static std::int32_t GetAmenities(
+        const GrowthSources& sources, const Economic& economic) noexcept;
     [[nodiscard]] static Happiness GetHappiness(
         const City& city, std::int32_t amenities, const Economic& economic);
     [[nodiscard]] static std::int32_t GetHappinessGrowthModifier(
