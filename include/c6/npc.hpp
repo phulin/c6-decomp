@@ -17,7 +17,7 @@ namespace c6 {
 
 namespace capabilities { class Manager; }
 namespace diplomacy { struct DiplomaticRelations; }
-namespace initialization { struct StartingGrants; }
+namespace initialization { struct StartingGrants; struct GrantPlayer; struct StartingUnit; }
 struct TurnUnit;
 struct BarbarianManager;
 struct ClanReports;
@@ -82,6 +82,7 @@ struct NpcUnitDefinition {
     std::int32_t religious_strength = 0, formation_class = 0, build_charges = 0;
     bool has_trait = false;
     std::vector<std::int32_t> replaces{};
+    std::int32_t ranged_combat = 0, base_moves = 0;
 };
 
 struct TreeTarget {
@@ -186,6 +187,7 @@ struct ClanPlayerStats {
     std::array<std::int32_t, 5> counts, last_turns;
     std::vector<std::int32_t> hired{};
     ClanPlayerStats();
+    void AddHiredUnit(std::int32_t type);
 };
 
 using InciteTargets = std::vector<std::pair<std::int32_t, std::int32_t>>;
@@ -209,7 +211,12 @@ struct BarbarianTribe {
     InciteTargets incite_targets{};
     std::int32_t steal_cooldown = -1, conversion = 0, local_food = 0;
     std::optional<std::int32_t> last_raid{}, last_bribe{}; // 0x2e7b14d7, 0x0e6087ac
+    std::optional<std::int32_t> last_hire{}, last_incite{}; // 0x5e92bc93, 0x7aecdbb9
+    std::optional<std::int32_t> inciter{}, incited_against{}; // 0x7597d9a4, 0x0b1365e2
 
+    void SetRampageTarget(std::int32_t player);
+    [[nodiscard]] initialization::StartingUnit* FindFirstRansomUnit(
+        initialization::GrantPlayer& barbarians, std::int32_t player) const;
     void Initialize(BarbarianManager&, std::int32_t id, std::int32_t tribe_name, PlotCoord location);
     void SetWarriorSpawnRate(const BarbarianManager&, std::int32_t turns);
     void RecalculateLocalFoodYield(const plot_yield::Rules& world);
@@ -264,6 +271,11 @@ struct Clans {
     std::function<void()> game_started{};
     std::function<void(BarbarianTribe&, std::int32_t)> conversion_changed{}, raided{}, bribed{};
     ClanReports* reports = nullptr;
+    std::vector<std::pair<std::int32_t, std::int32_t>> unique_claims{}; // Unit type, tribe index
+    [[nodiscard]] std::int32_t GetUniqueUnitClaimTribe(std::int32_t type) const;
+    [[nodiscard]] std::int32_t SelectBestTribeHireUnit(const BarbarianManager&, const BarbarianTribe&) const;
+    std::function<void(BarbarianTribe&, std::int32_t, std::int32_t)> hired{}, incited{};
+    std::function<void(BarbarianTribe&, initialization::StartingUnit&, std::int32_t)> ransomed{};
 };
 
 struct BarbarianManager {

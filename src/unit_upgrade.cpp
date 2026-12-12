@@ -272,9 +272,9 @@ void Manager::SetLevied(Unit& unit, bool value) {
     Send(Event::levied, unit);
 }
 
-// Linux XP2 RVA 0x263d9c0
+// Adapt the starting roster to the shared movement unit setter.
 void Manager::SetOriginalOwner(Unit& unit, Id owner) {
-    live.grants.players.at(unit.owner).movement.units.at(unit.id).original_owner = owner;
+    live.grants.players.at(unit.owner).movement.units.at(unit.id).SetOriginalOwner(owner);
 }
 
 // Shared sequence in the three handlers. The operation reads the price after
@@ -296,7 +296,7 @@ Manager::Replacement Manager::Replace(Unit& old, Id target, bool operation) {
     const auto location = old.operations.location;
     const bool levied = old.levied;
     const auto activity = movement.units.at(old.id).activity;
-    const auto original = movement.units.at(old.id).original_owner;
+    const auto original = movement.units.at(old.id).GetOriginalOwner();
     const auto parent = lifetime.pairings.GetParent(unit_lifetime::GetComponentID(old));
     const Id quote = operation ? 0 : GetUpgradeCost(&old);
     const auto carried = operation ? std::vector<Id>{} : veterans[old.id].GetAbilities();

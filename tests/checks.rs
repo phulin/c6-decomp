@@ -40,6 +40,7 @@ cpp_checks!(unit_upgrade);
 cpp_checks!(rest_repair);
 cpp_checks!(npc);
 cpp_checks!(clan_entry);
+cpp_checks!(clan_actions);
 cpp_checks!(ai_cities);
 cpp_checks!(espionage);
 cpp_checks!(requirements);

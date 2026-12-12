@@ -321,6 +321,8 @@ struct Unit {
     bool ignore_cliffs = false, enter_foreign = false;
     std::optional<std::int32_t> movement_plot{}; // Dynamic property 0xa281ca07
 
+    [[nodiscard]] std::int32_t GetOriginalOwner() const;
+    void SetOriginalOwner(std::int32_t);
     [[nodiscard]] bool GetInvalidTerrain(std::int32_t index) const;
     [[nodiscard]] bool IsCargo() const;
     // Linux XP2 RVA 0x2b5cb10

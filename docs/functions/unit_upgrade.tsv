@@ -1,5 +1,5 @@
 rva	implementation	test	status	limits
-0x263d9c0	c6::unit_upgrade::Manager::SetOriginalOwner	tests/unit_upgrade.cpp setters	implemented	-
+0x263d9c0	c6::movement::Unit::SetOriginalOwner	tests/clan_actions.cpp prisoners	implemented	-
 0x26b0c40	c6::unit_upgrade::ResetCanPromote	tests/unit_upgrade.cpp experience	implemented	Preserves notification state.
 0x2bed4f0	c6::unit_upgrade::Territory::GetDiplomaticTerritory	tests/unit_upgrade.cpp legality	implemented	Supplied suzerain and alliance queries.
 0x2bf4260	c6::unit_upgrade::Rules::GetUpgradeCost	tests/unit_upgrade.cpp prices	implemented	Standard parameter defaults. Supply current player costs, speed and discounts.
