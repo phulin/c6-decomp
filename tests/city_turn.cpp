@@ -1,5 +1,7 @@
 #include "c6/city_turn.hpp"
 #include "c6/turn.hpp"
+#include "c6/religion.hpp"
+#include "c6/upkeep.hpp"
 
 #include <iostream>
 #include <limits>
@@ -354,8 +356,8 @@ void test_power_activation() {
     check(count == 3 && power.GetFreePower() == 384, "free modifier always rebuilds");
 }
 
-// One live city in the player manager's activation loop. All other managers
-// are deliberately inert so the test can isolate the ordering around this city.
+// One live city in the player manager's activation loop. The test binds
+// PlayerUpkeep and supplies the remaining external manager calls.
 struct Owner final : ActivationEffects {
     Owner(CityTurnState& state, const CityTurnInputs& inputs) : manager{&state}, inputs(inputs) {}
 
@@ -388,6 +390,26 @@ struct Owner final : ActivationEffects {
     void ReportProcessedTurn(Id) override {}
     std::span<const Id> FormationOrder() const override { return {}; }
     void Send(movement::Event) override {}
+};
+
+struct ReligionEvents final : religion::Effects {
+    int reports = 0;
+    void GiveFreeTokenToPlayer(int, int) override { throw std::runtime_error("unexpected envoy"); }
+    void CityChangedReligion(religion::CityReligion&, int previous, int current) override {
+        check(previous == -1 && current == -1, "unexpected Granary conversion");
+    }
+    void ReportReligion(const religion::CityReligion&, int) override {}
+    void PlayerSignal(int, int, int) override {}
+    void SetHasCityConvertedBy(int, int, const religion::CityReligion&) override {
+        throw std::runtime_error("unexpected conversion");
+    }
+    void ReportFollowers(const religion::CityReligion& city) override {
+        check(city.GetNumFollowers(-1) == 2, "follower report must follow recomputation");
+        ++reports;
+    }
+    bool ReligiousAlliance(int, int) const override { return false; }
+    int TradePressure(const religion::CityReligion&, const religion::CityReligion&, int,
+                      bool) const override { return 0; }
 };
 
 void test_granary() {
@@ -430,7 +452,46 @@ void test_granary() {
     CityTurnState state{city, queue, citizens};
     Owner owner{state, inputs};
     movement::Player player;
-    PlayerTurnManager turn{player, owner};
+    research::GameTechs technology;
+    research::PlayerTechs techs{technology};
+    civics::GameCulture culture;
+    civics::PlayerCulture civics{culture};
+    Treasury treasury{0};
+    treasury.SetGoldBalance(2560);
+    CityGold yields[]{{.yield_q8 = 1792}};
+    influence::PlayerInfluence envoys;
+    PlayerResources resources{Economic{100}, {}};
+    PlayerUpkeep upkeep{technology, techs, treasury, culture, civics, envoys, resources};
+    upkeep.gold.cities = yields;
+    PlayerTurnManager turn{player, owner, &upkeep};
+
+    ReligionEvents events;
+    religion::PlayerReligion founder{0};
+    religion::CityView view{city, founder, map.GetPlotXY(center)};
+    religion::CityReligion belief{&view};
+    belief.entries = {{-1, 1, 12800, 0, true}};
+    religion::CityReligion* live[] = {&belief};
+    religion::GameReligion religions{map, events, {}, {}, live, live};
+    const WorkerPlot plots_for_work[] = {{.location = map.GetPlotXY(center)},
+        {.location = map.GetPlotXY(center - 1)}, {.location = map.GetPlotXY(center + 1)}};
+    constexpr WorkerYield worker_yields[]{{0}};
+    PopulationEffects population{citizens, {.city = {0, owner.id}, .plots = plots_for_work,
+                                          .yields = worker_yields}};
+    population.workers.get_yield = [&](int index, int, int) { return food[index]; };
+    population.workers.food_surplus_q8 = [&] {
+        if (!owner.trace.empty() && owner.trace.back() == "identity") {
+            owner.trace.push_back("citizens");
+        }
+        return CityGrowth::GetFoodSurplus(city, state.ResolveGrowth(inputs).food_yield_q8,
+                                          completion.economic);
+    };
+    population.religion = [&](City& changed, int delta) {
+        check(&changed == &city && delta == 1 && citizens.assigned == 2,
+              "population and workers before religious pressure");
+        belief.DoPopulationChange(delta, religions);
+        owner.trace.push_back("religion");
+    };
+    inputs.population = &population;
     state.SetProjectProduction(true);
     check(state.GetProjectProduction(), "set project production");
     const auto before = state.ResolveGrowth(inputs);
@@ -441,7 +502,7 @@ void test_granary() {
     border.culture_yield_q8 = [&] {
         const auto growth = state.ResolveGrowth(inputs);
         check(city.population == 2 && city.growth.GetFood() == (first ? 767 : 1535) &&
-              growth.food_yield_q8 == (first ? 1280 : 1792) && growth.housing == 8 &&
+              growth.food_yield_q8 == 1792 && growth.housing == 8 &&
               buildings.HasBuilding(granary) && queue.overflow_q8 == (first ? 1023 : 0),
               "border sees completed queue and growth");
         owner.trace.push_back("culture");
@@ -461,14 +522,6 @@ void test_granary() {
         owner.trace.push_back("identity");
         if (!first) {
             owner.record.transfer_player = 2;
-        }
-    };
-    inputs.assign_citizens = [&] {
-        owner.trace.push_back("citizens");
-        if (first) {
-            // This fixture supplies the population assignment and plot choice.
-            citizens.unassigned = 1;
-            citizens.AssignCitizenToWorkPlot(2, 1);
         }
     };
     constexpr std::uint32_t ids[] = {5};
@@ -491,8 +544,11 @@ void test_granary() {
           "repeat player activation leaves city unchanged");
     turn.DoTurnActivate(true);
     check(owner.trace == std::vector<std::string_view>{
-              "culture", "identity", "citizens", "combat", "power", "maintenance"},
+              "religion", "culture", "identity", "citizens", "combat", "power"},
           "first activation order");
+    check(events.reports == 1 && belief.entries == religion::List{{-1, 2, 25600, 0, true}} &&
+          belief.turns == -1 && treasury.GetGoldBalance() == 4352,
+          "first activation pressure, followers and tax");
     check(queue.entries.empty() && queue.GetConstructionPlot(granary) == -1 &&
           buildings.GetBuildingLocation(granary) == center && buildings.GetEraCreated(granary) == 0 &&
           stats.GetNumBuildingsBuilt(granary) == 1 && rng.seed == 0x41c67ea6, "Granary completion");
@@ -506,8 +562,11 @@ void test_granary() {
     inputs.yield_q8 = inputs.base_q8 = 1280;
     turn.DoTurnActivate(true);
     check(owner.trace == std::vector<std::string_view>{
-              "culture", "identity", "citizens", "combat", "power", "transfer", "maintenance"},
+              "culture", "identity", "citizens", "combat", "power", "transfer"},
           "second activation and transfer order");
+    check(events.reports == 1 && belief.entries[0].pressure == 25600 &&
+          treasury.GetGoldBalance() == 6144 && treasury.GetLastIncome() == 1792,
+          "second activation must collect tax without repeating population effects");
     check(queue.GetCurrentBuildProgress() == 2303 && !buildings.HasBuilding(monument) &&
           queue.GetConstructionPlot(monument) == center && rng.seed == 0x967eb0e7,
           "overflow consumed once by supplied Monument order");
@@ -544,6 +603,11 @@ void test_activation_guards() {
     constexpr std::int32_t powered[] = {2};
     GrowthBuilding row{.food = {.powered_changes = powered, .per_era = 1}};
     inputs.growth.buildings = {&row, 1};
+    CityCitizens other_citizens;
+    PopulationEffects other{other_citizens};
+    inputs.population = &other;
+    reject();
+    inputs.population = nullptr;
     inputs.production.wonder = true;
     reject();
 

@@ -458,11 +458,19 @@ void CityTurnManager::DoTurnActivate(const CityTurnInputs& inputs) const {
     if (inputs.growth.buildings.size() != completion.buildings.entries.size()) {
         throw std::invalid_argument("growth and production require the same building catalog");
     }
+    if (inputs.population && &inputs.population->citizens != &state->citizens) {
+        throw std::invalid_argument("population effects must use the active city's citizens");
+    }
     state->queue.DoTurnActivate(inputs.production, inputs.yield_q8, inputs.base_q8, &completion);
-    CityGrowth::DoCityGrowth(state->city, state->ResolveGrowth(inputs), completion.economic);
+    CityGrowth::DoCityGrowth(state->city, state->ResolveGrowth(inputs), completion.economic,
+                             inputs.population);
     state->culture.DoBorderExpansion(inputs.border, completion.economic);
     inputs.activate_identity();
-    inputs.assign_citizens();
+    if (inputs.population) {
+        state->citizens.AssignCitizens(state->city, inputs.population->workers);
+    } else {
+        inputs.assign_citizens();
+    }
     state->combat.Restore(inputs.defenses, completion.buildings);
     state->SetProjectProduction(false);
     state->power.DoTurnActivate({completion.buildings, state->queue, inputs.power});

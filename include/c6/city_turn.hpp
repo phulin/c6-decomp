@@ -198,6 +198,9 @@ struct CityTurnInputs {
     std::int32_t start_era_growth_percent = 0;
     CityDefenses defenses{};
     PowerRules power{};
+    // When bound, both growth and the later assignment pass use this city's
+    // citizens. Otherwise the host supplies the assignment callback above.
+    const PopulationEffects* population = nullptr;
 };
 
 struct CityTurnState {
