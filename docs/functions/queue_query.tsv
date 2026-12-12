@@ -1,0 +1,2 @@
+rva	implementation	test	status	limits
+0x284f800	c6::CityBuildQueue::GetCurrentBuildProgressRequired	tests/production.cpp::CheckRequiredProgress	implemented	City and owner bound by caller. Four cost calculations supplied as callbacks.

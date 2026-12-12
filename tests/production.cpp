@@ -125,6 +125,55 @@ void CheckQueries() {
     Check(queue.overflow_q8 == 1025 && queue.salvage_q8 == 10000, "queries preserve carried production");
 }
 
+void CheckRequiredProgress() {
+    auto queue = Queue();
+    int calls = 0;
+    const c6::ProductionCostQueries costs{
+        .unit = [&](int index, int formation) {
+            ++calls;
+            Check(index == 20 && formation == 2, "unit cost uses the front formation");
+            return 90;
+        },
+        .building = [&](int index, int feature) {
+            ++calls;
+            Check(index == 0 && feature == -1, "building cost excludes feature removal");
+            return 60;
+        },
+        .district = [&](int index, int feature) {
+            ++calls;
+            Check(index == 2 && feature == -1, "district cost excludes feature removal");
+            return 63;
+        },
+        .project = [&](int index) {
+            ++calls;
+            Check(index == -1, "the project cost query handles its own invalid index");
+            return -7;
+        },
+    };
+    queue.buildings_q8[0] = 1281;
+    queue.overflow_q8 = 1024;
+    queue.salvage_q8 = 256;
+    Check(queue.GetCurrentBuildProgressRequired(costs) == 0 && calls == 0, "idle cost");
+    for (int kind : {-1, 4}) {
+        queue.entries = {{{static_cast<ProductionKind>(kind), 0}}, {building}};
+        Check(queue.GetCurrentBuildProgressRequired(costs) == 0 && calls == 0,
+            "unknown front has zero cost even with a valid second order");
+    }
+    queue.entries = {{{ProductionKind::unit, 20}, 2}, {{ProductionKind::unit, 20}, 0}};
+    Check(queue.GetCurrentBuildProgressRequired(costs) == 90 && calls == 1, "front unit cost");
+    queue.entries.front() = {building, 2};
+    Check(queue.GetCurrentBuildProgressRequired(costs) == 60 && calls == 2,
+        "whole Monument cost ignores progress and carry");
+    queue.entries.front() = {{ProductionKind::district, 2}, 1};
+    Check(queue.GetCurrentBuildProgressRequired(costs) == 63 && calls == 3, "whole Campus cost");
+    queue.entries.front() = {{ProductionKind::project, -1}};
+    Check(queue.GetCurrentBuildProgressRequired(costs) == -7 && calls == 4,
+        "project cost passes through unchanged");
+    Check(queue.entries.size() == 2 && queue.buildings_q8[0] == 1281
+            && queue.overflow_q8 == 1024 && queue.salvage_q8 == 256,
+        "required progress preserves orders, progress and carry");
+}
+
 void CheckPercentSetters() {
     auto queue = Queue();
     queue.overflow_q8 = 17;
@@ -439,6 +488,7 @@ int main() {
         CheckTurns();
         CheckPercent();
         CheckQueries();
+        CheckRequiredProgress();
         CheckPercentSetters();
         CheckDistrictModifiers();
         CheckModifierOrder();

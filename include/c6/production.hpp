@@ -43,6 +43,15 @@ struct ProductionRules {
     std::int32_t adjacent_city_river_q8 = 256;
 };
 
+// Whole-cost queries bound to the city and its owner. Only the front
+// order's query is called. Building and district queries take a feature index.
+struct ProductionCostQueries {
+    std::function<std::int32_t(std::int32_t index, std::int32_t formation)> unit;
+    std::function<std::int32_t(std::int32_t index, std::int32_t feature)> building;
+    std::function<std::int32_t(std::int32_t index, std::int32_t feature)> district;
+    std::function<std::int32_t(std::int32_t index)> project;
+};
+
 struct DistrictBuildingModifier {
     std::int32_t district;
     std::int32_t percent;
@@ -114,6 +123,7 @@ struct CityBuildQueue {
     [[nodiscard]] std::uint32_t GetCurrentProductionKind() const noexcept;
     [[nodiscard]] std::uint32_t GetPreviousProductionTypeHash() const noexcept;
     [[nodiscard]] std::int32_t GetCurrentBuildProgress() const;  // raw Q8
+    [[nodiscard]] std::int32_t GetCurrentBuildProgressRequired(const ProductionCostQueries& costs) const;
     [[nodiscard]] std::int32_t GetProgress(ProductionItem item) const;  // whole
     [[nodiscard]] bool HasProductionProgress(ProductionItem item) const;
     [[nodiscard]] std::int32_t GetPercentComplete(ProductionItem item, std::int32_t cost) const;

@@ -214,6 +214,22 @@ std::int32_t CityBuildQueue::GetCurrentBuildProgress() const {
     return ProgressList(*this, item.kind).at(item.index);
 }
 
+// Linux XP2 RVA 0x284f800
+std::int32_t CityBuildQueue::GetCurrentBuildProgressRequired(const ProductionCostQueries& costs) const {
+    if (entries.empty()) {
+        return 0;
+    }
+    const auto& front = entries.front();
+    const auto index = front.item.index;
+    switch (front.item.kind) {
+    case ProductionKind::unit: return costs.unit(index, front.formation);
+    case ProductionKind::building: return costs.building(index, -1);
+    case ProductionKind::district: return costs.district(index, -1);
+    case ProductionKind::project: return costs.project(index);
+    }
+    return 0;
+}
+
 std::int32_t CityBuildQueue::GetProgress(ProductionItem item) const {
     return ProgressList(*this, item.kind).at(item.index) >> 8;
 }

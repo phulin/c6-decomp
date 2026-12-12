@@ -48,6 +48,24 @@ incoming amount less the remainder, floored at zero. Previous overflow
 and production bonuses can complete the item without generating any new
 overflow.
 
+## Required production
+
+[GetCurrentBuildProgressRequired](functions/queue_query.tsv) returns the
+front order's whole cost. Empty queues and kinds outside 0–3 return zero
+without consulting any cost query. The jump table at `0x2f200d0` selects
+one of four calls. Units pass their queued formation. Buildings and
+districts pass feature −1. Neither cost callee reads the resource argument
+in this build (`0x2854870`, `0x2855510`). Projects pass only their index.
+The query forwards the signed result without subtracting progress or carry.
+
+Bind `ProductionCostQueries` to the city and owner. The native owner lookup
+before reading the front ends in a pointer read at `0x1fcc1b0` whose result
+is unused. The four cost calculations remain external. `CheckRequiredProgress`
+checks dispatch and arguments directly. Its injected Monument and Campus
+costs match the `required(queue)` observations in the archived city batches
+below, including Monument progress of 1281 Q8 at cost 60. These are unit
+tests of the query, with no live engine comparison or cost derivation.
+
 ## Ordinary building completion
 
 Pass a borrowed `BuildingCompletion` to the queue update to connect it to
