@@ -683,4 +683,12 @@ void PlayerDiplomacy::DoTurn(Int turn) {
     if (update_casus_belli) update_casus_belli();
 }
 
+// Linux XP2 RVA 0x2aa4c10
+bool PlayerDiplomacy::IsAtWarWithHumans(std::span<const Int> alive, const Manager& game) const {
+    for (auto id : alive) {
+        if (id != player && !game.players.at(id).ai && at_war.at(id)) return true;
+    }
+    return false;
+}
+
 } // namespace c6::diplomacy

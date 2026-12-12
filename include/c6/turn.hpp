@@ -465,6 +465,8 @@ struct RoundReport {
 struct GameTurnComplete;
 struct PlayerTurnUnready;
 
+namespace diplomacy { struct Manager; }
+
 struct TurnNotifications {
     NotificationManager& manager;
     NotificationEffects& effects;
@@ -478,6 +480,7 @@ class TurnEffects {
 public:
     // If bound, the processor runs XP2 upkeep before the BeginWorldTurn signal.
     WorldTurnManager* world = nullptr;
+    diplomacy::Manager* diplomacy = nullptr;
     // For bound slots, use the manager instead of the five player turn hooks.
     std::array<PlayerTurnManager*, 64> managers{};
     std::array<TurnNotifications*, 64> notifications{};
@@ -660,6 +663,7 @@ public:
 
 private:
     PlayerDecisions CurrentDecisions(std::int32_t id, const TurnNotifications& binding) const;
+    void SyncDiplomacy(TurnEffects& effects) const;
     void ValidateRoster() const;
     void BeginTurn(TurnEffects& effects, bool from_update);
     std::vector<std::int32_t> LivingPlayers() const;

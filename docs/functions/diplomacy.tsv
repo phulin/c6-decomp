@@ -49,6 +49,7 @@ rva	implementation	test	status	limits
 0x2aa2e80	c6::diplomacy::PlayerDiplomacy::DoWarWearinessDecay	tests/diplomacy.cpp TestTurn	implemented	Supplied alive major order, contact, war status and decay parameters
 0x2aa39f0	c6::diplomacy::PlayerDiplomacy::SendKudoTo	tests/diplomacy.cpp TestMessages	implemented	Supplied war state, statement factory fields and signal consumer
 0x2aa3ae0	c6::diplomacy::PlayerDiplomacy::SendWarningTo	tests/diplomacy.cpp TestMessages	implemented	Supplied alliance and war state, statement factory fields and signal consumer
+0x2aa4c10	c6::diplomacy::PlayerDiplomacy::IsAtWarWithHumans	tests/turn.cpp test_managed_upkeep	implemented	Uses manager-order living IDs and the player war flags.
 0x2aa6e90	c6::diplomacy::PlayerDiplomacy::ChangeWarWearinessFrom	tests/diplomacy.cpp TestTurn	implemented	Wrapped addition clamped at zero, logging omitted
 0x2aa7290	c6::diplomacy::PlayerDiplomacy::HasDenounced	tests/diplomacy.cpp TestTurn	implemented	Nonnegative stamp
 0x2aa8b60	c6::diplomacy::ConvertAIDiplomaticActionID	tests/diplomacy.cpp TestNotices	implemented	Resolved diplomatic action hashes

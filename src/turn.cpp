@@ -1,5 +1,6 @@
 #include "c6/turn.hpp"
 #include "c6/deals.hpp"
+#include "c6/diplomacy.hpp"
 #include "c6/score.hpp"
 #include "c6/governors.hpp"
 #include "c6/fortify.hpp"
@@ -190,6 +191,10 @@ void PlayerTurnManager::DoTurnActivate(bool first) {
                     break;
                 case influence:
                     u.influence.AccrueTurn(u.influence_context, u.observe_influence);
+                    break;
+                case diplomacy:
+                    if (u.diplomacy) u.diplomacy->DoTurn(u.turn);
+                    else effects.Run(step);
                     break;
                 case reset_resource_consumption:
                     if (auto* manager = u.unit_activation) {
@@ -1095,6 +1100,25 @@ bool Processor::PlayerDecisionReady(std::int32_t id, bool pending_messages,
            !ai_processing && !NeedsTurnAdvance() && !IsTurnProcessing() && !IsNewTurn();
 }
 
+void Processor::SyncDiplomacy(TurnEffects& effects) const {
+    auto* game = effects.diplomacy;
+    if (!game) return;
+    game->local_player = local_player;
+    game->hotseat = hotseat;
+    game->network = network_multiplayer;
+    game->any_multiplayer = any_multiplayer;
+    for (std::int32_t id = 0; id < std::ssize(players); ++id) {
+        const auto& p = players[id];
+        if (!p.valid) continue;
+        auto& participant = game->players[id];
+        participant.ai = !p.human;
+        participant.alive = p.alive;
+        participant.major = p.major;
+        participant.active = p.active;
+        if (auto* n = effects.notifications[id]) participant.notifications = &n->manager.players[id];
+    }
+}
+
 void Processor::ValidateRoster() const {
     bool alive_major = false;
     for (const auto& player : players) {
@@ -1128,6 +1152,7 @@ void Processor::SetTurnActive(std::int32_t id, bool active, TurnEffects& effects
             }
         }
     }
+    SyncDiplomacy(effects);
     using enum TurnReport::Type;
     const auto type = id == local_player ? (active ? local_active : local_inactive)
                                          : (active ? other_active : other_inactive);
@@ -1277,8 +1302,15 @@ void Processor::SetSimultaneousTurns(std::int32_t id, bool value, TurnEffects& e
 
 // Linux XP2 RVA 0x2a0bef0
 void Processor::ActivatePlayersAtTurnStart(TurnEffects& effects) {
-    for (auto id : LivingPlayers()) {
-        SetSimultaneousTurns(id, !players.at(id).human || !effects.IsAtWarWithHumans(id), effects);
+    SyncDiplomacy(effects);
+    const auto alive = LivingPlayers();
+    for (auto id : alive) {
+        const auto* manager = effects.managers.at(id);
+        const auto* relations = manager && manager->upkeep ? manager->upkeep->diplomacy : nullptr;
+        const bool at_war = players.at(id).human &&
+            (relations && effects.diplomacy ? relations->IsAtWarWithHumans(alive, *effects.diplomacy)
+                                            : effects.IsAtWarWithHumans(id));
+        SetSimultaneousTurns(id, !at_war, effects);
     }
     ActivateNextPlayer(effects);
 }
@@ -1400,6 +1432,7 @@ void Processor::BeginTurn(TurnEffects& effects, bool from_update) {
     if (advance_turn) {
         ++turn;
     }
+    SyncDiplomacy(effects);
     if (effects.world) {
         effects.world->DoBeginTurn(turn);
     }
@@ -1472,6 +1505,7 @@ void Processor::EndTurn(TurnEffects& effects) {
     EndPlayerTurns(effects);
     EndPhaseTurn();
     effects.ReportRound({RoundReport::Type::end_turn, turn});
+    if (effects.diplomacy) effects.diplomacy->OnGameTurnEnded(turn);
     effects.EndWorldTurn(turn);
     autoplay.EndTurn(effects);
 }
@@ -1613,6 +1647,11 @@ std::vector<std::int32_t> Processor::GetPlayersToProcess(TurnEffects& effects) {
 }
 
 static bool pending_diplomacy(TurnEffects& effects, std::int32_t id, bool include_open) {
+    if (auto* manager = effects.diplomacy) {
+        return manager->HasPendingSessionStatements(id, 2) || manager->HasPendingAction(id, 2) ||
+               (include_open && manager->HasOpenSession(id, -1)) || manager->HasPendingDeal(id, 2) ||
+               manager->HasPendingControlStatements(1, 1);
+    }
     return effects.HasPendingSessionStatements(id, 2) || effects.HasPendingAction(id, 2) ||
            (include_open && effects.HasOpenSession(id, -1)) || effects.HasPendingDeal(id, 2) ||
            effects.HasPendingControlStatements(1, 1);
@@ -1628,7 +1667,8 @@ std::vector<std::int32_t> Processor::GetPlayersToDeactivate(TurnEffects& effects
             auto_player_game = false;
         } else {
             if (p.human || !effects.IsDoneTurn(id)) continue;
-            effects.ValidatePending(id);
+            if (effects.diplomacy) effects.diplomacy->ValidatePending(id);
+            else effects.ValidatePending(id);
             if (pending_diplomacy(effects, id, false) && !any_multiplayer) continue;
             UnitCounts counts;
             GetUnitCounts(effects.Decisions(id), p.human, counts);
@@ -1723,7 +1763,8 @@ bool Processor::SetTurnComplete(std::int32_t id, bool complete, std::uint32_t re
 // Linux XP2 RVA 0x2661ba0
 void Processor::GameUpdate(TurnEffects& effects) {
     Update(effects);
-    effects.ProcessPendingDiplomacy();
+    if (effects.diplomacy) effects.diplomacy->ProcessPending();
+    else effects.ProcessPendingDiplomacy();
 }
 
 // Linux XP2 RVA 0x2a0d4c0

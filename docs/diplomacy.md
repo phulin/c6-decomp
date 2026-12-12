@@ -91,3 +91,18 @@ Blackboard updates, weariness distribution across cities, Casus Belli
 updates and signal consumers are external. The caller supplies favor and
 promise costs. No direct RNG draw was identified in these functions.
 External processing, especially AI responses, can consume randomness.
+
+## Scheduler integration
+
+Bind `TurnEffects::diplomacy` to the shared manager and supply the
+ever-alive ID order, including eliminated players. The processor updates
+activity, controller, major status, local player, game modes and any bound
+notification lists. It validates pending sessions before NPC deactivation
+and calls ProcessPending after GameUpdate's processor work. The round end
+signal closes remaining sessions. The host still delivers responses.
+
+Bind `PlayerUpkeep::diplomacy` for the player-specific weariness,
+denouncements and messages. Supply the same manager, living majors and
+bilateral state. With both bindings, dynamic phases check actual war flags
+against other living humans at `0x2aa4c10`. Synthetic turn tests cover a
+blocked NPC, response dispatch, round-end cleanup and player upkeep.

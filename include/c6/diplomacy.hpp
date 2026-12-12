@@ -9,6 +9,7 @@
 #include <list>
 #include <map>
 #include <optional>
+#include <span>
 #include <vector>
 
 namespace c6::diplomacy {
@@ -182,6 +183,7 @@ struct PlayerDiplomacy {
     std::function<void(Int)> denouncement_expired{};
     std::function<void(Message)> sent{};
 
+    [[nodiscard]] bool IsAtWarWithHumans(std::span<const Int> alive, const Manager& game) const;
     [[nodiscard]] bool HasDenounced(Int other) const;
     [[nodiscard]] Int GetDenouncedTurn(Int other) const;
     void ResetDenouncement(Int other);

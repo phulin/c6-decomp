@@ -2,6 +2,7 @@
 
 #include "c6/game.hpp"
 #include "c6/deals.hpp"
+#include "c6/diplomacy.hpp"
 #include "c6/fortify.hpp"
 #include "c6/upkeep.hpp"
 #include "c6/trade.hpp"
@@ -1476,13 +1477,28 @@ void test_managed_upkeep() {
         void ReportTurn(TurnReport report) override { reports.push_back(report); }
     } f;
     f.state.turn = 17;
+    diplomacy::Manager sessions;
+    f.diplomacy = &sessions;
+    diplomacy::PlayerDiplomacy relations{.player = 0, .manager = &sessions, .alive_majors = {0, 1}};
+    relations.denounced_turn[1] = 6;
+    relations.denounce_limit = 10;
+    relations.at_war[1] = relations.met[1] = true;
+    relations.decay_war = 2;
+    relations.weariness[1] = 7;
+    upkeep.diplomacy = &relations;
     f.managers[0] = &host.manager;
     f.state.Update(f);
+    check(!f.state.players[0].simultaneous && f.state.players[1].simultaneous &&
+          relations.IsAtWarWithHumans(std::array{0, 1}, sessions) &&
+          !relations.IsAtWarWithHumans(std::array{0, 62}, sessions),
+          "human war affects the dynamic eligibility flag");
     check(techs.overflow_q8 == 44 && treasury.GetGoldBalance() == 0,
           "first scheduler yield ran player upkeep");
     f.state.Update(f);
     f.state.Update(f);
     host.manager.DoTurnActivate(false);
+    check(!relations.HasDenounced(1) && relations.GetWarWearinessFrom(1) == 5,
+          "denouncement expires and war weariness falls once");
     check(upkeep.turn == 17 && techs.progress_q8[0] == 300 && techs.overflow_q8 == 0 &&
           treasury.GetGoldBalance() == 512 && culture.progress_q8[0] == 275 &&
           influence.points_earned_q8 == 256 &&
@@ -1677,6 +1693,43 @@ void test_handoffs() {
     boundary(2, 0, 0, 0, 0, true, false, false, false);
     check(state.players[0].turn_updates == 1 && state.players[0].ai_updates == 0,
           "first update of next human turn");
+}
+
+void test_live_diplomacy() {
+    using namespace c6;
+    Fixture f;
+    auto& s = f.state;
+    s.hotseat = s.any_multiplayer = false;
+    s.local_player = 0;
+    s.players[62].major = true;
+    std::swap(s.turn_order[0], s.turn_order[62]);
+    f.npc_done = true;
+    diplomacy::Manager diplomacy;
+    diplomacy.ever_alive = {0, 1, 62, 63};
+    f.diplomacy = &diplomacy;
+    diplomacy.actions.push_back({62, 0, 77});
+    s.Update(f);
+    check(s.ActivePlayer() == 62 && s.players[62].turn_updates == 1 &&
+          diplomacy.players.at(62).active && diplomacy.players.at(62).ai &&
+          !diplomacy.players.at(0).active, "pending action holds the active NPC");
+    diplomacy.RemovePendingAction({62, 0, 77});
+    check(diplomacy.RequestSession({62, 0, 11}), "open NPC diplomacy session");
+    int seen = 0;
+    diplomacy.process_statement = [&](const auto& statement, auto* session) {
+        check(statement.type == 11 && session && s.players[62].turn_updates == 2 &&
+              s.players[62].active, "process only after the pending statement delayed NPC completion");
+        ++seen;
+    };
+    s.GameUpdate(f);
+    check(seen == 1 && !diplomacy.HasPendingControlStatements(1, 1), "pending delivery");
+    s.GameUpdate(f);
+    check(s.ActivePlayer() == 1 && !diplomacy.players.at(62).active && diplomacy.players.at(1).active,
+          "NPC advances after the response");
+    f.complete(1);
+    f.complete(0);
+    s.Update(f);
+    check(s.IsNewTurn() && diplomacy.open.empty() && !diplomacy.closed.empty(),
+          "game turn ended closes sessions");
 }
 
 void test_unready_message() {
@@ -2397,6 +2450,7 @@ int main(int argc, char** argv) {
         test_unit_resets();
         test_player_predicates();
         test_handoffs();
+        test_live_diplomacy();
         test_unready_message();
         test_bound_notifications();
         test_player_selection();
