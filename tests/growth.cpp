@@ -85,6 +85,85 @@ void CheckFoodSurplus() {
     }, "overflow calculating surplus");
 }
 
+void CheckPlotWorkers() {
+    c6::CityCitizens citizens{{{}, {0, 1}, {1, -1}}, 2, 0};
+    Check(citizens.GetPlotIndexWorkers(-1) == 0 && citizens.GetPlotIndexWorkers(3) == 0,
+        "outside the city plot array");
+    citizens.AssignCitizenToWorkPlot(-1, 1);
+    citizens.AssignCitizenToWorkPlot(3, 1);
+    citizens.AssignCitizenToWorkPlot(0, 0, false);
+    Check(citizens.GetPlotIndexWorkers(0) == 1 && citizens.assigned == 0 &&
+            citizens.unassigned == 2, "center does not consume a citizen");
+    citizens.AssignCitizenToWorkPlot(1, 1);
+    citizens.AssignCitizenToWorkPlot(1, 1);
+    Check(citizens.GetPlotIndexWorkers(1) == 2 && citizens.assigned == 1 &&
+            citizens.unassigned == 1, "capacity applies only to ordinary workers");
+    const std::int32_t yields[] = {2, 3, 5, 9};
+    Check(c6::City::GetFoodFromTiles({yields}, citizens) == 8 * food_unit,
+        "positive combined count multiplies whole plot yield");
+    citizens.AssignCitizenToWorkPlot(1, 0, false);
+    Check(citizens.GetPlotIndexWorkers(1) == 3 && citizens.assigned == 2 &&
+            citizens.unassigned == 1, "unchecked placement bypasses capacity and pool");
+}
+
+void CheckBuildingFood() {
+    using c6::City;
+    const std::int32_t changes[] = {2, -1};
+    c6::GrowthBuilding buildings[] = {
+        {.present = true, .food = {.base = 1, .powered_changes = changes,
+            .per_era = 2, .era_created = 1, .adjustment = 3, .feature = -1,
+            .modifier_percent = 25, .city_states = -2}},
+        {.present = true, .food = {.base = -1}},
+        {.present = true, .pillaged = true, .food = {.base = 7}},
+        {.food = {.base = 8}},
+    };
+    c6::GrowthSources sources{buildings};
+    const auto& food = buildings[0].food;
+    Check(City::CalculateFoodFromBuildingType(food, false, 1) == food_unit &&
+            City::CalculateFoodFromBuildingType(food, true, 1) == 4 * food_unit,
+        "powered bonus once per matching row");
+    Check(City::ApplyBuildingFoodModifiers(food_unit, food) == 448,
+        "local and feature before percentage, city states after");
+    Check(City::ApplyBuildingFoodModifiers(-257, {.modifier_percent = 10}) == -282,
+        "negative building percentage product divides toward zero");
+    Check(City::CalculateFoodFromOwnedBuilding(buildings[0], sources) == 448,
+        "negative age has no era adjustment");
+    sources.amenities.fully_powered = true;
+    sources.food.powered_row_bonus = 1;
+    sources.food.current_era = 3;
+    Check(City::CalculateFoodFromOwnedBuilding(buildings[0], sources) == 2688,
+        "power and elapsed eras precede building modifiers");
+    Check(City::CalculateFoodFromBuildings(sources) == 2432,
+        "signed sum excludes absent and pillaged buildings");
+    buildings[3].regional_range = 6;
+    CheckThrows<std::invalid_argument>([&] { (void)City::CalculateFoodFromBuildings(sources); },
+        "a regional type may affect a city without a local copy");
+}
+
+void CheckFoodYield() {
+    const c6::City city{3, 513};
+    const c6::CityCitizens citizens{{{1, 0}}};
+    constexpr std::int32_t plot_food[] = {2};
+    c6::GrowthSources sources;
+    auto& food = sources.food;
+    food.plot_food = plot_food;
+    food.extra_per_population_q8 = 85;
+    food.other_base_q8 = 2;
+    Check(city.GetFoodFromPopulation(food) == 255, "population multiplies fractional extra");
+    Check(city.GetFoodYield(sources, citizens) == 769, "base food components");
+    food.modifier_percent_q8 = -10 * 256;
+    Check(city.GetFoodYield(sources, citizens) == 693,
+        "truncate the signed percentage change before adding it");
+    food.modifier_percent_q8 = -110 * 256;
+    Check(city.GetFoodYield(sources, citizens) == 0, "city percentage minimum");
+    food.modifier_percent_q8 = 12 * 256 + 128;
+    const auto inputs = c6::CityGrowth::ResolveInputs(city, sources, citizens, standard);
+    Check(inputs.food_yield_q8 == 865 && inputs.amenities == 0 && inputs.housing == 2,
+        "food includes fractional percent and skips non-food penalties");
+    Check(c6::CityGrowth::GetFoodSurplus(city, inputs.food_yield_q8, standard) == -671,
+        "consumption follows the yield modifier");
+}
+
 void CheckHousingSources() {
     using c6::CityGrowth;
     c6::GrowthSources sources;
@@ -526,6 +605,9 @@ int main() {
         CheckFoodConsumption();
         CheckFood();
         CheckFoodSurplus();
+        CheckPlotWorkers();
+        CheckBuildingFood();
+        CheckFoodYield();
         CheckHousingSources();
         CheckAmenitySources();
         CheckArchivedGrowthSources();

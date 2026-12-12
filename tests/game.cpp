@@ -87,8 +87,8 @@ void test_resume() {
 }
 
 // Linux granary-growth/native-1, after the external Pottery and build choices.
-// This joins queue accounting and food. Building and worker yields are resolved
-// inputs until the corresponding completion and citizen callbacks exist.
+// Plot values and worker choices are fixture assumptions. City food, housing
+// and amenities are queried again after each change to buildings or workers.
 void test_granary_activation() {
     constexpr c6::Economic standard{100};
     c6::Game game;
@@ -100,26 +100,46 @@ void test_granary_activation() {
     queue.buildings_q8.resize(4);
     queue.entries.push_back({{c6::ProductionKind::building, 3}});
     check(!queue.AddProgress(granary, 16639), "Granary completed during setup");
-    c6::GrowthInputs inputs{1024, 6, 2};
+    c6::GrowthBuilding buildings[] = {
+        {.housing = 1, .entertainment = 2, .present = true},  // Palace
+        {.housing = 2, .food = {.base = 1}},                 // Granary
+    };
+    constexpr std::int32_t plot_food[] = {2, 2, 2};
+    c6::GrowthSources sources{buildings};
+    sources.housing.fresh_water = true;
+    sources.food.plot_food = plot_food;
+    c6::CityCitizens citizens;
+    citizens.plots.resize(3);
+    citizens.AssignCitizenToWorkPlot(0, 0, false);
+    citizens.unassigned = city.population;
+    citizens.AssignCitizenToWorkPlot(1, 1);
+    const auto before = c6::CityGrowth::ResolveInputs(city, sources, citizens, standard);
+    check(before.food_yield_q8 == 1024 && before.housing == 6 && before.amenities == 2 &&
+              c6::CityGrowth::GetFoodSurplus(city, before.food_yield_q8, standard) == 512,
+          "Granary initial yields");
 
     // The building finishes before growth, so its food applies this turn.
-    check(queue.DoTurnActivate(granary, 1024, 1024), "Granary did not complete");
+    buildings[1].present = queue.DoTurnActivate(granary, 1024, 1024);
+    check(buildings[1].present, "Granary did not complete");
     check(queue.entries.empty() && queue.overflow_q8 == 1023, "Granary overflow");
-    inputs.food_yield_q8 += 256;
-    inputs.housing += 2;
-    c6::CityGrowth::DoCityGrowth(city, inputs, standard);
+    const auto first = c6::CityGrowth::ResolveInputs(city, sources, citizens, standard);
+    check(first.food_yield_q8 == 1280 && first.housing == 8, "Granary completion yields");
+    const auto old_population = city.population;
+    c6::CityGrowth::DoCityGrowth(city, first, standard);
     check(city.population == 2 && city.growth.GetFood() == 767, "first Granary activation");
 
-    // Supply the observed two-food increase and next choice of Monument.
-    // The second production rate is a test input for overflow consumption.
-    inputs.food_yield_q8 += 512;
-    check(c6::CityGrowth::GetFoodSurplus(city, inputs.food_yield_q8, standard) == 768,
+    // Supply the next plot choice and order. The production rate is a test input.
+    citizens.unassigned += city.population - old_population;
+    citizens.AssignCitizenToWorkPlot(2, 1);
+    const auto second = c6::CityGrowth::ResolveInputs(city, sources, citizens, standard);
+    check(second.food_yield_q8 == 1792 && second.housing == 8 &&
+              c6::CityGrowth::GetFoodSurplus(city, second.food_yield_q8, standard) == 768,
           "food after population change");
     queue.entries.push_back({{c6::ProductionKind::building, 0}});
     check(!queue.DoTurnActivate({.cost = 60}, 1024, 1024), "unexpected Monument completion");
     check(queue.entries.size() == 1 && queue.overflow_q8 == 0 &&
               queue.GetCurrentBuildProgress() == 2047, "Monument did not consume overflow once");
-    c6::CityGrowth::DoCityGrowth(city, inputs, standard);
+    c6::CityGrowth::DoCityGrowth(city, second, standard);
     check(city.population == 2 && city.growth.GetFood() == 1535, "second Granary activation");
 }
 

@@ -1,0 +1,10 @@
+rva	implementation	test	status	limits
+0x286f480	c6::CityCitizens::GetPlotIndexWorkers	tests/growth.cpp CheckPlotWorkers	implemented	-
+0x286ec00	c6::CityCitizens::AssignCitizenToWorkPlot	tests/growth.cpp CheckPlotWorkers	partial	Resolved index and capacity. Worker-change signal omitted.
+0x2895950	c6::City::GetFoodFromTiles	tests/growth.cpp CheckPlotWorkers	partial	Food only. Caller supplies plot food. No outside-territory improvement rows.
+0x28969f0	c6::City::CalculateFoodFromBuildingType	tests/growth.cpp CheckBuildingFood	partial	Valid definitions only. Food rows selected by caller.
+0x2896bb0	c6::City::ApplyBuildingFoodModifiers	tests/growth.cpp CheckBuildingFood	partial	Food only. Caller supplies applicable feature and building effects.
+0x2897020	c6::City::CalculateFoodFromOwnedBuilding	tests/growth.cpp CheckBuildingFood	partial	Local food only. No missing definition or regional district bonus.
+0x2895b60	c6::City::CalculateFoodFromBuildings	tests/growth.cpp CheckBuildingFood	partial	Local food only. No regional selection, missing definitions or tracked steps.
+0x2895f50	c6::City::GetFoodFromPopulation	tests/growth.cpp CheckFoodYield	partial	Food only. Extra Q8 yield supplied.
+0x2894ee0	c6::City::GetFoodYield	tests/growth.cpp CheckFoodYield	partial	Food only. Remaining base and modifier steps supplied in aggregate. Returns final Q8 value.

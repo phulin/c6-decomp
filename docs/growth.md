@@ -51,6 +51,41 @@ so −15 percent contributes −38 Q8. Float conversion at `0x1fceb70` floors
 the whole part and truncates the nonnegative fraction. Integer extraction
 at `0x1fccdb0` uses an arithmetic shift.
 
+## Food sources
+
+`CityGrowth::ResolveInputs(city, sources, citizens, economic)` queries food,
+housing and amenities together. The returned inputs use the usual defaults for
+loyalty and other growth modifiers. Refresh these inputs after completion or
+assignment changes. The caller owns the worker state and borrowed source rows.
+Neither these rows nor the worker array is stored in the game snapshot.
+
+The following paths were inspected in the Linux binary above. The
+[function inventory](functions/food.tsv) lists direct tests and the scope of
+each implementation.
+
+| Query | Linux RVAs | Behavior |
+|---|---|---|
+| Plot workers | `0x286f480`, `0x286ec00` | Out-of-range indices read as zero and ignore assignments. Add ordinary and forced workers for yield. Checked assignment compares **ordinary** workers to capacity, increments ordinary workers and, away from the center, increments assigned and decrements unassigned. Unchecked assignment skips the capacity test and the decrement. |
+| Tiles | `0x2895950` | For each valid plot with a positive combined count, multiply whole owner food by workers and convert to Q8. Missing plots use zero food. The stock fixture has no `Improvement_YieldsOutsideTerritories` rows for the capital pass. |
+| Building type | `0x28969f0` | Start with the sum of matching base food rows. If fully powered, add each matching powered row and the city's bonus once per row. Power uses the same flag as entertainment. |
+| Owned building and modifiers | `0x2897020`, `0x2896bb0` | Skip absent or pillaged buildings. Add food per elapsed era for positive age, local adjustment and applicable feature change. Multiply by 100 plus the signed percent, narrow to Q8, divide by 100, then add the city-state change. |
+| Building sum | `0x2895b60` | Sum signed local contributions in definition order. Regional types are rejected even when absent locally because another city can supply them. |
+| Population | `0x2895f50` | For food, multiply the extra Q8 yield per citizen by population. The science, culture and gold branches do not run. |
+| Total food | `0x2897270`, `0x2894ee0`, `0x289575a` | Use the uncached yield path. Sum tile, building, population and other base steps. Food skips the non-food happiness and loyalty adjustments. Clamp the summed modifier to at least −100 percent. |
+| Attribute value | `0x1fe53a0`, `0x1fe7310` | Multiply base Q8 and percentage Q8 in 64 bits, divide by 25600 toward zero and add the change to the original base. Whole-to-Q8 conversion at `0x1fcdc10` and yield sums retain the low 32 bits. |
+
+Callers supply valid definitions with rows selected for food, map queries, plot
+capacity, district and trade contributions, other base steps and the aggregate
+city yield modifier. The stock `GlobalParameters` row
+`CITY_FOOD_CONSUMPTION_PER_POPULATION` is 2. Consumption follows the yield
+modifier and precedes the positive-surplus growth multiplier. City yield
+tracking, locked caches and worker-change notifications are omitted.
+`ChangeNumCitizens` at `0x286fb30` adjusts the unassigned pool and branches
+to assignment or removal. The Granary test applies the population delta to
+the pool and supplies the selected plot for `AssignCitizenToWorkPlot` as at
+`0x286f24e`. Scoring and selection in `TryAssignAllWorkers` at `0x286f050`
+remain external. These queries and the assignment step consume no RNG.
+
 ## Housing and amenity sources
 
 `GrowthSources` borrows the building, plot, district and other query results for
@@ -115,11 +150,15 @@ subsequent deficit takes food below zero.
   establishes neither callback behavior nor a complete RNG inventory.
 - The existing carryover test follows the food and population endpoints in
   `c6-re/artifacts/linux-granary-growth/native-1/action/granary-turn-*.json`.
-  The snapshots give post-growth yield and housing. The first step uses the
-  observed delta, since the yield at the instant of growth is unavailable there.
-  The source test changes Granary presence and checks building housing 1→3,
-  total housing 6→8 and the next food step 767→1535. Fresh water, Palace and
-  otherwise neutral sources are fixture assumptions consistent with the totals.
+  In `tests/game.cpp`, the stock `Buildings` and `Building_YieldChanges`
+  rows supply Palace housing 1 and entertainment 2, Granary housing 2 and food
+  1. Fresh water, a two-food center, two selected two-food plots and otherwise
+  neutral sources are fixture assumptions consistent with the totals. Before
+  completion the test checks yield 1024 and surplus 512. The inferred yield
+  just before growth is 1280, an intermediate value absent from the capture.
+  After worker assignment the recorded yield is 1792 and surplus 768.
+  The test checks stored food 3839→767→1535, population 1→2→2 and housing
+  6→8→8. It still supplies the production rate and next order.
 - The Tobacco records at `c6-re/artifacts/linux-plantation-luxury/native-1/action/plantation-{before-build,after-build,after-round}.json`
   give assigned luxuries 1→2 for both cities. With Palace entertainment in the
   first city, amenities match 3→4 and 1→2. The tests supply the recorded
@@ -132,8 +171,8 @@ subsequent deficit takes food below zero.
 - Callers still supply map lookups, working city matches, district counts,
   building locations expressed as distances, regional copies across the owner's
   cities (including local copies), local resource counts, power, followers,
-  project effects, losses and stored adjustments. Food production, loyalty
-  changes and effect lifetimes remain external. `ChangePopulation` at
+  project effects, losses and stored adjustments. Loyalty changes and effect
+  lifetimes remain external. `ChangePopulation` at
   `0x2894cf0` updates citizens and religion, dispatches a signal and reports an
   event. These callbacks and the notification checks after `0x288a326` are
   omitted. Only food and population are updated here.

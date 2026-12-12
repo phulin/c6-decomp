@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <iosfwd>
 #include <span>
+#include <vector>
 
 namespace c6 {
 
@@ -45,6 +46,18 @@ struct RegionalBuilding {
     bool pillaged = false;
 };
 
+// Whole-food rows and effects for a single local building type.
+struct BuildingFood {
+    std::int32_t base = 0;
+    std::span<const std::int32_t> powered_changes{};
+    std::int32_t per_era = 0;
+    std::int32_t era_created = 0;
+    std::int32_t adjustment = 0;
+    std::int32_t feature = 0;  // Zero for a missing plot or feature.
+    std::int32_t modifier_percent = 0;
+    std::int32_t city_states = 0;
+};
+
 struct GrowthBuilding {
     std::int32_t housing = 0;
     std::int32_t entertainment = 0;
@@ -53,6 +66,7 @@ struct GrowthBuilding {
     std::int32_t power_bonus = 0;
     std::int32_t regional_range = 0;
     std::span<const RegionalBuilding> regional_copies{};
+    BuildingFood food{};
 };
 
 struct ImprovementHousing {
@@ -137,10 +151,36 @@ struct AmenitySources {
     std::int32_t bankruptcy = 0;
 };
 
+struct PlotWorkers {
+    std::int32_t ordinary = 0;
+    std::int32_t forced = 0;
+};
+
+struct CityCitizens {
+    std::vector<PlotWorkers> plots{};  // City index order, center first.
+    std::int32_t unassigned = 0;
+    std::int32_t assigned = 0;
+
+    [[nodiscard]] std::int32_t GetPlotIndexWorkers(std::int32_t index) const noexcept;
+    // Supply an already selected plot and its current worker capacity.
+    void AssignCitizenToWorkPlot(std::int32_t index, std::int32_t capacity,
+        bool use_unassigned = true) noexcept;
+};
+
+struct FoodSources {
+    std::span<const std::int32_t> plot_food{};  // Whole food by city index, missing plots zero.
+    std::int32_t current_era = 0;
+    std::int32_t powered_row_bonus = 0;
+    std::int32_t extra_per_population_q8 = 0;
+    std::int32_t other_base_q8 = 0;  // Districts, trade and remaining base steps.
+    std::int32_t modifier_percent_q8 = 0;  // +10% is 2560.
+};
+
 struct GrowthSources {
     std::span<const GrowthBuilding> buildings{};
     HousingSources housing{};
     AmenitySources amenities{};
+    FoodSources food{};
 };
 
 // Resolved for this growth step, after production and before population changes.
@@ -157,6 +197,9 @@ struct CityGrowth {
     std::int32_t food_q8 = 0;
 
     [[nodiscard]] std::int32_t GetFood() const noexcept;
+    [[nodiscard]] static GrowthInputs ResolveInputs(
+        const City& city, const GrowthSources& sources, const CityCitizens& citizens,
+        const Economic& economic);
     [[nodiscard]] static std::int32_t GetFoodSurplus(
         const City& city, std::int32_t yield_q8, const Economic& economic);
     [[nodiscard]] static bool HasAqueduct(const HousingSources& sources) noexcept;
@@ -198,6 +241,20 @@ struct City {
 
     std::int32_t population;
     CityGrowth growth;
+
+    // Food-specific paths of the city yield queries. Results are signed Q8.
+    [[nodiscard]] static std::int32_t GetFoodFromTiles(
+        const FoodSources& food, const CityCitizens& citizens) noexcept;
+    [[nodiscard]] static std::int32_t CalculateFoodFromBuildingType(
+        const BuildingFood& food, bool fully_powered, std::int32_t powered_row_bonus) noexcept;
+    [[nodiscard]] static std::int32_t ApplyBuildingFoodModifiers(
+        std::int32_t base_q8, const BuildingFood& food) noexcept;
+    [[nodiscard]] static std::int32_t CalculateFoodFromOwnedBuilding(
+        const GrowthBuilding& building, const GrowthSources& sources);
+    [[nodiscard]] static std::int32_t CalculateFoodFromBuildings(const GrowthSources& sources);
+    [[nodiscard]] std::int32_t GetFoodFromPopulation(const FoodSources& food) const noexcept;
+    [[nodiscard]] std::int32_t GetFoodYield(
+        const GrowthSources& sources, const CityCitizens& citizens) const;
 };
 
 void growth_command(std::istream& input, std::ostream& output);

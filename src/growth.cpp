@@ -49,6 +49,11 @@ std::int32_t CheckedQ8(std::int64_t value_q8, const char* quantity = "food") {
     return static_cast<std::int32_t>(value_q8);
 }
 
+// Yield arithmetic stores the low 32 bits after each fixed-point operation.
+std::int32_t WholeToQ8(std::int32_t value) noexcept {
+    return static_cast<std::int32_t>(std::int64_t{value} * q8_scale);
+}
+
 std::int32_t MultiplyQ8(std::int32_t left, std::int32_t right) {
     return CheckedQ8((static_cast<std::int64_t>(left) * right) >> 8);
 }
@@ -164,6 +169,120 @@ std::int32_t Economic::GetHappinessGrowthModifier(Happiness happiness) const noe
 
 std::int32_t CityGrowth::GetFood() const noexcept {
     return food_q8;
+}
+
+std::int32_t CityCitizens::GetPlotIndexWorkers(std::int32_t index) const noexcept {
+    if (index < 0 || static_cast<std::size_t>(index) >= plots.size()) {
+        return 0;
+    }
+    const auto& plot = plots[index];
+    return static_cast<std::int32_t>(std::int64_t{plot.ordinary} + plot.forced);
+}
+
+void CityCitizens::AssignCitizenToWorkPlot(
+    std::int32_t index, std::int32_t capacity, bool use_unassigned) noexcept {
+    if (index < 0 || static_cast<std::size_t>(index) >= plots.size()) {
+        return;
+    }
+    auto& plot = plots[index];
+    if (use_unassigned && plot.ordinary >= capacity) {
+        return;
+    }
+    plot.ordinary = static_cast<std::int32_t>(std::int64_t{plot.ordinary} + 1);
+    if (index != 0) {
+        assigned = static_cast<std::int32_t>(std::int64_t{assigned} + 1);
+        if (use_unassigned) {
+            unassigned = static_cast<std::int32_t>(std::int64_t{unassigned} - 1);
+        }
+    }
+}
+
+std::int32_t City::GetFoodFromTiles(
+    const FoodSources& food, const CityCitizens& citizens) noexcept {
+    std::int64_t total = 0;
+    for (std::size_t index = 0; index < food.plot_food.size(); ++index) {
+        const auto workers = citizens.GetPlotIndexWorkers(static_cast<std::int32_t>(index));
+        if (workers > 0) {
+            const auto amount = std::int64_t{workers} * food.plot_food[index];
+            total += WholeToQ8(static_cast<std::int32_t>(amount));
+        }
+    }
+    return static_cast<std::int32_t>(total);
+}
+
+std::int32_t City::CalculateFoodFromBuildingType(
+    const BuildingFood& food, bool fully_powered, std::int32_t powered_row_bonus) noexcept {
+    std::int64_t total = food.base;
+    if (fully_powered) {
+        for (const auto change : food.powered_changes) {
+            total += std::int64_t{change} + powered_row_bonus;
+        }
+    }
+    return WholeToQ8(static_cast<std::int32_t>(total));
+}
+
+std::int32_t City::ApplyBuildingFoodModifiers(
+    std::int32_t base_q8, const BuildingFood& food) noexcept {
+    auto value = static_cast<std::int32_t>(std::int64_t{base_q8} +
+        WholeToQ8(food.adjustment) + WholeToQ8(food.feature));
+    if (food.modifier_percent != 0) {
+        const auto factor = static_cast<std::int32_t>(std::int64_t{100} + food.modifier_percent);
+        const auto product = std::int64_t{value} * WholeToQ8(factor);
+        value = static_cast<std::int32_t>(product >> 8) / 100;
+    }
+    return static_cast<std::int32_t>(std::int64_t{value} + WholeToQ8(food.city_states));
+}
+
+std::int32_t City::CalculateFoodFromOwnedBuilding(
+    const GrowthBuilding& building, const GrowthSources& sources) {
+    if (!building.present || building.pillaged) {
+        return 0;
+    }
+    if (building.regional_range > 0) {
+        throw std::invalid_argument("regional building food is unsupported");
+    }
+    const auto& food = building.food;
+    const auto base = CalculateFoodFromBuildingType(
+        food, sources.amenities.fully_powered, sources.food.powered_row_bonus);
+    const auto age = static_cast<std::int32_t>(
+        std::int64_t{sources.food.current_era} - food.era_created);
+    const auto era_food = std::int64_t{std::max(0, age)} * food.per_era;
+    const auto subtotal = std::int64_t{base} + WholeToQ8(static_cast<std::int32_t>(era_food));
+    return ApplyBuildingFoodModifiers(static_cast<std::int32_t>(subtotal), food);
+}
+
+std::int32_t City::CalculateFoodFromBuildings(const GrowthSources& sources) {
+    std::int64_t total = 0;
+    for (const auto& building : sources.buildings) {
+        if (building.regional_range > 0) {
+            throw std::invalid_argument("regional building food is unsupported");
+        }
+        total += CalculateFoodFromOwnedBuilding(building, sources);
+    }
+    return static_cast<std::int32_t>(total);
+}
+
+std::int32_t City::GetFoodFromPopulation(const FoodSources& food) const noexcept {
+    return static_cast<std::int32_t>(std::int64_t{food.extra_per_population_q8} * population);
+}
+
+std::int32_t City::GetFoodYield(
+    const GrowthSources& sources, const CityCitizens& citizens) const {
+    const auto& food = sources.food;
+    std::int64_t total = GetFoodFromTiles(food, citizens);
+    total += CalculateFoodFromBuildings(sources);
+    total += GetFoodFromPopulation(food);
+    total += food.other_base_q8;
+    const auto base = static_cast<std::int32_t>(total);
+    const auto modifier = std::max(-100 * q8_scale, food.modifier_percent_q8);
+    const auto change = std::int64_t{base} * modifier / (100 * q8_scale);
+    return static_cast<std::int32_t>(base + change);
+}
+
+GrowthInputs CityGrowth::ResolveInputs(
+    const City& city, const GrowthSources& sources, const CityCitizens& citizens,
+    const Economic& economic) {
+    return {city.GetFoodYield(sources, citizens), GetHousing(sources), GetAmenities(sources, economic)};
 }
 
 std::int32_t CityGrowth::GetFoodSurplus(
