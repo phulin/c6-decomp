@@ -2,6 +2,7 @@
 #include "c6/turn.hpp"
 
 #include <iostream>
+#include <sstream>
 #include <stdexcept>
 
 namespace {
@@ -37,6 +38,109 @@ void messages() {
               m->request.operation == 3 && m->request.mode == BuildInsertMode::move &&
               m->request.index == 6 && m->request.source == 2 && m->request.from_user,
               "request assignment shares parameters and copies queue fields");
+}
+
+std::string words(std::initializer_list<Hash> values) {
+    std::string out;
+    for (const auto value : values)
+        for (unsigned shift = 0; shift < 32; shift += 8)
+            out += static_cast<char>(value >> shift);
+    return out;
+}
+
+void streams() {
+    using Kind = ProductionKind;
+    Processor turns;
+    CityOperationManager manager{turns, 0};
+    Map map{44, 26, true, false};
+    constexpr Hash b = 0xd26a83b4, u = 0xe9b57b30, d = 0x82000052, p = 0x10008425;
+    const Hash buildings[]{b, b + 1}, units[]{u, u + 1}, districts[]{d, d + 1}, projects[]{p, p + 1};
+    const Hash rb[]{b + 1, b}, ru[]{u + 1, u}, rd[]{d + 1, d}, rp[]{p + 1, p};
+    Codec codec{manager, map, {buildings}, {units}, {districts}, {projects}};
+    Codec reverse{manager, map, {rb}, {ru}, {rd}, {rp}};
+    const auto indices = [](const auto& table, Hash hash) {
+        check(table.IndexToHash(0) == hash && table.IndexToHash(static_cast<Id>(hash)) == hash &&
+              table.IndexToHash(4) == UINT32_MAX && table.IndexToHash(-1) == UINT32_MAX &&
+              table.HashToIndex(hash + 1) == 1 && table.HashToIndex(1) == 1 &&
+              table.HashToIndex(123456) == -1, "definition lookup and sentinel");
+        std::stringstream stream;
+        table.WriteIndexToHash(stream, 0);
+        table.Write(stream, 1);
+        check(stream.str() == words({hash, hash + 1}) && table.Read(stream) == 0 &&
+              table.Read(stream) == 1, "typed hash stream");
+    };
+    indices(codec.buildings, b);
+    indices(codec.units, u);
+    indices(codec.districts, d);
+    indices(codec.projects, p);
+    BuildRequest request;
+    manager.build.MakeUnit(0, 2, request);
+    request.mode = BuildInsertMode::insert_at;
+    request.index = 6;
+    request.source = -1;
+    request.flags = 0x80000002;
+    request.from_user = true;
+    auto& params = *request.parameters;
+    params.SetBuildingType(0);
+    params.SetUnitType(0);
+    params.SetMilitaryFormationType(2);
+    params.SetDistrictType(0);
+    params.SetProjectType(0);
+    params.SetModifiers(19);
+    params.SetLocation({19, 11}, map);
+    check(params.plot == 503 && params.formation == 2, "current map location");
+    std::stringstream payload;
+    codec.WriteParameters(payload, params);
+    const auto fields = words({1, b, u, 2, d, p, 19, 19, 11});
+    check(payload.str() == fields, "version one carries all four slots in field order");
+    BuildParameters decoded;
+    reverse.ReadParameters(payload, decoded);
+    for (auto k : {Kind::unit, Kind::building, Kind::district, Kind::project})
+        check(decoded.Type(k) == 1, "read by hash after row reordering");
+    Message sent{3, 65537, request};
+    sent.component_type = 5;
+    std::stringstream stream;
+    codec.PutInBufferBody(stream, sent);
+    const auto body = words({0x50003, 65537, 0, 0}) + fields + words({4, 6, UINT32_MAX});
+    check(stream.str() == body, "request omits transport flag and operation flags");
+    Message received;
+    reverse.SetFromBufferBody(stream, received);
+    check(received.city == 65537 && received.owner == 3 && received.component_type == 5 &&
+          received.request.parameters->item == ProductionItem{Kind::unit, 1} &&
+          received.request.index == 6 && received.request.mode == BuildInsertMode::insert_at &&
+          received.request.source == -1 && !received.request.flags && !received.request.from_user,
+          "live handler allocates request parameters");
+    std::stringstream again;
+    reverse.PutInBufferBody(again, received);
+    check(again.str() == body, "inactive fields survive a round trip");
+    for (auto k : {Kind::unit, Kind::building, Kind::district, Kind::project, static_cast<Kind>(7)}) {
+        params.item = {k, 0};
+        std::stringstream encoded;
+        codec.WriteBuild(encoded, request);
+        std::string expected = words({2, 0, Hash(k), 0x80000002});
+        if (k == Kind::unit) expected += words({u, 2});
+        if (k == Kind::building) expected += words({b});
+        if (k == Kind::district) expected += words({d});
+        if (k == Kind::project) expected += words({p});
+        expected += words({19, 19, 11});
+        check(encoded.str() == expected, "version two encodes selected type and flags");
+        BuildOperation stored;
+        reverse.ReadBuild(encoded, stored);
+        check(stored.operation == 0 && stored.flags == request.flags &&
+              stored.parameters->item == ProductionItem{k, k == static_cast<Kind>(7) ? -1 : 1} &&
+              stored.parameters->formation == (k == Kind::unit ? 2 : -1) &&
+              stored.parameters->plot == 503 && stored.parameters->modifiers == 19, "typed saved operation");
+    }
+    std::stringstream empty;
+    codec.WriteRequest(empty, BuildRequest{});
+    BuildRequest missing;
+    codec.ReadRequest(empty, missing);
+    check(!missing.parameters && missing.operation == -1 && empty.str().size() == 20, "unregistered operation");
+    std::istringstream short_body(body.substr(0, body.size() - 1));
+    try {
+        codec.SetFromBufferBody(short_body, received);
+        throw std::logic_error("accepted truncated operation");
+    } catch (const std::runtime_error&) {}
 }
 
 void dispatch() {
@@ -119,6 +223,7 @@ void dispatch() {
 int main() {
     try {
         messages();
+        streams();
         dispatch();
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

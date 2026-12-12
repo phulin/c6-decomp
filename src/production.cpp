@@ -3070,7 +3070,7 @@ bool CityBuildOperation::MakeRequest(const CityBuildQueue& queue, const Map& map
     if (!manager->MakeParameters(request)) return false;
     auto& node = *EditParameters(request);
     const auto get = [&](auto key) { return manager->FindVariant(fields, key); };
-    node.modifiers = get(0x97b20a17).value_or(0);
+    node.SetModifiers(get(0x97b20a17).value_or(0));
     if (!DecodeMode(*manager, fields, request)) return false;
     const auto mode = static_cast<std::int32_t>(request.mode);
     if (mode >= 5 && mode <= 7) {

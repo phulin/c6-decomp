@@ -26,3 +26,31 @@ turn state, and removal of a queued item. The Granary fixture sends a
 building hash through the context, cache, message and manager before
 checking the recorded production outcome. The message transport, locking
 and blocker subscribers are supplied by the caller. No engine run was used.
+
+## Production order streams
+
+The message body starts with the eight-byte component ID. Its request
+stores the operation index and subtype, a parameter block when allocated,
+then the insertion mode, destination and source indices. The trailing
+request byte and the flags are copied in memory but are absent from this
+stream. The reader resolves the handler before reading the parameters.
+
+The request parameter version at `0x2f18e30` is 1. Every parameter block
+stores the building, unit, military formation, district and project slots,
+then modifiers and coordinates. The order inside `Build::Write` at
+`0x2822620` uses version 2 from `0x2f18e34`. This layout includes flags,
+only the selected production type, formation for units, then modifiers
+and coordinates. Queue edits have no selected definition. Both readers
+consume their version word unconditionally.
+
+Supply the four definition hash spans in collection order. A row index
+writes its type hash. An already resolved hash survives if the row exists.
+A missing reference becomes all ones. Formation and operation IDs remain
+signed 32-bit integers. The stream preserves auxiliary type slots and raw
+coordinates separately from the selected index and resolved map tile.
+
+`streams` checks little-endian field order against synthetic byte strings,
+reverses all four tables before decoding and checks byte-for-byte
+re-encoding. It also exercises edits, null parameters and truncated input.
+The pinned instructions and version constants establish the layout.
+The check does not compare an archived transport packet.

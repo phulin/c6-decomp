@@ -71,6 +71,35 @@ struct ProductionDiagnostics {
 
 struct BuildParameters : BuildQueueNode {
     std::uint32_t modifiers = 0;
+    // Each XP2 request carries all four slots even though the queue consumes
+    // only the selected entry. Keep unused slots for a lossless message copy.
+    std::array<std::int32_t, 4> other_types{{-1, -1, -1, -1}};
+    std::optional<PlotCoord> raw_location{};
+    [[nodiscard]] std::int32_t Type(ProductionKind kind) const {
+        return item.kind == kind ? item.index : other_types.at(static_cast<std::size_t>(kind));
+    }
+    void SetType(ProductionKind kind, std::int32_t id) {
+        if (item.kind == kind) item.index = id;
+        else other_types.at(static_cast<std::size_t>(kind)) = id;
+    }
+    // Linux XP2 RVA 0x2822960
+    void SetBuildingType(std::int32_t id) { SetType(ProductionKind::building, id); }
+    // Linux XP2 RVA 0x2822970
+    void SetUnitType(std::int32_t id) { SetType(ProductionKind::unit, id); }
+    // Linux XP2 RVA 0x2822990
+    void SetDistrictType(std::int32_t id) { SetType(ProductionKind::district, id); }
+    // Linux XP2 RVA 0x28229a0
+    void SetProjectType(std::int32_t id) { SetType(ProductionKind::project, id); }
+    // Linux XP2 RVA 0x2822980
+    void SetMilitaryFormationType(std::int32_t id) { formation = id; }
+    // Linux XP2 RVA 0x2822950
+    void SetModifiers(std::uint32_t value) { modifiers = value; }
+    // Linux XP2 RVA 0x1fe57c0
+    void SetLocation(PlotCoord location, const Map& map) {
+        raw_location = location;
+        const auto* p = location.IsValid() ? map.GetPlot(location) : nullptr;
+        plot = p ? p->index : -1;
+    }
     // Linux XP2 RVA 0x28229b0
     BuildParameters() : BuildQueueNode{{static_cast<ProductionKind>(-1), -1}, -1} {}
 };

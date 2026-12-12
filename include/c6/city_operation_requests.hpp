@@ -3,6 +3,7 @@
 #include "c6/production.hpp"
 
 #include <functional>
+#include <iosfwd>
 #include <string_view>
 
 namespace c6 {
@@ -25,6 +26,7 @@ struct Message {
     std::string_view name;
     Id owner = -1;
     Hash city = UINT32_MAX;
+    std::int16_t component_type = 0;
     BuildRequest request{};
 
     Message();
@@ -34,6 +36,64 @@ struct Message {
     void Init(Id, Hash, const BuildRequest&);
     [[nodiscard]] bool GetUnreadiesTurn() const;
     void Execute(const Cache&) const;
+};
+
+template<ProductionKind Kind>
+struct Types {
+    std::span<const Hash> rows{};
+    [[nodiscard]] Hash IndexToHash(Id) const;
+    [[nodiscard]] Id HashToIndex(Hash) const;
+    void WriteIndexToHash(std::ostream&, Id) const;
+    void Write(std::ostream&, Id) const;
+    [[nodiscard]] Id Read(std::istream&) const;
+};
+
+template<> Hash Types<ProductionKind::unit>::IndexToHash(Id) const;
+template<> Id Types<ProductionKind::unit>::HashToIndex(Hash) const;
+template<> void Types<ProductionKind::unit>::WriteIndexToHash(std::ostream&, Id) const;
+template<> void Types<ProductionKind::unit>::Write(std::ostream&, Id) const;
+template<> Id Types<ProductionKind::unit>::Read(std::istream&) const;
+
+template<> Hash Types<ProductionKind::building>::IndexToHash(Id) const;
+template<> Id Types<ProductionKind::building>::HashToIndex(Hash) const;
+template<> void Types<ProductionKind::building>::WriteIndexToHash(std::ostream&, Id) const;
+template<> void Types<ProductionKind::building>::Write(std::ostream&, Id) const;
+template<> Id Types<ProductionKind::building>::Read(std::istream&) const;
+
+template<> Hash Types<ProductionKind::district>::IndexToHash(Id) const;
+template<> Id Types<ProductionKind::district>::HashToIndex(Hash) const;
+template<> void Types<ProductionKind::district>::WriteIndexToHash(std::ostream&, Id) const;
+template<> void Types<ProductionKind::district>::Write(std::ostream&, Id) const;
+template<> Id Types<ProductionKind::district>::Read(std::istream&) const;
+
+template<> Hash Types<ProductionKind::project>::IndexToHash(Id) const;
+template<> Id Types<ProductionKind::project>::HashToIndex(Hash) const;
+template<> void Types<ProductionKind::project>::WriteIndexToHash(std::ostream&, Id) const;
+template<> void Types<ProductionKind::project>::Write(std::ostream&, Id) const;
+template<> Id Types<ProductionKind::project>::Read(std::istream&) const;
+
+struct Codec {
+    const CityOperationManager& manager;
+    const Map& map;
+    Types<ProductionKind::building> buildings{};
+    Types<ProductionKind::unit> units{};
+    Types<ProductionKind::district> districts{};
+    Types<ProductionKind::project> projects{};
+
+    static void WriteOperation(std::ostream&, Id);
+    static Id ReadOperation(std::istream&);
+    static void WriteFormation(std::ostream&, Id);
+    static Id ReadFormation(std::istream&);
+    static void WriteMode(std::ostream&, BuildInsertMode);
+    static BuildInsertMode ReadMode(std::istream&);
+    void WriteParameters(std::ostream&, const BuildParameters&) const;
+    void ReadParameters(std::istream&, BuildParameters&) const;
+    void WriteRequest(std::ostream&, const BuildRequest&) const;
+    void ReadRequest(std::istream&, BuildRequest&) const;
+    void PutInBufferBody(std::ostream&, const Message&) const;
+    void SetFromBufferBody(std::istream&, Message&) const;
+    void WriteBuild(std::ostream&, const BuildOperation&) const;
+    void ReadBuild(std::istream&, BuildOperation&) const;
 };
 
 // The city manager is bound to one owner. Sending uses the shared definition
