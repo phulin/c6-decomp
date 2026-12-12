@@ -128,3 +128,22 @@ known RNG owners across that handoff and an incomplete RNG inventory. No
 live engine was run for this work. The six-round comparison establishes
 agreement on scheduling fields with externally supplied policies. Full
 world state, all RNG streams and command legality remain unverified.
+
+## Player manager integration
+
+Bind a `PlayerUpkeep` from `c6/upkeep.hpp` to `PlayerTurnManager::upkeep`.
+For first activations the nonbarbarian path at `0x2ba0b60` then calls
+research (`0x2b8a950`), tax (`0x2b99d30`), culture (`0x2a71e10`),
+influence accrual (`0x2b207a0`) and resource collection (`0x2b6e2d0`).
+Building maintenance (`0x2b6eee0`) uses the later barbarian check after
+city transfers. These six steps replace the corresponding `Run` callbacks.
+Other manager calls remain synchronous external effects. Leaving the
+binding empty keeps all six steps external.
+
+The binding borrows the player's current managers. Refresh yield inputs,
+contexts and spans when their sources change. An earlier callback can
+update a later input during the same activation. In particular, a building
+completed during city activation can incur maintenance that turn.
+`test_managed_upkeep` checks these transitions with synthetic inputs.
+Technology notifications, tourism, non-accrual influence effects and the
+other omissions documented by the individual components remain open.

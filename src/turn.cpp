@@ -1,4 +1,5 @@
 #include "c6/turn.hpp"
+#include "c6/upkeep.hpp"
 
 #include <algorithm>
 #include <iterator>
@@ -79,7 +80,32 @@ void PlayerTurnManager::DoTurnActivate(bool first) {
                               influence, quests, diplomacy, cities, heroes, congress, espionage,
                               reset_resource_consumption, resources, units, governors, trade,
                               stats, log_stats}) {
-                effects.Run(step);
+                if (!upkeep) {
+                    effects.Run(step);
+                    continue;
+                }
+                auto& u = *upkeep;
+                switch (step) {
+                case research:
+                    u.techs.DoResearch(u.tech_rules, u.science_q8);
+                    break;
+                case tax:
+                    (void)u.treasury.DoTaxForGold(u.gold, u.disband);
+                    break;
+                case culture:
+                    u.culture.DoCulture(u.civic_rules, u.culture_q8, u.anarchy_ended,
+                                        u.dark_or_golden_age_started);
+                    break;
+                case influence:
+                    u.influence.AccrueTurn(u.influence_context, u.observe_influence);
+                    break;
+                case resources:
+                    u.resources.DoTurnActivate(u.resource_cities, u.resource_effects);
+                    break;
+                default:
+                    effects.Run(step);
+                    break;
+                }
             }
         }
         effects.Run(eras);
@@ -109,7 +135,12 @@ void PlayerTurnManager::DoTurnActivate(bool first) {
         }
 
         if (!IsBarbarian()) {
-            effects.Run(resource_maintenance);
+            if (upkeep) {
+                upkeep->resources.PayResourceMaintenanceCosts(upkeep->building_costs,
+                                                              upkeep->resource_effects);
+            } else {
+                effects.Run(resource_maintenance);
+            }
             effects.Run(resource_notifications);
             effects.Run(trade_capacity_notification);
         }

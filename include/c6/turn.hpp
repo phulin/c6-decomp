@@ -74,9 +74,13 @@ struct ActivationEffects : movement::Reporter {
     virtual std::span<const Id> FormationOrder() const = 0;
 };
 
+struct PlayerUpkeep;
+
 struct PlayerTurnManager {
     movement::Player& player;
     ActivationEffects& effects;
+    // Without a binding all player-manager calls go to the external provider.
+    PlayerUpkeep* upkeep = nullptr;
 
     [[nodiscard]] bool IsBarbarian() const noexcept;
     void SetAttacksRemaining(movement::Id unit, std::int32_t value);

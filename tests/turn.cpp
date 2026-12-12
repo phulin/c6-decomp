@@ -1,6 +1,7 @@
 #include "c6/turn.hpp"
 
 #include "c6/game.hpp"
+#include "c6/upkeep.hpp"
 
 #include <cstdint>
 #include <iostream>
@@ -178,7 +179,7 @@ struct Fixture final : c6::TurnEffects {
     }
 };
 
-struct Activation final : c6::ActivationEffects {
+struct Activation : c6::ActivationEffects {
     using Step = c6::ActivationStep;
     c6::movement::Player player;
     c6::PlayerTurnManager manager{player, *this};
@@ -319,6 +320,84 @@ void test_player_activation() {
               a.ai_activations == 2 && a.scores == 1 && a.random.calls == 1 && a.visits.empty() &&
               unit.remaining_q8 == 0 && unit.attacks_remaining == 0 && a.processed.at(8),
           "non-first activation repeated upkeep or skipped continuation");
+}
+
+void test_managed_upkeep() {
+    using namespace c6;
+    using Kind = ResourceOwnership;
+    struct Host final : Activation {
+        BuildingResourceCost building{0, 1, false};
+        void Run(Step step) override {
+            Activation::Run(step);
+            auto& u = *manager.upkeep;
+            if (step == Step::deals) {
+                check(u.techs.progress_q8[0] == 300 && u.treasury.GetGoldBalance() == 512,
+                      "research and tax must run before deals");
+                check(u.culture.progress_q8[0] == 0, "culture preceded deals");
+                u.culture_q8 = 275;
+            }
+            if (step == Step::religion) {
+                check(u.culture.progress_q8[0] == 275 && u.influence.points_earned_q8 == 0,
+                      "expected new culture and old influence");
+            }
+            if (step == Step::resource_notifications) {
+                check(u.resources.GetResourceAmount(0, Kind::Owned) == 1,
+                      "notifications must see paid maintenance");
+            }
+        }
+        void ActivateCity(Id id) override {
+            auto& u = *manager.upkeep;
+            check(id == 5 && u.resources.GetResourceAmount(0, Kind::Owned) == 2,
+                  "city must see extracted resources before maintenance");
+            building.present = true;
+        }
+    } host;
+
+    research::GameTechs science;
+    science.definitions = {{5}};
+    science.nodes = {{0}};
+    research::PlayerTechs techs{science};
+    techs.queue = {0};
+    techs.overflow_q8 = 44;
+    civics::GameCulture civics;
+    civics.definitions = {{6}};
+    civics.nodes = {{0}};
+    c6::civics::PlayerCulture culture{civics};
+    culture.queue = {0};
+    Treasury treasury{0};
+    CityGold gold[]{{.yield_q8 = 512}};
+    influence::PlayerInfluence influence;
+    influence.base_points_per_turn_q8 = 256;
+    PlayerResources resources{Economic{100}, {ResourceConsumption{true, 0, 2, 50}}};
+    const ResourcePlot mine[]{{.visible_resource = 0, .compatible_improvement = true}};
+    const ResourceCity cities[]{{mine}};
+    PlayerUpkeep upkeep{science, techs, treasury, civics, culture, influence, resources};
+    upkeep.science_q8 = 256;
+    upkeep.gold.cities = gold;
+    upkeep.influence_context.owner = {0, true, influence::CivilizationLevel{true, false}};
+    upkeep.influence_context.cities = 1;
+    upkeep.resource_cities = cities;
+    upkeep.building_costs = {&host.building, 1};
+    host.manager.upkeep = &upkeep;
+    host.city_order = {5};
+    host.cities = {{5, {0, -1}}};
+
+    Fixture f;
+    f.activation = &host.manager;
+    f.state.Update(f);
+    check(techs.overflow_q8 == 44 && treasury.GetGoldBalance() == 0,
+          "first scheduler yield ran player upkeep");
+    f.state.Update(f);
+    f.state.Update(f);
+    host.manager.DoTurnActivate(false);
+    check(techs.progress_q8[0] == 300 && techs.overflow_q8 == 0 &&
+          treasury.GetGoldBalance() == 512 && culture.progress_q8[0] == 275 &&
+          influence.points_earned_q8 == 256 &&
+          resources.GetResourceAccumulationPerTurn(0) == 256 &&
+          resources.GetResourceAmount(0, Kind::Owned) == 1,
+          "first activation should run each manager exactly once");
+    check(host.random.calls == 0 && host.visits == std::vector<std::string>{"end"},
+          "managed steps should not replay their external callbacks");
 }
 
 void test_barbarian_activation() {
@@ -632,6 +711,7 @@ int main(int argc, char** argv) {
         }
         check(argc == 1, "expected no arguments or --trace");
         test_player_activation();
+        test_managed_upkeep();
         test_barbarian_activation();
         test_unit_resets();
         test_player_predicates();
