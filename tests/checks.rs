@@ -27,6 +27,7 @@ macro_rules! cpp_checks {
 }
 
 cpp_checks!(calendar, random, geometry, growth, combat, game);
+cpp_checks!(turn);
 
 #[test]
 #[ignore = "Requires the original Linux host, GameCore and matching local fixture catalogs"]
@@ -45,4 +46,12 @@ fn captured_damage() {
     run(Command::new("python3")
         .arg("tests/damage.py")
         .arg(build().join("c6-decomp")));
+}
+
+#[test]
+#[ignore = "Requires the pinned original turn captures"]
+fn captured_turn() {
+    run(Command::new("python3")
+        .arg("tests/turn.py")
+        .arg(build().join("check_turn")));
 }

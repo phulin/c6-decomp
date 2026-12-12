@@ -1,5 +1,7 @@
 #pragma once
 
+#include "c6/turn.hpp"
+
 #include <cstdint>
 #include <iosfwd>
 
@@ -11,11 +13,6 @@ namespace c6 {
 std::int32_t GetTurnMonthForGame(std::int64_t turn);
 std::int32_t GetTurnYearForGame(std::int64_t turn);
 std::int32_t GetTurnFromDate(std::int64_t year, std::int64_t month);
-
-class Processor {
-public:
-    static bool IsNewTurn(bool new_game, bool turn_complete, bool advance_turn) noexcept;
-};
 
 void calendar_command(std::istream& input, std::ostream& output);
 

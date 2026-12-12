@@ -1,0 +1,93 @@
+# Sequential hotseat turn handoff
+
+The C++ `Processor` models the scheduler for a fixed roster, identity turn
+order, at least one living major civilization, one sequential tactical phase
+and no out-of-turn AI work. The fixture begins on turn 1 with humans 0 and 1
+and nonhumans 62 and 63. The human who just finished remains the local player
+through NPC activations. A new human activation becomes decision-ready on a
+subsequent update.
+
+## Using the processor
+
+Fill the 64 slots of `Processor::players` by player ID. Keep valid slots for
+eliminated players. Call `Update` to start the game, then process queued
+messages or call `Update` until `PlayerDecisionReady` permits a human
+decision. That predicate follows the capture driver's decision check, which
+requires the local human's activation to be complete and all six processing
+flags clear. It takes pending-message and AI-processing status from the host.
+It does not test any particular action's legality.
+
+Use `ExecutePlayerTurnComplete` at message delivery. It invokes an update
+and pending diplomacy processing, then repeats those steps once if automation
+has reactivated the sender. Standalone `Update` calls correspond to the
+processor itself. The caller handles any outer game work after those calls.
+`BeginTurn` and `EndTurn` are low-level operations. `Update` calls them at
+the relevant boundaries.
+
+Implement `TurnEffects` for the world, player managers, notification blocker
+query, policy work, automation and diplomacy. `BeginWorldTurn` includes the
+world upkeep boundary and begin signal. `EndWorldTurn` represents the end
+signal. Queue NPC commands externally and dispatch them after the processor
+returns. The processor stores no callback references or RNGs. Callbacks must
+preserve the roster and avoid reentrant scheduler calls. Exceptions from
+effects have no rollback guarantee. Integrating this state and the queue
+into `Game`, snapshots and the CLI is separate work.
+
+## Linux XP2 evidence
+
+RVAs refer to Steam build 15296837, Aspyr 1.0.12.9,
+`libGameCore_XP2.so` SHA-256
+`a0b6611f45ed28fa7bf6e18d608cafddbdd5b1c20cfd880cb50937af731c1faa`.
+The following rules come from its instructions and symbol relocations.
+
+| RVAs | Behavior in this subset |
+| --- | --- |
+| `0x2a0b240`, `0x2a0c430`, `0x2a0c9d0`, `0x2a0d4a0–0x2a0d4c6` | Initialization sets identity order and the new-game flag. Turn processing exposes the round-complete flag. A new round starts on a new game or when both completion and advance are set. |
+| `0x2d27b50`, `0x2b5b840`, `0x2661ba0` | The completion message checks ID range, paused humans and duplicates. The setter marks the player complete and calls the same living sender's manager once per valid slot, including eliminated slots. The game update runs the processor before pending diplomacy. |
+| `0x2a0cb70`, `0x2a0c0c0`, `0x2a0c2b0` | Clear the update flag, handle a new turn, then update players before selecting deactivations. The first human on a new turn yields immediately. A continuously active NPC runs at most 100 iterations per update. Either completion bit or a finished NPC can cause deactivation on this path. |
+| `0x2a0bf90`, `0x2b5c890`, `0x2b5adc0`, `0x2b316a0` | Scan in turn order for a living inactive player needing activation. Activation clears the player's completion bit and schedules the activation event. Hotseat changes local player only for a human. |
+| `0x2b5bbc0–0x2b5bd00`, `0x2b316e0` | The active-complete query tests active and no activation update needed. The separate active-and-updated query explicitly requires a living player. |
+| `0x2b5c720`, `0x2b5ac00`, `0x2b5acb0`, `0x2b5bd70` | Clear first-activation and event bits before the activation callback. Increment unsigned phase, turn and AI update counters after player work. Invalidate the blocker on the first phase update and refresh it unless complete. |
+| `0x2b5ad20`, `0x2b5b1a0`, `0x2a0cae0`, `0x2a54880` | Clear active before automation. Successful unready during deactivation suppresses a second activation event. The tactical phase revisits outstanding automation before it ends. |
+| `0x2a0ca90`, `0x2a0c750`, `0x2b5aa00`, `0x2a54870` | Phase end precedes round end. Set advance and completion, end living players' turns, clear phase to −1 and signal the ending turn. The turn number stays unchanged. |
+| `0x2a0c460`, `0x2b5a8c0`, `0x2a54860`, `0x2661e40`, `0x2a0c9e0`, `0x2b5ab10` | Begin players in slot order before incrementing the signed turn number if advancing. The virtual world call resolves to Game Instance DoBeginTurn. Begin the enabled phase, reset phase counters and activate the first player before clearing round flags. |
+
+The base gameplay data in `turnphases.xml` describes the sequential phase.
+`expansion2_turnphases.xml` adds World Congress segments. This path assumes
+those additional segments are disabled. Network, simultaneous and dynamic
+activation, timers, autoplay, player revival, changed turn order, asynchronous
+jobs and diplomacy stalls are outside scope. The API rejects unsupported
+rosters, inactive senders and signed turn overflow. These are local checks.
+Stock ignores some invalid messages and has no equivalent active-sender guard
+in the inspected message handler.
+
+## Verification
+
+`tests/turn.cpp` checks the handoffs, activation predicates, counter wrap,
+callback ordering, rejected requests, automation and phase transitions. It
+uses injected effects to check that a change to a city and a gameplay RNG
+draw happen once when requested. Other tests check all three local streams
+and city state remain unchanged with inert world hooks.
+
+`tests/turn.py` checks SHA-256 pins for the twelve readiness files and the
+event log under
+`c6-re/artifacts/linux-plantation-luxury/native-1`. The test runs a continuous
+six-round C++ fixture and compares 54 observed boundaries. It checks the
+turn, phase, local and observed players, target activity, activation status,
+processing flags and player decision readiness. For the twelve pending
+observations it also checks the queued NPC owner and counts policy returns
+before message execution as a proxy for updates. The archived policy queued
+one completion and returned another 99 times before delivery. The C++ test
+supplies the same external decision. The fixture excludes unit legality,
+research and civic choices and all underlying world effects.
+
+```sh
+C6_RE_DIR=/home/phulin/c6-re cargo nextest run --locked --run-ignored all --success-output immediate -E 'test(=captured_turn)'
+```
+
+The separate `c6-re/evidence/linux/small-player-turn-31769.json` confirms
+the one-update gap between human activation and readiness. It reports equal
+known RNG owners across that handoff and an incomplete RNG inventory. No
+live engine was run for this work. The six-round comparison establishes
+agreement on scheduling fields with externally supplied policies. Full
+world state, all RNG streams and command legality remain unverified.

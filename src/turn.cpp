@@ -1,0 +1,296 @@
+#include "c6/turn.hpp"
+
+#include <algorithm>
+#include <iterator>
+#include <limits>
+#include <stdexcept>
+
+namespace c6 {
+
+bool PlayerTurn::NeedsTurnActivate() const noexcept {
+    return alive && !active && needs_activation;
+}
+
+bool PlayerTurn::NeedsTurnActivateUpdate() const noexcept {
+    return alive && active && needs_activation_event;
+}
+
+bool PlayerTurn::IsTurnActiveComplete() const noexcept {
+    return active && !NeedsTurnActivateUpdate();
+}
+
+bool PlayerTurn::IsTurnActiveAndUpdated() const noexcept {
+    return alive && active && !needs_activation_event;
+}
+
+bool PlayerTurn::PreviouslyActiveThisTurn() const noexcept {
+    return !needs_activation_event && !active;
+}
+
+bool Processor::IsNewTurn() const noexcept {
+    return IsNewTurn(new_game, turn_complete, advance_turn);
+}
+
+std::int32_t Processor::ActivePlayer() const {
+    std::int32_t active = -1;
+    for (std::int32_t id = 0; id < std::ssize(players); ++id) {
+        if (players[id].active) {
+            if (active != -1) {
+                throw std::invalid_argument("simultaneous activation is unsupported");
+            }
+            active = id;
+        }
+    }
+    return active;
+}
+
+bool Processor::PlayerDecisionReady(std::int32_t id, bool pending_messages,
+                                    bool ai_processing) const noexcept {
+    if (id < 0 || id >= std::ssize(players) || id != local_player) {
+        return false;
+    }
+    const auto& player = players[id];
+    return player.human && player.IsTurnActiveComplete() && !pending_messages && !needs_update &&
+           !ai_processing && !advance_turn && !turn_complete && !IsNewTurn();
+}
+
+void Processor::ValidateRoster() const {
+    bool alive_major = false;
+    for (const auto& player : players) {
+        if ((player.alive && !player.valid) || (player.active && !player.alive)) {
+            throw std::invalid_argument("invalid turn player state");
+        }
+        alive_major |= player.alive && player.major;
+    }
+    if (!alive_major) {
+        throw std::invalid_argument("turn processing without a living major is unsupported");
+    }
+}
+
+void Processor::ActivatePlayer(std::int32_t id) {
+    auto& player = players[id];
+    player.active = true;
+    player.automation_processed = false;
+    player.turn_complete = false;
+    player.needs_activation = false;
+    player.needs_activation_event = true;
+    if (player.human) {
+        human_first_activated = true;
+        local_player = id;
+    }
+}
+
+void Processor::ActivateNextPlayer() {
+    for (std::int32_t id = 0; id < std::ssize(players); ++id) {
+        if (players[id].NeedsTurnActivate()) {
+            ActivatePlayer(id);
+            return;
+        }
+    }
+}
+
+void Processor::BeginTurn(TurnEffects& effects) {
+    BeginTurn(effects, false);
+}
+
+void Processor::BeginTurn(TurnEffects& effects, bool from_update) {
+    ValidateRoster();
+    if (!IsNewTurn() || ActivePlayer() != -1 || phase != -1) {
+        throw std::invalid_argument("cannot begin turn during an activation or phase");
+    }
+    if (advance_turn && turn == std::numeric_limits<std::int32_t>::max()) {
+        throw std::invalid_argument("turn number exceeds the supported range");
+    }
+
+    if (from_update) {
+        needs_update = false;
+    }
+    human_first_activated = false;
+    for (std::int32_t id = 0; id < std::ssize(players); ++id) {
+        auto& player = players[id];
+        player.needs_activation_event = true;
+        player.first_activation = true;
+        player.needs_activation = true;
+        player.automation_processed = false;
+        player.turn_complete = false;
+        player.game_turn_complete = false;
+        player.turn_updates = 0;
+        player.ai_updates = 0;
+        if (player.valid) {
+            player.blocking_state = 0;
+        }
+        if (player.alive) {
+            effects.BeginPlayerTurn(id);
+        }
+    }
+
+    phase = -1;
+    if (advance_turn) {
+        ++turn;
+    }
+    effects.BeginWorldTurn(turn);
+    phase = 0;
+    for (auto& player : players) {
+        player.phase_updates = 0;
+    }
+    effects.BeginPhase(phase);
+    ActivateNextPlayer();
+    turn_complete = false;
+    advance_turn = false;
+    new_game = false;
+}
+
+void Processor::EndTurn(TurnEffects& effects) {
+    ValidateRoster();
+    if (phase != 0 || IsNewTurn() || ActivePlayer() != -1 ||
+        std::ranges::any_of(players, &PlayerTurn::NeedsTurnActivate)) {
+        throw std::invalid_argument("cannot end turn with outstanding player activations");
+    }
+
+    advance_turn = true;
+    turn_complete = true;
+    for (std::int32_t id = 0; id < std::ssize(players); ++id) {
+        if (players[id].alive) {
+            effects.EndPlayerTurn(id);
+        }
+    }
+    phase = -1;
+    effects.EndWorldTurn(turn);
+}
+
+void Processor::UpdatePlayer(std::int32_t id, TurnEffects& effects) {
+    auto& player = players[id];
+    if (player.needs_activation_event) {
+        const bool first = player.first_activation;
+        player.first_activation = false;
+        player.needs_activation_event = false;
+        effects.DoTurnActivate(id, first);
+    }
+    effects.DoTurn(id);
+    ++player.phase_updates;
+    ++player.turn_updates;
+    if (!player.human) {
+        ++player.ai_updates;
+    }
+    if (player.phase_updates == 1) {
+        player.blocking_state = -1;
+    }
+    player.blocking_state = effects.EndTurnBlockingState(id, !player.turn_complete);
+}
+
+void Processor::DoAutomation(std::int32_t id, TurnEffects& effects) {
+    auto& player = players[id];
+    if (player.automation_processed) {
+        return;
+    }
+    if (player.alive && effects.DoAutomation(id)) {
+        ActivatePlayer(id);
+    }
+    player.automation_processed = !player.alive || player.turn_complete || !player.human;
+}
+
+void Processor::DeactivatePlayer(std::int32_t id, TurnEffects& effects) {
+    auto& player = players[id];
+    player.active = false;
+    player.automation_processed = false;
+    DoAutomation(id, effects);
+    if (player.active) {
+        // Automation reactivated the player in the same activation.
+        player.needs_activation_event = false;
+    } else {
+        effects.DoTurnDeactivate(id);
+    }
+}
+
+void Processor::FinishPhase(TurnEffects& effects) {
+    // The sequential tactical phase gives unfinished automation another pass.
+    for (std::int32_t id = 0; id < std::ssize(players); ++id) {
+        const auto& player = players[id];
+        if (!player.valid) {
+            continue;
+        }
+        DoAutomation(id, effects);
+        if (player.active) {
+            return;
+        }
+        if (!player.automation_processed) {
+            break;
+        }
+    }
+    effects.EndPhase(phase);
+    EndTurn(effects);
+}
+
+void Processor::Update(TurnEffects& effects) {
+    std::int32_t active;
+    if (IsNewTurn()) {
+        BeginTurn(effects, true);
+        active = ActivePlayer();
+        // The initial human activation yields before the first player update.
+        if (active != -1 && players[active].human) {
+            return;
+        }
+    } else {
+        ValidateRoster();
+        active = ActivePlayer();
+        if (phase != 0 || active == -1) {
+            throw std::invalid_argument("expected one active player in the sequential phase");
+        }
+        needs_update = false;
+    }
+
+    // An active NPC can consume up to 100 iterations in one GameCore update.
+    // A newly queued message waits until control returns to the caller.
+    for (int pass = 0; pass < 100 && active != -1; ++pass) {
+        UpdatePlayer(active, effects);
+        const auto& player = players[active];
+        if (player.turn_complete || player.game_turn_complete ||
+            (!player.human && effects.IsDoneTurn(active))) {
+            DeactivatePlayer(active, effects);
+        }
+
+        if (!player.active) {
+            ActivateNextPlayer();
+            if (ActivePlayer() == -1) {
+                FinishPhase(effects);
+            }
+            return;
+        }
+        if (player.human) {
+            return;
+        }
+    }
+}
+
+void Processor::ExecutePlayerTurnComplete(std::int32_t id, std::uint32_t reason, bool paused,
+                                          TurnEffects& effects) {
+    if (id < 0 || id >= std::ssize(players) || !players[id].valid) {
+        throw std::invalid_argument("invalid turn owner");
+    }
+    auto& player = players[id];
+    if (player.human && paused) {
+        throw std::invalid_argument("cannot end a human turn while paused");
+    }
+    if (player.turn_complete) {
+        throw std::invalid_argument("player turn already complete");
+    }
+    ValidateRoster();
+    if (ActivePlayer() != id || phase != 0 || IsNewTurn()) {
+        throw std::invalid_argument("only active sequential turn requests are supported");
+    }
+    player.turn_complete = true;
+    // The receiver is always the completing player, once per valid slot.
+    for (const auto& slot : players) {
+        if (slot.valid && player.alive) {
+            effects.DoSetTurnComplete(id, reason);
+        }
+    }
+    Update(effects);
+    effects.ProcessPendingDiplomacy();
+    if (player.active) {
+        Update(effects);
+        effects.ProcessPendingDiplomacy();
+    }
+}
+
+} // namespace c6
