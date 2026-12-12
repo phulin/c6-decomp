@@ -163,6 +163,8 @@ struct Message {
 
 [[nodiscard]] Id GetPromiseType(Id reason);
 
+struct DiplomaticRelations;
+
 struct PlayerDiplomacy {
     Int player = -1;
     Manager* manager = nullptr;
@@ -183,6 +185,19 @@ struct PlayerDiplomacy {
     std::function<void(Int)> denouncement_expired{};
     std::function<void(Message)> sent{};
 
+    std::vector<Int> alliance_points = std::vector<Int>(64);
+    Int alliance_modifier = 0, trade_modifier = 0, common_enemy_modifier = 0;
+    Int alliance_research_turns = 0, grievance_decay_modifier = 0;
+    bool shared_visibility = false, grievance_decay_disabled = false;
+    std::array<Int, 64> open_borders_from{}, borders_closed_turn{};
+
+    [[nodiscard]] Int GetAlliancePointsWithPlayer(Int other) const;
+    void ChangeAlliancePointsWithPlayer(Int other, Int delta);
+    [[nodiscard]] Int GetAllianceLevelWithPlayer(Int other, const DiplomaticRelations&) const;
+    [[nodiscard]] Int GetAllianceResearchTurns() const;
+    void SetHasOpenBordersFrom(Int other, bool open, DiplomaticRelations&, Int turn);
+    void IndividualSetHasAllied(Int other, Int type, DiplomaticRelations&, Int turn);
+    void SetHasAllied(Int other, Int type, DiplomaticRelations&, Int turn);
     [[nodiscard]] bool IsAtWarWithHumans(std::span<const Int> alive, const Manager& game) const;
     [[nodiscard]] bool HasDenounced(Int other) const;
     [[nodiscard]] Int GetDenouncedTurn(Int other) const;

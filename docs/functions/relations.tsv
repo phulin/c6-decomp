@@ -1,0 +1,35 @@
+rva	implementation	test	status	limits
+0x29826a0	c6::diplomacy::DiplomaticRelations::DoTurn	tests/relations.cpp TestTurn	implemented	Ordered living and ever-alive rosters. Notification delivery external. Research in TestResearch
+0x2983190	c6::diplomacy::DiplomaticRelations::GetAlliancePointsPerTurn	tests/relations.cpp TestPoints	implemented	Gameplay path. Supplied society query and governor modifiers
+0x29838a0	c6::diplomacy::DiplomaticRelations::HasDeclaredFriendship	tests/relations.cpp TestRelationships	implemented	Self returns false
+0x29838c0	c6::diplomacy::DiplomaticRelations::GetDeclaredFriendshipTurn	tests/relations.cpp TestRelationships	implemented	Invalid and self return -1
+0x29838e0	c6::diplomacy::DiplomaticRelations::SetHasDeclaredFriendship	tests/relations.cpp TestRelationships	implemented	Signals and event delivery supplied
+0x2983b60	c6::diplomacy::DiplomaticRelations::GetDeclaredAllianceTurn	tests/relations.cpp TestRelationships	implemented	Invalid and self return -1
+0x2983b80	c6::diplomacy::DiplomaticRelations::GetAllianceType	tests/relations.cpp TestRelationships	implemented	Reverse triangular alliance type
+0x2983bc0	c6::diplomacy::DiplomaticRelations::HasMet	tests/relations.cpp TestRelationships	implemented	Self always met. Other pairs read the low ID contact flag
+0x2983be0	c6::diplomacy::DiplomaticRelations::DecayGrievanceScore	tests/relations.cpp TestScores	implemented	Clamp to zero and clear holder without restamping
+0x2983c70	c6::diplomacy::DiplomaticRelations::SetHasMet	tests/relations.cpp TestRelationships	implemented	Writes contact and turn on repeated calls. No diagnostics
+0x2983e70	c6::diplomacy::DiplomaticRelations::GetMetTurn	tests/relations.cpp TestRelationships	implemented	Invalid and self return -1
+0x2983e90	c6::diplomacy::DiplomaticRelations::SetIsAllied	tests/relations.cpp TestRelationships	implemented	Bound player state, supplied signal, event and visibility consumers
+0x2984270	c6::diplomacy::DiplomaticRelations::SetIsInDefensivePact	tests/relations.cpp TestRelationships	implemented	Supplied signal. No diagnostics
+0x2984420	c6::diplomacy::DiplomaticRelations::ResetAllianceDuration	tests/relations.cpp TestRelationships	implemented	Updates stamp only on active alliances
+0x2984470	c6::diplomacy::DiplomaticRelations::SetPermanentAlliance	tests/relations.cpp TestRelationships	implemented	Resolved global visibility rule and supplied reporting
+0x2984670	c6::diplomacy::DiplomaticRelations::IsInDefensivePact	tests/relations.cpp TestRelationships	implemented	Separate from alliance and permanent flags
+0x29850e0	c6::diplomacy::DiplomaticRelations::ChangeGrievanceAndTension	tests/relations.cpp TestScores	implemented	Signed grievances and absolute tension
+0x2985120	c6::diplomacy::DiplomaticRelations::ChangeGrievanceScore	tests/relations.cpp TestScores	implemented	Signed amount with holder crossover
+0x29851e0	c6::diplomacy::DiplomaticRelations::ChangeTensionScore	tests/relations.cpp TestScores	implemented	Positive changes stamp the turn
+0x2985240	c6::diplomacy::DiplomaticRelations::ComputeGrievanceChangePerTurn	tests/relations.cpp TestScores	implemented	Gameplay path. Resolved era rate, occupation cache and governor data. See TestOccupation
+0x2985b00	c6::diplomacy::DiplomaticRelations::GetGrievanceScore	tests/relations.cpp TestScores	implemented	Holder determines sign. Self and unset return zero
+0x2985b70	c6::diplomacy::DiplomaticRelations::GetTensionScore	tests/relations.cpp TestScores	implemented	Symmetric raw score
+0x2985b90	c6::diplomacy::DiplomaticRelations::GetLastTensionIncreaseTurn	tests/relations.cpp TestScores	implemented	Invalid and self return -1
+0x2988100	c6::diplomacy::PlayerDiplomacy::GetAllianceResearchTurns	tests/relations.cpp TestResearch	implemented	Initialized player period
+0x2a376b0	c6::diplomacy::GovernorModifiers::GetModifiedGrievancePointsCalculated	tests/relations.cpp TestOccupation	implemented	Initialized nonzero intervals
+0x2aaa150	c6::diplomacy::PlayerDiplomacy::SetHasOpenBordersFrom	tests/relations.cpp TestPlayerAlliance	implemented	Expulsion and border signal consumers supplied
+0x2aaae80	c6::diplomacy::PlayerDiplomacy::SetHasAllied	tests/relations.cpp TestPlayerAlliance	implemented	Valid endpoints. Team lookups have no effect on dispatch
+0x2aaaec0	c6::diplomacy::PlayerDiplomacy::IndividualSetHasAllied	tests/relations.cpp TestPlayerAlliance	implemented	Bound cities in supplied roster order. Spy displacement and visibility callbacks
+0x2aab250	c6::diplomacy::PlayerDiplomacy::GetAllianceLevelWithPlayer	tests/relations.cpp TestPoints	implemented	Economic game speeds. Whole adjusted thresholds
+0x2aab2d0	c6::diplomacy::PlayerDiplomacy::GetAlliancePointsWithPlayer	tests/relations.cpp TestPoints	implemented	Invalid index returns zero
+0x2aab310	c6::diplomacy::PlayerDiplomacy::ChangeAlliancePointsWithPlayer	tests/relations.cpp TestPoints	implemented	Invalid index ignored. Signed 32-bit wrap
+0x2aac370	c6::diplomacy::RelationSources::IsOccupyingOriginalCapital	tests/relations.cpp TestOccupation	implemented	Bound city records with original capital flags
+0x2b8d710	c6::diplomacy::DiplomaticRelations::FindBestTechtoStealFromPlayer	tests/relations.cpp TestResearch	implemented	Initialized graph iteration and critical technology flags
+0x2c0b740	c6::diplomacy::CountOutgoingRoutesTo	tests/relations.cpp TestPoints	implemented	Bound trade graph with initialized city list
