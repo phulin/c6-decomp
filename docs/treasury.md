@@ -1,0 +1,89 @@
+# Player treasury in Gathering Storm
+
+`Treasury::DoTaxForGold` updates one player's treasury and each supplied city's
+outstanding siphoned gold. It returns the number of disband attempts. A caller
+with a unit manager can supply a handler that executes each attempt before the
+balance resets. Without a handler, no units are removed.
+
+```cpp
+c6::Treasury treasury{0};
+treasury.SetGoldBalance(10 * 256);
+c6::CityGold cities[]{{7 * 256, 2}};
+const auto disbands = treasury.DoTaxForGold({.cities = cities});
+// Balance 15 gold, net income 5, income excluding trade 7, no siphon left.
+```
+
+Fields ending in `_q8` and all gold getter results use signed 32-bit Q8.
+A percentage of 2.5 is 640. Costs, deal amounts, siphon counters, delegations,
+embassies and monopoly income use whole gold. Spans borrow live data for the
+call. The treasury owns its player ID, balances, modifiers, income caches and
+ordered list of deal keys. The caller supplies current city yields, building
+costs, district status, formation counts, deal item lookups and other resolved
+player contributions in `TreasuryInputs`. Use one entry per definition, with
+counts from the applicable player stats. Omitted inputs default to no
+contribution, enabled gold and no anarchy.
+
+## Evidence and ordering
+
+Linux `libGameCore_XP2.so` build 15296837 has SHA-256
+`a0b6611f45ed28fa7bf6e18d608cafddbdd5b1c20cfd880cb50937af731c1faa`.
+The following RVAs come from its symbols and instructions.
+
+| Operation | Linux RVAs | Observed behavior |
+|---|---|---|
+| Tax | `0x2b99d30` | Capability `0x798f719c` gates the entire step. Store gross yield, subtract siphons, subtract maintenance, refresh the separate income cache, apply the net change, then handle bankruptcy. |
+| Yield | `0x2b99e90`, `0x2b9a450` | Anarchy returns zero. Otherwise sum city gold, beliefs, influence tokens, tributaries, incoming deals, delegations, embassies, positive permitted monopoly income, capped interest on the opening balance and the rate adjustment. Apply the combined tribute and Great People percentage once. |
+| Siphons | `0x2b99ee0`, `0x2b9c880` | For positive outstanding amounts take the smaller of that amount and the city's floored yield. Subtract it from the whole city counter. This also runs in anarchy. |
+| Maintenance | `0x2b9a070`, `0x2b9b400`, `0x2b9b6d0`, `0x2b9b940`, `0x2b9bc60` | Add building costs, present districts unless all pillaged, units, WMD upkeep and outgoing deals. For a positive unit cost, round formation cost before applying each discount, then multiply the positive remainder by count. A positive WMD modifier divided by 100 gives a Q8 multiplier, otherwise use one. |
+| Income excluding trade | `0x2b9a0c0`, `0x2b9b140` | Recompute gross yield before the balance changes. Subtract incoming payments and add outgoing payments at face value. Ignore missing items. Appending permits duplicate keys. Removal erases every match. Both operations refresh this cache. |
+| Balance and rate | `0x2b9a240`, `0x2b9a3a0`, `0x2b9ad80`, `0x2b35590`, `0x2b9ac30`, `0x2b9ad00` | Balance addition saturates. Multiplication scales by 100 plus the supplied percentage and saturates. Rate and interest changes add normally, then interest is floored at zero. |
+| Read access | `0x206f700`, `0x2b3d410`, `0x2b9c960`, `0x20a8d60`, `0x206f350`, `0x271a2d0` | Balance, rate, interest percentage, net income, income excluding trade and whole amenity penalty. |
+| Affordability | `0x2b9b1f0`, `0x2b9b270`, `0x2b9b2f0`, `0x2b9b380` | The unit, building, plot and district checks share a signed comparison against the floored balance. A missing city fails. `CanAfford` takes the resolved quote or an empty optional for a missing city. |
+| Bankruptcy | `0x2b9a280`, `0x2b9ae00` | A negative balance incurs one amenity loss plus another and a disband attempt per ten whole gold of debt after flooring the signed balance. Even −9 gold minus one Q8 unit triggers a disband. The tax routine resets negative balances to zero after penalties. A nonnegative turn clears the amenity penalty. |
+
+`SelectUnitToDisband` covers only the selection loop. Base maintenance must
+exceed both zero and the discount. A strict new minimum in either paired child
+count or promotion count replaces the selected ID, with independent running
+minima. The actual unit lookup, removal, pairing changes, notifications,
+signals, modifier callbacks, city quote calculations and purchase execution
+remain outside this component. The direct treasury arithmetic has no RNG calls.
+No comparison of downstream RNG, full turns or live engine runs was performed.
+
+### Numeric rules
+
+The Granary fixture's `rules/gameplay.sqlite` has SHA-256
+`c880adaedcfd6da7808302b3b76bb9cad7d3188b35ae78e780cff7b56e04477e`.
+Its `GlobalParameters` set the interest cap to 1000, the first amenity and
+disband thresholds to 0 and −10, both subsequent intervals to −10, the corps
+and army multipliers to 1.5 and 2, and park gold per tourism to zero. These
+values are fixed here. Scenario overrides are unsupported.
+
+Ordinary arithmetic keeps the low 32 bits (`0x1fcdc10`, `0x1fceae0`,
+`0x1fe4aa0`, `0x1fe5330`, `0x2128a70`). Whole extraction uses arithmetic
+shift (`0x1fccdb0`). Rounding adds the high fractional bit to that result
+(`0x206f400`). Attribute percentages use the signed 64-bit product divided
+by 25600 toward zero before adding to the base (`0x1fe53a0`, `0x1fe7310`).
+Balance saturation is separate (`0x294ae50`, `0x2b9c990`).
+
+## Archived checks
+
+Both checks use local original observations under `c6-re/artifacts`. The
+version 10 treasury writer at `0x2b99260` places balance, income excluding trade,
+amenity loss and net income at byte offsets 4, 12, 16 and 36 in the record.
+
+* In `linux-granary-growth/native-1/action`, the player zero treasury starts at
+  46971 in `before-player-0-0.bin` and 46919 in `after-player-0-0.bin`.
+  The following 42 improvement hashes match the fixture's rules database.
+  Balance goes from 2560 to 6144 over two turns. Both final income fields are
+  1792 and the penalty is zero. The test assumes steady yield of 1792 from
+  this final observation, so it checks endpoint consistency only.
+* In `linux-small-city-purchase/frozen-0042aa54/source/artifacts/native-small-city-purchase-2/action`,
+  `city-purchase.jsonl` independently quotes 120 for a Scout. The funded balance
+  of 256000 falls to 225280. The player zero treasury starts at byte 46935 in
+  `city-purchase-before-player-0-0.bin` and 46991 in
+  `city-purchase-completed-player-0-0.bin`. Both income fields stay zero.
+  The direct test checks affordability at zero and funded balances and the
+  balance change for that quote. The broader command legality check depends on
+  additional state.
+
+Other cases in `tests/treasury.cpp` use instruction-derived expectations.
