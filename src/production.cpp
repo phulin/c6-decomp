@@ -17,7 +17,18 @@
 #include <stdexcept>
 
 namespace c6 {
+
+// Partial. Retain untranslated keys and arguments in the vector.
+// Linux XP2 RVA 0x2d4c7f0
+void ProductionDiagnostics::AddString(std::uint32_t key, ProductionDiagnostic message) {
+    if (auto* messages = std::get_if<Messages>(&values[key])) messages->push_back(std::move(message));
+}
+
 namespace {
+bool Reject(ProductionDiagnostics* diagnostics, const char* key, std::vector<std::int32_t> arguments = {}) {
+    if (diagnostics) diagnostics->AddString(ProductionDiagnostics::failure, {key, std::move(arguments)});
+    return false;
+}
 
 constexpr std::int32_t one = 256;
 
@@ -28,6 +39,12 @@ std::int32_t Add(std::int32_t a, std::int32_t b) noexcept {
 
 std::int32_t Subtract(std::int32_t a, std::int32_t b) noexcept {
     return static_cast<std::int32_t>(std::int64_t{a} - b);
+}
+
+bool Shortage(ProductionDiagnostics* diagnostics, const char* partial, const char* full,
+    std::int32_t resource, std::int32_t amount, std::int32_t owned) {
+    return Reject(diagnostics, owned > 0 ? partial : full,
+        {owned > 0 ? Subtract(amount, owned) : amount, resource});
 }
 
 std::int32_t FromWhole(std::int32_t value) noexcept {
@@ -566,21 +583,25 @@ bool PlayerDistrictProduction::HaveCivicToZone(std::int32_t index, std::int32_t*
     return false;
 }
 
-// Partial. No diagnostic map. Both prerequisite queries run even on failure.
+// Both prerequisite queries run even on failure.
 // Linux XP2 RVA 0x2ae27b0
-bool PlayerDistrictProduction::HaveTechAndCivicToZone(std::int32_t index) const {
-    const bool tech = HaveTechToZone(index);
-    const bool civic = HaveCivicToZone(index);
+bool PlayerDistrictProduction::HaveTechAndCivicToZone(std::int32_t index, ProductionDiagnostics* diagnostics) const {
+    std::int32_t missing = -1;
+    const bool tech = HaveTechToZone(index, &missing);
+    if (!tech) Reject(diagnostics, "LOC_DISTRICT_REPAIR_MISSING_PREREQ_TECH", {missing});
+    const bool civic = HaveCivicToZone(index, &missing);
+    if (!civic) Reject(diagnostics, "LOC_DISTRICT_REPAIR_MISSING_PREREQ_CIVIC", {missing});
     return tech && civic;
 }
 
-// Partial. Resolved indices and no diagnostic map. Bound sites scan the city hexspace.
+// Partial. Site warnings and candidate plot maps are omitted.
 // Linux XP2 RVA 0x28577e0
-bool CityBuildQueue::CanZone(std::int32_t index, std::int32_t plot, bool preview) const {
+bool CityBuildQueue::CanZone(std::int32_t index, std::int32_t plot, bool preview,
+    ProductionDiagnostics* diagnostics) const {
     if (effects.delayed_death || !effects.districts) return false;
     const auto& work = *effects.districts;
     const auto& player = work.player;
-    if (!Valid(player.definitions, index) || !player.HaveTechAndCivicToZone(index) ||
+    if (!Valid(player.definitions, index) || !player.HaveTechAndCivicToZone(index, diagnostics) ||
         !player.CanEverZone(index) || (player.banned && player.banned(index))) return false;
     const auto& def = player.definitions[index];
     if (def.internal) return false;
@@ -602,14 +623,32 @@ bool CityBuildQueue::CanZone(std::int32_t index, std::int32_t plot, bool preview
     }
     if (current && work.blocked_location && work.blocked_location(current->plot)) return false;
     if (preview) return true;
-    if (current && ((work.flooded && work.flooded(current->plot)) || work.IsContaminated(current))) return false;
-    if (work.district_occupied && work.district_occupied(index)) return false;
+    if (current && work.flooded && work.flooded(current->plot))
+        return Reject(diagnostics, "LOC_DISTRICT_REPAIR_LOCATION_FLOODED");
+    if (current && work.IsContaminated(current)) {
+        if (diagnostics && work.fallout_turns)
+            return Reject(diagnostics, "LOC_DISTRICT_REPAIR_LOCATION_CONTAMINATED", {work.fallout_turns(current->plot)});
+        return Reject(diagnostics, "LOC_DISTRICT_REPAIR_LOCATION_CONTAMINATED");
+    }
+    if (work.IsOccupiedByEnemy(index))
+        return Reject(diagnostics, "LOC_BUILDING_CONSTRUCT_IS_OCCUPIED");
     if (!repairing && def.requires_population && work.population_allows_district &&
-        !work.population_allows_district() && !current) return false;
+        !work.population_allows_district() && !current) {
+        if (diagnostics && work.sites) {
+            const auto count = Subtract(work.GetNumDistricts(true, false, true, false, false), work.GetExtraDistricts());
+            const auto required = static_cast<std::int32_t>(std::int64_t{count} * work.sites->world.population_per + 1);
+            return Reject(diagnostics, "LOC_DISTRICT_ZONE_POPULATION_TOO_LOW_SHORT", {required});
+        }
+        return Reject(diagnostics, "LOC_DISTRICT_ZONE_POPULATION_TOO_LOW_SHORT");
+    }
     if (work.can_zone && !work.can_zone(index, plot)) return false;
     if (plot < 0 && HasDistrictBeenPlaced(index)) return true;
     if (plot >= 0 && repairing && current->plot == plot) return true;
-    if (work.sites) return work.sites->Allows(index, plot);
+    if (work.sites) {
+        const bool allowed = work.sites->Allows(index, plot);
+        if (!allowed && plot < 0) return Reject(diagnostics, "LOC_DISTRICT_ZONE_NO_SUITABLE_LOCATION");
+        return allowed;
+    }
     if (plot < 0) return bool(work.can_zone);
     return work.world.map.GetPlot(plot) && (!work.placement || work.placement(index, plot).allowed);
 }
@@ -1089,24 +1128,50 @@ bool CityBuildQueue::CanConstruct(std::int32_t index, ConstructionResults& resul
     return satisfied() && !result.blocked && result.district == -1;
 }
 
-// Partial. Omits the localized diagnostic map. XP2 reads individual result
+// Partial. Omits placement warnings and wall cooldown text. XP2 reads result
 // fields instead of the return value, including on missing research.
 // Linux XP2 RVA 0x2855e60
 bool CityBuildQueue::CanConstruct(std::int32_t index, std::int32_t plot, bool preview,
-    ConstructionOptions options, bool queued) const {
+    ConstructionOptions options, bool queued, ProductionDiagnostics* diagnostics) const {
     if (effects.delayed_death || !effects.buildings) return false;
     if (options.use_replacement) index = BuildBuilding(*effects.buildings, index);
     ConstructionResults result;
     (void)CanConstruct(index, result, queued, options);
-    if (result.blocked || result.district != -1) return false;
-    if (preview || result.resumed) return result.technology == -1 && result.civic == -1;
-    if (result.pillaged || result.contaminated || result.occupied ||
-        (result.missing_building && !options.ignore_buildings) || result.shortage) return false;
+    if (result.blocked) return false;
+    if (preview || result.resumed) return result.district == -1 && result.technology == -1 && result.civic == -1;
+    if (result.district != -1) return Reject(diagnostics, "LOC_BUILDING_CONSTRUCT_REQUIRES_DISTRICT", {result.district});
+    if (result.pillaged) return Reject(diagnostics, "LOC_BUILDING_CONSTRUCT_DISTRICT_IS_PILLAGED");
+    if (result.contaminated) return Reject(diagnostics, "LOC_BUILDING_CONSTRUCT_DISTRICT_IS_CONTAMINATED");
+    if (result.occupied) return Reject(diagnostics, "LOC_BUILDING_CONSTRUCT_DISTRICT_IS_OCCUPIED_BY_ENEMY");
+    if (diagnostics && result.adjacent_district != -1)
+        diagnostics->AddString(ProductionDiagnostics::failure,
+            {"LOC_TOOLTIP_BUILDING_REQUIRES_ADJACENT_DISTRICT", {result.adjacent_district}});
+    if (result.missing_building && !options.ignore_buildings) {
+        const auto& required = result.prerequisites;
+        if (required[2] != -1) return Reject(diagnostics, "LOC_BUILDING_CONSTRUCT_REQUIRES_THREE_BUILDINGS",
+            {required[0], required[1], required[2]});
+        if (required[1] != -1) return Reject(diagnostics, "LOC_BUILDING_CONSTRUCT_REQUIRES_TWO_BUILDINGS",
+            {required[0], required[1]});
+        return Reject(diagnostics, "LOC_BUILDING_CONSTRUCT_REQUIRES_BUILDING", {required[0]});
+    }
+    if (result.shortage) {
+        if (diagnostics) {
+            const auto& work = *effects.buildings->definitions[index].completion->work;
+            ForBuildingCosts(work, index, [&](auto& stock, auto resource, auto amount) {
+                const auto owned = stock.GetResourceAmount(resource, ResourceOwnership::Owned);
+                if (owned < amount) Shortage(diagnostics, "LOC_BUILDING_CONSTRUCT_REQUIRES_RESOURCE_AMOUNT_PARTIAL",
+                    "LOC_BUILDING_CONSTRUCT_REQUIRES_RESOURCE_AMOUNT", resource, amount, owned);
+            });
+        }
+        return false;
+    }
     const auto* wonder = WonderFor(*this, index);
     if (!wonder || HasBuildingBeenPlaced(index)) return true;
     const auto* completion = effects.buildings->definitions[index].completion;
     if (plot == -1 && completion->buildings.HasBuilding(index)) return true;
-    return wonder->Allows(index, plot);
+    const bool allowed = wonder->Allows(index, plot);
+    if (!allowed && plot < 0) return Reject(diagnostics, "LOC_BUILDING_CONSTRUCT_NO_SUITABLE_LOCATION");
+    return allowed;
 }
 
 // Partial. Some construction requirements are supplied.
@@ -1396,9 +1461,10 @@ std::int32_t CityBuildQueue::GetProjectProductionMultiplier(std::int32_t index) 
     return value;
 }
 
-// Partial. Non-preview calls. Hero and product mode queries supplied.
+// Partial. Hero and product mode queries supplied.
 // Linux XP2 RVA 0x2853600
-bool CityBuildQueue::CanAdvance(std::int32_t index, bool queued) const {
+bool CityBuildQueue::CanAdvance(std::int32_t index, bool queued, bool preview,
+    ProductionDiagnostics* diagnostics) const {
     if (!effects.projects) return false;
     const auto& work = *effects.projects;
     if (effects.delayed_death || !Valid(work.definitions, index)) return false;
@@ -1414,6 +1480,7 @@ bool CityBuildQueue::CanAdvance(std::int32_t index, bool queued) const {
         if (def.player_limit && Add(active, work.stats.GetNumProjectsAdvanced(index)) >= *def.player_limit)
             return false;
     }
+    if (work.hero_requirements && !work.hero_requirements(index, preview, diagnostics)) return false;
     for (const auto& row : def.prerequisites) {
         if (row.project != -1 && work.stats.GetNumProjectsAdvanced(row.project) < row.minimum) return false;
     }
@@ -1444,7 +1511,11 @@ bool CityBuildQueue::CanAdvance(std::int32_t index, bool queued) const {
     };
     if (!def.consumed_buildings.empty() && !std::ranges::any_of(def.consumed_buildings, has_building))
         return false;
-    if (def.required_building != -1 && !has_building(def.required_building)) return false;
+    if (def.required_building != -1) {
+        const auto type = effects.buildings ? BuildBuilding(*effects.buildings, def.required_building)
+                                           : def.required_building;
+        if (type != -1 && !has_building(type)) return false;
+    }
     if (def.create_building != -1 && work.banned && work.banned({ProductionKind::building, def.create_building}))
         return false;
     if (work.move_capital_project == index && (work.capital || !work.original_owner || !work.owns_original_capital))
@@ -1454,22 +1525,47 @@ bool CityBuildQueue::CanAdvance(std::int32_t index, bool queued) const {
         if (!repair || !repair->hit_points || !repair->GetHighestOuterDefenseDamage() ||
             repair->turn < Add(repair->GetLastTurnAnyDistrictDamaged(), repair->cooldown)) return false;
     }
+    if (def.product_resource) {
+        if (!work.products_allowed || !work.products_allowed()) return false;
+        if (*def.product_resource != -1 && (!work.corporation ||
+            !work.corporation(*def.product_resource, false, nullptr))) return false;
+    }
+    if (preview) return true;
     if (districts) {
         if (district_type == -1) {
             if (const auto* center = DistrictAt(*districts, districts->center)) district_type = center->state.type;
         }
-        if (districts->AreAllPillaged(district_type) || districts->IsContaminated(district_type)) return false;
+        if (districts->AreAllPillaged(district_type)) return Reject(diagnostics, "LOC_PROJECT_ADVANCE_LOCATION_PILLAGED");
+        if (districts->IsContaminated(district_type)) return Reject(diagnostics, "LOC_PROJECT_ADVANCE_LOCATION_CONTAMINATED");
     }
     if (!queued) {
         if (def.prerequisite_resource != -1 &&
-            (!work.can_access_resource || !work.can_access_resource(def.prerequisite_resource))) return false;
-        bool enough = true;
-        ForProjectCosts(work, index, [&](auto& stock, auto resource, auto amount) {
-            if (amount > stock.GetResourceAmount(resource, ResourceOwnership::Owned)) enough = false;
-        });
-        if (!enough) return false;
-        if (def.prerequisite_building != -1 && (!has_building(def.prerequisite_building) ||
-            work.buildings->buildings.IsPillaged(def.prerequisite_building))) return false;
+            (!work.can_access_resource || !work.can_access_resource(def.prerequisite_resource)))
+            return Reject(diagnostics, "LOC_PROJECT_FAILED_RESOURCE_REQUIREMENT", {def.prerequisite_resource});
+        for (const auto& row : work.costs) {
+            if (row.project != index || row.resource < 0) continue;
+            if (!work.resources) throw std::invalid_argument("project start cost requires resources");
+            const auto amount = AdjustWholeForGameSpeed(work.scaling.economic, row.amount);
+            const auto owned = work.resources->GetResourceAmount(row.resource, ResourceOwnership::Owned, true);
+            if (amount > owned) return Shortage(diagnostics, "LOC_PROJECT_ADVANCE_REQUIRES_RESOURCE_AMOUNT_PARTIAL",
+                "LOC_PROJECT_ADVANCE_REQUIRES_RESOURCE_AMOUNT", row.resource, amount, owned);
+        }
+        if (def.prerequisite_building != -1) {
+            const auto type = effects.buildings ? BuildBuilding(*effects.buildings, def.prerequisite_building)
+                                               : def.prerequisite_building;
+            if (type != -1) {
+                if (!has_building(type)) return Reject(diagnostics, "LOC_PROJECT_FAILED_RESOURCE_REQUIREMENT", {type});
+                if (work.buildings->buildings.IsPillaged(type))
+                    return Reject(diagnostics, "LOC_PROJECT_FAILED_PREREQ_PILLAGED", {type});
+            }
+        }
+    }
+    if (def.product_resource && work.products_allowed() && *def.product_resource != -1) {
+        if (!work.can_create_product || !work.can_create_product(*def.product_resource))
+            return Reject(diagnostics, "LOC_PROJECT_FAILURE_MAX_PRODUCTS_REACHED");
+        if (!work.product_slot || !work.product_slot())
+            return Reject(diagnostics, "LOC_PROJECT_FAILURE_NO_BUILDING_FOR_PRODUCT");
+        return work.corporation(*def.product_resource, true, diagnostics);
     }
     return true;
 }
@@ -2534,7 +2630,8 @@ std::int32_t OtherUnits(const CityBuildQueue& queue, const CityTraining* live, s
     return count;
 }
 
-bool TrainingSite(const CityBuildQueue& queue, const UnitTraining& training, const TrainingDefinition& def) {
+bool TrainingSite(const CityBuildQueue& queue, const UnitTraining& training, const TrainingDefinition& def,
+    ProductionDiagnostics* diagnostics) {
     const auto* work = queue.effects.districts;
     const auto required = def.prerequisite_district;
     if (!work) return required == -1;
@@ -2549,16 +2646,22 @@ bool TrainingSite(const CityBuildQueue& queue, const UnitTraining& training, con
                 break;
             }
         }
-        if (!complete) return false;
+        if (!complete) return Reject(diagnostics, "LOC_UNIT_TRAIN_REQUIRES_DISTRICT", {required});
         pillaged = work->AreAllPillaged(required);
         contaminated = work->IsContaminated(required);
         occupied = work->IsOccupiedByEnemy(required);
+        if (diagnostics) {
+            if (pillaged) Reject(diagnostics, "LOC_UNIT_TRAIN_REQUIRED_DISTRICT_DESTROYED");
+            if (contaminated) Reject(diagnostics, "LOC_UNIT_TRAIN_REQUIRED_DISTRICT_CONTAMINATED");
+            if (occupied) Reject(diagnostics, "LOC_UNIT_TRAIN_REQUIRED_DISTRICT_OCCUPIED_BY_ENEMY");
+        }
         if (!pillaged && !contaminated && !occupied && def.domain == 1) {
             const auto* district = work->GetDistrict(required);
             if (district) {
                 if (!live || !live->district_map || !live->pairing) return false;
                 const auto* airbase = live->district_map->GetDistrictAt(district->GetLocation(work->world.map));
-                if (!airbase || airbase->GetAirSlots() <= live->pairing->GetNumChildren(airbase->key)) return false;
+                if (!airbase || airbase->GetAirSlots() <= live->pairing->GetNumChildren(airbase->key))
+                    return Reject(diagnostics, "LOC_UNIT_TRAIN_NO_EMPTY_AIR_SLOTS");
             }
         }
     } else {
@@ -2600,11 +2703,11 @@ bool TrainingSite(const CityBuildQueue& queue, const UnitTraining& training, con
 }
 } // namespace
 
-// Partial. No typed diagnostic map. World hero and religion enablement
+// Partial. Some site diagnostics omitted. Hero and religion enablement
 // queries are external. Queued and purchase calls set the same stock bypass.
 // Linux XP2 RVA 0x2851040
 bool CityBuildQueue::CanTrain(std::int32_t index, std::int32_t formation, bool queued,
-    bool skip_stock_check, bool preview, bool ignore_prerequisites) const {
+    bool skip_stock_check, bool preview, bool ignore_prerequisites, ProductionDiagnostics* diagnostics) const {
     const auto* training = effects.units;
     if (!training || effects.delayed_death || !training->CanEverTrain(index) ||
         training->player.IsBuildDisabled(index) || !IsValidDomainForUnit(index)) return false;
@@ -2639,23 +2742,29 @@ bool CityBuildQueue::CanTrain(std::int32_t index, std::int32_t formation, bool q
     if (preview || ignore_prerequisites) return true;
     if (training->requirements && !training->requirements(index, formation, queued)) return false;
     if (def.trader && (player.free_cities || !player.trade ||
-        player.trade->capacity <= OtherUnits(*this, training->creation, index))) return false;
-    if (!TrainingSite(*this, *training, def)) return false;
+        player.trade->capacity <= OtherUnits(*this, training->creation, index)))
+        return Reject(diagnostics, "LOC_UNIT_TRAIN_FULL_TRADE_ROUTE_CAPACITY");
+    if (!TrainingSite(*this, *training, def, diagnostics)) return false;
     auto minimum = def.prerequisite_population;
     if (def.population_cost && *def.population_cost >= minimum) minimum = Add(*def.population_cost, 1);
-    if (training->city && training->city->GetPopulation() < minimum) return false;
+    if (training->city && training->city->GetPopulation() < minimum)
+        return Reject(diagnostics, "LOC_UNIT_TRAIN_REQUIRES_POPULATION", {minimum});
     if (training->major && !CanIgnoreStrategicResourceRequirements() && def.strategic_resource >= 0 &&
         !queued && !skip_stock_check && !HasProductionProgress({ProductionKind::unit, index})) {
         const auto cost = GetUnitResourceCost(index, formation);
         const auto owned = UnitResources(*training).GetResourceAmount(
             def.strategic_resource, ResourceOwnership::Owned, true);
-        if (Subtract(cost, owned) > 0) return false;
+        if (Subtract(cost, owned) > 0) return Shortage(diagnostics,
+            "LOC_UNIT_TRAIN_REQUIRES_RESOURCE_AMOUNT_PARTIAL", "LOC_UNIT_TRAIN_REQUIRES_RESOURCE_AMOUNT",
+            def.strategic_resource, cost, owned);
     }
     if (def.combat <= 0) return formation == -1 || formation == 0;
     const bool corps = def.can_form_military_formation && training->corps_command &&
         training->CanFormMilitaryFormation(def.domain, 1) && GetCorpsArmiesProductionDiscount(index) > 0;
+    if (corps && diagnostics) diagnostics->values[ProductionDiagnostics::corps] = true;
     const bool army = def.can_form_military_formation && training->army_command &&
         training->CanFormMilitaryFormation(def.domain, 2) && GetCorpsArmiesProductionDiscount(index) > 0;
+    if (army && diagnostics) diagnostics->values[ProductionDiagnostics::army] = true;
     return (formation != 1 || corps) && (formation != 2 || army);
 }
 
@@ -2689,46 +2798,363 @@ bool CityBuildQueue::OnNewFrontUnit() {
     return accepted;
 }
 
+// Linux XP2 RVA 0x1fe4b40
+const BuildParameters* CityBuildOperation::GetParameters(const BuildRequest& request) {
+    return request.parameters.get();
+}
+
+// Linux XP2 RVA 0x1fe57b0
+BuildParameters* CityBuildOperation::EditParameters(BuildRequest& request) {
+    return request.parameters.get();
+}
+
+// Linux XP2 RVA 0x1fe4b50
+std::int32_t BuildQueueNode::GetUnitType() const noexcept {
+    return item.kind == ProductionKind::unit ? item.index : -1;
+}
+
+// Linux XP2 RVA 0x2775510
+std::int32_t BuildQueueNode::GetMilitaryFormationType() const noexcept {
+    return formation;
+}
+
+// Linux XP2 RVA 0x2775520
+std::int32_t BuildQueueNode::GetLocation() const noexcept {
+    return plot;
+}
+
+// Linux XP2 RVA 0x28228c0
+std::shared_ptr<BuildParameters> CityBuildOperation::MakeParameters() {
+    return std::make_shared<BuildParameters>();
+}
+
+// Linux XP2 RVA 0x28215e0
+void CityOperationHandler::Register(std::int32_t id) {
+    type = id;
+}
+
+// Linux XP2 RVA 0x28216b0
+std::int32_t CityOperationHandler::GetType() const {
+    return type;
+}
+
+// Linux XP2 RVA 0x28216c0
+std::uint32_t CityOperationHandler::GetHash() const {
+    return hash;
+}
+
+// Linux XP2 RVA 0x28219a0
+void CityBuildOperation::RegisterBase(CityOperationManager& manager) {
+    manager.Register({hash, false});
+}
+
+// Linux XP2 RVA 0x2824300
+void CityBuildOperation::RegisterXP2(CityOperationManager& manager) {
+    manager.Register({hash, true});
+}
+
+// Local binding. XP2 InitializeComponents registers both handlers in order
+// after the manager has initialized (0x2d77dae, 0x2d77db3).
+CityOperationManager::CityOperationManager(const Processor& turns, std::int32_t owner, bool paused)
+    : turns(turns), owner(owner), paused(paused) {
+    Initialize();
+    CityBuildOperation::RegisterBase(*this);
+    CityBuildOperation::RegisterXP2(*this);
+}
+
+// RegisterOperations and UnregisterOperations are empty in this build.
+// Linux XP2 RVA 0x2822cd0
+void CityOperationManager::Initialize() {
+    Uninitialize();
+    handlers_.reserve(1);
+    RegisterParameters();
+}
+
+// Linux XP2 RVA 0x2822d10
+void CityOperationManager::Uninitialize() {
+    handlers_.clear();
+    types_.clear();
+}
+
+// Linux XP2 RVA 0x2823110
+void CityOperationManager::Register(CityOperationHandler handler) {
+    for (auto& current : handlers_) {
+        if (current.GetHash() != handler.GetHash()) continue;
+        const auto id = static_cast<std::int32_t>(&current - handlers_.data());
+        current = handler;
+        current.Register(id);
+        return;
+    }
+    const auto id = static_cast<std::int32_t>(handlers_.size());
+    handler.Register(id);
+    handlers_.push_back(handler);
+    types_[handler.GetHash()] = id;
+}
+
+// Linux XP2 RVA 0x2822db0
+CityOperationHandler* CityOperationManager::GetHandler(std::int32_t id) {
+    return Valid(handlers_, id) ? &handlers_[id] : nullptr;
+}
+
+// Linux XP2 RVA 0x2822dc0
+const CityOperationHandler* CityOperationManager::GetHandler(std::int32_t id) const {
+    return Valid(handlers_, id) ? &handlers_[id] : nullptr;
+}
+
+// Linux XP2 RVA 0x2822dd0
+CityOperationHandler* CityOperationManager::GetHandlerFromHash(std::uint32_t hash) {
+    const auto id = GetHandlerIDFromHash(hash);
+    return id == -1 ? nullptr : GetHandler(id);
+}
+
+// Linux XP2 RVA 0x2822e00
+const CityOperationHandler* CityOperationManager::GetHandlerFromHash(std::uint32_t hash) const {
+    const auto id = GetHandlerIDFromHash(hash);
+    return id == -1 ? nullptr : GetHandler(id);
+}
+
+// Linux XP2 RVA 0x2822e30
+std::int32_t CityOperationManager::GetHandlerIDFromHash(std::uint32_t hash) const {
+    const auto it = types_.find(hash);
+    return it == types_.end() ? -1 : it->second;
+}
+
+// Linux XP2 RVA 0x2822e90
+std::uint32_t CityOperationManager::GetHash(std::int32_t type) const {
+    if (const auto* handler = GetHandler(type)) return handler->GetHash();
+    const auto hash = static_cast<std::uint32_t>(type);
+    return types_.contains(hash) ? hash : UINT32_MAX;
+}
+
+// Linux XP2 RVA 0x2821c80
+std::int32_t CityBuildOperation::GetOperationType() const {
+    if (!manager) return 0;
+    const auto* handler = manager->GetHandlerFromHash(hash);
+    return handler ? handler->GetType() : -1;
+}
+
+// Linux XP2 RVA 0x2823200
+void CityOperationManager::RegisterParameters() {
+    // RegisterAlias deduplicates without changing search order. This table
+    // is local to the manager and includes the otherwise unused aliases.
+    aliases_ = {
+        {0xc65a8ea6, {0x353b9141}}, {0x97b20a17, {0xa5a7832f}},
+        {0xb5361112, {0x1e69f64f}}, {0x5fae19ef, {0x532632cb}},
+        {0x8ec26d13, {0x7293d51a}}, {0xa803a54b, {0x8a9f4b26}},
+        {0x7ec3eadf, {0xa155e5a5}}, {0x053af4ae, {0xf89ea4e0}},
+        {0x9d2d8804, {0x82cea4b3}}, {0xac2fdc09, {0x4d2ec9a8}},
+        {0x2ebeeed3, {0x7da325d4}}, {0xd6587e0d, {0x54a00937}},
+        {0xa03d9c9a, {0xf0f31c16}}, {0x7d835547, {0x4f96dc7f}},
+        {0x53777b05, {0xea9d0af0, 0x484dc9b4, 0x7323e97c}},
+        {0x4a6c4a44, {0xf3863bb1, 0x3f4af922, 0x0424d9ea}},
+        {0x24704b93, {0x9d9a3a66}}, {0x3d6b7ad2, {0x84810b27}},
+        {0xd6ee6f87, {0x112f164d, 0x2e1d11eb}}, {0x438a2440, {0x9c78a6ae, 0x71a007f4}},
+        {0x1a446f19, {0x662826db}}, {0xfb364325, {0xeb7f9638}},
+        {0x3fefdf17, {0x733ab34b, 0xe6a5c8b7}}, {0x7b21f796, {0xef69b40c, 0xbca42673}},
+        {0xf345df89, {0x043d83dd}}, {0xc39d90f3, {0x986e849a}}
+    };
+}
+
+// Linux XP2 RVA 0x2d57b70
+std::optional<std::uint32_t> CityOperationManager::FindVariant(const BuildFields& fields, std::uint32_t key) const {
+    if (const auto it = fields.find(key); it != fields.end()) return it->second;
+    if (const auto aliases = aliases_.find(key); aliases != aliases_.end()) {
+        for (auto alias : aliases->second) {
+            if (const auto it = fields.find(alias); it != fields.end()) return it->second;
+        }
+    }
+    return std::nullopt;
+}
+
+// Linux XP2 RVA 0x2821650
+bool CityOperationHandler::MakeRequest(const CityOperationManager& manager, const BuildFields& fields,
+    BuildRequest& request) const {
+    request.operation = GetType();
+    if (const auto flags = manager.FindVariant(fields, 0xc65a8ea6)) request.flags = *flags;
+    return true;
+}
+
+// Linux XP2 RVA 0x2823070
+bool CityOperationManager::MakeParameters(BuildRequest& request) const {
+    if (request.operation == -1 || !GetHandler(request.operation)) return false;
+    const auto subtype = request.parameters ? request.parameters->item.kind : static_cast<ProductionKind>(-1);
+    request.parameters = build.MakeParameters();
+    request.parameters->item.kind = subtype;
+    return true;
+}
+
+// Linux XP2 RVA 0x28230f0
+bool CityOperationManager::MakeParameters(std::int32_t type, BuildRequest* request) const {
+    if (!request) return false;
+    request->operation = type;
+    return MakeParameters(*request);
+}
+
+// Linux XP2 RVA 0x2823020
+bool CityOperationManager::MakeRequest(std::uint32_t hash, const CityBuildQueue& queue, const Map& map,
+    const BuildFields& fields, BuildRequest& request) const {
+    request.operation = GetHandlerIDFromHash(hash);
+    if (request.operation == -1) return false;
+    const auto* handler = GetHandler(request.operation);
+    if (!handler) return false;
+    if (handler->GetHash() == CityBuildOperation::hash) return build.MakeRequest(queue, map, fields, request);
+    return handler->MakeRequest(*this, fields, request);
+}
+
+namespace {
+// DefinitionCollectionWithTypeIndex::Find tries a direct unsigned index
+// before looking up a type hash. The loaded spans are in collection order.
+std::int32_t FindProduction(const CityBuildQueue& queue, ProductionKind kind, std::uint32_t key) {
+    const auto find = [key](auto rows, auto hash) -> std::int32_t {
+        if (key < rows.size()) return static_cast<std::int32_t>(key);
+        const auto it = std::ranges::find(rows, key, hash);
+        return it == rows.end() ? -1 : static_cast<std::int32_t>(it - rows.begin());
+    };
+    const auto& effects = queue.effects;
+    switch (kind) {
+    case ProductionKind::building:
+        if (effects.buildings) return find(effects.buildings->definitions,
+            [](const BuildingDefinition& def) { return def.rules.type_hash; });
+        break;
+    case ProductionKind::unit:
+        if (effects.units) return find(effects.units->definitions, &TrainingDefinition::hash);
+        break;
+    case ProductionKind::district:
+        if (effects.districts) return find(effects.districts->player.definitions, &ZoningDefinition::hash);
+        break;
+    case ProductionKind::project:
+        if (effects.projects) return find(effects.projects->definitions, &ProjectDefinition::hash);
+        break;
+    }
+    return -1;
+}
+
+bool DecodeMode(const CityOperationManager& manager, const BuildFields& fields, BuildRequest& request) {
+    using Mode = BuildInsertMode;
+    const auto value = manager.FindVariant(fields, 0xac2fdc09);
+    if (!value) return true;
+    std::uint32_t index_key = 0x2ebeeed3;
+    switch (*value) {
+    case 0x1609071a: request.mode = Mode::back; return true;
+    case 0x39d9fbb1: request.mode = Mode::front; return true;
+    case 0x97fea5c6: request.mode = Mode::replace_all; return true;
+    case 0x53d9d24d: request.mode = Mode::remove_back; return true;
+    case 0xa7792282: request.mode = Mode::remove_front; return true;
+    case 0x6f471c0c: request.mode = static_cast<Mode>(8); return true;
+    case 0xd3a03c77: request.mode = Mode::insert_at; break;
+    case 0x2b00ae42: request.mode = Mode::remove_at; break;
+    case 0xb9dd137c: request.mode = Mode::swap; index_key = 0xa03d9c9a; break;
+    case 0xf65158f0: request.mode = Mode::move; index_key = 0xa03d9c9a; break;
+    case 0xad93938e: request.mode = Mode::replace_at; index_key = 0xa03d9c9a; break;
+    default: return false;
+    }
+    const auto index = manager.FindVariant(fields, index_key);
+    if (!index) return false;
+    request.index = static_cast<std::int32_t>(*index);
+    if (request.mode == Mode::swap || request.mode == Mode::move) {
+        const auto source = manager.FindVariant(fields, 0xd6587e0d);
+        if (!source) return false;
+        request.source = static_cast<std::int32_t>(*source);
+    }
+    return true;
+}
+} // namespace
+
+// Linux XP2 RVA 0x2821cb0
+bool CityBuildOperation::MakeRequest(const CityBuildQueue& queue, const Map& map,
+    const BuildFields& fields, BuildRequest& request) const {
+    if (!manager) return false;
+    const auto* handler = manager->GetHandlerFromHash(hash);
+    if (!handler) return false;
+    handler->MakeRequest(*manager, fields, request);
+    if (!manager->MakeParameters(request)) return false;
+    auto& node = *EditParameters(request);
+    const auto get = [&](auto key) { return manager->FindVariant(fields, key); };
+    node.modifiers = get(0x97b20a17).value_or(0);
+    if (!DecodeMode(*manager, fields, request)) return false;
+    const auto mode = static_cast<std::int32_t>(request.mode);
+    if (mode >= 5 && mode <= 7) {
+        node.item.kind = static_cast<ProductionKind>(7);
+    } else if (mode == 9 || mode == 10) {
+        node.item.kind = static_cast<ProductionKind>(mode - 1);
+    } else {
+        constexpr auto any = static_cast<ProductionKind>(-1);
+        constexpr std::pair<std::uint32_t, ProductionKind> keys[]{
+            {0xb5361112, ProductionKind::building}, {0x8ec26d13, ProductionKind::unit},
+            {0x5fae19ef, ProductionKind::district}, {0xa803a54b, ProductionKind::project},
+            {0x053af4ae, any}
+        };
+        std::optional<std::uint32_t> value;
+        for (auto [key, kind] : keys) {
+            value = get(key);
+            if (value) {
+                node.item.kind = kind;
+                break;
+            }
+        }
+        if (!value) return false;
+        if (node.item.kind == any) {
+            // The generic path returns on a failed unit lookup (0x2821f9e).
+            node.item.index = FindProduction(queue, ProductionKind::building, *value);
+            if (node.item.index != -1) node.item.kind = ProductionKind::building;
+            else {
+                node.item.index = FindProduction(queue, ProductionKind::unit, *value);
+                if (node.item.index != -1) node.item.kind = ProductionKind::unit;
+            }
+        } else {
+            node.item.index = FindProduction(queue, node.item.kind, *value);
+        }
+        if (node.item.index == -1) return false;
+        node.formation = node.item.kind == ProductionKind::unit
+            ? static_cast<std::int32_t>(get(0x7ec3eadf).value_or(0)) : 0;
+    }
+    if (const auto x = get(0x53777b05)) {
+        if (const auto y = get(0x4a6c4a44)) {
+            const auto* plot = map.GetPlot(static_cast<std::int32_t>(*x), static_cast<std::int32_t>(*y));
+            if (plot) node.plot = plot->index;
+        }
+    }
+    return true;
+}
+
+static bool SetBuildParameters(const CityBuildOperation& build, BuildRequest& request, BuildQueueNode node) {
+    const auto type = build.GetOperationType();
+    if (type == -1) return false;
+    request.operation = type;
+    request.parameters = build.MakeParameters();
+    BuildQueueNode& parameters = *build.EditParameters(request);
+    parameters = node;
+    return true;
+}
+
 // Linux XP2 RVA 0x2822180
 bool CityBuildOperation::MakeBuilding(std::int32_t index, BuildRequest& request) const {
-    if (!registered) return false;
-    request.parameters = BuildQueueNode{{ProductionKind::building, index}};
-    return true;
+    return SetBuildParameters(*this, request, {{ProductionKind::building, index}});
 }
 
 // Linux XP2 RVA 0x2822230
 bool CityBuildOperation::MakeBuilding(std::int32_t index, std::int32_t plot, BuildRequest& request) const {
-    if (!registered) return false;
-    request.parameters = BuildQueueNode{{ProductionKind::building, index}, 0, plot};
-    return true;
+    return SetBuildParameters(*this, request, {{ProductionKind::building, index}, 0, plot});
 }
 
 // Linux XP2 RVA 0x2822300
 bool CityBuildOperation::MakeUnit(std::int32_t index, BuildRequest& request) const {
-    if (!registered) return false;
-    request.parameters = BuildQueueNode{{ProductionKind::unit, index}};
-    return true;
+    return SetBuildParameters(*this, request, {{ProductionKind::unit, index}});
 }
 
 // Linux XP2 RVA 0x28223d0
 bool CityBuildOperation::MakeUnit(std::int32_t index, std::int32_t formation, BuildRequest& request) const {
-    if (!registered) return false;
-    request.parameters = BuildQueueNode{{ProductionKind::unit, index}, formation};
-    return true;
+    return SetBuildParameters(*this, request, {{ProductionKind::unit, index}, formation});
 }
 
 // Linux XP2 RVA 0x28224a0
 bool CityBuildOperation::MakeDistrict(std::int32_t index, std::int32_t plot, BuildRequest& request) const {
-    if (!registered) return false;
-    request.parameters = BuildQueueNode{{ProductionKind::district, index}, 0, plot};
-    return true;
+    return SetBuildParameters(*this, request, {{ProductionKind::district, index}, 0, plot});
 }
 
 // Linux XP2 RVA 0x2822570
 bool CityBuildOperation::MakeProject(std::int32_t index, BuildRequest& request) const {
-    if (!registered) return false;
-    request.parameters = BuildQueueNode{{ProductionKind::project, index}};
-    return true;
+    return SetBuildParameters(*this, request, {{ProductionKind::project, index}});
 }
 
 // Build subtypes 7–9 pass both switches directly. The request's insertion
@@ -2738,74 +3164,110 @@ static bool QueueEdit(const BuildQueueNode& node) {
     return type >= 7 && type <= 9;
 }
 
-// Partial. The owner supplies project preview eligibility and the
-// reporting sink for the production ban. No typed diagnostic map.
-// Linux XP2 RVA 0x28244f0
-bool CityBuildOperation::CanStart(const CityBuildQueue& queue, const BuildRequest& request, bool preview) const {
-    if (!request.parameters) return false;
-    const auto& node = *request.parameters;
-    const auto index = node.item.index;
-    const auto& effects = queue.effects;
+namespace {
+bool CheckBuild(const CityBuildQueue& queue, const BuildRequest& request, bool preview,
+    ProductionDiagnostics* diagnostics, bool xp2) {
+    const auto* parameters = CityBuildOperation::GetParameters(request);
+    if (!parameters) return false;
+    const auto& node = *parameters;
     switch (node.item.kind) {
     case ProductionKind::unit: {
-        if (!queue.CanTrain(index, node.formation, false, false, preview)) return false;
-        if (preview) return true;
-        const auto& training = *effects.units;
-        if (training.definitions[index].formation_class == 2 || (!training.production_yield_banned &&
-            training.player.GetBannedProductionYield() != PurchaseYield::production)) return true;
-        if (training.report_production_ban) training.report_production_ban();
-        return false;
+        const auto index = node.GetUnitType();
+        const auto formation = xp2 ? node.GetMilitaryFormationType() : 0;
+        if (!queue.CanTrain(index, formation, false, false, preview, false, diagnostics)) return false;
+        if (!xp2 || preview || index == -1) return true;
+        const auto& training = *queue.effects.units;
+        if (!Valid(training.definitions, index) || training.definitions[index].formation_class == 2 ||
+            training.player.GetBannedProductionYield() != PurchaseYield::production) return true;
+        return Reject(diagnostics, "LOC_WORLD_CONGRESS_UNIT_ACCESS_BAN_PRODUCTION");
     }
-    case ProductionKind::building: return queue.CanConstruct(index, node.plot, preview);
-    case ProductionKind::district: return queue.CanZone(index, node.plot, preview);
+    case ProductionKind::building:
+        return queue.CanConstruct(node.GetBuildingType(), node.GetLocation(), preview, {}, false, diagnostics);
+    case ProductionKind::district:
+        return queue.CanZone(node.GetDistrictType(), node.GetLocation(), preview, diagnostics);
     case ProductionKind::project:
-        if (preview) return effects.preview && effects.preview(node);
-        return queue.CanAdvance(index, false);
+        return queue.CanAdvance(node.GetProjectType(), false, preview, diagnostics);
     }
     return QueueEdit(node);
+}
+} // namespace
+
+// Linux XP2 RVA 0x2821b60
+bool CityBuildOperation::CanStartBase(const CityBuildQueue& queue, const BuildRequest& request,
+    bool preview, ProductionDiagnostics* diagnostics) const {
+    return CheckBuild(queue, request, preview, diagnostics, false);
+}
+
+// Linux XP2 RVA 0x28244f0
+bool CityBuildOperation::CanStart(const CityBuildQueue& queue, const BuildRequest& request,
+    bool preview, ProductionDiagnostics* diagnostics) const {
+    return CheckBuild(queue, request, preview, diagnostics, true);
+}
+
+// The two Start bodies revalidate with formation zero and without the
+// XP2 yield ban, even though insertion retains the original formation.
+// Linux XP2 RVA 0x2821a30
+bool CityBuildOperation::StartBase(CityBuildQueue& queue, const BuildRequest& request) const {
+    return CheckBuild(queue, request, false, nullptr, false) &&
+        queue.AddOrder(*request.parameters, request.mode, request.index, request.source);
 }
 
 // Linux XP2 RVA 0x28243c0
 bool CityBuildOperation::Start(CityBuildQueue& queue, const BuildRequest& request) const {
-    if (!request.parameters) return false;
-    const auto& node = *request.parameters;
-    const auto index = node.item.index;
-    switch (node.item.kind) {
-    case ProductionKind::unit:
-        if (!queue.CanTrain(index, 0, false)) return false;
-        break;
-    case ProductionKind::building:
-        if (!queue.CanConstruct(index, node.plot)) return false;
-        break;
-    case ProductionKind::district:
-        if (!queue.CanZone(index, node.plot)) return false;
-        break;
-    case ProductionKind::project:
-        if (!queue.CanAdvance(index, false)) return false;
-        break;
-    default:
-        if (!QueueEdit(node)) return false;
-    }
-    return queue.AddOrder(node, request.mode, request.index, request.source);
+    return CheckBuild(queue, request, false, nullptr, false) &&
+        queue.AddOrder(*request.parameters, request.mode, request.index, request.source);
 }
 
-// Partial. Dispatch is restricted to the resolved XP2 Build handler.
 // Linux XP2 RVA 0x2822f60
-bool CityOperationManager::CanStart(const CityBuildQueue& queue, const BuildRequest& request, bool preview) const {
+bool CityOperationManager::CanStart(const CityBuildQueue& queue, const BuildRequest& request,
+    bool preview, ProductionDiagnostics* diagnostics) const {
     const auto& player = turns.players.at(owner);
     if (!preview) {
         if (player.IsTurnActive() && !turns.IsAllowStrategicCommands(owner)) return false;
         if (player.human && paused) return false;
     }
-    return build.registered && build.CanStart(queue, request, preview);
+    const auto* handler = GetHandler(request.operation);
+    if (!handler || handler->GetHash() != CityBuildOperation::hash) return false;
+    return handler->xp2 ? build.CanStart(queue, request, preview, diagnostics)
+                        : build.CanStartBase(queue, request, preview, diagnostics);
 }
 
-// Partial. The separate mode argument is unused in XP2. Start reads the
-// three insert fields from the request. Only Build dispatch is bound.
+// The separate mode argument is unused. Look the handler up again after
+// validation as a bound query can change the registry.
 // Linux XP2 RVA 0x2822f10
-bool CityOperationManager::Add(CityBuildQueue& queue, const BuildRequest& request, BuildInsertMode) const {
-    if (!CanStart(queue, request) || !build.registered) return false;
-    return build.Start(queue, request);
+bool CityOperationManager::Add(CityBuildQueue& queue, const BuildRequest& request, BuildInsertMode) {
+    if (!CanStart(queue, request)) return false;
+    const auto* handler = GetHandler(request.operation);
+    if (!handler || handler->GetHash() != CityBuildOperation::hash) return false;
+    return handler->xp2 ? build.Start(queue, request) : build.StartBase(queue, request);
+}
+
+// Linux XP2 RVA 0x285d8a0
+bool CityBuildQueue::CanProduce(const CityOperationManager& manager, std::uint32_t hash, bool preview,
+    std::int32_t plot, ProductionDiagnostics* diagnostics) const {
+    if (effects.delayed_death) return false;
+    BuildRequest request;
+    for (auto kind : {ProductionKind::building, ProductionKind::unit, ProductionKind::district, ProductionKind::project}) {
+        const auto index = FindProduction(*this, kind, hash);
+        if (index == -1) continue;
+        switch (kind) {
+        case ProductionKind::building: manager.build.MakeBuilding(index, plot, request); break;
+        case ProductionKind::unit: manager.build.MakeUnit(index, request); break;
+        case ProductionKind::district: manager.build.MakeDistrict(index, plot, request); break;
+        case ProductionKind::project: manager.build.MakeProject(index, request); break;
+        }
+        return manager.CanStart(*this, request, preview, diagnostics);
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x285dae0
+bool CityBuildQueue::CanProduce(const CityOperationManager& manager, const BuildRequest& request,
+    bool preview, ProductionDiagnostics* diagnostics) const {
+    if (effects.delayed_death || !request.parameters) return false;
+    const auto item = request.parameters->item;
+    if (FindProduction(*this, item.kind, item.index) == -1) return false;
+    return manager.CanStart(*this, request, preview, diagnostics);
 }
 
 // Linux XP2 RVA 0x28525e0

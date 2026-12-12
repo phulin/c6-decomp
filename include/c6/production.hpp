@@ -10,10 +10,12 @@
 #include <cstdint>
 #include <functional>
 #include <map>
+#include <memory>
 #include <optional>
 #include <span>
 #include <string>
 #include <utility>
+#include <variant>
 #include <vector>
 
 namespace c6 {
@@ -34,6 +36,9 @@ struct BuildQueueNode {
     ProductionItem item;
     std::int32_t formation = 0;
     std::int32_t plot = -1; // Resolved order location, separate from the zoning plot.
+    [[nodiscard]] std::int32_t GetUnitType() const noexcept;
+    [[nodiscard]] std::int32_t GetMilitaryFormationType() const noexcept;
+    [[nodiscard]] std::int32_t GetLocation() const noexcept;
     bool operator==(const BuildQueueNode&) const = default;
     [[nodiscard]] std::int32_t GetDistrictType() const noexcept;
     [[nodiscard]] std::int32_t GetProjectType() const noexcept;
@@ -45,10 +50,35 @@ enum class BuildInsertMode : std::int32_t {
     remove_back = 6, remove_at = 7, swap = 9, move = 10, replace_at = 11
 };
 
-// Decoded Build operation only. A missing parameter block is distinct from
-// a valid block with a missing definition. Indices are signed on the wire.
+// Integer members of the decoded operation map. Signed parameters use the
+// same low 32 bits. Failure vectors retain localization keys and arguments
+// (definition indices for names) without invoking presentation services.
+using BuildFields = std::map<std::uint32_t, std::uint32_t>;
+
+struct ProductionDiagnostic {
+    std::string key;
+    std::vector<std::int32_t> arguments{};
+    bool operator==(const ProductionDiagnostic&) const = default;
+};
+
+struct ProductionDiagnostics {
+    static constexpr std::uint32_t failure = 0x87150719;
+    static constexpr std::uint32_t corps = 0x3652555a, army = 0x5b6ee26b;
+    using Messages = std::vector<ProductionDiagnostic>;
+    std::map<std::uint32_t, std::variant<Messages, bool>> values{};
+    void AddString(std::uint32_t key, ProductionDiagnostic);
+};
+
+struct BuildParameters : BuildQueueNode {
+    std::uint32_t modifiers = 0;
+    // Linux XP2 RVA 0x28229b0
+    BuildParameters() : BuildQueueNode{{static_cast<ProductionKind>(-1), -1}, -1} {}
+};
+
 struct BuildRequest {
-    std::optional<BuildQueueNode> parameters{};
+    std::int32_t operation = -1;
+    std::shared_ptr<BuildParameters> parameters{};
+    std::uint32_t flags = 0;
     BuildInsertMode mode = BuildInsertMode::back;
     std::int32_t index = -1, source = -1;
     // Linux XP2 RVA 0x1fe4a50
@@ -56,20 +86,44 @@ struct BuildRequest {
 };
 
 struct CityBuildQueue;
+struct CityOperationManager;
 struct PillageEffects;
 class Processor;
 
+struct CityOperationHandler {
+    std::uint32_t hash;
+    bool xp2 = false;
+    std::int32_t type = -1;
+
+    void Register(std::int32_t);
+    [[nodiscard]] std::int32_t GetType() const;
+    [[nodiscard]] std::uint32_t GetHash() const;
+    bool MakeRequest(const CityOperationManager&, const BuildFields&, BuildRequest&) const;
+};
+
+// A standalone binding represents the standard initialized XP2 registry.
 struct CityBuildOperation {
-    // Lookup of the Build handler (0x2c0f4a46) in the initialized manager.
-    bool registered = true;
+    static constexpr std::uint32_t hash = 0x2c0f4a46;
+    const CityOperationManager* manager = nullptr;
+    [[nodiscard]] std::int32_t GetOperationType() const;
+    static void RegisterBase(CityOperationManager&);
+    [[nodiscard]] static std::shared_ptr<BuildParameters> MakeParameters();
+    [[nodiscard]] static const BuildParameters* GetParameters(const BuildRequest&);
+    [[nodiscard]] static BuildParameters* EditParameters(BuildRequest&);
+    static void RegisterXP2(CityOperationManager&);
     bool MakeBuilding(std::int32_t index, BuildRequest&) const;
     bool MakeBuilding(std::int32_t index, std::int32_t plot, BuildRequest&) const;
     bool MakeUnit(std::int32_t index, BuildRequest&) const;
     bool MakeUnit(std::int32_t index, std::int32_t formation, BuildRequest&) const;
     bool MakeDistrict(std::int32_t index, std::int32_t plot, BuildRequest&) const;
     bool MakeProject(std::int32_t index, BuildRequest&) const;
-    [[nodiscard]] bool CanStart(const CityBuildQueue&, const BuildRequest&, bool preview = false) const;
+    bool MakeRequest(const CityBuildQueue&, const Map&, const BuildFields&, BuildRequest&) const;
+    [[nodiscard]] bool CanStart(const CityBuildQueue&, const BuildRequest&, bool preview = false,
+        ProductionDiagnostics* = nullptr) const;
+    [[nodiscard]] bool CanStartBase(const CityBuildQueue&, const BuildRequest&, bool preview = false,
+        ProductionDiagnostics* = nullptr) const;
     bool Start(CityBuildQueue&, const BuildRequest&) const;
+    bool StartBase(CityBuildQueue&, const BuildRequest&) const;
 };
 
 // Bound to one city's owner. The return from Add and Start exposes the
@@ -78,9 +132,32 @@ struct CityOperationManager {
     const Processor& turns;
     std::int32_t owner;
     bool paused = false;
-    CityBuildOperation build{};
-    [[nodiscard]] bool CanStart(const CityBuildQueue&, const BuildRequest&, bool preview = false) const;
-    bool Add(CityBuildQueue&, const BuildRequest&, BuildInsertMode mode) const;
+    const CityBuildOperation build{this};
+
+    CityOperationManager(const Processor&, std::int32_t owner, bool paused = false);
+    CityOperationManager(const CityOperationManager&) = delete;
+    void Initialize();
+    void Uninitialize();
+    void Register(CityOperationHandler);
+    void RegisterParameters();
+    [[nodiscard]] std::optional<std::uint32_t> FindVariant(const BuildFields&, std::uint32_t key) const;
+    [[nodiscard]] CityOperationHandler* GetHandler(std::int32_t);
+    [[nodiscard]] const CityOperationHandler* GetHandler(std::int32_t) const;
+    [[nodiscard]] CityOperationHandler* GetHandlerFromHash(std::uint32_t);
+    [[nodiscard]] const CityOperationHandler* GetHandlerFromHash(std::uint32_t) const;
+    [[nodiscard]] std::int32_t GetHandlerIDFromHash(std::uint32_t) const;
+    [[nodiscard]] std::uint32_t GetHash(std::int32_t) const;
+    bool MakeRequest(std::uint32_t hash, const CityBuildQueue&, const Map&, const BuildFields&, BuildRequest&) const;
+    bool MakeParameters(BuildRequest&) const;
+    bool MakeParameters(std::int32_t, BuildRequest*) const;
+    [[nodiscard]] bool CanStart(const CityBuildQueue&, const BuildRequest&, bool preview = false,
+        ProductionDiagnostics* = nullptr) const;
+    bool Add(CityBuildQueue&, const BuildRequest&, BuildInsertMode mode);
+
+private:
+    std::vector<CityOperationHandler> handlers_;
+    std::map<std::uint32_t, std::int32_t> types_;
+    std::map<std::uint32_t, std::vector<std::uint32_t>> aliases_;
 };
 
 // Resolved for one item at the time of the query or update. Use identity
@@ -197,6 +274,7 @@ struct TrainingDefinition {
     std::int32_t ranged = 0, bombard = 0, build_charges = 0, prerequisite_district = -1;
     bool enabled_by_religion = false, requires_inquisition = false, spy = false, trader = false;
     std::int32_t religious_strength = 0, hero_class = -1;
+    std::uint32_t hash = 0;
 };
 
 struct PlayerUnitProduction {
@@ -284,9 +362,6 @@ struct UnitTraining {
     std::span<const std::int32_t> population_unit_created{};
     const PopulationEffects* population_effects = nullptr;
     std::function<void(UnitProductionEvent, std::int32_t unit, std::int32_t formation)> report{};
-
-    bool production_yield_banned = false;
-    std::function<void()> report_production_ban{};
 
     // A live binding replaces create_unit and also handles purchase occupancy and movement.
     CityTraining* creation = nullptr;
@@ -513,7 +588,7 @@ struct PlayerDistrictProduction {
     [[nodiscard]] std::int32_t GetDistrictIndex(std::int32_t type) const;
     [[nodiscard]] bool HaveTechToZone(std::int32_t index, std::int32_t* missing = nullptr) const;
     [[nodiscard]] bool HaveCivicToZone(std::int32_t index, std::int32_t* missing = nullptr) const;
-    [[nodiscard]] bool HaveTechAndCivicToZone(std::int32_t index) const;
+    [[nodiscard]] bool HaveTechAndCivicToZone(std::int32_t index, ProductionDiagnostics* = nullptr) const;
 
     [[nodiscard]] std::int32_t GetCost(std::int32_t index) const;
     std::int32_t RecomputeCost(std::int32_t index);
@@ -632,6 +707,8 @@ struct ProjectDefinition {
     std::int32_t technology = -1, civic = -1, required_building = -1;
     std::int32_t prerequisite_district = -1;
     std::span<const std::int32_t> replacements{};
+    // A present Project_MODE row with unresolved resource uses -1.
+    std::optional<std::int32_t> product_resource{};
     // Base project row, distinct from the XP2 required_building above.
     std::int32_t prerequisite_resource = -1, prerequisite_building = -1;
 };
@@ -673,7 +750,12 @@ struct ProjectProduction {
     std::function<bool(std::int32_t)> allowed{}, has_tech{}, has_civic{};
     std::function<bool(std::int32_t district)> can_ever_zone{};
     std::function<bool(std::int32_t resource)> can_access_resource{};
-    // Hero rules and product mode requirements.
+    // Bind the hero query for hero projects, and product queries for Project_MODE.
+    std::function<bool(std::int32_t, bool preview, ProductionDiagnostics*)> hero_requirements{};
+    std::function<bool()> products_allowed{}, product_slot{};
+    std::function<bool(std::int32_t resource)> can_create_product{};
+    std::function<bool(std::int32_t resource, bool final_check, ProductionDiagnostics*)> corporation{};
+    // Additional host restrictions.
     std::function<bool(std::int32_t)> requirements{};
     std::int32_t move_capital_project = -1;
     bool capital = false, original_owner = true, owns_original_capital = true;
@@ -728,8 +810,6 @@ struct QueueEffects {
     ProjectProduction* projects = nullptr;
     const BuildingProduction* buildings = nullptr;
     std::function<void(std::int32_t index)> report_inserted{}; // 0xd3a03c77 with index
-    // Preview-only eligibility for project definitions.
-    std::function<bool(const BuildQueueNode&)> preview{};
     std::function<ProductionRules(const BuildQueueNode&)> rules_for{};
     const PillageEffects* pillage = nullptr;
 };
@@ -770,7 +850,8 @@ struct CityBuildQueue {
     void RemoveDistrictProgress(const DistrictWork* district);
     [[nodiscard]] std::int32_t PillageRepairPercent() const;
     std::int32_t OnDistrictPillagedStateChanged(const DistrictWork* district);
-    [[nodiscard]] bool CanZone(std::int32_t index, std::int32_t plot, bool preview = false) const;
+    [[nodiscard]] bool CanZone(std::int32_t index, std::int32_t plot, bool preview = false,
+        ProductionDiagnostics* = nullptr) const;
     [[nodiscard]] bool CanZoneFront(std::int32_t index, std::int32_t plot) const;
     bool OnNewFrontDistrict();
     void RepairDistrict(DistrictWork& district);
@@ -783,7 +864,8 @@ struct CityBuildQueue {
 
     [[nodiscard]] std::int32_t GetProjectProductionCost(std::int32_t index) const;
     [[nodiscard]] std::int32_t GetProjectProductionMultiplier(std::int32_t index) const;
-    [[nodiscard]] bool CanAdvance(std::int32_t index, bool queued = true) const;
+    [[nodiscard]] bool CanAdvance(std::int32_t index, bool queued = true, bool preview = false,
+        ProductionDiagnostics* = nullptr) const;
     bool OnNewFrontProject();
     bool PostCreateProject(std::int32_t index);
     void UpdateProjectProgress(const BuildQueueNode& node, const ProductionRules& rules,
@@ -803,9 +885,14 @@ struct CityBuildQueue {
     [[nodiscard]] std::int32_t GetCorpsArmiesProductionDiscount(std::int32_t index) const;
     [[nodiscard]] bool IsValidDomainForUnit(std::int32_t index) const;
     [[nodiscard]] bool CanTrain(std::int32_t index, std::int32_t formation, bool queued,
-        bool skip_stock_check = false, bool preview = false, bool ignore_prerequisites = false) const;
+        bool skip_stock_check = false, bool preview = false, bool ignore_prerequisites = false,
+        ProductionDiagnostics* = nullptr) const;
     bool OnNewFrontUnit();
     void RemoveReservedResources(const BuildQueueNode* node);
+    [[nodiscard]] bool CanProduce(const CityOperationManager&, std::uint32_t hash, bool preview, std::int32_t plot,
+        ProductionDiagnostics* = nullptr) const;
+    [[nodiscard]] bool CanProduce(const CityOperationManager&, const BuildRequest&, bool preview,
+        ProductionDiagnostics* = nullptr) const;
     bool AddOrder(const BuildRequest&);
     // Local convenience wrapper for insertion mode 2.
     bool AddFrontOrder(BuildQueueNode node) { return AddOrder(node, BuildInsertMode::front); }
@@ -825,7 +912,7 @@ struct CityBuildQueue {
     [[nodiscard]] bool CanConstruct(std::int32_t index, ConstructionResults&, bool queued = false,
         ConstructionOptions options = {}) const;
     [[nodiscard]] bool CanConstruct(std::int32_t index, std::int32_t plot, bool preview = false,
-        ConstructionOptions options = {}, bool queued = false) const;
+        ConstructionOptions options = {}, bool queued = false, ProductionDiagnostics* = nullptr) const;
     bool OnNewFrontBuilding();
     bool CreateBuilding(std::int32_t index, std::int32_t plot, std::int32_t percent,
         bool replace, bool salvage);

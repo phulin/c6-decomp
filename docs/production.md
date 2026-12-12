@@ -64,37 +64,83 @@ archived Linux fixtures below. No original engine process ran for this work.
 
 Bind `CityOperationManager` to the city's owner and the current `Processor`.
 Use the queue owned by `found_city::Record`, also referenced by
-`CityTurnState`. The caller supplies a live pause flag, a resolved Build
-handler and initialized catalogs. The six MakeRequest paths use handler hash
-`0x2c0f4a46`. They replace the decoded parameters and subtype while preserving
-the insert fields. A fresh request appends with both indices set to −1.
-Plot indices stand for resolved coordinates.
+`CityTurnState`. Supply the pause flag and the four initialized catalogs.
+A standalone `CityBuildOperation` assumes the stock runtime type zero for
+the six direct constructors. Use `manager.build` for live lookup.
 
-1. Manager CanStart at `0x2822f60` blocks an active owner when the phase
+### Registration and decoding
+
+The manager vtable at `0x3aba740` identifies the indirect calls.
+`Initialize` at `0x2822cd0` first runs `Uninitialize`, reserves one slot,
+registers aliases and calls the empty `RegisterOperations`. The stock
+component sequence at `0x2d77dae` and `0x2d77db3` registers base Build
+then XP2 Build. Both use hash `0x2c0f4a46`. Registration at `0x2823110`
+replaces a matching handler in place, so the XP2 handler keeps ID zero.
+An unknown hash resolves to −1. The reverse lookup at `0x2822e90` tries
+an unsigned index before accepting the input itself as a registered hash.
+The local manager constructor runs initialization and both registrations.
+The manager owns its handlers by value and keeps the aliases local. Only
+the two stock Build handlers have gameplay dispatch.
+
+`MakeRequest` at `0x2823020` writes the resolved runtime ID even on failure.
+Build's map overload at `0x2821cb0` then reads the base flags, replaces the
+shared parameter block and reads modifiers and insertion mode. Request
+copies share that block until replacement. The queue holds a decoded value.
+Missing required indices leave earlier writes intact. Modes 5–7 select
+subtype 7, swap selects 8 and move selects 9. Mode 8 still needs a target.
+The six direct constructors preserve the insertion fields. A fresh request
+appends with both indices set to −1.
+
+`BuildFields` accepts 32-bit integer values keyed by parameter hash.
+`FindVariant` at `0x2d57b70` prefers a direct field, then checks aliases in
+registration order. Build chooses the first present target key in building,
+unit, district, project and generic order. An invalid explicit target fails
+immediately. Generic lookup tries buildings and units only. A failed unit
+lookup jumps to failure at `0x2821f9e`. Supply both coordinates for a plot.
+Missing or unresolvable coordinates produce plot −1 locally. Only the active
+category is stored. This excludes binary stream decoding, noninteger input
+conversions and independent writes to inactive native parameter fields.
+
+### Admission and dispatch
+
+1. Both `CanProduce` paths reject delayed death before validation. At
+   `0x285d8a0` lookup stops at the first matching building, unit, district
+   or project, even if admission fails. Each collection tries a direct index
+   before a hash. The building and district constructors receive the plot.
+   At `0x285dae0` only a definition in the request's own category qualifies.
+   The switch at `0x2f20138` excludes queue edits. Both paths forward the
+   preview flag and diagnostic map to the manager.
+2. Manager CanStart at `0x2822f60` blocks an active owner when the phase
    disallows strategic commands. Inactive owners skip this check. Pause
    blocks human owners. Preview bypasses both restrictions. Manager Add
-   at `0x2822f10` always checks in execution mode and dispatches Start on
-   success. Its separate insertion argument is unused.
-2. XP2 Build CanStart at `0x28244f0` and Start at `0x28243c0` both require
+   at `0x2822f10` always checks in execution mode without diagnostics, then
+   looks the handler up again before Start. Its separate insertion argument
+   is unused. Invalid runtime IDs and missing parameters fail safely here.
+3. XP2 Build CanStart at `0x28244f0` and Start at `0x28243c0` both require
    parameters. The jump tables at `0x2f19168` and `0x2f19140` dispatch
    subtypes 0–3 to training, construction, zoning and projects. Subtypes
-   7–9 pass both checks directly for edits. Others fail. For units the
-   first check uses the requested formation, then checks a production
-   yield ban outside preview except for formation class 2. Start checks
-   formation zero. The queue keeps the original formation. This can mean
-   three different checks including activation of the new front.
-3. Start sends the request mode, destination and source to the queue.
+   7–9 pass both checks directly for edits. Others fail. XP2 CanStart
+   checks the requested formation, then the player's production yield ban
+   outside preview except for formation class 2. Base CanStart and both
+   Start handlers check formation zero and omit the ban. The queue keeps
+   the original formation for its own front check.
+4. Start sends the request mode, destination and source to the queue.
    The simulator exposes the resulting insertion status through Start
    and Manager Add for tests. Native early returns do not establish a
-   general boolean contract for those two entries. A false result after
+   general boolean contract for those entries. A false result after
    insertion may still leave changes to the queue or reservations.
 
-The operation manager models Build. The separate
-[city command manager](purchase.md) handles purchases. There is no wire
-decoder, operation registry, typed diagnostic map or presentation output.
-Project
-preview queries, production bans, and remaining player and map checks are
-supplied. Missing project preview bindings return false.
+`ProductionDiagnostics` keeps the failure vector under `0x87150719`.
+`AddString` at `0x2d4c7f0` appends and leaves a nonvector field alone.
+The model stores localization keys and integer arguments, including
+definition indices for names. It omits rendering and resource icons.
+CanTrain writes true under `0x3652555a` and `0x5b6ee26b` for available
+corps and armies before the final formation test. An XP2 ban appends
+its failure after those writes. District research checks append both
+missing prerequisites in technology then civic order. Some training
+site messages, placement warnings, candidate plots and wall cooldown
+messages remain outside this component. The separate
+[city command manager](purchase.md) handles purchases.
 
 ### Insertion and removal
 
@@ -181,8 +227,9 @@ full city ID and accepts flooded tiles until submergence.
 
 Ordinary placement still uses resolved district plots. [Wonder placement](wonders.md)
 supplies the map, city and game bindings when present. Bind defense damage,
-climate, fallout and enemy occupation where applicable. The public query omits
-the typed diagnostic map. The new eligibility cases use synthetic state and
+climate, fallout and enemy occupation where applicable. The public query
+reports district, prerequisite building and stock failures through the
+diagnostic map. The eligibility cases use synthetic state and
 the pinned Linux disassembly. They draw no RNG directly. Callback effects and
 RNG lie outside the comparison.
 
@@ -201,7 +248,10 @@ RNG lie outside the comparison.
   selection and completion. The builder supplies the district instance.
   The captured fixtures call the queue's request overload directly. Manager
   admission, edit modes, resource changes and rejected operations have
-  synthetic tests only.
+  synthetic tests only. The extra CanProduce and typed request checks use
+  the same archived inputs. These captures have no manager-level output
+  to compare. The new paths draw no RNG directly. Callback RNG remains
+  outside this comparison.
 
 ## Required production
 
@@ -345,8 +395,7 @@ in `c6-re/artifacts/linux-settler-production/native-1/action/setup-turn0/settler
 `CheckRecordedProduction` checks that result at population two and three
 positive `builder-legality` observations at population one for the Builder,
 Scout and Warrior in the city batches listed below. These checks use a
-simplified catalog. No engine process ran. The typed diagnostics
-and their formation flags remain omitted. Supply the hero and religion
+simplified catalog. No engine process ran. Supply the hero and religion
 enablement queries, occupation, player flags, definition references,
 unlock values, and any additional execution restrictions. The unbound
 city has no existing roster or Great Works and uses a supplied sea mask.
@@ -494,13 +543,18 @@ the previous front's remaining cost.
 
 ### Projects
 
-* `CanAdvance` at `0x2853600` implements new and queued non-preview paths
+* `CanAdvance` at `0x2853600` handles preview, admission and queued work
   in part. It checks bans, effect unlocks, counts in other cities, player
   statistics, prerequisites, district replacements, consumed and required
   buildings, capital eligibility, damage cooldown, pillaging and fallout.
-  Supply the resolved required building and prerequisite rows. Hero and
-  product mode decisions, previews and diagnostics remain external. The
-  queued flag at `0x2854097` bypasses resource access, speed-adjusted
+  Bind the player's building replacement table for both building checks.
+  A −1 replacement skips the check. Preview returns after the repair
+  cooldown and initial product checks, before pillaging and fallout.
+  Supply hero eligibility and the product queries. A product project
+  checks mode permission and its corporation before preview returns.
+  Execution checks product capacity, building slots and the corporation
+  again with diagnostics, even on an existing order. The queued flag at
+  `0x2854097` bypasses resource access, speed-adjusted
   unreserved stock checks and the base project's prerequisite building
   and pillage check. The XP2 required building is separate.
 * `OnNewFrontProject` at `0x285b3a0` reserves each speed-adjusted resource

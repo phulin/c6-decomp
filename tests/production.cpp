@@ -1154,6 +1154,10 @@ void CheckRecordedGranary() {
     c6::CityBuildOperation build;
     c6::BuildRequest request;
     build.MakeBuilding(3, request);
+    c6::Processor turns;
+    c6::CityOperationManager manager{turns, city.key.owner};
+    Check(queue.CanProduce(manager, granary.type_hash, false, 502) &&
+          !queue.CanProduce(manager, request, true), "Granary public admission through the operation manager");
     Check(build.CanStart(queue, request) && !build.Start(queue, request) && !queue.Front() &&
           queue.GetConstructionPlot(3) == -1, "synthetic pre-Pottery front rejection");
     pottery = true;
@@ -1414,6 +1418,12 @@ void CheckRecordedCampus() {
     const auto plot = f.map.GetPlotIndex(19, 11);
     c6::BuildRequest request;
     c6::CityBuildOperation build;
+    c6::Processor turns;
+    c6::CityOperationManager manager{turns, 0};
+    Check(q.CanProduce(manager, f.types[2].hash, false, plot) &&
+          manager.MakeRequest(build.hash, q, f.map, {{0x5fae19ef, f.types[2].hash}, {0x53777b05, 19},
+              {0x4a6c4a44, 11}}, request) && q.CanProduce(manager, request, false),
+          "Campus hash and typed operation both reach the placement check");
     Check(q.CanZone(2, plot) && build.MakeDistrict(2, plot, request) && q.AddOrder(request) &&
           q.GetZoningPlot(2) == 503 && !f.state.complete &&
           q.GetCurrentBuildProgressRequired({}) == 63 && f.instance.cost == 63, "selected Campus fields");
@@ -1825,6 +1835,300 @@ void CheckRecordedProduction() {
           "Settler completion fields and population");
 }
 
+void CheckOperationRegistry() {
+    constexpr auto hash = c6::CityBuildOperation::hash;
+    c6::Processor turns;
+    c6::CityOperationManager manager{turns, 0};
+    const auto& view = manager;
+    Check(manager.build.GetOperationType() == 0 && manager.GetHandler(0)->xp2 &&
+          !manager.GetHandler(1), "stock registration replaces base at zero");
+    manager.Uninitialize();
+    Check(!manager.GetHandlerFromHash(hash) && !view.GetHandlerFromHash(hash) &&
+          view.GetHandlerIDFromHash(hash) == -1 && manager.build.GetOperationType() == -1 &&
+          view.GetHash(0) == UINT32_MAX, "uninitialization clears vector and hash map");
+    c6::CityOperationHandler other{0x90000000};
+    other.Register(55);
+    Check(other.GetHash() == 0x90000000 && other.GetType() == 55, "handler type stored separately from hash");
+    manager.Register(other);
+    c6::CityBuildOperation::RegisterBase(manager);
+    Check(manager.GetHandler(0)->GetType() == 0 && manager.GetHandlerFromHash(hash) == view.GetHandler(1) &&
+          !view.GetHandler(1)->xp2 && !view.GetHandler(-1) && view.GetHandlerIDFromHash(hash) == 1 &&
+          view.GetHash(1) == hash && view.GetHash(hash) == hash &&
+          view.GetHash(static_cast<int>(0x90000000)) == 0x90000000 && view.GetHash(12) == UINT32_MAX,
+          "index lookup precedes fallback to registered hash");
+    TrainingFixture f;
+    f.definitions[0].domain = 2;
+    f.player.banned = c6::PurchaseYield::production;
+    c6::BuildRequest request;
+    Check(manager.build.MakeUnit(0, 2, request) && request.operation == 1 &&
+          manager.build.CanStartBase(f.queue, request) && manager.CanStart(f.queue, request) &&
+          !manager.build.CanStart(f.queue, request), "base check ignores formation and production ban");
+    manager.build.MakeUnit(0, request);
+    Check(manager.build.StartBase(f.queue, request) && f.queue.GetSize() == 1 &&
+          manager.Add(f.queue, request, request.mode) && f.queue.GetSize() == 2, "base insertion dispatch");
+    c6::CityBuildOperation::RegisterXP2(manager);
+    Check(view.GetHandlerFromHash(hash)->xp2 && manager.build.GetOperationType() == 1 &&
+          !manager.GetHandler(2) && !manager.Add(f.queue, request, request.mode) && f.queue.GetSize() == 2,
+          "old request resolves through replacement");
+    request.operation = 0;
+    Check(!manager.CanStart(f.queue, request), "unsupported handler cannot build");
+    request.operation = 17;
+    Check(!manager.CanStart(f.queue, request) && !manager.MakeParameters(request), "absent runtime handler");
+    manager.Initialize();
+    Check(!manager.GetHandler(0) && !manager.GetHandlerFromHash(hash), "component initialization precedes registration");
+    c6::CityBuildOperation::RegisterXP2(manager);
+    manager.build.MakeUnit(0, request);
+    f.player.banned = c6::PurchaseYield::none;
+    f.training.requirements = [&](int, int, bool) { manager.Uninitialize(); return true; };
+    Check(!manager.Add(f.queue, request, request.mode) && f.queue.GetSize() == 2,
+          "handler lookup repeated after validation");
+}
+
+void CheckOperationFields() {
+    using Mode = c6::BuildInsertMode;
+    constexpr auto hash = c6::CityBuildOperation::hash;
+    c6::Processor turns;
+    c6::CityOperationManager manager{turns, 0};
+    TrainingFixture units;
+    ProjectFixture projects;
+    DistrictFixture districts;
+    auto& q = units.queue;
+    q.effects.districts = &districts.work;
+    q.effects.projects = &projects.work;
+    units.definitions[1].hash = 0x90012345;
+    c6::BuildingDefinition def{.rules = {5, 120}};
+    c6::BuildingProduction buildings{{&def, 1}};
+    q.effects.buildings = &buildings;
+    const auto& map = districts.map;
+    c6::BuildRequest request;
+    Check(request.operation == -1 && !request.flags && !manager.MakeParameters(request) &&
+          !manager.MakeParameters(0, nullptr), "empty operation");
+    c6::BuildParameters empty;
+    Check(empty.item.index == -1 && empty.GetMilitaryFormationType() == -1 && !empty.modifiers &&
+          empty.GetLocation() == -1, "fresh shared parameter values");
+    Check(!manager.build.GetParameters(request) && !manager.build.EditParameters(request) &&
+          manager.build.MakeParameters()->GetMilitaryFormationType() == -1, "no parameters until created");
+    Check(manager.MakeParameters(0, &request) && request.operation == 0 &&
+          request.parameters->item.index == -1 && static_cast<int>(request.parameters->item.kind) == -1,
+          "type overload creates default parameters");
+    manager.build.MakeBuilding(0, 503, request);
+    auto copy = request;
+    manager.build.EditParameters(copy)->modifiers = 8;
+    Check(manager.build.GetParameters(request)->modifiers == 8 &&
+          request.parameters->GetUnitType() == -1 && request.parameters->GetLocation() == 503,
+          "request copies share the parameter block");
+    Check(manager.MakeParameters(request) && copy.parameters->GetLocation() == 503 &&
+          copy.parameters->modifiers == 8 && request.parameters->item.kind == ProductionKind::building &&
+          request.parameters->plot == -1 && !request.parameters->modifiers, "reset parameters preserves subtype");
+    manager.RegisterParameters();
+    const c6::BuildFields coords{{0x7323e97c, 10}, {0xea9d0af0, 19}, {0x3f4af922, 11}};
+    Check(manager.FindVariant(coords, 0x53777b05) == 19 && !manager.FindVariant(coords, 0x8ec26d13) &&
+          manager.FindVariant({{0x53777b05, 0}, {0xea9d0af0, 5}}, 0x53777b05) == 0,
+          "direct field wins even when zero, then aliases in registration order");
+    Check(manager.GetHandler(0)->MakeRequest(manager, {{0x353b9141, 0x80000000}}, request) &&
+          request.flags == 0x80000000, "base request flag bits");
+    auto fields = coords;
+    fields[0x7293d51a] = 0x90012345;
+    fields[0x7ec3eadf] = 2;
+    fields[0x97b20a17] = 12;
+    Check(manager.build.MakeRequest(q, map, fields, request) &&
+          *request.parameters == c6::BuildQueueNode{{ProductionKind::unit, 1}, 2, 503} &&
+          request.parameters->GetMilitaryFormationType() == 2 && request.parameters->GetUnitType() == 1 &&
+          request.flags == 0x80000000 && request.parameters->modifiers == 12, "unit by hash with formation and coordinates");
+    fields[0xb5361112] = 120;
+    Check(manager.MakeRequest(hash, q, map, fields, request) &&
+          *request.parameters == c6::BuildQueueNode{building, 0, 503}, "building key wins over unit");
+    const auto before = request.parameters;
+    Check(!manager.MakeRequest(42, q, map, {}, request) && request.operation == -1 &&
+          request.parameters == before, "unknown operation only overwrites type");
+    const auto make = [&](c6::BuildFields values) { return manager.MakeRequest(hash, q, map, values, request); };
+    Check(make({{0x5fae19ef, 123}, {0x53777b05, 4}}) && *request.parameters == c6::BuildQueueNode{district} &&
+          !request.parameters->modifiers, "district by hash, missing y leaves location unset");
+    Check(make({{0xa803a54b, 125}}) && *request.parameters == c6::BuildQueueNode{project} &&
+          make({{0xf89ea4e0, 120}}) && request.parameters->item == building &&
+          make({{0x053af4ae, 0x90012345}}) && request.parameters->item.index == 1 &&
+          !request.parameters->formation && !make({{0x053af4ae, 123}}) && !make({{0x053af4ae, 125}}),
+          "generic parameter tries only building then unit");
+    Check(!make({{0xb5361112, 123}, {0x8ec26d13, 1}}) && request.parameters->item.index == -1 &&
+          !make({}) && !make({{0xac2fdc09, 7}, {0xa803a54b, 0}}), "bad explicit key, absent target, bad mode");
+    const std::uint32_t mode_hashes[]{0, 0x97fea5c6, 0x39d9fbb1, 0x1609071a, 0xd3a03c77, 0xa7792282,
+        0x53d9d24d, 0x2b00ae42, 0x6f471c0c, 0xb9dd137c, 0xf65158f0, 0xad93938e};
+    for (int mode = 1; mode <= 11; ++mode) {
+        request = {};
+        Check(make({{0x4d2ec9a8, mode_hashes[mode]}, {0x2ebeeed3, UINT32_MAX - 1}, {0xa03d9c9a, 4},
+                    {0xd6587e0d, 3}, {0xa803a54b, 125}}) && static_cast<int>(request.mode) == mode &&
+              static_cast<int>(request.parameters->item.kind) ==
+                  (mode >= 5 && mode <= 7 ? 7 : mode == 9 || mode == 10 ? mode - 1 : 3) &&
+              request.index == (mode == 4 || mode == 7 ? -2 : mode >= 9 ? 4 : -1) &&
+              request.source == (mode == 9 || mode == 10 ? 3 : -1), "insert hashes and signed indices");
+    }
+    request = {};
+    Check(!make({{0xac2fdc09, 0xd3a03c77}}) && request.mode == Mode::insert_at &&
+          !make({{0xac2fdc09, 0xf65158f0}, {0xa03d9c9a, 3}}) && request.mode == Mode::move &&
+          request.index == 3 && request.source == -1, "failed edits retain earlier writes");
+    Check(make({{0xac2fdc09, 0xa7792282}}) && manager.CanStart(q, request) &&
+          !q.CanProduce(manager, request, false), "CanProduce excludes executable queue edits");
+}
+
+void CheckCanProduce() {
+    using D = c6::ProductionDiagnostics;
+    c6::Processor turns;
+    c6::CityOperationManager manager{turns, 0};
+    TrainingFixture units;
+    DistrictFixture districts;
+    ProjectFixture projects;
+    auto& q = units.queue;
+    q.effects.projects = &projects.work;
+    q.effects.districts = &districts.work;
+    q.construction_plots = {-1};
+    units.definitions[0].hash = 121;
+    units.definitions[0].domain = 2;
+    c6::BuildingDefinition def{.rules = {5, 120}, .completion = &projects.completion};
+    c6::BuildingProduction buildings{{&def, 1}};
+    q.effects.buildings = &buildings;
+    c6::BuildRequest request;
+    D out;
+    out.AddString(13, {"prior", {1}});
+    Check(!q.CanProduce(manager, request, false, &out) && !q.CanProduce(manager, 111, false, 503, &out) &&
+          out.values.size() == 1 && std::get<D::Messages>(out.values.at(13)).front().arguments[0] == 1, "unknown definition is silent");
+    for (auto item : {building, unit, district, project}) {
+        if (item == building) manager.build.MakeBuilding(0, 503, request);
+        if (item == unit) manager.build.MakeUnit(0, request);
+        if (item == district) manager.build.MakeDistrict(0, 503, request);
+        if (item == project) manager.build.MakeProject(0, request);
+        Check(q.CanProduce(manager, request, true), "request overload validates its own category");
+        request.parameters->item.index = -1;
+        Check(!q.CanProduce(manager, request, true), "bad definition in request");
+    }
+    for (auto hash : {120u, 121u, 123u, 125u}) Check(q.CanProduce(manager, hash, true, 503), "hash lookup");
+    def.rules.type_hash = 121;
+    def.capital = true;
+    Check(!q.CanProduce(manager, 121, true, 503) && !q.CanProduce(manager, 0, true, 503),
+          "first matching category owns the result for hashes and indices");
+    def.rules.type_hash = 120;
+    units.definitions[0].prerequisite_population = 8;
+    auto& messages = std::get<D::Messages>(out.values[D::failure]);
+    manager.build.MakeUnit(0, request);
+    Check(q.CanProduce(manager, 121, true, -1, &out) && !q.CanProduce(manager, request, false, &out) &&
+          messages.back() == c6::ProductionDiagnostic{"LOC_UNIT_TRAIN_REQUIRES_POPULATION", {8}},
+          "population only blocks execution");
+    q.effects.delayed_death = true;
+    Check(!q.CanProduce(manager, 121, true, -1, &out) && !q.CanProduce(manager, request, true, &out) &&
+          messages.size() == 1, "dying city early rejection");
+    q.effects.delayed_death = false;
+    def.capital = false;
+    def.rules.prerequisite_district = 2;
+    Check(!q.CanProduce(manager, 120, false, -1, &out) &&
+          messages.back() == c6::ProductionDiagnostic{"LOC_BUILDING_CONSTRUCT_REQUIRES_DISTRICT", {2}},
+          "building admission receives the map");
+    districts.types[0].technology = 4;
+    districts.types[0].civic = 7;
+    Check(!q.CanProduce(manager, 123, true, 503, &out) && messages.size() == 4 &&
+          messages[2] == c6::ProductionDiagnostic{"LOC_DISTRICT_REPAIR_MISSING_PREREQ_TECH", {4}} &&
+          messages[3] == c6::ProductionDiagnostic{"LOC_DISTRICT_REPAIR_MISSING_PREREQ_CIVIC", {7}},
+          "both zoning prerequisite failures append in order");
+    projects.types[0].technology = 3;
+    Check(!q.CanProduce(manager, 125, true, -1, &out) && messages.size() == 4, "project preview enforces technology");
+    projects.types[0].technology = -1;
+    projects.types[0].prerequisite_resource = 7;
+    Check(q.CanProduce(manager, 125, true, -1, &out) && !q.CanProduce(manager, 125, false, -1, &out) &&
+          messages.back() == c6::ProductionDiagnostic{"LOC_PROJECT_FAILED_RESOURCE_REQUIREMENT", {7}},
+          "project preview skips late resource access");
+    Check(q.entries.empty() && !q.overflow_q8, "eligibility probes do not enqueue");
+}
+
+void CheckProductionDiagnostics() {
+    using D = c6::ProductionDiagnostics;
+    D out;
+    out.values[D::corps] = true;
+    out.AddString(D::corps, {"ignored"});
+    Check(std::get<bool>(out.values.at(D::corps)), "string append leaves a nonvector value alone");
+    auto& messages = std::get<D::Messages>(out.values[D::failure]);
+    TrainingFixture unit;
+    unit.definitions[0].domain = 2;
+    unit.definitions[0].strategic_resource = 0;
+    unit.player.entries[0].resource_cost = 4;
+    auto& stock = unit.resources.Stock()[0];
+    stock.amounts[0] = 3;
+    stock.reserved = 1;
+    Check(!unit.queue.CanTrain(0, 0, false, false, false, false, &out) &&
+          messages.back() == c6::ProductionDiagnostic{"LOC_UNIT_TRAIN_REQUIRES_RESOURCE_AMOUNT_PARTIAL", {2, 0}},
+          "unreserved unit stock supplies the shortage");
+    DistrictFixture district;
+    unit.queue.effects.districts = &district.work;
+    unit.definitions[0].prerequisite_district = 0;
+    Check(!unit.queue.CanTrain(0, 0, false, false, false, false, &out) &&
+          messages.back() == c6::ProductionDiagnostic{"LOC_UNIT_TRAIN_REQUIRES_DISTRICT", {0}},
+          "training rejects incomplete district before checking resources");
+    district.state.complete = true;
+    district.state.pillaged = true;
+    district.work.fallout_turns = [](int) { return 7; };
+    Check(!district.q.CanZone(0, 503, false, &out) &&
+          messages.back() == c6::ProductionDiagnostic{"LOC_DISTRICT_REPAIR_LOCATION_CONTAMINATED", {7}},
+          "repair diagnostics read remaining fallout turns");
+    district.work.flooded = [](int) { return true; };
+    Check(!district.q.CanZone(0, 503, false, &out) &&
+          messages.back().key == "LOC_DISTRICT_REPAIR_LOCATION_FLOODED", "flooding precedes fallout");
+    ProjectFixture projects;
+    auto& q = projects.q;
+    auto& work = projects.work;
+    auto& def = projects.types[0];
+    q.effects.districts = &district.work;
+    def.prerequisite_district = 0;
+    Check(q.CanAdvance(0, false, true, &out) && !q.CanAdvance(0, false, false, &out) &&
+          messages.back().key == "LOC_PROJECT_ADVANCE_LOCATION_PILLAGED", "preview skips project district damage");
+    district.state.pillaged = false;
+    Check(!q.CanAdvance(0, false, false, &out) && messages.back().key == "LOC_PROJECT_ADVANCE_LOCATION_CONTAMINATED",
+          "project fallout check follows damage");
+    district.work.fallout_turns = {};
+    c6::ProjectStartCost costs[]{{0, 0, 4}, {0, 1, 8}};
+    work.costs = costs;
+    messages.clear();
+    Check(!q.CanAdvance(0, false, false, &out) && messages.size() == 1 &&
+          messages.front() == c6::ProductionDiagnostic{"LOC_PROJECT_ADVANCE_REQUIRES_RESOURCE_AMOUNT", {4, 0}},
+          "project stops at first shortage");
+    work.costs = {};
+    def.required_building = 0;
+    def.prerequisite_building = 0;
+    c6::BuildingProduction catalog{{}};
+    q.effects.buildings = &catalog;
+    catalog.build_building = [](int) { return -1; };
+    Check(q.CanAdvance(0, false), "missing replacement skips both project building references");
+    catalog.build_building = [](int) { return 1; };
+    projects.buildings.SetBuildingLocation(1, 502);
+    projects.buildings.entries[1].pillaged = true;
+    Check(q.CanAdvance(0, false, true) && !q.CanAdvance(0, false, false, &out) &&
+          messages.back() == c6::ProductionDiagnostic{"LOC_PROJECT_FAILED_PREREQ_PILLAGED", {1}},
+          "base project building repair check uses replacement");
+    projects.buildings.entries[1].pillaged = false;
+    def.product_resource = 3;
+    std::vector<int> calls;
+    work.hero_requirements = [&](int index, bool preview, D* target) {
+        Check(target == &out && index == 0, "hero check receives diagnostics");
+        calls.push_back(preview ? -1 : 1);
+        return true;
+    };
+    work.products_allowed = [&] { calls.push_back(2); return true; };
+    work.corporation = [&](int resource, bool final, D* target) {
+        Check(resource == 3 && target == (final ? &out : nullptr), "only final corporation check receives map");
+        calls.push_back(final ? 6 : 3);
+        return true;
+    };
+    work.can_create_product = [&](int) { calls.push_back(4); return true; };
+    work.product_slot = [&] { calls.push_back(5); return true; };
+    Check(q.CanAdvance(0, false, true, &out) && calls == std::vector{-1, 2, 3}, "preview checks local corporation");
+    calls.clear();
+    Check(q.CanAdvance(0, true, false, &out) && calls == std::vector{1, 2, 3, 2, 4, 5, 6},
+          "queued project still checks product limits");
+    work.can_create_product = [](int) { return false; };
+    Check(!q.CanAdvance(0, false, false, &out) && messages.back().key == "LOC_PROJECT_FAILURE_MAX_PRODUCTS_REACHED",
+          "product limit preempts building slots");
+    work.can_create_product = [](int) { return true; };
+    work.product_slot = [] { return false; };
+    Check(!q.CanAdvance(0, false, false, &out) && messages.back().key == "LOC_PROJECT_FAILURE_NO_BUILDING_FOR_PRODUCT",
+          "missing product slot");
+}
+
 void CheckBuildRequests() {
     c6::CityBuildOperation build;
     c6::BuildRequest request;
@@ -1833,23 +2137,26 @@ void CheckBuildRequests() {
     request.index = 2;
     request.source = 5;
     request.mode = c6::BuildInsertMode::replace_at;
-    Check(build.MakeUnit(4, 2, request) && request.parameters == c6::BuildQueueNode{{ProductionKind::unit, 4}, 2},
+    Check(build.MakeUnit(4, 2, request) && *request.parameters == c6::BuildQueueNode{{ProductionKind::unit, 4}, 2},
           "unit request with army");
-    Check(build.MakeUnit(0, request) && request.parameters == c6::BuildQueueNode{unit}, "default formation");
-    Check(build.MakeBuilding(0, 521, request) && request.parameters == c6::BuildQueueNode{building, 0, 521},
+    Check(build.MakeUnit(0, request) && *request.parameters == c6::BuildQueueNode{unit}, "default formation");
+    Check(build.MakeBuilding(0, 521, request) && *request.parameters == c6::BuildQueueNode{building, 0, 521},
           "building location");
-    Check(build.MakeBuilding(0, request) && request.parameters == c6::BuildQueueNode{building},
+    Check(build.MakeBuilding(0, request) && *request.parameters == c6::BuildQueueNode{building},
           "unplaced building resets old plot");
-    Check(build.MakeDistrict(0, 503, request) && request.parameters == c6::BuildQueueNode{district, 0, 503},
+    Check(build.MakeDistrict(0, 503, request) && *request.parameters == c6::BuildQueueNode{district, 0, 503},
           "district retains location");
-    Check(build.MakeProject(0, request) && request.parameters == c6::BuildQueueNode{project} &&
+    Check(build.MakeProject(0, request) && *request.parameters == c6::BuildQueueNode{project} &&
           request.index == 2 && request.source == 5 && request.mode == c6::BuildInsertMode::replace_at,
           "new parameters leave insert fields alone");
-    build.registered = false;
+    c6::Processor turns;
+    c6::CityOperationManager manager{turns, 0};
+    manager.Uninitialize();
+    build = manager.build;
     Check(!build.MakeUnit(1, request) && !build.MakeUnit(1, 2, request) &&
           !build.MakeBuilding(0, request) && !build.MakeBuilding(0, 502, request) &&
           !build.MakeProject(1, request) && !build.MakeDistrict(1, 501, request) &&
-          request.parameters == c6::BuildQueueNode{project}, "missing handler leaves request intact");
+          *request.parameters == c6::BuildQueueNode{project}, "missing handler leaves request intact");
 }
 
 void CheckBuildDispatch() {
@@ -1885,10 +2192,12 @@ void CheckBuildDispatch() {
     f.definitions[0].technology = -1;
     Check(manager.CanStart(queue, request, true) && checks.empty(), "preview bypasses phase and pause");
     player.human = false;
-    f.training.production_yield_banned = true;
-    int bans = 0;
-    f.training.report_production_ban = [&] { ++bans; };
-    Check(!build.CanStart(queue, request) && bans == 1 && checks == std::vector{2},
+    f.player.banned = c6::PurchaseYield::production;
+    c6::ProductionDiagnostics out;
+    Check(!build.CanStart(queue, request, false, &out) && checks == std::vector{2} &&
+          std::get<c6::ProductionDiagnostics::Messages>(out.values.at(0x87150719)).front().key ==
+              "LOC_WORLD_CONGRESS_UNIT_ACCESS_BAN_PRODUCTION" &&
+          std::get<bool>(out.values.at(0x3652555a)) && std::get<bool>(out.values.at(0x5b6ee26b)),
           "production ban follows training");
     f.definitions[0].formation_class = 2;
     checks.clear();
@@ -1904,7 +2213,7 @@ void CheckBuildDispatch() {
           !manager.Add(queue, request, Mode::back) && queue.entries == before,
           "Start failure in formation zero preserves previous order");
     for (int type : {-1, 4, 5, 6, 7, 8, 9, 10}) {
-        request.parameters = c6::BuildQueueNode{{static_cast<ProductionKind>(type), -1}};
+        request.parameters->item = {static_cast<ProductionKind>(type), -1};
         request.mode = Mode::remove_front;
         const bool edit = type >= 7 && type <= 9;
         Check(build.CanStart(queue, request) == edit && build.Start(queue, request) == edit,
@@ -1991,13 +2300,20 @@ void CheckConstruction() {
     Check(!q.CanConstruct(0, result) && result.shortage && !q.CanConstruct(0, -1) &&
           q.CanConstruct(0, result, true) && q.CanConstruct(0, -1, false, {}, true),
           "queued eligibility bypasses unreserved stock");
+    c6::ProductionDiagnostics out;
+    auto& messages = std::get<c6::ProductionDiagnostics::Messages>(out.values[c6::ProductionDiagnostics::failure]);
+    Check(!q.CanConstruct(0, -1, false, {}, false, &out) &&
+          messages.back() == c6::ProductionDiagnostic{"LOC_BUILDING_CONSTRUCT_REQUIRES_RESOURCE_AMOUNT_PARTIAL", {1, 0}},
+          "building diagnostics use unscaled unreserved stock");
     stock.reserved = 0;
     definition.capital = true;
     Check(!q.CanConstruct(0, -1), "capital blocked");
     definition.capital = false;
     const int prerequisites[]{1, 2};
     definition.prerequisites = prerequisites;
-    Check(!q.CanConstruct(0, -1) && q.CanConstruct(0, -1, true), "preview bypasses missing buildings");
+    Check(!q.CanConstruct(0, -1, false, {}, false, &out) && q.CanConstruct(0, -1, true) &&
+          messages.back() == c6::ProductionDiagnostic{"LOC_BUILDING_CONSTRUCT_REQUIRES_TWO_BUILDINGS", {1, 2}},
+          "preview bypasses missing buildings");
     buildings.SetBuildingLocation(2, 502);
     Check(q.CanConstruct(0, -1), "one intact prerequisite suffices");
     buildings.entries[2].pillaged = true;
@@ -2338,6 +2654,10 @@ int main() {
     try {
         CheckBuildRequests();
         CheckBuildDispatch();
+        CheckOperationRegistry();
+        CheckOperationFields();
+        CheckCanProduce();
+        CheckProductionDiagnostics();
         CheckBuildEdits();
         CheckConstruction();
         CheckPlayerBuildings();
