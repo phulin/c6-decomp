@@ -1,6 +1,7 @@
 #include "c6/skip_turn.hpp"
 
 #include "c6/fortify.hpp"
+#include "c6/discovery.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -568,6 +569,8 @@ std::int32_t MoveExecution::SetUnit(Manager& member, PlotCoord dest, std::uint32
         }
     }
     effects.aftermath(member, initial, from);
+    if (effects.discovery)
+        effects.discovery->after_placement(member.context.owner, member.context.unit_id, initial);
     return status;
 }
 

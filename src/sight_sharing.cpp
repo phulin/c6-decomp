@@ -1,4 +1,5 @@
 #include "c6/visibility.hpp"
+#include "c6/resource_reveal.hpp"
 #include "c6/diplomacy.hpp"
 
 #include <algorithm>
@@ -31,7 +32,8 @@ void Manager::install_sight(Instance& from, Instance& to, Change change) {
             after += amount;
             to.SetGroupVisibilityCount(combined, plot, after);
         }
-        if (discover && effects.update_revealed_at)
+        if (discover && resources) resources->UpdateRevealedAt(game_.map->GetPlot(plot), player);
+        else if (discover && effects.update_revealed_at)
             effects.update_revealed_at(game_.map->GetPlot(plot), player);
 
         bool new_detection = false;
@@ -45,7 +47,8 @@ void Manager::install_sight(Instance& from, Instance& to, Change change) {
         }
         if ((before > 0) != (after > 0)) {
             propagate_shared(player, plot, State::visible, 0xff, first);
-            if (effects.view_plot_contents)
+            if (discovery) ViewPlotContents(player, plot, -1, first, State::visible, no_source);
+            else if (effects.view_plot_contents)
                 effects.view_plot_contents(player, plot, -1, first, State::visible, no_source);
             continue;
         }
@@ -54,9 +57,10 @@ void Manager::install_sight(Instance& from, Instance& to, Change change) {
             const State state = to.GetRevealedState(plot);
             propagate_shared(player, plot, state, 0xff, false);
             // For a grant the native visitor receives the zero count in r9d.
-            if (effects.view_plot_contents)
-                effects.view_plot_contents(player, plot, -1, true,
-                    change == Change::grant ? State::unknown : state, no_source);
+            const State reported = change == Change::grant ? State::unknown : state;
+            if (discovery) ViewPlotContents(player, plot, -1, true, reported, no_source);
+            else if (effects.view_plot_contents)
+                effects.view_plot_contents(player, plot, -1, true, reported, no_source);
         }
     }
 }

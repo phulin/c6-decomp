@@ -1,5 +1,6 @@
 #include "c6/starting_grants.hpp"
 #include "c6/fortify.hpp"
+#include "c6/discovery.hpp"
 #include "c6/plot_yield.hpp"
 #include "c6/resource_reveal.hpp"
 
@@ -497,6 +498,8 @@ Id StartingGrants::Set(StartingUnit& unit, PlotCoord destination, bool validate)
     const auto turns = plot(unit, *dest).fortification;
     if (turns > 0) fortify::SetFortifyTurns(unit.operations, turns);
     Signal(GrantStep::entry_effects, unit.owner, &unit, prior);
+    if (game.visibility && game.visibility->discovery)
+        game.visibility->discovery->after_placement(key.owner, key.id, from);
     return 1;
 }
 

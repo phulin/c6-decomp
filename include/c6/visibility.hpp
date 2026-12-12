@@ -13,6 +13,8 @@
 
 namespace c6::diplomacy { struct PlayerDiplomacy; }
 
+namespace c6::resource_reveal { struct Builder; }
+
 namespace c6::visibility {
 
 using Id = std::int32_t;
@@ -137,6 +139,7 @@ struct Manager {
     Manager& operator=(const Manager&) = delete;
     Effects effects{};
     Discovery* discovery = nullptr;
+    resource_reveal::Builder* resources = nullptr;
     void ViewPlotContents(Id player, Id plot, Id origin, bool first, State, NotificationTarget);
 
     void Initialize(Index width, Index height, bool wrap_x, bool wrap_y);

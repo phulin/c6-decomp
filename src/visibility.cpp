@@ -1,4 +1,5 @@
 #include "c6/visibility.hpp"
+#include "c6/resource_reveal.hpp"
 #include "c6/starting_grants.hpp"
 
 #include <algorithm>
@@ -635,7 +636,8 @@ State Manager::ChangeVisibilityCount(Id player, Id plot, Id delta, Id hidden, bo
             if (id == player) SetGroupRevealed(own, id, plot, true);
             SetGroupRevealed(combined, id, plot, true);
         }
-        if (count > 0 && effects.update_revealed_at)
+        if (count > 0 && resources) resources->UpdateRevealedAt(game_.map->GetPlot(plot), id);
+        else if (count > 0 && effects.update_revealed_at)
             effects.update_revealed_at(game_.map->GetPlot(plot), id);
         result = count > 0 ? State::visible : view.GetRevealedState(plot);
         propagate(result, 0xff, first);

@@ -40,7 +40,7 @@ rva	implementation	test	status	limits
 0x2bf52e0	c6::initialization::StartingGrants::GetNextUpgrade(Id)	tests/starting_grants.cpp test_upgrade	implemented	-
 0x2c26ab0	c6::initialization::StartingGrants::InitializeUnit	tests/starting_grants.cpp test_unit_creation	partial	New units only. Special subsystems, AI and some reset fields omitted. Supplied abilities and experience.
 0x2c27c30	c6::initialization::StartingGrants::GetInvalidTerrain	tests/starting_grants.cpp test_placement	implemented	-
-0x2c41520	c6::initialization::StartingGrants::Set	tests/starting_grants.cpp test_placement	partial	Initial and alternate placement. Visibility, reporting, embark effects and plot entry incomplete. Also partial in units.tsv.
+0x2c41520	c6::initialization::StartingGrants::Set	tests/starting_grants.cpp test_placement, tests/discovery.cpp first_contact, placement_and_resources	partial	Initial and alternate placement. Live contact and unit encounters. Visibility, reporting, embark effects and plot entry incomplete. Also partial in units.tsv.
 0x2c424c0	c6::initialization::StartingGrants::IsValidLocation	tests/starting_grants.cpp test_placement	partial	No custom filters or clan rules. Resolved map, defender and diplomacy queries.
 0x2c42d70	c6::initialization::StartingGrants::FindAlternateLocation	tests/starting_grants.cpp test_placement	partial	Empty filter only. Resolved visibility, area and closest-water inputs.
 0x2c43240	c6::initialization::StartingGrants::AreUnitsOfSameType	tests/starting_grants.cpp test_placement	implemented	-

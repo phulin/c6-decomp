@@ -65,7 +65,7 @@ rva	implementation	test	status	limits
 0x2bc1ab0	c6::visibility::Manager::RefreshVisibility	tests/visibility.cpp transitions	implemented	Supplied propagation
 0x2bc3030	c6::visibility::Manager::SetGroupRevealed	tests/visibility.cpp plot_queries	implemented	-
 0x2bc3080	c6::visibility::Manager::ChangeGroupHiddenVisibilityCount	tests/visibility.cpp transitions	implemented	-
-0x2bc30f0	c6::visibility::Manager::ChangeVisibilityCount	tests/visibility.cpp transitions	implemented	Live discovery or supplied viewing callback. Resource update and propagation supplied.
+0x2bc30f0	c6::visibility::Manager::ChangeVisibilityCount	tests/visibility.cpp transitions, tests/discovery.cpp placement_and_resources	implemented	Live discovery and resource managers or callbacks. Propagation supplied.
 0x2bc36f0	c6::visibility::Manager::GetOutgoingVisibility	tests/visibility.cpp sharing	implemented	-
 0x2bc4ea0	c6::visibility::Manager::IsVisibleToAnyPlayer	tests/visibility.cpp setup	implemented	-
 0x2bc50b0	c6::visibility::Manager::ChangeRadiusVisibilityCount	tests/visibility.cpp discovery	implemented	-

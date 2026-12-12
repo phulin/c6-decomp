@@ -63,6 +63,9 @@ turn limit. An empty speed table falls back to 500 for speed-based limits.
   that plot's marker, updating both the configuration and the starting values.
   Validation checks all ordinary living players before initial grants. Team
   pairs are collected before any permanent alliance or visibility callback.
+  The [contact manager](contact.md) on discovery handles both alliance
+  changes and diplomatic visibility rechecks. Bind `RelationEffects::sight`
+  for [shared map sight](sight_sharing.md).
 * The script path returns false on path, generation or placement failure.
   It restores the previous visibility setting and clears the generation flag
   on normal returns. Already-applied setup changes and draws persist.

@@ -23,7 +23,7 @@ rva	implementation	test	status	limits
 0x29f5a20	c6::initialization::Initializer::InitializeVictoryConditions	tests/initialization.cpp test_ai_and_teams, tests/elimination.cpp test_new_game_defeat	implemented	Live victory requirements or supplied callbacks.
 0x29f5aa0	c6::initialization::Initializer::InitializePlayersFromStartPositions	tests/initialization.cpp test_start_selection	implemented	Resolved capital lookup. Live units and grants optional. Map assignment and AI supplied.
 0x29f60c0	c6::initialization::Initializer::InitializeTeams	tests/initialization.cpp test_ai_and_teams	implemented	-
-0x29f62d0	c6::initialization::Initializer::PlaceOnSameTeam	tests/initialization.cpp test_ai_and_teams	implemented	Alliance mutation and visibility recalculation supplied.
+0x29f62d0	c6::initialization::Initializer::PlaceOnSameTeam	tests/initialization.cpp test_ai_and_teams, tests/discovery.cpp team_sight	implemented	Uses contact manager for alliances and visibility if bound.
 0x29f6380	c6::initialization::Initializer::InitializeNewGame	tests/initialization.cpp test_new_game, tests/elimination.cpp test_new_game_defeat	partial	Lua map path only. Serialized World Builder maps unsupported. Map generation and scripting supplied.
 0x29f6bb0	c6::initialization::Initializer::InitializePlayers	tests/initialization.cpp test_players	implemented	64 slots in ID order. AI wait and signal subscribers supplied.
 0x29f6d10	c6::initialization::Initializer::InitializePlayerHistoricalAgendas	tests/initialization.cpp test_ai_and_teams	implemented	Agenda lookup and installation supplied.

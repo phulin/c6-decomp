@@ -3,6 +3,7 @@
 #include "c6/capabilities.hpp"
 #include "c6/victory.hpp"
 #include "c6/discovery.hpp"
+#include "c6/contact.hpp"
 #include "c6/starting_grants.hpp"
 
 #include <algorithm>
@@ -642,6 +643,15 @@ void Initializer::SetLocation(Id id, PlotCoord location) {
 
 // Linux XP2 RVA 0x29f62d0
 void Initializer::PlaceOnSameTeam(Id first, Id second) {
+    if (visibility && visibility->discovery && visibility->discovery->contacts) {
+        auto& contacts = *visibility->discovery->contacts;
+        auto& relations = contacts.relations;
+        relations.SetPermanentAlliance(first, second, GetCurrentGameTurn());
+        relations.SetPermanentAlliance(second, first, GetCurrentGameTurn());
+        relations.player(first).RecheckVisibilityOn(second, contacts);
+        relations.player(second).RecheckVisibilityOn(first, contacts);
+        return;
+    }
     effects.Run(Step::permanent_alliance, first, second);
     effects.Run(Step::permanent_alliance, second, first);
     effects.Run(Step::recheck_visibility, first, second);

@@ -11,6 +11,7 @@ namespace c6::city_transfer { struct Diplomacy; }
 namespace c6::found_city { struct Player; }
 namespace c6::governors { struct Governors; }
 namespace c6::trade { struct Manager; }
+namespace c6::visibility { struct Manager; }
 
 namespace c6::diplomacy {
 
@@ -51,6 +52,7 @@ struct RelationEffects {
     std::function<void(Int owner, Int other)> expel{}, recheck_visibility{};
     std::function<void(WorkerCityID city, Int other)> displace_spies{};
     std::function<Int(Int first, Int second)> same_society{}; // -1 if none.
+    visibility::Manager* sight = nullptr;
 };
 
 struct DiplomaticRelations : movement::Relations {

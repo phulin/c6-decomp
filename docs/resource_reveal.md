@@ -10,7 +10,7 @@ in `c6-re/artifacts/linux-source/technology-resource-*.json` and
 
 Construct `resource_reveal::Builder{game, sight, rules}` with the initialized
 roster, [visibility](visibility.md) manager and [plot yields](plot_yield.md)
-for one map. Keep the manager alive while the rules borrow it. Plot adjacency,
+for one map. Set `sight.resources` to this builder to handle direct and shared sight. Keep the manager alive while the rules borrow it and clear the binding before destroying the builder. Plot adjacency,
 builder adjacency and improvement boosts then read the same signed 16-bit
 resource layer. With no binding, isolated yield tests can supply the old
 `Player::revealed` input. Plot owners and observers still use the live tech,

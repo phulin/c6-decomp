@@ -2,6 +2,10 @@
 #include "c6/contact.hpp"
 #include "c6/relics.hpp"
 
+#include "c6/capabilities.hpp"
+#include "c6/npc.hpp"
+
+#include <algorithm>
 #include <stdexcept>
 
 namespace c6::initialization {
@@ -91,6 +95,142 @@ Id PlayerReligion::GetNaturalWonderRelic() const {
 
 } // namespace c6::religion
 
+namespace c6 {
+
+// Linux XP2 RVA 0x1fe4df0
+std::int32_t initialization::StartingUnit::GetBarbarianTribeIndex() const {
+    return barbarian_tribe;
+}
+
+// Linux XP2 RVA 0x263d340
+NpcPlayer* BarbarianManager::GetPlayer() const {
+    return player;
+}
+
+// Linux XP2 RVA 0x282eec0
+bool BarbarianManager::IsPlotBarbarianCamp(const Map::Plot* plot) const {
+    return plot && player->world.plots.at(plot->index).improvement == improvement;
+}
+
+// Linux XP2 RVA 0x20a8e70
+PlotCoord BarbarianTribe::GetCampLocation() const {
+    return camp;
+}
+
+// Linux XP2 RVA 0x2830fe0
+const BarbarianTribe* BarbarianManager::GetTribe(std::int32_t index) const {
+    return index >= 0 && index < std::ssize(tribes) ? &tribes[index] : nullptr;
+}
+
+// Linux XP2 RVA 0x2831020
+BarbarianTribe* BarbarianManager::EditTribe(std::int32_t index) {
+    return index >= 0 && index < std::ssize(tribes) ? &tribes[index] : nullptr;
+}
+
+// Linux XP2 RVA 0x263cf10
+BarbarianTribe* BarbarianManager::GetTribe(std::int32_t index) {
+    return EditTribe(index);
+}
+
+// Linux XP2 RVA 0x2831070
+const BarbarianTribe* BarbarianManager::GetTribeByCampLocation(PlotCoord at) const {
+    if (at.IsValid())
+        for (const auto& tribe : tribes)
+            if (tribe.GetCampLocation() == at) return &tribe;
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x28310f0
+BarbarianTribe* BarbarianManager::EditTribeByCampLocation(PlotCoord at) {
+    if (at.IsValid())
+        for (auto& tribe : tribes)
+            if (tribe.GetCampLocation() == at) return &tribe;
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x263d2a0
+BarbarianTribe* BarbarianManager::GetTribeByCampLocation(PlotCoord at) {
+    return EditTribeByCampLocation(at);
+}
+
+// Linux XP2 RVA 0x282cbc0
+bool HigherInciteWeight(const InciteTargets::value_type& a, const InciteTargets::value_type& b) {
+    return a.second > b.second;
+}
+
+// Linux XP2 RVA 0x2829c60
+void StableSortItems(InciteTargets& targets) {
+    std::stable_sort(targets.begin(), targets.end(), HigherInciteWeight);
+}
+
+// Linux XP2 RVA 0x2708fc0
+InciteTargets BarbarianTribe::GetInciteTargets() const {
+    return incite_targets;
+}
+
+// Linux XP2 RVA 0x2828810
+void BarbarianTribe::AddInciteTarget(std::int32_t player) {
+    auto found = std::find_if(incite_targets.begin(), incite_targets.end(),
+                              [player](auto entry) { return entry.first == player; });
+    if (found == incite_targets.end()) incite_targets.emplace_back(player, 1);
+    else found->second = static_cast<std::int32_t>(found->second + 1u);
+    StableSortItems(incite_targets);
+}
+
+// Linux XP2 RVA 0x2828880
+InciteTargets BarbarianTribe::GetAvailableInciteTargetsForPlayer(
+        std::int32_t player, const diplomacy::DiplomaticRelations& relations) const {
+    InciteTargets result;
+    if (player == -1 || !relations.valid(player)) return result;
+    const auto& diplomacy = relations.player(player);
+    for (auto target : incite_targets)
+        if (target.first != player && diplomacy.HasMet(target.first, relations))
+            result.push_back(target);
+    return result;
+}
+
+// Linux XP2 RVA 0x2828950
+std::int32_t BarbarianTribe::SelectInciteTarget(
+        std::int32_t player, const diplomacy::DiplomaticRelations& relations) const {
+    auto choices = GetAvailableInciteTargetsForPlayer(player, relations);
+    return choices.empty() ? -1 : choices.front().first;
+}
+
+// Linux XP2 RVA 0x2637890
+bool Clans::IsActive(const capabilities::Manager& rules) {
+    return rules.HasCapability(0x6e293fcc);
+}
+
+// Linux XP2 RVA 0x2639ab0
+void Clans::OnForeignUnitMovedNearCamp(BarbarianManager& manager, bool active, const TurnUnit* unit,
+                                       const Map::Plot* plot) {
+    if (!active || !unit || !plot) return;
+    auto* tribe = manager.GetTribeByCampLocation(plot->location);
+    if (tribe && unit->movement.owner != manager.GetPlayer()->id)
+        tribe->AddInciteTarget(unit->movement.owner);
+}
+
+// Linux XP2 RVA 0x2639930
+void Clans::OnViewForeignUnit(BarbarianManager& manager, bool active, const TurnUnit* unit,
+                              const Map::Plot* origin, const initialization::StartingGrants& units) {
+    if (!active || !unit) return;
+    const auto barbarian = manager.GetPlayer()->id;
+    const auto owner = unit->movement.owner;
+    const auto& occupants = units.occupants;
+    for (std::int32_t layer = 0; layer < occupants.GetLayerCount(); ++layer) {
+        for (auto entry : occupants.GetUnitsByIndex(origin->location, layer)) {
+            const auto& source = units.players.at(entry.owner).units.at(entry.id);
+            if (source.owner != barbarian) continue;
+            const auto index = source.GetBarbarianTribeIndex();
+            if (index < 0) continue;
+            auto* tribe = manager.GetTribe(index);
+            if (owner != barbarian && tribe) tribe->AddInciteTarget(owner);
+        }
+    }
+}
+
+} // namespace c6
+
 namespace c6::visibility {
 
 // Linux XP2 RVA 0x2c15810
@@ -120,8 +260,46 @@ void Discovery::ViewUnit(Id viewer, const TurnUnit& unit) {
 // Linux XP2 RVA 0x2bf49d0
 void Discovery::ViewUnit(Id viewer, const TurnUnit& unit, Id origin, bool) {
     ViewUnit(viewer, unit);
-    if (unit.health.owner == viewer || !units.game.IsBarbarian(viewer) || !clans_active) return;
-    if (const auto* plot = tiles.map.GetPlot(origin); plot && clan_sighting) clan_sighting(unit, *plot);
+    if (unit.movement.owner == viewer || !units.game.IsBarbarian(viewer) || !active_clans()) return;
+    if (const auto* plot = tiles.map.GetPlot(origin)) {
+        if (barbarians) Clans::OnViewForeignUnit(*barbarians, active_clans(), &unit, plot, units);
+        else if (clan_sighting) clan_sighting(unit, *plot);
+    }
+}
+
+bool Discovery::active_clans() const {
+    const auto* caps = units.game.capability_manager;
+    return caps ? Clans::IsActive(*caps) : clans_active;
+}
+
+// Linux XP2 RVA 0x2bf53f0
+void Discovery::VisitCamp(const TurnUnit& unit, const Map::Plot* plot) {
+    if (barbarians->IsPlotBarbarianCamp(plot))
+        Clans::OnForeignUnitMovedNearCamp(*barbarians, active_clans(), &unit, plot);
+}
+
+// Linux XP2 RVA 0x2bf4a70
+void Discovery::UnitMoved(const TurnUnit& unit, PlotCoord) {
+    const auto location = unit.location;
+    if (!location.IsValid()) return;
+    auto& game = units.game;
+    const auto owner = unit.movement.owner;
+    for (Id viewer : game.lists.alive) {
+        if (viewer == owner) continue;
+        if (game.visibility->GetVisibility(viewer).IsVisible(location)) ViewUnit(viewer, unit);
+        if (game.IsBarbarian(viewer) && active_clans()) {
+            if (!barbarians) throw std::logic_error("clan movement needs a barbarian manager");
+            tiles.map.IterateNeighbors(unit.location.x, unit.location.y, 1,
+                [&](const Map::Plot* plot) { VisitCamp(unit, plot); });
+        }
+    }
+}
+
+void Discovery::after_placement(Id owner, Index id, PlotCoord previous) {
+    if (auto unit = GetUnit({static_cast<std::int16_t>(owner), 0, id})) {
+        if (contacts) contacts->UnitMoved(*unit, previous);
+        UnitMoved(*unit, previous);
+    }
 }
 
 // Linux XP2 RVA 0x2bc3790

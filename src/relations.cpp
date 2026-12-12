@@ -4,6 +4,7 @@
 #include "c6/governors.hpp"
 #include "c6/production.hpp"
 #include "c6/trade.hpp"
+#include "c6/visibility.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -19,7 +20,15 @@ void signal(const RelationEffects& e, RelationSignal type, Int a, Int b, Int val
 }
 
 void share(const RelationEffects& e, Int a, Int b, bool add) {
-    if (e.visibility) {
+    if (e.sight) {
+        if (add) {
+            e.sight->AddOutgoingVisibility(a, b);
+            e.sight->AddOutgoingVisibility(b, a);
+        } else {
+            e.sight->RemoveOutgoingVisibility(a, b);
+            e.sight->RemoveOutgoingVisibility(b, a);
+        }
+    } else if (e.visibility) {
         e.visibility(a, b, add);
         e.visibility(b, a, add);
     }

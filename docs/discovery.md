@@ -33,7 +33,34 @@ through to a single opening statement. A unit encounter listener sees both
 contact flags already set. Supply each player's [relic manager](relics.md)
 in `relic_players` to place awards. With two awards and one vacant slot the
 test records one work and one gameplay draw. Each binding replaces its
-respective callback. Notifications, clan sightings and other subscribers
+respective callback. Notifications and other subscribers
 still use hooks.
+
+## Encountering a moving unit
+
+Placement dispatches diplomacy at `0x2c423ad` followed by the unit rules at
+`0x2c423d6`. Starting grants use the discovery binding on game visibility.
+Bind `PlacementEffects::discovery` for ordinary adjacent land moves and
+aircraft rebasing with the same unit roster. The test moves an AI unit
+from unseen ground into existing human sight and checks the opening statement
+inside the encounter listener. The two movement adapters still depend on the
+host for placement effects. The integration test uses the starting roster.
+
+A moving unit registers its type with each other living player with sight
+at its destination. Independently, an active Barbarian Clans game checks
+the destination and its six neighbors for camp improvements. Bind
+`Discovery::barbarians` with the same plot rules and the current tribe slots.
+The capability set tests hash `0x6e293fcc`. In its absence `clans_active`
+supplies the switch. The first tribe matching a camp location gains a
+point against the foreign owner. No sight or tribe alive test applies here.
+
+When a barbarian gains sight of a foreign unit, each affiliated barbarian
+at the origin plot adds a point for its own tribe. Supply each unit's
+`barbarian_tribe` index. This path needs live occupants in every layer.
+Points are sorted stably in descending order after every addition. Selection
+uses the first known player other than the instigator, with no RNG draw.
+
+The Linux symbol list under `c6-re/artifacts/linux-unit-activation-managers`
+and the pinned XP2 instructions establish the callbacks, sort and lookups.
 No native comparison ran. Scratch players, serialization, localization
 and changes to occupancy during delivery are outside this test.

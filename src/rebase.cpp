@@ -1,5 +1,6 @@
 #include "c6/rebase.hpp"
 #include "c6/fortify.hpp"
+#include "c6/discovery.hpp"
 #include "c6/starting_grants.hpp"
 
 #include <algorithm>
@@ -270,6 +271,7 @@ std::int32_t Rebase::SetAirUnit(RebaseMember& member, PlotCoord destination,
         if (turns > 0) fortify::SetFortifyTurns(manager.operations, turns);
     }
     effects.aftermath(manager, initial, from);
+    if (effects.discovery) effects.discovery->after_placement(key.owner, key.id, initial);
     return status;
 }
 

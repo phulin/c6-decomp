@@ -68,6 +68,9 @@ struct StartingUnit {
     religious_units::UnitReligion religion{};
     Id great_person_individual = -1, great_person_class = -1, great_person_charges = 0;
 
+    Id barbarian_tribe = -1;
+
+    [[nodiscard]] Id GetBarbarianTribeIndex() const;
     [[nodiscard]] bool IsGreatPerson() const;
     [[nodiscard]] Id GetActionCharges() const;
     [[nodiscard]] Id GetGreatPersonActionCharges() const;

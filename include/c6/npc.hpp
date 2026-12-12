@@ -15,6 +15,10 @@
 
 namespace c6 {
 
+namespace capabilities { class Manager; }
+namespace diplomacy { struct DiplomaticRelations; }
+namespace initialization { struct StartingGrants; }
+struct TurnUnit;
 struct BarbarianManager;
 struct FreeCitiesManager;
 namespace initialization { struct Slot; }
@@ -173,6 +177,10 @@ struct ClanPlayerStats {
     ClanPlayerStats();
 };
 
+using InciteTargets = std::vector<std::pair<std::int32_t, std::int32_t>>;
+bool HigherInciteWeight(const InciteTargets::value_type&, const InciteTargets::value_type&);
+void StableSortItems(InciteTargets&);
+
 struct BarbarianTribe {
     std::int32_t index = -1, name = -1;
     PlotCoord camp{-9999, -9999};
@@ -187,7 +195,7 @@ struct BarbarianTribe {
     std::int32_t melee = 0, ranged = 0, siege = 0, support = 0;
     std::vector<std::int32_t> clan_techs{}, bribes{};
     std::vector<ClanPlayerStats> stats{};
-    std::vector<std::pair<std::int32_t, std::int32_t>> incite_targets{};
+    InciteTargets incite_targets{};
     std::int32_t steal_cooldown = -1, conversion = 0, local_food = 0;
 
     void Initialize(BarbarianManager&, std::int32_t id, std::int32_t tribe_name, PlotCoord location);
@@ -207,6 +215,12 @@ struct BarbarianTribe {
     bool CreateRangedUnit(BarbarianManager&, PlotCoord, std::int32_t radius);
     bool CreateSiegeUnit(BarbarianManager&, PlotCoord, std::int32_t radius);
     bool CreateSupportUnit(BarbarianManager&, PlotCoord, std::int32_t radius);
+    [[nodiscard]] PlotCoord GetCampLocation() const;
+    [[nodiscard]] InciteTargets GetInciteTargets() const;
+    void AddInciteTarget(std::int32_t player);
+    [[nodiscard]] InciteTargets GetAvailableInciteTargetsForPlayer(
+        std::int32_t player, const diplomacy::DiplomaticRelations&) const;
+    [[nodiscard]] std::int32_t SelectInciteTarget(std::int32_t player, const diplomacy::DiplomaticRelations&) const;
     void ResetRaidScore();
     bool StartRaidingBehaviorTree(BarbarianManager&, const TribeTarget&);
     bool StartCityAttackBehaviorTree(BarbarianManager&, const TribeTarget&);
@@ -214,6 +228,10 @@ struct BarbarianTribe {
 };
 
 struct Clans {
+    static bool IsActive(const capabilities::Manager&);
+    static void OnViewForeignUnit(BarbarianManager&, bool active, const TurnUnit*, const Map::Plot*,
+                                  const initialization::StartingGrants&);
+    static void OnForeignUnitMovedNearCamp(BarbarianManager&, bool active, const TurnUnit*, const Map::Plot*);
     std::int32_t increment_chance, interval, variance;
     std::function<std::int32_t(std::int32_t plot)> select_type{};
     std::function<bool(const BarbarianTribe&, std::int32_t unit)> can_train{};
@@ -250,6 +268,14 @@ struct BarbarianManager {
     std::function<void(bool attack, std::int32_t name, const TribeTarget&)> operation_started{};
 
     std::vector<std::int32_t> allowed_raid_turn{};
+    [[nodiscard]] NpcPlayer* GetPlayer() const;
+    [[nodiscard]] bool IsPlotBarbarianCamp(const Map::Plot*) const;
+    [[nodiscard]] const BarbarianTribe* GetTribe(std::int32_t index) const;
+    BarbarianTribe* EditTribe(std::int32_t index);
+    BarbarianTribe* GetTribe(std::int32_t index);
+    [[nodiscard]] const BarbarianTribe* GetTribeByCampLocation(PlotCoord) const;
+    BarbarianTribe* EditTribeByCampLocation(PlotCoord);
+    BarbarianTribe* GetTribeByCampLocation(PlotCoord);
     void InitializePlayer(NpcPlayer&, const initialization::Slot&, std::uint32_t agenda,
         std::span<const std::int32_t> camp_improvements, std::int32_t max_per_major,
         const std::function<void()>& initialize_signals);

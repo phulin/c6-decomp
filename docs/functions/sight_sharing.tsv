@@ -5,12 +5,12 @@ rva	implementation	test	status	limits
 0x23aa070	c6::visibility::AllianceGrantSharedVis::Initialize	tests/sight_sharing.cpp alliance_effects	implemented	Supplied owner reference
 0x23aa0d0	c6::visibility::AllianceGrantSharedVis::Apply	tests/sight_sharing.cpp alliance_effects	implemented	Supplied diplomatic flag and player IDs
 0x23aa150	c6::visibility::AllianceGrantSharedVis::Remove	tests/sight_sharing.cpp alliance_effects	implemented	Supplied diplomatic flag and player IDs
-0x2bc3f90	c6::visibility::Manager::AddOutgoingVisibility	tests/sight_sharing.cpp grants	implemented	Host reporting, resource, propagation and viewing effects
+0x2bc3f90	c6::visibility::Manager::AddOutgoingVisibility	tests/sight_sharing.cpp grants, tests/discovery.cpp team_sight, placement_and_resources	implemented	Optional live discovery and resources. Propagation and reporting supplied.
 0x2bc43c0	c6::visibility::Manager::RemoveOutgoingVisibility	tests/sight_sharing.cpp grants	implemented	Host reporting and propagation
 0x2bc4670	c6::visibility::Manager::RecalculateOutgoingVisibility	tests/sight_sharing.cpp recalculate	implemented	Requires initialized layers and lists
 0x2bc48b0	c6::visibility::Manager::GetOutgoingVisibilityBlockers	tests/sight_sharing.cpp blockers	implemented	-
 0x2bc4950	c6::visibility::Manager::AddOutgoingVisibilityBlocker	tests/sight_sharing.cpp blockers	implemented	Host propagation
-0x2bc4ae0	c6::visibility::Manager::RemoveOutgoingVisibilityBlocker	tests/sight_sharing.cpp blockers	implemented	Host resource, propagation and viewing effects
+0x2bc4ae0	c6::visibility::Manager::RemoveOutgoingVisibilityBlocker	tests/sight_sharing.cpp blockers, tests/discovery.cpp team_sight	implemented	Optional live discovery and resources. Propagation supplied.
 0x2bc4e10	c6::visibility::Manager::IsVisibleToAnyHuman	tests/sight_sharing.cpp recipients	implemented	-
 0x2bc4f20	c6::visibility::Manager::IsVisibleToPlayerOfCivLevel	tests/sight_sharing.cpp recipients	implemented	-
 0x2bc4ff0	c6::visibility::Manager::IsVisibleToNonOwner	tests/sight_sharing.cpp recipients	implemented	Host unit definition lookup, null unit returns false

@@ -1,6 +1,9 @@
 #include "c6/discovery.hpp"
 #include "c6/contact.hpp"
 #include "c6/relics.hpp"
+#include "c6/capabilities.hpp"
+#include "c6/npc.hpp"
+#include "c6/resource_reveal.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -201,7 +204,9 @@ void contents() {
 }
 
 void first_contact() {
-    for (bool territory : {false, true}) {
+    enum Scenario { territory_revealed, unit_revealed, unit_arrives };
+    for (auto scenario : {territory_revealed, unit_revealed, unit_arrives}) {
+        const bool territory = scenario == territory_revealed;
         Fixture f;
         f.config.game_mode = 0xe9685ee7;
         f.config.slots[0].SetAsHuman();
@@ -233,11 +238,18 @@ void first_contact() {
             ++encounters;
         };
         if (territory) f.tiles.plots[index].owner = 0;
-        else f.add(1, 0x4000, 7);
+        else if (scenario == unit_revealed) f.add(1, 0x4000, 7);
         const Id viewer = territory ? 1 : 0;
         f.sight.ChangeVisibilityCount(viewer, index, 0);
         check(meetings == int(territory) && !encounters, "revealed territory but hidden units");
         f.sight.ChangeVisibilityCount(viewer, index, 1);
+        if (scenario == unit_arrives) {
+            f.units.plot = [](const auto&, const auto&) { return init::PlacementPlot{}; };
+            auto& unit = *f.units.Create(1, 0x4000);
+            check(!meetings && f.units.Set(unit, {0, 1}, false) == 1 && !meetings &&
+                  f.units.Set(unit, site, false) == 1 && meetings == 1 && encounters == 1,
+                  "entering existing sight dispatches diplomacy before the unit encounter");
+        }
         f.sight.ChangeVisibilityCount(viewer, index, -1);
         f.sight.ChangeVisibilityCount(viewer, index, 1);
         check(meetings == 1 && encounters == int(!territory) && sessions.open.size() == 1 &&
@@ -277,6 +289,170 @@ void wonder_relic() {
           "second wonder tile cannot grant a duplicate award");
 }
 
+void incite_targets() {
+    InciteTargets weights{{2, 1}, {3, 2}, {0, 2}};
+    check(HigherInciteWeight(weights[1], weights[0]) && !HigherInciteWeight(weights[2], weights[1]),
+          "signed descending weights and stable ties");
+    StableSortItems(weights);
+    check(weights == InciteTargets{{3, 2}, {0, 2}, {2, 1}}, "stable order");
+    BarbarianTribe tribe;
+    tribe.incite_targets = weights;
+    tribe.AddInciteTarget(2);
+    tribe.AddInciteTarget(2);
+    tribe.AddInciteTarget(1);
+    tribe.AddInciteTarget(3);
+    auto copied = tribe.GetInciteTargets();
+    check(copied == InciteTargets{{2, 3}, {3, 3}, {0, 2}, {1, 1}}, "ties keep latest ranking");
+    copied.clear();
+    check(tribe.incite_targets.size() == 4, "target snapshot");
+    diplomacy::DiplomaticRelations relations{5};
+    diplomacy::PlayerDiplomacy people[4];
+    for (int id = 0; id < 4; ++id) {
+        people[id].player = id;
+        relations.players[id] = &people[id];
+    }
+    check(tribe.GetAvailableInciteTargetsForPlayer(-1, relations).empty() &&
+          tribe.GetAvailableInciteTargetsForPlayer(4, relations).empty() &&
+          tribe.SelectInciteTarget(0, relations) == -1, "absent player and unmet targets");
+    relations.SetHasMet(2, 1, 1);
+    relations.SetHasMet(2, 3, 1);
+    check(tribe.GetAvailableInciteTargetsForPlayer(2, relations) == InciteTargets{{3, 3}, {1, 1}} &&
+          tribe.SelectInciteTarget(2, relations) == 3, "exclude self, retain known targets in rank order");
+}
+
+void clan_movement() {
+    Fixture f;
+    const std::vector<NpcUnitDefinition> definitions;
+    NpcPlayer barbarian{3, f.tiles, definitions};
+    BarbarianManager manager;
+    manager.player = &barbarian;
+    manager.improvement = 0;
+    manager.tribes.resize(3);
+    auto& tribe = manager.tribes[1];
+    auto* camp = f.map.GetPlot(6);
+    tribe.camp = manager.tribes[2].camp = camp->location;
+    f.tiles.plots[6].improvement = 0;
+    const auto& reader = manager;
+    check(manager.GetPlayer() == &barbarian && !manager.IsPlotBarbarianCamp(nullptr) &&
+          !manager.IsPlotBarbarianCamp(f.map.GetPlot(index)) && manager.IsPlotBarbarianCamp(camp),
+          "match current camp improvement");
+    check(manager.EditTribe(1) == &tribe && manager.GetTribe(1) == &tribe && reader.GetTribe(1) == &tribe &&
+          !manager.EditTribe(-1) && !manager.GetTribe(3) && !reader.GetTribe(-1), "tribe slot range");
+    check(tribe.GetCampLocation() == camp->location &&
+          reader.GetTribeByCampLocation(camp->location) == &tribe &&
+          manager.GetTribeByCampLocation(camp->location) == &tribe &&
+          manager.EditTribeByCampLocation(camp->location) == &tribe &&
+          !manager.EditTribeByCampLocation(init::invalid) && !reader.GetTribeByCampLocation(init::invalid) &&
+          !manager.GetTribeByCampLocation(site), "first matching camp, regardless of alive flag");
+    capabilities::Manager caps;
+    f.game.capability_manager = &caps;
+    f.rules.barbarians = &manager;
+    f.rules.clans_active = true;
+    auto foreign = f.rules.GetUnit(f.add(1, 0x4000, 3));
+    const auto local = f.add(3, 0x3000, 2);
+    auto own = f.rules.GetUnit(local);
+    check(!Clans::IsActive(caps), "empty capabilities override");
+    f.rules.UnitMoved(*foreign, init::invalid);
+    check(tribe.incite_targets.empty(), "clan mode inactive");
+    caps.Initialize(capabilities::Rules{{0x6e293fcc}});
+    check(Clans::IsActive(caps), "clan capability");
+    Clans::OnForeignUnitMovedNearCamp(manager, true, nullptr, camp);
+    Clans::OnForeignUnitMovedNearCamp(manager, true, &*foreign, nullptr);
+    Clans::OnForeignUnitMovedNearCamp(manager, false, &*foreign, camp);
+    Clans::OnForeignUnitMovedNearCamp(manager, true, &*own, camp);
+    f.rules.VisitCamp(*foreign, f.map.GetPlot(index));
+    foreign->location = init::invalid;
+    f.rules.UnitMoved(*foreign, site);
+    check(tribe.incite_targets.empty(), "invalid movement, wrong improvement or own unit");
+    foreign->location = site;
+    f.rules.UnitMoved(*foreign, init::invalid);
+    check(!f.game.players[3].HasEncountered(1) && tribe.incite_targets == InciteTargets{{1, 1}},
+          "movement near camp counts without sight");
+    f.rules.VisitCamp(*foreign, camp);
+    Clans::OnForeignUnitMovedNearCamp(manager, true, &*foreign, camp);
+    auto& local_unit = f.units.State(3).units.at(local.id);
+    check(local_unit.GetBarbarianTribeIndex() == -1, "unaffiliated unit");
+    Clans::OnViewForeignUnit(manager, true, &*foreign, f.map.GetPlot(index), f.units);
+    local_unit.barbarian_tribe = 1;
+    auto second = f.add(3, 0x5000, 8);
+    f.units.State(3).units.at(second.id).barbarian_tribe = 1;
+    Clans::OnViewForeignUnit(manager, true, &*own, f.map.GetPlot(index), f.units);
+    Clans::OnViewForeignUnit(manager, false, &*foreign, f.map.GetPlot(index), f.units);
+    check(tribe.incite_targets == InciteTargets{{1, 3}}, "no credit from unaffiliated or own sightings");
+    Clans::OnViewForeignUnit(manager, true, &*foreign, f.map.GetPlot(index), f.units);
+    f.rules.ViewUnit(3, *foreign, index, false);
+    check(tribe.incite_targets == InciteTargets{{1, 7}} && manager.tribes[2].incite_targets.empty() &&
+          !f.gameplay.calls && !f.map_random.calls, "each clan unit at origin counts, including repeats");
+}
+
+void team_sight() {
+    Fixture f;
+    diplomacy::Manager sessions;
+    diplomacy::DiplomaticRelations relations{4};
+    diplomacy::PlayerDiplomacy people[2];
+    contact::Manager contacts{f.game, relations, sessions, 6, &f.sight};
+    for (int i = 0; i < 2; ++i) {
+        people[i].player = i;
+        relations.players[i] = &people[i];
+        people[i].AddDynamicVisibility(i + 1, 4, 7);
+        f.config.slots[i].team = 9;
+    }
+    contacts.owner = [](const Map::Plot&) { return -1; };
+    contacts.sources = {{.index=4, .tech=true}};
+    f.rules.contacts = &contacts;
+    relations.allies_share_visibility = true;
+    relations.effects.sight = &f.sight;
+    f.tiles.plots[index].continent = 1;
+    f.tiles.plots[6].feature = 1;
+    f.sight.ChangeVisibilityCount(0, index, 1);
+    f.sight.ChangeVisibilityCount(0, 6, 0);
+    f.processor.turn = 7;
+    f.game.InitializeTeams();
+    check(relations.IsPermanentlyAllied(0, 1) && relations.GetDeclaredFriendshipTurn(0, 1) == 7 &&
+          people[0].GetVisibilityOn(1) == 1 && people[1].GetVisibilityOn(0) == 2,
+          "mutual alliance then both diplomatic visibility checks");
+    check(f.sight.GetOutgoingVisibility(0).at(1).count == 2 &&
+          f.sight.GetVisibility(1).GetVisibilityCount(index) == 1 &&
+          f.game.players[1].HasFoundContinent(1) && !f.game.players[1].GetRevealedFeature(1),
+          "one shared contribution and unknown visitor state for a grant without sight");
+    f.sight.AddOutgoingVisibilityBlocker(0, 1);
+    f.tiles.plots[7].feature = 1;
+    f.sight.ChangeVisibilityCount(0, 7, 0);
+    check(!f.game.players[1].GetRevealedFeature(1), "blocked grant");
+    f.sight.RemoveOutgoingVisibilityBlocker(0, 1);
+    check(f.game.players[1].GetRevealedFeature(1), "unblocking visits revealed state");
+}
+
+void placement_and_resources() {
+    Fixture f;
+    f.defs.resources = {{123, 0xa9f06a65, "luxury"}};
+    f.tiles.plots[index].resource = 0;
+    plot_yield::Player viewers[2];
+    for (Id id : {0, 1}) {
+        viewers[id].unlocked = {true};
+        f.tiles.players.slots[id] = {id, &viewers[id]};
+    }
+    resource_reveal::Builder resources{f.game, f.sight, f.tiles};
+    f.sight.resources = &resources;
+    std::vector<Id> reveals;
+    resources.resource_revealed = [&](Id player, Id resource) {
+        check(resource == 0 && f.tiles.ReadRevealedResource(player, index) == 0,
+              "yield rules see layer before signal");
+        reveals.push_back(player);
+    };
+    f.sight.ChangeVisibilityCount(0, index, 0);
+    check(reveals.empty() && f.tiles.ReadRevealedResource(0, index) == -1, "revelation without sight");
+    f.sight.ChangeVisibilityCount(0, index, 1);
+    f.sight.AddOutgoingVisibility(0, 1);
+    check(reveals == std::vector<Id>{0, 1}, "direct sight and shared discovery update resources");
+
+    f.units.plot = [](const auto&, const auto&) { return init::PlacementPlot{}; };
+    auto* unit = f.units.Create(1, 0x4000);
+    check(unit && f.units.Set(*unit, site, false) == 1 && f.game.players[0].HasEncountered(1) &&
+          !f.game.players[1].HasEncountered(1) && !f.game.players[3].HasEncountered(1),
+          "placement into existing sight encounters foreign unit only");
+}
+
 void columns() {
     Fixture f;
     auto& p = f.game.players[0];
@@ -305,6 +481,10 @@ int main() {
         contents();
         first_contact();
         wonder_relic();
+        incite_targets();
+        clan_movement();
+        team_sight();
+        placement_and_resources();
         columns();
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';
