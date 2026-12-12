@@ -1,0 +1,52 @@
+rva	implementation	test	status	limits
+0x1fe4be0	c6::city_command_requests::Request::Request	tests/city_command_requests.cpp construction	implemented	-
+0x1fe6f80	c6::city_command_requests::Command::Command	tests/city_command_requests.cpp construction	implemented	-
+0x1ffb960	c6::city_command_requests::Definitions::FindBuilding	tests/city_command_requests.cpp purchases	implemented	Ordered type hashes. Returns collection index or -1.
+0x1ffbc00	c6::city_command_requests::Definitions::FindDistrict	tests/city_command_requests.cpp purchases	implemented	Ordered type hashes. Returns collection index or -1.
+0x271c6c0	c6::city_command_requests::Cache::CanStartCommand	tests/city_command_requests.cpp citizen_commands, queued_purchase, routing	implemented	District lookup and live handler bindings supplied.
+0x271c820	c6::city_command_requests::Cache::RequestCommand	tests/city_command_requests.cpp citizen_commands, queued_purchase, routing	implemented	Cached active bit and broadcast supplied.
+0x2819380	c6::CityCommandRegistry::Handler::MakeRequest	tests/city_command_requests.cpp construction	implemented	-
+0x2819450	c6::CityCommandRegistry::Handler::MakeParameters	tests/city_command_requests.cpp construction	implemented	-
+0x2819510	c6::city_command_requests::SetFocus::Write	tests/city_command_requests.cpp parameters	implemented	-
+0x2819570	c6::city_command_requests::SetFocus::Read(istream)	tests/city_command_requests.cpp parameters	implemented	-
+0x28195d0	c6::city_command_requests::SetFocus::Read(Inputs)	tests/city_command_requests.cpp parameters	implemented	Scalar map values and the low byte for enabled.
+0x2819840	c6::city_command_requests::SetFocus::MakeParameters	tests/city_command_requests.cpp parameters	implemented	-
+0x2819920	c6::city_command_requests::SetFocus::SetFocus	tests/city_command_requests.cpp parameters	implemented	-
+0x2819b80	c6::city_command_requests::Destroy::Write	tests/city_command_requests.cpp parameters	implemented	-
+0x2819bc0	c6::city_command_requests::Destroy::Read(istream)	tests/city_command_requests.cpp parameters	implemented	-
+0x2819c00	c6::city_command_requests::Destroy::Read(Inputs)	tests/city_command_requests.cpp parameters	implemented	Directive supplied as a number or precomputed hash.
+0x281a160	c6::city_command_requests::Destroy::MakeParameters	tests/city_command_requests.cpp parameters	implemented	-
+0x281a4a0	c6::city_command_requests::Destroy::Destroy	tests/city_command_requests.cpp parameters	implemented	-
+0x281a820	c6::city_command_requests::ManageCitizen::Write	tests/city_command_requests.cpp parameters	implemented	-
+0x281a870	c6::city_command_requests::ManageCitizen::Read(istream)	tests/city_command_requests.cpp parameters	implemented	-
+0x281a8c0	c6::city_command_requests::ManageCitizen::Read(Inputs)	tests/city_command_requests.cpp parameters	implemented	-
+0x281aab0	c6::city_command_requests::ManageCitizen::MakeParameters	tests/city_command_requests.cpp parameters	implemented	-
+0x281ac10	c6::city_command_requests::ManageCitizen::ManageCitizen	tests/city_command_requests.cpp parameters	implemented	-
+0x281b310	c6::CityCommandRegistry::MakeRequest	tests/city_command_requests.cpp construction	implemented	Unsupported slots have no handler.
+0x281b360	c6::CityCommandRegistry::MakeParameters	tests/city_command_requests.cpp construction	implemented	Unsupported slots have no handler.
+0x281dbc0	c6::city_command_requests::Purchase::Purchase	tests/city_command_requests.cpp purchases	implemented	Base purchase field defaults shared by XP1.
+0x281eb30	c6::city_command_requests::SwapTileOwner::Write	tests/city_command_requests.cpp parameters	implemented	-
+0x281eb80	c6::city_command_requests::SwapTileOwner::Read(istream)	tests/city_command_requests.cpp parameters	implemented	-
+0x281ebd0	c6::city_command_requests::SwapTileOwner::Read(Inputs)	tests/city_command_requests.cpp parameters	implemented	-
+0x281eee0	c6::city_command_requests::SwapTileOwner::MakeParameters	tests/city_command_requests.cpp parameters	implemented	-
+0x281f010	c6::city_command_requests::SwapTileOwner::SwapTileOwner	tests/city_command_requests.cpp parameters	implemented	-
+0x2820720	c6::city_command_requests::Purchase::Write	tests/city_command_requests.cpp purchases	implemented	-
+0x28207c0	c6::city_command_requests::Purchase::Read(istream)	tests/city_command_requests.cpp purchases	implemented	-
+0x2820860	c6::city_command_requests::Purchase::Read(Inputs)	tests/city_command_requests.cpp purchases	implemented	XP1 parameters with supplied definitions. XP2 inherits this reader.
+0x2821220	c6::city_command_requests::Purchase::MakeParameters	tests/city_command_requests.cpp purchases	implemented	-
+0x2c7b310	c6::city_command_requests::CityCommands::CanStart	tests/city_command_requests.cpp citizen_commands, queued_purchase, routing	implemented	District lookup and live handler bindings supplied.
+0x2c7b470	c6::city_command_requests::CityCommands::Request	tests/city_command_requests.cpp citizen_commands, queued_purchase, routing	implemented	Cached active bit and broadcast supplied.
+0x2c9ac60	c6::message_stream::Write(NotificationTarget)	tests/city_command_requests.cpp component_streams	implemented	Throws on short stream operations.
+0x2c9acc0	c6::message_stream::Read(NotificationTarget)	tests/city_command_requests.cpp component_streams	implemented	Throws on short stream operations.
+0x2c9af20	c6::message_stream::Write(PlotCoord)	tests/city_command_requests.cpp component_streams	implemented	Throws on short stream operations.
+0x2c9af50	c6::message_stream::Read(PlotCoord)	tests/city_command_requests.cpp component_streams	implemented	Throws on short stream operations.
+0x2d20f80	c6::city_command_requests::Request::Write	tests/city_command_requests.cpp archived_keep	implemented	-
+0x2d20fc0	c6::city_command_requests::Request::Read	tests/city_command_requests.cpp archived_keep	implemented	Complete bodies with matching registry.
+0x2d21010	c6::city_command_requests::Message::Message()	tests/city_command_requests.cpp archived_keep	implemented	-
+0x2d21070	c6::city_command_requests::Message::Message(Target,Request)	tests/city_command_requests.cpp archived_keep	implemented	-
+0x2d210e0	c6::city_command_requests::Message::Init	tests/city_command_requests.cpp archived_keep	implemented	-
+0x2d21110	c6::city_command_requests::Message::Execute	tests/city_command_requests.cpp citizen_commands, queued_purchase, routing	implemented	Live manager. District lookup, purchase binding and blocker subscriber supplied.
+0x2d21230	c6::city_command_requests::Message::PutInBufferBody	tests/city_command_requests.cpp archived_keep	implemented	-
+0x2d21260	c6::city_command_requests::Message::SetFromBufferBody	tests/city_command_requests.cpp archived_keep	implemented	Complete bodies with matching registry.
+0x2d21380	c6::city_command_requests::Request::operator=	tests/city_command_requests.cpp construction	implemented	-
+0x2d21460	c6::city_command_requests::Command::operator=	tests/city_command_requests.cpp construction	implemented	-

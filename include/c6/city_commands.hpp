@@ -3,6 +3,7 @@
 #include "c6/production.hpp"
 #include "c6/turn.hpp"
 
+#include <memory>
 #include <variant>
 
 namespace c6 {
@@ -10,6 +11,11 @@ namespace builder { struct Improvement; }
 namespace city_transfer { struct World; }
 namespace found_city { struct Record; }
 namespace monopolies { struct Manager; }
+namespace city_command_requests {
+struct Parameters;
+struct Inputs;
+struct Request;
+}
 struct CityPurchase;
 struct CityCommandManager;
 
@@ -40,7 +46,10 @@ struct CityCommand {
     };
     std::int32_t type = -1;
     // A single integer is a Destroy directive.
-    std::variant<std::monostate, PurchaseRequest, Focus, Location, std::int32_t> parameters{};
+    using Payload = std::variant<std::monostate, PurchaseRequest, Focus, Location, std::int32_t>;
+    Payload parameters{};
+    std::int32_t flags = 0;
+    Hash modifiers = 0;
 };
 
 struct CityCommandResults {
@@ -57,7 +66,10 @@ struct CityCommandRegistry {
         std::function<bool(const CityCommandManager&, const CityCommand&, bool, CityCommandResults*)> can_start{};
         std::function<bool(const CityCommandManager&, const CityCommand&)> start{};
         std::function<bool(const CityCommandManager&)> updates_blocking{};
+        static std::shared_ptr<city_command_requests::Parameters> MakeParameters();
+        std::shared_ptr<city_command_requests::Parameters> (*make_parameters)() = MakeParameters;
         Id type = -1;
+        bool MakeRequest(const city_command_requests::Inputs&, city_command_requests::Request&) const;
         void Register(Id);
         [[nodiscard]] Id GetType() const;
         [[nodiscard]] Hash GetHash() const;
@@ -69,6 +81,8 @@ struct CityCommandRegistry {
     [[nodiscard]] Hash GetHash(Id) const;
     [[nodiscard]] const Handler* GetHandler(Id) const;
     [[nodiscard]] const Handler* GetHandlerFromHash(Hash) const;
+    bool MakeRequest(Hash, const city_command_requests::Inputs&, city_command_requests::Request&) const;
+    bool MakeParameters(Id, city_command_requests::Request&) const;
     void RegisterPurchase();
     void RegisterDestroy();
     void RegisterSetFocus();

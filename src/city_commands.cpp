@@ -2,6 +2,7 @@
 
 #include "c6/builder.hpp"
 #include "c6/city_transfer.hpp"
+#include "c6/city_command_requests.hpp"
 #include "c6/monopolies.hpp"
 #include "c6/purchase.hpp"
 
@@ -88,19 +89,22 @@ const CityCommandRegistry::Handler* CityCommandRegistry::GetHandlerFromHash(Hash
 // Linux XP2 RVA 0x2819480
 void CityCommandRegistry::RegisterSetFocus() {
     Register({CityCommand::set_focus, SetFocus::CanStart, SetFocus::Start,
-        [](const auto&) { return SetFocus::UpdatesEndTurnBlockingState(); }});
+        [](const auto&) { return SetFocus::UpdatesEndTurnBlockingState(); },
+        city_command_requests::SetFocus::MakeParameters});
 }
 
 // Linux XP2 RVA 0x281a790
 void CityCommandRegistry::RegisterManageCitizen() {
     Register({CityCommand::manage_citizen, ManageCitizen::CanStart, ManageCitizen::Start,
-        [](const auto&) { return ManageCitizen::UpdatesEndTurnBlockingState(); }});
+        [](const auto&) { return ManageCitizen::UpdatesEndTurnBlockingState(); },
+        city_command_requests::ManageCitizen::MakeParameters});
 }
 
 // Linux XP2 RVA 0x281eaa0
 void CityCommandRegistry::RegisterSwapTileOwner() {
     Register({CityCommand::swap_tile_owner, SwapTileOwner::CanStart, SwapTileOwner::Start,
-        [](const auto&) { return SwapTileOwner::UpdatesEndTurnBlockingState(); }});
+        [](const auto&) { return SwapTileOwner::UpdatesEndTurnBlockingState(); },
+        city_command_requests::SwapTileOwner::MakeParameters});
 }
 
 // Linux XP2 RVA 0x2704f30
@@ -117,7 +121,7 @@ void CityCommandRegistry::RegisterPurchase() {
         },
         [](const auto& manager) {
             return manager.purchase && manager.purchase->UpdatesEndTurnBlockingState();
-        }});
+        }, city_command_requests::Purchase::MakeParameters});
 }
 
 // Linux XP2 RVA 0x281ff00
@@ -135,7 +139,8 @@ void CityCommandRegistry::RegisterDestroy() {
             Destroy{ctx.world, request.type}.Start(ctx.city, Decision(request));
             return true;
         },
-        [](const auto&) { return Destroy::UpdatesEndTurnBlockingState(); }});
+        [](const auto&) { return Destroy::UpdatesEndTurnBlockingState(); },
+        city_command_requests::Destroy::MakeParameters});
 }
 
 // City command registration order from XP2 InitializeComponents (0x2d77d86).

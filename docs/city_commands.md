@@ -4,7 +4,9 @@ The [function records](functions/city_commands.tsv) list the native addresses,
 direct tests and limits. The command manager uses a registry shared across
 cities. Set up a `CityCommandContext` with the [transfer world](city_transfer.md)
 and a live city record. Use the same player, city and queue for a bound
-[CityPurchase](purchase.md). Commands use decoded parameters.
+[CityPurchase](purchase.md). For input from a scalar map or a message body, use the
+[request and delivery path](city_command_requests.md). The live manager
+receives decoded parameters.
 
 ## Registration and dispatch
 
@@ -105,7 +107,7 @@ gameplay RNG seed 3017048674, 601 calls, zero resets and locks, and
 synchronous byte 1. The four archived streams have unchanged recorded
 fields across those snapshots. The test checks only the gameplay stream.
 
-Other tests are synthetic. No live engine ran. Event delivery, wire format,
+Other tests in this module are synthetic. No live engine ran. Event delivery,
 generic variant-map decoding and full game initialization remain external.
 The implementation guards invalid handler indices and missing map plots
 where native code assumes a valid input. Supply valid focus indices and
