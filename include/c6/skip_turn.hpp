@@ -3,10 +3,19 @@
 #include "c6/movement.hpp"
 
 #include <cstdint>
+#include <functional>
+#include <map>
+#include <memory>
 #include <optional>
 #include <vector>
 
+namespace c6::fortify { struct ProcessingData; }
+
 namespace c6::skip_turn {
+
+using ProcessingData = fortify::ProcessingData;
+struct Manager;
+struct BaseHandler;
 
 inline constexpr std::uint32_t awake = 0x6b25012e;
 inline constexpr std::uint32_t operation = 0x490cc8e1;
@@ -28,16 +37,46 @@ struct PathCache {
     void ClearPathCache();
 };
 
-// Only the fields read by replacement or initialized by a fresh Skip Turn.
-// A prior Move To's parameters are never consulted by this cancellation path.
-struct Node {
-    std::int32_t runtime_id;
-    std::int32_t push_turn;
-    std::uint32_t previous_activity;
-    std::int32_t previous_automation;
+struct Parameters {
+    PlotCoord target;
+    std::int32_t modifiers;
+};
+
+struct Operation {
+    std::int32_t runtime_id = -1;
     std::int32_t directive = -1;
-    std::uint32_t flags = 0;
+    std::shared_ptr<Parameters> parameters{};
+    std::int32_t flags = 0;
+    bool operator==(const Operation&) const = default;
+};
+
+struct Request : Operation {
+    bool append = false;
+    bool from_user = false;
+};
+
+enum class InsertMode : std::int32_t { use_request, clear, append, prepend };
+
+struct Node : Operation {
+    std::int32_t push_turn = 0;
+    std::uint32_t previous_activity = UINT32_MAX;
+    std::int32_t previous_automation = -1;
+    Node();
+    // Local constructors for supplying existing state.
+    Node(const Operation& value, std::int32_t turn = 0, std::uint32_t activity = UINT32_MAX,
+         std::int32_t automation = -1)
+        : Operation(value), push_turn(turn), previous_activity(activity),
+          previous_automation(automation) {}
+    Node(std::int32_t id, std::int32_t turn, std::uint32_t activity, std::int32_t automation)
+        : Node(Operation{id}, turn, activity, automation) {}
     bool operator==(const Node&) const = default;
+};
+
+struct StartData {
+    bool remove;
+    bool action;
+
+    StartData();
 };
 
 struct Operations {
@@ -47,6 +86,27 @@ struct Operations {
     std::int32_t fortify_turns = 0;
     std::int32_t espionage_operation = -1;
     bool needs_movement_completion = false;
+    bool delayed_death = false;
+    PlotCoord location{-9999, -9999};
+
+    [[nodiscard]] std::int32_t GetOperationTimer() const;
+    [[nodiscard]] std::int32_t GetAutomateType() const;
+    [[nodiscard]] bool GetNeedsMovementCompletion() const;
+    void SetNeedsMovementCompletion(bool);
+    [[nodiscard]] bool IsDelayedDeath() const;
+    [[nodiscard]] bool IsBusy() const;
+    [[nodiscard]] bool IsAutomated() const;
+};
+
+// Formation state shared by all its members. Missing units resolve to null.
+struct FormationState {
+    movement::Formation& formation;
+    PlotCoord location;
+    std::function<Manager*(movement::Id)> find;
+    bool evaluating = false;
+
+    void SetEvaluatingOperation(bool);
+    void CompleteMovement();
 };
 
 // Resolved player, game, registry and placement queries for one unit.
@@ -67,6 +127,15 @@ struct Context {
     bool unit_human;
     std::uint32_t friendly_count;
     std::uint32_t plot_unit_limit;
+    bool immobile = false;
+    bool spy = false;
+    bool makes_trade_routes = false;
+    bool move_disabled = false;
+    const Map* map = nullptr;
+    std::function<bool(const Map::Plot&)> visible_to_owner{};
+    std::function<bool(PlotCoord)> visible_to_any_human{};
+    // Optional additional runtime registrations. Built-ins use skip_id and move_to_id.
+    std::map<std::int32_t, const BaseHandler*> handlers{};
 };
 
 enum class EventType : std::uint32_t {
@@ -75,6 +144,9 @@ enum class EventType : std::uint32_t {
     started = 0x3d4006f2,
     deactivated = 0xa60328c5,
     emptied = 0x383669f1,
+    user_operation = 0x7b4264e9,
+    movement_completed = 0x6e7ef927,
+    segment_ended = 0xcb0345f1,
 };
 
 struct Event {
@@ -82,6 +154,7 @@ struct Event {
     std::uint32_t subtype = 0;
     std::optional<std::int32_t> first{};
     std::optional<std::int32_t> second{};
+    std::optional<PlotCoord> location{};
     bool operator==(const Event&) const = default;
 };
 
@@ -95,31 +168,109 @@ struct Effects {
     virtual void UpdateEndTurnBlockingState(std::int32_t owner) = 0;
 };
 
-// Local diagnostics. The native message returns void.
-enum class Result { started, busy, rejected_retained, rejected_removed };
+struct BaseHandler {
+    // Local registration helper for built-in and supplied handlers.
+    explicit BaseHandler(std::uint32_t operation_hash) : hash(operation_hash) {}
+    virtual ~BaseHandler() = default;
+    const std::uint32_t hash;
 
-// Borrow a resolved actor and its formation's path cache (null without a formation).
-// Keep the queue, links, identity and activity stable during callbacks.
+    virtual bool CheckInsert(Manager&, Request&) const;
+    virtual bool CanBeInterrupted() const;
+    virtual bool CanStart(const Manager&, const Operation&, std::optional<PlotCoord> plot,
+                          bool visible_only) const = 0;
+    virtual void Start(Manager&, const Node&, StartData&) const;
+    virtual bool Update(Manager&, const Node&, ProcessingData&) const;
+    virtual bool CheckComplete(Manager&, const Node&, ProcessingData&) const;
+    virtual bool TimerComplete(Manager&, const Node&, ProcessingData&) const;
+    virtual std::int32_t CalculateTimer(const Manager&, const Node&, std::int32_t base,
+                                        std::int32_t steps) const;
+    virtual bool Deactivate(Manager&, const Node&) const;
+};
+
+struct SkipTurn : BaseHandler {
+    // Linux XP2 RVA 0x2dac8b0
+    SkipTurn() : BaseHandler(GetOperationHash()) {}
+    static std::uint32_t GetOperationHash();
+    bool CanStart(const Manager&, const Operation&, std::optional<PlotCoord>, bool) const override;
+    void Start(Manager&, const Node&, StartData&) const override;
+};
+
+struct MoveTo : BaseHandler {
+    // Linux XP2 RVA 0x2da42e0
+    MoveTo() : BaseHandler(GetOperationHash()) {}
+    static std::uint32_t GetOperationHash();
+    static Request MakeRequest(const Context&, std::int32_t x, std::int32_t y, std::int32_t flags);
+    const Map::Plot* GetTargetPlot(const Manager&, const Node&) const;
+    bool CanStart(const Manager&, const Operation&, std::optional<PlotCoord>, bool) const override;
+    void Start(Manager&, const Node&, StartData&) const override;
+    bool Update(Manager&, const Node&, ProcessingData&) const override;
+    bool CheckComplete(Manager&, const Node&, ProcessingData&) const override;
+    bool TimerComplete(Manager&, const Node&, ProcessingData&) const override;
+    std::int32_t CalculateTimer(const Manager&, const Node&, std::int32_t base,
+                                std::int32_t steps) const override;
+    bool Deactivate(Manager&, const Node&) const override;
+};
+
+// Diagnostics for the last branch taken. The native message returns void.
+enum class Result { empty, missing_actor, missing_handler, insertion_vetoed, queued, started,
+                    continued, busy, rejected_retained, rejected_removed };
+
+// The actor lookup stays separate from the operation manager for undeliverable messages.
+struct UnitOperation {
+    std::int32_t owner;
+    movement::Id unit;
+    Request request;
+    InsertMode mode = InsertMode::use_request;
+
+    Result Execute(const std::function<bool(std::int32_t)>& valid_owner,
+                   const std::function<Manager*(std::int32_t, movement::Id)>& find) const;
+};
+
 struct Manager {
     movement::Unit& unit;
     Operations& operations;
     PathCache* cache;
     const Context& context;
     Effects& effects;
+    FormationState* formation = nullptr;
+    std::function<bool(movement::Unit&, const Node&, ProcessingData&)> update_move{};
 
+    // Convenience entry points for a parameter-free Skip Turn.
     [[nodiscard]] bool HandlerCanStart() const;
     [[nodiscard]] bool CanStart(bool visible_only = false, bool supplied_plot = false) const;
-    // Execute a delivered, parameter-free replacement. No preliminary CanStart.
     Result Execute();
-    // Retry a retained Skip Turn on a later activation.
+
+    [[nodiscard]] bool CanCurrentOperationBeInterrupted(std::int32_t requested) const;
+    [[nodiscard]] bool CanStart(const Operation&, std::optional<PlotCoord> plot = {},
+                                bool visible_only = false) const;
+    Result Execute(const Request&, InsertMode = InsertMode::use_request);
+    Result Add(const Request&, InsertMode = InsertMode::use_request);
+    void GetPushNodeDefaults(Node&, bool has_unit = true) const;
+    Result InsertAtEnd(const Node&, bool activate);
     Result Activate();
+    void Start(StartData&);
+    void Continue(ProcessingData&);
+    void PopFront();
+    void DeleteNode(std::size_t index);
+    void Clear();
+    void Deactivate();
+    void CompleteMovement();
+
+    void SetActivityType(std::uint32_t activity);
+    void SetAutomateType(std::int32_t automation);
+    [[nodiscard]] bool IsReadyToSelect() const;
+    [[nodiscard]] bool IsDoingPartialMove() const;
+    [[nodiscard]] bool ShouldShowMoves() const;
+    [[nodiscard]] std::int32_t CalculateTimer(std::int32_t steps) const;
+    void UpdateTimer(std::int32_t steps);
+    void SetTimer(std::int32_t timer);
+    void Send(Event event);
 
 private:
+    [[nodiscard]] const BaseHandler* FindHandler(std::int32_t id) const;
+    [[nodiscard]] const BaseHandler& FrontHandler() const;
+    [[nodiscard]] std::optional<PlotCoord> CurrentPlot() const;
     void CheckQueue() const;
-    void SetActivityType(std::uint32_t activity);
-    void Deactivate();
-    void PopFront();
-    void Send(Event event);
 };
 
 }  // namespace c6::skip_turn

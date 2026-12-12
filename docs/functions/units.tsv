@@ -3,6 +3,7 @@ rva	implementation	test	status	limits
 0x1fe48a0	c6::CityBuildQueue::Front()	tests/turn.cpp test_completion_delivery	implemented	Mutable queue front or null.
 0x1fe5090	c6::CityBuildQueue::Front() const	tests/turn.cpp test_completion_delivery	implemented	Const queue front or null.
 0x1fe5510	c6::skip_turn::PathCache::ClearPathCache	tests/skip_turn.cpp Replacement	partial	Invalid coordinate assignment inlined in cache clearing.
+0x2004610	c6::skip_turn::Operations::IsDelayedDeath	tests/skip_turn.cpp StateChanges	implemented	-
 0x20dee90	c6::fortify::IsCombat	tests/fortify.cpp Eligibility	implemented	Caller supplies melee, ranged and bombard strength.
 0x20f33b0	c6::fortify::GetFortifyTurns	tests/fortify.cpp Counter	implemented	-
 0x213cc90	c6::movement::Unit::GetMovesRemaining	tests/movement.cpp CheckUnit	implemented	-
@@ -31,7 +32,7 @@ rva	implementation	test	status	limits
 0x293d590	c6::movement::Formation::GetIgnores	tests/movement.cpp CheckFormation	implemented	Feature overload.
 0x293d6d0	c6::movement::Formation::GetIgnores	tests/movement.cpp CheckFormation	implemented	Shore flag.
 0x293d830	c6::movement::Formation::GetIgnores	tests/movement.cpp CheckFormation	implemented	River flag.
-0x293d8e0	c6::skip_turn::PathCache::ClearPathCache	tests/skip_turn.cpp Replacement	implemented	Path contents and coordinates checked at the empty queue report.
+0x293d8e0	c6::skip_turn::PathCache::ClearPathCache	tests/skip_turn.cpp HandlerContracts	implemented	-
 0x293e7f0	c6::movement::formation_moves	tests/movement.cpp CheckFormation	partial	Domain specialization exercised through GetBaseMoves with the default domain only.
 0x293e8d0	c6::movement::formation_moves	tests/movement.cpp CheckFormation	implemented	Integer reduction checked through GetMaxMoves.
 0x293e9c0	c6::movement::Formation::SetHasMoved	tests/movement.cpp CheckFinishAndRestore	partial	Only the false assignment is implemented and tested.
@@ -49,7 +50,7 @@ rva	implementation	test	status	limits
 0x2949170	c6::movement::Step::MovementCost	tests/movement.cpp CheckZoneOfControl	implemented	Mutable Values overload with supplied spatial ZOC result.
 0x2949850	c6::movement::Step::ApplyMovementRules	tests/movement.cpp CheckPlotCosts	implemented	Nine stock rules with resolved plot and unit inputs.
 0x294abb0	c6::movement::Formation::has_moved	tests/movement.cpp CheckFormation	partial	Direct state access. No standalone getter test.
-0x294aee0	c6::skip_turn::Manager::PopFront	tests/skip_turn.cpp FailedActivation	partial	Automation sentinel comparison inlined into readiness.
+0x294aee0	c6::skip_turn::Operations::IsAutomated	tests/skip_turn.cpp StateChanges	implemented	-
 0x2a0b240	c6::Processor	tests/turn.cpp test_handoffs	partial	New-game defaults and implicit identity order only. Roster provided externally.
 0x2a0bef0	c6::Processor::BeginTurn	tests/turn.cpp test_handoffs	partial	Fixed sequential activation. No diplomacy-dependent simultaneous mode.
 0x2a0bf90	c6::Processor::ActivateNextPlayer	tests/turn.cpp test_handoffs	partial	Identity turn order and one sequential phase only.
@@ -114,7 +115,7 @@ rva	implementation	test	status	limits
 0x2c12cc0	c6::fortify::IsWaiting	tests/fortify.cpp Eligibility	implemented	-
 0x2c27140	c6::movement::Unit::GetMaxNumAttacks	tests/movement.cpp CheckUnit	implemented	Resolved base attack parameter and bonus.
 0x2c27180	c6::movement::Unit::GetMaxMoves	tests/movement.cpp CheckUnit	implemented	Resolved diplomacy, plot cost and starting bonuses.
-0x2c27360	c6::skip_turn::Manager::CanStart	tests/skip_turn.cpp ManagerGates	partial	Signed timer test inlined before visibility checks.
+0x2c27360	c6::skip_turn::Operations::IsBusy	tests/skip_turn.cpp StateChanges	implemented	-
 0x2c27740	c6::movement::Unit::GetMovementMovesRemaining	tests/movement.cpp CheckUnit	implemented	-
 0x2c27780	c6::movement::Unit::MovementDisabledThisTurn	tests/movement.cpp CheckUnit	implemented	-
 0x2c277a0	c6::movement::Player::GetFormationMovesRemaining	tests/movement.cpp CheckFormation	implemented	-
@@ -131,35 +132,64 @@ rva	implementation	test	status	limits
 0x2c28db0	c6::fortify::IsEverFortifyable	tests/fortify.cpp Eligibility	implemented	-
 0x2c28df0	c6::fortify::NoDefensiveBonus	tests/fortify.cpp Eligibility	implemented	-
 0x2c29020	c6::fortify::SetFortifyTurns	tests/fortify.cpp Counter	implemented	-
-0x2c2c2c0	c6::skip_turn::Operations::timer	tests/skip_turn.cpp ImmediateAndBusy	partial	Direct state access. No standalone getter test.
-0x2c2c4b0	c6::skip_turn::Operations::automation	tests/skip_turn.cpp ImmediateAndBusy	partial	Direct state access. No standalone getter test.
-0x2c42ab0	c6::skip_turn::Manager::Execute	tests/skip_turn.cpp Limits	partial	Only the no-work branch. Rejects pending movement instead of clearing it and reporting.
-0x2c43a70	c6::skip_turn::Operations::needs_movement_completion	tests/skip_turn.cpp Limits	partial	Direct state access. No standalone getter test.
+0x2c2c2c0	c6::skip_turn::Operations::GetOperationTimer	tests/skip_turn.cpp StateChanges	implemented	-
+0x2c2c4b0	c6::skip_turn::Operations::GetAutomateType	tests/skip_turn.cpp StateChanges	implemented	-
+0x2c42ab0	c6::skip_turn::Manager::CompleteMovement	tests/skip_turn.cpp FormationCompletion	implemented	-
+0x2c438f0	c6::skip_turn::FormationState::CompleteMovement	tests/skip_turn.cpp FormationCompletion	implemented	Caller supplies the owner member lookup.
+0x2c439b0	c6::skip_turn::Operations::SetNeedsMovementCompletion	tests/skip_turn.cpp StateChanges	implemented	-
+0x2c43a70	c6::skip_turn::Operations::GetNeedsMovementCompletion	tests/skip_turn.cpp StateChanges	implemented	-
 0x2d232b0	c6::GameTurnComplete::Execute	tests/turn.cpp test_completion_delivery	implemented	Game update uses the current scheduler.
 0x2d27b50	c6::PlayerTurnComplete::Execute	tests/turn.cpp test_completion_delivery	implemented	In-range player objects must be available. Uses the current scheduler.
-0x2d28a00	c6::skip_turn::Manager::Execute	tests/skip_turn.cpp Replacement	partial	Valid actor and parameter-free Skip Turn replacement only.
-0x2d964c0	c6::skip_turn::Manager::PopFront	tests/skip_turn.cpp Replacement	partial	Reports deactivation for two known hashes only.
-0x2d96520	c6::skip_turn::Manager::PopFront	tests/skip_turn.cpp FailedActivation	partial	Readiness assumes a single node. No longer queue or nonlocal owner test.
+0x2d28a00	c6::skip_turn::UnitOperation::Execute	tests/skip_turn.cpp MessageDelivery	implemented	Supplied player validity, unit lookup, pending diplomacy and blocking callbacks.
+0x2d95660	c6::skip_turn::BaseHandler::CanBeInterrupted	tests/skip_turn.cpp HandlerContracts	implemented	-
+0x2d95670	c6::skip_turn::BaseHandler::CheckComplete	tests/skip_turn.cpp HandlerContracts	implemented	-
+0x2d95690	c6::skip_turn::BaseHandler::Start	tests/skip_turn.cpp HandlerContracts	implemented	-
+0x2d956a0	c6::skip_turn::BaseHandler::TimerComplete	tests/skip_turn.cpp HandlerContracts	implemented	-
+0x2d956b0	c6::skip_turn::BaseHandler::CalculateTimer	tests/skip_turn.cpp HandlerContracts	implemented	-
+0x2d956c0	c6::skip_turn::BaseHandler::CheckInsert	tests/skip_turn.cpp HandlerContracts	implemented	-
+0x2d964c0	c6::skip_turn::BaseHandler::Deactivate	tests/skip_turn.cpp HandlerContracts	implemented	-
+0x2d96520	c6::skip_turn::Manager::IsReadyToSelect	tests/skip_turn.cpp StateChanges	implemented	-
+0x2d96890	c6::skip_turn::BaseHandler::Update	tests/skip_turn.cpp HandlerContracts	implemented	-
 0x2d9dec0	c6::fortify::Handler::CanStart	tests/fortify.cpp Placement	implemented	Caller supplies formation presence, friendly count and plot limit.
 0x2d9df90	c6::fortify::Handler::Start	tests/fortify.cpp Progress	implemented	Synchronous event callback. No StartData changes.
 0x2d9dfe0	c6::fortify::Handler::Update	tests/fortify.cpp Counter	implemented	-
 0x2d9e020	c6::fortify::Handler::CheckComplete	tests/fortify.cpp Progress	implemented	Caller supplies the turn maximum and event subscriber.
 0x2d9e0a0	c6::fortify::fortify_hash	tests/fortify.cpp Progress	partial	Constant checked via the start event. No standalone hash accessor.
-0x2da1840	c6::skip_turn::Manager::SetActivityType	tests/skip_turn.cpp ImmediateAndBusy	implemented	Synchronous reporting on activity change.
-0x2da1a20	c6::skip_turn::Manager::Execute	tests/skip_turn.cpp Replacement	partial	Single-node replacement with default flags. No append, user request or handler veto.
-0x2da1cc0	c6::skip_turn::Manager::PopFront	tests/skip_turn.cpp Replacement	partial	Only one supported node. No remaining queue or next activation.
-0x2da20f0	c6::skip_turn::Manager::CanStart	tests/skip_turn.cpp ManagerGates	partial	Registered Skip Turn only. Two interruptible queue types and an injected script result.
-0x2da2340	c6::skip_turn::Manager::Activate	tests/skip_turn.cpp ImmediateAndBusy	partial	Only the Skip Turn start and immediate deletion path.
-0x2da25e0	c6::skip_turn::Manager::Execute	tests/skip_turn.cpp ImmediateAndBusy	partial	Inserts at the end of an empty queue with activation requested.
-0x2da2680	c6::skip_turn::Manager::PopFront	tests/skip_turn.cpp Replacement	partial	Only deletion of the sole front node.
-0x2da2710	c6::skip_turn::Manager::Execute	tests/skip_turn.cpp Replacement	partial	Clear handles at most one old Move To or Skip Turn node.
-0x2da2790	c6::skip_turn::Manager::Activate	tests/skip_turn.cpp FailedActivation	partial	Fresh or retained Skip Turn only. No continuation or other handlers.
-0x2da29c0	c6::skip_turn::Manager::Deactivate	tests/skip_turn.cpp Replacement	partial	Called only for nonempty queues. No standalone empty-queue guard.
-0x2da2a20	c6::skip_turn::Manager::Deactivate	tests/skip_turn.cpp Replacement	partial	Only the zero timer assignment is implemented.
-0x2da2a60	c6::skip_turn::Manager::CanStart	tests/skip_turn.cpp Replacement	partial	Assumes interruption is permitted for the two supported operations. No refusal path.
-0x2da3200	c6::fortify::ProcessingData	tests/fortify.cpp Progress	partial	Only part of the default state is asserted after construction.
-0x2da4b40	c6::skip_turn::Manager::PopFront	tests/skip_turn.cpp Replacement	partial	Move To cancellation only when movement completion is unnecessary.
-0x2da4dc0	c6::skip_turn::move_to_hash	tests/skip_turn.cpp Replacement	partial	Event test uses the same constant for its expected hash.
-0x2dac8e0	c6::skip_turn::Manager::Activate	tests/skip_turn.cpp Replacement	partial	Start effects are inlined. Deletion is immediate with no observable StartData record.
-0x2dac950	c6::skip_turn::Manager::HandlerCanStart	tests/skip_turn.cpp Legality	implemented	Caller supplies the friendly count and plot limit.
-0x2daca50	c6::skip_turn::skip_hash	tests/skip_turn.cpp Replacement	partial	Event test uses the same constant for its expected hash.
+0x2da17e0	c6::skip_turn::Manager::SetAutomateType	tests/skip_turn.cpp StateChanges	implemented	-
+0x2da1840	c6::skip_turn::Manager::SetActivityType	tests/skip_turn.cpp StateChanges	implemented	-
+0x2da19e0	c6::skip_turn::Manager::GetPushNodeDefaults	tests/skip_turn.cpp StateChanges	implemented	Null actor leaves pre-operation fields unchanged.
+0x2da1a20	c6::skip_turn::Manager::Add	tests/skip_turn.cpp AddModes	implemented	Resolved numeric registrations and shared typed parameters. Logging and archive tracking omitted.
+0x2da1cc0	c6::skip_turn::Manager::PopFront	tests/skip_turn.cpp QueueEdits	implemented	-
+0x2da1d70	c6::skip_turn::Manager::Continue	tests/skip_turn.cpp Continuation	implemented	Supplied Update and visibility. The stock ShouldShowMoves result excludes observer reporting.
+0x2da20f0	c6::skip_turn::Manager::CanStart	tests/skip_turn.cpp MoveHandler	implemented	Supplied game, phase, player, plot, disabled and script queries. The two built-in handlers ignore optional results.
+0x2da2340	c6::skip_turn::Manager::Start	tests/skip_turn.cpp OtherHandlers	implemented	Supplied action visibility at the original location.
+0x2da24d0	c6::skip_turn::Manager::ShouldShowMoves	tests/skip_turn.cpp Timers	implemented	Constant false. The unused configuration read is omitted.
+0x2da24f0	c6::skip_turn::Manager::CalculateTimer	tests/skip_turn.cpp Timers	implemented	-
+0x2da25a0	c6::skip_turn::Manager::UpdateTimer	tests/skip_turn.cpp Timers	implemented	-
+0x2da25e0	c6::skip_turn::Manager::InsertAtEnd	tests/skip_turn.cpp QueueEdits	implemented	-
+0x2da2680	c6::skip_turn::Manager::DeleteNode	tests/skip_turn.cpp QueueEdits	implemented	The caller identifies an owned node by queue index.
+0x2da2710	c6::skip_turn::Manager::Clear	tests/skip_turn.cpp QueueEdits	implemented	-
+0x2da2790	c6::skip_turn::Manager::Activate	tests/skip_turn.cpp ActivationLoop	implemented	Resolved front handlers and signed push turn. Failure logging omitted.
+0x2da29c0	c6::skip_turn::Manager::Deactivate	tests/skip_turn.cpp StateChanges	implemented	-
+0x2da2a20	c6::skip_turn::Manager::SetTimer	tests/skip_turn.cpp StateChanges	implemented	-
+0x2da2a60	c6::skip_turn::Manager::CanCurrentOperationBeInterrupted	tests/skip_turn.cpp OtherHandlers	implemented	-
+0x2da2ae0	c6::skip_turn::Manager::IsDoingPartialMove	tests/skip_turn.cpp Timers	implemented	-
+0x2da30a0	c6::skip_turn::StartData::StartData	tests/skip_turn.cpp HandlerContracts	implemented	-
+0x2da30b0	c6::skip_turn::Node::Node	tests/skip_turn.cpp HandlerContracts	implemented	-
+0x2da30d0	c6::skip_turn::FormationState::SetEvaluatingOperation	tests/skip_turn.cpp FormationCompletion	implemented	-
+0x2da3200	c6::fortify::ProcessingData	tests/skip_turn.cpp HandlerContracts	implemented	Default member initialization shared by both operation components.
+0x2da42e0	c6::skip_turn::MoveTo::MoveTo	tests/skip_turn.cpp MoveHandler	implemented	-
+0x2da4310	c6::skip_turn::MoveTo::Start	tests/skip_turn.cpp MoveHandler	implemented	Owner visibility supplied by the caller.
+0x2da4380	c6::skip_turn::MoveTo::Update	tests/skip_turn.cpp MoveHandler	partial	Only the callback boundary. Actual movement, path and combat processing are external.
+0x2da48f0	c6::skip_turn::MoveTo::CheckComplete	tests/skip_turn.cpp MoveHandler	implemented	-
+0x2da4950	c6::skip_turn::MoveTo::TimerComplete	tests/skip_turn.cpp MoveHandler	implemented	-
+0x2da4970	c6::skip_turn::MoveTo::GetTargetPlot	tests/skip_turn.cpp MoveHandler	implemented	-
+0x2da49d0	c6::skip_turn::MoveTo::CalculateTimer	tests/skip_turn.cpp MoveHandler	implemented	-
+0x2da4a50	c6::skip_turn::MoveTo::CanStart	tests/skip_turn.cpp MoveHandler	implemented	Resolved immobility, spy and trade-route definition flags.
+0x2da4b40	c6::skip_turn::MoveTo::Deactivate	tests/skip_turn.cpp MoveHandler	implemented	-
+0x2da4b70	c6::skip_turn::MoveTo::MakeRequest	tests/skip_turn.cpp MoveHandler	implemented	Supplied registration ID. Negative denotes absence.
+0x2da4dc0	c6::skip_turn::MoveTo::GetOperationHash	tests/skip_turn.cpp MoveHandler	implemented	-
+0x2dac8b0	c6::skip_turn::SkipTurn::SkipTurn	tests/skip_turn.cpp HandlerContracts	implemented	-
+0x2dac8e0	c6::skip_turn::SkipTurn::Start	tests/skip_turn.cpp HandlerContracts	implemented	-
+0x2dac950	c6::skip_turn::SkipTurn::CanStart	tests/skip_turn.cpp HandlerContracts	implemented	Caller supplies the friendly count and plot limit.
+0x2daca50	c6::skip_turn::SkipTurn::GetOperationHash	tests/skip_turn.cpp HandlerContracts	implemented	-
