@@ -278,6 +278,13 @@ struct MovementModifiers {
     std::int32_t enemy_bonus = 0;
     std::optional<std::int32_t> plot_cost;
     Territory territory = Territory::none;
+    std::int32_t jump_range = 0;
+    bool can_paradrop = false;
+
+    void SetCanParadrop(bool);
+    [[nodiscard]] bool CanParadrop() const;
+    void SetJumpRange(std::int32_t);
+    [[nodiscard]] std::int32_t GetJumpRange() const;
 };
 
 using Id = std::uint32_t;

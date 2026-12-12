@@ -1,0 +1,493 @@
+#include "c6/relocation_commands.hpp"
+
+#include "c6/discovery.hpp"
+#include "c6/fortify.hpp"
+#include "c6/formation_commands.hpp"
+#include "c6/harvest.hpp"
+#include "c6/improvement_entry.hpp"
+
+#include <algorithm>
+#include <stdexcept>
+
+namespace c6::movement {
+
+// Linux XP2 RVA 0x2429000
+void MovementModifiers::SetCanParadrop(bool value) { can_paradrop = value; }
+
+// Linux XP2 RVA 0x2702c70
+bool MovementModifiers::CanParadrop() const { return can_paradrop; }
+
+// Linux XP2 RVA 0x242cf70
+void MovementModifiers::SetJumpRange(std::int32_t value) { jump_range = value; }
+
+// Linux XP2 RVA 0x2d8b370
+std::int32_t MovementModifiers::GetJumpRange() const { return jump_range; }
+
+} // namespace c6::movement
+
+namespace c6::relocation_commands {
+
+// Linux XP2 RVA 0x23a9610
+bool AdjustUnitParadropAbility::Initialize(std::optional<bool> can_drop) {
+    enabled = can_drop.value_or(false);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a9670
+bool AdjustUnitParadropAbility::Apply(movement::Unit& unit) const {
+    unit.modifiers.SetCanParadrop(enabled);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a9690
+bool AdjustUnitParadropAbility::Remove(movement::Unit& unit) const {
+    unit.modifiers.SetCanParadrop(!enabled);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d8230
+bool AdjustUnitJumpAbility::Initialize(std::optional<Int> range_q8) {
+    range = range_q8.value_or(0) >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x23d82b0
+bool AdjustUnitJumpAbility::Apply(movement::Unit& unit) const {
+    unit.modifiers.SetJumpRange(range);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d82d0
+bool AdjustUnitJumpAbility::Remove(movement::Unit& unit) const {
+    unit.modifiers.SetJumpRange(range == 0);
+    return true;
+}
+
+namespace {
+namespace ops = skip_turn;
+constexpr Hash priority_target = 0x940a6c81;
+constexpr std::string_view full_moves = "LOC_UNITCOMMAND_PARADROP_FAILURE_REQUIRES_FULL_MOVEMENT";
+constexpr std::string_view in_zoc = "LOC_UNITCOMMAND_PARADROP_FAILURE_IN_ZOC";
+
+bool fail(Values* out, std::string_view key) {
+    if (out) out->strings[failures].push_back(key);
+    return false;
+}
+
+bool publish(Values* out, Targets& choices) {
+    if (choices.empty()) return false;
+    if (out) out->arrays[targets] = std::move(choices);
+    return true;
+}
+
+bool make_request(const Manager& manager, Int id, PlotCoord target, Request& request) {
+    request.runtime_id = id;
+    if (!manager.MakeParameters(request) || !request.parameters) return false;
+    dynamic_cast<Location&>(*request.parameters).SetAsLocation(target);
+    return true;
+}
+
+PlotCoord destination(const Command& command) {
+    return command.parameters ? dynamic_cast<const Location&>(*command.parameters).target
+                              : initialization::invalid;
+}
+
+bool eligible_type(const State& state, const Actor& actor) {
+    const auto domain = actor.operations.unit.domain;
+    if (domain == 1 || domain == 0) return false;
+    const auto& type = state.lifetime.world.grants.types.at(actor.unit.type);
+    return !type.spy && !type.IsMakeTradeRoute() && !actor.unit.IsGreatPerson();
+}
+
+bool has_formation(const Actor& actor) {
+    return actor.operations.unit.formation && actor.operations.formation;
+}
+
+bool valid(const Actor& actor, PlotCoord where, Hash flags) {
+    const auto& op = actor.operations;
+    return op.moves->validate(op.unit, where, flags, nullptr, INT32_MAX, {}) == 1;
+}
+
+bool within(const Actor& actor, const Map::Plot& plot, Int range) {
+    const auto& map = *actor.operations.context.map;
+    return map.GetPlotDistance(map.GetPlotIndex(actor.unit.operations.location), plot.index) <= range;
+}
+
+bool working_building(const State& state, Int plot, Int building) {
+    const auto& world = state.lifetime.world;
+    const auto city = world.plots.at(plot).purchased;
+    if (!city) return false;
+    const auto& buildings = world.players.at(city->owner).cities.at(city->id).buildings;
+    return buildings.HasBuilding(building) && !buildings.IsPillaged(building);
+}
+
+bool active_improvement(const State& state, Int plot, const CapturePlot& site) {
+    const auto it = state.improvement_property.find(plot);
+    return site.type != -1 && !site.pillaged && it != state.improvement_property.end() && it->second > 0;
+}
+
+bool airlift_space(const State& state, const Actor& actor, PlotCoord target) {
+    const auto& rules = state.placement(actor);
+    const auto occupants = rules.occupants(target, actor.unit.layer);
+    return rules.GetFriendlyUnitsOfTypeCount(occupants, false) < actor.operations.context.plot_unit_limit;
+}
+
+void split(State& state, Actor& actor) {
+    auto& op = actor.operations;
+    if (formation_commands::GetUnitCount(op.formation->formation) < 2) return;
+    if (!state.refresh) throw std::logic_error("relocation needs a new formation view");
+    auto& world = state.lifetime.world;
+    world.RemoveUnit(actor.unit.owner, op.unit.formation.value(), actor.unit.id);
+    world.grants.CreateFormation(actor.unit);
+    state.refresh(op);
+}
+
+void announce(State& state, Actor& actor, Hash command, Hash event, PlotCoord target) {
+    actor.operations.Send({unit_commands::command_started, command});
+    actor.operations.Send({static_cast<ops::EventType>(event), 0, target.x, target.y,
+                           actor.unit.operations.location});
+    if (state.signal) state.signal(command, actor.unit, target);
+}
+
+void relocate(Actor& actor, PlotCoord target, Hash options) {
+    auto& op = actor.operations;
+    // The native commands ignore Set's status, even on a later validation failure.
+    ops::MoveExecution(op).SetFormation(target, options, 0);
+    op.formation->CompleteMovement();
+    op.moves->player.FinishFormationMoves(op.unit.formation.value(), op.moves->reports);
+}
+} // namespace
+
+void State::Register() {
+    registry.Register(std::make_unique<Airlift>(*this));
+    registry.Register(std::make_unique<Jump>(*this));
+    registry.Register(std::make_unique<Paradrop>(*this));
+}
+
+// Linux XP2 RVA 0x2bee9c0
+bool State::CanDropOnLocation(const Actor& actor, PlotCoord where) const {
+    if (!where.IsValid()) return false;
+    const auto& grants = lifetime.world.grants;
+    const auto list = grants.occupants.GetUnits(where, actor.unit.layer);
+    if (list.empty()) return true;
+    // XP2 only dereferences begin(). Even an unresolved first ID ends the search.
+    Hash count = 0;
+    if (const auto* other = lifetime.EditUnit(list.front())) {
+        if (other->owner == actor.unit.owner) {
+            count = grants.AreUnitsOfSameType(actor.unit, *other, false);
+        } else if (Hash(other->type) < grants.types.size()) {
+            const auto& type = grants.types[other->type];
+            if (!type.IsMakeTradeRoute() && !type.spy) return false;
+        }
+    }
+    return count < actor.operations.context.plot_unit_limit;
+}
+
+// Partial. Both command placement profiles on land with stable visibility,
+// no embark transition and the usual movement subscribers.
+// Linux XP2 RVA 0x2c41520
+Int State::SetLandUnit(ops::Manager& op, PlotCoord target, Hash options, Hash validate) {
+    if (options != 1 && options != 5) throw std::invalid_argument("unsupported relocation options");
+    const auto initial = op.operations.location;
+    PlotCoord alternate = initialization::invalid;
+    auto& moves = *op.moves;
+    const Int status = moves.validate(op.unit, target, validate, &alternate, INT32_MAX, {});
+    if (status == 0) return 0;
+    if (status == 2) target = alternate;
+    const auto from = op.operations.location;
+    const auto& map = *op.context.map;
+    if (!map.IsPlot(from) || !map.IsPlot(target) || op.unit.embarked ||
+        op.unit.domain != 2 || moves.water(target)) {
+        throw std::invalid_argument("relocation requires a deployed land unit and dry target");
+    }
+    auto& grants = lifetime.world.grants;
+    const initialization::Occupant key{op.context.owner, op.context.unit_id};
+    auto& player = grants.players.at(key.owner);
+    auto& unit = player.units.at(key.id);
+    const Int layer = grants.occupants.RemoveUnit(key, from, -1);
+    if (layer == 0) --grants.layer_zero_counts[map.GetPlotIndex(from)];
+    op.operations.SetLocation(target);
+    op.formation->location = player.formation_locations[op.unit.formation.value()] = target;
+    unit.layer = op.unit.layer = layer == -1 ? grants.types.at(unit.type).layer : layer;
+    grants.occupants.AddUnit(key, target, unit.layer, map);
+    if (unit.layer == 0) ++grants.layer_zero_counts[map.GetPlotIndex(target)];
+
+    if (options & 4) op.operations.SetNeedsMovementCompletion(true);
+    else op.CompleteMovement();
+    auto& effects = moves.ordinary;
+    effects.report_move(op, from);
+    if (effects.unit_sight) effects.unit_sight->UpdateMap(unit, target, true);
+    else effects.update_sight(op, target);
+    if (effects.entry) effects.entry->placed(key.owner, key.id, from);
+    else effects.improvement_moved(op, from);
+    fortify::SetFortifyTurns(op.operations, 0);
+    for (auto turns : effects.fortification_grants(target)) {
+        if (turns > 0) fortify::SetFortifyTurns(op.operations, turns);
+    }
+    effects.aftermath(op, initial, from);
+    if (effects.discovery) effects.discovery->after_placement(key.owner, key.id, initial);
+    return status;
+}
+
+// Linux XP2 RVA 0x2d7d370
+Airlift::Airlift(State& state) : BaseHandler(airlift), state(state) {}
+
+// Linux XP2 RVA 0x2d7d350
+Int Airlift::GetCommandType(const Manager& manager) {
+    return manager.GetHandlerIDFromHash(airlift);
+}
+
+// Linux XP2 RVA 0x2d7de10
+bool Airlift::MakeRequests(const Manager& manager, PlotCoord target, Request& out) {
+    return make_request(manager, GetCommandType(manager), target, out);
+}
+
+// Linux XP2 RVA 0x2d7dea0
+std::shared_ptr<Parameters> Airlift::MakeParameters() const {
+    return std::make_shared<Location>();
+}
+
+// Linux XP2 RVA 0x2d7e3a0
+void Airlift::InspectSite(const Actor& actor, Int building, const Map::Plot& plot, bool& found) const {
+    const auto& fields = state.fields(actor.unit.owner);
+    const auto district = std::ranges::find(fields.districts, plot.index, &CaptureDistrict::plot);
+    if (district != fields.districts.end() && district->key.owner == actor.unit.owner &&
+        district->GetAirSlots() > 0 && working_building(state, plot.index, building)) found = true;
+    const auto site = fields.plots.find(plot.index);
+    if (site != fields.plots.end() && site->second.improvement_owner == actor.unit.owner &&
+        active_improvement(state, plot.index, site->second)) found = true;
+}
+
+// Linux XP2 RVA 0x2d7dac0
+bool Airlift::IsValidAirliftLocation(const Actor& actor, PlotCoord where, Int building) const {
+    bool found = false;
+    actor.operations.context.map->IterateNeighbors(where.x, where.y, 1, [&](auto* plot) {
+        InspectSite(actor, building, *plot, found);
+    });
+    return found;
+}
+
+// Linux XP2 RVA 0x2d7e000
+void Airlift::InspectDistrictTarget(const Actor& actor, const Map::Plot& plot, Targets& out) const {
+    if (valid(actor, plot.location, 5) && airlift_space(state, actor, plot.location))
+        out.push_back(plot.index);
+}
+
+// Linux XP2 RVA 0x2d7e1d0
+void Airlift::InspectImprovementTarget(const Actor& actor, const Map::Plot& plot, Targets& out) const {
+    if (valid(actor, plot.location, 5) && airlift_space(state, actor, plot.location))
+        out.push_back(plot.index);
+}
+
+// Linux XP2 RVA 0x2d7d390
+bool Airlift::CanStart(const Actor& actor, const Command& command, bool, Values* out) {
+    if (!state.registry.hold_cycling.contains(hash) || !has_formation(actor) ||
+        !actor.operations.unit.CanMove() || !eligible_type(state, actor)) return false;
+    const auto from = actor.unit.operations.location;
+    if (!from.IsValid()) return false;
+    const auto& techs = state.building_prereqs;
+    const auto it = std::ranges::find(techs, "TECH_ADVANCED_FLIGHT");
+    const Int building = it == techs.end() ? -1 : Int(it - techs.begin());
+    if (!IsValidAirliftLocation(actor, from, building)) return false;
+    const auto target = destination(command);
+    if (target.IsValid()) {
+        if (!IsValidAirliftLocation(actor, target, building)) return false;
+        const auto& grants = state.lifetime.world.grants;
+        for (auto key : grants.occupants.GetUnits(target, actor.unit.layer)) {
+            const auto* other = state.lifetime.EditUnit(key);
+            if (other && (other->owner != actor.unit.owner ||
+                harvest::GetFormationClass(grants, *other) == harvest::GetFormationClass(grants, actor.unit)))
+                return false;
+        }
+        return true;
+    }
+
+    const auto& map = *actor.operations.context.map;
+    const auto& fields = state.fields(actor.unit.owner);
+    Targets choices;
+    for (const auto& district : fields.districts) {
+        if (!district.complete || district.GetAirSlots() <= 0 ||
+            state.lifetime.world.plots.at(district.plot).city ||
+            map.GetPlotDistance(district.plot, map.GetPlotIndex(from)) < 2 ||
+            !working_building(state, district.plot, building)) continue;
+        const auto center = map.GetPlotXY(district.plot);
+        map.IterateNeighbors(center.x, center.y, 1, [&](auto* plot) {
+            InspectDistrictTarget(actor, *plot, choices);
+        });
+    }
+    for (auto index : fields.GetImprovementPlots()) {
+        const auto* center = map.GetPlot(index);
+        const auto site = fields.plots.find(index);
+        if (!center || site == fields.plots.end() || !active_improvement(state, index, site->second))
+            continue;
+        map.IterateNeighbors(center->location.x, center->location.y, 1, [&](auto* plot) {
+            InspectImprovementTarget(actor, *plot, choices);
+        });
+    }
+    return publish(out, choices);
+}
+
+// Linux XP2 RVA 0x2d7dbc0
+void Airlift::Start(Actor& actor, const Command& command) {
+    const auto target = destination(command);
+    if (!target.IsValid() || !valid(actor, target, 5) || !airlift_space(state, actor, target)) return;
+    announce(state, actor, hash, 0xa84839a6, target);
+    relocate(actor, target, 1);
+    BaseHandler::Start(actor, command);
+}
+
+// Linux XP2 RVA 0x2d8d0d0
+Paradrop::Paradrop(State& state) : BaseHandler(paradrop), state(state) {}
+
+// Linux XP2 RVA 0x2d8d0b0
+Int Paradrop::GetCommandType(const Manager& manager) {
+    return manager.GetHandlerIDFromHash(paradrop);
+}
+
+// Linux XP2 RVA 0x2d8d960
+bool Paradrop::MakeRequests(const Manager& manager, PlotCoord target, Request& out) {
+    // As in Jump::MakeRequests, XP2 looks up PriorityTarget here.
+    return make_request(manager, manager.GetHandlerIDFromHash(priority_target), target, out);
+}
+
+// Linux XP2 RVA 0x2d8d9f0
+std::shared_ptr<Parameters> Paradrop::MakeParameters() const {
+    return std::make_shared<Location>();
+}
+
+// Linux XP2 RVA 0x2d8dd20
+void Paradrop::InspectAirfield(const Actor& actor, const Map::Plot& plot, bool& found) const {
+    const auto& fields = state.fields(actor.unit.owner);
+    const auto district = std::ranges::find(fields.districts, plot.index, &CaptureDistrict::plot);
+    if (district != fields.districts.end() && district->key.owner == actor.unit.owner &&
+        district->GetAirSlots() > 0 && !state.lifetime.world.plots.at(plot.index).city) found = true;
+    if (found) return;
+    const auto it = fields.plots.find(plot.index);
+    if (it == fields.plots.end()) return;
+    const auto& site = it->second;
+    // The occupation lookup uses the improvement type as its plot argument.
+    if (site.type != -1 && site.improvement_owner == actor.unit.owner && !site.pillaged &&
+        !fields.IsOccupiedByEnemy(site.type) && fields.definitions.at(site.type).GetAirSlots() > 0)
+        found = true;
+}
+
+// Linux XP2 RVA 0x2d8d620
+bool Paradrop::IsDepartingFromAirfield(const Actor& actor, PlotCoord where) const {
+    bool found = false;
+    actor.operations.context.map->IterateNeighbors(where.x, where.y, 1, [&](auto* plot) {
+        InspectAirfield(actor, *plot, found);
+    });
+    return found;
+}
+
+// Linux XP2 RVA 0x2d8db50
+void Paradrop::InspectTarget(const Actor& actor, const Map::Plot& plot, Targets& out) const {
+    if (actor.operations.context.visible_to_owner(plot) && !state.lifetime.world.plots.at(plot.index).water &&
+        valid(actor, plot.location, 5) && state.CanDropOnLocation(actor, plot.location))
+        out.push_back(plot.index);
+}
+
+// Linux XP2 RVA 0x2d8d0f0
+bool Paradrop::CanStart(const Actor& actor, const Command& command, bool preview, Values* out) {
+    auto& op = actor.operations;
+    if (!state.registry.hold_cycling.contains(hash) || !op.unit.modifiers.CanParadrop() ||
+        !has_formation(actor) || !eligible_type(state, actor) || !op.unit.CanMove()) return false;
+    if (preview) return true;
+    const auto from = actor.unit.operations.location;
+    if (!from.IsValid()) return false;
+    if (op.unit.HasMoved()) return fail(out, full_moves);
+    const auto& map = *op.context.map;
+    const auto& tile = state.lifetime.world.plots.at(map.GetPlotIndex(from));
+    if (state.territory.GetDiplomaticTerritory(actor.unit.owner, &tile) != 1 &&
+        !IsDepartingFromAirfield(actor, from))
+        return fail(out, "LOC_UNITCOMMAND_PARADROP_FAILURE_FRIENDLY_TERRITORY");
+    if (ops::MoveExecution(op).IsInZOC()) return fail(out, in_zoc);
+
+    const auto target = destination(command);
+    const auto range = IsDepartingFromAirfield(actor, from) ? state.long_range : state.short_range;
+    if (target.IsValid()) {
+        const auto* plot = map.GetPlot(target);
+        return plot && op.context.visible_to_owner(*plot) && valid(actor, target, 5) &&
+            !state.lifetime.world.plots.at(plot->index).water && within(actor, *plot, range) &&
+            state.CanDropOnLocation(actor, target);
+    }
+    if (range < 0) throw std::invalid_argument("negative paradrop radius");
+    Targets choices;
+    map.IterateNeighbors(from.x, from.y, range, [&](auto* plot) { InspectTarget(actor, *plot, choices); });
+    return publish(out, choices);
+}
+
+// Linux XP2 RVA 0x2d8d6d0
+void Paradrop::Start(Actor& actor, const Command& command) {
+    const auto target = destination(command);
+    if (!target.IsValid() || !valid(actor, target, 5) || !state.CanDropOnLocation(actor, target)) return;
+    split(state, actor);
+    announce(state, actor, hash, 0x2e056017, target);
+    relocate(actor, target, 1);
+    actor.operations.SetActivityType(ops::awake);
+    BaseHandler::Start(actor, command);
+}
+
+// Linux XP2 RVA 0x2d8a9f0
+Jump::Jump(State& state) : BaseHandler(jump), state(state) {}
+
+// Linux XP2 RVA 0x2d8a9d0
+Int Jump::GetCommandType(const Manager& manager) {
+    return manager.GetHandlerIDFromHash(jump);
+}
+
+// Linux XP2 RVA 0x2d8b090
+bool Jump::MakeRequests(const Manager& manager, PlotCoord target, Request& out) {
+    return make_request(manager, manager.GetHandlerIDFromHash(priority_target), target, out);
+}
+
+// Linux XP2 RVA 0x2d8b120
+std::shared_ptr<Parameters> Jump::MakeParameters() const {
+    return std::make_shared<Location>();
+}
+
+// Linux XP2 RVA 0x2d8b280
+void Jump::InspectTarget(const Actor& actor, const Map::Plot& plot, Targets& out) const {
+    if (actor.operations.context.visible_to_owner(plot) && valid(actor, plot.location, 4) &&
+        state.CanDropOnLocation(actor, plot.location)) out.push_back(plot.index);
+}
+
+// Linux XP2 RVA 0x2d8aa10
+bool Jump::CanStart(const Actor& actor, const Command& command, bool preview, Values* out) {
+    auto& op = actor.operations;
+    if (!state.registry.hold_cycling.contains(hash) || op.unit.modifiers.GetJumpRange() <= 0 ||
+        !has_formation(actor) || !op.unit.CanMove()) return false;
+    if (preview) return true;
+    const auto from = actor.unit.operations.location;
+    if (!from.IsValid()) return false;
+    if (op.unit.HasMoved()) return fail(out, full_moves);
+    if (ops::MoveExecution(op).IsInZOC()) return fail(out, in_zoc);
+    const auto target = destination(command);
+    const auto range = op.unit.modifiers.GetJumpRange();
+    const auto& map = *op.context.map;
+    if (target.IsValid()) {
+        const auto* plot = map.GetPlot(target);
+        return plot && op.context.visible_to_owner(*plot) && valid(actor, target, 4) &&
+            within(actor, *plot, range) && state.CanDropOnLocation(actor, target);
+    }
+    Targets choices;
+    map.IterateNeighbors(from.x, from.y, range, [&](auto* plot) { InspectTarget(actor, *plot, choices); });
+    return publish(out, choices);
+}
+
+// Linux XP2 RVA 0x2d8ae40
+void Jump::Start(Actor& actor, const Command& command) {
+    const auto target = destination(command);
+    if (!target.IsValid() || !valid(actor, target, 5) || !state.CanDropOnLocation(actor, target)) return;
+    split(state, actor);
+    auto& op = actor.operations;
+    op.Send({unit_commands::command_started, hash});
+    op.SetActivityType(jump_activity);
+    relocate(actor, target, 5);
+    TurnUnit{op.unit, actor.unit.health, actor.unit.operations}.SetEligibleToHeal(op.unit.can_heal_after_action);
+    op.SetActivityType(ops::awake);
+    BaseHandler::Start(actor, command);
+    op.UpdateAutomation();
+}
+
+} // namespace c6::relocation_commands

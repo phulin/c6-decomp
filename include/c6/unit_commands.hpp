@@ -33,6 +33,7 @@ struct Values {
     std::map<Hash, Int> scalars{};
     std::map<Hash, std::vector<Int>> arrays{};
     std::map<Hash, std::vector<NotificationTarget>> components{};
+    std::map<Hash, std::vector<std::string_view>> strings{};
 };
 
 struct Parameters {
