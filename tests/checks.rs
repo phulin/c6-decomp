@@ -33,6 +33,7 @@ cpp_checks!(religious_units);
 cpp_checks!(found_religion);
 cpp_checks!(fortify);
 cpp_checks!(unit_activation);
+cpp_checks!(rest_repair);
 cpp_checks!(npc);
 cpp_checks!(ai_cities);
 cpp_checks!(espionage);

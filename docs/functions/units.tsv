@@ -288,7 +288,6 @@ rva	implementation	test	status	limits
 0x2d9df90	c6::fortify::Handler::Start	tests/fortify.cpp Progress	implemented	Synchronous event callback. No StartData changes.
 0x2d9dfe0	c6::fortify::Handler::Update	tests/fortify.cpp Counter	implemented	-
 0x2d9e020	c6::fortify::Handler::CheckComplete	tests/fortify.cpp Progress	implemented	Caller supplies the turn maximum and event subscriber.
-0x2d9e0a0	c6::fortify::fortify_hash	tests/fortify.cpp Progress	partial	Constant checked via the start event. No standalone hash accessor.
 0x2da17e0	c6::skip_turn::Manager::SetAutomateType	tests/skip_turn.cpp StateChanges	implemented	-
 0x2da1840	c6::skip_turn::Manager::SetActivityType	tests/skip_turn.cpp StateChanges	implemented	-
 0x2da18b0	c6::skip_turn::Manager::UpdateAutomation	tests/skip_turn.cpp Automation	implemented	Registered queue handlers.

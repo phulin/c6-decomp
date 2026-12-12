@@ -78,6 +78,27 @@ void Manager::CompleteMovement() {
     }
 }
 
+// Linux XP2 RVA 0x2d95650
+std::uint32_t BaseHandler::GetHash() const {
+    return hash;
+}
+
+// Linux XP2 RVA 0x2da1720
+std::int32_t Context::GetHandlerIDFromHash(std::uint32_t hash) const {
+    // Invert the live registrations. Each hash and index must be unique.
+    if (hash == skip_hash) return skip_id;
+    if (hash == move_to_hash) return move_to_id;
+    for (const auto& [id, handler] : handlers) {
+        if (handler && handler->GetHash() == hash) return id;
+    }
+    return -1;
+}
+
+std::uint32_t Manager::FormationFriendlyCount() const {
+    return moves && moves->formation_friendly_count
+        ? moves->formation_friendly_count(*this) : context.friendly_count;
+}
+
 // Linux XP2 RVA 0x2d956c0
 bool BaseHandler::CheckInsert(Manager&, Request&) const {
     return true;
@@ -135,9 +156,7 @@ bool SkipTurn::CanStart(const Manager& manager, const Operation&, std::optional<
         if (operations.fortify_turns > 0 || unit.activity == hold || unit.activity == sleep) {
             return false;
         }
-        const auto count = manager.moves && manager.moves->formation_friendly_count
-            ? manager.moves->formation_friendly_count(manager) : context.friendly_count;
-        if (count > context.plot_unit_limit) {
+        if (manager.FormationFriendlyCount() > context.plot_unit_limit) {
             return false;
         }
     }

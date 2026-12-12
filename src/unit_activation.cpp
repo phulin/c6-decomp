@@ -299,6 +299,7 @@ void UnitStart::TurnStartCheck(movement::Id id) {
     switch (hash) {
     case skip_turn::skip_hash:
     case skip_turn::move_to_hash:
+    case 0xfd89387a: // Sleep
     case fortify::fortify_hash: pop = actor.BaseTurnStartCheck(); break;
     case 0x7eb896fb: pop = actor.HealTurnStartCheck(); break;
     case 0x7d63187b: pop = actor.RestRepairTurnStartCheck(); break;

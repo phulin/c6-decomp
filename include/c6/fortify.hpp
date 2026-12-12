@@ -39,6 +39,9 @@ struct Handler {
     skip_turn::Operations& operations;
     const skip_turn::Context& context;
     skip_turn::Effects& effects;
+    // Optional live bindings for queue dispatch and combat.
+    const skip_turn::Manager* manager = nullptr;
+    std::int32_t* combat_turns = nullptr;
 
     [[nodiscard]] bool CanStart() const;
     void Start();

@@ -47,9 +47,8 @@ state at reporting, preexisting flags, signed limits and raw Q8 movement.
 These are static reconstructions with unit tests only. No engine comparison
 ran. Individual calls do not imply a once-per-turn schedule.
 
-The caller supplies manager legality, queue and activation work, dispatch,
-placement, scripts and report subscribers. The handler leaves the queue
-alone. Other counter writers such as attack, placement, Heal and Alert are
-outside this component. Combat still takes a separate resolved snapshot of
-the counter. Archive tracking, scheduling and game driver integration remain
+The standalone handler leaves the queue alone. The [waiting order
+handlers](rest_repair.md) connect it to live dispatch, formation stacking
+queries and combat. Callers still supply placement inputs, scripts and
+report subscribers. Archive tracking and game driver integration remain
 open.

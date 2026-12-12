@@ -158,6 +158,8 @@ struct Context {
     // A legal adjacent location returns its integer plot movement cost.
     std::function<std::optional<std::int32_t>(const Map::Plot&)> adjacent_cost{};
     std::function<bool()> command_holds_cycling{}, operation_holds_cycling{};
+
+    [[nodiscard]] std::int32_t GetHandlerIDFromHash(std::uint32_t hash) const;
 };
 
 enum class EventType : std::uint32_t {
@@ -195,6 +197,7 @@ struct BaseHandler {
     explicit BaseHandler(std::uint32_t operation_hash) : hash(operation_hash) {}
     virtual ~BaseHandler() = default;
     const std::uint32_t hash;
+    [[nodiscard]] std::uint32_t GetHash() const;
 
     virtual bool CheckInsert(Manager&, Request&) const;
     virtual bool CanBeInterrupted() const;
@@ -257,6 +260,9 @@ struct Manager {
     Effects& effects;
     FormationState* formation = nullptr;
     MoveServices* moves = nullptr;
+
+    // Shared placement query at this actor's layered location.
+    [[nodiscard]] std::uint32_t FormationFriendlyCount() const;
 
     // Convenience entry points for a parameter-free Skip Turn.
     [[nodiscard]] bool HandlerCanStart() const;
