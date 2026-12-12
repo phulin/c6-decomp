@@ -7,3 +7,4 @@ rva	implementation	test	status	limits
 0x2946a80	c6::movement::PathSearch::PathValid	tests/movement.cpp CheckPathValid, CheckPathTerritory	implemented	Resolved formation scratch, world and shore queries, initialized acyclic ancestor chain
 0x2948fc0	c6::movement::PathSearch::PathHeuristic	tests/movement.cpp CheckPathDestination	implemented	Initialized grid
 0x2949230	c6::movement::PathSearch::PathNodeInitializeCache	tests/movement.cpp CheckPathCache	implemented	Canonical plot coordinates and stable resolved plot, occupant and feature inputs
+0x2c43140	c6::movement::Formation::IsValidLocation	tests/movement.cpp CheckFormationPlacement	implemented	Resolved owner unit map and per-unit placement callback

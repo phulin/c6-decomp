@@ -246,6 +246,24 @@ int32_t Step::MovementCost(Values& values, int32_t exit_moves_q8, ZoneOfControl 
     return values.GetFinalCost();
 }
 
+// Linux XP2 RVA 0x2c43140
+int32_t Formation::IsValidLocation(const Units& owner_units, const PlotCoord& location,
+        uint32_t options, PlotCoord* result, int32_t range, PlacementFilter filter,
+        const UnitPlacement& validate) const {
+    const auto count = static_cast<uint32_t>(members.size());
+    for (uint32_t i = 0; i < count; ++i) {
+        const auto found = owner_units.find(members[i]);
+        if (found == owner_units.end()) {
+            continue;
+        }
+        const auto status = validate(found->second, location, options, result, range, filter);
+        if (status != 1) {
+            return status;
+        }
+    }
+    return 1;
+}
+
 // Linux XP2 RVA 0x29455b0
 uint32_t MoveOptionsToPlacementValidateOptions(uint32_t flags) {
     return ((flags & 4u) << 1) | ((flags >> 4) & 3u) | ((flags >> 6) & 0x80u);

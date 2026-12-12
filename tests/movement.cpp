@@ -50,6 +50,71 @@ PathSearch PlainSearch() {
     return search;
 }
 
+void CheckFormationPlacement() {
+    Formation group{};
+    Units units;
+    const auto& first = units[7];
+    const auto& second = units[3];
+    const c6::PlotCoord target{8, 9};
+    Check(group.IsValidLocation(units, target, 0, nullptr, 0, {}, {}) == 1, "empty formation");
+    group.members = {9, 10};
+    Check(group.IsValidLocation(units, target, 0, nullptr, 0, {}, {}) == 1, "all members missing");
+
+    group.members = {9, 7, 7, 10, 3, 7};
+    for (const auto status : {0, 2, Limits::min(), 1}) {
+        c6::PlotCoord result{0, 0};
+        std::vector<const Unit*> visits;
+        PlacementFilter filter = [used = false](auto, auto, auto) mutable {
+            if (used) return false;
+            used = true;
+            return true;
+        };
+        UnitPlacement validate = [&](const Unit& unit, const c6::PlotCoord& location,
+                auto options, auto* out, auto range, PlacementFilter copy) {
+            Check(&location == &target && options == 0x80000030u && out == &result && range == -4,
+                "placement arguments");
+            Check(copy(nullptr, &unit, nullptr), "each visit receives a fresh filter");
+            visits.push_back(&unit);
+            ++out->x;
+            return &unit == &second ? status : 1;
+        };
+        Check(group.IsValidLocation(units, target, 0x80000030u, &result, -4, filter, validate)
+            == status, "propagate exact placement status");
+        std::vector<const Unit*> expected{&first, &first, &second};
+        if (status == 1) expected.push_back(&first);
+        Check(visits == expected && result.x == (status == 1 ? 4 : 3),
+            "ordered duplicates, early exit and retained writes");
+    }
+
+    c6::PlotCoord written{};
+    bool threw = false;
+    try {
+        (void)group.IsValidLocation(units, target, 0, &written, 0, {},
+            [&](const Unit& unit, auto, auto, auto* out, auto, auto) {
+                ++out->y;
+                if (&unit == &second) {
+                    throw std::runtime_error("placement unavailable");
+                }
+                return 1;
+            });
+    } catch (const std::runtime_error&) {
+        threw = true;
+    }
+    Check(threw && written.y == 3, "placement exceptions propagate without rollback");
+
+    auto search = PlainSearch();
+    search.flags = 0x2010;
+    search.queries.placement = [&](auto location, auto options) {
+        return group.IsValidLocation(units, location, options, nullptr, Limits::max(), {},
+            [&](const Unit& unit, auto p, auto bits, auto* out, auto range, PlacementFilter filter) {
+                Check(p == target && bits == 129 && !out && range == Limits::max() && !filter,
+                    "destination placement arguments");
+                return &unit == &second ? 2 : 1;
+            });
+    };
+    Check(!search.PathDestValid(target, true), "later member rejects destination");
+}
+
 void CheckPathDestination() {
     auto s = PlainSearch();
     Check(s.PathDest({43, 3}) && !s.PathDest({43, 4}) && !s.PathDest({-1, 3}), "exact target");
@@ -784,6 +849,7 @@ int main(int argc, char** argv) {
             }
             return 0;
         }
+        CheckFormationPlacement();
         CheckPathDestination();
         CheckPathCache();
         CheckPathPreview();

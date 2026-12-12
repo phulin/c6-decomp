@@ -2,7 +2,7 @@
 
 The standalone C++ API in `c6/movement.hpp` evaluates a directed step and updates
 one owner's movement state. It also previews and validates a proposed path
-edge. Full path search, Move To execution, placement rules, combat, plot entry
+edge. Full path search, Move To execution, unit placement rules, combat, plot entry
 effects and turn sequencing remain outside this component.
 
 ## Evidence
@@ -81,6 +81,7 @@ at `0x2945f40` installs PathValid at `0x2946169`. See the
 | MoveOptionsToPlacementValidateOptions | `0x29455b0` | Map request bits 2, 4, 5 and 13 to bits 3, 0, 1 and 7. |
 | PathDest | `0x2946400` | Compare both coordinates without wrapping. |
 | PathDestValid | `0x2946440` | Accept absent formation or a nonvisible target under flag 0x4000. Otherwise placement must return exactly one. |
+| IsValidLocation (formation) | `0x2c43140` | Visit members in order, skipping missing units and retaining duplicates. Return the first status other than one unchanged. Empty and all-missing formations succeed. |
 | PathHeuristic | `0x2948fc0` | Multiply wrapped distance by 1000 for negative edge cost, otherwise the smaller of its integer part and 1000. |
 | PathNodeInitializeCache | `0x2949230` | Initialize once. Subtract one friendly at the origin before truncating to 16 bits. Resolve enemies and feature restrictions only when visible. Only the first movement rule counts. With no rule, either matching axis exempts a dangerous feature. |
 | CalculateMovementPoints | `0x2945790` | Memoize the last pair by node identity. Start on turn one. At renewal use actual source water when slowed. Otherwise use destination water if either end is revealed, else remembered source water. A revealed edge adds the parent's exit after movement rules. Hidden travel uses that exit alone or one whole point if zero. |
@@ -104,7 +105,13 @@ final destination exception. The occupant callback groups read-only city,
 district and visible enemy facts. The feature callback returns the first
 movement rule if present. Missing reached callbacks throw.
 
-Direct tests check the eight functions against static evidence, including
+The formation placement traversal follows `c6-re/docs/linux-shore-placement.md`
+and the XP2 call at `0x29464d5`. Supply the owner's unit map and bind
+`PathQueries::placement` to `Formation::IsValidLocation` for that formation.
+The unit overload at `0x2c424c0` remains a callback. Each call receives a
+fresh filter copy and the same output pointer. Earlier writes survive rejection.
+
+Direct tests check the path functions against static evidence, including
 state after rejection, memo reuse, hidden movement, wrapped attack adjacency
 and independent influence queries. The functions make no direct RNG draws.
 Native path comparison, callback effects, scratch setup, open-list processing

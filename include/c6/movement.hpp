@@ -282,6 +282,13 @@ struct Unit {
 
 using Units = std::map<Id, Unit>;
 
+// The formation overload forwards a fresh filter copy to each unit query.
+// Only the unit-level placement rules need to interpret the definition.
+struct UnitDefinition;
+using PlacementFilter = std::function<bool(const Plot*, const Unit*, const UnitDefinition*)>;
+using UnitPlacement = std::function<std::int32_t(const Unit&, const PlotCoord&, std::uint32_t,
+    PlotCoord*, std::int32_t, PlacementFilter)>;
+
 struct Formation {
     std::vector<Id> members;
     std::int32_t remaining_q8 = 0;
@@ -301,6 +308,9 @@ struct Formation {
     [[nodiscard]] bool CanMove() const;
     [[nodiscard]] Ignores GetIgnores(const Units&, std::int32_t terrain,
         std::int32_t feature) const;
+    [[nodiscard]] std::int32_t IsValidLocation(const Units& owner_units, const PlotCoord& location,
+        std::uint32_t options, PlotCoord* result, std::int32_t range, PlacementFilter filter,
+        const UnitPlacement& validate) const;
     void SetHasMoved(Units&, bool value);
 };
 
