@@ -1,5 +1,6 @@
 #include "c6/initialization.hpp"
 #include "c6/calendar.hpp"
+#include "c6/capabilities.hpp"
 #include "c6/victory.hpp"
 #include "c6/discovery.hpp"
 #include "c6/starting_grants.hpp"
@@ -212,7 +213,8 @@ bool Initializer::InitializeGame() {
     effects.Run(Step::create_signals);
     effects.Run(Step::create_game_effects);
     effects.Run(Step::global_parameters);
-    effects.Run(Step::capabilities);
+    if (capability_manager) capability_manager->Initialize(config);
+    else effects.Run(Step::capabilities);
     effects.Run(Step::rules);
     processor.turn = 1;
     max_turns = config.CalculateMaxTurn();
@@ -245,10 +247,18 @@ void Initializer::InitializeGameInstance() {
     InitializeGame();
     config.ValidateConfiguration();
     SetCurrentGameTurn(config.GetStartTurn());
-    effects.Run(Step::reset_boosts);
+    auto* reset = boosts ? boosts : grants ? grants->boost_manager : nullptr;
+    if (reset) {
+        reset->Reset();
+        if (grants) grants->boost_manager = reset;
+    } else effects.Run(Step::reset_boosts);
     if (gameplay.GetSeed() == 0) gameplay.Reset(config.sync_seed);
     for (std::uint32_t i = 0; i < effects.ComponentCount(); ++i) {
-        effects.Run(Step::game_component, static_cast<Id>(i));
+        if (graphs && i == graphs->culture_index)
+            graphs->culture.InitializeNewGame(gameplay, game_attached);
+        else if (graphs && i == graphs->techs_index)
+            graphs->techs.InitializeNewGame(gameplay, game_attached);
+        else effects.Run(Step::game_component, static_cast<Id>(i));
     }
     effects.Run(Step::analysis);
     if (effects.AIActive()) effects.Run(Step::ai_analyzers);

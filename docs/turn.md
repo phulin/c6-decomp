@@ -158,7 +158,9 @@ it to the era and route-start signals, then checks the quest draw, Congress
 opening, rejection of an invalid route, one free envoy and next-turn archival.
 Supply the subscribers for other quest types and contacts.
 
-Congress uses the resolved turn segment indices and disabled flags. The
+Random events and Congress query the bound [capabilities](capabilities.md)
+manager on each world turn. Without that binding they use the host's enabled
+flags. Congress uses the resolved turn segment indices and disabled flags. The
 setter at `0x2a55380` ignores index zero. The getter at `0x2a54f90` reads it
 and treats an invalid index as disabled. Provide the game-speed-adjusted
 session interval and either a live [Congress manager](congress.md) or the
@@ -189,7 +191,7 @@ A bound [weather manager](weather.md) advances existing events before
 volcano selection and delivers grouped notices after event selection. The
 three-turn storm fixture checks a delayed notice, two eastward moves,
 expiration and seven gameplay draws. The host supplies visibility, reports
-and individual damage effects. The three-turn sea-level fixture starts with
+and either a [damage manager](disaster_damage.md) or a damage callback. The three-turn sea-level fixture starts with
 no event. Unit fuel use then reaches the threshold and floods a coastal
 improvement. A second turn at that threshold leaves event history unchanged. Native dirty tracking, logging text and
 localization are outside this model.

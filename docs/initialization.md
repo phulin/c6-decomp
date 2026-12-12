@@ -41,6 +41,12 @@ turn limit. An empty speed table falls back to 500 for speed-based limits.
   the start era, applying the calculated turn and resetting boosts. Only a
   zero gameplay seed then triggers a reset. Map RNG always resets after the
   generator obtains map data. A reset preserves the call count.
+* Bind [capabilities](capabilities.md) to evaluate participant allowances
+  during locked setup. The boost manager resets before the optional seed
+  reset. It can come from starting grants or an explicit binding, which
+  also sets the manager for those grants. Supply the culture and technology
+  component indices in `ResearchComponents` to run [research initialization](research_init.md)
+  within the host's component loop. The order matters for random costs.
 * The roster accepts statuses 1 and 3. A major needs both civilization and
   leader. Other levels can lack a leader. The player manager rebuilds living
   and historical lists in allocation order, including teams for ever-living
@@ -65,7 +71,7 @@ turn limit. An empty speed table falls back to 500 for speed-based limits.
 ## Boundaries
 
 Effects are mandatory synchronous calls. In particular, the host handles
-component bodies, boost reset, AI systems and random agenda selection, map
+unbound component bodies, AI systems and random agenda selection, map
 generation, gameplay scripts and diplomatic changes. Bind
 `Initializer::grants` to run [starting grants](starting_grants.md) or supply
 the starting-state and previous-era callbacks. The

@@ -18,6 +18,8 @@
 
 namespace c6 {
 
+namespace capabilities { class Manager; }
+
 struct PlayerTurn {
     bool valid = false;
     bool alive = false;
@@ -400,6 +402,7 @@ struct RandomEvents {
     Volcanoes volcanoes;
     EventChoices choices;
     random_events::Manager* manager = nullptr;
+    const capabilities::Manager* capabilities = nullptr;
 
     [[nodiscard]] Id GetRealism() const noexcept;
     [[nodiscard]] std::int32_t GetExpectedGameTurns() const noexcept;
@@ -430,6 +433,7 @@ struct Congress {
     std::int32_t elapsed = 0;
     TurnSegments segments;
     congress::Manager* manager = nullptr;
+    const capabilities::Manager* capabilities = nullptr;
 
     void AwardFavor(Effects& effects);
     void DoTurn(Effects& effects);

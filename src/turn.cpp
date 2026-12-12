@@ -9,6 +9,7 @@
 #include "c6/deals.hpp"
 #include "c6/diplomacy.hpp"
 #include "c6/congress.hpp"
+#include "c6/capabilities.hpp"
 #include "c6/emergency.hpp"
 #include "c6/climate.hpp"
 #include "c6/random_events.hpp"
@@ -966,7 +967,7 @@ bool RandomEvents::ChangeVolcanoStatus(Id setting, std::int32_t turn, Random& ga
 
 // Linux XP2 RVA 0x2a0f470
 void RandomEvents::DoTurn(std::int32_t turn, Random& gameplay, Effects& effects) {
-    if (!enabled) {
+    if (!(capabilities ? capabilities->HasCapability(0x72ce2afbu) : enabled)) {
         return;
     }
     const auto setting = GetRealism();
@@ -1024,7 +1025,7 @@ void Congress::AwardFavor(Effects& effects) {
 void Congress::DoTurn(Effects& effects) {
     bool normal_session = false;
     bool special_session = false;
-    if (enabled) {
+    if (capabilities ? capabilities->HasCapability(0x7237dec9u) : enabled) {
         const auto current_era = era;
         AwardFavor(effects);
         session_counter = static_cast<std::int32_t>(session_counter + 1u);

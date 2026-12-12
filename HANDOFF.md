@@ -46,7 +46,7 @@ The production build is C++ only. CMake builds a static library and a line-orien
 | [espionage](docs/espionage.md) | Source expiry, returning spies, promotions and notification requests. The host supplies placement and notification delivery. |
 | [quests](docs/quests.md) | City-state quests, cancellation, rewards and world cleanup. The host provides player contacts and gameplay events. |
 | [Climate](docs/climate.md) | Fuel consumption, forest loss, forecasts and sea-level effects. The shared climate and Congress managers feed emissions into favor. |
-| [Map turns](docs/map_turn.md) and [random events](docs/random_events.md) | River and volcano histories, event selection, floods, eruptions and fertility. Individual damage effects and weather continuation are external. |
+| [Map turns](docs/map_turn.md) and [random events](docs/random_events.md) | River and volcano histories, event selection, floods, eruptions and fertility. Bind damage and weather managers for damage effects and continuation. |
 | [Fallout](docs/fallout.md) and [heroes](docs/heroes.md) | Plot timers, reactor age, unit exposure, hero loyalty, strength and fortification at turn end. Supply event properties and city views. |
 | [Relations](docs/relations.md) and [emergencies](docs/emergency.md) | Alliance points and expiry, grievance decay, membership, scoring, resolution and first-activation reports. Emergency modifiers need external handlers. |
 | [Monopolies](docs/monopolies.md) | Controlled resources, monopoly transitions, industries, tourism and trade bonuses. Supply map resource totals and capability allowances. |
@@ -62,6 +62,9 @@ The production build is C++ only. CMake builds a static library and a line-orien
 | [unit lifetime](docs/unit_lifetime.md) | Delayed death, removal, roster IDs and formations. Archived second-city roster checks cover both Settlers. Supply the cleanup boundary. |
 | [stats](docs/stats.md) | Player activation updates favor, yield and strength caches, and science victory progress. Some history and event producers remain external. |
 | [unit activation](docs/unit_activation.md) | Unit maintenance, shortages, climate consumption, operation checks and promotion notifications. Supply definitions, operation managers and visibility. |
+| [capabilities](docs/capabilities.md) | Participant allowances use an engine callback. World Congress and random events read the loaded capability set. |
+| [contact](docs/contact.md) | Plot and unit sightings can produce mutual contact and the opening diplomatic statement. |
+| [harvest](docs/harvest.md) | Resource harvest and feature removal, charges and delayed death. Terrain cleanup remains partial. |
 | [builder](docs/builder.md) | Build requests, charges, resource access and boosts. Archived Tobacco and Iron Mine checks cover production effects and resource accumulation. |
 | [improvement capture](docs/improvement_capture.md) | Enemy occupation, object pairing, forced rebase from districts and improvements and paired builder changes before city upkeep. The host supplies rebase outcomes and map subscribers. |
 | [movement](docs/movement.md) | Directed movement costs, formation and unit accounting, path validation, node caching and preview costs. Requires resolved world queries. Move To executes a supplied route with ordinary adjacent land placement. Two-layer formation path search is connected. Stacking, border and shore rules use supplied map, occupancy and visibility queries. Exceptional placement effects remain external. |

@@ -1,7 +1,7 @@
 rva	implementation	test	status	limits
 0x1fe4810	c6::initialization::Initializer::GetCurrentGameTurn	tests/initialization.cpp test_calendar	implemented	-
 0x1fe5240	c6::initialization::Initializer::GetRandNum	tests/initialization.cpp test_game_setup	implemented	-
-0x2661150	c6::initialization::Initializer::InitializeGame	tests/initialization.cpp test_game_setup, tests/elimination.cpp test_new_game_defeat	implemented	Optional victory manager. Other managers, subscriptions and component bodies supplied.
+0x2661150	c6::initialization::Initializer::InitializeGame	tests/initialization.cpp test_game_setup, test_bound_game_components, tests/elimination.cpp test_new_game_defeat	implemented	Optional victory and capability managers. Other managers, subscriptions and component bodies supplied.
 0x2661420	c6::initialization::Configuration::CalculateMaxTurn	tests/initialization.cpp test_calendar	implemented	Resolved speed-turn rows, empty when speed lookup failed.
 0x26614e0	c6::initialization::Initializer::InitializeBaseComponents	tests/initialization.cpp test_game_setup	implemented	Game component bodies supplied.
 0x2661930	c6::initialization::Initializer::InitializeLocalPlayer	tests/initialization.cpp test_slots	partial	Engine player supplied. Scratch slot 64 is unsupported.
@@ -18,7 +18,7 @@ rva	implementation	test	status	limits
 0x29f55d0	c6::initialization::Configuration::GetStartYear	tests/initialization.cpp test_calendar	implemented	-
 0x29f5680	c6::initialization::Configuration::GetStartTurn	tests/initialization.cpp test_calendar	implemented	Uses supplied date conversion or Standard speed and Ancient start.
 0x29f56d0	c6::initialization::Configuration::ValidateConfiguration	tests/initialization.cpp test_calendar	implemented	-
-0x29f5750	c6::initialization::Initializer::InitializeGameInstance	tests/initialization.cpp test_game_setup	implemented	Boost reset, component bodies and analysis supplied.
+0x29f5750	c6::initialization::Initializer::InitializeGameInstance	tests/initialization.cpp test_game_setup, test_bound_game_components	implemented	Optional boost reset and research graphs. Other components, indices and analysis supplied.
 0x29f5830	c6::initialization::Initializer::InitializeAISystems	tests/initialization.cpp test_ai_and_teams	implemented	AI setup and declaration of war supplied.
 0x29f5a20	c6::initialization::Initializer::InitializeVictoryConditions	tests/initialization.cpp test_ai_and_teams, tests/elimination.cpp test_new_game_defeat	implemented	Live victory requirements or supplied callbacks.
 0x29f5aa0	c6::initialization::Initializer::InitializePlayersFromStartPositions	tests/initialization.cpp test_start_selection	implemented	Resolved capital lookup. Live units and grants optional. Map assignment and AI supplied.

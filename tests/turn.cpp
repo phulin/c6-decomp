@@ -9,6 +9,7 @@
 #include "c6/deals.hpp"
 #include "c6/diplomacy.hpp"
 #include "c6/congress.hpp"
+#include "c6/capabilities.hpp"
 #include "c6/emergency.hpp"
 #include "c6/climate.hpp"
 #include "c6/random_events.hpp"
@@ -783,6 +784,31 @@ void test_random_events() {
               events.volcanoes.normal[0].active_since == 14 && rng.calls == 3 &&
               rng.seed == 0xa70427df && w.f.game.map.calls == 0 && w.f.game.policy.calls == 0,
           "event selection after volcano transition, game RNG only");
+}
+
+void test_world_capabilities() {
+    World w;
+    auto& congress = w.manager.congress;
+    auto& events = w.manager.random_events;
+    c6::capabilities::Manager rules;
+    congress.capabilities = events.capabilities = &rules;
+    events.configured_realism = 3;
+    events.enabled = congress.enabled = true;
+    congress.DoTurn(w);
+    events.DoTurn(1, w.manager.gameplay, w);
+    check(!congress.elapsed && w.f.trace.empty(), "absent capabilities disable supplied defaults");
+    events.enabled = congress.enabled = false;
+    rules.Initialize(c6::capabilities::Rules{{0x72ce2afb}});
+    events.DoTurn(2, w.manager.gameplay, w);
+    congress.DoTurn(w);
+    check(!congress.elapsed && w.f.trace == std::vector<std::string>{
+              "continue", "compile", "log", "notifications"}, "random events only");
+    rules.Initialize(c6::capabilities::Rules{{0x7237dec9}});
+    w.f.trace.clear();
+    events.DoTurn(3, w.manager.gameplay, w);
+    congress.DoTurn(w);
+    check(congress.elapsed == 1 && w.favor.size() == 2 && w.f.trace.size() == 2 &&
+          !w.manager.gameplay.calls, "reloaded world congress only");
 }
 
 void test_congress() {
@@ -3164,6 +3190,7 @@ int main(int argc, char** argv) {
         test_bound_sea_level();
         test_random_events();
         test_weather_turn();
+        test_world_capabilities();
         test_congress();
         test_player_activation();
         test_activation_events();

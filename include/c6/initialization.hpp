@@ -13,6 +13,8 @@
 
 namespace c6::victory { class VictoryManager; }
 namespace c6::visibility { struct Manager; }
+namespace c6::research { struct BoostManager; struct GameTechs; }
+namespace c6::civics { struct GameCulture; }
 
 namespace c6::initialization {
 
@@ -176,6 +178,13 @@ struct Effects {
 
 struct StartingGrants;
 
+// Positions in the host's ordered game component vector.
+struct ResearchComponents {
+    civics::GameCulture& culture;
+    research::GameTechs& techs;
+    std::uint32_t culture_index, techs_index;
+};
+
 struct Initializer {
     Configuration& config;
     Processor& processor;
@@ -200,6 +209,9 @@ struct Initializer {
     Lists lists{};
     visibility::Manager* visibility = nullptr;
     victory::VictoryManager* victory = nullptr;
+    capabilities::Manager* capability_manager = nullptr;
+    research::BoostManager* boosts = nullptr;
+    ResearchComponents* graphs = nullptr;
     StartingGrants* grants = nullptr; // Optional live player and unit managers.
 
     static void InitializeSyncRandomSeed(Random* stream, Id seed) noexcept;

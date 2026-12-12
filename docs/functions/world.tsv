@@ -13,7 +13,7 @@ rva	implementation	test	status	limits
 0x2824910	c6::Autoplay::EndTurn	tests/turn.cpp test_autoplay_end	implemented	AutoPlayEndTurn script result supplied. Pending transitions run on post-initialization or a valid update.
 0x29a8670	c6::WorldTurnManager::FalloutDoTurn	tests/turn.cpp test_world_dispatch, test_bound_fallout	implemented	Bound plot timers and reactor ages or external callbacks
 0x29cf480	c6::WorldTurnManager::GreatPeopleDoTurn	tests/turn.cpp test_world_dispatch, test_world_great_people, tests/great_grants.cpp world_guarantee	implemented	Live timeline, grants and claims or fallback callbacks.
-0x2a0f470	c6::world::RandomEvents::DoTurn	tests/turn.cpp test_random_events, test_bound_sea_level, test_weather_turn	implemented	Resolved capability and parameters. Live weather or supplied continuation and notifications. Logging supplied.
+0x2a0f470	c6::world::RandomEvents::DoTurn	tests/turn.cpp test_random_events, test_bound_sea_level, test_weather_turn, test_world_capabilities	implemented	Live or supplied capability, resolved parameters. Live weather or supplied continuation and notifications. Logging supplied.
 0x2a0f570	c6::world::RandomEvents::GetRealism	tests/turn.cpp test_random_events	implemented	Configured realism supplied
 0x2a0f590	c6::world::RandomEvents::ChangeVolcanoStatus	tests/turn.cpp test_volcanoes	implemented	Resolved realism lookup and gameplay RNG, map-sized volcano counts
 0x2a0f990	c6::world::EventChoices::ChooseEvent	tests/turn.cpp test_event_choice	implemented	Provider must supply valid indices, no native archive tracking
@@ -28,7 +28,7 @@ rva	implementation	test	status	limits
 0x2b627b0	c6::world::Religion::CanFoundPantheonThisTurn	tests/turn.cpp test_pantheon_rotation	implemented	Compares current winner only
 0x2c05960	c6::WorldTurnManager::TradeDoTurn	tests/turn.cpp test_world_dispatch	implemented	Trade signal callback supplied
 0x2c05990	c6::WorldTurnManager::ClearTempRoutes	tests/turn.cpp test_world_dispatch	implemented	Bound trade preview records or standalone fixture handles
-0x2c4a600	c6::world::Congress::DoTurn	tests/turn.cpp test_congress	implemented	Resolved capability, era and interval. Uses bound discussions or host predicate.
+0x2c4a600	c6::world::Congress::DoTurn	tests/turn.cpp test_congress, test_world_capabilities	implemented	Live or supplied capability, resolved era and interval. Uses bound discussions or host predicate.
 0x2c4a830	c6::world::Congress::AwardFavor	tests/turn.cpp test_congress	implemented	Bound Congress players or external Q8 favor yield and balance change.
 0x2d23260	c6::GameTurnComplete::GameTurnComplete	tests/turn.cpp test_end_broadcast	implemented	Resolved message with type, name and sender. No serialization.
 0x2d233c0	c6::GameTurnComplete::GetUnreadiesTurn	tests/turn.cpp test_end_broadcast	implemented	-

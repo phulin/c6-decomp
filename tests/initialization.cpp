@@ -1,5 +1,7 @@
 #include "c6/initialization.hpp"
 #include "c6/visibility.hpp"
+#include "c6/capabilities.hpp"
+#include "c6/research_init.hpp"
 
 #include <algorithm>
 #include <iostream>
@@ -235,7 +237,7 @@ void test_game_setup() {
     f.observe = [&](Step) { expect(g.initializing && !g.game_state_locks && r.locks == 2, "lock during setup"); };
     expect(g.InitializeGame() && g.initialized && !g.initializing && r.locks == 1 &&
            f.turn.turn == 1 && g.max_turns == 12, "initial setup");
-    expect(f.calls == Calls{{create_signals}, {create_game_effects}, {global_parameters}, {capabilities},
+    expect(f.calls == Calls{{create_signals}, {create_game_effects}, {global_parameters}, {Step::capabilities},
         {rules}, {subscribe_map_initialized}, {formation_movement}, {trade_movement},
         {uninitialize_global_ai}, {initialize_map_manager}, {turn_phase_data}, {messages},
         {diplomacy}, {deals}, {operations}, {combat}, {victory_manager}, {game_summary},
@@ -266,6 +268,47 @@ void test_game_setup() {
            "zero seed reset preserves calls");
     expect(Calls(fresh.calls.end() - 5, fresh.calls.end()) == Calls{{reset_boosts}, {game_component, 0},
            {game_component, 1}, {analysis}, {ai_analyzers}}, "live component count");
+}
+
+void test_bound_game_components() {
+    Fixture f;
+    f.slot(1);
+    f.config.sync_seed = 2;
+    f.components = 3;
+    c6::capabilities::Manager rules;
+    rules.Initialize(c6::capabilities::Rules{{0x7237dec9}});
+    rules.engine = [&](Id id, Hash hash) {
+        expect(id == 1 && hash == 0x7237dec9 && f.game.initializing, "participant allowance");
+        return 4;
+    };
+    research::GameTechs techs;
+    civics::GameCulture culture;
+    techs.definitions = {{25}};
+    culture.definitions = {{20}};
+    techs.definitions[0].random_costs = {60, 70};
+    culture.definitions[0].random_costs = {90, 100};
+    ResearchComponents graphs{culture, techs, 0, 2};
+    research::BoostWorld world{techs, culture};
+    research::BoostManager boosts;
+    boosts.Initialize(&world);
+    bool reset = false;
+    boosts.handles = {[&] {
+        expect(!f.gameplay.seed && !f.game.initializing && f.turn.turn == 1, "reset before seed");
+        reset = true;
+    }};
+    f.game.graphs = &graphs;
+    f.game.capability_manager = &rules;
+    f.game.boosts = &boosts;
+    f.observe = [&](Step step) {
+        if (step == game_component)
+            expect(reset && f.calls.back().first == 1 && culture.GetCivicCost(0) == 100 &&
+                   techs.nodes.empty() && f.gameplay.calls == 1, "intermediate component order");
+    };
+    f.game.InitializeGameInstance();
+    expect(reset && boosts.parent == &world && rules.GetAllowance(1, 0x7237dec9) == 4 &&
+           !f.saw(Step::capabilities) && !f.saw(reset_boosts) && f.saw(game_component) &&
+           techs.GetTechCost(0) == 60 && f.gameplay.calls == 2 && f.gameplay.seed == 1495354192u &&
+           !f.map_random.calls, "graph order and gameplay draw sequence");
 }
 
 void test_roster_queries() {
@@ -684,6 +727,7 @@ int main() {
         test_post_initialize();
         test_processor();
         test_game_setup();
+        test_bound_game_components();
         test_roster_queries();
         test_slots();
         test_players();
