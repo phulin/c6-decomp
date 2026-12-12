@@ -13,6 +13,7 @@
 #include <optional>
 #include <span>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace c6 {
@@ -336,6 +337,8 @@ struct ProductionCosts {
         std::int32_t parameter, std::int32_t count) const;
 };
 
+namespace district_placement { struct Construction; }
+
 struct ZoningDefinition {
     std::string type{};
     std::uint32_t hash = 0;
@@ -348,6 +351,8 @@ struct ZoningDefinition {
     std::span<const std::int32_t> exclusive{};
     bool allows_holy_city = false;
     std::string military_domain{};
+    bool coast = false, adjacent_land = false, no_adjacent_city = false, aqueduct = false;
+    std::span<const std::int32_t> required_features{}, valid_terrains{};
 };
 
 struct DistrictCreationUnit {
@@ -366,6 +371,14 @@ struct PlayerDistrictProduction {
     // Empty replacement table means identity for valid definitions.
     std::span<const std::int32_t> build_districts{};
     std::function<bool(std::int32_t)> has_tech{}, has_civic{}, modified_tech{}, modified_civic{}, banned{};
+    std::vector<std::int32_t> no_adjacent_city{}, required_features{}; // Signed modifier counts.
+    void AddDistrictCannotBeBuiltAdjacentToCity(std::int32_t district);
+    void RemoveDistrictCannotBeBuiltAdjacentToCity(std::int32_t district);
+    [[nodiscard]] bool GetDistrictCannotBeBuiltAdjacentToCity(std::int32_t district) const;
+    void AddFeatureRequiredForSpecialtyDistricts(std::int32_t feature);
+    void RemoveFeatureRequiredForSpecialtyDistricts(std::int32_t feature);
+    [[nodiscard]] bool HasAnyRequiredFeatures() const;
+    [[nodiscard]] bool HasThisRequiredFeatureForSpecialtyDistrict(std::int32_t feature, std::int32_t district) const;
     [[nodiscard]] bool CanEverZone(std::int32_t index) const;
     [[nodiscard]] std::int32_t GetDistrictIndex(std::int32_t type) const;
     [[nodiscard]] bool HaveTechToZone(std::int32_t index, std::int32_t* missing = nullptr) const;
@@ -390,6 +403,7 @@ struct DistrictWork {
     [[nodiscard]] std::int32_t GetType() const noexcept;
     [[nodiscard]] PlotCoord GetLocation(const Map& map) const;
     [[nodiscard]] const Map::Plot* GetPlot(const Map& map) const;
+    [[nodiscard]] bool IsSpecialty(const PlayerDistrictProduction& player) const;
     [[nodiscard]] bool IsPillaged() const noexcept;
     void SetPillaged(bool value) noexcept;
 };
@@ -439,6 +453,14 @@ struct DistrictProduction {
     std::function<bool(std::int32_t plot)> flooded{}, blocked_location{};
     std::function<bool(std::int32_t district)> district_occupied{};
     std::function<bool()> population_allows_district{}, meets_population_threshold{};
+    district_placement::Construction* sites = nullptr; // Live placement replaces supplied placement queries.
+    std::int32_t extra_districts = 0;
+    void ChangeExtraDistricts(std::int32_t delta);
+    [[nodiscard]] std::int32_t GetExtraDistricts() const;
+    [[nodiscard]] std::int32_t GetNumAllowedDistricts(const City&, std::int32_t population_per) const;
+    [[nodiscard]] std::int32_t GetNumDistricts(bool exclude_internal, bool complete,
+        bool requires_population, bool specialty, bool intact) const;
+    [[nodiscard]] std::int32_t GetNumDistrictsOfType(std::int32_t type, bool complete, bool replacements) const;
     [[nodiscard]] bool HasDistrictOfMilitaryDomain(std::int32_t domain) const;
     [[nodiscard]] bool IsPillaged(const DistrictWork* district) const noexcept;
     [[nodiscard]] bool AreAllPillaged(std::int32_t index) const;
@@ -707,6 +729,12 @@ struct CityBuildQueue {
         std::int32_t yield_q8, std::int32_t adjustment_q8 = 0) const;
     [[nodiscard]] std::int32_t GetTurnsLeft(const ProductionRules& rules, std::int32_t yield_q8) const;
 
+    using FeatureOverride = std::pair<std::int32_t, std::int32_t>; // District, feature
+    std::vector<FeatureOverride> valid_district_features{};
+    void SetModifierValidFeatureDistricts(std::int32_t district, std::int32_t feature);
+    void RemoveModifierValidFeatureDistricts(std::int32_t district, std::int32_t feature);
+    [[nodiscard]] std::vector<FeatureOverride> GetModifierValidFeatureDistricts() const;
+    [[nodiscard]] bool GetValidFeatureForDistrict(std::int32_t district, std::int32_t feature) const;
     std::vector<bool> valid_wonder_features{};
     std::vector<std::int32_t> wonder_feature_multipliers_q8{};
     void SetModifierValidFeatureWonders(std::int32_t feature, bool valid);

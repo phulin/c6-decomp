@@ -1,6 +1,7 @@
 #include "c6/production.hpp"
 #include "c6/city_yield.hpp"
 #include "c6/wonders.hpp"
+#include "c6/district_placement.hpp"
 #include "c6/turn.hpp"
 
 #include <algorithm>
@@ -566,8 +567,7 @@ bool PlayerDistrictProduction::HaveTechAndCivicToZone(std::int32_t index) const 
     return tech && civic;
 }
 
-// Partial. Resolved indices and world queries. The caller supplies the
-// existence of a valid plot when XP2 would scan the city hexspace.
+// Partial. Resolved indices and no diagnostic map. Bound sites scan the city hexspace.
 // Linux XP2 RVA 0x28577e0
 bool CityBuildQueue::CanZone(std::int32_t index, std::int32_t plot, bool preview) const {
     if (effects.delayed_death || !effects.districts) return false;
@@ -583,7 +583,9 @@ bool CityBuildQueue::CanZone(std::int32_t index, std::int32_t plot, bool preview
     const bool repairing = repair != work.districts.end();
     const auto* current = repairing ? *repair : work.GetDistrict(index);
     if (def.max_per_player > -1) {
-        const auto count = player.district_count ? player.district_count(index) : 0;
+        const auto count = work.sites
+            ? work.sites->world.GetNumDistrictsOfType(work.sites->city.key.owner, index, true, true)
+            : (player.district_count ? player.district_count(index) : 0);
         if (static_cast<float>(count) >= def.max_per_player && !current) return false;
     }
     if (current && def.one_per_city && current->state.complete && !repairing) return false;
@@ -598,13 +600,15 @@ bool CityBuildQueue::CanZone(std::int32_t index, std::int32_t plot, bool preview
     if (!repairing && def.requires_population && work.population_allows_district &&
         !work.population_allows_district() && !current) return false;
     if (work.can_zone && !work.can_zone(index, plot)) return false;
-    if (plot < 0) return HasDistrictBeenPlaced(index) || bool(work.can_zone);
-    if (repairing && current->plot == plot) return true;
+    if (plot < 0 && HasDistrictBeenPlaced(index)) return true;
+    if (plot >= 0 && repairing && current->plot == plot) return true;
+    if (work.sites) return work.sites->Allows(index, plot);
+    if (plot < 0) return bool(work.can_zone);
     return work.world.map.GetPlot(plot) && (!work.placement || work.placement(index, plot).allowed);
 }
 
 // Partial. Front-order overload with all bypass flags clear. The caller
-// resolves enemy presence, placement and the city build AI's plot search.
+// resolves enemy presence and the city build AI's plot search.
 // Linux XP2 RVA 0x2857170
 bool CityBuildQueue::CanZoneFront(std::int32_t index, std::int32_t plot) const {
     if (effects.delayed_death || !effects.districts) return false;
@@ -635,8 +639,11 @@ bool CityBuildQueue::CanZoneFront(std::int32_t index, std::int32_t plot) const {
         !HasDistrictBeenPlaced(index)) {
         enough_population = work.meets_population_threshold && work.meets_population_threshold();
     }
-    if (plot >= 0 && (!work.world.map.GetPlot(plot) ||
-        (work.placement && !work.placement(index, plot).allowed))) return false;
+    if (plot >= 0) {
+        if (!work.world.map.GetPlot(plot)) return false;
+        if (work.sites ? !work.sites->Allows(index, plot)
+                       : work.placement && !work.placement(index, plot).allowed) return false;
+    }
     return tech && civic && enough_population;
 }
 
@@ -804,7 +811,7 @@ bool CityBuildQueue::OnNewFrontDistrict() {
     return changed;
 }
 
-// Partial. The supplied map builder owns instance allocation and terrain legality.
+// Partial. Live sites or supplied queries. Terrain and resource subscribers are external.
 // Linux XP2 RVA 0x285b640
 bool CityBuildQueue::PreCreateDistrict(std::int32_t index, std::int32_t plot) {
     auto& work = *effects.districts;
@@ -812,8 +819,11 @@ bool CityBuildQueue::PreCreateDistrict(std::int32_t index, std::int32_t plot) {
     auto& tile = work.world.plots.at(plot);
     const auto original = tile.GetDistrictType();
     SetZoningPlot(index, plot);
-    const auto conditions = work.placement ? work.placement(index, plot) : DistrictPlacement{};
-    const auto placed = !work.set_district_type || work.set_district_type(index, plot);
+    const auto conditions = work.sites ? work.sites->Probe(index, plot)
+        : (work.placement ? work.placement(index, plot) : DistrictPlacement{});
+    const auto placed = work.sites ? work.sites->world.SetDistrictType(
+        work.world.map.GetPlot(plot), index, work.sites->city.key.owner)
+        : !work.set_district_type || work.set_district_type(index, plot);
     auto* district = placed ? DistrictAt(work, plot) : nullptr;
     if (!district) {
         SetZoningPlot(index, -1);
@@ -825,10 +835,18 @@ bool CityBuildQueue::PreCreateDistrict(std::int32_t index, std::int32_t plot) {
             feature = tile.feature;
             if (work.report) work.report(DistrictEvent::feature_removed, index, plot, 0);
             tile.feature = -1;
+            if (work.sites) work.sites->world.terrain.builder.game.plots.at(plot).feature = -1;
         }
         if (!conditions.without_harvest) {
             tile.resource = -1;
-            if (!conditions.improvement_valid) tile.improvement = -1;
+            if (work.sites) {
+                auto& builder = work.sites->world.terrain.builder;
+                builder.tiles.at(plot).resource_count = 0;
+                const auto* p = work.world.map.GetPlot(plot);
+                if (tile.improvement != -1 &&
+                    !builder.CanHaveImprovement(*p, tile.improvement, work.sites->city.key.owner, false))
+                    builder.SetImprovementType(p, -1, -1, -1, false);
+            } else if (!conditions.improvement_valid) tile.improvement = -1;
         }
     }
     district->SetCost(GetDistrictProductionCost(index, feature));

@@ -44,6 +44,7 @@ cpp_checks!(resource_reveal);
 cpp_checks!(city_yield);
 cpp_checks!(pillage);
 cpp_checks!(district_adjacency);
+cpp_checks!(district_placement);
 cpp_checks!(stockpile);
 cpp_checks!(power);
 cpp_checks!(influence);

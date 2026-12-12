@@ -1,0 +1,34 @@
+rva	implementation	test	status	limits
+0x24200d0	c6::DistrictProduction::ChangeExtraDistricts	tests/district_placement.cpp counts	implemented	Signed 32-bit addition.
+0x2424410	c6::PlayerDistrictProduction::AddFeatureRequiredForSpecialtyDistricts	tests/district_placement.cpp modifiers	implemented	Initialized feature vector.
+0x2424430	c6::PlayerDistrictProduction::RemoveFeatureRequiredForSpecialtyDistricts	tests/district_placement.cpp modifiers	implemented	Initialized feature vector.
+0x24244f0	c6::PlayerDistrictProduction::AddDistrictCannotBeBuiltAdjacentToCity	tests/district_placement.cpp modifiers	implemented	Initialized district vector.
+0x2424510	c6::PlayerDistrictProduction::RemoveDistrictCannotBeBuiltAdjacentToCity	tests/district_placement.cpp modifiers	implemented	Initialized district vector.
+0x26ad7d0	c6::district_placement::World::CanBeBuiltAdjacentToCity	tests/district_placement.cpp modifiers	implemented	Resolved collection indices. True indicates a prohibition.
+0x2857780	c6::CityBuildQueue::GetValidFeatureForDistrict	tests/district_placement.cpp modifiers	implemented	-
+0x285c160	c6::CityBuildQueue::SetModifierValidFeatureDistricts	tests/district_placement.cpp modifiers	implemented	Appends duplicate pairs.
+0x285c180	c6::CityBuildQueue::GetModifierValidFeatureDistricts	tests/district_placement.cpp modifiers	implemented	-
+0x285c1a0	c6::CityBuildQueue::RemoveModifierValidFeatureDistricts	tests/district_placement.cpp modifiers	implemented	Erases all matching pairs.
+0x285fd20	c6::DistrictProduction::GetExtraDistricts	tests/district_placement.cpp counts	implemented	-
+0x285fe70	c6::map_turn::RiverManager::GetRiverForFloodplain	tests/district_placement.cpp rivers	implemented	-
+0x28854e0	c6::DistrictProduction::GetNumDistricts	tests/district_placement.cpp counts	implemented	City order with resolved or missing district references.
+0x2885620	c6::DistrictProduction::GetNumAllowedDistricts	tests/district_placement.cpp counts	implemented	Supplied population parameter.
+0x2885670	c6::DistrictProduction::GetNumDistrictsOfType	tests/district_placement.cpp counts	implemented	Initialized definitions and city roster.
+0x291eb70	c6::DistrictWork::IsSpecialty	tests/district_placement.cpp counts	implemented	Uses production definition population flag.
+0x2a3b570	c6::district_placement::World::SetDistrictType(Id, Id, Id, Id)	tests/district_placement.cpp setter	implemented	Delegates to the partial plot overload.
+0x2a3b5b0	c6::district_placement::World::SetDistrictType(Plot*, Id, Id)	tests/district_placement.cpp setter	partial	Live city and map references. Local allocation, external yield award and incomplete subscribers.
+0x2a3b740	c6::district_placement::World::DestroyDistrict	tests/district_placement.cpp setter	implemented	Resolved plot and city. Local destroy handles production and yield references only.
+0x2a3b780	c6::district_placement::World::CanHaveDistrict(Plot*, Id, Id, Permissions, CityRecord*)	tests/district_placement.cpp ownership, modifiers, counts, repair, water, rivers	implemented	Initialized definitions, bound players and cities, supplied river crossings and terrain state.
+0x2a3e2c0	c6::map_turn::RiverManager::GetRiverEdgesAtPlot	tests/district_placement.cpp rivers	implemented	-
+0x2a3e2e0	c6::map_turn::RiverManager::HasDistrictOnFloodplain	tests/district_placement.cpp rivers	implemented	-
+0x2ae2100	c6::PlayerDistrictProduction::GetDistrictCannotBeBuiltAdjacentToCity	tests/district_placement.cpp modifiers	implemented	-
+0x2ae2130	c6::PlayerDistrictProduction::HasAnyRequiredFeatures	tests/district_placement.cpp modifiers	implemented	Initialized feature counts.
+0x2ae21a0	c6::PlayerDistrictProduction::HasThisRequiredFeatureForSpecialtyDistrict	tests/district_placement.cpp modifiers	implemented	Initialized feature counts and definitions.
+0x2ae2530	c6::district_placement::World::GetNumDistrictsOfType	tests/district_placement.cpp counts	implemented	Uses the player's full roster of bound city district lists.
+0x2bd5920	c6::district_placement::World::CanHaveDistrict(Plot*, Id, Id, Hash)	tests/district_placement.cpp ownership, production	implemented	Live map and player slots. Potential site permissions.
+0x2bd5bc0	c6::district_placement::World::CanHaveCanal	tests/district_placement.cpp water	implemented	Supplied hill and shallow terrain rows.
+0x2bd64d0	c6::district_placement::World::GetCanalDistrict	tests/district_placement.cpp water	implemented	Resolved XP2 indices or base order when omitted.
+0x2de56e0	c6::map_turn::RiverDataModel::GetRiverForFloodplain	tests/district_placement.cpp rivers	implemented	-
+0x2de5bb0	c6::map_turn::RiverDataModel::GetRiverEdgesAtPlot	tests/district_placement.cpp rivers	implemented	Supplied plot index pairs.
+0x2de5c40	c6::map_turn::RiverDataModel::CanBeFlooded	tests/district_placement.cpp rivers	implemented	-
+0x2de5c70	c6::map_turn::RiverDataModel::HasDistrictOnFloodplain	tests/district_placement.cpp rivers	implemented	Ordered river plots and live district references.

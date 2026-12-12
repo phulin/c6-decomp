@@ -1,0 +1,568 @@
+#include "c6/district_placement.hpp"
+
+#include "c6/climate.hpp"
+#include "c6/fallout.hpp"
+
+#include <algorithm>
+#include <stdexcept>
+
+namespace c6 {
+namespace {
+using Id = std::int32_t;
+
+bool valid(auto&& rows, Id id) {
+    return static_cast<std::size_t>(id) < rows.size();
+}
+
+Id add(Id value, Id delta) {
+    return static_cast<Id>(std::int64_t{value} + delta);
+}
+
+bool specialty(const PlayerDistrictProduction& player, Id district) {
+    return valid(player.definitions, district) && player.definitions[district].requires_population;
+}
+} // namespace
+
+// Linux XP2 RVA 0x285c160
+void CityBuildQueue::SetModifierValidFeatureDistricts(Id district, Id feature) {
+    valid_district_features.emplace_back(district, feature);
+}
+
+// Linux XP2 RVA 0x285c180
+std::vector<CityBuildQueue::FeatureOverride> CityBuildQueue::GetModifierValidFeatureDistricts() const {
+    return valid_district_features;
+}
+
+// Linux XP2 RVA 0x285c1a0
+void CityBuildQueue::RemoveModifierValidFeatureDistricts(Id district, Id feature) {
+    std::erase(valid_district_features, FeatureOverride{district, feature});
+}
+
+// Linux XP2 RVA 0x2857780
+bool CityBuildQueue::GetValidFeatureForDistrict(Id district, Id feature) const {
+    return std::ranges::find(valid_district_features, FeatureOverride{district, feature}) !=
+        valid_district_features.end();
+}
+
+// Linux XP2 RVA 0x24244f0
+void PlayerDistrictProduction::AddDistrictCannotBeBuiltAdjacentToCity(Id district) {
+    auto& count = no_adjacent_city.at(district);
+    count = add(count, 1);
+}
+
+// Linux XP2 RVA 0x2424510
+void PlayerDistrictProduction::RemoveDistrictCannotBeBuiltAdjacentToCity(Id district) {
+    auto& count = no_adjacent_city.at(district);
+    count = add(count, -1);
+}
+
+// Linux XP2 RVA 0x2ae2100
+bool PlayerDistrictProduction::GetDistrictCannotBeBuiltAdjacentToCity(Id district) const {
+    return valid(no_adjacent_city, district) && no_adjacent_city[district] > 0;
+}
+
+// Linux XP2 RVA 0x2424410
+void PlayerDistrictProduction::AddFeatureRequiredForSpecialtyDistricts(Id feature) {
+    auto& count = required_features.at(feature);
+    count = add(count, 1);
+}
+
+// Linux XP2 RVA 0x2424430
+void PlayerDistrictProduction::RemoveFeatureRequiredForSpecialtyDistricts(Id feature) {
+    auto& count = required_features.at(feature);
+    count = add(count, -1);
+}
+
+// Linux XP2 RVA 0x2ae2130
+bool PlayerDistrictProduction::HasAnyRequiredFeatures() const {
+    return std::ranges::any_of(required_features, [](Id count) { return count > 0; });
+}
+
+// Linux XP2 RVA 0x2ae21a0
+bool PlayerDistrictProduction::HasThisRequiredFeatureForSpecialtyDistrict(Id feature, Id district) const {
+    return valid(required_features, feature) && specialty(*this, district) && required_features[feature] > 0;
+}
+
+// Linux XP2 RVA 0x291eb70
+bool DistrictWork::IsSpecialty(const PlayerDistrictProduction& player) const {
+    return specialty(player, GetType());
+}
+
+// Linux XP2 RVA 0x24200d0
+void DistrictProduction::ChangeExtraDistricts(Id delta) {
+    extra_districts = add(extra_districts, delta);
+}
+
+// Linux XP2 RVA 0x285fd20
+Id DistrictProduction::GetExtraDistricts() const {
+    return extra_districts;
+}
+
+// Linux XP2 RVA 0x2885620
+Id DistrictProduction::GetNumAllowedDistricts(const City& city, Id population_per) const {
+    if (population_per <= 0) return 1;
+    return add(add(city.GetPopulation(), population_per - 1) / population_per, extra_districts);
+}
+
+// Linux XP2 RVA 0x28854e0
+Id DistrictProduction::GetNumDistricts(bool exclude_internal, bool complete, bool requires_population,
+                                        bool specialty_only, bool intact) const {
+    Id count = 0;
+    for (const auto* district : districts) {
+        if (!district) continue;
+        if (exclude_internal && player.definitions[district->GetType()].internal) continue;
+        if (complete && !district->state.complete) continue;
+        if (requires_population && !player.definitions[district->GetType()].requires_population) continue;
+        if (specialty_only && !district->IsSpecialty(player)) continue;
+        if (intact && district->IsPillaged()) continue;
+        ++count;
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x2885670
+Id DistrictProduction::GetNumDistrictsOfType(Id type, bool complete, bool replacements) const {
+    const auto index = player.GetDistrictIndex(type);
+    if (index == -1) return 0;
+    Id count = 0;
+    for (const auto* district : districts) {
+        if (!district || (complete && !district->state.complete)) continue;
+        if (district->GetType() == index ||
+            (replacements && world.defs.AreSameOrReplacement(district->GetType(), index))) ++count;
+    }
+    return count;
+}
+
+namespace map_turn {
+
+// Linux XP2 RVA 0x2de56e0
+Id RiverDataModel::GetRiverForFloodplain(Id plot) const {
+    const auto* river = GetRiverInstanceForFloodplain(plot);
+    return river ? river->type : -1;
+}
+
+// Linux XP2 RVA 0x2de5c40
+bool RiverDataModel::CanBeFlooded(Id plot) const {
+    return GetRiverForFloodplain(plot) != -1;
+}
+
+// Linux XP2 RVA 0x2de5bb0
+Id RiverDataModel::GetRiverEdgesAtPlot(Id plot) const {
+    const auto* river = GetRiverInstanceForFloodplain(plot);
+    if (!river) return 0;
+    return static_cast<Id>(std::ranges::count_if(river->edges, [plot](PlotCoord edge) {
+        return edge.x == plot || edge.y == plot;
+    }));
+}
+
+// Linux XP2 RVA 0x2de5c70
+bool RiverDataModel::HasDistrictOnFloodplain(const plot_yield::Rules& rules, Id district, Id river,
+                                              bool operational, Id player, Id& owner) const {
+    const auto* row = GetRiver(river);
+    if (!row) return false;
+    if (!row->IsFloodable()) return true;
+    for (auto index : row->floodplains) {
+        const auto& plot = rules.plots.at(index);
+        if (plot.GetDistrictType() != district || (player != -1 && plot.owner != player)) continue;
+        if (!plot.district || (operational && (!plot.IsDistrictComplete() || plot.IsDistrictPillaged()))) continue;
+        owner = plot.owner;
+        return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x285fe70
+Id RiverManager::GetRiverForFloodplain(Id plot) const {
+    return RiverDataModel{rivers}.GetRiverForFloodplain(plot);
+}
+
+// Linux XP2 RVA 0x2a3e2c0
+Id RiverManager::GetRiverEdgesAtPlot(Id plot) const {
+    return RiverDataModel{rivers}.GetRiverEdgesAtPlot(plot);
+}
+
+// Linux XP2 RVA 0x2a3e2e0
+bool RiverManager::HasDistrictOnFloodplain(Id district, Id river, bool operational, Id player, Id& owner) const {
+    return RiverDataModel{rivers}.HasDistrictOnFloodplain(rules, district, river, operational, player, owner);
+}
+
+} // namespace map_turn
+
+namespace district_placement {
+namespace {
+
+CityRecord* find_city(const World& world, Id player, Hash id) {
+    auto& players = world.terrain.builder.game.players;
+    const auto owner = players.find(player);
+    if (owner == players.end()) return nullptr;
+    if (id == UINT32_MAX) return nullptr;
+    // Native recycled lookup uses the low 16 bits, while subsequent identity checks use the full ID.
+    for (auto& [actual, city] : owner->second.cities) {
+        if (static_cast<std::uint16_t>(actual) == static_cast<std::uint16_t>(id)) return &city;
+    }
+    return nullptr;
+}
+
+bool shallow(const World& world, const plot_yield::Plot& plot) {
+    return plot.IsWater(world.terrain.builder.yields.defs) && world.terrain.shallow_terrains.contains(plot.terrain);
+}
+
+bool contains(std::span<const Id> values, Id value) {
+    return std::ranges::find(values, value) != values.end();
+}
+
+bool aqueduct(const World& world, const Plot& p, Id player) {
+    auto& builder = world.terrain.builder;
+    const auto& rules = builder.yields;
+    const auto id = rules.plots.at(p.index).city_id;
+    if (id == UINT32_MAX) return false;
+    const auto* city = find_city(world, player, id);
+    if (!city) return false;
+    const auto* center = rules.map.GetPlot(city->identity.location);
+    if (!center || !rules.plots.at(center->index).IsCity(rules.defs)) return false;
+    bool adjacent = false;
+    for (Id d = 0; d < 6; ++d) {
+        if (rules.map.GetAdjacentPlot(p.location, d) == center) {
+            adjacent = true;
+            break;
+        }
+    }
+    if (!adjacent) return false;
+    const auto& features = rules.defs.features;
+    const auto oasis = std::ranges::find(features, 0x621f53a3u, &plot_yield::Feature::hash);
+    for (Id d = 0; d < 6; ++d) {
+        const auto* q = rules.map.GetAdjacentPlot(p.location, d);
+        if (!q || q == center) continue;
+        if (world.terrain.IsLake(*q) || builder.tiles.at(q->index).mountain ||
+            (oasis != features.end() && rules.plots.at(q->index).feature == oasis - features.begin()) ||
+            (world.river_crossing && world.river_crossing(p.index, d))) return true;
+    }
+    return false;
+}
+
+} // namespace
+
+bool World::flooded(Id plot) const {
+    return terrain.climate ? terrain.climate->IsFlooded(plot) : terrain.builder.tiles.at(plot).flooded;
+}
+
+// Linux XP2 RVA 0x2ae2530
+Id World::GetNumDistrictsOfType(Id player, Id district, bool pillaged, bool incomplete) const {
+    const auto& owners = terrain.builder.game.players;
+    const auto owner = owners.find(player);
+    if (owner == owners.end()) return 0;
+    Id count = 0;
+    for (const auto& [id, city] : owner->second.cities) {
+        const auto* work = city.queue.effects.districts;
+        if (!work) continue;
+        for (const auto* current : work->districts) {
+            if (current && current->GetType() == district && (incomplete || current->state.complete)
+                && (pillaged || !current->IsPillaged())) ++count;
+        }
+    }
+    return count;
+}
+
+// XP2 returns true for the prohibition, despite the name.
+// Linux XP2 RVA 0x26ad7d0
+bool World::CanBeBuiltAdjacentToCity(Id district, Id player) const {
+    if (player == -1 || !valid(definitions, district)) return false;
+    return definitions[district].no_adjacent_city ||
+        (players.contains(player) && players.at(player)->GetDistrictCannotBeBuiltAdjacentToCity(district));
+}
+
+// Linux XP2 RVA 0x2bd64d0
+Id World::GetCanalDistrict() const {
+    if (!expansion_order.empty()) {
+        for (auto index : expansion_order) {
+            if (valid(definitions, index) && definitions[index].canal) return index;
+        }
+    } else {
+        for (Id i = 0; valid(definitions, i); ++i) if (definitions[i].canal) return i;
+    }
+    return -1;
+}
+
+// Linux XP2 RVA 0x2bd5bc0
+bool World::CanHaveCanal(const Plot* p, const Plot* connection, bool allow_district) const {
+    const auto canal = GetCanalDistrict();
+    if (!p || canal == -1) return false;
+    auto& builder = terrain.builder;
+    const auto& rules = builder.yields;
+    const auto& plot = rules.plots.at(p->index);
+    if (plot.IsWater(rules.defs) || builder.tiles.at(p->index).mountain || hill_terrains.contains(plot.terrain))
+        return false;
+    const auto* city = find_city(*this, plot.owner, plot.city_id);
+    if (!city || (!allow_district && plot.GetDistrictType() != -1)) return false;
+    for (Id d = 0; d < 6; ++d) {
+        const auto* q = rules.map.GetAdjacentPlot(p->location, d);
+        if (q && rules.plots.at(q->index).GetDistrictType() == canal) return false;
+    }
+    const bool feature_ok = plot.feature == -1 || terrain.CanCityRemoveFeature(p, *city, false) ||
+        valid_district_placement.contains(plot.feature);
+    if (rules.GetVisibleResource(plot.owner, plot.resource) != -1 &&
+        !terrain.CanCityAutoHarvestResource(p, *city, false)) return false;
+    if (!feature_ok) return false;
+
+    bool previous = false;
+    Id changes = 0;
+    for (Id d = 0; d < 6; ++d) {
+        const auto* q = rules.map.GetAdjacentPlot(p->location, d);
+        if (!q) continue;
+        const auto& neighbor = rules.plots.at(q->index);
+        if (neighbor.GetDistrictType() == canal && neighbor.IsDistrictComplete()) return false;
+        const bool connected = neighbor.IsCity(rules.defs) || shallow(*this, neighbor) ||
+            (connection && q->index == connection->index);
+        // The native loop does not close the ring from direction five to zero.
+        if (d && previous != connected) ++changes;
+        previous = connected;
+    }
+    return changes == 3 || changes == 4;
+}
+
+// Linux XP2 RVA 0x2a3b780
+bool World::CanHaveDistrict(const Plot* p, Id district, Id player, Permissions flags,
+                            const CityRecord* city) const {
+    if (!p || !valid(definitions, district)) return false;
+    const auto& def = definitions[district];
+    auto& builder = terrain.builder;
+    const auto& rules = builder.yields;
+    const auto& map = rules.map;
+    const auto& plot = rules.plots.at(p->index);
+    const auto& tile = builder.tiles.at(p->index);
+    if (plot.IsCity(rules.defs) || tile.national_park || flooded(p->index)) return false;
+
+    const auto* work = city ? city->queue.effects.districts : nullptr;
+    const bool continuing = plot.GetDistrictType() == district && !plot.IsDistrictComplete();
+    if (!continuing) {
+        if (plot.GetDistrictType() != -1) {
+            if (!work || plot.owner != city->key.owner || plot.city_id != city->key.id) return false;
+            const auto* current = work->EditDistrictAt(p->location);
+            return current && &current->state == plot.district && current->IsPillaged() &&
+                current->GetType() == district;
+        }
+        // Any existing instance blocks a new site, even when the numeric cap exceeds one.
+        if (def.max_per_player >= 0 && GetNumDistrictsOfType(player, district, true, true)) return false;
+    }
+    if (!flags.potential && (player == -1 || plot.owner != player)) return false;
+    const bool unclaimed = flags.potential && plot.city_id == UINT32_MAX;
+    if (city) {
+        if (!unclaimed && plot.city_id != city->key.id) return false;
+        if (map.GetPlotDistance(map.GetPlotIndex(city->identity.location), p->index) > 3) return false;
+    }
+
+    const auto* owner = player != -1 && players.contains(player) ? players.at(player) : nullptr;
+    if (owner && !def.coast && owner->HasAnyRequiredFeatures() && def.requires_population) {
+        if (!owner->HasThisRequiredFeatureForSpecialtyDistrict(plot.feature, district)) return false;
+    } else if (!def.required_features.empty()) {
+        if (plot.feature == -1 || !contains(def.required_features, plot.feature)) return false;
+    } else if (!flags.valid_feature && plot.feature != -1 && !valid_district_placement.contains(plot.feature)) {
+        const auto feature = builder.game.features.find(plot.feature);
+        if (!flags.remove_feature || feature == builder.game.features.end() || !feature->second.removable)
+            return false;
+    }
+    if (!continuing && rules.GetVisibleResource(player, plot.resource) != -1 &&
+        (!flags.harvest || !builder.harvestable.contains(plot.resource))) return false;
+    // XP2 IsCanyon is constant false.
+    if (rules.IsWonderComplete(plot) || plot.impassable || tile.mountain) return false;
+    if (def.coast ? !shallow(*this, plot) : plot.IsWater(rules.defs)) return false;
+    const auto adjacent = [&](auto matches) {
+        for (Id d = 0; d < 6; ++d) {
+            const auto* q = map.GetAdjacentPlot(p->location, d);
+            if (q && matches(rules.plots.at(q->index))) return true;
+        }
+        return false;
+    };
+    if (def.adjacent_land && !adjacent([&](const auto& q) { return !q.IsWater(rules.defs); })) return false;
+    if (plot.improvement != -1 && !terrain.removable_improvements.contains(plot.improvement)) return false;
+    if (terrain.fallout ? terrain.fallout->GetFalloutPreventsWork(p->index) : tile.fallout) return false;
+    if (work) {
+        if (def.one_per_city && !unclaimed && work->GetNumDistrictsOfType(district, false, true) > 0 &&
+            !continuing) return false;
+        for (auto other : def.exclusive) {
+            if (other == -1) continue;
+            if (owner && valid(owner->build_districts, other)) other = owner->build_districts[other];
+            if (work->GetDistrict(other)) return false;
+        }
+    }
+    if (CanBeBuiltAdjacentToCity(district, player) &&
+        adjacent([&](const auto& q) { return q.IsCity(rules.defs); })) return false;
+    if (!def.valid_terrains.empty() && !contains(def.valid_terrains, plot.terrain)) return false;
+    if (def.aqueduct) return aqueduct(*this, *p, player);
+    if (def.canal && !CanHaveCanal(p, nullptr, true)) return false;
+    if (!city || !def.one_per_river) return true;
+    if (!rivers) return false;
+    const auto river = rivers->GetRiverForFloodplain(p->index);
+    if (river == -1 || rivers->GetRiverEdgesAtPlot(p->index) < 2) return false;
+    Id found = -1;
+    const bool active = rivers->HasDistrictOnFloodplain(district, river, true, -1, found);
+    const bool own = rivers->HasDistrictOnFloodplain(district, river, false, city->key.owner, found);
+    return !active && (!own || plot.GetDistrictType() == district);
+}
+
+// Linux XP2 RVA 0x2bd5920
+bool World::CanHaveDistrict(const Plot* p, Id district, Id player, Hash city) const {
+    const auto& rules = terrain.builder.yields;
+    if (!p || !rules.players.IsValid(player)) return false;
+    const auto* record = find_city(*this, player, city);
+    if (!record) return false;
+    p = rules.map.GetPlot(p->location);
+    if (!p) return false;
+    const bool feature = record->queue.GetValidFeatureForDistrict(district, rules.plots.at(p->index).feature);
+    const bool remove = terrain.CanCityRemoveFeature(p, *record, true);
+    const bool harvest = terrain.CanCityAutoHarvestResource(p, *record, true);
+    return CanHaveDistrict(p, district, player, {true, remove, harvest, feature}, record);
+}
+
+// Linux XP2 RVA 0x2a3b740
+void World::DestroyDistrict(PlotCoord location) {
+    auto& builder = terrain.builder;
+    auto& rules = builder.yields;
+    const auto* p = rules.map.GetPlot(location);
+    if (!p) return;
+    auto& plot = rules.plots.at(p->index);
+    auto* city = find_city(*this, plot.owner, plot.city_id);
+    if (!city || !city->queue.effects.districts) return;
+    auto& work = *city->queue.effects.districts;
+    const auto* current = work.EditDistrictAt(location);
+    if (!current) return;
+    for (auto& state : rules.cities) {
+        if (state.key == city->key) std::erase(state.districts, &current->state);
+    }
+    std::erase(work.districts, current);
+    plot.district = nullptr;
+    builder.game.plots.at(p->index).district = -1;
+    placed.erase(p->index);
+}
+
+// Partial. Local creation and destruction update the live city and map views.
+// Native district IDs, destruction subscribers and improvement pillage events are external.
+// Linux XP2 RVA 0x2a3b5b0
+bool World::SetDistrictType(const Plot* p, Id district, Id player) {
+    if (!p) return false;
+    auto& builder = terrain.builder;
+    auto& rules = builder.yields;
+    auto& plot = rules.plots.at(p->index);
+    const Id improvement = plot.improvement;
+    if (plot.GetDistrictType() == district) return true;
+    if (plot.owner != player) {
+        if (district != -1) return false;
+        DestroyDistrict(p->location);
+        return true;
+    }
+    auto* city = find_city(*this, player, plot.city_id);
+    if (!city || !city->queue.effects.districts || (district != -1 && !valid(definitions, district))) return false;
+    DestroyDistrict(p->location);
+    if (district != -1) {
+        auto& entry = placed.try_emplace(p->index, district, p->index).first->second;
+        city->queue.effects.districts->districts.push_back(&entry.work);
+        plot.district = &entry.state;
+        builder.game.plots.at(p->index).district = district;
+        for (auto& state : rules.cities) {
+            if (state.key == city->key) state.districts.push_back(&entry.state);
+        }
+    }
+    const auto owner = plot.owner;
+    if (improvement != -1) {
+        plot.pillaged = false;
+        builder.SetImprovementType(p, -1, player, -1, false);
+    }
+    if (award_create_yield) award_create_yield(owner, district, improvement, p->index);
+    return true;
+}
+
+// Linux XP2 RVA 0x2a3b570
+bool World::SetDistrictType(Id x, Id y, Id district, Id player) {
+    return SetDistrictType(terrain.builder.yields.map.GetPlot(x, y), district, player);
+}
+
+void Construction::Bind(DistrictProduction& work) {
+    auto& rules = world.terrain.builder.yields;
+    if (&work.world != &rules || work.player.definitions.data() != world.definitions.data() ||
+        work.player.definitions.size() != world.definitions.size())
+        throw std::invalid_argument("district placement must share map and definitions with production");
+    world.players[city.key.owner] = &work.player;
+    city.queue.effects.districts = &work;
+    work.sites = this;
+    work.player.no_adjacent_city.resize(world.definitions.size());
+    work.player.required_features.resize(rules.defs.features.size());
+    // Cost models use the Stats count, which also includes the player's replacement.
+    // Keep the shared player callback independent of any one city's lifetime.
+    if (!work.player.district_count) {
+        work.player.district_count = [sites = &world, owner = city.key.owner](Id type) {
+            const auto table = sites->players.at(owner)->build_districts;
+            auto count = sites->GetNumDistrictsOfType(owner, type, true, true);
+            if (valid(table, type) && table[type] != type && table[type] != -1)
+                count = add(count, sites->GetNumDistrictsOfType(owner, table[type], true, true));
+            return count;
+        };
+    }
+    work.flooded = [this](Id plot) { return world.flooded(plot); };
+    work.fallout_turns = [this](Id plot) {
+        const auto& terrain = world.terrain;
+        return terrain.fallout ? terrain.fallout->GetFalloutTurnsRemaining(plot)
+                               : static_cast<Id>(terrain.builder.tiles.at(plot).fallout);
+    };
+    work.population_allows_district = [this, &work] {
+        return work.GetNumDistricts(true, false, true, false, false) <
+            work.GetNumAllowedDistricts(city.city, world.population_per);
+    };
+    work.meets_population_threshold = [this, &work] {
+        const auto count = work.GetNumDistricts(true, false, true, false, false);
+        const auto required = static_cast<Id>((std::int64_t{count} + 1) * world.population_per);
+        return city.city.GetPopulation() >= required;
+    };
+}
+
+namespace {
+Permissions permissions(const Construction& sites, const Plot* p, Id district) {
+    const auto& terrain = sites.world.terrain;
+    const bool remove = terrain.CanCityRemoveFeature(p, sites.city, false);
+    const bool harvest = terrain.CanCityAutoHarvestResource(p, sites.city, false);
+    const auto feature = terrain.builder.yields.plots.at(p->index).feature;
+    return {false, remove, harvest, sites.city.queue.GetValidFeatureForDistrict(district, feature)};
+}
+} // namespace
+
+// Partial. Placement portion of CityBuildQueue::CanZone, with no diagnostic map.
+// Linux XP2 RVA 0x28577e0
+bool Construction::Allows(Id district, Id plot) const {
+    const auto& rules = world.terrain.builder.yields;
+    const auto owner = city.key.owner;
+    const auto allowed = [&](const Plot* p, bool scan) {
+        if (!p) return false;
+        auto flags = permissions(*this, p, district);
+        if (world.CanHaveDistrict(p, district, owner, flags, &city)) return true;
+        if (scan && rules.plots.at(p->index).owner == owner) {
+            flags.potential = flags.remove_feature = flags.harvest = true;
+            (void)world.CanHaveDistrict(p, district, owner, flags, &city);
+        }
+        return false;
+    };
+    if (plot >= 0) return allowed(rules.map.GetPlot(plot), false);
+    using found_city::CityHexspace;
+    bool found = false;
+    for (std::uint32_t i = 1; i < CityHexspace::GetNumPlots(); ++i) {
+        if (allowed(CityHexspace::GetPlotFromCityIndex(rules.map, city, i), true)) found = true;
+    }
+    return found;
+}
+
+// Partial. PreCreateDistrict probes all three combinations before modifying the map.
+// Linux XP2 RVA 0x285b640
+DistrictPlacement Construction::Probe(Id district, Id plot) const {
+    const auto* p = world.terrain.builder.yields.map.GetPlot(plot);
+    if (!p) return {false};
+    const auto owner = city.key.owner;
+    auto flags = permissions(*this, p, district);
+    const bool allowed = world.CanHaveDistrict(p, district, owner, flags, &city);
+    auto no_removal = flags;
+    no_removal.remove_feature = false;
+    const bool keep_feature = world.CanHaveDistrict(p, district, owner, no_removal, &city);
+    flags.harvest = false;
+    const bool keep_resource = world.CanHaveDistrict(p, district, owner, flags, &city);
+    return {allowed, keep_feature, keep_resource};
+}
+
+} // namespace district_placement
+} // namespace c6

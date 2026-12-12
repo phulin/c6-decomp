@@ -87,9 +87,9 @@ rva	implementation	test	status	limits
 0x2855db0	c6::CityBuildQueue::HasProductionProgress	tests/production.cpp CheckQueries	implemented	-
 0x2855e60	c6::CityBuildQueue::CanConstruct, c6::wonders::Construction::Allows	tests/production.cpp CheckRecordedGranary, CheckConstruction, tests/wonders.cpp selection, construction	partial	Includes wonder site selection. Omits defense and diagnostic map.
 0x28570f0	c6::CityBuildQueue::HasBuildingBeenPlaced	tests/production.cpp CheckBuildingPlacement	implemented	-
-0x2857170	c6::CityBuildQueue::CanZoneFront	tests/production.cpp CheckZoningAdmission	partial	No bypass flags or diagnostics. World, population threshold and AI checks supplied.
+0x2857170	c6::CityBuildQueue::CanZoneFront	tests/production.cpp CheckZoningAdmission, tests/district_placement.cpp counts, production, repair	partial	No bypass flags or diagnostics. Bound population and map checks. AI and enemy checks supplied.
 0x2857740	c6::CityBuildQueue::HasDistrictBeenPlaced	tests/production.cpp CheckDistrictProgress	implemented	-
-0x28577e0	c6::CityBuildQueue::CanZone	tests/production.cpp CheckZoningAdmission, CheckRecordedCampus	partial	Resolved types and plots. Terrain, population and hexspace queries supplied. Diagnostics omitted.
+0x28577e0	c6::CityBuildQueue::CanZone, c6::district_placement::Construction::Allows	tests/production.cpp CheckZoningAdmission, CheckRecordedCampus, tests/district_placement.cpp production, counts	partial	Live placement and hexspace scan when bound. Occupancy and special location checks supplied. Diagnostics omitted.
 0x2858620	c6::CityBuildQueue::HasProductionProgress	tests/production.cpp CheckQueries	implemented	-
 0x2858670	c6::CityBuildQueue::HasProductionProgress	tests/production.cpp CheckQueries	implemented	-
 0x28586c0	c6::CityBuildQueue::HasProductionProgress	tests/production.cpp CheckQueries	implemented	-
@@ -114,7 +114,7 @@ rva	implementation	test	status	limits
 0x285b190	c6::CityBuildQueue::OnNewFrontDistrict	tests/production.cpp CheckDistrictPlacement, CheckRecordedCampus	partial	Uses partial queued CanZone. Redundant terrain probes omitted.
 0x285b3a0	c6::CityBuildQueue::OnNewFrontProject	tests/production.cpp CheckProjectProgress	implemented	Uses partial CanAdvance and PreCreateBuilding.
 0x285b610	c6::CityBuildQueue::GetDistrictConstructionPlot	tests/production.cpp CheckDistrictProgress	implemented	Resolved definition index.
-0x285b640	c6::CityBuildQueue::PreCreateDistrict	tests/production.cpp CheckDistrictPlacement, CheckRecordedCampus	partial	World placement and terrain decisions supplied. Local plot changes only.
+0x285b640	c6::CityBuildQueue::PreCreateDistrict, c6::district_placement::Construction::Probe	tests/production.cpp CheckDistrictPlacement, CheckRecordedCampus, tests/district_placement.cpp production	partial	Live placement queries and map changes when bound. Terrain and resource subscribers external.
 0x285bbe0	c6::CityBuildQueue::JustRemoveBuilding	tests/production.cpp CheckBuildingPlacement	implemented	World callbacks and resolved plots.
 0x285bea0	c6::CityBuildQueue::CreateBuilding	tests/purchase.cpp CheckBuildingCreation	partial	Ordinary buildings only. Player replacement and placement rules supplied. No wonder path.
 0x285c210	c6::CityBuildQueue::IsBuildingQueued	tests/production.cpp CheckQueries	implemented	-

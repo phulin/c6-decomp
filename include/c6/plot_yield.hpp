@@ -205,6 +205,7 @@ struct River {
     Index type = -1;
     std::vector<Index> floodplains{};
     std::vector<Flood> floods{};
+    std::vector<PlotCoord> edges{}; // Pair of plot indices for each river edge.
 
     [[nodiscard]] Index GetFloods(Index severity) const;
     [[nodiscard]] Index GetNumFloods() const;

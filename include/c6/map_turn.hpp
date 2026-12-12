@@ -54,6 +54,11 @@ struct RiverDataModel {
     [[nodiscard]] PlotCoord GetFloodplainLocation(Id type, const Map& map) const;
     [[nodiscard]] Id GetNumFloods() const;
     [[nodiscard]] const plot_yield::River* GetRiverInstanceForFloodplain(Id plot) const;
+    [[nodiscard]] Id GetRiverForFloodplain(Id plot) const;
+    [[nodiscard]] bool CanBeFlooded(Id plot) const;
+    [[nodiscard]] Id GetRiverEdgesAtPlot(Id plot) const;
+    [[nodiscard]] bool HasDistrictOnFloodplain(const plot_yield::Rules&, Id district, Id river,
+        bool operational, Id player, Id& owner) const;
     [[nodiscard]] bool IsFlooded(Id plot, Id turn, plot_yield::Flood* out = nullptr) const;
 };
 
@@ -67,6 +72,9 @@ struct RiverManager {
     void DoTurn(Id turn);
     void UpdateFloods(Id turn);
     [[nodiscard]] const plot_yield::River* GetRiver(Id type) const;
+    [[nodiscard]] Id GetRiverForFloodplain(Id plot) const;
+    [[nodiscard]] Id GetRiverEdgesAtPlot(Id plot) const;
+    [[nodiscard]] bool HasDistrictOnFloodplain(Id district, Id river, bool operational, Id player, Id& owner) const;
     [[nodiscard]] PlotCoord GetFloodplainLocation(Id type) const;
     [[nodiscard]] Id GetNumFloods() const;
     [[nodiscard]] static Id GetDefaultFloodDuration(Id severity);

@@ -329,17 +329,19 @@ the previous front's remaining cost.
   This checks an incomplete one-per-city district against its zoning plot.
   For a completed repair, fallout sets a result flag without failing this
   call. Public CanZone at `0x28577e0` instead rejects fallout in execution
-  mode. Supplies include placement, occupancy, population thresholds and
-  unlock modifiers. The public call checks both technology and civic even
-  when the former is missing. Front failure removes the order. On a valid
+  mode. [District placement](district_placement.md) connects the city
+  population, player roster, terrain checks and hexspace scan. Occupancy,
+  AI site selection and unlock modifiers remain external. The public call
+  checks both technology and civic even when the former is missing. Front
+  failure removes the order. On a valid
   plot, `PreCreateDistrict` at `0x285b640` writes zoning before the map
   builder runs. The builder must expose the new instance in the city's
   district order. The local model also accepts an already resolved record.
-  A failed builder or missing record clears zoning. The caller resolves
-  the three CanHaveDistrict queries, with removal and harvest enabled as
-  applicable, without feature removal and without resource harvest. The
-  local branch clears feature, resource and invalid improvement fields as
-  directed. Cross-map consequences remain external.
+  A failed builder or missing record clears zoning. Bound sites run all
+  three CanHaveDistrict queries, first with applicable permissions, then
+  without feature removal and without resource harvest. The queue clears
+  the affected feature and resource fields on the shared map. Unbound
+  sites continue to accept supplied answers.
 * Queue cost at `0x2855510` accepts the first district's positive locked
   cost. Otherwise it reads the player cache and can add half the normal
   Builder cost for a removed feature with no removal rows. Placement locks
