@@ -187,6 +187,12 @@ def focused_inputs(profile):
         for bound in range(65536):
             seed = (bound * 0x9E3779B9) & 0xFFFFFFFF
             yield f"0 0 {bound} {seed} 0 0 0 1"
+    elif profile == "neighbors":
+        for width, height in ((44, 26), (84, 54)):
+            for y in range(height):
+                for x in range(width):
+                    for direction in range(-1, 6):
+                        yield f"2 {width} {height} 1 0 {x} {y} {direction}"
     else:
         for width, height in ((44, 26), (84, 54)):
             for target_x, target_y in ((0, 0), (width - 1, height - 1), (width // 2, height // 2)):
@@ -197,9 +203,11 @@ def focused_inputs(profile):
 
 def compare(run, profile, focused, inputs, oracle, executable, assets, loader_env):
     name = f"{profile}-focused" if focused else profile
-    count, input_hash, native_hash = PROFILES[profile]
     if focused:
-        count, input_hash, native_hash = len(inputs), None, None
+        count = {"random": 65536, "geometry": 17040, "neighbors": 39760}[profile]
+        input_hash, native_hash = None, None
+    else:
+        count, input_hash, native_hash = PROFILES[profile]
     result = run.report["profiles"].setdefault(name, {})
     result["rows"] = count
     require(len(inputs) == count, f"{name}: expected {count} input rows, got {len(inputs)}")
@@ -228,7 +236,8 @@ def compare(run, profile, focused, inputs, oracle, executable, assets, loader_en
     expected.write_bytes(b"".join(expected_rows))
     run.pin(expected)
 
-    actual = run.command(f"{name}-candidate", [executable, profile], input_path=input_path)
+    mode = "geometry" if profile == "neighbors" else profile
+    actual = run.command(f"{name}-candidate", [executable, mode], input_path=input_path)
     actual_bytes = actual.read_bytes()
     if actual_bytes != b"".join(expected_rows):
         for index, (input_row, want, got) in enumerate(itertools.zip_longest(
@@ -270,9 +279,14 @@ def main():
             manifests[profile] = load_json(path)
         loader_env = gate_runtime(run, research, assets, manifests)
 
-        for profile in PROFILES:
+        profiles = list(PROFILES)
+        if args.focused:
+            profiles.append("neighbors")
+        for profile in profiles:
             try:
                 source = research / f"native/linux/{profile}_oracle.c"
+                if profile == "neighbors":
+                    source = repo / "tests/neighbors.c"
                 oracle = run.directory / f"{profile}_oracle.so"
                 run.pin(source)
                 run.command(f"{profile}-build", ["cc", "-shared", "-fPIC", "-Wall", "-Wextra", "-Werror",
@@ -284,7 +298,10 @@ def main():
                 failed = True
                 continue
 
-            for focused in ((False, True) if args.focused else (False,)):
+            modes = [False] if profile in PROFILES else []
+            if args.focused:
+                modes.append(True)
+            for focused in modes:
                 name = f"{profile}-focused" if focused else profile
                 result = run.report["profiles"].setdefault(name, {})
                 try:
