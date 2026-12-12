@@ -83,6 +83,28 @@ struct ClanOperations {
     [[nodiscard]] bool active() const;
 };
 
+namespace initialization { struct StartingUnit; }
+namespace improvement_entry { struct Rules; }
+
+struct ClanDispersal {
+    using Id = std::int32_t;
+    using Unit = initialization::StartingUnit;
+    ClanOperations& rules;
+    improvement_entry::Rules& entry;
+    // UnitCommands row 0x25eb8706, property 0x8d7ed1ab.
+    std::optional<Id> reward{};
+    std::function<void(std::uint32_t, PlotCoord, Unit*, Id)> report{};
+    std::function<void(Id, Unit*)> destroyed{};
+    std::function<void(Unit&)> base_start{};
+
+    static std::vector<Id> GetStolenTechs(const BarbarianTribe&);
+    void GrantBoostsFromStolenTechs(const BarbarianTribe*, Id player);
+    [[nodiscard]] Id GetDispersalXPReward() const;
+    void ClearCamp(PlotCoord at, Id player, Unit*);
+    [[nodiscard]] bool CanStart(const Unit&) const;
+    void Start(Unit*);
+};
+
 namespace player_operations {
 
 struct BribeClan final : BaseHandler {

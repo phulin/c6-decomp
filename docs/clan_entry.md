@@ -22,7 +22,26 @@ Bind `ClanEntry` to city locations in roster order, observer status and the
 command manager. The default AI test reads the unit's human flag. The manager
 resolves command hashes 0xad4cd51e and 0x25eb8706 to indices. Execution and
 validation use those indices. The raid test binds both calls to
-`ClanOperations`. Dispersal execution and command registration are external.
+`ClanOperations`. The dispersal path uses `ClanDispersal` with the same
+[entry rules](improvement_entry.md) and [village rewards](village.md).
+
+## Clearing a camp
+
+The dispersal command requires active clans, a combat unit with moves left
+and a camp on the current plot. Start finishes moves before calling
+`ClearCamp`. The latter also supports a null unit. It reports removal,
+installs any replacement and signals destruction before incrementing
+the player's camp count. The tribe lookup happens **after** replacement.
+For each stolen technology still missing and unboosted, the player
+receives a boost with source 9. The stolen list is copied first, so a
+listener changing the tribe cannot invalidate the scan.
+
+Faith scales with game speed even when there is no unit. The unit path
+then grants command XP if eligible, applies a modified village reward
+and heals. Set `reward` from command property `0x8d7ed1ab` and bind
+the player's village experience view when it is positive. The XP2
+instructions at `0x2639430`, `0x2639870` and `0x2d7fe20` supply the order.
+The dispersal fixture is synthetic and checks both paths.
 
 ## Prices and state changes
 

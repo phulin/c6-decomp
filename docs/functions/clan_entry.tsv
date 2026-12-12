@@ -32,3 +32,9 @@ rva	implementation	test	status	limits
 0x2d905d0	c6::ClanOperations::CanStartRaid	tests/clan_entry.cpp raid	implemented	Stable camp definition. Omits localized help and failure strings.
 0x2d90890	c6::ClanOperations::StartRaid	tests/clan_entry.cpp raid	implemented	Bound roster unit. Base command and reports supplied. No floating text.
 0x2d90c40	c6::ClanEntry::MakeRaidRequest	tests/clan_entry.cpp entry	implemented	Host command index lookup.
+0x263d630	c6::ClanDispersal::GetStolenTechs	tests/improvement_entry.cpp dispersal	implemented	-
+0x2639870	c6::ClanDispersal::GrantBoostsFromStolenTechs	tests/improvement_entry.cpp dispersal	implemented	-
+0x2d80080	c6::ClanDispersal::GetDispersalXPReward	tests/improvement_entry.cpp dispersal	implemented	Resolved UnitCommands property.
+0x2639430	c6::ClanDispersal::ClearCamp	tests/improvement_entry.cpp dispersal	implemented	Resolved improvement definitions, stats and XP. Event subscribers supplied. No localized text.
+0x2d7fe20	c6::ClanDispersal::CanStart	tests/improvement_entry.cpp dispersal	implemented	Localized command diagnostics omitted.
+0x2d7ff80	c6::ClanDispersal::Start	tests/improvement_entry.cpp dispersal	implemented	Completion callback supplied.

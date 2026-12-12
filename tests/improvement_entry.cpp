@@ -1,6 +1,7 @@
 #include "c6/visibility.hpp"
 #include "c6/improvement_entry.hpp"
 #include "c6/clan_entry.hpp"
+#include "c6/espionage.hpp"
 #include "c6/stats.hpp"
 #include "c6/village.hpp"
 #include "construction_fixture.hpp"
@@ -296,6 +297,105 @@ void live_entry() {
           f.plot.improvement == -1 && hut.player_goodies.at(0) == 2, "owner shares player's goody history");
 }
 
+void dispersal() {
+    Fixture f;
+    Clans clans;
+    BarbarianManager npc;
+    ClanOperations rules{npc, f.builder};
+    ClanDispersal action{rules, f.rules};
+    const auto at = f.p->location;
+    auto& tribe = npc.tribes.emplace_back();
+    tribe.index = 3;
+    tribe.camp = at;
+    tribe.clan_techs = {1, 0, 2, 2};
+    const auto saved = action.GetStolenTechs(tribe);
+    tribe.clan_techs.pop_back();
+    check(saved == std::vector<Id>{1, 0, 2, 2}, "copy stolen technologies");
+    f.techs.definitions = {{40}, {40}, {40}};
+    f.techs.nodes = {{0}, {1}, {2}};
+    f.techs.boosts = {{0, 40}, {1, 40}, {2, 40}};
+    auto& techs = f.player.techs;
+    techs = research::PlayerTechs(f.techs);
+    techs.acquired[0] = true;
+    techs.boost_triggered[1] = true;
+    std::string sequence;
+    f.player.research_effects.boost = [&](auto kind, Id tech, Id, Id source) {
+        check(tech == 2 && source == 9 && f.stats.GetBarbarianCampsCleared() == 1, "only missing boost");
+        if (kind == research::BoostReport::triggered) sequence += 'b';
+    };
+    action.GrantBoostsFromStolenTechs(&tribe, -1);
+    action.GrantBoostsFromStolenTechs(nullptr, 0);
+    action.Start(nullptr);
+    action.Start(f.unit);
+    check(!action.GetDispersalXPReward() && !action.CanStart(*f.unit) && sequence.empty(), "missing command or actor");
+    npc.clans = &clans;
+    check(f.grants.Set(*f.unit, at, false), "place combatant");
+    auto& movement = f.player.movement.units.at(f.unit->id);
+    movement.combat = 0;
+    movement.remaining_q8 = 512;
+    f.place(f.p, 1, 2);
+    auto& camp = f.builder.definitions[1];
+    camp.camp = true;
+    camp.on_remove = 0x7002;
+    check(!action.CanStart(*f.unit), "noncombat dispersal");
+    movement.combat = 10;
+    movement.remaining_q8 = 0;
+    check(!action.CanStart(*f.unit), "no moves left");
+    movement.remaining_q8 = 512;
+    check(action.CanStart(*f.unit), "active camp");
+    f.player.dispersal_healing = 3;
+    f.player.religion.dispersal_faith = 3;
+    f.grants.economic = Economic{150};
+    f.unit->health.damage = 8;
+    f.defs.improvements[2].goody = true;
+    f.player.modified_goody[1] = 2;
+    village::GoodyHut hut{f.grants};
+    f.rules.villages[0] = &hut;
+    hut.types = {{1, 2, {{0, 1}}}};
+    hut.Initialize(0);
+    bool ready = false, notify = false;
+    PromotionUnitType type{1, 0};
+    PlayerPromotions promotions{f.gameplay, 10, {&type, 1}, {}};
+    UnitExperience xp{*f.unit, f.unit->health, promotions, ready, notify};
+    village::Experience experience{xp};
+    hut.experience = [&](const auto&) -> village::Experience& { return experience; };
+    hut.unit_triggered = [&](auto& unit, const auto&) {
+        check(xp.points == 4 && unit.health.damage == 8, "experience before village before healing");
+        sequence += 'v';
+    };
+    action.reward = 4;
+    action.report = [&](Hash event, PlotCoord site, auto* unit, Id value) {
+        check(site == at && !movement.remaining_q8, "moves spent before reports");
+        if (event == 0xf391d7b3) sequence += 'p';
+        else if (event == 0xd857b21b && unit == f.unit && value == 2 && f.plot.improvement == 1) sequence += 'u';
+        else if (event == 0x45b517d6 && !unit && value == 4) sequence += 'f';
+        else if (event == 0x45b517d6 && unit == f.unit && value == 3) sequence += 'h';
+        else throw std::runtime_error("unexpected report");
+    };
+    action.destroyed = [&](Id old, auto* unit) {
+        check(old == 1 && unit == f.unit && f.plot.improvement == 2 &&
+              !f.stats.GetBarbarianCampsCleared(), "replacement before signal and count");
+        sequence += 'd';
+    };
+    rules.report = [&](Hash event, PlotCoord site, Id id, Id player) {
+        check(event == 0xe30b97a5 && site == at && id == 3 && player == 0, "tribe report");
+        sequence += 't';
+    };
+    action.base_start = [&](auto&) { sequence += 'c'; };
+    action.Start(f.unit);
+    action.GrantBoostsFromStolenTechs(&tribe, 0);
+    action.ClearCamp(at, 0, nullptr);
+    check(sequence == "pudbtfvhc" && f.unit->health.damage == 5 && !action.CanStart(*f.unit) &&
+          f.faith.players[0].GetFaithBalance() == 1024 && techs.boost_triggered[2] &&
+          !techs.boost_triggered[0], "dispersal order and no repeated rewards");
+    action.destroyed = {};
+    f.place(f.p, 1, 2);
+    sequence.clear();
+    action.ClearCamp(at, 0, nullptr);
+    check(sequence == "ptf" && f.faith.players[0].GetFaithBalance() == 2048 &&
+          f.stats.GetBarbarianCampsCleared() == 2 && xp.points == 4, "unitless rewards");
+}
+
 void live_sight() {
     Fixture f;
     f.game.allocation = f.game.lists.ever_alive = f.game.lists.alive;
@@ -372,6 +472,7 @@ int main() {
         activation();
         owner_and_placement();
         live_entry();
+        dispersal();
         live_sight();
         annex();
     } catch (const std::exception& e) {

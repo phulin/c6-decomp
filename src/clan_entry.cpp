@@ -5,6 +5,10 @@
 #include "c6/fortify.hpp"
 #include "c6/relations.hpp"
 #include "c6/visibility.hpp"
+#include "c6/espionage.hpp"
+#include "c6/improvement_entry.hpp"
+#include "c6/stats.hpp"
+#include "c6/village.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -394,6 +398,105 @@ void ClanOperations::StartRaid(TurnUnit* unit) {
         if (clans->raided) clans->raided(*tribe, player);
     }
     if (report) report(0x35ee54b9, location, tribe->GetTribeIndex(), player);
+    if (base_start) base_start(*unit);
+}
+
+// Linux XP2 RVA 0x263d630
+std::vector<Id> ClanDispersal::GetStolenTechs(const BarbarianTribe& tribe) {
+    return tribe.clan_techs;
+}
+
+// Linux XP2 RVA 0x2639870
+void ClanDispersal::GrantBoostsFromStolenTechs(const BarbarianTribe* tribe, Id player) {
+    if (!tribe || player == -1) return;
+    auto& grants = entry.build.game.grants;
+    auto& owner = grants.State(player);
+    for (const auto tech : GetStolenTechs(*tribe)) {
+        if (!owner.techs.HasTech(grants.techs, tech) &&
+            !owner.techs.HasBoostBeenTriggered(grants.techs, tech))
+            owner.techs.TriggerBoost(grants.techs, tech, 9, owner.research_effects);
+    }
+}
+
+// Linux XP2 RVA 0x2d80080
+Id ClanDispersal::GetDispersalXPReward() const {
+    return reward.value_or(0);
+}
+
+// Linux XP2 RVA 0x2639430
+void ClanDispersal::ClearCamp(PlotCoord at, Id player, Unit* unit) {
+    if (!at.IsValid()) return;
+    auto& build = entry.build;
+    const auto* plot = build.yields.map.GetPlot(at);
+    if (!plot) return;
+    const auto& tile = build.yields.plots.at(plot->index);
+    const Id type = tile.GetImprovementType();
+    if (type == -1 || type != build.GetBarbarianCampImprovement()) return;
+    const auto& def = build.definitions.at(type);
+    if (report) {
+        report(0xf391d7b3, at, nullptr, 0);
+        if (unit) report(0xd857b21b, unit->operations.location, unit,
+                         build.game.plots.at(plot->index).GetImprovementOwner());
+    }
+    build.SetImprovementType(plot, -1, -1, -1, false);
+    if (const auto replacement = def.GetImprovementOnRemoveHash()) {
+        const Id next = build.GetImprovementReference(static_cast<Id>(replacement));
+        if (next != -1) build.SetImprovementType(plot, next, -1, -1, false);
+    }
+    if (destroyed) destroyed(type, unit);
+    auto& grants = build.game.grants;
+    auto& owner = grants.State(player);
+    if (auto* stats = entry.stats.at(player)) stats->ChangeBarbarianCampsCleared(1);
+    if (const auto* tribe = rules.manager.GetTribeByCampLocation(at)) {
+        const auto id = tribe->GetTribeIndex();
+        GrantBoostsFromStolenTechs(tribe, player);
+        if (rules.report) rules.report(0xe30b97a5, at, id, player);
+    }
+    if (const Id faith = owner.religion.GetFaithFromDispersal()) {
+        const Id adjusted = grants.AdjustForGameSpeed(faith);
+        owner.religion.ChangeFaithBalance(whole(adjusted), grants.faith, grants.faith_effects);
+        if (report) report(0x45b517d6, at, nullptr, adjusted);
+    }
+    if (!unit) return;
+    auto* hut = entry.villages.at(player);
+    if (const Id xp = GetDispersalXPReward(); xp > 0) {
+        if (!hut || !hut->experience) throw std::logic_error("missing clan experience");
+        auto& view = hut->experience(*unit);
+        if (view.CanEarnExperience()) view.state.ChangeExperience(xp);
+    }
+    const Id goody = owner.GetModifiedGoody(type);
+    if (goody != -1 && build.yields.defs.improvements.at(goody).IsGoody()) {
+        if (!hut) throw std::logic_error("missing clan village rewards");
+        const village::Plot site{at, tile.owner, tile.city_id};
+        hut->ApplyGoodyHut(unit, &site, goody);
+    }
+    if (const Id heal = owner.GetHealingFromDispersal(); heal > 0) {
+        unit->health.ChangeDamage(-heal, entry.health);
+        if (report) report(0x45b517d6, at, unit, heal);
+    }
+}
+
+// Linux XP2 RVA 0x2d7fe20
+bool ClanDispersal::CanStart(const Unit& unit) const {
+    if (!rules.active()) return false;
+    const auto& build = entry.build;
+    const auto& movement = build.game.grants.players.at(unit.owner).movement.units.at(unit.id);
+    const auto location = unit.operations.location;
+    if (!movement.CanMove() || !location.IsValid()) return false;
+    const auto* plot = build.yields.map.GetPlot(location);
+    if (!plot || !fortify::IsCombat(movement)) return false;
+    const auto type = build.yields.plots.at(plot->index).GetImprovementType();
+    return type != -1 && type == build.GetBarbarianCampImprovement();
+}
+
+// Linux XP2 RVA 0x2d7ff80
+void ClanDispersal::Start(Unit* unit) {
+    if (!unit) return;
+    const auto at = unit->operations.location;
+    if (!at.IsValid() || !entry.build.yields.map.GetPlot(at)) return;
+    auto& grants = entry.build.game.grants;
+    grants.State(unit->owner).movement.FinishUnitMoves(unit->id, grants.reports);
+    ClearCamp(at, unit->owner, unit);
     if (base_start) base_start(*unit);
 }
 
