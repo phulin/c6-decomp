@@ -398,6 +398,14 @@ void CheckBuildings() {
     Fixture f;
     auto& p = f.p;
     auto& q = f.queue;
+    PlayerBuildingProduction player;
+    player.build_buildings = {0, 1};
+    f.buildings.player = &player;
+    player.SetCityProductionBanned(0, true);
+    Check(!p.CanStart(gold_building) && !p.CanStart(faith_building, true) &&
+          f.treasury.GetGoldBalance() == 500 * 256 + 7 && f.signals.events.empty(),
+          "player building ban shared by purchase and production");
+    player.SetCityProductionBanned(0, false);
     f.completion.economic = Economic{150};
     f.stock.Stock()[0].amounts[0] = 12;
     const BuildingStartCost costs[] = {{1, 0, 5}, {0, -1, 7}, {0, 0, 3}, {0, 0, 2}};

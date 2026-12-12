@@ -147,6 +147,7 @@ struct BuildingStats {
     std::int32_t fallback = 0;
 
     void OnBuildingConstructed(std::int32_t index, std::int32_t plot, bool constructed);
+    [[nodiscard]] std::int32_t GetNumBuildings(std::int32_t index) const;
     [[nodiscard]] std::int32_t GetNumBuildingsBuilt(std::int32_t index) const;
 };
 
@@ -364,9 +365,59 @@ struct BuildingDefinition {
     bool internal = false, capital = false;
     std::span<const std::int32_t> prerequisites{};
     std::int32_t max_player = -1, max_world = -1;
+    std::int32_t trait = -1;
+    std::span<const std::int32_t> replaces{};
+    std::optional<std::int32_t> obsolete_chronology{}, government_tier_sorting{};
+    bool unlocks_from_effect = false;
+    std::int32_t outer_defense_hp = 0, outer_defense_strength = 0;
+    std::int32_t adjacent_district = -1, city_adjacent_terrain = -1;
+    bool requires_adjacent_river = false, requires_religion = false, blocks_coastal_flooding = false;
 };
 
 namespace wonders { struct Construction; }
+namespace climate { struct Manager; }
+namespace found_city { struct World; struct Record; }
+namespace plot_yield { struct Rules; }
+struct OuterDefenseRepair;
+
+struct BuildingTraits {
+    // A missing definition differs from an existing definition with no traits.
+    std::optional<std::span<const std::int32_t>> civilization{}, leader{};
+    std::optional<std::int32_t> start_chronology{};
+    std::span<const std::pair<std::int32_t, std::int32_t>> overrides{};
+};
+
+struct PlayerBuildingProduction {
+    std::vector<std::int32_t> build_buildings{}, banned{}, district_bans{};
+    std::int32_t urban_defenses = 0;
+    std::span<CityBuildQueue* const> cities{};
+    [[nodiscard]] static bool ObsoleteWonders(const BuildingTraits&, const BuildingDefinition*);
+    void SetCanEverConstruct(std::span<const BuildingDefinition>, const BuildingTraits&);
+    [[nodiscard]] std::int32_t GetBuildBuilding(std::int32_t index) const;
+    [[nodiscard]] bool CanEverConstruct(std::int32_t index) const;
+    [[nodiscard]] std::int32_t GetCityUrbanDefenses() const noexcept;
+    [[nodiscard]] std::int32_t GetNumBuildings(std::int32_t index) const;
+    void SetCityProductionBanned(std::int32_t index, bool ban);
+    [[nodiscard]] bool IsCityProductionBanned(std::int32_t index) const;
+    void SetDistrictBuildingBanned(std::int32_t district, bool ban);
+    [[nodiscard]] bool IsDistrictBuildingBanned(std::int32_t district) const;
+};
+
+struct BuildingTerrain {
+    const plot_yield::Rules& world;
+    const climate::Manager& climate;
+    [[nodiscard]] bool IsFlooded(std::int32_t plot) const;
+    [[nodiscard]] bool IsSubmerged(std::int32_t plot) const;
+    [[nodiscard]] std::int32_t GetCoastalLowlandType(std::int32_t plot) const;
+    void EnumerateCityCoastalLowlands(WorkerCityID, const std::function<void(PlotCoord)>&) const;
+};
+
+struct CoastalBuildingSite {
+    const BuildingTerrain& terrain;
+    WorkerCityID city;
+    bool found = false;
+    void operator()(PlotCoord);
+};
 
 struct BuildingProduction {
     std::span<const BuildingDefinition> definitions;
@@ -375,17 +426,31 @@ struct BuildingProduction {
     std::function<bool(std::int32_t)> has_tech{}, has_civic{};
     std::function<std::int32_t(std::int32_t)> player_count{}, world_count{};
     std::span<CityBuildQueue* const> cities{};
-    // Remaining religious, government, flooding and defense checks.
+    // Additional host restrictions, after native checks for a fresh order.
     std::function<bool(std::int32_t index, bool queued)> requirements{};
     std::function<bool(std::int32_t plot)> flooded{}, fallout{}, enemy_present{};
     std::function<void(std::int32_t index)> report_front{};
     std::function<std::int32_t(std::int32_t index)> build_building{};
     wonders::Construction* wonders = nullptr;
+    const PlayerBuildingProduction* player = nullptr;
+    const OuterDefenseRepair* defense = nullptr;
+    // The wonder binding already includes the city, game, map and optional climate.
+    const found_city::Record* city = nullptr;
+    const found_city::World* game = nullptr;
+    const climate::Manager* climate = nullptr;
+    std::span<const std::int32_t> government_tier_sorting{};
+};
+
+struct ConstructionOptions {
+    bool ignore_tech = false, ignore_civic = false, ignore_buildings = false;
+    bool use_replacement = false;
 };
 
 struct ConstructionResults {
     bool blocked = false, missing_building = false, shortage = false, resumed = false;
-    std::int32_t technology = -1, civic = -1, district = -1;
+    std::int32_t technology = -1, civic = -1, district = -1, adjacent_district = -1;
+    bool already_built = false, occupied = false, pillaged = false, contaminated = false;
+    std::array<std::int32_t, 3> prerequisites{-1, -1, -1};
 };
 
 namespace plot_yield { struct DistrictState; struct Rules; }
@@ -443,6 +508,7 @@ struct PlayerDistrictProduction {
     void RemoveFeatureRequiredForSpecialtyDistricts(std::int32_t feature);
     [[nodiscard]] bool HasAnyRequiredFeatures() const;
     [[nodiscard]] bool HasThisRequiredFeatureForSpecialtyDistrict(std::int32_t feature, std::int32_t district) const;
+    [[nodiscard]] std::int32_t GetBuildDistrict(std::int32_t type) const;
     [[nodiscard]] bool CanEverZone(std::int32_t index) const;
     [[nodiscard]] std::int32_t GetDistrictIndex(std::int32_t type) const;
     [[nodiscard]] bool HaveTechToZone(std::int32_t index, std::int32_t* missing = nullptr) const;
@@ -467,6 +533,7 @@ struct DistrictWork {
     [[nodiscard]] std::int32_t GetType() const noexcept;
     [[nodiscard]] PlotCoord GetLocation(const Map& map) const;
     [[nodiscard]] const Map::Plot* GetPlot(const Map& map) const;
+    [[nodiscard]] std::int32_t GetLastTurnDamaged() const;
     [[nodiscard]] bool IsSpecialty(const PlayerDistrictProduction& player) const;
     [[nodiscard]] bool IsPillaged() const noexcept;
     void SetPillaged(bool value) noexcept;
@@ -580,7 +647,8 @@ struct ProjectStats {
 struct OuterDefenseRepair {
     std::span<DistrictWork* const> districts;
     CityEndEffects& effects;
-    std::int32_t heal, hit_points, turn, last_damage_turn, cooldown;
+    std::int32_t heal, hit_points, turn, cooldown;
+    [[nodiscard]] std::int32_t GetLastTurnAnyDistrictDamaged() const;
     [[nodiscard]] std::int32_t GetHighestOuterDefenseDamage() const;
     bool ApplyOuterDefenseHealing(std::int32_t amount_q8) const;
 };
@@ -754,11 +822,14 @@ struct CityBuildQueue {
     [[nodiscard]] bool CanIgnoreStrategicResourceRequirements() const noexcept;
     void SetIgnoreStrategicResourceRequirements(bool value) noexcept;
     [[nodiscard]] bool HasBuildingBeenPlaced(std::int32_t index) const noexcept;
-    [[nodiscard]] bool CanConstruct(std::int32_t index, ConstructionResults&, bool queued = false) const;
-    [[nodiscard]] bool CanConstruct(std::int32_t index, std::int32_t plot, bool preview = false) const;
+    [[nodiscard]] bool CanConstruct(std::int32_t index, ConstructionResults&, bool queued = false,
+        ConstructionOptions options = {}) const;
+    [[nodiscard]] bool CanConstruct(std::int32_t index, std::int32_t plot, bool preview = false,
+        ConstructionOptions options = {}, bool queued = false) const;
     bool OnNewFrontBuilding();
     bool CreateBuilding(std::int32_t index, std::int32_t plot, std::int32_t percent,
         bool replace, bool salvage);
+    bool RemoveBuilding(std::int32_t index);
     bool JustRemoveBuilding(std::int32_t index, const BuildingWork& work);
     bool PreCreateBuilding(std::int32_t index, std::int32_t requested_plot,
         const ProductionRules& rules, const BuildingCompletion& completion);

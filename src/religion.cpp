@@ -85,6 +85,15 @@ const ReligionData* GameReligion::GetReligion(Id type) const {
     return nullptr;
 }
 
+// Linux XP2 RVA 0x2a171f0
+bool GameReligion::IsEnabledByThisReligion(Id type, Id building) const {
+    for (const auto& row : GetReligions()) {
+        if (row.type == type &&
+            std::ranges::find(row.enabled_buildings, building) != row.enabled_buildings.end()) return true;
+    }
+    return false;
+}
+
 // Linux XP2 RVA 0x2a16e00
 const ReligionData* GameReligion::GetReligionCreatedByPlayer(Id player) const {
     for (const auto& row : GetReligions()) if (row.founder == player) return &row;

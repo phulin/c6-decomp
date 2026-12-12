@@ -2,6 +2,7 @@
 #include "c6/wonders.hpp"
 #include "c6/improvement_capture.hpp"
 #include "c6/fallout.hpp"
+#include "c6/climate.hpp"
 
 #include <stdexcept>
 
@@ -376,6 +377,118 @@ void setter() {
     check(!w.SetWonderType(f.p, 0, 0) && f.plot.wonder == -1, "district creation failed");
 }
 
+void coastal_sites() {
+    Site f;
+    ResourceClimate resources;
+    climate::Manager climate{resources};
+    climate.map = &f.yields;
+    f.world.climate = &climate;
+    const auto key = f.city.key;
+    const auto* adjacent = f.neighbor(0);
+    auto& other = f.other(0);
+    other.owner = key.owner;
+    other.city_id = key.id + 1;
+    climate.lowlands = {{0, adjacent->index}, {1, f.p->index, true, true}};
+    const BuildingTerrain terrain{f.yields, climate};
+    check(terrain.GetCoastalLowlandType(f.p->index) == 1 && terrain.GetCoastalLowlandType(-1) == -1 &&
+          terrain.IsFlooded(f.p->index) && terrain.IsSubmerged(f.p->index) && !terrain.IsFlooded(adjacent->index),
+          "terrain manager reads live lowlands");
+    std::vector<PlotCoord> visits;
+    const auto record = [&](PlotCoord p) { visits.push_back(p); };
+    terrain.EnumerateCityCoastalLowlands({key.owner, key.id + 1}, record);
+    terrain.EnumerateCityCoastalLowlands(key, record);
+    check(visits == std::vector{f.p->location}, "skip unknown city and filter lowlands by owning city");
+    other.city_id = key.id;
+    visits.clear();
+    terrain.EnumerateCityCoastalLowlands(key, record);
+    check(visits == std::vector{adjacent->location, f.p->location}, "coastal list order retained");
+    other.owner = 2;
+    CoastalBuildingSite test{terrain, key};
+    test({0, -1});
+    test(adjacent->location);
+    test(f.neighbor(1)->location);
+    test(f.p->location);
+    check(!test.found, "foreign or submerged plots do not count");
+    f.row.rules.wonder = false;
+    f.row.blocks_coastal_flooding = true;
+    ConstructionResults result;
+    check(!f.queue.CanConstruct(0, result) && result.blocked && !f.queue.CanConstruct(0, -1, true),
+          "flood barrier requires an eligible lowland even on preview");
+    climate.lowlands[1].submerged = false;
+    test(f.p->location);
+    test(adjacent->location);
+    check(test.found && f.queue.CanConstruct(0, -1), "flooded but unsubmerged coast qualifies");
+    climate.lowlands[1].type = -1;
+    check(!f.queue.CanConstruct(0, -1), "invalid coastal type does not qualify");
+    check(!f.gameplay.GetCallCount() && !f.map_rng.GetCallCount(), "no coastal eligibility RNG");
+}
+
+void city_requirements() {
+    Site f;
+    auto& q = f.queue;
+    auto& owner = f.grants.players.at(0);
+    auto& row = f.row;
+    row.technology = row.civic = 0;
+    f.techs.nodes = {{0}};
+    f.culture.nodes = {{0}};
+    owner.techs.acquired = {false};
+    owner.culture.acquired = {false};
+    ConstructionResults result;
+    check(!q.CanConstruct(0, result) && result.technology == 0 && result.civic == 0 &&
+          !q.CanConstruct(0, -1, true) &&
+          q.CanConstruct(0, -1, true, {.ignore_tech = true, .ignore_civic = true}),
+          "independent research requirements and bypass flags");
+    owner.techs.acquired[0] = true;
+    check(!q.CanConstruct(0, result) && result.technology == -1 && result.civic == 0,
+          "research reads live technology");
+    owner.culture.acquired[0] = true;
+    check(q.CanConstruct(0, result), "research reads live civic");
+    row.requires_adjacent_river = true;
+    row.city_adjacent_terrain = 2;
+    auto& center = f.yields.plots.at(f.map.GetPlotIndex(f.city.identity.location));
+    f.plot.river = true;
+    check(!q.CanConstruct(0, result) && result.blocked, "wonder river differs from city river");
+    center.river = true;
+    center.terrain = 2;
+    check(!q.CanConstruct(0, -1), "city center is excluded from terrain scan");
+    f.yields.plots.at(f.map.GetAdjacentPlot(f.city.identity.location, 5)->index).terrain = 2;
+    check(q.CanConstruct(0, result) && q.CanConstruct(0, f.p->index), "last city neighbor accepted");
+    row.government_tier_sorting = 4;
+    const int sorting[]{4, 3};
+    f.production.government_tier_sorting = sorting;
+    f.policies.governments.resize(1);
+    check(!q.CanConstruct(0, result), "no current government");
+    owner.policies.current = 0;
+    f.policies.governments[0].tier = 1;
+    check(!q.CanConstruct(0, result), "tier compares sorting values");
+    f.policies.governments[0].tier = 0;
+    check(q.CanConstruct(0, result), "equal tier sorting");
+    row.requires_religion = true;
+    check(!q.CanConstruct(0, result), "religion must have been founded by owner");
+    auto& rows = f.religions.religions.Edit();
+    rows.push_back({1, 0, f.city.identity.location});
+    check(q.CanConstruct(0, result), "owner founded religion");
+    f.work.religious = true;
+    check(!q.CanConstruct(0, result), "religious building requires city majority");
+    f.city.faith.SetMajorityReligion(2);
+    rows[0].enabled_buildings = {0};
+    check(!q.CanConstruct(0, result) && !f.religions.IsEnabledByThisReligion(2, 0),
+          "founder's religion cannot enable building for another majority");
+    rows.push_back({2, 1, {}});
+    rows.push_back({2, 2, {}});
+    rows.back().enabled_buildings = {1, 0};
+    check(f.religions.IsEnabledByThisReligion(2, 0) && !f.religions.IsEnabledByThisReligion(2, 3) &&
+          q.CanConstruct(0, result), "religion search continues through all matching records");
+    f.city.buildings.entries.resize(2);
+    f.city.buildings.SetBuildingLocation(1, f.p->index);
+    f.city.buildings.entries[1].pillaged = true;
+    const BuildingDefinition catalog[]{row, row};
+    f.production.definitions = catalog;
+    check(!q.CanConstruct(0, result) && result.blocked, "pillaged religious building still excludes another");
+    check(!q.Front() && !q.HasBuildingBeenPlaced(0) && !f.gameplay.GetCallCount() && !f.map_rng.GetCallCount(),
+          "city eligibility preserves queue and RNG");
+}
+
 void selection() {
     Site f;
     auto& q = f.queue;
@@ -383,7 +496,20 @@ void selection() {
     CityBuildOperation build;
     BuildRequest request;
     check(build.MakeBuilding(0, plot, request), "make request");
+    f.def.adjacent_district = 3;
+    f.districts.districts.push_back(&f.district);
+    f.state.complete = f.state.pillaged = true;
+    ConstructionResults status;
+    check(!q.CanConstruct(0, status) && status.pillaged && q.CanConstruct(0, -1, true),
+          "queue reads adjacent district from wonder rules");
+    f.districts.districts.clear();
+    f.state.complete = f.state.pillaged = false;
+    f.def.adjacent_district = -1;
     f.tile.flooded = true;
+    f.city.buildings.SetBuildingLocation(0, plot);
+    f.city.buildings.entries[0].pillaged = true;
+    check(q.CanConstruct(0, -1) && !q.CanConstruct(0, plot), "repair skips only the automatic site scan");
+    f.city.buildings.entries[0] = {};
     check(!q.CanConstruct(0, -1) && !build.CanStart(q, request) && !build.Start(q, request) &&
           !q.Front() && !f.plot.district && !q.HasBuildingBeenPlaced(0), "rejected before queue insertion");
     q.entries.push_back(*request.parameters);
@@ -489,6 +615,8 @@ int main() {
     water();
     permissions();
     setter();
+    coastal_sites();
+    city_requirements();
     selection();
     construction();
 }

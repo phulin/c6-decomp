@@ -129,10 +129,36 @@ placement and progress. The inner CanConstruct at `0x284e410` builds a set
 of results including missing technology and civic. The public check at
 `0x2855e60` reads individual fields. An ordinary new building can pass that
 check without its technology even when the inner call failed. Preview and
-the saved-site path test the missing technology and civic fields. World
-counts also include the owner's other cities with a construction plot.
-The player count includes other active fronts. Supply player and world
-counts of completed buildings separately.
+the saved-site path test the missing technology and civic fields. A missing
+required district blocks both. The separate adjacent district field is
+diagnostic. A complete adjacent district can still block construction
+through pillage, fallout or enemy occupation.
+
+Bind a shared `PlayerBuildingProduction` and its city queues in player order.
+`SetCanEverConstruct` at `0x2a57e70` starts with effect-only exclusions
+and the start-era comparison at `0x2b2bc40`. Civilization and configured
+leader traits can enable a unique building and redirect its base buildings.
+Explicit replacements run last. `CanEverConstruct` at `0x1fe29e0` checks
+for a self mapping. Prerequisites and exclusions use the replacement even
+when the requested building does not. Production bans stack. Adding a
+building ban cancels matching orders in cities producing it at the front
+and triggers another active production check. A district ban only changes
+the ban list.
+
+The player limit counts completed buildings, including pillaged ones, and
+other active fronts. The world limit starts from the shared `BuildingStats`
+and counts each other owned city once if it has a matching front or saved
+construction plot. Explicit count callbacks override these completed totals.
+
+A prerequisite with positive outer defense HP must exist. Damage to the
+outer defenses of any complete district blocks an upgrade. The repair project
+uses the latest damage turn across complete districts at `0x2871e30`.
+The cooldown inside the public building check affects diagnostic text only.
+A pillaged building instead checks its own location first, then the original
+and replacement district. A missing repair district can leave the inner
+return true while preventing selection. A usable saved construction plot
+returns early. A flooded, pillaged, contaminated or occupied plot sets its
+failure field and continues through ordinary admission.
 
 The new front at `0x285ada0` uses the inner queued check. Failure pops the
 entry. Otherwise the queue examines unreserved owned stock for each start
@@ -145,11 +171,20 @@ the building, pops a rejected order, calls CheckProduction and reads the
 front again. If empty it can bank generic yield and request a decision a
 second time. Bind `rules_for` when rejection could reveal an unbound order.
 
-Ordinary placement uses resolved district plots. Religious, government,
-coastal and defense restrictions require supplied results. [Wonder placement](wonders.md)
-uses the bound map and builder. Special repair cases and bypass flags remain
-open. These functions draw no RNG directly. Callback effects and RNG are
-outside the comparison.
+The city and game bindings read the owner's live research, culture,
+government and religion. Supply tier sorting and each religion's enabled
+building list. The majority enables religious buildings and the founder
+check uses the owner's religion separately. The city river and six adjacent
+terrains come from the plot rules. Flood Barriers enumerate the owning city's
+coastal lowlands at `0x2dee1e0`. The callback at `0x285e3e0` rechecks the
+full city ID and accepts flooded tiles until submergence.
+
+Ordinary placement still uses resolved district plots. [Wonder placement](wonders.md)
+supplies the map, city and game bindings when present. Bind defense damage,
+climate, fallout and enemy occupation where applicable. The public query omits
+the typed diagnostic map. The new eligibility cases use synthetic state and
+the pinned Linux disassembly. They draw no RNG directly. Callback effects and
+RNG lie outside the comparison.
 
 ### Admission evidence
 

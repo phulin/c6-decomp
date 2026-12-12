@@ -39,6 +39,7 @@ rva	implementation	test	status	limits
 0x2a164f0	c6::religion::GameReligion::UpdatePlayerCities	tests/religion.cpp found_pantheon	implemented	Sends religion report with zero to each owned city, diagnostic logging omitted
 0x2a16d90	c6::religion::GameReligion::GetReligion	tests/religion.cpp lookup_and_state	implemented	First matching row in the supplied game religions
 0x2a16e00	c6::religion::GameReligion::GetReligionCreatedByPlayer	tests/religion.cpp lookup_and_state	implemented	First matching founder in the supplied game religions
+0x2a171f0	c6::religion::GameReligion::IsEnabledByThisReligion	tests/wonders.cpp city_requirements	implemented	Building overload. Initialized per-religion enablement lists.
 0x2a17330	c6::religion::GameReligion::UpdateNextReligionForCities	tests/religion.cpp turn_spread	implemented	Supplied living players' city order
 0x2a173f0	c6::religion::GameReligion::MarkNearbyCitiesDirty	tests/religion.cpp incoming_and_forecast	implemented	Ordered cities of alive players supplied
 0x2b35630	c6::religion::PlayerReligion::ChangeFaithRateChange	tests/religion.cpp faith_state	implemented	Wrapping signed Q8

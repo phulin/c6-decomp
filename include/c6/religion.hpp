@@ -40,6 +40,7 @@ struct ReligionData {
     Id founded_turn = none;
     std::string custom_name{};
     std::vector<Id> beliefs{};
+    std::vector<Id> enabled_buildings{};
 
     void SetCustomName(std::string name);
     [[nodiscard]] bool HasBelief(std::uint32_t index_or_hash, const BeliefDefinitions&) const;
@@ -315,6 +316,7 @@ struct GameReligion {
                        Id turn, FoundingEffects&);
     void AddBelief(Id player, std::uint32_t belief, FoundingEffects&);
     void UpdateCitiesInReligion(Id type) const;
+    [[nodiscard]] bool IsEnabledByThisReligion(Id type, Id building) const;
     [[nodiscard]] bool IsInSomeReligion(Id belief) const;
     [[nodiscard]] bool HasBeliefEachType(Id type, const PlayerReligion&) const;
     [[nodiscard]] bool HasBeliefOfClass(std::uint32_t class_hash, Id type) const;

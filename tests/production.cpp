@@ -1716,7 +1716,12 @@ void CheckProjectRepair() {
     py::DistrictState complete{0, true}, partial{1};
     c6::DistrictWork d1{complete, 1, 0, &first}, d2{complete, 2, 0, &second}, d3{partial, 3, 0, &incomplete};
     c6::DistrictWork* districts[]{&d1, nullptr, &d2, &d3};
-    c6::OuterDefenseRepair repair{districts, effects, 2, 20, 10, 8, 3};
+    c6::OuterDefenseRepair repair{districts, effects, 2, 20, 10, 3};
+    first.SetLastTurnDamaged(7);
+    second.SetLastTurnDamaged(8);
+    incomplete.SetLastTurnDamaged(12);
+    Check(d1.GetLastTurnDamaged() == 7 && repair.GetLastTurnAnyDistrictDamaged() == 8,
+          "latest damage ignores missing and incomplete districts");
     f.types[0].outer_repair = true;
     f.work.repair = &repair;
     Check(repair.GetHighestOuterDefenseDamage() == 9 && q.GetProjectProductionCost(0) == 4 &&
@@ -1984,7 +1989,8 @@ void CheckConstruction() {
     stock.amounts[0] = 4;
     stock.reserved = 2;
     Check(!q.CanConstruct(0, result) && result.shortage && !q.CanConstruct(0, -1) &&
-          q.CanConstruct(0, result, true), "queued eligibility bypasses unreserved stock");
+          q.CanConstruct(0, result, true) && q.CanConstruct(0, -1, false, {}, true),
+          "queued eligibility bypasses unreserved stock");
     stock.reserved = 0;
     definition.capital = true;
     Check(!q.CanConstruct(0, -1), "capital blocked");
@@ -2041,6 +2047,205 @@ void CheckConstruction() {
     q.effects.choose_production = [&] { ++decisions; };
     Check(!q.AddProgress(definition.rules, 100, 77, true) && !q.GetSize() && q.overflow_q8 == 77 && decisions == 2,
           "invalidated final order checks decision twice and banks generic yield");
+}
+
+void CheckPlayerBuildings() {
+    std::array<c6::BuildingDefinition, 8> defs{};
+    const int civilization[]{10}, leader[]{11}, bases[]{1, 3, -1}, later[]{6};
+    const std::pair<int, int> overrides[]{{1, 5}};
+    defs[0].trait = 10;
+    defs[0].replaces = bases;
+    defs[2].trait = 11;
+    defs[2].replaces = later;
+    defs[3].unlocks_from_effect = true;
+    defs[4].obsolete_chronology = 2;
+    defs[5].trait = 12;
+    defs[7].obsolete_chronology = 3;
+    c6::BuildingTraits traits{civilization, leader, 2};
+    c6::PlayerBuildingProduction player;
+    player.SetCanEverConstruct(defs, {});
+    Check(player.build_buildings == std::vector<int>(defs.size(), -1) &&
+          !player.CanEverConstruct(-1) && player.GetBuildBuilding(-2) == -1, "missing player definitions");
+    Check(player.ObsoleteWonders(traits, &defs[4]) && !player.ObsoleteWonders(traits, &defs[7]) &&
+          !player.ObsoleteWonders({}, &defs[4]) && !player.ObsoleteWonders(traits, nullptr),
+          "obsolete at starting chronology, not before");
+    player.SetCanEverConstruct(defs, traits);
+    Check(player.build_buildings == std::vector{0, 0, 2, -1, -1, -1, 2, 7} &&
+          player.CanEverConstruct(0) && !player.CanEverConstruct(1) && player.GetBuildBuilding(6) == 2,
+          "traits replace later rows except effect-only buildings");
+    traits.overrides = overrides;
+    player.SetCanEverConstruct(defs, traits);
+    Check(player.GetBuildBuilding(1) == 5 && player.GetBuildBuilding(0) == 5 && player.CanEverConstruct(5),
+          "explicit replacement overrides unique building and enables destination");
+
+    auto q = Queue(), other = Queue();
+    c6::CityBuildings own, theirs;
+    own.entries.resize(defs.size());
+    theirs.entries.resize(defs.size());
+    c6::BuildingWork work{.center = 502};
+    c6::BuildingStats stats{{0}};
+    c6::BuildingCompletion completion{.buildings = own, .game_era = 1, .stats = &stats, .work = &work};
+    for (auto& def : defs) def.completion = &completion;
+    c6::BuildingProduction catalog{defs};
+    catalog.player = &player;
+    q.effects.buildings = &catalog;
+    q.buildings_q8.resize(defs.size());
+    q.construction_plots.assign(defs.size(), -1);
+    c6::BuildingCompletion second{.buildings = theirs, .game_era = 1, .stats = &stats, .work = &work};
+    auto other_defs = defs;
+    for (auto& def : other_defs) def.completion = &second;
+    c6::BuildingProduction other_catalog{other_defs};
+    other_catalog.player = &player;
+    other.effects.buildings = &other_catalog;
+    CityBuildQueue* cities[]{&q, &other};
+    player.cities = cities;
+    c6::ConstructionResults result;
+    Check(!q.CanConstruct(1, result) && result.blocked && q.CanConstruct(1, result, false, {.use_replacement = true}) &&
+          q.CanConstruct(1, -1, false, {.use_replacement = true}), "replacement opt-in in both overloads");
+    Check(q.CreateBuilding(1, 502, 100, true, false) && own.HasBuilding(5) && !own.HasBuilding(1),
+          "creation shares player table");
+    const int required[]{1, 4};
+    defs[7].prerequisites = required;
+    Check(q.CanConstruct(7, result), "replacement supplies base prerequisite");
+    work.exclusive = required;
+    Check(!q.CanConstruct(7, result) && result.blocked, "replacement excludes other building");
+    work.exclusive = {};
+    defs[7].max_player = 1;
+    theirs.entries[7] = {503, 1, true};
+    Check(player.GetNumBuildings(7) == 1 && player.GetNumBuildings(1) == 0 &&
+          !q.CanConstruct(7, -1), "pillaged building counts toward player limit");
+    theirs.entries[7] = {};
+    defs[7].max_world = 1;
+    stats.counts.resize(defs.size());
+    stats.counts[7] = 1;
+    Check(stats.GetNumBuildings(7) == 1 && !q.CanConstruct(7, -1), "global count comes from live stats");
+    stats.counts[7] = 0;
+    Check(q.CanConstruct(7, -1), "global count released");
+
+    const ProductionItem item{ProductionKind::building, 7};
+    q.entries = {{item}, {item}};
+    q.SetConstructionPlot(7, 502);
+    q.buildings_q8[7] = 55;
+    other.entries = {{unit}, {item}};
+    int requests = 0;
+    q.effects.choose_production = [&] { ++requests; };
+    player.SetCityProductionBanned(-1, true);
+    player.SetCityProductionBanned(7, true);
+    Check(q.entries.empty() && !q.HasBuildingBeenPlaced(7) && !q.buildings_q8[7] && requests == 2 &&
+          other.GetSize() == 2 && !q.CanConstruct(7, -1) && !player.IsCityProductionBanned(-1),
+          "ban cancels all matching orders only in cities producing that building");
+    player.SetCityProductionBanned(7, true);
+    player.SetCityProductionBanned(7, false);
+    Check(player.IsCityProductionBanned(7), "one ban remains");
+    player.SetCityProductionBanned(7, false);
+    Check(q.CanConstruct(7, -1) && other.RemoveBuilding(7) && !other.RemoveBuilding(7) &&
+          other.GetSize() == 1 && other.Front()->item == unit, "direct removal preserves unrelated front");
+    defs[7].rules.prerequisite_district = 2;
+    player.SetDistrictBuildingBanned(-1, true);
+    player.SetDistrictBuildingBanned(2, true);
+    player.SetDistrictBuildingBanned(2, true);
+    player.SetDistrictBuildingBanned(2, false);
+    Check(player.IsDistrictBuildingBanned(2) && !player.IsDistrictBuildingBanned(-1) &&
+          !q.CanConstruct(7, result) && result.blocked, "district ban precedes prerequisite");
+    player.SetDistrictBuildingBanned(2, false);
+    Check(!q.CanConstruct(7, result) && !result.blocked && result.district == 2, "last district ban removed");
+}
+
+void CheckBuildingDistricts() {
+    DistrictFixture f;
+    auto& q = f.q;
+    q.entries.clear();
+    q.construction_plots = {-1};
+    c6::CityBuildings owned;
+    owned.entries.resize(5);
+    c6::BuildingWork work{.center = 502};
+    c6::BuildingCompletion completion{.buildings = owned, .game_era = 1, .work = &work};
+    std::array<c6::BuildingDefinition, 5> defs{};
+    for (auto& def : defs) def.completion = &completion;
+    c6::BuildingProduction catalog{defs};
+    c6::PlayerBuildingProduction player;
+    player.build_buildings = {0, 1, 2, 3, 4};
+    catalog.player = &player;
+    q.effects.buildings = &catalog;
+    auto& def = defs[0];
+    c6::ConstructionResults result;
+    const int needed[]{1, 2, 3, 4};
+    def.prerequisites = needed;
+    Check(!q.CanConstruct(0, result) && result.prerequisites == std::array{1, 2, 3} &&
+          q.CanConstruct(0, -1, false, {.ignore_buildings = true}), "three reported alternatives");
+    owned.SetBuildingLocation(4, 502);
+    Check(q.CanConstruct(0, result) && result.prerequisites == std::array{-1, -1, -1},
+          "fourth alternative still sufficient");
+    defs[1].outer_defense_hp = 100;
+    Check(!q.CanConstruct(0, result) && result.blocked && !q.CanConstruct(0, -1, true),
+          "wall prerequisite is mandatory even for preview");
+    owned.SetBuildingLocation(1, 502);
+    RepairEffects effects;
+    int garrison = 0, damage = 3;
+    c6::TurnDistrict combat{3, garrison, damage};
+    f.instance.combat = &combat;
+    f.state.complete = true;
+    c6::OuterDefenseRepair defense{f.work.districts, effects, 2, 100, 20, 3};
+    catalog.defense = &defense;
+    Check(!q.CanConstruct(0, result) && result.prerequisites[0] == 1 && !result.blocked &&
+          !q.CanConstruct(0, -1) && q.CanConstruct(0, -1, true) &&
+          q.CanConstruct(0, result, false, {.ignore_buildings = true}), "damaged wall blocks upgrade");
+    damage = 0;
+    def.outer_defense_strength = 1;
+    player.urban_defenses = 2;
+    Check(player.GetCityUrbanDefenses() == 2 && !q.CanConstruct(0, -1), "urban defenses block wall");
+    player.urban_defenses = 0;
+    const int districts[]{0, 0, -1};
+    f.player.build_districts = districts;
+    Check(f.player.GetBuildDistrict(1) == 0 && f.player.GetBuildDistrict(-1) == -1 &&
+          f.player.GetBuildDistrict(2) == -1, "resolved district table");
+    def.adjacent_district = 1;
+    def.rules.prerequisite_district = 1;
+    Check(q.CanConstruct(0, result) && result.adjacent_district == -1 && result.district == -1,
+          "both districts resolve through alternative");
+    f.state.complete = false;
+    Check(!q.CanConstruct(0, result) && result.adjacent_district == 0 && result.district == 0 &&
+          !q.CanConstruct(0, -1, true), "incomplete district blocks preview");
+    def.rules.prerequisite_district = -1;
+    Check(q.CanConstruct(0, result) && result.adjacent_district == 0 && q.CanConstruct(0, -1),
+          "missing adjacent district only sets diagnostic");
+    f.state.complete = true;
+    f.state.pillaged = true;
+    combat.contaminated = true;
+    f.work.occupied_by_enemy = [](int plot, bool flag) { return flag && plot == 503; };
+    Check(!q.CanConstruct(0, result) && result.pillaged && result.contaminated && result.occupied &&
+          !q.CanConstruct(0, -1) && q.CanConstruct(0, -1, true), "adjacent conditions accumulate");
+    def.adjacent_district = -1;
+    def.rules.prerequisite_district = 2;
+    Check(!q.CanConstruct(0, result) && result.blocked, "no buildable district");
+    def.rules.prerequisite_district = 1;
+    owned.entries[0] = {503, 1, true};
+    def.blocks_coastal_flooding = true;
+    Check(!q.CanConstruct(0, result) && result.pillaged && result.contaminated && result.occupied,
+          "repair checks specific building location");
+    f.state.pillaged = combat.contaminated = false;
+    f.work.occupied_by_enemy = {};
+    Check(q.CanConstruct(0, result) && q.CanConstruct(0, -1), "repair bypasses new building restrictions");
+    f.state.complete = false;
+    Check(q.CanConstruct(0, result) && result.district == 0 && !q.CanConstruct(0, -1),
+          "repair returns before final district test");
+    catalog.flooded = [](int plot) { return plot == 503; };
+    Check(!q.CanConstruct(0, result) && result.already_built && result.blocked,
+          "flooded building cannot be repaired");
+    owned.entries[0] = {};
+    def.blocks_coastal_flooding = false;
+    def.rules.prerequisite_district = -1;
+    q.SetConstructionPlot(0, 503);
+    q.buildings_q8[0] = 1;
+    Check(!q.CanConstruct(0, result) && result.pillaged && !result.blocked && !result.resumed &&
+          q.CanConstruct(0, -1, true), "flooded saved site proceeds to ordinary checks");
+    catalog.flooded = {};
+    f.work.fallout_turns = [](int) { return 1; };
+    Check(!q.CanConstruct(0, result) && result.contaminated, "fallout at saved site");
+    f.work.fallout_turns = {};
+    owned.entries[1].pillaged = true;
+    Check(!q.CanConstruct(0, result) && result.prerequisites[0] == 1 && !result.blocked,
+          "saved site rejects a pillaged prerequisite despite intact alternatives");
 }
 
 void CheckZoningAdmission() {
@@ -2135,6 +2340,8 @@ int main() {
         CheckBuildDispatch();
         CheckBuildEdits();
         CheckConstruction();
+        CheckPlayerBuildings();
+        CheckBuildingDistricts();
         CheckZoningAdmission();
         CheckProjectAdmission();
         CheckTurns();

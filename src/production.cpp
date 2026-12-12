@@ -8,6 +8,8 @@
 #include "c6/espionage.hpp"
 #include "c6/relics.hpp"
 #include "c6/trade.hpp"
+#include "c6/climate.hpp"
+#include "c6/fallout.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -663,97 +665,448 @@ void ForBuildingCosts(const BuildingWork& work, std::int32_t index, Action actio
 }
 } // namespace
 
-// Partial. Buildings and resolved prerequisites. World-dependent
-// requirements outside the live district and building records are supplied.
+// Linux XP2 RVA 0x1fccc30
+std::int32_t PlayerBuildingProduction::GetBuildBuilding(std::int32_t index) const {
+    return Valid(build_buildings, index) ? build_buildings[index] : -1;
+}
+
+// Linux XP2 RVA 0x1fe29e0
+bool PlayerBuildingProduction::CanEverConstruct(std::int32_t index) const {
+    return Valid(build_buildings, index) && build_buildings[index] == index;
+}
+
+// Linux XP2 RVA 0x2b2bc40
+bool PlayerBuildingProduction::ObsoleteWonders(const BuildingTraits& traits, const BuildingDefinition* def) {
+    return traits.start_chronology && def && def->obsolete_chronology &&
+        *traits.start_chronology >= *def->obsolete_chronology;
+}
+
+// Linux XP2 RVA 0x2a57e70
+void PlayerBuildingProduction::SetCanEverConstruct(std::span<const BuildingDefinition> definitions,
+    const BuildingTraits& traits) {
+    build_buildings.assign(definitions.size(), -1);
+    if (!traits.civilization && !traits.leader) return;
+    std::vector<std::int32_t> unique;
+    for (std::size_t i = 0; i < definitions.size(); ++i) {
+        const auto index = static_cast<std::int32_t>(i);
+        const auto& def = definitions[i];
+        if (def.unlocks_from_effect) {
+            build_buildings[i] = -1;
+            continue;
+        }
+        if (ObsoleteWonders(traits, &def)) build_buildings[i] = -1;
+        else if (build_buildings[i] != -1) continue;
+        else build_buildings[i] = index;
+        if (def.trait == -1) continue;
+        build_buildings[i] = -1;
+        // Only the configured leader is inspected here, without following inheritance.
+        for (const auto& source : {traits.civilization, traits.leader}) {
+            if (!source) continue;
+            for (auto trait : *source) {
+                if (trait != def.trait) continue;
+                unique.push_back(index);
+                build_buildings[i] = index;
+                for (auto base : def.replaces) {
+                    if (Valid(definitions, base)) build_buildings[base] = index;
+                }
+            }
+        }
+    }
+    for (const auto& [base, replacement] : traits.overrides) {
+        build_buildings.at(base) = replacement;
+        for (auto index : unique) {
+            const auto bases = definitions[index].replaces;
+            if (std::ranges::find(bases, base) != bases.end()) build_buildings[index] = replacement;
+        }
+        build_buildings.at(replacement) = replacement;
+    }
+}
+
+// Linux XP2 RVA 0x2167870
+std::int32_t PlayerBuildingProduction::GetCityUrbanDefenses() const noexcept {
+    return urban_defenses;
+}
+
+// Linux XP2 RVA 0x2a5a650
+bool PlayerBuildingProduction::IsCityProductionBanned(std::int32_t index) const {
+    return std::ranges::find(banned, index) != banned.end();
+}
+
+// Linux XP2 RVA 0x2a5a220
+void PlayerBuildingProduction::SetCityProductionBanned(std::int32_t index, bool ban) {
+    if (index == -1) return;
+    if (!ban) {
+        const auto it = std::ranges::find(banned, index);
+        if (it != banned.end()) banned.erase(it);
+        return;
+    }
+    banned.push_back(index);
+    for (auto* queue : cities) {
+        if (queue && queue->GetCurrentProductionBuilding() == index && queue->RemoveBuilding(index))
+            queue->CheckActiveProduction();
+    }
+}
+
+// Linux XP2 RVA 0x2a5a7e0
+bool PlayerBuildingProduction::IsDistrictBuildingBanned(std::int32_t district) const {
+    return std::ranges::find(district_bans, district) != district_bans.end();
+}
+
+// Linux XP2 RVA 0x2a5a740
+void PlayerBuildingProduction::SetDistrictBuildingBanned(std::int32_t district, bool ban) {
+    if (district == -1) return;
+    if (ban) district_bans.push_back(district);
+    else if (const auto it = std::ranges::find(district_bans, district); it != district_bans.end())
+        district_bans.erase(it);
+}
+
+// Linux XP2 RVA 0x2a5b4b0
+std::int32_t PlayerBuildingProduction::GetNumBuildings(std::int32_t index) const {
+    std::int32_t count = 0;
+    for (const auto* queue : cities) {
+        const auto* catalog = queue ? queue->effects.buildings : nullptr;
+        if (!catalog || !Valid(catalog->definitions, index)) continue;
+        const auto* completion = catalog->definitions[index].completion;
+        if (completion && completion->buildings.HasBuilding(index)) count = Add(count, 1);
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x28ba200
+std::int32_t BuildingStats::GetNumBuildings(std::int32_t index) const {
+    return GetNumBuildingsBuilt(index);
+}
+
+// Linux XP2 RVA 0x285c270
+bool CityBuildQueue::RemoveBuilding(std::int32_t index) {
+    const auto* catalog = effects.buildings;
+    if (!catalog || !Valid(catalog->definitions, index)) return false;
+    const auto* completion = catalog->definitions[index].completion;
+    if (!completion || !completion->work || !JustRemoveBuilding(index, *completion->work)) return false;
+    DoNewFrontCheck();
+    return true;
+}
+
+// Linux XP2 RVA 0x2ae2660
+std::int32_t PlayerDistrictProduction::GetBuildDistrict(std::int32_t type) const {
+    const auto index = GetDistrictIndex(type);
+    if (index < 0 || build_districts.empty()) return index;
+    return Valid(build_districts, index) ? build_districts[index] : -1;
+}
+
+// Linux XP2 RVA 0x2872110
+std::int32_t DistrictWork::GetLastTurnDamaged() const {
+    return combat ? combat->last_turn_damaged : -100;
+}
+
+// Linux XP2 RVA 0x2871e30
+std::int32_t OuterDefenseRepair::GetLastTurnAnyDistrictDamaged() const {
+    std::int32_t latest = -100;
+    for (const auto* district : districts) {
+        if (district && district->state.complete)
+            latest = std::max(latest, district->GetLastTurnDamaged());
+    }
+    return latest;
+}
+
+// Linux XP2 RVA 0x2861e60
+std::int32_t BuildingTerrain::GetCoastalLowlandType(std::int32_t plot) const {
+    return climate.GetCoastalLowlandType(plot);
+}
+
+// Linux XP2 RVA 0x2861e80
+bool BuildingTerrain::IsSubmerged(std::int32_t plot) const {
+    return climate.IsSubmerged(plot);
+}
+
+// Linux XP2 RVA 0x285fb80
+bool BuildingTerrain::IsFlooded(std::int32_t plot) const {
+    return climate.IsFlooded(plot);
+}
+
+// Linux XP2 RVA 0x2dee1e0
+void BuildingTerrain::EnumerateCityCoastalLowlands(WorkerCityID city,
+    const std::function<void(PlotCoord)>& visit) const {
+    if (!world.FindCity(city.owner, city.id)) return;
+    for (const auto& lowland : climate.lowlands) {
+        const auto& plot = world.plots.at(lowland.plot);
+        if (WorkerCityID{plot.owner, plot.city_id} == city) visit(world.map.GetPlotXY(lowland.plot));
+    }
+}
+
+// Linux XP2 RVA 0x285e3e0
+void CoastalBuildingSite::operator()(PlotCoord location) {
+    const auto* plot = terrain.world.map.GetPlot(location);
+    if (!plot) return;
+    const auto& tile = terrain.world.plots.at(plot->index);
+    if (WorkerCityID{tile.owner, tile.city_id} == city &&
+        terrain.GetCoastalLowlandType(plot->index) != -1 && !terrain.IsSubmerged(plot->index)) found = true;
+}
+
+namespace {
+std::int32_t BuildBuilding(const BuildingProduction& production, std::int32_t index) {
+    if (production.player) return production.player->GetBuildBuilding(index);
+    return production.build_building ? production.build_building(index) : index;
+}
+} // namespace
+
 // Linux XP2 RVA 0x284e410
-bool CityBuildQueue::CanConstruct(std::int32_t index, ConstructionResults& result, bool queued) const {
+bool CityBuildQueue::CanConstruct(std::int32_t index, ConstructionResults& result, bool queued,
+    ConstructionOptions options) const {
     result = {};
+    if (effects.delayed_death) return false;
     const auto block = [&] { result.blocked = true; return false; };
-    const auto* production = effects.buildings;
-    if (effects.delayed_death || !production || !Valid(production->definitions, index)) return block();
-    const auto& def = production->definitions[index];
+    if (!effects.buildings) return block();
+    const auto& production = *effects.buildings;
+    const auto* player = production.player;
+    if (options.use_replacement) index = BuildBuilding(production, index);
+    if (!Valid(production.definitions, index)) return block();
+    const auto& def = production.definitions[index];
     const auto district = def.rules.prerequisite_district;
+    const auto* sites = production.wonders;
     if (!def.completion || !def.completion->work || def.internal ||
-        (def.rules.wonder && (!production->wonders || !production->wonders->world.definitions.contains(index))) ||
-        (production->can_ever_construct && !production->can_ever_construct(index)) ||
-        (production->banned && production->banned(index)) || def.capital ||
-        (district != -1 && production->district_banned && production->district_banned(district))) return block();
-    if (def.technology != -1 && (!production->has_tech || !production->has_tech(def.technology)))
-        result.technology = def.technology;
-    if (def.civic != -1 && (!production->has_civic || !production->has_civic(def.civic)))
-        result.civic = def.civic;
+        (def.rules.wonder && (!sites || !sites->world.definitions.contains(index))) ||
+        (player && !player->CanEverConstruct(index)) ||
+        (production.can_ever_construct && !production.can_ever_construct(index)) ||
+        (player && player->IsCityProductionBanned(index)) ||
+        (production.banned && production.banned(index)) || def.capital ||
+        (district != -1 && ((player && player->IsDistrictBuildingBanned(district)) ||
+            (production.district_banned && production.district_banned(district))))) return block();
+
+    const auto* city = sites ? &sites->city : production.city;
+    const auto* game = sites ? &sites->world.builder.game : production.game;
+    const initialization::GrantPlayer* owner = nullptr;
+    if (city && game) {
+        const auto& players = game->grants.players;
+        if (auto it = players.find(city->key.owner); it != players.end()) owner = &it->second;
+    }
+    if (!options.ignore_tech && def.technology != -1 &&
+        !(production.has_tech ? production.has_tech(def.technology) :
+          owner && owner->techs.HasTech(game->grants.techs, def.technology))) result.technology = def.technology;
+    if (!options.ignore_civic && def.civic != -1 &&
+        !(production.has_civic ? production.has_civic(def.civic) :
+          owner && owner->culture.HasCivic(game->grants.civics, def.civic))) result.civic = def.civic;
 
     const auto& buildings = def.completion->buildings;
     const auto& work = *def.completion->work;
-    if (buildings.HasBuilding(index)) {
-        if (!buildings.IsPillaged(index) ||
-            (production->flooded && production->flooded(buildings.GetBuildingLocation(index)))) return block();
-    } else {
-        const auto at_limit = [&](bool world, auto limit, const auto& count) {
-            if (limit < 0) return false;
-            auto total = count ? count(index) : 0;
-            for (const auto* city : production->cities) {
-                if (city != this && (city->GetCurrentProductionBuilding() == index ||
-                    (world && city->GetConstructionPlot(index) != -1))) total = Add(total, 1);
+    const auto* districts = effects.districts;
+    const auto* climate = sites && sites->world.climate ? sites->world.climate : production.climate;
+    const auto* world = sites ? &sites->world.builder.yields : districts ? &districts->world :
+        climate ? climate->map : nullptr;
+    const auto flooded = [&](auto plot) {
+        if (production.flooded) return production.flooded(plot);
+        if (world && climate) return BuildingTerrain{*world, *climate}.IsFlooded(plot);
+        return districts && districts->flooded && districts->flooded(plot);
+    };
+    const auto resolve = [&](auto type) { return type == -1 ? -1 : BuildBuilding(production, type); };
+    const auto check_prerequisites = [&] {
+        std::size_t count = 0;
+        bool any = false;
+        for (auto type : def.prerequisites) {
+            if (type == -1) continue;
+            any = true;
+            const auto other = resolve(type);
+            if (other == -1) continue;
+            if (count < result.prerequisites.size()) result.prerequisites[count++] = other;
+            if (buildings.HasBuilding(other) && !buildings.IsPillaged(other)) {
+                result.prerequisites.fill(-1);
+                return true;
             }
-            return total >= limit;
-        };
-        if (at_limit(false, def.max_player, production->player_count) ||
-            at_limit(true, def.max_world, production->world_count)) return block();
-        for (auto other : work.exclusive) {
-            if (buildings.HasBuilding(other)) return block();
         }
-        const auto plot = GetConstructionPlot(index);
-        if (plot != -1 && HasProductionProgress({ProductionKind::building, index})) {
-            for (auto other : def.prerequisites) {
-                if (buildings.HasBuilding(other) && buildings.IsPillaged(other)) {
-                    result.missing_building = true;
-                    return false;
-                }
+        result.missing_building = count != 0;
+        // Repair fails even if every non-null reference resolves to NO_BUILDING.
+        return !any;
+    };
+    const auto district_status = [&](auto type) {
+        result.pillaged |= districts->AreAllPillaged(type);
+        result.contaminated |= districts->IsContaminated(type);
+        result.occupied |= districts->IsOccupiedByEnemy(type);
+    };
+    const auto satisfied = [&] {
+        return result.technology == -1 && result.civic == -1 && !result.occupied &&
+            !result.pillaged && !result.contaminated && !result.missing_building && !result.shortage;
+    };
+    for (auto type : def.prerequisites) {
+        const auto other = resolve(type);
+        if (!Valid(production.definitions, other) ||
+            production.definitions[other].outer_defense_hp <= 0 || options.ignore_buildings) continue;
+        if (!buildings.HasBuilding(other)) return block();
+        const auto* defense = production.defense ? production.defense :
+            effects.projects ? effects.projects->repair : nullptr;
+        if (defense && defense->GetHighestOuterDefenseDamage() > 0) {
+            result.prerequisites[0] = other;
+            result.missing_building = true;
+            return false;
+        }
+    }
+    // Adjacent district absence is diagnostic only. Its condition still matters if present.
+    const auto adjacent = def.rules.wonder ? sites->world.definitions.at(index).adjacent_district :
+        def.adjacent_district;
+    if (adjacent != -1) {
+        auto& type = result.adjacent_district;
+        type = adjacent;
+        if (districts) {
+            auto* record = districts->GetDistrict(type);
+            if (!record) {
+                type = districts->player.GetBuildDistrict(type);
+                record = districts->GetDistrict(type);
             }
-            const auto* instance = effects.districts ? DistrictAt(*effects.districts, plot) : nullptr;
-            if ((production->flooded && production->flooded(plot)) || (instance && instance->state.pillaged) ||
-                (production->fallout && production->fallout(plot)) ||
-                (production->enemy_present && production->enemy_present(plot))) return block();
-            // A usable saved site sets both success and the early-return flag.
+            if (record && record->state.complete && districts->player.CanEverZone(type)) {
+                district_status(type);
+                type = -1;
+            }
+        }
+    }
+
+    if (buildings.HasBuilding(index)) {
+        const auto location = buildings.GetBuildingLocation(index);
+        if ((location >= 0 && flooded(location)) || !buildings.IsPillaged(index)) {
+            result.already_built = true;
+            return block();
+        }
+        if (district != -1 && districts) {
+            const auto replacement = districts->player.GetBuildDistrict(district);
+            auto* record = DistrictAt(*districts, location);
+            if (!record || (record->GetType() != district && record->GetType() != replacement)) {
+                record = districts->GetDistrict(district);
+                if (!record) record = districts->GetDistrict(replacement);
+            }
+            result.district = record && record->GetType() == replacement ? replacement : district;
+            if (record && record->state.complete && districts->player.CanEverZone(result.district)) {
+                result.district = -1;
+                result.pillaged |= districts->IsPillaged(record);
+                result.contaminated |= districts->IsContaminated(record);
+                result.occupied |= districts->IsOccupiedByEnemy(record);
+            }
+        } else if (district != -1 && work.district_plots.empty()) result.district = district;
+        // XP2 returns before folding the missing district into the success bit on repairs.
+        return check_prerequisites() && satisfied();
+    }
+
+    const auto cities = player ? player->cities : production.cities;
+    const auto at_limit = [&](bool global, auto limit, const auto& count) {
+        if (limit < 0) return false;
+        auto total = count ? count(index) : 0;
+        if (!count && global && def.completion->stats) total = def.completion->stats->GetNumBuildings(index);
+        if (!count && !global && player) total = player->GetNumBuildings(index);
+        for (const auto* other : cities) {
+            if (other && other != this && (other->GetCurrentProductionBuilding() == index ||
+                (global && other->GetConstructionPlot(index) != -1))) total = Add(total, 1);
+        }
+        return total >= limit;
+    };
+    if (at_limit(false, def.max_player, production.player_count) ||
+        at_limit(true, def.max_world, production.world_count)) return block();
+    for (auto other : work.exclusive) {
+        if (buildings.HasBuilding(resolve(other))) return block();
+    }
+    const auto plot = GetConstructionPlot(index);
+    if (plot != -1 && HasProductionProgress({ProductionKind::building, index})) {
+        for (auto type : def.prerequisites) {
+            const auto other = resolve(type);
+            if (other != -1 && buildings.HasBuilding(other) && buildings.IsPillaged(other)) {
+                result.prerequisites[0] = other;
+                result.missing_building = true;
+                return false;
+            }
+        }
+        const auto* instance = districts ? DistrictAt(*districts, plot) : nullptr;
+        const auto fallout = [&] {
+            if (production.fallout) return production.fallout(plot);
+            if (sites && sites->world.fallout) return sites->world.fallout->GetFalloutTurnsRemaining(plot) > 0;
+            return districts && districts->fallout_turns && districts->fallout_turns(plot) > 0;
+        };
+        const auto occupied = [&] {
+            if (production.enemy_present) return production.enemy_present(plot);
+            return districts && districts->occupied_by_enemy && districts->occupied_by_enemy(plot, true);
+        };
+        if (flooded(plot) || (instance && instance->IsPillaged())) result.pillaged = true;
+        else if (fallout()) result.contaminated = true;
+        else if (occupied()) result.occupied = true;
+        else {
             result.resumed = true;
             return true;
         }
     }
-    result.missing_building = !def.prerequisites.empty() &&
-        std::ranges::none_of(def.prerequisites, [&](auto other) {
-            return buildings.HasBuilding(other) && !buildings.IsPillaged(other);
-        });
+
+    if (def.requires_adjacent_river || def.city_adjacent_terrain != -1) {
+        if (!world) return block();
+        const auto* center = city ? world->map.GetPlot(city->identity.location) :
+            world->map.GetPlot(districts ? districts->center : work.center);
+        if (!center || (def.requires_adjacent_river && !world->plots.at(center->index).river)) return block();
+        if (def.city_adjacent_terrain != -1) {
+            bool found = false;
+            for (int direction = 0; direction < 6; ++direction) {
+                const auto* neighbor = world->map.GetAdjacentPlot(center->location, direction);
+                if (neighbor && world->plots.at(neighbor->index).terrain == def.city_adjacent_terrain) found = true;
+            }
+            if (!found) return block();
+        }
+    }
+    if (work.religious) {
+        for (std::size_t i = 0; i < production.definitions.size(); ++i) {
+            const auto* other = production.definitions[i].completion;
+            if (buildings.HasBuilding(static_cast<std::int32_t>(i)) &&
+                other && other->work && other->work->religious) return block();
+        }
+        const auto majority = city ? city->faith.GetMajorityReligion() : -1;
+        if (majority == -1 || !game || !game->religions.IsEnabledByThisReligion(majority, index)) return block();
+    }
+    if (def.requires_religion && (!owner || !owner->religion.HasCreatedReligion(game->religions))) return block();
+    if (def.outer_defense_strength > 0 && player && player->GetCityUrbanDefenses() > 0) return block();
+    if (!options.ignore_buildings) check_prerequisites();
+
     if (district != -1) {
-        if (const auto* districts = effects.districts) {
-            const auto* record = districts->GetDistrict(district);
-            if (!record || !record->state.complete) result.district = district;
-            else if (districts->AreAllPillaged(district) || districts->IsContaminated(district) ||
-                     (districts->district_occupied && districts->district_occupied(district)) ||
-                     (districts->flooded && districts->flooded(record->plot))) return block();
+        if (districts) {
+            const auto type = districts->player.GetBuildDistrict(district);
+            const auto* record = districts->GetDistrict(type);
+            if (record && record->state.complete) {
+                district_status(type);
+                if (record->plot >= 0 && flooded(record->plot)) result.pillaged = true;
+            } else if (districts->player.CanEverZone(type)) result.district = type;
+            else result.blocked = true;
         } else if (work.district_plots.empty()) result.district = district;
     }
-    if (production->requirements && !production->requirements(index, queued)) return block();
-    if (!queued && !buildings.HasBuilding(index)) {
+    if (def.government_tier_sorting) {
+        if (!owner || !Valid(game->grants.policies.governments, owner->policies.current)) return block();
+        const auto tier = game->grants.policies.governments[owner->policies.current].tier;
+        if (!Valid(production.government_tier_sorting, tier) ||
+            production.government_tier_sorting[tier] < *def.government_tier_sorting) return block();
+    }
+    if (def.blocks_coastal_flooding) {
+        if (!world || !climate || !city) return block();
+        const BuildingTerrain terrain{*world, *climate};
+        CoastalBuildingSite site{terrain, city->key};
+        terrain.EnumerateCityCoastalLowlands(city->key, std::ref(site));
+        if (!site.found) return block();
+    }
+    if (production.requirements && !production.requirements(index, queued)) return block();
+    if (!queued) {
         ForBuildingCosts(work, index, [&](auto& stock, auto resource, auto amount) {
             if (stock.GetResourceAmount(resource, ResourceOwnership::Owned) < amount) result.shortage = true;
         });
     }
-    return result.technology == -1 && result.civic == -1 && result.district == -1 &&
-           !result.missing_building && !result.shortage;
+    return satisfied() && !result.blocked && result.district == -1;
 }
 
-// Partial. Omits diagnostic and defense checks. XP2 tests fields
-// of Results instead of the inner call's return, including on missing tech.
+// Partial. Omits the localized diagnostic map. XP2 reads individual result
+// fields instead of the return value, including on missing research.
 // Linux XP2 RVA 0x2855e60
-bool CityBuildQueue::CanConstruct(std::int32_t index, std::int32_t plot, bool preview) const {
+bool CityBuildQueue::CanConstruct(std::int32_t index, std::int32_t plot, bool preview,
+    ConstructionOptions options, bool queued) const {
+    if (effects.delayed_death || !effects.buildings) return false;
+    if (options.use_replacement) index = BuildBuilding(*effects.buildings, index);
     ConstructionResults result;
-    (void)CanConstruct(index, result);
+    (void)CanConstruct(index, result, queued, options);
     if (result.blocked || result.district != -1) return false;
     if (preview || result.resumed) return result.technology == -1 && result.civic == -1;
-    if (result.missing_building || result.shortage) return false;
+    if (result.pillaged || result.contaminated || result.occupied ||
+        (result.missing_building && !options.ignore_buildings) || result.shortage) return false;
     const auto* wonder = WonderFor(*this, index);
-    return !wonder || HasBuildingBeenPlaced(index) || wonder->Allows(index, plot);
+    if (!wonder || HasBuildingBeenPlaced(index)) return true;
+    const auto* completion = effects.buildings->definitions[index].completion;
+    if (plot == -1 && completion->buildings.HasBuilding(index)) return true;
+    return wonder->Allows(index, plot);
 }
 
 // Partial. Some construction requirements are supplied.
@@ -1099,7 +1452,7 @@ bool CityBuildQueue::CanAdvance(std::int32_t index, bool queued) const {
     if (def.outer_repair) {
         const auto* repair = work.repair;
         if (!repair || !repair->hit_points || !repair->GetHighestOuterDefenseDamage() ||
-            repair->turn < Add(repair->last_damage_turn, repair->cooldown)) return false;
+            repair->turn < Add(repair->GetLastTurnAnyDistrictDamaged(), repair->cooldown)) return false;
     }
     if (districts) {
         if (district_type == -1) {
@@ -1693,7 +2046,7 @@ bool CityBuildQueue::CreateBuilding(std::int32_t index, std::int32_t plot, std::
     bool replace, bool salvage) {
     const auto* production = effects.buildings;
     if (!production) return false;
-    if (replace && production->build_building) index = production->build_building(index);
+    if (replace) index = BuildBuilding(*production, index);
     if (!Valid(production->definitions, index)) return false;
     const auto& def = production->definitions[index];
     if (!def.completion || !def.completion->work) return false;
