@@ -29,6 +29,269 @@ Step PlainStep() {
     return step;
 }
 
+PathSearch PlainSearch() {
+    PathSearch search{{44, 26, true, false}, {0, 3}, {43, 3}, 0, 5, 2, -1,
+                      true, false, false, true, false, 1, 512, 2, 4, 4, {}};
+    auto& q = search.queries;
+    q.visible = q.revealed = [](auto) { return true; };
+    q.water = q.mountain = q.impassable = [](auto) { return false; };
+    q.placement = [](auto, auto flags) { Check(flags == 1, "cache placement"); return 1; };
+    q.friendly_count = [](auto p) { return p.x == 0 ? 1u : 0u; };
+    q.occupants = [](auto) { return PathOccupants{-1, {}, false, false}; };
+    q.feature = [](auto) { return std::nullopt; };
+    q.edge = [](auto from, auto to) {
+        auto step = PlainStep();
+        step.from.location = from;
+        step.to.location = to;
+        return step;
+    };
+    q.slowed_by_zoc = q.renewal_zoc = [](auto, auto) { return false; };
+    q.plot_owner = [](auto) { return -1; };
+    return search;
+}
+
+void CheckPathDestination() {
+    auto s = PlainSearch();
+    Check(s.PathDest({43, 3}) && !s.PathDest({43, 4}) && !s.PathDest({-1, 3}), "exact target");
+    Check(s.PathHeuristic({0, 3}, {42, 3}, -1) == 2000
+        && s.PathHeuristic({0, 3}, {42, 3}, 511) == 2
+        && s.PathHeuristic({0, 3}, {42, 3}, 256001) == 2000
+        && s.PathHeuristic({0, 3}, {42, 3}, 255) == 0, "wrapped distance and Q8 scale");
+    Check(MoveOptionsToPlacementValidateOptions(0x4) == 8
+        && MoveOptionsToPlacementValidateOptions(0x10) == 1
+        && MoveOptionsToPlacementValidateOptions(0x20) == 2
+        && MoveOptionsToPlacementValidateOptions(0x2000) == 128
+        && MoveOptionsToPlacementValidateOptions(~0u) == 139, "placement bits");
+    s.queries.placement = {};
+    Check(s.PathDestValid({3, 4}, false), "absent formation");
+    s.flags = 0x6034;
+    s.queries.visible = [](auto) { return false; };
+    Check(s.PathDestValid({3, 4}, true), "hidden target bypass");
+    s.queries.visible = [](auto) { return true; };
+    s.queries.placement = [](auto p, auto bits) { return p.x == 3 && bits == 139 ? 1 : 2; };
+    Check(s.PathDestValid({3, 4}, true) && !s.PathDestValid({2, 4}, true), "placement exact one");
+}
+
+void CheckPathCache() {
+    auto s = PlainSearch();
+    auto& q = s.queries;
+    PathNode node{0, 3};
+    q.friendly_count = [](auto) { return 0u; };
+    q.mountain = q.impassable = q.water = [](auto) { return true; };
+    q.occupants = [](auto) { return PathOccupants{7, 8, true, false}; };
+    q.at_war = [](int owner, int other) { return owner == 5 && other == 7; };
+    q.feature = [](auto) { return PathFeature{PathFeature::Movement{false, true}, 0}; };
+    s.PathNodeInitializeCache(nullptr, node);
+    const auto& c = node.cache;
+    Check(c.initialized && c.visible && c.friendly == 65535 && c.full && c.mountain
+        && !c.impassable && c.remembered_water && c.valid_location && c.valid_stop
+        && c.enemy_city && !c.foreign_city && !c.enemy_district && c.foreign_district
+        && c.enemy_unit && !c.enemy_obstructs && c.feature_blocks, "visible occupancy and feature");
+    q.visible = {};
+    s.PathNodeInitializeCache(nullptr, node);
+    Check(c.visible, "initialized skips all queries");
+    q.visible = [](auto) { return true; };
+    PathNode target{43, 3};
+    s.PathNodeInitializeCache(nullptr, target);
+    Check(!target.cache.feature_blocks, "destination exception");
+    q.feature = [](auto) { return PathFeature{{}, 2}; };
+    s.automated = true;
+    PathNode same_x{43, 5}, same_y{4, 3}, neither{4, 4};
+    for (auto* n : {&same_x, &same_y, &neither}) {
+        s.PathNodeInitializeCache(nullptr, *n);
+    }
+    Check(!same_x.cache.feature_blocks && !same_y.cache.feature_blocks
+        && neither.cache.feature_blocks, "danger skips either shared axis");
+    q.visible = q.revealed = q.water = [](auto) { return false; };
+    q.occupants = {};
+    q.feature = {};
+    node.cache.initialized = false;
+    s.PathNodeInitializeCache(&target, node);
+    Check(!c.enemy_unit && !c.enemy_city && !c.foreign_district && !c.feature_blocks
+        && !c.remembered_water, "hidden neighbor of revealed source");
+    target.cache.revealed = node.cache.initialized = false;
+    s.PathNodeInitializeCache(&target, node);
+    Check(c.remembered_water, "inherit hidden water");
+}
+
+void CheckPathPreview() {
+    auto s = PlainSearch();
+    PathNode from{0, 3}, to{43, 3};
+    s.CalculateMovementPoints(nullptr, from);
+    Check(s.last == PathPreview{nullptr, &from, 0, 512, 0, 1}, "start preview");
+    Check(s.PathAdd(nullptr, from, 0) && from.remaining_q8 == 512 && from.turn == 1, "add start");
+    Check(s.PathAdd(&from, to, 5) && s.last.child == &from && !to.turn, "event five untouched");
+    from.remaining_q8 = 0;
+    from.cache.remembered_water = true;
+    s.CalculateMovementPoints(&from, to);
+    Check(s.last == PathPreview{&from, &to, 256, 768, 0, 2}, "hidden renewal");
+    from.exit_q8 = 300;
+    Check(s.PathAdd(&from, to, 1) && to.remaining_q8 == 768 && to.turn == 2, "identity memo hit");
+    PathNode other = to;
+    s.queries.renewal_zoc = [](auto, auto) { return true; };
+    s.CalculateMovementPoints(&from, other);
+    Check(s.last == PathPreview{&from, &other, 300, 212, 0, 2}, "ZOC uses actual source");
+    from.cache.revealed = true;
+    from.remaining_q8 = 512;
+    s.CalculateMovementPoints(&from, to);
+    Check(s.last == PathPreview{&from, &to, 556, 0, 0, 2}, "exit added before overspend");
+    s.flags = 0x100;
+    s.CalculateMovementPoints(&from, other);
+    Check(s.last == PathPreview{&from, &other, 512, 0, 0, 1}, "starting cost clipped");
+    from.remaining_q8 = 1024;
+    from.exit_q8 = 0;
+    s.queries.edge = [](auto, auto) { auto step = PlainStep(); step.from.water = true; return step; };
+    Check(s.PathAdd(&from, to, 1) && to.remaining_q8 == 256 && to.exit_q8 == 512
+        && to.turn == 1 && !to.parent, "shore exit copied without linking");
+    from.remaining_q8 = -1;
+    s.CalculateMovementPoints(&from, other);
+    Check(s.last == PathPreview{&from, &other, 512, 0, 0, 2}, "renewal overspend clipped");
+    from.remaining_q8 = 1024;
+    s.queries.slowed_by_zoc = [](auto, auto) { return true; };
+    s.CalculateMovementPoints(&from, to);
+    Check(s.last == PathPreview{&from, &to, 1024, 0, 512, 1}, "exact exhaustion keeps exit");
+    s.queries.slowed_by_zoc = {};
+    s.flags = 0x800;
+    s.CalculateMovementPoints(&from, other);
+    Check(s.last.remaining_q8 == 256, "suppress ordinary ZOC query");
+    from.cache.revealed = false;
+    from.remaining_q8 = 0;
+    from.turn = Limits::max();
+    s.queries.renewal_zoc = [](auto, auto) { return false; };
+    s.naval_base = -2;
+    from.exit_q8 = -1;
+    s.CalculateMovementPoints(&from, to);
+    Check(s.last == PathPreview{&from, &to, 256, 0, 0, Limits::min()},
+          "wrapped turn and nonpositive fallback");
+}
+
+void CheckPathValid() {
+    auto s = PlainSearch();
+    PathNode root{0, 3}, child{43, 3};
+    Check(s.PathValid(nullptr, root) && root.cache.initialized && s.last.turn == 1, "start valid");
+    s.PathAdd(nullptr, root, 0);
+    PathNode duplicate{0, 3};
+    Check(!s.PathValid(&root, duplicate) && s.last.child == &duplicate, "reject after preview");
+    s.queries.friendly_count = [](auto) { return 1u; };
+    Check(!s.PathValid(&root, child) && s.abort && s.last.remaining_q8 == 256
+        && !child.turn, "destination full aborts without adding");
+    s.abort = false;
+    child.cache.friendly = 0;
+    child.cache.feature_blocks = true;
+    Check(!s.PathValid(&root, child), "feature rejects");
+    child.cache.feature_blocks = false;
+    root.cache.friendly = 1;
+    Check(s.PathValid(&root, child), "same turn skips parent occupancy");
+    child.cache.enemy_unit = child.cache.enemy_obstructs = true;
+    s.can_attack = true;
+    s.flags = 0x10;
+    Check(!s.PathValid(&root, child) && !s.abort, "enemy forces intermediate stop");
+    root.cache.friendly = 0;
+    root.cache.full = true;
+    Check(!s.PathValid(&root, child), "wrapped adjacent obstructed attack from full node");
+    root.cache.full = false;
+    Check(s.PathValid(&root, child), "destination attack");
+    s.destination = {41, 3};
+    Check(!s.PathValid(&root, child), "cannot attack through target");
+    s.destination.y = -9999;
+    Check(s.PathValid(&root, child), "unset coordinate permits attack");
+    child.cache.enemy_unit = child.cache.enemy_obstructs = false;
+    s.destination = child.location();
+    PathNode middle{1, 3, &root, 0, 1};
+    middle.cache.visible = middle.cache.revealed = true;
+    middle.cache.friendly = 1;
+    child.parent = &root;
+    Check(!s.PathValid(&middle, child) && !s.abort, "proposed parent takes priority");
+    middle.cache.friendly = 0;
+    root.turn = 0;
+    root.cache.foreign_city = true;
+    Check(!s.PathValid(&middle, child), "earlier turn foreign city");
+    s.flags = 4;
+    Check(s.PathValid(&middle, child), "option bypasses foreign city");
+    s.flags = 0;
+    root.cache.foreign_city = false;
+    child.cache.mountain = true;
+    s.human = false;
+    Check(!s.PathValid(&middle, child), "automated mountain stop");
+    s.human = true;
+    Check(s.PathValid(&middle, child), "manual valid mountain stop");
+    child.cache.mountain = false;
+    child.cache.water = true;
+    child.cache.valid_location = false;
+    s.queries.can_embark = [](auto, auto) { return true; };
+    Check(s.PathValid(&middle, child), "shore overrides placement");
+    s.flags = 0x80;
+    Check(!s.PathValid(&middle, child), "water stop flag");
+    s.flags = 0x2000;
+    child.cache.water = false;
+    middle.cache.water = true;
+    s.queries.can_disembark = [](auto, auto, bool option) { return option; };
+    Check(s.PathValid(&middle, child), "disembark passes option");
+    s.includes_land = false;
+    s.includes_naval = true;
+    Check(!s.PathValid(&middle, child), "naval placement");
+    child.cache.valid_location = true;
+    child.cache.friendly = 1;
+    child.cache.enemy_district = true;
+    s.can_attack = true;
+    s.flags = 0x1000;
+    Check(s.PathValid(&middle, child), "later turn permits occupied stop and district attack");
+    s.flags = 0x1010;
+    s.destination = {43, 4};
+    Check(!s.PathValid(&middle, child), "explicit attack target takes priority");
+    s.domain = 1;
+    Check(s.PathValid(&middle, child), "air skips enemy check");
+    s.domain = 2;
+    s.destination = child.location();
+    s.flags = 0x10;
+    child.cache.enemy_city = true;
+    Check(s.PathValid(&middle, child), "attacking enemy city bypasses friendly count");
+    child.cache.impassable = true;
+    child.cache.valid_stop = false;
+    s.flags |= 4;
+    Check(!s.PathValid(&middle, child), "invalid stop applies even with bypass flag");
+}
+
+void CheckPathTerritory() {
+    auto s = PlainSearch();
+    PathNode parent{1, 3, nullptr, 512, 1}, child{43, 3};
+    parent.cache.revealed = true;
+    s.queries.plot_owner = [](auto p) { Check(p.x == 1, "owner of parent"); return 3; };
+    s.queries.at_war = [](int a, int b) { return a == 3 && b == 5; };
+    s.flags = 2;
+    Check(!s.PathValid(&parent, child), "war restriction");
+    s.flags = 1;
+    s.queries.enforces_borders = [](int) { return true; };
+    Check(s.PathValid(&parent, child), "war allows border crossing");
+    s.queries.at_war = [](int, int) { return false; };
+    s.queries.open_borders_from = [](int a, int b) { return a == 5 && b == 3; };
+    Check(s.PathValid(&parent, child), "open borders direction");
+    s.queries.open_borders_from = [](int, int) { return false; };
+    Check(!s.PathValid(&parent, child), "closed border rejects");
+    s.queries.enforces_borders = [](int) { return false; };
+    Check(s.PathValid(&parent, child), "unenforced border");
+    parent.cache.revealed = false;
+    Check(!s.PathValid(&parent, child), "unknown parent fails border check");
+    s.flags = 0;
+    s.tribe = 0;
+    s.queries.clans_active = [] { return true; };
+    s.queries.bribe_turns = [](int t, int p) { return t == 0 && p == 3 ? 1 : 0; };
+    Check(!s.PathValid(&parent, child), "active tribe bribe");
+    s.tribe = -1;
+    s.automated = true;
+    s.queries.influence = [](auto) { return 1; };
+    Check(!s.PathValid(&parent, child), "automation checks influence without explicit flag");
+    s.automated = false;
+    s.flags = 0x8008;
+    child.cache.water = true;
+    s.includes_land = false;
+    int calls = 0;
+    s.queries.influence = [&](auto p) { Check(p.x == 43, "child influence"); return ++calls - 1; };
+    Check(!s.PathValid(&parent, child) && calls == 2, "two independent influence checks");
+    parent.turn = 2;
+    Check(s.PathValid(&parent, child) && calls == 2, "late turns skip influence");
+}
+
 void CheckValues() {
     Values v;
     Check(v == Values{0, 0x7fffff00, 0, 0}, "initial cost");
@@ -521,6 +784,11 @@ int main(int argc, char** argv) {
             }
             return 0;
         }
+        CheckPathDestination();
+        CheckPathCache();
+        CheckPathPreview();
+        CheckPathValid();
+        CheckPathTerritory();
         CheckValues();
         CheckPlotCosts();
         CheckRoutesAndRivers();

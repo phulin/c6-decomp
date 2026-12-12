@@ -246,6 +246,245 @@ int32_t Step::MovementCost(Values& values, int32_t exit_moves_q8, ZoneOfControl 
     return values.GetFinalCost();
 }
 
+// Linux XP2 RVA 0x29455b0
+uint32_t MoveOptionsToPlacementValidateOptions(uint32_t flags) {
+    return ((flags & 4u) << 1) | ((flags >> 4) & 3u) | ((flags >> 6) & 0x80u);
+}
+
+// Linux XP2 RVA 0x2946400
+bool PathSearch::PathDest(PlotCoord location) const {
+    return location == destination;
+}
+
+// Linux XP2 RVA 0x2946440
+bool PathSearch::PathDestValid(PlotCoord location, bool has_formation) const {
+    if (!has_formation || ((flags & 0x4000) && !queries.visible(location))) {
+        return true;
+    }
+    return queries.placement(location, MoveOptionsToPlacementValidateOptions(flags)) == 1;
+}
+
+// Linux XP2 RVA 0x2948fc0
+int32_t PathSearch::PathHeuristic(PlotCoord from, PlotCoord to, int32_t edge_q8) const {
+    const auto distance = Map::GetPlotDistance(from, to, grid.width, grid.height,
+                                               grid.wrap_x, grid.wrap_y);
+    const auto factor = edge_q8 < 0 ? 1000 : std::min(edge_q8 / 256, 1000);
+    return static_cast<int32_t>(static_cast<uint32_t>(distance) * static_cast<uint32_t>(factor));
+}
+
+// Linux XP2 RVA 0x2949230
+void PathSearch::PathNodeInitializeCache(const PathNode* parent, PathNode& child) const {
+    auto& c = child.cache;
+    if (c.initialized) {
+        return;
+    }
+    const auto to = child.location();
+    c.initialized = true;
+    c.visible = queries.visible(to);
+    c.friendly = static_cast<std::uint16_t>(queries.friendly_count(to) - (to == origin));
+    c.mountain = queries.mountain(to);
+    c.impassable = queries.impassable(to) && !c.mountain;
+    c.water = queries.water(to);
+    c.valid_location = queries.placement(to, 1) == 1;
+    c.valid_stop = c.valid_location;
+    c.revealed = queries.revealed(to);
+    c.full = c.friendly >= unit_limit;
+    c.foreign_city = c.enemy_city = c.foreign_district = c.enemy_district = false;
+    c.feature_blocks = false;
+    if (c.visible) {
+        const auto units = queries.occupants(to);
+        if (units.city_owner != -1 && units.city_owner != owner) {
+            c.enemy_city = queries.at_war(owner, units.city_owner);
+            c.foreign_city = !c.enemy_city;
+        }
+        const auto district = units.defensible_district_owner;
+        if (district && *district != owner) {
+            c.enemy_district = queries.at_war(owner, *district);
+            c.foreign_district = !c.enemy_district;
+        }
+        c.enemy_unit = units.enemy_unit;
+        c.enemy_obstructs = units.enemy_obstructs;
+        if (const auto feature = queries.feature(to)) {
+            if (const auto rule = feature->first_movement) {
+                c.feature_blocks = !rule->passthrough && !(rule->destination && PathDest(to));
+            } else {
+                // Danger is skipped when either axis matches.
+                c.feature_blocks = feature->danger > 0 && to.x != destination.x
+                    && to.y != destination.y && (!human || automated);
+            }
+        }
+    } else {
+        c.enemy_unit = c.enemy_obstructs = false;
+    }
+    c.remembered_water = (c.revealed || (parent && parent->cache.revealed))
+        ? c.water : parent && parent->cache.remembered_water;
+}
+
+// Linux XP2 RVA 0x2945790
+void PathSearch::CalculateMovementPoints(const PathNode* parent, const PathNode& child) {
+    if (last.parent == parent && last.child == &child) {
+        return;
+    }
+    if (!parent) {
+        last = {nullptr, &child, 0, starting_q8, 0, 1};
+        return;
+    }
+    const auto from = parent->location();
+    const auto to = child.location();
+    const bool revealed = parent->cache.revealed || child.cache.revealed;
+    const bool water = revealed ? queries.water(to) : parent->cache.remembered_water;
+    auto turn = parent->turn;
+    auto available = parent->remaining_q8;
+    auto selector = ZoneOfControl::query;
+    bool slowed = false;
+    if (available <= 0) {
+        turn = add(turn, 1);
+        slowed = queries.renewal_zoc(from, to);
+        selector = slowed ? ZoneOfControl::slowed : ZoneOfControl::clear;
+        const bool renew_naval = slowed ? queries.water(from) : water;
+        available = q8(renew_naval ? naval_base : land_base);
+    }
+    int32_t cost = parent->exit_q8;
+    int32_t exit = 0;
+    if (revealed) {
+        auto step = queries.edge(from, to);
+        step.moves = {water ? naval_base : land_base, q8(maximum), available};
+        if (selector == ZoneOfControl::query && !(flags & 0x800)) {
+            slowed = queries.slowed_by_zoc(from, to);
+        }
+        Values values;
+        cost = add(cost, step.MovementCost(values, 0, selector, slowed, flags));
+        exit = values.GetToPlotExitCost();
+    } else if (cost == 0) {
+        cost = q8(1);
+    }
+    auto remaining = subtract(available, cost);
+    if (remaining < 0) {
+        remaining = exit = 0;
+        if (parent->turn == turn && !(from == origin && (flags & 0x100))) {
+            turn = add(turn, 1);
+        } else if (available > 0) {
+            cost = available;
+        } else if (cost <= 0) {
+            cost = q8(1);
+        }
+    }
+    last = {parent, &child, cost, remaining, exit, turn};
+}
+
+// Linux XP2 RVA 0x2945c40
+bool PathSearch::PathAdd(const PathNode* parent, PathNode& child, int32_t event) {
+    if (event != 5) {
+        CalculateMovementPoints(parent, child);
+        child.remaining_q8 = last.remaining_q8;
+        child.turn = last.turn;
+        child.exit_q8 = last.exit_q8;
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2946a80
+bool PathSearch::PathValid(const PathNode* parent, PathNode& child) {
+    PathNodeInitializeCache(parent, child);
+    CalculateMovementPoints(parent, child);
+    if (!parent) {
+        return true;
+    }
+    const auto to = child.location();
+    const auto& c = child.cache;
+    if (to == origin || c.feature_blocks) {
+        return false;
+    }
+    const auto from = parent->location();
+    const auto territory = queries.plot_owner(from);
+    const bool manual = human && !automated;
+    const bool unrestricted = (flags & 4) != 0;
+
+    // Start with the proposed edge. The child may still link to a different parent.
+    int32_t next_turn = -1;
+    bool obstruction = false;
+    const PathNode* node = &child;
+    auto turn = last.turn;
+    bool first = true;
+    while (node) {
+        const bool destination_node = PathDest(node->location());
+        const auto& stop = node->cache;
+        if ((next_turn != -1 || destination_node) && (turn != next_turn || obstruction)) {
+            if (stop.visible) {
+                if (!(stop.enemy_city && can_attack) && stop.friendly >= unit_limit
+                    && !unrestricted && (!(flags & 0x1000) || turn < 2)) {
+                    if (destination_node) {
+                        abort = true;
+                    }
+                    return false;
+                }
+                if ((stop.mountain || stop.impassable)
+                    && (!stop.valid_stop || (!unrestricted && !manual))) {
+                    return false;
+                }
+                if ((flags & 0x80) && stop.water) {
+                    return false;
+                }
+            }
+            if (!unrestricted && stop.foreign_city) {
+                return false;
+            }
+        }
+        obstruction = stop.enemy_city || (stop.enemy_unit && stop.enemy_obstructs);
+        next_turn = turn;
+        node = first ? parent : node->parent;
+        first = false;
+        if (node) {
+            turn = node->turn;
+        }
+    }
+
+    const auto& p = parent->cache;
+    if (c.revealed && (includes_land || includes_naval)) {
+        if (includes_land && c.water != p.water) {
+            const bool allowed = c.water ? queries.can_embark(from, to)
+                : queries.can_disembark(from, to, (flags & 0x2000) != 0);
+            if (!allowed) {
+                return false;
+            }
+        } else if (!c.valid_location) {
+            return false;
+        }
+    }
+    if (domain != 1) {
+        const bool attack = can_attack && ((flags & 0x10)
+            ? destination.x == -9999 || destination.y == -9999 || PathDest(to)
+            : (flags & 0x1000) && last.turn > 1);
+        if (!attack && (c.enemy_city || c.enemy_district || c.enemy_unit)) {
+            return false;
+        }
+        if (can_attack && !unrestricted && c.enemy_unit && grid.IsAdjacentPlotCoord(origin, to)
+            && c.enemy_obstructs && p.full) {
+            return false;
+        }
+    }
+    if (territory != -1) {
+        if ((flags & 2) && queries.at_war(territory, owner)) {
+            return false;
+        }
+        if (tribe >= 0 && queries.clans_active() && queries.bribe_turns(tribe, territory) > 0) {
+            return false;
+        }
+    }
+    if (((flags & 8) || automated) && parent->turn <= 1 && queries.influence(to) > 0) {
+        return false;
+    }
+    if ((flags & 0x8000) && parent->turn <= 1 && c.water && queries.influence(to) > 0) {
+        return false;
+    }
+    if (!(flags & 1) || from == origin) {
+        return true;
+    }
+    return p.revealed && (territory == owner || territory == -1
+        || !queries.enforces_borders(territory) || queries.at_war(territory, owner)
+        || queries.open_borders_from(owner, territory));
+}
+
 bool Unit::GetIgnoreTerrain(int32_t index) const {
     // XP2 bounds this read using the separate invalid-terrain vector.
     return index >= 0 && static_cast<std::size_t>(index) < invalid_terrain.size()

@@ -3,6 +3,7 @@
 #include "c6/geometry.hpp"
 
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <optional>
 #include <vector>
@@ -111,6 +112,109 @@ struct Step {
 
 private:
     void CrossShore(Values&) const;
+};
+
+// One pathfinder search owns the nodes. Parent links and the last edge's
+// identities must stay valid for the duration of the search.
+struct PathNode {
+    std::int16_t x, y;
+    const PathNode* parent = nullptr;
+    std::int32_t remaining_q8 = 0;
+    std::int32_t turn = 0;
+    std::int32_t exit_q8 = 0;
+
+    struct Cache {
+        bool initialized = false;
+        bool visible = false;
+        bool mountain = false;
+        bool impassable = false;  // excludes mountains
+        bool water = false;
+        bool remembered_water = false;
+        bool valid_location = false;
+        bool valid_stop = false;
+        bool revealed = false;
+        bool foreign_city = false;
+        bool enemy_city = false;
+        bool foreign_district = false;
+        bool enemy_district = false;
+        bool enemy_unit = false;
+        bool enemy_obstructs = false;
+        bool full = false;
+        bool feature_blocks = false;
+        std::uint16_t friendly = 0;
+    } cache{};
+
+    [[nodiscard]] PlotCoord location() const { return {x, y}; }
+};
+
+struct PathPreview {
+    const PathNode* parent = nullptr;
+    const PathNode* child = nullptr;
+    std::int32_t cost_q8 = 0;
+    std::int32_t remaining_q8 = 0;
+    std::int32_t exit_q8 = 0;
+    std::int32_t turn = 0;
+
+    bool operator==(const PathPreview&) const = default;
+};
+
+struct PathFeature {
+    struct Movement {
+        bool passthrough;
+        bool destination;
+    };
+    std::optional<Movement> first_movement;
+    std::int32_t danger;
+};
+
+struct PathOccupants {
+    std::int32_t city_owner;  // -1 if absent
+    std::optional<std::int32_t> defensible_district_owner;
+    bool enemy_unit;
+    bool enemy_obstructs;  // second output of HasVisibleEnemyUnit
+};
+
+// Bound to the formation, layer, map and final ZOC exception plot for one
+// search. Supply every reached query. The edge's budget is set by the preview.
+struct PathQueries {
+    std::function<bool(PlotCoord)> visible, revealed, mountain, impassable, water;
+    std::function<std::uint32_t(PlotCoord)> friendly_count;
+    std::function<std::int32_t(PlotCoord, std::uint32_t)> placement;
+    std::function<PathOccupants(PlotCoord)> occupants;
+    std::function<std::optional<PathFeature>(PlotCoord)> feature;
+    std::function<Step(PlotCoord, PlotCoord)> edge;
+    std::function<bool(PlotCoord, PlotCoord)> slowed_by_zoc, renewal_zoc;
+    std::function<bool(PlotCoord, PlotCoord)> can_embark;
+    std::function<bool(PlotCoord, PlotCoord, bool)> can_disembark;
+    std::function<std::int32_t(PlotCoord)> plot_owner, influence;
+    std::function<bool(std::int32_t, std::int32_t)> at_war, open_borders_from;
+    std::function<bool(std::int32_t)> enforces_borders;
+    std::function<bool()> clans_active;
+    std::function<std::int32_t(std::int32_t, std::int32_t)> bribe_turns;
+};
+
+[[nodiscard]] std::uint32_t MoveOptionsToPlacementValidateOptions(std::uint32_t flags);
+
+struct PathSearch {
+    Grid grid;
+    PlotCoord origin, destination;
+    std::uint32_t flags;
+    std::int32_t owner, domain, tribe;
+    bool human, automated, can_attack, includes_land, includes_naval;
+    std::uint32_t unit_limit;
+    std::int32_t starting_q8, land_base, naval_base, maximum;
+    PathQueries queries;
+    PathPreview last{};
+    bool abort = false;
+
+    [[nodiscard]] bool PathDest(PlotCoord) const;
+    [[nodiscard]] bool PathDestValid(PlotCoord, bool has_formation) const;
+    [[nodiscard]] std::int32_t PathHeuristic(PlotCoord from, PlotCoord to,
+        std::int32_t edge_q8) const;
+    void PathNodeInitializeCache(const PathNode* parent, PathNode& child) const;
+    void CalculateMovementPoints(const PathNode* parent, const PathNode& child);
+    bool PathAdd(const PathNode* parent, PathNode& child, std::int32_t event);
+    [[nodiscard]] bool PathValid(const PathNode* parent, PathNode& child);
 };
 
 enum class Territory { none, friendly, neutral, enemy };

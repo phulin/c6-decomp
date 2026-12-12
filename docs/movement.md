@@ -1,9 +1,9 @@
 # Movement costs and movement points
 
 The standalone C++ API in `c6/movement.hpp` evaluates a directed step and updates
-one owner's movement state. It doesn't issue a Move To command. Legality,
-pathfinding, placement, combat, effects of entering a plot and turn sequencing
-remain outside this component. The caller must keep query inputs current.
+one owner's movement state. It also previews and validates a proposed path
+edge. Full path search, Move To execution, placement rules, combat, plot entry
+effects and turn sequencing remain outside this component.
 
 ## Evidence
 
@@ -67,6 +67,48 @@ refresh assumes all members resolve. Operations requiring it reject incomplete
 lists before refresh. Pure member reductions and SetHasMoved skip missing
 members. ID recycling, archive dirty tracking, gameplay subscribers and storage
 in the game driver's snapshots are still open.
+
+## Path validation and movement preview
+
+The starting points were `c6-re/docs/linux-formation-path-callbacks.md` and
+`c6-re/docs/linux-pathfinder-search.md`. I checked the XP2 instruction branches
+against the targets in `target/inventory/edges.tsv`. The formation path setup
+at `0x2945f40` installs PathValid at `0x2946169`. See the
+[function records](functions/path_valid.tsv) for corresponding direct tests.
+
+| Linux XP2 function | RVA | Reconstructed behavior |
+|---|---|---|
+| MoveOptionsToPlacementValidateOptions | `0x29455b0` | Map request bits 2, 4, 5 and 13 to bits 3, 0, 1 and 7. |
+| PathDest | `0x2946400` | Compare both coordinates without wrapping. |
+| PathDestValid | `0x2946440` | Accept absent formation or a nonvisible target under flag 0x4000. Otherwise placement must return exactly one. |
+| PathHeuristic | `0x2948fc0` | Multiply wrapped distance by 1000 for negative edge cost, otherwise the smaller of its integer part and 1000. |
+| PathNodeInitializeCache | `0x2949230` | Initialize once. Subtract one friendly at the origin before truncating to 16 bits. Resolve enemies and feature restrictions only when visible. Only the first movement rule counts. With no rule, either matching axis exempts a dangerous feature. |
+| CalculateMovementPoints | `0x2945790` | Memoize the last pair by node identity. Start on turn one. At renewal use actual source water when slowed. Otherwise use destination water if either end is revealed, else remembered source water. A revealed edge adds the parent's exit after movement rules. Hidden travel uses that exit alone or one whole point if zero. |
+| PathAdd | `0x2945c40` | Except for event five, calculate and copy remaining points, turn and exit. Parent linking belongs to search. |
+| PathValid | `0x2946a80` | Initialize the cache and calculate the preview even for the start node and rejected steps. Check destination and turn stops, including stops forced by enemy obstruction. A full friendly destination can set abort. Continue through shore, attack, territory, bribe, influence and border checks in that order. |
+
+An overspent edge clears both remaining points and exit. If still on the
+parent turn, advance a turn and retain cost, except when leaving the formation
+origin under request flag 0x100. In that exception or after renewal, clip to
+positive available points, falling back to one point if both amounts are
+nonpositive. This request bit is independent of the node's reveal bit.
+
+Use a fresh PathSearch for each initialized formation search. Supply canonical
+on-map node coordinates, stable node addresses and an acyclic chain of populated
+ancestors. The proposed parent can differ from the child's existing link.
+PathQueries supplies stable world facts for the selected formation and layer.
+Placement uses the given options, null optional arguments and an unlimited
+bound. Shore queries assume the native true argument. The renewal and ordinary
+ZOC queries correspond to `0x2949060` and `0x2949740` with the formation's
+final destination exception. The occupant callback groups read-only city,
+district and visible enemy facts. The feature callback returns the first
+movement rule if present. Missing reached callbacks throw.
+
+Direct tests check the eight functions against static evidence, including
+state after rejection, memo reuse, hidden movement, wrapped attack adjacency
+and independent influence queries. The functions make no direct RNG draws.
+Native path comparison, callback effects, scratch setup, open-list processing
+and execution of a generated path remain unverified.
 
 ## Verification
 
