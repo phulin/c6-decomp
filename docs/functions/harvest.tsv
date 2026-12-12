@@ -1,0 +1,28 @@
+rva	implementation	test	status	limits
+0x21f1320	c6::harvest::NameToFormationClassType	tests/harvest.cpp eligibility	implemented	-
+0x2a597f0	c6::harvest::World::FindClosest	tests/harvest.cpp closest_and_scaling	implemented	Requires occupied city slots with valid locations.
+0x2a5cc90	c6::harvest::World::Find	tests/harvest.cpp closest_and_scaling	implemented	Occupied founding-world slots by owner.
+0x2b32350	c6::harvest::Player::IsChopBanned	tests/harvest.cpp eligibility	implemented	Supplied behavior rows.
+0x2b323a0	c6::harvest::Player::GetChopExtraYield	tests/harvest.cpp eligibility	implemented	Supplied behavior rows.
+0x2bcbb00	c6::harvest::World::CanPlayerHarvestResource	tests/harvest.cpp eligibility	implemented	Numeric preview and resolved definitions. No localization.
+0x2bcbe60	c6::harvest::World::CanUnitHarvestResource	tests/harvest.cpp eligibility	implemented	-
+0x2bcd360	c6::harvest::Player::IsPreventHarvestResource	tests/harvest.cpp eligibility	implemented	-
+0x2be3780	c6::harvest::World::CalculateHarvestYield	tests/harvest.cpp closest_and_scaling	implemented	Supplied city bonuses and initialized tech and civic trees.
+0x2c12c70	c6::harvest::GetFormationClass	tests/harvest.cpp eligibility	implemented	-
+0x2d0bf00	c6::harvest::World::SetResourceType	tests/harvest.cpp map_changes	implemented	Initialized area and map totals. External signal subscribers.
+0x2d0c230	c6::harvest::World::UpdateRevealedAt	tests/harvest.cpp map_changes	implemented	Updates visibility manager. Host synchronizes independent plot-yield snapshots.
+0x2d0c470	c6::harvest::World::SetResourceCount	tests/harvest.cpp map_changes	implemented	-
+0x2d15250	c6::harvest::World::OnTerrainOrFeatureChanged	tests/harvest.cpp map_changes	partial	Cleanup when becoming impassable is a callback.
+0x2d15b60	c6::harvest::World::ClearFeature	tests/harvest.cpp map_changes	partial	Only the feature clearance branch.
+0x2d15f60	c6::harvest::World::RemoveFeature	tests/harvest.cpp map_changes	implemented	Supplied layouts and appeal callback.
+0x2d180d0	c6::harvest::World::CanPlayerRemoveFeature	tests/harvest.cpp eligibility	implemented	Numeric preview and resolved definitions. No localization.
+0x2d188e0	c6::harvest::World::CanUnitRemoveFeature	tests/harvest.cpp eligibility	implemented	-
+0x2d9f0d0	c6::harvest::HarvestResource::HarvestResource	tests/harvest.cpp eligibility	implemented	-
+0x2d9f100	c6::harvest::HarvestResource::CanStart	tests/harvest.cpp eligibility	implemented	Operation manager supplies no preview map.
+0x2d9f190	c6::harvest::HarvestResource::Start	tests/harvest.cpp harvest_start	implemented	Live player and city state. External queue rules and population effects. No presentation.
+0x2d9fb60	c6::harvest::HarvestResource::GetOperationHash	tests/harvest.cpp eligibility	implemented	-
+0x2da8ba0	c6::harvest::RemoveFeature::CanStart	tests/harvest.cpp eligibility	implemented	Operation manager supplies no preview map.
+0x2da9050	c6::harvest::RemoveFeature::ObtainYield	tests/harvest.cpp obtain_yield	implemented	External queue rules and population effects. No presentation.
+0x2dc7380	c6::harvest::RemoveFeature::RemoveFeature	tests/harvest.cpp eligibility	implemented	Active XP2 registration.
+0x2dc73b0	c6::harvest::RemoveFeature::Start	tests/harvest.cpp remove_start	implemented	Archived chop checks selected fields in capture. External signal subscribers.
+0x2dc78b0	c6::harvest::RemoveFeature::GetOperationHash	tests/harvest.cpp eligibility	implemented	-

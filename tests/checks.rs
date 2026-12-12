@@ -69,6 +69,7 @@ cpp_checks!(starting_grants);
 cpp_checks!(found_city);
 cpp_checks!(builder);
 cpp_checks!(wonders);
+cpp_checks!(harvest);
 cpp_checks!(unit_lifetime);
 cpp_checks!(purchase);
 cpp_checks!(climate);

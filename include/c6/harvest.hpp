@@ -1,0 +1,126 @@
+#pragma once
+
+#include "c6/builder.hpp"
+#include "c6/visibility.hpp"
+
+namespace c6::harvest {
+
+using builder::Hash;
+using builder::Id;
+using builder::Plot;
+using builder::StartingUnit;
+using found_city::Record;
+
+struct ResourceYield {
+    Hash yield;
+    Id amount, tech = -1;
+};
+
+struct Feature {
+    Id tech = -1;
+    std::vector<plot_yield::Change> yields{};
+};
+
+struct ChopBehavior {
+    Id feature;
+    bool banned;
+    Id yield = -1, amount = 0;
+};
+
+struct Player {
+    Id prevent_harvest = 0, faith_percent = 0;
+    std::vector<ChopBehavior> behavior{};
+    std::map<Hash, Id> city_bonus{};
+    [[nodiscard]] bool IsPreventHarvestResource() const;
+    [[nodiscard]] bool IsChopBanned(Id feature) const;
+    [[nodiscard]] Id GetChopExtraYield(Id feature, Id yield) const;
+};
+
+struct FeaturePlot {
+    bool added = false;
+    std::uint16_t layout = 0;
+    std::optional<Id> direction{};
+};
+
+struct Preview {
+    Id feature = -1, missing_tech = -1;
+    bool banned = false, added = false;
+    std::vector<plot_yield::Change> yields{};
+};
+
+struct World {
+    builder::World& build;
+    visibility::Manager& visibility;
+    std::map<Id, Player> players{};
+    std::map<Id, std::vector<ResourceYield>> resources{};
+    std::map<Id, Feature> features{};
+    Id escalation = 1000, improved_degradation = 50, pillaged_degradation = 30;
+    // Counts are by deposit, independent of the quantity on the tile.
+    std::vector<Id> resource_count{}, land_resource_count{};
+    std::map<Id, std::vector<Id>> area_resources{};
+    std::map<Id, FeaturePlot> feature_plots{};
+    std::map<std::uint16_t, std::vector<std::uint16_t>> layouts{};
+    Id natural_wonders = 0;
+    std::map<Id, Id> area_wonders{};
+    std::set<Id> impassable_terrain{}, impassable_features{};
+    std::function<void(const Plot&)> became_impassable{}, update_appeal{};
+    std::function<void(const Plot&, Id)> feature_changed{}, feature_removed{}, resource_removed{};
+    std::function<void(Id, Id)> resource_revealed{};
+    std::function<const PopulationEffects*(Record&)> population_effects{};
+    std::function<const BuildingCompletion*(Record&)> completion{};
+
+    [[nodiscard]] Record* Find(Id player, Hash city) const;
+    [[nodiscard]] Record* FindClosest(Id player, const Plot&, bool prefer_owner, Id owner) const;
+    [[nodiscard]] Id CalculateHarvestYield(Id amount, Id player, const Plot&) const;
+    [[nodiscard]] bool CanPlayerHarvestResource(const Plot*, Id player, bool visible_only,
+                                              bool allow_improved, Preview* = nullptr) const;
+    [[nodiscard]] bool CanUnitHarvestResource(const Plot*, const StartingUnit*, bool visible_only,
+                                            Preview* = nullptr) const;
+    [[nodiscard]] bool CanPlayerRemoveFeature(const Plot*, Id player, bool visible_only,
+                                            Preview* = nullptr) const;
+    [[nodiscard]] bool CanUnitRemoveFeature(const Plot*, const StartingUnit*, bool visible_only,
+                                          Preview* = nullptr) const;
+    bool UpdateRevealedAt(const Plot&, Id player);
+    bool SetResourceCount(const Plot&, Id count);
+    bool SetResourceType(const Plot&, Id resource, Id count);
+    void OnTerrainOrFeatureChanged(const Plot&);
+    void RemoveFeature(const Plot&, Hash depth);
+    bool ClearFeature(const Plot&);
+
+private:
+    friend struct HarvestResource;
+    friend struct RemoveFeature;
+    [[nodiscard]] const Player& State(Id player) const;
+    [[nodiscard]] Id Escalate(Id amount, Id player) const;
+    [[nodiscard]] Id ApplyBonus(Id amount, const Record* city) const;
+    [[nodiscard]] bool Permitted(Id player, const Plot&) const;
+    [[nodiscard]] StartingUnit& Actor(const skip_turn::Manager&) const;
+    [[nodiscard]] const Plot& Location(const StartingUnit&) const;
+    void Award(Id player, Record* city, Id yield, Id amount) const;
+    void BonusFaith(Id player, Id amount) const;
+    void Consume(skip_turn::Manager&, StartingUnit&, bool retain_combat) const;
+};
+
+[[nodiscard]] Id NameToFormationClassType(Hash);
+[[nodiscard]] Id GetFormationClass(const initialization::StartingGrants&, const StartingUnit&);
+
+struct HarvestResource : skip_turn::BaseHandler {
+    World& world;
+    explicit HarvestResource(World&);
+    [[nodiscard]] static Hash GetOperationHash();
+    bool CanStart(const skip_turn::Manager&, const skip_turn::Operation&,
+                  std::optional<PlotCoord>, bool visible_only) const override;
+    void Start(skip_turn::Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
+};
+
+struct RemoveFeature : skip_turn::BaseHandler {
+    World& world;
+    explicit RemoveFeature(World&);
+    [[nodiscard]] static Hash GetOperationHash();
+    bool CanStart(const skip_turn::Manager&, const skip_turn::Operation&,
+                  std::optional<PlotCoord>, bool visible_only) const override;
+    Id ObtainYield(Id player, Id feature, const StartingUnit&) const;
+    void Start(skip_turn::Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
+};
+
+} // namespace c6::harvest
