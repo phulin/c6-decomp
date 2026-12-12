@@ -4,6 +4,7 @@
 #include <iterator>
 #include <limits>
 #include <stdexcept>
+#include <vector>
 
 namespace c6 {
 
@@ -25,6 +26,100 @@ bool PlayerTurn::IsTurnActiveAndUpdated() const noexcept {
 
 bool PlayerTurn::PreviouslyActiveThisTurn() const noexcept {
     return !needs_activation_event && !active;
+}
+
+bool PlayerTurnManager::IsBarbarian() const noexcept {
+    return player.civilization_level == 0xd959ec24u;
+}
+
+void PlayerTurnManager::SetAttacksRemaining(movement::Id id, std::int32_t value) {
+    auto& unit = player.units.at(id);
+    if (unit.attacks_remaining != value) {
+        unit.attacks_remaining = value;
+        effects.ReportAttacksRemaining(id, unit.attacks_remaining);
+    }
+}
+
+void PlayerTurnManager::RestoreAttacksRemaining(movement::Id id) {
+    SetAttacksRemaining(id, player.units.at(id).GetMaxNumAttacks());
+}
+
+void PlayerTurnManager::SetProcessedTurn(movement::Id id, bool processed) {
+    auto& flag = effects.ProcessedTurn(id);
+    if (flag != processed) {
+        flag = processed;
+        if (flag) {
+            effects.ReportProcessedTurn(id);
+        }
+    }
+}
+
+void PlayerTurnManager::DoTurnActivate(bool first) {
+    using enum ActivationStep;
+    if (first) {
+        effects.Run(begin_signal);
+        effects.CalculateScore(false);
+        if (!IsBarbarian()) {
+            for (auto step : {research, tax, deals, culture, religion, great_people_points,
+                              influence, quests, diplomacy, cities, heroes, congress, espionage,
+                              reset_resource_consumption, resources, units, governors, trade,
+                              stats, log_stats}) {
+                effects.Run(step);
+            }
+        }
+        effects.Run(eras);
+        effects.Run(forced_unit_rebase);
+        effects.Run(improvement_captures);
+
+        // XP2 defers transfers by ID. Later city work can change both the
+        // owner and the transfer target of an already visited city.
+        std::vector<std::uint32_t> transfers;
+        for (std::size_t i = 0;; ++i) {
+            const auto order = effects.CityOrder();
+            if (i >= order.size()) {
+                break;
+            }
+            const auto id = order[i];
+            if (const auto* city = effects.FindCity(id)) {
+                effects.ActivateCity(id);
+                if (city->transfer_player != -1) {
+                    transfers.push_back(id);
+                }
+            }
+        }
+        for (const auto id : transfers) {
+            if (const auto* city = effects.FindCity(id); city && city->owner != -1) {
+                effects.TransferCityByCulturalIdentity(id, city->transfer_player);
+            }
+        }
+
+        if (!IsBarbarian()) {
+            effects.Run(resource_maintenance);
+            effects.Run(resource_notifications);
+            effects.Run(trade_capacity_notification);
+        }
+
+        for (std::size_t i = 0;; ++i) {
+            const auto order = effects.UnitOrder();
+            if (i >= order.size()) {
+                break;
+            }
+            const auto id = order[i];
+            player.RestoreUnitMovement(id, effects);
+            RestoreAttacksRemaining(id);
+            effects.TurnStartCheck(id);
+            effects.CheckPromoteNotification(id);
+            SetProcessedTurn(id, false);
+        }
+        // Only the formation pass retains its end. Members already ran above.
+        for (const auto id : effects.FormationOrder()) {
+            player.RestoreMovement(id, effects);
+        }
+        effects.Run(end_signal);
+    }
+    effects.Run(activation_signal);
+    effects.Run(update_influence_map);
+    effects.ActivateAIControl(true);
 }
 
 bool Processor::IsNewTurn() const noexcept {

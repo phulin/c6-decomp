@@ -61,6 +61,42 @@ rosters, inactive senders and signed turn overflow. These are local checks.
 Stock ignores some invalid messages and has no equivalent active-sender guard
 in the inspected message handler.
 
+## Ordered player activation
+
+From `TurnEffects::DoTurnActivate(player, first)`, select that owner's
+`PlayerTurnManager` and call `DoTurnActivate(first)`. It borrows the live
+[unit and formation state](movement.md) and an `ActivationEffects` provider
+bound to the same player. The provider executes each remaining manager,
+signal, report and operation callback synchronously. It also supplies live
+city records, processed flags and the player containers' iteration order.
+City and unit passes refresh the order on each iteration. Preserve the
+visited prefix and the current object's identity during its callbacks.
+Every visited unit and formation must resolve. Formation order and storage
+must remain stable throughout the formation pass.
+
+The ordering comes from the XP2 instructions and ELF relocations at the
+sites below, checked against `c6-re/docs/linux-turn-progression.md` and
+`c6-re/docs/linux-unit-turn-upkeep.md`.
+
+| RVAs | Behavior |
+| --- | --- |
+| `0x2b5ac70`, `0x2ba0b60–0x2ba0bb1` | The caller passes the saved first-activation bit. On first activation dispatch the begin signal, calculate score with false and check barbarian status. `IsBarbarian` at `0x2b31590` compares the civilization level with `0xd959ec24`. |
+| `0x2ba0bc2–0x2ba0d02` | Nonbarbarians run research before tax, then deals, culture, religion and the other ordered player managers through stats and logging. Player cities and units have their own manager calls here. |
+| `0x2ba0d12–0x2ba0d33` | All first activations run eras, forced unit rebase (placement slot +0x78 to `0x2bef9a0`) and improvement captures. |
+| `0x2ba0d90–0x2ba0e80` | Skip missing cities. Collect IDs with a transfer target after city activation at `0x2ba0dd9`. Look each up again in encounter order. Skip missing or ownerless cities, otherwise pass the current transfer target to `0x2ba10b0`, even if it became −1. |
+| `0x2ba0e92–0x2ba0ec1` | Recheck barbarian status before resource maintenance, resource notifications and the trade capacity notification. |
+| `0x2ba0f4b–0x2ba0f8b`, `0x2ba100b` | For each unit the stock virtual calls restore movement (`0x26af6c0`), restore attacks (`0x26af860`) and check operations (`0x2da1960`). Check promotion notification and clear processed. Then restore each formation once via `0x293d190`. |
+| `0x2c27eb0`, `0x2c27f70` | Attack restoration uses the live maximum. A changed count reports `0x35597c21` after assignment. A processed flag change reports `0xd70ba51f` only when setting true. |
+| `0x2ba103e–0x2ba1077` | End the first activation with a signal. Every activation dispatches the continuation signal, updates the influence map and calls AI Control with true. |
+
+The enclosing processor report `0x8953f126` at `0x2b5ac93` remains external.
+The manager makes no direct RNG draw. Nested gameplay, subscriber effects,
+policy choices and their draws depend on the provider. These tests use a
+synthetic provider, including a draw during research, and check callback
+order, mutations during iteration, both barbarian checks, unit and formation
+state and reactivation. The archived handoff fixture below still supplies
+its own activation hook and gives no native comparison of this upkeep.
+
 ## Verification
 
 `tests/turn.cpp` checks the handoffs, activation predicates, counter wrap,

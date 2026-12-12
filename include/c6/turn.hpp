@@ -1,7 +1,10 @@
 #pragma once
 
+#include "c6/movement.hpp"
+
 #include <array>
 #include <cstdint>
+#include <span>
 
 namespace c6 {
 
@@ -29,6 +32,56 @@ struct PlayerTurn {
     [[nodiscard]] bool IsTurnActiveAndUpdated() const noexcept;
     [[nodiscard]] bool PreviouslyActiveThisTurn() const noexcept;
     bool operator==(const PlayerTurn&) const = default;
+};
+
+// Player-scoped dependencies of TurnManager::DoTurnActivate. Each step is a
+// synchronous call. In particular, cities and units here are player managers,
+// separate from the subsequent visits to individual objects.
+enum class ActivationStep {
+    begin_signal, research, tax, deals, culture, religion, great_people_points,
+    influence, quests, diplomacy, cities, heroes, congress, espionage,
+    reset_resource_consumption, resources, units, governors, trade, stats, log_stats,
+    eras, forced_unit_rebase, improvement_captures, resource_maintenance,
+    resource_notifications, trade_capacity_notification, end_signal,
+    activation_signal, update_influence_map
+};
+
+struct ActivationCity {
+    std::int32_t owner;
+    std::int32_t transfer_player;
+};
+
+struct ActivationEffects : movement::Reporter {
+    using Id = std::uint32_t;
+
+    virtual void Run(ActivationStep) = 0;
+    virtual void CalculateScore(bool) = 0;
+    virtual void ActivateAIControl(bool) = 0;
+
+    // Supply live container order. Retain the current object during its visit
+    // and the visited prefix of each order. Formation order must stay stable.
+    virtual std::span<const Id> CityOrder() const = 0;
+    virtual ActivationCity* FindCity(Id) = 0;
+    virtual void ActivateCity(Id) = 0;
+    virtual void TransferCityByCulturalIdentity(Id, std::int32_t target) = 0;
+    virtual std::span<const Id> UnitOrder() const = 0;
+    virtual void TurnStartCheck(Id) = 0;
+    virtual void CheckPromoteNotification(Id) = 0;
+    virtual bool& ProcessedTurn(Id) = 0;
+    virtual void ReportAttacksRemaining(Id, std::int32_t value) = 0;
+    virtual void ReportProcessedTurn(Id) = 0;
+    virtual std::span<const Id> FormationOrder() const = 0;
+};
+
+struct PlayerTurnManager {
+    movement::Player& player;
+    ActivationEffects& effects;
+
+    [[nodiscard]] bool IsBarbarian() const noexcept;
+    void SetAttacksRemaining(movement::Id unit, std::int32_t value);
+    void RestoreAttacksRemaining(movement::Id unit);
+    void SetProcessedTurn(movement::Id unit, bool processed);
+    void DoTurnActivate(bool first);
 };
 
 // Required dependencies for the sequential hotseat path. The caller owns the

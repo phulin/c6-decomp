@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <iostream>
 #include <limits>
+#include <map>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -31,6 +32,7 @@ constexpr PlayerTurn npc{.valid = true, .alive = true};
 // update and leave it pending until the caller processes the message.
 struct Fixture final : c6::TurnEffects {
     Processor state;
+    c6::PlayerTurnManager* activation = nullptr;
     c6::Game game;
     std::vector<std::string> trace;
     Id pending = -1;
@@ -93,6 +95,10 @@ struct Fixture final : c6::TurnEffects {
                   !state.players[id].first_activation &&
                   state.players[id].IsTurnActiveAndUpdated(),
               "activation event must be consumed before the player callback");
+        if (activation) {
+            check(id == 0, "test activation manager bound to another player");
+            activation->DoTurnActivate(first);
+        }
         ai_processing = !state.players[id].human;
         trace.push_back("activate " + std::to_string(id));
     }
@@ -171,6 +177,195 @@ struct Fixture final : c6::TurnEffects {
         complete(id);
     }
 };
+
+struct Activation final : c6::ActivationEffects {
+    using Step = c6::ActivationStep;
+    c6::movement::Player player;
+    c6::PlayerTurnManager manager{player, *this};
+    std::vector<Step> steps;
+    std::vector<std::string> visits;
+    std::vector<Id> city_order, unit_order, formation_order;
+    std::map<Id, c6::ActivationCity> cities;
+    std::map<Id, bool> processed;
+    c6::Random random;
+    bool change_level = false;
+    unsigned scores = 0;
+    unsigned ai_activations = 0;
+
+    void Run(Step step) override {
+        steps.push_back(step);
+        if (step == Step::research) {
+            check(scores == 1, "research preceded score");
+            random.Get(7);
+        }
+        if (step == Step::resource_maintenance) {
+            visits.emplace_back("maintenance");
+        }
+        if (step == Step::end_signal) {
+            visits.emplace_back("end");
+        }
+    }
+    void CalculateScore(bool flag) override {
+        check(!flag && !steps.empty() && steps.back() == Step::begin_signal, "score argument or order");
+        ++scores;
+    }
+    void ActivateAIControl(bool flag) override {
+        check(flag && !steps.empty() && steps.back() == Step::update_influence_map,
+              "AI activation flag or order");
+        ++ai_activations;
+    }
+    std::span<const Id> CityOrder() const override { return city_order; }
+    c6::ActivationCity* FindCity(Id id) override {
+        return cities.contains(id) ? &cities.at(id) : nullptr;
+    }
+    void ActivateCity(Id id) override {
+        check(!steps.empty() && steps.back() == Step::improvement_captures,
+              "city pass out of order");
+        visits.push_back("city " + std::to_string(id));
+        if (id == 9) {
+            cities.at(9).transfer_player = 4;
+            city_order.push_back(2);
+        } else if (id == 2) {
+            cities.at(9).transfer_player = 5;
+            cities.at(3).transfer_player = -1;
+            cities.erase(7);
+            cities.at(8).owner = -1;
+        }
+        if (change_level) {
+            player.civilization_level = 0x04e6b0a0;
+        }
+    }
+    void TransferCityByCulturalIdentity(Id city, std::int32_t target) override {
+        visits.push_back("transfer " + std::to_string(city) + " to " + std::to_string(target));
+    }
+    std::span<const Id> UnitOrder() const override { return unit_order; }
+    void Send(c6::movement::Event event) override {
+        using enum c6::movement::EventType;
+        if (event.type == unit_restored) {
+            visits.push_back("moves " + std::to_string(event.id));
+            player.units.at(event.id).bonus_attacks = 2;
+        } else if (event.type == formation_zoc) {
+            visits.push_back("formation " + std::to_string(event.id));
+        }
+    }
+    void ReportAttacksRemaining(Id id, std::int32_t value) override {
+        check(player.units.at(id).attacks_remaining == value, "report before attack write");
+        visits.push_back("attacks " + std::to_string(id) + " " + std::to_string(value));
+    }
+    void TurnStartCheck(Id id) override {
+        visits.push_back("start " + std::to_string(id));
+        if (id == 8) {
+            unit_order.push_back(1);
+        }
+    }
+    void CheckPromoteNotification(Id id) override {
+        check(processed.at(id), "processed flag cleared before promotion");
+        visits.push_back("promote " + std::to_string(id));
+    }
+    bool& ProcessedTurn(Id id) override { return processed.at(id); }
+    void ReportProcessedTurn(Id id) override {
+        check(processed.at(id), "unexpected processed report");
+        visits.push_back("processed " + std::to_string(id));
+    }
+    std::span<const Id> FormationOrder() const override { return formation_order; }
+};
+
+void test_player_activation() {
+    using enum c6::ActivationStep;
+    Fixture f;
+    Activation a;
+    f.activation = &a.manager;
+    a.city_order = {9, 7, 8, 11, 3};
+    a.cities = {{9, {0, -1}}, {7, {0, 3}}, {8, {0, 4}}, {3, {0, 2}}, {2, {0, -1}}};
+    a.unit_order = {8};
+    a.processed = {{8, true}, {1, true}};
+    auto& unit = a.player.units[8];
+    unit.base_moves = 3;
+    unit.formation = 6;
+    a.player.units[1].remaining_q8 = 0;
+    a.formation_order = {6};
+    auto& group = a.player.formations[6];
+    group.members = {8};
+    group.has_moved = group.moved_into_zoc = true;
+
+    f.state.Update(f);
+    check(a.steps.empty() && a.random.calls == 0, "manager ran before activation event");
+    f.state.Update(f);
+    f.state.Update(f);
+    check(a.steps == std::vector<c6::ActivationStep>{
+              begin_signal, research, tax, deals, culture, religion, great_people_points,
+              influence, quests, diplomacy, cities, heroes, congress, espionage,
+              reset_resource_consumption, resources, units, governors, trade, stats, log_stats,
+              eras, forced_unit_rebase, improvement_captures, resource_maintenance,
+              resource_notifications, trade_capacity_notification, end_signal,
+              activation_signal, update_influence_map} &&
+              a.ai_activations == 1 && a.random.calls == 1, "player activation sequence");
+    check(a.visits == std::vector<std::string>{
+              "city 9", "city 7", "city 8", "city 3", "city 2", "transfer 9 to 5",
+              "transfer 3 to -1", "maintenance", "moves 8", "attacks 8 3", "start 8",
+              "promote 8", "start 1", "promote 1", "formation 6", "end"},
+          "deferred transfers or unit and formation restoration order");
+    check(unit.remaining_q8 == 768 && unit.attacks_remaining == 3 && unit.eligible_to_heal &&
+              !a.processed.at(8) && !a.processed.at(1) && group.remaining_q8 == 768 &&
+              !group.has_moved && !group.moved_into_zoc, "restoration state");
+
+    a.steps.clear();
+    a.visits.clear();
+    unit.remaining_q8 = 0;
+    unit.attacks_remaining = 0;
+    a.processed.at(8) = true;
+    a.manager.DoTurnActivate(false);
+    check(a.steps == std::vector<c6::ActivationStep>{activation_signal, update_influence_map} &&
+              a.ai_activations == 2 && a.scores == 1 && a.random.calls == 1 && a.visits.empty() &&
+              unit.remaining_q8 == 0 && unit.attacks_remaining == 0 && a.processed.at(8),
+          "non-first activation repeated upkeep or skipped continuation");
+}
+
+void test_barbarian_activation() {
+    using enum c6::ActivationStep;
+    for (bool change : {false, true}) {
+        Activation a;
+        a.change_level = change;
+        a.player.civilization_level = 0xd959ec24;
+        a.city_order = {5};
+        a.cities = {{5, {63, -1}}};
+        a.unit_order = {1};
+        a.processed = {{1, true}};
+        a.player.units[1].eligible_to_heal = true;
+        check(a.manager.IsBarbarian(), "barbarian level");
+        a.manager.DoTurnActivate(true);
+        std::vector<c6::ActivationStep> expected{
+            begin_signal, eras, forced_unit_rebase, improvement_captures};
+        if (change) {
+            expected.insert(expected.end(), {resource_maintenance, resource_notifications,
+                                               trade_capacity_notification});
+        }
+        expected.insert(expected.end(), {end_signal, activation_signal, update_influence_map});
+        check(a.steps == expected && a.scores == 1 && a.random.calls == 0 &&
+                  a.ai_activations == 1 && !a.visits.empty() && a.visits.front() == "city 5" &&
+                  !a.processed.at(1) && a.player.units.at(1).eligible_to_heal == change &&
+                  a.manager.IsBarbarian() != change, "barbarian gates or common upkeep");
+    }
+}
+
+void test_unit_resets() {
+    Activation a;
+    auto& unit = a.player.units[4];
+    a.processed[4] = false;
+    a.manager.SetProcessedTurn(4, true);
+    a.manager.SetProcessedTurn(4, true);
+    a.manager.SetProcessedTurn(4, false);
+    a.manager.SetAttacksRemaining(4, -4);
+    a.manager.SetAttacksRemaining(4, -4);
+    unit.base_attacks = 0;
+    unit.bonus_attacks = std::numeric_limits<std::int32_t>::max();
+    a.manager.RestoreAttacksRemaining(4);
+    a.manager.RestoreAttacksRemaining(4);
+    check(a.visits == std::vector<std::string>{"processed 4", "attacks 4 -4",
+                                                "attacks 4 -2147483648"} &&
+              !a.processed[4] && unit.attacks_remaining == std::numeric_limits<std::int32_t>::min(),
+          "conditional unit reports or signed attack wrap");
+}
 
 void test_player_predicates() {
     for (unsigned mask = 0; mask < 16; ++mask) {
@@ -431,6 +626,9 @@ int main(int argc, char** argv) {
             return 0;
         }
         check(argc == 1, "expected no arguments or --trace");
+        test_player_activation();
+        test_barbarian_activation();
+        test_unit_resets();
         test_player_predicates();
         test_handoffs();
         test_unready_and_npc_done();

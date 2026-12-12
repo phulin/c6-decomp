@@ -1,0 +1,6 @@
+rva	implementation	test	status	limits
+0x26af860	c6::PlayerTurnManager::RestoreAttacksRemaining	tests/turn.cpp test_unit_resets	implemented	Requires a live unit and resolved attack parameters
+0x2b31590	c6::PlayerTurnManager::IsBarbarian	tests/turn.cpp test_barbarian_activation	implemented	Uses the current civilization level from movement::Player
+0x2ba0b60	c6::PlayerTurnManager::DoTurnActivate	tests/turn.cpp test_player_activation, test_barbarian_activation	implemented	Injected managers and live orders, stable visited prefix and formation order, stock virtual dispatch
+0x2c27eb0	c6::PlayerTurnManager::SetAttacksRemaining	tests/turn.cpp test_unit_resets	implemented	Player-bound report callback
+0x2c27f70	c6::PlayerTurnManager::SetProcessedTurn	tests/turn.cpp test_unit_resets	implemented	Player-bound flag and report callback
