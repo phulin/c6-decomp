@@ -1,0 +1,28 @@
+rva	implementation	test	status	limits
+0x20df400	c6::initialization::StartingUnit::GetSightRange	tests/unit_sight.cpp modifiers	implemented	-
+0x20e1c00	c6::unit_sight::SightModifiers::GetSightRange	tests/unit_sight.cpp modifiers	implemented	-
+0x2b35a80	c6::initialization::StartingUnit::GetSightPlots	tests/unit_sight.cpp modifiers	implemented	Ordered cache on game-sized maps
+0x2c28e50	c6::unit_sight::Manager::ChangeSightRange	tests/unit_sight.cpp changes	implemented	-
+0x2c28ed0	c6::unit_sight::Manager::SetSeeHiddenType	tests/unit_sight.cpp changes	implemented	-
+0x2c28f40	c6::unit_sight::Manager::SetCanSeeThroughFeatures	tests/unit_sight.cpp changes	implemented	-
+0x2c28fb0	c6::unit_sight::Manager::SetCanSeeThroughTerrain	tests/unit_sight.cpp changes	implemented	-
+0x2c2c0a0	c6::unit_sight::SightModifiers::Reset	tests/unit_sight.cpp modifiers	implemented	-
+0x2c2c100	c6::unit_sight::SightModifiers::SetSightRange	tests/unit_sight.cpp modifiers	implemented	-
+0x2c2c550	c6::unit_sight::SightModifiers::GetSeeHiddenType	tests/unit_sight.cpp modifiers	implemented	-
+0x2c2c560	c6::unit_sight::SightModifiers::SetSeeHiddenType	tests/unit_sight.cpp modifiers	implemented	-
+0x2c459f0	c6::unit_sight::Manager::GetSightPlotBufferSize	tests/unit_sight.cpp modifiers	implemented	Nonnegative range
+0x2c45a30	c6::unit_sight::Manager::UpdateMap	tests/unit_sight.cpp movement_updates	implemented	Stable unit and cache during callbacks
+0x2c45c40	c6::unit_sight::Manager::DoUpdateMap	tests/unit_sight.cpp apply, discovery	implemented	Host XP parameter, modifier, experience resolver and visibility listeners
+0x2c45f70	c6::unit_sight::Manager::GetSightPlots	tests/unit_sight.cpp plots	implemented	Ordered cache on game-sized maps
+0x2c46af0	c6::unit_sight::Manager::PolulateSight	tests/unit_sight.cpp queries	implemented	Preexisting visibility counts
+0x2c46bb0	c6::unit_sight::Manager::GetSightDistanceModifier	tests/unit_sight.cpp modifiers	implemented	Live tile and resolved district defensibility
+0x2c46c40	c6::unit_sight::Manager::GetSightThroughDistanceModifer	tests/unit_sight.cpp modifiers	implemented	Loaded terrain and feature definitions
+0x2c46cf0	c6::unit_sight::Manager::IsInSightPlots	tests/unit_sight.cpp queries	implemented	Game-sized maps, terrain included on extra ring
+0x2c47940	c6::unit_sight::Manager::CanSeePlot	tests/unit_sight.cpp queries	implemented	Actual location and range select cache
+0x2c47fb0	c6::unit_sight::Manager::MatchesPlot	tests/unit_sight.cpp queries	implemented	-
+0x2c48010	c6::initialization::StartingUnit::CanSeeThroughFeatures	tests/unit_sight.cpp modifiers	implemented	-
+0x2c48020	c6::initialization::StartingUnit::CanSeeThroughTerrain	tests/unit_sight.cpp modifiers	implemented	-
+0x2c48130	c6::plot_yield::Terrain::GetSightModifier	tests/unit_sight.cpp modifiers	implemented	-
+0x2c48140	c6::plot_yield::Terrain::GetSightThroughModifier	tests/unit_sight.cpp modifiers	implemented	-
+0x2c48150	c6::plot_yield::Feature::GetSightThroughModifier	tests/unit_sight.cpp modifiers	implemented	-
+0x2c482c0	c6::unit_sight::PlotEntry::PlotEntry	tests/unit_sight.cpp modifiers	implemented	-

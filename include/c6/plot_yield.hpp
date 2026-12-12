@@ -54,6 +54,10 @@ struct Terrain {
     Hash hash;
     bool water = false;
     std::vector<Index> classes{};
+    Index sight_modifier = 0, sight_through_modifier = 0;
+
+    [[nodiscard]] Index GetSightModifier() const;
+    [[nodiscard]] Index GetSightThroughModifier() const;
 };
 
 struct Feature {
@@ -62,6 +66,9 @@ struct Feature {
     bool double_adjacent_terrain = false;
     std::vector<Change> adjacent{};
     bool no_resource = false;
+    Index sight_through_modifier = 0;
+
+    [[nodiscard]] Index GetSightThroughModifier() const;
 
     [[nodiscard]] bool IsNoResource() const;
 };
@@ -229,7 +236,7 @@ struct Climate {
 
 struct DistrictState {
     Index type;
-    bool complete = false, pillaged = false;
+    bool complete = false, pillaged = false, defensible = false;
 };
 
 struct TerrainModifier {

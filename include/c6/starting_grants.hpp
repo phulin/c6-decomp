@@ -6,8 +6,10 @@
 #include "c6/religious_units.hpp"
 #include "c6/research_init.hpp"
 #include "c6/treasury.hpp"
+#include "c6/unit_sight.hpp"
 
 #include <deque>
+#include <string>
 
 namespace c6::plot_yield { struct YieldTypes; }
 
@@ -49,6 +51,7 @@ struct UnitType {
     std::vector<Id> upgrades{};
     Id religious_strength = 0, spread_charges = 0, religious_heal_charges = 0, religion_evict_percent = 0;
     bool class_all_eras = false;
+    std::string promotion_class{};
 };
 
 struct StartingUnit {
@@ -69,8 +72,13 @@ struct StartingUnit {
     Id great_person_individual = -1, great_person_class = -1, great_person_charges = 0;
 
     Id barbarian_tribe = -1;
+    unit_sight::State vision{};
 
     [[nodiscard]] Id GetBarbarianTribeIndex() const;
+    [[nodiscard]] Id GetSightRange() const;
+    [[nodiscard]] bool CanSeeThroughFeatures() const;
+    [[nodiscard]] bool CanSeeThroughTerrain() const;
+    [[nodiscard]] const std::vector<unit_sight::PlotEntry>& GetSightPlots() const;
     [[nodiscard]] bool IsGreatPerson() const;
     [[nodiscard]] Id GetActionCharges() const;
     [[nodiscard]] Id GetGreatPersonActionCharges() const;
