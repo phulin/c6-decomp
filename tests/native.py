@@ -201,6 +201,45 @@ def focused_inputs(profile):
                         yield f"1 {width} 1 {x} {y} {target_x} {target_y}"
 
 
+def execute_native(run, name, host, cwd, env, input_path):
+    lock_path = Path(f"/tmp/c6-decomp-native-{os.getuid()}.lock")
+    fd = os.open(lock_path, os.O_CREAT | os.O_NOFOLLOW | os.O_RDWR, 0o600)
+    with os.fdopen(fd, "rb") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        return run.command(f"{name}-native", [host], cwd=cwd, env=env, input_path=input_path)
+
+
+def compare_rules(run, repo, research, assets, loader_env, executable):
+    import rules
+
+    name = "rules"
+    result = run.report["profiles"][name]
+    candidate = executable.with_name("check_rules")
+    candidate_hash = run.pin(candidate)
+    run.pin(repo / "tests/rules.py")
+    host, env, expected = rules.prepare(run, research, assets, loader_env)
+    run.pin(host, NATIVE_FILES["Civ6"])
+    inputs = [" ".join(map(str, row)) for row in rules.rows()]
+    result["rows"] = len(inputs)
+    input_path = run.directory / "rules.input"
+    input_path.write_text("\n".join(inputs) + "\n")
+    run.pin(input_path)
+    execute_native(run, name, host, run.directory, env, input_path)
+    run.pin(run.directory / "initial.json")
+    run.pin(expected)
+    actual = run.command("rules-candidate", [candidate], input_path=input_path)
+    run.pin(candidate, candidate_hash)
+    want = expected.read_bytes().splitlines(keepends=True)
+    got = actual.read_bytes().splitlines(keepends=True)
+    require(len(want) == len(inputs), f"expected {len(inputs)} native rules rows, got {len(want)}")
+    for index, (row, left, right) in enumerate(itertools.zip_longest(inputs, want, got), 1):
+        if left != right:
+            result["mismatch"] = {"line": index, "input": row, "expected": repr(left), "actual": repr(right)}
+            raise ValueError(f"rules row {index}: input {row!r}, expected {left!r}, actual {right!r}")
+    result["status"] = "passed"
+    print(f"rules: {len(inputs)} rows matched", flush=True)
+
+
 def compare(run, profile, focused, inputs, oracle, executable, assets, loader_env):
     name = f"{profile}-focused" if focused else profile
     if focused:
@@ -223,11 +262,7 @@ def compare(run, profile, focused, inputs, oracle, executable, assets, loader_en
         "LD_PRELOAD": str(oracle),
         f"C6_{profile.upper()}_GAMECORE": str(assets / "libGameCore_XP2.so"),
     }
-    lock_path = Path(f"/tmp/c6-decomp-native-{os.getuid()}.lock")
-    fd = os.open(lock_path, os.O_CREAT | os.O_NOFOLLOW | os.O_RDWR, 0o600)
-    with os.fdopen(fd, "rb") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
-        native = run.command(f"{name}-native", [assets / "Civ6"], cwd=cwd, env=env, input_path=input_path)
+    native = execute_native(run, name, assets / "Civ6", cwd, env, input_path)
     run.pin(native, native_hash)
     expected_rows = [row for row in native.read_bytes().splitlines(keepends=True) if NUMERIC_ROW.match(row)]
     require(len(expected_rows) == count, f"{name}: expected {count} numeric native rows, got {len(expected_rows)}")
@@ -323,6 +358,16 @@ def main():
                     failed = True
                 finally:
                     run.save()
+        if args.focused:
+            result = run.report["profiles"]["rules"] = {}
+            try:
+                compare_rules(run, repo, research, assets, loader_env, executable)
+            except errors as error:
+                result.update(status="failed", error=str(error))
+                print(f"rules: {error}", file=sys.stderr)
+                failed = True
+            finally:
+                run.save()
         run.clean(repo, "after")
         head = run.command("cpp-git-head-after", ["git", "-C", repo, "rev-parse", "HEAD"])
         require(head.read_text().strip() == run.report["revisions"]["cpp"]["head"], "C++ revision changed")

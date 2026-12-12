@@ -1,0 +1,81 @@
+// Read-only probes run after the supplied fixture initializes an XP2 game.
+#define _GNU_SOURCE
+#include <dlfcn.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+#define CALENDAR "_ZN8GameCore4Game8Calendar"
+#define ECONOMIC "_ZN8GameCore5Rules8Economic8Instance"
+#define UTILITIES "_ZN8GameCore9Utilities"
+
+int compare_rules(void *module)
+{
+    unsigned (*hash)(const char *) = dlsym(RTLD_DEFAULT, "_ZN8GameCore8MakeHashEPKc");
+    const void *(*get_rules)(void) = dlsym(module, "_ZN8GameCore5Rules8Economic3GetEv");
+    typedef int (*Date)(int, unsigned, unsigned, unsigned);
+    Date month = dlsym(module, CALENDAR "19GetTurnMonthForGameEiNS_13CalendarTypesENS_14GameSpeedTypesENS_8EraTypesE");
+    Date year = dlsym(module, CALENDAR "18GetTurnYearForGameEiNS_13CalendarTypesENS_14GameSpeedTypesENS_8EraTypesE");
+    int (*turn)(unsigned, int, int, unsigned, unsigned) =
+        dlsym(module, CALENDAR "15GetTurnFromDateENS_13CalendarTypesEiiNS_14GameSpeedTypesENS_8EraTypesE");
+    int (*threshold)(const void *, int) = dlsym(module, ECONOMIC "18GetGrowthThresholdEi");
+    int (*food)(const void *, int) = dlsym(module, ECONOMIC "18GetFoodConsumptionEi");
+    int (*needed)(const void *, int) = dlsym(module, ECONOMIC "18GetAmenitiesNeededEi");
+    int (*happiness)(const void *, int) = dlsym(module, ECONOMIC "32GetHappinessFromSurplusAmenitiesEi");
+    int32_t *(*modifier)(int32_t *, const void *, int) =
+        dlsym(module, ECONOMIC "26GetHappinessGrowthModifierENS_14HappinessTypesE");
+    // The Linux ABI passes these nontrivial Q8 values by address.
+    int32_t *(*housing)(int32_t *, const void *, int) =
+        dlsym(module, ECONOMIC "26GetHousingSurplusReductionEi");
+    int (*remaining)(int, const int32_t *, const int32_t *) =
+        dlsym(module, UTILITIES "16ComputeTurnsLeftEi11FixedPointTILj8EES2_");
+    int (*percent)(int, const int32_t *) =
+        dlsym(module, UTILITIES "22ComputePercentCompleteEi11FixedPointTILj8EE");
+    if (!hash || !get_rules || !month || !year || !turn || !threshold || !food ||
+        !needed || !happiness || !modifier || !housing || !remaining || !percent)
+        return 201;
+
+    const void *rules = get_rules();
+    const unsigned calendar = hash("CALENDAR_STANDARD");
+    const unsigned speed = hash("GAMESPEED_STANDARD");
+    const unsigned era = hash("ERA_ANCIENT");
+    const char *path = getenv("C6_RULES_RESULTS");
+    if (!path || !rules)
+        return 202;
+    FILE *out = fopen(path, "wx");
+    if (!out)
+        return 203;
+
+    int kind, a;
+    int32_t b, c, reduction;
+    int fields;
+    while ((fields = scanf("%d%d%d%d", &kind, &a, &b, &c)) == 4) {
+        switch (kind) {
+        case 1:
+            fprintf(out, "%d %d\n", month(a, calendar, speed, era), year(a, calendar, speed, era));
+            break;
+        case 2:
+            fprintf(out, "%d\n", turn(calendar, a, b, speed, era));
+            break;
+        case 3: {
+            if (a < 1 || a > 1000 || housing(&reduction, rules, b) != &reduction)
+                return 204;
+            const int level = happiness(rules, c);
+            int32_t change;
+            if (modifier(&change, rules, level) != &change)
+                return 208;
+            fprintf(out, "%d %d %d %d %d %d\n", threshold(rules, a), food(rules, a), reduction,
+                    needed(rules, a), level, change);
+            break;
+        }
+        case 4:
+            if (a > 0 && ((uint32_t)a << 8) == 0)
+                return 205;
+            fprintf(out, "%d %d\n", remaining(a, &b, &c), percent(a, &b));
+            break;
+        default:
+            return 206;
+        }
+    }
+    return fields == EOF && feof(stdin) && !ferror(stdin) && !ferror(out) && !fclose(out) ? 0 : 207;
+}
