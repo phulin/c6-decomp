@@ -28,6 +28,27 @@ on the underlying managers take precedence over default event delivery.
 * `Execute` validates without a results map before `Start`. Direct `Start` skips validation and ignores an unknown ID. Wake clears pending orders and sets activity to awake. Cancel clears orders. Both send the base command event only for the local owner. Command reports use the operation manager's existing component event sink.
 * Load `hold_cycling` by command hash from the active definitions. Bind `skip_turn::Context::command_holds_cycling` to `Manager::HoldCycling(actor)`. The manager visits handlers in registration order and tries only definitions with HoldCycling set. Each attempt uses an empty command with the resolved ID and a fresh results map. It stops at the first successful full check. The cycling test uses synthetic definitions. In the archived rules, Promote, Wake and Cancel all have HoldCycling clear.
 
+## Command requests
+
+The cache checks the 64 player slots before accessing a unit. The
+`CanStartCommand` query brackets lookup, decoding and validation with
+the engine utility calls. Bind `lock` if synchronization is required.
+`GetCommandResults` runs without that pair. Both pass the supplied
+preview setting and results map through to the live handler.
+
+`RequestCommand` gates on the cached turn and broadcasts a message
+without looking up the actor. The receiving side checks the unit and
+command again. Only an accepted command updates end-turn blocking.
+`RequestCommandImmediate` checks the live turn and acts without a
+broadcast or blocker update. Both preserve handler-specific validation.
+The message uses a shared request payload. Wire encoding and transport
+are outside the module.
+
+The pinned `Messages::UnitCommand` name pointer at `0x3c00630` relocates
+to `0x2f85748`. The constructor sets type `0x493830af`. Manager slots
+`0x50`, `0x58` and `0x60` select validation, results and start. The
+synthetic test changes the roster and handler eligibility after sending.
+
 ## Promotion
 
 Share `UnitExperience` with the [player promotion manager](espionage.md) and the two readiness flags with `UnitStartActor`. Supply the global healing amount, no-finish-moves modifier count, health effects and any notification or signal subscribers. Bind movement services for finishing movement.

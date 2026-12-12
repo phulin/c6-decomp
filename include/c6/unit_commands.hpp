@@ -7,6 +7,7 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <string_view>
 #include <vector>
 
 namespace c6 {
@@ -45,11 +46,23 @@ struct Command {
     std::shared_ptr<Parameters> parameters;
     Int flags;
     Command();
+    Command(const Command&) = default;
+    Command(Command&&) noexcept = default;
+    // Linux XP2 RVA 0x213d710
+    Command& operator=(const Command&) = default;
+    // Linux XP2 RVA 0x263e0c0
+    Command& operator=(Command&&) noexcept = default;
 };
 
 struct Request : Command {
     bool from_user;
     Request();
+    Request(const Request&) = default;
+    Request(Request&&) noexcept = default;
+    // Linux XP2 RVA 0x213d6e0
+    Request& operator=(const Request&) = default;
+    // Linux XP2 RVA 0x263d1a0
+    Request& operator=(Request&&) noexcept = default;
 };
 
 struct Actor;
@@ -196,6 +209,42 @@ struct Promote final : BaseHandler {
     bool CanStart(const Actor&, const Command&, bool, Values*) override;
     bool GetResults(const Actor&, const Command&, bool, Values*) override;
     void Start(Actor&, const Command&) override;
+};
+
+struct Cache;
+struct UnitCommand {
+    Hash type;
+    std::string_view name;
+    Int owner = -1;
+    movement::Id unit = UINT32_MAX;
+    Request request{};
+
+    UnitCommand();
+    static std::string_view GetInstanceName();
+    static std::unique_ptr<UnitCommand> CreateMessage();
+    void Init(Int, movement::Id, const Request&);
+    [[nodiscard]] bool GetUnreadiesTurn() const;
+    void Execute(const Cache&) const;
+};
+
+struct Cache {
+    Manager& registry;
+    std::function<Actor*(Int, movement::Id)> find;
+    std::function<bool(Int)> cached_turn_active, live_turn_active;
+    std::function<void(const UnitCommand&)> broadcast;
+    // Optional engine read lock around CanStartCommand.
+    std::function<void(bool)> lock{};
+
+    bool CanStartCommand(Int owner, movement::Id, Hash, const Values&, bool preview, Values* results) const;
+    bool GetCommandResults(Int owner, movement::Id, Hash, const Values&, bool preview, Values* results) const;
+    void RequestCommand(Int owner, movement::Id, Hash, const Values&) const;
+    void RequestCommandImmediate(Int owner, movement::Id, Hash, const Values&) const;
+};
+
+struct UnitCommands {
+    const Cache& cache;
+    bool CanStart(Int, movement::Id, Hash, const Values&, bool preview, Values* results) const;
+    void Request(Int, movement::Id, Hash, const Values&) const;
 };
 
 } // namespace c6::unit_commands

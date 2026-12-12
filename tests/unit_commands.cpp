@@ -136,7 +136,11 @@ struct Fixture : ops::Effects, movement::Reporter, combat::HealthEffects {
     void Send(movement::Event event) override { order.push_back(static_cast<Hash>(event.type)); }
     std::optional<bool> CanStartOperation(int, int, int) override { throw std::logic_error("script"); }
     void ProcessPending() override { throw std::logic_error("process pending"); }
-    void UpdateEndTurnBlockingState(int) override { throw std::logic_error("blocking state"); }
+    int blocking_updates = 0;
+    void UpdateEndTurnBlockingState(int player) override {
+        check(player == unit.owner, "update owner's blocking state");
+        ++blocking_updates;
+    }
     void Kill(combat::MeleeUnit&, bool, int) override { throw std::logic_error("kill"); }
     void DamageChanged(const combat::MeleeUnit&, int, int, int) override { order.push_back(1); }
     void ClearOperations(combat::MeleeUnit&) override { operations.Clear(); }
@@ -158,6 +162,82 @@ struct Locked : ops::BaseHandler {
         return false;
     }
 };
+
+void command_messages() {
+    Fixture f;
+    auto& probe = f.add(42);
+    const auto id = f.unit.id;
+    bool present = true, cached = false, live = false;
+    std::vector<UnitCommand> sent;
+    std::string calls;
+    Cache cache{f.manager,
+        [&](Int owner, movement::Id unit) -> Actor* {
+            calls += 'f';
+            return owner == 0 && present && unit == id ? &f.actor : nullptr;
+        },
+        [&](Int) { calls += 'c'; return cached; },
+        [&](Int) { calls += 'l'; return live; },
+        [&](const UnitCommand& msg) { calls += 'b'; sent.push_back(msg); },
+        [&](bool acquire) { calls += acquire ? '+' : '-'; }};
+    UnitCommands api{cache};
+    auto message = UnitCommand::CreateMessage();
+    check(message->GetUnreadiesTurn() && message->type == 0x493830af &&
+          message->name == UnitCommand::GetInstanceName() && message->name == "UnitCommand" &&
+          message->owner == -1 && message->unit == UINT32_MAX, "empty unit command");
+    message->Execute(cache);
+    Request request;
+    check(f.manager.MakeRequest(promote, {{{0xc8b78a39, 7}, {0xc65a8ea6, 3}}}, request),
+          "promotion message arguments");
+    request.from_user = true;
+    message->Init(0, id, request);
+    check(message->request.parameters == request.parameters && message->request.flags == 3 &&
+          message->request.from_user && message->unit == id, "request retains shared parameters and source");
+    Command copy, moved;
+    copy = request;
+    moved = std::move(copy);
+    Request transferred;
+    transferred = std::move(request);
+    check(!copy.parameters && !request.parameters && moved.parameters == message->request.parameters &&
+          transferred.parameters == moved.parameters && transferred.from_user &&
+          transferred.runtime_id == moved.runtime_id && moved.flags == 3, "command and request assignment");
+    Values out;
+    check(!api.CanStart(-1, id, 42, {}, false, nullptr) &&
+          !cache.GetCommandResults(64, id, 42, {}, false, nullptr), "outside player slots");
+    api.Request(64, id, 42, {});
+    cache.RequestCommandImmediate(-1, id, 42, {});
+    check(calls.empty(), "invalid owner short circuits");
+    check(!api.CanStart(0, id + 1, 42, {}, false, nullptr) &&
+          !api.CanStart(0, id, 0, {}, false, nullptr) && calls == "+f-+f-", "balanced lock on lookup failure");
+    calls.clear();
+    probe.accept = true;
+    check(api.CanStart(0, id, 42, {{{0xc65a8ea6, 17}}}, true, &out) && out.scalars.at(42) == 17 &&
+          cache.GetCommandResults(0, id, 42, {}, false, &out) && out.scalars.at(42) == 9 &&
+          calls == "+f-f" && probe.calls == std::vector{1, 4}, "separate queries and preview");
+    probe.calls.clear();
+    calls.clear();
+    api.Request(0, id, 42, {});
+    cache.RequestCommandImmediate(0, id, 42, {});
+    check(sent.empty() && calls == "cl", "turn gates before resolution");
+    live = true;
+    cache.RequestCommandImmediate(0, id, 42, {});
+    check(calls == "cllf" && probe.calls == std::vector{2, 5} && !f.blocking_updates, "immediate dispatch");
+    calls.clear();
+    probe.calls.clear();
+    live = false;
+    cached = true;
+    present = false;
+    api.Request(0, id, 42, {});
+    check(sent.size() == 1 && calls == "cb", "broadcast precedes actor lookup");
+    sent.front().Execute(cache);
+    check(calls == "cbf" && probe.calls.empty() && !f.blocking_updates, "missing unit at delivery");
+    present = true;
+    probe.accept = false;
+    sent.front().Execute(cache);
+    check(probe.calls == std::vector{2} && !f.blocking_updates, "revalidate at delivery");
+    probe.accept = true;
+    sent.front().Execute(cache);
+    check(probe.calls == std::vector{2, 2, 5} && f.blocking_updates == 1, "only accepted messages refresh blockers");
+}
 
 void dispatch() {
     Fixture f;
@@ -468,6 +548,7 @@ void stored_promotions() {
 
 int main() {
     registration();
+    command_messages();
     dispatch();
     cycling();
     queue_commands();

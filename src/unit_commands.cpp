@@ -564,4 +564,94 @@ void Promote::Start(Actor& actor, const Command& cmd) {
     }
 }
 
+// Linux XP2 RVA 0x2d287d0
+std::string_view UnitCommand::GetInstanceName() {
+    return "UnitCommand";
+}
+
+// Linux XP2 RVA 0x2d285c0
+UnitCommand::UnitCommand() : type(0x493830af), name(GetInstanceName()) {}
+
+// Linux XP2 RVA 0x2d28800
+std::unique_ptr<UnitCommand> UnitCommand::CreateMessage() {
+    return std::make_unique<UnitCommand>();
+}
+
+// Linux XP2 RVA 0x2d28620
+void UnitCommand::Init(Int player, movement::Id id, const Request& order) {
+    owner = player;
+    unit = id;
+    request = order;
+}
+
+// Linux XP2 RVA 0x2d28870
+bool UnitCommand::GetUnreadiesTurn() const {
+    return true;
+}
+
+// Linux XP2 RVA 0x2d28650
+void UnitCommand::Execute(const Cache& cache) const {
+    if (Hash(owner) >= 64) return;
+    auto* actor = cache.find(owner, unit);
+    if (!actor || !cache.registry.CanStart(*actor, request)) return;
+    auto& effects = actor->operations.effects;
+    cache.registry.Start(*actor, request);
+    effects.UpdateEndTurnBlockingState(owner);
+}
+
+// Linux XP2 RVA 0x2806280
+bool Cache::CanStartCommand(Int owner, movement::Id unit, Hash hash, const Values& values,
+                            bool preview, Values* results) const {
+    if (Hash(owner) >= 64) return false;
+    if (lock) lock(true);
+    struct Unlock {
+        const std::function<void(bool)>& lock;
+        ~Unlock() { if (lock) lock(false); }
+    } guard{lock};
+    const auto* actor = find(owner, unit);
+    Request request;
+    return actor && registry.MakeRequest(hash, values, request) &&
+           registry.CanStart(*actor, request, preview, results);
+}
+
+// Linux XP2 RVA 0x2806380
+bool Cache::GetCommandResults(Int owner, movement::Id unit, Hash hash, const Values& values,
+                              bool preview, Values* results) const {
+    if (Hash(owner) >= 64) return false;
+    const auto* actor = find(owner, unit);
+    Request request;
+    return actor && registry.MakeRequest(hash, values, request) &&
+           registry.GetResults(*actor, request, preview, results);
+}
+
+// Linux XP2 RVA 0x2806550
+void Cache::RequestCommand(Int owner, movement::Id unit, Hash hash, const Values& values) const {
+    if (Hash(owner) >= 64 || !cached_turn_active(owner)) return;
+    Request request;
+    if (!registry.MakeRequest(hash, values, request)) return;
+    UnitCommand message;
+    message.Init(owner, unit, request);
+    broadcast(message);
+}
+
+// Linux XP2 RVA 0x2806630
+void Cache::RequestCommandImmediate(Int owner, movement::Id unit, Hash hash, const Values& values) const {
+    if (Hash(owner) >= 64 || !live_turn_active(owner)) return;
+    auto* actor = find(owner, unit);
+    Request request;
+    if (actor && registry.MakeRequest(hash, values, request) && registry.CanStart(*actor, request))
+        registry.Start(*actor, request);
+}
+
+// Linux XP2 RVA 0x2c93ea0
+bool UnitCommands::CanStart(Int owner, movement::Id unit, Hash hash, const Values& values,
+                            bool preview, Values* results) const {
+    return cache.CanStartCommand(owner, unit, hash, values, preview, results);
+}
+
+// Linux XP2 RVA 0x2c93ec0
+void UnitCommands::Request(Int owner, movement::Id unit, Hash hash, const Values& values) const {
+    cache.RequestCommand(owner, unit, hash, values);
+}
+
 } // namespace c6::unit_commands
