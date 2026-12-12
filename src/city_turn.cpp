@@ -1,4 +1,5 @@
 #include "c6/city_turn.hpp"
+#include "c6/city_yield.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -418,11 +419,16 @@ void CityPower::DoTurnActivate(const PowerContext& context) {
     RecalculatePower(context);
 }
 
-GrowthInputs CityTurnState::ResolveGrowth(const CityTurnInputs& inputs) const {
+namespace {
+
+// Re-read ownership, amenities and power at each use. Production can complete
+// a building between the production query and the growth query.
+GrowthSources CurrentSources(const CityTurnState& state, const CityTurnInputs& inputs,
+                              std::vector<GrowthBuilding>& rows) {
     const auto& completion = inputs.completion;
     const auto& buildings = completion.buildings;
     auto sources = inputs.growth;
-    std::vector<GrowthBuilding> rows(sources.buildings.begin(), sources.buildings.end());
+    rows.assign(sources.buildings.begin(), sources.buildings.end());
     for (std::size_t i = 0; i < rows.size(); ++i) {
         const auto index = static_cast<std::int32_t>(i);
         rows[i].present = buildings.HasBuilding(index);
@@ -430,8 +436,26 @@ GrowthInputs CityTurnState::ResolveGrowth(const CityTurnInputs& inputs) const {
         rows[i].food.era_created = buildings.GetEraCreated(index);
     }
     sources.buildings = rows;
+    sources.food.current_era = completion.game_era;
+    sources.amenities.fully_powered = state.power.IsFullyPowered({buildings, state.queue, inputs.power});
+    return sources;
+}
+
+void RefreshYields(CityYields& yields, const CityTurnInputs& inputs,
+                   const GrowthSources& sources, std::int32_t amenities) {
+    yields.game_era = inputs.completion.game_era;
+    yields.fully_powered = sources.amenities.fully_powered;
+    yields.loyalty_q8 = inputs.loyalty_q8;
+    yields.happiness = CityGrowth::GetHappiness(yields.city, amenities, inputs.completion.economic);
+}
+
+} // namespace
+
+GrowthInputs CityTurnState::ResolveGrowth(const CityTurnInputs& inputs) const {
+    std::vector<GrowthBuilding> rows;
+    auto sources = CurrentSources(*this, inputs, rows);
     std::vector<std::int32_t> food;
-    if (sources.food.plot_food.empty() && inputs.population) {
+    if (!inputs.yields && sources.food.plot_food.empty() && inputs.population) {
         const auto& workers = inputs.population->workers;
         food.resize(workers.plots.size());
         for (std::size_t i = 0; i < food.size(); ++i) {
@@ -442,9 +466,15 @@ GrowthInputs CityTurnState::ResolveGrowth(const CityTurnInputs& inputs) const {
         }
         sources.food.plot_food = food;
     }
-    sources.food.current_era = completion.game_era;
-    sources.amenities.fully_powered = power.IsFullyPowered({buildings, queue, inputs.power});
-    auto growth = CityGrowth::ResolveInputs(city, sources, citizens, completion.economic);
+    GrowthInputs growth{};
+    if (auto* yields = inputs.yields) {
+        growth.amenities = CityGrowth::GetAmenities(sources, inputs.completion.economic);
+        growth.housing = CityGrowth::GetHousing(sources);
+        RefreshYields(*yields, inputs, sources, growth.amenities);
+        growth.food_yield_q8 = yields->GetYield(yields->rules.defs.types.food);
+    } else {
+        growth = CityGrowth::ResolveInputs(city, sources, citizens, inputs.completion.economic);
+    }
     growth.loyalty_q8 = inputs.loyalty_q8;
     growth.city_modifier_q8 = inputs.city_modifier_q8;
     growth.start_era_growth_percent = inputs.start_era_growth_percent;
@@ -473,7 +503,24 @@ void CityTurnManager::DoTurnActivate(const CityTurnInputs& inputs) const {
     if (inputs.population && &inputs.population->citizens != &state->citizens) {
         throw std::invalid_argument("population effects must use the active city's citizens");
     }
-    state->queue.DoTurnActivate(inputs.production, inputs.yield_q8, inputs.base_q8, &completion);
+    if (auto* yields = inputs.yields) {
+        if (&yields->city != &state->city || &yields->citizens != &state->citizens ||
+            &yields->queue != &state->queue || yields->state.buildings != &completion.buildings ||
+            yields->buildings.size() != completion.buildings.entries.size()) {
+            throw std::invalid_argument("yield queries must use the active city's state and catalog");
+        }
+        std::vector<GrowthBuilding> rows;
+        const auto sources = CurrentSources(*state, inputs, rows);
+        RefreshYields(*yields, inputs, sources, CityGrowth::GetAmenities(sources, completion.economic));
+        const BuildYields production{
+            [yields](auto kind) {
+                return yields->CalculateYield(yields->rules.defs.types.production, kind);
+            },
+            [yields] { yields->ClearProjectYields(); }};
+        state->queue.DoTurnActivate(inputs.production, production, &completion);
+    } else {
+        state->queue.DoTurnActivate(inputs.production, inputs.yield_q8, inputs.base_q8, &completion);
+    }
     CityGrowth::DoCityGrowth(state->city, state->ResolveGrowth(inputs), completion.economic,
                              inputs.population);
     state->culture.DoBorderExpansion(inputs.border, completion.economic);

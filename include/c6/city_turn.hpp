@@ -184,6 +184,8 @@ struct CityPower {
 
 // Borrowed inputs for one activation. The completion object supplies the live
 // building collection, economic rules and current era to all stages.
+struct CityYields;
+
 struct CityTurnInputs {
     const BuildingCompletion& completion;
     const BorderExpansion& border;
@@ -201,6 +203,8 @@ struct CityTurnInputs {
     // When bound, both growth and the later assignment pass use this city's
     // citizens. Otherwise the host supplies the assignment callback above.
     const PopulationEffects* population = nullptr;
+    // Use this city's live production and food instead of resolved values.
+    CityYields* yields = nullptr;
 };
 
 struct CityTurnState {

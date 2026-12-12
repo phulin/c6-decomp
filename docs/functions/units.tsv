@@ -77,7 +77,6 @@ rva	implementation	test	status	limits
 0x294ae50	c6::movement::AddClamped	tests/movement.cpp CheckPathCost	implemented	Signed Q8 raw words and optional overflow flag.
 0x294aee0	c6::skip_turn::Operations::IsAutomated	tests/skip_turn.cpp StateChanges	implemented	-
 0x294af90	c6::skip_turn::PathNode::SetFlag	tests/skip_turn.cpp ResultNodes	implemented	-
-0x2a0b240	c6::Processor	tests/turn.cpp test_handoffs	partial	New-game defaults and implicit identity order only. Roster provided externally.
 0x2a0bef0	c6::Processor::BeginTurn	tests/turn.cpp test_handoffs	partial	Fixed sequential activation. No diplomacy-dependent simultaneous mode.
 0x2a0bf90	c6::Processor::ActivateNextPlayer	tests/turn.cpp test_handoffs	partial	Identity turn order and one sequential phase only.
 0x2a0c0c0	c6::Processor::Update	tests/turn.cpp test_handoffs	partial	Selects the single active player. No inactive AI processing.

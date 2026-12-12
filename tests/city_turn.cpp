@@ -1,4 +1,5 @@
 #include "c6/city_turn.hpp"
+#include "c6/city_yield.hpp"
 #include "c6/plot_yield.hpp"
 #include "c6/score.hpp"
 #include "c6/turn.hpp"
@@ -444,16 +445,16 @@ void test_granary() {
     BuildingCompletion completion{buildings, 0, &stats};
     CityTurnInputs inputs{completion, border, {}, {}};
     inputs.production = {.cost = 65, .type_hash = 0xd26a83b4u};
-    inputs.yield_q8 = inputs.base_q8 = 1024;
+    BuildingWork work{.center = center};
+    completion.work = &work;
     queue.buildings_q8.resize(4);
     queue.construction_plots.resize(4, -1);
-    queue.SetConstructionPlot(granary, center);
     queue.entries.push_back({{ProductionKind::building, granary}});
     check(!queue.AddProgress(inputs.production, 16639, &completion), "preload Granary");
 
     GrowthBuilding rows[4]{};
     rows[palace] = {.housing = 1, .entertainment = 2};
-    rows[granary] = {.housing = 2, .food = {.base = 1}};
+    rows[granary] = {.housing = 2};
     inputs.growth.buildings = rows;
     inputs.growth.housing.fresh_water = true;
     citizens.plots.resize(3);
@@ -494,6 +495,7 @@ void test_granary() {
                         religion::FaithInputs{world_faith, true, false, false, faith_cities}, events);
     namespace py = plot_yield;
     py::Definitions defs{{0, 1, 2, 3, 4, 5}};
+    defs.yields = {{py::food}, {py::production}, {py::gold}, {py::science}, {py::culture}, {py::faith}};
     defs.terrains = {{111}, {112}};
     defs.terrain_changes = {{111, {py::food, 1}}, {112, {py::food, 2}}, {112, {py::production, 1}}};
     defs.districts = {{py::city_center}};
@@ -512,6 +514,16 @@ void test_granary() {
         plots_for_work[i].location = map.GetPlotXY(indices[i]);
     }
     rules.plots[center].district = &capital;
+    py::CityState capital_state{{0, owner.id}, center, &buildings};
+    capital_state.plots.assign(std::begin(indices), std::end(indices));
+    CityYields rates{city, citizens, queue, rules, capital_state};
+    const auto& types = defs.types;
+    rates.buildings.resize(4);
+    rates.buildings[palace].changes = {{types.production, 2}, {types.culture, 1}, {types.gold, 5},
+                                       {types.science, 2}};
+    rates.buildings[granary].changes = {{types.food, 1}};
+    rates.religion = &belief;
+    inputs.yields = &rates;
     constexpr WorkerYield worker_yields[]{{0}, {1}, {2}, {3}, {4}, {5}};
     PopulationEffects population{citizens, {.city = {0, owner.id}, .plots = plots_for_work,
                                           .yields = worker_yields}};
@@ -536,8 +548,11 @@ void test_granary() {
     state.SetProjectProduction(true);
     check(state.GetProjectProduction(), "set project production");
     const auto before = state.ResolveGrowth(inputs);
-    check(before.food_yield_q8 == 1024 && before.housing == 6 && before.amenities == 2,
-          "before completion");
+    check(before.food_yield_q8 == 1024 && before.housing == 6 && before.amenities == 2 &&
+          rates.GetProductionYield() == 1024 && queue.GetConstructionPlot(granary) == center,
+          "Palace and first worker before completion");
+    rates.project = 0x1234;
+    rates.effects[types.food].project_q8 = 123;
 
     bool first = true;
     border.culture_yield_q8 = [&] {
@@ -587,6 +602,8 @@ void test_granary() {
     check(owner.trace == std::vector<std::string_view>{
               "religion", "culture", "identity", "citizens", "combat", "power"},
           "first activation order");
+    check(rates.project == 0xffffffffu && !rates.effects[types.food].project_q8 &&
+          rates.GetProductionYield() == 1280, "project yield reset and second worker production");
     check(scoring.cached_turn == 1 && scoring.cached_score == 7 && scoring.GetScore(2) == 9,
           "activation score precedes the new building and population");
     check(events.balances == std::vector<int>{128} && world_faith.players[0].faith_q8 == 128,
@@ -601,10 +618,8 @@ void test_granary() {
     owner.trace.clear();
     state.SetProjectProduction(true);
     district.attacks_remaining = 0;
-    queue.SetConstructionPlot(monument, center);
     queue.entries.push_back({{ProductionKind::building, monument}});
     inputs.production = {.cost = 60};
-    inputs.yield_q8 = inputs.base_q8 = 1280;
     ++upkeep.turn;
     turn.DoTurnActivate(true);
     check(owner.trace == std::vector<std::string_view>{
@@ -658,6 +673,14 @@ void test_activation_guards() {
     inputs.population = &other;
     reject();
     inputs.population = nullptr;
+    plot_yield::Definitions defs{{0, 1, 2, 3, 4, 5}};
+    plot_yield::Rules rules{map, defs};
+    plot_yield::CityState plots{{0, 3}, 0, &buildings};
+    CityYields mismatched{city, other_citizens, queue, rules, plots};
+    mismatched.buildings.resize(1);
+    inputs.yields = &mismatched;
+    reject();
+    inputs.yields = nullptr;
     inputs.production.wonder = true;
     reject();
 
