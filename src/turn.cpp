@@ -1085,7 +1085,8 @@ void WorldTurnManager::GreatPeopleDoTurn() {
         else effects.Run(world::Step::initialize_timeline);
         timeline_initialized = true;
     }
-    effects.CheckGuarantees(-1, -1);
+    if (great_people && great_people->grants) great_people->CheckGuarantees(-1, -1);
+    else effects.CheckGuarantees(-1, -1);
     if (great_people) great_people->CheckLapsedClaims();
     else effects.Run(world::Step::check_lapsed_claims);
 }

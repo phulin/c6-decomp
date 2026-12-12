@@ -43,9 +43,8 @@ struct Fixture : init::Effects, rel::Effects, rel::FoundingEffects, movement::Re
     rel::GameReligion game{map, *this};
     found_city::World cities{grants, game};
     std::vector<rel::CityReligion*> all;
-    std::optional<ru::GreatPerson> person{{6, 41}};
     std::vector<FoundingFailure> failures;
-    ru::FoundingRules rules{cities, *this, unit_types, [this](const auto&) { return person; }};
+    ru::FoundingRules rules{cities, *this, unit_types};
     ru::FoundReligion handler{rules, &failures};
     ops::Context context{0, unit_id, 0, -1, 31, 17, 8, true, true, true, false, false, true, true, 1, 1};
     ops::PathCache cache;
@@ -466,6 +465,8 @@ void unit_operation() {
           f.failures.back() == FoundingFailure::already_founded, "existing religion");
     f.game.religions = {};
     check(manager.CanStart(request), "operation manager eligibility");
+    actor.great_person_class = 6;
+    actor.great_person_individual = 41;
     f.rules.observer_can_see_player = f.rules.visible_to_local_player = true;
     ops::StartData data;
     h.Start(manager, ops::Node{request}, data);
@@ -491,7 +492,7 @@ void unit_operation() {
 
     Fixture other;
     auto second = other.manager();
-    other.person.reset();
+    other.unit().great_person_individual = 41; // Missing class keeps this an ordinary unit.
     other.rules.initial_beliefs = 1;
     other.handler.Start(second, ops::Node{request}, data);
     check(other.events.size() == 3 && other.activated == -1 && other.player().great_person_founder == -1 &&

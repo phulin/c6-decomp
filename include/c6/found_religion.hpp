@@ -57,18 +57,12 @@ struct PlayerOperations {
 
 namespace c6::religious_units {
 
-struct GreatPerson {
-    Id class_id;
-    Id individual;
-};
-
 enum class FoundingFailure { no_pantheon, already_founded, no_holy_city };
 
 struct FoundingRules {
     found_city::World& world;
     religion::FoundingEffects& effects;
     std::span<const bool> can_found; // IsFoundReligion, indexed by unit type.
-    std::function<std::optional<GreatPerson>(const initialization::StartingUnit&)> great_person;
     Id initial_beliefs = 2;
     bool observer_can_see_player = false;
     bool visible_to_local_player = false;

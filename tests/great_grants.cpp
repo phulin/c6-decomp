@@ -325,6 +325,40 @@ void patronage() {
     check(f.trace == "Z" && !f.units.State(0).treasury.GetGoldBalance(), "base cost still payable");
 }
 
+void world_guarantee() {
+    struct Effects : world::Effects {
+        void Run(world::Step) override { throw std::runtime_error("unexpected fallback"); }
+        std::uint32_t MapComponentCount() const override { return 0; }
+        void MapComponentTurn(std::uint32_t) override {}
+        void CheckGuarantees(Int, Int) override { throw std::runtime_error("unbound guarantees"); }
+        std::span<const Int> AliveMajors() const override { return {}; }
+        std::optional<Int> PercentVolcanoesActive(Int) const override { return {}; }
+        void ReportVolcano(Int, bool) override {}
+        bool IsRevealed(Int, Int) const override { return false; }
+        void NotifyVolcano(Int, Int, std::uint32_t) override {}
+        void CompilePossibleEvents(Int, world::EventChoices&) override {}
+        void LogPossibleEvents(Int) override {}
+        void ApplyEvent(const world::PossibleEvent&) override {}
+        Int DiplomaticFavorPerTurnQ8(Int, bool) const override { return 0; }
+        void ChangeDiplomaticFavor(Int, Int, Int) override {}
+        bool HasDiscussions() const override { return false; }
+    } effects;
+    Fixture f;
+    WorldTurnManager turns{f.gameplay, effects};
+    turns.timeline_initialized = true;
+    turns.great_people = &f.people;
+    f.people.gameplay = nullptr;
+    f.people.map_limits = {{0, 1}, {1, 1}};
+    f.people.AddGuarantee(0, 0, none);
+    turns.GreatPeopleDoTurn();
+    turns.GreatPeopleDoTurn();
+    const auto& units = f.units.State(0).units;
+    check(units.size() == 1 && units.begin()->second.IsGreatPerson() &&
+          units.begin()->second.operations.location == start && f.people.guarantees.empty() &&
+          f.people.past.timeline.size() == 1 && f.people.gameplay == &f.gameplay && !f.gameplay.calls,
+          "world turn awards the last available person once");
+}
+
 void guarantees() {
     Fixture f;
     auto& game = f.people;
@@ -383,6 +417,7 @@ int main() {
         grant();
         patronage();
         guarantees();
+        world_guarantee();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;

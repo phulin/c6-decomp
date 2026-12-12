@@ -353,9 +353,9 @@ void FoundReligion::Start(ops::Manager& manager, const ops::Node&, ops::StartDat
                       manager.operations.location.y});
     manager.Send({ops::EventType::started, hash, 0});
     Id individual = religion::none;
-    if (const auto person = rules.great_person(actor)) {
-        individual = person->individual;
-        manager.Send({ops::EventType(0x0379681d), 0, person->class_id, individual});
+    if (actor.IsGreatPerson()) {
+        individual = actor.great_person_individual;
+        manager.Send({ops::EventType(0x0379681d), 0, actor.great_person_class, individual});
     }
     const auto* plot = manager.context.has_plot ?
         world.religions.map.GetPlot(manager.operations.location) : nullptr;

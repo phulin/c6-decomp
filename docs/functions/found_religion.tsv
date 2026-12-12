@@ -26,7 +26,7 @@ rva	implementation	test	status	limits
 0x2d9e880	c6::religious_units::FoundReligion::FoundReligion	tests/found_religion.cpp unit_operation	implemented	Borrowed world and results
 0x2d9e8b0	c6::religious_units::FoundReligion::CanStart	tests/found_religion.cpp unit_operation	implemented	Supplied definition, placement count and failure codes without localization
 0x2d9eab0	c6::religious_units::FoundReligion::GetEligibleHolyCity	tests/found_religion.cpp holy_site	implemented	Unit overload
-0x2d9ead0	c6::religious_units::FoundReligion::Start	tests/found_religion.cpp unit_operation	implemented	Initialized game, supplied Great Person and visibility queries, external event consumers
+0x2d9ead0	c6::religious_units::FoundReligion::Start	tests/found_religion.cpp unit_operation	implemented	Initialized game, live Great Person identity and supplied visibility queries, external event consumers
 0x2d9ee10	c6::religious_units::FoundReligion::GetEligibleHolyCity	tests/found_religion.cpp holy_site	implemented	Player overload uses plot ownership and live district and building state
 0x2d9efd0	c6::religious_units::FoundReligion::MakeRequest	tests/found_religion.cpp unit_operation	implemented	Parameterless request
 0x2d9eff0	c6::religious_units::FoundReligion::GetOperationHash	tests/found_religion.cpp unit_operation	implemented	Native constant

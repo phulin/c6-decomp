@@ -33,7 +33,7 @@ The production build is C++ only. CMake builds a static library and a line-orien
 | [initialization](docs/initialization.md) | Script map setup, roster, starting position selection, teams and initial turn state. The [starting grants](docs/starting_grants.md) create units and formations. Map generation, placement queries and scripts require external state. |
 | [governors](docs/governors.md) | Appointment, promotion, assignment, establishment and selected effects. Player activation advances site time before city upkeep. |
 | [identity](docs/identity.md) | City loyalty, pressure, forecasts and transfer selection. The [transfer manager](docs/city_transfer.md) performs deferred ownership changes and refreshes roster views. |
-| [Great People](docs/great_people.md) | Global timeline and gameplay RNG, player points, faith, recruitment and era costs. Unit grants remain external. |
+| [Great People](docs/great_people.md) | Global timeline and gameplay RNG, player points, faith, recruitment and era costs. The [grant manager](docs/great_grants.md) places units and processes guarantees before lapsed claims. |
 | [district adjacency](docs/district_adjacency.md) | Plot and district bonuses and penalties use the initialized map and rule data. |
 | [eras](docs/eras.md) | Era changes, golden and dark ages, commemorations, player era progression and pressure ranking. A four-turn test connects a golden age, Congress and a city-state trade quest. |
 | [score](docs/score.md) | Score by category, era changes and per-turn caching. The activation test uses live buildings and population. |
@@ -74,6 +74,8 @@ The production build is C++ only. CMake builds a static library and a line-orien
 | [purchase](docs/purchase.md) | City purchases with gold and faith. Archived Scout and Monument cases check gold prices and resulting balances. Plot purchases use live borders and worker reassignment. Purchase and training can use the same unit placement manager. Some eligibility checks remain external. |
 | [production](docs/production.md) | CityBuildQueue handles request admission, queue insertion, progress, estimates, modifiers, overflow and salvage. Ordinary building completion updates placement, era and statistics. Unit training charges resources, checks upgrades and applies completion effects. District and project completion include repair and project costs. Some placement effects remain open. |
 | [training](docs/training.md) | Scout training and purchase checks match unit ID, formation, plot, remaining movement and RNG. Religious units retain their strength and charges. |
+| [visibility](docs/visibility.md) | The new-game path allocates player sight and discovery from map geometry. Sight sharing, hidden layers and revealed tiles have direct tests. |
+| [religion founding](docs/found_religion.md) | The unit operation reads the granted individual and class, sets a holy city and removes the founder. Separate player operations choose the religion and add beliefs. |
 | [religious units](docs/religious_units.md) | Spread Religion, Remove Heresy, charges and initiation yields. Some observers remain external. |
 | [weather](docs/weather.md) | Storm movement, drought expiry and recurring effects run before event selection. Grouped notices follow selection. Names and visibility use callbacks. |
 | [autoplay](docs/autoplay.md) | Post-initialization and turn updates transfer player control and restore the selected observer. Scripts and visibility changes use hooks. |
