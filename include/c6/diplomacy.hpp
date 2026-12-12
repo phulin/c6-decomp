@@ -12,6 +12,8 @@
 #include <span>
 #include <vector>
 
+namespace c6::contact { struct Manager; struct VisibilitySource; }
+
 namespace c6::diplomacy {
 
 using Int = std::int32_t;
@@ -53,6 +55,8 @@ struct Statement {
     Id response = 0;
     Int ai_state = 0;
     Id reason = 0;
+    Id subtype = 0xb6fa1284;
+    PlotCoord hospitality_city{-9999, -9999};
 };
 
 struct Manager;
@@ -165,6 +169,11 @@ struct Message {
 
 struct DiplomaticRelations;
 
+struct VisibilityAddition {
+    Int amount, source, origin;
+    bool operator==(const VisibilityAddition&) const = default;
+};
+
 struct PlayerDiplomacy {
     Int player = -1;
     Manager* manager = nullptr;
@@ -190,6 +199,41 @@ struct PlayerDiplomacy {
     Int alliance_research_turns = 0, grievance_decay_modifier = 0;
     bool shared_visibility = false, grievance_decay_disabled = false;
     std::array<Int, 64> open_borders_from{}, borders_closed_turn{};
+
+    std::map<Int, std::map<Id, Id>> gossip{};
+    std::array<bool, 64> delegation{}, embassy{};
+    std::array<Int, 64> visibility{};
+    std::array<Int, 64> visibility_source = [] {
+        std::array<Int, 64> sources;
+        sources.fill(-1);
+        return sources;
+    }();
+    std::array<Int, 64> met_era = [] {
+        std::array<Int, 64> eras;
+        eras.fill(-1);
+        return eras;
+    }();
+    std::vector<VisibilityAddition> additions{};
+
+    [[nodiscard]] bool HasMet(Int other, const DiplomaticRelations&) const;
+    [[nodiscard]] Int GetMetTurn(Int other, const DiplomaticRelations&) const;
+    [[nodiscard]] Int GetNumMinorsMet(const contact::Manager&) const;
+    void SetHasMet(Int other, const contact::Manager&);
+    void OnPlayersMet(Int first, Int second, const contact::Manager&);
+    [[nodiscard]] bool HasAllied(Int other, const DiplomaticRelations&) const;
+    [[nodiscard]] bool HasDelegationAt(Int other) const;
+    [[nodiscard]] bool HasEmbassyAt(Int other) const;
+    [[nodiscard]] Int GetVisibilityOn(Int other) const;
+    [[nodiscard]] Int GetVisibilitySource(Int other) const;
+    void SetVisibilityOn(Int other, Int level, const DiplomaticRelations&);
+    void SetVisibilitySource(Int other, Int source);
+    void AddDynamicVisibility(Int amount, Int source, Int origin);
+    void RemoveDynamicVisibility(Int source);
+    [[nodiscard]] std::vector<VisibilityAddition> GetDynamicVisibility(Int source) const;
+    [[nodiscard]] bool IsVisibilitySourceActive(Int other, const contact::VisibilitySource&,
+                                                const contact::Manager&) const;
+    void RecheckVisibilityOn(Int other, const contact::Manager&);
+    void RecheckVisibilityOnAll(const contact::Manager&);
 
     [[nodiscard]] Int GetAlliancePointsWithPlayer(Int other) const;
     void ChangeAlliancePointsWithPlayer(Int other, Int delta);
