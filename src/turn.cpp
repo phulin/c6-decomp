@@ -5,6 +5,7 @@
 #include "c6/score.hpp"
 #include "c6/governors.hpp"
 #include "c6/fortify.hpp"
+#include "c6/improvement_capture.hpp"
 #include "c6/upkeep.hpp"
 #include "c6/trade.hpp"
 #include "c6/unit_activation.hpp"
@@ -125,6 +126,14 @@ void PlayerTurnManager::SetProcessedTurn(movement::Id id, bool processed) {
     }
 }
 
+// Linux XP2 RVA 0x2a5b250
+void PlayerCities::DoTurnActivate(std::int32_t player) noexcept {
+    ImprovementCapture::HandleImprovementVisResets(player);
+}
+
+// Linux XP2 RVA 0x269be70
+void PlayerHeroes::DoTurn() noexcept {}
+
 // Linux XP2 RVA 0x2ba0b60
 void PlayerTurnManager::DoTurnActivate(bool first) {
     using enum ActivationStep;
@@ -193,6 +202,13 @@ void PlayerTurnManager::DoTurnActivate(bool first) {
                 case influence:
                     u.influence.AccrueTurn(u.influence_context, u.observe_influence);
                     break;
+                case cities:
+                    if (improvements) PlayerCities::DoTurnActivate(improvements->player);
+                    else effects.Run(step);
+                    break;
+                case heroes:
+                    PlayerHeroes::DoTurn();
+                    break;
                 case congress:
                     if (u.congress) u.congress->DoTurn();
                     else effects.Run(step);
@@ -232,7 +248,8 @@ void PlayerTurnManager::DoTurnActivate(bool first) {
         }
         effects.Run(eras);
         effects.Run(forced_unit_rebase);
-        effects.Run(improvement_captures);
+        if (improvements) improvements->ExecuteImprovementCaptures();
+        else effects.Run(improvement_captures);
 
         // XP2 defers transfers by ID. Later city work can change both the
         // owner and the transfer target of an already visited city.

@@ -111,6 +111,7 @@ struct PlayerCities {
     const PlayerTurn& owner;
     // Resolved queues in live city container order.
     std::span<CityBuildQueue* const> queues;
+    static void DoTurnActivate(std::int32_t player) noexcept;
     void RemoveUnassignedProductionOverflow();
     void DoSetTurnComplete(std::uint32_t reason);
 };
@@ -220,6 +221,11 @@ struct UnitEndEffects : combat::HealthEffects {
 };
 
 struct UnitStart;
+struct ImprovementCapture;
+
+struct PlayerHeroes {
+    static void DoTurn() noexcept;
+};
 
 struct PlayerTurnManager {
     movement::Player& player;
@@ -230,6 +236,7 @@ struct PlayerTurnManager {
     UnitEndEffects* unit_end = nullptr;
     UnitStart* unit_start = nullptr;
     PlayerCities* completion_cities = nullptr;
+    ImprovementCapture* improvements = nullptr;
 
     [[nodiscard]] bool IsBarbarian() const noexcept;
     void SetAttacksRemaining(movement::Id unit, std::int32_t value);

@@ -51,6 +51,7 @@ cpp_checks!(found_city);
 cpp_checks!(research);
 cpp_checks!(production);
 cpp_checks!(movement);
+cpp_checks!(improvement_capture);
 cpp_checks!(treasury);
 cpp_checks!(city_turn);
 cpp_checks!(deals);
