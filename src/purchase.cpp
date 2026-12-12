@@ -141,7 +141,7 @@ void PurchaseRequest::SetPlot(PlotCoord location) {
 
 // Linux XP2 RVA 0x281d9f0
 bool CityCommandManager::MakePlot(PlotCoord location, PurchaseRequest& request) const {
-    if (!purchase) return false;
+    if (!purchase || !handlers.GetHandlerFromHash(CityCommand::purchase)) return false;
     request = {};
     request.SetPlot(location);
     return true;
@@ -164,7 +164,7 @@ void PurchaseRequest::SetUnit(Int index, Int formation, Int plot, Yield currency
 
 // Linux XP2 RVA 0x281d7c0
 bool CityCommandManager::MakeBuilding(Int index, Int plot, Yield yield, PurchaseRequest& request) const {
-    if (!purchase) return false;
+    if (!purchase || !handlers.GetHandlerFromHash(CityCommand::purchase)) return false;
     request = {};
     request.SetBuilding(index, plot, yield);
     return true;
@@ -172,7 +172,7 @@ bool CityCommandManager::MakeBuilding(Int index, Int plot, Yield yield, Purchase
 
 // Linux XP2 RVA 0x281d930
 bool CityCommandManager::MakeUnit(Int index, Int formation, Int plot, Yield yield, PurchaseRequest& request) const {
-    if (!purchase) return false;
+    if (!purchase || !handlers.GetHandlerFromHash(CityCommand::purchase)) return false;
     request = {};
     request.SetUnit(index, formation, plot, yield);
     return true;
@@ -571,23 +571,18 @@ bool CityPurchase::UpdatesEndTurnBlockingState() const noexcept {
     return false;
 }
 
-// Partial. Bind the common command manager to this city's purchase handler.
-// Linux XP2 RVA 0x281b230
+// Adapters for callers using decoded purchase parameters directly.
 bool CityCommandManager::CanStart(const PurchaseRequest& request, bool preview,
     std::vector<std::uint32_t>* plot_results) const {
-    if (!purchase) return false;
-    return CheckCityCommand(turns, purchase->owner.id, paused, preview,
-        [&] { return purchase->CanStart(request, preview, plot_results); });
+    CityCommandResults result;
+    const auto accepted = CanStart({handlers.GetHandlerIDFromHash(CityCommand::purchase), request},
+        preview, plot_results ? &result : nullptr);
+    if (accepted && plot_results && !result.plots.empty()) *plot_results = std::move(result.plots);
+    return accepted;
 }
 
-// Partial. Purchase never requests a blocker update.
-// Linux XP2 RVA 0x281b1b0
 bool CityCommandManager::Start(const PurchaseRequest& request) const {
-    if (!purchase) return false;
-    bool created = false;
-    StartCityCommand([&] { created = purchase->Start(request); },
-        [&] { return purchase->UpdatesEndTurnBlockingState(); }, [] {});
-    return created;
+    return Start({handlers.GetHandlerIDFromHash(CityCommand::purchase), request});
 }
 
 } // namespace c6

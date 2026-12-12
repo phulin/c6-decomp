@@ -82,6 +82,9 @@ struct CityHexspace {
     [[nodiscard]] static std::uint32_t GetNumPlots();
     [[nodiscard]] static const Map::Plot* GetPlotFromCenterLocation(const Map&, PlotCoord, Id index);
     [[nodiscard]] static const Map::Plot* GetPlotFromCityIndex(const Map&, const Record&, Id index);
+    [[nodiscard]] static Id GetCityIndexFromPlot(PlotCoord center, PlotCoord target, Id width, Id height,
+        bool wrap_x, bool wrap_y);
+    [[nodiscard]] static Id GetCityIndexFromPlot(const Map&, const Record&, const Map::Plot&);
 };
 
 struct Player {

@@ -230,14 +230,6 @@ void CheckDispatch() {
     turns.phases[0].segment->strategic = true;
     auto& player = turns.players[0];
     player.human = true;
-    int calls = 0;
-    const auto eligible = [&] { ++calls; return true; };
-    Check(!CheckCityCommand(turns, 0, false, false, eligible) && calls == 0 &&
-          CheckCityCommand(turns, 0, true, true, eligible) && calls == 1, "manager gates validation");
-    std::string order;
-    StartCityCommand([&] { order += 's'; }, [&] { order += 'q'; return true; }, [&] { order += 'u'; });
-    StartCityCommand([&] { order += 's'; }, [&] { order += 'q'; return false; }, [&] { order += 'u'; });
-    Check(order == "squsq", "manager checks blocking after execution");
     CityCommandManager manager{turns, nullptr};
     PurchaseRequest stale;
     stale.SetUnit(8, 2, 3, Yield::faith);
@@ -253,6 +245,11 @@ void CheckDispatch() {
     stale.SetPlot({1, 2});
     Check(stale.plot == PlotCoord{1, 2} && !stale.parameters && stale.yield == Yield::gold,
           "plot setter changes kind and location without changing currency");
+    CityCommandRegistry empty;
+    CityCommandManager missing{turns, &f.p, false, nullptr, empty};
+    Check(!missing.MakeUnit(1, 1, 1, Yield::gold, stale) && !missing.MakeBuilding(1, 1, Yield::faith, stale) &&
+        !missing.MakePlot({3, 4}, stale) && !missing.CanStart(gold_unit, true) && !missing.Start(gold_unit) &&
+        stale.plot == PlotCoord{1, 2}, "missing registration skips purchase and preserves parameters");
     manager.purchase = &f.p;
     Check(manager.MakePlot({3, 4}, stale) && stale.plot == PlotCoord{3, 4} &&
           stale.yield == Yield::none && !manager.CanStart(stale, true), "fresh plot request, no territory");

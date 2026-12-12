@@ -1,0 +1,414 @@
+#include "c6/city_commands.hpp"
+
+#include "c6/builder.hpp"
+#include "c6/city_transfer.hpp"
+#include "c6/monopolies.hpp"
+#include "c6/purchase.hpp"
+
+#include <algorithm>
+#include <stdexcept>
+
+namespace c6 {
+namespace {
+using Int = std::int32_t;
+using Hash = std::uint32_t;
+using found_city::CityHexspace;
+using city_transfer::Destroy;
+
+WorkerYield& YieldAt(std::span<WorkerYield> focus, Int yield) {
+    if (static_cast<Hash>(yield) >= focus.size()) throw std::out_of_range("missing citizen focus");
+    return focus[yield];
+}
+
+Destroy::Request Decision(const CityCommand& command) {
+    const auto* directive = std::get_if<Int>(&command.parameters);
+    return {command.type, directive ? std::optional<Int>(*directive) : std::nullopt};
+}
+
+} // namespace
+
+// Linux XP2 RVA 0x2819290
+void CityCommandRegistry::Handler::Register(Id id) {
+    type = id;
+}
+
+// Linux XP2 RVA 0x2819460
+Int CityCommandRegistry::Handler::GetType() const {
+    return type;
+}
+
+// Linux XP2 RVA 0x2705d30
+Hash CityCommandRegistry::Handler::GetHash() const {
+    return hash;
+}
+
+// Linux XP2 RVA 0x281b3e0
+void CityCommandRegistry::Register(Handler handler) {
+    const auto found = std::ranges::find(handlers, handler.GetHash(), &Handler::GetHash);
+    handler.Register(static_cast<Id>(found - handlers.begin()));
+    if (found != handlers.end()) {
+        *found = std::move(handler);
+        return;
+    }
+    handlers.push_back(std::move(handler));
+    ids[handlers.back().GetHash()] = handlers.back().GetType();
+}
+
+// Linux XP2 RVA 0x281afd0
+void CityCommandRegistry::UnregisterCommands() {
+    handlers.clear();
+    ids.clear();
+}
+
+// Linux XP2 RVA 0x281b0d0
+Int CityCommandRegistry::GetHandlerIDFromHash(Hash hash) const {
+    const auto it = ids.find(hash);
+    return it == ids.end() ? -1 : it->second;
+}
+
+// Linux XP2 RVA 0x281b130
+Hash CityCommandRegistry::GetHash(Id type) const {
+    const auto key = static_cast<Hash>(type);
+    if (key < handlers.size()) return handlers[key].GetHash();
+    return ids.contains(key) ? key : 0xffffffffu;
+}
+
+// Guard malformed indices in addition to the native -1 sentinel.
+// Linux XP2 RVA 0x281b050
+const CityCommandRegistry::Handler* CityCommandRegistry::GetHandler(Id type) const {
+    return static_cast<Hash>(type) < handlers.size() ? &handlers[type] : nullptr;
+}
+
+// Linux XP2 RVA 0x281b0a0
+const CityCommandRegistry::Handler* CityCommandRegistry::GetHandlerFromHash(Hash hash) const {
+    const auto id = GetHandlerIDFromHash(hash);
+    return id == -1 ? nullptr : GetHandler(id);
+}
+
+// Linux XP2 RVA 0x2819480
+void CityCommandRegistry::RegisterSetFocus() {
+    Register({CityCommand::set_focus, SetFocus::CanStart, SetFocus::Start,
+        [](const auto&) { return SetFocus::UpdatesEndTurnBlockingState(); }});
+}
+
+// Linux XP2 RVA 0x281a790
+void CityCommandRegistry::RegisterManageCitizen() {
+    Register({CityCommand::manage_citizen, ManageCitizen::CanStart, ManageCitizen::Start,
+        [](const auto&) { return ManageCitizen::UpdatesEndTurnBlockingState(); }});
+}
+
+// Linux XP2 RVA 0x281eaa0
+void CityCommandRegistry::RegisterSwapTileOwner() {
+    Register({CityCommand::swap_tile_owner, SwapTileOwner::CanStart, SwapTileOwner::Start,
+        [](const auto&) { return SwapTileOwner::UpdatesEndTurnBlockingState(); }});
+}
+
+// Linux XP2 RVA 0x2704f30
+void CityCommandRegistry::RegisterPurchase() {
+    Register({CityCommand::purchase,
+        [](const auto& manager, const auto& request, bool preview, CityCommandResults* results) {
+            const auto* item = std::get_if<PurchaseRequest>(&request.parameters);
+            return manager.purchase && item && manager.purchase->CanStart(*item, preview,
+                results ? &results->plots : nullptr);
+        },
+        [](const auto& manager, const auto& request) {
+            const auto* item = std::get_if<PurchaseRequest>(&request.parameters);
+            return manager.purchase && item && manager.purchase->Start(*item);
+        },
+        [](const auto& manager) {
+            return manager.purchase && manager.purchase->UpdatesEndTurnBlockingState();
+        }});
+}
+
+// Linux XP2 RVA 0x281ff00
+void CityCommandRegistry::RegisterDestroy() {
+    Register({CityCommand::destroy,
+        [](const auto& manager, const auto& request, bool, CityCommandResults*) {
+            if (!manager.context) return false;
+            auto& ctx = *manager.context;
+            return Destroy{ctx.world, request.type}.CanStart(&ctx.world.state(ctx.city).activation,
+                Decision(request));
+        },
+        [](const auto& manager, const auto& request) {
+            if (!manager.context) return false;
+            auto& ctx = *manager.context;
+            Destroy{ctx.world, request.type}.Start(ctx.city, Decision(request));
+            return true;
+        },
+        [](const auto&) { return Destroy::UpdatesEndTurnBlockingState(); }});
+}
+
+// City command registration order from XP2 InitializeComponents (0x2d77d86).
+// Preserve the indices of unsupported handlers without accepting those commands.
+const CityCommandRegistry& CityCommandRegistry::XP2() {
+    static const CityCommandRegistry stock = [] {
+        CityCommandRegistry registry;
+        registry.RegisterPurchase();
+        registry.Register({0x8abcccc1}); // RangeAttack
+        registry.RegisterSetFocus();
+        registry.RegisterManageCitizen();
+        registry.RegisterDestroy();
+        registry.Register({0x28a1a8d9}); // WMDStrike
+        registry.RegisterSwapTileOwner();
+        registry.Register({0xd79111d4}); // NameCity
+        return registry;
+    }();
+    return stock;
+}
+
+// Linux XP2 RVA 0x281b230
+bool CityCommandManager::CanStart(const CityCommand& request, bool preview, CityCommandResults* results) const {
+    if (!context && !purchase) return false;
+    const auto owner = context ? context->city.key.owner : purchase->owner.id;
+    const auto& player = turns.players.at(owner);
+    if (!preview && (!player.IsTurnActive() || !turns.IsAllowStrategicCommands(owner) ||
+        (player.human && paused))) return false;
+    const auto* handler = handlers.GetHandler(request.type);
+    return handler && handler->can_start && handler->can_start(*this, request, preview, results);
+}
+
+// Linux XP2 RVA 0x281b1b0
+bool CityCommandManager::Start(const CityCommand& request) const {
+    const auto* handler = handlers.GetHandler(request.type);
+    if (!handler || !handler->start) return false;
+    // Rejecting a rebel city may retire the record before the blocker call.
+    const auto key = context ? context->city.key : WorkerCityID{-1, 0};
+    const bool result = handler->start(*this, request);
+    if (handler->updates_blocking && handler->updates_blocking(*this) && context) {
+        const auto& update = context->world.effects.update_blocking;
+        if (update) {
+            const auto* live = context->world.Find(key);
+            update(live ? live->key.owner : key.owner);
+        }
+    }
+    return result;
+}
+
+WorkerInputs CityCommandContext::Workers() const {
+    auto inputs = world.cities.workers(city);
+    inputs.city = city.key;
+    if (!focus.empty()) inputs.yields = focus;
+    return inputs;
+}
+
+// Linux XP2 RVA 0x28192a0
+void CityCommandContext::BaseStart(Hash hash) const {
+    if (city.key.owner == world.cities.grants.game.processor.local_player && report_command)
+        report_command(city.key, district.value_or(center_district), hash, 0);
+}
+
+// Linux XP2 RVA 0x286faf0
+bool CityCommandContext::IsYieldFavored(Int index) const {
+    return YieldAt(focus, index).favored;
+}
+
+// Linux XP2 RVA 0x286fb10
+bool CityCommandContext::IsYieldDisfavored(Int index) const {
+    return YieldAt(focus, index).disfavored;
+}
+
+// Linux XP2 RVA 0x286fa30
+void CityCommandContext::SetFavoredYield(Int index, bool enabled) const {
+    YieldAt(focus, index).favored = enabled;
+    city.citizens.ReallocateCitizens(city.city, Workers());
+    if (report_focus) report_focus(0xe808a01e, city.key);
+}
+
+// Linux XP2 RVA 0x286fa90
+void CityCommandContext::SetDisfavoredYield(Int index, bool enabled) const {
+    YieldAt(focus, index).disfavored = enabled;
+    city.citizens.ReallocateCitizens(city.city, Workers());
+    if (report_focus) report_focus(0xe808a01e, city.key);
+}
+
+// Linux XP2 RVA 0x2819760
+void SetFocus::SetParameters(CityCommand& request, Int yield, bool enabled) {
+    request.parameters = CityCommand::Focus{0, yield, enabled};
+}
+
+// Linux XP2 RVA 0x2819790
+bool SetFocus::MakeRequest(const CityCommandRegistry& registry, Int yield, bool enabled, CityCommand& request) {
+    const auto* handler = registry.GetHandlerFromHash(CityCommand::set_focus);
+    if (!handler) return false;
+    request.type = handler->GetType();
+    SetParameters(request, yield, enabled);
+    return true;
+}
+
+// Linux XP2 RVA 0x28196c0
+bool SetFocus::CanStart(const CityCommandManager&, const CityCommand&, bool, CityCommandResults*) {
+    return true;
+}
+
+// Linux XP2 RVA 0x28196d0
+bool SetFocus::Start(const CityCommandManager& manager, const CityCommand& request) {
+    const auto* focus = std::get_if<CityCommand::Focus>(&request.parameters);
+    const auto* ctx = manager.context;
+    if (!focus || !ctx) return false;
+    if (focus->mode == 0) ctx->SetFavoredYield(focus->yield, focus->enabled);
+    else ctx->SetDisfavoredYield(focus->yield, focus->enabled);
+    ctx->BaseStart(CityCommand::set_focus);
+    return true;
+}
+
+// Linux XP2 RVA 0x2819a10
+bool SetFocus::UpdatesEndTurnBlockingState() {
+    return false;
+}
+
+// Linux XP2 RVA 0x2899050
+bool CityCommandContext::GetManagedPlots(CityCommandResults* results) const {
+    const auto* map = world.cities.grants.game.map;
+    if (!map) return false;
+    const auto inputs = Workers();
+    CityCommandResults values;
+    const auto& citizens = city.citizens;
+    for (Int i = 0; i < static_cast<Int>(CityHexspace::GetNumPlots()); ++i) {
+        const auto* plot = CityHexspace::GetPlotFromCityIndex(*map, city, i);
+        if (!plot || (!citizens.CanWork(i, inputs) && plot->location != city.identity.location)) continue;
+        values.plots.push_back(plot->index);
+        values.workers.push_back(citizens.GetPlotIndexWorkers(i));
+        values.capacities.push_back(citizens.GetPlotWorkerCapacity(i, inputs));
+        values.forced.push_back(citizens.GetPlotForcedWorkers(i));
+    }
+    if (values.plots.empty()) return false;
+    if (results) *results = std::move(values);
+    return true;
+}
+
+// Linux XP2 RVA 0x281ab30
+void ManageCitizen::SetParameters(CityCommand& request, PlotCoord location) {
+    request.parameters = CityCommand::Location{location, 5};
+}
+
+// Linux XP2 RVA 0x281ab60
+bool ManageCitizen::MakeRequest(const CityCommandRegistry& registry, PlotCoord location, CityCommand& request) {
+    const auto* handler = registry.GetHandlerFromHash(CityCommand::manage_citizen);
+    if (!handler) return false;
+    request.type = handler->GetType();
+    SetParameters(request, location);
+    return true;
+}
+
+// Linux XP2 RVA 0x281a990
+bool ManageCitizen::CanStart(const CityCommandManager& manager, const CityCommand& request,
+    bool, CityCommandResults* results) {
+    const auto* params = std::get_if<CityCommand::Location>(&request.parameters);
+    return params && params->kind == 5 && manager.context && manager.context->GetManagedPlots(results);
+}
+
+// Linux XP2 RVA 0x281a9d0
+bool ManageCitizen::Start(const CityCommandManager& manager, const CityCommand& request) {
+    const auto* params = std::get_if<CityCommand::Location>(&request.parameters);
+    const auto* ctx = manager.context;
+    if (!params || params->kind != 5 || !ctx) return false;
+    const auto* map = ctx->world.cities.grants.game.map;
+    const auto* plot = map ? map->GetPlot(params->plot) : nullptr;
+    if (!plot) return false; // Native GetCityIndexFromPlot assumes a resolved plot.
+    auto& city = ctx->city;
+    const auto index = CityHexspace::GetCityIndexFromPlot(*map, city, *plot);
+    city.citizens.ForceWorkerToPlot(index, city.city, ctx->Workers());
+    if (ctx->report_managed) ctx->report_managed(city.key, city.identity.location);
+    ctx->BaseStart(CityCommand::manage_citizen);
+    return true;
+}
+
+// Linux XP2 RVA 0x281ad00
+bool ManageCitizen::UpdatesEndTurnBlockingState() {
+    return false;
+}
+
+// Linux XP2 RVA 0x2882890
+void CityCommandContext::CheckSwapNeighbor(const Map::Plot* neighbor, bool& adjacent, bool& other_center) const {
+    if (!neighbor) return;
+    const auto& tile = world.cities.plots.at(neighbor->index);
+    if (tile.purchased == city.key) adjacent = true;
+    else if (tile.city) other_center = true;
+}
+
+// Linux XP2 RVA 0x2881a50
+bool CityCommandContext::CanSwapPlotFromCity(PlotCoord location) const {
+    const auto* map = world.cities.grants.game.map;
+    const auto* plot = map ? map->GetPlot(location) : nullptr;
+    if (!plot) return false;
+    const auto& tile = world.cities.plots.at(plot->index);
+    const auto* owner = tile.purchased ? world.Find(*tile.purchased) : nullptr;
+    if (!owner || owner->key == city.key || owner->key.owner != city.key.owner) return false;
+    const auto& states = world.states.at(owner->key.owner);
+    const auto state = states.find(owner->key.id);
+    if (state != states.end() && state->second.activation.GetJustConqueredFrom() != -1) return false;
+    if (world.IsOccupied(*owner, true) || tile.district != -1) return false;
+    const builder::Improvement* improvement = nullptr;
+    if (tile.improvement != -1) {
+        if (static_cast<Hash>(tile.improvement) >= improvements.size())
+            throw std::out_of_range("missing swap improvement");
+        improvement = &improvements[tile.improvement];
+        if (improvement->one_per_city) return false;
+    }
+    if (map->GetPlotDistance(plot->index, map->GetPlotIndex(city.identity.location)) > 3) return false;
+    bool adjacent = false, other_center = false;
+    map->IterateRing(location.x, location.y, 1, [&](const auto* neighbor) {
+        CheckSwapNeighbor(neighbor, adjacent, other_center);
+    });
+    if (!adjacent || other_center) return false;
+    if (economic && economic->IsAllowedToUse(city.key.owner) && improvement &&
+        (improvement->mode == builder::Mode::industry || improvement->mode == builder::Mode::corporation))
+        return false;
+    return true;
+}
+
+// Linux XP2 RVA 0x2881d60
+void CityCommandContext::SwapPlotFromCity(PlotCoord location) const {
+    if (CanSwapPlotFromCity(location)) world.cities.AnnexPlot(city, location);
+}
+
+// Linux XP2 RVA 0x281eeb0
+void SwapTileOwner::SetParameters(CityCommand& request, PlotCoord location) {
+    request.parameters = CityCommand::Location{location, 6};
+}
+
+// Linux XP2 RVA 0x281ef60
+bool SwapTileOwner::MakeRequest(const CityCommandRegistry& registry, PlotCoord location, CityCommand& request) {
+    const auto* handler = registry.GetHandlerFromHash(CityCommand::swap_tile_owner);
+    if (!handler) return false;
+    request.type = handler->GetType();
+    SetParameters(request, location);
+    return true;
+}
+
+// Linux XP2 RVA 0x281ec80
+bool SwapTileOwner::CanStart(const CityCommandManager& manager, const CityCommand& request,
+    bool preview, CityCommandResults* results) {
+    const auto* params = std::get_if<CityCommand::Location>(&request.parameters);
+    const auto* ctx = manager.context;
+    if (!params || params->kind != 6 || !ctx) return false;
+    const auto* map = ctx->world.cities.grants.game.map;
+    if (!map) return false;
+    std::vector<Hash> plots;
+    for (Int i = 0; i < static_cast<Int>(CityHexspace::GetNumPlots()); ++i) {
+        const auto* plot = CityHexspace::GetPlotFromCityIndex(*map, ctx->city, i);
+        if (!plot || !ctx->CanSwapPlotFromCity(plot->location)) continue;
+        if (preview) return true;
+        plots.push_back(plot->index);
+    }
+    if (plots.empty()) return false;
+    if (results) results->plots = std::move(plots);
+    return true;
+}
+
+// Linux XP2 RVA 0x281edf0
+bool SwapTileOwner::Start(const CityCommandManager& manager, const CityCommand& request) {
+    const auto* params = std::get_if<CityCommand::Location>(&request.parameters);
+    const auto* ctx = manager.context;
+    if (!params || !ctx || !ctx->CanSwapPlotFromCity(params->plot)) return false;
+    ctx->SwapPlotFromCity(params->plot);
+    ctx->BaseStart(CityCommand::swap_tile_owner);
+    return true;
+}
+
+// Linux XP2 RVA 0x281f0f0
+bool SwapTileOwner::UpdatesEndTurnBlockingState() {
+    return false;
+}
+
+} // namespace c6

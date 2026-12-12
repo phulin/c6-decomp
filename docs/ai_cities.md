@@ -1,6 +1,6 @@
 # City AI turns and production
 
-The [function records](functions/ai_cities.tsv) cover 51 Linux XP2 entries. The C++ checks in [tests/ai_cities.cpp](../tests/ai_cities.cpp) exercise each entry with synthetic inputs. The two partial entries are signal initialization and the city command path for food focus.
+The [function records](functions/ai_cities.tsv) cover 49 Linux XP2 entries. The C++ checks in [tests/ai_cities.cpp](../tests/ai_cities.cpp) exercise each entry with synthetic inputs. Signal initialization remains partial.
 
 ## Binding an initialized game
 
@@ -20,4 +20,4 @@ Each pass resolves the player's current city IDs in roster order. The native gam
 
 The local research in `c6-re/docs/native-arena-city-rich-score-frontier.md` and `c6-re/docs/native-arena-planning-whitelist.md` identifies the CityManager loop, priority listeners and the human purchase gate. The pinned XP2 ELF disassembly and DWARF supply the additional branches, field meanings and numeric types. The stock task bias of 80 comes from the supplied Base global parameters. The original gameplay process was not run for these checks.
 
-Trade updates, district and terrain analysis, food curves, defender and unit scoring, job scheduling, contract-specific operations, military operations, behavior tree registration and trigger execution use host bindings. `Step` identifies the ordered analysis calls. Supply plot scores and unit efficiency rows directly when those producers are absent. The focus path directly invokes citizen reallocation and reporting without encoding a SetFocus command. Native save handles, concurrent job execution, logging and tree owner labels are outside this implementation. Production and purchases retain their existing eligibility, placement and creation limits.
+Trade updates, district and terrain analysis, food curves, defender and unit scoring, job scheduling, contract-specific operations, military operations, behavior tree registration and trigger execution use host bindings. `Step` identifies the ordered analysis calls. Supply plot scores and unit efficiency rows directly when those producers are absent. Food focus changes issue a [SetFocus command](city_commands.md) directly through Start. Native save handles, concurrent job execution, logging and tree owner labels are outside this implementation. Production and purchases retain their existing eligibility, placement and creation limits.

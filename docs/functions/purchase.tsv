@@ -7,14 +7,12 @@ rva	implementation	test	status	limits
 0x2705c40	c6::CityPurchase::CanPurchaseDistricts	tests/purchase.cpp CheckDistricts	implemented	City flag.
 0x2705c60	c6::CityPurchase::GetCanFaithPurchaseDistricts	tests/purchase.cpp CheckDistricts	implemented	Grant count supplied for the assigned governor.
 0x2705d40	c6::CityPurchase::UpdatesEndTurnBlockingState	tests/purchase.cpp CheckDispatch	implemented	-
-0x281b1b0	c6::StartCityCommand, c6::CityCommandManager::Start	tests/purchase.cpp CheckDispatch, CheckRecordedPurchases	partial	Handler lookup supplied. Purchase does not trigger a blocker update.
-0x281b230	c6::CheckCityCommand, c6::CityCommandManager::CanStart	tests/purchase.cpp CheckDispatch, CheckRecordedPurchases	partial	Resolved city owner, pause flag and handler. Only the plot list diagnostic.
 0x281d620	c6::PurchaseRequest::SetBuilding	tests/purchase.cpp CheckDispatch	implemented	Decoded parameter block and resolved plot.
 0x281d690	c6::PurchaseRequest::SetUnit	tests/purchase.cpp CheckDispatch	implemented	Decoded parameter block and resolved plot.
 0x281d6e0	c6::PurchaseRequest::SetPlot	tests/purchase.cpp CheckDispatch	implemented	Decoded coordinate in place of a production node.
-0x281d7c0	c6::CityCommandManager::MakeBuilding	tests/purchase.cpp CheckDispatch, CheckRecordedPurchases	implemented	Explicit plot and yield. Handler registration supplied.
-0x281d930	c6::CityCommandManager::MakeUnit	tests/purchase.cpp CheckDispatch, CheckRecordedPurchases	implemented	Explicit formation, plot and yield. Handler registration supplied.
-0x281d9f0	c6::CityCommandManager::MakePlot	tests/purchase.cpp CheckDispatch, tests/found_city.cpp test_recorded_plot_purchase	implemented	Handler registration supplied.
+0x281d7c0	c6::CityCommandManager::MakeBuilding	tests/purchase.cpp CheckDispatch, CheckRecordedPurchases	implemented	Explicit plot and yield. Uses the shared city command registry.
+0x281d930	c6::CityCommandManager::MakeUnit	tests/purchase.cpp CheckDispatch, CheckRecordedPurchases	implemented	Explicit formation, plot and yield. Uses the shared city command registry.
+0x281d9f0	c6::CityCommandManager::MakePlot	tests/purchase.cpp CheckDispatch, tests/found_city.cpp test_recorded_plot_purchase	implemented	Uses the shared city command registry.
 0x2820bd0	c6::CityPurchase::StartXP1	tests/purchase.cpp CheckUnits, CheckBuildings, CheckDistricts, tests/found_city.cpp test_plot_admission	partial	Resolved district plots and reports. Optional city training binding for unit creation and movement. AnnexPlot is partial.
 0x2887bc0	c6::CityPurchase::GetUnitPurchaseCost	tests/purchase.cpp CheckUnitPrices, CheckRecordedPurchases	implemented	Player cost cache, owner bonus and stock divisor.
 0x2887e30	c6::CityPurchase::GetBuildingPurchaseCost	tests/purchase.cpp CheckCityPrices, CheckRecordedPurchases	implemented	Definition cost, owner bonus, majority building eligibility and founder discount supplied.

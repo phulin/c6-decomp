@@ -6,7 +6,7 @@ and resource accounts as the queue. The [function records](functions/purchase.ts
 and [production records](functions/cities.tsv) give addresses and direct tests.
 
 `CityCommandManager::MakeUnit` and `MakeBuilding` resolve handler hash
-`0x58dbb288` through the binding, then replace the request parameters.
+`0x58dbb288` through the [city command registry](city_commands.md), then replace the request parameters.
 These are the overloads with explicit plot and currency. District requests
 use a decoded district node. Plot indices stand for resolved coordinates.
 

@@ -54,6 +54,30 @@ const Map::Plot* CityHexspace::GetPlotFromCityIndex(const Map& map, const Record
     return GetPlotFromCenterLocation(map, city.identity.location, index);
 }
 
+// Linux XP2 RVA 0x28c90d0
+Id CityHexspace::GetCityIndexFromPlot(PlotCoord center, PlotCoord target, Id width, Id height,
+    bool wrap_x, bool wrap_y) {
+    const Id dx = Map::WrapCoordDifference(target.x - center.x, width, wrap_x);
+    const Id dr = Map::WrapCoordDifference(target.y - center.y, height, wrap_y);
+    const Id dq = Map::WrapCoordDifference(dx + (center.y >> 1) - ((center.y + dr) >> 1), width, wrap_x);
+    const Id radius = Hexspace::Distance(dq, dr);
+    if (radius > 4) return -1;
+    if (radius == 0) return 0;
+    // Invert the six sides of the native radius-four index table.
+    const Id first = static_cast<Id>(ComputePlotsFromRadius(radius - 1));
+    if (dq >= 0 && dr > 0) return first + dq;
+    if (dq == radius) return first + radius - dr;
+    if (dr < 0) return first + 3 * radius - dq;
+    if (dq == -radius) return first + 4 * radius + dr;
+    return first + 6 * radius + dq;
+}
+
+// Linux XP2 RVA 0x28c9190
+Id CityHexspace::GetCityIndexFromPlot(const Map& map, const Record& city, const Map::Plot& plot) {
+    return GetCityIndexFromPlot(city.identity.location, plot.location, map.GetGridWidth(),
+        map.GetGridHeight(), map.IsWrapX(), map.IsWrapY());
+}
+
 const Map& World::Geometry() const {
     if (!grants.game.map) throw std::logic_error("founding requires a map");
     return *grants.game.map;

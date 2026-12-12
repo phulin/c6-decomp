@@ -1,0 +1,463 @@
+#include "c6/city_commands.hpp"
+
+#include "c6/builder.hpp"
+#include "c6/city_transfer.hpp"
+#include "c6/city_yield.hpp"
+#include "c6/monopolies.hpp"
+
+#include <iostream>
+#include <stdexcept>
+
+namespace {
+using namespace c6;
+namespace init = c6::initialization;
+namespace py = c6::plot_yield;
+using Int = std::int32_t;
+using Hash = std::uint32_t;
+using Hex = found_city::CityHexspace;
+using Record = found_city::Record;
+constexpr PlotCoord center{18, 11}, target{19, 12};
+constexpr WorkerCityID key{0, 65536}, donor{0, 131073};
+
+void check(bool value, const char* reason) {
+    if (!value) throw std::runtime_error(reason);
+}
+
+struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movement::Reporter {
+    init::Configuration config;
+    Processor turns;
+    Random gameplay, map_rng;
+    Map map{44, 26, true, false};
+    init::Initializer game{config, turns, gameplay, map_rng, *this, &map};
+    research::GameTechs techs;
+    civics::GameCulture culture;
+    policies::Rules policies;
+    world::Religion faith;
+    init::StartingGrants grants{game, techs, culture, policies, faith, *this, *this};
+    religion::GameReligion religions{map, *this};
+    found_city::World cities{grants, religions};
+    city_transfer::World transfers{cities};
+    std::map<Hash, std::vector<WorkerPlot>> plots{};
+    WorkerYield focus[6]{{0}, {1}, {2}, {3}, {4}, {5}};
+    Record& city = add(key, center);
+    CityCommandContext context{transfers, city, focus};
+    CityCommandManager commands{turns, nullptr, false, &context};
+    std::vector<std::pair<PlotCoord, Int>> changes{};
+    std::vector<Hash> allocations{};
+
+    Record& add(WorkerCityID id, PlotCoord location) {
+        auto& city = cities.players[id.owner].cities.try_emplace(id.id, id,
+            grants.State(id.owner).religion).first->second;
+        city.identity.location = location;
+        city.city.population = 1;
+        city.citizens.plots.resize(Hex::GetNumPlots());
+        city.citizens.plots[0].ordinary = 1;
+        return city;
+    }
+    found_city::Plot& tile(PlotCoord location) { return cities.plots.at(map.GetPlotIndex(location)); }
+    PlotCoord at(Int i) { return Hex::GetPlotFromCityIndex(map, city, i)->location; }
+    void assign(PlotCoord location, WorkerCityID id) {
+        auto& plot = tile(location);
+        plot.owner = id.owner;
+        plot.purchased = plot.working = id;
+    }
+    Fixture() {
+        turns.phase = 0;
+        turns.phases[0].segment->strategic = true;
+        turns.players[0].active = turns.players[0].human = true;
+        turns.local_player = 0;
+        cities.plots.resize(map.GetPlotCount());
+        for (Int i : {0, 1, 3}) assign(at(i), key);
+        tile(center).city = true;
+        tile(center).district = 0;
+        city.citizens.plots[3].ordinary = city.citizens.assigned = 1;
+        cities.workers = [&](Record& record) {
+            auto& list = plots[record.key.id];
+            list.resize(Hex::GetNumPlots());
+            for (Int i = 0; i < static_cast<Int>(list.size()); ++i) {
+                const auto* plot = Hex::GetPlotFromCityIndex(map, record, i);
+                list[i].present = plot;
+                if (!plot) continue;
+                list[i].location = plot->location;
+                list[i].working_city_matches = tile(plot->location).working == record.key;
+            }
+            WorkerInputs inputs{record.key, list, focus};
+            inputs.food_surplus_q8 = [&, id = record.key.id] { allocations.push_back(id); return 0; };
+            inputs.get_yield = [](Int index, Int yield, Int) {
+                if (index == 3) return yield == 1 ? 4 : 0;
+                return yield == 0 ? 2 : 0;
+            };
+            inputs.report_workers = [&](WorkerCityID, PlotCoord location, Int count, Int) {
+                changes.emplace_back(location, count);
+            };
+            return inputs;
+        };
+    }
+    void Run(init::Step, Int, Int) override {}
+    bool AIActive() const override { return false; }
+    std::uint32_t ComponentCount() const override { return 0; }
+    Int EngineLocalPlayer() const override { return 0; }
+    Int HistoricalAgenda(Int) const override { return -1; }
+    void SelectRandomAgendas(const init::RandomAgenda&, Int) override {}
+    init::Script ResolveScriptPath() override { return init::Script::lua; }
+    bool GenerateRandomMap() override { return true; }
+    bool AssignStartingPositions() override { return false; }
+    void ReportError(init::Error, Hash) override { throw std::runtime_error("setup"); }
+    void Send(movement::Event) override {}
+    bool CanTrain(Hash, Int) override { return false; }
+    bool CanConstruct(Hash, Int) override { return false; }
+    Int PurchaseCost(Hash, religion::FaithItem, Int, Int) override { return 0; }
+    void NotifyPurchase(Int, religion::FaithItem, Int) override {}
+    void Notify(Int, religion::FaithNotice) override {}
+    void PurchaseSignal(Int, Int, Int) override {}
+    void BalanceSignal(Int, Int) override {}
+    void Report(Int, religion::FaithReport) override {}
+    void GiveFreeTokenToPlayer(Int, Int) override {}
+    void CityChangedReligion(religion::CityReligion&, Int, Int) override {}
+    void ReportReligion(const religion::CityReligion&, Int) override {}
+    void PlayerSignal(Int, Int, Int) override {}
+    void SetHasCityConvertedBy(Int, Int, const religion::CityReligion&) override {}
+    void ReportFollowers(const religion::CityReligion&) override {}
+    bool ReligiousAlliance(Int, Int) const override { return false; }
+    Int TradePressure(const religion::CityReligion&, const religion::CityReligion&, Int, bool) const override {
+        return 0;
+    }
+};
+
+void registration() {
+    Fixture f;
+    CityCommandRegistry registry;
+    CityCommandRegistry::Handler handler{CityCommand::purchase};
+    handler.Register(8);
+    check(handler.GetType() == 8 && handler.GetHash() == CityCommand::purchase, "handler fields");
+    CityCommand request{7, 42};
+    check(!SetFocus::MakeRequest(registry, 0, true, request) &&
+        !ManageCitizen::MakeRequest(registry, target, request) &&
+        !SwapTileOwner::MakeRequest(registry, target, request) &&
+        request.type == 7 && std::get<Int>(request.parameters) == 42, "failed lookups preserve request");
+    registry.RegisterSetFocus();
+    registry.RegisterManageCitizen();
+    registry.RegisterSwapTileOwner();
+    check(registry.GetHandlerIDFromHash(CityCommand::manage_citizen) == 1 &&
+        registry.GetHandlerFromHash(CityCommand::swap_tile_owner) == registry.GetHandler(2) &&
+        registry.GetHandler(0)->type == 0 && registry.GetHash(0) == CityCommand::set_focus &&
+        registry.GetHash(static_cast<Int>(CityCommand::set_focus)) == CityCommand::set_focus &&
+        registry.GetHash(3) == 0xffffffffu && !registry.GetHandler(-1) &&
+        registry.GetHandlerIDFromHash(100) == -1 && !registry.GetHandlerFromHash(100), "registry lookup");
+    std::string order;
+    registry.Register({CityCommand::manage_citizen,
+        [&](const auto&, const auto&, bool preview, CityCommandResults* results) {
+            order += preview ? 'p' : 'v';
+            if (results) results->plots.push_back(9);
+            return preview;
+        },
+        [&](const auto&, const auto&) { order += 's'; return false; },
+        [&](const auto&) { order += 'q'; return true; }});
+    f.transfers.effects.update_blocking = [&](Int owner) { check(owner == 0, "blocker owner"); order += 'u'; };
+    CityCommandManager manager{f.turns, nullptr, false, &f.context, registry};
+    CityCommandResults result;
+    check(ManageCitizen::MakeRequest(registry, target, request) && request.type == 1 &&
+        registry.GetHash(2) == CityCommand::swap_tile_owner, "replacement keeps original ID");
+    f.turns.players[0].active = false;
+    check(!manager.CanStart(request) && order.empty() && manager.CanStart(request, true, &result) &&
+        result.plots == std::vector<Hash>{9}, "preview skips activation");
+    f.turns.players[0].active = true;
+    f.turns.phases[0].segment->strategic = false;
+    check(!manager.CanStart(request) && manager.CanStart(request, true), "strategic gate");
+    f.turns.phases[0].segment->strategic = true;
+    manager.paused = true;
+    check(!manager.CanStart(request) && manager.CanStart(request, true), "paused human");
+    f.turns.players[0].human = false;
+    check(!manager.CanStart(request) && !manager.Start(request) && order == "pppvsqu",
+        "paused AI checks handler, unchecked start requests blocker even after local failure");
+    registry.UnregisterCommands();
+    check(!registry.GetHandler(1) && !registry.GetHandlerFromHash(CityCommand::manage_citizen) &&
+        !manager.Start(request) && !manager.CanStart(request, true) && order == "pppvsqu", "clear both stores");
+    registry.RegisterPurchase();
+    registry.RegisterDestroy();
+    check(registry.GetHandler(0)->GetHash() == CityCommand::purchase &&
+        registry.GetHandler(1)->GetHash() == CityCommand::destroy, "XP2 purchase and XP1 destroy");
+    const auto& stock = CityCommandRegistry::XP2();
+    constexpr Hash hashes[]{CityCommand::purchase, 0x8abcccc1, CityCommand::set_focus, CityCommand::manage_citizen,
+        CityCommand::destroy, 0x28a1a8d9, CityCommand::swap_tile_owner, 0xd79111d4};
+    for (Int i = 0; i < 8; ++i) check(stock.GetHash(i) == hashes[i], "stock register order");
+    check(!f.commands.CanStart(CityCommand{1}, true) && !f.commands.Start(CityCommand{1}),
+        "unsupported handler is explicit");
+}
+
+void indexing() {
+    Fixture f;
+    for (PlotCoord origin : {center, PlotCoord{0, 10}, PlotCoord{43, 11}}) {
+        f.city.identity.location = origin;
+        for (Int i = 0; i < 37; ++i) {
+            const auto* plot = Hex::GetPlotFromCityIndex(f.map, f.city, i);
+            check(Hex::GetCityIndexFromPlot(f.map, f.city, *plot) == i, "inverse index through seams");
+        }
+    }
+    check(Hex::GetCityIndexFromPlot(center, {22, 11}, 44, 26, true, false) == 41 &&
+        Hex::GetCityIndexFromPlot(center, {23, 11}, 44, 26, true, false) == -1 &&
+        Hex::GetCityIndexFromPlot({0, 0}, {0, 25}, 44, 26, true, true) == 3, "fourth ring and Y seam");
+}
+
+void focus() {
+    Fixture f;
+    auto& ctx = f.context;
+    auto& citizens = f.city.citizens;
+    std::string order;
+    ctx.center_district = {0, 42};
+    ctx.report_command = [&](WorkerCityID city, WorkerCityID district, Hash hash, Int value) {
+        check(city == key && district == ctx.district.value_or(ctx.center_district) &&
+            hash == CityCommand::set_focus && value == 0, "completion identifies district and hash");
+        order += 'c';
+    };
+    f.turns.local_player = 1;
+    ctx.BaseStart(CityCommand::set_focus);
+    check(order.empty(), "nonlocal completion suppressed");
+    f.turns.local_player = 0;
+    ctx.BaseStart(CityCommand::set_focus);
+    ctx.district = WorkerCityID{0, 45};
+    ctx.report_focus = [&](Hash hash, WorkerCityID id) {
+        check(hash == 0xe808a01e && id == key && !f.allocations.empty(), "focus after assignment");
+        order += 'f';
+    };
+    CityCommand request{2};
+    check(SetFocus::CanStart(f.commands, request, false, nullptr) && !SetFocus::Start(f.commands, request),
+        "missing parameters pass preview and skip execution");
+    SetFocus::SetParameters(request, 1, false);
+    const auto p = std::get<CityCommand::Focus>(request.parameters);
+    check(!p.mode && p.yield == 1 && !p.enabled && !SetFocus::UpdatesEndTurnBlockingState(), "focus fields");
+    check(SetFocus::MakeRequest(f.commands.handlers, 0, true, request) && request.type == 2 &&
+        f.commands.CanStart(request) && f.commands.Start(request), "registered focus");
+    check(ctx.IsYieldFavored(0) && !ctx.IsYieldDisfavored(0) && citizens.GetPlotIndexWorkers(1) == 1 &&
+        order == "cfc", "favored food");
+    request.parameters = CityCommand::Focus{8, 0, true};
+    check(SetFocus::Start(f.commands, request) && ctx.IsYieldFavored(0) && ctx.IsYieldDisfavored(0) &&
+        citizens.GetPlotIndexWorkers(3) == 1 && order == "cfcfc", "nonzero mode changes independent flag");
+    ctx.SetDisfavoredYield(0, false);
+    ctx.SetFavoredYield(0, true);
+    check(!ctx.IsYieldDisfavored(0) && citizens.GetPlotIndexWorkers(1) == 1 && order == "cfcfcff",
+        "unchanged flag still reallocates and reports");
+}
+
+void force() {
+    Fixture f;
+    auto& citizens = f.city.citizens;
+    auto inputs = f.context.Workers();
+    auto& district = f.plots[key.id][1];
+    district.district = district.district_complete = true;
+    district.district_slots = 3;
+    f.city.city.population = 2;
+    citizens.ForceWorkerToPlot(-1, f.city.city, inputs);
+    citizens.ForceWorkerToPlot(37, f.city.city, inputs);
+    check(f.allocations.empty(), "out of bounds ignored");
+    citizens.ForceWorkerToPlot(1, f.city.city, inputs);
+    citizens.ForceWorkerToPlot(1, f.city.city, inputs);
+    citizens.ForceWorkerToPlot(3, f.city.city, inputs);
+    check(citizens.GetPlotForcedWorkers(1) == 2 && !citizens.GetPlotForcedWorkers(3) &&
+        f.allocations.size() == 2, "all citizens already locked on other tile");
+    citizens.ForceWorkerToPlot(1, f.city.city, inputs);
+    check(!citizens.GetPlotForcedWorkers(1) && f.allocations.size() == 3, "cycle at available population");
+    district.district_slots = 1;
+    citizens.ForceWorkerToPlot(1, f.city.city, inputs);
+    citizens.ForceWorkerToPlot(1, f.city.city, inputs);
+    check(!citizens.GetPlotForcedWorkers(1) && f.allocations.size() == 5, "cycle at tile capacity");
+    citizens.ForceWorkerToPlot(0, f.city.city, inputs);
+    check(!citizens.GetPlotForcedWorkers(0) && f.allocations.size() == 6, "zero capacity still reallocates");
+}
+
+void recorded_citizen() {
+    Fixture f;
+    auto& ctx = f.context;
+    auto& citizens = f.city.citizens;
+    py::Definitions defs{{0, 1, 2, 3, 4, 5}};
+    defs.yields = {{py::food}, {py::production}, {py::gold}, {py::science}, {py::culture}, {py::faith}};
+    defs.terrains = {{111}, {112}};
+    defs.terrain_changes = {{111, {py::food, 2}}, {111, {py::production, 2}},
+        {112, {py::food, 2}}, {112, {py::production, 2}}, {112, {py::gold, 2}}};
+    py::Rules rules{f.map, defs};
+    py::Player player{};
+    rules.players.slots[0] = {0, &player};
+    py::CityState state{key, f.map.GetPlotIndex(center), &f.city.buildings};
+    for (Int i = 0; i < 37; ++i) {
+        state.plots.push_back(f.map.GetPlotIndex(f.at(i)));
+        rules.plots.at(state.plots.back()).terrain = i == 3 ? 1 : 0;
+    }
+    const auto workers = f.cities.workers;
+    f.cities.workers = [&](Record& city) {
+        auto inputs = workers(city);
+        inputs.get_yield = py::WorkerQuery{rules, inputs.plots};
+        return inputs;
+    };
+    CityYields rates{f.city.city, citizens, f.city.queue, rules, state};
+    rates.effects[2].change = 5;
+    rates.effects[3].change = 2;
+    rates.effects[4].change = 1;
+    const auto yields = [&] {
+        std::array<Int, 6> values{};
+        for (Int i = 0; i < 6; ++i) values[i] = rates.GetYield(i);
+        return values;
+    };
+    f.gameplay.Initialize(3017048674u);
+    f.gameplay.calls = 601;
+    f.gameplay.SetSynchronous(true);
+    CityCommand request;
+    ManageCitizen::SetParameters(request, target);
+    const auto params = std::get<CityCommand::Location>(request.parameters);
+    check(params.kind == 5 && params.plot == target && !ManageCitizen::UpdatesEndTurnBlockingState(),
+        "citizen fields");
+    check(ManageCitizen::MakeRequest(f.commands.handlers, target, request) && request.type == 3 &&
+        f.at(1) == target && yields() == std::array{1024, 1024, 1792, 640, 332, 0}, "archived before");
+    CityCommandResults results;
+    check(ctx.GetManagedPlots(&results) && results.plots == std::vector<Hash>{502, 547, 459} &&
+        results.workers == std::vector<Int>{1, 0, 1} && results.capacities == std::vector<Int>{0, 1, 1} &&
+        results.forced == std::vector<Int>{0, 0, 0}, "ordered managed plots include center");
+    check(f.commands.CanStart(request, false, &results) && f.commands.CanStart(request) && f.changes.empty(),
+        "archived admission twice");
+    std::string order;
+    ctx.report_managed = [&](WorkerCityID id, PlotCoord where) {
+        check(id == key && where == center && f.changes.size() == 3, "manage reports city after worker changes");
+        order += 'm';
+    };
+    ctx.report_command = [&](WorkerCityID, WorkerCityID, Hash hash, Int) {
+        check(hash == CityCommand::manage_citizen, "managed command hash");
+        order += 'c';
+    };
+    check(f.commands.Start(request) && order == "mc" && citizens.GetPlotIndexWorkers(1) == 1 &&
+        citizens.GetPlotForcedWorkers(1) == 1 && citizens.GetPlotIndexWorkers(3) == 0 &&
+        yields() == std::array{1024, 1024, 1280, 640, 332, 0}, "archived worker switch and after yields");
+    check(f.changes == std::vector<std::pair<PlotCoord, Int>>{{target, 1}, {target, 1}, {f.at(3), 0}},
+        "immediate forced change, then ordinary snapshot comparison");
+    check(f.gameplay.seed == 3017048674u && f.gameplay.calls == 601 && !f.gameplay.resets &&
+        !f.gameplay.locks && f.gameplay.sync == 1, "recorded gameplay stream");
+    check(ManageCitizen::CanStart(f.commands, request, true, &results) &&
+        results.forced == std::vector<Int>{0, 1, 0}, "preview reports updated locks");
+    ManageCitizen::SetParameters(request, {30, 11});
+    check(ManageCitizen::CanStart(f.commands, request, false, nullptr) && ManageCitizen::Start(f.commands, request) &&
+        order == "mcmc" && f.allocations.size() == 1, "outside hexspace still reports completion");
+    SwapTileOwner::SetParameters(request, target);
+    check(!ManageCitizen::CanStart(f.commands, request, false, &results) &&
+        !ManageCitizen::Start(f.commands, request) && !ManageCitizen::Start(f.commands, {}) &&
+        order == "mcmc", "wrong kind or missing parameters");
+}
+
+void swap_rules() {
+    Fixture f;
+    auto& ctx = f.context;
+    auto& old = f.add(donor, {22, 11});
+    auto& tile = f.tile(target);
+    bool adjacent = false, other_center = false;
+    ctx.CheckSwapNeighbor(nullptr, adjacent, other_center);
+    ctx.CheckSwapNeighbor(f.map.GetPlot(center), adjacent, other_center);
+    check(adjacent && !other_center, "own center counts only as adjacency");
+    f.tile({22, 11}).city = true;
+    ctx.CheckSwapNeighbor(f.map.GetPlot({22, 11}), adjacent, other_center);
+    check(adjacent && other_center, "other center veto persists");
+    check(!ctx.CanSwapPlotFromCity({-1, -1}) && !ctx.CanSwapPlotFromCity(target), "invalid or owned");
+    f.assign(target, {1, 9});
+    check(!ctx.CanSwapPlotFromCity(target), "missing donor");
+    f.add({1, 9}, {0, 0});
+    check(!ctx.CanSwapPlotFromCity(target), "different player");
+    f.assign(target, donor);
+    check(ctx.CanSwapPlotFromCity(target), "working tile eligible");
+    auto& state = f.transfers.state(old).activation;
+    state.SetJustConqueredFrom(1);
+    check(!ctx.CanSwapPlotFromCity(target), "recent conquest");
+    state.SetJustConqueredFrom(-1);
+    old.identity.occupied = true;
+    f.transfers.diplomacy[0].no_penalties = true;
+    check(!ctx.CanSwapPlotFromCity(target), "raw occupation");
+    old.identity.occupied = false;
+    tile.district = 3;
+    check(!ctx.CanSwapPlotFromCity(target), "district");
+    tile.district = -1;
+    auto& neighbor = f.tile({20, 12});
+    neighbor.city = true;
+    check(!ctx.CanSwapPlotFromCity(target), "adjacent to different city");
+    neighbor.city = false;
+    f.assign({18, 14}, donor);
+    check(!ctx.CanSwapPlotFromCity({18, 14}), "missing common border");
+    f.assign({18, 15}, donor);
+    f.assign({18, 14}, key);
+    check(!ctx.CanSwapPlotFromCity({18, 15}), "outside three rings");
+    py::Definitions defs{{0, 1, 2, 3, 4, 5}};
+    py::Rules yields{f.map, defs};
+    builder::World builder{f.cities, yields};
+    builder.definitions.resize(1);
+    ctx.improvements = builder.definitions;
+    tile.improvement = 0;
+    auto& improvement = builder.definitions.front();
+    improvement.one_per_city = true;
+    check(!ctx.CanSwapPlotFromCity(target), "one per city");
+    improvement.one_per_city = false;
+    improvement.mode = builder::Mode::industry;
+    monopolies::Manager economic;
+    ctx.economic = &economic;
+    economic.world = &builder;
+    check(ctx.CanSwapPlotFromCity(target), "inactive economic mode");
+    economic.capability = [](Hash) { return true; };
+    economic.allowance = [](Int, Hash) { return 1; };
+    check(!ctx.CanSwapPlotFromCity(target), "industry");
+    improvement.mode = builder::Mode::corporation;
+    check(!ctx.CanSwapPlotFromCity(target), "corporation");
+    improvement.mode = builder::Mode::ordinary;
+    check(ctx.CanSwapPlotFromCity(target), "ordinary improvement");
+}
+
+void swaps() {
+    Fixture f;
+    auto& ctx = f.context;
+    auto& old = f.add(donor, {21, 11});
+    CityCommand request;
+    CityCommandResults results{{99}, {7}};
+    SwapTileOwner::SetParameters(request, target);
+    const auto p = std::get<CityCommand::Location>(request.parameters);
+    check(p.kind == 6 && p.plot == target && !SwapTileOwner::UpdatesEndTurnBlockingState(),
+        "swap parameters");
+    check(SwapTileOwner::MakeRequest(f.commands.handlers, center, request) && request.type == 6 &&
+        !SwapTileOwner::CanStart(f.commands, request, false, &results) && results.plots.front() == 99,
+        "empty result untouched");
+    f.assign(target, donor);
+    const auto second = f.at(2);
+    f.assign(second, donor);
+    auto& tile = f.tile(target);
+    f.assign({20, 12}, key);
+    old.turn.culture.plots_acquired = 4;
+    const auto index = Hex::GetCityIndexFromPlot(f.map, old, *f.map.GetPlot(target));
+    check(index > 0 && index < 37, "shared tile within both cities");
+    old.citizens.plots[index].forced = 1;
+    check(SwapTileOwner::CanStart(f.commands, request, true, &results) &&
+        results.plots == std::vector<Hash>{99}, "preview does not write result");
+    check(f.commands.CanStart(request, false, &results) && results.plots == std::vector<Hash>{547, 503} &&
+        results.workers == std::vector<Int>{7} && !f.commands.Start(request), "query any, execute selected");
+    ctx.SwapPlotFromCity(center);
+    check(f.allocations.empty() && tile.purchased == donor, "culture revalidates");
+    Int reports = 0;
+    ctx.report_command = [&](WorkerCityID id, WorkerCityID, Hash hash, Int) {
+        check(id == key && hash == CityCommand::swap_tile_owner && f.allocations.size() == 2,
+            "swap completion follows both cities");
+        ++reports;
+    };
+    SwapTileOwner::SetParameters(request, target);
+    check(f.commands.Start(request) && tile.purchased == key && tile.working == key &&
+        old.turn.culture.plots_acquired == 3 && f.city.turn.culture.plots_acquired == 1 &&
+        !old.citizens.GetPlotForcedWorkers(index) && f.allocations == std::vector<Hash>{key.id, donor.id} &&
+        reports == 1, "live annex and reallocation order");
+    check(!SwapTileOwner::Start(f.commands, request) && !SwapTileOwner::Start(f.commands, {}) &&
+        reports == 1, "stale request and absent parameters");
+    ctx.report_command = {};
+    ManageCitizen::SetParameters(request, second);
+    check(!SwapTileOwner::CanStart(f.commands, request, false, nullptr) && SwapTileOwner::Start(f.commands, request) &&
+        f.tile(second).purchased == key, "only swap validation tests the kind");
+}
+} // namespace
+
+int main() {
+    registration();
+    indexing();
+    focus();
+    force();
+    recorded_citizen();
+    swap_rules();
+    swaps();
+    std::cout << "City command checks passed\n";
+}

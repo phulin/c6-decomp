@@ -475,16 +475,17 @@ void Player::TransferCityByCulturalIdentity(Hash id, Int target) {
     if (game.processor.players.at(target).human) {
         if (effects.notify) effects.notify(target, 0x291bf084, *city);
     } else {
-        Destroy destroy{world};
+        CityCommandContext context{world, *city};
+        CityCommandManager commands{game.processor, nullptr, world.paused, &context};
+        Destroy destroy{world, commands.handlers.GetHandlerIDFromHash(CityCommand::destroy)};
         Destroy::Request request;
         const auto choice = world.diplomacy.at(target).DisposeOfRebelledCity(activation);
         if (choice == 0 || choice == 4) destroy.MakeRequest(choice == 0 ? 2 : 4, request);
-        if (CheckCityCommand(game.processor, target, world.paused, false, [&] {
-                return destroy.handler == request.type && destroy.CanStart(&activation, request);
-            })) {
+        CityCommand command{request.type};
+        if (request.directive) command.parameters = *request.directive;
+        if (commands.CanStart(command)) {
             const auto index = game.map->GetPlotIndex(city->identity.location);
-            StartCityCommand([&] { destroy.Start(*city, request); }, Destroy::UpdatesEndTurnBlockingState,
-                [&] { if (effects.update_blocking) effects.update_blocking(target); });
+            commands.Start(command);
             const auto key = world.cities.plots.at(index).purchased;
             city = key ? world.Find(*key) : nullptr;
             if (!city) return;

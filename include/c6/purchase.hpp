@@ -1,24 +1,12 @@
 #pragma once
 
-#include "c6/production.hpp"
+#include "c6/city_commands.hpp"
 #include "c6/religion.hpp"
 #include "c6/treasury.hpp"
 
 namespace c6 {
 namespace found_city { struct World; }
 namespace governors { struct Governors; struct Instance; }
-
-// Decoded city command. Production kinds 0, 1 and 2 share Build's item,
-// formation and location. There are no insertion fields on this path.
-struct PurchaseRequest {
-    std::optional<BuildQueueNode> parameters{};
-    PurchaseYield yield = PurchaseYield::none;
-    // Kind 4 carries a coordinate even when invalid. It has no production node.
-    std::optional<PlotCoord> plot{};
-    void SetPlot(PlotCoord location);
-    void SetBuilding(std::int32_t index, std::int32_t plot, PurchaseYield);
-    void SetUnit(std::int32_t index, std::int32_t formation, std::int32_t plot, PurchaseYield);
-};
 
 // Bind one city, its owner and the current turn's faith inputs. The three
 // modifier lists are indexed by definition. Empty lists mean all zeroes.
@@ -92,25 +80,6 @@ struct CityPurchase {
     bool Start(const PurchaseRequest&) const;
     bool StartXP1(const PurchaseRequest&) const;
     [[nodiscard]] bool UpdatesEndTurnBlockingState() const noexcept;
-};
-
-// Commands have different activation gates from queued city operations.
-// Only the purchase handler is bound here. Null means unregistered.
-struct CityCommandManager {
-    const Processor& turns;
-    const CityPurchase* purchase;
-    bool paused = false;
-    bool MakePlot(PlotCoord, PurchaseRequest&) const;
-    bool MakeBuilding(std::int32_t index, std::int32_t plot, PurchaseYield, PurchaseRequest&) const;
-    bool MakeUnit(std::int32_t index, std::int32_t formation, std::int32_t plot,
-        PurchaseYield, PurchaseRequest&) const;
-    [[nodiscard]] bool CanStart(const PurchaseRequest&, bool preview = false,
-        std::vector<std::uint32_t>* plot_results = nullptr) const;
-    bool Start(const PurchaseRequest&) const;
-    // Local convenience for callers that have not yet validated the request.
-    bool Execute(const PurchaseRequest& request) const {
-        return CanStart(request) && Start(request);
-    }
 };
 
 } // namespace c6

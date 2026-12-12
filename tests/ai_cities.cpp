@@ -227,17 +227,20 @@ void focus() {
         check(event == 0xe808a01e && key == f.record.key && citizens.assigned == 1, "focus report after allocation");
         ++reports;
     };
-    a.SetFavoredYield(0, true);
-    check(a.IsYieldFavored(0) && citizens.GetPlotIndexWorkers(1) == 1, "favor food");
+    CityCommandContext context{f.world, f.record, a.focus};
+    context.report_focus = f.manager.report;
+    context.SetFavoredYield(0, true);
+    f.turns.players[0].active = false; // AI starts SetFocus without validation.
+    check(context.IsYieldFavored(0) && citizens.GetPlotIndexWorkers(1) == 1, "favor food");
     a.CheckGrowth();
-    check(!a.IsYieldFavored(0) && citizens.GetPlotIndexWorkers(2) == 1 && reports == 2, "one surplus drops food focus");
+    check(!context.IsYieldFavored(0) && citizens.GetPlotIndexWorkers(2) == 1 && reports == 2, "one surplus drops food focus");
     f.record.growth.food.other_base_q8 = 767;
     a.CheckGrowth();
     a.CheckGrowth();
-    check(a.IsYieldFavored(0) && reports == 3, "one Q8 tick below threshold, no duplicate command");
+    check(context.IsYieldFavored(0) && reports == 3, "one Q8 tick below threshold, no duplicate command");
     f.record.growth.housing.water_adjustment = -1;
     a.CheckGrowth();
-    check(!a.IsYieldFavored(0) && reports == 4, "no spare housing");
+    check(!context.IsYieldFavored(0) && reports == 4, "no spare housing");
 }
 
 void scoring() {

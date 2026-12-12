@@ -291,6 +291,23 @@ std::int32_t CityCitizens::GetPlotForcedWorkers(std::int32_t index) const noexce
     return plots[index].forced;
 }
 
+// Linux XP2 RVA 0x286f530
+void CityCitizens::ForceWorkerToPlot(std::int32_t index, const City& city, const WorkerInputs& inputs) {
+    auto available = city.GetPopulation();
+    for (std::size_t i = 0; available > 0 && i < inputs.plots.size(); ++i) {
+        if (!inputs.plots[i].present || static_cast<std::int32_t>(i) == index) continue;
+        available = static_cast<std::int32_t>(std::int64_t{available} -
+            GetPlotForcedWorkers(static_cast<std::int32_t>(i)));
+    }
+    if (available <= 0 || index < 0 || static_cast<std::size_t>(index) >= plots.size()) return;
+    const auto forced = GetPlotForcedWorkers(index);
+    const auto capacity = GetPlotWorkerCapacity(index, inputs);
+    const auto before = GetPlotIndexWorkers(index);
+    plots[index].forced = forced < capacity && forced < available ? forced + 1 : 0;
+    SendPlotIndexWorkerChange(index, before, inputs);
+    ReallocateCitizens(city, inputs);
+}
+
 // Linux XP2 RVA 0x286f660
 std::int32_t CityCitizens::GetPlotWorkerCapacity(std::int32_t index, const WorkerInputs& inputs) {
     if (index < 0 || static_cast<std::size_t>(index) >= inputs.plots.size()) {

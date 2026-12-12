@@ -231,27 +231,6 @@ bool CityBuild::DefensiveBuildsOnly() const {
         (manager.roster.player.world.state(city()).garrison_damage > 0 || under_attack));
 }
 
-// The caller binds the same mutable yield flags as the worker provider.
-// Linux XP2 RVA 0x286faf0
-bool CityBuild::IsYieldFavored(Int yield) const {
-    if (static_cast<Id>(yield) >= focus.size()) throw std::out_of_range("missing citizen focus");
-    return focus[yield].favored;
-}
-
-// Linux XP2 RVA 0x286fa30
-void CityBuild::SetFavoredYield(Int yield, bool value) {
-    auto& world = manager.roster.player.world.cities;
-    auto& record = city();
-    if (static_cast<Id>(yield) >= focus.size()) throw std::out_of_range("missing citizen focus");
-    focus[yield].favored = value;
-    auto inputs = world.workers(record);
-    inputs.city = record.key;
-    inputs.yields = focus;
-    record.citizens.ReallocateCitizens(record.city, inputs);
-    if (manager.report) manager.report(0xe808a01e, record.key);
-}
-
-// Partial. Direct dispatch to the favored-yield branch of SetFocus.
 // Linux XP2 RVA 0x1fdaa10
 void CityBuild::CheckGrowth() {
     auto& record = city();
@@ -259,7 +238,13 @@ void CityBuild::CheckGrowth() {
     const Int rate = yields ? yields->GetYield(food) : record.city.GetFoodYield(record.growth, record.citizens);
     const bool favor = CityGrowth::GetFoodSurplus(record.city, rate, economic) < 256 &&
         CityGrowth::GetHousing(record.growth) > record.city.GetPopulation();
-    if (favor != IsYieldFavored(food)) SetFavoredYield(food, favor);
+    CityCommandContext context{manager.roster.player.world, record, focus};
+    if (favor == context.IsYieldFavored(food)) return;
+    context.report_focus = manager.report;
+    CityCommandManager commands{manager.operations.turns, purchase, context.world.paused, &context};
+    CityCommand request;
+    SetFocus::MakeRequest(commands.handlers, food, favor, request);
+    commands.Start(request);
 }
 
 // Linux XP2 RVA 0x1fdb2e0

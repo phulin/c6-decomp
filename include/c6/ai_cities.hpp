@@ -131,8 +131,6 @@ struct CityBuild {
     void UpdateWorkingContract();
     [[nodiscard]] bool IsUnderThreat() const;
     [[nodiscard]] bool DefensiveBuildsOnly() const;
-    [[nodiscard]] bool IsYieldFavored(Int yield) const;
-    void SetFavoredYield(Int yield, bool value);
     void CheckGrowth();
     [[nodiscard]] Int UnitValue(Int unit) const;
     [[nodiscard]] Int BuildingValue(Int building, const Map::Plot*) const;

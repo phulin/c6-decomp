@@ -22,7 +22,7 @@ rva	implementation	test	status	limits
 0x1fda630	c6::ai_cities::CityBuild::BuildProject	tests/ai_cities.cpp orders	implemented	Live queue and build operation handlers. Underlying placement and eligibility limitations apply.
 0x1fda700	c6::ai_cities::CityBuild::GetBestUnitToBuild	tests/ai_cities.cpp scoring	implemented	Supplied ordered efficiency rows. CanTrain uses live training state. No tie draw.
 0x1fda930	c6::ai_cities::CityBuild::UpdateWorkingContract	tests/ai_cities.cpp contracts	implemented	Reference-counted handles and supplied contract validation, update and execution. No native archive or handle manager.
-0x1fdaa10	c6::ai_cities::CityBuild::CheckGrowth	tests/ai_cities.cpp focus	partial	Direct favored-yield dispatch with live food and housing. SetFocus request encoding and base handler subscribers omitted.
+0x1fdaa10	c6::ai_cities::CityBuild::CheckGrowth	tests/ai_cities.cpp focus	implemented	Uses the registered SetFocus request and Start with supplied yield inputs.
 0x1fdab40	c6::ai_cities::CityBuild::UpdateBuildQueueForThreat	tests/ai_cities.cpp threats	implemented	Uses the current front and supplied unit request fields, defense data and task bias.
 0x1fdb2e0	c6::ai_cities::CityBuild::UnitValue	tests/ai_cities.cpp threats	implemented	PresentValueOf overload. The caller supplies per-plot Q8 evaluations.
 0x1fdb360	c6::ai_cities::CityBuild::BuildingValue	tests/ai_cities.cpp threats	implemented	PresentValueOf overload. The caller supplies per-plot Q8 evaluations.
@@ -48,5 +48,3 @@ rva	implementation	test	status	limits
 0x1fe6430	c6::ai_cities::CityEvaluationJob::MarkUpdated	tests/ai_cities.cpp jobs	implemented	One city evaluation job with supplied per-plot evaluators. No worker scheduling or archive tracking.
 0x20a4af0	c6::ai_cities::EconomicAI::TryPurchaseUnit	tests/ai_cities.cpp purchases	implemented	AI savings and balances supplied before the call. Uses the existing gold purchase handler. Creation and placement effects supplied.
 0x2855d50	c6::ai_cities::GetBestFormationFor	tests/ai_cities.cpp orders	implemented	Live queue and build operation handlers. Underlying placement and eligibility limitations apply.
-0x286fa30	c6::ai_cities::CityBuild::SetFavoredYield	tests/ai_cities.cpp focus	implemented	Caller shares worker yield flags and binds worker queries. Report delivery supplied.
-0x286faf0	c6::ai_cities::CityBuild::IsYieldFavored	tests/ai_cities.cpp focus	implemented	Caller shares worker yield flags and binds worker queries. Report delivery supplied.

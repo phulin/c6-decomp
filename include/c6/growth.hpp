@@ -255,6 +255,7 @@ struct CityCitizens {
         bool use_unassigned = true, const WorkerInputs* notify = nullptr);
     void RemoveAllCitizenWorkers(const City& city, bool notify, const WorkerInputs& inputs);
     bool TryAssignAllWorkers(bool notify, const WorkerInputs& inputs);
+    void ForceWorkerToPlot(std::int32_t index, const City& city, const WorkerInputs& inputs);
     void ReallocateCitizens(const City& city, const WorkerInputs& inputs);
     void AssignCitizens(const City& city, const WorkerInputs& inputs);
     void DoFoundCity(const City& city, const WorkerInputs& inputs);

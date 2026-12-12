@@ -84,6 +84,7 @@ cpp_checks!(harvest);
 cpp_checks!(unit_pillage);
 cpp_checks!(unit_lifetime);
 cpp_checks!(purchase);
+cpp_checks!(city_commands);
 cpp_checks!(climate);
 cpp_checks!(random_events);
 cpp_checks!(weather);
