@@ -1,0 +1,56 @@
+rva	implementation	test	status	limits
+0x280cd40	c6::congress::Resolution::GetSelectedOption	tests/congress.cpp test_resolution	implemented	-
+0x280cf20	c6::congress::Discussion::GetPlayerVotes	tests/congress.cpp test_submission	implemented	-
+0x280d040	c6::congress::Resolution::GetSelectedOption	tests/congress.cpp test_resolution	implemented	-
+0x2a66690	c6::congress::Player::DoTurn	tests/congress.cpp test_player	implemented	Supplied tracked point value and notification hook
+0x2a667f0	c6::congress::Player::ChangeDiplomaticFavor	tests/congress.cpp test_player	implemented	Reporting via callback
+0x2a668c0	c6::congress::Player::GetDiplomaticFavorPerTurn	tests/congress.cpp test_rates	implemented	Other manager sources supplied, numeric breakdown only
+0x2a66e60	c6::congress::Player::GetResolutionEffectRefundPercent	tests/congress.cpp test_player	implemented	-
+0x2a66ed0	c6::congress::Player::ChangeResolutionEffectRefundPercent	tests/congress.cpp test_player	implemented	-
+0x2be5250	c6::congress::Rules::GetFavorCostOfVotes	tests/congress.cpp test_costs	implemented	Supported Economic speeds
+0x2be5280	c6::congress::Rules::GetMaxVoteswithFavor	tests/congress.cpp test_costs	implemented	Supported Economic speeds
+0x2c4a900	c6::congress::Manager::GetWorldCongressHasDiscussions	tests/congress.cpp test_sessions	implemented	-
+0x2c4a980	c6::congress::Manager::CalculateSuzerainFavor	tests/congress.cpp test_rates	implemented	Supplied influence and minor bonus rows
+0x2c4aa80	c6::congress::Manager::CalculateGrievancesFavor	tests/congress.cpp test_rates	implemented	Supplied grievance balances
+0x2c4ab50	c6::congress::Manager::CalculateCO2Favor	tests/congress.cpp test_rates	implemented	Supplied climate totals
+0x2c4abd0	c6::congress::Manager::CalculateOriginalCapitalFavor	tests/congress.cpp test_rates	implemented	Supplied city ownership records
+0x2c4ad00	c6::congress::Manager::StoreFavorEnteringCongress	tests/congress.cpp test_player	implemented	-
+0x2c4b460	c6::congress::Manager::OnNewPhaseStarted	tests/congress.cpp test_regular	partial	Player targets only, supplied validators, signals and emergency preparation
+0x2c4c250	c6::congress::Manager::DiscussionToEmergency	tests/congress.cpp test_sessions	implemented	Resolved definitions and emergency instances
+0x2c4c2c0	c6::congress::Manager::FindDiscussionInjections	tests/congress.cpp test_injections	implemented	Resolved discussion and emergency definitions
+0x2c4c480	c6::congress::Manager::FindResolutionOptions	tests/congress.cpp test_resolution	implemented	Delegates target validation
+0x2c4c4d0	c6::congress::Manager::OnPhaseEnded	tests/congress.cpp test_regular	implemented	Supplied modifiers, notifications and emergency calls
+0x2c4c750	c6::congress::Manager::ApplyResolution	tests/congress.cpp test_winner	implemented	Player target, supplied modifier hook
+0x2c4c9b0	c6::congress::Manager::RefundVotes	tests/congress.cpp test_winner	implemented	Supplied stats hook or basic point increment
+0x2c4cbd0	c6::congress::Manager::GetDiscussionsToApplyThisTurn	tests/congress.cpp test_sessions	implemented	-
+0x2c4cd30	c6::congress::Manager::ApplyDiscussion	tests/congress.cpp test_sessions	implemented	Supplied duration and emergency rejections
+0x2c4cf40	c6::congress::Manager::RefundVotes	tests/congress.cpp test_sessions	implemented	-
+0x2c4d010	c6::congress::Manager::SubmitResolutionVotes	tests/congress.cpp test_submission	implemented	Initialized resolution IDs and registered players, excludes logging
+0x2c4d1b0	c6::congress::Manager::SubmitVotes	tests/congress.cpp test_submission	implemented	Discussion policies only, excludes logging
+0x2c4d370	c6::congress::Manager::GetResolutionsToDecideOn	tests/congress.cpp test_regular	implemented	-
+0x2c4d420	c6::congress::Manager::GetResolutionsToVoteOn	tests/congress.cpp test_regular	implemented	-
+0x2c4d4c0	c6::congress::Manager::GetActiveResolutions	tests/congress.cpp test_regular	implemented	-
+0x2c4da20	c6::congress::Manager::SubmitDiscussionDecision	tests/congress.cpp test_sessions	implemented	Initialized proposer and discussion definitions
+0x2c4db40	c6::congress::Manager::CanCallSpecialSession	tests/congress.cpp test_sessions	implemented	-
+0x2c4dbc0	c6::congress::Manager::FindDiscussion	tests/congress.cpp test_sessions	implemented	-
+0x2c4dc20	c6::congress::Manager::GetDiscussionsToVoteOn	tests/congress.cpp test_sessions	implemented	Supplied contact and emergency membership
+0x2c4e060	c6::congress::Manager::GetTurnsUntilNextNormalSession	tests/congress.cpp test_sessions	implemented	-
+0x2c4e240	c6::congress::Manager::IsInSession	tests/congress.cpp test_sessions	implemented	-
+0x2c4e310	c6::congress::Discussion::HasPlayerInteractedWith	tests/congress.cpp test_submission	implemented	-
+0x2c4e380	c6::congress::Discussion::SetPlayerVotes	tests/congress.cpp test_submission	implemented	-
+0x2c4e570	c6::congress::Discussion::IsVotingAllowed	tests/congress.cpp test_submission	implemented	-
+0x2c4f0d0	c6::congress::Player::StoreDiplomaticFavorEnteringCongress	tests/congress.cpp test_player	implemented	-
+0x2c4f3e0	c6::congress::RemoveAtRandom	tests/congress.cpp test_regular	implemented	-
+0x2c565d0	c6::congress::Resolution::Resolution	tests/congress.cpp test_resolution	partial	Only the player target class is constructed
+0x2c566d0	c6::congress::Resolution::Copy	tests/congress.cpp test_resolution	implemented	-
+0x2c56970	c6::congress::Resolution::FindResolutionOptions	tests/congress.cpp test_resolution	partial	Player targets only, validation processor supplied
+0x2c56cf0	c6::congress::Resolution::GetPlayerVotes	tests/congress.cpp test_resolution	implemented	-
+0x2c56d10	c6::congress::Resolution::SetPlayerVotes	tests/congress.cpp test_resolution	implemented	-
+0x2c56d40	c6::congress::Resolution::GetTotalVotes	tests/congress.cpp test_resolution	implemented	-
+0x2c56d90	c6::congress::Resolution::CalculateWinningPlayer	tests/congress.cpp test_winner	implemented	Player target indices, assumes valid nonzero ballot choices
+0x2c58340	c6::congress::Resolution::IsVotingAllowed	tests/congress.cpp test_resolution	implemented	-
+0x2c58360	c6::congress::Resolution::Reset	tests/congress.cpp test_resolution	implemented	-
+0x2c583c0	c6::congress::Resolution::DidPlayerChooseWinningTarget	tests/congress.cpp test_resolution	implemented	-
+0x2c58550	c6::congress::PlayerTarget::FindResolutionOptions	tests/congress.cpp test_resolution	implemented	-
+0x2c587a0	c6::congress::PlayerTarget::SetFinalTarget	tests/congress.cpp test_resolution	implemented	-
+0x2c587b0	c6::congress::PlayerTarget::SetPlayerChoiceToDefault	tests/congress.cpp test_resolution	implemented	-
