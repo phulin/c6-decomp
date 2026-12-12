@@ -1,5 +1,6 @@
 #include "c6/initialization.hpp"
 #include "c6/calendar.hpp"
+#include "c6/victory.hpp"
 #include "c6/starting_grants.hpp"
 
 #include <algorithm>
@@ -227,7 +228,8 @@ bool Initializer::InitializeGame() {
     effects.Run(Step::deals);
     effects.Run(Step::operations);
     effects.Run(Step::combat);
-    effects.Run(Step::victory_manager);
+    if (victory) victory->Initialize();
+    else effects.Run(Step::victory_manager);
     effects.Run(Step::game_summary);
     effects.Run(Step::subscribe_lua);
     InitializeComponents();
@@ -666,8 +668,12 @@ bool Initializer::InitializePlayersFromStartPositions(bool allow_assignment) {
 
 // Linux XP2 RVA 0x29f5a20
 void Initializer::InitializeVictoryConditions() {
-    effects.Run(Step::global_defeats);
-    for (Id id : lists.alive) effects.Run(Step::player_victory, id);
+    if (victory) victory->InitializeGlobalDefeats();
+    else effects.Run(Step::global_defeats);
+    for (Id id : lists.alive) {
+        if (victory) victory->InitializeRosterPlayer(id);
+        else effects.Run(Step::player_victory, id);
+    }
 }
 
 // Linux XP2 RVA 0x29fb890

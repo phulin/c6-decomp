@@ -151,6 +151,11 @@ public:
     void Uninitialize();
     bool InitializeGlobalDefeats();
     bool InitializePlayer(const Player& player);
+    // Resolve the initializer's roster ID through the manager's live player view.
+    bool InitializeRosterPlayer(Id id) {
+        const auto* player = effects_.GetValidPlayer(id);
+        return player && InitializePlayer(*player);
+    }
     void CullRequirements();
 
     // Queries accept collection indexes or type hashes. Handlers take indexes.

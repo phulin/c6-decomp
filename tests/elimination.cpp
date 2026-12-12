@@ -36,12 +36,15 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movem
     std::vector<Id> at_configuration;
     int completions = 0;
 
-    Fixture() {
+    explicit Fixture(bool fresh = false) {
         gameplay.Initialize(37);
         map_random.Initialize(42);
-        game.InitializePlayerManager();
+
         grants.types = {{init::MakeHash("UNIT_SETTLER")}, {init::MakeHash("UNIT_WARRIOR")}};
         cities.capital_buildings = {true};
+        host.defeats.push_back({init::MakeHash("DEFEAT_DEFAULT"), true, false});
+        if (fresh) return;
+        game.InitializePlayerManager();
         for (Id id : {2, 0, 3, 1}) {
             auto& slot = config.slots[id];
             slot.civilization = 300 + id;
@@ -50,7 +53,6 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movem
             slot.team = id;
             check(game.ManagerInitializePlayer(id, 0), "player setup");
         }
-        host.defeats.push_back({init::MakeHash("DEFEAT_DEFAULT"), true, false});
         host.report_alive = [&](Id id, bool alive) {
             check(game.processor.players[id].alive == alive, "life event reports current state");
             trace.push_back(alive ? "alive" : "dead");
@@ -79,8 +81,8 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movem
     Id EngineLocalPlayer() const override { return -1; }
     Id HistoricalAgenda(Id) const override { return -1; }
     void SelectRandomAgendas(const init::RandomAgenda&, Id) override {}
-    init::Script ResolveScriptPath() override { return init::Script::missing; }
-    bool GenerateRandomMap() override { return false; }
+    init::Script ResolveScriptPath() override { return init::Script::lua; }
+    bool GenerateRandomMap() override { return true; }
     bool AssignStartingPositions() override { return false; }
     void ReportError(init::Error, Hash) override {}
     void Send(movement::Event) override {}
@@ -130,6 +132,45 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movem
     bool TestAutoPlayEndTurn() override { return false; }
     void ProcessPendingDiplomacy() override { trace.emplace_back("update"); }
 };
+
+void test_new_game_defeat() {
+    Fixture f{true};
+    auto& g = f.game;
+    g.grants = &f.grants;
+    g.victory = &f.victory;
+    f.config.start_era = 0x10000;
+    f.config.eras = {{0x10000, 0}};
+    f.config.start_eras = {{0x10000, -4000}};
+    f.config.map_seed = 917431;
+    for (Id id : {0, 1}) {
+        auto& slot = f.config.slots[id];
+        slot = init::Slot{3, 0x1234, 0xabcd, init::major, id};
+        slot.position = {18 + 7 * id, 11};
+    }
+    f.grants.eras.resize(1);
+    f.grants.eras[0].major_units = {{0}};
+    f.grants.types[0].base_moves = 2;
+    f.grants.types[0].formation_class = 1;
+    f.grants.plot = [](const auto&, const auto&) { return init::PlacementPlot{.revealed=true}; };
+    check(g.InitializeNewGame() && f.victory.IsInitialized() &&
+          f.victory.GetDefeatRequirements(0, 0) && f.victory.GetDefeatRequirements(0, 1) &&
+          f.grants.State(0).units.size() == 1 && f.grants.State(1).units.size() == 1,
+          "new game installs defeat rules after starting grants");
+    g.PostInitialize(false);
+    auto& processor = f.processor;
+    processor.GameUpdate(f);
+    processor.GameUpdate(f);
+    auto& settler = f.grants.State(0).units.begin()->second;
+    check(processor.ActivePlayer() == 0 && processor.players[0].turn_updates == 1 &&
+          settler.operations.location == PlotCoord{18, 11}, "new game to human activation");
+    f.cities.dispatch = [&](found_city::Step step, Record*, init::StartingUnit* unit, Id) {
+        if (step == found_city::Step::delayed_death) f.host.UnitDestroyed(*unit);
+    };
+    f.cities.DelayedDestroy(&settler);
+    check(!f.host.IsAlive(0) && f.host.IsAlive(1) && processor.ActivePlayer() == 1 &&
+          !f.victory.GetDefeatRequirements(0, 0) && f.victory.GetDefeatRequirements(0, 1) &&
+          !f.gameplay.calls && !f.map_random.calls, "last settler loss advances the live roster");
+}
 
 void test_alive() {
     Fixture f;
@@ -372,6 +413,7 @@ void test_victory() {
 
 int main() {
     try {
+        test_new_game_defeat();
         test_alive();
         test_defeat();
         test_liberation();

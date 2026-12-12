@@ -59,9 +59,13 @@ generation, gameplay scripts and diplomatic changes. Bind
 `Initializer::grants` to run [starting grants](starting_grants.md) or supply
 the starting-state and previous-era callbacks. The
 `war` step represents reason 0x4396d725, historical agenda insertion uses
-argument zero, and the player allocation report is 0x237ddda8. Connect
-`victory_manager`, `global_defeats` and `player_victory` to the corresponding
-[victory manager](victory.md) calls with a live roster. Reports and signals
+argument zero, and the player allocation report is 0x237ddda8. Bind
+`Initializer::victory` to a [victory manager](victory.md) backed by the
+[elimination host](elimination.md). Initialization subscribes to revivals
+before player creation. After map setup and script loading it installs
+global defeats and checks each living player in allocation order. Without a
+manager the host receives `victory_manager`, `global_defeats` and
+`player_victory`. Reports and signals
 can read the state at their call site. Preserve active container traversals
 during callbacks.
 
@@ -72,6 +76,12 @@ Generator path resolution, Lua execution, non-gameplay logging, telemetry and
 engine test harness work are outside this component.
 
 ## Evidence
+
+The synthetic `test_new_game_defeat` in `tests/elimination.cpp` starts two
+human players on a supplied map. Each receives a Settler. Destroying the
+first player's unit during its first activation triggers the stock defeat
+condition, unregisters it and hands control to the second player. Neither
+stream consumes a draw. Map generation and destruction signals are supplied.
 
 The setup inputs and expected pre-update state come from the supplied
 `c6-re/native/linux/new_game_fixture.c`, `new_game_startup.c` and

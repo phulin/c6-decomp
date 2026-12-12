@@ -11,6 +11,8 @@
 #include <set>
 #include <vector>
 
+namespace c6::victory { class VictoryManager; }
+
 namespace c6::initialization {
 
 using Id = std::int32_t;
@@ -184,6 +186,7 @@ struct Initializer {
     // Native lists traverse allocation slots, which can differ from player IDs.
     std::vector<Id> allocation{};
     Lists lists{};
+    victory::VictoryManager* victory = nullptr;
     StartingGrants* grants = nullptr; // Optional live player and unit managers.
 
     static void InitializeSyncRandomSeed(Random* stream, Id seed) noexcept;
