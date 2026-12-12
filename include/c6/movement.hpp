@@ -2,7 +2,10 @@
 
 #include "c6/geometry.hpp"
 
+#include <array>
 #include <cstdint>
+#include <list>
+#include <span>
 #include <functional>
 #include <map>
 #include <optional>
@@ -144,6 +147,13 @@ struct PathNode {
         std::uint16_t friendly = 0;
     } cache{};
 
+    enum class Status : std::int16_t { unseen = -1, open, closed };
+    Status status = Status::unseen;
+    std::int32_t total_q8 = 0, known_q8 = 0, heuristic = 0;
+    std::vector<std::uint16_t> children{};
+
+    void Clear();
+    void PushChild(const PathNode& child);
     [[nodiscard]] PlotCoord location() const { return {x, y}; }
 };
 
@@ -191,9 +201,17 @@ struct PathQueries {
     std::function<bool(std::int32_t)> enforces_borders;
     std::function<bool()> clans_active;
     std::function<std::int32_t(std::int32_t, std::int32_t)> bribe_turns;
+    std::function<bool(PlotCoord)> hills, canyon;
+    std::function<std::int32_t(PlotCoord)> adjacent_nonrevealed;
+    std::function<std::span<const PlotCoord>(PlotCoord)> portal_exits;
+    std::function<bool(std::uint32_t)> is_automated;
 };
 
 [[nodiscard]] std::uint32_t MoveOptionsToPlacementValidateOptions(std::uint32_t flags);
+
+struct PathFormation;
+
+[[nodiscard]] std::int32_t AddClamped(std::int32_t a, std::int32_t b, bool* overflow = nullptr);
 
 struct PathSearch {
     Grid grid;
@@ -206,6 +224,13 @@ struct PathSearch {
     PathQueries queries;
     PathPreview last{};
     bool abort = false;
+    std::array<std::int32_t, 5> base_moves{};
+    bool embarked = false, ignores_zoc = false;
+
+    void PathInitialize(const PathFormation&);
+    [[nodiscard]] std::int32_t PathCost(const PathNode& parent, const PathNode& child);
+    [[nodiscard]] std::int32_t PathNodeExtraChildrenCount(const PathNode&) const;
+    bool PathNodeGetExtraChildren(const PathNode&, std::int32_t index, PlotCoord& result) const;
 
     [[nodiscard]] bool PathDest(PlotCoord) const;
     [[nodiscard]] bool PathDestValid(PlotCoord, bool has_formation) const;
@@ -318,6 +343,62 @@ struct Formation {
         std::uint32_t options, PlotCoord* result, std::int32_t range, PlacementFilter filter,
         const UnitPlacement& validate) const;
     void SetHasMoved(Units&, bool value);
+};
+
+struct PathFormation {
+    const Formation* formation;
+    const Units& units;
+    std::int32_t owner, tribe;
+    bool human;
+    std::uint32_t unit_limit;
+};
+
+// The node arrays own every link, including the chain borrowed by CopyPath.
+// Configure queries for the active formation, layer and final destination.
+struct TwoLayer {
+    struct Execution {
+        bool app_thread;
+        bool core_executing;
+    };
+
+    explicit TwoLayer(Grid grid, Execution execution);
+    TwoLayer(const TwoLayer&) = delete;
+    TwoLayer& operator=(const TwoLayer&) = delete;
+    Execution execution;
+    PathSearch path{};
+    PathNode* last_node = nullptr;
+    // Formation initialization installs this delegate. Generic searches can omit it.
+    decltype(&PathSearch::PathHeuristic) heuristic = &PathSearch::PathHeuristic;
+    bool reset_on_data_change = false;
+    bool force_reset = false;
+
+    void SetData(const Formation*);
+
+    bool GeneratePath(const PathFormation&, PlotCoord from, PlotCoord to,
+                      std::uint32_t flags, bool reuse);
+    bool GenerateInstancePath(const PathFormation&, PlotCoord from, PlotCoord to,
+                              std::uint32_t flags, bool reuse);
+    [[nodiscard]] bool isValid(PlotCoord) const;
+    [[nodiscard]] std::int32_t xRange(std::int32_t x) const;
+    [[nodiscard]] std::int32_t yRange(std::int32_t y) const;
+    PathNode& normal(PlotCoord);
+    PathNode& GetPartialMoveNode(PlotCoord);
+    bool PathNodeAdd(const PathNode&, std::int32_t event);
+    void AddToOpen(PathNode&);
+    void UpdateOpenNode(PathNode&);
+    PathNode* GetBest();
+    void Push(PathNode&);
+    PathNode* Pop();
+    void UpdateParents(PathNode&);
+    void LinkChild(PathNode& parent, PathNode& child);
+    void CreateChildren(PathNode& parent);
+    std::int32_t Step();
+
+private:
+    const Formation* data = nullptr;
+    std::vector<PathNode> normal_nodes, partial_nodes;
+    std::list<PathNode*> open;
+    std::vector<PathNode*> closed, pending;
 };
 
 enum class EventType : std::uint32_t {

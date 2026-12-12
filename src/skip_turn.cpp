@@ -340,7 +340,13 @@ std::int32_t MoveExecution::Valid(PlotCoord location, std::uint32_t options) con
 
 // Linux XP2 RVA 0x294a150
 SearchResult MoveExecution::GeneratePathTo(PlotCoord dest, std::uint32_t flags, bool reuse) {
-    return world.search(group.location, dest, flags, reuse);
+    if (!world.finder) {
+        throw std::invalid_argument("Move To requires a formation pathfinder");
+    }
+    const movement::PathFormation input{&group.formation, world.player.units, context.owner,
+                                        world.tribe, context.player_human, context.plot_unit_limit};
+    const bool found = world.finder->GeneratePath(input, group.location, dest, flags, reuse);
+    return {found, world.finder->last_node};
 }
 
 // Linux XP2 RVA 0x2948e60

@@ -357,6 +357,317 @@ void CheckPathTerritory() {
     Check(s.PathValid(&parent, child) && calls == 2, "late turns skip influence");
 }
 
+void CheckPathCost() {
+    auto s = PlainSearch();
+    auto& q = s.queries;
+    q.canyon = [](auto) { return false; };
+    PathNode from{0, 3, nullptr, 512, 1}, to{43, 3};
+    to.cache.revealed = true;
+    Check(s.PathCost(from, to) == 1002 * 256 && s.last.remaining_q8 == 256,
+          "revealed edge bias is separate from movement");
+    s.last = {};
+    from.remaining_q8 = 256;
+    Check(s.PathCost(from, to) == 1009 * 256 && !s.last.remaining_q8,
+          "exhaustion and non-owner penalties");
+    q.plot_owner = [](auto) { return 5; };
+    q.friendly_count = [](auto) { return 65536u; };
+    q.mountain = q.canyon = [](auto) { return true; };
+    Check(s.PathCost(from, to) == 1001006 * 256, "full-width occupancy, human terrain exemption");
+    s.automated = true;
+    s.flags = 0x40;
+    q.hills = [](auto) { return false; };
+    q.adjacent_nonrevealed = [](auto) { return 4; };
+    q.can_embark = [](auto, auto) { return false; };
+    q.water = [](auto p) { return p.x == 43; };
+    Check(s.PathCost(from, to) == 4002336 * 256, "shore, occupancy, terrain and exploration scores");
+    s.flags = 0x2004;
+    q.water = [](auto p) { return p.x == 0; };
+    q.can_disembark = [](auto, auto, bool mixed) { return !mixed; };
+    Check(s.PathCost(from, to) == 3001006 * 256, "mixed disembark query, bypass occupancy");
+    to.cache.revealed = false;
+    Check(s.PathCost(from, to) == 1007 * 256, "hidden exhaustion skips stop penalties");
+    s.flags = 0x40;
+    q.revealed = [](auto) { return false; };
+    Check(s.PathCost(from, to) == 1026 * 256 && s.last.cost_q8 == 256,
+          "exploration counts the hidden plot itself");
+    s.last.cost_q8 = Limits::max();
+    Check(s.PathCost(from, to) == 26 * 256 - 1000, "weighted cost wraps before penalties");
+    bool overflow = false;
+    Check(AddClamped(Limits::max(), 0, &overflow) == Limits::max() && !overflow &&
+          AddClamped(Limits::max(), 1, &overflow) == Limits::max() && overflow &&
+          AddClamped(-7, 8, &overflow) == 1 && overflow &&
+          AddClamped(Limits::min(), -1) == Limits::min(), "clamped sum sets only on overflow");
+}
+
+struct RouteSearch {
+    Formation formation;
+    Units units;
+    PathFormation input{&formation, units, 5, -1, true, 1};
+    TwoLayer finder;
+    PathSearch& s = finder.path;
+
+    explicit RouteSearch(Grid grid = {5, 5, false, false}) : finder(grid, {false, true}) {
+        formation.members = {7};
+        formation.remaining_q8 = 512;
+        units[7].base_moves = 2;
+        units[7].domain = 2;
+        s.queries = PlainSearch().queries;
+        auto& q = s.queries;
+        q.placement = [](auto, auto) { return 1; };
+        q.canyon = q.mountain;
+        q.friendly_count = [this](auto p) { return unsigned(p == s.origin); };
+        q.portal_exits = [](auto) { return std::span<const c6::PlotCoord>{}; };
+        q.is_automated = [](auto) { return false; };
+    }
+};
+
+void CheckPathInitialize() {
+    RouteSearch f;
+    auto& s = f.s;
+    auto& group = f.formation;
+    auto& unit = f.units[7];
+    unit.can_embark = true;
+    unit.modifiers.embarked_base = 4;
+    group.ignores_zoc = true;
+    group.remaining_q8 = 135;
+    s.last.turn = 5;
+    s.PathInitialize(f.input);
+    Check(s.domain == 2 && s.includes_land && !s.includes_naval && !s.embarked &&
+          !s.automated && !s.can_attack && s.ignores_zoc && s.maximum == 0 &&
+          s.naval_base == 4 && s.land_base == 2 && s.starting_q8 == 135 &&
+          s.last == PathPreview{} && s.owner == 5 && s.tribe == -1 && s.human && s.unit_limit == 1,
+          "scratch starts with zero max, formation balance and reset memo");
+    group.members = {7, 8, 7};
+    auto& peer = f.units[8];
+    peer.domain = 1;
+    peer.embarked = peer.can_attack = true;
+    peer.base_moves = 3;
+    peer.modifiers.extra_moves = -7;
+    std::vector<Id> ids;
+    s.queries.is_automated = [&](auto id) { ids.push_back(id); return id == 8; };
+    s.PathInitialize(f.input);
+    Check(s.domain == 0 && s.automated && s.embarked && s.can_attack &&
+          s.maximum == -4 && s.base_moves == std::array{3, 0, 2, 0, 0} &&
+          ids == group.members, "member ORs, five minima and embarked precedence");
+    peer.embarked = false;
+    unit.domain = 4;
+    s.PathInitialize(f.input);
+    Check(s.domain == 1, "air before hover");
+    group.members = {7};
+    s.PathInitialize(f.input);
+    Check(s.domain == 4, "hover fallback");
+    group.members.clear();
+    s.PathInitialize(f.input);
+    Check(s.domain == 4 && s.land_base == Limits::max(), "empty formation retains domain");
+}
+
+void CheckPathOrder() {
+    TwoLayer f{{10, 8, true, false}, {false, false}};
+    Check(f.isValid({9, 7}) && !f.isValid({10, 7}) && !f.isValid({-1, 3}) &&
+          !f.isValid({0, 8}) && f.xRange(-1) == 9 && f.xRange(12) == 2 &&
+          f.xRange(-10) == 10 && f.yRange(-1) == -1, "bounds and negative exact wrap");
+    TwoLayer vertical{{6, 7, false, true}, {false, false}};
+    Check(vertical.yRange(-1) == 6 && vertical.yRange(14) == 0 && vertical.xRange(6) == 6,
+          "vertical range");
+    const auto insert = [&](int x, int total, int known) {
+        auto& node = f.normal({x, 0});
+        node.total_q8 = total;
+        node.known_q8 = known;
+        f.AddToOpen(node);
+        return &node;
+    };
+    auto* a = insert(0, 10, 5);
+    auto* b = insert(1, 10, 5);
+    auto* c = insert(2, 20, 8);
+    auto* d = insert(3, 20, 8);
+    auto* e = insert(4, 15, 1);
+    auto* g = insert(5, 15, 1);
+    auto* h = insert(6, 30, 0);
+    h->total_q8 = 15;
+    f.UpdateOpenNode(*h);
+    for (auto* expected : {b, a, g, e, h, c, d}) {
+        Check(f.GetBest() == expected && expected->status == PathNode::Status::closed,
+              "head ties before, tail after, decrease keeps equal-total predecessors");
+    }
+    Check(!f.GetBest(), "empty frontier");
+    a = insert(0, 0, 0);
+    b = insert(1, 33554433, 0);
+    c = insert(2, 16777217, 0);
+    d = insert(3, 16777217, 0);
+    Check(f.GetBest() == a && f.GetBest() == d && f.GetBest() == c && f.GetBest() == b,
+          "binary32 gap rounding selects the head on a tie");
+    f.Push(*a);
+    f.Push(*b);
+    f.Push(*a);
+    Check(f.Pop() == b && f.Pop() == a && !f.Pop(), "unique pending LIFO");
+    PathNode wide{258, 511};
+    a->PushChild(wide);
+    a->PushChild(wide);
+    Check(a->children == std::vector<std::uint16_t>{0x2ff, 0x2ff}, "retained byte coordinates");
+    a->cache.initialized = a->cache.revealed = true;
+    a->parent = b;
+    a->turn = 2;
+    a->Clear();
+    Check(a->status == PathNode::Status::unseen && a->children.empty() && !a->parent &&
+          !a->turn && !a->cache.initialized && a->cache.revealed && a->x == 0,
+          "node clear invalidates only the cache initialization bit");
+}
+
+void CheckPathPropagation() {
+    RouteSearch route;
+    auto& f = route.finder;
+    auto& s = f.path;
+    s.origin = {0, 0};
+    s.destination = {4, 0};
+    s.PathInitialize(route.input);
+    auto& a = f.normal(s.origin);
+    auto& b = f.normal({1, 0});
+    auto& c = f.normal({2, 0});
+    auto& d = f.normal({3, 0});
+    a.remaining_q8 = 512;
+    a.turn = 1;
+    a.cache.revealed = b.cache.revealed = c.cache.revealed = d.cache.revealed = true;
+    f.LinkChild(a, b);
+    auto& partial = f.GetPartialMoveNode({1, 0});
+    Check(b.status == PathNode::Status::open && b.known_q8 == 1002 * 256 &&
+          b.heuristic == 3000 && b.parent == &a && b.remaining_q8 == 256 &&
+          partial.parent == &a && partial.total_q8 == b.total_q8 && partial.known_q8 == 2002 * 256 &&
+          !partial.remaining_q8 && partial.turn == 1 && partial.cache.revealed,
+          "new child and parallel stop with copied total");
+    f.LinkChild(a, b);
+    Check(a.children.size() == 2 && f.GetBest() == &b, "equal path retains duplicate link");
+    Check(f.GetBest() == &partial && !f.GetBest(), "no nested stops");
+    b.PushChild(c);
+    c.PushChild(d);
+    c.status = PathNode::Status::closed;
+    c.known_q8 = d.known_q8 = INT32_MAX;
+    d.total_q8 = INT32_MAX;
+    f.AddToOpen(d);
+    f.UpdateParents(b);
+    Check(c.parent == &b && c.turn == 1 && c.known_q8 == 2011 * 256 &&
+          d.parent == &c && d.turn == 2 && d.known_q8 == 3013 * 256 && !f.Pop(),
+          "propagate through closed and open descendants");
+    b.known_q8 = c.known_q8 = INT32_MAX;
+    f.LinkChild(a, b);
+    Check(b.status == PathNode::Status::closed && c.known_q8 == 2011 * 256,
+          "closed improvement propagates without reopening");
+    d.known_q8 = INT32_MAX;
+    f.LinkChild(a, d);
+    Check(d.known_q8 == 1002 * 256 && d.parent == &a && d.turn == 1 && f.GetBest() == &d,
+          "open improvement updates movement and parent");
+    f.path.flags = 4;
+    auto& node = f.normal({3, 1});
+    node.known_q8 = Limits::max() - 1;
+    node.remaining_q8 = 99;
+    node.exit_q8 = 7;
+    node.PushChild(d);
+    Check(f.PathNodeAdd(node, 1) && !f.GetBest(), "unrestricted ordinary stop suppressed");
+    f.path.queries.canyon = [](auto) { return true; };
+    Check(f.PathNodeAdd(node, -1) && !f.GetBest() && f.PathNodeAdd(node, 0),
+          "unsigned event guard and canyon exception");
+    auto& stop = f.GetPartialMoveNode(node.location());
+    Check(f.GetBest() == &stop && stop.known_q8 == Limits::max() && stop.exit_q8 == 7 &&
+          stop.children.empty(), "partial stop saturates without copying child links");
+}
+
+void CheckPathExpansion() {
+    RouteSearch route;
+    auto& f = route.finder;
+    auto& s = f.path;
+    s.origin = {1, 1};
+    s.destination = {4, 4};
+    s.PathInitialize(route.input);
+    auto& root = f.normal(s.origin);
+    root.remaining_q8 = 512;
+    root.turn = 1;
+    root.cache.revealed = true;
+    const c6::PlotCoord exits[] = {{5, 6}, {4, 4}};
+    s.queries.portal_exits = [&](auto p) {
+        return p == s.origin ? std::span<const c6::PlotCoord>(exits) : std::span<const c6::PlotCoord>{};
+    };
+    c6::PlotCoord out{};
+    Check(s.PathNodeExtraChildrenCount(root) == 2 && s.PathNodeGetExtraChildren(root, 1, out) &&
+          !s.PathNodeGetExtraChildren(root, 2, out) && out == s.destination,
+          "portal lookup preserves output on invalid index");
+    s.includes_naval = true;
+    Check(!s.PathNodeExtraChildrenCount(root), "naval portal exclusion");
+    s.includes_naval = false;
+    f.CreateChildren(root);
+    Check(root.children == std::vector<std::uint16_t>{0x202, 0x201, 0x200, 0x100, 1, 0x102, 0x404},
+          "odd row directions then valid portal exits");
+    Check(f.Step() == 1 && f.last_node == &f.normal(s.destination) &&
+          !f.last_node->children.empty(), "expand even the destination before returning success");
+
+    RouteSearch aborted;
+    auto& g = aborted.finder;
+    g.path.origin = {1, 1};
+    g.path.destination = {2, 1};
+    g.path.PathInitialize(aborted.input);
+    g.path.queries.friendly_count = [](auto) { return 1u; };
+    g.path.queries.portal_exits = {};
+    g.AddToOpen(g.normal(g.path.origin));
+    Check(g.Step() == -1 && !g.last_node && g.path.abort &&
+          !g.normal({2, 0}).cache.initialized && g.normal({2, 2}).cache.initialized,
+          "full destination aborts before next direction and portal lookup");
+}
+
+void CheckGeneratedPaths() {
+    RouteSearch route;
+    auto& f = route.finder;
+    const c6::PlotCoord from{1, 1}, to{3, 2};
+    auto& q = f.path.queries;
+    f.SetData(&route.formation);
+    f.reset_on_data_change = true;
+    f.SetData(&route.formation);
+    Check(!f.force_reset, "same formation retains reuse");
+    f.SetData(nullptr);
+    f.SetData(&route.formation);
+    Check(f.force_reset, "changed data forces a new frontier even after changing back");
+    Check(f.GenerateInstancePath(route.input, from, to, 0, false) && !f.force_reset &&
+          f.last_node->parent == &f.normal({2, 1}) && f.last_node->parent->parent == &f.normal(from) &&
+          f.last_node->turn == 1, "equal routes use head-side tie ordering");
+    const auto* last = f.last_node;
+    f.execution = {true, true};
+    Check(!f.GeneratePath(route.input, from, from, 0, false) && f.last_node == last,
+          "host gate leaves prior result intact");
+    f.execution.core_executing = false;
+    auto missing = route.input;
+    missing.formation = nullptr;
+    Check(!f.GeneratePath(missing, from, to, 0, false) && f.last_node == last, "null formation");
+    Check(f.GeneratePath(route.input, from, from, 0, true) && f.last_node == &f.normal(from) &&
+          f.path.last == PathPreview{}, "reuse already closed origin after resetting scratch");
+    q.placement = [](auto, auto options) { return int(options != 0); };
+    Check(!f.GeneratePath(route.input, from, to, 0, true) && f.last_node == &f.normal(from),
+          "reuse rejects destination before closed hit, leaves last node");
+    Check(!f.GeneratePath(route.input, from, to, 0x100, true) && !f.last_node &&
+          f.normal(from).remaining_q8 == 512 && !f.normal(to).cache.initialized,
+          "changed flags force reset and seed origin before destination validation");
+    q.placement = [](auto p, auto) { return int(p != c6::PlotCoord{2, 1}); };
+    Check(f.GeneratePath(route.input, from, to, 0, false) && f.last_node->parent == &f.normal({2, 2}),
+          "placement rejection chooses the alternate branch");
+    Check(!f.GeneratePath(route.input, {-1, 1}, to, 0, false) && f.last_node == last,
+          "invalid origin leaves prior path intact");
+
+    RouteSearch narrow({3, 1, false, false});
+    auto& g = narrow.finder;
+    g.path.queries.edge = [](auto, auto to) {
+        auto step = PlainStep();
+        step.to.terrain_cost = to.x == 2 ? 4 : 1;
+        return step;
+    };
+    Check(g.GeneratePath(narrow.input, {0, 0}, {2, 0}, 0, false) &&
+          g.last_node->parent == &g.GetPartialMoveNode({1, 0}) && g.last_node->turn == 2 &&
+          g.last_node->known_q8 == 4011 * 256 && !g.last_node->remaining_q8,
+          "early stop followed by renewal improves expensive final step");
+    g.heuristic = nullptr;
+    Check(g.GeneratePath(narrow.input, {0, 0}, {2, 0}, 0, false) &&
+          g.normal({0, 0}).total_q8 == 0 && g.normal({1, 0}).heuristic == 0 &&
+          g.normal({1, 0}).total_q8 == 1002 * 256, "no heuristic uses known costs throughout");
+    g.path.queries.placement = [](auto p, auto) { return int(p.x != 1); };
+    Check(!g.GeneratePath(narrow.input, {0, 0}, {2, 0}, 0, false) && !g.last_node &&
+          !g.path.abort && g.Step() == -1, "exhausted frontier without abort");
+}
+
 void CheckValues() {
     Values v;
     Check(v == Values{0, 0x7fffff00, 0, 0}, "initial cost");
@@ -871,6 +1182,12 @@ int main(int argc, char** argv) {
         CheckPathPreview();
         CheckPathValid();
         CheckPathTerritory();
+        CheckPathCost();
+        CheckPathInitialize();
+        CheckPathOrder();
+        CheckPathPropagation();
+        CheckPathExpansion();
+        CheckGeneratedPaths();
         CheckValues();
         CheckPlotCosts();
         CheckRoutesAndRivers();

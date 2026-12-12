@@ -712,7 +712,7 @@ struct Walk : Fixture, mv::Reporter {
     std::vector<mv::Event> reports;
     std::vector<std::string> stages;
     std::vector<PlotCoord> searches;
-    std::vector<mv::PathNode> nodes;
+    mv::TwoLayer finder{{10, 10, false, false}, {false, true}};
     std::uint32_t last_flags = 0;
     int terrain = 1;
     bool blocked = false;
@@ -746,42 +746,31 @@ struct Walk : Fixture, mv::Reporter {
         world.water = [](auto) { return false; };
         world.in_zoc = [](auto) { return false; };
         world.children = [](auto&) { return std::vector<Child>{}; };
-        world.search = [this](auto from, auto dest, auto flags, bool reuse) {
-            Check(!reuse, "cache miss requests fresh search");
-            searches.push_back(dest);
-            last_flags = flags;
-            // Supply a fixed candidate chain to the real edge callbacks.
-            mv::PathSearch path{{10, 10, false, false}, from, dest, flags, ctx.owner, 2, -1,
-                true, false, false, true, false, 1, formation.remaining_q8, 2, 2, 2, {}};
-            auto& q = path.queries;
-            q.visible = q.revealed = [](auto) { return true; };
-            q.mountain = q.impassable = q.water = [](auto) { return false; };
-            q.placement = [this](auto p, auto opt) {
-                return formation.IsValidLocation(player.units, p, opt, nullptr, INT32_MAX, {},
-                                                 world.validate);
-            };
-            q.friendly_count = [&](auto p) { return unsigned(p == from || (blocked && p == dest)); };
-            q.occupants = [](auto) { return mv::PathOccupants{-1, {}, false, false}; };
-            q.feature = [](auto) { return std::nullopt; };
-            q.plot_owner = [](auto) { return -1; };
-            q.edge = world.edge;
-            q.renewal_zoc = q.slowed_by_zoc = [](auto, auto) { return false; };
-            nodes.clear();
-            nodes.reserve(3);
-            if (!path.PathDestValid(dest, true)) {
-                return SearchResult{false, nullptr};
+        world.finder = &finder;
+        auto& q = finder.path.queries;
+        q.is_automated = [this](auto id) {
+            if (id == ctx.unit_id) {
+                searches.push_back(finder.path.destination);
+                last_flags = finder.path.flags;
+                return ops.IsAutomated();
             }
-            auto add = [&](PlotCoord p) {
-                const auto* parent = nodes.empty() ? nullptr : &nodes.back();
-                auto& next = nodes.emplace_back(static_cast<std::int16_t>(p.x),
-                                                 static_cast<std::int16_t>(p.y), parent);
-                return path.PathValid(parent, next) && path.PathAdd(parent, next, 0);
-            };
-            if (!add(from) || (from == origin && dest == goal && !add(middle)) || !add(dest)) {
-                return SearchResult{false, nullptr};
-            }
-            return SearchResult{true, &nodes.back()};
+            return false;
         };
+        q.visible = q.revealed = [](auto) { return true; };
+        q.mountain = q.impassable = q.water = q.canyon = [](auto) { return false; };
+        q.placement = [this](auto p, auto opt) {
+            return formation.IsValidLocation(player.units, p, opt, nullptr, INT32_MAX, {},
+                                             world.validate);
+        };
+        q.friendly_count = [this](auto p) {
+            return unsigned(p == group.location || (blocked && p == finder.path.destination));
+        };
+        q.occupants = [](auto) { return mv::PathOccupants{-1, {}, false, false}; };
+        q.feature = [](auto) { return std::nullopt; };
+        q.plot_owner = [](auto) { return -1; };
+        q.edge = [this](auto from, auto to) { return world.edge(from, to); };
+        q.renewal_zoc = q.slowed_by_zoc = [](auto, auto) { return false; };
+        q.portal_exits = [](auto) { return std::span<const PlotCoord>{}; };
         auto& effects = world.ordinary;
         effects.remove = [&](auto& m, auto from) {
             Check(m.operations.location == from, "remove before location write");
@@ -856,7 +845,7 @@ void SearchCache() {
     m.AddPathMetaData();
     Check(w.cache.path[0].flags == 1 && w.cache.path[1].flags == 1 && !w.cache.path[2].flags,
           "hidden next step and hidden destination leave origin unmarked");
-    w.cache.CopyPath(&w.nodes.back());
+    w.cache.CopyPath(w.finder.last_node);
     w.ctx.visible_to_owner = [](auto& p) { return p.location.x != 6; };
     m.AddPathMetaData();
     Check(w.cache.path[0].flags == 1 && w.cache.path[1].flags == 2,
@@ -1160,6 +1149,45 @@ void MoveUpdate() {
           "next step in later turn defers without placement");
 }
 
+void AlternativeRoutes() {
+    Walk w;
+    // Two steps via (5,5) or (5,6). Entering (5,5) would use all movement.
+    w.goal = {6, 6};
+    w.move = MoveTo::MakeRequest(w.ctx, w.goal.x, w.goal.y, 0);
+    const auto previous_edge = w.world.edge;
+    w.world.edge = [&](auto from, auto to) {
+        auto edge = previous_edge(from, to);
+        if (to == w.middle) {
+            edge.to.terrain_cost = 2;
+        }
+        return edge;
+    };
+    std::vector<PlotCoord> entered;
+    w.world.ordinary.report_move = [&](auto& actor, auto) {
+        entered.push_back(actor.operations.location);
+    };
+    Check(w.manager.Execute(w.move) == Result::continued &&
+          entered == std::vector<PlotCoord>{{5, 6}, w.goal} && w.ops.location == w.goal &&
+          w.ops.queue.empty() && !w.unit.remaining_q8 && w.searches.size() == 1,
+          "competing routes choose cheap first step and reuse computed suffix");
+
+    Walk detour;
+    detour.world.validate = [&](const auto&, auto p, auto, auto*, auto, auto) {
+        return int(p != detour.middle);
+    };
+    MoveExecution m(detour.manager);
+    Check(m.GeneratePath(detour.goal, 0) && detour.cache.path.size() == 4 &&
+          detour.cache.path.front().data2 == 2 &&
+          detour.cache.GetPathFirstNode()->GetLocation() != detour.middle,
+          "invalid intermediate forces a three-edge detour into next turn");
+    detour.finder.execution = {true, true};
+    std::int32_t turns = 0;
+    Check(!m.GeneratePath(detour.middle, 0, false, &turns) && turns == INT32_MAX &&
+          detour.cache.location == detour.middle && detour.cache.path.size() == 4 &&
+          detour.cache.path.front().GetLocation() == detour.goal,
+          "host refusal still copies the prior working chain under the new cache coordinates");
+}
+
 void QueuedMovement() {
     Walk w;
     Check(w.manager.Execute(w.move) == Result::continued && w.ops.location == w.goal &&
@@ -1252,6 +1280,7 @@ int main() {
         SplitFormation();
         EntryCaptures();
         MoveUpdate();
+        AlternativeRoutes();
         QueuedMovement();
         Limits();
     } catch (const std::exception& error) {

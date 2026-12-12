@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <iterator>
 #include <limits>
 #include <stdexcept>
 
@@ -501,6 +502,445 @@ bool PathSearch::PathValid(const PathNode* parent, PathNode& child) {
     return p.revealed && (territory == owner || territory == -1
         || !queries.enforces_borders(territory) || queries.at_war(territory, owner)
         || queries.open_borders_from(owner, territory));
+}
+
+// Linux XP2 RVA 0x294ae50
+int32_t AddClamped(int32_t a, int32_t b, bool* overflow) {
+    const auto sum = static_cast<std::int64_t>(a) + b;
+    const auto result = std::clamp<std::int64_t>(sum, INT32_MIN, INT32_MAX);
+    if (overflow && result != sum) {
+        *overflow = true;
+    }
+    return static_cast<int32_t>(result);
+}
+
+// Partial. Visibility, layer, religion and destination-specific world queries
+// are bound by the caller. IncludesUnitOfDomain requires a complete formation.
+// Linux XP2 RVA 0x2947210
+void PathSearch::PathInitialize(const PathFormation& input) {
+    const auto& formation = *input.formation;
+    owner = input.owner;
+    includes_land = formation.IncludesUnitOfDomain(input.units, 2);
+    includes_naval = formation.IncludesUnitOfDomain(input.units, 0);
+    const bool air = formation.IncludesUnitOfDomain(input.units, 1);
+    const bool hover = formation.IncludesUnitOfDomain(input.units, 4);
+    ignores_zoc = formation.ignores_zoc;
+    tribe = input.tribe;
+    embarked = automated = can_attack = false;
+    maximum = 0;
+    unit_limit = input.unit_limit;
+    human = input.human;
+    base_moves.fill(INT32_MAX);
+    for (const auto id : formation.members) {
+        const auto found = input.units.find(id);
+        if (found == input.units.end()) {
+            continue;
+        }
+        const auto& unit = found->second;
+        embarked |= unit.embarked;
+        automated |= queries.is_automated(id);
+        can_attack |= unit.can_attack;
+        maximum = std::min(maximum, unit.GetMaxMoves());
+        for (int32_t i = 0; i < 5; ++i) {
+            base_moves[i] = std::min(base_moves[i], unit.GetBaseMoves(i));
+        }
+    }
+    land_base = base_moves[2];
+    naval_base = base_moves[0];
+    if (includes_naval || embarked) {
+        domain = 0;
+    } else if (includes_land) {
+        domain = 2;
+    } else if (air) {
+        domain = 1;
+    } else if (hover) {
+        domain = 4;
+    }
+    last = {};
+    starting_q8 = formation.GetMovesRemaining();
+}
+
+// Linux XP2 RVA 0x2946520
+int32_t PathSearch::PathCost(const PathNode& parent, const PathNode& child) {
+    CalculateMovementPoints(&parent, child);
+    const auto from = parent.location();
+    const auto to = child.location();
+    const bool water = queries.water(to);
+    const bool explore = flags & 0x40;
+    const bool automatic = !human || automated;
+    const bool revealed = child.cache.revealed;
+    auto score = static_cast<int32_t>(static_cast<uint32_t>(last.cost_q8) * 1000u);
+    const auto charge = [&](int32_t points) { score = add(score, q8(points)); };
+    if (last.remaining_q8 <= 0) {
+        charge(4);
+        if (revealed) {
+            if (includes_land && !queries.water(from) && water && !queries.can_embark(from, to)) {
+                charge(1000000);
+            }
+            if (includes_land && queries.water(from) && !water &&
+                !queries.can_disembark(from, to, flags & 0x2000)) {
+                charge(1000000);
+            }
+            if (explore && !queries.hills(to)) {
+                charge(300);
+            }
+            // Repeat the full-width lookup. The node cache retains only 16 bits.
+            if (unit_limit && !(flags & 4) && queries.friendly_count(to) >= unit_limit) {
+                charge(1000000);
+            }
+            if (queries.mountain(to) && automatic) {
+                charge(1000000);
+            }
+            if (queries.canyon(to) && automatic) {
+                charge(1000000);
+            }
+            if (queries.plot_owner(to) != owner) {
+                charge(3);
+            }
+        }
+    }
+    if (explore) {
+        const auto count = queries.adjacent_nonrevealed(to);
+        const auto unseen = !queries.revealed(to);
+        charge(static_cast<int32_t>((7u - static_cast<uint32_t>(count) - unseen) * 10u));
+    }
+    if (revealed && includes_land && water && automatic) {
+        charge(1000);
+    }
+    charge(revealed || explore ? 2 : 3);
+    return score;
+}
+
+// Linux XP2 RVA 0x2947510
+int32_t PathSearch::PathNodeExtraChildrenCount(const PathNode& node) const {
+    return includes_naval ? 0 : static_cast<int32_t>(queries.portal_exits(node.location()).size());
+}
+
+// Linux XP2 RVA 0x2947550
+bool PathSearch::PathNodeGetExtraChildren(const PathNode& node, int32_t index, PlotCoord& out) const {
+    const auto exits = queries.portal_exits(node.location());
+    if (index < 0 || static_cast<std::size_t>(index) >= exits.size()) {
+        return false;
+    }
+    out = exits[index];
+    return true;
+}
+
+// Linux XP2 RVA 0x2a52210
+void PathNode::Clear() {
+    parent = nullptr;
+    total_q8 = known_q8 = exit_q8 = heuristic = remaining_q8 = turn = 0;
+    status = Status::unseen;
+    children.clear();
+    cache.initialized = false;
+}
+
+// Linux XP2 RVA 0x2a51490
+void PathNode::PushChild(const PathNode& child) {
+    children.push_back(static_cast<std::uint16_t>((static_cast<uint32_t>(child.x) << 8)
+                                                 | (child.y & 255)));
+}
+
+// Local storage for the normal and partial node grids. Keep addresses stable.
+TwoLayer::TwoLayer(Grid grid, Execution host) : execution(host) {
+    if (grid.width < 1 || grid.height < 1 || grid.width > 32768 || grid.height > 32768) {
+        throw std::invalid_argument("Pathfinder dimensions must fit signed node coordinates");
+    }
+    path.grid = grid;
+    path.origin = {-1, -1};
+    normal_nodes.reserve(grid.width * grid.height);
+    for (int32_t x = 0; x < grid.width; ++x) {
+        for (int32_t y = 0; y < grid.height; ++y) {
+            normal_nodes.push_back({static_cast<std::int16_t>(x), static_cast<std::int16_t>(y)});
+        }
+    }
+    partial_nodes = normal_nodes;
+}
+
+// Linux XP2 RVA 0x2a521f0
+bool TwoLayer::isValid(PlotCoord p) const {
+    return p.x >= 0 && p.y >= 0 && p.x < path.grid.width && p.y < path.grid.height;
+}
+
+// Linux XP2 RVA 0x2a523f0
+int32_t TwoLayer::xRange(int32_t x) const {
+    const auto width = path.grid.width;
+    return !path.grid.wrap_x ? x : x < 0 ? x % width + width : x % width;
+}
+
+// Linux XP2 RVA 0x2a523c0
+int32_t TwoLayer::yRange(int32_t y) const {
+    const auto height = path.grid.height;
+    return !path.grid.wrap_y ? y : y < 0 ? y % height + height : y % height;
+}
+
+PathNode& TwoLayer::normal(PlotCoord p) {
+    return normal_nodes.at(p.x * path.grid.height + p.y);
+}
+
+// Linux XP2 RVA 0x2a54180
+PathNode& TwoLayer::GetPartialMoveNode(PlotCoord p) {
+    return partial_nodes.at(p.x * path.grid.height + p.y);
+}
+
+// Linux XP2 RVA 0x29455e0
+bool TwoLayer::PathNodeAdd(const PathNode& node, int32_t event) {
+    const auto to = node.location();
+    if (static_cast<uint32_t>(event) > 1 || node.remaining_q8 <= 0 || path.PathDest(to)) {
+        return true;
+    }
+    if ((path.flags & 4) && !path.queries.mountain(to) && !path.queries.canyon(to)) {
+        return true;
+    }
+    auto& partial = GetPartialMoveNode(to);
+    partial.remaining_q8 = 0;
+    partial.turn = node.turn;
+    partial.heuristic = node.heuristic;
+    const auto penalty = static_cast<int32_t>(static_cast<uint32_t>(node.remaining_q8) * 1000u);
+    partial.known_q8 = AddClamped(node.known_q8, penalty);
+    partial.total_q8 = node.total_q8;
+    partial.exit_q8 = node.exit_q8;
+    partial.parent = node.parent;
+    partial.cache = node.cache;
+    AddToOpen(partial);
+    return true;
+}
+
+// Linux XP2 RVA 0x2a517c0
+void TwoLayer::AddToOpen(PathNode& node) {
+    node.status = PathNode::Status::open;
+    auto pos = open.begin();
+    const auto key = [](const PathNode& n) { return std::pair{n.total_q8, n.known_q8}; };
+    if (!open.empty() && !(key(node) < key(*open.front()))) {
+        const auto distance = [&](const PathNode& end) {
+            return std::fabs(static_cast<float>(subtract(node.total_q8, end.total_q8)) / 256.0f);
+        };
+        if (key(node) > key(*open.back())) {
+            pos = open.end();
+        } else if (distance(*open.front()) > distance(*open.back())) {
+            pos = open.end();
+            while (pos != open.begin() && key(node) < key(**std::prev(pos))) {
+                --pos;
+            }
+        } else {
+            while (pos != open.end() && key(node) > key(**pos)) {
+                ++pos;
+            }
+        }
+    }
+    const bool at_head = pos == open.begin();
+    open.insert(pos, &node);
+    PathNodeAdd(node, at_head ? 1 : 0);
+}
+
+// Linux XP2 RVA 0x2a514d0
+void TwoLayer::UpdateOpenNode(PathNode& node) {
+    auto current = std::find(open.begin(), open.end(), &node);
+    if (current == open.end()) {
+        throw std::logic_error("Missing open node");
+    }
+    auto pos = current;
+    while (pos != open.begin() && node.total_q8 < (*std::prev(pos))->total_q8) {
+        --pos;
+    }
+    open.splice(pos, open, current);
+}
+
+// Linux XP2 RVA 0x2a50de0
+PathNode* TwoLayer::GetBest() {
+    if (open.empty()) {
+        return nullptr;
+    }
+    auto* node = open.front();
+    open.pop_front();
+    PathNodeAdd(*node, 2);
+    node->status = PathNode::Status::closed;
+    closed.push_back(node);
+    PathNodeAdd(*node, 3);
+    return node;
+}
+
+// Linux XP2 RVA 0x2a51bf0
+void TwoLayer::Push(PathNode& node) {
+    if (std::find(pending.begin(), pending.end(), &node) == pending.end()) {
+        pending.push_back(&node);
+    }
+}
+
+// Linux XP2 RVA 0x2a51c50
+PathNode* TwoLayer::Pop() {
+    if (pending.empty()) {
+        return nullptr;
+    }
+    auto* result = pending.back();
+    pending.pop_back();
+    return result;
+}
+
+// Linux XP2 RVA 0x2a515b0
+void TwoLayer::UpdateParents(PathNode& start) {
+    for (auto* parent = &start; parent; parent = Pop()) {
+        for (const auto packed : parent->children) {
+            auto& child = normal({packed >> 8, packed & 255});
+            const auto known = AddClamped(parent->known_q8, path.PathCost(*parent, child));
+            if (known < child.known_q8 && parent->parent != &child) {
+                child.known_q8 = known;
+                child.total_q8 = AddClamped(known, q8(child.heuristic));
+                child.parent = parent;
+                if (child.status == PathNode::Status::open) {
+                    UpdateOpenNode(child);
+                }
+                path.PathAdd(parent, child, 3);
+                Push(child);
+            }
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2a51150
+void TwoLayer::LinkChild(PathNode& parent, PathNode& child) {
+    const auto known = AddClamped(parent.known_q8, path.PathCost(parent, child));
+    path.PathAdd(&parent, child, 5);
+    if (child.status != PathNode::Status::unseen) {
+        parent.PushChild(child);
+        if (known >= child.known_q8) {
+            return;
+        }
+        child.parent = &parent;
+        child.known_q8 = known;
+        child.total_q8 = AddClamped(known, q8(child.heuristic));
+        if (child.status == PathNode::Status::open) {
+            UpdateOpenNode(child);
+            path.PathAdd(&parent, child, 1);
+        } else {
+            path.PathAdd(&parent, child, 2);
+            UpdateParents(child);
+        }
+        return;
+    }
+    child.parent = &parent;
+    child.known_q8 = known;
+    child.heuristic = heuristic
+        ? (path.*heuristic)(child.location(), path.destination, subtract(known, parent.known_q8))
+        : 0;
+    child.total_q8 = AddClamped(known, q8(child.heuristic));
+    path.PathAdd(&parent, child, 4);
+    AddToOpen(child);
+    parent.PushChild(child);
+}
+
+// Linux XP2 RVA 0x2a50eb0
+void TwoLayer::CreateChildren(PathNode& parent) {
+    const auto visit = [&](PlotCoord p) {
+        if (isValid(p)) {
+            auto& child = normal(p);
+            if (path.PathValid(&parent, child)) {
+                LinkChild(parent, child);
+            }
+        }
+    };
+    constexpr PlotCoord offsets[] = {{0, 1}, {1, 0}, {1, -1}, {0, -1}, {-1, 0}, {-1, 1}};
+    const auto q = parent.x - (parent.y >> 1);
+    for (const auto delta : offsets) {
+        // Range the axial row before converting back to offset coordinates.
+        const auto y = yRange(parent.y + delta.y);
+        visit({xRange(q + delta.x + (y >> 1)), y});
+        if (path.abort) {
+            return;
+        }
+    }
+    const auto count = path.PathNodeExtraChildrenCount(parent);
+    for (int32_t i = 0; i < count; ++i) {
+        PlotCoord exit;
+        if (!path.PathNodeGetExtraChildren(parent, i, exit)) {
+            throw std::logic_error("Portal exits changed during path generation");
+        }
+        visit(exit);
+        if (path.abort) {
+            return;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2a50d70
+int32_t TwoLayer::Step() {
+    last_node = GetBest();
+    if (last_node) {
+        CreateChildren(*last_node);
+        if (path.abort) {
+            last_node = nullptr;
+        }
+    }
+    return last_node ? static_cast<int32_t>(path.PathDest(last_node->location())) : -1;
+}
+
+// Partial. Formation callback configuration. PathUninitialize (0x2947500) is empty.
+// Linux XP2 RVA 0x2a50940
+bool TwoLayer::GenerateInstancePath(const PathFormation& input, PlotCoord from, PlotCoord to,
+                                    uint32_t flags, bool reuse) {
+    reuse = reuse && !force_reset && from == path.origin && flags == path.flags;
+    path.destination = to;
+    path.origin = from;
+    path.flags = flags;
+    path.PathInitialize(input);
+    if (!isValid(from)) {
+        return false;
+    }
+    if (!reuse) {
+        for (auto* node : open) {
+            node->Clear();
+        }
+        open.clear();
+        for (auto* node : closed) {
+            node->Clear();
+        }
+        closed.clear();
+        for (auto& node : normal_nodes) {
+            node.cache.initialized = false;
+        }
+        last_node = nullptr;
+        pending.clear();
+        force_reset = false;
+        path.abort = false;
+        auto& root = normal(from);
+        root.Clear();
+        root.heuristic = heuristic ? (path.*heuristic)(from, to, q8(-1)) : 0;
+        root.total_q8 = AddClamped(root.known_q8, q8(root.heuristic));
+        open.push_back(&root);
+        PathNodeAdd(root, 1);
+        (void)path.PathValid(nullptr, root);
+        path.PathAdd(nullptr, root, 0);
+    }
+    if (!path.PathDestValid(to, true)) {
+        return false;
+    }
+    if (isValid(to) && normal(to).status == PathNode::Status::closed) {
+        last_node = &normal(to);
+        return true;
+    }
+    int32_t result;
+    do {
+        result = Step();
+    } while (result == 0);
+    return result != -1;
+}
+
+// Linux XP2 RVA 0x2a545e0
+void TwoLayer::SetData(const Formation* formation) {
+    if (reset_on_data_change && data != formation) {
+        force_reset = true;
+    }
+    data = formation;
+}
+
+// Linux XP2 RVA 0x2a54220
+bool TwoLayer::GeneratePath(const PathFormation& input, PlotCoord from, PlotCoord to,
+                            uint32_t flags, bool reuse) {
+    if (!input.formation || (execution.app_thread && execution.core_executing)) {
+        return false;
+    }
+    SetData(input.formation);
+    return GenerateInstancePath(input, from, to, flags, reuse);
 }
 
 bool Unit::GetIgnoreTerrain(int32_t index) const {

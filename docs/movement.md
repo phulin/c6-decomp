@@ -1,10 +1,10 @@
 # Movement costs and movement points
 
-The standalone C++ API in `c6/movement.hpp` evaluates a directed step and updates
-one owner's movement state. It also previews and validates a proposed path
-edge. [Move To execution](skip_turn.md) uses the formation budget, placement
-checks, edge costs and movement accounting. Full path search, unit placement
-rules, combat, plot entry effects and turn sequencing remain external.
+The standalone C++ API in `c6/movement.hpp` evaluates directed steps,
+searches for formation paths and updates one owner's movement state.
+[Move To execution](skip_turn.md) uses the resulting path, formation
+budget and movement accounting. Unit placement rules, combat, plot entry
+effects and turn sequencing remain external.
 
 ## Evidence
 
@@ -95,7 +95,7 @@ origin under request flag 0x100. In that exception or after renewal, clip to
 positive available points, falling back to one point if both amounts are
 nonpositive. This request bit is independent of the node's reveal bit.
 
-Use a fresh PathSearch for each initialized formation search. Supply canonical
+For direct PathSearch callback tests, supply canonical
 on-map node coordinates, stable node addresses and an acyclic chain of populated
 ancestors. The proposed parent can differ from the child's existing link.
 PathQueries supplies stable world facts for the selected formation and layer.
@@ -115,8 +115,69 @@ fresh filter copy and the same output pointer. Earlier writes survive rejection.
 Direct tests check the path functions against static evidence, including
 state after rejection, memo reuse, hidden movement, wrapped attack adjacency
 and independent influence queries. The functions make no direct RNG draws.
-Native path comparison, callback effects, scratch setup, open-list processing
-and execution of a generated path remain unverified.
+
+## Two-layer formation search
+
+`movement::TwoLayer` owns a normal and a partial node per plot. Give it the
+grid once, supply the host execution state, and bind `path.queries` to the
+formation, its owner, location layer and destination. Call `GeneratePath`
+with the formation's current location. Keep the grid, members, map and
+portal exit lists stable while searching. Read `last_node` before the next
+generation. A rejected request can leave the previous chain intact.
+
+I checked the XP2 instructions and call targets against the local inventory,
+starting with the two Linux path notes cited above. The
+[function records](functions/units.tsv) list individual tests and limits.
+
+* The host gate at `0x2a54220` refuses a null formation or an application
+  thread query while the core executes. The standalone caller supplies
+  these two facts. Pool locks, allocation details and checksum logging are
+  excluded. This code draws no random numbers.
+* `PathInitialize` at `0x2947210` rebuilds the movement memo, member
+  predicates and domain for every request. The minimum of member maxima
+  starts at zero. The five domain minima start at INT_MAX. Escort bonuses
+  do not replace these reductions. The caller supplies owner, tribe,
+  human status, unit limit and automation. Visibility, religion and layer
+  dependencies stay in the world queries. Domain lookup requires
+  resolvable members.
+* In `0x2a50940` reuse requires a matching start and flags with no forced
+  reset. The destination may change. Initialization precedes origin
+  validation. Fresh searches clear the old lists, invalidate normal-node
+  caches, seed the origin and then test destination placement. A reused
+  closed destination can succeed immediately. Other requests run
+  `Step` at `0x2a50d70` until success, abort or exhaustion.
+* Each step closes the head and expands its six axial neighbors, ranging
+  the row before converting back to offset X. Ordered portal exits follow
+  unless the formation includes a naval unit. An abort stops expansion.
+  Even the destination expands children before the success test.
+* `PathCost` at `0x2946520` scores movement at 1000 times its Q8 amount.
+  Exhaustion adds four points. On revealed stops, shore prohibitions, a
+  full plot and automated mountain or canyon stops each add one million
+  when applicable. Non-owner stops add three. Exploration scores hills
+  and hidden neighbors. Automated land travel on revealed water adds 1000.
+  The final bias is two for revealed or exploration steps and three
+  otherwise. Only the movement preview affects the remaining budget.
+  Score arithmetic wraps, while accumulation into known and total costs
+  saturates at signed 32-bit bounds.
+* `AddToOpen` at `0x2a517c0` compares total then known cost. Equal keys
+  insert before existing ties when scanning from the head and after them
+  from the tail. The nearer end uses binary32 absolute differences and
+  ties favor the head. `UpdateOpenNode` moves a reduced cost backward
+  only past strictly greater totals. `PathNodeAdd` at `0x29455e0` may
+  enqueue a stop at the same location with zero remaining, the same
+  total and an increased known cost. Its parent skips the normal node.
+* `LinkChild` at `0x2a51150` retains even non-improving valid links.
+  Improving a closed node propagates cost and movement through its
+  retained children using a unique LIFO stack. Both coordinates truncate
+  to eight bits and resolve to the normal layer during propagation.
+
+The implementation covers formation callbacks with or without the
+heuristic. Other generic finder delegates are outside this scope.
+Synthetic checks exercise tied and cheaper alternatives,
+rejected stops, portal order, early stops before expensive steps, reuse
+and propagation. The [archived adjacent move](skip_turn.md) checks final
+effects only. A same-phase native comparison of the selected chain and
+search order remains open.
 
 ## Verification
 

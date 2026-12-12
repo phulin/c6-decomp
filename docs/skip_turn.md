@@ -79,12 +79,11 @@ preserves earlier writes.
   otherwise invalid location. Overfull or illegal final stops can send the
   actor back to its last valid location.
 * `TestMoveTo` validates the destination, with separate air and visibility
-  branches. The two-layer search itself is supplied. It receives origin,
-  destination, adjusted flags and reuse. Return success separately from
-  a borrowed last working node. Keep its parent chain alive through
-  `CopyPath`. In tests the proposed chain uses the existing
-  `PathDestValid`, `PathValid` and `PathAdd` callbacks. There is no
-  search over alternative routes.
+  branches. `GeneratePathTo` uses the [two-layer finder](movement.md)
+  in `MoveServices::finder`. Bind its world queries to the same formation,
+  layer, map, placement rules and directed edges as execution. The finder
+  owns the working chain until the next request. A refused host gate
+  can leave the previous chain available even when generation fails.
 * `GeneratePath` stores the destination and copies the chain in reverse,
   even on failure. It adds flag 0x100 before the formation has moved and
   0x2000 for mixed naval groups with domain 2 or 4 members. The next step
@@ -126,7 +125,7 @@ formation removal and creation, diplomacy and blocking calls remain
 external. The best-defender query uses no designated defender, the
 formation owner, no attacker and flags 0x101. Keep member lists stable
 while traversed and borrowed queue nodes alive until their last use.
-The caller maintains the layered occupancy view. Path search allocation,
+The caller maintains the layered occupancy view. Native pathfinder pooling,
 locking, archive tracking, logging, snapshots, turn scheduling and game
 driver integration remain outside this component.
 
@@ -187,9 +186,15 @@ embark ability, attack, ranged, capture, moved, ZOC entry, ZOC immunity,
 evaluation, path length and cache location. The nine filtered unit
 identity reports matched in order by type and integer arguments.
 
-The harness used the recorded scalar inputs, prior queue and path lengths,
-a supplied one-edge candidate with one-point terrain cost, permissive
-placement and visibility, no enemy or ZOC and inert entry effects. It
-compared the actor fields at the recorded final marker. It did not verify
-path selection, original path contents, occupancy changes, other report
-families, Lua, visibility changes, full game state or RNG. No engine ran.
+I repeated the offline comparison with the computed path. The same 23
+fields and nine filtered reports matched. The harness used the recorded
+scalar inputs and prior queue and path lengths. It supplied one-point
+terrain costs, permissive placement and visibility, no enemies, portals
+or ZOC and inert entry effects. The final marker captures an empty cache
+after consumption. It cannot verify the original working chain, search
+order, occupancy changes, other report families, Lua, visibility changes,
+full game state or RNG. No engine ran.
+
+Synthetic queue tests also cover a cheaper two-edge alternative, a
+three-edge detour after an intermediate placement rejection, and the
+retained path when the first turn's movement runs out.

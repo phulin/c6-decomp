@@ -45,6 +45,7 @@ rva	implementation	test	status	limits
 0x293e8d0	c6::movement::formation_moves	tests/movement.cpp CheckFormation	implemented	Integer reduction checked through GetMaxMoves.
 0x293e9c0	c6::movement::Unit::SetNeedsAttention	tests/movement.cpp CheckFinishAndRestore	implemented	-
 0x293eb30	c6::movement::formation_moves	tests/movement.cpp CheckFormation	implemented	Q8 reduction checked through UpdateAttributes.
+0x29455e0	c6::movement::TwoLayer::PathNodeAdd	tests/movement.cpp CheckPathPropagation	implemented	Partial move layer only. Uses supplied mountain and canyon facts.
 0x2945cc0	c6::movement::Values	tests/movement.cpp CheckValues	partial	Only the accumulator defaults are constructed here. Query fields live on Step.
 0x2945d40	c6::movement::Step	tests/movement.cpp CheckZoneOfControl	partial	Inputs are split across Step and MovementCost arguments. No unified constructor test.
 0x2945de0	c6::movement::Values::GetFinalCost	tests/movement.cpp CheckValues	implemented	-
@@ -53,22 +54,27 @@ rva	implementation	test	status	limits
 0x2945eb0	c6::movement::Values::UpdateSoftMaximumCost	tests/movement.cpp CheckValues	implemented	-
 0x2945ee0	c6::movement::Values::ChangeToPlotExitCost	tests/movement.cpp CheckValues	implemented	-
 0x2945ef0	c6::movement::Values::GetToPlotExitCost	tests/movement.cpp CheckValues	implemented	-
-0x2947680	c6::skip_turn::MoveExecution::MoveTo	tests/skip_turn.cpp StepExecution, SplitFormation, EntryCaptures	implemented	Supplied search, combat, placement effects, split and spatial queries. See skip_turn.md.
+0x2946520	c6::movement::PathSearch::PathCost	tests/movement.cpp CheckPathCost	implemented	Resolved plot, occupancy, shore and exploration queries.
+0x2947210	c6::movement::PathSearch::PathInitialize	tests/movement.cpp CheckPathInitialize	partial	Complete domain membership required. Religion, layer, destination plot and visibility resolved by callers.
+0x2947510	c6::movement::PathSearch::PathNodeExtraChildrenCount	tests/movement.cpp CheckPathExpansion	implemented	Ordered portal exits supplied.
+0x2947550	c6::movement::PathSearch::PathNodeGetExtraChildren	tests/movement.cpp CheckPathExpansion	implemented	Stable portal exits and nonnegative index.
+0x2947680	c6::skip_turn::MoveExecution::MoveTo	tests/skip_turn.cpp StepExecution, SplitFormation, EntryCaptures	implemented	Supplied combat, placement effects, split and spatial queries. See skip_turn.md.
 0x29482c0	c6::skip_turn::MoveExecution::TestMoveTo	tests/skip_turn.cpp SearchCache	implemented	Mutable formation overload. Supplied unit placement checks.
 0x2948430	c6::movement::Step::MovementCostNoZOC	tests/movement.cpp CheckRoutesAndRivers	implemented	Resolved step and movement budget.
 0x29484e0	c6::movement::Step::MovementCost	tests/movement.cpp CheckZoneOfControl	implemented	Boolean overload with supplied spatial ZOC result.
 0x29485a0	c6::skip_turn::MoveExecution::MoveChildren	tests/skip_turn.cpp PlacementAndChildren	implemented	Supplied pairings, rebasing and unit placement.
 0x29487d0	c6::skip_turn::MoveExecution::IsInZOC	tests/skip_turn.cpp PlacementAndChildren	implemented	Supplied IsSlowedByZOC for current plot.
-0x2948820	c6::skip_turn::MoveExecution::UpdatePathCache	tests/skip_turn.cpp SearchCache	implemented	Owner visibility and path search supplied.
-0x2948d20	c6::skip_turn::MoveExecution::GeneratePath	tests/skip_turn.cpp SearchCache	implemented	Caller owns the search and working chain. Excludes native locking and scratch allocation.
+0x2948820	c6::skip_turn::MoveExecution::UpdatePathCache	tests/skip_turn.cpp SearchCache	implemented	Owner visibility supplied. Uses the two-layer finder.
+0x2948d20	c6::skip_turn::MoveExecution::GeneratePath	tests/skip_turn.cpp SearchCache, AlternativeRoutes	implemented	Caller owns the search and working chain. Excludes native locking and scratch allocation.
 0x2948e60	c6::skip_turn::MoveExecution::AddPathMetaData	tests/skip_turn.cpp SearchCache	implemented	Owner visibility supplied.
 0x2949170	c6::movement::Step::MovementCost	tests/movement.cpp CheckZoneOfControl	implemented	Mutable Values overload with supplied spatial ZOC result.
 0x2949850	c6::movement::Step::ApplyMovementRules	tests/movement.cpp CheckPlotCosts	implemented	Nine stock rules with resolved plot and unit inputs.
-0x294a150	c6::skip_turn::MoveExecution::GeneratePathTo	tests/skip_turn.cpp SearchCache	implemented	Two-layer pathfinder search supplied.
+0x294a150	c6::skip_turn::MoveExecution::GeneratePathTo	tests/skip_turn.cpp SearchCache	implemented	Uses the bound two-layer finder and formation queries.
 0x294aba0	c6::movement::Formation::CanAttack	tests/movement.cpp CheckFormation	implemented	-
 0x294abb0	c6::movement::Formation::HasMoved	tests/movement.cpp CheckFormation	implemented	-
 0x294ac00	c6::skip_turn::FormationState::IsEvaluatingOperation	tests/skip_turn.cpp ResultNodes	implemented	-
 0x294ac10	c6::skip_turn::PathNode::GetFlag	tests/skip_turn.cpp ResultNodes	implemented	-
+0x294ae50	c6::movement::AddClamped	tests/movement.cpp CheckPathCost	implemented	Signed Q8 raw words and optional overflow flag.
 0x294aee0	c6::skip_turn::Operations::IsAutomated	tests/skip_turn.cpp StateChanges	implemented	-
 0x294af90	c6::skip_turn::PathNode::SetFlag	tests/skip_turn.cpp ResultNodes	implemented	-
 0x2a0b240	c6::Processor	tests/turn.cpp test_handoffs	partial	New-game defaults and implicit identity order only. Roster provided externally.
@@ -87,9 +93,27 @@ rva	implementation	test	status	limits
 0x2a0d4a0	c6::Processor::NeedsUpdate	tests/turn.cpp test_phase_reports	implemented	-
 0x2a0d4b0	c6::Processor::SetNeedsUpdate	tests/turn.cpp test_phase_reports	implemented	-
 0x2a0d4c0	c6::Processor::NeedsTurnAdvance	tests/turn.cpp test_completion_delivery	implemented	-
+0x2a50940	c6::movement::TwoLayer::GenerateInstancePath	tests/movement.cpp CheckGeneratedPaths	partial	Formation callbacks only. Excludes alternate generic delegate configurations.
+0x2a50d70	c6::movement::TwoLayer::Step	tests/movement.cpp CheckPathExpansion	implemented	Formation callbacks and stable world queries.
+0x2a50de0	c6::movement::TwoLayer::GetBest	tests/movement.cpp CheckPathOrder	implemented	-
+0x2a50eb0	c6::movement::TwoLayer::CreateChildren	tests/movement.cpp CheckPathExpansion	implemented	Formation callbacks with stable portal exits.
+0x2a51150	c6::movement::TwoLayer::LinkChild	tests/movement.cpp CheckPathPropagation, CheckGeneratedPaths	implemented	Formation cost and add events. Optional heuristic.
+0x2a51490	c6::movement::PathNode::PushChild	tests/movement.cpp CheckPathOrder	implemented	Coordinates truncate to eight bits each.
+0x2a514d0	c6::movement::TwoLayer::UpdateOpenNode	tests/movement.cpp CheckPathOrder	implemented	Requires open node.
+0x2a515b0	c6::movement::TwoLayer::UpdateParents	tests/movement.cpp CheckPathPropagation	implemented	Resolved edge queries and retained packed child links.
+0x2a517c0	c6::movement::TwoLayer::AddToOpen	tests/movement.cpp CheckPathOrder	implemented	Formation node events and binary32 distances.
+0x2a51bf0	c6::movement::TwoLayer::Push	tests/movement.cpp CheckPathOrder	implemented	-
+0x2a51c50	c6::movement::TwoLayer::Pop	tests/movement.cpp CheckPathOrder	implemented	-
 0x2a51c90	c6::skip_turn::PathCache::CopyPath	tests/skip_turn.cpp ResultNodes	implemented	-
 0x2a51d40	c6::skip_turn::PathCache::GetTurnDest	tests/skip_turn.cpp ResultNodes	implemented	-
+0x2a521f0	c6::movement::TwoLayer::isValid	tests/movement.cpp CheckPathOrder	implemented	-
+0x2a52210	c6::movement::PathNode::Clear	tests/movement.cpp CheckPathOrder	implemented	-
+0x2a523c0	c6::movement::TwoLayer::yRange	tests/movement.cpp CheckPathOrder	implemented	Positive grid dimensions.
+0x2a523f0	c6::movement::TwoLayer::xRange	tests/movement.cpp CheckPathOrder	implemented	Positive grid dimensions.
 0x2a52740	c6::skip_turn::PathNode::operator=	tests/skip_turn.cpp ResultNodes	implemented	-
+0x2a54180	c6::movement::TwoLayer::GetPartialMoveNode	tests/movement.cpp CheckPathPropagation	implemented	Valid plot coordinates.
+0x2a54220	c6::movement::TwoLayer::GeneratePath	tests/movement.cpp CheckGeneratedPaths	implemented	Explicit application thread and core execution state. Excludes diagnostic logging.
+0x2a545e0	c6::movement::TwoLayer::SetData	tests/movement.cpp CheckGeneratedPaths	implemented	Bound formation identity.
 0x2a54860	c6::Processor::BeginTurn	tests/turn.cpp test_handoffs	partial	Initial phase already must be invalid. Tests cannot distinguish the reset from a no-op.
 0x2a54870	c6::Processor::EndTurn	tests/turn.cpp test_rejections_and_direct_end	implemented	Phase reset inlined before world end.
 0x2a54880	c6::Processor::FinishPhase	tests/turn.cpp test_phase_automation_and_upkeep	partial	Only one enabled phase. No definition traversal or World Congress segments.

@@ -327,7 +327,8 @@ struct MoveServices {
     movement::Player& player;
     movement::Reporter& reports;
     movement::UnitPlacement validate{};
-    std::function<SearchResult(PlotCoord, PlotCoord, std::uint32_t, bool)> search{};
+    movement::TwoLayer* finder = nullptr;
+    std::int32_t tribe = -1;
     std::function<movement::Step(PlotCoord, PlotCoord)> edge{};
     std::function<bool(PlotCoord, PlotCoord, PlotCoord)> slowed_by_zoc{};
     std::function<void(Manager&)> remove_unit{}, create_formation{};
