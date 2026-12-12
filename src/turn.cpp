@@ -9,6 +9,7 @@
 #include "c6/deals.hpp"
 #include "c6/diplomacy.hpp"
 #include "c6/congress.hpp"
+#include "c6/emergency.hpp"
 #include "c6/climate.hpp"
 #include "c6/fallout.hpp"
 #include "c6/relations.hpp"
@@ -1116,7 +1117,13 @@ void WorldTurnManager::DoBeginTurn(std::int32_t turn) {
         game_eras->DoTurn(turn);
         congress.era = game_eras->GetCurrentEra();
     } else effects.Run(eras);
-    effects.Run(emergency);
+    if (auto* session = congress.manager; session && session->emergency_manager) {
+        session->current_turn = turn;
+        const auto living = effects.AliveMajors();
+        session->alive_majors.assign(living.begin(), living.end());
+        session->emergency_manager->DoTurn(turn);
+    } else effects.Run(emergency);
+    // Emergency actions can change player state before the favor pass.
     if (auto* session = congress.manager) {
         session->current_turn = turn;
         const auto living = effects.AliveMajors();
@@ -1677,6 +1684,10 @@ void Processor::DoTurnActivate(std::int32_t id, TurnEffects& effects) {
         const bool first = player.first_activation;
         player.first_activation = false;
         player.needs_activation_event = false;
+        if (first && effects.world && effects.world->congress.manager) {
+            if (auto* manager = effects.world->congress.manager->emergency_manager)
+                manager->OnPlayerTurnStarted(id);
+        }
         if (auto* manager = effects.managers[id]) {
             if (manager->upkeep) manager->upkeep->turn = turn;
             bind_control(effects, player, id);

@@ -9,6 +9,7 @@
 #include "c6/deals.hpp"
 #include "c6/diplomacy.hpp"
 #include "c6/congress.hpp"
+#include "c6/emergency.hpp"
 #include "c6/climate.hpp"
 #include "c6/fallout.hpp"
 #include "c6/relations.hpp"
@@ -2405,6 +2406,47 @@ struct PhaseFixture final : Fixture {
     }
 };
 
+void test_bound_emergency() {
+    using namespace c6;
+    World w;
+    auto& state = w.f.state;
+    state.turn = 21;
+    congress::Manager session;
+    w.manager.congress.manager = &session;
+    diplomacy::Manager participants;
+    participants.players[0] = {};
+    participants.players[1] = {};
+    emergency::Manager emergencies{session, participants};
+    auto& definition = emergencies.definitions[7];
+    definition.trigger = 0x9a428a94;
+    definition.lockout = 2;
+    auto& event = emergencies.add(1, 7);
+    event.members = {0};
+    event.start = 20;
+    event.end = 25;
+    std::vector<unsigned> reports;
+    emergencies.effects.report = [&](unsigned kind, int target, int type, int start) {
+        check(target == 1 && type == 7 && start == 20 && !state.players[0].first_activation,
+              "emergency key and activation flag");
+        reports.push_back(kind);
+    };
+    state.Update(w.f);
+    check(reports.empty() && emergencies.signals.size() == 2,
+          "begin turn queues emergency signals before the human update");
+    state.Update(w.f);
+    check(session.alive_majors == w.majors && event.goals.size() == 1 &&
+          reports == std::vector<unsigned>{emergency::start_event, emergency::update_event},
+          "first activation delivers the member's emergency reports");
+    state.players[0].needs_activation_event = true;
+    state.DoTurnActivate(0, w.f);
+    check(reports.size() == 2, "secondary activation repeated the emergency");
+    event.complete = true;
+    w.manager.DoBeginTurn(26);
+    check(emergencies.signals.empty() && !event.expired, "emergency lockout before expiry");
+    w.manager.DoBeginTurn(27);
+    check(event.expired, "emergency lockout boundary");
+}
+
 void test_bound_congress() {
     using namespace c6;
     using C = world::Congress;
@@ -2857,6 +2899,7 @@ int main(int argc, char** argv) {
         test_deactivation_diplomacy();
         test_unready_and_npc_done();
         test_phase_automation_and_upkeep();
+        test_bound_emergency();
         test_bound_congress();
         test_phase_definitions();
         test_phase_activation();

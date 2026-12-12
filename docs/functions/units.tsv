@@ -162,7 +162,7 @@ rva	implementation	test	status	limits
 0x2b5a8c0	c6::Processor::BeginTurn	tests/turn.cpp test_handoffs	implemented	Fixed valid roster and injected player upkeep.
 0x2b5aa00	c6::Processor::EndPlayerTurns	tests/turn.cpp test_end_broadcast	implemented	Host supplies timer readings and broadcast transport.
 0x2b5ab10	c6::Processor::BeginPlayerPhase	tests/turn.cpp test_phase_reports	implemented	Living human activation requests, all counters and phase report.
-0x2b5ac00	c6::Processor::DoTurnActivate	tests/turn.cpp test_activation_events	implemented	Bound manager and synchronous report recipient.
+0x2b5ac00	c6::Processor::DoTurnActivate	tests/turn.cpp test_activation_events, test_bound_emergency	implemented	Bound manager and synchronous report recipient.
 0x2b5acb0	c6::Processor::DoTurn	tests/turn.cpp test_activation_events	implemented	Player work injected before the live human check.
 0x2b5ad20	c6::Processor::DeactivatePlayer	tests/turn.cpp test_activation_events	implemented	Automation and deactivation effects supplied.
 0x2b5adc0	c6::Processor::SetTurnActive	tests/turn.cpp test_activation_events	implemented	Local player selection uses the configured hotseat flag. Platform logging omitted.
