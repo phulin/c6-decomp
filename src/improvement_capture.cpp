@@ -68,6 +68,21 @@ std::int32_t ObjectPairing::GetNumChildren(Key parent) const {
     return static_cast<std::int32_t>(GetChildren(parent).size());
 }
 
+// Linux XP2 RVA 0x20bcfa0
+bool CaptureDistrict::IsMarkedForDelete() const noexcept {
+    return marked_for_delete;
+}
+
+// Linux XP2 RVA 0x291f5a0
+std::int32_t CaptureDistrict::GetAirSlots() const noexcept {
+    return static_cast<std::int32_t>(static_cast<std::uint32_t>(air_slots) + extra_air_slots);
+}
+
+// Linux XP2 RVA 0x26b11a0
+std::int32_t CaptureDefinition::GetAirSlots() const noexcept {
+    return air_slots;
+}
+
 // Linux XP2 RVA 0x26b11b0
 NotificationTarget CapturePlot::GetImprovementID(std::int32_t index) const noexcept {
     return {static_cast<std::int16_t>(improvement_owner), 0x46, static_cast<std::uint32_t>(index)};
@@ -136,7 +151,7 @@ void ImprovementCapture::ExecuteForcedUnitRebase(NotificationTarget parent, Plot
 // Linux XP2 RVA 0x2bef9a0
 void ImprovementCapture::ExecuteForcedUnitRebase() {
     for (const auto& district : districts) {
-        if (!district.complete || district.air_slots <= 0 || !district.has_city) continue;
+        if (!district.complete || district.GetAirSlots() <= 0 || !district.has_city) continue;
         if (!district.pillaged && !IsOccupiedByEnemy(district.plot, true)) continue;
         ExecuteForcedUnitRebase(district.key, map.GetPlotXY(district.plot));
     }
@@ -146,7 +161,7 @@ void ImprovementCapture::ExecuteForcedUnitRebase() {
         if (!plot || it == plots.end()) continue;
         const auto& site = it->second;
         const auto def = definitions.find(site.type);
-        if (def == definitions.end() || def->second.air_slots <= 0) continue;
+        if (def == definitions.end() || def->second.GetAirSlots() <= 0) continue;
         if (!site.pillaged && !IsOccupiedByEnemy(index)) continue;
         const auto key = site.GetImprovementID(index);
         if (key != pairing.GetParent(key)) ExecuteForcedUnitRebase(key, plot->location);
@@ -165,7 +180,7 @@ void ImprovementCapture::ExecuteImprovementCaptures() {
         if (def == definitions.end() || !def->second.outside_territory ||
             !def->second.capturable || !IsOccupiedByEnemy(index)) continue;
 
-        if (def->second.air_slots > 0) {
+        if (def->second.GetAirSlots() > 0) {
             const auto key = site.GetImprovementID(index);
             if (key != pairing.GetParent(key)) ExecuteForcedUnitRebase(key, plot->location);
         }

@@ -37,3 +37,59 @@ Evidence comes from the Linux player turn stage notes, the pinned XP2
 instructions and the unit manager vtable entries for TryReBase and Kill.
 The [tests](../tests/improvement_capture.cpp) use synthetic plot and unit
 records. No live capture or engine comparisons cover this path.
+
+## Rebase and relocation
+
+[Rebase](../include/c6/rebase.hpp) borrows the capture manager, the
+[unit container](../include/c6/starting_grants.hpp) and its layer-zero
+counts. Use one player's districts and units in their native list order.
+Keep the capture plot rosters and the unit container consistent. The
+aircraft's turn unit and operation manager must share the same movement
+and operations objects. Give the manager its live formation, path cache,
+map, movement services and owner visibility query.
+
+* `BindCapture` installs the unit lookup and rebase callbacks for the
+  forced pass. Retain the existing notification and kill handlers.
+* `BindChildren` connects the paired-child lookup and the out-of-range
+  interceptor call from Move To.
+* `BindAirPlacement` installs the deployed aircraft branch of placement
+  on the supplied movement services. Use this binding for aircraft only.
+  For mixed units the host can dispatch to `SetAirUnit` for aircraft and
+  the appropriate placement function for other domains.
+* Keep these borrowed bindings and the list entries stable during calls.
+  Supply `end_plot` and the existing sight, move report, improvement,
+  fortification and aftermath callbacks. Placement updates the layer
+  grid, the ground roster and counts, the formation, both unit positions
+  and the end-turn plot before reporting movement.
+
+Search at `0x2bee230` appends to the caller's list. Districts and carriers
+precede visible improvements, which follow map ring order. The range
+is twice maximum movement. Repeated plots survive. A current parent
+bypasses the capacity comparison. An aircraft can return to its current
+coordinates only while intercepting. Two argument choices in this build
+are easy to miss. The district call at `0x2bee3c5` checks occupation at
+the **origin**. The improvement visitor at `0x2beee6c` passes the
+**improvement type** to the player's plot occupation query.
+
+`TryReBase` at `0x26b04a0` tries only the first entry. The manager's
+virtual call resolves to `ReBaseUnit` at `0x26b05c0`. It searches the
+destination again in district, layer-zero unit and improvement order.
+The direct placement path omits several search filters, including
+improvement pillage. It accepts an existing carrier parent even with
+zero air slots. After moving the pairing, the operation manager sets
+the heal activity, then the unit gains its full maximum movement on top
+of any remaining balance. The formation restores its state before
+Move To with flags `0x800`. Finishing moves and optional notification
+at the origin follow even if movement fails. There is no direct RNG call.
+
+The [direct checks](../tests/rebase.cpp) use synthetic data. Evidence
+includes the Linux object pairing notes in `c6-re/docs/linux-object-pairing.md`,
+the pinned Linux XP2 instructions and ELF relocations at
+`0x3ab3230` and `0x3aff948` for the rebase and activity calls. No live
+or archived aircraft comparison was available. The simulation requires
+a nonnegative search radius and valid definitions, skips missing
+district cities and assumes consistent player ownership. The partial
+placement branch covers on-map aircraft with stable local visibility
+and no embark transition. It leaves visibility transitions, detailed
+event payloads and plot-entry subscribers outside the model. Map
+validation and movement cost inputs are supplied through Move To.

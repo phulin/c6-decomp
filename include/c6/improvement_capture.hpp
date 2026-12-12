@@ -33,12 +33,19 @@ struct CaptureDistrict {
     NotificationTarget key;
     std::int32_t plot, air_slots;
     bool complete = true, has_city = true, pillaged = false;
+    bool marked_for_delete = false, city_delayed_death = false;
+    std::int32_t extra_air_slots = 0;
+
+    [[nodiscard]] bool IsMarkedForDelete() const noexcept;
+    [[nodiscard]] std::int32_t GetAirSlots() const noexcept;
 };
 
 struct CaptureDefinition {
     bool outside_territory = false;
     bool capturable = false;
     std::int32_t air_slots = 0;
+
+    [[nodiscard]] std::int32_t GetAirSlots() const noexcept;
 };
 
 struct CapturePlot {

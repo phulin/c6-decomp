@@ -16,9 +16,9 @@ rva	implementation	test	status	limits
 0x2a5b250	c6::PlayerCities::DoTurnActivate	tests/improvement_capture.cpp test_occupation	implemented	Dispatches improvement visibility reset.
 0x2b1d1d0	c6::ImprovementCapture::IsOccupiedByEnemy	tests/improvement_capture.cpp test_occupation	implemented	Checks player list before the movement rule.
 0x2b1d270	c6::ImprovementCapture::GetOccupyingPlayer	tests/improvement_capture.cpp test_occupation	implemented	Caller supplies layer-zero roster in native order.
-0x2beb930	c6::ImprovementCapture::ExecuteImprovementCaptures	tests/improvement_capture.cpp test_air_slots	implemented	Requires stable plot and improvement iteration. Host supplies pairing, rebase, kill, city and builder effects.
+0x2beb930	c6::ImprovementCapture::ExecuteImprovementCaptures	tests/improvement_capture.cpp test_air_slots	implemented	Requires stable plot and improvement iteration. Rebase binding available. Host supplies kill, city and builder effects.
 0x2bebea0	c6::ImprovementCapture::HandleImprovementVisResets	tests/improvement_capture.cpp test_occupation	implemented	Empty native rule.
 0x2bee850	c6::ImprovementCapture::IsOccupiedByEnemy	tests/improvement_capture.cpp test_occupation	implemented	Uses resolved occupation, combat and war state.
-0x2bef760	c6::ImprovementCapture::ExecuteForcedUnitRebase(children, location)	tests/improvement_capture.cpp test_rebase	implemented	Live player district and plot order. Resolved slots, city, rebase result and loss callbacks.
-0x2bef910	c6::ImprovementCapture::ExecuteForcedUnitRebase(parent, location)	tests/improvement_capture.cpp test_rebase	implemented	Live player district and plot order. Resolved slots, city, rebase result and loss callbacks.
-0x2bef9a0	c6::ImprovementCapture::ExecuteForcedUnitRebase()	tests/improvement_capture.cpp test_rebase	implemented	Live player district and plot order. Resolved slots, city, rebase result and loss callbacks.
+0x2bef760	c6::ImprovementCapture::ExecuteForcedUnitRebase(children, location)	tests/improvement_capture.cpp test_rebase	implemented	Live player district and plot order. Rebase binding in rebase.tsv. City state and loss callbacks supplied.
+0x2bef910	c6::ImprovementCapture::ExecuteForcedUnitRebase(parent, location)	tests/improvement_capture.cpp test_rebase	implemented	Live player district and plot order. Rebase binding in rebase.tsv. City state and loss callbacks supplied.
+0x2bef9a0	c6::ImprovementCapture::ExecuteForcedUnitRebase()	tests/improvement_capture.cpp test_rebase	implemented	Live player district and plot order. Rebase binding in rebase.tsv. City state and loss callbacks supplied.
