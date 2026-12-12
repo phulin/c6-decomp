@@ -1,6 +1,7 @@
 #include "c6/city_turn.hpp"
 #include "c6/city_yield.hpp"
 #include "c6/identity.hpp"
+#include "c6/governors.hpp"
 #include "c6/plot_yield.hpp"
 #include "c6/score.hpp"
 #include "c6/turn.hpp"
@@ -590,9 +591,21 @@ void test_granary() {
         return result;
     };
     identity::CulturalIdentity loyalty{city, 0, map.GetPlotXY(center), 0};
-    const identity::Player players[]{{.id = 0}, {.id = 2, .major = false, .free_cities = true}};
+    identity::Player players[]{{.id = 0}, {.id = 2, .major = false, .free_cities = true}};
     const identity::CulturalIdentity* sources[]{&loyalty};
     identity::Context context{.map = &map, .alive = players, .cities = sources};
+    governors::Site site{owner.id, loyalty, &rates};
+    governors::Rules appointments;
+    appointments.base_turns = 2;
+    appointments.governors = {{.hash = 3212767829u, .name = "Pingala", .promotions = {0}}};
+    appointments.promotions = {{.base = true}};
+    appointments.modifiers = {{0, governors::AdjustCityYieldModifier{
+        {types.science, types.culture}, {15, 15}}}};
+    governors::Governors governors{players[0], context, appointments, {&site, 1}};
+    upkeep.governors = &governors;
+    governors.ChangeGovernorPoints(1);
+    check(governors.AppointGovernor(0), "appoint educator");
+    governors.AssignGovernor(0, site.key());
     context.amenities = [&](const auto&) { return state.ResolveGrowth(inputs).amenities; };
     context.food_yield_q8 = [&](const auto&) { return rates.GetYield(types.food); };
     context.signal = [&](const auto& changed) {
@@ -638,6 +651,10 @@ void test_granary() {
     check(queue.entries.empty() && queue.GetConstructionPlot(granary) == -1 &&
           buildings.GetBuildingLocation(granary) == center && buildings.GetEraCreated(granary) == 0 &&
           stats.GetNumBuildingsBuilt(granary) == 1 && rng.seed == 0x41c67ea6, "Granary completion");
+    const auto* educator = governors.GetAssignedGovernor(site);
+    check(educator && educator->GetTurnsOnSite(site.key()) == 1 && !educator->established &&
+          loyalty.assigned_governor_pressure == 8 && !rates.effects[types.science].modifier_percent,
+          "assignment gives pressure before establishment");
     check(loyalty.GetLoyalty() == 25600 && loyalty.GetTransferPlayer() == -1,
           "unopposed city remains fully loyal");
     first = false;
@@ -655,6 +672,9 @@ void test_granary() {
     check(loyalty.GetLoyalty() == 0 && loyalty.GetTransferPlayer() == 2 &&
           owner.record.transfer_player == 2 && rates.loyalty_q8 == 0,
           "loyalty selects Free Cities and updates yield context before transfer");
+    check(educator->established && rates.effects[types.science].modifier_percent == 15 &&
+          rates.effects[types.culture].modifier_percent == 15,
+          "establishment applies both bonuses after collecting this round's yields");
     check(scoring.cached_turn == 2 && scoring.cached_score == 9,
           "next activation scores both gains");
     check(techs.overflow_q8 == 1408 && civics.overflow_q8 == 741,

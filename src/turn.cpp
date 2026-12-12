@@ -1,6 +1,7 @@
 #include "c6/turn.hpp"
 #include "c6/deals.hpp"
 #include "c6/score.hpp"
+#include "c6/governors.hpp"
 #include "c6/fortify.hpp"
 #include "c6/upkeep.hpp"
 #include "c6/production.hpp"
@@ -176,6 +177,10 @@ void PlayerTurnManager::DoTurnActivate(bool first) {
                     break;
                 case influence:
                     u.influence.AccrueTurn(u.influence_context, u.observe_influence);
+                    break;
+                case governors:
+                    if (u.governors) u.governors->DoTurn();
+                    else effects.Run(step);
                     break;
                 case resources:
                     u.resources.DoTurnActivate(u.resource_cities, u.resource_effects);
