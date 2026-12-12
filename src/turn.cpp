@@ -1,4 +1,5 @@
 #include "c6/turn.hpp"
+#include "c6/improvement_entry.hpp"
 #include "c6/npc.hpp"
 #include "c6/quests.hpp"
 #include "c6/eras.hpp"
@@ -646,7 +647,8 @@ void PlayerTurnManager::UnitsDoEndTurn(std::int32_t turn, UnitEndEffects& end,
 
         // Re-read both the dynamic property and plot after the rules call.
         if (unit.plot && unit.movement_plot != unit.plot->index) {
-            end.UnitTakeMovementDamage(id, unit.plot->index);
+            if (entry) entry->UnitTakeMovementDamage(&unit, unit.location);
+            else end.UnitTakeMovementDamage(id, unit.plot->index);
         }
         if (unit.plot && unit.movement_plot == unit.plot->index) {
             unit.SetEligibleToHeal(false);

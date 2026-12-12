@@ -187,7 +187,7 @@ struct TurnUnit {
     bool human = false;
     std::int32_t fallout_resistance = 0, water_resistance = 0;
     std::optional<std::int32_t> lifespan{};       // 0xb16c65f9
-    std::optional<std::int32_t> movement_plot{}; // 0xa281ca07
+    std::optional<std::int32_t>& movement_plot = movement.movement_plot;
 
     std::int32_t ranged_modifier = 0;
     std::int32_t hero_strength_per_turn = 0; // 0xa5429035
@@ -244,6 +244,7 @@ struct AIControl;
 
 namespace world { struct Fallout; }
 namespace heroes { struct Manager; }
+namespace improvement_entry { struct Rules; }
 namespace diplomacy { struct DiplomaticRelations; }
 
 struct PlayerTurnManager {
@@ -261,6 +262,7 @@ struct PlayerTurnManager {
     Random* gameplay = nullptr; // Scheduler supplies the world stream when bound.
     city_transfer::Player* city_transfers = nullptr;
     const heroes::Manager* hero_manager = nullptr;
+    improvement_entry::Rules* entry = nullptr;
     Random& Gameplay() const;
     static PlayerTurnManager Initialize(movement::Player& owner, ActivationEffects& effects);
     void Uninitialize() noexcept;

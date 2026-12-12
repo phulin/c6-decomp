@@ -1,4 +1,5 @@
 #include "c6/rebase.hpp"
+#include "c6/improvement_entry.hpp"
 #include "c6/fortify.hpp"
 #include "c6/discovery.hpp"
 #include "c6/starting_grants.hpp"
@@ -264,8 +265,12 @@ std::int32_t Rebase::SetAirUnit(RebaseMember& member, PlotCoord destination,
         manager.CompleteMovement();
     }
     effects.report_move(manager, from);
-    effects.update_sight(manager, destination);
-    effects.improvement_moved(manager, from);
+    if (auto* sight = effects.unit_sight) {
+        auto& unit = sight->units.State(manager.context.owner).units.at(manager.context.unit_id);
+        sight->UpdateMap(unit, destination, true);
+    } else effects.update_sight(manager, destination);
+    if (effects.entry) effects.entry->placed(manager.context.owner, manager.context.unit_id, from);
+    else effects.improvement_moved(manager, from);
     fortify::SetFortifyTurns(manager.operations, 0);
     for (auto turns : effects.fortification_grants(destination)) {
         if (turns > 0) fortify::SetFortifyTurns(manager.operations, turns);

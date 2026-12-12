@@ -4,7 +4,7 @@ The [manager](../include/c6/unit_sight.hpp) borrows the unit roster, [live tiles
 
 ## Updating a unit
 
-Call `UpdateMap(unit, location, true)` to install or move sight. Positive range adds a fresh list before the old list is withdrawn. The first cached entry supplies the old origin even when the unit already occupies a new tile. Observers can inspect the old cache during both passes. Overlapping plots keep their visibility and can change hidden layers independently. Zero range only withdraws the previous list. Passing false removes the cached contribution, regardless of the supplied location.
+Set `StartingGrants::unit_sight` and `PlacementEffects::unit_sight` to use this manager during placement. Call `UpdateMap(unit, location, true)` to install or move sight. Positive range adds a fresh list before the old list is withdrawn. The first cached entry supplies the old origin even when the unit already occupies a new tile. Observers can inspect the old cache during both passes. Overlapping plots keep their visibility and can change hidden layers independently. Zero range only withdraws the previous list. Passing false removes the cached contribution, regardless of the supplied location.
 
 `PolulateSight` is the native spelling. Use it to restore a missing list when the player's counts already include the unit. It leaves existing lists alone and never changes counts. Changes to range, hidden type and bypass flags re-evaluate a placed unit after writing the new value. Both passes read the **current** modifiers, including the hidden type. A change to hidden type can therefore leave previous hidden counts intact on the overlap.
 

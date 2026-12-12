@@ -471,7 +471,7 @@ integer properties. Keep the initial plot alive through damage callbacks.
 * ELF slots `0x3ab31b8`, `0x3ab31a8`, `0x3ab31d0` and `0x3aff948`
   resolve to damage, kill, heal and activity change respectively.
   Existing combat rules supply damage and healing. The host supplies
-  improvement damage, kill requests, destruction, hero work, subscribers,
+  [improvement damage](improvement_entry.md) when unbound, kill requests, destruction, hero work, subscribers,
   operation clearing and notifications. Localization is omitted.
 
 ### Phase reports, timing and delivery

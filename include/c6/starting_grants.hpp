@@ -52,6 +52,8 @@ struct UnitType {
     Id religious_strength = 0, spread_charges = 0, religious_heal_charges = 0, religion_evict_percent = 0;
     bool class_all_eras = false;
     std::string promotion_class{};
+    bool religious_all = false; // CLASS_RELIGIOUS_ALL tag
+    [[nodiscard]] bool IsMakeTradeRoute() const;
 };
 
 struct StartingUnit {
@@ -74,6 +76,7 @@ struct StartingUnit {
     Id barbarian_tribe = -1;
     unit_sight::State vision{};
 
+    [[nodiscard]] bool IsBarbarian(const Initializer&) const;
     [[nodiscard]] Id GetBarbarianTribeIndex() const;
     [[nodiscard]] Id GetSightRange() const;
     [[nodiscard]] bool CanSeeThroughFeatures() const;
@@ -130,6 +133,10 @@ struct GrantPlayer {
     std::map<Hash, std::map<Hash, Hash>> on_district{};
     Id max_melee = 0, max_ranged = 0, other_diplo_vp_q8 = 0;
     std::uint32_t peak_units = 0;
+    std::map<Id, Id> modified_goody{};
+    Id dispersal_healing = 0;
+    [[nodiscard]] Id GetModifiedGoody(Id improvement) const;
+    [[nodiscard]] Id GetHealingFromDispersal() const;
 
     [[nodiscard]] static bool MatchesType(const StartingUnit&, Id type);
     [[nodiscard]] const StartingUnit* Find(Id type) const;
@@ -202,6 +209,8 @@ struct StartingGrants {
     std::map<Id, GrantPlayer> players{};
     UnitContainer occupants{};
     std::map<Id, std::uint8_t> layer_zero_counts{};
+    improvement_entry::Rules* entry = nullptr;
+    unit_sight::Manager* unit_sight = nullptr;
     std::function<PlacementPlot(const StartingUnit&, const Map::Plot&)> plot{};
     std::function<PlotCoord(PlotCoord, Id, Id)> closest_water{};
     // Arguments are step, player, unit (when applicable), and step-specific

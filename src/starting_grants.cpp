@@ -1,4 +1,5 @@
 #include "c6/starting_grants.hpp"
+#include "c6/improvement_entry.hpp"
 #include "c6/fortify.hpp"
 #include "c6/discovery.hpp"
 #include "c6/plot_yield.hpp"
@@ -492,8 +493,10 @@ Id StartingGrants::Set(StartingUnit& unit, PlotCoord destination, bool validate)
     const auto tile = plot(unit, *dest);
     moving.embarked = tile.water && !tile.city_domain_valid && moving.can_embark;
     const Id prior = from.IsValid() ? map.GetPlotIndex(from) : -1;
-    Signal(GrantStep::sight, unit.owner, &unit, prior);
-    Signal(GrantStep::improvement_moved, unit.owner, &unit, prior);
+    if (unit_sight) unit_sight->UpdateMap(unit, destination, true);
+    else Signal(GrantStep::sight, unit.owner, &unit, prior);
+    if (entry) entry->UnitMoved(unit, from);
+    else Signal(GrantStep::improvement_moved, unit.owner, &unit, prior);
     fortify::SetFortifyTurns(unit.operations, 0);
     const auto turns = plot(unit, *dest).fortification;
     if (turns > 0) fortify::SetFortifyTurns(unit.operations, turns);

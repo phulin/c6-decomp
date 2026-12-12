@@ -1,0 +1,258 @@
+#include "c6/improvement_entry.hpp"
+#include "c6/stats.hpp"
+#include "construction_fixture.hpp"
+
+#include <iostream>
+
+namespace {
+using namespace c6;
+namespace init = initialization;
+using init::Id;
+using init::Hash;
+using improvement_entry::Damage;
+using Health = combat::MeleeUnit;
+
+void check(bool ok, const char* why) {
+    if (!ok) throw std::runtime_error(why);
+}
+
+struct Fixture : test::ConstructionFixture, combat::HealthEffects {
+    movement::Relations relations{3, {0, 0, 0}};
+    improvement_entry::Rules rules{builder, relations, *this};
+    init::GrantPlayer& player = grants.State(0);
+    congress::Player delegate{};
+    stats::Stats stats{player.treasury, delegate};
+    init::StartingUnit* unit;
+    std::vector<Id> trace;
+
+    Fixture() {
+        game.lists.alive = {2, 0, 1};
+        for (Id id : game.lists.alive) {
+            processor.players[id].valid = processor.players[id].alive = true;
+            config.slots[id].level = id == 2 ? init::barbarian : init::major;
+            builder.players[id] = {};
+        }
+        grants.types = {{.hash=5000}};
+        grants.plot = [](const auto&, const auto&) { return init::PlacementPlot{}; };
+        grants.entry = &rules;
+        unit = grants.Create(0, 5000);
+        rules.stats[0] = &stats;
+        defs.improvements = {{0x7000}, {0x7001}, {0x7002}};
+        builder.definitions.resize(3);
+        builder.definitions[0].damage = 7;
+        builder.definitions[0].adjacent_damage = 3;
+        builder.definitions[0].track_visibility = 1;
+    }
+
+    void place(const Map::Plot* site, Id type, Id owner) {
+        yields.plots.at(site->index).improvement = type;
+        auto& record = cities.plots.at(site->index);
+        record.improvement = type;
+        record.improvement_owner = owner;
+    }
+
+    TurnUnit view() {
+        return {player.movement.units.at(unit->id), unit->health, unit->operations, {}, nullptr,
+                unit->operations.location, unit->type};
+    }
+
+    void DamageChanged(const Health&, Id value, Id, Id) override { trace.push_back(value); }
+    void Kill(Health& actor, bool delay, Id owner) override {
+        check(delay && owner == -1, "delayed unattributed death");
+        actor.delayed_death = true;
+        trace.push_back(-1);
+    }
+    bool HealOperationAtFront(const Health&) override { return false; }
+    void ClearOperations(Health&) override { throw std::runtime_error("unexpected clear"); }
+    void UnitHealed(const Health&, Id, Id) override {}
+};
+
+void properties() {
+    Fixture f;
+    auto& site = f.cities.plots.at(f.p->index);
+    check(!f.unit->IsBarbarian(f.game) && !f.grants.types[0].IsMakeTradeRoute() &&
+          f.builder.GetBarbarianCampImprovement() == -1 && !f.plot.IsGoodyHut(f.defs),
+          "absent improvement and ordinary actor");
+    f.place(f.p, 1, 2);
+    f.plot.pillaged = true;
+    f.defs.improvements[1].goody = true;
+    check(f.plot.GetImprovementType() == 1 && site.GetImprovementOwner() == 2 &&
+          f.plot.IsImprovementPillaged() && f.defs.improvements[1].IsGoody() && f.plot.IsGoodyHut(f.defs),
+          "live improvement flags");
+    auto& def = f.builder.definitions[1];
+    def.camp = f.builder.definitions[2].camp = true;
+    def.remove_on_entry = true;
+    def.dispersal_gold = 6;
+    def.on_remove = 0x7002;
+    check(def.IsBarbarianCamp() && def.IsRemoveOnEntry() && def.GetDispersalGold() == 6 &&
+          def.GetImprovementOnRemoveHash() == 0x7002 && f.builder.GetBarbarianCampImprovement() == 1,
+          "first camp in definition order");
+    f.player.modified_goody[1] = 2;
+    f.player.dispersal_healing = 5;
+    f.player.religion.dispersal_faith = 4;
+    f.player.treasury.dispersal_gold_q8[1] = -1;
+    check(f.player.GetModifiedGoody(1) == 2 && f.player.GetModifiedGoody(2) == -1 &&
+          f.player.GetHealingFromDispersal() == 5 && f.player.religion.GetFaithFromDispersal() == 4 &&
+          f.player.treasury.GetGoldDispersalForImprovmenet(1) == -1 &&
+          !f.player.treasury.GetGoldDispersalForImprovmenet(0), "sparse modifiers");
+}
+
+void movement_damage() {
+    Fixture f;
+    auto& r = f.rules;
+    f.place(f.p, 0, 1);
+    f.place(f.neighbor(1), 0, 2);
+    f.place(f.neighbor(2), 0, 1);
+    auto& counter = f.tile.visibility_count;
+    std::vector<Hash> changes;
+    r.visibility_report = [&](const auto& plot, Hash event) {
+        if (&plot == f.p) changes.push_back(event);
+    };
+    r.HandleImprovementVisUpdates(nullptr, 1);
+    r.HandleImprovementVisUpdates(f.p, -1);
+    check(counter == 0 && changes == std::vector<Hash>{0x6461324a}, "negative sum fires before clamp");
+    for (int change : {1, 1, -1, -1}) r.HandleImprovementVisUpdates(f.p, change);
+    check(counter == 0 && changes == std::vector<Hash>{0x6461324a, 0x6461324a, 0xb973bf06},
+          "zero crossings only");
+    Damage damage;
+    f.other(1).pillaged = true;
+    f.processor.players[1].alive = false;
+    r.ApplyDamageAt(damage, nullptr, *f.p, 0, 1);
+    r.ApplyDamageAt(damage, f.p, *f.p, 0, 1);
+    r.ApplyDamageAt(damage, f.neighbor(1), *f.p, 0, 1);
+    f.processor.players[1].alive = true;
+    r.ApplyDamageAt(damage, f.p, *f.p, 1, 1);
+    check(!damage.total, "invalid, dead, pillaged and own improvements");
+    r.ApplyDamageAt(damage, f.p, *f.p, 0, 1);
+    r.ApplyDamageAt(damage, f.neighbor(2), *f.p, 0, 1);
+    check(damage.total == 10 && damage.by_owner[1] == 10 && counter == 1, "direct and adjacent properties");
+    f.other(1).pillaged = false;
+    auto actor = f.view();
+    check(!r.UnitTakeMovementDamage(nullptr, f.p->location) && !r.UnitTakeMovementDamage(&actor, f.p->location),
+          "absent or off-map");
+    actor.location = f.p->location;
+    check(!r.UnitTakeMovementDamage(&actor, init::invalid) && f.trace.empty(), "initial placement exempt");
+    r.damage_signal = [&](const auto& unit, Id owner, Id points) {
+        check(unit.health.damage == 13 && counter == 2, "damage and first scan precede signals");
+        f.trace.push_back(100 * owner + points);
+    };
+    check(r.UnitTakeMovementDamage(&actor, f.p->location) == 26 && f.trace == std::vector<Id>{13, 203, 110} &&
+          actor.movement_plot == f.p->index && counter == 1, "old scan adds to return but not health");
+    f.trace.clear();
+    actor.movement_plot.reset();
+    actor.location = {0, 0};
+    check(r.UnitTakeMovementDamage(&actor, f.p->location) == 13 && actor.health.damage == 13 &&
+          actor.movement_plot == 0 && f.trace.empty(), "leaving a damaging tile still writes the property");
+    r.damage_signal = {};
+    actor.location = f.p->location;
+    actor.health.damage = 97;
+    check(r.UnitTakeMovementDamage(&actor, {0, 0}) == 13 && actor.health.delayed_death &&
+          f.trace.back() == -1 && r.UnitTakeMovementDamage(&actor, f.p->location) == 0,
+          "lethal damage requests delayed death and rejects later scans");
+}
+
+void activation() {
+    Fixture f;
+    auto& r = f.rules;
+    auto& def = f.builder.definitions[1];
+    def.camp = true;
+    def.dispersal_gold = 10;
+    def.on_remove = 0x7002;
+    f.place(f.p, 1, 2);
+    auto& player = f.player;
+    player.religion.dispersal_faith = 3;
+    player.dispersal_healing = 6;
+    player.treasury.dispersal_gold_q8[1] = -1;
+    f.grants.economic = Economic{150};
+    f.unit->health.damage = 20;
+    check(!r.UnitActivateImprovement(nullptr, nullptr) && !r.UnitActivateImprovement(f.unit, f.p),
+          "ordinary unit requires remove-on-entry");
+    bool camp = false;
+    r.enter_camp = [&](auto& unit, const auto& plot) { camp = &unit == f.unit && &plot == f.p; };
+    r.clans_active = true;
+    check(r.UnitActivateImprovement(f.unit, f.p) && camp && f.plot.improvement == 1, "clan entry bypass");
+    r.clans_active = false;
+    def.remove_on_entry = true;
+    f.grants.types[0].trader = true;
+    check(!r.UnitActivateImprovement(f.unit, f.p), "trader rejected");
+    f.grants.types[0].trader = false;
+    f.grants.types[0].religious_all = true;
+    check(!r.UnitActivateImprovement(f.unit, f.p), "religious tag rejected");
+    f.grants.types[0].religious_all = false;
+    player.modified_goody[1] = 2;
+    f.defs.improvements[2].goody = true;
+    f.config.slots[0].level = init::barbarian;
+    check(!r.UnitActivateImprovement(f.unit, f.p), "barbarian rejected");
+    f.config.slots[0].level = 0;
+    check(!r.UnitActivateImprovement(f.unit, f.p), "major required for modified goody");
+    f.config.slots[0].level = init::major;
+    std::string order;
+    r.activated = [&](auto*, const auto&, Id) { order += 'a'; };
+    r.village = [&](auto* u, const auto&, Id type) {
+        check(u == f.unit && type == 2, "modified village");
+        order += 'v';
+    };
+    r.removed = [&](auto*, const auto&, Id type, Id previous, Id gold) {
+        check(type == 1 && previous == 2 && gold == 13 && f.unit->health.damage == 14 &&
+              f.plot.improvement == 1, "reward before removal");
+        order += 'r';
+    };
+    r.cleared = [&](Id type, auto&) {
+        check(type == 1 && f.plot.improvement == -1 && f.stats.GetBarbarianCampsCleared() == 1,
+              "stats after removal and before replacement");
+        order += 'c';
+    };
+    check(r.UnitActivateImprovement(f.unit, f.p) && order == "avrc" && f.plot.improvement == 2 &&
+          player.treasury.GetGoldBalance() == 13 * 256 && f.faith.players[0].GetFaithBalance() == 4 * 256,
+          "Q8 modifier truncated before speed adjustment and replacement");
+}
+
+void owner_and_placement() {
+    Fixture f;
+    auto& def = f.builder.definitions[1];
+    def.camp = true;
+    def.dispersal_gold = 10;
+    def.on_remove = 0x7002;
+    f.grants.economic = Economic{150};
+    f.player.religion.dispersal_faith = 3;
+    f.place(f.p, 1, 2);
+    check(f.rules.UnitActivateImprovement(nullptr, f.p) && f.plot.improvement == -1 &&
+          f.player.treasury.GetGoldBalance() == 2560 && f.faith.players[0].GetFaithBalance() == 768 &&
+          f.stats.GetBarbarianCampsCleared() == 0, "owner entry has no scaling, replacement or camp count");
+    f.place(f.p, 1, 2);
+    f.rules.clans_active = true;
+    check(f.rules.UnitActivateImprovement(nullptr, f.p) && f.player.treasury.GetGoldBalance() == 2560,
+          "clans suppress owner-only reward");
+    f.rules.clans_active = false;
+    f.place(f.p, 0, 1);
+    f.unit->operations.location = f.p->location;
+    f.rules.UnitMoved(*f.unit, {0, 0});
+    check(f.unit->health.damage == 7 && f.view().movement_plot == f.p->index, "shared movement property");
+    Fixture moving;
+    auto& hut = moving.builder.definitions[1];
+    hut.remove_on_entry = true;
+    hut.dispersal_gold = 0;
+    moving.player.dispersal_healing = 4;
+    moving.player.religion.dispersal_faith = 4;
+    moving.unit->health.damage = 10;
+    moving.place(moving.p, 1, 2);
+    moving.place(moving.neighbor(0), 0, 2);
+    check(moving.grants.Set(*moving.unit, {0, 0}, false) && moving.grants.Set(*moving.unit, moving.p->location, false) &&
+          moving.plot.improvement == -1 && moving.unit->health.damage == 13 &&
+          !moving.faith.players[0].GetFaithBalance() && !moving.gameplay.calls && !moving.map_rng.calls,
+          "zero gold skips faith and healing, placement applies neighboring damage");
+}
+
+} // namespace
+
+int main() {
+    try {
+        properties();
+        movement_damage();
+        activation();
+        owner_and_placement();
+    } catch (const std::exception& e) {
+        std::cerr << e.what() << '\n';
+        return 1;
+    }
+}

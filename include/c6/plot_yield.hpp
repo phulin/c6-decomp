@@ -158,6 +158,7 @@ struct Improvement {
     Hash appeal_yield = 0;
     Index appeal_percent = 0;
     bool goody = false, goody_notify = false;
+    [[nodiscard]] bool IsGoody() const;
 };
 
 struct DroughtRule {
@@ -353,6 +354,9 @@ struct Plot {
     Index continent = -1;
 
     [[nodiscard]] Index GetContinentType() const;
+    [[nodiscard]] Index GetImprovementType() const;
+    [[nodiscard]] bool IsImprovementPillaged() const;
+    [[nodiscard]] bool IsGoodyHut(const Definitions&) const;
     [[nodiscard]] bool IsGoodyNotify(const Definitions& defs) const;
 
     [[nodiscard]] Index GetDistrictType() const;

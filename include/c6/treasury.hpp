@@ -102,6 +102,8 @@ public:
     [[nodiscard]] std::int32_t GetLastIncomeExcludingTrade() const noexcept;
     [[nodiscard]] std::int32_t GetBankruptcyAmenities() const noexcept;
 
+    std::map<std::int32_t, std::int32_t> dispersal_gold_q8{};
+    [[nodiscard]] std::int32_t GetGoldDispersalForImprovmenet(std::int32_t type) const;
     std::int32_t maintenance_discount_per_unit = 0;
     std::int32_t wmd_maintenance_modifier = 0;
 

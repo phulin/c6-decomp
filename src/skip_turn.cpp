@@ -1,4 +1,5 @@
 #include "c6/skip_turn.hpp"
+#include "c6/improvement_entry.hpp"
 
 #include "c6/fortify.hpp"
 #include "c6/discovery.hpp"
@@ -579,8 +580,12 @@ std::int32_t MoveExecution::SetUnit(Manager& member, PlotCoord dest, std::uint32
     effects.add(member, dest);
     member.operations.SetNeedsMovementCompletion(true);
     effects.report_move(member, from);
-    effects.update_sight(member, dest);
-    effects.improvement_moved(member, from);
+    if (auto* sight = effects.unit_sight) {
+        auto& unit = sight->units.State(member.context.owner).units.at(member.context.unit_id);
+        sight->UpdateMap(unit, dest, true);
+    } else effects.update_sight(member, dest);
+    if (effects.entry) effects.entry->placed(member.context.owner, member.context.unit_id, from);
+    else effects.improvement_moved(member, from);
     fortify::SetFortifyTurns(member.operations, 0);
     for (const auto turns : effects.fortification_grants(dest)) {
         if (turns > 0) {

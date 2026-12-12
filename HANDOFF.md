@@ -61,6 +61,11 @@ The production build is C++ only. CMake builds a static library and a line-orien
 | [trade](docs/trade.md) | Trader activation, capacity, world preview cleanup, route lifecycle and city yields. Pathfinder queries and dispatch remain external. |
 | [unit lifetime](docs/unit_lifetime.md) | Delayed death, removal, roster IDs and formations. Archived second-city roster checks cover both Settlers. Supply the cleanup boundary. |
 | [stats](docs/stats.md) | Player activation updates favor, yield and strength caches, and science victory progress. Some history and event producers remain external. |
+| [unit sight](docs/unit_sight.md) | Placement can update the sight cache and open contact from a Scout move. |
+| [improvement entry](docs/improvement_entry.md) | Activation, dispersal, damage, clan and village hooks and the end-turn healing check. |
+| [terrain](docs/terrain.md) | Feature eligibility, layouts, terrain changes, rivers, cliffs and volcano registration. |
+| [unit pillage](docs/unit_pillage.md) | Pillage and repair update districts, buildings, routes and plunder. Archived Farm comparisons check selected unit fields and RNG. |
+| [rest and repair](docs/rest_repair.md) | Healing, sleep, alerts and fortification can use queued operations. |
 | [unit activation](docs/unit_activation.md) | Unit maintenance, shortages, climate consumption, operation checks and promotion notifications. Supply definitions, operation managers and visibility. |
 | [capabilities](docs/capabilities.md) | Participant allowances use an engine callback. World Congress and random events read the loaded capability set. |
 | [relics](docs/relics.md) | Natural wonder discovery can award relics to the nearest vacant building slots, using gameplay RNG. |

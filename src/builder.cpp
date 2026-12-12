@@ -483,6 +483,7 @@ void World::SetImprovementType(const Plot* p, const Parameters& params) {
     auto& tile = tiles.at(p->index);
     const auto area = areas.find(tile.area);
     const auto write = [&](Id type) {
+        tile.visibility_count.reset();
         city_plot.improvement = plot.improvement = static_cast<std::int16_t>(type);
         plot.pillaged = false;
     };

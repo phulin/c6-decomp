@@ -186,6 +186,8 @@ struct PlayerReligion {
     Id great_person_founder = none;
     Id beliefs_earned = 0;
     Id natural_wonder_relic = 0;
+    Id dispersal_faith = 0;
+    [[nodiscard]] Id GetFaithFromDispersal() const;
 
     [[nodiscard]] Id GetNaturalWonderRelic() const;
 

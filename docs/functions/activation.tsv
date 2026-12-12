@@ -26,7 +26,7 @@ rva	implementation	test	status	limits
 0x2ba16f0	c6::PlayerTurnManager::DoTurnDeactivate	tests/turn.cpp test_player_end_manager, test_managed_upkeep	implemented	Host visibility recording and optional live AI Control. Optional city and resource bindings.
 0x2ba1750	c6::PlayerTurnManager::DoBeginTurn	tests/turn.cpp test_player_end_manager	implemented	Optional live AI Control.
 0x2ba1770	c6::PlayerTurnManager::DoEndTurn	tests/turn.cpp test_player_end_manager, test_managed_upkeep	implemented	Optional unit, city and culture bindings.
-0x2ba79e0	c6::PlayerTurnManager::UnitsDoEndTurn	tests/turn.cpp test_unit_environment, test_bound_fallout, test_unit_lifetime, test_unit_waking	implemented	Stable live handles, converted properties and resolved plot inputs. Host supplies notifications, improvement damage, unbound heroes, death and destruction.
+0x2ba79e0	c6::PlayerTurnManager::UnitsDoEndTurn	tests/turn.cpp test_unit_environment, test_bound_fallout, test_unit_lifetime, test_unit_waking, test_end_improvement_damage	implemented	Stable handles, converted properties and resolved plot inputs. Optional live improvement damage. Host supplies notifications, unbound heroes, death and destruction.
 0x2bab300	c6::TurnUnit::GetWMDFalloutResistance	tests/turn.cpp test_end_unit	implemented	-
 0x2bab310	c6::TurnUnit::GetWaterDamageResistance	tests/turn.cpp test_end_unit	implemented	-
 0x2c27eb0	c6::PlayerTurnManager::SetAttacksRemaining	tests/turn.cpp test_unit_resets	implemented	Player-bound report callback

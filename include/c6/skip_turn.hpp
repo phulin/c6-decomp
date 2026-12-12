@@ -10,6 +10,8 @@
 #include <vector>
 
 namespace c6::visibility { struct Discovery; }
+namespace c6::unit_sight { struct Manager; }
+namespace c6::improvement_entry { struct Rules; }
 namespace c6::fortify { struct ProcessingData; }
 
 namespace c6::skip_turn {
@@ -326,6 +328,8 @@ struct PlacementEffects {
     std::function<void(Manager&, PlotCoord, PlotCoord)> aftermath;
     std::function<std::vector<std::int32_t>(PlotCoord)> fortification_grants;
     visibility::Discovery* discovery = nullptr;
+    improvement_entry::Rules* entry = nullptr;
+    unit_sight::Manager* unit_sight = nullptr;
 };
 
 // Occupants for the formation's layer at the entered plot, in map order.

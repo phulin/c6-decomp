@@ -1,4 +1,6 @@
 #include "c6/turn.hpp"
+#include "c6/improvement_entry.hpp"
+#include "construction_fixture.hpp"
 #include "c6/npc.hpp"
 #include "c6/quests.hpp"
 #include "c6/eras.hpp"
@@ -1456,6 +1458,37 @@ void test_end_unit() {
     check(u.GetActivityType() == 0x6b25012e && u.health.damage == 2 &&
           e.log == std::vector<std::string>{"damage 7 2", "heal 7", "awake 7"},
           "unit manager healing and change-only activity report");
+}
+
+void test_end_improvement_damage() {
+    using namespace c6;
+    EndUnits e;
+    c6::test::ConstructionFixture f;
+    auto& actor = e.add(7);
+    actor.location = f.p->location;
+    actor.movement.owner = actor.health.owner = 0;
+    actor.healing.has_plot = true;
+    e.land.index = f.p->index;
+    f.plot.improvement = 0;
+    f.cities.plots.at(f.p->index).improvement_owner = 1;
+    f.game.lists.alive = {0, 1};
+    f.processor.players[1].valid = f.processor.players[1].alive = true;
+    f.builder.definitions.resize(1);
+    f.builder.definitions[0].damage = 8;
+    movement::Relations relations{2, {0}};
+    improvement_entry::Rules entry{f.builder, relations, e};
+    auto& manager = e.roster.manager;
+    manager.entry = &entry;
+    manager.UnitsDoEndTurn(4, e);
+    check(actor.health.damage == 8 && !actor.movement.eligible_to_heal &&
+          actor.movement_plot == -1 && e.log == std::vector<std::string>{"damage 7 8"},
+          "standing improvement damage charges once and blocks healing");
+    actor.SetEligibleToHeal(true);
+    entry.UnitTakeMovementDamage(&actor, {0, 0});
+    check(actor.movement_plot == f.p->index, "movement stores destination on the unit");
+    manager.UnitsDoEndTurn(5, e);
+    check(actor.health.damage == 16 && !actor.movement.eligible_to_heal && actor.movement_plot == -1 &&
+          e.log.size() == 2, "already charged on entry, no repeat or healing");
 }
 
 void test_unit_environment() {
@@ -3201,6 +3234,7 @@ int main(int argc, char** argv) {
         test_district_damage();
         test_city_healing();
         test_end_unit();
+        test_end_improvement_damage();
         test_unit_environment();
         test_bound_fallout();
         test_bound_hero();

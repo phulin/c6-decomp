@@ -46,6 +46,15 @@ struct Improvement {
     Id terrain_amount = 0;
     std::vector<Id> adjacent_resource_rows{}; // Row indices, not ResourceType references.
     bool sea_resource = false, bonus_or_luxury = false, luxury = false;
+    // Resolved values of properties 0x7d27db83, 0x8634aa0f and 0x1f3a39fa.
+    Id damage = 0, adjacent_damage = 0, track_visibility = 0;
+    bool camp = false, remove_on_entry = false;
+    Id dispersal_gold = 0;
+    Hash on_remove = 0;
+    [[nodiscard]] bool IsBarbarianCamp() const;
+    [[nodiscard]] bool IsRemoveOnEntry() const;
+    [[nodiscard]] Id GetDispersalGold() const;
+    [[nodiscard]] Hash GetImprovementOnRemoveHash() const;
 };
 
 struct Parameters {
@@ -60,6 +69,7 @@ struct Tile {
     std::optional<Hash> directions{};
     bool fallout = false, national_park = false, flooded = false;
     bool mountain = false, canyon = false, coastal_land = false;
+    std::optional<Id> visibility_count{}; // Improvement property 0xd4c291d2
     void SetDirection(Id direction, bool replace);
 };
 
@@ -120,6 +130,7 @@ struct World {
     std::function<void(PlotCoord, bool)> culture_bomb{};
 
     World(found_city::World&, plot_yield::Rules&);
+    [[nodiscard]] Id GetBarbarianCampImprovement() const;
     [[nodiscard]] Id GetImprovementReference(Id key) const;
     [[nodiscard]] bool IsDroughtRelatedImprovement(Id event, Id type) const;
     [[nodiscard]] bool CanEverHave(Id type, Id player) const;

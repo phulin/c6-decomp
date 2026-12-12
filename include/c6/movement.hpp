@@ -319,6 +319,7 @@ struct Unit {
     std::int32_t formation_class = -1, religion = -1, religious_strength = 0;
     bool hidden_visibility = false, bypass_combat = false;
     bool ignore_cliffs = false, enter_foreign = false;
+    std::optional<std::int32_t> movement_plot{}; // Dynamic property 0xa281ca07
 
     [[nodiscard]] bool GetInvalidTerrain(std::int32_t index) const;
     [[nodiscard]] bool IsCargo() const;

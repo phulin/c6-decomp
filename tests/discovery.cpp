@@ -204,8 +204,8 @@ void contents() {
 }
 
 void first_contact() {
-    enum Scenario { territory_revealed, unit_revealed, unit_arrives };
-    for (auto scenario : {territory_revealed, unit_revealed, unit_arrives}) {
+    enum Scenario { territory_revealed, unit_revealed, unit_arrives, scout_moves };
+    for (auto scenario : {territory_revealed, unit_revealed, unit_arrives, scout_moves}) {
         const bool territory = scenario == territory_revealed;
         Fixture f;
         f.config.game_mode = 0xe9685ee7;
@@ -238,11 +238,22 @@ void first_contact() {
             ++encounters;
         };
         if (territory) f.tiles.plots[index].owner = 0;
-        else if (scenario == unit_revealed) f.add(1, 0x4000, 7);
+        else if (scenario != unit_arrives) f.add(1, 0x4000, 7);
         const Id viewer = territory ? 1 : 0;
         f.sight.ChangeVisibilityCount(viewer, index, 0);
         check(meetings == int(territory) && !encounters, "revealed territory but hidden units");
-        f.sight.ChangeVisibilityCount(viewer, index, 1);
+        unit_sight::Manager vision{f.units, f.tiles, f.sight};
+        if (scenario == scout_moves) {
+            f.units.unit_sight = &vision;
+            f.units.types[0].sight = 1;
+            f.units.plot = [](const auto&, const auto&) { return init::PlacementPlot{}; };
+            auto& scout = *f.units.Create(0, 0x3000);
+            check(f.units.Set(scout, {3, 1}, false) && !meetings &&
+                  f.units.Set(scout, {2, 1}, false) && meetings == 1 && encounters == 1 &&
+                  scout.vision.plots.front().plot == 6 &&
+                  f.sight.GetVisibility(0).GetVisibilityCount(7) == 1,
+                  "live radius after placement and moving one tile, overlap stays visible once");
+        } else f.sight.ChangeVisibilityCount(viewer, index, 1);
         if (scenario == unit_arrives) {
             f.units.plot = [](const auto&, const auto&) { return init::PlacementPlot{}; };
             auto& unit = *f.units.Create(1, 0x4000);

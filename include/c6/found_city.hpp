@@ -22,6 +22,7 @@ struct Plot {
     Id terrain = -1;
     std::int16_t valid_domains = 0;
     Hash yield_effect = 0;
+    [[nodiscard]] Id GetImprovementOwner() const;
     void SetDomainValid(Id mask, bool enabled);
     void SetWorkingCity(Id owner, Hash city);
 };

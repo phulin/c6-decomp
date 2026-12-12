@@ -252,7 +252,7 @@ rva	implementation	test	status	limits
 0x2c29020	c6::fortify::SetFortifyTurns	tests/fortify.cpp Counter	implemented	-
 0x2c2c2c0	c6::skip_turn::Operations::GetOperationTimer	tests/skip_turn.cpp StateChanges	implemented	-
 0x2c2c4b0	c6::skip_turn::Operations::GetAutomateType	tests/skip_turn.cpp StateChanges	implemented	-
-0x2c41520	c6::skip_turn::MoveExecution::SetUnit	tests/skip_turn.cpp PlacementAndChildren	partial	Adjacent land moves with stable visibility. Map membership, reports, sight and entry effects supplied. Other profiles require external Set.
+0x2c41520	c6::skip_turn::MoveExecution::SetUnit	tests/skip_turn.cpp PlacementAndChildren	partial	Adjacent land moves with stable visibility. Live sight and improvement bindings. Map membership, reports and additional entry effects supplied. Other profiles require external Set.
 0x2c424c0	c6::movement::Placement::IsValidLocation	tests/movement.cpp CheckUnitPlacement	implemented	Supplied FindAlternateLocation, resolved definitions, districts, strengths and clan data. See movement.md.
 0x2c42ab0	c6::skip_turn::Manager::CompleteMovement	tests/skip_turn.cpp FormationCompletion	implemented	-
 0x2c42b10	c6::skip_turn::MoveExecution::SetFormation	tests/skip_turn.cpp PlacementAndChildren	implemented	Unit placement can require a supplied callee.
