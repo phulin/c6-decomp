@@ -1,0 +1,309 @@
+#include "c6/score.hpp"
+
+#include <iostream>
+#include <limits>
+#include <stdexcept>
+
+namespace {
+using namespace c6::score;
+
+void Check(bool condition, const char* message) {
+    if (!condition) throw std::runtime_error(message);
+}
+
+struct Fixture {
+    c6::civics::GameCulture rules;
+    c6::civics::PlayerCulture culture{rules};
+    c6::research::GameTechs science;
+    c6::research::PlayerTechs research{science};
+    Eras eras;
+    Player player{.id = 2, .eras = &eras, .game_culture = &rules,
+                  .culture = &culture, .techs = &research};
+    Scoring scoring{player};
+
+    Fixture() {
+        eras.current.resize(3);
+    }
+};
+
+void TestOpening() {
+    // Archived opening, player 2. The four era points are supplied.
+    Fixture f;
+    auto& s = f.scoring;
+    Check(&s.player == &f.player && s.cached_turn == -1 && s.cached_score == 0,
+          "constructor and uninitialized turn");
+    f.eras.ChangeEraScore(2, 4, 0);
+    Check(s.GetScore(1) == 4 && s.cached_turn == -1, "preview without cache write");
+    Check(s.CalculateScore(1, false) == 4 && s.cached_turn == 1, "turn 1 total");
+
+    c6::City city{1, 0};
+    c6::CityBuildings local{{{7}}};
+    CityView owned[]{{city, local}};
+    BuildingDefinition types[]{{false}};
+    f.player.cities = owned;
+    f.player.building_definitions = types;
+    Check(s.GetScore(1) == 4 && s.CalculateScore(1, false) == 4, "activation cache reused");
+    Check(s.GetScore(2) == 11 && s.cached_turn == 1 && s.cached_score == 4,
+          "uncached query leaves old turn intact");
+    Check(f.player.categories.size() == 13, "stock category count");
+    for (std::size_t i = 0; i < 13; ++i) {
+        const Int expected = i == 1 ? 7 : i == 12 ? 4 : 0;
+        Check(s.GetCategoryScore(i) == expected, "turn 2 category");
+    }
+    Check(s.CalculateScore(2, false) == 11 && s.cached_score == 11 && s.cached_turn == 2,
+          "turn 2 total");
+    city.population = 3;
+    Check(s.CalculateScore(2, true) == 13 && s.GetScore(2) == 13, "force current turn");
+    f.player.categories = {};
+    Check(s.CalculateScore(3, false) == 0 && s.cached_turn == 3, "empty resets prior score");
+}
+
+void TestWeights() {
+    Player p;
+    Scoring score{p};
+    p.scenario1 = 3;
+    p.scenario2 = -3;
+    Category categories[] = {
+        {1.75f, {{scenario1, .5f}, {scenario1, .5f}, {techs, -1}, {civics, 0}}},
+        {.5f, {{scenario2, 1.25f}}},
+        {0, {{techs}}}, {-2, {{civics}}}, {1, {{scenario1}}},
+        {1, {{scenario1, 2}}}
+    };
+    p.categories = categories;
+    Check(score.GetCategoryScore(0) == 3, "truncate line products before category multiplier");
+    Check(score.GetCategoryScore(1) == -1, "negative truncation towards zero");
+    Check(score.GetCategoryScore(2) == 0 && score.GetCategoryScore(3) == 0,
+          "nonpositive weights skip missing managers");
+    p.scenario1 = 16777217;
+    Check(score.GetCategoryScore(4) == 16777216, "single precision before multiplication");
+    p.scenario1 = 1 << 30;
+    Check(score.GetCategoryScore(5) == std::numeric_limits<Int>::min(), "out of range cvttss2si");
+    Category overflow[]{{1, {{scenario1}}}, {1, {{scenario1}}}};
+    p.categories = overflow;
+    Check(score.GetScore(7) == std::numeric_limits<Int>::min() &&
+          score.CalculateScore(7, false) == std::numeric_limits<Int>::min(), "category sum wraps");
+
+    // Stop at an unavailable manager to inspect the order of writes.
+    Category interrupted[]{{1, {{scenario2}}}, {1, {{techs}}}, {1, {{scenario2}}}};
+    p.categories = interrupted;
+    try {
+        score.CalculateScore(8, false);
+        throw std::runtime_error("missing tech manager accepted");
+    } catch (const std::invalid_argument&) {
+        Check(score.cached_turn == 8 && score.cached_score == -3, "turn stamp and first subtotal");
+    }
+}
+
+void TestEmpire() {
+    Player p;
+    Scoring score{p};
+    Check(p.GetNumCities() == 0 && p.GetPopulation() == 0 && p.GetNumWonders() == 0,
+          "empty empire");
+    c6::City a{3, 0}, b{5, 0};
+    c6::CityBuildings first{{{0}, {1, 0, true}}}, second{{{2}, {}, {4}}};
+    CityView owned[]{{a, first}, {b, second}};
+    BuildingDefinition types[]{{false}, {true}, {false}};
+    p.cities = owned;
+    p.building_definitions = types;
+    Check(p.GetNumCities() == 2 && p.GetPopulation() == 8, "live cities");
+    Check(p.GetNumBuildings(0) == 2 && p.GetNumBuildings(1) == 1 &&
+          p.GetNumBuildingsCompleted() == 4 && p.GetNumWonders() == 1, "pillaged wonder counts twice");
+    Check(score.GetRawScore({cities | population}) == 2 && score.GetRawScore({population}) == 8 &&
+          score.GetRawScore({wonders}) == 1 && score.GetRawScore({buildings}) == 4,
+          "raw city and building lines");
+
+    DistrictDefinition definitions[]{{false}, {true}, {true}};
+    Int build[]{0, 2, 2};
+    District live[]{{0, true, false}, {1, true, false}, {2, true, true}, {2, false, false}};
+    p.district_definitions = definitions;
+    p.build_districts = build;
+    p.districts = live;
+    Check(!p.IsSpecialtyDistrict(-1) && !p.IsSpecialtyDistrict(0) && p.IsSpecialtyDistrict(1),
+          "requires population");
+    Check(p.GetBuildDistrict(-1) == -1 && p.GetBuildDistrict(1) == 2, "build mapping");
+    Check(p.GetNumDistrictsOfType(1, false, true, false) == 1 &&
+          p.GetNumDistrictsOfType(1, true, true, false) == 2 &&
+          p.GetNumDistrictsOfType(1, true, true, true) == 3, "district inclusion flags");
+    Check(p.GetNumDistrictsCompleted(false, false) == 3 &&
+          p.GetNumDistrictsCompleted(true, false) == 2 &&
+          p.GetNumDistrictsCompleted(true, true) == 3, "replacement and own type both count");
+    Check(score.GetRawScore({districts}) == 3 && score.GetCategoryScore(1) == 28 &&
+          score.GetCategoryScore(5) == 15, "stock empire and wonder weights");
+}
+
+void TestKnowledge() {
+    Fixture f;
+    f.rules.definitions = {{10}, {20}};
+    f.rules.nodes = {{0}, {1, false}};
+    f.culture.acquired = {true, true};
+    f.culture.repeated = 2;
+    f.research.acquired = {true, false, true};
+    f.research.repeated = 3;
+    c6::plot_yield::GreatPeople history{{{3, 1}, {1, 2}, {3, 2}, {1, 2}}};
+    f.player.great_people = &history;
+    Check(GetNumPeopleReceived(history, 1) == 1 &&
+          f.player.GetNumGreatPeopleEarned() == 3, "filter timeline by class and recipient");
+    Check(f.scoring.GetRawScore({civics}) == 3 && f.scoring.GetRawScore({techs}) == 5 &&
+          f.scoring.GetRawScore({great_people}) == 3, "active civic and repeat counts");
+    Check(f.scoring.GetCategoryScore(0) == 9 && f.scoring.GetCategoryScore(2) == 15 &&
+          f.scoring.GetCategoryScore(4) == 10 && f.scoring.GetScore(0) == 34, "knowledge weights");
+}
+
+struct NoReligionChanges : c6::religion::Effects {
+    using City = c6::religion::CityReligion;
+    void GiveFreeTokenToPlayer(Int, Int) override {}
+    void CityChangedReligion(City&, Int, Int) override {}
+    void ReportReligion(const City&, Int) override {}
+    void PlayerSignal(Int, Int, Int) override {}
+    void SetHasCityConvertedBy(Int, Int, const City&) override {}
+    void ReportFollowers(const City&) override {}
+    bool ReligiousAlliance(Int, Int) const override { return false; }
+    Int TradePressure(const City&, const City&, Int, bool) const override { return 0; }
+};
+
+void TestReligion() {
+    Player p{.id = 2};
+    Scoring score{p};
+    c6::City city{2, 0};
+    c6::religion::PlayerReligion a{2}, b{3};
+    c6::religion::CityView owner{city, a, {0, 0}}, other{city, b, {1, 1}};
+    c6::religion::CityReligion own{&owner}, foreign{&other}, another{&other};
+    own.majority = foreign.majority = another.majority = 1;
+    c6::religion::CityReligion* world[]{&own, &foreign, &another};
+    c6::Map map{4, 4, false, false};
+    NoReligionChanges effects;
+    c6::religion::GameReligion game{map, effects};
+    game.ever_alive_cities = world;
+    c6::religion::ReligionStats stats{a, game};
+    p.faith = &stats;
+    Int beliefs[]{2, 4, 6};
+    p.beliefs = beliefs;
+    Check(!p.GetReligionCreated() && p.GetNumBeliefsInReligion() == 0 &&
+          score.GetRawScore({converted}) == 0, "own majority alone gives no score");
+    c6::religion::ReligionData founded[]{{3, 3, {1, 1}}, {1, 2, {0, 0}}};
+    game.religions = founded;
+    Check(p.GetReligionCreated() == &founded[1] && p.GetNumBeliefsInReligion() == 3,
+          "beliefs of the founded religion");
+    Check(score.GetRawScore({religion}) == 3 && score.GetRawScore({converted}) == 2 &&
+          score.GetCategoryScore(3) == 19, "religion score excludes own city from conversions");
+}
+
+void TestScenario() {
+    Player p{.id = 6};
+    Scoring score{p};
+    p.ChangeScoringScenario1(6);
+    p.ChangeScoringScenario1(-4);
+    p.ChangeScoringScenario2(-9);
+    p.ChangeScoringScenario3(std::numeric_limits<Int>::max());
+    p.ChangeScoringScenario3(1);
+    Check(p.GetScoringScenario1() == 2 && p.GetScoringScenario2() == -9 &&
+          p.GetScoringScenario3() == std::numeric_limits<Int>::min(), "independent wrapped changes");
+    Check(score.GetRawScore({scenario1 | scenario2}) == 2 && score.GetRawScore({scenario2}) == -9 &&
+          score.GetRawScore({scenario3}) == p.scenario3 && score.GetRawScore({0}) == 0,
+          "scenario dispatch");
+    p.tiles_pillaged = 8;
+    int reports = 0;
+    p.report_capacity = [&](Int id) {
+        Check(id == 6 && p.GetOutgoingRouteCapacity() == -2, "capacity before report");
+        ++reports;
+    };
+    p.ChangeOutgoingRouteCapacity(0);
+    p.ChangeOutgoingRouteCapacity(-2);
+    Check(reports == 1 && p.GetNumtTilesPillaged() == 8 && score.GetRawScore({pillage}) == 8 &&
+          score.GetRawScore({trade | pillage}) == -2, "capacity and pillage priority");
+
+    c6::Treasury treasury{6};
+    c6::TreasuryInputs gold;
+    c6::WmdUpkeep upkeep[]{{3, 1}};
+    gold.wmds = upkeep;
+    gold.beliefs_q8 = 2 * 256 + 1;
+    treasury.wmd_maintenance_modifier = 50;
+    p.treasury = &treasury;
+    p.gold = &gold;
+    Check(score.GetRawScore({gold_per_turn}) == 1, "floor 2.004 and 1.5 independently");
+    gold.beliefs_q8 = -1;
+    Check(score.GetRawScore({gold_per_turn}) == -2, "arithmetic shift on negative yield");
+}
+
+void TestEraState() {
+    PlayerScores row;
+    Check(row.points.size() == 22 && row.GetTotalScore() == 0 && row.modifiers[21] == 0,
+          "initial era arrays");
+    row.points = {std::numeric_limits<Int>::max(), 2};
+    row.modifiers[0] = 5;
+    Check(row.GetTotalScore() == std::numeric_limits<Int>::min() + 1, "sum actual points only");
+    row.Reset();
+    Check(row.points == std::vector<Int>(22) && row.modifiers == std::array<Int, 22>{},
+          "reset points and modifiers");
+    Fixture f;
+    auto& e = f.eras;
+    e.previous.resize(3);
+    e.previous[2].points[3] = 88;
+    e.extra_per_pride_moment.resize(3);
+    e.minimum_for_extra.resize(3);
+    e.ChangeExtraScorePerPrideMoment(2, 5);
+    e.ChangeExtraScorePerPrideMoment(2, -1);
+    e.SetMinScoreForExtraEraScore(2, 8);
+    e.SetMinScoreForExtraEraScore(2, 7);
+    e.ChangeExtraScorePerPrideMoment(-1, 42);
+    e.SetMinScoreForExtraEraScore(3, 10);
+    Check(e.GetExtraScorePerPrideMoment(2) == 4 && e.GetMinScoreForExtraEraScore(2) == 7 &&
+          e.GetExtraScorePerPrideMoment(-1) == 0 && e.GetMinScoreForExtraEraScore(3) == 0,
+          "extra changes add, minimum overwrites");
+    Int accumulated = 0, reports = 0, human_queries = 0;
+    std::vector<Int> quests;
+    e.report = [&](Int id, Int delta) {
+        accumulated += delta;
+        ++reports;
+        Check(id == 2 && e.GetPlayerCurrentScore(id) == accumulated, "points before report");
+    };
+    e.is_human = [&](Int id) {
+        ++human_queries;
+        Check(id == 2 && reports == human_queries + 2, "human gate follows the report");
+        return human_queries <= 22;
+    };
+    e.quest_recorded = [&](Int id, Int type) {
+        Check(id == 2 && type == human_queries - 1, "quest follows human test");
+        quests.push_back(type);
+    };
+    e.ChangeEraScore(-1, 1, 1);
+    e.ChangeEraScore(3, 1, 1);
+    e.ChangeEraScore(2, 1, 22);
+    Check(reports == 0 && e.GetPlayerCurrentScore(-1) == 0 && e.GetPlayerPreviousScore(3) == 0,
+          "invalid player or type");
+    e.ChangeEraScore(2, 0, 1);
+    e.ChangeEraScore(2, -3, 0);
+    for (Int type = 0; type < 22; ++type) e.ChangeEraScore(2, 1, type);
+    e.ChangeEraScore(2, 2, 1);
+    Check(quests == std::vector<Int>({1,2,3,4,5,6,8,9,10,11,12,13,14,15,16,17,20}) &&
+          reports == 25 && human_queries == 23, "notification cases, no quest for AI");
+    Check(e.GetPlayerCurrentScore(2) == 21 && e.GetPlayerPreviousScore(2) == 88 &&
+          e.current[2].points[0] == -2 && e.current[2].points[1] == 3, "era isolation");
+    Check(f.scoring.GetRawScore({era_score | buildings}) == 21, "major uses current points");
+    f.player.major = false;
+    c6::City city{1, 0};
+    c6::CityBuildings local{{{7}}};
+    CityView owned[]{{city, local}};
+    BuildingDefinition types[]{{false}};
+    f.player.cities = owned;
+    f.player.building_definitions = types;
+    Check(f.scoring.GetRawScore({era_score}) == 0 &&
+          f.scoring.GetRawScore({era_score | buildings}) == 1, "non-major falls through to buildings");
+}
+
+} // namespace
+
+int main() {
+    try {
+        TestOpening();
+        TestWeights();
+        TestEmpire();
+        TestKnowledge();
+        TestReligion();
+        TestScenario();
+        TestEraState();
+    } catch (const std::exception& error) {
+        std::cerr << error.what() << '\n';
+        return 1;
+    }
+}
