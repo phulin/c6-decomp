@@ -1,0 +1,572 @@
+#include "c6/random_events.hpp"
+
+#include <algorithm>
+#include <limits>
+#include <stdexcept>
+#include <utility>
+
+namespace c6::random_events {
+namespace {
+
+Id add(Id a, Id b) {
+    return static_cast<Id>(static_cast<Hash>(a) + b);
+}
+
+Id multiply(Id a, Id b) {
+    return static_cast<Id>(static_cast<Hash>(a) * b);
+}
+
+Id truncate(float value) {
+    return value >= -0x1p31f && value < 0x1p31f ? static_cast<Id>(value)
+                                               : std::numeric_limits<Id>::min();
+}
+
+Id index(const std::function<Id(Id)>& lookup, Id key) {
+    return lookup ? lookup(key) : key;
+}
+
+const Definition* find_event(const Manager& manager, Id type) {
+    const auto row = std::ranges::find(manager.definitions, type, &Definition::type);
+    return row == manager.definitions.end() ? nullptr : &*row;
+}
+
+void push_weight(EventChoices& out, Id weight) {
+    out.weights.push_back({static_cast<Id>(out.events.size() - 1), weight});
+}
+
+Id weight(const Manager& manager, const Definition& row, Id base, EventChoices& out,
+          Id& increase) {
+    const float change = static_cast<float>(base) * row.chance_increase_per_degree;
+    const auto extra = truncate(change * manager.climate.GetTemperatureChange()) / 100;
+    const auto result = add(base, extra);
+    push_weight(out, result);
+    increase = add(increase, extra);
+    return result;
+}
+
+Id local_weight(const Manager& manager, const Definition& row, float frequency,
+                Id previous, EventChoices& out, Id& increase) {
+    const auto percent = previous > 0 ? 100 : add(100, manager.first_time_boost);
+    const auto base = multiply(truncate(frequency * 10.0f), percent) / 100;
+    return weight(manager, row, base, out, increase);
+}
+
+} // namespace
+
+// Linux XP2 RVA 0x2a13760
+HistoricalEvent::HistoricalEvent() = default;
+
+// Linux XP2 RVA 0x2a11fe0
+float Manager::GetFrequency(Id setting, Id type) const {
+    const auto* row = find_event(*this, index(event_index, type));
+    if (row) {
+        for (const auto& entry : row->frequencies) {
+            if (entry.setting == setting) return entry.occurrences;
+        }
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2a12090
+bool Manager::IsEventAllowed(const Definition& row) const {
+    switch (row.effect_operator) {
+    case fire: case meteor_shower: case solar_flare: case comet_strike:
+        return local_player == -1 || allowance == 1 || (multiplayer && allowance == 2);
+    default:
+        return true;
+    }
+}
+
+// Linux XP2 RVA 0x29709d0
+Id Manager::GetScaledWeightForMap(Id base) const {
+    if (!standard_map_area) return base;
+    if (!climate.map || *standard_map_area <= 0)
+        throw std::invalid_argument("map scaling requires a map and a positive standard area");
+    return multiply(base, static_cast<Id>(climate.map->map.GetPlotCount())) / *standard_map_area;
+}
+
+// Linux XP2 RVA 0x2970890
+Id Manager::PopulateClimateEvents(Id type, float frequency, EventChoices& out, Id& increase) const {
+    const auto* row = find_event(*this, type);
+    if (!row || !(frequency > 0)) return 0;
+    out.events.push_back({type, row->severity});
+    return weight(*this, *row, GetScaledWeightForMap(truncate(frequency * 10.0f)), out, increase);
+}
+
+// Linux XP2 RVA 0x2de7c60
+Id Manager::PopulateRiverEvents(Id type, float frequency, EventChoices& out, Id& increase) const {
+    const auto* row = find_event(*this, type);
+    if (!row) return 0;
+    Id total = 0;
+    if (!rivers) throw std::logic_error("missing river manager");
+    for (const auto* river : rivers->rivers) {
+        if (!river->IsFloodable()) continue;
+        const auto previous = river->GetFloods(row->severity);
+        out.events.push_back({type, row->severity, river->type});
+        total = add(total, local_weight(*this, *row, frequency, previous, out, increase));
+    }
+    return total;
+}
+
+// Linux XP2 RVA 0x2dd4990
+Id Manager::PopulateVolcanoEvents(const world::Volcanoes& sites, Id type, float frequency,
+                                  EventChoices& out, Id& increase) const {
+    const auto* row = find_event(*this, type);
+    if (!row || row->effect_operator != volcano || !(frequency > 0)) return 0;
+    Id total = 0;
+    for (const auto& site : sites.normal) {
+        if (!site.IsActive() || site.type == -1) continue;
+        const auto previous = site.GetEruptions(row->severity);
+        out.events.push_back({type, row->severity, -1, site.type});
+        total = add(total, local_weight(*this, *row, frequency, previous, out, increase));
+    }
+    return total;
+}
+
+// Linux XP2 RVA 0x2dd6ea0
+Id Manager::PopulatePossibleEventsNaturalWonders(const world::Volcanoes& sites, Id type,
+    float frequency, EventChoices& out, Id wonder, Id& increase) const {
+    const auto* row = find_event(*this, type);
+    if (!row) throw std::invalid_argument("missing natural wonder event definition");
+    Id total = 0;
+    for (const auto& site : sites.wonders) {
+        if (site.feature != wonder) continue;
+        const auto previous = site.GetEruptions(row->severity);
+        out.events.push_back({type, row->severity, -1, -1, wonder});
+        total = add(total, local_weight(*this, *row, frequency, previous, out, increase));
+    }
+    return total;
+}
+
+// Linux XP2 RVA 0x2a0e190
+void Manager::CompilePossibleEvents(world::RandomEvents& world, Id setting, Id turn, Random& gameplay) {
+    Chances* categories[] = {&eruptions, &floods, &storms, &droughts, &fires, &one_offs};
+    for (auto* group : categories) *group = {};
+    triggerable.clear();
+    auto& choices = world.choices;
+    choices.events.clear();
+    choices.weights.clear();
+    EventChoices unit;
+    unit.events.swap(triggerable);
+    const auto turns = world.GetExpectedGameTurns();
+    Id accident_weight = 0;
+
+    for (const auto& row : definitions) {
+        const auto frequency = GetFrequency(setting, row.type);
+        if (frequency <= 0 || !IsEventAllowed(row)) continue;
+        auto& out = row.unit_triggered ? unit : choices;
+        Id increase = 0, contribution = 0;
+        Chances* group = nullptr;
+        switch (row.effect_operator) {
+        case volcano:
+            group = &eruptions;
+            contribution = PopulateVolcanoEvents(world.volcanoes, row.type, frequency, out, increase);
+            break;
+        case feature:
+            if (!row.natural_wonder) continue;
+            group = &eruptions;
+            contribution = PopulatePossibleEventsNaturalWonders(
+                world.volcanoes, row.type, frequency, out, *row.natural_wonder, increase);
+            break;
+        case floodplain:
+            group = &floods;
+            contribution = PopulateRiverEvents(row.type, frequency, out, increase);
+            break;
+        case nuclear_accident:
+            if (!populate_accidents) throw std::logic_error("missing accident population handler");
+            contribution = populate_accidents(setting, row.type, out, turn, gameplay);
+            if (!row.unit_triggered) accident_weight = add(accident_weight, contribution);
+            continue;
+        case storm: case drought: case fire:
+        case meteor_shower: case solar_flare: case comet_strike: case one_off:
+            if (row.effect_operator == storm) group = &storms;
+            else if (row.effect_operator == drought) group = &droughts;
+            else if (row.effect_operator == fire) group = &fires;
+            else group = &one_offs;
+            contribution = PopulateClimateEvents(row.type, frequency, out, increase);
+            break;
+        default:
+            continue;
+        }
+        if (row.unit_triggered) continue;
+        group->percent_q8 = add(group->percent_q8, multiply(contribution, 256));
+        if (increase > 0)
+            group->climate_increase_q8 = add(group->climate_increase_q8, multiply(increase, 256));
+    }
+    triggerable.swap(unit.events);
+
+    // A threshold crossing discards the automatic list, but leaves both sets of
+    // accumulated chance counters and the unit-triggerable events intact.
+    bool forced = false;
+    for (const auto& row : definitions) {
+        if (GetFrequency(setting, row.type) <= 0 || row.effect_operator != climate::sea_level ||
+            climate.GetClimateChangeForLastSeaLevelEvent() >= row.climate_points ||
+            climate.GetClimateChangeLevel() < row.climate_points) continue;
+        choices.events = {{row.type, row.severity}};
+        choices.weights = {{0, 1}};
+        forced = true;
+        break;
+    }
+    if (choices.events.empty()) return;
+    Id sum = accident_weight;
+    for (const auto* group : categories) sum = add(sum, group->percent_q8 >> 8);
+    const Id budget = multiply(turns, 10);
+    if (!forced && budget > sum) {
+        choices.events.emplace_back();
+        push_weight(choices, static_cast<Id>(static_cast<Hash>(budget) - sum));
+    }
+    const Id divisor = budget > sum ? (turns == 0 ? 1 : budget) : (sum == 0 ? 1 : sum);
+    const auto percent = [divisor](Id q8) {
+        return multiply(multiply(q8 >> 8, 100) / divisor, 256);
+    };
+    for (auto* group : categories) {
+        group->percent_q8 = percent(group->percent_q8);
+        group->climate_increase_q8 = percent(group->climate_increase_q8);
+    }
+}
+
+namespace {
+
+void accumulate(Damage& out, const Damage& incoming) {
+    out.tiles = add(out.tiles, incoming.tiles);
+    out.population = add(out.population, incoming.population);
+    out.units = add(out.units, incoming.units);
+}
+
+void finish_damage(const Manager& manager, Id type, const DamageByPlayer& damage, Damage& out) {
+    if (manager.effects.damage_signal) manager.effects.damage_signal(type, damage);
+    for (Id player : manager.alive_players) {
+        if (auto it = damage.find(player); it != damage.end()) accumulate(out, it->second);
+    }
+}
+
+void roll_damage(const Manager& manager, Id rule, Id percent, Id plot,
+                 DamageByPlayer& damage, Random& gameplay) {
+    if (percent <= gameplay.Get(100)) return;
+    if (!manager.effects.deal_damage) throw std::logic_error("missing event damage handler");
+    manager.effects.deal_damage(rule, plot, damage, gameplay);
+}
+
+void record_site(const Manager& manager, const PossibleEvent& event, HistoricalEvent& record,
+                 Id plot, const Damage& damage, Id fertility) {
+    record.start_plot = record.current_plot = plot;
+    record.direction = -1;
+    accumulate(record.damage, damage);
+    record.fertility_added = add(record.fertility_added, fertility);
+    if (manager.effects.site_name) record.name = manager.effects.site_name(event);
+}
+
+plot_yield::Rules& map_rules(const Manager& manager) {
+    if (!manager.climate.map) throw std::logic_error("event requires a map");
+    return *manager.climate.map;
+}
+
+void erupt_adjacent(Manager& manager, const Definition& row, PlotCoord origin,
+                    DamageByPlayer& damage, Random& gameplay) {
+    const auto& rules = map_rules(manager);
+    for (const auto& rule : row.damage) {
+        for (Id direction = 0; direction < 6; ++direction) {
+            const auto* plot = rules.map.GetAdjacentPlot(origin, direction);
+            if (!plot) continue;
+            const auto& tile = rules.plots.at(plot->index);
+            if (tile.impassable) continue;
+            if (tile.feature >= 0 && tile.feature < std::ssize(rules.defs.features) &&
+                !manager.climate.removable_features.contains(tile.feature) &&
+                !manager.eruptable_features.contains(tile.feature)) continue;
+            manager.RemoveBonusResource(plot->index);
+            roll_damage(manager, rule.index, rule.percentage, plot->index, damage, gameplay);
+        }
+    }
+}
+
+void spread_adjacent(Manager& manager, PlotCoord origin, const Definition& row,
+                     Id& fertility, Random& gameplay) {
+    auto& rules = map_rules(manager);
+    for (const auto& rule : row.yields) {
+        if (rule.yield == -1 || rule.feature == -1) continue;
+        for (Id direction = 0; direction < 6; ++direction) {
+            const auto* plot = rules.map.GetAdjacentPlot(origin, direction);
+            if (!plot) continue;
+            auto& tile = rules.plots.at(plot->index);
+            if (tile.impassable || tile.IsWater(rules.defs)) continue;
+            if (tile.feature != -1 && tile.feature != rule.feature &&
+                !manager.climate.removable_features.contains(tile.feature)) continue;
+            if (rule.percentage <= gameplay.Get(100)) continue;
+            if (rule.replace_feature && tile.feature != rule.feature) {
+                tile.feature = static_cast<std::int16_t>(rule.feature);
+                if (manager.effects.feature_changed)
+                    manager.effects.feature_changed(plot->index, rule.feature);
+            }
+            manager.AddPlotYield(plot->index, rule.yield, 1);
+            fertility = add(fertility, 1);
+        }
+    }
+}
+
+} // namespace
+
+// Linux XP2 RVA 0x2dd36f0
+void Manager::AddPlotYield(Id plot, Id yield, Id amount) {
+    auto& rules = map_rules(*this);
+    if (yield < 0 || yield >= std::ssize(rules.defs.yields))
+        throw std::out_of_range("event yield index");
+    const bool valid = rules.map.GetPlot(plot) != nullptr;
+    if (amount > 0 && valid && effects.visible && effects.visible(plot) && effects.report_yield)
+        effects.report_yield(plot, yield, amount);
+    auto& data = rules.features;
+    auto& values = valid ? data.changes.try_emplace(plot, data.fallback).first->second : data.fallback;
+    if (values.size() < rules.defs.yields.size()) values.resize(rules.defs.yields.size());
+    values[yield] = add(values[yield], amount);
+}
+
+// Linux XP2 RVA 0x2de8410
+void Manager::SpreadRiverYields(Id river, Id type, bool prevented, Id& fertility, Random& gameplay) {
+    if (!rivers) throw std::logic_error("missing river manager");
+    const auto* row = find_event(*this, type);
+    const auto* site = rivers->GetRiver(river);
+    if (!row || !site) return;
+    for (const auto& rule : row->yields) {
+        if (rule.yield == -1 || rule.feature == -1) continue;
+        Id chance = rule.percentage;
+        if (prevented) {
+            auto retained = static_cast<Id>(100u - static_cast<Hash>(row->mitigated_yield_reduction));
+            chance = multiply(chance, retained) / 100;
+        }
+        for (Id plot : site->floodplains) {
+            if (chance <= gameplay.Get(100)) continue;
+            if (map_rules(*this).plots.at(plot).feature != rule.feature) continue;
+            AddPlotYield(plot, rule.yield, 1);
+            fertility = add(fertility, 1);
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2dd5260
+void Manager::SpreadVolcanoYields(const world::Volcanoes& sites, Id type, Id event, Id& fertility,
+                                  Random& gameplay) {
+    const auto origin = sites.GetVolcanoLocation(type, map_rules(*this).map);
+    if (const auto* row = find_event(*this, event))
+        spread_adjacent(*this, origin, *row, fertility, gameplay);
+}
+
+// Linux XP2 RVA 0x2dd7620
+void Manager::SpreadNaturalWondersYields(const world::Volcanoes& sites, Id wonder, Id event,
+                                         Id& fertility, Random& gameplay) {
+    for (Id plot : sites.GetNaturalWonderVolcanoLocation(wonder)) {
+        const auto origin = map_rules(*this).map.GetPlotXY(plot);
+        if (const auto* row = find_event(*this, event))
+            spread_adjacent(*this, origin, *row, fertility, gameplay);
+    }
+}
+
+// Linux XP2 RVA 0x2de8010
+bool Manager::FloodRiver(Id river, Id type, Id turn, Id& protector, Damage& out, Random& gameplay) {
+    const auto* row = find_event(*this, type);
+    if (!rivers) throw std::logic_error("missing river manager");
+    const auto* site = rivers->GetRiver(river);
+    const auto location = rivers->GetFloodplainLocation(river);
+    if (!row || !site) return false;
+
+    const auto district = prevention_districts.find(river);
+    const auto wonder = prevention_wonders.find(river);
+    const bool prevented = district != prevention_districts.end() || wonder != prevention_wonders.end();
+    if (prevented) protector = district != prevention_districts.end() ? district->second : wonder->second;
+    rivers->MarkFlooded(river, row->severity, turn, prevented);
+    if (effects.report_event) {
+        const auto plot = location.IsValid() ? rivers->rules.map.GetPlotIndex(location) : -1;
+        effects.report_event(type, plot, row->severity, prevented);
+    }
+    if (prevented) return true;
+
+    DamageByPlayer damage;
+    bool notified = false;
+    for (const auto& rule : row->damage) {
+        for (Id plot : site->floodplains) {
+            if (effects.avoids && effects.avoids(plot, type)) {
+                if (!notified && effects.notify_avoided) effects.notify_avoided(plot, type);
+                notified = true;
+                continue;
+            }
+            roll_damage(*this, rule.index, rule.percentage, plot, damage, gameplay);
+        }
+    }
+    finish_damage(*this, type, damage, out);
+    return false;
+}
+
+// Linux XP2 RVA 0x2de7e60
+void Manager::TriggerRiverEvent(const PossibleEvent& event, HistoricalEvent& record, Random& gameplay) {
+    Id protector = -1;
+    Damage damage;
+    const bool prevented = FloodRiver(event.river, event.type, record.start_turn, protector, damage, gameplay);
+    Id fertility = 0;
+    if (!climate.halt_flood_fertility)
+        SpreadRiverYields(event.river, event.type, prevented, fertility, gameplay);
+    if (effects.notify) effects.notify(event, protector != -1, damage, fertility);
+    const auto* site = rivers->GetRiver(event.river);
+    if (!site) throw std::invalid_argument("missing river");
+    record_site(*this, event, record, site->floodplains.at(0), damage, fertility);
+    if (protector != -1 && effects.prevention_signal)
+        effects.prevention_signal(protector, event.river, event.type);
+}
+
+// Linux XP2 RVA 0x2dd5ce0
+void Manager::RemoveBonusResource(Id plot) {
+    auto& rules = map_rules(*this);
+    auto& tile = rules.plots.at(plot);
+    if (tile.resource == -1 || rules.defs.resources.at(tile.resource).class_hash != 0xa3fcd07b) return;
+    tile.resource = -1;
+    if (climate.effects.resource_changed) climate.effects.resource_changed(plot, -1, 0);
+}
+
+// Linux XP2 RVA 0x2dd4d20
+void Manager::EruptVolcano(world::Volcanoes& sites, Id type, Id event, Id turn,
+                           Damage& out, Random& gameplay) {
+    const auto* row = find_event(*this, event);
+    if (!row) return;
+    const auto& rules = map_rules(*this);
+    if (!features) throw std::logic_error("missing feature manager");
+    const auto origin = sites.GetVolcanoLocation(type, rules.map);
+    const auto plot = rules.map.GetPlotIndex(origin);
+    sites.MarkErupted(type, row->severity, turn, *features);
+    DamageByPlayer damage;
+    erupt_adjacent(*this, *row, origin, damage, gameplay);
+    if (extra_range) {
+        // The outer ring visits every rule for a plot before advancing to the next plot.
+        for (Id dq = -2; dq <= 2; ++dq) {
+            for (Id dr = -2; dr <= 2; ++dr) {
+                const auto* adjacent = rules.map.GetPlotFromDeltaWithRangeCheck(origin, dq, dr, 2);
+                if (!adjacent || rules.plots.at(adjacent->index).impassable ||
+                    rules.map.GetPlotDistance(plot, adjacent->index) != 2) continue;
+                for (const auto& rule : row->damage) {
+                    const Id chance = multiply(rule.percentage, rule.extra_range_percentage) / 100;
+                    roll_damage(*this, rule.index, chance, adjacent->index, damage, gameplay);
+                }
+            }
+        }
+    }
+    if (effects.report_event) effects.report_event(event, plot, row->severity, false);
+    finish_damage(*this, event, damage, out);
+}
+
+// Linux XP2 RVA 0x2dd71a0
+void Manager::EruptVolcanoNaturalWonders(world::Volcanoes& sites, Id wonder, Id event, Id turn,
+                                         Damage& out, Random& gameplay) {
+    const auto& plots = sites.GetNaturalWonderVolcanoLocation(wonder);
+    const auto* row = find_event(*this, event);
+    DamageByPlayer damage;
+    if (row) {
+        if (!features) throw std::logic_error("missing feature manager");
+        sites.MarkEruptedNaturalWonder(wonder, row->severity, turn, *features);
+        for (Id plot : plots) {
+            const auto origin = map_rules(*this).map.GetPlotXY(plot);
+            if (origin.IsValid()) erupt_adjacent(*this, *row, origin, damage, gameplay);
+        }
+        if (!plots.empty() && map_rules(*this).map.GetPlotXY(plots.front()).IsValid() && effects.report_event)
+            effects.report_event(event, plots.front(), row->severity, false);
+    }
+    finish_damage(*this, event, damage, out);
+}
+
+// Linux XP2 RVA 0x2dd4bd0
+void Manager::TriggerVolcanoEvent(world::Volcanoes& sites, const PossibleEvent& event,
+                                 HistoricalEvent& record, Random& gameplay) {
+    Damage damage;
+    EruptVolcano(sites, event.volcano, event.type, record.start_turn, damage, gameplay);
+    Id fertility = 0;
+    SpreadVolcanoYields(sites, event.volcano, event.type, fertility, gameplay);
+    if (effects.notify) effects.notify(event, false, damage, fertility);
+    const auto& map = map_rules(*this).map;
+    const auto plot = map.GetPlotIndex(sites.GetVolcanoLocation(event.volcano, map));
+    record_site(*this, event, record, plot, damage, fertility);
+}
+
+// Linux XP2 RVA 0x2dd70a0
+void Manager::TriggerNaturalWonderEvent(world::Volcanoes& sites, const PossibleEvent& event,
+                                        HistoricalEvent& record, Random& gameplay) {
+    Damage damage;
+    EruptVolcanoNaturalWonders(sites, event.feature, event.type, record.start_turn, damage, gameplay);
+    Id fertility = 0;
+    SpreadNaturalWondersYields(sites, event.feature, event.type, fertility, gameplay);
+    if (effects.notify) effects.notify(event, false, damage, fertility);
+    const auto plot = sites.GetNaturalWonderVolcanoLocation(event.feature).at(0);
+    record_site(*this, event, record, plot, damage, fertility);
+}
+
+// Linux XP2 RVA 0x2a0fa00
+void Manager::ApplyEvent(world::RandomEvents& world, const PossibleEvent& selected,
+                         Id turn, Random& gameplay) {
+    auto event = selected;
+    event.type = index(event_index, event.type);
+    event.river = index(river_index, event.river);
+    event.volcano = index(volcano_index, event.volcano);
+    event.feature = index(feature_index, event.feature);
+    const auto* row = find_event(*this, event.type);
+    if (!row || !IsEventAllowed(*row)) return;
+
+    HistoricalEvent record;
+    record.type = event.type;
+    record.river = event.river;
+    record.volcano = event.volcano;
+    record.feature = event.feature;
+    record.start_turn = record.end_turn = turn;
+    record.spread = event.severity == -2;
+    if (record.spread || event.severity == -1) event.severity = row->severity;
+
+    switch (row->effect_operator) {
+    case volcano:
+        TriggerVolcanoEvent(world.volcanoes, event, record, gameplay);
+        break;
+    case feature:
+        if (row->natural_wonder) TriggerNaturalWonderEvent(world.volcanoes, event, record, gameplay);
+        break;
+    case floodplain:
+        TriggerRiverEvent(event, record, gameplay);
+        break;
+    case climate::sea_level:
+        if (!climate.TriggerEvent(event)) throw std::logic_error("missing sea level definition");
+        break;
+    case storm: case drought: case fire:
+    case meteor_shower: case solar_flare: case comet_strike: case one_off:
+        if (!trigger_climate) throw std::logic_error("missing climate trigger handler");
+        trigger_climate(event, record, gameplay);
+        record.end_turn = add(record.start_turn, row->effect_operator == drought
+            ? AdjustWholeForGameSpeed(economic, row->duration) : row->duration);
+        break;
+    case nuclear_accident:
+        if (!trigger_accident) throw std::logic_error("missing accident trigger handler");
+        trigger_accident(event, record, gameplay);
+        break;
+    default:
+        break;
+    }
+    history.push_back(std::move(record));
+}
+
+// Linux XP2 RVA 0x2a121a0
+std::vector<HistoricalEvent*> Manager::GetEventsForTurn(Id turn) {
+    std::vector<HistoricalEvent*> result;
+    for (auto& event : history) {
+        if (event.start_turn == turn) result.push_back(&event);
+    }
+    return result;
+}
+
+// Linux XP2 RVA 0x2a12120
+HistoricalEvent* Manager::GetCurrentTurnEventAtPlot(Id turn, Id plot) {
+    for (auto* event : GetEventsForTurn(turn)) {
+        if (event->start_plot == plot) return event;
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2a12240
+HistoricalEvent* Manager::GetCurrentTurnEvent(Id turn) {
+    for (auto* event : GetEventsForTurn(turn)) {
+        const auto* row = find_event(*this, event->type);
+        if (row && !row->unit_triggered && !event->spread) return event;
+    }
+    return nullptr;
+}
+
+} // namespace c6::random_events
