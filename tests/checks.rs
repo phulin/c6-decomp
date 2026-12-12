@@ -27,6 +27,7 @@ macro_rules! cpp_checks {
 }
 
 cpp_checks!(calendar, random, geometry, map_turn, visibility, contact, growth, combat, game);
+cpp_checks!(sight_sharing);
 cpp_checks!(religion);
 cpp_checks!(religious_units);
 cpp_checks!(found_religion);

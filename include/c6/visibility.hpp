@@ -2,6 +2,7 @@
 
 #include "c6/blocking.hpp"
 #include "c6/initialization.hpp"
+#include "c6/requirements.hpp"
 
 #include <array>
 #include <cstdint>
@@ -9,6 +10,8 @@
 #include <memory>
 #include <optional>
 #include <vector>
+
+namespace c6::diplomacy { struct PlayerDiplomacy; }
 
 namespace c6::visibility {
 
@@ -56,6 +59,8 @@ struct Instance {
     const Layer* FindLayer(Group group, Index id) const;
     const Layer* GetLayerIndex(Group group, Index index) const;
     Index GetLayerIDIndex(Index id) const;
+    Index GetLayerCount() const;
+    Index GetLayerIndexID(Index index) const;
     Layer* EditLayerIndex(Group group, Index index);
     Count* EditLayerIndexEntry(Group group, Index plot, Index index);
     Count* EditLayerEntry(Group group, Index plot, Index id);
@@ -123,6 +128,7 @@ struct Effects {
     std::function<void(const Map::Plot*, Id)> update_revealed_at;
     std::function<void(Id, Id, State, Index, bool, Id, Id, NotificationTarget)> propagate;
     std::function<void(Id, Id, Id, bool, State, NotificationTarget)> view_plot_contents;
+    std::function<void(Index event, bool begin)> report_block;
 };
 
 struct Manager {
@@ -142,6 +148,15 @@ struct Manager {
     Instance& EditVisibility(Id player);
     Index GetHiddenVisibilityLayerID(Id type) const;
     const std::vector<PlayerCount>& GetOutgoingVisibility(Id player) const;
+    const std::vector<PlayerCount>& GetOutgoingVisibilityBlockers(Id player) const;
+    // All four native mutators return false even when they change sight.
+    bool AddOutgoingVisibility(Id source, Id recipient);
+    bool RemoveOutgoingVisibility(Id source, Id recipient);
+    bool AddOutgoingVisibilityBlocker(Id source, Id recipient);
+    bool RemoveOutgoingVisibilityBlocker(Id source, Id recipient);
+    void RecalculateOutgoingVisibility();
+    Index GetLayerCount() const;
+    Index GetLayerIndexID(Index index) const;
     Id GetRevealedImprovementType(Id player, Id plot) const;
     bool SetRevealedImprovementType(Id player, Id plot, Id value);
     Id GetRevealedResourceType(Id player, Id plot) const;
@@ -158,6 +173,11 @@ struct Manager {
     void ChangeRadiusVisibilityCount(Id player, Id plot, Id radius, Id delta);
     void ChangeRadiusPlot(Id player, Id delta, const Map::Plot* plot);
     void RevealAllPlots(Id player);
+    bool IsVisibleToAnyHuman(Id plot) const;
+    bool IsVisibleToAnyHuman(Id x, Id y) const;
+    bool IsVisibleToAnyHuman(PlotCoord coord) const;
+    bool IsVisibleToPlayerOfCivLevel(Id plot, Index level) const;
+    bool IsVisibleToNonOwner(const TurnUnit* unit) const;
     bool IsVisibleToAnyPlayer(Id plot) const;
     bool IsVisibleToAnyPlayer(Id x, Id y) const;
 
@@ -171,6 +191,27 @@ private:
     std::vector<std::unique_ptr<Instance>> players_;
     Instance none_, all_;
     Index slot(Id player) const;
+    enum class Change { grant, blocker };
+    void install_sight(Instance& from, Instance& to, Change change);
+    void withdraw_sight(Instance& from, Instance& to, Change change);
+    void propagate_shared(Id player, Id plot, State state, Index mask, bool first);
+};
+
+struct AllianceGrantSharedVis {
+    Manager& manager;
+    requirements::Object owner{};
+
+    bool Initialize(const requirements::Object& modifier_owner);
+    bool Apply(Id first, Id second, bool allies_share_vis_flag);
+    bool Remove(Id first, Id second, bool allies_share_vis_flag);
+};
+
+struct AdjustPlayerAllAlliancesProvideSharedVis {
+    bool share = false;
+
+    bool Initialize(std::optional<bool> share_vis);
+    bool Apply(diplomacy::PlayerDiplomacy& player);
+    bool Remove(diplomacy::PlayerDiplomacy& player);
 };
 
 struct Builder {
