@@ -1,0 +1,76 @@
+# Player luxury assignment
+
+`PlayerResources` borrows the resource definitions in collection order. It owns
+the player's stock and the ordered list of city ID and resource index pairs.
+Populate `Stock()` by index and pass the owner's cities to `AllocateLuxuries` in
+player iterator order. To resolve [growth](growth.md) afterward, supply
+`player.GetLuxuries(city.id)` as `sources.amenities.assigned_luxuries`.
+The allocation pass leaves the borrowed cities and the player's stock unchanged.
+
+## Linux evidence
+
+The RVAs refer to Linux XP2 Steam build 15296837, GameCore SHA-256
+`a0b6611f45ed28fa7bf6e18d608cafddbdd5b1c20cfd880cb50937af731c1faa`.
+The starting references were `c6-re/docs/linux-plantation-luxury.md` and
+`c6-re/evidence/linux/plantation-source/annotations.json`. Direct inspection
+of the binary supplied the ordering, arithmetic and query details below.
+
+| Routine | RVA | Behavior |
+|---|---|---|
+| GetReservedResourceAmount | `0x2b6cff0` | Return the signed count or zero outside the vector. |
+| GetResourceAmount | `0x2b6cf70` | Invalid type or channel returns zero. Optionally subtract positive reservations from owned stock only. |
+| HasResource | `0x2b6cf50` | Test for a positive amount after reservations. |
+| GetAvailableResourceAmount | `0x2b6d030` | Add owned and imported amounts. Channel 2 is exported stock, as seen at `0x2b6d2ff`. |
+| IsBannedResource, IsNoCapResource | `0x2b71100`, `0x2b6ffc0` | Test the respective counter for a positive value. Invalid index gives false. |
+| CanAccessResourceForAmenities | `0x2bcc800` | Require positive owned **or** imported stock and no ban. The sum can be nonpositive. |
+| GetNumOwnedLuxuries | `0x2b703c0` | Count owned luxury types, including banned ones. |
+| GetHappinessInEra | `0x2be30c0` | Nonpositive base gives zero. Missing current or peak era preserves positive base. Otherwise subtract twice the absolute chronology difference, with a minimum result of two. |
+| AllocateLuxuries | `0x2b6ea90` | Replace the assignment list, one pair per point. |
+| GetLuxuries | `0x2b70350` | Count all pairs matching the complete city ID, including repeated types. |
+
+The city score starts with total amenities after clearing the old assignments.
+Subtract **all** luxury amenities, including adjacency and local bonuses, then
+subtract population demand. Each point assigned increases this score by one.
+The initial and subsequent comparisons at `0x2b723a0` and `0x2b73800` both
+prefer lower signed scores. Neither uses city ID as a tiebreaker.
+
+For each accessible type, take its era happiness once. With a positive no-cap
+counter, multiply it by the available amount instead. Add the class-specific
+owned luxury or bonus adjustment once for positive owned stock. Keep positive
+signed 32-bit results. Sort by descending points at `0x2b72f00`. Traverse the
+cities from the start for each type. Only a no-cap type with more than one
+available copy can wrap to the first city, even multiple times. Sort the
+cities again after the whole type has been assigned. All arithmetic here uses
+the low 32 bits before signed comparisons.
+
+The three sort entry points at `0x2b71e70`, `0x2b729d0` and `0x2b732d0` use
+stable insertion through 32 rows. For larger ranges the partition can move
+equal rows. The implementation follows the outward scan at `0x2b71f80`, the
+median sampling change at 42 rows at `0x2b72310`, and the heap fallback at
+`0x2b72480` and `0x2b72680`.
+
+## Checks and limits
+
+- The archived `c6-re/artifacts/linux-plantation-luxury/native-1/action/`
+  records `plantation-{before-build,after-build,after-round}.json` show both
+  cities going from one assignment to two and staying there. Amenities go
+  from three to four and one to two. In `after-player-0-0.bin` at byte 57132,
+  four pairs give Tobacco then Olives, each for city 131073 then 65536.
+  Resource hashes match the adjacent rules database's Types table. The stock
+  rows at bytes 56272 and 56672 each have one owned copy. The test assumes
+  population one in both cities and Palace entertainment in the capital.
+- In `c6-re/artifacts/linux-small-city-luxury/frozen-d0cf3157/source/artifacts/native-small-city-luxury-1/action/`,
+  `setup-turn0/luxury-setup.json` records one owned Cotton at index 13.
+  The sole assignment to city 65536 is visible at bytes 38066 and 38010 in
+  `before-player-0-0.bin` and `after-player-0-0.bin` respectively.
+- The era constants come from `GlobalParameters` in the Plantation fixture's
+  `rules/gameplay.sqlite`. Stock positive-happiness types have no peak era.
+  Era loss, scarce supply, modifiers, reservations, bans, overflow and tie
+  cases have instruction-derived tests. Large ranges and the heap fallback
+  have no native comparison. No original engine was run.
+- Callers supply current stocks, modifier counters, resolved chronology indices
+  and city growth sources. Allocation does not run resource change callbacks
+  or send the final reporting event `0x3f5e7f8d`. No random draw appears in
+  the allocation body. Population outside 1–1000 is a simulator error. To
+  preserve previous assignments on that error, the pass computes city scores
+  using cleared copies of the sources before replacing the list.
