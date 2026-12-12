@@ -37,6 +37,7 @@ cpp_checks!(fortify);
 cpp_checks!(unit_activation);
 cpp_checks!(rest_repair);
 cpp_checks!(npc);
+cpp_checks!(clan_entry);
 cpp_checks!(ai_cities);
 cpp_checks!(espionage);
 cpp_checks!(requirements);

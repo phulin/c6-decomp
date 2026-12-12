@@ -20,6 +20,7 @@ namespace diplomacy { struct DiplomaticRelations; }
 namespace initialization { struct StartingGrants; }
 struct TurnUnit;
 struct BarbarianManager;
+struct ClanReports;
 struct FreeCitiesManager;
 namespace initialization { struct Slot; }
 
@@ -83,6 +84,11 @@ struct NpcUnitDefinition {
     std::vector<std::int32_t> replaces{};
 };
 
+struct TreeTarget {
+    std::int32_t component_owner = -1;
+    std::optional<std::int32_t> city_owner{};
+};
+
 // The host owns units and maintains live occupancy and roster order through
 // creation, placement and destruction. Both NPCs read the ordinary yield map.
 struct NpcPlayer {
@@ -98,6 +104,8 @@ struct NpcPlayer {
     std::function<void(NpcUnit&, PlotCoord, std::uint32_t, std::uint32_t)> place{};
     std::function<void(NpcUnit&)> unit_created{};
     std::function<void(std::uint32_t, std::uint32_t)> destroy_tree{};
+    std::function<std::optional<TreeTarget>(std::uint32_t)> tree_target{};
+    std::function<void(std::uint32_t)> remove_tree{};
 };
 
 struct NpcKnowledge {
@@ -146,6 +154,9 @@ struct TribeType {
     std::string defender{}, scout{}, melee{}, ranged{}, siege{}, support{};
     std::vector<std::pair<std::string, std::int32_t>> bonus{};
     std::uint32_t raid_operation = 0, attack_operation = 0;
+    std::int32_t bribe_cost = 0, incite_cost = 0, raid_interval = 0, raid_points = 0;
+    std::int32_t hire_interval = 0, bribe_interval = 0, incite_interval = 0;
+    std::int32_t hire_points = 0, bribe_points = 0, incite_points = 0, ransom_points = 0;
 };
 
 struct TribeName {
@@ -197,6 +208,7 @@ struct BarbarianTribe {
     std::vector<ClanPlayerStats> stats{};
     InciteTargets incite_targets{};
     std::int32_t steal_cooldown = -1, conversion = 0, local_food = 0;
+    std::optional<std::int32_t> last_raid{}, last_bribe{}; // 0x2e7b14d7, 0x0e6087ac
 
     void Initialize(BarbarianManager&, std::int32_t id, std::int32_t tribe_name, PlotCoord location);
     void SetWarriorSpawnRate(const BarbarianManager&, std::int32_t turns);
@@ -215,6 +227,17 @@ struct BarbarianTribe {
     bool CreateRangedUnit(BarbarianManager&, PlotCoord, std::int32_t radius);
     bool CreateSiegeUnit(BarbarianManager&, PlotCoord, std::int32_t radius);
     bool CreateSupportUnit(BarbarianManager&, PlotCoord, std::int32_t radius);
+    [[nodiscard]] std::int32_t GetTribeType(const BarbarianManager&) const;
+    [[nodiscard]] std::int32_t GetTribeIndex() const;
+    [[nodiscard]] const ClanPlayerStats& GetStats(std::int32_t player) const;
+    ClanPlayerStats& EditStats(std::int32_t player);
+    void SetConversionPoints(BarbarianManager&, std::int32_t value);
+    void ChangeConversionPoints(BarbarianManager&, std::int32_t delta);
+    [[nodiscard]] std::int32_t GetRaidingTarget(const NpcPlayer&) const;
+    [[nodiscard]] std::int32_t GetAttackTarget(const NpcPlayer&) const;
+    void SetPlayerBribeTurnsRemaining(NpcPlayer&, std::int32_t player, std::int32_t turns);
+    void ChangePlayerBribeTurnsRemaining(NpcPlayer&, std::int32_t player, std::int32_t delta);
+    [[nodiscard]] std::int32_t GetPlayerBribeTurnsRemaining(std::int32_t player) const;
     [[nodiscard]] PlotCoord GetCampLocation() const;
     [[nodiscard]] InciteTargets GetInciteTargets() const;
     void AddInciteTarget(std::int32_t player);
@@ -239,6 +262,8 @@ struct Clans {
     std::function<void(BarbarianTribe&, std::int32_t)> expired{}, stolen{};
     std::function<void(bool)> activate{};
     std::function<void()> game_started{};
+    std::function<void(BarbarianTribe&, std::int32_t)> conversion_changed{}, raided{}, bribed{};
+    ClanReports* reports = nullptr;
 };
 
 struct BarbarianManager {

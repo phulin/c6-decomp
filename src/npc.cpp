@@ -1,4 +1,5 @@
 #include "c6/npc.hpp"
+#include "c6/clan_entry.hpp"
 #include "c6/turn.hpp"
 #include "c6/starting_grants.hpp"
 
@@ -648,7 +649,10 @@ void BarbarianTribe::OnTurnActivate(BarbarianManager& m, Random& gameplay) {
             conversion = add(conversion, std::max(1, delta));
         }
         for (Int i = 0; i < static_cast<Int>(bribes.size()); ++i) {
-            if (bribes[i] > 0 && --bribes[i] == 0 && clans->expired) clans->expired(*this, i);
+            if (bribes[i] > 0 && --bribes[i] == 0) {
+                if (clans->reports) clans->reports->OnTribeBribeExpired(this, i);
+                if (clans->expired) clans->expired(*this, i);
+            }
         }
         if (steal_cooldown <= 0 || --steal_cooldown == 0) {
             if (Int tech = clans->best_tech(*this); tech != -1) {
