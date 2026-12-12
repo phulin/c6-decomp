@@ -1,0 +1,207 @@
+#include "c6/influence.hpp"
+
+#include <iostream>
+#include <limits>
+#include <stdexcept>
+#include <vector>
+
+namespace {
+
+using namespace c6::influence;
+
+constexpr Government governments[] = {{1, 100, 1}, {3, 100, 1}, {5, 150, 2}};
+constexpr Player owner{0, true, CivilizationLevel{true, false}};
+
+Context Inputs() {
+    return {.owner = owner, .cities = 1, .governments = governments};
+}
+
+void Check(bool value, const char* message) {
+    if (!value) throw std::runtime_error(message);
+}
+
+void ArchivedRoundsAndGovernment() {
+    const auto c = Inputs();
+    PlayerInfluence p;
+    p.OnGovernmentEnacted(c, 0, 0);
+    for (int round = 0; round <= 24; ++round) {
+        if (round) p.AccrueTurn(c);
+        Check(p.points_earned_q8 == round * 256 && p.base_points_per_turn_q8 == 256 &&
+              !p.not_earning_points && p.points_threshold == 100 &&
+              p.tokens_per_threshold == 1 && p.tokens_to_give == 0, "route round Chiefdom");
+    }
+
+    p.SetPointsEarned(c, 768);
+    p.OnGovernmentRetracted(c, 0, 0);
+    Check(p.base_points_per_turn_q8 == 0 && !p.points_threshold && !p.tokens_per_threshold &&
+          p.points_earned_q8 == 768, "retract preserves progress");
+    p.OnGovernmentEnacted(c, 0, 1);
+    Check(p.points_earned_q8 == 768 && p.base_points_per_turn_q8 == 768 &&
+          !p.not_earning_points && p.points_threshold == 100 && p.tokens_per_threshold == 1 &&
+          p.tokens_to_give == 0, "Autocracy keeps points");
+}
+
+void Eligibility() {
+    auto c = Inputs();
+    PlayerInfluence p;
+    p.OnGovernmentEnacted(c, 0, 0);
+    p.SetPointsEarned(c, 100 * 256);
+    Check(CanGiveInfluence(owner) && !CanReceiveInfluence(owner), "major level");
+    const Player invalid[] = {{none, true, owner.level}, {0, false, owner.level}, {0, true},
+                              {0, true, CivilizationLevel{false, true}}};
+    int signals = 0;
+    Observer observe = [&](const auto&, Signal) { ++signals; };
+    for (auto player : invalid) {
+        c.owner = player;
+        Check(!CanGiveInfluence(player), "owner gate");
+        p.SetPointsEarned(c, 0, observe);
+        p.CheckForTokensEarned(c, observe);
+        p.AccrueTurn(c, observe);
+        Check(!signals && p.points_earned_q8 == 25600 && !p.tokens_to_give, "ineligible no-op");
+    }
+
+    Recipient target{{10, true, CivilizationLevel{false, true}}};
+    Check(CanReceiveInfluence(target.player) && CanReceiveInfluenceFrom(target, 63) &&
+          !CanReceiveInfluenceFrom(target, 64) && !CanReceiveInfluenceFrom(target, none), "sender bounds");
+    Check(!CanGiveTokensToPlayer(owner, target), "unmet");
+    target.met_by_sender = true;
+    Check(CanGiveTokensToPlayer(owner, target), "eligible without checking token balance");
+    Recipient targets[] = {target, target};
+    targets[0].blocked_from.set(0);
+    Check(!CanGiveTokensToPlayer(owner, targets[0]) && CanGiveTokensToAnyPlayer(owner, targets),
+          "skip blocked target");
+    targets[1].player.alive = false;
+    Check(!CanGiveTokensToAnyPlayer(owner, targets) && !CanGiveTokensToAnyPlayer(owner, {}),
+          "no living unblocked recipient");
+    Check(!CanGiveTokensToAnyPlayer(target.player, targets), "ineligible sender");
+}
+
+void Rates() {
+    auto c = Inputs();
+    PlayerInfluence p;
+    p.SetBasePointsPerTurn(257);
+    constexpr Id suzerains[] = {3, none, 0, 3, 2};
+    c.alive_suzerains = suzerains;
+    c.points_per_ally_tributary = 2;
+    Check(!GetEnvoyPointsBonusFromAlliances(c), "absent alliance");
+    c.ally = 3;
+    Check(CountTributaries(3, suzerains) == 2 && GetEnvoyPointsBonusFromAlliances(c) == 1024,
+          "ally's tributaries");
+    c.government_bonus_percent = 10;
+    Check(p.GetPointsPerTurn(c) == 1281 + 125, "10 percent quantizes to 25/256 on combined rate");
+    c.government_bonus_percent = -10;
+    Check(p.GetPointsPerTurn(c) == 1281 - 131, "negative bonus and product floor");
+    c.cities = 0;
+    Check(!p.GetPointsPerTurn(c), "city required");
+    c.cities = 1;
+    p.SetNotEarningPoints(true);
+    Check(!p.GetPointsPerTurn(c), "earning disabled");
+    p.SetNotEarningPoints(false);
+    c.points_per_ally_tributary = 0;
+    Check(!GetEnvoyPointsBonusFromAlliances(c) && p.GetPointsPerTurn(c) == 230, "zero bonus");
+    p.ChangeBasePointsPerTurn(-300);
+    Check(!p.base_points_per_turn_q8, "base floor");
+}
+
+struct Step {
+    Signal signal;
+    int points, tokens;
+    bool considered;
+    bool operator==(const Step&) const = default;
+};
+
+void Awards() {
+    auto c = Inputs();
+    PlayerInfluence p;
+    p.SetPointsThreshold(10);
+    p.SetTokensPerThreshold(2);
+    p.SetBasePointsPerTurn(1);
+    p.SetPointsEarned(c, 2559);
+    p.CheckForTokensEarned(c);
+    Check(!p.tokens_to_give && p.points_earned_q8 == 2559, "one Q8 unit short");
+    std::vector<Step> steps;
+    Observer observe = [&](const PlayerInfluence& state, Signal signal) {
+        steps.push_back({signal, state.points_earned_q8, state.tokens_to_give,
+                         state.giving_tokens_considered});
+    };
+    using enum Signal;
+    p.AccrueTurn(c, observe);
+    Check(steps == std::vector<Step>{
+        {InfluenceChanged, 2560, 0, true}, {InfluenceChanged, 2560, 2, true},
+        {SendTokenNotification, 2560, 2, true}, {SendTokenNotification, 2560, 2, false},
+        {UpdateEndTurnBlocking, 2560, 2, false}, {InfluenceChanged, 0, 2, false},
+        {SendTokenNotification, 0, 2, false}}, "award and blocking order");
+    steps.clear();
+    p.SetGivingTokensConsidered(false, observe);
+    Check(steps.empty(), "unchanged considered flag");
+    p.SetGivingTokensConsidered(true, observe);
+    p.SetTokensToGive(2, observe);
+    p.ChangeTokensToGive(-3, observe);
+    Check(steps == std::vector<Step>{
+        {SendTokenNotification, 0, 2, true}, {UpdateEndTurnBlocking, 0, 2, true},
+        {InfluenceChanged, 0, 2, true}, {SendTokenNotification, 0, 2, true},
+        {InfluenceChanged, 0, 0, true}, {SendTokenNotification, 0, 0, true}}, "equal and lower balance");
+    p.SetNotEarningPoints(true);
+    p.SetPointsEarned(c, 3 * 2560 + 129);
+    p.AccrueTurn(c);
+    Check(p.tokens_to_give == 6 && p.points_earned_q8 == 129, "paused rate, multiple awards");
+    p.ChangeTokensPerThreshold(-3);
+    p.ChangePointsEarned(c, 2560);
+    p.CheckForTokensEarned(c);
+    Check(!p.tokens_per_threshold && p.tokens_to_give == 6 && p.points_earned_q8 == 129,
+          "zero award consumes points");
+    p.ChangePointsThreshold(-11);
+    p.ChangePointsEarned(c, 2560);
+    p.CheckForTokensEarned(c);
+    Check(!p.points_threshold && p.points_earned_q8 == 2689, "zero threshold keeps points");
+    p.ChangePointsEarned(c, -3000);
+    Check(!p.points_earned_q8, "negative points clamp");
+    p.SetPointsEarned(c, std::numeric_limits<int>::max());
+    p.ChangePointsEarned(c, 1);
+    Check(!p.points_earned_q8, "wrap before clamp");
+}
+
+void GovernmentChanges() {
+    auto c = Inputs();
+    c.speed_cost_percent = 67;
+    PlayerInfluence p;
+    p.SetBasePointsPerTurn(128);
+    p.SetPointsEarned(c, 201 * 256);
+    std::vector<int> order;
+    Observer observe = [&](const PlayerInfluence& s, Signal signal) {
+        if (signal == Signal::InfluenceChanged)
+            order.push_back(s.base_points_per_turn_q8 + s.points_threshold + s.tokens_per_threshold);
+        if (signal == Signal::SendTokenNotification) order.push_back(-1);
+    };
+    p.OnGovernmentEnacted(c, none, 1, observe);
+    p.OnGovernmentRetracted(c, 2, 1, observe);
+    p.OnGovernmentEnacted(c, 0, 9, observe);
+    Check(order.empty(), "skip absent or mismatched owner and missing definition");
+    p.OnGovernmentEnacted(c, 0, 2, observe);
+    Check(order == std::vector<int>{1408, 1508, 1510, 1510, -1, -1, 1510, -1} &&
+          p.points_threshold == 100 && p.points_earned_q8 == 256 && p.tokens_to_give == 4,
+          "speed floors before immediate award");
+    p.ChangePointsThreshold(5);
+    p.ChangeTokensPerThreshold(1);
+    p.SetPointsEarned(c, 11 * 256);
+    p.OnGovernmentRetracted(c, 0, 2);
+    Check(p.base_points_per_turn_q8 == 128 && p.points_threshold == 5 && p.tokens_per_threshold == 1 &&
+          p.points_earned_q8 == 256 && p.tokens_to_give == 6, "retraction also checks awards");
+    p.SetPointsEarned(c, 5 * 256);
+    p.OnGovernmentEnacted(c, 0, none);
+    Check(p.tokens_to_give == 7 && !p.points_earned_q8, "no government still checks awards");
+    order.clear();
+    p.OnGovernmentRetracted(c, 0, none, observe);
+    Check(order == std::vector<int>{-1}, "notification even with no award");
+}
+
+}  // namespace
+
+int main() {
+    ArchivedRoundsAndGovernment();
+    Eligibility();
+    Rates();
+    Awards();
+    GovernmentChanges();
+    std::cout << "Influence checks passed\n";
+}

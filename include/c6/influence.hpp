@@ -1,0 +1,94 @@
+#pragma once
+
+#include <bitset>
+#include <cstdint>
+#include <functional>
+#include <optional>
+#include <span>
+
+namespace c6::influence {
+
+using Id = std::int32_t;
+inline constexpr Id none = -1;
+
+struct Government {
+    std::int32_t points_per_turn;
+    std::int32_t points_threshold;
+    std::int32_t tokens_per_threshold;
+};
+
+struct CivilizationLevel {
+    bool can_give;
+    bool can_receive;
+};
+
+struct Player {
+    Id id = none;
+    bool alive = false;
+    std::optional<CivilizationLevel> level{};
+};
+
+struct Recipient {
+    Player player;
+    std::bitset<64> blocked_from{};
+    bool met_by_sender = false;
+};
+
+struct Context {
+    Player owner;
+    std::int32_t cities = 0;
+    std::int32_t government_bonus_percent = 0;
+    Id ally = none;
+    std::int32_t points_per_ally_tributary = 0;
+    // One entry per non-null alive player, including none for those without a suzerain.
+    std::span<const Id> alive_suzerains{};
+    std::span<const Government> governments{};
+    std::int32_t speed_cost_percent = 100;
+};
+
+[[nodiscard]] bool CanGiveInfluence(const Player&);
+[[nodiscard]] bool CanReceiveInfluence(const Player&);
+[[nodiscard]] bool CanReceiveInfluenceFrom(const Recipient&, Id sender);
+[[nodiscard]] bool CanGiveTokensToPlayer(const Player&, const Recipient&);
+[[nodiscard]] bool CanGiveTokensToAnyPlayer(const Player&, std::span<const Recipient>);
+[[nodiscard]] std::int32_t CountTributaries(Id player, std::span<const Id> alive_suzerains);
+[[nodiscard]] std::int32_t GetEnvoyPointsBonusFromAlliances(const Context&);  // Q8
+
+enum class Signal { InfluenceChanged, SendTokenNotification, UpdateEndTurnBlocking };
+struct PlayerInfluence;
+using Observer = std::function<void(const PlayerInfluence&, Signal)>;
+
+struct PlayerInfluence {
+    std::int32_t points_earned_q8 = 0;
+    std::int32_t base_points_per_turn_q8 = 0;
+    bool not_earning_points = false;
+    std::int32_t points_threshold = 0;
+    std::int32_t tokens_per_threshold = 0;
+    std::int32_t tokens_to_give = 0;
+    bool giving_tokens_considered = true;
+
+    [[nodiscard]] std::int32_t GetPointsPerTurn(const Context&) const;  // Q8
+    void SetNotEarningPoints(bool value);
+    void SetBasePointsPerTurn(std::int32_t value_q8, const Observer& = {});
+    void ChangeBasePointsPerTurn(std::int32_t delta_q8, const Observer& = {});
+    void SetPointsEarned(const Context&, std::int32_t value_q8, const Observer& = {});
+    void ChangePointsEarned(const Context&, std::int32_t delta_q8, const Observer& = {});
+    void SetPointsThreshold(std::int32_t value, const Observer& = {});
+    void ChangePointsThreshold(std::int32_t delta, const Observer& = {});
+    void SetTokensPerThreshold(std::int32_t value, const Observer& = {});
+    void ChangeTokensPerThreshold(std::int32_t delta, const Observer& = {});
+    void SetTokensToGive(std::int32_t value, const Observer& = {});
+    void ChangeTokensToGive(std::int32_t delta, const Observer& = {});
+    void SetGivingTokensConsidered(bool value, const Observer& = {});
+    void CheckForTokensEarned(const Context&, const Observer& = {});
+    void OnGovernmentEnacted(const Context&, Id player, Id government, const Observer& = {});
+    void OnGovernmentRetracted(const Context&, Id player, Id government, const Observer& = {});
+
+    // Only the influence accrual segment of DoTurn.
+    void AccrueTurn(const Context&, const Observer& = {});
+
+private:
+    void ApplyGovernment(const Context&, Id player, Id government, int sign, const Observer&);
+};
+
+}  // namespace c6::influence
