@@ -1269,7 +1269,10 @@ void Processor::SyncDiplomacy(TurnEffects& effects) const {
 void Processor::ValidateRoster() const {
     bool alive_major = false;
     for (const auto& player : players) {
-        if ((player.alive && !player.valid) || (player.active && !player.alive)) {
+        // PlayerDefeated sets the completion flag after removing the player
+        // from the living roster. The next update still owes a deactivation.
+        if (((player.alive || player.active) && !player.valid) ||
+            (player.active && !player.alive && !player.IsTurnComplete())) {
             throw std::invalid_argument("invalid turn player state");
         }
         alive_major |= player.alive && player.major;

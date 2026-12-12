@@ -13,7 +13,7 @@ rva	implementation	test	status	limits
 0x21a3bc0	c6::skip_turn::MoveExecution::TestMoveTo(plot)	tests/skip_turn.cpp PreviewRoutes	implemented	Mutable plot overload, null-safe.
 0x2424370	c6::movement::Plot::IsCliffCrossing	tests/movement.cpp CheckShorePlacement	implemented	Signed cliff byte and wrapped bit index.
 0x265b300	c6::TurnUnit::GetActivityType	tests/turn.cpp test_end_unit	implemented	Live movement record.
-0x2661ba0	c6::Processor::GameUpdate	tests/turn.cpp test_completion_delivery	implemented	Pending diplomacy provided by the caller.
+0x2661ba0	c6::Processor::GameUpdate	tests/turn.cpp test_completion_delivery, test_defeated_active_player	implemented	Pending diplomacy provided by the caller.
 0x26ae6c0	c6::movement::Placement::AreOnSameTeam	tests/movement.cpp CheckPlacementRelations	implemented	Resolved player and team inputs.
 0x26af6c0	c6::movement::Player::RestoreUnitMovement	tests/movement.cpp CheckManagerRestore	implemented	Resolved civilization level, movement modifiers and healing ability.
 0x26af7d0	c6::movement::Player::RestoreFormationMovement	tests/movement.cpp CheckManagerRestore	implemented	Stable complete member list during reports.

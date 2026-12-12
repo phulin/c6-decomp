@@ -862,6 +862,28 @@ void test_activation_events() {
           "NPC continuation and counter wrap");
 }
 
+void test_defeated_active_player() {
+    Fixture f;
+    auto& state = f.state;
+    state.GameUpdate(f);
+    state.GameUpdate(f);
+    auto& defeated = state.players[0];
+    check(defeated.active && defeated.turn_updates == 1, "active before defeat");
+    defeated.alive = false;
+    try {
+        state.GameUpdate(f);
+        throw std::runtime_error("active dead player without a completion flag");
+    } catch (const std::invalid_argument&) {}
+    state.SetTurnComplete(0, true, 0xb6fa1284, f);
+    f.trace.clear();
+    state.GameUpdate(f);
+    check(!defeated.active && defeated.automation_processed && defeated.turn_updates == 1 &&
+          state.ActivePlayer() == 1 && state.active_count == 1 &&
+          std::ranges::count(f.trace, "deactivate 0") == 1 &&
+          std::ranges::count(f.trace, "automation 0") == 0 && f.trace.back() == "diplomacy",
+          "defeat hands off without a dead player's update or movement");
+}
+
 void test_completion_delivery() {
     using namespace c6;
     struct Delivery final : Fixture {
@@ -2873,6 +2895,7 @@ int main(int argc, char** argv) {
         test_congress();
         test_player_activation();
         test_activation_events();
+        test_defeated_active_player();
         test_completion_delivery();
         test_player_end_manager();
         test_city_decisions();
