@@ -221,21 +221,39 @@ void PlayerTechs::SetResearchingTech(std::vector<TechId> incoming, InsertMode mo
     }
 }
 
-void PlayerTechs::SetTech(const GameTechs& game, TechId id, bool value) {
+// Linux XP2 RVA 0x2b8b0f0
+void PlayerTechs::SetTech(const GameTechs& game, TechId id, bool value,
+                          const ResearchEffects& effects) {
     CheckStorage(game);
     if (!InRange(game.definitions, id) || !game.HasTech(id)) {
         return;
     }
     const bool was_acquired = acquired[id];
     acquired[id] = value;
-    if (value && was_acquired && game.definitions[id].repeatable) {
+    if (!value) return;
+    if (was_acquired && game.definitions[id].repeatable) {
         repeated = Wrap(Wide{repeated} + 1);
     }
+    using enum ResearchStep;
+    if (effects.dispatch) {
+        for (auto step : {player_acquired, ai_gain_tech, unit_costs, unit_tech_updates,
+                          district_costs, early_research_agreement}) {
+            effects.dispatch(step, id);
+        }
+    }
+    for (const auto& major : effects.alive_majors) {
+        if (major.effects.player != effects.player && major.effects.team == effects.team &&
+            !major.techs.HasBoostBeenTriggered(game, id)) {
+            major.techs.TriggerBoost(game, id, 6, major.effects);
+        }
+    }
+    if (effects.dispatch) effects.dispatch(game_acquired, id);
 }
 
 // Linux XP2 RVA 0x2b8acd0
 bool PlayerTechs::SetResearchProgress(const GameTechs& game, TechId id, Int value_q8,
-                                      const Observer& observe) {
+                                      const ResearchEffects& effects) {
+    const auto& observe = effects.report;
     CheckStorage(game);
     if (!InRange(game.definitions, id) || !game.HasTech(id)) {
         return false;
@@ -246,7 +264,7 @@ bool PlayerTechs::SetResearchProgress(const GameTechs& game, TechId id, Int valu
         return false;
     }
 
-    SetTech(game, id, true);
+    SetTech(game, id, true, effects);
     progress_q8[id] = 0;
     if (observe) {
         observe(Report::completed, id);
@@ -262,12 +280,12 @@ bool PlayerTechs::SetResearchProgress(const GameTechs& game, TechId id, Int valu
 
 // Linux XP2 RVA 0x2b8aa80
 bool PlayerTechs::ChangeResearchProgress(const GameTechs& game, TechId id, Int delta_q8,
-                                         const Observer& observe) {
+                                         const ResearchEffects& effects) {
     CheckStorage(game);
     if (!InRange(game.definitions, id) || !game.HasTech(id)
         || (HasTech(game, id) && !game.definitions[id].repeatable)) {
         overflow_q8 = Wrap(Wide{overflow_q8} + delta_q8);
-        if (observe) observe(Report::science_changed, no_tech);
+        if (effects.report) effects.report(Report::science_changed, no_tech);
         return false;
     }
     const auto next = Wrap(Wide{progress_q8[id]} + delta_q8);
@@ -275,13 +293,13 @@ bool PlayerTechs::ChangeResearchProgress(const GameTechs& game, TechId id, Int d
     if (next > cost) {
         overflow_q8 = Wrap(Wide{next} - cost);
     }
-    return SetResearchProgress(game, id, next, observe);
+    return SetResearchProgress(game, id, next, effects);
 }
 
 // Linux XP2 RVA 0x2b8ac20
 bool PlayerTechs::ChangeCurrentResearchProgress(const GameTechs& game, Int delta_q8,
-                                                const Observer& observe) {
-    return ChangeResearchProgress(game, GetResearchingTech(), delta_q8, observe);
+                                                const ResearchEffects& effects) {
+    return ChangeResearchProgress(game, GetResearchingTech(), delta_q8, effects);
 }
 
 // Linux XP2 RVA 0x2b3d430
@@ -326,12 +344,13 @@ void PlayerTechs::NotifyIfTechChange(const Observer& observe) const {
 }
 
 // Linux XP2 RVA 0x2b8a950
-void PlayerTechs::DoResearch(const GameTechs& game, const ScienceInputs& input, const Observer& observe) {
-    DoResearch(game, GetScienceYield(input), observe);
+void PlayerTechs::DoResearch(const GameTechs& game, const ScienceInputs& input,
+                             const ResearchEffects& effects) {
+    DoResearch(game, GetScienceYield(input), effects);
 }
 
 // Linux XP2 RVA 0x2b8a950 (after the science yield call)
-void PlayerTechs::DoResearch(const GameTechs& game, Int yield_q8, const Observer& observe) {
+void PlayerTechs::DoResearch(const GameTechs& game, Int yield_q8, const ResearchEffects& effects) {
     CheckStorage(game);
     const auto science = Wrap(Wide{yield_q8} + overflow_q8);
     overflow_q8 = 0;
@@ -339,12 +358,14 @@ void PlayerTechs::DoResearch(const GameTechs& game, Int yield_q8, const Observer
     if (current == no_tech) {
         overflow_q8 = science;
     } else {
-        ChangeResearchProgress(game, current, science, observe);
+        ChangeResearchProgress(game, current, science, effects);
     }
-    NotifyIfTechChange(observe);
+    NotifyIfTechChange(effects.report);
 }
 
-void PlayerTechs::TriggerBoost(const GameTechs& game, TechId id) {
+// Linux XP2 RVA 0x2b8c1c0
+void PlayerTechs::TriggerBoost(const GameTechs& game, TechId id, Int source,
+                               const ResearchEffects& effects) {
     CheckStorage(game);
     if (!InRange(game.definitions, id) || !game.HasTech(id)
         || HasBoostBeenTriggered(game, id) || HasTech(game, id)) {
@@ -352,21 +373,28 @@ void PlayerTechs::TriggerBoost(const GameTechs& game, TechId id) {
     }
 
     boost_triggered[id] = true;
+    const auto before = GetResearchProgress(game, id);
     const auto boost = std::ranges::find(game.boosts, id, &Boost::technology);
-    if (boost == game.boosts.end()) {
-        return;
+    if (boost != game.boosts.end()) {
+        if (effects.boost) {
+            effects.boost(BoostReport::triggered, id, before >> 8, source);
+            effects.boost(BoostReport::notification, id, before >> 8, source);
+        }
+        if (effects.game_present && effects.dispatch) {
+            effects.dispatch(ResearchStep::game_boosted, id);
+        }
+        const auto cost = Q8(GetResearchCost(game, id));
+        if (cost > 0) {
+            // XP2 snapshots progress before signaling but resolves the cost afterward.
+            const auto ratio = Divide(Q8(game.GetBoostValue(*boost)), cost);
+            const auto percent = Wrap(Wide{ratio} * 100 + Q8(modified_boost));
+            const auto award = Q8(ScaleByPercentage(cost, percent) >> 8);
+            ChangeResearchProgress(game, id, std::min(Wrap(Wide{cost} - before), award), effects);
+        }
     }
-    const auto cost = Q8(GetResearchCost(game, id));
-    if (cost <= 0) {
-        return;
+    if (effects.dispatch) {
+        effects.dispatch(ResearchStep::early_research_agreement, id);
     }
-
-    // The engine converts the whole award back into a Q8 ratio before modifying it.
-    const auto ratio = Divide(Q8(game.GetBoostValue(*boost)), cost);
-    const auto percent = Wrap(Wide{ratio} * 100 + Q8(modified_boost));
-    const auto award = Q8(ScaleByPercentage(cost, percent) >> 8);
-    const auto remaining = Wrap(Wide{cost} - progress_q8[id]);
-    ChangeResearchProgress(game, id, std::min(remaining, award));
 }
 
 void PlayerTechs::ReverseBoost(const GameTechs& game, TechId id) {

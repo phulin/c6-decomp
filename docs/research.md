@@ -36,7 +36,7 @@ The tests encode selected expected values independently of the local files. No e
 
 The remaining checks use instruction-derived synthetic cases. The model expects resolved technology-only boost references, valid era links and caller-provided graph and era order. It does not construct the tree, resolve hashes, validate a full command, or serialize a game. An invalid boost reversal index, inconsistent player array sizes on progress writes and unsupported speed percentages are local input errors.
 
-The acquisition path still omits team sharing, diplomacy checks, unit and district updates, and automatic subscriber dispatch. The catch-up method is an independently callable listener. Its caller supplies the source and recipient categories and the current alive-major list. The turn manager binds science inputs and the observer via `PlayerUpkeep`. Automatic registration of acquisition listeners remains open. The stored rate and free boost counters are preserved through these operations. The random grant methods take the gameplay stream explicitly.
+The acquisition path delegates signal recipients, diplomacy checks and unit and district updates to the caller. The catch-up method is an independently callable listener. Its caller supplies the source and recipient categories and the current alive-major list. The turn manager binds science inputs and `ResearchEffects` via `PlayerUpkeep`. Automatic registration of acquisition listeners remains open. The stored rate and free boost counters are preserved through these operations. The random grant methods take the gameplay stream explicitly.
 
 ## Science and reports
 
@@ -59,3 +59,24 @@ then read the current selection again before pruning. At the end of
 including when nothing is selected. The notification manager determines
 whether to keep it. No notification is automatically added to a player
 without an observer. The observer tests use synthetic state.
+
+## Acquisition and team boosts
+
+At `0x2b8b0f0`, setting ownership to true dispatches the player signal and
+the AI gain-tech event, recomputes unit costs, updates units, recomputes
+district costs and checks early research agreements. The alive-major pass
+then triggers source 6 boosts on other members of the same team that lack
+a boost. The global acquired signal follows all of those synchronous calls.
+Clearing ownership skips the entire sequence. Bind each participant's
+`ResearchEffects` to its player and keep the roster stable for that pass.
+
+At `0x2b8c1c0`, mark the boost and save Q8 progress before resolving the
+definition. The trigger report and notification include the pre-trigger
+whole progress and source. The game signal precedes the cost calculation.
+Use the saved progress to cap the award even if a callback changed the
+player's progress. The early agreement check also runs when there was no
+matching definition. The default source argument in isolated calculations
+is zero. Village and random grant callers still need their own source and
+observer bindings. These transitions were checked with direct tests and
+Linux instructions, using the acquisition sequence in
+`c6-re/docs/linux-research.md` as a starting point.

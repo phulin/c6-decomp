@@ -91,6 +91,33 @@ enum class Report : std::uint32_t {
 // Bound to this player. Subscribers run immediately and may change the queue.
 using Observer = std::function<void(Report, TechId)>;
 
+struct PlayerTechs;
+struct ResearchEffects;
+
+// The player manager supplies alive majors in its own iteration order.
+struct Major {
+    PlayerTechs& techs;
+    const ResearchEffects& effects;
+};
+
+enum class ResearchStep {
+    player_acquired, ai_gain_tech, unit_costs, unit_tech_updates,
+    district_costs, early_research_agreement, game_acquired, game_boosted
+};
+
+enum class BoostReport : std::uint32_t { triggered = 0xbf48fda8, notification = 0x223fbe46 };
+
+struct ResearchEffects {
+    Observer report{};
+    std::int32_t player = -1;
+    std::int32_t team = -1;
+    std::span<const Major> alive_majors{};
+    std::function<void(ResearchStep, TechId)> dispatch{};
+    // Arguments after the type are technology, pre-trigger whole progress and source.
+    std::function<void(BoostReport, TechId, std::int32_t, std::int32_t)> boost{};
+    bool game_present = true;
+};
+
 struct PlayerTechs {
     explicit PlayerTechs(const GameTechs& game);
 
@@ -133,17 +160,18 @@ struct PlayerTechs {
     void SetResearchingTech(std::vector<TechId> incoming, InsertMode mode);
 
     // Progress methods return true on completion.
-    void SetTech(const GameTechs& game, TechId id, bool value);
+    void SetTech(const GameTechs& game, TechId id, bool value, const ResearchEffects& = {});
     bool SetResearchProgress(const GameTechs& game, TechId id, std::int32_t value_q8,
-                             const Observer& = {});
+                             const ResearchEffects& = {});
     bool ChangeResearchProgress(const GameTechs& game, TechId id, std::int32_t delta_q8,
-                                const Observer& = {});
+                                const ResearchEffects& = {});
     bool ChangeCurrentResearchProgress(const GameTechs& game, std::int32_t delta_q8,
-                                       const Observer& = {});
-    void DoResearch(const GameTechs& game, const ScienceInputs&, const Observer& = {});
+                                       const ResearchEffects& = {});
+    void DoResearch(const GameTechs& game, const ScienceInputs&, const ResearchEffects& = {});
     // For callers with a final science amount including all modifiers.
-    void DoResearch(const GameTechs& game, std::int32_t yield_q8, const Observer& = {});
-    void TriggerBoost(const GameTechs& game, TechId id);
+    void DoResearch(const GameTechs& game, std::int32_t yield_q8, const ResearchEffects& = {});
+    void TriggerBoost(const GameTechs& game, TechId id, std::int32_t source = 0,
+                      const ResearchEffects& = {});
     void ReverseBoost(const GameTechs& game, TechId id);
     void GrantAllBoostsByEra(const GameTechs& game, std::int32_t first, std::int32_t last);
     void GrantRandomBoostsByEra(const GameTechs& game, std::int32_t count,

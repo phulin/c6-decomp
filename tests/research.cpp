@@ -178,22 +178,78 @@ void CheckReports() {
     p.NotifyIfTechChange(observe);
     Check(events == std::vector<Report>{choose_tech}, "notify unconditionally");
     events.clear();
-    p.DoResearch(game, ScienceInputs{.beliefs_q8 = 100}, observe);
+    p.DoResearch(game, ScienceInputs{.beliefs_q8 = 100}, {observe});
     Check(p.overflow_q8 == 100 && events == std::vector<Report>{choose_tech}, "no queue");
     p.queue = {0, 1};
-    p.DoResearch(game, ScienceInputs{.tokens_q8 = 28}, observe);
+    p.DoResearch(game, ScienceInputs{.tokens_q8 = 28}, {observe});
     Check(events == std::vector<Report>{choose_tech, progress_changed, choose_tech}, "progress events");
     events.clear();
-    p.DoResearch(game, 6400, observe);
+    p.DoResearch(game, 6400, {observe});
     Check(events == std::vector<Report>{completed, completed_notification, choose_tech} &&
           p.GetResearchingTech() == 1 && p.overflow_q8 == 128, "completion order");
     events.clear();
-    Check(!p.ChangeResearchProgress(game, 0, 64, observe) && p.overflow_q8 == 192 &&
+    Check(!p.ChangeResearchProgress(game, 0, 64, {observe}) && p.overflow_q8 == 192 &&
           events == std::vector<Report>{science_changed}, "invalid target overflow event");
-    Check(p.SetResearchProgress(game, 1, 12800, [&](Report type, TechId id) {
+    Check(p.SetResearchProgress(game, 1, 12800, {[&](Report type, TechId id) {
         Check(id == 1, "completed target");
         if (type == completed_notification) p.queue = {2, 1};
-    }) && p.queue == std::vector<TechId>{2, 1}, "reread selection after completion subscribers");
+    }}) && p.queue == std::vector<TechId>{2, 1}, "reread selection after completion subscribers");
+}
+
+void CheckTeamResearch() {
+    using enum ResearchStep;
+    const auto game = Example();
+    PlayerTechs owner{game}, ally{game}, rival{game};
+    ResearchEffects source{.player = 0, .team = 3};
+    ResearchEffects partner{.player = 1, .team = 3};
+    ResearchEffects other{.player = 2, .team = 4};
+    const Major majors[]{{owner, source}, {rival, other}, {ally, partner}};
+    source.alive_majors = partner.alive_majors = majors;
+    std::vector<ResearchStep> steps;
+    std::vector<BoostReport> boosts;
+    source.dispatch = [&](ResearchStep step, TechId id) {
+        Check(id == 1 && owner.acquired[id], "signal sees owned tech");
+        if (step == game_acquired) Check(ally.boost_triggered[id], "team before global signal");
+        steps.push_back(step);
+    };
+    partner.boost = [&](BoostReport event, TechId id, int progress, int cause) {
+        Check(id == 1 && progress == 3 && cause == 6 && ally.boost_triggered[id],
+              "team boost payload");
+        boosts.push_back(event);
+    };
+    partner.dispatch = [&](ResearchStep step, TechId) { steps.push_back(step); };
+    ally.progress_q8[1] = 3 * 256 + 17;
+    owner.SetTech(game, 1, true, source);
+    Check(steps == std::vector<ResearchStep>{player_acquired, ai_gain_tech, unit_costs,
+          unit_tech_updates, district_costs, early_research_agreement, game_boosted,
+          early_research_agreement, game_acquired}, "player effects, sharing and game signal");
+    Check(boosts == std::vector<BoostReport>{BoostReport::triggered, BoostReport::notification} &&
+          ally.progress_q8[1] == 22 * 256 + 17 && !rival.boost_triggered[1] &&
+          !owner.boost_triggered[1], "only other teammates get the rounded boost");
+    steps.clear();
+    owner.SetTech(game, 1, true, source);
+    Check(steps.size() == 7 && boosts.size() == 2, "reacquisition dispatch without duplicate boost");
+    steps.clear();
+    owner.SetTech(game, 1, false, source);
+    owner.SetTech(game, 4, true, source);
+    Check(!owner.acquired[1] && !owner.acquired[4] && steps.empty(), "inactive or removed");
+
+    ResearchEffects solo;
+    solo.dispatch = [&](ResearchStep step, TechId) { steps.push_back(step); };
+    rival.TriggerBoost(game, 0, 7, solo);
+    rival.TriggerBoost(game, 0, 7, solo);
+    Check(steps == std::vector<ResearchStep>{early_research_agreement} && rival.boost_triggered[0],
+          "missing definition still checks diplomacy once");
+    steps.clear();
+    solo.game_present = false;
+    rival.progress_q8[1] = 49 * 256;
+    solo.boost = [&](BoostReport event, TechId, int progress, int cause) {
+        Check(progress == 49 && cause == 5, "snapshot before callbacks");
+        if (event == BoostReport::triggered) rival.progress_q8[1] = 0;
+    };
+    rival.TriggerBoost(game, 1, 5, solo);
+    Check(rival.progress_q8[1] == 256 && steps == std::vector<ResearchStep>{early_research_agreement},
+          "award cap uses saved progress and skips the absent game signal");
 }
 
 void CheckProgress() {
@@ -414,6 +470,7 @@ int main() {
         CheckProgress();
         CheckScienceYield();
         CheckReports();
+        CheckTeamResearch();
         CheckBoosts();
         CheckTurnsLeft();
         CheckCapturedPottery();
