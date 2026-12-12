@@ -1,0 +1,136 @@
+#include "c6/game.hpp"
+
+#include <iostream>
+#include <sstream>
+#include <stdexcept>
+#include <string>
+
+namespace {
+
+constexpr char combat[] = "combat 256 256 100 0 0 0 256 1 24 0 0 0";
+
+void check(bool condition, const std::string& message) {
+    if (!condition) {
+        throw std::runtime_error(message);
+    }
+}
+
+std::string run(c6::Game& game, const std::string& line) {
+    std::istringstream input(line);
+    std::ostringstream output;
+    c6::game_command(input, output, game);
+    return output.str();
+}
+
+void reject(c6::Game& game, const std::string& line) {
+    const bool initialized = game.initialized;
+    const auto before = initialized ? run(game, "snapshot") : std::string{};
+    std::istringstream input(line);
+    std::ostringstream output;
+    try {
+        c6::game_command(input, output, game);
+    } catch (const std::invalid_argument&) {
+        check(output.str().empty(), "rejected command wrote output: " + line);
+        check(game.initialized == initialized, "command changed setup state: " + line);
+        if (initialized) {
+            check(run(game, "snapshot") == before, "rejected command mutated game: " + line);
+        }
+        return;
+    }
+    throw std::runtime_error("accepted invalid command: " + line);
+}
+
+bool same_random(const c6::Random& a, const c6::Random& b) {
+    return a.seed == b.seed && a.calls == b.calls && a.resets == b.resets &&
+           a.locks == b.locks && a.sync == b.sync;
+}
+
+void test_resume() {
+    c6::Game game;
+    check(run(game, "setup 11 22 33") == "ok\n", "setup failed");
+    check(run(game, "city 9 1 3839") == "ok\n", "city registration failed");
+    check(run(game, "city 2 2 1024") == "ok\n", "second city registration failed");
+    check(run(game, "growth 9 1") == "2 0\n", "growth did not consume threshold");
+    check(run(game, "draw map 0") == "0\n", "zero-bound draw failed");
+    check(game.map.calls == 1 && game.gameplay.calls == 0 && game.policy.calls == 0,
+          "map draw advanced another stream");
+    (void)run(game, combat);
+    check(game.gameplay.calls == 1 && game.map.calls == 1 && game.policy.calls == 0,
+          "combat did not use the gameplay stream exactly once");
+
+    game.gameplay.Lock();
+    game.map.sync = 255;
+    game.policy.Reset(56);
+    const auto snapshot = run(game, "snapshot");
+    check(snapshot.ends_with(" 2 2 2 1024 9 2 0\n"), "snapshot cities are not sorted by ID");
+    c6::Game copied(game);
+    check(same_random(copied.gameplay, game.gameplay), "copy lost gameplay state");
+    c6::Game restored;
+    check(run(restored, "restore " + snapshot) == "ok\n", "restore failed");
+    check(restored.initialized && same_random(restored.gameplay, game.gameplay) &&
+              same_random(restored.map, game.map) && same_random(restored.policy, game.policy),
+          "restore lost random state");
+    check(restored.cities.size() == 2 && restored.cities.at(2).population == 2 &&
+              restored.cities.at(2).food_q8 == 1024 && restored.cities.at(9).population == 2 &&
+              restored.cities.at(9).food_q8 == 0,
+          "restore lost city state");
+    check(run(restored, "snapshot") == snapshot, "snapshot round trip lost state");
+
+    for (const auto* line : {"draw policy 65535", "growth 2 -1025", "draw map 17",
+                            combat, "draw gameplay 127", "growth 9 7000"}) {
+        check(run(game, line) == run(restored, line), std::string("resume diverged at ") + line);
+    }
+    check(run(game, "snapshot") == run(restored, "snapshot"), "resumed final state diverged");
+    check(run(game, "restore " + snapshot) == "ok\n", "restore into existing game failed");
+    check(run(game, "snapshot") == snapshot, "restore did not replace existing state");
+}
+
+void test_validation() {
+    c6::Game game;
+    reject(game, "draw gameplay 8");
+    reject(game, "city 1 1 0");
+    reject(game, "snapshot");
+    reject(game, "setup 1 2 3 extra");
+    reject(game, "setup 1 2 -3");
+    reject(game, "restore c6-game-v1 0 0 0");
+    (void)run(game, "setup 1 2 3");
+    (void)run(game, "city 5 1 2147483647");
+    for (const auto* line : {"", "turn", "setup 1 2 3", "draw unknown 9", "draw map 65536",
+                            "draw gameplay 1 extra", "draw policy 1.2", "city -1 1 0",
+                            "city 5 1 0", "city 7 0 0", "city 7 1 -1", "city 7 1 0 extra",
+                            "growth 9 20", "growth 5 1", "growth 5 0 extra",
+                            "combat 256", "combat 256 256 100 0 0 0 256 1 24 0 0 7",
+                            "combat 256 256 100 -1 16777216 1587009065 256 1 24 0 0 0",
+                            "snapshot extra", "restore c6-game-v2"}) {
+        reject(game, line);
+    }
+    reject(game, std::string(combat) + " extra");
+    const auto snapshot = run(game, "snapshot");
+    reject(game, "restore " + snapshot.substr(0, snapshot.size() - 1) + " extra");
+    reject(game, "restore c6-game-v1 1 0 0 0 256 2 0 0 0 0 3 0 0 0 0 0");
+    reject(game, "restore c6-game-v1 1 0 0 0 1 2 0 0 0 0 3 0 0 0 0 2 5 1 0 5 1 0");
+}
+
+void test_one_line() {
+    c6::Game game;
+    std::istringstream input("setup 1 2 3\ndraw map 0\n");
+    std::ostringstream output;
+    c6::game_command(input, output, game);
+    check(output.str() == "ok\n" && game.map.calls == 0, "command read the next line");
+    c6::game_command(input, output, game);
+    check(output.str() == "ok\n0\n" && game.map.calls == 1, "next command could not resume");
+}
+
+}  // namespace
+
+int main() {
+    try {
+        test_resume();
+        test_validation();
+        test_one_line();
+    } catch (const std::exception& error) {
+        std::cerr << error.what() << '\n';
+        return 1;
+    }
+    return 0;
+}

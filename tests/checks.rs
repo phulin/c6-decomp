@@ -1,0 +1,48 @@
+//! Run the C++ checks built by CMake through the workspace test runner.
+use std::{path::PathBuf, process::Command};
+
+fn build() -> PathBuf {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    root.join(std::env::var_os("C6_BUILD").unwrap_or_else(|| "target/cpp".into()))
+        .canonicalize()
+        .expect("Configure and build with -DC6_CHECKS=ON first")
+}
+
+fn run(command: &mut Command) {
+    let status = command
+        .status()
+        .unwrap_or_else(|err| panic!("{command:?} failed to start: {err}"));
+    assert!(status.success(), "{command:?} failed with {status}");
+}
+
+macro_rules! cpp_checks {
+    ($($name:ident),*) => {
+        $(
+            #[test]
+            fn $name() {
+                run(&mut Command::new(build().join(concat!("check_", stringify!($name)))));
+            }
+        )*
+    };
+}
+
+cpp_checks!(calendar, random, geometry, growth, combat, game);
+
+#[test]
+#[ignore = "Requires the original Linux host, GameCore and matching local fixture catalogs"]
+fn native() {
+    let dir = build();
+    run(Command::new("python3")
+        .arg("tests/native.py")
+        .arg(dir.join("c6-decomp"))
+        .arg(dir.join("runs"))
+        .arg("--focused"));
+}
+
+#[test]
+#[ignore = "Requires the pinned original damage captures"]
+fn captured_damage() {
+    run(Command::new("python3")
+        .arg("tests/damage.py")
+        .arg(build().join("c6-decomp")));
+}
