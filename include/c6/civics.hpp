@@ -96,6 +96,8 @@ struct CultureInputs {
     std::int32_t tributaries_percent_q8 = 0;
     std::int32_t great_people_percent_q8 = 0;
     std::int32_t alliances_q8 = 0;  // Amount converted into a modifier after the other steps.
+    // Live cities in owner order take precedence over the resolved Q8 array.
+    std::span<const CityYields* const> cities{};
 };
 
 enum class Report : std::uint32_t {

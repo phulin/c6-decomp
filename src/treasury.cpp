@@ -1,4 +1,5 @@
 #include "c6/treasury.hpp"
+#include "c6/city_yield.hpp"
 
 #include <algorithm>
 #include <limits>
@@ -38,7 +39,21 @@ Int FormationCost(Int cost, Int multiplier_q8) {
     return (scaled >> 8) + ((scaled >> 7) & 1);
 }
 
+Int CityIncome(const CityGold& city) {
+    return city.rates ? city.rates->GetYield(city.rates->rules.defs.types.gold) : city.yield_q8;
+}
+
 }  // namespace
+
+// Linux XP2 RVA 0x2b9c870
+Int CityGold::GetSiphonedGold() const noexcept {
+    return siphoned_gold;
+}
+
+// Linux XP2 RVA 0x2b9c880
+void CityGold::ChangeSiphonedGold(Int delta) noexcept {
+    siphoned_gold = Add(siphoned_gold, delta);
+}
 
 Int Treasury::GetGoldBalance() const noexcept {
     return balance_q8_;
@@ -101,14 +116,26 @@ void Treasury::ChangeGoldDiplomaticDeal(GoldDealKey key, bool add, const Treasur
     CalculateGoldYieldExcludingTrade(inputs);
 }
 
+// Linux XP2 RVA 0x2b99e90
 Int Treasury::GetGoldYield(const TreasuryInputs& inputs) const {
-    if (inputs.in_anarchy) {
-        return 0;
-    }
+    return CalculateGoldYield(inputs).Value();
+}
 
-    Int base = 0;
+// Linux XP2 RVA 0x2b9a450
+GameAttribute Treasury::CalculateGoldYield(const TreasuryInputs& inputs) const {
+    GameAttribute result;
+    if (inputs.in_anarchy) return result;
+    auto& base = result.base.total_q8;
     for (const auto& city : inputs.cities) {
-        base = Add(base, city.yield_q8);
+        base = Add(base, CityIncome(city));
+    }
+    if (inputs.park_gold_per_tourism > 0) {
+        Int parks = 0;
+        for (const auto& city : inputs.cities) {
+            const auto amount = Wide{city.park_tourism} * inputs.park_gold_per_tourism;
+            parks = Add(parks, static_cast<Int>(amount));
+        }
+        base = Add(base, WholeToQ8(parks));
     }
     base = Add(base, inputs.beliefs_q8);
     base = Add(base, inputs.tokens_q8);
@@ -130,8 +157,8 @@ Int Treasury::GetGoldYield(const TreasuryInputs& inputs) const {
     }
     base = Add(base, rate_q8_);
 
-    const auto modifier = Add(inputs.tributaries_percent_q8, inputs.great_people_percent_q8);
-    return Add(base, static_cast<Int>(Percentage(base, modifier)));
+    result.modifier.total_q8 = Add(inputs.tributaries_percent_q8, inputs.great_people_percent_q8);
+    return result;
 }
 
 Int Treasury::CalculateGoldYieldExcludingTrade(const TreasuryInputs& inputs) {
@@ -211,13 +238,14 @@ Int Treasury::GetTotalMaintenance(const TreasuryInputs& inputs) const {
     return total;
 }
 
+// Linux XP2 RVA 0x2b99ee0
 Int Treasury::ApplySiphonLosses(std::span<CityGold> cities) {
     Int losses = 0;
     for (auto& city : cities) {
-        if (city.siphoned_gold > 0) {
-            const auto amount = std::min(city.siphoned_gold, city.yield_q8 >> 8);
+        if (const auto pending = city.GetSiphonedGold(); pending > 0) {
+            const auto amount = std::min(pending, CityIncome(city) >> 8);
             losses = Add(losses, WholeToQ8(amount));
-            city.siphoned_gold = Subtract(city.siphoned_gold, amount);
+            city.ChangeSiphonedGold(Subtract(0, amount));
         }
     }
     return losses;

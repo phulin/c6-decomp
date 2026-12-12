@@ -1,4 +1,5 @@
 #include "c6/civics.hpp"
+#include "c6/city_yield.hpp"
 #include "c6/policies.hpp"
 
 #include <algorithm>
@@ -397,7 +398,13 @@ GameAttribute PlayerCulture::CalculateCultureYield(const CultureInputs& input) c
     GameAttribute result;
     if (input.in_anarchy) return result;
     Wide base = 0;
-    for (const Int city : input.cities_q8) base = Wrap(base + city);
+    if (input.cities.empty()) {
+        for (auto value : input.cities_q8) base = Wrap(base + value);
+    } else {
+        for (const auto* city : input.cities) {
+            base = Wrap(base + city->GetYield(city->rules.defs.types.culture));
+        }
+    }
     base += Wide{input.beliefs_q8} + input.tokens_q8 + input.tributaries_q8;
     base += Wide{Q8(input.delegations)} + Q8(input.embassies) + GetCultureRateChange();
     result.base.total_q8 = Wrap(base);

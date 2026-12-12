@@ -232,7 +232,11 @@ is collected before a deal expires. Bind `faith` to run
 [religion](religion.md) at `0x2b5f430` after culture. Its inputs reference
 the world's pantheon and faith state. Unbound steps still call `Run`.
 
-The binding borrows the player's current managers. Refresh yield inputs,
+The binding borrows the player's current managers. Supply live city
+views in `science.cities` and `culture_turn.yield.cities` in owner order.
+These views override the resolved yield arrays. Each treasury and faith
+city record can also bind the same `CityYields` through `rates`.
+Each manager reads the yield at its own call site. Refresh yield inputs,
 contexts and spans when their sources change. An earlier callback can
 update a later input during the same activation. In particular, a building
 completed during city activation can incur maintenance that turn.

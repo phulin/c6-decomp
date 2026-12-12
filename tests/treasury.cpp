@@ -74,6 +74,14 @@ void CheckYield() {
         .tributaries_q8 = 5, .delegations = 1, .embassies = 2, .monopolies = 3,
         .tributaries_percent_q8 = 10 * gold, .great_people_percent_q8 = 15 * gold};
     Check(treasury.GetGoldYield(inputs) == 2743, "apply combined percent once to full base");
+    cities[0].park_tourism = 3;
+    cities[1].park_tourism = 4;
+    inputs.park_gold_per_tourism = 2;
+    auto tracked = treasury.CalculateGoldYield(inputs);
+    Check(tracked.base.Value() == 2195 + 14 * gold && tracked.modifier.Value() == 25 * gold &&
+          tracked.Value() == 2743 + 14 * 320, "park income enters base before modifiers");
+    inputs.park_gold_per_tourism = -1;
+    Check(treasury.CalculateGoldYield(inputs).Value() == 2743, "nonpositive park rate ignored");
     inputs.in_anarchy = true;
     Check(treasury.GetGoldYield(inputs) == 0, "anarchy skips all yield sources");
 
@@ -139,6 +147,9 @@ void CheckSiphoning() {
     Check(c6::Treasury::ApplySiphonLosses(cities) == 3 * gold, "siphoning uses whole yield");
     Check(cities[0].siphoned_gold == 2 && cities[1].siphoned_gold == 0
         && cities[2].siphoned_gold == 1 && cities[3].siphoned_gold == -1, "remaining city losses");
+    cities[1].ChangeSiphonedGold(Limits::max());
+    cities[1].ChangeSiphonedGold(1);
+    Check(cities[1].GetSiphonedGold() == Limits::min(), "siphon counter is signed and wraps");
     c6::CityGold negative[]{{-1, 1}};
     Check(c6::Treasury::ApplySiphonLosses(negative) == -gold && negative[0].siphoned_gold == 2,
         "signed city yield is floored with no lower clamp");

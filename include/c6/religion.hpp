@@ -7,6 +7,7 @@
 #include <span>
 #include <vector>
 
+namespace c6 { struct CityYields; }
 namespace c6::world { struct Religion; }
 
 namespace c6::religion {
@@ -51,7 +52,8 @@ struct BeliefYield {
 
 struct FaithCity {
     std::uint32_t id;
-    Q8 yield;
+    Q8 yield = 0;
+    const CityYields* rates = nullptr;
 };
 
 struct FaithUnit {

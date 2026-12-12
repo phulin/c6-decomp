@@ -1,4 +1,5 @@
 #include "c6/research.hpp"
+#include "c6/city_yield.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -324,7 +325,13 @@ GameAttribute PlayerTechs::CalculateScienceYield(const ScienceInputs& input) con
     GameAttribute result;
     if (input.in_anarchy) return result;
     Wide base = 0;
-    for (auto value : input.cities_q8) base = Wrap(base + value);
+    if (input.cities.empty()) {
+        for (auto value : input.cities_q8) base = Wrap(base + value);
+    } else {
+        for (const auto* city : input.cities) {
+            base = Wrap(base + city->GetYield(city->rules.defs.types.science));
+        }
+    }
     base += Wide{input.beliefs_q8} + input.tokens_q8 + input.tributaries_q8;
     base += Wide{Q8(input.delegations)} + Q8(input.embassies) + GetScienceRateChange();
     result.base.total_q8 = Wrap(base);

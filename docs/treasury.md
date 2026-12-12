@@ -23,6 +23,13 @@ player contributions in `TreasuryInputs`. Use one entry per definition, with
 counts from the applicable player stats. Omitted inputs default to no
 contribution, enabled gold and no anarchy.
 
+Live `CityGold::rates` supplies the same city yield to income and siphon
+calculations. Without a binding the city uses `yield_q8`. The positive park
+rate branch at `0x2b9a62f` multiplies each city's whole park tourism by the
+rate before the accumulated total is converted to Q8. The treasury test
+uses a synthetic positive rate. Stock rules have a zero rate.
+`CalculateGoldYield` exposes the base and combined percentage independently.
+
 ## Evidence and ordering
 
 Linux `libGameCore_XP2.so` build 15296837 has SHA-256
@@ -32,7 +39,7 @@ The following RVAs come from its symbols and instructions.
 | Operation | Linux RVAs | Observed behavior |
 |---|---|---|
 | Tax | `0x2b99d30` | Capability `0x798f719c` gates the entire step. Store gross yield, subtract siphons, subtract maintenance, refresh the separate income cache, apply the net change, then handle bankruptcy. |
-| Yield | `0x2b99e90`, `0x2b9a450` | Anarchy returns zero. Otherwise sum city gold, beliefs, influence tokens, tributaries, incoming deals, delegations, embassies, positive permitted monopoly income, capped interest on the opening balance and the rate adjustment. Apply the combined tribute and Great People percentage once. |
+| Yield | `0x2b99e90`, `0x2b9a450` | Anarchy returns zero. Otherwise sum city gold, park income, beliefs, influence tokens, tributaries, incoming deals, delegations, embassies, positive permitted monopoly income, capped interest on the opening balance and the rate adjustment. Apply the combined tribute and Great People percentage once. |
 | Siphons | `0x2b99ee0`, `0x2b9c880` | For positive outstanding amounts take the smaller of that amount and the city's floored yield. Subtract it from the whole city counter. This also runs in anarchy. |
 | Maintenance | `0x2b9a070`, `0x2b9b400`, `0x2b9b6d0`, `0x2b9b940`, `0x2b9bc60` | Add building costs, present districts unless all pillaged, units, WMD upkeep and outgoing deals. For a positive unit cost, round formation cost before applying each discount, then multiply the positive remainder by count. A positive WMD modifier divided by 100 gives a Q8 multiplier, otherwise use one. |
 | Income excluding trade | `0x2b9a0c0`, `0x2b9b140` | Recompute gross yield before the balance changes. Subtract incoming payments and add outgoing payments at face value. Ignore missing items. Appending permits duplicate keys. Removal erases every match. Both operations refresh this cache. |

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "c6/attribute.hpp"
+
 #include <cstdint>
 #include <functional>
 #include <map>
@@ -16,11 +18,18 @@ struct DistrictUpkeep {
     bool all_pillaged;
 };
 
+struct CityYields;
+
 struct CityGold {
     std::int32_t yield_q8 = 0;
     std::int32_t siphoned_gold = 0;  // Outstanding loss, in whole gold.
     std::span<const std::int32_t> building_costs{};
     std::span<const DistrictUpkeep> districts{};
+    const CityYields* rates = nullptr;
+    std::int32_t park_tourism = 0;
+
+    [[nodiscard]] std::int32_t GetSiphonedGold() const noexcept;
+    void ChangeSiphonedGold(std::int32_t delta) noexcept;
 };
 
 struct UnitUpkeep {
@@ -66,6 +75,7 @@ struct TreasuryInputs {
     std::int32_t monopolies = 0;  // Supply zero when unavailable.
     std::int32_t tributaries_percent_q8 = 0;
     std::int32_t great_people_percent_q8 = 0;
+    std::int32_t park_gold_per_tourism = 0;
 };
 
 class Treasury {
@@ -91,6 +101,7 @@ public:
     std::int32_t wmd_maintenance_modifier = 0;
 
     void ChangeGoldDiplomaticDeal(GoldDealKey key, bool add, const TreasuryInputs& inputs);
+    [[nodiscard]] GameAttribute CalculateGoldYield(const TreasuryInputs& inputs) const;
     [[nodiscard]] std::int32_t GetGoldYield(const TreasuryInputs& inputs) const;
     std::int32_t CalculateGoldYieldExcludingTrade(const TreasuryInputs& inputs);
     [[nodiscard]] static std::int32_t CalculateMaintenanceFromCities(std::span<const CityGold> cities);

@@ -109,13 +109,13 @@ rva	implementation	test	status	limits
 0x2b3d410	c6::Treasury::GetGoldRateChange	tests/treasury.cpp CheckYield	implemented	-
 0x2b99d30	c6::Treasury::DoTaxForGold	tests/treasury.cpp CheckTurn	implemented	Gold capability and yield inputs supplied. Disband requests use a callback.
 0x2b99e90	c6::Treasury::GetGoldYield	tests/treasury.cpp CheckYield	implemented	Returns the numeric yield for the supplied sources and stock rules.
-0x2b99ee0	c6::Treasury::ApplySiphonLosses	tests/treasury.cpp CheckSiphoning	implemented	Caller supplies cities and Q8 yields.
+0x2b99ee0	c6::Treasury::ApplySiphonLosses	tests/treasury.cpp CheckSiphoning	implemented	Live city yields or resolved Q8 inputs.
 0x2b9a070	c6::Treasury::GetTotalMaintenance	tests/treasury.cpp CheckMaintenance	implemented	Numeric total from supplied upkeep and deal records.
 0x2b9a0c0	c6::Treasury::CalculateGoldYieldExcludingTrade	tests/treasury.cpp CheckDeals	implemented	Deal items supplied by key.
 0x2b9a240	c6::Treasury::ChangeGoldBalance	tests/treasury.cpp CheckBalance	implemented	Setter omits events and signals.
 0x2b9a280	c6::Treasury::ApplyBankruptcyPenalties	tests/treasury.cpp CheckPenalties	partial	Stock thresholds and disband callback. Omits bankruptcy notification.
 0x2b9a3a0	c6::Treasury::SetGoldBalance	tests/treasury.cpp CheckBalance	partial	Stores balance without change detection, event or signal.
-0x2b9a450	c6::Treasury::GetGoldYield	tests/treasury.cpp CheckYield	partial	Numeric path only. No tracked breakdown or nonzero park yield. Monopoly eligibility supplied.
+0x2b9a450	c6::Treasury::CalculateGoldYield	tests/treasury.cpp CheckYield	implemented	Park tourism and monopoly eligibility supplied. Localized tracking omitted.
 0x2b9ac30	c6::Treasury::SetGoldRateChange	tests/treasury.cpp CheckYield	partial	Stores rate without change detection, event or signal.
 0x2b9ad00	c6::Treasury::ChangeGoldInterestPercent	tests/treasury.cpp CheckYield	implemented	-
 0x2b9ad80	c6::Treasury::MultiplyGoldBalance	tests/treasury.cpp CheckBalance	implemented	Setter omits events and signals.
@@ -129,7 +129,8 @@ rva	implementation	test	status	limits
 0x2b9b6d0	c6::Treasury::CalculateMaintenanceFromCities	tests/treasury.cpp CheckMaintenance	partial	Supplied building costs and district states. No tracked breakdown.
 0x2b9b940	c6::Treasury::CalculateUnitMaintenance	tests/treasury.cpp CheckMaintenance	partial	Stock formation multipliers and supplied counts. No tracked breakdown.
 0x2b9bc60	c6::Treasury::CalculateWMDMaintenance	tests/treasury.cpp CheckMaintenance	partial	Supplied costs and counts. No tracked breakdown.
-0x2b9c880	c6::Treasury::ApplySiphonLosses	tests/treasury.cpp CheckSiphoning	partial	Counter addition folded into siphon debits. No separate arbitrary change operation.
+0x2b9c870	c6::CityGold::GetSiphonedGold	tests/treasury.cpp CheckSiphoning	implemented	-
+0x2b9c880	c6::CityGold::ChangeSiphonedGold	tests/treasury.cpp CheckSiphoning	implemented	-
 0x2b9c960	c6::Treasury::GetGoldInterestPercent	tests/treasury.cpp CheckYield	implemented	-
 0x2be31c0	c6::Economic::GetAmenitiesNeeded	tests/growth.cpp CheckAmenities	implemented	Stock demand rules and population 1–1000.
 0x2be3230	c6::Economic::GetGrowthThreshold	tests/growth.cpp CheckThresholds	implemented	Stock growth parameters, five speeds and population 1–1000.

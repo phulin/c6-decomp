@@ -1,4 +1,5 @@
 #include "c6/religion.hpp"
+#include "c6/city_yield.hpp"
 #include "c6/turn.hpp"
 
 #include <algorithm>
@@ -364,7 +365,10 @@ I32 PlayerReligion::GetFaithFromPeacefulReligionFounders(
 FaithYield PlayerReligion::CalculateFaithYield(const GameReligion& game, const FaithInputs& in) const {
     if (in.in_anarchy) return {};
     Q8 base = 0;
-    for (const auto& city : in.cities) base = add(base, city.yield);
+    for (const auto& city : in.cities) {
+        const auto* rates = city.rates;
+        base = add(base, rates ? rates->GetYield(rates->rules.defs.types.faith) : city.yield);
+    }
     base = add(base, GetYieldFromBeliefs(game.rules.faith_yield, game));
     base = add(base, in.tokens);
     base = add(base, in.tributaries);

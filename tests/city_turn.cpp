@@ -468,7 +468,7 @@ void test_granary() {
     civics::PlayerCulture civics{culture};
     Treasury treasury{0};
     treasury.SetGoldBalance(2560);
-    CityGold yields[]{{.yield_q8 = 1792}};
+    CityGold yields[1]{};
     influence::PlayerInfluence envoys;
     PlayerResources resources{Economic{100}, {}};
     PlayerUpkeep upkeep{technology, techs, treasury, culture, civics, envoys, resources};
@@ -490,7 +490,7 @@ void test_granary() {
     religion::CityReligion* live[] = {&belief};
     religion::GameReligion religions{map, events, {}, {}, live, live};
     world::Religion world_faith;
-    const religion::FaithCity faith_cities[]{{owner.id, 128}};
+    religion::FaithCity faith_cities[]{{owner.id}};
     upkeep.faith.emplace(founder, religions,
                         religion::FaithInputs{world_faith, true, false, false, faith_cities}, events);
     namespace py = plot_yield;
@@ -523,6 +523,13 @@ void test_granary() {
                                        {types.science, 2}};
     rates.buildings[granary].changes = {{types.food, 1}};
     rates.religion = &belief;
+    rates.effects[types.faith].extra_per_population_q8 = 128;
+    rates.effects[types.gold].change = 2;
+    yields[0].rates = &rates;
+    faith_cities[0].rates = &rates;
+    const CityYields* current_cities[]{&rates};
+    upkeep.science.cities = current_cities;
+    upkeep.culture_turn.yield.cities = current_cities;
     inputs.yields = &rates;
     constexpr WorkerYield worker_yields[]{{0}, {1}, {2}, {3}, {4}, {5}};
     PopulationEffects population{citizens, {.city = {0, owner.id}, .plots = plots_for_work,
@@ -606,6 +613,8 @@ void test_granary() {
           rates.GetProductionYield() == 1280, "project yield reset and second worker production");
     check(scoring.cached_turn == 1 && scoring.cached_score == 7 && scoring.GetScore(2) == 9,
           "activation score precedes the new building and population");
+    check(techs.overflow_q8 == 640 && civics.overflow_q8 == 332,
+          "Palace plus one citizen contributes to player science and culture");
     check(events.balances == std::vector<int>{128} && world_faith.players[0].faith_q8 == 128,
           "faith credited once before first population change");
     check(events.reports == 1 && belief.entries == religion::List{{-1, 2, 25600, 0, true}} &&
@@ -627,7 +636,9 @@ void test_granary() {
           "second activation and transfer order");
     check(scoring.cached_turn == 2 && scoring.cached_score == 9,
           "next activation scores both gains");
-    check(events.balances == std::vector<int>{128, 256} && world_faith.players[0].faith_q8 == 256,
+    check(techs.overflow_q8 == 1408 && civics.overflow_q8 == 741,
+          "next activation collects two citizens and the Palace");
+    check(events.balances == std::vector<int>{128, 384} && world_faith.players[0].faith_q8 == 384,
           "shared faith balance must survive across turns");
     check(events.reports == 1 && belief.entries[0].pressure == 25600 &&
           treasury.GetGoldBalance() == 6144 && treasury.GetLastIncome() == 1792,
