@@ -1,0 +1,136 @@
+rva	implementation	test	status	limits
+0x203f060	c6::civics::PlayerCulture::staycationers	tests/civics.cpp CheckProgress	implemented	-
+0x21d5ae0	c6::policies::PlayerPolicies::GetGovernmentUsageCount	tests/policies.cpp ArchivedChoices	implemented	-
+0x26ade70	c6::research::GameTechs::GetTechCost, c6::civics::GameCulture::GetCivicCost	tests/research.cpp CheckGraphAndCosts, tests/civics.cpp CheckGraph	partial	Chronology comparison folded into technology and civic costs. No direct era-return test.
+0x27cb400	c6::civics::PlayerCulture::lifetime_culture_q8	tests/civics.cpp CheckProgress	implemented	-
+0x27cb5b0	c6::civics::PlayerCulture::completed_this_turn	tests/civics.cpp CheckProgress	implemented	-
+0x27cb5c0	c6::civics::PlayerCulture::completed_civic	tests/civics.cpp CheckProgress	implemented	-
+0x27cb5d0	c6::civics::PlayerCulture::government_change_considered	tests/civics.cpp CheckProgress	implemented	-
+0x2842870	c6::research::PlayerTechs::BoostCandidates	tests/research.cpp CheckEraGrants	partial	Boost presence tested through pool construction on resolved references.
+0x28428c0	c6::civics::PlayerCulture::GrantRandomBoostsByEra	tests/civics.cpp CheckDraws	partial	Boost presence tested through pool construction on resolved references.
+0x2842910	c6::civics::PlayerCulture::CanTriggerBoost	tests/civics.cpp CheckBoosts	partial	Eligibility checks folded into civic boosts. Referenced objects supplied as prerequisite pairs.
+0x2842cd0	c6::research::GameTechs::GetBoostValue, c6::civics::GameCulture::GetBoostValue	tests/research.cpp CheckBoosts, tests/civics.cpp CheckBoosts	partial	Separate resolved technology and civic paths. No mixed or missing reference handling.
+0x2978310	c6::civics::GameCulture::HasCivic	tests/civics.cpp CheckGraph	implemented	-
+0x2978330	c6::civics::GameCulture::GetCivicNode	tests/civics.cpp CheckGraph	implemented	-
+0x29783c0	c6::civics::GameCulture::definitions	tests/civics.cpp CheckOwnership	partial	Definition count folded into vector size. Tested through completion percentage.
+0x29783d0	c6::civics::GameCulture::GetCivicCost	tests/civics.cpp CheckGraph	implemented	Requires resolved era references and a supported speed.
+0x29785a0	c6::civics::PlayerCulture::CanProgress	tests/civics.cpp CheckOwnership	partial	Prerequisite lookup folded into eligibility. Missing-node fallback lacks a direct test.
+0x2a2d150	c6::research::GameTechs::definitions	tests/research.cpp CheckEligibilityAndCounts	partial	Definition count folded into vector size. Tested through completion percentage.
+0x2a2d160	c6::research::GameTechs::HasTech	tests/research.cpp CheckGraphAndCosts	implemented	-
+0x2a2d180	c6::research::GameTechs::GetTechNode	tests/research.cpp CheckGraphAndCosts	implemented	-
+0x2a2d210	c6::research::GameTechs::GetTechCost	tests/research.cpp CheckGraphAndCosts	implemented	Requires resolved era references and a supported speed.
+0x2a2d3e0	c6::research::PlayerTechs::CanResearch	tests/research.cpp CheckEligibilityAndCounts	partial	Prerequisite lookup folded into eligibility. Missing-node fallback lacks a direct test.
+0x2a6f5e0	c6::civics::PlayerCulture::PlayerCulture, c6::policies::PlayerPolicies::PlayerPolicies	tests/civics.cpp CheckOwnership, tests/policies.cpp ArchivedChoices	partial	Fresh civic arrays only. Separate policy initialization and no full reset.
+0x2a71e10	c6::civics::PlayerCulture::DoCulture	tests/civics.cpp CheckProgress	partial	Civic progress and flags only. No tourism, government transitions, policy cleanup or notifications.
+0x2a72100	c6::policies::PlayerPolicies::SetCurrentGovernment	tests/policies.cpp ArchivedChoices, Rebuilding	partial	No government notifications or reporting. Observer receives only signal and ID.
+0x2a72420	c6::civics::PlayerCulture::GetProgressingCivic	tests/civics.cpp CheckQueueAndForecast	partial	Only the empty result is asserted directly.
+0x2a72450	c6::civics::PlayerCulture::ChangeCulturalProgress	tests/civics.cpp CheckProgress, CheckCapturedCases	partial	Omits the overflow event.
+0x2a73140	c6::policies::PlayerPolicies::ObsoletePolicies	tests/policies.cpp Eligibility, ArchivedChoices	partial	Observer checks repeated removals. Omits reporting and full signal payloads.
+0x2a73530	c6::policies::PlayerPolicies::IsPolicyActive	tests/policies.cpp Assignments	implemented	-
+0x2a73570	c6::policies::PlayerPolicies::IsPolicyObsolete	tests/policies.cpp ArchivedChoices, Eligibility	implemented	Great person class availability supplied.
+0x2a73680	c6::policies::PlayerPolicies::SetPolicyActive	tests/policies.cpp Eligibility, Assignments	implemented	-
+0x2a736c0	c6::civics::PlayerCulture::DoEndTurn	tests/civics.cpp CheckProgress	implemented	-
+0x2a73c00	c6::civics::PlayerCulture::IsProgressingCivic	tests/civics.cpp CheckQueueAndForecast, CheckBoosts	implemented	-
+0x2a73c60	c6::civics::PlayerCulture::GetTurnsLeft	tests/civics.cpp CheckQueueAndForecast	implemented	-
+0x2a73d00	c6::civics::PlayerCulture::GetCultureCost	tests/civics.cpp CheckQueueAndForecast	implemented	-
+0x2a73d20	c6::civics::PlayerCulture::GetCulturalProgress	tests/civics.cpp CheckProgress	implemented	-
+0x2a73d90	c6::civics::PlayerCulture::EstimateTurnsTo	tests/civics.cpp CheckQueueAndForecast	implemented	Final culture yield supplied. Cyclic graphs rejected locally.
+0x2a73e70	c6::civics::PlayerCulture::HasCivic	tests/civics.cpp CheckOwnership	implemented	-
+0x2a73ed0	c6::civics::PlayerCulture::SetProgressingCivic	tests/civics.cpp CheckQueueAndForecast	partial	Single selection. Omits queue change events.
+0x2a74130	c6::civics::PlayerCulture::SetProgressingCivic	tests/civics.cpp CheckQueueAndForecast	partial	Bulk selection. Omits queue change events.
+0x2a743f0	c6::policies::PlayerPolicies::CanChangeGovernment	tests/policies.cpp ArchivedChoices	implemented	-
+0x2a74440	c6::policies::PlayerPolicies::IsGovernmentUnlocked	tests/policies.cpp Eligibility	implemented	-
+0x2a74490	c6::policies::PlayerPolicies::CanChangeGovernmentAtAll	tests/policies.cpp Eligibility	implemented	-
+0x2a74500	c6::policies::PlayerPolicies::GetAppropriatePreviousGovernmentPolicy	tests/policies.cpp Rebuilding	implemented	-
+0x2a745e0	c6::policies::PlayerPolicies::StorePreviousGovernmentPolicies	tests/policies.cpp Rebuilding	partial	Stable sorting can differ from native partitioning above 32 slots.
+0x2a746a0	c6::policies::PlayerPolicies::ClearPolicies	tests/policies.cpp Assignments, Rebuilding	partial	Omits reporting and full signal payloads.
+0x2a74880	c6::policies::PlayerPolicies::SetPolicyChangeMade	tests/policies.cpp Assignments	implemented	Current turn supplied.
+0x2a748d0	c6::policies::PlayerPolicies::GetAnarchyTurns	tests/policies.cpp Rebuilding	implemented	-
+0x2a74900	c6::policies::PlayerPolicies::PlaceInAnarchy	tests/policies.cpp Rebuilding	implemented	Current turn supplied.
+0x2a74960	c6::policies::PlayerPolicies::BuildSlots	tests/policies.cpp Rebuilding, ArchivedChoices	implemented	Resolved slot changes and synchronous observer supplied.
+0x2a74d40	c6::policies::PlayerPolicies::BuildSlots	tests/policies.cpp Rebuilding	partial	Slot addition lambda tested through slot construction only.
+0x2a74d70	c6::policies::PlayerPolicies::BuildSlots	tests/policies.cpp Rebuilding	partial	First-match removal lambda tested through slot construction only.
+0x2a74de0	c6::policies::PlayerPolicies::GetNumPolicySlotsOpen	tests/policies.cpp Assignments, Rebuilding	implemented	-
+0x2a74e40	c6::policies::PlayerPolicies::CanPolicyBeSlotted	tests/policies.cpp Eligibility	implemented	Player era, age flags and dark policy override supplied.
+0x2a75120	c6::policies::PlayerPolicies::GetNumPolicySlots	tests/policies.cpp Assignments, Rebuilding	implemented	-
+0x2a75150	c6::policies::PlayerPolicies::GetNumPolicySlotsSpecificType	tests/policies.cpp Assignments, Rebuilding	implemented	-
+0x2a754b0	c6::policies::PlayerPolicies::CanFillAllPolicySlots	tests/policies.cpp Assignments	implemented	-
+0x2a756f0	c6::policies::PlayerPolicies::GetNumPoliciesUnlockedOfType	tests/policies.cpp Assignments	implemented	-
+0x2a759d0	c6::policies::PlayerPolicies::IsPolicyUnlocked	tests/policies.cpp Eligibility	implemented	Resolved prerequisites and start era supplied.
+0x2a75b20	c6::policies::PlayerPolicies::HasPolicy	tests/policies.cpp Eligibility	implemented	-
+0x2a75b60	c6::policies::PlayerPolicies::HasGovernment	tests/policies.cpp Eligibility	implemented	-
+0x2a75bc0	c6::policies::PlayerPolicies::UnlockPolicy	tests/policies.cpp Eligibility	implemented	-
+0x2a75c10	c6::policies::PlayerPolicies::LockPolicy	tests/policies.cpp Eligibility	implemented	-
+0x2a75c60	c6::policies::PlayerPolicies::UnlockGovernment	tests/policies.cpp Eligibility	implemented	-
+0x2a75dd0	c6::policies::PlayerPolicies::GetNumPoliciesUnlocked	tests/policies.cpp Eligibility	implemented	-
+0x2a75e30	c6::policies::PlayerPolicies::GetNumPoliciesEnacted	tests/policies.cpp ArchivedChoices	implemented	-
+0x2a75e80	c6::policies::PlayerPolicies::GetNumPoliciesEnactedSpecificType	tests/policies.cpp Assignments	implemented	-
+0x2a75f10	c6::policies::PlayerPolicies::GetEnactPolicyCost	tests/policies.cpp Assignments	implemented	-
+0x2a75f20	c6::policies::PlayerPolicies::GetSlotPolicy	tests/policies.cpp Assignments	implemented	-
+0x2a75f60	c6::policies::PlayerPolicies::GetSlotType	tests/policies.cpp Assignments	partial	Only an invalid index is tested directly.
+0x2a75fa0	c6::policies::PlayerPolicies::CanSlotPolicy	tests/policies.cpp Assignments, ArchivedChoices	implemented	Rejects invalid slot indices locally.
+0x2a76080	c6::policies::PlayerPolicies::IsPolicyBanned	tests/policies.cpp Assignments	implemented	-
+0x2a760c0	c6::policies::PlayerPolicies::SlotPolicy	tests/policies.cpp Assignments, ArchivedChoices	partial	Observer checks signal order. Omits reporting and full signal payloads.
+0x2a761f0	c6::policies::PlayerPolicies::SetPolicyEnacted	tests/policies.cpp Assignments	partial	Only out-of-range writes tested directly. Valid writes checked through assignment.
+0x2a76230	c6::policies::PlayerPolicies::ClearPolicySlot	tests/policies.cpp Assignments	partial	Observer checks removal state. Omits reporting and full signal payload.
+0x2a76320	c6::policies::PlayerPolicies::HasPolicyBeenEnacted	tests/policies.cpp ArchivedChoices, Assignments	implemented	-
+0x2a76360	c6::policies::PlayerPolicies::SetPolicyBanned	tests/policies.cpp Assignments	implemented	-
+0x2a764b0	c6::civics::PlayerCulture::SetCivic	tests/civics.cpp CheckOwnership	partial	Ownership and repeats only. Omits signals, unit and district updates and team boosts.
+0x2a76710	c6::civics::PlayerCulture::HasBoostBeenTriggered	tests/civics.cpp CheckBoosts	implemented	-
+0x2a76770	c6::civics::PlayerCulture::TriggerBoost	tests/civics.cpp CheckBoosts, CheckCapturedCases	partial	Omits source-dependent reporting and signals. Assumes positive cost.
+0x2a76d90	c6::civics::PlayerCulture::SetCulturalProgress	tests/civics.cpp CheckProgress	partial	Outgoing tourists supplied. Omits events and completion and government notifications.
+0x2a77300	c6::civics::PlayerCulture::CanProgress	tests/civics.cpp CheckOwnership	implemented	-
+0x2a773d0	c6::civics::PlayerCulture::IsCivicRevealed	tests/civics.cpp CheckOwnership	implemented	-
+0x2a774c0	c6::civics::PlayerCulture::ChangeCurrentCulturalProgress	tests/civics.cpp CheckProgress	implemented	-
+0x2a77500	c6::civics::PlayerCulture::GetPercentCompleteAllCivics	tests/civics.cpp CheckOwnership	implemented	-
+0x2a77590	c6::civics::PlayerCulture::GetNumCivicsCompleted	tests/civics.cpp CheckOwnership	implemented	-
+0x2a77600	c6::civics::PlayerCulture::CanTriggerBoost	tests/civics.cpp CheckBoosts	implemented	Uses resolved requirements and supplied unique district count.
+0x2a776e0	c6::civics::PlayerCulture::ReverseBoost	tests/civics.cpp CheckBoosts	implemented	Requires a valid index.
+0x2a77740	c6::civics::PlayerCulture::GrantRandomBoostsByEra	tests/civics.cpp CheckDraws	implemented	Requires ordered era references and the gameplay RNG.
+0x2a779e0	c6::civics::PlayerCulture::GrantRandomBoostGoodyHut	tests/civics.cpp CheckDraws, CheckCapturedCases	partial	Boost source omitted. Archived draw position and reference order are assumptions.
+0x2a77cc0	c6::civics::PlayerCulture::GrantRandomCivics	tests/civics.cpp CheckDraws	partial	Omits the policy obsolescence pass after grants.
+0x2a77e50	c6::civics::PlayerCulture::SetNumFreeCivicBoostOnNewEra	tests/civics.cpp CheckDraws	implemented	Player era and gameplay RNG supplied.
+0x2a77ee0	c6::civics::PlayerCulture::MoreCivics	tests/civics.cpp CheckOwnership	implemented	-
+0x2a784d0	c6::policies::PlayerPolicies::PolicyChangeMade	tests/policies.cpp Assignments	implemented	Current turn supplied.
+0x2a784f0	c6::policies::PlayerPolicies::GovernmentChangeMade	tests/policies.cpp ArchivedChoices	implemented	Current turn supplied.
+0x2a794e0	c6::civics::PlayerCulture::OnPlayerCivicCulturevated	tests/civics.cpp CheckCapturedCases	partial	Tests player categories and a two-major threshold only.
+0x2a7d540	c6::civics::PlayerCulture::MoreCivics	tests/civics.cpp CheckOwnership	partial	Repeatability predicate tested through the tree scan only.
+0x2a80560	c6::civics::PlayerCulture::SetProgressingCivic	tests/civics.cpp CheckQueueAndForecast	partial	First-match removal folded into front insertion. No direct duplicate-removal test.
+0x2a80730	c6::civics::PlayerCulture::SetProgressingCivic	tests/civics.cpp CheckQueueAndForecast	partial	Overlap removal tested through bulk insertion only.
+0x2a81180	c6::civics::Draw	tests/civics.cpp CheckDraws	partial	Random removal tested through grants on nonempty pools only.
+0x2a9a940	c6::policies::PlayerPolicies::StorePreviousGovernmentPolicies	tests/policies.cpp Rebuilding	partial	Uses stable sort. Native large-vector partition and heap paths omitted.
+0x2a9aed0	c6::policies::PlayerPolicies::StorePreviousGovernmentPolicies	tests/policies.cpp Rebuilding	partial	Comparison tested through sorting previous slots only.
+0x2a9b3b0	c6::civics::Draw	tests/civics.cpp CheckDraws	partial	Stable erase tested through successive draws only.
+0x2b8a280	c6::research::PlayerTechs::PlayerTechs	tests/research.cpp CheckEligibilityAndCounts	partial	Constructs fresh arrays and counters. No reset of an existing record.
+0x2b8a950	c6::research::PlayerTechs::DoResearch	tests/research.cpp CheckProgress, CheckCapturedPottery	partial	Final science supplied. Omits the technology change notification check.
+0x2b8aa50	c6::research::PlayerTechs::GetResearchingTech	tests/research.cpp CheckQueue	partial	Only the empty result is asserted directly.
+0x2b8aa80	c6::research::PlayerTechs::ChangeResearchProgress	tests/research.cpp CheckProgress	partial	Omits the overflow event.
+0x2b8ac20	c6::research::PlayerTechs::ChangeCurrentResearchProgress	tests/research.cpp CheckProgress	implemented	-
+0x2b8ac60	c6::research::PlayerTechs::HasTech	tests/research.cpp CheckEligibilityAndCounts	implemented	-
+0x2b8acb0	c6::research::PlayerTechs::GetResearchCost	tests/research.cpp CheckTurnsLeft	implemented	-
+0x2b8acd0	c6::research::PlayerTechs::SetResearchProgress	tests/research.cpp CheckProgress	partial	Omits completion and queue events and notifications.
+0x2b8b010	c6::research::PlayerTechs::MoreToResearch	tests/research.cpp CheckEligibilityAndCounts	implemented	-
+0x2b8b080	c6::research::PlayerTechs::GetResearchProgress	tests/research.cpp CheckProgress	implemented	-
+0x2b8b0f0	c6::research::PlayerTechs::SetTech	tests/research.cpp CheckEligibilityAndCounts	partial	Ownership and repeats only. Omits signals, unit and district updates, diplomacy and team boosts.
+0x2b8b890	c6::research::PlayerTechs::IsResearchingTech	tests/research.cpp CheckQueue	implemented	-
+0x2b8b8f0	c6::research::PlayerTechs::GetTurnsLeft	tests/research.cpp CheckTurnsLeft	implemented	-
+0x2b8ba90	c6::research::PlayerTechs::SetResearchingTech	tests/research.cpp CheckQueue	partial	Single selection. Omits queue change events.
+0x2b8bcf0	c6::research::PlayerTechs::SetResearchingTech	tests/research.cpp CheckQueue	partial	Bulk selection. Omits queue change events.
+0x2b8bfb0	c6::research::PlayerTechs::CanResearch	tests/research.cpp CheckEligibilityAndCounts	implemented	-
+0x2b8c080	c6::research::PlayerTechs::IsTechRevealed	tests/research.cpp CheckEligibilityAndCounts	implemented	-
+0x2b8c170	c6::research::PlayerTechs::HasBoostBeenTriggered	tests/research.cpp CheckBoosts	implemented	-
+0x2b8c1c0	c6::research::PlayerTechs::TriggerBoost	tests/research.cpp CheckBoosts, CheckCapturedBoosts	partial	Omits source-dependent reporting, signals and diplomacy. Assumes positive cost.
+0x2b8cd10	c6::research::PlayerTechs::ReverseBoost	tests/research.cpp CheckBoosts	implemented	Requires a valid index.
+0x2b8cd70	c6::research::PlayerTechs::GrantRandomBoostsByEra	tests/research.cpp CheckEraGrants	implemented	Requires ordered era references and the gameplay RNG.
+0x2b8d010	c6::research::PlayerTechs::GrantAllBoostsByEra	tests/research.cpp CheckEraGrants	implemented	Requires ordered era references.
+0x2b8d220	c6::research::PlayerTechs::GrantRandomBoostGoodyHut	tests/research.cpp CheckEraGrants, CheckCapturedBoosts	partial	Boost source omitted. Archived draw position and reference order are assumptions.
+0x2b8d8e0	c6::research::PlayerTechs::GetPercentCompleteAllTechs	tests/research.cpp CheckEligibilityAndCounts	implemented	-
+0x2b8d970	c6::research::PlayerTechs::GetNumTechsResearched	tests/research.cpp CheckEligibilityAndCounts	implemented	-
+0x2b8da30	c6::research::PlayerTechs::OnPlayerTechResearched	tests/research.cpp CheckCatchUp, CheckCapturedPottery	implemented	Source and recipient categories and alive majors supplied.
+0x2b8dc20	c6::research::PlayerTechs::MoreToResearch	tests/research.cpp CheckEligibilityAndCounts	partial	Repeatability predicate tested through the tree scan only.
+0x2b8e360	c6::research::PlayerTechs::SetResearchingTech	tests/research.cpp CheckQueue	partial	First-match removal folded into front insertion. No direct duplicate-removal test.
+0x2b8e530	c6::research::PlayerTechs::SetResearchingTech	tests/research.cpp CheckQueue	partial	Overlap removal tested through bulk insertion only.
+0x2b8e870	c6::research::PlayerTechs::GrantRandomBoostsByEra	tests/research.cpp CheckEraGrants	partial	Random removal tested through grants on nonempty pools only.
+0x2b92830	c6::research::PlayerTechs::GrantRandomBoostsByEra	tests/research.cpp CheckEraGrants	partial	Stable erase tested through successive draws only.
+0x2d57990	c6::Utilities::ComputeTurnsLeft	tests/production.cpp CheckTurns	implemented	-
+0x2d57aa0	c6::Utilities::ComputePercentComplete	tests/production.cpp CheckPercent	implemented	Rejects positive costs that wrap to zero in Q8.
