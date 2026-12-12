@@ -35,6 +35,7 @@ cpp_checks!(found_religion);
 cpp_checks!(player_operations);
 cpp_checks!(fortify);
 cpp_checks!(unit_activation);
+cpp_checks!(unit_upgrade);
 cpp_checks!(rest_repair);
 cpp_checks!(npc);
 cpp_checks!(clan_entry);

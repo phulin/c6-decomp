@@ -1,0 +1,598 @@
+#include "c6/unit_upgrade.hpp"
+
+#include <array>
+#include <stdexcept>
+
+namespace {
+using namespace c6;
+using namespace c6::unit_upgrade;
+namespace init = c6::initialization;
+namespace ops = c6::skip_turn;
+
+void check(bool ok, const char* reason) {
+    if (!ok) throw std::runtime_error(reason);
+}
+
+constexpr PlotCoord center{18, 11};
+constexpr Id warrior = 21, sword = 33;
+constexpr std::size_t count = 35;
+constexpr Hash first = 65536, old_id = 131073, new_id = 196610;
+
+struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
+                 movement::Reporter, combat::HealthEffects, ops::Effects {
+    init::Configuration config;
+    Processor processor;
+    Random gameplay, map_random;
+    Map map{44, 26, true, false};
+    init::Initializer game{config, processor, gameplay, map_random, *this, &map};
+    research::GameTechs techs;
+    civics::GameCulture culture;
+    policies::Rules policies;
+    world::Religion faith;
+    init::StartingGrants grants{game, techs, culture, policies, faith, *this, *this};
+    religion::GameReligion religions{map, *this};
+    found_city::World cities{grants, religions};
+    unit_lifetime::Manager lifetime{cities};
+    init::GrantPlayer& player = Init();
+    congress::Player congress;
+    std::array<stats::UnitDefinition, count> stats_defs{};
+    stats::Stats stats{player.treasury, congress, {}, {}, stats_defs};
+    PlayerUnitProduction costs;
+    std::array<TrainingDefinition, count> defs{};
+    UnitTraining training{defs, costs, nullptr};
+    CityTraining live{grants, stats, 0, first, center};
+    PlayerResources resources{Economic{100}, {ResourceConsumption{true, 0, 0, 100}}};
+    ResourceClimate climate;
+    std::array<PromotionUnitType, count> classes{};
+    std::array<PromotionType, 10> promotions{};
+    PlayerPromotions pool{gameplay, 5, classes, promotions};
+    struct Flags { bool ready = false, notify = false; };
+    std::map<Hash, Flags> flags;
+    std::map<Hash, UnitExperience> experience;
+    Manager manager{lifetime, training, live, climate, *this, *this,
+                    [this](Unit& u) -> UnitExperience& { return xp(u); }};
+
+    UnitExperience& xp(Unit& unit) {
+        auto& state = flags[unit.id];
+        return experience.try_emplace(unit.id, unit, unit.health, pool, state.ready, state.notify).first->second;
+    }
+
+    init::GrantPlayer& Init() {
+        config.slots[0] = init::Slot{3, 0x1234, 0xabcd, init::major};
+        processor.players[0].valid = true;
+        grants.types.resize(count);
+        return grants.State(0);
+    }
+
+    Fixture() {
+        game.grants = &grants;
+        gameplay.Initialize(3017048674u);
+        gameplay.SetSynchronous(true);
+        gameplay.calls = 601;
+        stats.player = &player;
+        grants.plot = [](const auto&, const auto&) { return init::PlacementPlot{}; };
+        cities.plots.resize(map.GetPlotCount());
+        for (Hash i = 0; i < count; ++i) {
+            auto& row = grants.types[i];
+            row.hash = 0x10000 + i;
+            row.base_moves = 2;
+            row.combat = i == 0 ? 0 : i == warrior ? 20 : 35;
+        }
+        grants.types[warrior].hash = 0xe9b57b30;
+        grants.types[sword].hash = 0x74833954;
+        grants.types[warrior].upgrades = {sword};
+        costs.entries.resize(count);
+        costs.entries[warrior].cost = 40;
+        costs.entries[sword].cost = 90;
+        costs.entries[sword].resource_cost = 20;
+        defs[sword].resource_cost = 20;
+        defs[sword].strategic_resource = 0;
+        training.resources = &resources;
+        training.creation = &live;
+        resources.Stock()[0].amounts[0] = 100;
+        climate.definitions[0] = {0, 0};
+        const WorkerCityID key{0, first};
+        auto& tile = cities.plots.at(map.GetPlotIndex(center));
+        tile.owner = 0;
+        tile.city = true;
+        tile.purchased = key;
+        cities.players[0].cities.try_emplace(first, key, player.religion);
+        grants.Create(0, 0);
+        grants.InitUnit(0, warrior, center);
+        player.movement.units.at(old_id).activity = ops::awake;
+    }
+
+    Unit& old() { return player.units.at(old_id); }
+    void Send(movement::Event) override {}
+    void Kill(combat::MeleeUnit& u, bool delay, Id player) override { lifetime.Kill(u, delay, player); }
+    void DamageChanged(const combat::MeleeUnit&, Id, Id, Id) override {}
+    bool HealOperationAtFront(const combat::MeleeUnit&) override { return false; }
+    void ClearOperations(combat::MeleeUnit&) override {}
+    void UnitHealed(const combat::MeleeUnit&, Id, Id) override {}
+    std::optional<bool> CanStartOperation(Id, Id, Id) override { return {}; }
+    void Send(Id, Hash, ops::Event) override {}
+    void ProcessPending() override {}
+    void UpdateEndTurnBlockingState(Id) override {}
+    void Run(init::Step, Id, Id) override {}
+    bool AIActive() const override { return false; }
+    std::uint32_t ComponentCount() const override { return 0; }
+    Id EngineLocalPlayer() const override { return 0; }
+    Id HistoricalAgenda(Id) const override { return -1; }
+    void SelectRandomAgendas(const init::RandomAgenda&, Id) override {}
+    init::Script ResolveScriptPath() override { return init::Script::lua; }
+    bool GenerateRandomMap() override { return true; }
+    bool AssignStartingPositions() override { return false; }
+    void ReportError(init::Error, Hash) override { throw std::runtime_error("setup"); }
+    bool CanTrain(Hash, Id) override { return false; }
+    bool CanConstruct(Hash, Id) override { return false; }
+    Id PurchaseCost(Hash, religion::FaithItem, Id, Id) override { return 0; }
+    void NotifyPurchase(Id, religion::FaithItem, Id) override {}
+    void Notify(Id, religion::FaithNotice) override {}
+    void PurchaseSignal(Id, Id, Id) override {}
+    void BalanceSignal(Id, Id) override {}
+    void Report(Id, religion::FaithReport) override {}
+    void GiveFreeTokenToPlayer(Id, Id) override {}
+    void CityChangedReligion(religion::CityReligion&, Id, Id) override {}
+    void ReportReligion(const religion::CityReligion&, Id) override {}
+    void PlayerSignal(Id, Id, Id) override {}
+    void SetHasCityConvertedBy(Id, Id, const religion::CityReligion&) override {}
+    void ReportFollowers(const religion::CityReligion&) override {}
+    bool ReligiousAlliance(Id, Id) const override { return false; }
+    Id TradePressure(const religion::CityReligion&, const religion::CityReligion&, Id, bool) const override {
+        return 0;
+    }
+};
+
+void prices() {
+    Fixture f;
+    Rules rules;
+    auto quote = [&](Id discount = 0, Id formation = 0) {
+        return rules.GetUpgradeCost(f.grants, f.costs, 0, warrior, sword, discount, formation, &f.old());
+    };
+    check(quote() == 110 && quote(2, 1) == 215 && quote(7, 2) == 305, "base, corps, army");
+    rules.discount_percent = 33;
+    rules.divisor = 1;
+    check(quote() == 73, "truncate Q8 after discount");
+    rules.discount_percent = 0;
+    rules.net_percent = 51;
+    check(quote() == 60, "truncate net before gold conversion");
+    f.costs.entries[sword].cost = 10;
+    f.grants.economic = Economic{150};
+    check(quote() == 15 && quote(1) == 22, "raw comparison and adjusted minimum");
+    f.old().levied = true;
+    rules.levy_discount_percent = 50;
+    check(quote(1) == 11, "levy applies after ordinary minimum");
+    rules.levy_minimum = 12;
+    check(quote(1) == 18, "speed-adjusted levy minimum");
+    check(rules.GetUpgradeCost(f.grants, f.costs, 0, warrior, -1, 0, 0, nullptr) == 0, "no target");
+    f.config.slots[0].level = init::barbarian;
+    check(quote() == 0, "barbarian quote");
+}
+
+void quotes() {
+    Fixture f;
+    auto& m = f.manager;
+    auto& unit = f.old();
+    check(m.GetUpgradeUnitType(nullptr) == -1 && m.GetUpgradeCost(nullptr) == 0 &&
+          m.ResourceForUpgrade(nullptr) == -1, "no unit");
+    check(m.GetUpgradeUnitType(&unit) == sword && m.GetUpgradeCost(&unit) == 110 &&
+          m.ResourceForUpgrade(&unit) == 0 && m.GetUpgradeResourceCost(unit) == 20, "Warrior quote");
+    f.grants.types[sword].upgrades = {34};
+    check(m.GetUpgradeUnitType(&unit) == 34 && m.ResourceForUpgrade(&unit) == -1 &&
+          m.GetUpgradeResourceCost(unit) == 0, "furthest upgrade has no resource");
+    f.grants.types[sword].upgrades.clear();
+    m.veterans[old_id].discount = 5;
+    unit.military_formation = 1;
+    check(m.GetUpgradeCost(&unit) == 210 && m.GetUpgradeResourceCost(unit) == 40, "corps");
+    unit.levied = true;
+    m.rules.levy_discount_percent = 50;
+    m.rules.resource_discount_q8 = 100;
+    check(m.GetUpgradeResourceCost(unit) == 13, "levy discount before truncated reduction");
+    m.rules.resource_discount_q8 = 256;
+    check(m.GetUpgradeResourceCost(unit) == 1, "positive base minimum");
+    f.defs[warrior].strategic_resource = 0;
+    check(m.GetUpgradeResourceCost(unit) == 0, "same strategic resource");
+    m.rules.levy_minimum = 3;
+    m.rules.resource_discount_q8 = 0;
+    check(m.GetUpgradeResourceCost(unit) == 3, "levy floor applies to zero base");
+    f.processor.players[0].valid = false;
+    check(m.GetUpgradeUnitType(&unit) == -1 && m.GetUpgradeCost(&unit) == 0 &&
+          m.GetUpgradeResourceCost(unit) == 0, "invalid player");
+}
+
+void legality() {
+    Fixture f;
+    auto& unit = f.old();
+    auto& m = f.manager;
+    auto& plot = f.cities.plots.at(f.map.GetPlotIndex(center));
+    Territory& territory = m.territory;
+    check(territory.GetDiplomaticTerritory(-1, &plot) == -1 &&
+          territory.GetDiplomaticTerritory(0, nullptr) == -1 &&
+          territory.GetDiplomaticTerritory(0, &plot) == 1, "invalid and owned");
+    plot.owner = -1;
+    check(territory.GetDiplomaticTerritory(0, &plot) == 2, "neutral");
+    plot.owner = 2;
+    check(territory.GetDiplomaticTerritory(0, &plot) == 3, "foreign");
+    territory.allied = [](Id a, Id b) { return a == 0 && b == 2; };
+    check(territory.GetDiplomaticTerritory(0, &plot) == 1, "allied");
+    territory.allied = {};
+    territory.suzerain = [](Id other) { return other == 2 ? 0 : -1; };
+    check(territory.GetDiplomaticTerritory(0, &plot) == 1, "suzerain");
+    territory.suzerain = {};
+    f.resources.Stock()[0].reserved = 82;
+    Details details;
+    check(!m.CanUpgrade(nullptr, false) && !m.CanStart(nullptr, true), "null rejection");
+    check(m.CanUpgrade(&unit, true, &details) && details.target == sword && details.failures.empty(),
+          "visible despite gold, territory and resource shortage");
+    check(!m.CanStart(&unit, false, &details) && details.required == 2 && details.resource == 0 &&
+          details.failures == std::vector{Failure::gold, Failure::territory, Failure::resource},
+          "all failures in native order");
+    plot.owner = 0;
+    f.player.treasury.SetGoldBalance(110 * 256 - 1);
+    f.resources.Stock()[0].reserved = 80;
+    check(!m.CanUpgrade(&unit, false), "fraction short of quote");
+    f.player.treasury.SetGoldBalance(110 * 256);
+    check(m.CanStart(&unit, false), "exact cost");
+    f.resources.Stock()[0].reserved = 101;
+    Details shortage;
+    check(!m.CanUpgrade(&unit, false, &shortage) && shortage.required == 20, "no available resources");
+    m.ignore_strategic = true;
+    check(m.CanStart(&unit, false), "civilization level exemption");
+    m.ignore_strategic = false;
+    m.ignore_levied = true;
+    check(!m.CanStart(&unit, false), "non-levied");
+    unit.levied = true;
+    check(m.CanStart(&unit, false), "levied exemption");
+    unit.levied = false;
+    auto& queue = f.cities.players.at(0).cities.at(first).queue;
+    queue.SetIgnoreStrategicResourceRequirements(true);
+    check(m.CanUpgrade(&unit, false), "city exemption");
+    queue.SetIgnoreStrategicResourceRequirements(false);
+    f.defs[sword].resource_cost.reset();
+    check(m.CanUpgrade(&unit, false), "no XP2 row");
+    f.defs[sword].resource_cost = 20;
+    plot.purchased.reset();
+    check(m.CanUpgrade(&unit, false), "no owning city");
+    f.player.movement.units.at(old_id).remaining_q8 = 0;
+    check(m.CanUpgrade(&unit, false) && !m.CanStart(&unit, true), "move gate before visible flag");
+    unit.operations.location = init::invalid;
+    check(!m.CanUpgrade(&unit, false), "no plot");
+    f.config.slots[0].level = init::barbarian;
+    check(!m.CanUpgrade(&unit, true), "barbarian hidden");
+    check(f.player.units.size() == 2 && !unit.health.delayed_death &&
+          f.resources.Stock()[0].amounts[0] == 100 && f.gameplay.calls == 601, "read-only validation");
+}
+
+void experience() {
+    Fixture f;
+    auto& xp = f.xp(f.old());
+    std::vector<Id> levels;
+    xp.report = [&](Hash event, Id value) {
+        check(event == 0xa038d885 && xp.GetLevel() == value, "level stored before event");
+        levels.push_back(value);
+    };
+    SetLevel(xp, 2);
+    SetLevel(xp, 2);
+    check(levels == std::vector<Id>{2, 2}, "unconditional level report");
+    ResetCanPromote(xp, true);
+    check(xp.can_promote && xp.at_threshold && !xp.notify_needed, "reset flags");
+    xp.notify_needed = true;
+    ResetCanPromote(xp, false);
+    check(!xp.can_promote && !xp.at_threshold && xp.notify_needed, "notification independent");
+    Veteran v;
+    v.attacking_q8 = 25 * 256;
+    v.ChangeGeneralExperienceModifier(33);
+    check(v.general_q8 == 84 && v.GetExperienceModifier(false, 50) == 212 &&
+          v.GetExperienceModifier(true, 50) == 276, "percent conversion and attack gate");
+    v.ChangeGeneralExperienceModifier(-33);
+    check(v.general_q8 == -1, "negative modifier floors");
+}
+
+void abilities() {
+    Fixture f;
+    auto& unit = f.old();
+    auto& m = f.manager;
+    auto& state = m.veterans[unit.id];
+    m.abilities = {{true, true}, {false, false, true}, {true, false, false, {13}}};
+    auto& civilian = f.player.units.at(first);
+    check(m.CanHaveAbility(civilian, 0) && !m.CanHaveAbility(civilian, 1) &&
+          m.CanHaveAbility(unit, 1) && !m.CanHaveAbility(unit, -1), "all and combat tags");
+    check(!m.AddAbilityCount(unit, 2) && !m.ChangeAbilityCount(unit, 1, 0) &&
+          !m.ChangeAbilityCount(unit, 3, 1), "unmatched tags and invalid changes");
+    m.unit_tags[warrior] = {7, 13};
+    check(m.CanHaveAbility(unit, 2), "any shared tag qualifies");
+    std::vector<Id> calls;
+    m.ability_signal = [&](Unit&, Id index, bool added) {
+        check(state.HasAbility(index) == added, "signal observes changed count");
+        calls.push_back(added ? 10 + index : -10 - index);
+    };
+    m.ability_report = [&](Unit&, Id index, bool added) { calls.push_back(added ? index : -index); };
+    check(m.AddAbilityCount(unit, 2) && m.AddAbilityCount(unit, 1) &&
+          m.ChangeAbilityCount(unit, 2, 3) && state.abilities[2] == 4, "multiple ability counts");
+    check(state.GetAbilities() == std::vector<Id>{1, 2} && !state.HasAbility(-1) &&
+          !state.HasAbility(3), "positive counts in index order");
+    check(m.ChangeAbilityCount(unit, 2, -5) && state.abilities[2] == 0 &&
+          calls == std::vector<Id>{12, 2, 11, 1, -12, -2}, "count clamp and callbacks");
+}
+
+void setters() {
+    Fixture f;
+    auto& unit = f.old();
+    auto& m = f.manager;
+    auto& mover = f.player.movement.units.at(unit.id);
+    std::vector<Event> events;
+    m.notify = [&](Event event, Unit&) { events.push_back(event); };
+    m.SetEmbarked(unit, true);
+    m.SetEmbarked(unit, true);
+    check(m.IsEmbarked(unit), "embarked");
+    mover.activity = ops::intercept;
+    check(!m.IsEmbarked(unit), "intercept masks embarkation");
+    m.SetLevied(unit, true);
+    m.SetLevied(unit, true);
+    m.SetOriginalOwner(unit, 3);
+    check(unit.levied && mover.original_owner == 3 &&
+          events == std::vector{Event::embarked, Event::levied, Event::levied}, "setter signals");
+}
+
+void base_command() {
+    Fixture f;
+    auto& m = f.manager;
+    auto& old = f.old();
+    auto& movement = f.player.movement;
+    f.player.treasury.SetGoldBalance(256000);
+    f.xp(old).SetLevelAndExperience(2, 1);
+    f.xp(old).SetVeteranName(4);
+    old.build_charges = 3;
+    old.levied = true;
+    old.military_formation = 1;
+    old.promotions = {7, 9};
+    movement.units.at(old_id).activity = ops::sleep;
+    movement.units.at(old_id).original_owner = 2;
+    const auto parent = unit_lifetime::GetComponentID(f.player.units.at(first));
+    f.lifetime.pairings.AddChild(parent, unit_lifetime::GetComponentID(old));
+    m.abilities = {{true, true}, {false, true}, {true, true}, {true, false}};
+    auto& state = m.veterans[old_id];
+    state.general_q8 = 257;
+    state.abilities = {2, 1, 1, 1};
+    std::vector<Event> events;
+    std::vector<Id> earned;
+    bool completed = false;
+    m.notify = [&](Event event, Unit& unit) {
+        events.push_back(event);
+        if (event == Event::levied) {
+            check(unit.levied, "levy event");
+            old.promotions.insert(2);
+        }
+        if (event == Event::unit_signal) {
+            check(unit.processed_turn && f.player.max_melee == 0, "signal before stats");
+        }
+    };
+    m.base_start = [&](Unit& unit) {
+        check(&unit == &old && events.back() == Event::upgraded, "base completion on old");
+        completed = true;
+    };
+    f.grants.dispatch = [&](init::GrantStep step, Id, Unit* unit, Id) {
+        if (step != init::GrantStep::game_unit) return;
+        check(old.health.delayed_death && !old.operations.location.IsValid(), "kill before creation");
+        f.costs.entries[sword].cost = 120;
+        state.abilities.clear();
+        m.veterans[unit->id].abilities = {0, 0, 2, 0};
+        unit->promotions.insert(2);
+        f.xp(*unit).promoted = [&](Id index) {
+            old.promotions.erase(9);
+            earned.push_back(index);
+        };
+        movement.units.at(old_id).embarked = true;
+    };
+    Unit* next = m.Start(old);
+    check(next && completed && next->id == new_id && next->citizen_name == 4, "base replacement");
+    check(f.player.treasury.GetGoldBalance() == 780 * 256 && f.resources.Stock()[0].amounts[0] == 100,
+          "base command uses saved gold quote only");
+    check(next->build_charges == 0 && next->military_formation == 1 &&
+          f.player.max_melee == 45 && f.stats.GetNumUnitsConstructed(sword) == 0, "formation stats");
+    check(earned == std::vector<Id>{2, 7, 9} && next->promotions == std::set<Id>{2, 7, 9},
+          "late promotion scan then stable ordered grants");
+    check(m.veterans.at(new_id).abilities == std::vector<Id>{1, 0, 2, 0} &&
+          m.veterans.at(new_id).general_q8 == 2, "saved permanent abilities and modifier AsInt");
+    const auto& mover = movement.units.at(new_id);
+    check(mover.embarked && mover.activity == ops::sleep && mover.original_owner == 2,
+          "late embarkation, original owner and saved activity");
+    check(f.lifetime.pairings.GetParent(unit_lifetime::GetComponentID(*next)) == parent &&
+          f.lifetime.pairings.GetParent(unit_lifetime::GetComponentID(old)) == unit_lifetime::empty,
+          "parent transferred");
+    check(events == std::vector{Event::command, Event::embarked, Event::levied, Event::processed,
+                                Event::unit_signal, Event::upgraded}, "base order");
+}
+
+// Selected observations from native-small-unit-upgrade-1/action/unit-upgrade.jsonl.
+void archived_command() {
+    Fixture f;
+    auto& m = f.manager;
+    auto& unit = f.old();
+    unit.health.SetDamage(25, f);
+    auto& source = f.xp(unit);
+    source.SetLevelAndExperience(2, 1);
+    source.SetPromotion(7);
+    check(source.GetExperienceForNextLevel() == 45 && !source.can_promote, "setup experience");
+    f.player.treasury.SetGoldBalance(0);
+    check(m.GetUpgradeUnitType(&unit) == 33 && m.GetUpgradeCost(&unit) == 110 &&
+          !m.CanStart(&unit, false) && f.player.units.size() == 2, "zero-gold rejection");
+    f.player.treasury.SetGoldBalance(256000);
+    check(m.CanStart(&unit, false) && m.GetUpgradeResourceCost(unit) == 20, "funded quote");
+    check(unit.type == 21 && f.grants.types[unit.type].hash == 0xe9b57b30 &&
+          f.player.movement.units.at(old_id).formation == old_id, "Warrior identity");
+    check(f.gameplay.seed == 3017048674u && f.gameplay.calls == 601 &&
+          f.gameplay.resets == 0 && f.gameplay.sync == 1, "gameplay RNG before");
+    Unit* next = m.StartXP2(unit);
+    check(next && next->id == new_id && next->type == 33 && f.player.units.size() == 3 &&
+          f.player.units.contains(first) && f.player.units.contains(old_id), "post-command IDs");
+    const auto& xp = f.xp(*next);
+    check(xp.level == 2 && xp.points == 1 && !xp.can_promote && !xp.at_threshold &&
+          !xp.notify_needed && xp.HasPromotion(7) && source.HasPromotion(7), "Battlecry on both");
+    check(f.player.treasury.GetGoldBalance() == 227840 &&
+          f.gameplay.calls == 601 && f.gameplay.seed == 3017048674u &&
+          f.gameplay.resets == 0 && f.gameplay.sync == 1, "post-command gold and RNG");
+    const auto& mover = f.player.movement.units.at(new_id);
+    const auto& formation = f.player.movement.formations.at(new_id);
+    check(f.grants.types[next->type].hash == 0x74833954 && mover.formation == new_id &&
+          mover.activity == ops::awake && f.player.formation_locations.at(new_id) == center &&
+          formation.remaining_q8 == 0 && formation.domain == 2 &&
+          formation.members == std::vector<Hash>{new_id}, "Swordsman formation");
+    // Additional state assertions from the call sequence.
+    check(unit.health.delayed_death && unit.operations.IsDelayedDeath() &&
+          !unit.operations.location.IsValid() && next->operations.location == center &&
+          next->health.damage == 25 && next->processed_turn, "delayed kill and replacement");
+    const auto stack = f.grants.occupants.GetUnits(center, 0);
+    check(stack.size() == 1 && stack[0].id == new_id && f.player.movement.units.at(new_id).remaining_q8 == 0,
+          "map placement and exhaustion");
+    check(f.resources.Stock()[0].amounts[0] == 80 && f.climate.consumed.empty() &&
+          f.player.max_melee == 35, "iron payment and strength");
+}
+
+void xp2_payment() {
+    Fixture f;
+    auto& m = f.manager;
+    auto& unit = f.old();
+    f.player.treasury.SetGoldBalance(256000);
+    f.climate.definitions[0] = {2, 3};
+    f.xp(unit).can_promote = true;
+    std::vector<Event> order;
+    bool paid = false, completed = false;
+    m.notify = [&](Event e, Unit&) {
+        order.push_back(e);
+        if (e == Event::processed) {
+            f.costs.entries[sword].resource_cost = 12;
+            f.costs.entries[sword].cost = 100;
+        }
+        if (e == Event::upgraded) {
+            check(f.climate.co2_by_usage[3] == 36 && f.player.max_melee == 35, "climate then stats");
+        }
+    };
+    f.training.resource_effects.amount_changed = [&](Id index, ResourceOwnership kind, Id amount) {
+        check(index == 0 && kind == ResourceOwnership::Owned && amount == -12 &&
+              f.player.max_melee == 0 && f.climate.consumed.empty(), "late resource quote");
+        paid = true;
+    };
+    m.base_start = [&](Unit& old) {
+        check(paid && order.back() == Event::upgraded && &old == &unit, "command completion");
+        completed = true;
+    };
+    Unit* next = m.StartXP2(unit);
+    check(next && completed && f.xp(*next).can_promote && f.xp(*next).at_threshold &&
+          !f.xp(*next).notify_needed && f.player.treasury.GetGoldBalance() == 227840, "XP2 transfer");
+    check(order == std::vector{Event::command, Event::levied, Event::processed, Event::upgraded},
+          "XP2 omits game unit signal");
+    for (int i = 0; i < 5; ++i) {
+        Fixture other;
+        auto& old = other.old();
+        auto& queue = other.cities.players.at(0).cities.at(first).queue;
+        other.player.treasury.SetGoldBalance(256000);
+        if (i == 0) other.config.slots[0].level = religion::minor_level;
+        if (i == 1) queue.SetIgnoreStrategicResourceRequirements(true);
+        if (i == 2) old.levied = other.manager.ignore_levied = true;
+        if (i == 3) other.cities.plots.at(other.map.GetPlotIndex(center)).purchased.reset();
+        if (i == 4) other.manager.ignore_strategic = true;
+        check(other.manager.StartXP2(old) &&
+              other.resources.Stock()[0].amounts[0] == (i == 4 ? 80 : 100), "XP2 payment gates");
+    }
+}
+
+void operation() {
+    Fixture f;
+    auto& old = f.old();
+    auto& m = f.manager;
+    Operation handler{m};
+    check(Operation::GetOperationHash() == 0xd25fe9ae && handler.GetHash() == 0xd25fe9ae,
+          "operation constructor");
+    ops::Context context{};
+    context.owner = 0;
+    context.unit_id = old_id;
+    context.handlers.emplace(13, &handler);
+    ops::Manager actor{f.player.movement.units.at(old_id), old.operations, nullptr, context, f};
+    ops::Node node{13, 1, ops::awake, -1};
+    check(!handler.CanStart(actor, node, {}, false) && !handler.CanStart(actor, node, center, true),
+          "disabled operation");
+    f.player.treasury.SetGoldBalance(256000);
+    f.grants.types[sword].build_charges = 2;
+    old.build_charges = 3;
+    old.promotions = {7};
+    f.xp(old).points = 15;
+    m.veterans[old_id].general_q8 = 256;
+    m.abilities = {{true, true}};
+    m.AddAbilityCount(old, 0);
+    f.grants.dispatch = [&](init::GrantStep step, Id, Unit*, Id) {
+        if (step == init::GrantStep::game_unit) f.costs.entries[sword].cost = 100;
+    };
+    std::vector<Event> events;
+    m.notify = [&](Event e, Unit&) { events.push_back(e); };
+    ops::StartData data;
+    handler.Start(actor, node, data);
+    auto& next = f.player.units.at(new_id);
+    check(data.remove && data.action && next.build_charges == 5 && next.promotions.contains(7),
+          "operation charges, promotions and completion");
+    check(!f.xp(next).can_promote && !f.xp(next).at_threshold && f.xp(next).notify_needed &&
+          m.veterans[new_id].general_q8 == 0 && !m.veterans[new_id].HasAbility(0),
+          "unconditional reset, no ability or modifier transfer");
+    check(f.player.treasury.GetGoldBalance() == 870 * 256 &&
+          f.resources.Stock()[0].amounts[0] == 100, "operation prices after creation");
+    check(events == std::vector{Event::operation, Event::levied, Event::processed, Event::unit_signal,
+                                Event::upgraded}, "operation order");
+}
+
+void promotion_draws() {
+    Fixture f;
+    f.player.treasury.SetGoldBalance(256000);
+    f.classes[sword].random_choices = 1;
+    f.pool.selections = {{2, 0}, {3, 0}};
+    f.xp(f.old()).points = 15;
+    auto* next = f.manager.StartXP2(f.old());
+    check(next && f.xp(*next).can_promote && f.xp(*next).at_threshold &&
+          f.xp(*next).notify_needed && f.pool.proposed == std::vector<ProposedPromotion>{{2, new_id}} &&
+          f.gameplay.calls == 603 && f.gameplay.seed == 846759088, "random promotion choices");
+    PromoteUnit notice;
+    notice.AddPromotableUnit(unit_lifetime::GetComponentID(f.old()));
+    notice.AddPromotableUnit(unit_lifetime::GetComponentID(*next));
+    f.cities.find_promotion = [&](Id) { return &notice; };
+    f.experience.erase(old_id);
+    check(f.lifetime.DoDelayedDeath(f.old()) && !f.player.units.contains(old_id) &&
+          notice.units.size() == 1 && notice.units[0].id == new_id, "later promotion cleanup");
+}
+
+void failed_creation() {
+    for (int handler = 0; handler < 3; ++handler) {
+        Fixture f;
+        auto& old = f.old();
+        f.grants.types[warrior].upgrades.clear();
+        f.player.treasury.SetGoldBalance(256000);
+        // Bypass CanStart to exercise InitUnit returning null.
+        if (handler == 0) check(!f.manager.Start(old), "base creation failure");
+        if (handler == 1) check(!f.manager.StartXP2(old), "XP2 creation failure");
+        if (handler == 2) {
+            ops::Context context{};
+            context.unit_id = old_id;
+            ops::Manager actor{f.player.movement.units.at(old_id), old.operations, nullptr, context, f};
+            ops::StartData data;
+            Operation{f.manager}.Start(actor, {}, data);
+            check(data.action && data.remove, "operation completion on failure");
+        }
+        check(f.player.units.size() == 2 && old.health.delayed_death &&
+              f.player.treasury.GetGoldBalance() == 256000, "delayed kill retained without payment");
+    }
+}
+
+} // namespace
+
+int main() {
+    prices();
+    quotes();
+    legality();
+    experience();
+    abilities();
+    setters();
+    base_command();
+    archived_command();
+    xp2_payment();
+    operation();
+    promotion_draws();
+    failed_creation();
+}

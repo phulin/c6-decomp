@@ -1,0 +1,28 @@
+rva	implementation	test	status	limits
+0x263d9c0	c6::unit_upgrade::Manager::SetOriginalOwner	tests/unit_upgrade.cpp setters	implemented	-
+0x26b0c40	c6::unit_upgrade::ResetCanPromote	tests/unit_upgrade.cpp experience	implemented	Preserves notification state.
+0x2bed4f0	c6::unit_upgrade::Territory::GetDiplomaticTerritory	tests/unit_upgrade.cpp legality	implemented	Supplied suzerain and alliance queries.
+0x2bf4260	c6::unit_upgrade::Rules::GetUpgradeCost	tests/unit_upgrade.cpp prices	implemented	Standard parameter defaults. Supply current player costs, speed and discounts.
+0x2c12ca0	c6::unit_upgrade::Manager::IsEmbarked	tests/unit_upgrade.cpp setters	implemented	-
+0x2c189f0	c6::unit_upgrade::SetLevel	tests/unit_upgrade.cpp experience	implemented	Optional level report.
+0x2c18be0	c6::unit_upgrade::Veteran::GetExperienceModifier	tests/unit_upgrade.cpp experience	implemented	Supplied government bonus c819e0a3.
+0x2c18cc0	c6::unit_upgrade::Veteran::ChangeGeneralExperienceModifier	tests/unit_upgrade.cpp experience	implemented	-
+0x2c27390	c6::unit_upgrade::Manager::SetLevied	tests/unit_upgrade.cpp setters	implemented	Optional game signal.
+0x2c28a70	c6::unit_upgrade::Manager::SetEmbarked	tests/unit_upgrade.cpp setters	implemented	Optional report.
+0x2c291e0	c6::unit_upgrade::Manager::CanHaveAbility	tests/unit_upgrade.cpp abilities	implemented	Resolved tags and definition indices.
+0x2c29320	c6::unit_upgrade::Veteran::GetAbilities	tests/unit_upgrade.cpp abilities	implemented	-
+0x2c293b0	c6::unit_upgrade::Veteran::HasAbility	tests/unit_upgrade.cpp abilities	implemented	Collection indices.
+0x2c29410	c6::unit_upgrade::Manager::ChangeAbilityCount	tests/unit_upgrade.cpp abilities	implemented	Collection indices. Supply ability subscribers.
+0x2c295a0	c6::unit_upgrade::Manager::AddAbilityCount	tests/unit_upgrade.cpp abilities	implemented	-
+0x2c48bd0	c6::unit_upgrade::Manager::GetUpgradeUnitType	tests/unit_upgrade.cpp quotes	implemented	Uses the bound player and StartingGrants graph.
+0x2c48c40	c6::unit_upgrade::Manager::GetUpgradeCost	tests/unit_upgrade.cpp quotes	implemented	Uses live costs and unit discount.
+0x2c48ce0	c6::unit_upgrade::Manager::CanUpgrade	tests/unit_upgrade.cpp legality	implemented	Structured failures omit localized text. Uses purchasing city and XP2 definition views.
+0x2c49160	c6::unit_upgrade::Manager::GetUpgradeResourceCost	tests/unit_upgrade.cpp quotes	implemented	Current player production costs and supplied player modifiers.
+0x2c49340	c6::unit_upgrade::Manager::ResourceForUpgrade	tests/unit_upgrade.cpp quotes	implemented	Resolved resource indices.
+0x2d918b0	c6::unit_upgrade::Manager::CanStart	tests/unit_upgrade.cpp legality	implemented	Handler only. Outer command manager supplies phase and queue gates.
+0x2d918f0	c6::unit_upgrade::Manager::Start	tests/unit_upgrade.cpp base_command	implemented	Bound lifetime and training managers. Resolved name index. Command completion and subscribers supplied.
+0x2d94230	c6::unit_upgrade::Manager::StartXP2	tests/unit_upgrade.cpp archived_command	implemented	Also xp2_payment, promotion_draws and failed_creation. Shares partial placement and resolved name representation. Subscribers and base completion supplied.
+0x2db8e50	c6::unit_upgrade::Operation::Operation	tests/unit_upgrade.cpp operation	implemented	Local registration binds player manager.
+0x2db8e80	c6::unit_upgrade::Operation::CanStart	tests/unit_upgrade.cpp operation	implemented	Always false.
+0x2db8e90	c6::unit_upgrade::Operation::Start	tests/unit_upgrade.cpp operation	implemented	Direct invocation. Shares partial placement, resolved names and supplied subscribers. Also failed_creation.
+0x2db9380	c6::unit_upgrade::Operation::GetOperationHash	tests/unit_upgrade.cpp operation	implemented	-
