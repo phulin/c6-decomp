@@ -1,0 +1,18 @@
+rva	implementation	test	status	limits
+0x20e82e0	c6::unit_lifetime::GetComponentID	tests/unit_lifetime.cpp test_promotions	implemented	Unit component type 1.
+0x26967b0	c6::unit_lifetime::Pairings::AddChild	tests/unit_lifetime.cpp test_pairings	implemented	Optional report subscriber.
+0x26969d0	c6::unit_lifetime::Pairings::RemoveChild	tests/unit_lifetime.cpp test_pairings	implemented	Optional report subscriber.
+0x2696b40	c6::unit_lifetime::Pairings::MoveChild	tests/unit_lifetime.cpp test_pairings	implemented	-
+0x2696bb0	c6::unit_lifetime::Pairings::GetParent	tests/unit_lifetime.cpp test_pairings	implemented	Returns component value.
+0x2696c70	c6::unit_lifetime::Pairings::GetChildren	tests/unit_lifetime.cpp test_pairings	implemented	-
+0x2696d60	c6::unit_lifetime::Pairings::GetNumChildren	tests/unit_lifetime.cpp test_pairings	implemented	-
+0x26aeff0	c6::unit_lifetime::Manager::Kill	tests/unit_lifetime.cpp test_lifetime, test_children	implemented	Stock DestroyUnit binding. Player argument unused.
+0x26af000	c6::unit_lifetime::Manager::DestroyUnit	tests/unit_lifetime.cpp test_lifetime, test_neighbors, test_children	implemented	Consistent map and roster, supplied formation ZOC query and acyclic child links.
+0x26af300	c6::unit_lifetime::Manager::DoDelayedDeath	tests/unit_lifetime.cpp test_lifetime, tests/found_city.cpp test_second	implemented	Uses the existing combat entry and the live roster.
+0x2920240	c6::unit_lifetime::Manager::IsBesieged	tests/unit_lifetime.cpp test_siege	implemented	Supplied protection, best defender, auto-siege ability, war and enemy-or-ZOC results.
+0x2920480	c6::unit_lifetime::Manager::SetSiegeStatus	tests/unit_lifetime.cpp test_siege	implemented	Live turn district, optional report subscriber.
+0x2ba5580	c6::initialization::GrantPlayer::FindByID	tests/unit_lifetime.cpp test_lifetime	implemented	Lookup in a roster with unique live low-word slots.
+0x2be1ab0	c6::unit_lifetime::Manager::CheckForSiegeNear	tests/unit_lifetime.cpp test_siege	implemented	Radius three on the supplied map.
+0x2be1ff0	c6::unit_lifetime::Manager::CheckSiegePlot	tests/unit_lifetime.cpp test_siege	implemented	Host binds valid city district components by plot index.
+0x2c15870	c6::unit_lifetime::Manager::EditUnit	tests/unit_lifetime.cpp test_lifetime	implemented	Grant player table supplies valid player instances.
+0x2d31aa0	c6::unit_lifetime::RemovePromotableUnit	tests/unit_lifetime.cpp test_promotions	implemented	Mutates the existing promotion notification and target.

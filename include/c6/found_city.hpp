@@ -6,6 +6,8 @@
 
 #include <string>
 
+namespace c6 { struct PromoteUnit; }
+
 namespace c6::found_city {
 
 using initialization::Hash;
@@ -102,6 +104,7 @@ struct World {
     std::function<std::vector<Id>(const Record&)> buyable{};
     // Plot index in the last argument. -1 when no plot is involved.
     std::function<void(Step, Record*, StartingUnit*, Id)> dispatch{};
+    std::function<PromoteUnit*(Id owner)> find_promotion{};
 
     [[nodiscard]] Id GetStartingCapitalPopulation() const;
     [[nodiscard]] Id GetStartingOtherPopulation() const;

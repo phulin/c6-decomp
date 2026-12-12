@@ -29,15 +29,16 @@ std::optional<Id> quantity(const UnitGrant& row, Hash handicap) {
     return static_cast<Id>(static_cast<Hash>(row.quantity) + adjustment);
 }
 
-// Fresh, contiguous slots only. Each successful allocation increments the
-// high word before combining it with the low 16-bit slot.
-movement::Id fresh_id(std::size_t size) {
-    if (size > 0xffff) throw std::length_error("starting component slots exhausted");
-    const auto slot = static_cast<movement::Id>(size);
-    return ((slot + 1) << 16) | slot;
-}
-
 } // namespace
+
+// Local slot selection shared by units and formations. The maps own the objects.
+movement::Id ComponentSlots::Allocate(std::size_t count) {
+    if (count > 0xffff) throw std::length_error("component slots exhausted");
+    const auto slot = released.empty() ? static_cast<Hash>(count) : released.back();
+    if (!released.empty()) released.pop_back();
+    serial += 0x10000u;
+    return serial | slot;
+}
 
 // Linux XP2 RVA 0x2d577c0
 Hash MakeHash(const char* name) {
@@ -176,6 +177,15 @@ const StartingUnit* GrantPlayer::Find(Id type) const {
         if (MatchesType(unit, type)) return &unit;
     }
     return nullptr;
+}
+
+// The native container looks up the low word alone, even for an old ID.
+// Linux XP2 RVA 0x2ba5580
+StartingUnit* GrantPlayer::FindByID(movement::Id id) {
+    if (id == none) return nullptr;
+    const auto slot = id & 0xffff;
+    const auto it = units.lower_bound(slot);
+    return it != units.end() && (it->first & 0xffff) == slot ? &it->second : nullptr;
 }
 
 // Linux XP2 RVA 0x1fccc80
@@ -521,6 +531,7 @@ void StartingGrants::AssignBasePromotions(StartingUnit* unit) {
 bool StartingGrants::InitializeUnit(StartingUnit& unit) {
     const auto& type = types.at(unit.type);
     auto& moving = State(unit.owner).movement.units.at(unit.id);
+    unit.health.combat = type.combat;
     unit.military_formation = type.combat > 0 ? 0 : -1;
     moving.owner = moving.original_owner = unit.owner;
     moving.type = unit.type;
@@ -548,16 +559,15 @@ bool StartingGrants::InitializeUnit(StartingUnit& unit) {
     return true;
 }
 
-// Partial. First member of a fresh formation, no recycled slots or reattachment.
+// Partial. One member per new formation, no reattachment.
 // Linux XP2 RVA 0x2b04e20
 void StartingGrants::CreateFormation(StartingUnit& unit) {
     auto& state = State(unit.owner);
     auto& roster = state.movement;
-    const auto id = fresh_id(roster.formations.size());
     auto& member = roster.units.at(unit.id);
-    if (member.formation || roster.formations.contains(id)) {
-        throw std::logic_error("expected an unassigned starting unit and fresh formation");
-    }
+    if (member.formation) throw std::logic_error("unit already assigned to a formation");
+    const auto id = state.formation_slots.Allocate(roster.formations.size());
+    if (roster.formations.contains(id)) throw std::logic_error("formation slot already in use");
     roster.formations[id].members.push_back(unit.id);
     member.formation = id;
     state.formation_locations[id] = invalid;
@@ -565,17 +575,17 @@ void StartingGrants::CreateFormation(StartingUnit& unit) {
 }
 
 // Partial. New-game parameters only, without requested IDs, existing
-// formations, scratch players, originating cities or recycled slots.
+// formations, scratch players or originating cities.
 // Linux XP2 RVA 0x2ba4f30
 StartingUnit* StartingGrants::Create(Id owner, Hash hash) {
     const auto* def = FindUnitDefinition(hash);
     if (!def) return nullptr;
     auto& state = State(owner);
     auto& roster = state.movement;
-    const auto id = fresh_id(state.units.size());
+    const auto id = state.unit_slots.Allocate(state.units.size());
     const Id type = static_cast<Id>(def - types.data());
     if (state.units.contains(id) || roster.units.contains(id)) {
-        throw std::logic_error("expected fresh starting unit slots");
+        throw std::logic_error("unit slot already in use");
     }
     auto* unit = &state.units.emplace(id, StartingUnit{owner, type, id}).first->second;
     roster.units.try_emplace(id);
@@ -586,6 +596,7 @@ StartingUnit* StartingGrants::Create(Id owner, Hash hash) {
         if (def->spy || def->archaeologist) unit->citizen_name = GetNextCitizenNameIndex(owner, 0);
     } else {
         state.units.erase(id);
+        state.unit_slots.released.push_back(static_cast<std::uint16_t>(id));
         roster.units.erase(id);
         unit = nullptr;
     }

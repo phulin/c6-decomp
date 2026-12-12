@@ -272,11 +272,13 @@ std::int32_t GetMaxDamage(std::optional<std::int32_t> override_value)
     return override_value.value_or(max_hit_points);
 }
 
+// Linux XP2 RVA 0x20a8dc0
 bool MeleeUnit::IsDead() const
 {
     return damage >= max_damage;
 }
 
+// Linux XP2 RVA 0x2c27520
 void MeleeUnit::SetDamage(std::int32_t value, HealthEffects& effects)
 {
     const auto previous = damage;
@@ -290,11 +292,13 @@ void MeleeUnit::SetDamage(std::int32_t value, HealthEffects& effects)
     }
 }
 
+// Linux XP2 RVA 0x2c27630
 void MeleeUnit::ChangeDamage(std::int32_t delta, HealthEffects& effects)
 {
     SetDamage(add(damage, delta), effects);
 }
 
+// Linux XP2 RVA 0x26af2c0
 void ChangeDamage(MeleeUnit& unit, std::int32_t delta, std::int32_t player, HealthEffects& effects)
 {
     unit.ChangeDamage(delta, effects);
@@ -303,7 +307,8 @@ void ChangeDamage(MeleeUnit& unit, std::int32_t delta, std::int32_t player, Heal
     }
 }
 
-bool DoDelayedDeath(MeleeUnit& unit, HealthEffects& effects)
+// Linux XP2 RVA 0x26af300
+bool DoDelayedDeath(MeleeUnit& unit, DeathEffects& effects)
 {
     if (!unit.delayed_death) {
         return false;

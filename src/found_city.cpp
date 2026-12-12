@@ -1,4 +1,5 @@
 #include "c6/found_city.hpp"
+#include "c6/unit_lifetime.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -475,17 +476,18 @@ void World::RemoveUnit(Id owner, movement::Id formation, movement::Id unit) {
 void World::DestroyFormation(Id owner, std::optional<movement::Id> formation) {
     if (!formation) return;
     auto& player = grants.players.at(owner);
-    player.movement.formations.erase(*formation);
+    if (player.movement.formations.erase(*formation)) {
+        player.formation_slots.released.push_back(static_cast<std::uint16_t>(*formation));
+    }
     player.formation_locations.erase(*formation);
 }
 
-// Partial. The caller supplies the later destruction boundary. Human
-// promotion notifications and recycled slot bookkeeping are omitted.
+// The caller supplies the destruction boundary and promotion lookup.
 // Linux XP2 RVA 0x2ba5310
 void World::Destroy(StartingUnit* unit) {
     if (!unit) return;
     if (!unit->operations.IsDelayedDeath()) {
-        unit->operations.delayed_death = true;
+        unit->health.delayed_death = unit->operations.delayed_death = true;
         Signal(Step::delayed_death, nullptr, unit);
     }
     const auto id = unit->id;
@@ -497,16 +499,21 @@ void World::Destroy(StartingUnit* unit) {
             DestroyFormation(unit->owner, group);
         }
     }
+    if (grants.game.config.slots.at(unit->owner).IsHuman() && find_promotion) {
+        if (auto* notice = find_promotion(unit->owner)) {
+            unit_lifetime::RemovePromotableUnit(*notice, unit_lifetime::GetComponentID(*unit));
+        }
+    }
     player.movement.units.erase(id);
     player.units.erase(id);
+    player.unit_slots.released.push_back(static_cast<std::uint16_t>(id));
 }
 
-// Partial. Splitting a group uses the starting roster's fresh formation
-// allocator. Actual roster disposal belongs to the later death processing.
+// Split a grouped unit now, but retain its own formation until disposal.
 // Linux XP2 RVA 0x2ba54b0
 void World::DelayedDestroy(StartingUnit* unit) {
     if (!unit || unit->operations.IsDelayedDeath()) return;
-    unit->operations.delayed_death = true;
+    unit->health.delayed_death = unit->operations.delayed_death = true;
     Signal(Step::delayed_death, nullptr, unit);
     auto& roster = grants.players.at(unit->owner).movement;
     auto& moving = roster.units.at(unit->id);

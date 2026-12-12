@@ -1,0 +1,69 @@
+#pragma once
+
+#include "c6/found_city.hpp"
+#include "c6/unit_activation.hpp"
+
+namespace c6::unit_lifetime {
+
+using initialization::Id;
+using initialization::Occupant;
+using initialization::StartingUnit;
+
+// Reuse the signed 16-bit player and component type and unsigned 32-bit ID.
+using Component = NotificationTarget;
+inline constexpr Component empty{-1, 0, UINT32_MAX};
+[[nodiscard]] Component GetComponentID(const StartingUnit&);
+void RemovePromotableUnit(PromoteUnit&, Component);
+
+struct Pairings {
+    enum class Event : std::uint32_t { added = 0x9442ce92, removed = 0x67872549 };
+    std::function<void(Event, Component parent, Component child)> report{};
+
+    bool AddChild(Component parent, Component child);
+    bool RemoveChild(Component parent, Component child);
+    bool MoveChild(Component parent, Component child);
+    [[nodiscard]] Component GetParent(Component child) const;
+    [[nodiscard]] const std::vector<Component>& GetChildren(Component parent) const;
+    [[nodiscard]] std::uint32_t GetNumChildren(Component parent) const;
+
+private:
+    struct Less {
+        bool operator()(Component a, Component b) const;
+    };
+    std::map<Component, std::vector<Component>, Less> children{};
+    std::map<Component, Component, Less> parents{};
+};
+
+struct District {
+    WorkerCityID city;
+    TurnDistrict& state;
+    bool siege_protection = false;
+};
+
+// One per game. Bind the same player, placement and formation stores used
+// by founding. Immediate destruction invalidates the unit and its components.
+struct Manager : combat::DeathEffects {
+    found_city::World& world;
+    Pairings pairings{};
+    // City-center plot index -> resolved valid district component.
+    std::map<Id, District> districts{};
+    std::function<bool(Id owner, movement::Id formation, PlotCoord)> in_zoc{};
+    std::function<bool(Id owner, PlotCoord)> best_defender{}, enemy_or_zoc{};
+    std::function<bool(const StartingUnit&)> auto_siege{};
+    std::function<bool(Id owner, Id other)> at_war{};
+    std::function<void(WorkerCityID, bool)> report_siege{};
+
+    explicit Manager(found_city::World& world) : world(world) {}
+
+    [[nodiscard]] StartingUnit* EditUnit(Occupant) const;
+    [[nodiscard]] bool IsBesieged(const District&, PlotCoord) const;
+    void SetSiegeStatus(District&, bool);
+    void CheckSiegePlot(PlotCoord center, Id owner, const Map::Plot&);
+    void CheckForSiegeNear(PlotCoord center, Id owner);
+    bool DestroyUnit(StartingUnit*, bool delay);
+    bool Kill(StartingUnit*, bool delay, Id player);
+    void Kill(combat::MeleeUnit&, bool delay, Id player) override;
+    bool DoDelayedDeath(StartingUnit&);
+};
+
+} // namespace c6::unit_lifetime

@@ -78,9 +78,9 @@ struct MeleeUnit {
     std::int32_t formation_adjustment = 0; // Owner bonus for this domain and formation.
     std::int32_t combat = 0;
     std::int32_t anti_air_combat = 0;
-    std::optional<std::int32_t> max_melee_trained; // Present for units using this stat.
+    std::optional<std::int32_t> max_melee_trained{}; // Present for units using this stat.
     std::int32_t combat_modifier = 0;
-    std::optional<Era> era;
+    std::optional<Era> era{};
     std::int32_t strength_per_era = 0;
     bool embarked = false;
     bool can_fight_embarked = false;
@@ -106,8 +106,8 @@ struct MeleeUnit {
     bool eligible_to_heal = false;
     bool naval_domain = false;
     std::int32_t religious_strength = 0;
-    HealingModifiers healing;
-    HealingModifiers religious_healing;
+    HealingModifiers healing{};
+    HealingModifiers religious_healing{};
 
     [[nodiscard]] bool IsDead() const;
     void SetDamage(std::int32_t value, HealthEffects& effects);
@@ -120,7 +120,13 @@ struct MeleeUnit {
 };
 
 // The caller owns the operation queue and unit lifetime. Kill is a manager request.
-class HealthEffects {
+class DeathEffects {
+public:
+    virtual ~DeathEffects() = default;
+    virtual void Kill(MeleeUnit& unit, bool delay, std::int32_t player) = 0;
+};
+
+class HealthEffects : public DeathEffects {
 public:
     virtual ~HealthEffects() = default;
     virtual void DamageChanged(const MeleeUnit& unit, std::int32_t current, std::int32_t previous,
@@ -128,12 +134,11 @@ public:
     virtual bool HealOperationAtFront(const MeleeUnit& unit) = 0;
     virtual void ClearOperations(MeleeUnit& unit) = 0;
     virtual void UnitHealed(const MeleeUnit& unit, std::int32_t requested, std::int32_t actual) = 0;
-    virtual void Kill(MeleeUnit& unit, bool delay, std::int32_t player) = 0;
 };
 
 // Manager entry points. Only the manager checks for death after damage.
 void ChangeDamage(MeleeUnit& unit, std::int32_t delta, std::int32_t player, HealthEffects& effects);
-bool DoDelayedDeath(MeleeUnit& unit, HealthEffects& effects);
+bool DoDelayedDeath(MeleeUnit& unit, DeathEffects& effects);
 
 struct HealingResource {
     bool ignores_requirement = false;

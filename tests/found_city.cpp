@@ -1,4 +1,5 @@
 #include "c6/found_city.hpp"
+#include "c6/unit_lifetime.hpp"
 
 #include <algorithm>
 #include <iostream>
@@ -338,13 +339,15 @@ void test_second() {
     w.auto_spread.insert(2);
     f.context.unit_id = f.grants.InitUnit(0, 0, second)->id;
     check(f.context.unit_id == 196610, "second settler");
-    auto manager = f.manager();
     f.tile(second).feature = 4;
     f.tile(second).continent = 8;
     w.features[4] = {true, true};
     f.steps.clear();
     ops::StartData data;
-    f.handler.Start(manager, {}, data);
+    {
+        auto manager = f.manager();
+        f.handler.Start(manager, {}, data);
+    }
     auto& player = w.players.at(0);
     auto& city = player.cities.at(next);
     // Second-city capture supplies the two locations and the first city's existence.
@@ -358,8 +361,14 @@ void test_second() {
     check(city.faith.entries.size() == 2 && city.faith.entries[1].pressure == 202 * 256 &&
           city.faith.majority == 2, "pre-creation majority spreads double pressure");
     // The second fixture stops after roster cleanup. Timing is supplied here.
-    w.Destroy(&f.roster().units.at(first));
-    w.Destroy(&f.unit());
+    const auto before = f.gameplay;
+    unit_lifetime::Manager lifetime{w};
+    check(lifetime.DoDelayedDeath(f.roster().units.at(first)) &&
+          !lifetime.DoDelayedDeath(f.roster().units.at(next)) &&
+          lifetime.DoDelayedDeath(f.unit()), "only the two consumed Settlers are disposed");
+    check(f.gameplay.seed == before.seed && f.gameplay.calls == before.calls &&
+          f.gameplay.resets == before.resets && f.gameplay.locks == before.locks &&
+          f.gameplay.sync == before.sync, "no gameplay draws in the supplied cleanup boundary");
     check(f.roster().units.size() == 1 && f.roster().units.contains(next) &&
           f.roster().movement.units.size() == 1 && f.roster().movement.formations.size() == 1 &&
           f.roster().formation_locations.size() == 1 &&
@@ -483,12 +492,12 @@ void test_removal() {
     auto& movement = group.roster().movement;
     movement.formations.at(first).members.push_back(next);
     movement.units.at(next).formation = first;
-    movement.formations.erase(next);
-    group.roster().formation_locations.erase(next);
+    group.w.DestroyFormation(0, next);
+    constexpr Hash split = 0x30001;
     group.w.DelayedDestroy(&group.unit());
     check(movement.formations.at(first).members == std::vector<Hash>{next} &&
-          movement.formations.at(next).members == std::vector<Hash>{first} &&
-          movement.units.at(first).formation == next, "group split");
+          movement.formations.at(split).members == std::vector<Hash>{first} &&
+          movement.units.at(first).formation == split, "group split reuses the freed slot");
 }
 
 } // namespace

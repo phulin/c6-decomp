@@ -1,7 +1,7 @@
 # Settler founding on Linux XP2
 
 [Function records](functions/found_city.tsv) cover 39 distinct addresses.
-28 have their gameplay control flow implemented and 11 are partial. The
+30 have their gameplay control flow implemented and nine are partial. The
 [tests](../tests/found_city.cpp) call each directly.
 
 ## Using the operation
@@ -76,9 +76,9 @@ needed for a majority after creation.
 Even if creation returns null, Start calls delayed destruction and sets
 the action flag. An ordinary Settler leaves the map immediately and
 retains its roster and formation entries. Later disposal through
-`World::Destroy` invalidates those references. Call it only at an
-externally supplied death-processing boundary after releasing the unit
-manager and any formation references.
+[unit lifetime](unit_lifetime.md) invalidates those references. Supply
+the processing boundary after releasing the operation manager and any
+formation references.
 
 ## Evidence and limits
 
@@ -104,8 +104,8 @@ manager and any formation references.
   workers, influence, terrain and activation inputs. The opening and
   second-city checks compare selected fields only. No full snapshot,
   map generation or live engine comparison ran.
-* Fresh allocation assumes contiguous starting slots. Reuse after
-  destruction remains unsupported. The district, terrain, improvement
+* City allocation assumes contiguous starting slots. Unit and formation
+  slots can be reused after destruction. The district, terrain, improvement
   and building paths omit detailed builder effects. External effects
   include naming, AI, visibility, expulsion, cost refreshes, starting
   building grants and signal subscribers. City initialization and

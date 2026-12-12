@@ -19,7 +19,7 @@ rva	implementation	test	status	limits
 0x2a59150	c6::found_city::World::AddPalace	tests/found_city.cpp test_placement	partial	Complete ordinary buildings in a fresh capital. No conflicting orders, resource effects or replacement logic.
 0x2a59a90	c6::found_city::World::GetOriginalCapitalCity	tests/found_city.cpp test_rules	implemented	Fresh city order, supplied ever-alive player list.
 0x2a5c7a0	c6::found_city::World::Set(Record&, PlotCoord, bool)	tests/found_city.cpp test_placement	implemented	-
-0x2b04ee0	c6::found_city::World::DestroyFormation	tests/found_city.cpp test_removal	implemented	Removes both formation and location records. No slot recycling.
+0x2b04ee0	c6::found_city::World::DestroyFormation	tests/found_city.cpp test_removal	implemented	Removes both records and releases the slot.
 0x2b2bcd0	c6::found_city::World::GetStartingCapitalPopulation	tests/found_city.cpp test_rules	implemented	-
 0x2b2bd10	c6::found_city::World::GetStartingOtherPopulation	tests/found_city.cpp test_rules	implemented	-
 0x2b2bd50	c6::found_city::World::GetStartingCapitalHousing	tests/found_city.cpp test_rules	implemented	-
@@ -27,8 +27,8 @@ rva	implementation	test	status	limits
 0x2b2bdd0	c6::found_city::World::GetStartingCapitalAmenities	tests/found_city.cpp test_rules	implemented	-
 0x2b2be00	c6::found_city::World::GetStartingOtherAmenities	tests/found_city.cpp test_rules	implemented	-
 0x2b2be30	c6::found_city::World::GetNumTiles	tests/found_city.cpp test_rules	implemented	-
-0x2ba5310	c6::found_city::World::Destroy	tests/found_city.cpp test_removal, test_second	partial	Caller supplies destruction timing. Promotion notifications and slot recycling omitted.
-0x2ba54b0	c6::found_city::World::DelayedDestroy	tests/found_city.cpp test_removal	partial	Splitting requires fresh formation IDs. Does not perform later disposal.
+0x2ba5310	c6::found_city::World::Destroy	tests/unit_lifetime.cpp test_promotions, tests/found_city.cpp test_second	implemented	Caller supplies destruction timing and promotion lookup.
+0x2ba54b0	c6::found_city::World::DelayedDestroy	tests/found_city.cpp test_removal, tests/unit_lifetime.cpp test_promotions	implemented	Retains the roster until disposal.
 0x2bd5680	c6::found_city::World::EnumerateCityMinimumDistancePlots	tests/found_city.cpp test_location	implemented	Directly tested. Placement visitor produces reports only.
 0x2bd57d0	c6::found_city::World::FindCityWithinMinimumDistanceToCity	tests/found_city.cpp test_location	implemented	-
 0x2bf1580	c6::found_city::World::CanSetOriginalCapital	tests/found_city.cpp test_rules	implemented	-

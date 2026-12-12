@@ -52,6 +52,7 @@ cpp_checks!(initialization);
 cpp_checks!(starting_grants);
 cpp_checks!(found_city);
 cpp_checks!(builder);
+cpp_checks!(unit_lifetime);
 cpp_checks!(research);
 cpp_checks!(production);
 cpp_checks!(movement);

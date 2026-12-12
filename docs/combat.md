@@ -78,7 +78,8 @@ resolves the dynamic property and keeps the field current.
 `HealthEffects` supplies the operation queue, reporting, signals and unit
 manager. `HealOperationAtFront` means the queue is nonempty and its first
 operation is Heal. `ClearOperations` requests a clear of the entire queue.
-Queue mutation, event subscribers and destruction are external. Callbacks
+Queue mutation and event subscribers remain external. The [unit lifetime
+manager](unit_lifetime.md) can handle destruction. Callbacks
 must preserve the unit's lifetime through any subsequent work in that call.
 The following addresses refer to the same Linux XP2 binary as above.
 
@@ -100,12 +101,8 @@ improvement, city and governor queries. Absent bonuses are zero. Naval domain
 is independent of formation class. Stock rates and the strategic minimum
 come from the base global parameters XML. No local RNG draw occurs.
 
-The Kill callback marks the limit of this reconstruction. The native manager
-forwards to DestroyUnit (`0x26aeff0`, `0x26af000`), which also checks nearby
-formations, pairings and siege. The player path DelayedDestroy
-(`0x2ba54b0`) guards an already delayed unit and sets the flag before
-signaling, formation work and placement removal. The test callback sets
-the flag to exercise the later manager check. It does not simulate these
-world changes, owner removal or repeated destruction. The new direct tests
-are instruction-derived, with no native replay or live comparison for these
-state transitions.
+Forward the Kill callback to `unit_lifetime::Manager` for units owned by
+the starting roster. The manager handles nearby formations, paired units,
+siege and roster disposal. The standalone damage tests use a recording
+callback. The separate lifetime tests apply lethal damage and delayed
+cleanup to live roster entries with synthetic inputs.

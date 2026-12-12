@@ -1,0 +1,96 @@
+# Unit destruction on Linux XP2
+
+The [function records](functions/unit_lifetime.tsv) cover 17 directly tested
+addresses. Sixteen are new. The existing combat function at 0x26af300 now
+also runs against the [starting roster](starting_grants.md). The player
+destruction functions remain in [founding](functions/found_city.tsv).
+
+## Binding the manager
+
+Construct one `unit_lifetime::Manager` per game with the same
+`found_city::World` used for settlement and builder actions. Provide map
+geometry, indexed plots, layer occupants, roster and formation locations.
+The grant player table supplies the valid players for unit lookup. Each
+starting unit owns its operations and combat health. Creation sets the
+health owner, ID and melee strength. Other combat modifiers still need
+resolved inputs. The two delayed-death fields represent the same XP2
+flag. Player destruction updates both before signaling. Keep them in sync
+when importing state.
+
+* Forward `HealthEffects::Kill` to `manager.Kill(health, delay, player)`.
+  Pass the live roster's health record. For explicit requests use the
+  pointer overload, which returns false for a null unit.
+* Use `manager.DoDelayedDeath(unit)` at a supplied processing boundary.
+  A true result invalidates the unit, movement, health and operation
+  references and can destroy a formation. Release borrowed handles before
+  cleanup. The end-turn loop at 0x2ba8316 calls `World::Destroy` directly
+  for the units it collected. It bypasses the manager's preliminary work.
+* Bind `world.find_promotion` to the [unit activation](unit_activation.md)
+  lookup for human players. A missing lookup means no notification.
+  Register pairings in the manager. Keep unit child links acyclic and
+  preserve active objects and occupant traversals in callbacks.
+* Supply `in_zoc` for flagged adjacent formations. Populate `districts`
+  by plot index for each valid city-center district, borrowing the
+  corresponding `TurnDistrict` and supplying its city key and protection.
+  Supply `best_defender` for the district location with attacker -1,
+  owner as opponent, null unit and flags 1. Bind `enemy_or_zoc`,
+  `auto_siege` (the unit ability ABILITY_AUTO_SIEGE) and `at_war`
+  to current state. Pairing and siege report subscribers are optional.
+
+## Ordering
+
+The pinned library's debug symbols give boolean results for Kill,
+DestroyUnit and DoDelayedDeath. Kill jumps to virtual slot 0x70 and the
+stock DestroyUnit ignores the player argument. It checks all six adjacent
+plots on the unit's layer in direction and occupant order. A formation
+already marked as having moved into a zone of control is tested again at
+its own location and reports even an unchanged true value.
+
+DestroyUnit copies the children before recursion. Child IDs resolve
+through the dying unit's owner. Each found child receives Kill with
+delay and player -1, including when the parent is destroyed immediately.
+Each unit unlinks itself before checking siege. Missing children leave
+their links untouched. Only after these steps does an already delayed
+unit skip a repeated delayed request. Immediate destruction always
+continues to the player roster.
+
+The siege visitor checks other players' city plots at distances one
+through three. Protection prevents siege and a matching defender
+forces it. Otherwise all passable adjacent plots must qualify as enemy
+or controlled, unless a surface unit with the ability and a hostile owner
+forces siege first. A gap does not stop the remaining ability checks.
+A change writes the shared district state before event 0xfbada2c8.
+
+Delayed destruction marks the unit, detaches a grouped member into a
+separate formation and removes placement. Immediate disposal also removes
+formation membership, frees an empty formation and removes a human unit
+from notification 0x2ba6e111 before erasing it. Removing the last listed
+unit leaves the old notification target intact.
+
+The grants code models the slot behavior of unit and formation containers
+without implementing their allocators. Removal at 0x2baa8e0 and 0x2b05730
+pushes the slot onto the head of the free list. Allocation at 0x2baa4f0
+and 0x2b053a0 increments an independent high word before combining it with
+the selected slot. Unit iteration uses slot order. The underlying lookup
+at 0x2baa650 excludes 0xffffffff, then uses only the low word. A stale ID
+can resolve to a replacement. Use the grant creation and destruction paths
+to maintain free lists. Loading sparse containers, requested IDs, allocator
+failure and full capacity are outside this representation.
+
+## Evidence and limits
+
+Disassembly and debug information come from the pinned Linux XP2 library
+with SHA-256 prefix a0b6611f45ed28fa. The local inventory identifies the
+direct call edges and the siege visitor at 0x2be1ff0. The [founding
+test](../tests/found_city.cpp) checks the owner 0 roster against the
+before and after component lists in
+`c6-re/artifacts/linux-second-city/native-1/action`. Settlers 65536 and
+196610 and their formations disappear. Warrior 131073 remains in slot 1
+with formation 131073. The test supplies the boundary and checks that
+the cleanup itself leaves gameplay RNG unchanged. The capture includes
+other work and does not isolate the calls or their RNG use.
+
+The [direct checks](../tests/unit_lifetime.cpp) use synthetic inputs.
+There was no live engine comparison. Automatic scheduling, general sight
+and placement subscribers, former group reports, notification discovery,
+and draws inside supplied effects remain external.

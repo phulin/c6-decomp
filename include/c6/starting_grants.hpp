@@ -54,6 +54,7 @@ struct StartingUnit {
     bool zoc = false;
     std::set<Id> promotions{};
     skip_turn::Operations operations{};
+    combat::MeleeUnit health{.owner = owner, .id = id};
 };
 
 struct BasePromotion {
@@ -68,6 +69,21 @@ struct WeightedChoice {
     Id index, weight;
 };
 
+// Local representation of the unit and formation free lists. Fresh slots
+// follow the last occupied slot once all released entries have been reused.
+struct ComponentSlots {
+    Hash serial = 0;
+    std::vector<std::uint16_t> released{};
+    movement::Id Allocate(std::size_t count);
+};
+
+struct SlotOrder {
+    bool operator()(movement::Id a, movement::Id b) const {
+        if ((a & 0xffff) != (b & 0xffff)) return (a & 0xffff) < (b & 0xffff);
+        return a < b;
+    }
+};
+
 struct GrantPlayer {
     Treasury treasury;
     religion::PlayerReligion religion;
@@ -77,7 +93,8 @@ struct GrantPlayer {
     research::ResearchEffects research_effects{};
     policies::Observer policy_observer{};
     movement::Player movement{};
-    std::map<movement::Id, StartingUnit> units{};
+    ComponentSlots unit_slots{}, formation_slots{};
+    std::map<movement::Id, StartingUnit, SlotOrder> units{};
     std::map<movement::Id, PlotCoord> formation_locations{};
     std::vector<Id> build_units{};
     std::vector<BasePromotion> base_promotions{};
@@ -89,6 +106,7 @@ struct GrantPlayer {
 
     [[nodiscard]] static bool MatchesType(const StartingUnit&, Id type);
     [[nodiscard]] const StartingUnit* Find(Id type) const;
+    [[nodiscard]] StartingUnit* FindByID(movement::Id id);
     [[nodiscard]] Id GetBuildUnit(Id type) const;
     void ChangeAddOnDistrictFounding(Hash district, Hash unit, Id delta);
     void UpdateMaxMeleeStrengthTrained(Id value);

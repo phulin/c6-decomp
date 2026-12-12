@@ -93,8 +93,8 @@ domain and 512 raw moves also agree with the separate
 and its four formation records. Other checks, including RNG states, use
 synthetic inputs. No live engine comparison or generated-map comparison ran.
 
-This path covers fresh, contiguous allocations, ordinary single-unit
-formations and default creation parameters. Recycled slots, requested IDs,
+This path covers fresh allocations, [slot reuse](unit_lifetime.md),
+ordinary single-unit formations and default creation parameters. Requested IDs,
 scratch players, special unit components, custom placement filters,
 barbarian clan restrictions, full visibility and plot-entry consequences,
 and the general diplomatic point history remain incomplete. A missing minor
