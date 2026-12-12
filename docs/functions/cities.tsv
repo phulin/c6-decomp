@@ -5,10 +5,10 @@ rva	implementation	test	status	limits
 0x20a8d60	c6::Treasury::GetLastIncome	tests/treasury.cpp CheckTurn	implemented	-
 0x271a2d0	c6::Treasury::GetBankruptcyAmenities	tests/treasury.cpp CheckPenalties	implemented	-
 0x271a320	c6::CityGrowth::GetFood	tests/growth.cpp CheckFood	implemented	-
-0x284db80	c6::CityBuildQueue::AddProgress	tests/production.cpp CheckOverflow	partial	Erases completed front only. Omits removal hook and pending front flag.
+0x284db80	c6::CityBuildQueue::JustPopFront	tests/production.cpp CheckQueueFront	implemented	Checks resource reservation before removing the order.
 0x284dea0	c6::CityBuildQueue::DoBuilds	tests/production.cpp CheckBuilds	implemented	Uses bound city yield and project reset operations.
 0x284dff0	c6::CityBuildQueue::GetCurrentProductionKind	tests/production.cpp CheckQueries	implemented	-
-0x284e030	c6::CityBuildQueue::AddProgress	tests/production.cpp CheckOverflow	partial	Prevalidated orders only. Omits legality checks, front callbacks and production rechecks.
+0x284e030	c6::CityBuildQueue::AddProgress	tests/production.cpp CheckOverflow	partial	Prevalidated orders only. Omits CanConstruct and rejection before reading the front.
 0x284e390	c6::CityBuildQueue::AddProgress	tests/production.cpp CheckOverflow	implemented	Forwards equal selected and generic amounts with overflow enabled.
 0x284e3e0	c6::CityBuildQueue::GetCurrentProduction	tests/production.cpp CheckQueries	implemented	-
 0x284f760	c6::CityBuildQueue::GetCurrentBuildProgress	tests/production.cpp CheckQueries	implemented	Requires progress vectors sized for the catalog.

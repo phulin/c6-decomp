@@ -190,3 +190,21 @@ This is a component-level reconstruction without a command or snapshot
 binding to Game. The arithmetic and local queue updates use no randomness.
 The tests make no claim about RNG consumed by omitted callbacks, full city
 state or live execution of the original engine.
+
+## Queue changes and decisions
+
+`JustPopFront` at `0x284db80` runs the removal hook before erasing an order.
+Only an active unit, building or project with no positive progress can
+release a reservation. A remaining order sets a pending flag. `PopFront`
+checks it immediately, while completion in `AddProgress` waits until
+overflow has been updated. A new front handler can remove its order and
+cause a nested check. A successful nested check also reports at the outer
+level. Shutdown preserves the pending flag.
+
+The city supplies the four front handlers and reservation removal through
+`QueueEffects`. Event `0x92492f56` carries change `0xd3a03c77` for a
+new front or `0x6f471c0c` for clearing a nonempty queue. `CheckProduction`
+at `0x284f6e0` requests a production decision for a live city with no
+front. `CheckProductionDecision` binds the request to the
+[notification](blocking.md) and checks expiry when a new order arrives.
+The host owns delivery and duplicate filtering.

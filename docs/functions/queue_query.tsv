@@ -1,2 +1,10 @@
 rva	implementation	test	status	limits
+0x284db60	c6::CityBuildQueue::PopFront	tests/production.cpp CheckQueueFront	implemented	-
+0x284dbc0	c6::CityBuildQueue::DoNewFrontCheck	tests/production.cpp CheckQueueFront	implemented	Caller supplies shutdown state and queue event subscriber.
+0x284dc50	c6::CityBuildQueue::OnRemoveFrontEntry	tests/production.cpp CheckQueueFront	implemented	RemoveReservedResources supplied.
+0x284dcd0	c6::CityBuildQueue::OnNewFrontEntry	tests/production.cpp CheckQueueFront	implemented	Four typed front handlers supplied.
+0x284de20	c6::CityBuildQueue::Clear	tests/production.cpp CheckQueueFront	implemented	Event subscriber supplied.
+0x284f6e0	c6::CityBuildQueue::CheckProduction	tests/production.cpp CheckProductionDecision	implemented	Caller supplies delayed death and notification sink.
 0x284f800	c6::CityBuildQueue::GetCurrentBuildProgressRequired	tests/production.cpp::CheckRequiredProgress	implemented	City and owner bound by caller. Four cost calculations supplied as callbacks.
+0x285e970	c6::CityBuildQueue::GetSize	tests/production.cpp CheckQueueFront	implemented	-
+0x285e980	c6::CityBuildQueue::GetAt	tests/production.cpp CheckQueueFront	implemented	-

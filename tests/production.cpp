@@ -1,4 +1,5 @@
 #include "c6/production.hpp"
+#include "c6/blocking.hpp"
 
 #include <array>
 #include <cstdint>
@@ -271,6 +272,89 @@ void CheckOverflow() {
         "already complete clamps remaining cost to zero");
 }
 
+void CheckQueueFront() {
+    auto q = Queue();
+    std::vector<ProductionItem> releases;
+    std::vector<c6::QueueChange> reports;
+    q.effects.release_reservation = [&](const auto& node) {
+        Check(&node == q.Front(), "release must precede removal");
+        releases.push_back(node.item);
+    };
+    q.effects.report = [&](auto change) { reports.push_back(change); };
+    Check(!q.GetSize() && !q.GetAt(0) && !q.OnNewFrontEntry(), "empty queue");
+    q.OnRemoveFrontEntry();
+    q.Clear();
+    q.entries = {{unit}, {building}, {district}, {project}};
+    Check(q.GetSize() == 4 && q.GetAt(3)->item == project && !q.GetAt(4) && !q.GetAt(UINT32_MAX),
+          "indexed order and unsigned bounds");
+    q.JustPopFront();
+    Check(q.pending_front && q.Front()->item == building && releases == std::vector{unit},
+          "defer next order");
+    q.OnRemoveFrontEntry();
+    q.effects.uninitializing = true;
+    Check(!q.DoNewFrontCheck() && q.pending_front && releases.size() == 1,
+          "unstarted order never released and shutdown preserves pending flag");
+    q.effects.uninitializing = false;
+    std::vector<int> calls;
+    q.effects.new_front[1] = [&] {
+        Check(!q.pending_front, "new order is active inside callback");
+        calls.push_back(1);
+        q.JustPopFront();
+        return false;
+    };
+    q.effects.new_front[2] = [&] { calls.push_back(2); return true; };
+    Check(q.DoNewFrontCheck() && !q.pending_front && calls == std::vector{1, 2} &&
+          releases == std::vector{unit, building} && reports == std::vector(2, c6::QueueChange::new_front),
+          "rejected building starts district and reports at both levels");
+    q.effects.new_front[3] = [&] { calls.push_back(3); return false; };
+    q.PopFront();
+    Check(calls.back() == 3 && reports.size() == 2 && !q.pending_front && releases.size() == 2,
+          "district has no reservation and unchanged project has no report");
+    q.projects_q8[0] = 1;
+    q.OnRemoveFrontEntry();
+    Check(releases.size() == 2, "fractional progress protects reservation");
+    q.projects_q8[0] = 0;
+    q.Clear();
+    Check(!q.Front() && releases.back() == project && reports.back() == c6::QueueChange::cleared,
+          "clear releases untouched project");
+    q.Clear();
+    Check(reports.size() == 3, "empty clear has no report");
+    q.entries = {{unit}};
+    q.effects.new_front[0] = [&] { calls.push_back(0); return true; };
+    Check(q.OnNewFrontEntry() && calls.back() == 0 && !q.DoNewFrontCheck(), "unit dispatch");
+    q.entries.clear();
+    q.pending_front = true;
+    Check(!q.DoNewFrontCheck() && !q.pending_front, "consume stale check even on empty queue");
+}
+
+void CheckProductionDecision() {
+    auto q = Queue();
+    c6::CityDecision city{9, false, true};
+    c6::PlayerDecisions player{.player = 0, .human = true, .cities = {&city, 1}};
+    c6::Notification decision;
+    int count = 0;
+    q.effects.choose_production = [&] {
+        ++count;
+        decision.target.id = city.id;
+        decision.InitializeDecision(c6::DecisionType::ChooseCityProduction, player);
+    };
+    q.effects.delayed_death = true;
+    q.CheckProduction();
+    q.effects.delayed_death = false;
+    q.entries = {{unit}, {building}};
+    q.CheckProduction();
+    q.effects.new_front[1] = [&] {
+        Check(!q.units_q8[0] && q.overflow_q8 == 20, "new front sees completed progress and carry");
+        return true;
+    };
+    Check(q.AddProgress({1}, 276) && !count && !q.pending_front, "next order suppresses prompt");
+    Check(q.AddProgress({1}, 256) && count == 1 && !decision.IsExpired(player),
+          "last order prompts a production choice");
+    q.entries = {{unit}};
+    city.queue_empty = false;
+    Check(decision.IsExpired(player), "new order expires production choice");
+}
+
 void CheckBuilds() {
     auto queue = Queue();
     queue.entries = {{building}};
@@ -527,6 +611,8 @@ int main() {
         CheckDistrictModifiers();
         CheckModifierOrder();
         CheckOverflow();
+        CheckQueueFront();
+        CheckProductionDecision();
         CheckBuilds();
         CheckSalvageAndFinish();
         CheckBuildingRecords();

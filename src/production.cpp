@@ -423,7 +423,7 @@ bool CityBuildQueue::CheckIfBuildingFinished(const ProductionRules& rules, Build
     }
 
     ValidateFront(*this, rules, completion);
-    entries.erase(entries.begin());
+    JustPopFront();
     previous_type_hash = rules.type_hash;
     if (completion) {
         auto& buildings = completion->buildings;
@@ -451,6 +451,7 @@ bool CityBuildQueue::AddProgress(const ProductionRules& rules, std::int32_t amou
         if (allow_overflow) {
             overflow_q8 = Add(overflow_q8, base_q8);
         }
+        CheckProduction();
         return false;
     }
 
@@ -461,28 +462,27 @@ bool CityBuildQueue::AddProgress(const ProductionRules& rules, std::int32_t amou
     const auto available = Add(amount_q8, overflow_q8);
     progress = Add(progress, Multiply(available, ProgressMultiplier(item.kind, rules, *this)));
     ClearOverflow();
+    bool finished = false;
     if (item.kind == ProductionKind::building) {
         BuildProgressStatus status;
-        if (!CheckIfBuildingFinished(rules, status, completion)) {
-            return false;
-        }
-    } else {
-        if (progress < cost) {
-            return false;
-        }
+        finished = CheckIfBuildingFinished(rules, status, completion);
+    } else if (progress >= cost) {
+        finished = true;
         if (item.kind != ProductionKind::unit) {
             progress = 0;
         }
-        entries.erase(entries.begin());
+        JustPopFront();
         if (item.kind == ProductionKind::unit) {
             progress = 0;
         }
         previous_type_hash = rules.type_hash;
     }
-    if (allow_overflow && base_q8 >= remaining) {
+    if (finished && allow_overflow && base_q8 >= remaining) {
         overflow_q8 = std::max(0, Subtract(std::min(base_q8, amount_q8), remaining));
     }
-    return true;
+    DoNewFrontCheck();
+    CheckProduction();
+    return finished;
 }
 
 // Linux XP2 RVA 0x284e390
@@ -540,6 +540,78 @@ bool CityBuildQueue::DoTurnActivate(
     return DoTurnActivate(rules, BuildYields{[=](std::uint32_t kind) {
         return GameAttribute{{kind ? yield_q8 : base_q8}};
     }, [] {}}, completion);
+}
+
+// Linux XP2 RVA 0x285e970
+std::uint32_t CityBuildQueue::GetSize() const noexcept {
+    return static_cast<std::uint32_t>(entries.size());
+}
+
+// Linux XP2 RVA 0x285e980
+const BuildQueueNode* CityBuildQueue::GetAt(std::uint32_t index) const noexcept {
+    return index < GetSize() ? &entries[index] : nullptr;
+}
+
+// Linux XP2 RVA 0x284dc50
+void CityBuildQueue::OnRemoveFrontEntry() {
+    const auto* front = Front();
+    if (!front || pending_front || front->item.index == -1) return;
+    switch (front->item.kind) {
+    case ProductionKind::unit:
+    case ProductionKind::building:
+    case ProductionKind::project:
+        if (!HasProductionProgress(front->item) && effects.release_reservation) {
+            effects.release_reservation(*front);
+        }
+        break;
+    default: break;
+    }
+}
+
+// Linux XP2 RVA 0x284db80
+void CityBuildQueue::JustPopFront() {
+    OnRemoveFrontEntry();
+    if (!entries.empty()) entries.erase(entries.begin());
+    if (!entries.empty()) pending_front = true;
+}
+
+// Linux XP2 RVA 0x284db60
+void CityBuildQueue::PopFront() {
+    JustPopFront();
+    DoNewFrontCheck();
+}
+
+// Linux XP2 RVA 0x284dcd0
+bool CityBuildQueue::OnNewFrontEntry() {
+    if (!GetSize()) return false;
+    const auto kind = static_cast<std::size_t>(Front()->item.kind);
+    const bool changed = kind < effects.new_front.size() && effects.new_front[kind]
+                      && effects.new_front[kind]();
+    return DoNewFrontCheck() || changed;
+}
+
+// Linux XP2 RVA 0x284dbc0
+bool CityBuildQueue::DoNewFrontCheck() {
+    if (!pending_front || effects.uninitializing) return false;
+    pending_front = false;
+    if (!GetSize() || !OnNewFrontEntry()) return false;
+    if (effects.report) effects.report(QueueChange::new_front);
+    return true;
+}
+
+// Linux XP2 RVA 0x284de20
+void CityBuildQueue::Clear() {
+    OnRemoveFrontEntry();
+    if (!GetSize()) return;
+    entries.clear();
+    if (effects.report) effects.report(QueueChange::cleared);
+}
+
+// Linux XP2 RVA 0x284f6e0
+void CityBuildQueue::CheckProduction() {
+    if (!effects.delayed_death && !Front() && effects.choose_production) {
+        effects.choose_production();
+    }
 }
 
 // Linux XP2 RVA 0x1fe5090

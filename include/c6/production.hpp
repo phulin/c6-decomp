@@ -4,6 +4,7 @@
 #include "c6/estimates.hpp"
 #include "c6/growth.hpp"
 
+#include <array>
 #include <cstdint>
 #include <functional>
 #include <span>
@@ -111,6 +112,19 @@ struct BuildYields {
     std::function<void()> clear_project;
 };
 
+enum class QueueChange : std::uint32_t { new_front = 0xd3a03c77, cleared = 0x6f471c0c };
+
+// Bind to the owning city. A new front handler may itself reject and remove
+// its front with JustPopFront, leaving another entry to check.
+struct QueueEffects {
+    bool uninitializing = false;
+    bool delayed_death = false;
+    std::function<void(const BuildQueueNode&)> release_reservation{};
+    std::array<std::function<bool()>, 4> new_front{}; // ProductionKind order
+    std::function<void(QueueChange)> report{};
+    std::function<void()> choose_production{};
+};
+
 struct CityBuildQueue {
     std::vector<BuildQueueNode> entries;
     [[nodiscard]] const BuildQueueNode* Front() const noexcept;
@@ -124,6 +138,18 @@ struct CityBuildQueue {
     std::int32_t overflow_q8 = 0;
     std::int32_t salvage_q8 = 0;
     std::uint32_t previous_type_hash = 0;
+    bool pending_front = false;
+    QueueEffects effects{};
+
+    [[nodiscard]] std::uint32_t GetSize() const noexcept;
+    [[nodiscard]] const BuildQueueNode* GetAt(std::uint32_t index) const noexcept;
+    void OnRemoveFrontEntry();
+    void JustPopFront();
+    void PopFront();
+    bool OnNewFrontEntry();
+    bool DoNewFrontCheck();
+    void Clear();
+    void CheckProduction();
 
     [[nodiscard]] std::uint32_t NumEntries(ProductionItem item) const noexcept;
     [[nodiscard]] bool IsBuildingQueued(std::int32_t index) const noexcept;
