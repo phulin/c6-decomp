@@ -1,4 +1,5 @@
 #include "c6/village.hpp"
+#include "c6/unit_upgrade.hpp"
 
 #include "c6/congress.hpp"
 #include "c6/espionage.hpp"
@@ -379,10 +380,10 @@ Unit* Upgrade::GoodyHutUpgradeUnit(GoodyHut& hut, Unit* old) const {
     else roster.at(replacement->id).embarked = replacement->health.embarked = embarked;
     if (damage > 0) replacement->health.SetDamage(damage, required(hut.health_effects));
     auto& xp = hut.experience(*replacement).state;
-    if (level > 0) set_level(xp, level);
+    if (level > 0) unit_upgrade::SetLevel(xp, level);
     if (points > 0) xp.ChangeExperience(points);
     if (charges > 0) builder::ChangeBuildCharges(*replacement, charges, required(operations));
-    reset_can_promote(xp, promote);
+    unit_upgrade::ResetCanPromote(xp, promote);
     std::vector<Int> promotions;
     for (std::size_t i = 0; i < prior.player.definitions.size(); ++i) {
         const auto id = static_cast<Int>(i);

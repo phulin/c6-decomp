@@ -119,8 +119,6 @@ struct AdjustMostAdvancedStrategicResourceCount {
 struct Upgrade {
     builder::World& build;
     unit_lifetime::Manager& lifetime;
-    std::function<void(UnitExperience&, Int)> set_level;
-    std::function<void(UnitExperience&, bool)> reset_can_promote;
     skip_turn::Effects* operations = nullptr;
     std::function<void(Unit&, bool)> set_embarked{};
     std::function<void(Unit&)> processed{};

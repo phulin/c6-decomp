@@ -603,11 +603,15 @@ void replacement() {
     std::map<Hash, Flags> flags;
     std::map<Hash, UnitExperience> xp;
     std::map<Hash, Experience> views;
+    std::vector<Int> levels;
     h.experience = [&](const Unit& unit) -> Experience& {
         auto& state = flags[unit.id];
         auto& live = player.units.at(unit.id);
         auto& data = xp.try_emplace(unit.id, live, live.health, promotions,
                                    state.can, state.notify).first->second;
+        data.report = [&](Hash type, Int value) {
+            if (type == 0xa038d885) levels.push_back(value);
+        };
         return views.try_emplace(unit.id, data).first->second;
     };
     auto& initial = h.experience(*first).state;
@@ -616,9 +620,7 @@ void replacement() {
     initial.can_promote = true;
     unit_lifetime::Manager lifetime{f.cities};
     Operations ops;
-    Upgrade upgrade{f.builder, lifetime,
-        [](UnitExperience& e, Int n) { e.level = n; },
-        [](UnitExperience& e, bool b) { e.can_promote = e.at_threshold = b; }, &ops};
+    Upgrade upgrade{f.builder, lifetime, &ops};
     f.plot.improvement = 9;
     expect(!upgrade.GoodyHutUpgradeUnit(h, nullptr), "null upgrade");
     Unit* next = upgrade.GoodyHutUpgradeUnit(h, first);
@@ -627,7 +629,8 @@ void replacement() {
            player.movement.units.at(next->id).embarked && next->build_charges == 2 &&
            next->promotions == first->promotions, "replacement transfers unit state");
     expect(xp.at(next->id).points == 19 && xp.at(next->id).level == 2 &&
-           xp.at(next->id).can_promote && ops.changes == 1, "replacement experience and charges");
+           xp.at(next->id).can_promote && xp.at(next->id).at_threshold &&
+           levels == std::vector<Int>{2} && ops.changes == 1, "replacement experience and charges");
     AdjustUnitUpgradeGoodyHut reward{upgrade, 2};
     expect(!reward(h, {0, next}) && player.units.size() == 3 && next->operations.delayed_death &&
            player.units.rbegin()->second.type == 2, "follow replacement through exhausted chain");

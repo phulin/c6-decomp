@@ -28,4 +28,4 @@ rva	implementation	test	status	limits
 0x2bf52d0	c6::village::GoodyHut::CanUpgradeUnitWithGoodyHut	tests/village.cpp upgrades	implemented	-
 0x2c18b60	c6::village::Experience::CanEarnExperience	tests/village.cpp modifiers	implemented	Base and XP2 definition flags supplied
 0x2c18be0	c6::village::Experience::GetExperienceModifier	tests/village.cpp modifiers	implemented	Resolved government bonus and Q8 unit modifiers
-0x2c49380	c6::village::Upgrade::GoodyHutUpgradeUnit	tests/village.cpp replacement	implemented	Level and promotion reset supplied. Embarkation and processed event subscribers optional
+0x2c49380	c6::village::Upgrade::GoodyHutUpgradeUnit	tests/village.cpp replacement	implemented	Live upgrade XP state. Embarkation and processed event subscribers optional
