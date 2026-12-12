@@ -12,6 +12,14 @@ Bind an `AIControl` per player with that player's `units`, live controller IDs a
 
 Both managers return on repeat activation, priority mismatch or absent player. City loyalty and pressure already run through [cultural identity](identity.md), including `0x2875eb0`. Neither NPC activation calls that calculation again. The Free Cities threat test uses AI unit targets.
 
+## Scheduling and controller lifetime
+
+Bind the player turn manager's `ai_control` and the world manager to share the gameplay stream. Standalone callers provide the stream through `gameplay`. BeginTurn clears the off-turn flag before querying the begin signal with priority −1. It marks controllers missing callbacks, removes all marked entries and releases the units that match their full IDs. An inactive update replaces the flag with the off-turn signal result and waits once unless the archived gate at +0xe0 is set. The host supplies that gate.
+
+On an active AI update every listener at the current priority gets polled on each pass. Any false answer keeps that priority. Unanimous completion signals the priority and advances to the next lower one. Listeners must eventually finish. Each pass waits for jobs. Only priority −1 reports done. Final deactivation drains outstanding priorities without those waits, signals −1 and removes marked controllers. A switch from human to AI instead executes a nonfinal deactivation and a fresh activation with the first flag clear. The host supplies elapsed seconds for each deactivation. XP2 truncates each reading to milliseconds before adding it to the round total.
+
+The controller lifetime, retry, human handoff and scheduler tests use synthetic signals and disassembly from the pinned module. They cover callback order and state transitions. Actual strategy and behavior tree decisions still need listeners.
+
 ## Barbarian manager
 
 * Player initialization uses the final camp improvement in definition order and the initial count of living majors times the configured cap. The no-tribes agenda sets the desired count to zero. At game start supply region IDs in native container order.

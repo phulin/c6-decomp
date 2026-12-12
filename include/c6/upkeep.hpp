@@ -14,6 +14,7 @@
 
 namespace c6 {
 
+namespace quests { struct PlayerQuests; }
 namespace deals { class Manager; }
 namespace diplomacy { struct PlayerDiplomacy; }
 namespace congress { struct Player; }
@@ -76,6 +77,7 @@ struct PlayerUpkeep {
     UnitActivation* unit_activation = nullptr;
     governors::Governors* governors = nullptr;
     std::optional<TradeUpkeep> trade{};
+    quests::PlayerQuests* quests = nullptr;
 };
 
 } // namespace c6

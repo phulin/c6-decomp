@@ -1,4 +1,6 @@
 #include "c6/turn.hpp"
+#include "c6/npc.hpp"
+#include "c6/quests.hpp"
 #include "c6/deals.hpp"
 #include "c6/diplomacy.hpp"
 #include "c6/congress.hpp"
@@ -202,6 +204,10 @@ void PlayerTurnManager::DoTurnActivate(bool first) {
                 case influence:
                     u.influence.AccrueTurn(u.influence_context, u.observe_influence);
                     break;
+                case quests:
+                    if (u.quests) u.quests->DoTurn();
+                    else effects.Run(step);
+                    break;
                 case cities:
                     if (improvements) PlayerCities::DoTurnActivate(improvements->player);
                     else effects.Run(step);
@@ -311,7 +317,8 @@ void PlayerTurnManager::DoTurnActivate(bool first) {
     }
     effects.Run(activation_signal);
     effects.Run(update_influence_map);
-    effects.ActivateAIControl(true);
+    if (ai_control) ai_control->DoTurnActivate(true, Gameplay());
+    else effects.ActivateAIControl(true);
 }
 
 // Linux XP2 RVA 0x206e2d0
@@ -608,15 +615,22 @@ bool PlayerTurnManager::IsMajor() const noexcept {
     return player.civilization_level == 0x253718b0u;
 }
 
+Random& PlayerTurnManager::Gameplay() const {
+    if (!gameplay) throw std::logic_error("AI control needs the world gameplay stream");
+    return *gameplay;
+}
+
 // Linux XP2 RVA 0x2ba1750
 void PlayerTurnManager::DoBeginTurn() {
-    effects.Run(ActivationStep::begin_ai_turn);
+    if (ai_control) ai_control->BeginTurn();
+    else effects.Run(ActivationStep::begin_ai_turn);
 }
 
 // Linux XP2 RVA 0x2ba16c0
 void PlayerTurnManager::DoTurn(const PlayerTurn& owner) {
     if (!owner.human) {
-        effects.Run(ActivationStep::ai_turn);
+        if (ai_control) ai_control->DoTurn(owner.active, Gameplay());
+        else effects.Run(ActivationStep::ai_turn);
     }
 }
 
@@ -625,7 +639,8 @@ void PlayerTurnManager::DoTurnDeactivate(const PlayerTurn& owner) {
     if (IsMajor()) {
         effects.Run(ActivationStep::record_visibility);
     }
-    effects.Run(ActivationStep::deactivate_ai_control); // DoTurnDeactivate(true)
+    if (ai_control) ai_control->DoTurnDeactivate(true);
+    else effects.Run(ActivationStep::deactivate_ai_control);
     if (city_end) {
         CityEndTurn{effects, *city_end}.DoTurnDeactivate(owner);
     } else {
@@ -1048,6 +1063,16 @@ void WorldTurnManager::DoBeginTurn(std::int32_t turn) {
     effects.Run(heroes);
 }
 
+// Linux XP2 RVA 0x1fc94b0
+void TurnEffects::TurnComplete(double seconds) {
+    const double milliseconds = seconds * 1000.0;
+    if (!(milliseconds >= 0 && milliseconds < 0x1p64)) {
+        throw std::invalid_argument("invalid AI timer reading");
+    }
+    ai_turn_time += static_cast<std::uint64_t>(milliseconds);
+    ++ai_turns;
+}
+
 // Linux XP2 RVA 0x1fc9510
 std::uint64_t TurnEffects::GetAccumulatedTurnTime() const noexcept {
     return ai_turn_time;
@@ -1423,7 +1448,17 @@ bool Processor::ActivateNextPlayer(TurnEffects& effects) {
     return changed;
 }
 
-// Partial. Player and world work depend on manager bindings.
+static AIControl* bind_control(TurnEffects& effects, const PlayerTurn& player, std::int32_t id) {
+    auto* manager = effects.managers[id];
+    if (!manager || !manager->ai_control) return nullptr;
+    auto* ai = manager->ai_control;
+    ai->player = id;
+    ai->human = player.human;
+    ai->timing = &effects;
+    if (effects.world) manager->gameplay = &effects.world->gameplay;
+    return ai;
+}
+
 // Linux XP2 RVA 0x2a0c460
 void Processor::BeginTurn(TurnEffects& effects) {
     BeginTurn(effects, false);
@@ -1460,6 +1495,7 @@ void Processor::BeginTurn(TurnEffects& effects, bool from_update) {
         }
         if (player.alive) {
             if (auto* manager = effects.managers[id]) {
+                bind_control(effects, player, id);
                 manager->DoBeginTurn();
             } else {
                 effects.BeginPlayerTurn(id);
@@ -1561,6 +1597,7 @@ void Processor::DoTurnActivate(std::int32_t id, TurnEffects& effects) {
         player.needs_activation_event = false;
         if (auto* manager = effects.managers[id]) {
             if (manager->upkeep) manager->upkeep->turn = turn;
+            bind_control(effects, player, id);
             manager->DoTurnActivate(first);
         } else {
             effects.DoTurnActivate(id, first);
@@ -1573,6 +1610,7 @@ void Processor::DoTurnActivate(std::int32_t id, TurnEffects& effects) {
 void Processor::DoTurn(std::int32_t id, TurnEffects& effects) {
     auto& player = players.at(id);
     if (auto* manager = effects.managers[id]) {
+        bind_control(effects, player, id);
         manager->DoTurn(player);
     } else {
         effects.DoTurn(id);
@@ -1588,7 +1626,9 @@ void Processor::DoTurn(std::int32_t id, TurnEffects& effects) {
 void Processor::UpdatePlayer(std::int32_t id, TurnEffects& effects) {
     auto& player = players.at(id);
     if (!player.active) {
-        effects.DoInactiveAITurn(id);
+        if (auto* ai = bind_control(effects, player, id)) {
+            ai->DoTurn(false, effects.managers[id]->Gameplay());
+        } else effects.DoInactiveAITurn(id);
         return;
     }
     DoTurnActivate(id, effects);
@@ -1632,6 +1672,7 @@ void Processor::DeactivatePlayer(std::int32_t id, TurnEffects& effects) {
         effects.ReportTurn({TurnReport::Type::activated, id, false, 0x07085d90});
     } else {
         if (auto* manager = effects.managers[id]) {
+            bind_control(effects, player, id);
             manager->DoTurnDeactivate(player);
         } else {
             effects.DoTurnDeactivate(id);
@@ -1680,7 +1721,9 @@ std::vector<std::int32_t> Processor::GetPlayersToProcess(TurnEffects& effects) {
         const auto& p = players[id];
         if (p.active && p.human) {
             selected.push_back(id);
-        } else if (!skip_inactive && !p.active && effects.HasOutOfTurnProcessing(id)) {
+        } else if (!skip_inactive && !p.active) {
+            auto* ai = bind_control(effects, p, id);
+            if (!(ai ? ai->HasOutOfTurnProcessing() : effects.HasOutOfTurnProcessing(id))) continue;
             selected.push_back(id);
             skip_inactive = true;
         }
@@ -1708,7 +1751,9 @@ std::vector<std::int32_t> Processor::GetPlayersToDeactivate(TurnEffects& effects
         if (p.IsTurnComplete() || p.IsGameTurnComplete()) {
             auto_player_game = false;
         } else {
-            if (p.human || !effects.IsDoneTurn(id)) continue;
+            if (p.human) continue;
+            auto* ai = bind_control(effects, p, id);
+            if (!(ai ? ai->IsDoneTurn() : effects.IsDoneTurn(id))) continue;
             if (effects.diplomacy) effects.diplomacy->ValidatePending(id);
             else effects.ValidatePending(id);
             if (pending_diplomacy(effects, id, false) && !any_multiplayer) continue;

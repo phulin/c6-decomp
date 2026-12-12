@@ -1,4 +1,5 @@
 #include "c6/npc.hpp"
+#include "c6/turn.hpp"
 #include "c6/starting_grants.hpp"
 
 #include <algorithm>
@@ -51,9 +52,121 @@ bool valid_site(const NpcPlayer& player, const Map::Plot& plot, Int domain) {
 
 } // namespace
 
+// Linux XP2 RVA 0x200df60
+UInt AIController::GetID() const noexcept { return id; }
+
+// Linux XP2 RVA 0x2020dc0
+bool AIController::IsValid() const noexcept { return has_callbacks; }
+
+// Linux XP2 RVA 0x2020dd0
+void AIController::MarkForDestroy() noexcept { destroy = true; }
+
+// Linux XP2 RVA 0x2020df0
+bool AIController::ShouldDestroy() const noexcept { return destroy; }
+
+// Linux XP2 RVA 0x201f2b0
+Int AIControl::GetPlayer() const noexcept { return player; }
+
 // Linux XP2 RVA 0x201e5e0
+bool AIControl::Find(UInt id) {
+    return std::ranges::find(controllers, id, &AIController::id) != controllers.end();
+}
+
+// Linux XP2 RVA 0x201e620
 bool AIControl::Find(UInt id) const {
-    return std::ranges::find(controllers, id) != controllers.end();
+    return std::ranges::find(controllers, id, &AIController::id) != controllers.end();
+}
+
+// Linux XP2 RVA 0x201e4d0
+void AIControl::FreeUnits(UInt id) {
+    for (auto* unit : units) {
+        if (unit->controller == id) unit->controller = none;
+    }
+}
+
+// Linux XP2 RVA 0x201e480
+void AIControl::DestroyController(UInt id) {
+    if (id == removing) return;
+    FreeUnits(id);
+    std::erase_if(controllers, [id](const auto& item) { return item.id == id; });
+}
+
+// Linux XP2 RVA 0x201e590
+void AIControl::DestroyController(AIController& controller) {
+    DestroyController(controller.GetID());
+}
+
+static void remove_marked(AIControl& ai) {
+    for (auto it = ai.controllers.begin(); it != ai.controllers.end();) {
+        if (!it->ShouldDestroy()) {
+            ++it;
+            continue;
+        }
+        ai.removing = it->GetID();
+        ai.FreeUnits(ai.removing);
+        it = ai.controllers.erase(it);
+        ai.removing = none;
+    }
+}
+
+// Linux XP2 RVA 0x201e660
+void AIControl::BeginTurn() {
+    if (run) run(Step::process_ai);
+    has_out_of_turn_processing = false;
+    has_out_of_turn_processing = begin_signal && begin_signal(-1);
+    for (auto& controller : controllers) {
+        if (!controller.IsValid()) controller.MarkForDestroy();
+    }
+    remove_marked(*this);
+    if (run) run(Step::end_processing);
+}
+
+// Linux XP2 RVA 0x2a0d560
+bool AIControl::HasOutOfTurnProcessing() const noexcept { return has_out_of_turn_processing; }
+
+// Linux XP2 RVA 0x201f020
+bool AIControl::IsDoneTurn() const noexcept { return priority == -1; }
+
+// Both active paths poll all listeners, including those after a false result.
+// A finish signal at -1 is separate from completion of a numbered priority.
+static void poll_priority(AIControl& ai) {
+    bool done = true;
+    for (auto& poll : ai.update) done &= poll(ai.priority);
+    if (done && ai.priority >= 0) {
+        for (auto& finish : ai.finish) finish(ai.priority);
+        ai.priority = add(ai.priority, -1);
+    }
+}
+
+// Linux XP2 RVA 0x201eb70
+void AIControl::DoTurn(bool active, Random& gameplay) {
+    if (!active) {
+        if (!suppress_off_turn) {
+            has_out_of_turn_processing = off_turn_signal && off_turn_signal();
+            if (run) run(Step::wait);
+        }
+        return;
+    }
+    if (running_as_human && !human) {
+        DoTurnDeactivate(false);
+        DoTurnActivate(false, gameplay);
+    }
+    while (priority >= 0) {
+        poll_priority(*this);
+        if (run) run(Step::wait);
+        if (human && IsDoneTurn() && run) run(Step::end_processing);
+    }
+}
+
+// Linux XP2 RVA 0x201edb0
+void AIControl::DoTurnDeactivate(bool final) {
+    if (final) {
+        while (priority >= 0) poll_priority(*this);
+    }
+    for (auto& notify : finish) notify(-1);
+    if (final) remove_marked(*this);
+    if (!running_as_human && !human && run) run(Step::end_processing);
+    if (timing) timing->TurnComplete(elapsed_seconds ? elapsed_seconds() : 0.0);
 }
 
 // Linux XP2 RVA 0x201e880

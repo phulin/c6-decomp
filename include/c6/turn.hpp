@@ -227,6 +227,8 @@ struct PlayerHeroes {
     static void DoTurn() noexcept;
 };
 
+struct AIControl;
+
 struct PlayerTurnManager {
     movement::Player& player;
     ActivationEffects& effects;
@@ -237,6 +239,9 @@ struct PlayerTurnManager {
     UnitStart* unit_start = nullptr;
     PlayerCities* completion_cities = nullptr;
     ImprovementCapture* improvements = nullptr;
+    AIControl* ai_control = nullptr;
+    Random* gameplay = nullptr; // Scheduler supplies the world stream when bound.
+    Random& Gameplay() const;
 
     [[nodiscard]] bool IsBarbarian() const noexcept;
     void SetAttacksRemaining(movement::Id unit, std::int32_t value);
@@ -495,6 +500,8 @@ public:
     std::array<PlayerTurnManager*, 64> managers{};
     std::array<TurnNotifications*, 64> notifications{};
     std::uint64_t ai_turn_time = 0;
+    std::uint32_t ai_turns = 0;
+    void TurnComplete(double seconds);
     [[nodiscard]] std::uint64_t GetAccumulatedTurnTime() const noexcept;
     void ResetAccumulatedTurnTime() noexcept;
 

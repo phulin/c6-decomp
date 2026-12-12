@@ -20,8 +20,8 @@ rva	implementation	test	status	limits
 0x2b5bce0	c6::PlayerTurn::NeedsSequentialActivate	tests/turn.cpp test_player_predicates	implemented	Caller supplies IsSimultaneousTurns for the player in the current phase
 0x2ba0b60	c6::PlayerTurnManager::DoTurnActivate	tests/turn.cpp test_player_activation, test_managed_upkeep, test_barbarian_activation	implemented	Injected managers and live orders, stable visited prefix and formation order, stock virtual dispatch
 0x2ba16c0	c6::PlayerTurnManager::DoTurn	tests/turn.cpp test_player_end_manager	implemented	Resolved human flag and supplied AI Control.
-0x2ba16f0	c6::PlayerTurnManager::DoTurnDeactivate	tests/turn.cpp test_player_end_manager, test_managed_upkeep	implemented	Visibility recording and AI Control supplied. Optional city and resource bindings.
-0x2ba1750	c6::PlayerTurnManager::DoBeginTurn	tests/turn.cpp test_player_end_manager	implemented	AI Control supplied.
+0x2ba16f0	c6::PlayerTurnManager::DoTurnDeactivate	tests/turn.cpp test_player_end_manager, test_managed_upkeep	implemented	Host visibility recording and optional live AI Control. Optional city and resource bindings.
+0x2ba1750	c6::PlayerTurnManager::DoBeginTurn	tests/turn.cpp test_player_end_manager	implemented	Optional live AI Control.
 0x2ba1770	c6::PlayerTurnManager::DoEndTurn	tests/turn.cpp test_player_end_manager, test_managed_upkeep	implemented	Optional unit, city and culture bindings.
 0x2ba79e0	c6::PlayerTurnManager::UnitsDoEndTurn	tests/turn.cpp test_unit_environment, test_unit_lifetime, test_unit_waking	implemented	Stable live handles, converted properties and resolved plot inputs. Host supplies notifications, improvement damage, heroes, death and destruction.
 0x2bab300	c6::TurnUnit::GetWMDFalloutResistance	tests/turn.cpp test_end_unit	implemented	-

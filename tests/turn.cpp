@@ -1,4 +1,6 @@
 #include "c6/turn.hpp"
+#include "c6/npc.hpp"
+#include "c6/quests.hpp"
 
 #include "c6/game.hpp"
 #include "c6/deals.hpp"
@@ -1392,6 +1394,51 @@ void test_unit_and_trade_upkeep() {
           std::ranges::count(host.visits, "capacity") == 1, "reactivation skips upkeep");
 }
 
+void test_ai_scheduler() {
+    using namespace c6;
+    struct Bound final : Fixture {
+        void ReportTurn(TurnReport report) override { reports.push_back(report); }
+    } f;
+    World world;
+    f.world = &world.manager;
+    Activation host;
+    host.player.civilization_level = 0xd959ec24;
+    AIControl ai;
+    host.manager.ai_control = &ai;
+    f.managers[63] = &host.manager;
+    auto& s = f.state;
+    auto& p = s.players[63];
+    ai.begin_signal = [](int) { return true; };
+    host.manager.DoBeginTurn();
+    check(s.GetPlayersToProcess(f) == std::vector{63}, "select live inactive AI");
+    int inactive = 0;
+    ai.off_turn_signal = [&] { ++inactive; return false; };
+    s.UpdatePlayer(63, f);
+    check(s.GetPlayersToProcess(f).empty() && inactive == 1 && p.turn_updates == 0 &&
+          host.steps.empty(), "inactive processing consumes the flag without a player update");
+    p.active = p.needs_activation_event = p.first_activation = true;
+    FreeCitiesManager cities;
+    std::vector<int> priorities;
+    ai.listeners = {AIControl::Listener{[&](int priority, bool first, Random& stream) {
+        check(first && ai.GetPlayer() == 63 && !ai.human && &stream == &world.manager.gameplay &&
+              host.steps.back() == ActivationStep::update_influence_map, "AI binding and order");
+        priorities.push_back(priority);
+        if (priority == 4) stream.Get(7);
+    }}, &cities};
+    check(s.GetPlayersToDeactivate(f).empty(), "unfinished active AI");
+    s.UpdatePlayer(63, f);
+    check(priorities == std::vector{4,3,2,1,0} && ai.IsDoneTurn() && !host.ai_activations &&
+          p.ai_updates == 1 && world.manager.gameplay.calls == 1 &&
+          s.GetPlayersToDeactivate(f) == std::vector{63} && !f.npc_done,
+          "bound activation and completion use world RNG and controller state");
+    f.TurnComplete(0.0025);
+    ai.elapsed_seconds = [] { return 0.01775; };
+    host.manager.DoTurnDeactivate(p);
+    check(f.GetAccumulatedTurnTime() == 19 && f.ai_turns == 2, "truncate each AI timer reading");
+    f.ResetAccumulatedTurnTime();
+    check(!f.GetAccumulatedTurnTime() && f.ai_turns == 2, "count survives time reset");
+}
+
 void test_managed_upkeep() {
     using namespace c6;
     using Kind = ResourceOwnership;
@@ -1400,6 +1447,7 @@ void test_managed_upkeep() {
         void Run(Step step) override {
             Activation::Run(step);
             auto& u = *manager.upkeep;
+            check(step != Step::quests, "bound quests called externally");
             check(step != Step::deals, "bound deal manager also called externally");
             if (step == Step::religion) {
                 check(u.culture.progress_q8[0] == 275 && u.influence.points_earned_q8 == 0,
@@ -1458,6 +1506,8 @@ void test_managed_upkeep() {
         check(culture.progress_q8[0] == 0, "culture preceded deals");
         upkeep.culture_turn.yield.tokens_q8 = 19;
     };
+    quests::PlayerQuests quests;
+    upkeep.quests = &quests;
     upkeep.deals.emplace(manager, 0);
     const int city_culture[] = {256};
     upkeep.turn = -1;
@@ -2494,6 +2544,7 @@ int main(int argc, char** argv) {
         test_unit_environment();
         test_unit_lifetime();
         test_unit_waking();
+        test_ai_scheduler();
         test_managed_upkeep();
         test_unit_and_trade_upkeep();
         test_barbarian_activation();

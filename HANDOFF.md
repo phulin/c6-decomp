@@ -41,6 +41,8 @@ The production build is C++ only. CMake builds a static library and a line-orien
 | [city activation](docs/city_turn.md) | Queue progress, growth, borders, citizen assignment, district restoration, project and power updates. The Granary test includes two rounds, tax, workers, pressure and a synthetic transfer. |
 | [religion](docs/religion.md) | Faith accrual, pantheons, city pressure, followers, majority and forecasts. The caller supplies purchasing queries and belief choices. |
 | [founding](docs/found_city.md) | The Settler operation creates the city, claims initial territory and removes the unit from the map. Later cleanup and some effects require the host. |
+| [NPC turns](docs/npc.md) | AI priority polling, job boundaries, controller cleanup, Barbarian camps and Free Cities activation. Scheduler uses the world RNG. Strategy and behavior tree listeners remain external. |
+| [quests](docs/quests.md) | City-state quests, cancellation, rewards and world cleanup. The host provides player contacts and gameplay events. |
 | [Congress](docs/congress.md) | Favor, voting, refunds, emergencies and phase signals. Resolutions support player targets. The scheduler test uses synthetic rules. |
 | [diplomacy](docs/diplomacy.md) | Pending sessions, actions and deals, weariness, war flags and denouncement expiry. The scheduler validates pending sessions before NPC deactivation and closes them at turn end. |
 | [deals](docs/deals.md) | Timed gold and resource transfers, cancellation and expiry. Activation checks that the final payment precedes expiry. Other deal items and diplomacy remain external. |

@@ -1,6 +1,19 @@
 rva	implementation	test	status	limits
+0x200df60	c6::AIController::GetID	tests/npc.cpp controller_lifetime	implemented	Full live IDs. Controller callback presence supplied.
+0x201e480	c6::AIControl::DestroyController(uint32_t)	tests/npc.cpp controller_lifetime	implemented	Full live IDs. Controller callback presence supplied.
+0x201e4d0	c6::AIControl::FreeUnits	tests/npc.cpp controller_lifetime	implemented	Full live IDs. Controller callback presence supplied.
+0x201e590	c6::AIControl::DestroyController(AIController&)	tests/npc.cpp controller_lifetime	implemented	Full live IDs. Controller callback presence supplied.
 0x201e5e0	c6::AIControl::Find	tests/npc.cpp control	implemented	Full live ID membership. Recycled storage supplied as live IDs.
+0x201e620	c6::AIControl::Find const	tests/npc.cpp controller_lifetime	implemented	Full live IDs. Controller callback presence supplied.
+0x201e660	c6::AIControl::BeginTurn	tests/npc.cpp controller_lifetime	implemented	Host listeners and jobs. Stable registration order.
 0x201e880	c6::AIControl::DoTurnActivate	tests/npc.cpp control	implemented	Host timer, locking, AI jobs, signal collection and reporting. Stable listeners.
+0x201eb70	c6::AIControl::DoTurn	tests/npc.cpp control_turn	implemented	Host listeners and jobs. Stable registration order.
+0x201edb0	c6::AIControl::DoTurnDeactivate	tests/npc.cpp control_turn	implemented	Host listeners and jobs. Stable registration order.
+0x201f020	c6::AIControl::IsDoneTurn	tests/npc.cpp control_turn	implemented	-
+0x201f2b0	c6::AIControl::GetPlayer	tests/npc.cpp controller_lifetime	implemented	Full live IDs. Controller callback presence supplied.
+0x2020dc0	c6::AIController::IsValid	tests/npc.cpp controller_lifetime	implemented	Full live IDs. Controller callback presence supplied.
+0x2020dd0	c6::AIController::MarkForDestroy	tests/npc.cpp controller_lifetime	implemented	Full live IDs. Controller callback presence supplied.
+0x2020df0	c6::AIController::ShouldDestroy	tests/npc.cpp controller_lifetime	implemented	Full live IDs. Controller callback presence supplied.
 0x28256e0	c6::BarbarianTribe::Initialize	tests/npc.cpp units	implemented	Configuration presence and editor gate resolved. Also tested by names.
 0x2825950	c6::BarbarianTribe::SetWarriorSpawnRate	tests/npc.cpp units	implemented	Supported Economic speeds.
 0x2825a00	c6::BarbarianTribe::CreateDefender	tests/npc.cpp units	implemented	Excludes diagnostic logging.
@@ -44,3 +57,4 @@ rva	implementation	test	status	limits
 0x294e170	c6::FreeCitiesManager::InitializePlayer	tests/npc.cpp initialization_and_transfer	implemented	External reveal and signal registration.
 0x294e1f0	c6::FreeCitiesManager::DoTurnActivate	tests/npc.cpp free_units	implemented	Stable city slots in registration order.
 0x294e290	c6::FreeCitiesManager::OnCityTransferred	tests/npc.cpp initialization_and_transfer	implemented	Bound before ownership changes. Transfer reason unused.
+0x2a0d560	c6::AIControl::HasOutOfTurnProcessing	tests/npc.cpp controller_lifetime	implemented	Full live IDs. Controller callback presence supplied.

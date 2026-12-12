@@ -1,5 +1,6 @@
 rva	implementation	test	status	limits
-0x1fc9510	c6::TurnEffects::GetAccumulatedTurnTime	tests/turn.cpp test_end_broadcast	implemented	AI time accumulated by the host.
+0x1fc94b0	c6::TurnEffects::TurnComplete	tests/turn.cpp test_ai_scheduler	implemented	Host timer in seconds. Finite nonnegative readings in uint64 millisecond range.
+0x1fc9510	c6::TurnEffects::GetAccumulatedTurnTime	tests/turn.cpp test_end_broadcast	implemented	Includes bound AI control time.
 0x1fc9520	c6::TurnEffects::ResetAccumulatedTurnTime	tests/turn.cpp test_end_broadcast	implemented	-
 0x20deaa0	c6::world::PlayerReligion::GetFaithBalance	tests/turn.cpp test_pantheon_rotation	implemented	Signed Q8 raw balance
 0x263ce80	c6::world::EventChoices::ChooseByWeight	tests/turn.cpp test_event_choice	implemented	Gameplay RNG delegate and 16-bit bound

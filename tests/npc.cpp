@@ -193,13 +193,102 @@ void initialization_and_transfer() {
     check(!test.alive && f.player.units.empty(), "two-phase removal");
 }
 
+void controller_lifetime() {
+    AIControl ai;
+    ai.player = 63;
+    ai.controllers = {{1}, {2, false}, {0x10001}, {3}, {4}};
+    NpcUnit a{1}, b{2}, c{0x10001}, d{3}, e{4}, f{3};
+    ai.units = {&a,&b,&c,&d,&e,&f};
+    auto& doomed = ai.controllers[2];
+    check(ai.GetPlayer() == 63 && doomed.GetID() == 0x10001 && !doomed.ShouldDestroy() &&
+          doomed.IsValid() && !ai.controllers[1].IsValid(), "controller identity and callbacks");
+    doomed.MarkForDestroy();
+    check(doomed.ShouldDestroy() && std::as_const(ai).Find(0x10001), "deferred removal");
+    ai.has_out_of_turn_processing = true;
+    std::vector<AIControl::Step> events;
+    ai.run = [&](auto step) { events.push_back(step); };
+    ai.begin_signal = [&](int p) {
+        check(p == -1 && !ai.HasOutOfTurnProcessing() && ai.Find(2), "begin signal order");
+        return true;
+    };
+    ai.BeginTurn();
+    check(ai.HasOutOfTurnProcessing() && ai.controllers.size() == 3 && !ai.Find(2) &&
+          !ai.Find(0x10001) && a.controller == 1 && b.controller == none && c.controller == none &&
+          ai.removing == none && events == std::vector{AIControl::Step::process_ai,
+          AIControl::Step::end_processing}, "invalid and marked controllers removed together");
+    ai.FreeUnits(3);
+    check(ai.Find(3) && d.controller == none && f.controller == none, "detach all units");
+    ai.removing = 4;
+    ai.DestroyController(4);
+    check(ai.Find(4) && e.controller == 4, "guard during controller removal");
+    ai.removing = none;
+    ai.DestroyController(ai.controllers.back());
+    ai.DestroyController(1);
+    check(!ai.Find(4) && e.controller == none && !ai.Find(1) && a.controller == none,
+          "destroy by object and by ID");
+}
+
+void control_turn() {
+    using enum AIControl::Step;
+    AIControl ai;
+    Random rng;
+    std::vector<AIControl::Step> events;
+    ai.run = [&](auto event) { events.push_back(event); };
+    int off = 0;
+    ai.off_turn_signal = [&] { return ++off == 1; };
+    ai.DoTurn(false, rng);
+    ai.suppress_off_turn = true;
+    ai.DoTurn(false, rng);
+    check(ai.HasOutOfTurnProcessing() && off == 1 && events == std::vector{wait},
+          "inactive processing gate");
+    ai.suppress_off_turn = false;
+    ai.DoTurn(false, rng);
+    check(!ai.HasOutOfTurnProcessing() && off == 2 && events.size() == 2,
+          "last inactive poll waits");
+    std::vector<int> calls, finished;
+    ai.update = {[&](int p) { calls.push_back(p); return calls.size() != 1; },
+                 [&](int p) { calls.push_back(10+p); return true; }};
+    ai.finish = {[&](int p) { finished.push_back(p); }};
+    events.clear();
+    ai.DoTurn(true, rng);
+    check(ai.IsDoneTurn() && calls == std::vector{4,14,4,14,3,13,2,12,1,11,0,10} &&
+          finished == std::vector{4,3,2,1,0} && events == std::vector(6, wait),
+          "poll all listeners before retry and wait per pass");
+    ai.priority = -2;
+    check(!ai.IsDoneTurn(), "only -1 denotes done");
+    ai.controllers = {{77, true, true}};
+    ai.priority = 1;
+    events.clear();
+    finished.clear();
+    ai.DoTurnDeactivate(true);
+    check(finished == std::vector{1,0,-1} && !ai.Find(77) && events == std::vector{end_processing},
+          "final deactivation drains without waiting");
+    ai.controllers = {{13, true, true}};
+    ai.running_as_human = true;
+    ai.priority = 2;
+    events.clear();
+    finished.clear();
+    ai.listeners = {AIControl::Listener{[&](int p, bool first, Random& stream) {
+        check(!first && &stream == &rng && p == ai.priority, "control change flag");
+    }}};
+    ai.DoTurn(true, rng);
+    check(!ai.running_as_human && ai.Find(13) && finished == std::vector{-1,4,3,2,1,0} &&
+          events.front() == start_timer && std::ranges::count(events, process_ai) == 1,
+          "human to AI reactivation skips drain and removal");
+    ai.priority = 0;
+    ai.human = true;
+    events.clear();
+    ai.DoTurn(true, rng);
+    check(events == std::vector{wait,end_processing}, "human finishing active work");
+}
+
 void control() {
     Fixture f;
     AIControl control;
     control.player = f.player.id;
     control.has_out_of_turn_processing = true;
     NpcUnit stale{0x10001}, live{1}, idle{};
-    control.controllers = {1};
+    control.controllers = {{1}};
     control.units = {&stale, &live, &idle};
     check(control.Find(1) && !control.Find(0x10001), "full recycled IDs");
     auto& tribe = f.tribe();
@@ -735,6 +824,8 @@ void camps() {
 
 int main() try {
     initialization_and_transfer();
+    controller_lifetime();
+    control_turn();
     control();
     acquisition();
     free_units();

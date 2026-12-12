@@ -25,17 +25,45 @@ struct NpcUnit {
     PlotCoord location{-9999, -9999};
 };
 
+struct AIController {
+    std::uint32_t id;
+    bool has_callbacks = true, destroy = false;
+    [[nodiscard]] std::uint32_t GetID() const noexcept;
+    [[nodiscard]] bool IsValid() const noexcept;
+    [[nodiscard]] bool ShouldDestroy() const noexcept;
+    void MarkForDestroy() noexcept;
+};
+
+class TurnEffects;
+
 struct AIControl {
     using Listener = std::function<void(std::int32_t, bool, Random&)>;
-    enum class Step { start_timer, lock, process_ai, wait, unlock, report };
+    enum class Step { start_timer, lock, process_ai, wait, unlock, report, end_processing };
     std::int32_t player = -1, priority = 4;
     bool human = false, running_as_human = false, has_out_of_turn_processing = false;
     std::vector<NpcUnit*> units{};
-    std::vector<std::uint32_t> controllers{};
+    std::vector<AIController> controllers{};
+    std::uint32_t removing = 0xffffffff;
+    bool suppress_off_turn = false;
+    std::function<bool(std::int32_t)> begin_signal{};
+    std::vector<std::function<bool(std::int32_t)>> update{};
+    std::vector<std::function<void(std::int32_t)>> finish{};
+    TurnEffects* timing = nullptr;
+    std::function<double()> elapsed_seconds{};
     std::vector<std::variant<BarbarianManager*, FreeCitiesManager*, Listener>> listeners{};
     std::function<void(Step)> run{};
     std::function<bool()> off_turn_signal{};
+    [[nodiscard]] bool Find(std::uint32_t id);
     [[nodiscard]] bool Find(std::uint32_t id) const;
+    [[nodiscard]] std::int32_t GetPlayer() const noexcept;
+    [[nodiscard]] bool HasOutOfTurnProcessing() const noexcept;
+    [[nodiscard]] bool IsDoneTurn() const noexcept;
+    void DestroyController(std::uint32_t id);
+    void DestroyController(AIController& controller);
+    void FreeUnits(std::uint32_t id);
+    void BeginTurn();
+    void DoTurn(bool active, Random& gameplay);
+    void DoTurnDeactivate(bool final);
     void DoTurnActivate(bool first, Random& gameplay);
 };
 
