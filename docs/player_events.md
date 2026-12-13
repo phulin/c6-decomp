@@ -42,9 +42,15 @@ on the later prerequisite era. Technology wins a tie. The district resource
 overload uses an existing improvement only if pillaged. Artifact removal
 uses the harvest world's resource builder.
 
-Supply district and building grants, the two Great People points calls,
-diplomacy bookkeeping before influence on war, civic agenda definitions
-and agenda selection. Event sources for project progress, Great People,
+Bind [Great People points](great_people.md) in player upkeep. A grant emits
+after the timeline update. Project completion emits the project index and
+city ID on the owner's event manager when the queue can reach the city
+through building production or the completion buildings' parent and the
+city has its district world. The project and person callback hooks are
+fallbacks for unbound components. Avoid forwarding these signals twice.
+
+Supply district and building grants, diplomacy bookkeeping before influence
+on war, civic agenda definitions and agenda selection. Event sources for
 war and peace, clearing a camp by unit and building destruction can emit
 directly through the typed signals. Unbound components receive no side effects.
 Subscriptions for unrelated game systems still need their own bindings.

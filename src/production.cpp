@@ -1960,6 +1960,12 @@ bool CityBuildQueue::PostCreateProject(std::int32_t index) {
         }
     }
     if (def.create_building != -1 && work.create_building) work.create_building(def.create_building);
+    const auto* city = effects.buildings ? effects.buildings->city : nullptr;
+    if (!city && work.buildings) city = work.buildings->buildings.parent;
+    if (city && city->districts.world) {
+        auto& owner = city->districts.world->grants.game.players.at(city->GetOwner());
+        if (auto* events = owner.EditEvents()) events->project_advanced.Emit(index, city->GetID());
+    }
     if (work.player_signal) work.player_signal(index);
     if (work.game_signal) work.game_signal(index);
     if (work.report) work.report(ProjectEvent::finished, index, visual);

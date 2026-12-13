@@ -1,4 +1,9 @@
 #include "c6/great_grants.hpp"
+#include "c6/great_effects.hpp"
+#include "c6/found_city.hpp"
+#include "c6/player_events.hpp"
+#include "c6/research_effects.hpp"
+#include "c6/upkeep.hpp"
 
 #include "c6/eras.hpp"
 
@@ -171,6 +176,139 @@ void component() {
     people.individuals[0].era = none;
     check(grants.GetGreatPersonEra(unit) == 2 && grants.GetGreatPersonEraChronologyIndex(unit) == none,
           "chronology still requires individual era");
+}
+
+void lifecycle() {
+    Fixture f;
+    auto& p = f.points;
+    plot_yield::Player plots;
+    great_people::Player other{.id = 9, .alive = true, .can_earn_great_people = true, .plot_player = &plots};
+    plots.resource_modifiers.push_back({0, 1, 1, 1});
+    p.Initialize(other);
+    check(&p.EditPlayer() == &other && p.archive_id == 0x1c0009 && plots.resource_modifiers.empty(),
+          "component identity and shared resource rows");
+    p.ChangeFreeGreatPersonPoints(1);
+    p.ChangePointsRefundPercent(10);
+    p.SetNoPatronageWith(gold, true);
+    p.SetNoPatronageWith(faith, true);
+    p.ChangePatronageDiscountPercent(gold, 5);
+    p.ChangeYieldModifierPerEarnedGreatPerson(0, 77);
+    p.SetGreatPersonClassNoPoints(0, true);
+    p.AddGreatPersonEarnedBoost(1, true, false);
+    p.ChangeBonusPointsPerTurn(1, 512);
+    p.ChangeBonusPointsPerTurnPercent(1, 50);
+    p.DoTurn();
+    plots.resource_modifiers.push_back({1, 0, 2, 3});
+    p.Uninitialize();
+    check(p.archive_id == UINT32_MAX && p.GetPlayer() == &other && p.GetFreeGreatPersonPoints() == 1 &&
+          p.GetPointsRefundPercent() == 10 && !p.GetPointsTotal(1) && !p.GetPatronageDiscountPercent(gold) &&
+          !p.GetYieldModifierPerEarnedGreatPerson(0) && p.IsNoPatronageWith(gold) && p.IsNoPatronageWith(faith) &&
+          p.IsGreatPersonClassNoPoints(0) && p.earned_boosts.size() == 1 && plots.resource_modifiers.empty(),
+          "teardown leaves scalar flags, exclusions and boosts");
+    f.people.classes.resize(3);
+    f.people.yield_count = 7;
+    p.Reset();
+    check(!p.GetPointsEarnedThisTurn(2) && !p.GetBonusPointsPerTurn(1) && !p.GetBonusPointsPerTurnPercent(1) &&
+          !p.GetFreeGreatPersonPoints() && !p.GetPointsRefundPercent() && !p.IsNoPatronageWith(gold) &&
+          !p.IsNoPatronageWith(faith) && !p.IsGreatPersonClassNoPoints(0) && p.earned_boosts.empty() &&
+          p.archive_id == UINT32_MAX, "reset uses current class count and retains ID");
+    p.SetYieldModifierPerEarnedGreatPerson(6, 257);
+    check(p.GetYieldModifierPerEarnedGreatPerson(6) == 257, "resized yield table");
+}
+
+void city_grant() {
+    Fixture f;
+    found_city::Record city{{0, 4}, f.units.State(0).religion};
+    GrantFreeGreatPersonClassInCity effect;
+    check(effect.Initialize(0, -1) && effect.Apply(f.people, city) && f.people.past.timeline.empty(),
+          "nonpositive count");
+    f.game.players[1].location = west;
+    f.grants.granted = [&](Unit&, Int, Int, Int) { city.key.owner = 1; };
+    check(effect.Initialize(0, 3 * 256 + 3) && effect.Apply(f.people, city) && !effect.SupportsRemove() &&
+          !effect.Remove() && f.people.past.timeline.size() == 2 && f.people.past.timeline[0].player == 0 &&
+          f.people.past.timeline[1].player == 1 && f.gameplay.calls == 1,
+          "reread city owner per award and ignore exhausted class");
+    auto& unit = f.units.State(0).units.begin()->second;
+    AdjustUnitGreatPersonCharges charges;
+    check(charges.Initialize(511) && charges.Apply(f.grants, unit) && unit.GetGreatPersonActionCharges() == 4 &&
+          charges.Remove(f.grants, unit) && unit.GetGreatPersonActionCharges() == 3 &&
+          charges.Initialize(4 * 256) && charges.Remove(f.grants, unit) && unit.GetGreatPersonActionCharges() == 3,
+          "charge counter ignores underflow while the effect succeeds");
+}
+
+void earned_boosts() {
+    Fixture f;
+    f.techs.definitions = {{25, 0}, {50, 1}};
+    f.techs.eras = {{0, {0}}, {1, {1}}};
+    f.techs.nodes = {{0}, {1}};
+    f.techs.iteration = {1, 0};
+    f.techs.boosts = {{0, 40}, {1, 40}};
+    f.culture.definitions = {{40, 0}};
+    f.culture.eras = {{0, {0}}};
+    f.culture.nodes = {{0}};
+    f.culture.iteration = {0};
+    f.culture.boosts = {{0, 40}};
+    auto& first = f.units.State(0);
+    first.techs = research::PlayerTechs{f.techs};
+    first.culture = civics::PlayerCulture{f.culture};
+    auto& second = f.units.State(1);
+    PlayerResources stock{Economic{100}, {}};
+    influence::PlayerInfluence influence;
+    PlayerUpkeep local{f.techs, first.techs, first.treasury, f.culture, first.culture, influence, stock};
+    PlayerUpkeep foreign{f.techs, second.techs, second.treasury, f.culture, second.culture, influence, stock};
+    great_people::Player observer{.id = 1};
+    GreatPeoplePoints others{f.people, &observer};
+    local.great_people.emplace(f.points, f.defs.types);
+    foreign.great_people.emplace(others, f.defs.types);
+    init::EventManager a, b;
+    f.game.players[0].upkeep = &local;
+    f.game.players[1].upkeep = &foreign;
+    a.Initialize(&f.game.players[0]);
+    b.Initialize(&f.game.players[1]);
+    a.InitializeListeners(&f.game);
+    b.InitializeListeners(&f.game);
+
+    research_effects::GrantBoostWithGreatPerson tech, civic, outsider;
+    check(tech.Initialize(0, true, false) && tech.Apply(f.points) && tech.Apply(f.points) &&
+          civic.Initialize(1, false, false) && civic.Apply(f.points) &&
+          outsider.Initialize(0, false, true) && outsider.Apply(f.points) && outsider.Apply(others),
+          "install class and recipient filters");
+    const auto snapshot = f.points.GetGreatPersonEarnedBoosts(0);
+    check(snapshot == std::vector<GreatPersonEarnedBoost>{{0, true, false}, {0, true, false}, {0, false, true}} &&
+          f.points.GetGreatPersonEarnedBoosts(none).empty(), "selection preserves order and duplicates");
+    Unit wrong{1, 0, 19};
+    wrong.great_person_class = 1;
+    f.points.OnGreatPersonCreated(wrong, 0, 3, 100, local, f.gameplay);
+    check(!f.gameplay.calls, "class comes from the unit and foreign acquisition skips domestic boost");
+
+    local.research_effects.boost = [&](research::BoostReport event, Int id, Int, Int source) {
+        if (event != research::BoostReport::triggered) return;
+        check(source == 2 && f.people.past.timeline.size() == 1, "research source and advanced timeline");
+        f.trace += char('0' + id);
+        if (!id) tech.Remove(f.points);
+    };
+    civics::CivicEffects events;
+    second.culture.effects = &events;
+    events.boost = [&](civics::BoostReport event, Int id, Int, Int source) {
+        if (event != civics::BoostReport::triggered) return;
+        check(!id && source == 2, "foreign civic source");
+        f.trace += 'C';
+    };
+    f.grants.granted = [&](Unit&, Int, Int, Int) { f.trace += 'G'; };
+    check(f.people.AwardFreePersonByClass(0, 0) && f.trace == "01CG" &&
+          first.techs.boost_triggered == std::vector<bool>{true, true} &&
+          !first.culture.boost_triggered[0] && second.culture.boost_triggered[0] &&
+          f.gameplay.calls == 4 && f.gameplay.seed == 0xa078995f,
+          "one replacement draw then two separate technology pools and a foreign civic");
+    check(f.points.GetGreatPersonEarnedBoosts(0).size() == 1 && snapshot.size() == 3,
+          "removal during dispatch does not invalidate current selection");
+    const auto& unit = first.units.begin()->second;
+    others.OnGreatPersonCreated(unit, 999, 3, 5, foreign, f.gameplay);
+    check(f.gameplay.calls == 4, "exhausted matching pool consumes no further draw");
+    check(civic.Initialize(0, false, false) && civic.Apply(f.points), "install domestic inspiration");
+    f.points.OnGreatPersonCreated(unit, none, 4, 15, local, f.gameplay);
+    check(first.culture.boost_triggered[0] && f.gameplay.calls == 5 && f.gameplay.seed == 0xd08e6fac,
+          "domestic inspiration ignores the supplied individual, currency and percentage");
 }
 
 void recruitment() {
@@ -413,6 +551,9 @@ int main() {
     try {
         spawn();
         component();
+        lifecycle();
+        city_grant();
+        earned_boosts();
         recruitment();
         grant();
         patronage();

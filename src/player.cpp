@@ -551,6 +551,10 @@ bool Initializer::InitializePlayerInstance(const PlayerParameters& params) {
         // A grant state can predate allocation or survive a previous teardown.
         if (kind == Kind::techs && grants && grants->players.contains(id))
             grants->players.at(id).techs.Initialize(grants->techs, player);
+        if (kind == Kind::great_people_points) {
+            if (auto* points = player.EditGreatPeoplePoints(); points && points->GetPlayer())
+                points->Initialize(points->EditPlayer());
+        }
         if (kind == Kind::events) {
             if (!player.events) player.events = std::make_shared<EventManager>();
             player.EditEvents()->Initialize(&player);
@@ -596,6 +600,9 @@ void Initializer::UninitializePlayerInstance(Id id) {
     auto uninitialize = [&](Kind kind) {
         if (kind == Kind::techs && grants && grants->players.contains(id))
             grants->players.at(id).techs.Uninitialize();
+        if (kind == Kind::great_people_points) {
+            if (auto* points = player.EditGreatPeoplePoints()) points->Uninitialize();
+        }
         if (kind == Kind::events && player.EditEvents())
             player.EditEvents()->Uninitialize(game_attached);
         if (auto* component = attached_component(components, id, kind))

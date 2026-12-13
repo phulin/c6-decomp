@@ -44,6 +44,9 @@ rva	implementation	test	status	limits
 0x29d2e60	c6::great_people::GreatPeople::OnGreatPersonPointsChanged	tests/great_people.cpp claims	implemented	Alive players supplied in manager order
 0x29d3be0	c6::great_people::GreatPeoplePoints::GetFreeGreatPersonPoints	tests/great_people.cpp balances	implemented	-
 0x29d4220	c6::great_people::ChooseAtRandom	tests/great_people.cpp candidates	implemented	Nonempty list, supplied gameplay stream
+0x2b11290	c6::great_people::GreatPeoplePoints::Initialize	tests/great_grants.cpp lifecycle	implemented	Borrowed owner and optional plot resource modifier storage. Archive tracking external.
+0x2b11850	c6::great_people::GreatPeoplePoints::Reset	tests/great_grants.cpp lifecycle	implemented	Borrowed owner and optional plot resource modifier storage. Archive tracking external.
+0x2b11a80	c6::great_people::GreatPeoplePoints::Uninitialize	tests/great_grants.cpp lifecycle	implemented	Borrowed owner and optional plot resource modifier storage. Archive tracking external.
 0x2b11b20	c6::great_people::GreatPeoplePoints::DoTurn	tests/great_people.cpp generation	implemented	Initialized class definitions in collection order
 0x2b11c10	c6::great_people::GreatPeoplePoints::CanEarnPoints	tests/great_people.cpp balances	implemented	Civilization level lookup supplied
 0x2b11cb0	c6::great_people::GreatPeoplePoints::CalculatePointsPerTurn	tests/great_people.cpp generation	implemented	Borrowed city views, resolved happiness and district plot indexes, optional AI cache
@@ -64,8 +67,12 @@ rva	implementation	test	status	limits
 0x2b12d50	c6::great_people::GreatPeoplePoints::GetYieldModifierFromEarnedGreatPeople	tests/great_people.cpp yields	implemented	Shared plot yield timeline and game cap
 0x2b12e50	c6::great_people::GreatPeoplePoints::GetYieldModifierPerEarnedGreatPerson	tests/great_people.cpp yields	implemented	-
 0x2b12ea0	c6::great_people::GreatPeoplePoints::SetYieldModifierPerEarnedGreatPerson	tests/great_people.cpp yields	implemented	-
+0x2b131b0	c6::great_people::GreatPeoplePoints::OnProjectAdvanced	tests/player_events.cpp project_points	implemented	Supplied project reference rows and progression model indexes. Uses roster or bound city views.
+0x2b134e0	c6::great_people::GreatPeoplePoints::OnGreatPersonCreated	tests/great_grants.cpp earned_boosts	implemented	Uses live upkeep and gameplay RNG.
+0x2b13610	c6::great_people::GreatPeoplePoints::GetGreatPersonEarnedBoosts	tests/great_grants.cpp earned_boosts	implemented	-
 0x2b137e0	c6::great_people::GreatPeoplePoints::SetGreatPersonClassNoPoints	tests/great_people.cpp generation	implemented	-
 0x2b13940	c6::great_people::GreatPeoplePoints::GetPlayer	tests/great_people.cpp balances	implemented	Borrowed parent
+0x2b145d0	c6::great_people::GreatPeoplePoints::EditPlayer	tests/great_grants.cpp lifecycle	implemented	Borrowed parent.
 0x2b14610	c6::great_people::District::GetGreatPersonPointAdjuster	tests/great_people.cpp generation	implemented	-
 0x2b14620	c6::great_people::District::GetGreatPersonPointMultiplier	tests/great_people.cpp generation	implemented	-
 0x2b146b0	c6::great_people::CityView::GetGreatPersonPointBonusPercent	tests/great_people.cpp generation	implemented	-

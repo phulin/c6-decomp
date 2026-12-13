@@ -168,5 +168,6 @@ live espionage counter used when stealing boosts. The Great Person
 modifier defaults TechBoost and OtherPlayers to true and GreatPersonClass
 to −1. It appends a record to the player's Great People points manager.
 Removing it erases every exact triple while preserving survivor order.
-Dispatch when a person is earned remains external. These checks use
-synthetic player state and instruction-derived expectations.
+The [Great People listener](great_people.md) dispatches matching records
+after a grant advances the timeline. These checks use synthetic player
+state and instruction-derived expectations.

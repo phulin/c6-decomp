@@ -6,7 +6,7 @@ rva	implementation	test	status	limits
 0x29cf190	c6::great_people::GreatPeople::GetPatronizeCost	tests/great_grants.cpp patronage	implemented	Resolved yields and Q8 costs
 0x29cf310	c6::great_people::GreatPeople::CanPatronizePerson	tests/great_grants.cpp patronage	implemented	Bound treasury and faith balances
 0x29cf630	c6::great_people::GreatPeople::CheckGuarantees	tests/great_grants.cpp guarantees	implemented	Resolved start-era religion flag and era manager
-0x29cfb30	c6::great_people::GreatPeople::GrantPerson	tests/great_grants.cpp grant, recruitment	implemented	Shared unit creation and placement, supplied signal and AI subscribers, excludes logs
+0x29cfb30	c6::great_people::GreatPeople::GrantPerson	tests/great_grants.cpp grant, recruitment	implemented	Shared unit creation and placement, registered boost listeners, other subscribers supplied, excludes logs
 0x29d0240	c6::great_people::GreatPeople::PatronizePerson	tests/great_grants.cpp patronage	implemented	Representable Q8 costs and initialized roster
 0x29d04c0	c6::great_people::GreatPeople::AwardFreePersonByClass	tests/great_grants.cpp grant	implemented	-
 0x29d0570	c6::great_people::GreatPeople::AddGuarantee	tests/great_grants.cpp guarantees	implemented	-

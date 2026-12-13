@@ -447,8 +447,9 @@ void EventManager::OnBuildingDestroyed(found_city::Record* city, Id type, Id plo
 }
 
 // Linux XP2 RVA 0x2b019e0
-void EventManager::OnProjectAdvanced(Id project, Hash amount) {
-    if (signals().project_points) signals().project_points(*owner, project, amount);
+void EventManager::OnProjectAdvanced(Id project, Hash city) {
+    if (auto* points = owner->EditGreatPeoplePoints()) points->OnProjectAdvanced(project, city, *owner);
+    else if (signals().project_points) signals().project_points(*owner, project, city);
 }
 
 // Linux XP2 RVA 0x2b01a10
@@ -553,7 +554,9 @@ void EventManager::OnFeaturePlaced(const Map::Plot* plot, Id feature) {
 
 // Linux XP2 RVA 0x2b01de0
 void EventManager::OnGreatPersonCreated(StartingUnit* unit, Id person, Id yield, Id cost) {
-    if (signals().person_points) signals().person_points(*owner, unit, person, yield, cost);
+    if (auto* points = owner->EditGreatPeoplePoints(); points && unit)
+        points->OnGreatPersonCreated(*unit, person, yield, cost, *owner->active_upkeep(), game->gameplay);
+    else if (signals().person_points) signals().person_points(*owner, unit, person, yield, cost);
 }
 
 } // namespace c6::initialization

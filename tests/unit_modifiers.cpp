@@ -1,4 +1,5 @@
 #include "c6/unit_modifiers.hpp"
+#include "c6/great_effects.hpp"
 #include "c6/unit_state.hpp"
 
 #include "c6/coastal_raid.hpp"
@@ -134,6 +135,26 @@ void attack_state() {
     a.ChangeBonusPointsPerKill(1, -1);
     check(a.GetBonusPointsPerKill(0) == 7 && a.GetBonusPointsPerKill(1) == high &&
           a.GetBonusPointsPerKillStrength(1) == 11, "bounded class changes preserve strength points");
+}
+
+void kill_bonuses() {
+    Fixture f;
+    auto& a = f.actor;
+    a.points_per_kill = {0, 7};
+    a.points_per_strength = {1, high};
+    a.ChangeBonusPointsPerKillStrength(-1, 3);
+    a.ChangeBonusPointsPerKillStrength(2, 3);
+    a.ChangeBonusPointsPerKillStrength(1, 1);
+    check(a.points_per_strength == std::vector<Int>{1, low}, "bounded, wrapping kill strength change");
+    great_people::AdjustUnitGreatPeoplePointsPerKill flat;
+    great_people::AdjustUnitGreatPeoplePointsPerKillStrength strength;
+    check(!flat.Initialize() && !strength.Initialize() && flat.Apply(nullptr) && flat.Remove(nullptr) &&
+          strength.Apply(nullptr) && strength.Remove(nullptr), "missing class and null units");
+    check(flat.Initialize(1, 511) && flat.Apply(&a) && a.GetBonusPointsPerKill(1) == 8 &&
+          strength.Initialize(1, -1) && strength.Apply(&a) && a.GetBonusPointsPerKillStrength(1) == high,
+          "flat and strength amounts from floored Q8 values");
+    check(flat.Remove(&a) && strength.Remove(&a) && a.GetBonusPointsPerKill(1) == 7 &&
+          a.GetBonusPointsPerKillStrength(1) == low, "independent removals");
 }
 
 void wall_classes() {
@@ -488,6 +509,7 @@ int main() {
     try {
         movement_state();
         attack_state();
+        kill_bonuses();
         wall_classes();
         combat_state();
         movement_effects();

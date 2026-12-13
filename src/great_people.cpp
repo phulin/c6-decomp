@@ -1,6 +1,7 @@
 #include "c6/great_people.hpp"
 
-#include "c6/great_grants.hpp"
+#include "c6/great_activation.hpp"
+#include "c6/upkeep.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -28,9 +29,11 @@ Q8 multiply(Q8 a, Q8 b) { return Q8((Wide{a} * b) >> 8); }
 Q8 city_points(const GreatPeople& game, const CityView& city, Int type) {
     Q8 total = 0;
     for (const auto& district : city.districts) {
-        if (!district.complete || district.pillaged) continue;
+        const auto* work = district.instance;
+        if (work ? !work->IsComplete() || work->IsPillaged() : !district.complete || district.pillaged) continue;
+        const auto district_type = work ? work->GetType() : district.type;
         for (const auto& row : game.district_rules) {
-            if (row.source == none || row.source != district.type ||
+            if (row.source == none || row.source != district_type ||
                 row.person_class == none || row.person_class != type) continue;
             total = add(total, whole(district.GetGreatPersonPointAdjuster()));
             const auto percent = add(100, district.GetGreatPersonPointMultiplier());
@@ -38,7 +41,7 @@ Q8 city_points(const GreatPeople& game, const CityView& city, Int type) {
         }
         total = add(total, district.GetGreatPersonPointChange(type));
         for (const auto& row : game.citizen_rules) {
-            if (row.source == none || row.source != district.type ||
+            if (row.source == none || row.source != district_type ||
                 row.person_class == none || row.person_class != type) continue;
             if (district.plot_index == none || !city.citizens) break;
             // GetPlotWorkers dispatches to GetPlotIndexWorkers, which already
@@ -78,58 +81,177 @@ GreatPeoplePoints* best_claimant(const GreatPeople& game, Int type, Int person) 
 
 // Linux XP2 RVA 0x291f370
 Q8 District::GetGreatPersonPointChange(Int type) const {
-    return valid(changes, type) ? changes[type] : 0;
+    const auto& points = instance ? instance->person_points_q8 : changes;
+    return valid(points, type) ? points[type] : 0;
 }
 
 // Linux XP2 RVA 0x291f320
 void District::ChangeGreatPersonPointChange(Int type, Q8 delta) {
-    if (valid(changes, type)) changes[type] = add(changes[type], delta);
+    auto& points = instance ? instance->person_points_q8 : changes;
+    if (valid(points, type)) points[type] = add(points[type], delta);
 }
 
 // Linux XP2 RVA 0x2b14620
 Int District::GetGreatPersonPointMultiplier() const {
-    return multiplier;
+    return instance ? instance->person_multiplier : multiplier;
 }
 
 // Linux XP2 RVA 0x2428860
 void District::ChangeGreatPersonPointMultiplier(Q8 delta) {
-    multiplier = add(multiplier, delta >> 8);
+    auto& value = instance ? instance->person_multiplier : multiplier;
+    value = add(value, delta >> 8);
 }
 
 // Linux XP2 RVA 0x2b14610
 Int District::GetGreatPersonPointAdjuster() const {
-    return adjuster;
+    return instance ? instance->person_adjuster : adjuster;
 }
 
 // Linux XP2 RVA 0x24288a0
 void District::ChangeGreatPersonPointAdjuster(Q8 delta) {
-    adjuster = add(adjuster, delta >> 8);
+    auto& value = instance ? instance->person_adjuster : adjuster;
+    value = add(value, delta >> 8);
 }
 
 // Linux XP2 RVA 0x2b146b0
 Int CityView::GetGreatPersonPointBonusPercent() const {
-    return bonus_percent;
+    return record ? record->great_person_bonus_percent : bonus_percent;
 }
 
 // Linux XP2 RVA 0x2428560
 void CityView::ChangeGreatPersonPointBonusPercent(Int delta) {
-    bonus_percent = add(bonus_percent, delta);
+    auto& value = record ? record->great_person_bonus_percent : bonus_percent;
+    value = add(value, delta);
 }
 
 // Linux XP2 RVA 0x2897f00
 Q8 CityView::GetCityHappinessGreatPersonModifier(Happiness state, Int type) const {
     Q8 total = 0;
+    if (record && record->yields) {
+        for (const auto& row : record->yields->happiness_modifiers)
+            if (row.happiness == state && row.person_class == type)
+                total = add(total, whole(row.points));
+        return total;
+    }
     for (const auto& row : happiness_bonuses)
         if (row.happiness == state && row.person_class == type)
             total = add(total, whole(row.amount));
     return total;
 }
 
-// Local binding. Initialize only the storage used by these functions.
-GreatPeoplePoints::GreatPeoplePoints(GreatPeople& game, Player* owner)
-    : game(game), player(owner), totals(game.classes.size()), earned(game.classes.size()),
-      bonus(game.classes.size()), bonus_percent(game.classes.size()), yield_modifiers(game.yield_count),
-      patronage_discounts(game.yield_count) {}
+// A null owner supports isolated queries before the component is attached.
+GreatPeoplePoints::GreatPeoplePoints(GreatPeople& game, Player* owner) : game(game), player(owner) {
+    if (owner) Initialize(*owner);
+    else Reset();
+}
+
+// Linux XP2 RVA 0x2b11290
+void GreatPeoplePoints::Initialize(Player& owner) {
+    player = &owner;
+    archive_id = NotificationTarget{std::int16_t(GetPlayer()->id), 0x1c, 0}.GetBits();
+    Reset();
+}
+
+// Linux XP2 RVA 0x2b11850
+void GreatPeoplePoints::Reset() {
+    free_points = refund_percent = 0;
+    no_faith = no_gold = false;
+    totals.assign(game.classes.size(), 0);
+    earned.assign(game.classes.size(), 0);
+    bonus.assign(game.classes.size(), 0);
+    bonus_percent.assign(game.classes.size(), 0);
+    patronage_discounts.assign(game.yield_count, 0);
+    yield_modifiers.assign(game.yield_count, 0);
+    if (player && player->plot_player) player->plot_player->resource_modifiers.clear();
+    earned_boosts.clear();
+    blocked_classes.clear();
+}
+
+// Linux XP2 RVA 0x2b11a80
+void GreatPeoplePoints::Uninitialize() {
+    totals.clear();
+    earned.clear();
+    bonus.clear();
+    bonus_percent.clear();
+    patronage_discounts.clear();
+    yield_modifiers.clear();
+    if (player && player->plot_player) player->plot_player->resource_modifiers.clear();
+    // Parent, scalars, earned boosts and exclusions survive until Reset.
+    archive_id = UINT32_MAX;
+}
+
+// Linux XP2 RVA 0x2b145d0
+Player& GreatPeoplePoints::EditPlayer() {
+    return *player;
+}
+
+// Linux XP2 RVA 0x2b131b0
+void GreatPeoplePoints::OnProjectAdvanced(Int project, std::uint32_t id, const initialization::Player& listener) {
+    if (!valid(game.projects, project) || !game.projects[project].present) return;
+    const auto required = game.projects[project].prerequisite_district;
+    const found_city::Record* city = nullptr;
+    if (const auto* roster = listener.GetCities()) {
+        const auto& cities = roster->GetList();
+        if (const auto it = cities.find(id); it != cities.end()) city = &it->second;
+    } else {
+        for (const auto& view : GetPlayer()->cities)
+            if (view.record && view.record->GetID() == id) {
+                city = view.record;
+                break;
+            }
+    }
+    Int percent = 100;
+    if (city && required != none && city->GetDistricts().production) {
+        const auto& districts = *city->GetDistricts().production;
+        const auto* district = districts.GetDistrict(required, true);
+        const auto* plot = district ? district->GetPlot(districts.world.map) : nullptr;
+        if (plot && !district->IsPillaged() && district->IsComplete()) {
+            const auto count = city->GetBuildings().GetNumBuildingsAtLocation(plot->index);
+            const auto& properties = listener.GetDynamicProperties();
+            if (const auto it = properties.find(0x27be6039); it != properties.end())
+                percent = add(percent, product(count, it->second.AsInt()));
+        }
+    }
+    for (const auto& row : game.project_rules) {
+        const auto type = row.person_class;
+        if (row.project != project || !valid(game.classes, type)) continue;
+        const auto base = IsGreatPersonClassNoPoints(type) ? 0 : row.points;
+        auto amount = product(base, percent) / 100;
+        if (row.model == 1) {
+            const auto* active = listener.active_upkeep();
+            if (!active) throw std::logic_error("missing project research progress");
+            const auto tech = active->techs.GetPercentCompleteAllTechs(active->tech_rules);
+            const auto civic = active->culture.GetPercentCompleteAllCivics(active->civic_rules);
+            const auto progress = tech > civic ? active->techs.GetPercentCompleteAllTechs(active->tech_rules)
+                                               : active->culture.GetPercentCompleteAllCivics(active->civic_rules);
+            amount = ProductionCosts{}.ComputeCostEscalation(row.model, amount, row.parameter, progress);
+        }
+        auto& income = earned.at(type);
+        income = add(income, whole(amount));
+        ChangePointsTotal(type, whole(amount));
+    }
+}
+
+// Linux XP2 RVA 0x2b134e0
+void GreatPeoplePoints::OnGreatPersonCreated(const initialization::StartingUnit& unit, Int, Int, Int,
+                                             PlayerUpkeep& active, Random& gameplay) {
+    for (const auto& row : GetGreatPersonEarnedBoosts(GreatActivation::GetClass(unit))) {
+        const bool foreign = unit.GetOwner() != GetPlayer()->id;
+        if (row.other_players != foreign) continue;
+        if (row.tech_boost)
+            active.techs.GrantRandomBoostGoodyHut(active.tech_rules, 1, gameplay, 2, active.research_effects);
+        else
+            active.culture.GrantRandomBoostGoodyHut(active.civic_rules, 1, gameplay, 2);
+    }
+}
+
+// Linux XP2 RVA 0x2b13610
+std::vector<GreatPersonEarnedBoost> GreatPeoplePoints::GetGreatPersonEarnedBoosts(Int type) const {
+    std::vector<GreatPersonEarnedBoost> result;
+    for (const auto& row : earned_boosts)
+        if (row.person_class == type) result.push_back(row);
+    return result;
+}
 
 // Linux XP2 RVA 0x2b13690
 void GreatPeoplePoints::AddGreatPersonEarnedBoost(Int type, bool tech_boost, bool other_players) {

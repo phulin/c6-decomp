@@ -9,6 +9,9 @@
 #include <span>
 #include <vector>
 
+namespace c6::initialization { struct StartingUnit; }
+namespace c6 { struct PlayerUpkeep; }
+
 namespace c6::great_people {
 
 using Int = std::int32_t;
@@ -56,12 +59,18 @@ struct PointRule {
     Int source, person_class, points; // Resolved district or building and whole points
 };
 
+struct ProjectPointRule {
+    Int project, person_class, points;
+    Int model = none, parameter = 0;
+};
+
 struct District {
     Int type;
     bool complete = true, pillaged = false;
     Int plot_index = none; // Resolved city plot index
     std::vector<Q8> changes{};
     Int multiplier = 0, adjuster = 0;
+    DistrictWork* instance = nullptr; // Live construction and point state, when bound.
 
     [[nodiscard]] Q8 GetGreatPersonPointChange(Int type) const;
     void ChangeGreatPersonPointChange(Int type, Q8 delta);
@@ -85,6 +94,7 @@ struct CityView {
     std::span<const HappinessBonus> happiness_bonuses{};
     // Null for a city without CityBuild AI.
     std::vector<Q8>* pseudo_yields = nullptr;
+    found_city::Record* record = nullptr; // Live bonus percent and happiness entries.
 
     [[nodiscard]] Int GetGreatPersonPointBonusPercent() const;
     void ChangeGreatPersonPointBonusPercent(Int delta);
@@ -101,6 +111,7 @@ struct Player {
     // Missing leader or civilization definitions skip both trait tests.
     std::optional<std::vector<Int>> leader_traits{}, civilization_traits{};
     std::function<bool(Int type)> has_spawn_location{};
+    plot_yield::Player* plot_player = nullptr; // Owns the shared resource yield modifiers.
 };
 
 struct GreatPeople;
@@ -114,9 +125,18 @@ struct GreatPersonEarnedBoost {
 
 class GreatPeoplePoints {
 public:
-    // Local binding and initial storage. Keep definition counts stable.
+    // Keep definition counts stable between resets.
     GreatPeoplePoints(GreatPeople& game, Player* owner);
+    std::uint64_t archive_id = UINT32_MAX;
+    void Initialize(Player& owner);
+    void Uninitialize();
+    void Reset();
     [[nodiscard]] Player* GetPlayer() const;
+    [[nodiscard]] Player& EditPlayer();
+    void OnProjectAdvanced(Int project, std::uint32_t city, const initialization::Player& listener);
+    void OnGreatPersonCreated(const initialization::StartingUnit& unit, Int person, Int yield, Int percent,
+                              PlayerUpkeep&, Random& gameplay);
+    [[nodiscard]] std::vector<GreatPersonEarnedBoost> GetGreatPersonEarnedBoosts(Int type) const;
     std::vector<GreatPersonEarnedBoost> earned_boosts;
     void AddGreatPersonEarnedBoost(Int type, bool tech_boost, bool other_players);
     void RemoveGreatPersonEarnedBoost(Int type, bool tech_boost, bool other_players);
@@ -184,6 +204,8 @@ struct GreatPeople {
     std::vector<Era> eras{};
     std::vector<PointRule> district_rules{}, citizen_rules{}, building_rules{};
     std::vector<MapLimit> map_limits{};
+    std::span<const ProjectDefinition> projects{};
+    std::vector<ProjectPointRule> project_rules{}; // Reference order, null class for unresolved rows.
     std::vector<Int> belief_classes{};
     bool has_game = true, has_map_definition = true;
     Int start_era = none, current_era = none, turn = none;

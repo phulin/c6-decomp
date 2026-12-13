@@ -45,7 +45,7 @@ rva	implementation	test	status	limits
 0x2b018b0	c6::initialization::EventManager::OnDistrictDestroyed	tests/player_events.cpp district_resources	implemented	Uses bound map, tile state and district definitions.
 0x2b018d0	c6::initialization::EventManager::OnBuildingConstructed	tests/player_events.cpp buildings	implemented	Bound definitions, policies and upkeep. Player district grants supplied.
 0x2b01980	c6::initialization::EventManager::OnBuildingDestroyed	tests/player_events.cpp buildings	implemented	Bound definitions and policy context.
-0x2b019e0	c6::initialization::EventManager::OnProjectAdvanced	tests/player_events.cpp lifecycle	implemented	Great People points call supplied by the host.
+0x2b019e0	c6::initialization::EventManager::OnProjectAdvanced	tests/player_events.cpp lifecycle	implemented	Live Great People points in upkeep, otherwise supplied.
 0x2b01a10	c6::initialization::EventManager::OnCityBuilt	tests/player_events.cpp government_and_city	implemented	Requires bound governors.
 0x2b01a50	c6::initialization::EventManager::OnPlayerResourcesChanged	tests/player_events.cpp trade_and_diplomacy	implemented	Uses bound envoy orders.
 0x2b01a90	c6::initialization::EventManager::OnImprovementConstructed	tests/player_events.cpp improvements_and_history	implemented	Bound builder or pillage world.
@@ -62,7 +62,7 @@ rva	implementation	test	status	limits
 0x2b01d20	c6::initialization::EventManager::OnFeatureRemoved	tests/player_events.cpp improvements_and_history	implemented	Bound player statistics and plot state.
 0x2b01d50	c6::initialization::EventManager::OnNationalParkConstructed	tests/player_events.cpp improvements_and_history	implemented	Bound player statistics and plot state.
 0x2b01d90	c6::initialization::EventManager::OnFeaturePlaced	tests/player_events.cpp improvements_and_history	implemented	Bound player statistics and plot state.
-0x2b01de0	c6::initialization::EventManager::OnGreatPersonCreated	tests/player_events.cpp lifecycle	implemented	Great People points call supplied by the host.
+0x2b01de0	c6::initialization::EventManager::OnGreatPersonCreated	tests/player_events.cpp lifecycle	implemented	Live Great People points in upkeep, otherwise supplied.
 0x2b01e20	c6::initialization::EventManager::Uninitialize	tests/player_events.cpp lifecycle	implemented	Host supplies game availability.
 0x2b34bb0	c6::initialization::Player::EditEvents	tests/player_events.cpp lifecycle	implemented	-
 0x2b6cee0	c6::initialization::ResourceEvents::GetResourceExtractableAt const	tests/player_events.cpp district_resources	implemented	Uses bound map, tile state and district definitions.

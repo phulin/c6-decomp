@@ -142,6 +142,12 @@ bool Actor::HasAnyEnableWallAttackPromotionClass() const {
     return !wall_attack_classes.empty();
 }
 
+// Linux XP2 RVA 0x2c29160
+void Actor::ChangeBonusPointsPerKillStrength(Id type, Id delta) {
+    if (type >= 0 && type < std::ssize(points_per_strength))
+        points_per_strength[type] = add(points_per_strength[type], delta);
+}
+
 // Linux XP2 RVA 0x2c290d0
 void Actor::ChangeBonusPointsPerKill(Id type, Id delta) {
     if (type >= 0 && type < std::ssize(points_per_kill)) {

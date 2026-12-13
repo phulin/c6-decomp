@@ -1,6 +1,7 @@
 #include "c6/great_grants.hpp"
 
 #include "c6/eras.hpp"
+#include "c6/player_events.hpp"
 #include "c6/training.hpp"
 
 #include <limits>
@@ -169,6 +170,7 @@ bool GreatPeople::GrantPerson(Entry& entry, Int player, NewPersonInitializationP
     if (grants->created) grants->created(*unit);
     if (parameters.outside_timeline) past.timeline.push_back(entry);
     else RemoveAndReplacePerson(entry);
+    units.game.GetSignals().great_person_created.Emit(unit, person, parameters.yield, parameters.percent);
     if (grants->granted) grants->granted(*unit, person, parameters.yield, parameters.percent);
     if (!grants->HasPassiveEffect(*unit) || grants->GetGreatPersonEra(*unit) == none ||
         Int(std::int64_t{grants->GetGreatPersonEraChronologyIndex(*unit)} + 1) <

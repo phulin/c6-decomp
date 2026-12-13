@@ -7,9 +7,9 @@ rva	implementation	test	status	limits
 0x20166e0	c6::research::stream::IndexToHash	tests/research_init.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.
 0x2189530	c6::research::GameTechs::begin	tests/research_init.cpp validate_techs	implemented	-
 0x2189540	c6::research::GameTechs::end	tests/research_init.cpp validate_techs	implemented	-
-0x23adfb0	c6::research_effects::GrantBoostWithGreatPerson::Initialize	tests/research_effects.cpp earned_boosts	implemented	Resolved class and options. Subsequent earning event dispatch is external.
-0x23ae080	c6::research_effects::GrantBoostWithGreatPerson::Apply	tests/research_effects.cpp earned_boosts	implemented	Resolved class and options. Subsequent earning event dispatch is external.
-0x23ae0b0	c6::research_effects::GrantBoostWithGreatPerson::Remove	tests/research_effects.cpp earned_boosts	implemented	Resolved class and options. Subsequent earning event dispatch is external.
+0x23adfb0	c6::research_effects::GrantBoostWithGreatPerson::Initialize	tests/research_effects.cpp earned_boosts	implemented	Resolved class and options. Earned boosts use registered player listeners.
+0x23ae080	c6::research_effects::GrantBoostWithGreatPerson::Apply	tests/research_effects.cpp earned_boosts	implemented	Resolved class and options. Earned boosts use registered player listeners.
+0x23ae0b0	c6::research_effects::GrantBoostWithGreatPerson::Remove	tests/research_effects.cpp earned_boosts	implemented	Resolved class and options. Earned boosts use registered player listeners.
 0x2431780	c6::research_effects::AdjustCivicBoost::SupportsRemove	tests/research_effects.cpp adjustments	implemented	-
 0x2432a20	c6::research_effects::AdjustTechnologyBoost::SupportsRemove	tests/research_effects.cpp adjustments	implemented	-
 0x264c060	c6::components::Game::GetComponentByIndex	tests/research_init.cpp tech_component	implemented	-
@@ -44,9 +44,9 @@ rva	implementation	test	status	limits
 0x2a2e480	c6::research::GameTechs::TechCostPercentChangeAfterGameEra	tests/research.cpp CheckObjectPrerequisites	implemented	-
 0x2a2e490	c6::research::GameTechs::TechCostPercentChangeBeforeGameEra	tests/research.cpp CheckObjectPrerequisites	implemented	-
 0x2a2e560	c6::research::Technology::GetTechnologyTypeHash	tests/research.cpp CheckObjectPrerequisites	implemented	-
-0x2b13690	c6::great_people::GreatPeoplePoints::AddGreatPersonEarnedBoost	tests/research_effects.cpp earned_boosts	implemented	Resolved class and options. Subsequent earning event dispatch is external.
-0x2b136c0	c6::great_people::GreatPeoplePoints::RemoveGreatPersonEarnedBoost	tests/research_effects.cpp earned_boosts	implemented	Resolved class and options. Subsequent earning event dispatch is external.
-0x2b13920	c6::great_people::GreatPersonEarnedBoost::operator==	tests/research_effects.cpp earned_boosts	implemented	Resolved class and options. Subsequent earning event dispatch is external.
+0x2b13690	c6::great_people::GreatPeoplePoints::AddGreatPersonEarnedBoost	tests/research_effects.cpp earned_boosts	implemented	Resolved class and options. Earned boosts use registered player listeners.
+0x2b136c0	c6::great_people::GreatPeoplePoints::RemoveGreatPersonEarnedBoost	tests/research_effects.cpp earned_boosts	implemented	Resolved class and options. Earned boosts use registered player listeners.
+0x2b13920	c6::great_people::GreatPersonEarnedBoost::operator==	tests/research_effects.cpp earned_boosts	implemented	Resolved class and options. Earned boosts use registered player listeners.
 0x2b8a400	c6::research::PlayerTechs::PlayerTechs	tests/research_init.cpp tech_owner	implemented	Borrowed player and archive identity. No engine sync machinery.
 0x2b8a8a0	c6::research::PlayerTechs::Initialize	tests/research_init.cpp tech_owner	implemented	Borrowed player and archive identity. No engine sync machinery.
 0x2b8a940	c6::research::PlayerTechs::Uninitialize	tests/research_init.cpp tech_owner	implemented	Borrowed player and archive identity. No engine sync machinery.

@@ -177,6 +177,75 @@ void lifecycle() {
     check(f.signals.players_met.Empty() && manager.project_advanced.Empty(), "teardown");
 }
 
+void project_points() {
+    Fixture f;
+    using great_people::CityView;
+    great_people::GreatPeople game;
+    game.classes.resize(2);
+    ProjectDefinition projects[2]{};
+    projects[0].prerequisite_district = 1;
+    projects[1].present = false;
+    game.projects = projects;
+    game.project_rules = {{1, 0, 90}, {0, -1, 90}, {0, 0, 7, 1, 200}, {0, 1, 4}, {0, 0, -3, 4, 100}};
+    CityView view{.record = &f.city};
+    great_people::Player owner{.id = 0, .alive = true, .can_earn_great_people = true, .cities = {&view, 1}};
+    great_people::GreatPeoplePoints points{game, &owner};
+    f.active.great_people.emplace(points, f.defs.types);
+    points.SetGreatPersonClassNoPoints(1, true);
+    f.tech.SetTech(f.techs, 1, true);
+    f.owner.EditDynamicProperties()[0x27be6039].Set(20);
+    auto& city = f.city;
+    city.districts.world = &f.cities;
+    plot_yield::DistrictState state{1, true};
+    DistrictWork district{state, f.p->index};
+    PlayerDistrictProduction player{f.districts, {}};
+    DistrictProduction districts{player, f.yields, {&district}};
+    f.queue.effects.districts = &districts;
+    const auto plot = static_cast<std::int16_t>(f.p->index);
+    city.buildings.entries = {{plot}, {plot, 0, true}, {0}};
+    std::vector<Id> deltas;
+    game.points_changed = [&](Id player, Id type, Id total, Id delta) {
+        check(!player && !type && total == points.GetPointsEarnedThisTurn(0), "earnings precede totals");
+        deltas.push_back(delta / 256);
+    };
+    points.OnProjectAdvanced(-1, 42, f.owner);
+    points.OnProjectAdvanced(1, 42, f.owner);
+    check(deltas.empty(), "invalid definitions");
+    points.OnProjectAdvanced(0, 42, f.owner);
+    check(deltas == std::vector{13, -4} && points.GetPointsTotal(0) == 9 * 256 &&
+          !points.GetPointsEarnedThisTurn(1), "two buildings including pillaged, then 50 percent tech progress");
+
+    f.civ.SetCivic(f.culture, 0, true);
+    f.civ.SetCivic(f.culture, 1, true);
+    ProjectStats stats{{0, 0}};
+    ProjectProduction work{projects, stats};
+    f.queue.effects.projects = &work;
+    BuildingProduction buildings{.definitions = {}, .city = &city};
+    f.queue.effects.buildings = &buildings;
+    work.game_signal = [&](Id) { check(points.GetPointsTotal(0) == 23 * 256, "player signal precedes game"); };
+    check(f.queue.PostCreateProject(0) && deltas == std::vector{13, -4, 18, -4} &&
+          stats.GetNumProjectsAdvanced(0) == 1, "project completion uses leading civic progress");
+    state.pillaged = true;
+    f.events().project_advanced.Emit(0, 42);
+    state.pillaged = false;
+    state.complete = false;
+    points.OnProjectAdvanced(0, 42, f.owner);
+    state.complete = true;
+    points.OnProjectAdvanced(0, 43, f.owner);
+    check(deltas == std::vector{13, -4, 18, -4, 14, -3, 14, -3, 14, -3},
+          "pillaged, incomplete and missing city use the base percentage");
+    game.points_changed = {};
+    owner.alive = false;
+    points.OnProjectAdvanced(0, 42, f.owner);
+    check(points.GetPointsEarnedThisTurn(0) == 70 * 256 && points.GetPointsTotal(0) == 52 * 256 &&
+          !f.gameplay.calls, "ineligible credit recorded in earnings, debit still applied");
+    f.game.UninitializePlayerInstance(0);
+    check(points.archive_id == UINT32_MAX, "bound component teardown");
+    f.game.InitializePlayerInstance(0, -1);
+    check(points.archive_id == 0x1c0000 && !points.GetPointsEarnedThisTurn(0) &&
+          !points.IsGreatPersonClassNoPoints(1), "initialization resets exclusions and earnings");
+}
+
 void research_and_era() {
     Fixture f;
     f.config.slots[1] = Slot{3, 3, 4, free_cities};
@@ -543,6 +612,7 @@ int main() {
         game_access();
         locks();
         lifecycle();
+        project_points();
         research_and_era();
         government_and_city();
         acquisitions();
