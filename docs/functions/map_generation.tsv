@@ -1,7 +1,36 @@
 rva	implementation	test	status	limits
 0x29072c0	c6::initialization::MapScripts::FindMap	tests/map_generation.cpp test_map_data	implemented	Dense definition order with unique hashes.
 0x29fb8d0	c6::initialization::Generator::GetRandom	tests/map_generation.cpp test_map_random	implemented	One map stream per simulation.
+0x2cc35f0	c6::initialization::ScriptMap::GetGridSize	tests/map_instance.cpp script_terrain	implemented	Live grid dimensions in width and height order.
+0x2cc3640	c6::initialization::ScriptMap::GetPlotCount	tests/map_instance.cpp script_terrain	implemented	Live grid.
+0x2cc3670	c6::initialization::ScriptMap::GetResourceCount	tests/map_instance.cpp script_resources	implemented	Host supplies a number or converted hash.
+0x2cc36b0	c6::initialization::ScriptMap::GetLandResourceCount	tests/map_instance.cpp script_resources	implemented	Host supplies a number or converted hash.
+0x2cc36f0	c6::initialization::ScriptMap::GetFeatureCount	tests/map_instance.cpp script_features	implemented	Host supplies a number or converted hash.
+0x2cc3730	c6::initialization::ScriptMap::GetPlot	tests/map_instance.cpp script_terrain	implemented	Converted XY. Null represents no result.
+0x2cc37a0	c6::initialization::ScriptMap::GetPlotByIndex	tests/map_instance.cpp script_terrain	implemented	Converted index. Null represents no result.
+0x2cc37f0	c6::initialization::ScriptMap::GetPlotXY	tests/map_instance.cpp script_terrain	implemented	Converted arguments. Two arguments supply axial offsets from zero.
+0x2cc3960	c6::initialization::ScriptMap::GetLandPlotCount	tests/map_instance.cpp script_terrain	implemented	Live terrain builder.
+0x2cc3c40	c6::initialization::ScriptMap::GetAdjacentPlot	tests/map_instance.cpp script_terrain	implemented	Converted coordinates and direction.
+0x2cc5580	c6::initialization::ScriptMap::RecalculateAreas	tests/map_instance.cpp script_terrain	implemented	Live area and landmass builders.
+0x2cc55a0	c6::initialization::ScriptMap::CalculateAreas	tests/map_instance.cpp script_terrain	implemented	Live area builder.
+0x2cc91b0	c6::initialization::ScriptMap::GetPlotLocation	tests/map_instance.cpp script_terrain	implemented	Host supplies converted integers or scoped plots and positive argument positions.
+0x2cc9390	c6::initialization::ScriptMap::EditPlotInstance	tests/map_instance.cpp script_terrain	implemented	Host supplies converted arguments. Geometry is immutable and edits use parallel plot tables.
+0x2ccac30	c6::initialization::ScriptMap::SetResourceType	tests/map_instance.cpp script_resources	implemented	Host supplies checked type and optional count. Missing required count throws.
+0x2ccaca0	c6::initialization::ScriptMap::SetResourceCount	tests/map_instance.cpp script_resources	implemented	Converted integer. Negative values clamp to zero.
+0x2ccad10	c6::initialization::ScriptMap::GetAdjacentResourceCount	tests/map_instance.cpp script_resources	implemented	Sums quantities in direction order.
+0x2ccada0	c6::initialization::ScriptMap::ChangeResourceCount	tests/map_instance.cpp script_resources	implemented	Converted integer delta.
+0x2ccadf0	c6::initialization::ScriptMap::CanHaveResource	tests/map_instance.cpp script_resources	partial	Missing definition gives nullopt. XP2 returns one result without pushing a value. Residual Lua stack is external.
+0x2ccd900	c6::initialization::ScriptMap::SetTerrainType	tests/map_instance.cpp script_terrain	implemented	Host converts integers. Invalid type argument throws after successful plot parsing.
+0x2ccd960	c6::initialization::ScriptMap::SetFeatureType	tests/map_instance.cpp script_features	implemented	Scoped plot and converted type. Direction is -1.
+0x2ccd9c0	c6::initialization::ScriptMap::SetMultiPlotFeatureType	tests/map_instance.cpp script_features	implemented	Host supplies table values in traversal order and valid plot indices.
+0x2ccdb40	c6::initialization::ScriptMap::CanHaveFeature	tests/map_instance.cpp script_features	implemented	Converted options and definition indices for eligibility.
+0x2ccdc10	c6::initialization::ScriptMap::GetFeaturePlacementPlotList	tests/map_instance.cpp script_features	implemented	Host converts the table. Multi-tile queries require indices.
+0x2ccdd40	c6::initialization::ScriptMap::GetAdjacentFeatureCount	tests/map_instance.cpp script_features	implemented	Raw index comparison, including the null plot branch.
 0x2cce2d0	c6::initialization::Generator::GetRandomNumber	tests/map_generation.cpp test_map_random	implemented	Host converts Lua arguments. Missing arguments and failed type checks use nullopt.
+0x2cce4e0	c6::initialization::ScriptMap::GetFeatureParameters	tests/map_instance.cpp script_features	implemented	Converted fields. Later overrides take precedence.
+0x2cd2900	c6::initialization::ScriptMap::GetStartingPlot	tests/map_instance.cpp script_starts	implemented	Missing player and unset plot produce distinct results.
+0x2cd2960	c6::initialization::ScriptMap::SetStartingPlot	tests/map_instance.cpp script_starts	implemented	Converted player reference and current plot. Live start position manager.
+0x2cd3130	c6::initialization::ScriptMap::GetPlayerInstance	tests/map_instance.cpp script_starts	implemented	Host supplies a scoped player reference or nullopt.
 0x2d018a0	c6::initialization::Generator::Generator	tests/map_generation.cpp test_lifetime	implemented	Host owns the Lua system, thread creation and file loading.
 0x2d01900	c6::initialization::Generator::~Generator	tests/map_generation.cpp test_lifetime	implemented	Host frees the Lua thread.
 0x2d01930	c6::initialization::Generator::IsValid	tests/map_generation.cpp test_lifetime	implemented	-

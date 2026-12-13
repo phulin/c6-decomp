@@ -653,9 +653,17 @@ void map_changes() {
           f.sight.GetRevealedResourceType(1000, f.p.index) == copper, "deposit counts and observer");
     check(!w.SetResourceType(f.p, copper, 2) && w.SetResourceCount(f.p, 65537) &&
           tile.resource_count == 1 && signals == std::vector<Id>{0, 8}, "low word and unchanged deposit");
+    check(!w.ChangeResourceCount(f.p, 0) && w.ChangeResourceCount(f.p, -2) &&
+          tile.resource_count == 65535 && w.ChangeResourceCount(f.p, INT32_MAX) &&
+          tile.resource_count == 65534 && w.resource_count[0] == 1 &&
+          f.gameplay.calls == 601 && f.gameplay.seed == 3017048674u && !f.map_rng.calls,
+          "wrapping quantity delta preserves deposit");
     check(w.SetResourceType(f.p, -1, 0) && !w.resource_count[0] && !w.land_resource_count[0] &&
           !w.area_resources[3][0] && signals == std::vector<Id>{0, 8, 9, -1, 8} &&
           f.yields.ReadRevealedResource(0, f.p.index) == -1, "depletion signal order and live layer");
+    check(!w.ChangeResourceCount(f.p, 7) && !tile.resource_count &&
+          f.gameplay.calls == 601 && f.gameplay.seed == 3017048674u && !f.map_rng.calls,
+          "cannot change quantity without a resource");
     f.plot.resource = copper;
     check(!w.reveal.UpdateRevealedAt(&f.p, -1) && !w.reveal.UpdateRevealedAt(&f.p, 1) &&
           !w.reveal.UpdateRevealedAt(f.map.GetPlot(0), 0) && w.reveal.UpdateRevealedAt(&f.p, 0) &&

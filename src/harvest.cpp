@@ -223,6 +223,11 @@ bool World::SetResourceCount(const Plot& p, Id count) {
     return true;
 }
 
+// Linux XP2 RVA 0x2d0c500
+bool World::ChangeResourceCount(const Plot& p, Id delta) {
+    return SetResourceCount(p, add(build.tiles.at(p.index).GetResourceCount(), delta));
+}
+
 // Linux XP2 RVA 0x2d0bf00
 bool World::SetResourceType(const Plot& p, Id resource, Id count) {
     auto& plot = build.yields.plots.at(p.index);

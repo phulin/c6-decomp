@@ -104,6 +104,7 @@ struct World {
     [[nodiscard]] bool CanUnitRemoveFeature(const Plot*, const StartingUnit*, bool visible_only,
                                           Preview* = nullptr) const;
     bool SetResourceCount(const Plot&, Id count);
+    bool ChangeResourceCount(const Plot&, Id delta);
     bool SetResourceType(const Plot&, Id resource, Id count);
     void OnTerrainOrFeatureChanged(const Plot&);
     void RemoveFeature(const Plot&, Hash depth);

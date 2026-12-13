@@ -14,6 +14,7 @@ rva	implementation	test	status	limits
 0x2c12c70	c6::harvest::GetFormationClass	tests/harvest.cpp eligibility	implemented	-
 0x2d0bf00	c6::harvest::World::SetResourceType	tests/harvest.cpp map_changes	implemented	Initialized area and map totals. External signal subscribers.
 0x2d0c470	c6::harvest::World::SetResourceCount	tests/harvest.cpp map_changes	implemented	-
+0x2d0c500	c6::harvest::World::ChangeResourceCount	tests/harvest.cpp map_changes	implemented	Wraps the signed delta before delegating to SetResourceCount.
 0x2d15250	c6::harvest::World::OnTerrainOrFeatureChanged	tests/harvest.cpp map_changes, impassable_city, impassable_units	implemented	Supply park, route and unit managers, portal removal, city destruction, district removal and dequeuing, wonder query and building work.
 0x2d15f60	c6::harvest::World::RemoveFeature	tests/harvest.cpp map_changes	implemented	Supplied layouts and appeal callback.
 0x2d180d0	c6::harvest::World::CanPlayerRemoveFeature	tests/harvest.cpp eligibility	implemented	Numeric preview and resolved definitions. No localization.

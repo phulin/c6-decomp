@@ -228,6 +228,65 @@ Successful placement loads a sibling `.lua` file before gameplay scripts.
 The serialized path skips the generator seed reset. Both paths close the
 database through `close_world_builder_map` on normal return.
 
+### Applying script choices to the live map
+
+Use [ScriptMap](../include/c6/map_script.hpp) inside the host's `GenerateMap`
+call or `Effects::GenerateRandomMap`. Bind the initializer's
+[map instance](map_instance.md), its visibility manager and the same
+[starting grants](starting_grants.md) used by the founding world. Supply
+the [terrain and feature rules](terrain.md), impassable sets and
+[plot yield definitions](plot_yield.md) before generation. The roster
+exists when generation begins. Obtain plot references after the script
+dimensions have taken effect.
+
+```cpp
+c6::initialization::ScriptMap script{*game.EditMap()};
+script.SetTerrainType({index, terrain});
+const auto* plot = script.GetPlotByIndex(index);
+if (plot && script.CanHaveFeature(*plot, feature))
+    script.SetFeatureType(*plot, feature);
+if (plot && script.CanHaveResource(*plot, resource).value_or(false))
+    script.SetResourceType(*plot, resource, quantity);
+```
+
+The host chooses the order of edits, geography passes, checks and starts.
+An explicit setter can bypass eligibility. Each call uses the live rules,
+so later queries see earlier writes. These calls make no direct draws.
+Use `Generator::GetRandomNumber` for explicit map draws. Subscribers
+can have their own RNG effects.
+
+* `SetTerrainType` accepts a plot, dense index or X and Y followed by the
+  terrain. A bad argument count or missing plot causes no edit.
+  `GetPlotXY` uses axial deltas from zero for two arguments and from
+  the first two coordinates for four. `CalculateAreas` fills missing
+  areas. `RecalculateAreas` rebuilds both areas and landmasses.
+* `CanHaveFeature` skips the shape check by default. Passing false or
+  an empty table enables it. The table applies `IgnoreExisting`,
+  `CheckMultiTiled`, `DontCheckMultiTiled`, `Direction` and `Feature`
+  in order. Supply indices for shape checks. A failed placement search
+  can still return a one-element list containing the origin. Supply
+  valid plot indices in Lua traversal order for explicit layouts.
+* The resource query uses definition lookup. For an unknown row XP2
+  returns one result without pushing a boolean. The C++ view returns
+  `nullopt` and leaves Lua stack handling to the host. The setter uses
+  the type index resolver and clears an unresolved resource. A resolved
+  resource requires a quantity. A direct count edit clamps negative inputs
+  to zero. A delta wraps through 32-bit addition and 16-bit storage.
+  Adjacent resource counts sum quantities. Map totals count deposits.
+* `SetStartingPlot` takes a player reference converted to an ID and a
+  current plot. It updates the configuration, plot flags and player location.
+  A missing player is ignored. On the script path an unplaced required
+  player prevents all starting grants. Earlier edits remain visible.
+
+The [function records](functions/map_generation.tsv) and
+[direct tests](../tests/map_instance.cpp) cover converted script arguments,
+rejected edits and a two-player setup through Settler placement.
+The tests supply synthetic rules and placement queries. The host handles
+Lua conversions, scoped references, script execution and map choices.
+The binding uses the XP2 library identified in [the handoff](../HANDOFF.md)
+and the map vtable recorded in
+`c6-re/artifacts/linux-unit-event-effects/combat-queries/defender-vtables.txt`.
+
 ## Command and operation registration
 
 The base component pass initializes the managers. Bind the command

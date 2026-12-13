@@ -27,6 +27,29 @@ Call `GetAreaBuilder().Recalculate()` after supplying plot terrain and impassabi
 
 The landmass search then reuses the finder with a water-only predicate. It counts the seed before searching, skips a duplicate join and divides signed coordinate sums by positive plot counts with truncation toward zero. Both pools use independent 16-bit slots and generation counters. Completed calculations refresh the ordered summaries used by [regions](regions.md), terrain, coastal checks and [starting regions](start_regions.md). After manual edits to pool records, use `Areas::Publish` or `Landmasses::Publish` to refresh these summaries. Resources, improvements, wonders and river counts use the live gameplay tables. The map and geography passes draw no random numbers.
 
+## Applying archived plot choices
+
+Use the [script calls](initialization.md#applying-script-choices-to-the-live-map)
+to populate a newly initialized grid. The optional offline test takes
+the final terrain, feature, layout and resource choices from the
+checksummed Linux placement save. It reads water, impassability,
+natural wonder and tile count fields from four pinned Base and
+Expansion 2 gameplay XML files. It assigns local dense feature indices
+to observed hashes and takes resource order from the save header.
+It applies terrain first, then single features, explicit layouts and
+deposits. The save does not establish the original generation order.
+
+```sh
+python3 -B tests/map_instance.py /home/phulin/c6-re --assets /home/phulin/c6-assets-linux
+```
+
+The live tables retained the supplied choices. Derived impassability
+matched all 6,996 plots. The map matched 5,749 land plots, seven natural
+wonders and both totals for each of 52 resources. The 1,031 deposits
+included 967 on land. Neither RNG stream advanced. This exercise omits
+eligibility checks, event registration, starting positions and numerical
+yields. It does not run the original engine or any map script.
+
 ## Comparison
 
 ```sh

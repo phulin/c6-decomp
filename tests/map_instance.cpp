@@ -1,6 +1,7 @@
 #include "c6/fractal.hpp"
 #include "c6/diplomacy_messages.hpp"
 #include "c6/map_instance.hpp"
+#include "c6/map_script.hpp"
 #include "c6/player_events.hpp"
 #include "c6/game_components.hpp"
 #include "c6/builder_operations.hpp"
@@ -759,6 +760,231 @@ void map_signal() {
           "release all callbacks");
 }
 
+void script_terrain() {
+    Fixture f(5, 4, true);
+    f.defs.terrains[2].hash = 0x891000;
+    f.world.Initialize();
+    init::ScriptMap script{f.world};
+    const auto* p = f.map.GetPlot(6);
+    check(script.GetGridSize() == std::array<Id, 2>{5, 4} && script.GetPlotCount() == 20 &&
+          script.GetPlot(-4, 1) == p && !script.GetPlot(1, 4) &&
+          script.GetPlotByIndex(6) == p && !script.GetPlotByIndex(20) &&
+          script.GetAdjacentPlot(0, 1, 1) == p && !script.GetAdjacentPlot(1, 0, 3),
+          "grid, wrapped and bounded script lookups");
+    check(script.GetPlotXY({0, 2}) == f.map.GetPlot(1, 2) &&
+          script.GetPlotXY({1, 1, 0, 1}) == f.map.GetPlot(2, 2) &&
+          script.GetPlotXY({0, 1, 1}) == p && !script.GetPlotXY({0, 4}),
+          "two-argument axial offset from origin and four-argument relative displacement");
+    const auto* result = p;
+    Id next = 0;
+    check(!script.EditPlotInstance({9}, result, 1, 1, &next) && next == 1 && result == p &&
+          !script.EditPlotInstance({9, 8, 7}, result, 1, 0, nullptr), "bad plot arity leaves output");
+    check(script.EditPlotInstance({42, p, 4}, result, 2, 1, &next) && result == p && next == 3 &&
+          script.EditPlotInstance({-4, 1}, result, 1, 0, &next) && result == p && next == 3 &&
+          script.EditPlotInstance({6}, result, 1, 0, &next) && result == p && next == 2 &&
+          script.EditPlotInstance({-1}, result, 1, 0, nullptr) && !result,
+          "scoped plot, wrapped coordinates, index and recognized null plot");
+    PlotCoord location{};
+    check(script.GetPlotLocation({8, 6, 9}, location, 2, 1, &next) && next == 3 &&
+          location == PlotCoord{1, 1} && script.GetPlotLocation({-4, 1}, location, 1, 0, &next) &&
+          next == 3 && location == PlotCoord{-4, 1}, "locations use raw coordinate values");
+    check(script.GetPlotLocation({p, 8, 9}, location, 1, 0, &next) && next == 2 &&
+          location == p->location && script.GetPlotLocation({nullptr}, location, 1, 0, nullptr) &&
+          location == PlotCoord{-1, -1} && !script.GetPlotLocation({1, 2, 3}, location, 1, 0, &next) &&
+          next == 1 && location == PlotCoord{-1, -1} &&
+          !script.GetPlotLocation({}, location, 1, 0, nullptr), "scoped location precedes arity test");
+
+    script.SetTerrainType({6});
+    script.SetTerrainType({6, 0, 0, 0});
+    script.SetTerrainType({6, -9999, 0});
+    script.SetTerrainType({-1, 0});
+    bool failed = false;
+    try { script.SetTerrainType({6, p}); }
+    catch (const std::invalid_argument&) { failed = true; }
+    check(failed && !f.world.GetLandPlotCount(), "bad terrain requests leave map unchanged");
+    for (Id i = 0; i < 20; ++i) script.SetTerrainType({i, 0});
+    script.SetTerrainType({-4, 1, 0x891000});
+    check(f.yields.plots[6].terrain == 2 && f.cities.plots[6].terrain == 2 &&
+          f.world.GetLandPlotCount() == 20, "terrain hash reaches live views");
+    script.CalculateAreas();
+    check(f.world.areas.GetCount() == 1 && f.cities.plots[6].landmass == -1,
+          "calculate builds only areas");
+    script.SetTerrainType({p, 3});
+    script.RecalculateAreas();
+    check(f.world.areas.GetCount() == 2 && f.cities.plots[6].landmass != -1 &&
+          f.cities.plots[6].water && script.GetLandPlotCount() == 19 &&
+          !f.gameplay.calls && !f.map_rng.calls, "recalculate replaces areas and landmasses");
+}
+
+void script_features() {
+    using Table = init::ScriptMap::FeatureTable;
+    Fixture f;
+    f.terrain.features.resize(2);
+    f.terrain.features[0].tiles = 2;
+    for (auto& row : f.terrain.features) row.valid_terrains = {0};
+    f.world.Initialize();
+    init::ScriptMap script{f.world};
+    for (Id i = 0; i < 20; ++i) script.SetTerrainType({i, 1});
+    const auto* p = f.map.GetPlot(6);
+    script.SetTerrainType({p, 0});
+    terrain::FeatureParam param(0, 4);
+    terrain::FeatureCheckOptions options;
+    check(!script.GetFeatureParameters(false, param, options) && options.check_multi_tiled &&
+          script.GetFeatureParameters(Table{true, true, true, 2, 1}, param, options) &&
+          param.type == 1 && param.direction == 2 && options.ignore_existing &&
+          !options.check_multi_tiled && script.GetFeatureParameters(Table{}, param, options) &&
+          param.type == 1 && options.ignore_existing, "table field order and absent fields");
+    check(script.CanHaveFeature(*p, 0) && script.CanHaveFeature(*p, 0, true) &&
+          !script.CanHaveFeature(*p, 0, false) && !script.CanHaveFeature(*p, 0, Table{}) &&
+          !script.CanHaveFeature(*p, 77), "default skips shape, empty table checks it");
+    check(!script.GetFeaturePlacementPlotList(*p, 77) &&
+          script.GetFeaturePlacementPlotList(*p, 0) == std::vector<Id>{6} &&
+          !script.SetFeatureType(*p, 0) && !script.SetFeatureType(*p, 77) &&
+          f.yields.plots[6].feature == -1, "failed shape preserves origin only in query");
+    check(script.SetFeatureType(*p, 72) && f.cities.plots[6].feature == 1 &&
+          !script.CanHaveFeature(*p, 1) && script.CanHaveFeature(*p, 1, Table{true}) &&
+          script.SetFeatureType(*p, -1), "feature setter and ignore-existing check");
+    script.SetTerrainType({7, 0});
+    const auto pair = script.GetFeaturePlacementPlotList(*f.map.GetPlot(7), 1,
+                                                        Table{false, true, false, 4, 0});
+    check(pair == std::vector<Id>{7, 6} && !script.SetMultiPlotFeatureType(nullptr, 0) &&
+          !script.SetMultiPlotFeatureType(&*pair, 99) && script.SetMultiPlotFeatureType(&*pair, 0) &&
+          f.world.GetNaturalWonderCount() == 1 &&
+          f.world.View(6).GetFeatureLayout() &&
+          *f.world.View(6).GetFeatureLayout() == plot_views::Layout{7, 6},
+          "directed placement and explicit list preserve member order");
+    check(script.GetFeatureCount(71) == 1 && !script.GetFeatureCount(77) &&
+          script.GetAdjacentFeatureCount(p, 0) == 1 && !script.GetAdjacentFeatureCount(p, -1) &&
+          !script.GetAdjacentFeatureCount(p, 71) && !script.GetAdjacentFeatureCount(nullptr, 0) &&
+          !f.gameplay.calls && !f.map_rng.calls, "adjacent feature uses raw index and skips empty");
+}
+
+void script_resources() {
+    Fixture f;
+    f.defs.resources[0].hash = 73;
+    for (auto& row : f.defs.resources) row.valid_terrains = {0};
+    f.world.Initialize();
+    init::ScriptMap script{f.world};
+    for (Id i = 0; i < 20; ++i) script.SetTerrainType({i, 0});
+    script.RecalculateAreas();
+    const auto& p = *f.map.GetPlot(6);
+    const auto& tile = f.build.tiles.at(6);
+    check(!script.CanHaveResource(p, 99).has_value() && script.CanHaveResource(p, 73) == true &&
+          script.CanHaveResource(p, 0xabcd) == true, "missing row, small hash and type hash");
+    bool failed = false;
+    try { script.SetResourceType(p, 1); }
+    catch (const std::invalid_argument&) { failed = true; }
+    check(failed && !f.world.GetResourceCount(1) && f.yields.plots[6].resource == -1,
+          "missing quantity rejected before writing");
+    script.SetResourceType(p, 0xabcd, -2);
+    check(script.CanHaveResource(p, 0) == false && tile.resource_count == 65534 &&
+          f.world.GetResourceCount(1) == 1 && f.world.areas.Get(tile.area)->GetResourceCount(1) == 1,
+          "type setter narrows negative count and publishes one deposit");
+    script.SetResourceCount(p, -1);
+    check(!tile.resource_count && f.yields.plots[6].resource == 1, "count setter clamps negative");
+    script.ChangeResourceCount(p, -1);
+    check(tile.resource_count == 65535, "count delta wraps");
+    script.SetResourceCount(p, 3);
+    script.SetResourceType(*f.map.GetPlot(7), 0, 4);
+    const auto* center = f.map.GetAdjacentPlot(p.location, 0);
+    check(script.GetAdjacentResourceCount({center}) == 7 &&
+          script.GetAdjacentResourceCount({center->index}) == 7 &&
+          script.GetAdjacentResourceCount({center->GetX(), center->GetY()}) == 7 &&
+          script.GetAdjacentResourceCount({}) == 0 && f.world.GetLandResourceCount(1) == 1,
+          "adjacency sums quantities of all resource types");
+    script.SetTerrainType({1, 3});
+    script.SetResourceType(*script.GetPlotByIndex(1), 1, 8);
+    check(script.GetResourceCount(0xabcd) == 2 && script.GetLandResourceCount(1) == 1 &&
+          !script.GetResourceCount(98) && !script.GetLandResourceCount(98),
+          "resource counts distinguish water and land and reject unresolved rows");
+    script.SetResourceType(*script.GetPlotByIndex(1), init::none);
+    script.SetResourceType(p, 73, 12);
+    script.SetResourceType(*f.map.GetPlot(7), init::none);
+    script.ChangeResourceCount(p, 5);
+    check(!f.world.GetResourceCount(1) && !f.world.GetResourceCount(0) && !tile.resource_count &&
+          f.yields.plots[6].resource == -1 && !f.gameplay.calls && !f.map_rng.calls,
+          "unresolved small key and explicit sentinel clear type and quantity");
+}
+
+struct GeneratedGame : Fixture {
+    bool supply_both = true;
+    std::optional<init::Error> error;
+    GeneratedGame() {
+        config.start_era = 0x10000;
+        config.eras = {{0x10000, 0}};
+        config.start_eras = {{0x10000, -4000}};
+        config.sync_seed = 591941;
+        config.map_seed = 917431;
+        config.slots[0] = config.slots[2] = init::Slot{3, 0x1234, 0xabcd, init::major};
+        game.grants = &grants;
+        grants.eras.resize(1);
+        grants.eras[0].major_units = {{0}};
+        grants.types = {{.hash = init::MakeHash("UNIT_SETTLER"), .formation_class = 1, .base_moves = 2}};
+        defs.terrains[0].hash = 0x8100;
+        defs.terrain_changes = {{0x8100, {py::food, 2}}};
+        defs.feature_changes = {{72, {py::food, 1}}};
+        defs.resources[1].changes = {py::Change{0, 3}};
+        defs.resources[1].valid_terrains = {0};
+        grants.plot = [&](const init::StartingUnit&, const Map::Plot& p) {
+            const auto& tile = cities.plots.at(p.index);
+            return init::PlacementPlot{build.tiles.at(p.index).area, tile.terrain, tile.owner,
+                                       tile.impassable, false, tile.water};
+        };
+        terrain.features.resize(2);
+    }
+    void ReportError(init::Error kind, Hash) override { error = kind; }
+    bool GenerateRandomMap() override {
+        init::ScriptMap script{*game.EditMap()};
+        check(game.GetAliveMajorIDs() == std::vector<Id>{0, 2} && map.GetPlotCount() == 18 &&
+              script.GetPlayerInstance(2) == &game.players[2] && !script.GetPlayerInstance({}) &&
+              !script.GetPlayerInstance(65) && !script.GetPlayerInstance(1) &&
+              script.GetStartingPlot(0) == nullptr && !script.GetStartingPlot(1).has_value(),
+              "generation observes roster and allocated empty starts");
+        for (Id i = 0; i < 18; ++i) script.SetTerrainType({i, 0});
+        script.RecalculateAreas();
+        const auto& tile = *map.GetPlot(8);
+        check(script.SetFeatureType(tile, 1), "feature before start assignment");
+        script.SetResourceType(tile, 1, 2);
+        script.SetStartingPlot(1, tile);
+        check(game.starts.positions.empty(), "unknown slot cannot claim a start");
+        check(script.CanHaveResource(*map.GetPlot(6), 1) == true, "available before setting start");
+        script.SetStartingPlot(0, tile);
+        script.SetStartingPlot(0, *map.GetPlot(6));
+        if (supply_both) script.SetStartingPlot(2, *map.GetPlot(11));
+        check(script.GetStartingPlot(0) == map.GetPlot(6) &&
+              !game.starts.starting_plots.contains(8) && config.slots[0].position == PlotCoord{0, 1} &&
+              script.CanHaveResource(*map.GetPlot(6), 1) == false, "start relocation reaches configuration");
+        return true;
+    }
+};
+
+void script_starts() {
+    GeneratedGame f;
+    init::ScriptMap script{f.world};
+    check(!script.GetPlayerInstance(0), "manager not initialized");
+    check(f.game.InitializeNewGame() && !f.error && f.game.starts.starting_plots.contains(6) &&
+          f.game.starts.starting_plots.contains(11) &&
+          f.yields.GetPlotYield(*f.map.GetPlot(8), 0, -1, true) == 6,
+          "live terrain, feature and resource yields after generation");
+    for (Id id : {0, 2}) {
+        const auto* plot = *script.GetStartingPlot(id);
+        const auto& unit = f.grants.State(id).units.at(65536);
+        check(plot && unit.operations.location == plot->location &&
+              f.grants.occupants.GetUnits(plot->location, 0).size() == 1,
+              "assigned player receives first settler on live map");
+    }
+    check(!f.gameplay.calls && !f.map_rng.calls && f.map_rng.seed == f.config.map_seed &&
+          f.gameplay.seed == f.config.sync_seed,
+          "explicit choices avoid draws");
+    GeneratedGame rejected;
+    rejected.supply_both = false;
+    check(!rejected.game.InitializeNewGame() && rejected.error == init::Error::initialize_players &&
+          rejected.grants.State(0).units.empty() && rejected.game.starts.starting_plots.contains(6) &&
+          !rejected.gameplay.calls && !rejected.map_rng.calls &&
+          rejected.gameplay.seed == rejected.config.sync_seed && rejected.map_rng.seed == rejected.config.map_seed,
+          "missing start keeps edits and prevents all starting grants");
+}
+
 void generation() {
     Fixture f;
     f.config.world_builder = true;
@@ -994,6 +1220,96 @@ void seam() {
           w.View(0).GetAreaID() != w.View(4).GetAreaID(), "reused finder changes wrap flags");
 }
 
+// Optional offline comparison. Inputs are final plot choices and selected
+// definition fields. Header totals and impassability are comparison data.
+void archive_choices() {
+    std::cin.exceptions(std::ios::failbit | std::ios::badbit);
+    Fixture f(106, 66);
+    init::ScriptMap script{f.world};
+    Id size;
+    std::cin >> size;
+    f.defs.terrains.assign(size, {});
+    for (Id i = 0; i < size; ++i) {
+        auto& row = f.defs.terrains[i];
+        bool blocked;
+        std::cin >> row.hash >> row.water >> blocked;
+        if (blocked) f.harvest.impassable_terrain.insert(i);
+    }
+    std::cin >> size;
+    f.defs.features.assign(size, {});
+    f.terrain.features.resize(size);
+    for (Id i = 0; i < size; ++i) {
+        auto& row = f.defs.features[i];
+        bool blocked;
+        std::cin >> row.hash >> row.natural_wonder >> blocked >> f.terrain.features[i].tiles;
+        if (blocked) f.harvest.impassable_features.insert(i);
+    }
+    std::cin >> size;
+    f.defs.resources.assign(size, {});
+    for (auto& row : f.defs.resources) std::cin >> row.hash;
+    f.world.Initialize();
+    f.game.DisableVisibilityUpdateMessages(true);
+
+    struct Choice {
+        Hash terrain, feature, layout, resource;
+        Id quantity;
+    };
+    std::vector<Choice> plots(f.map.GetPlotCount());
+    for (Id i = 0; i < std::ssize(plots); ++i) {
+        auto& c = plots[i];
+        std::cin >> c.terrain >> c.feature >> c.layout >> c.resource >> c.quantity;
+        script.SetTerrainType({i, Id(c.terrain)});
+    }
+    for (Id i = 0; i < std::ssize(plots); ++i) {
+        const auto& c = plots[i];
+        if (!c.layout && c.feature != init::none)
+            check(script.SetFeatureType(*f.map.GetPlot(i), Id(c.feature)), "saved single feature");
+    }
+    std::cin >> size;
+    for (Id i = 0; i < size; ++i) {
+        Id count;
+        std::cin >> count;
+        std::vector<Id> members(count);
+        for (auto& plot : members) std::cin >> plot;
+        check(script.SetMultiPlotFeatureType(&members, Id(plots.at(members.at(0)).feature)),
+              "saved multi-plot feature");
+    }
+    for (Id i = 0; i < std::ssize(plots); ++i) {
+        const auto& c = plots[i];
+        if (c.resource != init::none)
+            script.SetResourceType(*f.map.GetPlot(i), c.resource, c.quantity);
+        bool blocked;
+        std::cin >> blocked;
+        const auto& live = f.yields.plots[i];
+        const auto& city = f.cities.plots[i];
+        const auto& tile = f.build.tiles[i];
+        const auto* layout = f.world.View(i).GetFeatureLayout();
+        check(f.defs.terrains.at(live.terrain).hash == c.terrain && live.terrain == city.terrain &&
+              (live.feature == -1 ? init::none : f.defs.features.at(live.feature).hash) == c.feature &&
+              live.feature == city.feature && (!c.layout ? !layout : layout == &f.harvest.layouts.at(c.layout)) &&
+              (live.resource == -1 ? init::none : f.defs.resources.at(live.resource).hash) == c.resource &&
+              tile.GetResourceCount() == c.quantity, "saved plot choices in live tables");
+        check(live.impassable == blocked && city.impassable == blocked, "saved impassability");
+    }
+    Id land, wonders;
+    std::cin >> land >> wonders;
+    check(script.GetLandPlotCount() == land && f.world.GetNaturalWonderCount() == wonders,
+          "archived land and wonder totals");
+    Id deposits = 0, on_land = 0;
+    for (const auto& row : f.defs.resources) {
+        Id total, dry;
+        std::cin >> total >> dry;
+        check(script.GetResourceCount(row.hash) == total &&
+              script.GetLandResourceCount(row.hash) == dry, "archived deposit totals");
+        deposits += total;
+        on_land += dry;
+    }
+    check(!f.gameplay.calls && !f.map_rng.calls, "supplied choices require no RNG");
+    std::cout << "Supplied choices matched " << plots.size() << " plots, " << land << " land, "
+              << wonders << " wonders and " << f.defs.resources.size() << " resource totals ("
+              << deposits << " deposits, " << on_land << " on land).\n";
+}
+
 void archive(bool inferred) {
     std::cin.exceptions(std::ios::failbit | std::ios::badbit);
     Fixture f(106, 66);
@@ -1055,7 +1371,8 @@ void archive(bool inferred) {
 
 int main(int argc, char** argv) try {
     if (argc == 2) {
-        archive(std::string_view(argv[1]) == "--inferred");
+        if (std::string_view(argv[1]) == "--choices") archive_choices();
+        else archive(std::string_view(argv[1]) == "--inferred");
         return 0;
     }
     access();
@@ -1069,6 +1386,10 @@ int main(int argc, char** argv) try {
     initialization_order();
     map_signal();
     generation();
+    script_terrain();
+    script_features();
+    script_resources();
+    script_starts();
     counts();
     records();
     landmasses();
