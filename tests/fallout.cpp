@@ -1,5 +1,10 @@
 #include "c6/fallout.hpp"
 
+#include "c6/map_instance.hpp"
+#include "c6/player_events.hpp"
+#include "c6/random_events.hpp"
+#include "construction_fixture.hpp"
+
 #include <iostream>
 #include <limits>
 #include <stdexcept>
@@ -11,6 +16,172 @@ using namespace c6::world;
 
 void check(bool ok, const char* what) {
     if (!ok) throw std::runtime_error(what);
+}
+
+void test_lifecycle() {
+    test::ConstructionFixture f;
+    visibility::Manager sight{f.game};
+    harvest::World harvest{f.builder, sight};
+    terrain::Builder terrain{harvest, f.world};
+    map::Instance initialized{f.map, terrain};
+    auto& signal = f.game.GetSignals().map_initialized;
+    const auto draws = f.gameplay.GetCallCount();
+    components::Context context;
+    components::XP2Game registry{context, [](auto, auto) -> components::Factory {
+        return [] { return std::make_unique<components::Component>(); };
+    }};
+    registry.RegisterComponents();
+    check(registry.fallout_index == 8 && registry.fallout_hash == initialization::MakeHash("FalloutManager") &&
+          !Fallout::Get(registry) && !Fallout::Edit(registry) && !Fallout::GetInstance(registry),
+          "stock registration before creation");
+    Fallout::RegisterComponent(registry, "FalloutManager", [&] {
+        return Fallout::CreateComponent(f.map, f.game);
+    });
+    registry.CreateComponents();
+    auto* m = Fallout::Edit(registry);
+    check(m && Fallout::Get(registry) == m && Fallout::GetInstance(registry) == m &&
+          registry.GetComponentByIndex(8) == m && m->parent == &f.game && &m->map == &f.map &&
+          m->plots.empty() && m->reactors.empty() && m->GetFalloutDamageOverride() == -1 &&
+          signal.count == 0, "factory defaults and shared component identity");
+
+    m->AddNuclearReactor(4, 2);
+    m->SetFalloutDamageOverride(9);
+    m->plots.resize(1);
+    m->plots[0].turns = 5;
+    std::vector<int> order;
+    auto before = signal.Subscribe([&](map::Instance*) { order.push_back(m->GetFalloutTurnsRemaining(0)); });
+    m->Initialize();
+    check(signal.count == 2 && m->plots.size() == 1 && m->HasFallout(0), "deferred plot initialization");
+    auto after = signal.Subscribe([&](map::Instance*) { order.push_back(m->GetFalloutTurnsRemaining(0)); });
+    signal.Dispatch(&initialized);
+    check(order == std::vector<int>{5, 0} && std::ssize(m->plots) == f.map.GetPlotCount() &&
+          m->plots[0].prevents_work && m->GetFalloutDamageOverride() == 9 && m->HasNuclearReactor(4),
+          "map reset between listeners preserves manager state");
+    m->AddFallout(0, 3);
+    m->SetFalloutPreventsWork(0, false);
+    m->UpdateFallout();
+    m->UpdateNuclearReactorStatus();
+    signal.Dispatch(&initialized);
+    check(order == std::vector<int>{5, 0, 2, 0} && m->plots[0].prevents_work &&
+          m->GetReactorAge(4) == 1, "second map dispatch after a turn");
+
+    m->Uninitialize();
+    check(signal.count == 2 && m->plots.empty() && m->GetReactorAge(4) == 1 &&
+          m->GetFalloutDamageOverride() == 9, "teardown scope");
+    m->Uninitialize();
+    signal.Dispatch(&initialized);
+    check(signal.count == 2 && m->plots.empty() && order == std::vector<int>{5, 0, 2, 0, -1, -1},
+          "unsubscribed manager skips later map dispatch");
+    m->Initialize();
+    signal.Dispatch(&initialized);
+    check(signal.count == 3 && m->GetFalloutTurnsRemaining(0) == 0, "manager can subscribe again");
+    registry.UninitializeComponents();
+    check(signal.count == 2 && m->plots.empty(), "virtual component teardown");
+
+    {
+        Fallout standalone{f.map};
+        check(!standalone.parent && standalone.plots.empty() && standalone.reactors.empty() &&
+              standalone.GetFalloutDamageOverride() == -1, "standalone defaults");
+        standalone.parent = &f.game;
+        standalone.Initialize();
+        check(signal.count == 3, "outstanding subscription");
+    }
+    check(signal.count == 2, "destructor releases handle");
+    std::unique_ptr<components::Component> owned = Fallout::CreateComponent(f.map, f.game);
+    owned->Initialize();
+    check(signal.count == 3, "heap subscription");
+    owned.reset();
+    check(signal.count == 2 && f.gameplay.GetCallCount() == draws, "deleting destructor without RNG");
+}
+
+void test_snapshots() {
+    Map map{2, 1, false, false};
+    Fallout f{map};
+    FalloutPlot copy[3];
+    copy[0].turns = copy[1].turns = copy[2].turns = -8;
+    f.GetFalloutData(copy, 3);
+    check(copy[0].turns == -8, "empty plot list");
+    f.OnMapInitialized();
+    f.SetFalloutPreventsWork(0, false);
+    f.SetFalloutTurnsRemaining(1, 8);
+    f.GetFalloutData(nullptr, 2);
+    f.GetFalloutData(copy, 0);
+    check(copy[0].turns == -8, "zero buffer");
+    f.GetFalloutData(copy, 1);
+    check(copy[0].turns == 0 && !copy[0].prevents_work && copy[1].turns == -8,
+          "short buffer includes inactive work flag");
+    f.GetFalloutData(copy, 3);
+    f.RemoveFallout(1);
+    check(copy[1].turns == 8 && copy[1].prevents_work && copy[2].turns == -8,
+          "independent copy preserves excess buffer");
+
+    std::vector<Reactor> data(3);
+    f.AddNuclearReactor(1, 2);
+    f.SetReactorAccidentTurn(1, 11);
+    f.UpdateNuclearReactorStatus();
+    f.AddNuclearReactor(1, 3);
+    f.GetReactorData(data);
+    f.Reset();
+    check(data.size() == 2 && data[0].owner == 2 && data[0].last_accident == 11 && data[0].age == 1 &&
+          data[1].plot == 1 && data[1].owner == 3 && data[1].age == 0, "ordered independent reactor copy");
+    f.GetReactorData(data);
+    check(data.empty(), "empty snapshot replaces all entries");
+}
+
+void test_city_age() {
+    test::ConstructionFixture f;
+    Fallout m{f.map};
+    auto& entries = f.city.buildings.entries;
+    entries.resize(6);
+    entries[0].location = 8;
+    entries[1].location = 8;
+    entries[2].location = -2;
+    entries[3].location = 0;
+    entries[4].location = 8;
+    m.AddNuclearReactor(8, 1);
+    m.UpdateNuclearReactorStatus();
+    check(!m.GetReactorAge(nullptr) && !m.GetReactorAge(&f.city), "null city or no definitions");
+    m.buildings = {{true, 4}, {false, 1}, {true, {}}, {true, 3}, {true, 2}};
+    check(!m.GetReactorAge(&f.city), "first placed reactor stops lookup even without an age record");
+    m.AddNuclearReactor(0, 0);
+    m.UpdateNuclearReactorStatus();
+    check(m.GetReactorAge(&f.city) == 1, "base definition order and plot zero");
+    entries[3].location = -1;
+    check(m.GetReactorAge(&f.city) == 2, "unplaced buildings skipped");
+    entries[4].location = -1;
+    check(!m.GetReactorAge(&f.city), "no placed reactor");
+}
+
+void test_forecast() {
+    test::ConstructionFixture f;
+    Fallout m{f.map};
+    m.buildings = {{true, 0}};
+    f.city.buildings.entries[0].location = 3;
+    m.AddNuclearReactor(3, 1);
+    religion::Rules speed;
+    speed.speed_percent = 150;
+    using namespace random_events;
+    std::vector<Definition> events{
+        {.type = 0, .effect_operator = nuclear_accident, .severity = 2,
+         .frequencies = {{1, 0.2f}, {1, 10.f}}, .min_turn_at_risk = 4},
+        {.type = 1, .effect_operator = nuclear_accident, .severity = 3,
+         .frequencies = {{2, 5.f}, {{}, 6.f}, {1, 0.125f}}, .min_turn_at_risk = 3},
+        {.type = 2, .effect_operator = nuclear_accident, .severity = 1, .frequencies = {{1, 20.f}}},
+        {.type = 3, .effect_operator = drought, .severity = 4, .frequencies = {{1, 10.f}}},
+        {.type = 4, .effect_operator = nuclear_accident, .severity = 4, .frequencies = {{1, -2.f}}}
+    };
+    const auto draws = f.gameplay.GetCallCount();
+    check(!m.GetChanceOfNuclearAccident(&f.city, 1, events, 1, speed), "new reactor");
+    m.reactors[0].age = 3;
+    check(!m.GetChanceOfNuclearAccident(&f.city, 2, events, 1, speed), "age cutoff and zero floor");
+    m.reactors[0].age = 8;
+    check(m.GetChanceOfNuclearAccident(&f.city, 2, events, 1, speed) == 135 &&
+          m.GetChanceOfNuclearAccident(&f.city, 3, events, 1, speed) == 106,
+          "maximum across events, first frequency, Q8 inverse speed and truncation");
+    check(!m.GetChanceOfNuclearAccident(&f.city, 1, events, 0, speed) &&
+          m.GetChanceOfNuclearAccident(&f.city, 2, events, 2, speed) == 4250 &&
+          m.reactors[0].age == 8 && f.gameplay.GetCallCount() == draws,
+          "realism match, no cap and no draws");
 }
 
 void test_plots() {
@@ -115,6 +286,10 @@ void test_reactors() {
 
 int main() {
     try {
+        test_lifecycle();
+        test_snapshots();
+        test_city_age();
+        test_forecast();
         test_plots();
         test_reactors();
     } catch (const std::exception& e) {
@@ -134,51 +309,6 @@ void test_0x29aacc0() {
 
 #if 0 // XP2 scaffold
 // GameCore::Game::Fallout::Manager
-// XP2 test 0x29a8210
-void test_0x29a8210() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x29a8210";
-}
-// XP2 test 0x29a8230
-void test_0x29a8230() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x29a8230";
-}
-// XP2 test 0x29a8250
-void test_0x29a8250() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x29a8250";
-}
-// XP2 test 0x29a82d0
-void test_0x29a82d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x29a82d0";
-}
-// XP2 test 0x29a8340
-void test_0x29a8340() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x29a8340";
-}
-// XP2 test 0x29a84b0
-void test_0x29a84b0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x29a84b0";
-}
-// XP2 test 0x29a8510
-void test_0x29a8510() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x29a8510";
-}
-// XP2 test 0x29a8530
-void test_0x29a8530() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x29a8530";
-}
-// XP2 test 0x29a8620
-void test_0x29a8620() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x29a8620";
-}
 // XP2 test 0x29aa2c0
 void test_0x29aa2c0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -189,35 +319,10 @@ void test_0x29aa440() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x29aa440";
 }
-// XP2 test 0x29aa450
-void test_0x29aa450() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x29aa450";
-}
-// XP2 test 0x29a9110
-void test_0x29a9110() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x29a9110";
-}
 // XP2 test 0x29a9cc0
 void test_0x29a9cc0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x29a9cc0";
-}
-// XP2 test 0x29aa4c0
-void test_0x29aa4c0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x29aa4c0";
-}
-// XP2 test 0x29a94b0
-void test_0x29a94b0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x29a94b0";
-}
-// XP2 test 0x29a8660
-void test_0x29a8660() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x29a8660";
 }
 // XP2 test 0x29aa510
 void test_0x29aa510() {

@@ -393,6 +393,7 @@ struct Game : GameComponents {
     Hash techs_index = UINT32_MAX, techs_hash = 0;
     Hash relations_index = UINT32_MAX, relations_hash = 0;
     Hash history_index = UINT32_MAX, history_hash = 0;
+    Hash fallout_index = UINT32_MAX, fallout_hash = 0;
     Hash society_index = UINT32_MAX, society_hash = 0;
     Hash trade_index = UINT32_MAX, trade_hash = 0;
     Hash religion_index = UINT32_MAX, religion_hash = 0;
