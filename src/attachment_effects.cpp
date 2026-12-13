@@ -88,6 +88,10 @@ std::optional<EffectFactory> AttachmentBindings::Factory(std::uint32_t type, std
     else if (name == AttachModifierToPlayerType::GetTypeName())
         make = [this] { return std::make_shared<AttachModifierToPlayerType>(*this); };
     else return {};
+    return MakeEffectFactory(type, std::move(make));
+}
+
+EffectFactory MakeEffectFactory(std::uint32_t type, std::function<std::shared_ptr<BaseEffect>()> make) {
     return EffectFactory{type,
         [make](const Definition& def, const Object& owner) -> std::optional<Effect> {
             auto effect = make();

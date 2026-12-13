@@ -26,6 +26,8 @@ struct BaseEffect {
 
 Effect BindEffect(const std::shared_ptr<BaseEffect>& effect);
 
+EffectFactory MakeEffectFactory(std::uint32_t type, std::function<std::shared_ptr<BaseEffect>()> make);
+
 struct DoNothing final : BaseEffect {
     static std::string_view GetTypeName();
     bool Initialize(const Definition&) override;

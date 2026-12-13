@@ -126,3 +126,20 @@ The earlier Linux city production comparison in
 and value columns. The [address records](functions/attachment_effects.tsv)
 link the pinned Linux XP2 paths to synthetic tests. The host supplies stable
 object wrappers, numeric function registrations and promotion class resolution.
+
+## World effects
+
+The [world effect tests](../tests/world_effects.cpp) use the terrain fixture
+and the effect factory. The host maps modifier objects to live player, game
+and plot state. The original game dispatch accepts exactly
+`GenerateLandAntiquities` and `GenerateSeaAntiquities`. The exploration
+effect returns false after revealing the map. Carbon applies the signed
+integer part of the Q8 amount, with major-player filtering inside climate.
+
+The cliff effect at `0x236f9f0` searches all six directions. The first land
+plot must have a crossing facing the origin and there must be land within
+the same radius on the opposite side. The terrain setter at `0x2d16fc0`
+selects the opposite neighbor for directions 0, 4 and 5. The test checks
+which edges change across the map seam and in which order. Even a missing
+plot interface returns success. The [records](functions/world_effects.tsv)
+reflect disassembly and synthetic tests, without a new native comparison.

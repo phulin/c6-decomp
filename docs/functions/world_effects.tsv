@@ -1,0 +1,25 @@
+rva	implementation	test	status	limits
+0x2369810	c6::modifiers::ExploreEntireMap::GetTypeName	tests/world_effects.cpp players	implemented	-
+0x2369830	c6::modifiers::ExploreEntireMap::Apply	tests/world_effects.cpp players	implemented	-
+0x2369860	c6::modifiers::ExploreEntireMap::Remove	tests/world_effects.cpp players	implemented	-
+0x2369870	c6::modifiers::ExploreEntireMap::SupportsRemove	tests/world_effects.cpp players	implemented	-
+0x2369880	c6::modifiers::GameEffect::Apply	tests/world_effects.cpp mechanics	implemented	Host resolves subject interface.
+0x23698c0	c6::modifiers::GameEffect::Remove (object)	tests/world_effects.cpp mechanics	implemented	Host resolves subject interface.
+0x2369900	c6::modifiers::GameEffect::Remove (typed)	tests/world_effects.cpp mechanics	implemented	-
+0x236f940	c6::modifiers::MapRemoveCliffsInDirection::GetTypeName	tests/world_effects.cpp cliffs	implemented	-
+0x236f960	c6::modifiers::MapRemoveCliffsInDirection::Initialize	tests/world_effects.cpp cliffs	implemented	-
+0x236f9f0	c6::modifiers::MapRemoveCliffsInDirection::Apply	tests/world_effects.cpp cliffs	implemented	Host resolves subject interface.
+0x236fc00	c6::modifiers::GetAdjacentPlotAtDistance	tests/world_effects.cpp cliffs	implemented	-
+0x236fc90	c6::modifiers::MapRemoveCliffsInDirection::Remove	tests/world_effects.cpp cliffs	implemented	-
+0x2370dc0	c6::modifiers::PlayerEffect::Apply	tests/world_effects.cpp players	implemented	Host resolves subject interface.
+0x2370e00	c6::modifiers::PlayerEffect::Remove (object)	tests/world_effects.cpp players	implemented	Host resolves subject interface.
+0x2370e40	c6::modifiers::PlayerEffect::Remove (typed)	tests/world_effects.cpp players	implemented	-
+0x2371a60	c6::modifiers::TriggerGameMechanic::GetTypeName	tests/world_effects.cpp mechanics	implemented	-
+0x2371aa0	c6::modifiers::TriggerGameMechanic::Initialize	tests/world_effects.cpp mechanics	implemented	-
+0x2371b50	c6::modifiers::TriggerGameMechanic::Apply	tests/world_effects.cpp mechanics	implemented	-
+0x2371bc0	c6::modifiers::TriggerGameMechanic::Remove	tests/world_effects.cpp mechanics	implemented	-
+0x2371bd0	c6::modifiers::TriggerGameMechanic::SupportsRemove	tests/world_effects.cpp mechanics	implemented	-
+0x23ccbd0	c6::modifiers::AddSequesteredCarbon::GetTypeName	tests/world_effects.cpp players	implemented	-
+0x23ccbf0	c6::modifiers::AddSequesteredCarbon::Initialize	tests/world_effects.cpp players	implemented	-
+0x23ccc70	c6::modifiers::AddSequesteredCarbon::Apply	tests/world_effects.cpp players	implemented	-
+0x23cccb0	c6::modifiers::AddSequesteredCarbon::Remove	tests/world_effects.cpp players	implemented	-
