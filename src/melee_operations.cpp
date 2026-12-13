@@ -1,6 +1,8 @@
 #include "c6/melee_operations.hpp"
 #include "city_combat.hpp"
 #include "c6/diplomacy.hpp"
+#include "c6/combat_strength.hpp"
+#include "c6/eras.hpp"
 #include "c6/espionage.hpp"
 #include "c6/visibility.hpp"
 #include "c6/religious_actions.hpp"
@@ -645,22 +647,154 @@ bool World::GenerateMeleeCombatResults(Results* r, Random* random) const {
     return true;
 }
 
-// Partial, great person points, loyalty and rewards are supplied.
-// Linux XP2 RVA 0x28ca910
-void World::AwardPostCombatEffects(const Results& r) const {
-    if (r.GetVersusType() == 0x58e7998b) {
-        const auto* victor = r.attacker->maintenance.unit.health.IsDead() ? r.defender :
-            (r.defender->maintenance.unit.health.IsDead() ? r.attacker : nullptr);
-        if (victor) {
-            const auto origin = victor->orders.operations.location;
-            emit(Step::kill_points, r);
-            if (const auto heal = victor->GetPostCombatHeal(); heal > 0)
-                victor->maintenance.unit.health.ChangeDamage(-heal, health);
-            if (religious && (r.type == Type::religious || r.defender->orders.unit.religious_strength > 0 ||
-                              victor->xp.state.unit.religion.IsLandVictorySpread()))
-                religious->spread(*victor, *(victor == r.attacker ? r.defender : r.attacker), origin);
+// Linux XP2 RVA 0x2c29090
+Id Actor::GetBonusPointsPerKill(Id type) const {
+    return Hash(type) < points_per_kill.size() ? points_per_kill[type] : 0;
+}
+
+// Linux XP2 RVA 0x2c29120
+Id Actor::GetBonusPointsPerKillStrength(Id type) const {
+    return Hash(type) < points_per_strength.size() ? points_per_strength[type] : 0;
+}
+
+// Linux XP2 RVA 0x28e11d0
+Id VictoryBonuses::GetPostCombatLocalLoyalty() const {
+    return local;
+}
+
+// Linux XP2 RVA 0x28e11e0
+Id VictoryBonuses::GetPostCombatForeignLoyalty() const {
+    return foreign;
+}
+
+// Linux XP2 RVA 0x28e11f0
+Id VictoryBonuses::GetAdditionalGoldenAgePostCombatLoyalty() const {
+    return golden;
+}
+
+// Linux XP2 RVA 0x2c28450
+Id Actor::GetEra(const initialization::StartingGrants& units) const {
+    const auto type = xp.state.unit.type;
+    if (Hash(type) >= units.types.size()) return -1;
+    const auto& definition = units.types[type];
+    const auto& eras = units.techs.eras;
+    Id result = -1, latest = INT32_MIN;
+    const auto consider = [&](const auto& definitions, Id index) {
+        if (Hash(index) >= definitions.size() || !definitions[index].present) return;
+        const auto era = definitions[index].era;
+        if (Hash(era) < eras.size() && eras[era].chronology > latest) {
+            latest = eras[era].chronology;
+            result = era;
+        }
+    };
+    consider(units.techs.definitions, definition.tech);
+    consider(units.civics.definitions, definition.civic);
+    if (result != -1) return result;
+    if (definition.class_all_eras) {
+        const auto current = units.game.players.at(orders.unit.owner).era;
+        if (current != -1) return current;
+    }
+    Id earliest = INT32_MAX;
+    for (Id i = 0; i < Id(eras.size()); ++i) {
+        if (eras[i].chronology < earliest) {
+            earliest = eras[i].chronology;
+            result = i;
         }
     }
+    return result;
+}
+
+// Linux XP2 RVA 0x28ca910
+void World::AwardPostCombatEffects(const Results& r) const {
+    auto& units = sight.units;
+    const bool eligible = r.type == Type::melee || r.type == Type::ranged || r.type == Type::air ||
+                        r.type == Type::bombard || r.type == Type::religious;
+    const bool pair = eligible && r.GetVersusType() == 0x58e7998b;
+    const auto dead = [](const Actor* actor) { return actor->maintenance.unit.health.IsDead(); };
+    auto* winner = pair && dead(r.attacker) ? r.defender : pair && dead(r.defender) ? r.attacker : nullptr;
+    if (winner) {
+        auto* loser = winner == r.attacker ? r.defender : r.attacker;
+        const auto origin = winner->orders.operations.location;
+        Id strength = member(*loser).GetCombat();
+        const Id faith = loser->orders.unit.religious_strength;
+        const Id owner = winner->orders.unit.owner;
+        const Id defeated = loser->orders.unit.owner;
+        const auto bonuses = victory.find(owner);
+        const auto* bonus = bonuses == victory.end() ? nullptr : &bonuses->second;
+        const auto scaled = [&](Id percent) {
+            return units.AdjustForGameSpeed(Id(Hash(strength) * Hash(percent)) / 100);
+        };
+        const auto whole = [](Id amount) { return Id(Hash(amount) << 8); };
+        if (people && bonus && bonus->points) {
+            auto& points = *bonus->points;
+            for (Id i = 0; i < Id(people->classes.size()); ++i) {
+                const auto flat = points.IsGreatPersonClassNoPoints(i) ? 0 : winner->GetBonusPointsPerKill(i);
+                // The defender's flat award allows negative values and skips the spawn check.
+                if (winner == r.defender ? flat != 0 :
+                    (flat > 0 && people->has_game && people->CanEverEarnClass(points, i, true)))
+                    points.ChangePointsTotal(i, whole(flat));
+                const auto extra = scaled(winner->GetBonusPointsPerKillStrength(i));
+                if (extra > 0 && people->CanEverEarnClass(points, i, true) &&
+                    (units.game.IsMajor(defeated) || units.game.IsMinor(defeated)))
+                    points.ChangePointsTotal(i, whole(extra));
+            }
+        }
+        emit(Step::kill_points, r);
+        if (const auto heal = winner->GetPostCombatHeal(); heal > 0)
+            winner->maintenance.unit.health.ChangeDamage(-heal, health);
+
+        auto* cities = territory ? territory : (conquest ? &conquest->transfers : nullptr);
+        const auto* plot = units.game.map->GetPlot(winner->orders.operations.location);
+        if (cities && plot && bonus) {
+            const auto key = cities->cities.plots.at(plot->index).purchased;
+            if (auto* city = key ? cities->Find(*key) : nullptr) {
+                Id amount = city->key.owner == owner ? bonus->GetPostCombatLocalLoyalty() :
+                    city->key.owner == defeated ? bonus->GetPostCombatForeignLoyalty() : 0;
+                if (amount && cities->eras && eras::PlayerEras{*cities->eras, defeated}.HasGoldenAge())
+                    amount = Id(Hash(amount) + Hash(bonus->GetAdditionalGoldenAgePostCombatLoyalty()));
+                if (amount) city->identity.ChangeLoyalty(cities->pressure, whole(amount));
+            }
+        }
+        if (dead(r.attacker) || dead(r.defender)) {
+            if (religious && (r.type == Type::religious || r.defender->orders.unit.religious_strength > 0 ||
+                              winner->xp.state.unit.religion.IsLandVictorySpread()))
+                religious->spread(*winner, *loser, origin);
+            if (proposals) {
+                const auto id = proposals->ProposeCombat({r.attacker->maintenance.unit.health,
+                    r.defender->maintenance.unit.health, units.game.map->GetPlot(r.location),
+                    combat::CombatType(r.type)});
+                if (const auto* proposal = proposals->GetCombatInfo(id)) {
+                    const auto& eras = units.techs.eras;
+                    const auto chronology = [&](const Actor& a) {
+                        const Id era = a.GetEra(units);
+                        return Hash(era) < eras.size() ? eras[era].chronology : INT32_MIN;
+                    };
+                    const bool earlier = chronology(*winner) > chronology(*loser);
+                    for (const auto& reward : proposal->GetPostCombatYields(owner)) {
+                        // XP2 overwrites the running strength before even testing the era.
+                        if (reward.religious) strength = faith > 0 ? faith : -100;
+                        if (reward.earlier_era_only && !earlier) continue;
+                        const Id amount = scaled(reward.percent_defeated_strength);
+                        if (amount > 0) units.GrantYield(owner, reward.yield, whole(amount), sight.tiles.defs.types);
+                    }
+                }
+                proposals->ForgetCombat(id);
+            }
+        }
+    }
+    // Member flag zero requests a second, non-preview search, including air support.
+    const auto retreat = [&](Actor* actor, bool flag) {
+        if (!actor || !flag) return;
+        const auto& key = actor->xp.state.unit;
+        auto* unit = units.players.at(key.owner).FindByID(key.id);
+        if (!unit) return;
+        const auto destination = find_retreat(*actor, false);
+        if (destination.IsValid()) units.Set(*unit, destination, 0, 0);
+    };
+    retreat(r.attacker, r.attacker_retreat);
+    retreat(r.defender, r.retreat);
+    retreat(r.interceptor.actor, r.interceptor.retreat);
+    retreat(r.anti_air.actor, r.anti_air.retreat);
     emit(Step::post_combat, r);
 }
 

@@ -1053,7 +1053,7 @@ void World::ResolveCombat(Results& r) const {
         }
         if (d && a->force_retreat) emit(Step::force_retreat, r);
     }
-    if (a) AwardPostCombatEffects(r);
+    AwardPostCombatEffects(r);
     if (war && a) war->ApplyWarWeariness(r, placement(*a), &sight.units.game);
     else if (strikes && r.attacking_district && !a) strikes->ApplyWarWeariness(strike_view(r));
     else emit(Step::weariness, r);

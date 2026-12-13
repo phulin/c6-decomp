@@ -1,4 +1,6 @@
 #include "c6/melee_operations.hpp"
+#include "c6/combat_strength.hpp"
+#include "c6/eras.hpp"
 #include "c6/healing.hpp"
 #include "c6/diplomacy.hpp"
 #include "c6/espionage.hpp"
@@ -1450,6 +1452,186 @@ void stacked_captures() {
           "advancing formation handles civilian occupant before placement");
 }
 
+void victory_points() {
+    Fixture f;
+    auto& w = f.combat_world;
+    great_people::GreatPeople people;
+    people.classes.resize(3);
+    people.present = {{0, -1, 2, 0}, {1, -1, 3, 0}, {2, -1, 4, 0}};
+    great_people::Player p{0, true, true}, other{enemy, true, true};
+    p.has_spawn_location = [](Id type) { return type != 2; };
+    other.has_spawn_location = [](Id) { return false; };
+    great_people::GreatPeoplePoints points{people, &p}, defending{people, &other};
+    w.people = &people;
+    w.victory[0].points = &points;
+    w.victory[enemy].points = &defending;
+    auto r = f.result();
+    auto& a = f.a.actor;
+    a.points_per_kill = {3, 4, 5};
+    a.points_per_strength = {23, 19, 22};
+    check(a.GetBonusPointsPerKill(1) == 4 && !a.GetBonusPointsPerKill(-1) && !a.GetBonusPointsPerKill(3) &&
+          a.GetBonusPointsPerKillStrength(2) == 22 && !a.GetBonusPointsPerKillStrength(-1) &&
+          !a.GetBonusPointsPerKillStrength(3), "signed class lookup and missing rows");
+    f.d.unit.health.damage = 100;
+    points.SetGreatPersonClassNoPoints(1, true);
+    f.grants.economic = Economic{150};
+    f.config.slots[enemy].level = initialization::major;
+    std::vector<Id> events;
+    people.points_changed = [&](Id owner, Id type, Id, Id delta) {
+        check(owner == 0 && f.a.unit.health.damage == 7, "points before healing");
+        events.push_back(type * 100 + (delta >> 8));
+    };
+    f.a.unit.health.damage = 7;
+    a.post_combat_heal = 4;
+    w.AwardPostCombatEffects(r);
+    check(events == std::vector<Id>{3, 6, 104} && points.GetPointsTotal(0) == 9 * 256 &&
+          points.GetPointsTotal(1) == 4 * 256 && !points.GetPointsTotal(2) && f.a.unit.health.damage == 3,
+          "flat then speed-adjusted strength, class block on flat only and spawn exclusion");
+    people.points_changed = {};
+    f.config.slots[enemy].level = initialization::barbarian;
+    w.AwardPostCombatEffects(r);
+    check(points.GetPointsTotal(0) == 12 * 256 && points.GetPointsTotal(1) == 4 * 256,
+          "no strength award for a barbarian");
+    f.a.unit.health.damage = 100;
+    f.d.unit.health.damage = 0;
+    f.d.actor.points_per_kill = {-3, 4, 5};
+    f.d.actor.points_per_strength = {25};
+    defending.SetPointsTotal(0, 9 * 256);
+    defending.SetGreatPersonClassNoPoints(2, true);
+    w.AwardPostCombatEffects(r);
+    check(defending.GetPointsTotal(0) == 6 * 256 && defending.GetPointsTotal(1) == 4 * 256 &&
+          !defending.GetPointsTotal(2), "defending flat grants can subtract and bypass spawn lookup");
+    r.type = Type::icbm;
+    w.AwardPostCombatEffects(r);
+    check(defending.GetPointsTotal(0) == 6 * 256, "unsupported type omits victory awards");
+}
+
+void victory_loyalty() {
+    Siege f;
+    auto& w = f.combat_world;
+    auto& city = f.create();
+    auto& bonuses = w.victory[0];
+    bonuses = {nullptr, 5, -3, 2};
+    check(bonuses.GetPostCombatLocalLoyalty() == 5 && bonuses.GetPostCombatForeignLoyalty() == -3 &&
+          bonuses.GetAdditionalGoldenAgePostCombatLoyalty() == 2, "independent loyalty fields");
+    score::Eras scores;
+    great_people::GreatPeople people;
+    eras::GameEras ages{f.game, people, f.techs, f.culture, scores};
+    ages.golden.resize(64);
+    f.transfers.eras = &ages;
+    city.identity.loyalty_q8 = 50 * 256;
+    f.d.unit.health.damage = 100;
+    f.d.move.owner = 1;
+    auto r = f.Fixture::result();
+    r.type = Type::ranged;
+    r.location = {1, 1};
+    ages.golden[0] = true;
+    w.AwardPostCombatEffects(r);
+    check(city.identity.loyalty_q8 == 47 * 256, "winner plot owner and defeated player's age");
+    ages.golden[1] = true;
+    w.AwardPostCombatEffects(r);
+    check(city.identity.loyalty_q8 == 46 * 256, "golden loser offsets foreign loss");
+    f.d.move.owner = enemy;
+    ages.golden[enemy] = true;
+    w.AwardPostCombatEffects(r);
+    check(city.identity.loyalty_q8 == 46 * 256, "neutral territory gives no golden bonus");
+    f.a.unit.health.damage = 100;
+    f.d.unit.health.damage = 0;
+    f.d.move.owner = 1;
+    w.victory[1] = bonuses;
+    w.AwardPostCombatEffects(r);
+    check(city.identity.loyalty_q8 == 53 * 256, "defender victory recovers local loyalty");
+}
+
+void victory_yields() {
+    Fixture f;
+    auto& w = f.combat_world;
+    auto& grants = f.grants;
+    auto& a = f.a.actor;
+    auto& d = f.d.actor;
+    check(a.GetEra(grants) == -1, "missing unit definition");
+    grants.types.resize(2);
+    f.d.unit.type = 1;
+    f.techs.eras = {{7}, {3}, {7}, {9}};
+    f.techs.definitions = {{200, 0}};
+    f.culture.definitions = {{200, 2}, {200, 3}};
+    f.techs.nodes = {{0, true, 200 * 256}};
+    f.culture.nodes = {{0, true, 200 * 256}, {1, true, 200 * 256}};
+    auto& player = grants.State(0);
+    player.techs.Reset(f.techs);
+    player.culture = civics::PlayerCulture{f.culture};
+    player.techs.queue = player.culture.queue = {0};
+    grants.types[0].tech = grants.types[0].civic = 0;
+    check(a.GetEra(grants) == 0 && d.GetEra(grants) == 1, "tech wins chronology tie and earliest fallback");
+    grants.types[0].civic = 1;
+    grants.types[1].class_all_eras = true;
+    f.game.players[enemy].era = 2;
+    check(a.GetEra(grants) == 3 && d.GetEra(grants) == 2, "later civic and current player era");
+    f.game.players[enemy].era = -1;
+    check(d.GetEra(grants) == 1, "unknown player era falls through");
+    combat::CombatProposals proposals;
+    w.proposals = &proposals;
+    auto r = f.result();
+    f.d.unit.health.damage = 100;
+    f.d.move.religious_strength = 33;
+    const auto& yields = f.defs.types;
+    grants.economic = Economic{150};
+    Hash last_id = 0;
+    proposals.proposed = [&](Hash id, auto& proposal) {
+        last_id = id;
+        check(proposal.plot == f.grid.GetPlot(to) && proposal.type == combat::CombatType::melee,
+              "fresh post-combat proposal at battle location");
+        proposal.AddPostCombatYield(enemy, yields.gold, 100, false, false);
+        proposal.AddPostCombatYield(0, yields.science, 23, true, false);
+        proposal.AddPostCombatYield(0, yields.culture, 20, false, false);
+        proposal.AddPostCombatYield(0, yields.faith, 50, true, true);
+        proposal.AddPostCombatYield(0, yields.gold, 25, false, false);
+        proposal.AddPostCombatYield(0, yields.gold, -10, false, false);
+        proposal.AddPostCombatYield(0, yields.production, 500, false, false);
+    };
+    w.AwardPostCombatEffects(r);
+    check(last_id && !proposals.GetCombatInfo(last_id) && player.techs.progress_q8.at(0) == 6 * 256 &&
+          player.culture.progress_q8.at(0) == 6 * 256 && f.faith.players[0].GetFaithBalance() == 24 * 256 &&
+          player.treasury.GetGoldBalance() == 12 * 256, "ordered awards use truncated shared strength then speed");
+    f.game.players[enemy].era = 3;
+    w.AwardPostCombatEffects(r);
+    check(player.techs.progress_q8.at(0) == 6 * 256 && f.faith.players[0].GetFaithBalance() == 24 * 256 &&
+          player.treasury.GetGoldBalance() == 24 * 256, "era rejection still changes running strength");
+    f.d.move.religious_strength = 0;
+    w.AwardPostCombatEffects(r);
+    check(player.treasury.GetGoldBalance() == 39 * 256, "nonpositive religious strength becomes minus 100");
+    f.a.unit.health.damage = 100;
+    f.d.unit.health.damage = 0;
+    w.AwardPostCombatEffects(r);
+    check(grants.State(enemy).treasury.GetGoldBalance() == 30 * 256 && !proposals.GetCombatInfo(last_id),
+          "defending winner selects own rewards");
+}
+
+void retreat_placement() {
+    Fixture f;
+    auto& w = f.combat_world;
+    Fighter interceptor{f.grants.State(0), 0, 10, from, f.promotions, f};
+    Fighter support{f.grants.State(0), 0, 11, from, f.promotions, f};
+    auto r = f.result();
+    r.type = Type::icbm;
+    r.interceptor.actor = &interceptor.actor;
+    r.anti_air.actor = &support.actor;
+    r.attacker_retreat = r.retreat = r.interceptor.retreat = r.anti_air.retreat = true;
+    const PlotCoord destination{20, 10};
+    std::vector<Hash> order;
+    w.find_retreat = [&](Actor& a, bool test) {
+        check(!test, "real retreat lookup");
+        order.push_back(a.orders.context.unit_id);
+        return &a == &f.d.actor ? destination : initialization::invalid;
+    };
+    f.grants.plot = [](const auto&, const auto&) { return initialization::PlacementPlot{}; };
+    w.AwardPostCombatEffects(r);
+    check(order == std::vector<Hash>{attacker, defender, 10, 11} && f.d.unit.operations.location == destination &&
+          f.grants.occupants.GetUnits(to, 0).empty() && f.grants.occupants.GetUnits(destination, 0).size() == 1 &&
+          !f.d.unit.operations.needs_movement_completion && f.a.unit.operations.location == from,
+          "retreat visits all four slots, invalid destinations stay put");
+}
+
 void aftermath() {
     Fixture f;
     auto r = f.result();
@@ -1506,6 +1688,10 @@ int main() {
         capture();
         stacked_captures();
         aftermath();
+        victory_points();
+        victory_loyalty();
+        victory_yields();
+        retreat_placement();
         archive();
         wall_modifiers();
         adjacent_walls();

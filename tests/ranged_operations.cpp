@@ -1126,8 +1126,14 @@ void district_strike() {
     check(f.d.unit.health.damage == r.defense.damage_to && !state.attacks_remaining, "district resolution");
     state.attacks_remaining = 1;
     f.d.move.activity = fortify::sentry;
+    r.retreat = true;
+    bool retreat = false;
+    w.find_retreat = [&](Actor& defender, bool test) {
+        retreat = !test && &defender == &f.d.actor;
+        return initialization::invalid;
+    };
     w.ResolveCombat(r);
-    check(!state.attacks_remaining && f.d.unit.health.damage == 2 * r.defense.damage_to &&
+    check(retreat && !state.attacks_remaining && f.d.unit.health.damage == 2 * r.defense.damage_to &&
           f.d.move.activity == ops::awake && f.stages.back() == Stage::game_signal &&
           std::ranges::find(f.stages, Stage::player_signal) == f.stages.end(), "no unit attacker signal");
 }

@@ -13,6 +13,8 @@ namespace c6::found_city { struct Record; }
 namespace c6::religion { struct GameReligion; }
 namespace c6::diplomacy { struct DiplomaticRelations; }
 namespace c6::unit_pillage { struct World; }
+namespace c6::city_transfer { struct World; }
+namespace c6::great_people { struct GreatPeople; class GreatPeoplePoints; }
 namespace c6::melee_operations { struct War; struct Conquest; struct ReligiousCombat; }
 
 namespace c6::ranged_operations {
@@ -63,6 +65,10 @@ struct Actor {
     [[nodiscard]] bool IsCannotAttack() const;
     [[nodiscard]] bool CanAttack() const;
     [[nodiscard]] bool IsSuicide() const;
+    std::vector<Id> points_per_kill{}, points_per_strength{};
+    [[nodiscard]] Id GetBonusPointsPerKill(Id person_class) const;
+    [[nodiscard]] Id GetBonusPointsPerKillStrength(Id person_class) const;
+    [[nodiscard]] Id GetEra(const initialization::StartingGrants&) const;
     [[nodiscard]] Id GetPostCombatHeal() const;
     [[nodiscard]] Id GetRange() const;
     [[nodiscard]] Id GetFormationUnitCount() const;
@@ -71,6 +77,14 @@ struct Actor {
     [[nodiscard]] Id GetAttacksRemaining() const;
     bool ChangeAttacksRemaining(Id delta);
     void SyncMovesRemaining(movement::Player&, movement::Reporter&) const;
+};
+
+struct VictoryBonuses {
+    great_people::GreatPeoplePoints* points = nullptr;
+    Id local = 0, foreign = 0, golden = 0;
+    [[nodiscard]] Id GetPostCombatLocalLoyalty() const;
+    [[nodiscard]] Id GetPostCombatForeignLoyalty() const;
+    [[nodiscard]] Id GetAdditionalGoldenAgePostCombatLoyalty() const;
 };
 
 struct PlayerWalls {
@@ -192,6 +206,11 @@ struct World {
     std::function<void(const Results&)> resolve_icbm{};
     std::function<void(const Results&, Id member)> report_visibility{};
     std::function<void(const Results&)> report_combat{};
+
+    combat::CombatProposals* proposals = nullptr;
+    const great_people::GreatPeople* people = nullptr;
+    city_transfer::World* territory = nullptr;
+    std::map<Id, VictoryBonuses> victory{};
 
     static Type GetCombatTypeFromMembers(const Results&);
     static void SetCombatTypeFromMembers(Results*);

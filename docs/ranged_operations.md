@@ -68,7 +68,7 @@ Damage uses the existing [combat](combat.md) helpers. The caller can supply bonu
 
 District attacks generate garrison damage then outer defense damage. Ordinary ranged attacks halve the wall roll unless exempt. Application updates walls first when present, then garrison. Damage and XP use the existing district, health and experience managers. Resolution decrements attacks, finishes formation movement after the last attack unless movement is allowed, and refreshes formation attributes. A surviving defender can receive a multiplayer notice. A lethal hit requests delayed death and takes the capture or defeat path.
 
-The host supplies proposal effects, retreat search and movement, capture, relic creation, joint-war awards, notifications, statistics and signal subscribers. The shared [melee and ranged resolver](melee_operations.md) also handles healing after a kill and can apply unit war weariness when diplomacy is bound. The host also supplies any special combat generator and resolver through `generate_icbm` and `resolve_icbm`. Presentation and final removal of dead units remain external.
+The host supplies proposal effects, retreat search, capture, relic creation, joint-war awards, notifications, statistics and signal subscribers. The shared [melee and ranged resolver](melee_operations.md) also handles [victory awards and retreat placement](melee_operations.md#victory-bonuses-and-retreat) and can apply unit war weariness when diplomacy is bound. The host also supplies any special combat generator and resolver through `generate_icbm` and `resolve_icbm`. Presentation and final removal of dead units remain external.
 
 ## Shared combat dispatch
 

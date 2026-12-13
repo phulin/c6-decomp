@@ -21,7 +21,46 @@ Damage, XP and joint-war awards each visit the defender first. The death path ca
 
 Local visibility before damage selects between individual placement and formation placement. The individual path uses placement options 1 and validation 0 for the attacker. Other members use 3 and 1. [Shared placement](skip_turn.md) handles deployed units, including same-plot placement after a successful combat capture. Bind the live roster or the corresponding map callbacks. The shared resolver decrements attacks and can exhaust formation movement after the last attack.
 
-The winner can heal through instance ChangeDamage after the supplied kill-point effects. Loyalty and reward grants use callbacks. The religious binding handles victory pressure. Bind `melee_operations::War` to update the two players' diplomacy counters for unit combat. It requires declaration points, era warmonger value and player multipliers. Without the binding the weariness step remains external. Retreat search and relocation, forced retreat, capture, joint-war awards, proposals, notification delivery and signal subscribers require host services. No strategy, animation or final disposal is modeled here.
+## Victory bonuses and retreat
+
+Unit pairs in melee, ranged, bombard, air and religious combat can earn
+victory bonuses. If the attacker dies, the defender wins. Otherwise the
+defender must die. Bind the shared `World::people` and each player's
+`victory` entry to the [Great People](great_people.md) points manager.
+
+* For each class the flat unit bonus comes first. The player's class block
+  suppresses this part. An attacking winner needs a positive bonus and a
+  successful class and spawn check. A defending winner can receive any
+  nonzero amount without the spawn check.
+* The next award is the defeated unit's melee strength times a percentage,
+  truncated before adjusting for speed. Both winners require a positive
+  amount, class eligibility with spawn and a defeated major or minor.
+  The flat bonus block does not control this step.
+* Healing through ChangeDamage precedes the loyalty check on the winner's
+  current plot. Bind `territory` to the live transfer manager, or use the
+  one bound to `conquest`. Apply the local bonus in the winner's city and
+  the foreign bonus in the defeated player's city. The golden age check
+  at `0x28cb1e9` or `0x28cb2f5` uses the defeated player. It can augment
+  a nonzero bonus, including a negative one.
+* After [religious pressure](#religious-combat), a fresh `World::proposals`
+  entry uses the original attacker, defender and battle plot. The winner's
+  yield rows can grant culture, faith, gold and science through the shared
+  starting grants manager. The earlier-era test compares the units' era
+  chronology. Use a common era order in the research and civic graphs.
+  A unit takes the later prerequisite, favoring tech on a tie. Without
+  a prerequisite, CLASS_ALL_ERAS uses the player's era if present. The
+  fallback is the earliest defined era. At `0x28cb78e` a religious row
+  replaces the running strength with the loser's religious strength or
+  -100 when nonpositive. Later rows retain that value, even if the era
+  check skipped the religious grant.
+* The four retreat flags apply even outside these combat types. Each
+  flagged unit gets a second `find_retreat` call with false, in attacker,
+  defender, interceptor and anti-air order. A valid result runs the live
+  starting grants placement with both flags zero. Bind its map queries
+  and movement subscribers. Keep actors alive until resolution ends.
+
+These branches have synthetic tests against the pinned Linux instructions.
+Bind `melee_operations::War` to update the two players' diplomacy counters for unit combat. It requires declaration points, era warmonger value and player multipliers. Without the binding the weariness step remains external. Retreat search, forced retreat, capture, joint-war awards, proposals, notification delivery and signal subscribers require host services. No strategy, animation or final disposal is modeled here.
 
 ## Unit evidence
 
@@ -96,7 +135,7 @@ Base global parameters. The inventory leads from the shared dispatch at
 a relic draw, advance and pressure. Its two damage rolls and one relic
 draw advance the gameplay RNG from call 601 to 604. This is a local
 fixture with no recorded or live comparison for religious combat.
-Air combat, additional strength effects, kill rewards, loyalty,
+Additional strength effects,
 notification delivery, signal subscribers and exceptional movement
 remain external.
 
