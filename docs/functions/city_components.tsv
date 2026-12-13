@@ -66,3 +66,5 @@ rva	implementation	test	status	limits
 0x28acce0	c6::CityGold::Reset	tests/purchase_effects.cpp gold_assignment	partial	Archive reset assigns a new temporary. Its native scalar bytes are unwritten. The simulator uses zero until Initialize. Generic archive dispatch is external.
 0x28acf60	c6::CityGold::operator=	tests/purchase_effects.cpp gold_assignment	implemented	Copies parent, six signed vectors and four scalar fields. Treasury and yield query bindings stay with the receiver.
 0x28bcf50	c6::CityBuildings::SetEraCreated	tests/city_transfer.cpp building_components	implemented	Signed low 16 bits.
+0x2869290	c6::CityBuildings::EditCity	tests/city_transfer.cpp building_components	implemented	Requires an initialized parent.
+0x2864660	c6::CityBuildings::GetNumBuildings	tests/production.cpp CheckBuildingRecords	implemented	Supplied definitions in collection index order.

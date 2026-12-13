@@ -445,12 +445,14 @@ struct BuildingName {
 struct CityBuildings {
     std::vector<CityBuilding> entries;  // One per building definition.
     std::vector<BuildingName> names{};
-    const found_city::Record* parent = nullptr;
+    found_city::Record* parent = nullptr;
 
     void Reset(std::size_t count, std::span<const UnitBuildingPrerequisite> = {},
         CityYields* = nullptr, relics::Buildings* = nullptr);
-    void Initialize(const found_city::Record&, std::size_t count,
+    void Initialize(found_city::Record&, std::size_t count,
         std::span<const UnitBuildingPrerequisite> = {}, CityYields* = nullptr, relics::Buildings* = nullptr);
+    [[nodiscard]] found_city::Record& EditCity();
+    [[nodiscard]] std::uint32_t GetNumBuildings(std::span<const BuildingDefinition>) const;
     [[nodiscard]] const found_city::Record& GetCity() const;
     void InitializePostLoad(relics::Buildings&, const relics::Culture*);
     void DoFoundCity();
@@ -498,10 +500,6 @@ public:
     ~CityBuildings();
     // XP2 declaration 0x2863c30
     GameCore::City::Buildings & operator=(const GameCore::City::Buildings & source);
-    // XP2 declaration 0x2869290  stock game-access
-    GameCore::City::Instance & EditCity();
-    // XP2 declaration 0x2864660
-    uint GetNumBuildings() const;
     // XP2 declaration 0x2864f30
     void RestoreVisualState();
     // XP2 declaration 0x2865260

@@ -445,6 +445,12 @@ void CheckBuildingRecords() {
     Check(buildings.IsPillaged(1) && !buildings.IsPillaged(-1) && !buildings.IsPillaged(3)
         && buildings.GetNumBuildingsAtLocation(2) == 2 && buildings.GetNumBuildingsAtLocation(-32768) == 0,
         "location count includes pillaged buildings and excludes absent ones");
+    std::vector<c6::BuildingDefinition> catalog(3);
+    catalog[0].rules.wonder = true;
+    Check(buildings.GetNumBuildings({}) == 0 && buildings.GetNumBuildings(catalog) == 1 &&
+          buildings.GetNumWonders(catalog) == 1, "ordinary count includes pillaged buildings but excludes wonders");
+    catalog[0].rules.wonder = false;
+    Check(buildings.GetNumBuildings(catalog) == 2, "two buildings can share a plot");
     c6::Map map{44, 26, true, false};
     buildings.SetBuildingLocation(0, {-10000, 1}, map);
     buildings.SetBuildingLocation(0, {9, 26}, map);
@@ -3349,16 +3355,6 @@ void test_0x2863730() {
 void test_0x2863c30() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2863c30";
-}
-// XP2 test 0x2869290
-void test_0x2869290() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2869290";
-}
-// XP2 test 0x2864660
-void test_0x2864660() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2864660";
 }
 // XP2 test 0x2864f30
 void test_0x2864f30() {

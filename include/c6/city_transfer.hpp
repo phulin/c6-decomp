@@ -39,7 +39,7 @@ struct BuildingEntry {
     std::vector<relics::Extra> extra;
     std::vector<BuildingAdjustment> modifiers{}, adjustments{};
 
-    BuildingEntry(const Record&, const relics::Buildings&);
+    BuildingEntry(Record&, const relics::Buildings&);
 };
 
 struct ImprovementEntry {

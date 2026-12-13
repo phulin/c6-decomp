@@ -727,7 +727,7 @@ void building_components() {
     f.cities.unit_building_prerequisites = {{-1, 9}, {1, 5}, {2, 0}, {1, -1}, {2, 65535}, {1, 65538}};
     auto& city = f.create();
     auto& buildings = city.buildings;
-    check(&buildings.GetCity() == &city && &city.gold.GetCity() == &city &&
+    check(&buildings.EditCity() == &city && &buildings.GetCity() == &city && &city.gold.GetCity() == &city &&
           &city.citizens.GetCity() == &city && city.gold.building_discount.size() == 4 &&
           buildings.GetNumUnitsSupported(1) == 2 && buildings.GetNumUnitsSupported(2) == 0,
           "creation uses surviving low words of the last supported prerequisite");

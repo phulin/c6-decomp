@@ -66,7 +66,7 @@ void CityBuildings::InitializePostLoad(relics::Buildings& slots, const relics::C
 namespace c6::city_transfer {
 
 // Linux XP2 RVA 0x28638e0
-BuildingEntry::BuildingEntry(const Record& source, const relics::Buildings& slots) {
+BuildingEntry::BuildingEntry(Record& source, const relics::Buildings& slots) {
     buildings.Initialize(source, source.buildings.entries.size());
     buildings.entries = source.buildings.entries;
     works = slots.GetGreatWorkBuildings();

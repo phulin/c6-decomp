@@ -2098,7 +2098,7 @@ void CityBuildings::RemoveBuilding(std::int32_t index, const std::function<void(
     const auto* production = queue ? queue->effects.buildings : nullptr;
     const auto* def = production && Valid(production->definitions, index) ? &production->definitions[index] : nullptr;
     const auto* work = def && def->completion ? def->completion->work : nullptr;
-    auto* city = queue ? queue->parent : nullptr;
+    auto* city = parent ? &EditCity() : queue ? queue->parent : nullptr;
     if (!city && production) city = production->wonders ? &production->wonders->city : production->city;
     if (city && &city->buildings == this && city->districts.world)
         city->districts.world->grants.game.GetSignals().building_destroyed.Emit(city, index, plot, true);
@@ -2439,10 +2439,16 @@ void CityBuildings::Reset(std::size_t count, std::span<const UnitBuildingPrerequ
 }
 
 // Linux XP2 RVA 0x2863bf0
-void CityBuildings::Initialize(const found_city::Record& city, std::size_t count,
+void CityBuildings::Initialize(found_city::Record& city, std::size_t count,
     std::span<const UnitBuildingPrerequisite> prerequisites, CityYields* yields, relics::Buildings* slots) {
     parent = &city;
     Reset(count, prerequisites, yields, slots);
+}
+
+// Linux XP2 RVA 0x2869290
+found_city::Record& CityBuildings::EditCity() {
+    if (!parent) throw std::logic_error("City buildings require a parent city");
+    return *parent;
 }
 
 // Linux XP2 RVA 0x28692a0
@@ -2459,6 +2465,14 @@ bool CityBuildings::HasAnyWonders(std::span<const BuildingDefinition> definition
     for (std::int32_t i = 0; i < std::ssize(definitions); ++i)
         if (GetBuildingLocation(i) >= 0 && definitions[i].rules.wonder) return true;
     return false;
+}
+
+// Linux XP2 RVA 0x2864660
+std::uint32_t CityBuildings::GetNumBuildings(std::span<const BuildingDefinition> definitions) const {
+    std::uint32_t count = 0;
+    for (std::int32_t i = 0; i < std::ssize(definitions); ++i)
+        if (!definitions[i].rules.wonder && HasBuilding(i)) ++count;
+    return count;
 }
 
 // Linux XP2 RVA 0x2864760
@@ -5225,14 +5239,6 @@ c6::CityBuildings::~CityBuildings() {
 // XP2 pending 0x2863c30
 GameCore::City::Buildings & c6::CityBuildings::operator=(const GameCore::City::Buildings & source) {
     throw "TODO: reconstruct 0x2863c30";
-}
-// XP2 pending 0x2869290
-GameCore::City::Instance & c6::CityBuildings::EditCity() {
-    throw "TODO: reconstruct 0x2869290";
-}
-// XP2 pending 0x2864660
-uint c6::CityBuildings::GetNumBuildings() const {
-    throw "TODO: reconstruct 0x2864660";
 }
 // XP2 pending 0x2864f30
 void c6::CityBuildings::RestoreVisualState() {
