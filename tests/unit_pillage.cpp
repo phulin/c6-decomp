@@ -721,6 +721,8 @@ void post_effects() {
 } // namespace
 
 int main() {
+    check(c6::unit_pillage::base::Pillage::GetOperationHash() == 0x4885d724 &&
+          c6::unit_pillage::base::Repair::GetOperationHash() == 0x08ca367f, "base operation hashes");
     try {
         operation_requests();
         captures();
@@ -753,11 +755,6 @@ void test_0x2da51e0() {
 void test_0x2da5210() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2da5210";
-}
-// XP2 test 0x2da5c90
-void test_0x2da5c90() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2da5c90";
 }
 // XP2 test 0x2da5250
 void test_0x2da5250() {
@@ -816,11 +813,6 @@ void test_0x2daa0c0() {
 void test_0x2daa0f0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2daa0f0";
-}
-// XP2 test 0x2daa6e0
-void test_0x2daa6e0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2daa6e0";
 }
 // XP2 test 0x2daa130
 void test_0x2daa130() {

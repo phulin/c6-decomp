@@ -198,6 +198,7 @@ void requests() {
           BuildImprovementAdjacent::Create(f.build, &f.routes)->hash == adjacent_hash, "handler factories");
     check(BuildRoute::GetOperationType(f.context) == 0 && PlantForest::GetOperationType(f.context) == 1 &&
           BuildImprovementAdjacent::GetOperationType(f.context) == 2 &&
+          c6::builder::base::RemoveImprovement::GetOperationType(f.context) == 3 &&
           RemoveImprovement::GetOperationType(f.context) == 3, "bound operation IDs");
     check(PlantForest::MakeRequest(f.context).runtime_id == 1 &&
           RemoveImprovement::MakeRequest(f.context).runtime_id == 3, "parameterless requests");
@@ -1355,11 +1356,6 @@ void test_0x2da9d20() {
 void test_0x2da9d50() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2da9d50";
-}
-// XP2 test 0x2da9d90
-void test_0x2da9d90() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2da9d90";
 }
 // XP2 test 0x2da9dc0
 void test_0x2da9dc0() {

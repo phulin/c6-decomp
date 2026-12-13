@@ -19,12 +19,8 @@ public:
     virtual ~TradeRouteEffect();  // virtual slot 0
     // XP2 declaration 0x23af6b0
     virtual bool Initialize(const GameEffects::EffectParameters & parameters);  // virtual slot 0
-    // XP2 declaration 0x23af6c0  stock effect-adapter
-    virtual bool Apply(const GameEffects::ModifierObjectReference & object, int modifierId);  // virtual slot 5
     // No separate body
     virtual bool Apply(GameCore::Trade::Route &) = 0;  // virtual slot 13
-    // XP2 declaration 0x23af700  stock effect-adapter
-    virtual bool Remove(const GameEffects::ModifierObjectReference & object, int modifierId);  // virtual slot 6
     // No separate body
     virtual bool Remove(GameCore::Trade::Route &) = 0;  // virtual slot 14
 };

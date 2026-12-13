@@ -13,6 +13,10 @@ namespace governors { struct Governors; struct Instance; }
 // Bind one city, its owner and the current turn's faith inputs. The three
 // modifier lists are indexed by definition. Empty lists mean all zeroes.
 struct CityPurchase {
+    static void SetBuildingParameters(std::int32_t index, city_command_requests::Parameters* parameters);
+    static void SetUnitParameters(std::int32_t index, std::int32_t formation, city_command_requests::Parameters* parameters);
+    static void SetDistrictParameters(std::int32_t index, city_command_requests::Parameters* parameters);
+    static void SetDistrictParameters(std::int32_t index, const PlotCoord& location, city_command_requests::Parameters* parameters);
     static const city_command_requests::Purchase* GetParameters(const city_command_requests::Parameters*);
     static city_command_requests::Purchase* EditParameters(city_command_requests::Parameters*);
     CityBuildQueue& queue;
@@ -123,10 +127,6 @@ public:
     virtual GameCore::City::Commands::Purchase::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 8
     // XP2 declaration 0x281dcb0
     virtual const GameCore::City::Commands::Purchase::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 9
-    // XP2 declaration 0x281d600
-    virtual void SetParameters(GameCore::BuildingTypes eBuildingType, GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 11
-    // XP2 declaration 0x281d660
-    virtual void SetParameters(GameCore::UnitTypes eUnitType, GameCore::MilitaryFormationTypes eMilitaryFormation, GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 13
     // XP2 declaration 0x281d710
     static bool MakeRequest(GameCore::BuildingTypes eBuildingType, GameCore::City::Commands::Request * pkRequest);
     // XP2 declaration 0x281d880
@@ -151,10 +151,6 @@ private:
 public:
     // XP2 declaration 0x2820700
     Purchase();
-    // XP2 declaration 0x28212b0
-    virtual void SetParameters(GameCore::DistrictTypes eDistrictType, GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 16
-    // XP2 declaration 0x28212d0
-    virtual void SetParameters(GameCore::DistrictTypes eDistrictType, const GameCore::PlotCoord & kLocation, GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 17
     // XP2 declaration 0x2821300
     static bool MakeRequest(GameCore::DistrictTypes eDistrictType, GameCore::City::Commands::Request * pkRequest);
     // XP2 declaration 0x28213b0

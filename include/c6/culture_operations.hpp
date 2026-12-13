@@ -30,6 +30,12 @@ struct Park {
     Id feature = -1; // Last natural wonder, if any, for naming.
     std::string name{};
     Park();
+    // Linux XP2 RVA 0x2a0a450
+    Park(Park&&) noexcept = default;
+    // Linux XP2 RVA 0x2a0aac0
+    Park(const Park&) = default;
+    Park& operator=(const Park&) = default;
+    Park& operator=(Park&&) noexcept = default;
     [[nodiscard]] NotificationTarget GetID() const;
 
 #if 0 // XP2 scaffold
@@ -37,12 +43,8 @@ struct Park {
 public:
     // XP2 declaration 0x2a091d0
     ~Park();
-    // XP2 declaration 0x2a0a450  stock constructor
-    Park(GameCore::Game::ParkData &&);
     // XP2 declaration 0x2a0a5e0
     GameCore::Game::ParkData & operator=(GameCore::Game::ParkData &&);
-    // XP2 declaration 0x2a0aac0  stock constructor
-    Park(const GameCore::Game::ParkData &);
     // XP2 declaration 0x2a0ac30
     GameCore::Game::ParkData & operator=(const GameCore::Game::ParkData &);
     // XP2 declaration 0x2a04a80

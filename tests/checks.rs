@@ -84,7 +84,7 @@ cpp_checks!(combat_collections);
 cpp_checks!(combat_results);
 cpp_checks!(combat_requirements);
 cpp_checks!(modifier_system);
-cpp_checks!(attachment_effects);
+cpp_checks!(attachment_effects, owner_effects);
 cpp_checks!(world_effects);
 cpp_checks!(game_effect_events);
 cpp_checks!(effect_owners);

@@ -2,6 +2,10 @@
 
 #include "c6/modifier_arguments.hpp"
 
+namespace c6 { struct DistrictWork; }
+namespace c6::governors { struct Instance; }
+namespace c6::trade { struct Route; }
+namespace c6::initialization { struct Initializer; }
 namespace c6::found_city { struct Record; }
 namespace c6::initialization {
 struct MinorCivBonuses;
@@ -85,6 +89,44 @@ struct AttachmentBindings {
     std::span<const ArgumentFunction> functions{};
 
     [[nodiscard]] std::optional<EffectFactory> Factory(std::uint32_t type, std::string_view name);
+};
+
+struct BeliefEffect : BaseEffect {
+    using Reference = std::pair<Id, std::pair<Id, Id>>;
+    bool Apply(const Object&) override;
+    bool Remove(const Object&) override;
+    virtual bool Apply(Reference) = 0;
+    virtual bool Remove(Reference);
+};
+
+struct DistrictEffect : BaseEffect {
+    bool Apply(const Object&) override;
+    bool Remove(const Object&) override;
+    virtual bool Apply(DistrictWork&) = 0;
+    virtual bool Remove(DistrictWork&);
+};
+
+struct GovernorEffect : BaseEffect {
+    bool Apply(const Object&) override;
+    bool Remove(const Object&) override;
+    virtual bool Apply(governors::Instance&) = 0;
+    virtual bool Remove(governors::Instance&) = 0;
+};
+
+struct TradeRouteEffect : BaseEffect {
+    bool Apply(const Object&) override;
+    bool Remove(const Object&) override;
+    virtual bool Apply(trade::Route&) = 0;
+    virtual bool Remove(trade::Route&) = 0;
+};
+
+struct AllianceEffect : BaseEffect {
+    explicit AllianceEffect(initialization::Initializer& game) : game(game) {}
+    initialization::Initializer& game;
+    bool Apply(const Object&) override;
+    bool Remove(const Object&) override;
+    virtual bool Apply(initialization::Player&, initialization::Player&) = 0;
+    virtual bool Remove(initialization::Player&, initialization::Player&) = 0;
 };
 
 struct CityEffect : BaseEffect {

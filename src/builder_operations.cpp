@@ -1198,10 +1198,6 @@ void c6::builder::RemoveImprovement::Register() {
 GameCore::Unit::Operations::RemoveImprovement * c6::builder::RemoveImprovement::Create() {
     throw "TODO: reconstruct 0x2da9d50";
 }
-// XP2 pending 0x2da9d90
-GameCore::UnitOperationTypes c6::builder::RemoveImprovement::GetOperationType() {
-    throw "TODO: reconstruct 0x2da9d90";
-}
 // XP2 pending 0x2da9dc0
 c6::builder::RemoveImprovement::RemoveImprovement() {
     throw "TODO: reconstruct 0x2da9dc0";

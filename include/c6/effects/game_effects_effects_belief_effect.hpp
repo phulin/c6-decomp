@@ -17,14 +17,8 @@ public:
     GameEffects::Effects::BeliefEffect & operator=(GameEffects::Effects::BeliefEffect &&);
     // XP2 declaration 0x2433b60
     virtual ~BeliefEffect();  // virtual slot 0
-    // XP2 declaration 0x235e8b0  stock effect-adapter
-    virtual bool Apply(const GameEffects::ModifierObjectReference & object, int modifierId);  // virtual slot 5
     // No separate body
     virtual bool Apply(GameEffects::BeliefReference) = 0;  // virtual slot 13
-    // XP2 declaration 0x235e8f0  stock effect-adapter
-    virtual bool Remove(const GameEffects::ModifierObjectReference & object, int modifierId);  // virtual slot 6
-    // XP2 declaration 0x235e930
-    virtual bool Remove(GameEffects::BeliefReference player);  // virtual slot 14
 };
 }
 #endif // XP2 scaffold

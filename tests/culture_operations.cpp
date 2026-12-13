@@ -336,6 +336,16 @@ void park_effects() {
 void park_reports() {
     Fixture f;
     auto& parks = f.parks;
+    Park source;
+    source.founder = 3;
+    source.turn = 8;
+    source.plots = {4, 7, 8, 9};
+    source.name = "National Park";
+    Park copied(source);
+    copied.plots[0] = 1;
+    Park moved(std::move(copied));
+    check(moved.founder == 3 && moved.turn == 8 && moved.name == source.name &&
+          moved.plots.front() == 1 && source.plots.front() == 4, "park copy and move");
     Park empty;
     check(empty.founder == -1 && empty.turn == -1 && empty.plots.empty() && empty.name.empty() &&
           empty.GetID() == NotificationTarget{-1, 0x48, 0}, "empty park identity");
@@ -1070,20 +1080,10 @@ void test_0x2a091d0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2a091d0";
 }
-// XP2 test 0x2a0a450
-void test_0x2a0a450() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a0a450";
-}
 // XP2 test 0x2a0a5e0
 void test_0x2a0a5e0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2a0a5e0";
-}
-// XP2 test 0x2a0aac0
-void test_0x2a0aac0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a0aac0";
 }
 // XP2 test 0x2a0ac30
 void test_0x2a0ac30() {

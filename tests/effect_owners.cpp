@@ -176,8 +176,15 @@ void live_owners() {
 
 void interface_queries() {
     OwnerFixture f;
-    ev::PlayerObject player(f.objects, &f.game.players[0], 0, 0);
-    ev::DistrictObject district(f.objects, &f.district, 0, 0);
+    ev::PlayerObject player(f.objects, &f.game.players[0], 3, 0xfffffffe);
+    ev::DistrictObject district(f.objects, &f.district, 3, 0xfffffffe);
+    ev::UnitObject unit(f.objects, &f.unit, 3, 0xfffffffe);
+    ev::CityObject city(f.objects, &f.city, 3, 0xfffffffe);
+    ev::TeamObject team(f.objects, 7);
+    ev::BeliefObject belief(f.objects, {12, {1, 19}});
+    ev::ImprovementReference snapshot(f.cities, f.city.GetComponentID(), &f.p, 4);
+    snapshot.owner = 0;
+    ev::ImprovementObject improvement(f.objects, snapshot);
     auto id = [](std::uint64_t lo, std::uint64_t hi) {
         return std::bit_cast<modifiers::ObjectTypeId>(std::array{lo, hi});
     };
@@ -198,6 +205,77 @@ void interface_queries() {
               subject.QueryInterface(game_id, true) == static_cast<ev::GameInterface*>(&subject),
               "player, team and game views");
     };
+    check(belief.QueryInterface(id(0x447d2b48dc58ee60, 0x69a17ca623e6dfb9), true) ==
+          static_cast<ev::BeliefInterface*>(&belief), "Belief Belief");
+    check(belief.QueryInterface(id(0x45a4e3945fc363c4, 0x98a208353ded3fa4), true) ==
+          static_cast<ev::ReligionInterface*>(&belief), "Belief Religion");
+    check(belief.QueryInterface(id(0x4ded5cf88c5f89f4, 0x4b512f1cbcdcc4a5), true) ==
+          static_cast<ev::GameInterface*>(&belief), "Belief Game");
+    check(!belief.QueryInterface(belief.GetTypeId(), false), "Belief unsupported");
+    check(belief.IsTemporary() == false, "Belief IsTemporary");
+    check(city.QueryInterface(id(0x42451e7fde7bb784, 0x64cbf0027251d595), true) ==
+          static_cast<ev::CityInterface*>(&city), "City City");
+    check(city.QueryInterface(id(0x44aef4223bca4c49, 0x3afdce3e7b85108a), true) ==
+          static_cast<ev::PlayerInterface*>(&city), "City Player");
+    check(city.QueryInterface(id(0x43af121db653a88b, 0x849fd3a2ad2e1789), true) ==
+          static_cast<ev::PlotInterface*>(&city), "City Plot");
+    check(city.QueryInterface(id(0x4f447dba211ebd46, 0x69d500c7e42cd883), true) ==
+          static_cast<ev::TeamInterface*>(&city), "City Team");
+    check(city.QueryInterface(id(0x4ded5cf88c5f89f4, 0x4b512f1cbcdcc4a5), true) ==
+          static_cast<ev::GameInterface*>(&city), "City Game");
+    check(!city.QueryInterface(city.GetTypeId(), false), "City unsupported");
+    check(city.IsTemporary() == false, "City IsTemporary");
+    check(city.GetCitySubType() == 3, "City GetCitySubType");
+    check(city.GetCitySubValue() == -2, "City GetCitySubValue");
+    check(city.IsFixedLocation() == true, "City IsFixedLocation");
+    check(district.IsTemporary() == false, "District IsTemporary");
+    check(district.GetDistrictSubType() == 3, "District GetDistrictSubType");
+    check(district.GetDistrictSubValue() == -2, "District GetDistrictSubValue");
+    check(district.GetDistrictComponentId() == f.district.GetComponentID(f.yields), "District GetDistrictComponentId");
+    check(district.IsFixedLocation() == true, "District IsFixedLocation");
+    check(improvement.QueryInterface(id(0x4b5d70aab9ce0f3a, 0xd61d859616313080), true) ==
+          static_cast<ev::ImprovementInterface*>(&improvement), "Improvement Improvement");
+    check(improvement.QueryInterface(id(0x43af121db653a88b, 0x849fd3a2ad2e1789), true) ==
+          static_cast<ev::PlotInterface*>(&improvement), "Improvement Plot");
+    check(improvement.QueryInterface(id(0x42451e7fde7bb784, 0x64cbf0027251d595), true) ==
+          static_cast<ev::CityInterface*>(&improvement), "Improvement City");
+    check(improvement.QueryInterface(id(0x44aef4223bca4c49, 0x3afdce3e7b85108a), true) ==
+          static_cast<ev::PlayerInterface*>(&improvement), "Improvement Player");
+    check(improvement.QueryInterface(id(0x4f447dba211ebd46, 0x69d500c7e42cd883), true) ==
+          static_cast<ev::TeamInterface*>(&improvement), "Improvement Team");
+    check(improvement.QueryInterface(id(0x4ded5cf88c5f89f4, 0x4b512f1cbcdcc4a5), true) ==
+          static_cast<ev::GameInterface*>(&improvement), "Improvement Game");
+    check(!improvement.QueryInterface(improvement.GetTypeId(), false), "Improvement unsupported");
+    check(improvement.IsTemporary() == false, "Improvement IsTemporary");
+    check(improvement.GetImprovement() == 4, "Improvement GetImprovement");
+    check(improvement.IsFixedLocation() == true, "Improvement IsFixedLocation");
+    check(player.IsTemporary() == false, "Player IsTemporary");
+    check(player.GetPlayerSubType() == 3, "Player GetPlayerSubType");
+    check(player.GetPlayerSubValue() == -2, "Player GetPlayerSubValue");
+    check(team.QueryInterface(id(0x4f447dba211ebd46, 0x69d500c7e42cd883), true) ==
+          static_cast<ev::TeamInterface*>(&team), "Team Team");
+    check(team.QueryInterface(id(0x44aef4223bca4c49, 0x3afdce3e7b85108a), true) ==
+          static_cast<ev::PlayerInterface*>(&team), "Team Player");
+    check(team.QueryInterface(id(0x4ded5cf88c5f89f4, 0x4b512f1cbcdcc4a5), true) ==
+          static_cast<ev::GameInterface*>(&team), "Team Game");
+    check(!team.QueryInterface(team.GetTypeId(), false), "Team unsupported");
+    check(unit.QueryInterface(id(0x4fa50054b3df7354, 0x9fda04774c322394), true) ==
+          static_cast<ev::UnitInterface*>(&unit), "Unit Unit");
+    check(unit.QueryInterface(id(0x44aef4223bca4c49, 0x3afdce3e7b85108a), true) ==
+          static_cast<ev::PlayerInterface*>(&unit), "Unit Player");
+    check(unit.QueryInterface(id(0x43af121db653a88b, 0x849fd3a2ad2e1789), true) ==
+          static_cast<ev::PlotInterface*>(&unit), "Unit Plot");
+    check(unit.QueryInterface(id(0x4f447dba211ebd46, 0x69d500c7e42cd883), true) ==
+          static_cast<ev::TeamInterface*>(&unit), "Unit Team");
+    check(unit.QueryInterface(id(0x4ded5cf88c5f89f4, 0x4b512f1cbcdcc4a5), true) ==
+          static_cast<ev::GameInterface*>(&unit), "Unit Game");
+    check(!unit.QueryInterface(unit.GetTypeId(), false), "Unit unsupported");
+    check(unit.IsTemporary() == false, "Unit IsTemporary");
+    check(unit.GetUnitSubType() == 3, "Unit GetUnitSubType");
+    check(unit.GetUnitSubValue() == -2, "Unit GetUnitSubValue");
+    check(unit.IsFixedLocation() == false, "Unit IsFixedLocation");
+    improvement.reference.city.id = UINT32_MAX;
+    check(!improvement.QueryInterface(city_id, true) && reports.empty(), "missing city is a supported null view");
     shared(player);
     shared(district);
     check(district.QueryInterface(city_id, true) == static_cast<ev::CityInterface*>(&district) &&
@@ -250,20 +328,10 @@ void test_0x23e86b0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x23e86b0";
 }
-// XP2 test 0x23e87b0
-void test_0x23e87b0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23e87b0";
-}
 // XP2 test 0x23e88a0
 void test_0x23e88a0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x23e88a0";
-}
-// XP2 test 0x23e8a30
-void test_0x23e8a30() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23e8a30";
 }
 // XP2 test 0x23e86f0
 void test_0x23e86f0() {
@@ -289,20 +357,10 @@ void test_0x23e8ea0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x23e8ea0";
 }
-// XP2 test 0x23e8ff0
-void test_0x23e8ff0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23e8ff0";
-}
 // XP2 test 0x23e9140
 void test_0x23e9140() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x23e9140";
-}
-// XP2 test 0x23e9460
-void test_0x23e9460() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23e9460";
 }
 // XP2 test 0x23e8f50
 void test_0x23e8f50() {
@@ -319,21 +377,6 @@ void test_0x23e9310() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x23e9310";
 }
-// XP2 test 0x23e9470
-void test_0x23e9470() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23e9470";
-}
-// XP2 test 0x23e9480
-void test_0x23e9480() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23e9480";
-}
-// XP2 test 0x23e9690
-void test_0x23e9690() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23e9690";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -347,11 +390,6 @@ void test_0x23e9f80() {
 void test_0x23ea250() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x23ea250";
-}
-// XP2 test 0x23ea5b0
-void test_0x23ea5b0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23ea5b0";
 }
 // XP2 test 0x23ea030
 void test_0x23ea030() {
@@ -368,26 +406,6 @@ void test_0x23ea460() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x23ea460";
 }
-// XP2 test 0x23ea5c0
-void test_0x23ea5c0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23ea5c0";
-}
-// XP2 test 0x23ea5d0
-void test_0x23ea5d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23ea5d0";
-}
-// XP2 test 0x23ea680
-void test_0x23ea680() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23ea680";
-}
-// XP2 test 0x23ea8b0
-void test_0x23ea8b0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23ea8b0";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -397,20 +415,10 @@ void test_0x23ec980() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x23ec980";
 }
-// XP2 test 0x23eca80
-void test_0x23eca80() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23eca80";
-}
 // XP2 test 0x23ecc60
 void test_0x23ecc60() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x23ecc60";
-}
-// XP2 test 0x23ecdf0
-void test_0x23ecdf0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23ecdf0";
 }
 // XP2 test 0x23ec9c0
 void test_0x23ec9c0() {
@@ -427,16 +435,6 @@ void test_0x23ece00() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x23ece00";
 }
-// XP2 test 0x23ecf00
-void test_0x23ecf00() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23ecf00";
-}
-// XP2 test 0x23ed0b0
-void test_0x23ed0b0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23ed0b0";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -450,11 +448,6 @@ void test_0x23ed590() {
 void test_0x23ed8c0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x23ed8c0";
-}
-// XP2 test 0x23eda10
-void test_0x23eda10() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23eda10";
 }
 // XP2 test 0x23ed5f0
 void test_0x23ed5f0() {
@@ -471,16 +464,6 @@ void test_0x23ed780() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x23ed780";
 }
-// XP2 test 0x23eda20
-void test_0x23eda20() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23eda20";
-}
-// XP2 test 0x23eda30
-void test_0x23eda30() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23eda30";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -489,11 +472,6 @@ void test_0x23eda30() {
 void test_0x23ef800() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x23ef800";
-}
-// XP2 test 0x23ef910
-void test_0x23ef910() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23ef910";
 }
 // XP2 test 0x23efaf0
 void test_0x23efaf0() {
@@ -524,20 +502,10 @@ void test_0x23f0cc0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x23f0cc0";
 }
-// XP2 test 0x23f0dd0
-void test_0x23f0dd0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23f0dd0";
-}
 // XP2 test 0x23f0f20
 void test_0x23f0f20() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x23f0f20";
-}
-// XP2 test 0x23f12b0
-void test_0x23f12b0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23f12b0";
 }
 // XP2 test 0x23f0d30
 void test_0x23f0d30() {
@@ -553,20 +521,5 @@ void test_0x23f0d70() {
 void test_0x23f1160() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x23f1160";
-}
-// XP2 test 0x23f12c0
-void test_0x23f12c0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23f12c0";
-}
-// XP2 test 0x23f12d0
-void test_0x23f12d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23f12d0";
-}
-// XP2 test 0x23f14a0
-void test_0x23f14a0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23f14a0";
 }
 #endif // XP2 scaffold

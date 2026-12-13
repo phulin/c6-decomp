@@ -836,10 +836,6 @@ c6::unit_operations::Definitions::iterator c6::unit_operations::Definitions::end
 c6::unit_operations::Definitions::const_iterator c6::unit_operations::Definitions::end() const {
     throw "TODO: reconstruct 0x20e3650";
 }
-// XP2 pending 0x20e9bc0
-uint32_t c6::unit_operations::Definitions::GetCount() const {
-    throw "TODO: reconstruct 0x20e9bc0";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -868,14 +864,6 @@ void c6::unit_operations::Definition::SetDatabaseRowId(int32 rowId) {
 void c6::unit_operations::Definition::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x2313ed0";
 }
-// XP2 pending 0x20b4050
-const char * c6::unit_operations::Definition::GetTypeName() const {
-    throw "TODO: reconstruct 0x20b4050";
-}
-// XP2 pending 0x2bea350
-int32 c6::unit_operations::Definition::GetBaseProbability() const {
-    throw "TODO: reconstruct 0x2bea350";
-}
 // XP2 pending 0x2275da0
 void c6::unit_operations::Definition::SetBaseProbability(int32 baseProbability) {
     throw "TODO: reconstruct 0x2275da0";
@@ -896,17 +884,9 @@ void c6::unit_operations::Definition::SetDescription(const char * description) {
 void c6::unit_operations::Definition::SetDisabledHelp(const char * disabledHelp) {
     throw "TODO: reconstruct 0x221d060";
 }
-// XP2 pending 0x2bea3b0
-int32 c6::unit_operations::Definition::GetEnemyLevelProbChange() const {
-    throw "TODO: reconstruct 0x2bea3b0";
-}
 // XP2 pending 0x2275db0
 void c6::unit_operations::Definition::SetEnemyLevelProbChange(int32 enemyLevelProbChange) {
     throw "TODO: reconstruct 0x2275db0";
-}
-// XP2 pending 0x2bea3a0
-int32 c6::unit_operations::Definition::GetEnemyProbChange() const {
-    throw "TODO: reconstruct 0x2bea3a0";
 }
 // XP2 pending 0x2275dc0
 void c6::unit_operations::Definition::SetEnemyProbChange(int32 enemyProbChange) {
@@ -932,10 +912,6 @@ void c6::unit_operations::Definition::SetIcon(const char * icon) {
 void c6::unit_operations::Definition::SetInterfaceMode(const char * interfaceMode) {
     throw "TODO: reconstruct 0x221d1a0";
 }
-// XP2 pending 0x2bea360
-int32 c6::unit_operations::Definition::GetLevelProbChange() const {
-    throw "TODO: reconstruct 0x2bea360";
-}
 // XP2 pending 0x2275df0
 void c6::unit_operations::Definition::SetLevelProbChange(int32 levelProbChange) {
     throw "TODO: reconstruct 0x2275df0";
@@ -943,14 +919,6 @@ void c6::unit_operations::Definition::SetLevelProbChange(int32 levelProbChange) 
 // XP2 pending 0x2275e00
 void c6::unit_operations::Definition::SetIsOffensive(bool offensive) {
     throw "TODO: reconstruct 0x2275e00";
-}
-// XP2 pending 0x2704a30
-const char * c6::unit_operations::Definition::GetOperationType() const {
-    throw "TODO: reconstruct 0x2704a30";
-}
-// XP2 pending 0x2c60f70
-uint32 c6::unit_operations::Definition::GetOperationTypeHash() const {
-    throw "TODO: reconstruct 0x2c60f70";
 }
 // XP2 pending 0x221d210
 void c6::unit_operations::Definition::SetOperationType(const char * operationType) {
@@ -987,10 +955,6 @@ void c6::unit_operations::Definition::SetPrereqCivicReference(const GameCore::De
 // XP2 pending 0x2324ea0
 void c6::unit_operations::Definition::SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference) {
     throw "TODO: reconstruct 0x2324ea0";
-}
-// XP2 pending 0x20b3dd0
-const GameCore::Definition::District * c6::unit_operations::Definition::GetTargetDistrictReference() const {
-    throw "TODO: reconstruct 0x20b3dd0";
 }
 // XP2 pending 0x2324ed0
 void c6::unit_operations::Definition::SetTargetDistrictReference(const GameCore::Definition::District * targetDistrictReference) {

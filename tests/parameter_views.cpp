@@ -46,6 +46,18 @@ void check_shared() {
 int main() {
     c6::test::ConstructionFixture fixture;
     check_raw<CityPurchase, city_command_requests::Purchase>();
+    city_command_requests::Purchase order;
+    order.location = {2, 3};
+    CityPurchase::SetUnitParameters(15, 4, &order);
+    if (order.kind || order.index != 15 || order.formation != 4) throw std::runtime_error("unit purchase");
+    CityPurchase::SetBuildingParameters(3, &order);
+    if (order.kind != 1 || order.index != 3 || order.formation != 4) throw std::runtime_error("building purchase");
+    CityPurchase::SetDistrictParameters(8, &order);
+    if (order.kind != 2 || order.index != 8 || order.location != PlotCoord{2, 3})
+        throw std::runtime_error("district purchase");
+    CityPurchase::SetDistrictParameters(7, {5, 6}, &order);
+    if (order.kind != 2 || order.index != 7 || order.location != PlotCoord{5, 6})
+        throw std::runtime_error("district location");
     check_raw<city_transfer::Destroy, city_command_requests::Destroy>();
     check_raw<RangeAttack, city_command_requests::RangeAttack>();
     check_raw<CityBuildOperation, BuildParameters>();

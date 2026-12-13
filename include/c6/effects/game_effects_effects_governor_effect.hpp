@@ -19,12 +19,8 @@ public:
     virtual ~GovernorEffect();  // virtual slot 0
     // XP2 declaration 0x23adf00
     virtual bool Initialize(const GameEffects::EffectParameters & parameters);  // virtual slot 0
-    // XP2 declaration 0x23adf10  stock effect-adapter
-    virtual bool Apply(const GameEffects::ModifierObjectReference & object, int modifierId);  // virtual slot 5
     // No separate body
     virtual bool Apply(GameEffects::GovernorReference) = 0;  // virtual slot 13
-    // XP2 declaration 0x23adf50  stock effect-adapter
-    virtual bool Remove(const GameEffects::ModifierObjectReference & object, int modifierId);  // virtual slot 6
     // No separate body
     virtual bool Remove(GameEffects::GovernorReference) = 0;  // virtual slot 14
 };

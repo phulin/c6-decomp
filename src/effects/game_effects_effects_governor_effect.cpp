@@ -13,12 +13,4 @@ GameEffects::Effects::GovernorEffect::~GovernorEffect() {
 bool GameEffects::Effects::GovernorEffect::Initialize(const GameEffects::EffectParameters & parameters) {
     throw "TODO: reconstruct 0x23adf00";
 }
-// XP2 pending 0x23adf10
-bool GameEffects::Effects::GovernorEffect::Apply(const GameEffects::ModifierObjectReference & object, int modifierId) {
-    throw "TODO: reconstruct 0x23adf10";
-}
-// XP2 pending 0x23adf50
-bool GameEffects::Effects::GovernorEffect::Remove(const GameEffects::ModifierObjectReference & object, int modifierId) {
-    throw "TODO: reconstruct 0x23adf50";
-}
 #endif // XP2 scaffold

@@ -1858,6 +1858,9 @@ void air_locations() {
 
 } // namespace
 int main() {
+    const PromotionClasses classes{{9, 11}};
+    check(classes.size() == 2 && classes.GetCount() == 2 && classes.At(1) == &classes.hashes[1] &&
+          !classes.At(2) && !classes.At(UINT32_MAX) && !PromotionClasses{}.GetCount(), "promotion class rows");
     try {
         registration();
         actor_fields();
@@ -2068,25 +2071,10 @@ void test_0x20e31f0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x20e31f0";
 }
-// XP2 test 0x20e9c30
-void test_0x20e9c30() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x20e9c30";
-}
 // XP2 test 0x21107d0
 void test_0x21107d0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x21107d0";
-}
-// XP2 test 0x20a2f70
-void test_0x20a2f70() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x20a2f70";
-}
-// XP2 test 0x20a2f60
-void test_0x20a2f60() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x20a2f60";
 }
 #endif // XP2 scaffold
 

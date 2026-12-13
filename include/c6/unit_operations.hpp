@@ -1,6 +1,9 @@
 #pragma once
 
 #include "c6/skip_turn.hpp"
+#include <string>
+
+namespace GameCore::Definition { class District; }
 
 namespace c6::apostle_operations { struct Rules; }
 namespace c6::archaeology { struct World; }
@@ -42,6 +45,26 @@ struct Definition {
     bool hold_cycling = false;
     Hash index = 0;
     bool offensive = false;
+    std::string operation_type{};
+    const GameCore::Definition::District* target_district{};
+    Id base_probability{}, level_change{}, enemy_change{}, enemy_level_change{};
+
+    // Linux XP2 RVA 0x20b3dd0
+    [[nodiscard]] const GameCore::Definition::District* GetTargetDistrictReference() const { return target_district; }
+    // Linux XP2 RVA 0x20b4050
+    [[nodiscard]] const char* GetTypeName() const { return operation_type.c_str(); }
+    // Linux XP2 RVA 0x2704a30
+    [[nodiscard]] const char* GetOperationType() const { return operation_type.c_str(); }
+    // Linux XP2 RVA 0x2bea350
+    [[nodiscard]] Id GetBaseProbability() const { return base_probability; }
+    // Linux XP2 RVA 0x2bea360
+    [[nodiscard]] Id GetLevelProbChange() const { return level_change; }
+    // Linux XP2 RVA 0x2bea3a0
+    [[nodiscard]] Id GetEnemyProbChange() const { return enemy_change; }
+    // Linux XP2 RVA 0x2bea3b0
+    [[nodiscard]] Id GetEnemyLevelProbChange() const { return enemy_level_change; }
+    // Linux XP2 RVA 0x2c60f70
+    [[nodiscard]] Hash GetOperationTypeHash() const { return hash; }
     [[nodiscard]] bool IsOffensive() const;
     [[nodiscard]] Hash GetCollectionIndex() const;
     [[nodiscard]] Hash GetTypeHash() const;
@@ -69,10 +92,6 @@ public:
     void SetDatabaseRowId(int32 rowId);
     // XP2 declaration 0x2313ed0
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x20b4050  stock catalog-id
-    const char * GetTypeName() const;
-    // XP2 declaration 0x2bea350  stock definition
-    int32 GetBaseProbability() const;
     // XP2 declaration 0x2275da0
     void SetBaseProbability(int32 baseProbability);
     // No separate body
@@ -87,12 +106,8 @@ public:
     const char * GetDisabledHelp() const;
     // XP2 declaration 0x221d060
     void SetDisabledHelp(const char * disabledHelp);
-    // XP2 declaration 0x2bea3b0  stock definition
-    int32 GetEnemyLevelProbChange() const;
     // XP2 declaration 0x2275db0
     void SetEnemyLevelProbChange(int32 enemyLevelProbChange);
-    // XP2 declaration 0x2bea3a0  stock definition
-    int32 GetEnemyProbChange() const;
     // XP2 declaration 0x2275dc0
     void SetEnemyProbChange(int32 enemyProbChange);
     // No separate body
@@ -113,16 +128,10 @@ public:
     const char * GetInterfaceMode() const;
     // XP2 declaration 0x221d1a0
     void SetInterfaceMode(const char * interfaceMode);
-    // XP2 declaration 0x2bea360  stock definition
-    int32 GetLevelProbChange() const;
     // XP2 declaration 0x2275df0
     void SetLevelProbChange(int32 levelProbChange);
     // XP2 declaration 0x2275e00
     void SetIsOffensive(bool offensive);
-    // XP2 declaration 0x2704a30
-    const char * GetOperationType() const;
-    // XP2 declaration 0x2c60f70
-    uint32 GetOperationTypeHash() const;
     // XP2 declaration 0x221d210
     void SetOperationType(const char * operationType);
     // No separate body
@@ -155,8 +164,6 @@ public:
     const GameCore::Definition::Technology * GetPrereqTechReference() const;
     // XP2 declaration 0x2324ea0
     void SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference);
-    // XP2 declaration 0x20b3dd0  stock definition
-    const GameCore::Definition::District * GetTargetDistrictReference() const;
     // XP2 declaration 0x2324ed0
     void SetTargetDistrictReference(const GameCore::Definition::District * targetDistrictReference);
     // XP2 declaration 0x231f010
@@ -169,6 +176,8 @@ class Definitions {
 public:
     explicit Definitions(std::vector<Definition> rows);
     [[nodiscard]] Hash size() const;
+    // Linux XP2 RVA 0x20e9bc0
+    [[nodiscard]] Hash GetCount() const { return size(); }
     [[nodiscard]] const Definition* At(Hash index) const;
     [[nodiscard]] const Definition* Find(Hash value) const;
     [[nodiscard]] Hash FindIndex(Hash value) const;
@@ -215,8 +224,6 @@ public:
     const GameCore::Definition::UnitOperation * Find(const char *) const;
     // No separate body
     int32_t FindIndex(const char *) const;
-    // XP2 declaration 0x20e9bc0  stock catalog-lookup
-    uint32_t GetCount() const;
 #endif // XP2 scaffold
 };
 

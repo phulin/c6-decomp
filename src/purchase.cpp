@@ -942,6 +942,36 @@ bool CityCommandManager::Start(const PurchaseRequest& request) const {
 
 namespace c6 {
 
+// Linux XP2 RVA 0x281d600
+void CityPurchase::SetBuildingParameters(std::int32_t index, city_command_requests::Parameters* parameters) {
+    auto* out = EditParameters(parameters);
+    out->index = index;
+    out->kind = 1;
+}
+
+// Linux XP2 RVA 0x281d660
+void CityPurchase::SetUnitParameters(std::int32_t index, std::int32_t formation, city_command_requests::Parameters* parameters) {
+    auto* out = EditParameters(parameters);
+    out->kind = 0;
+    out->index = index;
+    out->formation = formation;
+}
+
+// Linux XP2 RVA 0x28212b0
+void CityPurchase::SetDistrictParameters(std::int32_t index, city_command_requests::Parameters* parameters) {
+    auto* out = EditParameters(parameters);
+    out->kind = 2;
+    out->index = index;
+}
+
+// Linux XP2 RVA 0x28212d0
+void CityPurchase::SetDistrictParameters(std::int32_t index, const PlotCoord& location, city_command_requests::Parameters* parameters) {
+    auto* out = EditParameters(parameters);
+    out->kind = 2;
+    out->index = index;
+    out->location = location;
+}
+
 // Linux XP2 RVA 0x2705d50
 city_command_requests::Purchase* CityPurchase::EditParameters(city_command_requests::Parameters* parameters) {
     return static_cast<city_command_requests::Purchase*>(parameters);
@@ -984,14 +1014,6 @@ GameCore::City::Commands::Purchase::ClassParameters * GameCore::City::Commands::
 const GameCore::City::Commands::Purchase::ClassParameters * GameCore::City::Commands::Purchase::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
     throw "TODO: reconstruct 0x281dcb0";
 }
-// XP2 pending 0x281d600
-void GameCore::City::Commands::Purchase::SetParameters(GameCore::BuildingTypes eBuildingType, GameCore::SharedParameters::Instance * pkParameters) const {
-    throw "TODO: reconstruct 0x281d600";
-}
-// XP2 pending 0x281d660
-void GameCore::City::Commands::Purchase::SetParameters(GameCore::UnitTypes eUnitType, GameCore::MilitaryFormationTypes eMilitaryFormation, GameCore::SharedParameters::Instance * pkParameters) const {
-    throw "TODO: reconstruct 0x281d660";
-}
 // XP2 pending 0x281d710
 bool GameCore::City::Commands::Purchase::MakeRequest(GameCore::BuildingTypes eBuildingType, GameCore::City::Commands::Request * pkRequest) {
     throw "TODO: reconstruct 0x281d710";
@@ -1019,14 +1041,6 @@ GameCore::City::Commands::XP1::Purchase * GameCore::City::Commands::XP1::Purchas
 // XP2 pending 0x2820700
 GameCore::City::Commands::XP1::Purchase::Purchase() {
     throw "TODO: reconstruct 0x2820700";
-}
-// XP2 pending 0x28212b0
-void GameCore::City::Commands::XP1::Purchase::SetParameters(GameCore::DistrictTypes eDistrictType, GameCore::SharedParameters::Instance * pkParameters) const {
-    throw "TODO: reconstruct 0x28212b0";
-}
-// XP2 pending 0x28212d0
-void GameCore::City::Commands::XP1::Purchase::SetParameters(GameCore::DistrictTypes eDistrictType, const GameCore::PlotCoord & kLocation, GameCore::SharedParameters::Instance * pkParameters) const {
-    throw "TODO: reconstruct 0x28212d0";
 }
 // XP2 pending 0x2821300
 bool GameCore::City::Commands::XP1::Purchase::MakeRequest(GameCore::DistrictTypes eDistrictType, GameCore::City::Commands::Request * pkRequest) {

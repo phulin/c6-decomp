@@ -128,6 +128,17 @@ private:
 [[nodiscard]] bool CanPillage(const movement::Unit&);
 [[nodiscard]] Plunder NameToPlunderType(Hash);
 
+namespace base {
+struct Pillage {
+    // Linux XP2 RVA 0x2da5c90
+    static Hash GetOperationHash() { return 0x4885d724; }
+};
+struct Repair {
+    // Linux XP2 RVA 0x2daa6e0
+    static Hash GetOperationHash() { return 0x08ca367f; }
+};
+}  // namespace base
+
 struct Pillage : skip_turn::BaseHandler {
     static unit_operations::PillageParameters* EditParameters(skip_turn::Parameters*);
     static const unit_operations::PillageParameters* GetParameters(const skip_turn::Parameters*);
@@ -153,8 +164,6 @@ public:
     static void Register();
     // XP2 declaration 0x2da5210
     static GameCore::Unit::Operations::Pillage * Create();
-    // XP2 declaration 0x2da5c90  stock game-access
-    static GameCore::Unit::Operations::Types::TypeHash GetOperationHash();
     // XP2 declaration 0x2da5250
     static GameCore::UnitOperationTypes GetOperationType();
     // XP2 declaration 0x2da53c0
@@ -192,8 +201,6 @@ public:
     static void Register();
     // XP2 declaration 0x2daa0f0
     static GameCore::Unit::Operations::Repair * Create();
-    // XP2 declaration 0x2daa6e0  stock game-access
-    static GameCore::Unit::Operations::Types::TypeHash GetOperationHash();
     // XP2 declaration 0x2daa130
     static GameCore::UnitOperationTypes GetOperationType();
     // XP2 declaration 0x2daa280

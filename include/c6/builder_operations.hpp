@@ -345,6 +345,10 @@ public:
 
 namespace base {
 struct RemoveImprovement {
+    // Linux XP2 RVA 0x2da9d90
+    static Id GetOperationType(const skip_turn::Context& context) {
+        return context.GetHandlerIDFromHash(GetOperationHash());
+    }
     // Linux XP2 RVA 0x2daa090
     [[nodiscard]] static Hash GetOperationHash() { return 0xb1a33524; }
 };
@@ -371,8 +375,6 @@ public:
     static void Register();
     // XP2 declaration 0x2da9d50
     static GameCore::Unit::Operations::RemoveImprovement * Create();
-    // XP2 declaration 0x2da9d90
-    static GameCore::UnitOperationTypes GetOperationType();
     // XP2 declaration 0x2da9dc0
     RemoveImprovement();
     // XP2 declaration 0x2da9df0

@@ -597,10 +597,6 @@ void c6::unit_pillage::Pillage::Register() {
 GameCore::Unit::Operations::Pillage * c6::unit_pillage::Pillage::Create() {
     throw "TODO: reconstruct 0x2da5210";
 }
-// XP2 pending 0x2da5c90
-GameCore::Unit::Operations::Types::TypeHash c6::unit_pillage::Pillage::GetOperationHash() {
-    throw "TODO: reconstruct 0x2da5c90";
-}
 // XP2 pending 0x2da5250
 GameCore::UnitOperationTypes c6::unit_pillage::Pillage::GetOperationType() {
     throw "TODO: reconstruct 0x2da5250";
@@ -648,10 +644,6 @@ void c6::unit_pillage::Repair::Register() {
 // XP2 pending 0x2daa0f0
 GameCore::Unit::Operations::Repair * c6::unit_pillage::Repair::Create() {
     throw "TODO: reconstruct 0x2daa0f0";
-}
-// XP2 pending 0x2daa6e0
-GameCore::Unit::Operations::Types::TypeHash c6::unit_pillage::Repair::GetOperationHash() {
-    throw "TODO: reconstruct 0x2daa6e0";
 }
 // XP2 pending 0x2daa130
 GameCore::UnitOperationTypes c6::unit_pillage::Repair::GetOperationType() {

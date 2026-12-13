@@ -17,14 +17,8 @@ public:
     GameEffects::Effects::DistrictEffect & operator=(GameEffects::Effects::DistrictEffect &&);
     // XP2 declaration 0x2434260
     virtual ~DistrictEffect();  // virtual slot 0
-    // XP2 declaration 0x2369460  stock effect-adapter
-    virtual bool Apply(const GameEffects::ModifierObjectReference & object, int modifierId);  // virtual slot 5
     // No separate body
     virtual bool Apply(GameEffects::DistrictReference) = 0;  // virtual slot 13
-    // XP2 declaration 0x23694a0  stock effect-adapter
-    virtual bool Remove(const GameEffects::ModifierObjectReference & object, int modifierId);  // virtual slot 6
-    // XP2 declaration 0x23694e0
-    virtual bool Remove(GameEffects::DistrictReference district);  // virtual slot 14
 };
 }
 #endif // XP2 scaffold

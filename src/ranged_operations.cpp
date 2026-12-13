@@ -63,7 +63,7 @@ void append_target(const World& world, const Actor& a, const Map::Plot& plot, Ta
 
 // Linux XP2 RVA 0x20e9c60
 const Hash* PromotionClasses::Find(Hash type) const {
-    if (type < hashes.size()) return &hashes[type];
+    if (const auto* row = At(type)) return row;
     const auto it = std::ranges::find(hashes, type);
     return it == hashes.end() ? nullptr : &*it;
 }
@@ -1420,21 +1420,9 @@ c6::ranged_operations::PromotionClasses::iterator c6::ranged_operations::Promoti
 c6::ranged_operations::PromotionClasses::const_iterator c6::ranged_operations::PromotionClasses::end() const {
     throw "TODO: reconstruct 0x20e31f0";
 }
-// XP2 pending 0x20e9c30
-const GameCore::Definition::UnitPromotionClass * c6::ranged_operations::PromotionClasses::At(uint32_t index) const {
-    throw "TODO: reconstruct 0x20e9c30";
-}
 // XP2 pending 0x21107d0
 const GameCore::Definition::UnitPromotionClass * c6::ranged_operations::PromotionClasses::AtRow(int32_t rowid) const {
     throw "TODO: reconstruct 0x21107d0";
-}
-// XP2 pending 0x20a2f70
-uint32_t c6::ranged_operations::PromotionClasses::size() const {
-    throw "TODO: reconstruct 0x20a2f70";
-}
-// XP2 pending 0x20a2f60
-uint32_t c6::ranged_operations::PromotionClasses::GetCount() const {
-    throw "TODO: reconstruct 0x20a2f60";
 }
 #endif // XP2 scaffold
 

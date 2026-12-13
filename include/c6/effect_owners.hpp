@@ -75,12 +75,33 @@ struct PlotInterface : ObjectInterface {
     virtual PlotCoord GetPlotLocation() const = 0;
 };
 
+struct BeliefInterface : ObjectInterface {
+    virtual BeliefReference GetBelief() const = 0;
+};
+
+struct ReligionInterface : ObjectInterface {
+    virtual ReligionReference GetReligion() const = 0;
+};
+
+struct UnitInterface : ObjectInterface {
+    virtual Unit* EditUnit() = 0;
+    virtual const Unit* GetUnit() const = 0;
+    virtual Component GetUnitComponentId() const = 0;
+};
+
+struct ImprovementInterface : ObjectInterface {
+    virtual Id GetImprovement() const = 0;
+};
+
 struct DistrictInterface : ObjectInterface {
     virtual District* EditDistrict() = 0;
     virtual const District* GetDistrict() const = 0;
 };
 
 struct PlayerObject final : ModifierObject, GameInterface, TeamInterface, PlayerInterface {
+    bool IsTemporary() const;
+    Id GetPlayerSubType() const;
+    Id GetPlayerSubValue() const;
     PlayerObject(Objects&, const Player*, Id subtype, Hash hash);
     ObjectTypeId GetTypeId() const override;
     bool Equal(const ModifierObject&) const override;
@@ -105,28 +126,27 @@ public:
     virtual ~PlayerObject();  // virtual slot 0
     // XP2 declaration 0x23ed8c0
     virtual std::__1::string ToString() const;  // virtual slot 9
-    // XP2 declaration 0x23eda10
-    virtual bool IsTemporary() const;  // virtual slot 10
     // XP2 declaration 0x23ed5f0
     virtual std::__1::string GetTypeName() const;  // virtual slot 8
     // XP2 declaration 0x23ed630
     virtual std::__1::string GetName() const;  // virtual slot 7
     // XP2 declaration 0x23ed780
     virtual bool operator<(const GameEffects::IModifierObject & rhs) const;  // virtual slot 23
-    // XP2 declaration 0x23eda20
-    GameEffects::PlayerSubType GetPlayerSubType() const;
-    // XP2 declaration 0x23eda30
-    int32_t GetPlayerSubValue() const;
 #endif // XP2 scaffold
 };
 
-struct UnitObject final : ModifierObject, GameInterface, TeamInterface, PlayerInterface, PlotInterface {
+struct UnitObject final : ModifierObject, UnitInterface, GameInterface, TeamInterface, PlayerInterface, PlotInterface {
+    ObjectInterface* QueryInterface(const ObjectTypeId& type, bool report);
+    bool IsTemporary() const;
+    Id GetUnitSubType() const;
+    Id GetUnitSubValue() const;
+    bool IsFixedLocation() const;
     UnitObject(Objects&, const Unit*, Id subtype, Hash hash);
     ObjectTypeId GetTypeId() const override;
     bool Equal(const ModifierObject&) const override;
     Object GetPrimaryObject() override;
-    const Unit* GetUnit() const;
-    Component GetUnitComponentId() const;
+    const Unit* GetUnit() const override;
+    Component GetUnitComponentId() const override;
     Id GetPlayerId() const override;
     Game* EditGame() override;
     const Game* GetGame() const override;
@@ -137,7 +157,7 @@ struct UnitObject final : ModifierObject, GameInterface, TeamInterface, PlayerIn
     const Map::Plot* GetPlot() const override;
     Id GetPlotIndex() const override;
     PlotCoord GetPlotLocation() const override;
-    Unit* EditUnit();
+    Unit* EditUnit() override;
 
     Objects& objects;
     Component key;
@@ -149,24 +169,14 @@ struct UnitObject final : ModifierObject, GameInterface, TeamInterface, PlayerIn
 public:
     // XP2 declaration 0x23f0cc0
     virtual ~UnitObject();  // virtual slot 0
-    // XP2 declaration 0x23f0dd0
-    virtual GameEffects::IModifierObjectInterface * QueryInterface(const GameEffects::ModifierObjectTypeId & type, bool bAssert);  // virtual slot 3
     // XP2 declaration 0x23f0f20
     virtual std::__1::string ToString() const;  // virtual slot 9
-    // XP2 declaration 0x23f12b0
-    virtual bool IsTemporary() const;  // virtual slot 10
     // XP2 declaration 0x23f0d30
     virtual std::__1::string GetTypeName() const;  // virtual slot 8
     // XP2 declaration 0x23f0d70
     virtual std::__1::string GetName() const;  // virtual slot 7
     // XP2 declaration 0x23f1160
     virtual bool operator<(const GameEffects::IModifierObject & rhs) const;  // virtual slot 23
-    // XP2 declaration 0x23f12c0
-    GameEffects::UnitSubType GetUnitSubType() const;
-    // XP2 declaration 0x23f12d0
-    int32_t GetUnitSubValue() const;
-    // XP2 declaration 0x23f14a0
-    virtual bool IsFixedLocation() const;  // virtual slot 36
 #endif // XP2 scaffold
 };
 
@@ -181,6 +191,11 @@ protected:
 
 struct CityObject final : ModifierObject, GameInterface, TeamInterface, PlayerInterface,
         PlotInterface, CityInterface {
+    ObjectInterface* QueryInterface(const ObjectTypeId& type, bool report);
+    bool IsTemporary() const;
+    Id GetCitySubType() const;
+    Id GetCitySubValue() const;
+    bool IsFixedLocation() const;
     CityObject(Objects&, const City*, Id subtype, Hash hash);
     ObjectTypeId GetTypeId() const override;
     bool Equal(const ModifierObject&) const override;
@@ -209,29 +224,24 @@ struct CityObject final : ModifierObject, GameInterface, TeamInterface, PlayerIn
 public:
     // XP2 declaration 0x23e8ea0
     virtual ~CityObject();  // virtual slot 0
-    // XP2 declaration 0x23e8ff0
-    virtual GameEffects::IModifierObjectInterface * QueryInterface(const GameEffects::ModifierObjectTypeId & type, bool bAssert);  // virtual slot 3
     // XP2 declaration 0x23e9140
     virtual std::__1::string ToString() const;  // virtual slot 9
-    // XP2 declaration 0x23e9460
-    virtual bool IsTemporary() const;  // virtual slot 10
     // XP2 declaration 0x23e8f50
     virtual std::__1::string GetTypeName() const;  // virtual slot 8
     // XP2 declaration 0x23e8f90
     virtual std::__1::string GetName() const;  // virtual slot 7
     // XP2 declaration 0x23e9310
     virtual bool operator<(const GameEffects::IModifierObject & rhs) const;  // virtual slot 23
-    // XP2 declaration 0x23e9470
-    GameEffects::CitySubType GetCitySubType() const;
-    // XP2 declaration 0x23e9480
-    int32_t GetCitySubValue() const;
-    // XP2 declaration 0x23e9690
-    virtual bool IsFixedLocation() const;  // virtual slot 39
 #endif // XP2 scaffold
 };
 
 struct DistrictObject final : ModifierObject, GameInterface, TeamInterface, PlayerInterface,
         PlotInterface, DistrictInterface, CityInterface {
+    bool IsTemporary() const;
+    Id GetDistrictSubType() const;
+    Id GetDistrictSubValue() const;
+    Component GetDistrictComponentId() const;
+    bool IsFixedLocation() const;
     DistrictObject(Objects&, const District*, Id subtype, Hash hash);
     ObjectTypeId GetTypeId() const override;
     bool Equal(const ModifierObject&) const override;
@@ -265,31 +275,23 @@ public:
     virtual ~DistrictObject();  // virtual slot 0
     // XP2 declaration 0x23ea250
     virtual std::__1::string ToString() const;  // virtual slot 9
-    // XP2 declaration 0x23ea5b0
-    virtual bool IsTemporary() const;  // virtual slot 10
     // XP2 declaration 0x23ea030
     virtual std::__1::string GetTypeName() const;  // virtual slot 8
     // XP2 declaration 0x23ea070
     virtual std::__1::string GetName() const;  // virtual slot 7
     // XP2 declaration 0x23ea460
     virtual bool operator<(const GameEffects::IModifierObject & rhs) const;  // virtual slot 23
-    // XP2 declaration 0x23ea5c0
-    GameEffects::DistrictSubType GetDistrictSubType() const;
-    // XP2 declaration 0x23ea5d0
-    int32_t GetDistrictSubValue() const;
-    // XP2 declaration 0x23ea680
-    virtual GameCore::Player::ComponentID GetDistrictComponentId() const;  // virtual slot 28
-    // XP2 declaration 0x23ea8b0
-    virtual bool IsFixedLocation() const;  // virtual slot 42
 #endif // XP2 scaffold
 };
 
-struct BeliefObject final : ModifierObject, GameInterface {
+struct BeliefObject final : ModifierObject, BeliefInterface, ReligionInterface, GameInterface {
+    ObjectInterface* QueryInterface(const ObjectTypeId& type, bool report);
+    bool IsTemporary() const;
     BeliefObject(Objects& objects, BeliefReference value);
     ObjectTypeId GetTypeId() const override;
     bool Equal(const ModifierObject&) const override;
-    BeliefReference GetBelief() const;
-    ReligionReference GetReligion() const;
+    BeliefReference GetBelief() const override;
+    ReligionReference GetReligion() const override;
     Game* EditGame() override;
     const Game* GetGame() const override;
 
@@ -301,12 +303,8 @@ struct BeliefObject final : ModifierObject, GameInterface {
 public:
     // XP2 declaration 0x23e86b0
     virtual ~BeliefObject();  // virtual slot 0
-    // XP2 declaration 0x23e87b0
-    virtual GameEffects::IModifierObjectInterface * QueryInterface(const GameEffects::ModifierObjectTypeId & type, bool bAssert);  // virtual slot 3
     // XP2 declaration 0x23e88a0
     virtual std::__1::string ToString() const;  // virtual slot 9
-    // XP2 declaration 0x23e8a30
-    virtual bool IsTemporary() const;  // virtual slot 10
     // XP2 declaration 0x23e86f0
     virtual std::__1::string GetTypeName() const;  // virtual slot 8
     // XP2 declaration 0x23e8730
@@ -316,8 +314,12 @@ public:
 #endif // XP2 scaffold
 };
 
-struct ImprovementObject final : ModifierObject, GameInterface, TeamInterface, PlayerInterface,
+struct ImprovementObject final : ModifierObject, ImprovementInterface, GameInterface, TeamInterface, PlayerInterface,
         PlotInterface, CityInterface {
+    ObjectInterface* QueryInterface(const ObjectTypeId& type, bool report);
+    bool IsTemporary() const;
+    Id GetImprovement() const override;
+    bool IsFixedLocation() const;
     ImprovementObject(Objects& objects, const ImprovementReference& reference);
     ObjectTypeId GetTypeId() const override;
     bool Equal(const ModifierObject&) const override;
@@ -343,26 +345,19 @@ struct ImprovementObject final : ModifierObject, GameInterface, TeamInterface, P
 public:
     // XP2 declaration 0x23ec980
     virtual ~ImprovementObject();  // virtual slot 0
-    // XP2 declaration 0x23eca80
-    virtual GameEffects::IModifierObjectInterface * QueryInterface(const GameEffects::ModifierObjectTypeId & type, bool bAssert);  // virtual slot 3
     // XP2 declaration 0x23ecc60
     virtual std::__1::string ToString() const;  // virtual slot 9
-    // XP2 declaration 0x23ecdf0
-    virtual bool IsTemporary() const;  // virtual slot 10
     // XP2 declaration 0x23ec9c0
     virtual std::__1::string GetTypeName() const;  // virtual slot 8
     // XP2 declaration 0x23eca00
     virtual std::__1::string GetName() const;  // virtual slot 7
     // XP2 declaration 0x23ece00
     virtual bool operator<(const GameEffects::IModifierObject & rhs) const;  // virtual slot 23
-    // XP2 declaration 0x23ecf00
-    virtual GameCore::ImprovementTypes GetImprovement() const;  // virtual slot 26
-    // XP2 declaration 0x23ed0b0
-    virtual bool IsFixedLocation() const;  // virtual slot 40
 #endif // XP2 scaffold
 };
 
 struct TeamObject final : ModifierObject, GameInterface, TeamInterface, PlayerInterface {
+    ObjectInterface* QueryInterface(const ObjectTypeId& type, bool report);
     TeamObject(Objects& objects, Id team);
     ObjectTypeId GetTypeId() const override;
     bool Equal(const ModifierObject&) const override;
@@ -383,8 +378,6 @@ struct TeamObject final : ModifierObject, GameInterface, TeamInterface, PlayerIn
 public:
     // XP2 declaration 0x23ef800
     virtual ~TeamObject();  // virtual slot 0
-    // XP2 declaration 0x23ef910
-    virtual GameEffects::IModifierObjectInterface * QueryInterface(const GameEffects::ModifierObjectTypeId & type, bool bAssert);  // virtual slot 3
     // XP2 declaration 0x23efaf0
     virtual std::__1::string ToString() const;  // virtual slot 9
     // XP2 declaration 0x23ef840

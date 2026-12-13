@@ -13,12 +13,4 @@ GameEffects::Effects::TradeRouteEffect::~TradeRouteEffect() {
 bool GameEffects::Effects::TradeRouteEffect::Initialize(const GameEffects::EffectParameters & parameters) {
     throw "TODO: reconstruct 0x23af6b0";
 }
-// XP2 pending 0x23af6c0
-bool GameEffects::Effects::TradeRouteEffect::Apply(const GameEffects::ModifierObjectReference & object, int modifierId) {
-    throw "TODO: reconstruct 0x23af6c0";
-}
-// XP2 pending 0x23af700
-bool GameEffects::Effects::TradeRouteEffect::Remove(const GameEffects::ModifierObjectReference & object, int modifierId) {
-    throw "TODO: reconstruct 0x23af700";
-}
 #endif // XP2 scaffold

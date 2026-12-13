@@ -1191,17 +1191,9 @@ bool c6::culture_operations::NationalParks::RestoreVisibility() {
 c6::culture_operations::Park::~Park() {
     throw "TODO: reconstruct 0x2a091d0";
 }
-// XP2 pending 0x2a0a450
-c6::culture_operations::Park::Park(GameCore::Game::ParkData &&) {
-    throw "TODO: reconstruct 0x2a0a450";
-}
 // XP2 pending 0x2a0a5e0
 GameCore::Game::ParkData & c6::culture_operations::Park::operator=(GameCore::Game::ParkData &&) {
     throw "TODO: reconstruct 0x2a0a5e0";
-}
-// XP2 pending 0x2a0aac0
-c6::culture_operations::Park::Park(const GameCore::Game::ParkData &) {
-    throw "TODO: reconstruct 0x2a0aac0";
 }
 // XP2 pending 0x2a0ac30
 GameCore::Game::ParkData & c6::culture_operations::Park::operator=(const GameCore::Game::ParkData &) {

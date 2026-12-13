@@ -1,6 +1,9 @@
 #include "c6/attachment_effects.hpp"
 
 #include "c6/effect_owners.hpp"
+#include "c6/game_effects_objects_alliance.hpp"
+#include "c6/game_effects_objects_trade_route.hpp"
+#include "c6/governor_effects.hpp"
 #include "c6/starting_grants.hpp"
 
 namespace c6::modifiers {
@@ -120,6 +123,86 @@ bool CityEffect::Apply(const Object& object) {
     const auto* subject = dynamic_cast<const events::CityInterface*>(object.get());
     auto* city = subject ? subject->GetCity() : nullptr;
     return city && Apply(*city);
+}
+
+// Linux XP2 RVA 0x235e8b0
+bool BeliefEffect::Apply(const Object& object) {
+    auto* owner = dynamic_cast<events::BeliefInterface*>(object.get());
+    return owner && Apply(owner->GetBelief());
+}
+
+// Linux XP2 RVA 0x235e8f0
+bool BeliefEffect::Remove(const Object& object) {
+    auto* owner = dynamic_cast<events::BeliefInterface*>(object.get());
+    return owner && Remove(owner->GetBelief());
+}
+
+// Linux XP2 RVA 0x235e930
+bool BeliefEffect::Remove(Reference) { return false; }
+
+// Linux XP2 RVA 0x2369460
+bool DistrictEffect::Apply(const Object& object) {
+    auto* owner = dynamic_cast<events::DistrictInterface*>(object.get());
+    auto* target = owner ? owner->EditDistrict() : nullptr;
+    return target && Apply(*target);
+}
+
+// Linux XP2 RVA 0x23694a0
+bool DistrictEffect::Remove(const Object& object) {
+    auto* owner = dynamic_cast<events::DistrictInterface*>(object.get());
+    auto* target = owner ? owner->EditDistrict() : nullptr;
+    return target && Remove(*target);
+}
+
+// Linux XP2 RVA 0x23694e0
+bool DistrictEffect::Remove(DistrictWork&) { return false; }
+
+// Linux XP2 RVA 0x23adf10
+bool GovernorEffect::Apply(const Object& object) {
+    auto* owner = dynamic_cast<governors::GovernorObject*>(object.get());
+    auto* target = owner ? owner->EditGovernor() : nullptr;
+    return target && Apply(*target);
+}
+
+// Linux XP2 RVA 0x23adf50
+bool GovernorEffect::Remove(const Object& object) {
+    auto* owner = dynamic_cast<governors::GovernorObject*>(object.get());
+    auto* target = owner ? owner->EditGovernor() : nullptr;
+    return target && Remove(*target);
+}
+
+// Linux XP2 RVA 0x23af6c0
+bool TradeRouteEffect::Apply(const Object& object) {
+    auto* owner = dynamic_cast<events::TradeRouteInterface*>(object.get());
+    auto* target = owner ? owner->EditRoute() : nullptr;
+    return target && Apply(*target);
+}
+
+// Linux XP2 RVA 0x23af700
+bool TradeRouteEffect::Remove(const Object& object) {
+    auto* owner = dynamic_cast<events::TradeRouteInterface*>(object.get());
+    auto* target = owner ? owner->EditRoute() : nullptr;
+    return target && Remove(*target);
+}
+
+// Linux XP2 RVA 0x23a9f50
+bool AllianceEffect::Apply(const Object& object) {
+    auto* owner = dynamic_cast<events::AllianceInterface*>(object.get());
+    if (!owner) return false;
+    const auto pair = owner->GetAlliance();
+    auto* first = game.EditValidPlayer(pair.first);
+    auto* second = game.EditValidPlayer(pair.second);
+    return first && second && Apply(*first, *second);
+}
+
+// Linux XP2 RVA 0x23a9fd0
+bool AllianceEffect::Remove(const Object& object) {
+    auto* owner = dynamic_cast<events::AllianceInterface*>(object.get());
+    if (!owner) return false;
+    const auto pair = owner->GetAlliance();
+    auto* first = game.EditValidPlayer(pair.first);
+    auto* second = game.EditValidPlayer(pair.second);
+    return first && second && Remove(*first, *second);
 }
 
 // Linux XP2 RVA 0x235eb80

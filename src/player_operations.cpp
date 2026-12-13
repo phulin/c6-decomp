@@ -622,17 +622,9 @@ void c6::player_operations::BaseHandler::Initialize(GameCore::PlayerTypes ePlaye
 GameCore::Player::Operations::Types::TypeHash c6::player_operations::BaseHandler::GetType() const {
     throw "TODO: reconstruct 0x2b56070";
 }
-// XP2 pending 0x26a4db0
-bool c6::player_operations::BaseHandler::CanBeInterrupted() const {
-    throw "TODO: reconstruct 0x26a4db0";
-}
 // XP2 pending 0x2b56090
 void c6::player_operations::BaseHandler::Start() {
     throw "TODO: reconstruct 0x2b56090";
-}
-// XP2 pending 0x2b56010
-bool c6::player_operations::BaseHandler::Deactivate() {
-    throw "TODO: reconstruct 0x2b56010";
 }
 // XP2 pending 0x2b56040
 bool c6::player_operations::BaseHandler::Write(Serialization::OStream & saveTo) const {

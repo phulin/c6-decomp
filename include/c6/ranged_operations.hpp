@@ -29,6 +29,12 @@ using Site = movement::PlacementDistrict;
 
 // Loaded in collection order. The row's position is its collection index.
 struct PromotionClasses {
+    // Linux XP2 RVA 0x20a2f70
+    [[nodiscard]] Hash size() const { return static_cast<Hash>(hashes.size()); }
+    // Linux XP2 RVA 0x20a2f60
+    [[nodiscard]] Hash GetCount() const { return size(); }
+    // Linux XP2 RVA 0x20e9c30
+    [[nodiscard]] const Hash* At(Hash i) const { return i < size() ? &hashes[i] : nullptr; }
     std::vector<Hash> hashes{};
     [[nodiscard]] const Hash* Find(Hash index_or_hash) const;
     [[nodiscard]] Id GetTypeIndex(Hash index_or_hash) const;
@@ -67,8 +73,6 @@ public:
     c6::ranged_operations::PromotionClasses::const_iterator end() const;
     // No separate body
     c6::ranged_operations::PromotionClasses::const_iterator cend() const;
-    // XP2 declaration 0x20e9c30
-    const GameCore::Definition::UnitPromotionClass * At(uint32_t index) const;
     // XP2 declaration 0x21107d0
     const GameCore::Definition::UnitPromotionClass * AtRow(int32_t rowid) const;
     // No separate body
@@ -77,10 +81,6 @@ public:
     int32_t FindIndex(uint32_t) const;
     // No separate body
     int32_t FindIndex(const char *) const;
-    // XP2 declaration 0x20a2f70  stock catalog-lookup
-    uint32_t size() const;
-    // XP2 declaration 0x20a2f60  stock catalog-lookup
-    uint32_t GetCount() const;
 #endif // XP2 scaffold
 };
 

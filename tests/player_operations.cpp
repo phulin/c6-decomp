@@ -73,6 +73,7 @@ void handler_creation() {
     Request q;
     check(Hash(q.type) == 0xffffffff && q.mode == 2 && q.parameters.empty(), "request defaults");
     TestHandler handler(incite_clan);
+    check(!handler.CanBeInterrupted() && handler.Deactivate(), "default lifecycle");
     q.parameters[1] = 2u;
     check(!handler.MakeRequest(1, {}, nullptr) && handler.MakeRequest(2, {}, &q) &&
           q.type == incite_clan && q.parameters.size() == 1, "base request only sets type");
@@ -653,20 +654,10 @@ void test_0x2b56070() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2b56070";
 }
-// XP2 test 0x26a4db0
-void test_0x26a4db0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x26a4db0";
-}
 // XP2 test 0x2b56090
 void test_0x2b56090() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2b56090";
-}
-// XP2 test 0x2b56010
-void test_0x2b56010() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2b56010";
 }
 // XP2 test 0x2b56040
 void test_0x2b56040() {

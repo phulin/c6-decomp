@@ -118,6 +118,10 @@ public:
 };
 
 struct BaseHandler {
+    // Linux XP2 RVA 0x26a4db0
+    [[nodiscard]] virtual bool CanBeInterrupted() const { return false; }
+    // Linux XP2 RVA 0x2b56010
+    virtual bool Deactivate() { return true; }
     Operation type;
     Id player = -1;
     Parameters parameters{};
@@ -143,12 +147,8 @@ public:
     GameCore::Player::Operations::Types::TypeHash GetType() const;
     // No separate body
     virtual bool CanStart(bool, GameCore::Player::Operations::ResultsType *) const = 0;  // virtual slot 2
-    // XP2 declaration 0x26a4db0
-    virtual bool CanBeInterrupted() const;  // virtual slot 3
     // XP2 declaration 0x2b56090
     virtual void Start();  // virtual slot 4
-    // XP2 declaration 0x2b56010
-    virtual bool Deactivate();  // virtual slot 5
     // XP2 declaration 0x2b56040
     virtual bool Write(Serialization::OStream & saveTo) const;  // virtual slot 7
     // XP2 declaration 0x2b56050

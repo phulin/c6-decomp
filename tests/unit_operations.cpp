@@ -1,4 +1,5 @@
 #include "c6/messages.hpp"
+#include "c6/definition/definition_district.hpp"
 #include "c6/unit_operations.hpp"
 #include "c6/rest_repair.hpp"
 #include "c6/message_stream.hpp"
@@ -22,6 +23,19 @@ void check(bool condition, const char* what) {
 }
 
 void definitions() {
+    GameCore::Definition::District district;
+    Definition item{0xa5500042};
+    item.operation_type = "UNITOPERATION_SPY";
+    item.target_district = &district;
+    item.base_probability = 81;
+    item.level_change = 19;
+    item.enemy_change = -17;
+    item.enemy_level_change = -3;
+    check(item.GetTypeName() == item.operation_type.c_str() && item.GetOperationType() == item.GetTypeName() &&
+          item.GetTargetDistrictReference() == &district && item.GetOperationTypeHash() == item.hash &&
+          item.GetBaseProbability() == 81 && item.GetLevelProbChange() == 19 &&
+          item.GetEnemyProbChange() == -17 && item.GetEnemyLevelProbChange() == -3 &&
+          Definitions({item}).GetCount() == 1 && !Definitions({}).GetCount(), "operation fields");
     check(IsIndex(0) && IsIndex(0x7ff) && !IsIndex(0x800) && !IsIndex(UINT32_MAX),
           "unsigned index threshold");
     const Definitions rows({{sleep_hash}, {skip_hash, true}, {move_to_hash}, {6}});
@@ -642,11 +656,6 @@ void test_0x20e3650() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x20e3650";
 }
-// XP2 test 0x20e9bc0
-void test_0x20e9bc0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x20e9bc0";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -681,16 +690,6 @@ void test_0x2313ed0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2313ed0";
 }
-// XP2 test 0x20b4050
-void test_0x20b4050() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x20b4050";
-}
-// XP2 test 0x2bea350
-void test_0x2bea350() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bea350";
-}
 // XP2 test 0x2275da0
 void test_0x2275da0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -716,20 +715,10 @@ void test_0x221d060() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x221d060";
 }
-// XP2 test 0x2bea3b0
-void test_0x2bea3b0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bea3b0";
-}
 // XP2 test 0x2275db0
 void test_0x2275db0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2275db0";
-}
-// XP2 test 0x2bea3a0
-void test_0x2bea3a0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bea3a0";
 }
 // XP2 test 0x2275dc0
 void test_0x2275dc0() {
@@ -761,11 +750,6 @@ void test_0x221d1a0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x221d1a0";
 }
-// XP2 test 0x2bea360
-void test_0x2bea360() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bea360";
-}
 // XP2 test 0x2275df0
 void test_0x2275df0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -775,16 +759,6 @@ void test_0x2275df0() {
 void test_0x2275e00() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2275e00";
-}
-// XP2 test 0x2704a30
-void test_0x2704a30() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2704a30";
-}
-// XP2 test 0x2c60f70
-void test_0x2c60f70() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2c60f70";
 }
 // XP2 test 0x221d210
 void test_0x221d210() {
@@ -830,11 +804,6 @@ void test_0x2324e70() {
 void test_0x2324ea0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2324ea0";
-}
-// XP2 test 0x20b3dd0
-void test_0x20b3dd0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x20b3dd0";
 }
 // XP2 test 0x2324ed0
 void test_0x2324ed0() {
