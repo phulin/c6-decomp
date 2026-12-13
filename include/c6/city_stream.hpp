@@ -16,7 +16,7 @@ struct CityStream {
         city_transfer::State& transfer;
         relics::Buildings& works;
         tourism::City* tourism = nullptr;
-        Id expended_person_tiles = 0, plots_from_culture = 0;
+        Id plots_from_culture = 0;
         bool universal_fresh_water = false; // Separate from the player housing query.
     };
 

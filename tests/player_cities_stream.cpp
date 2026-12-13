@@ -2,6 +2,7 @@
 #include "c6/roster_lifetime.hpp"
 #include "c6/modifiers.hpp"
 #include "c6/player_stream.hpp"
+#include "c6/player_events.hpp"
 #include "c6/player_bonuses.hpp"
 #include "c6/message_stream.hpp"
 
@@ -216,7 +217,7 @@ void container() {
     low.name = "West";
     low.identity.capital = true;
     low.loaded = std::make_shared<found_city::LoadedCity>();
-    low.loaded->expended_person_tiles = 4;
+    low.expended_person_tiles = 4;
     low.loaded->plots_from_culture = 7;
     low.loaded->universal_fresh_water = true;
     auto& tourism = low.loaded->tourism.emplace(c6::tourism::City{low, a.tourism});
@@ -237,7 +238,7 @@ void container() {
           b.player.capital == r.GetLocation() && b.roster.Capacity() == 8 &&
           b.transfer.state(r).activation.just_rebelled_from == 7 && b.transfer.GreatWorks(r).works.size() == 1 &&
           r.loaded->tourism->per_feature == 17 && r.loaded->plots_from_culture == 7 &&
-          r.loaded->expended_person_tiles == 4 && r.loaded->universal_fresh_water, "city and transfer maps");
+          r.expended_person_tiles == 4 && r.loaded->universal_fresh_water, "city and transfer maps");
     check(r.queue.parent == &r && r.yields->gold == &r.gold && r.yields->religion == &r.faith &&
           &r.view.owner == &b.grants.State(0).religion && r.queue.effects.buildings->player == &b.production &&
           &r.queue.effects.districts->player == &b.zoning && b.production.cities[0] == &r.queue &&
@@ -271,20 +272,93 @@ void container() {
 
 void release_city() {
     Fixture f;
-    auto& city = f.add(0x40001);
+    auto& signals = f.game.GetSignals();
+    auto& city = *f.roster.CreateAt(0x40001, f.grants.State(0).religion,
+                                   {.world = &f.cities, .production = {3, 1, 2, 1, 1}});
     city.resources.harvest_bonus = 15;
     found_city::UninitializeResources(city.resources);
     check(city.resources.harvest_bonus == 15, "resource teardown retains the component state");
     city.SetModifierObject(std::make_shared<modifiers::ModifierObject>(4));
-    city.queue.entries.push_back({{ProductionKind::building, 1}});
-    int calls = 0;
-    city.subscriptions[1] = [&] {
-        check(city.GetModifierObject() && !city.queue.IsEmpty(), "signal release precedes member teardown");
-        ++calls;
+    city.queue.entries.push_back({{ProductionKind::project, 0}});
+    city.has_city_build_ai = true;
+    city.city_build_ai_id = 53;
+    std::string trace;
+    city.subscriptions[2] = [&] {
+        check(city.GetModifierObject() && !city.queue.IsEmpty() && signals.gave_influence_token.Empty() &&
+              signals.great_person_activated.Empty() && !signals.resource_traded.Empty(),
+              "instance signals disconnect before resource events and modifiers");
+        trace += 's';
+    };
+    f.cities.check_no_city_references = [&](const auto& subject) {
+        check(&subject == &city && !city.GetModifierObject() && signals.resource_traded.Empty() &&
+              city.has_city_build_ai && !city.queue.IsEmpty(), "validation sees a detached modifier");
+        trace += 'v';
+    };
+    f.cities.destroy_city_build_ai = [&](Id owner, std::optional<Hash> id) {
+        check(owner == 0 && id == 53 && !city.queue.IsEmpty(), "release component before queue");
+        trace += 'd';
+    };
+    city.queue.effects.report = [&](QueueChange change) {
+        if (change == QueueChange::cleared) trace += 'q';
     };
     found_city::ReleaseCity(city);
-    check(calls == 1 && !city.GetModifierObject() && city.queue.IsEmpty(), "city destructor releases queue");
+    check(trace == "svdq" && !city.GetModifierObject() && !city.has_city_build_ai && city.queue.IsEmpty(),
+          "city destructor call order");
     f.no_draws();
+
+    Fixture absent;
+    auto& c = *absent.roster.Add(0, absent.grants.State(0).religion, {.world = &absent.cities});
+    auto key = c.GetID();
+    int calls = 0;
+    absent.cities.destroy_city_build_ai = [&](Id owner, std::optional<Hash> id) {
+        check(owner == 0 && !id && absent.roster.GetAtIndex(0) == &c,
+              "owner manager receives a null component while the slot is live");
+        ++calls;
+    };
+    absent.roster.Remove(key);
+    absent.roster.Remove(key);
+    check(calls == 1 && absent.roster.BeginFreeEntryIndex() == 0, "missing city has no teardown");
+    absent.no_draws();
+}
+
+void loaded_subscriptions() {
+    Fixture source, target;
+    auto& saved = source.add(0x50003);
+    saved.expended_person_tiles = 2;
+    saved.city_build_ai_id = 31;
+    const auto bytes = source.save(true);
+    auto& signals = target.game.GetSignals();
+    target.load(bytes, true);
+    auto& city = target.roster.cities.at(saved.GetID());
+    check(!signals.resource_traded.Empty() && !signals.gave_influence_token.Empty() &&
+          !signals.great_person_activated.Empty() && city.events.parent == &city &&
+          city.has_city_build_ai && city.city_build_ai_id == 31, "restoration constructs live city listeners");
+    auto& unit = target.grants.State(0).units.try_emplace(11, 0, 0, 11u).first->second;
+    unit.operations.location = city.GetLocation();
+    const auto index = target.map.GetPlotIndex(unit.operations.location);
+    target.cities.plots.at(index).purchased = city.key;
+    int queries = 0;
+    target.cities.buyable = [&](const auto& current) {
+        check(&current == &city, "subscription follows the surviving map node");
+        ++queries;
+        return Ids{};
+    };
+    signals.great_person_activated.Emit(&unit, 0);
+    check(queries == 2, "the saved tile modifier is live on load");
+    saved.expended_person_tiles = 1;
+    target.load(source.save(true), true);
+    signals.great_person_activated.Emit(&unit, 0);
+    check(queries == 3, "reused city reads the new bonus exactly once");
+    std::vector<Hash> released;
+    target.cities.destroy_city_build_ai = [&](Id, std::optional<Hash> id) { released.push_back(id.value()); };
+    Fixture empty;
+    target.load(empty.save(true), true);
+    signals.great_person_activated.Emit(&unit, 0);
+    check(released == std::vector<Hash>{31} && signals.gave_influence_token.Empty() &&
+          signals.great_person_activated.Empty() && signals.resource_traded.Empty() && queries == 3,
+          "capacity replacement releases restored component and listeners");
+    target.no_draws();
+    source.no_draws();
 }
 
 void reload_cities() {
@@ -307,7 +381,8 @@ void reload_cities() {
           target.roster.peak_slot == 6 && target.player.city_order == Ids{0x60001, 0x30003} &&
           target.production.cities[0] == &original.queue && target.player.capital == original.GetLocation() &&
           target.plots.cities[0].key == original.key && target.transfer.identities[0] == &original.identity &&
-          target.religions.alive_cities[0] == &original.faith, "rekey live city and transfer, fill another slot");
+          target.religions.alive_cities[0] == &original.faith && original.events.parent == &original &&
+          original.subscriptions[0] && original.subscriptions[1], "rekey and bind a live city, fill another slot");
 
     target.load(words({0}), true);
     check(target.roster.serial == 6 && target.roster.Size() == 2 && target.roster.peak_slot == 6,
@@ -319,7 +394,7 @@ void reload_cities() {
           "unsafe free chain cannot release live cities");
 
     bool disconnected = false;
-    original.subscriptions[0] = [&] { disconnected = true; };
+    original.subscriptions[2] = [&] { disconnected = true; };
     Fixture larger;
     larger.add(0x5000b).name = "New";
     target.load(larger.save(true), true);
@@ -335,7 +410,9 @@ void reload_cities() {
     target.load(empty.save());
     check(!target.roster.Capacity() && target.roster.cities.empty() && target.transfer.states[0].empty() &&
           target.production.cities.empty() && target.player.city_order.empty() && target.transfer.identities.empty() &&
-          target.religions.alive_cities.empty() && target.plots.cities.empty(), "zero capacity detaches old views");
+          target.religions.alive_cities.empty() && target.plots.cities.empty() &&
+          target.game.GetSignals().resource_traded.Empty() && target.game.GetSignals().gave_influence_token.Empty() &&
+          target.game.GetSignals().great_person_activated.Empty(), "zero capacity detaches old views and listeners");
     source.no_draws();
     target.no_draws();
     larger.no_draws();
@@ -409,8 +486,10 @@ void malformed() {
         auto bad = wire;
         bad.replace(pos, 4, words({value}));
         rejects([&] { b.load(bad, true); });
-        check(!b.roster.Size() && b.player.city_order.empty() && b.transfer.states[0].empty(),
-              "invalid container did not publish new cities");
+        const auto& signals = b.game.GetSignals();
+        check(!b.roster.Size() && b.player.city_order.empty() && b.transfer.states[0].empty() &&
+              signals.resource_traded.Empty() && signals.gave_influence_token.Empty() &&
+              signals.great_person_activated.Empty(), "invalid container released staged listeners");
     }
     rejects<std::runtime_error>([&] { b.load(wire.substr(0, wire.size() - 2), true); });
     a.roster.free_slots[0] = 1;
@@ -586,6 +665,7 @@ int main(int argc, char** argv) {
     pairs();
     container();
     release_city();
+    loaded_subscriptions();
     reload_cities();
     versions();
     malformed();

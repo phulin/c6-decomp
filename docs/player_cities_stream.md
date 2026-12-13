@@ -40,12 +40,20 @@ owned production bindings and transfer nodes through generation changes.
 The loader rejects an externally bound production view that it would
 otherwise replace. Errors during reuse can leave earlier changes visible.
 
-On a capacity change the old city destructor at `0x2893ac0` disconnects
-subscriptions, releases the modifier and tears down the build queue.
-The simulator models these calls explicitly at roster clear. Native
-archive wrappers, reference validation and external controller cleanup
-remain outside the model. Synthetic reload tests check queue, identity,
-transfer and religion views across capacity changes and legacy retention.
+New nodes use the [city constructor](city_state.md#startup-callbacks-and-removal)
+before reading the body. Restoring an occupied slot keeps its subscriptions
+and changes the Great Person tile bonus in place. Discarded staged nodes
+disconnect their signal handles even on a malformed free list.
+
+A capacity change, roster clear or single slot removal runs `ReleaseCity`
+at `0x2893ac0` while the city and owner services are still live. The city
+disconnects instance signals, uninitializes resources, events and religion,
+and drops its modifier. Bind `check_no_city_references` for the optional
+effects validation and `destroy_city_build_ai` for the owner's component
+release, including a null component. The build queue is released next.
+Ordinary C++ destruction frees the record's storage. Native archive
+wrappers and the internals of the two host callbacks remain external.
+Synthetic tests check the call order and unchanged gameplay and map RNG.
 
 ## Evidence
 

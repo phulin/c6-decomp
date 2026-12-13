@@ -25,11 +25,14 @@ rva	implementation	test	status	limits
 0x286e740	c6::found_city::World::GetLocation(const DistrictWork*, const Map&)	tests/city_state.cpp identifiers	implemented	-
 0x286e770	c6::found_city::World::GetComponentID(const Record*)	tests/city_state.cpp identifiers	implemented	-
 0x286e790	c6::found_city::World::GetComponentID(const DistrictWork*, const plot_yield::Rules&)	tests/city_state.cpp identifiers	implemented	Plot owner determines the district owner.
+0x28870b0	c6::found_city::EventManager::~EventManager	tests/found_city.cpp test_city_events	implemented	Destruction releases the resource-trade handle.
 0x28870c0	c6::found_city::EventManager::Initialize	tests/found_city.cpp test_city_events	implemented	Shared resource trade signal.
 0x2887170	c6::found_city::EventManager::Uninitialize	tests/found_city.cpp test_city_events	implemented	-
 0x2887180	c6::found_city::EventManager::OnResourceTraded	tests/found_city.cpp test_city_events	implemented	Empty return.
 0x288a270	c6::CityGrowth::Initialize	tests/city_state.cpp startup	implemented	-
 0x288a2a0	c6::CityGrowth::DoFoundCity	tests/city_state.cpp startup	implemented	Empty return.
+0x2892010	c6::found_city::Record::Record(WorkerCityID, PlayerReligion, CityConstruction)	tests/found_city.cpp test_city_construction, tests/player_cities_stream.cpp loaded_subscriptions	partial	Live component setup and subscriptions. Local slot key and borrowed world definitions. Native archive registration, priority and debug delta settings omitted.
+0x28939b0	c6::found_city::Record::SubscribeToSignals	tests/found_city.cpp test_city_subscriptions, tests/envoy_orders.cpp city_effects, tests/great_activation.cpp tiles	implemented	Two game signals. Requires a bound city world and an envoy manager for token processing. Explicit rebind disconnects previous handles locally.
 0x28bdee0	c6::found_city::Record::EditTurnManager	tests/city_state.cpp startup	implemented	-
 0x28be6a0	c6::CityPower::Initialize	tests/city_state.cpp startup	implemented	-
 0x28c0130	c6::CityPower::GetCity	tests/city_state.cpp startup	implemented	Requires bound parent.

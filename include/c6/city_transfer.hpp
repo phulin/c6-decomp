@@ -229,6 +229,7 @@ void SetOwnerBeforeOccupation(Record&, Int);
 [[nodiscard]] Hash GetLastTransferType(const Record&);
 void SetLastTransferType(Record&, Hash);
 [[nodiscard]] Int GetTurnCityFounded(const Record&);
+void SetTurnCityFounded(Record&, Int turn);
 
 // The registered XP1 Destroy handler supplies all five decisions in XP2.
 struct Destroy {

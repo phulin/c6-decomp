@@ -48,7 +48,6 @@ struct ActivationResults {
 
 struct ActivationCity {
     found_city::Record& city;
-    Int tiles = 0;
     [[nodiscard]] Int GetExpendedGreatPersonTiles() const;
     void ChangeExpendedGreatPersonTiles(Int delta);
     void OnGreatPersonExpended(found_city::World&, const Unit&, Int person);
@@ -73,8 +72,8 @@ struct ActivationUnitType {
     std::set<Hash> tags{};
 };
 
-// Bind live managers, the same roster as people.grants and city listeners in
-// subscription order. Supply the extra definition columns before dispatch.
+// Bind live managers and the same roster as people.grants. Supply the extra
+// definition columns before dispatch. Cities listen through the game signals.
 struct GreatActivation {
     GreatPeople& people;
     found_city::World& world;
@@ -84,7 +83,6 @@ struct GreatActivation {
     std::map<Int, ActivationSite> sites{}; // Plot index
     std::map<Int, const PlayerDistrictProduction*> districts{};
     std::map<Int, const relics::Player*> relic_players{};
-    std::vector<ActivationCity> listeners{};
     Int wonder_district = none, holy_site = none;
     const religious_units::FoundReligion* founding = nullptr;
     std::set<Int> space_projects{};

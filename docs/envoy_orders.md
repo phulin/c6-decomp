@@ -30,7 +30,7 @@ War and peace execution use synchronous hooks. Bind the visibility manager or a 
 
 ### Game listeners
 
-Use `signals.game` to invoke subscribers in the game's registration order. The city listener at `0x28996a0` checks recipient ownership and runs culture before religion. It refreshes the [city world's](found_city.md) token views for annexation and reads the current suzerain for religious adoption. Supply initialized city religion and the same owner faith record. The history listener at `0x29e24a0` requests moments for the first suzerain, breaking a rival's levy and displacing a wartime opponent. The latter two can occur on a tie. The caller handles moment storage and scoring.
+Use `BindGame` to deliver changes to live city listeners in subscription order. The separate `signals.game` callback remains available for external subscribers. The city listener at `0x28996a0` checks recipient ownership and runs culture before religion. It refreshes the [city world's](found_city.md) token views for annexation and reads the current suzerain for religious adoption. Supply initialized city religion and the same owner faith record. The history listener at `0x29e24a0` requests moments for the first suzerain, breaking a rival's levy and displacing a wartime opponent. The latter two can occur on a tie. The caller handles moment storage and scoring.
 
 ## Contact, trade and control events
 

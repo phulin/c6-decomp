@@ -1,6 +1,9 @@
 #include "c6/heroes.hpp"
 #include "c6/improvement_entry.hpp"
 #include "c6/player_events.hpp"
+#include "c6/envoy_orders.hpp"
+#include "c6/great_activation.hpp"
+#include "c6/roster_lifetime.hpp"
 #include "c6/appeal.hpp"
 #include "c6/harvest.hpp"
 #include "c6/city_transfer.hpp"
@@ -27,6 +30,8 @@ Id add(Id a, Id b) {
 
 } // namespace
 
+// The single message handle unsubscribes on destruction.
+// Linux XP2 RVA 0x28870b0
 EventManager::~EventManager() { Uninitialize(); }
 
 // Linux XP2 RVA 0x28870c0
@@ -48,21 +53,78 @@ void EventManager::Uninitialize() {
 // Linux XP2 RVA 0x2887180
 void EventManager::OnResourceTraded(Id, const WorkerCityID&, const WorkerCityID&) {}
 
+// Local convenience for standalone callers that supply a pre-initialized city.
 Record::Record(WorkerCityID key, const religion::PlayerReligion& player, initialization::GameSignals* signals)
-    : key(key), identity{city, key.owner, initialization::invalid},
-      view{city, player, initialization::invalid} {
-    queue.parent = this;
-    buildings.parent = this;
-    citizens.parent = this;
-    gold.record = this;
+    : Record(key, player, CityConstruction{}) {
+    identity.original_owner = identity.owner_before_occupation = identity.liberator = -1;
+    transfer = initialization::none;
+    founded = -1;
+    max_unit_level = 2;
+    turn.combat.attacks_per_turn = 1;
+    settler_consume_pop = has_city_build_ai = true;
+    citizens.focus.clear();
+    citizens.plots.clear();
+    if (signals) events.Initialize(*this, *signals);
+}
+
+// Partial. Borrow the slot key for local child views. SetComponentID publishes
+// the archive ID separately. Native archive registration and debug flags omitted.
+// Linux XP2 RVA 0x2892010
+Record::Record(WorkerCityID key, const religion::PlayerReligion& player, const CityConstruction& context)
+    : key(key), identity{city, key.owner, initialization::invalid, 0, 0, 0},
+      view{city, player, initialization::invalid}, has_city_build_ai(false),
+      founded(0), transfer(0), max_unit_level(0), settler_consume_pop(false) {
+    turn.combat.attacks_per_turn = 0;
+    auto* world = context.world;
+    auto* rules = context.rules;
+    auto* signals = world ? &world->grants.game.GetSignals() : nullptr;
+    const auto sizes = context.production;
+    if (rules) {
+        yields.emplace(CityYields{city, citizens, queue, *rules, plot_state});
+        yields->religion = &faith;
+    }
+    if (world) districts.Initialize(*this, *world);
+    gold.Initialize(*this, {sizes.units, sizes.buildings, rules ? rules->defs.districts.size() : sizes.districts,
+                           rules ? rules->defs.terrains.size() : 0});
     city.growth.Initialize(*this);
     turn_manager.Initialize(*this);
     if (signals) events.Initialize(*this, *signals);
     turn.combat.Initialize(*this);
+    trade.Initialize(key, Id(context.yield_count));
+    citizens.Initialize(*this, context.yield_count);
     turn.culture.Initialize(*this);
-    resources.Initialize(*this, {});
+    resources.Initialize(*this, world ? std::span<const Plot>(world->plots) : std::span<const Plot>{});
+    queue.Initialize(*this, rules ? static_cast<PurchaseYield>(rules->defs.types.production)
+                                  : PurchaseYield::production, sizes);
+    buildings.Initialize(*this, sizes.buildings, context.prerequisites);
     faith.Initialize(view);
+    identity.Initialize(context.loyalty);
     turn.power.Initialize(*this);
+    SubscribeToSignals(signals);
+}
+
+// Unpublished load nodes and standalone records can also leave scope. Only
+// disconnect weak signal handles here. ReleaseCity runs live game callbacks.
+Record::~Record() { UnsubscribeFromSignals(true); }
+
+// Linux XP2 RVA 0x28939b0
+void Record::SubscribeToSignals(initialization::GameSignals* signals) {
+    if (!signals) return;
+    auto* world = districts.world;
+    if (!world) throw std::logic_error("city signals require a city world");
+    // A local rebind retires the previous weak handles. XP2 normally
+    // subscribes once at construction, with both handles empty.
+    auto token = signals->gave_influence_token.Subscribe(
+        [this, world, signals](Id sender, Id recipient, Id delta, Id, bool) {
+            if (signals->envoys) signals->envoys->OnCityToken(*world, *this, sender, recipient, delta);
+        });
+    if (subscriptions[0]) subscriptions[0]();
+    subscriptions[0] = std::move(token);
+    auto activated = signals->great_person_activated.Subscribe([this, world](const StartingUnit* unit, Id person) {
+        great_people::ActivationCity{*this}.OnActivation(*world, unit, person);
+    });
+    if (subscriptions[1]) subscriptions[1]();
+    subscriptions[1] = std::move(activated);
 }
 
 // Linux XP2 RVA 0x241ff00
@@ -1008,7 +1070,7 @@ void World::Initialize(Record& city, const Parameters& params) {
         auto live = std::ranges::find(rules->cities, city.key, &plot_yield::CityState::key);
         if (live != rules->cities.end()) reset_plot_modifiers(*live);
     }
-    city.districts.Initialize(city, *this);
+    if (!city.districts.world) city.districts.Initialize(city, *this);
     BindResourcePlots(city, plots);
     city.growth.housing.housing_per_district = 0;
     city.max_unit_level = 2;
@@ -1036,7 +1098,7 @@ void World::Initialize(Record& city, const Parameters& params) {
         : city.has_city_build_ai ? std::optional{city.city_build_ai_id} : std::nullopt;
     city.has_city_build_ai = component.has_value();
     city.city_build_ai_id = component.value_or(initialization::none);
-    city.founded = params.founded < 0 ? grants.game.GetCurrentGameTurn() : params.founded;
+    city_transfer::SetTurnCityFounded(city, params.founded < 0 ? grants.game.GetCurrentGameTurn() : params.founded);
     city.last_warmonger_penalty.fill(0);
     Signal(Step::initialized, &city);
 }
@@ -1054,14 +1116,15 @@ void Player::AddBlock() {
 }
 
 // Linux XP2 RVA 0x2a5c640
-Record* Player::Add(Id owner, const religion::PlayerReligion& faith, initialization::GameSignals* signals) {
+Record* Player::Add(Id owner, const religion::PlayerReligion& faith, const CityConstruction& context) {
     while (free_slots.empty() && slot_capacity <= 0xffff) AddBlock();
     if (free_slots.empty()) return nullptr;
     const auto slot = free_slots.back();
+    const auto id = ((serial + 1) << 16) | slot;
+    auto& city = cities.try_emplace(id, WorkerCityID{owner, id}, faith, context).first->second;
     free_slots.pop_back();
     peak_slot = std::max(peak_slot, Hash(slot));
-    const auto id = (++serial << 16) | slot;
-    auto& city = cities.try_emplace(id, WorkerCityID{owner, id}, faith, signals).first->second;
+    ++serial;
     RefreshQueues();
     return &city;
 }
@@ -1084,8 +1147,7 @@ void Player::Remove(Hash id) {
     if (!city) return;
     while (slot >= slot_capacity) AddBlock();
     const Hash key = city->key.id;
-    ReleaseBuildQueue(cities.at(key).queue);
-    cities.at(key).identity.Uninitialize();
+    ReleaseCity(cities.at(key));
     cities.erase(key);
     free_slots.push_back(slot);
     RefreshQueues();
@@ -1095,7 +1157,16 @@ void Player::Remove(Hash id) {
 Record* World::Create(Id owner, const Parameters& params) {
     auto& player = players[owner];
     player.owner = &grants.game.players.at(owner);
-    auto* record = player.Add(owner, grants.State(owner).religion, &grants.game.GetSignals());
+    const auto* districts = player.owner->districts;
+    const auto& counts = grants.game.player_lifecycle.definitions;
+    auto* rules = YieldRules();
+    const CityConstruction context{this, rules,
+        {capital_buildings.size(), grants.types.size(),
+         districts ? districts->definitions.size() : rules ? rules->defs.districts.size() : 0,
+         counts.projects, rules ? rules->defs.features.size() : counts.features},
+        unit_building_prerequisites, rules && !rules->defs.yields.empty() ? rules->defs.yields.size() : 6,
+        transfers ? transfers->rules.start : 100};
+    auto* record = player.Add(owner, grants.State(owner).religion, context);
     if (!record) return nullptr;
     auto& city = *record;
     player.peak = std::max(player.peak, static_cast<Hash>(player.cities.size()));
@@ -1106,19 +1177,8 @@ Record* World::Create(Id owner, const Parameters& params) {
     order.insert(next, static_cast<Id>(city.key.id));
     city.identity.original_owner = params.original_owner == -1 ? owner : params.original_owner;
     city.original_capital = params.original_capital;
-    const auto* rules = YieldRules();
-    city.gold.Initialize(city, {grants.types.size(), capital_buildings.size(),
-        rules ? rules->defs.districts.size() : 0, rules ? rules->defs.terrains.size() : 0});
-    city.citizens.Initialize(city, rules && !rules->defs.yields.empty() ? rules->defs.yields.size() : 6);
-    const auto& counts = grants.game.player_lifecycle.definitions;
-    const auto* districts = player.owner->districts;
-    city.queue.Initialize(city, rules ? static_cast<PurchaseYield>(rules->defs.types.production)
-                                      : PurchaseYield::production,
-        {capital_buildings.size(), grants.types.size(),
-         districts ? districts->definitions.size() : rules ? rules->defs.districts.size() : 0,
-         counts.projects, rules ? rules->defs.features.size() : counts.features});
-    city.buildings.Initialize(city, capital_buildings.size(), unit_building_prerequisites);
-    city.identity.Initialize(transfers ? transfers->rules.start : 100);
+    // Preserve the existing unbound host convention for newly founded cities.
+    if (!create_city_build_ai) city.has_city_build_ai = true;
     Initialize(city, params);
     return &city;
 }

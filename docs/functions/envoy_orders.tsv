@@ -55,7 +55,7 @@ rva	implementation	test	status	limits
 0x2422030	c6::influence::EnvoyPlayer::ChangeYieldPerGivenToken	tests/envoy_orders.cpp:yields	implemented	-
 0x2422110	c6::influence::EnvoyPlayer::ChangeYieldModifierPerTributary	tests/envoy_orders.cpp:yields	implemented	-
 0x242c830	c6::influence::EnvoyPlayer::ChangeSendInfluenceTokenFavorByBonusType	tests/congress.cpp test_lifecycle	implemented	Valid bonus type in initialized table.
-0x28996a0	c6::influence::EnvoyOrders::OnCityToken	tests/envoy_orders.cpp:city_effects	implemented	Game subscriber order, live cities, buyable plots and workers supplied
+0x28996a0	c6::influence::EnvoyOrders::OnCityToken	tests/envoy_orders.cpp:city_effects	implemented	City subscription uses BindGame. Supply live cities, buyable plots and workers.
 0x29e24a0	c6::influence::EnvoyOrders::OnHistoryToken	tests/envoy_orders.cpp:history	implemented	Live history subscriber with BindGame. Direct tests supply moment callback.
 0x29eb580	c6::influence::EnvoyPlayer::GetSuzerainChangedCount	tests/envoy_orders.cpp:history	implemented	-
 0x2a743e0	c6::influence::EnvoyOrders::GetCurrentGovernment	tests/envoy_orders.cpp:operation	implemented	Live policies supplied

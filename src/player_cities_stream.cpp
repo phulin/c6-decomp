@@ -2,6 +2,7 @@
 
 #include "c6/eras.hpp"
 #include "c6/message_stream.hpp"
+#include "c6/resource_effects.hpp"
 #include "c6/teleport_operations.hpp"
 
 #include <algorithm>
@@ -76,23 +77,23 @@ void Player::RefreshQueues() {
 // Only the slot participates in the lookup. Unlike Add, this does not advance
 // the serial. The body reader supplies the full ID after construction.
 // Linux XP2 RVA 0x2a5c950
-Record* Player::AddAt(Hash id, const religion::PlayerReligion& faith, initialization::GameSignals* signals) {
+Record* Player::AddAt(Hash id, const religion::PlayerReligion& faith, const CityConstruction& context) {
     const Hash slot = id & 0xffff;
     Reserve(slot + 1);
     auto it = cities.lower_bound(slot);
     if (it != cities.end() && (it->first & 0xffff) == slot) return &it->second;
     auto entry = std::find(free_slots.rbegin(), free_slots.rend(), slot);
     if (entry == free_slots.rend()) throw std::invalid_argument("missing free city slot");
+    auto& city = cities.try_emplace(it, id, WorkerCityID{faith.id, id}, faith, context)->second;
     free_slots.erase(std::prev(entry.base()));
-    auto& city = cities.try_emplace(it, id, WorkerCityID{faith.id, id}, faith, signals)->second;
     peak_slot = std::max(peak_slot, slot);
     RefreshQueues();
     return &city;
 }
 
 // Linux XP2 RVA 0x2a59790
-Record* Player::CreateAt(Hash id, const religion::PlayerReligion& faith, initialization::GameSignals* signals) {
-    return AddAt(id, faith, signals);
+Record* Player::CreateAt(Hash id, const religion::PlayerReligion& faith, const CityConstruction& context) {
+    return AddAt(id, faith, context);
 }
 
 } // namespace c6::found_city
@@ -202,7 +203,6 @@ std::ostream& PlayerCitiesStream::WriteContainer(std::ostream& out) const {
                       transfer.works ? *transfer.works : local;
         CityStream::State state{r, transfer, works};
         if (const auto& saved = r.loaded) {
-            state.expended_person_tiles = saved->expended_person_tiles;
             state.plots_from_culture = saved->plots_from_culture;
             state.universal_fresh_water = saved->universal_fresh_water;
         }
@@ -244,7 +244,7 @@ void load_city(std::istream& in, const PlayerCitiesStream& stream, const Binding
     rates.gold = &record.gold;
     rates.religion = &record.faith;
     record.gold.rates = &rates;
-    record.resources.Initialize(record, b.world.plots);
+    found_city::BindResourcePlots(record, b.world.plots);
     if (!transfer.works) transfer.works.emplace(relics::Buildings{record.identity, record.buildings});
     auto& works = *transfer.works;
     auto& production = saved.production;
@@ -270,7 +270,13 @@ void load_city(std::istream& in, const PlayerCitiesStream& stream, const Binding
     if (&districts.player != b.player.districts)
         throw std::invalid_argument("city district manager differs from player");
     record.queue.effects.districts = &districts;
-    record.districts.Initialize(record, b.world);
+    // Fresh slots bound these in the constructor. A standalone slot can be
+    // adopted by a live roster during a load. Bind it once without reordering
+    // existing listeners when a matching slot is read again.
+    if (!record.districts.world) record.districts.Initialize(record, b.world);
+    auto& signals = b.world.grants.game.GetSignals();
+    if (!record.events.parent) record.events.Initialize(record, signals);
+    if (!record.subscriptions[0] && !record.subscriptions[1]) record.SubscribeToSignals(&signals);
     CityStream::State state{record, transfer, works};
     if (stream.tourism) {
         if (!saved.tourism || &saved.tourism->rules != stream.tourism)
@@ -279,7 +285,6 @@ void load_city(std::istream& in, const PlayerCitiesStream& stream, const Binding
     }
     rates.great_work_source = state.tourism;
     stream.city.Read(in, state);
-    saved.expended_person_tiles = state.expended_person_tiles;
     saved.plots_from_culture = state.plots_from_culture;
     saved.universal_fresh_water = state.universal_fresh_water;
     production.city_id = record.key.id;
@@ -355,12 +360,16 @@ std::istream& PlayerCitiesStream::ReadContainer(std::istream& in) const {
         next.peak_slot = roster.peak_slot;
         next.serial = roster.serial;
     }
+    const auto& catalog = city.production;
+    const found_city::CityConstruction context{&b.world, b.world.yield_rules,
+        {catalog.buildings.rows.size(), catalog.units.rows.size(), catalog.districts.rows.size(),
+         catalog.projects.rows.size(), catalog.features.size()},
+        city.prerequisites, city.yields.size(), world.rules.start};
     std::vector<bool> used(capacity);
     for (Hash n = 0; n < count; ++n) {
         const auto slot = take<Hash>(in);
         check_slot(used, slot);
-        auto& r = *next.AddAt(slot, b.world.grants.State(overrides.owner).religion,
-                              &b.world.grants.game.GetSignals());
+        auto& r = *next.AddAt(slot, b.world.grants.State(overrides.owner).religion, context);
         const auto previous = r.key.id;
         load_city(in, *this, b, r, states[previous]);
         if (r.key.owner != overrides.owner || (r.key.id & 0xffff) != slot)

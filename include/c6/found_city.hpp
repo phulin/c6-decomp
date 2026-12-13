@@ -183,6 +183,16 @@ struct BuildingYieldRow {
 // borrow their owning city's population and the live player's religion.
 struct LoadedCity;
 
+// Local bindings for the global services and definition tables used by XP2.
+struct CityConstruction {
+    World* world = nullptr;
+    plot_yield::Rules* rules = nullptr;
+    ProductionCatalogSizes production{};
+    std::span<const UnitBuildingPrerequisite> prerequisites{};
+    std::size_t yield_count = 6;
+    Id loyalty = 100;
+};
+
 struct Record {
     WorkerCityID key;
     City city{0, 0};
@@ -217,7 +227,8 @@ struct Record {
     CityDistricts districts{queue.effects.districts, plot_state.districts};
     CityResources resources{key, yields};
     CityGold gold{};
-    trade::CityTrade trade{key};
+    trade::CityTrade trade{};
+    Id expended_person_tiles = 0;
     plot_yield::PropertyMap properties{}, attributes{};
     std::uint64_t archive_id = 0;
     Hash controller_id = initialization::none;
@@ -228,6 +239,8 @@ struct Record {
     Id per_unit_fallback = 0, per_building_fallback = 0, per_terrain_class_fallback = 0;
 
     Record(WorkerCityID, const religion::PlayerReligion&, initialization::GameSignals* = nullptr);
+    Record(WorkerCityID, const religion::PlayerReligion&, const CityConstruction&);
+    ~Record();
     Record(const Record&) = delete;
     Record& operator=(const Record&) = delete;
     void Initialize(const Parameters&);
@@ -272,6 +285,7 @@ struct Record {
     [[nodiscard]] plot_yield::PropertyMap& EditDynamicProperties();
     [[nodiscard]] std::shared_ptr<modifiers::ModifierObject> GetModifierObject() const;
     void SetModifierObject(std::shared_ptr<modifiers::ModifierObject>) const;
+    void SubscribeToSignals(initialization::GameSignals*);
     void UnsubscribeFromSignals(bool has_game);
     void SetAiController(Hash id);
 
@@ -343,15 +357,15 @@ struct Player {
     [[nodiscard]] const Record* NextIndex(Id& cursor) const;
     void Destroy();
     void Reserve(Hash count);
-    Record* AddAt(Hash id, const religion::PlayerReligion&, initialization::GameSignals* = nullptr);
-    Record* CreateAt(Hash id, const religion::PlayerReligion&, initialization::GameSignals* = nullptr);
+    Record* AddAt(Hash id, const religion::PlayerReligion&, const CityConstruction& = {});
+    Record* CreateAt(Hash id, const religion::PlayerReligion&, const CityConstruction& = {});
 
     // Storage behind the player production manager's borrowed queue span.
     std::vector<CityBuildQueue*> queues{};
     PlayerBuildingProduction* production = nullptr;
     void RefreshQueues();
     void AddBlock();
-    Record* Add(Id owner, const religion::PlayerReligion&, initialization::GameSignals* = nullptr);
+    Record* Add(Id owner, const religion::PlayerReligion&, const CityConstruction& = {});
     void Remove(Hash id);
     Id home_continent = -1, extra_off_continent = 0, modified_tiles = 0;
     std::vector<Id> continents{};
@@ -448,6 +462,8 @@ struct World {
 
     // The host creates and initializes the owner's optional city build component.
     std::function<std::optional<Hash>(Record&, bool loading)> create_city_build_ai{};
+    std::function<void(const Record&)> check_no_city_references{};
+    std::function<void(Id, std::optional<Hash>)> destroy_city_build_ai{};
 
     [[nodiscard]] Id GetStartingCapitalPopulation() const;
     [[nodiscard]] Id GetStartingOtherPopulation() const;

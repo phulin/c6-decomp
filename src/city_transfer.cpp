@@ -25,8 +25,9 @@ namespace c6::found_city {
 // Linux XP2 RVA 0x28c65c0
 void UninitializeResources(CityResources&) {}
 
-// Partial. Effect reference validation and the external city controller are
-// outside this teardown. The build queue runs its existing release path.
+// Partial. Run gameplay teardown while owner services are live. The host
+// handles validation and optional component disposal. Native archive wrappers
+// are omitted.
 // Linux XP2 RVA 0x2893ac0
 void ReleaseCity(Record& city) {
     city.UnsubscribeFromSignals(true);
@@ -34,6 +35,14 @@ void ReleaseCity(Record& city) {
     city.events.Uninitialize();
     city.faith.Uninitialize();
     city.SetModifierObject({});
+    if (auto* world = city.districts.world) {
+        if (world->check_no_city_references) world->check_no_city_references(city);
+        if (world->destroy_city_build_ai) {
+            const auto component = city.has_city_build_ai ? std::optional{city.city_build_ai_id} : std::nullopt;
+            world->destroy_city_build_ai(city.GetOwner(), component);
+        }
+    }
+    city.has_city_build_ai = false;
     ReleaseBuildQueue(city.queue);
 }
 
@@ -190,6 +199,11 @@ bool State::IsTransferring() const {
 // Linux XP2 RVA 0x1fe5950
 Int GetTurnCityFounded(const Record& city) {
     return city.founded;
+}
+
+// Linux XP2 RVA 0x289bd90
+void SetTurnCityFounded(Record& city, Int turn) {
+    city.founded = turn;
 }
 
 // Linux XP2 RVA 0x206e2c0

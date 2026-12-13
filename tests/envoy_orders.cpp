@@ -923,7 +923,7 @@ void city_effects() {
     o.players.at(city).faith = &faith;
     f.religions.religions.Edit().push_back({1, sender, {3, 3}});
     auto& target = f.cities.players[city];
-    auto& record = target.cities.try_emplace(77, c6::WorkerCityID{city, 77}, faith).first->second;
+    auto& record = *target.CreateAt(77, faith, {.world = &f.cities});
     record.identity.location = record.view.location = {6, 6};
     record.city.population = 1;
     record.faith.Initialize(record.view);
@@ -941,9 +941,7 @@ void city_effects() {
     o.OnCityToken(f.cities, record, none, city, 2);
     o.OnCityToken(f.cities, record, sender, rival, 2);
     check(!f.gameplay.calls && target.tokens.empty(), "ignore null sender and foreign recipients");
-    o.signals.game = [&](Id a, Id b, Id delta, Id, bool) {
-        o.OnCityToken(f.cities, record, a, b, delta);
-    };
+    o.BindGame(f.game);
     o.SetTokensReceived(city, sender, 3);
     check(sight.GetVisibility(sender).GetVisibilityCount(4) == 2 &&
           sight.GetVisibility(city).HasOutgoingVisibilityTo(sender) &&

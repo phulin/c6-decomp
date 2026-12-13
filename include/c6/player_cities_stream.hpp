@@ -14,7 +14,7 @@ struct LoadedCity {
     BuildingProduction production{};
     std::optional<DistrictProduction> districts{};
     std::optional<tourism::City> tourism{};
-    Id expended_person_tiles = 0, plots_from_culture = 0;
+    Id plots_from_culture = 0;
     bool universal_fresh_water = false;
 };
 } // namespace found_city

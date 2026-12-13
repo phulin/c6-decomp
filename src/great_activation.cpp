@@ -1,6 +1,7 @@
 #include "c6/great_activation.hpp"
 
 #include "c6/fortify.hpp"
+#include "c6/player_events.hpp"
 #include "c6/visibility.hpp"
 
 #include <algorithm>
@@ -81,10 +82,13 @@ const PersonClass* GreatActivation::GetClassDefinition(const Unit& unit) const {
 }
 
 // Linux XP2 RVA 0x2883150
-Int ActivationCity::GetExpendedGreatPersonTiles() const { return tiles; }
+Int ActivationCity::GetExpendedGreatPersonTiles() const { return city.expended_person_tiles; }
 
 // Linux XP2 RVA 0x241f8c0
-void ActivationCity::ChangeExpendedGreatPersonTiles(Int delta) { tiles = Int(Hash(tiles) + Hash(delta)); }
+void ActivationCity::ChangeExpendedGreatPersonTiles(Int delta) {
+    auto& tiles = city.expended_person_tiles;
+    tiles = Int(Hash(tiles) + Hash(delta));
+}
 
 // Linux XP2 RVA 0x2343d90
 bool AddExpendedGreatPersonTiles::Initialize(std::optional<Q8> amount_q8) {
@@ -483,7 +487,7 @@ void ActivateGreatPerson::Start(unit_commands::Actor& actor, const unit_commands
     }
     if (game.people.has_game) {
         const auto person = game.GetIndividual(unit);
-        for (auto& listener : game.listeners) listener.OnActivation(game.world, &unit, person);
+        units.game.GetSignals().great_person_activated.Emit(&unit, person);
         if (game.activated) game.activated(unit, person);
     }
     const auto location = unit.operations.location;

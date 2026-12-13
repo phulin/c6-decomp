@@ -77,6 +77,7 @@ struct GameSignals {
     Signal<StartingUnit*, Id> hero_created, hero_expired;
     Signal<StartingUnit*, const PlotCoord&, Id, Id> unit_tourism_bomb;
     Signal<StartingUnit*, Id, Id, Id> great_person_created;
+    Signal<const StartingUnit*, Id> great_person_activated;
     Signal<great_people::GreatPeoplePoints*, Id, Id, Id> great_person_points;
     Signal<const governors::Instance*> governor_appointed;
     Signal<const governors::Instance*, Id> governor_promoted{};

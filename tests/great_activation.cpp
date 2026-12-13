@@ -72,8 +72,7 @@ struct Fixture : init::Effects, rel::Effects, rel::FoundingEffects, movement::Re
         context.unit_id = unit->id;
         context.map = &map;
         world.plots.resize(map.GetPlotCount());
-        auto& city = world.players[0].cities.try_emplace(city_id, WorkerCityID{0, city_id},
-                                                         player().religion).first->second;
+        auto& city = *world.players[0].CreateAt(city_id, player().religion, {.world = &world});
         city.identity.location = city.view.location = here;
         city.faith.Initialize(city.view);
         city.buildings.entries.resize(2);
@@ -86,7 +85,6 @@ struct Fixture : init::Effects, rel::Effects, rel::FoundingEffects, movement::Re
         };
         state.actions.resize(1);
         state.types.resize(2);
-        state.listeners.push_back({city});
         state.founding = &prophet;
         state.holy_site = 3;
         state.at_war = [](Int a, Int b) { return a == 0 && b == 2; };
@@ -104,7 +102,7 @@ struct Fixture : init::Effects, rel::Effects, rel::FoundingEffects, movement::Re
     movement::Unit& moving() { return player().movement.units.at(unit->id); }
     ops::Manager manager() { return {moving(), unit->operations, nullptr, context, *this}; }
     Action& rule() { return state.actions[0]; }
-    found_city::Record& city() { return state.listeners[0].city; }
+    found_city::Record& city() { return world.players.at(0).cities.at(city_id); }
     bool valid() {
         ActivationResults r;
         return state.CanActivate(0, 0, false, here, r);
@@ -420,7 +418,7 @@ void plots() {
 
 void tiles() {
     Fixture f;
-    auto& listener = f.state.listeners.front();
+    great_people::ActivationCity listener{f.city()};
     AddExpendedGreatPersonTiles effect;
     check(effect.Initialize({}) && effect.amount == 0 && effect.Initialize(511) && effect.amount == 1,
           "Amount defaults to zero and floors");

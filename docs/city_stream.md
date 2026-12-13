@@ -12,8 +12,9 @@ state and its Great Work slots. Bind the saved owner's religion and live
 `CityYields` before loading. Supply definition hashes in the current
 collection order, including loyalty levels. The caller owns map rules,
 plot and district rosters, player bindings, activation inputs and RNG.
-Use the same state across reads and writes to retain the separate culture
-counters and city fresh water flag. The latter is independent of the
+The record holds the expended-person tile bonus. Use the same state across
+reads and writes to retain the separate plots-from-culture counter and
+city fresh water flag. The latter is independent of the
 player's housing bonus.
 
 The header covers ownership and transfer, population, the 64 warmonger

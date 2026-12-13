@@ -9,7 +9,7 @@ rva	implementation	test	status	limits
 0x28660c0	c6::great_people::GreatActivation::AddGreatWorkToBuilding	tests/great_activation.cpp works	implemented	Slot assignment precedes global append
 0x28823a0	c6::great_people::ActivationCity::OnGreatPersonExpended	tests/great_activation.cpp tiles	implemented	Live purchased plots, supplied border and worker queries
 0x2883150	c6::great_people::ActivationCity::GetExpendedGreatPersonTiles	tests/great_activation.cpp tiles	implemented	-
-0x2899800	c6::great_people::ActivationCity::OnActivation	tests/great_activation.cpp tiles	implemented	City listener registered by the host
+0x2899800	c6::great_people::ActivationCity::OnActivation	tests/great_activation.cpp tiles	implemented	City listener registered on the shared game signal at construction
 0x29785d0	c6::great_people::GreatActivation::CanAddGreatWork	tests/great_activation.cpp works	implemented	Individual references in loaded order
 0x29786b0	c6::great_people::GreatActivation::CanAddGreatWorkToTile	tests/great_activation.cpp works	implemented	Matching live city and Great Work views
 0x2978860	c6::great_people::GreatActivation::AddGreatWorkToTile	tests/great_activation.cpp works	implemented	Supplied unit name, current turn and report subscriber

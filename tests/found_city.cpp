@@ -245,6 +245,102 @@ void test_instance_events() {
           "ordinary capital uses the same signal and report on changes only");
 }
 
+void test_city_construction() {
+    Fixture f;
+    plot_yield::Definitions defs{{0, 4, 2, 3, 1, 5}};
+    defs.yields.resize(7);
+    defs.districts.resize(2);
+    defs.terrains.resize(3);
+    defs.resources.resize(4);
+    plot_yield::Rules rules{f.map, defs};
+    auto& signals = f.game.GetSignals();
+    auto& faith = f.roster().religion;
+    const UnitBuildingPrerequisite prerequisites[]{{1, 6}};
+    CityConstruction context{&f.w, &rules, {2, 3, 2, 1, 5}, prerequisites, 7, 83};
+    const auto unused = [&] {
+        return signals.resource_traded.Empty() && signals.gave_influence_token.Empty() &&
+               signals.great_person_activated.Empty();
+    };
+    check(unused(), "no city listeners before construction");
+    {
+        Record city{{0, init::none}, faith, context};
+        check(!city.GetLocation().IsValid() && !city.archive_id && !city.IsCapital() &&
+              !city.original_capital && !city.IsDelayedDeath() && !city.identity.occupied &&
+              !city.identity.owner_before_occupation && !city.identity.liberator &&
+              !city.transfer && !city.founded && city.last_barbarian_invasion == -1 &&
+              !city.city.population && !city.turn.combat.attacks_per_turn && !city.max_unit_level &&
+              !city.settler_consume_pop && !city.has_city_build_ai && city.city_build_ai_id == init::none &&
+              city.controller_id == init::none && !city.GetModifierObject(),
+              "constructor defaults before component assignment and concrete initialization");
+        check(city.districts.parent == &city && city.districts.world == &f.w &&
+              city.gold.record == &city && city.city.growth.parent == &city &&
+              city.turn_manager.state == &city.turn && city.events.parent == &city &&
+              city.turn.combat.parent == &city && city.trade.key == city.key &&
+              city.citizens.parent == &city && city.turn.culture.parent == &city &&
+              city.resources.parent == &city && city.queue.parent == &city &&
+              city.buildings.parent == &city && city.faith.parent == &city.view &&
+              &city.view.owner == &faith && &city.identity.city == &city.city &&
+              city.turn.power.parent == &city, "component parents share the new record");
+        check(city.gold.unit_discount.size() == 3 && city.gold.district_discount.size() == 2 &&
+              city.gold.terrain_modifiers.size() == 3 && city.gold.building_discount.size() == 2 &&
+              city.trade.rates.size() == 7 && city.citizens.focus.size() == 7 &&
+              city.citizens.plots.size() == 37 && city.resources.by_count.values.size() == 7 &&
+              city.resources.specific_modifiers.size() == 4 && city.queue.units_q8.size() == 3 &&
+              city.queue.production_yield == PurchaseYield(4) && city.queue.projects_q8.size() == 1 &&
+              city.queue.valid_wonder_features.size() == 5 && city.buildings.entries.size() == 2 &&
+              city.buildings.entries[1].units_supported == 6 && city.identity.loyalty_q8 == 83 * 256 &&
+              city.per_unit.empty(), "definition sizes, loyalty and prerequisite before Initialize");
+        check(!signals.resource_traded.Empty() && !signals.gave_influence_token.Empty() &&
+              !signals.great_person_activated.Empty() && !city.subscriptions[2], "three live game listeners");
+    }
+    check(unused(), "discarding an unpublished record releases all listeners");
+    const UnitBuildingPrerequisite invalid[]{{2, 1}};
+    context.prerequisites = invalid;
+    auto& roster = f.w.players[0];
+    roster.AddBlock();
+    const auto slots = roster.free_slots;
+    bool rejected = false;
+    try { (void)roster.Add(0, faith, context); }
+    catch (const std::out_of_range&) { rejected = true; }
+    check(rejected && !roster.Size() && !roster.serial && slots == roster.free_slots && unused(),
+          "invalid local prerequisite unwinds the event handle and leaves the slot available");
+    check(f.gameplay.seed == 3017048674u && f.gameplay.calls == 601 && !f.map_random.calls,
+          "constructing or rejecting a city uses no RNG");
+}
+
+void test_city_subscriptions() {
+    Fixture f;
+    auto& original = f.game.GetSignals();
+    init::GameSignals replacement;
+    Record detached{{0, 1}, f.roster().religion};
+    bool rejected = false;
+    try { detached.SubscribeToSignals(&replacement); }
+    catch (const std::logic_error&) { rejected = true; }
+    check(rejected && replacement.gave_influence_token.Empty() && replacement.great_person_activated.Empty(),
+          "local subscription needs a world binding");
+    auto& city = *f.w.Create(0, {});
+    city.SubscribeToSignals(nullptr);
+    check(!original.gave_influence_token.Empty() && !original.great_person_activated.Empty(),
+          "absent game preserves existing subscriptions");
+    city.SubscribeToSignals(&replacement);
+    check(original.gave_influence_token.Empty() && original.great_person_activated.Empty() &&
+          !original.resource_traded.Empty() && !replacement.gave_influence_token.Empty() &&
+          !replacement.great_person_activated.Empty(), "instance handles rebind independently of events");
+    city.expended_person_tiles = 1;
+    auto& unit = f.unit();
+    f.tile(unit.operations.location).purchased = city.key;
+    replacement.great_person_activated.Emit(nullptr, 1);
+    original.great_person_activated.Emit(&unit, 1);
+    check(!f.queries, "null unit and disconnected signal do not reach culture");
+    replacement.great_person_activated.Emit(&unit, 1);
+    check(f.queries == 1, "live listener reads the current tile modifier and owner");
+    f.w.players.at(0).Remove(city.GetID());
+    replacement.great_person_activated.Emit(&unit, 1);
+    check(replacement.gave_influence_token.Empty() && replacement.great_person_activated.Empty() &&
+          original.resource_traded.Empty() && f.queries == 1 && f.gameplay.calls == 601 &&
+          f.gameplay.seed == 3017048674u && !f.map_random.calls, "ordinary removal releases both handles");
+}
+
 void test_initialize() {
     Fixture f;
     auto& w = f.w;
@@ -257,6 +353,10 @@ void test_initialize() {
     auto& city = *w.Create(0, {2, false, true, 8, 14});
     auto& activation = transfers.state(city).activation;
     activation.just_conquered_from = activation.just_rebelled_from = 3;
+    city_transfer::SetTurnCityFounded(city, INT32_MIN);
+    check(city_transfer::GetTurnCityFounded(city) == INT32_MIN && f.gameplay.calls == 601 &&
+          !f.map_random.calls, "the founding turn setter stores raw signed turns without a fallback");
+    city_transfer::SetTurnCityFounded(city, 14);
     city.name = "Old";
     city.EditDynamicProperties()[4].Set(22);
     city.attributes[4].Set(12);
@@ -342,8 +442,9 @@ void test_initialize() {
 void test_city_events() {
     Fixture f;
     auto& traded = f.game.GetSignals().resource_traded;
-    check(traded.Empty() && !f.w.Create(0, {}, init::invalid, false) && traded.Empty(),
-          "failed placement disconnects its listener");
+    check(traded.Empty() && !f.w.Create(0, {}, init::invalid, false) && traded.Empty() &&
+          f.game.GetSignals().gave_influence_token.Empty() && f.game.GetSignals().great_person_activated.Empty(),
+          "failed placement disconnects all three listeners");
     auto& city = *f.w.Create(0, {});
     check(!traded.Empty() && city.events.parent == &city, "new city subscribes to the game");
     city.EditGrowth().food_q8 = 18;
@@ -353,6 +454,12 @@ void test_city_events() {
     check(city.city.population == 3 && city.GetGrowth().GetFood() == 18 && f.gameplay.calls == 601,
           "trade callback changes neither growth nor gameplay RNG");
     init::GameSignals other;
+    std::optional<EventManager> listener{std::in_place};
+    listener->Initialize(city, other);
+    check(!other.resource_traded.Empty(), "separate event manager subscribed");
+    listener.reset();
+    check(other.resource_traded.Empty() && !traded.Empty() && f.gameplay.calls == 601 &&
+          !f.map_random.calls, "destroying an event manager releases only its own resource listener");
     city.events.Initialize(city, other);
     check(traded.Empty() && !other.resource_traded.Empty(), "rebind disconnects the old signal");
     city.events.Uninitialize();
@@ -1640,6 +1747,8 @@ int main() {
     try {
         test_rules();
         test_instance_events();
+        test_city_construction();
+        test_city_subscriptions();
         test_initialize();
         test_city_events();
         test_district_owner();

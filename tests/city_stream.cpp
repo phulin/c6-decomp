@@ -223,7 +223,7 @@ void culture() {
     c.min_era = 0;
     c.next_plot = 77;
     c.no_expansion = true;
-    a.state.expended_person_tiles = -8;
+    a.r.expended_person_tiles = -8;
     a.state.plots_from_culture = 3;
     a.r.identity.citizens_per_work = 2;
     std::stringstream out;
@@ -232,7 +232,7 @@ void culture() {
     codec.ReadCulture(out, b.state);
     check(b.r.turn.culture.great_work_yields == c.great_work_yields && b.r.turn.culture.next_plot == 77 &&
           b.r.turn.culture.no_expansion && b.state.plots_from_culture == 3 &&
-          b.state.expended_person_tiles == -8 && b.r.identity.citizens_per_work == 2, "culture state split");
+          b.r.expended_person_tiles == -8 && b.r.identity.citizens_per_work == 2, "culture state split");
 }
 
 void growth() {

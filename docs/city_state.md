@@ -39,13 +39,29 @@ The host supplies subscribers. The controller setter stores an external ID.
 
 ## Startup, callbacks and removal
 
-The native constructor calls growth, turn and event initialization in
-sequence at `0x2892e6f` through `0x2892e85`. Power initialization follows
-religion and identity at `0x2892f56`. Growth and turn initialization only
-bind their parent. Power also clears all four lists while preserving
-the scalar balances. Bound power reads the parent's buildings and active
-project each time. Supply power rules, owner level and signal handlers.
-Standalone power uses the buildings and queue passed in the context.
+The constructor at `0x2892010` is identified by the Linux domain metadata
+audit in `c6-re/tools/linux/domain_metadata_audit.py`. The call sequence
+and defaults below come from disassembly of the pinned Linux XP2 library.
+The constructor runs on a new slot for both creation and
+[restoration](player_cities_stream.md). An occupied slot keeps its object.
+
+At `0x2892e42` through `0x2892f56` the constructor initializes districts,
+gold, growth, turn and event managers, combat, trade, citizens, culture,
+resources, queue, buildings, religion, cultural identity and power, in that
+order. The production yield, collection sizes, building prerequisites and
+starting loyalty come from the bound game or load catalogs. Trade rates
+and worker focus follow the current yield count. Power clears all four
+lists while preserving the scalar balances. Bind power rules, owner level
+and signal handlers before activation.
+
+The constructor starts the attack allowance, max unit level, founding
+turn and last transfer type at zero. Settler population consumption is
+off. New-city initialization at `0x2894390` then sets its own defaults
+and calls `0x289bd90` with the resolved founding turn. Loading reads saved
+fields instead. The simulator supplies a slot key for local views and
+publishes the archive ID separately. Archive registration, priority and
+debug delta settings are omitted. The convenience overload without
+`CityConstruction` retains the standalone fixture defaults.
 
 `World::Create` binds the city's event manager to the same resource trade
 signal as the player subscribers. A standalone record can receive that
@@ -56,6 +72,14 @@ listener and its target at `0x2887210` and `0x2887180` both return immediately.
 Growth and turn founding hooks also return immediately. Placement calls
 them first and last around culture, citizens, buildings and the queue.
 The [activation roster](city_transfer.md) uses the city's own turn manager.
+
+At `0x28939b0` the instance subscribes to envoy changes and Great Person
+activations in that order. A missing game leaves the handles untouched.
+The native constructor assigns empty handles once. A local explicit
+rebind also retires the old callbacks. Use `EnvoyOrders::BindGame` for
+[envoy changes](envoy_orders.md). [Great Person activation](great_activation.md)
+reads the expended-person tile bonus from the same city record that the
+culture stream saves. The third instance handle starts empty.
 
 The assignment at `0x2a59226` sets delayed death before destruction
 listeners run. The city accessor reads the flag shared with production.

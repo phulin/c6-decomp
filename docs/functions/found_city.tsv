@@ -75,7 +75,7 @@ rva	implementation	test	status	limits
 0x2a59a90	c6::found_city::World::GetOriginalCapitalCity	tests/found_city.cpp test_rules	implemented	Supplied ever-alive player list.
 0x2a5c640	c6::found_city::Player::Add	tests/found_city.cpp test_city_slots	implemented	City records constructed in stable map nodes. World maintains the slot-ordered city list.
 0x2a5c7a0	c6::found_city::World::Set(Record&, PlotCoord, bool)	tests/found_city.cpp test_placement	implemented	-
-0x2a5cb90	c6::found_city::Player::Remove	tests/found_city.cpp test_city_slots	implemented	Releases the city queue before erasing the slot. Callers maintain the initializer order.
+0x2a5cb90	c6::found_city::Player::Remove	tests/found_city.cpp test_city_slots	implemented	Calls ReleaseCity before erasing the slot. Callers maintain the initializer order.
 0x2a5d560	c6::found_city::Player::AddBlock	tests/found_city.cpp test_city_slots	implemented	Eight slots per logical block. Host memory exhaustion not simulated.
 0x2ae17a0	c6::found_city::World::RecomputeAllCosts	tests/found_city.cpp test_placement_effects	implemented	Initialized player district production.
 0x2b04ee0	c6::found_city::World::DestroyFormation	tests/found_city.cpp test_removal	implemented	Removes both records and releases the slot.

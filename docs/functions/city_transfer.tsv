@@ -32,6 +32,7 @@ rva	implementation	test	status	limits
 0x2894a10	c6::city_transfer::World::IsOccupied	tests/city_transfer.cpp occupation	implemented	Raw and penalty-aware paths
 0x2894a50	c6::city_transfer::World::SetOccupied	tests/city_transfer.cpp occupation	implemented	Report callback for state changes
 0x289bd60	c6::city_transfer::SetLastTransferType	tests/city_transfer.cpp occupation	implemented	Founding record
+0x289bd90	c6::city_transfer::SetTurnCityFounded	tests/found_city.cpp test_initialize	implemented	Signed assignment. The caller resolves negative initialization parameters.
 0x289be70	c6::city_transfer::Diplomacy::IsNoOccupationPenalties	tests/city_transfer.cpp occupation	implemented	Supplied player flag
 0x28ba120	c6::found_city::World::GetGameAverageCitySize	tests/city_transfer.cpp move_capital	implemented	Alive major city stores, signed population sum.
 0x28ba390	c6::city_transfer::World::Transfer	tests/city_transfer.cpp transfer, captured_rules, captured_buildings, captured_districts, liberation_commands, tests/elimination.cpp test_liberation_command	implemented	Four supported transfer types, bound production, placement, works, pillage and property subscribers
