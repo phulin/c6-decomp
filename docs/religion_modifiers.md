@@ -43,6 +43,45 @@ and the belief's religion type for envoy and automatic spread effects.
   zero. The indirect call at `0x235b760` uses slot `0x68`, delay true and
   responsible player −1.
 
+## Promotions and rewards
+
+[Training](training.md) reads extra promotions from the same city religion
+used for majority. The district and improvement [plunder](unit_pillage.md)
+effects change separate counters on the unit's religion. All three effects
+add signed whole amounts and subtract those amounts on removal. The caller
+at `0x28b9de3` reads promotions after initializing the unit. The plunder
+calls at `0x28ded05` and `0x28dee9d` are also captured in
+`c6-re/evidence/linux/pillage-source/instructions.json`.
+
+The [envoy](envoy_orders.md) pressure effect looks up the subject's religion
+type. A missing record returns false. Despite its name,
+`SetAwardsEnvoyReligiousPressure` at `0x2428e70` adds to the signed counter.
+Removal returns false and retains the accumulated amount. This counter is
+independent of the flag that grants an envoy for conversion.
+
+For an [emergency](emergency.md) pressure reward, pass the modifier owner
+to the initializer and resolve it with `EmergencyQueries::key` on application.
+A missing interface or emergency returns true with no change. A target with
+no founded religion returns false. The burst copies member religion types
+in order, including duplicates, before any callbacks. Each ever-alive city
+within the inclusive range of the subject gains the target religion's pressure
+with responsible player −1. The city then loses that much pressure once for
+each copied type other than −1, with the emergency target responsible.
+Both phases can immediately change followers. Reason 11 has no separate
+gameplay branch. The [test](../tests/religion_effects.cpp) attaches the
+reward through `ApplyRewards`, mutates membership during a callback and
+checks attribution, wrapping distance, order and unchanged RNG.
+
+The [relic grant](functions/village.tsv) accepts a resolved `RelicSource`
+string and hashes nonempty values. Its default is the invalid hash.
+`village::GrantRelic::Apply` takes the live player and [relic manager](relics.md).
+It copies the capital location once and attempts creation for every positive
+counted grant. Both application and removal return false. The [village
+checks](../tests/village.cpp) cover missing capital, slot exhaustion and
+gameplay RNG consumption. The modifier dispatcher and context bindings
+remain external. These reward checks use synthetic inputs and static XP2
+evidence without a live engine comparison.
+
 ## Belief yields, faith and pressure
 
 The two belief yield effects hash `BeliefYieldType` with the existing

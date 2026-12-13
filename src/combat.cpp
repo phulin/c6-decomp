@@ -729,6 +729,19 @@ std::int32_t GetAmphibiousAttackPenalty(const MeleeUnit& attacker, const MeleeCo
 }
 
 // Linux XP2 RVA 0x26ac710
+std::int32_t GetNumberHolyCitiesCombatBonus(const MeleeUnit* unit, const religion::GameReligion& game,
+                                             std::span<const religion::PlayerReligion* const> ever_alive)
+{
+    if (!unit || unit->owner == -1) return 0;
+    const auto it = std::ranges::find(ever_alive, unit->owner, &religion::PlayerReligion::id);
+    if (it == ever_alive.end()) return 0;
+    const auto type = (*it)->GetReligionTypeCreated(game);
+    if (type == religion::none) return 0;
+    const auto count = religion::GetNumHolySitesFollowingReligion({**it, game}, true, ever_alive);
+    return GetNumberHolyCitiesCombatBonus(unit, type, count);
+}
+
+// Linux XP2 RVA 0x26ac710
 std::int32_t GetNumberHolyCitiesCombatBonus(const MeleeUnit* unit, std::int32_t created_religion,
                                              std::int32_t following_holy_sites)
 {

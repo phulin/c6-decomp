@@ -359,12 +359,23 @@ void relic_grant() {
     expect(!h.IsValid(row, &f.unit, nullptr), "no building for relic");
     f.city.buildings.entries[0] = {static_cast<std::int16_t>(f.p->index)};
     expect(h.IsValid(row, &f.unit, nullptr) && h.IsValid(row, nullptr, &tile), "free slot");
-    GrantRelic grant{2, relics::tribal_village};
+    GrantRelic grant;
+    expect(grant.Initialize() && !grant.count && grant.source == initialization::none &&
+           grant.Initialize(767, "RELIC_SOURCE_TRIBAL_VILLAGE") && grant.count == 2 &&
+           grant.source == relics::tribal_village && !grant.SupportsRemove(),
+           "relic amount and optional hashed source");
     expect(!grant(h, {0}) && !grant(h, {-1}) && !f.gameplay.calls, "capital required for grant");
     f.game.players[0].capital = f.city.identity.location;
-    grant(h, {0});
+    expect(!grant.Apply(nullptr, &owner) && !grant.Apply(&f.game.players[0], &owner) &&
+           !grant.Remove(), "one-shot grant and removal return false");
     expect(culture.works.size() == 1 && culture.works[0].name == "LOC_RELIC_TRIBAL_VILLAGE" &&
            f.gameplay.calls == 1 && !h.IsValid(row, nullptr, &tile), "one draw for one vacancy");
+    building.works.front().slots.push_back({8});
+    expect(grant.Initialize(-1) && grant.count == -1 && grant.source == initialization::none &&
+           !grant(h, {0}) && f.gameplay.calls == 1, "negative grant skips a vacant slot");
+    expect(grant.Initialize(256, "RELIC_SOURCE_CITY_STATE") && !grant(h, {0}) &&
+           f.gameplay.calls == 2 && culture.works.size() == 2 &&
+           culture.works.back().name == "LOC_RELIC_CITY_STATE", "village adapter uses live relic slots");
 }
 
 void tech_boost() {

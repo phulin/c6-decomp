@@ -14,7 +14,10 @@ rva	implementation	test	status	limits
 0x236b080	c6::village::GrantFreeUnitByClass::operator()	tests/village.cpp free_units	implemented	Bound city training manager and eligibility query
 0x236b490	c6::village::GrantFreeUnitInCity::operator()	tests/village.cpp free_units	implemented	Bound city training manager
 0x236bad0	c6::village::GrantInfluenceToken::operator()	tests/village.cpp envoy	implemented	Bound player influence
-0x236d0b0	c6::village::GrantRelic::operator()	tests/village.cpp relic_grant	implemented	Bound player religion and capital
+0x236cf60	c6::village::GrantRelic::Initialize	tests/village.cpp relic_grant	implemented	Resolved Amount Q8 and RelicSource string
+0x236d0b0	c6::village::GrantRelic::Apply	tests/village.cpp relic_grant	implemented	Supply capital and live relic manager
+0x236d150	c6::village::GrantRelic::Remove	tests/village.cpp relic_grant	implemented	-
+0x236d160	c6::village::GrantRelic::SupportsRemove	tests/village.cpp relic_grant	implemented	-
 0x236ece0	c6::village::GrantYield::operator()	tests/village.cpp yield_grant, attachments	implemented	Yield indices supplied
 0x23a06f0	c6::village::UnitNearestOwnerCity::GetItems	tests/village.cpp nearest_city	implemented	Resolved unit or city subject
 0x23d1f50	c6::village::AdjustMostAdvancedStrategicResourceCount::operator()	tests/village.cpp strategic	implemented	Resolved resource prerequisites and era references

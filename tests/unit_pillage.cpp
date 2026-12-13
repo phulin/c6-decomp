@@ -1,4 +1,5 @@
 #include "c6/unit_pillage.hpp"
+#include "c6/religion_effects.hpp"
 #include "c6/unit_operations.hpp"
 #include "c6/harvest.hpp"
 #include "c6/identity_effects.hpp"
@@ -634,7 +635,12 @@ void plunder() {
     check(w.GetAdditionalPlunderAmounts(&unit, f.p, true, Plunder::gold) == 0 &&
           w.GetAdditionalPlunderAmounts(&unit, f.p, false, Plunder::gold) == 3,
           "district extra uses improvement scale and modifier");
-    player.units[actor].district_faith = 3;
+    religion_effects::AdjustUnitFaithOnDistrictPlunder district_faith;
+    religion_effects::AdjustUnitFaithOnImprovementPlunder improvement_faith;
+    check(district_faith.Initialize() && !district_faith.amount &&
+          district_faith.Initialize(3 * 256 + 255) && district_faith.Apply(unit.religion) &&
+          improvement_faith.Initialize(-1) && improvement_faith.Apply(unit.religion) &&
+          unit.religion.GetImprovementFaithOnPlunder() == -1, "separate signed plunder bonuses");
     w.AwardPlunder(unit, f.p);
     check(f.roster().culture.overflow_q8 == 137 * 256 && f.faith.players[0].faith_q8 == 3 * 256,
           "district culture and faith");
@@ -644,7 +650,10 @@ void plunder() {
     player.improvement_percent = -25;
     player.additional = {{Plunder::science, farm, -1, 7}, {Plunder::culture, farm, -1, 5},
                          {Plunder::faith, farm, -1, 9}, {Plunder::heal, farm, -1, 1}};
-    player.units[actor].improvement_faith = 2;
+    check(district_faith.Remove(unit.religion) && !unit.religion.GetDistrictFaithOnPlunder() &&
+          improvement_faith.Remove(unit.religion) && !unit.religion.GetImprovementFaithOnPlunder() &&
+          improvement_faith.Initialize(513) && improvement_faith.Apply(unit.religion),
+          "removals reverse the configured amounts and improvement faith can be reapplied");
     unit.health.damage = 23;
     Id queries = 0;
     w.joint_war = [&](Id us, Id enemy) {

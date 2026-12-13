@@ -40,7 +40,7 @@ struct CityTraining {
     bool coastal = false; // IsCoastalLand(-1) without a bound territory
     const religion::CityReligion* city_religion = nullptr;
     const religion::GameReligion* religions = nullptr;
-    Id extra_promotions = 0, game_escalation = 0;
+    Id game_escalation = 0;
     ObjectPairing* pairing = nullptr;
     const TrainingDistricts* district_map = nullptr;
     std::function<bool(Id)> hero_at_holy_site{};
@@ -50,7 +50,6 @@ struct CityTraining {
     std::function<void(Unit&, Hash city)> created{};
     std::span<const Hash> religion_hashes{};
 
-    [[nodiscard]] Id GetNumExtraPromotions() const noexcept;
     static void ChangeStoredPromotions(Unit&, Id delta) noexcept;
     void SetMilitaryFormation(Unit&, Id formation) const;
     static void SetHomeCityID(Unit&, Hash id) noexcept;

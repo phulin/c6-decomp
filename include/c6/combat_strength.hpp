@@ -4,13 +4,23 @@
 #include "c6/modifiers.hpp"
 
 #include <memory>
+#include <span>
 
 namespace c6::policies { struct Rules; struct PlayerPolicies; }
 
+namespace c6::religion {
+struct ReligionStats;
+struct PlayerReligion;
+struct GameReligion;
+std::int32_t GetNumHolySitesFollowingReligion(const ReligionStats&, bool founded_only,
+                                             std::span<const PlayerReligion* const> ever_alive);
+}
+
 namespace c6::combat {
 
-// Signed Q8. Bind the owner's created religion and holy-site count, or
-// the loaded SLOT_MILITARY index and live cards, in MeleeContext::bonus.
+// Signed Q8. Bind live ever-alive players in manager order or supply a resolved count.
+std::int32_t GetNumberHolyCitiesCombatBonus(const MeleeUnit*, const religion::GameReligion&,
+                                             std::span<const religion::PlayerReligion* const> ever_alive);
 std::int32_t GetNumberHolyCitiesCombatBonus(const MeleeUnit*, std::int32_t created_religion,
                                              std::int32_t following_holy_sites);
 std::int32_t GetNumberMilitaryPoliciesCombatBonus(const MeleeUnit*, const policies::Rules&,

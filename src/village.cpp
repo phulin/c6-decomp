@@ -262,15 +262,31 @@ bool AdjustUnitGrantExperience::Remove() const { return false; }
 // Linux XP2 RVA 0x2357ce0
 bool AdjustUnitGrantExperience::SupportsRemove() const { return false; }
 
+// Linux XP2 RVA 0x236cf60
+bool GrantRelic::Initialize(Int amount_q8, const char* relic_source) {
+    count = amount_q8 >> 8;
+    source = *relic_source ? initialization::MakeHash(relic_source) : initialization::none;
+    return true;
+}
+
 // Linux XP2 RVA 0x236d0b0
-bool GrantRelic::operator()(GoodyHut& hut, const Subject& target) const {
-    if (target.player == -1) return false;
-    const auto capital = hut.grants.game.players.at(target.player).capital;
-    if (capital) {
-        for (Int n = 0; n < count; ++n) required(hut.relics).CreateRelic(*capital, source);
-    }
+bool GrantRelic::Apply(const initialization::Player* player, const relics::Player* relics) const {
+    if (!player || !player->capital) return false;
+    const auto capital = *player->capital;
+    for (Int n = 0; n < count; ++n) required(relics).CreateRelic(capital, source);
     return false;
 }
+
+bool GrantRelic::operator()(GoodyHut& hut, const Subject& target) const {
+    const auto* player = target.player == -1 ? nullptr : &hut.grants.game.players.at(target.player);
+    return Apply(player, hut.relics);
+}
+
+// Linux XP2 RVA 0x236d150
+bool GrantRelic::Remove() const { return false; }
+
+// Linux XP2 RVA 0x236d160
+bool GrantRelic::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x234fe10
 bool AdjustPlayerRandomTechnologyBoostGoodyHut::Initialize(Int amount_q8, std::string_view source_name) {

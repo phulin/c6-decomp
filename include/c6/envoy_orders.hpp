@@ -57,12 +57,6 @@ struct EnvoyPlayer {
     [[nodiscard]] Id GetSendInfluenceTokenFavorByBonusType(Id bonus) const;
 };
 
-// Additional field on the founded religion, indexed by religion type.
-struct EnvoyReligion {
-    Id pressure = 0;
-    [[nodiscard]] Id GetAwardsEnvoyReligiousPressure() const;
-};
-
 struct EnvoyMoment {
     std::uint32_t type;
     Id actor;
@@ -98,7 +92,6 @@ struct EnvoyOrders final : EnvoyEffects {
     std::span<const Id> resources{}; // Non-null definition indices, in collection order.
     trade::Manager* trade = nullptr;
     const religion::GameReligion* religions = nullptr;
-    std::map<Id, EnvoyReligion> religion_rules{};
     EnvoySignals signals{};
     std::function<void(Id from, Id to, bool)> make_peace{};
     std::function<void(Id from, Id to, std::uint32_t war, bool, bool, bool)> declare_war{};

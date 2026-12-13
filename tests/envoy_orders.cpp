@@ -6,6 +6,7 @@
 #include "c6/policies.hpp"
 #include "c6/relations.hpp"
 #include "c6/religion.hpp"
+#include "c6/religion_effects.hpp"
 #include "c6/trade.hpp"
 #include "c6/visibility.hpp"
 #include "construction_fixture.hpp"
@@ -810,8 +811,11 @@ void real_changes() {
     p.capital = &capital;
     p.faith = &minor;
     from.faith = &founder;
-    o.religion_rules[1].pressure = 30;
-    check(o.religion_rules[1].GetAwardsEnvoyReligiousPressure() == 30 &&
+    c6::religion_effects::AdjustReligionAwardsEnvoyReligiousPressure award;
+    check(award.Initialize() && !award.amount && award.Initialize(15 * 256 + 255) &&
+          !award.Apply(religions, 3) && award.Apply(religions, 1) && award.Apply(religions, 1) &&
+          !award.Remove(religions, 1), "envoy pressure accumulates on a valid religion and persists");
+    check(religions.GetReligion(1)->GetAwardsEnvoyReligiousPressure() == 30 &&
           from.GetSendInfluenceTokenFavorByBonusType(1) == 3, "rule fields");
     std::string events;
     o.return_levied = [&](Id, Id) {
@@ -851,11 +855,15 @@ void real_changes() {
     check(p.received[sender] == 1 && o.GetSuzerain(city) == none && p.maximum[sender] == 2 &&
           capital.entries.front().pressure == 60 * 256 && congress.favor == 12,
           "negative delta gives pressure without favor");
-    o.religion_rules[1].pressure = -10;
+    auto* data = religions.EditReligion(1);
+    data->SetAwardsEnvoyReligiousPressure(-40);
+    check(data->GetAwardsEnvoyReligiousPressure() == -10, "setter adds signed pressure");
     p.minor_bonus = none;
     o.ChangeTokensReceived(city, sender, 1);
     check(capital.entries.front().pressure == 60 * 256 && congress.favor == 12,
           "no pressure for nonpositive award and no favor without bonus");
+    data->SetAwardsEnvoyReligiousPressure(INT32_MIN);
+    check(data->GetAwardsEnvoyReligiousPressure() == INT32_MAX - 9, "envoy pressure wraps");
 }
 
 void history() {

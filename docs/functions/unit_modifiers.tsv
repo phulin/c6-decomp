@@ -140,7 +140,7 @@ rva	implementation	test	status	limits
 0x242ced0	c6::movement::MovementModifiers::ChangeEnemyTerritoryStartMovement	tests/unit_modifiers.cpp movement_state	implemented	-
 0x242cf10	c6::combat::SetIgnoreRangedVsDistrictPenalty	tests/unit_modifiers.cpp combat_state	implemented	-
 0x242cf90	c6::combat::MeleeUnit::ChangePerUnusedMovementCombatModifier	tests/unit_modifiers.cpp combat_state	implemented	-
-0x26ac710	c6::combat::GetNumberHolyCitiesCombatBonus	tests/unit_modifiers.cpp shared_bonuses	implemented	Resolved created religion and count of following holy sites.
+0x26ac710	c6::combat::GetNumberHolyCitiesCombatBonus	tests/unit_modifiers.cpp shared_bonuses, tests/religion.cpp holy_city_strength	implemented	Live game and ever-alive players or resolved religion and count
 0x26ac8d0	c6::combat::GetNeighborCombatBonus	tests/unit_modifiers.cpp shared_bonuses	implemented	Uses the combat map or resolved neighbor occurrences.
 0x26acb90	c6::combat::GetNumberMilitaryPoliciesCombatBonus	tests/unit_modifiers.cpp shared_bonuses	implemented	Resolved military slot definition and live policy state.
 0x26acd30	c6::combat::MeleeUnit::GetNumberNeighborCombatModifier	tests/unit_modifiers.cpp combat_state	implemented	-

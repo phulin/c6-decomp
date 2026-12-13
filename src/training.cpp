@@ -131,11 +131,6 @@ std::optional<Hash> UnitTraining::CreateAtCity(Id type, Id formation,
     return std::nullopt;
 }
 
-// Linux XP2 RVA 0x28bcd40
-Id CityTraining::GetNumExtraPromotions() const noexcept {
-    return extra_promotions;
-}
-
 // Linux XP2 RVA 0x28bcd50
 void CityTraining::ChangeStoredPromotions(Unit& unit, Id delta) noexcept {
     unit.stored_promotions = static_cast<Id>(static_cast<Hash>(unit.stored_promotions) + delta);
@@ -255,8 +250,8 @@ CityTraining::Unit* CityTraining::CreateUnit(const UnitTraining* source, const D
     if (!game_faith && territory) game_faith = &territory->religions;
     Id religion = -1;
     const bool tracks = def.tracks_religion;
+    const auto* local = source->city_religion ? source->city_religion : city_religion;
     if (tracks) {
-        const auto* local = source->city_religion ? source->city_religion : city_religion;
         if (!local && territory) {
             const auto p = territory->players.find(owner);
             if (p != territory->players.end()) {
@@ -289,7 +284,8 @@ CityTraining::Unit* CityTraining::CreateUnit(const UnitTraining* source, const D
         const auto hashes = religion_hashes.empty() && game_faith ? game_faith->religion_hashes : religion_hashes;
         if (hashes.empty()) moving.religion = religion;
         else unit->religion.SetReligionType(moving, religion, hashes);
-        if (GetNumExtraPromotions() > 0) ChangeStoredPromotions(*unit, GetNumExtraPromotions());
+        if (local && local->GetNumExtraPromotions() > 0)
+            ChangeStoredPromotions(*unit, local->GetNumExtraPromotions());
     }
     if (unit_type.archaeologist) {
         SetHomeCityID(*unit, city);

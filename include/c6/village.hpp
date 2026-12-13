@@ -95,9 +95,13 @@ struct AdjustUnitGrantExperience {
 };
 
 struct GrantRelic {
-    Int count;
-    Hash source;
+    Int count = 0;
+    Hash source = initialization::none;
+    bool Initialize(Int amount_q8 = 0, const char* relic_source = "");
+    bool Apply(const initialization::Player*, const relics::Player*) const;
     bool operator()(GoodyHut&, const Subject&) const;
+    bool Remove() const;
+    [[nodiscard]] bool SupportsRemove() const;
 };
 
 struct AdjustPlayerRandomTechnologyBoostGoodyHut {

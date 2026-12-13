@@ -3,6 +3,7 @@
 #include "c6/religious_units.hpp"
 #include "c6/requirements.hpp"
 
+namespace c6::requirements { struct EmergencyQueries; }
 namespace c6::unit_lifetime { struct Manager; }
 
 namespace c6::religion_effects {
@@ -14,6 +15,20 @@ using religion::Id;
 using religion::Q8;
 using religious_units::UnitReligion;
 namespace ops = skip_turn;
+
+struct AdjustUnitFaithOnDistrictPlunder {
+    Id amount = 0;
+    bool Initialize(Q8 amount_q8 = 0);
+    bool Apply(UnitReligion& subject) const;
+    bool Remove(UnitReligion& subject) const;
+};
+
+struct AdjustUnitFaithOnImprovementPlunder {
+    Id amount = 0;
+    bool Initialize(Q8 amount_q8 = 0);
+    bool Apply(UnitReligion& subject) const;
+    bool Remove(UnitReligion& subject) const;
+};
 
 struct AdjustUnitEvictPercent {
     Id amount = 0;
@@ -81,6 +96,13 @@ struct AdjustUnitSpreadCharges {
     bool Remove(initialization::StartingUnit&, ops::Effects&, unit_lifetime::Manager&) const;
 };
 
+struct AdjustCityReligionExtraPromotions {
+    Id amount = 0;
+    bool Initialize(Q8 amount_q8 = 0);
+    bool Apply(CityReligion& subject) const;
+    bool Remove(CityReligion& subject) const;
+};
+
 struct AdjustCityReligionPressure {
     Id amount = 0;
     bool Initialize(Q8 amount_q8 = 0);
@@ -143,6 +165,22 @@ struct AdjustReligionAwardsEnvoy {
     bool Initialize(bool value = false);
     bool Apply(GameReligion& game, Id type) const;
     bool Remove(GameReligion& game, Id type) const;
+};
+
+struct AdjustReligionAwardsEnvoyReligiousPressure {
+    Id amount = 0;
+    bool Initialize(Q8 amount_q8 = 0);
+    bool Apply(GameReligion& game, Id type) const;
+    bool Remove(GameReligion& game, Id type) const;
+};
+
+struct GrantReligiousPressureVersusEmergencyMembers {
+    requirements::Object owner{};
+    Id amount = 0, range = 0;
+    bool Initialize(requirements::Object context, Q8 amount_q8 = 0, Q8 range_q8 = 0);
+    bool Apply(const CityReligion& subject, const GameReligion&, const requirements::EmergencyQueries&) const;
+    bool Remove(const CityReligion& subject) const;
+    [[nodiscard]] bool SupportsRemove() const;
 };
 
 struct AdjustReligionEnableAutoSpread {

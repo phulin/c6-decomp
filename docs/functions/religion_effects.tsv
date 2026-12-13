@@ -23,6 +23,9 @@ rva	implementation	test	status	limits
 0x23455d0	c6::religion_effects::AdjustBuildingSpreadCharges::Initialize	tests/religion_effects.cpp charges	implemented	Resolved argument values
 0x2345650	c6::religion_effects::AdjustBuildingSpreadCharges::Apply	tests/religion_effects.cpp charges	implemented	-
 0x2345670	c6::religion_effects::AdjustBuildingSpreadCharges::Remove	tests/religion_effects.cpp charges	implemented	-
+0x23479a0	c6::religion_effects::AdjustCityReligionExtraPromotions::Initialize	tests/training.cpp CheckReligion	implemented	Resolved Amount Q8
+0x2347a20	c6::religion_effects::AdjustCityReligionExtraPromotions::Apply	tests/training.cpp CheckReligion	implemented	-
+0x2347a40	c6::religion_effects::AdjustCityReligionExtraPromotions::Remove	tests/training.cpp CheckReligion	implemented	-
 0x234bf90	c6::religion_effects::AdjustFaithPeacefulReligionFounders::Initialize	tests/religion_effects.cpp beliefs	implemented	Resolved argument values
 0x234c010	c6::religion_effects::AdjustFaithPeacefulReligionFounders::Apply	tests/religion_effects.cpp beliefs	implemented	-
 0x234c030	c6::religion_effects::AdjustFaithPeacefulReligionFounders::Remove	tests/religion_effects.cpp beliefs	implemented	-
@@ -104,6 +107,19 @@ rva	implementation	test	status	limits
 0x23a3720	c6::religion_effects::AdjustCityReligionPressure::Initialize	tests/religion_effects.cpp pressure	implemented	Resolved argument values
 0x23a37a0	c6::religion_effects::AdjustCityReligionPressure::Apply	tests/religion_effects.cpp pressure	implemented	-
 0x23a37c0	c6::religion_effects::AdjustCityReligionPressure::Remove	tests/religion_effects.cpp pressure	implemented	-
+0x23a8630	c6::religion_effects::AdjustReligionAwardsEnvoyReligiousPressure::Initialize	tests/envoy_orders.cpp real_changes	implemented	Resolved Amount Q8
+0x23a86b0	c6::religion_effects::AdjustReligionAwardsEnvoyReligiousPressure::Apply	tests/envoy_orders.cpp real_changes	implemented	Supply religion type from subject tuple
+0x23a8710	c6::religion_effects::AdjustReligionAwardsEnvoyReligiousPressure::Remove	tests/envoy_orders.cpp real_changes	implemented	-
+0x23a9450	c6::religion_effects::AdjustUnitFaithOnDistrictPlunder::Initialize	tests/unit_pillage.cpp plunder	implemented	Resolved Amount Q8
+0x23a94d0	c6::religion_effects::AdjustUnitFaithOnDistrictPlunder::Apply	tests/unit_pillage.cpp plunder	implemented	-
+0x23a94f0	c6::religion_effects::AdjustUnitFaithOnDistrictPlunder::Remove	tests/unit_pillage.cpp plunder	implemented	-
+0x23a9530	c6::religion_effects::AdjustUnitFaithOnImprovementPlunder::Initialize	tests/unit_pillage.cpp plunder	implemented	Resolved Amount Q8
+0x23a95b0	c6::religion_effects::AdjustUnitFaithOnImprovementPlunder::Apply	tests/unit_pillage.cpp plunder	implemented	-
+0x23a95d0	c6::religion_effects::AdjustUnitFaithOnImprovementPlunder::Remove	tests/unit_pillage.cpp plunder	implemented	-
+0x23ae5f0	c6::religion_effects::GrantReligiousPressureVersusEmergencyMembers::Initialize	tests/religion_effects.cpp emergency_pressure	implemented	Modifier owner and resolved Amount and Range Q8
+0x23ae710	c6::religion_effects::GrantReligiousPressureVersusEmergencyMembers::Apply	tests/religion_effects.cpp emergency_pressure	implemented	Bind emergency context lookup, ever-alive cities and pressure subscribers
+0x23aea20	c6::religion_effects::GrantReligiousPressureVersusEmergencyMembers::Remove	tests/religion_effects.cpp emergency_pressure	implemented	-
+0x23aea30	c6::religion_effects::GrantReligiousPressureVersusEmergencyMembers::SupportsRemove	tests/religion_effects.cpp emergency_pressure	implemented	-
 0x23af780	c6::religion_effects::TreatHolySiteAsHolyCity::Initialize	tests/religion_effects.cpp trade_and_sites	implemented	Resolved argument values
 0x23af7e0	c6::religion_effects::TreatHolySiteAsHolyCity::Apply	tests/religion_effects.cpp trade_and_sites	implemented	-
 0x23af800	c6::religion_effects::TreatHolySiteAsHolyCity::Remove	tests/religion_effects.cpp trade_and_sites	implemented	-

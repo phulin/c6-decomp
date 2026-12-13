@@ -49,8 +49,13 @@ and repeated occurrences all qualify. With no `MeleeContext::bonus` hook,
 the attack and defense paths use this query automatically. A bound hook
 supplies the complete result for each requested bonus, including neighbors.
 
-For `Bonus::holy_cities`, call `GetNumberHolyCitiesCombatBonus` with the
-owner's created religion and the result of `GetNumHolySitesFollowingReligion(true)`.
+For `Bonus::holy_cities`, pass the [religion manager](religion.md) and
+ever-alive players' religion components in manager order to
+`GetNumberHolyCitiesCombatBonus`. The live query at `0x2b83140` checks each
+player's holy city by location, even after capture, and counts matching
+majorities. It can use the player's majority when no founded type exists.
+Combat passes true for founded-only at `0x26ac787`. The alternative overload
+accepts a precomputed founded type and count.
 For `Bonus::military_policies`, pass the owner's policy rules, enacted cards
 and optional SLOT_MILITARY collection index to `GetNumberMilitaryPoliciesCombatBonus`.
 The two queries at `0x26ac710` and `0x26acb90` return signed Q8 products.

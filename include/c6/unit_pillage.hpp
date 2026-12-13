@@ -39,7 +39,6 @@ struct Partners {
 struct Modifiers {
     bool advanced = false;
     Id heal = 0; // Converted dynamic property 0x2c0247e5
-    Id improvement_faith = 0, district_faith = 0;
     [[nodiscard]] bool GetAdvancedPillaging() const;
 };
 

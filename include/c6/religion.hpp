@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/game_components.hpp"
 #include "c6/geometry.hpp"
 #include "c6/growth.hpp"
 
@@ -57,6 +58,9 @@ struct ReligionData {
     bool condemn_prohibited = false;
     bool auto_spreads = false;
     std::vector<Id> enabled_units{};
+    Id envoy_pressure = 0;
+    void SetAwardsEnvoyReligiousPressure(Id delta);
+    [[nodiscard]] Id GetAwardsEnvoyReligiousPressure() const;
     [[nodiscard]] bool IsAutoSpreadsToNewCities() const;
     void SetAutoSpreadsToNewCities(bool);
     [[nodiscard]] bool IsAwardsEnvoy() const;
@@ -383,6 +387,7 @@ struct Rules {
     bool found_pantheons = true;
     bool found_religions = true;
     Id faith_yield = 5;
+    Id pantheon_min_faith = 25;
 
     [[nodiscard]] Q8 AdjustForGameSpeedInverted(Q8 amount) const;
 };
@@ -399,6 +404,12 @@ struct GameReligion {
     std::span<const Id> ever_alive_players{};
     BeliefDefinitions beliefs{};
     std::span<const std::uint32_t> religion_hashes{};
+
+    // Binds the pantheon selector owned by the world turn manager.
+    world::Religion* world = nullptr;
+    void Initialize(world::Religion&);
+    void Reset();
+    void Uninitialize();
 
     [[nodiscard]] std::span<const ReligionData> GetReligions() const;
     [[nodiscard]] ReligionData* EditReligionCreatedByPlayer(Id player);
@@ -428,6 +439,15 @@ struct GameReligion {
     void MarkNearbyCitiesDirty(PlotCoord location) const;
 };
 
+// Local factory binding for the GameReligion entry in components::Game.
+struct GameReligionComponent final : components::Component {
+    GameReligion& game;
+    world::Religion& world;
+    GameReligionComponent(GameReligion& game, world::Religion& world) : game(game), world(world) {}
+    void Initialize() override { game.Initialize(world); }
+    void Uninitialize() override { game.Uninitialize(); }
+};
+
 struct CityReligion {
     const CityView* parent = nullptr;
     List entries{};
@@ -440,6 +460,9 @@ struct CityReligion {
     bool ignore_combat = false;
     Id religious_combat_bonus = 0;
     Id extra_religious_heal = 0;
+    Id extra_promotions = 0;
+    void ChangeNumExtraPromotions(Id delta);
+    [[nodiscard]] Id GetNumExtraPromotions() const;
     void ChangeExtraReligiousHeal(Id delta);
     [[nodiscard]] Id GetExtraReligiousHeal() const;
     void ChangeReligiousCombatBonus(Id delta);
@@ -448,11 +471,16 @@ struct CityReligion {
     void SetReligionIgnoreCombat(bool);
 
     void Initialize(const CityView&);
+    void Uninitialize();
+    [[nodiscard]] const CityView& GetCity() const;
+    [[nodiscard]] const PlayerReligion& GetPlayer() const;
     void DoConquest(Id previous, Id responsible, const CityView&, const GameReligion&);
     [[nodiscard]] Id GetActivePantheon(const world::Religion&) const;
     [[nodiscard]] Id GetMajorityReligion() const;
     void SetMajorityReligion(Id type);
     [[nodiscard]] std::int32_t GetNumFollowers(Id type) const;
+    static bool MatchesInitiationQuery(Id type, const ReligionInCity&);
+    static bool MatchesInitiationUpdate(Id type, const ReligionInCity&);
     [[nodiscard]] bool HasBeenInitiated(Id type) const;
     void SetInitiated(Id type, bool initiated);
     [[nodiscard]] bool CanConvert(const GameReligion&) const;

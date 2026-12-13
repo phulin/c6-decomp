@@ -601,9 +601,6 @@ void EnvoyOrders::OnHistoryToken(Id sender, Id recipient, Id previous, bool had_
         handle({0xa3f70005, sender, recipient, previous});
 }
 
-// Linux XP2 RVA 0x2b25b20
-Id EnvoyReligion::GetAwardsEnvoyReligiousPressure() const { return pressure; }
-
 // Linux XP2 RVA 0x242c830
 void EnvoyPlayer::ChangeSendInfluenceTokenFavorByBonusType(Id bonus, Id amount) {
     auto& value = favor_by_bonus.at(bonus);
@@ -637,10 +634,10 @@ void EnvoyOrders::SetTokensReceived(Id recipient, Id sender, Id value) {
         const auto& from = players.at(sender);
         if (religions && from.faith) {
             const auto type = from.faith->GetReligionTypeCreated(*religions);
-            if (type != none && religions->GetReligionCreatedByPlayer(sender) && p.capital) {
-                const auto rule = religion_rules.find(type);
-                if (rule != religion_rules.end()) {
-                    const Id pressure = product(rule->second.GetAwardsEnvoyReligiousPressure(), 256);
+            if (type != none) {
+                const auto* founded = religions->GetReligionCreatedByPlayer(sender);
+                if (founded && p.capital) {
+                    const Id pressure = product(founded->GetAwardsEnvoyReligiousPressure(), 256);
                     if (pressure > 0) p.capital->AddReligiousPressure(type, pressure, sender, *religions);
                 }
             }

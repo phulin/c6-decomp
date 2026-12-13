@@ -1,4 +1,5 @@
 #include "c6/religion.hpp"
+#include "c6/combat_strength.hpp"
 #include "c6/turn.hpp"
 
 #include <iostream>
@@ -301,6 +302,46 @@ void tobacco_faith() {
           f.owner.GetFaithRateChange() == 0 && state.GetPantheon() == none, "Tobacco interval fields");
 }
 
+void holy_city_strength() {
+    using namespace c6::combat;
+    Fixture f;
+    PlayerReligion rival{4}, displaced{7}, missing{9};
+    const PlayerReligion* players[]{&rival, &f.owner, &displaced, &missing};
+    CityView captured{f.city, rival, {5, 2}};
+    CityReligion other{&captured};
+    CityReligion* cities[]{&f.state, &other};
+    f.game.ever_alive_cities = cities;
+    f.owner.holy_city = f.view.location;
+    displaced.holy_city = captured.location;
+    rival.holy_city = {6, 2};
+    f.state.majority = 2;
+    other.majority = 1;
+    ReligionStats stats{f.owner, f.game};
+    check(GetNumHolySitesFollowingReligion(stats, true, players) == 1 &&
+          GetNumHolySitesFollowingReligion({rival, f.game}, true, players) == 1 &&
+          !GetNumHolySitesFollowingReligion({missing, f.game}, false, players),
+          "track holy city coordinates per player regardless of current ownership");
+    MeleeUnit actor{.owner = 5}, opponent{.owner = 4}, invalid{.owner = -1};
+    actor.ChangeNumberHolyCitiesCombatModifier(-3);
+    check(!GetNumberHolyCitiesCombatBonus(nullptr, f.game, players) &&
+          !GetNumberHolyCitiesCombatBonus(&invalid, f.game, players) &&
+          GetNumberHolyCitiesCombatBonus(&actor, f.game, players) == -3 * unit,
+          "live combat query requires a unit and a founded religion");
+    MeleeContext context;
+    context.bonus = [&](Bonus kind, const MeleeUnit& current, const MeleeUnit&, CombatType, bool) {
+        return kind == Bonus::holy_cities ? GetNumberHolyCitiesCombatBonus(&current, f.game, players) : 0;
+    };
+    other.majority = 2;
+    check(GetNumHolySitesFollowingReligion(stats, true, players) == 2 &&
+          GetAttackStrengthModifier(actor, opponent, context) == -6 * unit,
+          "converted captured holy city affects the next combat immediately");
+    f.game.religions = {};
+    check(GetNumHolySitesFollowingReligion(stats, false, players) == 2 &&
+          !GetNumHolySitesFollowingReligion(stats, true, players) &&
+          !GetNumberHolyCitiesCombatBonus(&actor, f.game, players),
+          "majority fallback is available for stats and disabled for combat");
+}
+
 void belief_yields() {
     Fixture f;
     auto& p = f.owner;
@@ -556,6 +597,36 @@ void religion_activation() {
           "founder spread precedes refresh even in anarchy");
 }
 
+void game_lifecycle() {
+    FaithFixture f;
+    auto& game = f.game;
+    f.world.players[5] = {2, 1234};
+    f.world.pantheon_player = 4;
+    game.rules.speed_percent = 67;
+    game.Initialize(f.world);
+    check(game.world == &f.world && game.GetReligions().empty() &&
+          game.GetMinimumFaithNextPantheon() == 16 && f.world.pantheon_player == none &&
+          f.world.players[5].GetPantheon() == 2 && f.world.players[5].GetFaithBalance() == 1234,
+          "game initialization drops borrowed records and scales minimum without a player reset");
+
+    game.religions.Edit().push_back(religions[0]);
+    game.rules.speed_percent = 150;
+    game.rules.pantheon_min_faith = 31;
+    f.world.pantheon_player = 5;
+    game.Reset();
+    check(game.GetReligions().empty() && game.GetMinimumFaithNextPantheon() == 46 &&
+          f.world.pantheon_player == none && game.alive_cities.front() == &f.state,
+          "reset clears owned religions and reads current parameters");
+
+    f.world.pantheon_player = 6;
+    game.religions = religions;
+    game.Uninitialize();
+    check(game.GetReligions().empty() && game.GetMinimumFaithNextPantheon() == INT32_MAX &&
+          game.world == &f.world && f.world.pantheon_player == none &&
+          f.world.players[5].GetFaithBalance() == 1234 && f.events.empty() && f.record.events.empty(),
+          "shutdown retains binding and disables the threshold without callbacks");
+}
+
 void lookup_and_state() {
     Fixture f;
     auto& s = f.state;
@@ -571,6 +642,7 @@ void lookup_and_state() {
     check(!f.owner.HasCreatedReligion(f.game) && f.owner.GetReligionTypeCreated(f.game) == none,
           "no record");
 
+    check(&s.GetCity() == &f.view && &s.GetPlayer() == &f.owner, "live city and owner");
     s.entries = {{1, 3, 99}};
     s.SetMajorityReligion(1);
     s.SetMajorityReligion(none);
@@ -579,9 +651,11 @@ void lookup_and_state() {
     check(s.GetMajorityReligion() == 2 && s.previous_majority == 1, "retain previous nonempty");
     s.SetMajorityReligion(2);
     check(s.previous_majority == 2, "same value still updates previous majority");
-    const CityView replacement{f.city, f.owner, {0, 0}};
+    PlayerReligion other{1};
+    const CityView replacement{f.city, other, {0, 0}};
     s.Initialize(replacement);
-    check(s.entries.empty() && s.parent == &replacement && s.majority == 2, "clear rows on init");
+    check(s.entries.empty() && &s.GetCity() == &replacement && &s.GetPlayer() == &other &&
+          s.majority == 2, "rebind owner and clear rows on init");
     s.entries = {{1, 2, 4}, {1, 7, 9}};
     check(s.GetNumFollowers(1) == 2 && !s.GetNumFollowers(3), "first match");
     s.SetInitiated(1, true);
@@ -590,6 +664,16 @@ void lookup_and_state() {
           s.entries.size() == 2, "initiation first match and absent");
     s.SetInitiated(1, false);
     check(!s.HasBeenInitiated(1), "clear initiation");
+    check(CityReligion::MatchesInitiationQuery(1, s.entries[0]) &&
+          !CityReligion::MatchesInitiationQuery(4, s.entries[0]) &&
+          CityReligion::MatchesInitiationUpdate(1, s.entries[1]) &&
+          !CityReligion::MatchesInitiationUpdate(none, s.entries[1]),
+          "both initiation predicates compare only religion type");
+    s.ChangeNumExtraPromotions(INT32_MAX);
+    s.ChangeNumExtraPromotions(1);
+    s.Uninitialize();
+    check(s.GetNumExtraPromotions() == INT32_MIN && &s.GetCity() == &replacement &&
+          s.entries.size() == 2 && s.majority == 2, "promotion wrap and empty city teardown");
 }
 
 void granary_and_population() {
@@ -913,11 +997,13 @@ void incoming_and_forecast() {
 
 int main() {
     try {
+        game_lifecycle();
         lookup_and_state();
         faith_state();
         pantheon_eligibility();
         found_pantheon();
         tobacco_faith();
+        holy_city_strength();
         belief_yields();
         faith_yield();
         faith_purchases();

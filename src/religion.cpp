@@ -1,5 +1,7 @@
 #include "c6/religion.hpp"
 #include "c6/city_yield.hpp"
+#include "c6/combat_strength.hpp"
+#include "c6/production.hpp"
 #include "c6/ranged_operations.hpp"
 #include "c6/religious_actions.hpp"
 #include "c6/requirements.hpp"
@@ -325,6 +327,14 @@ void PlayerReligion::ChangeSpreadDistance(Id delta) { spread_distance = add(spre
 // Linux XP2 RVA 0x2b625d0
 Id PlayerReligion::GetSpreadDistance() const { return spread_distance; }
 
+// Linux XP2 RVA 0x2428e70
+void ReligionData::SetAwardsEnvoyReligiousPressure(Id delta) {
+    envoy_pressure = add(envoy_pressure, delta);
+}
+
+// Linux XP2 RVA 0x2b25b20
+Id ReligionData::GetAwardsEnvoyReligiousPressure() const { return envoy_pressure; }
+
 // Linux XP2 RVA 0x2422200
 void ReligionData::SetAwardsEnvoy(bool value) { awards_envoy = value; }
 
@@ -382,6 +392,30 @@ Id BeliefDefinitions::GetIndex(std::uint32_t index_or_hash) const {
     return GetTypeIndex(index_or_hash);
 }
 
+// Linux XP2 RVA 0x2a15fa0
+void GameReligion::Initialize(world::Religion& selector) {
+    world = &selector;
+    Reset();
+    // The remaining calls register and enable the religion CSV log.
+}
+
+// Linux XP2 RVA 0x2a15ff0
+void GameReligion::Reset() {
+    if (!world) throw std::logic_error("unbound world religion");
+    religions = {};
+    minimum_faith_next_pantheon = AdjustWholeForGameSpeed(
+        Economic{rules.speed_percent}, rules.pantheon_min_faith);
+    world->pantheon_player = none;
+}
+
+// Linux XP2 RVA 0x2a16060
+void GameReligion::Uninitialize() {
+    if (!world) throw std::logic_error("unbound world religion");
+    religions = {};
+    world->pantheon_player = none;
+    minimum_faith_next_pantheon = std::numeric_limits<Id>::max();
+}
+
 // Linux XP2 RVA 0x2a16480
 bool GameReligion::IsInSomePantheon(Id belief, const world::Religion& world) const {
     for (const auto player : ever_alive_players) {
@@ -429,7 +463,7 @@ void GameReligion::UpdateNextReligionForCities() const {
 
 // Linux XP2 RVA 0x28c3420
 Id CityReligion::GetActivePantheon(const world::Religion& world) const {
-    return world.players.at(parent->owner.id).GetPantheon();
+    return world.players.at(GetPlayer().id).GetPantheon();
 }
 
 // Linux XP2 RVA 0x2b61000
@@ -563,6 +597,19 @@ I32 ReligionStats::GetNumCitiesFollowingReligionWithWonder(bool founded_only) co
     I32 count = 0;
     for (const auto* city : game.ever_alive_cities) {
         if (city->GetMajorityReligion() == type && city->parent->has_wonder) ++count;
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x2b83140
+I32 GetNumHolySitesFollowingReligion(const ReligionStats& stats, bool founded_only,
+                                     std::span<const PlayerReligion* const> ever_alive) {
+    const auto type = religion_for_stats(stats, founded_only);
+    if (type == none) return 0;
+    I32 count = 0;
+    for (const auto* player : ever_alive) {
+        const auto* holy = player->GetHolyCity(stats.game);
+        if (holy && holy->GetMajorityReligion() == type) count = add(count, 1);
     }
     return count;
 }
@@ -754,6 +801,23 @@ void CityReligion::Initialize(const CityView& city) {
     entries.clear();
 }
 
+// Linux XP2 RVA 0x28c2cb0
+void CityReligion::Uninitialize() {}
+
+// Linux XP2 RVA 0x28c52a0
+const CityView& CityReligion::GetCity() const { return *parent; }
+
+// Linux XP2 RVA 0x28c2cc0
+const PlayerReligion& CityReligion::GetPlayer() const { return GetCity().owner; }
+
+// Linux XP2 RVA 0x2420440
+void CityReligion::ChangeNumExtraPromotions(Id delta) {
+    extra_promotions = add(extra_promotions, delta);
+}
+
+// Linux XP2 RVA 0x28bcd40
+Id CityReligion::GetNumExtraPromotions() const { return extra_promotions; }
+
 // Linux XP2 RVA 0x28c2d50
 void CityReligion::DoConquest(Id previous, Id responsible, const CityView& city,
                              const GameReligion& game) {
@@ -778,26 +842,40 @@ I32 CityReligion::GetNumFollowers(Id type) const {
     return 0;
 }
 
+// Linux XP2 RVA 0x28c5170
+bool CityReligion::MatchesInitiationQuery(Id type, const ReligionInCity& row) {
+    return row.type == type;
+}
+
+// Linux XP2 RVA 0x28c5180
+bool CityReligion::MatchesInitiationUpdate(Id type, const ReligionInCity& row) {
+    return row.type == type;
+}
+
 // Linux XP2 RVA 0x28c4200
 bool CityReligion::HasBeenInitiated(Id type) const {
-    const auto it = std::ranges::find(entries, type, &ReligionInCity::type);
+    const auto it = std::ranges::find_if(entries, [type](const auto& row) {
+        return MatchesInitiationQuery(type, row);
+    });
     return it != entries.end() && it->initiated;
 }
 
 // Linux XP2 RVA 0x28c42b0
 void CityReligion::SetInitiated(Id type, bool initiated) {
-    const auto it = std::ranges::find(entries, type, &ReligionInCity::type);
+    const auto it = std::ranges::find_if(entries, [type](const auto& row) {
+        return MatchesInitiationUpdate(type, row);
+    });
     if (it != entries.end()) it->initiated = initiated;
 }
 
 // Linux XP2 RVA 0x28c4360
 bool CityReligion::CanConvert(const GameReligion& game) const {
-    return !adopted_religion(parent->owner, game);
+    return !adopted_religion(GetPlayer(), game);
 }
 
 // Linux XP2 RVA 0x28c32f0
 Id CityReligion::ComputeReligiousMajority(const GameReligion& game, const List* list) const {
-    if (const auto* adopted = adopted_religion(parent->owner, game)) return adopted->type;
+    if (const auto* adopted = adopted_religion(GetPlayer(), game)) return adopted->type;
     I32 total = 0;
     I32 followers = -1;
     Q8 pressure = 0;

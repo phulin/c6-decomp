@@ -4,6 +4,25 @@
 
 See [religion modifiers](religion_modifiers.md) for the spread effects, founder benefits and requirements that listen for changes in these components.
 
+## Game initialization
+
+For the `GameReligion` factory, return a `GameReligionComponent` bound to the
+live `GameReligion` and `WorldTurnManager::religion`. Keep both instances
+alive through component shutdown. The adapter lets
+`Initializer::InitializeBaseComponents` and `Game::UninitializeComponents`
+operate on the same pantheon selector used during turns.
+
+Initialization binds the world and calls reset. Reset discards all founded
+religions, scales `Rules::pantheon_min_faith` with the whole
+[game speed](growth.md) overload and clears the selected player. Shutdown
+also clears the religions and selection, sets the threshold to `INT32_MAX`
+and keeps the binding. Neither path changes individual pantheons or balances.
+The [direct tests](../tests/religion.cpp) check borrowed and owned rows and
+the [component test](../tests/religion_effects.cpp) follows initialization
+with a turn and an eligibility check. These are synthetic cases based on
+the calls and field writes at `0x2a15fa0` through `0x2a160b6`. The two log
+calls after reset and archive tracking are excluded.
+
 ## Player initialization and Great Person activations
 
 `PlayerReligion::Initialize` at `0x2b5e830` takes the player instance, the
@@ -57,7 +76,7 @@ The player turn manager calls `DoReligion` at `0x2ba0c01` between culture and Gr
 
 The six entries at `0x2f6664c` select cities, followers including minorities, foreign cities, foreign followers, districts and cities with a wonder. Counts use the founded type. If absent, a positive religion must hold a strict majority of owned cities, counting every city in the denominator. The statistics also expose the founded-only queries. Supply valid religion IDs, district counts with both query flags true, and wonder presence. Each positive divisor contributes its own signed Q8 quotient after multiplying count by amount. The peaceful founder bonus checks living majors who are self or met and at peace with all majors. A nonpositive bonus rate returns directly.
 
-`CanCreatePantheon` requires the capability, no pantheon, no positive founded religion and the world selector matching the player. The optional faith comparison includes equality. The ordinary starting threshold is 25 whole faith. Supply the current threshold and yield definition index for the active rules. The defaults use the base global parameters and stock XP2 yields.
+`CanCreatePantheon` requires the capability, no pantheon, no positive founded religion and the world selector matching the player. The optional faith comparison includes equality. The ordinary starting threshold is 25 whole faith. For a resumed game, supply the current threshold. Supply the active yield definition index in either case. The defaults use the base global parameters and stock XP2 yields.
 
 `GameReligion::FoundPantheon` takes a separate decision and the belief hashes in collection order. The unsigned input is an index if in range. Otherwise only values above 2047 qualify for hash lookup (`0x270bb90`). Reject a missing player or belief, a belief held by any ever-alive player, or an existing pantheon. This lower-level call does not repeat the eligibility check. Write the belief, signal its addition for religion zero, charge the current threshold, signal each owned city, report and signal founding, then report each owned city with religion argument zero. Supply the ever-alive player list even when some players have no cities. Modifier attachment, history, gossip, scripts and other subscriber behavior are external. No reconstructed player path draws RNG directly.
 
@@ -76,6 +95,12 @@ The prior analysis in `c6-re/evidence/linux/plantation-source/faith-annotations.
 ## City integration
 
 Keep one `c6::religion::CityReligion` per city. Its parent view borrows the same `c6::City` that owns population and growth. The parent view and referenced data must remain valid through callbacks. `CityReligion` owns an ordered list with a signed religion ID, whole followers, signed Q8 pressure and remainder, and an initiation flag for each row. An unaffiliated row has ID −1. The cached majority also uses −1 when no religion qualifies. An assignment saves the outgoing majority whenever it differs from −1, even on an assignment of the same value.
+
+`GetCity` dereferences the current parent and `GetPlayer` follows its live
+owner religion binding. Refresh the view on conquest. City initialization
+clears the rows and leaves counters intact. City shutdown is an empty return.
+The two initiation predicates at `0x28c5170` and `0x28c5180` match the first
+row of the requested type for lookup and update respectively.
 
 The caller at `0x2894cf0` changes population, calls the citizen manager and then calls `DoPopulationChange` at `0x2894d3d`. Supply the delta after those first two steps. Population growth adds the atheism parameter per new person to the current majority, including an unaffiliated majority. Loss keeps all pressure and recalculates followers. Zero delta has no effect. This component is standalone. The scheduler and growth driver do not invoke it automatically.
 

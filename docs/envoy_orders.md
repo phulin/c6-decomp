@@ -8,7 +8,7 @@ Supply a valid slot map, ordered live and ever-alive IDs, player diplomacy and t
 
 The XP2 dispatcher reads key `0x0483191c` at `0x2b58784`, checks the target slot and calls `GiveTokenToPlayer` at `0x2b587bd`. The common operation report and blocking update still run if the player has no envoys, has no contact or is blocked. The trade check at `0x2c0b710` tests both directions, starting with routes from the sender.
 
-Bind policies, trade, religion, the recipient capital and current Congress records where applicable. An absent manager represents no government, route or religion for that query. Supply the sender's favor table in minor bonus index order, and whole pressure by religion type. The recipient's faith, Congress minor, deal and trade views reflect control changes when bound. Other read models, including per-turn tributary lists, remain caller inputs.
+Bind policies, trade, religion, the recipient capital and current Congress records where applicable. An absent manager represents no government, route or religion for that query. Supply the sender's favor table in minor bonus index order. The sender's founded religion holds the whole [envoy pressure](religion_modifiers.md) counter. The recipient's faith, Congress minor, deal and trade views reflect control changes when bound. Other read models, including per-turn tributary lists, remain caller inputs.
 
 ## Receipt and consequences
 

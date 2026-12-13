@@ -1,5 +1,6 @@
 #include "c6/religion_effects.hpp"
 #include "c6/city_transfer.hpp"
+#include "c6/emergency_requirements.hpp"
 #include "c6/purchase.hpp"
 #include "c6/ranged_operations.hpp"
 #include "c6/religious_actions.hpp"
@@ -159,6 +160,98 @@ void pressure() {
     player.spread_distance = std::numeric_limits<Id>::max();
     player.ChangeSpreadDistance(1);
     check(player.GetSpreadDistance() == std::numeric_limits<Id>::min(), "signed distance wraps");
+    f.unchanged_rng();
+}
+
+void game_component() {
+    Fixture f;
+    components::Context context;
+    components::Game host{context, {}};
+    host.live.push_back({init::MakeHash("GameReligion"), "GameReligion", {},
+                         std::make_unique<rel::GameReligionComponent>(f.religions, f.faith)});
+    f.game.components = &host;
+    f.faith.pantheon_player = 1;
+    f.religions.rules.speed_percent = 50;
+    f.game.InitializeBaseComponents();
+    check(f.faith.pantheon_player == -1 && f.religions.GetMinimumFaithNextPantheon() == 12,
+          "game component initializes shared pantheon state");
+    f.faith.players[1].faith_q8 = 12 * 256;
+    const Id players[]{0, 1};
+    f.faith.DoTurn(players);
+    check(f.grants.State(1).religion.CanCreatePantheon(true, f.religions, f.faith),
+          "selected player meets the adjusted threshold");
+    host.UninitializeComponents();
+    check(f.faith.pantheon_player == -1 && f.religions.GetMinimumFaithNextPantheon() == INT32_MAX,
+          "game shutdown propagates to the same selector");
+    f.unchanged_rng();
+}
+
+void emergency_pressure() {
+    struct Observer : Fixture {
+        std::vector<std::tuple<Id, Id, Id>> changes;
+        congress::Emergency* current = nullptr;
+        void PlayerSignal(Id actor, Id owner, Id religion) override {
+            changes.emplace_back(actor, owner, religion);
+            current->members.clear();
+        }
+    } f;
+    congress::Manager session;
+    diplomacy::Manager diplomacy;
+    emergency::Manager manager{session, diplomacy};
+    emergency::Events events;
+    using Key = congress::EmergencyStore::Key;
+    requirements::EmergencyQueries queries{manager, events,
+        [](const requirements::Object& o) -> std::optional<Key> {
+            if (!o) return {};
+            return Key{0, 7, o->instance_id};
+        }, {}};
+    auto& game = f.religions;
+    auto& owner = f.grants.State(1).religion;
+    PlayerReligion other{2};
+    City city{3, 0}, near{3, 0}, far{1, 0};
+    rel::CityView first{city, owner, center}, second{near, other, {11, 4}}, third{far, owner, {2, 4}};
+    CityReligion subject{&first, {{2, 3, 80 * 256}}, 2};
+    CityReligion neighbor{&second, {{0, 3, 40 * 256}, {-1, 0, 10 * 256}}, 0};
+    CityReligion distant{&third};
+    CityReligion* cities[]{&subject, &distant, &neighbor};
+    game.ever_alive_cities = cities;
+    game.alive_cities = {cities, 2};
+    GrantReligiousPressureVersusEmergencyMembers burst;
+    check(burst.Initialize({}) && !burst.amount && !burst.range && burst.Apply(subject, game, queries),
+          "missing emergency interface is a successful no-op");
+    auto context = std::make_shared<requirements::ModifierObject>(17);
+    check(burst.Initialize(context, 40 * 256 + 1, 511) && burst.owner == context &&
+          burst.amount == 40 && burst.range == 1 && burst.Apply(subject, game, queries),
+          "retain context and ignore missing instance");
+    auto& e = session.emergencies.entries.emplace_back();
+    e.target = 0;
+    e.type = 7;
+    e.start = 17;
+    e.members = {1, 3, 1, 2};
+    f.current = &e;
+    game.religions.Edit() = {{2, 1, center}, {0, 2, {11, 4}}};
+    check(!burst.Apply(subject, game, queries) && f.changes.empty() && subject.entries.size() == 1,
+          "missing target religion rejects the entire burst");
+    game.religions.Edit().push_back({1, 0, {4, 4}});
+    manager.definitions[7].rewards.push_back({false, "BURST"});
+    manager.effects.attach = [&](const auto& event, const auto& name, bool active) {
+        check(&event == &e && name == "BURST" && active && burst.Apply(subject, game, queries),
+              "apply attached emergency reward");
+    };
+    manager.ApplyRewards(&e, false);
+    check(e.members.empty() && subject.entries.size() == 1 && subject.majority == 1 &&
+          subject.entries.front().pressure == 40 * 256 && subject.GetNumFollowers(1) == 3,
+          "member snapshot includes duplicates despite callback clearing the live roster");
+    check(f.changes.size() >= 3 && f.changes[0] == std::tuple{-1, 1, 2} &&
+          f.changes[1] == std::tuple{0, 1, 1} && f.changes[2] == std::tuple{0, 1, 1},
+          "add with no responsible player, then subtract per member on behalf of the target");
+    check(neighbor.entries.size() == 2 && neighbor.entries[0].type == -1 &&
+          neighbor.entries[0].pressure == 10 * 256 && neighbor.entries[1].type == 1 &&
+          neighbor.entries[1].pressure == 40 * 256 && distant.entries.empty(),
+          "wrapped range includes ever-alive cities, removes type zero and skips unfounded members");
+    check(!burst.SupportsRemove() && !burst.Remove(subject) && burst.Initialize(context, 256, -1) &&
+          burst.Apply(subject, game, queries) && subject.entries[0].pressure == 40 * 256,
+          "no removal and negative range excludes the subject itself");
     f.unchanged_rng();
 }
 
@@ -496,6 +589,8 @@ int main() {
         charges();
         beliefs();
         pressure();
+        game_component();
+        emergency_pressure();
         lifecycle();
         great_person_pressure();
         faith_modifiers();

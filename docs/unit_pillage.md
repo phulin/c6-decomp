@@ -66,7 +66,9 @@ each extra row before summing. Even district extras use the improvement
 index at `0x28df460` and the improvement percentage at `0x28df49e`.
 Healing skips escalation. The healing total controls whether to heal,
 but the actual damage change recomputes the base amount alone. Each
-positive kind can also grant the unit's separate faith bonus.
+positive kind can also grant the [unit religion](religion_modifiers.md)
+faith bonus. A nonzero district bonus takes precedence on a district.
+Otherwise an improvement can supply its own bonus.
 
 The joint-war callback returns partners in native order and the sharing
 percentage. An absent callback means no partners. The caller supplies

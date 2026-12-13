@@ -550,9 +550,8 @@ void World::AwardPlunder(StartingUnit& unit, const Plot& p) {
                     grants.GrantYield(partner, yields[i], whole(percent(total, partners.percent)), types);
             }
         }
-        const auto& effects = Effects(unit);
-        Id bonus = district != -1 ? effects.district_faith : 0;
-        if (bonus == 0 && improvement != -1) bonus = effects.improvement_faith;
+        Id bonus = district != -1 ? unit.religion.GetDistrictFaithOnPlunder() : 0;
+        if (bonus == 0 && improvement != -1) bonus = unit.religion.GetImprovementFaithOnPlunder();
         if (bonus != 0) grants.GrantYield(unit.owner, types.faith, whole(bonus), types);
     }
 }

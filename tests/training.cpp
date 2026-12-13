@@ -6,6 +6,7 @@
 #include "c6/found_city.hpp"
 #include "c6/espionage.hpp"
 #include "c6/relics.hpp"
+#include "c6/religion_effects.hpp"
 #include "c6/trade.hpp"
 
 #include <algorithm>
@@ -441,7 +442,9 @@ void CheckReligion() {
     f.defs[scout].tracks_religion = true;
     f.districts.districts = {&f.first, &f.second};
     f.zones[0].allows_holy_city = true;
-    f.live.extra_promotions = 2;
+    religion_effects::AdjustCityReligionExtraPromotions extra;
+    Check(extra.Initialize() && !extra.amount && extra.Initialize(767) && extra.Apply(f.city_religion),
+          "extra promotion amount uses whole units");
     Check(!f.Create() && f.player.units.empty() && !f.stats.GetNumUnitsConstructed(scout),
           "religion required before allocation");
     religion::CityView view{f.city, f.player.religion, west};
@@ -450,7 +453,7 @@ void CheckReligion() {
     f.religions.ever_alive_cities = cities;
     auto* unit = f.Create();
     Check(unit->operations.location == east && f.player.movement.units.at(unit->id).religion == 3 &&
-          f.live.GetNumExtraPromotions() == 2 && unit->stored_promotions == 2,
+          f.city_religion.GetNumExtraPromotions() == 2 && unit->stored_promotions == 2,
           "player majority and holy site override military district");
     const auto& moving = f.player.movement.units.at(unit->id);
     Check(unit->religion.GetReligionType(moving) == 3 &&
@@ -460,7 +463,9 @@ void CheckReligion() {
     Check(unit->stored_promotions == INT32_MIN + 1, "stored promotion addition wraps");
     const religion::ReligionData religions[]{{4, 0, east}};
     f.religions.religions = religions;
-    f.live.extra_promotions = -1;
+    Check(extra.Remove(f.city_religion) && !f.city_religion.GetNumExtraPromotions() &&
+          extra.Initialize(-1) && extra.Apply(f.city_religion) && f.city_religion.GetNumExtraPromotions() == -1,
+          "removal reverses the configured promotion count and negative fractions round down");
     unit = f.Create();
     Check(unit->operations.location == center && f.player.movement.units.at(unit->id).religion == 4 &&
           unit->stored_promotions == 0, "blocked holy fallback and founder precedence");

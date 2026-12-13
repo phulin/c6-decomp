@@ -1,4 +1,5 @@
 #include "c6/religion_effects.hpp"
+#include "c6/emergency_requirements.hpp"
 #include "c6/unit_lifetime.hpp"
 #include "c6/ranged_operations.hpp"
 
@@ -6,6 +7,123 @@ namespace c6::religion_effects {
 namespace {
 Id negate(Id value) { return Id(0u - std::uint32_t(value)); }
 } // namespace
+
+// Linux XP2 RVA 0x23479a0
+bool AdjustCityReligionExtraPromotions::Initialize(Q8 amount_q8) {
+    amount = amount_q8 >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x2347a20
+bool AdjustCityReligionExtraPromotions::Apply(CityReligion& subject) const {
+    subject.ChangeNumExtraPromotions(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2347a40
+bool AdjustCityReligionExtraPromotions::Remove(CityReligion& subject) const {
+    subject.ChangeNumExtraPromotions(negate(amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x23a9450
+bool AdjustUnitFaithOnDistrictPlunder::Initialize(Q8 amount_q8) {
+    amount = amount_q8 >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x23a94d0
+bool AdjustUnitFaithOnDistrictPlunder::Apply(UnitReligion& subject) const {
+    subject.ChangeDistrictFaithOnPlunder(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a94f0
+bool AdjustUnitFaithOnDistrictPlunder::Remove(UnitReligion& subject) const {
+    subject.ChangeDistrictFaithOnPlunder(negate(amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x23a9530
+bool AdjustUnitFaithOnImprovementPlunder::Initialize(Q8 amount_q8) {
+    amount = amount_q8 >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x23a95b0
+bool AdjustUnitFaithOnImprovementPlunder::Apply(UnitReligion& subject) const {
+    subject.ChangeImprovementFaithOnPlunder(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a95d0
+bool AdjustUnitFaithOnImprovementPlunder::Remove(UnitReligion& subject) const {
+    subject.ChangeImprovementFaithOnPlunder(negate(amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x23a8630
+bool AdjustReligionAwardsEnvoyReligiousPressure::Initialize(Q8 amount_q8) {
+    amount = amount_q8 >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x23a86b0
+bool AdjustReligionAwardsEnvoyReligiousPressure::Apply(GameReligion& game, Id type) const {
+    auto* data = game.EditReligion(type);
+    if (!data) return false;
+    data->SetAwardsEnvoyReligiousPressure(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a8710
+bool AdjustReligionAwardsEnvoyReligiousPressure::Remove(GameReligion&, Id) const { return false; }
+
+// Linux XP2 RVA 0x23ae5f0
+bool GrantReligiousPressureVersusEmergencyMembers::Initialize(
+    requirements::Object context, Q8 amount_q8, Q8 range_q8) {
+    owner = std::move(context);
+    amount = amount_q8 >> 8;
+    range = range_q8 >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x23ae710
+bool GrantReligiousPressureVersusEmergencyMembers::Apply(
+    const CityReligion& subject, const GameReligion& game, const requirements::EmergencyQueries& queries) const {
+    const auto key = queries.key(owner);
+    if (!key) return true;
+    const auto* emergency = queries.manager.congress.emergencies.EditEmergency(*key);
+    if (!emergency) return true;
+
+    const auto founded = [&](Id player) {
+        const auto* data = game.GetReligionCreatedByPlayer(player);
+        return data ? data->type : religion::none;
+    };
+    const Id type = founded(emergency->GetTarget());
+    if (type == religion::none) return false;
+    std::vector<Id> members;
+    for (auto it = emergency->GetMemberPlayers(); it != emergency->GetMemberPlayersEnd(); ++it)
+        members.push_back(founded(*it));
+
+    // The member list is a snapshot. Pressure changes can notify subscribers synchronously.
+    for (auto* city : game.ever_alive_cities) {
+        if (game.map.GetPlotDistance(city->GetCity().location, subject.GetCity().location) > range) continue;
+        city->AddReligiousPressure(type, Q8(std::uint32_t(amount) << 8), religion::none, game);
+        for (Id member : members) {
+            if (member != religion::none)
+                city->RemovePressureOneReligion(member, Q8(std::uint32_t(amount) << 8),
+                                                emergency->GetTarget(), game);
+        }
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x23aea20
+bool GrantReligiousPressureVersusEmergencyMembers::Remove(const CityReligion&) const { return false; }
+
+// Linux XP2 RVA 0x23aea30
+bool GrantReligiousPressureVersusEmergencyMembers::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x2357310
 bool AdjustUnitEvictPercent::Initialize(Q8 amount_q8) {

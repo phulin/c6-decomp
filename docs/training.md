@@ -30,8 +30,8 @@ Omitting the binding keeps the existing creation and purchase callbacks.
   city's religion by owner and ID, and the game religion manager. The
   [unit religion](religious_units.md) setter takes the training or game
   manager's `religion_hashes` in definition order. Without this lookup,
-  use resolved collection indices. The extra promotion
-  count comes from the city. Supply the ordered prerequisite buildings for
+  use resolved collection indices. A positive extra promotion
+  count on that same city religion becomes stored unit promotions. Supply the ordered prerequisite buildings for
   archaeologists, using −1 for unresolved references. Bind subscribers
   without invalidating the active objects, district traversal or definitions.
 
