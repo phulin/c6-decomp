@@ -392,6 +392,56 @@ void test_minor() {
         "minor starting signals include settler");
 }
 
+void test_unit_catalog() {
+    Fixture f;
+    auto& g = f.grants;
+    expect(g.size() == 22 && g.GetCount() == 22 && g.At(21) == &g.types.back() &&
+           !g.At(22) && !g.At(none) && !g.At(settler_hash), "catalog index has no hash fallback");
+    g.types.back().hash = settler_hash;
+    expect(g.Find("UNIT_SETTLER") == &g.types.back() && !g.Find("unit_settler"),
+           "name lookup hashes the exact name and uses the newest matching row");
+    g.types.clear();
+    expect(!g.size() && !g.GetCount() && !g.At(0) && !g.Find("UNIT_SETTLER"),
+           "empty unit catalog");
+}
+
+void test_unit_editors() {
+    Fixture f;
+    auto& g = f.grants;
+    auto& a = *g.Create(0, 1);
+    auto& b = *g.Create(1, 1);
+    auto& roster = g.State(1).movement;
+    auto& moving = roster.units.at(b.id);
+    b.EditArchaeology().artifact = 4;
+    b.EditEspionage().espionage_operation = 8;
+    b.EditTrade().plot = 12;
+    expect(b.GetArchaeology().artifact == 4 && b.GetEspionage().espionage_operation == 8 &&
+           b.GetTrade().plot == 12, "component editors share the borrowed records");
+    b.EditCombatModifiers().combat_modifier = -7;
+    b.EditHealthModifiers().friendly = 5;
+    b.EditMovementModifiers(g).extra_moves = 3;
+    expect(b.GetCombatModifiers().combat_modifier == -7 && b.health.GetHealthModifiers().friendly == 5 &&
+           moving.GetMovementModifiers().extra_moves == 3 && a.id == b.id &&
+           !a.EditMovementModifiers(g).extra_moves, "movement and health modifiers remain owner specific");
+    const auto before = b.GetGreatPerson();
+    auto person = b.EditGreatPerson();
+    person.individual = 13;
+    person.person_class = 6;
+    person.charges = 2;
+    expect(before.individual == 13 && before.person_class == 6 && before.charges == 2,
+           "great person views refer to all three fields");
+    auto* group = b.EditFormation(g);
+    expect(group && group == roster.GetFormation(b.id) && group != a.EditFormation(g),
+           "formation lookup uses owner and unit");
+    group->has_moved = true;
+    expect(roster.GetFormation(b.id)->has_moved, "formation edits reach live roster");
+    moving.formation.reset();
+    expect(!b.EditFormation(g), "detached formation");
+    moving.formation = second;
+    expect(!b.EditFormation(g) && !roster.formations.contains(second), "unresolved formation creates no entry");
+    expect(!f.gameplay.calls && !f.map_random.calls, "component edits consume no draws");
+}
+
 void test_lookup() {
     Fixture f;
     auto& g = f.grants;
@@ -1091,6 +1141,22 @@ void test_formation_attachment() {
     expect(roster.units.at(absent->id).formation == 0x50003, "absent attachment creates a new formation");
 }
 
+void test_grid_construction() {
+    UnitContainer grid;
+    expect(!grid.width && !grid.height && !grid.GetLayerCount() && grid.GetUnits(center).empty(),
+           "new unit container has no geometry or occupancy");
+    UnitLayer empty{3, 0, 7}, wrapped{4, 65536, 65536};
+    expect(!empty.GetGridSize() && empty.GetHeight() == 7 && !empty.Get(0) &&
+           !wrapped.GetGridSize() && !wrapped.Add({0, first}, 0), "grid product wraps in 32 bits");
+    UnitLayer cells{5, 3, 2};
+    expect(cells.GetGridSize() == 6 && !cells.GetAllocationCount() && !cells.Get(5) &&
+           cells.Add({0, first}, {2, 1}) && cells.Get(5) && !cells.Add({0, first}, 6),
+           "new sparse grid owns dimensions and starts with all cells empty");
+    expect(LayeredPlotCoord{center, none}.GetLayerID() == none &&
+           LayeredPlotCoord{west, 0x80000001u}.GetLayerID() == 0x80000001u,
+           "layer ID preserves all bits");
+}
+
 void test_layers() {
     Fixture f;
     auto& container = f.grants.occupants;
@@ -1556,6 +1622,8 @@ int main() {
         test_boosts_and_balances();
         test_upgrade();
         test_minor();
+        test_unit_catalog();
+        test_unit_editors();
         test_lookup();
         test_formation_strength();
         test_unit_reset();
@@ -1570,6 +1638,7 @@ int main() {
         test_tracked_grants();
         test_creation_parameters();
         test_formation_attachment();
+        test_grid_construction();
         test_layers();
         test_layer_queries();
         test_placement();
@@ -1633,20 +1702,10 @@ void test_0x1fe2670() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x1fe2670";
 }
-// XP2 test 0x1fcd120
-void test_0x1fcd120() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x1fcd120";
-}
 // XP2 test 0x2114a20
 void test_0x2114a20() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2114a20";
-}
-// XP2 test 0x265b2e0
-void test_0x265b2e0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x265b2e0";
 }
 // XP2 test 0x290b650
 void test_0x290b650() {
@@ -1658,16 +1717,6 @@ void test_0x2907780() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2907780";
 }
-// XP2 test 0x1fe82a0
-void test_0x1fe82a0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x1fe82a0";
-}
-// XP2 test 0x1fe2280
-void test_0x1fe2280() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x1fe2280";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -1676,11 +1725,6 @@ void test_0x1fe2280() {
 void test_0x2807b20() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2807b20";
-}
-// XP2 test 0x2beef60
-void test_0x2beef60() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2beef60";
 }
 #endif // XP2 scaffold
 
@@ -1691,20 +1735,10 @@ void test_0x2a4df00() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2a4df00";
 }
-// XP2 test 0x2a4df10
-void test_0x2a4df10() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a4df10";
-}
 // XP2 test 0x2a4df90
 void test_0x2a4df90() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2a4df90";
-}
-// XP2 test 0x2a4ef50
-void test_0x2a4ef50() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a4ef50";
 }
 // XP2 test 0x2a4e0c0
 void test_0x2a4e0c0() {
@@ -1734,11 +1768,6 @@ void test_0x2a4f050() {
 
 #if 0 // XP2 scaffold
 // GameCore::Map::UnitContainer
-// XP2 test 0x2a4e1e0
-void test_0x2a4e1e0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a4e1e0";
-}
 // XP2 test 0x2a4e240
 void test_0x2a4e240() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -1847,36 +1876,6 @@ void test_0x2c27370() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2c27370";
 }
-// XP2 test 0x24228b0
-void test_0x24228b0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x24228b0";
-}
-// XP2 test 0x2421030
-void test_0x2421030() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2421030";
-}
-// XP2 test 0x2423180
-void test_0x2423180() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2423180";
-}
-// XP2 test 0x24224d0
-void test_0x24224d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x24224d0";
-}
-// XP2 test 0x2422630
-void test_0x2422630() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2422630";
-}
-// XP2 test 0x2423e60
-void test_0x2423e60() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2423e60";
-}
 // XP2 test 0x2c28c90
 void test_0x2c28c90() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -1886,11 +1885,6 @@ void test_0x2c28c90() {
 void test_0x2c28e00() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2c28e00";
-}
-// XP2 test 0x21a3c00
-void test_0x21a3c00() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x21a3c00";
 }
 // XP2 test 0x2c283a0
 void test_0x2c283a0() {
@@ -1916,11 +1910,6 @@ void test_0x2c29040() {
 void test_0x2c295b0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2c295b0";
-}
-// XP2 test 0x24229e0
-void test_0x24229e0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x24229e0";
 }
 // XP2 test 0x265af30
 void test_0x265af30() {

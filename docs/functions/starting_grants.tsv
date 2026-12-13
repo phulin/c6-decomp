@@ -85,3 +85,19 @@ rva	implementation	test	status	limits
 0x2167940	c6::initialization::UnitContainer::GetUnitCount(PlotCoord)	tests/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
 0x2a4eab0	c6::initialization::UnitContainer::GetUnitCountByIndex(Id, Id, Id)	tests/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
 0x27b5c30	c6::initialization::UnitContainer::GetUnitCountByIndex(PlotCoord, Id)	tests/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x1fcd120	c6::initialization::StartingGrants::At	tests/starting_grants.cpp test_unit_catalog	implemented	Dense unit rows in collection order.
+0x265b2e0	c6::initialization::StartingGrants::Find	tests/starting_grants.cpp test_unit_catalog	implemented	Uses MakeHash and the existing numeric or hash lookup.
+0x1fe82a0	c6::initialization::StartingGrants::size	tests/starting_grants.cpp test_unit_catalog	implemented	-
+0x1fe2280	c6::initialization::StartingGrants::GetCount	tests/starting_grants.cpp test_unit_catalog	implemented	-
+0x24228b0	c6::initialization::StartingUnit::EditArchaeology	tests/starting_grants.cpp test_unit_editors	implemented	Embedded archaeology record.
+0x2421030	c6::initialization::StartingUnit::EditEspionage	tests/starting_grants.cpp test_unit_editors	implemented	Mission index on Operations. Spy manager owns other state.
+0x2423180	c6::initialization::StartingUnit::EditTrade	tests/starting_grants.cpp test_unit_editors	implemented	Embedded trade record.
+0x24224d0	c6::initialization::StartingUnit::EditCombatModifiers	tests/starting_grants.cpp test_unit_editors	implemented	Uses the combat fields on MeleeUnit.
+0x2422630	c6::initialization::StartingUnit::EditMovementModifiers	tests/starting_grants.cpp test_unit_editors	implemented	Requires the live owner and unit in the movement roster.
+0x2423e60	c6::initialization::StartingUnit::EditHealthModifiers	tests/starting_grants.cpp test_unit_editors	implemented	Healing modifiers on MeleeUnit.
+0x21a3c00	c6::initialization::StartingUnit::EditFormation	tests/starting_grants.cpp test_unit_editors	implemented	Resolves the live movement link by owner and full ID.
+0x24229e0	c6::initialization::StartingUnit::EditGreatPerson	tests/starting_grants.cpp test_unit_editors	implemented	Mutable view of individual, class and charges.
+0x2a4df10	c6::initialization::UnitLayer::UnitLayer	tests/starting_grants.cpp test_grid_construction	implemented	Sparse storage represents zeroed cells. Native allocator omitted.
+0x2a4ef50	c6::initialization::UnitLayer::GetGridSize	tests/starting_grants.cpp test_grid_construction	implemented	-
+0x2a4e1e0	c6::initialization::UnitContainer::UnitContainer	tests/starting_grants.cpp test_grid_construction	implemented	Standard containers own layer and cell storage.
+0x2beef60	c6::initialization::LayeredPlotCoord::GetLayerID	tests/starting_grants.cpp test_grid_construction	implemented	-

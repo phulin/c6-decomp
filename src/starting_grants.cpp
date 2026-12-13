@@ -70,6 +70,40 @@ std::optional<Id> quantity(const UnitGrant& row, Hash handicap) {
 // Linux XP2 RVA 0x21ac9e0
 const trade::Unit& StartingUnit::GetTrade() const { return trade; }
 
+// Linux XP2 RVA 0x24228b0
+player_operations::Archaeology& StartingUnit::EditArchaeology() { return archaeology; }
+
+// Linux XP2 RVA 0x2421030
+skip_turn::Operations& StartingUnit::EditEspionage() { return operations; }
+
+// Linux XP2 RVA 0x2423180
+trade::Unit& StartingUnit::EditTrade() { return trade; }
+
+// Linux XP2 RVA 0x24224d0
+combat::MeleeUnit& StartingUnit::EditCombatModifiers() { return health; }
+
+// Linux XP2 RVA 0x2423e60
+combat::HealingModifiers& StartingUnit::EditHealthModifiers() { return health.healing; }
+
+// Linux XP2 RVA 0x2422630
+movement::MovementModifiers& StartingUnit::EditMovementModifiers(StartingGrants& grants) {
+    return grants.players.at(owner).movement.units.at(id).modifiers;
+}
+
+// Linux XP2 RVA 0x21a3c00
+movement::Formation* StartingUnit::EditFormation(StartingGrants& grants) {
+    auto& roster = grants.players.at(owner).movement;
+    const auto link = roster.units.at(id).formation;
+    if (!link) return nullptr;
+    const auto it = roster.formations.find(*link);
+    return it == roster.formations.end() ? nullptr : &it->second;
+}
+
+// Linux XP2 RVA 0x24229e0
+EditableGreatPerson StartingUnit::EditGreatPerson() {
+    return {great_person_individual, great_person_class, great_person_charges};
+}
+
 // Local slot selection shared by units and formations. The maps own the objects.
 movement::Id ComponentSlots::Allocate(std::size_t count) {
     if (count > 0xffff) throw std::length_error("component slots exhausted");
@@ -138,13 +172,33 @@ GrantPlayer& StartingGrants::State(Id owner) {
     state.research_effects.boost_manager = boost_manager;
     state.culture.boost_manager = boost_manager;
     state.culture.owner = owner;
-    state.build_units.resize(types.size());
+    state.build_units.resize(GetCount());
     std::iota(state.build_units.begin(), state.build_units.end(), 0);
     return players.emplace(owner, std::move(state)).first->second;
 }
 
 const UnitType* StartingGrants::Definition(Id index) const {
-    return index >= 0 && static_cast<std::size_t>(index) < types.size() ? &types[index] : nullptr;
+    return At(static_cast<Hash>(index));
+}
+
+// Linux XP2 RVA 0x1fcd120
+const UnitType* StartingGrants::At(Hash index) const {
+    return index < types.size() ? &types[index] : nullptr;
+}
+
+// Linux XP2 RVA 0x265b2e0
+const UnitType* StartingGrants::Find(const char* name) const {
+    return FindUnitDefinition(MakeHash(name));
+}
+
+// Linux XP2 RVA 0x1fe82a0
+Hash StartingGrants::size() const {
+    return static_cast<Hash>(types.size());
+}
+
+// Linux XP2 RVA 0x1fe2280
+Hash StartingGrants::GetCount() const {
+    return size();
 }
 
 // Linux XP2 RVA 0x1ffc150
@@ -508,6 +562,19 @@ bool RemoveOccupant(std::vector<Occupant>& units, Occupant unit) {
     return true;
 }
 
+// Linux XP2 RVA 0x2beef60
+Hash LayeredPlotCoord::GetLayerID() const { return layer; }
+
+// Linux XP2 RVA 0x2a4e1e0
+UnitContainer::UnitContainer() = default;
+
+// Linux XP2 RVA 0x2a4df10
+UnitLayer::UnitLayer(Id layer, Hash columns, Hash rows)
+    : id(layer), width(columns), height(rows), grid_size(columns * rows) {}
+
+// Linux XP2 RVA 0x2a4ef50
+Hash UnitLayer::GetGridSize() const { return grid_size; }
+
 // Linux XP2 RVA 0x2a4ec80
 Id UnitLayer::GetID() const {
     return id;
@@ -520,12 +587,12 @@ Hash UnitLayer::GetAllocationCount() const {
 
 // Linux XP2 RVA 0x2a4ef70
 Hash UnitLayer::GetWidth() const {
-    return map.GetGridWidth();
+    return width;
 }
 
 // Linux XP2 RVA 0x2a4ef80
 Hash UnitLayer::GetHeight() const {
-    return map.GetGridHeight();
+    return height;
 }
 
 // Linux XP2 RVA 0x2a4e170
@@ -537,7 +604,7 @@ bool UnitLayer::Contains(Occupant unit, Id x, Id y) const {
 // Linux XP2 RVA 0x2a4e1a0
 void UnitLayer::Clear(Id x, Id y) {
     // This overload leaves the allocation counter unchanged.
-    plots.erase(map.GetPlotIndex(x, y));
+    plots.erase(Hash(y) * width + Hash(x));
 }
 
 // Linux XP2 RVA 0x2a4ddc0
@@ -645,7 +712,7 @@ std::span<const Occupant> UnitContainer::GetUnits(PlotCoord location) const {
 
 // Linux XP2 RVA 0x21a3c30
 std::span<const Occupant> UnitContainer::GetUnits(const LayeredPlotCoord& plot) const {
-    return GetUnits(plot.location.x, plot.location.y, Id(plot.layer));
+    return GetUnits(plot.location.x, plot.location.y, Id(plot.GetLayerID()));
 }
 
 // Linux XP2 RVA 0x213d060
@@ -686,19 +753,19 @@ Id UnitContainer::GetUnitCountByIndex(PlotCoord location, Id index) const {
 
 // Linux XP2 RVA 0x2a4e010
 const std::vector<Occupant>* UnitLayer::Get(Hash index) const {
-    if (!map.IsPlot(index)) return nullptr;
+    if (index >= grid_size) return nullptr;
     const auto it = plots.find(index);
     return it == plots.end() ? nullptr : &it->second;
 }
 
 // Linux XP2 RVA 0x2a4e030
 const std::vector<Occupant>* UnitLayer::Get(PlotCoord location) const {
-    return Get(map.GetPlotIndex(location));
+    return Get(Hash(location.y) * width + Hash(location.x));
 }
 
 // Linux XP2 RVA 0x2a4e040
 bool UnitLayer::Add(Occupant unit, Hash index) {
-    if (!map.IsPlot(index)) return false;
+    if (index >= grid_size) return false;
     auto [it, created] = plots.try_emplace(index);
     if (created) ++allocations;
     if (!FindOccupant(it->second, unit)) it->second.push_back(unit);
@@ -707,12 +774,12 @@ bool UnitLayer::Add(Occupant unit, Hash index) {
 
 // Linux XP2 RVA 0x2a4e0b0
 bool UnitLayer::Add(Occupant unit, PlotCoord location) {
-    return Add(unit, map.GetPlotIndex(location));
+    return Add(unit, Hash(location.y) * width + Hash(location.x));
 }
 
 // Linux XP2 RVA 0x2a4e100
 bool UnitLayer::Remove(Occupant unit, PlotCoord location) {
-    const auto it = plots.find(map.GetPlotIndex(location));
+    const auto it = plots.find(Hash(location.y) * width + Hash(location.x));
     if (it == plots.end()) return false;
     if (!RemoveOccupant(it->second, unit)) return false;
     if (it->second.empty()) {
@@ -725,8 +792,9 @@ bool UnitLayer::Remove(Occupant unit, PlotCoord location) {
 // Linux XP2 RVA 0x2a4dd00
 UnitLayer& UnitContainer::AddLayer(Id layer, const Map& map) {
     if (auto* existing = FindLayer(layer)) return *existing;
-    layers.push_back({layer, map});
-    return layers.back();
+    // Standalone placements may supply geometry before map initialization.
+    if (!width && !height) Initialize(map.GetGridWidth(), map.GetGridHeight());
+    return layers.emplace_back(layer, width, height);
 }
 
 // Linux XP2 RVA 0x2a4e6c0
@@ -1437,8 +1505,8 @@ void StartingGrants::ResetUnit(StartingUnit& unit) {
     unit.wall_attack_classes.clear();
     unit.bypass_order.clear();
     unit.wall_attack_order.clear();
-    unit.archaeology.Reset();
-    unit.operations.espionage_operation = -1;
+    unit.EditArchaeology().Reset();
+    unit.EditEspionage().espionage_operation = -1;
     if (experience) GetExperience(unit).Reset();
     else {
         unit.promotions.clear();
@@ -1450,7 +1518,7 @@ void StartingGrants::ResetUnit(StartingUnit& unit) {
     const auto* type = unit.GetDefinition(*this);
     if (type) unit.religion.Reset(moving, *type);
     else unit.religion.Reset(moving, {});
-    unit.trade.Reset();
+    unit.EditTrade().Reset();
     unit.hero_ranged_modifier = 0;
     heroes::RosterHero{&unit}.Reset();
     if (component) component(UnitComponent::reset, unit);
@@ -1492,7 +1560,7 @@ bool StartingGrants::InitializeUnit(StartingUnit& unit, bool starts_levied, bool
     unit.veteran.discount = 0;
     unit.levied = starts_levied;
     unit.vision.through_features = unit.vision.through_terrain = false;
-    unit.health.healing.Reset(moving);
+    unit.EditHealthModifiers().Reset(moving);
     unit.health.religious_healing.Reset();
     unit_sight::SightModifiers::Reset(unit);
     unit_state::AttackRangeModifiers{unit}.Reset();
@@ -1527,7 +1595,7 @@ bool StartingGrants::InitializeUnit(StartingUnit& unit, bool starts_levied, bool
     heroes::RosterHero{}.Initialize(unit);
     if (component) component(UnitComponent::hero, unit);
     if (type.archaeologist) {
-        unit.archaeology.Initialize(unit.id);
+        unit.EditArchaeology().Initialize(unit.id);
         if (component) component(UnitComponent::archaeology, unit);
     }
     if (component && type.spy) component(UnitComponent::espionage, unit);
@@ -1668,7 +1736,7 @@ void StartingGrants::InitializeStartingState(Id owner) {
     const bool is_major = slot.IsMajor();
     const bool has_objects = !state.units.empty() || player.first_unit || player.settler ||
         !player.city_order.empty() || player.capital;
-    if (!has_objects && (is_major || FindUnitDefinition(MakeHash("UNIT_SETTLER")))) {
+    if (!has_objects && (is_major || Find("UNIT_SETTLER"))) {
         bool first = true;
         if (!is_major) {
             if (auto* unit = InitUnitByName(owner, "UNIT_SETTLER", start)) {
@@ -1774,17 +1842,9 @@ c6::initialization::StartingGrants::iterator c6::initialization::StartingGrants:
 c6::initialization::StartingGrants::const_iterator c6::initialization::StartingGrants::end() const {
     throw "TODO: reconstruct 0x1fe2670";
 }
-// XP2 pending 0x1fcd120
-const GameCore::Definition::Unit * c6::initialization::StartingGrants::At(uint32_t index) const {
-    throw "TODO: reconstruct 0x1fcd120";
-}
 // XP2 pending 0x2114a20
 const GameCore::Definition::Unit * c6::initialization::StartingGrants::AtRow(int32_t rowid) const {
     throw "TODO: reconstruct 0x2114a20";
-}
-// XP2 pending 0x265b2e0
-const GameCore::Definition::Unit * c6::initialization::StartingGrants::Find(const char * t) const {
-    throw "TODO: reconstruct 0x265b2e0";
 }
 // XP2 pending 0x290b650
 int32_t c6::initialization::StartingGrants::FindIndex(uint32_t uiHashOrIndex) const {
@@ -1794,14 +1854,6 @@ int32_t c6::initialization::StartingGrants::FindIndex(uint32_t uiHashOrIndex) co
 int32_t c6::initialization::StartingGrants::FindIndex(const char * t) const {
     throw "TODO: reconstruct 0x2907780";
 }
-// XP2 pending 0x1fe82a0
-uint32_t c6::initialization::StartingGrants::size() const {
-    throw "TODO: reconstruct 0x1fe82a0";
-}
-// XP2 pending 0x1fe2280
-uint32_t c6::initialization::StartingGrants::GetCount() const {
-    throw "TODO: reconstruct 0x1fe2280";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -1809,10 +1861,6 @@ uint32_t c6::initialization::StartingGrants::GetCount() const {
 // XP2 pending 0x2807b20
 c6::initialization::LayeredPlotCoord::LayeredPlotCoord(const GameCore::LayeredPlotCoord & rhs) {
     throw "TODO: reconstruct 0x2807b20";
-}
-// XP2 pending 0x2beef60
-uint c6::initialization::LayeredPlotCoord::GetLayerID() const {
-    throw "TODO: reconstruct 0x2beef60";
 }
 #endif // XP2 scaffold
 
@@ -1822,17 +1870,9 @@ uint c6::initialization::LayeredPlotCoord::GetLayerID() const {
 c6::initialization::UnitLayer::UnitLayer() {
     throw "TODO: reconstruct 0x2a4df00";
 }
-// XP2 pending 0x2a4df10
-c6::initialization::UnitLayer::UnitLayer(uint uiWidth, uint uiHeight, GameCore::Map::ComponentIDFixedVectorAllocator * pkAllocator) {
-    throw "TODO: reconstruct 0x2a4df10";
-}
 // XP2 pending 0x2a4df90
 c6::initialization::UnitLayer::~UnitLayer() {
     throw "TODO: reconstruct 0x2a4df90";
-}
-// XP2 pending 0x2a4ef50
-uint c6::initialization::UnitLayer::GetGridSize() const {
-    throw "TODO: reconstruct 0x2a4ef50";
 }
 // XP2 pending 0x2a4e0c0
 GameCore::Map::ComponentIDFixedVector * c6::initialization::UnitLayer::Add(int iX, int iY) {
@@ -1858,10 +1898,6 @@ c6::initialization::UnitLayer::UnitLayer(uint uiID, GameCore::Map::SparseCompone
 
 #if 0 // XP2 scaffold
 // GameCore::Map::UnitContainer
-// XP2 pending 0x2a4e1e0
-c6::initialization::UnitContainer::UnitContainer() {
-    throw "TODO: reconstruct 0x2a4e1e0";
-}
 // XP2 pending 0x2a4e240
 c6::initialization::UnitContainer::~UnitContainer() {
     throw "TODO: reconstruct 0x2a4e240";
@@ -1950,30 +1986,6 @@ bool c6::initialization::StartingUnit::RestoreVisibility() {
 void c6::initialization::StartingUnit::SetImmobile(bool bValue) {
     throw "TODO: reconstruct 0x2c27370";
 }
-// XP2 pending 0x24228b0
-GameCore::Unit::Archaeology & c6::initialization::StartingUnit::EditArchaeology() {
-    throw "TODO: reconstruct 0x24228b0";
-}
-// XP2 pending 0x2421030
-GameCore::Unit::Espionage & c6::initialization::StartingUnit::EditEspionage() {
-    throw "TODO: reconstruct 0x2421030";
-}
-// XP2 pending 0x2423180
-GameCore::Unit::Trade & c6::initialization::StartingUnit::EditTrade() {
-    throw "TODO: reconstruct 0x2423180";
-}
-// XP2 pending 0x24224d0
-GameCore::Unit::CombatModifiers & c6::initialization::StartingUnit::EditCombatModifiers() {
-    throw "TODO: reconstruct 0x24224d0";
-}
-// XP2 pending 0x2422630
-GameCore::Unit::MovementModifiers & c6::initialization::StartingUnit::EditMovementModifiers() {
-    throw "TODO: reconstruct 0x2422630";
-}
-// XP2 pending 0x2423e60
-GameCore::Unit::HealthModifiers & c6::initialization::StartingUnit::EditHealthModifiers() {
-    throw "TODO: reconstruct 0x2423e60";
-}
 // XP2 pending 0x2c28c90
 void c6::initialization::StartingUnit::ChangeDisasterCharges(int iChange) {
     throw "TODO: reconstruct 0x2c28c90";
@@ -1981,10 +1993,6 @@ void c6::initialization::StartingUnit::ChangeDisasterCharges(int iChange) {
 // XP2 pending 0x2c28e00
 int c6::initialization::StartingUnit::GetNoDefensiveBonusCount() const {
     throw "TODO: reconstruct 0x2c28e00";
-}
-// XP2 pending 0x21a3c00
-GameCore::Formation::Instance * c6::initialization::StartingUnit::EditFormation() {
-    throw "TODO: reconstruct 0x21a3c00";
 }
 // XP2 pending 0x2c283a0
 int c6::initialization::StartingUnit::GetFormationID() const {
@@ -2005,10 +2013,6 @@ void c6::initialization::StartingUnit::ChangeUpgradeDiscount(int iDiscount) {
 // XP2 pending 0x2c295b0
 int c6::initialization::StartingUnit::GetAbilityCount(GameCore::UnitAbilityTypes eAbility) const {
     throw "TODO: reconstruct 0x2c295b0";
-}
-// XP2 pending 0x24229e0
-GameCore::Unit::GreatPerson & c6::initialization::StartingUnit::EditGreatPerson() {
-    throw "TODO: reconstruct 0x24229e0";
 }
 // XP2 pending 0x265af30
 bool c6::initialization::StartingUnit::IsHero() const {

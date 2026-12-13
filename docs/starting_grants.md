@@ -222,6 +222,17 @@ Training refreshes that value on rank changes. Call
 `GrantPlayer::RefreshFormationStrength` when importing a ranked unit
 or directly changing its domain.
 
+The component editors expose the same records as the read-only views.
+Pass the live grants manager to edit movement modifiers or the current
+formation. Both use the owner and full unit ID, so duplicate IDs across
+players stay separate. A missing formation link returns null. The Great
+Person editor borrows all three fields for the lifetime of the unit.
+Native archive change tracking inside the variable wrappers is external.
+
+The unit catalog uses a dense vector. `At` only accepts a collection index.
+`Find` hashes the name before using the numeric or hash lookup. The new
+catalog and editor checks use synthetic records.
+
 ## Verification and limits
 
 `tests/starting_grants.cpp` checks the four unit IDs, type indices and
@@ -254,6 +265,11 @@ checks only its first layer for allocations and matching dimensions when
 deciding whether to keep existing layers. A single-cell clear erases the
 cell but leaves its allocation count unchanged. Removing its last unit
 decrements the count and a full layer clear resets it.
+
+Each grid retains its dimensions at construction and uses the low 32 bits
+of their product for index bounds. Absent cells represent null pointers.
+Standalone placement can supply map dimensions when both container
+dimensions are still zero. The tests cover empty, wrapped and small grids.
 
 Default counts use the first allocated layer. Default unit lists resolve
 layer ID zero. The tests create layer 8 first to distinguish these paths.

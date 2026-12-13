@@ -101,6 +101,7 @@ struct LayeredPlotCoord {
     PlotCoord location;
     Hash layer;
     LayeredPlotCoord(const PlotCoord&, Hash layer);
+    [[nodiscard]] Hash GetLayerID() const;
 
 #if 0 // XP2 scaffold
 // GameCore::LayeredPlotCoord
@@ -119,8 +120,6 @@ public:
     LayeredPlotCoord(const FGXInt2 &, uint);
     // XP2 declaration 0x2807b20
     LayeredPlotCoord(const GameCore::LayeredPlotCoord & rhs);
-    // XP2 declaration 0x2beef60  stock game-access
-    uint GetLayerID() const;
     // No separate body
     bool HasValidLayerID() const;
 #endif // XP2 scaffold
@@ -132,6 +131,12 @@ struct GreatPerson {
     const Id& person_class;
     const Id& charges;
     [[nodiscard]] bool IsGreatPerson() const;
+};
+
+struct EditableGreatPerson {
+    Id& individual;
+    Id& person_class;
+    Id& charges;
 };
 
 struct UnitValidation;
@@ -158,6 +163,14 @@ struct StartingUnit {
     void PostAutoArchiveCreate(StartingGrants&);
     trade::Unit trade{{owner, id}};
     [[nodiscard]] const trade::Unit& GetTrade() const;
+    [[nodiscard]] player_operations::Archaeology& EditArchaeology();
+    [[nodiscard]] skip_turn::Operations& EditEspionage();
+    [[nodiscard]] trade::Unit& EditTrade();
+    [[nodiscard]] combat::MeleeUnit& EditCombatModifiers();
+    [[nodiscard]] combat::HealingModifiers& EditHealthModifiers();
+    [[nodiscard]] movement::MovementModifiers& EditMovementModifiers(StartingGrants&);
+    [[nodiscard]] movement::Formation* EditFormation(StartingGrants&);
+    [[nodiscard]] EditableGreatPerson EditGreatPerson();
     Id barbarian_tribe = -1;
     unit_sight::State vision{};
     // Optional unit properties 0xa61b2d8c and 0x22d3a66a for individual levies.
@@ -281,20 +294,8 @@ public:
     void ChangeAllHealing(int);
     // No separate body
     void ChangeAllHealingReligion(int);
-    // XP2 declaration 0x24228b0  stock game-access
-    GameCore::Unit::Archaeology & EditArchaeology();
-    // XP2 declaration 0x2421030  stock game-access
-    GameCore::Unit::Espionage & EditEspionage();
-    // XP2 declaration 0x2423180  stock game-access
-    GameCore::Unit::Trade & EditTrade();
     // No separate body
     void SetIgnoreTerrainCost(bool);
-    // XP2 declaration 0x24224d0  stock game-access
-    GameCore::Unit::CombatModifiers & EditCombatModifiers();
-    // XP2 declaration 0x2422630  stock game-access
-    GameCore::Unit::MovementModifiers & EditMovementModifiers();
-    // XP2 declaration 0x2423e60  stock game-access
-    GameCore::Unit::HealthModifiers & EditHealthModifiers();
     // No separate body
     GameCore::Unit::HealthReligionModifiers & EditHealthReligionModifiers();
     // XP2 declaration 0x2c28c90
@@ -305,8 +306,6 @@ public:
     int GetAirSlotModifier() const;
     // XP2 declaration 0x2c28e00
     int GetNoDefensiveBonusCount() const;
-    // XP2 declaration 0x21a3c00  stock game-access
-    GameCore::Formation::Instance * EditFormation();
     // XP2 declaration 0x2c283a0
     int GetFormationID() const;
     // XP2 declaration 0x24227f0
@@ -317,8 +316,6 @@ public:
     void ChangeUpgradeDiscount(int iDiscount);
     // XP2 declaration 0x2c295b0
     int GetAbilityCount(GameCore::UnitAbilityTypes eAbility) const;
-    // XP2 declaration 0x24229e0  stock game-access
-    GameCore::Unit::GreatPerson & EditGreatPerson();
     // XP2 declaration 0x265af30
     bool IsHero() const;
     // XP2 declaration 0x265ae50
@@ -450,7 +447,9 @@ bool RemoveOccupant(std::vector<Occupant>&, Occupant);
 
 struct UnitLayer {
     Id id;
-    const Map& map;
+    Hash width, height, grid_size;
+    UnitLayer(Id layer, Hash columns, Hash rows);
+    [[nodiscard]] Hash GetGridSize() const;
     std::map<Hash, std::vector<Occupant>> plots{};
     Hash allocations = 0;
 
@@ -475,12 +474,8 @@ struct UnitLayer {
 public:
     // XP2 declaration 0x2a4df00
     UnitLayer();
-    // XP2 declaration 0x2a4df10  stock constructor
-    UnitLayer(uint uiWidth, uint uiHeight, GameCore::Map::ComponentIDFixedVectorAllocator * pkAllocator);
     // XP2 declaration 0x2a4df90
     ~UnitLayer();
-    // XP2 declaration 0x2a4ef50
-    uint GetGridSize() const;
     // XP2 declaration 0x2a4e0c0
     GameCore::Map::ComponentIDFixedVector * Add(int iX, int iY);
     // XP2 declaration 0x2a4de10
@@ -500,6 +495,7 @@ public:
 };
 
 struct UnitContainer {
+    UnitContainer();
     std::deque<UnitLayer> layers{};
     Hash width = 0, height = 0;
     void Initialize(Hash columns, Hash rows);
@@ -534,8 +530,6 @@ struct UnitContainer {
 #if 0 // XP2 scaffold
 // GameCore::Map::UnitContainer
 public:
-    // XP2 declaration 0x2a4e1e0  stock constructor
-    UnitContainer();
     // XP2 declaration 0x2a4e240
     ~UnitContainer();
     // XP2 declaration 0x2a4e2d0
@@ -645,6 +639,10 @@ struct StartingGrants {
     const UnitValidation* unit_validation = nullptr;
     [[nodiscard]] std::optional<research::BoostPlayer> FindBoostPlayer(Id owner);
     GrantPlayer& State(Id owner);
+    [[nodiscard]] const UnitType* At(Hash index) const;
+    [[nodiscard]] const UnitType* Find(const char* name) const;
+    [[nodiscard]] Hash size() const;
+    [[nodiscard]] Hash GetCount() const;
     [[nodiscard]] const UnitType* FindUnitDefinition(Hash key) const;
     [[nodiscard]] Id AdjustForGameSpeed(Id value) const;
     void GrantYield(Id owner, Id yield, Id amount_q8, const plot_yield::YieldTypes& indices);
@@ -722,20 +720,12 @@ public:
     c6::initialization::StartingGrants::const_iterator end() const;
     // No separate body
     c6::initialization::StartingGrants::const_iterator cend() const;
-    // XP2 declaration 0x1fcd120  stock catalog-lookup
-    const GameCore::Definition::Unit * At(uint32_t index) const;
     // XP2 declaration 0x2114a20
     const GameCore::Definition::Unit * AtRow(int32_t rowid) const;
-    // XP2 declaration 0x265b2e0  stock catalog-lookup
-    const GameCore::Definition::Unit * Find(const char * t) const;
     // XP2 declaration 0x290b650
     int32_t FindIndex(uint32_t uiHashOrIndex) const;
     // XP2 declaration 0x2907780
     int32_t FindIndex(const char * t) const;
-    // XP2 declaration 0x1fe82a0  stock catalog-lookup
-    uint32_t size() const;
-    // XP2 declaration 0x1fe2280  stock catalog-lookup
-    uint32_t GetCount() const;
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
