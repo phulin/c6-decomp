@@ -116,3 +116,31 @@ It verifies both +15 percent bonuses and explicitly delivers the removal
 event to check reversal. That final event is synthetic. The ordered
 membership and effect checks use the pinned XP2 disassembly and local
 rules evidence. No original engine comparison ran for this integration.
+
+## City requirements
+
+The [governor leaves](functions/governor_requirements.tsv) use the common
+[requirement system](requirements.md). Route the gameplay signals through
+`GovernorSignals::Dispatch`. The test first asks the subject for a city
+interface. It tries the context only if that interface is missing. A valid
+interface can still report no assigned city. Event handlers check the
+subject alone and compare city component IDs before reevaluation.
+
+| Leaf | Condition after finding an assigned governor | Events that invalidate it |
+| --- | --- | --- |
+| CityHasGovernor | Established by default | Established, assigned, removed |
+| CityHasGovernorWithXTitles | Established by default and title count at least Amount | Established, removed, any governor promotion |
+| CityHasSpecificGovernorPromotion | Established by default and has GovernorPromotionType | Established, removed |
+
+All three accept a false Established argument. Amount defaults to zero
+and uses the integer part of the signed Q8 argument. Supply a valid
+promotion index for the third leaf. A promotion alone does not invalidate
+that leaf. Its cached state can differ from a direct test until a matching
+city event.
+
+The [direct tests](../tests/governor_requirements.cpp) use synthetic
+signals and an establishment call on a live governor. They cover city
+mismatch, subject and context lookup, title thresholds and subscription
+differences. Evidence comes from `c6-re/docs/linux-governor-base-effects.md`
+and the XP2 instructions at `0x23b1150`, `0x23b1660` and `0x23b1fc0`
+and their test and callback bodies. No native comparison ran.

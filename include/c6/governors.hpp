@@ -141,6 +141,7 @@ struct Instance {
 
     Hash GetID() const;
     Int GetType() const;
+    bool IsEstablished() const;
     CityID GetComponentID() const;
     void ChangeFaithPurchaseDistricts(Int delta);
     [[nodiscard]] bool GetCanFaithPurchaseDistricts() const;

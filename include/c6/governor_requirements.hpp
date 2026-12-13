@@ -1,0 +1,71 @@
+#pragma once
+
+#include "c6/governor_effects.hpp"
+
+namespace c6::governors {
+
+struct GovernorSignals {
+    requirements::Signal<const Site&> established, assigned, removed;
+    requirements::Signal<const Instance&, Int> promoted;
+    void Dispatch(Signal event, const Instance& governor, Site* city, Int promotion);
+};
+
+// A disengaged optional means the object has no city interface. An engaged
+// null pointer is a city interface with no current city, e.g. an idle governor.
+struct GovernorQueries {
+    GovernorSignals& signals;
+    std::function<std::optional<const Site*>(const requirements::Object&)> city;
+    std::function<const Governors*(Int)> player;
+};
+
+class GovernorRequirement : public requirements::SimpleRequirement {
+public:
+    explicit GovernorRequirement(GovernorQueries queries, std::optional<bool> established = {})
+        : queries_(std::move(queries)), require_established_(established.value_or(true)) {}
+    ~GovernorRequirement() override;
+protected:
+    const Instance* Assigned() const;
+    void CheckCity(const Site& site);
+    void Unsubscribe();
+    GovernorQueries queries_;
+    bool require_established_;
+    requirements::Unsubscribe first_, second_, third_;
+};
+
+class CityHasGovernor final : public GovernorRequirement {
+public:
+    using GovernorRequirement::GovernorRequirement;
+    bool OnInitialize(const requirements::Parameters&) override;
+    requirements::State Test() override;
+    void OnGovernorEstablished(const Site&);
+    void OnGovernorAssigned(const Site&);
+    void OnGovernorRemoved(const Site&);
+};
+
+class CityHasGovernorWithXTitles final : public GovernorRequirement {
+public:
+    CityHasGovernorWithXTitles(GovernorQueries queries, std::optional<Int> amount_q8 = {},
+                               std::optional<bool> established = {});
+    bool OnInitialize(const requirements::Parameters&) override;
+    requirements::State Test() override;
+    void OnGovernorEstablished(const Site&);
+    void OnGovernorRemoved(const Site&);
+    void OnGovernorPromoted(const Instance&, Int);
+private:
+    std::optional<Int> amount_q8_;
+    Int titles_ = 0;
+};
+
+class CityHasSpecificGovernorPromotion final : public GovernorRequirement {
+public:
+    CityHasSpecificGovernorPromotion(GovernorQueries queries, Int promotion,
+                                     std::optional<bool> established = {});
+    bool OnInitialize(const requirements::Parameters&) override;
+    requirements::State Test() override;
+    void OnGovernorEstablished(const Site&);
+    void OnGovernorRemoved(const Site&);
+private:
+    Int promotion_;
+};
+
+} // namespace c6::governors

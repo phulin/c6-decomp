@@ -1,0 +1,24 @@
+rva	implementation	test	status	limits
+0x23b1150	c6::governors::CityHasGovernor::OnInitialize	tests/governor_requirements.cpp assignment	implemented	Caller supplies resolved arguments and city interfaces
+0x23b1430	c6::governors::CityHasGovernor::Test	tests/governor_requirements.cpp assignment	implemented	-
+0x23b14c0	c6::governors::CityHasGovernor::OnGovernorEstablished	tests/governor_requirements.cpp assignment	implemented	-
+0x23b1540	c6::governors::CityHasGovernor::OnGovernorAssigned	tests/governor_requirements.cpp assignment	implemented	-
+0x23b15c0	c6::governors::CityHasGovernor::OnGovernorRemoved	tests/governor_requirements.cpp assignment	implemented	-
+0x23b1660	c6::governors::CityHasGovernorWithXTitles::OnInitialize	tests/governor_requirements.cpp titles	implemented	Caller supplies resolved arguments and city interfaces
+0x23b19b0	c6::governors::CityHasGovernorWithXTitles::Test	tests/governor_requirements.cpp titles	implemented	-
+0x23b1a50	c6::governors::CityHasGovernorWithXTitles::OnGovernorEstablished	tests/governor_requirements.cpp titles	implemented	-
+0x23b1ad0	c6::governors::CityHasGovernorWithXTitles::OnGovernorRemoved	tests/governor_requirements.cpp titles	implemented	-
+0x23b1b50	c6::governors::CityHasGovernorWithXTitles::OnGovernorPromoted	tests/governor_requirements.cpp titles	implemented	-
+0x23b1fc0	c6::governors::CityHasSpecificGovernorPromotion::OnInitialize	tests/governor_requirements.cpp promotion	implemented	Caller supplies resolved arguments and city interfaces
+0x23b2230	c6::governors::CityHasSpecificGovernorPromotion::Test	tests/governor_requirements.cpp promotion	implemented	Valid loaded promotion index
+0x23b22e0	c6::governors::CityHasSpecificGovernorPromotion::OnGovernorEstablished	tests/governor_requirements.cpp promotion	implemented	-
+0x23b2360	c6::governors::CityHasSpecificGovernorPromotion::OnGovernorRemoved	tests/governor_requirements.cpp promotion	implemented	-
+0x240f930	c6::governors::CityHasGovernor::OnInitialize OnGovernorEstablished callback	tests/governor_requirements.cpp assignment	implemented	-
+0x240fa10	c6::governors::CityHasGovernor::OnInitialize OnGovernorAssigned callback	tests/governor_requirements.cpp assignment	implemented	-
+0x240faf0	c6::governors::CityHasGovernor::OnInitialize OnGovernorRemoved callback	tests/governor_requirements.cpp assignment	implemented	-
+0x240fbd0	c6::governors::CityHasGovernorWithXTitles::OnInitialize OnGovernorEstablished callback	tests/governor_requirements.cpp titles	implemented	-
+0x240fcb0	c6::governors::CityHasGovernorWithXTitles::OnInitialize OnGovernorRemoved callback	tests/governor_requirements.cpp titles	implemented	-
+0x240fd90	c6::governors::CityHasGovernorWithXTitles::OnInitialize OnGovernorPromoted callback	tests/governor_requirements.cpp titles	implemented	-
+0x2410030	c6::governors::CityHasSpecificGovernorPromotion::OnInitialize OnGovernorEstablished callback	tests/governor_requirements.cpp promotion	implemented	-
+0x2410110	c6::governors::CityHasSpecificGovernorPromotion::OnInitialize OnGovernorRemoved callback	tests/governor_requirements.cpp promotion	implemented	-
+0x2429930	c6::governors::Instance::IsEstablished	tests/governor_requirements.cpp assignment	implemented	-
