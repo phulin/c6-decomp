@@ -2,6 +2,9 @@
 
 #include "c6/deploy_operations.hpp"
 #include "c6/espionage.hpp"
+#include "c6/melee_operations.hpp"
+#include "c6/relics.hpp"
+#include "c6/religious_actions.hpp"
 #include "c6/unit_pillage.hpp"
 #include "c6/visibility.hpp"
 
@@ -471,44 +474,115 @@ bool World::GenerateAirCombatResults(Results* r, Random* random) const {
     return true;
 }
 
-void World::resolve_support(const Results& r, Id initial) const {
+// Linux XP2 RVA 0x28c9640
+void World::SendUnitDeathNotification(const Results& r, Slot victim, Slot victor) const {
+    const auto& unit = *r.GetUnit(victim);
+    const auto* other = r.GetUnit(victor);
+    if (unit_notification) unit_notification(unit.orders.unit.owner, 0x3f11d594, r.GetLocation());
+    else emit(victim == Slot::attacker ? Step::attacker_death_notice :
+              victim == Slot::interceptor ? Step::interceptor_death_notice : Step::death_notice, r);
+    if (unit_killed) unit_killed(unit, other);
+}
+
+void World::air_relic(const Results& r, Slot victim) const {
+    const auto& unit = r.GetUnit(victim)->xp.state.unit;
+    if (Hash(unit.religion.IsRelicUponDeath()) != relics::governor) return;
+    if (religious && religious->actions.relics)
+        religious->actions.relics(unit.owner).CreateRelic(unit.operations.location, relics::governor);
+    else emit(Step::create_relic, r);
+}
+
+void World::air_defeat_event(const Results& r, Slot victim, Slot victor) const {
+    if (unit_defeated) unit_defeated(0x754cbd1b, *r.GetUnit(victim), *r.GetUnit(victor));
+    else emit(victim == Slot::attacker ? Step::attacker_defeated :
+              victim == Slot::interceptor ? Step::interceptor_defeated : Step::defeated, r);
+}
+
+// Linux XP2 RVA 0x28dbaf0
+void World::ResolveInterceptorKilledByAttacker(const Results& r) const {
+    air_defeat_event(r, Slot::interceptor, Slot::attacker);
+    air_relic(r, Slot::interceptor);
+    SendUnitDeathNotification(r, Slot::interceptor, Slot::attacker);
+}
+
+// Linux XP2 RVA 0x28dbd80
+void World::ResolveAttackerKilledByInterceptor(const Results& r) const {
+    air_relic(r, Slot::attacker);
+    air_defeat_event(r, Slot::attacker, Slot::interceptor);
+    SendUnitDeathNotification(r, Slot::attacker, Slot::interceptor);
+}
+
+void World::air_multiplayer_notice(const Results& r, Slot recipient) const {
+    if (!sight.units.game.config.IsAnyMultiplayer()) return;
+    const auto& orders = r.GetUnit(recipient)->orders;
+    if (unit_notification) unit_notification(orders.unit.owner, 0x1ed7d191, orders.operations.location);
+    else emit(recipient == Slot::interceptor ? Step::interceptor_multiplayer_notice :
+              recipient == Slot::anti_air ? Step::anti_air_multiplayer_notice : Step::multiplayer_notice, r);
+}
+
+// Linux XP2 RVA 0x28dbff0
+void World::ResolveNonFatalAttackerInterception(const Results& r) const {
+    emit(Step::interception, r);
+    air_multiplayer_notice(r, Slot::interceptor);
+}
+
+// Linux XP2 RVA 0x28dc2f0
+void World::ResolveAttackerKilledByAntiAir(const Results& r) const {
+    air_relic(r, Slot::attacker);
+    air_defeat_event(r, Slot::attacker, Slot::anti_air);
+    SendUnitDeathNotification(r, Slot::attacker, Slot::anti_air);
+    air_multiplayer_notice(r, Slot::anti_air);
+}
+
+// Linux XP2 RVA 0x28dc670
+void World::ResolveNonFatalAttackerAntiAir(const Results& r) const {
+    emit(Step::anti_air, r);
+    air_multiplayer_notice(r, Slot::anti_air);
+}
+
+namespace {
+
+// The resolvers attribute the fatal hit before the first health callback.
+std::optional<Slot> attacker_loss(const Results& r) {
+    const auto& unit = r.attacker->maintenance.unit.health;
+    Id damage = add(unit.damage, r.GetDamageFrom(Slot::interceptor));
+    if (damage >= unit.max_damage) return Slot::interceptor;
+    damage = add(damage, r.GetDamageFrom(Slot::anti_air));
+    if (damage >= unit.max_damage) return Slot::anti_air;
+    if (r.defender && add(damage, r.GetDamageFrom(Slot::defender)) >= unit.max_damage) return Slot::defender;
+    return {};
+}
+
+} // namespace
+
+void World::resolve_support(const Results& r, std::optional<Slot> loss) const {
     auto& a = *r.attacker;
-    const Id maximum = a.maintenance.unit.health.max_damage;
-    const Id intercepted = add(initial, r.interceptor.hit.damage_from);
-    const Id total = add(intercepted, r.anti_air.hit.damage_from);
-    const auto relic = [&](const Actor& member) {
-        if (Hash(member.xp.state.unit.religion.IsRelicUponDeath()) == 0xb8cd57a7) emit(Step::create_relic, r);
-    };
-    const auto lost = [&] {
-        relic(a);
-        emit(Step::attacker_defeated, r);
-        emit(Step::attacker_death_notice, r);
-    };
     if (auto* i = r.interceptor.actor) {
         const Id owner = i->orders.unit.owner;
         // The manager receives the interceptor's own owner for this damage.
-        combat::ChangeDamage(i->maintenance.unit.health, r.interceptor.hit.damage_to, owner, health);
+        combat::ChangeDamage(i->maintenance.unit.health, r.GetDamageTo(Slot::interceptor), owner, health);
         i->xp.state.ChangeExperience(r.interceptor.hit.xp);
-        if (joint_war_xp) joint_war_xp(owner, a.orders.unit.owner, r.location, r.interceptor.hit.xp);
-        if (i->maintenance.unit.health.IsDead()) {
-            emit(Step::interceptor_defeated, r);
-            relic(*i);
-            emit(Step::interceptor_death_notice, r);
-        } else if (intercepted >= maximum) lost();
-        else emit(Step::interception, r);
+        if (joint_war_xp)
+            joint_war_xp(i->orders.unit.owner, a.orders.unit.owner, r.location, r.interceptor.hit.xp);
+        if (i->maintenance.unit.health.IsDead()) ResolveInterceptorKilledByAttacker(r);
+        else if (loss == Slot::interceptor) ResolveAttackerKilledByInterceptor(r);
+        else ResolveNonFatalAttackerInterception(r);
     }
-    if (intercepted >= maximum) return;
+    if (loss == Slot::interceptor) return;
     if (r.anti_air.actor) {
-        if (total >= maximum) lost();
-        else emit(Step::anti_air, r);
+        if (loss == Slot::anti_air) ResolveAttackerKilledByAntiAir(r);
+        else ResolveNonFatalAttackerAntiAir(r);
     }
-    if (!r.defender || total >= maximum) return;
-    if (add(total, r.defense.damage_from) >= maximum) lost();
-    else if (r.defender->maintenance.unit.health.IsDead()) {
-        relic(*r.defender);
-        emit(Step::defeated, r);
-        emit(Step::death_notice, r);
-    } else if (sight.units.game.config.IsAnyMultiplayer()) emit(Step::multiplayer_notice, r);
+    if (!r.defender || loss == Slot::anti_air) return;
+    if (loss == Slot::defender) {
+        air_relic(r, Slot::attacker);
+        air_defeat_event(r, Slot::attacker, Slot::defender);
+        SendUnitDeathNotification(r, Slot::attacker, Slot::defender);
+    } else if (r.defender->maintenance.unit.health.IsDead()) {
+        air_relic(r, Slot::defender);
+        air_defeat_event(r, Slot::defender, Slot::attacker);
+        SendUnitDeathNotification(r, Slot::defender, Slot::attacker);
+    } else air_multiplayer_notice(r, Slot::defender);
 }
 
 // Linux XP2 RVA 0x28da4f0
@@ -518,10 +592,10 @@ void World::ResolveAirUnitVsUnitCombat(const Results& r) const {
     auto& d = *r.defender;
     const auto& map = placement(a).map;
     if (!map.GetPlot(r.location) && !map.GetPlot(d.orders.operations.location)) return;
-    const auto initial = a.maintenance.unit.health.damage;
+    const auto loss = attacker_loss(r);
     combat::ChangeDamage(d.maintenance.unit.health, r.defense.damage_to, a.orders.unit.owner, health);
     combat::ChangeDamage(a.maintenance.unit.health, r.attack.damage_to, d.orders.unit.owner, health);
-    resolve_support(r, initial);
+    resolve_support(r, loss);
     a.xp.state.ChangeExperience(r.attack.xp);
     d.xp.state.ChangeExperience(r.defense.xp);
     if (joint_war_xp) {
@@ -542,9 +616,9 @@ void World::ResolveAirUnitVsDistrictCombat(const Results& r) const {
     auto& a = *r.attacker;
     const auto& map = placement(a).map;
     if (!map.GetPlot(r.location) && !map.GetPlot(r.district->location)) return;
-    const auto initial = a.maintenance.unit.health.damage;
+    const auto loss = attacker_loss(r);
     combat::ChangeDamage(a.maintenance.unit.health, r.attack.damage_to, r.district->site.owner, health);
-    resolve_support(r, initial);
+    resolve_support(r, loss);
     const Id owner = a.orders.unit.owner, turn = a.orders.context.turn;
     if (r.defense.outer > 0 && r.district->damage.outer_max > 0)
         ChangeDamage(r.district, r.defense.outer, TurnDistrict::outer, owner, turn);
@@ -596,9 +670,9 @@ void World::ResolveAirUnitVsLocationCombat(const Results& r) const {
     const auto* plot = sight.tiles.map.GetPlot(r.location);
     if (!r.attacker || !plot) return;
     auto& a = *r.attacker;
-    const auto initial = a.maintenance.unit.health.damage;
+    const auto loss = attacker_loss(r);
     combat::ChangeDamage(a.maintenance.unit.health, r.attack.damage_to, -1, health);
-    resolve_support(r, initial);
+    resolve_support(r, loss);
     Id owner = -1;
     if (r.location_pillaged) {
         owner = sight.tiles.plots.at(plot->index).owner;

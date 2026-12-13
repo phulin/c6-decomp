@@ -142,7 +142,8 @@ enum class Step {
     propose, forget, propose_melee, create_relic, defeated, death_notice, forget_melee,
     multiplayer_notice, force_retreat, post_combat, weariness, stats, game_signal, player_signal,
     kill_points, attacker_defeated, attacker_death_notice,
-    interceptor_defeated, interceptor_death_notice, interception, anti_air
+    interceptor_defeated, interceptor_death_notice, interception, anti_air,
+    interceptor_multiplayer_notice, anti_air_multiplayer_notice
 };
 
 struct RetreatRule {
@@ -205,6 +206,11 @@ struct World {
 
     stats::GameStats* game_stats = nullptr;
 
+    // Ordered combat reports and game signal. UnitKilled can have no opposing unit.
+    std::function<void(Hash event, const Actor& victim, const Actor& victor)> unit_defeated{};
+    std::function<void(Id owner, Hash type, PlotCoord)> unit_notification{};
+    std::function<void(const Actor& victim, const Actor* victor)> unit_killed{};
+
     static void Initialize(const std::function<void(Hash)>& register_log);
     [[nodiscard]] static bool IsEnemyOrZOC(Id player, PlotCoord, const movement::Placement&);
     [[nodiscard]] PlotCoord FindRetreatWhenKilledPlot(const Actor*, bool first_valid) const;
@@ -238,6 +244,12 @@ struct World {
     void GenerateAirUnitVsUnitCombatResults(Results&, Random*) const;
     void GenerateAirUnitVsDistrictCombatResults(Results&, Random*) const;
     void GenerateAirUnitVsLocationCombatResults(Results&, Random*) const;
+    void SendUnitDeathNotification(const Results&, Slot victim, Slot victor) const;
+    void ResolveInterceptorKilledByAttacker(const Results&) const;
+    void ResolveAttackerKilledByInterceptor(const Results&) const;
+    void ResolveNonFatalAttackerInterception(const Results&) const;
+    void ResolveAttackerKilledByAntiAir(const Results&) const;
+    void ResolveNonFatalAttackerAntiAir(const Results&) const;
     void ResolveAirCombat(const Results&) const;
     void ResolveAirUnitVsUnitCombat(const Results&) const;
     void ResolveAirUnitVsDistrictCombat(const Results&) const;
@@ -296,7 +308,10 @@ private:
     Id support_modifier(const Unit& defender, const Unit& attacker) const;
     void generate_support(Results&, Random*) const;
     void generate_air_strike(Results&, Type) const;
-    void resolve_support(const Results&, Id initial_damage) const;
+    void air_multiplayer_notice(const Results&, Slot recipient) const;
+    void air_relic(const Results&, Slot victim) const;
+    void air_defeat_event(const Results&, Slot victim, Slot victor) const;
+    void resolve_support(const Results&, std::optional<Slot> attacker_loss) const;
     void pillage_location(const Results&, const Map::Plot&) const;
     const Unit* best_defender(const Actor&, PlotCoord, Hash flags = 1) const;
     const Unit* melee_defender(const Actor&, PlotCoord) const;

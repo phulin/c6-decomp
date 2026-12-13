@@ -4,6 +4,9 @@
 #include "c6/melee_operations.hpp"
 #include "c6/espionage.hpp"
 #include "c6/relations.hpp"
+#include "c6/governors.hpp"
+#include "c6/relics.hpp"
+#include "c6/religious_actions.hpp"
 #include "c6/score.hpp"
 #include "c6/unit_pillage.hpp"
 #include "c6/unit_commands.hpp"
@@ -1476,6 +1479,232 @@ void air_support() {
     check(!r.interceptor.actor && !r.anti_air.actor, "clear support for ordinary ranged attacks");
 }
 
+void death_notification() {
+    AirFixture f;
+    auto& w = f.combat_world;
+    auto r = f.units();
+    Id calls = 0;
+    w.unit_notification = [&](Id owner, Hash type, PlotCoord plot) {
+        check(calls++ == 0 && owner == 0 && type == 0x3f11d594 && plot == to,
+              "loss goes to victim owner at supplied combat location");
+    };
+    w.unit_killed = [&](const Actor& victim, const Actor* victor) {
+        check(calls++ == 1 && &victim == &f.a.actor && victor == &f.d.actor,
+              "unit killed follows the notification with victim first");
+    };
+    w.SendUnitDeathNotification(r, Slot::attacker, Slot::defender);
+    check(calls == 2 && f.stages.empty(), "bound notification replaces reporting step");
+    w.unit_notification = {};
+    w.unit_killed = [&](const Actor& victim, const Actor* victor) {
+        check(&victim == &f.d.actor && !victor && f.stages == std::vector{Stage::death_notice},
+              "missing opposing unit preserves dispatch");
+        ++calls;
+    };
+    w.SendUnitDeathNotification(r, Slot::defender, Slot::interceptor);
+    check(calls == 3 && f.gameplay.calls == 601, "death reporting has no draw");
+}
+
+void interceptor_loss() {
+    AirFixture f;
+    auto& w = f.combat_world;
+    Results r{&f.a.actor, nullptr, nullptr, to, Type::air};
+    r.SetUnit(Slot::interceptor, &f.i.actor);
+    w.ResolveInterceptorKilledByAttacker(r);
+    check(f.stages == std::vector{Stage::interceptor_defeated, Stage::interceptor_death_notice},
+          "no relic for ordinary loss");
+    f.stages.clear();
+    w.unit_defeated = [&](Hash event, const Actor& victim, const Actor& victor) {
+        check(event == 0x754cbd1b && &victim == &f.i.actor && &victor == &f.a.actor,
+              "interceptor defeat event identity");
+        f.i.unit.religion.SetRelicUponDeath(Id(relics::governor));
+    };
+    w.unit_killed = [&](const Actor& victim, const Actor* victor) {
+        check(&victim == &f.i.actor && victor == &f.a.actor, "interceptor loss signal");
+        f.stages.push_back(Stage::game_signal);
+    };
+    w.ResolveInterceptorKilledByAttacker(r);
+    check(f.stages == std::vector{Stage::create_relic, Stage::interceptor_death_notice, Stage::game_signal}
+          && f.gameplay.calls == 601, "event precedes relic check and loss notification");
+}
+
+void attacker_interception_loss() {
+    AirFixture f;
+    auto& w = f.combat_world;
+    Results r{&f.a.actor, nullptr, nullptr, to, Type::air};
+    r.SetUnit(Slot::interceptor, &f.i.actor);
+    f.a.unit.religion.SetRelicUponDeath(Id(relics::martyred_apostle));
+    w.ResolveAttackerKilledByInterceptor(r);
+    check(f.stages == std::vector{Stage::attacker_defeated, Stage::attacker_death_notice},
+          "martyr source does not qualify for an air loss");
+    f.stages.clear();
+
+    unit_lifetime::Manager lifetime{f.cities};
+    unit_commands::Manager commands;
+    religious_actions::Rules actions{lifetime, f, commands};
+    melee_operations::ReligiousCombat religious{actions};
+    w.religious = &religious;
+    identity::Player owner{.id = 0};
+    identity::Context context;
+    governors::Rules rules;
+    governors::Governors governors{owner, context, rules};
+    governors.instances[1].type = 7;
+    relics::Rules definitions{4, {0}, {{4, 7, "governor"}}, {{8, 4}}};
+    definitions.buildings.resize(1);
+    relics::Culture culture{f.gameplay, definitions};
+    CityBuildings buildings{{{13}}};
+    relics::Buildings sites[]{{f.city.identity, buildings, {{0, {{8}}}}, {}, &governors}};
+    relics::Player player{f.grants.State(0).religion, f.grid, culture, sites};
+    actions.relics = [&](Id id) -> const relics::Player& {
+        check(id == 0 && f.stages.empty(), "attacker relic first");
+        return player;
+    };
+    f.a.unit.religion.SetRelicUponDeath(Id(relics::governor));
+    w.unit_defeated = [&](Hash event, const Actor& victim, const Actor& victor) {
+        check(event == 0x754cbd1b && &victim == &f.a.actor && &victor == &f.i.actor &&
+              culture.works.size() == 1 && sites[0].GetGreatWorkInSlot(0, 0) == 0,
+              "live relic placed before defeat event");
+        f.stages.push_back(Stage::attacker_defeated);
+    };
+    w.ResolveAttackerKilledByInterceptor(r);
+    check(f.stages == std::vector{Stage::attacker_defeated, Stage::attacker_death_notice}
+          && f.gameplay.calls == 602 && f.gameplay.seed == 0x0b018ff3,
+          "single relic draw and no multiplayer notice for the interceptor");
+}
+
+void nonfatal_interception() {
+    AirFixture f;
+    auto& w = f.combat_world;
+    Results r{&f.a.actor, nullptr, nullptr, to, Type::air};
+    r.SetUnit(Slot::interceptor, &f.i.actor);
+    f.i.unit.operations.location = {1, 3};
+    Id notices = 0;
+    w.unit_notification = [&](Id owner, Hash type, PlotCoord p) {
+        check(owner == barbarian && type == 0x1ed7d191 && p == PlotCoord{1, 3} &&
+              f.stages.back() == Stage::interception, "live interceptor location after status");
+        ++notices;
+    };
+    f.config.game_mode = 0xe9685ee7;
+    w.ResolveNonFatalAttackerInterception(r);
+    check(!notices, "no single-player interceptor notification");
+    f.config.game_mode = 0x0c67cee3;
+    w.ResolveNonFatalAttackerInterception(r);
+    check(notices == 1 && f.stages == std::vector{Stage::interception, Stage::interception}
+          && f.gameplay.calls == 601 && f.deaths.empty(), "hotseat interceptor survives");
+}
+
+void attacker_anti_air_loss() {
+    AirFixture f;
+    auto& w = f.combat_world;
+    Results r{&f.a.actor, nullptr, nullptr, to, Type::air};
+    r.SetUnit(Slot::anti_air, &f.aa.actor);
+    f.config.game_mode = 0xe9685ee7;
+    w.ResolveAttackerKilledByAntiAir(r);
+    check(f.stages == std::vector{Stage::attacker_defeated, Stage::attacker_death_notice},
+          "single-player attacker death only");
+    f.stages.clear();
+    f.a.unit.religion.SetRelicUponDeath(Id(relics::governor));
+    f.config.game_mode = 0x0c67cee3;
+    std::vector<Hash> order;
+    w.unit_notification = [&](Id owner, Hash type, PlotCoord p) {
+        check((owner == 0 && type == 0x3f11d594 && p == to) ||
+              (owner == barbarian && type == 0x1ed7d191 && p == PlotCoord{3, 4}),
+              "owner and location for each notice");
+        order.push_back(type);
+    };
+    w.unit_killed = [&](const Actor& victim, const Actor* victor) {
+        check(&victim == &f.a.actor && victor == &f.aa.actor, "anti-air receives credit");
+        order.push_back(1);
+        f.aa.unit.operations.location = {3, 4};
+    };
+    w.ResolveAttackerKilledByAntiAir(r);
+    check(f.stages == std::vector{Stage::create_relic, Stage::attacker_defeated} &&
+          order == std::vector<Hash>{0x3f11d594, 1, 0x1ed7d191} && f.gameplay.calls == 601,
+          "attacker relic before event, then loss notice, game signal and multiplayer report");
+}
+
+void nonfatal_anti_air() {
+    AirFixture f;
+    auto& w = f.combat_world;
+    Results r{&f.a.actor, nullptr, nullptr, to, Type::air};
+    r.SetUnit(Slot::anti_air, &f.aa.actor);
+    f.config.game_mode = 0xe9685ee7;
+    w.ResolveNonFatalAttackerAntiAir(r);
+    check(f.stages == std::vector{Stage::anti_air}, "single-player status only");
+    f.config.game_mode = 0x0c67cee3;
+    w.ResolveNonFatalAttackerAntiAir(r);
+    check(f.stages == std::vector{Stage::anti_air, Stage::anti_air, Stage::anti_air_multiplayer_notice},
+          "hotseat anti-air notification fallback");
+    Id notices = 0;
+    w.unit_notification = [&](Id owner, Hash type, PlotCoord p) {
+        check(owner == barbarian && type == 0x1ed7d191 && p == from, "anti-air location");
+        ++notices;
+    };
+    w.ResolveNonFatalAttackerAntiAir(r);
+    check(notices == 1 && f.stages.back() == Stage::anti_air && f.gameplay.calls == 601 &&
+          f.deaths.empty() && !f.aa.xp.points, "nonfatal anti-air report grants no XP");
+}
+
+void air_support_resolution() {
+    // A subscriber changes the maximum after the resolver has attributed the loss.
+    struct ChangedMaximum : AirFixture {
+        void DamageChanged(const combat::MeleeUnit& victim, Id now, Id old, Id maximum) override {
+            AirFixture::DamageChanged(victim, now, old, maximum);
+            if (&victim == &d.unit.health) a.unit.health.max_damage = 95;
+        }
+    } f;
+    auto& w = f.combat_world;
+    auto r = f.units();
+    r.type = Type::air;
+    r.SetUnit(Slot::interceptor, &f.i.actor);
+    r.SetUnit(Slot::anti_air, &f.aa.actor);
+    f.i.unit.health.barbarian = f.d.unit.health.barbarian = false;
+    f.a.unit.health.damage = 90;
+    r.attack.damage_to = 10;
+    r.defense.damage_to = 1;
+    r.interceptor.hit.damage_to = 2;
+    r.interceptor.hit.damage_from = 5;
+    r.anti_air.hit.damage_from = 5;
+    r.interceptor.hit.xp = 2;
+    r.anti_air.hit.xp = 5;
+    r.attack.xp = 3;
+    r.defense.xp = 4;
+    bool dispatched = false;
+    w.unit_killed = [&](const Actor& victim, const Actor* victor) {
+        check(&victim == &f.a.actor && victor == &f.aa.actor &&
+              f.hits == std::vector<Hash>{warrior, archer, 10} && f.i.xp.points == 2 &&
+              !f.d.xp.points && f.awards == std::vector<std::pair<Id, Id>>{{barbarian, 2}},
+              "support result follows interceptor XP and precedes defender XP");
+        dispatched = true;
+    };
+    w.ResolveAirUnitVsUnitCombat(r);
+    check(dispatched && f.stages == std::vector{Stage::interception, Stage::interceptor_multiplayer_notice,
+              Stage::attacker_defeated, Stage::attacker_death_notice, Stage::anti_air_multiplayer_notice} &&
+          f.awards == std::vector<std::pair<Id, Id>>{{barbarian, 2}, {barbarian, 4}, {0, 3}} &&
+          f.d.xp.points == 4 && !f.a.xp.points && !f.aa.xp.points && f.gameplay.calls == 601,
+          "support notices use pre-callback threshold, no primary notice after a support loss");
+
+    AirFixture district;
+    r = district.buildings();
+    r.type = Type::air;
+    r.SetUnit(Slot::interceptor, &district.i.actor);
+    r.SetUnit(Slot::anti_air, &district.aa.actor);
+    r.attack.damage_to = r.interceptor.hit.damage_from = 100;
+    r.defense.damage_to = 3;
+    district.combat_world.ResolveAirUnitVsDistrictCombat(r);
+    check(district.stages == std::vector{Stage::attacker_defeated, Stage::attacker_death_notice}
+          && district.hp == 3, "interceptor loss credit skips anti-air and preserves district damage");
+
+    AirFixture location;
+    r = Results{&location.a.actor, nullptr, nullptr, to, Type::air};
+    r.SetUnit(Slot::interceptor, &location.i.actor);
+    r.SetUnit(Slot::anti_air, &location.aa.actor);
+    r.attack.damage_to = r.interceptor.hit.damage_from = r.interceptor.hit.damage_to = 100;
+    location.combat_world.ResolveAirUnitVsLocationCombat(r);
+    check(location.deaths == std::vector<std::pair<Hash, Id>>{{archer, -1}, {10, barbarian}} &&
+          location.stages == std::vector{Stage::interceptor_defeated, Stage::interceptor_death_notice},
+          "simultaneous loss reports the interceptor first and suppresses later support");
+}
+
 void air_units() {
     AirFixture f;
     auto& w = f.combat_world;
@@ -1657,6 +1886,13 @@ int main() {
         air_orders();
         air_targets();
         air_support();
+        death_notification();
+        interceptor_loss();
+        attacker_interception_loss();
+        nonfatal_interception();
+        attacker_anti_air_loss();
+        nonfatal_anti_air();
+        air_support_resolution();
         air_units();
         air_districts();
         air_locations();
