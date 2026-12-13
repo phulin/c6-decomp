@@ -120,16 +120,23 @@ Independent callers can still supply these queries separately.
   A later-turn step or an unaffordable step after the first move returns
   -1. A successful first move can overspend. Every member receives the
   same signed Q8 delta through `ChangeFormationMovesRemaining`.
-* Placement visits members in order until a result differs from one. The
-  ordinary unit implementation covers adjacent land moves with an existing
-  map, unchanged local visibility and no embark transition. Supply map
-  removal and addition including layer counters, movement reporting,
-  sight, improvement effects and fortification grants. The aftermath
-  callback owns signals, city and district effects, siege checks,
-  diplomacy and other entry consequences. For any other placement profile,
-  including air, water, visibility changes, teleports and re-placement
-  during naval separation, supply the full `placement` callee. It takes
-  precedence over the ordinary implementation.
+* Placement visits members in order until a result differs from one.
+  `MoveServices::placement` takes precedence over the shared
+  [unit placement routine](starting_grants.md#placement-and-roster-queries).
+  For a deployed unit bind `ordinary.grants` to the live roster to update
+  its layers, counts and formation location. Without it, provide `remove`
+  and `add` for map membership. `BindPlacement` also supplies city domain
+  and embarkation queries. Otherwise supply the grants plot or the water
+  query and keep the resolved embark capability current.
+* Operation bindings can supply `visibility_state`, typed `report` and
+  `embark_changed` in place of their grants counterparts. The existing
+  `report_move` follows the typed movement report. Live sight and improvement
+  managers take precedence over the corresponding callbacks. Supply
+  fortification grants and the entry signal through the operation hooks or
+  grants plot and dispatch. The operation `aftermath` runs before any bound
+  city, siege and placement rules. Discovery uses the operation binding
+  first, then game visibility, then the two grants listeners. Keep all views
+  of the moving unit alive through these callbacks.
 * After placement succeeds, eligible formations inspect occupants in reverse
   order before expenditure. Capture, kill, notification and religious
   effects are supplied. The capture query uses the civilian's location,

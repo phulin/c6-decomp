@@ -361,14 +361,36 @@ void placement() {
     auto& rules = f.placements.try_emplace(*land.unit.formation, f.map, land.formation->formation,
                                             f.roster.units, 0, 0).first->second;
     rules.unlock_embarkation = true;
-    bool rejected = false;
-    try {
-        f.state.SetUnit(land, away, 0, 0);
-    } catch (const std::invalid_argument&) {
-        rejected = true;
-    }
-    check(rejected && land.operations.location == home && f.grants.layer_zero_counts[f.remote] == 0,
-          "unsupported embark transition fails before map changes");
+    f.order.clear();
+    land.operations.needs_movement_completion = true;
+    auto& unit = f.player.units.at(land.context.unit_id);
+    f.grants.embark_changed = [&](auto& subject, bool embarked, bool deployed) {
+        check(&subject == &unit && deployed && subject.health.embarked == embarked &&
+              land.unit.embarked == embarked && !land.operations.needs_movement_completion &&
+              f.units.at(unit.id).location == subject.operations.location &&
+              f.grants.occupants.IsUnitAt({0, unit.id}, subject.operations.location.x,
+                                         subject.operations.location.y, 0),
+              "embark listener sees completion, movement, health, turn view and layer");
+        f.order.push_back(embarked ? 8 : 9);
+    };
+    check(f.state.SetUnit(land, away, 0, 0) == 1 && land.unit.embarked &&
+          f.grants.layer_zero_counts[f.remote] == 1 &&
+          f.order == std::vector<Hash>{7, 8, 2, 3, 4, 5}, "teleport embarks before report");
+    f.order.clear();
+    check(f.state.SetUnit(land, port, 8, 0) == 1 && !land.unit.embarked &&
+          f.capture.plots[f.remote].layer_zero.empty() && f.grants.layer_zero_counts[f.remote] == 0 &&
+          f.order == std::vector<Hash>{9, 2, 3, 4, 5}, "teleport disembarks at dry port");
+    auto& aircraft = f.add(1);
+    f.moves.ordinary.report_move = [&](auto& actor, PlotCoord) {
+        check(&actor == &aircraft && actor.formation->location == away &&
+              f.player.formation_locations.at(*actor.unit.formation) == away &&
+              f.units.at(actor.context.unit_id).plot->index == f.remote,
+              "air teleport updates both formations and the turn view before reporting");
+        f.order.push_back(2);
+    };
+    f.order.clear();
+    check(f.state.SetUnit(aircraft, away, 8, 0) == 1 && !aircraft.operations.needs_movement_completion &&
+          f.order == std::vector<Hash>{2, 3, 4, 5} && !f.gameplay.calls, "air teleport without deferral");
 }
 
 void ocean_start() {

@@ -1,5 +1,6 @@
 #include "c6/relocation_commands.hpp"
 #include "c6/unit_operations.hpp"
+#include "c6/discovery.hpp"
 #include "construction_fixture.hpp"
 
 #include <algorithm>
@@ -493,6 +494,66 @@ void placement() {
           f.grants.occupants.GetUnitCount(far) == 1, "layer count updates");
 }
 
+void move_to_roster() {
+    Fixture f;
+    auto a = f.add();
+    auto& op = a.operations;
+    f.moves.placement = {};
+    f.moves.ordinary.grants = &f.grants;
+    f.grants.placement.report = [&](const Unit& unit, const init::PlacementReport& report) {
+        check(&unit == &a.unit && report.event == 0x9deb82e7 && report.location == far,
+              "distant option two uses direct location event");
+        f.order.push_back(9);
+    };
+    op.operations.needs_movement_completion = true;
+    check(ops::MoveExecution(op).SetUnit(op, far, 3, 0) == 1 &&
+          f.grants.layer_zero_counts.at(f.p->index) == 0 && f.grants.layer_zero_counts.at(f.remote) == 1 &&
+          f.order == std::vector<Hash>{8, 9, 3, 4, 5, 6}, "Move To uses live grants without an override");
+}
+
+void live_placement() {
+    Fixture f;
+    auto a = f.add();
+    auto& op = a.operations;
+    auto& g = f.grants;
+    f.game.allocation = f.game.lists.ever_alive = f.game.lists.alive = {0, 1};
+    for (Int id : {0, 1}) {
+        f.processor.players[id].valid = f.processor.players[id].alive = true;
+        f.game.players[id].encountered_units.resize(g.types.size());
+    }
+    visibility::Manager visibility{f.game};
+    visibility::Discovery discovery{g, f.yields, 0};
+    unit_sight::Manager sight{g, f.yields, visibility};
+    f.game.visibility = &visibility;
+    visibility.discovery = &discovery;
+    visibility.Initialize(16, 12, true, false);
+    visibility.ChangeVisibilityCount(1, f.remote, 1);
+    g.unit_sight = &sight;
+    a.unit.sight = 1;
+    g.locally_visible = [](auto&, auto, bool arriving) { return arriving; };
+    g.placement.report = [&](const Unit&, const init::PlacementReport& event) {
+        f.order.push_back(event.event);
+    };
+    f.moves.ordinary.improvement_moved = [&](auto&, auto from) {
+        check(from == f.p->location && !a.unit.vision.plots.empty() &&
+              a.unit.vision.plots.front().plot == Hash(f.remote) &&
+              visibility.GetVisibility(0).IsVisible(far), "live sight before improvement listener");
+        f.order.push_back(5);
+    };
+    g.check_siege = [&](auto, auto) { f.order.push_back(9); };
+    g.placement.rule_60 = [&](auto&, auto) { f.order.push_back(10); };
+    g.placement.rule_68 = [&](auto&, auto) { f.order.push_back(11); };
+    discovery.encountered = [&](Int viewer, Int type) {
+        check(viewer == 1 && type == a.unit.type, "moving unit discovered by existing observer");
+        f.order.push_back(12);
+    };
+    op.operations.needs_movement_completion = true;
+    check(f.state.SetLandUnit(op, far, 5, 0) == 1 && op.operations.needs_movement_completion &&
+          f.order == std::vector<Hash>{8, 0xc1300ee7, 0xcc6f2070, 3, 5, 6, 9, 10, 11, 12} &&
+          f.game.players[1].HasEncountered(a.unit.type) && !f.gameplay.calls,
+          "visibility, jump, sight, post-move rules and discovery");
+}
+
 void starts() {
     for (Hash hash : {airlift, jump, paradrop}) {
         Fixture f;
@@ -621,6 +682,8 @@ int main() {
     drop_targets();
     lift_targets();
     placement();
+    move_to_roster();
+    live_placement();
     starts();
     message();
     rejected();

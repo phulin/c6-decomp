@@ -1,8 +1,9 @@
 # Linux XP2 starting grants
 
 The [function records](functions/starting_grants.tsv) cover the starting
-roster and map layers. The placement function at 0x2c41520
-also has a separate [Move To path](functions/units.tsv).
+roster and map layers. Unit placement at 0x2c41520 shares one implementation
+with [Move To](skip_turn.md), [relocation](relocation_commands.md),
+[teleport](teleport_operations.md) and [rebase](improvement_capture.md).
 
 ## Binding a new game
 
@@ -122,6 +123,17 @@ words to 0x2c41520. Option 1 runs validation with the second word, an
 output coordinate and range INT_MAX. Zero exits before removal. Status 2
 substitutes the alternate and survives the remaining placement work.
 [Creation with coordinates](unit_lifetime.md) uses this wrapper.
+
+The shared body in `UnitPlacement::Set` follows the local
+`c6-re/docs/linux-placement-sight-transition.md` research and the pinned
+Linux XP2 disassembly. The two location reads at 0x2c4153c and 0x2c415d0
+straddle validation. The second supplies the removal coordinate and the
+previous plot for improvement and discovery. The aircraft test at 0x2c41be7
+uses the combined options from 0x2c41b52 and 0x2c41bc9. Either bit 2 or 4
+can defer an aircraft move. Option 8 then reads the parent at 0x2c41ec5.
+Movement reports precede sight at 0x2c41f6b and the improvement call at
+0x2c41f96. Synthetic tests exercise these paths and their callbacks.
+No live XP2 placement comparison was run for this integration.
 
 When moving off-map without validation, a successful removal updates the
 surface count and withdraws sight while the old location is still visible

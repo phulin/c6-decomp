@@ -40,11 +40,11 @@ still use hooks.
 
 Placement dispatches diplomacy at `0x2c423ad` followed by the unit rules at
 `0x2c423d6`. Starting grants use the discovery binding on game visibility.
-Bind `PlacementEffects::discovery` for ordinary adjacent land moves and
-aircraft rebasing with the same unit roster. The test moves an AI unit
-from unseen ground into existing human sight and checks the opening statement
-inside the encounter listener. The two movement adapters still depend on the
-host for placement effects. The integration test uses the starting roster.
+The shared placement routine also uses this binding for operations with
+a live grants roster. `skip_turn::PlacementEffects::discovery` can override
+it. The starting roster test moves a unit from unseen ground into existing
+human sight and checks the opening statement inside the encounter listener.
+The Jump test checks an encounter after the two placement rule listeners.
 
 A moving unit registers its type with each other living player with sight
 at its destination. Independently, an active Barbarian Clans game checks

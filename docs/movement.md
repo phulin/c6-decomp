@@ -261,8 +261,9 @@ resolved combat strengths, religion, visibility layers, current technology
 and civic acquisition queries, and any reached clan and alternate-search
 callees. The combat and district reads assume stable resolved values.
 The cost interface still needs directed edge facts, including the city
-domain answer for the formation. Map import, recycled ID resolution,
-visibility updates and exceptional unit placement remain external.
+domain answer for the formation. Map import and recycled ID resolution
+remain external. [Unit placement](skip_turn.md) uses live or supplied
+visibility and map membership.
 Direct placement tests and the integrated paths use synthetic inputs.
 No original legality queries were replayed. None of these functions
 draws randomness directly. Supplied callees may have effects.

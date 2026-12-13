@@ -1,9 +1,7 @@
 #include "c6/teleport_operations.hpp"
 
-#include "c6/discovery.hpp"
+#include "unit_placement.hpp"
 #include "c6/formation_commands.hpp"
-#include "c6/fortify.hpp"
-#include "c6/improvement_entry.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -465,70 +463,26 @@ void ReBase::Start(ops::Manager* actor, const ops::Node& node, ops::StartData& d
     data.remove = true;
 }
 
-// Partial. Teleport options 0 and 8, deployed units with stable local visibility.
-// Exceptional placement and embark changes require the MoveServices override.
 // Linux XP2 RVA 0x2c41520
 Id World::SetUnit(ops::Manager& actor, PlotCoord dest, Hash options, Hash validate) const {
     if ((options != 0 && options != 8) || validate != 0)
         throw std::invalid_argument("unexpected teleport placement flags");
-    const auto& ctx = actor.context;
-    auto& grants = terrain.builder.game.grants;
-    auto& player = grants.players.at(ctx.owner);
+    initialization::UnitPlacement move(actor, *actor.moves, &terrain.builder.game.grants);
     if (actor.unit.domain == 1) {
-        auto& air = bases(ctx.owner);
-        const auto status = air.SetAirUnit(member(air, actor), dest, options, validate);
-        if (actor.unit.formation) player.formation_locations[*actor.unit.formation] = actor.operations.location;
-        return status;
-    }
-    const auto& map = *ctx.map;
-    const auto from = actor.operations.location;
-    if (!map.IsPlot(from) || !map.IsPlot(dest))
-        throw std::invalid_argument("teleport placement requires deployed units");
-    const auto& rules = placement(actor);
-    const auto& tile = rules.plot(dest);
-    const bool water = tile.water && !(tile.has_city_attributes && tile.IsDomainValid(actor.unit.domain));
-    if (actor.unit.embarked ? !water : water && rules.CanEmbark(actor.unit))
-        throw std::invalid_argument("teleport placement requires stable embarkation");
-
-    auto& unit = player.units.at(ctx.unit_id);
-    const initialization::Occupant key{ctx.owner, ctx.unit_id};
-    const Id layer = grants.occupants.RemoveUnit(key, from, -1);
-    if (layer == 0) --grants.layer_zero_counts[map.GetPlotIndex(from)];
-    actor.operations.SetLocation(dest);
-    if (actor.formation) {
-        player.formation_locations[actor.unit.formation.value()] = actor.formation->location = dest;
-    }
-    unit.layer = actor.unit.layer = layer == -1 ? grants.types.at(unit.type).layer : layer;
-    grants.occupants.AddUnit(key, dest, unit.layer, map);
-    const auto index = map.GetPlotIndex(dest);
-    if (unit.layer == 0) ++grants.layer_zero_counts[index];
-    // The owner's turn view also supplies carrier locations and occupation.
-    if (bases) {
-        auto& live = bases(ctx.owner);
-        const auto it = std::ranges::find(live.units, &actor, &RebaseMember::manager);
-        if (it != live.units.end()) {
-            auto& turn = it->unit;
-            turn.location = dest;
-            turn.plot = live.end_plot ? live.end_plot(index) : nullptr;
-            if (layer == 0) std::erase(live.owner.plots[map.GetPlotIndex(from)].layer_zero, &turn);
-            if (unit.layer == 0) live.owner.plots[index].layer_zero.push_back(&turn);
+        move.bases = &bases(actor.context.owner);
+        move.turn = &member(*move.bases, actor).unit;
+    } else {
+        move.rules = &placement(actor);
+        if (bases) {
+            auto& live = bases(actor.context.owner);
+            const auto it = std::ranges::find(live.units, &actor, &RebaseMember::manager);
+            if (it != live.units.end()) {
+                move.bases = &live;
+                move.turn = &it->unit;
+            }
         }
     }
-
-    actor.CompleteMovement();
-    auto& effects = actor.moves->ordinary;
-    effects.report_move(actor, from);
-    if (effects.unit_sight) effects.unit_sight->UpdateMap(unit, dest, true);
-    else effects.update_sight(actor, dest);
-    if (effects.entry) effects.entry->placed(key.owner, key.id, from);
-    else effects.improvement_moved(actor, from);
-    fortify::SetFortifyTurns(actor.operations, 0);
-    for (auto turns : effects.fortification_grants(dest)) {
-        if (turns > 0) fortify::SetFortifyTurns(actor.operations, turns);
-    }
-    effects.aftermath(actor, from, from);
-    if (effects.discovery) effects.discovery->after_placement(key.owner, key.id, from);
-    return 1;
+    return move.Set(dest, options, validate);
 }
 
 } // namespace c6::teleport_operations

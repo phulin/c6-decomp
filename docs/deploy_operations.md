@@ -2,8 +2,7 @@
 
 The [function records](functions/deploy_operations.tsv) cover 24 directly
 tested Linux XP2 addresses. The unit lookup also appears in discovery, leaving
-23 new addresses. The existing [air placement](functions/rebase.tsv) remains
-partial.
+23 new addresses. [Air placement](functions/rebase.tsv) uses the shared unit routine.
 
 ## Orders and placement
 
@@ -73,6 +72,6 @@ RNG draws appeared in the traced handlers, and the deployment and return
 tests check the gameplay call count. The native code expects valid pointers.
 Missing promotion classes, off-map target lookups and stale unresolved
 occupants fail admission here. A missing Start payload for a live unit and
-negative search radii throw. Placement covers on-map aircraft with stable
-visibility and embarkation. Movement validation, entry effects, reporting,
+negative search radii throw. Placement covers on-map aircraft.
+Movement validation, entry effects, reporting,
 sight and air defense modifiers need the corresponding live bindings.

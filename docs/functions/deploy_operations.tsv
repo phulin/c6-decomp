@@ -1,11 +1,11 @@
 rva	implementation	test	status	limits
 0x1fe5290	c6::deploy_operations::GetPromotionClass	tests/deploy_operations.cpp admission	implemented	An empty stored promotion class represents an absent definition field.
 0x28cd470	c6::deploy_operations::Patrol::GetBestInterceptor	tests/deploy_operations.cpp patrol, queue_and_return	implemented	Live placement, ordered layer occupants, delayed death and visibility inputs.
-0x294ad50	c6::deploy_operations::Feature::GetUnitMovements	tests/deploy_operations.cpp terrain	implemented	Feature movement rows in reference order.
-0x294ad60	c6::deploy_operations::UnitMovements::GetCount	tests/deploy_operations.cpp terrain	implemented	-
-0x294ad70	c6::deploy_operations::UnitMovements::At	tests/deploy_operations.cpp terrain	implemented	Valid reference rows. Out-of-range lookup returns null.
-0x294ad90	c6::deploy_operations::IsAllowPassthrough	tests/deploy_operations.cpp terrain	implemented	-
-0x294ada0	c6::deploy_operations::IsAllowDestination	tests/deploy_operations.cpp terrain	implemented	-
+0x294ad50	c6::deploy_operations::Feature::GetUnitMovements	tests/deploy_operations.cpp deployment_terrain	implemented	Feature movement rows in reference order.
+0x294ad60	c6::deploy_operations::UnitMovements::GetCount	tests/deploy_operations.cpp deployment_terrain	implemented	-
+0x294ad70	c6::deploy_operations::UnitMovements::At	tests/deploy_operations.cpp deployment_terrain	implemented	Valid reference rows. Out-of-range lookup returns null.
+0x294ad90	c6::deploy_operations::IsAllowPassthrough	tests/deploy_operations.cpp deployment_terrain	implemented	-
+0x294ada0	c6::deploy_operations::IsAllowDestination	tests/deploy_operations.cpp deployment_terrain	implemented	-
 0x2ae12e0	c6::deploy_operations::FindDistrict	tests/deploy_operations.cpp parents_and_stacking	implemented	Owner's live district list.
 0x2ae4290	c6::deploy_operations::FindSlot	tests/deploy_operations.cpp parents_and_stacking	implemented	Unique occupied low-word district slots.
 0x2bdfe30	c6::deploy_operations::Patrol::IsBetterInterceptorThan	tests/deploy_operations.cpp patrol	implemented	Resolved combat and supplied air defense modifier in Q8.
@@ -14,9 +14,9 @@ rva	implementation	test	status	limits
 0x2d9b960	c6::deploy_operations::Deploy::Create	tests/deploy_operations.cpp registration	implemented	-
 0x2d9b9a0	c6::deploy_operations::Deploy::GetOperationType	tests/deploy_operations.cpp registration	implemented	-
 0x2d9b9d0	c6::deploy_operations::Deploy::Deploy	tests/deploy_operations.cpp registration	implemented	-
-0x2d9ba00	c6::deploy_operations::Deploy::Start	tests/deploy_operations.cpp start, queue_and_return	implemented	Requires single-location parameters for a live actor. Calls existing movement and partial placement.
+0x2d9ba00	c6::deploy_operations::Deploy::Start	tests/deploy_operations.cpp start, queue_and_return	implemented	Requires single-location parameters for a live actor. Calls shared movement and placement.
 0x2d9baf0	c6::deploy_operations::Deploy::CanStart	tests/deploy_operations.cpp admission, queue_and_return	implemented	Valid air definitions and nonnegative radius. Plot visibility supplied.
-0x2d9be00	c6::deploy_operations::Deploy::CanDeployInPlot	tests/deploy_operations.cpp terrain, parents_and_stacking	implemented	Loaded feature rows, unit definitions, pairing, plots and owner rosters.
+0x2d9be00	c6::deploy_operations::Deploy::CanDeployInPlot	tests/deploy_operations.cpp deployment_terrain, parents_and_stacking	implemented	Loaded feature rows, unit definitions, pairing, plots and owner rosters.
 0x2d9c140	c6::deploy_operations::Deploy::MakeParameters	tests/deploy_operations.cpp registration	implemented	-
 0x2d9c1d0	c6::deploy_operations::Deploy::MakeRequest	tests/deploy_operations.cpp registration	implemented	-
 0x2d9c380	c6::deploy_operations::Deploy::Inspect	tests/deploy_operations.cpp admission	implemented	Neighbor visitor for CanStart.

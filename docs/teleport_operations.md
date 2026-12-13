@@ -1,8 +1,7 @@
 # Teleport and rebase operations
 
 [Function records](functions/teleport_operations.tsv) cover 47 implemented
-addresses and one additional path through the existing partial unit placement
-function. Of these, 46 are new addresses. The city slot lookup also appears
+addresses and one adapter to the shared unit placement function. Of these, 46 are new addresses. The city slot lookup also appears
 in the harvest and plot yield modules. The handlers connect to the [unit operation registry](unit_operations.md),
 [queue](skip_turn.md), [movement](movement.md) and [rebase manager](improvement_capture.md#rebase-and-relocation).
 
@@ -85,8 +84,10 @@ cover rejected requests, placement failure, operation flags, movement,
 pairing, output arrays, callback order and unchanged gameplay RNG calls.
 Native entry points expect well-formed parameter and plot pointers. Missing
 parameters are treated as invalid coordinates and a missing city origin
-fails full admission. `World::SetUnit` covers deployed units with stable
-visibility and embarkation for options 0 and 8. It reuses aircraft placement
-for air units. Supply `MoveServices::placement` for other profiles. Reporting,
-visibility changes, siege, diplomacy and other subscribers still need host
-bindings. Existing formation creation and aircraft placement remain partial.
+fails full admission. `World::SetUnit` uses [shared placement](starting_grants.md#placement-and-roster-queries)
+for deployed units with options 0 and 8. It uses the formation's movement
+rules for water, city domain and embark access. A bound turn roster moves
+with the unit before reports, including aircraft and carriers. The tests
+cover embarkation and disembarkation with both movement and health state.
+Visibility, siege, diplomacy and other listeners need live bindings.
+Formation creation remains partial.

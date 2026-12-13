@@ -36,7 +36,7 @@ rva	implementation	test	status	limits
 0x2ba6bf0	c6::initialization::GrantPlayer::ChangeAddOnDistrictFounding	tests/starting_grants.cpp test_upgrade	implemented	-
 0x2ba71d0	c6::initialization::StartingGrants::AssignBasePromotions	tests/starting_grants.cpp test_unit_creation	implemented	Promotion effects supplied.
 0x2ba88e0	c6::initialization::GrantPlayer::MatchesType	tests/starting_grants.cpp test_lookup	implemented	-
-0x2baa9e0	c6::initialization::StartingGrants::Set(StartingUnit&, Id, Id, Hash, Hash)	tests/starting_grants.cpp test_scalar_placement	implemented	Forwards to the partial coordinate overload.
+0x2baa9e0	c6::initialization::StartingGrants::Set(StartingUnit&, Id, Id, Hash, Hash)	tests/starting_grants.cpp test_scalar_placement	implemented	Forwards to the coordinate overload.
 0x2be38b0	c6::initialization::StartingGrants::AdjustForGameSpeed	tests/starting_grants.cpp test_boosts_and_balances	implemented	Same supported speed percentages as Economic.
 0x2bf4080	c6::initialization::StartingGrants::GetAvailableUpgrade	tests/starting_grants.cpp test_upgrade	implemented	-
 0x2bf4100	c6::initialization::StartingGrants::GetNextUpgrade(UnitType)	tests/starting_grants.cpp test_upgrade	implemented	-
@@ -46,7 +46,7 @@ rva	implementation	test	status	limits
 0x2c1c740	c6::initialization::StartingUnit::IsHuman	tests/starting_grants.cpp test_lookup	implemented	Valid current owner slot.
 0x2c26ab0	c6::initialization::StartingGrants::InitializeUnit	tests/starting_grants.cpp test_creation_parameters, test_base_promotions, test_unit_creation	implemented	Live experience optional. Component reset and special managers use supplied callbacks, hero rows and lifespan are resolved inputs. AI roles excluded.
 0x2c27c30	c6::initialization::StartingGrants::GetInvalidTerrain	tests/starting_grants.cpp test_placement	implemented	-
-0x2c41520	c6::initialization::StartingGrants::Set(StartingUnit&, PlotCoord, Hash, Hash)	tests/starting_grants.cpp test_placement_reports, test_placement_visibility, test_placement, test_scalar_placement, test_placement_effects, tests/discovery.cpp first_contact, placement_and_resources, tests/improvement_entry.cpp owner_and_placement	implemented	Live or supplied local visibility, optional reports and pairing, identity, siege and rule bindings. Discovery can supply both final listeners.
+0x2c41520	c6::initialization::StartingGrants::Set(StartingUnit&, PlotCoord, Hash, Hash)	tests/starting_grants.cpp test_placement_reports, test_placement_visibility, test_placement, test_scalar_placement, test_placement_effects, tests/discovery.cpp first_contact, placement_and_resources, tests/improvement_entry.cpp owner_and_placement	implemented	Shares c6::initialization::UnitPlacement::Set with movement, relocation, teleport and rebase. Live or supplied visibility, reports, pairing, identity, siege and rule bindings.
 0x2c424c0	c6::initialization::StartingGrants::IsValidLocation	tests/starting_grants.cpp test_placement_filters, test_water_search, test_placement	implemented	Custom filters, defender flags and live clan bribes. Terrain, border, combat and defender queries supplied.
 0x2c42d70	c6::initialization::StartingGrants::FindAlternateLocation	tests/starting_grants.cpp test_placement_filters, test_water_search, test_placement	implemented	Copies filter per candidate, resolves live layer and effective domain. Visibility, areas and closest water supplied.
 0x2c43240	c6::initialization::StartingGrants::AreUnitsOfSameType	tests/starting_grants.cpp test_placement	implemented	-

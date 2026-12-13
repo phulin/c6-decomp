@@ -1,4 +1,5 @@
 #include "c6/skip_turn.hpp"
+#include "c6/starting_grants.hpp"
 #include "c6/fortify.hpp"
 
 #include <iostream>
@@ -1338,6 +1339,43 @@ struct LegalWalk : Walk {
     }
 };
 
+void ShorePlacement() {
+    LegalWalk w;
+    w.Tile(w.middle).water = true;
+    w.rules.unlock_embarkation = true;
+    w.ops.needs_movement_completion = true;
+    auto& effects = w.world.ordinary;
+    effects.visibility_state = [&](const Manager&, PlotCoord p, bool) { return p == w.middle ? 2 : 0; };
+    effects.embark_changed = [&](Manager& m, bool embarked, bool placed) {
+        Check(placed && m.unit.embarked == embarked && !m.operations.needs_movement_completion &&
+              w.List(m.operations.location) == std::vector<const mv::Unit*>{&m.unit},
+              "embarkation uses the live map and completed operation");
+        w.stages.emplace_back(embarked ? "embark" : "disembark");
+    };
+    effects.report = [&](Manager&, const c6::initialization::PlacementReport& event) {
+        if (event.event == 0xc1300ee7) {
+            w.stages.emplace_back(event.visible ? "visible" : "hidden");
+        } else {
+            Check(event.event == 0xbe121408 && event.transition ==
+                  (event.visible ? 0x0fbb4f61u : 0x23c8f020u), "transition payload");
+        }
+    };
+    w.on_send = [&](const Event& e) {
+        Check(e.type == Type::movement_completed, "only completion here");
+        w.stages.emplace_back("complete");
+    };
+    MoveExecution move(w.manager);
+    Check(move.SetUnit(w.manager, w.middle, 2, 0) == 1 && w.unit.embarked &&
+          !w.ops.needs_movement_completion && w.stages == std::vector<std::string>{
+              "complete","visible","embark","report","complete","sight","improvement","aftermath"},
+          "arrival visibility precedes embark and the new move completes before sight");
+    w.stages.clear();
+    Check(move.SetUnit(w.manager, w.goal, 2, 0) == 1 && !w.unit.embarked &&
+          !w.ops.needs_movement_completion && w.stages == std::vector<std::string>{
+              "disembark","report","complete","hidden","sight","improvement","aftermath"},
+          "departure visibility completes disembarkation only once");
+}
+
 void ControlledStep() {
     LegalWalk w;
     mv::Movement pool{{false, true}};
@@ -1614,6 +1652,7 @@ int main() {
         EntryCaptures();
         MoveUpdate();
         PreviewRoutes();
+        ShorePlacement();
         ControlledStep();
         LegalRoutes();
         AlternativeRoutes();

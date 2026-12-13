@@ -37,7 +37,7 @@ struct World {
     [[nodiscard]] NotificationTarget GetCity(PlotCoord) const;
     [[nodiscard]] const found_city::Record* GetCity(Id owner, Hash id) const;
     [[nodiscard]] const found_city::Record* GetCityAt(PlotCoord) const;
-    // Placement for deployed units without a visibility or embark transition.
+    // Teleport placement for deployed units, using options 0 or 8.
     Id SetUnit(ops::Manager&, PlotCoord, Hash options, Hash validate) const;
 };
 

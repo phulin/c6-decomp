@@ -1,9 +1,8 @@
 #include "c6/skip_turn.hpp"
 #include "c6/unit_operations.hpp"
-#include "c6/improvement_entry.hpp"
 
 #include "c6/fortify.hpp"
-#include "c6/discovery.hpp"
+#include "unit_placement.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -404,6 +403,7 @@ void MoveServices::BindPlacement(const movement::Placement& rules) {
         throw std::invalid_argument("placement needs a finder and the same live unit map");
     }
     rules.BindPath(finder->path);
+    placement_rules = &rules;
     slowed_by_zoc = [&rules](auto from, auto to, auto dest) {
         return rules.IsSlowedByZOC(from, to, dest);
     };
@@ -595,62 +595,11 @@ std::int32_t MoveExecution::TestMoveTo(PlotCoord dest, std::uint32_t flags) {
     return UpdatePathCache(dest, flags) && !cache.path.empty() ? cache.path.front().data2 : 0;
 }
 
-// Partial. Ordinary adjacent moves on an initialized map, with stable local
-// visibility and no embark transition. Other profiles need the full Set callee.
 // Linux XP2 RVA 0x2c41520
 std::int32_t MoveExecution::SetUnit(Manager& member, PlotCoord dest, std::uint32_t options,
-                                  std::uint32_t validate) {
-    if (world.placement) {
-        return world.placement(member, dest, options, validate);
-    }
-    const auto initial = member.operations.location;
-    std::int32_t status = 1;
-    if (options & 1) {
-        PlotCoord alternate{-9999, -9999};
-        status = world.validate(member.unit, dest, validate, &alternate, INT32_MAX, {});
-        if (!status) {
-            return 0;
-        }
-        if (status == 2) {
-            dest = alternate;
-        }
-    }
-    const auto from = member.operations.location;
-    const auto& map = *context.map;
-    if (!map.IsPlot(from) || !map.IsPlot(dest) || (!(options & 2) && options != 1) ||
-        member.unit.domain == 1 ||
-        member.unit.embarked || world.water(dest) ||
-        map.GetPlotDistance(map.GetPlotIndex(from), map.GetPlotIndex(dest)) != 1) {
-        throw std::invalid_argument("this placement requires the full Unit::Placement::Set");
-    }
-    auto& effects = world.ordinary;
-    effects.remove(member, from);
-    member.operations.SetLocation(dest);
-    if (member.formation) {
-        member.formation->location = dest;
-    }
-    effects.add(member, dest);
-    // Combat's individual advance uses option 1 and completes pending
-    // movement before the direct location report (0x2c41d5f).
-    if (options & 2) member.operations.SetNeedsMovementCompletion(true);
-    else member.CompleteMovement();
-    effects.report_move(member, from);
-    if (auto* sight = effects.unit_sight) {
-        auto& unit = sight->units.State(member.context.owner).units.at(member.context.unit_id);
-        sight->UpdateMap(unit, dest, true);
-    } else effects.update_sight(member, dest);
-    if (effects.entry) effects.entry->placed(member.context.owner, member.context.unit_id, from);
-    else effects.improvement_moved(member, from);
-    fortify::SetFortifyTurns(member.operations, 0);
-    for (const auto turns : effects.fortification_grants(dest)) {
-        if (turns > 0) {
-            fortify::SetFortifyTurns(member.operations, turns);
-        }
-    }
-    effects.aftermath(member, initial, from);
-    if (effects.discovery)
-        effects.discovery->after_placement(member.context.owner, member.context.unit_id, initial);
-    return status;
+                                   std::uint32_t validate) {
+    if (world.placement) return world.placement(member, dest, options, validate);
+    return initialization::UnitPlacement(member, world).Set(dest, options, validate);
 }
 
 // Linux XP2 RVA 0x2c42b10

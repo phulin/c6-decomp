@@ -282,10 +282,10 @@ rva	implementation	test	status	limits
 0x2c29020	c6::fortify::SetFortifyTurns	tests/fortify.cpp Counter	implemented	-
 0x2c2c2c0	c6::skip_turn::Operations::GetOperationTimer	tests/skip_turn.cpp StateChanges	implemented	-
 0x2c2c4b0	c6::skip_turn::Operations::GetAutomateType	tests/skip_turn.cpp StateChanges	implemented	-
-0x2c41520	c6::skip_turn::MoveExecution::SetUnit	tests/skip_turn.cpp PlacementAndChildren	partial	Adjacent land moves with stable visibility. Live sight and improvement bindings. Map membership, reports and additional entry effects supplied. Other profiles require external Set.
+0x2c41520	c6::skip_turn::MoveExecution::SetUnit	tests/skip_turn.cpp PlacementAndChildren, ShorePlacement, tests/relocation_commands.cpp move_to_roster	implemented	Shared UnitPlacement::Set for deployed units. Live grants or supplied membership. Supply missing map, visibility and entry queries.
 0x2c424c0	c6::movement::Placement::IsValidLocation	tests/movement.cpp CheckUnitPlacement	implemented	Supplied FindAlternateLocation, resolved definitions, districts, strengths and clan data. See movement.md.
 0x2c42ab0	c6::skip_turn::Manager::CompleteMovement	tests/skip_turn.cpp FormationCompletion	implemented	-
-0x2c42b10	c6::skip_turn::MoveExecution::SetFormation	tests/skip_turn.cpp PlacementAndChildren	implemented	Unit placement can require a supplied callee.
+0x2c42b10	c6::skip_turn::MoveExecution::SetFormation	tests/skip_turn.cpp PlacementAndChildren	implemented	Shared placement or the supplied override.
 0x2c43240	c6::movement::Placement::AreUnitsOfSameType	tests/movement.cpp CheckStacking	implemented	Stock XP2 Unit Manager dispatch.
 0x2c432a0	c6::movement::Placement::GetFriendlyUnitsOfTypeCount(unit)	tests/movement.cpp CheckStacking	implemented	Resolved occupancy list in layer order.
 0x2c433f0	c6::movement::Placement::GetFriendlyUnitsOfTypeCount(formation)	tests/movement.cpp CheckStacking	implemented	Bound formation and supplied live delayed death query.

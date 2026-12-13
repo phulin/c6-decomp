@@ -10,7 +10,7 @@ rva	implementation	test	status	limits
 0x2a416a0	c6::teleport_operations::World::GetCity	tests/teleport_operations.cpp lookup	implemented	Uses live plot attributes, player mappings and city slots.
 0x2a597e0	c6::teleport_operations::FindCity	tests/teleport_operations.cpp lookup	implemented	Uses live plot attributes, player mappings and city slots.
 0x2a5cc90	c6::teleport_operations::FindSlot	tests/teleport_operations.cpp lookup	implemented	Uses live plot attributes, player mappings and city slots.
-0x2c41520	c6::teleport_operations::World::SetUnit	tests/teleport_operations.cpp placement, ocean_start, city_start	partial	Deployed units, options 0 and 8 with stable visibility and embarkation. Entry subscribers supplied.
+0x2c41520	c6::teleport_operations::World::SetUnit	tests/teleport_operations.cpp placement, ocean_start, city_start	implemented	Shared UnitPlacement::Set with options 0 and 8, movement rules and live carrier view. External listeners.
 0x2da7940	c6::teleport_operations::ReBase::Register	tests/teleport_operations.cpp registration, archived_registry	implemented	-
 0x2da7970	c6::teleport_operations::ReBase::Create	tests/teleport_operations.cpp registration	implemented	-
 0x2da79b0	c6::teleport_operations::ReBase::GetOperationType	tests/teleport_operations.cpp registration	implemented	-
@@ -36,7 +36,7 @@ rva	implementation	test	status	limits
 0x2db86a0	c6::teleport_operations::TeleportToCity::GetOperationType	tests/teleport_operations.cpp registration	implemented	-
 0x2db86d0	c6::teleport_operations::TeleportToCity::TeleportToCity	tests/teleport_operations.cpp registration	implemented	-
 0x2db8700	c6::teleport_operations::TeleportToCity::CanStart	tests/teleport_operations.cpp city_gates	implemented	Loaded definitions and boolean property. Placement and optional output map supplied.
-0x2db89e0	c6::teleport_operations::TeleportToCity::Start	tests/teleport_operations.cpp city_start, queue	implemented	Formation creation and placement are partial callees. Caller refreshes the operation view.
+0x2db89e0	c6::teleport_operations::TeleportToCity::Start	tests/teleport_operations.cpp city_start, queue	implemented	Formation creation remains partial. Caller refreshes the operation view.
 0x2db8ae0	c6::teleport_operations::TeleportToCity::MakeParameters	tests/teleport_operations.cpp registration	implemented	-
 0x2db8b70	c6::teleport_operations::TeleportToCity::CanUnitEverTeleport	tests/teleport_operations.cpp city_gates	implemented	Loaded definitions and boolean property. Placement and optional output map supplied.
 0x2db8bf0	c6::teleport_operations::TeleportToCity::IsValidTeleportDestination	tests/teleport_operations.cpp city_gates	implemented	Loaded definitions and boolean property. Placement and optional output map supplied.

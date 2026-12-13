@@ -88,8 +88,9 @@ the pinned Linux XP2 instructions and ELF relocations at
 `0x3ab3230` and `0x3aff948` for the rebase and activity calls. No live
 or archived aircraft comparison was available. The simulation requires
 a nonnegative search radius and valid definitions, skips missing
-district cities and assumes consistent player ownership. The partial
-placement branch covers on-map aircraft with stable local visibility
-and no embark transition. It leaves visibility transitions, detailed
-event payloads and plot-entry subscribers outside the model. Map
-validation and movement cost inputs are supplied through Move To.
+district cities and assumes consistent player ownership. On-map aircraft
+use [shared placement](starting_grants.md#placement-and-roster-queries).
+Option 8 on a deferred move reads the parent from the supplied grants
+query or the live pairing manager. The test checks the parent and movement
+completion before the visibility loss report. Map validation, movement
+cost, visibility and plot-entry subscribers still require bindings.

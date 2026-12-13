@@ -1,10 +1,8 @@
 #include "c6/relocation_commands.hpp"
 
-#include "c6/discovery.hpp"
-#include "c6/fortify.hpp"
+#include "unit_placement.hpp"
 #include "c6/formation_commands.hpp"
 #include "c6/harvest.hpp"
-#include "c6/improvement_entry.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -213,50 +211,12 @@ bool State::CanDropOnLocation(const Actor& actor, PlotCoord where) const {
     return count < actor.operations.context.plot_unit_limit;
 }
 
-// Partial. Both command placement profiles on land with stable visibility,
-// no embark transition and the usual movement subscribers.
 // Linux XP2 RVA 0x2c41520
 Int State::SetLandUnit(ops::Manager& op, PlotCoord target, Hash options, Hash validate) {
     if (options != 1 && options != 5) throw std::invalid_argument("unsupported relocation options");
-    const auto initial = op.operations.location;
-    PlotCoord alternate = initialization::invalid;
-    auto& moves = *op.moves;
-    const Int status = moves.validate(op.unit, target, validate, &alternate, INT32_MAX, {});
-    if (status == 0) return 0;
-    if (status == 2) target = alternate;
-    const auto from = op.operations.location;
-    const auto& map = *op.context.map;
-    if (!map.IsPlot(from) || !map.IsPlot(target) || op.unit.embarked ||
-        op.unit.domain != 2 || moves.water(target)) {
-        throw std::invalid_argument("relocation requires a deployed land unit and dry target");
-    }
-    auto& grants = lifetime.world.grants;
-    const initialization::Occupant key{op.context.owner, op.context.unit_id};
-    auto& player = grants.players.at(key.owner);
-    auto& unit = player.units.at(key.id);
-    const Int layer = grants.occupants.RemoveUnit(key, from, -1);
-    if (layer == 0) --grants.layer_zero_counts[map.GetPlotIndex(from)];
-    op.operations.SetLocation(target);
-    op.formation->location = player.formation_locations[op.unit.formation.value()] = target;
-    unit.layer = op.unit.layer = layer == -1 ? grants.types.at(unit.type).layer : layer;
-    grants.occupants.AddUnit(key, target, unit.layer, map);
-    if (unit.layer == 0) ++grants.layer_zero_counts[map.GetPlotIndex(target)];
-
-    if (options & 4) op.operations.SetNeedsMovementCompletion(true);
-    else op.CompleteMovement();
-    auto& effects = moves.ordinary;
-    effects.report_move(op, from);
-    if (effects.unit_sight) effects.unit_sight->UpdateMap(unit, target, true);
-    else effects.update_sight(op, target);
-    if (effects.entry) effects.entry->placed(key.owner, key.id, from);
-    else effects.improvement_moved(op, from);
-    fortify::SetFortifyTurns(op.operations, 0);
-    for (auto turns : effects.fortification_grants(target)) {
-        if (turns > 0) fortify::SetFortifyTurns(op.operations, turns);
-    }
-    effects.aftermath(op, initial, from);
-    if (effects.discovery) effects.discovery->after_placement(key.owner, key.id, initial);
-    return status;
+    if (op.unit.domain != 2) throw std::invalid_argument("land placement requires a land unit");
+    initialization::UnitPlacement move(op, *op.moves, &lifetime.world.grants);
+    return move.Set(target, options, validate);
 }
 
 // Linux XP2 RVA 0x2d7d370

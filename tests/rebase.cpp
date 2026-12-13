@@ -356,6 +356,29 @@ void placement() {
           f.trace == std::vector<std::string>{"report","sight","improvement","after"},
           "air child placement before completion");
     f.trace.clear();
+    f.world.ordinary.visibility_state = [&](const auto& actor, auto where, bool arriving) {
+        check(actor.operations.location == where && f.plane.location == where,
+              "visibility sees the correct live coordinates");
+        return arriving ? 0 : 2;
+    };
+    f.world.ordinary.report = [&](auto& actor, const initialization::PlacementReport& event) {
+        if (event.event == 0xbe121408) {
+            check(event.parent == f.base && event.was_visible && !event.visible &&
+                  actor.operations.needs_movement_completion, "deferred aircraft includes paired parent");
+            f.trace.emplace_back("move");
+        } else {
+            check(event.event == 0xc1300ee7 && !actor.operations.needs_movement_completion,
+                  "visibility loss follows completion");
+            f.trace.emplace_back("hidden");
+        }
+    };
+    check(f.rules.SetAirUnit(unit, from, 0xe, 0) == 1 && !f.ops.needs_movement_completion &&
+          f.trace == std::vector<std::string>{"move","report","complete","hidden","sight","improvement","after"},
+          "aircraft option four retains the standard move event and visibility ordering");
+    f.world.ordinary.visibility_state = {};
+    f.world.ordinary.report = {};
+    f.ops.needs_movement_completion = true;
+    f.trace.clear();
     f.world.validate = [](const auto&, auto, auto flags, auto* alternate, auto range, auto filter) {
         check(flags == 0x50 && alternate && range == INT32_MAX && !filter, "place validation flags");
         *alternate = {5,2};

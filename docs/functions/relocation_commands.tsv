@@ -9,7 +9,7 @@ rva	implementation	test	status	limits
 0x242cf70	c6::movement::MovementModifiers::SetJumpRange	tests/relocation_commands.cpp modifiers	implemented	-
 0x2702c70	c6::movement::MovementModifiers::CanParadrop	tests/relocation_commands.cpp modifiers	implemented	-
 0x2bee9c0	c6::relocation_commands::State::CanDropOnLocation	tests/relocation_commands.cpp drop_locations	implemented	Live layered occupancy. Only the first resident influences the result.
-0x2c41520	c6::relocation_commands::State::SetLandUnit	tests/relocation_commands.cpp placement, starts	partial	Existing land units, stable visibility, options 1 and 5. External entry subscribers and no embark transition.
+0x2c41520	c6::relocation_commands::State::SetLandUnit	tests/relocation_commands.cpp placement, live_placement, starts	implemented	Shared UnitPlacement::Set for options 1 and 5. Live grants, sight and discovery. Supply validation and rule subscribers.
 0x2d7d350	c6::relocation_commands::Airlift::GetCommandType	tests/relocation_commands.cpp requests	implemented	-
 0x2d7d370	c6::relocation_commands::Airlift::Airlift	tests/relocation_commands.cpp requests	implemented	-
 0x2d7d390	c6::relocation_commands::Airlift::CanStart	tests/relocation_commands.cpp gates, lift_targets	implemented	Ordered building prerequisites and player records. Placement rules supplied.

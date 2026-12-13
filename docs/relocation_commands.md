@@ -79,10 +79,10 @@ the local base report. The operation manager vtable at `0x3aff870` resolves
 slots `0xc8` and `0x58` to SetActivityType and UpdateAutomation.
 
 Bind `State::SetLandUnit` through `MoveServices::placement` for deployed
-land units with stable local visibility and no embark transition. It handles
-the two relocation option sets, updates live layer counts, reports movement
-and calls the usual sight, improvement, fortification, discovery and
-aftermath subscribers. Other placements need a fuller implementation.
+land units. The [shared placement routine](starting_grants.md#placement-and-roster-queries)
+uses the lifetime manager's grants roster. The Jump test enters another
+player's sight, updates the moving unit's own sight cache, runs the
+post-move rules and records the encounter through discovery.
 Signal delivery, diplomacy, alternate validation, map changes and other
 subscribers depend on their bindings. The tests check report order, a late
 placement failure, unchanged RNG and the escort's state after a split.

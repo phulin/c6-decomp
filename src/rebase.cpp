@@ -1,8 +1,6 @@
 #include "c6/rebase.hpp"
-#include "c6/improvement_entry.hpp"
 #include "c6/fortify.hpp"
-#include "c6/discovery.hpp"
-#include "c6/starting_grants.hpp"
+#include "unit_placement.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -219,69 +217,15 @@ bool Rebase::PlaceUnit(RebaseMember& member, PlotCoord destination) {
     return status != 0;
 }
 
-// Partial. Initialized map, stable visibility and an already deployed aircraft.
-// Reporting, sight, fortification grants and entry subscribers are supplied.
 // Linux XP2 RVA 0x2c41520
 std::int32_t Rebase::SetAirUnit(RebaseMember& member, PlotCoord destination,
                                 std::uint32_t options, std::uint32_t validate) {
     auto& manager = operations(member);
-    auto& world = *manager.moves;
-    const auto initial = manager.operations.location;
-    std::int32_t status = 1;
-    if (options & 1) {
-        PlotCoord alternate{-9999, -9999};
-        status = world.validate(manager.unit, destination, validate, &alternate, INT32_MAX, {});
-        if (!status) return 0;
-        if (status == 2) destination = alternate;
-    }
-    const auto from = manager.operations.location;
-    if (manager.unit.domain != 1 || manager.unit.embarked || manager.unit.can_embark ||
-        !owner.map.IsPlot(from) || !owner.map.IsPlot(destination)) {
-        throw std::invalid_argument("air placement requires an on-map non-embarking aircraft");
-    }
-    const initialization::Occupant key{manager.context.owner, manager.context.unit_id};
-    auto layer = occupants.RemoveUnit(key, from, -1);
-    if (layer == 0) {
-        const auto old_index = owner.map.GetPlotIndex(from);
-        --layer_zero_counts[old_index];
-        std::erase(owner.plots[old_index].layer_zero, &member.unit);
-    }
-    manager.operations.SetLocation(destination);
-    member.unit.location = destination;
-    if (manager.formation) {
-        manager.formation->location = destination;
-        if (roster) roster->formation_locations.at(manager.unit.formation.value()) = destination;
-    }
-    const auto index = owner.map.GetPlotIndex(destination);
-    member.unit.plot = end_plot(index);
-    if (layer == -1) layer = manager.unit.layer;
-    manager.unit.layer = layer;
-    if (roster) roster->units.at(key.id).layer = layer;
-    occupants.AddUnit(key, destination, layer, owner.map);
-    if (layer == 0) {
-        ++layer_zero_counts[index];
-        owner.plots[index].layer_zero.push_back(&member.unit);
-    }
-    auto& effects = world.ordinary;
-    if (options & 6) {
-        manager.operations.SetNeedsMovementCompletion(true);
-    } else {
-        manager.CompleteMovement();
-    }
-    effects.report_move(manager, from);
-    if (auto* sight = effects.unit_sight) {
-        auto& unit = sight->units.State(manager.context.owner).units.at(manager.context.unit_id);
-        sight->UpdateMap(unit, destination, true);
-    } else effects.update_sight(manager, destination);
-    if (effects.entry) effects.entry->placed(manager.context.owner, manager.context.unit_id, from);
-    else effects.improvement_moved(manager, from);
-    fortify::SetFortifyTurns(manager.operations, 0);
-    for (auto turns : effects.fortification_grants(destination)) {
-        if (turns > 0) fortify::SetFortifyTurns(manager.operations, turns);
-    }
-    effects.aftermath(manager, initial, from);
-    if (effects.discovery) effects.discovery->after_placement(key.owner, key.id, initial);
-    return status;
+    if (manager.unit.domain != 1) throw std::invalid_argument("air placement requires an aircraft");
+    initialization::UnitPlacement placement(manager, *manager.moves);
+    placement.bases = this;
+    placement.turn = &member.unit;
+    return placement.Set(destination, options, validate);
 }
 
 } // namespace c6

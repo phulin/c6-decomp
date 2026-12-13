@@ -182,7 +182,7 @@ void registration() {
           req.from_user && req.append, "request replaces ID and payload only");
 }
 
-void terrain() {
+void deployment_terrain() {
     Fixture f;
     const auto target = f.map.GetPlotIndex(far);
     auto& tile = f.yields.plots.at(target);
@@ -468,7 +468,7 @@ void patrol() {
 int main() {
     try {
         registration();
-        terrain();
+        deployment_terrain();
         parents_and_stacking();
         admission();
         start();

@@ -1,4 +1,5 @@
-#include "c6/starting_grants.hpp"
+#include "unit_placement.hpp"
+#include "c6/rebase.hpp"
 #include "c6/promotions.hpp"
 #include "c6/formation_commands.hpp"
 #include "c6/npc.hpp"
@@ -724,153 +725,254 @@ Id StartingGrants::Set(StartingUnit& unit, Id x, Id y, Hash options, Hash valida
 
 // Linux XP2 RVA 0x2c41520
 Id StartingGrants::Set(StartingUnit& unit, PlotCoord destination, Hash options, Hash validation) {
+    return UnitPlacement(*this, unit).Set(destination, options, validation);
+}
+
+UnitPlacement::UnitPlacement(StartingGrants& world, StartingUnit& subject)
+    : key{subject.owner, subject.id}, operations(subject.operations), grants(&world), unit(&subject) {}
+
+UnitPlacement::UnitPlacement(skip_turn::Manager& member, skip_turn::MoveServices& world,
+                             StartingGrants* live)
+    : rules(world.placement_rules), key{member.context.owner, member.context.unit_id},
+      operations(member.operations), grants(live ? live : world.ordinary.grants),
+      actor(&member), services(&world) {}
+
+void UnitPlacement::Signal(GrantStep step, Id prior) const {
+    if (grants && grants->dispatch) grants->dispatch(step, key.owner, unit, prior);
+}
+
+Id UnitPlacement::LocalVisibility(movement::Unit& moving, PlotCoord location, bool arriving) const {
+    if (services && services->ordinary.visibility_state)
+        return services->ordinary.visibility_state(*actor, location, arriving);
+    if (!grants) return 0;
+    const auto& game = grants->game;
+    if (grants->locally_visible) {
+        if (!grants->locally_visible(*unit, location, arriving)) return 0;
+        const auto& revealed = grants->placement.revealed_state;
+        return arriving && revealed ? revealed(location) : 2;
+    }
+    auto* manager = game.visibility;
+    const auto local = game.processor.local_player;
+    const auto viewer = local == -1 ? game.local_observer : local;
+    if (!manager) return 0;
+    if (arriving && local != -1) {
+        if (local == key.owner) return 2;
+        const auto& owner = manager->GetVisibility(key.owner);
+        if (owner.HasOutgoingVisibilityTo(local) && !owner.HasOutgoingVisibilityBlocker(local)) return 2;
+    }
+    if (viewer != 1000 && !manager->IsValid(viewer)) return 0;
+    const auto& sight = manager->GetVisibility(viewer);
+    TurnUnit view{moving, unit->health, operations, {}, nullptr, location, unit->type,
+                  unit->hero_class, unit->IsHuman(game)};
+    return sight.IsVisible(location) && sight.IsVisible(&view)
+        ? static_cast<Id>(sight.GetRevealedState(location)) : 0;
+}
+
+void UnitPlacement::Report(const PlacementReport& report) const {
+    if (services && services->ordinary.report) services->ordinary.report(*actor, report);
+    else if (grants && grants->placement.report) grants->placement.report(*unit, report);
+}
+
+void UnitPlacement::CityChanged(const Map::Plot& p, bool arrival) const {
+    if (!grants || !grants->plot) return;
+    const auto& placement = grants->placement;
+    if (!placement.report && !placement.city_unit_changed && !(services && services->ordinary.report)) return;
+    const auto attributes = grants->plot(*unit, p);
+    if (!attributes.city && !attributes.district) return;
+    if (placement.city_unit_changed && attributes.owning_city.IsValid())
+        placement.city_unit_changed(attributes.owning_city);
+    const Hash event = attributes.city ? (arrival ? 0x89facdc3u : 0x8ee31e6fu)
+                                       : (arrival ? 0xc1f57315u : 0x4ce3627au);
+    Report({.event = event, .location = p.location,
+            .target = attributes.city ? attributes.owning_city : attributes.district_id});
+}
+
+// Linux XP2 RVA 0x2c41520
+Id UnitPlacement::Set(PlotCoord destination, Hash options, Hash validation) {
+    const auto initial = operations.location;
     Id status = 1;
     if (options & 1) {
         PlotCoord alternate = invalid;
-        status = IsValidLocation(unit, destination, validation, &alternate, INT32_MAX);
+        status = services
+            ? services->validate(actor->unit, destination, validation, &alternate, INT32_MAX, {})
+            : grants->IsValidLocation(*unit, destination, validation, &alternate, INT32_MAX);
         if (!status) return 0;
         if (status == 2) destination = alternate;
     }
-    const auto from = unit.operations.location;
-    if (!game.map) {
-        unit.operations.SetLocation(destination);
-        Signal(GrantStep::entry_effects, unit.owner, &unit);
+    const auto from = operations.location;
+    if (!actor && !grants->game.map) {
+        operations.SetLocation(destination);
+        Signal(GrantStep::entry_effects, -1);
         return status;
     }
-    const auto& map = *game.map;
+    if (actor && !actor->context.map) throw std::invalid_argument("missing operation map");
+    const auto& map = actor ? *actor->context.map : *grants->game.map;
     const auto* dest = map.GetPlot(destination);
-    if (destination.IsValid() && (!dest || !plot)) throw std::invalid_argument("missing starting destination");
-    auto& state = State(unit.owner);
-    auto& moving = state.movement.units.at(unit.id);
-    const Occupant key{unit.owner, unit.id};
+    if (destination.IsValid() && (!dest || (!actor && !grants->plot)))
+        throw std::invalid_argument("missing placement destination");
+    if (actor && (!map.IsPlot(from) || !map.IsPlot(destination)))
+        throw std::invalid_argument("operation placement requires deployed units");
+
+    auto* effects = services ? &services->ordinary : nullptr;
+    auto* roster = bases ? bases->roster : nullptr;
+    auto* occupants = bases ? &bases->occupants : nullptr;
+    auto* counts = bases ? &bases->layer_zero_counts : nullptr;
+    if (grants) {
+        roster = actor ? &grants->players.at(key.owner) : &grants->State(key.owner);
+        occupants = &grants->occupants;
+        counts = &grants->layer_zero_counts;
+    }
+    auto& moving = actor ? actor->unit : roster->movement.units.at(key.id);
+    if (actor && roster) {
+        unit = &roster->units.at(key.id);
+        if (&unit->operations != &operations || &roster->movement.units.at(key.id) != &moving)
+            throw std::invalid_argument("placement requires the live roster");
+    }
+    auto* sight = effects ? effects->unit_sight : nullptr;
+    if (!sight && grants) sight = grants->unit_sight;
     const Id prior = from.IsValid() ? map.GetPlotIndex(from) : -1;
     const bool was_embarked = moving.IsEmbarked();
-    const auto local_visibility = [&](PlotCoord location, bool arriving) -> Id {
-        if (locally_visible) {
-            if (!locally_visible(unit, location, arriving)) return 0;
-            return arriving && placement.revealed_state ? placement.revealed_state(location) : 2;
-        }
-        auto* manager = game.visibility;
-        const auto local = game.processor.local_player;
-        const auto viewer = local == -1 ? game.local_observer : local;
-        if (!manager) return 0;
-        if (arriving && local != -1) {
-            if (local == unit.owner) return 2;
-            const auto& owner = manager->GetVisibility(unit.owner);
-            if (owner.HasOutgoingVisibilityTo(local) && !owner.HasOutgoingVisibilityBlocker(local)) return 2;
-        }
-        if (viewer != 1000 && !manager->IsValid(viewer)) return 0;
-        const auto& sight = manager->GetVisibility(viewer);
-        TurnUnit view{moving, unit.health, unit.operations, {}, nullptr, location, unit.type,
-                      unit.hero_class, unit.IsHuman(game)};
-        return sight.IsVisible(location) && sight.IsVisible(&view)
-            ? static_cast<Id>(sight.GetRevealedState(location)) : 0;
-    };
-    const bool was_visible = from.IsValid() && local_visibility(from, false);
+    const bool was_visible = from.IsValid() && LocalVisibility(moving, from, false);
     Id layer = -1;
     if (from.IsValid()) {
-        layer = occupants.RemoveUnit(key, from, -1);
-        if (layer == 0) --layer_zero_counts[prior];
+        if (occupants) layer = occupants->RemoveUnit(key, from, -1);
+        else effects->remove(*actor, from);
+        if (layer == 0) {
+            --(*counts)[prior];
+            if (turn) std::erase(bases->owner.plots[prior].layer_zero, turn);
+        }
         if (layer != -1 && !destination.IsValid()) {
-            if (unit_sight) unit_sight->UpdateMap(unit, from, false);
-            else Signal(GrantStep::remove_sight, unit.owner, &unit, prior);
+            if (sight) sight->UpdateMap(*unit, from, false);
+            else Signal(GrantStep::remove_sight, prior);
         }
     }
-    unit.operations.SetLocation(destination);
-    if (moving.formation) state.formation_locations[*moving.formation] = destination;
+    operations.SetLocation(destination);
+    if (actor && actor->formation) actor->formation->location = destination;
+    if (roster && moving.formation) roster->formation_locations[*moving.formation] = destination;
     if (!destination.IsValid()) return status;
+    if (turn) {
+        turn->location = destination;
+        turn->plot = bases->end_plot ? bases->end_plot(dest->index) : nullptr;
+    }
 
-    const auto tile = plot(unit, *dest);
-    const bool open_water = tile.water && !tile.city_domain_valid;
-    const bool transition = open_water ? !was_embarked && moving.can_embark : was_embarked;
-    unit.layer = layer == -1 ? types.at(unit.GetType()).layer : layer;
-    moving.layer = unit.layer;
-    occupants.AddUnit(key, destination, unit.layer, map);
-    if (unit.layer == 0) ++layer_zero_counts[map.GetPlotIndex(destination)];
+    bool open_water = false;
+    if (rules) {
+        const auto& tile = rules->plot(destination);
+        open_water = tile.water && !(tile.has_city_attributes && tile.IsDomainValid(moving.GetDomain()));
+    } else if (grants && grants->plot) {
+        const auto tile = grants->plot(*unit, *dest);
+        open_water = tile.water && !tile.city_domain_valid;
+    } else if (services && services->water) {
+        open_water = services->water(destination);
+    }
+    const bool transition = open_water
+        ? !was_embarked && (rules ? rules->CanEmbark(moving) : moving.can_embark) : was_embarked;
+    if (occupants) {
+        if (layer == -1) layer = grants ? grants->types.at(unit->GetType()).layer : moving.layer;
+        moving.layer = layer;
+        if (unit) unit->layer = layer;
+        occupants->AddUnit(key, destination, layer, map);
+        if (layer == 0) {
+            ++(*counts)[map.GetPlotIndex(destination)];
+            if (turn) bases->owner.plots[dest->index].layer_zero.push_back(turn);
+        }
+    } else effects->add(*actor, destination);
+
     const Hash transition_type = !transition ? none : open_water ? 0x0fbb4f61u : 0x23c8f020u;
-    if (!from.IsValid() && placement.report) {
+    if (!from.IsValid() && grants && grants->placement.report) {
+        const auto& game = grants->game;
         const Id observer = game.local_observer;
-        const bool team = !types.at(unit.type).team_visibility ||
+        const bool team = !grants->types.at(unit->type).team_visibility ||
             (static_cast<Hash>(observer) <= Initializer::scratch_id && game.GetPlayer(observer) &&
-             game.GetPlayer(unit.owner) && (observer == unit.owner ||
-             (game.GetTeam(observer) != -1 && game.GetTeam(observer) == game.GetTeam(unit.owner))));
-        placement.report(unit, {.event = 0xb8515a41, .location = destination, .transition = transition_type,
-            .charges = std::max(unit.build_charges, unit.religion.GetSpreadCharges()),
+             game.GetPlayer(key.owner) && (observer == key.owner ||
+             (game.GetTeam(observer) != -1 && game.GetTeam(observer) == game.GetTeam(key.owner))));
+        Report({.event = 0xb8515a41, .location = destination, .transition = transition_type,
+            .charges = std::max(unit->build_charges, unit->religion.GetSpreadCharges()),
             .first_placement = true, .team_visible = team});
     }
     const auto complete = [&] {
-        if (!unit.operations.GetNeedsMovementCompletion()) return;
-        unit.operations.SetNeedsMovementCompletion(false);
-        Signal(GrantStep::movement_completed, unit.owner, &unit, prior);
+        if (actor) return actor->CompleteMovement();
+        if (!operations.GetNeedsMovementCompletion()) return;
+        operations.SetNeedsMovementCompletion(false);
+        Signal(GrantStep::movement_completed, prior);
     };
-    const Id visibility_state = local_visibility(destination, true);
+    const Id visibility_state = LocalVisibility(moving, destination, true);
     const bool visible = visibility_state != 0;
+    auto* visibility = grants ? grants->game.visibility : nullptr;
     const auto visibility_changed = [&] {
         complete();
-        if (placement.report && !(game.visibility && game.visibility->AreVisibilityUpdateMessagesDisabled()))
-            placement.report(unit, {.event = 0xc1300ee7, .location = destination, .visible = visible,
+        if (!(visibility && visibility->AreVisibilityUpdateMessagesDisabled()))
+            Report({.event = 0xc1300ee7, .location = destination, .visible = visible,
                 .was_visible = was_visible, .visibility_state = visibility_state, .first_placement = !from.IsValid()});
     };
     if (!was_visible && visible) visibility_changed();
     if (transition) {
         complete();
         if (moving.IsEmbarked() != open_water) {
-            unit.health.embarked = moving.embarked = open_water;
-            if (embark_changed) embark_changed(unit, open_water, from.IsValid());
+            moving.embarked = open_water;
+            if (unit) unit->health.embarked = open_water;
+            if (turn) turn->health.embarked = open_water;
+            if (effects && effects->embark_changed) effects->embark_changed(*actor, open_water, from.IsValid());
+            else if (grants && grants->embark_changed) grants->embark_changed(*unit, open_water, from.IsValid());
         }
     }
     const bool air = moving.GetDomain() == 1;
     const bool defer = from.IsValid() && ((options & 4) || ((options & 2) &&
         (air || map.GetPlotDistance(prior, dest->index) == 1)));
     if (defer) {
-        unit.operations.SetNeedsMovementCompletion(true);
+        operations.SetNeedsMovementCompletion(true);
         PlacementReport moved{!air && (options & 4) ? 0xcc6f2070u : 0xbe121408u,
-                              destination, transition_type, visible, was_visible};
-        if (air && (options & 8) && placement.parent) moved.parent = placement.parent(key);
-        if (placement.report) placement.report(unit, moved);
+                              operations.location, transition_type, visible, was_visible};
+        if (air && (options & 8)) {
+            if (grants && grants->placement.parent) moved.parent = grants->placement.parent(key);
+            else if (bases) moved.parent = bases->owner.pairing.GetParent(
+                {static_cast<std::int16_t>(key.owner), 1, key.id});
+        }
+        Report(moved);
     } else {
         complete();
-        if (placement.report) placement.report(unit, {0x9deb82e7, destination});
+        Report({0x9deb82e7, operations.location});
     }
+    if (effects && effects->report_move) effects->report_move(*actor, from);
     if (was_visible && !visible) visibility_changed();
     else if (transition) complete();
 
-    if (unit_sight) unit_sight->UpdateMap(unit, destination, true);
-    else Signal(GrantStep::sight, unit.owner, &unit, prior);
-    if (entry) entry->UnitMoved(unit, from);
-    else Signal(GrantStep::improvement_moved, unit.owner, &unit, prior);
-    fortify::SetFortifyTurns(unit.operations, 0);
-    const auto grants = plot(unit, *dest);
-    if (grants.improvement || grants.fortification != 0) {
-        if (!grants.improvement_pillaged && grants.fortification > 0)
-            fortify::SetFortifyTurns(unit.operations, grants.fortification);
+    if (sight) {
+        auto& subject = unit ? *unit : sight->units.State(key.owner).units.at(key.id);
+        sight->UpdateMap(subject, destination, true);
+    } else if (effects && effects->update_sight) effects->update_sight(*actor, destination);
+    else Signal(GrantStep::sight, prior);
+    if (effects && effects->entry) effects->entry->placed(key.owner, key.id, from);
+    else if (grants && grants->entry) grants->entry->UnitMoved(*unit, from);
+    else if (effects && effects->improvement_moved) effects->improvement_moved(*actor, from);
+    else Signal(GrantStep::improvement_moved, prior);
+    fortify::SetFortifyTurns(operations, 0);
+    PlacementPlot tile;
+    if (effects && effects->fortification_grants)
+        tile.building_fortification = effects->fortification_grants(destination);
+    else if (grants && grants->plot) tile = grants->plot(*unit, *dest);
+    if (tile.improvement || tile.fortification != 0) {
+        if (!tile.improvement_pillaged && tile.fortification > 0)
+            fortify::SetFortifyTurns(operations, tile.fortification);
     } else {
-        for (const auto turns : grants.building_fortification)
-            if (turns > 0) fortify::SetFortifyTurns(unit.operations, turns);
+        for (const auto turns : tile.building_fortification)
+            if (turns > 0) fortify::SetFortifyTurns(operations, turns);
     }
-    Signal(GrantStep::entry_effects, unit.owner, &unit, prior);
-    const auto city_changed = [&](const Map::Plot& p, bool arrival) {
-        if (!placement.report && !placement.city_unit_changed) return;
-        const auto attributes = plot(unit, p);
-        if (!attributes.city && !attributes.district) return;
-        if (placement.city_unit_changed && attributes.owning_city.IsValid())
-            placement.city_unit_changed(attributes.owning_city);
-        const Hash event = attributes.city ? (arrival ? 0x89facdc3u : 0x8ee31e6fu)
-                                           : (arrival ? 0xc1f57315u : 0x4ce3627au);
-        if (placement.report) placement.report(unit, {.event = event, .location = p.location,
-            .target = attributes.city ? attributes.owning_city : attributes.district_id});
-    };
-    city_changed(*dest, true);
-    if (check_siege) check_siege(unit.operations.location, unit.owner);
-    if (const auto* old = map.GetPlot(from)) city_changed(*old, false);
+    if (effects && effects->aftermath) effects->aftermath(*actor, initial, from);
+    else Signal(GrantStep::entry_effects, prior);
+    CityChanged(*dest, true);
+    if (grants && grants->check_siege) grants->check_siege(operations.location, key.owner);
+    if (const auto* old = map.GetPlot(from)) CityChanged(*old, false);
+    auto* placement = grants ? &grants->placement : nullptr;
     // XP2 vtable relocations 0x3ae3ab0 and 0x3ae3ab8.
-    if (placement.rule_60) placement.rule_60(unit, destination); // AwardPostMoveBonuses
-    if (placement.rule_68) placement.rule_68(unit, destination); // NotifyBarbarianApproach
-    if (game.visibility && game.visibility->discovery) {
-        game.visibility->discovery->after_placement(key.owner, key.id, from);
-    } else {
-        if (placement.diplomacy) placement.diplomacy(unit, from);
-        if (placement.units) placement.units(unit, from);
+    if (placement && placement->rule_60) placement->rule_60(*unit, destination); // AwardPostMoveBonuses
+    if (placement && placement->rule_68) placement->rule_68(*unit, destination); // NotifyBarbarianApproach
+    auto* discovery = effects ? effects->discovery : nullptr;
+    if (!discovery && visibility) discovery = visibility->discovery;
+    if (discovery) discovery->after_placement(key.owner, key.id, from);
+    else if (placement) {
+        if (placement->diplomacy) placement->diplomacy(*unit, from);
+        if (placement->units) placement->units(*unit, from);
     }
     return status;
 }

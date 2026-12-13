@@ -11,6 +11,7 @@
 #include <optional>
 #include <vector>
 
+namespace c6::initialization { struct StartingGrants; struct PlacementReport; }
 namespace c6::visibility { struct Discovery; }
 namespace c6::unit_sight { struct Manager; }
 namespace c6::improvement_entry { struct Rules; }
@@ -396,7 +397,7 @@ struct Child {
     movement::Id id;
 };
 
-// For ordinary adjacent placements with no visibility or embark transition.
+// Operation-side bindings for Unit::Placement::Set.
 // Subscribers must operate on the live objects and keep their identities valid.
 struct PlacementEffects {
     std::function<void(Manager&, PlotCoord)> remove, add, report_move, update_sight,
@@ -406,6 +407,12 @@ struct PlacementEffects {
     visibility::Discovery* discovery = nullptr;
     improvement_entry::Rules* entry = nullptr;
     unit_sight::Manager* unit_sight = nullptr;
+    // Bind the live roster to share map membership, sight, city and rule listeners.
+    initialization::StartingGrants* grants = nullptr;
+    // Standalone managers can supply the local visibility state and typed reports.
+    std::function<std::int32_t(const Manager&, PlotCoord, bool arriving)> visibility_state{};
+    std::function<void(Manager&, const initialization::PlacementReport&)> report{};
+    std::function<void(Manager&, bool embarked, bool was_placed)> embark_changed{};
 };
 
 // Occupants for the formation's layer at the entered plot, in map order.
@@ -439,11 +446,12 @@ struct MoveServices {
     CaptureServices captures{};
     std::function<std::vector<Child>(const Manager&)> children{};
     std::function<void(Manager&, PlotCoord, PlotCoord, bool)> rebase_unit{};
-    // A supplied full Unit::Placement::Set handles exceptional placement profiles.
+    // Optional override for a specialized placement adapter.
     std::function<std::int32_t(Manager&, PlotCoord, std::uint32_t, std::uint32_t)> placement{};
     PlacementEffects ordinary{};
     std::function<std::uint32_t(const Manager&)> formation_friendly_count{};
 
+    const movement::Placement* placement_rules = nullptr;
     // Install a common borrowed placement world for the finder and this manager.
     void BindPlacement(const movement::Placement&);
 };
