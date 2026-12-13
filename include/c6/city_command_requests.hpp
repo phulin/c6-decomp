@@ -143,6 +143,8 @@ struct Message {
     Request request;
     Message();
     Message(Target, const Request&);
+    // Linux XP2 RVA 0x2d21440
+    bool GetUnreadiesTurn() const { return true; }
     void Init(Target, const Request&);
     void PutInBufferBody(std::ostream&) const;
     void SetFromBufferBody(std::istream&, const CityCommandRegistry&);

@@ -41,6 +41,21 @@ Each bound type reuses a message instance. The host can supply other
 receivers with `Bind`. A known ID with no binding raises an error.
 Malformed packets can throw and leave the front entry pending.
 
+## Sending and processing
+
+`messages::Context` connects the manager and the turn processor. Supply
+the broadcast and local send callbacks. The selected transport receives
+an approved unready message before an action that unreadies the sender.
+The action is sent even when unready approval fails. Its receiver checks
+legality again. The send callbacks can copy a packet into the manager
+through `QueueMessage` for later `ProcessMessages` delivery.
+
+Use `HasPendingMessages` when testing player decision readiness.
+`Context::Update(false)` invokes only the autoplay update. It does not
+advance gameplay. The six-round [turn fixture](turn.md) queues completion
+messages for all participants, obtains pending status from the manager
+and matches 54 archived handoff observations with external decisions.
+
 ## Recording and playback
 
 Recording keeps the sender, a second 32-bit word, and a length-prefixed

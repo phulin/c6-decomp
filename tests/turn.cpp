@@ -1,4 +1,5 @@
 #include "c6/messages.hpp"
+#include "c6/city_command_requests.hpp"
 #include "c6/turn.hpp"
 #include "c6/improvement_entry.hpp"
 #include "construction_fixture.hpp"
@@ -241,11 +242,35 @@ struct Fixture : c6::TurnEffects {
     void complete(Id id, bool paused = false) {
         state.ExecutePlayerTurnComplete(id, reason, paused, *this);
     }
+};
+
+// The externally supplied choices use the same queue as other game commands.
+struct QueuedTurns final : Fixture {
+    c6::messages::Manager manager;
+    c6::messages::Context context{manager, state, *this};
+    QueuedTurns() {
+        manager.Initialize();
+        manager.BindTurns(state, *this);
+        context.local = [&](std::string_view bytes) { context.QueueMessage(state.local_player, bytes); };
+    }
+
+    void DoTurn(Id id) override {
+        const bool first = pending == -1;
+        Fixture::DoTurn(id);
+        if (first && pending != -1)
+            context.QueueMessage(id, c6::messages::Encode(c6::PlayerTurnComplete{id, reason}));
+    }
+
+    void complete(Id id) {
+        check(!context.HasPendingMessages(), "prior action still pending");
+        context.SendMessageToLocal(c6::PlayerTurnComplete{id, reason});
+        context.ProcessMessages();
+    }
 
     void process_message() {
-        const auto id = pending;
+        check(pending >= 0 && context.HasPendingMessages(), "expected queued completion");
         pending = -1;
-        complete(id);
+        context.ProcessMessages();
     }
 };
 
@@ -2271,7 +2296,7 @@ void test_player_predicates() {
 }
 
 void test_handoffs() {
-    Fixture f;
+    QueuedTurns f;
     auto& state = f.state;
     const auto snapshot = f.snapshot();
     state.needs_update = true;
@@ -2299,7 +2324,8 @@ void test_handoffs() {
                         bool pending, bool ai, bool advancing) {
         check(state.turn == turn && state.phase == phase && state.local_player == local &&
                   state.ActivePlayer() == active, "unexpected turn, phase or owner");
-        check((f.pending != -1) == pending && f.ai_processing == ai && !state.needs_update &&
+        check(f.context.HasPendingMessages() == pending && (f.pending != -1) == pending &&
+                  f.ai_processing == ai && !state.needs_update &&
                   state.advance_turn == advancing && state.turn_complete == advancing &&
                   state.IsNewTurn() == advancing, "unexpected processing flags");
         const auto& p = state.players[target];
@@ -2455,7 +2481,24 @@ void test_unready_message() {
           f.requests.back() == std::pair<Id, unsigned>{0, 0xd60b7e54} &&
           sent.size() == 1 && sent[0].player == 0 && p.turn_complete && !p.active,
           "sending requests approval but only queues the message");
+    messages::Manager manager;
+    manager.Initialize();
+    manager.BindTurns(s, f);
+    messages::Context context{manager, s, f};
+    std::vector<std::string> outgoing, local;
+    context.broadcast = [&](std::string_view packet) { outgoing.emplace_back(packet); };
+    context.local = [&](std::string_view packet) { local.emplace_back(packet); };
+    city_command_requests::Message city;
+    check(city.GetUnreadiesTurn(), "city command triggers unready");
+    context.BroadcastMessage(city);
+    context.SendMessageToLocal(city);
+    const std::vector<std::string> expected{messages::Encode(PlayerTurnUnready{0}), messages::Encode(city)};
+    check(outgoing == expected && local == expected && p.turn_complete,
+          "same transport sends unready first and leaves delivery deferred");
     f.approve = false;
+    context.SendMessageToLocal(city);
+    check(local.size() == 3 && local.back() == expected.back() && outgoing == expected,
+          "unready rejection still sends the original message");
     sent.front().Execute(s, f);
     check(p.turn_complete && !p.active && f.requests.back().second == 0x0a99df6c,
           "delivery requests separate approval");
@@ -2475,6 +2518,38 @@ void test_unready_message() {
           f.reports.back().type == TurnReport::Type::other_unready, "remote unready");
     s.SetTurnActive(62, true, f);
     check(s.GetActivePlayerCount() == 3 && s.GetActiveAIPlayerCount() == 1, "NPC activity count");
+}
+
+void test_message_context() {
+    using namespace c6;
+    Fixture f;
+    messages::Manager manager;
+    manager.Initialize();
+    messages::PauseState pause;
+    manager.BindPause(pause);
+    messages::Context context{manager, f.state, f};
+    Id start = -1;
+    manager.recording_started = [&](Id turn) { start = turn; };
+    f.state.turn = 8;
+    check(!context.SetMessageRecording(true) && context.IsMessageRecording() && start == 8,
+          "record current turn and return previous flag");
+    context.QueueMessage(1, messages::Encode(messages::GamePaused{true}));
+    std::stringstream records;
+    check(context.SetMessageRecording(false) && manager.WriteRecordQueue(records) && !pause.IsPaused(),
+          "record precedes delivery");
+    context.ProcessMessages();
+    check(pause.IsPaused() && !context.HasPendingMessages(), "drain original pause");
+    std::istringstream immediate(messages::Encode(messages::GamePaused{false}));
+    context.ReceiveMessage(1, immediate);
+    check(!pause.IsPaused() && context.LoadMessageRecorderState(records) && context.HasMessagesToPlayback(),
+          "immediate delivery and restore");
+    check(!context.SetMessagePlayback(true) && context.IsMessagePlayback() && context.HasPendingMessages(),
+          "playback returns previous flag");
+    context.ProcessMessages();
+    check(pause.IsPaused() && context.SetMessagePlayback(false), "replayed pause");
+    f.state.autoplay.end_turn_signaled = true;
+    check(!context.Update(true) && f.state.autoplay.end_turn_signaled && !context.Update(false) &&
+          !f.state.autoplay.end_turn_signaled && f.state.turn == 8, "context update does not advance turns");
 }
 
 void test_bound_notifications() {
@@ -3190,20 +3265,20 @@ void test_rejections_and_direct_end() {
 }
 
 void trace_handoffs() {
-    Fixture f;
+    QueuedTurns f;
     auto& state = f.state;
     state.Update(f);
     state.Update(f);
     for (int round = 1; round <= 6; ++round) {
         for (Id owner : {0, 1}) {
-            check(state.PlayerDecisionReady(owner, f.pending != -1, f.ai_processing),
+            check(state.PlayerDecisionReady(owner, f.context.HasPendingMessages(), f.ai_processing),
                   "human turn did not become ready");
             f.complete(owner);
             const Id target = 1 - owner;
             const auto& player = state.players[target];
             for (int pass = 0;; ++pass) {
                 check(pass <= 32, "fixture did not progress");
-                const bool pending = f.pending != -1;
+                const bool pending = f.context.HasPendingMessages();
                 const bool ready = state.PlayerDecisionReady(target, pending, f.ai_processing);
                 std::cout << pass << ' ' << state.turn << ' ' << state.phase << ' '
                           << state.local_player << ' ' << pending << ' ' << state.needs_update
@@ -3276,6 +3351,7 @@ int main(int argc, char** argv) {
         test_live_diplomacy();
         test_automation_queries();
         test_unready_message();
+        test_message_context();
         test_bound_notifications();
         test_player_selection();
         test_deactivation_diplomacy();

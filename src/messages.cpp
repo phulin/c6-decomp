@@ -479,4 +479,55 @@ void Manager::BindPause(PauseState& state) {
 void Manager::BindRetirement(victory::VictoryManager& victory) {
     bind_message<PlayerRetire>(*this, Codec{}, [&victory](const auto& command) { command.Execute(victory); });
 }
+
+// Linux XP2 RVA 0x2c7d310
+void Context::ReceiveMessage(Id sender, std::istream& in) {
+    manager.ReceiveMessage(sender, in);
+}
+
+// Linux XP2 RVA 0x2c7d320
+void Context::QueueMessage(Id sender, std::string_view bytes) {
+    manager.QueueMessage(sender, bytes);
+}
+
+// Linux XP2 RVA 0x2c7d330
+void Context::ProcessMessages() { manager.ProcessMessages(); }
+
+// Linux XP2 RVA 0x2c7d340
+bool Context::HasPendingMessages() const { return manager.HasPendingMessages(); }
+
+// Linux XP2 RVA 0x2c7d350
+bool Context::SetMessageRecording(bool enabled) {
+    const bool previous = manager.IsRecording();
+    manager.SetRecording(enabled, turns.turn);
+    return previous;
+}
+
+// Linux XP2 RVA 0x2c7d370
+bool Context::IsMessageRecording() const { return manager.IsRecording(); }
+
+// Linux XP2 RVA 0x2c7d380
+bool Context::SetMessagePlayback(bool enabled) {
+    const bool previous = manager.IsPlayback();
+    manager.SetPlayback(enabled);
+    return previous;
+}
+
+// Linux XP2 RVA 0x2c7d3a0
+bool Context::IsMessagePlayback() const { return manager.IsPlayback(); }
+
+// Linux XP2 RVA 0x2c7d3b0
+bool Context::HasMessagesToPlayback() const { return manager.HasPlayback(); }
+
+// Linux XP2 RVA 0x2c7d3c0
+bool Context::LoadMessageRecorderState(std::istream& in) {
+    return manager.ReadRecordQueue(in);
+}
+
+// Linux XP2 RVA 0x2c7e490
+bool Context::Update(bool skip) {
+    if (!skip) turns.autoplay.Update(turns, effects.autoplay_effects);
+    return false;
+}
+
 } // namespace c6::messages

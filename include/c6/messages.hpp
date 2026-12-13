@@ -162,4 +162,40 @@ private:
     bool header_written = false, can_play = false;
 };
 
+// Host entry points. Only the two send callbacks cross the engine boundary.
+struct Context {
+    Manager& manager;
+    Processor& turns;
+    TurnEffects& effects;
+    std::function<void(std::string_view)> broadcast{}, local{};
+
+    void ReceiveMessage(Id sender, std::istream&);
+    void QueueMessage(Id sender, std::string_view);
+    void ProcessMessages();
+    bool HasPendingMessages() const;
+    bool SetMessageRecording(bool);
+    bool IsMessageRecording() const;
+    bool SetMessagePlayback(bool);
+    bool IsMessagePlayback() const;
+    bool HasMessagesToPlayback() const;
+    bool LoadMessageRecorderState(std::istream&);
+    bool Update(bool skip);
+
+    template<class Message, class Stream = Codec>
+    // Linux XP2 RVA 0x2d23df0
+    void BroadcastMessage(const Message& message, const Stream& stream = {}) {
+        turns.HandleSendTurnUnready(message.GetUnreadiesTurn(), effects,
+            [this](PlayerTurnUnready m) { BroadcastMessage(m); });
+        broadcast(Encode(message, stream));
+    }
+
+    template<class Message, class Stream = Codec>
+    // Linux XP2 RVA 0x2d24120
+    void SendMessageToLocal(const Message& message, const Stream& stream = {}) {
+        turns.HandleSendTurnUnready(message.GetUnreadiesTurn(), effects,
+            [this](PlayerTurnUnready m) { SendMessageToLocal(m); });
+        local(Encode(message, stream));
+    }
+};
+
 } // namespace c6::messages

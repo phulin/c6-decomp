@@ -74,3 +74,17 @@ rva	implementation	test	status	limits
 0x2d24b10	c6::messages::Manager::WriteRecordQueue	tests/messages.cpp records	implemented	-
 0x2d24c60	c6::messages::Manager::ReadRecordQueue	tests/messages.cpp records	implemented	Truncation throws before appending an incomplete entry.
 0x2d24e40	c6::messages::Manager::OnSaveComplete	tests/messages.cpp records	implemented	-
+0x2c7d310	c6::messages::Context::ReceiveMessage	tests/turn.cpp test_message_context	implemented	-
+0x2c7d320	c6::messages::Context::QueueMessage	tests/turn.cpp test_message_context, test_handoffs, trace_handoffs	implemented	-
+0x2c7d330	c6::messages::Context::ProcessMessages	tests/turn.cpp test_message_context, test_handoffs, trace_handoffs	implemented	-
+0x2c7d340	c6::messages::Context::HasPendingMessages	tests/turn.cpp test_message_context, test_handoffs, trace_handoffs	implemented	-
+0x2c7d350	c6::messages::Context::SetMessageRecording	tests/turn.cpp test_message_context	implemented	-
+0x2c7d370	c6::messages::Context::IsMessageRecording	tests/turn.cpp test_message_context	implemented	-
+0x2c7d380	c6::messages::Context::SetMessagePlayback	tests/turn.cpp test_message_context	implemented	-
+0x2c7d3a0	c6::messages::Context::IsMessagePlayback	tests/turn.cpp test_message_context	implemented	-
+0x2c7d3b0	c6::messages::Context::HasMessagesToPlayback	tests/turn.cpp test_message_context	implemented	-
+0x2c7d3c0	c6::messages::Context::LoadMessageRecorderState	tests/turn.cpp test_message_context	implemented	-
+0x2c7e490	c6::messages::Context::Update	tests/turn.cpp test_message_context	implemented	-
+0x2d23df0	c6::messages::Context::BroadcastMessage	tests/turn.cpp test_unready_message	implemented	Host supplies transport. Logging omitted.
+0x2d24120	c6::messages::Context::SendMessageToLocal	tests/turn.cpp test_unready_message	implemented	Host supplies transport. Logging omitted.
+0x2d21440	c6::city_command_requests::Message::GetUnreadiesTurn	tests/turn.cpp test_unready_message	implemented	-

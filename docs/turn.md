@@ -276,7 +276,9 @@ processing flags and player decision readiness. For the twelve pending
 observations it also checks the queued NPC owner and counts policy returns
 before message execution as a proxy for updates. The archived policy queued
 one completion and returned another 99 times before delivery. The C++ test
-supplies the same external decision. The fixture excludes unit legality,
+supplies the same external decision. It delivers player completions through
+the [message manager](messages.md) and reads pending status from its queue.
+The fixture excludes unit legality,
 research and civic choices and all underlying world effects.
 
 ```sh
