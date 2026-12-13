@@ -2,6 +2,7 @@
 #include "c6/starting_grants.hpp"
 #include "c6/fallout.hpp"
 #include "c6/production.hpp"
+#include "c6/weather.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -437,6 +438,64 @@ void application() {
     check(m.GetCurrentTurnEvent(13) == records[3], "returned pointers alias history, missing definitions skip");
 }
 
+void affected_cities() {
+    Fixture f;
+    auto& events = f.events;
+    auto& sites = f.state.volcanoes;
+    using Cities = std::vector<WorkerCityID>;
+    auto affected = [&] { return events.GetCurrentAffectedCities(17, sites); };
+    check(affected().empty(), "no event gives no cities");
+    events.definitions = {{0, floodplain}, {1, storm}, {2, feature}, {3, drought}};
+    auto& event = events.history.emplace_back();
+    event.start_turn = 17;
+    check(affected().empty(), "unresolved history type skipped");
+    event.type = 0;
+    event.start_plot = 8;
+    event.current_plot = 0;
+    check(!f.rivers.GetRiverInstanceForFloodplain(0) &&
+          f.rivers.GetRiverInstanceForFloodplain(12) == &f.river && affected().empty(),
+          "flood query uses current plot instead of start plot or river type");
+    f.river.floodplains = {13, 12, 8, 12, 2, 14};
+    auto own = [&](int plot, int owner, std::uint32_t id) {
+        f.map.plots.at(plot).owner = owner;
+        f.map.plots.at(plot).city_id = id;
+    };
+    own(13, 5, 9);
+    own(12, 1, 9);
+    own(8, 5, 9);
+    own(2, -1, 33);
+    own(14, 5, UINT32_MAX);
+    event.current_plot = 12;
+    check(affected() == Cities{{5, 9}, {1, 9}, {5, UINT32_MAX}},
+          "first occurrence order, full city IDs and owner-only validity");
+    own(8, 5, 10);
+    check(affected() == Cities{{5, 9}, {1, 9}, {5, 10}, {5, UINT32_MAX}},
+          "affected city list reads current ownership");
+    event.type = 1;
+    weather::Manager weather{events};
+    f.atmosphere.Initialize(&weather);
+    const auto model = f.atmosphere.GetStormModel();
+    std::vector<Id> plots{33};
+    check(model.GetFirstActiveStorm() == -1 && !model.GetStormPlots(-1, plots) &&
+          plots.empty() && affected().empty(), "empty storm list clears the output");
+    weather.storms = {{1, 10, 12, 12, 0, 1}, {1, 10, 12, 8, 0, 1}};
+    weather.active_storms = {1, 0};
+    check(model.GetFirstActiveStorm() == 1 && model.GetStormPlots(1, plots) == 1 &&
+          plots == std::vector<Id>{8} && affected() == Cities{{5, 10}},
+          "first active storm supplies the footprint independently of the history location");
+    event.type = 2;
+    event.feature = 6;
+    const Id adjacent = f.grid.GetAdjacentPlot(f.grid.GetPlotXY(12), 0)->index;
+    own(adjacent, 3, 27);
+    f.map.plots[adjacent].feature = 4;
+    check(affected().empty(), "unresolved wonder reference has no footprint");
+    events.definitions[2].natural_wonder = 99;
+    check(affected() == Cities{{3, 27}}, "wonder lookup uses history feature and collapses repeats");
+    event.type = 3;
+    check(affected().empty() && f.rng.calls == 0 && events.history.size() == 1,
+          "drought has no affected-city branch and queries consume no RNG");
+}
+
 void flooding() {
     Fixture f;
     auto& m = f.events;
@@ -657,6 +716,7 @@ int main() {
         sea_level();
         accidents();
         application();
+        affected_cities();
         flooding();
         eruptions();
         fertility();

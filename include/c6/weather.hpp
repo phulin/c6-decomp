@@ -251,6 +251,12 @@ struct StormModel {
     [[nodiscard]] const weather::Storm* GetActiveStormAtPlot(Int plot) const {
         return values.GetActiveStormAtPlot(plot);
     }
+    // Linux XP2 RVA 0x2a135e0
+    [[nodiscard]] Int GetFirstActiveStorm() const { return values.GetFirstActiveStorm(); }
+    // Linux XP2 RVA 0x2a13600
+    Int GetStormPlots(Int id, std::vector<Int>& out) const {
+        return values.GetStormPlots(id, out);
+    }
     // Linux XP2 RVA 0x29749f0
     [[nodiscard]] std::vector<Int> GetStormPlots(const weather::Storm& site) const {
         return values.GetStormPlots(site);

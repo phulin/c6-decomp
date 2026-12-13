@@ -199,6 +199,10 @@ struct RiverManager : RiverDataModel {
     void Reset();
     [[nodiscard]] const Map* GetParent() const;
     [[nodiscard]] const RiverDataModel& GetRiverModel() const;
+    // Linux XP2 RVA 0x2a13640
+    [[nodiscard]] const plot_yield::River* GetRiverInstanceForFloodplain(Id plot) const {
+        return GetRiverModel().GetRiverInstanceForFloodplain(plot);
+    }
     [[nodiscard]] RiverDataModel& EditRiverModel();
     [[nodiscard]] std::uint32_t GetNumRivers() const;
     [[nodiscard]] Id GetNumFloodableRivers() const;

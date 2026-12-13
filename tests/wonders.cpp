@@ -10,6 +10,7 @@
 #include "c6/unit_pillage.hpp"
 
 #include <stdexcept>
+#include <utility>
 
 namespace {
 using namespace c6;
@@ -701,7 +702,17 @@ void building_removal() {
 void coastal_sites() {
     Site f;
     ResourceClimate resources;
-    climate::Manager climate{resources};
+    components::Context context;
+    components::XP2Game game{context, [](auto, auto) -> components::Factory {
+        return [] { return std::make_unique<components::Component>(); };
+    }};
+    game.RegisterComponents();
+    climate::Manager::RegisterComponent(game, "GameClimate", [&] {
+        return climate::Manager::CreateComponent(game, resources);
+    });
+    game.CreateComponents();
+    auto& climate = *climate::Manager::Edit(game);
+    climate.Initialize();
     climate.map = &f.yields;
     f.world.climate = &climate;
     const auto key = f.city.key;
@@ -726,7 +737,7 @@ void coastal_sites() {
     check(climate.GetSeverityForLastSeaLevelEvent() == 0 &&
           climate.GetFloodBarrierCostMultiplier(f.yields, key, 2, 3) == 12,
           "pricing counts both dry and submerged coastal lowlands");
-    climate.last_severity = 2;
+    climate.EditValues().last_severity = 2;
     check(climate.GetSeverityForLastSeaLevelEvent() == 2 &&
           climate.GetFloodBarrierCostMultiplier(f.yields, key, 2, 3) == 36 &&
           climate.GetFloodBarrierCostMultiplier(f.yields, key, -2, 3) == 0 &&
@@ -734,12 +745,24 @@ void coastal_sites() {
           climate.GetFloodBarrierCostMultiplier(f.yields, key, 1, -1) == -6,
           "positive tile multiplier and signed sea-level multiplier scale severity plus one");
     other.owner = 2;
-    CoastalBuildingCost count{terrain, key};
+    std::int32_t tiles = 0;
+    CoastalBuildingCost count{terrain, key, tiles};
     count({0, -1});
     count(adjacent->location);
     count(f.neighbor(1)->location);
     count(f.p->location);
-    check(count.count == 1, "cost checks the full owning city and includes submerged lowlands");
+    check(tiles == 1, "cost checks the full owning city and includes submerged lowlands");
+    auto copy = count;
+    count.city = {2, key.id};
+    copy(f.p->location);
+    check(tiles == 2 && copy.city == key && &copy.count == &tiles, "copy holds its own city and shares count");
+    const auto moved = std::move(copy);
+    moved(adjacent->location);
+    other.owner = key.owner;
+    moved(adjacent->location);
+    check(tiles == 3 && moved.city == key && copy.city == key && &moved.count == &tiles,
+          "move retains city and counts a changed owner against the live terrain");
+    other.owner = 2;
     f.config.eras = {{0x901, 0}};
     f.config.start_eras = {{0x901, -4000}};
     f.config.start_era = 0;
@@ -751,6 +774,11 @@ void coastal_sites() {
     f.row.cost_per_tile = 2;
     f.row.cost_per_sea_level = 3;
     check(f.queue.GetBuildingProductionCost(0) == 63, "multiply 7 by 18 before speed and start era discounts");
+    climate.events = {{3, 71, 4, 0, 3}};
+    int observed_price = -1;
+    climate.effects.sea_level_signal = [&](int) { observed_price = f.queue.GetBuildingProductionCost(0); };
+    check(climate::Manager::Edit(game)->TriggerEvent({3}) && observed_price == 84 &&
+          f.queue.GetBuildingProductionCost(0) == 84, "live queue sees the new severity before the signal");
     CoastalBuildingSite test{terrain, key};
     test({0, -1});
     test(adjacent->location);

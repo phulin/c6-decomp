@@ -1,6 +1,8 @@
 #include "c6/climate.hpp"
 
+#include "c6/blocking.hpp"
 #include "c6/builder_operations.hpp"
+#include "c6/starting_grants.hpp"
 #include "c6/plot_views.hpp"
 #include "c6/plot_yield.hpp"
 #include "c6/stats.hpp"
@@ -106,15 +108,61 @@ void ClimateData::Initialize(weather::Manager* weather) {
     InitializeLists(weather, 0);
 }
 
+// Linux XP2 RVA 0x296ae80
+const Manager* Manager::Get(const components::Game& game) {
+    return dynamic_cast<const Manager*>(game.GetComponentByIndex(game.climate_index));
+}
+
+// Linux XP2 RVA 0x296aea0
+Manager* Manager::Edit(components::Game& game) {
+    return dynamic_cast<Manager*>(game.EditComponentByIndex(game.climate_index));
+}
+
+// Linux XP2 RVA 0x296aec0
+void Manager::RegisterComponent(components::Game& game, const char* name, components::Factory factory) {
+    game.climate_index = game.RegisterComponent(name, factory);
+    game.climate_hash = initialization::MakeHash(name);
+}
+
+// Linux XP2 RVA 0x296af40
+std::unique_ptr<Manager> Manager::CreateComponent(components::Game& game, ResourceClimate& fuel) {
+    auto manager = std::make_unique<Manager>(fuel);
+    manager->game = &game;
+    return manager;
+}
+
+// Linux XP2 RVA 0x296afb0
+Manager::Manager(ResourceClimate& fuel, plot_yield::Rules* rules, std::span<movement::Plot> plots)
+    : ClimateData{fuel}, archive_id(NotificationTarget{-1, 0x4f, 0}.GetBits()),
+      map(rules), movement_plots(plots) {}
+
+// Linux XP2 RVA 0x296b090
+Manager::~Manager() = default;
+
+// Linux XP2 RVA 0x296b0c0
+void Manager::operator delete(Manager* manager, std::destroying_delete_t) noexcept {
+    std::destroy_at(manager);
+    ::operator delete(manager);
+}
+
 // Linux XP2 RVA 0x296b0e0
-void Manager::Initialize(weather::Manager* component) {
+void Manager::Initialize(components::Game* parent, weather::Manager* component) {
+    game = parent;
     weather = component;
     ClimateDataHandler{*this}.EditValues().Initialize(weather);
 }
 
+// Linux XP2 RVA 0x296b100
+void Manager::Uninitialize() {}
+
 // Linux XP2 RVA 0x296b110
 void Manager::Reset() {
-    Initialize(weather);
+    Initialize(game, weather);
+}
+
+// Linux XP2 RVA 0x29735b0
+ClimateData& Manager::EditValues() {
+    return ClimateDataHandler{*this}.EditValues();
 }
 
 // Linux XP2 RVA 0x2972150
@@ -125,8 +173,9 @@ void Manager::InitializeLists(Int turn) {
 // Linux XP2 RVA 0x296c380
 void Manager::SequesterCarbon(Int player, Int amount, bool major) {
     if (!major) return;
-    auto row = std::ranges::find(sequestered, player, &Carbon::owner);
-    if (row == sequestered.end()) sequestered.push_back({player, amount});
+    auto& rows = EditValues().sequestered;
+    auto row = std::ranges::find(rows, player, &Carbon::owner);
+    if (row == rows.end()) rows.push_back({player, amount});
     else row->amount = narrow(Wide{row->amount} + amount);
     if (!resources.generating && report_sequestered) report_sequestered(player, amount);
 }

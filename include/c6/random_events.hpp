@@ -191,6 +191,7 @@ struct Manager {
     [[nodiscard]] std::vector<HistoricalEvent*> GetEventsForTurn(Id turn);
     [[nodiscard]] HistoricalEvent* GetCurrentTurnEventAtPlot(Id turn, Id plot);
     [[nodiscard]] HistoricalEvent* GetCurrentTurnEvent(Id turn);
+    [[nodiscard]] std::vector<WorkerCityID> GetCurrentAffectedCities(Id turn, const world::Volcanoes&);
 };
 
 // The world and event manager outlive the component. Other services use

@@ -8,6 +8,10 @@ rva	implementation	test	status	limits
 0x2a12120	c6::random_events::Manager::GetCurrentTurnEventAtPlot	tests/random_events.cpp application	implemented	-
 0x2a121a0	c6::random_events::Manager::GetEventsForTurn	tests/random_events.cpp application	implemented	-
 0x2a12240	c6::random_events::Manager::GetCurrentTurnEvent	tests/random_events.cpp application	implemented	-
+0x2a122f0	c6::random_events::Manager::GetCurrentAffectedCities	tests/random_events.cpp affected_cities, tests/terrain.cpp eruption_cities	implemented	Supply current turn and live plot, storm, river and volcano bindings.
+0x2a135e0	c6::climate::StormModel::GetFirstActiveStorm	tests/random_events.cpp affected_cities	implemented	Bound weather state.
+0x2a13600	c6::climate::StormModel::GetStormPlots(id)	tests/random_events.cpp affected_cities	implemented	Bound weather state and map.
+0x2a13640	c6::map_turn::RiverManager::GetRiverInstanceForFloodplain	tests/random_events.cpp affected_cities	implemented	Ordered river list.
 0x2a13760	c6::random_events::HistoricalEvent::HistoricalEvent	tests/random_events.cpp application	implemented	-
 0x2dd36f0	c6::random_events::Manager::AddPlotYield	tests/random_events.cpp fertility	implemented	Initialized yield indices. Visibility and reporting supplied.
 0x2dd4990	c6::random_events::Manager::PopulateVolcanoEvents	tests/random_events.cpp weights	implemented	Initialized definitions and site histories.

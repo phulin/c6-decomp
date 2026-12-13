@@ -2,6 +2,8 @@
 #include "c6/starting_grants.hpp"
 #include "c6/fallout.hpp"
 #include "c6/production.hpp"
+#include "c6/teleport_operations.hpp"
+#include "c6/terrain.hpp"
 #include "c6/weather.hpp"
 #include "c6/visibility.hpp"
 
@@ -784,6 +786,55 @@ HistoricalEvent* Manager::GetCurrentTurnEvent(Id turn) {
         if (row && !row->unit_triggered && !event->spread) return event;
     }
     return nullptr;
+}
+
+// Linux XP2 RVA 0x2a122f0
+std::vector<WorkerCityID> Manager::GetCurrentAffectedCities(Id turn, const world::Volcanoes& sites) {
+    std::vector<WorkerCityID> cities;
+    const auto* event = GetCurrentTurnEvent(turn);
+    if (!event) return cities;
+    const auto* row = find_event(*this, event->type);
+    if (!row) return cities;
+
+    std::vector<Id> plots;
+    const auto wonder_plots = [&] {
+        if (!features) throw std::logic_error("missing feature manager");
+        return features->GetAffectedNaturalWonderPlots(event->feature, sites);
+    };
+    switch (row->effect_operator) {
+    case storm: {
+        const auto id = climate.GetStormModel().GetFirstActiveStorm();
+        climate.GetStormModel().GetStormPlots(id, plots);
+        break;
+    }
+    case floodplain:
+        if (!rivers) throw std::logic_error("missing river manager");
+        if (const auto* river = rivers->GetRiverInstanceForFloodplain(event->current_plot))
+            plots = river->GetFloodplains();
+        break;
+    case feature:
+        if (row->natural_wonder) plots = wonder_plots();
+        break;
+    case volcano: {
+        if (!climate.effects.terrain) throw std::logic_error("missing volcano plot lookup");
+        const auto site = climate.effects.terrain->GetVolcanoAt(event->current_plot);
+        if (const auto* normal = std::get_if<const world::Volcano*>(&site))
+            plots = (*normal)->GetAffectedPlots();
+        else if (std::holds_alternative<const world::NaturalWonderVolcano*>(site))
+            plots = wonder_plots();
+        break;
+    }
+    default:
+        break;
+    }
+    for (Id plot : plots) {
+        const auto& tile = map_rules(*this).plots.at(plot);
+        if (!tile.IsOwned()) continue;
+        const auto owner = teleport_operations::GetOwningCity(tile);
+        const WorkerCityID city{owner.owner, owner.id};
+        if (std::ranges::find(cities, city) == cities.end()) cities.push_back(city);
+    }
+    return cities;
 }
 
 } // namespace c6::random_events

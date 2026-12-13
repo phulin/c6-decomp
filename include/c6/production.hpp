@@ -661,8 +661,12 @@ struct CoastalBuildingSite {
 struct CoastalBuildingCost {
     const BuildingTerrain& terrain;
     WorkerCityID city;
-    std::int32_t count = 0;
-    void operator()(PlotCoord);
+    std::int32_t& count;
+    CoastalBuildingCost(const BuildingTerrain& terrain, WorkerCityID city, std::int32_t& count)
+        : terrain(terrain), city(city), count(count) {}
+    CoastalBuildingCost(const CoastalBuildingCost&);
+    CoastalBuildingCost(CoastalBuildingCost&&) noexcept;
+    void operator()(PlotCoord) const;
 };
 
 namespace initialization { struct Configuration; }

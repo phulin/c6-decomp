@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/game_components.hpp"
 #include "c6/growth.hpp"
 #include "c6/movement.hpp"
 #include "c6/river_info.hpp"
@@ -9,6 +10,8 @@
 #include <cstdint>
 #include <functional>
 #include <map>
+#include <memory>
+#include <new>
 #include <optional>
 #include <set>
 #include <span>
@@ -264,10 +267,18 @@ struct ClimateDataHandler {
 struct StormModel;
 struct DroughtModel;
 
-struct Manager : ClimateData {
+struct Manager final : components::Component, ClimateData {
+    static const Manager* Get(const components::Game&);
+    static Manager* Edit(components::Game&);
+    static void RegisterComponent(components::Game&, const char*, components::Factory);
+    static std::unique_ptr<Manager> CreateComponent(components::Game&, ResourceClimate&);
     explicit Manager(ResourceClimate& fuel, plot_yield::Rules* rules = nullptr,
-                     std::span<movement::Plot> plots = {})
-        : ClimateData{fuel}, map(rules), movement_plots(plots) {}
+                     std::span<movement::Plot> plots = {});
+    ~Manager() override;
+    static void operator delete(Manager*, std::destroying_delete_t) noexcept;
+
+    std::uint64_t archive_id;
+    components::Game* game = nullptr;
 
     plot_yield::Rules* map = nullptr;
     // Optional parallel view in dense plot order for roads and terrain.
@@ -289,7 +300,11 @@ struct Manager : ClimateData {
     std::set<Int> volatile_features{};
     weather::Manager* weather = nullptr;
 
-    void Initialize(weather::Manager* component);
+    void Initialize(components::Game* parent, weather::Manager* component);
+    void Initialize(weather::Manager* component) { Initialize(game, component); }
+    void Initialize() override { Initialize(game, weather); }
+    void Uninitialize() override;
+    [[nodiscard]] ClimateData& EditValues();
     void InitializeLists(Int turn);
     void Reset();
     [[nodiscard]] StormModel GetStormModel() const;

@@ -1,5 +1,6 @@
 #include "c6/game_components.hpp"
 #include "c6/monopolies.hpp"
+#include "c6/climate.hpp"
 #include "c6/relations.hpp"
 #include "c6/npc.hpp"
 #include "c6/player_bonuses.hpp"
@@ -321,6 +322,8 @@ void XP2Game::RegisterComponents() {
             BarbarianManager::RegisterComponent(*this, name, resolve(Group::game, name));
         else if (std::string_view{name} == "UnitManager")
             unit_lifetime::Manager::RegisterComponent(*this, name, resolve(Group::game, name));
+        else if (std::string_view{name} == "GameClimate")
+            climate::Manager::RegisterComponent(*this, name, resolve(Group::game, name));
         else if (std::string_view{name} == "RandomEvents")
             random_events::Component::RegisterComponent(*this, name, resolve(Group::game, name));
         else if (std::string_view{name} == "GameEconomic")

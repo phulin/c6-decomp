@@ -4065,8 +4065,16 @@ std::int32_t BuildingCosts::GetProductionRate() const {
     return production_rates[index];
 }
 
+// Linux XP2 RVA 0x296c5a0
+CoastalBuildingCost::CoastalBuildingCost(const CoastalBuildingCost& other)
+    : terrain(other.terrain), city(other.city), count(other.count) {}
+
+// Linux XP2 RVA 0x2972c00
+CoastalBuildingCost::CoastalBuildingCost(CoastalBuildingCost&& other) noexcept
+    : terrain(other.terrain), city(std::move(other.city)), count(other.count) {}
+
 // Linux XP2 RVA 0x2972c50
-void CoastalBuildingCost::operator()(PlotCoord location) {
+void CoastalBuildingCost::operator()(PlotCoord location) const {
     const auto* plot = terrain.world.map.GetPlot(location);
     if (!plot) return;
     const auto& tile = terrain.world.plots.at(plot->index);
@@ -4080,9 +4088,9 @@ std::int32_t climate::Manager::GetFloodBarrierCostMultiplier(const plot_yield::R
     std::int32_t tiles = 0;
     if (per_tile > 0) {
         const BuildingTerrain terrain{world, *this};
-        CoastalBuildingCost visit{terrain, city};
-        terrain.EnumerateCityCoastalLowlands(city, std::ref(visit));
-        tiles = Product(visit.count, per_tile);
+        const CoastalBuildingCost visit{terrain, city, tiles};
+        terrain.EnumerateCityCoastalLowlands(city, CoastalBuildingCost{visit});
+        tiles = Product(tiles, per_tile);
     }
     return Product(Product(tiles, per_sea_level), Add(GetSeverityForLastSeaLevelEvent(), 1));
 }

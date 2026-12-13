@@ -1,4 +1,5 @@
 #include "terrain_fixture.hpp"
+#include "c6/random_events.hpp"
 
 namespace {
 void flood_protection() {
@@ -1038,6 +1039,39 @@ void layouts() {
     check(!b.SetMultiTiledFeatureType(both, FeatureParam(999)), "invalid multi-tile definition");
 }
 
+void eruption_cities() {
+    Fixture f;
+    ResourceClimate resources;
+    climate::Manager climate{resources, &f.yields};
+    climate.effects.terrain = &f.b;
+    map_turn::FeatureManager features{f.yields};
+    random_events::Manager events{climate};
+    events.features = &features;
+    events.definitions = {{0, random_events::volcano}};
+    auto& event = events.history.emplace_back();
+    event.type = 0;
+    event.start_turn = 15;
+    event.current_plot = f.p.index;
+    world::Volcanoes sites;
+    f.b.volcanoes = &sites;
+    check(events.GetCurrentAffectedCities(15, sites).empty(), "missing volcano has no affected cities");
+    f.b.store_volcano_data = [&](auto& site) { site.affected_plots = {f.neighbor(1), f.neighbor(1)}; };
+    f.b.AddVolcano(f.p.index);
+    auto& tile = f.yields.plots.at(f.neighbor(1));
+    tile.owner = 2;
+    tile.city_id = 9;
+    check(events.GetCurrentAffectedCities(15, sites) == std::vector<WorkerCityID>{{2, 9}},
+          "normal volcano uses stored affected plots");
+    event.current_plot = f.neighbor(3);
+    event.feature = 1;
+    f.b.AddNaturalWonderVolcano({event.current_plot}, 1);
+    f.tile.owner = 6;
+    f.tile.city_id = 17;
+    f.tile.feature = 2;
+    check(events.GetCurrentAffectedCities(15, sites) == std::vector<WorkerCityID>{{6, 17}} &&
+          f.gameplay.calls == 0, "volcanic wonder uses the feature footprint without a definition join");
+}
+
 void volcano_sites() {
     Fixture f;
     auto& b = f.b;
@@ -1092,5 +1126,6 @@ int main() {
     crossings();
     features();
     layouts();
+    eruption_cities();
     volcano_sites();
 }

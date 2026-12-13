@@ -17,5 +17,7 @@ rva	implementation	test	status	limits
 0x285e980	c6::CityBuildQueue::GetAt	tests/production.cpp CheckQueueFront	implemented	-
 0x2955370	c6::BuildingCosts::EraIndex	tests/production.cpp CheckBuildingCosts	implemented	Era type index specialization. Uses loaded Era rows.
 0x296c4c0	c6::climate::Manager::GetFloodBarrierCostMultiplier	tests/wonders.cpp coastal_sites	implemented	Bind the city's map, ownership records and climate manager.
+0x296c5a0	c6::CoastalBuildingCost::CoastalBuildingCost(copy)	tests/wonders.cpp coastal_sites	implemented	City copied by value, counter and terrain shared.
+0x2972c00	c6::CoastalBuildingCost::CoastalBuildingCost(move)	tests/wonders.cpp coastal_sites	implemented	City move preserves source bits, counter and terrain shared.
 0x2972c50	c6::CoastalBuildingCost::operator()	tests/wonders.cpp coastal_sites	implemented	Live plot and lowland manager.
 0x2b2bed0	c6::BuildingCosts::GetProductionRate	tests/production.cpp CheckBuildingCosts	implemented	Configuration start era and production rates in StartEra order.

@@ -2,10 +2,12 @@
 
 #include "c6/plot_yield.hpp"
 #include "c6/stats.hpp"
+#include "c6/starting_grants.hpp"
 #include "c6/terrain.hpp"
 
 #include <iostream>
 #include <limits>
+#include <memory>
 #include <stdexcept>
 #include <string>
 
@@ -34,6 +36,65 @@ struct Fixture {
         resources.definitions[1] = {4, 500};
     }
 };
+
+void lifecycle() {
+    ResourceClimate resources;
+    std::weak_ptr<int> listener;
+    {
+        Manager standalone{resources};
+        check(!standalone.game && standalone.archive_id == 0x4fffff &&
+              standalone.sequestered.empty(), "global climate archive and unbound game");
+        auto state = std::make_shared<int>();
+        listener = state;
+        standalone.report_sequestered = [state](int, int) {};
+        state.reset();
+        check(!listener.expired(), "climate owns subscribers");
+    }
+    check(listener.expired(), "ordinary destruction releases manager state");
+
+    components::Context context;
+    components::XP2Game game{context, [](auto, auto) -> components::Factory {
+        return [] { return std::make_unique<components::Component>(); };
+    }};
+    check(!Manager::Get(game) && !Manager::Edit(game), "no climate before registration");
+    game.RegisterComponents();
+    check(game.climate_index == 27 && game.climate_hash == initialization::MakeHash("GameClimate") &&
+          !Manager::Get(game), "XP2 climate slot registered before creation");
+    Manager::RegisterComponent(game, "GameClimate", [&] {
+        return Manager::CreateComponent(game, resources);
+    });
+    game.CreateComponents();
+    auto* c = Manager::Edit(game);
+    check(c && c == Manager::Get(game) && c == game.GetComponentByIndex(27) &&
+          c->archive_id == 0x4fffff && &c->resources == &resources && game.GetComponentCount() == 34,
+          "replacement factory retains the XP2 slot and binds shared resources");
+    c->last_severity = 5;
+    game.EditComponentByIndex(27)->Initialize();
+    check(c->game == &game && c->last_severity == 0, "registry initializes climate values");
+    auto& values = c->EditValues();
+    values.last_severity = 7;
+    c->SequesterCarbon(3, 8, true);
+    c->Uninitialize();
+    check(&values == &Manager::Get(game)->GetValues() && c->GetSeverityForLastSeaLevelEvent() == 7 &&
+          c->GetPlayerCarbonSequestered(3) == 8 && c->game == &game && c->archive_id == 0x4fffff,
+          "uninitialize leaves values, parent and identity intact");
+    components::Game other{context, {}};
+    c->Initialize(&other, nullptr);
+    check(c->game == &other && !values.last_severity && values.sequestered.empty(),
+          "initialize replaces parent and clears climate state");
+    values.last_severity = 8;
+    c->Reset();
+    check(c->game == &other && !values.last_severity, "reset reuses the new parent");
+
+    auto state = std::make_shared<int>();
+    listener = state;
+    c->report_sequestered = [state](int, int) {};
+    state.reset();
+    check(!listener.expired(), "heap manager holds its listener");
+    game.live.at(27).instance.reset();
+    check(listener.expired() && !Manager::Get(game) && !Manager::Edit(game),
+          "deleting through component pointer destroys the live manager");
+}
 
 void models() {
     Fixture f;
@@ -579,6 +640,7 @@ void sea_level() {
 
 int main() {
     try {
+        lifecycle();
         models();
         initialize();
         consumption();
