@@ -20,7 +20,12 @@ starting plots through `SetStartPosition` and use both streams. The host can
 the generated terrain before choosing player starts. The existing
 CLI setup command and snapshots are independent.
 
-If `Initializer::visibility` is bound, supply the map by the end of the
+For [live map setup](map_instance.md), bind `Initializer::map_instance` before
+initializing the game. This uses the same geometry and visibility manager for the
+initial setup and the script dimensions. The map script supplies the dimensions
+and edits the initialized plots.
+
+Without that binding, if `Initializer::visibility` is bound, supply the map by the end of the
 `initialize_map` callback. The [visibility manager](visibility.md) reads
 both axes and wrapping flags from this map. It initializes existing players,
 then allocates later arrivals after each roster refresh. Generation restores

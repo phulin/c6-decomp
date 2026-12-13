@@ -1,0 +1,234 @@
+#pragma once
+
+#include "c6/plot_views.hpp"
+#include "c6/regions.hpp"
+#include "c6/start_regions.hpp"
+
+namespace c6::map {
+
+using builder::Id;
+using builder::Hash;
+using terrain::Boundaries;
+using initialization::MapParameters;
+struct Instance;
+
+struct CityPlots {
+    found_city::World& world;
+    bool initialized = false;
+    bool Initialize();
+    void Uninitialize();
+};
+
+struct FeaturePlots {
+    harvest::World& world;
+    bool initialized = false;
+    bool Initialize();
+    void Uninitialize();
+};
+
+[[nodiscard]] Id GetLowestPlotIndex(const plot_views::Layout&);
+void InitializeUtilities(const plot_yield::Definitions&, std::vector<Id>& classes);
+
+struct Area {
+    // Resources, improvements, rivers and wonders live on the existing world
+    // tables, which are also updated by harvest and construction.
+    terrain::Builder* terrain = nullptr;
+    Id id = -1;
+    Id plots = 0, coastal = 0, coastal_rough = 0;
+    Id owned = 0, units = 0, cities = 0, population = 0, starts = 0;
+    std::array<Id, 64> player_units{}, player_cities{}, player_population{}, free_specialists{}, revealed{};
+    bool water = false, mountains = false, canyons = false;
+    Boundaries boundaries{};
+    std::array<std::vector<Id>, 64> player_yields{};
+    void Initialize(Id, bool);
+    void Reset();
+    void Uninitialize();
+    [[nodiscard]] Id GetID() const;
+    [[nodiscard]] Id GetPlotCount() const;
+    [[nodiscard]] Id GetCoastalPlotCount() const;
+    [[nodiscard]] Id GetCoastalHillMountainCount() const;
+    [[nodiscard]] Id GetRiverEdgeCount() const;
+    [[nodiscard]] Id GetTotalNaturalWonders() const;
+    [[nodiscard]] Id GetResourceCount(Id) const;
+    [[nodiscard]] Id GetImprovementCount(Id) const;
+    [[nodiscard]] Id GetTotalImprovements() const;
+    [[nodiscard]] Id GetTotalResources() const;
+    [[nodiscard]] bool IsWater() const;
+    [[nodiscard]] bool IsMountains() const;
+    [[nodiscard]] bool IsCanyons() const;
+    [[nodiscard]] bool HasNoFlatCoast() const;
+    void ChangePlotCount(Id);
+    void ChangeCoastalPlotCount(Id);
+    void ChangeCoastalHillMountainCount(Id);
+    void ChangeRiverEdgeCount(Id);
+    void ChangeNaturalWonderCount(Id);
+    void ChangeResourceCount(Id, Id);
+    void SetMountains(bool);
+    void SetCanyons(bool);
+    [[nodiscard]] const Boundaries& GetBoundaries() const;
+    void SetBoundaries(const Boundaries&);
+    void GetTopAndBottomLatitudes(Id* top, Id* bottom) const;
+    [[nodiscard]] Id GetAreaMaxLatitude() const;
+    [[nodiscard]] Id GetAreaMinLatitude() const;
+};
+
+struct Areas {
+    explicit Areas(Instance&);
+    Instance& parent;
+    regions::Slots<Area> slots{};
+    void Initialize();
+    [[nodiscard]] const regions::Slots<Area>& GetAreas() const;
+    [[nodiscard]] Hash GetCount() const;
+    [[nodiscard]] Id GetLandCount() const;
+    [[nodiscard]] Id GetImprovementCount(Id) const;
+    [[nodiscard]] const Area* FindBiggestArea(bool water) const;
+    [[nodiscard]] Area* Get(Id);
+    [[nodiscard]] const Area* Get(Id) const;
+    [[nodiscard]] Area* First(Id& cursor, bool reverse = false);
+    [[nodiscard]] const Area* First(Id& cursor, bool reverse = false) const;
+    [[nodiscard]] Area* Next(Id& cursor, bool reverse = false);
+    [[nodiscard]] const Area* Next(Id& cursor, bool reverse = false) const;
+    Area* Add();
+    void Remove(Id);
+    void Clear();
+    void Publish();
+};
+
+struct Landmass {
+    Id id, plots;
+    bool water;
+    PlotCoord sum, centroid;
+    Landmass();
+    void Initialize(Id, bool);
+    void SetID(Id);
+    [[nodiscard]] Id GetID() const;
+    [[nodiscard]] Id GetPlotCount() const;
+    [[nodiscard]] bool IsWater() const;
+    void ChangePlotCount(Id);
+    void ChangeCentroid(PlotCoord);
+    [[nodiscard]] const PlotCoord& GetCentroid() const;
+};
+
+struct Landmasses {
+    explicit Landmasses(Instance&);
+    Instance& parent;
+    regions::Slots<Landmass> slots{};
+    [[nodiscard]] const regions::Slots<Landmass>& GetLandmasses() const;
+    [[nodiscard]] const Landmass* Get(Id) const;
+    [[nodiscard]] Landmass* Get(Id);
+    Landmass* Add();
+    void Remove(Id);
+    void Clear();
+    void Publish();
+};
+
+struct LandmassBuilder {
+    explicit LandmassBuilder(Instance&);
+    Instance& parent;
+    Landmass* current = nullptr;
+    void Initialize();
+    void Recalculate();
+    void Calculate();
+    bool LandmassValid(movement::PathNode*, movement::PathNode&);
+    bool JoinLandmass(movement::PathNode&, Id event);
+};
+
+struct AreaBuilder : movement::PathCallbacks {
+    explicit AreaBuilder(Instance&);
+    Instance& parent;
+    std::unique_ptr<movement::TwoLayer> finder{};
+    Area* current = nullptr;
+    // Both flood fills reuse the same search with different delegates.
+    LandmassBuilder* landmass = nullptr;
+    void Initialize();
+    [[nodiscard]] movement::TwoLayer* GetPathfinder();
+    void Recalculate();
+    void Calculate();
+    bool PathDest(PlotCoord) const override;
+    bool AreaValid(movement::PathNode*, movement::PathNode&);
+    bool JoinArea(movement::PathNode&, Id event);
+    bool PathValid(movement::PathNode*, movement::PathNode&) override;
+    bool PathNodeAdd(movement::PathNode&, Id event) override;
+};
+
+// Bind to the same mutable geometry used by all of the plot views. The
+// initializer and referenced managers outlive this instance.
+struct Instance {
+    Map& grid;
+    terrain::Builder& terrain;
+    harvest::World& resources;
+    builder::World& build;
+    initialization::Initializer& game;
+    CityPlots cities;
+    FeaturePlots features;
+    Areas areas;
+    AreaBuilder area_builder;
+    Landmasses landmasses;
+    LandmassBuilder landmass_builder;
+    regions::Builder regions;
+    initialization::StartRegions starts;
+    Id owned_plots = 0;
+    std::vector<Id> terrain_classes{};
+    std::function<void(std::string_view)> register_key{};
+    std::function<void(Instance&)> formation_movement{}, trade_movement{}, initialized{};
+    Instance(Map&, terrain::Builder&);
+    ~Instance();
+    Instance(const Instance&) = delete;
+    Instance& operator=(const Instance&) = delete;
+    void Initialize();
+    void Initialize(const MapParameters&);
+    void Reset(const MapParameters&);
+    void InitPlots();
+    void InitializeComponents();
+    void UninitializeComponents();
+    [[nodiscard]] CityPlots& GetCityPlots();
+    [[nodiscard]] const CityPlots& GetCityPlots() const;
+    [[nodiscard]] FeaturePlots& EditFeaturePlots();
+    [[nodiscard]] const FeaturePlots& GetFeaturePlots() const;
+    [[nodiscard]] visibility::Manager& EditPlayerVisibility();
+    [[nodiscard]] visibility::Manager& GetPlayerVisibility();
+    [[nodiscard]] const visibility::Manager& GetPlayerVisibility() const;
+    [[nodiscard]] const visibility::Instance& GetPlayerVisibility(Id player) const;
+    [[nodiscard]] initialization::UnitContainer& EditUnits();
+    [[nodiscard]] const initialization::UnitContainer& GetUnits() const;
+    [[nodiscard]] found_city::World& EditCities();
+    [[nodiscard]] const found_city::World& GetCities() const;
+    [[nodiscard]] Areas& EditAreas();
+    [[nodiscard]] const Areas& GetAreas() const;
+    [[nodiscard]] Landmasses& EditLandmasses();
+    [[nodiscard]] const Landmasses& GetLandmasses() const;
+    [[nodiscard]] regions::Container& EditRegions();
+    [[nodiscard]] const regions::Container& GetRegions() const;
+    [[nodiscard]] std::vector<terrain::Continent>& EditContinents();
+    [[nodiscard]] const std::vector<terrain::Continent>& GetContinents() const;
+    [[nodiscard]] AreaBuilder& GetAreaBuilder();
+    [[nodiscard]] const AreaBuilder& GetAreaBuilder() const;
+    [[nodiscard]] LandmassBuilder& GetLandmassBuilder();
+    [[nodiscard]] const LandmassBuilder& GetLandmassBuilder() const;
+    [[nodiscard]] regions::Builder& GetRegionBuilder();
+    [[nodiscard]] const regions::Builder& GetRegionBuilder() const;
+    [[nodiscard]] initialization::StartRegions& GetStartPositioner();
+    [[nodiscard]] const initialization::StartRegions& GetStartPositioner() const;
+    [[nodiscard]] terrain::Builder& GetTerrainBuilder();
+    [[nodiscard]] const terrain::Builder& GetTerrainBuilder() const;
+    [[nodiscard]] builder::World& GetImprovementBuilder();
+    [[nodiscard]] const builder::World& GetImprovementBuilder() const;
+    [[nodiscard]] harvest::World& GetResourceBuilder();
+    [[nodiscard]] const harvest::World& GetResourceBuilder() const;
+    [[nodiscard]] builder::Routes* GetRouteBuilder();
+    [[nodiscard]] const builder::Routes* GetRouteBuilder() const;
+    [[nodiscard]] Id GetResourceCount(Hash) const;
+    [[nodiscard]] Id GetLandResourceCount(Hash) const;
+    [[nodiscard]] Id GetFeatureCount(Hash) const;
+    [[nodiscard]] Id GetLandPlotCount() const;
+    [[nodiscard]] Id GetOwnedPlotCount() const;
+    [[nodiscard]] Id GetNaturalWonderCount() const;
+    void ChangeResourceCount(Id, Id);
+    void ChangeLandResourceCount(Id, Id);
+    void ChangeLandPlotCount(Id);
+    void ChangeOwnedPlots(Id);
+    void ChangeNaturalWonderCount(Id);
+    [[nodiscard]] plot_views::Instance View(Id) const;
+};
+
+} // namespace c6::map

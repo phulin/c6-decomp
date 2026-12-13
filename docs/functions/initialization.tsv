@@ -1,7 +1,7 @@
 rva	implementation	test	status	limits
 0x1fe4810	c6::initialization::Initializer::GetCurrentGameTurn	tests/initialization.cpp test_calendar	implemented	-
 0x1fe5240	c6::initialization::Initializer::GetRandNum	tests/initialization.cpp test_game_setup	implemented	-
-0x2661150	c6::initialization::Initializer::InitializeGame	tests/initialization.cpp test_game_setup, test_bound_game_components, tests/elimination.cpp test_new_game_defeat	implemented	Optional victory and capability managers. Other managers, subscriptions and component bodies supplied.
+0x2661150	c6::initialization::Initializer::InitializeGame	tests/initialization.cpp test_game_setup, test_bound_game_components, tests/elimination.cpp test_new_game_defeat, tests/map_instance.cpp generation	implemented	Optional map, victory and capability managers. Other managers, subscriptions and component bodies supplied.
 0x2661420	c6::initialization::Configuration::CalculateMaxTurn	tests/initialization.cpp test_calendar, test_calendar_initialization	implemented	Dense speed definitions or a supplied pre-resolved turn list.
 0x26614e0	c6::initialization::Initializer::InitializeBaseComponents	tests/initialization.cpp test_game_setup	implemented	Game component bodies supplied.
 0x2661930	c6::initialization::Initializer::InitializeLocalPlayer	tests/initialization.cpp test_slots, test_scratch_player	implemented	Engine player supplied. Checks allocation through ID 64.
@@ -37,7 +37,7 @@ rva	implementation	test	status	limits
 0x29f5aa0	c6::initialization::Initializer::InitializePlayersFromStartPositions	tests/initialization.cpp test_start_selection, tests/map_generation.cpp test_script_assignment	implemented	Resolved capital lookup. Live units and grants optional. Lua default assignment or host fallback. AI supplied.
 0x29f60c0	c6::initialization::Initializer::InitializeTeams	tests/initialization.cpp test_ai_and_teams	implemented	-
 0x29f62d0	c6::initialization::Initializer::PlaceOnSameTeam	tests/initialization.cpp test_ai_and_teams, tests/discovery.cpp team_sight	implemented	Uses contact manager for alliances and visibility if bound.
-0x29f6380	c6::initialization::Initializer::InitializeNewGame	tests/initialization.cpp test_new_game, test_world_builder_map, tests/map_generation.cpp test_script_order, tests/elimination.cpp test_new_game_defeat	implemented	Lua and serialized map paths. Host supplies map initialization, file and database services, Lua and gameplay scripts.
+0x29f6380	c6::initialization::Initializer::InitializeNewGame	tests/initialization.cpp test_new_game, test_world_builder_map, tests/map_generation.cpp test_script_order, tests/elimination.cpp test_new_game_defeat, tests/map_instance.cpp generation	implemented	Optional live map initialization. Host supplies file and database services, Lua and gameplay scripts.
 0x29f6bb0	c6::initialization::Initializer::InitializePlayers	tests/initialization.cpp test_players	implemented	64 slots in ID order. AI wait and signal subscribers supplied.
 0x29f6d10	c6::initialization::Initializer::InitializePlayerHistoricalAgendas	tests/initialization.cpp test_ai_and_teams	implemented	Agenda lookup and installation supplied.
 0x29f6d70	c6::initialization::Initializer::InitializePlayerRandomAgendas	tests/initialization.cpp test_ai_and_teams	implemented	Requires a valid starting era definition.

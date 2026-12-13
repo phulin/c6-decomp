@@ -338,7 +338,7 @@ int32_t Map::GetGridHeight() const {
 
 // Linux XP2 RVA 0x2036a60
 uint32_t Map::GetPlotCount() const {
-    return static_cast<uint32_t>(plots_.size());
+    return static_cast<uint32_t>(width_) * static_cast<uint32_t>(height_);
 }
 
 // Linux XP2 RVA 0x2799070
@@ -374,7 +374,7 @@ PlotCoord Map::GetPlotXY(int32_t index) const {
 
 // Linux XP2 RVA 0x2a49730
 const Map::Plot* Map::GetPlot(int32_t index) const {
-    return IsPlot(static_cast<uint32_t>(index)) ? &plots_[index] : nullptr;
+    return static_cast<uint32_t>(index) < plots_.size() ? &plots_[index] : nullptr;
 }
 
 // Linux XP2 RVA 0x2a48a30
@@ -384,13 +384,49 @@ const Map::Plot* Map::GetPlot(int32_t x, int32_t y) const {
     }
     x = CoordRange(x, width_, wrap_x_);
     y = CoordRange(y, height_, wrap_y_);
-    return IsPlot(x, y) ? &plots_[GetPlotIndex(x, y)] : nullptr;
+    return IsPlot(x, y) ? GetPlot(GetPlotIndex(x, y)) : nullptr;
 }
 
 // Linux XP2 RVA 0x2a48ba0
 const Map::Plot* Map::GetPlot(PlotCoord coord) const {
     return GetPlot(coord.x, coord.y);
 }
+
+// Linux XP2 RVA 0x2a49780
+const Map::Plot* Map::GetPlotUnchecked(int32_t index) const {
+    return &plots_.at(index);
+}
+
+// Linux XP2 RVA 0x2a48db0
+const Map::Plot* Map::GetPlotUnchecked(int32_t x, int32_t y) const {
+    return &plots_.at(GetPlotIndex(x, y));
+}
+
+// Linux XP2 RVA 0x2a48e10
+const Map::Plot* Map::GetPlotUnchecked(PlotCoord coord) const {
+    return &plots_.at(GetPlotIndex(coord.x, coord.y));
+}
+
+// Linux XP2 RVA 0x2a48ca0
+const Map::Plot* Map::GetPlotCheckInvalid(int32_t x, int32_t y) const {
+    if (x == invalid_plot.x || y == invalid_plot.y) return nullptr;
+    return &plots_.at(GetPlotIndex(x, y));
+}
+
+// Linux XP2 RVA 0x2a48d20
+const Map::Plot* Map::GetPlotCheckInvalid(PlotCoord coord) const {
+    if (coord.x == invalid_plot.x || coord.y == invalid_plot.y) return nullptr;
+    return &plots_.at(GetPlotIndex(coord.x, coord.y));
+}
+
+// Linux XP2 RVA 0x2a460f0
+int32_t Map::GetTopLatitude() const { return top_latitude_; }
+
+// Linux XP2 RVA 0x2a46100
+int32_t Map::GetBottomLatitude() const { return bottom_latitude_; }
+
+// Linux XP2 RVA 0x2799060
+uint32_t Map::GetMapSize() const { return map_size_; }
 
 // Linux XP2 RVA 0x2103f80
 const Map::Plot* Map::GetPlotAtHex(int32_t q, int32_t r) const {

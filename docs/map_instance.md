@@ -1,0 +1,36 @@
+# Linux XP2 map setup, areas and landmasses
+
+[Function records](functions/map_instance.tsv) cover the two initialization entry points, plot managers, builder access, counts, area and landmass searches, and supporting geometry and visibility routines. Evidence comes from the pinned Linux XP2 instructions and DWARF, the XP2 map virtual table in `c6-re/artifacts/linux-unit-event-effects/combat-queries/defender-vtables.txt` and the save field descriptions in `c6-re/docs/linux-map-state.md`.
+
+## Binding a game
+
+Construct `c6::map::Instance` with the mutable `Map` and the [terrain builder](terrain.md) that share the initializer, city world and plot rules. Keep the borrowed worlds and geometry alive throughout its lifetime. Bind the instance to `Initializer::map_instance` and use the same visibility and starting-grant managers for the initializer and terrain. The constructor installs the region hooks on terrain. Use one such binding per terrain builder. Changing map dimensions invalidates previously borrowed plot references.
+
+[Game initialization](initialization.md) registers the Feature key through a callback and initializes the current dimensions. Script setup initializes again with the script parameters. The grid is constrained to the shared pathfinder's positive dimensions, at most 32,768 per axis. Scripts must resolve these before calling the parameterized entry point. The map-size hash and both latitude limits are stored on the grid. Each limit clamps independently to the range from −90 through 90. During a size change, plot count updates before allocation and visibility drops its allocated player views. Equal plot counts retain storage even when the row length changes. The shared visibility implementation controls reuse of individual player views.
+
+Reset clears the map counters and containers, initializes the area and landmass builders, restarts the region builder and resets the start positioner. Formation and trade movement are synchronous hooks. Plot initialization uses the existing [plot views](plot_views.md), assigns coordinates in row order and resets their parallel tables. The city and feature managers reserve slot zero. The surface unit layer is available when components initialize in registration order. The host supplies component bodies, property registration, the initialized signal and map scripts. The separate teardown routine visits components in reverse order. Raw plot queries require a valid dense index and apply no wrapping. The sentinel-checking overloads first reject an exact −9999 on either axis.
+
+Map resource totals count deposits. Getters resolve the type to a collection index and return zero for an unknown definition. Mutators take indices. Multi-tile features contribute once at the lowest member index. The owned plot aggregate changes only by explicit delta. The archived save reports zero despite many owned plots.
+
+## Geography
+
+Call `GetAreaBuilder().Recalculate()` after supplying plot terrain and impassability. The area search scans dense indices in ascending order and uses the existing pathfinder with an unreachable destination. Water and impassability must both agree across a step. Mountain and canyon flags come from the seed. Only one boundary can expand per subsequent visit, with horizontal edges taking priority. The coastal check uses the previous landmass sizes. Each closed plot with any local river edge contributes one. An improved deposit contributes its resource quantity twice during the area pass, as observed at 0x2cec0e4. Improvement counts remain available to the construction path.
+
+The landmass search then reuses the finder with a water-only predicate. It counts the seed before searching, skips a duplicate join and divides signed coordinate sums by positive plot counts with truncation toward zero. Both pools use independent 16-bit slots and generation counters. Completed calculations refresh the ordered summaries used by [regions](regions.md), terrain, coastal checks and [starting regions](start_regions.md). After manual edits to pool records, use `Areas::Publish` or `Landmasses::Publish` to refresh these summaries. Resources, improvements, wonders and river counts use the live gameplay tables. The map and geography passes draw no random numbers.
+
+## Comparison
+
+```sh
+cmake --build target/cpp --target check_map_instance
+cargo nextest run --locked -E 'test(=map_instance)'
+python3 -B tests/map_instance.py /home/phulin/c6-re
+```
+
+The optional Python check verifies the Linux placement save checksum and reads the 106 × 66 map with the independent archive reader. It passes only terrain and impassability into the searches. Saved IDs and aggregate records are used for comparison. Area records here compare ID, count, four bounds and water, mountain and canyon flags. Landmass records compare ID, count, water and both coordinate sums.
+
+| Inputs | Land plots | Areas | Matching plot area IDs | Matching area records | Landmasses | Matching plot landmass IDs | Matching landmass records |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Saved terrain and flags | 5,749 | 130 | 5,361 / 6,996 | 17 / 126 | 8 | 6,995 / 6,996 | 6 / 7 |
+| Inferred earlier geography | 5,750 | 126 | 6,996 / 6,996 | 126 / 126 | 7 | 6,996 / 6,996 | 7 / 7 |
+
+The save associates one coast tile at Crater Lake with a land area. Four impassable tiles in the same land area contain Ikkil, Devils Tower and two tiles of Torres del Paine. The second check substitutes passable land at those five locations and retains the impassable Vesuvius tile. The feature hashes come from the supplied Linux definitions. This is a hypothesis derived from the discrepancy. The archive lacks the original geography at calculation time. These results do not establish map-generation parity, wonder placement order or a live comparison.

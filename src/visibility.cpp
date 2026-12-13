@@ -442,6 +442,14 @@ void Manager::Initialize(Index width, Index height, bool wrap_x, bool wrap_y) {
     InitializeCachedValues();
 }
 
+// Linux XP2 RVA 0x2bc1800
+void Manager::Destroy() {
+    while (!players_.empty()) players_.pop_back();
+    player_count_ = 0;
+    content_indices_.fill(UINT32_MAX);
+    initialized_ = false;
+}
+
 // Linux XP2 RVA 0x2bc1650
 void Manager::InitializePlayer(Id player) {
     if (!initialized_) return;

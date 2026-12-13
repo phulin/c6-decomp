@@ -1,6 +1,7 @@
 #include "c6/initialization.hpp"
 #include "c6/game_components.hpp"
 #include "c6/map_generation.hpp"
+#include "c6/map_instance.hpp"
 #include "c6/city_commands.hpp"
 #include "c6/production.hpp"
 #include "c6/unit_commands.hpp"
@@ -317,7 +318,8 @@ bool Initializer::InitializeGame() {
     effects.Run(Step::trade_movement);
     effects.Run(Step::uninitialize_global_ai);
     if (effects.AIActive()) effects.Run(Step::initialize_global_ai);
-    effects.Run(Step::initialize_map_manager);
+    if (map_instance) map_instance->Initialize();
+    else effects.Run(Step::initialize_map_manager);
     InitializeProcessor();
     if (messages) messages->Initialize();
     else effects.Run(Step::messages);
@@ -1047,15 +1049,19 @@ bool Initializer::InitializeNewGame() {
         if (generator) generator->GetMapInitData(*parameters, config.map_size);
         else effects.Run(Step::map_init_data);
         Generator::GetRandom(*this).Reset(config.map_seed);
-        effects.Run(Step::initialize_map);
-        if (grants && map) {
-            // Map::Instance::Initialize(parameters) sets up the surface before generation.
-            grants->occupants.Initialize(map->GetGridWidth(), map->GetGridHeight());
-            grants->occupants.AddLayer(0, *map);
-        }
-        if (visibility) {
-            if (!map) throw std::logic_error("visibility requires a map before generation");
-            visibility->Initialize(map->GetGridWidth(), map->GetGridHeight(), map->IsWrapX(), map->IsWrapY());
+        if (map_instance) {
+            map_instance->Initialize(*parameters);
+        } else {
+            effects.Run(Step::initialize_map);
+            if (grants && map) {
+                // Map::Instance::Initialize(parameters) sets up the surface before generation.
+                grants->occupants.Initialize(map->GetGridWidth(), map->GetGridHeight());
+                grants->occupants.AddLayer(0, *map);
+            }
+            if (visibility) {
+                if (!map) throw std::logic_error("visibility requires a map before generation");
+                visibility->Initialize(map->GetGridWidth(), map->GetGridHeight(), map->IsWrapX(), map->IsWrapY());
+            }
         }
         DisableVisibilityUpdateMessages(true);
         const bool generated = generator ? generator->GenerateRandomMap() : effects.GenerateRandomMap();

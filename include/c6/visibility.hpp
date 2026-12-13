@@ -143,6 +143,7 @@ struct Manager {
     void ViewPlotContents(Id player, Id plot, Id origin, bool first, State, NotificationTarget);
 
     void Initialize(Index width, Index height, bool wrap_x, bool wrap_y);
+    void Destroy();
     void InitializePlayer(Id player);
     void InitializeCachedValues();
     Index GetPlayerCount() const;

@@ -195,6 +195,15 @@ void lookup() {
     check(map.GetPlotIndex(-1, 1) == 5 && map.GetPlotIndex({0, largest}) == -6 &&
               map.GetPlotXY(-7) == PlotCoord{-1, -1},
           "Raw index math wraps at 32 bits and division truncates toward zero");
+    check(map.GetTopLatitude() == 90 && map.GetBottomLatitude() == -90 &&
+          map.GetMapSize() == UINT32_MAX, "Default map metadata");
+    check(map.GetPlotUnchecked(5) == map.GetPlot(5) &&
+          map.GetPlotUnchecked(-1, 1) == map.GetPlot(5) &&
+          map.GetPlotUnchecked({6, 0}) == map.GetPlot(6) &&
+          map.GetPlotCheckInvalid(-1, 1) == map.GetPlot(5) &&
+          map.GetPlotCheckInvalid({6, 0}) == map.GetPlot(6) &&
+          !map.GetPlotCheckInvalid(-9999, 1) && !map.GetPlotCheckInvalid({0, -9999}),
+          "Raw lookup uses linear addressing, with optional exact sentinel checks");
     check(!map.GetPlot(-1) && !map.GetPlot(24), "Checked index lookup rejects invalid indices");
     for (int i = 0; i < 24; ++i) {
         const auto* plot = map.GetPlot(i);

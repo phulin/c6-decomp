@@ -450,6 +450,7 @@ struct Initializer {
     MapScripts* map_scripts = nullptr;
     components::Game* components = nullptr;
     PlayerLifecycle player_lifecycle{};
+    map::Instance* map_instance = nullptr;
 
     [[nodiscard]] bool ResolveScriptPath(std::string& path) const;
     bool OpenWorldBuilderMap();

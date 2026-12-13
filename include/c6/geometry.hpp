@@ -9,6 +9,8 @@
 
 namespace c6 {
 
+namespace map { struct Instance; }
+
 struct PlotCoord {
     std::int32_t x;
     std::int32_t y;
@@ -103,6 +105,16 @@ struct Map {
     [[nodiscard]] const Plot* GetPlot(std::int32_t index) const;
     [[nodiscard]] const Plot* GetPlot(std::int32_t x, std::int32_t y) const;
     [[nodiscard]] const Plot* GetPlot(PlotCoord coord) const;
+    // Raw addressing accepts a valid dense index even across a row boundary.
+    [[nodiscard]] const Plot* GetPlotUnchecked(std::int32_t index) const;
+    [[nodiscard]] const Plot* GetPlotUnchecked(std::int32_t x, std::int32_t y) const;
+    [[nodiscard]] const Plot* GetPlotUnchecked(PlotCoord coord) const;
+    [[nodiscard]] const Plot* GetPlotCheckInvalid(std::int32_t x, std::int32_t y) const;
+    [[nodiscard]] const Plot* GetPlotCheckInvalid(PlotCoord coord) const;
+    [[nodiscard]] std::int32_t GetTopLatitude() const;
+    [[nodiscard]] std::int32_t GetBottomLatitude() const;
+    [[nodiscard]] std::uint32_t GetMapSize() const;
+
     [[nodiscard]] const Plot* GetPlotAtHex(std::int32_t q, std::int32_t r) const;
     [[nodiscard]] const Plot* GetPlotFromDelta(
         PlotCoord origin, std::int32_t dq, std::int32_t dr) const;
@@ -166,6 +178,9 @@ struct Map {
         PlotCoord origin, std::int32_t direction, std::int32_t width,
         std::int32_t height, bool wrap_x, bool wrap_y);
 private:
+    friend struct map::Instance;
+    std::int32_t top_latitude_ = 90, bottom_latitude_ = -90;
+    std::uint32_t map_size_ = UINT32_MAX;
     std::int32_t width_;
     std::int32_t height_;
     bool wrap_x_;
