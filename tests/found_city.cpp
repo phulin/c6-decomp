@@ -1,4 +1,5 @@
 #include "c6/found_city_effects.hpp"
+#include "c6/game_effects_interfaces_objects.hpp"
 #include "c6/game_name_manager.hpp"
 #include "c6/formation_commands.hpp"
 #include "c6/unit_lifetime.hpp"
@@ -1467,6 +1468,74 @@ void test_attributes() {
           "invalid player normalizes to no owner and repeated clear is inert");
 }
 
+void test_yield_interfaces() {
+    namespace ev = modifiers::events;
+    Fixture f;
+    modifiers::ModifierSystem system;
+    f.game.game_effects = &system;
+    auto& world = f.w;
+    PlotYieldBindings isolated{&system};
+    check(isolated.system == &system && isolated.GetCollectionItemAddedEvent().Empty(),
+          "registry starts with an empty signal");
+    auto& bindings = world.PlotModifiers();
+    check(bindings.system == &system && bindings.GetCollectionItemAddedEvent().Empty() &&
+          bindings.GetCollection(world).empty() && !world.yield_serial, "initial plot yield registry");
+    const auto& p = *f.map.GetPlot(center);
+    auto& tile = f.tile(center);
+    auto& first_city = *world.Create(0, {});
+    auto& second_city = *world.Create(0, {});
+    const auto handle = world.AddPlotYields(p, first_city, 2);
+    auto subject = world.yield_effects.front().object;
+    auto& object = *subject;
+    check(handle == 1 && object.GetGame() == &f.game && object.EditGame() == &f.game &&
+          &object.EditPlotYields() == world.GetPlotYields(handle) &&
+          &object.GetPlotYields() == &object.EditPlotYields() && object.GetPlot() == &p &&
+          object.GetPlotLocation() == center && object.GetPlotIndex() == p.index,
+          "live plot and embedded yield data");
+    const auto query = [&](auto guid) { return object.QueryInterface(guid, true); };
+    check(query(ev::IPlotYieldsInterface::GetInterfaceTypeId()) == static_cast<PlotYieldInterface*>(&object) &&
+          query(ev::IPlayerInterface::GetInterfaceTypeId()) == static_cast<ev::PlayerInterface*>(&object) &&
+          query(ev::ICityInterface::GetInterfaceTypeId()) == static_cast<ev::CityInterface*>(&object) &&
+          query(ev::IGameInterface::GetInterfaceTypeId()) == static_cast<ev::GameInterface*>(&object) &&
+          query(ev::IPlotInterface::GetInterfaceTypeId()) == static_cast<ev::PlotInterface*>(&object),
+          "five supported interfaces");
+    const auto team_guid = ev::ITeamInterface::GetInterfaceTypeId();
+    Id reports = 0;
+    bindings.unsupported_interface = [&](const auto& source, auto type) {
+        check(&source == subject.get() && type == team_guid, "unsupported interface details");
+        ++reports;
+    };
+    check(!object.QueryInterface(team_guid, false) && !reports && !query(team_guid) && reports == 1,
+          "team accessors exist but team interface is absent");
+    check(!object.GetCity() && !object.EditCity() && !object.GetPlayer() && !object.EditPlayer() &&
+          object.GetTeam() == -1 && !object.GetTeamPlayers(), "unowned plot ignores initial city");
+    f.processor.players[0].valid = true;
+    f.game.players[0].id = 0;
+    f.config.slots[0].team = 4;
+    auto& members = f.game.EditTeamPlayers(4);
+    members = {0, 1};
+    tile.improvement_owner = 0;
+    check(object.GetPlayer() == &f.game.players[0] && object.EditPlayer() == object.GetPlayer() &&
+          object.GetTeam() == 4 && object.GetTeamPlayers() == &members, "improvement owner and roster");
+    tile.purchased = second_city.key;
+    check(object.GetCity() == &second_city && object.EditCity() == &second_city,
+          "current purchasing city differs from preview");
+    CityPlotYields local(world);
+    PlayerPlotYields empire(world);
+    SinglePlotYields single(world);
+    check(local.Initialize(subject) && empire.Initialize(subject) && single.Initialize(subject) &&
+          local.ObjectRelevant(subject) && empire.ObjectRelevant(subject) && single.ObjectRelevant(subject),
+          "collections read owner interfaces without custom resolvers");
+    tile.purchased = WorkerCityID{0, second_city.key.id + 65536};
+    f.game.player_to_index[0] = -1;
+    check(!object.GetCity() && !object.EditCity() && !object.EditPlayer() && !object.GetPlayer() &&
+          !object.GetTeamPlayers() && !local.ObjectRelevant(subject), "stale city generation and player slot");
+    PlotYieldObject empty{world, -1, first_city.key, -1};
+    check(!empty.GetPlot() && empty.GetPlotIndex() == -1 && empty.GetPlotLocation() == PlotCoord::Default() &&
+          !empty.GetCity() && !empty.EditCity() && empty.GetCityComponentId().IsInvalid(),
+          "null plot fallback");
+}
+
 void test_yield_objects() {
     Fixture f;
     auto& w = f.w;
@@ -1477,9 +1546,9 @@ void test_yield_objects() {
     auto object = std::make_shared<PlotYieldObject>(w, p.index, city.key, 4);
     check(object->temporary && object->plot == 502 && object->city == city.key &&
           object->improvement == 4 && object->data.changes.empty() && object->GetPlayerId() == 1 &&
-          !object->GetCityComponentId(), "temporary subject reads improvement owner on unowned land");
+          object->GetCityComponentId().IsInvalid(), "temporary subject reads improvement owner on unowned land");
     w.SetOwner(p, 0, first);
-    check(object->GetPlayerId() == 0 && object->GetCityComponentId() == city.key, "live ownership interfaces");
+    check(object->GetPlayerId() == 0 && object->GetCityComponentId() == city.GetComponentID(), "live ownership interfaces");
     object->ChangePlotYield(3, INT32_MAX);
     object->ChangePlotYield(3, 1);
     object->ChangePlotYield(1, 0);
@@ -2009,6 +2078,7 @@ int main() {
         test_attributes();
         test_annex_transition();
         test_placement_effects();
+        test_yield_interfaces();
         test_yield_objects();
         test_remove_all_yields();
         test_yield_collections();

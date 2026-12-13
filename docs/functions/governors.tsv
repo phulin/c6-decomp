@@ -100,6 +100,13 @@ rva	implementation	test	status	limits
 0x2a376b0	c6::governors::Instance::GetModifiedGrievancePointsCalculated	tests/governors.cpp TestGrievances	implemented	Supplied current turn. Invalid signed division raises an exception
 0x2a37ca0	c6::governors::Instance::GetIdentityPerTitle	tests/governors.cpp TestPressure	implemented	-
 0x2a37f80	c6::governors::Governors::GetNeutralizedIndefinitely	tests/governors.cpp TestTurns	implemented	-
+0x2b09410	c6::governors::Governors::Get(manager, id)	tests/governors.cpp TestGovernorComponent	implemented	Player registry binds the manager shared by upkeep. Missing or incompatible slots return null.
+0x2b09440	c6::governors::Governors::Get(manager, pointer)	tests/governors.cpp TestGovernorComponent	implemented	Player registry binds the manager shared by upkeep. Missing or incompatible slots return null.
+0x2b09460	c6::governors::Governors::Get(manager, reference)	tests/governors.cpp TestGovernorComponent	implemented	Player registry binds the manager shared by upkeep. Missing or incompatible slots return null.
+0x2b09480	c6::governors::Governors::Edit(manager, id)	tests/governors.cpp TestGovernorComponent	implemented	Player registry binds the manager shared by upkeep. Missing or incompatible slots return null.
+0x2b094b0	c6::governors::Governors::Edit(manager, pointer)	tests/governors.cpp TestGovernorComponent	implemented	Player registry binds the manager shared by upkeep. Missing or incompatible slots return null.
+0x2b094d0	c6::governors::Governors::Edit(manager, reference)	tests/governors.cpp TestGovernorComponent	implemented	Player registry binds the manager shared by upkeep. Missing or incompatible slots return null.
+0x2b094f0	c6::governors::Governors::Register	tests/governors.cpp TestGovernorComponent	implemented	Player registry binds the manager shared by upkeep. Missing or incompatible slots return null.
 0x2b09920	c6::governors::Governors::Initialize	tests/governors.cpp TestManager	implemented	Player bound at construction. Calls Reset. Logging omitted
 0x2b099e0	c6::governors::Governors::Uninitialize	tests/governors.cpp TestManager	implemented	Empty body
 0x2b099f0	c6::governors::Governors::Reset	tests/governors.cpp TestSlots	implemented	Manager reset during initialization. City and modifier systems reset separately

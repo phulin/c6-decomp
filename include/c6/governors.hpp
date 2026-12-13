@@ -1,6 +1,7 @@
 #pragma once
 
 #include "c6/identity.hpp"
+#include "c6/game_components.hpp"
 
 #include <cstdint>
 #include <deque>
@@ -783,6 +784,14 @@ struct Governors {
     influence::EnvoyOrders* envoys = nullptr;
     secret_societies::Manager* societies = nullptr;
     const eras::GameEras* game_eras = nullptr;
+    static void Register(components::PlayerManager&, const char*, components::Factory);
+    static const Governors* Get(const components::PlayerManager&, Int);
+    static const Governors* Get(const components::PlayerManager&, const components::PlayerComponents*);
+    static const Governors* Get(const components::PlayerManager&, const components::PlayerComponents&);
+    static Governors* Edit(components::PlayerManager&, Int);
+    static Governors* Edit(components::PlayerManager&, components::PlayerComponents*);
+    static Governors* Edit(components::PlayerManager&, components::PlayerComponents&);
+    initialization::Initializer* game() const;
     const Instance* GetGovernorByID(Hash id) const;
     Instance* EditGovernorByID(Hash id);
     const Site* GetAssignedCity(const Instance*) const;
@@ -859,20 +868,6 @@ struct Governors {
 #if 0 // XP2 scaffold
 // GameCore::Player::Governors
 public:
-    // XP2 declaration 0x2b09410  stock game-access
-    static const GameCore::Player::Governors & Get(GameCore::PlayerTypes ePlayer);
-    // XP2 declaration 0x2b09440  stock game-access
-    static const GameCore::Player::Governors & Get(const GameCore::Player::IInstance * pkPlayer);
-    // XP2 declaration 0x2b09460  stock game-access
-    static const GameCore::Player::Governors & Get(const GameCore::Player::IInstance & kPlayer);
-    // XP2 declaration 0x2b09480  stock game-access
-    static GameCore::Player::Governors & Edit(GameCore::PlayerTypes ePlayer);
-    // XP2 declaration 0x2b094b0  stock game-access
-    static GameCore::Player::Governors & Edit(GameCore::Player::IInstance * pkPlayer);
-    // XP2 declaration 0x2b094d0  stock game-access
-    static GameCore::Player::Governors & Edit(GameCore::Player::IInstance & kPlayer);
-    // XP2 declaration 0x2b094f0
-    static void Register(const char * pszComponentID, GameCore::Player::CreateComponentFunc kFunc);
     // XP2 declaration 0x2b09560
     static GameCore::Player::Governors * Create();
     // XP2 declaration 0x2b095d0
@@ -897,6 +892,15 @@ public:
     // XP2 declaration 0x2b0ccb0
     AutoVariableString toString() const;
 #endif // XP2 scaffold
+};
+
+// The component slot borrows the manager shared by upkeep and governor effects.
+struct GovernorComponent final : components::PlayerComponent {
+    explicit GovernorComponent(Governors& state) : state(state) {}
+    Governors& state;
+    void InitializePlayer(Int) override { state.Initialize(); }
+    void ResetPlayer() override { state.Reset(); }
+    void Uninitialize() override { state.Uninitialize(); }
 };
 
 } // namespace c6::governors

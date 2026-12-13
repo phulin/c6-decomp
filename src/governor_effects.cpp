@@ -111,6 +111,44 @@ Int GovernorObject::GetGovernorType() const {
 // Linux XP2 RVA 0x23ec500
 Int GovernorObject::GetPlayerId() const { return component_.owner; }
 
+// Linux XP2 RVA 0x23ec410
+initialization::Initializer* GovernorObject::EditGame() { return manager.game(); }
+
+// Linux XP2 RVA 0x23ec430
+const initialization::Initializer* GovernorObject::GetGame() const { return manager.game(); }
+
+// Linux XP2 RVA 0x23ec2d0
+initialization::Player* GovernorObject::EditPlayer() {
+    auto* game = EditGame();
+    return game ? game->GetPlayerManager().EditValidPlayer(component_.owner) : nullptr;
+}
+
+// Linux XP2 RVA 0x23ec360
+const initialization::Player* GovernorObject::GetPlayer() const {
+    const auto* game = GetGame();
+    if (!game || static_cast<Hash>(component_.owner) > initialization::Initializer::scratch_id) return nullptr;
+    const auto& players = game->GetPlayerManager();
+    return players.GetPlayerToIndex()[component_.owner] == -1 ? nullptr : players.GetPlayer(component_.owner);
+}
+
+// Linux XP2 RVA 0x23ec580
+PlotCoord GovernorObject::GetPlotLocation() const {
+    const auto* plot = GetPlot();
+    return plot ? plot->GetLocation() : PlotCoord::Default();
+}
+
+// Linux XP2 RVA 0x23ec5f0
+Int GovernorObject::GetTeam() const {
+    const auto* player = GetPlayer();
+    return player ? GetGame()->GetTeam(player->GetID()) : -1;
+}
+
+// Linux XP2 RVA 0x23ec620
+const std::vector<Int>* GovernorObject::GetTeamPlayers() const {
+    const auto team = GetTeam();
+    return team == -1 ? nullptr : GetGame()->GetPlayerManager().GetTeamPlayers(team);
+}
+
 // Linux XP2 RVA 0x23ec520
 const Map::Plot* GovernorObject::GetPlot() const {
     const auto* city = GetCity();
@@ -239,33 +277,5 @@ std::__1::string c6::governors::GovernorObject::GetTypeName() const {
 // XP2 pending 0x23ebc80
 std::__1::string c6::governors::GovernorObject::GetName() const {
     throw "TODO: reconstruct 0x23ebc80";
-}
-// XP2 pending 0x23ec410
-GameCore::Game::Instance * c6::governors::GovernorObject::EditGame() {
-    throw "TODO: reconstruct 0x23ec410";
-}
-// XP2 pending 0x23ec430
-const GameCore::Game::Instance * c6::governors::GovernorObject::GetGame() const {
-    throw "TODO: reconstruct 0x23ec430";
-}
-// XP2 pending 0x23ec2d0
-GameCore::Player::Instance * c6::governors::GovernorObject::EditPlayer() {
-    throw "TODO: reconstruct 0x23ec2d0";
-}
-// XP2 pending 0x23ec360
-const GameCore::Player::Instance * c6::governors::GovernorObject::GetPlayer() const {
-    throw "TODO: reconstruct 0x23ec360";
-}
-// XP2 pending 0x23ec580
-const GameCore::PlotCoord c6::governors::GovernorObject::GetPlotLocation() const {
-    throw "TODO: reconstruct 0x23ec580";
-}
-// XP2 pending 0x23ec5f0
-const GameCore::TeamTypes c6::governors::GovernorObject::GetTeam() const {
-    throw "TODO: reconstruct 0x23ec5f0";
-}
-// XP2 pending 0x23ec620
-const GameCore::Player::List * c6::governors::GovernorObject::GetTeamPlayers() const {
-    throw "TODO: reconstruct 0x23ec620";
 }
 #endif // XP2 scaffold

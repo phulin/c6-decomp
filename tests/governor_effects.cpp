@@ -1,5 +1,6 @@
 #include "c6/governor_requirements.hpp"
 #include "c6/requirement_system.hpp"
+#include "construction_fixture.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -78,6 +79,35 @@ void identity() {
     m.instances.clear();
     check(!obj.GetGovernor() && !obj.EditGovernor() && obj.GetGovernorType() == -1 && !obj.GetCity(),
           "expired component");
+}
+
+void live_owner() {
+    c6::test::ConstructionFixture live;
+    Fixture f;
+    GovernorObject owner(f.manager, f.g, 0, 0);
+    check(!owner.EditGame() && !owner.GetGame() && !owner.GetPlayer() && !owner.EditPlayer() &&
+          owner.GetPlotLocation() == c6::PlotCoord::Default(), "unbound governor");
+    auto& game = live.game;
+    auto& player = game.players[0];
+    player.id = 0;
+    player.game = &game;
+    live.processor.players[0].valid = true;
+    live.config.slots[0].team = 8;
+    auto& members = game.EditTeamPlayers(8);
+    members = {1, 0};
+    f.player.parent = &player;
+    f.world.map = &live.map;
+    f.city.owner = 1;
+    f.g->assigned = f.site.key();
+    check(owner.EditGame() == &game && owner.GetGame() == &game &&
+          owner.GetPlayer() == &player && owner.EditPlayer() == &player &&
+          owner.GetTeam() == 8 && owner.GetTeamPlayers() == &members &&
+          owner.GetPlotLocation() == f.city.location, "foreign site retains governor player and team");
+    game.player_to_index[0] = -1;
+    check(!owner.EditPlayer() && !owner.GetPlayer() && owner.GetTeam() == -1 &&
+          !owner.GetTeamPlayers(), "unmapped owner");
+    GovernorObject empty(f.manager, nullptr, 0, 0);
+    check(!empty.GetPlayer() && !empty.EditPlayer(), "invalid component");
 }
 
 void selection() {
@@ -253,6 +283,7 @@ void attachment() {
 int main() {
     try {
         identity();
+        live_owner();
         selection();
         governor_bonuses();
         attachment();
@@ -288,40 +319,5 @@ void test_0x23ebc40() {
 void test_0x23ebc80() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x23ebc80";
-}
-// XP2 test 0x23ec410
-void test_0x23ec410() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23ec410";
-}
-// XP2 test 0x23ec430
-void test_0x23ec430() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23ec430";
-}
-// XP2 test 0x23ec2d0
-void test_0x23ec2d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23ec2d0";
-}
-// XP2 test 0x23ec360
-void test_0x23ec360() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23ec360";
-}
-// XP2 test 0x23ec580
-void test_0x23ec580() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23ec580";
-}
-// XP2 test 0x23ec5f0
-void test_0x23ec5f0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23ec5f0";
-}
-// XP2 test 0x23ec620
-void test_0x23ec620() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23ec620";
 }
 #endif // XP2 scaffold

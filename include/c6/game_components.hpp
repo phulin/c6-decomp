@@ -291,7 +291,7 @@ struct PlayerManager {
     ~PlayerManager();
     std::array<PlayerComponents,65> roster;
     std::vector<Entry> entries, ai_entries;
-    Hash bonuses_index = UINT32_MAX, congress_index = UINT32_MAX;
+    Hash bonuses_index = UINT32_MAX, governors_index = UINT32_MAX, congress_index = UINT32_MAX;
     Hash allocated = 0; // Ordinary players only.
     Id RegisterComponent(const char*, Factory);
     Id RegisterAIComponent(const char*, Factory);

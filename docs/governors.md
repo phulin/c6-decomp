@@ -3,12 +3,18 @@
 Linux XP2 `Player::TurnManager::DoTurnActivate` at `0x2ba0b60` calls the
 governor manager at `0x2ba0cd2`, after unit activation and before trade.
 [Governors::DoTurn](../src/governors.cpp) walks active slots in index order.
-The [manager and effect records](functions/governors.tsv) cover 152
-addresses. [Tests](../tests/governors.cpp) exercise the manager directly.
+See the [manager and effect records](functions/governors.tsv). [Tests](../tests/governors.cpp) exercise the manager directly.
 The [modifier object](functions/governor_effects.tsv) and
 [requirements](functions/governor_requirements.tsv) have separate records.
 
 ## State and order
+
+The player component registry stores the index returned when it registers
+Governors. Supply a `GovernorComponent` factory that borrows the same manager
+as upkeep. Both `Governors::Get` and `Governors::Edit` resolve the slot on
+each call. Governor effects resolve the game through the society manager,
+game eras or the identity player's parent. A foreign assignment changes
+the plot location while the governor's owner still determines its team.
 
 The player manager owns instances, promotion flags, free slots and generation
 bits. Blocks add eight slots at a time. A new ID combines the next high

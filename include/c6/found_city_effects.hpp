@@ -1,7 +1,7 @@
 #pragma once
 
 #include "c6/found_city.hpp"
-#include "c6/modifiers.hpp"
+#include "c6/effect_owners.hpp"
 
 namespace c6::harvest { struct World; }
 
@@ -112,6 +112,8 @@ public:
 void ReleaseBuildQueue(CityBuildQueue&);
 
 struct PlotYieldBindings {
+    explicit PlotYieldBindings(modifiers::ModifierSystem*);
+    std::function<void(const modifiers::ModifierObject&, modifiers::ObjectTypeId)> unsupported_interface{};
     const std::vector<PlotYieldEffect>& GetCollection(const World&) const;
     requirements::Signal<const modifiers::Object&>& GetCollectionItemAddedEvent();
     void RemoveAllPlotYields(World&);
@@ -126,8 +128,6 @@ struct PlotYieldBindings {
 // Native 0x28: std::__1::vector<unsigned int, GameEffects::Memory::Allocator<unsigned int> > m_ObjectHandles;
 // Native 0x40: GameEffects::ModifierObjectReferenceList m_Objects;
 public:
-    // XP2 declaration 0x23f1790  stock constructor
-    PlotYieldBindings(GameEffects::Instance & gameEffects);
     // XP2 declaration 0x23f1810
     ~PlotYieldBindings();
     // No separate body
@@ -143,16 +143,37 @@ public:
 #endif // XP2 scaffold
 };
 
+struct PlotYieldInterface : modifiers::events::ObjectInterface {
+    virtual plot_yield::PlotYieldData& EditPlotYields() = 0;
+    virtual const plot_yield::PlotYieldData& GetPlotYields() const = 0;
+};
+
 // The original city argument and the current owning city can differ.
-struct PlotYieldObject final : modifiers::ModifierObject {
-    PlotYieldObject(const World&, Id plot, WorkerCityID city, Id improvement);
+struct PlotYieldObject final : modifiers::ModifierObject, modifiers::events::GameInterface,
+        modifiers::events::PlayerInterface, modifiers::events::PlotInterface,
+        modifiers::events::CityInterface, PlotYieldInterface {
+    PlotYieldObject(World&, Id plot, WorkerCityID city, Id improvement);
     bool Equal(const modifiers::ModifierObject&) const override;
-    [[nodiscard]] Id GetPlayerId() const;
+    modifiers::events::ObjectInterface* QueryInterface(const modifiers::ObjectTypeId&, bool report);
+    initialization::Initializer* EditGame() override;
+    const initialization::Initializer* GetGame() const override;
+    initialization::Player* EditPlayer() override;
+    const initialization::Player* GetPlayer() const override;
+    [[nodiscard]] Id GetPlayerId() const override;
+    [[nodiscard]] Id GetTeam() const;
+    [[nodiscard]] const std::vector<Id>* GetTeamPlayers() const;
+    plot_yield::PlotYieldData& EditPlotYields() override;
+    const plot_yield::PlotYieldData& GetPlotYields() const override;
+    const Map::Plot* GetPlot() const override;
+    Id GetPlotIndex() const override;
+    PlotCoord GetPlotLocation() const override;
+    Record* EditCity() override;
+    Record* GetCity() const override;
     // Linux XP2 RVA 0x238e3a0
     [[nodiscard]] Id GetImprovementOverride() const { return improvement; }
-    [[nodiscard]] std::optional<WorkerCityID> GetCityComponentId() const;
+    [[nodiscard]] NotificationTarget GetCityComponentId() const override;
     void ChangePlotYield(Id type, Id amount);
-    const World& world;
+    World& world;
     Id plot;
     WorkerCityID city;
     Id improvement;
@@ -166,8 +187,6 @@ public:
     virtual ~PlotYieldObject();  // virtual slot 0
     // XP2 declaration 0x23ede20
     virtual GameEffects::ModifierObjectTypeId GetTypeId() const;  // virtual slot 2
-    // XP2 declaration 0x23edec0  stock effect-adapter
-    virtual GameEffects::IModifierObjectInterface * QueryInterface(const GameEffects::ModifierObjectTypeId & type, bool bAssert);  // virtual slot 3
     // XP2 declaration 0x23ee010
     virtual std::__1::string ToString() const;  // virtual slot 9
     // XP2 declaration 0x23ee240
@@ -178,34 +197,8 @@ public:
     virtual std::__1::string GetName() const;  // virtual slot 7
     // XP2 declaration 0x23ee150
     virtual bool operator<(const GameEffects::IModifierObject & rhs) const;  // virtual slot 23
-    // XP2 declaration 0x23ee250  stock effect-adapter
-    virtual GameCore::Game::Instance * EditGame();  // virtual slot 26
-    // XP2 declaration 0x23ee270  stock effect-adapter
-    virtual const GameCore::Game::Instance * GetGame() const;  // virtual slot 27
-    // XP2 declaration 0x23ee290  stock effect-adapter
-    virtual GameEffects::PlotYieldData & EditPlotYields();  // virtual slot 28
-    // XP2 declaration 0x23ee2b0  stock effect-adapter
-    virtual const GameEffects::PlotYieldData & GetPlotYields() const;  // virtual slot 29
-    // XP2 declaration 0x23ee2d0  stock effect-adapter
-    virtual const GameEffects::PlotReference GetPlot() const;  // virtual slot 30
-    // XP2 declaration 0x23ee300  stock effect-adapter
-    virtual const GameEffects::PlotIndex GetPlotIndex() const;  // virtual slot 31
     // XP2 declaration 0x23ee460
     virtual bool IsFixedLocation() const;  // virtual slot 32
-    // XP2 declaration 0x23ee320  stock effect-adapter
-    virtual GameCore::Player::Instance * EditPlayer();  // virtual slot 33
-    // XP2 declaration 0x23ee3b0  stock effect-adapter
-    virtual const GameCore::Player::Instance * GetPlayer() const;  // virtual slot 34
-    // XP2 declaration 0x23ee400  stock effect-adapter
-    virtual const GameCore::PlotCoord GetPlotLocation() const;  // virtual slot 36
-    // XP2 declaration 0x23ee480  stock effect-adapter
-    virtual GameCore::City::Instance * EditCity();  // virtual slot 37
-    // XP2 declaration 0x23ee550  stock effect-adapter
-    virtual const GameCore::City::Instance * GetCity() const;  // virtual slot 38
-    // XP2 declaration 0x23ee5e0  stock effect-adapter
-    virtual const GameCore::TeamTypes GetTeam() const;  // virtual slot 40
-    // XP2 declaration 0x23ee610  stock effect-adapter
-    virtual const GameCore::Player::List * GetTeamPlayers() const;  // virtual slot 41
 #endif // XP2 scaffold
 };
 

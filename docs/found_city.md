@@ -253,10 +253,12 @@ reallocation and report. Supply the placement executor through `expel`.
 
 Include `c6/found_city_effects.hpp` and use `World::BindPlotYields` with
 the same map and yield rules used for workers and improvements. Keep the world alive while the rules, active
-collections and plot subjects refer to it. Bind the gameplay modifier
-system through `PlotModifiers().system`. Configure a `CityPlotYields`,
-`PlayerPlotYields` or `SinglePlotYields` collection with the owner interface
-resolver, then initialize it with the modifier owner. Each collection
+collections and plot subjects refer to it. The first call to `PlotModifiers()`
+binds the game's current modifier system. Set `PlotModifiers().system`
+explicitly if the game supplies its system later. Initialize `CityPlotYields`,
+`PlayerPlotYields` or `SinglePlotYields` with the modifier owner. These
+collections read the corresponding interface unless given an explicit resolver.
+Each collection
 enumerates existing objects and subscribes to subsequent additions.
 The city and player tests read current ownership. On unowned plots,
 the improvement owner supplies the player. The single-plot initializer

@@ -1,5 +1,6 @@
 #include "c6/game_components.hpp"
 #include "c6/congress.hpp"
+#include "c6/governors.hpp"
 #include "c6/fallout.hpp"
 #include "c6/city_commands.hpp"
 #include "c6/world_turn.hpp"
@@ -497,7 +498,7 @@ PlayerManager& XP2Game::CreatePlayerManager() {
     players.SetInstance(new PlayerManager);
     auto& manager = *players.GetInstance();
     player_effects::BonusComponent::Register(manager, "Bonuses", resolve(Group::player, "Bonuses"));
-    manager.RegisterComponent("Governors", resolve(Group::player, "Governors"));
+    governors::Governors::Register(manager, "Governors", resolve(Group::player, "Governors"));
     congress::Player::Register(manager, "Congress", resolve(Group::player, "Congress"));
     manager.RegisterAIComponent("AIGovernors", resolve(Group::player_ai, "AIGovernors"));
     return manager;

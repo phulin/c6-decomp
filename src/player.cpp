@@ -872,7 +872,7 @@ components::Component* attached_component(components::Game* game, Id id, Kind ki
     auto& player = manager->roster.at(id);
     switch (kind) {
     case Kind::bonuses: return player.EditComponentByIndex(manager->bonuses_index);
-    case Kind::governors: return player.EditComponentByIndex(1);
+    case Kind::governors: return player.EditComponentByIndex(manager->governors_index);
     case Kind::congress: return player.EditComponentByIndex(2);
     case Kind::ai_governors: return player.EditAIComponentByIndex(0);
     default: return nullptr;

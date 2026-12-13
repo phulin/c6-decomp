@@ -15,6 +15,7 @@
 #include "c6/resource_effects.hpp"
 #include "c6/visibility.hpp"
 #include "c6/found_city_effects.hpp"
+#include "c6/game_effects_interfaces_objects.hpp"
 #include "c6/formation_commands.hpp"
 #include "c6/unit_lifetime.hpp"
 #include "c6/roster_lifetime.hpp"
@@ -572,7 +573,7 @@ void World::SetOwner(const Map::Plot& p, Id player, Hash city) {
 }
 
 // Linux XP2 RVA 0x23edd30
-PlotYieldObject::PlotYieldObject(const World& world, Id plot, WorkerCityID city, Id improvement)
+PlotYieldObject::PlotYieldObject(World& world, Id plot, WorkerCityID city, Id improvement)
     : ModifierObject(0), world(world), plot(plot), city(city), improvement(improvement) {
     if (const auto* map = world.grants.game.map) data.plot = map->GetPlot(plot);
     temporary = true;
@@ -585,13 +586,101 @@ bool PlotYieldObject::Equal(const modifiers::ModifierObject& other) const {
 
 // Linux XP2 RVA 0x23ee350
 Id PlotYieldObject::GetPlayerId() const {
-    const auto& tile = world.plots.at(plot);
+    const auto* location = GetPlot();
+    if (!location) return -1;
+    const auto& tile = world.plots.at(location->index);
     return tile.owner == -1 ? tile.GetImprovementOwner() : tile.owner;
 }
 
 // Linux XP2 RVA 0x23ee4e0
-std::optional<WorkerCityID> PlotYieldObject::GetCityComponentId() const {
-    return world.plots.at(plot).purchased;
+NotificationTarget PlotYieldObject::GetCityComponentId() const {
+    NotificationTarget key{-1, 2, UINT32_MAX};
+    if (const auto* location = GetPlot()) {
+        if (const auto& city = world.plots.at(location->index).purchased) key.Set(city->owner, city->id);
+    }
+    return key;
+}
+
+// Linux XP2 RVA 0x23edec0
+modifiers::events::ObjectInterface* PlotYieldObject::QueryInterface(const modifiers::ObjectTypeId& type, bool report) {
+    using namespace modifiers::events;
+    if (type == IPlotYieldsInterface::GetInterfaceTypeId()) return static_cast<PlotYieldInterface*>(this);
+    if (type == IPlayerInterface::GetInterfaceTypeId()) return static_cast<PlayerInterface*>(this);
+    if (type == IPlotInterface::GetInterfaceTypeId()) return static_cast<PlotInterface*>(this);
+    if (type == ICityInterface::GetInterfaceTypeId()) return static_cast<CityInterface*>(this);
+    if (type == IGameInterface::GetInterfaceTypeId()) return static_cast<GameInterface*>(this);
+    if (report && world.plot_modifiers && world.plot_modifiers->unsupported_interface)
+        world.plot_modifiers->unsupported_interface(*this, type);
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x23ee250
+initialization::Initializer* PlotYieldObject::EditGame() { return &world.grants.game; }
+
+// Linux XP2 RVA 0x23ee270
+const initialization::Initializer* PlotYieldObject::GetGame() const { return &world.grants.game; }
+
+// Linux XP2 RVA 0x23ee290
+plot_yield::PlotYieldData& PlotYieldObject::EditPlotYields() { return data; }
+
+// Linux XP2 RVA 0x23ee2b0
+const plot_yield::PlotYieldData& PlotYieldObject::GetPlotYields() const { return data; }
+
+// Linux XP2 RVA 0x23ee2d0
+const Map::Plot* PlotYieldObject::GetPlot() const { return data.GetPlot(); }
+
+// Linux XP2 RVA 0x23ee300
+Id PlotYieldObject::GetPlotIndex() const {
+    const auto* map = GetGame()->map;
+    return map ? data.GetPlotIndex(*map) : -1;
+}
+
+// Linux XP2 RVA 0x23ee400
+PlotCoord PlotYieldObject::GetPlotLocation() const { return data.GetPlotLocation(); }
+
+// Linux XP2 RVA 0x23ee320
+initialization::Player* PlotYieldObject::EditPlayer() {
+    const Id owner = GetPlayerId();
+    return owner == -1 ? nullptr : EditGame()->GetPlayerManager().EditValidPlayer(owner);
+}
+
+// Linux XP2 RVA 0x23ee3b0
+const initialization::Player* PlotYieldObject::GetPlayer() const {
+    const Id owner = GetPlayerId();
+    if (owner == -1) return nullptr;
+    const auto& manager = GetGame()->GetPlayerManager();
+    if (static_cast<Hash>(owner) > initialization::Initializer::scratch_id ||
+        manager.GetPlayerToIndex()[owner] == -1) return nullptr;
+    return manager.GetPlayer(owner);
+}
+
+namespace {
+Record* owning_city(World& world, NotificationTarget key) {
+    if (!key.IsValid()) return nullptr;
+    const auto owner = world.players.find(key.GetOwner());
+    if (owner == world.players.end()) return nullptr;
+    auto& cities = owner->second.cities;
+    const auto city = cities.find(key.GetID());
+    return city == cities.end() ? nullptr : &city->second;
+}
+} // namespace
+
+// Linux XP2 RVA 0x23ee480
+Record* PlotYieldObject::EditCity() { return owning_city(world, GetCityComponentId()); }
+
+// Linux XP2 RVA 0x23ee550
+Record* PlotYieldObject::GetCity() const { return owning_city(world, GetCityComponentId()); }
+
+// Linux XP2 RVA 0x23ee5e0
+Id PlotYieldObject::GetTeam() const {
+    const auto* player = GetPlayer();
+    return player ? GetGame()->GetTeam(player->GetID()) : -1;
+}
+
+// Linux XP2 RVA 0x23ee610
+const std::vector<Id>* PlotYieldObject::GetTeamPlayers() const {
+    const auto team = GetTeam();
+    return team == -1 ? nullptr : GetGame()->GetPlayerManager().GetTeamPlayers(team);
 }
 
 // Linux XP2 RVA 0x23531c0
@@ -675,14 +764,21 @@ bool CityPlotYields::GetItems(modifiers::Objects& out) {
 
 // Linux XP2 RVA 0x233f940
 bool CityPlotYields::OnInitialize() {
-    key = city ? city(GetOwner()) : std::nullopt;
+    key.reset();
+    if (city) key = city(GetOwner());
+    else if (const auto* target = dynamic_cast<modifiers::events::CityInterface*>(GetOwner().get())) {
+        const auto component = target->GetCityComponentId();
+        key = WorkerCityID{component.GetOwner(), component.GetID()};
+    }
     return Listen(key && key->owner != -1 && key->id != initialization::none);
 }
 
 // Linux XP2 RVA 0x233f8f0
 bool CityPlotYields::ObjectRelevant(const modifiers::Object& item) const {
     const auto* object = dynamic_cast<PlotYieldObject*>(item.get());
-    return object && key && object->GetCityComponentId() == key;
+    if (!object || !key) return false;
+    const auto city = object->GetCityComponentId();
+    return city.GetOwner() == key->owner && city.GetID() == key->id;
 }
 
 // Linux XP2 RVA 0x23faaf0
@@ -697,7 +793,8 @@ bool PlayerPlotYields::GetItems(modifiers::Objects& out) {
 
 // Linux XP2 RVA 0x2341ec0
 bool PlayerPlotYields::OnInitialize() {
-    owner = player ? player(GetOwner()) : -1;
+    const auto* target = dynamic_cast<modifiers::events::PlayerInterface*>(GetOwner().get());
+    owner = player ? player(GetOwner()) : target ? target->GetPlayerId() : -1;
     return Listen(owner != -1);
 }
 
@@ -720,14 +817,15 @@ bool SinglePlotYields::GetItems(modifiers::Objects& out) {
 // Linux XP2 RVA 0x2342480
 bool SinglePlotYields::OnInitialize() {
     // The missing-interface path retains the initial index of zero.
-    index = plot ? plot(GetOwner()).value_or(0) : 0;
+    const auto* target = dynamic_cast<modifiers::events::PlotInterface*>(GetOwner().get());
+    index = plot ? plot(GetOwner()).value_or(0) : target ? target->GetPlotIndex() : 0;
     return Listen(index >= 0);
 }
 
 // Linux XP2 RVA 0x2342450
 bool SinglePlotYields::ObjectRelevant(const modifiers::Object& item) const {
     const auto* object = dynamic_cast<PlotYieldObject*>(item.get());
-    return object && object->plot == index;
+    return object && object->GetPlotIndex() == index;
 }
 
 // Linux XP2 RVA 0x23fc420
@@ -801,13 +899,16 @@ void PlotYieldBindings::RemoveAllPlotYields(World& world) {
     }
 }
 
+// Linux XP2 RVA 0x23f1790
+PlotYieldBindings::PlotYieldBindings(modifiers::ModifierSystem* effects) : system(effects), added{} {}
+
 PlotYieldBindings& World::PlotModifiers() {
-    if (!plot_modifiers) plot_modifiers = std::make_shared<PlotYieldBindings>();
+    if (!plot_modifiers) plot_modifiers = std::make_shared<PlotYieldBindings>(grants.game.GetGameEffects());
     return *plot_modifiers;
 }
 
 void World::PublishYield(const PlotYieldEffect& effect) {
-    if (plot_modifiers) plot_modifiers->added.Emit(effect.object);
+    PlotModifiers().GetCollectionItemAddedEvent().Emit(effect.object);
     if (yield_added) yield_added(effect);
 }
 
@@ -830,7 +931,7 @@ Hash World::AddPlotYields(const Map::Plot& p, WorkerCityID city, Id improvement)
 const plot_yield::PlotYieldData* World::GetPlotYields(Hash id) const {
     const auto it = std::ranges::lower_bound(yield_effects, id, {}, &PlotYieldEffect::id);
     if (it == yield_effects.end() || it->id != id || !it->object) return nullptr;
-    return &it->object->data;
+    return &it->object->GetPlotYields();
 }
 
 // Linux XP2 RVA 0x23f1970

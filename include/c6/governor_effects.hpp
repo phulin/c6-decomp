@@ -1,12 +1,14 @@
 #pragma once
 
 #include "c6/governors.hpp"
-#include "c6/modifiers.hpp"
+#include "c6/effect_owners.hpp"
 
 namespace c6::governors {
 
 // Governor and city IDs each have a fixed component type at this boundary.
-class GovernorObject final : public modifiers::ModifierObject {
+class GovernorObject final : public modifiers::ModifierObject, public modifiers::events::GameInterface,
+        public modifiers::events::PlayerInterface, public modifiers::events::TeamInterface,
+        public modifiers::events::PlotInterface {
 public:
     GovernorObject(Governors& manager, const Instance* governor, Int subtype, Int subvalue);
     modifiers::ObjectTypeId GetTypeId() const override;
@@ -19,13 +21,20 @@ public:
     Int GetGovernorType() const;
     Int GetGovernorSubType() const;
     Int GetGovernorSubValue() const;
-    Int GetPlayerId() const;
+    Int GetPlayerId() const override;
+    initialization::Initializer* EditGame() override;
+    const initialization::Initializer* GetGame() const override;
+    initialization::Player* EditPlayer() override;
+    const initialization::Player* GetPlayer() const override;
+    Int GetTeam() const override;
+    const std::vector<Int>* GetTeamPlayers() const override;
+    PlotCoord GetPlotLocation() const override;
     CityID GetGovernorComponentId() const;
     CityID GetCityComponentId() const;
     bool IsTemporary() const;
     bool IsFixedLocation() const;
-    const Map::Plot* GetPlot() const;
-    Int GetPlotIndex() const;
+    const Map::Plot* GetPlot() const override;
+    Int GetPlotIndex() const override;
 
     Governors& manager;
 private:
@@ -45,20 +54,6 @@ public:
     virtual std::__1::string GetTypeName() const;  // virtual slot 8
     // XP2 declaration 0x23ebc80
     virtual std::__1::string GetName() const;  // virtual slot 7
-    // XP2 declaration 0x23ec410  stock effect-adapter
-    virtual GameCore::Game::Instance * EditGame();  // virtual slot 29
-    // XP2 declaration 0x23ec430  stock effect-adapter
-    virtual const GameCore::Game::Instance * GetGame() const;  // virtual slot 30
-    // XP2 declaration 0x23ec2d0  stock effect-adapter
-    virtual GameCore::Player::Instance * EditPlayer();  // virtual slot 35
-    // XP2 declaration 0x23ec360  stock effect-adapter
-    virtual const GameCore::Player::Instance * GetPlayer() const;  // virtual slot 36
-    // XP2 declaration 0x23ec580  stock effect-adapter
-    virtual const GameCore::PlotCoord GetPlotLocation() const;  // virtual slot 40
-    // XP2 declaration 0x23ec5f0  stock effect-adapter
-    virtual const GameCore::TeamTypes GetTeam() const;  // virtual slot 42
-    // XP2 declaration 0x23ec620  stock effect-adapter
-    virtual const GameCore::Player::List * GetTeamPlayers() const;  // virtual slot 43
 #endif // XP2 scaffold
 };
 

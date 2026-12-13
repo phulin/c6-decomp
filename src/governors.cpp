@@ -14,6 +14,50 @@
 #include <type_traits>
 
 namespace c6::governors {
+
+initialization::Initializer* Governors::game() const {
+    if (societies && societies->EditParent()) return societies->EditParent();
+    if (game_eras) return &game_eras->game;
+    return player.parent ? player.parent->game : nullptr;
+}
+
+// Linux XP2 RVA 0x2b094f0
+void Governors::Register(components::PlayerManager& manager, const char* name, components::Factory create) {
+    manager.governors_index = manager.RegisterComponent(name, std::move(create));
+}
+
+// Linux XP2 RVA 0x2b09410
+const Governors* Governors::Get(const components::PlayerManager& manager, Int id) {
+    return Get(manager, manager.roster.at(id));
+}
+
+// Linux XP2 RVA 0x2b09440
+const Governors* Governors::Get(const components::PlayerManager& manager, const components::PlayerComponents* owner) {
+    return Get(manager, *owner);
+}
+
+// Linux XP2 RVA 0x2b09460
+const Governors* Governors::Get(const components::PlayerManager& manager, const components::PlayerComponents& owner) {
+    const auto* slot = dynamic_cast<const GovernorComponent*>(owner.GetComponentByIndex(manager.governors_index));
+    return slot ? &slot->state : nullptr;
+}
+
+// Linux XP2 RVA 0x2b09480
+Governors* Governors::Edit(components::PlayerManager& manager, Int id) {
+    return Edit(manager, manager.roster.at(id));
+}
+
+// Linux XP2 RVA 0x2b094b0
+Governors* Governors::Edit(components::PlayerManager& manager, components::PlayerComponents* owner) {
+    return Edit(manager, *owner);
+}
+
+// Linux XP2 RVA 0x2b094d0
+Governors* Governors::Edit(components::PlayerManager& manager, components::PlayerComponents& owner) {
+    auto* slot = dynamic_cast<GovernorComponent*>(owner.EditComponentByIndex(manager.governors_index));
+    return slot ? &slot->state : nullptr;
+}
+
 namespace {
 
 Int add(Int a, Int b) { return static_cast<Int>(static_cast<Hash>(a) + b); }
@@ -26,9 +70,8 @@ bool contains(const std::vector<T>& values, T value) {
 }
 
 initialization::GameSignals* game_signals(const Governors& roster) {
-    if (roster.societies && roster.societies->EditParent())
-        return &roster.societies->EditParent()->GetSignals();
-    return roster.game_eras ? &roster.game_eras->game.GetSignals() : nullptr;
+    auto* game = roster.game();
+    return game ? &game->GetSignals() : nullptr;
 }
 
 void report(const Governors& m, Hash event, Int type, CityID city = unassigned, Int promotion = -1) {
@@ -1479,34 +1522,6 @@ AutoVariableString c6::governors::Instance::toString() const {
 
 #if 0 // XP2 scaffold
 // GameCore::Player::Governors
-// XP2 pending 0x2b09410
-const GameCore::Player::Governors & c6::governors::Governors::Get(GameCore::PlayerTypes ePlayer) {
-    throw "TODO: reconstruct 0x2b09410";
-}
-// XP2 pending 0x2b09440
-const GameCore::Player::Governors & c6::governors::Governors::Get(const GameCore::Player::IInstance * pkPlayer) {
-    throw "TODO: reconstruct 0x2b09440";
-}
-// XP2 pending 0x2b09460
-const GameCore::Player::Governors & c6::governors::Governors::Get(const GameCore::Player::IInstance & kPlayer) {
-    throw "TODO: reconstruct 0x2b09460";
-}
-// XP2 pending 0x2b09480
-GameCore::Player::Governors & c6::governors::Governors::Edit(GameCore::PlayerTypes ePlayer) {
-    throw "TODO: reconstruct 0x2b09480";
-}
-// XP2 pending 0x2b094b0
-GameCore::Player::Governors & c6::governors::Governors::Edit(GameCore::Player::IInstance * pkPlayer) {
-    throw "TODO: reconstruct 0x2b094b0";
-}
-// XP2 pending 0x2b094d0
-GameCore::Player::Governors & c6::governors::Governors::Edit(GameCore::Player::IInstance & kPlayer) {
-    throw "TODO: reconstruct 0x2b094d0";
-}
-// XP2 pending 0x2b094f0
-void c6::governors::Governors::Register(const char * pszComponentID, GameCore::Player::CreateComponentFunc kFunc) {
-    throw "TODO: reconstruct 0x2b094f0";
-}
 // XP2 pending 0x2b09560
 GameCore::Player::Governors * c6::governors::Governors::Create() {
     throw "TODO: reconstruct 0x2b09560";

@@ -197,6 +197,26 @@ void TestCapture() {
         "remove undoes both yield effects and pressure");
 }
 
+void TestGovernorComponent() {
+    Fixture f;
+    c6::components::PlayerManager manager;
+    auto& owner = manager.roster[0];
+    check(!Governors::Get(manager, 0) && !Governors::Edit(manager, 0), "unregistered manager");
+    Governors::Register(manager, "Governors", [&] { return std::make_unique<GovernorComponent>(f.m); });
+    check(manager.governors_index == 0 && manager.entries[0].name == "Governors", "registered index");
+    owner.AddComponent(manager.entries[0].create());
+    check(Governors::Get(manager, 0) == &f.m && Governors::Get(manager, owner) == &f.m &&
+          Governors::Get(manager, &owner) == &f.m && !Governors::Get(manager, 1), "read live governor slot");
+    check(Governors::Edit(manager, 0) == &f.m && Governors::Edit(manager, owner) == &f.m &&
+          Governors::Edit(manager, &owner) == &f.m, "edit same slot");
+    Governors::Edit(manager, &owner)->points = 7;
+    check(Governors::Get(manager, 0)->points == 7, "changes visible through const access");
+    owner.EditComponentByIndex(0)->ResetPlayer();
+    check(!f.m.points, "player lifecycle reaches live manager");
+    owner.Clear();
+    check(!Governors::Get(manager, &owner) && !Governors::Edit(manager, owner), "slot released");
+}
+
 void TestManager() {
     Fixture f;
     auto& m = f.m;
@@ -862,6 +882,7 @@ int main() {
     try {
         TestCapture();
         TestGovernorDefinitions();
+        TestGovernorComponent();
         TestManager();
         TestTitles();
         TestInstance();
@@ -1130,41 +1151,6 @@ void test_0x2a37710() {
 
 #if 0 // XP2 scaffold
 // GameCore::Player::Governors
-// XP2 test 0x2b09410
-void test_0x2b09410() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2b09410";
-}
-// XP2 test 0x2b09440
-void test_0x2b09440() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2b09440";
-}
-// XP2 test 0x2b09460
-void test_0x2b09460() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2b09460";
-}
-// XP2 test 0x2b09480
-void test_0x2b09480() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2b09480";
-}
-// XP2 test 0x2b094b0
-void test_0x2b094b0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2b094b0";
-}
-// XP2 test 0x2b094d0
-void test_0x2b094d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2b094d0";
-}
-// XP2 test 0x2b094f0
-void test_0x2b094f0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2b094f0";
-}
 // XP2 test 0x2b09560
 void test_0x2b09560() {
     // Arrange a direct call and check return, state, effects and RNG.

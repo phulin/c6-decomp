@@ -209,10 +209,6 @@ c6::found_city::PlotYieldObject::~PlotYieldObject() {
 GameEffects::ModifierObjectTypeId c6::found_city::PlotYieldObject::GetTypeId() const {
     throw "TODO: reconstruct 0x23ede20";
 }
-// XP2 pending 0x23edec0
-GameEffects::IModifierObjectInterface * c6::found_city::PlotYieldObject::QueryInterface(const GameEffects::ModifierObjectTypeId & type, bool bAssert) {
-    throw "TODO: reconstruct 0x23edec0";
-}
 // XP2 pending 0x23ee010
 std::__1::string c6::found_city::PlotYieldObject::ToString() const {
     throw "TODO: reconstruct 0x23ee010";
@@ -233,70 +229,14 @@ std::__1::string c6::found_city::PlotYieldObject::GetName() const {
 bool c6::found_city::PlotYieldObject::operator<(const GameEffects::IModifierObject & rhs) const {
     throw "TODO: reconstruct 0x23ee150";
 }
-// XP2 pending 0x23ee250
-GameCore::Game::Instance * c6::found_city::PlotYieldObject::EditGame() {
-    throw "TODO: reconstruct 0x23ee250";
-}
-// XP2 pending 0x23ee270
-const GameCore::Game::Instance * c6::found_city::PlotYieldObject::GetGame() const {
-    throw "TODO: reconstruct 0x23ee270";
-}
-// XP2 pending 0x23ee290
-GameEffects::PlotYieldData & c6::found_city::PlotYieldObject::EditPlotYields() {
-    throw "TODO: reconstruct 0x23ee290";
-}
-// XP2 pending 0x23ee2b0
-const GameEffects::PlotYieldData & c6::found_city::PlotYieldObject::GetPlotYields() const {
-    throw "TODO: reconstruct 0x23ee2b0";
-}
-// XP2 pending 0x23ee2d0
-const GameEffects::PlotReference c6::found_city::PlotYieldObject::GetPlot() const {
-    throw "TODO: reconstruct 0x23ee2d0";
-}
-// XP2 pending 0x23ee300
-const GameEffects::PlotIndex c6::found_city::PlotYieldObject::GetPlotIndex() const {
-    throw "TODO: reconstruct 0x23ee300";
-}
 // XP2 pending 0x23ee460
 bool c6::found_city::PlotYieldObject::IsFixedLocation() const {
     throw "TODO: reconstruct 0x23ee460";
-}
-// XP2 pending 0x23ee320
-GameCore::Player::Instance * c6::found_city::PlotYieldObject::EditPlayer() {
-    throw "TODO: reconstruct 0x23ee320";
-}
-// XP2 pending 0x23ee3b0
-const GameCore::Player::Instance * c6::found_city::PlotYieldObject::GetPlayer() const {
-    throw "TODO: reconstruct 0x23ee3b0";
-}
-// XP2 pending 0x23ee400
-const GameCore::PlotCoord c6::found_city::PlotYieldObject::GetPlotLocation() const {
-    throw "TODO: reconstruct 0x23ee400";
-}
-// XP2 pending 0x23ee480
-GameCore::City::Instance * c6::found_city::PlotYieldObject::EditCity() {
-    throw "TODO: reconstruct 0x23ee480";
-}
-// XP2 pending 0x23ee550
-const GameCore::City::Instance * c6::found_city::PlotYieldObject::GetCity() const {
-    throw "TODO: reconstruct 0x23ee550";
-}
-// XP2 pending 0x23ee5e0
-const GameCore::TeamTypes c6::found_city::PlotYieldObject::GetTeam() const {
-    throw "TODO: reconstruct 0x23ee5e0";
-}
-// XP2 pending 0x23ee610
-const GameCore::Player::List * c6::found_city::PlotYieldObject::GetTeamPlayers() const {
-    throw "TODO: reconstruct 0x23ee610";
 }
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameEffects::PlotYields
-// XP2 pending 0x23f1790
-c6::found_city::PlotYieldBindings::PlotYieldBindings(GameEffects::Instance & gameEffects) {
-    throw "TODO: reconstruct 0x23f1790";
-}
 // XP2 pending 0x23f1810
 c6::found_city::PlotYieldBindings::~PlotYieldBindings() {
     throw "TODO: reconstruct 0x23f1810";
