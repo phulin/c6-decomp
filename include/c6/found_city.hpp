@@ -5,10 +5,12 @@
 #include "c6/identity.hpp"
 #include "c6/plot_yield.hpp"
 #include "c6/starting_grants.hpp"
+#include "c6/trade.hpp"
 
 #include <string>
 
 namespace c6 { struct PromoteUnit; }
+namespace c6::modifiers { struct ModifierObject; }
 namespace c6::city_transfer { struct World; }
 namespace c6::terrain { struct Builder; }
 namespace c6::appeal { struct Instance; }
@@ -75,6 +77,25 @@ struct Parameters {
     std::string name{};
 };
 
+// The city owns these views even when a host has not attached the production
+// roster or the map rules. Rebinding either is visible to existing readers.
+struct CityDistricts {
+    DistrictProduction* const& production;
+    const std::vector<const plot_yield::DistrictState*>& states;
+};
+
+struct CityResources {
+    const WorkerCityID& city;
+    const std::optional<CityYields>& rates;
+};
+
+struct BuildingYieldRow {
+    Id building;
+    std::vector<Id> amounts_q8;
+};
+
+[[nodiscard]] bool IsGameStateLocked(const initialization::Initializer&);
+
 // Addresses must remain stable. The city turn, identity and religion components
 // borrow their owning city's population and the live player's religion.
 struct Record {
@@ -105,9 +126,89 @@ struct Record {
     Hash city_build_ai_id = initialization::none;
     std::array<Id, 64> last_warmonger_penalty{};
 
+    CityDistricts districts{queue.effects.districts, plot_state.districts};
+    CityResources resources{key, yields};
+    CityGold gold{};
+    trade::CityTrade trade{key};
+    plot_yield::PropertyMap properties{}, attributes{};
+    std::uint64_t archive_id = 0;
+    Hash controller_id = initialization::none;
+    mutable std::shared_ptr<modifiers::ModifierObject> modifier{};
+    std::array<std::function<void()>, 3> subscriptions{};
+    std::function<void(Hash, NotificationTarget, Id)> yield_report{};
+    CityYieldEffects fallback{};
+    Id per_unit_fallback = 0, per_building_fallback = 0;
+
     Record(WorkerCityID, const religion::PlayerReligion&);
     Record(const Record&) = delete;
     Record& operator=(const Record&) = delete;
+    void Initialize(const Parameters&);
+    // Assign while constructing or loading a record, before roster insertion.
+    void SetComponentID(Id owner, Hash id);
+    [[nodiscard]] NotificationTarget GetComponentID() const;
+    [[nodiscard]] Id GetOwner() const;
+    [[nodiscard]] Hash GetID() const;
+    [[nodiscard]] const PlotCoord& GetLocation() const;
+    [[nodiscard]] Id GetX() const;
+    [[nodiscard]] Id GetY() const;
+    [[nodiscard]] const Map::Plot* GetPlot(const Map&) const;
+    [[nodiscard]] bool IsCapital() const;
+    [[nodiscard]] bool IsCityState(const initialization::Initializer&) const;
+    [[nodiscard]] bool IsHuman(const initialization::Initializer&) const;
+    [[nodiscard]] bool IsAI(const initialization::Initializer&) const;
+    [[nodiscard]] bool IsStateLocked(const initialization::Initializer&) const;
+    [[nodiscard]] const CityBuildQueue& GetBuildQueue() const;
+    [[nodiscard]] const CityDistricts& GetDistricts() const;
+    [[nodiscard]] const DistrictWork* GetDistrict() const;
+    [[nodiscard]] const CityBuildings& GetBuildings() const;
+    [[nodiscard]] const CityGrowth& GetGrowth() const;
+    [[nodiscard]] const CityCitizens& GetCitizens() const;
+    [[nodiscard]] const CityPower& GetPower() const;
+    [[nodiscard]] const identity::CulturalIdentity& GetCulturalIdentity() const;
+    [[nodiscard]] const religion::CityReligion& GetReligion() const;
+    [[nodiscard]] const CityResources& GetResources() const;
+    [[nodiscard]] const CityGold& GetGold() const;
+    [[nodiscard]] const trade::CityTrade& GetTrade() const;
+    [[nodiscard]] const CityCulture& GetCulture() const;
+    [[nodiscard]] const CityCombat& GetCombat() const;
+    [[nodiscard]] const plot_yield::PropertyMap& GetDynamicProperties() const;
+    [[nodiscard]] plot_yield::PropertyMap& EditDynamicProperties();
+    [[nodiscard]] std::shared_ptr<modifiers::ModifierObject> GetModifierObject() const;
+    void SetModifierObject(std::shared_ptr<modifiers::ModifierObject>) const;
+    void UnsubscribeFromSignals(bool has_game);
+    void SetAiController(Hash id);
+
+    [[nodiscard]] Id GetHousingPerDistrict() const;
+    void ChangeEspionageDefenseBonus(Id delta);
+    [[nodiscard]] Id GetEspionageDefenseBonus() const;
+    void SetSettlerConsumePop(bool value);
+    [[nodiscard]] bool GetSettlerConsumePop() const;
+    void ChangePopulationUnitCreated(Id delta, Id unit);
+    void SetPreventBypassOuterDefenses();
+    void RemovePreventBypassOuterDefenses();
+    void SetPreventMeleeAttackOuterDefenses();
+    void RemovePreventMeleeAttackOuterDefenses();
+
+    void ChangeBuildingProductionBonus(Id delta);
+    void ChangeDistrictProductionBonus(Id delta);
+    void ChangeUnitProductionBonus(Id delta);
+    [[nodiscard]] Id GetBuildingProductionBonus() const;
+    [[nodiscard]] Id GetDistrictProductionBonus() const;
+    [[nodiscard]] Id GetUnitProductionBonus() const;
+    void ChangeYieldPerDistrict(Id yield, Id delta);
+    void ChangeYieldPerBuildingComplete(Id yield, Id delta);
+    [[nodiscard]] Id GetYieldPerUnitComplete(Id yield) const;
+    void ChangeExtraYieldPerPopulation(Id yield, Id delta_q8);
+    [[nodiscard]] Id GetExtraYieldPerPopulation(Id yield) const;
+    void ChangeYieldChangesBonusWithPowerModifier(Id yield, Id delta);
+    [[nodiscard]] Id GetYieldChangesBonusWithPowerModifier(Id yield) const;
+    [[nodiscard]] Id GetYieldModifierFromFaithCity(Id yield) const;
+    void ChangeAllowIncomingRegionalStackingCount(Id yield, Id delta);
+    void ChangeFollowerYieldModifier(Id yield, Id delta);
+    void ChangeYieldChange(Id yield, Id delta);
+    void GetCityYields(std::vector<GameAttribute>&) const;
+    void GetCityBuildingYields(std::vector<BuildingYieldRow>&) const;
+    void GetCityBuildingPotentialYields(std::vector<BuildingYieldRow>&, bool powered) const;
     void ChangeHousingFromStartingEraModifier(Id delta);
     void ChangeAmenitiesFromStartingEra(Id delta);
 };
@@ -143,7 +244,7 @@ enum class Step {
     feature_removed, initialized, appeal, district_complete, valid_domains,
     population, expel, activate_improvement, annexed, district_costs, city_ai,
     starting_buildings, created, new_continent, capital_changed, failed_placement,
-    identity_created, delayed_death, remove_sight, formation_changed
+    identity_created, delayed_death, remove_sight, formation_changed, renamed
 };
 
 struct ExpelOptions {
@@ -194,6 +295,7 @@ struct World {
     city_transfer::World* transfers = nullptr; // Bound alongside identities by RefreshViews.
     std::function<std::string(Id, bool, PlotCoord)> generate_name{};
     std::function<void(const std::string&)> mark_name{};
+    std::function<void(Hash, NotificationTarget)> city_report{};
     std::function<WorkerInputs(Record&)> workers{};
     std::function<std::vector<Id>(const Record&)> buyable{};
     // Plot index in the last argument. -1 when no plot is involved.
@@ -250,6 +352,8 @@ struct World {
     Record* Create(Id owner, const Parameters&, PlotCoord, bool transfer);
     bool Set(Record&, PlotCoord, bool transfer);
     bool Set(Record&, Id x, Id y, bool transfer);
+    void SetName(Record&, const char*);
+    void SetAsOriginalCapital(Record&, bool);
     void SetAsCapital(Record&, bool);
     void AddPalace(Record&);
     void Remove(StartingUnit&);

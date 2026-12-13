@@ -110,6 +110,7 @@ cpp_checks!(game_components);
 cpp_checks!(starting_grants);
 cpp_checks!(unit_state);
 cpp_checks!(found_city);
+cpp_checks!(city_state);
 cpp_checks!(builder);
 cpp_checks!(builder_operations);
 cpp_checks!(routes);

@@ -62,6 +62,7 @@ struct State {
     bool destroying = false, transferring = false;
     std::optional<relics::Buildings> works{}; // Local slots when no production view is bound.
 
+    [[nodiscard]] bool IsTransferring() const;
     [[nodiscard]] Int GetMartialLawTarget() const;
     [[nodiscard]] bool IsMartialLaw() const;
     void BeginMartialLaw(const initialization::Initializer&, Int previous);
@@ -159,6 +160,7 @@ struct World {
     Record* Transfer(Record&, Int target, Hash type);
 };
 
+void TransferCityProperties(const plot_yield::PropertyMap& saved, Record& city);
 [[nodiscard]] Int GetOriginalOwner(const Record&);
 [[nodiscard]] bool IsOriginalCapital(const Record&);
 [[nodiscard]] Int GetLiberator(const Record&);

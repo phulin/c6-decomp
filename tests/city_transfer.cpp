@@ -244,6 +244,16 @@ void transfer() {
     f.create(1, {31, 11}, true);
     const WorkerCityID key = old.key;
     old.city.population = 5;
+    constexpr Hash retained = 0x64a77ab9;
+    old.EditDynamicProperties()[retained].Set(-71);
+    old.EditDynamicProperties()[21].Set(8);
+    next.EditDynamicProperties()[21].Set(9);
+    TransferCityProperties({}, next);
+    check(next.GetDynamicProperties().size() == 1, "absent transfer property");
+    TransferCityProperties(old.GetDynamicProperties(), next);
+    check(next.GetDynamicProperties().at(retained).AsInt() == -71 &&
+          next.GetDynamicProperties().at(21).AsInt() == 9, "only the transfer key is overlaid");
+    old.EditDynamicProperties()[retained].Set(41);
     old.city.growth.food_q8 = 321;
     old.buildings.entries[0] = {static_cast<std::int16_t>(f.map.GetPlotIndex(center)), 3, true};
     old.identity.accumulated = {{1, 111, true}};
@@ -271,6 +281,8 @@ void transfer() {
     auto* created = w.Transfer(old, 1, cultural);
     check(created && created->key.owner == 1 && created->key.id == 131073 &&
           !w.FindCity(0, key.id) && !w.diplomacy[0].occupying[1], "remove before creating fresh ID");
+    check(created->GetDynamicProperties().size() == 1 &&
+          created->GetDynamicProperties().at(retained).AsInt() == 41, "property saved before destruction");
     check(next.identity.capital && !created->identity.capital && created->original_capital &&
           created->identity.original_owner == 0 && GetOwnerBeforeOccupation(*created) == 1 &&
           created->name == "Harbor" && created->founded == 8, "city provenance and capital replacement");
@@ -726,6 +738,9 @@ void liberation_commands() {
             order += 'P';
         };
         w.effects.signal = [&](Step step, Record& city, Int value) {
+            if (step == Step::destroying) {
+                check(w.state(city).IsTransferring(), "transfer flag set before destroying old city");
+            }
             if (step == Step::transferring) {
                 check(value == target && w.state(city).activation.GetJustConqueredFrom() == -1,
                       "decision marker cleared before transfer");
@@ -857,7 +872,7 @@ void coastal_cleanup() {
     w.city_rules[0].governors = &governors;
     std::string order;
     w.effects.signal = [&](Step step, Record& c, Int) {
-        check(w.state(c).destroying && !w.state(c).transferring, "flags visible before destruction signal");
+        check(w.state(c).destroying && !w.state(c).IsTransferring(), "flags visible before destruction signal");
         if (step == Step::destroying) order += 'D';
         if (step == Step::displace_spies) order += 'S';
         if (step == Step::remove_parks) order += 'P';

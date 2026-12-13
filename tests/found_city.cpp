@@ -192,6 +192,58 @@ void test_rules() {
           w.GetNumStartingPlots(captured) == 0, "starting tiles by level");
 }
 
+void test_instance_events() {
+    Fixture f;
+    auto& w = f.w;
+    auto& city = *w.Create(0, {});
+    check(city.GetComponentID() == NotificationTarget{0, 2, first} &&
+          city.archive_id == city.GetComponentID().GetBits(), "creation assigns archive bits");
+    check(city.IsHuman(f.game) && !city.IsAI(f.game) && !city.IsCityState(f.game),
+          "city reads its player's configuration");
+    f.config.slots[0].SetAsAI();
+    f.config.slots[0].level = religion::minor_level;
+    check(!city.IsHuman(f.game) && city.IsAI(f.game) && city.IsCityState(f.game),
+          "control and civilization level are live");
+    check(!IsGameStateLocked(f.game) && !city.IsStateLocked(f.game), "no game locks");
+    f.game.game_state_locks = 0x80000000u;
+    check(IsGameStateLocked(f.game) && city.IsStateLocked(f.game), "any nonzero lock count");
+
+    std::string trace;
+    w.dispatch = [&](Step step, Record* current, StartingUnit*, Id) {
+        check(current == &city, "signal subject");
+        if (step == Step::renamed) {
+            check(city.name == "West" || city.name == "East", "name assigned before signal");
+            trace += 'N';
+            if (city.name == "East") city.identity.location = init::invalid;
+        } else if (step == Step::capital_changed) {
+            trace += city.original_capital ? 'Y' : 'n';
+        }
+    };
+    w.city_report = [&](Hash event, NotificationTarget target) {
+        check(target == city.GetComponentID(), "city report key");
+        if (event == 0xd4820ab3) trace += 'R';
+        else if (event == 0x7bbbe6e0) trace += 'C';
+        else throw std::runtime_error("unexpected city report");
+    };
+    w.SetName(city, "North");
+    check(trace.empty() && city.name == "North", "unplaced first name");
+    city.identity.location = center;
+    w.SetName(city, "North");
+    w.SetName(city, "West");
+    w.SetName(city, "East");
+    check(trace == "RNRN", "same name reports, changed name checks location after signal");
+    w.SetAsOriginalCapital(city, true);
+    w.SetAsOriginalCapital(city, true);
+    w.SetAsOriginalCapital(city, false);
+    check(trace == "RNRNYCYCnC" && !city.original_capital && !city.IsCapital(),
+          "original-capital signal and report even for repeated writes");
+    city.identity.location = center;
+    w.SetAsCapital(city, true);
+    w.SetAsCapital(city, true);
+    check(trace == "RNRNYCYCnCnC" && city.IsCapital() && f.gameplay.calls == 601,
+          "ordinary capital uses the same signal and report on changes only");
+}
+
 void test_initialize() {
     Fixture f;
     auto& w = f.w;
@@ -205,6 +257,8 @@ void test_initialize() {
     auto& activation = transfers.state(city).activation;
     activation.just_conquered_from = activation.just_rebelled_from = 3;
     city.name = "Old";
+    city.EditDynamicProperties()[4].Set(22);
+    city.attributes[4].Set(12);
     city.identity.owner_before_occupation = city.identity.liberator = 1;
     city.identity.location = city.view.location = center;
     city.city.population = 8;
@@ -252,6 +306,9 @@ void test_initialize() {
         return std::optional<Hash>{47};
     };
     w.Initialize(city, {4, false, false, 99, -2, "Later"});
+    check(city.GetDynamicProperties().at(4).AsInt() == 22 && city.attributes.at(4).AsInt() == 12 &&
+          city.GetGold().rates == &yields && city.GetResources().rates->religion == &city.GetReligion(),
+          "concrete initialization bypasses base map clearing and binds live components");
     check(city.has_city_build_ai && city.city_build_ai_id == 47 && city.founded == 21 &&
           city.last_warmonger_penalty == std::array<Id, 64>{} && city.original_capital &&
           city.identity.original_owner == 2 && !city.identity.location.IsValid() &&
@@ -555,6 +612,7 @@ void test_placement() {
           f.tile(center).feature == -1 && c->city.population == 2 &&
           c->growth.housing.starting_era == 4 && c->growth.amenities.starting_era == 6,
           "first-city modifiers by count");
+    check(c->GetTrade().plot == 502 && c->GetTrade().continent == 5, "trade placement");
     w.SetAsCapital(*c, true);
     w.SetAsCapital(*c, true);
     w.SetAsCapital(*c, false);
@@ -1449,6 +1507,7 @@ void test_removal() {
 int main() {
     try {
         test_rules();
+        test_instance_events();
         test_initialize();
         test_city_slots();
         test_location();

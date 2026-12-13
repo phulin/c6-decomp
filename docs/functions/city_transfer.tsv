@@ -8,6 +8,8 @@ rva	implementation	test	status	limits
 0x2424f70	c6::city_transfer::GetLastTransferType	tests/city_transfer.cpp occupation	implemented	Founding record
 0x2429b10	c6::city_transfer::Diplomacy::GetNumCitiesLiberated	tests/city_transfer.cpp captured_rules	implemented	Counter indexed by recipient
 0x2429bc0	c6::city_transfer::Diplomacy::GetNumCitiesRazed	tests/city_transfer.cpp captured_rules	implemented	Counter indexed by previous owner
+0x242a030	c6::city_transfer::State::IsTransferring	tests/city_transfer.cpp removal, liberation_commands	implemented	Transfer state for the live record.
+0x26ac370	c6::city_transfer::TransferCityProperties	tests/city_transfer.cpp transfer	implemented	Single typed variant overlay. Nested maps retain local shared storage.
 0x2713030	c6::city_transfer::GetLiberator	tests/city_transfer.cpp captured_rules	implemented	Live identity field
 0x2713290	c6::city_transfer::State::GetMartialLawTarget	tests/city_transfer.cpp loyalty	implemented	Per-city target
 0x281a1e0	c6::city_transfer::Destroy::SetParameters	tests/city_transfer.cpp keep_branches	implemented	Typed directive in request

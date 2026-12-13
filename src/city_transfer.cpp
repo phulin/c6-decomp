@@ -100,6 +100,11 @@ void World::RefreshViews() {
     cities.religions.ever_alive_cities = ever_alive;
 }
 
+// Linux XP2 RVA 0x242a030
+bool State::IsTransferring() const {
+    return transferring;
+}
+
 // Linux XP2 RVA 0x1fe5950
 Int GetTurnCityFounded(const Record& city) {
     return city.founded;
@@ -483,6 +488,7 @@ NotificationTarget district_id(const World& world, const DistrictWork& district)
 void World::Remove(Record& city) {
     const auto location = city.identity.location;
     city.identity.location = city.view.location = initialization::invalid;
+    city.trade.plot = -1;
     const auto* map = cities.grants.game.map;
     if (!map) return;
     const auto* center = map->GetPlot(location);
@@ -646,8 +652,7 @@ bool wonder_at(const Record& city, Int plot) {
 }
 
 TurnDistrict* center_defense(Record& city) {
-    auto* districts = city.queue.effects.districts;
-    auto* center = districts ? districts->EditDistrictAt(city.identity.location) : nullptr;
+    const auto* center = city.GetDistrict();
     return center ? center->combat : nullptr;
 }
 
@@ -777,6 +782,13 @@ void publish_buildings(World& world, Record& city) {
 
 } // namespace
 
+// Linux XP2 RVA 0x26ac370
+void TransferCityProperties(const plot_yield::PropertyMap& saved, Record& city) {
+    constexpr Hash key = 0x64a77ab9;
+    if (const auto it = saved.find(key); it != saved.end())
+        city.EditDynamicProperties().insert_or_assign(key, it->second);
+}
+
 // Linux XP2 RVA 0x28ba390
 Record* World::Transfer(Record& old, Int target, Hash type) {
     if (type != cultural && type != rejected && type != liberation && type != combat)
@@ -798,9 +810,9 @@ Record* World::Transfer(Record& old, Int target, Hash type) {
         view.location = old.identity.location;
         free_cities->OnCityTransferred(view, target);
     }
-    const auto location = old.identity.location;
+    const auto location = old.GetLocation();
     const Int from = old.key.owner;
-    const bool capital = old.identity.capital;
+    const bool capital = old.IsCapital();
     const bool original_capital = old.original_capital;
     const Int original_owner = GetOriginalOwner(old);
     const auto saved_works = GreatWorks(old).works;
@@ -812,7 +824,7 @@ Record* World::Transfer(Record& old, Int target, Hash type) {
     std::vector<Int> purchased;
     GetPurchasedPlots(old.key, purchased);
     std::vector<SavedDistrict> districts;
-    if (const auto* work = old.queue.effects.districts) {
+    if (const auto* work = old.GetDistricts().production) {
         for (const auto* d : work->districts) {
             if (!d || d->GetType() == cities.center_district || !d->IsComplete()) continue;
             if (Hash(d->GetType()) < work->player.definitions.size() &&
@@ -832,6 +844,7 @@ Record* World::Transfer(Record& old, Int target, Hash type) {
             build && build->yields.plots.at(index).IsImprovementPillaged()});
         clear_improvement(*this, index);
     }
+    const auto saved = old.GetDynamicProperties();
     const auto properties = effects.save_properties ? effects.save_properties(old) : nullptr;
     const Int population = old.city.population;
     const Int loyalty_q8 = old.identity.GetLoyalty();
@@ -841,8 +854,8 @@ Record* World::Transfer(Record& old, Int target, Hash type) {
     auto buildings = old.buildings;
     auto works = GreatWorks(old).works;
     auto extra = GreatWorks(old).extra;
-    auto faith = old.faith;
-    const auto previous = old.identity.accumulated;
+    auto faith = old.GetReligion();
+    const auto previous = old.GetCulturalIdentity().accumulated;
     if (dominant_unit(*this, location)) {
         const auto religion = cities.grants.State(target).religion
                                   .GetReligionInMajorityOfCities(cities.religions);
@@ -936,6 +949,7 @@ Record* World::Transfer(Record& old, Int target, Hash type) {
     if (city->has_city_build_ai) Signal(Step::city_ai, *city);
     Signal(Step::monopolies, *city);
     if (type == cultural && effects.report) effects.report(0xcf61eb26, *city, from);
+    TransferCityProperties(saved, *city);
     if (properties) properties(*city);
     Signal(Step::properties, *city, from);
     if (effects.report_block) effects.report_block(*city, 0xe05ec908, false);

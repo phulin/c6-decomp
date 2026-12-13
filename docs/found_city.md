@@ -4,6 +4,9 @@
 All 89 have their gameplay control flow implemented. The
 [tests](../tests/found_city.cpp) call each directly.
 
+[City state](city_state.md) covers the live record, component access,
+city and building yield queries, reports and modifier updates.
+
 ## Using the operation
 
 Bind a `found_city::World` to [starting grants](starting_grants.md) and a

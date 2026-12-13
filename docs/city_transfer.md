@@ -48,6 +48,13 @@ copies the current buildings, slots and extra slot counts. Supply
 [production](production.md) binding's slots or the city's local store.
 Use matching capital flags in the founding and building definitions.
 
+The source's typed property map is saved before destruction. At
+`0x26ac370` the transfer manager looks up only `0x64a77ab9` and overlays
+that entry on the new record if present. The optional `save_properties`
+hook can supply additional host effects. Nested maps use the shared
+storage model of [plot properties](plot_yield.md). The direct transfer
+test checks scalar values, missing keys and unrelated recipient entries.
+
 A lost original capital triggers two notifications when its owner was the
 founder. After selecting the replacement capital, `0x28bbdf0` tries each
 occupied palace slot in order against the replacement city's available
@@ -208,7 +215,7 @@ building replacement, district and wonder reconstruction, governor release,
 coastal domains and improvement ownership. They supply external choices
 and check selected subscribers. No native transfer trace was available.
 Supply the live governor managers or removal subscriber, park and spy
-effects, unit displacement, dynamic property storage, resource monopoly
+effects, unit displacement, resource monopoly
 updates, diplomatic grievances and requirement subscribers. Rebind borrowed
 city views after removal. The city build AI step only dispatches a signal.
 The building store models location, era, pillage, supported units and

@@ -24,6 +24,7 @@ Id add(Id a, Id b) {
 Record::Record(WorkerCityID key, const religion::PlayerReligion& player)
     : key(key), identity{city, key.owner, initialization::invalid},
       view{city, player, initialization::invalid} {
+    gold.record = this;
     faith.Initialize(view);
 }
 
@@ -59,7 +60,7 @@ const Map::Plot* CityHexspace::GetPlotFromCenterLocation(const Map& map, PlotCoo
 
 // Linux XP2 RVA 0x28c9230
 const Map::Plot* CityHexspace::GetPlotFromCityIndex(const Map& map, const Record& city, Id index) {
-    return GetPlotFromCenterLocation(map, city.identity.location, index);
+    return GetPlotFromCenterLocation(map, city.GetLocation(), index);
 }
 
 // Linux XP2 RVA 0x28c90d0
@@ -82,7 +83,7 @@ Id CityHexspace::GetCityIndexFromPlot(PlotCoord center, PlotCoord target, Id wid
 
 // Linux XP2 RVA 0x28c9190
 Id CityHexspace::GetCityIndexFromPlot(const Map& map, const Record& city, const Map::Plot& plot) {
-    return GetCityIndexFromPlot(city.identity.location, plot.location, map.GetGridWidth(),
+    return GetCityIndexFromPlot(city.GetLocation(), plot.location, map.GetGridWidth(),
         map.GetGridHeight(), map.IsWrapX(), map.IsWrapY());
 }
 
@@ -779,15 +780,19 @@ void World::DoFoundCity(Record& city) {
 // Linux XP2 RVA 0x2894390
 void World::Initialize(Record& city, const Parameters& params) {
     city.identity.location = city.view.location = initialization::invalid;
+    city.trade.plot = -1;
     city.city.population = 0;
     auto* rules = YieldRules();
     const auto count = !rules ? 0 : rules->defs.yields.empty() ? 6 : rules->defs.yields.size();
     if (rules && (!city.yields || &city.yields->rules != rules)) {
-        city.yields.emplace(CityYields{city.city, city.citizens, city.queue, *rules, city.plot_state});
-        city.yields->religion = &city.faith;
+        city.yields.emplace(CityYields{city.city, city.GetCitizens(), city.GetBuildQueue(), *rules, city.plot_state});
+        city.yields->religion = &city.GetReligion();
     } else if (!rules) {
         city.yields.reset();
     }
+    city.gold.rates = city.yields ? &*city.yields : nullptr;
+    city.fallback = {};
+    city.per_building_fallback = city.per_unit_fallback = 0;
     if (auto& yields = city.yields) {
         yields->cache.assign(count, std::nullopt);
         yields->effects.resize(count);
@@ -891,6 +896,7 @@ Record* World::Create(Id owner, const Parameters& params) {
     if (!record) return nullptr;
     auto& city = *record;
     player.peak = std::max(player.peak, static_cast<Hash>(player.cities.size()));
+    city.SetComponentID(owner, city.key.id);
     auto& order = grants.game.players.at(owner).city_order;
     const auto slot = city.key.id & 0xffffu;
     const auto next = std::ranges::find_if(order, [slot](Id id) { return (id & 0xffffu) > slot; });
@@ -908,12 +914,14 @@ Record* World::Create(Id owner, const Parameters& params) {
 
 // Linux XP2 RVA 0x2894da0
 void World::SetAsCapital(Record& city, bool value) {
-    if (city.identity.capital == value) return;
+    if (city.IsCapital() == value) return;
     city.identity.capital = value;
+    if (city.yields) city.yields->capital = value;
     auto& capital = grants.game.players.at(city.key.owner).capital;
     if (value) capital = city.identity.location;
     else if (capital == city.identity.location) capital.reset();
     Signal(Step::capital_changed, &city);
+    if (city_report) city_report(0x7bbbe6e0, city.GetComponentID());
 }
 
 // Linux XP2 RVA 0x2a59150
@@ -968,8 +976,8 @@ void World::StartingBuildings(Record& city, PlotCoord location, Id district) {
     const auto start = std::ranges::find(config.eras, config.start_era, &initialization::Era::type);
     if (start == config.eras.end() || start->chronology <= 0) return;
     const auto* buildings = city.queue.effects.buildings;
-    const auto* districts = city.queue.effects.districts;
-    const auto owner = city.key.owner;
+    const auto* districts = city.GetDistricts().production;
+    const auto owner = city.GetOwner();
     for (std::size_t i = 0; i < config.eras.size(); ++i) {
         if (config.eras[i].chronology > start->chronology) continue;
         const auto it = eras.find(static_cast<Id>(i));
@@ -1004,12 +1012,7 @@ void World::ReportMinimumDistance(const Record& city, const Map::Plot& plot) con
 
 // Linux XP2 RVA 0x2898760
 bool World::HasDistrict(const Record& city) const {
-    const auto* work = city.queue.effects.districts;
-    if (!work) return city.center_complete;
-    const auto center = Geometry().GetPlotIndex(city.identity.location);
-    return std::ranges::any_of(work->districts, [center](const DistrictWork* district) {
-        return district && district->plot == center;
-    });
+    return city.GetDistricts().production ? city.GetDistrict() != nullptr : city.center_complete;
 }
 
 // Linux XP2 RVA 0x28bd1c0
@@ -1017,10 +1020,10 @@ bool World::Set(Record& city, Id x, Id y, bool transfer) {
     if (!IsValidLocation(city, x, y)) return false;
     const bool loading = unserializing;
     city.identity.location = city.view.location = {x, y};
-    const auto* p = Geometry().GetPlot(x, y);
+    const auto* p = city.GetPlot(Geometry());
     const auto center = p->index;
-    city.plot_state.center = center;
-    auto* districts = city.queue.effects.districts;
+    city.trade.plot = city.plot_state.center = center;
+    auto* districts = city.GetDistricts().production;
     if (districts && !YieldRules()) BindPlotYields(districts->world);
     auto& tile = plots.at(center);
     SetPurchasedByCity(city.identity.location, city.key.owner, city.key.id);
@@ -1039,7 +1042,7 @@ bool World::Set(Record& city, Id x, Id y, bool transfer) {
         city.ChangeHousingFromStartingEraModifier(GetStartingOtherHousing());
         city.ChangeAmenitiesFromStartingEra(GetStartingOtherAmenities());
     }
-    city.identity.continent = tile.continent;
+    city.trade.continent = city.identity.continent = tile.continent;
     if (tile.continent != -1 && player.home_continent != -1 &&
         tile.continent != player.home_continent) {
         population = add(population, player.extra_off_continent);
@@ -1106,12 +1109,13 @@ bool World::Set(Record& city, Id x, Id y, bool transfer) {
 Record* World::Create(Id owner, const Parameters& params, PlotCoord location, bool transfer) {
     auto* city = Create(owner, params);
     if (!city) return nullptr;
-    if (!params.name.empty()) {
-        city->name = params.name;
-        if (mark_name) mark_name(city->name);
+    std::string name = params.name;
+    if (!name.empty()) {
+        if (mark_name) mark_name(name);
     } else if (generate_name) {
-        city->name = generate_name(owner, params.capital, location);
+        name = generate_name(owner, params.capital, location);
     }
+    SetName(*city, name.c_str());
     auto& player = players.at(owner);
     const auto* p = grants.game.map ? grants.game.map->GetPlot(location) : nullptr;
     if (!Set(*city, location, transfer)) {
@@ -1139,7 +1143,7 @@ Record* World::Create(Id owner, const Parameters& params, PlotCoord location, bo
     }
     if (params.capital && grants.game.config.slots.at(owner).level != initialization::free_cities) {
         SetAsCapital(*city, true);
-        if (city->identity.capital) AddPalace(*city);
+        if (city->IsCapital()) AddPalace(*city);
     }
     if (identities) city->identity.DoCityCreated(*identities);
     Signal(Step::identity_created, city);
