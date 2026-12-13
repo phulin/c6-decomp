@@ -26,7 +26,8 @@ call target. The empty Uninitialize leaves the active roster intact.
 Roster iteration and count expose occupied slots, excluding available
 capacity. The mutable assignment query returns the first matching city
 component ID. Awareness and membership queries take their results from
-the owner's supplied society state. The title expiry and favor paths
+the [society manager](secret_societies.md) when bound, falling back to
+the owner's supplied state. The title expiry and favor paths
 read the manager's current counters. Direct `TestManager` checks these
 paths and pressure synchronization with synthetic definitions and
 the pinned Linux disassembly. Logging and archive tracking are omitted.

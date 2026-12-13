@@ -8,6 +8,7 @@
 #include <vector>
 
 namespace c6 { struct WorkerCityID; enum class ResourceOwnership : std::int32_t; }
+namespace c6::initialization { struct Initializer; }
 namespace c6::congress { struct Player; struct Minor; }
 namespace c6::deals { struct Context; }
 namespace c6::diplomacy { struct DiplomaticRelations; }
@@ -99,6 +100,8 @@ struct EnvoyOrders final : EnvoyEffects {
     std::function<void(Id from, Id to, std::uint32_t war, bool, bool, bool)> declare_war{};
     std::function<void(Id owner, Id target)> return_levied{};
 
+    initialization::Initializer* game = nullptr;
+    void BindGame(initialization::Initializer&);
     void Bind(player_operations::Manager&);
     void OnPlayersMet(Id owner, Id first, Id second);
     void OnTradeRouteStarted(Id owner, WorkerCityID from, WorkerCityID to);

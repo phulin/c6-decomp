@@ -13,6 +13,8 @@
 #include <vector>
 
 namespace c6 { struct CityYields; struct CityPurchase; struct AmenitySources; }
+namespace c6::secret_societies { struct Manager; }
+namespace c6::eras { struct GameEras; }
 namespace c6::influence { struct EnvoyOrders; }
 namespace c6::visibility { struct Instance; }
 
@@ -355,6 +357,8 @@ struct Governors {
     GovernorEffects* game_effects = nullptr;
     const visibility::Instance* visibility = nullptr;
     influence::EnvoyOrders* envoys = nullptr;
+    secret_societies::Manager* societies = nullptr;
+    const eras::GameEras* game_eras = nullptr;
     const Instance* GetGovernorByID(Hash id) const;
     Instance* EditGovernorByID(Hash id);
     const Site* GetAssignedCity(const Instance*) const;

@@ -7,6 +7,7 @@
 #include "c6/dismissal_commands.hpp"
 #include "c6/found_city.hpp"
 #include "c6/policies.hpp"
+#include "c6/player_events.hpp"
 #include "c6/plot_yield.hpp"
 #include "c6/power.hpp"
 #include "c6/relations.hpp"
@@ -613,7 +614,13 @@ Id EnvoyPlayer::GetSendInfluenceTokenFavorByBonusType(Id bonus) const {
     return favor_by_bonus.at(bonus);
 }
 
+void EnvoyOrders::BindGame(initialization::Initializer& world) {
+    game = &world;
+    game->GetSignals().envoys = this;
+}
+
 void EnvoyOrders::Dispatch(Id recipient, Id sender, Id delta, Id previous, bool levy) {
+    if (game) game->GetSignals().gave_influence_token.Emit(sender, recipient, delta, previous, levy);
     if (signals.game) signals.game(sender, recipient, delta, previous, levy);
     if (signals.sent) signals.sent(sender, recipient, delta);
     if (signals.received) signals.received(recipient, sender, delta);

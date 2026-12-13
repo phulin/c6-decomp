@@ -1,5 +1,6 @@
 #include "c6/heroes.hpp"
 #include "c6/discovery.hpp"
+#include "c6/player_events.hpp"
 #include "c6/contact.hpp"
 #include "c6/relics.hpp"
 
@@ -349,6 +350,7 @@ void Manager::ViewPlotContents(Id id, Id index, Id origin, bool first, State sta
             player.SetRevealedFeature(tile.feature, true);
             if (auto* heroes = rules.units.hero_manager; heroes && heroes->IsActive())
                 heroes->OnFindWonder(id, tile.feature);
+            game_.GetSignals().find_wonder.Emit(id, tile.feature, plot->location);
             if (rules.found_wonder) rules.found_wonder(id, tile.feature, plot->location);
             if (scout && rules.unit_wonder) rules.unit_wonder(*scout, tile.feature, plot->location);
             if (rules.notify) rules.notify(id, 0xb1c06f51, plot->location);

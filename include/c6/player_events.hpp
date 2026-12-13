@@ -8,6 +8,7 @@ namespace c6::found_city { struct Record; }
 namespace c6::builder { struct World; struct Parameters; }
 namespace c6::harvest { struct World; }
 namespace c6::unit_pillage { struct World; }
+namespace c6::governors { struct Instance; }
 namespace c6::influence { struct EnvoyOrders; }
 namespace c6::trade { struct Manager; struct CityTrade; }
 
@@ -52,6 +53,12 @@ struct GameSignals {
     Signal<Id, PlotCoord> park_constructed;
     Signal<StartingUnit*, Id, Id, Id> great_person_created;
     Signal<great_people::GreatPeoplePoints*, Id, Id, Id> great_person_points;
+    Signal<const governors::Instance*> governor_appointed;
+    Signal<Id, Id, PlotCoord> find_wonder;
+    Signal<Id, Id, Id, Id, bool> gave_influence_token;
+    Signal<const StartingUnit*, Id> unit_trigger_goody_hut;
+    Signal<const Player*, const Player*> diplomatic_visibility_changed;
+    Signal<Id, Id> society_discovered, society_joined, society_left;
     Signal<Id, Id> game_era_changed;
     Signal<Id, Id, Id> player_era_changed;
 

@@ -1,4 +1,5 @@
 #include "c6/village.hpp"
+#include "c6/player_events.hpp"
 #include "c6/unit_upgrade.hpp"
 
 #include "c6/congress_effects.hpp"
@@ -360,6 +361,7 @@ void GoodyHut::ApplyGoodyHut(Unit* unit, const Plot* plot, Int improvement) {
         OnUnitGoodyHutTriggered_AttachGameEffects(unit, row);
         if (auto* heroes = grants.hero_manager; heroes && heroes->IsActive())
             heroes->OnUnitTriggerGoodyHut(unit, row->index, required(plots));
+        grants.game.GetSignals().unit_trigger_goody_hut.Emit(unit, row->index);
         if (unit_triggered) unit_triggered(*unit, *row);
         if (grants.game.IsHuman(unit->owner)) {
             if (recon_types.contains(unit->type)) {

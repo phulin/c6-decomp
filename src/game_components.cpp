@@ -1,5 +1,6 @@
 #include "c6/game_components.hpp"
 #include "c6/monopolies.hpp"
+#include "c6/secret_societies.hpp"
 #include "c6/climate.hpp"
 #include "c6/relations.hpp"
 #include "c6/npc.hpp"
@@ -326,6 +327,8 @@ void XP2Game::RegisterComponents() {
             climate::Manager::RegisterComponent(*this, name, resolve(Group::game, name));
         else if (std::string_view{name} == "RandomEvents")
             random_events::Component::RegisterComponent(*this, name, resolve(Group::game, name));
+        else if (std::string_view{name} == "SecretSocietyManager")
+            secret_societies::Manager::RegisterComponent(*this, name, resolve(Group::game, name));
         else if (std::string_view{name} == "GameEconomic")
             monopolies::Manager::RegisterComponent(*this, name, resolve(Group::game, name));
         else RegisterComponent(name, resolve(Group::game, name));

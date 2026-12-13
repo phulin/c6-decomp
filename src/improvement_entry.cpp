@@ -1,4 +1,5 @@
 #include "c6/improvement_entry.hpp"
+#include "c6/player_events.hpp"
 
 #include "c6/npc.hpp"
 #include "c6/clan_entry.hpp"
@@ -233,6 +234,7 @@ bool Rules::UnitActivateImprovement(StartingUnit* unit, const Plot* plot) {
     build.SetImprovementType(plot, -1, -1, -1, false);
     if (!unit) return true;
     if (type == camp && stats.at(owner)) stats[owner]->ChangeBarbarianCampsCleared(1);
+    game.GetSignals().improvement_destroyed_by_unit.Emit(type, unit);
     if (cleared) cleared(type, *unit);
     const Hash replacement = definition.GetImprovementOnRemoveHash();
     if (replacement) {

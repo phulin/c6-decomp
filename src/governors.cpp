@@ -2,6 +2,8 @@
 
 #include "c6/city_yield.hpp"
 #include "c6/governor_effects.hpp"
+#include "c6/secret_societies.hpp"
+#include "c6/player_events.hpp"
 #include "c6/envoy_orders.hpp"
 #include "c6/relations.hpp"
 #include "c6/visibility.hpp"
@@ -118,10 +120,14 @@ Int Governors::GetTargetGovernor() const { return target; }
 Int Governors::GetDiplomaticFavor() const { return favor; }
 
 // Linux XP2 RVA 0x2b0a7c0
-bool Governors::IsAwareOfSecretSociety(Int type) const { return contains(aware, type); }
+bool Governors::IsAwareOfSecretSociety(Int type) const {
+    return societies ? societies->IsAware(player.id, type) : contains(aware, type);
+}
 
 // Linux XP2 RVA 0x2b0a800
-Int Governors::GetSecretSociety() const { return society; }
+Int Governors::GetSecretSociety() const {
+    return societies ? societies->GetSocietyMembership(player.id) : society;
+}
 
 // Linux XP2 RVA 0x2b099f0
 void Governors::Reset() {
@@ -499,6 +505,8 @@ bool Governors::AppointGovernor(Int type) {
         if (rules.promotions.at(promotion).base) PromoteGovernor(type, promotion);
     grant_favor(*this, *g);
     report(*this, 0x69356374, type);
+    if (societies && societies->EditParent())
+        societies->EditParent()->GetSignals().governor_appointed.Emit(g);
     if (events.signal) events.signal(Signal::appointed, *g, nullptr, -1);
     notify(*this, 0x22508f03);
     SetTitleConsidered(false);
@@ -528,8 +536,9 @@ bool Governors::CanEarnPromotion(const Instance* g, Int promotion) const {
     // The accumulator starts false, including for an empty prerequisite list.
     bool allowed = std::ranges::any_of(def.prerequisites, [&](Int p) { return g->HasPromotion(p); });
     for (Int earliest : def.earliest_eras) {
-        if (earliest == era) continue;
-        const Int later = max_era ? max_era(earliest, era) : std::max(earliest, era);
+        const Int current = game_eras ? game_eras->GetCurrentEra() : era;
+        if (earliest == current) continue;
+        const Int later = max_era ? max_era(earliest, current) : std::max(earliest, current);
         if (later == earliest) allowed = false;
     }
     return allowed;

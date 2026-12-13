@@ -112,8 +112,8 @@ rva	implementation	test	status	limits
 0x2b0a300	c6::governors::Governors::CanPromote	tests/governors.cpp TestTitles	implemented	-
 0x2b0a430	c6::governors::Governors::CanAppointGovernor	tests/governors.cpp TestCapture	implemented	-
 0x2b0a470	c6::governors::Governors::CanEverAppointGovernor	tests/governors.cpp TestTitles	implemented	Combined civilization and leader traits. Society knowledge and replacement rows supplied
-0x2b0a7c0	c6::governors::Governors::IsAwareOfSecretSociety	tests/governors.cpp TestManager	implemented	Supplied owner-specific society awareness
-0x2b0a800	c6::governors::Governors::GetSecretSociety	tests/governors.cpp TestManager	implemented	Supplied owner-specific society membership
+0x2b0a7c0	c6::governors::Governors::IsAwareOfSecretSociety	tests/governors.cpp TestManager	implemented	Live society awareness or supplied owner state
+0x2b0a800	c6::governors::Governors::GetSecretSociety	tests/governors.cpp TestManager	implemented	Live society membership or supplied owner state
 0x2b0a840	c6::governors::Governors::AppointGovernor	tests/governors.cpp TestCapture	implemented	Resolved definition ordinals. Congress and other subscribers supplied
 0x2b0ac10	c6::governors::Governors::PromoteGovernor	tests/governors.cpp TestTitles	implemented	Raw grant, including base titles. Caller checks elective eligibility
 0x2b0af40	c6::governors::Governors::SetTitleConsidered	tests/governors.cpp TestTitles	implemented	Blocking subscriber supplied

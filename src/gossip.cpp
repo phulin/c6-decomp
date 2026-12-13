@@ -1,4 +1,5 @@
 #include "c6/gossip.hpp"
+#include "c6/player_events.hpp"
 
 #include "c6/spy_operations.hpp"
 #include "c6/starting_grants.hpp"
@@ -98,11 +99,12 @@ void Manager::AddTurnVisibility(TurnVisibility row) {
     }
     if (row.GetVisibility() > 0) row.SetSourceNameIndex(name);
     history.push_back(row);
-    if (changed) {
+    if (changed || !contacts.game.GetSignals().diplomatic_visibility_changed.Empty()) {
         auto& game = contacts.game;
         const auto* first = game.GetPlayer(viewer);
         const auto* second = game.GetPlayer(target);
-        changed(first, second);
+        game.GetSignals().diplomatic_visibility_changed.Emit(first, second);
+        if (changed) changed(first, second);
     }
 }
 

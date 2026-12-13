@@ -119,6 +119,7 @@ cpp_checks!(archaeology);
 cpp_checks!(identity);
 cpp_checks!(identity_effects);
 cpp_checks!(governors);
+cpp_checks!(secret_societies);
 cpp_checks!(governor_effects);
 cpp_checks!(governor_requirements);
 cpp_checks!(city_requirements);
