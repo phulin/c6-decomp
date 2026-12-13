@@ -1,0 +1,12 @@
+rva	implementation	test	status	limits
+0x20e9850	c6::governors::Rules::At	tests/governors.cpp TestGovernorDefinitions	implemented	Dense value storage assumes populated slots
+0x20e9870	c6::governors::Definition::GetTypeHash	tests/governors.cpp TestGovernorDefinitions	implemented	-
+0x20e9f30	c6::governors::Definition::GetCollectionIndex	tests/governors.cpp TestGovernorDefinitions	implemented	Supplied collection ordinal
+0x2118f20	c6::governors::Definition::IsAssignCityState	tests/governors.cpp TestGovernorDefinitions	implemented	-
+0x21192f0	c6::governors::Definition::GetPromotionCollection	tests/governors.cpp TestGovernorDefinitions	implemented	References use promotion ordinals in definition order
+0x21d5ca0	c6::governors::Definition::GetIdentityPressure	tests/governors.cpp TestGovernorDefinitions	implemented	-
+0x27d8130	c6::governors::Definition::GetTransitionStrength	tests/governors.cpp TestGovernorDefinitions	implemented	-
+0x29e1300	c6::governors::Definition::GetShortTitle	tests/governors.cpp TestGovernorDefinitions	implemented	Supplied text key
+0x2b0d540	c6::governors::Definition::GetTitle	tests/governors.cpp TestGovernorDefinitions	implemented	Supplied text key
+0x2b0d5d0	c6::governors::Definition::GetTraitType	tests/governors.cpp TestGovernorDefinitions	implemented	Optional type string supplied separately from its hash
+0x2b0d600	c6::governors::Definition::GetTraitTypeHash	tests/governors.cpp TestGovernorDefinitions	implemented	Unset hash uses the cleared SetTraitType value

@@ -457,6 +457,20 @@ struct Definition {
     bool city_state = false, foreign_major = false, cannot_assign = false;
     std::vector<Int> promotions{}, societies{};
     std::optional<Hash> trait{};
+    std::uint32_t collection_index = 0;
+    std::string short_title{}, title{};
+    std::optional<std::string> trait_type{};
+
+    std::uint32_t GetCollectionIndex() const;
+    Hash GetTypeHash() const;
+    bool IsAssignCityState() const;
+    Int GetIdentityPressure() const;
+    const char* GetShortTitle() const;
+    const char* GetTitle() const;
+    const char* GetTraitType() const;
+    Hash GetTraitTypeHash() const;
+    Int GetTransitionStrength() const;
+    const std::vector<Int>& GetPromotionCollection() const;
     Hash GetGovernorTypeHash() const;
 
 #if 0 // XP2 scaffold
@@ -479,16 +493,10 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x2236960
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x20e9f30  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22d4070
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x20e9870  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231c4d0
     const char * GetTypeName() const;
-    // XP2 declaration 0x2118f20  stock definition
-    bool IsAssignCityState() const;
     // XP2 declaration 0x2236970
     void SetIsAssignCityState(bool assignCityState);
     // No separate body
@@ -499,8 +507,6 @@ public:
     const char * GetGovernorType() const;
     // XP2 declaration 0x21fb400
     void SetGovernorType(const char * governorType);
-    // XP2 declaration 0x21d5ca0  stock definition
-    int32 GetIdentityPressure() const;
     // XP2 declaration 0x2236980
     void SetIdentityPressure(int32 identityPressure);
     // No separate body
@@ -511,26 +517,14 @@ public:
     const char * GetName() const;
     // XP2 declaration 0x21fb460
     void SetName(const char * name);
-    // XP2 declaration 0x29e1300  stock definition
-    const char * GetShortTitle() const;
     // XP2 declaration 0x21fb480
     void SetShortTitle(const char * shortTitle);
-    // XP2 declaration 0x2b0d540  stock definition
-    const char * GetTitle() const;
     // XP2 declaration 0x21fb4a0
     void SetTitle(const char * title);
-    // XP2 declaration 0x2b0d5d0  stock definition
-    const char * GetTraitType() const;
-    // XP2 declaration 0x2b0d600  stock definition
-    uint32 GetTraitTypeHash() const;
     // XP2 declaration 0x21fb4c0
     void SetTraitType(const char * traitType);
-    // XP2 declaration 0x27d8130  stock definition
-    int32 GetTransitionStrength() const;
     // XP2 declaration 0x2236990
     void SetTransitionStrength(int32 transitionStrength);
-    // XP2 declaration 0x21192f0  stock definition
-    const GameCore::Definition::GovernorPromotionReferenceCollection & GetPromotionCollection() const;
     // XP2 declaration 0x2295210
     void SetPromotionCollection(GameCore::Definition::GovernorPromotionReferenceCollection && promotionCollection);
     // XP2 declaration 0x2118eb0
@@ -595,6 +589,7 @@ struct Rules {
     std::vector<std::pair<Int, Int>> replacements{}; // Base and replacement row index.
     Int base_turns = 5, max_appointments = 8;
     std::vector<std::optional<GovernorCannotAssign>> assignment_rules{};
+    const Definition* At(std::uint32_t index) const;
     const Definition* FindGovernor(Hash index_or_hash) const;
 
 #if 0 // XP2 scaffold
@@ -630,8 +625,6 @@ public:
     c6::governors::Rules::const_iterator end() const;
     // No separate body
     c6::governors::Rules::const_iterator cend() const;
-    // XP2 declaration 0x20e9850  stock catalog-lookup
-    const GameCore::Definition::Governor * At(uint32_t index) const;
     // XP2 declaration 0x2295660
     const GameCore::Definition::Governor * AtRow(int32_t rowid) const;
     // No separate body

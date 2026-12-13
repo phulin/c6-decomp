@@ -256,10 +256,47 @@ Instance* Governors::EditAssignedGovernor(const Site& site) {
     return nullptr;
 }
 
+// Linux XP2 RVA 0x20e9f30
+std::uint32_t Definition::GetCollectionIndex() const { return collection_index; }
+
+// Linux XP2 RVA 0x20e9870
+Hash Definition::GetTypeHash() const { return hash; }
+
+// Linux XP2 RVA 0x2118f20
+bool Definition::IsAssignCityState() const { return city_state; }
+
+// Linux XP2 RVA 0x21d5ca0
+Int Definition::GetIdentityPressure() const { return pressure; }
+
+// Linux XP2 RVA 0x29e1300
+const char* Definition::GetShortTitle() const { return short_title.c_str(); }
+
+// Linux XP2 RVA 0x2b0d540
+const char* Definition::GetTitle() const { return title.c_str(); }
+
+// Linux XP2 RVA 0x2b0d5d0
+const char* Definition::GetTraitType() const {
+    return trait_type ? trait_type->c_str() : nullptr;
+}
+
+// Linux XP2 RVA 0x2b0d600
+Hash Definition::GetTraitTypeHash() const { return trait.value_or(0); }
+
+// Linux XP2 RVA 0x27d8130
+Int Definition::GetTransitionStrength() const { return transition_strength; }
+
+// Linux XP2 RVA 0x21192f0
+const std::vector<Int>& Definition::GetPromotionCollection() const { return promotions; }
+
+// Linux XP2 RVA 0x20e9850
+const Definition* Rules::At(std::uint32_t index) const {
+    return index < governors.size() ? &governors[index] : nullptr;
+}
+
 // Linux XP2 RVA 0x20e9880
 const Definition* Rules::FindGovernor(Hash type) const {
     if (type < governors.size()) return &governors[type];
-    const auto it = std::ranges::find(governors, type, &Definition::hash);
+    const auto it = std::ranges::find(governors, type, &Definition::GetTypeHash);
     return it == governors.end() ? nullptr : &*it;
 }
 
@@ -298,8 +335,7 @@ Int Instance::GetOwner() const { return owner; }
 
 // Linux XP2 RVA 0x2a37320
 const Definition* Instance::GetDefinition(const Rules& rules) const {
-    const auto index = static_cast<Hash>(GetType());
-    return index < rules.governors.size() ? &rules.governors[index] : nullptr;
+    return rules.At(static_cast<std::uint32_t>(GetType()));
 }
 
 // Linux XP2 RVA 0x276d080
@@ -497,7 +533,7 @@ bool Governors::CanAppoint() const {
 bool Governors::CanPromote() const {
     if (GetGovernorPointsSpent() >= GetGovernorPoints() || GetGovernorPointsSpent() >= maximum) return false;
     for (const auto& [slot, g] : instances)
-        for (Int promotion : rules.governors.at(g.type).promotions)
+        for (Int promotion : rules.governors.at(g.type).GetPromotionCollection())
             if (!g.HasPromotion(promotion)) return true;
     return false;
 }
@@ -533,10 +569,10 @@ bool Governors::AppointGovernor(Int type) {
     g->SetOwner(player.id);
     g->SetType(type);
     g->SetName(def.name);
-    g->EditIdentityPressure(*this, def.pressure);
-    g->SetGovernCityState(def.city_state);
+    g->EditIdentityPressure(*this, def.GetIdentityPressure());
+    g->SetGovernCityState(def.IsAssignCityState());
     g->SetAssignToMajorCiv(def.foreign_major);
-    for (Int promotion : def.promotions)
+    for (Int promotion : def.GetPromotionCollection())
         if (rules.promotions.at(promotion).base) PromoteGovernor(type, promotion);
     grant_favor(*this, *g);
     report(*this, 0x69356374, type);
@@ -550,7 +586,7 @@ bool Governors::AppointGovernor(Int type) {
 // Linux XP2 RVA 0x2b0af80
 bool Governors::CanPromoteGovernor(Int type) const {
     if (!CanPromote() || static_cast<Hash>(type) >= rules.governors.size()) return false;
-    for (Int p : rules.governors[type].promotions)
+    for (Int p : rules.governors[type].GetPromotionCollection())
         if (CanEarnPromotion(type, p)) return true;
     return false;
 }
@@ -565,7 +601,7 @@ bool Governors::CanEarnPromotion(const Instance* g, Int promotion) const {
     if (!g || promotion == -1 || GetGovernorPointsSpent() >= GetGovernorPoints() ||
         static_cast<Hash>(promotion) >= rules.promotions.size() || g->HasPromotion(promotion))
         return false;
-    if (!contains(rules.governors.at(g->type).promotions, promotion)) return false;
+    if (!contains(rules.governors.at(g->type).GetPromotionCollection(), promotion)) return false;
     const auto& def = rules.promotions[promotion];
     // The accumulator starts false, including for an empty prerequisite list.
     bool allowed = std::ranges::any_of(def.prerequisites, [&](Int p) { return g->HasPromotion(p); });
@@ -744,7 +780,7 @@ Int Governors::GetTurnsToEstablish(Hash type) const {
     const auto* def = rules.FindGovernor(type);
     if (!def) return -1;
     const Int numerator = static_cast<Int>(100u * GetBaseTurnsUntilEstablished());
-    const Int strength = def->transition_strength;
+    const Int strength = def->GetTransitionStrength();
     if (!strength || (numerator == std::numeric_limits<Int>::min() && strength == -1))
         throw std::domain_error("invalid governor transition division");
     return numerator / strength;
@@ -771,7 +807,7 @@ void Instance::EditTurnsOnSite(Governors& m, CityID city, Int delta) {
             matched = true;
             if (!established) {
                 count = add(count, delta);
-                if (count >= m.GetTurnsToEstablish(m.rules.governors.at(type).hash))
+                if (count >= m.GetTurnsToEstablish(m.rules.governors.at(type).GetTypeHash()))
                     SetEstablished(m, true);
             }
         } else if (count > 0) {
@@ -1273,10 +1309,6 @@ c6::governors::Rules::iterator c6::governors::Rules::end() {
 c6::governors::Rules::const_iterator c6::governors::Rules::end() const {
     throw "TODO: reconstruct 0x2104330";
 }
-// XP2 pending 0x20e9850
-const GameCore::Definition::Governor * c6::governors::Rules::At(uint32_t index) const {
-    throw "TODO: reconstruct 0x20e9850";
-}
 // XP2 pending 0x2295660
 const GameCore::Definition::Governor * c6::governors::Rules::AtRow(int32_t rowid) const {
     throw "TODO: reconstruct 0x2295660";
@@ -1313,25 +1345,13 @@ int32 c6::governors::Definition::GetDatabaseRowId() const {
 void c6::governors::Definition::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x2236960";
 }
-// XP2 pending 0x20e9f30
-uint32 c6::governors::Definition::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x20e9f30";
-}
 // XP2 pending 0x22d4070
 void c6::governors::Definition::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22d4070";
 }
-// XP2 pending 0x20e9870
-uint32 c6::governors::Definition::GetTypeHash() const {
-    throw "TODO: reconstruct 0x20e9870";
-}
 // XP2 pending 0x231c4d0
 const char * c6::governors::Definition::GetTypeName() const {
     throw "TODO: reconstruct 0x231c4d0";
-}
-// XP2 pending 0x2118f20
-bool c6::governors::Definition::IsAssignCityState() const {
-    throw "TODO: reconstruct 0x2118f20";
 }
 // XP2 pending 0x2236970
 void c6::governors::Definition::SetIsAssignCityState(bool assignCityState) {
@@ -1349,10 +1369,6 @@ const char * c6::governors::Definition::GetGovernorType() const {
 void c6::governors::Definition::SetGovernorType(const char * governorType) {
     throw "TODO: reconstruct 0x21fb400";
 }
-// XP2 pending 0x21d5ca0
-int32 c6::governors::Definition::GetIdentityPressure() const {
-    throw "TODO: reconstruct 0x21d5ca0";
-}
 // XP2 pending 0x2236980
 void c6::governors::Definition::SetIdentityPressure(int32 identityPressure) {
     throw "TODO: reconstruct 0x2236980";
@@ -1369,45 +1385,21 @@ const char * c6::governors::Definition::GetName() const {
 void c6::governors::Definition::SetName(const char * name) {
     throw "TODO: reconstruct 0x21fb460";
 }
-// XP2 pending 0x29e1300
-const char * c6::governors::Definition::GetShortTitle() const {
-    throw "TODO: reconstruct 0x29e1300";
-}
 // XP2 pending 0x21fb480
 void c6::governors::Definition::SetShortTitle(const char * shortTitle) {
     throw "TODO: reconstruct 0x21fb480";
-}
-// XP2 pending 0x2b0d540
-const char * c6::governors::Definition::GetTitle() const {
-    throw "TODO: reconstruct 0x2b0d540";
 }
 // XP2 pending 0x21fb4a0
 void c6::governors::Definition::SetTitle(const char * title) {
     throw "TODO: reconstruct 0x21fb4a0";
 }
-// XP2 pending 0x2b0d5d0
-const char * c6::governors::Definition::GetTraitType() const {
-    throw "TODO: reconstruct 0x2b0d5d0";
-}
-// XP2 pending 0x2b0d600
-uint32 c6::governors::Definition::GetTraitTypeHash() const {
-    throw "TODO: reconstruct 0x2b0d600";
-}
 // XP2 pending 0x21fb4c0
 void c6::governors::Definition::SetTraitType(const char * traitType) {
     throw "TODO: reconstruct 0x21fb4c0";
 }
-// XP2 pending 0x27d8130
-int32 c6::governors::Definition::GetTransitionStrength() const {
-    throw "TODO: reconstruct 0x27d8130";
-}
 // XP2 pending 0x2236990
 void c6::governors::Definition::SetTransitionStrength(int32 transitionStrength) {
     throw "TODO: reconstruct 0x2236990";
-}
-// XP2 pending 0x21192f0
-const GameCore::Definition::GovernorPromotionReferenceCollection & c6::governors::Definition::GetPromotionCollection() const {
-    throw "TODO: reconstruct 0x21192f0";
 }
 // XP2 pending 0x2295210
 void c6::governors::Definition::SetPromotionCollection(GameCore::Definition::GovernorPromotionReferenceCollection && promotionCollection) {

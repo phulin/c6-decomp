@@ -32,6 +32,7 @@ Rules definitions() {
     r.promotions.resize(48);
     for (Int i = 0; i < 8; ++i) {
         auto& d = r.governors[i];
+        d.collection_index = i;
         d.hash = 1000 + i;
         d.promotions = {6*i, 6*i + 1, 6*i + 2};
         r.promotions[6*i].base = true;
@@ -45,6 +46,37 @@ Rules definitions() {
     r.modifiers = {{librarian, AdjustCityYieldModifier{{science}, {15}}},
                    {librarian, AdjustCityYieldModifier{{culture}, {15}}}};
     return r;
+}
+
+void TestGovernorDefinitions() {
+    Rules r;
+    check(!r.At(0), "empty governor collection");
+    r = definitions();
+    check(r.At(0) == &r.governors.front() && r.At(7) == &r.governors.back() &&
+          !r.At(8) && !r.At(0xffffffffu) && !r.At(3212767829u), "ordinal lookup excludes hashes");
+    auto& d = r.governors[educator];
+    check(d.GetCollectionIndex() == educator && d.GetTypeHash() == 3212767829u &&
+          d.GetTypeHash() == d.GetGovernorTypeHash(), "governor ordinal and shared type hash");
+    check(!d.IsAssignCityState() && r.At(1)->IsAssignCityState(), "city-state assignment flag");
+    d.pressure = -17;
+    d.transition_strength = std::numeric_limits<Int>::min();
+    check(d.GetIdentityPressure() == -17 && d.GetTransitionStrength() == std::numeric_limits<Int>::min(),
+          "signed governor pressure and strength");
+    d.short_title = "LOC_SHORT";
+    d.title = "LOC_TITLE";
+    check(d.GetShortTitle() == d.short_title.c_str() && d.GetTitle() == d.title.c_str(),
+          "title keys borrow distinct definition strings");
+    check(!d.GetTraitType() && d.GetTraitTypeHash() == 0, "absent governor trait");
+    d.trait_type = "";
+    check(d.GetTraitType() && !*d.GetTraitType(), "present empty governor trait");
+    d.trait_type = "TRAIT_TEST";
+    d.trait = 0xf1234567u;
+    check(d.GetTraitType() == d.trait_type->c_str() && d.GetTraitTypeHash() == 0xf1234567u,
+          "governor trait string and stored hash");
+    const auto& promotions = d.GetPromotionCollection();
+    d.promotions = {7, 2, 7};
+    check(&promotions == &d.promotions && promotions == std::vector<Int>{7, 2, 7},
+          "promotion reference retains order and duplicates");
 }
 
 struct Fixture {
@@ -829,6 +861,7 @@ void TestModifiers() {
 int main() {
     try {
         TestCapture();
+        TestGovernorDefinitions();
         TestManager();
         TestTitles();
         TestInstance();
@@ -896,11 +929,6 @@ void test_0x2104330() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2104330";
 }
-// XP2 test 0x20e9850
-void test_0x20e9850() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x20e9850";
-}
 // XP2 test 0x2295660
 void test_0x2295660() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -945,30 +973,15 @@ void test_0x2236960() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2236960";
 }
-// XP2 test 0x20e9f30
-void test_0x20e9f30() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x20e9f30";
-}
 // XP2 test 0x22d4070
 void test_0x22d4070() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x22d4070";
 }
-// XP2 test 0x20e9870
-void test_0x20e9870() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x20e9870";
-}
 // XP2 test 0x231c4d0
 void test_0x231c4d0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x231c4d0";
-}
-// XP2 test 0x2118f20
-void test_0x2118f20() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2118f20";
 }
 // XP2 test 0x2236970
 void test_0x2236970() {
@@ -990,11 +1003,6 @@ void test_0x21fb400() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x21fb400";
 }
-// XP2 test 0x21d5ca0
-void test_0x21d5ca0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x21d5ca0";
-}
 // XP2 test 0x2236980
 void test_0x2236980() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -1015,55 +1023,25 @@ void test_0x21fb460() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x21fb460";
 }
-// XP2 test 0x29e1300
-void test_0x29e1300() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x29e1300";
-}
 // XP2 test 0x21fb480
 void test_0x21fb480() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x21fb480";
-}
-// XP2 test 0x2b0d540
-void test_0x2b0d540() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2b0d540";
 }
 // XP2 test 0x21fb4a0
 void test_0x21fb4a0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x21fb4a0";
 }
-// XP2 test 0x2b0d5d0
-void test_0x2b0d5d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2b0d5d0";
-}
-// XP2 test 0x2b0d600
-void test_0x2b0d600() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2b0d600";
-}
 // XP2 test 0x21fb4c0
 void test_0x21fb4c0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x21fb4c0";
 }
-// XP2 test 0x27d8130
-void test_0x27d8130() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x27d8130";
-}
 // XP2 test 0x2236990
 void test_0x2236990() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2236990";
-}
-// XP2 test 0x21192f0
-void test_0x21192f0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x21192f0";
 }
 // XP2 test 0x2295210
 void test_0x2295210() {
