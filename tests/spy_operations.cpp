@@ -1,6 +1,7 @@
 #include "c6/spy_operations.hpp"
 
 #include "c6/contact.hpp"
+#include "c6/diplomatic_collections.hpp"
 #include "c6/gossip.hpp"
 #include "c6/disaster_damage.hpp"
 #include "c6/dismissal_commands.hpp"
@@ -1191,6 +1192,443 @@ void district_handler(Hash operation, Id index) {
           !f.gameplay.GetCallCount(), "no city resolution");
 }
 
+void unit_modifiers() {
+    Fixture f;
+    auto& spy = f.state;
+    spy.AddEspionageBonus(siphon, true, INT32_MAX);
+    spy.AddEspionageBonus(4, true, 1);
+    spy.AddEspionageBonus(siphon, false, 8);
+    spy.AddEspionageBonus(steal, true, 2);
+    check(spy.bonuses.size() == 3 && spy.GetEspionageBonus(siphon, true) == INT32_MIN,
+          "operation index and hash share side-specific wrapped bonuses");
+    spy.bonuses.push_back({4, true, 3});
+    spy.AddEspionageBonus(4, true, INT32_MIN);
+    check(!spy.bonuses.front().amount && spy.bonuses.back().amount == 3, "add keeps zero and stops at first");
+    spy.RemoveEspionageBonus(siphon, true, 3);
+    check(spy.bonuses.size() == 3 && spy.bonuses.front().amount == -3 &&
+          spy.GetEspionageBonus(4, false) == 8 && spy.bonuses.back().operation == 5,
+          "remove subtracts from all matching rows, discards zeros and preserves order");
+    AdjustSpyOperationChance chance;
+    check(chance.Initialize() && chance.operation == UINT32_MAX && chance.offensive &&
+          chance.Apply(spy) && spy.bonuses.back().operation == -1 && chance.Remove(spy) &&
+          spy.bonuses.size() == 3, "missing operation and zero amount");
+    check(chance.Initialize(siphon, -257, false) && chance.Apply(spy) && spy.GetEspionageBonus(4, false) == 6 &&
+          chance.Remove(spy) && spy.GetEspionageBonus(4, false) == 8, "defensive chance");
+    AdjustSpyOperationTime time;
+    check(time.Initialize(gain, 50 * 256 + 1) && time.Apply(spy) &&
+          f.missions.GetTimeToComplete(listen, f.actor) == 1 &&
+          f.missions.GetTimeToComplete(gain, f.actor) == 9 && time.Remove(spy) && spy.reductions.empty(),
+          "reduction on the first different operation affects live duration");
+    unit_operations::Definitions defs{{{siphon, false, 0, true}, {listen}, {steal, false, 0, true}}};
+    Types rows{defs, {4, 5, 6}};
+    UnitEspionage other{f.spy, rows};
+    other.AddEspionageTimeReduction(steal, 2);
+    AdjustSpyOffensiveOperationTime all;
+    check(defs.At(0)->IsOffensive() && !defs.At(1)->IsOffensive() &&
+          all.Initialize(5 * 256 + 127) && all.Apply(other) &&
+          other.reductions == std::vector<Reduction>{{2,7},{0,5}} &&
+          all.Remove(other) && other.reductions == std::vector<Reduction>{{2,2}},
+          "iterate definition order, merge and undo offensive rows only");
+    spy.ChangeBoostAllSpies(INT32_MAX);
+    spy.ChangeNerfAllEnemySpies(-4);
+    spy.ChangeEscapeBoost(2);
+    check(spy.GetBoostAllSpies() == INT32_MAX && spy.GetNerfAllEnemySpies() == -4 &&
+          spy.GetEscapeBoost() == 2, "separate counters");
+    AdjustBoostAllSpies global;
+    check(global.Initialize(256) && global.Apply(spy) && spy.GetBoostAllSpies() == INT32_MIN &&
+          global.Remove(spy) && spy.GetBoostAllSpies() == INT32_MAX && global.Initialize(-1, true) &&
+          global.Apply(spy) && spy.GetNerfAllEnemySpies() == -5 && global.Remove(spy) &&
+          spy.GetNerfAllEnemySpies() == -4, "promotion side, signed Q8, wrapped inverse");
+    spy.SetOperation(listen);
+    spy.SetOperationEndTurn(9);
+    spy.SetOperationEndDestination(here);
+    spy.SetStolenBoost(3);
+    spy.SetStolenGreatWork(5);
+    spy.ChangeSiphonedGold(50);
+    spy.SetEscapeRoute(3);
+    spy.SetIsEscaping(true);
+    spy.SetCounterSpyEntireCity(true);
+    spy.ChangeCounterSpyAdjacentLevelBoost(2);
+    spy.ChangeEstablishInCityTimeReduction(11);
+    spy.AddEspionageTimeReduction(listen, 15);
+    f.operations.queue.push_back({f.order(listen)});
+    spy.Reset();
+    check(spy.bonuses.empty() && spy.reductions.empty() && f.operations.espionage_operation == -1 &&
+          spy.destination == invalid && !spy.end_turn && !spy.gold && !spy.escaping &&
+          spy.escape_route == -1 && spy.stolen_boost == -1 && spy.great_work == -1 &&
+          !spy.counterspy_entire_city && !spy.adjacent_level_boost && !spy.establish_reduction &&
+          !spy.GetBoostAllSpies() && !spy.GetNerfAllEnemySpies() && !spy.GetEscapeBoost() &&
+          f.operations.queue.size() == 1 && f.operations.location == here, "full reset preserves unit queue");
+    spy.SetOperation(gain);
+    spy.ChangeEscapeBoost(-3);
+    spy.Initialize();
+    check(&spy.spy == &f.spy && !spy.GetEscapeBoost() && f.operations.espionage_operation == -1 &&
+          !f.gameplay.GetCallCount(), "initialize resets bound unit");
+}
+
+void escape_rolls() {
+    Fixture f, guard;
+    auto& w = f.missions;
+    auto& rules = w.escape_rules;
+    rules = {14, 2, -1, -3};
+    guard.xp.level = 3;
+    check(rules.BaseChance() == 14 && rules.LevelBoost() == 2 && rules.CounterspyLevelModifier() == -1 &&
+          rules.PoliceCorrectModifier() == -3, "escape parameters");
+    check(w.ComputeEscapeNeededDieRoll(f.state, nullptr, false) == 12 &&
+          w.ComputeEscapeNeededDieRoll(f.state, &guard.state, false) == 14 &&
+          w.ComputeEscapeNeededDieRoll(f.state, nullptr, true) == 15 &&
+          w.ComputeEscapeNeededDieRoll(f.state, &guard.state, true) == 17, "signed counter and police effects");
+    AdjustEscapeBoost escape;
+    check(escape.Initialize(5 * 256 + 255) && escape.Apply(f.state) && f.state.GetEscapeBoost() == 5 &&
+          w.ComputeEscapeNeededDieRoll(f.state, &guard.state, true) == 12 &&
+          w.GetEscapeResultsArray(f.state, &guard.state, true) == std::array<Id,6>{81,54,81,0,0,0} &&
+          !f.gameplay.GetCallCount(), "escape preview does not draw");
+    const Hash seeds[] = {0, 2, 3}, next[] = {12345, 2207042835, 3310558080};
+    for (Id i = 0; i < 3; ++i) {
+        f.gameplay.Initialize(seeds[i]);
+        check(w.GetEscapeResult(f.state, &guard.state, true) == i && f.gameplay.GetCallCount() == 1 &&
+              f.gameplay.GetSeed() == next[i], "escape consumes exactly one gameplay draw");
+    }
+    check(escape.Remove(f.state) && !f.state.GetEscapeBoost() &&
+          w.GetEscapeResultsArray(f.state, &guard.state, true) == std::array<Id,6>{196,16,4,0,0,0},
+          "remove boost and count all three dice outcomes");
+    rules.base_chance = 5;
+    check(w.GetEscapeResultsArray(f.state, nullptr, false) == std::array<Id,6>{0,0,216,0,0,0} &&
+          w.GetEscapeResult(f.state, nullptr, false) == 2 && f.gameplay.GetCallCount() == 2,
+          "automatic success still consumes a draw");
+}
+
+void player_modifiers() {
+    DistrictFixture f;
+    auto& player = f.spies;
+    auto& w = f.missions;
+    player.ChangeSpyCapacity(-2);
+    GrantSpy grant;
+    check(grant.Initialize(3 * 256 + 123) && grant.Apply(player) && player.capacity == 1 &&
+          grant.Remove(player) && player.capacity == -2, "no clamping on major spy capacity");
+    player.major = false;
+    check(grant.Apply(player) && player.capacity == -2 && grant.Remove(player) && !player.capacity,
+          "minor skips grant but remove resets capacity");
+    player.ChangeSpyCapacity(10);
+    check(!player.capacity, "minor capacity is always reset by direct changes");
+    player.major = true;
+    player.ChangeGlobalOffenseBonus(INT32_MAX);
+    player.ChangeGlobalOffenseBonus(1);
+    player.ChangeGlobalDefenseBonus(-1);
+    player.ChangeExtraStealTechBoosts(1);
+    check(player.GetGlobalOffenseBonus() == INT32_MIN && player.GetGlobalDefenseBonus() == -1 &&
+          player.GetExtraStealTechBoosts() == 1, "independent player bonus counters");
+    player.ChangeGlobalOffenseBonus(INT32_MIN);
+    AdjustPlayerStealTechBoosts extra;
+    check(extra.Initialize(511) && extra.Apply(player) && player.GetExtraStealTechBoosts() == 2 &&
+          extra.Remove(player) && player.GetExtraStealTechBoosts() == 1, "bonus technology count");
+    AdjustPlayerSpyBonus offense, defense;
+    AdjustCitySpyBonus city;
+    AdjustDistrictWithinOneHexEspionageDefenseBonus district;
+    w.districts[0] = {&f.work};
+    auto roll = [&] { return w.ComputeNeededDieRoll(steal, f.actor, nullptr, away); };
+    check(roll() == 12 && offense.Initialize(3 * 256 + 1) && offense.Apply(player) && roll() == 9 &&
+          defense.Initialize(-1, false) && defense.Apply(f.defender) && roll() == 8 &&
+          city.Initialize(512) && city.Apply(f.city) && roll() == 10 &&
+          district.Initialize(1024) && district.Apply(f.work) && roll() == 14,
+          "live global, city and district modifiers feed the die roll");
+    check(offense.Remove(player) && defense.Remove(f.defender) && city.Remove(f.city) &&
+          district.Remove(f.work) && roll() == 12, "remove all defenses");
+    player.AddCounterSpyYieldAwardPerLevel(0, 9, 11);
+    player.AddCounterSpyYieldAwardPerLevel(1, 7, 5);
+    player.AddCounterSpyYieldAwardPerLevel(2, 8, 4);
+    player.AddCounterSpyYieldAwardPerLevel(2, 8, 4);
+    player.RemoveCounterSpyYieldAwardPerLevel(2, 7, 4);
+    check(player.counter_yields.size() == 3 && !player.GetCounterSpyYieldAwardPerLevel(1) &&
+          player.GetCounterSpyYieldAwardPerLevel(2) == 1024, "amount match precedes exact match");
+    player.RemoveCounterSpyYieldAwardPerLevel(8, 9, 4);
+    player.RemoveCounterSpyYieldAwardPerLevel(7, 9, 4);
+    player.RemoveCounterSpyYieldAwardPerLevel(3, 9, 5);
+    check(player.counter_yields.size() == 1, "divisor matches, single removal and miss");
+    player.RemoveCounterSpyYieldAwardPerLevel(2, -1, -1);
+    check(player.counter_yields.empty(), "yield alone matches");
+    AdjustPlayerCounterSpyYieldAwardPerLevel award;
+    check(award.Initialize(2, 4 * 256 + 77, 3 * 256) && award.Apply(player) && award.Apply(player) &&
+          player.GetCounterSpyYieldAwardPerLevel(2) == 682 && award.Remove(player) &&
+          player.GetCounterSpyYieldAwardPerLevel(2) == 341, "duplicate awards truncate before summation");
+    player.ChangeTargetCitySpyYieldPercent(-1, 10);
+    check(!player.GetTargetCitySpyYieldPercent(-1) && !player.GetTargetCitySpyYieldPercent(3) &&
+          player.target_yields.empty(), "invalid and absent target yields");
+    player.ChangeTargetCitySpyYieldPercent(2, 10);
+    player.ChangeTargetCitySpyYieldPercent(2, -10);
+    AdjustPlayerTargetCitySpyYieldPercent yield;
+    check(player.target_yields.size() == 1 && yield.Initialize(2, -257) && yield.Apply(player) &&
+          player.GetTargetCitySpyYieldPercent(2) == -2 && yield.Remove(player) &&
+          !player.GetTargetCitySpyYieldPercent(2) && player.target_yields.size() == 1,
+          "inverse percentage leaves a zero row");
+}
+
+void player_lifecycle() {
+    DistrictFixture f;
+    auto& w = f.missions;
+    auto& player = f.spies;
+    auto& instance = f.game.players[1];
+    instance.id = 1;
+    elimination::Captivity captives;
+    w.captivity.emplace(1, captives);
+    captives.spies = {{0, 15, 4, 1, {6}}};
+    player.off_map.emplace_back();
+    player.Initialize(instance, w);
+    check(player.subscriptions.size() == 12 && &player.GetPlayer() == &instance &&
+          &player.EditPlayer() == &instance && player.archive_id == 0x1a0001 && player.major &&
+          w.mission_success.size() == 10 && captives.spies.empty() && player.off_map.empty(),
+          "attach owner and all signals, archive identity, then reset");
+    for (auto hash : {rocket, heist, recruit, sabotage, siphon, steal, scandal, unrest, neutralize, breach})
+        check(!w.mission_success.at(hash).Empty(), "all ten success listeners");
+    auto& copy = f.defender;
+    copy.capacity = 4;
+    copy.global_offense = 2;
+    copy.global_defense = 3;
+    copy.extra_boosts = 6;
+    copy.counter_yields.push_back({2, 7, 5});
+    copy.target_yields.push_back({2, 50});
+    copy.history.emplace_back();
+    copy.sources.push_back({f.city.key, 3});
+    copy.off_map.emplace_back().name = 93;
+    f.prisoners.spies = {{0, 2, 4, 1, {9}}, {1, 5, 8, 1}};
+    player.Assign(copy, captives, f.prisoners);
+    check(captives.GetNumSpiesCaptured() == 2 && captives.GetNthCapturedSpy(0)->name == 4 &&
+          !captives.GetNthCapturedSpy(-1) && !captives.GetNthCapturedSpy(2) &&
+          &captives.GetCapturedSpies() == &captives.spies && player.owner == 1 && &player.GetPlayer() == &instance &&
+          player.capacity == 4 && player.global_offense == 2 && player.global_defense == 3 &&
+          player.extra_boosts == 6 && player.GetTargetCitySpyYieldPercent(2) == 50 &&
+          player.GetCounterSpyYieldAwardPerLevel(2) == 358 && player.history == copy.history &&
+          player.sources == copy.sources && player.off_map == copy.off_map,
+          "copy gameplay state without copying parent or subscribers");
+    w.player_destroyed.Emit(0);
+    check(captives.GetNumSpiesCaptured() == 1 && captives.GetNthCapturedSpy(0)->owner == 1 &&
+          f.prisoners.GetNumSpiesCaptured() == 2, "player destruction removes own captives of lost player");
+    player.Reset(captives);
+    check(!player.capacity && !player.global_offense && !player.global_defense && !player.extra_boosts &&
+          player.counter_yields.empty() && player.target_yields.empty() && player.history.empty() &&
+          player.sources.empty() && player.off_map.empty() && captives.spies.empty() &&
+          player.subscriptions.size() == 12, "reset keeps live subscriptions");
+    copy.Reset(f.prisoners);
+
+    auto& rates = f.city.yields.emplace(f.city.city, f.city.citizens, f.queue, f.yields, f.city.plot_state);
+    rates.locked = true;
+    rates.cache[2] = 513;
+    player.ChangeTargetCitySpyYieldPercent(2, -33);
+    auto balance = [&] { return f.player.treasury.GetGoldBalance(); };
+    const auto before = balance();
+    player.OnSpySuccessful(w, -1, &f.city, true);
+    player.OnSpySuccessful(w, 0, &f.city, false);
+    player.OnSpySuccessful(w, 1, nullptr, true);
+    check(balance() == before, "success with invalid player or city ignored");
+    player.OnSpySuccessful(w, 1, &f.city, true);
+    check(balance() == before - 169, "negative percentage truncates toward zero on detected success");
+    player.ChangeTargetCitySpyYieldPercent(2, 83);
+    f.deploy(siphon, 3);
+    f.state.ChangeSiphonedGold(-30);
+    f.due();
+    check(balance() == before - 169 + 256 + 30 * 256 && f.signals == std::vector<Hash>{siphon},
+          "successful mission adds target city yield to live treasury alongside mission payment");
+    player.Uninitialize();
+    w.mission_success.at(siphon).Emit(1, &f.city, false);
+    check(!player.parent && player.owner == -1 && player.archive_id == UINT32_MAX &&
+          player.subscriptions.empty() && w.city_captured.Empty() && w.player_destroyed.Empty() &&
+          std::ranges::all_of(w.mission_success, [](const auto& row) { return row.second.Empty(); }) &&
+          player.GetTargetCitySpyYieldPercent(2) == 50 && balance() == before - 169 + 256 + 30 * 256,
+          "uninitialize disconnects without resetting saved data");
+}
+
+void captured_city() {
+    DistrictFixture f;
+    auto& w = f.missions;
+    auto& player = f.spies;
+    auto& instance = f.game.players[1];
+    instance.id = 1;
+    elimination::Captivity captives;
+    w.captivity.emplace(1, captives);
+    player.Initialize(instance, w);
+    f.deploy(steal, 3);
+    auto& turn = f.game.turn_state(1);
+    turn.alive = false;
+    f.relations.SetIsAllied(1, 0, 0, 10);
+    player.OnCityCaptured(w, 1, f.city);
+    turn.alive = true;
+    f.relations.SetIsAllied(1, 0, -1, -1);
+    player.OnCityCaptured(w, 1, f.city);
+    f.relations.SetIsAllied(1, 0, 0, 10);
+    auto& plot = f.yields.plots.at(f.plot_id);
+    plot.city_id = 41;
+    player.OnCityCaptured(w, 1, f.city);
+    plot.city_id = f.city.key.id;
+    f.grants.types[0].spy = false;
+    player.OnCityCaptured(w, 1, f.city);
+    f.grants.types[0].spy = true;
+    f.state.SetOperation(UINT32_MAX);
+    player.OnCityCaptured(w, 1, f.city);
+    check(f.operations.queue.size() == 1 && f.notices.empty(), "dead, foreign, wrong city, non-spy and idle");
+    f.state.SetOperation(steal);
+    w.manager = [&](Id owner, Hash id) -> ops::Manager& {
+        check(owner == 1 && id == unit_id, "mission manager for deployed spy");
+        return f.actor;
+    };
+    f.at_notification = [&](const auto& note) {
+        check(f.operations.queue.empty() && f.operations.espionage_operation == -1 &&
+              note.type == PlayerEspionage::mission_aborted, "queue cleared before abort notification");
+    };
+    w.city_captured.Emit(0, f.city);
+    check(f.notices.size() == 1 && f.operations.location == here && !f.gameplay.GetCallCount(),
+          "capture by ally aborts on owning city and consumes no draw");
+    player.Uninitialize();
+}
+
+void police_and_loot() {
+    DistrictFixture f;
+    auto& w = f.missions;
+    f.types.district_travel = {0, -1, 0, 0};
+    check(!w.ArePoliceInPosition(f.actor) && !f.gameplay.GetCallCount(), "no travel routes, no draw");
+    f.types.district_travel = {0, -1, 6, 0};
+    f.state.SetEscapeRoute(0);
+    check(w.ArePoliceInPosition(f.actor) && f.gameplay.GetCallCount() == 1,
+          "no local routes still draws with zero bound and returns district zero");
+    f.types.district_travel = {3, 1, 6, 0};
+    // Global maximum 6 gives weights 4 and 6. Seed 2 picks index 5, then index 3.
+    f.state.SetEscapeRoute(1);
+    f.gameplay.Initialize(2);
+    check(w.ArePoliceInPosition(f.actor) && !w.ArePoliceInPosition(f.actor) &&
+          f.gameplay.GetCallCount() == 2 && f.gameplay.GetSeed() == 1495354192,
+          "police choose among present districts in definition order");
+    f.zone.complete = false;
+    check(!w.ArePoliceInPosition(f.actor) && f.gameplay.GetCallCount() == 3, "unfinished route excluded");
+    f.plot.city_id = 99;
+    check(!w.ArePoliceInPosition(f.actor) && f.gameplay.GetCallCount() == 3, "missing city skips choice");
+    f.plot.city_id = 42;
+    f.operations.location = invalid;
+    f.state.SetIsEscaping(true);
+    w.ResolveEscape(f.actor);
+    check(!w.ArePoliceInPosition(f.actor) && f.state.escaping && f.gameplay.GetCallCount() == 3,
+          "undeployed spy rejected before any change");
+
+    DistrictFixture loot;
+    loot.deploy(steal, 2);
+    loot.due();
+    loot.state.SetStolenGreatWork(2);
+    loot.state.ChangeSiphonedGold(9);
+    loot.missions.AwardLoot(loot.actor);
+    check(loot.gold.siphoned_gold == 9 && loot.player.treasury.GetGoldBalance() == 12 * 256 &&
+          loot.boosted.empty() && loot.live.can_promote && loot.detected &&
+          loot.signals == std::vector<Hash>{siphon}, "gold precedes stolen technology and art");
+    loot.state.ChangeSiphonedGold(-10);
+    loot.missions.AwardLoot(loot.actor);
+    check(loot.boosted == std::vector<Id>{1} && loot.vault.GetGreatWorkInSlot(0, 0) == -1 &&
+          loot.signals.back() == steal, "technology precedes great work");
+    loot.state.SetStolenBoost(-1);
+    loot.missions.AwardLoot(loot.actor);
+    check(loot.gallery.GetGreatWorkInSlot(0, 2) == -1 && loot.vault.GetGreatWorkInSlot(0, 0) == 2 &&
+          loot.state.GetStolenGreatWork() == 2 && loot.signals == std::vector<Hash>{siphon, steal, heist},
+          "move carried art without clearing stored loot");
+    loot.state.SetStolenGreatWork(-1);
+    loot.missions.AwardLoot(loot.actor);
+    check(loot.signals.size() == 3 && loot.gameplay.GetCallCount() == 1, "no loot skips signal");
+}
+
+void escape_resolution() {
+    DistrictFixture f;
+    f.deploy(steal, 2);
+    f.due();
+    f.types.district_travel = {3, 1, 6, 0};
+    f.grants.economic = Economic{150};
+    f.missions.escape_rules = {14, 2, -5, -2};
+    f.state.SetEscapeRoute(1);
+    f.spies.capital = [] { return PlotCoord{4,6}; };
+    f.spies.destroy = [&](SpyUnit& spy, bool delayed, Id killer) {
+        check(&spy == &f.spy && delayed && killer == -1 && !f.state.escaping && f.live.can_promote &&
+              f.spies.off_map.size() == 1 && f.reports.empty() &&
+              f.notices.back().type == 0x18051474 && f.notices.back().location == away &&
+              f.enemy_notices.back().type == 0x18051474 && f.enemy_notices.back().location == here,
+              "promotion and escape notifications precede return and destruction");
+        f.cities.DelayedDestroy(&spy.experience.unit);
+    };
+    f.missions.ResolveEscape(f.actor);
+    check(f.gameplay.GetCallCount() == 3 && f.gameplay.GetSeed() == 2818548041 &&
+          f.boosted == std::vector<Id>{1} && f.signals == std::vector<Hash>{steal} && f.detected &&
+          f.spies.off_map[0].destination == PlotCoord{4,6} && f.spies.off_map[0].return_turn == 14 &&
+          f.spies.off_map[0].experience == 45 && f.spies.history[0].escape_result == 2 &&
+          f.spies.history[0].level == 3 && f.reports == std::vector<Id>{0} &&
+          f.operations.espionage_operation == -1 && f.mover.activity == ops::awake,
+          "mission, police and escape draws, raw travel time, pending level, updated history");
+
+    DistrictFixture homeless;
+    homeless.deploy(steal, 1);
+    homeless.due();
+    homeless.types.district_travel = {1, 3, 0, 0};
+    homeless.state.SetEscapeRoute(0);
+    homeless.missions.escape_rules = {3,0,0,0};
+    homeless.spies.capital = [] { return std::optional<PlotCoord>{}; };
+    bool removed = false;
+    homeless.spies.destroy = [&](SpyUnit&, bool delayed, Id killer) { removed = delayed && killer == -1; };
+    homeless.missions.ResolveEscape(homeless.actor);
+    check(removed && homeless.spies.off_map.empty() && homeless.spies.history[0].escape_result == 2 &&
+          !homeless.live.can_promote && homeless.signals.empty(), "successful escape without capital or loot");
+
+    for (Id outcome = 0; outcome <= 1; ++outcome) {
+        DistrictFixture loss;
+        loss.deploy(steal, 2);
+        loss.due();
+        loss.defender.AddCounterSpyYieldAwardPerLevel(2, 3, 1);
+        loss.types.district_travel = {1, 2, 0, 0};
+        loss.state.SetEscapeRoute(0);
+        loss.missions.escape_rules = {12, 0, 0, 0};
+        loss.gameplay.Initialize(outcome == 0 ? 3 : 1);
+        loss.missions.ResolveEscape(loss.actor);
+        check(loss.gameplay.GetCallCount() == 2 && !loss.state.escaping && loss.operations.IsDelayedDeath() &&
+              loss.spies.history[0].escape_result == outcome && loss.spies.history[0].level == 2 &&
+              loss.grants.State(0).treasury.GetGoldBalance() == 6 * 256 && loss.boosted.empty() &&
+              loss.prisoners.GetNumSpiesCaptured() == Hash(outcome) && loss.spies.off_map.size() == Hash(outcome),
+              "failed escape awards counter yield then kills or captures before history");
+    }
+
+    DistrictFixture minor;
+    minor.config.slots[0].level = contact::minor;
+    minor.types.district_travel = {1, 2, 0, 0};
+    minor.state.SetEscapeRoute(0);
+    minor.missions.escape_rules = {12, 0, 0, 0};
+    minor.gameplay.Initialize(1);
+    minor.missions.ResolveEscape(minor.actor);
+    check(minor.casualties == std::vector<Hash>{0x2abc3323} && minor.prisoners.spies.empty() &&
+          minor.gameplay.GetCallCount() == 2, "capture in a minor city center becomes death");
+}
+
+void emergency_spy() {
+    DistrictFixture f;
+    namespace col = modifiers::collections;
+    col::Roster data;
+    congress::EmergencyStore store;
+    col::DiplomaticRoster groups{data, store, f.relations};
+    auto source = std::make_shared<modifiers::ModifierObject>(21);
+    groups.emergency = [&](const modifiers::Object& obj) -> std::optional<congress::EmergencyStore::Key> {
+        if (obj == source) return congress::EmergencyStore::Key{1, 4, 12};
+        return {};
+    };
+    KillEmergencyTargetSpyInCity effect;
+    check(effect.Initialize({}) && !effect.Apply(f.missions, groups, f.city) &&
+          effect.Initialize(source) && effect.Apply(f.missions, groups, f.city),
+          "missing interface fails, unknown emergency succeeds");
+    store.entries.push_back({1,4,12});
+    check(effect.Apply(f.missions, groups, f.city) && f.prisoners.spies.empty(), "skip ordinary unit layer");
+    auto& occupants = f.grants.occupants;
+    occupants.AddUnit({1, 27}, here, 2, f.map);
+    f.grants.State(0).units.try_emplace(5u, 0, 0, 5u);
+    occupants.AddUnit({0, 5}, here, 2, f.map);
+    occupants.AddUnit({1, unit_id}, here, 2, f.map);
+    f.missions.manager = [&](Id owner, Hash id) -> ops::Manager& {
+        check(owner == 1 && id == unit_id, "only target unit on spy layer");
+        return f.actor;
+    };
+    check(effect.Apply(f.missions, groups, f.city) && f.prisoners.GetCapturedSpy(1, 38) &&
+          f.casualties == std::vector<Hash>{0x71fac12e} && !effect.Remove() &&
+          f.prisoners.GetNumSpiesCaptured() == 1 && !f.gameplay.GetCallCount(),
+          "emergency captures active target spy, skips stale and foreign units, no undo");
+}
+
 void result_weights() {
     DistrictFixture f;
     auto& w = f.missions;
@@ -1226,8 +1664,10 @@ void result_weights() {
     f.spies.sources.push_back({f.city.key, 20});
     f.spies.global_offense = 1;
     f.defender.global_defense = 2;
-    w.district_defense[0] = {{&f.work, 2}, {&f.district, 3}, {&f.work, -1}};
-    w.city_defense[&f.city] = 1;
+    w.districts[0] = {&f.work, &f.district};
+    f.work.ChangeWithinOneHexEspionageDefenseBonus(2);
+    f.district.ChangeWithinOneHexEspionageDefenseBonus(3);
+    f.city.ChangeEspionageDefenseBonus(1);
     check(w.ComputeNeededDieRoll(siphon, f.actor, nullptr, away) == 14, "city, district and source bonuses");
     f.zone.pillaged = true;
     check(w.ComputeNeededDieRoll(siphon, f.actor, nullptr, away) == 12, "pillaged district excluded");
@@ -2379,6 +2819,14 @@ int main() {
         unrest_effects();
         neutralization_effects();
         city_outcomes();
+        unit_modifiers();
+        escape_rolls();
+        player_modifiers();
+        player_lifecycle();
+        captured_city();
+        police_and_loot();
+        escape_resolution();
+        emergency_spy();
         result_weights();
         siphoning();
         stealing();

@@ -2,6 +2,7 @@
 
 #include "c6/contact.hpp"
 #include "c6/city_yield.hpp"
+#include "c6/diplomatic_collections.hpp"
 #include "c6/disaster_damage.hpp"
 #include "c6/elimination.hpp"
 #include "c6/envoy_orders.hpp"
@@ -95,6 +96,68 @@ Id Types::GetIndex(Hash value) const {
 Id Types::GetTurns(Hash index) const {
     return turns.at(index);
 }
+
+// Linux XP2 RVA 0x2c16000
+void UnitEspionage::Initialize() {
+    // The parent is bound at construction.
+    Reset();
+}
+
+// Linux XP2 RVA 0x2c16040
+void UnitEspionage::Reset() {
+    bonuses.clear();
+    reductions.clear();
+    spy.experience.unit.operations.espionage_operation = -1;
+    end_turn = 0;
+    destination = {-9999, -9999};
+    escaping = counterspy_entire_city = false;
+    establish_reduction = escape_boost = boost_all = nerf_all_enemies = adjacent_level_boost = 0;
+    escape_route = stolen_boost = great_work = -1;
+    gold = 0;
+}
+
+// Linux XP2 RVA 0x2c160c0
+void UnitEspionage::AddEspionageBonus(Hash value, bool offensive, Id amount) {
+    const auto operation = types.GetIndex(value);
+    for (auto& row : bonuses) {
+        if (row.operation != operation || row.offensive != offensive) continue;
+        row.amount = Id(Hash(row.amount) + amount);
+        return;
+    }
+    bonuses.push_back({operation, offensive, amount});
+}
+
+// Linux XP2 RVA 0x2c16140
+void UnitEspionage::RemoveEspionageBonus(Hash value, bool offensive, Id amount) {
+    const auto operation = types.GetIndex(value);
+    auto old = std::move(bonuses);
+    bonuses.clear();
+    for (auto row : old) {
+        if (row.operation == operation && row.offensive == offensive) {
+            row.amount = Id(Hash(row.amount) - amount);
+            if (!row.amount) continue;
+        }
+        bonuses.push_back(row);
+    }
+}
+
+// Linux XP2 RVA 0x2421040
+void UnitEspionage::ChangeEscapeBoost(Id delta) { escape_boost = Id(Hash(escape_boost) + delta); }
+
+// Linux XP2 RVA 0x2bea410
+Id UnitEspionage::GetEscapeBoost() const { return escape_boost; }
+
+// Linux XP2 RVA 0x242b1f0
+void UnitEspionage::ChangeBoostAllSpies(Id delta) { boost_all = Id(Hash(boost_all) + delta); }
+
+// Linux XP2 RVA 0x2af4a30
+Id UnitEspionage::GetBoostAllSpies() const { return boost_all; }
+
+// Linux XP2 RVA 0x242b200
+void UnitEspionage::ChangeNerfAllEnemySpies(Id delta) { nerf_all_enemies = Id(Hash(nerf_all_enemies) + delta); }
+
+// Linux XP2 RVA 0x2af4a40
+Id UnitEspionage::GetNerfAllEnemySpies() const { return nerf_all_enemies; }
 
 // Linux XP2 RVA 0x2c160b0
 void UnitEspionage::SetOperation(Hash value) {
@@ -931,7 +994,7 @@ Id home_bonus(const World& world, Id owner, bool offense) {
         const auto* plot = tile(world, unit.operations.location);
         if (!plot || plot->owner != owner) continue;
         const auto& state = world.units.at(owner).at(id);
-        total += offense ? state.boost_all : state.nerf_all_enemies;
+        total += offense ? state.GetBoostAllSpies() : state.GetNerfAllEnemySpies();
     }
     return Id(total);
 }
@@ -1006,7 +1069,7 @@ Id World::ComputeNeededDieRoll(Hash operation, const ops::Manager& actor,
     const auto* plot = tile(*this, where);
     if (plot && players.at(player).IsCityWithSources({plot->owner, plot->city_id}))
         bonus += source_bonus;
-    bonus += players.at(player).global_offense;
+    bonus += players.at(player).GetGlobalOffenseBonus();
     bonus += GetPromotionGlobalOffenseBonus(player);
     if (counter) {
         const auto& xp = counter->spy.experience;
@@ -1021,20 +1084,18 @@ Id World::ComputeNeededDieRoll(Hash operation, const ops::Manager& actor,
     bonus -= GetPromotionGlobalDefenseBonus(origin->owner);
     if (plot) {
         if (plot->owner != -1) {
-            bonus -= players.at(plot->owner).global_defense;
-            auto it = district_defense.find(origin->owner);
-            if (it != district_defense.end()) {
-                for (auto [district, amount] : it->second) {
+            bonus -= players.at(plot->owner).GetGlobalDefenseBonus();
+            auto it = districts.find(origin->owner);
+            if (it != districts.end()) {
+                for (const auto* district : it->second) {
+                    const auto amount = district->GetWithinOneHexEspionageDefenseBonus();
                     if (district->state.complete && !district->IsPillaged() && amount > 0 &&
                         distance(*this, where, district->GetLocation(plots(*this).map)) <= 1)
                         bonus -= amount;
                 }
             }
         }
-        if (const auto* city = owning_city(*this, plot)) {
-            auto it = city_defense.find(city);
-            if (it != city_defense.end()) bonus -= it->second;
-        }
+        if (const auto* city = owning_city(*this, plot)) bonus -= city->GetEspionageDefenseBonus();
     }
     return Id(Hash(def.base_probability) - bonus);
 }
@@ -1067,6 +1128,48 @@ std::array<Id, 6> World::GetResultsArray(Hash operation, const ops::Manager& act
 // Linux XP2 RVA 0x2be6350
 Id World::GetEspionageResult(Hash operation, const ops::Manager& actor, const UnitEspionage* counter) const {
     const auto weights = GetResultsArray(operation, actor, counter, actor.operations.location);
+    world::EventChoices choices;
+    for (Id i = 0; i < 6; ++i) choices.weights.push_back({i, weights[i]});
+    return choices.ChooseByWeight(grants(*this).game.gameplay);
+}
+
+// Linux XP2 RVA 0x2bea3f0
+Id EscapeRules::BaseChance() const { return base_chance; }
+
+// Linux XP2 RVA 0x2bea400
+Id EscapeRules::LevelBoost() const { return level_boost; }
+
+// Linux XP2 RVA 0x2bea420
+Id EscapeRules::CounterspyLevelModifier() const { return counterspy_modifier; }
+
+// Linux XP2 RVA 0x2bea430
+Id EscapeRules::PoliceCorrectModifier() const { return police_modifier; }
+
+// Linux XP2 RVA 0x2be9920
+Id World::ComputeEscapeNeededDieRoll(const UnitEspionage& spy, const UnitEspionage* counter,
+                                     bool police) const {
+    Hash bonus = (Hash(spy.spy.experience.GetLevel()) - 1) * escape_rules.LevelBoost();
+    bonus += spy.GetEscapeBoost();
+    if (counter)
+        bonus += (Hash(counter->spy.experience.GetLevel()) - 1) * escape_rules.CounterspyLevelModifier();
+    if (police) bonus += escape_rules.PoliceCorrectModifier();
+    return Id(Hash(escape_rules.BaseChance()) - bonus);
+}
+
+// Linux XP2 RVA 0x2be74c0
+std::array<Id, 6> World::GetEscapeResultsArray(const UnitEspionage& spy,
+                                              const UnitEspionage* counter, bool police) const {
+    const Hash roll = ComputeEscapeNeededDieRoll(spy, counter, police);
+    std::array<Id, 6> weights{};
+    weights[2] = GetNumRollsForResult(Id(roll), 18);
+    weights[1] = GetNumRollsForResult(Id(roll - 2), Id(roll - 1));
+    weights[0] = GetNumRollsForResult(3, Id(roll - 3));
+    return weights;
+}
+
+// Linux XP2 RVA 0x2be73c0
+Id World::GetEscapeResult(const UnitEspionage& spy, const UnitEspionage* counter, bool police) const {
+    const auto weights = GetEscapeResultsArray(spy, counter, police);
     world::EventChoices choices;
     for (Id i = 0; i < 6; ++i) choices.weights.push_back({i, weights[i]});
     return choices.ChooseByWeight(grants(*this).game.gameplay);
@@ -1549,10 +1652,15 @@ influence::EnvoyOrders& envoy_orders(World& world) {
     return *world.envoys;
 }
 
-void signal_success(const SpyBaseHandler& handler, Id owner, const found_city::Record& city, bool detected) {
-    auto& world = handler.world;
+void signal_success(World& world, Hash operation, Id owner, const found_city::Record& city, bool detected) {
     if (world.eras) world.eras->OnSpySuccessfulMission(owner, &city.city, detected);
-    if (world.signal) world.signal(handler.GetHash(), owner, city.key, detected);
+    if (auto it = world.mission_success.find(operation); it != world.mission_success.end())
+        it->second.Emit(owner, &city, detected);
+    if (world.signal) world.signal(operation, owner, city.key, detected);
+}
+
+void signal_success(const SpyBaseHandler& handler, Id owner, const found_city::Record& city, bool detected) {
+    signal_success(handler.world, handler.GetHash(), owner, city, detected);
 }
 
 void city_success(const SpyBaseHandler& handler, ops::Manager& actor, const found_city::Record& city,
@@ -2468,6 +2576,123 @@ bool SpyStealTechBoost::Deactivate(ops::Manager& actor, const ops::Node& node) c
     return BaseHandler::Deactivate(actor, node);
 }
 
+// Linux XP2 RVA 0x2be90e0
+bool World::ArePoliceInPosition(const ops::Manager& actor) const {
+    const auto* city = current_city(*this, actor);
+    if (!city) return false;
+    const auto route = units.at(actor.context.owner).at(actor.context.unit_id).GetEscapeRoute();
+    const auto& defs = plots(*this).defs;
+    Id longest = 0;
+    for (Id i = 0; i < std::ssize(defs.districts); ++i)
+        longest = std::max(longest, types.GetTravelTime(i));
+    if (!longest) return false;
+    const auto view = district_view(*city, district_manager(*city));
+    world::EventChoices choices;
+    for (Id i = 0; i < std::ssize(defs.districts); ++i) {
+        if (!view.HasDistrict(defs, i, true, true)) continue;
+        const auto time = types.GetTravelTime(i);
+        if (time > 0) choices.weights.push_back({i, Id(Hash(longest) + 1 - time)});
+    }
+    // The district specialization at 0x2bea460 also draws with an empty list and returns zero.
+    return route == choices.ChooseByWeight(grants(*this).game.gameplay);
+}
+
+// Linux XP2 RVA 0x2be92d0
+void World::AwardLoot(ops::Manager& actor) {
+    const auto* city = current_city(*this, actor);
+    if (!city) return;
+    const auto& spy = unit(actor);
+    const auto owner = actor.context.owner;
+    auto& roster = grants(*this);
+    Hash operation;
+    if (spy.GetSiphonedGold() > 0) {
+        roster.players.at(owner).treasury.ChangeGoldBalance(Id(Hash(spy.GetSiphonedGold()) << 8));
+        city_gold.at(city).ChangeSiphonedGold(spy.GetSiphonedGold());
+        operation = SpySiphonFunds::GetOperationHash();
+    } else if (spy.GetStolenBoost() != -1) {
+        auto& player = roster.players.at(owner);
+        player.techs.TriggerBoost(roster.techs, spy.GetStolenBoost(), 4, player.research_effects);
+        operation = SpyStealTechBoost::GetOperationHash();
+    } else if (spy.GetStolenGreatWork() != -1) {
+        const auto& recipient = culture.at(owner);
+        RemoveGreatWork(great_works(*this, *city), spy.GetStolenGreatWork(), recipient.culture);
+        recipient.AddGreatWork(spy.GetStolenGreatWork());
+        operation = SpyGreatWorkHeist::GetOperationHash();
+    } else return;
+    signal_success(*this, operation, owner, *city, true);
+    LevelUpSpy(actor);
+}
+
+// Linux XP2 RVA 0x2be8ba0
+void World::ResolveEscape(ops::Manager& actor) {
+    const auto* plot = tile(*this, actor.operations.location);
+    if (!plot) return;
+    const auto* city = owning_city(*this, plot);
+    auto& spy = unit(actor);
+    auto& xp = spy.spy.experience;
+    const auto owner = actor.context.owner;
+    auto& player = players.at(owner);
+    spy.SetIsEscaping(false);
+    auto result = GetEscapeResult(spy, nullptr, ArePoliceInPosition(actor));
+    if (teleport_operations::IsCity(*plot, plots(*this).defs) && IsMinor(plot->owner) && result == 1)
+        result = 0;
+    if (result == 0 || result == 1) {
+        if (!city) throw std::invalid_argument("spy escape requires an owning city");
+        AwardCounterYield(&spy, city->key.owner);
+        const auto operation = GetOperation(actor.operations);
+        if (result == 0) KillSpy(operation, actor, nullptr);
+        else CaptureSpy(operation, actor, nullptr);
+    } else if (result == 2) {
+        AwardLoot(actor);
+        const auto travel = types.GetTravelTime(spy.GetEscapeRoute());
+        notify_at(*this, owner, 0x18051474, actor.operations.location);
+        if (!city) throw std::invalid_argument("spy escape requires an owning city");
+        notify_at(*this, city->key.owner, 0x18051474, city->identity.location);
+        const auto turn = actor.context.turn;
+        if (auto home = player.capital()) {
+            const auto type = grants(*this).types.at(xp.unit.type).hash;
+            player.MoveSpyOffMap(spy.spy, type, Id(Hash(turn) + travel), *home);
+        } else {
+            player.destroy(spy.spy, true, -1);
+        }
+    } else {
+        JumpToCityCenter(actor, UINT32_MAX);
+    }
+    actor.SetActivityType(ops::awake);
+    if (city) {
+        const auto level = Id(Hash(xp.GetLevel()) + xp.can_promote);
+        player.UpdateWithEscapeResult(xp.GetVeteranName(), GetOperation(actor.operations),
+                                      city->key, result, level);
+    }
+    spy.SetOperation(UINT32_MAX);
+}
+
+// Linux XP2 RVA 0x23aea60
+bool KillEmergencyTargetSpyInCity::Initialize(modifiers::Object source) {
+    owner = std::move(source);
+    return true;
+}
+
+// Linux XP2 RVA 0x23aeac0
+bool KillEmergencyTargetSpyInCity::Apply(World& world, modifiers::collections::DiplomaticRoster& groups,
+                                         const found_city::Record& city) const {
+    const auto key = groups.emergency(owner);
+    if (!key) return false;
+    auto* event = groups.emergencies.EditEmergency(*key);
+    if (!event) return true;
+    auto& roster = grants(world);
+    for (auto entry : roster.occupants.GetUnits(city.identity.location, 2)) {
+        if (entry.owner == -1 || entry.id == UINT32_MAX) continue;
+        const auto* unit = roster.players.at(entry.owner).FindByID(entry.id);
+        if (unit && unit->owner == event->target)
+            world.CaptureSpy(GetOperation(unit->GetEspionage()), world.manager(unit->owner, unit->id), nullptr);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x23aec60
+bool KillEmergencyTargetSpyInCity::Remove() const { return false; }
+
 // Linux XP2 RVA 0x2704970
 Id Types::GetTravelTime(Id district) const { return district_travel.at(district); }
 
@@ -2492,6 +2717,242 @@ void UnitEspionage::SetCounterSpyEntireCity(bool value) { counterspy_entire_city
 
 // Linux XP2 RVA 0x2bea160
 bool UnitEspionage::IsCounterspyEntireCity() const { return counterspy_entire_city; }
+
+// Linux XP2 RVA 0x2347b50
+bool AdjustCitySpyBonus::Initialize(Id amount_q8) {
+    amount = amount_q8 >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x2347bd0
+bool AdjustCitySpyBonus::Apply(found_city::Record& city) const {
+    city.ChangeEspionageDefenseBonus(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2347bf0
+bool AdjustCitySpyBonus::Remove(found_city::Record& city) const {
+    city.ChangeEspionageDefenseBonus(Id(0u - amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x234adf0
+bool AdjustDistrictWithinOneHexEspionageDefenseBonus::Initialize(Id amount_q8) {
+    amount = amount_q8 >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x234ae70
+bool AdjustDistrictWithinOneHexEspionageDefenseBonus::Apply(DistrictWork& district) const {
+    district.ChangeWithinOneHexEspionageDefenseBonus(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x234ae90
+bool AdjustDistrictWithinOneHexEspionageDefenseBonus::Remove(DistrictWork& district) const {
+    district.ChangeWithinOneHexEspionageDefenseBonus(Id(0u - amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x236d1b0
+bool GrantSpy::Initialize(Id amount_q8) {
+    amount = amount_q8 >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x236d230
+bool GrantSpy::Apply(PlayerEspionage& player) const {
+    if (player.major) player.ChangeSpyCapacity(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x236d270
+bool GrantSpy::Remove(PlayerEspionage& player) const {
+    player.ChangeSpyCapacity(Id(0u - amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x2350070
+bool AdjustPlayerSpyBonus::Initialize(Id amount_q8, bool offensive) {
+    amount = amount_q8 >> 8;
+    offense = offensive;
+    return true;
+}
+
+// Linux XP2 RVA 0x2350120
+bool AdjustPlayerSpyBonus::Apply(PlayerEspionage& player) const {
+    if (offense) player.ChangeGlobalOffenseBonus(amount);
+    else player.ChangeGlobalDefenseBonus(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2350160
+bool AdjustPlayerSpyBonus::Remove(PlayerEspionage& player) const {
+    if (offense) player.ChangeGlobalOffenseBonus(Id(0u - amount));
+    else player.ChangeGlobalDefenseBonus(Id(0u - amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x23501c0
+bool AdjustPlayerStealTechBoosts::Initialize(Id amount_q8) {
+    amount = amount_q8 >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x2350240
+bool AdjustPlayerStealTechBoosts::Apply(PlayerEspionage& player) const {
+    player.ChangeExtraStealTechBoosts(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2350260
+bool AdjustPlayerStealTechBoosts::Remove(PlayerEspionage& player) const {
+    player.ChangeExtraStealTechBoosts(Id(0u - amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x234b5e0
+bool AdjustEscapeBoost::Initialize(Id amount_q8) {
+    amount = amount_q8 >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x234b680
+bool AdjustEscapeBoost::Apply(UnitEspionage& unit) const {
+    unit.ChangeEscapeBoost(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x234b6a0
+bool AdjustEscapeBoost::Remove(UnitEspionage& unit) const {
+    unit.ChangeEscapeBoost(Id(0u - amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x23ce1b0
+bool AdjustBoostAllSpies::Initialize(Id amount_q8, bool defensive) {
+    amount = amount_q8 >> 8;
+    defense = defensive;
+    return true;
+}
+
+// Linux XP2 RVA 0x23ce270
+bool AdjustBoostAllSpies::Apply(UnitEspionage& unit) const {
+    if (defense) unit.ChangeNerfAllEnemySpies(amount);
+    else unit.ChangeBoostAllSpies(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23ce2b0
+bool AdjustBoostAllSpies::Remove(UnitEspionage& unit) const {
+    if (defense) unit.ChangeNerfAllEnemySpies(Id(0u - amount));
+    else unit.ChangeBoostAllSpies(Id(0u - amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x234e380
+bool AdjustPlayerCounterSpyYieldAwardPerLevel::Initialize(Id yield_index, Id amount_q8, Id per_levels_q8) {
+    amount = amount_q8 >> 8;
+    per_levels = per_levels_q8 >> 8;
+    yield = yield_index;
+    return true;
+}
+
+// Linux XP2 RVA 0x234e480
+bool AdjustPlayerCounterSpyYieldAwardPerLevel::Apply(PlayerEspionage& player) const {
+    player.AddCounterSpyYieldAwardPerLevel(yield, amount, per_levels);
+    return true;
+}
+
+// Linux XP2 RVA 0x234e4b0
+bool AdjustPlayerCounterSpyYieldAwardPerLevel::Remove(PlayerEspionage& player) const {
+    player.RemoveCounterSpyYieldAwardPerLevel(yield, amount, per_levels);
+    return true;
+}
+
+// Linux XP2 RVA 0x23509b0
+bool AdjustPlayerTargetCitySpyYieldPercent::Initialize(Id yield_index, Id percent_q8) {
+    percent = percent_q8 >> 8;
+    yield = yield_index;
+    return true;
+}
+
+// Linux XP2 RVA 0x2350a70
+bool AdjustPlayerTargetCitySpyYieldPercent::Apply(PlayerEspionage& player) const {
+    player.ChangeTargetCitySpyYieldPercent(yield, percent);
+    return true;
+}
+
+// Linux XP2 RVA 0x2350a90
+bool AdjustPlayerTargetCitySpyYieldPercent::Remove(PlayerEspionage& player) const {
+    player.ChangeTargetCitySpyYieldPercent(yield, Id(0u - percent));
+    return true;
+}
+
+// Linux XP2 RVA 0x2354370
+bool AdjustSpyOperationChance::Initialize(Hash type, Id amount_q8, bool offense) {
+    operation = type;
+    offensive = offense;
+    amount = amount_q8 >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x2354460
+bool AdjustSpyOperationChance::Apply(UnitEspionage& unit) const {
+    unit.AddEspionageBonus(operation, offensive, amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2354490
+bool AdjustSpyOperationChance::Remove(UnitEspionage& unit) const {
+    unit.RemoveEspionageBonus(operation, offensive, amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23544e0
+bool AdjustSpyOperationTime::Initialize(Hash type, Id reduction_percent_q8) {
+    operation = type;
+    reduction = reduction_percent_q8 >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x23545a0
+bool AdjustSpyOperationTime::Apply(UnitEspionage& unit) const {
+    unit.AddEspionageTimeReduction(operation, reduction);
+    return true;
+}
+
+// Linux XP2 RVA 0x23545c0
+bool AdjustSpyOperationTime::Remove(UnitEspionage& unit) const {
+    unit.RemoveEspionageTimeReduction(operation, reduction);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a8740
+bool AdjustSpyOffensiveOperationTime::Initialize(Id reduction_percent_q8) {
+    reduction = reduction_percent_q8 >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x23a87c0
+bool AdjustSpyOffensiveOperationTime::Apply(UnitEspionage& unit) const {
+    const auto& definitions = unit.types.definitions;
+    for (Hash i = 0; i < definitions.size(); ++i) {
+        const auto& row = *definitions.At(i);
+        if (row.IsOffensive()) unit.AddEspionageTimeReduction(row.GetCollectionIndex(), reduction);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x23a8850
+bool AdjustSpyOffensiveOperationTime::Remove(UnitEspionage& unit) const {
+    const auto& definitions = unit.types.definitions;
+    for (Hash i = 0; i < definitions.size(); ++i) {
+        const auto& row = *definitions.At(i);
+        if (row.IsOffensive()) unit.RemoveEspionageTimeReduction(row.GetCollectionIndex(), reduction);
+    }
+    return true;
+}
 
 // Linux XP2 RVA 0x2354270
 bool AdjustSpyEstablishTime::Initialize(Id reduction_percent_q8) {

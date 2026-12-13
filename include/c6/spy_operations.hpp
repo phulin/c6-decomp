@@ -1,6 +1,7 @@
 #pragma once
 
 #include "c6/espionage.hpp"
+#include "c6/modifiers.hpp"
 #include "c6/unit_operations.hpp"
 
 #include <array>
@@ -16,6 +17,7 @@ namespace relics { struct Player; struct Buildings; struct Culture; }
 namespace elimination { struct Captivity; }
 namespace disaster_damage { struct Manager; }
 namespace contact { struct Manager; }
+namespace modifiers::collections { struct DiplomaticRoster; }
 namespace found_city { struct Record; }
 namespace teleport_operations { struct World; }
 }
@@ -62,7 +64,17 @@ struct UnitEspionage {
     std::vector<Bonus> bonuses{};
     Id boost_all = 0, nerf_all_enemies = 0, adjacent_level_boost = 0;
     bool counterspy_entire_city = false;
-    Id establish_reduction = 0;
+    Id establish_reduction = 0, escape_boost = 0;
+    void Initialize();
+    void Reset();
+    void AddEspionageBonus(Hash operation, bool offensive, Id amount);
+    void RemoveEspionageBonus(Hash operation, bool offensive, Id amount);
+    void ChangeEscapeBoost(Id);
+    void ChangeBoostAllSpies(Id);
+    void ChangeNerfAllEnemySpies(Id);
+    [[nodiscard]] Id GetEscapeBoost() const;
+    [[nodiscard]] Id GetBoostAllSpies() const;
+    [[nodiscard]] Id GetNerfAllEnemySpies() const;
     void ChangeEstablishInCityTimeReduction(Id);
     [[nodiscard]] Id GetEstablishInCityTimeReduction() const;
     void ChangeCounterSpyAdjacentLevelBoost(Id);
@@ -91,6 +103,95 @@ struct UnitEspionage {
 };
 
 // Supply resolved modifier arguments. Numeric arguments use signed Q8.
+struct AdjustCitySpyBonus {
+    Id amount = 0;
+    bool Initialize(Id amount_q8 = 0);
+    bool Apply(found_city::Record&) const;
+    bool Remove(found_city::Record&) const;
+};
+
+struct AdjustDistrictWithinOneHexEspionageDefenseBonus {
+    Id amount = 0;
+    bool Initialize(Id amount_q8 = 0);
+    bool Apply(DistrictWork&) const;
+    bool Remove(DistrictWork&) const;
+};
+
+struct GrantSpy {
+    Id amount = 0;
+    bool Initialize(Id amount_q8 = 0);
+    bool Apply(PlayerEspionage&) const;
+    bool Remove(PlayerEspionage&) const;
+};
+
+struct AdjustPlayerSpyBonus {
+    Id amount = 0;
+    bool offense = true;
+    bool Initialize(Id amount_q8 = 0, bool offensive = true);
+    bool Apply(PlayerEspionage&) const;
+    bool Remove(PlayerEspionage&) const;
+};
+
+struct AdjustPlayerStealTechBoosts {
+    Id amount = 0;
+    bool Initialize(Id amount_q8 = 0);
+    bool Apply(PlayerEspionage&) const;
+    bool Remove(PlayerEspionage&) const;
+};
+
+struct AdjustPlayerCounterSpyYieldAwardPerLevel {
+    Id yield = -1, amount = 0, per_levels = 0;
+    bool Initialize(Id yield_index = -1, Id amount_q8 = 0, Id per_levels_q8 = 0);
+    bool Apply(PlayerEspionage&) const;
+    bool Remove(PlayerEspionage&) const;
+};
+
+struct AdjustPlayerTargetCitySpyYieldPercent {
+    Id yield = -1, percent = 0;
+    bool Initialize(Id yield_index = -1, Id percent_q8 = 0);
+    bool Apply(PlayerEspionage&) const;
+    bool Remove(PlayerEspionage&) const;
+};
+
+struct AdjustSpyOperationChance {
+    Hash operation = UINT32_MAX;
+    bool offensive = true;
+    Id amount = 0;
+    bool Initialize(Hash type = UINT32_MAX, Id amount_q8 = 0, bool offense = true);
+    bool Apply(UnitEspionage&) const;
+    bool Remove(UnitEspionage&) const;
+};
+
+struct AdjustSpyOperationTime {
+    Hash operation = UINT32_MAX;
+    Id reduction = 0;
+    bool Initialize(Hash type = UINT32_MAX, Id reduction_percent_q8 = 0);
+    bool Apply(UnitEspionage&) const;
+    bool Remove(UnitEspionage&) const;
+};
+
+struct AdjustSpyOffensiveOperationTime {
+    Id reduction = 0;
+    bool Initialize(Id reduction_percent_q8 = 0);
+    bool Apply(UnitEspionage&) const;
+    bool Remove(UnitEspionage&) const;
+};
+
+struct AdjustEscapeBoost {
+    Id amount = 0;
+    bool Initialize(Id amount_q8 = 0);
+    bool Apply(UnitEspionage&) const;
+    bool Remove(UnitEspionage&) const;
+};
+
+struct AdjustBoostAllSpies {
+    Id amount = 0;
+    bool defense = false;
+    bool Initialize(Id amount_q8 = 0, bool defensive = false);
+    bool Apply(UnitEspionage&) const;
+    bool Remove(UnitEspionage&) const;
+};
+
 struct AdjustSpyEstablishTime {
     Id reduction = 0;
     bool Initialize(Id reduction_percent_q8 = 0);
@@ -136,6 +237,14 @@ struct CityMissionRules {
     [[nodiscard]] Id NeutralizeGovernorBaseTurns() const;
 };
 
+struct EscapeRules {
+    Id base_chance = 0, level_boost = 0, counterspy_modifier = 0, police_modifier = 0;
+    [[nodiscard]] Id BaseChance() const;
+    [[nodiscard]] Id LevelBoost() const;
+    [[nodiscard]] Id CounterspyLevelModifier() const;
+    [[nodiscard]] Id PoliceCorrectModifier() const;
+};
+
 struct World {
     const teleport_operations::World& placement;
     contact::Manager& contacts;
@@ -147,11 +256,14 @@ struct World {
     // Optional override when placement loses the owning city or district.
     std::function<void(Hash operation, ops::Manager&)> kill{};
 
-    // Live city loss accounts and defense modifiers. Use stable city records.
+    // Live city loss accounts and defense modifiers. Use stable city and district records.
     std::map<Id, elimination::Captivity&> captivity{};
     std::map<const found_city::Record*, CityGold&> city_gold{};
-    std::map<const found_city::Record*, Id> city_defense{};
-    std::map<Id, std::vector<std::pair<const DistrictWork*, Id>>> district_defense{};
+    std::map<Id, std::vector<const DistrictWork*>> districts{};
+    requirements::Signal<Id, const found_city::Record&> city_captured{};
+    requirements::Signal<Id> player_destroyed{};
+    std::map<Hash, requirements::Signal<Id, const found_city::Record*, bool>> mission_success{};
+    EscapeRules escape_rules{};
     Id source_bonus = 0, max_level = 0;
     disaster_damage::Manager* damage = nullptr;
     eras::GameEras* eras = nullptr;
@@ -195,6 +307,12 @@ struct World {
     [[nodiscard]] static Id GetNumRollsForResult(Id low, Id high);
     [[nodiscard]] std::array<Id, 6> GetResultsArray(Hash, const ops::Manager&, const UnitEspionage*, PlotCoord) const;
     [[nodiscard]] Id GetEspionageResult(Hash, const ops::Manager&, const UnitEspionage*) const;
+    [[nodiscard]] Id ComputeEscapeNeededDieRoll(const UnitEspionage&, const UnitEspionage*, bool police) const;
+    [[nodiscard]] std::array<Id, 6> GetEscapeResultsArray(const UnitEspionage&, const UnitEspionage*, bool police) const;
+    [[nodiscard]] Id GetEscapeResult(const UnitEspionage&, const UnitEspionage*, bool police) const;
+    [[nodiscard]] bool ArePoliceInPosition(const ops::Manager&) const;
+    void AwardLoot(ops::Manager&);
+    void ResolveEscape(ops::Manager&);
     void LevelUpSpy(ops::Manager&);
     void ResetFailedSpy(Hash, ops::Manager&);
     void AwardCounterYield(const UnitEspionage*, Id target) const;
@@ -205,6 +323,13 @@ struct World {
     void JumpToCityCenter(ops::Manager&, Hash operation);
     void ResetSpyData(ops::Manager&);
     void AbortMission(Hash operation, ops::Manager&);
+};
+
+struct KillEmergencyTargetSpyInCity {
+    modifiers::Object owner{};
+    bool Initialize(modifiers::Object);
+    bool Apply(World&, modifiers::collections::DiplomaticRoster&, const found_city::Record&) const;
+    bool Remove() const;
 };
 
 // Connect the active spy handlers to UnitStart, preserving the previous fallback.

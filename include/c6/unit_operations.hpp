@@ -41,6 +41,8 @@ struct Definition {
     Hash hash;
     bool hold_cycling = false;
     Hash index = 0;
+    bool offensive = false;
+    [[nodiscard]] bool IsOffensive() const;
     [[nodiscard]] Hash GetCollectionIndex() const;
     [[nodiscard]] Hash GetTypeHash() const;
     [[nodiscard]] bool IsHoldCycling() const;

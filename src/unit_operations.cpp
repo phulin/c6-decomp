@@ -32,6 +32,11 @@ bool IsIndex(Hash value) {
     return value < 0x800;
 }
 
+// Linux XP2 RVA 0x2428e90
+bool Definition::IsOffensive() const {
+    return offensive;
+}
+
 // Linux XP2 RVA 0x20b42c0
 Hash Definition::GetCollectionIndex() const {
     return index;

@@ -5,6 +5,18 @@
 
 namespace c6::elimination {
 
+// Linux XP2 RVA 0x27cf200
+Hash Captivity::GetNumSpiesCaptured() const { return Hash(spies.size()); }
+
+// Linux XP2 RVA 0x27cf210
+const CapturedSpy* Captivity::GetNthCapturedSpy(Id index) const {
+    if (index < 0 || index >= Id(GetNumSpiesCaptured())) return nullptr;
+    return &spies[index];
+}
+
+// Linux XP2 RVA 0x2c6e4a0
+const std::vector<CapturedSpy>& Captivity::GetCapturedSpies() const { return spies; }
+
 // Linux XP2 RVA 0x2af2ac0
 void Captivity::AddCapturedSpy(const UnitExperience& xp, const initialization::StartingGrants& grants) {
     const auto& unit = xp.unit;

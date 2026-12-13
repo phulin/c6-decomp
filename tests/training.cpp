@@ -751,7 +751,7 @@ void CheckTrainingRestrictions() {
     def.trader = false;
     PlayerEspionage spies{0};
     f.costs.espionage = &spies;
-    f.costs.spy_capacity = 1;
+    spies.ChangeSpyCapacity(1);
     def.spy = true;
     Check(f.costs.GetSpyCapacity() == 1 && eligible(), "spy capacity");
     spies.off_map.emplace_back();

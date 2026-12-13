@@ -24,6 +24,9 @@ struct CapturedSpy {
 
 struct Captivity {
     std::vector<CapturedSpy> spies{};
+    [[nodiscard]] Hash GetNumSpiesCaptured() const;
+    [[nodiscard]] const CapturedSpy* GetNthCapturedSpy(Id index) const;
+    [[nodiscard]] const std::vector<CapturedSpy>& GetCapturedSpies() const;
     void AddCapturedSpy(const UnitExperience&, const initialization::StartingGrants&);
     const CapturedSpy* GetCapturedSpy(Id owner, Id name) const;
     void RemoveCapturedSpy(Id owner, Id name);

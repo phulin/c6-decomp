@@ -16,7 +16,7 @@ rva	implementation	test	status	limits
 0x21c10a0	c6::UnitTraining::CanEverTrain	tests/production.cpp CheckTrainableUnits, tests/training.cpp CheckLiveEligibility	implemented	Shared player replacement table. Standalone empty table assumes identity.
 0x21c1290	c6::PlayerUnitProduction::GetUnitProductionMultiplier	tests/production.cpp CheckUnitModifiers	implemented	Player cache by unit definition.
 0x21c12c0	c6::PlayerUnitProduction::GetExtraUnitCopy	tests/production.cpp CheckUnitModifiers	implemented	Player cache by unit definition.
-0x21d6390	c6::PlayerUnitProduction::GetSpyCapacity	tests/training.cpp CheckTrainingRestrictions	implemented	Resolved player capacity. Off-map spies come from PlayerEspionage.
+0x21d6390	c6::PlayerUnitProduction::GetSpyCapacity	tests/training.cpp CheckTrainingRestrictions	implemented	Bound PlayerEspionage supplies capacity and off-map spies. Standalone production accepts a resolved capacity.
 0x234cd40	c6::AdjustGoldDispersal::Initialize	tests/treasury.cpp CheckEffects	implemented	Resolved effect arguments.
 0x234ce00	c6::AdjustGoldDispersal::Apply	tests/treasury.cpp CheckEffects	implemented	Bound recipient treasury.
 0x234ce50	c6::AdjustGoldDispersal::Remove	tests/treasury.cpp CheckEffects	implemented	Bound recipient treasury.

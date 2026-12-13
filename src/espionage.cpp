@@ -1,6 +1,10 @@
 #include "c6/espionage.hpp"
 
+#include "c6/contact.hpp"
+#include "c6/elimination.hpp"
 #include "c6/npc.hpp"
+#include "c6/spy_operations.hpp"
+#include "c6/teleport_operations.hpp"
 #include "c6/starting_grants.hpp"
 #include "c6/turn.hpp"
 
@@ -26,6 +30,164 @@ bool pursued(const SpyDecisionUnit& u, Int owner) {
            u.unit.location.IsValid() && u.plot_owner == owner && u.escaping;
 }
 } // namespace
+
+// Linux XP2 RVA 0x2af47c0
+const initialization::Player& PlayerEspionage::GetPlayer() const { return *parent; }
+
+// Linux XP2 RVA 0x2af4be0
+initialization::Player& PlayerEspionage::EditPlayer() { return *parent; }
+
+// Linux XP2 RVA 0x2af0d00
+void PlayerEspionage::Reset(elimination::Captivity& captivity) {
+    capacity = global_offense = global_defense = extra_boosts = 0;
+    captivity.spies.clear();
+    off_map.clear();
+    sources.clear();
+    history.clear();
+    counter_yields.clear();
+    target_yields.clear();
+}
+
+// Linux XP2 RVA 0x2af0f20
+void PlayerEspionage::Assign(const PlayerEspionage& source, elimination::Captivity& captivity,
+                             const elimination::Captivity& source_captivity) {
+    capacity = source.capacity;
+    captivity.spies = source_captivity.spies;
+    off_map = source.off_map;
+    sources = source.sources;
+    history = source.history;
+    counter_yields = source.counter_yields;
+    target_yields = source.target_yields;
+    global_offense = source.global_offense;
+    global_defense = source.global_defense;
+    extra_boosts = source.extra_boosts;
+}
+
+// Linux XP2 RVA 0x2af1000
+void PlayerEspionage::Initialize(initialization::Player& player, spy_operations::World& world) {
+    using namespace spy_operations;
+    parent = &player;
+    owner = GetPlayer().GetID();
+    major = world.contacts.game.GetConfiguration(owner).IsMajor();
+    auto& captivity = world.captivity.at(owner);
+    subscriptions.push_back(world.city_captured.Subscribe([this, &world](Int previous, const auto& city) {
+        OnCityCaptured(world, previous, city);
+    }));
+    subscriptions.push_back(world.player_destroyed.Subscribe([&captivity](Int id) {
+        captivity.OnPlayerDestroyed(id);
+    }));
+    // Success signals in subscription order, game offsets 0xf48 through 0x1020.
+    for (auto type : {SpyDisruptRocketry::GetOperationHash(), SpyGreatWorkHeist::GetOperationHash(),
+                      SpyRecruitPartisans::GetOperationHash(), SpySabotageProduction::GetOperationHash(),
+                      SpySiphonFunds::GetOperationHash(), SpyStealTechBoost::GetOperationHash(),
+                      xp1::SpyFabricateScandal::GetOperationHash(), xp1::SpyFomentUnrest::GetOperationHash(),
+                      xp1::SpyNeutralizeGovernor::GetOperationHash(), xp2::SpyBreachDam::GetOperationHash()}) {
+        subscriptions.push_back(world.mission_success[type].Subscribe(
+            [this, &world](Int id, const auto* city, bool detected) {
+                OnSpySuccessful(world, id, city, detected);
+            }));
+    }
+    archive_id = NotificationTarget{std::int16_t(owner), 26, 0}.GetBits();
+    Reset(captivity);
+}
+
+// Linux XP2 RVA 0x2af19f0
+void PlayerEspionage::Uninitialize() {
+    for (auto& release : subscriptions) release();
+    subscriptions.clear();
+    archive_id = UINT32_MAX;
+    parent = nullptr;
+    owner = -1;
+}
+
+// Linux XP2 RVA 0x2af16b0
+void PlayerEspionage::OnCityCaptured(spy_operations::World& world, Int, const found_city::Record& city) {
+    const auto& game = world.contacts.game;
+    if (!game.turn_state(owner).alive) return;
+    const auto& diplomacy = world.contacts.relations;
+    if (city.key.owner != owner && !diplomacy.player(owner).HasAllied(city.key.owner, diplomacy)) return;
+    const auto& terrain = world.placement.terrain.builder;
+    auto& roster = terrain.game.grants;
+    for (auto& [id, unit] : roster.players.at(owner).units) {
+        const auto* plot = terrain.yields.map.GetPlot(unit.operations.location);
+        if (!plot || teleport_operations::GetOwningCity(terrain.yields.plots.at(plot->index)) !=
+                         city.GetComponentID() || !teleport_operations::IsSpy(roster.types.at(unit.type))) continue;
+        const auto operation = teleport_operations::GetOperation(unit.GetEspionage());
+        if (operation == -1) continue;
+        auto& actor = world.manager(owner, id);
+        actor.Clear();
+        world.AbortMission(operation, actor);
+    }
+}
+
+// Linux XP2 RVA 0x2af18f0
+void PlayerEspionage::OnSpySuccessful(spy_operations::World& world, Int player,
+                                      const found_city::Record* city, bool) {
+    if (player == -1 || !city || player != GetPlayer().GetID()) return;
+    auto& grants = world.placement.terrain.builder.game.grants;
+    for (auto [yield, percent] : target_yields) {
+        const auto& rates = city->yields.value();
+        const auto amount = rates.GetYield(yield);
+        const auto percent_q8 = Int(UInt(percent) << 8);
+        const auto scaled = Int(std::int64_t(amount) * percent_q8 / (100 * 256));
+        grants.GrantYield(EditPlayer().GetID(), yield, scaled, rates.rules.defs.types);
+    }
+}
+
+// Linux XP2 RVA 0x2af1f30
+void PlayerEspionage::ChangeSpyCapacity(Int delta) {
+    capacity = major ? Int(UInt(capacity) + delta) : 0;
+}
+
+// Linux XP2 RVA 0x2421980
+void PlayerEspionage::ChangeGlobalOffenseBonus(Int delta) {
+    global_offense = Int(UInt(global_offense) + delta);
+}
+
+// Linux XP2 RVA 0x24219a0
+void PlayerEspionage::ChangeGlobalDefenseBonus(Int delta) {
+    global_defense = Int(UInt(global_defense) + delta);
+}
+
+// Linux XP2 RVA 0x2bea380
+Int PlayerEspionage::GetGlobalOffenseBonus() const { return global_offense; }
+
+// Linux XP2 RVA 0x2bea3c0
+Int PlayerEspionage::GetGlobalDefenseBonus() const { return global_defense; }
+
+// Linux XP2 RVA 0x24219d0
+void PlayerEspionage::ChangeExtraStealTechBoosts(Int delta) {
+    extra_boosts = Int(UInt(extra_boosts) + delta);
+}
+
+// Linux XP2 RVA 0x2af3060
+void PlayerEspionage::AddCounterSpyYieldAwardPerLevel(Int yield, Int amount, Int divisor) {
+    counter_yields.push_back({yield, amount, divisor});
+}
+
+// Linux XP2 RVA 0x2af3090
+void PlayerEspionage::RemoveCounterSpyYieldAwardPerLevel(Int yield, Int amount, Int divisor) {
+    // All three equality branches at 0x2af311d..0x2af312e skip the first such row.
+    const auto it = std::ranges::find_if(counter_yields, [&](const auto& row) {
+        return row.yield == yield || row.amount == amount || row.divisor == divisor;
+    });
+    if (it != counter_yields.end()) counter_yields.erase(it);
+}
+
+// Linux XP2 RVA 0x2af3260
+void PlayerEspionage::ChangeTargetCitySpyYieldPercent(Int yield, Int percent) {
+    if (yield == -1) return;
+    const auto it = std::ranges::find(target_yields, yield, &TargetYield::yield);
+    if (it == target_yields.end()) target_yields.push_back({yield, percent});
+    else it->percent = Int(UInt(it->percent) + percent);
+}
+
+// Linux XP2 RVA 0x2af3360
+Int PlayerEspionage::GetTargetCitySpyYieldPercent(Int yield) const {
+    if (yield == -1) return 0;
+    const auto it = std::ranges::find(target_yields, yield, &TargetYield::yield);
+    return it == target_yields.end() ? 0 : it->percent;
+}
 
 // Linux XP2 RVA 0x2af1ad0
 void PlayerEspionage::DoTurn(Int turn) {

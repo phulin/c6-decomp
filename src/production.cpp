@@ -3185,7 +3185,7 @@ std::int32_t UnitTraining::GetNumUnitsFromCity(std::int32_t type, std::uint32_t 
 
 // Linux XP2 RVA 0x21d6390
 std::int32_t PlayerUnitProduction::GetSpyCapacity() const {
-    return spy_capacity;
+    return espionage ? espionage->capacity : spy_capacity;
 }
 
 // Linux XP2 RVA 0x28860b0

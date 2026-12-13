@@ -14,7 +14,10 @@
 
 namespace c6 {
 
-namespace spy_operations { struct Types; }
+namespace spy_operations { struct Types; struct World; }
+namespace initialization { struct Player; }
+namespace elimination { struct Captivity; }
+namespace found_city { struct Record; }
 
 struct AIControl;
 struct TurnUnit;
@@ -191,7 +194,34 @@ struct PlayerEspionage {
                                 std::int32_t result, std::int32_t level);
 
     std::int32_t global_offense = 0, global_defense = 0, extra_boosts = 0;
+    std::int32_t capacity = 0;
+    bool major = true;
     struct CounterYield { std::int32_t yield, amount, divisor; };
+    struct TargetYield { std::int32_t yield, percent; };
+    std::vector<TargetYield> target_yields{};
+    initialization::Player* parent = nullptr;
+    std::uint64_t archive_id = UINT32_MAX;
+    std::vector<std::function<void()>> subscriptions{};
+    void Initialize(initialization::Player&, spy_operations::World&);
+    void Uninitialize();
+    void Reset(elimination::Captivity&);
+    void Assign(const PlayerEspionage&, elimination::Captivity&, const elimination::Captivity&);
+    [[nodiscard]] const initialization::Player& GetPlayer() const;
+    [[nodiscard]] initialization::Player& EditPlayer();
+    void OnCityCaptured(spy_operations::World&, std::int32_t previous, const found_city::Record&);
+    void OnSpySuccessful(spy_operations::World&, std::int32_t player, const found_city::Record*, bool detected);
+
+    void ChangeSpyCapacity(std::int32_t);
+    void ChangeGlobalOffenseBonus(std::int32_t);
+    void ChangeGlobalDefenseBonus(std::int32_t);
+    [[nodiscard]] std::int32_t GetGlobalOffenseBonus() const;
+    [[nodiscard]] std::int32_t GetGlobalDefenseBonus() const;
+    void ChangeExtraStealTechBoosts(std::int32_t);
+    // Yield types are resolved collection indices.
+    void ChangeTargetCitySpyYieldPercent(std::int32_t yield, std::int32_t percent);
+    [[nodiscard]] std::int32_t GetTargetCitySpyYieldPercent(std::int32_t yield) const;
+    void AddCounterSpyYieldAwardPerLevel(std::int32_t yield, std::int32_t amount, std::int32_t divisor);
+    void RemoveCounterSpyYieldAwardPerLevel(std::int32_t yield, std::int32_t amount, std::int32_t divisor);
     std::vector<CounterYield> counter_yields{};
     [[nodiscard]] std::int32_t GetCounterSpyYieldAwardPerLevel(std::int32_t yield) const;
     [[nodiscard]] std::int32_t GetExtraStealTechBoosts() const;
