@@ -34,7 +34,7 @@ rva	implementation	test	status	limits
 0x2914bd0	c6::diplomacy::Manager::OnGameTurnEnded	tests/diplomacy.cpp TestProcessing	implemented	Turn signal supplied, logging omitted
 0x2917030	c6::diplomacy::Session::HasPendingStatement	tests/diplomacy.cpp TestQueries	implemented	Direction 2 checks pending list size alone
 0x2917270	c6::diplomacy::Session::RemoveNextPendingStatement	tests/diplomacy.cpp TestStatements	implemented	Remove first outgoing match
-0x2917360	c6::diplomacy::Session::Validate	tests/diplomacy.cpp TestValidation	implemented	Supplied virtual statement validity predicate
+0x2917360	c6::diplomacy::Session::Validate	tests/diplomacy.cpp TestValidation	implemented	Bound war and proposal validation or supplied predicate
 0x2917470	c6::diplomacy::Session::HasQueuedStatements	tests/diplomacy.cpp TestValidation	implemented	Separate from pending list
 0x29176d0	c6::diplomacy::Session::Add	tests/diplomacy.cpp TestStatements	implemented	Broadcast handler supplied, payload already decoded
 0x2917970	c6::diplomacy::Session::Process	tests/diplomacy.cpp TestStatements	implemented	Supplied virtual process handler

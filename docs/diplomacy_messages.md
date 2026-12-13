@@ -65,6 +65,61 @@ Radius one and delta zero reveal plots without granting current vision.
 Other actions and statement types use the existing processing callbacks.
 There is no built-in response policy.
 
+## Proposal requests and replies
+
+The type table contains the 49 hashes from the XP2 statement registrations.
+The 22 war hashes come from the declaration table. Registration preserves
+the first factory for each key. Type validity checks membership. Creation
+also requires a non-null factory. The manager overload with players sets
+the endpoints after construction and optionally copies three words of
+caller-supplied metadata. Only state and reason go into the variant map.
+The third word has no identified meaning here.
+
+Set `game.proposals` to a `ProposalEffects` borrowing the same
+`WarContext` as [war and peace](war_declaration.md). Its deals context
+supplies valid players, current turn, treasuries and the treaty manager.
+Set the three whole-gold costs from the loaded economic rules. Bind
+`world.contacts` for live visibility or supply `world.game.recheck_visibility`.
+Supply `world.report_statement` for the local recipient's decisions.
+The separate peace binding still uses its own response and result callbacks.
+
+| Statement | Action | Effect |
+|---|---|---|
+| DeclareFriend | SetFriend | Writes friendship and reports from each direction, sender first. Ignore returns 12 for a human recipient. |
+| Delegation | SetDelegation | Charges the sender, establishes the delegation, rechecks visibility and credits the recipient. |
+| Embassy | SetEmbassy | Same payment order, with embassy and capital sight effects. |
+| OpenBorders | SetOpenBorders | Payment surrounds the sender's access count change. |
+| MakeAlliance | SetAllied | The native action body at `0x290e990` returns immediately. |
+| RenewAlliance | RenewAlliance | Resets the duration of an existing alliance. |
+
+For example, `game.SendAction(Delegation::CreateAction(from, to, true))`
+requests a delegation. The first action to a human requests a session.
+The direct statement constructor owns a new action. The generic manager
+factory and the reply builder leave the primary slot empty. On delivery
+each subclass reads both action slots, then rebuilds a missing primary
+action in the initiator's direction. Only friendship derives its two flags
+from the reply. Call `game.AddResponse(id, actor, reply)` for a choice or
+`game.CloseSession(id)` for exit. The queue delivers each message, including
+the action emitted by a reply, in order.
+
+For a nonhuman sender, a human's positive reply sends the embedded action
+before queuing the acknowledgment. Negative and ignore queue the acknowledgment
+first and also send the action. Both paths use flags 3, preserve the gameplay
+endpoints and clear the delivered reply's action. Only the initial history
+entry retains an action. Between humans a refusal requests close without
+sending an action. A paid action with less than the exact Q8 cost leaves both
+treasuries and access unchanged, even though the sender result stays 1.
+
+For nonhuman recipients supply `ProposalEffects::response` at every
+decision, including the second query when an accepted proposal sends its
+action. The optional `result` callback handles nonhuman sender effects.
+The host owns evaluator and partner cache updates, event listeners,
+requirements and gossip. Pending statement validation delegates to the
+embedded action. Supply `valid_action` for friendship and alliance renewal,
+plus `alliance_actions` in loaded reference order for renewal. The first
+resolved action decides. Full availability checks before issuing an order
+remain external.
+
 ## Evidence and limits
 
 The Linux notes in `c6-re/docs/linux-first-contact-statement.md`,
@@ -94,8 +149,19 @@ host replaces an existing entry, so the second slot wins on output.
 Decoding looks for two keys, `0x88916b23` and `0x5540a810`. The host's
 SetVariant at `0x3965590` and setters at `0x395e190` and `0x395e1d0`
 give the nested action tree type 10, flags `0x05000000` and width zero.
-Other proposal statement classes remain open.
-The tests use synthetic inputs and exact expected fields derived from
-the static traces. No engine execution or recorded comparison was made.
-The meeting fixture checks zero gameplay and map draws. Bound turn,
-visibility and reporting effects can themselves consume randomness.
+
+`TestQueuedDelegation` checks the original Linux archives under
+`c6-re/artifacts/linux-diplomatic-delegation` for `native-human-positive-3`,
+`native-human-negative-2` and `native-human-exit-2`. It compares FNV-1a
+fingerprints of the ten command, response, embedded action and close packets
+and the before and after 18-byte gameplay RNG records. It also checks the
+delegation flag, mandatory update count, closed session, selected history
+fields and retained action ownership against `action/delegation-result.json`
+and `inputs/war-delegation-runtime-after.json`. The archived host explicitly
+queued the embedded action after the response. This test uses local loopback.
+The supplied environment uses a cost of 25 and a sender balance of 50.
+Visibility sources, recipient balance and event listeners use synthetic
+inputs. No full engine execution, heap comparison or policy evaluation was
+performed here. Ignore, two-human delivery, other action classes and
+insufficient funds are static-trace tests. The meeting fixture checks zero
+gameplay and map draws. Subscribers can consume randomness.

@@ -60,6 +60,12 @@ struct Participant {
 struct Statement;
 struct Session;
 struct MeetingEffects;
+struct ProposalEffects;
+struct AiStateInformation {
+    Int state = -1;
+    Id reason = UINT32_MAX, auxiliary = UINT32_MAX;
+    bool operator==(const AiStateInformation&) const = default;
+};
 struct WarContext;
 struct WarFailure;
 struct Manager;
@@ -108,6 +114,10 @@ struct Statement {
     // ProposeAction owns both slots. Sending the primary action consumes it.
     std::optional<Action> proposed_action{}, second_action{};
 
+    Id ai_auxiliary = UINT32_MAX; // Third word is absent from the variant map.
+
+    void SetAiInformation(const AiStateInformation&);
+    AiStateInformation GetAiInformation() const;
     Id GetResponseType() const;
     void SetResponseType(Id);
     void SetSubType(Id);
@@ -129,6 +139,9 @@ struct Statement {
     Statement MeetingResponse(Id reply, Id sub, std::optional<Statement> target) const;
 
 };
+
+using StatementFactory = Statement (*)(Id);
+using StatementRegistry = std::map<Id, StatementFactory>;
 
 struct Session {
     Int from, to;
@@ -177,6 +190,7 @@ struct Manager {
     std::function<void(Id, Id, Int)> broadcast_command;
     MeetingEffects* meetings = nullptr;
     WarContext* wars = nullptr;
+    ProposalEffects* proposals = nullptr;
     deals::Manager* deal_manager = nullptr;
     std::function<void(Id, const Fields&)> deal_report{};
     NotificationEffects* notification_effects = nullptr;
@@ -342,6 +356,8 @@ struct PlayerDiplomacy {
     [[nodiscard]] Int GetGrievancesFromPlayer(Int other, const DiplomaticRelations&) const;
     [[nodiscard]] Int GetAllianceLevelWithPlayer(Int other, const DiplomaticRelations&) const;
     [[nodiscard]] Int GetAllianceResearchTurns() const;
+    void RenewAlliance(Int other, DiplomaticRelations&, Int turn);
+    void SetHasDeclaredFriendship(Int other, bool value, DiplomaticRelations&, Int turn);
     void SetHasOpenBordersFrom(Int other, bool open, DiplomaticRelations&, Int turn);
     void IndividualSetHasAllied(Int other, Int type, DiplomaticRelations&, Int turn);
     void SetHasAllied(Int other, Int type, DiplomaticRelations&, Int turn);

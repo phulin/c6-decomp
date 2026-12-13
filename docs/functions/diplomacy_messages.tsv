@@ -15,15 +15,15 @@ rva	implementation	test	status	limits
 0x2910e80	c6::diplomacy::Action::CreateResult	tests/diplomacy_messages.cpp TestActionFields	implemented	Supported statement variants
 0x29124f0	c6::diplomacy::Manager::RestoreSession	tests/diplomacy_messages.cpp TestRestore	implemented	Valid players supplied, sender checked twice
 0x29126f0	c6::diplomacy::Manager::RequestSession	tests/diplomacy_messages.cpp TestRequests	implemented	Valid sender, supported statement factories
-0x29128e0	c6::diplomacy::IsValidStatementType	tests/diplomacy_messages.cpp TestStatementFields	partial	Static subset excludes other proposal classes
-0x2912940	c6::diplomacy::CreateStatement	tests/diplomacy_messages.cpp TestStatementFields	partial	Only null AI information and supported factories
+0x29128e0	c6::diplomacy::IsValidStatementType	tests/diplomacy_messages.cpp TestRegistry	implemented	Stock registrations and caller-supplied tables
+0x2912940	c6::diplomacy::CreateStatement	tests/diplomacy_messages.cpp TestRegistry	implemented	Optional external metadata, no policy evaluation
 0x2912ab0	c6::diplomacy::Manager::AddStatement	tests/diplomacy_messages.cpp TestRequests	implemented	-
 0x2912ae0	c6::diplomacy::Manager::AddResponse	tests/diplomacy_messages.cpp TestMeetings	implemented	-
 0x2912b10	c6::diplomacy::Manager::AddCommand	tests/diplomacy_messages.cpp TestRequests	implemented	-
-0x2912b40	c6::diplomacy::Manager::ProcessStatement	tests/diplomacy_messages.cpp TestDelivery	implemented	Outer player IDs unused, factory subset
-0x2912ba0	c6::diplomacy::CreateStatement	tests/diplomacy_messages.cpp TestStatementFields	partial	Only registered subset in IsValidStatementType
+0x2912b40	c6::diplomacy::Manager::ProcessStatement	tests/diplomacy_messages.cpp TestDelivery	implemented	Outer player IDs unused
+0x2912ba0	c6::diplomacy::CreateStatement	tests/diplomacy_messages.cpp TestRegistry	implemented	Missing key or null factory returns empty
 0x2912d20	c6::diplomacy::Manager::ProcessSession	tests/diplomacy_messages.cpp TestRequests	implemented	Close handled before session command dispatch
-0x2912f20	c6::diplomacy::Manager::ProcessAction	tests/diplomacy_messages.cpp TestDelivery	implemented	External action handlers except bound statement results and war actions
+0x2912f20	c6::diplomacy::Manager::ProcessAction	tests/diplomacy_messages.cpp TestDelivery	implemented	Bound statement results, war and proposal actions, other handlers supplied
 0x2912fa0	c6::diplomacy::CreateAction	tests/diplomacy_messages.cpp TestActionFields	implemented	Native overload ignores AI information
 0x29132a0	c6::diplomacy::Manager::CloseSession	tests/diplomacy_messages.cpp TestRequests	implemented	-
 0x29139a0	c6::diplomacy::CreateAction	tests/diplomacy_messages.cpp TestActionFields	implemented	Static stock action type table
@@ -109,3 +109,63 @@ rva	implementation	test	status	limits
 0x2918160	c6::diplomacy::Statement::GetInitiatorType	tests/deal_messages.cpp TestOfferFields	implemented	-
 0x291ac50	c6::diplomacy::Statement::DealToVariants	tests/deal_messages.cpp TestOfferFields	implemented	Supported proposal stream and numeric statement fields. External choices and event subscribers.
 0x291ad10	c6::diplomacy::Statement::DealFromVariants	tests/deal_messages.cpp TestOfferFields	implemented	Supported proposal stream and numeric statement fields. External choices and event subscribers.
+0x2918c10	c6::diplomacy::DeclareFriend::DeclareFriend	tests/diplomacy_messages.cpp TestProposal	implemented	Empty primary and secondary slots
+0x2918c30	c6::diplomacy::DeclareFriend::DeclareFriend	tests/diplomacy_messages.cpp TestProposal	implemented	Own directed action
+0x2918cc0	c6::diplomacy::DeclareFriend::FromVariants	tests/diplomacy_messages.cpp TestProposal	implemented	Use embedded action or reconstruct from initiator and response
+0x2918d40	c6::diplomacy::DeclareFriend::Create	tests/diplomacy_messages.cpp TestProposal	implemented	Type-only factory
+0x2918db0	c6::diplomacy::DeclareFriend::Create	tests/diplomacy_messages.cpp TestProposal	implemented	Fixed type and supplied endpoints
+0x2918e40	c6::diplomacy::DeclareFriend::Register	tests/diplomacy_messages.cpp TestProposal	implemented	Register type-only factory
+0x290fba0	c6::diplomacy::DeclareFriend::CreateAction	tests/diplomacy_messages.cpp TestProposal	implemented	SetFriend participant factory
+0x29194e0	c6::diplomacy::Delegation::Delegation	tests/diplomacy_messages.cpp TestProposal	implemented	Empty primary and secondary slots
+0x2919500	c6::diplomacy::Delegation::Delegation	tests/diplomacy_messages.cpp TestProposal	implemented	Own directed action
+0x2919590	c6::diplomacy::Delegation::FromVariants	tests/diplomacy_messages.cpp TestProposal	implemented	Use embedded action or reconstruct from initiator and response
+0x29195e0	c6::diplomacy::Delegation::Create	tests/diplomacy_messages.cpp TestProposal	implemented	Type-only factory
+0x2919650	c6::diplomacy::Delegation::Create	tests/diplomacy_messages.cpp TestProposal	implemented	Fixed type and supplied endpoints
+0x29196e0	c6::diplomacy::Delegation::Register	tests/diplomacy_messages.cpp TestProposal	implemented	Register type-only factory
+0x290ef10	c6::diplomacy::Delegation::CreateAction	tests/diplomacy_messages.cpp TestProposal	implemented	SetDelegation participant factory
+0x29199e0	c6::diplomacy::Embassy::Embassy	tests/diplomacy_messages.cpp TestProposal	implemented	Empty primary and secondary slots
+0x2919a00	c6::diplomacy::Embassy::Embassy	tests/diplomacy_messages.cpp TestProposal	implemented	Own directed action
+0x2919a90	c6::diplomacy::Embassy::FromVariants	tests/diplomacy_messages.cpp TestProposal	implemented	Use embedded action or reconstruct from initiator and response
+0x2919ae0	c6::diplomacy::Embassy::Create	tests/diplomacy_messages.cpp TestProposal	implemented	Type-only factory
+0x2919b50	c6::diplomacy::Embassy::Create	tests/diplomacy_messages.cpp TestProposal	implemented	Fixed type and supplied endpoints
+0x2919be0	c6::diplomacy::Embassy::Register	tests/diplomacy_messages.cpp TestProposal	implemented	Register type-only factory
+0x290f720	c6::diplomacy::Embassy::CreateAction	tests/diplomacy_messages.cpp TestProposal	implemented	SetEmbassy participant factory
+0x291a6f0	c6::diplomacy::MakeAlliance::MakeAlliance	tests/diplomacy_messages.cpp TestProposal	implemented	Empty primary and secondary slots
+0x291a710	c6::diplomacy::MakeAlliance::MakeAlliance	tests/diplomacy_messages.cpp TestProposal	implemented	Own directed action
+0x291a7a0	c6::diplomacy::MakeAlliance::FromVariants	tests/diplomacy_messages.cpp TestProposal	implemented	Use embedded action or reconstruct from initiator and response
+0x291a7f0	c6::diplomacy::MakeAlliance::Create	tests/diplomacy_messages.cpp TestProposal	implemented	Type-only factory
+0x291a860	c6::diplomacy::MakeAlliance::Create	tests/diplomacy_messages.cpp TestProposal	implemented	Fixed type and supplied endpoints
+0x291a8f0	c6::diplomacy::MakeAlliance::Register	tests/diplomacy_messages.cpp TestProposal	implemented	Register type-only factory
+0x290ea20	c6::diplomacy::MakeAlliance::CreateAction	tests/diplomacy_messages.cpp TestProposal	implemented	SetAllied participant factory
+0x291b6c0	c6::diplomacy::OpenBorders::OpenBorders	tests/diplomacy_messages.cpp TestProposal	implemented	Empty primary and secondary slots
+0x291b6e0	c6::diplomacy::OpenBorders::OpenBorders	tests/diplomacy_messages.cpp TestProposal	implemented	Own directed action
+0x291b770	c6::diplomacy::OpenBorders::FromVariants	tests/diplomacy_messages.cpp TestProposal	implemented	Use embedded action or reconstruct from initiator and response
+0x291b7c0	c6::diplomacy::OpenBorders::Create	tests/diplomacy_messages.cpp TestProposal	implemented	Type-only factory
+0x291b830	c6::diplomacy::OpenBorders::Create	tests/diplomacy_messages.cpp TestProposal	implemented	Fixed type and supplied endpoints
+0x291b8c0	c6::diplomacy::OpenBorders::Register	tests/diplomacy_messages.cpp TestProposal	implemented	Register type-only factory
+0x2910070	c6::diplomacy::OpenBorders::CreateAction	tests/diplomacy_messages.cpp TestProposal	implemented	SetOpenBorders participant factory
+0x291be00	c6::diplomacy::RenewAlliance::RenewAlliance	tests/diplomacy_messages.cpp TestProposal	implemented	Empty primary and secondary slots
+0x291be20	c6::diplomacy::RenewAlliance::RenewAlliance	tests/diplomacy_messages.cpp TestProposal	implemented	Own directed action
+0x291beb0	c6::diplomacy::RenewAlliance::FromVariants	tests/diplomacy_messages.cpp TestProposal	implemented	Use embedded action or reconstruct from initiator and response
+0x291bf00	c6::diplomacy::RenewAlliance::Create	tests/diplomacy_messages.cpp TestProposal	implemented	Type-only factory
+0x291bf70	c6::diplomacy::RenewAlliance::Create	tests/diplomacy_messages.cpp TestProposal	implemented	Fixed type and supplied endpoints
+0x291c000	c6::diplomacy::RenewAlliance::Register	tests/diplomacy_messages.cpp TestProposal	implemented	Register type-only factory
+0x290e7e0	c6::diplomacy::RenewAlliance::CreateAction	tests/diplomacy_messages.cpp TestProposal	implemented	RenewAlliance participant factory
+0x29135d0	c6::diplomacy::RegisterStatement	tests/diplomacy_messages.cpp TestRegistry	implemented	Insert without replacing an existing key
+0x2919130	c6::diplomacy::DeclareWar::Register	tests/diplomacy_messages.cpp TestRegistry	implemented	All 22 declaration hashes
+0x2915490	c6::diplomacy::Statement::SetAiInformation	tests/diplomacy_messages.cpp TestRegistry	implemented	Copy three words supplied externally
+0x29199b0	c6::diplomacy::Statement::GetAiInformation	tests/diplomacy_messages.cpp TestRegistry	implemented	Return value copy of the three metadata words
+0x290eb90	c6::diplomacy::ProposalEffects::SetDelegation	tests/diplomacy_messages.cpp TestProposalActions, TestQueuedDelegation	implemented	External cost, choices, result and subscribers. Archived packet and selected outcome checks
+0x290edf0	c6::diplomacy::ProposalEffects::ValidDelegation	tests/diplomacy_messages.cpp TestProposalValidity	implemented	Uses context participants and war state
+0x290f440	c6::diplomacy::ProposalEffects::SetEmbassy	tests/diplomacy_messages.cpp TestProposalActions	implemented	Shared treasuries, supplied cost, choices, reports and visibility sources
+0x290f6a0	c6::diplomacy::ProposalEffects::ValidEmbassy	tests/diplomacy_messages.cpp TestProposalValidity	implemented	Always true
+0x290fd40	c6::diplomacy::ProposalEffects::SetOpenBorders	tests/diplomacy_messages.cpp TestProposalActions	implemented	Shared treasuries and border counts, supplied cost and decisions
+0x290ff50	c6::diplomacy::ProposalEffects::ValidOpenBorders	tests/diplomacy_messages.cpp TestProposalValidity	implemented	Uses context participants and war state
+0x290f8d0	c6::diplomacy::ProposalEffects::SetFriend	tests/diplomacy_messages.cpp TestProposalActions	implemented	External decisions and result, both directional setters
+0x290fa70	c6::diplomacy::ProposalEffects::ValidFriend	tests/diplomacy_messages.cpp TestProposalValidity	implemented	External diplomatic action validation
+0x290e990	c6::diplomacy::ProposalEffects::SetAllied	tests/diplomacy_messages.cpp TestProposalActions	implemented	Empty native action body
+0x290e9a0	c6::diplomacy::ProposalEffects::ValidAllied	tests/diplomacy_messages.cpp TestProposalValidity	implemented	Always true
+0x290e4e0	c6::diplomacy::ProposalEffects::Renew	tests/diplomacy_messages.cpp TestProposalActions	implemented	External decisions and result
+0x290e610	c6::diplomacy::ProposalEffects::ValidRenewal	tests/diplomacy_messages.cpp TestProposalValidity	implemented	Supplied alliance action references and validity callback
+0x2aacdc0	c6::diplomacy::PlayerDiplomacy::SetHasDeclaredFriendship	tests/diplomacy_messages.cpp TestProposalActions	implemented	Live relationship and supplied report
+0x2aab140	c6::diplomacy::PlayerDiplomacy::RenewAlliance	tests/diplomacy_messages.cpp TestProposalActions	implemented	Live relationship and current turn

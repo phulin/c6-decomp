@@ -88,6 +88,7 @@ struct WarContext {
 [[nodiscard]] bool WarTypeNeedsDenouncement(Id);
 
 struct DeclareWar {
+    static void Register(StatementRegistry&);
     [[nodiscard]] static bool Registered(Id type);
     [[nodiscard]] static Statement Create(Id type);
     [[nodiscard]] static Statement Create(Id type, Int from, Int to);

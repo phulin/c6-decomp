@@ -3,7 +3,7 @@
 #include "c6/contact.hpp"
 #include "c6/deal_messages.hpp"
 #include "c6/pillage.hpp"
-#include "c6/war_declaration.hpp"
+#include "c6/treaty_terms.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -11,7 +11,6 @@
 
 namespace c6::diplomacy {
 namespace {
-const auto peace_registration = MakePeace::Register();
 constexpr Id statement_type = 0xbaef29be, action_type = 0xecdf8382;
 constexpr Id from_player = 0x9c594aff, to_player = 0x18383f56;
 constexpr Id response_type = 0x07b76848;
@@ -46,21 +45,38 @@ void Load(const Collection& fields, Id key, T& destination) {
     }
 }
 
+using Reader = void (*)(Statement&, const Fields&, std::span<const Id>);
+
+Reader ProposalReader(Id type) {
+    switch (type) {
+    case DeclareFriend::statement_type: return DeclareFriend::FromVariants;
+    case Delegation::statement_type: return Delegation::FromVariants;
+    case Embassy::statement_type: return Embassy::FromVariants;
+    case MakeAlliance::statement_type: return MakeAlliance::FromVariants;
+    case MakePeace::statement_type: return MakePeace::FromVariants;
+    case OpenBorders::statement_type: return OpenBorders::FromVariants;
+    case RenewAlliance::statement_type: return RenewAlliance::FromVariants;
+    default: return nullptr;
+    }
+}
+
 void WriteStatement(const Statement& s, Fields& fields, const Session* session = nullptr) {
     if (Meeting(s.type)) s.MeetingToVariants(fields, session);
     else if (deal_messages::IsDeal(s.type)) s.DealToVariants(fields, session);
-    else if (s.type == MakePeace::statement_type) ProposeAction::ToVariants(s, fields, session);
+    else if (IsProposal(s.type)) ProposeAction::ToVariants(s, fields, session);
     else s.ToVariants(fields, session);
 }
 
 void ReadStatement(Statement& s, const Fields& fields, std::span<const Id> wars) {
     if (Meeting(s.type)) s.MeetingFromVariants(fields);
     else if (deal_messages::IsDeal(s.type)) s.DealFromVariants(fields);
-    else if (s.type == MakePeace::statement_type) MakePeace::FromVariants(s, fields, wars);
+    else if (auto read = ProposalReader(s.type)) read(s, fields, wars);
     else s.FromVariants(fields);
 }
 
 } // namespace
+
+bool IsProposal(Id type) { return ProposalReader(type) != nullptr; }
 
 // Linux XP2 RVA 0x2d2bed0
 std::optional<Statement> CreateNoticeStatement(const Fields& fields, std::span<const Id> wars) {
@@ -271,36 +287,269 @@ Action Action::CreateResult(const Statement& source) {
     return action;
 }
 
-// Partial registry. Other proposal classes remain external.
+// Linux XP2 RVA 0x290fba0
+Action DeclareFriend::CreateAction(Int from, Int to, bool enabled, bool ignored) {
+    Action action{from, to, action_type};
+    action.enabled = enabled;
+    action.alternate = ignored;
+    return action;
+}
+
+// Linux XP2 RVA 0x2918c10
+DeclareFriend::DeclareFriend(Id id) : ProposeAction(id) {}
+
+// Linux XP2 RVA 0x2918c30
+DeclareFriend::DeclareFriend(Id id, Int sender, Int recipient) : ProposeAction(id, sender, recipient) {
+    proposed_action = CreateAction(GetInitiator(), GetOtherPlayer(GetInitiator()), true, false);
+}
+
+// Linux XP2 RVA 0x2918cc0
+void DeclareFriend::FromVariants(Statement& s, const Fields& fields, std::span<const Id> wars) {
+    ProposeAction::FromVariants(s, fields, wars);
+    if (!s.proposed_action)
+        s.proposed_action = CreateAction(s.initiator, s.GetOtherPlayer(s.initiator),
+                                         s.response != 0x164480cd, s.response == 0x8fb405fd);
+}
+
+// Linux XP2 RVA 0x2918d40
+Statement DeclareFriend::Create(Id id) { return DeclareFriend{id}; }
+
+// Linux XP2 RVA 0x2918db0
+Statement DeclareFriend::Create(Int from, Int to) { return DeclareFriend{statement_type, from, to}; }
+
+// Linux XP2 RVA 0x2918e40
+void DeclareFriend::Register(StatementRegistry& registry) {
+    RegisterStatement(registry, statement_type, &Create);
+}
+
+// Linux XP2 RVA 0x290ef10
+Action Delegation::CreateAction(Int from, Int to, bool enabled) {
+    Action action{from, to, action_type};
+    action.enabled = enabled;
+    return action;
+}
+
+// Linux XP2 RVA 0x29194e0
+Delegation::Delegation(Id id) : ProposeAction(id) {}
+
+// Linux XP2 RVA 0x2919500
+Delegation::Delegation(Id id, Int sender, Int recipient) : ProposeAction(id, sender, recipient) {
+    proposed_action = CreateAction(GetInitiator(), GetOtherPlayer(GetInitiator()), true);
+}
+
+// Linux XP2 RVA 0x2919590
+void Delegation::FromVariants(Statement& s, const Fields& fields, std::span<const Id> wars) {
+    ProposeAction::FromVariants(s, fields, wars);
+    if (!s.proposed_action)
+        s.proposed_action = CreateAction(s.initiator, s.GetOtherPlayer(s.initiator), true);
+}
+
+// Linux XP2 RVA 0x29195e0
+Statement Delegation::Create(Id id) { return Delegation{id}; }
+
+// Linux XP2 RVA 0x2919650
+Statement Delegation::Create(Int from, Int to) { return Delegation{statement_type, from, to}; }
+
+// Linux XP2 RVA 0x29196e0
+void Delegation::Register(StatementRegistry& registry) {
+    RegisterStatement(registry, statement_type, &Create);
+}
+
+// Linux XP2 RVA 0x290f720
+Action Embassy::CreateAction(Int from, Int to, bool enabled) {
+    Action action{from, to, action_type};
+    action.enabled = enabled;
+    return action;
+}
+
+// Linux XP2 RVA 0x29199e0
+Embassy::Embassy(Id id) : ProposeAction(id) {}
+
+// Linux XP2 RVA 0x2919a00
+Embassy::Embassy(Id id, Int sender, Int recipient) : ProposeAction(id, sender, recipient) {
+    proposed_action = CreateAction(GetInitiator(), GetOtherPlayer(GetInitiator()), true);
+}
+
+// Linux XP2 RVA 0x2919a90
+void Embassy::FromVariants(Statement& s, const Fields& fields, std::span<const Id> wars) {
+    ProposeAction::FromVariants(s, fields, wars);
+    if (!s.proposed_action)
+        s.proposed_action = CreateAction(s.initiator, s.GetOtherPlayer(s.initiator), true);
+}
+
+// Linux XP2 RVA 0x2919ae0
+Statement Embassy::Create(Id id) { return Embassy{id}; }
+
+// Linux XP2 RVA 0x2919b50
+Statement Embassy::Create(Int from, Int to) { return Embassy{statement_type, from, to}; }
+
+// Linux XP2 RVA 0x2919be0
+void Embassy::Register(StatementRegistry& registry) {
+    RegisterStatement(registry, statement_type, &Create);
+}
+
+// Linux XP2 RVA 0x290ea20
+Action MakeAlliance::CreateAction(Int from, Int to, bool enabled) {
+    Action action{from, to, action_type};
+    action.enabled = enabled;
+    return action;
+}
+
+// Linux XP2 RVA 0x291a6f0
+MakeAlliance::MakeAlliance(Id id) : ProposeAction(id) {}
+
+// Linux XP2 RVA 0x291a710
+MakeAlliance::MakeAlliance(Id id, Int sender, Int recipient) : ProposeAction(id, sender, recipient) {
+    proposed_action = CreateAction(GetInitiator(), GetOtherPlayer(GetInitiator()), true);
+}
+
+// Linux XP2 RVA 0x291a7a0
+void MakeAlliance::FromVariants(Statement& s, const Fields& fields, std::span<const Id> wars) {
+    ProposeAction::FromVariants(s, fields, wars);
+    if (!s.proposed_action)
+        s.proposed_action = CreateAction(s.initiator, s.GetOtherPlayer(s.initiator), true);
+}
+
+// Linux XP2 RVA 0x291a7f0
+Statement MakeAlliance::Create(Id id) { return MakeAlliance{id}; }
+
+// Linux XP2 RVA 0x291a860
+Statement MakeAlliance::Create(Int from, Int to) { return MakeAlliance{statement_type, from, to}; }
+
+// Linux XP2 RVA 0x291a8f0
+void MakeAlliance::Register(StatementRegistry& registry) {
+    RegisterStatement(registry, statement_type, &Create);
+}
+
+// Linux XP2 RVA 0x2910070
+Action OpenBorders::CreateAction(Int from, Int to, bool enabled) {
+    Action action{from, to, action_type};
+    action.enabled = enabled;
+    return action;
+}
+
+// Linux XP2 RVA 0x291b6c0
+OpenBorders::OpenBorders(Id id) : ProposeAction(id) {}
+
+// Linux XP2 RVA 0x291b6e0
+OpenBorders::OpenBorders(Id id, Int sender, Int recipient) : ProposeAction(id, sender, recipient) {
+    proposed_action = CreateAction(GetInitiator(), GetOtherPlayer(GetInitiator()), true);
+}
+
+// Linux XP2 RVA 0x291b770
+void OpenBorders::FromVariants(Statement& s, const Fields& fields, std::span<const Id> wars) {
+    ProposeAction::FromVariants(s, fields, wars);
+    if (!s.proposed_action)
+        s.proposed_action = CreateAction(s.initiator, s.GetOtherPlayer(s.initiator), true);
+}
+
+// Linux XP2 RVA 0x291b7c0
+Statement OpenBorders::Create(Id id) { return OpenBorders{id}; }
+
+// Linux XP2 RVA 0x291b830
+Statement OpenBorders::Create(Int from, Int to) { return OpenBorders{statement_type, from, to}; }
+
+// Linux XP2 RVA 0x291b8c0
+void OpenBorders::Register(StatementRegistry& registry) {
+    RegisterStatement(registry, statement_type, &Create);
+}
+
+// Linux XP2 RVA 0x290e7e0
+Action RenewAlliance::CreateAction(Int from, Int to, bool enabled) {
+    Action action{from, to, action_type};
+    action.enabled = enabled;
+    return action;
+}
+
+// Linux XP2 RVA 0x291be00
+RenewAlliance::RenewAlliance(Id id) : ProposeAction(id) {}
+
+// Linux XP2 RVA 0x291be20
+RenewAlliance::RenewAlliance(Id id, Int sender, Int recipient) : ProposeAction(id, sender, recipient) {
+    proposed_action = CreateAction(GetInitiator(), GetOtherPlayer(GetInitiator()), true);
+}
+
+// Linux XP2 RVA 0x291beb0
+void RenewAlliance::FromVariants(Statement& s, const Fields& fields, std::span<const Id> wars) {
+    ProposeAction::FromVariants(s, fields, wars);
+    if (!s.proposed_action)
+        s.proposed_action = CreateAction(s.initiator, s.GetOtherPlayer(s.initiator), true);
+}
+
+// Linux XP2 RVA 0x291bf00
+Statement RenewAlliance::Create(Id id) { return RenewAlliance{id}; }
+
+// Linux XP2 RVA 0x291bf70
+Statement RenewAlliance::Create(Int from, Int to) { return RenewAlliance{statement_type, from, to}; }
+
+// Linux XP2 RVA 0x291c000
+void RenewAlliance::Register(StatementRegistry& registry) {
+    RegisterStatement(registry, statement_type, &Create);
+}
+
+// Linux XP2 RVA 0x29135d0
+bool RegisterStatement(StatementRegistry& registry, Id type, StatementFactory factory) {
+    registry.emplace(type, factory);
+    return true;
+}
+
+namespace {
+Statement PlainStatement(Id type) { return {-1, -1, type, UINT32_MAX}; }
+
+StatementRegistry BuildRegistry() {
+    StatementRegistry registry;
+    DeclareWar::Register(registry);
+    registry.insert(MakePeace::Register());
+    DeclareFriend::Register(registry);
+    Delegation::Register(registry);
+    Embassy::Register(registry);
+    MakeAlliance::Register(registry);
+    OpenBorders::Register(registry);
+    RenewAlliance::Register(registry);
+    for (Id type : std::initializer_list<Id>{
+             hospitality, neutral, exchange, invite, visit, deal_messages::make_deal,
+             deal_messages::make_demand, response_type, 0x7f2fc718, 0x95fde458, 0x07ad627c,
+             0xbdc2fdab, 0xfd477c47, 0x20592d83, 0x9ba93cc2, 0x7e1dc89c, 0x3bde59e3,
+             0x379ac48b, 0x601660d6, 0x8e012493})
+        RegisterStatement(registry, type, PlainStatement);
+    return registry;
+}
+} // namespace
+
+const StatementRegistry& StockStatements() {
+    static const auto registry = BuildRegistry();
+    return registry;
+}
+
 // Linux XP2 RVA 0x29128e0
-bool IsValidStatementType(Id type) {
-    if (type == peace_registration.first) return true;
-    if (Meeting(type) || deal_messages::IsDeal(type) || DeclareWar::Registered(type)) return true;
-    switch (type) {
-    case response_type: case 0x7f2fc718: case 0x95fde458: case 0x07ad627c:
-    case 0xbdc2fdab: case 0xfd477c47: case 0x20592d83: case 0x9ba93cc2:
-    case 0x7e1dc89c: case 0x3bde59e3: case 0x379ac48b: case 0x601660d6:
-    case 0x8e012493: return true;
-    default: return false;
-    }
+bool IsValidStatementType(Id type, const StatementRegistry& registry) {
+    return registry.contains(type);
 }
 
-// Partial registry, as above.
 // Linux XP2 RVA 0x2912ba0
-std::optional<Statement> CreateStatement(Id type) {
-    if (type == peace_registration.first) return peace_registration.second(type);
-    if (DeclareWar::Registered(type)) return DeclareWar::Create(type);
-    if (!IsValidStatementType(type)) return {};
-    return Statement{-1, -1, type, UINT32_MAX};
+std::optional<Statement> CreateStatement(Id type, const StatementRegistry& registry) {
+    auto it = registry.find(type);
+    if (it == registry.end() || !it->second) return {};
+    return it->second(type);
 }
 
-// Partial. This path calls Create without optional AI information.
+// Linux XP2 RVA 0x2915490
+void Statement::SetAiInformation(const AiStateInformation& info) {
+    ai_auxiliary = info.auxiliary;
+    ai_state = info.state;
+    reason = info.reason;
+}
+
+// Linux XP2 RVA 0x29199b0
+AiStateInformation Statement::GetAiInformation() const { return {ai_state, reason, ai_auxiliary}; }
+
 // Linux XP2 RVA 0x2912940
-std::optional<Statement> CreateStatement(Id type, Int from, Int to) {
+std::optional<Statement> CreateStatement(Id type, Int from, Int to, const AiStateInformation* info) {
     auto statement = CreateStatement(type);
     if (statement) {
-        statement->from = from;
-        statement->to = to;
+        statement->SetFromPlayer(from);
+        statement->SetToPlayer(to);
+        if (info) statement->SetAiInformation(*info);
     }
     return statement;
 }
@@ -662,10 +911,171 @@ bool Manager::ProcessAction(Int from, Int to, const ActionFields& fields) {
     return ProcessAction(action);
 }
 
+namespace {
+bool DistinctPlayers(const deals::Context& game, const Action& a) {
+    return game.Valid(a.from) && game.Valid(a.to) && a.from != a.to;
+}
+
+Int Response(const ProposalEffects& effects, const Action& a) {
+    if (!effects.response) throw std::logic_error("missing external action response");
+    return effects.response(a, a.from);
+}
+
+void ReportResult(const ProposalEffects& effects, const Action& a, Manager& game, Int value) {
+    if (game.IsAI(a.from) && effects.result) effects.result(a, a.to, value);
+}
+
+void SetMission(WarContext& world, const Action& a) {
+    auto& actor = world.treaties().relations.player(a.from);
+    if (a.type == Delegation::action_type) actor.SetHasDelegationAt(a.to, a.enabled, world);
+    else actor.SetHasEmbassyAt(a.to, a.enabled, world);
+    if (world.contacts) actor.RecheckVisibilityOn(a.to, *world.contacts);
+    else if (world.game.recheck_visibility) world.game.recheck_visibility(a.from, a.to);
+}
+
+void ChangeAccess(WarContext& world, const Action& a) {
+    if (a.type != OpenBorders::action_type) return SetMission(world, a);
+    auto& relations = world.treaties().relations;
+    relations.player(a.from).SetHasOpenBordersFrom(a.to, a.enabled, relations, world.game.turn);
+}
+
+// Delegations, embassies and open borders check affordability only after
+// getting a response. Insufficient funds still leave the result at one.
+void PaidAction(const ProposalEffects& effects, const Action& a, Manager& game,
+                Statement (*proposal)(Int, Int), const std::optional<Int>& price) {
+    if (a.from == a.to) return;
+    auto& world = effects.world;
+    if (!a.enabled) return ChangeAccess(world, a);
+    const bool human = !game.IsAI(a.to);
+    if (human && SetWarState::ShowUI(a)) {
+        game.RequestSession(proposal(a.from, a.to));
+        return;
+    }
+    const Int result = human ? 1 : Response(effects, a);
+    if (result == 1) {
+        if (!price) throw std::logic_error("missing diplomatic action cost");
+        const Id cost = Id(*price) << 8;
+        auto& sender = world.game.players.at(a.from).treasury;
+        if (sender.GetGoldBalance() >= Int(cost)) {
+            sender.ChangeGoldBalance(Int(0u - cost));
+            ChangeAccess(world, a);
+            world.game.players.at(a.to).treasury.ChangeGoldBalance(Int(cost));
+        }
+    }
+    ReportResult(effects, a, game, result);
+}
+} // namespace
+
+// Linux XP2 RVA 0x290eb90
+void ProposalEffects::SetDelegation(const Action& a, Manager& game) const {
+    PaidAction(*this, a, game, Delegation::Create, delegation_cost);
+}
+
+// Linux XP2 RVA 0x290edf0
+bool ProposalEffects::ValidDelegation(const Action& a) const {
+    return DistinctPlayers(world.game, a) && (!a.enabled || !world.game.AtWar(a.from, a.to));
+}
+
+// Linux XP2 RVA 0x290f440
+void ProposalEffects::SetEmbassy(const Action& a, Manager& game) const {
+    PaidAction(*this, a, game, Embassy::Create, embassy_cost);
+}
+
+// Linux XP2 RVA 0x290f6a0
+bool ProposalEffects::ValidEmbassy() const { return true; }
+
+// Linux XP2 RVA 0x290fd40
+void ProposalEffects::SetOpenBorders(const Action& a, Manager& game) const {
+    PaidAction(*this, a, game, OpenBorders::Create, open_borders_cost);
+}
+
+// Linux XP2 RVA 0x290ff50
+bool ProposalEffects::ValidOpenBorders(const Action& a) const {
+    return DistinctPlayers(world.game, a) && (!a.enabled || !world.game.AtWar(a.from, a.to));
+}
+
+// Linux XP2 RVA 0x2aacdc0
+void PlayerDiplomacy::SetHasDeclaredFriendship(Int other, bool value, DiplomaticRelations& relations, Int turn) {
+    relations.SetHasDeclaredFriendship(player, other, value, turn);
+    if (value && relations.effects.report) relations.effects.report(0x04d49a86, player, other, -1);
+}
+
+// Linux XP2 RVA 0x290f8d0
+void ProposalEffects::SetFriend(const Action& a, Manager& game) const {
+    if (a.from == a.to) return;
+    const auto set = [&] {
+        auto& r = world.treaties().relations;
+        r.player(a.from).SetHasDeclaredFriendship(a.to, a.enabled, r, world.game.turn);
+        r.player(a.to).SetHasDeclaredFriendship(a.from, a.enabled, r, world.game.turn);
+    };
+    if (!a.enabled) return set();
+    const bool human = !game.IsAI(a.to);
+    if (human && SetWarState::ShowUI(a)) {
+        game.RequestSession(DeclareFriend::Create(a.from, a.to));
+        return;
+    }
+    const Int value = human ? (a.alternate ? 12 : 1) : Response(*this, a);
+    if (value == 1) set();
+    ReportResult(*this, a, game, value);
+}
+
+// Linux XP2 RVA 0x290fa70
+bool ProposalEffects::ValidFriend(const Action& a) const {
+    if (!DistinctPlayers(world.game, a)) return false;
+    if (!a.enabled) return true;
+    if (!valid_action) throw std::logic_error("missing diplomatic action validity");
+    return valid_action(a.from, 0xe6955567, a.to);
+}
+
+// Linux XP2 RVA 0x290e990
+void ProposalEffects::SetAllied() const {}
+
+// Linux XP2 RVA 0x290e9a0
+bool ProposalEffects::ValidAllied() const { return true; }
+
+// Linux XP2 RVA 0x2aab140
+void PlayerDiplomacy::RenewAlliance(Int other, DiplomaticRelations& relations, Int turn) {
+    relations.ResetAllianceDuration(player, other, turn);
+}
+
+// Linux XP2 RVA 0x290e4e0
+void ProposalEffects::Renew(const Action& a, Manager& game) const {
+    if (a.from == a.to || !a.enabled) return;
+    const bool human = !game.IsAI(a.to);
+    if (human && SetWarState::ShowUI(a)) {
+        game.RequestSession(RenewAlliance::Create(a.from, a.to));
+        return;
+    }
+    const Int value = human ? 1 : Response(*this, a);
+    if (value == 1) {
+        auto& r = world.treaties().relations;
+        r.player(a.from).RenewAlliance(a.to, r, world.game.turn);
+    }
+    ReportResult(*this, a, game, value);
+}
+
+// Linux XP2 RVA 0x290e610
+bool ProposalEffects::ValidRenewal(const Action& a) const {
+    if (!DistinctPlayers(world.game, a)) return false;
+    if (!a.enabled) return true;
+    const Int type = world.treaties().relations.GetAllianceType(a.from, a.to);
+    if (type == -1) return false;
+    const auto it = alliance_actions.find(type);
+    if (it == alliance_actions.end()) return false;
+    for (const auto& action : it->second) {
+        if (!action) continue;
+        if (!valid_action) throw std::logic_error("missing diplomatic action validity");
+        return valid_action(a.from, Id(*action), a.to);
+    }
+    return false;
+}
+
 void Manager::Dispatch(Statement& statement, Session* owner) {
     if (wars && DeclareWar::Registered(statement.type)) DeclareWar::Process(statement, owner, *this, *wars);
     else if (wars && statement.type == MakePeace::statement_type)
         ProposeAction::Process(statement, owner, *this, *wars);
+    else if (proposals && IsProposal(statement.type) && statement.type != MakePeace::statement_type)
+        ProposeAction::Process(statement, owner, *this, proposals->world);
     else if (meetings && Meeting(statement.type)) meetings->ProcessMeeting(statement, owner, *this);
     else if (deal_manager && deal_messages::IsDeal(statement.type))
         deal_messages::Process(statement, owner, *this, *deal_manager);
@@ -673,6 +1083,16 @@ void Manager::Dispatch(Statement& statement, Session* owner) {
 }
 
 void Manager::Dispatch(const Action& action) {
+    if (proposals) {
+        switch (action.type) {
+        case DeclareFriend::action_type: return proposals->SetFriend(action, *this);
+        case Delegation::action_type: return proposals->SetDelegation(action, *this);
+        case Embassy::action_type: return proposals->SetEmbassy(action, *this);
+        case MakeAlliance::action_type: return proposals->SetAllied();
+        case OpenBorders::action_type: return proposals->SetOpenBorders(action, *this);
+        case RenewAlliance::action_type: return proposals->Renew(action, *this);
+        }
+    }
     if (wars && action.type == SetWarState::type) SetWarState::Process(action, *this, *wars);
     else if (meetings && action.type == statement_result) meetings->ProcessResult(action);
     else if (process_action) process_action(action);

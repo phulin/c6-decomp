@@ -110,6 +110,13 @@ Statement DeclareWar::Create(Id type, Int from, Int to) {
     return statement;
 }
 
+// Linux XP2 RVA 0x2919130
+void DeclareWar::Register(StatementRegistry& registry) {
+    for (const auto& row : declarations) RegisterStatement(registry, row.statement, &Create);
+    for (const auto& row : declarations)
+        if (row.statement != row.joint_statement) RegisterStatement(registry, row.joint_statement, &Create);
+}
+
 bool DeclareWar::Registered(Id type) {
     return std::ranges::any_of(declarations, [type](const auto& row) {
         return row.statement == type || row.joint_statement == type;
@@ -165,6 +172,18 @@ bool ProposeAction::ActionRequiresResponse(const Statement& s) {
 bool ProposeAction::IsValid(const Statement& s, const Manager& game) {
     if (!s.proposed_action) return true;
     if (s.proposed_action->type == SetWarState::type) return SetWarState::IsValid();
+    if (game.proposals) {
+        auto& p = *game.proposals;
+        const auto& action = *s.proposed_action;
+        switch (action.type) {
+        case DeclareFriend::action_type: return p.ValidFriend(action);
+        case Delegation::action_type: return p.ValidDelegation(action);
+        case Embassy::action_type: return p.ValidEmbassy();
+        case MakeAlliance::action_type: return p.ValidAllied();
+        case OpenBorders::action_type: return p.ValidOpenBorders(action);
+        case RenewAlliance::action_type: return p.ValidRenewal(action);
+        }
+    }
     return !game.valid || game.valid(s);
 }
 
@@ -174,8 +193,10 @@ void ProposeAction::Process(Statement& s, const Session* owner, Manager& game, c
     const Id reply = s.GetResponseType();
     if (reply == initial) {
         if (!game.IsAI(s.to)) return ProcessBase(s, owner, game, world.report_statement);
-        if (!world.peace_response) throw std::logic_error("missing external peace response");
-        const Int result = world.peace_response(s.proposed_action.value(), s.from);
+        const auto& decide = s.type != MakePeace::statement_type && game.proposals
+                           ? game.proposals->response : world.peace_response;
+        if (!decide) throw std::logic_error("missing external proposal response");
+        const Int result = decide(s.proposed_action.value(), s.from);
         if (result == 1) {
             game.SendAction(s.proposed_action, 1);
             s.proposed_action.reset();

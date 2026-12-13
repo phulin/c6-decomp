@@ -22,7 +22,7 @@ rva	implementation	test	status	limits
 0x291b9d0	c6::diplomacy::ProposeAction::Process	tests/war_declaration.cpp PeaceResponses	implemented	External choices. See tests/diplomacy_messages.cpp TestQueuedPeace for human delivery
 0x291bc20	c6::diplomacy::ProposeAction::GetActionType	tests/war_declaration.cpp PeaceFactories	implemented	Absent action returns unsigned -1
 0x291bc40	c6::diplomacy::ProposeAction::ActionRequiresResponse	tests/war_declaration.cpp PeaceFactories	implemented	Initial statements only
-0x291bc50	c6::diplomacy::ProposeAction::IsValid	tests/war_declaration.cpp PeaceFactories	implemented	Non-war action validity supplied
+0x291bc50	c6::diplomacy::ProposeAction::IsValid	tests/war_declaration.cpp PeaceFactories	implemented	Bound proposal action validity or supplied predicate
 0x291bc70	c6::diplomacy::ProposeAction::ToVariants	tests/war_declaration.cpp PeaceVariants	implemented	Both slots write the same key. See tests/diplomacy_messages.cpp TestStreams
 0x291bd90	c6::diplomacy::ProposeAction::FromVariants	tests/war_declaration.cpp PeaceVariants	implemented	Two distinct input keys, stock action codecs
 0x2aa4de0	c6::diplomacy::PlayerDiplomacy::DeclareWarOn	tests/war_declaration.cpp Teams	implemented	Living team order supplied. See also ArchivedSurprise

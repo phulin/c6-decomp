@@ -29,7 +29,7 @@ Notice ResolveNotice(const Manager& manager, Int owner, Id id, const Notice& met
     auto it = payloads.find(id);
     if (it == payloads.end() || metadata.expired) return metadata;
     const auto s = CreateNoticeStatement(it->second, manager.war_types);
-    if (!s || s->type != MakePeace::statement_type) return metadata;
+    if (!s || !IsProposal(s->type)) return metadata;
     return {NoticeOtherPlayer(it->second, owner), ProposeAction::GetActionType(*s), 0,
             ProposeAction::ActionRequiresResponse(*s)};
 }
@@ -252,7 +252,8 @@ void Session::Validate(const Manager& manager) {
     for (auto it = pending.begin(); it != pending.end();) {
         bool valid;
         if (manager.wars && DeclareWar::Registered(it->type)) valid = DeclareWar::IsValid();
-        else if (manager.wars && it->type == MakePeace::statement_type)
+        else if (IsProposal(it->type) && (it->type == MakePeace::statement_type
+                                          ? manager.wars != nullptr : manager.proposals != nullptr))
             valid = ProposeAction::IsValid(*it, manager);
         else valid = !manager.valid || manager.valid(*it);
         if (!valid) it = pending.erase(it);

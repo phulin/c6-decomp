@@ -1,9 +1,11 @@
 #include "c6/diplomacy_messages.hpp"
+#include "c6/contact.hpp"
 #include "c6/visibility.hpp"
 #include "c6/treaty_terms.hpp"
 #include "c6/war_declaration.hpp"
 
 #include <iostream>
+#include <iterator>
 #include <stdexcept>
 
 namespace {
@@ -138,6 +140,75 @@ void TestStatementFields() {
     Statement plain{0, 1, response};
     Check(plain.MakeResponse(12).to == 0 && plain.MakeResponse(13, 99).subtype == 99,
           "base response");
+}
+
+template<class Proposal>
+void TestProposal(Id type, Id action_type, const Action& action) {
+    StatementRegistry registry;
+    Proposal::Register(registry);
+    Check(registry.size() == 1 && registry.at(type)(17).type == 17, "registered factory takes type");
+    const Proposal blank{type};
+    const auto factory = Proposal::Create(type);
+    Check(!blank.proposed_action && !blank.second_action && blank.session == UINT32_MAX &&
+          factory.type == type && factory.from == -1 && !factory.proposed_action, "empty proposal");
+    const Proposal direct{type, 2, 1};
+    const auto s = Proposal::Create(2, 1);
+    Check(action.type == action_type && action.from == 2 && action.to == 1 && action.enabled &&
+          !action.alternate && direct.proposed_action == action && s.proposed_action == action &&
+          !s.second_action && s.type == type && s.initiator == 2 && s.session == UINT32_MAX,
+          "participant factory owns a fresh action");
+    auto other = CreateStatement(type, 2, 1).value();
+    Check(!other.proposed_action && other.initiator == -1, "generic setters do not create an action");
+    auto payload = DiplomacyStatement{s}.fields;
+    Check(payload.size() == 12 && payload.back().first == 0x88916b23 &&
+          CreateNoticeStatement(payload)->proposed_action == action, "nested action round trip");
+    Action override{1, 2, delegation};
+    payload.back().second = DiplomacyAction{override}.fields;
+    Proposal::FromVariants(other, payload);
+    Check(other.proposed_action == override, "embedded primary wins over reconstruction");
+    for (Id reply : {positive, 0x164480cdu, 0x8fb405fdu}) {
+        auto response = s.MakeResponse(reply);
+        auto fields = DiplomacyStatement{response}.fields;
+        Check(!response.proposed_action && fields.size() == 11, "reply starts empty");
+        Proposal::FromVariants(response, fields);
+        auto expected = action;
+        if (type == 0xc0b4a8bf) {
+            expected.enabled = reply != 0x164480cd;
+            expected.alternate = reply == 0x8fb405fd;
+        }
+        Check(response.proposed_action == expected && CreateNoticeStatement(fields)->proposed_action == expected,
+              "reply rebuilds action in the original direction");
+    }
+}
+
+void TestRegistry() {
+    Check(StockStatements().size() == 49, "stock statement count");
+    for (const auto& [type, factory] : StockStatements()) {
+        Check(IsValidStatementType(type) && CreateStatement(type)->type == type && factory,
+              "each stock entry resolves through its factory");
+    }
+    StatementRegistry registry;
+    DeclareWar::Register(registry);
+    Check(registry.size() == 22 && registry.at(0x1a57f59d)(4).type == 4, "war statement registrations");
+    Check(RegisterStatement(registry, 8, nullptr) && RegisterStatement(registry, 8, &DeclareWar::Create) &&
+          IsValidStatementType(8, registry) && !CreateStatement(8, registry) && !CreateStatement(9, registry),
+          "duplicate insert succeeds without replacing a null factory");
+    AiStateInformation info{3, 0x80000023, 0xf0f01122};
+    auto s = CreateStatement(response, 2, 0, &info).value();
+    Check(s.from == 2 && s.to == 0 && s.GetAiInformation() == info &&
+          !CreateStatement(0, 1, 2, &info), "optional metadata copied after factory success");
+    auto decoded = CreateNoticeStatement(DiplomacyStatement{s}.fields).value();
+    Check(decoded.GetAiInformation() == AiStateInformation{3, info.reason, UINT32_MAX},
+          "third word stays local");
+    s.SetAiInformation({});
+    Check(s.GetAiInformation() == AiStateInformation{} &&
+          CreateStatement(response, 1, 2)->GetAiInformation() == AiStateInformation{}, "metadata reset");
+    TestProposal<DeclareFriend>(0xc0b4a8bf, 0xc0b4a8bf, DeclareFriend::CreateAction(2, 1, true, false));
+    TestProposal<Delegation>(0xcb570780, 0xc08d3473, Delegation::CreateAction(2, 1, true));
+    TestProposal<Embassy>(0x3ab7164c, 0xe7bac8f1, Embassy::CreateAction(2, 1, true));
+    TestProposal<MakeAlliance>(0x4e5674c5, 0xcae88246, MakeAlliance::CreateAction(2, 1, true));
+    TestProposal<OpenBorders>(0x2b27c6b5, 0xb4f9542d, OpenBorders::CreateAction(2, 1, true));
+    TestProposal<RenewAlliance>(0x0f46727f, 0x0f46727f, RenewAlliance::CreateAction(2, 1, true));
 }
 
 void TestActionFields() {
@@ -503,6 +574,340 @@ struct MapSetup : init::Effects {
     void ReportError(init::Error, Id) override { throw std::runtime_error("unexpected map setup"); }
 };
 
+struct ProposalGame : Game {
+    c6::Treasury treasury[2]{c6::Treasury{0}, c6::Treasury{1}};
+    c6::TreasuryInputs gold;
+    c6::PlayerResources stock{c6::Economic{100}, {}};
+    PlayerDiplomacy players[2];
+    DiplomaticRelations relations{2};
+    c6::deals::Treaties treaties{relations};
+    c6::deals::Context context;
+    WarContext world{context};
+    ProposalEffects effects{world, 25, 50, 8};
+
+    ProposalGame() {
+        context.turn = 19;
+        context.treaties = &treaties;
+        for (Int id : {0, 1}) {
+            players[id].player = id;
+            relations.players[id] = &players[id];
+            context.players.emplace(id, c6::deals::Player{treasury[id], gold, stock});
+        }
+        game.proposals = &effects;
+    }
+};
+
+void TestProposalValidity() {
+    ProposalGame f;
+    auto& p = f.effects;
+    auto d = Delegation::CreateAction(1, 0, true);
+    auto b = OpenBorders::CreateAction(1, 0, true);
+    auto a = RenewAlliance::CreateAction(1, 0, true);
+    auto friend_request = DeclareFriend::CreateAction(1, 0, true, false);
+    Check(p.ValidEmbassy() && p.ValidAllied() && p.ValidDelegation(d) && p.ValidOpenBorders(b) &&
+          !p.ValidRenewal(a), "peaceful pair without an alliance");
+    Check(!p.ValidDelegation(Delegation::CreateAction(1, 1, false)) &&
+          !p.ValidOpenBorders(OpenBorders::CreateAction(-1, 0, false)) &&
+          !p.ValidRenewal(RenewAlliance::CreateAction(2, 0, false)) &&
+          !p.ValidFriend(DeclareFriend::CreateAction(0, 0, false, false)), "invalid endpoints even on removal");
+    f.context.at_war = [](Int, Int) { return true; };
+    Check(!p.ValidDelegation(d) && !p.ValidOpenBorders(b), "war invalidates access");
+    Check(f.game.RequestSession(Delegation::Create(1, 0)), "add pending delegation");
+    f.game.ValidatePending(1);
+    Check(f.game.open.empty(), "pending proposal uses its embedded action for validation");
+    d.enabled = b.enabled = a.enabled = friend_request.enabled = false;
+    Check(p.ValidDelegation(d) && p.ValidOpenBorders(b) && p.ValidRenewal(a) &&
+          p.ValidFriend(friend_request), "disabled actions skip policy and war checks");
+    std::vector<Id> validations;
+    p.valid_action = [&](Int from, Id type, Int to) {
+        Check(from == 1 && to == 0, "validation endpoints");
+        validations.push_back(type);
+        return type != 7;
+    };
+    a.enabled = friend_request.enabled = true;
+    f.relations.SetIsAllied(0, 1, 3, 9);
+    Check(!p.ValidRenewal(a), "missing alliance definition");
+    p.alliance_actions[3] = {std::nullopt};
+    Check(!p.ValidRenewal(a), "no resolved alliance action");
+    p.alliance_actions[3] = {std::nullopt, 7, 8};
+    Check(!p.ValidRenewal(a) && p.ValidFriend(friend_request) &&
+          validations == std::vector<Id>{7, 0xe6955567}, "first resolved action and friendship hash");
+
+    c6::PlayerNotifications notices;
+    notices.records.push_back({.type=0xe661da67, .id=9});
+    auto& receiver = f.game.players[0];
+    receiver.notifications = &notices;
+    receiver.notices[9] = {-1, UINT32_MAX};
+    auto s = Delegation::Create(1, 0);
+    s.response = initial;
+    receiver.notice_statements[9] = DiplomacyStatement{s}.fields;
+    Check(f.game.HasPendingNotificationForAction(0x1ec6b6b0, 0, 1), "delegation notice action");
+    receiver.notice_statements[9] = DiplomacyStatement{s.MakeResponse(positive)}.fields;
+    Check(!f.game.HasPendingNotificationForAction(0x1ec6b6b0, 0, 1), "response no longer blocks");
+}
+
+void TestProposalActions() {
+    ProposalGame f;
+    auto& p = f.effects;
+    auto& m = f.game;
+    auto& r = f.relations;
+    std::vector<Int> results;
+    p.result = [&](const Action&, Int other, Int value) {
+        Check(other == 0, "sender result addresses recipient");
+        results.push_back(value);
+    };
+    auto d = Delegation::CreateAction(1, 0, true);
+    d.flags = 1;
+    f.treasury[1].SetGoldBalance(25 * 256 - 1);
+    p.SetDelegation(d, m);
+    Check(results == std::vector<Int>{1} && !f.players[1].HasDelegationAt(0) &&
+          !f.treasury[0].GetGoldBalance(), "one Q8 step short, success result without transfer");
+    auto b = OpenBorders::CreateAction(1, 0, true);
+    auto e = Embassy::CreateAction(1, 0, true);
+    b.flags = e.flags = 1;
+    f.treasury[1].SetGoldBalance(58 * 256);
+    std::string order;
+    f.treasury[1].gold_report = [&](Int) { order += 'd'; };
+    f.treasury[0].gold_report = [&](Int) { order += 'c'; };
+    f.world.embassy = [&](Int, Int, bool value) { order += value ? 'e' : 'x'; };
+    f.context.recheck_visibility = [&](Int, Int) { order += 'v'; };
+    p.SetEmbassy(e, m);
+    Check(f.players[1].HasEmbassyAt(0) && !f.players[0].HasEmbassyAt(1) &&
+          f.treasury[0].GetGoldBalance() == 50 * 256 && order == "devc", "paid embassy order");
+    e.enabled = false;
+    p.SetEmbassy(e, m);
+    Check(!f.players[1].HasEmbassyAt(0) && order == "devcxv", "embassy removal rechecks visibility");
+    order.clear();
+    r.effects.signal = [&](RelationSignal type, Int, Int, Int open) {
+        if (type == RelationSignal::borders) order += open ? 'b' : 'x';
+    };
+    p.SetOpenBorders(b, m);
+    Check(f.players[1].open_borders_from[0] == 1 && !f.players[0].open_borders_from[1] &&
+          !f.treasury[1].GetGoldBalance() && f.treasury[0].GetGoldBalance() == 58 * 256 &&
+          order == "dbc", "affordable at exact cost, directional open borders");
+    b.enabled = false;
+    p.SetOpenBorders(b, m);
+    Check(!f.players[1].open_borders_from[0] && f.players[1].borders_closed_turn[0] == 19 &&
+          order == "dbcx" && results.size() == 3, "removals skip result callbacks");
+    p.SetAllied();
+    m.Dispatch(MakeAlliance::CreateAction(1, 0, true));
+    Check(!r.IsAllied(0, 1) && m.open.empty(), "SetAllied process is empty");
+    r.SetIsAllied(0, 1, 3, 8);
+    f.players[1].RenewAlliance(0, r, 12);
+    Check(r.GetDeclaredAllianceTurn(1, 0) == 12, "reset alliance age");
+    auto renewal = RenewAlliance::CreateAction(1, 0, true);
+    renewal.flags = 1;
+    p.Renew(renewal, m);
+    Check(r.GetDeclaredAllianceTurn(1, 0) == 19 && results.size() == 4, "renewed on current turn");
+    renewal.enabled = false;
+    f.context.turn = 21;
+    p.Renew(renewal, m);
+    Check(r.GetDeclaredAllianceTurn(1, 0) == 19 && results.size() == 4, "disabled renewal is inert");
+
+    std::vector<std::pair<Id, Int>> reports;
+    r.effects.report = [&](Id event, Int from, Int to, Int value) {
+        Check(from != to && (event != 0x04d49a86 || value == -1), "friendship report arguments");
+        reports.emplace_back(event, from);
+    };
+    f.players[1].SetHasDeclaredFriendship(0, false, r, 17);
+    Check(reports.size() == 1 && !r.HasDeclaredFriendship(0, 1), "disable reports relation only");
+    reports.clear();
+    auto friendship = DeclareFriend::CreateAction(1, 0, true, true);
+    friendship.flags = 1;
+    p.SetFriend(friendship, m);
+    Check(results.back() == 12 && reports.empty(), "ignored friendship result");
+    friendship.alternate = false;
+    p.SetFriend(friendship, m);
+    Check(r.HasDeclaredFriendship(1, 0) && r.GetDeclaredFriendshipTurn(1, 0) == 21 &&
+          reports == std::vector<std::pair<Id, Int>>{{0x8654469f, 1}, {0x04d49a86, 1},
+                                                     {0x8654469f, 0}, {0x04d49a86, 0}},
+          "both directions signal and report in sender order");
+    friendship.enabled = false;
+    p.SetFriend(friendship, m);
+    Check(!r.HasDeclaredFriendship(0, 1) && reports.size() == 6 && results.size() == 6,
+          "negative friendship clears both sides without sender result");
+
+    for (auto action : {DeclareFriend::CreateAction(1, 0, true, false), Embassy::CreateAction(1, 0, true),
+                        RenewAlliance::CreateAction(1, 0, true), OpenBorders::CreateAction(1, 0, true)}) {
+        m.Dispatch(action);
+        Check(m.open.size() == 1 && m.open.front().pending.front().proposed_action == action,
+              "human recipient gets a pending proposal");
+        m.AbandonSession(1, -1);
+    }
+}
+
+std::uint64_t Fingerprint(std::string_view bytes) {
+    std::uint64_t hash = 14695981039346656037ull;
+    for (unsigned char c : bytes) hash = (hash ^ c) * 1099511628211ull;
+    return hash;
+}
+
+// Packet and RNG fingerprints from native-human-positive-3, native-human-negative-2
+// and native-human-exit-2. Ignore is a separate synthetic response case.
+void TestQueuedDelegation() {
+    for (Id reply : {positive, 0x164480cdu, 0x8fb405fdu, close_command}) {
+        ProposalGame f;
+        auto& m = f.game;
+        MapSetup setup;
+        init::Configuration config;
+        config.slots[0].level = init::major;
+        c6::Random random, terrain;
+        random.SetSynchronous(true);
+        random.seed = 0xb3d48262;
+        random.calls = 601;
+        random.resets = 0;
+        const auto rng = [&] {
+            std::ostringstream out;
+            random.Write(out);
+            return Fingerprint(out.str());
+        };
+        Check(rng() == 0x7ac305647ebf7ec3ull, "archived initial gameplay RNG");
+        init::Initializer game{config, f.turns, random, terrain, setup};
+        c6::contact::Manager contacts{game, f.relations, m, 0};
+        contacts.sources.push_back({.index=6, .delegate=true});
+        f.world.contacts = &contacts;
+        f.treasury[1].SetGoldBalance(50 * 256);
+        f.treasury[0].SetGoldBalance(10 * 256);
+        const auto request = Delegation::CreateAction(1, 0, true);
+        std::string order;
+        f.world.report_statement = [&](Id event, const Fields& fields) {
+            const auto s = CreateNoticeStatement(fields).value();
+            Check(event == 0xfc731e25 && s.proposed_action == request, "reported proposal and acknowledgment");
+            order += s.response == initial ? 'i' : 'a';
+        };
+        auto command = Encode(DiplomacyAction{request});
+        Check(Fingerprint(command) == 0x3d2b999458f90af3ull, "archived initial delegation packet");
+        f.queue.QueueMessage(1, command);
+        f.queue.ProcessMessages();
+        auto* session = m.GetActiveSession();
+        Check(session && session->history.size() == 1 && session->history.front().proposed_action == request &&
+              order == "i" && f.turns.players[0].turn_updates == 1 && f.treasury[0].GetGoldBalance() == 10 * 256,
+              "initial action waits for the human");
+        f.world.delegation = [&](Int from, Int to, bool value) {
+            Check(from == 1 && to == 0 && f.players[1].delegation[0] == value, "delegation stored before event");
+            order += value ? 'm' : 'x';
+        };
+        f.treasury[1].gold_report = [&](Int) { order += 'd'; };
+        f.treasury[0].gold_report = [&](Int) {
+            Check(f.players[1].GetVisibilityOn(0) == 1 && f.players[1].GetVisibilitySource(0) == 6,
+                  "visibility before recipient credit");
+            order += 'c';
+        };
+        f.effects.result = [&](const Action& a, Int other, Int result) {
+            Check(a.from == 1 && a.to == 0 && a.flags == 3 && other == 0 && result == 1,
+                  "override transport authority preserves action direction");
+            order += 'r';
+        };
+        if (reply != close_command) {
+            const auto send = m.broadcast_action;
+            m.broadcast_action = [&, send](Action action, Id flags) {
+                Check(Fingerprint(Encode(DiplomacyAction{action})) == 0x8e6407dc5e76c70cull,
+                      "archived embedded delegation packet");
+                Check((reply == positive) == session->pending.empty(), "refusal queues acknowledgment first");
+                send(action, flags);
+            };
+            Check(m.AddResponse(1, 0, reply) && !session->pending.front().proposed_action,
+                  "response creation leaves the proposal in history");
+            if (reply != 0x8fb405fd) {
+                const auto packet = Encode(DiplomacyStatement{session->pending.front()});
+                Check(Fingerprint(packet) == (reply == positive ? 0x89fcaab93a60395aull : 0xdcd1e789b7701525ull),
+                      "archived response packet");
+            }
+            f.queue.ProcessMessages();
+            Check(order == "iadmcr" && session->history.size() == 3 &&
+                  session->history.front().proposed_action == request &&
+                  !std::next(session->history.begin())->proposed_action &&
+                  !session->history.back().proposed_action && session->history.back().response == reply &&
+                  session->history.back().subtype == (reply == positive ? 0xc20ef7ff : 0x374a9ab5) &&
+                  f.treasury[1].GetGoldBalance() == 25 * 256 && f.treasury[0].GetGoldBalance() == 35 * 256 &&
+                  f.turns.players[0].turn_updates == 2, "even refusal sends the delegation command");
+        }
+        const auto close = m.broadcast_command;
+        m.broadcast_command = [&](Id id, Id operation, Int actor) {
+            Check(Fingerprint(Encode(DiplomacySession{id, operation, actor})) == 0xeaec776630c63960ull,
+                  "archived close packet");
+            close(id, operation, actor);
+        };
+        Check(m.CloseSession(1), "external exit");
+        f.queue.ProcessMessages();
+        Check(m.open.empty() && m.closed.size() == 1 && rng() == 0x7ac305647ebf7ec3ull && !terrain.calls &&
+              f.players[1].HasDelegationAt(0) == (reply != close_command) &&
+              f.turns.players[0].turn_updates == (reply == close_command ? 1u : 2u),
+              "closed ownership, delegation, mandatory updates and unchanged RNG");
+        if (reply == close_command) {
+            Check(order == "i" && f.treasury[0].GetGoldBalance() == 10 * 256 && session->history.size() == 1,
+                  "initial exit sends no action");
+        } else {
+            f.effects.SetDelegation(Delegation::CreateAction(1, 0, false), m);
+            Check(order == "iadmcrx" && !f.players[1].GetVisibilityOn(0) &&
+                  !f.players[1].HasDelegationAt(0), "delegation removal updates visibility without a transfer");
+        }
+    }
+}
+
+void TestExternalProposals() {
+    {
+        ProposalGame f;
+        auto& m = f.game;
+        auto order = Delegation::CreateAction(0, 1, true);
+        f.treasury[0].SetGoldBalance(25 * 256);
+        bool missing = false;
+        try {
+            m.Dispatch(order);
+        } catch (const std::logic_error&) { missing = true; }
+        Check(missing && !f.players[0].HasDelegationAt(1) && f.treasury[0].GetGoldBalance() == 25 * 256,
+              "no implicit choice for an external recipient");
+        f.effects.response = [](const Action&, Int) { return 2; };
+        Check(m.SendAction(order), "externally ordered delegation");
+        f.queue.ProcessMessages();
+        Check(m.open.empty() && !f.players[0].HasDelegationAt(1) && !f.treasury[1].GetGoldBalance() &&
+              f.turns.players[0].turn_updates == 1, "refusal leaves access and gold unchanged");
+        f.effects.response = [](const Action&, Int) { return 1; };
+        Check(m.SendAction(order), "retry delegation");
+        f.queue.ProcessMessages();
+        Check(m.open.empty() && f.players[0].HasDelegationAt(1) && f.treasury[1].GetGoldBalance() == 25 * 256 &&
+              f.turns.players[0].turn_updates == 2, "external acceptance applies one payment");
+    }
+    for (Id reply : {positive, 0x164480cdu}) {
+        ProposalGame f;
+        auto& m = f.game;
+        m.players[1].ai = false;
+        f.turns.players[1].human = true;
+        f.treasury[1].SetGoldBalance(25 * 256);
+        auto action = Delegation::CreateAction(1, 0, true);
+        f.queue.QueueMessage(1, Encode(DiplomacyAction{action}));
+        f.queue.ProcessMessages();
+        auto& session = m.open.front();
+        Check(session.history.empty() && session.pending.front().proposed_action == action,
+              "wait for remote human statement");
+        f.queue.QueueMessage(1, Encode(DiplomacyStatement{session.pending.front()}));
+        f.queue.ProcessMessages();
+        Check(m.AddResponse(1, 0, reply), "explicit response");
+        f.queue.ProcessMessages();
+        Check(m.open.empty() && session.history.size() == 2 &&
+              f.players[1].HasDelegationAt(0) == (reply == positive) &&
+              f.treasury[0].GetGoldBalance() == (reply == positive ? 25 * 256 : 0),
+              "only positive sends the action for a human initiator");
+    }
+    for (Int answer : {1, 2}) {
+        ProposalGame f;
+        auto& m = f.game;
+        f.treasury[0].SetGoldBalance(25 * 256);
+        std::vector<Id> decisions;
+        f.effects.response = [&](const Action& a, Int sender) {
+            Check(a.from == 0 && a.to == 1 && sender == 0, "external response endpoints");
+            decisions.push_back(a.flags);
+            return answer;
+        };
+        Check(m.RequestSession(Delegation::Create(0, 1)), "send proposal to external controller");
+        f.queue.ProcessMessages();
+        Check(decisions == (answer == 1 ? std::vector<Id>{0, 1} : std::vector<Id>{0}) &&
+              f.players[0].HasDelegationAt(1) == (answer == 1) &&
+              m.open.front().history.back().response == (answer == 1 ? positive : 0x164480cd),
+              "statement and action decisions supplied at their individual call sites");
+    }
+}
+
 void TestMeetings() {
     Game f;
     auto& m = f.game;
@@ -582,11 +987,16 @@ int main() {
     try {
         TestStreams();
         TestStatementFields();
+        TestRegistry();
         TestActionFields();
         TestRequests();
         TestDelivery();
         TestQueuedPeace();
         TestRestore();
+        TestProposalValidity();
+        TestProposalActions();
+        TestQueuedDelegation();
+        TestExternalProposals();
         TestMeetings();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
