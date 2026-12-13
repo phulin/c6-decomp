@@ -145,7 +145,8 @@ void Gold::Enact(Id deal_id) {
     auto& receiver = context.players.at(to);
     // The native balance comparison discards its result on the timed path.
     lookup_ = GoldDealKey{deal_id, id};
-    sender.gold.deal_items[*lookup_] = receiver.gold.deal_items[*lookup_] = {from, to, amount};
+    sender.gold.deal_items[*lookup_] = receiver.gold.deal_items[*lookup_] =
+        {from, to, amount, duration, enacted_turn};
     sender.treasury.ChangeGoldDiplomaticDeal(*lookup_, true, sender.gold);
     receiver.treasury.ChangeGoldDiplomaticDeal(*lookup_, true, receiver.gold);
 }

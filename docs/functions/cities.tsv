@@ -10,16 +10,47 @@ rva	implementation	test	status	limits
 0x206f350	c6::Treasury::GetLastIncomeExcludingTrade	tests/treasury.cpp CheckDeals	implemented	-
 0x206f700	c6::Treasury::GetGoldBalance	tests/treasury.cpp CheckBalance	implemented	-
 0x20a8d60	c6::Treasury::GetLastIncome	tests/treasury.cpp CheckTurn	implemented	-
+0x20a8db0	c6::Treasury::GetMaintDiscountPerUnit	tests/treasury.cpp CheckLifecycle	implemented	-
 0x2167870	c6::PlayerBuildingProduction::GetCityUrbanDefenses	tests/production.cpp CheckBuildingDistricts	implemented	Initialized player value.
 0x21c10a0	c6::UnitTraining::CanEverTrain	tests/production.cpp CheckTrainableUnits, tests/training.cpp CheckLiveEligibility	implemented	Shared player replacement table. Standalone empty table assumes identity.
 0x21c1290	c6::PlayerUnitProduction::GetUnitProductionMultiplier	tests/production.cpp CheckUnitModifiers	implemented	Player cache by unit definition.
 0x21c12c0	c6::PlayerUnitProduction::GetExtraUnitCopy	tests/production.cpp CheckUnitModifiers	implemented	Player cache by unit definition.
 0x21d6390	c6::PlayerUnitProduction::GetSpyCapacity	tests/training.cpp CheckTrainingRestrictions	implemented	Resolved player capacity. Off-map spies come from PlayerEspionage.
+0x234cd40	c6::AdjustGoldDispersal::Initialize	tests/treasury.cpp CheckEffects	implemented	Resolved effect arguments.
+0x234ce00	c6::AdjustGoldDispersal::Apply	tests/treasury.cpp CheckEffects	implemented	Bound recipient treasury.
+0x234ce50	c6::AdjustGoldDispersal::Remove	tests/treasury.cpp CheckEffects	implemented	Bound recipient treasury.
+0x234dc40	c6::AdjustMultiplyTreasury::Initialize	tests/treasury.cpp CheckEffects	implemented	Resolved effect arguments.
+0x234dcd0	c6::AdjustMultiplyTreasury::Apply	tests/treasury.cpp CheckEffects	implemented	Bound recipient treasury.
+0x234dd10	c6::AdjustMultiplyTreasury::Remove	tests/treasury.cpp CheckEffects	implemented	Bound recipient treasury.
+0x234dd20	c6::AdjustMultiplyTreasury::SupportsRemove	tests/treasury.cpp CheckEffects	implemented	Bound recipient treasury.
+0x234eaa0	c6::AdjustPlayerGoldInterestPercent::Initialize	tests/treasury.cpp CheckEffects	implemented	Resolved effect arguments.
+0x234eb30	c6::AdjustPlayerGoldInterestPercent::Apply	tests/treasury.cpp CheckEffects	implemented	Bound recipient treasury.
+0x234eb70	c6::AdjustPlayerGoldInterestPercent::Remove	tests/treasury.cpp CheckEffects	implemented	Bound recipient treasury.
+0x2351ea0	c6::AdjustPlayerUnitUpgradeDiscountPercent::Initialize	tests/treasury.cpp CheckEffects	implemented	Resolved effect arguments.
+0x2351f20	c6::AdjustPlayerUnitUpgradeDiscountPercent::Apply	tests/treasury.cpp CheckEffects	implemented	Bound recipient treasury.
+0x2351f40	c6::AdjustPlayerUnitUpgradeDiscountPercent::Remove	tests/treasury.cpp CheckEffects	implemented	Bound recipient treasury.
+0x2359540	c6::AdjustUnitMaintenanceDiscount::Initialize	tests/treasury.cpp CheckEffects	implemented	Resolved effect arguments.
+0x23595c0	c6::AdjustUnitMaintenanceDiscount::Apply	tests/treasury.cpp CheckEffects	implemented	Bound recipient treasury.
+0x23595e0	c6::AdjustUnitMaintenanceDiscount::Remove	tests/treasury.cpp CheckEffects	implemented	Bound recipient treasury.
+0x23a9e90	c6::AdjustWMDMaintenanceModifier::Initialize	tests/treasury.cpp CheckEffects	implemented	Resolved effect arguments.
+0x23a9f10	c6::AdjustWMDMaintenanceModifier::Apply	tests/treasury.cpp CheckEffects	implemented	Bound recipient treasury.
+0x23a9f30	c6::AdjustWMDMaintenanceModifier::Remove	tests/treasury.cpp CheckEffects	implemented	Bound recipient treasury.
+0x23d3d60	c6::AdjustPlayerLeviedUnitUpgradeDiscountPercent::Initialize	tests/treasury.cpp CheckEffects	implemented	Resolved effect arguments.
+0x23d3de0	c6::AdjustPlayerLeviedUnitUpgradeDiscountPercent::Apply	tests/treasury.cpp CheckEffects	implemented	Bound recipient treasury.
+0x23d3e00	c6::AdjustPlayerLeviedUnitUpgradeDiscountPercent::Remove	tests/treasury.cpp CheckEffects	implemented	Bound recipient treasury.
 0x241ff60	c6::CityBuildQueue::ChangeProductionModifier	tests/production.cpp CheckUnitModifiers	implemented	-
 0x2420040	c6::CityBuildQueue::ChangeCorpsArmiesProductionDiscount	tests/production.cpp CheckUnitModifiers	implemented	-
+0x24212f0	c6::Treasury::ChangeGoldDispersalForImprovement	tests/treasury.cpp CheckLifecycle	implemented	-
+0x2421c20	c6::Treasury::ChangeUnitUpgradeDiscountPercent	tests/treasury.cpp CheckLifecycle	implemented	-
+0x2422c10	c6::Treasury::ChangeMaintDiscountPerUnit	tests/treasury.cpp CheckLifecycle	implemented	-
 0x2424f00	c6::BuildQueueNode::GetProjectType	tests/production.cpp CheckProjectEligibility	implemented	Single active production item.
 0x2428600	c6::CityBuildQueue::SetIgnoreStrategicResourceRequirements	tests/production.cpp CheckBuildingProgress	implemented	-
+0x24290c0	c6::Treasury::ChangeMaintDiscountPerWMDModifier	tests/treasury.cpp CheckLifecycle	implemented	-
 0x242b4a0	c6::CityBuildQueue::ChangeStrategicResourceRequirementModifier	tests/production.cpp CheckUnitModifiers	implemented	-
+0x242c520	c6::Treasury::ChangeLeviedUnitUpgradeDiscountPercent	tests/treasury.cpp CheckLifecycle	implemented	-
+0x243b490	c6::Treasury::SetUnitUpgradeDiscountPercent	tests/treasury.cpp CheckLifecycle	implemented	-
+0x243b960	c6::Treasury::SetMaintDiscountPerUnit	tests/treasury.cpp CheckLifecycle	implemented	-
+0x243ce10	c6::Treasury::SetLeviedUnitUpgradeDiscountPercent	tests/treasury.cpp CheckLifecycle	implemented	-
 0x2705c70	c6::CityBuildQueue::CanIgnoreStrategicResourceRequirements	tests/production.cpp CheckBuildingProgress	implemented	-
 0x2705c80	c6::PlayerUnitProduction::GetBannedProductionYield	tests/purchase.cpp CheckUnits	implemented	Player field shared by Build and Purchase.
 0x2705c90	c6::UnitTraining::GetPopulationUnitCreated	tests/purchase.cpp CheckUnits	implemented	Resolved city modifier table. Missing rows default to zero.
@@ -177,6 +208,7 @@ rva	implementation	test	status	limits
 0x2861e60	c6::BuildingTerrain::GetCoastalLowlandType	tests/wonders.cpp coastal_sites	implemented	Uses the live climate lowland list and map.
 0x2861e80	c6::BuildingTerrain::IsSubmerged	tests/wonders.cpp coastal_sites	implemented	Uses the live climate lowland list and map.
 0x28642c0	c6::CityBuildings::RemoveBuilding	tests/production.cpp CheckProjectCompletion	partial	Ordinary local state only. World removal, reactor, Great Work and report effects external.
+0x2868500	c6::CityGold::GetBuildingMaintenance	tests/treasury.cpp CheckLiveMaintenance	implemented	Bind the city record and climate for coastal costs.
 0x286ebc0	c6::CityCitizens::DoFoundCity	tests/growth.cpp CheckWorkerReset	implemented	Center presence and assignment queries supplied.
 0x286ecc0	c6::CityCitizens::ReallocateCitizens	tests/growth.cpp CheckWorkerReset	implemented	Compares saved ordinary workers to new combined counts. Reports supplied.
 0x286ed70	c6::CityCitizens::AssignCitizens	tests/growth.cpp CheckWorkerReset	implemented	Forwards to reallocation with borrowed worker inputs.
@@ -243,36 +275,48 @@ rva	implementation	test	status	limits
 0x2ae2720	c6::PlayerDistrictProduction::HaveCivicToZone	tests/production.cpp CheckZoningAdmission	implemented	Civic and modifier queries supplied.
 0x2ae27b0	c6::PlayerDistrictProduction::HaveTechAndCivicToZone	tests/production.cpp CheckZoningAdmission, CheckCanProduce	implemented	Both checks run in order. Diagnostic names represented by definition indices.
 0x2b2bc40	c6::PlayerBuildingProduction::ObsoleteWonders	tests/production.cpp CheckPlayerBuildings	implemented	Supplied era chronology and resolved building reference.
-0x2b35590	c6::Treasury::ChangeGoldRateChange	tests/treasury.cpp CheckYield	implemented	Setter omits events and signals.
+0x2b35590	c6::Treasury::ChangeGoldRateChange	tests/treasury.cpp CheckRateEvents	implemented	Signed Q8 addition through the change-sensitive setter.
 0x2b3d410	c6::Treasury::GetGoldRateChange	tests/treasury.cpp CheckYield	implemented	-
 0x2b826f0	c6::ProjectStats::ProjectAdvanced	tests/production.cpp CheckProjectCosts	implemented	-
 0x2b82700	c6::ProjectStats::IncrementNumProjectsAdvanced	tests/production.cpp CheckProjectCosts	implemented	-
 0x2b82740	c6::ProjectStats::GetNumProjectsAdvanced	tests/production.cpp CheckProjectCosts	implemented	-
-0x2b99d30	c6::Treasury::DoTaxForGold	tests/treasury.cpp CheckTurn	implemented	Gold capability and yield inputs supplied. Disband requests use a callback.
+0x2b99570	c6::Treasury::Treasury	tests/treasury.cpp CheckLifecycle	implemented	Owner ID and logical fields. Synchronization machinery excluded.
+0x2b99af0	c6::Treasury::Initialize	tests/treasury.cpp CheckLifecycle	implemented	Participant status supplied.
+0x2b99b90	c6::Treasury::Reset	tests/treasury.cpp CheckLifecycle	implemented	Sparse zero-default improvement table.
+0x2b99cf0	c6::Treasury::Uninitialize	tests/treasury.cpp CheckLifecycle	implemented	-
+0x2b99d30	c6::Treasury::DoTaxForGold	tests/treasury.cpp CheckTurn, CheckDisband	implemented	Capability and yield inputs supplied. Bind the unit manager or a disband handler.
 0x2b99e90	c6::Treasury::GetGoldYield	tests/treasury.cpp CheckYield	implemented	Returns the numeric yield for the supplied sources and stock rules.
 0x2b99ee0	c6::Treasury::ApplySiphonLosses	tests/treasury.cpp CheckSiphoning	implemented	Live city yields or resolved Q8 inputs.
-0x2b9a070	c6::Treasury::GetTotalMaintenance	tests/treasury.cpp CheckMaintenance	implemented	Numeric total from supplied upkeep and deal records.
+0x2b9a070	c6::Treasury::GetTotalMaintenance	tests/treasury.cpp CheckMaintenance	implemented	Q8 value from the untracked aggregate.
 0x2b9a0c0	c6::Treasury::CalculateGoldYieldExcludingTrade	tests/treasury.cpp CheckDeals	implemented	Deal items supplied by key.
 0x2b9a240	c6::Treasury::ChangeGoldBalance	tests/treasury.cpp CheckBalance	implemented	Saturating balance addition.
-0x2b9a280	c6::Treasury::ApplyBankruptcyPenalties	tests/treasury.cpp CheckPenalties	partial	Stock thresholds and disband callback. Omits bankruptcy notification.
+0x2b9a280	c6::Treasury::ApplyBankruptcyPenalties	tests/treasury.cpp CheckPenalties, CheckBankruptcyNotices	implemented	Separate amenity and disband rules. Notification delivery supplied.
 0x2b9a3a0	c6::Treasury::SetGoldBalance	tests/treasury.cpp CheckBalance	implemented	Optional report and game signal subscribers.
 0x2b9a450	c6::Treasury::CalculateGoldYield	tests/treasury.cpp CheckYield	implemented	Park tourism and monopoly eligibility supplied. Localized tracking omitted.
-0x2b9ac30	c6::Treasury::SetGoldRateChange	tests/treasury.cpp CheckYield	partial	Stores rate without change detection, event or signal.
+0x2b9ac30	c6::Treasury::SetGoldRateChange	tests/treasury.cpp CheckRateEvents	implemented	Optional report followed by a signal with the whole balance.
 0x2b9ad00	c6::Treasury::ChangeGoldInterestPercent	tests/treasury.cpp CheckYield	implemented	-
 0x2b9ad80	c6::Treasury::MultiplyGoldBalance	tests/treasury.cpp CheckBalance	implemented	Saturating percentage change.
-0x2b9ae00	c6::Treasury::SelectUnitToDisband	tests/treasury.cpp CheckPenalties	partial	Candidate selection only. No unit lookup, removal, pairing changes or notifications.
+0x2b9ae00	c6::Treasury::DisbandUnit	tests/treasury.cpp CheckDisband, CheckPenalties	implemented	Live unit roster, pairings and delayed kill. Supply upkeep definitions and notification delivery.
 0x2b9b140	c6::Treasury::ChangeGoldDiplomaticDeal	tests/treasury.cpp CheckDeals	implemented	Deal items supplied by key.
 0x2b9b1f0	c6::Treasury::CanAffordUnit	tests/purchase.cpp CheckTreasuryLookups, tests/found_city.cpp test_plot_quotes	implemented	Single resolved city or live territory roster. Gets a fresh gold quote.
 0x2b9b270	c6::Treasury::CanAffordBuilding	tests/purchase.cpp CheckTreasuryLookups, tests/found_city.cpp test_plot_quotes	implemented	Single resolved city or live territory roster. Gets a fresh gold quote.
 0x2b9b2f0	c6::Treasury::CanAffordPlot	tests/found_city.cpp test_plot_admission, test_recorded_plot_purchase	implemented	CityPurchase binds one city. Looks up its live record and recomputes the quote.
 0x2b9b380	c6::Treasury::CanAffordDistrict	tests/purchase.cpp CheckTreasuryLookups, tests/found_city.cpp test_plot_quotes	implemented	Single resolved city or live territory roster. Gets a fresh gold quote.
-0x2b9b400	c6::Treasury::GetTotalMaintenance	tests/treasury.cpp CheckMaintenance	partial	Numeric path only. No tracked breakdown of maintenance and deals.
-0x2b9b6d0	c6::Treasury::CalculateMaintenanceFromCities	tests/treasury.cpp CheckMaintenance	partial	Supplied building costs and district states. No tracked breakdown.
-0x2b9b940	c6::Treasury::CalculateUnitMaintenance	tests/treasury.cpp CheckMaintenance	partial	Stock formation multipliers and supplied counts. No tracked breakdown.
-0x2b9bc60	c6::Treasury::CalculateWMDMaintenance	tests/treasury.cpp CheckMaintenance	partial	Supplied costs and counts. No tracked breakdown.
+0x2b9b400	c6::Treasury::CalculateTotalMaintenance	tests/treasury.cpp CheckAccounting, tests/deals.cpp TestGold	implemented	Tracked subtotals and outgoing payments. Current turn supplied.
+0x2b9b6d0	c6::Treasury::CalculateMaintenanceFromCities	tests/treasury.cpp CheckAccounting, CheckLiveMaintenance	implemented	Per-city tracking with live or supplied building and district costs.
+0x2b9b940	c6::Treasury::CalculateUnitMaintenance	tests/treasury.cpp CheckAccounting, CheckLiveMaintenance	implemented	Stock formation multipliers. Live statistics or supplied counts.
+0x2b9bc60	c6::Treasury::CalculateWMDMaintenance	tests/treasury.cpp CheckAccounting	implemented	Tracked costs using supplied counts and definition order.
+0x2b9be00	c6::Treasury::CalculateBuildingMaintenance	tests/treasury.cpp CheckLiveMaintenance	implemented	Uses the bound player statistics or supplied costs.
+0x2b9c120	c6::Treasury::GetBuildingMaintenance	tests/treasury.cpp CheckLiveMaintenance	implemented	Uses the bound player statistics or supplied costs.
+0x2b9c180	c6::Treasury::CalculateDistrictMaintenance	tests/treasury.cpp CheckLiveMaintenance	implemented	Uses the bound player statistics or supplied costs.
+0x2b9c2b0	c6::Treasury::GetDistrictMaintenance	tests/treasury.cpp CheckLiveMaintenance	implemented	Uses the bound player statistics or supplied costs.
+0x2b9c310	c6::Treasury::GetUnitMaintenance	tests/treasury.cpp CheckLiveMaintenance	implemented	Uses the bound player statistics or supplied costs.
+0x2b9c370	c6::Treasury::GetWMDMaintenance	tests/treasury.cpp CheckAccounting	implemented	Whole gold from supplied counts.
+0x2b9c7f0	c6::Treasury::GetPlayer	tests/treasury.cpp CheckLifecycle	implemented	Owner represented by player ID.
 0x2b9c870	c6::CityGold::GetSiphonedGold	tests/treasury.cpp CheckSiphoning	implemented	-
 0x2b9c880	c6::CityGold::ChangeSiphonedGold	tests/treasury.cpp CheckSiphoning	implemented	-
 0x2b9c960	c6::Treasury::GetGoldInterestPercent	tests/treasury.cpp CheckYield	implemented	-
+0x2b9cdc0	c6::Treasury::GetMaintDiscountPerWMDModifier	tests/treasury.cpp CheckLifecycle	implemented	-
 0x2ba2a30	c6::UnitTraining::SetCanEverTrain	tests/production.cpp CheckTrainableUnits, tests/training.cpp CheckLiveEligibility	implemented	Resolved level, properties, civilization traits and ordered leader inheritance chain.
 0x2ba5830	c6::PlayerUnitProduction::FindFreePass	tests/production.cpp CheckTrainableUnits	implemented	-
 0x2ba5960	c6::PlayerUnitProduction::GetCost	tests/purchase.cpp CheckUnitPrices	implemented	Whole player cost cache indexed by definition.
@@ -300,6 +344,8 @@ rva	implementation	test	status	limits
 0x2bf4650	c6::UnitTraining::HasAvailableReplacementForUnit	tests/production.cpp CheckObsoleteUnits	implemented	Ordered replacement references, player table and research.
 0x2bf4770	c6::UnitTraining::CanFormMilitaryFormation	tests/production.cpp CheckFormationRules	implemented	Live player unlocks, resolved combat, mobility, domain and levy state for optional field unit.
 0x2bf52e0	c6::UnitTraining::GetNextUpgrade	tests/production.cpp CheckTrainingEligibility	implemented	Live grant roster and research or supplied queries.
+0x2bf5460	c6::Treasury::GetUnitUpgradeDiscountPercent	tests/treasury.cpp CheckLifecycle	implemented	-
+0x2bf5480	c6::Treasury::GetLeviedUnitUpgradeDiscountPercent	tests/treasury.cpp CheckLifecycle	implemented	-
 0x2d4c7f0	c6::ProductionDiagnostics::AddString	tests/production.cpp CheckCanProduce, CheckProductionDiagnostics	partial	Typed vectors and wrong-type handling. Retains untranslated keys and numeric arguments.
 0x2d57b70	c6::CityOperationManager::FindVariant	tests/production.cpp CheckOperationFields	implemented	Decoded integer map, local alias table in registration order.
 0x2dee1e0	c6::BuildingTerrain::EnumerateCityCoastalLowlands	tests/wonders.cpp coastal_sites	implemented	Uses the live climate lowland list and map.

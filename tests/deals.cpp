@@ -265,6 +265,11 @@ void TestGold() {
     Check(a.GetTotalMaintenance(g.gold0) == 7 * q && b.GetGoldYield(g.gold1) == 5 * q &&
           a.GetLastIncomeExcludingTrade() == 12 * q, "both keys registered and cache refreshed");
     c.turn = 8;
+    g.gold0.current_turn = c.turn;
+    c6::MaintenanceSteps steps;
+    Check(a.CalculateTotalMaintenance(g.gold0, &steps).Value() == 7 * q && steps.size() == 2 &&
+          steps.back().details.size() == 1 && steps.back().details.front().turns_left == 1,
+          "outgoing item carries duration and enactment turn into maintenance");
     timed.DoTurn(9);
     Check(b.GetGoldYield(g.gold1) == 5 * q, "early upkeep leaves recurring transfer");
     c.turn = 9;

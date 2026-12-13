@@ -1,9 +1,11 @@
 # Player treasury in Gathering Storm
 
 `Treasury::DoTaxForGold` updates one player's treasury and each supplied city's
-outstanding siphoned gold. It returns the number of disband attempts. A caller
-with a unit manager can supply a handler that executes each attempt before the
-balance resets. Without a handler, no units are removed.
+outstanding siphoned gold. It returns the number of disband attempts. Bind
+`TreasuryInputs::unit_manager` to the live [unit lifetime manager](unit_lifetime.md)
+and index `units` by definition to carry them out. An explicit disband handler
+takes precedence. With neither binding the attempts only contribute to the
+return value.
 
 ```cpp
 c6::Treasury treasury{0};
@@ -13,14 +15,17 @@ const auto disbands = treasury.DoTaxForGold({.cities = cities});
 // Balance 15 gold, net income 5, income excluding trade 7, no siphon left.
 ```
 
-Fields ending in `_q8` and all gold getter results use signed 32-bit Q8.
+Fields ending in `_q8`, balance, rate, interest, income, gold yield and
+`GetTotalMaintenance` use signed 32-bit Q8. Individual maintenance getters
+return whole gold.
 A percentage of 2.5 is 640. Costs, deal amounts, siphon counters, delegations,
 embassies and monopoly income use whole gold. Spans borrow live data for the
 call. The treasury owns its player ID, balances, modifiers, income caches and
 ordered list of deal keys. The caller supplies current city yields, building
 costs, district status, formation counts, deal item lookups and other resolved
 player contributions in `TreasuryInputs`. Use one entry per definition, with
-counts from the applicable player stats. Omitted inputs default to no
+counts from the applicable player stats. Live bindings can replace the costs,
+district flags and unit counts as described below. Omitted inputs default to no
 contribution, enabled gold and no anarchy.
 
 Live `CityGold::rates` supplies the same city yield to income and siphon
@@ -43,18 +48,83 @@ The following RVAs come from its symbols and instructions.
 | Siphons | `0x2b99ee0`, `0x2b9c880` | For positive outstanding amounts take the smaller of that amount and the city's floored yield. Subtract it from the whole city counter. This also runs in anarchy. |
 | Maintenance | `0x2b9a070`, `0x2b9b400`, `0x2b9b6d0`, `0x2b9b940`, `0x2b9bc60` | Add building costs, present districts unless all pillaged, units, WMD upkeep and outgoing deals. For a positive unit cost, round formation cost before applying each discount, then multiply the positive remainder by count. A positive WMD modifier divided by 100 gives a Q8 multiplier, otherwise use one. |
 | Income excluding trade | `0x2b9a0c0`, `0x2b9b140` | Recompute gross yield before the balance changes. Subtract incoming payments and add outgoing payments at face value. Ignore missing items. Appending permits duplicate keys. Removal erases every match. Both operations refresh this cache. |
-| Balance and rate | `0x2b9a240`, `0x2b9a3a0`, `0x2b9ad80`, `0x2b35590`, `0x2b9ac30`, `0x2b9ad00` | Balance addition saturates. A changed Q8 balance produces a player report followed by an optional whole-gold signal. Multiplication scales by 100 plus the supplied percentage and saturates. Rate and interest changes add normally, then interest is floored at zero. |
+| Balance and rate | `0x2b9a240`, `0x2b9a3a0`, `0x2b9ad80`, `0x2b35590`, `0x2b9ac30`, `0x2b9ad00` | Balance addition saturates. A changed Q8 balance or rate produces a player report followed by an optional whole-balance signal. Multiplication scales by 100 plus the supplied percentage and saturates. Rate and interest changes add normally, then interest is floored at zero. |
 | Read access | `0x206f700`, `0x2b3d410`, `0x2b9c960`, `0x20a8d60`, `0x206f350`, `0x271a2d0` | Balance, rate, interest percentage, net income, income excluding trade and whole amenity penalty. |
 | Affordability | `0x2b9b1f0`, `0x2b9b270`, `0x2b9b2f0`, `0x2b9b380` | The unit, building, plot and district checks share a signed comparison against the floored balance. A missing city fails. All four resolve the bound city and get a fresh quote. Units include the requested formation. `CanAfford` is the common comparison helper. |
 | Bankruptcy | `0x2b9a280`, `0x2b9ae00` | A negative balance incurs one amenity loss plus another and a disband attempt per ten whole gold of debt after flooring the signed balance. Even −9 gold minus one Q8 unit triggers a disband. The tax routine resets negative balances to zero after penalties. A nonnegative turn clears the amenity penalty. |
 
-`SelectUnitToDisband` covers only the selection loop. Base maintenance must
-exceed both zero and the discount. A strict new minimum in either paired child
-count or promotion count replaces the selected ID, with independent running
-minima. The actual unit lookup, removal, pairing changes, notifications,
-signal listeners, modifier callbacks and [purchase execution](purchase.md)
-remain outside this component. The direct treasury arithmetic has no RNG calls.
-No comparison of downstream RNG, full turns or live engine runs was performed.
+### Bankruptcy and disbanding
+
+`ApplyBankruptcyPenalties` reads the floored balance once. The two thresholds
+are independent. A negative balance above the amenity line leaves the previous
+penalty alone. At or below the line the penalty is one plus the signed quotient
+of the excess debt and the amenity interval. Disband attempts follow the same
+calculation with their own line and interval. A negative quotient suppresses
+the disband loop. Every negative balance generates one notification request
+(`0x6de806ec`) after all attempts, before the tax routine resets the balance.
+
+`DisbandUnit` scans the current owner's roster in recycled slot order. Base
+maintenance must exceed both zero and the discount. A strict new minimum in
+either paired child count or promotion count replaces the selected ID, with
+independent running minima. ID zero or a failed lookup stops the attempt.
+XP2 copies the plot before calling the unit manager with delayed death and
+player −1, then requests notification `0x4d7a243b` with the saved location
+and unit type. The removal path unlinks paired children. The scan has no
+delayed-death filter, so another attempt can select a unit already removed
+from the plot until the host runs delayed cleanup. The separate
+`SelectUnitToDisband` query shares the selection logic for resolved inputs.
+
+### Maintenance accounting
+
+Each calculation takes an optional `MaintenanceSteps` output. It is replaced
+on each call. The zero-value checks in `0x2128a70` and `0x28b8090` suppress
+empty steps. `CalculateTotalMaintenance` returns a `GameAttribute` with the
+four subtotals added to its base. The first three calls always disable nested
+tracking. Only the outgoing deals have nested detail. The [deal manager](deals.md)
+binds the amount, duration and enactment turn. Supply `current_turn` for the
+remaining-turn field, computed as duration minus current turn plus enactment
+turn, with no expiration clamp. The output uses definition indices, city
+positions and player IDs in place of localized names.
+
+* Bind `CityGold::record` and `buildings` to read live building presence and
+  pillage at `0x2868500`. Positive per-tile and per-sea-level multipliers use
+  the bound climate manager's flood barrier cost directly. A bound
+  `district_state` checks completion and whether all copies are pillaged.
+  The city pays once per qualifying district type.
+* `CalculateBuildingMaintenance` (`0x2b9be00`) and
+  `CalculateDistrictMaintenance` (`0x2b9c180`) are separate queries outside
+  taxation. Ordinary buildings use the player's count, which includes pillaged
+  copies. For flood barriers only intact copies contribute and only a positive
+  subtotal is recorded. The district query counts every intact completed copy.
+  The whole-gold wrappers are at `0x2b9c120` and `0x2b9c2b0`.
+* A bound `stats` replaces formation counts with
+  `GetNumUnitsOfType(type, formation, false, false)`. Each tracked unit step
+  carries the rounded cost, discount and count. WMD counts are supplied.
+  The whole-gold wrappers at `0x2b9c310` and `0x2b9c370` shift only the final
+  sum. Taxation retains the fractional part.
+
+### Lifecycle and effects
+
+Construction binds the player ID. `Initialize` (`0x2b99af0`) rebinds it, resets
+the fields and assigns the participant archive ID using component type 36.
+`Reset` (`0x2b99b90`) clears balances, income caches, penalties, discounts,
+dispersal amounts and deal keys silently. Absent improvement entries read
+as zero in the sparse table. `Uninitialize` (`0x2b99cf0`) clears the two
+collections and invalidates the archive ID while retaining the scalar state.
+
+The seven effect families in [the function records](functions/cities.tsv)
+accept resolved arguments. Interest retains Q8 precision. Dispersal,
+maintenance, upgrades and balance multiplication first floor the argument.
+`AdjustMultiplyTreasury::Apply` changes the balance and returns false at
+`0x234dcfc`. Removal is unsupported. Other effects reverse their original
+amount through the same mutators. The host supplies effect activation,
+notification delivery and game signal subscribers. The upgrade percentages
+are stored separately for ordinary and levied units. Consumers with resolved
+discount inputs must bind the appropriate values.
+
+No live comparison was run for these paths. Direct tests cover synthetic
+callbacks, counts and state changes. The disband test also checks the gameplay
+RNG counter across two attempts and paired removal.
 
 ### Numeric rules
 
@@ -63,7 +133,9 @@ The Granary fixture's `rules/gameplay.sqlite` has SHA-256
 Its `GlobalParameters` set the interest cap to 1000, the first amenity and
 disband thresholds to 0 and −10, both subsequent intervals to −10, the corps
 and army multipliers to 1.5 and 2, and park gold per tourism to zero. These
-values are fixed here. Scenario overrides are unsupported.
+values are the defaults. `BankruptcyRules` allows separate thresholds and
+nonzero intervals. The other constants remain fixed except for the supplied
+park rate.
 
 Ordinary arithmetic keeps the low 32 bits (`0x1fcdc10`, `0x1fceae0`,
 `0x1fe4aa0`, `0x1fe5330`, `0x2128a70`). Whole extraction uses arithmetic
