@@ -47,7 +47,7 @@ struct Fixture {
         system.set_types[1] = [] { return std::make_shared<Child>(); };
         system.AddRequirementSetDefinition(std::make_shared<SetDefinition>(SetDefinition{{}, "CHILD", 1}));
         rules.arguments = [&](const Parameters&) { return args; };
-        rules.object = [&](const Object& o) { return o == subject ? subject : nullptr; };
+        rules.object = [&](const Object& o) { return o == subject ? subject : o == context ? context : nullptr; };
         rules.factories.push_back({0, {}});
         rules.factories.push_back({c6::initialization::MakeHash("TEST_LIST"), [&](const auto& owner) {
             check(owner == subject && list->Initialize(owner), "collection is owned by subject");
@@ -73,6 +73,7 @@ void registration() {
     Fixture f;
     f.registration<AlwaysMetRequirement>("REQUIREMENT_ALWAYS_MET");
     f.registration<NeverMetRequirement>("REQUIREMENT_NEVER_MET");
+    f.registration<RequirementSetIsMet>("REQUIREMENT_REQUIREMENTSET_IS_MET");
     f.registration<CollectionAllMet>("REQUIREMENT_COLLECTION_ALL_MET");
     f.registration<CollectionAnyMet>("REQUIREMENT_COLLECTION_ANY_MET");
     f.registration<CollectionCountAtLeast>("REQUIREMENT_COLLECTION_COUNT_ATLEAST");
@@ -88,6 +89,32 @@ void registration() {
     f.p.definition = inverse;
     check(yes.Initialize(f.p) && yes.GetState() == NeverMet &&
           no.Initialize(f.p) && no.GetState() == AlwaysMet, "inversion");
+}
+
+void nested() {
+    Fixture f;
+    RequirementSetIsMet leaf(f.rules);
+    f.args.requirement_set.clear();
+    check(!leaf.Initialize(f.p) && leaf.Test() == NeverMet, "unresolved set");
+    f.args.requirement_set = "CHILD";
+    check(leaf.Initialize(f.p) && leaf.Test() == NotMet, "nested set initialized");
+    auto set = f.system.GetRequirementSet(f.context, f.subject, "CHILD");
+    check(leaf.References(f.subject) && !leaf.References(f.a), "nested reference");
+    set->SetState(AlwaysMet, true);
+    check(leaf.GetState() == AlwaysMet, "nested state preserves permanent result");
+    int pulses = 0;
+    leaf.GetOnStateChanged().Subscribe([&](auto*, State, State next) { pulses += next == MetOnce; });
+    set->SetState(MetOnce, true);
+    set->GetOnStateChanged().Emit(set.get(), MetOnce, MetOnce);
+    check(pulses == 2, "repeat nested trigger");
+    set->SetState(NotMet, false);
+    set->GetOnStateChanged().Emit(set.get(), NotMet, MetOnce);
+    check(leaf.GetState() == NotMet, "trigger reads live state");
+    set->SetState(Met, false);
+    set->GetOnStateChanged().Emit(set.get(), Met, NotMet);
+    check(!leaf.IsMet(), "unchanged ordinary signal skipped");
+    f.args.requirement_set.clear();
+    check(!leaf.Initialize(f.p) && set->GetOnStateChanged().Empty(), "disconnect on failed rebind");
 }
 
 void subscriptions() {
@@ -203,6 +230,7 @@ void progress() {
 
 int main() try {
     registration();
+    nested();
     subscriptions();
     counts();
     progress();

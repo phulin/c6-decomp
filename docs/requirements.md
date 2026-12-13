@@ -150,3 +150,8 @@ report 1/1 for an empty list. XP2 dereferences a child set in the any
 progress loop. The adapter skips missing sets there. The [function
 records](functions/collection_requirements.tsv) link the disassembly to
 direct tests with synthetic lists and the live requirement cache.
+
+`RequirementSetIsMet` uses the original context and subject when resolving
+the named set. A missing set fails initialization. The state callback
+refreshes on a different state or a repeated trigger. The refresh reads
+the set's current state even when it has changed since the notification.

@@ -27,6 +27,19 @@ struct CollectionRules {
     bool Register(std::uint32_t type, std::string_view name);
 };
 
+struct RequirementSetIsMet final : SimpleRequirement {
+    explicit RequirementSetIsMet(CollectionRules& rules) : rules_(rules) {}
+    ~RequirementSetIsMet() override;
+    static std::string_view GetTypeName();
+    bool OnInitialize(const Parameters&) override;
+    State Test() override;
+    bool References(const Object&) const override;
+private:
+    CollectionRules& rules_;
+    modifiers::Set set_{};
+    Unsubscribe disconnect_{};
+};
+
 class CollectionRequirement : public SimpleRequirement {
 public:
     struct Item {

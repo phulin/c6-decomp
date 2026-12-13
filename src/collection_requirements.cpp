@@ -269,12 +269,46 @@ std::string_view CollectionCountEquals::GetTypeName() { return "REQUIREMENT_COLL
 // Linux XP2 RVA 0x23393e0
 std::string_view CollectionCountGreaterThan::GetTypeName() { return "REQUIREMENT_COLLECTION_COUNT_GREATERTHAN"; }
 
+// Linux XP2 RVA 0x23911d0
+std::string_view RequirementSetIsMet::GetTypeName() { return "REQUIREMENT_REQUIREMENTSET_IS_MET"; }
+
+RequirementSetIsMet::~RequirementSetIsMet() {
+    if (disconnect_) disconnect_();
+}
+
+// Linux XP2 RVA 0x23911f0
+bool RequirementSetIsMet::OnInitialize(const Parameters& p) {
+    if (disconnect_) disconnect_();
+    const auto args = rules_.arguments ? rules_.arguments(p) : CollectionArguments{};
+    set_ = rules_.object ? rules_.system.GetRequirementSet(
+        rules_.object(GetContext()), rules_.object(GetSubject()), args.requirement_set) : nullptr;
+    if (!set_) return false;
+    disconnect_ = set_->GetOnStateChanged().Subscribe(
+        // Linux XP2 RVA 0x2407c80
+        [this](const SimpleRequirementSet*, State, State next) {
+            if (next == MetOnce || next != GetState()) Invalidate();
+        });
+    return true;
+}
+
+// Linux XP2 RVA 0x2391450
+State RequirementSetIsMet::Test() {
+    return set_ ? static_cast<State>(set_->GetState()) : NeverMet;
+}
+
+// Linux XP2 RVA 0x2391470
+bool RequirementSetIsMet::References(const Object& object) const {
+    return SimpleRequirement::References(object) || (set_ && set_->References(object));
+}
+
 bool CollectionRules::Register(std::uint32_t type, std::string_view name) {
     modifiers::RequirementSystem::Factory factory;
     if (name == AlwaysMetRequirement::GetTypeName())
         factory.create = [] { return std::make_shared<AlwaysMetRequirement>(); };
     else if (name == NeverMetRequirement::GetTypeName())
         factory.create = [] { return std::make_shared<NeverMetRequirement>(); };
+    else if (name == RequirementSetIsMet::GetTypeName())
+        factory.create = [this] { return std::make_shared<RequirementSetIsMet>(*this); };
     else if (name == CollectionAllMet::GetTypeName())
         factory.create = [this] { return std::make_shared<CollectionAllMet>(*this); };
     else if (name == CollectionAnyMet::GetTypeName())

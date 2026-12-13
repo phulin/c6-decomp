@@ -28,8 +28,13 @@ rva	implementation	test	status	limits
 0x233a2a0	c6::requirements::CollectionRequirement::OnRequirementStateChanged	tests/collection_requirements.cpp subscriptions	implemented	-
 0x233aa60	c6::requirements::NeverMetRequirement::GetTypeName	tests/collection_requirements.cpp registration	implemented	-
 0x233aa90	c6::requirements::NeverMetRequirement::OnInitialize	tests/collection_requirements.cpp registration	implemented	-
+0x23911d0	c6::requirements::RequirementSetIsMet::GetTypeName	tests/collection_requirements.cpp registration	implemented	-
+0x23911f0	c6::requirements::RequirementSetIsMet::OnInitialize	tests/collection_requirements.cpp nested	implemented	-
+0x2391450	c6::requirements::RequirementSetIsMet::Test	tests/collection_requirements.cpp nested	implemented	-
+0x2391470	c6::requirements::RequirementSetIsMet::References	tests/collection_requirements.cpp nested	implemented	-
 0x23f99b0	c6::requirements::CollectionRequirement::OnInitialize lambda factory	tests/collection_requirements.cpp subscriptions	implemented	-
 0x23f9aa0	c6::requirements::CollectionRequirement::OnInitialize lambda change	tests/collection_requirements.cpp subscriptions	implemented	-
 0x23f9b80	c6::requirements::CollectionRequirement::OnInitialize lambda membership	tests/collection_requirements.cpp subscriptions	implemented	-
 0x23f9b90	c6::requirements::CollectionRequirement::UpdateRequirements lambda removed	tests/collection_requirements.cpp subscriptions	implemented	-
 0x23f9cf0	c6::requirements::CollectionRequirement::UpdateRequirements lambda state	tests/collection_requirements.cpp subscriptions	implemented	-
+0x2407c80	c6::requirements::RequirementSetIsMet::OnInitialize lambda state	tests/collection_requirements.cpp nested	implemented	-
