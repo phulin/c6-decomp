@@ -127,6 +127,7 @@ cpp_checks!(city_requirements);
 cpp_checks!(congress);
 cpp_checks!(eras);
 cpp_checks!(history);
+cpp_checks!(history_stream);
 cpp_checks!(city_transfer);
 cpp_checks!(autoplay);
 cpp_checks!(discovery);

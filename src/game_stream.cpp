@@ -3,6 +3,7 @@
 #include "c6/deals.hpp"
 #include "c6/diplomacy_messages.hpp"
 #include "c6/elimination.hpp"
+#include "c6/history_stream.hpp"
 #include "c6/map_instance.hpp"
 #include "c6/message_stream.hpp"
 #include "c6/messages.hpp"
@@ -137,7 +138,15 @@ void RuleStream::Read(std::istream& in, components::Game* game) {
 std::ostream& operator<<(std::ostream& out, const GameStream& stream) {
     using enum GameRecord;
     const auto& game = stream.game;
-    auto save = [&](GameRecord record) { stream.write(record, out); };
+    auto save = [&](GameRecord record) {
+        if (record == history && game.components) {
+            if (const auto* manager = c6::history::Manager::Get(*game.components)) {
+                out << *manager;
+                return;
+            }
+        }
+        stream.write(record, out);
+    };
     message_stream::Write(out, Id{22});
     stream.rules.Write(out);
     game.processor.Write(out, stream.turns.world);
@@ -276,7 +285,15 @@ void post_load(GameStream& stream) {
 std::istream& operator>>(std::istream& in, GameStream& stream) {
     using enum GameRecord;
     auto& game = stream.game;
-    auto load = [&](GameRecord record) { stream.read(record, in); };
+    auto load = [&](GameRecord record) {
+        if (record == history && game.components) {
+            if (auto* manager = c6::history::Manager::Edit(*game.components)) {
+                in >> *manager;
+                return;
+            }
+        }
+        stream.read(record, in);
+    };
     stream.Reset();
     Id version, local;
     message_stream::Read(in, version);

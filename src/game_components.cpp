@@ -9,6 +9,7 @@
 #include "c6/starting_grants.hpp"
 #include "c6/random_events.hpp"
 #include "c6/eras.hpp"
+#include "c6/history.hpp"
 #include "c6/unit_lifetime.hpp"
 
 namespace c6::components {
@@ -354,6 +355,8 @@ void XP2Game::RegisterComponents() {
             climate::Manager::RegisterComponent(*this, name, resolve(Group::game, name));
         else if (std::string_view{name} == "RandomEvents")
             random_events::Component::RegisterComponent(*this, name, resolve(Group::game, name));
+        else if (std::string_view{name} == "HistoryManager")
+            history::Manager::RegisterComponent(*this, name, resolve(Group::game, name));
         else if (std::string_view{name} == "SecretSocietyManager")
             secret_societies::Manager::RegisterComponent(*this, name, resolve(Group::game, name));
         else if (std::string_view{name} == "GameEconomic")

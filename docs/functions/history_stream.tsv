@@ -1,0 +1,36 @@
+rva	implementation	test	status	limits
+0x29610b0	c6::history::Moment::Moment copy	tests/history_stream.cpp values	implemented	Value copy with independent owned strings and extra data.
+0x2961280	c6::history::Moment::~Moment	tests/history_stream.cpp values	implemented	Standard C++ member destruction.
+0x29d9e40	c6::history::operator<< Manager	tests/history_stream.cpp lifecycle, restore, archived	implemented	Manager v2. No archive synchronization metadata in the game stream.
+0x29d9e90	c6::history::operator>> Manager	tests/history_stream.cpp restore, archived	implemented	Pre-v2 counter defaults to zero. Truncated streams throw locally.
+0x29d9f00	c6::history::Manager::Get	tests/history_stream.cpp lifecycle	implemented	Per-game registry.
+0x29d9f20	c6::history::Manager::Edit	tests/history_stream.cpp lifecycle	implemented	Per-game registry.
+0x29d9f40	c6::history::Manager::RegisterComponent	tests/history_stream.cpp lifecycle	implemented	Per-game index and hash.
+0x29d9fc0	c6::history::Manager::CreateComponent	tests/history_stream.cpp lifecycle	implemented	Supplied live views and shared variant keys.
+0x29da030	c6::history::Manager::Manager	tests/history_stream.cpp lifecycle	implemented	Parent bound during construction. Logical archive ID and fields only. No sync service.
+0x29da670	c6::history::Manager::FindPlayerTopMoments	tests/history_stream.cpp ranking	implemented	-
+0x29da6d0	c6::history::Manager::FindTopMoments	tests/history_stream.cpp ranking	implemented	Current moment definitions and live player bonuses. Stable descending weights.
+0x29da860	c6::history::Manager::FindRivalTopMoments	tests/history_stream.cpp ranking	implemented	Missing observer rejected defensively.
+0x29da8f0	c6::history::Manager::FindGlobalTopMoments	tests/history_stream.cpp ranking	implemented	-
+0x29dafc0	c6::history::Manager::EditParent	tests/history_stream.cpp lifecycle	implemented	Parent bound through the era manager.
+0x29db0d0	c6::history::Manager::GetParent	tests/history_stream.cpp lifecycle	implemented	Parent bound through the era manager.
+0x29db1b0	c6::history::PlayerMoments::operator()	tests/history_stream.cpp ranking	implemented	-
+0x29db2c0	c6::history::RivalMoments::operator()	tests/history_stream.cpp ranking	implemented	Live diplomacy and roster. Missing observer rejected defensively.
+0x29db3e0	c6::history::GlobalMoments::operator()	tests/history_stream.cpp ranking	implemented	-
+0x29dbb20	c6::history::Manager::~Manager	tests/history_stream.cpp lifecycle	implemented	Releases borrowed signal registrations and detaches the local era view. No sync service.
+0x29dc8a0	c6::history::Archive::ReadMoments	tests/history_stream.cpp moment, restore	implemented	Grows incrementally instead of reserving the declared count.
+0x29dcc40	c6::history::Moment::Moment move	tests/history_stream.cpp values	implemented	Standard C++ move. Moved-from string state unspecified.
+0x29dce40	c6::history::Moment::operator= move	tests/history_stream.cpp values	implemented	Standard C++ move. Moved-from string state unspecified.
+0x29dcf30	c6::history::Archive::WriteMoments	tests/history_stream.cpp moment	implemented	-
+0x29ddf40	c6::history::Moment::operator= copy	tests/history_stream.cpp values	implemented	-
+0x29df6f0	c6::history::Archive::WriteMoment	tests/history_stream.cpp moment, archived	implemented	Moment v8. Era hashes use bound definitions.
+0x29df7b0	c6::history::Archive::ReadMoment	tests/history_stream.cpp moment, legacy, archived	implemented	Legacy migration uses supplied definitions. Pre-v8 layouts tested synthetically.
+0x29dfe50	c6::history::Moment::SetOtherCityName	tests/history_stream.cpp moment	implemented	-
+0x29dfe60	c6::history::Moment::SetUnitCitizenName	tests/history_stream.cpp moment	implemented	-
+0x29e1150	c6::history::Archive::WriteExtra	tests/history_stream.cpp moment	implemented	Ordered raw key and signed value pairs.
+0x29e13e0	c6::history::Archive::ReadExtra	tests/history_stream.cpp moment	implemented	Grows incrementally instead of reserving the declared count.
+0x2d4eda0	c6::history::Archive::WriteEra	tests/history_stream.cpp era_keys	implemented	Configuration era collection.
+0x2d4edd0	c6::history::Archive::ReadEra	tests/history_stream.cpp era_keys	implemented	Configuration era collection.
+0x2d51080	c6::history::Archive::WriteIndexToHash	tests/history_stream.cpp era_keys	implemented	Configuration era collection.
+0x2d510b0	c6::history::Archive::HashToIndex	tests/history_stream.cpp era_keys	implemented	Configuration era collection.
+0x2d51730	c6::history::Archive::IndexToHash	tests/history_stream.cpp era_keys	implemented	Configuration era collection.

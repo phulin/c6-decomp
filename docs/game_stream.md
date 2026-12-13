@@ -4,7 +4,7 @@
 
 ## Bindings
 
-The host must implement `read` and `write` for each `GameRecord` it encounters, using the supplied stream. These callbacks have no added length or framing. They include keyed parameters, Map, the campaign managers, global AI data, typed dynamic properties, effects, notifications and the two Context trailers. The keyed parameters use the ordinary variant map. The separate dynamic properties call uses option 1 for writing and 0 for reading.
+When the game has a registered [history manager](history_stream.md), GameStream reads and writes its records directly between Stats and Eras. Otherwise the host handles `GameRecord::history`. The host implements `read` and `write` for each delegated `GameRecord`, using the supplied stream. These callbacks have no added length or framing. They include keyed parameters, Map, the campaign managers, global AI data, typed dynamic properties, effects, notifications and the two Context trailers. The keyed parameters use the ordinary variant map. The separate dynamic properties call uses option 1 for writing and 0 for reading.
 
 Supply `read_player` and `write_player` for the contents of individual players. Reading must bind the city and unit roster of each historical player before post-load. The manager handles allocation order and player IDs. Supply a shared `Step::deals` initialization hook and bind message receivers after message initialization. The game stream handles active deal records itself. The host owns script startup and the remaining lifecycle hooks in `RestoreStep`. Bind the external leader lookup for each living player and an elimination world if a leader can be missing.
 

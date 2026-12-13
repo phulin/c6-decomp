@@ -76,11 +76,13 @@ void Moment::SetCityName(const std::string& value) { city_name = value; }
 // Linux XP2 RVA 0x29db750
 std::string Moment::GetCityName() const { return city_name; }
 
+// Linux XP2 RVA 0x29da030
 Manager::Manager(eras::GameEras& world, const teleport_operations::World& map,
                  const requirements::RelationQueries& relations)
-    : eras(world), cities(map), diplomacy(relations),
+    : archive_id(NotificationTarget{-1, 0xf, 0}.GetBits()), eras(world), cities(map), diplomacy(relations),
       same_or_replacement(city_transfer::BuildingOverrides::AreSameOrReplacement) {}
 
+// Linux XP2 RVA 0x29dbb20
 Manager::~Manager() {
     for (auto& disconnect : dispatcher_listeners) disconnect();
     clear_handles();

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/game_components.hpp"
 #include "c6/production.hpp"
 #include "c6/requirements.hpp"
 #include "c6/variant_keys.hpp"
@@ -11,7 +12,7 @@
 namespace c6 { struct NotificationTarget; }
 namespace c6::village { struct Plot; }
 namespace c6::eras { struct GameEras; }
-namespace c6::initialization { struct StartingUnit; }
+namespace c6::initialization { struct Initializer; struct StartingUnit; }
 namespace c6::requirements { struct RelationQueries; }
 namespace c6::teleport_operations { struct World; }
 
@@ -34,6 +35,17 @@ struct Moment {
 
     Moment();
     Moment(Hash, Id, PlotCoord);
+    // Linux XP2 RVA 0x29610b0
+    Moment(const Moment&) = default;
+    // Linux XP2 RVA 0x29dcc40
+    Moment(Moment&&) noexcept = default;
+    // Linux XP2 RVA 0x29ddf40
+    Moment& operator=(const Moment&) = default;
+    // Linux XP2 RVA 0x29dce40
+    Moment& operator=(Moment&&) noexcept = default;
+    // Linux XP2 RVA 0x2961280
+    ~Moment() = default;
+
     // Import ordered pairs verbatim, including duplicate keys from supplied records.
     Moment(Hash type, Id actor, PlotCoord location, std::vector<std::pair<Hash, Id>> data)
         : Moment(type, actor, location) { extra = std::move(data); }
@@ -44,6 +56,8 @@ struct Moment {
     void SetExtraData(Hash key, Id value);
     void SetGameData(const eras::GameEras*);
     void SetCityName(const std::string&);
+    void SetOtherCityName(const std::string&);
+    void SetUnitCitizenName(const std::string&);
     [[nodiscard]] std::string GetCityName() const;
     void SetID(Id);
     [[nodiscard]] Id GetID() const;
@@ -57,6 +71,21 @@ struct Definition {
     std::optional<Id> era_score{}, repeat_turn_cooldown{};
     Id minimum = -1, maximum = -1; // Era collection indices
     Hash obsolete = UINT32_MAX; // Era type hash, compared with the starting era
+};
+
+struct PlayerMoments {
+    Id era, player;
+    [[nodiscard]] bool operator()(const Moment&) const;
+};
+struct RivalMoments {
+    Id era;
+    const initialization::Player* player;
+    const requirements::RelationQueries& diplomacy;
+    [[nodiscard]] bool operator()(const Moment&) const;
+};
+struct GlobalMoments {
+    Id era;
+    [[nodiscard]] bool operator()(const Moment&) const;
 };
 
 struct Manager;
@@ -89,7 +118,13 @@ struct EraDispatchers : Dispatcher {
 
 // All views refer to the same game. Keep the manager and these worlds stable
 // for the lifetime of the signal subscriptions.
-struct Manager {
+struct Manager final : components::Component {
+    static const Manager* Get(const components::Game&);
+    static Manager* Edit(components::Game&);
+    static void RegisterComponent(components::Game&, const char*, components::Factory);
+    static std::unique_ptr<Manager> CreateComponent(eras::GameEras&, const teleport_operations::World&,
+                                                   const requirements::RelationQueries&, VariantKeys&);
+    std::uint64_t archive_id;
     eras::GameEras& eras;
     const teleport_operations::World& cities;
     const requirements::RelationQueries& diplomacy;
@@ -104,9 +139,12 @@ struct Manager {
     Manager(eras::GameEras&, const teleport_operations::World&, const requirements::RelationQueries&);
     Manager(const Manager&) = delete;
     Manager& operator=(const Manager&) = delete;
-    ~Manager();
+    ~Manager() override;
+    [[nodiscard]] const initialization::Initializer* GetParent() const;
+    [[nodiscard]] initialization::Initializer* EditParent();
+    void Initialize() override;
     void Initialize(VariantKeys&);
-    void Uninitialize();
+    void Uninitialize() override;
     void SubscribeToSignals();
     void UnsubscribeFromSignals();
     void Reset();
@@ -114,6 +152,10 @@ struct Manager {
     [[nodiscard]] const Moment* GetMomentByID(Id) const;
     [[nodiscard]] Moment* EditMomentByID(Id);
     [[nodiscard]] Id GetEraScore(Hash type, Id player) const;
+    void FindTopMoments(Id limit, std::vector<Moment>&, const std::function<bool(const Moment&)>&) const;
+    void FindPlayerTopMoments(Id era, Id player, Id limit, std::vector<Moment>&) const;
+    void FindRivalTopMoments(Id era, Id player, Id limit, std::vector<Moment>&) const;
+    void FindGlobalTopMoments(Id era, Id limit, std::vector<Moment>&) const;
     void HandleMoment(Moment&);
 
     // Resolved subtype indices with ShowMoment disabled on their parent hut.
@@ -145,6 +187,9 @@ struct Manager {
 private:
     friend struct EraDispatchers;
     friend struct BuildingConstructedMomentDispatcher;
+    friend std::ostream& operator<<(std::ostream&, const Manager&);
+    friend std::istream& operator>>(std::istream&, Manager&);
+    VariantKeys* keys = nullptr;
     void clear_handles();
     std::vector<Moment> moments{};
     Id next_id = 0;

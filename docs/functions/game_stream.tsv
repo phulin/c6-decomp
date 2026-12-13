@@ -22,5 +22,5 @@ rva	implementation	test	status	limits
 0x2d34290	c6::initialization::IndexSerializer::LoadVersion	tests/game_stream.cpp metadata, context	implemented	Per-context version replaces module global.
 0x2d342a0	c6::initialization::IndexSerializer::SetNoVersion	tests/game_stream.cpp metadata, context	implemented	-
 0x2d342b0	c6::initialization::IndexSerializer::GetVersion	tests/game_stream.cpp metadata, context	implemented	-
-0x2d7a7c0	c6::initialization::operator<< GameStream	tests/game_stream.cpp handoff, archive	implemented	Game v22. External owners must write their complete records in place, including each player body.
-0x2d7aaa0	c6::initialization::operator>> GameStream	tests/game_stream.cpp handoff, history, post_load, graph_rng, archive	implemented	Game stream dispatch and post-load order. Requires delegated records, coherent player lists, live rosters and external leader queries. Synthetic version gates do not establish nested legacy format support.
+0x2d7a7c0	c6::initialization::operator<< GameStream	tests/game_stream.cpp handoff, manager_history, archive	implemented	Game v22. External owners must write their complete records in place, including each player body.
+0x2d7aaa0	c6::initialization::operator>> GameStream	tests/game_stream.cpp handoff, version_history, manager_history, post_load, graph_rng, archive	implemented	Game stream dispatch and post-load order. Requires delegated records, coherent player lists, live rosters and external leader queries. Synthetic version gates do not establish nested legacy format support.

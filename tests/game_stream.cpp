@@ -1,10 +1,16 @@
 #include "construction_fixture.hpp"
+#include "c6/capabilities.hpp"
 #include "c6/deals.hpp"
 #include "c6/elimination.hpp"
+#include "c6/eras.hpp"
 #include "c6/game_stream.hpp"
+#include "c6/history.hpp"
 #include "c6/message_stream.hpp"
 #include "c6/messages.hpp"
 #include "c6/player_stream.hpp"
+#include "c6/relation_requirements.hpp"
+#include "c6/relations.hpp"
+#include "c6/teleport_operations.hpp"
 
 #include <algorithm>
 #include <fstream>
@@ -373,7 +379,55 @@ void context() {
     }
 }
 
-void history() {
+void manager_history() {
+    Fixture f;
+    great_people::GreatPeople people;
+    score::Eras scores;
+    eras::GameEras ages{f.game, people, f.techs, f.culture, scores};
+    TrainingDistricts districts{f.map, {}};
+    teleport_operations::World lookup{f.world, districts};
+    diplomacy::DiplomaticRelations relations{5};
+    requirements::RelationQueries queries{relations, f.processor.turn, {}, {}};
+    capabilities::Manager caps;
+    caps.Initialize(capabilities::Rules{{history::capability}});
+    f.game.capability_manager = &caps;
+    VariantKeys keys;
+    components::Context context;
+    components::Game registry{context, {}};
+    history::Manager::RegisterComponent(registry, "HistoryManager", [&] {
+        return history::Manager::CreateComponent(ages, lookup, queries, keys);
+    });
+    auto& entry = registry.factories.front();
+    registry.live.push_back({entry.hash, entry.name, {}, entry.create()});
+    f.game.components = &registry;
+    f.config.eras = {{111, 1}, {222, 2}};
+    f.start();
+    ages.Reset();
+    people.current_era = 1;
+    auto& manager = *history::Manager::Edit(registry);
+    manager.definitions[55].era_score = 3;
+    history::Moment m(55, 0, PlotCoord::Default());
+    manager.HandleMoment(m);
+    check(m.id == 0 && m.turn == 333 && m.era == 1, "recorded before saving");
+    std::stringstream bytes;
+    const auto gameplay = rng(f.gameplay);
+    bytes << f.stream;
+    check(std::ranges::find(f.records, R::history) == f.records.end(), "history written internally");
+    manager.Reset();
+    f.records.clear();
+    bytes.put('!');
+    bytes >> f.stream;
+    const auto* loaded = manager.GetMomentByID(0);
+    check(bytes.get() == '!' && std::ranges::find(f.records, R::history) == f.records.end() &&
+          ages.live_history == &manager && loaded && loaded->type == 55 && loaded->era == 1 &&
+          loaded->turn == 333 && loaded->era_score == 3 && scores.GetPlayerCurrentScore(0) == 3 &&
+          rng(f.gameplay) == gameplay, "history restored once inside game with no score replay");
+    manager.HandleMoment(m);
+    check(m.id == 1 && scores.GetPlayerCurrentScore(0) == 6 && rng(f.gameplay) == gameplay,
+          "live history resumes at restored counter");
+}
+
+void version_history() {
     for (Id version = 1; version <= 23; ++version) {
         Fixture f;
         f.game.InitializeGame();
@@ -604,7 +658,8 @@ int main(int argc, char** argv) try {
     handoff();
     metadata();
     context();
-    history();
+    version_history();
+    manager_history();
     post_load();
     graph_rng();
 } catch (const std::exception& e) {
