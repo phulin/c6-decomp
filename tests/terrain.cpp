@@ -15,6 +15,9 @@ void manager_access() {
     ResourceClimate resources;
     climate::Manager climate{resources, &f.yields};
     terrain::Manager manager{climate};
+    check(manager.GetParent() == &f.map && &manager.EditCoastalLowlands() == &climate &&
+          manager.deserts.empty() && manager.mountains.empty() && manager.lakes.empty() &&
+          manager.oceans.empty() && manager.seas.empty(), "construct empty terrain on live map");
     world.terrain_manager = &manager;
     terrain::Manager::Edit(f.game).Initialize(&f.map);
     check(&terrain::Manager::Get(f.game) == &manager &&
@@ -59,6 +62,13 @@ void flood_protection() {
     f.tile.city_id = id.id;
     climate.FloodCoast(0);
     check(climate.IsFlooded(f.p.index), "unfinished barriers do not prevent flooding");
+    terrain::Manager owner{climate, &f.map};
+    owner.ClearCoastalFlooding(nullptr);
+    check(climate.IsFlooded(f.p.index), "missing city leaves flood intact");
+    owner.ClearCoastalFlooding(&city);
+    check(!climate.IsFlooded(f.p.index) && !climate.GetTilesFlooded(),
+          "terrain forwards city identity and edits the climate lowland records");
+    climate.SetFlooded(f.p.index, true);
     std::vector<Id> protected_plots{5};
     climate.GetProtectedPlots(protected_plots, id);
     check(protected_plots.empty() && !climate.IsProtected(f.p.index) && !climate.IsProtected(999),
@@ -1523,11 +1533,6 @@ void test_0x2dedb50() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2dedb50";
 }
-// XP2 test 0x2defea0
-void test_0x2defea0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2defea0";
-}
 // XP2 test 0x2df0190
 void test_0x2df0190() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -1537,11 +1542,6 @@ void test_0x2df0190() {
 void test_0x2df02b0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2df02b0";
-}
-// XP2 test 0x2bd7ac0
-void test_0x2bd7ac0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bd7ac0";
 }
 // XP2 test 0x2ccea80
 void test_0x2ccea80() {

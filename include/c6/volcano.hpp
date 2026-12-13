@@ -14,8 +14,10 @@ struct NamedVolcano {
     bool operator()(const world::Volcano&) const;
 };
 
-// Bind the feature component's plot lookup to the same lists used at turn end.
-struct VolcanoManager {
+// Full map feature component. Turn-only callers can use its FeatureManager
+// interface without constructing the terrain and climate services.
+struct VolcanoManager : FeatureManager {
+    VolcanoManager(terrain::Builder&, world::RandomEvents&, random_events::Manager&, const RiverManager&);
     terrain::Builder& terrain;
     world::RandomEvents& world;
     random_events::Manager& events;

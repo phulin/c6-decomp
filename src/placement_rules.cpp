@@ -29,6 +29,12 @@ void Record::SetLastBarbarianInvasionTurn(Id turn) { last_barbarian_invasion = t
 } // namespace c6::found_city
 
 namespace c6::components {
+
+// Linux XP2 RVA 0x2bef0e0
+PlacementRules* PlacementRules::Get(const RuleManager& rules) {
+    return dynamic_cast<PlacementRules*>(rules.GetRules(initialization::MakeHash("PLACEMENT")));
+}
+
 using initialization::StartingGrants;
 using initialization::Occupant;
 using initialization::StartingUnit;
@@ -383,13 +389,5 @@ bool c6::components::PlacementRules::IsFinalKindOf(uint uiType) const {
 // XP2 pending 0x2bef330
 void c6::components::PlacementRules::Uninitialize() {
     throw "TODO: reconstruct 0x2bef330";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// Free functions and template instantiations
-// XP2 pending 0x2bef0e0
-GameCore::Rules::Placement::Instance & GameCore::Rules::Placement::Get() {
-    throw "TODO: reconstruct 0x2bef0e0";
 }
 #endif // XP2 scaffold

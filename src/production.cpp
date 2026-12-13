@@ -24,6 +24,8 @@
 #include "c6/relics.hpp"
 #include "c6/trade.hpp"
 #include "c6/climate.hpp"
+#include "c6/terrain.hpp"
+#include "c6/map_instance.hpp"
 #include "c6/fallout.hpp"
 #include "c6/pillage.hpp"
 
@@ -4846,17 +4848,18 @@ void BuildingProduction::OnBuildingRemoved(std::int32_t index, std::int32_t plot
 }
 
 // Linux XP2 RVA 0x2df1d10
-void CoastalConstruction::ClearFlood(WorkerCityID city, std::int32_t lowland) const {
-    if (!climate.map || !climate.map->map.GetPlot(lowland)) return;
-    const auto& tile = climate.map->plots.at(lowland);
-    if (WorkerCityID{tile.owner, tile.city_id} == city && climate.IsFlooded(lowland))
-        climate.SetFlooded(lowland, false);
+void climate::Manager::ClearFlood(WorkerCityID city, std::int32_t lowland) {
+    if (!map || !map->map.GetPlot(lowland)) return;
+    const auto& tile = map->plots.at(lowland);
+    if (WorkerCityID{tile.owner, tile.city_id} == city && IsFlooded(lowland))
+        SetFlooded(lowland, false);
 }
 
 // Linux XP2 RVA 0x2defd80
-void CoastalConstruction::ClearCoastalFlooding(WorkerCityID city) const {
-    if (!climate.map) return;
-    const BuildingTerrain terrain{*climate.map, climate};
+void climate::Manager::ClearCoastalFlooding(const found_city::Record* record) {
+    if (!record || !map) return;
+    const auto city = record->key;
+    const BuildingTerrain terrain{*map, *this};
     terrain.EnumerateCityCoastalLowlands(city, [&](PlotCoord location) {
         ClearFlood(city, terrain.world.map.GetPlotIndex(location));
     });
@@ -4896,7 +4899,11 @@ void BuildingProduction::OnConstructionComplete(CityBuildQueue& queue, std::int3
     auto* manager = wonders && wonders->world.climate ? wonders->world.climate : climate;
     if (def.blocks_coastal_flooding && record && manager && manager->map) {
         const CoastalConstruction coast{*this, *manager, index, plot};
-        coast.ClearCoastalFlooding(record->key);
+        terrain::Manager local{*manager};
+        auto* map = manager->effects.terrain
+            ? manager->effects.terrain->world.build.game.grants.game.EditMap() : nullptr;
+        auto* owner = map && map->terrain_manager ? map->terrain_manager : &local;
+        owner->ClearCoastalFlooding(record);
         const BuildingTerrain terrain{*manager->map, *manager};
         terrain.EnumerateCityCoastalLowlands(record->key, [&](PlotCoord location) {
             coast.Complete(terrain.world.map.GetPlotIndex(location));

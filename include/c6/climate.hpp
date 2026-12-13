@@ -19,6 +19,7 @@
 
 namespace c6 { struct BuildingDefinition; enum class BuildingEvent : std::uint32_t; }
 namespace c6::terrain { struct Builder; }
+namespace c6::found_city { struct Record; }
 namespace c6::trade { struct Manager; }
 namespace c6::initialization { struct StartingUnit; }
 namespace c6::skip_turn { struct Manager; }
@@ -417,6 +418,9 @@ struct Manager final : components::Component, ClimateDataHandler {
     void Uninitialize() override;
     [[nodiscard]] ClimateData& EditValues();
     void InitializeLists(Int turn);
+    void PostUnserialize(Int turn);
+    void ClearFlood(WorkerCityID city, Int plot);
+    void ClearCoastalFlooding(const found_city::Record*);
     void Reset();
     [[nodiscard]] StormModel GetStormModel() const;
     [[nodiscard]] DroughtModel GetDroughtModel() const;
@@ -579,8 +583,6 @@ public:
     // XP2 declaration 0x29719e0
     String::Basic GetDirectionString(GameCore::DirectionTypes eDirection);
 private:
-    // XP2 declaration 0x2967930
-    void PostUnserialize();
 #endif // XP2 scaffold
 };
 

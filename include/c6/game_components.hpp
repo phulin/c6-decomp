@@ -315,6 +315,23 @@ struct Map;
 using MapFactory = std::function<std::unique_ptr<Component>(Map&)>;
 
 struct Map {
+    struct ComponentEntry {
+        Hash hash;
+        std::string name;
+        MapFactory create;
+        std::unique_ptr<Component> instance{};
+
+        ComponentEntry(Hash id, std::string key, MapFactory factory,
+                       std::unique_ptr<Component> live = {})
+            : hash(id), name(std::move(key)), create(std::move(factory)), instance(std::move(live)) {}
+        // The factory table is copied independently of the live components.
+        // Linux XP2 RVA 0x2a46850
+        ComponentEntry(const ComponentEntry& other)
+            : hash(other.hash), name(other.name), create(other.create) {}
+        ComponentEntry(ComponentEntry&&) noexcept = default;
+        ComponentEntry& operator=(ComponentEntry&&) noexcept = default;
+    };
+
     explicit Map(Game&);
     virtual ~Map();
     void RegisterBaseComponents();
@@ -324,7 +341,7 @@ struct Map {
     void WriteComponents(std::ostream&, const Writer&) const;
     Game& parent;
     Hash route_index = UINT32_MAX;
-    std::vector<Entry> entries;
+    std::vector<ComponentEntry> entries;
     Id RegisterComponent(const char*, MapFactory);
     Hash feature_index = UINT32_MAX;
     Hash river_index = UINT32_MAX;

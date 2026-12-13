@@ -12,6 +12,15 @@
 #include <stdexcept>
 
 namespace c6 {
+
+map_turn::FeatureManager::FeatureManager(const plot_yield::Rules& parent) : rules(parent) {}
+
+// Linux XP2 RVA 0x2dd2c00
+map_turn::VolcanoManager::VolcanoManager(terrain::Builder& builder, world::RandomEvents& state,
+                                        random_events::Manager& disasters, const RiverManager& water)
+    : FeatureManager(builder.world.build.yields), terrain(builder), world(state),
+      events(disasters), rivers(water), parent(&rules.map) {}
+
 namespace {
 
 using map_turn::Id;
@@ -662,10 +671,6 @@ GameCore::Map::Feature::Manager & c6::map_turn::FeatureManager::Edit(GameCore::M
 // XP2 pending 0x2dd2b80
 GameCore::Map::Feature::Manager * c6::map_turn::FeatureManager::CreateComponent(GameCore::Map::IInstance * pkParent) {
     throw "TODO: reconstruct 0x2dd2b80";
-}
-// XP2 pending 0x2dd2c00
-c6::map_turn::FeatureManager::FeatureManager(GameCore::Map::IInstance * pkParent) {
-    throw "TODO: reconstruct 0x2dd2c00";
 }
 // XP2 pending 0x2dd91a0
 const GameCore::XP2::Map::Instance & c6::map_turn::FeatureManager::GetParent() const {

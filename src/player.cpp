@@ -1,5 +1,6 @@
 #include "c6/initialization.hpp"
 #include "c6/builder.hpp"
+#include "c6/appeal.hpp"
 #include "c6/improvement_capture.hpp"
 #include "c6/diplomacy_state.hpp"
 #include "c6/player_events.hpp"
@@ -237,7 +238,7 @@ void Player::InitializePostLoad() {
     for (auto it = cities->Begin(), end = cities->End(); it != end; ++it) {
         auto& city = it->second;
         city.EditBuildings().InitializePostLoad(world.GreatWorks(city), world.culture);
-        city.EditCitizens().InitializePostLoad(world.cities.appeal);
+        city.EditCitizens().InitializePostLoad(appeal::Instance::Get(world.cities));
     }
 }
 

@@ -192,6 +192,9 @@ void Manager::InitializeLists(Int turn) {
     ClimateDataHandler::EditValues().InitializeLists(weather, turn);
 }
 
+// Linux XP2 RVA 0x2967930
+void Manager::PostUnserialize(Int turn) { InitializeLists(turn); }
+
 // Linux XP2 RVA 0x296c380
 void Manager::SequesterCarbon(Int player, Int amount, bool major) {
     if (!major) return;
@@ -1000,10 +1003,6 @@ bool c6::climate::Manager::IsFeatureValid(GameCore::Game::PossibleEvent & kEvent
 // XP2 pending 0x29719e0
 String::Basic c6::climate::Manager::GetDirectionString(GameCore::DirectionTypes eDirection) {
     throw "TODO: reconstruct 0x29719e0";
-}
-// XP2 pending 0x2967930
-void c6::climate::Manager::PostUnserialize() {
-    throw "TODO: reconstruct 0x2967930";
 }
 #endif // XP2 scaffold
 

@@ -168,7 +168,7 @@ void loaded_player() {
     city_transfer::World transfers{f.cities};
     city_transfer::Player owner{transfers, 0};
     city_transfer::Roster roster{owner};
-    f.cities.appeal = &f.rules;
+    check(Instance::Get(f.cities) == &f.rules, "map binding exposes this game's appeal instance");
     relics::Rules rules;
     relics::Culture culture{f.gameplay, rules};
     culture.works.emplace_back(-1, 0, "Removed", 1);
@@ -575,6 +575,8 @@ void requirement() {
             return mobile ? &moved : nullptr;
         }};
     ConstantRequirement constant(queries);
+    check(!constant.IsActive() && constant.GetInstanceId() == -1 && moved.Empty(),
+          "base plot constructor leaves movement disconnected");
     check(constant.PlotRequirement_OnInitialize(params) && constant.Initialize(params) &&
           constant.IsFixedPlot() && constant.Test() == req::AlwaysMet, "fixed plot keeps always");
     constant.result = req::NeverMet;
@@ -588,6 +590,8 @@ void requirement() {
 
     {
         PlotIsAppealBetween leaf(queries, f.rules, -1, 2 * 256 + 255);
+        check(!leaf.IsActive() && leaf.GetInstanceId() == -1 && f.rules.changed.Empty(),
+              "appeal leaf starts disconnected and inherits simple requirement state");
         check(leaf.Initialize(params) && leaf.PlotRequirement_OnInitialize(params) && leaf.IsMet(),
               "reinitialize subscription");
         check(leaf.TestPlot(nullptr) == req::NotMet, "null plot");
@@ -756,11 +760,6 @@ void test_0x234c060() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotIsAppealBetween
-// XP2 test 0x2545160
-void test_0x2545160() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2545160";
-}
 // XP2 test 0x238e400
 void test_0x238e400() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -785,11 +784,6 @@ void test_0x238e490() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotRequirement
-// XP2 test 0x2539b40
-void test_0x2539b40() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2539b40";
-}
 // XP2 test 0x238f0b0
 void test_0x238f0b0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -799,14 +793,5 @@ void test_0x238f0b0() {
 void test_0x23f8b20() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x23f8b20";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// Free functions and template instantiations
-// XP2 test 0x2bd34e0
-void test_0x2bd34e0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bd34e0";
 }
 #endif // XP2 scaffold

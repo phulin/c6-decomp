@@ -74,6 +74,7 @@ struct Chokepoint {
     Chokepoint();
     void Initialize(Id, PlotCoord start, PlotCoord end);
     void Uninitialize();
+    void Reset();
     void SetID(Id);
     [[nodiscard]] Id GetID() const;
     [[nodiscard]] const PlotCoord& GetStart() const;
@@ -89,8 +90,6 @@ struct Chokepoint {
 public:
     // XP2 declaration 0x2d02bd0
     ~Chokepoint();
-    // XP2 declaration 0x2d02970
-    void Reset();
     // No separate body
     uint GetSize() const;
 #endif // XP2 scaffold

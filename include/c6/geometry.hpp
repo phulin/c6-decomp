@@ -346,8 +346,6 @@ public:
     ~ComponentEntry();
     // XP2 declaration 0x2a46620
     ComponentEntry(GameCore::Map::IInstance::ComponentEntry &&);
-    // XP2 declaration 0x2a46850
-    ComponentEntry(const GameCore::Map::IInstance::ComponentEntry &);
     uint m_uiID;  // offset 0x0
     String::BasicA m_szID;  // offset 0x8
     GameCore::Map::CreateComponentFunc m_kCreator;  // offset 0x10

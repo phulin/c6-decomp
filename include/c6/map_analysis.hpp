@@ -27,6 +27,10 @@ struct RegionCell {
     bool region = false, choke = false, pruned = false;
 
     RegionCell();
+    RegionCell(const RegionCell&) = default;
+    RegionCell& operator=(const RegionCell&) = default;
+    RegionCell(RegionCell&&) noexcept;
+    RegionCell& operator=(RegionCell&&) noexcept;
     void Set(regions::Center, Int radius, Id face);
     void AddFace(Id);
     void LinkTo(Id);
@@ -53,10 +57,6 @@ public:
     RegionCell(const GameCore::Map::RegionCell &);
     // No separate body
     GameCore::Map::RegionCell & operator=(const GameCore::Map::RegionCell &);
-    // XP2 declaration 0x2cf4dc0  stock constructor
-    RegionCell(GameCore::Map::RegionCell && rhs);
-    // XP2 declaration 0x2cf4e50
-    GameCore::Map::RegionCell & operator=(GameCore::Map::RegionCell && rhs);
     // XP2 declaration 0x2cf4ec0
     void Log(GameCore::Interfaces::ILogFile1 * log);
 #endif // XP2 scaffold
@@ -95,6 +95,7 @@ struct MergeRegion {
         Int edge, second, third;
     };
 
+    const std::vector<PlotCoord>* vertices;
     std::vector<Int> indices{};
     std::vector<Edge> edges{};
     std::vector<Triangle> triangles{};
@@ -103,6 +104,10 @@ struct MergeRegion {
 
     using Verts = const std::vector<PlotCoord>&;
     MergeRegion(Verts, Int a, Int b, Int c);
+    MergeRegion(const MergeRegion&) = default;
+    MergeRegion& operator=(const MergeRegion&) = default;
+    MergeRegion(MergeRegion&&) noexcept;
+    MergeRegion& operator=(MergeRegion&&) noexcept;
     MergeRegion(Verts, MergeRegion& left, MergeRegion& right);
     bool MakeTriangle(Verts, MergeRegion& left, MergeRegion& right);
     void PruneUnitFaces(Verts);
@@ -119,10 +124,6 @@ public:
     MergeRegion(const GameCore::Map::MergeRegion &);
     // No separate body
     GameCore::Map::MergeRegion & operator=(const GameCore::Map::MergeRegion &);
-    // XP2 declaration 0x2cf37d0  stock constructor
-    MergeRegion(GameCore::Map::MergeRegion && rhs);
-    // XP2 declaration 0x2cf3890
-    GameCore::Map::MergeRegion & operator=(GameCore::Map::MergeRegion && rhs);
     // XP2 declaration 0x2cf3c50
     void LogRegion();
 #endif // XP2 scaffold

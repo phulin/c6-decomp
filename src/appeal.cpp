@@ -337,7 +337,11 @@ void Instance::UpdateAndTestAdjacent(const Plot* plot, std::function<bool(const 
     }
 }
 
+// Linux XP2 RVA 0x2bd34e0
+Instance* Instance::Get(const found_city::World& world) { return world.appeal; }
+
 void Instance::BindMap() {
+    planting.terrain.world.build.game.appeal = this;
     Yields().unowned_appeal = [this](const Plot& plot) { return GetAppeal(plot); };
     planting.terrain.world.update_appeal = [this](const Plot& plot) { Update(plot.GetLocation()); };
 }
@@ -360,6 +364,7 @@ void Instance::BindWorkers(WorkerInputs& inputs) {
 
 namespace req = requirements;
 
+// Linux XP2 RVA 0x2539b40
 PlotRequirement::PlotRequirement(PlotQueries queries) : queries_(std::move(queries)) {}
 
 PlotRequirement::~PlotRequirement() {
@@ -397,6 +402,7 @@ req::State PlotRequirement::Test() {
     return result;
 }
 
+// Linux XP2 RVA 0x2545160
 PlotIsAppealBetween::PlotIsAppealBetween(PlotQueries queries, Instance& rules,
                                          std::optional<Index> minimum_q8,
                                          std::optional<Index> maximum_q8)
@@ -514,10 +520,6 @@ void c6::appeal::AdjustFeatureAppealModifier::GetTypeInfo(GameEffects::TypeInfo 
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotIsAppealBetween
-// XP2 pending 0x2545160
-c6::appeal::PlotIsAppealBetween::PlotIsAppealBetween() {
-    throw "TODO: reconstruct 0x2545160";
-}
 // XP2 pending 0x238e400
 c6::appeal::PlotIsAppealBetween::~PlotIsAppealBetween() {
     throw "TODO: reconstruct 0x238e400";
@@ -538,10 +540,6 @@ void c6::appeal::PlotIsAppealBetween::GetTypeInfo(GameEffects::TypeInfo & info) 
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotRequirement
-// XP2 pending 0x2539b40
-c6::appeal::PlotRequirement::PlotRequirement() {
-    throw "TODO: reconstruct 0x2539b40";
-}
 // XP2 pending 0x238f0b0
 c6::appeal::PlotRequirement::~PlotRequirement() {
     throw "TODO: reconstruct 0x238f0b0";
@@ -549,13 +547,5 @@ c6::appeal::PlotRequirement::~PlotRequirement() {
 // XP2 pending 0x23f8b20
 c6::appeal::PlotRequirement::~PlotRequirement() {
     throw "TODO: reconstruct 0x23f8b20";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// Free functions and template instantiations
-// XP2 pending 0x2bd34e0
-GameCore::Rules::Appeal::Instance & GameCore::Rules::Appeal::Get() {
-    throw "TODO: reconstruct 0x2bd34e0";
 }
 #endif // XP2 scaffold

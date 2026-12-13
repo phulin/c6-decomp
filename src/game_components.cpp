@@ -53,7 +53,8 @@ Factory builtin_rule(std::string_view name) {
     return {};
 }
 
-Id Install(std::vector<Entry>& entries, const char* name, Factory create) {
+template<class EntryType, class Creator>
+Id Install(std::vector<EntryType>& entries, const char* name, Creator create) {
     if (!name) return -1;
     const auto hash = initialization::MakeHash(name);
     for (std::size_t i = 0; i < entries.size(); ++i) {
@@ -331,7 +332,7 @@ void Map::WriteComponents(std::ostream& stream, const Writer& write) const {
 
 // Linux XP2 RVA 0x2a44400
 Id Map::RegisterComponent(const char* name, MapFactory create) {
-    return Install(entries, name, [this, make = std::move(create)] { return make(*this); });
+    return Install(entries, name, std::move(create));
 }
 
 namespace {
@@ -363,7 +364,7 @@ void XP2Map::RegisterComponents() {
 void Map::CreateComponents() {
     live_count = 0;
     for (auto& entry : entries) {
-        entry.instance = entry.create();
+        entry.instance = entry.create(*this);
         ++live_count;
     }
 }

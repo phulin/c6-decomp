@@ -4,6 +4,7 @@
 #include "c6/plot_yield.hpp"
 #include "c6/requirements.hpp"
 
+namespace c6::found_city { struct World; }
 namespace c6::builder { struct Planting; }
 
 namespace c6::appeal {
@@ -52,6 +53,7 @@ public:
 };
 
 struct Instance {
+    static Instance* Get(const found_city::World&);
     const builder::Planting& planting;
     std::map<Index, const governors::Governors*> governors_by_owner{};
     requirements::Signal<const Plot&, Index> changed{};
@@ -125,8 +127,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotRequirement
 public:
-    // XP2 declaration 0x2539b40
-    PlotRequirement();
 protected:
     // XP2 declaration 0x238f0b0
     // XP2 declaration 0x23f8b20
@@ -153,8 +153,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotIsAppealBetween
 public:
-    // XP2 declaration 0x2545160
-    PlotIsAppealBetween();
     // XP2 declaration 0x238e400
     // XP2 declaration 0x238e460
     virtual ~PlotIsAppealBetween();  // virtual slot 0
@@ -165,10 +163,3 @@ public:
 #endif // XP2 scaffold
 };
 } // namespace c6::appeal
-
-#if 0 // XP2 scaffold
-// Free functions and template instantiations
-    // XP2 declaration 0x2bd34e0  stock game-access
-    // DWARF Rules_Appeal.cpp:47
-    GameCore::Rules::Appeal::Instance & GameCore::Rules::Appeal::Get();
-#endif // XP2 scaffold

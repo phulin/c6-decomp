@@ -19,6 +19,8 @@ struct FeatureManager {
     static const FeatureManager* Get(const components::Game&);
     static FeatureManager* Edit(components::Game&);
 
+    explicit FeatureManager(const plot_yield::Rules&);
+    static constexpr std::uint32_t natural_wonder_flag = 0x80000000u;
     const plot_yield::Rules& rules;
     std::vector<Id> susceptible{};
     Reports reports{};
@@ -59,8 +61,6 @@ public:
     static GameCore::Map::Feature::Manager & Edit(GameCore::Map::IInstance & kParent);
     // XP2 declaration 0x2dd2b80
     static GameCore::Map::Feature::Manager * CreateComponent(GameCore::Map::IInstance * pkParent);
-    // XP2 declaration 0x2dd2c00
-    FeatureManager(GameCore::Map::IInstance * pkParent);
     // XP2 declaration 0x2dd91a0
     const GameCore::XP2::Map::Instance & GetParent() const;
     // No separate body

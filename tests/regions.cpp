@@ -97,6 +97,10 @@ void lines() {
     check(p.points.empty(), "zero length");
     p.Initialize(9, {2, 4}, {0, 0});
     check(p.points == std::vector<PlotCoord>{{0, 1}, {1, 2}, {1, 3}}, "equal axial x");
+    p.JoinRegion(8);
+    p.Reset();
+    check(!p.initialized && p.GetID() == none && !p.NumRegions() &&
+          p.endpoints.empty() && p.points.empty(), "reset releases the entire chokepoint");
 }
 
 struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movement::Reporter {
@@ -191,6 +195,16 @@ void cells() {
     cell.RemoveLink(3);
     check(cell.links == std::vector<Int>{4, 1} && cell.pairs == decltype(cell.pairs){{4, 1}},
           "erase consecutive links and pairs and compact indices");
+    const auto* faces = cell.faces.data();
+    RegionCell moved{std::move(cell)};
+    check(moved.faces.data() == faces && moved.links == std::vector<Int>{4, 1} &&
+          moved.pairs == decltype(moved.pairs){{4, 1}} && moved.IsChokePoint() &&
+          moved.HasBeenPruned() && moved.IsRegion() && moved.Center() == Center{257, 59} &&
+          moved.Radius() == -3, "move retains cell graph storage, flags and signed coordinates");
+    cell = std::move(moved);
+    auto& alias = cell;
+    check(&(cell = std::move(alias)) == &cell && cell.faces.data() == faces &&
+          cell.links.size() == 2 && cell.pairs.size() == 1, "cell move assignment and self-move");
     cell.RemoveLink(1);
     check(cell.pairs.empty() && cell.IsChokePoint(), "removal does not reset the flag");
 }
@@ -320,6 +334,18 @@ void triangulation() {
     MergeRegion merged(a.verts, left, right);
     check(merged.triangles.size() == 2 && merged.edges.size() == 5 &&
           merged.triangles[1].edges == std::array<Int, 3>{4, 3, 2}, "adjust right and bridge indices");
+    merged.bridges.push_back({7, 8});
+    merged.joining.push_back({true, 9, 10, 11});
+    const auto* edge_data = merged.edges.data();
+    MergeRegion moved(std::move(merged));
+    check(moved.vertices == &a.verts && moved.edges.data() == edge_data &&
+          moved.indices.size() == 4 && moved.triangles.size() == 2 &&
+          moved.bridges.back() == MergeRegion::Edge{7, 8} && moved.joining.back().third == 11,
+          "merge move retains vertex source and all five buffers");
+    merged = std::move(moved);
+    auto& alias = merged;
+    check(&(merged = std::move(alias)) == &merged && merged.edges.data() == edge_data &&
+          merged.joining.back().second == 10, "merge move assignment and self-move");
     std::vector<MergeRegion> work;
     a.MergeRegionSinglePass(work);
     check(a.regions.size() == 1 && work.size() == 2 && a.regions[0].edges == merged.edges,
@@ -760,11 +786,6 @@ void test_0x2d04570() {
 void test_0x2d02bd0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2d02bd0";
-}
-// XP2 test 0x2d02970
-void test_0x2d02970() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d02970";
 }
 #endif // XP2 scaffold
 

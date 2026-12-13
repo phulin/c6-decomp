@@ -196,7 +196,9 @@ struct Manager {
     static const Manager& Get(const initialization::Initializer&);
     static Manager& Edit(initialization::Initializer&);
     // The existing climate component holds the live lowland model and handler.
+    explicit Manager(climate::Manager&, const Map* map = nullptr);
     climate::Manager& lowlands;
+    void ClearCoastalFlooding(const found_city::Record*);
     [[nodiscard]] const climate::Manager& GetCoastalLowlands() const;
     [[nodiscard]] climate::Manager& EditCoastalLowlands();
     void FloodCoast(Id type, Id event);
@@ -245,14 +247,10 @@ public:
     static GameCore::Map::Terrain::Manager * CreateComponent(GameCore::Map::IInstance * pkParent);
     // No separate body
     GameCore::XP2::Map::Instance & EditParent();
-    // XP2 declaration 0x2defea0
-    Manager(GameCore::Map::IInstance * pkParent);
     // XP2 declaration 0x2df0190
     virtual bool Read(Serialization::IStream & loadFrom, uint uiBlockSize);  // virtual slot 9
     // XP2 declaration 0x2df02b0
     virtual bool Write(Serialization::OStream & saveTo) const;  // virtual slot 10
-    // XP2 declaration 0x2bd7ac0
-    void ClearCoastalFlooding(const GameCore::City::Instance * pkCity);
     // XP2 declaration 0x2ccea80
     void ClearCoastalFlooding(const GameCore::Player::CityID kCityID);
     // XP2 declaration 0x2df1450

@@ -228,6 +228,16 @@ void initialize() {
     data.InitializeLists(nullptr, 6);
     check(f.resources.co2_by_usage == std::array<int, 4>{} && c.this_co2[2] == 1,
           "list rebuild leaves emissions snapshots intact");
+    c.storms.resize(3);
+    c.storms[0].active = c.storms[2].active = true;
+    c.storms[1].active = false;
+    c.active_storms = {1};
+    c.active_one_offs = {99};
+    f.resources.co2_by_usage.fill(4);
+    c.PostUnserialize(6);
+    check(c.active_storms == std::vector<int>{0, 2} && c.active_one_offs.empty() &&
+          f.resources.co2_by_usage == std::array<int, 4>{} && c.this_co2[2] == 1 &&
+          c.IsFlooded(1), "post-load rebuilds active lists without resetting loaded records");
 }
 
 void consumption() {
@@ -800,11 +810,6 @@ void test_0x29718e0() {
 void test_0x29719e0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x29719e0";
-}
-// XP2 test 0x2967930
-void test_0x2967930() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2967930";
 }
 #endif // XP2 scaffold
 

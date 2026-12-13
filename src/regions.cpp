@@ -8,6 +8,10 @@
 #include <tuple>
 
 namespace c6::regions {
+
+// Linux XP2 RVA 0x2d02970
+void Chokepoint::Reset() { Uninitialize(); }
+
 namespace {
 
 template<class T>
@@ -765,10 +769,6 @@ c6::regions::Builder::~Builder() {
 // XP2 pending 0x2d02bd0
 c6::regions::Chokepoint::~Chokepoint() {
     throw "TODO: reconstruct 0x2d02bd0";
-}
-// XP2 pending 0x2d02970
-void c6::regions::Chokepoint::Reset() {
-    throw "TODO: reconstruct 0x2d02970";
 }
 #endif // XP2 scaffold
 

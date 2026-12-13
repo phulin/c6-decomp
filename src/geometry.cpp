@@ -795,10 +795,6 @@ GameCore::Map::IInstance::ComponentEntry::~ComponentEntry() {
 GameCore::Map::IInstance::ComponentEntry::ComponentEntry(GameCore::Map::IInstance::ComponentEntry &&) {
     throw "TODO: reconstruct 0x2a46620";
 }
-// XP2 pending 0x2a46850
-GameCore::Map::IInstance::ComponentEntry::ComponentEntry(const GameCore::Map::IInstance::ComponentEntry &) {
-    throw "TODO: reconstruct 0x2a46850";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold

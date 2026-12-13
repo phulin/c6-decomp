@@ -23,6 +23,42 @@ bool has(const auto& v, const T& value) { return std::ranges::find(v, value) != 
 
 } // namespace
 
+// Linux XP2 RVA 0x2cf4dc0
+RegionCell::RegionCell(RegionCell&& other) noexcept {
+    *this = std::move(other);
+}
+
+// Linux XP2 RVA 0x2cf4e50
+RegionCell& RegionCell::operator=(RegionCell&& other) noexcept {
+    if (this == &other) return *this;
+    center = other.center;
+    radius = other.radius;
+    faces = std::move(other.faces);
+    links = std::move(other.links);
+    pairs = std::move(other.pairs);
+    region = other.region;
+    choke = other.choke;
+    pruned = other.pruned;
+    return *this;
+}
+
+// Linux XP2 RVA 0x2cf37d0
+MergeRegion::MergeRegion(MergeRegion&& other) noexcept : vertices(other.vertices) {
+    *this = std::move(other);
+}
+
+// Linux XP2 RVA 0x2cf3890
+MergeRegion& MergeRegion::operator=(MergeRegion&& other) noexcept {
+    if (this == &other) return *this;
+    vertices = other.vertices;
+    indices = std::move(other.indices);
+    edges = std::move(other.edges);
+    triangles = std::move(other.triangles);
+    bridges = std::move(other.bridges);
+    joining = std::move(other.joining);
+    return *this;
+}
+
 // Linux XP2 RVA 0x2cf4d20
 RegionCell::RegionCell() = default;
 
@@ -341,7 +377,7 @@ bool IsInCircle(PlotCoord a, PlotCoord b, PlotCoord c, PlotCoord d) {
 }
 
 // Linux XP2 RVA 0x2cf1030
-MergeRegion::MergeRegion(Verts v, Int a, Int b, Int c) {
+MergeRegion::MergeRegion(Verts v, Int a, Int b, Int c) : vertices(&v) {
     indices.push_back(a);
     if (b > 0) indices.push_back(b);
     if (c > 0) indices.push_back(c);
@@ -418,7 +454,7 @@ bool MergeRegion::MakeTriangle(Verts v, MergeRegion& left, MergeRegion& right) {
 }
 
 // Linux XP2 RVA 0x2cf1ab0
-MergeRegion::MergeRegion(Verts v, MergeRegion& left, MergeRegion& right) {
+MergeRegion::MergeRegion(Verts v, MergeRegion& left, MergeRegion& right) : vertices(&v) {
     auto lower = [&](Int i, Int j) {
         return std::tie(v[i].y, v[i].x) < std::tie(v[j].y, v[j].x);
     };
@@ -853,14 +889,6 @@ c6::regions::Analysis::Line::Line(GameCore::Map::MapAnalysis::ChokePointLine &&)
 c6::regions::MergeRegion::~MergeRegion() {
     throw "TODO: reconstruct 0x2cfc370";
 }
-// XP2 pending 0x2cf37d0
-c6::regions::MergeRegion::MergeRegion(GameCore::Map::MergeRegion && rhs) {
-    throw "TODO: reconstruct 0x2cf37d0";
-}
-// XP2 pending 0x2cf3890
-GameCore::Map::MergeRegion & c6::regions::MergeRegion::operator=(GameCore::Map::MergeRegion && rhs) {
-    throw "TODO: reconstruct 0x2cf3890";
-}
 // XP2 pending 0x2cf3c50
 void c6::regions::MergeRegion::LogRegion() {
     throw "TODO: reconstruct 0x2cf3c50";
@@ -872,14 +900,6 @@ void c6::regions::MergeRegion::LogRegion() {
 // XP2 pending 0x2cf4d90
 c6::regions::RegionCell::~RegionCell() {
     throw "TODO: reconstruct 0x2cf4d90";
-}
-// XP2 pending 0x2cf4dc0
-c6::regions::RegionCell::RegionCell(GameCore::Map::RegionCell && rhs) {
-    throw "TODO: reconstruct 0x2cf4dc0";
-}
-// XP2 pending 0x2cf4e50
-GameCore::Map::RegionCell & c6::regions::RegionCell::operator=(GameCore::Map::RegionCell && rhs) {
-    throw "TODO: reconstruct 0x2cf4e50";
 }
 // XP2 pending 0x2cf4ec0
 void c6::regions::RegionCell::Log(GameCore::Interfaces::ILogFile1 * log) {

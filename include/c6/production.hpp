@@ -958,8 +958,6 @@ struct CoastalConstruction {
     void Changed(std::int32_t lowland, std::int32_t percent, bool started) const;
     void Complete(std::int32_t lowland) const;
     void Removed(std::int32_t lowland) const;
-    void ClearCoastalFlooding(WorkerCityID city) const;
-    void ClearFlood(WorkerCityID city, std::int32_t lowland) const;
 };
 
 struct ConstructionOptions {

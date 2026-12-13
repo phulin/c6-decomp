@@ -14,6 +14,7 @@ struct MovementRules final : Component {
 };
 
 struct PlacementRules final : Component {
+    static PlacementRules* Get(const RuleManager&);
     using Unit = initialization::StartingUnit;
     using Options = found_city::ExpelOptions;
     using Type = initialization::UnitType;
@@ -79,10 +80,3 @@ public:
 };
 
 } // namespace c6::components
-
-#if 0 // XP2 scaffold
-// Free functions and template instantiations
-    // XP2 declaration 0x2bef0e0  stock game-access
-    // DWARF Rules_Placement.cpp:60
-    GameCore::Rules::Placement::Instance & GameCore::Rules::Placement::Get();
-#endif // XP2 scaffold

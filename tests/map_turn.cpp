@@ -43,6 +43,9 @@ struct Fixture {
 void feature_slot() {
     using map_turn::FeatureManager;
     Fixture f;
+    check(&f.features.rules == &f.rules && f.features.susceptible.empty() &&
+          !f.features.generating && FeatureManager::natural_wonder_flag == 0x80000000u,
+          "feature manager borrows the plot rules and starts without affected tiles");
     components::Context context;
     components::XP2Game game{context, [](auto, auto) -> components::Factory {
         return [] { return std::make_unique<components::Component>(); };
@@ -50,7 +53,7 @@ void feature_slot() {
     check(!FeatureManager::Get(game) && !FeatureManager::Edit(game), "missing game map");
     game.map = game.CreateMap();
     auto& map = *game.map;
-    map.RegisterComponent("first", [](auto&) { return std::make_unique<components::Component>(); });
+    map.RegisterComponent("first", [](auto&) { return std::make_unique<components::MapComponent>(); });
     map.RegisterComponent("null", [](auto&) { return std::unique_ptr<components::Component>{}; });
     FeatureManager::RegisterComponent(map, "test feature", [&](auto& owner) {
         check(&owner == &map, "feature factory receives the live map");
@@ -59,6 +62,19 @@ void feature_slot() {
     check(map.feature_index == 2 && !map.GetComponentByIndex(2) &&
           !FeatureManager::Get(game) && !FeatureManager::Edit(game), "uncreated feature slot");
     map.CreateComponents();
+    auto* base = dynamic_cast<components::MapComponent*>(map.EditComponentByIndex(0));
+    check(base != nullptr, "map component factory");
+    base->Update();
+    check(map.GetComponentByIndex(0) == base && map.GetComponentCount() == 3,
+          "default update leaves the map component table intact");
+    components::Map::ComponentEntry copy{map.entries[2]};
+    check(copy.hash == map.entries[2].hash && copy.name == "test feature" &&
+          !copy.instance && map.entries[2].instance, "copy registration without live component");
+    copy.name.clear();
+    auto fresh = copy.create(map);
+    check(map.entries[2].name == "test feature" && fresh.get() != map.entries[2].instance.get() &&
+          &dynamic_cast<components::FeatureComponent&>(*fresh).manager == &f.features,
+          "independent name and callable create another binding to the same manager");
     check(map.GetComponentByIndex(0) == map.entries[0].instance.get() &&
           !map.GetComponentByIndex(1) && !map.GetComponentByIndex(3) &&
           !map.GetComponentByIndex(UINT32_MAX), "map component const lookup bounds");
@@ -453,11 +469,6 @@ void test_0x2dd2af0() {
 void test_0x2dd2b80() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2dd2b80";
-}
-// XP2 test 0x2dd2c00
-void test_0x2dd2c00() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2dd2c00";
 }
 // XP2 test 0x2dd91a0
 void test_0x2dd91a0() {

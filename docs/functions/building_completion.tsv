@@ -19,5 +19,5 @@ rva	implementation	test	status	limits
 0x2bd49e0	c6::BuildingProduction::OnPostConstructionComplete	tests/wonders.cpp wonder_race	implemented	Bound city wonder context.
 0x2bd7250	c6::CoastalConstruction::Changed	tests/wonders.cpp coastal_completion	implemented	Resolved lowland plot. Reporting fields supplied to observer.
 0x2bd7510	c6::CoastalConstruction::Complete	tests/wonders.cpp coastal_completion	implemented	Resolved lowland plot. Reports even when already protected.
-0x2defd80	c6::CoastalConstruction::ClearCoastalFlooding	tests/wonders.cpp coastal_completion	implemented	City identified by owner and ID on the climate map.
-0x2df1d10	c6::CoastalConstruction::ClearFlood	tests/wonders.cpp coastal_completion	implemented	Resolved lowland plot.
+0x2defd80	c6::climate::Manager::ClearCoastalFlooding	tests/wonders.cpp coastal_completion	implemented	City identified by owner and ID on the climate map.
+0x2df1d10	c6::climate::Manager::ClearFlood	tests/wonders.cpp coastal_completion	implemented	Resolved lowland plot.

@@ -9,6 +9,7 @@
 #include "c6/message_stream.hpp"
 #include "c6/messages.hpp"
 #include "c6/placement_rules.hpp"
+#include "c6/climate.hpp"
 #include "c6/victory.hpp"
 
 #include <algorithm>
@@ -118,8 +119,7 @@ void RuleStream::Write(std::ostream& out) const {
 
 // Linux XP2 RVA 0x2bec460
 void RuleStream::Read(std::istream& in, components::Game* game) {
-    auto* placement = game ? dynamic_cast<components::PlacementRules*>(
-        game->rules.GetRules(PlacementID())) : nullptr;
+    auto* placement = game ? components::PlacementRules::Get(game->rules) : nullptr;
     auto& target = placement ? placement->last_read_version : placement_version;
     Hash version, key;
     message_stream::Read(in, version);
@@ -296,6 +296,9 @@ std::istream& operator>>(std::istream& in, GameStream& stream) {
             }
         }
         stream.read(record, in);
+        if (record == GameRecord::climate && game.components)
+            if (auto* live = c6::climate::Manager::Edit(*game.components))
+                live->PostUnserialize(game.GetCurrentGameTurn());
     };
     stream.Reset();
     Id version, local;

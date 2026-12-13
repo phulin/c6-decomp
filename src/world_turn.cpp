@@ -11,6 +11,9 @@ namespace c6::components {
 // Linux XP2 RVA 0x2a426a0
 void MapComponent::DoTurn() {}
 
+// Linux XP2 RVA 0x2a426b0
+void MapComponent::Update() {}
+
 // Linux XP2 RVA 0x27c4170
 Hash Map::GetComponentCount() const { return live_count; }
 
@@ -199,10 +202,6 @@ c6::components::MapComponent::~MapComponent() {
 // XP2 pending 0x2a42690
 c6::components::MapComponent::~MapComponent() {
     throw "TODO: reconstruct 0x2a42690";
-}
-// XP2 pending 0x2a426b0
-void c6::components::MapComponent::Update() {
-    throw "TODO: reconstruct 0x2a426b0";
 }
 // XP2 pending 0x2a426c0
 bool c6::components::MapComponent::RestoreVisualState(GameCore::Map::Component::VisualStateSequence eSequence) {

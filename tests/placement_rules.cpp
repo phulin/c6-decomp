@@ -52,6 +52,15 @@ struct Fixture : owner_tests::Fixture {
 
 void lifecycle() {
     Fixture f;
+    components::RuleManager registry;
+    registry.Register("PLACEMENT", [&] {
+        return std::make_unique<PlacementRules>(f.lifetime, f, f.plots);
+    });
+    check(!PlacementRules::Get(registry), "no placement singleton before creation");
+    registry.CreateRules();
+    auto* placement = PlacementRules::Get(registry);
+    check(placement && placement == registry.entries.front().instance.get() &&
+          &placement->lifetime == &f.lifetime, "get the live placement rules from this game");
     MovementRules movement;
     movement.last_read_version = 9;
     movement.InitializePostLoad();
@@ -656,14 +665,5 @@ void test_0x2bef110() {
 void test_0x2bef330() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2bef330";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// Free functions and template instantiations
-// XP2 test 0x2bef0e0
-void test_0x2bef0e0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bef0e0";
 }
 #endif // XP2 scaffold

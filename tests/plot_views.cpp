@@ -1,4 +1,5 @@
 #include "c6/plot_views.hpp"
+#include "c6/map_instance.hpp"
 
 #include "c6/builder_operations.hpp"
 #include "c6/teleport_operations.hpp"
@@ -431,6 +432,13 @@ void eruption_risk() {
     auto& sites = game.volcanoes;
     map_turn::RiverManager rivers{f.yields};
     map_turn::VolcanoManager manager{f.terrain, game, events, rivers};
+    events.features = &manager;
+    check(manager.parent == &f.map && &events.features->rules == &f.yields &&
+          events.features->susceptible.empty() && manager.plot_data.empty() &&
+          manager.rules.features.changes.empty() && manager.terrain.volcano_by_plot.empty() &&
+          manager.world.volcanoes.normal.empty() && manager.world.volcanoes.wonders.empty() &&
+          manager.events.climate.ice.empty() && manager.natural_wonder_flag == 0x80000000u,
+          "feature component starts with shared empty map, climate and event stores");
     const auto center = f.p.index;
     const auto first = f.neighbor(0);
     const auto second = f.neighbor(1);
@@ -542,6 +550,14 @@ void wonder_notifications() {
 
 void initialize() {
     Fixture f;
+    map::Instance owner{f.map, f.terrain};
+    f.game.map_instance = &owner;
+    f.view.regions = owner.regions.owners;
+    Instance copy{f.view};
+    check(&copy.EditMap() == &owner && &copy.terrain == &f.terrain && &copy.plot == &f.p &&
+          copy.regions.data() == f.view.regions.data(), "copy retains live component views");
+    copy.EditMap().owned_plots = 17;
+    check(f.view.EditMap().owned_plots == 17, "plot edit resolves the active map");
     const Id i = f.p.index;
     unit_pillage::World pillage{f.build, f};
     ResourceClimate climate;
@@ -561,7 +577,27 @@ void initialize() {
     f.terrain.edges[i].river_count = 3;
     SetStartingPlot(f.game.starts, i, true);
     std::vector<regions::Instance*> owners(f.map.GetPlotCount());
+    regions::Instance region;
+    owners[i] = &region;
+    f.view.regions = owners;
+    f.build.areas[5] = {};
+    auto* properties = f.live.properties.get();
+    const Instance saved{f.view};
+    check(saved.GetRegion() == &region && saved.GetArea() == &*f.build.areas.find(5) &&
+          saved.CopiedFields()->tile.properties.get() == properties, "copy shares resolved pointers");
     const auto identity = Instance::Initialize(f.terrain, i, 65537, 32768, owners);
+    const auto& fields = *saved.CopiedFields();
+    check(saved.GetRegion() == &region && saved.GetAreaID() == 5 && saved.IsUnit() &&
+          saved.GetFeature().GetType() == 3 && saved.GetRiverCrossingCount() == 3 &&
+          fields.tile.appeal == 9 && fields.tile.pillaged && fields.tile.feature_volatile &&
+          fields.route == 1 && fields.route_era == 7 && fields.bridged && fields.starting &&
+          fields.feature.layout == 3 && fields.resources == 4 && fields.attributes,
+          "copied fields and object links survive resetting source plot");
+    Instance second(saved);
+    second.ChangeRiverCrossingCount(-2);
+    check(second.GetRiverCrossingCount() == 1 && saved.GetRiverCrossingCount() == 3 &&
+          !f.view.IsRiver() && second.CopiedFields()->tile.properties.get() == properties,
+          "copying a copy keeps properties shared and river counts independent");
     check(Instance::GetSerializationVersion() == 6 && identity.index == i &&
           identity.location == PlotCoord{1, -32768}, "version and packed coordinates");
     check(f.live.feature == -1 && f.live.terrain == -1 && f.live.improvement == -1 &&
@@ -599,11 +635,6 @@ int main() {
 
 #if 0 // XP2 scaffold
 // GameCore::Map::Plot::Instance
-// XP2 test 0x2a49ca0
-void test_0x2a49ca0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a49ca0";
-}
 // XP2 test 0x2a4a020
 void test_0x2a4a020() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -643,11 +674,6 @@ void test_0x2bcaa70() {
 void test_0x2bcaa90() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2bcaa90";
-}
-// XP2 test 0x2bcaae0
-void test_0x2bcaae0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bcaae0";
 }
 // XP2 test 0x2bc84a0
 void test_0x2bc84a0() {

@@ -1065,12 +1065,12 @@ void coastal_completion() {
               "coastal start and progress differ");
         log.push_back(percent);
     };
-    coast.ClearFlood(f.city.key, foreign);
-    coast.ClearFlood(f.city.key, -1);
+    climate.ClearFlood(f.city.key, foreign);
+    climate.ClearFlood(f.city.key, -1);
     coast.Complete(submerged);
     coast.Changed(submerged, 10, false);
     check(log.empty() && climate.IsFlooded(foreign), "reject foreign flood and submerged reports");
-    coast.ClearCoastalFlooding(f.city.key);
+    climate.ClearCoastalFlooding(&f.city);
     coast.Complete(plot);
     coast.Changed(plot, 25, false);
     climate.SetProtected(plot, true);

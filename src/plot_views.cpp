@@ -1,4 +1,5 @@
 #include "c6/plot_views.hpp"
+#include "c6/map_instance.hpp"
 
 #include "c6/builder_operations.hpp"
 #include "c6/clan_actions.hpp"
@@ -277,7 +278,7 @@ Id GetTerrainClassType(std::span<const Id> by_terrain, Id terrain) {
 // Linux XP2 RVA 0x2bca9a0
 Id Instance::GetTerrainClassType(std::span<const Id> by_terrain) const {
     return plot_views::GetTerrainClassType(by_terrain,
-        terrain.world.build.yields.plots.at(plot.index).GetTerrainType());
+        tile().GetTerrainType());
 }
 
 // Linux XP2 RVA 0x2beef70
@@ -316,18 +317,23 @@ const Layout* GetLayout(const harvest::World& world, Id x, Id y) {
 
 // Linux XP2 RVA 0x2bca9b0
 const Layout* Instance::GetFeatureLayout() const {
-    return GetLayoutIndex(terrain.world, feature_plot(terrain.world, plot).GetFeatureLayoutIndex());
+    const auto& feature = copy ? copy->feature : feature_plot(terrain.world, plot);
+    return GetLayoutIndex(terrain.world, feature.GetFeatureLayoutIndex());
 }
 
 // Linux XP2 RVA 0x2bcae60
 Feature::Feature(const harvest::World* world, const Map::Plot* plot) : world(world), plot(plot) {}
 
 // Linux XP2 RVA 0x2bca9f0
-Feature Instance::GetFeature() const { return Feature(&terrain.world, &plot); }
+Feature Instance::GetFeature() const {
+    Feature result(&terrain.world, &plot);
+    result.copy = copy;
+    return result;
+}
 
 // Linux XP2 RVA 0x2bcaa10
 Feature Instance::EditFeature() {
-    Feature result(&terrain.world, &plot);
+    auto result = GetFeature();
     result.editable = &terrain.world;
     return result;
 }
@@ -337,23 +343,24 @@ bool Feature::IsValid() const { return plot != nullptr; }
 
 // Linux XP2 RVA 0x293b370
 Id Feature::GetType() const {
-    return teleport_operations::GetFeatureType(world->build.yields.plots.at(plot->index));
+    return teleport_operations::GetFeatureType(copy ? copy->tile : world->build.yields.plots.at(plot->index));
 }
 
 // Linux XP2 RVA 0x293b380
 const Layout* Feature::GetLayout() const {
-    return GetLayoutIndex(*world, feature_plot(*world, *plot).GetFeatureLayoutIndex());
+    const auto& feature = copy ? copy->feature : feature_plot(*world, *plot);
+    return GetLayoutIndex(*world, feature.GetFeatureLayoutIndex());
 }
 
 // Linux XP2 RVA 0x293b3c0
 const plot_yield::PropertyMap& Feature::GetProperties() const {
-    return world->build.yields.plots.at(plot->index).GetDynamicProperties(0x2f95b305);
+    return (copy ? copy->tile : world->build.yields.plots.at(plot->index)).GetDynamicProperties(0x2f95b305);
 }
 
 // Linux XP2 RVA 0x293b420
 plot_yield::PropertyMap* Feature::EditProperties() {
     if (!editable) throw std::invalid_argument("feature is read-only");
-    return editable->build.yields.plots.at(plot->index).EditDynamicProperties(0x2f95b305);
+    return (copy ? copy->tile : editable->build.yields.plots.at(plot->index)).EditDynamicProperties(0x2f95b305);
 }
 
 // Linux XP2 RVA 0x293b390
@@ -362,7 +369,7 @@ Id Feature::GetDirection() const {
     const auto value = properties.find(0x4344acef);
     if (value != properties.end()) return value->second.AsInt();
     // The terrain builder stores the optional direction on the feature layer.
-    return feature_plot(*world, *plot).direction.value_or(-1);
+    return (copy ? copy->feature : feature_plot(*world, *plot)).direction.value_or(-1);
 }
 
 // Linux XP2 RVA 0x2bc8c60
@@ -406,15 +413,57 @@ Map::Plot Instance::Initialize(terrain::Builder& terrain, Id index, Id x, Id y,
     return identity;
 }
 
+// Linux XP2 RVA 0x2a49ca0
+Instance::Instance(const Instance& other)
+    : terrain(other.terrain), plot(other.plot), regions(other.regions) {
+    if (other.copy) {
+        copy = std::make_shared<PlotCopy>(*other.copy);
+        return;
+    }
+    const auto i = plot.index;
+    auto& build = terrain.world.build;
+    const auto& source = build.tiles.at(i);
+    const auto& city = build.game.plots.at(i);
+    copy = std::make_shared<PlotCopy>();
+    const auto area = build.areas.find(source.area);
+    if (area != build.areas.end()) copy->area = &*area;
+    copy->landmass = other.GetLandmass();
+    copy->region = regions.empty() ? nullptr : regions[i];
+    copy->tile = other.tile();
+    copy->edges = other.edges();
+    copy->feature = feature_plot(terrain.world, plot);
+    copy->resources = source.resource_count;
+    copy->attributes = city.attributes;
+    copy->units = initialization::GetUnitCount(build.game.grants, plot);
+    copy->improvement_owner = static_cast<std::int8_t>(city.improvement_owner);
+    copy->starting = build.game.grants.game.starts.starting_plots.contains(i);
+    if (auto* routes = terrain.world.routes) {
+        const auto& route = routes->map.routes.at(i);
+        copy->route = route.type;
+        copy->route_pillaged = route.movement.pillaged;
+        copy->bridged = route.movement.bridged;
+        if (routes->route_era.contains(i)) copy->route_era = routes->route_era.at(i);
+    }
+}
+
+const plot_yield::Plot& Instance::tile() const {
+    return copy ? copy->tile : terrain.world.build.yields.plots.at(plot.index);
+}
+
 // Linux XP2 RVA 0x2bcaad0
 const Map& Instance::GetMap() const { return terrain.world.build.yields.map; }
+
+// Linux XP2 RVA 0x2bcaae0
+map::Instance& Instance::EditMap() {
+    return map::EditInstance(terrain.world.build.game.grants.game);
+}
 
 // Linux XP2 RVA 0x2cc9d30
 bool Instance::IsAt(Id x, Id y) const { return plot.GetX() == x && plot.GetY() == y; }
 
 // Linux XP2 RVA 0x294af40
 bool Instance::IsUnit() const {
-    return initialization::GetUnitCount(terrain.world.build.game.grants, plot) > 0;
+    return (copy ? copy->units : initialization::GetUnitCount(terrain.world.build.game.grants, plot)) > 0;
 }
 
 // Linux XP2 RVA 0x21d5a10
@@ -427,6 +476,7 @@ bool Instance::IsDistrict() const { return GetDistrictType() != -1; }
 
 // Linux XP2 RVA 0x2003560
 const Area* Instance::GetArea() const {
+    if (copy) return copy->area;
     const auto& build = terrain.world.build;
     const auto it = build.areas.find(build.tiles.at(plot.index).area);
     return it == build.areas.end() ? nullptr : &*it;
@@ -434,6 +484,7 @@ const Area* Instance::GetArea() const {
 
 // Linux XP2 RVA 0x2a3ddd0
 Area* Instance::GetArea() {
+    if (copy) return copy->area;
     auto& build = terrain.world.build;
     const auto it = build.areas.find(build.tiles.at(plot.index).area);
     return it == build.areas.end() ? nullptr : &*it;
@@ -448,6 +499,7 @@ Id Instance::GetAreaID() const {
 
 // Linux XP2 RVA 0x28bdf40
 const Landmass* Instance::GetLandmass() const {
+    if (copy) return copy->landmass;
     const auto& game = terrain.world.build.game;
     const auto it = game.landmass_sizes.find(game.plots.at(plot.index).landmass);
     return it == game.landmass_sizes.end() ? nullptr : &*it;
@@ -455,11 +507,13 @@ const Landmass* Instance::GetLandmass() const {
 
 // Linux XP2 RVA 0x2002a50
 const regions::Instance* Instance::GetRegion() const {
+    if (copy) return copy->region;
     return regions.empty() ? nullptr : regions[plot.index];
 }
 
 // Linux XP2 RVA 0x2d06400
 regions::Instance* Instance::GetRegion() {
+    if (copy) return copy->region;
     return regions.empty() ? nullptr : regions[plot.index];
 }
 
@@ -553,7 +607,7 @@ bool Instance::IsAdjacentOwnedByOtherPlayer(Id player) const {
 // Linux XP2 RVA 0x2bc9b00
 bool Instance::IsFreshWater() const {
     const auto& rules = terrain.world.build.yields;
-    const auto& tile = rules.plots.at(plot.index);
+    const auto& tile = this->tile();
     if (tile.IsWater(rules.defs) || tile.impassable || stats::IsMountain(tile)) return false;
     if (IsRiver()) return true;
     for (Id q = -1; q <= 1; ++q) {
@@ -569,6 +623,7 @@ bool Instance::IsFreshWater() const {
 }
 
 const terrain::Edges& Instance::edges() const {
+    if (copy) return copy->edges;
     static const terrain::Edges empty;
     const auto it = terrain.edges.find(plot.index);
     return it == terrain.edges.end() ? empty : it->second;
@@ -582,9 +637,9 @@ Id Instance::GetRiverCrossingCount() const { return edges().river_count; }
 
 // Linux XP2 RVA 0x2bc9d30
 void Instance::ChangeRiverCrossingCount(Id delta) {
-    auto& count = terrain.edges[plot.index].river_count;
+    auto& count = (copy ? copy->edges : terrain.edges[plot.index]).river_count;
     count = static_cast<std::int8_t>(Hash(count) + Hash(delta));
-    terrain.world.build.yields.plots.at(plot.index).river = count > 0;
+    (copy ? copy->tile : terrain.world.build.yields.plots.at(plot.index)).river = count > 0;
 }
 
 // Linux XP2 RVA 0x2bc9e50
@@ -652,10 +707,6 @@ void Instance::GetRiverInfo(RiverInfo* out) const {
 
 #if 0 // XP2 scaffold
 // GameCore::Map::Plot::Instance
-// XP2 pending 0x2a49ca0
-c6::plot_views::Instance::Instance(const GameCore::Map::Plot::Instance &) {
-    throw "TODO: reconstruct 0x2a49ca0";
-}
 // XP2 pending 0x2a4a020
 GameCore::Map::Plot::Instance & c6::plot_views::Instance::operator=(const GameCore::Map::Plot::Instance &) {
     throw "TODO: reconstruct 0x2a4a020";
@@ -687,10 +738,6 @@ GameCore::Map::Route::Instance c6::plot_views::Instance::EditRoute() {
 // XP2 pending 0x2bcaa90
 int c6::plot_views::Instance::GetAdjacencyYield(GameCore::PlayerTypes ePlayer, GameCore::IDType cityID, GameCore::DistrictTypes eDistrict, GameCore::YieldTypes eYield) const {
     throw "TODO: reconstruct 0x2bcaa90";
-}
-// XP2 pending 0x2bcaae0
-GameCore::Map::IInstance & c6::plot_views::Instance::EditMap() {
-    throw "TODO: reconstruct 0x2bcaae0";
 }
 // XP2 pending 0x2bc84a0
 AutoVariableString c6::plot_views::Instance::toString() const {

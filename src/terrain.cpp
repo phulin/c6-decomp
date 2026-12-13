@@ -21,6 +21,15 @@ void c6::harvest::FeaturePlot::SetDirection(Id value) {
 
 namespace c6::terrain {
 
+// Linux XP2 RVA 0x2defea0
+Manager::Manager(climate::Manager& handler, const Map* map)
+    : lowlands(handler), parent(map ? map : handler.map ? &handler.map->map : nullptr) {}
+
+// Linux XP2 RVA 0x2bd7ac0
+void Manager::ClearCoastalFlooding(const found_city::Record* city) {
+    EditCoastalLowlands().ClearCoastalFlooding(city);
+}
+
 // Linux XP2 RVA 0x2deda20
 const Manager& Manager::Get(const initialization::Initializer& game) {
     return *map::Get(game).terrain_manager;
@@ -1786,10 +1795,6 @@ void c6::terrain::Manager::RegisterComponent(const char * pszComponentID, GameCo
 GameCore::Map::Terrain::Manager * c6::terrain::Manager::CreateComponent(GameCore::Map::IInstance * pkParent) {
     throw "TODO: reconstruct 0x2dedb50";
 }
-// XP2 pending 0x2defea0
-c6::terrain::Manager::Manager(GameCore::Map::IInstance * pkParent) {
-    throw "TODO: reconstruct 0x2defea0";
-}
 // XP2 pending 0x2df0190
 bool c6::terrain::Manager::Read(Serialization::IStream & loadFrom, uint uiBlockSize) {
     throw "TODO: reconstruct 0x2df0190";
@@ -1797,10 +1802,6 @@ bool c6::terrain::Manager::Read(Serialization::IStream & loadFrom, uint uiBlockS
 // XP2 pending 0x2df02b0
 bool c6::terrain::Manager::Write(Serialization::OStream & saveTo) const {
     throw "TODO: reconstruct 0x2df02b0";
-}
-// XP2 pending 0x2bd7ac0
-void c6::terrain::Manager::ClearCoastalFlooding(const GameCore::City::Instance * pkCity) {
-    throw "TODO: reconstruct 0x2bd7ac0";
 }
 // XP2 pending 0x2ccea80
 void c6::terrain::Manager::ClearCoastalFlooding(const GameCore::Player::CityID kCityID) {

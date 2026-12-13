@@ -9,6 +9,7 @@ namespace c6::components {
 
 struct MapComponent : Component {
     virtual void DoTurn();
+    virtual void Update();
 
 #if 0 // XP2 scaffold
 // GameCore::Map::Component::IInstance
@@ -18,8 +19,6 @@ public:
     // XP2 declaration 0x2a42680
     // XP2 declaration 0x2a42690
     virtual ~MapComponent();  // virtual slot 0
-    // XP2 declaration 0x2a426b0
-    virtual void Update();  // virtual slot 6
     // XP2 declaration 0x2a426c0
     virtual bool RestoreVisualState(GameCore::Map::Component::VisualStateSequence eSequence);  // virtual slot 7
     // XP2 declaration 0x2a426d0

@@ -34,6 +34,20 @@ void DeallocateAttributes(found_city::World&, const found_city::Plot&);
 [[nodiscard]] bool IsRouteBridged(const unit_pillage::Route&);
 void SetStartingPlot(initialization::StartPositioner&, Id index, bool);
 
+// XP2 stores these values directly on a plot. Live views read the component
+// tables. A copied plot retains its own values and the same referenced objects.
+struct PlotCopy {
+    Area* area = nullptr;
+    const Landmass* landmass = nullptr;
+    regions::Instance* region = nullptr;
+    plot_yield::Plot tile{};
+    terrain::Edges edges{};
+    harvest::FeaturePlot feature{};
+    std::uint16_t resources = 0, attributes = 0;
+    std::int8_t units = 0, improvement_owner = -1, route = -1, route_era = -1;
+    bool route_pillaged = false, bridged = false, starting = false;
+};
+
 struct Feature {
     explicit Feature(const harvest::World* world, const Map::Plot* plot);
     [[nodiscard]] bool IsValid() const;
@@ -48,6 +62,7 @@ private:
     const harvest::World* world;
     const Map::Plot* plot;
     harvest::World* editable = nullptr;
+    std::shared_ptr<PlotCopy> copy{};
 
 #if 0 // XP2 scaffold
 // GameCore::Map::Feature::Instance
@@ -57,13 +72,17 @@ public:
 #endif // XP2 scaffold
 };
 
-// Each component keeps its own plot-indexed storage. Views borrow those tables
-// and never cache a resolved plot, district or region pointer across calls.
 struct Instance {
     terrain::Builder& terrain;
     const Map::Plot& plot;
     std::span<regions::Instance* const> regions{};
 
+    Instance(terrain::Builder& builder, const Map::Plot& tile,
+             std::span<regions::Instance* const> owners = {})
+        : terrain(builder), plot(tile), regions(owners) {}
+    Instance(const Instance&);
+    [[nodiscard]] const PlotCopy* CopiedFields() const { return copy.get(); }
+    [[nodiscard]] map::Instance& EditMap();
     [[nodiscard]] static Id GetSerializationVersion();
     [[nodiscard]] static Map::Plot Default(terrain::Builder&, Id index,
                                            std::span<regions::Instance*> owners = {});
@@ -115,6 +134,8 @@ struct Instance {
     void GetRiverInfo(RiverInfo*) const;
 
 private:
+    std::shared_ptr<PlotCopy> copy{};
+    [[nodiscard]] const plot_yield::Plot& tile() const;
     [[nodiscard]] const terrain::Edges& edges() const;
 
 #if 0 // XP2 scaffold
@@ -128,8 +149,6 @@ private:
 // Native 0x3c: GameCore::Map::Plot::Reflection::Variants1 m_kVariants;
 // Native 0x4e: uint16 m_iCityAttributeIndex;
 public:
-    // XP2 declaration 0x2a49ca0  stock constructor
-    Instance(const GameCore::Map::Plot::Instance &);
     // XP2 declaration 0x2a4a020
     GameCore::Map::Plot::Instance & operator=(const GameCore::Map::Plot::Instance &);
     // XP2 declaration 0x2bc8d20
@@ -147,8 +166,6 @@ public:
     GameCore::Map::Route::Instance EditRoute();
     // XP2 declaration 0x2bcaa90
     int GetAdjacencyYield(GameCore::PlayerTypes ePlayer, GameCore::IDType cityID, GameCore::DistrictTypes eDistrict, GameCore::YieldTypes eYield) const;
-    // XP2 declaration 0x2bcaae0
-    virtual GameCore::Map::IInstance & EditMap();  // virtual slot 15
     // XP2 declaration 0x2bc84a0
     AutoVariableString toString() const;
 protected:
