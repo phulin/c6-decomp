@@ -41,6 +41,42 @@ can share an implementation, while a single indirect call can hide
 gameplay behavior. The number of indexed addresses is not a measure
 of gameplay fidelity.
 
+## Auditing indirect calls
+
+Run `python3 tools/dispatch_audit.py` after `graph_scope.py`. The audit checks
+each predicted edge against the originating instruction, receiver, vtable
+address point, byte offset and slot target. This catches inconsistent tables.
+It cannot detect a receiver missing from all the input tables.
+
+* In `target/graph/dispatch_sites.tsv`, filter to `stock=1`. Of 8,684 sites,
+  1,944 retain one distinct target and 813 retain several. Review the ten
+  sites that lost every candidate to class selection (one) or a scope
+  boundary (nine). The other 5,917 have no static virtual candidate.
+  Separate callbacks, switch jumps and external calls before estimating
+  how many of those require more gameplay code.
+* In `dispatch_samples.tsv`, the two perf recordings give 513 distinct
+  stock site/child pairs. Of those, 194 match retained targets and 25
+  could pass through direct tail jumps. Another 280 have no predicted
+  candidate and 14 show a different child. All 14 children have records.
+  These stacks also inform reachability, so they are not a holdout set.
+  Perf can omit intermediate frames.
+* Start with `different-child` rows with matching `same_slot_owners`.
+  At `0x2c1c7e3` in GetLocationLayer, both Map::GetInstance at
+  `0x2c1c7d1` and Cache::Map::GetInstance at `0x2c1c7d8` reach the vptr
+  load at `0x2c1c7dd`. The backward scan sees only the latter. The live
+  Map and XP2 Map both have the sampled GetUnits at slot `0xc0`.
+  Matching a displacement alone does not justify adding an edge.
+
+For stronger evidence, propagate receiver sets across control-flow joins
+and resolve secondary address points and adjusting thunks before comparing
+targets. Check callback registrations separately. Collect independent
+traces of actual indirect branches during setup, human commands, turn
+changes, DLC effects and save/load. Record caller site and target as
+module-relative addresses, plus the concrete vptr for virtual calls.
+Review every unpredicted target before including or excluding it. Keep
+unexercised sites visible and compare state and RNG after each command
+to catch differences even when the targets agree.
+
 ## Original graph analysis
 
 At the `db5fd18` function index, budget **about 3,000 unindexed native

@@ -10,6 +10,10 @@ from library_symbols import library_owner
 from graph import OUT, ROOT, MODULE, inv, prior_re, read, require, table
 
 
+def selected_virtual(row):
+    return row["selection"] not in ("inactive", "unregistered", "unconfigured", "base-or-cache")
+
+
 def records(names):
     status, details = {}, []
     digest = hashlib.sha256()
@@ -345,7 +349,7 @@ def main():
         if r["target"]:
             graph[r["source"]].append((0, r["site"], r["target"], r["kind"]))
     for r in read("virtual"):
-        if r["selection"] not in ("inactive", "unregistered", "unconfigured", "base-or-cache"):
+        if selected_virtual(r):
             rank = 1 if r["old"] == "1" else 2
             graph[r["source"]].append((rank, r["site"], r["target"], "virtual"))
     for r in callbacks + list(read("members")):
