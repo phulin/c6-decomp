@@ -1,5 +1,10 @@
 #include "c6/messages.hpp"
 #include "c6/victory.hpp"
+#include "c6/victory_requirements.hpp"
+#include "c6/initialization.hpp"
+#include "c6/relations.hpp"
+#include "c6/requirement_system.hpp"
+#include "c6/stats.hpp"
 
 #include <array>
 #include <iostream>
@@ -610,10 +615,170 @@ void CheckGlobalDefeat() {
     Check(global->callback && m.GetDefeatRequirements(0, 3) &&
           !m.GetVictoryProgress(7, 0, current, total), "minor and global survive, no progress saved");
 }
+
+namespace leaves {
+using namespace c6::requirements;
+struct Fixture {
+    Host host;
+    VictoryManager manager{host};
+    c6::diplomacy::DiplomaticRelations relations{4};
+    c6::initialization::Player players[4];
+    c6::civics::GameCulture culture;
+    c6::civics::PlayerCulture first{culture}, second{culture};
+    c6::civics::Major majors[2]{{0, 7, first}, {1, 7, second}};
+    c6::civics::TourismWorld tourism{majors[0], majors, 2};
+    c6::Treasury treasury{1};
+    c6::congress::Player congress;
+    c6::stats::Stats stats{treasury, congress};
+    c6::Economic speed{150};
+    int turn = 1;
+    int ids[3]{0, 1, 2};
+    PlayerView a{players[0], nullptr, &first}, b{players[1], nullptr, &second};
+    PlayerView c{players[2]}, minor{players[3]};
+    const PlayerView* views[4]{&a, &b, &c, &minor};
+    PlayerSignals signals;
+    PlayerQueries queries{signals,
+        [](const Object& obj) -> std::optional<int> { if (obj) return obj->instance_id; return {}; },
+        [this](int id) { return id >= 0 && id < 4 ? views[id] : nullptr; }};
+    RelationQueries world{relations, turn, ids, [](int) { return true; }};
+    Parameters params{std::make_shared<Definition>(), std::make_shared<ModifierObject>(0),
+                      std::make_shared<ModifierObject>(1)};
+    VictorySignals events{queries, world, host,
+        [this](const Object& obj) { return obj == params.context && obj ? &manager : nullptr; },
+        [this](int id) { return id == 0 ? &tourism : nullptr; },
+        [this](int id) { return id == 1 ? &stats : nullptr; }, speed, 51};
+
+    Fixture() {
+        for (int i = 0; i < 4; ++i) players[i].id = i;
+        congress.id = 1;
+        stats.science_changed = [&](int id) { events.science_changed.Emit(id); };
+        majors[0].met.set(1);
+    }
+    template<class T> void Register(std::string_view name) {
+        c6::modifiers::RequirementSystem system;
+        Check(name == T::GetTypeName() && events.Register(system, 1, name), "victory leaf name");
+        auto leaf = system.leaf_types.at(1).create();
+        Check(std::dynamic_pointer_cast<T>(leaf) && leaf->Initialize(params), "create victory leaf");
+    }
+};
+
+void Registration() {
+    Fixture f;
+    f.Register<PlayerHasScienceVP>("REQUIREMENT_PLAYER_HAS_SCIENCE_VICTORY_POINTS");
+    f.Register<PlayerHasHighestRankInAnyVictory>("REQUIREMENT_PLAYER_IS_WINNING_ANY_VICTORY");
+    f.Register<PlayerIsCloseToVictory>("REQUIREMENT_PLAYER_IS_CLOSE_TO_VICTORY");
+    f.Register<TouristsExceedStaycationers>("REQUIREMENT_TOURISTS_EXCEED_STAYCATIONERS");
+    Check(f.world.started.Empty() && f.events.science_changed.Empty(), "release subscriptions");
+}
+
+void Tourism() {
+    Fixture f;
+    TouristsExceedStaycationers leaf(f.events);
+    f.second.staycationers = 11;
+    f.first.tourists_from[1] = 11;
+    int current, total;
+    Check(leaf.Initialize(f.params) && !leaf.IsMet() && leaf.GetProgress(current, total) &&
+          current == 11 && total == 11, "tourist tie only completes progress");
+    f.first.tourists_from[1] = 14;
+    f.world.started.Emit(&f.minor);
+    Check(!leaf.IsMet() && leaf.Test() == Met, "minor turn ignored");
+    f.world.started.Emit(&f.c);
+    Check(leaf.IsMet() && leaf.GetProgress(current, total) && current == 11 && total == 11,
+          "any major refreshes, progress capped");
+    f.majors[0].met.reset(1);
+    Check(leaf.Test() == NotMet && leaf.GetProgress(current, total) && !current,
+          "unmet major contributes no tourists");
+    for (int id : {0, 3}) {
+        f.params.subject = std::make_shared<ModifierObject>(id);
+        Check(leaf.Initialize(f.params) && leaf.IsMet() && leaf.GetProgress(current, total) &&
+              current == 1 && total == 1, "self or minor");
+    }
+    f.params.subject.reset();
+    Check(leaf.Initialize(f.params) && !leaf.IsMet() && !leaf.GetProgress(current, total),
+          "missing subject");
+}
+
+void Science() {
+    Fixture f;
+    PlayerHasScienceVP leaf(f.events);
+    int current, total;
+    f.stats.history.science_q8 = 76 * 256 + 127;
+    Check(leaf.Initialize(f.params) && !leaf.IsMet() && leaf.GetProgress(current, total) &&
+          current == 76 && total == 76, "whole progress hides fractional shortfall");
+    ++f.stats.history.science_q8;
+    f.events.science_changed.Emit(0);
+    Check(!leaf.IsMet() && leaf.Test() == AlwaysMet, "only owner's score change refreshes");
+    f.events.science_changed.Emit(1);
+    Check(leaf.GetState() == AlwaysMet, "exact fractional threshold");
+    f.stats.ChangeScienceVictoryPoints(-1);
+    Check(!leaf.IsMet(), "live stats event");
+    f.stats.ChangeScienceVictoryPoints(512);
+    Check(leaf.IsMet() && leaf.GetProgress(current, total) && current == 78 && total == 76,
+          "science progress uncapped");
+    f.views[1] = nullptr;
+    Check(!leaf.GetProgress(current, total) && current == 78 && total == 76, "stale player");
+    f.params.subject.reset();
+    Check(!leaf.Initialize(f.params) && f.events.science_changed.Empty(), "missing player");
+}
+
+void Ranking() {
+    Fixture f;
+    f.host.victories.resize(2);
+    Check(f.manager.Initialize(), "initialize victory definitions");
+    for (auto* player : f.host.majors) f.host.add(*player);
+    auto own = AsSet(f.manager.GetVictoryRequirements(0, 7));
+    auto other = AsSet(f.manager.GetVictoryRequirements(0, 3));
+    auto second = AsSet(f.manager.GetVictoryRequirements(1, 7));
+    auto rival = AsSet(f.manager.GetVictoryRequirements(1, 3));
+    own->value = other->value = 11;
+    second->value = 40;
+    rival->value = 41;
+    PlayerHasHighestRankInAnyVictory leaf(f.events);
+    Check(leaf.Initialize(f.params) && !leaf.IsMet(), "ties and second place");
+    second->value = 42;
+    f.world.started.Emit(&f.minor);
+    Check(leaf.IsMet(), "any turn, ignores teammate and accepts later victory");
+    second->value = 41;
+    leaf.OnGameTurnIncremented();
+    Check(!leaf.IsMet(), "lost sole lead");
+    own->value = 16777217;
+    other->value = 16777216;
+    Check(leaf.Test() == NotMet, "single precision tie");
+    own->available = false;
+    Check(leaf.Test() == Met, "unordered zero denominator comparison");
+    f.host.victories.clear();
+    Check(leaf.Test() == NotMet, "no victories");
+    f.params.context.reset();
+    Check(leaf.Initialize(f.params) && !leaf.IsMet(), "missing game");
+}
+
+void Threat() {
+    Fixture f;
+    PlayerIsCloseToVictory leaf(f.events);
+    bool threat = false;
+    f.events.major_threat = [&](int observer, int other) {
+        Check(observer == 0 && other == 1, "observer and subject");
+        return threat;
+    };
+    Check(leaf.Initialize(f.params) && !leaf.IsMet(), "supplied diplomatic judgment");
+    threat = true;
+    f.world.started.Emit(&f.b);
+    Check(!leaf.IsMet() && leaf.Test() == Met, "target turn skipped");
+    f.world.started.Emit(&f.a);
+    Check(leaf.IsMet(), "observer turn");
+    f.params.subject.reset();
+    Check(leaf.Initialize(f.params) && !leaf.IsMet(), "no threat without subject");
+}
+} // namespace leaves
 } // namespace
 
 int main() {
     try {
+        leaves::Registration();
+        leaves::Tourism();
+        leaves::Science();
+        leaves::Ranking();
+        leaves::Threat();
         CheckSetup();
         CheckDestruction();
         CheckVictoryEnabled();

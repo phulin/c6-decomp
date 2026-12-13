@@ -1,0 +1,23 @@
+rva	implementation	test	status	limits
+0x2385f90	c6::requirements::PlayerIsCloseToVictory::OnInitialize	tests/victory.cpp leaves::Threat	implemented	Host forwards gameplay signals.
+0x2386040	c6::requirements::PlayerIsCloseToVictory::GetTypeName	tests/victory.cpp leaves::Registration	implemented	-
+0x2386060	c6::requirements::PlayerIsCloseToVictory::Test	tests/victory.cpp leaves::Threat	implemented	Caller supplies major threat status.
+0x23860d0	c6::requirements::PlayerIsCloseToVictory::OnTurnStart	tests/victory.cpp leaves::Threat	implemented	-
+0x2395b90	c6::requirements::TouristsExceedStaycationers::GetTypeName	tests/victory.cpp leaves::Registration	implemented	-
+0x2395bb0	c6::requirements::TouristsExceedStaycationers::OnInitialize	tests/victory.cpp leaves::Tourism	implemented	Host forwards gameplay signals.
+0x2395ce0	c6::requirements::TouristsExceedStaycationers::Test	tests/victory.cpp leaves::Tourism	implemented	-
+0x2395db0	c6::requirements::TouristsExceedStaycationers::GetProgress	tests/victory.cpp leaves::Tourism	implemented	-
+0x2395ea0	c6::requirements::TouristsExceedStaycationers::OnPlayerTurnStarted	tests/victory.cpp leaves::Tourism	implemented	-
+0x23bdd30	c6::requirements::PlayerHasHighestRankInAnyVictory::GetTypeName	tests/victory.cpp leaves::Registration	implemented	-
+0x23bdd50	c6::requirements::PlayerHasHighestRankInAnyVictory::OnInitialize	tests/victory.cpp leaves::Ranking	implemented	Host forwards gameplay signals.
+0x23bde80	c6::requirements::PlayerHasHighestRankInAnyVictory::Test	tests/victory.cpp leaves::Ranking	implemented	-
+0x23be0f0	c6::requirements::PlayerHasHighestRankInAnyVictory::OnGameTurnIncremented	tests/victory.cpp leaves::Ranking	implemented	-
+0x23f3380	c6::requirements::PlayerHasScienceVP::GetTypeName	tests/victory.cpp leaves::Registration	implemented	-
+0x23f33a0	c6::requirements::PlayerHasScienceVP::GetProgress	tests/victory.cpp leaves::Science	implemented	-
+0x23f3520	c6::requirements::PlayerHasScienceVP::OnInitialize	tests/victory.cpp leaves::Science	implemented	Host forwards gameplay signals.
+0x23f3680	c6::requirements::PlayerHasScienceVP::Test	tests/victory.cpp leaves::Science	implemented	-
+0x23f3700	c6::requirements::PlayerHasScienceVP::OnScienceVPEarned	tests/victory.cpp leaves::Science	implemented	-
+0x2404180	c6::requirements::PlayerIsCloseToVictory::OnInitialize lambda OnTurnStart	tests/victory.cpp leaves::Threat	implemented	-
+0x2409670	c6::requirements::TouristsExceedStaycationers::OnInitialize lambda OnPlayerTurnStarted	tests/victory.cpp leaves::Tourism	implemented	-
+0x24146a0	c6::requirements::PlayerHasHighestRankInAnyVictory::OnInitialize lambda OnGameTurnIncremented	tests/victory.cpp leaves::Ranking	implemented	-
+0x241a7c0	c6::requirements::PlayerHasScienceVP::OnInitialize lambda OnScienceVPEarned	tests/victory.cpp leaves::Science	implemented	-

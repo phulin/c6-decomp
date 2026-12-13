@@ -158,3 +158,24 @@ rosters yield no progress and leave output arguments unchanged.
 Direct tests use synthetic scores and live simulator rosters. The pinned
 instructions establish the comparisons and callback order. No archived
 victory trace was used for these checks.
+
+## Player victory requirements
+
+The [player requirement records](functions/victory_requirements.tsv) map
+four leaf types to the pinned Linux XP2 functions. The existing
+`victory_requirements_initial.rs` identifies the tourism receiver. The
+direct cases in `tests/victory.cpp` use synthetic player and team state.
+
+* Tourism compares incoming tourists with the subject's domestic tourists.
+  Progress caps at the domestic count, but a tie fails the test. Self and
+  non-major subjects pass with progress 1/1. Every major turn refreshes it.
+* Science compares the complete signed fixed-point values. Progress shifts
+  each separately to whole points and leaves the numerator uncapped.
+  Forward `Stats::science_changed` to `VictorySignals::science_changed`.
+* The ranking check visits victory definitions in order. It compares
+  single-precision progress fractions across teams and rejects a tie.
+  Missing progress gives 0/0, which cannot satisfy the ordered greater-or-equal
+  comparison. A missing definition list yields NotMet.
+* Close-to-victory checks use the caller's diplomatic threat judgment and
+  refresh on the observer's turn. The host supplies the judgment for each
+  pair and forwards turn events through the shared relation signals.

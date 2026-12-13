@@ -1,0 +1,80 @@
+#pragma once
+
+#include "c6/relation_requirements.hpp"
+
+namespace c6 { class Economic; }
+namespace c6::civics { struct TourismWorld; }
+namespace c6::stats { struct Stats; }
+namespace c6::modifiers { class RequirementSystem; }
+namespace c6::victory { class VictoryManager; class VictoryEffects; }
+
+namespace c6::requirements {
+
+struct VictorySignals {
+    using Int = std::int32_t;
+    PlayerQueries players;
+    RelationQueries& relations;
+    const victory::VictoryEffects& roster;
+    std::function<const victory::VictoryManager*(const Object&)> game;
+    std::function<const civics::TourismWorld*(Int)> tourism;
+    std::function<const stats::Stats*(Int)> stats;
+    const Economic& economic;
+    Int science_points;
+    // External judgment for the diplomatic threat query.
+    std::function<bool(Int observer, Int target)> major_threat{};
+    Signal<Int> science_changed{};
+    bool Register(modifiers::RequirementSystem&, std::uint32_t, std::string_view);
+};
+
+class VictoryRequirement : public RelationRequirement {
+public:
+    explicit VictoryRequirement(VictorySignals& events)
+        : RelationRequirement(events.players, events.relations), events_(events) {}
+protected:
+    VictorySignals& events_;
+};
+
+class TouristsExceedStaycationers final : public VictoryRequirement {
+public:
+    using VictoryRequirement::VictoryRequirement;
+    [[nodiscard]] static std::string_view GetTypeName();
+    bool OnInitialize(const Parameters&) override;
+    State Test() override;
+    bool GetProgress(Int&, Int&) const override;
+    void OnPlayerTurnStarted(const PlayerView*);
+private:
+    bool Counts(Int&, Int&, bool& automatic) const;
+};
+
+class PlayerHasScienceVP final : public VictoryRequirement {
+public:
+    using VictoryRequirement::VictoryRequirement;
+    [[nodiscard]] static std::string_view GetTypeName();
+    bool OnInitialize(const Parameters&) override;
+    State Test() override;
+    bool GetProgress(Int&, Int&) const override;
+    void OnScienceVPEarned(Int player);
+private:
+    Int owner_ = -1;
+    const stats::Stats* Stats() const;
+};
+
+class PlayerHasHighestRankInAnyVictory final : public VictoryRequirement {
+public:
+    using VictoryRequirement::VictoryRequirement;
+    [[nodiscard]] static std::string_view GetTypeName();
+    bool OnInitialize(const Parameters&) override;
+    State Test() override;
+    void OnGameTurnIncremented();
+};
+
+class PlayerIsCloseToVictory final : public VictoryRequirement {
+public:
+    using VictoryRequirement::VictoryRequirement;
+    [[nodiscard]] static std::string_view GetTypeName();
+    bool OnInitialize(const Parameters&) override;
+    State Test() override;
+    void OnTurnStart(const PlayerView*);
+};
+
+} // namespace c6::requirements
