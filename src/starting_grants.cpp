@@ -1,5 +1,8 @@
 #include "c6/starting_grants.hpp"
-#include "c6/espionage.hpp"
+#include "c6/promotions.hpp"
+#include "c6/formation_commands.hpp"
+#include "c6/npc.hpp"
+#include "c6/stats.hpp"
 #include "c6/improvement_entry.hpp"
 #include "c6/fortify.hpp"
 #include "c6/discovery.hpp"
@@ -45,6 +48,22 @@ movement::Id ComponentSlots::Allocate(std::size_t count) {
     return serial | slot;
 }
 
+// Requested slots are unlinked from the free list without advancing the
+// generation. Keep unallocated gaps behind the most recently released slots.
+void ComponentSlots::ReserveSlot(std::size_t count, Hash id) {
+    const auto slot = static_cast<std::uint16_t>(id);
+    const auto end = count + released.size();
+    if (slot < end) {
+        const auto it = std::ranges::find(released, slot);
+        if (it == released.end()) throw std::logic_error("occupied component slot");
+        released.erase(it);
+    } else {
+        released.insert(released.begin(), slot - end, 0);
+        for (std::size_t i = 0; i < slot - end; ++i)
+            released[i] = static_cast<std::uint16_t>(slot - i - 1);
+    }
+}
+
 // Linux XP2 RVA 0x2d577c0
 Hash MakeHash(const char* name) {
     Hash crc = none;
@@ -62,12 +81,12 @@ std::optional<research::BoostPlayer> StartingGrants::FindBoostPlayer(Id owner) {
     if (it == players.end()) return std::nullopt;
     auto& state = it->second;
     return research::BoostPlayer{state.techs, state.culture, state.research_effects,
-                                 false, game.config.slots.at(owner).level == barbarian};
+                                 false, game.GetConfiguration(owner).level == barbarian};
 }
 
 GrantPlayer& StartingGrants::State(Id owner) {
     if (auto it = players.find(owner); it != players.end()) return it->second;
-    const auto& slot = game.config.slots.at(owner);
+    const auto& slot = game.GetConfiguration(owner);
     GrantPlayer state{Treasury{owner}, religion::PlayerReligion{owner, slot.level, slot.IsMajor()},
         research::PlayerTechs{techs}, civics::PlayerCulture{civics}, policies::PlayerPolicies{policies}};
     state.movement.civilization_level = slot.level;
@@ -237,7 +256,7 @@ const skip_turn::Operations& StartingUnit::GetEspionage() const {
 
 // Linux XP2 RVA 0x2c1c740
 bool StartingUnit::IsHuman(const Initializer& game) const {
-    return game.config.slots.at(owner).IsHuman();
+    return game.GetConfiguration(owner).IsHuman();
 }
 
 // Linux XP2 RVA 0x2ba88e0
@@ -604,19 +623,19 @@ bool StartingGrants::Conflict(const StartingUnit& unit, PlotCoord location, Id l
     return false;
 }
 
-// Partial. Starting placements pass an empty filter.
 // Linux XP2 RVA 0x2c42d70
 const Map::Plot* StartingGrants::FindAlternateLocation(const StartingUnit& unit, PlotCoord center,
-                                                       Id range, bool skip_center) const {
+                                                       Id range, bool skip_center, LocationFilter filter) const {
     if (!game.map || !plot) throw std::logic_error("alternate placement requires map queries");
     const auto& map = *game.map;
-    const auto& type = types.at(unit.type);
-    const Id layer = unit.layer == -1 ? type.layer : unit.layer;
+    const auto current = unit.operations.location;
+    Id layer = current.IsValid() ? occupants.GetUnitLayerID({unit.owner, unit.id}, current.x, current.y) : -1;
+    if (layer == -1) layer = types.at(unit.type).layer;
     const auto* origin = map.GetPlot(center);
     if (!origin) return nullptr;
     const auto home = plot(unit, *origin);
     Id area = home.area;
-    if (type.domain == 0 && !home.water) {
+    if (players.at(unit.owner).movement.units.at(unit.id).GetDomain() == 0 && !home.water) {
         if (const auto* water = map.GetPlot(closest_water(center, 31, -1))) {
             area = plot(unit, *water).area;
         }
@@ -628,7 +647,7 @@ const Map::Plot* StartingGrants::FindAlternateLocation(const StartingUnit& unit,
             const auto* candidate = map.GetPlotFromDeltaWithRangeCheck(center, q, r, range);
             if (!candidate || (skip_center && q == 0 && r == 0)) continue;
             const auto location = candidate->location;
-            if (!IsValidLocation(unit, location, 0x40, nullptr, INT32_MAX)) continue;
+            if (!IsValidLocation(unit, location, 0x40, nullptr, INT32_MAX, filter)) continue;
             const auto tile = plot(unit, *candidate);
             if (!tile.revealed || Conflict(unit, location, layer)) continue;
             const auto distance = map.GetPlotDistance(origin->index, candidate->index);
@@ -642,35 +661,48 @@ const Map::Plot* StartingGrants::FindAlternateLocation(const StartingUnit& unit,
     return best;
 }
 
-// Partial. Starting units only, without custom filters or barbarian clan rules.
 // Linux XP2 RVA 0x2c424c0
 Id StartingGrants::IsValidLocation(const StartingUnit& unit, PlotCoord location, Hash flags,
-                                    PlotCoord* result, Id range) const {
+                                    PlotCoord* result, Id range, LocationFilter filter) const {
     if (!game.map || !plot) throw std::logic_error("placement requires map queries");
     const auto* target = game.map->GetPlot(location);
     bool invalid_plot = !target;
     if (target && !(flags & 0x20)) {
         const auto tile = plot(unit, *target);
         const auto& moving = players.at(unit.owner).movement.units.at(unit.id);
-        const auto& type = types.at(unit.type);
-        invalid_plot = tile.impassable || GetInvalidTerrain(moving, tile.terrain);
+        const auto* type = Definition(unit.type);
+        invalid_plot = tile.impassable;
+        invalid_plot |= GetInvalidTerrain(moving, tile.terrain);
         if (!tile.city_domain_valid &&
             ((moving.domain == 2 && tile.water && !moving.can_embark) ||
              (moving.domain == 0 && !tile.water && !(flags & 0x80)))) invalid_plot = true;
-        if (type.spy && !tile.district) invalid_plot = true;
+        if (type && type->spy && !tile.district) invalid_plot = true;
         const bool foreign = tile.owner != -1 && tile.owner != unit.owner;
         if (foreign && tile.blocked_entry) invalid_plot = true;
-        if (tile.defender && (!(flags & 1) || (moving.IsEmbarked() && tile.defender_embarked))) {
-            invalid_plot = true;
-        }
-        if (!invalid_plot && foreign && !type.spy && !type.trader) {
+        // Both calls run even on terrain rejection, with a fresh filter copy per candidate.
+        const auto selected = defender ? defender(unit, location, 0x108 | ((flags >> 3) & 1))
+            : (tile.defender ? std::optional{tile.defender_embarked} : std::nullopt);
+        if (selected && (!(flags & 1) || (moving.IsEmbarked() && *selected))) invalid_plot = true;
+        if (filter) invalid_plot |= filter(target, &unit, type);
+        if (!invalid_plot && foreign && type && !type->spy && !type->trader) {
             if (tile.war) {
                 invalid_plot = tile.defensible &&
                     (moving.ranged_combat > moving.combat || (flags & 0x40) ||
                      moving.bombard_combat > moving.combat ||
                      (fortify::IsCombat(moving) && !(flags & 1)));
             } else if ((flags & 3) != 3) {
-                invalid_plot = tile.borders_closed || (tile.district && tile.district_defense_q8 > 0);
+                invalid_plot = (!moving.enter_foreign && tile.borders_closed) ||
+                               (tile.district && tile.district_defense_q8 > 0);
+            }
+            if (unit.IsBarbarian(game) && unit.GetBarbarianTribeIndex() >= 0 &&
+                (game.capability_manager ? Clans::IsActive(*game.capability_manager) : clans_active)) {
+                if (!barbarians) throw std::logic_error("clan placement requires the barbarian manager");
+                const auto* tribe = barbarians->GetTribe(unit.GetBarbarianTribeIndex());
+                if (tribe && tribe->GetPlayerBribeTurnsRemaining(tile.owner) > 0) {
+                    if (!barbarians->clans || !barbarians->player)
+                        throw std::logic_error("missing clan unit definitions");
+                    invalid_plot |= !barbarians->clans->IsClanExcludeUnitType(*barbarians->player, unit.type);
+                }
             }
         }
     }
@@ -679,7 +711,7 @@ Id StartingGrants::IsValidLocation(const StartingUnit& unit, PlotCoord location,
         if (result) *result = target->location;
         return 1;
     }
-    const auto* alternate = FindAlternateLocation(unit, location, range == INT32_MAX ? 10 : range, true);
+    const auto* alternate = FindAlternateLocation(unit, location, range == INT32_MAX ? 10 : range, true, filter);
     if (!result || !alternate) return 0;
     *result = alternate->location;
     return 2;
@@ -690,8 +722,6 @@ Id StartingGrants::Set(StartingUnit& unit, Id x, Id y, Hash options, Hash valida
     return Set(unit, PlotCoord{x, y}, options, validation);
 }
 
-// Partial. Resolved visibility and entry effects. City identity, movement
-// reports and the placement rule listeners still require host support.
 // Linux XP2 RVA 0x2c41520
 Id StartingGrants::Set(StartingUnit& unit, PlotCoord destination, Hash options, Hash validation) {
     Id status = 1;
@@ -715,7 +745,28 @@ Id StartingGrants::Set(StartingUnit& unit, PlotCoord destination, Hash options, 
     const Occupant key{unit.owner, unit.id};
     const Id prior = from.IsValid() ? map.GetPlotIndex(from) : -1;
     const bool was_embarked = moving.IsEmbarked();
-    const bool was_visible = from.IsValid() && locally_visible && locally_visible(unit, from, false);
+    const auto local_visibility = [&](PlotCoord location, bool arriving) -> Id {
+        if (locally_visible) {
+            if (!locally_visible(unit, location, arriving)) return 0;
+            return arriving && placement.revealed_state ? placement.revealed_state(location) : 2;
+        }
+        auto* manager = game.visibility;
+        const auto local = game.processor.local_player;
+        const auto viewer = local == -1 ? game.local_observer : local;
+        if (!manager) return 0;
+        if (arriving && local != -1) {
+            if (local == unit.owner) return 2;
+            const auto& owner = manager->GetVisibility(unit.owner);
+            if (owner.HasOutgoingVisibilityTo(local) && !owner.HasOutgoingVisibilityBlocker(local)) return 2;
+        }
+        if (viewer != 1000 && !manager->IsValid(viewer)) return 0;
+        const auto& sight = manager->GetVisibility(viewer);
+        TurnUnit view{moving, unit.health, unit.operations, {}, nullptr, location, unit.type,
+                      unit.hero_class, unit.IsHuman(game)};
+        return sight.IsVisible(location) && sight.IsVisible(&view)
+            ? static_cast<Id>(sight.GetRevealedState(location)) : 0;
+    };
+    const bool was_visible = from.IsValid() && local_visibility(from, false);
     Id layer = -1;
     if (from.IsValid()) {
         layer = occupants.RemoveUnit(key, from, -1);
@@ -736,13 +787,31 @@ Id StartingGrants::Set(StartingUnit& unit, PlotCoord destination, Hash options, 
     moving.layer = unit.layer;
     occupants.AddUnit(key, destination, unit.layer, map);
     if (unit.layer == 0) ++layer_zero_counts[map.GetPlotIndex(destination)];
+    const Hash transition_type = !transition ? none : open_water ? 0x0fbb4f61u : 0x23c8f020u;
+    if (!from.IsValid() && placement.report) {
+        const Id observer = game.local_observer;
+        const bool team = !types.at(unit.type).team_visibility ||
+            (static_cast<Hash>(observer) <= Initializer::scratch_id && game.GetPlayer(observer) &&
+             game.GetPlayer(unit.owner) && (observer == unit.owner ||
+             (game.GetTeam(observer) != -1 && game.GetTeam(observer) == game.GetTeam(unit.owner))));
+        placement.report(unit, {.event = 0xb8515a41, .location = destination, .transition = transition_type,
+            .charges = std::max(unit.build_charges, unit.religion.GetSpreadCharges()),
+            .first_placement = true, .team_visible = team});
+    }
     const auto complete = [&] {
         if (!unit.operations.GetNeedsMovementCompletion()) return;
         unit.operations.SetNeedsMovementCompletion(false);
         Signal(GrantStep::movement_completed, unit.owner, &unit, prior);
     };
-    const bool visible = locally_visible && locally_visible(unit, destination, true);
-    if (!was_visible && visible) complete();
+    const Id visibility_state = local_visibility(destination, true);
+    const bool visible = visibility_state != 0;
+    const auto visibility_changed = [&] {
+        complete();
+        if (placement.report && !(game.visibility && game.visibility->AreVisibilityUpdateMessagesDisabled()))
+            placement.report(unit, {.event = 0xc1300ee7, .location = destination, .visible = visible,
+                .was_visible = was_visible, .visibility_state = visibility_state, .first_placement = !from.IsValid()});
+    };
+    if (!was_visible && visible) visibility_changed();
     if (transition) {
         complete();
         if (moving.IsEmbarked() != open_water) {
@@ -750,11 +819,21 @@ Id StartingGrants::Set(StartingUnit& unit, PlotCoord destination, Hash options, 
             if (embark_changed) embark_changed(unit, open_water, from.IsValid());
         }
     }
+    const bool air = moving.GetDomain() == 1;
     const bool defer = from.IsValid() && ((options & 4) || ((options & 2) &&
-        (moving.GetDomain() == 1 || map.GetPlotDistance(prior, dest->index) == 1)));
-    if (defer) unit.operations.SetNeedsMovementCompletion(true);
-    else complete();
-    if ((was_visible && !visible) || transition) complete();
+        (air || map.GetPlotDistance(prior, dest->index) == 1)));
+    if (defer) {
+        unit.operations.SetNeedsMovementCompletion(true);
+        PlacementReport moved{!air && (options & 4) ? 0xcc6f2070u : 0xbe121408u,
+                              destination, transition_type, visible, was_visible};
+        if (air && (options & 8) && placement.parent) moved.parent = placement.parent(key);
+        if (placement.report) placement.report(unit, moved);
+    } else {
+        complete();
+        if (placement.report) placement.report(unit, {0x9deb82e7, destination});
+    }
+    if (was_visible && !visible) visibility_changed();
+    else if (transition) complete();
 
     if (unit_sight) unit_sight->UpdateMap(unit, destination, true);
     else Signal(GrantStep::sight, unit.owner, &unit, prior);
@@ -770,9 +849,29 @@ Id StartingGrants::Set(StartingUnit& unit, PlotCoord destination, Hash options, 
             if (turns > 0) fortify::SetFortifyTurns(unit.operations, turns);
     }
     Signal(GrantStep::entry_effects, unit.owner, &unit, prior);
+    const auto city_changed = [&](const Map::Plot& p, bool arrival) {
+        if (!placement.report && !placement.city_unit_changed) return;
+        const auto attributes = plot(unit, p);
+        if (!attributes.city && !attributes.district) return;
+        if (placement.city_unit_changed && attributes.owning_city.IsValid())
+            placement.city_unit_changed(attributes.owning_city);
+        const Hash event = attributes.city ? (arrival ? 0x89facdc3u : 0x8ee31e6fu)
+                                           : (arrival ? 0xc1f57315u : 0x4ce3627au);
+        if (placement.report) placement.report(unit, {.event = event, .location = p.location,
+            .target = attributes.city ? attributes.owning_city : attributes.district_id});
+    };
+    city_changed(*dest, true);
     if (check_siege) check_siege(unit.operations.location, unit.owner);
-    if (game.visibility && game.visibility->discovery)
+    if (const auto* old = map.GetPlot(from)) city_changed(*old, false);
+    // XP2 vtable relocations 0x3ae3ab0 and 0x3ae3ab8.
+    if (placement.rule_60) placement.rule_60(unit, destination); // AwardPostMoveBonuses
+    if (placement.rule_68) placement.rule_68(unit, destination); // NotifyBarbarianApproach
+    if (game.visibility && game.visibility->discovery) {
         game.visibility->discovery->after_placement(key.owner, key.id, from);
+    } else {
+        if (placement.diplomacy) placement.diplomacy(unit, from);
+        if (placement.units) placement.units(unit, from);
+    }
     return status;
 }
 
@@ -820,6 +919,62 @@ Id StartingGrants::GetNextCitizenNameIndex(Id owner, Id source) {
     const Id index = ChooseByWeight(pool);
     state.name_counts[index] = static_cast<std::int16_t>(state.name_counts[index] + 1);
     return index;
+}
+
+// Linux XP2 RVA 0x2ba4dd0
+void UnitManager::InitializeResourceCosts() {
+    for (std::size_t i = 0; i < training.definitions.size(); ++i) {
+        const auto cost = training.definitions[i].resource_cost;
+        training.player.entries.at(i).resource_cost = cost ? AdjustWholeForGameSpeed(training.economic, *cost) : 0;
+    }
+}
+
+// Linux XP2 RVA 0x2ba4620
+void UnitManager::Reset(const TrainingTraits& traits, const BuildingCosts& era, std::size_t resources,
+                        std::size_t promotion_classes, FormationUnlock corps, FormationUnlock army) {
+    auto& production = training.player;
+    const auto count = training.definitions.size();
+    if (count != promotions.types.size()) throw std::invalid_argument("inconsistent unit definitions");
+    owner.units.clear();
+    owner.movement.units.clear();
+    owner.unit_slots = {};
+    training.SetCanEverTrain(traits);
+    if (!training.creation) owner.build_units = production.build_units;
+    no_settling = no_foreign_heal = no_neutral_heal = false;
+    // Costs and disabled flags are cleared, but XP2 only resizes the
+    // multipliers and extra-copy arrays, preserving the common prefix.
+    production.entries.resize(count);
+    for (auto& entry : production.entries) {
+        entry.build_disabled = false;
+        entry.cost = entry.resource_cost = 0;
+    }
+    fuel_demands.assign(resources, 0);
+    extra_build_by_type.resize(count);
+    production.free_passes.clear();
+    embark_passes.clear();
+    wall_attack_by_class.resize(promotion_classes);
+    owner.on_district.clear();
+    extra_build = extra_spread = embarked_modifier = upgrade_on_conquest = 0;
+    owner.peak_units = 0;
+    for (const bool land : {true, false}) {
+        if (corps.civic != -1) production.SetCorpsArmyUnlockCivic(land, true, corps.civic);
+        if (corps.tech != -1) production.SetCorpsArmyUnlockTech(land, true, corps.tech);
+        if (army.civic != -1) production.SetCorpsArmyUnlockCivic(land, false, army.civic);
+        if (army.tech != -1) production.SetCorpsArmyUnlockTech(land, false, army.tech);
+    }
+    for (auto& domain : owner.formation_strength) domain[0] = domain[1] = 0;
+    wall_attack = 0;
+    production.banned = production.favored = PurchaseYield::none;
+    production.favored_modifier_q8 = upgrade_cost_q8 = 0;
+    Id multiplier = 256;
+    if (count && era.EraIndex(era.configuration.start_era) != -1)
+        multiplier = whole(static_cast<Id>(100u - era.GetProductionRate())) / 100;
+    for (std::size_t i = 0; i < count; ++i) {
+        const auto cost = AdjustWholeForGameSpeed(training.economic, training.definitions[i].cost);
+        production.entries[i].cost = static_cast<Id>((std::int64_t{whole(cost)} * multiplier) >> 8) >> 8;
+    }
+    promotions.ResetPromotionChoices(owner);
+    InitializeResourceCosts();
 }
 
 // Linux XP2 RVA 0x2ba6f70
@@ -880,86 +1035,151 @@ void StartingGrants::AssignBasePromotions(StartingUnit* unit) {
     }
 }
 
-// Partial. Ordinary new units. Special unit subsystems and ability effects
-// still require bindings. The caller can supply live experience views.
+// Component callbacks supply separate subsystem stores. AI roles are outside the simulator.
 // Linux XP2 RVA 0x2c26ab0
-bool StartingGrants::InitializeUnit(StartingUnit& unit) {
-    const auto& type = types.at(unit.type);
+bool StartingGrants::InitializeUnit(StartingUnit& unit, bool starts_levied, bool scratch) {
+    const auto* definition = Definition(unit.type);
     auto& moving = State(unit.owner).movement.units.at(unit.id);
-    auto* xp = experience ? &experience(unit) : nullptr;
-    if (xp) xp->Initialize();
+    unit.military_formation = definition && definition->combat > 0 ? 0 : -1;
+    unit.health = {.owner = unit.owner, .id = unit.id};
     unit.health.barbarian = unit.IsBarbarian(game);
-    unit.health.combat = type.combat;
-    unit.military_formation = type.combat > 0 ? 0 : -1;
+    unit.operations.timer = unit.operations.fortify_turns = 0;
+    unit.operations.SetNeedsMovementCompletion(false);
+    unit.operations.espionage_operation = -1;
+    unit.barbarian_tribe = -1;
+    unit.levied = starts_levied;
+    unit.vision.through_features = unit.vision.through_terrain = false;
+    unit_sight::SightModifiers::Reset(unit);
+    unit.range = 0;
+    moving = {};
     moving.owner = moving.original_owner = unit.owner;
     moving.type = unit.type;
+    moving.attacks_remaining = moving.GetMaxNumAttacks();
+    unit.attack_after_moving = true;
+    moving.invalid_terrain.assign(terrain_count, false);
+    moving.ignore_terrain.assign(terrain_count, false);
+    moving.ignore_feature.assign(feature_count, false);
+    unit.great_person_individual = unit.great_person_class = -1;
+    unit.great_person_charges = 0;
+    unit.hero_class = -1;
+    auto* xp = experience ? &experience(unit) : nullptr;
+    if (xp) xp->Reset();
+    else {
+        unit.promotions.clear();
+        unit.stored_promotions = 0;
+        unit.citizen_name = -1;
+    }
+    if (component) component(UnitComponent::reset, unit);
+    if (!definition) {
+        unit_sight::SightModifiers::SetSightRange(unit, 3);
+        moving.remaining_q8 = whole(2);
+        return true;
+    }
+    const auto& type = *definition;
     moving.domain = type.domain;
-    moving.combat = type.combat;
+    moving.combat = unit.health.combat = type.combat;
     moving.ranged_combat = type.ranged;
     moving.bombard_combat = type.bombard;
     moving.base_moves = type.base_moves;
     moving.can_capture = type.capture;
     moving.can_attack = type.attack;
-    moving.attacks_remaining = moving.GetMaxNumAttacks();
-    unit.sight = type.sight;
+    unit_sight::SightModifiers::SetSightRange(unit, type.sight);
     unit.range = type.range;
     moving.remaining_q8 = whole(moving.GetMaxMoves());
     unit.build_charges = type.build_charges;
     unit.park_charges = type.park_charges;
     unit.disaster_charges = type.disaster_charges;
     unit.religion.Initialize(unit, moving, type);
+    if (component) {
+        component(UnitComponent::rock_band, unit);
+        component(UnitComponent::hero, unit);
+        if (type.archaeologist) component(UnitComponent::archaeology, unit);
+        if (type.spy) component(UnitComponent::espionage, unit);
+    }
     unit.zoc = type.zoc;
     unit.action_charges = type.action_charges;
-    moving.invalid_terrain.resize(terrain_count);
     SetInvalidTerrain(moving, 16);
     Signal(GrantStep::initial_abilities, unit.owner, &unit);
     AssignBasePromotions(&unit);
-    if (type.initial_level >= 2) {
+    if (type.initial_level >= 2 && !scratch) {
         if (xp) xp->ChangeExperience(xp->GetExperienceForNextLevel());
         Signal(GrantStep::initial_experience, unit.owner, &unit);
     }
+    const auto hero = std::ranges::find(hero_types, type.hash);
+    if (hero != hero_types.end()) {
+        unit.hero_class = static_cast<Id>(hero - hero_types.begin());
+        unit.health.hero = true;
+        if (component) component(UnitComponent::set_hero, unit);
+    }
+    if (type.base_lifespan > 0) unit.lifespan = type.base_lifespan;
     return true;
 }
 
-// Partial. One member per new formation, no reattachment.
 // Linux XP2 RVA 0x2b04e20
 void StartingGrants::CreateFormation(StartingUnit& unit) {
     auto& state = State(unit.owner);
     auto& roster = state.movement;
     auto& member = roster.units.at(unit.id);
-    if (member.formation) throw std::logic_error("unit already assigned to a formation");
+    if (member.formation && !formations)
+        throw std::logic_error("reattaching a unit requires the formation manager");
+    if (roster.formations.size() >= 0x10000) return;
     const auto id = state.formation_slots.Allocate(roster.formations.size());
-    if (roster.formations.contains(id)) throw std::logic_error("formation slot already in use");
-    roster.formations[id].members.push_back(unit.id);
-    member.formation = id;
+    if (!roster.formations.try_emplace(id).second) throw std::logic_error("formation slot already in use");
     state.formation_locations[id] = invalid;
-    roster.UpdateAttributes(id, reports);
+    if (formations) {
+        formations->AddUnit(unit.owner, id, unit.id);
+    } else {
+        // A newly allocated empty formation always accepts its first live unit.
+        roster.formations.at(id).members.push_back(unit.id);
+        member.formation = id;
+        roster.UpdateAttributes(id, reports);
+    }
 }
 
-// Partial. No requested IDs, existing formations or scratch players.
 // Linux XP2 RVA 0x2ba4f30
-StartingUnit* StartingGrants::Create(Id owner, Hash hash, Hash city) {
+StartingUnit* StartingGrants::Create(Id owner, Hash hash, Hash city, UnitParameters params) {
     const auto* def = FindUnitDefinition(hash);
     if (!def) return nullptr;
     auto& state = State(owner);
     auto& roster = state.movement;
-    const auto id = state.unit_slots.Allocate(state.units.size());
-    const Id type = static_cast<Id>(def - types.data());
-    if (state.units.contains(id) || roster.units.contains(id)) {
-        throw std::logic_error("unit slot already in use");
-    }
-    auto* unit = &state.units.emplace(id, StartingUnit{owner, type, id}).first->second;
-    roster.units.try_emplace(id);
-    if (InitializeUnit(*unit)) {
-        state.peak_units = std::max(state.peak_units, static_cast<Hash>(state.units.size()));
-        CreateFormation(*unit);
-        roster.RestoreMovement(*roster.units.at(id).formation, reports);
-        if (def->spy || def->archaeologist) unit->citizen_name = GetNextCitizenNameIndex(owner, 0);
-    } else {
-        state.units.erase(id);
-        state.unit_slots.released.push_back(static_cast<std::uint16_t>(id));
-        roster.units.erase(id);
-        unit = nullptr;
+    StartingUnit* unit = nullptr;
+    if (state.units.size() < 0x10000 && !state.FindByID(params.id)) {
+        const auto& player = owner == Initializer::scratch_id ? game.scratch_player : game.players.at(owner);
+        const auto find_formation = [&] {
+            // RecycledIDContainer::Find resolves only the low word.
+            return std::ranges::find_if(roster.formations, [&](const auto& row) {
+                return ((row.first ^ params.formation) & 0xffff) == 0;
+            });
+        };
+        if (params.formation != none && !formations && find_formation() != roster.formations.end())
+            throw std::logic_error("joining a formation requires the formation manager");
+        auto id = params.id;
+        if (id == none) id = state.unit_slots.Allocate(state.units.size());
+        else state.unit_slots.ReserveSlot(state.units.size(), id);
+        const Id type = static_cast<Id>(def - types.data());
+        if (state.units.contains(id) || roster.units.contains(id))
+            throw std::logic_error("unit slot already in use");
+        unit = &state.units.emplace(id, StartingUnit{owner, type, id}).first->second;
+        auto& moving = roster.units.try_emplace(id).first->second;
+        if (InitializeUnit(*unit, params.starts_levied, player.IsScratch())) {
+            state.peak_units = std::max(state.peak_units, static_cast<Hash>(state.units.size()));
+            if (params.formation != none && formations) {
+                const auto match = find_formation();
+                if (match != roster.formations.end()) formations->AddUnit(owner, match->first, id);
+            }
+            if (!moving.formation) CreateFormation(*unit);
+            if (moving.formation) roster.RestoreMovement(*moving.formation, reports);
+            if (!params.do_not_name && (def->spy || def->archaeologist) && !player.IsScratch()) {
+                const Id name = GetNextCitizenNameIndex(owner, 0);
+                if (experience) experience(*unit).SetVeteranName(name);
+                else unit->citizen_name = name;
+            }
+        } else {
+            state.units.erase(id);
+            state.unit_slots.released.push_back(static_cast<std::uint16_t>(id));
+            roster.units.erase(id);
+            unit = nullptr;
+        }
     }
     Signal(GrantStep::game_unit, owner, unit, static_cast<Id>(city));
     Signal(GrantStep::player_unit, owner, unit);
@@ -984,8 +1204,6 @@ StartingUnit* StartingGrants::InitUnitByName(Id owner, const char* name, PlotCoo
     return InitUnit(owner, location, MakeHash(name));
 }
 
-// Partial. The start-era diplomatic victory point contribution is stored
-// separately. The general tracked-value history and tooltip are omitted.
 // Linux XP2 RVA 0x2b2b000
 void StartingGrants::InitializeStartingState(Id owner) {
     const auto& player = game.players.at(owner);
@@ -1056,7 +1274,12 @@ void StartingGrants::InitializeStartingState(Id owner) {
     if (is_major && rules.diplo_vp) {
         const auto delta = whole(*rules.diplo_vp);
         state.other_diplo_vp_q8 = static_cast<Id>(static_cast<Hash>(state.other_diplo_vp_q8) + delta);
-        Signal(GrantStep::diplo_vp, owner, nullptr, *rules.diplo_vp);
+        if (state.statistics) {
+            state.statistics->ChangeDiplomaticVictoryPointsBasedOnTooltip(
+                "LOC_DVP_TOOLTIP_OTHER_SOURCES", *rules.diplo_vp);
+        } else {
+            Signal(GrantStep::diplo_vp, owner, nullptr, *rules.diplo_vp);
+        }
     }
     for (const auto& gov : rules.governments) {
         if (gov.id == -1 || gov.change) continue;

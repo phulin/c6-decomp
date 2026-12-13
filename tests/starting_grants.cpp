@@ -1,5 +1,10 @@
 #include "c6/starting_grants.hpp"
-#include "c6/espionage.hpp"
+#include "c6/promotions.hpp"
+#include "c6/formation_commands.hpp"
+#include "c6/npc.hpp"
+#include "c6/stats.hpp"
+#include "c6/visibility.hpp"
+#include "construction_fixture.hpp"
 #include "c6/teleport_operations.hpp"
 
 #include <algorithm>
@@ -383,6 +388,71 @@ void test_formation_strength() {
            !f.grants.State(1).GetModifiedArmyCorpsStrength(true, false), "addition wraps per owner");
 }
 
+void test_unit_reset() {
+    Fixture f;
+    auto& owner = f.grants.State(0);
+    owner.units.emplace(first, StartingUnit{0, 0, first});
+    owner.movement.units[first] = {};
+    owner.unit_slots.serial = first;
+    owner.peak_units = 4;
+    owner.on_district[1][2] = 3;
+    owner.base_promotions = {{1, 2, 1}};
+    owner.SetModifiedArmyCorpsStrength(true, false, 8);
+    const PromotionUnitType types[]{{10, 1, "a"}, {10, 2, "a"}, {8, 0, "b"}};
+    const PromotionType defs[]{{10, {}, "a"}, {8, {}, "b"}, {10, {}, "collision"}};
+    PlayerPromotions player{f.gameplay, 5, types, defs, {2}, {{4, 1}}, {{4, 6}}};
+    TrainingDefinition units[3]{};
+    units[0].can_train = false;
+    units[0].cost = 61;
+    units[0].resource_cost = 1;
+    units[1].cost = 5;
+    units[1].resource_cost = 7;
+    units[2].cost = 1;
+    PlayerUnitProduction production;
+    production.entries = {{300, 3, 5, 8, true}};
+    production.free_passes = {0};
+    production.favored = PurchaseYield::faith;
+    production.unlock_techs[3] = 9;
+    UnitTraining training{units, production, nullptr};
+    training.economic = Economic{150};
+    UnitManager manager{owner, training, player};
+    manager.no_settling = true;
+    manager.fuel_demands = {8};
+    manager.extra_build_by_type = {3};
+    manager.wall_attack_by_class = {5};
+    manager.embark_passes = {0};
+    const Id rates[]{33, 10, 0};
+    const BuildingCosts costs{f.config, rates};
+    manager.Reset({major}, costs, 2, 2, {4, 6}, {7});
+    expect(owner.units.empty() && owner.movement.units.empty() && !owner.unit_slots.serial && !owner.peak_units &&
+           owner.on_district.empty() && !owner.GetModifiedArmyCorpsStrength(true, false) &&
+           owner.build_units == std::vector<Id>{0, 1, 2} && production.free_passes.empty(),
+           "eligibility sees old passes before clearing the roster modifiers");
+    expect(!manager.no_settling && manager.fuel_demands == std::vector<Id>{0, 0} &&
+           manager.extra_build_by_type == std::vector<Id>{3, 0, 0} &&
+           manager.wall_attack_by_class == std::vector<Id>{5, 0} && manager.embark_passes.empty() &&
+           production.favored == PurchaseYield::none && !production.entries[0].build_disabled &&
+           production.entries[0].multiplier_q8 == 300 && production.entries[0].extra_copies == 3 &&
+           production.entries[1].multiplier_q8 == 256, "clear versus resize");
+    expect(production.unlock_civics == std::array<Id, 4>{4, 7, 4, 7} &&
+           production.unlock_techs == std::array<Id, 4>{6, -1, 6, 9} && owner.base_promotions.empty() &&
+           player.unlimited.empty() && player.proposed.empty() &&
+           player.selections == std::vector<RandomPromotionSelection>{{0, 0}, {0, 0}},
+           "land and sea prerequisites, missing references, repeated offers");
+    expect(production.entries[0].cost == 60 && production.entries[1].cost == 4 &&
+           production.entries[2].cost == 0 && production.entries[1].resource_cost == 10,
+           "whole speed adjustment before Q8 start-era multiplier, no minimum");
+    training.economic = Economic{50};
+    production.entries[2].resource_cost = 40;
+    manager.InitializeResourceCosts();
+    expect(!production.entries[0].resource_cost && production.entries[1].resource_cost == 3 &&
+           !production.entries[2].resource_cost, "initial resource costs ignore resource links and allow zero");
+    f.config.start_era = none;
+    manager.Reset({major}, costs, 0, 0);
+    expect(production.entries[0].cost == 30 && owner.build_units[0] == -1 &&
+           player.selections.size() == 2 && !f.gameplay.calls, "missing era, cleared passes and no draws");
+}
+
 void test_base_promotions() {
     Fixture f;
     auto& g = f.grants;
@@ -413,6 +483,11 @@ void test_base_promotions() {
     expect(state.ChangeBasePromotionCount(1, 2, -2) && !state.HasBasePromotion(0, 2) &&
            state.HasBasePromotion(1, 2), "stack-copy erase decrements end on Linux");
 
+    state.base_promotions = {{1, 2, INT32_MAX}, {1, 2, 1}, {2, 1, 4}};
+    expect(state.ChangeBasePromotionCount(1, 2, 1) && state.base_promotions.size() == 3 &&
+           state.ChangeBasePromotionCount(1, 2, -1) && state.base_promotions.size() == 2 &&
+           state.base_promotions.front().count == INT32_MAX,
+           "signed add flags survive overflow and duplicate matches continue until erase");
     player.ResetPromotionChoices(state);
     std::map<Hash, std::pair<bool, bool>> readiness;
     std::map<Hash, UnitExperience> views;
@@ -523,6 +598,122 @@ void test_unit_creation() {
     h.game.lists.alive = {0};
     expect(h.game.InitializePlayersFromStartPositions(false) && h.game.players[0].location == center,
         "raw hash misses numeric settler index and falls back to first live unit");
+}
+
+void test_tracked_grants() {
+    Fixture f;
+    auto& state = f.grants.State(0);
+    congress::Player congress;
+    congress.id = 0;
+    stats::Stats stats{state.treasury, congress};
+    state.statistics = &stats;
+    stats.ChangeDiplomaticVictoryPointsBasedOnTooltip("LOC_DVP_TOOLTIP_OTHER_SOURCES", 3);
+    stats.ChangeDiplomaticVictoryPointsBasedOnTooltip("other", 1);
+    std::vector<Id> signals;
+    stats.diplomatic_changed = [&](Id owner, Id delta, bool flag) {
+        expect(owner == 0 && !flag && state.max_melee == 22, "strength before tracked grant");
+        signals.push_back(delta);
+    };
+    auto& era = f.grants.eras[0];
+    era.major_melee = 22;
+    era.diplo_vp = 2;
+    f.grants.InitializeStartingState(0);
+    era.diplo_vp = 0;
+    f.grants.InitializeStartingState(0);
+    const auto& steps = stats.history.diplomatic_steps;
+    expect(signals == std::vector<Id>{2, 0} && steps.size() == 2 && steps.front().source == MakeHash("other") &&
+           steps.back().points.Value() == 1280 && congress.victory_points_q8 == 1536 &&
+           state.other_diplo_vp_q8 == 512 && f.events.empty(), "merge source steps and dispatch once per grant");
+}
+
+void test_creation_parameters() {
+    Fixture f;
+    auto& g = f.grants;
+    auto& s = g.State(0);
+    auto& def = g.types[1];
+    def.spy = def.archaeologist = true;
+    def.initial_level = 2;
+    def.base_lifespan = 11;
+    g.hero_types = {0, def.hash, def.hash};
+    g.feature_count = 3;
+    s.names = {{true, true}};
+    s.name_counts = {0};
+    s.base_promotions = {{1, 4, 1}};
+    std::vector<UnitComponent> initialized;
+    g.component = [&](UnitComponent c, StartingUnit& u) {
+        if (c == UnitComponent::set_hero)
+            expect(u.hero_class == 1 && !u.lifespan && u.promotions.contains(4), "hero after promotion");
+        initialized.push_back(c);
+    };
+    const Hash requested = 0x80000003;
+    auto* u = g.Create(0, 1, 37, {.id = requested, .do_not_name = true, .starts_levied = true});
+    using enum UnitComponent;
+    expect(u && u->id == requested && u->levied && u->attack_after_moving && u->health.hero &&
+           u->lifespan == 11 && u->citizen_name == -1 && !f.gameplay.calls && s.unit_slots.serial == 0 &&
+           initialized == std::vector{reset, rock_band, hero, archaeology, espionage, set_hero},
+           "special components, levy, first matching hero, lifespan and name suppression");
+    f.events.clear();
+    expect(!g.Create(0, 1, 37, {.id = 3}) && s.units.size() == 1 && s.peak_units == 1 &&
+           f.events == decltype(f.events){{game_unit, 0, 37}, {player_unit, 0, -1}},
+           "occupied low word still sends both null signals");
+    expect(g.Create(0, 0)->id == first && g.Create(0, 0, none, {.id = 7})->id == 7 &&
+           g.Create(0, 0)->id == second && g.Create(0, 0)->id == 0x30002 &&
+           g.Create(0, 0)->id == 0x40004, "automatic allocation visits gaps and skips reserved slots");
+    g.component = {};
+    f.events.clear();
+    f.game.scratch_player.scratch = true;
+    auto& scratch = g.State(Initializer::scratch_id);
+    scratch.names = s.names;
+    scratch.name_counts = {0};
+    scratch.base_promotions = s.base_promotions;
+    auto* probe = g.Create(Initializer::scratch_id, 1);
+    expect(probe && !probe->levied && probe->citizen_name == -1 && !f.gameplay.calls &&
+           probe->promotions.contains(4) && f.events.size() == 4,
+           "scratch player retains base promotions without naming or experience");
+    StartingUnit missing{0, -1, 50};
+    auto& moving = s.movement.units[50];
+    moving.invalid_terrain = {true};
+    missing.operations.timer = 2;
+    missing.health.damage = 20;
+    missing.promotions.insert(7);
+    expect(g.InitializeUnit(missing) && missing.sight == 3 && missing.military_formation == -1 &&
+           moving.remaining_q8 == 512 && !missing.health.damage && !missing.operations.timer &&
+           missing.promotions.empty() && moving.ignore_feature.size() == 3 &&
+           !moving.invalid_terrain[0] && !moving.invalid_terrain[16], "definition-less initialization fallback");
+}
+
+void test_formation_attachment() {
+    test::ConstructionFixture f;
+    auto& g = f.grants;
+    g.types.resize(2);
+    g.types[0].hash = 100;
+    g.types[0].base_moves = 3;
+    g.types[1].hash = 101;
+    g.types[1].base_moves = 2;
+    unit_lifetime::Manager lifetime{f.cities};
+    formation_commands::State formations{lifetime, {}, {}, {}};
+    g.formations = &formations;
+    auto& player = g.State(0);
+    auto& roster = player.movement;
+    auto& a = *g.Create(0, 0);
+    auto& b = *g.Create(0, 1, none, {.formation = 0xff000000});
+    expect(roster.units.at(b.id).formation == first &&
+           roster.formations.at(first).members == std::vector<Hash>{a.id, b.id} &&
+           roster.formations.at(first).remaining_q8 == 512 && !player.formation_locations.at(first).IsValid(),
+           "creation joins existing group by low word, restoring movement");
+    g.CreateFormation(b);
+    expect(roster.formations.at(first).members == std::vector<Hash>{a.id} &&
+           roster.formations.at(first).remaining_q8 == 768 && roster.units.at(b.id).formation == second,
+           "formation creation splits an existing member and refreshes survivors");
+    g.CreateFormation(b);
+    expect(!roster.formations.contains(second) && !player.formation_locations.contains(second) &&
+           roster.units.at(b.id).formation == 0x30002, "empty old group released after allocation");
+    g.types[1].spy = true;
+    auto* rejected = g.Create(0, 1, none, {.formation = first});
+    expect(roster.units.at(rejected->id).formation == 0x40001 &&
+           roster.formations.at(first).members.size() == 1, "denied attachment falls back to recycled group");
+    auto* absent = g.Create(0, 0, none, {.formation = 77});
+    expect(roster.units.at(absent->id).formation == 0x50003, "absent attachment creates a new formation");
 }
 
 void test_layers() {
@@ -769,6 +960,166 @@ void test_placement_effects() {
            "mapless placement updates only the unit");
 }
 
+void test_placement_filters() {
+    Fixture f;
+    f.config.slots[0].level = barbarian;
+    f.processor.players[0].valid = true;
+    auto& g = f.grants;
+    auto& u = *g.Create(0, 1);
+    auto& moving = g.State(0).movement.units.at(u.id);
+    auto& tile = f.tiles[f.map.GetPlotIndex(center)];
+    tile.impassable = true;
+    std::vector<Hash> calls;
+    g.defender = [&](const StartingUnit& unit, PlotCoord p, Hash flags) -> std::optional<bool> {
+        expect(&unit == &u && p == center, "defender query subject");
+        calls.push_back(flags);
+        return true;
+    };
+    LocationFilter filter = [&](const Map::Plot* p, const StartingUnit* unit, const UnitType* type) {
+        expect(unit == &u && p->location == center && type == &g.types.at(1), "filter arguments");
+        calls.push_back(1);
+        return false;
+    };
+    PlotCoord result = west;
+    expect(!g.IsValidLocation(u, center, 9, &result, 1, filter) && result == west &&
+           calls == std::vector<Hash>{0x109, 1}, "terrain rejection still performs defender then filter");
+    tile.impassable = false;
+    expect(g.IsValidLocation(u, center, 1, &result, 1, filter) == 1 && result == center &&
+           calls[2] == 0x108, "unembarked attacker tolerates defender");
+    moving.embarked = true;
+    expect(!g.IsValidLocation(u, center, 1, nullptr, 1), "two embarked units reject");
+    moving.embarked = false;
+    g.defender = {};
+    tile.owner = 1;
+    tile.borders_closed = true;
+    moving.enter_foreign = true;
+    u.barbarian_tribe = 0;
+    plot_yield::Definitions defs{};
+    plot_yield::Rules world{f.map, defs};
+    std::vector<NpcUnitDefinition> npc_types(2);
+    NpcPlayer npc{0, world, npc_types};
+    Clans clans{0, 0, 0};
+    BarbarianManager manager;
+    manager.player = &npc;
+    manager.clans = &clans;
+    g.barbarians = &manager;
+    g.clans_active = true;
+    expect(g.IsValidLocation(u, center, 0, nullptr, 1) == 1, "no tribe, border exemption");
+    manager.tribes.resize(1);
+    manager.tribes[0].bribes = {0, 2};
+    expect(!g.IsValidLocation(u, center, 3, nullptr, 1), "positive bribe overrides border permission");
+    npc_types[1].clan_excluded = true;
+    expect(g.IsValidLocation(u, center, 0, nullptr, 1) == 1, "excluded type bypasses bribe");
+    npc_types[1].clan_excluded = false;
+    g.clans_active = false;
+    expect(g.IsValidLocation(u, center, 0, nullptr, 1) == 1, "inactive clans bypass bribe");
+
+    const PlotCoord east{19, 11};
+    std::vector<PlotCoord> visited;
+    LocationFilter reject = [&, n = 0](const Map::Plot* p, const StartingUnit*, const UnitType*) mutable {
+        expect(++n == 1, "each candidate gets an independent filter copy");
+        visited.push_back(p->location);
+        return p->location != east;
+    };
+    expect(g.FindAlternateLocation(u, center, 1, true, reject)->location == east &&
+           visited.size() == 6 && visited.front() == west, "ordered search visits all neighbors");
+    visited.clear();
+    expect(g.IsValidLocation(u, center, 0x20, &result, 1, reject) == 2 && result == east &&
+           visited.size() == 6, "forced search forwards filter without visiting center");
+    visited.clear();
+    expect(!g.IsValidLocation(u, center, 0x20, nullptr, 1, reject) && visited.size() == 6,
+           "null result still executes the full filter search");
+    expect(!g.FindAlternateLocation(u, invalid, 1, false) &&
+           !g.FindAlternateLocation(u, center, -1, false) && !f.gameplay.calls, "no origin or range");
+}
+
+void test_placement_reports() {
+    Fixture f;
+    auto& g = f.grants;
+    g.types[1].team_visibility = true;
+    g.types[1].spread_charges = 4;
+    g.types[1].build_charges = 2;
+    f.processor.players[0].valid = f.processor.players[1].valid = true;
+    f.config.slots[0].team = f.config.slots[1].team = 8;
+    f.game.local_observer = 1;
+    auto& unit = *g.Create(0, 1);
+    auto& moving = g.State(0).movement.units.at(unit.id);
+    std::vector<Hash> order;
+    std::vector<PlacementReport> reports;
+    g.placement.report = [&](const StartingUnit& u, const PlacementReport& report) {
+        expect(&u == &unit, "movement report subject");
+        reports.push_back(report);
+        order.push_back(report.event);
+    };
+    g.locally_visible = [](const StartingUnit&, PlotCoord p, bool) { return p == center; };
+    expect(g.Set(unit, center, 0) == 1 && order == std::vector<Hash>{0xb8515a41, 0xc1300ee7, 0x9deb82e7} &&
+           reports[0].team_visible && reports[0].charges == 4 && reports[1].first_placement &&
+           reports[1].visibility_state == 2, "initial placement, visibility and location reports");
+    auto& source = f.tiles[f.map.GetPlotIndex(center)];
+    auto& destination = f.tiles[f.map.GetPlotIndex(west)];
+    source.city = source.district = true;
+    source.owning_city = {0, 2, 18};
+    destination.district = true;
+    destination.district_id = {1, 3, 25};
+    destination.owning_city = {1, 2, 39};
+    g.placement.city_unit_changed = [&](NotificationTarget city) { order.push_back(city.id); };
+    g.check_siege = [&](PlotCoord, Id) { order.push_back(3); };
+    g.placement.rule_60 = [&](StartingUnit&, PlotCoord p) { expect(p == west, "destination"); order.push_back(4); };
+    g.placement.rule_68 = [&](StartingUnit&, PlotCoord) { order.push_back(5); };
+    g.placement.diplomacy = [&](StartingUnit&, PlotCoord p) { expect(p == center, "previous"); order.push_back(6); };
+    g.placement.units = [&](StartingUnit&, PlotCoord) { order.push_back(7); };
+    order.clear();
+    reports.clear();
+    expect(g.Set(unit, west, 4) == 1 && order == std::vector<Hash>{0xcc6f2070, 0xc1300ee7, 39, 0xc1f57315,
+           3, 18, 0x8ee31e6f, 4, 5, 6, 7} && reports[2].target == destination.district_id &&
+           reports[3].target == source.owning_city && reports[0].was_visible && !reports[0].visible &&
+           !unit.operations.GetNeedsMovementCompletion(), "arrival identity, siege, departure and rule order");
+    g.placement.rule_60 = g.placement.diplomacy = {};
+    g.placement.parent = [&](Occupant key) {
+        expect(key == Occupant{0, first}, "aircraft pairing query");
+        return NotificationTarget{0, 1, 40};
+    };
+    moving.domain = 1;
+    reports.clear();
+    expect(g.Set(unit, center, 14) == 1 && reports.size() == 4 && reports[1].event == 0xbe121408 &&
+           reports[1].parent == NotificationTarget{0, 1, 40} && reports[2].event == 0x89facdc3 &&
+           reports[3].event == 0x4ce3627a, "aircraft parent, city arrival and district departure");
+    reports.clear();
+    destination.impassable = true;
+    expect(!g.Set(unit, west, 1) && reports.empty() && unit.operations.location == center &&
+           !f.gameplay.calls && !f.map_random.calls, "no reports or draws for rejected placement");
+}
+
+void test_placement_visibility() {
+    Fixture f;
+    auto& g = f.grants;
+    f.game.allocation = f.game.lists.ever_alive = {0, 1};
+    f.processor.local_player = 1;
+    visibility::Manager manager{f.game};
+    f.game.visibility = &manager;
+    manager.Initialize(44, 26, true, false);
+    manager.effects.team_visibility = [](const TurnUnit&) { return false; };
+    auto& source = manager.EditVisibility(0);
+    source.AddOutgoingVisibility(1);
+    auto& unit = *g.Create(0, 1);
+    std::vector<Id> changes;
+    g.placement.report = [&](const StartingUnit&, const PlacementReport& event) {
+        if (event.event == 0xc1300ee7) changes.push_back(event.visibility_state);
+    };
+    g.Set(unit, center, 0);
+    expect(changes == std::vector<Id>{2}, "outgoing sight makes an arriving unit visible");
+    source.AddOutgoingVisibilityBlocker(1);
+    auto& viewer = manager.EditVisibility(1);
+    viewer.SetGroupVisibilityCount(visibility::combined, f.map.GetPlotIndex(center), 1);
+    g.Set(unit, west, 2);
+    expect(changes == std::vector<Id>{2, 0} && !unit.operations.GetNeedsMovementCompletion(),
+           "blocked sharing falls back to local unit and plot sight");
+    f.game.visibility_disabled = true;
+    g.Set(unit, center, 2);
+    expect(changes.size() == 2 && unit.operations.GetNeedsMovementCompletion(),
+           "disabled messages suppress visibility reports without clearing the new movement");
+}
+
 void test_water_search() {
     Fixture f;
     auto& g = f.grants;
@@ -830,13 +1181,20 @@ int main() {
         test_minor();
         test_lookup();
         test_formation_strength();
+        test_unit_reset();
         test_base_promotions();
         test_unit_creation();
+        test_tracked_grants();
+        test_creation_parameters();
+        test_formation_attachment();
         test_layers();
         test_layer_queries();
         test_placement();
         test_scalar_placement();
         test_placement_effects();
+        test_placement_filters();
+        test_placement_reports();
+        test_placement_visibility();
         test_water_search();
         test_names();
     } catch (const std::exception& error) {

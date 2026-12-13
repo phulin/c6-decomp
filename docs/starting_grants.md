@@ -1,7 +1,7 @@
 # Linux XP2 starting grants
 
 The [function records](functions/starting_grants.tsv) cover the starting
-roster and map layers. The partial placement function at 0x2c41520
+roster and map layers. The placement function at 0x2c41520
 also has a separate [Move To path](functions/units.tsv).
 
 ## Binding a new game
@@ -40,6 +40,11 @@ the original synchronous setup callbacks remain available.
   formation is restored and before placement. Sight, improvement and entry
   callbacks run on each placement. The extra starting-unit signal observes
   the final position. Retain active objects and traversal order during callbacks.
+* To share diplomatic victory point history with Congress, bind
+  `GrantPlayer::statistics` to that player's [stats](stats.md). XP2 uses
+  the other-sources tooltip at 0x2b2b646. Even a zero grant replaces the
+  tracked step and sends the stats signal. Without the binding the local
+  contribution and `diplo_vp` signal remain available.
 
 ## Control flow and evidence
 
@@ -82,6 +87,34 @@ among the least-used eligible citizen names, even for a singleton. Name
 selection occurs before the creation signals. A nonempty name table with no
 eligible tracked entry raises instead of looping indefinitely.
 
+## Unit creation
+
+Pass `UnitParameters` to `Create` for a requested ID, formation, name
+suppression or initial levy status. The Linux XP2 initialization parameter
+type and the calls at 0x2ba4f7e and 0x2ba4f8f distinguish the automatic
+sentinel from a slot request. A request uses the low 16 bits for occupancy
+and retains the complete ID on success. It leaves the automatic serial
+unchanged. A duplicate slot still sends the game and player signals with a
+null unit. A missing definition returns before either signal.
+
+Bind `StartingGrants::formations` to a formation command state for the
+same roster when joining or splitting groups. Its operation-view lookup
+must support newly allocated units if enabled. XP2 looks up the requested
+group by low word (0x2b05841), calls AddUnit, then creates a group if no
+membership resulted. Movement restoration applies to the resulting
+formation. Destroying an emptied old group releases its slot after the new
+group has been allocated. Ordinary singletons also work without a binding.
+
+On initialization, the component hook receives reset, rock band and hero,
+then archaeology for artifact extractors and espionage for spies. Bind
+subsystem records by owner and full ID. Initial abilities and base promotions
+follow. A scratch player skips the initial level grant and citizen naming.
+The first matching entry in `hero_types` sets the class and emits the
+set-hero hook. A positive resolved base lifespan writes property 0xb16c65f9.
+Use these class and lifespan fields when constructing a turn view. The
+direct definition-less initialization branch sets sight to three and raw
+movement to 512. Ordinary creation rejects that case earlier.
+
 ## Placement and roster queries
 
 The scalar Set at 0x2baa9e0 builds the coordinate and forwards both flag
@@ -96,9 +129,21 @@ to subscribers. Both unit and formation then take the invalid coordinate.
 Without a map, unchecked placement only sets the unit location and sends
 the location signal through the entry callback.
 
-On arrival, bind `locally_visible` to the old and new visibility queries.
-For the new position include ownership and unblocked sight sharing.
-The default represents unchanged hidden visibility. A change to visible
+A custom location filter returns true to reject. XP2 queries the defender
+with 0x108 or 0x109 and calls the filter even after terrain rejection.
+The alternate search copies the filter for each candidate and checks
+visibility and occupancy only after validation. It reads the current
+layer from map membership and falls back to the unit type's layer. The
+local `c6-re/docs/linux-shore-placement.md` research identifies the early domain
+checks. For barbarian units, bind the active barbarian and clan managers
+and the owner's resolved unit definitions. A positive bribe blocks
+nonexcluded types on foreign territory.
+
+When bound, the visibility manager reads the original location before
+removal and the new location after insertion. Ownership and unblocked
+outgoing sharing also grant visibility on arrival. Bind the visibility
+manager's `effects.team_visibility` query for live unit sight. A supplied
+`locally_visible` overrides both checks. A change to visible
 completes prior movement before the new step. Option 2 defers completion
 for adjacent moves or aircraft. Option 4 allows a distant step to defer
 as well. Losing visibility or changing embarkation completes the new step.
@@ -110,8 +155,21 @@ After the improvement listener runs, supply the current improvement grant,
 pillaged state and ordered building grants. Set `improvement` even for
 a zero grant to exclude buildings. Without an improvement the last positive
 building grant wins. The entry signal precedes `check_siege`, which can
-call the lifetime manager's CheckForSiegeNear. City identity, movement
-reports and additional placement rule listeners remain external.
+call the lifetime manager's CheckForSiegeNear. Supply the owning city and
+district component IDs for identity and reporting. The city-unit-change
+hook receives the owning city for both cases. Arrival identity and its
+report precede siege. Departure identity and its report follow siege.
+Placement rule listeners receive the destination. Linux XP2 vtable
+relocations at 0x3ae3ab0 and 0x3ae3ab8 identify `rule_60` as
+AwardPostMoveBonuses and `rule_68` as NotifyBarbarianApproach. The
+diplomacy and unit listeners receive the previous coordinate through
+discovery or the two fallback callbacks. Presentation is external.
+
+The placement report hook receives the unit and a typed event record.
+A first placement reports the larger of build and spread charges and the
+team visibility result. Option 4 selects event 0xcc6f2070 for a deferred
+non-air move. Deferred aircraft use 0xbe121408 and option 8 supplies the
+pairing parent. Visibility messages respect the manager's disable flag.
 
 Unit IsHuman at 0x2c1c740 follows the current owner's configuration
 through 0x2b31530. GetEspionage at 0x206dfd0 takes the address of the
@@ -141,11 +199,13 @@ domain and 512 raw moves also agree with the separate
 and its four formation records. Other checks, including RNG states, use
 synthetic inputs. No live engine comparison or generated-map comparison ran.
 
-This path covers fresh allocations, [slot reuse](unit_lifetime.md),
-ordinary single-unit formations and default creation parameters. Requested IDs,
-scratch players, special unit components, custom placement filters,
-barbarian clan restrictions, full visibility and plot-entry consequences,
-and the general diplomatic point history remain incomplete. A missing minor
+The additional tests use synthetic slots, formations, visibility, clan
+bribes, event subscribers and stats. The pinned Linux XP2 instructions and
+debug type information supply the creation flags and component order.
+[Slot reuse](unit_lifetime.md) shares the lifetime manager's free lists.
+Special component internals, resolved plot and ability effects, city
+identity lookup and the two placement rule callbacks still require host
+bindings. A missing minor
 bonus unit after replacement raises because XP2 proceeds into placement
 without a null check. Existing manager limitations apply, including civic
 boost reporting. RNG consumed by subscribers depends on the supplied effects.

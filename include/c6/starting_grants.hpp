@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/blocking.hpp"
 #include "c6/initialization.hpp"
 #include "c6/policies.hpp"
 #include "c6/religion.hpp"
@@ -11,7 +12,9 @@
 #include <deque>
 #include <string>
 
-namespace c6 { struct UnitExperience; }
+namespace c6 { struct UnitExperience; struct BarbarianManager; }
+namespace c6::formation_commands { struct State; }
+namespace c6::stats { struct Stats; }
 namespace c6::plot_yield { struct YieldTypes; }
 
 namespace c6::initialization {
@@ -54,7 +57,14 @@ struct UnitType {
     bool class_all_eras = false;
     std::string promotion_class{};
     bool religious_all = false; // CLASS_RELIGIOUS_ALL tag
+    bool team_visibility = false;
+    Id base_lifespan = 0;
     [[nodiscard]] bool IsMakeTradeRoute() const;
+};
+
+struct UnitParameters {
+    Hash id = none, formation = none;
+    bool do_not_name = false, starts_levied = false;
 };
 
 struct StartingUnit {
@@ -79,6 +89,9 @@ struct StartingUnit {
     // Optional unit properties 0xa61b2d8c and 0x22d3a66a for individual levies.
     std::optional<Id> levy_start{}, levy_duration{};
 
+    bool attack_after_moving = false;
+    Id hero_class = -1;
+    std::optional<Id> lifespan{}; // property 0xb16c65f9
     [[nodiscard]] Id GetType() const;
     // The mission index is stored on the unit's live operations component.
     [[nodiscard]] const skip_turn::Operations& GetEspionage() const;
@@ -112,6 +125,7 @@ struct ComponentSlots {
     Hash serial = 0;
     std::vector<std::uint16_t> released{};
     movement::Id Allocate(std::size_t count);
+    void ReserveSlot(std::size_t count, Hash id);
 };
 
 struct SlotOrder {
@@ -144,6 +158,7 @@ struct GrantPlayer {
     Id dispersal_healing = 0;
     // Indexed by non-naval domain and corps rank respectively.
     Id formation_strength[2][2]{};
+    stats::Stats* statistics = nullptr;
     void SetModifiedArmyCorpsStrength(bool non_naval, bool corps, Id delta);
     void RefreshFormationStrength(StartingUnit&) const;
     [[nodiscard]] Id GetModifiedArmyCorpsStrength(bool non_naval, bool corps) const;
@@ -172,6 +187,8 @@ struct PlacementPlot {
     Id fortification = 0;
     bool improvement = false, improvement_pillaged = false;
     std::vector<Id> building_fortification{};
+    bool city = false;
+    NotificationTarget owning_city{}, district_id{};
 };
 
 struct Occupant {
@@ -237,6 +254,30 @@ struct UnitContainer {
     Id RemoveUnit(Occupant, PlotCoord, Id layer);
 };
 
+using LocationFilter = std::function<bool(const Map::Plot*, const StartingUnit*, const UnitType*)>;
+
+enum class UnitComponent { reset, rock_band, hero, archaeology, espionage, set_hero };
+
+struct PlacementReport {
+    Hash event;
+    PlotCoord location;
+    Hash transition = none;
+    bool visible = false, was_visible = false;
+    Id charges = 0, visibility_state = 0;
+    bool first_placement = false, team_visible = false;
+    std::optional<NotificationTarget> parent{};
+    NotificationTarget target{};
+};
+
+struct PlacementEffects {
+    std::function<void(const StartingUnit&, const PlacementReport&)> report{};
+    std::function<Id(PlotCoord)> revealed_state{};
+    std::function<NotificationTarget(Occupant)> parent{};
+    std::function<void(NotificationTarget)> city_unit_changed{};
+    // Placement rules vtable slots 0x60 and 0x68, followed by the two movement listeners.
+    std::function<void(StartingUnit&, PlotCoord)> rule_60{}, rule_68{}, diplomacy{}, units{};
+};
+
 enum class GrantStep {
     game_civic, player_civic, initial_abilities, promotion, initial_experience,
     game_unit, player_unit, sight, improvement_moved, entry_effects, starting_unit, diplo_vp,
@@ -276,6 +317,16 @@ struct StartingGrants {
     research::BoostManager* boost_manager = nullptr;
     // When bound, allocate on first access and retain the view for the unit's lifetime.
     std::function<UnitExperience&(StartingUnit&)> experience{};
+    formation_commands::State* formations = nullptr;
+    // Hero class unit hashes in definition order.
+    std::vector<Hash> hero_types{};
+    std::size_t feature_count = 0;
+    std::function<void(UnitComponent, StartingUnit&)> component{};
+    // Nullopt means no defender, otherwise the selected defender's embarkation.
+    std::function<std::optional<bool>(const StartingUnit&, PlotCoord, Hash)> defender{};
+    const BarbarianManager* barbarians = nullptr;
+    bool clans_active = false;
+    PlacementEffects placement{};
     [[nodiscard]] std::optional<research::BoostPlayer> FindBoostPlayer(Id owner);
     GrantPlayer& State(Id owner);
     [[nodiscard]] const UnitType* FindUnitDefinition(Hash key) const;
@@ -296,9 +347,9 @@ struct StartingGrants {
     [[nodiscard]] static bool GetInvalidTerrain(const movement::Unit&, Id terrain);
     static void SetInvalidTerrain(movement::Unit&, Id terrain);
     [[nodiscard]] const Map::Plot* FindAlternateLocation(const StartingUnit&, PlotCoord, Id range,
-                                                         bool skip_center) const;
+                                                         bool skip_center, LocationFilter filter = {}) const;
     [[nodiscard]] Id IsValidLocation(const StartingUnit&, PlotCoord, Hash flags,
-                                     PlotCoord* result, Id range) const;
+                                     PlotCoord* result, Id range, LocationFilter filter = {}) const;
     Id Set(StartingUnit&, PlotCoord, Hash options, Hash validation = 0);
     Id Set(StartingUnit&, Id x, Id y, Hash options, Hash validation);
     static Id GetTotalWeight(std::span<const WeightedChoice> choices);
@@ -307,9 +358,9 @@ struct StartingGrants {
     [[nodiscard]] std::vector<Id> GetUnitBasePromotions(Id owner, Id type);
     void AssignBasePromotionsToUnits(Id owner);
     void AssignBasePromotions(StartingUnit*);
-    bool InitializeUnit(StartingUnit&);
+    bool InitializeUnit(StartingUnit&, bool starts_levied = false, bool scratch = false);
     void CreateFormation(StartingUnit&);
-    StartingUnit* Create(Id owner, Hash hash, Hash city = none);
+    StartingUnit* Create(Id owner, Hash hash, Hash city = none, UnitParameters params = {});
     StartingUnit* InitUnit(Id owner, PlotCoord location, Hash hash, Hash city = none);
     StartingUnit* InitUnit(Id owner, Id type, PlotCoord location);
     StartingUnit* InitUnitByName(Id owner, const char* name, PlotCoord location);
