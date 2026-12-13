@@ -1,8 +1,15 @@
 #include "c6/diplomacy_effects.hpp"
 
 #include "c6/diplomacy_messages.hpp"
+#include "c6/policies.hpp"
 #include "c6/relations.hpp"
 #include "c6/starting_grants.hpp"
+#include "c6/trade.hpp"
+
+#include <algorithm>
+#include <cmath>
+#include <cstring>
+#include <stdexcept>
 
 namespace c6::diplomacy {
 namespace {
@@ -389,5 +396,498 @@ bool DiplomacyNoPledge::Remove(Int, Int) { return true; }
 
 // Linux XP2 RVA 0x23accb0
 bool DiplomacyNoPledge::SupportsRemove() const { return false; }
+
+namespace {
+constexpr Id archaeology = 0x1347b09f, espionage = 0xc298a89c, settled_cities = 0xfadf5055;
+
+Int ProductQ8(Int a, Int b) { return Int((std::int64_t{a} * b) >> 8); }
+
+template<class Effect>
+bool CanReportIncursion(const Effect& effect, Int other, Int id, bool skip_start) {
+    const auto& owner = effect.GetOwner();
+    const Id last = owner.GetBlackboard().GetUnsigned(Id(id), Effect::message_sent_turn, other);
+    if (!owner.manager->players.at(owner.player).ai || !owner.HasMet(other, effect.context->relations))
+        return false;
+    const Int turn = effect.context->turn;
+    if (skip_start && turn == effect.context->start_turn) return false;
+    if (last && Int(Id(turn) - last) <= effect.GetMessageThrottleTurns()) return false;
+    return effect.HasNewIncursions(other, last);
+}
+} // namespace
+
+// Linux XP2 RVA 0x24dbf90
+DiplomacyArchaeology::DiplomacyArchaeology() = default;
+
+// Linux XP2 RVA 0x2365c00
+bool DiplomacyArchaeology::DiplomacySimpleEffect_Initialize(const DiplomacyArguments& args) {
+    amount = args.per_transgression.value_or(-5 * 256) >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x2365c90
+bool DiplomacyArchaeology::HasNewIncursions(Int other, Id since) const {
+    return GetOwner().GetIncursionsSince(other, archaeology, Int(since)) > 0;
+}
+
+// Linux XP2 RVA 0x2365ce0
+bool DiplomacyArchaeology::CanSendStatement(Int other, Int id) const {
+    return CanReportIncursion(*this, other, id, false);
+}
+
+// Linux XP2 RVA 0x2365da0
+bool DiplomacyArchaeology::Apply(Int other, Int id) {
+    const Int count = GetOwner().GetIncursionsSince(other, archaeology, 0);
+    if (count > 0) SetModifierValue(Multiply(count, amount));
+    DiplomacySimpleEffect::Apply(other, id);
+    return true;
+}
+
+// Linux XP2 RVA 0x2365e20
+bool DiplomacyArchaeology::Remove(Int, Int) { return true; }
+
+// Linux XP2 RVA 0x2365e30
+bool DiplomacyArchaeology::SupportsRemove() const { return false; }
+
+// Linux XP2 RVA 0x24dd0d0
+DiplomacyEspionage::DiplomacyEspionage() = default;
+
+// Linux XP2 RVA 0x2366c10
+bool DiplomacyEspionage::DiplomacySimpleEffect_Initialize(const DiplomacyArguments& args) {
+    amount = args.per_transgression.value_or(-5 * 256) >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x2366ca0
+bool DiplomacyEspionage::HasNewIncursions(Int other, Id since) const {
+    return GetOwner().GetIncursionsSince(other, espionage, Int(since)) > 0;
+}
+
+// Linux XP2 RVA 0x2366cf0
+bool DiplomacyEspionage::CanSendStatement(Int other, Int id) const {
+    return CanReportIncursion(*this, other, id, false);
+}
+
+// Linux XP2 RVA 0x2366db0
+bool DiplomacyEspionage::Apply(Int other, Int id) {
+    if (GetOwner().GetIncursionsSince(other, espionage, 0) > 0) {
+        AccumulateExtraValue(amount, other);
+        DiplomacySimpleEffect::Apply(other, id);
+        DiplomacySimpleEffect::Remove(other, id);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2366e40
+bool DiplomacyEspionage::Remove(Int, Int) { return true; }
+
+// Linux XP2 RVA 0x2366e50
+bool DiplomacyEspionage::SupportsRemove() const { return false; }
+
+// Linux XP2 RVA 0x24dd6a0
+DiplomacyForceIncursion::DiplomacyForceIncursion() = default;
+
+// Linux XP2 RVA 0x2366ed0
+bool DiplomacyForceIncursion::Apply(Int other, Int id) {
+    const Int low = context->first_threshold_q8(GetOwner().player);
+    const Int high = context->second_threshold_q8(GetOwner().player);
+    const Int value = Fixed(context->regional_strength(GetOwner().player, other));
+    Int score = 0;
+    if (value >= ProductQ8(128, low)) {
+        if (value < low) score = -1;
+        else if (value < high) score = -2;
+        else score = value < ProductQ8(512, high) ? -3 : -4;
+    }
+    SetModifierValue(score);
+    DiplomacySimpleEffect::Apply(other, id);
+    return true;
+}
+
+// Linux XP2 RVA 0x2367030
+bool DiplomacyForceIncursion::Remove(Int other, Int id) {
+    DiplomacySimpleEffect::Remove(other, id);
+    return true;
+}
+
+// Linux XP2 RVA 0x2367040
+bool DiplomacyForceIncursion::SupportsRemove() const { return false; }
+
+// Linux XP2 RVA 0x24ddc70
+DiplomacyGovernments::DiplomacyGovernments() = default;
+
+// Linux XP2 RVA 0x23670c0
+bool DiplomacyGovernments::Apply(Int other, Int id) {
+    const auto& a = context->governments.at(GetOwner().player);
+    const auto& b = context->governments.at(other);
+    const Int first = a.policies.current, second = b.policies.current;
+    Int value = 0;
+    if (first != -1 && second != -1) {
+        const auto& rules = *context->government_rules;
+        const auto intolerance = [&](const DiplomacyGovernment& side, Int own, Int opposite) {
+            const Int base = rules.governments.at(own).GetOtherGovernmentIntolerance();
+            const Int scaled = ProductQ8(Fixed(base), side.culture.GetOtherGovernmentIntoleranceMultiplier()) >> 8;
+            if (own == opposite) return Id(scaled);
+            return Id(scaled) + Id(side.culture.GetOtherGovernmentIntoleranceModifier(rules, own, opposite));
+        };
+        const Id left = intolerance(a, first, second);
+        const Id total = left + intolerance(b, second, first);
+        value = first == second ? Int(0u - total) / 2 : Int(total);
+    }
+    SetModifierValue(value);
+    DiplomacySimpleEffect::Apply(other, id);
+    return true;
+}
+
+// Linux XP2 RVA 0x23672f0
+bool DiplomacyGovernments::Remove(Int other, Int id) {
+    DiplomacySimpleEffect::Remove(other, id);
+    return true;
+}
+
+// Linux XP2 RVA 0x24dedb0
+DiplomacyOneSidedTrades::DiplomacyOneSidedTrades() = default;
+
+// Linux XP2 RVA 0x2367730
+bool DiplomacyOneSidedTrades::DiplomacySimpleEffect_Initialize(const DiplomacyArguments& args) {
+    trade_per_point = Id(args.trade_value_per_modifier_point >> 8);
+    return true;
+}
+
+// Linux XP2 RVA 0x23677c0
+bool DiplomacyOneSidedTrades::Apply(Int other, Int id) {
+    const auto& subject = context->relations.player(other);
+    const Int value = subject.GetBlackboard().GetOneSidedTradeValueTo(GetOwner().player);
+    if (value > 0 && trade_per_point) {
+        const Int previous = GetOwner().GetBlackboard().GetDiplomaticModifierFrom(other, -1, Id(id)) >> 8;
+        SetModifierValue(std::min(Int(Id(GetMaxValue()) - Id(previous)), Int(Id(value) / trade_per_point)));
+        DiplomacySimpleEffect::Apply(other, id);
+        DiplomacySimpleEffect::Remove(other, id);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x23678b0
+bool DiplomacyOneSidedTrades::Remove(Int, Int) { return true; }
+
+// Linux XP2 RVA 0x23678c0
+bool DiplomacyOneSidedTrades::SupportsRemove() const { return false; }
+
+// Linux XP2 RVA 0x24df380
+DiplomacySettledCities::DiplomacySettledCities() = default;
+
+// Linux XP2 RVA 0x2367940
+bool DiplomacySettledCities::DiplomacySimpleEffect_Initialize(const DiplomacyArguments& args) {
+    penalty = args.penalty >> 8;
+    include_capital = args.include_capital;
+    const Int distance = args.range >> 8;
+    range = distance < 0 ? -distance : distance;
+    return true;
+}
+
+// Linux XP2 RVA 0x2367a50
+bool DiplomacySettledCities::HasNewIncursions(Int other, Id since) const {
+    return GetOwner().GetIncursionsSince(other, settled_cities, Int(since)) > 0;
+}
+
+// Linux XP2 RVA 0x2367aa0
+bool DiplomacySettledCities::CanSendStatement(Int other, Int id) const {
+    return CanReportIncursion(*this, other, id, true);
+}
+
+// Linux XP2 RVA 0x2367b80
+bool DiplomacySettledCities::Apply(Int other, Int id) {
+    const Int count = GetOwner().GetIncursionsSince(other, settled_cities, 0);
+    SetModifierValue(count > 0 ? Multiply(-count, penalty) : 0);
+    DiplomacySimpleEffect::Apply(other, id);
+    return true;
+}
+
+// Linux XP2 RVA 0x2367c00
+bool DiplomacySettledCities::Remove(Int, Int) { return true; }
+
+// Linux XP2 RVA 0x2367c10
+bool DiplomacySettledCities::SupportsRemove() const { return false; }
+
+namespace {
+enum class Incident { war, denouncement, friendship, alliance };
+
+Int FadedAmount(const DiplomacyThirdPartyEffects& effect, Int turn) {
+    const Int age = std::max(0, Int(Id(effect.context->turn) - Id(turn)));
+    const Int remaining = effect.turns - std::min(effect.turns, age);
+    if (!effect.turns) throw std::domain_error("zero diplomacy incident duration");
+    const Int fraction = Int((std::int64_t{Fixed(remaining)} * 256) / Fixed(effect.turns));
+    const Int value = ProductQ8(fraction, Fixed(effect.amount));
+    return (value >> 8) + (value >= 0 && (value & 255));
+}
+
+Int Incidents(const DiplomacyThirdPartyEffects& effect, Int first, Int second, bool friendly, Incident kind) {
+    const auto& game = effect.context->relations;
+    const auto& observer = game.player(first);
+    const auto& subject = game.player(second);
+    Id total = 0;
+    for (Int third : effect.GetOwner().alive_majors) {
+        if (friendly) {
+            if (!observer.HasDeclaredFriendship(third, game) && !observer.HasAllied(third, game)) continue;
+        } else if (!observer.HasDenounced(third) && !game.IsAtWar(first, third)) continue;
+        Int turn = 0;
+        switch (kind) {
+        case Incident::war:
+            if (!game.IsAtWar(second, third) || game.GetWarType(second, third) != 0x4396d725 ||
+                !game.StartedWarWith(second, third)) continue;
+            turn = subject.GetAtWarChangeTurn(third, game);
+            break;
+        case Incident::denouncement:
+            if (!subject.HasDenounced(third)) continue;
+            turn = subject.GetDenouncedTurn(third);
+            break;
+        case Incident::friendship:
+            if (!subject.HasDeclaredFriendship(third, game)) continue;
+            turn = game.GetDeclaredFriendshipTurn(second, third);
+            break;
+        case Incident::alliance:
+            if (!subject.HasAllied(third, game)) continue;
+            turn = game.GetDeclaredAllianceTurn(second, third);
+            break;
+        }
+        total += Id(FadedAmount(effect, turn));
+    }
+    return Int(total);
+}
+} // namespace
+
+// Linux XP2 RVA 0x24dfed0
+DiplomacyThirdPartyEffects::DiplomacyThirdPartyEffects() = default;
+
+// Linux XP2 RVA 0x2368160
+DiplomacyThirdPartyEffects::Type DiplomacyThirdPartyEffects::ConvertTPETNameToEnum(const char* name) const {
+    static constexpr const char* names[] = {
+        "DeclaredSurpriseWarOnFriend", "DenoucedFriend", "DeclaredFriendshipWithFriend", "AlliedWithFriend",
+        "DeclaredSurpriseWarOnEnemy", "DenouncedEnemy", "DeclaredFriendshipWithEnemy", "AlliedWithEnemy"
+    };
+    for (Int i = 0; i < 8; ++i)
+        if (!std::strcmp(name, names[i])) return Type(i + 1);
+    return Type::none;
+}
+
+// Linux XP2 RVA 0x2368280
+bool DiplomacyThirdPartyEffects::DiplomacySimpleEffect_Initialize(const DiplomacyArguments& args) {
+    type = ConvertTPETNameToEnum(args.effect_type.c_str());
+    max_magnitude = args.max_effect_magnitude >> 8;
+    amount = args.amount_per_incident >> 8;
+    turns = args.turns_to_fade >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x2368400
+bool DiplomacyThirdPartyEffects::Apply(Int other, Int id) {
+    const Int first = GetOwner().player;
+    Int value = 0;
+    switch (type) {
+    case Type::war_friend: value = CalculateDeclaredSurpriseWarOnFriend(first, other); break;
+    case Type::denounce_friend: value = CalculateDenoucedFriend(first, other); break;
+    case Type::friendship_friend: value = CalculateDeclaredFriendshipWithFriend(first, other); break;
+    case Type::alliance_friend: value = CalculateAlliedWithFriend(first, other); break;
+    case Type::war_enemy: value = CalculateDeclaredSurpriseWarOnEnemy(first, other); break;
+    case Type::denounce_enemy: value = CalculateDenouncedEnemy(first, other); break;
+    case Type::friendship_enemy: value = CalculateDeclaredFriendshipWithEnemy(first, other); break;
+    case Type::alliance_enemy: value = CalculateAlliedWithEnemy(first, other); break;
+    case Type::none: break;
+    }
+    SetModifierValue(std::min(std::max(value, -max_magnitude), max_magnitude));
+    DiplomacySimpleEffect::Apply(other, id);
+    return true;
+}
+
+// Linux XP2 RVA 0x23684f0
+Int DiplomacyThirdPartyEffects::CalculateDeclaredSurpriseWarOnFriend(Int first, Int second) const {
+    return Incidents(*this, first, second, true, Incident::war);
+}
+
+// Linux XP2 RVA 0x2368710
+Int DiplomacyThirdPartyEffects::CalculateDenoucedFriend(Int first, Int second) const {
+    return Incidents(*this, first, second, true, Incident::denouncement);
+}
+
+// Linux XP2 RVA 0x23688d0
+Int DiplomacyThirdPartyEffects::CalculateDeclaredFriendshipWithFriend(Int first, Int second) const {
+    return Incidents(*this, first, second, true, Incident::friendship);
+}
+
+// Linux XP2 RVA 0x2368aa0
+Int DiplomacyThirdPartyEffects::CalculateAlliedWithFriend(Int first, Int second) const {
+    return Incidents(*this, first, second, true, Incident::alliance);
+}
+
+// Linux XP2 RVA 0x2368c70
+Int DiplomacyThirdPartyEffects::CalculateDeclaredSurpriseWarOnEnemy(Int first, Int second) const {
+    return Incidents(*this, first, second, false, Incident::war);
+}
+
+// Linux XP2 RVA 0x2368e90
+Int DiplomacyThirdPartyEffects::CalculateDenouncedEnemy(Int first, Int second) const {
+    return Incidents(*this, first, second, false, Incident::denouncement);
+}
+
+// Linux XP2 RVA 0x2369050
+Int DiplomacyThirdPartyEffects::CalculateDeclaredFriendshipWithEnemy(Int first, Int second) const {
+    return Incidents(*this, first, second, false, Incident::friendship);
+}
+
+// Linux XP2 RVA 0x2369220
+Int DiplomacyThirdPartyEffects::CalculateAlliedWithEnemy(Int first, Int second) const {
+    return Incidents(*this, first, second, false, Incident::alliance);
+}
+
+// Linux XP2 RVA 0x23693f0
+bool DiplomacyThirdPartyEffects::Remove(Int, Int) { return true; }
+
+// Linux XP2 RVA 0x2369400
+bool DiplomacyThirdPartyEffects::SupportsRemove() const { return false; }
+
+// Linux XP2 RVA 0x259dd90
+DiplomacyRandomEffect::DiplomacyRandomEffect() = default;
+
+// Linux XP2 RVA 0x23acd30
+bool DiplomacyRandomEffect::DiplomacySimpleEffect_Initialize(const DiplomacyArguments& args) {
+    range = args.random_range >> 8;
+    difficulty_offset = args.difficulty_offset >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x23ace00
+bool DiplomacyRandomEffect::Apply(Int other, Int id) {
+    auto& set = GetOwner().EditBlackboard().GetBool(Id(id), relationship_set, other);
+    if (!set) {
+        set = true;
+        const float roll = float(GetOwner().GetBlackboard().GetFirstImpression(other)) * 0.01f;
+        const Int fraction = Int(std::floor(roll * 256.0f));
+        const Int scaled = ProductQ8(fraction, Fixed(2 * range + 1));
+        Int value = Int(Id(scaled) - Id(Fixed(range))) >> 8;
+        if (!GetOwner().manager->players.at(other).ai) value = Int(Id(value) + Id(difficulty_offset));
+        SetModifierValue(value);
+    }
+    DiplomacySimpleEffect::Apply(other, id);
+    DiplomacySimpleEffect::Remove(other, id);
+    return true;
+}
+
+// Linux XP2 RVA 0x23acf30
+bool DiplomacyRandomEffect::Remove(Int, Int) { return true; }
+
+// Linux XP2 RVA 0x23acf40
+bool DiplomacyRandomEffect::SupportsRemove() const { return false; }
+
+// Linux XP2 RVA 0x259e360
+DiplomacyTradeRelations::DiplomacyTradeRelations() = default;
+
+// Linux XP2 RVA 0x23acfc0
+bool DiplomacyTradeRelations::DiplomacySimpleEffect_Initialize(const DiplomacyArguments& args) {
+    bonus = args.trade_bonus >> 8;
+    penalty = args.no_trade_penalty >> 8;
+    per_route = args.bonus_per_route;
+    only_inbound = args.only_inbound_trade;
+    return true;
+}
+
+// Linux XP2 RVA 0x23ad0f0
+bool DiplomacyTradeRelations::Apply(Int other, Int id) {
+    const auto& trade = *context->relations.trade;
+    const Int first = GetOwner().player;
+    const Int out = CountOutgoingRoutesTo(trade, first, other);
+    const Int in = CountOutgoingRoutesTo(trade, other, first);
+    Id value = in > 0 ? Id(Multiply(per_route ? in : 1, bonus)) : 0;
+    if (!only_inbound && out > 0 && (per_route || !in))
+        value += Id(Multiply(per_route ? out : 1, bonus));
+    const bool waiting = HasTraderWaitingToRenew(other, first);
+    const Int routes = trade.CountOutgoingRoutes(other);
+    if ((only_inbound ? routes > 0 && !in : !out && !in) && !waiting) value -= Id(penalty);
+    SetModifierValue(Int(value));
+    DiplomacySimpleEffect::Apply(other, id);
+    return true;
+}
+
+// Linux XP2 RVA 0x23ad280
+bool DiplomacyTradeRelations::HasTraderWaitingToRenew(Int first, Int second) const {
+    const auto* game = context->relations.trade;
+    for (const auto& unit : game->players.at(first).units)
+        if (unit.type_hash == 0xe2be9ece /* UNIT_TRADER */ && !unit.IsOnActiveRoute(game) &&
+            unit.GetLastDestinationTradeCity().owner == second) return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x23ad380
+bool DiplomacyTradeRelations::Remove(Int other, Int id) {
+    DiplomacySimpleEffect::Remove(other, id);
+    return true;
+}
+
+// Linux XP2 RVA 0x23ad390
+bool DiplomacyTradeRelations::SupportsRemove() const { return false; }
+
+// Linux XP2 RVA 0x261c410
+DiplomacyNewWarmonger::DiplomacyNewWarmonger() = default;
+
+// Linux XP2 RVA 0x23dc190
+bool DiplomacyNewWarmonger::DiplomacySimpleEffect_Initialize(const DiplomacyArguments& args) {
+    lower_limit = args.lower_limit.value_or(-60 * 256) >> 8;
+    percent = args.percent_of_grievances >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x23dc260
+bool DiplomacyNewWarmonger::Apply(Int other, Int id) {
+    const Int grievances = GetOwner().GetGrievancesFromPlayer(other, context->relations);
+    SetModifierValue(grievances > 0 ? std::max(lower_limit, Multiply(grievances, percent) / -100) : 0);
+    DiplomacySimpleEffect::Apply(other, id);
+    return true;
+}
+
+// Linux XP2 RVA 0x23dc2e0
+bool DiplomacyNewWarmonger::Remove(Int other, Int id) {
+    DiplomacySimpleEffect::Remove(other, id);
+    return true;
+}
+
+// Linux XP2 RVA 0x23dc2f0
+bool DiplomacyNewWarmonger::SupportsRemove() const { return false; }
+
+// Linux XP2 RVA 0x261cfa0
+DiplomacyThirdPartyWarmonger::DiplomacyThirdPartyWarmonger() = default;
+
+// Linux XP2 RVA 0x23dc480
+bool DiplomacyThirdPartyWarmonger::DiplomacySimpleEffect_Initialize(const DiplomacyArguments& args) {
+    lower_limit = args.lower_limit.value_or(-40 * 256) >> 8;
+    percent = args.percent_of_grievances_delta >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x23dc550
+bool DiplomacyThirdPartyWarmonger::Apply(Int other, Int id) {
+    const Int first = GetOwner().player;
+    const Int ours = GetTotalGrievancesAgainst(first, other);
+    const Int theirs = GetTotalGrievancesAgainst(other, first);
+    const Int delta = Int(Id(ours) - Id(theirs));
+    SetModifierValue(delta < 0 ? std::max(lower_limit, Multiply(delta, percent) / 100) : 0);
+    DiplomacySimpleEffect::Apply(other, id);
+    return true;
+}
+
+// Linux XP2 RVA 0x23dc600
+Int DiplomacyThirdPartyWarmonger::GetTotalGrievancesAgainst(Int first, Int second) const {
+    const auto& game = context->relations;
+    Id result = 0;
+    for (Int third : GetOwner().alive_majors)
+        if (third != first && third != second)
+            result += Id(game.player(third).GetGrievancesFromPlayer(first, game));
+    return std::max(0, Int(result));
+}
+
+// Linux XP2 RVA 0x23dc6a0
+bool DiplomacyThirdPartyWarmonger::Remove(Int other, Int id) {
+    DiplomacySimpleEffect::Remove(other, id);
+    return true;
+}
+
+// Linux XP2 RVA 0x23dc6b0
+bool DiplomacyThirdPartyWarmonger::SupportsRemove() const { return false; }
 
 } // namespace c6::diplomacy

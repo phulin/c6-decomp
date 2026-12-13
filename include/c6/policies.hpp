@@ -47,6 +47,8 @@ struct Government {
     PolicyId policy_to_unlock = none;
     std::int32_t tier = none;
     std::uint32_t hash = 0;
+    std::int32_t other_government_intolerance = 0;
+    [[nodiscard]] std::int32_t GetOtherGovernmentIntolerance() const;
 };
 
 struct UnlockSpeed {

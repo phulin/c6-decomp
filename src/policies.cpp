@@ -29,6 +29,11 @@ std::int32_t FindIndex(const std::vector<Definition>& definitions, std::uint32_t
 
 }  // namespace
 
+// Linux XP2 RVA 0x24238f0
+std::int32_t Government::GetOtherGovernmentIntolerance() const {
+    return other_government_intolerance;
+}
+
 // Linux XP2 RVA 0x2d2cae0
 bool Rules::PolicyRequireCities() const {
     return policy_require_cities;

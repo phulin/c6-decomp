@@ -1,9 +1,9 @@
-# Diplomacy blackboard and promise effects
+# Diplomacy blackboard and opinion effects
 
 The [blackboard](functions/diplomacy_blackboard.tsv) and
-[effect](functions/diplomacy_effects.tsv) function records cover 103 new
-Linux XP2 addresses. Seven existing counter and turn functions moved to
-the same board. The earlier Linux save owner index in
+[effect](functions/diplomacy_effects.tsv) function records cover 174 distinct
+Linux XP2 addresses, including 71 for opinion effects and their government
+and trader queries. The earlier Linux save owner index in
 `c6-re/tools/linux/save_normalization_owners.inc` identifies the board and
 tracker separately. The local inventory identifies the upkeep call from
 `0x2aa2c70`, the first-impression RNG caller and the registered effects.
@@ -97,3 +97,68 @@ board and pass the second argument and amount to
 modifier. The upper cap is ten times that rule. The signed total has no
 lower clamp. The Deal test connects the existing deal manager with a
 supplied valuation. Strategy, agendas and deal valuation remain external.
+
+## Incursions and government
+
+The virtual call at `0x235f619` allows archaeology, espionage and settlement
+to replace the simple statement gate. All three require a nonhuman owner,
+contact and an incursion strictly after the last message turn. They keep
+the inclusive throttle and omit the sender alive and score threshold checks.
+Settlement also suppresses messages on `start_turn`.
+
+These effects read the owner's live incursion history without consuming
+entries. They count only turns after zero for the score. Archaeology uses
+the usual initial value if the count is zero. Settlement sets zero and
+otherwise multiplies the negated count by the penalty. Its range and
+capital fields are initialized but unused here. Espionage adds one penalty
+per application with any qualifying history, then deactivates. The host
+still decides when each effect runs.
+
+For force incursion, supply two Q8 diplomatic thresholds and the regional
+strength of the subject as seen by the owner, in that order. The native
+virtual queries at offsets 0x48 and 0x50 and military query at `0x206df40`
+stay external. Half the first threshold, each threshold and twice the
+second threshold delimit scores from zero to -4.
+
+Bind the live policies and culture of both players in `governments` and
+supply `government_rules` including each signed intolerance. Missing
+government IDs give zero. Each side's scaled intolerance is floored
+before summing. Equal governments negate and halve the sum with signed
+truncation. Different governments add both directional modifiers.
+
+## Impressions and trade
+
+The random effect at `0x23ace00` sets a per-subject, per-modifier flag
+before using the board's first impression. The initial percentage uses
+binary32 and converts to Q8 before multiplication by the interval width.
+Only human subjects receive the difficulty offset. Later calls skip this
+override but still run simple application followed by deactivation. The
+effect consumes no additional randomness.
+
+The one-sided trade effect reads the subject's balance toward the owner
+without clearing it. A positive balance and nonzero unsigned divisor give
+an override capped at the remaining room under the maximum. The effect
+then deactivates. For route effects, bind the trade manager to the
+relations table, including the subject's ordered unit list and exact
+`type_hash` values. Only an idle `UNIT_TRADER` whose last destination
+belongs to the owner suppresses the penalty. Inbound-only scoring also
+requires that the subject has an outgoing route before applying a penalty.
+
+## Third parties and grievances
+
+Keep the owner's `alive_majors` list synchronized with the player manager.
+Eight effects inspect the subject's current wars, denouncements,
+friendships and alliances with the owner's friends or enemies. The
+friend denouncement argument is spelled `DenoucedFriend` in XP2. Each
+qualifying incident fades by its own age. Q8 division precedes
+multiplication by the amount and rounding away from zero. The combined
+value is bounded on both sides. A zero fade duration raises
+`std::domain_error` at the native division boundary instead of a hardware
+division fault.
+
+Direct grievances count only positive balances. Third-party grievances
+exclude the pair, sum signed balances from living majors against each
+participant and floor each total at zero. Only an excess against the
+subject scores. Both effects truncate percentages toward zero and apply
+a lower bound. No agendas, strategy, localized text or automatic modifier
+registration are included.

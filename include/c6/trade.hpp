@@ -47,6 +47,8 @@ struct Unit {
 
     std::array<Int, 4> plunder_immunity{};
 
+    std::uint32_t type_hash = 0xffffffffu;
+    [[nodiscard]] CityID GetLastDestinationTradeCity() const;
     bool IsImmuneToPlunder(Int domain) const;
     void IncrementPlunderImmunity(Int domain);
     void DecrementPlunderImmunity(Int domain);

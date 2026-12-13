@@ -645,6 +645,9 @@ void Player::ChangeFlatYieldBonusForCityState(Int yield, Int delta) {
     change_rate(*this, yield, &PlayerRates::city_state, delta);
 }
 
+// Linux XP2 RVA 0x2429480
+CityID Unit::GetLastDestinationTradeCity() const { return destination; }
+
 // Linux XP2 RVA 0x2c48670
 bool Unit::IsOnActiveRoute(const Manager* game) const {
     return game && origin != no_city && destination != no_city &&

@@ -1,5 +1,7 @@
 #include "c6/diplomacy_effects.hpp"
 
+#include "c6/policies.hpp"
+#include "c6/trade.hpp"
 #include "c6/random.hpp"
 #include "c6/relations.hpp"
 #include "c6/war_declaration.hpp"
@@ -18,8 +20,8 @@ void Check(bool result, const char* name) {
 struct Game {
     c6::Random gameplay;
     Manager sessions;
-    PlayerDiplomacy p[2];
-    DiplomaticRelations relations{2};
+    PlayerDiplomacy p[4];
+    DiplomaticRelations relations{4};
     c6::modifiers::ModifierSystem system;
     Object owner = std::make_shared<c6::modifiers::ModifierObject>(5);
     Object subject = std::make_shared<c6::modifiers::ModifierObject>(8);
@@ -32,7 +34,8 @@ struct Game {
 
     Game() {
         definition.id = "MAKE_PROMISE";
-        for (Int i = 0; i < 2; ++i) {
+        for (Int i = 0; i < 4; ++i) {
+            p[i].alive_majors = {0, 1, 2, 3};
             sessions.players[i].ai = !i;
             p[i].player = i;
             p[i].manager = &sessions;
@@ -305,6 +308,382 @@ void Events() {
     Check(!f.board.GetKeptPledgesOn(1) && !f.board.trackers[1][11].IsActive() &&
           !kept.GetCurrentValue(1), "wrapped product still consumes event and removes");
 }
+
+template<class Effect>
+void StatementGate(Id type, bool skip_start) {
+    Game f;
+    Effect effect;
+    DiplomacyArguments args;
+    args.message_threshold = 100 * 256;
+    args.statement_key = "issue";
+    args.reduction_turns = 2 * 256;
+    Check(effect.Initialize(f.game, f.owner, f.definition, args) && !effect.SupportsRemove(),
+          "incursion initialization");
+    effect.BeforeUpdate(7);
+    f.p[0].AddIncursionData(1, type, 0);
+    f.p[0].AddIncursionData(0, type, 2);
+    f.p[0].AddIncursionData(1, type + 1, 2);
+    Check(!effect.HasNewIncursions(1, 0) && !effect.CanSendStatement(1, 7), "type, player and turn filter");
+    f.p[0].AddIncursionData(1, type, 5);
+    Check(effect.HasNewIncursions(1, 4) && !effect.HasNewIncursions(1, 5), "exclusive incident turn");
+    f.sessions.players[0].ai = false;
+    Check(!effect.CanSendStatement(1, 7), "human sender");
+    f.sessions.players[0].ai = true;
+    f.p[0].met[1] = false;
+    Check(!effect.CanSendStatement(1, 7), "unmet sender");
+    f.p[0].met[1] = true;
+    f.game.start_turn = f.game.turn;
+    Check(effect.CanSendStatement(1, 7) == !skip_start, "only settlement blocks start turn");
+    f.sessions.players[0].alive = false;
+    f.game.turn = 11;
+    Check(effect.CanSendStatement(1, 7), "no live sender or score gate");
+    f.sessions.players[0].alive = true;
+    Check(effect.Apply(f.subject, 7) && f.Stamp(7) == 11 && f.sessions.open.size() == 1,
+          "virtual gate used by simple effect");
+    f.game.turn = 32;
+    Check(!effect.CanSendStatement(1, 7), "old incursions blocked after cooldown");
+    f.p[0].AddIncursionData(1, type, 12);
+    f.game.turn = 31;
+    Check(!effect.CanSendStatement(1, 7), "inclusive incursion throttle");
+    f.game.turn = 32;
+    Check(effect.CanSendStatement(1, 7), "fresh incursion after throttle");
+    f.board.Activate(1, 7, 256, 256, 0, 0, 1, 256, "manual", 0);
+    Check(effect.Remove(1, 7) && f.board.trackers[1][7].IsActive(), "explicit removal ignored");
+}
+
+void Incursions() {
+    StatementGate<DiplomacyArchaeology>(0x1347b09f, false);
+    StatementGate<DiplomacyEspionage>(0xc298a89c, false);
+    StatementGate<DiplomacySettledCities>(0xfadf5055, true);
+    Game f;
+    DiplomacyArchaeology digs;
+    DiplomacyEspionage spies;
+    DiplomacySettledCities cities;
+    DiplomacyArguments args;
+    Check(digs.DiplomacySimpleEffect_Initialize(args) && digs.amount == -5 &&
+          spies.DiplomacySimpleEffect_Initialize(args) && spies.amount == -5 &&
+          cities.DiplomacySimpleEffect_Initialize(args) && cities.penalty == 3 && cities.range == 8 &&
+          !cities.include_capital, "incursion defaults");
+    args.per_transgression = -257;
+    args.initial_value = 256;
+    args.reduction_turns = 512;
+    args.include_capital = true;
+    args.penalty = 4 * 256 + 1;
+    args.range = -513;
+    digs.Initialize(f.game, f.owner, f.definition, args);
+    spies.Initialize(f.game, f.owner, f.definition, args);
+    cities.Initialize(f.game, f.owner, f.definition, args);
+    digs.BeforeUpdate(1);
+    spies.BeforeUpdate(2);
+    cities.BeforeUpdate(3);
+    Check(cities.range == 3 && cities.include_capital && cities.penalty == 4 &&
+          digs.amount == -2 && spies.amount == -2, "incursion argument conversion");
+    Check(digs.Apply(1, 1) && digs.GetCurrentValue(1) == 1 &&
+          spies.Apply(1, 2) && !f.board.trackers[1].contains(2) &&
+          cities.Apply(1, 3) && !f.board.trackers[1].contains(3), "empty histories");
+    for (Id type : {0x1347b09fu, 0xc298a89cu, 0xfadf5055u})
+        for (Int turn : {1, 2}) f.p[0].AddIncursionData(1, type, turn);
+    Check(digs.Apply(1, 1) && digs.GetCurrentValue(1) == -4 && f.board.trackers[1][1].IsActive() &&
+          spies.Apply(1, 2) && spies.GetCurrentValue(1) == -2 && !f.board.trackers[1][2].IsActive() &&
+          cities.Apply(1, 3) && cities.GetCurrentValue(1) == -8, "two incidents treated differently");
+    Check(spies.Apply(1, 2) && spies.GetCurrentValue(1) == -4 &&
+          f.p[0].GetIncursionsSince(1, 0xc298a89c, 0) == 2, "espionage repeats without consuming history");
+    f.p[0].ClearIncursionData(1);
+    Check(cities.Apply(1, 3) && !cities.GetCurrentValue(1), "settled cities forces zero");
+}
+
+void Force() {
+    Game f;
+    DiplomacyForceIncursion effect;
+    Int stage = 0, low = 8 * 256, current = 0;
+    f.game.first_threshold_q8 = [&](Int owner) {
+        Check(owner == 0 && stage == 0, "first diplomatic threshold");
+        stage = 1;
+        return low;
+    };
+    f.game.second_threshold_q8 = [&](Int owner) {
+        Check(owner == 0 && stage == 1, "second diplomatic threshold");
+        stage = 2;
+        return 13 * 256;
+    };
+    f.game.regional_strength = [&](Int owner, Int other) {
+        Check(owner == 0 && other == 1 && stage == 2, "strength orientation and query order");
+        stage = 0;
+        return current;
+    };
+    Check(!effect.SupportsRemove() && effect.Initialize(f.game, f.owner, f.definition, {}), "force defaults");
+    effect.BeforeUpdate(4);
+    for (const auto& [strength, score] : std::map<Int, Int>{{3, 0}, {4, -1}, {7, -1}, {8, -2}, {12, -2},
+                                                           {13, -3}, {25, -3}, {26, -4}}) {
+        current = strength;
+        Check(effect.Apply(1, 4) && effect.GetCurrentValue(1) == score, "force bands at thresholds");
+    }
+    low = 8 * 256 + 3;
+    current = 4;
+    Check(effect.Apply(1, 4) && !effect.GetCurrentValue(1), "fractional half threshold");
+    Check(effect.Remove(1, 4) && !f.board.trackers[1][4].IsActive(), "force removal");
+}
+
+void Governments() {
+    Game f;
+    c6::policies::Rules rules;
+    rules.governments.resize(2);
+    rules.governments[0].other_government_intolerance = -5;
+    rules.governments[1].other_government_intolerance = -3;
+    Check(rules.governments[1].GetOtherGovernmentIntolerance() == -3, "government intolerance");
+    c6::policies::PlayerPolicies a(rules), b(rules);
+    c6::civics::GameCulture game;
+    c6::civics::PlayerCulture first(game), second(game);
+    f.game.government_rules = &rules;
+    f.game.governments.emplace(0, DiplomacyGovernment{a, first});
+    f.game.governments.emplace(1, DiplomacyGovernment{b, second});
+    DiplomacyGovernments effect;
+    Check(effect.Initialize(f.game, f.owner, f.definition, {}), "government initialization");
+    effect.BeforeUpdate(4);
+    a.current = 0;
+    Check(effect.Apply(1, 4) && !effect.GetCurrentValue(1), "missing government");
+    b.current = 0;
+    first.other_government_intolerance_multiplier_q8 = 128;
+    second.ChangeOtherGovernmentIntoleranceMultiplier(1);
+    first.ChangeOtherGovernmentIntoleranceModifier(3);
+    second.ChangeOtherGovernmentIntoleranceModifier(-1);
+    Check(effect.Apply(1, 4) && effect.GetCurrentValue(1) == 6, "matching reverses sum and halves toward zero");
+    b.current = 1;
+    Check(effect.Apply(1, 4) && effect.GetCurrentValue(1) == -7, "different governments and both modifiers");
+    rules.governments[1].slots.push_back({1, 1});
+    Check(effect.Apply(1, 4) && effect.GetCurrentValue(1) == -9, "unequal slots suppress both modifiers");
+    Check(effect.Remove(1, 4) && !effect.GetCurrentValue(1), "government removal");
+}
+
+void OneSided() {
+    Game f;
+    DiplomacyOneSidedTrades effect;
+    DiplomacyArguments args;
+    args.max_value = 5 * 256;
+    args.reduction_turns = 512;
+    Check(!effect.SupportsRemove() && effect.DiplomacySimpleEffect_Initialize(args) &&
+          effect.trade_per_point == 10, "one sided defaults");
+    effect.Initialize(f.game, f.owner, f.definition, args);
+    effect.BeforeUpdate(4);
+    auto& other = f.p[1].EditBlackboard();
+    f.board.ChangeOneSidedTradeValueTo(1, 20, 10);
+    other.ChangeOneSidedTradeValueTo(0, -10, 10);
+    Check(effect.Apply(1, 4) && f.board.trackers[1].empty(), "only positive subject to owner value");
+    other.ChangeOneSidedTradeValueTo(0, 49, 10);
+    Check(effect.Apply(1, 4) && effect.GetCurrentValue(1) == 3 && !f.board.trackers[1][4].IsActive() &&
+          other.GetOneSidedTradeValueTo(0) == 39, "truncated quotient and balance retained");
+    Check(effect.Apply(1, 4) && effect.GetCurrentValue(1) == 2, "remaining room replaces old value");
+    args.trade_value_per_modifier_point = 1;
+    effect.DiplomacySimpleEffect_Initialize(args);
+    f.board.Activate(1, 4, 256, 256, 0, 0, 1, 256, "manual", 0);
+    Check(effect.Apply(1, 4) && effect.Remove(1, 4) && f.board.trackers[1][4].IsActive(), "zero divisor skipped");
+    args.trade_value_per_modifier_point = -1;
+    effect.DiplomacySimpleEffect_Initialize(args);
+    Check(effect.Apply(1, 4) && !effect.GetCurrentValue(1) && !f.board.trackers[1][4].IsActive(),
+          "unsigned division by negative argument");
+}
+
+void ThirdParty() {
+    Game f;
+    using Effect = DiplomacyThirdPartyEffects;
+    Effect effect;
+    Check(!effect.SupportsRemove() && effect.DiplomacySimpleEffect_Initialize({}) &&
+          effect.type == Effect::Type::none && effect.max_magnitude == 10 && effect.amount == 5 &&
+          effect.turns == 30, "third party defaults");
+    Check(effect.ConvertTPETNameToEnum("DenouncedFriend") == Effect::Type::none &&
+          effect.ConvertTPETNameToEnum("denouncedEnemy") == Effect::Type::none, "exact XP2 spellings");
+    const char* names[] = {
+        "DeclaredSurpriseWarOnFriend", "DenoucedFriend", "DeclaredFriendshipWithFriend", "AlliedWithFriend",
+        "DeclaredSurpriseWarOnEnemy", "DenouncedEnemy", "DeclaredFriendshipWithEnemy", "AlliedWithEnemy"
+    };
+    for (Int i = 0; i < 8; ++i)
+        Check(Int(effect.ConvertTPETNameToEnum(names[i])) == i + 1, "third party enum");
+    DiplomacyArguments args;
+    args.turns_to_fade = 10 * 256 + 1;
+    args.amount_per_incident = -4 * 256 - 1;
+    args.max_effect_magnitude = 3 * 256 + 128;
+    args.effect_type = names[0];
+    Check(effect.Initialize(f.game, f.owner, f.definition, args) && effect.amount == -5 &&
+          effect.max_magnitude == 3 && effect.turns == 10, "third party arguments");
+    effect.BeforeUpdate(6);
+    auto& g = f.relations;
+    const auto war = [&](Int a, Int b, Int aggressor, Int type, Int turn) {
+        const auto index = g.index(a, b);
+        g.war_types[index] = type;
+        g.pairs[index].aggressor = aggressor;
+        g.pairs[index].war_turn = turn;
+    };
+    constexpr Int surprise = 0x4396d725;
+    g.SetHasDeclaredFriendship(0, 2, true, 1);
+    g.SetIsAllied(0, 3, 1, 2);
+    war(1, 2, 2, surprise, 7);
+    war(1, 3, 1, 17, 9);
+    Check(!effect.CalculateDeclaredSurpriseWarOnFriend(0, 1), "only subject initiated surprise war");
+    war(1, 2, 1, surprise, 7);
+    war(1, 3, 1, surprise, 1);
+    f.p[1].denounced_turn[2] = 13;
+    f.p[1].denounced_turn[3] = 0;
+    g.SetHasDeclaredFriendship(1, 2, true, 6);
+    g.SetHasDeclaredFriendship(1, 3, true, 2);
+    g.SetIsAllied(1, 2, 1, 5);
+    g.SetIsAllied(1, 3, 2, 10);
+    Check(effect.CalculateDeclaredSurpriseWarOnFriend(0, 1) == -5 &&
+          effect.CalculateDenoucedFriend(0, 1) == -5 &&
+          effect.CalculateDeclaredFriendshipWithFriend(0, 1) == -4 &&
+          effect.CalculateAlliedWithFriend(0, 1) == -8, "per incident fade, negative floor, future and expired");
+    Check(!effect.CalculateDeclaredSurpriseWarOnEnemy(0, 1) && !effect.CalculateDenouncedEnemy(0, 1) &&
+          !effect.CalculateDeclaredFriendshipWithEnemy(0, 1) && !effect.CalculateAlliedWithEnemy(0, 1),
+          "friends excluded by enemy filter");
+    for (Int i = 0; i < 4; ++i) {
+        effect.type = effect.ConvertTPETNameToEnum(names[i]);
+        Check(effect.Apply(1, 6) && effect.GetCurrentValue(1) == -3, "negative cap and dispatch");
+    }
+    Check(effect.Remove(1, 6) && f.board.trackers[1][6].IsActive(), "ignored incident removal");
+    g.SetHasDeclaredFriendship(0, 2, false, 9);
+    g.SetIsAllied(0, 3, -1, 9);
+    f.p[0].denounced_turn[2] = 5;
+    war(0, 3, 3, 12, 2);
+    effect.amount = 5;
+    Check(!effect.CalculateDeclaredSurpriseWarOnFriend(0, 1) &&
+          effect.CalculateDeclaredSurpriseWarOnEnemy(0, 1) == 5 &&
+          effect.CalculateDenouncedEnemy(0, 1) == 5 &&
+          effect.CalculateDeclaredFriendshipWithEnemy(0, 1) == 4 &&
+          effect.CalculateAlliedWithEnemy(0, 1) == 8, "war or denouncement and positive ceiling");
+    for (Int i = 4; i < 8; ++i) {
+        effect.type = effect.ConvertTPETNameToEnum(names[i]);
+        Check(effect.Apply(1, 6) && effect.GetCurrentValue(1) == 3, "positive cap and dispatch");
+    }
+    effect.type = Effect::Type::none;
+    Check(effect.Apply(1, 6) && !effect.GetCurrentValue(1), "unrecognized effect zero");
+    f.p[0].alive_majors = {0, 1, 2};
+    Check(effect.CalculateAlliedWithEnemy(0, 1) == 3, "only living majors");
+    effect.turns = 0;
+    bool rejected = false;
+    try { (void)effect.CalculateAlliedWithEnemy(0, 1); }
+    catch (const std::domain_error&) { rejected = true; }
+    Check(rejected, "invalid duration stops at fixed division");
+}
+
+void FirstImpressions() {
+    Game f;
+    DiplomacyRandomEffect effect;
+    Check(!effect.SupportsRemove() && effect.DiplomacySimpleEffect_Initialize({}) &&
+          effect.range == 3 && !effect.difficulty_offset, "random defaults");
+    DiplomacyArguments args;
+    args.random_range = 2 * 256 + 128;
+    args.difficulty_offset = -257;
+    args.initial_value = 256;
+    args.reduction_turns = 512;
+    Check(effect.Initialize(f.game, f.owner, f.definition, args), "random initialization");
+    f.board.first_impressions[1] = 20;
+    effect.BeforeUpdate(9);
+    Check(effect.Apply(1, 9) && f.board.GetBool(9, 0xe59a8aec, 1) && effect.GetCurrentValue(1) == -4 &&
+          !f.board.trackers[1][9].IsActive(), "Q8 percentage before multiplication, human difficulty offset");
+    f.board.first_impressions[1] = 99;
+    Check(effect.Apply(1, 9) && effect.GetCurrentValue(1) == 1 && !f.board.trackers[1][9].IsActive(),
+          "repeated application passes through to initial value and deactivation");
+    f.sessions.players[1].ai = true;
+    effect.BeforeUpdate(10);
+    Check(effect.Apply(1, 10) && effect.GetCurrentValue(1) == 2 && f.board.GetBool(10, 0xe59a8aec, 1),
+          "fresh modifier, nonhuman, top interval");
+    f.board.Activate(1, 10, 256, 256, 0, 0, 1, 256, "manual", 0);
+    Check(effect.Remove(1, 10) && f.board.trackers[1][10].IsActive() && !f.gameplay.calls,
+          "random removal inert, effect never rerolls");
+    f.board.Initialize(f.p[0], f.gameplay, false, false);
+    const auto calls = f.gameplay.calls;
+    effect.BeforeUpdate(11);
+    Check(calls == 64 && effect.Apply(1, 11) && f.gameplay.calls == calls, "initialized board supplies roll");
+}
+
+void TradeRelations() {
+    Game f;
+    c6::Map map{44, 26, true, false};
+    c6::trade::Manager game(map);
+    f.relations.trade = &game;
+    const c6::trade::CityID a{0, 1}, b{1, 2}, c{1, 3}, d{2, 4};
+    for (auto city : {a, b, c, d}) game.cities.push_back({city});
+    auto& units = game.players[1].units;
+    auto& trader = units.emplace_back();
+    trader.key = {1, 1};
+    trader.SetActiveRoute(b, a, {});
+    DiplomacyTradeRelations effect;
+    Check(!effect.SupportsRemove() && effect.DiplomacySimpleEffect_Initialize({}) &&
+          effect.bonus == 2 && !effect.penalty && !effect.per_route && !effect.only_inbound, "trade defaults");
+    DiplomacyArguments args;
+    args.trade_bonus = 3 * 256 + 5;
+    args.no_trade_penalty = 5 * 256 + 1;
+    Check(effect.Initialize(f.game, f.owner, f.definition, args), "trade initialization");
+    effect.BeforeUpdate(11);
+    Check(trader.GetLastDestinationTradeCity() == a && !effect.HasTraderWaitingToRenew(1, 0) &&
+          effect.Apply(1, 11) && effect.GetCurrentValue(1) == -5, "nonmatching unit type, no trade");
+    trader.type_hash = 0xe2be9ece;
+    Check(effect.HasTraderWaitingToRenew(1, 0) && !effect.HasTraderWaitingToRenew(1, 2) &&
+          effect.Apply(1, 11) && !effect.GetCurrentValue(1), "idle trader with matching last destination");
+    const auto add = [&](auto from, auto to, Id unit) {
+        c6::trade::Route route;
+        route.Initialize(1, 1, {from.owner, unit}, from, to, 1);
+        game.graph.AddPath(from, to, {1, 2});
+        game.graph.AddRoute(from, to, route);
+    };
+    add(b, a, 1);
+    add(c, a, 2);
+    add(a, b, 3);
+    Check(!effect.HasTraderWaitingToRenew(1, 0) && effect.Apply(1, 11) && effect.GetCurrentValue(1) == 3,
+          "active trader and single bonus across directions");
+    effect.per_route = true;
+    Check(effect.Apply(1, 11) && effect.GetCurrentValue(1) == 9, "both directions per route");
+    effect.only_inbound = true;
+    Check(effect.Apply(1, 11) && effect.GetCurrentValue(1) == 6, "inbound only");
+    c6::trade::Route removed;
+    game.graph.RemoveRouteByCityPair(b, a, removed);
+    game.graph.RemoveRouteByCityPair(c, a, removed);
+    trader.SetActiveRoute(b, d, {});
+    Check(effect.Apply(1, 11) && !effect.GetCurrentValue(1), "inbound penalty requires subject trading");
+    add(b, d, 1);
+    Check(effect.Apply(1, 11) && effect.GetCurrentValue(1) == -5, "subject trades elsewhere");
+    effect.only_inbound = false;
+    Check(effect.Apply(1, 11) && effect.GetCurrentValue(1) == 3, "outbound only");
+    Check(effect.Remove(1, 11) && !effect.GetCurrentValue(1), "trade removal");
+}
+
+void Grievances() {
+    Game f;
+    DiplomacyNewWarmonger direct;
+    DiplomacyThirdPartyWarmonger others;
+    Check(!direct.SupportsRemove() && !others.SupportsRemove() &&
+          direct.DiplomacySimpleEffect_Initialize({}) && direct.lower_limit == -60 && direct.percent == 10 &&
+          others.DiplomacySimpleEffect_Initialize({}) && others.lower_limit == -40 && others.percent == 30,
+          "grievance defaults");
+    DiplomacyArguments args;
+    args.lower_limit = -5 * 256 - 1;
+    args.percent_of_grievances = 25 * 256 + 5;
+    args.percent_of_grievances_delta = 20 * 256 + 3;
+    direct.Initialize(f.game, f.owner, f.definition, args);
+    others.Initialize(f.game, f.owner, f.definition, args);
+    direct.BeforeUpdate(2);
+    others.BeforeUpdate(3);
+    auto& g = f.relations;
+    g.ChangeGrievanceScore(0, 1, 11, 10);
+    Check(direct.Apply(1, 2) && direct.GetCurrentValue(1) == -2 &&
+          others.Apply(1, 3) && !others.GetCurrentValue(1), "direct truncation and pair exclusion");
+    g.ChangeGrievanceScore(0, 1, 100, 10);
+    Check(direct.Apply(1, 2) && direct.GetCurrentValue(1) == -6, "direct lower cap");
+    g.ChangeGrievanceScore(0, 1, -120, 10);
+    Check(direct.Apply(1, 2) && !direct.GetCurrentValue(1), "negative direct ignored");
+    g.ChangeGrievanceScore(2, 0, 10, 10);
+    g.ChangeGrievanceScore(3, 0, -15, 10);
+    g.ChangeGrievanceScore(2, 1, 40, 10);
+    g.ChangeGrievanceScore(3, 1, -27, 10);
+    Check(others.GetTotalGrievancesAgainst(0, 1) == 0 && others.GetTotalGrievancesAgainst(1, 0) == 13 &&
+          others.Apply(1, 3) && others.GetCurrentValue(1) == -2, "signed totals floored after summing");
+    f.p[0].alive_majors = {0, 1, 2};
+    g.ChangeGrievanceScore(2, 1, 7, 10);
+    Check(others.Apply(1, 3) && others.GetCurrentValue(1) == -6, "third party cap from living majors");
+    g.ChangeGrievanceScore(2, 0, 100, 10);
+    Check(others.Apply(1, 3) && !others.GetCurrentValue(1), "nonnegative delta ignored");
+    Check(direct.Remove(1, 2) && others.Remove(1, 3) && !f.board.trackers[1][2].IsActive() &&
+          !f.board.trackers[1][3].IsActive(), "direct and third party removal");
+}
 } // namespace
 
 int main() {
@@ -314,6 +693,14 @@ int main() {
         Simple();
         WarningAndBinding();
         Events();
+        Incursions();
+        Force();
+        Governments();
+        OneSided();
+        ThirdParty();
+        FirstImpressions();
+        TradeRelations();
+        Grievances();
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';
         return 1;
