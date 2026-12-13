@@ -100,6 +100,7 @@ cpp_checks!(turn);
 cpp_checks!(messages);
 cpp_checks!(initialization);
 cpp_checks!(map_generation);
+cpp_checks!(game_components);
 cpp_checks!(starting_grants);
 cpp_checks!(found_city);
 cpp_checks!(builder);

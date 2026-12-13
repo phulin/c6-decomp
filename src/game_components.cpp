@@ -1,0 +1,223 @@
+#include "c6/game_components.hpp"
+#include "c6/starting_grants.hpp"
+
+namespace c6::components {
+namespace {
+Id Install(std::vector<Entry>& entries, const char* name, Factory create) {
+    if (!name) return -1;
+    const auto hash = initialization::MakeHash(name);
+    for (std::size_t i = 0; i < entries.size(); ++i) {
+        auto& entry = entries[i];
+        if (entry.hash != hash) continue;
+        entry.name = name;
+        entry.create = std::move(create);
+        return static_cast<Id>(i);
+    }
+    entries.push_back({hash, name, std::move(create)});
+    return static_cast<Id>(entries.size() - 1);
+}
+} // namespace
+
+// Linux XP2 RVA 0x2bec560
+void RuleManager::Register(const char* name, Factory create) {
+    Install(entries, name, std::move(create));
+}
+
+// Linux XP2 RVA 0x2bec430
+Component* RuleManager::GetRules(Hash hash) const {
+    for (const auto& entry : entries)
+        if (entry.hash == hash) return entry.instance.get();
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2bec2f0
+void RuleManager::CreateRules() {
+    for (auto& entry : entries) entry.instance = entry.create();
+}
+
+// Linux XP2 RVA 0x2bec330
+void RuleManager::InitializeRules() {
+    for (const auto& entry : entries)
+        if (entry.instance) entry.instance->Initialize();
+}
+
+// Linux XP2 RVA 0x2bec370
+void RuleManager::InitializePostLoad() {
+    for (const auto& entry : entries)
+        if (entry.instance) entry.instance->InitializePostLoad();
+}
+
+// Linux XP2 RVA 0x2bec3b0
+void RuleManager::UninitializeRules() {
+    for (const auto& entry : entries)
+        if (entry.instance) entry.instance->Uninitialize();
+    while (!entries.empty()) entries.pop_back();
+}
+
+// Linux XP2 RVA 0x2bec2c0
+void RuleManager::Initialize() {
+    CreateRules();
+    InitializeRules();
+}
+
+// Linux XP2 RVA 0x2bec2e0
+void RuleManager::Uninitialize() {
+    UninitializeRules();
+}
+
+// Linux XP2 RVA 0x2b52ff0
+Id PlayerManager::RegisterComponent(const char* name, Factory create) {
+    return Install(entries, name, std::move(create));
+}
+
+// Linux XP2 RVA 0x2b53120
+Id PlayerManager::RegisterAIComponent(const char* name, Factory create) {
+    return Install(ai_entries, name, std::move(create));
+}
+
+// Linux XP2 RVA 0x2b53250
+void PlayerManager::CreateComponents() {}
+
+// Linux XP2 RVA 0x2b532b0
+void PlayerSlot::SetInstance(PlayerManager* owned) {
+    if (current.get() == owned) return;
+    current.reset();
+    current.reset(owned);
+}
+
+// Linux XP2 RVA 0x2b53260
+PlayerManager* PlayerSlot::GetInstance() const { return current.get(); }
+
+// Linux XP2 RVA 0x290d760
+void Context::RegisterComponents(Hash) {}
+
+// Linux XP2 RVA 0x2d76ac0
+void XP2Context::RegisterComponents(Hash) {}
+
+// Linux XP2 RVA 0x2a44400
+Id Map::RegisterComponent(const char* name, MapFactory create) {
+    return Install(entries, name, [this, make = std::move(create)] { return make(*this); });
+}
+
+namespace {
+MapFactory ResolveMap(Game& game, const char* name) {
+    if (game.resolve_map) return game.resolve_map(name);
+    return [make = game.resolve(Group::map, name)](Map&) { return make(); };
+}
+} // namespace
+
+// Linux XP2 RVA 0x2a488e0
+void Map::RegisterComponents() {
+    RegisterComponent("Route", ResolveMap(parent, "Route"));
+    parent.EditParent().RegisterComponents(0x9946ba81);
+}
+
+// Linux XP2 RVA 0x2d7b570
+XP2Map::XP2Map(Game& game) : Map(game) {}
+
+// Linux XP2 RVA 0x2d7b590
+void XP2Map::RegisterComponents() {
+    Map::RegisterComponents();
+    for (const char* name : {"Feature", "River", "Terrain", "Territories", "TerritoryBuilder"})
+        RegisterComponent(name, ResolveMap(parent, name));
+}
+
+// Linux XP2 RVA 0x2a44520
+void Map::CreateComponents() {
+    for (auto& entry : entries) entry.instance = entry.create();
+}
+
+// Linux XP2 RVA 0x2660e70
+Context& Game::EditParent() { return parent; }
+
+// Linux XP2 RVA 0x2661590
+const Context& Game::GetParent() const { return parent; }
+
+// Linux XP2 RVA 0x2660e80
+Id Game::RegisterComponent(const char* name, Factory create) {
+    return Install(factories, name, std::move(create));
+}
+
+// Linux XP2 RVA 0x2660e50
+void Game::RegisterComponents() {
+    EditParent().RegisterComponents(0xbd0269dd);
+}
+
+// Linux XP2 RVA 0x2d76d20
+void XP2Game::RegisterComponents() {
+    Game::RegisterComponents();
+    for (const char* name : {
+        "UnitManager", "Notifications", "ObjectPairing", "UnitCommands", "UnitOperations",
+        "UnitUpgrade", "CityCommands", "CityOperations", "FalloutManager", "Culture",
+        "GameReligion", "GameNationalParks", "GameArchaeology", "BarbarianManager",
+        "DiplomaticRelations", "GossipManager", "TradeManager", "NameManager", "GreatPeople",
+        "FreeCitiesManager", "EmergencyManager", "GameEras", "HistoryManager", "SecretSocietyManager",
+        "GameStats", "Techs", "HeroesManager", "GameClimate", "RandomEvents", "WorldCongress",
+        "BehaviorTreeFactory", "GameEconomic", "GameQuests", "BoostManager"})
+        RegisterComponent(name, resolve(Group::game, name));
+    for (const char* name : {
+        "APPEAL", "BUILDINGS", "CITIES", "CIVICS", "CIVILIZATIONS", "COMBAT", "DIPLOMACY",
+        "DISTRICTS", "ECONOMIC", "ERA", "ESPIONAGE", "GOVERNMENTS", "IMPROVEMENT", "MOVEMENT",
+        "PLACEMENT", "PLAYERS", "RELIGIONS", "TECHS", "UNITS", "YIELDS"})
+        rules.Register(name, resolve(Group::rule, name));
+}
+
+// Linux XP2 RVA 0x26615a0
+PlayerManager& Game::CreatePlayerManager() {
+    base_player_manager = std::make_unique<PlayerManager>();
+    return *base_player_manager;
+}
+
+// Linux XP2 RVA 0x2d76b90
+PlayerManager& XP2Game::CreatePlayerManager() {
+    players.SetInstance(new PlayerManager);
+    auto& manager = *players.GetInstance();
+    for (const char* name : {"Bonuses", "Governors", "Congress"})
+        manager.RegisterComponent(name, resolve(Group::player, name));
+    manager.RegisterAIComponent("AIGovernors", resolve(Group::player_ai, "AIGovernors"));
+    return manager;
+}
+
+// Linux XP2 RVA 0x2661610
+std::unique_ptr<Map> Game::CreateMap() {
+    return std::make_unique<Map>(*this);
+}
+
+// Linux XP2 RVA 0x2d77f20
+std::unique_ptr<Map> XP2Game::CreateMap() {
+    return std::make_unique<XP2Map>(*this);
+}
+
+// Linux XP2 RVA 0x2660c10
+void Game::CreateComponents() {
+    parameters = resolve(Group::service, "GlobalParameters")();
+    for (auto& entry : factories) {
+        auto instance = entry.create();
+        live.push_back({entry.hash, entry.name, {}, std::move(instance)});
+    }
+    auto& manager = CreatePlayerManager();
+    map = CreateMap();
+    map->RegisterComponents();
+    map->CreateComponents();
+    global_ai = resolve(Group::service, "GlobalAi")();
+    victory = resolve(Group::service, "VictoryManager")();
+    analysis = resolve(Group::service, "Analysis")();
+    summary = resolve(Group::service, "GameSummary")();
+    manager.CreateComponents();
+}
+
+// Linux XP2 RVA 0x2667810
+Hash Game::GetComponentCount() const { return static_cast<Hash>(live.size()); }
+
+// Linux XP2 RVA 0x264c090
+Component* Game::EditComponentByIndex(Hash index) {
+    return index < live.size() ? live[index].instance.get() : nullptr;
+}
+
+// Linux XP2 RVA 0x2661540
+void Game::UninitializeComponents() {
+    for (auto count = GetComponentCount(); count > 0; --count)
+        EditComponentByIndex(count - 1)->Uninitialize();
+}
+
+} // namespace c6::components

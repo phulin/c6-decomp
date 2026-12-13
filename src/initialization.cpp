@@ -1,4 +1,5 @@
 #include "c6/initialization.hpp"
+#include "c6/game_components.hpp"
 #include "c6/map_generation.hpp"
 #include "c6/city_commands.hpp"
 #include "c6/production.hpp"
@@ -258,8 +259,9 @@ void Initializer::InitializeProcessor() {
 
 // Linux XP2 RVA 0x26614e0
 void Initializer::InitializeBaseComponents() {
-    for (std::uint32_t i = 0; i < effects.ComponentCount(); ++i) {
-        effects.Run(Step::initialize_component, static_cast<Id>(i));
+    for (Hash i = 0; i < (components ? components->GetComponentCount() : effects.ComponentCount()); ++i) {
+        if (components) components->EditComponentByIndex(i)->Initialize();
+        else effects.Run(Step::initialize_component, static_cast<Id>(i));
     }
 }
 
@@ -280,9 +282,12 @@ void Initializer::InitializeComponents() {
     if (commands) commands->RegisterXP2Upgrade();
 }
 
+// Linux XP2 RVA 0x2661530
+bool Initializer::IsInitialized() const noexcept { return initialized; }
+
 // Linux XP2 RVA 0x2661150
 bool Initializer::InitializeGame() {
-    if (initialized) return true;
+    if (IsInitialized()) return true;
     initializing = true;
     game_state_locks = 0;
     gameplay.Lock();
@@ -291,7 +296,8 @@ bool Initializer::InitializeGame() {
     effects.Run(Step::global_parameters);
     if (capability_manager) capability_manager->Initialize(config);
     else effects.Run(Step::capabilities);
-    effects.Run(Step::rules);
+    if (components) components->rules.Initialize();
+    else effects.Run(Step::rules);
     processor.turn = 1;
     max_turns = config.CalculateMaxTurn();
     InitializePlayerManager();
@@ -330,11 +336,12 @@ void Initializer::InitializeGameInstance() {
         if (grants) grants->boost_manager = reset;
     } else effects.Run(Step::reset_boosts);
     if (gameplay.GetSeed() == 0) gameplay.Reset(config.sync_seed);
-    for (std::uint32_t i = 0; i < effects.ComponentCount(); ++i) {
+    for (Hash i = 0; i < (components ? components->GetComponentCount() : effects.ComponentCount()); ++i) {
         if (graphs && i == graphs->culture_index)
             graphs->culture.InitializeNewGame(gameplay, game_attached);
         else if (graphs && i == graphs->techs_index)
             graphs->techs.InitializeNewGame(gameplay, game_attached);
+        else if (components) components->EditComponentByIndex(i)->InitializeNewGame();
         else effects.Run(Step::game_component, static_cast<Id>(i));
     }
     effects.Run(Step::analysis);

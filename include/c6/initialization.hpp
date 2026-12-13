@@ -13,6 +13,7 @@
 #include <string_view>
 #include <vector>
 
+namespace c6::components { struct Game; }
 namespace c6::victory { class VictoryManager; }
 namespace c6 { struct CityCommandRegistry; struct CityOperationManager; }
 namespace c6::unit_commands { struct Manager; }
@@ -269,6 +270,7 @@ struct Initializer {
     messages::Manager* messages = nullptr;
     MapFiles* map_files = nullptr;
     MapScripts* map_scripts = nullptr;
+    components::Game* components = nullptr;
 
     [[nodiscard]] bool ResolveScriptPath(std::string& path) const;
     bool OpenWorldBuilderMap();
@@ -295,6 +297,7 @@ struct Initializer {
     void InitializeProcessor();
     void InitializeBaseComponents();
     void InitializeComponents();
+    [[nodiscard]] bool IsInitialized() const noexcept;
     bool InitializeGame();
     void InitializeGameInstance();
 

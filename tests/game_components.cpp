@@ -1,0 +1,169 @@
+#include "c6/game_components.hpp"
+#include "c6/starting_grants.hpp"
+
+#include <iostream>
+#include <stdexcept>
+
+namespace {
+using namespace c6::components;
+using c6::initialization::MakeHash;
+using Log = std::vector<std::string>;
+
+void check(bool value, const char* why) {
+    if (!value) throw std::runtime_error(why);
+}
+
+struct Recorder final : Component {
+    Log& log;
+    std::string name;
+    Recorder(Log& log, std::string name) : log(log), name(name) { log.push_back("+" + name); }
+    ~Recorder() override { log.push_back("-" + name); }
+    void Initialize() override { log.push_back("init " + name); }
+    void InitializePostLoad() override { log.push_back("load " + name); }
+    void Uninitialize() override { log.push_back("end " + name); }
+};
+
+struct Parent : XP2Context {
+    std::vector<Hash> groups;
+    void RegisterComponents(Hash type) override {
+        Context::RegisterComponents(type);
+        XP2Context::RegisterComponents(type);
+        groups.push_back(type);
+    }
+};
+
+struct Fixture {
+    Log log;
+    std::vector<Group> groups;
+    Parent parent;
+    Resolve resolve = [&](Group kind, std::string_view name) -> Factory {
+        groups.push_back(kind);
+        return [&, text = std::string(name)] { return std::make_unique<Recorder>(log,text); };
+    };
+};
+
+void rules() {
+    Fixture f;
+    RuleManager rules;
+    const auto make = [&](const char* name) { return f.resolve(Group::rule,name); };
+    rules.Register(nullptr, {});
+    rules.Register("A", make("old"));
+    rules.Register("B", [] { return std::unique_ptr<Component>{}; });
+    rules.Register("C", make("C"));
+    rules.Register("A", make("A"));
+    check(rules.entries.size() == 3 && !rules.GetRules(MakeHash("A")) &&
+          !rules.GetRules(MakeHash("none")), "uncreated and unknown rules");
+    rules.CreateRules();
+    check(f.log == Log{"+A","+C"} && rules.GetRules(MakeHash("A")) == rules.entries[0].instance.get() &&
+          !rules.GetRules(MakeHash("B")), "create in registration order including empty return");
+    rules.InitializeRules();
+    rules.InitializePostLoad();
+    rules.UninitializeRules();
+    check(f.log == Log{"+A","+C","init A","init C","load A","load C","end A","end C","-C","-A"} &&
+          rules.entries.empty(), "forward callbacks and reverse destruction");
+    f.log.clear();
+    rules.Register("X", make("X"));
+    rules.Register("Y", make("Y"));
+    rules.Initialize();
+    rules.Uninitialize();
+    check(f.log == Log{"+X","+Y","init X","init Y","end X","end Y","-Y","-X"},
+          "all factories before initialization");
+}
+
+void base() {
+    Fixture f;
+    Game game(f.parent,f.resolve);
+    check(&game.EditParent() == &f.parent && &game.GetParent() == &f.parent, "parent views");
+    game.RegisterComponents();
+    auto& manager = game.CreatePlayerManager();
+    check(manager.entries.empty() && manager.ai_entries.empty(), "base player manager");
+    check(manager.RegisterComponent("a",{}) == 0 && manager.RegisterComponent("b",{}) == 1 &&
+          manager.RegisterComponent("b",{}) == 1 && manager.RegisterAIComponent("a",{}) == 0 &&
+          manager.RegisterAIComponent(nullptr,{}) == -1, "independent player tables");
+    manager.CreateComponents();
+    check(!manager.entries.front().instance, "player creation deferred");
+    check(!game.players.GetInstance(), "base factory does not set the singleton");
+    auto* installed = new PlayerManager;
+    installed->RegisterComponent("one",{});
+    game.players.SetInstance(installed);
+    game.players.SetInstance(installed);
+    check(game.players.GetInstance() == installed && installed->entries.size() == 1,
+          "setting same manager preserves storage");
+    game.players.SetInstance(new PlayerManager);
+    check(game.players.GetInstance()->entries.empty(), "new manager replaces old");
+    game.players.SetInstance(nullptr);
+    check(!game.players.GetInstance(), "player teardown");
+    auto map = game.CreateMap();
+    map->RegisterComponents();
+    check(&map->parent == &game && f.parent.groups == std::vector<Hash>{0xbd0269dd,0x9946ba81} &&
+          map->entries.size() == 1 && map->entries[0].name == "Route", "base map registration");
+    check(map->RegisterComponent("Route",[&](Map& receiver) {
+              check(&receiver == map.get(), "map factory receiver");
+              return std::make_unique<Recorder>(f.log,"new route");
+          }) == 0 &&
+          map->RegisterComponent(nullptr,{}) == -1, "replace map binding");
+    map->CreateComponents();
+    check(f.log == Log{"+new route"}, "map creation");
+    game.UninitializeComponents();
+    check(game.RegisterComponent(nullptr,{}) == -1 &&
+          game.RegisterComponent("x",f.resolve(Group::game,"old")) == 0 &&
+          game.RegisterComponent("y",f.resolve(Group::game,"y")) == 1 &&
+          game.RegisterComponent("x",f.resolve(Group::game,"x")) == 0, "stable component indices");
+    f.log.clear();
+    game.CreateComponents();
+    check(f.log == Log{"+GlobalParameters","+x","+y","+Route","+GlobalAi","+VictoryManager",
+                       "+Analysis","+GameSummary"}, "startup order");
+    check(game.GetComponentCount() == 2 && game.EditComponentByIndex(0) == game.live.front().instance.get() &&
+          !game.EditComponentByIndex(2) && !game.EditComponentByIndex(UINT32_MAX), "live bounds");
+    f.log.clear();
+    game.UninitializeComponents();
+    check(f.log == Log{"end y","end x"}, "reverse game shutdown");
+}
+
+void expansion() {
+    Fixture f;
+    XP2Game game(f.parent,f.resolve);
+    game.RegisterComponents();
+    game.RegisterComponents();
+    check(game.factories.size() == 34 && game.factories[0].name == "UnitManager" &&
+          game.factories[9].name == "Culture" && game.factories[25].name == "Techs" &&
+          game.factories.back().name == "BoostManager" && game.rules.entries.size() == 20 &&
+          game.rules.entries[7].name == "DISTRICTS" && game.rules.entries.back().name == "YIELDS" &&
+          f.log.empty(), "XP2 registrations retain indices without construction");
+    check(f.groups.size() == 108 && f.groups[33] == Group::game && f.groups[34] == Group::rule,
+          "game registrations precede rules");
+    auto& players = game.CreatePlayerManager();
+    check(game.players.GetInstance() == &players && players.entries.size() == 3 &&
+          players.entries[0].name == "Bonuses" && players.entries[1].name == "Governors" &&
+          players.entries[2].name == "Congress" && players.ai_entries.size() == 1 &&
+          players.ai_entries[0].name == "AIGovernors", "player registrations");
+    game.resolve_map = [&](std::string_view name) {
+        return [&, text = std::string(name)](Map& receiver) {
+            check(&receiver.parent == &game, "map factory bound to game");
+            return std::make_unique<Recorder>(f.log,text);
+        };
+    };
+    auto map = game.CreateMap();
+    check(dynamic_cast<XP2Map*>(map.get()) && &map->parent == &game, "XP2 map constructor");
+    map->RegisterComponents();
+    map->CreateComponents();
+    check(f.log == Log{"+Route","+Feature","+River","+Terrain","+Territories","+TerritoryBuilder"},
+          "XP2 map factories");
+    f.log.clear();
+    game.CreateComponents();
+    check(game.GetComponentCount() == 34 && f.log[1] == "+UnitManager" &&
+          f.log[34] == "+BoostManager" && f.log[35] == "+Route" && f.log[40] == "+TerritoryBuilder" &&
+          f.log.back() == "+GameSummary", "XP2 creation through base game");
+}
+} // namespace
+
+int main() {
+    try {
+        rules();
+        base();
+        expansion();
+    } catch (const std::exception& error) {
+        std::cerr << error.what() << '\n';
+        return 1;
+    }
+}

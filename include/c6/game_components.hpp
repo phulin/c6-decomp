@@ -1,0 +1,125 @@
+#pragma once
+
+#include <cstdint>
+#include <functional>
+#include <memory>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
+
+namespace c6::components {
+
+using Id = std::int32_t;
+using Hash = std::uint32_t;
+
+// A binding owns the state it needs or delegates to a longer-lived manager.
+struct Component {
+    virtual ~Component() = default;
+    virtual void Initialize() {}
+    virtual void InitializeNewGame() {}
+    virtual void InitializePostLoad() {}
+    virtual void Uninitialize() {}
+};
+
+using Factory = std::function<std::unique_ptr<Component>()>;
+enum class Group { game, rule, map, player, player_ai, service };
+using Resolve = std::function<Factory(Group, std::string_view)>;
+
+struct Entry {
+    Hash hash;
+    std::string name;
+    Factory create;
+    std::unique_ptr<Component> instance{};
+};
+
+struct RuleManager {
+    std::vector<Entry> entries;
+    void Register(const char*, Factory);
+    [[nodiscard]] Component* GetRules(Hash) const;
+    void CreateRules();
+    void InitializeRules();
+    void InitializePostLoad();
+    void UninitializeRules();
+    void Initialize();
+    void Uninitialize();
+};
+
+struct PlayerManager {
+    std::vector<Entry> entries, ai_entries;
+    Id RegisterComponent(const char*, Factory);
+    Id RegisterAIComponent(const char*, Factory);
+    void CreateComponents();
+};
+
+// The original singleton belongs to one game here. Installing a different
+// manager releases the old one. Passing the current pointer leaves it alive.
+struct PlayerSlot {
+    std::unique_ptr<PlayerManager> current;
+    void SetInstance(PlayerManager* owned);
+    [[nodiscard]] PlayerManager* GetInstance() const;
+};
+
+struct Game;
+struct Map;
+using MapFactory = std::function<std::unique_ptr<Component>(Map&)>;
+
+struct Map {
+    explicit Map(Game& parent) : parent(parent) {}
+    virtual ~Map() = default;
+    Game& parent;
+    std::vector<Entry> entries;
+    Id RegisterComponent(const char*, MapFactory);
+    virtual void RegisterComponents();
+    void CreateComponents();
+};
+
+struct XP2Map final : Map {
+    explicit XP2Map(Game&);
+    void RegisterComponents() override;
+};
+
+struct Context {
+    virtual ~Context() = default;
+    virtual void RegisterComponents(Hash);
+};
+
+struct XP2Context : Context {
+    void RegisterComponents(Hash) override;
+};
+
+struct Game {
+    Game(Context& parent, Resolve resolve) : parent(parent), resolve(std::move(resolve)) {}
+    virtual ~Game() = default;
+    Game(const Game&) = delete;
+    Game& operator=(const Game&) = delete;
+    Context& parent;
+    Resolve resolve;
+    std::function<MapFactory(std::string_view)> resolve_map;
+    std::vector<Entry> factories, live;
+    RuleManager rules;
+    PlayerSlot players;
+    std::unique_ptr<PlayerManager> base_player_manager;
+    std::unique_ptr<Map> map;
+    std::unique_ptr<Component> parameters, global_ai, victory, analysis, summary;
+
+    [[nodiscard]] Context& EditParent();
+    [[nodiscard]] const Context& GetParent() const;
+    Id RegisterComponent(const char*, Factory);
+    virtual void RegisterComponents();
+    virtual PlayerManager& CreatePlayerManager();
+    virtual std::unique_ptr<Map> CreateMap();
+    void CreateComponents();
+    [[nodiscard]] Hash GetComponentCount() const;
+    [[nodiscard]] Component* EditComponentByIndex(Hash);
+    void UninitializeComponents();
+};
+
+struct XP2Game final : Game {
+    using Game::Game;
+    PlayerManager& CreatePlayerManager() override;
+    std::unique_ptr<Map> CreateMap() override;
+    void RegisterComponents() override;
+};
+
+} // namespace c6::components

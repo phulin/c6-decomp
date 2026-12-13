@@ -1,5 +1,6 @@
 #include "c6/messages.hpp"
 #include "c6/initialization.hpp"
+#include "c6/game_components.hpp"
 #include "c6/religion.hpp"
 #include "c6/visibility.hpp"
 #include "c6/capabilities.hpp"
@@ -209,6 +210,41 @@ void test_processor() {
     for (Id id = 0; id < 64; ++id) {
         expect(g.processor.turn_order[id] == id && g.processor.last_initial_ai[id] == -1, "identity order");
     }
+}
+
+void test_component_startup() {
+    struct Listener final : components::Component {
+        std::vector<std::string>& events;
+        std::string name;
+        Listener(std::vector<std::string>& events, std::string name) : events(events), name(name) {}
+        void Initialize() override { events.push_back("init " + name); }
+        void InitializeNewGame() override { events.push_back("start " + name); }
+        void Uninitialize() override { events.push_back("end " + name); }
+    };
+    Fixture f;
+    std::vector<std::string> events;
+    components::XP2Context parent;
+    components::XP2Game game(parent, [&](components::Group, std::string_view name) {
+        return [&, text = std::string(name)] {
+            return std::make_unique<Listener>(events,text);
+        };
+    });
+    game.RegisterComponents();
+    game.CreateComponents();
+    f.game.components = &game;
+    expect(!f.game.IsInitialized(), "no implicit game initialization in component creation");
+    f.game.InitializeGameInstance();
+    expect(f.game.IsInitialized() && !f.saw(Step::rules) && !f.saw(Step::initialize_component) &&
+           !f.saw(Step::game_component), "live component registry takes over from the supplied slots");
+    expect(events.size() == 88 && events[0] == "init APPEAL" && events[19] == "init YIELDS" &&
+           events[20] == "init UnitManager" && events[53] == "init BoostManager" &&
+           events[54] == "start UnitManager" && events.back() == "start BoostManager",
+           "rules, base components and new-game pass");
+    expect(f.game.InitializeGame() && events.size() == 88, "no repeated component initialization");
+    game.UninitializeComponents();
+    expect(events[88] == "end BoostManager" && events.back() == "end UnitManager", "reverse game cleanup");
+    game.rules.Uninitialize();
+    expect(events[122] == "end APPEAL" && events.back() == "end YIELDS", "forward rules cleanup");
 }
 
 void test_game_setup() {
@@ -1046,6 +1082,7 @@ int main() {
         test_calendar();
         test_post_initialize();
         test_processor();
+        test_component_startup();
         test_game_setup();
         test_bound_game_components();
         test_roster_queries();

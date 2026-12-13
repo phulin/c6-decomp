@@ -8,6 +8,8 @@ are separate calls.
 
 ## Running the model
 
+For live game, map and rules bindings, see [component startup](game_components.md).
+
 Bind `initialization::Initializer` to a configuration, the [turn processor](turn.md),
 two distinct Random streams and an Effects implementation. Keep these objects
 alive throughout setup. Use a fresh processor and initializer for a fresh game.
