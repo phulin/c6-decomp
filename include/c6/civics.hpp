@@ -52,7 +52,17 @@ struct Civic {
     bool barbarian_free = false;
     bool embark_all = false;
     std::optional<std::string> embark_unit_type{};
-    std::string era_type{};
+    std::string era_type{}, name{};
+    std::optional<std::string> advisor_type{}, description{};
+    std::optional<std::int32_t> ui_tree_row{};
+    std::vector<std::int32_t> buildings{}, districts{}, improvement_tourism{}, units{},
+        mandatory_obsolete_units{}, obsolete_units{}, policies{}, governments{}, starting_civics{};
+
+    static Civic Create();
+    void SetAdvisorType(const char* value);
+    void SetDescription(const char* value);
+    void SetName(const char* value);
+    void SetUITreeRow(const std::optional<std::int32_t>& value);
 
     void SetCivicType(const char* name);
     [[nodiscard]] std::int32_t GetDatabaseRowId() const;
@@ -85,8 +95,6 @@ struct Civic {
 #if 0 // XP2 scaffold
 // GameCore::Definition::Civic
 public:
-    // XP2 declaration 0x2228540
-    Civic();
     // XP2 declaration 0x22799e0
     // XP2 declaration 0x2279ac0
     virtual ~Civic();  // virtual slot 0
@@ -100,20 +108,12 @@ public:
     GameCore::Definition::Civic & operator=(GameCore::Definition::Civic &&);
     // No separate body
     const char * GetAdvisorType() const;
-    // XP2 declaration 0x21ef140
-    void SetAdvisorType(const char * advisorType);
     // No separate body
     const char * GetDescription() const;
-    // XP2 declaration 0x21ef1e0
-    void SetDescription(const char * description);
     // XP2 declaration 0x21e3a50
     const char * GetName() const;
-    // XP2 declaration 0x21ef2c0
-    void SetName(const char * name);
     // No separate body
     GameCore::Optional<int> GetUITreeRow() const;
-    // XP2 declaration 0x22286f0
-    void SetUITreeRow(const GameCore::Optional<int> & uITreeRow);
     // XP2 declaration 0x21d5620
     const GameCore::Definition::BuildingReferenceCollection & GetBuildingCollectionReference() const;
     // XP2 declaration 0x22880e0
@@ -217,6 +217,11 @@ struct Boost {
 struct GameCulture final : components::Component {
     explicit GameCulture(std::int32_t speed_percent = 100);
 
+    static void RegisterComponent(components::Game&, const char* name, components::Factory);
+    static const GameCulture* Get(const components::Game&);
+    static GameCulture* Edit(components::Game&);
+
+    std::uint64_t archive_id;
     std::vector<Civic> definitions;
     // One nullable PrereqCivic name per unit or improvement in collection order.
     std::vector<std::optional<std::string>> unit_civics, improvement_civics;
@@ -305,16 +310,8 @@ public:
 #if 0 // XP2 scaffold
 // GameCore::Game::Culture
 public:
-    // XP2 declaration 0x29772c0  stock game-access
-    static const GameCore::Game::Culture & Get();
-    // XP2 declaration 0x29772e0  stock game-access
-    static GameCore::Game::Culture & Edit();
-    // XP2 declaration 0x2977300
-    static void RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc);
     // XP2 declaration 0x2977380
     static GameCore::Game::Culture * CreateComponent();
-    // XP2 declaration 0x2977680  stock constructor
-    GameCulture();
     // XP2 declaration 0x2977850
     // XP2 declaration 0x29778b0
     virtual ~GameCulture();  // virtual slot 0
@@ -544,7 +541,8 @@ public:
 };
 
 struct PlayerCulture {
-    explicit PlayerCulture(const GameCulture& game);
+    explicit PlayerCulture(initialization::Player* player);
+    explicit PlayerCulture(const GameCulture& game, initialization::Player* player = nullptr);
 
     std::vector<bool> acquired;
     std::vector<bool> boost_triggered;
@@ -780,8 +778,6 @@ private:
 #if 0 // XP2 scaffold
 // GameCore::Player::Culture
 public:
-    // XP2 declaration 0x2a6fdd0  stock constructor
-    PlayerCulture(GameCore::Player::Instance * pPlayer);
     // XP2 declaration 0x2a71590
     ~PlayerCulture();
     // XP2 declaration 0x2a718a0

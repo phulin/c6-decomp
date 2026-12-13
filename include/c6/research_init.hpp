@@ -147,7 +147,14 @@ struct BoostSignals {
 
 // The game, players and effect bindings are borrowed. Uninitialize before
 // destroying the manager or replacing the world.
-struct BoostManager {
+struct BoostManager final : components::Component {
+    static void RegisterComponent(components::Game&, const char* name, components::Factory);
+    static const BoostManager* Get(const components::Game&);
+    static BoostManager* Edit(components::Game&);
+
+    BoostManager();
+    [[nodiscard]] const BoostWorld* GetParent() const;
+    [[nodiscard]] BoostWorld* EditParent();
     BoostWorld* parent = nullptr;
     BoostSignals signals{};
     struct RequirementListener {
@@ -157,8 +164,9 @@ struct BoostManager {
     std::vector<RequirementListener> requirements{};
     std::vector<BoostHandle> handles{};
 
+    void Initialize() override { Initialize(parent); }
     void Initialize(BoostWorld*);
-    void Uninitialize();
+    void Uninitialize() override;
     void Reset();
     void RemoveRequirement(const requirements::SimpleRequirementSet*);
     void TriggerBoost(const BoostRule&, const BoostPlayer*) const;
@@ -218,23 +226,11 @@ private:
 #if 0 // XP2 scaffold
 // GameCore::Boost::Manager
 public:
-    // XP2 declaration 0x2849900  stock constructor
-    BoostManager();
     // XP2 declaration 0x2849d10
     // XP2 declaration 0x2849d40
     virtual ~BoostManager();  // virtual slot 0
-    // XP2 declaration 0x283ea20
-    static const GameCore::Boost::Manager & Get();
-    // XP2 declaration 0x283ea40  stock game-access
-    static GameCore::Boost::Manager & Edit();
-    // XP2 declaration 0x283ea60
-    static void RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc);
     // XP2 declaration 0x283eae0
     static GameCore::Boost::Manager * CreateComponent();
-    // XP2 declaration 0x283eb70
-    const GameCore::Game::Instance & GetParent() const;
-    // XP2 declaration 0x283eb80  stock game-access
-    GameCore::Game::Instance & EditParent();
 private:
     // XP2 declaration 0x2843050
     void CheckGoldAndUnit(GameCore::PlayerTypes ePlayer, const GameCore::Definition::BoostReference & kBoost);

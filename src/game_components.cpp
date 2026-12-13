@@ -2,6 +2,7 @@
 #include "c6/elimination.hpp"
 #include "c6/game_stats.hpp"
 #include "c6/blocking.hpp"
+#include "c6/research_init.hpp"
 #include "c6/congress.hpp"
 #include "c6/governors.hpp"
 #include "c6/fallout.hpp"
@@ -465,7 +466,11 @@ void XP2Game::RegisterComponents() {
         "FreeCitiesManager", "EmergencyManager", "GameEras", "HistoryManager", "SecretSocietyManager",
         "GameStats", "Techs", "HeroesManager", "GameClimate", "RandomEvents", "WorldCongress",
         "BehaviorTreeFactory", "GameEconomic", "GameQuests", "BoostManager"}) {
-        if (std::string_view{name} == "Techs")
+        if (std::string_view{name} == "Culture")
+            civics::GameCulture::RegisterComponent(*this, name, resolve(Group::game, name));
+        else if (std::string_view{name} == "BoostManager")
+            research::BoostManager::RegisterComponent(*this, name, resolve(Group::game, name));
+        else if (std::string_view{name} == "Techs")
             research::GameTechs::RegisterComponent(*this, name, resolve(Group::game, name));
         else if (std::string_view{name} == "DiplomaticRelations")
             diplomacy::DiplomaticRelations::RegisterComponent(*this, name, resolve(Group::game, name));

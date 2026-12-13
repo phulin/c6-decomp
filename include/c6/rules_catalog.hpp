@@ -31,6 +31,7 @@ public:
     Query(const Query&) = delete;
     Query& operator=(const Query&) = delete;
     bool Next();
+    [[nodiscard]] bool IsNull(int column) const;
     [[nodiscard]] std::int32_t Integer(int column) const;
     [[nodiscard]] bool Boolean(int column) const;
     [[nodiscard]] std::string Text(int column) const;

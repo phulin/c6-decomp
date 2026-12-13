@@ -26,31 +26,46 @@ void Technology::SetTechnologyType(const char* name) {
 
 namespace catalog {
 
-// The base builders read a projection of the native columns, in the same
-// relative order. Only the fields used by the research managers are retained.
 // Linux XP2 RVA 0x2219660
 Entry<Technology> BuildTechnology(const rules::Query& row) {
-    Entry<Technology> entry;
+    Entry<Technology> entry{0, Technology::Create(), {}};
+    auto& definition = entry.definition;
     entry.row_id = row.Integer(0);
-    entry.definition.SetDatabaseRowId(entry.row_id);
-    entry.definition.SetCost(row.Integer(1));
-    entry.era = row.Text(2);
-    entry.definition.SetEraType(entry.era.c_str());
-    entry.definition.SetIsRepeatable(row.Boolean(3));
-    entry.definition.SetTechnologyType(row.Text(4).c_str());
+    definition.SetDatabaseRowId(entry.row_id);
+    definition.SetAdvisorType(row.IsNull(1) ? nullptr : row.Text(1).c_str());
+    definition.SetIsBarbarianFree(row.Boolean(2));
+    definition.SetCost(row.Integer(3));
+    definition.SetIsCritical(row.Boolean(4));
+    definition.SetDescription(row.IsNull(5) ? nullptr : row.Text(5).c_str());
+    definition.SetIsEmbarkAll(row.Boolean(6));
+    definition.SetEmbarkUnitType(row.IsNull(7) ? nullptr : row.Text(7).c_str());
+    entry.era = row.Text(8);
+    definition.SetEraType(entry.era.c_str());
+    definition.SetName(row.Text(9).c_str());
+    definition.SetIsRepeatable(row.Boolean(10));
+    definition.SetTechnologyType(row.Text(11).c_str());
+    definition.SetUITreeRow(row.IsNull(12) ? std::nullopt : std::optional{row.Integer(12)});
     return entry;
 }
 
 // Linux XP2 RVA 0x21ef2e0
 Entry<civics::Civic> BuildCivic(const rules::Query& row) {
-    Entry<civics::Civic> entry;
+    Entry<civics::Civic> entry{0, civics::Civic::Create(), {}};
+    auto& definition = entry.definition;
     entry.row_id = row.Integer(0);
-    entry.definition.SetDatabaseRowId(entry.row_id);
-    entry.definition.SetCivicType(row.Text(1).c_str());
-    entry.definition.SetCost(row.Integer(2));
-    entry.era = row.Text(3);
-    entry.definition.SetEraType(entry.era.c_str());
-    entry.definition.SetIsRepeatable(row.Boolean(4));
+    definition.SetDatabaseRowId(entry.row_id);
+    definition.SetAdvisorType(row.IsNull(1) ? nullptr : row.Text(1).c_str());
+    definition.SetIsBarbarianFree(row.Boolean(2));
+    definition.SetCivicType(row.Text(3).c_str());
+    definition.SetCost(row.Integer(4));
+    definition.SetDescription(row.IsNull(5) ? nullptr : row.Text(5).c_str());
+    definition.SetIsEmbarkAll(row.Boolean(6));
+    definition.SetEmbarkUnitType(row.IsNull(7) ? nullptr : row.Text(7).c_str());
+    entry.era = row.Text(8);
+    definition.SetEraType(entry.era.c_str());
+    definition.SetName(row.Text(9).c_str());
+    definition.SetIsRepeatable(row.Boolean(10));
+    definition.SetUITreeRow(row.IsNull(11) ? std::nullopt : std::optional{row.Integer(11)});
     return entry;
 }
 
@@ -142,6 +157,8 @@ void load(const rules::Catalog& db, const Index& eras, std::vector<Definition>& 
         if (definition.type_name.empty() || !by_name.emplace(definition.type_name, id).second ||
             !hashes.insert(definition.hash).second)
             throw std::runtime_error("invalid or ambiguous research type " + definition.type_name);
+        // This adapter leaves Boosts to the host. Derive references from its live rows.
+        definition.boost_refs.reset();
         definition.SetCollectionIndex(static_cast<std::uint32_t>(id));
         definition.SetEraReference(resolve(eras, entry.era));
         (groups[definition.GetEraReference()].*members).push_back(id);
@@ -211,7 +228,8 @@ void LoadResearchCatalog(const std::filesystem::path& file, GameTechs& techs, ci
 
     std::vector<Technology> technologies;
     load(db, eras, technologies, tech_eras, &Era::technologies, catalog::BuildTechnology, {
-        "SELECT rowid, Cost, EraType, Repeatable, TechnologyType FROM Technologies ORDER BY rowid",
+        "SELECT rowid, AdvisorType, BarbarianFree, Cost, Critical, Description, EmbarkAll, "
+        "EmbarkUnitType, EraType, Name, Repeatable, TechnologyType, UITreeRow FROM Technologies ORDER BY rowid",
         "SELECT rowid, HiddenUntilPrereqComplete, RandomPrereqs, TechnologyType FROM Technologies_XP2 ORDER BY rowid",
         "SELECT rowid, PrereqTech, Technology FROM TechnologyPrereqs ORDER BY rowid",
         "SELECT rowid, Cost, TechnologyType FROM TechnologyRandomCosts ORDER BY rowid",
@@ -219,7 +237,8 @@ void LoadResearchCatalog(const std::filesystem::path& file, GameTechs& techs, ci
 
     std::vector<civics::Civic> civic_rows;
     load(db, eras, civic_rows, civic_eras, &civics::Era::civics, catalog::BuildCivic, {
-        "SELECT rowid, CivicType, Cost, EraType, Repeatable FROM Civics ORDER BY rowid",
+        "SELECT rowid, AdvisorType, BarbarianFree, CivicType, Cost, Description, EmbarkAll, "
+        "EmbarkUnitType, EraType, Name, Repeatable, UITreeRow FROM Civics ORDER BY rowid",
         "SELECT rowid, CivicType, HiddenUntilPrereqComplete, RandomPrereqs FROM Civics_XP2 ORDER BY rowid",
         "SELECT rowid, Civic, PrereqCivic FROM CivicPrereqs ORDER BY rowid",
         "SELECT rowid, CivicType, Cost FROM CivicRandomCosts ORDER BY rowid",

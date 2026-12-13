@@ -1,10 +1,14 @@
 rva	implementation	test	status	limits
+0x1fcca30	c6::research::TechnologyCollection::At	tests/research.cpp CheckTechnologyCollection	implemented	Borrows game definitions. Absent slots count toward size.
+0x1fcccc0	c6::research::Boost::GetUnit2Reference	tests/research.cpp CheckBoostDefinition	implemented	Resolved index with -1 for null.
 0x1fcec00	c6::research::Technology::GetTechnologyType	tests/research.cpp CheckCanTriggerBoost	implemented	-
 0x200e200	c6::research::stream::WriteIndexToHash	tests/research_init.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.
 0x2016480	c6::research::stream::HashToIndex	tests/research_init.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.
 0x20164b0	c6::research::GameTechs::FindTechnology	tests/research_init.cpp validate_techs	implemented	Resolves the auxiliary hash index by scanning definitions. Assumes unique type hashes.
 0x20165d0	c6::research::Technology::GetTypeHash	tests/research.cpp CheckObjectPrerequisites	implemented	-
 0x20166e0	c6::research::stream::IndexToHash	tests/research_init.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.
+0x2016730	c6::research::TechnologyCollection::GetCount	tests/research.cpp CheckTechnologyCollection	implemented	Borrows game definitions. Absent slots count toward size.
+0x2016740	c6::research::TechnologyCollection::size	tests/research.cpp CheckTechnologyCollection	implemented	Borrows game definitions. Absent slots count toward size.
 0x2189530	c6::research::GameTechs::begin	tests/research_init.cpp validate_techs	implemented	-
 0x2189540	c6::research::GameTechs::end	tests/research_init.cpp validate_techs	implemented	-
 0x23adfb0	c6::research_effects::GrantBoostWithGreatPerson::Initialize	tests/research_effects.cpp earned_boosts	implemented	Resolved class and options. Earned boosts use registered player listeners.
@@ -63,5 +67,6 @@ rva	implementation	test	status	limits
 0x2b8e280	c6::research::PlayerTechs::GetPlayer	tests/research_init.cpp tech_owner	implemented	Borrowed player and archive identity. No engine sync machinery.
 0x2b8e6a0	c6::research::PlayerTechs::EditPlayer	tests/research_init.cpp tech_owner	implemented	Borrowed player and archive identity. No engine sync machinery.
 0x2b8e830	c6::research::Boost::GetTechnologyType	tests/research.cpp CheckCanTriggerBoost	implemented	-
+0x2b8e8e0	c6::research::PlayerTechs::GetFreeTechBoostWonderEra	tests/research.cpp CheckTechnologyCollection	implemented	Signed modifier read by the wonder event listener.
 0x2d4eef0	c6::research::stream::WriteTechnology	tests/research_init.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.
 0x2d4ef20	c6::research::stream::ReadTechnology	tests/research_init.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.

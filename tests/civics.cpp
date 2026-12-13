@@ -38,6 +38,28 @@ GameCulture Example() {
     return game;
 }
 
+void CheckCivicConstruction() {
+    auto row = Civic::Create();
+    Check(row.GetDatabaseRowId() == 0 && row.GetCost() == 0 && row.GetCollectionIndex() == 0
+        && row.name.empty() && row.type_name.empty() && row.era_type.empty() && !row.advisor_type
+        && !row.description && !row.embark_unit_type && !row.ui_tree_row, "initial fields");
+    Check(row.boost_refs && row.boost_refs->empty() && row.prerequisites.empty()
+        && row.buildings.empty() && row.districts.empty() && row.improvement_tourism.empty()
+        && row.mandatory_obsolete_units.empty() && row.obsolete_units.empty() && row.policies.empty()
+        && row.units.empty() && row.governments.empty() && row.starting_civics.empty(), "initial reference collections");
+    row.SetAdvisorType("advisor");
+    row.SetDescription("");
+    row.SetName("name");
+    row.SetUITreeRow(-5);
+    Check(row.advisor_type == "advisor" && row.description == "" && row.name == "name"
+        && row.ui_tree_row == -5, "independent fields preserve empty and negative values");
+    row.SetAdvisorType(nullptr);
+    row.SetDescription(nullptr);
+    row.SetName(nullptr);
+    row.SetUITreeRow(std::nullopt);
+    Check(!row.advisor_type && !row.description && row.name.empty() && !row.ui_tree_row, "clear fields");
+}
+
 void CheckCivic() {
     Civic row{90};
     row.SetDatabaseRowId(-42);
@@ -200,6 +222,10 @@ void CheckCultureInitialization() {
     c6::policies::PlayerPolicies policies{rules};
     PlayerCulture player{game};
     c6::initialization::Player participant, observer;
+    PlayerCulture bound{&participant};
+    Check(&bound.GetPlayer() == &participant && bound.archive_id == UINT32_MAX
+        && bound.queue.empty() && bound.progress_q8.empty() && bound.great_work_tourism.empty(),
+        "construction binds the player before graph and archive initialization");
     participant.id = 9;
     participant.ever_alive = true;
     observer.id = 14;
@@ -1299,6 +1325,7 @@ void CheckCapturedCases() {
 
 int main() {
     try {
+        CheckCivicConstruction();
         CheckCivic();
         CheckCivicCollection();
         CheckPlayerReset();
@@ -1336,11 +1363,6 @@ int main() {
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Civic
-// XP2 test 0x2228540
-void test_0x2228540() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2228540";
-}
 // XP2 test 0x22799e0
 void test_0x22799e0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -1351,30 +1373,10 @@ void test_0x2279ac0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2279ac0";
 }
-// XP2 test 0x21ef140
-void test_0x21ef140() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x21ef140";
-}
-// XP2 test 0x21ef1e0
-void test_0x21ef1e0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x21ef1e0";
-}
 // XP2 test 0x21e3a50
 void test_0x21e3a50() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x21e3a50";
-}
-// XP2 test 0x21ef2c0
-void test_0x21ef2c0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x21ef2c0";
-}
-// XP2 test 0x22286f0
-void test_0x22286f0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x22286f0";
 }
 // XP2 test 0x21d5620
 void test_0x21d5620() {
@@ -1548,30 +1550,10 @@ void test_0x2977500() {
 
 #if 0 // XP2 scaffold
 // GameCore::Game::Culture
-// XP2 test 0x29772c0
-void test_0x29772c0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x29772c0";
-}
-// XP2 test 0x29772e0
-void test_0x29772e0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x29772e0";
-}
-// XP2 test 0x2977300
-void test_0x2977300() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2977300";
-}
 // XP2 test 0x2977380
 void test_0x2977380() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2977380";
-}
-// XP2 test 0x2977680
-void test_0x2977680() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2977680";
 }
 // XP2 test 0x2977850
 void test_0x2977850() {
@@ -1602,11 +1584,6 @@ void test_0x27467b0() {
 
 #if 0 // XP2 scaffold
 // GameCore::Player::Culture
-// XP2 test 0x2a6fdd0
-void test_0x2a6fdd0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a6fdd0";
-}
 // XP2 test 0x2a71590
 void test_0x2a71590() {
     // Arrange a direct call and check return, state, effects and RNG.

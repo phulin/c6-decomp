@@ -44,7 +44,21 @@ struct Technology {
     std::uint32_t collection_index = 0;
     bool barbarian_free = false, critical = false, embark_all = false;
     std::optional<std::string> embark_unit_type{};
-    std::string era_type{};
+    std::string era_type{}, name{};
+    std::optional<std::string> advisor_type{}, description{};
+    std::optional<std::int32_t> ui_tree_row{};
+    std::vector<std::int32_t> buildings{}, districts{}, improvement_tourism{}, units{},
+        mandatory_obsolete_units{}, obsolete_units{}, policies{}, improvements{}, projects{};
+
+    static Technology Create();
+    void SetIsBarbarianFree(bool value);
+    void SetIsCritical(bool value);
+    void SetIsEmbarkAll(bool value);
+    void SetEmbarkUnitType(const char* value);
+    void SetAdvisorType(const char* value);
+    void SetDescription(const char* value);
+    void SetName(const char* value);
+    void SetUITreeRow(const std::optional<std::int32_t>& value);
 
     [[nodiscard]] std::int32_t GetDatabaseRowId() const;
     void SetDatabaseRowId(std::int32_t value);
@@ -73,8 +87,6 @@ struct Technology {
 #if 0 // XP2 scaffold
 // GameCore::Definition::Technology
 public:
-    // XP2 declaration 0x22709c0
-    Technology();
     // XP2 declaration 0x2280a80
     // XP2 declaration 0x2280b60
     virtual ~Technology();  // virtual slot 0
@@ -88,28 +100,12 @@ public:
     GameCore::Definition::Technology & operator=(GameCore::Definition::Technology &&);
     // No separate body
     const char * GetAdvisorType() const;
-    // XP2 declaration 0x22194c0
-    void SetAdvisorType(const char * advisorType);
-    // XP2 declaration 0x2270b30
-    void SetIsBarbarianFree(bool barbarianFree);
-    // XP2 declaration 0x2270b50
-    void SetIsCritical(bool critical);
     // No separate body
     const char * GetDescription() const;
-    // XP2 declaration 0x2219520
-    void SetDescription(const char * description);
-    // XP2 declaration 0x2270b60
-    void SetIsEmbarkAll(bool embarkAll);
-    // XP2 declaration 0x2219580
-    void SetEmbarkUnitType(const char * embarkUnitType);
     // XP2 declaration 0x21e39f0
     const char * GetName() const;
-    // XP2 declaration 0x2219600
-    void SetName(const char * name);
     // No separate body
     GameCore::Optional<int> GetUITreeRow() const;
-    // XP2 declaration 0x2270b80
-    void SetUITreeRow(const GameCore::Optional<int> & uITreeRow);
     // XP2 declaration 0x2321ef0
     void SetBoostCollectionReference(GameCore::Definition::BoostReferenceCollection && boostCollectionReference);
     // XP2 declaration 0x21d62a0
@@ -196,6 +192,13 @@ struct Era {
     std::vector<TechId> technologies{};
 };
 
+struct TechnologyCollection {
+    std::span<const Technology> rows;
+    [[nodiscard]] const Technology* At(std::uint32_t index) const;
+    [[nodiscard]] std::uint32_t size() const;
+    [[nodiscard]] std::uint32_t GetCount() const;
+};
+
 struct BoostRequirement {
     TechId tech = no_tech;
     std::int32_t civic = -1;
@@ -216,7 +219,7 @@ struct Boost {
     // Definition references use collection indices with -1 for null.
     // The BoostName row is distinct from its resolved BoostValue (boost_kind).
     std::int32_t boosting_civic = -1, boost_name = -1, building = -1, district = -1;
-    std::int32_t government_tier = -1, improvement = -1, resource = -1, unit1 = -1;
+    std::int32_t government_tier = -1, improvement = -1, resource = -1, unit1 = -1, unit2 = -1;
 
     [[nodiscard]] std::int32_t GetBoost() const;
     [[nodiscard]] const char* GetCivicType() const;
@@ -234,6 +237,7 @@ struct Boost {
     [[nodiscard]] std::int32_t GetResourceReference() const;
     [[nodiscard]] TechId GetTechnologyReference() const;
     [[nodiscard]] std::int32_t GetUnit1Reference() const;
+    [[nodiscard]] std::int32_t GetUnit2Reference() const;
     [[nodiscard]] const char* GetTechnologyType() const;
 
 #if 0 // XP2 scaffold
@@ -354,8 +358,6 @@ public:
     void SetTechnologyReference(const GameCore::Definition::Technology * technologyReference);
     // XP2 declaration 0x2284520
     void SetUnit1Reference(const GameCore::Definition::Unit * unit1Reference);
-    // XP2 declaration 0x1fcccc0
-    const GameCore::Definition::Unit * GetUnit2Reference() const;
     // XP2 declaration 0x2284550
     void SetUnit2Reference(const GameCore::Definition::Unit * unit2Reference);
     // XP2 declaration 0x231af20
@@ -447,8 +449,6 @@ public:
     c6::research::GameTechs::const_iterator end() const;
     // No separate body
     c6::research::GameTechs::const_iterator cend() const;
-    // XP2 declaration 0x1fcca30  stock catalog-lookup
-    const GameCore::Definition::Technology * At(uint32_t index) const;
     // XP2 declaration 0x210cdd0
     const GameCore::Definition::Technology * AtRow(int32_t rowid) const;
     // No separate body
@@ -457,10 +457,6 @@ public:
     int32_t FindIndex(uint32_t) const;
     // No separate body
     int32_t FindIndex(const char *) const;
-    // XP2 declaration 0x2016740  stock catalog-lookup
-    uint32_t size() const;
-    // XP2 declaration 0x2016730  stock catalog-lookup
-    uint32_t GetCount() const;
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -652,6 +648,7 @@ struct PlayerTechs {
         std::int32_t source = 1, const ResearchEffects& = {});
     void GrantRandomTechs(const GameTechs& game, std::int32_t count, Random& gameplay,
         const ResearchEffects& = {});
+    [[nodiscard]] std::int32_t GetFreeTechBoostWonderEra() const;
     void ChangeFreeTechBoostWonderEra(std::int32_t delta);
     void SetNumFreeTechBoostOnNewEra(const GameTechs& game, std::int32_t change,
         bool immediate, std::int32_t player_era, Random& gameplay, const ResearchEffects& = {});
@@ -674,8 +671,6 @@ public:
     int EstimateTurnsTo(GameCore::TechTypes eTech) const;
     // No separate body
     bool GetNumFreeTechBoostOnNewEra();
-    // XP2 declaration 0x2b8e8e0  stock game-access
-    int GetFreeTechBoostWonderEra() const;
 private:
     // No separate body
     int CalculateTechTreeDepth();

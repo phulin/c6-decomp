@@ -145,7 +145,9 @@ void culture_component() {
         hashes.push_back(key);
         return hashes.size() == 19 ? -1 : static_cast<int>(hashes.size());
     };
-    auto id = game.RegisterComponent("Culture", [&] {
+    expect(game.culture_index == 9 && game.culture_hash == initialization::MakeHash("Culture")
+           && !civics::GameCulture::Get(game) && !civics::GameCulture::Edit(game), "culture registration");
+    civics::GameCulture::RegisterComponent(game, "Culture", [&] {
         auto component = std::make_unique<civics::GameCulture>();
         component->works = &works;
         component->slot_index = index;
@@ -157,7 +159,11 @@ void culture_component() {
         return component;
     });
     game.CreateComponents();
-    auto& c = dynamic_cast<civics::GameCulture&>(*game.EditComponentByIndex(id));
+    auto* live = civics::GameCulture::Edit(game);
+    expect(live && live == game.GetComponentByIndex(9) && civics::GameCulture::Get(game) == live
+           && live->archive_id == 0x5ffff && live->nodes.empty() && live->iteration.empty(),
+           "culture factory binds the registered component and game archive");
+    auto& c = *live;
     c.nodes = {{8}};
     c.iteration = {8};
     c.Initialize();
@@ -434,6 +440,31 @@ void random_graphs() {
     c.InitializeNewGame(random);
     expect(c.nodes.back().prerequisites.empty() && random.calls == 4,
            "tiny ratio truncates to zero before ceiling");
+}
+
+void boost_component() {
+    components::Context context;
+    GameTechs techs;
+    civics::GameCulture culture;
+    BoostWorld world{techs, culture, {{BoostRule::research_tech}}};
+    components::XP2Game game{context, [](auto, auto) -> components::Factory {
+        return [] { return std::make_unique<components::Component>(); };
+    }};
+    game.RegisterComponents();
+    expect(game.boost_index == 33 && game.boost_hash == initialization::MakeHash("BoostManager")
+           && !BoostManager::Get(game) && !BoostManager::Edit(game), "boost registration");
+    BoostManager::RegisterComponent(game, "BoostManager", [] { return std::make_unique<BoostManager>(); });
+    game.CreateComponents();
+    auto* live = BoostManager::Edit(game);
+    expect(live && live == BoostManager::Get(game) && game.GetComponentByIndex(33) == live
+           && live->handles.empty() && live->requirements.empty() && !live->GetParent()
+           && !live->EditParent(), "empty live manager before parent binding");
+    live->parent = &world;
+    game.EditComponentByIndex(33)->Initialize();
+    expect(live->EditParent() == &world && live->GetParent() == &world && live->handles.size() == 1,
+           "game component initializes subscriptions on its bound world");
+    game.UninitializeComponents();
+    expect(live->handles.empty() && live->GetParent() == &world, "game shutdown removes subscriptions");
 }
 
 void listeners() {
@@ -1350,6 +1381,24 @@ void archived(Game& game, Random& random) {
                   << ' ' << row.prerequisites.size() << ' ' << row.random_costs.size();
         for (auto id : row.prerequisites) std::cout << ' ' << id;
         for (auto cost : row.random_costs) std::cout << ' ' << cost;
+        std::cout << ' ' << row.GetDatabaseRowId() << ' ' << row.GetCollectionIndex()
+                  << ' ' << row.IsBarbarianFree() << ' ' << row.IsEmbarkAll()
+                  << ' ' << row.ui_tree_row.has_value() << ' ' << row.ui_tree_row.value_or(0);
+        if constexpr (std::is_same_v<Game, GameTechs>) std::cout << ' ' << row.IsCritical();
+        const auto text = [](const std::optional<std::string>& value) {
+            if (!value) {
+                std::cout << " -1";
+                return;
+            }
+            std::cout << ' ' << value->size();
+            for (unsigned char byte : *value) std::cout << ' ' << static_cast<unsigned>(byte);
+        };
+        text(row.type_name);
+        text(row.era_type);
+        text(row.name);
+        text(row.advisor_type);
+        text(row.description);
+        text(row.embark_unit_type);
         std::cout << '\n';
     }
     game.InitializeNewGame(random);
@@ -1403,6 +1452,7 @@ int main(int argc, char** argv) {
         player_reset();
         draws();
         random_graphs();
+        boost_component();
         listeners();
         combat_boosts();
         unit_boosts();
@@ -1424,11 +1474,6 @@ int main(int argc, char** argv) {
 
 #if 0 // XP2 scaffold
 // GameCore::Boost::Manager
-// XP2 test 0x2849900
-void test_0x2849900() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2849900";
-}
 // XP2 test 0x2849d10
 void test_0x2849d10() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -1439,35 +1484,10 @@ void test_0x2849d40() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2849d40";
 }
-// XP2 test 0x283ea20
-void test_0x283ea20() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x283ea20";
-}
-// XP2 test 0x283ea40
-void test_0x283ea40() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x283ea40";
-}
-// XP2 test 0x283ea60
-void test_0x283ea60() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x283ea60";
-}
 // XP2 test 0x283eae0
 void test_0x283eae0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x283eae0";
-}
-// XP2 test 0x283eb70
-void test_0x283eb70() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x283eb70";
-}
-// XP2 test 0x283eb80
-void test_0x283eb80() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x283eb80";
 }
 // XP2 test 0x2843050
 void test_0x2843050() {

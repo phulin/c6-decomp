@@ -46,7 +46,51 @@ bool Valid(const std::vector<T>& values, Int index) {
 
 }  // namespace
 
-GameCulture::GameCulture(Int speed_percent) : economic_(speed_percent) {
+// Linux XP2 RVA 0x2228540
+Civic Civic::Create() {
+    Civic row{};
+    row.database_row_id = 0;
+    row.boost_refs.emplace();
+    return row;
+}
+
+// Linux XP2 RVA 0x21ef140
+void Civic::SetAdvisorType(const char* value) {
+    if (value) advisor_type = std::string(value);
+    else advisor_type.reset();
+}
+
+// Linux XP2 RVA 0x21ef1e0
+void Civic::SetDescription(const char* value) {
+    if (value) description = std::string(value);
+    else description.reset();
+}
+
+// Linux XP2 RVA 0x21ef2c0
+void Civic::SetName(const char* value) { name = value ? value : ""; }
+
+// Linux XP2 RVA 0x22286f0
+void Civic::SetUITreeRow(const std::optional<Int>& value) { ui_tree_row = value; }
+
+// Linux XP2 RVA 0x2977300
+void GameCulture::RegisterComponent(components::Game& game, const char* name, components::Factory create) {
+    game.culture_index = game.RegisterComponent(name, std::move(create));
+    game.culture_hash = initialization::MakeHash(name);
+}
+
+// Linux XP2 RVA 0x29772c0
+const GameCulture* GameCulture::Get(const components::Game& game) {
+    return dynamic_cast<const GameCulture*>(game.GetComponentByIndex(game.culture_index));
+}
+
+// Linux XP2 RVA 0x29772e0
+GameCulture* GameCulture::Edit(components::Game& game) {
+    return dynamic_cast<GameCulture*>(game.EditComponentByIndex(game.culture_index));
+}
+
+// Linux XP2 RVA 0x2977680
+GameCulture::GameCulture(Int speed_percent)
+    : archive_id(NotificationTarget{-1, 5, 0}.GetBits()), economic_(speed_percent) {
     (void)economic_.AdjustForGameSpeed(0);
 }
 
@@ -428,8 +472,14 @@ void PlayerCulture::ChangeModifiedBoost(Int change) {
 GreatWorkObjectTourismModifier::GreatWorkObjectTourismModifier()
     : type(-1), modifier(0), no_tourism(false) {}
 
-PlayerCulture::PlayerCulture(const GameCulture& game)
-    : acquired(game.GetNumCivics()), boost_triggered(acquired.size()), progress_q8(acquired.size()) {
+// Linux XP2 RVA 0x2a6fdd0
+PlayerCulture::PlayerCulture(initialization::Player* player) : parent(player) {}
+
+PlayerCulture::PlayerCulture(const GameCulture& game, initialization::Player* player)
+    : PlayerCulture(player) {
+    acquired.resize(game.GetNumCivics());
+    boost_triggered.resize(acquired.size());
+    progress_q8.resize(acquired.size());
     turns_until_dominant.fill(-1);
     for (auto type : game.great_work_object_types) great_work_tourism.emplace_back().type = type;
 }
@@ -1637,10 +1687,6 @@ void PlayerCulture::SetNumFreeCivicBoostOnNewEra(const GameCulture& game, Int ch
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Civic
-// XP2 pending 0x2228540
-c6::civics::Civic::Civic() {
-    throw "TODO: reconstruct 0x2228540";
-}
 // XP2 pending 0x22799e0
 c6::civics::Civic::~Civic() {
     throw "TODO: reconstruct 0x22799e0";
@@ -1649,25 +1695,9 @@ c6::civics::Civic::~Civic() {
 c6::civics::Civic::~Civic() {
     throw "TODO: reconstruct 0x2279ac0";
 }
-// XP2 pending 0x21ef140
-void c6::civics::Civic::SetAdvisorType(const char * advisorType) {
-    throw "TODO: reconstruct 0x21ef140";
-}
-// XP2 pending 0x21ef1e0
-void c6::civics::Civic::SetDescription(const char * description) {
-    throw "TODO: reconstruct 0x21ef1e0";
-}
 // XP2 pending 0x21e3a50
 const char * c6::civics::Civic::GetName() const {
     throw "TODO: reconstruct 0x21e3a50";
-}
-// XP2 pending 0x21ef2c0
-void c6::civics::Civic::SetName(const char * name) {
-    throw "TODO: reconstruct 0x21ef2c0";
-}
-// XP2 pending 0x22286f0
-void c6::civics::Civic::SetUITreeRow(const GameCore::Optional<int> & uITreeRow) {
-    throw "TODO: reconstruct 0x22286f0";
 }
 // XP2 pending 0x21d5620
 const GameCore::Definition::BuildingReferenceCollection & c6::civics::Civic::GetBuildingCollectionReference() const {
@@ -1809,25 +1839,9 @@ AutoVariableString c6::civics::CivicNode::toString() const {
 
 #if 0 // XP2 scaffold
 // GameCore::Game::Culture
-// XP2 pending 0x29772c0
-const GameCore::Game::Culture & c6::civics::GameCulture::Get() {
-    throw "TODO: reconstruct 0x29772c0";
-}
-// XP2 pending 0x29772e0
-GameCore::Game::Culture & c6::civics::GameCulture::Edit() {
-    throw "TODO: reconstruct 0x29772e0";
-}
-// XP2 pending 0x2977300
-void c6::civics::GameCulture::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
-    throw "TODO: reconstruct 0x2977300";
-}
 // XP2 pending 0x2977380
 GameCore::Game::Culture * c6::civics::GameCulture::CreateComponent() {
     throw "TODO: reconstruct 0x2977380";
-}
-// XP2 pending 0x2977680
-c6::civics::GameCulture::GameCulture() {
-    throw "TODO: reconstruct 0x2977680";
 }
 // XP2 pending 0x2977850
 c6::civics::GameCulture::~GameCulture() {
@@ -1853,10 +1867,6 @@ const GameCore::Game::CivicList & c6::civics::GameCulture::GetActiveCivics() con
 
 #if 0 // XP2 scaffold
 // GameCore::Player::Culture
-// XP2 pending 0x2a6fdd0
-c6::civics::PlayerCulture::PlayerCulture(GameCore::Player::Instance * pPlayer) {
-    throw "TODO: reconstruct 0x2a6fdd0";
-}
 // XP2 pending 0x2a71590
 c6::civics::PlayerCulture::~PlayerCulture() {
     throw "TODO: reconstruct 0x2a71590";

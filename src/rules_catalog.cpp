@@ -26,7 +26,7 @@ const unsigned char* sqlite3_column_text(sqlite3_stmt*, int);
 int sqlite3_column_bytes(sqlite3_stmt*, int);
 }
 constexpr int SQLITE_OPEN_READONLY = 1, SQLITE_OPEN_URI = 64;
-constexpr int SQLITE_INTEGER = 1, SQLITE_TEXT = 3;
+constexpr int SQLITE_INTEGER = 1, SQLITE_TEXT = 3, SQLITE_NULL = 5;
 constexpr int SQLITE_OK = 0, SQLITE_ROW = 100, SQLITE_DONE = 101;
 #endif
 
@@ -68,6 +68,10 @@ bool Query::Next() {
     if (result != SQLITE_DONE) throw std::runtime_error(sqlite3_errmsg(db_));
     done_ = true;
     return false;
+}
+
+bool Query::IsNull(int column) const {
+    return sqlite3_column_type(statement_, column) == SQLITE_NULL;
 }
 
 std::int32_t Query::Integer(int column) const {

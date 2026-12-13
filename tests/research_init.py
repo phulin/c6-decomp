@@ -34,6 +34,20 @@ def definitions(db, table, name, short):
             f"SELECT Cost FROM {name}RandomCosts WHERE {name}Type=? ORDER BY rowid", (key,))]
         expected.append([hash_value & 0xffffffff, eras[era], cost, repeat, *extensions.get(key, (0, 0)),
                          len(refs), len(options), *refs, *options])
+    critical = ", Critical" if table == "Technologies" else ""
+    columns = db.execute(f"""SELECT rowid, BarbarianFree, EmbarkAll, UITreeRow, {name}Type, EraType,
+                             Name, AdvisorType, Description, EmbarkUnitType{critical}
+                             FROM {table} ORDER BY rowid""")
+    for i, (row_id, free, embark, tree, *values) in enumerate(columns):
+        expected[i].extend([row_id, i, free, embark, int(tree is not None), tree or 0])
+        if critical:
+            expected[i].append(values.pop())
+        for value in values:
+            if value is None:
+                expected[i].append(-1)
+            else:
+                raw = value.encode()
+                expected[i].extend([len(raw), *raw])
     return expected, [row[2] for row in rows]
 
 

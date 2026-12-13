@@ -36,8 +36,42 @@ GameTechs Example() {
     return game;
 }
 
+void CheckTechnologyConstruction() {
+    auto row = Technology::Create();
+    Check(row.GetDatabaseRowId() == 0 && row.GetCost() == 0 && row.GetCollectionIndex() == 0
+        && row.name.empty() && row.type_name.empty() && row.era_type.empty() && !row.advisor_type
+        && !row.description && !row.embark_unit_type && !row.ui_tree_row, "initial fields");
+    Check(row.boost_refs && row.boost_refs->empty() && row.prerequisites.empty()
+        && row.buildings.empty() && row.districts.empty() && row.improvement_tourism.empty()
+        && row.mandatory_obsolete_units.empty() && row.obsolete_units.empty() && row.policies.empty()
+        && row.units.empty() && row.projects.empty() && row.improvements.empty(), "initial reference collections");
+    row.SetAdvisorType("advisor");
+    row.SetDescription("");
+    row.SetName("name");
+    row.SetUITreeRow(-5);
+    Check(row.advisor_type == "advisor" && row.description == "" && row.name == "name"
+        && row.ui_tree_row == -5, "independent fields preserve empty and negative values");
+    row.SetAdvisorType(nullptr);
+    row.SetDescription(nullptr);
+    row.SetName(nullptr);
+    row.SetUITreeRow(std::nullopt);
+    Check(!row.advisor_type && !row.description && row.name.empty() && !row.ui_tree_row, "clear fields");
+}
+
 void CheckTechnologyDefinition() {
     Technology tech{25};
+    tech.SetIsBarbarianFree(true);
+    tech.SetIsCritical(true);
+    tech.SetIsEmbarkAll(true);
+    tech.SetEmbarkUnitType("");
+    Check(tech.IsBarbarianFree() && tech.IsCritical() && tech.IsEmbarkAll()
+        && tech.GetEmbarkUnitType() && !*tech.GetEmbarkUnitType(), "three independent flags and empty unit");
+    tech.SetIsCritical(false);
+    Check(!tech.IsCritical() && tech.IsEmbarkAll() && tech.IsBarbarianFree(), "clear middle flag only");
+    tech.SetIsBarbarianFree(false);
+    tech.SetIsEmbarkAll(false);
+    tech.SetEmbarkUnitType(nullptr);
+    Check(!tech.IsEmbarkAll() && !tech.IsBarbarianFree(), "clear remaining flags");
     Check(!tech.GetEmbarkUnitType() && !tech.GetBoostCollectionReference()
         && tech.GetEraReference() == -1 && tech.GetPrereqTechCollection().empty(), "unset technology references");
     tech.SetDatabaseRowId(-131);
@@ -59,12 +93,12 @@ void CheckTechnologyDefinition() {
     tech.embark_unit_type = "UNIT_A";
     Check(tech.GetEmbarkUnitType() == tech.embark_unit_type->c_str(), "borrowed embark unit name");
     for (int flags = 0; flags < 16; ++flags) {
-        tech.barbarian_free = flags & 1;
-        tech.critical = flags & 2;
-        tech.embark_all = flags & 4;
+        tech.SetIsBarbarianFree(flags & 1);
+        tech.SetIsCritical(flags & 2);
+        tech.SetIsEmbarkAll(flags & 4);
         tech.SetIsRepeatable(flags & 8);
-        Check(tech.IsBarbarianFree() == tech.barbarian_free && tech.IsCritical() == tech.critical
-            && tech.IsEmbarkAll() == tech.embark_all && tech.IsRepeatable() == bool(flags & 8),
+        Check(tech.IsBarbarianFree() == bool(flags & 1) && tech.IsCritical() == bool(flags & 2)
+            && tech.IsEmbarkAll() == bool(flags & 4) && tech.IsRepeatable() == bool(flags & 8),
             "independent technology flags");
     }
     const auto& boosts = tech.GetBoostCollectionReference();
@@ -78,7 +112,28 @@ void CheckTechnologyDefinition() {
         "borrowed collections retain null references, duplicates and order");
 }
 
+void CheckTechnologyCollection() {
+    GameTechs game;
+    const TechnologyCollection empty{game.definitions};
+    Check(empty.size() == 0 && empty.GetCount() == 0 && !empty.At(0), "empty collection");
+    game.definitions = {{11}, {22}, {33}};
+    game.definitions[1].present = false;
+    game.definitions[2].hash = 3;
+    const TechnologyCollection rows{game.definitions};
+    Check(rows.size() == 3 && rows.GetCount() == 3 && rows.At(0) == &game.definitions[0]
+        && !rows.At(1) && rows.At(2) == &game.definitions[2] && !rows.At(3) && !rows.At(UINT32_MAX)
+        && game.FindTechnology(3) == rows.At(2), "count holes and restrict hash lookup to Find");
+    PlayerTechs player(game);
+    Check(player.GetFreeTechBoostWonderEra() == 0, "initial wonder era");
+    player.ChangeFreeTechBoostWonderEra(-7);
+    Check(player.GetFreeTechBoostWonderEra() == -7, "signed wonder era");
+}
+
 void CheckBoostDefinition() {
+    Boost units{0, 50};
+    Check(units.GetUnit2Reference() == -1, "missing second unit");
+    units.unit2 = 0;
+    Check(units.GetUnit2Reference() == 0 && units.GetUnit1Reference() == -1, "independent unit references");
     Boost row{no_tech, -150};
     Check(!row.GetCivicType() && !row.GetRequirementSetId() && !row.IsRequiresResource(),
         "absent boost strings and resource flag");
@@ -777,7 +832,9 @@ void CheckCatchUp() {
 
 int main() {
     try {
+        CheckTechnologyConstruction();
         CheckTechnologyDefinition();
+        CheckTechnologyCollection();
         CheckBoostDefinition();
         CheckGraphAndCosts();
         CheckObjectPrerequisites();
@@ -1001,11 +1058,6 @@ void test_0x2284520() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2284520";
 }
-// XP2 test 0x1fcccc0
-void test_0x1fcccc0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x1fcccc0";
-}
 // XP2 test 0x2284550
 void test_0x2284550() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -1065,35 +1117,15 @@ void test_0x20de440() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x20de440";
 }
-// XP2 test 0x1fcca30
-void test_0x1fcca30() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x1fcca30";
-}
 // XP2 test 0x210cdd0
 void test_0x210cdd0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x210cdd0";
 }
-// XP2 test 0x2016740
-void test_0x2016740() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2016740";
-}
-// XP2 test 0x2016730
-void test_0x2016730() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2016730";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Technology
-// XP2 test 0x22709c0
-void test_0x22709c0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x22709c0";
-}
 // XP2 test 0x2280a80
 void test_0x2280a80() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -1104,50 +1136,10 @@ void test_0x2280b60() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2280b60";
 }
-// XP2 test 0x22194c0
-void test_0x22194c0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x22194c0";
-}
-// XP2 test 0x2270b30
-void test_0x2270b30() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2270b30";
-}
-// XP2 test 0x2270b50
-void test_0x2270b50() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2270b50";
-}
-// XP2 test 0x2219520
-void test_0x2219520() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2219520";
-}
-// XP2 test 0x2270b60
-void test_0x2270b60() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2270b60";
-}
-// XP2 test 0x2219580
-void test_0x2219580() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2219580";
-}
 // XP2 test 0x21e39f0
 void test_0x21e39f0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x21e39f0";
-}
-// XP2 test 0x2219600
-void test_0x2219600() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2219600";
-}
-// XP2 test 0x2270b80
-void test_0x2270b80() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2270b80";
 }
 // XP2 test 0x2321ef0
 void test_0x2321ef0() {
@@ -1320,11 +1312,6 @@ void test_0x2b8a800() {
 void test_0x2b8b9b0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2b8b9b0";
-}
-// XP2 test 0x2b8e8e0
-void test_0x2b8e8e0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2b8e8e0";
 }
 #endif // XP2 scaffold
 

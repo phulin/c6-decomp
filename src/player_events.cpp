@@ -422,10 +422,10 @@ void UnlockBuildingPolicy(PlayerUpkeep& active, Id city_owner, Id type) {
 void TechBuildingConstructed(PlayerUpkeep& active, Initializer& game, Id owner, Id city_owner,
                              Id type, bool constructed) {
     auto& s = game.GetSignals();
-    if (owner != city_owner || !constructed || active.techs.free_boost_wonder_era <= 0 ||
+    if (owner != city_owner || !constructed || active.techs.GetFreeTechBoostWonderEra() <= 0 ||
         Hash(type) >= s.buildings.size() || !s.buildings[type].rules.wonder) return;
     const auto era = s.GetEraOfPrereqs(type, game.config);
-    if (era != -1) active.techs.GrantRandomBoostsByEra(active.tech_rules, active.techs.free_boost_wonder_era,
+    if (era != -1) active.techs.GrantRandomBoostsByEra(active.tech_rules, active.techs.GetFreeTechBoostWonderEra(),
                                                        era, era, game.gameplay, active.research_effects);
 }
 

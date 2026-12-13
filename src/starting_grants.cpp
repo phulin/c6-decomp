@@ -161,15 +161,13 @@ GrantPlayer& StartingGrants::State(Id owner) {
     const auto& slot = game.GetConfiguration(owner);
     auto* parent = static_cast<Hash>(owner) < game.players.size() ? &game.players[owner] : nullptr;
     GrantPlayer state{Treasury{owner}, religion::PlayerReligion{owner, slot.level, slot.IsMajor()},
-        research::PlayerTechs{parent}, civics::PlayerCulture{civics}, policies::PlayerPolicies{policies}};
+        research::PlayerTechs{parent}, civics::PlayerCulture{civics, parent}, policies::PlayerPolicies{policies},
+        research::ResearchEffects{.player = owner, .team = slot.team, .boost_manager = boost_manager}};
     if (parent) state.techs.Initialize(techs, *parent);
     else state.techs.Reset(techs);
     state.grants = this;
     state.movement.civilization_level = slot.level;
     state.movement.formations.Initialize(owner);
-    state.research_effects.player = owner;
-    state.research_effects.team = slot.team;
-    state.research_effects.boost_manager = boost_manager;
     state.culture.boost_manager = boost_manager;
     state.culture.owner = owner;
     state.build_units.resize(GetCount());

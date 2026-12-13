@@ -164,7 +164,11 @@ void test_recorded_start() {
 
 void test_technology_lifecycle() {
     Fixture f;
-    auto& techs = f.grants.State(0).techs;
+    auto& state = f.grants.State(0);
+    expect(state.culture.parent == &f.game.players[0] && state.culture.archive_id == UINT32_MAX
+           && state.culture.progress_q8.size() == f.culture.definitions.size(),
+           "preallocated culture binds to the slot before player initialization");
+    auto& techs = state.techs;
     techs.queue = {1};
     expect(techs.archive_id == UINT32_MAX && f.game.InitializePlayerInstance(0, 1) &&
            techs.archive_id == 0x220000 && techs.queue.empty(), "preallocated research binds on startup");

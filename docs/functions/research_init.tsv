@@ -3,6 +3,11 @@ rva	implementation	test	status	limits
 0x2746770	c6::civics::CivicNode::GetType	tests/research_init.cpp validate_civics, tests/research_init.py	implemented	-
 0x2746780	c6::civics::CivicNode::GetCost	tests/research_init.cpp validate_civics, tests/research_init.py	implemented	Raw signed Q8.
 0x27467a0	c6::civics::CivicNode::GetPrereqs	tests/research_init.cpp validate_civics, tests/research_init.py	implemented	-
+0x283ea20	c6::research::BoostManager::Get	tests/research_init.cpp boost_component	implemented	Per-game index and supplied factory. Typed access returns null for an unavailable component.
+0x283ea40	c6::research::BoostManager::Edit	tests/research_init.cpp boost_component	implemented	Per-game index and supplied factory. Typed access returns null for an unavailable component.
+0x283ea60	c6::research::BoostManager::RegisterComponent	tests/research_init.cpp boost_component	implemented	Per-game index and supplied factory. Typed access returns null for an unavailable component.
+0x283eb70	c6::research::BoostManager::GetParent	tests/research_init.cpp boost_component	implemented	The borrowed BoostWorld represents the game binding.
+0x283eb80	c6::research::BoostManager::EditParent	tests/research_init.cpp boost_component	implemented	The borrowed BoostWorld represents the game binding.
 0x283eb90	c6::research::BoostManager::Initialize	tests/research_init.cpp registration, listeners, building_boosts, requirement_boosts, map_boosts, player_boosts, diplomatic_boosts	implemented	All 64 switch entries. Host binds 13 ordinary subscriptions and resolves requirement sets. Logging excluded.
 0x28417f0	c6::research::BoostManager::Initialize lambda keep	tests/research_init.cpp registration	implemented	Handle storage in registration order.
 0x2842120	c6::research::BoostManager::Uninitialize	tests/research_init.cpp listeners, registration, requirement_boosts	implemented	External unsubscription operations supplied.
@@ -86,9 +91,14 @@ rva	implementation	test	status	limits
 0x2848cf0	c6::research::BoostManager::Initialize lambda technology acquired	tests/research_init.cpp listeners	implemented	Resolved signal inputs.
 0x2848fe0	c6::research::BoostManager::Initialize lambda train unit	tests/research_init.cpp unit_boosts	implemented	Resolved signal inputs.
 0x28498f0	c6::research::BoostManager::RemoveRequirement lambda null slot	tests/research_init.cpp requirement_boosts	implemented	-
+0x2849900	c6::research::BoostManager::BoostManager	tests/research_init.cpp boost_component	implemented	The borrowed BoostWorld represents the game binding.
 0x2977130	c6::civics::GameCulture::ClearCivics	tests/research_init.cpp nodes	implemented	-
 0x2977160	c6::civics::GameCulture::ValidateCivics	tests/research_init.cpp validate_civics, tests/research_init.py	implemented	Stable filtering of supplied nodes, iteration and prerequisites. Save decoding external.
+0x29772c0	c6::civics::GameCulture::Get	tests/research_init.cpp culture_component	implemented	Per-game index and supplied factory. Typed access returns null for an unavailable component.
+0x29772e0	c6::civics::GameCulture::Edit	tests/research_init.cpp culture_component	implemented	Per-game index and supplied factory. Typed access returns null for an unavailable component.
+0x2977300	c6::civics::GameCulture::RegisterComponent	tests/research_init.cpp culture_component	implemented	Per-game index and supplied factory. Typed access returns null for an unavailable component.
 0x2977450	c6::civics::CivicNode::AddPrereq	tests/research_init.cpp nodes	implemented	-
+0x2977680	c6::civics::GameCulture::GameCulture	tests/research_init.cpp culture_component	implemented	Game archive ID and empty graph. Great Work storage is bound separately. Sync tracking omitted.
 0x29778d0	c6::civics::GameCulture::Initialize	tests/research_init.cpp culture_component, tests/archaeology.cpp components_setup	implemented	The factory binds the shared game stream, work store and two type registries.
 0x2977a60	c6::civics::GameCulture::Uninitialize	tests/research_init.cpp culture_component	implemented	-
 0x2977a90	c6::civics::GameCulture::Reset	tests/research_init.cpp fixed_graphs	implemented	-
@@ -112,5 +122,6 @@ rva	implementation	test	status	limits
 0x2a2d150	c6::research::GameTechs::GetNumTechs	tests/research_init.cpp fixed_graphs	implemented	-
 0x2a2d460	c6::research::GameTechs::EditTechNode	tests/research_init.cpp nodes	implemented	-
 0x2a2e740	c6::research::ChooseTechByWeight	tests/research_init.cpp draws	implemented	Gameplay stream supplied.
+0x2a6fdd0	c6::civics::PlayerCulture::PlayerCulture	tests/civics.cpp CheckCultureInitialization, tests/starting_grants.cpp test_technology_lifecycle	implemented	Live player pointer and empty storage. Policy state is separate. Sync tracking omitted.
 0x2b823d0	c6::research::BoostPlayer::GetNumUniqueDistrictsCompleted	tests/research_init.cpp city_boosts	implemented	District definitions and instances from player score view.
 0x2b8a280	c6::research::PlayerTechs::Reset	tests/research_init.cpp player_reset	implemented	Live game definition count.

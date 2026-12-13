@@ -464,6 +464,8 @@ struct Game : GameComponents {
     Hash great_people_index = UINT32_MAX, great_people_hash = 0;
     Hash climate_index = UINT32_MAX, climate_hash = 0;
     Hash events_index = UINT32_MAX, events_hash = 0;
+    Hash culture_index = UINT32_MAX, culture_hash = 0;
+    Hash boost_index = UINT32_MAX, boost_hash = 0;
     Hash techs_index = UINT32_MAX, techs_hash = 0;
     Hash relations_index = UINT32_MAX, relations_hash = 0;
     Hash history_index = UINT32_MAX, history_hash = 0;

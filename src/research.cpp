@@ -41,6 +41,59 @@ bool InRange(const std::vector<T>& values, Int index) {
 
 }  // namespace
 
+// Linux XP2 RVA 0x22709c0
+Technology Technology::Create() {
+    Technology row{};
+    row.database_row_id = 0;
+    row.boost_refs.emplace();
+    return row;
+}
+
+// Linux XP2 RVA 0x22194c0
+void Technology::SetAdvisorType(const char* value) {
+    if (value) advisor_type = std::string(value);
+    else advisor_type.reset();
+}
+
+// Linux XP2 RVA 0x2219520
+void Technology::SetDescription(const char* value) {
+    if (value) description = std::string(value);
+    else description.reset();
+}
+
+// Linux XP2 RVA 0x2219600
+void Technology::SetName(const char* value) { name = value ? value : ""; }
+
+// Linux XP2 RVA 0x2270b80
+void Technology::SetUITreeRow(const std::optional<Int>& value) { ui_tree_row = value; }
+
+// Linux XP2 RVA 0x2270b30
+void Technology::SetIsBarbarianFree(bool value) { barbarian_free = value; }
+
+// Linux XP2 RVA 0x2270b50
+void Technology::SetIsCritical(bool value) { critical = value; }
+
+// Linux XP2 RVA 0x2270b60
+void Technology::SetIsEmbarkAll(bool value) { embark_all = value; }
+
+// Linux XP2 RVA 0x2219580
+void Technology::SetEmbarkUnitType(const char* value) {
+    if (value) embark_unit_type = std::string(value);
+    else embark_unit_type.reset();
+}
+
+// Linux XP2 RVA 0x1fcca30
+const Technology* TechnologyCollection::At(std::uint32_t index) const {
+    if (index >= rows.size() || !rows[index].present) return nullptr;
+    return &rows[index];
+}
+
+// Linux XP2 RVA 0x2016740
+std::uint32_t TechnologyCollection::size() const { return static_cast<std::uint32_t>(rows.size()); }
+
+// Linux XP2 RVA 0x2016730
+std::uint32_t TechnologyCollection::GetCount() const { return size(); }
+
 // Linux XP2 RVA 0x2a2c6c0
 GameTechs::GameTechs(Int speed_percent)
     : archive_id(NotificationTarget{-1, 0x51, 0}.GetBits()), economic_(speed_percent) {
@@ -197,10 +250,14 @@ TechId Boost::GetTechnologyReference() const { return technology; }
 // Linux XP2 RVA 0x1fccca0
 std::int32_t Boost::GetUnit1Reference() const { return unit1; }
 
+// Linux XP2 RVA 0x1fcccc0
+std::int32_t Boost::GetUnit2Reference() const { return unit2; }
+
 // XP2's auxiliary index is hash sorted. The resolved definitions have unique hashes.
 // Linux XP2 RVA 0x20164b0
 const Technology* GameTechs::FindTechnology(std::uint32_t key) const {
-    if (key < definitions.size()) return definitions[key].present ? &definitions[key] : nullptr;
+    const TechnologyCollection collection{definitions};
+    if (key < collection.GetCount()) return collection.At(key);
     for (const auto& row : definitions) {
         if (row.present && row.GetTypeHash() == key) return &row;
     }
@@ -791,6 +848,9 @@ void PlayerTechs::ChangeFreeTechBoostWonderEra(Int delta) {
     free_boost_wonder_era = Wrap(Wide{free_boost_wonder_era} + delta);
 }
 
+// Linux XP2 RVA 0x2b8e8e0
+Int PlayerTechs::GetFreeTechBoostWonderEra() const { return free_boost_wonder_era; }
+
 // Linux XP2 RVA 0x2b8d500
 void PlayerTechs::GrantRandomTechs(const GameTechs& game, Int count, Random& gameplay,
     const ResearchEffects& effects) {
@@ -1030,10 +1090,6 @@ void c6::research::Boost::SetTechnologyReference(const GameCore::Definition::Tec
 void c6::research::Boost::SetUnit1Reference(const GameCore::Definition::Unit * unit1Reference) {
     throw "TODO: reconstruct 0x2284520";
 }
-// XP2 pending 0x1fcccc0
-const GameCore::Definition::Unit * c6::research::Boost::GetUnit2Reference() const {
-    throw "TODO: reconstruct 0x1fcccc0";
-}
 // XP2 pending 0x2284550
 void c6::research::Boost::SetUnit2Reference(const GameCore::Definition::Unit * unit2Reference) {
     throw "TODO: reconstruct 0x2284550";
@@ -1082,30 +1138,14 @@ c6::research::GameTechs::iterator c6::research::GameTechs::end() {
 c6::research::GameTechs::const_iterator c6::research::GameTechs::end() const {
     throw "TODO: reconstruct 0x20de440";
 }
-// XP2 pending 0x1fcca30
-const GameCore::Definition::Technology * c6::research::GameTechs::At(uint32_t index) const {
-    throw "TODO: reconstruct 0x1fcca30";
-}
 // XP2 pending 0x210cdd0
 const GameCore::Definition::Technology * c6::research::GameTechs::AtRow(int32_t rowid) const {
     throw "TODO: reconstruct 0x210cdd0";
-}
-// XP2 pending 0x2016740
-uint32_t c6::research::GameTechs::size() const {
-    throw "TODO: reconstruct 0x2016740";
-}
-// XP2 pending 0x2016730
-uint32_t c6::research::GameTechs::GetCount() const {
-    throw "TODO: reconstruct 0x2016730";
 }
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Technology
-// XP2 pending 0x22709c0
-c6::research::Technology::Technology() {
-    throw "TODO: reconstruct 0x22709c0";
-}
 // XP2 pending 0x2280a80
 c6::research::Technology::~Technology() {
     throw "TODO: reconstruct 0x2280a80";
@@ -1114,41 +1154,9 @@ c6::research::Technology::~Technology() {
 c6::research::Technology::~Technology() {
     throw "TODO: reconstruct 0x2280b60";
 }
-// XP2 pending 0x22194c0
-void c6::research::Technology::SetAdvisorType(const char * advisorType) {
-    throw "TODO: reconstruct 0x22194c0";
-}
-// XP2 pending 0x2270b30
-void c6::research::Technology::SetIsBarbarianFree(bool barbarianFree) {
-    throw "TODO: reconstruct 0x2270b30";
-}
-// XP2 pending 0x2270b50
-void c6::research::Technology::SetIsCritical(bool critical) {
-    throw "TODO: reconstruct 0x2270b50";
-}
-// XP2 pending 0x2219520
-void c6::research::Technology::SetDescription(const char * description) {
-    throw "TODO: reconstruct 0x2219520";
-}
-// XP2 pending 0x2270b60
-void c6::research::Technology::SetIsEmbarkAll(bool embarkAll) {
-    throw "TODO: reconstruct 0x2270b60";
-}
-// XP2 pending 0x2219580
-void c6::research::Technology::SetEmbarkUnitType(const char * embarkUnitType) {
-    throw "TODO: reconstruct 0x2219580";
-}
 // XP2 pending 0x21e39f0
 const char * c6::research::Technology::GetName() const {
     throw "TODO: reconstruct 0x21e39f0";
-}
-// XP2 pending 0x2219600
-void c6::research::Technology::SetName(const char * name) {
-    throw "TODO: reconstruct 0x2219600";
-}
-// XP2 pending 0x2270b80
-void c6::research::Technology::SetUITreeRow(const GameCore::Optional<int> & uITreeRow) {
-    throw "TODO: reconstruct 0x2270b80";
 }
 // XP2 pending 0x2321ef0
 void c6::research::Technology::SetBoostCollectionReference(GameCore::Definition::BoostReferenceCollection && boostCollectionReference) {
@@ -1289,10 +1297,6 @@ c6::research::PlayerTechs::~PlayerTechs() {
 // XP2 pending 0x2b8b9b0
 int c6::research::PlayerTechs::EstimateTurnsTo(GameCore::TechTypes eTech) const {
     throw "TODO: reconstruct 0x2b8b9b0";
-}
-// XP2 pending 0x2b8e8e0
-int c6::research::PlayerTechs::GetFreeTechBoostWonderEra() const {
-    throw "TODO: reconstruct 0x2b8e8e0";
 }
 #endif // XP2 scaffold
 

@@ -31,9 +31,13 @@ The [function records](functions/research_catalog.tsv) cover the eight
 `GetBuilderSql` at 0x21ef530 and 0x22198d0 orders civics and technologies
 by database row ID. The managers use dense indexes in that order, even
 across gaps. The type setters compute unsigned hashes through `MakeHash`.
-The two base builders are partial. They omit fields outside the research
-graphs, including embarkation, barbarian and advisor fields. The extension
-builders retain both the hidden and random-prerequisite flags.
+The base builders retain every column in the pinned schema. Each calls
+the corresponding `Create` factory to initialize its strings, optional fields
+and empty reference collections before setting the database row ID. SQL
+null clears the advisor, description, embark unit and tree row. An empty
+string or a zero tree row stays present. The extension builders retain
+both the hidden and random-prerequisite flags. Definition text and row
+metadata have no presentation behavior here.
 
 The SQLite reader, name-to-index resolution, era memberships and
 `GlobalParameters` cost percentages are local adapters. The reference
@@ -88,6 +92,13 @@ resolves to `Game::Instance::GetRandNum`. All bounds narrow to 16 bits.
 
 ## Culture lifecycle
 
+The game registry stores the `Culture` index and name hash on each game.
+`GameCulture::Get` and `Edit` look up that live component. The game
+archive uses type 5, owner −1 and instance zero. Starting grants bind
+player culture to the live player before the separate initialization
+step assigns a participant archive ID. Policy state remains separate.
+Archive synchronization and property resolution are outside this adapter.
+
 The registered `Culture` factory can return a `civics::GameCulture` bound
 to `works` (the [Great Work manager](relics.md) with the game RNG),
 `slot_index` and `object_index`. XP2 initialization at `0x29778d0` clears
@@ -112,7 +123,10 @@ activity analysis. The [culture stream](research_stream.md) loads the saved grap
 
 ## Boosts and starting grants
 
-Bind a `research::BoostWorld` to both game managers. Provide the ordered
+The `BoostManager` factory can return a `research::BoostManager`. Use
+`BoostManager::Get` or `Edit` for the registered instance. Both the culture
+and boost accessors return null before creation or for an incompatible
+factory. Bind a `research::BoostWorld` to both game managers. Provide the ordered
 resolved `BoostRule` rows and a player lookup. For [starting grants](starting_grants.md)
 set `world.player` to call `grants.FindBoostPlayer(id)` and assign
 `grants.boost_manager` before first accessing a player's state. Initialize
@@ -214,8 +228,9 @@ identified in these handlers.
 `c6-re/evidence/linux/small-research-batch-8258.json` identifies the original
 Linux XP2 capture. [The comparison](../tests/research_init.py) checks hashes,
 passes the immutable catalog path to C++, and compares all 138 loaded
-definitions against independent SQLite queries. These check the computed
-hashes against `Types.Hash`, era indexes, costs, flags, 175 prerequisite rows
+definitions against independent SQLite queries. These check every base
+column including nullable text bytes and tree rows, the computed hashes
+against `Types.Hash`, era indexes, extension flags, 175 prerequisite rows
 and 22 random-cost rows. It then checks the version 6 culture and version 3
 technology graph streams independently. All 61 civic and 77 technology node IDs, active
 flags, Q8 costs, ordered prerequisite lists and both iteration vectors match.

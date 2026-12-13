@@ -51,8 +51,10 @@ void builders(const Fixture& file) {
     civic.SetCivicType(nullptr);
     expect(civic.type_name.empty() && civic.hash == 0, "clear civic type");
 
-    rules::Query t(db, "SELECT 41, -12, 'ERA_B', 1, 'TECH_B'");
-    rules::Query c(db, "SELECT 42, 'CIVIC_B', 11, 'ERA_A', 0");
+    rules::Query t(db, "SELECT 41, '', 1, -12, 1, 'details', 0, 'unit', 'ERA_B', 'T', 1, 'TECH_B', -3 "
+                       "UNION ALL SELECT 7, NULL, 0, 1, 0, NULL, 1, NULL, 'A', 'T', 0, 'B', NULL");
+    rules::Query c(db, "SELECT 42, 'advisor', 0, 'CIVIC_B', 11, '', 1, 'ship', 'ERA_A', 'C', 0, 0 "
+                       "UNION ALL SELECT 9, NULL, 1, 'A', 2, NULL, 0, NULL, 'B', 'C', 1, NULL");
     expect(t.Next() && c.Next(), "base rows");
     auto a = catalog::BuildTechnology(t);
     auto b = catalog::BuildCivic(c);
@@ -60,6 +62,19 @@ void builders(const Fixture& file) {
            a.definition.IsRepeatable() && a.definition.hash == 468224264u, "technology row");
     expect(b.row_id == 42 && b.definition.GetCost() == 11 && b.era == "ERA_A" &&
            !b.definition.IsRepeatable() && b.definition.hash == 3108334499u, "civic row");
+
+    expect(a.definition.name == "T" && a.definition.advisor_type == "" && a.definition.IsBarbarianFree()
+           && a.definition.IsCritical() && a.definition.description == "details" && !a.definition.IsEmbarkAll()
+           && a.definition.embark_unit_type == "unit" && a.definition.ui_tree_row == -3, "technology columns");
+    expect(b.definition.name == "C" && b.definition.advisor_type == "advisor" && !b.definition.IsBarbarianFree()
+           && b.definition.description == "" && b.definition.IsEmbarkAll()
+           && b.definition.embark_unit_type == "ship" && b.definition.ui_tree_row == 0, "civic columns");
+    expect(t.Next() && c.Next(), "nullable rows");
+    const auto nullable = [](const auto& row) {
+        return !row.advisor_type && !row.description && !row.embark_unit_type && !row.ui_tree_row;
+    };
+    expect(nullable(catalog::BuildTechnology(t).definition) && nullable(catalog::BuildCivic(c).definition),
+           "nulls survive both builders");
 
     rules::Query tx(db, "SELECT 0, 1, 0, 'TECH_B'");
     rules::Query cx(db, "SELECT 13, 'CIVIC_B', 0, 1");
@@ -92,7 +107,9 @@ void load(const Fixture& file) {
     file.write(R"sql(
         CREATE TABLE Eras(EraType, ChronologyIndex);
         INSERT INTO Eras(rowid, EraType, ChronologyIndex) VALUES (14,'ERA_B',9), (0,'ERA_A',4);
-        CREATE TABLE Technologies(TechnologyType, Cost, EraType, Repeatable);
+        CREATE TABLE Technologies(TechnologyType, Cost, EraType, Repeatable,
+            Name DEFAULT 'test', AdvisorType, Description, EmbarkUnitType, UITreeRow,
+            BarbarianFree DEFAULT 0, EmbarkAll DEFAULT 0, Critical DEFAULT 0);
         INSERT INTO Technologies(rowid, TechnologyType, Cost, EraType, Repeatable)
             VALUES (50,'TECH_B',100,'ERA_B',1), (16,'TECH_A',10,'ERA_A',0), (8,'TECH_Z',20,'ERA_A',0);
         CREATE TABLE Technologies_XP2(TechnologyType, HiddenUntilPrereqComplete, RandomPrereqs);
@@ -101,8 +118,10 @@ void load(const Fixture& file) {
         INSERT INTO TechnologyPrereqs VALUES ('TECH_B','TECH_A'),('TECH_B','TECH_Z');
         CREATE TABLE TechnologyRandomCosts(TechnologyType, Cost);
         INSERT INTO TechnologyRandomCosts VALUES ('TECH_B',70),('TECH_B',60);
-        CREATE TABLE Civics(CivicType, Cost, EraType, Repeatable);
-        INSERT INTO Civics VALUES ('CIVIC_A',10,'ERA_A',0),('CIVIC_B',120,'ERA_B',1);
+        CREATE TABLE Civics(CivicType, Cost, EraType, Repeatable,
+            Name DEFAULT 'test', AdvisorType, Description, EmbarkUnitType, UITreeRow,
+            BarbarianFree DEFAULT 0, EmbarkAll DEFAULT 0);
+        INSERT INTO Civics(CivicType, Cost, EraType, Repeatable) VALUES ('CIVIC_A',10,'ERA_A',0),('CIVIC_B',120,'ERA_B',1);
         CREATE TABLE Civics_XP2(CivicType, HiddenUntilPrereqComplete, RandomPrereqs);
         INSERT INTO Civics_XP2 VALUES ('CIVIC_B',0,1);
         CREATE TABLE CivicPrereqs(Civic, PrereqCivic);
@@ -134,6 +153,9 @@ void load(const Fixture& file) {
            culture.definitions[1].prerequisites == IDs{0} && culture.definitions[1].random_prereqs &&
            culture.definitions[1].random_costs == IDs{65,70}, "ordered civic references");
 
+    techs.boosts = {{2, 40}};
+    culture.boosts = {{1, 40}};
+    expect(techs.HasBoost(2) && culture.HasBoost(1), "catalog accepts host boost references");
     const auto& technology = techs.definitions[2];
     const auto& civic = culture.definitions[1];
     expect(technology.GetDatabaseRowId() == 50 && technology.GetCollectionIndex() == 2 &&

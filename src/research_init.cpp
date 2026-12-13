@@ -517,6 +517,31 @@ void GameCulture::InitializeNewGame(Random& gameplay, bool game_present) {
 
 namespace c6::research {
 
+// Linux XP2 RVA 0x283ea60
+void BoostManager::RegisterComponent(components::Game& game, const char* name, components::Factory create) {
+    game.boost_index = game.RegisterComponent(name, std::move(create));
+    game.boost_hash = initialization::MakeHash(name);
+}
+
+// Linux XP2 RVA 0x283ea20
+const BoostManager* BoostManager::Get(const components::Game& game) {
+    return dynamic_cast<const BoostManager*>(game.GetComponentByIndex(game.boost_index));
+}
+
+// Linux XP2 RVA 0x283ea40
+BoostManager* BoostManager::Edit(components::Game& game) {
+    return dynamic_cast<BoostManager*>(game.EditComponentByIndex(game.boost_index));
+}
+
+// Linux XP2 RVA 0x2849900
+BoostManager::BoostManager() = default;
+
+// Linux XP2 RVA 0x283eb70
+const BoostWorld* BoostManager::GetParent() const { return parent; }
+
+// Linux XP2 RVA 0x283eb80
+BoostWorld* BoostManager::EditParent() { return parent; }
+
 // Linux XP2 RVA 0x283eb90
 void BoostManager::Initialize(BoostWorld* game) {
     if (!game) return;
@@ -943,7 +968,7 @@ void BoostManager::Uninitialize() {
 
 // Linux XP2 RVA 0x2842200
 void BoostManager::Reset() {
-    auto* game = parent;
+    auto* game = EditParent();
     Uninitialize();
     Initialize(game);
 }
@@ -1464,10 +1489,6 @@ void BoostManager::CivicAcquired(Int owner, civics::CivicId id) const {
 
 #if 0 // XP2 scaffold
 // GameCore::Boost::Manager
-// XP2 pending 0x2849900
-c6::research::BoostManager::BoostManager() {
-    throw "TODO: reconstruct 0x2849900";
-}
 // XP2 pending 0x2849d10
 c6::research::BoostManager::~BoostManager() {
     throw "TODO: reconstruct 0x2849d10";
@@ -1476,29 +1497,9 @@ c6::research::BoostManager::~BoostManager() {
 c6::research::BoostManager::~BoostManager() {
     throw "TODO: reconstruct 0x2849d40";
 }
-// XP2 pending 0x283ea20
-const GameCore::Boost::Manager & c6::research::BoostManager::Get() {
-    throw "TODO: reconstruct 0x283ea20";
-}
-// XP2 pending 0x283ea40
-GameCore::Boost::Manager & c6::research::BoostManager::Edit() {
-    throw "TODO: reconstruct 0x283ea40";
-}
-// XP2 pending 0x283ea60
-void c6::research::BoostManager::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
-    throw "TODO: reconstruct 0x283ea60";
-}
 // XP2 pending 0x283eae0
 GameCore::Boost::Manager * c6::research::BoostManager::CreateComponent() {
     throw "TODO: reconstruct 0x283eae0";
-}
-// XP2 pending 0x283eb70
-const GameCore::Game::Instance & c6::research::BoostManager::GetParent() const {
-    throw "TODO: reconstruct 0x283eb70";
-}
-// XP2 pending 0x283eb80
-GameCore::Game::Instance & c6::research::BoostManager::EditParent() {
-    throw "TODO: reconstruct 0x283eb80";
 }
 // XP2 pending 0x2843050
 void c6::research::BoostManager::CheckGoldAndUnit(GameCore::PlayerTypes ePlayer, const GameCore::Definition::BoostReference & kBoost) {
