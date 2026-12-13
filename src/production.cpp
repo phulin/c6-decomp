@@ -5319,7 +5319,9 @@ c6::CityOperationHandler::~CityOperationHandler() {
     throw "TODO: reconstruct 0x28216a0";
 }
 // XP2 pending 0x28215f0
-// Signature review required: virtual void Start(GameCore::City::Instance * pkCity, const GameCore::City::Operations::Request & kRequest) = 0;
+void c6::CityOperationHandler::Start(GameCore::City::Instance * pkCity, const GameCore::City::Operations::Request & kRequest) {
+    throw "TODO: reconstruct 0x28215f0";
+}
 // XP2 pending 0x28216d0
 GameCore::SharedParameters::Instance * c6::CityOperationHandler::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
     throw "TODO: reconstruct 0x28216d0";

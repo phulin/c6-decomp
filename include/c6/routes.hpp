@@ -224,6 +224,8 @@ public:
 
 #if 0 // XP2 scaffold
 // GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>
+// Shared template bodies are recorded once here; the Route_Instance.cpp label
+// names the same AreaInstance specialization.
 namespace GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0) {
 class SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance> {
 private:
@@ -274,6 +276,7 @@ protected:
 
 #if 0 // XP2 scaffold
 // GameCore::Map::(anonymous namespace in Route_Instance.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>
+// Shared body addresses are declared and tested in the Lua_IMapRoutes block above.
 namespace GameCore::Map::(anonymous namespace in Route_Instance.cpp:0) {
 class SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance> {
 private:
