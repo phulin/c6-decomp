@@ -1,4 +1,6 @@
 #include "c6/stockpile.hpp"
+#include "c6/builder.hpp"
+#include "c6/envoy_orders.hpp"
 #include "c6/found_city.hpp"
 
 #include "c6/power.hpp"
@@ -36,6 +38,57 @@ PlayerResources::PlayerResources(Economic economic, std::vector<std::optional<Re
     if (!definitions.empty() && definitions.size() != consumption_.size())
         throw std::invalid_argument("resource definition and consumption counts differ");
     (void)economic_.AdjustForGameSpeed(0);
+}
+
+// Linux XP2 RVA 0x2b6c650
+void PlayerResources::Initialize(initialization::Player& player, plot_yield::Player& viewer) {
+    player_ = &player;
+    viewer_ = &viewer;
+    Reset();
+    archive_id = 0x200000u | static_cast<std::uint16_t>(GetPlayer().GetID());
+}
+
+// Linux XP2 RVA 0x2b6b890
+void PlayerResources::Reset() {
+    if (viewer_) viewer_->unlocked.assign(consumption_.size(), false);
+    extra_per_owned_luxury = extra_per_owned_bonus = 0;
+    full_access_one_strategic_ = false;
+    prevent_harvest_ = 0;
+    stock_.assign(consumption_.size(), {});
+    accounts_.assign(consumption_.size(), {});
+    // Reset leaves the separate luxury allocation list intact.
+}
+
+// Linux XP2 RVA 0x2b6c640
+void PlayerResources::Uninitialize() { archive_id = UINT32_MAX; }
+
+// Linux XP2 RVA 0x2b74740
+const initialization::Player& PlayerResources::GetPlayer() const {
+    if (!player_) throw std::logic_error("missing resource owner");
+    return *player_;
+}
+
+// Linux XP2 RVA 0x2b74b50
+initialization::Player& PlayerResources::EditPlayer() {
+    if (!player_) throw std::logic_error("missing resource owner");
+    return *player_;
+}
+
+// Linux XP2 RVA 0x27e84a0
+std::span<const CityResource> PlayerResources::GetCityResourceAllocation() const noexcept {
+    return assignments_;
+}
+
+// Linux XP2 RVA 0x2b71320
+Int PlayerResources::CalculateExcessLuxuries() const {
+    Int total = 0;
+    for (Int id = 0; std::cmp_less(id, definitions_.size()); ++id) {
+        if (!HasDefinition(id) || definitions_[id].resource_class != ResourceClass::Luxury ||
+            !CanAccessResourceForAmenities(id)) continue;
+        const Int available = GetAvailableResourceAmount(id);
+        if (available >= 2) total = Add(total, available - 1);
+    }
+    return std::max(total, 0);
 }
 
 bool PlayerResources::Valid(Int id) const noexcept {
@@ -92,6 +145,162 @@ std::vector<Int> PlayerResources::GetAvailableResourceAmounts() const {
         result[id] = cap > 0 ? std::min(available, cap) : available;
     }
     return result;
+}
+
+// Linux XP2 RVA 0x2b6d290
+std::vector<Int> PlayerResources::GetExportedResourceAmounts() const {
+    std::vector<Int> result(accounts_.size());
+    for (Int id = 0; Valid(id); ++id)
+        if (HasDefinition(id)) result[id] = GetResourceAmount(id, Kind::Exported);
+    return result;
+}
+
+// Linux XP2 RVA 0x2b6d340
+std::vector<Int> PlayerResources::GetReservedResourceAmounts() const {
+    std::vector<Int> result(accounts_.size());
+    for (Int id = 0; Valid(id); ++id)
+        if (HasDefinition(id)) result[id] = GetReservedResourceAmount(id);
+    return result;
+}
+
+// Linux XP2 RVA 0x2b6d3f0
+std::vector<Int> PlayerResources::GetAccumulatedResourcesPerTurn() const {
+    std::vector<Int> result(accounts_.size());
+    for (Int id = 0; Valid(id); ++id)
+        if (HasDefinition(id)) result[id] = GetResourceAccumulationPerTurn(id) >> 8;
+    return result;
+}
+
+// Linux XP2 RVA 0x2b6d4b0
+std::vector<Int> PlayerResources::GetImportedResourcesPerTurn() const {
+    std::vector<Int> result(accounts_.size());
+    for (Int id = 0; Valid(id); ++id)
+        if (HasDefinition(id)) result[id] = GetResourceImportedExtracted(id);
+    return result;
+}
+
+// Linux XP2 RVA 0x2b6dda0
+std::vector<Int> PlayerResources::GetBonusResourcesPerTurn() const {
+    std::vector<Int> result(accounts_.size());
+    for (Int id = 0; Valid(id); ++id)
+        if (HasDefinition(id)) result[id] = Add(GetResourceImportedExtracted(id), GetFreeResourcesExtracted(id));
+    return result;
+}
+
+// Linux XP2 RVA 0x2b71270
+std::vector<Int> PlayerResources::GetResourceStockpileCaps() const {
+    std::vector<Int> result(accounts_.size());
+    for (Int id = 0; Valid(id); ++id)
+        if (HasDefinition(id)) result[id] = GetResourceStockpileCap(id);
+    return result;
+}
+
+// Linux XP2 RVA 0x2b6dbc0
+std::vector<Int> PlayerResources::GetCityStateResourcesPerTurn(
+        const initialization::Initializer& game, const influence::EnvoyOrders& envoys) const {
+    std::vector<Int> result(accounts_.size());
+    for (Int minor : game.GetAliveMinors()) {
+        if (envoys.GetSuzerain(minor) != GetPlayer().GetID()) continue;
+        for (Int id = 0; Valid(id); ++id) {
+            if (!Accumulates(id)) continue;
+            const auto* other = game.players.at(minor).GetResources();
+            if (!other) throw std::logic_error("missing city-state resource account");
+            const auto rate = other->GetResourceAccumulationPerTurn(id) >> 8;
+            result[id] = Add(result[id], rate);
+            if (envoys.GetCopyStrategicsCount(minor, GetPlayer().GetID()) > 0)
+                result[id] = Add(result[id], rate);
+        }
+    }
+    return result;
+}
+
+// Linux XP2 RVA 0x2b6de60
+void PlayerResources::GetResourcesExtractedByCity(const builder::World& world, std::span<const Int> purchased,
+                                                  std::vector<ResourceSource>& out) const {
+    const Int owner = GetPlayer().GetID();
+    for (const auto index : purchased) {
+        const auto* plot = world.yields.map.GetPlot(index);
+        if (!plot) continue;
+        const Int id = world.GetResourceExtractableAt(owner, plot);
+        if (id == -1) continue;
+        const auto& tile = world.yields.plots.at(index);
+        ResourceSource source{id, 0, index, tile.pillaged};
+        if (Accumulates(id)) {
+            source.amount = consumption_[id]->base_rate;
+            if (tile.improvement != -1 && !tile.pillaged)
+                source.amount = Add(source.amount, consumption_[id]->improved_rate);
+        } else if (HasDefinition(id)) source.amount = world.tiles.at(index).GetResourceCount();
+        out.push_back(source);
+    }
+}
+
+// Linux XP2 RVA 0x2b6e020
+void PlayerResources::GetResourcesExtractedByCity(const builder::World& world, std::span<const Int> purchased,
+                                                  std::vector<ResourceSourceSummary>& out) const {
+    const Int owner = GetPlayer().GetID();
+    for (const auto index : purchased) {
+        const auto* plot = world.yields.map.GetPlot(index);
+        if (!plot) continue;
+        const Int id = world.GetResourceExtractableAt(owner, plot);
+        if (id == -1) continue;
+        const auto& tile = world.yields.plots.at(index);
+        auto row = std::ranges::find(out, id, &ResourceSourceSummary::resource);
+        Int amount = 0;
+        if (Accumulates(id)) {
+            amount = consumption_[id]->base_rate;
+            const bool improved = tile.improvement == -1
+                ? tile.IsDistrictComplete() && !tile.IsDistrictPillaged() : !tile.pillaged;
+            if (improved) amount = Add(amount, consumption_[id]->improved_rate);
+        } else if (HasDefinition(id)) amount = world.tiles.at(index).GetResourceCount();
+        if (row == out.end()) out.push_back({id, amount, tile.pillaged});
+        else {
+            row->amount = Add(row->amount, amount);
+            row->pillaged |= tile.pillaged;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2b6da50
+void PlayerResources::ChangeExportResourceExtracted(Int id, Int delta) {
+    if (Valid(id)) accounts_[id].exported = Add(accounts_[id].exported, delta);
+}
+
+// Linux XP2 RVA 0x2b6daa0
+Int PlayerResources::GetResourceExportedExtracted(Int id) const {
+    return Valid(id) ? accounts_[id].exported : 0;
+}
+
+// Linux XP2 RVA 0x2b6d5a0
+Int PlayerResources::GetUnitResourceDemandPerTurn(Int id, const UnitActivation& units) const {
+    return Valid(id) ? ToQ8(units.GetResourceDemandPerTurn(id)) : 0;
+}
+
+// Linux XP2 RVA 0x2b6d600
+std::vector<Int> PlayerResources::GetUnitResourceDemandsPerTurn(const UnitActivation& units) const {
+    std::vector<Int> result(accounts_.size());
+    for (Int id = 0; Valid(id); ++id)
+        if (HasDefinition(id)) result[id] = units.GetResourceDemandPerTurn(id);
+    return result;
+}
+
+// Linux XP2 RVA 0x2b6d720
+std::vector<Int> PlayerResources::GetPowerResourceDemandsPerTurn() const {
+    std::vector<Int> result(accounts_.size());
+    for (Int id = 0; Valid(id); ++id)
+        if (HasDefinition(id)) result[id] = GetPowerResourceDemandPerTurn(id) >> 8;
+    return result;
+}
+
+// Linux XP2 RVA 0x2b70060
+void PlayerResources::CheckNotifications(const UnitActivation& units, const ResourceEffects& effects) const {
+    for (Int id = 0; Valid(id); ++id) {
+        if (!Accumulates(id)) continue;
+        (void)IsObsolete(id, effects);
+        const Int unit_demand = GetUnitResourceDemandPerTurn(id, units);
+        const Int demand = Add(unit_demand, GetPowerResourceDemandPerTurn(id));
+        if (GetResourceAccumulationPerTurn(id) < ToQ8(demand >> 8) && effects.advisor_negative_rate)
+            effects.advisor_negative_rate(units.owner, id);
+    }
 }
 
 // Linux XP2 RVA 0x2b6d820

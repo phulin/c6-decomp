@@ -1,6 +1,13 @@
 #include "c6/stockpile.hpp"
 
 #include "c6/found_city.hpp"
+#include "c6/luxury.hpp"
+#include "c6/unit_activation.hpp"
+#include "c6/envoy_orders.hpp"
+#include "c6/dismissal_commands.hpp"
+#include "c6/relations.hpp"
+#include "c6/upkeep.hpp"
+#include "construction_fixture.hpp"
 #include "c6/plot_yield.hpp"
 
 #include <iostream>
@@ -17,6 +24,179 @@ constexpr ResourceConsumption iron{true, 0, 2, 50};
 
 void Check(bool condition, const char* message) {
     if (!condition) throw std::runtime_error(message);
+}
+
+void ResourceOwner() {
+    initialization::Player owner;
+    owner.id = 5;
+    plot_yield::Player viewer;
+    viewer.unlocked = {true};
+    ResourceDefinition definitions[]{{ResourceClass::Luxury, 1}, {ResourceClass::Luxury, 1},
+                                     {ResourceClass::Bonus, 0}};
+    PlayerResources account{definitions};
+    account.Stock()[0].amounts[0] = 12;
+    account.Initialize(owner, viewer);
+    Check(&account.GetPlayer() == &owner && &account.EditPlayer() == &owner &&
+          account.archive_id == 0x200005 && viewer.unlocked == std::vector<bool>(3, false) &&
+          !account.Stock()[0].amounts[0], "parent, visibility and archive initialization");
+    account.Stock()[0].amounts = {3, 2, 4};
+    account.Stock()[1].amounts = {0, 4, 0};
+    account.Stock()[2].amounts[0] = 7;
+    account.ChangeReservedResourceAmount(0, 1);
+    Check(account.CalculateExcessLuxuries() == 6, "extra unreserved owned and imported luxuries only");
+    account.ChangeBannedResource(1, 1);
+    account.ChangeNoCapResource(0, 1);
+    Check(account.CalculateExcessLuxuries() == 3, "ban excludes a type, no-cap leaves excess unchanged");
+    account.ChangeNoCapResource(0, -1);
+    LuxuryCity city{11, 1};
+    account.AllocateLuxuries({&city, 1}, Economic{100});
+    auto allocation = account.GetCityResourceAllocation();
+    Check(allocation.size() == 1 && allocation.front() == CityResource{11, 0}, "live city allocation");
+    account.SetFullAccessOneStrategic(true);
+    account.ChangePreventHarvestResource(1);
+    account.ChangePowerResourceDemandPerTurn(0, 2);
+    account.ChangeExportResourceExtracted(0, 4);
+    account.extra_per_owned_bonus = account.extra_per_owned_luxury = 8;
+    viewer.unlocked[2] = true;
+    account.Reset();
+    Check(!account.GetPowerResourceDemandPerTurn(0) && !account.GetResourceExportedExtracted(0) &&
+          !account.IsFullAccessOneStrategic() && !account.IsPreventHarvestResource() &&
+          !account.extra_per_owned_bonus && !account.extra_per_owned_luxury && !viewer.unlocked[2] &&
+          !account.GetReservedResourceAmount(0) && !account.IsBannedResource(1) &&
+          !account.CalculateExcessLuxuries() && account.GetCityResourceAllocation().size() == 1 &&
+          account.archive_id == 0x200005, "reset clears resource rows and preserves assignments and archive");
+    account.ChangeFreeResources(1, 3);
+    account.Uninitialize();
+    Check(account.archive_id == UINT32_MAX && account.Stock()[1].amounts[0] == 3 &&
+          &account.GetPlayer() == &owner, "uninitialize only clears archive");
+}
+
+void RateQueries() {
+    using Values = std::vector<Int>;
+    ResourceDefinition defs[4]{};
+    defs[1].present = false;
+    PlayerResources account{Economic{150}, {iron, iron, std::nullopt, iron}, defs};
+    account.ChangeExportResourceExtracted(-1, 40);
+    account.ChangeExportResourceExtracted(3, INT32_MAX);
+    account.ChangeExportResourceExtracted(3, 1);
+    Check(account.GetResourceExportedExtracted(3) == INT32_MIN && !account.GetResourceExportedExtracted(-1),
+          "signed export counter and sentinel");
+    account.ChangeImportResourceExtracted(3, 3);
+    account.ChangeFreeResourcesExtracted(3, -4);
+    account.ChangeAccumulatedResourcesPerTurn(0, -5);
+    account.ChangeReservedResourceAmount(2, 2);
+    account.Stock()[2].amounts[2] = 6;
+    account.Stock()[1].amounts[2] = 7;
+    account.ChangeImportResourceExtracted(1, 4);
+    account.ChangeAccumulatedResourcesPerTurn(1, 9);
+    account.ChangeReservedResourceAmount(1, 1);
+    account.ChangeResourceStockpileCapModifier(0, 2);
+    Check(account.GetExportedResourceAmounts() == Values{0, 0, 6, 0} &&
+          account.GetReservedResourceAmounts() == Values{0, 0, 2, 0} &&
+          account.GetAccumulatedResourcesPerTurn() == Values{-5, 0, 0, 0} &&
+          account.GetImportedResourcesPerTurn() == Values{0, 0, 0, 3} &&
+          account.GetBonusResourcesPerTurn() == Values{0, 0, 0, -1} &&
+          account.GetResourceStockpileCaps() == Values{78, 0, 0, 75}, "collection indices and sparse slots");
+    ResourceClimate climate;
+    UnitActivation units{4, climate};
+    units.demand = {4, 0, 0, -2};
+    account.ChangePowerResourceDemandPerTurn(3, 2);
+    Check(account.GetPowerResourceDemandsPerTurn() == Values{0, 0, 0, 2} &&
+          account.GetUnitResourceDemandsPerTurn(units) == units.demand &&
+          account.GetUnitResourceDemandPerTurn(3, units) == -512 &&
+          !account.GetUnitResourceDemandPerTurn(-1, units) && !account.GetUnitResourceDemandPerTurn(4, units),
+          "vector demand returns whole values, scalar demand returns Q8");
+}
+
+void Advisor() {
+    ResourceConsumption first{true, 0, 0, 20, 7};
+    PlayerResources stock{Economic{100}, {first, std::nullopt, iron, iron, iron}};
+    ResourceClimate climate;
+    UnitActivation units{4, climate};
+    units.demand = {2, 15, 3, 0, 0x7fffff};
+    stock.ChangePowerResourceDemandPerTurn(0, 1);
+    stock.ChangePowerResourceDemandPerTurn(4, 1);
+    stock.ChangeAccumulatedResourcesPerTurn(0, 2);
+    stock.ChangeAccumulatedResourcesPerTurn(2, 3);
+    stock.ChangeAccumulatedResourcesPerTurn(3, -1);
+    stock.ChangeFreeResources(0, 100);
+    std::vector<Int> events;
+    ResourceEffects signals{};
+    signals.has_tech = [&](Int type) { events.push_back(type); return true; };
+    signals.advisor_negative_rate = [&](Int owner, Int type) {
+        Check(owner == 4, "negative-rate owner");
+        events.push_back(type);
+    };
+    stock.CheckNotifications(units, signals);
+    Check(events == std::vector<Int>{7, 0, 3}, "obsolete probe, strict shortfall, negative rate and Q8 overflow");
+    units.demand[0] = 1;
+    events.clear();
+    stock.CheckNotifications(units, signals);
+    Check(events == std::vector<Int>{7, 3}, "reread live unit demand");
+}
+
+void ResourceSources() {
+    test::ConstructionFixture f;
+    auto& owner = f.game.players[0];
+    owner.id = 0;
+    PlayerResources stock{Economic{100}, {std::nullopt, ResourceConsumption{true, 1, 3, 50}}};
+    stock.Initialize(owner, f.viewer);
+    f.viewer.unlocked = {true, true};
+    f.builder.definitions.resize(1);
+    f.builder.definitions[0].resources = {{1}};
+    const auto a = f.p->index, b = f.neighbor(0)->index, c = f.neighbor(1)->index, d = f.neighbor(2)->index;
+    plot_yield::DistrictState district{0, true};
+    for (auto index : {a, b, c, d}) {
+        auto& tile = f.yields.plots.at(index);
+        tile.owner = 0;
+        tile.resource = index == d ? 0 : 1;
+        tile.district = index == a ? nullptr : &district;
+        tile.improvement = index == a || index == c ? 0 : -1;
+        tile.pillaged = index == c;
+        f.builder.tiles.at(index).resource_count = 2;
+    }
+    Int purchased[]{-1, a, d, b, c};
+    std::vector<ResourceSource> sources{{9, 9, 9, false}};
+    stock.GetResourcesExtractedByCity(f.builder, purchased, sources);
+    Check(sources == std::vector<ResourceSource>{{9, 9, 9, false}, {1, 4, a, false}, {0, 2, d, false},
+          {1, 1, b, false}, {1, 1, c, true}}, "append individual sources in purchased order");
+    std::vector<ResourceSourceSummary> summaries{{0, 5, false}};
+    stock.GetResourcesExtractedByCity(f.builder, purchased, summaries);
+    Check(summaries == std::vector<ResourceSourceSummary>{{0, 7, false}, {1, 9, true}},
+          "merge first match, count complete district without improvement, combine pillage flags");
+    district.pillaged = true;
+    summaries.clear();
+    stock.GetResourcesExtractedByCity(f.builder, purchased, summaries);
+    Check(summaries == std::vector<ResourceSourceSummary>{{1, 4, false}}, "live extractability changes");
+}
+
+void MinorRates() {
+    test::ConstructionFixture f;
+    f.game.players[0].id = 0;
+    PlayerResources stock{Economic{100}, {iron, std::nullopt}};
+    stock.Initialize(f.game.players[0], f.viewer);
+    f.game.lists.minors = {1, 2};
+    diplomacy::DiplomaticRelations relations{3};
+    influence::EnvoyOrders envoys{relations};
+    std::array<influence::PlayerInfluence, 3> influence;
+    std::array<dismissal_commands::Player, 3> levies;
+    for (Int i : {1, 2}) envoys.players.emplace(i, influence::EnvoyPlayer{influence[i], levies[i],
+                                                                       influence::Kind::minor});
+    levies[1].suzerain = 0;
+    PlayerResources minor{Economic{100}, {iron, std::nullopt}};
+    auto& state = f.grants.State(1);
+    PlayerUpkeep upkeep{f.techs, state.techs, state.treasury, f.culture, state.culture, influence[1], minor};
+    f.game.players[1].upkeep = &upkeep;
+    minor.ChangeAccumulatedResourcesPerTurn(0, 3);
+    minor.ChangeAccumulatedResourcesPerTurn(1, 7);
+    Check(stock.GetCityStateResourcesPerTurn(f.game, envoys) == std::vector<Int>{3, 0},
+          "only strategic rates from a tributary");
+    envoys.players.at(1).copy_strategics[0] = 8;
+    Check(stock.GetCityStateResourcesPerTurn(f.game, envoys) == std::vector<Int>{6, 0},
+          "any positive copy count doubles once");
+    levies[1].suzerain = 2;
+    Check(stock.GetCityStateResourcesPerTurn(f.game, envoys) == std::vector<Int>{0, 0},
+          "suzerain change observed");
 }
 
 void Mine() {
@@ -312,6 +492,11 @@ void Maintenance() {
 
 int main() {
     try {
+        ResourceOwner();
+        RateQueries();
+        Advisor();
+        ResourceSources();
+        MinorRates();
         Mine();
         Accounts();
         Lifecycle();

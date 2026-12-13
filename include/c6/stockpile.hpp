@@ -12,6 +12,11 @@
 namespace c6 {
 
 namespace found_city { struct CityResources; }
+namespace initialization { struct Player; struct Initializer; }
+namespace influence { struct EnvoyOrders; }
+namespace builder { struct World; }
+namespace plot_yield { struct Player; }
+struct UnitActivation;
 
 enum class ResourceOwnership : std::int32_t { Owned, Imported, Exported };
 
@@ -45,6 +50,18 @@ struct CityResource {
     std::uint32_t city;
     std::int32_t resource;  // Definition index.
     bool operator==(const CityResource&) const = default;
+};
+
+struct ResourceSource {
+    std::int32_t resource, amount, plot;
+    bool pillaged;
+    bool operator==(const ResourceSource&) const = default;
+};
+
+struct ResourceSourceSummary {
+    std::int32_t resource, amount;
+    bool pillaged;
+    bool operator==(const ResourceSourceSummary&) const = default;
 };
 
 struct ResourceConsumption {
@@ -113,6 +130,7 @@ struct ResourceEffects {
     // A bound roster (even empty) runs the player's allocator instead of allocate_luxuries.
     std::optional<std::span<const LuxuryCity>> luxury_cities{};
     std::optional<std::int32_t> chronology{};
+    std::function<void(std::int32_t player, std::int32_t resource)> advisor_negative_rate{};
     std::function<void()> report_luxuries{};  // 0x3f5e7f8d, player bound.
 };
 
@@ -124,8 +142,17 @@ public:
                     std::span<const ResourceDefinition> definitions = {});
     explicit PlayerResources(std::span<const ResourceDefinition> definitions);
 
+    void Initialize(initialization::Player&, plot_yield::Player&);
+    void Reset();
+    void Uninitialize();
+    [[nodiscard]] const initialization::Player& GetPlayer() const;
+    [[nodiscard]] initialization::Player& EditPlayer();
+    std::uint32_t archive_id = UINT32_MAX;
+
     [[nodiscard]] std::span<ResourceStock> Stock() noexcept { return stock_; }
-    [[nodiscard]] std::span<const CityResource> Assignments() const noexcept { return assignments_; }
+    [[nodiscard]] std::span<const CityResource> GetCityResourceAllocation() const noexcept;
+    [[nodiscard]] std::span<const CityResource> Assignments() const noexcept { return GetCityResourceAllocation(); }
+    [[nodiscard]] std::int32_t CalculateExcessLuxuries() const;
 
     std::int32_t extra_per_owned_luxury = 0;
     std::int32_t extra_per_owned_bonus = 0;
@@ -144,6 +171,22 @@ public:
         std::int32_t type, bool subtract_reserved = true) const noexcept;
     [[nodiscard]] bool HasResource(std::int32_t type, ResourceOwnership ownership) const noexcept;
     [[nodiscard]] std::vector<std::int32_t> GetAvailableResourceAmounts() const;
+    [[nodiscard]] std::vector<std::int32_t> GetExportedResourceAmounts() const;
+    [[nodiscard]] std::vector<std::int32_t> GetReservedResourceAmounts() const;
+    [[nodiscard]] std::vector<std::int32_t> GetAccumulatedResourcesPerTurn() const;
+    [[nodiscard]] std::vector<std::int32_t> GetImportedResourcesPerTurn() const;
+    [[nodiscard]] std::vector<std::int32_t> GetBonusResourcesPerTurn() const;
+    [[nodiscard]] std::vector<std::int32_t> GetResourceStockpileCaps() const;
+    [[nodiscard]] std::vector<std::int32_t> GetCityStateResourcesPerTurn(
+        const initialization::Initializer&, const influence::EnvoyOrders&) const;
+    void GetResourcesExtractedByCity(const builder::World&, std::span<const std::int32_t> purchased,
+                                     std::vector<ResourceSource>&) const;
+    void GetResourcesExtractedByCity(const builder::World&, std::span<const std::int32_t> purchased,
+                                     std::vector<ResourceSourceSummary>&) const;
+    [[nodiscard]] std::int32_t GetUnitResourceDemandPerTurn(std::int32_t, const UnitActivation&) const;
+    [[nodiscard]] std::vector<std::int32_t> GetUnitResourceDemandsPerTurn(const UnitActivation&) const;
+    [[nodiscard]] std::vector<std::int32_t> GetPowerResourceDemandsPerTurn() const;
+    void CheckNotifications(const UnitActivation&, const ResourceEffects& = {}) const;
     void ChangeResourceAmount(std::int32_t id, ResourceOwnership kind, std::int32_t delta,
                               const ResourceEffects& effects = {});
     void ChangeFreeResources(std::int32_t id, std::int32_t delta, const ResourceEffects& effects = {});
@@ -153,6 +196,8 @@ public:
     [[nodiscard]] std::int32_t GetExtraAccumulationModifier(std::int32_t id) const;
     void ChangeExtraAccumulationModifier(std::int32_t id, std::int32_t delta);
     [[nodiscard]] std::int32_t GetResourceImportedExtracted(std::int32_t id) const;
+    [[nodiscard]] std::int32_t GetResourceExportedExtracted(std::int32_t id) const;
+    void ChangeExportResourceExtracted(std::int32_t id, std::int32_t delta);
     void ChangeImportResourceExtracted(std::int32_t id, std::int32_t delta);
     [[nodiscard]] std::int32_t GetFreeResourcesExtracted(std::int32_t id) const;
     void ChangeFreeResourcesExtracted(std::int32_t id, std::int32_t delta);
@@ -200,11 +245,13 @@ private:
     struct Account {
         std::int32_t cap_modifier = 0;
         std::int32_t extra = 0;
-        std::int32_t imported = 0;
+        std::int32_t imported = 0, exported = 0;
         std::int32_t free = 0;
         std::int32_t accumulated_q8 = 0;
         std::int32_t power_demand_q8 = 0;
     };
+    initialization::Player* player_ = nullptr;
+    plot_yield::Player* viewer_ = nullptr;
     bool full_access_one_strategic_ = false;
     std::int32_t prevent_harvest_ = 0;
     Economic economic_;

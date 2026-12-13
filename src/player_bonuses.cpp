@@ -1,5 +1,6 @@
 #include "c6/player_bonuses.hpp"
 #include "c6/found_city.hpp"
+#include "c6/pillage.hpp"
 
 #include <algorithm>
 
@@ -16,6 +17,52 @@ Id pillage_amount(Id amount_q8) {
     return amount > 9 ? amount : static_cast<Id>(100u * amount - 100u);
 }
 } // namespace
+
+// Linux XP2 RVA 0x2958a70
+Id Bonuses::GetTypeIndex(Hash type) const {
+    if (type < flat.size()) return static_cast<Id>(type);
+    if (!IsHash(type)) return -1;
+    const auto row = std::ranges::find(flat, type, &FlatBonus::hash);
+    return row == flat.end() ? -1 : static_cast<Id>(row - flat.begin());
+}
+
+// Linux XP2 RVA 0x2952cb0
+Id Bonuses::GetIndex(Hash type) const { return GetTypeIndex(type); }
+
+// Linux XP2 RVA 0x2a568b0
+Id Bonuses::GetFlatBonus(Hash type) const {
+    const Id index = GetIndex(type);
+    if (index == -1 || (policies && civics::PlayerCulture::IsInAnarchy(*policies))) return 0;
+    return flat[index].amount;
+}
+
+// Linux XP2 RVA 0x2a56900
+Id Bonuses::GetTotalBonus(Hash type) const { return GetFlatBonus(type); }
+
+// Linux XP2 RVA 0x2a56910
+void Bonuses::ChangeFlatBonus(Hash type, Id delta) {
+    const Id index = GetIndex(type);
+    if (index != -1) change(flat[index].amount, delta);
+}
+
+// Linux XP2 RVA 0x234c2b0
+bool AdjustFlatBonus::Initialize(Id amount_q8, const std::string& bonus_type) {
+    amount = AsInt(amount_q8);
+    bonus = initialization::MakeHash(bonus_type.c_str());
+    return true;
+}
+
+// Linux XP2 RVA 0x234c3a0
+bool AdjustFlatBonus::Apply(Bonuses& target) const {
+    target.ChangeFlatBonus(bonus, amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x234c3c0
+bool AdjustFlatBonus::Remove(Bonuses& target) const {
+    target.ChangeFlatBonus(bonus, negative(amount));
+    return true;
+}
 
 // Linux XP2 RVA 0x24215a0
 void Bonuses::ChangeNumberOfModifiedCityTiles(Id amount) {

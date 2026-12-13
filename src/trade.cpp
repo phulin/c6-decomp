@@ -303,6 +303,10 @@ void Player::OnPlayersMet(const Manager& game, const Player* first, const Player
     if (!first || !second || !first->major || !second->major) return;
     if (first->GetPlayer() != GetPlayer() && second->GetPlayer() != GetPlayer()) return;
     if (GetTradeRouteCapacityIncreaseOnMeeting() <= 0) return;
+    ChangeCapacity(game, GetTradeRouteCapacityIncreaseOnMeeting());
+}
+
+void Player::ChangeCapacity(const Manager& game, Int delta) {
     // Share the existing capacity implementation. Publish the write before its report.
     score::Player trade;
     trade.id = GetPlayer();
@@ -311,7 +315,7 @@ void Player::OnPlayersMet(const Manager& game, const Player* first, const Player
         capacity = trade.GetOutgoingRouteCapacity();
         if (game.effects.report_capacity) game.effects.report_capacity(id);
     };
-    trade.ChangeOutgoingRouteCapacity(GetTradeRouteCapacityIncreaseOnMeeting());
+    trade.ChangeOutgoingRouteCapacity(delta);
 }
 
 // Linux XP2 RVA 0x2b97680
@@ -674,6 +678,27 @@ void Route::Initialize(Int number, Int start, UnitID unit, CityID from, CityID t
     finalizing = false;
 }
 
+// Linux XP2 RVA 0x2c0db10
+Int Route::GetID() const { return id; }
+
+// Linux XP2 RVA 0x2bfd7f0
+UnitID Route::GetTraderUnit() const { return trader; }
+
+// Linux XP2 RVA 0x2c11a20
+Int Route::GetResourceTypeAttached() const { return resource; }
+
+// Linux XP2 RVA 0x2c11a30
+Int Route::GetResourceAmountAttached() const { return resource_amount; }
+
+// Linux XP2 RVA 0x2c11a40
+void Route::SetResourceAttached(Int type, Int amount) {
+    resource = type;
+    resource_amount = amount;
+}
+
+// Linux XP2 RVA 0x2c0d2b0
+void Route::SetFinalizing() { finalizing = true; }
+
 // Linux XP2 RVA 0x2c11860
 void Route::AdjustOriginYieldAmount(Int yield, Int delta) {
     if (static_cast<unsigned>(yield) < origin_bonus.size())
@@ -992,7 +1017,7 @@ void copy_removed(Edge& edge, Route& removed) {
 // Linux XP2 RVA 0x2bf9dc0
 void Graph::RemoveRouteByUnit(UnitID unit, Route& removed) {
     for (auto& edge : edges) {
-        if (edge.active && edge.route.trader == unit) {
+        if (edge.active && edge.route.GetTraderUnit() == unit) {
             copy_removed(edge, removed);
             return;
         }
@@ -1408,6 +1433,11 @@ bool CityTrade::HasInactiveTradingPost(Int owner, const Manager& game) const {
 void CityTrade::SetHasConstructedTradingPost(Int owner, bool value, Manager* game) {
     if (static_cast<unsigned>(owner) >= posts.size() || posts[owner] == value) return;
     posts[owner] = value;
+    // A found-city record and the manager can expose two views of one native city.
+    if (game) {
+        if (auto* view = city(*game, GetCity()); view && view != this)
+            view->SetHasConstructedTradingPost(owner, value, nullptr);
+    }
     if (game && game->effects.post_changed) game->effects.post_changed(GetCity(), owner, value);
 }
 
@@ -1685,7 +1715,7 @@ Route& Manager::CreateTempRoute(CityID from, CityID to, Int) {
 // Linux XP2 RVA 0x2c06540
 void Manager::DestroyTempRoute(const Route& route) {
     for (auto& current : temporary) {
-        if (current.id == route.id) {
+        if (current.GetID() == route.GetID()) {
             current = temporary.back();
             temporary.pop_back();
             return;
@@ -1707,11 +1737,13 @@ bool Manager::StartRoute(Unit& unit, CityID from, CityID to, Int resource) {
     next_id = add(next_id, 1);
     route.Initialize(id, turn, unit.key, from, to, yield_count);
     unit.SetActiveRoute(from, to, effects.active_route);
+    // The stock admission check above currently rejects all attached types.
+    if (resource != -1) route.SetResourceAttached(resource, 1);
     graph.AddRouteToCity(from, to, route);
     if (game_signals) game_signals->resource_traded.Emit(resource, from, to);
     if (effects.resource) effects.resource(resource, from, to);
     if (auto* temp = EditTempRoute(from, to)) {
-        temp->finalizing = true;
+        temp->SetFinalizing();
         if (effects.finalizing) effects.finalizing(*temp);
         DestroyTempRoute(*temp);
     }
@@ -1826,9 +1858,9 @@ void Manager::CleanupRemovedRoute(const Route& route, bool relocate, Int reason)
     auto& player = players.at(from.owner);
     const auto* path = graph.GetPathToCity(from, to);
     if (path) UpdateCitiesAlongPath(*path, from.owner, -1);
-    if (game_signals) game_signals->resource_traded.Emit(route.resource, to, from);
-    if (effects.resource) effects.resource(route.resource, to, from);
-    auto it = std::ranges::find_if(player.units, [&](const Unit& u) { return u.key.id == route.trader.id; });
+    if (game_signals) game_signals->resource_traded.Emit(route.GetResourceTypeAttached(), to, from);
+    if (effects.resource) effects.resource(route.GetResourceTypeAttached(), to, from);
+    auto it = std::ranges::find_if(player.units, [&](const Unit& u) { return u.key.id == route.GetTraderUnit().id; });
     if (it != player.units.end() && relocate && map.IsPlot(it->plot) && !it->dead && !it->delayed_death) {
         const auto* origin = city(*this, from);
         RelocateTrader(&*it, origin && !origin->delayed_death ? origin->plot : -1);

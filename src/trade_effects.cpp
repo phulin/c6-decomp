@@ -1,5 +1,7 @@
 #include "c6/trade_effects.hpp"
 #include "c6/player_effects.hpp"
+#include "c6/builder_operations.hpp"
+#include "c6/unit_pillage.hpp"
 
 #include <algorithm>
 
@@ -15,6 +17,117 @@ Int negative(Int amount) {
     return static_cast<Int>(0u - static_cast<std::uint32_t>(amount));
 }
 } // namespace
+
+// Linux XP2 RVA 0x23547f0
+bool AdjustTradeRouteCapacity::Initialize(const Arguments& args) {
+    amount = AsInt(args.amount_q8);
+    return true;
+}
+
+// Linux XP2 RVA 0x2354870
+bool AdjustTradeRouteCapacity::Apply(Player& player, const trade::Manager& game) const {
+    player.ChangeCapacity(game, amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2354890
+bool AdjustTradeRouteCapacity::Remove(Player& player, const trade::Manager& game) const {
+    player.ChangeCapacity(game, negative(amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x23dd920
+bool TradeRouteDisable::Initialize(const Arguments& args) {
+    majors = args.international_majors;
+    minors = args.international_minors;
+    domestic = args.domestic;
+    return true;
+}
+
+// Linux XP2 RVA 0x23dd9e0
+bool TradeRouteDisable::Apply(Player& player, trade::Manager& game) const {
+    if (majors) player.ChangeInternationalMajorsTradeDisabledCount(game, 1);
+    if (minors) player.ChangeInternationalMinorsTradeDisabledCount(game, 1);
+    if (domestic) player.ChangeDomesticTradeDisabledCount(game, 1);
+    return true;
+}
+
+// Linux XP2 RVA 0x23dda50
+bool TradeRouteDisable::Remove(Player& player, trade::Manager& game) const {
+    if (majors) player.ChangeInternationalMajorsTradeDisabledCount(game, -1);
+    if (minors) player.ChangeInternationalMinorsTradeDisabledCount(game, -1);
+    if (domestic) player.ChangeDomesticTradeDisabledCount(game, -1);
+    return true;
+}
+
+// Linux XP2 RVA 0x2369cd0
+bool GrantCityRoadToCapital::Apply(const found_city::Record& city, trade::Manager& trade,
+                                   builder::Routes& routes) const {
+    const auto& world = routes.map.build.game;
+    const auto& game = world.grants.game;
+    const auto owner = city.GetOwner();
+    if (!game.map) return false;
+    for (const auto id : game.players.at(owner).city_order) {
+        const auto& candidate = world.players.at(owner).cities.at(id);
+        if (!candidate.IsCapital()) continue;
+        routes.PlaceRouteForPlayer(trade, &city.trade, &candidate.trade, city.GetOwner());
+        break;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2369d40
+bool GrantCityRoadToCapital::Remove() const { return false; }
+
+// Linux XP2 RVA 0x2369d50
+bool GrantCityRoadToCapital::SupportsRemove() const { return false; }
+
+// Linux XP2 RVA 0x2369d80
+bool GrantCityTradingPost::Apply(found_city::Record& city, trade::Manager* game) const {
+    city.trade.SetHasConstructedTradingPost(city.GetOwner(), true, game);
+    return false;
+}
+
+// Linux XP2 RVA 0x2369dc0
+bool GrantCityTradingPost::Remove() const { return false; }
+
+// Linux XP2 RVA 0x2369dd0
+bool GrantCityTradingPost::SupportsRemove() const { return false; }
+
+// Linux XP2 RVA 0x23dd190
+bool GrantRouteInRadius::Initialize(const Arguments& args) {
+    radius = AsInt(args.radius_q8);
+    route = args.route;
+    return true;
+}
+
+// Linux XP2 RVA 0x23dd250
+bool GrantRouteInRadius::Apply(const Map::Plot* center, builder::Routes& routes) const {
+    if (static_cast<unsigned>(route) >= routes.definitions.size()) return true;
+    const Int value = routes.definitions[route].GetPlacementValue();
+    if (!center) return true;
+    auto& build = routes.map.build;
+    const auto& rules = build.yields;
+    for (Int dr = -radius; dr <= radius; ++dr) {
+        for (Int dq = -radius; dq <= radius; ++dq) {
+            const auto* plot = rules.map.GetPlotFromDeltaWithRangeCheck(center->location, dq, dr, radius);
+            if (!plot) continue;
+            const auto& tile = rules.plots.at(plot->index);
+            if (tile.impassable) continue;
+            if (tile.IsWater(rules.defs)) {
+                const auto& city = build.game.plots.at(plot->index);
+                if (!city.HasCityAttributes() || !city.AreAllDomainsValid(4)) continue;
+            }
+            const auto old = routes.map.routes.at(plot->index).GetRouteType();
+            if (old != -1 && routes.definitions.at(old).GetPlacementValue() >= value) continue;
+            routes.SetRouteType(plot, route, rules.plots.at(center->index).GetOwner());
+        }
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x23dd450
+bool GrantRouteInRadius::Remove() const { return false; }
 
 // Linux XP2 RVA 0x2348050
 bool AdjustCityTradeRouteYieldForDomestic::Initialize(const Arguments& args) {

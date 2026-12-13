@@ -11,6 +11,8 @@
 #include "c6/training.hpp"
 #include "c6/unit_lifetime.hpp"
 #include "c6/visibility.hpp"
+#include "c6/upkeep.hpp"
+#include "c6/player_bonuses.hpp"
 #include "construction_fixture.hpp"
 
 #include <iostream>
@@ -139,6 +141,13 @@ void experience_modifiers() {
     f.xp.Reset();
     expect(e.GetExperienceModifier(true) == 281 && e.CanEarnExperience(),
            "reset reaches village and combat view, retaining government bonus");
+    player_effects::Bonuses bonuses{f.game.players[0]};
+    bonuses.policies = &f.grants.State(0).policies;
+    bonuses.flat = {{0xc819e0a3, 50}};
+    e.bonuses = &bonuses;
+    expect(e.GetExperienceModifier(false) == 384, "live government experience bonus");
+    f.grants.State(0).policies.anarchy_end = 1;
+    expect(e.GetExperienceModifier(false) == 256, "anarchy suppresses government experience bonus");
 }
 
 void eligibility() {
@@ -262,12 +271,38 @@ void yield_grant() {
     auto& gold = f.grants.State(0).treasury;
     f.hut.plots = &f.yields;
     f.grants.economic = Economic{150};
-    GrantYield reward{f.defs.types.gold, 25, true};
+    GrantYield reward;
+    expect(reward.Initialize() && !reward.amount && !reward.scale && reward.yield == -1 &&
+           reward.Initialize(-257, false, 3) && reward.amount == -2 && reward.yield == 3 &&
+           reward.Initialize(25 * 256 + 100, true, f.defs.types.gold), "whole amount, scale and yield");
     expect(!reward(f.hut, {0}) && reward.amount == 37 && gold.GetGoldBalance() == 37 * 256,
            "yield effect mutates its integer amount before granting Q8");
     reward.scale = false;
     reward(f.hut, {0});
-    expect(gold.GetGoldBalance() == 74 * 256, "unscaled second grant");
+    expect(!reward.Remove() && !reward.SupportsRemove() && gold.GetGoldBalance() == 74 * 256,
+           "unscaled second grant cannot be reversed");
+}
+
+void rate_grant() {
+    Fixture f;
+    f.hut.plots = &f.yields;
+    f.defs.yields = {{plot_yield::food}, {plot_yield::production}, {plot_yield::gold},
+                     {plot_yield::science}, {plot_yield::culture}, {plot_yield::faith}};
+    auto& owner = f.grants.State(0);
+    influence::PlayerInfluence influence;
+    PlayerResources stock{Economic{100}, {}};
+    PlayerUpkeep active{f.techs, owner.techs, owner.treasury, f.culture, owner.culture, influence, stock};
+    f.game.players[0].upkeep = &active;
+    GrantYieldBasedOnCurrentYieldRate give;
+    expect(give.Initialize() && give.base == -1 && give.grant == -1 && !give.multiplier_q8 &&
+           !give(f.hut, {0}) && !owner.treasury.GetGoldBalance(), "missing arguments");
+    active.science.tributaries_q8 = 3 * 256 + 128;
+    expect(give.Initialize(f.defs.types.gold, f.defs.types.science, 384) && !give(f.hut, {0}) &&
+           owner.treasury.GetGoldBalance() == 5 * 256, "multiply full Q8 science before flooring to gold");
+    active.science.tributaries_q8 = 1;
+    expect(give.Initialize(f.defs.types.gold, f.defs.types.science, -1) && !give(f.hut, {0}) &&
+           !give.Remove() && !give.SupportsRemove() && owner.treasury.GetGoldBalance() == 4 * 256 &&
+           !f.gameplay.calls, "negative fractional grant rounds down and persists");
 }
 
 struct Health : combat::HealthEffects {
@@ -585,12 +620,15 @@ void strategic() {
     PlayerResources stock(Economic{100}, {row, row, row});
     f.hut.resources[0] = &stock;
     stock.Stock()[2].amounts[0] = 45;
-    AdjustMostAdvancedStrategicResourceCount grant{20};
+    AdjustMostAdvancedStrategicResourceCount grant;
+    expect(grant.Initialize(-257) && grant.amount == -2 && grant.Initialize() && grant.amount == 0 &&
+           grant.Initialize(20 * 256 + 128), "whole strategic grant");
     expect(grant(f.hut, {0}) && stock.Stock()[2].amounts[0] == 65,
            "last tied advanced resource, no immediate cap clamp");
     expect(grant(f.hut, {0}) && stock.Stock()[1].amounts[0] == 20, "skip full stock");
     stock.Stock()[1].amounts[0] = stock.Stock()[0].amounts[0] = 50;
-    expect(!grant(f.hut, {0}), "none eligible");
+    expect(!grant(f.hut, {0}) && !grant.Remove() && !grant.SupportsRemove() &&
+           stock.Stock()[2].amounts[0] == 65, "none eligible, earlier grants persist");
 }
 
 struct Operations : skip_turn::Effects {
@@ -802,6 +840,7 @@ int main() try {
     eligibility();
     selection();
     yield_grant();
+    rate_grant();
     healing();
     experience_grant();
     relic_grant();

@@ -7,6 +7,7 @@
 #include "c6/harvest.hpp"
 #include "c6/healing.hpp"
 #include "c6/plot_yield.hpp"
+#include "c6/player_bonuses.hpp"
 #include "c6/relations.hpp"
 #include "c6/relics.hpp"
 #include "c6/research_effects.hpp"
@@ -102,7 +103,7 @@ bool Experience::CanEarnExperience() const {
 }
 
 Int Experience::GetExperienceModifier(bool attacking) const {
-    return state.GetExperienceModifier(attacking, government_bonus);
+    return state.GetExperienceModifier(attacking, bonuses ? bonuses->GetTotalBonus(0xc819e0a3) : government_bonus);
 }
 
 // Linux XP2 RVA 0x2b068e0
@@ -184,6 +185,14 @@ const SubType* GoodyHut::GetNewType(const Unit* unit, const Plot* plot, Int impr
     return &chosen;
 }
 
+// Linux XP2 RVA 0x236ebf0
+bool GrantYield::Initialize(Int amount_q8, bool scale_amount, Int yield_type) {
+    amount = amount_q8 >> 8;
+    scale = scale_amount;
+    yield = yield_type;
+    return true;
+}
+
 // Linux XP2 RVA 0x236ece0
 bool GrantYield::operator()(GoodyHut& hut, const Subject& target) {
     if (scale) amount = hut.grants.AdjustForGameSpeed(amount);
@@ -191,6 +200,37 @@ bool GrantYield::operator()(GoodyHut& hut, const Subject& target) {
                           required(hut.plots).defs.types);
     return false;
 }
+
+// Linux XP2 RVA 0x236ed40
+bool GrantYield::Remove() const { return false; }
+
+// Linux XP2 RVA 0x236ed50
+bool GrantYield::SupportsRemove() const { return false; }
+
+// Linux XP2 RVA 0x236ed80
+bool GrantYieldBasedOnCurrentYieldRate::Initialize(Int yield_to_grant, Int yield_to_base_on, Int multiplier) {
+    grant = yield_to_grant;
+    base = yield_to_base_on;
+    multiplier_q8 = multiplier;
+    return true;
+}
+
+// Linux XP2 RVA 0x236ee80
+bool GrantYieldBasedOnCurrentYieldRate::operator()(GoodyHut& hut, const Subject& target) const {
+    const auto& defs = required(hut.plots).defs;
+    const auto& player = hut.grants.game.players.at(target.player);
+    const Int rate = player.GetYieldRate(Hash(base), defs);
+    const Int product = static_cast<Int>((std::int64_t{rate} * multiplier_q8) >> 8);
+    // AsInt followed by the whole-number constructor drops the Q8 fraction.
+    hut.grants.GrantYield(target.player, grant, product & ~255, defs.types);
+    return false;
+}
+
+// Linux XP2 RVA 0x236eef0
+bool GrantYieldBasedOnCurrentYieldRate::Remove() const { return false; }
+
+// Linux XP2 RVA 0x236ef00
+bool GrantYieldBasedOnCurrentYieldRate::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x2358100
 bool AdjustUnitHeal::operator()(GoodyHut& hut, const Subject& target) const {
@@ -348,6 +388,12 @@ bool GrantPlayerRandomTechnology::operator()(GoodyHut& hut, const Subject& targe
     return research_effects::GrantPlayerRandomTechnology{count}.Apply(&player);
 }
 
+// Linux XP2 RVA 0x23d1ed0
+bool AdjustMostAdvancedStrategicResourceCount::Initialize(Int amount_q8) {
+    amount = amount_q8 >> 8;
+    return true;
+}
+
 // Linux XP2 RVA 0x23d1f50
 bool AdjustMostAdvancedStrategicResourceCount::operator()(GoodyHut& hut, const Subject& target) const {
     const auto& rules = required(hut.plots);
@@ -368,6 +414,12 @@ bool AdjustMostAdvancedStrategicResourceCount::operator()(GoodyHut& hut, const S
     hut.resources.at(target.player)->ChangeResourceAmount(best, ResourceOwnership::Owned, amount, effects);
     return true;
 }
+
+// Linux XP2 RVA 0x23d2180
+bool AdjustMostAdvancedStrategicResourceCount::Remove() const { return false; }
+
+// Linux XP2 RVA 0x23d2190
+bool AdjustMostAdvancedStrategicResourceCount::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x2c49380
 Unit* Upgrade::GoodyHutUpgradeUnit(GoodyHut& hut, Unit* old) const {

@@ -1,5 +1,7 @@
 #include "c6/resource_effects.hpp"
 
+#include "c6/builder.hpp"
+#include "c6/resource_reveal.hpp"
 #include "c6/deals.hpp"
 #include "c6/found_city.hpp"
 #include "c6/player_effects.hpp"
@@ -165,6 +167,74 @@ bool change_cap(PlayerResources& player, Id resource, Id delta, const ResourceEf
 } // namespace
 
 using player_effects::AsInt;
+
+namespace {
+void grant_resource(builder::Player& player, Id resource, Id amount) {
+    if (!player.stock) throw std::logic_error("missing grant resource account");
+    player.stock->ChangeFreeResources(resource, amount, player.effects);
+}
+} // namespace
+
+// Linux XP2 RVA 0x236acc0
+bool GrantFreeResourceFromUnitPlot::Initialize(const Arguments& args) {
+    amount = AsInt(args.amount_q8);
+    return true;
+}
+
+// Linux XP2 RVA 0x236ad40
+bool GrantFreeResourceFromUnitPlot::Apply(const initialization::StartingUnit& unit, builder::World& world) const {
+    const auto& rules = world.yields;
+    const Id owner = unit.GetOwner();
+    const auto* plot = unit.GetPlot(rules.map);
+    if (plot) {
+        const Id type = rules.GetVisibleResource(owner, GrowthPlots::GetResourceType(rules.plots.at(plot->index)));
+        if (type != -1) grant_resource(world.players.at(owner), type, amount);
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x236adc0
+bool GrantFreeResourceFromUnitPlot::Remove() const { return false; }
+
+// Linux XP2 RVA 0x236add0
+bool GrantFreeResourceFromUnitPlot::SupportsRemove() const { return false; }
+
+// Linux XP2 RVA 0x236ae00
+bool GrantFreeResourceInCity::Initialize(const Arguments& args) {
+    amount = AsInt(args.amount_q8);
+    resource = args.resource_type;
+    return true;
+}
+
+// Linux XP2 RVA 0x236aec0
+bool GrantFreeResourceInCity::Apply(const Record& city, builder::World& world) const {
+    grant_resource(world.players.at(city.GetOwner()), resource, amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x236aef0
+bool GrantFreeResourceInCity::Remove(const Record& city, builder::World& world) const {
+    grant_resource(world.players.at(city.GetOwner()), resource, negate(amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x236af40
+bool GrantFreeResourceVisibility::Initialize(const Arguments& args) {
+    resource = args.resource_type;
+    return true;
+}
+
+// Linux XP2 RVA 0x236afb0
+bool GrantFreeResourceVisibility::Apply(resource_reveal::Resources& player) const {
+    player.SetFreeResourceVisibility(resource);
+    return false;
+}
+
+// Linux XP2 RVA 0x236afd0
+bool GrantFreeResourceVisibility::Remove() const { return false; }
+
+// Linux XP2 RVA 0x236afe0
+bool GrantFreeResourceVisibility::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x23a39c0
 bool AdjustCityResourceHarvestBonus::Initialize(const Arguments& args) {

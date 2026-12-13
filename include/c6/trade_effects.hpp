@@ -2,6 +2,8 @@
 
 #include "c6/trade.hpp"
 
+namespace c6::builder { struct Routes; }
+namespace c6::found_city { struct Record; }
 namespace c6::trade_effects {
 
 using trade::CityTrade;
@@ -16,6 +18,41 @@ struct Arguments {
     bool origin = false, destination = false;
     bool affect_origin = false, affect_destination = false;
     Int improvement = -1, terrain = -1;
+    Int radius_q8 = 0, route = -1;
+    bool international_majors = false, international_minors = false;
+};
+
+struct AdjustTradeRouteCapacity {
+    Int amount = 0;
+    bool Initialize(const Arguments&);
+    bool Apply(Player&, const trade::Manager&) const;
+    bool Remove(Player&, const trade::Manager&) const;
+};
+
+struct TradeRouteDisable {
+    bool majors = false, minors = false, domestic = false;
+    bool Initialize(const Arguments&);
+    bool Apply(Player&, trade::Manager&) const;
+    bool Remove(Player&, trade::Manager&) const;
+};
+
+struct GrantCityRoadToCapital {
+    bool Apply(const found_city::Record&, trade::Manager&, builder::Routes&) const;
+    bool Remove() const;
+    bool SupportsRemove() const;
+};
+
+struct GrantCityTradingPost {
+    bool Apply(found_city::Record&, trade::Manager*) const;
+    bool Remove() const;
+    bool SupportsRemove() const;
+};
+
+struct GrantRouteInRadius {
+    Int radius = 0, route = -1;
+    bool Initialize(const Arguments&);
+    bool Apply(const Map::Plot* center, builder::Routes&) const;
+    bool Remove() const;
 };
 
 struct AdjustCityTradeRouteYieldForDomestic {

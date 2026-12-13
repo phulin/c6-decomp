@@ -13,6 +13,33 @@ void check(bool ok, const char* why) {
     if (!ok) throw std::runtime_error(why);
 }
 
+void flat_bonus() {
+    Player owner;
+    Bonuses b{owner};
+    policies::Rules rules;
+    policies::PlayerPolicies policies{rules};
+    b.policies = &policies;
+    const auto key = initialization::MakeHash("BONUS_TEST");
+    b.flat = {{0x7000, 9}, {key, 0}, {7, 4}};
+    check(b.GetTypeIndex(0) == 0 && b.GetTypeIndex(key) == 1 &&
+          b.GetIndex(7) == -1 && b.GetIndex(0x8000) == -1, "direct and hashed bonus lookup");
+    AdjustFlatBonus effect;
+    check(effect.Initialize() && effect.bonus == initialization::MakeHash("") && effect.amount == 0 &&
+          effect.Initialize(-257, "BONUS_TEST") && effect.bonus == key && effect.amount == -2 &&
+          effect.Apply(b) && b.GetFlatBonus(1) == -2 && b.GetTotalBonus(key) == -2, "negative flat bonus");
+    policies.anarchy_end = 0;
+    check(!b.GetFlatBonus(0) && !b.GetTotalBonus(key) && effect.Remove(b) && effect.Apply(b),
+          "anarchy suppresses reads and allows changes");
+    b.ChangeFlatBonus(1, 3);
+    policies.anarchy_end = -1;
+    check(b.GetTotalBonus(key) == 1 && effect.Remove(b) && b.GetFlatBonus(key) == 3,
+          "flat bonus survives anarchy");
+    b.ChangeFlatBonus(2, INT32_MAX);
+    check(b.GetFlatBonus(2) == INT32_MIN + 3 && effect.Initialize(512, "MISSING") &&
+          effect.Apply(b) && effect.Remove(b) && !b.GetFlatBonus(effect.bonus) &&
+          b.GetFlatBonus(0) == 9, "wrap and missing bonus");
+}
+
 void amounts() {
     Player p;
     Bonuses b{p};
@@ -192,6 +219,7 @@ void handlers() {
 } // namespace
 
 int main() try {
+    flat_bonus();
     amounts();
     assignments();
     handlers();

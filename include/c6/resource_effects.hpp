@@ -2,6 +2,9 @@
 
 #include "c6/stockpile.hpp"
 
+namespace c6::builder { struct World; }
+namespace c6::resource_reveal { struct Resources; }
+namespace c6::initialization { struct StartingUnit; }
 namespace c6::deals { struct Player; }
 namespace c6::found_city {
 // A standalone record can be constructed before the map and definitions exist.
@@ -130,6 +133,29 @@ struct AdjustPlayerOwnedLuxuryAmenities {
     bool Initialize(const Arguments&);
     bool Apply(PlayerResources& player, const ResourceEffects& effects = {}) const;
     bool Remove(PlayerResources& player, const ResourceEffects& effects = {}) const;
+};
+
+struct GrantFreeResourceFromUnitPlot {
+    Id amount = 0;
+    bool Initialize(const Arguments&);
+    bool Apply(const initialization::StartingUnit&, builder::World&) const;
+    bool Remove() const;
+    bool SupportsRemove() const;
+};
+
+struct GrantFreeResourceInCity {
+    Id amount = 0, resource = -1;
+    bool Initialize(const Arguments&);
+    bool Apply(const Record&, builder::World&) const;
+    bool Remove(const Record&, builder::World&) const;
+};
+
+struct GrantFreeResourceVisibility {
+    Id resource = -1;
+    bool Initialize(const Arguments&);
+    bool Apply(resource_reveal::Resources&) const;
+    bool Remove() const;
+    bool SupportsRemove() const;
 };
 
 struct GrantPlayerFreeResourceExtracted {

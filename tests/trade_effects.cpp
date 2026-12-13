@@ -31,6 +31,71 @@ void verify(Effect effect, Target& target, Int Row::*field, Int expected, bool r
     value = 0;
 }
 
+void restrictions() {
+    c6::Map map{12, 8, true, false};
+    Manager game{map};
+    auto& player = game.players[0];
+    player.Initialize(0, true, {});
+    game.players[1].Initialize(1, true, {});
+    game.players[2].Initialize(2, true, {});
+    game.players[2].major = false;
+    std::vector<Int> capacities;
+    game.effects.report_capacity = [&](Int id) {
+        check(id == 0, "capacity report owner");
+        capacities.push_back(player.capacity);
+    };
+    AdjustTradeRouteCapacity capacity;
+    check(capacity.Initialize({}) && capacity.Apply(player, game) && capacities.empty() &&
+          capacity.Initialize({.amount_q8 = -257}) && capacity.Apply(player, game) &&
+          capacity.Remove(player, game) && capacities == std::vector<Int>{-2, 0},
+          "whole trade capacity changes visible before reports");
+
+    const CityID minor{2, 5};
+    for (const auto to : {local, minor, foreign}) {
+        Route active;
+        active.Initialize(to.owner, 10, {0, 15}, home, to, 6);
+        active.SetResourceAttached(to.owner + 10, 4);
+        game.graph.AddPath(home, to, {1, 2});
+        game.graph.AddRoute(home, to, active);
+    }
+    std::vector<Int> ended;
+    game.effects.resource = [&](Int type, CityID from, CityID to) {
+        check(to == home && type == from.owner + 10, "cleanup reverses the resource endpoints");
+        ended.push_back(from.owner);
+    };
+    TradeRouteDisable effect;
+    check(effect.Initialize({}) && effect.Apply(player, game) && ended.empty() &&
+          effect.Initialize({.domestic = true, .international_majors = true, .international_minors = true}) &&
+          effect.Apply(player, game) && ended == std::vector<Int>{1, 2, 0} &&
+          !game.CountOutgoingRoutes(0), "disable majors before minors and domestic routes");
+    check(effect.Apply(player, game) && effect.Remove(player, game) &&
+          player.IsDomesticTradeDisabled() && player.IsInternationalMajorsTradeDisabled() &&
+          player.IsInternationalMinorsTradeDisabled() && effect.Remove(player, game) &&
+          !player.IsDomesticTradeDisabled() && !player.IsInternationalMajorsTradeDisabled() &&
+          !player.IsInternationalMinorsTradeDisabled() && !game.CountOutgoingRoutes(0),
+          "unstacking leaves cancelled routes inactive");
+    check(effect.Initialize({.international_minors = true}) && effect.Apply(player, game) &&
+          player.IsInternationalMinorsTradeDisabled() && !player.IsDomesticTradeDisabled() &&
+          !player.IsInternationalMajorsTradeDisabled() && effect.Remove(player, game),
+          "independent restriction flags");
+}
+
+void route_state() {
+    Route route;
+    check(route.GetID() == -1 && route.GetResourceTypeAttached() == -1 &&
+          !route.GetResourceAmountAttached() && route.GetTraderUnit() == UnitID{}, "empty route");
+    route.SetResourceAttached(8, -3);
+    route.SetFinalizing();
+    check(route.finalizing && route.GetResourceTypeAttached() == 8 &&
+          route.GetResourceAmountAttached() == -3, "attached amount retained as a signed integer");
+    route.Initialize(42, 3, {0, 100}, home, foreign, 2);
+    auto key = route.GetTraderUnit();
+    key.id = 900;
+    check(route.GetID() == 42 && !route.finalizing && key != route.GetTraderUnit() &&
+          route.GetTraderUnit() == UnitID{0, 100} && route.GetResourceTypeAttached() == 8 &&
+          route.GetResourceAmountAttached() == -3, "initialization preserves attachment and copies unit ID");
+}
+
 void city_bonuses() {
     CityTrade c{home};
     verify(AdjustCityTradeRouteYieldForDomestic{}, c, &CityRates::domestic, -512, true);
@@ -218,6 +283,8 @@ void live_yields() {
 
 int main() {
     try {
+        restrictions();
+        route_state();
         city_bonuses();
         player_bonuses();
         route_endpoints();

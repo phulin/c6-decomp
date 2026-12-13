@@ -4,6 +4,7 @@
 #include "c6/score.hpp"
 #include "c6/stats.hpp"
 
+namespace c6::policies { struct PlayerPolicies; }
 namespace c6::found_city { struct Player; }
 
 namespace c6::player_effects {
@@ -27,6 +28,15 @@ struct DistrictSite {
 struct Bonuses {
     Player& player;
     Id great_person_favor = 0;
+    // Government bonus definitions in collection order, with their signed flat amounts.
+    struct FlatBonus { Hash hash; Id amount = 0; };
+    std::vector<FlatBonus> flat{};
+    const policies::PlayerPolicies* policies = nullptr;
+    Id GetTypeIndex(Hash type) const;
+    Id GetIndex(Hash type) const;
+    Id GetFlatBonus(Hash type) const;
+    Id GetTotalBonus(Hash type) const;
+    void ChangeFlatBonus(Hash type, Id delta);
     void ChangeNumberOfModifiedCityTiles(Id amount);
     void ChangePillageDistrictModifiers(Id amount);
     void ChangePillageImprovementModifiers(Id amount);
@@ -76,6 +86,14 @@ struct PlayerEvents {
     void OnCityFoundedNewContinent(const CitySite*, Id continent) const;
     void OnDistrictConstructed(const DistrictSite*, bool constructed) const;
     void OnGreatPersonCreated(const Id* owner) const;
+};
+
+struct AdjustFlatBonus {
+    Id amount = 0;
+    Hash bonus = 0;
+    bool Initialize(Id amount_q8 = 0, const std::string& bonus_type = {});
+    bool Apply(Bonuses&) const;
+    bool Remove(Bonuses&) const;
 };
 
 struct AdjustPlayerCityTiles {

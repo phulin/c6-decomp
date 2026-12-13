@@ -60,11 +60,17 @@ struct Route {
     Int id = -1, turn = -1;
     UnitID trader{};
     CityID origin = no_city, destination = no_city;
-    Int resource = -1;
+    Int resource = -1, resource_amount = 0;
     Amounts origin_bonus{}, destination_bonus{};
     bool finalizing = false;
 
     void Initialize(Int number, Int start, UnitID unit, CityID from, CityID to, Int yields);
+    [[nodiscard]] Int GetID() const;
+    [[nodiscard]] UnitID GetTraderUnit() const;
+    [[nodiscard]] Int GetResourceTypeAttached() const;
+    [[nodiscard]] Int GetResourceAmountAttached() const;
+    void SetResourceAttached(Int type, Int amount);
+    void SetFinalizing();
     [[nodiscard]] CityID GetOriginCity() const;
     [[nodiscard]] CityID GetDestinationCity() const;
     void AdjustOriginYieldAmount(Int yield, Int delta);
@@ -350,6 +356,7 @@ struct Player {
     void ChangeTradeRouteCapacityIncreaseOnMeeting(Int delta);
     void OnTradePostToBeCreated(const Manager&, const CityTrade* city, Int builder);
     void OnPlayersMet(const Manager&, const Player* first, const Player* second);
+    void ChangeCapacity(const Manager& game, Int delta);
     void OnPlayerEraChanged(const Manager&, const Player* player, Int era) const;
 
     Int GetYieldPerFollowerReligion() const;

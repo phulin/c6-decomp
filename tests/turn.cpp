@@ -1899,11 +1899,16 @@ void test_unit_and_trade_upkeep() {
     maintenance.units.emplace(3, UnitMaintenance{unit});
     maintenance.definitions[unit.type] = {0, 2};
     upkeep.unit_activation = &maintenance;
+    upkeep.resource_effects.advisor_negative_rate = [&](Id owner, Id resource) {
+        check(owner == 4 && resource == 0 && stock.Stock()[0].amounts[0] == 0,
+              "advisor sees unit fuel demand after the partial payment");
+        host.visits.emplace_back("resource");
+    };
     upkeep.trade.emplace(trade, 4);
     trade.players[4].capacity = 1;
     trade.effects.available_capacity = [&](Id owner) {
         check(owner == 4 && unit.operations.timer == 8 && unit.health.fuel_reduction != 0 &&
-              host.steps.back() == ActivationStep::resource_notifications,
+              host.visits == std::vector<std::string>{"resource"},
               "capacity check between resource notification and unit start");
         host.visits.emplace_back("capacity");
     };
@@ -1911,7 +1916,7 @@ void test_unit_and_trade_upkeep() {
     check(maintenance.GetResourceDemandPerTurn(0) == 2 && stock.Stock()[0].amounts[0] == 0 &&
           climate.consumed[0].turn_amount_q8 == 256 && climate.consumed[0].amount_q8 == 768,
           "reset turn consumption before charging available fuel");
-    check(!host.processed.at(3) && host.visits.front() == "capacity" &&
+    check(!host.processed.at(3) && host.visits.at(1) == "capacity" &&
           std::ranges::count(host.visits, "promotion") == 1 && trade.players[4].last_capacity == 1,
           "bound trade and unit activation");
     host.manager.DoTurnActivate(false);

@@ -349,7 +349,9 @@ void PlayerTurnManager::DoTurnActivate(bool first) {
             } else {
                 effects.Run(resource_maintenance);
             }
-            effects.Run(resource_notifications);
+            if (upkeep && upkeep->unit_activation) {
+                upkeep->resources.CheckNotifications(*upkeep->unit_activation, upkeep->resource_effects);
+            } else effects.Run(resource_notifications);
             if (upkeep && upkeep->trade) {
                 upkeep->trade->manager.CheckCapacityNotification(upkeep->trade->player);
             } else effects.Run(trade_capacity_notification);

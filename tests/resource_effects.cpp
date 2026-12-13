@@ -2,6 +2,7 @@
 #include "c6/deals.hpp"
 #include "c6/harvest.hpp"
 #include "c6/resource_effects.hpp"
+#include "c6/resource_reveal.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -270,6 +271,59 @@ void amenities() {
           "each change is visible to immediate luxury allocation");
 }
 
+void immediate_grants() {
+    Fixture f;
+    PlayerResources account{Economic{100}, {std::nullopt, mine, std::nullopt, std::nullopt, std::nullopt}};
+    PlayerResources next{Economic{100}, {std::nullopt}};
+    f.builder.players[0].stock = &account;
+    f.builder.players[1].stock = &next;
+    std::vector<Id> changes;
+    f.builder.players[0].effects.amount_changed = [&](Id id, ResourceOwnership kind, Id delta) {
+        check(kind == ResourceOwnership::Owned, "grant goes to owned stock");
+        changes.insert(changes.end(), {id, delta});
+    };
+    GrantFreeResourceInCity city;
+    check(city.Initialize({}) && city.resource == -1 && city.Apply(f.city, f.builder) &&
+          city.Remove(f.city, f.builder) && changes.empty(), "missing resource ignored");
+    check(city.Initialize({.amount_q8 = 511, .resource_type = 0}) && city.Apply(f.city, f.builder) &&
+          account.Stock()[0].amounts[0] == 1, "immediate grant");
+    f.city.key.owner = 1;
+    check(city.Remove(f.city, f.builder) && next.Stock()[0].amounts[0] == -1 &&
+          account.Stock()[0].amounts[0] == 1, "remove resolves current owner");
+
+    initialization::StartingUnit unit{0, 0, 65536};
+    GrantFreeResourceFromUnitPlot deposit;
+    unit.operations.location = initialization::invalid;
+    check(deposit.Initialize({.amount_q8 = -257}) && deposit.amount == -2 &&
+          !deposit.Apply(unit, f.builder), "unplaced unit");
+    unit.operations.location = f.p->location;
+    f.plot.resource = 1;
+    f.plot.owner = 1;
+    f.viewer.unlocked[1] = false;
+    check(deposit.Initialize({.amount_q8 = 767}) && !deposit.Apply(unit, f.builder) &&
+          changes == std::vector{0, 1}, "unit owner cannot see the resource");
+    f.game.allocation = f.game.lists.alive = f.game.lists.ever_alive = {0};
+    f.processor.players[0].valid = f.processor.players[0].alive = true;
+    visibility::Manager sight{f.game};
+    sight.Initialize(16, 12, true, false);
+    resource_reveal::Builder reveal{f.game, sight, f.yields};
+    resource_reveal::Resources resources{reveal, f.builder, 0, f.viewer};
+    Id calls = 0;
+    resources.unlocked = [&](Id owner, Id id) {
+        check(owner == 0 && id == 1 && f.viewer.unlocked[id], "visibility before unlock");
+        ++calls;
+    };
+    GrantFreeResourceVisibility visibility;
+    check(visibility.Initialize({}) && !visibility.Apply(resources) && !calls &&
+          visibility.Initialize({.resource_type = 1}) && !visibility.Apply(resources) &&
+          !visibility.Apply(resources) && calls == 1 && !visibility.Remove() &&
+          !visibility.SupportsRemove() && f.viewer.unlocked[1], "one permanent unlock");
+    check(!deposit.Apply(unit, f.builder) && !deposit.Remove() && !deposit.SupportsRemove() &&
+          changes == std::vector{0, 1, 1, 2} && account.Stock()[1].amounts[0] == 2 &&
+          !account.GetFreeResourcesExtracted(1) && !f.gameplay.calls,
+          "visible foreign deposit grants owned stock without improvements, extraction or RNG");
+}
+
 void grants() {
     Fixture f;
     PlayerResources player{Economic{100}, {mine, std::nullopt, ResourceConsumption{false, 0, 1, 3}, mine}};
@@ -305,6 +359,7 @@ int main() {
         imports();
         amenities();
         grants();
+        immediate_grants();
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';
         return 1;

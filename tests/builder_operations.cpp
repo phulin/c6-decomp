@@ -1,6 +1,7 @@
 #include "c6/builder_operations.hpp"
 #include "c6/terrain.hpp"
 #include "c6/trade.hpp"
+#include "c6/trade_effects.hpp"
 #include "c6/unit_activation.hpp"
 #include "c6/unit_pillage.hpp"
 
@@ -520,6 +521,86 @@ void route_upgrades() {
           "no cached result or random call");
 }
 
+void grant_routes() {
+    Fixture f;
+    auto& roads = f.routes;
+    trade::Manager game{f.map};
+    auto& roster = f.cities.players[0].cities;
+    auto& source = roster.try_emplace(7, WorkerCityID{0,7}, f.roster().religion).first->second;
+    auto& capital = roster.try_emplace(9, WorkerCityID{0,9}, f.roster().religion).first->second;
+    source.trade.plot = f.source.index;
+    capital.trade.plot = f.target.index;
+    f.game.players[0].city_order = {7, 9};
+    game.cities = {source.trade, capital.trade};
+    trade_effects::GrantCityRoadToCapital road;
+    Id requests = 0;
+    game.effects.find_path = [&](auto a, auto b) {
+        check(a == source.key && b == capital.key, "road goes toward the owner's capital");
+        ++requests;
+        return trade::Path{f.source.index, f.target.index};
+    };
+    check(!road.Apply(source, game, roads) && !requests, "missing capital");
+    capital.identity.capital = true;
+    f.game.map = nullptr;
+    check(!road.Apply(source, game, roads) && !requests, "missing map");
+    f.game.map = &f.map;
+    check(!road.Apply(source, game, roads) && requests == 1 &&
+          !road.Remove() && !road.SupportsRemove() && f.pillage.routes.at(f.source.index).type == 0 &&
+          f.pillage.routes.at(f.target.index).type == 0, "capital road persists");
+
+    game.players[0].Initialize(0, true, {});
+    trade_effects::GrantCityTradingPost post;
+    Id changes = 0;
+    game.effects.post_changed = [&](auto key, Id player, bool value) {
+        check(key == source.key && !player && value && source.trade.posts[0] &&
+              game.cities[0].HasActiveTradingPost(0, game), "post before report");
+        ++changes;
+    };
+    check(!post.Apply(source, &game) && !post.Apply(source, &game) && !post.Remove() &&
+          !post.SupportsRemove() && source.trade.posts[0] && !source.trade.posts[1] &&
+          changes == 1 && f.gameplay.GetCallCount() == 5, "post grant is permanent and idempotent");
+}
+
+void radius_routes() {
+    Fixture f;
+    trade_effects::GrantRouteInRadius effect;
+    auto& roads = f.routes;
+    auto& states = f.pillage.routes;
+    std::vector<Id> order;
+    roads.route_changed = [&](PlotCoord at, Id type, Id player) {
+        check(type == 1 && player == (order.empty() ? 0 : 2), "read center owner before each write");
+        order.push_back(f.map.GetPlotIndex(at));
+        f.plot.owner = 2;
+    };
+    check(effect.Initialize({}) && effect.radius == 0 && effect.route == -1 &&
+          effect.Apply(&f.source, roads) && effect.Initialize({.radius_q8 = -1, .route = 1}) &&
+          effect.radius == -1 && effect.Apply(&f.source, roads) && order.empty(), "invalid type and empty range");
+    const auto index = [&](Id dx, Id dy) { return f.map.GetPlotFromDelta(home, dx, dy)->index; };
+    const auto water = index(0, -1), pass = index(1, -1), blocked = index(-1, 0);
+    const auto equal = index(1, 0), high = index(-1, 1), low = index(0, 1);
+    f.yields.plots.at(water).terrain = f.yields.plots.at(pass).terrain = 1;
+    f.cities.plots.at(water).valid_domains = 4;
+    f.cities.plots.at(pass).attributes = 1;
+    f.cities.plots.at(pass).valid_domains = 5;
+    f.yields.plots.at(blocked).impassable = true;
+    roads.definitions.push_back({0x7777, 4});
+    states.at(equal).type = 1;
+    states.at(equal).movement.pillaged = true;
+    states.at(high).type = 2;
+    states.at(low).type = 0;
+    check(effect.Initialize({.radius_q8 = 511, .route = 1}) && effect.radius == 1 &&
+          effect.Apply(nullptr, roads) && order.empty() && effect.Apply(&f.source, roads) &&
+          order == std::vector<Id>{pass, f.source.index, low} && !effect.Remove(),
+          "land-valid water, center then lower road in row order, ignoring ordinary build restrictions");
+    check(states.at(water).type == -1 && states.at(blocked).type == -1 &&
+          states.at(equal).IsRoutePillaged() && states.at(high).type == 2 &&
+          states.at(low).type == 1 && states.at(index(-1, -1)).type == -1, "range and placement filters");
+    f.cities.plots.at(water).attributes = 1;
+    f.cities.plots.at(water).valid_domains = 1;
+    check(effect.Apply(&f.source, roads) && order.size() == 3 && f.gameplay.GetCallCount() == 5,
+          "sea-only city attributes do not admit a road");
+}
+
 void route_placement() {
     Fixture f;
     auto& r = f.routes;
@@ -926,6 +1007,8 @@ int main() {
         route_selection();
         route_connectivity();
         route_upgrades();
+        grant_routes();
+        radius_routes();
         route_placement();
         route_cities();
         route_visibility();

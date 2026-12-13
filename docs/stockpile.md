@@ -127,3 +127,63 @@ specific target succeeds silently. Removing an effect applies a separately
 scaled negative amount. The tests check these roundings, stacked harvest
 restrictions, the inverse access setting on removal and immediate luxury
 reallocation. Report delivery and the modifier scheduler remain external.
+
+## Resource queries, grants and activation
+
+The [grant and trade ledger](functions/trade_grants.tsv) covers 72 additional
+addresses. The starting references were the Linux exports in
+`c6-re/evidence/linux/player-resources.json` and
+`trade-route-lifecycle-source.json`. The pinned Linux XP2 disassembly supplies
+the effect branches, fixed-point conversions, resource queries and hook order.
+These direct checks use synthetic data. No original-engine run was made.
+
+Bind `PlayerResources::Initialize` to the owner and the same plot-yield player
+used by the reveal manager. Both must outlive the stockpile binding. Reset
+clears visibility grants, stock, reservations, restrictions, rates and
+modifiers. The separate luxury allocation list survives until the next
+allocation pass. Uninitialize invalidates the archive ID. Serialization and
+archive synchronization remain external.
+
+* The vector queries return whole units in resource order. Use resolved
+  resource indices for extraction counters. The bonus vector adds imports
+  and free extraction even for negative amounts. The city-state query reads
+  live minor upkeep and suzerainty. A positive strategic copy count adds the
+  minor's rate a second time, independent of the count's magnitude.
+* Pass purchased plot indices in native city order to the two extraction
+  queries. They append to caller-owned output. For accumulating resources,
+  the detailed query adds the improved rate for an unpillaged improvement.
+  The summary also accepts a completed, unpillaged district when the plot
+  has no improvement. The summary merges the first matching resource and
+  combines improvement pillage flags with OR. Neither view adds activation
+  modifiers.
+* With unit activation bound, the turn manager runs `CheckNotifications`
+  after maintenance and before trade capacity. It probes obsolescence, then
+  compares accumulation with the sum of live unit and power demand converted
+  to whole units. The `advisor_negative_rate` callback receives the player and
+  resource for each strict shortfall. The host delivers the script hook.
+  Without unit activation the earlier external notification step remains.
+* Unit plot grants check the unit owner's current resource visibility even
+  on foreign land. City grant removal resolves the current owner again.
+  Both use the builder's player accounts and change owned amounts immediately.
+  Visibility grants use the reveal listener and permanently set the unlock.
+
+The caller resolves effect arguments, selects subjects and schedules effect
+changes. The [village handlers](village.md) reuse the existing yield and
+strategic grants. The rate-based grant reads the player's live upkeep,
+multiplies the signed Q8 values, floors to whole units and pays through
+`StartingGrants`. Bind both to the same components. For flat government
+bonuses, populate `Bonuses::flat` in definition order. Bind policies to
+suppress reads during anarchy, while allowing writes. A village experience
+view can use the live table for bonus hash `0xc819e0a3`.
+
+[Trade](trade.md) capacity effects share the meeting handler's update and
+report path. Disabling routes applies major, minor and domestic restrictions
+in that order. The capital grant uses the player's city order, city trade
+plots and the existing route builder. City post grants update the matching
+manager view before reporting. Radius grants take a resolved plot or null
+and iterate axial rows, including the center. They bypass normal construction
+eligibility, skip impassable tiles and require land-valid city attributes on
+water. Only a strictly higher placement value replaces an existing road.
+Each write reads the center owner again. The route keeps its attached type
+and amount across initialization, though stock route admission rejects a
+nonempty attachment. No direct gameplay RNG draw occurs in the new functions.

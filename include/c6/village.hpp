@@ -21,6 +21,7 @@ namespace congress { struct Player; }
 namespace found_city { struct Record; }
 namespace harvest { struct World; }
 namespace plot_yield { struct Rules; }
+namespace player_effects { struct Bonuses; }
 namespace relics { struct Player; }
 namespace stats { struct Training; }
 namespace trade { struct Manager; }
@@ -40,6 +41,7 @@ struct Experience {
     Int& general_q8 = state.general_q8;
     Int& attacking_percent_q8 = state.attacking_q8;
     Int government_bonus = 0;
+    const player_effects::Bonuses* bonuses = nullptr;
 
     [[nodiscard]] bool CanEarnExperience() const;
     [[nodiscard]] Int GetExperienceModifier(bool attacking) const;
@@ -63,9 +65,20 @@ struct Subject {
 // creates a fresh effect instance and discards its return value.
 using Modifier = std::function<bool(GoodyHut&, const Subject&)>;
 struct GrantYield {
-    Int yield, amount;
-    bool scale;
+    Int yield = -1, amount = 0;
+    bool scale = false;
+    bool Initialize(Int amount_q8 = 0, bool scale_amount = false, Int yield_type = -1);
+    bool Remove() const;
+    [[nodiscard]] bool SupportsRemove() const;
     bool operator()(GoodyHut&, const Subject&);
+};
+
+struct GrantYieldBasedOnCurrentYieldRate {
+    Int grant = -1, base = -1, multiplier_q8 = 0;
+    bool Initialize(Int yield_to_grant = -1, Int yield_to_base_on = -1, Int multiplier = 0);
+    bool operator()(GoodyHut&, const Subject&) const;
+    bool Remove() const;
+    [[nodiscard]] bool SupportsRemove() const;
 };
 
 struct AdjustUnitHeal {
@@ -125,7 +138,10 @@ struct GrantPlayerRandomTechnology {
 };
 
 struct AdjustMostAdvancedStrategicResourceCount {
-    Int amount;
+    Int amount = 0;
+    bool Initialize(Int amount_q8 = 0);
+    bool Remove() const;
+    [[nodiscard]] bool SupportsRemove() const;
     ResourceEffects effects{};
     bool operator()(GoodyHut&, const Subject&) const;
 };
