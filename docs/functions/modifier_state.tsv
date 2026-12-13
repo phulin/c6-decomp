@@ -5,3 +5,5 @@ rva	implementation	test	status	limits
 0x2335960	c6::modifiers::ModifierObject::Equals	tests/modifiers.cpp owner_defaults	implemented	-
 0x233d560	c6::modifiers::StringOrEmpty	tests/modifiers.cpp owner_defaults	implemented	-
 0x244c060	c6::modifiers::MakeHash	tests/modifiers.cpp owner_defaults	implemented	-
+0x232fa90	c6::modifiers::ModifierSystem::AttachModifierWithState	tests/modifier_system.cpp restore	implemented	Diagnostic logging omitted.
+0x2333620	c6::modifiers::DynamicModifier::LoadState	tests/modifier_system.cpp restore	implemented	Diagnostic logging and archive dirty flags omitted.

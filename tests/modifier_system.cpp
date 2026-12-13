@@ -61,6 +61,31 @@ struct Fixture {
     }
 };
 
+void restore() {
+    Fixture f;
+    auto& s = f.system;
+    auto extra = std::make_shared<ModifierObject>(8);
+    auto before = f.extended;
+    auto restored = s.AttachModifierWithState(f.governor, f.d, {nullptr, f.city}, {nullptr},
+                                               {nullptr, extra}, true, false, 74);
+    auto m = restored.modifier;
+    check(restored.code == 0 && m && s.GetModifier(74) == m && s.GetNextModifierId() == 1 &&
+          f.extended == before + 1 && f.log.empty(), "restore keeps saved ID without replaying applied effect");
+    check(m->IsActivated() && !m->WasActivated() && m->GetSubjects() == Objects{f.city} &&
+          m->GetTrackedObjects() == Objects{f.city} && m->GetIgnoredObjects() == Objects{extra} &&
+          s.GetModifierAffectedByCount("science", f.city) == 1, "rebuild affected and ignored lists");
+    f.d->owner_limit = 1;
+    check(s.AttachModifierWithState(f.governor, f.d, {}, {}, {}, false, false, 75).code == 4 &&
+          s.AttachModifierWithState({}, f.d, {}, {}, {}, false, false, 75).code == 3 &&
+          !s.GetModifier(75), "restore rejects owner limits and null owners before insertion");
+    auto fresh = s.AttachModifier(f.governor, f.d, false);
+    check(fresh.code == 4, "saved owner consumes stack");
+    f.d->owner_limit = 0;
+    fresh = s.AttachModifier(f.governor, f.d, false);
+    check(fresh.modifier->LoadState({}, {}, {}, false, false) && fresh.modifier->WasActivated() &&
+          f.log == std::vector<Id>{1}, "inactive save reconciles against current owner requirements");
+}
+
 void registry() {
     Fixture f;
     auto& s = f.system;
@@ -153,14 +178,20 @@ void rejected() {
           s.AttachModifier(f.governor,"unknown",true).code == 1 &&
           s.AttachModifier({},f.d,true).code == 3 &&
           s.AttachModifier(f.governor,Definition{},true).code == 3, "invalid arguments");
+    auto restore_failed = [&] {
+        return s.AttachModifierWithState(f.governor, f.d, {}, {}, {}, true, false, 9).code;
+    };
     f.collection->create = [](const Object&){ return nullptr; };
+    check(restore_failed() == 2, "restore rejected by collection validation");
     check(!f.factory->Create(f.governor,f.d,{}) && f.factory->ValidateDefinition(f.d) == 2 &&
           s.AttachModifier(f.governor,f.d,true).code == 2, "collection failure with validation code 2");
     f.factory->collection.reset();
     f.effect->create = [](const Definition&,const Object&) { return std::optional<Effect>{}; };
     f.effect->validate = [](const Definition&) { return 0; };
     check(s.AttachModifier(f.governor,f.d,true).code == 3, "effect creation failure");
+    check(restore_failed() == 3, "restore rejected by effect");
     s.GetLibrary().factories.clear();
+    check(restore_failed() == 1, "missing restore factory");
     auto fail = s.AttachModifier(f.governor,f.d,true);
     check(fail.code == 1 && !fail.modifier && s.GetNextModifierId() == 1 && s.GetAllModifiers().empty(),
           "missing factory consumes no ID");
@@ -235,6 +266,7 @@ void cleanup() {
 
 int main() {
     try {
+        restore();
         registry();
         enumeration();
         factories();

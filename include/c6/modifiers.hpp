@@ -278,6 +278,7 @@ public:
     void OnCollectionChanged();
     void OnCollectionItemAddedOrRemoved(const Object& object, bool added);
     void OnSubjectRequirementSetStateChanged(const requirements::SimpleRequirementSet* source);
+    bool LoadState(Objects subjects, Objects tracked, const Objects& ignored, bool active, bool was_active);
     void TrackSubjectsFromCollection();
     void UpdateTrackedSubjects(const Objects& items);
     void AddTrackedSubject(const Object& object);
@@ -322,8 +323,6 @@ public:
     GameEffects::Modifiers::DynamicModifier & operator=(GameEffects::Modifiers::DynamicModifier &&);
     // XP2 declaration 0x23334d0
     virtual ~DynamicModifier();  // virtual slot 0
-    // XP2 declaration 0x2333620
-    virtual bool LoadState(GameEffects::ModifierObjectReferenceList subjects, GameEffects::ModifierObjectReferenceList trackedObjects, GameEffects::ModifierObjectReferenceList ignoredObjects, bool activated, bool wasActivated);  // virtual slot 17
     // XP2 declaration 0x2333060
     virtual const std::__1::string & ToString() const;  // virtual slot 16
     // XP2 declaration 0x2334270
@@ -458,6 +457,8 @@ public:
                                         ModifierArguments arguments, bool activate);
     AttachModifierResult AttachModifier(const Object& owner, const Definition& definition,
                                         ModifierArguments arguments, bool activate);
+    AttachModifierResult AttachModifierWithState(const Object& owner, Definition definition,
+        Objects subjects, Objects tracked, const Objects& ignored, bool active, bool was_active, Id id);
     Modifier GetModifier(Id id) const;
     Modifiers GetAllModifiers() const;
     Modifiers GetModifiersOwnedBy(const Object& object) const;
@@ -490,8 +491,6 @@ public:
     ModifierSystem(const GameEffects::ModifierSystem &);
     // No separate body
     ModifierSystem(GameEffects::ModifierSystem &&);
-    // XP2 declaration 0x232fa90
-    GameEffects::AttachModifierResult AttachModifierWithState(const GameEffects::ModifierObjectReference & owner, GameEffects::ModifierDefinitionReference definition, GameEffects::ModifierObjectReferenceList subjects, GameEffects::ModifierObjectReferenceList trackedObjects, GameEffects::ModifierObjectReferenceList ignoredObjects, bool bActivate, bool bWasActivated, int instanceId);
     // XP2 declaration 0x232ffd0
     static FAutoArchive * CreateDynamicModifier(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
     // XP2 declaration 0x23306a0

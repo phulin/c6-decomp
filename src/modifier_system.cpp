@@ -236,6 +236,26 @@ AttachModifierResult ModifierSystem::AttachModifier(const Object& owner, const s
     return AttachModifier(owner, definition, activate);
 }
 
+// Linux XP2 RVA 0x232fa90
+AttachModifierResult ModifierSystem::AttachModifierWithState(const Object& owner, Definition definition,
+    Objects subjects, Objects tracked, const Objects& ignored, bool active, bool was_active, Id id) {
+    if (!owner || !definition) return AttachModifierResult(3);
+    const auto limit = definition->GetOwnerStackLimit();
+    if (limit && GetModifierOwnedByCount(definition->GetId(), owner) >= limit)
+        return AttachModifierResult(4);
+    const auto factory = library_.GetModifierFactoryByType(definition->GetTypeId());
+    if (!factory) return AttachModifierResult(1);
+    if (factory->extend_arguments) factory->extend_arguments(definition);
+    auto modifier = factory->Create(owner, definition, [this, lifetime = std::weak_ptr(lifetime_)](Id id) {
+        if (!lifetime.expired()) ClearModifier(id);
+    });
+    if (!modifier) return AttachModifierResult(factory->ValidateDefinition(definition) == 2 ? 2 : 3);
+    modifier->SetInstanceId(id);
+    instances_.emplace(modifier->GetInstanceId(), modifier);
+    modifier->LoadState(std::move(subjects), std::move(tracked), ignored, active, was_active);
+    return AttachModifierResult(0, modifier);
+}
+
 // Linux XP2 RVA 0x232f380
 AttachModifierResult ModifierSystem::AttachModifier(const Object& owner, const Definition& definition,
                                                      bool activate) {

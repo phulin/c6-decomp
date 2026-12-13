@@ -131,6 +131,24 @@ struct Fixture {
     }
 };
 
+void reconcile_saved_state() {
+    Fixture f;
+    auto gate = make_set(f.owner, f.owner);
+    gate->SetState(req::NotMet, false);
+    DynamicModifier m(f.owner, f.d, f.effect, gate, {}, f.collection);
+    m.SetInstanceId(12);
+    check(m.LoadState({f.b, nullptr, f.a}, {}, {}, true, true) &&
+          !m.IsActivated() && m.WasActivated() && m.GetSubjects().empty() &&
+          f.log == std::vector<Id>{-2, -3, -10}, "unmet owner removes sorted saved effects");
+    Fixture run;
+    run.d->run_once = true;
+    DynamicModifier one(run.owner, run.d, run.effect, {}, {}, run.collection);
+    one.SetInstanceId(13);
+    check(one.LoadState({run.b}, {}, {}, true, true) &&
+          one.GetSubjects() == Objects{run.b} && run.log == std::vector<Id>{20, -20},
+          "run-once restore reconciles saved subjects without querying current collection");
+}
+
 void lifecycle() {
     Fixture f;
     auto gate = make_set(f.owner, f.owner);
@@ -383,6 +401,7 @@ int main() {
     try {
         records();
         city_stack();
+        reconcile_saved_state();
         lifecycle();
         subjects();
         policies();
@@ -516,11 +535,6 @@ void test_0x232f040() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x232f040";
 }
-// XP2 test 0x232fa90
-void test_0x232fa90() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x232fa90";
-}
 // XP2 test 0x232ffd0
 void test_0x232ffd0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -549,11 +563,6 @@ void test_0x2331920() {
 void test_0x23334d0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x23334d0";
-}
-// XP2 test 0x2333620
-void test_0x2333620() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2333620";
 }
 // XP2 test 0x2333060
 void test_0x2333060() {

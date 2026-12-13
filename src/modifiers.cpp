@@ -274,6 +274,37 @@ Set DynamicModifier::GetTrackedObjectRequirementSet(const Object& object) const 
     return it == tracked_.end() ? nullptr : it->second.requirements;
 }
 
+// Linux XP2 RVA 0x2333620
+bool DynamicModifier::LoadState(Objects subjects, Objects tracked, const Objects& ignored,
+                                bool active, bool was_active) {
+    const DynamicModifierComparator less;
+    for (auto* list : {&subjects, &tracked}) {
+        std::erase(*list, Object{});
+        std::sort(list->begin(), list->end(), less);
+    }
+    for (const auto& object : ignored) if (object) Track(object, true);
+    for (const auto& subject : subjects) {
+        subject->MarkAsAffected(definition_->GetId(), GetInstanceId());
+        auto [it, inserted] = tracked_.try_emplace(subject, this, subject);
+        if (inserted) it->second.applied = !definition_->IsRepeatable();
+        auto [first, last] = std::equal_range(tracked.begin(), tracked.end(), subject, less);
+        if (first == last) tracked.insert(first, subject);
+    }
+    subjects_ = std::move(subjects);
+    active_ = active;
+    was_active_ = was_active;
+    if (active_ != OwnerRequirementsMet()) {
+        if (active_) Deactivate();
+        else Activate();
+    } else if (active_) {
+        if (effect_.before_update) effect_.before_update(GetInstanceId());
+        UpdateTrackedSubjects(tracked);
+        if (active_ && !definition_->IsRunOnce()) TrackSubjectsFromCollection();
+        if (effect_.after_update) effect_.after_update(GetInstanceId());
+    }
+    return true;
+}
+
 // Linux XP2 RVA 0x2333b20
 bool DynamicModifier::OwnerRequirementsMet() const {
     return !owner_set_ || owner_set_->IsMet() || owner_set_->IsTriggered();
@@ -600,10 +631,6 @@ c6::modifiers::ModifierLibrary::~ModifierLibrary() {
 c6::modifiers::ModifierSystem::~ModifierSystem() {
     throw "TODO: reconstruct 0x232f040";
 }
-// XP2 pending 0x232fa90
-GameEffects::AttachModifierResult c6::modifiers::ModifierSystem::AttachModifierWithState(const GameEffects::ModifierObjectReference & owner, GameEffects::ModifierDefinitionReference definition, GameEffects::ModifierObjectReferenceList subjects, GameEffects::ModifierObjectReferenceList trackedObjects, GameEffects::ModifierObjectReferenceList ignoredObjects, bool bActivate, bool bWasActivated, int instanceId) {
-    throw "TODO: reconstruct 0x232fa90";
-}
 // XP2 pending 0x232ffd0
 FAutoArchive * c6::modifiers::ModifierSystem::CreateDynamicModifier(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData) {
     throw "TODO: reconstruct 0x232ffd0";
@@ -627,10 +654,6 @@ c6::modifiers::DynamicModifier::DynamicModifier(GameEffects::Instance & gameEffe
 // XP2 pending 0x23334d0
 c6::modifiers::DynamicModifier::~DynamicModifier() {
     throw "TODO: reconstruct 0x23334d0";
-}
-// XP2 pending 0x2333620
-bool c6::modifiers::DynamicModifier::LoadState(GameEffects::ModifierObjectReferenceList subjects, GameEffects::ModifierObjectReferenceList trackedObjects, GameEffects::ModifierObjectReferenceList ignoredObjects, bool activated, bool wasActivated) {
-    throw "TODO: reconstruct 0x2333620";
 }
 // XP2 pending 0x2333060
 const std::__1::string & c6::modifiers::DynamicModifier::ToString() const {
