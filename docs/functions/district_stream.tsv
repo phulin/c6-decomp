@@ -16,5 +16,5 @@ rva	implementation	test	status	limits
 0x2adff90	c6::initialization::DistrictStream::WriteDistricts	tests/district_stream.cpp districts, player_body, archived	implemented	Version 8. Definition collections supplied in runtime order.
 0x2ae00e0	c6::initialization::DistrictStream::ReadDistricts	tests/district_stream.cpp districts, manager_versions, player_body, archived	implemented	Initialized empty roster. Requires map ownership. Earlier city records provide ID order for derived views. Rejects malformed data before publishing the component.
 0x2ae3000	c6::initialization::DistrictStream::WriteContainer	tests/district_stream.cpp slots	implemented	Stable placement nodes in low-slot order with explicit capacity and free chain.
-0x2ae3240	c6::initialization::DistrictStream::ReadContainer	tests/district_stream.cpp slots	implemented	Empty destination. Rejects unknown tags, widths and inconsistent slot data locally.
+0x2ae3240	c6::initialization::DistrictStream::ReadContainer	tests/district_stream.cpp slots	partial	Empty destination only. Native capacity changes can destroy and replace an occupied container. Rejects unknown tags, widths and inconsistent slot data locally.
 0x2ae4b70	c6::initialization::DistrictStream::DestroyContainer	tests/district_stream.cpp slots	implemented	Releases the logical blocks. Placement retains ownership of objects.
