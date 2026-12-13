@@ -1135,7 +1135,7 @@ In& CityStream::Read(In& in, State& state) const {
     if (v.number >= 24) read_list(in, p.allowed_improvements, [&] { return index(in, improvements); });
     if (v.number >= 39) read_list(in, r.population_unit_created, [&] { return take(in); });
     effect(46, &CityYieldEffects::powered_row_bonus);
-    r.archive_id = r.GetComponentID().GetBits();
+    r.archive.SetID(r.GetComponentID().GetBits());
     ResetCache(y);
     return in;
 }

@@ -88,7 +88,7 @@ const CityBuildings& Record::GetBuildings() const { return buildings; }
 const CityGrowth& Record::GetGrowth() const { return city.growth; }
 
 // Linux XP2 RVA 0x241f9a0
-CityGrowth& Record::EditGrowth() { return city.growth; }
+CityGrowth& Record::EditGrowth() { MarkEdited(&city.growth); return city.growth; }
 
 // Linux XP2 RVA 0x28bdee0
 CityTurnManager& Record::EditTurnManager() { return turn_manager; }
@@ -118,7 +118,7 @@ const CityResources& Record::GetResources() const { return resources; }
 const CityGold& Record::GetGold() const { return gold; }
 
 // Linux XP2 RVA 0x241fea0
-CityGold& Record::EditGold() { return gold; }
+CityGold& Record::EditGold() { MarkEdited(&gold); return gold; }
 
 // Linux XP2 RVA 0x20de150
 const CityCulture& Record::GetCulture() const { return turn.culture; }
@@ -130,7 +130,7 @@ const trade::CityTrade& Record::GetTrade() const { return trade; }
 const CityCombat& Record::GetCombat() const { return turn.combat; }
 
 // Linux XP2 RVA 0x241f750
-CityCombat& Record::EditCombat() { return turn.combat; }
+CityCombat& Record::EditCombat() { MarkEdited(&turn.combat); return turn.combat; }
 
 // Linux XP2 RVA 0x1fe2290
 Id Record::GetOwner() const { return key.owner; }
@@ -145,9 +145,11 @@ NotificationTarget Record::GetComponentID() const {
 
 // Linux XP2 RVA 0x28949a0
 void Record::SetComponentID(Id owner, Hash id) {
+    MarkEdited(&key.id);
     key.id = id;
+    MarkEdited(&key.owner);
     key.owner = owner;
-    archive_id = GetComponentID().GetBits();
+    archive.SetID(GetComponentID().GetBits());
     // Local views hold the owner or key that native children read from their parent.
     identity.owner = owner;
     plot_state.key = trade.key = key;
@@ -202,7 +204,7 @@ bool Record::IsStateLocked(const initialization::Initializer& game) const {
 const plot_yield::PropertyMap& Record::GetDynamicProperties() const { return properties; }
 
 // Linux XP2 RVA 0x2420350
-plot_yield::PropertyMap& Record::EditDynamicProperties() { return properties; }
+plot_yield::PropertyMap& Record::EditDynamicProperties() { MarkEdited(&properties); return properties; }
 
 // Linux XP2 RVA 0x288ce40
 void Record::Initialize(const Parameters&) {

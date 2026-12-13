@@ -3,6 +3,7 @@
 #include "c6/initialization.hpp"
 #include "c6/trade.hpp"
 
+#include <algorithm>
 #include <iostream>
 #include <stdexcept>
 
@@ -59,6 +60,42 @@ void TestConstructors() {
         check(item->source == &local && item->ownership_q8 == -12 && item->population_q8 == 257 &&
               item->age_q8 == -6 && item->modifiers_q8 == 5 && item->GetIdentityPressureTotal() == 244,
               "city ID and all pressure fractions survive copy and move");
+}
+
+void TestIdentityArchive() {
+    struct Sync : c6::ArchiveSync {
+        std::vector<std::string_view> registered, released;
+        int attachments = 0, detachments = 0;
+        void Attach(c6::AutoArchive& a) override {
+            check(a.name == "City::CulturalIdentity" && a.owner && a.variables.empty(), "identity attachment");
+            ++attachments;
+        }
+        void Register(c6::AutoArchive&, const c6::AutoArchive::Variable& v) override {
+            check(!v.dirty, "identity fields register before initialization");
+            registered.push_back(v.name);
+        }
+        void Release(c6::AutoArchive&, const c6::AutoArchive::Variable& v) noexcept override {
+            released.push_back(v.name);
+        }
+        void Detach(c6::AutoArchive&) noexcept override { ++detachments; }
+    } sync;
+    c6::City city{2, 0};
+    {
+        CulturalIdentity local{city, 7, {2, 3}, 1, 4, 6, 63, &sync};
+        const auto& fields = local.archive.variables;
+        check(sync.attachments == 1 && fields.size() == 14 && fields.front().value == &local.loyalty_q8 &&
+              fields[2].value == &local.accumulated && fields[8].value == &local.transfer_player &&
+              fields[12].value == &local.cached_level && fields.back().value == &local.extra_citizen_q8 &&
+              std::ranges::all_of(fields, &c6::AutoArchive::Variable::dirty),
+              "all identity variables initialized on their own archive");
+        local.accumulated.push_back({1, 51, true});
+        auto copy = local;
+        check(copy.archive.owner == &copy && !copy.archive.sync && copy.archive.variables[2].value == &copy.accumulated &&
+              copy.accumulated.size() == 1 && !sync.detachments, "standalone identity copies own their archive");
+    }
+    check(sync.detachments == 1 && sync.registered.size() == 14 &&
+          std::equal(sync.registered.begin(), sync.registered.end(), sync.released.rbegin(), sync.released.rend()),
+          "destructor unregisters all fourteen fields in reverse order before detach");
 }
 
 void TestCityLifetime() {
@@ -658,6 +695,7 @@ void TestActivation() {
 int main() {
     try {
         TestConstructors();
+        TestIdentityArchive();
         TestCityLifetime();
         TestForecast();
         TestPlayer();
@@ -696,11 +734,6 @@ void test_0x287f070() {
 
 #if 0 // XP2 scaffold
 // GameCore::City::CulturalIdentity
-// XP2 test 0x2872de0
-void test_0x2872de0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2872de0";
-}
 // XP2 test 0x28777d0
 void test_0x28777d0() {
     // Arrange a direct call and check return, state, effects and RNG.

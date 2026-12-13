@@ -53,35 +53,75 @@ std::vector<CityBuild*> CityManager::ordered() {
     return result;
 }
 
+namespace {
+
+// A copied callback keeps its subscription identity. Overwriting a native
+// handle does not remove the prior slot, so borrow the receiver weakly.
+template<class Callback>
+struct CitySlot {
+    std::shared_ptr<int> key;
+    Callback call;
+    template<class... Args>
+    auto operator()(Args&&... args) const { return call(std::forward<Args>(args)...); }
+};
+
+template<class List, class Callback>
+std::function<void()> subscribe(AIControl& control, List& list, Callback call) {
+    using Slot = CitySlot<Callback>;
+    auto key = std::make_shared<int>();
+    list.emplace_back(Slot{key, std::move(call)});
+    std::weak_ptr<void> lifetime = control.signal_lifetime;
+    return [&list, key, lifetime] {
+        if (lifetime.expired()) return;
+        std::erase_if(list, [&](const auto& entry) {
+            const auto* listener = [&] {
+                if constexpr (std::is_same_v<List, decltype(AIControl::listeners)>)
+                    return std::get_if<AIControl::Listener>(&entry);
+                else return &entry;
+            }();
+            const auto* slot = listener ? listener->template target<Slot>() : nullptr;
+            return slot && slot->key == key;
+        });
+    };
+}
+
+} // namespace
+
 CityManager::~CityManager() {
+    receiver_lifetime.reset();
+    for (auto& remove : disconnect) if (remove) remove();
     if (roster.city_manager == this) roster.city_manager = nullptr;
 }
 
-// Partial. Use the live roster for creation and removal and the host's
-// stable registration lifetime instead of native signal handles.
 // Linux XP2 RVA 0x1fcf740
-void CityManager::Initialize(AIControl& control) {
+void CityManager::Initialize(AIControl& next) {
+    init_state = Initialization::initializing;
     builds.clear();
     roster.city_manager = this;
-    roster.manager.ai_control = &control;
-    control.player = roster.player.owner;
-    control.human = owner(*this).human;
-    control.listeners.emplace_back(AIControl::Listener{[this](Int priority, bool first, Random& gameplay) {
-        DoTurnActivate(priority, first, gameplay);
-    }});
-    control.update.emplace_back([this](Int priority) { return DoTurn(priority); });
-    control.finish.emplace_back([this](Int priority) { DoTurnDeactivate(priority); });
-    control.begin_signal = [this, previous = std::move(control.begin_signal)](Int priority) {
-        bool more = previous && previous(priority);
-        more |= StartTurn(priority);
-        return more;
-    };
-    control.off_turn_signal = [this, previous = std::move(control.off_turn_signal)] {
-        bool more = previous && previous();
-        more |= DoOffTurn(check_time) != Status::idle;
-        return more;
-    };
+    roster.manager.ai_control = &next;
+    next.player = roster.player.owner;
+    next.human = owner(*this).human;
+    std::weak_ptr<CityManager> self = std::shared_ptr<CityManager>(receiver_lifetime, this);
+    disconnect[0] = subscribe(next, next.listeners, [self](Int priority, bool first, Random& gameplay) {
+        if (auto m = self.lock()) m->DoTurnActivate(priority, first, gameplay);
+    });
+    disconnect[1] = subscribe(next, next.update, [self](Int priority) {
+        auto m = self.lock();
+        return !m || m->DoTurn(priority);
+    });
+    disconnect[2] = subscribe(next, next.finish, [self](Int priority) {
+        if (auto m = self.lock()) m->DoTurnDeactivate(priority);
+    });
+    disconnect[3] = subscribe(next, next.begin, [self](Int priority) {
+        auto m = self.lock();
+        return m && m->StartTurn(priority);
+    });
+    disconnect[4] = subscribe(next, next.off_turn, [self](CheckTime check) {
+        auto m = self.lock();
+        return m ? m->DoOffTurn(check ? std::move(check) : m->check_time) : Status::idle;
+    });
     yields_calculated = false;
+    init_state = Initialization::initialized;
 }
 
 // Linux XP2 RVA 0x1fcfbb0

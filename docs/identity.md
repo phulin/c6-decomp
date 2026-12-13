@@ -14,6 +14,13 @@ starting loyalty, defaulting to 100. Pressure records borrow a stable city
 in place of the native city ID. Copy and move retain that reference and
 the four signed Q8 contributions in both records.
 
+The city’s separate `City::CulturalIdentity` archive registers fourteen
+fields at `0x2872620`. Initialization marks all fourteen dirty. During
+city construction the [parent archive](city_state.md) registers power
+immediately after this nested archive. Release reverses that order.
+At `0x2872de0` the last field released is loyalty. Standalone snapshots
+bind their own values without subscribing to the live observer.
+
 ## Order and arithmetic
 
 * A Free City accumulates each eligible major's pressure from cities, then

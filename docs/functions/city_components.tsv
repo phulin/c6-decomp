@@ -33,7 +33,7 @@ rva	implementation	test	status	limits
 0x23d5ff0	c6::purchase_effects::AdjustPlotPurchaseCostTerrain::Initialize	tests/purchase.cpp CheckLivePrices	implemented	Decoded arguments. Numeric inputs use signed Q8.
 0x23d60b0	c6::purchase_effects::AdjustPlotPurchaseCostTerrain::Apply	tests/purchase.cpp CheckLivePrices	implemented	-
 0x23d60d0	c6::purchase_effects::AdjustPlotPurchaseCostTerrain::Remove	tests/purchase.cpp CheckLivePrices	implemented	-
-0x241fea0	c6::found_city::Record::EditGold	tests/purchase_effects.cpp gold_lifetime, tests/city_transfer.cpp transfer_gold	implemented	Mutable component access. The generic archive dirty set is external.
+0x241fea0	c6::found_city::Record::EditGold	tests/purchase_effects.cpp gold_lifetime, tests/city_transfer.cpp transfer_gold	implemented	Marks the corresponding city archive field dirty and returns the live value.
 0x241feb0	c6::CityGold::ChangeBuildingCostModifier	tests/purchase_effects.cpp gold_state	implemented	-
 0x2423020	c6::CityGold::ChangeUnitCostModifier	tests/purchase_effects.cpp gold_state	implemented	-
 0x2428540	c6::CityGold::ChangeGoldFromCitizens	tests/purchase_effects.cpp gold_state	implemented	-
@@ -63,7 +63,7 @@ rva	implementation	test	status	limits
 0x289c470	c6::CityCitizens::GetNumUnassignedCitizens	tests/city_transfer.cpp citizen_components	implemented	-
 0x28b14e0	c6::CityCitizens::ResetVariable	tests/player_cities_stream.cpp citizen_reset	implemented	Archive field reset assigns a fresh unbound temporary. Host archive traversal is external.
 0x28b1760	c6::CityCitizens::operator=	tests/player_cities_stream.cpp citizen_assignment	implemented	Copies the source parent, worker and focus rows, counts and post-load flag. Allocator details omitted.
-0x28acce0	c6::CityGold::Reset	tests/purchase_effects.cpp gold_assignment	partial	Archive reset assigns a new temporary. Its native scalar bytes are unwritten. The simulator uses zero until Initialize. Generic archive dispatch is external.
+0x28acce0	c6::CityGold::Reset	tests/purchase_effects.cpp gold_assignment	implemented	Registered Gold reset assigns a temporary. Supply its unwritten scalar tail or use deterministic zeros until initialization.
 0x28acf60	c6::CityGold::operator=	tests/purchase_effects.cpp gold_assignment	implemented	Copies parent, six signed vectors and four scalar fields. Treasury and yield query bindings stay with the receiver.
 0x28bcf50	c6::CityBuildings::SetEraCreated	tests/city_transfer.cpp building_components	implemented	Signed low 16 bits.
 0x2869290	c6::CityBuildings::EditCity	tests/city_transfer.cpp building_components	implemented	Requires an initialized parent.

@@ -104,7 +104,17 @@ void gold_assignment() {
           target.rates == &*other.yields && target.building_costs.data() == costs &&
           target.yield_q8 == 471 && target.park_tourism == 4, "independent storage and receiver-local inputs");
 
-    target.Reset();
+    target.Reset({-5, 99, true, -8});
+    check(detached(target) && target.plot_cost_modifier == -5 && target.siphoned_gold == 99 &&
+          target.purchase_districts && target.gold_per_citizen == -8,
+          "assignment copies all supplied scalar values from the temporary");
+    target = source;
+    auto& field = other.archive.variables.at(48);
+    field.dirty = false;
+    check(!other.ResetArchiveVariable("m_kGrowth") && !other.ResetArchiveVariable("missing") &&
+          !detached(target) && other.ResetArchiveVariable("m_kGold") && !field.dirty &&
+          !target.plot_cost_modifier && !target.siphoned_gold && !target.purchase_districts &&
+          !target.gold_per_citizen, "reset dispatch uses the registered field without an edit or an RNG draw");
     check(detached(target) && target.rates == &*other.yields && other.yields->gold == &target &&
           target.building_costs.data() == costs && target.yield_q8 == 471 && target.park_tourism == 4,
           "archive reset discards the parent and vectors without replacing the receiver's views");

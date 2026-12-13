@@ -63,13 +63,45 @@ const City& CulturalIdentity::GetCity() const { return city; }
 // Linux XP2 RVA 0x2a6b840
 PlayerCulturalIdentity::PlayerCulturalIdentity() = default;
 
+void CulturalIdentity::BindArchive(ArchiveSync* sync) {
+    archive.Close();
+    if (sync) sync->Attach(archive);
+    archive.sync = sync;
+    archive.variables.reserve(14);
+    archive.Register("m_xLoyalty", &loyalty_q8);
+    archive.Register("m_xLastLoyaltyChange", &last_change_q8);
+    archive.Register("m_aIdentitiesPresent", &accumulated);
+    archive.Register("m_xIdentityPressureFromAges", &age_q8);
+    archive.Register("m_xIdentityPressureFromGovernorOnDomestic", &governor_domestic_q8);
+    archive.Register("m_xIdentityPressureFromGovernorOnForeign", &governor_foreign_q8);
+    archive.Register("m_xIdentityPressureFromModifiers", &pressure_modifier_q8);
+    archive.Register("m_iTurnLastNotifiedLosingCulturalIdentity", &last_loss_notification);
+    archive.Register("m_eTransferTo", &transfer_player);
+    archive.Register("m_eMartialLawTarget", &martial_law_target);
+    archive.Register("m_iAlwaysLoyalFlagCount", &always_loyal);
+    archive.Register("m_xIdentityPerTurnFromModifiers", &per_turn_q8);
+    archive.Register("m_eLoyaltyLevel", &cached_level);
+    archive.Register("m_xExtraIdentityPerTurnPerCitizen", &extra_citizen_q8);
+}
+
+// Local pressure and requirement snapshots borrow the same population, but
+// get their own field addresses without joining the live sync manager.
+CulturalIdentity::CulturalIdentity(const CulturalIdentity& source)
+    : CulturalIdentityState(source), archive(this, "City::CulturalIdentity") {
+    BindArchive(nullptr);
+}
+
 // Linux XP2 RVA 0x2872620
 CulturalIdentity::CulturalIdentity(const City& source, Int id, PlotCoord at, Int original,
-                                   Int previous, Int liberated_by, Int starting_loyalty)
-    : city(source), owner(id), location(at), original_owner(original),
-      owner_before_occupation(previous), liberator(liberated_by) {
+                                   Int previous, Int liberated_by, Int starting_loyalty, ArchiveSync* sync)
+    : CulturalIdentityState{source, id, at, original, previous, liberated_by},
+      archive(this, "City::CulturalIdentity") {
+    BindArchive(sync);
     Initialize(starting_loyalty);
 }
+
+// Linux XP2 RVA 0x2872de0
+CulturalIdentity::~CulturalIdentity() { archive.Close(); }
 
 // Linux XP2 RVA 0x287ecf0
 CityIdentityPressure::CityIdentityPressure(const CityIdentityPressure&) = default;
@@ -79,6 +111,8 @@ CityIdentityPressure::CityIdentityPressure(CityIdentityPressure&&) noexcept = de
 
 // Linux XP2 RVA 0x2872bb0
 void CulturalIdentity::Initialize(Int starting_loyalty) {
+    // Every registered field is assigned or opened for editing.
+    for (auto& variable : archive.variables) variable.dirty = true;
     // The owning record supplies the immutable city reference at construction.
     loyalty_q8 = q8(starting_loyalty);
     last_change_q8 = 0;
@@ -1031,10 +1065,6 @@ GameCore::City::CityIdentityPressure & c6::identity::CityIdentityPressure::opera
 
 #if 0 // XP2 scaffold
 // GameCore::City::CulturalIdentity
-// XP2 pending 0x2872de0
-c6::identity::CulturalIdentity::~CulturalIdentity() {
-    throw "TODO: reconstruct 0x2872de0";
-}
 // XP2 pending 0x28777d0
 GameCore::FixedPoint c6::identity::CulturalIdentity::GetAccumulatedIdentityPercent(GameCore::PlayerTypes ePlayer) const {
     throw "TODO: reconstruct 0x28777d0";

@@ -21,7 +21,7 @@ rva	implementation	test	status	limits
 0x24202c0	c6::found_city::Record::ChangeBuildingProductionBonus	tests/city_state.cpp bonuses	implemented	Initialized city yield view.
 0x24202f0	c6::found_city::Record::ChangeDistrictProductionBonus	tests/city_state.cpp bonuses	implemented	Initialized city yield view.
 0x2420320	c6::found_city::Record::ChangeUnitProductionBonus	tests/city_state.cpp bonuses	implemented	Initialized city yield view.
-0x2420350	c6::found_city::Record::EditDynamicProperties	tests/city_state.cpp identifiers	implemented	Existing typed property representation. No dirty history.
+0x2420350	c6::found_city::Record::EditDynamicProperties	tests/city_state.cpp identifiers	implemented	Marks the corresponding city archive field dirty and returns the live value.
 0x2420490	c6::found_city::Record::ChangeEspionageDefenseBonus	tests/city_state.cpp counters	implemented	-
 0x2420810	c6::found_city::Record::ChangeYieldPerDistrict	tests/city_state.cpp bonuses	implemented	Initialized city yield view.
 0x2423b50	c6::found_city::Record::ChangeYieldPerBuildingComplete	tests/city_state.cpp bonuses	implemented	Bind the city list and fallback to BuildingCompletion.
@@ -47,7 +47,7 @@ rva	implementation	test	status	limits
 0x28942c0	c6::found_city::Record::UnsubscribeFromSignals	tests/city_state.cpp bindings	implemented	Supplied game presence and three disconnect handles.
 0x2894300	c6::found_city::Record::SetModifierObject	tests/city_state.cpp bindings	implemented	-
 0x2894940	c6::found_city::Record::IsStateLocked	tests/found_city.cpp test_instance_events	implemented	Initializer supplies the global game lock count.
-0x28949a0	c6::found_city::Record::SetComponentID	tests/city_state.cpp identifiers	implemented	Set before publication. Mirrors owner and key into local views. Dirty history omitted.
+0x28949a0	c6::found_city::Record::SetComponentID	tests/city_state.cpp identifiers	implemented	Set before publication. Mirrors owner and key into local views. Marks ID and owner dirty and publishes the archive key.
 0x2894b50	c6::found_city::World::SetName	tests/found_city.cpp test_instance_events	implemented	Valid C string. Synchronous signal and report subscribers supplied.
 0x2894e30	c6::found_city::World::SetAsOriginalCapital	tests/found_city.cpp test_instance_events	implemented	Signal and report subscribers supplied.
 0x2897580	c6::found_city::Record::ChangeFollowerYieldModifier	tests/city_state.cpp city_yields	implemented	Initialized yield view. Report subscriber supplied.

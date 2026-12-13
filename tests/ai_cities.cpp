@@ -623,6 +623,58 @@ void sites() {
           "preferred wonder wins tie, skips reservations and reports whole value");
 }
 
+void registration() {
+    Fixture f;
+    auto& m = f.manager;
+    auto& control = f.control;
+    auto count = [](const AIControl& ai, std::size_t n) {
+        return ai.listeners.size() == n && ai.update.size() == n && ai.finish.size() == n &&
+               ai.begin.size() == n && ai.off_turn.size() == n;
+    };
+    bool initializing = false;
+    f.ai().working = Handle(new Contract, [&](Contract* c) {
+        initializing = m.init_state == CityManager::Initialization::initializing;
+        delete c;
+    });
+    m.yields_calculated = true;
+    f.turns.players[0].human = true;
+    m.Initialize(control);
+    check(initializing && m.init_state == CityManager::Initialization::initialized && m.builds.empty() &&
+          !m.yields_calculated && control.player == 0 && control.human && count(control, 2),
+          "initialization clears the pool and overwrites handles without unsubscribing");
+
+    {
+        AIControl other;
+        std::string order;
+        other.begin_signal = [&](Int p) { check(p == -1, "start priority"); order += 'b'; return true; };
+        other.off_turn.emplace_back([&](CheckTime) { order += 'a'; return Status::more; });
+        m.Initialize(other);
+        check(count(control, 2) && f.roster.manager.ai_control == &other, "previous control keeps its listeners");
+        other.off_turn.emplace_back([&](CheckTime) { order += 'z'; return Status::idle; });
+        other.check_time = [&] { order += 't'; return Status::stop; };
+        m.tech_ready = m.policy_ready = m.diplomacy_ready = true;
+        m.yields_calculated = true;
+        other.BeginTurn();
+        check(order == "b" && !m.yields_calculated && other.HasOutOfTurnProcessing(),
+              "start dispatch runs every listener even after true");
+        other.DoTurn(false, f.gameplay);
+        check(order == "bat" && other.HasOutOfTurnProcessing() && m.IsDoneOffTurn(),
+              "forward the dispatch timer and stop before the last listener");
+        check(other.DispatchOffTurn() && order == "bataz", "idle permits later listeners and preserves earlier work");
+    }
+    m.Initialize(control);
+    {
+        CityManager second{f.roster};
+        second.Initialize(control);
+        check(count(control, 4), "distinct managers coexist");
+        second.Initialize(control);
+        check(count(control, 5), "move assignment leaves the prior slots in place");
+    }
+    check(count(control, 4) && control.update.back()(0) && !control.begin.back()(-1) &&
+          control.off_turn.back()({}) == Status::idle && !f.gameplay.calls,
+          "destruction unsubscribes current handles and stale slots are inert");
+}
+
 void activation() {
     Fixture f;
     auto& m = f.manager;
@@ -631,7 +683,7 @@ void activation() {
     auto& a = f.ai();
     auto& ai = f.control;
     check(f.roster.manager.ai_control == &ai && ai.listeners.size() == 1 &&
-          ai.update.size() == 1 && ai.finish.size() == 1 && ai.begin_signal && ai.off_turn_signal,
+          ai.update.size() == 1 && ai.finish.size() == 1 && ai.begin.size() == 1 && ai.off_turn.size() == 1,
           "five control registrations on the live roster");
     a.trees[0] = 12;
     a.trees[3] = 13;
@@ -677,6 +729,7 @@ void activation() {
 } // namespace
 
 int main() {
+    registration();
     jobs();
     focus();
     scoring();

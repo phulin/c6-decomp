@@ -67,10 +67,10 @@ CityResources::CityResources(const WorkerCityID& key, const std::optional<CityYi
     : city(key), rates(yields) {}
 
 // Linux XP2 RVA 0x1fe4890
-CityBuildQueue& Record::EditBuildQueue() { return queue; }
+CityBuildQueue& Record::EditBuildQueue() { MarkEdited(&queue); return queue; }
 
 // Linux XP2 RVA 0x24200c0
-CityDistricts& Record::EditDistricts() { return districts; }
+CityDistricts& Record::EditDistricts() { MarkEdited(&districts); return districts; }
 
 // Linux XP2 RVA 0x2898730
 DistrictWork* Record::EditDistrict() {
@@ -79,16 +79,16 @@ DistrictWork* Record::EditDistrict() {
 }
 
 // Linux XP2 RVA 0x2420430
-religion::CityReligion& Record::EditReligion() { return faith; }
+religion::CityReligion& Record::EditReligion() { MarkEdited(&faith); return faith; }
 
 // Linux XP2 RVA 0x2420510
-trade::CityTrade& Record::EditTrade() { return trade; }
+trade::CityTrade& Record::EditTrade() { MarkEdited(&trade); return trade; }
 
 // Linux XP2 RVA 0x2428490
 identity::CulturalIdentity& Record::EditCulturalIdentity() { return identity; }
 
 // Linux XP2 RVA 0x242b310
-CityPower& Record::EditPower() { return turn.power; }
+CityPower& Record::EditPower() { MarkEdited(&turn.power); return turn.power; }
 
 // Linux XP2 RVA 0x2bf1080
 void ExpelOptions::SetExpeller(NotificationTarget target) { expeller = target; }
@@ -110,15 +110,37 @@ Record::Record(WorkerCityID key, const religion::PlayerReligion& player, initial
     if (signals) events.Initialize(*this, *signals);
 }
 
-// Partial. Borrow the slot key for local child views. SetComponentID publishes
-// the archive ID separately. Native archive registration and debug flags omitted.
+CityArchive::CityArchive(Record& owner, ArchiveSync* sync)
+    : AutoArchive(&owner, "City", sync), identity(owner.identity.archive) {}
+
+void CityArchive::ReleasePowerAndIdentity() noexcept {
+    if (!variables.empty() && variables.back().name == "m_kPower") ReleaseLast();
+    identity.Close();
+}
+
+CityArchive::~CityArchive() { ReleasePowerAndIdentity(); }
+
+void Record::MarkEdited(const void* field) {
+    auto it = std::ranges::find(archive.variables, field, &AutoArchive::Variable::value);
+    if (it != archive.variables.end()) it->dirty = true;
+}
+
+bool Record::ResetArchiveVariable(std::string_view name, GoldResetScalars tail) {
+    const auto field = std::ranges::find(archive.variables, name, &AutoArchive::Variable::name);
+    if (field == archive.variables.end() || field->value != &gold) return false;
+    gold.Reset(tail);
+    return true;
+}
+
+// Borrow the slot key for local child views until SetComponentID publishes
+// the archive ID. The registration sequence includes both base classes.
 // Linux XP2 RVA 0x2892010
 Record::Record(WorkerCityID key, const religion::PlayerReligion& player, const CityConstruction& context)
     : view{city, player, initialization::invalid}, has_city_build_ai(false),
-      founded(0), transfer(0), max_unit_level(0), settler_consume_pop(false) {
+      founded(0), transfer(0), max_unit_level(0), settler_consume_pop(false),
+      archive(*this, context.world ? context.world->city_sync : nullptr) {
     this->key = plot_state.key = key;
     identity.owner = key.owner;
-    citizens.Construct(context.yield_count);
     turn.combat.attacks_per_turn = 0;
     auto* world = context.world;
     auto* rules = context.rules;
@@ -126,30 +148,113 @@ Record::Record(WorkerCityID key, const religion::PlayerReligion& player, const C
     const auto sizes = context.production;
     if (rules) {
         yields.emplace(CityYields{city, citizens, queue, *rules, plot_state});
+        yields->project = 0;
         yields->religion = &faith;
         yields->gold = &gold;
         gold.rates = &*yields;
     }
+    // The archive binds split transfer state by its roster key. Yield columns
+    // share the optional CityYields owner so late binding keeps the same address.
+    archive.variables.reserve(73);
+    archive.Register("m_id", &this->key.id);
+    archive.Register("m_kLocation", &identity.location);
+    archive.Register("m_eOwner", &this->key.owner);
+    archive.Register("m_eOriginalOwner", &identity.original_owner);
+    archive.Register("m_kAttributes", &attributes);
+    archive.Register("m_kProperties", &properties);
+    archive.Register("m_bDelayedDeath", &queue.effects.delayed_death);
+    archive.Register("m_eOwnerBeforeOccupation", &identity.owner_before_occupation);
+    archive.Register("m_eLiberator", &identity.liberator);
+    archive.Register("m_cityAiId", &city_build_ai_id);
+    archive.Register("m_iPopulation", &city.population);
+    archive.Register("m_bCapital", &identity.capital);
+    archive.Register("m_bOriginalCapital", &original_capital);
+    archive.Register("m_bTransferring", &this->key);
+    archive.Register("m_eLastTransferType", &transfer);
+    archive.Register("m_eJustConqueredFrom", &this->key);
+    archive.Register("m_eJustRebelledFrom", &this->key);
+    archive.Register("m_iLastBarbarianInvasionTurn", &last_barbarian_invasion);
+    archive.Register("m_bOccupied", &identity.occupied);
+    archive.Register("m_iLastWarmongerPenalty", &last_warmonger_penalty);
+    archive.Register("m_iProductionUnitChanges", &yields);
+    archive.Register("m_iProductionBuildingChanges", &yields);
+    archive.Register("m_iProductionDistrictChanges", &yields);
+    archive.Register("m_iWonderEnvoy", &wonder_envoys);
+    archive.Register("m_aYieldModifiers", &yields);
+    archive.Register("m_aFollowerYieldModifiers", &yields);
+    archive.Register("m_aYieldModifiersPerGovernorTitle", &yields);
+    archive.Register("m_aYieldChanges", &yields);
+    archive.Register("m_aYieldPerDistrict", &yields);
+    archive.Register("m_aYieldPerUnitComplete", &per_unit);
+    archive.Register("m_aYieldPerBuildingComplete", &per_building);
+    archive.Register("m_aYieldPerWonderComplete", &per_wonder);
+    archive.Register("m_aYieldModifierFromFaithCity", &yields);
+    archive.Register("m_aYieldPerTerrainClassCities", &per_terrain_class);
+    archive.Register("m_aExtraYieldPerPopulation", &yields);
+    archive.Register("m_aAllowIncomingRegionalStackingCounts", &yields);
+    archive.Register("m_aProjectYield", &yields);
+    archive.Register("m_aCityHappinessModifierList", &yields);
+    archive.Register("m_aCityTerrainModifierList", &plot_state.terrain_modifiers);
+    archive.Register("m_aCityImprovementValidTerrainList", &plot_state.valid_terrains);
+    archive.Register("m_aCityYieldPerTerrainClassCitiesImprovementList", &plot_state.class_modifiers);
+    archive.Register("m_uiProjectYieldProjectHash", &yields);
+    archive.Register("m_iHousingPerDistrict", &growth.housing.housing_per_district);
+    archive.Register("m_aDynamicBonuses", &plot_state.dynamic_adjacency);
+    archive.Register("m_aYieldPerTerrainType", &yields);
+    archive.Register("m_iMaxUnitLevel", &max_unit_level);
+    archive.Register("m_xUnitExperienceModifier", &unit_experience_q8);
+    archive.Register("m_szName", &name);
+    archive.Register("m_kGold", &gold);
+    archive.Register("m_kGrowth", &city.growth);
+    archive.Register("m_kCombat", &turn.combat);
+    archive.Register("m_kReligion", &faith);
+    archive.Register("m_kDistricts", &districts);
+    archive.Register("m_kCulture", &turn.culture);
+    archive.Register("m_kCitizens", &citizens);
+    citizens.Construct(context.yield_count);
+    archive.Register("m_kBuildings", &buildings);
+    archive.Register("m_kResources", &resources);
+    archive.Register("m_kTrade", &trade);
+    archive.Register("m_kBuildQueue", &queue);
+    archive.Register("m_aiController", &controller_id);
+    archive.Register("m_iTurnCityFounded", &founded);
+    archive.Register("m_iAttacksPerTurn", &turn.combat.attacks_per_turn);
+    archive.Register("m_iGreatPersonPointBonusPercent", &great_person_bonus_percent);
+    archive.Register("m_bSettlerConsumePop", &settler_consume_pop);
+    archive.Register("m_aYieldPerFlood", &plot_state.per_flood);
+    archive.Register("m_aAllowedImprovements", &plot_state.allowed_improvements);
+    archive.Register("m_aPopulationChangeOnCreation", &population_unit_created);
+    archive.Register("m_aYieldChangeBonusWithPowerModifier", &yields);
+    archive.Register("m_iEspionageDefenseBonus", &espionage_defense);
+    archive.Register("m_bProjectProduction", &turn.project_production);
+    archive.Register("m_iPreventBypassOuterDefenses", &prevent_bypass);
+    archive.Register("m_iPreventMeleeAttackOuterDefenses", &prevent_melee);
+    if (archive.sync) identity.BindArchive(archive.sync);
+    archive.Register("m_kPower", &turn.power);
+
     if (world) EditDistricts().Initialize(*this, *world);
+    else EditDistricts().parent = this;
     EditGold().Initialize(*this, {sizes.units, sizes.buildings,
                                  rules ? rules->defs.districts.size() : sizes.districts,
                                  rules ? rules->defs.terrains.size() : 0});
-    city.growth.Initialize(*this);
+    EditGrowth().Initialize(*this);
     turn_manager.Initialize(*this);
     if (signals) events.Initialize(*this, *signals);
-    turn.combat.Initialize(*this);
+    EditCombat().Initialize(*this);
     EditTrade().Initialize(key, Id(context.yield_count));
     EditCitizens().Initialize(this, context.yield_count);
-    turn.culture.Initialize(*this);
+    EditCulture().Initialize(*this);
     identity.culture_citizens_per_work = &turn.culture.citizens_per_work;
-    resources.Initialize(*this, world ? std::span<const Plot>(world->plots) : std::span<const Plot>{});
+    EditResources().Initialize(*this, world ? std::span<const Plot>(world->plots) : std::span<const Plot>{});
     EditBuildQueue().Initialize(*this, rules ? static_cast<PurchaseYield>(rules->defs.types.production)
                                              : PurchaseYield::production, sizes);
-    buildings.Initialize(*this, sizes.buildings, context.prerequisites);
+    EditBuildings().Initialize(*this, sizes.buildings, context.prerequisites);
     EditReligion().Initialize(view);
     EditCulturalIdentity().Initialize(context.loyalty);
     EditPower().Initialize(*this);
     SubscribeToSignals(signals);
+    archive.priority = 2;
+    archive.debug_full_payload_delta_union = true;
 }
 
 // Unpublished load nodes and standalone records can also leave scope. Only
@@ -177,14 +282,13 @@ void Record::SubscribeToSignals(initialization::GameSignals* signals) {
 }
 
 // Linux XP2 RVA 0x241ff00
-CityBuildings& Record::EditBuildings() { return buildings; }
+CityBuildings& Record::EditBuildings() { MarkEdited(&buildings); return buildings; }
 
-// The local archive has no dirty-variable set.
 // Linux XP2 RVA 0x241f8b0
-CityCulture& Record::EditCulture() { return turn.culture; }
+CityCulture& Record::EditCulture() { MarkEdited(&turn.culture); return turn.culture; }
 
 // Linux XP2 RVA 0x2819910
-CityCitizens& Record::EditCitizens() { return citizens; }
+CityCitizens& Record::EditCitizens() { MarkEdited(&citizens); return citizens; }
 
 // Linux XP2 RVA 0x1fe6e30
 std::uint32_t CityHexspace::ComputePlotsFromRadius(Id radius) {

@@ -17,8 +17,9 @@ rva	implementation	test	status	limits
 0x2713020	c6::identity::CulturalIdentity::GetCity	tests/identity.cpp TestCityLifetime	implemented	The parent is the stable city population and food record
 0x27130a0	c6::identity::CityIdentityPressure::GetIdentityPressureTotal	tests/identity.cpp TestPressure	implemented	-
 0x2713270	c6::identity::CulturalIdentity::GetIdentityPerTurnFromModifiers	tests/identity.cpp TestLocal	implemented	-
-0x2872620	c6::identity::CulturalIdentity::CulturalIdentity	tests/identity.cpp TestConstructors	implemented	Stable city bound at construction. LOYALTY_START supplied. Archive tracking and logs omitted.
-0x2872bb0	c6::identity::CulturalIdentity::Initialize	tests/identity.cpp TestCityLifetime, tests/city_transfer.cpp loyalty	implemented	City bound at construction. LOYALTY_START supplied. Logging and archive tracking omitted
+0x2872620	c6::identity::CulturalIdentity::CulturalIdentity	tests/identity.cpp TestConstructors, TestIdentityArchive	implemented	Fourteen registered fields. Stable city bound at construction. LOYALTY_START supplied. Logs omitted.
+0x2872bb0	c6::identity::CulturalIdentity::Initialize	tests/identity.cpp TestCityLifetime, tests/city_transfer.cpp loyalty	implemented	City bound at construction. LOYALTY_START supplied. All fields marked dirty. Logging omitted.
+0x2872de0	c6::identity::CulturalIdentity::~CulturalIdentity	tests/identity.cpp TestIdentityArchive, tests/found_city.cpp test_city_archive	implemented	Reverse variable release and archive detach. Roster teardown closes the nested archive between power and the preceding city fields.
 0x2872ea0	c6::identity::CulturalIdentity::Uninitialize	tests/identity.cpp TestCityLifetime	implemented	Clears only recipient, martial law target and loyalty level
 0x2872f00	c6::identity::CulturalIdentity::DoCityCreated	tests/identity.cpp TestTrends	implemented	-
 0x2872f10	c6::identity::CulturalIdentity::RecalculateConversionTrends	tests/identity.cpp TestTrends	implemented	Report subscribers supplied

@@ -26,15 +26,13 @@ namespace c6::found_city {
 // Linux XP2 RVA 0x28c65c0
 void UninitializeResources(CityResources&) {}
 
-// Partial. Run gameplay teardown while owner services are live. The host
-// handles validation and optional component disposal. Native archive wrappers
-// are omitted.
+// Release the live bindings before the roster erases the C++ storage.
 // Linux XP2 RVA 0x2893ac0
 void ReleaseCity(Record& city) {
     city.UnsubscribeFromSignals(true);
-    UninitializeResources(city.resources);
+    UninitializeResources(city.EditResources());
     city.events.Uninitialize();
-    city.faith.Uninitialize();
+    city.EditReligion().Uninitialize();
     city.SetModifierObject({});
     if (auto* world = city.districts.world) {
         if (world->check_no_city_references) world->check_no_city_references(city);
@@ -44,7 +42,15 @@ void ReleaseCity(Record& city) {
         }
     }
     city.has_city_build_ai = false;
-    ReleaseBuildQueue(city.queue);
+    // FAutoVariable removes itself before destroying its contained value.
+    // The queue destructor can notify live gameplay observers at that point.
+    city.archive.ReleasePowerAndIdentity();
+    while (!city.archive.variables.empty()) {
+        const bool queue = city.archive.variables.back().value == &city.queue;
+        city.archive.ReleaseLast();
+        if (queue) ReleaseBuildQueue(city.queue);
+    }
+    city.archive.Close();
 }
 
 } // namespace c6::found_city

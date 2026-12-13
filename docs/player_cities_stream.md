@@ -57,9 +57,12 @@ at `0x2893ac0` while the city and owner services are still live. The city
 disconnects instance signals, uninitializes resources, events and religion,
 and drops its modifier. Bind `check_no_city_references` for the optional
 effects validation and `destroy_city_build_ai` for the owner's component
-release, including a null component. The build queue is released next.
-Ordinary C++ destruction frees the record's storage. Native archive
-wrappers and the internals of the two host callbacks remain external.
+release, including a null component. Archive variables unregister in reverse
+order, starting with power and then the separate identity archive.
+The queue releases its gameplay state after its
+own field unregisters and before trade unregisters. The archive detaches
+after the last base field. Ordinary C++ destruction frees the storage.
+The two host callbacks supply validation and component disposal.
 Synthetic tests check the call order and unchanged gameplay and map RNG.
 
 ## Citizen lifetime

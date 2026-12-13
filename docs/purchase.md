@@ -118,8 +118,11 @@ faith counts, district discounts, terrain modifiers and the four scalar
 fields. Local treasury and yield inputs stay with the receiver. Archive
 reset at `0x28acce0` assigns a temporary and destroys it. This clears the
 parent and all vectors. XP2 leaves the temporary's scalar bytes unwritten,
-so the simulator uses zero until initialization. Generic archive registration,
-dirty tracking and reset dispatch remain external.
+and assignment copies that tail from offset `0x98`. Supply the four values
+as `GoldResetScalars` when known. Otherwise the simulator uses zero until
+initialization. `Record::ResetArchiveVariable` dispatches the registered
+`m_kGold` reset without marking a new edit. It rejects unknown or unsupported
+fields. General archive reset traversal remains external.
 
 Transfer at `0x28ba390` destroys the source and creates the recipient.
 Purchased plots are restored separately. The recipient keeps its freshly

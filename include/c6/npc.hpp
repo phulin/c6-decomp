@@ -6,6 +6,7 @@
 #include <array>
 #include <cstdint>
 #include <functional>
+#include <memory>
 #include <optional>
 #include <span>
 #include <string>
@@ -98,7 +99,11 @@ private:
 
 class TurnEffects;
 
+enum class OffTurnStatus : std::int32_t { idle, more, stop };
+
 struct AIControl {
+    using CheckTime = std::function<OffTurnStatus()>;
+    using OffTurnListener = std::function<OffTurnStatus(CheckTime)>;
     using Listener = std::function<void(std::int32_t, bool, Random&)>;
     enum class Step { start_timer, lock, process_ai, wait, unlock, report, end_processing };
     std::int32_t player = -1, priority = 4;
@@ -115,6 +120,12 @@ struct AIControl {
     std::vector<std::variant<BarbarianManager*, FreeCitiesManager*, Listener>> listeners{};
     std::function<void(Step)> run{};
     std::function<bool()> off_turn_signal{};
+    std::vector<std::function<bool(std::int32_t)>> begin{};
+    std::vector<OffTurnListener> off_turn{};
+    CheckTime check_time{};
+    // A registration may outlive its control. Both remain at stable addresses.
+    std::shared_ptr<void> signal_lifetime = std::make_shared<int>();
+    [[nodiscard]] bool DispatchOffTurn();
     [[nodiscard]] bool Find(std::uint32_t id);
     [[nodiscard]] bool Find(std::uint32_t id) const;
     [[nodiscard]] std::int32_t GetPlayer() const noexcept;

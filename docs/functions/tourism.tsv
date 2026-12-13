@@ -1,6 +1,6 @@
 rva	implementation	test	status	limits
 0x21f1570	c6::tourism::NameToTourismSourceType	tests/tourism.cpp plots	implemented	-
-0x241f8b0	c6::found_city::Record::EditCulture	tests/tourism.cpp culture_assignment	implemented	Mutable component access. The generic archive dirty set is external.
+0x241f8b0	c6::found_city::Record::EditCulture	tests/tourism.cpp culture_assignment	implemented	Marks the corresponding city archive field dirty and returns the live value.
 0x24204f0	c6::CityCulture::SetMinEraEnhancedTourismModifier	tests/tourism.cpp enhanced_era	implemented	-
 0x2420e50	c6::tourism::District::ChangeTourismChange	tests/tourism.cpp power_and_districts	implemented	-
 0x2429200	c6::tourism::Player::SetAllianceTourismMultiplier	tests/tourism.cpp player_totals	implemented	-

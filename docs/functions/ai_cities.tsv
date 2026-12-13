@@ -1,5 +1,5 @@
 rva	implementation	test	status	limits
-0x1fcf740	c6::ai_cities::CityManager::Initialize	tests/ai_cities.cpp activation	partial	One registration per player. The roster supplies allocation order and lifetime. Cross-manager off-turn status is boolean.
+0x1fcf740	c6::ai_cities::CityManager::Initialize	tests/ai_cities.cpp registration, activation	implemented	State transitions, pool clear and five ordered subscriptions. Repeated initialization overwrites handles. Stable roster and caller-supplied time check.
 0x1fcf9f0	c6::ai_cities::CityManager::DoTurnActivate	tests/ai_cities.cpp activation	implemented	First pass uses the current roster. Terrain, food curve, defender analysis, threat level and score producers are supplied.
 0x1fcfa90	c6::ai_cities::CityManager::DoTurn	tests/ai_cities.cpp activation	implemented	Live roster order substitutes for the separate city AI pool. Assumes no deletion during traversal.
 0x1fcfb20	c6::ai_cities::CityManager::DoTurnDeactivate	tests/ai_cities.cpp activation	implemented	Visits current cities. The per-city method is empty, including priority -1.

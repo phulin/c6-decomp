@@ -237,10 +237,17 @@ CityGold& CityGold::operator=(const CityGold& other) {
     return *this;
 }
 
-// Partial. FAutoVariable<Gold>::reset assigns a temporary whose native
-// constructor leaves the scalar tail unwritten. We use zero until Initialize.
 // Linux XP2 RVA 0x28acce0
-void CityGold::Reset() { *this = Construct(); }
+void CityGold::Reset(GoldResetScalars tail) {
+    auto temporary = Construct();
+    // XP2 copies all 16 bytes even though Gold() only constructs the parent
+    // and vectors. Model the four values without reading uninitialized memory.
+    temporary.plot_cost_modifier = tail.plot_cost_modifier;
+    temporary.siphoned_gold = tail.siphoned_gold;
+    temporary.purchase_districts = tail.purchase_districts;
+    temporary.gold_per_citizen = tail.gold_per_citizen;
+    *this = temporary;
+}
 
 // Linux XP2 RVA 0x2887a50
 void CityGold::Initialize(const found_city::Record& city, GoldDefinitions count) {

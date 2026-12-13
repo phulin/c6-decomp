@@ -1,10 +1,10 @@
 rva	implementation	test	status	limits
 0x20e92e0	c6::initialization::PlayerStream::DifficultyHash	tests/initialization.cpp test_player_prefix	implemented	Configuration supplies a dense set of unique difficulty hashes.
 0x20e9e80	c6::initialization::PlayerStream::DifficultyIndex	tests/initialization.cpp test_player_prefix	implemented	Dense indices and difficulty hashes.
-0x241ff00	c6::found_city::Record::EditBuildings	tests/appeal.cpp loaded_buildings	implemented	Live building state without archive dirty tracking.
+0x241ff00	c6::found_city::Record::EditBuildings	tests/appeal.cpp loaded_buildings	implemented	Marks the corresponding city archive field dirty and returns the live value.
 0x2423430	c6::initialization::Initializer::ManagerEditPlayer	tests/initialization.cpp test_loaded_player_views	implemented	IDs 0 through 64.
 0x2427d30	c6::initialization::Initializer::EditValidPlayer	tests/initialization.cpp test_loaded_player_views	implemented	Uses the live allocation table.
-0x2819910	c6::found_city::Record::EditCitizens	tests/appeal.cpp loaded_citizens	implemented	Live citizen state without archive dirty tracking.
+0x2819910	c6::found_city::Record::EditCitizens	tests/appeal.cpp loaded_citizens	implemented	Marks the corresponding city archive field dirty and returns the live value.
 0x2863db0	c6::CityBuildings::InitializePostLoad	tests/appeal.cpp loaded_buildings	implemented	Supplied city Great Work slots and game culture. Assumes valid indices for nonempty slots.
 0x286eb60	c6::CityCitizens::InitializePostLoad	tests/appeal.cpp loaded_citizens	implemented	Requires live appeal rules for pending updates.
 0x28c9370	c6::found_city::CityHexspace::EditPlotFromCityIndex	tests/appeal.cpp loaded_citizens	implemented	Borrowed city and map through appeal rules.

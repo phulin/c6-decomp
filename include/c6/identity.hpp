@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_archive.hpp"
 #include "c6/geometry.hpp"
 #include "c6/growth.hpp"
 
@@ -197,7 +198,7 @@ struct District {
 
 enum class Trend : Int { steady = 0, falling = 1, rising = 2 };
 
-struct CulturalIdentity {
+struct CulturalIdentityState {
     const City& city;
     Int owner;
     PlotCoord location;
@@ -224,8 +225,15 @@ struct CulturalIdentity {
     // Standalone pressure calculations use citizens_per_work until bound to a city.
     Int* culture_citizens_per_work = nullptr;
 
+};
+
+struct CulturalIdentity : CulturalIdentityState {
+    AutoArchive archive;
     CulturalIdentity(const City&, Int owner, PlotCoord, Int original = -1, Int previous = -1,
-                     Int liberated_by = -1, Int starting_loyalty = 100);
+                     Int liberated_by = -1, Int starting_loyalty = 100, ArchiveSync* = nullptr);
+    CulturalIdentity(const CulturalIdentity&);
+    ~CulturalIdentity();
+    void BindArchive(ArchiveSync*);
     [[nodiscard]] const City& GetCity() const;
     void Initialize(Int starting_loyalty);
     void Uninitialize();
@@ -302,8 +310,6 @@ struct CulturalIdentity {
 #if 0 // XP2 scaffold
 // GameCore::City::CulturalIdentity
 public:
-    // XP2 declaration 0x2872de0
-    ~CulturalIdentity();
     // No separate body
     GameCore::City::Instance & EditCity();
     // XP2 declaration 0x28777d0

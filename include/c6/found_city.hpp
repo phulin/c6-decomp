@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_archive.hpp"
 #include "c6/city_turn.hpp"
 #include "c6/city_yield.hpp"
 #include "c6/identity.hpp"
@@ -232,6 +233,15 @@ struct CInstance : IInstance {
     CInstance();
 };
 
+// Cultural identity has a separate archive between the last two city fields.
+// Its C++ owner lives in the base view, so unwind this boundary explicitly.
+struct CityArchive : AutoArchive {
+    AutoArchive& identity;
+    CityArchive(Record&, ArchiveSync*);
+    ~CityArchive();
+    void ReleasePowerAndIdentity() noexcept;
+};
+
 struct Record : CInstance {
     std::shared_ptr<LoadedCity> loaded{}; // Owns production and tourism bindings for a loaded city.
     CityBuildings buildings = CityBuildings::Construct();
@@ -263,7 +273,6 @@ struct Record : CInstance {
     CityResources resources{key, yields};
     CityGold gold = CityGold::Construct();
     trade::CityTrade trade{key};
-    std::uint64_t archive_id = 0;
     Hash controller_id = initialization::none;
     mutable std::shared_ptr<modifiers::ModifierObject> modifier{};
     std::array<std::function<void()>, 3> subscriptions{};
@@ -271,6 +280,13 @@ struct Record : CInstance {
     std::function<void(Hash, NotificationTarget, Id)> population_report{};
     CityYieldEffects fallback{};
     Id per_unit_fallback = 0, per_building_fallback = 0, per_terrain_class_fallback = 0;
+
+    // Close the archive before its borrowed values leave scope, including on
+    // failed construction. The transfer manager owns the three transfer fields.
+    CityArchive archive;
+    std::uint64_t& archive_id = archive.id;
+    void MarkEdited(const void* field);
+    bool ResetArchiveVariable(std::string_view name, GoldResetScalars = {});
 
     Record(WorkerCityID, const religion::PlayerReligion&, initialization::GameSignals* = nullptr);
     Record(WorkerCityID, const religion::PlayerReligion&, const CityConstruction&);
@@ -553,6 +569,7 @@ struct World {
     std::vector<std::uint16_t> free_attributes{};
     Hash yield_serial = 0;
     std::shared_ptr<PlotYieldBindings> plot_modifiers{};
+    ArchiveSync* city_sync = nullptr;
     PlotYieldBindings& PlotModifiers();
     plot_yield::Rules* yield_rules = nullptr;
     plot_yield::PlotEffects preview_effects{};

@@ -44,6 +44,13 @@ struct GoldDefinitions {
     std::size_t units, buildings, districts, terrains;
 };
 
+// Optional values for the scalar tail left unwritten by the XP2 temporary.
+struct GoldResetScalars {
+    std::int32_t plot_cost_modifier = 0, siphoned_gold = 0;
+    bool purchase_districts = false;
+    std::int32_t gold_per_citizen = 0;
+};
+
 struct CityGold {
     std::int32_t yield_q8 = 0;
     std::int32_t siphoned_gold = 0;  // Outstanding loss, in whole gold.
@@ -67,7 +74,7 @@ struct CityGold {
     [[nodiscard]] static CityGold Construct() noexcept;
     ~CityGold();
     CityGold& operator=(const CityGold&);
-    void Reset();
+    void Reset(GoldResetScalars = {});
     void Initialize(const found_city::Record&, GoldDefinitions);
     void DoFoundCity();
     [[nodiscard]] const found_city::Record& GetCity() const;

@@ -29,7 +29,7 @@ The base `IInstance::Initialize` at `0x288ce40` invalidates the location and
 clears both the typed properties and the separate attribute map. The
 concrete initializer at `0x2894390` writes the invalid coordinates itself
 and preserves both maps. The property representation supports the local
-scalar and nested-map subset. Archive dirty history is outside this model.
+scalar and nested-map subset. Field edits track membership in the current dirty set. A complete history of writes and network delta encoding remain outside this model.
 
 An existing nonempty name changing value triggers a signal. After the
 signal, any valid location triggers report `0xd4820ab3`, including when the
@@ -59,9 +59,24 @@ turn and last transfer type at zero. Settler population consumption is
 off. New-city initialization at `0x2894390` then sets its own defaults
 and calls `0x289bd90` with the resolved founding turn. Loading reads saved
 fields instead. The simulator supplies a slot key for local views and
-publishes the archive ID separately. Archive registration, priority and
-debug delta settings are omitted. The convenience overload without
+publishes the archive ID separately. The convenience overload without
 `CityConstruction` retains the standalone fixture defaults.
+
+A record registers 73 fields in its `City` archive. The first six belong to
+`IInstance` and delayed death belongs to `CInstance`. The remaining 66 names
+follow the literal string arguments in the concrete constructor. A separate
+[identity archive](identity.md) registers fourteen fields just before power.
+The twelve component edits mark their archive fields dirty. After signal subscription
+XP2 sets priority 2 and enables the full-payload delta union. At
+`0x28949a0` both ID and owner assignments mark their fields before publishing
+the composed ID. Successful body reads also publish that ID.
+
+Bind `World::city_sync` to observe registration, publication and reverse
+release. Keep the observer alive through destruction of all its records.
+Yield columns share the optional yield owner. The transfer manager resolves
+its three fields by roster key. These bindings identify the live data for
+the simulator, without reproducing the native wire layout. A construction
+failure releases only the successfully registered fields.
 
 `World::Create` binds the city's event manager to the same resource trade
 signal as the player subscribers. A standalone record can receive that

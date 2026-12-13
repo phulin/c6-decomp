@@ -308,6 +308,7 @@ void AIControl::BeginTurn() {
     if (run) run(Step::process_ai);
     has_out_of_turn_processing = false;
     has_out_of_turn_processing = begin_signal && begin_signal(-1);
+    for (auto& notify : begin) has_out_of_turn_processing |= notify(-1);
     for (auto& controller : controllers) {
         if (!controller.IsValid()) controller.MarkForDestroy();
     }
@@ -332,11 +333,23 @@ static void poll_priority(AIControl& ai) {
     }
 }
 
+// The player collector remembers any non-idle reply. Stop also ends the
+// dispatch, while a manager still processes all its own cities.
+bool AIControl::DispatchOffTurn() {
+    bool more = off_turn_signal && off_turn_signal();
+    for (auto& notify : off_turn) {
+        auto status = notify(check_time);
+        more |= status != OffTurnStatus::idle;
+        if (status == OffTurnStatus::stop) break;
+    }
+    return more;
+}
+
 // Linux XP2 RVA 0x201eb70
 void AIControl::DoTurn(bool active, Random& gameplay) {
     if (!active) {
         if (!suppress_off_turn) {
-            has_out_of_turn_processing = off_turn_signal && off_turn_signal();
+            has_out_of_turn_processing = DispatchOffTurn();
             if (run) run(Step::wait);
         }
         return;
@@ -373,7 +386,7 @@ void AIControl::DoTurnActivate(bool first, Random& gameplay) {
     step(Step::wait);
     // The native retry counter starts at -1 and stops on reaching 25.
     for (Int pass = 0; pass < 26; ++pass) {
-        bool more = off_turn_signal && off_turn_signal();
+        bool more = DispatchOffTurn();
         step(Step::wait);
         if (!more) break;
     }

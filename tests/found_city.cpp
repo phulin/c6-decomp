@@ -1,4 +1,5 @@
 #include "c6/found_city_effects.hpp"
+#include "c6/roster_lifetime.hpp"
 #include "c6/game_effects_interfaces_objects.hpp"
 #include "c6/game_name_manager.hpp"
 #include "c6/formation_commands.hpp"
@@ -285,6 +286,80 @@ void test_component_construction() {
           !options.reason && options.expelled.id == UINT32_MAX, "independent expulsion options");
 }
 
+void test_city_archive() {
+    struct Sync : ArchiveSync {
+        std::vector<std::string_view> registered, released;
+        std::uint64_t id = 0;
+        int attached = 0, detached = 0;
+        std::string_view reject;
+        void Attach(AutoArchive& a) override {
+            check(a.owner && a.variables.empty() &&
+                  (a.name == "City" || (a.name == "City::CulturalIdentity" && registered.size() == 72)),
+                  "attach each archive before its fields, with identity immediately before power");
+            ++attached;
+        }
+        void Register(AutoArchive& a, const AutoArchive::Variable& v) override {
+            check(!a.priority && !a.debug_full_payload_delta_union && !v.dirty && v.value,
+                  "registration precedes component edits and archive configuration");
+            if (v.name == reject) throw std::runtime_error("registration rejected");
+            registered.push_back(v.name);
+        }
+        void SetID(AutoArchive& a) override { id = a.id; }
+        void Release(AutoArchive&, const AutoArchive::Variable& v) noexcept override {
+            released.push_back(v.name);
+        }
+        void Detach(AutoArchive&) noexcept override { ++detached; }
+    } sync;
+    Fixture f;
+    f.w.city_sync = &sync;
+    auto& faith = f.roster().religion;
+    const CityConstruction context{.world = &f.w};
+    {
+        Record city{{0, first}, faith, context};
+        const auto& fields = city.archive.variables;
+        check(sync.attached == 2 && !sync.detached && sync.registered.size() == 87 &&
+              fields.size() == 73 && sync.registered[72] == "m_xLoyalty" &&
+              sync.registered[85] == "m_xExtraIdentityPerTurnPerCitizen" &&
+              fields.front().name == "m_id" && fields[6].name == "m_bDelayedDeath" &&
+              fields[7].name == "m_eOwnerBeforeOccupation" && fields[48].value == &city.gold &&
+              fields[58].value == &city.queue && fields.back().value == &city.turn.power &&
+              city.archive.priority == 2 && city.archive.debug_full_payload_delta_union,
+              "ordered base and concrete fields, header priority and debug delta union");
+        for (std::size_t i = 0; i < fields.size(); ++i)
+            check(fields[i].dirty == ((i >= 48 && i <= 58) || i == 72), "only the twelve edited components are dirty");
+        city.SetComponentID(0, first);
+        check(sync.id == city.GetComponentID().GetBits() && fields[0].dirty && fields[2].dirty,
+              "both component assignments mark their fields before archive publication");
+        city.queue.entries.push_back({{ProductionKind::project, 0}});
+        bool queue_released = false;
+        city.queue.effects.report = [&](QueueChange change) {
+            if (change != QueueChange::cleared) return;
+            queue_released = sync.released.back() == "m_kBuildQueue" &&
+                             fields.back().name == "m_kTrade" && sync.detached == 1;
+        };
+        ReleaseCity(city);
+        check(queue_released && fields.empty() && city.identity.archive.variables.empty() && sync.detached == 2 &&
+              std::equal(sync.registered.begin(), sync.registered.end(), sync.released.rbegin(), sync.released.rend()) &&
+              !city.ResetArchiveVariable("m_kGold"), "reverse archive release surrounds the queue destructor");
+    }
+    check(sync.detached == 2, "ordinary destruction after gameplay release does not detach twice");
+    const auto reject = [&](std::string_view field, std::size_t count, int archives) {
+        sync.reject = field;
+        sync.registered.clear();
+        sync.released.clear();
+        bool rejected = false;
+        try { Record city{{0, first}, faith, context}; }
+        catch (const std::runtime_error& e) { rejected = std::string_view(e.what()) == "registration rejected"; }
+        check(rejected && sync.attached == archives && sync.detached == archives && sync.registered.size() == count &&
+              std::equal(sync.registered.begin(), sync.registered.end(), sync.released.rbegin(), sync.released.rend()) &&
+              f.game.GetSignals().resource_traded.Empty() && f.gameplay.calls == 601 && !f.map_random.calls,
+              "failed registration releases only completed fields and uses no RNG");
+    };
+    reject("m_kGrowth", 49, 3);
+    reject("m_eTransferTo", 80, 5);
+    reject("m_kPower", 86, 7);
+}
+
 void test_city_construction() {
     Fixture f;
     plot_yield::Definitions defs{{0, 4, 2, 3, 1, 5}};
@@ -333,7 +408,7 @@ void test_city_construction() {
               city.queue.production_yield == PurchaseYield(4) && city.queue.projects_q8.size() == 1 &&
               city.queue.valid_wonder_features.size() == 5 && city.buildings.entries.size() == 2 &&
               city.buildings.entries[1].units_supported == 6 && city.identity.loyalty_q8 == 83 * 256 &&
-              city.per_unit.empty(), "definition sizes, loyalty and prerequisite before Initialize");
+              !city.yields->project && city.per_unit.empty(), "definition sizes, loyalty and prerequisite before Initialize");
         check(!signals.resource_traded.Empty() && !signals.gave_influence_token.Empty() &&
               !signals.great_person_activated.Empty() && !city.subscriptions[2], "three live game listeners");
     }
@@ -2089,6 +2164,7 @@ int main() {
         test_rules();
         test_instance_events();
         test_component_construction();
+        test_city_archive();
         test_city_construction();
         test_city_subscriptions();
         test_initialize();

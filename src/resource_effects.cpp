@@ -40,7 +40,7 @@ void BindResourcePlots(Record& record, std::span<const Plot> plots) {
 }
 
 // Linux XP2 RVA 0x24222e0
-CityResources& Record::EditResources() { return resources; }
+CityResources& Record::EditResources() { MarkEdited(&resources); return resources; }
 
 // Linux XP2 RVA 0x28c65d0
 void CityResources::Initialize(Record& record, std::span<const Plot> plots) {

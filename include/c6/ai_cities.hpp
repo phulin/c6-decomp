@@ -40,7 +40,7 @@ public:
 #endif // XP2 scaffold
 };
 
-enum class Status : Int { idle, more, stop };
+using Status = OffTurnStatus;
 using CheckTime = std::function<Status()>;
 
 enum class Progress : Int { invalid, claimed, submitted, accepted, failed, active, cancelled, completed };
@@ -551,8 +551,10 @@ struct CityManager {
     std::function<void(CityEvaluationJob&)> submit{};
     CheckTime check_time = [] { return Status::more; };
 
-    // Initialize once on a fresh control. The manager and roster must
-    // outlive the signal registrations and retain their addresses.
+    enum class Initialization : Int { uninitialized, initializing, initialized };
+    Initialization init_state = Initialization::uninitialized;
+    std::shared_ptr<void> receiver_lifetime = std::make_shared<int>();
+    std::array<std::function<void()>, 5> disconnect{};
     ~CityManager();
     void Initialize(AIControl&);
     CityBuild& state(Id);
