@@ -18,6 +18,7 @@
 #include <string>
 #include <vector>
 
+namespace c6::components { struct Game; }
 namespace c6::research { struct GameTechs; struct PlayerTechs; }
 namespace c6::civics { struct GameCulture; struct PlayerCulture; }
 
@@ -29,6 +30,7 @@ using world::Quest;
 inline constexpr Id none = -1;
 
 struct PlayerQuests {
+    PlayerQuests();
     const influence::Player* parent = nullptr;
     std::uint64_t archive_id = 0xffffffffu;
 
@@ -45,8 +47,6 @@ struct PlayerQuests {
 public:
     // XP2 declaration 0x2b341c0
     ~PlayerQuests();
-    // XP2 declaration 0x2b5ccc0  stock constructor
-    PlayerQuests();
     // No separate body
     GameCore::Player::Instance & EditPlayer();
 #endif // XP2 scaffold
@@ -67,18 +67,27 @@ struct Signals {
 };
 
 struct Listeners {
-    Listeners() = default;
+    explicit Listeners(std::size_t count) : handles(count) {}
     Listeners(const Listeners&) = delete;
     Listeners& operator=(const Listeners&) = delete;
     ~Listeners();
     void Clear(std::size_t first = 0);
-    std::array<requirements::Unsubscribe, 5> handles{};
+    std::vector<requirements::Unsubscribe> handles;
 };
 
-struct Registration : Listeners {
-    explicit Registration(Kind type) : kind(type) {}
-    Kind kind;
+struct BaseQuest : Listeners {
+    BaseQuest();
+    virtual ~BaseQuest() = default;
 };
+
+struct Registration : BaseQuest {
+    explicit Registration(Kind type);
+    const Kind kind;
+};
+
+struct TrainUnitType final : Registration { TrainUnitType(); };
+struct TriggerTechBoost final : Registration { TriggerTechBoost(); };
+struct TriggerCivicBoost final : Registration { TriggerCivicBoost(); };
 
 struct Capital {
     PlotCoord location;
@@ -120,6 +129,14 @@ enum class EraSignal { disabled, game, player };
 Id RemoveAtRandom(std::vector<Id>& choices, Random& gameplay);
 
 struct Manager {
+    Manager(world::Quests&, Random&, influence::EnvoyEffects&);
+    [[nodiscard]] static const Manager* Get(const components::Game&);
+    [[nodiscard]] components::Game* EditParent();
+    [[nodiscard]] std::vector<Quest>& GetCurrentQuestData();
+    [[nodiscard]] std::uint32_t size() const;
+    [[nodiscard]] std::uint32_t GetCount() const;
+
+    components::Game* parent = nullptr;
     world::Quests& records;
     Random& gameplay;
     influence::EnvoyEffects& envoys;
@@ -127,7 +144,7 @@ struct Manager {
     std::uint64_t archive_id = 0x8ffffu;
     std::vector<Hash> definitions{};
     Signals signals{};
-    Listeners manager_listeners{};
+    Listeners manager_listeners{3};
     std::vector<std::unique_ptr<Registration>> logic{};
     std::unique_ptr<Registration> fallback{};
     std::map<Id, Player> players{};
@@ -149,7 +166,7 @@ struct Manager {
     std::function<void(const Quest&)> report{}; // 0xd7111ffd
     std::function<void(const Quest&)> notify{}; // Start or completion
 
-    void Initialize(std::vector<Hash> collection, bool present);
+    void Initialize(std::vector<Hash> collection, bool present, components::Game* owner = nullptr);
     void Initialize(std::vector<Kind> collection);
     [[nodiscard]] Id GetIndex(Hash) const;
     [[nodiscard]] Id GetTypeIndex(Hash) const;
@@ -237,6 +254,7 @@ struct Manager {
     void OnGreatPersonCreated(Id owner, bool great_person, Id person_class);
 
 private:
+    initialization::GameSignals* game_signals();
     void register_quest(Id, Kind);
     void cancel_upgraded_units(Id actor);
 
@@ -283,10 +301,6 @@ public:
     int32_t FindIndex(uint32_t) const;
     // No separate body
     int32_t FindIndex(const char *) const;
-    // XP2 declaration 0x22f5950  stock catalog-lookup
-    uint32_t size() const;
-    // XP2 declaration 0x26ab520  stock catalog-lookup
-    uint32_t GetCount() const;
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -331,8 +345,6 @@ public:
 #if 0 // XP2 scaffold
 // GameCore::Quests::Logic::BaseQuest
 public:
-    // XP2 declaration 0x2c94c30  stock constructor
-    Manager();
     // XP2 declaration 0x2c94c80
     // XP2 declaration 0x2c94cf0
     virtual ~Manager();  // virtual slot 0
@@ -458,8 +470,6 @@ private:
 #if 0 // XP2 scaffold
 // GameCore::Quests::Logic::TrainUnitType
 public:
-    // XP2 declaration 0x26ab220  stock constructor
-    Manager();
     // XP2 declaration 0x2c97c30
     // XP2 declaration 0x2c97cd0
     virtual ~Manager();  // virtual slot 0
@@ -485,8 +495,6 @@ private:
 #if 0 // XP2 scaffold
 // GameCore::Quests::Logic::TriggerCivicBoost
 public:
-    // XP2 declaration 0x26ab340  stock constructor
-    Manager();
     // XP2 declaration 0x2c98cc0
     // XP2 declaration 0x2c98d30
     virtual ~Manager();  // virtual slot 0
@@ -512,8 +520,6 @@ private:
 #if 0 // XP2 scaffold
 // GameCore::Quests::Logic::TriggerTechBoost
 public:
-    // XP2 declaration 0x26ab2e0  stock constructor
-    Manager();
     // XP2 declaration 0x2c995f0
     // XP2 declaration 0x2c99660
     virtual ~Manager();  // virtual slot 0
@@ -566,16 +572,10 @@ private:
 #if 0 // XP2 scaffold
 // GameCore::Quests::Manager
 public:
-    // XP2 declaration 0x26a6e50
-    static const GameCore::Quests::Manager & Get();
     // XP2 declaration 0x26a6f10
     static GameCore::Quests::Manager * CreateComponent();
     // No separate body
     const GameCore::Game::Instance & GetParent() const;
-    // XP2 declaration 0x26a8d10  stock game-access
-    GameCore::Game::Instance & EditParent();
-    // XP2 declaration 0x26a6f80  stock constructor
-    Manager();
     // XP2 declaration 0x26a71e0
     // XP2 declaration 0x26a7260
     virtual ~Manager();  // virtual slot 0
@@ -589,8 +589,6 @@ public:
     void GetActiveQuestDescription(GameCore::PlayerTypes eActor, GameCore::PlayerTypes eFromPlayer, GameCore::QuestTypes eQuest, String::Basic & sText) const;
     // XP2 declaration 0x26a7b60
     void GetActiveQuestReward(GameCore::PlayerTypes eActor, GameCore::PlayerTypes eFromPlayer, GameCore::QuestTypes eQuest, String::Basic & sText) const;
-    // XP2 declaration 0x2c958b0  stock game-access
-    eastl::vector<GameCore::Quests::QuestData, eastl::allocator> & GetCurrentQuestData();
     // No separate body
     const eastl::vector<GameCore::Quests::QuestData, eastl::allocator> & GetCurrentQuestData() const;
     // No separate body
@@ -608,6 +606,7 @@ struct CommemorationEffects {
     std::span<const CommemorationDefinition> definitions;
     std::function<modifiers::Object(Id player, Id subtype, Id subvalue)> player_object;
 
+    [[nodiscard]] const CommemorationDefinition* At(std::uint32_t index) const;
     [[nodiscard]] const CommemorationDefinition* Find(Hash type) const;
     [[nodiscard]] modifiers::Object MakeObject(Id player, Id type) const;
     void OnCommemorationBegun_AttachGameEffects(Id type, Id player);
@@ -646,8 +645,6 @@ public:
     c6::quests::CommemorationEffects::const_iterator end() const;
     // No separate body
     c6::quests::CommemorationEffects::const_iterator cend() const;
-    // XP2 declaration 0x295d410  stock catalog-lookup
-    const GameCore::Definition::CommemorationType * At(uint32_t index) const;
     // XP2 declaration 0x2112800
     const GameCore::Definition::CommemorationType * AtRow(int32_t rowid) const;
     // No separate body
@@ -684,6 +681,7 @@ public:
 };
 
 struct CommemorationAvailable {
+    static void Unregister(NotificationPool&);
     Id player;
     [[nodiscard]] bool IsExpired(const eras::GameEras&) const;
     [[nodiscard]] bool IsValidForPhase(const Processor&) const;
@@ -698,8 +696,6 @@ public:
     CommemorationAvailable();
     // XP2 declaration 0x2d2acc0
     static void Register();
-    // XP2 declaration 0x2d2acf0
-    static void Unregister();
 protected:
     // XP2 declaration 0x2d2aca0
     static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
@@ -713,6 +709,7 @@ namespace c6::requirements {
 class PlayerAlwaysAllowedCommemorationQuest final : public PlayerRequirement {
 public:
     using Begun = Signal<std::int32_t, std::int32_t>;
+    // Linux XP2 RVA 0x25b90d0
     PlayerAlwaysAllowedCommemorationQuest(PlayerQueries queries, Begun& begun)
         : PlayerRequirement(std::move(queries)), begun_(begun) {}
     bool OnInitialize(const Parameters&) override;
@@ -725,8 +722,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerAlwaysAllowedCommemorationQuest
 public:
-    // XP2 declaration 0x25b90d0
-    PlayerAlwaysAllowedCommemorationQuest();
     // XP2 declaration 0x23b7240
     // XP2 declaration 0x23b72a0
     virtual ~PlayerAlwaysAllowedCommemorationQuest();  // virtual slot 0

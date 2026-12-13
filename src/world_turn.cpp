@@ -2,6 +2,7 @@
 #include "c6/eras.hpp"
 
 #include "c6/game_instance.hpp"
+#include "c6/quests.hpp"
 #include "c6/religion.hpp"
 #include "c6/starting_grants.hpp"
 
@@ -68,8 +69,20 @@ quests::Manager* QuestsComponent::Edit(Game& game) {
 
 // Linux XP2 RVA 0x26a6e90
 void QuestsComponent::RegisterComponent(Game& game, const char* name, Factory factory) {
-    game.quests_index = game.RegisterComponent(name, std::move(factory));
+    game.quests_index = game.RegisterComponent(name, [&game, create = std::move(factory)] {
+        auto component = create();
+        if (auto* slot = dynamic_cast<QuestsComponent*>(component.get())) slot->owner = &game;
+        return component;
+    });
     game.quests_hash = initialization::MakeHash(name);
+}
+
+void QuestsComponent::Initialize() {
+    manager.Initialize(std::move(manager.definitions), owner != nullptr, owner);
+}
+
+void QuestsComponent::Uninitialize() {
+    manager.Uninitialize();
 }
 
 // Linux XP2 RVA 0x29948d0

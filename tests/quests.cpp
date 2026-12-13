@@ -3,6 +3,8 @@
 #include "c6/civics.hpp"
 #include "c6/starting_grants.hpp"
 #include "c6/eras.hpp"
+#include "c6/game_instance.hpp"
+#include "c6/world_turn.hpp"
 #include "c6/great_grants.hpp"
 #include "c6/player_events.hpp"
 #include "construction_fixture.hpp"
@@ -64,6 +66,7 @@ struct Game {
 
 void TestPlayer() {
     PlayerQuests q;
+    Check(!q.parent && q.archive_id == 0xffffffffu, "player quests start detached");
     c6::influence::Player p{7, true, CivilizationLevel{true, false}};
     q.Initialize(p, true);
     Check(&q.GetPlayer() == &p && q.archive_id == 0x1e0007, "participant archive");
@@ -82,6 +85,126 @@ void TestPlayer() {
     Check(q.archive_id == 0xffffffffu && q.GetPlayer().id == 18, "nonparticipant");
 }
 
+void TestConstructors() {
+    BaseQuest base;
+    TrainUnitType unit;
+    TriggerTechBoost tech;
+    TriggerCivicBoost civic;
+    auto empty = [](const Listeners& listeners, std::size_t count) {
+        return listeners.handles.size() == count &&
+            std::ranges::none_of(listeners.handles, [](const auto& handle) { return bool(handle); });
+    };
+    Check(empty(base, 2) && empty(unit, 5) && unit.kind == Kind::train_unit &&
+          empty(tech, 4) && tech.kind == Kind::tech_boost && empty(civic, 4) &&
+          civic.kind == Kind::civic_boost, "base and specific handles start disconnected");
+
+    c6::world::Quests records{{NewQuest()}, {NewQuest()}};
+    Envoys envoys;
+    c6::Random rng;
+    Manager manager{records, rng, envoys};
+    Check(empty(manager.manager_listeners, 3) && !manager.assigned &&
+          manager.archive_id == 0x8ffffu && !manager.EditParent() && manager.logic.empty() &&
+          !manager.fallback && !manager.size() && !manager.GetCount() && records.current.empty() &&
+          records.completed.empty() && !rng.calls, "manager archive, empty history and listeners");
+    auto& current = manager.GetCurrentQuestData();
+    current.push_back({1,1,0,0,0,4,-1,-1,-1});
+    Check(&current == &records.current && manager.HasActiveQuestFromPlayer(0, 1, 0),
+          "editable current quests alias the world");
+}
+
+void TestRegisteredGame() {
+    namespace cc = c6::components;
+    using c6::initialization::MakeHash;
+    c6::test::ConstructionFixture fixture;
+    cc::Context context;
+    cc::Game owner{context, {}, fixture.config, fixture.map_rng, fixture};
+    auto& state = *owner.state;
+    state.game.signals = c6::initialization::make_signals();
+    auto& live = state.game.GetSignals();
+    live.build = &fixture.builder;
+    Envoys envoys;
+    Manager m{state.world.quests, state.gameplay, envoys};
+    state.gameplay.Initialize(7);
+    c6::influence::Player actor{0, true, CivilizationLevel{true, false}};
+    c6::influence::Player client{1, true, CivilizationLevel{false, true}};
+    c6::influence::PlayerInfluence influence;
+    m.players[0].quests.Initialize(actor, true);
+    m.players[0].influence = &influence;
+    m.players[1].quests.Initialize(client, true);
+    m.players[0].met.set(1);
+    m.players[1].met.set(0);
+    m.definitions = {MakeHash("QUEST_SEND_TRADE_ROUTE"), MakeHash("QUEST_TRAIN_UNIT_TYPE"),
+                     MakeHash("QUEST_TRIGGER_TECH_BOOST"), MakeHash("QUEST_TRIGGER_CIVIC_BOOST"),
+                     MakeHash("QUEST_ZONE_DISTRICT_TYPE"), MakeHash("QUEST_CLEAR_BARBARIAN_CAMP")};
+    cc::QuestsComponent::RegisterComponent(owner, "GameQuests",
+        [&] { return std::make_unique<cc::QuestsComponent>(m); });
+    Check(!Manager::Get(owner), "factory alone is not a component");
+    owner.AddComponent(owner.factories.at(owner.quests_index).create(), "GameQuests");
+    state.game.InitializeBaseComponents();
+    Check(Manager::Get(owner) == &m && m.EditParent() == &owner &&
+          m.era_signal == EraSignal::player && !live.player_era_changed.Empty() &&
+          live.game_era_changed.Empty(), "registered manager subscribes to player eras");
+    Check(dynamic_cast<TrainUnitType*>(m.logic[1].get()) &&
+          dynamic_cast<TriggerTechBoost*>(m.logic[2].get()) &&
+          dynamic_cast<TriggerCivicBoost*>(m.logic[3].get()), "registered concrete quest types");
+    auto& list = state.world.quests.current;
+    state.game.SetCurrentGameTurn(9);
+    live.players_met.Emit(1, 0);
+    Check(list.size() == 1 && list[0].type == 0 && list[0].state == 1 &&
+          state.gameplay.calls == 1, "contact selects the only eligible live quest");
+    state.game.SetCurrentGameTurn(10);
+    live.route_started.Emit({0, 9}, {1, 4});
+    Check(list[0].state == 2 && envoys.received == 1 && list[0].started == 9 &&
+          list[0].completed == 10, "live trade route gives one envoy on the current turn");
+    state.world.quests.DoTurn();
+    Check(list.empty() && state.world.quests.completed.size() == 1, "world archives the live result");
+    for (Id type : {1, 2, 3}) list.push_back({1,1,0,type,type,4,-1,5,-1});
+    c6::initialization::StartingUnit unit{0, 5, 9};
+    live.unit_created.Emit(&unit, nullptr);
+    live.tech_researched.Emit(0, 5);
+    live.civic_culturevated.Emit(0, 5);
+    Check(list[0].state == 2 && list[1].state == 3 && list[2].state == 3 &&
+          envoys.received == 2 && state.gameplay.calls == 1, "unit reward then acquisition cancellations");
+    list[1].state = 1;
+    live.war_declared.Emit(0, 1, 0, false);
+    Check(list[1].state == 3, "live war cancels");
+    list[2].state = 1;
+    live.player_destroyed.Emit(1);
+    Check(list[2].state == 3, "live destruction cancels");
+    list.push_back({1,1,0,4,4,4,-1,2,-1});
+    c6::plot_yield::DistrictState district_state{2};
+    c6::DistrictWork district{district_state, fixture.p->index};
+    live.district_constructed.Emit(&district, false);
+    Check(list.back().state == 2 && envoys.received == 3, "live district uses plot ownership");
+    list.push_back({1,1,0,5,5,4,-1,-1,-1});
+    m.map = &fixture.map;
+    m.players[1].capital = Capital{{5,6}, none};
+    m.camp = 2;
+    unit.operations.location = fixture.p->location;
+    live.improvement_destroyed_by_unit.Emit(2, &unit);
+    Check(list.back().state == 2 && envoys.received == 4 && state.gameplay.calls == 1,
+          "live unit clears camp near client");
+    state.game.lists.ever_alive = {1, 0};
+    state.world.quests.completed.clear();
+    live.player_era_changed.Emit(0, 0, 1);
+    Check(list.size() == 6 && list.back().state == 1 && state.gameplay.calls == 2,
+          "player era event reads the current ever-alive list");
+    owner.UninitializeComponents();
+    Check(live.players_met.Empty() && live.player_era_changed.Empty() && live.unit_created.Empty() &&
+          live.tech_researched.Empty() && live.civic_culturevated.Empty() && live.war_declared.Empty() &&
+          live.player_destroyed.Empty() && live.route_started.Empty() && live.district_constructed.Empty() &&
+          live.improvement_destroyed_by_unit.Empty(), "component teardown disconnects");
+    owner.AddComponent(std::make_unique<cc::Component>(), "GameEras");
+    state.game.InitializeBaseComponents();
+    Check(!live.game_era_changed.Empty() && live.player_era_changed.Empty(), "world era component wins");
+    live.game_era_changed.Emit(0, 1);
+    Check(list.size() == 1 && list.front().actor == 0 && state.gameplay.calls == 3,
+          "world era event reads the current roster");
+    owner.quests_index = 1;
+    Check(!Manager::Get(owner), "unrelated component rejected");
+    owner.UninitializeComponents();
+}
+
 void TestRegistration() {
     using c6::initialization::MakeHash;
     Game g;
@@ -93,6 +216,7 @@ void TestRegistration() {
         MakeHash("QUEST_TRAIN_UNIT_TYPE"), MakeHash("QUEST_CLEAR_BARBARIAN_CAMP"),
         MakeHash("QUEST_SEND_TRADE_ROUTE"), MakeHash("QUEST_CONVERT_CAPITAL_TO_RELIGION")};
     m.Initialize(collection, true);
+    Check(m.size() == 8 && m.GetCount() == 8, "quest catalog includes all definitions");
     Check(m.GetIndex(0) == 0 && m.GetTypeIndex(7) == 7 && m.GetTypeIndex(8) == none &&
           m.GetIndex(collection[6]) == 6 && m.GetTypeIndex(0xffff1234) == none,
           "collection index, reserved range and hash lookup");
@@ -237,6 +361,17 @@ void TestCommemorationRequirement() {
     CommemorationAvailable notice{2};
     c6::DecisionSources sources{.eras = &world};
     c6::PlayerDecisions owner{.player = 2, .sources = &sources};
+    c6::NotificationManager notifications;
+    const c6::AutoDecision definition{c6::DecisionType::CommemorationAvailable, 1, false};
+    auto first = notifications.Create(definition, owner, {});
+    auto active = notifications.Create(definition, owner, {});
+    auto pool = first->pool;
+    first->Release();
+    Check(pool->available.size() == 1 && active->pool == pool, "released commemoration in pool");
+    CommemorationAvailable::Unregister(*pool);
+    CommemorationAvailable::Unregister(*pool);
+    Check(pool->available.empty() && active->pool == pool && active->GetEndTurnBlocking(owner) == 0x31782ea7,
+          "unregister clears only unused records");
     c6::Notification record;
     record.InitializeDecision(c6::DecisionType::CommemorationAvailable, owner);
     Check(record.GetEndTurnBlocking(owner) == 0x31782ea7, "remaining commemoration blocker");
@@ -272,6 +407,8 @@ void TestCommemorationRequirement() {
     f.game.game_attached = true;
     {
         PlayerAlwaysAllowedCommemorationQuest requirement(queries, begun);
+        Check(begun.Empty() && !requirement.IsActive() && !requirement.GetDefinition(),
+              "requirement constructor leaves the signal detached");
         Check(requirement.Initialize(params) && requirement.OnInitialize(params) &&
               requirement.Test() == NotMet, "zero count and replacement subscription");
         Check(effect.Apply(world, 2) && requirement.Test() == Met && !requirement.IsMet(),
@@ -317,6 +454,8 @@ void TestCommemorationEffects() {
               "commemoration owner uses player subtype and hash");
         return owner;
     }};
+    Check(effects.At(0) == rows && effects.At(1) == rows + 1 && !effects.At(2) &&
+          !effects.At(UINT32_MAX) && !effects.At(hash), "At accepts indices only");
     Check(effects.Find(1) == &rows[1] && effects.Find(hash) == rows && !effects.Find(42) &&
           !effects.MakeObject(2, 42) && effects.MakeObject(2, static_cast<Id>(hash)) == owner,
           "commemoration index and hash resolution");
@@ -802,6 +941,8 @@ void TestDistrictsAndPeople() {
 int main() {
     try {
         TestPlayer();
+        TestConstructors();
+        TestRegisteredGame();
         TestCommemorationRequirement();
         TestCommemorationEffects();
         TestRegistration();
@@ -867,11 +1008,6 @@ void test_0x21042f0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x21042f0";
 }
-// XP2 test 0x295d410
-void test_0x295d410() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x295d410";
-}
 // XP2 test 0x2112800
 void test_0x2112800() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -931,16 +1067,6 @@ void test_0x295cd80() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x295cd80";
 }
-// XP2 test 0x22f5950
-void test_0x22f5950() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x22f5950";
-}
-// XP2 test 0x26ab520
-void test_0x26ab520() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x26ab520";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -989,20 +1115,10 @@ void test_0x2b341c0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2b341c0";
 }
-// XP2 test 0x2b5ccc0
-void test_0x2b5ccc0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2b5ccc0";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Quests::Logic::BaseQuest
-// XP2 test 0x2c94c30
-void test_0x2c94c30() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2c94c30";
-}
 // XP2 test 0x2c94c80
 void test_0x2c94c80() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -1233,11 +1349,6 @@ void test_0x2c97a90() {
 
 #if 0 // XP2 scaffold
 // GameCore::Quests::Logic::TrainUnitType
-// XP2 test 0x26ab220
-void test_0x26ab220() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x26ab220";
-}
 // XP2 test 0x2c97c30
 void test_0x2c97c30() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -1292,11 +1403,6 @@ void test_0x2c984a0() {
 
 #if 0 // XP2 scaffold
 // GameCore::Quests::Logic::TriggerCivicBoost
-// XP2 test 0x26ab340
-void test_0x26ab340() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x26ab340";
-}
 // XP2 test 0x2c98cc0
 void test_0x2c98cc0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -1351,11 +1457,6 @@ void test_0x2c993a0() {
 
 #if 0 // XP2 scaffold
 // GameCore::Quests::Logic::TriggerTechBoost
-// XP2 test 0x26ab2e0
-void test_0x26ab2e0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x26ab2e0";
-}
 // XP2 test 0x2c995f0
 void test_0x2c995f0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -1469,25 +1570,10 @@ void test_0x2c9a540() {
 
 #if 0 // XP2 scaffold
 // GameCore::Quests::Manager
-// XP2 test 0x26a6e50
-void test_0x26a6e50() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x26a6e50";
-}
 // XP2 test 0x26a6f10
 void test_0x26a6f10() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x26a6f10";
-}
-// XP2 test 0x26a8d10
-void test_0x26a8d10() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x26a8d10";
-}
-// XP2 test 0x26a6f80
-void test_0x26a6f80() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x26a6f80";
 }
 // XP2 test 0x26a71e0
 void test_0x26a71e0() {
@@ -1513,11 +1599,6 @@ void test_0x26a7a10() {
 void test_0x26a7b60() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x26a7b60";
-}
-// XP2 test 0x2c958b0
-void test_0x2c958b0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2c958b0";
 }
 #endif // XP2 scaffold
 
@@ -1546,11 +1627,6 @@ void test_0x2d2abf0() {
 void test_0x2d2acc0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2d2acc0";
-}
-// XP2 test 0x2d2acf0
-void test_0x2d2acf0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d2acf0";
 }
 // XP2 test 0x2d2aca0
 void test_0x2d2aca0() {
@@ -1599,11 +1675,6 @@ void test_0x23a5a80() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerAlwaysAllowedCommemorationQuest
-// XP2 test 0x25b90d0
-void test_0x25b90d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25b90d0";
-}
 // XP2 test 0x23b7240
 void test_0x23b7240() {
     // Arrange a direct call and check return, state, effects and RNG.

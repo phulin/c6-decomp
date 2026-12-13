@@ -10,14 +10,18 @@ discards state 3 in vector order. State 1 is active.
 ## Binding and event order
 
 Construct `Manager` with the world's quest storage, gameplay `Random` and
-`influence::EnvoyEffects`. Give `Initialize` the quest type hashes in live
-definition index order and the game's presence flag. The convenience
-overload converts a vector of known kinds to hashes. Initialization
-resets history, so use it before restoring saved state. Keep `assigned`
-separately from both vectors, since cancelled assignments
-consume IDs. Populate `players` by ID, bind each `quests.Initialize` to its
+`influence::EnvoyEffects`. Construction and initialization both clear the
+borrowed history. Restore records afterward. For a registered game, populate
+`definitions` with quest hashes in live index order and register a
+`components::QuestsComponent` factory under `GameQuests`. Component
+initialization binds its owner and subscribes to the game's signals.
+`Manager::Get` looks up that same manager by index. Standalone fixtures
+can call `Initialize` with the hashes and game presence flag, or pass a
+vector of known kinds. Keep `assigned` separately from both vectors,
+since cancelled assignments consume IDs. Populate `players` by ID, bind each `quests.Initialize` to its
 owner and bind each actor's `influence` to its live influence component. Keep
-the current turn, ever-alive order, contacts, wars and recipient blocks current.
+contacts, wars and recipient blocks current. A bound game supplies the
+turn and ever-alive list. Standalone fixtures supply both directly.
 
 Initialization resolves all eight names before allocating any quest.
 Each registered quest occupies its collection index and owns its signal
@@ -29,10 +33,18 @@ slot. Replacing an entry releases the previous object's listeners.
 `Uninitialize` disables the archive, unsubscribes the manager outside
 World Builder, clears the counter and records, then clears the indexed slots.
 
-Emit gameplay events through `Manager::signals`. The manager listens for
-`met` and either `game_era` or `player_era` when a game is present outside
-World Builder. Emit `met` after contact is visible. Each quest listens for
-`war` and `destroyed` followed by its specific events, even in World Builder.
+When the owner has game signals, the manager listens for contact and
+selects the world era channel if the game contains `GameEras`. Otherwise
+it listens for player era changes. World Builder suppresses both manager
+subscriptions. Registered quests receive war, destruction, trade route,
+camp clearance, unit creation, Great Person creation, and technology and
+civic acquisition events on the game signals. Bind `GameSignals::build`
+before initialization for live district owner lookup. Religion changes,
+boosts, and districts without a builder still use `Manager::signals`.
+Standalone fixtures use the local signals, with live Great Person delivery
+when the Great People manager supplies a game. Emit `met` after contact
+is visible. Each quest listens for `war` and `destroyed` followed by its
+specific events, even in World Builder.
 Callbacks for a shared signal run in the registration order listed in
 `Kind`. Technology and civic acquisition each have separate unit-upgrade
 and boost subscribers. The unit subscriber runs first. Deliver the boost
@@ -76,7 +88,8 @@ the requirement's `Begun` signal with the commemoration and player IDs.
 Only a matching context player triggers reevaluation, regardless of type.
 The separate availability notification expires without a game or when the
 number of choices left is nonpositive. Phase eligibility follows tactical
-command permission.
+command permission. Unregistering this notification clears its
+pool of released records and leaves active notifications alone.
 
 Bind the `CommemorationEffects` handlers to the era manager's start and
 end callbacks. Supply indexed definitions with hashes, matching modifier
@@ -101,8 +114,9 @@ and the two era signal targets at `0x26a751d` and `0x26a7576`.
 The eight reward implementations at `0x2c96100`, `0x2c967a0`, `0x2c96f70`,
 `0x2c97a70`, `0x2c98480`, `0x2c99380`, `0x2c99ce0` and `0x2c9a520` all call
 `GiveFreeTokenToPlayer`. The shared reward method records one representative
-address. The tests use synthetic inputs. No live or captured quest comparison
-was run.
+address. The tests use synthetic inputs. `TestRegisteredGame` exercises a bound
+game component from contact and a single selection draw to an envoy award
+and world cleanup. No original-engine quest comparison was run.
 
 The allocation guard at `0x26a853a` includes the collection size and
 `IndexList` at `0x26a8349` returns the default slot for that case.
@@ -122,8 +136,8 @@ on repeated subscriptions for safe fixture reuse. Native repeated
 initialization without teardown is unverified. The host supplies cross-manager
 delivery, including the relative order of commemoration requirement and
 modifier callbacks. The tests use synthetic rules and object bindings.
-Synchronization and archive serialization remain external. Reports and
-notifications are synchronous hooks. Keep the current vector stable in
+Synchronization, dirty tracking and archive serialization remain external.
+Reports and notifications are synchronous hooks. Keep the current vector stable in
 those hooks. Notification text, map markers and UI are outside scope.
 
 The caller supplies outgoing route counts (default zero), unit and district

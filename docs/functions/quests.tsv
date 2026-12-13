@@ -1,4 +1,5 @@
 rva	implementation	test	status	limits
+0x22f5950	c6::quests::Manager::size	tests/quests.cpp:TestRegistration	implemented	Dense hash vector represents quest definition pointers
 0x23a5a90	c6::quests::AdjustPlayerAlwaysAllowCommemorationQuestCount::Initialize	tests/quests.cpp:TestCommemorationRequirement	implemented	Amount supplied in Q8
 0x23a5b10	c6::quests::AdjustPlayerAlwaysAllowCommemorationQuestCount::Apply	tests/quests.cpp:TestCommemorationRequirement	implemented	-
 0x23a5b50	c6::quests::AdjustPlayerAlwaysAllowCommemorationQuestCount::Remove	tests/quests.cpp:TestCommemorationRequirement	implemented	-
@@ -10,17 +11,20 @@ rva	implementation	test	status	limits
 0x23e6df0	c6::quests::CommemorationEffects::OnCommemorationEnded_DetachGameEffects	tests/quests.cpp:TestCommemorationEffects	implemented	Player modifier object pool supplied
 0x24117d0	c6::requirements::PlayerAlwaysAllowedCommemorationQuest::OnInitialize lambda OnCommemorationBegun	tests/quests.cpp:TestCommemorationRequirement	implemented	Player and game interfaces and commemoration signal supplied
 0x242ddb0	c6::quests::CommemorationEffects::Find	tests/quests.cpp:TestCommemorationEffects	implemented	Linear scan of unique type hashes
+0x25b90d0	c6::requirements::PlayerAlwaysAllowedCommemorationQuest::PlayerAlwaysAllowedCommemorationQuest	tests/quests.cpp:TestCommemorationRequirement	implemented	Player queries and signal supplied
+0x26a6e50	c6::quests::Manager::Get	tests/quests.cpp:TestRegisteredGame	implemented	Explicit game registry. Returns null for missing or mismatched slot
+0x26a6f80	c6::quests::Manager::Manager	tests/quests.cpp:TestConstructors	implemented	Borrows world vectors, gameplay RNG and envoy effects. Sync archive represented by ID
 0x26a7280	c6::quests::Manager::Initialize	tests/quests.cpp:TestRegistration	implemented	Quest definition hashes in collection order and bound game state supplied
 0x26a7400	c6::quests::Manager::Reset	tests/quests.cpp:TestSelection	implemented	-
-0x26a7460	c6::quests::Manager::SubscribeToSignals	tests/quests.cpp:TestSignals	implemented	Local signals, host emits events
+0x26a7460	c6::quests::Manager::SubscribeToSignals	tests/quests.cpp:TestSignals, TestRegisteredGame	implemented	Game signals when bound, otherwise local signals
 0x26a7640	c6::quests::Manager::Uninitialize	tests/quests.cpp:TestRegistration	implemented	-
 0x26a76c0	c6::quests::Manager::UnsubscribeFromSignals	tests/quests.cpp:TestRegistration	implemented	-
 0x26a77d0	c6::quests::Manager::HasActiveQuestFromPlayer	tests/quests.cpp:TestSelection	implemented	-
 0x26a7850	c6::quests::Manager::CountActiveQuestsFromPlayer	tests/quests.cpp:TestSelection	implemented	-
 0x26a7cb0	c6::quests::Manager::AttemptNewQuests	tests/quests.cpp:TestSelection	implemented	-
 0x26a7fc0	c6::quests::Manager::OnPlayersMet	tests/quests.cpp:TestSignals	implemented	Absent endpoints represented by -1
-0x26a8030	c6::quests::Manager::OnGameEraChanged	tests/quests.cpp:TestSignals	implemented	Supplied ever-alive order
-0x26a80e0	c6::quests::Manager::OnPlayerChangeEra	tests/quests.cpp:TestSignals	implemented	Supplied ever-alive order
+0x26a8030	c6::quests::Manager::OnGameEraChanged	tests/quests.cpp:TestSignals, TestRegisteredGame	implemented	Game roster or supplied ever-alive order
+0x26a80e0	c6::quests::Manager::OnPlayerChangeEra	tests/quests.cpp:TestSignals, TestRegisteredGame	implemented	Game roster or supplied ever-alive order
 0x26a81b0	c6::quests::Manager::MatchesType	tests/quests.cpp:TestRegistration	implemented	-
 0x26a8510	c6::quests::Manager::AllocateAndRegisterConversion	tests/quests.cpp:TestRegistration	implemented	-
 0x26a85e0	c6::quests::Manager::AllocateAndRegisterTradeRoute	tests/quests.cpp:TestRegistration	implemented	-
@@ -30,27 +34,36 @@ rva	implementation	test	status	limits
 0x26a8920	c6::quests::Manager::AllocateAndRegisterTechBoost	tests/quests.cpp:TestRegistration	implemented	-
 0x26a89f0	c6::quests::Manager::AllocateAndRegisterCivicBoost	tests/quests.cpp:TestRegistration	implemented	-
 0x26a8ac0	c6::quests::Manager::AllocateAndRegisterGreatPerson	tests/quests.cpp:TestRegistration	implemented	-
+0x26a8d10	c6::quests::Manager::EditParent	tests/quests.cpp:TestRegisteredGame	implemented	Null before binding a game
 0x26a8d20	c6::quests::RemoveAtRandom	tests/quests.cpp:TestSelection	implemented	-
+0x26ab220	c6::quests::TrainUnitType::TrainUnitType	tests/quests.cpp:TestConstructors	implemented	Three specific handles in registration order
+0x26ab2e0	c6::quests::TriggerTechBoost::TriggerTechBoost	tests/quests.cpp:TestConstructors	implemented	Two specific handles
+0x26ab340	c6::quests::TriggerCivicBoost::TriggerCivicBoost	tests/quests.cpp:TestConstructors	implemented	Two specific handles
 0x26ab430	c6::quests::Manager::ResetLogic	tests/quests.cpp:TestRegistration	implemented	-
+0x26ab520	c6::quests::Manager::GetCount	tests/quests.cpp:TestRegistration	implemented	-
 0x2952eb0	c6::quests::Manager::GetIndex	tests/quests.cpp:TestRegistration	implemented	-
 0x2958ff0	c6::quests::Manager::GetTypeIndex	tests/quests.cpp:TestRegistration	implemented	-
 0x295cda0	c6::quests::Manager::Find	tests/quests.cpp:TestRegistration	implemented	Linear scan of unique type hashes
+0x295d410	c6::quests::CommemorationEffects::At	tests/quests.cpp:TestCommemorationEffects	implemented	Dense commemoration definitions supplied
 0x2b5cc30	c6::quests::PlayerQuests::Initialize	tests/quests.cpp:TestPlayer	implemented	Borrowed influence owner and supplied participation
+0x2b5ccc0	c6::quests::PlayerQuests::PlayerQuests	tests/quests.cpp:TestPlayer	implemented	Archive represented by inactive ID
 0x2b5cd20	c6::quests::PlayerQuests::Reset	tests/quests.cpp:TestPlayer	implemented	-
 0x2b5cd30	c6::quests::PlayerQuests::Uninitialize	tests/quests.cpp:TestPlayer	implemented	-
 0x2b5cd40	c6::quests::PlayerQuests::DoTurn	tests/quests.cpp:TestPlayer	implemented	-
 0x2b5cd50	c6::quests::PlayerQuests::CanProposeQuests	tests/quests.cpp:TestPlayer	implemented	-
 0x2b5cd70	c6::quests::PlayerQuests::CanCompleteQuests	tests/quests.cpp:TestPlayer	implemented	-
 0x2b5cdb0	c6::quests::PlayerQuests::GetPlayer	tests/quests.cpp:TestPlayer	implemented	-
+0x2c94c30	c6::quests::BaseQuest::BaseQuest	tests/quests.cpp:TestConstructors	implemented	Handles use local disconnection callbacks
 0x2c94d00	c6::quests::Manager::GetType	tests/quests.cpp:TestSelection	implemented	Collection indices are vector positions
-0x2c94f80	c6::quests::Manager::SubscribeQuest	tests/quests.cpp:TestQuestListeners	implemented	Local signals
+0x2c94f80	c6::quests::Manager::SubscribeQuest	tests/quests.cpp:TestQuestListeners, TestRegisteredGame	implemented	Game signals when bound, otherwise local signals
 0x2c950f0	c6::quests::Manager::OnWarDeclared	tests/quests.cpp:TestSignals	implemented	One registered kind per signal slot
 0x2c951a0	c6::quests::Manager::OnPlayerDestroyed	tests/quests.cpp:TestSignals	implemented	One registered kind per signal slot
 0x2c95230	c6::quests::Manager::IsValidToStartQuest	tests/quests.cpp:TestSelection	implemented	Supplied diplomacy and game inputs
 0x2c95310	c6::quests::Manager::StartQuest	tests/quests.cpp:TestLifecycle	implemented	Reporting and notification hooks
 0x2c95530	c6::quests::Manager::CompleteQuest	tests/quests.cpp:TestLifecycle	implemented	Reporting and notification hooks
 0x2c95710	c6::quests::Manager::CancelQuest	tests/quests.cpp:TestLifecycle	implemented	Reporting hook
-0x2c95e50	c6::quests::Manager::SubscribeCamp	tests/quests.cpp:TestQuestListeners	implemented	Local signals
+0x2c958b0	c6::quests::Manager::GetCurrentQuestData	tests/quests.cpp:TestConstructors	implemented	Returns mutable world vector. Archive dirty tracking omitted
+0x2c95e50	c6::quests::Manager::SubscribeCamp	tests/quests.cpp:TestQuestListeners, TestRegisteredGame	implemented	Game signals when bound, otherwise local signals
 0x2c95ef0	c6::quests::Manager::OnImprovementDestroyedByUnit	tests/quests.cpp:TestConversionAndCamp	implemented	Post-destruction improvement state
 0x2c96030	c6::quests::Manager::IsAnyCampNearClient	tests/quests.cpp:TestConversionAndCamp	implemented	Map improvements supplied
 0x2c96130	c6::quests::Manager::IsCampNearClient	tests/quests.cpp:TestConversionAndCamp	implemented	Valid map coordinates
@@ -66,11 +79,11 @@ rva	implementation	test	status	limits
 0x2c96e30	c6::quests::Manager::StartGreatPerson	tests/quests.cpp:TestDistrictsAndPeople	implemented	-
 0x2c96ed0	c6::quests::Manager::FindValidClasses	tests/quests.cpp:TestDistrictsAndPeople	implemented	-
 0x2c96fa0	c6::quests::Manager::IsClassValid	tests/quests.cpp:TestDistrictsAndPeople	implemented	Dense Great Person class definitions
-0x2c978a0	c6::quests::Manager::SubscribeTradeRoute	tests/quests.cpp:TestQuestListeners	implemented	Local signals
+0x2c978a0	c6::quests::Manager::SubscribeTradeRoute	tests/quests.cpp:TestQuestListeners, TestRegisteredGame	implemented	Game signals when bound, otherwise local signals
 0x2c97960	c6::quests::Manager::OnTradeRouteStarted	tests/quests.cpp:TestLifecycle	implemented	-
 0x2c97a20	c6::quests::Manager::IsTradeRouteValid	tests/quests.cpp:TestLifecycle	implemented	Outgoing route count supplied
 0x2c97a70	c6::quests::Manager::GiveQuestReward	tests/quests.cpp:TestLifecycle	implemented	Shared stock free envoy behavior, recipient effects supplied
-0x2c97f60	c6::quests::Manager::SubscribeUnit	tests/quests.cpp:TestQuestListeners	implemented	Local signals
+0x2c97f60	c6::quests::Manager::SubscribeUnit	tests/quests.cpp:TestQuestListeners, TestRegisteredGame	implemented	Game signals when bound, otherwise local signals
 0x2c980e0	c6::quests::Manager::OnUnitCreated	tests/quests.cpp:TestUnits	implemented	-
 0x2c98180	c6::quests::Manager::OnTrainUnitTechnologyResearched	tests/quests.cpp:TestUnits	implemented	-
 0x2c98230	c6::quests::Manager::OnTrainUnitCivicCulturevated	tests/quests.cpp:TestUnits	implemented	-
@@ -79,21 +92,21 @@ rva	implementation	test	status	limits
 0x2c983f0	c6::quests::Manager::FindValidUnits	tests/quests.cpp:TestUnits	implemented	-
 0x2c984b0	c6::quests::Manager::IsUnitUpgradeAvailable	tests/quests.cpp:TestUnits	implemented	CanEverTrain and references supplied
 0x2c98630	c6::quests::Manager::IsUnitValid	tests/quests.cpp:TestUnits	implemented	CanEverTrain and prerequisite era supplied
-0x2c98fc0	c6::quests::Manager::SubscribeCivicBoost	tests/quests.cpp:TestQuestListeners	implemented	Local signals
+0x2c98fc0	c6::quests::Manager::SubscribeCivicBoost	tests/quests.cpp:TestQuestListeners, TestRegisteredGame	implemented	Bound game acquisition signal. External boost delivery
 0x2c990c0	c6::quests::Manager::OnCivicCulturevated	tests/quests.cpp:TestBoosts	implemented	-
 0x2c99150	c6::quests::Manager::OnCivicBoosted	tests/quests.cpp:TestBoosts	implemented	-
 0x2c991f0	c6::quests::Manager::IsAnyCivicBoostValid	tests/quests.cpp:TestBoosts	implemented	-
 0x2c99250	c6::quests::Manager::StartCivicBoost	tests/quests.cpp:TestBoosts	implemented	-
 0x2c992f0	c6::quests::Manager::FindValidCivicBoosts	tests/quests.cpp:TestBoosts	implemented	-
 0x2c993b0	c6::quests::Manager::IsCivicBoostValid	tests/quests.cpp:TestBoosts	implemented	Boost presence from resolved civic definitions
-0x2c998f0	c6::quests::Manager::SubscribeTechBoost	tests/quests.cpp:TestQuestListeners	implemented	Local signals
+0x2c998f0	c6::quests::Manager::SubscribeTechBoost	tests/quests.cpp:TestQuestListeners, TestRegisteredGame	implemented	Bound game acquisition signal. External boost delivery
 0x2c999f0	c6::quests::Manager::OnTechnologyResearched	tests/quests.cpp:TestBoosts	implemented	-
 0x2c99a80	c6::quests::Manager::OnTechnologyBoosted	tests/quests.cpp:TestBoosts	implemented	-
 0x2c99b50	c6::quests::Manager::IsAnyTechBoostValid	tests/quests.cpp:TestBoosts	implemented	-
 0x2c99bb0	c6::quests::Manager::StartTechBoost	tests/quests.cpp:TestBoosts	implemented	-
 0x2c99c50	c6::quests::Manager::FindValidTechBoosts	tests/quests.cpp:TestBoosts	implemented	-
 0x2c99d10	c6::quests::Manager::IsTechBoostValid	tests/quests.cpp:TestBoosts	implemented	Boost presence from resolved technology definitions
-0x2c9a240	c6::quests::Manager::SubscribeDistrict	tests/quests.cpp:TestQuestListeners	implemented	Local signals
+0x2c9a240	c6::quests::Manager::SubscribeDistrict	tests/quests.cpp:TestQuestListeners, TestRegisteredGame	implemented	Live district ownership requires the game signal builder binding
 0x2c9a2e0	c6::quests::Manager::OnDistrictConstructed	tests/quests.cpp:TestDistrictsAndPeople	implemented	-
 0x2c9a390	c6::quests::Manager::IsAnyDistrictValid	tests/quests.cpp:TestDistrictsAndPeople	implemented	-
 0x2c9a3f0	c6::quests::Manager::StartDistrict	tests/quests.cpp:TestDistrictsAndPeople	implemented	-
@@ -102,3 +115,4 @@ rva	implementation	test	status	limits
 0x2c9aa60	c6::quests::NewQuest	tests/quests.cpp:TestSelection	implemented	-
 0x2d2ac40	c6::quests::CommemorationAvailable::IsExpired	tests/quests.cpp:TestCommemorationRequirement	implemented	-
 0x2d2ac90	c6::quests::CommemorationAvailable::IsValidForPhase	tests/quests.cpp:TestCommemorationRequirement	implemented	-
+0x2d2acf0	c6::quests::CommemorationAvailable::Unregister	tests/quests.cpp:TestCommemorationRequirement	implemented	Notification pool supplied explicitly

@@ -48,6 +48,9 @@ struct TradeComponent final : ManagerBinding<trade::Manager> {
 
 struct QuestsComponent final : ManagerBinding<quests::Manager> {
     using ManagerBinding::ManagerBinding;
+    Game* owner = nullptr;
+    void Initialize() override;
+    void Uninitialize() override;
     static quests::Manager* Edit(Game&);
     static void RegisterComponent(Game&, const char*, Factory);
 };

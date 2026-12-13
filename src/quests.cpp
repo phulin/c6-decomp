@@ -1,11 +1,14 @@
 #include "c6/quests.hpp"
 
+#include "c6/builder.hpp"
 #include "c6/civics.hpp"
 #include "c6/eras.hpp"
+#include "c6/game_instance.hpp"
 #include "c6/pillage.hpp"
 #include "c6/player_events.hpp"
 #include "c6/research.hpp"
 #include "c6/starting_grants.hpp"
+#include "c6/world_turn.hpp"
 
 #include <algorithm>
 #include <limits>
@@ -50,6 +53,9 @@ bool matches(const Quest& q, Id type, Id actor, Id target) {
 }
 
 } // namespace
+
+// Linux XP2 RVA 0x2b5ccc0
+PlayerQuests::PlayerQuests() = default;
 
 // Linux XP2 RVA 0x2b5cc30
 void PlayerQuests::Initialize(const influence::Player& owner, bool participant) {
@@ -105,15 +111,68 @@ void Listeners::Clear(std::size_t first) {
         if (auto stop = std::exchange(handles[i], {})) stop();
 }
 
+// Linux XP2 RVA 0x2c94c30
+BaseQuest::BaseQuest() : Listeners(2) {}
+
+Registration::Registration(Kind type) : kind(type) {
+    switch (kind) {
+    case Kind::train_unit: handles.resize(5); break;
+    case Kind::tech_boost:
+    case Kind::civic_boost: handles.resize(4); break;
+    default: handles.resize(3); break;
+    }
+}
+
+// Linux XP2 RVA 0x26ab220
+TrainUnitType::TrainUnitType() : Registration(Kind::train_unit) {}
+
+// Linux XP2 RVA 0x26ab2e0
+TriggerTechBoost::TriggerTechBoost() : Registration(Kind::tech_boost) {}
+
+// Linux XP2 RVA 0x26ab340
+TriggerCivicBoost::TriggerCivicBoost() : Registration(Kind::civic_boost) {}
+
+// Linux XP2 RVA 0x26a6f80
+Manager::Manager(world::Quests& storage, Random& random, influence::EnvoyEffects& effects)
+    : records(storage), gameplay(random), envoys(effects) {
+    records.current.clear();
+    records.completed.clear();
+}
+
+// Linux XP2 RVA 0x26a6e50
+const Manager* Manager::Get(const components::Game& game) {
+    const auto* slot = dynamic_cast<const components::QuestsComponent*>(
+        game.GetComponentByIndex(game.quests_index));
+    return slot ? &slot->manager : nullptr;
+}
+
+// Linux XP2 RVA 0x26a8d10
+components::Game* Manager::EditParent() { return parent; }
+
+// Linux XP2 RVA 0x2c958b0
+std::vector<Quest>& Manager::GetCurrentQuestData() { return records.current; }
+
+// Linux XP2 RVA 0x22f5950
+std::uint32_t Manager::size() const { return static_cast<std::uint32_t>(definitions.size()); }
+
+// Linux XP2 RVA 0x26ab520
+std::uint32_t Manager::GetCount() const { return size(); }
+
+initialization::GameSignals* Manager::game_signals() {
+    auto* game = EditParent();
+    return game && game->state ? game->state->game.signals.get() : nullptr;
+}
+
 // Convenience input for fixtures with a known collection order.
 void Manager::Initialize(std::vector<Kind> collection) {
     std::vector<Hash> hashes;
     for (const auto kind : collection) hashes.push_back(quest_hash(kind));
-    Initialize(std::move(hashes), game_present);
+    Initialize(std::move(hashes), game_present, parent);
 }
 
 // Linux XP2 RVA 0x26a7280
-void Manager::Initialize(std::vector<Hash> collection, bool present) {
+void Manager::Initialize(std::vector<Hash> collection, bool present, components::Game* owner) {
+    parent = owner;
     game_present = present;
     definitions = std::move(collection);
     Reset();
@@ -138,7 +197,7 @@ Id Manager::GetIndex(Hash type) const {
 
 // Linux XP2 RVA 0x2958ff0
 Id Manager::GetTypeIndex(Hash type) const {
-    if (type < definitions.size()) return static_cast<Id>(type);
+    if (type < size()) return static_cast<Id>(type);
     if (!IsHash(type)) return none;
     const auto* found = Find(type);
     return found ? static_cast<Id>(found - definitions.data()) : none;
@@ -163,14 +222,19 @@ void Manager::Reset() {
 void Manager::ResetLogic() {
     fallback.reset();
     logic.clear();
-    logic.resize(definitions.size());
+    logic.resize(GetCount());
 }
 
 void Manager::register_quest(Id type, Kind kind) {
     if (type < 0 || static_cast<std::size_t>(type) > logic.size()) return;
     // IndexList has a separate default element for out-of-range indices.
     auto& slot = static_cast<std::size_t>(type) == logic.size() ? fallback : logic[type];
-    slot = std::make_unique<Registration>(kind);
+    switch (kind) {
+    case Kind::train_unit: slot = std::make_unique<TrainUnitType>(); break;
+    case Kind::tech_boost: slot = std::make_unique<TriggerTechBoost>(); break;
+    case Kind::civic_boost: slot = std::make_unique<TriggerCivicBoost>(); break;
+    default: slot = std::make_unique<Registration>(kind); break;
+    }
     SubscribeQuest(*slot);
 }
 
@@ -201,9 +265,15 @@ void Manager::AllocateAndRegisterGreatPerson(Id type) { register_quest(type, Kin
 // Linux XP2 RVA 0x2c94f80
 void Manager::SubscribeQuest(Registration& quest) {
     quest.Clear();
-    quest.handles[0] = signals.war.Subscribe(
-        [this, kind = quest.kind](Id a, Id b) { OnWarDeclared(kind, a, b); });
-    quest.handles[1] = signals.destroyed.Subscribe(
+    auto* live = game_signals();
+    if (live) {
+        quest.handles[0] = live->war_declared.Subscribe(
+            [this, kind = quest.kind](Id a, Id b, Hash, bool) { OnWarDeclared(kind, a, b); });
+    } else {
+        quest.handles[0] = signals.war.Subscribe(
+            [this, kind = quest.kind](Id a, Id b) { OnWarDeclared(kind, a, b); });
+    }
+    quest.handles[1] = (live ? live->player_destroyed : signals.destroyed).Subscribe(
         [this, kind = quest.kind](Id player) { OnPlayerDestroyed(kind, player); });
     switch (quest.kind) {
     case Kind::conversion: SubscribeConversion(quest); break;
@@ -227,6 +297,11 @@ void Manager::SubscribeConversion(Registration& quest) {
 // Linux XP2 RVA 0x2c978a0
 void Manager::SubscribeTradeRoute(Registration& quest) {
     quest.Clear(2);
+    if (auto* live = game_signals()) {
+        quest.handles[2] = live->route_started.Subscribe(
+            [this](WorkerCityID from, WorkerCityID to) { OnTradeRouteStarted(from.owner, to.owner); });
+        return;
+    }
     quest.handles[2] = signals.trade_route.Subscribe(
         [this](Id from, Id to) { OnTradeRouteStarted(from, to); });
 }
@@ -234,6 +309,13 @@ void Manager::SubscribeTradeRoute(Registration& quest) {
 // Linux XP2 RVA 0x2c95e50
 void Manager::SubscribeCamp(Registration& quest) {
     quest.Clear(2);
+    if (auto* live = game_signals()) {
+        quest.handles[2] = live->improvement_destroyed_by_unit.Subscribe(
+            [this](Id type, const initialization::StartingUnit* unit) {
+                if (unit) OnImprovementDestroyedByUnit(type, unit->GetOwner(), unit->GetLocation());
+            });
+        return;
+    }
     quest.handles[2] = signals.improvement.Subscribe(
         [this](Id type, Id owner, PlotCoord location) { OnImprovementDestroyedByUnit(type, owner, location); });
 }
@@ -241,16 +323,32 @@ void Manager::SubscribeCamp(Registration& quest) {
 // Linux XP2 RVA 0x2c97f60
 void Manager::SubscribeUnit(Registration& quest) {
     quest.Clear(2);
-    quest.handles[2] = signals.unit.Subscribe([this](Id actor, Id unit) { OnUnitCreated(actor, unit); });
-    quest.handles[3] = signals.technology.Subscribe(
+    auto* live = game_signals();
+    if (live) {
+        quest.handles[2] = live->unit_created.Subscribe(
+            [this](const initialization::StartingUnit* unit, const found_city::Record*) {
+                if (unit) OnUnitCreated(unit->GetOwner(), unit->GetType());
+            });
+    } else {
+        quest.handles[2] = signals.unit.Subscribe([this](Id actor, Id unit) { OnUnitCreated(actor, unit); });
+    }
+    quest.handles[3] = (live ? live->tech_researched : signals.technology).Subscribe(
         [this](Id actor, Id tech) { OnTrainUnitTechnologyResearched(actor, tech); });
-    quest.handles[4] = signals.civic.Subscribe(
+    quest.handles[4] = (live ? live->civic_culturevated : signals.civic).Subscribe(
         [this](Id actor, Id civic) { OnTrainUnitCivicCulturevated(actor, civic); });
 }
 
 // Linux XP2 RVA 0x2c9a240
 void Manager::SubscribeDistrict(Registration& quest) {
     quest.Clear(2);
+    if (auto* live = game_signals(); live && live->build) {
+        quest.handles[2] = live->district_constructed.Subscribe(
+            [this, live](const DistrictWork* district, bool) {
+                if (district) OnDistrictConstructed(district->GetOwner(live->build->yields),
+                                                     district->GetType());
+            });
+        return;
+    }
     quest.handles[2] = signals.district.Subscribe(
         [this](Id actor, Id district) { OnDistrictConstructed(actor, district); });
 }
@@ -258,7 +356,8 @@ void Manager::SubscribeDistrict(Registration& quest) {
 // Linux XP2 RVA 0x2c998f0
 void Manager::SubscribeTechBoost(Registration& quest) {
     quest.Clear(2);
-    quest.handles[2] = signals.technology.Subscribe(
+    auto* live = game_signals();
+    quest.handles[2] = (live ? live->tech_researched : signals.technology).Subscribe(
         [this](Id actor, Id tech) { OnTechnologyResearched(actor, tech); });
     quest.handles[3] = signals.tech_boost.Subscribe(
         [this](Id actor, Id tech) { OnTechnologyBoosted(actor, tech); });
@@ -267,7 +366,8 @@ void Manager::SubscribeTechBoost(Registration& quest) {
 // Linux XP2 RVA 0x2c98fc0
 void Manager::SubscribeCivicBoost(Registration& quest) {
     quest.Clear(2);
-    quest.handles[2] = signals.civic.Subscribe(
+    auto* live = game_signals();
+    quest.handles[2] = (live ? live->civic_culturevated : signals.civic).Subscribe(
         [this](Id actor, Id civic) { OnCivicCulturevated(actor, civic); });
     quest.handles[3] = signals.civic_boost.Subscribe(
         [this](Id actor, Id civic) { OnCivicBoosted(actor, civic); });
@@ -276,14 +376,17 @@ void Manager::SubscribeCivicBoost(Registration& quest) {
 // Linux XP2 RVA 0x2c96c40
 void Manager::SubscribeGreatPerson(Registration& quest) {
     quest.Clear(2);
-    quest.handles[2] = signals.great_person.Subscribe(
-        [this](Id owner, bool person, Id type) { OnGreatPersonCreated(owner, person, type); });
-    if (people && people->parent) {
-        quest.handles[3] = people->parent->GetSignals().great_person_created.Subscribe(
+    auto* live = game_signals();
+    if (!live && people && people->parent) live = people->parent->signals.get();
+    if (live) {
+        quest.handles[2] = live->great_person_created.Subscribe(
             [this](const initialization::StartingUnit* unit, Id, Id, Id) {
                 if (unit) OnGreatPersonCreated(unit->GetOwner(), unit->IsGreatPerson(),
                                                 unit->GetGreatPerson().person_class);
             });
+    } else {
+        quest.handles[2] = signals.great_person.Subscribe(
+            [this](Id owner, bool person, Id type) { OnGreatPersonCreated(owner, person, type); });
     }
 }
 
@@ -291,14 +394,17 @@ void Manager::SubscribeGreatPerson(Registration& quest) {
 void Manager::SubscribeToSignals() {
     if (world_builder || !game_present) return;
     manager_listeners.Clear();
-    manager_listeners.handles[0] = signals.met.Subscribe([this](Id a, Id b) { OnPlayersMet(a, b); });
+    auto* live = game_signals();
+    manager_listeners.handles[0] = (live ? live->players_met : signals.met).Subscribe(
+        [this](Id a, Id b) { OnPlayersMet(a, b); });
+    if (parent) game_eras = parent->GetComponentByName("GameEras") != nullptr;
     meeting_signal = true;
     era_signal = game_eras ? EraSignal::game : EraSignal::player;
     if (game_eras) {
-        manager_listeners.handles[2] = signals.game_era.Subscribe(
+        manager_listeners.handles[2] = (live ? live->game_era_changed : signals.game_era).Subscribe(
             [this](Id previous, Id next) { OnGameEraChanged(previous, next); });
     } else {
-        manager_listeners.handles[1] = signals.player_era.Subscribe(
+        manager_listeners.handles[1] = (live ? live->player_era_changed : signals.player_era).Subscribe(
             [this](Id actor, Id previous, Id next) { OnPlayerChangeEra(actor, previous, next); });
     }
 }
@@ -372,7 +478,7 @@ void Manager::AttemptNewQuests(Id client, Id actor) {
     const auto id = assigned;
     assigned = static_cast<Id>(static_cast<std::uint32_t>(assigned) + 1u);
     StartQuest((*it)->kind, q, client, actor, id);
-    records.current.push_back(q);
+    GetCurrentQuestData().push_back(q);
 }
 
 // Linux XP2 RVA 0x26a7fc0
@@ -384,13 +490,15 @@ void Manager::OnPlayersMet(Id first, Id second) {
 
 // Linux XP2 RVA 0x26a8030
 void Manager::OnGameEraChanged(Id, Id) {
-    for (const auto client : ever_alive)
-        for (const auto actor : ever_alive) AttemptNewQuests(client, actor);
+    const auto& roster = parent && parent->state ? parent->state->game.GetWasEverAliveIDs() : ever_alive;
+    for (const auto client : roster)
+        for (const auto actor : roster) AttemptNewQuests(client, actor);
 }
 
 // Linux XP2 RVA 0x26a80e0
 void Manager::OnPlayerChangeEra(Id actor, Id, Id) {
-    for (const auto client : ever_alive) AttemptNewQuests(client, actor);
+    const auto& roster = parent && parent->state ? parent->state->game.GetWasEverAliveIDs() : ever_alive;
+    for (const auto client : roster) AttemptNewQuests(client, actor);
 }
 
 // Linux XP2 RVA 0x2c95230
@@ -422,7 +530,7 @@ void Manager::StartQuest(Kind kind, Quest& q, Id client, Id actor, Id id) {
     q.actor = actor;
     q.type = GetType(kind);
     q.id = id;
-    q.started = turn;
+    q.started = parent && parent->state ? parent->state->game.GetCurrentGameTurn() : turn;
     switch (kind) {
     case Kind::conversion: StartConversion(q, actor); break;
     case Kind::trade_route:
@@ -452,7 +560,7 @@ void Manager::GiveQuestReward(const Quest& q) {
 bool Manager::CompleteQuest(Quest& q) {
     if (q.state != 1) return false;
     q.state = 2;
-    q.completed = turn;
+    q.completed = parent && parent->state ? parent->state->game.GetCurrentGameTurn() : turn;
     if (report) report(q);
     if (notify) notify(q);
     GiveQuestReward(q);
@@ -470,7 +578,7 @@ void Manager::CancelQuest(Quest& q) {
 // Linux XP2 RVA 0x2c950f0
 void Manager::OnWarDeclared(Kind kind, Id first, Id second) {
     const auto type = GetType(kind);
-    for (auto& q : records.current) {
+    for (auto& q : GetCurrentQuestData()) {
         if (q.type == type && ((q.actor == first && q.client == second) ||
                                (q.client == first && q.actor == second))) CancelQuest(q);
     }
@@ -479,7 +587,7 @@ void Manager::OnWarDeclared(Kind kind, Id first, Id second) {
 // Linux XP2 RVA 0x2c951a0
 void Manager::OnPlayerDestroyed(Kind kind, Id player) {
     const auto type = GetType(kind);
-    for (auto& q : records.current)
+    for (auto& q : GetCurrentQuestData())
         if (q.type == type && (q.actor == player || q.client == player)) CancelQuest(q);
 }
 
@@ -492,7 +600,7 @@ bool Manager::IsTradeRouteValid(Id client, Id actor) const {
 void Manager::OnTradeRouteStarted(Id origin_owner, Id destination_owner) {
     if (origin_owner == none || destination_owner == none) return;
     const auto type = GetType(Kind::trade_route);
-    for (auto& q : records.current)
+    for (auto& q : GetCurrentQuestData())
         if (q.type == type && q.actor == origin_owner && q.client == destination_owner)
             CompleteQuest(q);
 }
@@ -513,7 +621,7 @@ void Manager::StartConversion(Quest& q, Id actor) const {
 // Linux XP2 RVA 0x2c96650
 void Manager::OnCityChangesReligion(Id owner, bool capital, Id religion) {
     const auto type = GetType(Kind::conversion);
-    for (auto& q : records.current)
+    for (auto& q : GetCurrentQuestData())
         if (q.type == type && q.client == owner && capital && q.primary == religion)
             CompleteQuest(q);
 }
@@ -553,7 +661,7 @@ bool Manager::IsCampNearClient(Id client, PlotCoord location) const {
 void Manager::OnImprovementDestroyedByUnit(Id improvement, Id owner, PlotCoord location) {
     if (camp == none || improvement != camp || !location.IsValid()) return;
     const auto type = GetType(Kind::clear_camp);
-    for (auto& q : records.current) {
+    for (auto& q : GetCurrentQuestData()) {
         if (q.type != type) continue;
         if (q.actor == owner && IsCampNearClient(q.client, location)) CompleteQuest(q);
         else if (!IsAnyCampNearClient(q.client)) CancelQuest(q);
@@ -594,8 +702,8 @@ void Manager::OnTechnologyBoosted(Id actor, Id technology) {
     const auto type = GetType(Kind::tech_boost);
     // This subscriber reacquires the current list after each successful award.
     std::size_t i = 0;
-    while (i < records.current.size()) {
-        auto& q = records.current[i];
+    while (i < GetCurrentQuestData().size()) {
+        auto& q = GetCurrentQuestData()[i];
         if (matches(q, type, actor, technology) && CompleteQuest(q)) i = 0;
         else ++i;
     }
@@ -604,7 +712,7 @@ void Manager::OnTechnologyBoosted(Id actor, Id technology) {
 // Linux XP2 RVA 0x2c999f0
 void Manager::OnTechnologyResearched(Id actor, Id technology) {
     const auto type = GetType(Kind::tech_boost);
-    for (auto& q : records.current)
+    for (auto& q : GetCurrentQuestData())
         if (matches(q, type, actor, technology)) CancelQuest(q);
 }
 
@@ -640,14 +748,14 @@ void Manager::StartCivicBoost(Quest& q, Id actor) {
 // Linux XP2 RVA 0x2c99150
 void Manager::OnCivicBoosted(Id actor, Id civic) {
     const auto type = GetType(Kind::civic_boost);
-    for (auto& q : records.current)
+    for (auto& q : GetCurrentQuestData())
         if (matches(q, type, actor, civic)) CompleteQuest(q);
 }
 
 // Linux XP2 RVA 0x2c990c0
 void Manager::OnCivicCulturevated(Id actor, Id civic) {
     const auto type = GetType(Kind::civic_boost);
-    for (auto& q : records.current)
+    for (auto& q : GetCurrentQuestData())
         if (matches(q, type, actor, civic)) CancelQuest(q);
 }
 
@@ -694,14 +802,14 @@ void Manager::StartTrainUnit(Quest& q, Id actor) {
 // Linux XP2 RVA 0x2c980e0
 void Manager::OnUnitCreated(Id actor, Id unit) {
     const auto type = GetType(Kind::train_unit);
-    for (auto& q : records.current)
+    for (auto& q : GetCurrentQuestData())
         if (matches(q, type, actor, unit)) CompleteQuest(q);
 }
 
 void Manager::cancel_upgraded_units(Id actor) {
     if (actor == none) return;
     const auto type = GetType(Kind::train_unit);
-    for (auto& q : records.current)
+    for (auto& q : GetCurrentQuestData())
         if (q.type == type && q.actor == actor && IsUnitUpgradeAvailable(actor, q.primary))
             CancelQuest(q);
 }
@@ -746,7 +854,7 @@ void Manager::StartDistrict(Quest& q, Id actor) {
 // Linux XP2 RVA 0x2c9a2e0
 void Manager::OnDistrictConstructed(Id actor, Id district) {
     const auto type = GetType(Kind::district);
-    for (auto& q : records.current)
+    for (auto& q : GetCurrentQuestData())
         if (matches(q, type, actor, district)) CompleteQuest(q);
 }
 
@@ -782,16 +890,21 @@ void Manager::StartGreatPerson(Quest& q, Id actor) {
 void Manager::OnGreatPersonCreated(Id owner, bool great_person, Id person_class) {
     if (owner == none || !great_person || !game_present || !people) return;
     const auto type = GetType(Kind::great_person);
-    for (auto& q : records.current) {
+    for (auto& q : GetCurrentQuestData()) {
         if (q.type != type) continue;
         if (q.actor == owner && q.primary == person_class) CompleteQuest(q);
         else if (!people->IsClassAvailable(q.primary)) CancelQuest(q);
     }
 }
 
+// Linux XP2 RVA 0x295d410
+const CommemorationDefinition* CommemorationEffects::At(std::uint32_t index) const {
+    return index < definitions.size() ? &definitions[index] : nullptr;
+}
+
 // Linux XP2 RVA 0x242ddb0
 const CommemorationDefinition* CommemorationEffects::Find(Hash type) const {
-    if (type < definitions.size()) return &definitions[type];
+    if (const auto* indexed = At(type)) return indexed;
     const auto it = std::ranges::find(definitions, type, &CommemorationDefinition::hash);
     return it == definitions.end() ? nullptr : &*it;
 }
@@ -843,6 +956,11 @@ bool AdjustPlayerAlwaysAllowCommemorationQuestCount::Remove(eras::GameEras& worl
     if (!world.game.game_attached) return false;
     world.ChangePlayerAlwaysAllowedCommemorationQuestCount(player, static_cast<Id>(0u - amount));
     return true;
+}
+
+// Linux XP2 RVA 0x2d2acf0
+void CommemorationAvailable::Unregister(NotificationPool& pool) {
+    pool.available.clear();
 }
 
 // Linux XP2 RVA 0x2d2ac40
@@ -922,10 +1040,6 @@ c6::quests::CommemorationEffects::iterator c6::quests::CommemorationEffects::end
 c6::quests::CommemorationEffects::const_iterator c6::quests::CommemorationEffects::end() const {
     throw "TODO: reconstruct 0x21042f0";
 }
-// XP2 pending 0x295d410
-const GameCore::Definition::CommemorationType * c6::quests::CommemorationEffects::At(uint32_t index) const {
-    throw "TODO: reconstruct 0x295d410";
-}
 // XP2 pending 0x2112800
 const GameCore::Definition::CommemorationType * c6::quests::CommemorationEffects::AtRow(int32_t rowid) const {
     throw "TODO: reconstruct 0x2112800";
@@ -974,14 +1088,6 @@ c6::quests::Manager::iterator c6::quests::Manager::end() {
 const GameCore::Definition::Quest * c6::quests::Manager::At(uint32_t index) const {
     throw "TODO: reconstruct 0x295cd80";
 }
-// XP2 pending 0x22f5950
-uint32_t c6::quests::Manager::size() const {
-    throw "TODO: reconstruct 0x22f5950";
-}
-// XP2 pending 0x26ab520
-uint32_t c6::quests::Manager::GetCount() const {
-    throw "TODO: reconstruct 0x26ab520";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -1022,18 +1128,10 @@ std::__1::unique_ptr<GameCore::Quests::Logic::BaseQuest, std::__1::default_delet
 c6::quests::PlayerQuests::~PlayerQuests() {
     throw "TODO: reconstruct 0x2b341c0";
 }
-// XP2 pending 0x2b5ccc0
-c6::quests::PlayerQuests::PlayerQuests() {
-    throw "TODO: reconstruct 0x2b5ccc0";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Quests::Logic::BaseQuest
-// XP2 pending 0x2c94c30
-c6::quests::Manager::Manager() {
-    throw "TODO: reconstruct 0x2c94c30";
-}
 // XP2 pending 0x2c94c80
 c6::quests::Manager::~Manager() {
     throw "TODO: reconstruct 0x2c94c80";
@@ -1222,10 +1320,6 @@ void c6::quests::Manager::CancelQuest_Impl(GameCore::Quests::QuestData & kQuestD
 
 #if 0 // XP2 scaffold
 // GameCore::Quests::Logic::TrainUnitType
-// XP2 pending 0x26ab220
-c6::quests::Manager::Manager() {
-    throw "TODO: reconstruct 0x26ab220";
-}
 // XP2 pending 0x2c97c30
 c6::quests::Manager::~Manager() {
     throw "TODO: reconstruct 0x2c97c30";
@@ -1270,10 +1364,6 @@ void c6::quests::Manager::CancelQuest_Impl(GameCore::Quests::QuestData & kQuestD
 
 #if 0 // XP2 scaffold
 // GameCore::Quests::Logic::TriggerCivicBoost
-// XP2 pending 0x26ab340
-c6::quests::Manager::Manager() {
-    throw "TODO: reconstruct 0x26ab340";
-}
 // XP2 pending 0x2c98cc0
 c6::quests::Manager::~Manager() {
     throw "TODO: reconstruct 0x2c98cc0";
@@ -1318,10 +1408,6 @@ void c6::quests::Manager::CancelQuest_Impl(GameCore::Quests::QuestData & kQuestD
 
 #if 0 // XP2 scaffold
 // GameCore::Quests::Logic::TriggerTechBoost
-// XP2 pending 0x26ab2e0
-c6::quests::Manager::Manager() {
-    throw "TODO: reconstruct 0x26ab2e0";
-}
 // XP2 pending 0x2c995f0
 c6::quests::Manager::~Manager() {
     throw "TODO: reconstruct 0x2c995f0";
@@ -1414,21 +1500,9 @@ void c6::quests::Manager::CancelQuest_Impl(GameCore::Quests::QuestData & kQuestD
 
 #if 0 // XP2 scaffold
 // GameCore::Quests::Manager
-// XP2 pending 0x26a6e50
-const GameCore::Quests::Manager & c6::quests::Manager::Get() {
-    throw "TODO: reconstruct 0x26a6e50";
-}
 // XP2 pending 0x26a6f10
 GameCore::Quests::Manager * c6::quests::Manager::CreateComponent() {
     throw "TODO: reconstruct 0x26a6f10";
-}
-// XP2 pending 0x26a8d10
-GameCore::Game::Instance & c6::quests::Manager::EditParent() {
-    throw "TODO: reconstruct 0x26a8d10";
-}
-// XP2 pending 0x26a6f80
-c6::quests::Manager::Manager() {
-    throw "TODO: reconstruct 0x26a6f80";
 }
 // XP2 pending 0x26a71e0
 c6::quests::Manager::~Manager() {
@@ -1449,10 +1523,6 @@ void c6::quests::Manager::GetActiveQuestDescription(GameCore::PlayerTypes eActor
 // XP2 pending 0x26a7b60
 void c6::quests::Manager::GetActiveQuestReward(GameCore::PlayerTypes eActor, GameCore::PlayerTypes eFromPlayer, GameCore::QuestTypes eQuest, String::Basic & sText) const {
     throw "TODO: reconstruct 0x26a7b60";
-}
-// XP2 pending 0x2c958b0
-eastl::vector<GameCore::Quests::QuestData, eastl::allocator> & c6::quests::Manager::GetCurrentQuestData() {
-    throw "TODO: reconstruct 0x2c958b0";
 }
 #endif // XP2 scaffold
 
@@ -1477,10 +1547,6 @@ c6::quests::CommemorationAvailable::CommemorationAvailable() {
 // XP2 pending 0x2d2acc0
 void c6::quests::CommemorationAvailable::Register() {
     throw "TODO: reconstruct 0x2d2acc0";
-}
-// XP2 pending 0x2d2acf0
-void c6::quests::CommemorationAvailable::Unregister() {
-    throw "TODO: reconstruct 0x2d2acf0";
 }
 // XP2 pending 0x2d2aca0
 GameCore::Reporting::Notification::Instance * c6::quests::CommemorationAvailable::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
@@ -1522,10 +1588,6 @@ void c6::quests::AdjustPlayerAlwaysAllowCommemorationQuestCount::GetTypeInfo(Gam
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerAlwaysAllowedCommemorationQuest
-// XP2 pending 0x25b90d0
-c6::requirements::PlayerAlwaysAllowedCommemorationQuest::PlayerAlwaysAllowedCommemorationQuest() {
-    throw "TODO: reconstruct 0x25b90d0";
-}
 // XP2 pending 0x23b7240
 c6::requirements::PlayerAlwaysAllowedCommemorationQuest::~PlayerAlwaysAllowedCommemorationQuest() {
     throw "TODO: reconstruct 0x23b7240";
