@@ -78,6 +78,7 @@ cpp_checks!(monopolies);
 cpp_checks!(plot_yield);
 cpp_checks!(plot_views);
 cpp_checks!(map_instance);
+cpp_checks!(fractal);
 cpp_checks!(plot_effects);
 cpp_checks!(appeal);
 cpp_checks!(resource_reveal);

@@ -2,6 +2,7 @@
 
 #include "c6/diplomacy.hpp"
 #include "c6/messages.hpp"
+#include "c6/variant_keys.hpp"
 #include "c6/war_declaration.hpp"
 
 namespace c6::visibility { struct Manager; }
@@ -12,9 +13,7 @@ inline constexpr Id close_command = 0x1baabc8b, restore_command = 0x476d2e1a;
 inline constexpr Id statement_result = 0x6ecb4120;
 inline constexpr Id initial = 0x7e9d1c4a, positive = 0x7332f7d6;
 
-// Ordered key declarations made against the shared default variant manager.
-// A missing type is a name-only registration, distinct from the wire value.
-using VariantKeys = std::vector<std::pair<Id, std::optional<Id>>>;
+using c6::VariantKeys;
 using ActionFactory = Action (*)(Id);
 // Query results in database order. Modifier IDs are filtered by DIPLOMACY_MODIFIER.
 struct NameRows {

@@ -179,6 +179,25 @@ void Context::RegisterComponents(Hash) {}
 // Linux XP2 RVA 0x2d76ac0
 void XP2Context::RegisterComponents(Hash) {}
 
+// Linux XP2 RVA 0x2a44360
+Map::Map(Game& game) : parent(game) {}
+
+// Linux XP2 RVA 0x2a443c0
+Map::~Map() = default;
+
+// Linux XP2 RVA 0x2a44510
+void Map::RegisterBaseComponents() {}
+
+// Linux XP2 RVA 0x2a44630
+void Map::ReadComponents(std::istream& stream, const Reader& read) {
+    read(*this, stream);
+}
+
+// Linux XP2 RVA 0x2a44660
+void Map::WriteComponents(std::ostream& stream, const Writer& write) const {
+    write(*this, stream);
+}
+
 // Linux XP2 RVA 0x2a44400
 Id Map::RegisterComponent(const char* name, MapFactory create) {
     return Install(entries, name, [this, make = std::move(create)] { return make(*this); });

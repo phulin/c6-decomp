@@ -1,3 +1,4 @@
+#include "c6/park_candidates.hpp"
 #include "c6/culture_operations.hpp"
 #include "c6/player_events.hpp"
 #include "c6/formation_commands.hpp"
@@ -143,10 +144,81 @@ bool NationalParks::HasPassableTile(Id base) const {
     });
 }
 
+// Linux XP2 RVA 0x2a076d0
+void ParkCandidates::MoveBackwardImpl(Entry* first, Entry* last, Entry* end) {
+    while (last != first) *--end = *--last;
+}
+
+// Linux XP2 RVA 0x2a076c0
+void ParkCandidates::MoveBackwardChooser(Entry* first, Entry* last, Entry* end) {
+    MoveBackwardImpl(first, last, end);
+}
+
+// Linux XP2 RVA 0x2a076b0
+void ParkCandidates::MoveBackwardGeneric(Entry* first, Entry* last, Entry* end) {
+    MoveBackwardChooser(first, last, end);
+}
+
+// Linux XP2 RVA 0x2a075d0
+void ParkCandidates::MoveBackward(Entry* first, Entry* last, Entry* end) {
+    MoveBackwardGeneric(first, last, end);
+}
+
+// Linux XP2 RVA 0x2a07730
+PotentialPark* ParkCandidates::UninitializedMoveImpl(const Entry* first, const Entry* last, Entry* out) {
+    while (first != last) *out++ = *first++;
+    return out;
+}
+
+// Linux XP2 RVA 0x2a07700
+PotentialPark* ParkCandidates::UninitializedMoveStart(const Entry* first, const Entry* last, Entry* out) {
+    return UninitializedMoveImpl(first, last, out);
+}
+
+// Linux XP2 RVA 0x2a07620
+PotentialPark* ParkCandidates::UninitializedMove(const Entry* first, const Entry* last, Entry* out) {
+    return UninitializedMoveStart(first, last, out);
+}
+
+// Linux XP2 RVA 0x2a075e0
+Hash ParkCandidates::GetNewCapacity(Hash previous) {
+    return previous ? previous * 2 : 1;
+}
+
+// Linux XP2 RVA 0x2a074e0
+void ParkCandidates::DoInsertValue(Hash index, const Entry& value) {
+    auto* first = entries.get();
+    if (size < capacity) {
+        // The in-place branch receives an interior insertion position.
+        if (index >= size) throw std::out_of_range("expected an interior park position");
+        const auto saved = value;
+        entries[size] = entries[size - 1];
+        MoveBackward(first + index, first + size - 1, first + size);
+        entries[index] = saved;
+    } else {
+        if (index > size) throw std::out_of_range("invalid park position");
+        const Hash next = GetNewCapacity(size);
+        if (next <= size) throw std::length_error("park capacity overflow");
+        auto expanded = std::make_unique_for_overwrite<Entry[]>(next);
+        auto* at = UninitializedMove(first, first + index, expanded.get());
+        *at = value;
+        UninitializedMove(first + index, first + size, at + 1);
+        entries = std::move(expanded);
+        capacity = next;
+    }
+    ++size;
+}
+
+// Linux XP2 RVA 0x2a061c0
+void ParkCandidates::PushBack(const Entry& value) {
+    if (size < capacity) entries[size++] = value;
+    else DoInsertValue(size, value);
+}
+
 // Linux XP2 RVA 0x2a05c20
 std::vector<Id> NationalParks::GetPossibleParks(Id player) const {
     const auto& map = world.yields.map;
-    std::vector<PotentialPark> candidates;
+    ParkCandidates candidates;
     for (Hash i = 0; i < map.GetPlotCount(); ++i) {
         const auto* base = map.GetPlot(i);
         if (!IsValidParkTile(base, player)) continue;
@@ -158,18 +230,23 @@ std::vector<Id> NationalParks::GetPossibleParks(Id player) const {
             }) || !HasPassableTile(i)) continue;
         Id appeal = 0;
         for (const auto* p : plots) appeal = add(appeal, world.yields.GetAppeal(*p));
-        candidates.push_back({base->index, appeal});
+        candidates.PushBack({base->index, appeal});
     }
 
-    c6::detail::SortTourismEntries(std::span(candidates), HigherAppeal);
+    c6::detail::SortTourismEntries(candidates.Values(), HigherAppeal);
     std::vector<Id> accepted;
-    for (const auto& candidate : candidates) {
-        const auto a = map.GetPlotXY(candidate.base);
-        if (std::ranges::none_of(accepted, [&](Id prior) {
-                const auto b = map.GetPlotXY(prior);
-                return (a.x == b.x && (a.y - b.y == 2 || a.y - b.y == -2))
-                    || map.GetPlotDistance(candidate.base, prior) < 2;
-            })) accepted.push_back(candidate.base);
+    for (const auto& candidate : candidates.Values()) {
+        bool overlap = false;
+        for (Id prior : accepted) {
+            const auto* a = map.GetPlot(candidate.base);
+            const auto* b = map.GetPlot(prior);
+            if (a->GetX() == b->GetX()) {
+                const auto dy = a->GetY() - b->GetY();
+                if (dy == 2 || dy == -2) overlap = true;
+            }
+            if (!overlap && map.GetPlotDistance(candidate.base, prior) < 2) overlap = true;
+        }
+        if (!overlap) accepted.push_back(candidate.base);
     }
     return accepted;
 }

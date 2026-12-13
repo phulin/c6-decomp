@@ -84,5 +84,6 @@ rva	implementation	test	status	limits
 0x2d0f4e0	c6::initialization::Initializer::SetPlotStartPositionState	tests/initialization.cpp test_positioner	implemented	Plot report supplied.
 0x2d0f610	c6::initialization::StartPositioner::GetStartPositionCount	tests/initialization.cpp test_positioner	implemented	-
 0x2d0f6a0	c6::initialization::StartPositioner::GetStartPositionByIndex	tests/initialization.cpp test_positioner	implemented	-
+0x2d132f0	c6::initialization::Initializer::ClearPlayerStartPositionConfig	tests/initialization.cpp test_scratch_position	implemented	Configuration and allocated player only. The positioner owns map markers.
 0x2d13500	c6::initialization::StartPosInfo::operator==	tests/initialization.cpp test_positioner	implemented	-
 0x2d77d80	c6::initialization::Initializer::InitializeComponents	tests/initialization.cpp test_game_setup, test_operation_registration, tests/unit_operations.cpp xp2_registration, tests/unit_upgrade.cpp archived_command, tests/unit_pillage.cpp operation_requests	implemented	Bound registries. All 70 operation calls in order. External factories or rejecting slots for unavailable handlers.

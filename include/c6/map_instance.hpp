@@ -3,6 +3,7 @@
 #include "c6/plot_views.hpp"
 #include "c6/regions.hpp"
 #include "c6/start_regions.hpp"
+#include "c6/variant_keys.hpp"
 
 namespace c6::world { struct Fallout; }
 namespace c6::culture_operations { struct NationalParks; }
@@ -275,6 +276,14 @@ struct Instance {
     void ChangeOwnedPlots(Id);
     void ChangeNaturalWonderCount(Id);
     [[nodiscard]] plot_views::Instance View(Id) const;
+    [[nodiscard]] bool FindWater(const Map::Plot*, Id range, bool fresh) const;
+    [[nodiscard]] bool FindSecondContinent(const Map::Plot*, Id range) const;
+    [[nodiscard]] bool IsNearContinent(const Map::Plot*, Id continent, Id range) const;
+    [[nodiscard]] bool AreSameArea(PlotCoord, PlotCoord) const;
+    // Bind the shared game registry when available. Standalone maps own their declarations.
+    mutable VariantKeys local_property_keys{};
+    VariantKeys* variants = nullptr;
+    [[nodiscard]] VariantKeys& GetPropertyValueManager() const;
 };
 
 } // namespace c6::map

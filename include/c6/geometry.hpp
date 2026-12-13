@@ -93,6 +93,8 @@ struct Map {
     [[nodiscard]] bool IsWrapY() const;
     [[nodiscard]] std::int32_t GetGridWidth() const;
     [[nodiscard]] std::int32_t GetGridHeight() const;
+    [[nodiscard]] std::array<std::int32_t, 2> GetGridDimensions() const;
+    [[nodiscard]] std::int32_t GetMaxPlotDistance() const;
     [[nodiscard]] std::uint32_t GetPlotCount() const;
     [[nodiscard]] bool IsPlot(std::uint32_t index) const;
     [[nodiscard]] bool IsPlot(std::int32_t x, std::int32_t y) const;
@@ -120,6 +122,11 @@ struct Map {
         PlotCoord origin, std::int32_t dq, std::int32_t dr) const;
     [[nodiscard]] const Plot* GetPlotFromDeltaWithRangeCheck(
         PlotCoord origin, std::int32_t dq, std::int32_t dr, std::int32_t range) const;
+    [[nodiscard]] Plot* EditPlotFromDelta(PlotCoord origin, std::int32_t dq, std::int32_t dr);
+    [[nodiscard]] Plot* EditPlotFromDeltaWithRangeCheck(
+        PlotCoord origin, std::int32_t dq, std::int32_t dr, std::int32_t range);
+    [[nodiscard]] Plot* EditAdjacentPlot(std::int32_t x, std::int32_t y, std::int32_t direction);
+    [[nodiscard]] Plot* EditAdjacentPlot(PlotCoord origin, std::int32_t direction);
     // Delta-to-index queries reject seam crossings even on a wrapping map.
     [[nodiscard]] std::int32_t GetPlotIndexFromDelta(
         PlotCoord origin, std::int32_t dq, std::int32_t dr) const;
@@ -157,6 +164,13 @@ struct Map {
         std::int32_t x, std::int32_t y, std::uint32_t radius, Visitor visit) const;
     void IterateRingClockwise(const PlotCoord& center, std::uint32_t radius, Visitor visit) const;
     void IterateRingClockwise(const Plot* center, std::uint32_t radius, Visitor visit) const;
+
+    using EdgeVisitor = std::function<void(const Plot*, std::int32_t, std::int32_t)>;
+    using EndpointVisitor = std::function<void(const Plot*, std::int32_t)>;
+    void IterateEdgeNeighbors(const PlotCoord&, std::int32_t direction, EdgeVisitor) const;
+    void IterateEdgeNeighbors(const Plot*, std::int32_t direction, EdgeVisitor) const;
+    void IterateEdgeEndpoints(const PlotCoord&, std::int32_t direction, EndpointVisitor) const;
+    void IterateEdgeEndpoints(const Plot*, std::int32_t direction, EndpointVisitor) const;
 
     [[nodiscard]] static std::int32_t CoordRange(std::int32_t value, std::int32_t size, bool wrap);
     [[nodiscard]] static std::int32_t WrapCoordDifference(

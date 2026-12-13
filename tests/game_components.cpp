@@ -2,6 +2,7 @@
 #include "c6/starting_grants.hpp"
 
 #include <iostream>
+#include <sstream>
 #include <stdexcept>
 
 namespace {
@@ -100,6 +101,25 @@ void base() {
     check(game.players.GetInstance()->entries.empty(), "new manager replaces old");
     game.players.SetInstance(nullptr);
     check(!game.players.HasInstance() && !game.players.GetInstance(), "player teardown");
+    {
+        Map registry(game);
+        registry.RegisterBaseComponents();
+        check(&registry.parent == &game && registry.entries.empty(), "interface has no stock bindings");
+        registry.RegisterComponent("test", [&](Map&) { return std::make_unique<Recorder>(f.log,"test"); });
+        registry.CreateComponents();
+        std::stringstream buffer;
+        registry.WriteComponents(buffer, [&](const Map& map, std::ostream& out) {
+            check(&registry == &map, "writer receives live registry");
+            out << map.entries[0].name;
+        });
+        registry.ReadComponents(buffer, [&](Map& map, std::istream& in) {
+            std::string name;
+            in >> name;
+            check(&registry == &map && name == "test", "reader receives stream and live registry");
+        });
+    }
+    check(f.log == Log{"+test","-test"}, "registry owns and releases components");
+    f.log.clear();
     auto map = game.CreateMap();
     map->RegisterComponents();
     check(&map->parent == &game && f.parent.groups == std::vector<Hash>{0xbd0269dd,0x9946ba81} &&

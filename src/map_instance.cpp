@@ -106,8 +106,64 @@ plot_views::Instance Instance::View(Id index) const {
     return {terrain, *grid.GetPlotUnchecked(index), regions.owners};
 }
 
+namespace {
+template<class Match>
+bool search(const Map& grid, const Map::Plot* origin, Id range, Match match) {
+    if (range < 0) return false;
+    for (Id q = -range; q <= range; ++q) {
+        for (Id r = -range; r <= range; ++r) {
+            const auto* p = grid.GetPlotFromDeltaWithRangeCheck(origin->GetLocation(), q, r, range);
+            if (p && match(p->index)) return true;
+        }
+    }
+    return false;
+}
+} // namespace
+
+// Linux XP2 RVA 0x2a45670
+bool Instance::FindWater(const Map::Plot* origin, Id range, bool fresh) const {
+    return search(grid, origin, range, [&](Id i) {
+        const auto& plot = build.yields.plots.at(i);
+        if (fresh) return View(i).IsFreshWater() && !plot.IsNaturalWonder(build.yields.defs);
+        return plot.IsWater(build.yields.defs);
+    });
+}
+
+// Linux XP2 RVA 0x2a457a0
+bool Instance::FindSecondContinent(const Map::Plot* origin, Id range) const {
+    const auto& center = build.yields.plots.at(origin->index);
+    const Id continent = center.GetContinentType();
+    if (center.IsWater(build.yields.defs) || continent == -1) return false;
+    return search(grid, origin, range, [&](Id i) {
+        const auto& plot = build.yields.plots.at(i);
+        return !plot.IsWater(build.yields.defs) && plot.GetContinentType() != continent;
+    });
+}
+
+// Linux XP2 RVA 0x2a45890
+bool Instance::AreSameArea(PlotCoord first, PlotCoord second) const {
+    const auto* a = grid.GetPlot(first);
+    const auto* b = grid.GetPlot(second);
+    if (!a || !b) throw std::invalid_argument("area comparison needs two plots");
+    const auto area = View(a->index).GetAreaID();
+    return area == View(b->index).GetAreaID();
+}
+
+// Linux XP2 RVA 0x2a458f0
+bool Instance::IsNearContinent(const Map::Plot* origin, Id continent, Id range) const {
+    return search(grid, origin, range, [&](Id i) {
+        return build.yields.plots.at(i).GetContinentType() == continent;
+    });
+}
+
+// Linux XP2 RVA 0x2a459a0
+VariantKeys& Instance::GetPropertyValueManager() const {
+    return variants ? *variants : local_property_keys;
+}
+
 // Linux XP2 RVA 0x2a47b40
 void Instance::Initialize() {
+    GetPropertyValueManager().emplace_back(initialization::MakeHash("Feature"), std::nullopt);
     if (register_key) register_key("Feature");
     Initialize({grid.GetGridWidth(), grid.GetGridHeight(), grid.GetTopLatitude(),
                 grid.GetBottomLatitude(), grid.IsWrapX(), grid.IsWrapY(), grid.GetMapSize()});

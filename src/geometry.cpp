@@ -336,6 +336,95 @@ int32_t Map::GetGridHeight() const {
     return height_;
 }
 
+// Linux XP2 RVA 0x2d072d0
+std::array<int32_t, 2> Map::GetGridDimensions() const {
+    return {GetGridWidth(), GetGridHeight()};
+}
+
+// Linux XP2 RVA 0x2a44690
+int32_t Map::GetMaxPlotDistance() const {
+    const auto x = IsWrapX() ? GetGridWidth() / 2 : GetGridWidth() - 1;
+    const auto y = IsWrapY() ? GetGridHeight() / 2 : GetGridHeight() - 1;
+    return std::max(1, GetPlotDistance(0, 0, x, y));
+}
+
+// Linux XP2 RVA 0x243d0b0
+Map::Plot* Map::EditPlotFromDelta(PlotCoord origin, int32_t dq, int32_t dr) {
+    const auto* p = GetPlot(translate(origin, dq, dr));
+    return p ? &plots_[p->index] : nullptr;
+}
+
+// Linux XP2 RVA 0x242d640
+Map::Plot* Map::EditPlotFromDeltaWithRangeCheck(PlotCoord origin, int32_t dq, int32_t dr, int32_t range) {
+    return Hexspace::Distance(dq, dr) > range ? nullptr : EditPlotFromDelta(origin, dq, dr);
+}
+
+// Linux XP2 RVA 0x2bd7ae0
+Map::Plot* Map::EditAdjacentPlot(int32_t x, int32_t y, int32_t direction) {
+    const auto* p = GetPlot(step({x, y}, direction));
+    return p ? &plots_[p->index] : nullptr;
+}
+
+// Linux XP2 RVA 0x2bd7bd0
+Map::Plot* Map::EditAdjacentPlot(PlotCoord origin, int32_t direction) {
+    return EditAdjacentPlot(origin.x, origin.y, direction);
+}
+
+// Linux XP2 RVA 0x2a45030
+void Map::IterateEdgeNeighbors(const PlotCoord& origin, int32_t direction, EdgeVisitor visit) const {
+    if (const auto* p = GetPlot(origin)) IterateEdgeNeighbors(p, direction, visit);
+}
+
+// Linux XP2 RVA 0x2a450a0
+void Map::IterateEdgeNeighbors(const Plot* p, int32_t direction, EdgeVisitor visit) const {
+    const auto loc = p->GetLocation();
+    if (direction < 0 || direction > 5) return;
+    // Edges are stored on the east, southeast or southwest side of a plot.
+    if (direction == 0 || direction >= 4) {
+        if (const auto* other = GetAdjacentPlot(loc, direction))
+            IterateEdgeNeighbors(other, (direction + 3) % 6, visit);
+    } else if (direction == 1) {
+        const auto* e = GetAdjacentPlot(loc, 1);
+        const auto* ne = GetAdjacentPlot(loc, 0);
+        if (ne) visit(ne, 2, 1);
+        if (e) visit(e, 3, 3);
+        visit(p, 2, 5);
+        if (ne) visit(ne, 3, 7);
+    } else if (direction == 2) {
+        const auto* e = GetAdjacentPlot(loc, 1);
+        const auto* sw = GetAdjacentPlot(loc, 3);
+        visit(p, 1, 0);
+        if (e) visit(e, 3, 2);
+        if (sw) visit(sw, 1, 4);
+        visit(p, 3, 6);
+    } else {
+        const auto* w = GetAdjacentPlot(loc, 4);
+        const auto* sw = GetAdjacentPlot(loc, 3);
+        if (w) visit(w, 1, 0);
+        visit(p, 2, 2);
+        if (sw) visit(sw, 1, 4);
+        if (w) visit(w, 2, 6);
+    }
+}
+
+// Linux XP2 RVA 0x2a453a0
+void Map::IterateEdgeEndpoints(const PlotCoord& origin, int32_t direction, EndpointVisitor visit) const {
+    if (direction < 0 || direction > 5) return;
+    if (direction == 0 || direction >= 4) {
+        if (const auto* other = GetAdjacentPlot(origin, direction))
+            IterateEdgeEndpoints(other->GetLocation(), (direction + 3) % 6, visit);
+        return;
+    }
+    const int32_t first = direction == 1 ? 0 : direction == 2 ? 1 : 3;
+    if (const auto* p = GetAdjacentPlot(origin, direction - 1)) visit(p, first);
+    if (const auto* p = GetAdjacentPlot(origin, direction + 1)) visit(p, first + 4);
+}
+
+// Linux XP2 RVA 0x2a455f0
+void Map::IterateEdgeEndpoints(const Plot* p, int32_t direction, EndpointVisitor visit) const {
+    if (p) IterateEdgeEndpoints(p->GetLocation(), direction, visit);
+}
+
 // Linux XP2 RVA 0x2036a60
 uint32_t Map::GetPlotCount() const {
     return static_cast<uint32_t>(width_) * static_cast<uint32_t>(height_);

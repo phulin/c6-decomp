@@ -61,3 +61,35 @@ The C++ CLI matched 64,785 archived native rows from the b5302ef verification ru
 A separate comparison with the C++ code at af845e2 matched lookup, delta, direction, distance, adjacency and ordered traversal results over 23,636 center cases. It used all four wrap combinations on 1×1, 2×3, 7×6, 44×26 and 84×54 maps, with every cell and 36 additional coordinate pairs per configuration, including the sentinel and both integer extremes. Traversal radii were 0 through 3. This was a local regression check. The new helper and visitor tests rely on static evidence. No original engine was run for this change.
 
 Map construction is local setup for positive dimensions and a plot count fitting signed 32 bits. Reset, serialization, plot mutations and replacement of the map during traversal are outside this model. Adjacency supports -1 through 5. Direct direction table reads require 0 through 5. The C++ implementation throws for invalid table indices and signed division faults in CoordRange.
+
+## Map generation and edge queries
+
+The [fractal functions](functions/fractal.tsv) use an explicit Random stream.
+`fractal::InitializeMap` takes a live terrain builder and uses its dimensions,
+wrapping flags and map stream. The caller chooses grain and flags, provides
+any rift or hints, and applies sampled heights to terrain. Map scripts remain
+external.
+
+XP2 initializes the coarse lattice in column order, then fills midpoints at
+each finer spacing. It copies seam samples **before** each pass. The final
+interpolation border can therefore differ from the first column or row.
+Hints are indexed in row order and replace only the coarse draws. The
+hinted entry point clears the polar flag. The percentile search counts
+interior heights strictly below each probe.
+
+Ridge seeds draw Y before X and convert X to an axial coordinate. A retry
+draws X before Y and keeps X unchanged. Noise consumes one additional draw
+for every seed at every interior sample. In the 16×16 seed-2 test, three
+seeds take 28 draws, rising to 796 with noise. The direction estimate uses
+the six vectors at 0x2f87430, including the repeated last vector. The
+simulator rejects impossible retry grids instead of waiting indefinitely.
+
+The edge visitors at 0x2a45030 through 0x2a455f0 canonicalize directions
+0, 4 and 5 through the opposite plot, then report the stored side and
+neighbor slot in native order. Water and continent searches use the live
+plot tables in `map::Instance`. They include the center for nonnegative
+ranges and skip missing cells.
+
+These cases use disassembly of the pinned Linux XP2 module and synthetic
+C++ tests. No live or archived engine comparisons cover the fractal, edge
+or terrain-search results described here.

@@ -32,6 +32,7 @@ rva	implementation	test	status	limits
 0x2a05c20	c6::culture_operations::NationalParks::GetPossibleParks	tests/culture_operations.cpp park_tiles	implemented	Uses live appeal and builder mountain flags.
 0x2a06030	c6::culture_operations::NationalParks::IsValidParkTile	tests/culture_operations.cpp park_tiles	implemented	-
 0x2a060d0	c6::culture_operations::NationalParks::HasPassableTile	tests/culture_operations.cpp park_tiles	implemented	-
+0x2a061c0	c6::culture_operations::ParkCandidates::PushBack	tests/culture_operations.cpp candidate_storage	implemented	-
 0x2a06230	c6::culture_operations::NationalParks::GetPossibleParkTiles	tests/culture_operations.cpp park_tiles	implemented	-
 0x2a06410	c6::culture_operations::NationalParks::IsNationalPark	tests/culture_operations.cpp park_effects	implemented	-
 0x2a06440	c6::culture_operations::NationalParks::GetAssociatedBaseTile	tests/culture_operations.cpp park_tiles	implemented	-
@@ -47,6 +48,15 @@ rva	implementation	test	status	limits
 0x2a06b10	c6::culture_operations::NationalParks::ComputeParkAmenitiesForPlayer	tests/culture_operations.cpp park_effects	implemented	Caller schedules amenities recomputation.
 0x2a06cc0	c6::culture_operations::NationalParks::ApplyNationalParkAmenityToNearbyCities	tests/culture_operations.cpp park_effects	implemented	Initialized city records in recycled slot order.
 0x2a06e60	c6::culture_operations::NationalParks::RestoreVisibility	tests/culture_operations.cpp park_reports	implemented	Reports observer state through the supplied sink.
+0x2a074e0	c6::culture_operations::ParkCandidates::DoInsertValue	tests/culture_operations.cpp candidate_storage	implemented	RAII storage. Interior insertion or growth, with alias handling.
+0x2a075d0	c6::culture_operations::ParkCandidates::MoveBackward	tests/culture_operations.cpp candidate_storage	implemented	Park-specific dispatch. XP2 caller consumes only the writes.
+0x2a075e0	c6::culture_operations::ParkCandidates::GetNewCapacity	tests/culture_operations.cpp candidate_storage	implemented	-
+0x2a07620	c6::culture_operations::ParkCandidates::UninitializedMove	tests/culture_operations.cpp candidate_storage	implemented	Pointer ranges represent iterator wrappers.
+0x2a076b0	c6::culture_operations::ParkCandidates::MoveBackwardGeneric	tests/culture_operations.cpp candidate_storage	implemented	Park-specific generic iterator dispatch.
+0x2a076c0	c6::culture_operations::ParkCandidates::MoveBackwardChooser	tests/culture_operations.cpp candidate_storage	implemented	Park-specific random access dispatch.
+0x2a076d0	c6::culture_operations::ParkCandidates::MoveBackwardImpl	tests/culture_operations.cpp candidate_storage	implemented	Two-word entry assignment in reverse order.
+0x2a07700	c6::culture_operations::ParkCandidates::UninitializedMoveStart	tests/culture_operations.cpp candidate_storage	implemented	Pointer ranges represent iterator wrappers.
+0x2a07730	c6::culture_operations::ParkCandidates::UninitializedMoveImpl	tests/culture_operations.cpp candidate_storage	implemented	Pointer ranges represent iterator wrappers.
 0x2a79a80	c6::culture_operations::NationalParks::GetTourismNationalParksModifier	tests/culture_operations.cpp park_effects	implemented	-
 0x2bf2450	c6::culture_operations::Tourism::CanEverTourismBomb	tests/culture_operations.cpp admission	implemented	Supply resolved XP2 unit extensions.
 0x2bf24c0	c6::culture_operations::Tourism::CanTourismBomb	tests/culture_operations.cpp admission	implemented	Placement uses StartingGrants. Supply resolved veteran name or assigned name ID.

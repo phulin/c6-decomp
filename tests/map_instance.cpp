@@ -1,3 +1,5 @@
+#include "c6/fractal.hpp"
+#include "c6/diplomacy_messages.hpp"
 #include "c6/map_instance.hpp"
 #include "c6/game_components.hpp"
 #include "c6/builder_operations.hpp"
@@ -140,6 +142,61 @@ void city_manager() {
     cities.cache = nullptr;
     check(!cities.GetCity(Core::cached, stale) && !cities.GetCityAt(Core::cached, 7) &&
           !cities.GetCityAt(Core::cached, {2, 1}), "missing cache yields no city");
+}
+
+void map_queries() {
+    Fixture f(5, 4, true);
+    auto& w = f.world;
+    w.Initialize();
+    const auto* center = f.map.GetPlot(10);
+    auto& plots = f.yields.plots;
+    for (auto& p : plots) {
+        p.terrain = 0;
+        p.continent = 7;
+    }
+    plots[14].terrain = 3;
+    plots[14].continent = 2;
+    check(!w.FindWater(center, -1, false) && !w.FindWater(center, 0, false) &&
+          w.FindWater(center, 1, false) && w.FindWater(f.map.GetPlot(14), 0, false),
+          "water search wraps and includes center");
+    w.View(10).ChangeRiverCrossingCount(1);
+    check(w.FindWater(center, 0, true), "fresh water includes river on land");
+    plots[10].feature = 0;
+    check(!w.FindWater(center, 0, true), "fresh natural wonder excluded");
+    check(w.IsNearContinent(center, 7, 0) && !w.IsNearContinent(center, 2, 0) &&
+          w.IsNearContinent(center, 2, 1) && !w.IsNearContinent(center, 7, -1),
+          "nearby continent includes water");
+    check(!w.FindSecondContinent(center, 1) && !w.FindSecondContinent(f.map.GetPlot(14), 1),
+          "water excluded at either end");
+    plots[14].terrain = 0;
+    plots[14].continent = -1;
+    check(!w.FindSecondContinent(f.map.GetPlot(14), 1) && w.FindSecondContinent(center, 1) &&
+          !w.FindSecondContinent(center, -1), "unassigned target differs, unassigned origin fails");
+    plots[14].continent = 2;
+    check(w.FindSecondContinent(center, 1) && !w.FindSecondContinent(center, 0), "land boundary");
+    f.build.areas[3] = {};
+    f.build.areas[4] = {};
+    f.build.tiles[10].area = f.build.tiles[14].area = 3;
+    check(w.AreSameArea({0, 2}, {-1, 2}), "same live area over seam");
+    f.build.tiles[14].area = 4;
+    check(!w.AreSameArea({0, 2}, {-1, 2}), "area change visible");
+    check(w.GetPropertyValueManager() == VariantKeys{{init::MakeHash("Feature"), std::nullopt}},
+          "default initialization registers a name-only key");
+    diplomacy::MessageRegistry local;
+    w.variants = &local.GetVariantManager();
+    local.GetVariantManager().emplace_back(15, 2);
+    w.Initialize();
+    check(&w.GetPropertyValueManager() == &local.keys && w.GetPropertyValueManager().size() == 2 &&
+          local.keys.front().first == 15 && local.keys.back().first == init::MakeHash("Feature"),
+          "bound property registry is shared");
+
+    f.map_rng.Initialize(5);
+    f.gameplay.Initialize(99);
+    fractal::Instance sample;
+    fractal::InitializeMap(sample, w.terrain, 2, 0, nullptr, 2, 2);
+    check(sample.flags == fractal::wrap_x && sample.width == 5 && sample.height == 4 &&
+          sample.GetHeight(0, 0) == 72 && f.map_rng.calls == 20 && f.map_rng.seed == 1600283377 &&
+          !f.gameplay.calls && f.gameplay.seed == 99, "fractal uses live geometry and map stream");
 }
 
 void storage() {
@@ -925,6 +982,7 @@ int main(int argc, char** argv) try {
     }
     access();
     city_manager();
+    map_queries();
     storage();
     observer();
     propagation();

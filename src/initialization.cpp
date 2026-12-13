@@ -800,6 +800,11 @@ void Initializer::SetPlayerStartPositionConfig(Id id, Id plot) {
     effects.Run(Step::position_configuration, id);
 }
 
+// Linux XP2 RVA 0x2d132f0
+void Initializer::ClearPlayerStartPositionConfig(Id id) {
+    SetPlayerStartPositionConfig(id, -1);
+}
+
 // Linux XP2 RVA 0x2d0f430
 void Initializer::ClearStartPosition(Id plot) {
     const auto found = starts.positions.find(plot);
@@ -807,7 +812,7 @@ void Initializer::ClearStartPosition(Id plot) {
     const StartPosInfo previous = found->second;
     starts.positions.erase(found);
     SetPlotStartPositionState(plot, false);
-    if (previous.type == StartType::player) SetPlayerStartPositionConfig(previous.index, -1);
+    if (previous.type == StartType::player) ClearPlayerStartPositionConfig(previous.index);
 }
 
 // Linux XP2 RVA 0x2d0f2e0
@@ -822,7 +827,7 @@ void Initializer::SetStartPosition(Id plot, StartPosInfo info) {
         if (previous != -1) ClearStartPosition(previous);
     }
     auto& entry = starts.positions[plot];
-    if (entry.type == StartType::player) SetPlayerStartPositionConfig(entry.index, -1);
+    if (entry.type == StartType::player) ClearPlayerStartPositionConfig(entry.index);
     entry = info;
     SetPlotStartPositionState(plot, true);
     if (info.type == StartType::player) SetPlayerStartPositionConfig(info.index, plot);

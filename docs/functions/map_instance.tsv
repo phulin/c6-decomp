@@ -2,6 +2,8 @@ rva	implementation	test	status	limits
 0x2003570	c6::map::Area::GetID	tests/map_instance.cpp records	implemented	-
 0x2127c30	c6::map::Area::GetPlotCount	tests/map_instance.cpp records	implemented	-
 0x2127c40	c6::map::Area::GetCoastalPlotCount	tests/map_instance.cpp records	implemented	-
+0x242d640	c6::Map::EditPlotFromDeltaWithRangeCheck	tests/geometry.cpp edges	implemented	Dense plot identity. Gameplay changes use plot views.
+0x243d0b0	c6::Map::EditPlotFromDelta	tests/geometry.cpp edges	implemented	Dense plot identity. Gameplay changes use plot views.
 0x2799060	c6::Map::GetMapSize	tests/geometry.cpp lookup	implemented	-
 0x2907700	c6::map::Landmass::GetPlotCount	tests/map_instance.cpp landmasses	implemented	-
 0x2907710	c6::map::Landmass::GetID	tests/map_instance.cpp landmasses	implemented	-
@@ -11,9 +13,19 @@ rva	implementation	test	status	limits
 0x2a42930	c6::map::FeaturePlots::Uninitialize	tests/map_instance.cpp initialization_order	implemented	Layout storage belongs to the live harvest world.
 0x2a44590	c6::map::Instance::InitializeComponents	tests/map_instance.cpp initialization_order	implemented	Live component factories capture their parent map.
 0x2a445e0	c6::map::Instance::UninitializeComponents	tests/map_instance.cpp initialization_order	implemented	Uses live component bindings.
+0x2a44690	c6::Map::GetMaxPlotDistance	tests/geometry.cpp edges	implemented	-
+0x2a45030	c6::Map::IterateEdgeNeighbors(const PlotCoord&, int32_t, EdgeVisitor)	tests/geometry.cpp edges	implemented	-
+0x2a450a0	c6::Map::IterateEdgeNeighbors(const Plot*, int32_t, EdgeVisitor)	tests/geometry.cpp edges	implemented	Requires a nonnull plot.
+0x2a453a0	c6::Map::IterateEdgeEndpoints(const PlotCoord&, int32_t, EndpointVisitor)	tests/geometry.cpp edges	implemented	-
+0x2a455f0	c6::Map::IterateEdgeEndpoints(const Plot*, int32_t, EndpointVisitor)	tests/geometry.cpp edges	implemented	-
+0x2a45670	c6::map::Instance::FindWater	tests/map_instance.cpp map_queries	implemented	Live plot views and terrain definitions.
+0x2a457a0	c6::map::Instance::FindSecondContinent	tests/map_instance.cpp map_queries	implemented	Land with an unassigned continent can count as a different target.
+0x2a45890	c6::map::Instance::AreSameArea	tests/map_instance.cpp map_queries	implemented	Requires two resolved plot areas.
+0x2a458f0	c6::map::Instance::IsNearContinent	tests/map_instance.cpp map_queries	implemented	-
+0x2a459a0	c6::map::Instance::GetPropertyValueManager	tests/map_instance.cpp map_queries	implemented	Ordered variant key declarations. Bind shared keys or use a map-local default.
 0x2a460f0	c6::Map::GetTopLatitude	tests/geometry.cpp lookup	implemented	-
 0x2a46100	c6::Map::GetBottomLatitude	tests/geometry.cpp lookup	implemented	-
-0x2a47b40	c6::map::Instance::Initialize()	tests/map_instance.cpp initialization_order	implemented	The host registers the Feature key.
+0x2a47b40	c6::map::Instance::Initialize()	tests/map_instance.cpp initialization_order	implemented	Registers the Feature name in the bound or map-local variant keys and reports to the host.
 0x2a47c00	c6::map::Instance::Initialize(const MapParameters&)	tests/map_instance.cpp initialization_order	implemented	Movement and signal subscribers are supplied. Requires a configured positive grid.
 0x2a47ca0	c6::map::Instance::Reset	tests/map_instance.cpp initialization_order	implemented	Positive pathfinder dimensions up to 32768 per axis. The host supplies formation and trade movement.
 0x2a47f40	c6::map::Instance::InitPlots	tests/map_instance.cpp initialization_order	implemented	Dense geometry and live plot tables. Zero-sized setup is unsupported.
@@ -73,6 +85,8 @@ rva	implementation	test	status	limits
 0x2a4f650	c6::map::InitializeUtilities	tests/map_instance.cpp initialization_order	implemented	Terrain class references are resolved indices.
 0x2bc1800	c6::visibility::Manager::Destroy	tests/map_instance.cpp initialization_order	implemented	Allocated views released in reverse, cached defaults retained.
 0x2bd0eb0	c6::map::Area::IsMountains	tests/map_instance.cpp records	implemented	-
+0x2bd7ae0	c6::Map::EditAdjacentPlot(int32_t, int32_t, int32_t)	tests/geometry.cpp edges	implemented	Dense plot identity. Gameplay changes use plot views.
+0x2bd7bd0	c6::Map::EditAdjacentPlot(PlotCoord, int32_t)	tests/geometry.cpp edges	implemented	Dense plot identity. Gameplay changes use plot views.
 0x2cc5460	c6::map::Area::GetRiverEdgeCount	tests/map_instance.cpp records	implemented	-
 0x2cc5470	c6::map::Area::IsWater	tests/map_instance.cpp records	implemented	-
 0x2cc5480	c6::map::Area::IsCanyons	tests/map_instance.cpp records	implemented	-
@@ -141,5 +155,6 @@ rva	implementation	test	status	limits
 0x2d02770	c6::map::Landmass::ChangeCentroid	tests/map_instance.cpp landmasses	implemented	-
 0x2d027a0	c6::map::Landmass::IsWater	tests/map_instance.cpp landmasses	implemented	-
 0x2d064d0	c6::map::Areas::GetAreas	tests/map_instance.cpp records	implemented	-
+0x2d072d0	c6::Map::GetGridDimensions	tests/geometry.cpp edges	implemented	-
 0x2d13520	c6::map::Landmasses::GetLandmasses	tests/map_instance.cpp landmasses	implemented	-
 0x2d19d20	c6::map::Landmass::GetCentroid	tests/map_instance.cpp landmasses	implemented	-

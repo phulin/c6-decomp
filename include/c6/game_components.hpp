@@ -3,6 +3,7 @@
 #include <array>
 #include <cstdint>
 #include <functional>
+#include <iosfwd>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -99,8 +100,13 @@ struct Map;
 using MapFactory = std::function<std::unique_ptr<Component>(Map&)>;
 
 struct Map {
-    explicit Map(Game& parent) : parent(parent) {}
-    virtual ~Map() = default;
+    explicit Map(Game&);
+    virtual ~Map();
+    void RegisterBaseComponents();
+    using Reader = std::function<void(Map&, std::istream&)>;
+    using Writer = std::function<void(const Map&, std::ostream&)>;
+    void ReadComponents(std::istream&, const Reader&);
+    void WriteComponents(std::ostream&, const Writer&) const;
     Game& parent;
     std::vector<Entry> entries;
     Id RegisterComponent(const char*, MapFactory);

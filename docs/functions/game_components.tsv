@@ -11,8 +11,13 @@ rva	implementation	test	status	limits
 0x2661610	c6::components::Game::CreateMap	tests/game_components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
 0x2667810	c6::components::Game::GetComponentCount	tests/game_components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
 0x290d760	c6::components::Context::RegisterComponents	tests/game_components.cpp base	implemented	-
+0x2a44360	c6::components::Map::Map	tests/game_components.cpp base	partial	Models parent and component ownership. Simulator geometry is constructed separately with positive dimensions and has no pre-grid zero dimensions.
+0x2a443c0	c6::components::Map::~Map	tests/game_components.cpp base	implemented	C++ owns component and factory lifetimes.
 0x2a44400	c6::components::Map::RegisterComponent	tests/game_components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
+0x2a44510	c6::components::Map::RegisterBaseComponents	tests/game_components.cpp base	implemented	Interface no-op. Concrete registration remains separate.
 0x2a44520	c6::components::Map::CreateComponents	tests/game_components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
+0x2a44630	c6::components::Map::ReadComponents	tests/game_components.cpp base	implemented	Supplied component reader owns the serialization format.
+0x2a44660	c6::components::Map::WriteComponents	tests/game_components.cpp base	implemented	Supplied component writer owns the serialization format.
 0x2a488e0	c6::components::Map::RegisterComponents	tests/game_components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
 0x2b1c650	c6::components::PlayerComponents::GetComponentByIndex	tests/initialization.cpp test_player_components	implemented	-
 0x2b1c670	c6::components::PlayerComponents::EditComponentByIndex	tests/initialization.cpp test_player_components	implemented	-

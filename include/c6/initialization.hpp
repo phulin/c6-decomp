@@ -637,6 +637,7 @@ struct Initializer {
 
     void SetPlotStartPositionState(Id plot, bool starting);
     void SetPlayerStartPositionConfig(Id id, Id plot);
+    void ClearPlayerStartPositionConfig(Id id);
     void ClearStartPosition(Id plot);
     void SetStartPosition(Id plot, StartPosInfo info);
     void SetLocation(Id id, PlotCoord location);

@@ -437,6 +437,59 @@ void traversal() {
     }
 }
 
+void edges() {
+    Map map(5, 4, true, false);
+    check(map.GetGridDimensions() == std::array{5, 4} && map.GetMaxPlotDistance() == 4 &&
+          Map(5, 4, false, true).GetMaxPlotDistance() == 5 &&
+          Map(1, 1, true, true).GetMaxPlotDistance() == 1, "dimensions and wrapped extrema");
+    check(map.EditPlotFromDelta({0, 2}, -1, 0) == map.GetPlot(14) &&
+          map.EditPlotFromDeltaWithRangeCheck({0, 2}, -1, 0, 1) == map.GetPlot(14) &&
+          !map.EditPlotFromDeltaWithRangeCheck({0, 2}, -1, -1, 1) &&
+          !map.EditPlotFromDelta({0, 0}, 0, -1), "edit delta wraps after checking axial range");
+    check(map.EditAdjacentPlot(0, 2, -1) == map.GetPlot(10) &&
+          map.EditAdjacentPlot({0, 2}, 4) == map.GetPlot(14) &&
+          !map.EditAdjacentPlot(0, 0, 2), "mutable adjacency and off-map rejection");
+
+    const auto* center = map.GetPlot(12);
+    using Neighbors = std::vector<std::array<int, 3>>;
+    using Ends = std::vector<std::array<int, 2>>;
+    Neighbors neighbors;
+    Ends ends;
+    const auto edge = [&](auto* p, int d, int slot) { neighbors.push_back({p->index, d, slot}); };
+    const auto endpoint = [&](auto* p, int slot) { ends.push_back({p->index, slot}); };
+    const Neighbors expected[] = {
+        {{17,2,1},{13,3,3},{12,2,5},{17,3,7}},
+        {{12,1,0},{13,3,2},{6,1,4},{12,3,6}},
+        {{11,1,0},{12,2,2},{6,1,4},{11,2,6}}};
+    const Ends endpoints[] = {{{17,0},{7,4}}, {{13,1},{6,5}}, {{7,3},{11,7}}};
+    for (int d = 1; d <= 3; ++d) {
+        neighbors.clear();
+        ends.clear();
+        map.IterateEdgeNeighbors(center, d, edge);
+        map.IterateEdgeEndpoints(center->location, d, endpoint);
+        check(neighbors == expected[d - 1] && ends == endpoints[d - 1], "ordered canonical edges");
+        neighbors.clear();
+        ends.clear();
+        const auto* opposite = map.GetAdjacentPlot(center->location, d);
+        map.IterateEdgeNeighbors(opposite->location, (d + 3) % 6, edge);
+        map.IterateEdgeEndpoints(opposite, (d + 3) % 6, endpoint);
+        check(neighbors == expected[d - 1] && ends == endpoints[d - 1], "reverse edges canonicalized");
+    }
+    neighbors.clear();
+    ends.clear();
+    map.IterateEdgeNeighbors(invalid, 1, edge);
+    map.IterateEdgeNeighbors(center, -1, edge);
+    map.IterateEdgeNeighbors(PlotCoord{0, 3}, 0, edge);
+    map.IterateEdgeEndpoints(nullptr, 1, endpoint);
+    map.IterateEdgeEndpoints(center->location, 6, endpoint);
+    map.IterateEdgeEndpoints(PlotCoord{0, 3}, 5, endpoint);
+    check(neighbors.empty() && ends.empty(), "invalid or unavailable edge");
+    map.IterateEdgeNeighbors(PlotCoord{0, 0}, 3, edge);
+    map.IterateEdgeEndpoints(PlotCoord{0, 0}, 3, endpoint);
+    check(neighbors == Neighbors{{4,1,0},{0,2,2},{4,2,6}} && ends == Ends{{4,7}},
+          "skip missing flanks, retain seam callbacks");
+}
+
 void command() {
     std::istringstream input("0 0 0 -9998 0 0 0\n1 44 1 0 0 +43 0\n2 44 26 1 0 0 0 4\n");
     std::ostringstream output;
@@ -478,5 +531,6 @@ int main() {
     closures();
     traversal_overloads();
     traversal();
+    edges();
     command();
 }

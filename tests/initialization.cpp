@@ -1295,6 +1295,14 @@ void test_scratch_position() {
     g.SetLocation(64, {6, 3});
     expect(g.starts.positions.at(36) == StartPosInfo{StartType::player, 64} &&
            config.fallback.position == PlotCoord{6, 3}, "scratch location installs player marker");
+    f.calls.clear();
+    g.ClearPlayerStartPositionConfig(-1);
+    g.ClearPlayerStartPositionConfig(65);
+    expect(f.calls.empty(), "configuration clear rejects invalid player IDs");
+    g.ClearPlayerStartPositionConfig(64);
+    expect(config.fallback.position == invalid && scratch->location == invalid &&
+           f.calls == Calls{{position_configuration, 64}} && g.starts.positions.contains(36),
+           "configuration clear leaves the map marker for the positioner");
     g.ClearStartPosition(36);
     expect(config.fallback.position == invalid && scratch->location == invalid &&
            config.slots[63].position == invalid && !g.scratch_turn.alive && g.GetAlive().empty(),
