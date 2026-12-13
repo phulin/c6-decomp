@@ -1,0 +1,59 @@
+rva	implementation	test	status	limits
+0x2373b90	c6::requirements::AdjacentPlotRequirement::AdjacentPlotRequirement_OnInitialize	tests/plot_requirements.cpp adjacency	implemented	Caller supplies arguments and events.
+0x2373ba0	c6::requirements::AdjacentPlotRequirement::PlotRequirement_OnInitialize	tests/plot_requirements.cpp adjacency	implemented	Caller supplies arguments and events.
+0x2373ca0	c6::requirements::AdjacentPlotRequirement::TestPlot	tests/plot_requirements.cpp adjacency	implemented	-
+0x238a270	c6::requirements::PlotAdjacentFeatureTypeMatches::GetTypeName	tests/plot_requirements.cpp registration	implemented	-
+0x238a290	c6::requirements::PlotAdjacentFeatureTypeMatches::AdjacentPlotRequirement_OnInitialize	tests/plot_requirements.cpp features	implemented	Caller supplies arguments and events.
+0x238a4e0	c6::requirements::PlotAdjacentFeatureTypeMatches::TestAdjacentPlot	tests/plot_requirements.cpp features	implemented	-
+0x238a510	c6::requirements::PlotAdjacentFeatureTypeMatches::OnFeaturePlacedOrRemoved	tests/plot_requirements.cpp features	implemented	-
+0x238bc50	c6::requirements::PlotAdjacentToCoast::GetTypeName	tests/plot_requirements.cpp registration	implemented	-
+0x238bc70	c6::requirements::PlotAdjacentToCoast::TestAdjacentPlot	tests/plot_requirements.cpp adjacency	implemented	-
+0x238bcb0	c6::requirements::PlotAdjacentToLake::GetTypeName	tests/plot_requirements.cpp registration	implemented	-
+0x238bcd0	c6::requirements::PlotAdjacentToLake::TestAdjacentPlot	tests/plot_requirements.cpp adjacency	implemented	-
+0x238bd10	c6::requirements::PlotAdjacentToMountain::GetTypeName	tests/plot_requirements.cpp registration	implemented	-
+0x238bd30	c6::requirements::PlotAdjacentToMountain::TestAdjacentPlot	tests/plot_requirements.cpp adjacency	implemented	-
+0x238bd70	c6::requirements::PlotAdjacentToNaturalWonder::GetTypeName	tests/plot_requirements.cpp registration	implemented	-
+0x238bd90	c6::requirements::PlotAdjacentToNaturalWonder::TestAdjacentPlot	tests/plot_requirements.cpp adjacency	implemented	-
+0x238c2f0	c6::requirements::PlotAdjacentToRiver::GetTypeName	tests/plot_requirements.cpp registration	implemented	-
+0x238c310	c6::requirements::PlotAdjacentToRiver::TestPlot	tests/plot_requirements.cpp physical	implemented	-
+0x238cc50	c6::requirements::PlotFeatureTagMatches::GetTypeName	tests/plot_requirements.cpp registration	implemented	-
+0x238cc70	c6::requirements::PlotFeatureTagMatches::PlotRequirement_OnInitialize	tests/plot_requirements.cpp features	implemented	Caller supplies arguments and events.
+0x238cf20	c6::requirements::PlotFeatureTagMatches::TestPlot	tests/plot_requirements.cpp features	implemented	-
+0x238cf80	c6::requirements::PlotFeatureTagMatches::OnFeaturePlacedOrRemoved	tests/plot_requirements.cpp features	implemented	-
+0x238cf90	c6::requirements::PlotFeatureTypeMatches::GetTypeName	tests/plot_requirements.cpp registration	implemented	-
+0x238cfe0	c6::requirements::PlotFeatureTypeMatches::PlotRequirement_OnInitialize	tests/plot_requirements.cpp features	implemented	Caller supplies arguments and events.
+0x238d230	c6::requirements::PlotFeatureTypeMatches::TestPlot	tests/plot_requirements.cpp features	implemented	-
+0x238d260	c6::requirements::PlotFeatureTypeMatches::OnFeaturePlacedOrRemoved	tests/plot_requirements.cpp features	implemented	-
+0x238e6b0	c6::requirements::PlotIsCoast::GetTypeName	tests/plot_requirements.cpp registration	implemented	-
+0x238e6d0	c6::requirements::PlotIsCoast::TestPlot	tests/plot_requirements.cpp physical	implemented	-
+0x238e6f0	c6::requirements::PlotIsCoastalLand::GetTypeName	tests/plot_requirements.cpp registration	implemented	-
+0x238e710	c6::requirements::PlotIsCoastalLand::TestPlot	tests/plot_requirements.cpp physical	implemented	-
+0x238e730	c6::requirements::PlotIsFreshWater::GetTypeName	tests/plot_requirements.cpp registration	implemented	-
+0x238e750	c6::requirements::PlotIsFreshWater::TestPlot	tests/plot_requirements.cpp physical	implemented	-
+0x238e770	c6::requirements::PlotIsHills::GetTypeName	tests/plot_requirements.cpp registration	implemented	-
+0x238e790	c6::requirements::PlotIsHills::TestPlot	tests/plot_requirements.cpp physical	implemented	-
+0x238e7b0	c6::requirements::PlotIsLake::GetTypeName	tests/plot_requirements.cpp registration	implemented	-
+0x238e7d0	c6::requirements::PlotIsLake::TestPlot	tests/plot_requirements.cpp physical	implemented	-
+0x238e7f0	c6::requirements::PlotIsOwnerCapitalContinent::GetTypeName	tests/plot_requirements.cpp registration	implemented	-
+0x238e810	c6::requirements::PlotIsOwnerCapitalContinent::TestPlot	tests/plot_requirements.cpp physical	implemented	-
+0x238fe10	c6::requirements::PlotTerrainClassMatches::GetTypeName	tests/plot_requirements.cpp registration	implemented	-
+0x238fe90	c6::requirements::PlotTerrainClassMatches::PlotRequirement_OnInitialize	tests/plot_requirements.cpp terrain_types	implemented	Caller supplies arguments and events.
+0x238ff00	c6::requirements::PlotTerrainClassMatches::TestPlot	tests/plot_requirements.cpp terrain_types	implemented	Resolved terrain class hash table.
+0x238ffb0	c6::requirements::PlotTerrainTypeMatches::GetTypeName	tests/plot_requirements.cpp registration	implemented	-
+0x238ffd0	c6::requirements::PlotTerrainTypeMatches::PlotRequirement_OnInitialize	tests/plot_requirements.cpp terrain_types	implemented	Caller supplies arguments and events.
+0x2390040	c6::requirements::PlotTerrainTypeMatches::TestPlot	tests/plot_requirements.cpp terrain_types	implemented	-
+0x23c70f0	c6::requirements::PlotHasAnyFeature::GetTypeName	tests/plot_requirements.cpp registration	implemented	-
+0x23c7110	c6::requirements::PlotHasAnyFeature::PlotRequirement_OnInitialize	tests/plot_requirements.cpp features	implemented	Caller supplies arguments and events.
+0x23c74b0	c6::requirements::PlotHasAnyFeature::TestPlot	tests/plot_requirements.cpp features	implemented	-
+0x23c74e0	c6::requirements::PlotHasAnyFeature::OnFeatureChanged	tests/plot_requirements.cpp features	implemented	-
+0x23c7b50	c6::requirements::PlotIsImpassable::GetTypeName	tests/plot_requirements.cpp registration	implemented	-
+0x23c7b70	c6::requirements::PlotIsImpassable::TestPlot	tests/plot_requirements.cpp physical	implemented	-
+0x23c7ba0	c6::requirements::PlotIsMountain::GetTypeName	tests/plot_requirements.cpp registration	implemented	-
+0x23c7bc0	c6::requirements::PlotIsMountain::TestPlot	tests/plot_requirements.cpp physical	implemented	-
+0x23fd010	c6::requirements::AdjacentPlotRequirement::TestPlot lambda fixed plot	tests/plot_requirements.cpp adjacency	implemented	-
+0x23fd1b0	c6::requirements::AdjacentPlotRequirement::TestPlot lambda mobile	tests/plot_requirements.cpp adjacency	implemented	-
+0x2405780	c6::requirements::PlotAdjacentFeatureTypeMatches::AdjacentPlotRequirement_OnInitialize lambda placed/removed	tests/plot_requirements.cpp features	implemented	Caller supplies arguments and events.
+0x24062c0	c6::requirements::PlotFeatureTagMatches::PlotRequirement_OnInitialize lambda placed/removed	tests/plot_requirements.cpp features	implemented	Caller supplies arguments and events.
+0x24063a0	c6::requirements::PlotFeatureTypeMatches::PlotRequirement_OnInitialize lambda placed/removed	tests/plot_requirements.cpp features	implemented	Caller supplies arguments and events.
+0x2418310	c6::requirements::PlotHasAnyFeature::PlotRequirement_OnInitialize lambda placed	tests/plot_requirements.cpp features	implemented	Caller supplies arguments and events.
+0x24184b0	c6::requirements::PlotHasAnyFeature::PlotRequirement_OnInitialize lambda removed	tests/plot_requirements.cpp features	implemented	Caller supplies arguments and events.
