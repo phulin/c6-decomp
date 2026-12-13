@@ -1,12 +1,16 @@
 #include "c6/envoy_orders.hpp"
 
+#include "c6/city_transfer.hpp"
 #include "c6/congress.hpp"
 #include "c6/deals.hpp"
 #include "c6/dismissal_commands.hpp"
 #include "c6/found_city.hpp"
 #include "c6/policies.hpp"
+#include "c6/plot_yield.hpp"
+#include "c6/power.hpp"
 #include "c6/relations.hpp"
 #include "c6/religion.hpp"
+#include "c6/starting_grants.hpp"
 #include "c6/trade.hpp"
 #include "c6/visibility.hpp"
 
@@ -27,6 +31,238 @@ Id bonus(Id base, Id percent) {
 }
 
 } // namespace
+
+// Linux XP2 RVA 0x2b202b0
+void EnvoyPlayer::Reset(std::uint32_t yield_count) {
+    // The considered flag is set only by construction and its explicit setter.
+    influence.points_earned_q8 = 0;
+    influence.base_points_per_turn_q8 = 0;
+    influence.not_earning_points = false;
+    influence.points_threshold = 0;
+    influence.tokens_per_threshold = 0;
+    influence.tokens_to_give = 0;
+    influence.duplicate_first_tokens = 0;
+    influence.tokens_on_first_to_meet = 0;
+    influence.tokens_on_trade_route_started = 0;
+    influence.duplicate_tokens_when_rival_government = 0;
+    influence.duplicate_tokens_when_trade_route_to = 0;
+    influence.duplicate_tokens_when_same_religion = 0;
+    received.fill(0);
+    virtual_tokens.fill(0);
+    maximum.fill(0);
+    modifier.fill(0);
+    open_borders.fill(0);
+    levy.discounts.clear();
+    copy_luxuries.fill(0);
+    copy_strategics.fill(0);
+    blocked_from.reset();
+    yield_per_given_token.assign(yield_count, 0);
+    yield_per_tributary.assign(yield_count, 0);
+    yield_modifier_per_tributary.assign(yield_count, 0);
+    levy.suzerain = none;
+    suzerain_changes = 0;
+    unique_bonus_disabled = 0;
+    levy.counter = none;
+    levy.capital_sight = 0;
+    levy_discount_percent = 0;
+}
+
+// Linux XP2 RVA 0x2b1f540
+void EnvoyPlayer::Initialize(Id owner, std::uint32_t yield_count,
+                             const std::function<void()>& initialize_log) {
+    if (influence.initialized) return;
+    influence.owner = owner;
+    if (initialize_log) initialize_log();
+    Reset(yield_count);
+    influence.initialized = true;
+}
+
+// Linux XP2 RVA 0x2b206f0
+void EnvoyPlayer::Uninitialize() {
+    if (!influence.initialized) return;
+    received.fill(0);
+    virtual_tokens.fill(0);
+    modifier.fill(0);
+    maximum.fill(0);
+    blocked_from.reset();
+    influence.initialized = false;
+}
+
+// Linux XP2 RVA 0x2b21a40
+Id EnvoyPlayer::GetYieldPerGivenToken(Id yield) const {
+    return std::uint32_t(yield) < yield_per_given_token.size() ? yield_per_given_token[yield] : 0;
+}
+
+// Linux XP2 RVA 0x2b21a90
+void EnvoyPlayer::SetYieldPerGivenToken(Id yield, Id value_q8) {
+    if (std::uint32_t(yield) < yield_per_given_token.size()) yield_per_given_token[yield] = value_q8;
+}
+
+// Linux XP2 RVA 0x2422030
+void EnvoyPlayer::ChangeYieldPerGivenToken(Id yield, Id delta_q8) {
+    SetYieldPerGivenToken(yield, add(GetYieldPerGivenToken(yield), delta_q8));
+}
+
+// Linux XP2 RVA 0x2b21b70
+Id EnvoyPlayer::GetYieldPerTributary(Id yield) const {
+    return std::uint32_t(yield) < yield_per_tributary.size() ? yield_per_tributary[yield] : 0;
+}
+
+// Linux XP2 RVA 0x2b21bc0
+void EnvoyPlayer::SetYieldPerTributary(Id yield, Id value_q8) {
+    if (std::uint32_t(yield) < yield_per_tributary.size()) yield_per_tributary[yield] = value_q8;
+}
+
+// Linux XP2 RVA 0x2421fc0
+void EnvoyPlayer::ChangeYieldPerTributary(Id yield, Id delta_q8) {
+    SetYieldPerTributary(yield, add(GetYieldPerTributary(yield), delta_q8));
+}
+
+// Linux XP2 RVA 0x2b21ca0
+Id EnvoyPlayer::GetYieldModifierPerTributary(Id yield) const {
+    return std::uint32_t(yield) < yield_modifier_per_tributary.size() ? yield_modifier_per_tributary[yield] : 0;
+}
+
+// Linux XP2 RVA 0x2b21cf0
+void EnvoyPlayer::SetYieldModifierPerTributary(Id yield, Id value_q8) {
+    if (std::uint32_t(yield) < yield_modifier_per_tributary.size()) yield_modifier_per_tributary[yield] = value_q8;
+}
+
+// Linux XP2 RVA 0x2422110
+void EnvoyPlayer::ChangeYieldModifierPerTributary(Id yield, Id delta_q8) {
+    SetYieldModifierPerTributary(yield, add(GetYieldModifierPerTributary(yield), delta_q8));
+}
+
+namespace {
+
+Id scaled_yield(Id rate, Id count) {
+    if (count <= 0) return 0;
+    return Id((std::int64_t{rate} * product(count, 256)) >> 8);
+}
+
+} // namespace
+
+Id EnvoyOrders::Tributaries(Id sender) const {
+    std::vector<Id> suzerains;
+    for (Id id : alive)
+        if (players.contains(id)) suzerains.push_back(GetSuzerain(id));
+    return CountTributaries(sender, suzerains);
+}
+
+// Linux XP2 RVA 0x2b219b0
+Id EnvoyOrders::GetYieldFromGivenTokens(Id sender, Id yield) const {
+    const Id rate = players.at(sender).GetYieldPerGivenToken(yield);
+    return rate > 0 ? scaled_yield(rate, CountTokensGivenToAnyPlayer(sender)) : 0;
+}
+
+// Linux XP2 RVA 0x2b21ae0
+Id EnvoyOrders::GetYieldFromTributaries(Id sender, Id yield) const {
+    const Id rate = players.at(sender).GetYieldPerTributary(yield);
+    return rate > 0 ? scaled_yield(rate, Tributaries(sender)) : 0;
+}
+
+// Linux XP2 RVA 0x2b21c10
+Id EnvoyOrders::GetYieldModifierFromTributaries(Id sender, Id yield) const {
+    const Id rate = players.at(sender).GetYieldModifierPerTributary(yield);
+    return rate > 0 ? scaled_yield(rate, Tributaries(sender)) : 0;
+}
+
+// Linux XP2 RVA 0x2b230a0
+void EnvoyOrders::IncrementCopyStrategicsCount(Id owner, Id other) {
+    if (owner == none || !slot(other) || owner == other) return;
+    auto& count = players.at(owner).copy_strategics[other];
+    count = add(count, 1);
+}
+
+// Linux XP2 RVA 0x2b23120
+void EnvoyOrders::DecrementCopyStrategicsCount(Id owner, Id other) {
+    if (owner == none || !slot(other) || owner == other) return;
+    auto& count = players.at(owner).copy_strategics[other];
+    count = subtract(count, 1);
+}
+
+// Linux XP2 RVA 0x2b231a0
+Id EnvoyOrders::GetCopyStrategicsCount(Id owner, Id other) const {
+    return slot(other) ? players.at(owner).copy_strategics[other] : 0;
+}
+
+std::uint32_t EnvoyOrders::ResourceClassHash(Id resource) const {
+    if (!deals || !deals->definitions) throw std::logic_error("envoy resource copies need definitions");
+    return initialization::MakeHash(deals->definitions->resources.at(resource).class_name.c_str());
+}
+
+// Linux XP2 RVA 0x21f1880
+bool EnvoyOrders::IsResourceStrategic(Id resource) const {
+    static const auto strategic = initialization::MakeHash("RESOURCECLASS_STRATEGIC");
+    return resource != none && ResourceClassHash(resource) == strategic;
+}
+
+// Linux XP2 RVA 0x21f17f0
+bool EnvoyOrders::IsResourceLuxury(Id resource) const {
+    static const auto luxury = initialization::MakeHash("RESOURCECLASS_LUXURY");
+    return resource != none && ResourceClassHash(resource) == luxury;
+}
+
+void EnvoyOrders::CopyLuxuries(Id owner, Id other, bool start) {
+    for (Id id : resources) {
+        if (!IsResourceLuxury(id)) continue;
+        const auto amount = deals->players.at(owner).resources.GetResourceAmount(id, ResourceOwnership::Owned, true);
+        if (amount <= 0) continue;
+        if (start) deals->players.at(other).BeginImportResource(id, amount);
+        else deals->players.at(other).EndImportResource(id, amount);
+    }
+}
+
+// Linux XP2 RVA 0x2b231c0
+void EnvoyOrders::IncrementCopyLuxuriesCount(Id owner, Id other) {
+    if (owner == none || !slot(other) || owner == other) return;
+    auto& count = players.at(owner).copy_luxuries[other];
+    const Id previous = count;
+    count = add(count, 1);
+    if (previous <= 0 && count > 0) CopyLuxuries(owner, other, true);
+}
+
+// Linux XP2 RVA 0x2b23330
+void EnvoyOrders::DecrementCopyLuxuriesCount(Id owner, Id other) {
+    if (owner == none || !slot(other) || owner == other) return;
+    auto& count = players.at(owner).copy_luxuries[other];
+    const Id previous = count;
+    count = subtract(count, 1);
+    if (previous > 0 && count <= 0) CopyLuxuries(owner, other, false);
+}
+
+// Linux XP2 RVA 0x2b23640
+void EnvoyOrders::OnPlayerResourcesChanged(Id owner, Id changed, Id resource, ResourceOwnership kind, Id delta) {
+    if (changed == none || owner != changed || kind != ResourceOwnership::Owned || !delta) return;
+    if (!deals) throw std::logic_error("envoy resource changes need the deals context");
+    const auto& source = players.at(owner);
+    const auto stock = [&](Id id, Id amount) {
+        auto& p = deals->players.at(id);
+        p.resources.ChangeResourceAmount(resource, ResourceOwnership::Owned, amount, p.effects);
+    };
+    const auto change_import = [&](Id id) {
+        auto& p = deals->players.at(id);
+        if (delta > 0) p.BeginImportResource(resource, delta);
+        else p.EndImportResource(resource, subtract(0, delta));
+    };
+    if (source.levy.HasSuzerain()) {
+        const Id ally = GetSuzerain(owner);
+        if (!deals->Accumulates(resource)) change_import(ally);
+        else if (delta > 0) {
+            stock(ally, delta);
+            stock(owner, subtract(0, delta));
+        }
+    }
+    if (IsResourceStrategic(resource)) {
+        for (Id i = 0; i < 64; ++i)
+            if (source.copy_strategics[i] > 0 && deals->Accumulates(resource) && i != owner && delta > 0)
+                stock(i, delta);
+    }
+    if (IsResourceLuxury(resource)) {
+        for (Id i = 0; i < 64; ++i)
+            if (source.copy_luxuries[i] > 0 && i != owner) change_import(i);
+    }
+}
 
 // Linux XP2 RVA 0x2b21490
 Id EnvoyOrders::GetVirtualTokensReceived(Id recipient, Id sender) const {
@@ -207,6 +443,132 @@ void EnvoyOrders::UpdateSuzerain(Id recipient) {
     }
 }
 
+// Linux XP2 RVA 0x2b238e0
+void EnvoyOrders::OnPlayersMet(Id owner, Id first, Id second) {
+    if ((owner != first && owner != second) || !players.contains(first) || !players.contains(second)) return;
+    Id recipient = first, sender = second;
+    if (!CanReceiveInfluence(Owner(first)) || !CanGiveInfluence(Owner(second))) {
+        if (!CanGiveInfluence(Owner(first)) || !CanReceiveInfluence(Owner(second))) return;
+        recipient = second;
+        sender = first;
+    }
+    auto& from = players.at(sender);
+    if (from.influence.GetTokensToGive() > 0) {
+        from.influence.SetGivingTokensConsidered(false, from.observe);
+        from.influence.CheckSendTokenNotification(from.observe);
+    }
+    const auto plot = players.at(recipient).capital_plot;
+    if (plot != none && relations.effects.sight)
+        relations.effects.sight->ChangeRadiusVisibilityCount(sender, plot, 1, 0);
+
+    const bool known = std::ranges::any_of(ever_alive, [&](Id other) {
+        return other != sender && players.contains(other) && CanGiveInfluence(Owner(other)) &&
+               relations.player(other).HasMet(recipient, relations);
+    });
+    if (!known && GetTokensReceived(recipient, sender) == 0) {
+        // The bonus belongs to this listener, which can be either participant.
+        const auto count = add(free_first_meet, players.at(owner).influence.GetTokensOnFirstToMeet());
+        if (count > 0) {
+            for (Id i = 0; i < count; ++i)
+                (void)from.influence.GiveFreeTokenToPlayer(Owner(sender), Target(recipient, sender), *this);
+            if (signals.first_meet) signals.first_meet(0x651da64a, sender, recipient, count);
+        }
+    }
+    const auto ally = GetSuzerain(recipient);
+    if (ally != none && relations.IsAtWar(sender, ally))
+        declare_war(recipient, sender, 0x5064ce64, false, false, false);
+}
+
+// Linux XP2 RVA 0x2b24160
+void EnvoyOrders::OnTradeRouteStarted(Id owner, WorkerCityID from, WorkerCityID to) {
+    if (!PowerCity::IsValidID(from) || !PowerCity::IsValidID(to) || from.owner != owner ||
+        !players.contains(owner) || !players.contains(to.owner) || !CanGiveInfluence(Owner(owner)) ||
+        !CanReceiveInfluenceFrom({Owner(to.owner), players.at(to.owner).blocked_from}, owner)) return;
+    auto& p = players.at(owner).influence;
+    if (p.GetTokensOnTradeRouteStarted() < 0) return;
+    for (Id i = 0; i < p.GetTokensOnTradeRouteStarted(); ++i)
+        (void)p.GiveFreeTokenToPlayer(Owner(owner), Target(to.owner, owner), *this);
+}
+
+bool EnvoyOrders::FollowsConflict(Id owner, Id first, Id second) const {
+    return owner != first && owner != second && players.contains(first) && players.contains(second) &&
+           players.at(first).kind != Kind::free_cities && players.at(second).kind != Kind::free_cities;
+}
+
+// Linux XP2 RVA 0x2b23d00
+void EnvoyOrders::OnWarDeclared(Id owner, Id first, Id second, std::uint32_t) {
+    if (!FollowsConflict(owner, first, second)) return;
+    if (GetSuzerain(owner) == first) declare_war(owner, second, 0x5064ce64, false, false, false);
+    if (GetSuzerain(owner) == second) declare_war(owner, first, 0x5064ce64, false, false, false);
+}
+
+// Linux XP2 RVA 0x2b23e20
+void EnvoyOrders::OnPeaceDeclared(Id owner, Id first, Id second) {
+    if (!FollowsConflict(owner, first, second)) return;
+    if (GetSuzerain(owner) == first) make_peace(owner, second, false);
+    if (GetSuzerain(owner) == second) make_peace(owner, first, false);
+}
+
+// Linux XP2 RVA 0x2b23fb0
+void EnvoyOrders::ClearAllTokensReceived(Id owner) {
+    for (Id sender : ever_alive)
+        if (sender != owner) SetTokensReceived(owner, sender, 0);
+}
+
+// Linux XP2 RVA 0x2b23f30
+void EnvoyOrders::OnPlayerDestroyed(Id owner, Id destroyed) {
+    if (!players.contains(destroyed) || !game_present || uninitializing) return;
+    if (owner == destroyed) ClearAllTokensReceived(owner);
+    else SetTokensReceived(owner, destroyed, 0);
+}
+
+// Linux XP2 RVA 0x2b24030
+void EnvoyOrders::OnCityLiberated(Id owner, Id liberator, const found_city::Record* city) {
+    if (!city || city->key.owner != owner || !city_transfer::IsOriginalCapital(*city) ||
+        city_transfer::GetOriginalOwner(*city) != owner) return;
+    ClearAllTokensReceived(owner);
+    if (!players.contains(liberator) || !CanGiveInfluence(Owner(liberator)) ||
+        !CanReceiveInfluence(Owner(owner)) || !game_present || !liberated_envoys) return;
+    if (const auto count = liberated_envoys()) {
+        SetTokensReceived(owner, liberator, *count);
+        make_peace(owner, liberator, false);
+    }
+}
+
+// Linux XP2 RVA 0x2b24ed0
+void EnvoyOrders::GrantPlayerSuzerainship(Id owner, Id sender) {
+    if (!players.contains(sender)) return;
+    make_peace(sender, owner, true);
+    const Id best = GetMostTokensReceived(owner);
+    const Id target = minimum > best ? minimum : add(best, 1);
+    if (!CanReceiveInfluence(Owner(owner)) || !CanGiveInfluence(Owner(sender))) return;
+    // The native gate asks whether any live recipient qualifies, including a different city-state.
+    std::vector<Recipient> targets;
+    for (Id id : alive)
+        if (players.contains(id)) targets.push_back(Target(id, sender));
+    if (CanGiveTokensToAnyPlayer(Owner(sender), targets)) SetTokensReceived(owner, sender, target);
+}
+
+// Linux XP2 RVA 0x2b24f90
+void EnvoyOrders::RemoveNonSuzerainTokens(Id owner) {
+    const Id keep = GetSuzerain(owner);
+    for (Id sender : ever_alive)
+        if (sender != keep && sender != owner) SetTokensReceived(owner, sender, 0);
+}
+
+// Linux XP2 RVA 0x2b22de0
+bool EnvoyOrders::IsSuzerainUniqueBonusDisabled(Id owner) const {
+    return players.at(owner).unique_bonus_disabled > 0;
+}
+
+// Linux XP2 RVA 0x2b22df0
+void EnvoyOrders::ChangeSuzerainUniqueBonusDisabledCount(Id owner, Id delta) {
+    if (delta == 0) return;
+    auto& count = players.at(owner).unique_bonus_disabled;
+    count = add(count, delta);
+    if (game_present && signals.unique_bonus) signals.unique_bonus(owner, IsSuzerainUniqueBonusDisabled(owner));
+}
+
 // Linux XP2 RVA 0x28996a0
 void EnvoyOrders::OnCityToken(found_city::World& world, found_city::Record& city,
                               Id sender, Id recipient, Id delta) const {
@@ -366,6 +728,238 @@ void EnvoyOrders::Bind(player_operations::Manager& manager) {
         auto& from = players.at(sender);
         (void)from.influence.GiveTokenToPlayer(Owner(sender), Target(recipient, sender), *this, from.observe);
     };
+}
+
+// Linux XP2 RVA 0x234db20
+bool AdjustInfluencePointsPerTurn::Initialize(std::optional<Id> amount_q8) {
+    amount = amount_q8.value_or(0) >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x234dba0
+bool AdjustInfluencePointsPerTurn::Apply(EnvoyPlayer& p) const {
+    p.influence.ChangeBasePointsPerTurn(product(amount, 256), p.observe);
+    return true;
+}
+
+// Linux XP2 RVA 0x234dbe0
+bool AdjustInfluencePointsPerTurn::Remove(EnvoyPlayer& p) const {
+    p.influence.ChangeBasePointsPerTurn(product(amount, -256), p.observe);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a4750
+bool AdjustDisableInfluence::Initialize(std::optional<bool> value) {
+    disable = value.value_or(false);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a47b0
+bool AdjustDisableInfluence::Apply(EnvoyPlayer& p) const {
+    p.influence.SetNotEarningPoints(disable);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a47d0
+bool AdjustDisableInfluence::Remove(EnvoyPlayer& p) const {
+    p.influence.SetNotEarningPoints(!disable);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a4800
+bool AdjustDisableInfluence::SupportsRemove() const { return true; }
+
+// Linux XP2 RVA 0x234f600
+bool AdjustPlayerOpenBordersFromInfluence::Initialize(std::optional<Id> player) {
+    if (!player) return false;
+    other = *player;
+    return true;
+}
+
+// Linux XP2 RVA 0x234f630
+bool AdjustPlayerOpenBordersFromInfluence::Apply(EnvoyOrders& orders, Id owner) const {
+    orders.IncrementOpenBordersCount(owner, other);
+    return true;
+}
+
+// Linux XP2 RVA 0x234f650
+bool AdjustPlayerOpenBordersFromInfluence::Remove(EnvoyOrders& orders, Id owner) const {
+    orders.DecrementOpenBordersCount(owner, other);
+    return true;
+}
+
+// Linux XP2 RVA 0x234b220
+bool AdjustDuplicateFirstInfluenceToken::Initialize(std::optional<Id> amount_q8) {
+    amount = amount_q8.value_or(0) >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x234b2a0
+bool AdjustDuplicateFirstInfluenceToken::Apply(PlayerInfluence& p, const Player& player) const {
+    if (!CanGiveInfluence(player)) return false;
+    p.ChangeDuplicateFirstTokens(player, amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x234b2e0
+bool AdjustDuplicateFirstInfluenceToken::Remove(PlayerInfluence& p, const Player& player) const {
+    if (!CanGiveInfluence(player)) return false;
+    p.ChangeDuplicateFirstTokens(player, subtract(0, amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x2350ad0
+bool AdjustPlayerTokenOnFirstMeeting::Initialize(std::optional<Id> amount_q8) {
+    amount = amount_q8.value_or(0) >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x2350b50
+bool AdjustPlayerTokenOnFirstMeeting::Apply(PlayerInfluence& p, const Player& player) const {
+    if (!CanGiveInfluence(player)) return false;
+    p.ChangeTokensOnFirstToMeet(player, amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2350b90
+bool AdjustPlayerTokenOnFirstMeeting::Remove(PlayerInfluence& p, const Player& player) const {
+    if (!CanGiveInfluence(player)) return false;
+    p.ChangeTokensOnFirstToMeet(player, subtract(0, amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x2350bf0
+bool AdjustPlayerTokenOnTradeRouteStarted::Initialize(std::optional<Id> amount_q8) {
+    amount = amount_q8.value_or(0) >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x2350c70
+bool AdjustPlayerTokenOnTradeRouteStarted::Apply(PlayerInfluence& p, const Player& player) const {
+    if (!CanGiveInfluence(player)) return false;
+    p.ChangeTokensOnTradeRouteStarted(player, amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2350cb0
+bool AdjustPlayerTokenOnTradeRouteStarted::Remove(PlayerInfluence& p, const Player& player) const {
+    if (!CanGiveInfluence(player)) return false;
+    p.ChangeTokensOnTradeRouteStarted(player, subtract(0, amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x234b340
+bool AdjustDuplicateInfluenceTokenWhenRivalGovernment::Initialize(std::optional<Id> amount_q8) {
+    amount = amount_q8.value_or(0) >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x234b3c0
+bool AdjustDuplicateInfluenceTokenWhenRivalGovernment::Apply(PlayerInfluence& p, const Player& player) const {
+    p.ChangeDuplicateTokensWhenRivalGovernment(player, amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x234b3e0
+bool AdjustDuplicateInfluenceTokenWhenRivalGovernment::Remove(PlayerInfluence& p, const Player& player) const {
+    p.ChangeDuplicateTokensWhenRivalGovernment(player, subtract(0, amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x234b420
+bool AdjustDuplicateInfluenceTokenWhenTradeRouteTo::Initialize(std::optional<Id> amount_q8) {
+    amount = amount_q8.value_or(0) >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x234b4a0
+bool AdjustDuplicateInfluenceTokenWhenTradeRouteTo::Apply(PlayerInfluence& p, const Player& player) const {
+    p.ChangeDuplicateTokensWhenTradeRouteTo(player, amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x234b4c0
+bool AdjustDuplicateInfluenceTokenWhenTradeRouteTo::Remove(PlayerInfluence& p, const Player& player) const {
+    p.ChangeDuplicateTokensWhenTradeRouteTo(player, subtract(0, amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x23a4f80
+bool AdjustDuplicateInfluenceTokenWhenSameReligion::Initialize(std::optional<Id> amount_q8) {
+    amount = amount_q8.value_or(0) >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x23a5000
+bool AdjustDuplicateInfluenceTokenWhenSameReligion::Apply(PlayerInfluence& p, const Player& player) const {
+    p.ChangeDuplicateTokensWhenSameReligion(player, amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a5020
+bool AdjustDuplicateInfluenceTokenWhenSameReligion::Remove(PlayerInfluence& p, const Player& player) const {
+    p.ChangeDuplicateTokensWhenSameReligion(player, subtract(0, amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x2352810
+bool AdjustPlayerYieldChangePerTributary::Initialize(std::optional<Id> definition,
+                                                      std::optional<Id> amount_q8) {
+    yield = definition.value_or(0);
+    amount = amount_q8.value_or(0) >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x23528d0
+bool AdjustPlayerYieldChangePerTributary::Apply(EnvoyPlayer& p) const {
+    p.ChangeYieldPerTributary(yield, product(amount, 256));
+    return true;
+}
+
+// Linux XP2 RVA 0x2352920
+bool AdjustPlayerYieldChangePerTributary::Remove(EnvoyPlayer& p) const {
+    p.ChangeYieldPerTributary(yield, product(amount, -256));
+    return true;
+}
+
+// Linux XP2 RVA 0x2352990
+bool AdjustPlayerYieldChangePerUsedInfluenceToken::Initialize(std::optional<Id> definition,
+                                                               std::optional<Id> amount_q8) {
+    yield = definition.value_or(0);
+    amount = amount_q8.value_or(0) >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x2352a50
+bool AdjustPlayerYieldChangePerUsedInfluenceToken::Apply(EnvoyPlayer& p) const {
+    p.ChangeYieldPerGivenToken(yield, product(amount, 256));
+    return true;
+}
+
+// Linux XP2 RVA 0x2352aa0
+bool AdjustPlayerYieldChangePerUsedInfluenceToken::Remove(EnvoyPlayer& p) const {
+    p.ChangeYieldPerGivenToken(yield, product(amount, -256));
+    return true;
+}
+
+// Linux XP2 RVA 0x2352c90
+bool AdjustPlayerYieldModifierPerTributary::Initialize(std::optional<Id> definition,
+                                                        std::optional<Id> amount_q8) {
+    yield = definition.value_or(0);
+    amount = amount_q8.value_or(0) >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x2352d50
+bool AdjustPlayerYieldModifierPerTributary::Apply(EnvoyPlayer& p) const {
+    p.ChangeYieldModifierPerTributary(yield, product(amount, 256));
+    return true;
+}
+
+// Linux XP2 RVA 0x2352da0
+bool AdjustPlayerYieldModifierPerTributary::Remove(EnvoyPlayer& p) const {
+    p.ChangeYieldModifierPerTributary(yield, product(amount, -256));
+    return true;
 }
 
 } // namespace c6::influence

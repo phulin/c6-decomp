@@ -1,6 +1,6 @@
 # Influence points and envoy grants
 
-`c6::influence::PlayerInfluence` holds one player's signed Q8 progress and base rate, the earning switch, whole-point cost, envoys per award, available envoys, whether the player has considered sending them and four signed envoy duplication amounts. A token here means one envoy. `Context` supplies player and civilization-level facts, city count, alliance inputs, the total government bonus, government rows indexed by ID and the speed cost percentage. Use −1 for an absent player, ally or government. The default speed percentage of 100 also covers an absent speed definition.
+`c6::influence::PlayerInfluence` holds one player's signed Q8 progress and base rate, the earning switch, whole-point cost, envoys per award, available envoys, whether the player has considered sending them and six signed bonuses for free or duplicate envoys. A token here means one envoy. `Context` supplies player and civilization-level facts, city count, alliance inputs, the total government bonus, government rows indexed by ID and the speed cost percentage. Use −1 for an absent player, ally or government. The default speed percentage of 100 also covers an absent speed definition.
 
 ## Evidence
 
@@ -22,6 +22,14 @@ Linux XP2 Steam build 15296837, `libGameCore_XP2.so` SHA-256 `a0b6611f45ed28fa7b
 | Government enacted and retracted | `0x2b234a0`, `0x2b23570` | For matching owner, add or subtract base, speed-adjusted threshold and token count in order. Check awards and request notification even for government −1. A missing definition skips both. |
 | Turn accrual and notification request | `0x2b208e4–0x2b2091a` inside `DoTurn` at `0x2b207a0`, `0x2b20be0` | For a giver, add income even when zero, check awards and request notification. |
 | Numeric dependencies | `0x1fceb70`, `0x1fceb20`, `0x1fe55e0`, `0x20de360`, `0x2be38b0`, `0x2be3300`, `0x2b9c990`, `0x1fccdb0` | Fixed-point float assignment, multiply, divide, floor and game speed scaling. Speed scaling clamps the Q8 result before arithmetic shift to whole points. Retraction negates the adjusted result. |
+
+## Component lifetime and notifications
+
+The GNU constructor symbols share RVA `0x2b1f5f0`. The default `PlayerInfluence`, [EnvoyPlayer](envoy_orders.md) and levy records together represent one component. The parent starts absent, the suzerain and levy counter start at −1, and the considered flag starts true. The simulation keeps fixed storage for the 64 player slots and sizes three Q8 yield vectors from the loaded definition count. Archive registration and memory layout are outside the simulation.
+
+Call `EnvoyPlayer::Initialize` on a fresh set of records. It binds the parent by slot ID, calls the optional logging hook, resets gameplay fields and sets the initialization flag. A repeated call leaves the binding and state alone. Reset at `0x2b202b0` preserves the parent, the initialization flag and the current considered flag. It clears balances, modifiers, receipt histories, restrictions, discounts, copy counters, yield rates, control and levy state without invoking gameplay setters. Uninitialization at `0x2b206f0` clears only real, virtual, modifier, maximum and blocked sender entries and drops the initialization flag. Existing callers supplying initialized snapshots can still populate the fields directly.
+
+`CheckSendTokenNotification` at `0x2b20be0` always requests type `0x579b28d1` for the owning player. It has no eligibility, balance or considered test. The observer receives the state, including the bound owner ID, and the request. Award, government, consideration and turn calls use this same boundary.
 
 ## Sending an envoy
 
@@ -45,4 +53,4 @@ The tests encode selected field expectations from two existing Linux captures un
 
 No native engine run. Awards, speed adjustment, bonuses, eligibility and signal order use instruction-derived tests. These paths have no direct random draws. Observers synchronously expose event `0xd35e571d`, notification request `0x579b28d1` and blocking refresh in call order. Subscriber effects, notification delivery and blocking calculation are external. Invalid government indexes act as missing rows. A positive threshold wrapping to zero Q8 raises a domain error instead of a native divide fault.
 
-`AccrueTurn` covers the points and award segment. Bind [levies and sight](dismissal_commands.md) in `PlayerUpkeep` for the full influence turn at `0x2b207a0`. Its [function record](functions/dismissal_commands.tsv) includes activation coverage. Use [EnvoyOrders](envoy_orders.md) for suzerain updates. Policy effect application remains external. Supply the resolved ally, current live suzerain IDs, recipient contact and block facts, and matching government rows from the active ruleset.
+`AccrueTurn` covers the points and award segment. Bind [levies and sight](dismissal_commands.md) in `PlayerUpkeep` for the full influence turn at `0x2b207a0`. Its [function record](functions/dismissal_commands.tsv) includes activation coverage. Use [EnvoyOrders](envoy_orders.md) for suzerain updates. The [envoy effects](envoy_orders.md) cover selected modifiers. Their registration and policy selection remain external. Supply the resolved ally, current live suzerain IDs, recipient contact and block facts, and matching government rows from the active ruleset.

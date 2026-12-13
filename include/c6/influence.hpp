@@ -68,11 +68,16 @@ struct Context {
 [[nodiscard]] std::int32_t CountTributaries(Id player, std::span<const Id> alive_suzerains);
 [[nodiscard]] std::int32_t GetEnvoyPointsBonusFromAlliances(const Context&);  // Q8
 
-enum class Signal { InfluenceChanged, SendTokenNotification, UpdateEndTurnBlocking };
+enum class Signal : std::uint32_t {
+    InfluenceChanged = 0xd35e571d, SendTokenNotification = 0x579b28d1, UpdateEndTurnBlocking = 0
+};
 struct PlayerInfluence;
 using Observer = std::function<void(const PlayerInfluence&, Signal)>;
 
 struct PlayerInfluence {
+    PlayerInfluence();
+    bool initialized = false;
+    Id owner = none;
     std::int32_t points_earned_q8 = 0;
     std::int32_t base_points_per_turn_q8 = 0;
     bool not_earning_points = false;
@@ -81,9 +86,43 @@ struct PlayerInfluence {
     std::int32_t tokens_to_give = 0;
     bool giving_tokens_considered = true;
     std::int32_t duplicate_first_tokens = 0;
+    std::int32_t tokens_on_first_to_meet = 0;
+    std::int32_t tokens_on_trade_route_started = 0;
     std::int32_t duplicate_tokens_when_rival_government = 0;
     std::int32_t duplicate_tokens_when_trade_route_to = 0;
     std::int32_t duplicate_tokens_when_same_religion = 0;
+
+    [[nodiscard]] Id GetPlayer() const;
+    [[nodiscard]] bool IsGivingTokensConsidered() const;
+    void CheckSendTokenNotification(const Observer& = {}) const;
+    [[nodiscard]] std::int32_t GetPointsEarned() const;
+    [[nodiscard]] std::int32_t GetPointsThreshold() const;
+    [[nodiscard]] std::int32_t GetTokensPerThreshold() const;
+    [[nodiscard]] std::int32_t GetTokensToGive() const;
+
+    [[nodiscard]] std::int32_t GetDuplicateFirstTokens() const;
+    void SetDuplicateFirstTokens(const Player&, std::int32_t value);
+    void ChangeDuplicateFirstTokens(const Player&, std::int32_t delta);
+
+    [[nodiscard]] std::int32_t GetTokensOnFirstToMeet() const;
+    void SetTokensOnFirstToMeet(const Player&, std::int32_t value);
+    void ChangeTokensOnFirstToMeet(const Player&, std::int32_t delta);
+
+    [[nodiscard]] std::int32_t GetTokensOnTradeRouteStarted() const;
+    void SetTokensOnTradeRouteStarted(const Player&, std::int32_t value);
+    void ChangeTokensOnTradeRouteStarted(const Player&, std::int32_t delta);
+
+    [[nodiscard]] std::int32_t GetDuplicateTokensWhenRivalGovernment() const;
+    void SetDuplicateTokensWhenRivalGovernment(const Player&, std::int32_t value);
+    void ChangeDuplicateTokensWhenRivalGovernment(const Player&, std::int32_t delta);
+
+    [[nodiscard]] std::int32_t GetDuplicateTokensWhenTradeRouteTo() const;
+    void SetDuplicateTokensWhenTradeRouteTo(const Player&, std::int32_t value);
+    void ChangeDuplicateTokensWhenTradeRouteTo(const Player&, std::int32_t delta);
+
+    [[nodiscard]] std::int32_t GetDuplicateTokensWhenSameReligion() const;
+    void SetDuplicateTokensWhenSameReligion(const Player&, std::int32_t value);
+    void ChangeDuplicateTokensWhenSameReligion(const Player&, std::int32_t delta);
 
     [[nodiscard]] bool GiveFreeTokenToPlayer(const Player& sender, const Recipient&, EnvoyEffects&);
     [[nodiscard]] bool GiveTokenToPlayer(const Player& sender, const Recipient&, EnvoyEffects&,

@@ -6,6 +6,7 @@
 #include <map>
 #include <vector>
 
+namespace c6 { struct WorkerCityID; enum class ResourceOwnership : std::int32_t; }
 namespace c6::congress { struct Player; struct Minor; }
 namespace c6::deals { struct Context; }
 namespace c6::diplomacy { struct DiplomaticRelations; }
@@ -24,10 +25,12 @@ struct EnvoyPlayer {
     PlayerInfluence& influence;
     dismissal_commands::Player& levy; // Shared level, suzerain and levy counter.
     Kind kind;
-    Id minor_bonus = none;
+    Id minor_bonus = none, capital_plot = none;
     std::array<Id, 64> received{}, virtual_tokens{}, modifier{}, maximum{}, open_borders{};
     std::bitset<64> blocked_from{};
-    Id suzerain_changes = 0;
+    std::array<Id, 64> copy_luxuries{}, copy_strategics{};
+    std::vector<Id> yield_per_given_token{}, yield_per_tributary{}, yield_modifier_per_tributary{}; // Q8
+    Id suzerain_changes = 0, unique_bonus_disabled = 0, levy_discount_percent = 0;
 
     const policies::PlayerPolicies* policies = nullptr;
     congress::Player* congress = nullptr;
@@ -37,6 +40,18 @@ struct EnvoyPlayer {
     religion::CityReligion* capital = nullptr;
     Observer observe{};
 
+    void Initialize(Id owner, std::uint32_t yield_count, const std::function<void()>& initialize_log = {});
+    void Reset(std::uint32_t yield_count);
+    void Uninitialize();
+    [[nodiscard]] Id GetYieldPerGivenToken(Id yield) const;
+    void SetYieldPerGivenToken(Id yield, Id value_q8);
+    void ChangeYieldPerGivenToken(Id yield, Id delta_q8);
+    [[nodiscard]] Id GetYieldPerTributary(Id yield) const;
+    void SetYieldPerTributary(Id yield, Id value_q8);
+    void ChangeYieldPerTributary(Id yield, Id delta_q8);
+    [[nodiscard]] Id GetYieldModifierPerTributary(Id yield) const;
+    void SetYieldModifierPerTributary(Id yield, Id value_q8);
+    void ChangeYieldModifierPerTributary(Id yield, Id delta_q8);
     [[nodiscard]] Id GetSuzerainChangedCount() const;
     [[nodiscard]] Id GetSendInfluenceTokenFavorByBonusType(Id bonus) const;
 };
@@ -61,6 +76,8 @@ struct EnvoySignals {
     std::function<void(Id recipient, Id sender, Id delta)> received{};
     std::function<void(std::uint32_t event, Id recipient)> report{};
     std::function<void(Id sender, Id recipient, bool was_suzerain)> log{};
+    std::function<void(std::uint32_t type, Id sender, Id recipient, Id amount)> first_meet{};
+    std::function<void(Id owner, bool disabled)> unique_bonus{};
 };
 
 // One game. Supply valid player slots and the ordered live roster separately.
@@ -69,7 +86,11 @@ struct EnvoyOrders final : EnvoyEffects {
     explicit EnvoyOrders(diplomacy::DiplomaticRelations& game) : relations(game) {}
     diplomacy::DiplomaticRelations& relations;
     std::map<Id, EnvoyPlayer> players{};
-    std::vector<Id> alive{};
+    std::vector<Id> alive{}, ever_alive{};
+    Id free_first_meet = 0;
+    bool game_present = true, uninitializing = false;
+    // Current Era_XP1.LiberatedEnvoys. Missing game or era skips the award.
+    std::function<std::optional<Id>()> liberated_envoys{};
     Id minimum = 3, turn = 0;
     dismissal_commands::State* levies = nullptr;
     deals::Context* deals = nullptr;
@@ -83,6 +104,17 @@ struct EnvoyOrders final : EnvoyEffects {
     std::function<void(Id owner, Id target)> return_levied{};
 
     void Bind(player_operations::Manager&);
+    void OnPlayersMet(Id owner, Id first, Id second);
+    void OnTradeRouteStarted(Id owner, WorkerCityID from, WorkerCityID to);
+    void OnWarDeclared(Id owner, Id first, Id second, std::uint32_t war);
+    void OnPeaceDeclared(Id owner, Id first, Id second);
+    void ClearAllTokensReceived(Id owner);
+    void OnPlayerDestroyed(Id owner, Id destroyed);
+    void OnCityLiberated(Id owner, Id liberator, const found_city::Record* city);
+    void GrantPlayerSuzerainship(Id owner, Id sender);
+    void RemoveNonSuzerainTokens(Id owner);
+    [[nodiscard]] bool IsSuzerainUniqueBonusDisabled(Id owner) const;
+    void ChangeSuzerainUniqueBonusDisabledCount(Id owner, Id delta);
     // Invoke from signals.game in the subscription order of the loaded game.
     void OnCityToken(found_city::World&, found_city::Record&, Id sender, Id recipient, Id delta) const;
     void OnHistoryToken(Id sender, Id recipient, Id previous, bool had_levy,
@@ -101,6 +133,17 @@ struct EnvoyOrders final : EnvoyEffects {
     [[nodiscard]] Id GetTotalTokensReceived(Id recipient) const;
     [[nodiscard]] Id GetEnemyNonVirtualTokensReceived(Id recipient, Id sender) const;
     [[nodiscard]] Id CountTokensGivenToAnyPlayer(Id sender) const;
+    [[nodiscard]] Id GetYieldFromGivenTokens(Id sender, Id yield) const;
+    [[nodiscard]] Id GetYieldFromTributaries(Id sender, Id yield) const;
+    [[nodiscard]] Id GetYieldModifierFromTributaries(Id sender, Id yield) const;
+    [[nodiscard]] bool IsResourceStrategic(Id resource) const;
+    [[nodiscard]] bool IsResourceLuxury(Id resource) const;
+    void IncrementCopyStrategicsCount(Id owner, Id other);
+    void DecrementCopyStrategicsCount(Id owner, Id other);
+    [[nodiscard]] Id GetCopyStrategicsCount(Id owner, Id other) const;
+    void IncrementCopyLuxuriesCount(Id owner, Id other);
+    void DecrementCopyLuxuriesCount(Id owner, Id other);
+    void OnPlayerResourcesChanged(Id owner, Id changed, Id resource, ResourceOwnership kind, Id delta);
     void IncrementOpenBordersCount(Id recipient, Id other);
     void DecrementOpenBordersCount(Id recipient, Id other);
     void UpdateSuzerain(Id recipient);
@@ -113,8 +156,98 @@ struct EnvoyOrders final : EnvoyEffects {
     void UnblockInfluenceFrom(Id recipient, Id sender);
 
 private:
+    [[nodiscard]] Id Tributaries(Id sender) const;
+    [[nodiscard]] std::uint32_t ResourceClassHash(Id resource) const;
+    void CopyLuxuries(Id owner, Id other, bool start);
     [[nodiscard]] Player Owner(Id) const;
+    [[nodiscard]] bool FollowsConflict(Id owner, Id first, Id second) const;
     void Dispatch(Id recipient, Id sender, Id delta, Id previous, bool levy);
+};
+
+// The argument processor supplies resolved Amount (Q8), YieldType and player interface values.
+struct AdjustInfluencePointsPerTurn {
+    Id amount = 0;
+    bool Initialize(std::optional<Id> amount_q8);
+    bool Apply(EnvoyPlayer&) const;
+    bool Remove(EnvoyPlayer&) const;
+};
+
+struct AdjustDisableInfluence {
+    bool disable = false;
+    bool Initialize(std::optional<bool> value);
+    bool Apply(EnvoyPlayer&) const;
+    bool Remove(EnvoyPlayer&) const;
+    [[nodiscard]] bool SupportsRemove() const;
+};
+
+struct AdjustPlayerOpenBordersFromInfluence {
+    Id other = none;
+    bool Initialize(std::optional<Id> player);
+    bool Apply(EnvoyOrders&, Id owner) const;
+    bool Remove(EnvoyOrders&, Id owner) const;
+};
+
+struct AdjustDuplicateFirstInfluenceToken {
+    Id amount = 0;
+    bool Initialize(std::optional<Id> amount_q8);
+    bool Apply(PlayerInfluence&, const Player&) const;
+    bool Remove(PlayerInfluence&, const Player&) const;
+};
+
+struct AdjustPlayerTokenOnFirstMeeting {
+    Id amount = 0;
+    bool Initialize(std::optional<Id> amount_q8);
+    bool Apply(PlayerInfluence&, const Player&) const;
+    bool Remove(PlayerInfluence&, const Player&) const;
+};
+
+struct AdjustPlayerTokenOnTradeRouteStarted {
+    Id amount = 0;
+    bool Initialize(std::optional<Id> amount_q8);
+    bool Apply(PlayerInfluence&, const Player&) const;
+    bool Remove(PlayerInfluence&, const Player&) const;
+};
+
+struct AdjustDuplicateInfluenceTokenWhenRivalGovernment {
+    Id amount = 0;
+    bool Initialize(std::optional<Id> amount_q8);
+    bool Apply(PlayerInfluence&, const Player&) const;
+    bool Remove(PlayerInfluence&, const Player&) const;
+};
+
+struct AdjustDuplicateInfluenceTokenWhenTradeRouteTo {
+    Id amount = 0;
+    bool Initialize(std::optional<Id> amount_q8);
+    bool Apply(PlayerInfluence&, const Player&) const;
+    bool Remove(PlayerInfluence&, const Player&) const;
+};
+
+struct AdjustDuplicateInfluenceTokenWhenSameReligion {
+    Id amount = 0;
+    bool Initialize(std::optional<Id> amount_q8);
+    bool Apply(PlayerInfluence&, const Player&) const;
+    bool Remove(PlayerInfluence&, const Player&) const;
+};
+
+struct AdjustPlayerYieldChangePerTributary {
+    Id yield = 0, amount = 0;
+    bool Initialize(std::optional<Id> definition, std::optional<Id> amount_q8);
+    bool Apply(EnvoyPlayer&) const;
+    bool Remove(EnvoyPlayer&) const;
+};
+
+struct AdjustPlayerYieldChangePerUsedInfluenceToken {
+    Id yield = 0, amount = 0;
+    bool Initialize(std::optional<Id> definition, std::optional<Id> amount_q8);
+    bool Apply(EnvoyPlayer&) const;
+    bool Remove(EnvoyPlayer&) const;
+};
+
+struct AdjustPlayerYieldModifierPerTributary {
+    Id yield = 0, amount = 0;
+    bool Initialize(std::optional<Id> definition, std::optional<Id> amount_q8);
+    bool Apply(EnvoyPlayer&) const;
+    bool Remove(EnvoyPlayer&) const;
 };
 
 } // namespace c6::influence

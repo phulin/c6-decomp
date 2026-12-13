@@ -20,6 +20,26 @@ void Check(bool value, const char* message) {
     if (!value) throw std::runtime_error(message);
 }
 
+void ConstructionAndNotification() {
+    PlayerInfluence p;
+    Check(!p.initialized && p.GetPlayer() == none && p.IsGivingTokensConsidered() &&
+          !p.points_earned_q8 && !p.base_points_per_turn_q8 && !p.not_earning_points &&
+          !p.points_threshold && !p.tokens_per_threshold && !p.tokens_to_give &&
+          !p.duplicate_first_tokens && !p.tokens_on_first_to_meet && !p.tokens_on_trade_route_started &&
+          !p.duplicate_tokens_when_rival_government && !p.duplicate_tokens_when_trade_route_to &&
+          !p.duplicate_tokens_when_same_religion, "fresh influence");
+    p.owner = 12;
+    int calls = 0;
+    p.CheckSendTokenNotification([&](const PlayerInfluence& state, Signal signal) {
+        Check(&state == &p && state.GetPlayer() == 12 && std::uint32_t(signal) == 0x579b28d1,
+              "send to the owner even with no available token");
+        ++calls;
+    });
+    Check(calls == 1 && p.IsGivingTokensConsidered(), "notification leaves state unchanged");
+    p.SetGivingTokensConsidered(false);
+    Check(!p.IsGivingTokensConsidered(), "considered state read");
+}
+
 void ArchivedRoundsAndGovernment() {
     const auto c = Inputs();
     PlayerInfluence p;
@@ -209,6 +229,60 @@ void PaidToken() {
           "even zero duplicate goes through recipient, then one debit");
 }
 
+void TokenModifiers() {
+    PlayerInfluence p;
+    p.points_earned_q8 = 257;
+    p.points_threshold = 200;
+    p.tokens_per_threshold = 4;
+    p.tokens_to_give = 3;
+    Check(p.GetPointsEarned() == 257 && p.GetPointsThreshold() == 200 &&
+          p.GetTokensPerThreshold() == 4 && p.GetTokensToGive() == 3, "raw Q8 and whole token getters");
+    Player dead = owner;
+    dead.alive = false;
+    p.SetDuplicateFirstTokens(owner, 3);
+    p.ChangeDuplicateFirstTokens(owner, -1);
+    p.ChangeDuplicateFirstTokens(dead, 4);
+    Check(p.GetDuplicateFirstTokens() == 2 && p.duplicate_first_tokens == 2,
+          "duplicate_first_tokens requires an eligible giver");
+    p.ChangeDuplicateFirstTokens(owner, std::numeric_limits<int>::max());
+    Check(!p.GetDuplicateFirstTokens(), "overflow clamps to zero");
+    p.SetTokensOnFirstToMeet(owner, 3);
+    p.ChangeTokensOnFirstToMeet(owner, -1);
+    p.ChangeTokensOnFirstToMeet(dead, 4);
+    Check(p.GetTokensOnFirstToMeet() == 2 && p.tokens_on_first_to_meet == 2,
+          "tokens_on_first_to_meet requires an eligible giver");
+    p.ChangeTokensOnFirstToMeet(owner, std::numeric_limits<int>::max());
+    Check(!p.GetTokensOnFirstToMeet(), "overflow clamps to zero");
+    p.SetTokensOnTradeRouteStarted(owner, 3);
+    p.ChangeTokensOnTradeRouteStarted(owner, -1);
+    p.ChangeTokensOnTradeRouteStarted(dead, 4);
+    Check(p.GetTokensOnTradeRouteStarted() == 2 && p.tokens_on_trade_route_started == 2,
+          "tokens_on_trade_route_started requires an eligible giver");
+    p.ChangeTokensOnTradeRouteStarted(owner, std::numeric_limits<int>::max());
+    Check(!p.GetTokensOnTradeRouteStarted(), "overflow clamps to zero");
+    p.SetDuplicateTokensWhenRivalGovernment(owner, 3);
+    p.ChangeDuplicateTokensWhenRivalGovernment(owner, -1);
+    p.ChangeDuplicateTokensWhenRivalGovernment(dead, 4);
+    Check(p.GetDuplicateTokensWhenRivalGovernment() == 2 && p.duplicate_tokens_when_rival_government == 2,
+          "duplicate_tokens_when_rival_government requires an eligible giver");
+    p.ChangeDuplicateTokensWhenRivalGovernment(owner, std::numeric_limits<int>::max());
+    Check(!p.GetDuplicateTokensWhenRivalGovernment(), "overflow clamps to zero");
+    p.SetDuplicateTokensWhenTradeRouteTo(owner, 3);
+    p.ChangeDuplicateTokensWhenTradeRouteTo(owner, -1);
+    p.ChangeDuplicateTokensWhenTradeRouteTo(dead, 4);
+    Check(p.GetDuplicateTokensWhenTradeRouteTo() == 2 && p.duplicate_tokens_when_trade_route_to == 2,
+          "duplicate_tokens_when_trade_route_to requires an eligible giver");
+    p.ChangeDuplicateTokensWhenTradeRouteTo(owner, std::numeric_limits<int>::max());
+    Check(!p.GetDuplicateTokensWhenTradeRouteTo(), "overflow clamps to zero");
+    p.SetDuplicateTokensWhenSameReligion(owner, 3);
+    p.ChangeDuplicateTokensWhenSameReligion(owner, -1);
+    p.ChangeDuplicateTokensWhenSameReligion(dead, 4);
+    Check(p.GetDuplicateTokensWhenSameReligion() == 2 && p.duplicate_tokens_when_same_religion == 2,
+          "duplicate_tokens_when_same_religion requires an eligible giver");
+    p.ChangeDuplicateTokensWhenSameReligion(owner, std::numeric_limits<int>::max());
+    Check(!p.GetDuplicateTokensWhenSameReligion(), "overflow clamps to zero");
+}
+
 void Rates() {
     auto c = Inputs();
     PlayerInfluence p;
@@ -348,10 +422,12 @@ void GovernmentChanges() {
 }  // namespace
 
 int main() {
+    ConstructionAndNotification();
     ArchivedRoundsAndGovernment();
     Eligibility();
     FreeToken();
     PaidToken();
+    TokenModifiers();
     Rates();
     Awards();
     GovernmentChanges();

@@ -44,6 +44,473 @@ struct Game {
     }
 };
 
+void lifecycle() {
+    Game g;
+    auto& p = g.orders.players.at(city);
+    auto& a = p.influence;
+    check(!a.initialized && a.IsGivingTokensConsidered() && p.levy.suzerain == none &&
+          p.levy.counter == none && p.yield_per_given_token.empty(), "fresh components");
+    a.tokens_to_give = 7;
+    a.giving_tokens_considered = false;
+    int calls = 0;
+    p.observe = [&](const auto&, Signal) { ++calls; };
+    p.Initialize(city, 3, [&] {
+        check(a.GetPlayer() == city && !a.initialized && a.tokens_to_give == 7, "owner before log and reset");
+        ++calls;
+    });
+    a.points_earned_q8 = 5;
+    p.Initialize(sender, 6, [&] { ++calls; });
+    check(a.initialized && a.GetPlayer() == city && a.points_earned_q8 == 5 && !a.tokens_to_give &&
+          !a.IsGivingTokensConsidered() && p.yield_per_given_token.size() == 3 && calls == 1,
+          "initialization is idempotent and silent");
+    a.base_points_per_turn_q8 = a.points_threshold = a.tokens_per_threshold = a.tokens_to_give = 1;
+    a.not_earning_points = true;
+    a.duplicate_first_tokens = a.tokens_on_first_to_meet = a.tokens_on_trade_route_started = 2;
+    a.duplicate_tokens_when_rival_government = a.duplicate_tokens_when_same_religion = 3;
+    a.duplicate_tokens_when_trade_route_to = 4;
+    p.received[63] = p.virtual_tokens[1] = p.modifier[2] = p.maximum[3] = p.open_borders[4] = 4;
+    p.copy_luxuries[5] = p.copy_strategics[6] = 1;
+    p.blocked_from.set();
+    p.levy.discounts = {30};
+    p.levy.suzerain = p.levy.counter = p.levy.capital_sight = 2;
+    p.suzerain_changes = p.unique_bonus_disabled = p.levy_discount_percent = 1;
+    p.yield_per_given_token[0] = p.yield_per_tributary[1] = p.yield_modifier_per_tributary[2] = 23;
+    p.Reset(2);
+    check(!a.points_earned_q8 && !a.base_points_per_turn_q8 && !a.not_earning_points &&
+          !a.points_threshold && !a.tokens_per_threshold && !a.tokens_to_give &&
+          !a.duplicate_first_tokens && !a.tokens_on_first_to_meet && !a.tokens_on_trade_route_started &&
+          !a.duplicate_tokens_when_rival_government && !a.duplicate_tokens_when_trade_route_to &&
+          !a.duplicate_tokens_when_same_religion && !a.IsGivingTokensConsidered() &&
+          a.initialized && a.GetPlayer() == city, "reset preserves parent, initialization and consideration");
+    check(!p.received[63] && !p.virtual_tokens[1] && !p.modifier[2] && !p.maximum[3] &&
+          !p.open_borders[4] && !p.copy_luxuries[5] && !p.copy_strategics[6] &&
+          p.blocked_from.none() && p.levy.discounts.empty() && p.levy.suzerain == none &&
+          p.levy.counter == none && !p.levy.capital_sight && !p.suzerain_changes &&
+          !p.unique_bonus_disabled && !p.levy_discount_percent && p.levy.level->can_receive &&
+          p.yield_per_given_token == std::vector<Id>{0, 0} && p.yield_per_tributary == p.yield_per_given_token &&
+          p.yield_modifier_per_tributary == p.yield_per_given_token && calls == 1, "reset shared state");
+    p.received[2] = p.virtual_tokens[3] = p.modifier[4] = p.maximum[5] = 1;
+    p.blocked_from.set();
+    p.levy.discounts = {20};
+    p.open_borders[4] = p.copy_luxuries[1] = p.yield_per_tributary[1] = a.tokens_to_give = 9;
+    p.Uninitialize();
+    check(!a.initialized && a.GetPlayer() == city && a.tokens_to_give == 9 && !p.received[2] &&
+          !p.virtual_tokens[3] && !p.modifier[4] && !p.maximum[5] && p.blocked_from.none() &&
+          p.open_borders[4] == 9 && p.copy_luxuries[1] == 9 && p.yield_per_tributary[1] == 9 &&
+          p.levy.discounts.size() == 1, "teardown clears only receipt and block vectors");
+    p.received[1] = 5;
+    p.Uninitialize();
+    check(p.received[1] == 5, "teardown guard");
+    p.Initialize(sender, 0);
+    check(a.GetPlayer() == sender && !p.received[1] && p.yield_per_tributary.empty() &&
+          !a.IsGivingTokensConsidered() && calls == 1, "reinitialize without reconstructing");
+}
+
+void meeting() {
+    Game g;
+    auto& o = g.orders;
+    auto& p = o.players.at(city);
+    auto& from = o.players.at(sender);
+    o.ever_alive = {none, city, sender, rival, 2};
+    o.free_first_meet = 1;
+    from.influence.tokens_to_give = 2;
+    from.influence.SetTokensOnFirstToMeet(owner, 1);
+    g.relations.SetHasMet(sender, city, 1);
+    g.relations.SetHasMet(2, city, 1); // Dead former giver.
+    c6::test::ConstructionFixture f;
+    c6::visibility::Manager sight{f.game};
+    f.game.map = &f.map;
+    f.game.allocation = {sender, city};
+    f.game.lists.alive = f.game.lists.ever_alive = f.game.allocation;
+    sight.Initialize(16, 12, true, false);
+    g.relations.effects.sight = &sight;
+    p.capital_plot = f.p->index;
+    std::string events;
+    from.observe = [&](const auto&, Signal signal) {
+        events += signal == Signal::SendTokenNotification ? "notice " : "block ";
+    };
+    o.signals.log = [&](Id a, Id b, bool) {
+        check(a == sender && b == city && sight.GetVisibility(sender).IsRevealed(f.neighbor(0)->index) &&
+              !sight.GetVisibility(sender).IsVisible(f.p->index), "reveal without sight before awards");
+        from.influence.SetTokensOnFirstToMeet(owner, 0);
+        events += "token ";
+    };
+    o.signals.first_meet = [&](auto hash, Id a, Id b, Id amount) {
+        check(hash == 0x651da64a && a == sender && b == city && amount == 2,
+              "meeting notice uses fixed initial award");
+        events += "first ";
+    };
+    o.OnPlayersMet(rival, sender, city);
+    o.OnPlayersMet(sender, sender, none);
+    o.OnPlayersMet(sender, sender, rival);
+    check(events.empty() && !sight.GetVisibility(sender).IsRevealed(f.p->index), "invalid or major pair");
+    o.OnPlayersMet(sender, sender, city);
+    o.OnPlayersMet(city, city, sender);
+    check(events == "notice block notice token token first notice " && p.received[sender] == 2 &&
+          from.influence.tokens_to_give == 2 && !from.influence.IsGivingTokensConsidered(),
+          "both listeners notify, only first awards");
+    events.clear();
+    from.influence.tokens_to_give = 0;
+    p.received[sender] = 0;
+    p.levy.suzerain = rival;
+    g.relations.SetHasMet(rival, city, 1);
+    g.relations.war_types[g.relations.index(sender, rival)] = 1;
+    o.declare_war = [&](Id a, Id b, auto type, bool x, bool y, bool z) {
+        check(a == city && b == sender && type == 0x5064ce64 && !x && !y && !z, "follow existing war");
+        events += "war ";
+    };
+    o.OnPlayersMet(city, city, sender);
+    check(events == "war " && !p.received[sender], "prior living contact suppresses award only");
+    o.ever_alive.clear();
+    p.influence.tokens_on_first_to_meet = 1;
+    p.blocked_from.set(sender);
+    o.OnPlayersMet(city, city, sender);
+    check(events == "war first war " && !p.received[sender], "listener bonus, rejected grants still notify");
+}
+
+void route() {
+    Game g;
+    auto& o = g.orders;
+    auto& p = o.players.at(city);
+    auto& from = o.players.at(sender).influence;
+    constexpr c6::WorkerCityID a{sender, 4}, b{city, 5};
+    from.SetTokensOnTradeRouteStarted(owner, 3);
+    o.OnTradeRouteStarted(sender, a, b);
+    g.relations.SetHasMet(sender, city, 1);
+    o.OnTradeRouteStarted(city, a, b);
+    o.OnTradeRouteStarted(sender, {sender, UINT32_MAX}, b);
+    o.OnTradeRouteStarted(sender, a, {city, UINT32_MAX});
+    p.blocked_from.set(sender);
+    o.OnTradeRouteStarted(sender, a, b);
+    check(!p.received[sender], "invalid, unmet, blocked or non-origin listener");
+    p.blocked_from.reset();
+    o.signals.log = [&](Id, Id, bool) { from.SetTokensOnTradeRouteStarted(owner, 1); };
+    o.OnTradeRouteStarted(sender, a, b);
+    check(p.received[sender] == 1 && !from.tokens_to_give, "route rereads bonus after each free grant");
+}
+
+void conflict() {
+    Game g;
+    auto& o = g.orders;
+    auto& p = o.players.at(city);
+    p.levy.suzerain = sender;
+    std::vector<Id> events;
+    o.declare_war = [&](Id a, Id b, auto type, bool x, bool y, bool z) {
+        check(a == city && type == 0x5064ce64 && !x && !y && !z, "city-state war type");
+        events.push_back(b);
+        p.levy.suzerain = rival;
+    };
+    o.make_peace = [&](Id a, Id b, bool flag) {
+        check(a == city && !flag, "city-state peace");
+        events.push_back(b);
+        p.levy.suzerain = sender;
+    };
+    o.players.at(2).kind = Kind::free_cities;
+    o.OnWarDeclared(city, 2, sender, 9);
+    o.OnWarDeclared(city, sender, city, 9);
+    o.OnPeaceDeclared(city, sender, 2);
+    o.OnPeaceDeclared(city, city, sender);
+    check(events.empty(), "participants and free cities excluded");
+    o.OnWarDeclared(city, sender, rival, 9);
+    o.OnPeaceDeclared(city, rival, sender);
+    check(events == std::vector<Id>{rival, sender, sender, rival}, "recheck control after each call");
+    std::vector<bool> disabled;
+    o.signals.unique_bonus = [&](Id id, bool value) {
+        check(id == city && value == o.IsSuzerainUniqueBonusDisabled(city), "current bonus state");
+        disabled.push_back(value);
+    };
+    o.ChangeSuzerainUniqueBonusDisabledCount(city, 0);
+    o.ChangeSuzerainUniqueBonusDisabledCount(city, 1);
+    o.ChangeSuzerainUniqueBonusDisabledCount(city, 1);
+    o.ChangeSuzerainUniqueBonusDisabledCount(city, -3);
+    o.game_present = false;
+    o.ChangeSuzerainUniqueBonusDisabledCount(city, 1);
+    check(disabled == std::vector<bool>{true, true, false} && !p.unique_bonus_disabled &&
+          !o.IsSuzerainUniqueBonusDisabled(city), "signed disable count dispatches every nonzero game change");
+}
+
+void destruction() {
+    Game g;
+    auto& o = g.orders;
+    auto& p = o.players.at(city);
+    o.ever_alive = {2, city, sender, rival};
+    p.received[sender] = p.received[rival] = p.received[city] = p.received[2] = p.received[4] = 1;
+    p.virtual_tokens[sender] = p.maximum[sender] = 1;
+    std::vector<Id> removed;
+    o.signals.received = [&](Id, Id id, Id) { removed.push_back(id); };
+    o.OnPlayerDestroyed(city, none);
+    o.game_present = false;
+    o.OnPlayerDestroyed(city, sender);
+    o.game_present = true;
+    o.uninitializing = true;
+    o.OnPlayerDestroyed(city, city);
+    check(removed.empty(), "destruction guards");
+    o.uninitializing = false;
+    o.OnPlayerDestroyed(city, sender);
+    check(removed == std::vector<Id>{sender} && p.received[rival], "remove destroyed sender only");
+    p.received[sender] = 1;
+    o.OnPlayerDestroyed(city, city);
+    check(removed == std::vector<Id>{sender, 2, sender, rival} && p.received[city] && p.received[4] &&
+          p.maximum[sender] && p.virtual_tokens[sender], "clear historical real grants in roster order");
+    p.received[rival] = 1;
+    o.ClearAllTokensReceived(city);
+    check(!p.received[rival] && removed.size() == 5, "explicit clear");
+}
+
+void liberation() {
+    Game g;
+    auto& o = g.orders;
+    auto& p = o.players.at(city);
+    o.ever_alive = o.alive;
+    c6::religion::PlayerReligion faith{city};
+    c6::found_city::Record record{{city, 1}, faith};
+    p.received[rival] = 2;
+    o.OnCityLiberated(city, sender, nullptr);
+    o.OnCityLiberated(city, sender, &record);
+    record.original_capital = true;
+    record.identity.original_owner = rival;
+    o.OnCityLiberated(city, sender, &record);
+    record.identity.original_owner = city;
+    o.OnCityLiberated(rival, sender, &record);
+    check(p.received[rival] == 2, "liberation requires original owner and original capital");
+    o.OnCityLiberated(city, 2, &record);
+    check(!p.received[rival], "clear before liberator eligibility");
+    p.received[rival] = 2;
+    o.liberated_envoys = [&]() -> std::optional<Id> {
+        check(!p.received[rival], "era after clear");
+        return 4;
+    };
+    int calls = 0;
+    o.make_peace = [&](Id a, Id b, bool forced) {
+        check(!forced && a == city && b == sender && p.received[sender] == 4 &&
+              p.levy.suzerain == sender, "peace after era grant");
+        ++calls;
+    };
+    o.OnCityLiberated(city, sender, &record);
+    check(calls == 1, "liberation grants directly without prior contact");
+}
+
+void control_grant() {
+    Game g;
+    auto& o = g.orders;
+    auto& p = o.players.at(city);
+    o.ever_alive = {2, city, sender, rival};
+    int calls = 0;
+    o.make_peace = [&](Id a, Id b, bool forced) {
+        check(a == sender && b == city && forced, "peace before grant");
+        ++calls;
+    };
+    o.GrantPlayerSuzerainship(city, none);
+    o.GrantPlayerSuzerainship(city, sender);
+    check(calls == 1 && !p.received[sender], "valid sender makes peace even without any eligible target");
+    g.relations.SetHasMet(sender, city, 1);
+    o.GrantPlayerSuzerainship(city, sender);
+    check(p.received[sender] == 3 && p.levy.suzerain == sender, "minimum grant");
+    p.blocked_from.set(sender);
+    g.levy[2].level = CivilizationLevel{false, true};
+    o.alive.push_back(2);
+    g.relations.SetHasMet(sender, 2, 1);
+    p.received[rival] = 5;
+    p.virtual_tokens[rival] = 1;
+    o.GrantPlayerSuzerainship(city, sender);
+    check(p.received[sender] == 7 && calls == 3, "other target qualifies, top effective total plus one");
+    p.received[2] = 1;
+    p.received[city] = 1;
+    o.signals.received = [&](Id, Id, Id) { p.levy.suzerain = rival; };
+    o.RemoveNonSuzerainTokens(city);
+    check(!p.received[2] && !p.received[rival] && p.received[sender] == 7 && p.received[city] &&
+          p.virtual_tokens[rival] == 1, "preserve initial suzerain and self across changes");
+}
+
+void yields() {
+    Game g;
+    auto& o = g.orders;
+    auto& p = o.players.at(sender);
+    p.Initialize(sender, 3);
+    p.SetYieldPerGivenToken(0, 130);
+    p.ChangeYieldPerGivenToken(0, -1);
+    p.SetYieldPerTributary(1, 257);
+    p.ChangeYieldPerTributary(1, 256);
+    p.SetYieldModifierPerTributary(2, 1);
+    p.ChangeYieldModifierPerTributary(2, 300);
+    check(p.GetYieldPerGivenToken(0) == 129 && p.GetYieldPerTributary(1) == 513 &&
+          p.GetYieldModifierPerTributary(2) == 301 && !o.GetYieldFromTributaries(sender, 1) &&
+          !o.GetYieldModifierFromTributaries(sender, 2) && !o.GetYieldFromGivenTokens(sender, 0),
+          "independent Q8 rates without tokens");
+    auto& target = o.players.at(city);
+    target.received[sender] = 3;
+    target.virtual_tokens[sender] = 1;
+    target.modifier[sender] = 50;
+    target.levy.suzerain = sender;
+    g.levy[rival].suzerain = g.levy[2].suzerain = sender;
+    check(o.GetYieldFromGivenTokens(sender, 0) == 774 && o.GetYieldFromTributaries(sender, 1) == 1026 &&
+          o.GetYieldModifierFromTributaries(sender, 2) == 602, "effective tokens and live tributaries");
+    p.SetYieldPerGivenToken(3, 5);
+    p.ChangeYieldPerTributary(none, 5);
+    p.SetYieldModifierPerTributary(none, 5);
+    check(!p.GetYieldPerGivenToken(3) && !p.GetYieldPerTributary(none) &&
+          !p.GetYieldModifierPerTributary(none), "out-of-range yield queries");
+    p.ChangeYieldPerTributary(1, std::numeric_limits<Id>::max());
+    p.SetYieldModifierPerTributary(2, -1);
+    target.modifier[sender] = 0;
+    target.received[sender] = -2;
+    check(p.GetYieldPerTributary(1) < 0 && !o.GetYieldFromTributaries(sender, 1) &&
+          !o.GetYieldModifierFromTributaries(sender, 2) && !o.GetYieldFromGivenTokens(sender, 0),
+          "nonpositive rates and counts give zero");
+    target.received[sender] = 0x7fffff;
+    check(o.GetYieldFromGivenTokens(sender, 0) == -1082130432, "count wraps in Q8 before multiply");
+}
+
+void resources() {
+    using enum c6::ResourceOwnership;
+    Game g;
+    auto& o = g.orders;
+    auto& p = o.players.at(city);
+    c6::plot_yield::Definitions defs{{0, 1, 2, 3, 4, 5}};
+    defs.resources = {{1, 0, "RESOURCECLASS_LUXURY"}, {2, 0, "RESOURCECLASS_STRATEGIC"},
+                      {3, 0, "RESOURCECLASS_STRATEGIC"}, {4, 0, "RESOURCECLASS_LUXURY"}};
+    std::vector<std::optional<c6::ResourceConsumption>> rules{
+        std::nullopt, c6::ResourceConsumption{true, 0, 0, 100},
+        c6::ResourceConsumption{false, 0, 0, 0}, std::nullopt};
+    c6::PlayerResources a{c6::Economic{100}, rules}, b{c6::Economic{100}, rules}, stock{c6::Economic{100}, rules};
+    c6::Treasury treasury{0};
+    c6::TreasuryInputs gold;
+    c6::deals::Context deals;
+    deals.players.emplace(city, c6::deals::Player{treasury, gold, stock});
+    deals.players.emplace(sender, c6::deals::Player{treasury, gold, a});
+    deals.players.emplace(rival, c6::deals::Player{treasury, gold, b});
+    deals.consumption = rules;
+    deals.definitions = &defs;
+    constexpr Id rows[]{0, 1, 2, 3};
+    o.resources = rows;
+    o.deals = &deals;
+    check(!o.IsResourceLuxury(none) && !o.IsResourceStrategic(none) && o.IsResourceLuxury(0) &&
+          !o.IsResourceLuxury(1) && o.IsResourceStrategic(1) && !o.IsResourceStrategic(0),
+          "resource class from definition");
+    stock.ChangeResourceAmount(0, Owned, 4);
+    stock.ChangeReservedResourceAmount(0, 1);
+    stock.ChangeResourceAmount(1, Owned, 2);
+    o.IncrementCopyStrategicsCount(city, city);
+    o.IncrementCopyStrategicsCount(city, 64);
+    o.DecrementCopyStrategicsCount(none, rival);
+    o.IncrementCopyStrategicsCount(city, rival);
+    o.IncrementCopyStrategicsCount(city, rival);
+    o.DecrementCopyStrategicsCount(city, rival);
+    check(o.GetCopyStrategicsCount(city, rival) == 1 && !o.GetCopyStrategicsCount(city, none) &&
+          !o.GetCopyStrategicsCount(city, city) && !b.GetResourceAmount(1, Owned), "no retroactive stock");
+    o.IncrementCopyLuxuriesCount(city, city);
+    o.DecrementCopyLuxuriesCount(city, 64);
+    o.IncrementCopyLuxuriesCount(city, rival);
+    o.IncrementCopyLuxuriesCount(city, rival);
+    o.DecrementCopyLuxuriesCount(city, rival);
+    check(!p.copy_luxuries[city] && b.GetResourceAmount(0, Imported) == 3 &&
+          !b.GetResourceAmount(1, Owned) && !b.GetResourceAmount(3, Imported), "first copy uses net luxury");
+    p.levy.suzerain = sender;
+    o.OnPlayerResourcesChanged(city, rival, 1, Owned, 5);
+    o.OnPlayerResourcesChanged(city, city, 1, Imported, 5);
+    o.OnPlayerResourcesChanged(city, city, 1, Owned, 0);
+    std::vector<Id> order;
+    deals.players.at(sender).effects.amount_changed = [&](Id, auto, Id) { order.push_back(sender); };
+    deals.players.at(rival).effects.amount_changed = [&](Id, auto, Id) { order.push_back(rival); };
+    auto& effects = deals.players.at(city).effects;
+    effects.amount_changed = [&](Id id, auto kind, Id amount) {
+        order.push_back(city);
+        o.OnPlayerResourcesChanged(city, city, id, kind, amount);
+    };
+    stock.ChangeResourceAmount(1, Owned, 4, effects);
+    check(order == std::vector<Id>{city, sender, city, rival} && stock.GetResourceAmount(1, Owned) == 2 &&
+          a.GetResourceAmount(1, Owned) == 4 && b.GetResourceAmount(1, Owned) == 4,
+          "transfer before copy, nested negative delta does not recurse");
+    stock.ChangeResourceAmount(2, Owned, 2, effects);
+    check(a.GetResourceAmount(2, Imported) == 2 && !b.GetResourceAmount(2, Imported),
+          "nonaccumulating strategic only imports to suzerain");
+    stock.ChangeResourceAmount(0, Owned, 3, effects);
+    stock.ChangeResourceAmount(0, Owned, -1, effects);
+    check(a.GetResourceAmount(0, Imported) == 2 && b.GetResourceAmount(0, Imported) == 5,
+          "both suzerain and positive luxury copy track signed deltas");
+    o.DecrementCopyLuxuriesCount(city, rival);
+    o.DecrementCopyLuxuriesCount(city, rival);
+    o.DecrementCopyStrategicsCount(city, rival);
+    o.DecrementCopyStrategicsCount(city, rival);
+    check(!b.GetResourceAmount(0, Imported) && p.copy_luxuries[rival] == -1 &&
+          o.GetCopyStrategicsCount(city, rival) == -1, "last luxury removal and signed counters");
+}
+
+void effects() {
+    Game g;
+    auto& o = g.orders;
+    auto& p = o.players.at(sender);
+    p.Initialize(sender, 3);
+    AdjustInfluencePointsPerTurn rate;
+    int reports = 0;
+    p.observe = [&](const auto&, Signal signal) {
+        check(signal == Signal::InfluenceChanged, "rate observer");
+        ++reports;
+    };
+    check(rate.Initialize(511) && rate.Apply(p) && p.influence.base_points_per_turn_q8 == 256 &&
+          rate.Remove(p) && !p.influence.base_points_per_turn_q8 && reports == 2,
+          "floor amount to whole points before granting");
+    AdjustDisableInfluence pause;
+    check(pause.Initialize(std::nullopt) && pause.SupportsRemove() && pause.Apply(p) &&
+          !p.influence.not_earning_points && pause.Remove(p) && p.influence.not_earning_points,
+          "removal writes inverse of default");
+    check(pause.Initialize(true) && pause.Apply(p) && p.influence.not_earning_points &&
+          pause.Remove(p) && !p.influence.not_earning_points, "disable and restore");
+    AdjustPlayerOpenBordersFromInfluence borders;
+    check(!borders.Initialize(std::nullopt) && borders.Initialize(sender) && borders.Apply(o, city) &&
+          g.diplomacy[sender].open_borders_from[city] && borders.Remove(o, city) &&
+          !g.diplomacy[sender].open_borders_from[city], "player interface required for borders");
+    const Player minor{city, true, CivilizationLevel{false, true}};
+    auto& city_state = o.players.at(city).influence;
+    AdjustDuplicateFirstInfluenceToken first;
+    check(first.Initialize(513) && !first.Apply(city_state, minor) &&
+          !city_state.GetDuplicateFirstTokens() && !first.Remove(city_state, minor) &&
+          first.Apply(p.influence, owner) && p.influence.GetDuplicateFirstTokens() == 2 &&
+          first.Remove(p.influence, owner) && !p.influence.GetDuplicateFirstTokens(),
+          "first modifier eligibility and removal");
+    AdjustPlayerTokenOnFirstMeeting meeting;
+    check(meeting.Initialize(513) && !meeting.Apply(city_state, minor) &&
+          !city_state.GetTokensOnFirstToMeet() && !meeting.Remove(city_state, minor) &&
+          meeting.Apply(p.influence, owner) && p.influence.GetTokensOnFirstToMeet() == 2 &&
+          meeting.Remove(p.influence, owner) && !p.influence.GetTokensOnFirstToMeet(),
+          "meeting modifier eligibility and removal");
+    AdjustPlayerTokenOnTradeRouteStarted route;
+    check(route.Initialize(513) && !route.Apply(city_state, minor) &&
+          !city_state.GetTokensOnTradeRouteStarted() && !route.Remove(city_state, minor) &&
+          route.Apply(p.influence, owner) && p.influence.GetTokensOnTradeRouteStarted() == 2 &&
+          route.Remove(p.influence, owner) && !p.influence.GetTokensOnTradeRouteStarted(),
+          "route modifier eligibility and removal");
+    AdjustDuplicateInfluenceTokenWhenRivalGovernment rival_bonus;
+    check(rival_bonus.Initialize(513) && rival_bonus.Apply(city_state, minor) &&
+          !city_state.GetDuplicateTokensWhenRivalGovernment() && rival_bonus.Remove(city_state, minor) &&
+          rival_bonus.Apply(p.influence, owner) && p.influence.GetDuplicateTokensWhenRivalGovernment() == 2 &&
+          rival_bonus.Remove(p.influence, owner) && !p.influence.GetDuplicateTokensWhenRivalGovernment(),
+          "rival_bonus modifier eligibility and removal");
+    AdjustDuplicateInfluenceTokenWhenTradeRouteTo trade;
+    check(trade.Initialize(513) && trade.Apply(city_state, minor) &&
+          !city_state.GetDuplicateTokensWhenTradeRouteTo() && trade.Remove(city_state, minor) &&
+          trade.Apply(p.influence, owner) && p.influence.GetDuplicateTokensWhenTradeRouteTo() == 2 &&
+          trade.Remove(p.influence, owner) && !p.influence.GetDuplicateTokensWhenTradeRouteTo(),
+          "trade modifier eligibility and removal");
+    AdjustDuplicateInfluenceTokenWhenSameReligion religion;
+    check(religion.Initialize(513) && religion.Apply(city_state, minor) &&
+          !city_state.GetDuplicateTokensWhenSameReligion() && religion.Remove(city_state, minor) &&
+          religion.Apply(p.influence, owner) && p.influence.GetDuplicateTokensWhenSameReligion() == 2 &&
+          religion.Remove(p.influence, owner) && !p.influence.GetDuplicateTokensWhenSameReligion(),
+          "religion modifier eligibility and removal");
+    AdjustPlayerYieldChangePerTributary tributary;
+    check(tributary.Initialize(2, -1) && tributary.Apply(p) && p.GetYieldPerTributary(2) == -256 &&
+          tributary.Remove(p) && !p.GetYieldPerTributary(2), "tributary effect signed floor");
+    AdjustPlayerYieldChangePerUsedInfluenceToken used;
+    check(used.Initialize(2, -1) && used.Apply(p) && p.GetYieldPerGivenToken(2) == -256 &&
+          used.Remove(p) && !p.GetYieldPerGivenToken(2), "used effect signed floor");
+    AdjustPlayerYieldModifierPerTributary modifier;
+    check(modifier.Initialize(2, -1) && modifier.Apply(p) && p.GetYieldModifierPerTributary(2) == -256 &&
+          modifier.Remove(p) && !p.GetYieldModifierPerTributary(2), "modifier effect signed floor");
+    check(used.Initialize(std::nullopt, std::nullopt) && !used.yield && !used.amount,
+          "absent definition and amount both default to zero");
+}
+
 void counts() {
     Game g;
     auto& o = g.orders;
@@ -560,6 +1027,16 @@ void operation() {
 } // namespace
 
 int main() {
+    lifecycle();
+    meeting();
+    route();
+    conflict();
+    destruction();
+    liberation();
+    control_grant();
+    yields();
+    resources();
+    effects();
     counts();
     borders();
     selection();
