@@ -79,3 +79,9 @@ public:
 };
 
 } // namespace c6::components
+
+#if 0 // XP2 scaffold: outside stock declarations
+// XP2 declaration 0x2bef0e0
+// DWARF Rules_Placement.cpp:60; GameCore::Rules::Placement::Get()
+GameCore::Rules::Placement::Instance & GameCore::Rules::Placement::Get();
+#endif // XP2 scaffold: outside stock declarations

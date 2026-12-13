@@ -132,3 +132,9 @@ struct UnitStart {
 };
 
 }  // namespace c6
+
+#if 0 // XP2 scaffold: outside stock declarations
+// XP2 declaration 0x2bf3fa0
+// DWARF Rules_Units.cpp:58; GameCore::Rules::Units::Get()
+GameCore::Rules::Units::Instance & GameCore::Rules::Units::Get();
+#endif // XP2 scaffold: outside stock declarations

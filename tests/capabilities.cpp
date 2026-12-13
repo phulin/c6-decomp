@@ -253,3 +253,11 @@ void test_0x290df70() {
     throw "TODO: verify 0x290df70";
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold: outside stock tests
+// XP2 test 0x2965910
+// DWARF Game_Capabilities.cpp:227; GameCore::Game::Capabilities::Get()
+void test_2965910() {
+    throw "TODO: verify 0x2965910";
+}
+#endif // XP2 scaffold: outside stock tests

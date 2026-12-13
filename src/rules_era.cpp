@@ -58,3 +58,11 @@ GameCore::EraTypes GameCore::Rules::Era::Shared::Instance::GetEraOfPrereqs(GameC
     throw "TODO: reconstruct 0x26ae150";
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold: outside stock definitions
+// XP2 pending 0x2be60e0
+// DWARF Rules_Era.cpp:30
+GameCore::Rules::Era::Instance & GameCore::Rules::Era::Get() {
+    throw "TODO: reconstruct 0x2be60e0";
+}
+#endif // XP2 scaffold: outside stock definitions

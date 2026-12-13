@@ -5483,3 +5483,31 @@ void test_0x263ee60() {
     throw "TODO: verify 0x263ee60";
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold: outside stock tests
+// XP2 test 0x2a56070
+// DWARF xutility.h:799; eastl::move_backward<GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**>(GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**)
+void test_2a56070() {
+    throw "TODO: verify 0x2a56070";
+}
+// XP2 test 0x2a560c0
+// DWARF memory.h:335; eastl::uninitialized_move_ptr<GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**>(GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**)
+void test_2a560c0() {
+    throw "TODO: verify 0x2a560c0";
+}
+// XP2 test 0x2a56150
+// DWARF xutility.h:747; eastl::move_backward_generic_iterator<false, false>::do_move<GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**>(GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**)
+void test_2a56150() {
+    throw "TODO: verify 0x2a56150";
+}
+// XP2 test 0x2a56160
+// DWARF xutility.h:722; eastl::move_backward_chooser<GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**>(GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**)
+void test_2a56160() {
+    throw "TODO: verify 0x2a56160";
+}
+// XP2 test 0x2a56170
+// DWARF xutility.h:712; eastl::move_backward_impl<true, std::__1::random_access_iterator_tag>::do_move<GameCore::Definition::TurnPhase const*>(GameCore::Definition::TurnPhase const* const*, GameCore::Definition::TurnPhase const* const*, GameCore::Definition::TurnPhase const**)
+void test_2a56170() {
+    throw "TODO: verify 0x2a56170";
+}
+#endif // XP2 scaffold: outside stock tests

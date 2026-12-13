@@ -50,3 +50,11 @@ GameCore::Rules::Buildings::Shared::Instance::Instance() {
     throw "TODO: reconstruct 0x26ac030";
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold: outside stock definitions
+// XP2 pending 0x2bd3f40
+// DWARF Rules_Buildings.cpp:30
+GameCore::Rules::Buildings::Instance & GameCore::Rules::Buildings::Get() {
+    throw "TODO: reconstruct 0x2bd3f40";
+}
+#endif // XP2 scaffold: outside stock definitions

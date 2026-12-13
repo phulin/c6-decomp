@@ -1286,3 +1286,11 @@ void test_0x2c2ca60() {
     throw "TODO: verify 0x2c2ca60";
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold: outside stock tests
+// XP2 test 0x2bd88a0
+// DWARF Rules_Combat.cpp:73; GameCore::Rules::Combat::Get()
+void test_2bd88a0() {
+    throw "TODO: verify 0x2bd88a0";
+}
+#endif // XP2 scaffold: outside stock tests

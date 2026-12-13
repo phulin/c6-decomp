@@ -1046,3 +1046,11 @@ AutoVariableString c6::diplomacy::PromiseData::toString() const {
     throw "TODO: reconstruct 0x2ab8b40";
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold: outside stock definitions
+// XP2 pending 0x2be2670
+// DWARF Rules_Diplomacy.cpp:38
+GameCore::Rules::Diplomacy::Instance & GameCore::Rules::Diplomacy::Get() {
+    throw "TODO: reconstruct 0x2be2670";
+}
+#endif // XP2 scaffold: outside stock definitions

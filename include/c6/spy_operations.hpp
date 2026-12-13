@@ -1234,3 +1234,9 @@ public:
 
 } // namespace xp2
 } // namespace c6::spy_operations
+
+#if 0 // XP2 scaffold: outside stock declarations
+// XP2 declaration 0x2be6270
+// DWARF Rules_Espionage.cpp:56; GameCore::Rules::Espionage::Get()
+GameCore::Rules::Espionage::Instance & GameCore::Rules::Espionage::Get();
+#endif // XP2 scaffold: outside stock declarations

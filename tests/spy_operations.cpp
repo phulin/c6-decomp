@@ -3902,3 +3902,11 @@ void test_0x23aea50() {
     throw "TODO: verify 0x23aea50";
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold: outside stock tests
+// XP2 test 0x2be6270
+// DWARF Rules_Espionage.cpp:56; GameCore::Rules::Espionage::Get()
+void test_2be6270() {
+    throw "TODO: verify 0x2be6270";
+}
+#endif // XP2 scaffold: outside stock tests

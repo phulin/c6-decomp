@@ -71,3 +71,11 @@ void test_0x26ae150() {
     throw "TODO: verify 0x26ae150";
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold: outside stock tests
+// XP2 test 0x2be60e0
+// DWARF Rules_Era.cpp:30; GameCore::Rules::Era::Get()
+void test_2be60e0() {
+    throw "TODO: verify 0x2be60e0";
+}
+#endif // XP2 scaffold: outside stock tests

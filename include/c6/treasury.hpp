@@ -451,3 +451,9 @@ public:
 };
 
 }  // namespace c6
+
+#if 0 // XP2 scaffold: outside stock declarations
+// XP2 declaration 0x2be2dd0
+// DWARF Rules_Economic.cpp:63; GameCore::Rules::Economic::Get()
+GameCore::Rules::Economic::Instance & GameCore::Rules::Economic::Get();
+#endif // XP2 scaffold: outside stock declarations

@@ -474,3 +474,9 @@ public:
 };
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold: outside stock declarations
+// XP2 declaration 0x2bd88a0
+// DWARF Rules_Combat.cpp:73; GameCore::Rules::Combat::Get()
+GameCore::Rules::Combat::Instance & GameCore::Rules::Combat::Get();
+#endif // XP2 scaffold: outside stock declarations

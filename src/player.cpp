@@ -1919,3 +1919,11 @@ GameCore::Player::Manager::PropertyMap & GameCore::Player::Manager::EditDefaultP
     throw "TODO: reconstruct 0x2b52fe0";
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold: outside stock definitions
+// XP2 pending 0x2bf1370
+// DWARF Rules_Player.cpp:60
+GameCore::Rules::Players::Instance & GameCore::Rules::Players::Get() {
+    throw "TODO: reconstruct 0x2bf1370";
+}
+#endif // XP2 scaffold: outside stock definitions

@@ -2801,3 +2801,11 @@ void test_0x2a539b0() {
     throw "TODO: verify 0x2a539b0";
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold: outside stock tests
+// XP2 test 0x2bece60
+// DWARF Rules_Movement.cpp:53; GameCore::Rules::Movement::Get()
+void test_2bece60() {
+    throw "TODO: verify 0x2bece60";
+}
+#endif // XP2 scaffold: outside stock tests

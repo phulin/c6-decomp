@@ -2994,3 +2994,11 @@ AutoVariableString GameCore::Pathfinder::ResultNode::toString() const {
     throw "TODO: reconstruct 0x2a539b0";
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold: outside stock definitions
+// XP2 pending 0x2bece60
+// DWARF Rules_Movement.cpp:53
+GameCore::Rules::Movement::Instance & GameCore::Rules::Movement::Get() {
+    throw "TODO: reconstruct 0x2bece60";
+}
+#endif // XP2 scaffold: outside stock definitions

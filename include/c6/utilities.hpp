@@ -68,3 +68,27 @@ private:
 };
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold: outside stock declarations
+// XP2 declaration 0x233d560
+// DWARF GameEffects_Utilities.cpp:109; GameEffects::StringOrEmpty(char const*)
+std::string GameEffects::StringOrEmpty(char const*);
+// XP2 declaration 0x244c060
+// DWARF GameEffects_Utilities.h:82; GameEffects::MakeHash(unsigned long&)
+void GameEffects::MakeHash(unsigned long&);
+// XP2 declaration 0x2d57760
+// DWARF Utilities.cpp:19; GameCore::Utilities::GetLazyHasher()
+Crypto::CRC & GameCore::Utilities::GetLazyHasher();
+// XP2 declaration 0x2d57820
+// DWARF Utilities.cpp:61; GameCore::Utilities::GetChecksumSeed()
+uint GameCore::Utilities::GetChecksumSeed();
+// XP2 declaration 0x2d57830
+// DWARF Utilities.cpp:67; GameCore::Utilities::MakeChecksum(void const*, unsigned int, unsigned int)
+uint GameCore::Utilities::MakeChecksum(void const*, unsigned int, unsigned int);
+// XP2 declaration 0x2d578c0
+// DWARF Utilities.cpp:99; GameCore::Utilities::Range(int, int, int)
+int GameCore::Utilities::Range(int, int, int);
+// XP2 declaration 0x2d57bf0
+// DWARF Utilities.cpp:301; GameCore::Utilities::GetAliasArray(unsigned int)
+const GameCore::Utilities::AliasArray & GameCore::Utilities::GetAliasArray(unsigned int);
+#endif // XP2 scaffold: outside stock declarations

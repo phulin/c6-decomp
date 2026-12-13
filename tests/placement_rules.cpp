@@ -658,3 +658,11 @@ void test_0x2bef330() {
     throw "TODO: verify 0x2bef330";
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold: outside stock tests
+// XP2 test 0x2bef0e0
+// DWARF Rules_Placement.cpp:60; GameCore::Rules::Placement::Get()
+void test_2bef0e0() {
+    throw "TODO: verify 0x2bef0e0";
+}
+#endif // XP2 scaffold: outside stock tests

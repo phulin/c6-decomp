@@ -938,3 +938,11 @@ std::__1::enable_if_t<std::is_arithmetic<int>::value || std::is_same<int, FixedP
     throw "TODO: reconstruct 0x2195000";
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold: outside stock definitions
+// XP2 pending 0x2bf59f0
+// DWARF Rules_Yield.cpp:66
+GameCore::Rules::Yields::Instance & GameCore::Rules::Yields::Get() {
+    throw "TODO: reconstruct 0x2bf59f0";
+}
+#endif // XP2 scaffold: outside stock definitions

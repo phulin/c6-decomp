@@ -41,3 +41,30 @@ public:
 };
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold: outside stock declarations
+// XP2 declaration 0x233ef40
+// DWARF GameEffects_ExternalTypes.cpp:261; GameEffects::MakeObject(GameCore::TeamTypes)
+GameEffects::ModifierObjectReference GameEffects::MakeObject(GameCore::TeamTypes);
+// XP2 declaration 0x2341a20
+// DWARF GameEffects_ExternalTypes.cpp:325; GameEffects::MakeObject(GameEffects::ImprovementReference const&)
+GameEffects::ModifierObjectReference GameEffects::MakeObject(GameEffects::ImprovementReference const&);
+// XP2 declaration 0x239e330
+// DWARF GameEffects_ExternalTypes.cpp:330; GameEffects::MakeObject(std::__1::tuple<GameCore::PlayerTypes, GameCore::PlayerTypes, GameCore::AllianceTypes> const&)
+GameEffects::ModifierObjectReference GameEffects::MakeObject(std::tuple<GameCore::PlayerTypes, GameCore::PlayerTypes, GameCore::AllianceTypes> const&);
+// XP2 declaration 0x239f940
+// DWARF GameEffects_ExternalTypes.cpp:165; GameEffects::MakeObject(GameCore::Governor::Instance const*, GameEffects::GovernorSubType, int)
+GameEffects::ModifierObjectReference GameEffects::MakeObject(GameCore::Governor::Instance const*, GameEffects::GovernorSubType, int);
+// XP2 declaration 0x23ddae0
+// DWARF GameEffects_ExternalTypes.cpp:96; GameEffects::MakeGameObject(GameEffects::GameSubType, int)
+GameEffects::ModifierObjectReference GameEffects::MakeGameObject(GameEffects::GameSubType, int);
+// XP2 declaration 0x23dde90
+// DWARF GameEffects_ExternalTypes.cpp:335; GameEffects::MakeObject(std::__1::tuple<GameCore::PlayerTypes, GameCore::EmergencyTypes, int> const&)
+GameEffects::ModifierObjectReference GameEffects::MakeObject(std::tuple<GameCore::PlayerTypes, GameCore::EmergencyTypes, int> const&);
+// XP2 declaration 0x23ddea0
+// DWARF GameEffects_ExternalTypes.cpp:355; GameEffects::MakeCongressObject()
+GameEffects::ModifierObjectReference GameEffects::MakeCongressObject();
+// XP2 declaration 0x2938ea0
+// DWARF GameEffects_ExternalTypes.h:60; GameEffects::MakeEmergencyReference(GameCore::PlayerTypes, GameCore::EmergencyTypes, int)
+GameEffects::EmergencyReference GameEffects::MakeEmergencyReference(GameCore::PlayerTypes, GameCore::EmergencyTypes, int);
+#endif // XP2 scaffold: outside stock declarations

@@ -61,3 +61,11 @@ void test_0x26ac030() {
     throw "TODO: verify 0x26ac030";
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold: outside stock tests
+// XP2 test 0x2bd3f40
+// DWARF Rules_Buildings.cpp:30; GameCore::Rules::Buildings::Get()
+void test_2bd3f40() {
+    throw "TODO: verify 0x2bd3f40";
+}
+#endif // XP2 scaffold: outside stock tests

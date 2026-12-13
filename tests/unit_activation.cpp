@@ -563,3 +563,11 @@ int main() {
         return 1;
     }
 }
+
+#if 0 // XP2 scaffold: outside stock tests
+// XP2 test 0x2bf3fa0
+// DWARF Rules_Units.cpp:58; GameCore::Rules::Units::Get()
+void test_2bf3fa0() {
+    throw "TODO: verify 0x2bf3fa0";
+}
+#endif // XP2 scaffold: outside stock tests

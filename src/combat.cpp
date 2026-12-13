@@ -1264,3 +1264,11 @@ AutoVariableString c6::combat::HealthReligionModifiers::toString() const {
     throw "TODO: reconstruct 0x2c2ca60";
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold: outside stock definitions
+// XP2 pending 0x2bd88a0
+// DWARF Rules_Combat.cpp:73
+GameCore::Rules::Combat::Instance & GameCore::Rules::Combat::Get() {
+    throw "TODO: reconstruct 0x2bd88a0";
+}
+#endif // XP2 scaffold: outside stock definitions

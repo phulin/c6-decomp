@@ -168,3 +168,9 @@ protected:
 };
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold: outside stock declarations
+// XP2 declaration 0x2bf1370
+// DWARF Rules_Player.cpp:60; GameCore::Rules::Players::Get()
+GameCore::Rules::Players::Instance & GameCore::Rules::Players::Get();
+#endif // XP2 scaffold: outside stock declarations

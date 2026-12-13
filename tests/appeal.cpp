@@ -801,3 +801,11 @@ void test_0x23f8b20() {
     throw "TODO: verify 0x23f8b20";
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold: outside stock tests
+// XP2 test 0x2bd34e0
+// DWARF Rules_Appeal.cpp:47; GameCore::Rules::Appeal::Get()
+void test_2bd34e0() {
+    throw "TODO: verify 0x2bd34e0";
+}
+#endif // XP2 scaffold: outside stock tests

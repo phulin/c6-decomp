@@ -91,3 +91,11 @@ void test_0x26ac590() {
     throw "TODO: verify 0x26ac590";
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold: outside stock tests
+// XP2 test 0x2bd40d0
+// DWARF Rules_Cities.cpp:64; GameCore::Rules::Cities::Get()
+void test_2bd40d0() {
+    throw "TODO: verify 0x2bd40d0";
+}
+#endif // XP2 scaffold: outside stock tests

@@ -923,3 +923,11 @@ AutoVariableString c6::CityGold::toString() const {
     throw "TODO: reconstruct 0x28890c0";
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold: outside stock definitions
+// XP2 pending 0x2be2dd0
+// DWARF Rules_Economic.cpp:63
+GameCore::Rules::Economic::Instance & GameCore::Rules::Economic::Get() {
+    throw "TODO: reconstruct 0x2be2dd0";
+}
+#endif // XP2 scaffold: outside stock definitions

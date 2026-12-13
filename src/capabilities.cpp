@@ -170,3 +170,11 @@ c6::capabilities::PlayerAllowances::~PlayerAllowances() {
     throw "TODO: reconstruct 0x290df70";
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold: outside stock definitions
+// XP2 pending 0x2965910
+// DWARF Game_Capabilities.cpp:227
+const GameCore::Game::Capabilities::Manager & GameCore::Game::Capabilities::Get() {
+    throw "TODO: reconstruct 0x2965910";
+}
+#endif // XP2 scaffold: outside stock definitions

@@ -90,3 +90,16 @@ void GameCore::Configuration::Map::Instance::BindEntries() {
     throw "TODO: reconstruct 0x28ea3c0";
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold: outside stock definitions
+// XP2 pending 0x28e5630
+// DWARF Configuration_Game.cpp:530
+const GameCore::Configuration::Game::Instance & GameCore::Configuration::Game::GetInstance() {
+    throw "TODO: reconstruct 0x28e5630";
+}
+// XP2 pending 0x28eaa30
+// DWARF Configuration_Map.cpp:263
+const GameCore::Configuration::Map::Instance & GameCore::Configuration::Map::GetInstance() {
+    throw "TODO: reconstruct 0x28eaa30";
+}
+#endif // XP2 scaffold: outside stock definitions
