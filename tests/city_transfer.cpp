@@ -1,4 +1,7 @@
 #include "c6/city_transfer.hpp"
+#include "c6/building_overrides.hpp"
+#include "c6/effect_owners.hpp"
+#include "c6/heroes.hpp"
 #include "c6/player_events.hpp"
 #include "c6/culture_operations.hpp"
 #include "c6/city_command_requests.hpp"
@@ -1257,6 +1260,146 @@ void removal() {
     check(!w.Find(key), "null-safe manager destruction");
 }
 
+void building_replacements() {
+    Fixture f;
+    auto& world = f.world;
+    auto& city = f.create();
+    auto& other = f.create(0, {6, 5});
+    auto& third = f.create(0, {19, 11});
+    auto& foreign = f.create(1, {4, 12});
+    auto& local = world.GreatWorks(city);
+    auto& second = world.GreatWorks(other);
+    auto& last = world.GreatWorks(third);
+    auto& outsider = world.GreatWorks(foreign);
+    relics::Rules slots;
+    slots.buildings.resize(3);
+    slots.definitions = {{4}};
+    slots.valid = {{7, 4}};
+    relics::Culture culture{f.gameplay, slots};
+    culture.works.emplace_back(0, 0, "First", 1);
+    culture.works.emplace_back(0, 0, "Second", 1);
+    world.culture = &culture;
+    city.buildings.entries.resize(3);
+    city.queue.construction_plots.assign(3, -1);
+    city.queue.buildings_q8.assign(3, 0);
+    const auto site = static_cast<std::int16_t>(f.map.GetPlotIndex(center));
+    city.buildings.entries[0] = {site, 1, true};
+    local.works = {{0, {{7, 0}, {7}, {7, 1}}}};
+    local.extra = {{0, 7, 1}, {2, 7, 9}};
+    second.works = last.works = outsider.works = {{0, {{7}}}};
+    std::array<BuildingDefinition, 3> defs{};
+    BuildingWork work;
+    work.center = site;
+    BuildingCompletion completion{city.buildings, 2};
+    completion.work = &work;
+    for (auto& def : defs) def.completion = &completion;
+    BuildingProduction production{defs};
+    PlayerBuildingProduction player;
+    BuildingTraits traits;
+    traits.civilization = std::span<const Int>{};
+    player.SetCanEverConstruct(defs, traits);
+    world.city_rules[0].buildings = &player;
+    production.player = &player;
+    production.great_works = &local;
+    production.slot_rules = &slots;
+    city.queue.effects.buildings = &production;
+    auto other_defs = defs;
+    BuildingCompletion other_completion{other.buildings, 2};
+    BuildingWork other_work;
+    other_completion.work = &other_work;
+    for (auto& def : other_defs) def.completion = &other_completion;
+    BuildingProduction other_production{other_defs};
+    other_production.player = &player;
+    other_production.great_works = &second;
+    other_production.slot_rules = &slots;
+    other.queue.effects.buildings = &other_production;
+    other.queue.entries = {{{ProductionKind::building, 0}}};
+    other.queue.buildings_q8.assign(3, 44);
+    other.queue.construction_plots.assign(3, -1);
+    BuildingOverrides changes{world, 0, defs, traits};
+    const Int links[] = {0, -1, 1};
+    defs[1].replaces = {links, 2};
+    defs[2].replaces = {links + 2, 1};
+    check(BuildingOverrides::AreSameOrReplacement(defs, -1, -1) &&
+          BuildingOverrides::AreSameOrReplacement(defs, 0, 1) &&
+          BuildingOverrides::AreSameOrReplacement(defs, 1, 0) &&
+          !BuildingOverrides::AreSameOrReplacement(defs, 0, 2) &&
+          !BuildingOverrides::AreSameOrReplacement(defs, -1, 1) &&
+          !BuildingOverrides::AreSameOrReplacement(defs, 1, 3), "only direct replacement links count");
+    const std::string types[]{"BUILDING_A", "BUILDING_B", "BUILDING_B"};
+    AdjustPlayerValidBuilding effect{types, [&](Int id) -> BuildingOverrides& {
+        check(id == 0, "target player");
+        return changes;
+    }};
+    auto definition = std::make_shared<modifiers::SimpleModifierDefinition>();
+    definition->arguments = {{"BuildingType", "building_b"}};
+    check(effect.GetTypeName() == "EFFECT_ADJUST_PLAYER_VALID_BUILDING" &&
+          effect.Initialize(definition) && effect.building == -1 && effect.base == -1 &&
+          effect.Apply(changes) && changes.replacements.empty(), "unknown building is a successful no-op");
+    definition->arguments = {{"BuildingType", "BUILDING_B"}, {"BuildingTypeToReplace", "BUILDING_A"}};
+    const modifiers::ArgumentProcessor args(definition, {});
+    check(effect.GetDefinitionIndex(args, "missing", -5) == -5 &&
+          effect.GetDefinitionIndex(args, "BuildingType", -5) == 1 && effect.Initialize(definition) &&
+          effect.building == 1 && effect.base == 0, "first exact match by building type");
+    modifiers::events::Objects objects{f.cities, f.plots, {}};
+    f.game.players[0].id = 0;
+    f.turns.players[0].valid = true;
+    auto subject = objects.MakeObject(&f.game.players.at(0));
+    check(!effect.Apply(objects.MakeObject(&city)) && !effect.Remove({}), "reject non-player subjects");
+    using Pair = BuildingOverrides::Pair;
+    check(BuildingOverrides::Conflicts({0, 1}, {0, 2}) &&
+          BuildingOverrides::Conflicts({0, 1}, {2, 1}) &&
+          !BuildingOverrides::Conflicts({0, 1}, {0, 1}) &&
+          !BuildingOverrides::Conflicts({0, 1}, {1, 0}), "one matching side blocks an override");
+    heroes::Manager heroes{world.pressure};
+    changes.heroes = &heroes;
+    std::string trace;
+    changes.hero_name = [&](Record& target, Int before, Int after) {
+        check(&target == &city && before == 0 && after == 1 &&
+              city.buildings.HasBuilding(1) && local.GetGreatWorkInSlot(1, 0) == -1,
+              "hero hook runs after slot creation and before relocation");
+        trace += 'H';
+    };
+    changes.report = [&](Hash event, Int owner) {
+        check(event == 0xa8dbf775 && owner == 0, "replacement event");
+        trace += 'R';
+    };
+    changes.OnCityBuildingOverrideAdded(city, 0, 1);
+    heroes.enabled = true;
+    changes.OnCityBuildingOverrideRemoved(city, 0, 1);
+    changes.RelocateBuildingGreatWorks(city, {});
+    changes.AddBuildingReplacementOverride(-1, 1);
+    changes.AddBuildingReplacementOverride(0, -1);
+    changes.ReplaceBuilding(city, 0, 1);
+    check(trace.empty() && city.buildings.HasBuilding(0) && changes.replacements.empty(),
+          "invalid override and mismatched effective building leave city intact");
+    check(effect.Apply(subject), "apply valid building effect");
+    check(trace == "HR" && player.GetBuildBuilding(0) == 1 && !player.CanEverConstruct(0) &&
+          !city.buildings.HasBuilding(0) && city.buildings.GetBuildingLocation(1) == site &&
+          city.buildings.GetEraCreated(1) == 2 && !city.buildings.IsPillaged(1),
+          "rebuild completed building with current era and no damage");
+    check(other.queue.IsEmpty() && !other.queue.buildings_q8[0], "old unfinished order removed");
+    check(local.GetNumGreatWorkSlots(1) == 1 && local.GetGreatWorkInSlot(1, 0) == 0 &&
+          local.GetExtraGreatWorkSlots(1, 7) == 1 && !local.GetNumGreatWorkSlots(0) &&
+          second.GetGreatWorkInSlot(0, 0) == 1 && last.GetGreatWorkInSlot(0, 0) == 1 &&
+          outsider.GetGreatWorkInSlot(0, 0) == -1, "local first then every eligible sister city");
+    changes.AddBuildingReplacementOverride(0, 2);
+    changes.AddBuildingReplacementOverride(2, 1);
+    check(changes.replacements == std::vector<Pair>{{0, 1}} && trace == "HR", "conflicts skip report");
+    changes.AddBuildingReplacementOverride(0, 1);
+    changes.RemoveBuildingReplacementOverride(0, 1);
+    check(changes.replacements == std::vector<Pair>{{0, 1}} && trace == "HRRR" &&
+          player.GetBuildBuilding(0) == 1, "identical overrides expire one at a time");
+    check(effect.Remove(subject) && effect.Remove(changes), "remove valid building effect");
+    check(changes.replacements.empty() && trace == "HRRRRR" && player.CanEverConstruct(0) &&
+          city.buildings.HasBuilding(1) && !city.buildings.HasBuilding(0) && !f.gameplay.calls,
+          "replacement checks current mapping of the outgoing type, unmatched removal still reports");
+    player.build_buildings = {1, 2, 2};
+    changes.ReplaceBuilding(city, 1, 2);
+    check(city.buildings.HasBuilding(2) && local.GetExtraGreatWorkSlots(2, 7) == 10,
+          "replace moves the saved slot count to the target's existing bonus");
+}
+
 void building_and_district_cleanup() {
     Fixture f;
     auto& city = f.create();
@@ -2291,6 +2434,7 @@ int main() {
         base_destroy_commands();
         liberation_commands();
         removal();
+        building_replacements();
         building_and_district_cleanup();
         coastal_cleanup();
         naval_displacement();

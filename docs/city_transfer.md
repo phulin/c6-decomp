@@ -309,3 +309,22 @@ host bindings. Only the four supported transfer hashes are accepted.
 If recreation fails, transfer leaves the source removed and returns null.
 The blocker callback uses the command recipient saved before rejection
 destroys the intermediate city. Localized text and presentation are omitted.
+
+## Player building replacements
+
+`AdjustPlayerValidBuilding` resolves both definition names in collection order.
+The player can have repeated instances of a replacement. A different pair that
+shares exactly one endpoint is rejected. Removing one instance refreshes the
+effective mapping and reports the change even when the pair was absent.
+
+When the mapping changes, each owned city cancels the outgoing building order
+or saves occupied Great Work slots and attempts a rebuild. The rebuild checks
+the outgoing type's current mapping again. Expiring an override can therefore
+leave a finished replacement intact. After the Heroes hook, each work goes
+into a local slot if possible. The fallback visits every other eligible owned
+city and continues after successful placement.
+
+`building_replacements` uses synthetic rules, four cities and a live modifier
+subject. The caller supplies the definition names, player rules, production
+bindings, report sink and hero naming callback. The test checks queue progress,
+extra slots, placement, event order and unchanged gameplay RNG.

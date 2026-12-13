@@ -204,6 +204,7 @@ add_library(c6 STATIC src/unit_operation_stream.cpp src/air_operations.cpp src/p
 target_sources(c6 PRIVATE src/turn_stream.cpp)
 target_sources(c6 PRIVATE src/player_stream.cpp)
 target_sources(c6 PRIVATE src/map_analysis.cpp)
+target_sources(c6 PRIVATE src/building_overrides.cpp)
 target_sources(c6 PRIVATE src/victory_requirements.cpp)
 target_include_directories(c6 PUBLIC include)
 target_compile_features(c6 PUBLIC cxx_std_20)
