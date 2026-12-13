@@ -1,10 +1,21 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class EmergencyReward : public IProperties {
+public:
+    std::string m_ModifierID{};
+    bool m_OnSuccess{};
+
+    // Linux XP2 RVA 0x2939120
+    [[nodiscard]] const char* GetModifierID() const { return m_ModifierID.c_str(); }
+    // Linux XP2 RVA 0x272e9b0
+    [[nodiscard]] bool IsOnSuccess() const { return m_OnSuccess; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::EmergencyReward
-namespace GameCore::Definition {
-class EmergencyReward : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2231c20
     EmergencyReward();
     // XP2 declaration 0x227b610
@@ -44,14 +55,10 @@ public:
     bool IsFirstPlace() const;
     // XP2 declaration 0x2231cc0
     void SetIsFirstPlace(bool firstPlace);
-    // XP2 declaration 0x2939120  stock definition
-    const char * GetModifierID() const;
     // No separate body
     uint32 GetModifierIDHash() const;
     // XP2 declaration 0x21f6ce0
     void SetModifierID(const char * modifierID);
-    // XP2 declaration 0x272e9b0  stock definition
-    bool IsOnSuccess() const;
     // XP2 declaration 0x2231cd0
     void SetIsOnSuccess(bool onSuccess);
     // XP2 declaration 0x272e9e0
@@ -66,15 +73,13 @@ private:
     uint32 m_EmergencyTypeHash;  // offset 0x18
     uint32 m_ModifierIDHash;  // offset 0x1c
     String::Basic m_EmergencyType;  // offset 0x20
-    String::Basic m_ModifierID;  // offset 0x28
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_Description;  // offset 0x30
     bool m_BottomTier : 1;  // offset 0x40
     bool m_FirstPlace : 1;  // offset 0x40
-    bool m_OnSuccess : 1;  // offset 0x40
     bool m_TopTier : 1;  // offset 0x40
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::EmergencyRewardCollectionBuilder

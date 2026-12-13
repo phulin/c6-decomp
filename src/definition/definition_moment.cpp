@@ -45,17 +45,9 @@ const char * GameCore::Definition::Moment::GetCommemorationType() const {
 void GameCore::Definition::Moment::SetCommemorationType(const char * commemorationType) {
     throw "TODO: reconstruct 0x22028c0";
 }
-// XP2 pending 0x29e12f0
-const char * GameCore::Definition::Moment::GetDescription() const {
-    throw "TODO: reconstruct 0x29e12f0";
-}
 // XP2 pending 0x2202920
 void GameCore::Definition::Moment::SetDescription(const char * description) {
     throw "TODO: reconstruct 0x2202920";
-}
-// XP2 pending 0x29db630
-GameCore::Optional<int> GameCore::Definition::Moment::GetEraScore() const {
-    throw "TODO: reconstruct 0x29db630";
 }
 // XP2 pending 0x223eef0
 void GameCore::Definition::Moment::SetEraScore(const GameCore::Optional<int> & eraScore) {
@@ -64,10 +56,6 @@ void GameCore::Definition::Moment::SetEraScore(const GameCore::Optional<int> & e
 // XP2 pending 0x2202940
 void GameCore::Definition::Moment::SetIconTexture(const char * iconTexture) {
     throw "TODO: reconstruct 0x2202940";
-}
-// XP2 pending 0x29e12c0
-const char * GameCore::Definition::Moment::GetInstanceDescription() const {
-    throw "TODO: reconstruct 0x29e12c0";
 }
 // XP2 pending 0x22029a0
 void GameCore::Definition::Moment::SetInstanceDescription(const char * instanceDescription) {
@@ -101,10 +89,6 @@ const char * GameCore::Definition::Moment::GetMomentType() const {
 void GameCore::Definition::Moment::SetMomentType(const char * momentType) {
     throw "TODO: reconstruct 0x2202b40";
 }
-// XP2 pending 0x295bea0
-const char * GameCore::Definition::Moment::GetName() const {
-    throw "TODO: reconstruct 0x295bea0";
-}
 // XP2 pending 0x2202b80
 void GameCore::Definition::Moment::SetName(const char * name) {
     throw "TODO: reconstruct 0x2202b80";
@@ -112,10 +96,6 @@ void GameCore::Definition::Moment::SetName(const char * name) {
 // XP2 pending 0x2202ba0
 void GameCore::Definition::Moment::SetObsoleteEra(const char * obsoleteEra) {
     throw "TODO: reconstruct 0x2202ba0";
-}
-// XP2 pending 0x29db6a0
-GameCore::Optional<int> GameCore::Definition::Moment::GetRepeatTurnCooldown() const {
-    throw "TODO: reconstruct 0x29db6a0";
 }
 // XP2 pending 0x223ef10
 void GameCore::Definition::Moment::SetRepeatTurnCooldown(const GameCore::Optional<int> & repeatTurnCooldown) {
@@ -125,25 +105,13 @@ void GameCore::Definition::Moment::SetRepeatTurnCooldown(const GameCore::Optiona
 void GameCore::Definition::Moment::SetCommemorationReference(const GameCore::Definition::CommemorationType * commemorationReference) {
     throw "TODO: reconstruct 0x2299d50";
 }
-// XP2 pending 0x29db680
-const GameCore::Definition::Era * GameCore::Definition::Moment::GetMaximumGameEraReference() const {
-    throw "TODO: reconstruct 0x29db680";
-}
 // XP2 pending 0x2299d80
 void GameCore::Definition::Moment::SetMaximumGameEraReference(const GameCore::Definition::Era * maximumGameEraReference) {
     throw "TODO: reconstruct 0x2299d80";
 }
-// XP2 pending 0x29db670
-const GameCore::Definition::Era * GameCore::Definition::Moment::GetMinimumGameEraReference() const {
-    throw "TODO: reconstruct 0x29db670";
-}
 // XP2 pending 0x2299db0
 void GameCore::Definition::Moment::SetMinimumGameEraReference(const GameCore::Definition::Era * minimumGameEraReference) {
     throw "TODO: reconstruct 0x2299db0";
-}
-// XP2 pending 0x29db690
-const GameCore::Definition::Era * GameCore::Definition::Moment::GetObsoleteEraReference() const {
-    throw "TODO: reconstruct 0x29db690";
 }
 // XP2 pending 0x2299de0
 void GameCore::Definition::Moment::SetObsoleteEraReference(const GameCore::Definition::Era * obsoleteEraReference) {

@@ -21,10 +21,6 @@ void GameCore::Definition::PrevailingWind::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::PrevailingWind::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22f0e30";
 }
-// XP2 pending 0x2974800
-const char * GameCore::Definition::PrevailingWind::GetDirectionType() const {
-    throw "TODO: reconstruct 0x2974800";
-}
 // XP2 pending 0x2205c70
 void GameCore::Definition::PrevailingWind::SetDirectionType(const char * directionType) {
     throw "TODO: reconstruct 0x2205c70";

@@ -37,10 +37,6 @@ void GameCore::Definition::DiplomaticVisibilitySource_XP1::SetTradePostTrait(con
 void GameCore::Definition::DiplomaticVisibilitySource_XP1::SetVisibilitySourceType(const char * visibilitySourceType) {
     throw "TODO: reconstruct 0x21f4480";
 }
-// XP2 pending 0x21b6f90
-const GameCore::Definition::Trait * GameCore::Definition::DiplomaticVisibilitySource_XP1::GetTradePostTraitReference() const {
-    throw "TODO: reconstruct 0x21b6f90";
-}
 // XP2 pending 0x228cdb0
 void GameCore::Definition::DiplomaticVisibilitySource_XP1::SetTradePostTraitReference(const GameCore::Definition::Trait * tradePostTraitReference) {
     throw "TODO: reconstruct 0x228cdb0";

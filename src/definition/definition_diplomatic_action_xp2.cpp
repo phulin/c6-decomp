@@ -49,10 +49,6 @@ void GameCore::Definition::DiplomaticAction_XP2::SetGrievancesPerIncursion(int32
 void GameCore::Definition::DiplomaticAction_XP2::SetPromiseType(const char * promiseType) {
     throw "TODO: reconstruct 0x21f3020";
 }
-// XP2 pending 0x2ab70a0
-const char * GameCore::Definition::DiplomaticAction_XP2::GetRequiredPromise() const {
-    throw "TODO: reconstruct 0x2ab70a0";
-}
 // XP2 pending 0x21f30a0
 void GameCore::Definition::DiplomaticAction_XP2::SetRequiredPromise(const char * requiredPromise) {
     throw "TODO: reconstruct 0x21f30a0";

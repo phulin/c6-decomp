@@ -25,10 +25,6 @@ void GameCore::Definition::NamedVolcanoCivilization::SetDatabaseRowId(int32 rowI
 void GameCore::Definition::NamedVolcanoCivilization::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22ed980";
 }
-// XP2 pending 0x2dd9650
-const char * GameCore::Definition::NamedVolcanoCivilization::GetCivilizationType() const {
-    throw "TODO: reconstruct 0x2dd9650";
-}
 // XP2 pending 0x2204660
 void GameCore::Definition::NamedVolcanoCivilization::SetCivilizationType(const char * civilizationType) {
     throw "TODO: reconstruct 0x2204660";
@@ -36,10 +32,6 @@ void GameCore::Definition::NamedVolcanoCivilization::SetCivilizationType(const c
 // XP2 pending 0x2204680
 void GameCore::Definition::NamedVolcanoCivilization::SetNamedVolcanoType(const char * namedVolcanoType) {
     throw "TODO: reconstruct 0x2204680";
-}
-// XP2 pending 0x2dd9660
-const GameCore::Definition::NamedVolcano * GameCore::Definition::NamedVolcanoCivilization::GetNamedVolcanoReference() const {
-    throw "TODO: reconstruct 0x2dd9660";
 }
 // XP2 pending 0x229a650
 void GameCore::Definition::NamedVolcanoCivilization::SetNamedVolcanoReference(const GameCore::Definition::NamedVolcano * namedVolcanoReference) {

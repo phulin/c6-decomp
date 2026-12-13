@@ -53,25 +53,13 @@ void GameCore::Definition::Improvement_BonusYieldChange::SetYieldType(const char
 void GameCore::Definition::Improvement_BonusYieldChange::SetImprovementReference(const GameCore::Definition::Improvement * improvementReference) {
     throw "TODO: reconstruct 0x2298a70";
 }
-// XP2 pending 0x2a41520
-const GameCore::Definition::Civic * GameCore::Definition::Improvement_BonusYieldChange::GetPrereqCivicReference() const {
-    throw "TODO: reconstruct 0x2a41520";
-}
 // XP2 pending 0x2298aa0
 void GameCore::Definition::Improvement_BonusYieldChange::SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference) {
     throw "TODO: reconstruct 0x2298aa0";
 }
-// XP2 pending 0x2a41500
-const GameCore::Definition::Technology * GameCore::Definition::Improvement_BonusYieldChange::GetPrereqTechReference() const {
-    throw "TODO: reconstruct 0x2a41500";
-}
 // XP2 pending 0x2298ad0
 void GameCore::Definition::Improvement_BonusYieldChange::SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference) {
     throw "TODO: reconstruct 0x2298ad0";
-}
-// XP2 pending 0x2a414f0
-const GameCore::Definition::Yield * GameCore::Definition::Improvement_BonusYieldChange::GetYieldReference() const {
-    throw "TODO: reconstruct 0x2a414f0";
 }
 // XP2 pending 0x2298b00
 void GameCore::Definition::Improvement_BonusYieldChange::SetYieldReference(const GameCore::Definition::Yield * yieldReference) {

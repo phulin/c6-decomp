@@ -1,10 +1,18 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class MutuallyExclusiveDistrict : public IProperties {
+public:
+    const District* m_MutuallyExclusiveDistrictReference{};
+
+    // Linux XP2 RVA 0x285fcd0
+    [[nodiscard]] const District* GetMutuallyExclusiveDistrictReference() const { return m_MutuallyExclusiveDistrictReference; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::MutuallyExclusiveDistrict
-namespace GameCore::Definition {
-class MutuallyExclusiveDistrict : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x223f760
     MutuallyExclusiveDistrict();
     // XP2 declaration 0x227e1d0
@@ -38,8 +46,6 @@ public:
     const GameCore::Definition::District * GetDistrictReference() const;
     // XP2 declaration 0x2299eb0
     void SetDistrictReference(const GameCore::Definition::District * districtReference);
-    // XP2 declaration 0x285fcd0  stock definition
-    const GameCore::Definition::District * GetMutuallyExclusiveDistrictReference() const;
     // XP2 declaration 0x2299ee0
     void SetMutuallyExclusiveDistrictReference(const GameCore::Definition::District * mutuallyExclusiveDistrictReference);
     // XP2 declaration 0x231d0e0
@@ -50,10 +56,9 @@ private:
     String::Basic m_District;  // offset 0x18
     String::Basic m_MutuallyExclusiveDistrict;  // offset 0x20
     const GameCore::Definition::District * m_DistrictReference;  // offset 0x28
-    const GameCore::Definition::District * m_MutuallyExclusiveDistrictReference;  // offset 0x30
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::MutuallyExclusiveDistrictCollectionBuilder

@@ -1,10 +1,25 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class Defeat : public IProperties {
 public:
+    std::string m_DefeatType{};
+    std::string m_RequirementSetId{};
+    bool m_EnabledByDefault{};
+    bool m_Global{};
+
+    // Linux XP2 RVA 0x2a34a10
+    [[nodiscard]] const char* GetRequirementSetId() const { return m_RequirementSetId.c_str(); }
+    // Linux XP2 RVA 0x231b690
+    [[nodiscard]] const char* GetTypeName() const { return m_DefeatType.c_str(); }
+    // Linux XP2 RVA 0x2a349e0
+    [[nodiscard]] bool IsEnabledByDefault() const { return m_EnabledByDefault; }
+    // Linux XP2 RVA 0x2a34a00
+    [[nodiscard]] bool IsGlobal() const { return m_Global; }
+
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_DefeatTypeHash{};
 
@@ -34,8 +49,6 @@ public:
     void SetDatabaseRowId(int32 rowId);
     // XP2 declaration 0x22bbaf0
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x231b690  stock catalog-id
-    const char * GetTypeName() const;
     // No separate body
     const char * GetBlurb() const;
     // XP2 declaration 0x21f1cd0
@@ -46,12 +59,8 @@ public:
     uint32 GetDefeatTypeHash() const;
     // XP2 declaration 0x21f1cf0
     void SetDefeatType(const char * defeatType);
-    // XP2 declaration 0x2a349e0  stock definition
-    bool IsEnabledByDefault() const;
     // XP2 declaration 0x222b670
     void SetIsEnabledByDefault(bool enabledByDefault);
-    // XP2 declaration 0x2a34a00  stock definition
-    bool IsGlobal() const;
     // XP2 declaration 0x222b680
     void SetIsGlobal(bool global);
     // XP2 declaration 0x295c8c0
@@ -62,8 +71,6 @@ public:
     GameCore::Optional<bool> IsOneMoreTurn() const;
     // XP2 declaration 0x222b690
     void SetIsOneMoreTurn(const GameCore::Optional<bool> & oneMoreTurn);
-    // XP2 declaration 0x2a34a10  stock definition
-    const char * GetRequirementSetId() const;
     // XP2 declaration 0x21f1d50
     void SetRequirementSetId(const char * requirementSetId);
     // XP2 declaration 0x231b660
@@ -71,11 +78,7 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     String::Basic m_Blurb;  // offset 0x20
-    String::Basic m_DefeatType;  // offset 0x28
     String::Basic m_Name;  // offset 0x30
-    String::Basic m_RequirementSetId;  // offset 0x38
-    bool m_EnabledByDefault : 1;  // offset 0x40
-    bool m_Global : 1;  // offset 0x40
     GameCore::Optional<bool> m_OneMoreTurn;  // offset 0x41
 #endif // XP2 scaffold
 };

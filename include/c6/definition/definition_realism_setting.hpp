@@ -1,10 +1,16 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class RealismSetting : public IProperties {
 public:
+    bool m_ExtraRange{};
+
+    // Linux XP2 RVA 0x2dd94c0
+    [[nodiscard]] bool IsExtraRange() const { return m_ExtraRange; }
+
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_RealismSettingTypeHash{};
     std::int32_t m_ClimateChangePoints{};
@@ -44,8 +50,6 @@ public:
     const char * GetTypeName() const;
     // XP2 declaration 0x22462e0
     void SetClimateChangePoints(int32 climateChangePoints);
-    // XP2 declaration 0x2dd94c0  stock definition
-    bool IsExtraRange() const;
     // XP2 declaration 0x22462f0
     void SetIsExtraRange(bool extraRange);
     // XP2 declaration 0x295e100
@@ -66,7 +70,6 @@ private:
     int32 m_DatabaseRowId;  // offset 0x10
     String::Basic m_Name;  // offset 0x28
     String::Basic m_RealismSettingType;  // offset 0x30
-    bool m_ExtraRange : 1;  // offset 0x38
 #endif // XP2 scaffold
 };
 }

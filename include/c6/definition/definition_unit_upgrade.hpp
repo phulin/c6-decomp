@@ -1,10 +1,18 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class UnitUpgrade : public IProperties {
+public:
+    const Unit* m_UpgradeUnitReference{};
+
+    // Linux XP2 RVA 0x285fa30
+    [[nodiscard]] const Unit* GetUpgradeUnitReference() const { return m_UpgradeUnitReference; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::UnitUpgrade
-namespace GameCore::Definition {
-class UnitUpgrade : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2276d40
     UnitUpgrade();
     // XP2 declaration 0x2281a40
@@ -40,8 +48,6 @@ public:
     const GameCore::Definition::Unit * GetUnitReference() const;
     // XP2 declaration 0x2325720
     void SetUnitReference(const GameCore::Definition::Unit * unitReference);
-    // XP2 declaration 0x285fa30  stock definition
-    const GameCore::Definition::Unit * GetUpgradeUnitReference() const;
     // XP2 declaration 0x2325750
     void SetUpgradeUnitReference(const GameCore::Definition::Unit * upgradeUnitReference);
     // XP2 declaration 0x231f230
@@ -53,10 +59,9 @@ private:
     String::Basic m_Unit;  // offset 0x20
     String::Basic m_UpgradeUnit;  // offset 0x28
     const GameCore::Definition::Unit * m_UnitReference;  // offset 0x30
-    const GameCore::Definition::Unit * m_UpgradeUnitReference;  // offset 0x38
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::UnitUpgradeCollectionBuilder

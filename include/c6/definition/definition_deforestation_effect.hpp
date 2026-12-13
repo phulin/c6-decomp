@@ -1,10 +1,16 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class DeforestationEffect : public IProperties {
 public:
+    float m_MaxAverageDeforestation{};
+
+    // Linux XP2 RVA 0x29743d0
+    [[nodiscard]] float GetMaxAverageDeforestation() const { return m_MaxAverageDeforestation; }
+
     std::int32_t m_CO2PercentModifier{};
 
     // Linux XP2 RVA 0x29743e0
@@ -45,8 +51,6 @@ public:
     uint32 GetDeforestationEffectTypeHash() const;
     // XP2 declaration 0x21f1f20
     void SetDeforestationEffectType(const char * deforestationEffectType);
-    // XP2 declaration 0x29743d0  stock definition
-    float GetMaxAverageDeforestation() const;
     // XP2 declaration 0x222b720
     void SetMaxAverageDeforestation(float maxAverageDeforestation);
     // XP2 declaration 0x295e7b0
@@ -59,7 +63,6 @@ private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
     uint32 m_DeforestationEffectTypeHash;  // offset 0x18
-    float m_MaxAverageDeforestation;  // offset 0x20
     String::Basic m_DeforestationEffectType;  // offset 0x28
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_Name;  // offset 0x30
 #endif // XP2 scaffold

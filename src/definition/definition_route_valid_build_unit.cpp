@@ -33,17 +33,9 @@ void GameCore::Definition::Route_ValidBuildUnit::SetRouteType(const char * route
 void GameCore::Definition::Route_ValidBuildUnit::SetUnitType(const char * unitType) {
     throw "TODO: reconstruct 0x2216c20";
 }
-// XP2 pending 0x2d992c0
-const GameCore::Definition::Route * GameCore::Definition::Route_ValidBuildUnit::GetRouteReference() const {
-    throw "TODO: reconstruct 0x2d992c0";
-}
 // XP2 pending 0x2320a80
 void GameCore::Definition::Route_ValidBuildUnit::SetRouteReference(const GameCore::Definition::Route * routeReference) {
     throw "TODO: reconstruct 0x2320a80";
-}
-// XP2 pending 0x2d992b0
-const GameCore::Definition::Unit * GameCore::Definition::Route_ValidBuildUnit::GetUnitReference() const {
-    throw "TODO: reconstruct 0x2d992b0";
 }
 // XP2 pending 0x2320ab0
 void GameCore::Definition::Route_ValidBuildUnit::SetUnitReference(const GameCore::Definition::Unit * unitReference) {

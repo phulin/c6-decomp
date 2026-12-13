@@ -37,10 +37,6 @@ void GameCore::Definition::Improvement_MODE::SetIsCorporation(bool corporation) 
 void GameCore::Definition::Improvement_MODE::SetImprovementType(const char * improvementType) {
     throw "TODO: reconstruct 0x2200150";
 }
-// XP2 pending 0x264caa0
-bool GameCore::Definition::Improvement_MODE::IsIndustry() const {
-    throw "TODO: reconstruct 0x264caa0";
-}
 // XP2 pending 0x223c0b0
 void GameCore::Definition::Improvement_MODE::SetIsIndustry(bool industry) {
     throw "TODO: reconstruct 0x223c0b0";

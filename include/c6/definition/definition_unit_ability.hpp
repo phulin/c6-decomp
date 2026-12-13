@@ -1,10 +1,24 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class UnitAbility : public IProperties {
 public:
+    std::string m_UnitAbilityType{};
+    bool m_Inactive{};
+    bool m_Permanent{};
+
+    // Linux XP2 RVA 0x20e3330
+    [[nodiscard]] const char* GetTypeName() const { return m_UnitAbilityType.c_str(); }
+    // Linux XP2 RVA 0x242f970
+    [[nodiscard]] const char* GetUnitAbilityType() const { return m_UnitAbilityType.c_str(); }
+    // Linux XP2 RVA 0x2c2c5e0
+    [[nodiscard]] bool IsInactive() const { return m_Inactive; }
+    // Linux XP2 RVA 0x2d81980
+    [[nodiscard]] bool IsPermanent() const { return m_Permanent; }
+
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_UnitAbilityTypeHash{};
 
@@ -34,30 +48,22 @@ public:
     void SetDatabaseRowId(int32 rowId);
     // XP2 declaration 0x2311d60
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x20e3330  stock catalog-id
-    const char * GetTypeName() const;
     // No separate body
     const char * GetDescription() const;
     // XP2 declaration 0x221c1a0
     void SetDescription(const char * description);
-    // XP2 declaration 0x2c2c5e0  stock definition
-    bool IsInactive() const;
     // XP2 declaration 0x22752b0
     void SetIsInactive(bool inactive);
     // XP2 declaration 0x295b9e0
     const char * GetName() const;
     // XP2 declaration 0x221c200
     void SetName(const char * name);
-    // XP2 declaration 0x2d81980  stock definition
-    bool IsPermanent() const;
     // XP2 declaration 0x22752c0
     void SetIsPermanent(bool permanent);
     // No separate body
     bool IsShowFloatTextWhenEarned() const;
     // XP2 declaration 0x22752d0
     void SetIsShowFloatTextWhenEarned(bool showFloatTextWhenEarned);
-    // XP2 declaration 0x242f970  stock definition
-    const char * GetUnitAbilityType() const;
     // No separate body
     uint32 GetUnitAbilityTypeHash() const;
     // XP2 declaration 0x221c260
@@ -70,9 +76,6 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    String::Basic m_UnitAbilityType;  // offset 0x20
-    bool m_Inactive : 1;  // offset 0x28
-    bool m_Permanent : 1;  // offset 0x28
     bool m_ShowFloatTextWhenEarned : 1;  // offset 0x28
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_Description;  // offset 0x30
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_Name;  // offset 0x40

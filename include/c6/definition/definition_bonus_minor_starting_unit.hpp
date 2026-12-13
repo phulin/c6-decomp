@@ -1,10 +1,25 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class BonusMinorStartingUnit : public IProperties {
 public:
+    float m_DifficultyDelta{};
+    bool m_OnDistrictCreated{};
+    const Difficulty* m_DifficultyReference{};
+    const Unit* m_UnitReference{};
+
+    // Linux XP2 RVA 0x2b2c420
+    [[nodiscard]] float GetDifficultyDelta() const { return m_DifficultyDelta; }
+    // Linux XP2 RVA 0x2b2c410
+    [[nodiscard]] const Difficulty* GetDifficultyReference() const { return m_DifficultyReference; }
+    // Linux XP2 RVA 0x2b2c3f0
+    [[nodiscard]] const Unit* GetUnitReference() const { return m_UnitReference; }
+    // Linux XP2 RVA 0x2b2c430
+    [[nodiscard]] bool IsOnDistrictCreated() const { return m_OnDistrictCreated; }
+
     std::uint32_t m_DistrictHash{};
     std::int32_t m_Quantity{};
 
@@ -36,8 +51,6 @@ public:
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22af8a0
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x2b2c420  stock definition
-    float GetDifficultyDelta() const;
     // XP2 declaration 0x22231f0
     void SetDifficultyDelta(float difficultyDelta);
     // No separate body
@@ -52,8 +65,6 @@ public:
     const char * GetMinDifficulty() const;
     // XP2 declaration 0x21eb370
     void SetMinDifficulty(const char * minDifficulty);
-    // XP2 declaration 0x2b2c430  stock definition
-    bool IsOnDistrictCreated() const;
     // XP2 declaration 0x2223200
     void SetIsOnDistrictCreated(bool onDistrictCreated);
     // XP2 declaration 0x2223210
@@ -62,16 +73,12 @@ public:
     const char * GetUnit() const;
     // XP2 declaration 0x21eb3d0
     void SetUnit(const char * unit);
-    // XP2 declaration 0x2b2c410  stock definition
-    const GameCore::Definition::Difficulty * GetDifficultyReference() const;
     // XP2 declaration 0x2284160
     void SetDifficultyReference(const GameCore::Definition::Difficulty * difficultyReference);
     // No separate body
     const GameCore::Definition::Era * GetEraReference() const;
     // XP2 declaration 0x22841f0
     void SetEraReference(const GameCore::Definition::Era * eraReference);
-    // XP2 declaration 0x2b2c3f0  stock definition
-    const GameCore::Definition::Unit * GetUnitReference() const;
     // XP2 declaration 0x2284220
     void SetUnitReference(const GameCore::Definition::Unit * unitReference);
     // XP2 declaration 0x231af10
@@ -79,15 +86,11 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    float m_DifficultyDelta;  // offset 0x20
     String::Basic m_District;  // offset 0x28
     String::Basic m_Era;  // offset 0x30
     String::Basic m_Unit;  // offset 0x38
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_MinDifficulty;  // offset 0x40
-    bool m_OnDistrictCreated : 1;  // offset 0x50
-    const GameCore::Definition::Difficulty * m_DifficultyReference;  // offset 0x58
     const GameCore::Definition::Era * m_EraReference;  // offset 0x60
-    const GameCore::Definition::Unit * m_UnitReference;  // offset 0x68
 #endif // XP2 scaffold
 };
 }

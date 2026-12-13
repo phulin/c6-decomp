@@ -1,10 +1,28 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class RandomEvent_Notification : public IProperties {
 public:
+    std::optional<std::int32_t> m_CompilationRadius{};
+    std::optional<std::int32_t> m_MaxTurn{};
+    std::optional<std::int32_t> m_MinTurn{};
+    std::string m_Summary{};
+    std::string m_Title{};
+
+    // Linux XP2 RVA 0x2974d10
+    [[nodiscard]] std::optional<std::int32_t> GetCompilationRadius() const { return m_CompilationRadius; }
+    // Linux XP2 RVA 0x2974cb0
+    [[nodiscard]] std::optional<std::int32_t> GetMaxTurn() const { return m_MaxTurn; }
+    // Linux XP2 RVA 0x2974c90
+    [[nodiscard]] std::optional<std::int32_t> GetMinTurn() const { return m_MinTurn; }
+    // Linux XP2 RVA 0x2974fa0
+    [[nodiscard]] const char* GetSummary() const { return m_Summary.c_str(); }
+    // Linux XP2 RVA 0x2974f90
+    [[nodiscard]] const char* GetTitle() const { return m_Title.c_str(); }
+
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_NotificationTypeHash{};
     std::uint32_t m_RandomEventTypeHash{};
@@ -37,16 +55,10 @@ public:
     void SetDatabaseRowId(int32 rowId);
     // XP2 declaration 0x22f9f40
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x2974d10  stock definition
-    GameCore::Optional<int> GetCompilationRadius() const;
     // XP2 declaration 0x2245fa0
     void SetCompilationRadius(const GameCore::Optional<int> & compilationRadius);
-    // XP2 declaration 0x2974cb0  stock definition
-    GameCore::Optional<int> GetMaxTurn() const;
     // XP2 declaration 0x2245fb0
     void SetMaxTurn(const GameCore::Optional<int> & maxTurn);
-    // XP2 declaration 0x2974c90  stock definition
-    GameCore::Optional<int> GetMinTurn() const;
     // XP2 declaration 0x2245fc0
     void SetMinTurn(const GameCore::Optional<int> & minTurn);
     // No separate body
@@ -57,25 +69,16 @@ public:
     const char * GetRandomEventType() const;
     // XP2 declaration 0x2209510
     void SetRandomEventType(const char * randomEventType);
-    // XP2 declaration 0x2974fa0  stock definition
-    const char * GetSummary() const;
     // XP2 declaration 0x2209550
     void SetSummary(const char * summary);
-    // XP2 declaration 0x2974f90  stock definition
-    const char * GetTitle() const;
     // XP2 declaration 0x2209570
     void SetTitle(const char * title);
     // XP2 declaration 0x231db10
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    GameCore::Optional<int> m_CompilationRadius;  // offset 0x20
-    GameCore::Optional<int> m_MaxTurn;  // offset 0x28
-    GameCore::Optional<int> m_MinTurn;  // offset 0x30
     String::Basic m_NotificationType;  // offset 0x38
     String::Basic m_RandomEventType;  // offset 0x40
-    String::Basic m_Summary;  // offset 0x48
-    String::Basic m_Title;  // offset 0x50
 #endif // XP2 scaffold
 };
 }

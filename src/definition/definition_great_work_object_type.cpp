@@ -25,29 +25,13 @@ void GameCore::Definition::GreatWorkObjectType::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::GreatWorkObjectType::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22da9d0";
 }
-// XP2 pending 0x20e2c40
-const char * GameCore::Definition::GreatWorkObjectType::GetTypeName() const {
-    throw "TODO: reconstruct 0x20e2c40";
-}
-// XP2 pending 0x2c603d0
-const char * GameCore::Definition::GreatWorkObjectType::GetGreatWorkObjectType() const {
-    throw "TODO: reconstruct 0x2c603d0";
-}
 // XP2 pending 0x21fda60
 void GameCore::Definition::GreatWorkObjectType::SetGreatWorkObjectType(const char * greatWorkObjectType) {
     throw "TODO: reconstruct 0x21fda60";
 }
-// XP2 pending 0x29d3e70
-const char * GameCore::Definition::GreatWorkObjectType::GetIconString() const {
-    throw "TODO: reconstruct 0x29d3e70";
-}
 // XP2 pending 0x21fdaa0
 void GameCore::Definition::GreatWorkObjectType::SetIconString(const char * iconString) {
     throw "TODO: reconstruct 0x21fdaa0";
-}
-// XP2 pending 0x29d3e60
-const char * GameCore::Definition::GreatWorkObjectType::GetName() const {
-    throw "TODO: reconstruct 0x29d3e60";
 }
 // XP2 pending 0x21fdac0
 void GameCore::Definition::GreatWorkObjectType::SetName(const char * name) {
@@ -60,10 +44,6 @@ void GameCore::Definition::GreatWorkObjectType::SetPseudoYieldType(const char * 
 // XP2 pending 0x2239040
 void GameCore::Definition::GreatWorkObjectType::SetValue(int32 value) {
     throw "TODO: reconstruct 0x2239040";
-}
-// XP2 pending 0x2b627e0
-const GameCore::Definition::BuildingReferenceCollection & GameCore::Definition::GreatWorkObjectType::GetBuildingCollection() const {
-    throw "TODO: reconstruct 0x2b627e0";
 }
 // XP2 pending 0x22968c0
 void GameCore::Definition::GreatWorkObjectType::SetBuildingCollection(GameCore::Definition::BuildingReferenceCollection && buildingCollection) {

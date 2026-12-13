@@ -37,25 +37,13 @@ void GameCore::Definition::Unit_RockbandResult_XP2::SetBaseProbability(int32 bas
 void GameCore::Definition::Unit_RockbandResult_XP2::SetDescription(const char * description) {
     throw "TODO: reconstruct 0x221e730";
 }
-// XP2 pending 0x2bf3d40
-bool GameCore::Definition::Unit_RockbandResult_XP2::IsDies() const {
-    throw "TODO: reconstruct 0x2bf3d40";
-}
 // XP2 pending 0x22773d0
 void GameCore::Definition::Unit_RockbandResult_XP2::SetIsDies(bool dies) {
     throw "TODO: reconstruct 0x22773d0";
 }
-// XP2 pending 0x2bf3c90
-bool GameCore::Definition::Unit_RockbandResult_XP2::IsExtraPromotion() const {
-    throw "TODO: reconstruct 0x2bf3c90";
-}
 // XP2 pending 0x22773e0
 void GameCore::Definition::Unit_RockbandResult_XP2::SetIsExtraPromotion(bool extraPromotion) {
     throw "TODO: reconstruct 0x22773e0";
-}
-// XP2 pending 0x2bf3ca0
-bool GameCore::Definition::Unit_RockbandResult_XP2::IsGainsLevel() const {
-    throw "TODO: reconstruct 0x2bf3ca0";
 }
 // XP2 pending 0x22773f0
 void GameCore::Definition::Unit_RockbandResult_XP2::SetIsGainsLevel(bool gainsLevel) {

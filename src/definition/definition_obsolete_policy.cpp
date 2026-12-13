@@ -25,10 +25,6 @@ void GameCore::Definition::ObsoletePolicy::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::ObsoletePolicy::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22eece0";
 }
-// XP2 pending 0x2a80fd0
-const char * GameCore::Definition::ObsoletePolicy::GetObsoletePolicy() const {
-    throw "TODO: reconstruct 0x2a80fd0";
-}
 // XP2 pending 0x2204e80
 void GameCore::Definition::ObsoletePolicy::SetObsoletePolicy(const char * obsoletePolicy) {
     throw "TODO: reconstruct 0x2204e80";
@@ -37,33 +33,17 @@ void GameCore::Definition::ObsoletePolicy::SetObsoletePolicy(const char * obsole
 void GameCore::Definition::ObsoletePolicy::SetPolicyType(const char * policyType) {
     throw "TODO: reconstruct 0x2204ee0";
 }
-// XP2 pending 0x2a81010
-const char * GameCore::Definition::ObsoletePolicy::GetRequiresAvailableGreatPersonClass() const {
-    throw "TODO: reconstruct 0x2a81010";
-}
 // XP2 pending 0x2204f00
 void GameCore::Definition::ObsoletePolicy::SetRequiresAvailableGreatPersonClass(const char * requiresAvailableGreatPersonClass) {
     throw "TODO: reconstruct 0x2204f00";
-}
-// XP2 pending 0x2a81000
-const GameCore::Definition::Policy * GameCore::Definition::ObsoletePolicy::GetObsoletePolicyReference() const {
-    throw "TODO: reconstruct 0x2a81000";
 }
 // XP2 pending 0x229a6b0
 void GameCore::Definition::ObsoletePolicy::SetObsoletePolicyReference(const GameCore::Definition::Policy * obsoletePolicyReference) {
     throw "TODO: reconstruct 0x229a6b0";
 }
-// XP2 pending 0x2a80fc0
-const GameCore::Definition::Policy * GameCore::Definition::ObsoletePolicy::GetPolicyReference() const {
-    throw "TODO: reconstruct 0x2a80fc0";
-}
 // XP2 pending 0x229a6e0
 void GameCore::Definition::ObsoletePolicy::SetPolicyReference(const GameCore::Definition::Policy * policyReference) {
     throw "TODO: reconstruct 0x229a6e0";
-}
-// XP2 pending 0x2a81040
-const GameCore::Definition::GreatPersonClass * GameCore::Definition::ObsoletePolicy::GetRequiresAvailableGreatPersonClassReference() const {
-    throw "TODO: reconstruct 0x2a81040";
 }
 // XP2 pending 0x229a710
 void GameCore::Definition::ObsoletePolicy::SetRequiresAvailableGreatPersonClassReference(const GameCore::Definition::GreatPersonClass * requiresAvailableGreatPersonClassReference) {

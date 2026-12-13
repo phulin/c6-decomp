@@ -37,10 +37,6 @@ int32 GameCore::Definition::UnitOperation_XP2::GetCO2Production() const {
 void GameCore::Definition::UnitOperation_XP2::SetCO2Production(int32 cO2Production) {
     throw "TODO: reconstruct 0x22761a0";
 }
-// XP2 pending 0x2c2c270
-bool GameCore::Definition::UnitOperation_XP2::IsIsDisabled() const {
-    throw "TODO: reconstruct 0x2c2c270";
-}
 // XP2 pending 0x22761b0
 void GameCore::Definition::UnitOperation_XP2::SetIsIsDisabled(bool isDisabled) {
     throw "TODO: reconstruct 0x22761b0";

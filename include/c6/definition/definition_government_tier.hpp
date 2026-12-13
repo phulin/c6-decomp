@@ -1,10 +1,16 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class GovernmentTier : public IProperties {
 public:
+    DefinitionReferenceCollection<Government> m_GovernmentsOfTier{};
+
+    // Linux XP2 RVA 0x2a81540
+    [[nodiscard]] const DefinitionReferenceCollection<Government>& GetGovernmentsOfTier() const { return m_GovernmentsOfTier; }
+
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_TierTypeHash{};
     std::int32_t m_Sorting{};
@@ -47,8 +53,6 @@ public:
     const char * GetTierType() const;
     // XP2 declaration 0x21fb070
     void SetTierType(const char * tierType);
-    // XP2 declaration 0x2a81540  stock definition
-    const GameCore::Definition::GovernmentReferenceCollection & GetGovernmentsOfTier() const;
     // XP2 declaration 0x2294e10
     void SetGovernmentsOfTier(GameCore::Definition::GovernmentReferenceCollection && governmentsOfTier);
     // XP2 declaration 0x231c460
@@ -56,7 +60,6 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     String::Basic m_TierType;  // offset 0x20
-    GameCore::Definition::GovernmentReferenceCollection m_GovernmentsOfTier;  // offset 0x28
 #endif // XP2 scaffold
 };
 }

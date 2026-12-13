@@ -29,10 +29,6 @@ void GameCore::Definition::NamedLake::SetCollectionIndex(uint32 index) {
 const char * GameCore::Definition::NamedLake::GetTypeName() const {
     throw "TODO: reconstruct 0x231d170";
 }
-// XP2 pending 0x2df2900
-const char * GameCore::Definition::NamedLake::GetName() const {
-    throw "TODO: reconstruct 0x2df2900";
-}
 // XP2 pending 0x2203990
 void GameCore::Definition::NamedLake::SetName(const char * name) {
     throw "TODO: reconstruct 0x2203990";
@@ -40,10 +36,6 @@ void GameCore::Definition::NamedLake::SetName(const char * name) {
 // XP2 pending 0x22039b0
 void GameCore::Definition::NamedLake::SetNamedLakeType(const char * namedLakeType) {
     throw "TODO: reconstruct 0x22039b0";
-}
-// XP2 pending 0x2df2d70
-const GameCore::Definition::CivilizationReferenceCollection & GameCore::Definition::NamedLake::GetLakeCivilizations() const {
-    throw "TODO: reconstruct 0x2df2d70";
 }
 // XP2 pending 0x229a050
 void GameCore::Definition::NamedLake::SetLakeCivilizations(GameCore::Definition::CivilizationReferenceCollection && lakeCivilizations) {

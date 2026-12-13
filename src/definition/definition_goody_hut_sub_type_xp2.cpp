@@ -25,17 +25,9 @@ void GameCore::Definition::GoodyHutSubType_XP2::SetCollectionIndex(uint32 index)
 const char * GameCore::Definition::GoodyHutSubType_XP2::GetTypeName() const {
     throw "TODO: reconstruct 0x231c290";
 }
-// XP2 pending 0x2b07c60
-bool GameCore::Definition::GoodyHutSubType_XP2::IsCityState() const {
-    throw "TODO: reconstruct 0x2b07c60";
-}
 // XP2 pending 0x2235bf0
 void GameCore::Definition::GoodyHutSubType_XP2::SetIsCityState(bool cityState) {
     throw "TODO: reconstruct 0x2235bf0";
-}
-// XP2 pending 0x2b07c70
-bool GameCore::Definition::GoodyHutSubType_XP2::IsStrategicResources() const {
-    throw "TODO: reconstruct 0x2b07c70";
 }
 // XP2 pending 0x2235c00
 void GameCore::Definition::GoodyHutSubType_XP2::SetIsStrategicResources(bool strategicResources) {

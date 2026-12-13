@@ -1,10 +1,18 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Improvement_InvalidAdjacentFeature : public IProperties {
+public:
+    const Feature* m_FeatureReference{};
+
+    // Linux XP2 RVA 0x2a3e4a0
+    [[nodiscard]] const Feature* GetFeatureReference() const { return m_FeatureReference; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Improvement_InvalidAdjacentFeature
-namespace GameCore::Definition {
-class Improvement_InvalidAdjacentFeature : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x223bde0
     Improvement_InvalidAdjacentFeature();
     // XP2 declaration 0x227d6d0
@@ -34,8 +42,6 @@ public:
     const char * GetImprovementType() const;
     // XP2 declaration 0x2200050
     void SetImprovementType(const char * improvementType);
-    // XP2 declaration 0x2a3e4a0  stock definition
-    const GameCore::Definition::Feature * GetFeatureReference() const;
     // XP2 declaration 0x2298b50
     void SetFeatureReference(const GameCore::Definition::Feature * featureReference);
     // No separate body
@@ -49,11 +55,10 @@ private:
     uint32 m_CollectionIndex;  // offset 0x14
     String::Basic m_FeatureType;  // offset 0x18
     String::Basic m_ImprovementType;  // offset 0x20
-    const GameCore::Definition::Feature * m_FeatureReference;  // offset 0x28
     const GameCore::Definition::Improvement * m_ImprovementReference;  // offset 0x30
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Improvement_InvalidAdjacentFeatureCollectionBuilder

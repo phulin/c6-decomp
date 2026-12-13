@@ -1,10 +1,19 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class NamedVolcano : public IProperties {
 public:
+    std::string m_Name{};
+    DefinitionReferenceCollection<Civilization> m_VolcanoCivilizations{};
+
+    // Linux XP2 RVA 0x295dee0
+    [[nodiscard]] const char* GetName() const { return m_Name.c_str(); }
+    // Linux XP2 RVA 0x2dd96e0
+    [[nodiscard]] const DefinitionReferenceCollection<Civilization>& GetVolcanoCivilizations() const { return m_VolcanoCivilizations; }
+
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_NamedVolcanoTypeHash{};
 
@@ -36,8 +45,6 @@ public:
     void SetCollectionIndex(uint32 index);
     // XP2 declaration 0x231d300
     const char * GetTypeName() const;
-    // XP2 declaration 0x295dee0
-    const char * GetName() const;
     // XP2 declaration 0x2204520
     void SetName(const char * name);
     // No separate body
@@ -46,17 +53,13 @@ public:
     uint32 GetNamedVolcanoTypeHash() const;
     // XP2 declaration 0x2204540
     void SetNamedVolcanoType(const char * namedVolcanoType);
-    // XP2 declaration 0x2dd96e0  stock definition
-    const GameCore::Definition::CivilizationReferenceCollection & GetVolcanoCivilizations() const;
     // XP2 declaration 0x229a5a0
     void SetVolcanoCivilizations(GameCore::Definition::CivilizationReferenceCollection && volcanoCivilizations);
     // XP2 declaration 0x231d2d0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    String::Basic m_Name;  // offset 0x20
     String::Basic m_NamedVolcanoType;  // offset 0x28
-    GameCore::Definition::CivilizationReferenceCollection m_VolcanoCivilizations;  // offset 0x30
 #endif // XP2 scaffold
 };
 }

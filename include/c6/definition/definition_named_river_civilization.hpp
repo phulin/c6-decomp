@@ -1,10 +1,21 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class NamedRiverCivilization : public IProperties {
+public:
+    std::string m_CivilizationType{};
+    const NamedRiver* m_NamedRiverReference{};
+
+    // Linux XP2 RVA 0x2dea240
+    [[nodiscard]] const char* GetCivilizationType() const { return m_CivilizationType.c_str(); }
+    // Linux XP2 RVA 0x2dea250
+    [[nodiscard]] const NamedRiver* GetNamedRiverReference() const { return m_NamedRiverReference; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::NamedRiverCivilization
-namespace GameCore::Definition {
-class NamedRiverCivilization : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2240800
     NamedRiverCivilization();
     // XP2 declaration 0x227e540
@@ -26,16 +37,12 @@ public:
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22ec320
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x2dea240  stock definition
-    const char * GetCivilizationType() const;
     // XP2 declaration 0x22041c0
     void SetCivilizationType(const char * civilizationType);
     // No separate body
     const char * GetNamedRiverType() const;
     // XP2 declaration 0x22041e0
     void SetNamedRiverType(const char * namedRiverType);
-    // XP2 declaration 0x2dea250
-    const GameCore::Definition::NamedRiver * GetNamedRiverReference() const;
     // XP2 declaration 0x229a430
     void SetNamedRiverReference(const GameCore::Definition::NamedRiver * namedRiverReference);
     // XP2 declaration 0x231d270
@@ -43,12 +50,10 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    String::Basic m_CivilizationType;  // offset 0x18
     String::Basic m_NamedRiverType;  // offset 0x20
-    const GameCore::Definition::NamedRiver * m_NamedRiverReference;  // offset 0x28
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::NamedRiverCivilizationCollectionBuilder

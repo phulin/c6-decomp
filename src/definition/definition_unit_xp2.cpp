@@ -37,17 +37,9 @@ bool GameCore::Definition::Unit_XP2::IsCanCauseDisasters() const {
 void GameCore::Definition::Unit_XP2::SetIsCanCauseDisasters(bool canCauseDisasters) {
     throw "TODO: reconstruct 0x2277490";
 }
-// XP2 pending 0x2c19260
-bool GameCore::Definition::Unit_XP2::IsCanEarnExperience() const {
-    throw "TODO: reconstruct 0x2c19260";
-}
 // XP2 pending 0x22774a0
 void GameCore::Definition::Unit_XP2::SetIsCanEarnExperience(bool canEarnExperience) {
     throw "TODO: reconstruct 0x22774a0";
-}
-// XP2 pending 0x285fab0
-bool GameCore::Definition::Unit_XP2::IsCanFormMilitaryFormation() const {
-    throw "TODO: reconstruct 0x285fab0";
 }
 // XP2 pending 0x22774b0
 void GameCore::Definition::Unit_XP2::SetIsCanFormMilitaryFormation(bool canFormMilitaryFormation) {
@@ -56,10 +48,6 @@ void GameCore::Definition::Unit_XP2::SetIsCanFormMilitaryFormation(bool canFormM
 // XP2 pending 0x22774c0
 void GameCore::Definition::Unit_XP2::SetIsCanSacrificeUnits(bool canSacrificeUnits) {
     throw "TODO: reconstruct 0x22774c0";
-}
-// XP2 pending 0x2832740
-bool GameCore::Definition::Unit_XP2::IsMajorCivOnly() const {
-    throw "TODO: reconstruct 0x2832740";
 }
 // XP2 pending 0x22774d0
 void GameCore::Definition::Unit_XP2::SetIsMajorCivOnly(bool majorCivOnly) {
@@ -73,10 +61,6 @@ void GameCore::Definition::Unit_XP2::SetResourceCost(int32 resourceCost) {
 void GameCore::Definition::Unit_XP2::SetResourceMaintenanceAmount(int32 resourceMaintenanceAmount) {
     throw "TODO: reconstruct 0x22774f0";
 }
-// XP2 pending 0x2bab2a0
-const char * GameCore::Definition::Unit_XP2::GetResourceMaintenanceType() const {
-    throw "TODO: reconstruct 0x2bab2a0";
-}
 // XP2 pending 0x221e960
 void GameCore::Definition::Unit_XP2::SetResourceMaintenanceType(const char * resourceMaintenanceType) {
     throw "TODO: reconstruct 0x221e960";
@@ -85,10 +69,6 @@ void GameCore::Definition::Unit_XP2::SetResourceMaintenanceType(const char * res
 void GameCore::Definition::Unit_XP2::SetTourismBomb(int32 tourismBomb) {
     throw "TODO: reconstruct 0x2277500";
 }
-// XP2 pending 0x21d64c0
-bool GameCore::Definition::Unit_XP2::IsTourismBombPossible() const {
-    throw "TODO: reconstruct 0x21d64c0";
-}
 // XP2 pending 0x2277510
 void GameCore::Definition::Unit_XP2::SetIsTourismBombPossible(bool tourismBombPossible) {
     throw "TODO: reconstruct 0x2277510";
@@ -96,10 +76,6 @@ void GameCore::Definition::Unit_XP2::SetIsTourismBombPossible(bool tourismBombPo
 // XP2 pending 0x221e9e0
 void GameCore::Definition::Unit_XP2::SetUnitType(const char * unitType) {
     throw "TODO: reconstruct 0x221e9e0";
-}
-// XP2 pending 0x21c11b0
-const GameCore::Definition::Resource * GameCore::Definition::Unit_XP2::GetResourceReference() const {
-    throw "TODO: reconstruct 0x21c11b0";
 }
 // XP2 pending 0x2325800
 void GameCore::Definition::Unit_XP2::SetResourceReference(const GameCore::Definition::Resource * resourceReference) {

@@ -25,17 +25,9 @@ void GameCore::Definition::Continent::SetCollectionIndex(uint32 index) {
 const char * GameCore::Definition::Continent::GetTypeName() const {
     throw "TODO: reconstruct 0x231b5a0";
 }
-// XP2 pending 0x2907580
-const char * GameCore::Definition::Continent::GetContinentType() const {
-    throw "TODO: reconstruct 0x2907580";
-}
 // XP2 pending 0x21f0ef0
 void GameCore::Definition::Continent::SetContinentType(const char * continentType) {
     throw "TODO: reconstruct 0x21f0ef0";
-}
-// XP2 pending 0x295bd20
-const char * GameCore::Definition::Continent::GetDescription() const {
-    throw "TODO: reconstruct 0x295bd20";
 }
 // XP2 pending 0x21f0f30
 void GameCore::Definition::Continent::SetDescription(const char * description) {

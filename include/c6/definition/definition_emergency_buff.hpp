@@ -1,10 +1,16 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class EmergencyBuff : public IProperties {
 public:
+    std::string m_ModifierID{};
+
+    // Linux XP2 RVA 0x2939100
+    [[nodiscard]] const char* GetModifierID() const { return m_ModifierID.c_str(); }
+
     std::uint32_t m_ModifierIDHash{};
 
     // Linux XP2 RVA 0x2939130
@@ -43,8 +49,6 @@ public:
     uint32 GetEmergencyTypeHash() const;
     // XP2 declaration 0x21f6610
     void SetEmergencyType(const char * emergencyType);
-    // XP2 declaration 0x2939100  stock definition
-    const char * GetModifierID() const;
     // XP2 declaration 0x21f6650
     void SetModifierID(const char * modifierID);
     // No separate body
@@ -58,7 +62,6 @@ private:
     uint32 m_CollectionIndex;  // offset 0x14
     uint32 m_EmergencyTypeHash;  // offset 0x18
     String::Basic m_EmergencyType;  // offset 0x20
-    String::Basic m_ModifierID;  // offset 0x28
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_Description;  // offset 0x30
     const GameCore::Definition::EmergencyAlliance * m_EmergencyRef;  // offset 0x40
 #endif // XP2 scaffold

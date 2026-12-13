@@ -25,33 +25,17 @@ void GameCore::Definition::Improvement_ValidTerrain::SetDatabaseRowId(int32 rowI
 void GameCore::Definition::Improvement_ValidTerrain::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22e08f0";
 }
-// XP2 pending 0x2a3e190
-const char * GameCore::Definition::Improvement_ValidTerrain::GetImprovementType() const {
-    throw "TODO: reconstruct 0x2a3e190";
-}
 // XP2 pending 0x2200c80
 void GameCore::Definition::Improvement_ValidTerrain::SetImprovementType(const char * improvementType) {
     throw "TODO: reconstruct 0x2200c80";
-}
-// XP2 pending 0x2a3e210
-const char * GameCore::Definition::Improvement_ValidTerrain::GetPrereqCivic() const {
-    throw "TODO: reconstruct 0x2a3e210";
 }
 // XP2 pending 0x2200ca0
 void GameCore::Definition::Improvement_ValidTerrain::SetPrereqCivic(const char * prereqCivic) {
     throw "TODO: reconstruct 0x2200ca0";
 }
-// XP2 pending 0x2a3e240
-const char * GameCore::Definition::Improvement_ValidTerrain::GetPrereqTech() const {
-    throw "TODO: reconstruct 0x2a3e240";
-}
 // XP2 pending 0x2200d00
 void GameCore::Definition::Improvement_ValidTerrain::SetPrereqTech(const char * prereqTech) {
     throw "TODO: reconstruct 0x2200d00";
-}
-// XP2 pending 0x2a3e180
-const char * GameCore::Definition::Improvement_ValidTerrain::GetTerrainType() const {
-    throw "TODO: reconstruct 0x2a3e180";
 }
 // XP2 pending 0x2200d60
 void GameCore::Definition::Improvement_ValidTerrain::SetTerrainType(const char * terrainType) {
@@ -65,17 +49,9 @@ const GameCore::Definition::Improvement * GameCore::Definition::Improvement_Vali
 void GameCore::Definition::Improvement_ValidTerrain::SetImprovementReference(const GameCore::Definition::Improvement * improvementReference) {
     throw "TODO: reconstruct 0x2298f20";
 }
-// XP2 pending 0x2a3e1a0
-const GameCore::Definition::Civic * GameCore::Definition::Improvement_ValidTerrain::GetPrereqCivicReference() const {
-    throw "TODO: reconstruct 0x2a3e1a0";
-}
 // XP2 pending 0x2298f50
 void GameCore::Definition::Improvement_ValidTerrain::SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference) {
     throw "TODO: reconstruct 0x2298f50";
-}
-// XP2 pending 0x2a3e1b0
-const GameCore::Definition::Technology * GameCore::Definition::Improvement_ValidTerrain::GetPrereqTechReference() const {
-    throw "TODO: reconstruct 0x2a3e1b0";
 }
 // XP2 pending 0x2298f80
 void GameCore::Definition::Improvement_ValidTerrain::SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference) {

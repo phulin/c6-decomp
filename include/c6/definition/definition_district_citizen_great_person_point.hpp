@@ -1,10 +1,19 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class District_CitizenGreatPersonPoint : public IProperties {
 public:
+    const District* m_DistrictReference{};
+    const GreatPersonClass* m_GreatPersonClassReference{};
+
+    // Linux XP2 RVA 0x2b14650
+    [[nodiscard]] const District* GetDistrictReference() const { return m_DistrictReference; }
+    // Linux XP2 RVA 0x2b14660
+    [[nodiscard]] const GreatPersonClass* GetGreatPersonClassReference() const { return m_GreatPersonClassReference; }
+
     std::int32_t m_PointsPerTurn{};
 
     // Linux XP2 RVA 0x2b14670
@@ -43,12 +52,8 @@ public:
     void SetGreatPersonClassType(const char * greatPersonClassType);
     // XP2 declaration 0x2230480
     void SetPointsPerTurn(int32 pointsPerTurn);
-    // XP2 declaration 0x2b14650  stock definition
-    const GameCore::Definition::District * GetDistrictReference() const;
     // XP2 declaration 0x228faf0
     void SetDistrictReference(const GameCore::Definition::District * districtReference);
-    // XP2 declaration 0x2b14660  stock definition
-    const GameCore::Definition::GreatPersonClass * GetGreatPersonClassReference() const;
     // XP2 declaration 0x228fb20
     void SetGreatPersonClassReference(const GameCore::Definition::GreatPersonClass * greatPersonClassReference);
     // XP2 declaration 0x231baa0
@@ -58,8 +63,6 @@ private:
     uint32 m_CollectionIndex;  // offset 0x14
     String::Basic m_DistrictType;  // offset 0x20
     String::Basic m_GreatPersonClassType;  // offset 0x28
-    const GameCore::Definition::District * m_DistrictReference;  // offset 0x30
-    const GameCore::Definition::GreatPersonClass * m_GreatPersonClassReference;  // offset 0x38
 #endif // XP2 scaffold
 };
 }

@@ -33,10 +33,6 @@ void GameCore::Definition::GovernorReplace::SetReplacesGovernorType(const char *
 void GameCore::Definition::GovernorReplace::SetUniqueGovernorType(const char * uniqueGovernorType) {
     throw "TODO: reconstruct 0x21fc000";
 }
-// XP2 pending 0x2b0d5b0
-const GameCore::Definition::Governor * GameCore::Definition::GovernorReplace::GetBaseGovernorReference() const {
-    throw "TODO: reconstruct 0x2b0d5b0";
-}
 // XP2 pending 0x2295b00
 void GameCore::Definition::GovernorReplace::SetBaseGovernorReference(const GameCore::Definition::Governor * baseGovernorReference) {
     throw "TODO: reconstruct 0x2295b00";

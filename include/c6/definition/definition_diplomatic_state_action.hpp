@@ -1,10 +1,21 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class DiplomaticStateAction : public IProperties {
+public:
+    bool m_TeamOnly{};
+    const DiplomaticAction* m_DiplomaticActionReference{};
+
+    // Linux XP2 RVA 0x208c4d0
+    [[nodiscard]] const DiplomaticAction* GetDiplomaticActionReference() const { return m_DiplomaticActionReference; }
+    // Linux XP2 RVA 0x2ab7040
+    [[nodiscard]] bool IsTeamOnly() const { return m_TeamOnly; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::DiplomaticStateAction
-namespace GameCore::Definition {
-class DiplomaticStateAction : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x222ce20
     DiplomaticStateAction();
     // XP2 declaration 0x227a930
@@ -42,8 +53,6 @@ public:
     int32 GetStateType() const;
     // XP2 declaration 0x222cea0
     void SetStateType(int32 stateType);
-    // XP2 declaration 0x2ab7040  stock definition
-    bool IsTeamOnly() const;
     // XP2 declaration 0x222ceb0
     void SetIsTeamOnly(bool teamOnly);
     // No separate body
@@ -54,8 +63,6 @@ public:
     int32 GetWorth() const;
     // XP2 declaration 0x222cec0
     void SetWorth(int32 worth);
-    // XP2 declaration 0x208c4d0  stock definition
-    const GameCore::Definition::DiplomaticAction * GetDiplomaticActionReference() const;
     // XP2 declaration 0x228c980
     void SetDiplomaticActionReference(const GameCore::Definition::DiplomaticAction * diplomaticActionReference);
     // XP2 declaration 0x2096be0
@@ -73,12 +80,10 @@ private:
     int32 m_Worth;  // offset 0x24
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_TransitionToState;  // offset 0x28
     bool m_AiAllowed : 1;  // offset 0x38
-    bool m_TeamOnly : 1;  // offset 0x38
-    const GameCore::Definition::DiplomaticAction * m_DiplomaticActionReference;  // offset 0x40
     const GameCore::Definition::DiplomaticState * m_TransitionStateReference;  // offset 0x48
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::DiplomaticStateActionCollectionBuilder

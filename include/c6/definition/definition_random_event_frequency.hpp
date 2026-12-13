@@ -1,10 +1,16 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class RandomEvent_Frequency : public IProperties {
 public:
+    float m_OccurrencesPerGame{};
+
+    // Linux XP2 RVA 0x29aabb0
+    [[nodiscard]] float GetOccurrencesPerGame() const { return m_OccurrencesPerGame; }
+
     std::uint32_t m_RealismSettingTypeHash{};
 
     // Linux XP2 RVA 0x29aaba0
@@ -33,8 +39,6 @@ public:
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22f9940
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x29aabb0  stock definition
-    float GetOccurrencesPerGame() const;
     // XP2 declaration 0x2245e60
     void SetOccurrencesPerGame(float occurrencesPerGame);
     // No separate body
@@ -53,7 +57,6 @@ private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
     uint32 m_RandomEventTypeHash;  // offset 0x18
-    float m_OccurrencesPerGame;  // offset 0x20
     String::Basic m_RandomEventType;  // offset 0x28
     String::Basic m_RealismSettingType;  // offset 0x30
 #endif // XP2 scaffold

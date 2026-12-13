@@ -41,10 +41,6 @@ void GameCore::Definition::Feature_Remove::SetYieldType(const char * yieldType) 
 void GameCore::Definition::Feature_Remove::SetFeatureReference(const GameCore::Definition::Feature * featureReference) {
     throw "TODO: reconstruct 0x22939c0";
 }
-// XP2 pending 0x21d67b0
-const GameCore::Definition::Yield * GameCore::Definition::Feature_Remove::GetYieldReference() const {
-    throw "TODO: reconstruct 0x21d67b0";
-}
 // XP2 pending 0x22939f0
 void GameCore::Definition::Feature_Remove::SetYieldReference(const GameCore::Definition::Yield * yieldReference) {
     throw "TODO: reconstruct 0x22939f0";

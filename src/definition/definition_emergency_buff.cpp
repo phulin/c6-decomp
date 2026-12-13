@@ -37,10 +37,6 @@ void GameCore::Definition::EmergencyBuff::SetDescription(const char * descriptio
 void GameCore::Definition::EmergencyBuff::SetEmergencyType(const char * emergencyType) {
     throw "TODO: reconstruct 0x21f6610";
 }
-// XP2 pending 0x2939100
-const char * GameCore::Definition::EmergencyBuff::GetModifierID() const {
-    throw "TODO: reconstruct 0x2939100";
-}
 // XP2 pending 0x21f6650
 void GameCore::Definition::EmergencyBuff::SetModifierID(const char * modifierID) {
     throw "TODO: reconstruct 0x21f6650";

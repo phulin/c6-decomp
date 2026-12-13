@@ -1,10 +1,36 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class Leader : public IProperties {
 public:
+    std::string m_LeaderType{};
+    std::string m_Name{};
+    std::string m_Sex{};
+    DefinitionReferenceCollection<Civilization> m_CivilizationCollection{};
+    const Leader* m_InheritLeaderReference{};
+    DefinitionReferenceCollection<AgendaPreferredLeader> m_PreferredAgendaCollection{};
+    DefinitionReferenceCollection<Trait> m_TraitCollection{};
+
+    // Linux XP2 RVA 0x21043a0
+    [[nodiscard]] const DefinitionReferenceCollection<Civilization>& GetCivilizationCollection() const { return m_CivilizationCollection; }
+    // Linux XP2 RVA 0x214f690
+    [[nodiscard]] const Leader* GetInheritLeaderReference() const { return m_InheritLeaderReference; }
+    // Linux XP2 RVA 0x1fcc310
+    [[nodiscard]] const char* GetLeaderType() const { return m_LeaderType.c_str(); }
+    // Linux XP2 RVA 0x2792a40
+    [[nodiscard]] const char* GetName() const { return m_Name.c_str(); }
+    // Linux XP2 RVA 0x29fbc40
+    [[nodiscard]] const DefinitionReferenceCollection<AgendaPreferredLeader>& GetPreferredAgendaCollection() const { return m_PreferredAgendaCollection; }
+    // Linux XP2 RVA 0x242a3d0
+    [[nodiscard]] const char* GetSex() const { return m_Sex.c_str(); }
+    // Linux XP2 RVA 0x2425a40
+    [[nodiscard]] const DefinitionReferenceCollection<Trait>& GetTraitCollection() const { return m_TraitCollection; }
+    // Linux XP2 RVA 0x231ccc0
+    [[nodiscard]] const char* GetTypeName() const { return m_LeaderType.c_str(); }
+
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_LeaderTypeHash{};
 
@@ -36,8 +62,6 @@ public:
     void SetDatabaseRowId(int32 rowId);
     // XP2 declaration 0x22e2270
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x231ccc0  stock catalog-id
-    const char * GetTypeName() const;
     // No separate body
     const char * GetInheritFrom() const;
     // XP2 declaration 0x2201350
@@ -46,12 +70,8 @@ public:
     bool IsIsBarbarianLeader() const;
     // XP2 declaration 0x223da50
     void SetIsIsBarbarianLeader(bool isBarbarianLeader);
-    // XP2 declaration 0x1fcc310  stock definition
-    const char * GetLeaderType() const;
     // XP2 declaration 0x22013b0
     void SetLeaderType(const char * leaderType);
-    // XP2 declaration 0x2792a40
-    const char * GetName() const;
     // XP2 declaration 0x22013f0
     void SetName(const char * name);
     // XP2 declaration 0x214f660
@@ -66,28 +86,18 @@ public:
     int32 GetSceneLayers() const;
     // XP2 declaration 0x223da70
     void SetSceneLayers(int32 sceneLayers);
-    // XP2 declaration 0x242a3d0  stock definition
-    const char * GetSex() const;
     // XP2 declaration 0x2201470
     void SetSex(const char * sex);
-    // XP2 declaration 0x21043a0  stock definition
-    const GameCore::Definition::CivilizationReferenceCollection & GetCivilizationCollection() const;
     // XP2 declaration 0x2299330
     void SetCivilizationCollection(GameCore::Definition::CivilizationReferenceCollection && civilizationCollection);
-    // XP2 declaration 0x214f690  stock definition
-    const GameCore::Definition::Leader * GetInheritLeaderReference() const;
     // XP2 declaration 0x22993f0
     void SetInheritLeaderReference(const GameCore::Definition::Leader * inheritLeaderReference);
-    // XP2 declaration 0x29fbc40  stock definition
-    const GameCore::Definition::AgendaPreferredLeaderReferenceCollection & GetPreferredAgendaCollection() const;
     // XP2 declaration 0x22996d0
     void SetPreferredAgendaCollection(GameCore::Definition::AgendaPreferredLeaderReferenceCollection && preferredAgendaCollection);
     // XP2 declaration 0x217a460
     const GameCore::Definition::ReligionReferenceCollection & GetReligionCollection() const;
     // XP2 declaration 0x2299790
     void SetReligionCollection(GameCore::Definition::ReligionReferenceCollection && religionCollection);
-    // XP2 declaration 0x2425a40  stock definition
-    const GameCore::Definition::TraitReferenceCollection & GetTraitCollection() const;
     // XP2 declaration 0x22997c0
     void SetTraitCollection(GameCore::Definition::TraitReferenceCollection && traitCollection);
     // XP2 declaration 0x231cc90
@@ -96,17 +106,10 @@ private:
     int32 m_DatabaseRowId;  // offset 0x10
     int32 m_SameSexPercentage;  // offset 0x1c
     int32 m_SceneLayers;  // offset 0x20
-    String::Basic m_LeaderType;  // offset 0x28
-    String::Basic m_Name;  // offset 0x30
-    String::Basic m_Sex;  // offset 0x38
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_InheritFrom;  // offset 0x40
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_OperationList;  // offset 0x50
     bool m_IsBarbarianLeader : 1;  // offset 0x60
-    GameCore::Definition::CivilizationReferenceCollection m_CivilizationCollection;  // offset 0x68
-    const GameCore::Definition::Leader * m_InheritLeaderReference;  // offset 0x80
-    GameCore::Definition::AgendaPreferredLeaderReferenceCollection m_PreferredAgendaCollection;  // offset 0x88
     GameCore::Definition::ReligionReferenceCollection m_ReligionCollection;  // offset 0xa0
-    GameCore::Definition::TraitReferenceCollection m_TraitCollection;  // offset 0xb8
 #endif // XP2 scaffold
 };
 }

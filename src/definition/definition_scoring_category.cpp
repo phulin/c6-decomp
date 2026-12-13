@@ -33,17 +33,9 @@ uint32 GameCore::Definition::ScoringCategory::GetTypeHash() const {
 const char * GameCore::Definition::ScoringCategory::GetTypeName() const {
     throw "TODO: reconstruct 0x231e280";
 }
-// XP2 pending 0x2b7c560
-const char * GameCore::Definition::ScoringCategory::GetCategoryType() const {
-    throw "TODO: reconstruct 0x2b7c560";
-}
 // XP2 pending 0x2217160
 void GameCore::Definition::ScoringCategory::SetCategoryType(const char * categoryType) {
     throw "TODO: reconstruct 0x2217160";
-}
-// XP2 pending 0x2b7c580
-float GameCore::Definition::ScoringCategory::GetMultiplier() const {
-    throw "TODO: reconstruct 0x2b7c580";
 }
 // XP2 pending 0x226dd20
 void GameCore::Definition::ScoringCategory::SetMultiplier(float multiplier) {
@@ -52,10 +44,6 @@ void GameCore::Definition::ScoringCategory::SetMultiplier(float multiplier) {
 // XP2 pending 0x22171a0
 void GameCore::Definition::ScoringCategory::SetName(const char * name) {
     throw "TODO: reconstruct 0x22171a0";
-}
-// XP2 pending 0x2b7c590
-const GameCore::Definition::ScoringLineItemReferenceCollection & GameCore::Definition::ScoringCategory::GetScoringLineItemCollection() const {
-    throw "TODO: reconstruct 0x2b7c590";
 }
 // XP2 pending 0x2320e20
 void GameCore::Definition::ScoringCategory::SetScoringLineItemCollection(GameCore::Definition::ScoringLineItemReferenceCollection && scoringLineItemCollection) {

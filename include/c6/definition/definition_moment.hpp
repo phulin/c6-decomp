@@ -1,10 +1,37 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class Moment : public IProperties {
 public:
+    std::optional<std::int32_t> m_EraScore{};
+    std::optional<std::int32_t> m_RepeatTurnCooldown{};
+    std::string m_Description{};
+    std::string m_Name{};
+    std::optional<std::string> m_InstanceDescription{};
+    const Era* m_MaximumGameEraReference{};
+    const Era* m_MinimumGameEraReference{};
+    const Era* m_ObsoleteEraReference{};
+
+    // Linux XP2 RVA 0x29e12f0
+    [[nodiscard]] const char* GetDescription() const { return m_Description.c_str(); }
+    // Linux XP2 RVA 0x29db630
+    [[nodiscard]] std::optional<std::int32_t> GetEraScore() const { return m_EraScore; }
+    // Linux XP2 RVA 0x29e12c0
+    [[nodiscard]] const char* GetInstanceDescription() const { return m_InstanceDescription ? m_InstanceDescription->c_str() : nullptr; }
+    // Linux XP2 RVA 0x29db680
+    [[nodiscard]] const Era* GetMaximumGameEraReference() const { return m_MaximumGameEraReference; }
+    // Linux XP2 RVA 0x29db670
+    [[nodiscard]] const Era* GetMinimumGameEraReference() const { return m_MinimumGameEraReference; }
+    // Linux XP2 RVA 0x295bea0
+    [[nodiscard]] const char* GetName() const { return m_Name.c_str(); }
+    // Linux XP2 RVA 0x29db690
+    [[nodiscard]] const Era* GetObsoleteEraReference() const { return m_ObsoleteEraReference; }
+    // Linux XP2 RVA 0x29db6a0
+    [[nodiscard]] std::optional<std::int32_t> GetRepeatTurnCooldown() const { return m_RepeatTurnCooldown; }
+
     std::uint32_t m_MomentTypeHash{};
 
     // Linux XP2 RVA 0x22e69c0
@@ -43,20 +70,14 @@ public:
     const char * GetCommemorationType() const;
     // XP2 declaration 0x22028c0
     void SetCommemorationType(const char * commemorationType);
-    // XP2 declaration 0x29e12f0
-    const char * GetDescription() const;
     // XP2 declaration 0x2202920
     void SetDescription(const char * description);
-    // XP2 declaration 0x29db630  stock definition
-    GameCore::Optional<int> GetEraScore() const;
     // XP2 declaration 0x223eef0
     void SetEraScore(const GameCore::Optional<int> & eraScore);
     // No separate body
     const char * GetIconTexture() const;
     // XP2 declaration 0x2202940
     void SetIconTexture(const char * iconTexture);
-    // XP2 declaration 0x29e12c0  stock definition
-    const char * GetInstanceDescription() const;
     // XP2 declaration 0x22029a0
     void SetInstanceDescription(const char * instanceDescription);
     // XP2 declaration 0x2792100
@@ -81,32 +102,22 @@ public:
     uint32 GetMomentTypeHash() const;
     // XP2 declaration 0x2202b40
     void SetMomentType(const char * momentType);
-    // XP2 declaration 0x295bea0
-    const char * GetName() const;
     // XP2 declaration 0x2202b80
     void SetName(const char * name);
     // No separate body
     const char * GetObsoleteEra() const;
     // XP2 declaration 0x2202ba0
     void SetObsoleteEra(const char * obsoleteEra);
-    // XP2 declaration 0x29db6a0  stock definition
-    GameCore::Optional<int> GetRepeatTurnCooldown() const;
     // XP2 declaration 0x223ef10
     void SetRepeatTurnCooldown(const GameCore::Optional<int> & repeatTurnCooldown);
     // No separate body
     const GameCore::Definition::CommemorationType * GetCommemorationReference() const;
     // XP2 declaration 0x2299d50
     void SetCommemorationReference(const GameCore::Definition::CommemorationType * commemorationReference);
-    // XP2 declaration 0x29db680  stock definition
-    const GameCore::Definition::Era * GetMaximumGameEraReference() const;
     // XP2 declaration 0x2299d80
     void SetMaximumGameEraReference(const GameCore::Definition::Era * maximumGameEraReference);
-    // XP2 declaration 0x29db670  stock definition
-    const GameCore::Definition::Era * GetMinimumGameEraReference() const;
     // XP2 declaration 0x2299db0
     void SetMinimumGameEraReference(const GameCore::Definition::Era * minimumGameEraReference);
-    // XP2 declaration 0x29db690  stock definition
-    const GameCore::Definition::Era * GetObsoleteEraReference() const;
     // XP2 declaration 0x2299de0
     void SetObsoleteEraReference(const GameCore::Definition::Era * obsoleteEraReference);
     // XP2 declaration 0x231cf40
@@ -115,8 +126,6 @@ private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
     int32 m_InterestLevel;  // offset 0x1c
-    GameCore::Optional<int> m_EraScore;  // offset 0x20
-    GameCore::Optional<int> m_RepeatTurnCooldown;  // offset 0x28
     String::Basic m_MomentType;  // offset 0x30
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_BackgroundTexture;  // offset 0x38
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_CommemorationType;  // offset 0x48
@@ -125,13 +134,7 @@ private:
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_MinimumGameEra;  // offset 0x78
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_MomentIllustrationType;  // offset 0x88
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_ObsoleteEra;  // offset 0x98
-    String::Basic m_Description;  // offset 0xa8
-    String::Basic m_Name;  // offset 0xb0
-    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_InstanceDescription;  // offset 0xb8
     const GameCore::Definition::CommemorationType * m_CommemorationReference;  // offset 0xc8
-    const GameCore::Definition::Era * m_MaximumGameEraReference;  // offset 0xd0
-    const GameCore::Definition::Era * m_MinimumGameEraReference;  // offset 0xd8
-    const GameCore::Definition::Era * m_ObsoleteEraReference;  // offset 0xe0
 #endif // XP2 scaffold
 };
 }

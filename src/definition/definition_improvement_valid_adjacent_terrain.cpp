@@ -37,10 +37,6 @@ void GameCore::Definition::Improvement_ValidAdjacentTerrain::SetTerrainType(cons
 void GameCore::Definition::Improvement_ValidAdjacentTerrain::SetImprovementReference(const GameCore::Definition::Improvement * improvementReference) {
     throw "TODO: reconstruct 0x2298d00";
 }
-// XP2 pending 0x2a3e460
-const GameCore::Definition::Terrain * GameCore::Definition::Improvement_ValidAdjacentTerrain::GetTerrainReference() const {
-    throw "TODO: reconstruct 0x2a3e460";
-}
 // XP2 pending 0x2298d30
 void GameCore::Definition::Improvement_ValidAdjacentTerrain::SetTerrainReference(const GameCore::Definition::Terrain * terrainReference) {
     throw "TODO: reconstruct 0x2298d30";

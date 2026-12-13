@@ -1,10 +1,19 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class Improvement_Tourism : public IProperties {
 public:
+    const Civic* m_PrereqCivicReference{};
+    const Technology* m_PrereqTechReference{};
+
+    // Linux XP2 RVA 0x28831d0
+    [[nodiscard]] const Civic* GetPrereqCivicReference() const { return m_PrereqCivicReference; }
+    // Linux XP2 RVA 0x28831e0
+    [[nodiscard]] const Technology* GetPrereqTechReference() const { return m_PrereqTechReference; }
+
     std::uint32_t m_ImprovementTypeHash{};
     std::uint32_t m_TourismSourceHash{};
 
@@ -64,12 +73,8 @@ public:
     const GameCore::Definition::Improvement * GetImprovementReference() const;
     // XP2 declaration 0x2298bd0
     void SetImprovementReference(const GameCore::Definition::Improvement * improvementReference);
-    // XP2 declaration 0x28831d0  stock definition
-    const GameCore::Definition::Civic * GetPrereqCivicReference() const;
     // XP2 declaration 0x2298c00
     void SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference);
-    // XP2 declaration 0x28831e0  stock definition
-    const GameCore::Definition::Technology * GetPrereqTechReference() const;
     // XP2 declaration 0x2298c30
     void SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference);
     // XP2 declaration 0x231caf0
@@ -83,8 +88,6 @@ private:
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_PrereqCivic;  // offset 0x38
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_PrereqTech;  // offset 0x48
     const GameCore::Definition::Improvement * m_ImprovementReference;  // offset 0x58
-    const GameCore::Definition::Civic * m_PrereqCivicReference;  // offset 0x60
-    const GameCore::Definition::Technology * m_PrereqTechReference;  // offset 0x68
 #endif // XP2 scaffold
 };
 }

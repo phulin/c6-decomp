@@ -37,10 +37,6 @@ void GameCore::Definition::MutuallyExclusiveBuilding::SetMutuallyExclusiveBuildi
 void GameCore::Definition::MutuallyExclusiveBuilding::SetBuildingReference(const GameCore::Definition::Building * buildingReference) {
     throw "TODO: reconstruct 0x2299e30";
 }
-// XP2 pending 0x1fe5320
-const GameCore::Definition::Building * GameCore::Definition::MutuallyExclusiveBuilding::GetMutuallyExclusiveBuildingReference() const {
-    throw "TODO: reconstruct 0x1fe5320";
-}
 // XP2 pending 0x2299e60
 void GameCore::Definition::MutuallyExclusiveBuilding::SetMutuallyExclusiveBuildingReference(const GameCore::Definition::Building * mutuallyExclusiveBuildingReference) {
     throw "TODO: reconstruct 0x2299e60";

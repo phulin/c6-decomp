@@ -25,10 +25,6 @@ void GameCore::Definition::NamedDesertCivilization::SetDatabaseRowId(int32 rowId
 void GameCore::Definition::NamedDesertCivilization::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22e9660";
 }
-// XP2 pending 0x2df2a70
-const char * GameCore::Definition::NamedDesertCivilization::GetCivilizationType() const {
-    throw "TODO: reconstruct 0x2df2a70";
-}
 // XP2 pending 0x2203880
 void GameCore::Definition::NamedDesertCivilization::SetCivilizationType(const char * civilizationType) {
     throw "TODO: reconstruct 0x2203880";
@@ -36,10 +32,6 @@ void GameCore::Definition::NamedDesertCivilization::SetCivilizationType(const ch
 // XP2 pending 0x22038a0
 void GameCore::Definition::NamedDesertCivilization::SetNamedDesertType(const char * namedDesertType) {
     throw "TODO: reconstruct 0x22038a0";
-}
-// XP2 pending 0x2df2a80
-const GameCore::Definition::NamedDesert * GameCore::Definition::NamedDesertCivilization::GetNamedDesertReference() const {
-    throw "TODO: reconstruct 0x2df2a80";
 }
 // XP2 pending 0x2299ff0
 void GameCore::Definition::NamedDesertCivilization::SetNamedDesertReference(const GameCore::Definition::NamedDesert * namedDesertReference) {

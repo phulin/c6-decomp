@@ -1,10 +1,36 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class Civilization : public IProperties {
 public:
+    std::string m_Adjective{};
+    std::string m_CivilizationType{};
+    std::string m_StartingCivilizationLevelType{};
+    std::optional<std::string> m_Description{};
+    std::string m_Name{};
+    DefinitionReferenceCollection<CivilizationCitizenName> m_CitizenNameCollection{};
+    DefinitionReferenceCollection<Trait> m_TraitCollection{};
+
+    // Linux XP2 RVA 0x28e8a60
+    [[nodiscard]] const char* GetAdjective() const { return m_Adjective.c_str(); }
+    // Linux XP2 RVA 0x29b3640
+    [[nodiscard]] const DefinitionReferenceCollection<CivilizationCitizenName>& GetCitizenNameCollection() const { return m_CitizenNameCollection; }
+    // Linux XP2 RVA 0x1fce2b0
+    [[nodiscard]] const char* GetCivilizationType() const { return m_CivilizationType.c_str(); }
+    // Linux XP2 RVA 0x28e8a20
+    [[nodiscard]] const char* GetDescription() const { return m_Description ? m_Description->c_str() : nullptr; }
+    // Linux XP2 RVA 0x264cfe0
+    [[nodiscard]] const char* GetName() const { return m_Name.c_str(); }
+    // Linux XP2 RVA 0x28e8a50
+    [[nodiscard]] const char* GetStartingCivilizationLevelType() const { return m_StartingCivilizationLevelType.c_str(); }
+    // Linux XP2 RVA 0x2425a00
+    [[nodiscard]] const DefinitionReferenceCollection<Trait>& GetTraitCollection() const { return m_TraitCollection; }
+    // Linux XP2 RVA 0x231b360
+    [[nodiscard]] const char* GetTypeName() const { return m_CivilizationType.c_str(); }
+
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_CivilizationTypeHash{};
     std::int32_t m_RandomCityNameDepth{};
@@ -39,36 +65,22 @@ public:
     void SetDatabaseRowId(int32 rowId);
     // XP2 declaration 0x22b7500
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x231b360  stock catalog-id
-    const char * GetTypeName() const;
-    // XP2 declaration 0x28e8a60  stock definition
-    const char * GetAdjective() const;
     // XP2 declaration 0x21ef930
     void SetAdjective(const char * adjective);
-    // XP2 declaration 0x1fce2b0  stock definition
-    const char * GetCivilizationType() const;
     // XP2 declaration 0x21ef950
     void SetCivilizationType(const char * civilizationType);
-    // XP2 declaration 0x28e8a20
-    const char * GetDescription() const;
     // XP2 declaration 0x21ef990
     void SetDescription(const char * description);
     // No separate body
     const char * GetEthnicity() const;
     // XP2 declaration 0x21ef9f0
     void SetEthnicity(const char * ethnicity);
-    // XP2 declaration 0x264cfe0
-    const char * GetName() const;
     // XP2 declaration 0x21efa50
     void SetName(const char * name);
     // XP2 declaration 0x2229a90
     void SetRandomCityNameDepth(int32 randomCityNameDepth);
-    // XP2 declaration 0x28e8a50  stock definition
-    const char * GetStartingCivilizationLevelType() const;
     // XP2 declaration 0x21efa70
     void SetStartingCivilizationLevelType(const char * startingCivilizationLevelType);
-    // XP2 declaration 0x29b3640  stock definition
-    const GameCore::Definition::CivilizationCitizenNameReferenceCollection & GetCitizenNameCollection() const;
     // XP2 declaration 0x22899e0
     void SetCitizenNameCollection(GameCore::Definition::CivilizationCitizenNameReferenceCollection && citizenNameCollection);
     // No separate body
@@ -95,28 +107,19 @@ public:
     const GameCore::Definition::StartBiasTerrainReferenceCollection & GetStartBiasTerrainCollection() const;
     // XP2 declaration 0x228aee0
     void SetStartBiasTerrainCollection(GameCore::Definition::StartBiasTerrainReferenceCollection && startBiasTerrainCollection);
-    // XP2 declaration 0x2425a00  stock definition
-    const GameCore::Definition::TraitReferenceCollection & GetTraitCollection() const;
     // XP2 declaration 0x228afa0
     void SetTraitCollection(GameCore::Definition::TraitReferenceCollection && traitCollection);
     // XP2 declaration 0x231b330
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    String::Basic m_Adjective;  // offset 0x20
-    String::Basic m_CivilizationType;  // offset 0x28
-    String::Basic m_StartingCivilizationLevelType;  // offset 0x30
-    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_Description;  // offset 0x38
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_Ethnicity;  // offset 0x48
-    String::Basic m_Name;  // offset 0x58
-    GameCore::Definition::CivilizationCitizenNameReferenceCollection m_CitizenNameCollection;  // offset 0x60
     GameCore::Definition::CityNameReferenceCollection m_CityNameCollection;  // offset 0x78
     GameCore::Definition::ReligionReferenceCollection m_ReligionCollection;  // offset 0x90
     GameCore::Definition::StartBiasFeatureReferenceCollection m_StartBiasFeatureCollection;  // offset 0xa8
     GameCore::Definition::StartBiasResourceReferenceCollection m_StartBiasResourceCollection;  // offset 0xc0
     GameCore::Definition::StartBiasRiverReferenceCollection m_StartBiasRiverCollection;  // offset 0xd8
     GameCore::Definition::StartBiasTerrainReferenceCollection m_StartBiasTerrainCollection;  // offset 0xf0
-    GameCore::Definition::TraitReferenceCollection m_TraitCollection;  // offset 0x108
 #endif // XP2 scaffold
 };
 }

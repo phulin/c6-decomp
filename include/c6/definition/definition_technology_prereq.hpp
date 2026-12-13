@@ -1,10 +1,16 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class TechnologyPrereq : public IProperties {
 public:
+    const Technology* m_PrereqTechReference{};
+
+    // Linux XP2 RVA 0x252ad50
+    [[nodiscard]] const Technology* GetPrereqTechReference() const { return m_PrereqTechReference; }
+
     std::int32_t m_DatabaseRowId{};
 
     // Linux XP2 RVA 0x2271b00
@@ -39,8 +45,6 @@ public:
     const char * GetTechnology() const;
     // XP2 declaration 0x2219900
     void SetTechnology(const char * technology);
-    // XP2 declaration 0x252ad50  stock definition
-    const GameCore::Definition::Technology * GetPrereqTechReference() const;
     // XP2 declaration 0x23227a0
     void SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference);
     // No separate body
@@ -53,7 +57,6 @@ private:
     uint32 m_CollectionIndex;  // offset 0x14
     String::Basic m_PrereqTech;  // offset 0x18
     String::Basic m_Technology;  // offset 0x20
-    const GameCore::Definition::Technology * m_PrereqTechReference;  // offset 0x28
     const GameCore::Definition::Technology * m_TechnologyReference;  // offset 0x30
 #endif // XP2 scaffold
 };

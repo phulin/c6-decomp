@@ -21,10 +21,6 @@ void GameCore::Definition::Unit_RebellionTag::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::Unit_RebellionTag::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x23109f0";
 }
-// XP2 pending 0x2879380
-const char * GameCore::Definition::Unit_RebellionTag::GetForbiddenTag() const {
-    throw "TODO: reconstruct 0x2879380";
-}
 // XP2 pending 0x221e590
 void GameCore::Definition::Unit_RebellionTag::SetForbiddenTag(const char * forbiddenTag) {
     throw "TODO: reconstruct 0x221e590";
@@ -36,10 +32,6 @@ void GameCore::Definition::Unit_RebellionTag::SetNumCreated(int32 numCreated) {
 // XP2 pending 0x2277310
 void GameCore::Definition::Unit_RebellionTag::SetRebellionLevel(int32 rebellionLevel) {
     throw "TODO: reconstruct 0x2277310";
-}
-// XP2 pending 0x2879370
-const char * GameCore::Definition::Unit_RebellionTag::GetTag() const {
-    throw "TODO: reconstruct 0x2879370";
 }
 // XP2 pending 0x221e5f0
 void GameCore::Definition::Unit_RebellionTag::SetTag(const char * tag) {

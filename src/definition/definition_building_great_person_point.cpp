@@ -37,17 +37,9 @@ void GameCore::Definition::Building_GreatPersonPoint::SetGreatPersonClassType(co
 void GameCore::Definition::Building_GreatPersonPoint::SetPointsPerTurn(int32 pointsPerTurn) {
     throw "TODO: reconstruct 0x2227120";
 }
-// XP2 pending 0x2b146a0
-const GameCore::Definition::Building * GameCore::Definition::Building_GreatPersonPoint::GetBuildingReference() const {
-    throw "TODO: reconstruct 0x2b146a0";
-}
 // XP2 pending 0x2287610
 void GameCore::Definition::Building_GreatPersonPoint::SetBuildingReference(const GameCore::Definition::Building * buildingReference) {
     throw "TODO: reconstruct 0x2287610";
-}
-// XP2 pending 0x21d52a0
-const GameCore::Definition::GreatPersonClass * GameCore::Definition::Building_GreatPersonPoint::GetGreatPersonClassReference() const {
-    throw "TODO: reconstruct 0x21d52a0";
 }
 // XP2 pending 0x22876a0
 void GameCore::Definition::Building_GreatPersonPoint::SetGreatPersonClassReference(const GameCore::Definition::GreatPersonClass * greatPersonClassReference) {

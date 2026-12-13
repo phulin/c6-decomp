@@ -29,10 +29,6 @@ void GameCore::Definition::Agenda::SetCollectionIndex(uint32 index) {
 const char * GameCore::Definition::Agenda::GetTypeName() const {
     throw "TODO: reconstruct 0x231a9c0";
 }
-// XP2 pending 0x1fce7f0
-const char * GameCore::Definition::Agenda::GetAgendaType() const {
-    throw "TODO: reconstruct 0x1fce7f0";
-}
 // XP2 pending 0x21e7f80
 void GameCore::Definition::Agenda::SetAgendaType(const char * agendaType) {
     throw "TODO: reconstruct 0x21e7f80";
@@ -57,25 +53,13 @@ const char * GameCore::Definition::Agenda::GetOperationList() const {
 void GameCore::Definition::Agenda::SetOperationList(const char * operationList) {
     throw "TODO: reconstruct 0x21e8000";
 }
-// XP2 pending 0x2b35380
-const GameCore::Definition::AgendaReferenceCollection & GameCore::Definition::Agenda::GetFirstExclusions() const {
-    throw "TODO: reconstruct 0x2b35380";
-}
 // XP2 pending 0x2282510
 void GameCore::Definition::Agenda::SetFirstExclusions(GameCore::Definition::AgendaReferenceCollection && firstExclusions) {
     throw "TODO: reconstruct 0x2282510";
 }
-// XP2 pending 0x29fbb30
-const GameCore::Definition::RandomAgendaReferenceCollection & GameCore::Definition::Agenda::GetRandomAgendaCollection() const {
-    throw "TODO: reconstruct 0x29fbb30";
-}
 // XP2 pending 0x2282890
 void GameCore::Definition::Agenda::SetRandomAgendaCollection(GameCore::Definition::RandomAgendaReferenceCollection && randomAgendaCollection) {
     throw "TODO: reconstruct 0x2282890";
-}
-// XP2 pending 0x2b35390
-const GameCore::Definition::AgendaReferenceCollection & GameCore::Definition::Agenda::GetSecondExclusions() const {
-    throw "TODO: reconstruct 0x2b35390";
 }
 // XP2 pending 0x2282950
 void GameCore::Definition::Agenda::SetSecondExclusions(GameCore::Definition::AgendaReferenceCollection && secondExclusions) {

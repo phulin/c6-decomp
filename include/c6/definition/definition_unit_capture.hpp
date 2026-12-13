@@ -1,10 +1,18 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class UnitCapture : public IProperties {
+public:
+    const Unit* m_BecomeUnitReference{};
+
+    // Linux XP2 RVA 0x21d65e0
+    [[nodiscard]] const Unit* GetBecomeUnitReference() const { return m_BecomeUnitReference; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::UnitCapture
-namespace GameCore::Definition {
-class UnitCapture : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2275680
     UnitCapture();
     // XP2 declaration 0x22815d0
@@ -34,8 +42,6 @@ public:
     const char * GetCapturedUnitType() const;
     // XP2 declaration 0x221c810
     void SetCapturedUnitType(const char * capturedUnitType);
-    // XP2 declaration 0x21d65e0  stock definition
-    const GameCore::Definition::Unit * GetBecomeUnitReference() const;
     // XP2 declaration 0x2324dd0
     void SetBecomeUnitReference(const GameCore::Definition::Unit * becomeUnitReference);
     // XP2 declaration 0x231ef80
@@ -45,10 +51,9 @@ private:
     uint32 m_CollectionIndex;  // offset 0x14
     String::Basic m_BecomesUnitType;  // offset 0x18
     String::Basic m_CapturedUnitType;  // offset 0x20
-    const GameCore::Definition::Unit * m_BecomeUnitReference;  // offset 0x28
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::UnitCaptureBecomeUnitReferencePropertyBuilder

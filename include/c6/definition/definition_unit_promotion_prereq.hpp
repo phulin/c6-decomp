@@ -1,10 +1,18 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class UnitPromotionPrereq : public IProperties {
+public:
+    const UnitPromotion* m_PrereqUnitPromotionReference{};
+
+    // Linux XP2 RVA 0x2c190e0
+    [[nodiscard]] const UnitPromotion* GetPrereqUnitPromotionReference() const { return m_PrereqUnitPromotionReference; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::UnitPromotionPrereq
-namespace GameCore::Definition {
-class UnitPromotionPrereq : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x22767c0
     UnitPromotionPrereq();
     // XP2 declaration 0x2281940
@@ -34,8 +42,6 @@ public:
     const char * GetUnitPromotion() const;
     // XP2 declaration 0x221dd90
     void SetUnitPromotion(const char * unitPromotion);
-    // XP2 declaration 0x2c190e0  stock definition
-    const GameCore::Definition::UnitPromotion * GetPrereqUnitPromotionReference() const;
     // XP2 declaration 0x2325660
     void SetPrereqUnitPromotionReference(const GameCore::Definition::UnitPromotion * prereqUnitPromotionReference);
     // No separate body
@@ -49,11 +55,10 @@ private:
     uint32 m_CollectionIndex;  // offset 0x14
     String::Basic m_PrereqUnitPromotion;  // offset 0x18
     String::Basic m_UnitPromotion;  // offset 0x20
-    const GameCore::Definition::UnitPromotion * m_PrereqUnitPromotionReference;  // offset 0x28
     const GameCore::Definition::UnitPromotion * m_UnitPromotionReference;  // offset 0x30
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::UnitPromotionPrereqCollectionBuilder

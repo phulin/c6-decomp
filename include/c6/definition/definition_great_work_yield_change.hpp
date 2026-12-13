@@ -1,10 +1,16 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class GreatWork_YieldChange : public IProperties {
 public:
+    const Yield* m_YieldReference{};
+
+    // Linux XP2 RVA 0x2059300
+    [[nodiscard]] const Yield* GetYieldReference() const { return m_YieldReference; }
+
     std::int32_t m_YieldChange{};
 
     // Linux XP2 RVA 0x20592f0
@@ -43,8 +49,6 @@ public:
     const char * GetYieldType() const;
     // XP2 declaration 0x21fe2a0
     void SetYieldType(const char * yieldType);
-    // XP2 declaration 0x2059300  stock definition
-    const GameCore::Definition::Yield * GetYieldReference() const;
     // XP2 declaration 0x2296a30
     void SetYieldReference(const GameCore::Definition::Yield * yieldReference);
     // XP2 declaration 0x231c850
@@ -54,7 +58,6 @@ private:
     uint32 m_CollectionIndex;  // offset 0x14
     String::Basic m_GreatWorkType;  // offset 0x20
     String::Basic m_YieldType;  // offset 0x28
-    const GameCore::Definition::Yield * m_YieldReference;  // offset 0x30
 #endif // XP2 scaffold
 };
 }

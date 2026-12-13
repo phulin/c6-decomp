@@ -1,10 +1,19 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class Building_GreatPersonPoint : public IProperties {
 public:
+    const Building* m_BuildingReference{};
+    const GreatPersonClass* m_GreatPersonClassReference{};
+
+    // Linux XP2 RVA 0x2b146a0
+    [[nodiscard]] const Building* GetBuildingReference() const { return m_BuildingReference; }
+    // Linux XP2 RVA 0x21d52a0
+    [[nodiscard]] const GreatPersonClass* GetGreatPersonClassReference() const { return m_GreatPersonClassReference; }
+
     std::int32_t m_PointsPerTurn{};
 
     // Linux XP2 RVA 0x21d52b0
@@ -43,12 +52,8 @@ public:
     void SetGreatPersonClassType(const char * greatPersonClassType);
     // XP2 declaration 0x2227120
     void SetPointsPerTurn(int32 pointsPerTurn);
-    // XP2 declaration 0x2b146a0  stock definition
-    const GameCore::Definition::Building * GetBuildingReference() const;
     // XP2 declaration 0x2287610
     void SetBuildingReference(const GameCore::Definition::Building * buildingReference);
-    // XP2 declaration 0x21d52a0  stock definition
-    const GameCore::Definition::GreatPersonClass * GetGreatPersonClassReference() const;
     // XP2 declaration 0x22876a0
     void SetGreatPersonClassReference(const GameCore::Definition::GreatPersonClass * greatPersonClassReference);
     // XP2 declaration 0x231b010
@@ -58,8 +63,6 @@ private:
     uint32 m_CollectionIndex;  // offset 0x14
     String::Basic m_BuildingType;  // offset 0x20
     String::Basic m_GreatPersonClassType;  // offset 0x28
-    const GameCore::Definition::Building * m_BuildingReference;  // offset 0x30
-    const GameCore::Definition::GreatPersonClass * m_GreatPersonClassReference;  // offset 0x38
 #endif // XP2 scaffold
 };
 }

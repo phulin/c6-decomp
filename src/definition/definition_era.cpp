@@ -25,10 +25,6 @@ void GameCore::Definition::Era::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::Era::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22c8490";
 }
-// XP2 pending 0x20e2c20
-const char * GameCore::Definition::Era::GetTypeName() const {
-    throw "TODO: reconstruct 0x20e2c20";
-}
 // XP2 pending 0x2232230
 void GameCore::Definition::Era::SetChronologyIndex(int32 chronologyIndex) {
     throw "TODO: reconstruct 0x2232230";
@@ -69,10 +65,6 @@ void GameCore::Definition::Era::SetEraType(const char * eraType) {
 void GameCore::Definition::Era::SetGreatPersonBaseCost(int32 greatPersonBaseCost) {
     throw "TODO: reconstruct 0x2232270";
 }
-// XP2 pending 0x278e9d0
-const char * GameCore::Definition::Era::GetName() const {
-    throw "TODO: reconstruct 0x278e9d0";
-}
 // XP2 pending 0x21f7b70
 void GameCore::Definition::Era::SetName(const char * name) {
     throw "TODO: reconstruct 0x21f7b70";
@@ -93,49 +85,25 @@ void GameCore::Definition::Era::SetWarmongerLevelDescription(const char * warmon
 void GameCore::Definition::Era::SetWarmongerPoints(int32 warmongerPoints) {
     throw "TODO: reconstruct 0x2232290";
 }
-// XP2 pending 0x2b2c3c0
-const GameCore::Definition::BonusMinorStartingUnitReferenceCollection & GameCore::Definition::Era::GetBonusMinorStartingUnitCollection() const {
-    throw "TODO: reconstruct 0x2b2c3c0";
-}
 // XP2 pending 0x2290f30
 void GameCore::Definition::Era::SetBonusMinorStartingUnitCollection(GameCore::Definition::BonusMinorStartingUnitReferenceCollection && bonusMinorStartingUnitCollection) {
     throw "TODO: reconstruct 0x2290f30";
-}
-// XP2 pending 0x20e0130
-const GameCore::Definition::CivicReferenceCollection & GameCore::Definition::Era::GetCivicCollectionReference() const {
-    throw "TODO: reconstruct 0x20e0130";
 }
 // XP2 pending 0x2291250
 void GameCore::Definition::Era::SetCivicCollectionReference(GameCore::Definition::CivicReferenceCollection && civicCollectionReference) {
     throw "TODO: reconstruct 0x2291250";
 }
-// XP2 pending 0x2b2c2e0
-const GameCore::Definition::MajorStartingUnitReferenceCollection & GameCore::Definition::Era::GetMajorStartingUnitCollection() const {
-    throw "TODO: reconstruct 0x2b2c2e0";
-}
 // XP2 pending 0x22915d0
 void GameCore::Definition::Era::SetMajorStartingUnitCollection(GameCore::Definition::MajorStartingUnitReferenceCollection && majorStartingUnitCollection) {
     throw "TODO: reconstruct 0x22915d0";
-}
-// XP2 pending 0x2b2c640
-const GameCore::Definition::StartingBuildingReferenceCollection & GameCore::Definition::Era::GetStartingBuildingCollection() const {
-    throw "TODO: reconstruct 0x2b2c640";
 }
 // XP2 pending 0x2291690
 void GameCore::Definition::Era::SetStartingBuildingCollection(GameCore::Definition::StartingBuildingReferenceCollection && startingBuildingCollection) {
     throw "TODO: reconstruct 0x2291690";
 }
-// XP2 pending 0x2b2c510
-const GameCore::Definition::StartingBoostedCivicReferenceCollection & GameCore::Definition::Era::GetStartingCivicBoostedCollection() const {
-    throw "TODO: reconstruct 0x2b2c510";
-}
 // XP2 pending 0x2291980
 void GameCore::Definition::Era::SetStartingCivicBoostedCollection(GameCore::Definition::StartingBoostedCivicReferenceCollection && startingCivicBoostedCollection) {
     throw "TODO: reconstruct 0x2291980";
-}
-// XP2 pending 0x2b2c4c0
-const GameCore::Definition::StartingCivicReferenceCollection & GameCore::Definition::Era::GetStartingCivicCollection() const {
-    throw "TODO: reconstruct 0x2b2c4c0";
 }
 // XP2 pending 0x2291a40
 void GameCore::Definition::Era::SetStartingCivicCollection(GameCore::Definition::StartingCivicReferenceCollection && startingCivicCollection) {
@@ -145,25 +113,13 @@ void GameCore::Definition::Era::SetStartingCivicCollection(GameCore::Definition:
 void GameCore::Definition::Era::SetStartingEraCollection(GameCore::Definition::StartEraReferenceCollection && startingEraCollection) {
     throw "TODO: reconstruct 0x2291d30";
 }
-// XP2 pending 0x2b2c470
-const GameCore::Definition::StartingGovernmentReferenceCollection & GameCore::Definition::Era::GetStartingGovernmentCollection() const {
-    throw "TODO: reconstruct 0x2b2c470";
-}
 // XP2 pending 0x22920b0
 void GameCore::Definition::Era::SetStartingGovernmentCollection(GameCore::Definition::StartingGovernmentReferenceCollection && startingGovernmentCollection) {
     throw "TODO: reconstruct 0x22920b0";
 }
-// XP2 pending 0x2b2c550
-const GameCore::Definition::StartingBoostedTechnologyReferenceCollection & GameCore::Definition::Era::GetStartingTechnologyBoostedCollection() const {
-    throw "TODO: reconstruct 0x2b2c550";
-}
 // XP2 pending 0x2292430
 void GameCore::Definition::Era::SetStartingTechnologyBoostedCollection(GameCore::Definition::StartingBoostedTechnologyReferenceCollection && startingTechnologyBoostedCollection) {
     throw "TODO: reconstruct 0x2292430";
-}
-// XP2 pending 0x20dfcd0
-const GameCore::Definition::TechnologyReferenceCollection & GameCore::Definition::Era::GetTechCollectionReference() const {
-    throw "TODO: reconstruct 0x20dfcd0";
 }
 // XP2 pending 0x2292750
 void GameCore::Definition::Era::SetTechCollectionReference(GameCore::Definition::TechnologyReferenceCollection && techCollectionReference) {

@@ -1,10 +1,19 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class NamedDesert : public IProperties {
 public:
+    std::string m_Name{};
+    DefinitionReferenceCollection<Civilization> m_DesertCivilizations{};
+
+    // Linux XP2 RVA 0x2df2b00
+    [[nodiscard]] const DefinitionReferenceCollection<Civilization>& GetDesertCivilizations() const { return m_DesertCivilizations; }
+    // Linux XP2 RVA 0x295da60
+    [[nodiscard]] const char* GetName() const { return m_Name.c_str(); }
+
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_NamedDesertTypeHash{};
 
@@ -36,8 +45,6 @@ public:
     void SetCollectionIndex(uint32 index);
     // XP2 declaration 0x231d120
     const char * GetTypeName() const;
-    // XP2 declaration 0x295da60
-    const char * GetName() const;
     // XP2 declaration 0x2203740
     void SetName(const char * name);
     // No separate body
@@ -46,17 +53,13 @@ public:
     uint32 GetNamedDesertTypeHash() const;
     // XP2 declaration 0x2203760
     void SetNamedDesertType(const char * namedDesertType);
-    // XP2 declaration 0x2df2b00  stock definition
-    const GameCore::Definition::CivilizationReferenceCollection & GetDesertCivilizations() const;
     // XP2 declaration 0x2299f40
     void SetDesertCivilizations(GameCore::Definition::CivilizationReferenceCollection && desertCivilizations);
     // XP2 declaration 0x231d0f0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    String::Basic m_Name;  // offset 0x20
     String::Basic m_NamedDesertType;  // offset 0x28
-    GameCore::Definition::CivilizationReferenceCollection m_DesertCivilizations;  // offset 0x30
 #endif // XP2 scaffold
 };
 }

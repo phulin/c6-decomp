@@ -29,10 +29,6 @@ const char * GameCore::Definition::Leader_XP2::GetTypeName() const {
 void GameCore::Definition::Leader_XP2::SetLeaderType(const char * leaderType) {
     throw "TODO: reconstruct 0x22017b0";
 }
-// XP2 pending 0x2b35350
-const char * GameCore::Definition::Leader_XP2::GetMinorCivBonusType() const {
-    throw "TODO: reconstruct 0x2b35350";
-}
 // XP2 pending 0x22017f0
 void GameCore::Definition::Leader_XP2::SetMinorCivBonusType(const char * minorCivBonusType) {
     throw "TODO: reconstruct 0x22017f0";

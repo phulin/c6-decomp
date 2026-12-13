@@ -41,17 +41,9 @@ void GameCore::Definition::RandomEvent_Yield::SetPercentage(int32 percentage) {
 void GameCore::Definition::RandomEvent_Yield::SetRandomEventType(const char * randomEventType) {
     throw "TODO: reconstruct 0x2209cc0";
 }
-// XP2 pending 0x2974df0
-bool GameCore::Definition::RandomEvent_Yield::IsReplaceFeature() const {
-    throw "TODO: reconstruct 0x2974df0";
-}
 // XP2 pending 0x2246250
 void GameCore::Definition::RandomEvent_Yield::SetIsReplaceFeature(bool replaceFeature) {
     throw "TODO: reconstruct 0x2246250";
-}
-// XP2 pending 0x2974dd0
-GameCore::Optional<int> GameCore::Definition::RandomEvent_Yield::GetTurn() const {
-    throw "TODO: reconstruct 0x2974dd0";
 }
 // XP2 pending 0x2246260
 void GameCore::Definition::RandomEvent_Yield::SetTurn(const GameCore::Optional<int> & turn) {

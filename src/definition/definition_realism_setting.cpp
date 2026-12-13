@@ -29,10 +29,6 @@ const char * GameCore::Definition::RealismSetting::GetTypeName() const {
 void GameCore::Definition::RealismSetting::SetClimateChangePoints(int32 climateChangePoints) {
     throw "TODO: reconstruct 0x22462e0";
 }
-// XP2 pending 0x2dd94c0
-bool GameCore::Definition::RealismSetting::IsExtraRange() const {
-    throw "TODO: reconstruct 0x2dd94c0";
-}
 // XP2 pending 0x22462f0
 void GameCore::Definition::RealismSetting::SetIsExtraRange(bool extraRange) {
     throw "TODO: reconstruct 0x22462f0";

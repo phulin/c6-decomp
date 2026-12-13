@@ -33,17 +33,9 @@ void GameCore::Definition::Map_GreatPersonClass::SetGreatPersonClassType(const c
 void GameCore::Definition::Map_GreatPersonClass::SetMapSizeType(const char * mapSizeType) {
     throw "TODO: reconstruct 0x2202440";
 }
-// XP2 pending 0x29d4150
-GameCore::Optional<int> GameCore::Definition::Map_GreatPersonClass::GetMaxWorldInstances() const {
-    throw "TODO: reconstruct 0x29d4150";
-}
 // XP2 pending 0x223ea00
 void GameCore::Definition::Map_GreatPersonClass::SetMaxWorldInstances(const GameCore::Optional<int> & maxWorldInstances) {
     throw "TODO: reconstruct 0x223ea00";
-}
-// XP2 pending 0x29d4170
-const GameCore::Definition::GreatPersonClass * GameCore::Definition::Map_GreatPersonClass::GetGreatPersonClassReference() const {
-    throw "TODO: reconstruct 0x29d4170";
 }
 // XP2 pending 0x2299c70
 void GameCore::Definition::Map_GreatPersonClass::SetGreatPersonClassReference(const GameCore::Definition::GreatPersonClass * greatPersonClassReference) {

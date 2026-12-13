@@ -41,10 +41,6 @@ void GameCore::Definition::Government_SlotCount::SetNumSlots(int32 numSlots) {
 void GameCore::Definition::Government_SlotCount::SetGovernmentReference(const GameCore::Definition::Government * governmentReference) {
     throw "TODO: reconstruct 0x2294e60";
 }
-// XP2 pending 0x21d5bb0
-const GameCore::Definition::GovernmentSlot * GameCore::Definition::Government_SlotCount::GetSlotReference() const {
-    throw "TODO: reconstruct 0x21d5bb0";
-}
 // XP2 pending 0x2294ef0
 void GameCore::Definition::Government_SlotCount::SetSlotReference(const GameCore::Definition::GovernmentSlot * slotReference) {
     throw "TODO: reconstruct 0x2294ef0";

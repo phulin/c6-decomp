@@ -1,10 +1,18 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class StartingBoostedTechnology : public IProperties {
+public:
+    const Technology* m_TechnologyReference{};
+
+    // Linux XP2 RVA 0x2b2c580
+    [[nodiscard]] const Technology* GetTechnologyReference() const { return m_TechnologyReference; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::StartingBoostedTechnology
-namespace GameCore::Definition {
-class StartingBoostedTechnology : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x226f350
     StartingBoostedTechnology();
     // XP2 declaration 0x2280680
@@ -38,8 +46,6 @@ public:
     const GameCore::Definition::Era * GetEraReference() const;
     // XP2 declaration 0x2321170
     void SetEraReference(const GameCore::Definition::Era * eraReference);
-    // XP2 declaration 0x2b2c580  stock definition
-    const GameCore::Definition::Technology * GetTechnologyReference() const;
     // XP2 declaration 0x23211a0
     void SetTechnologyReference(const GameCore::Definition::Technology * technologyReference);
     // XP2 declaration 0x231e650
@@ -50,10 +56,9 @@ private:
     String::Basic m_Era;  // offset 0x18
     String::Basic m_Technology;  // offset 0x20
     const GameCore::Definition::Era * m_EraReference;  // offset 0x28
-    const GameCore::Definition::Technology * m_TechnologyReference;  // offset 0x30
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::StartingBoostedTechnologyCollectionBuilder

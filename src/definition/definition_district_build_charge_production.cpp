@@ -21,10 +21,6 @@ void GameCore::Definition::District_BuildChargeProduction::SetDatabaseRowId(int3
 void GameCore::Definition::District_BuildChargeProduction::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22c3650";
 }
-// XP2 pending 0x2d93720
-const char * GameCore::Definition::District_BuildChargeProduction::GetDistrictType() const {
-    throw "TODO: reconstruct 0x2d93720";
-}
 // XP2 pending 0x21f5570
 void GameCore::Definition::District_BuildChargeProduction::SetDistrictType(const char * districtType) {
     throw "TODO: reconstruct 0x21f5570";
@@ -32,10 +28,6 @@ void GameCore::Definition::District_BuildChargeProduction::SetDistrictType(const
 // XP2 pending 0x2230400
 void GameCore::Definition::District_BuildChargeProduction::SetPercentProductionPerCharge(int32 percentProductionPerCharge) {
     throw "TODO: reconstruct 0x2230400";
-}
-// XP2 pending 0x2d93730
-const char * GameCore::Definition::District_BuildChargeProduction::GetUnitType() const {
-    throw "TODO: reconstruct 0x2d93730";
 }
 // XP2 pending 0x21f5590
 void GameCore::Definition::District_BuildChargeProduction::SetUnitType(const char * unitType) {

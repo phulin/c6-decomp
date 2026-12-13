@@ -25,10 +25,6 @@ void GameCore::Definition::NamedOceanCivilization::SetDatabaseRowId(int32 rowId)
 void GameCore::Definition::NamedOceanCivilization::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22eb7f0";
 }
-// XP2 pending 0x2df2e10
-const char * GameCore::Definition::NamedOceanCivilization::GetCivilizationType() const {
-    throw "TODO: reconstruct 0x2df2e10";
-}
 // XP2 pending 0x2203f70
 void GameCore::Definition::NamedOceanCivilization::SetCivilizationType(const char * civilizationType) {
     throw "TODO: reconstruct 0x2203f70";
@@ -36,10 +32,6 @@ void GameCore::Definition::NamedOceanCivilization::SetCivilizationType(const cha
 // XP2 pending 0x2203f90
 void GameCore::Definition::NamedOceanCivilization::SetNamedOceanType(const char * namedOceanType) {
     throw "TODO: reconstruct 0x2203f90";
-}
-// XP2 pending 0x2df2e20
-const GameCore::Definition::NamedOcean * GameCore::Definition::NamedOceanCivilization::GetNamedOceanReference() const {
-    throw "TODO: reconstruct 0x2df2e20";
 }
 // XP2 pending 0x229a320
 void GameCore::Definition::NamedOceanCivilization::SetNamedOceanReference(const GameCore::Definition::NamedOcean * namedOceanReference) {

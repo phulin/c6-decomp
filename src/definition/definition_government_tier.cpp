@@ -37,10 +37,6 @@ void GameCore::Definition::GovernmentTier::SetSorting(int32 sorting) {
 void GameCore::Definition::GovernmentTier::SetTierType(const char * tierType) {
     throw "TODO: reconstruct 0x21fb070";
 }
-// XP2 pending 0x2a81540
-const GameCore::Definition::GovernmentReferenceCollection & GameCore::Definition::GovernmentTier::GetGovernmentsOfTier() const {
-    throw "TODO: reconstruct 0x2a81540";
-}
 // XP2 pending 0x2294e10
 void GameCore::Definition::GovernmentTier::SetGovernmentsOfTier(GameCore::Definition::GovernmentReferenceCollection && governmentsOfTier) {
     throw "TODO: reconstruct 0x2294e10";

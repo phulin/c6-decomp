@@ -49,10 +49,6 @@ void GameCore::Definition::GameSpeed_Scaling::SetGameSpeedType(const char * game
 void GameCore::Definition::GameSpeed_Scaling::SetScalingType(const char * scalingType) {
     throw "TODO: reconstruct 0x21f9e80";
 }
-// XP2 pending 0x2be59d0
-const GameCore::Definition::GameSpeed_DurationReferenceCollection & GameCore::Definition::GameSpeed_Scaling::GetGameSpeedDurationCollection() const {
-    throw "TODO: reconstruct 0x2be59d0";
-}
 // XP2 pending 0x2294480
 void GameCore::Definition::GameSpeed_Scaling::SetGameSpeedDurationCollection(GameCore::Definition::GameSpeed_DurationReferenceCollection && gameSpeedDurationCollection) {
     throw "TODO: reconstruct 0x2294480";

@@ -1,10 +1,73 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class DiplomaticAction : public IProperties {
 public:
+    std::string m_DiplomaticActionType{};
+    std::optional<std::string> m_InitiatorObsoleteCivic{};
+    std::optional<std::string> m_InitiatorPrereqCivic{};
+    std::optional<std::string> m_Name{};
+    std::optional<std::string> m_TargetPrereqCivic{};
+    std::optional<std::string> m_TargetPrereqTech{};
+    bool m_NoCurrentDelegation{};
+    bool m_NoCurrentEmbassy{};
+    bool m_NoCurrentOpenBorders{};
+    bool m_NoCurrentDenunciation{};
+    bool m_NoCurrentDOF{};
+    bool m_NoCurrentResearchAgreement{};
+    bool m_NoCurrentDefensivePact{};
+    bool m_RequiresAlliance{};
+    bool m_RequiresConvertedCity{};
+    bool m_RequiresOccupiedCity{};
+    bool m_RequiresOccupiedFriendlyCity{};
+    bool m_RequiresAdjacentEmpires{};
+    bool m_RequiresTeamMembership{};
+    bool m_RequiresWarOnAlliedCityState{};
+
+    // Linux XP2 RVA 0x2ab6ee0
+    [[nodiscard]] const char* GetInitiatorObsoleteCivic() const { return m_InitiatorObsoleteCivic ? m_InitiatorObsoleteCivic->c_str() : nullptr; }
+    // Linux XP2 RVA 0x2ab6e80
+    [[nodiscard]] const char* GetInitiatorPrereqCivic() const { return m_InitiatorPrereqCivic ? m_InitiatorPrereqCivic->c_str() : nullptr; }
+    // Linux XP2 RVA 0x295c650
+    [[nodiscard]] const char* GetName() const { return m_Name ? m_Name->c_str() : nullptr; }
+    // Linux XP2 RVA 0x2ab6eb0
+    [[nodiscard]] const char* GetTargetPrereqCivic() const { return m_TargetPrereqCivic ? m_TargetPrereqCivic->c_str() : nullptr; }
+    // Linux XP2 RVA 0x2ab6f40
+    [[nodiscard]] const char* GetTargetPrereqTech() const { return m_TargetPrereqTech ? m_TargetPrereqTech->c_str() : nullptr; }
+    // Linux XP2 RVA 0x231b7f0
+    [[nodiscard]] const char* GetTypeName() const { return m_DiplomaticActionType.c_str(); }
+    // Linux XP2 RVA 0x2ab6fb0
+    [[nodiscard]] bool IsNoCurrentDOF() const { return m_NoCurrentDOF; }
+    // Linux XP2 RVA 0x2ab6fd0
+    [[nodiscard]] bool IsNoCurrentDefensivePact() const { return m_NoCurrentDefensivePact; }
+    // Linux XP2 RVA 0x2ab6f70
+    [[nodiscard]] bool IsNoCurrentDelegation() const { return m_NoCurrentDelegation; }
+    // Linux XP2 RVA 0x2ab6fa0
+    [[nodiscard]] bool IsNoCurrentDenunciation() const { return m_NoCurrentDenunciation; }
+    // Linux XP2 RVA 0x2ab6f80
+    [[nodiscard]] bool IsNoCurrentEmbassy() const { return m_NoCurrentEmbassy; }
+    // Linux XP2 RVA 0x2ab6f90
+    [[nodiscard]] bool IsNoCurrentOpenBorders() const { return m_NoCurrentOpenBorders; }
+    // Linux XP2 RVA 0x2ab6fc0
+    [[nodiscard]] bool IsNoCurrentResearchAgreement() const { return m_NoCurrentResearchAgreement; }
+    // Linux XP2 RVA 0x2ab7090
+    [[nodiscard]] bool IsRequiresAdjacentEmpires() const { return m_RequiresAdjacentEmpires; }
+    // Linux XP2 RVA 0x2ab6fe0
+    [[nodiscard]] bool IsRequiresAlliance() const { return m_RequiresAlliance; }
+    // Linux XP2 RVA 0x2ab7050
+    [[nodiscard]] bool IsRequiresConvertedCity() const { return m_RequiresConvertedCity; }
+    // Linux XP2 RVA 0x2ab7060
+    [[nodiscard]] bool IsRequiresOccupiedCity() const { return m_RequiresOccupiedCity; }
+    // Linux XP2 RVA 0x2ab7070
+    [[nodiscard]] bool IsRequiresOccupiedFriendlyCity() const { return m_RequiresOccupiedFriendlyCity; }
+    // Linux XP2 RVA 0x2ab7030
+    [[nodiscard]] bool IsRequiresTeamMembership() const { return m_RequiresTeamMembership; }
+    // Linux XP2 RVA 0x2ab7080
+    [[nodiscard]] bool IsRequiresWarOnAlliedCityState() const { return m_RequiresWarOnAlliedCityState; }
+
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_DiplomaticActionTypeHash{};
     std::int32_t m_CaptureWarmongerPercent{};
@@ -57,8 +120,6 @@ public:
     void SetDatabaseRowId(int32 rowId);
     // XP2 declaration 0x22bdb90
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x231b7f0  stock catalog-id
-    const char * GetTypeName() const;
     // XP2 declaration 0x2c6daa0
     bool IsAgreement() const;
     // XP2 declaration 0x222b9e0
@@ -83,58 +144,34 @@ public:
     void SetDiplomaticActionType(const char * diplomaticActionType);
     // XP2 declaration 0x222ba30
     void SetDuration(int32 duration);
-    // XP2 declaration 0x2ab6ee0  stock definition
-    const char * GetInitiatorObsoleteCivic() const;
     // XP2 declaration 0x21f24a0
     void SetInitiatorObsoleteCivic(const char * initiatorObsoleteCivic);
-    // XP2 declaration 0x2ab6e80  stock definition
-    const char * GetInitiatorPrereqCivic() const;
     // XP2 declaration 0x21f2500
     void SetInitiatorPrereqCivic(const char * initiatorPrereqCivic);
     // XP2 declaration 0x2ab6f10  stock definition
     const char * GetInitiatorPrereqTech() const;
     // XP2 declaration 0x21f2560
     void SetInitiatorPrereqTech(const char * initiatorPrereqTech);
-    // XP2 declaration 0x295c650
-    const char * GetName() const;
     // XP2 declaration 0x21f25c0
     void SetName(const char * name);
-    // XP2 declaration 0x2ab6fd0  stock definition
-    bool IsNoCurrentDefensivePact() const;
     // XP2 declaration 0x222ba40
     void SetIsNoCurrentDefensivePact(bool noCurrentDefensivePact);
-    // XP2 declaration 0x2ab6f70  stock definition
-    bool IsNoCurrentDelegation() const;
     // XP2 declaration 0x222ba60
     void SetIsNoCurrentDelegation(bool noCurrentDelegation);
-    // XP2 declaration 0x2ab6fa0  stock definition
-    bool IsNoCurrentDenunciation() const;
     // XP2 declaration 0x222ba80
     void SetIsNoCurrentDenunciation(bool noCurrentDenunciation);
-    // XP2 declaration 0x2ab6fb0  stock definition
-    bool IsNoCurrentDOF() const;
     // XP2 declaration 0x222baa0
     void SetIsNoCurrentDOF(bool noCurrentDOF);
-    // XP2 declaration 0x2ab6f80  stock definition
-    bool IsNoCurrentEmbassy() const;
     // XP2 declaration 0x222bac0
     void SetIsNoCurrentEmbassy(bool noCurrentEmbassy);
-    // XP2 declaration 0x2ab6f90  stock definition
-    bool IsNoCurrentOpenBorders() const;
     // XP2 declaration 0x222bae0
     void SetIsNoCurrentOpenBorders(bool noCurrentOpenBorders);
-    // XP2 declaration 0x2ab6fc0  stock definition
-    bool IsNoCurrentResearchAgreement() const;
     // XP2 declaration 0x222bb00
     void SetIsNoCurrentResearchAgreement(bool noCurrentResearchAgreement);
     // XP2 declaration 0x222bb20
     void SetRazeWarmongerPercent(int32 razeWarmongerPercent);
-    // XP2 declaration 0x2ab7090  stock definition
-    bool IsRequiresAdjacentEmpires() const;
     // XP2 declaration 0x222bb30
     void SetIsRequiresAdjacentEmpires(bool requiresAdjacentEmpires);
-    // XP2 declaration 0x2ab6fe0  stock definition
-    bool IsRequiresAlliance() const;
     // XP2 declaration 0x222bb50
     void SetIsRequiresAlliance(bool requiresAlliance);
     // No separate body
@@ -145,8 +182,6 @@ public:
     bool IsRequiresCapitalPath() const;
     // XP2 declaration 0x222bb90
     void SetIsRequiresCapitalPath(bool requiresCapitalPath);
-    // XP2 declaration 0x2ab7050  stock definition
-    bool IsRequiresConvertedCity() const;
     // XP2 declaration 0x222bbb0
     void SetIsRequiresConvertedCity(bool requiresConvertedCity);
     // No separate body
@@ -155,28 +190,16 @@ public:
     void SetIsRequiresEspionageIntrusion(bool requiresEspionageIntrusion);
     // XP2 declaration 0x222bbf0
     void SetRequiresLeadXEras(int32 requiresLeadXEras);
-    // XP2 declaration 0x2ab7060  stock definition
-    bool IsRequiresOccupiedCity() const;
     // XP2 declaration 0x222bc00
     void SetIsRequiresOccupiedCity(bool requiresOccupiedCity);
-    // XP2 declaration 0x2ab7070  stock definition
-    bool IsRequiresOccupiedFriendlyCity() const;
     // XP2 declaration 0x222bc20
     void SetIsRequiresOccupiedFriendlyCity(bool requiresOccupiedFriendlyCity);
-    // XP2 declaration 0x2ab7030  stock definition
-    bool IsRequiresTeamMembership() const;
     // XP2 declaration 0x222bc40
     void SetIsRequiresTeamMembership(bool requiresTeamMembership);
-    // XP2 declaration 0x2ab7080  stock definition
-    bool IsRequiresWarOnAlliedCityState() const;
     // XP2 declaration 0x222bc60
     void SetIsRequiresWarOnAlliedCityState(bool requiresWarOnAlliedCityState);
-    // XP2 declaration 0x2ab6eb0  stock definition
-    const char * GetTargetPrereqCivic() const;
     // XP2 declaration 0x21f2630
     void SetTargetPrereqCivic(const char * targetPrereqCivic);
-    // XP2 declaration 0x2ab6f40  stock definition
-    const char * GetTargetPrereqTech() const;
     // XP2 declaration 0x21f26a0
     void SetTargetPrereqTech(const char * targetPrereqTech);
     // No separate body
@@ -213,34 +236,14 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    String::Basic m_DiplomaticActionType;  // offset 0x38
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_CivilopediaKey;  // offset 0x40
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_Description;  // offset 0x50
-    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_InitiatorObsoleteCivic;  // offset 0x60
-    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_InitiatorPrereqCivic;  // offset 0x70
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_InitiatorPrereqTech;  // offset 0x80
-    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_Name;  // offset 0x90
-    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_TargetPrereqCivic;  // offset 0xa0
-    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_TargetPrereqTech;  // offset 0xb0
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_UIGroup;  // offset 0xc0
     bool m_Agreement : 1;  // offset 0xd0
-    bool m_NoCurrentDefensivePact : 1;  // offset 0xd0
-    bool m_NoCurrentDelegation : 1;  // offset 0xd0
-    bool m_NoCurrentDenunciation : 1;  // offset 0xd0
-    bool m_NoCurrentDOF : 1;  // offset 0xd0
-    bool m_NoCurrentEmbassy : 1;  // offset 0xd0
-    bool m_NoCurrentOpenBorders : 1;  // offset 0xd0
-    bool m_NoCurrentResearchAgreement : 1;  // offset 0xd0
-    bool m_RequiresAdjacentEmpires : 1;  // offset 0xd1
-    bool m_RequiresAlliance : 1;  // offset 0xd1
     bool m_RequiresArchaeologyIntrusion : 1;  // offset 0xd1
     bool m_RequiresCapitalPath : 1;  // offset 0xd1
-    bool m_RequiresConvertedCity : 1;  // offset 0xd1
     bool m_RequiresEspionageIntrusion : 1;  // offset 0xd1
-    bool m_RequiresOccupiedCity : 1;  // offset 0xd1
-    bool m_RequiresOccupiedFriendlyCity : 1;  // offset 0xd1
-    bool m_RequiresTeamMembership : 1;  // offset 0xd2
-    bool m_RequiresWarOnAlliedCityState : 1;  // offset 0xd2
     const GameCore::Definition::Civic * m_InitiatorObsoleteCivicReference;  // offset 0xd8
     const GameCore::Definition::Civic * m_InitiatorPrereqCivicReference;  // offset 0xe0
     const GameCore::Definition::Technology * m_InitiatorPrereqTechReference;  // offset 0xe8

@@ -1,10 +1,19 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class Unit_RebellionTag : public IProperties {
 public:
+    std::string m_Tag{};
+    std::optional<std::string> m_ForbiddenTag{};
+
+    // Linux XP2 RVA 0x2879380
+    [[nodiscard]] const char* GetForbiddenTag() const { return m_ForbiddenTag ? m_ForbiddenTag->c_str() : nullptr; }
+    // Linux XP2 RVA 0x2879370
+    [[nodiscard]] const char* GetTag() const { return m_Tag.c_str(); }
+
     std::int32_t m_NumCreated{};
     std::int32_t m_RebellionLevel{};
 
@@ -36,16 +45,12 @@ public:
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x23109f0
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x2879380  stock definition
-    const char * GetForbiddenTag() const;
     // XP2 declaration 0x221e590
     void SetForbiddenTag(const char * forbiddenTag);
     // XP2 declaration 0x2277300
     void SetNumCreated(int32 numCreated);
     // XP2 declaration 0x2277310
     void SetRebellionLevel(int32 rebellionLevel);
-    // XP2 declaration 0x2879370  stock definition
-    const char * GetTag() const;
     // XP2 declaration 0x221e5f0
     void SetTag(const char * tag);
     // XP2 declaration 0x231ed80
@@ -53,8 +58,6 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    String::Basic m_Tag;  // offset 0x20
-    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_ForbiddenTag;  // offset 0x28
 #endif // XP2 scaffold
 };
 }

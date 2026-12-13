@@ -1,10 +1,18 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class StartingCivic : public IProperties {
+public:
+    const Civic* m_CivicReference{};
+
+    // Linux XP2 RVA 0x2b2c4f0
+    [[nodiscard]] const Civic* GetCivicReference() const { return m_CivicReference; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::StartingCivic
-namespace GameCore::Definition {
-class StartingCivic : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x226fa70
     StartingCivic();
     // XP2 declaration 0x2280730
@@ -34,8 +42,6 @@ public:
     const char * GetEra() const;
     // XP2 declaration 0x22189c0
     void SetEra(const char * era);
-    // XP2 declaration 0x2b2c4f0  stock definition
-    const GameCore::Definition::Civic * GetCivicReference() const;
     // XP2 declaration 0x2321290
     void SetCivicReference(const GameCore::Definition::Civic * civicReference);
     // No separate body
@@ -49,11 +55,10 @@ private:
     uint32 m_CollectionIndex;  // offset 0x14
     String::Basic m_Civic;  // offset 0x18
     String::Basic m_Era;  // offset 0x20
-    const GameCore::Definition::Civic * m_CivicReference;  // offset 0x28
     const GameCore::Definition::Era * m_EraReference;  // offset 0x30
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::StartingCivicCivicReferencePropertyBuilder

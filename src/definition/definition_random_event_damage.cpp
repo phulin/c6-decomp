@@ -25,10 +25,6 @@ void GameCore::Definition::RandomEvent_Damage::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::RandomEvent_Damage::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22f9040";
 }
-// XP2 pending 0x2974a80
-GameCore::Optional<int> GameCore::Definition::RandomEvent_Damage::GetCoastalLowlandPercentage() const {
-    throw "TODO: reconstruct 0x2974a80";
-}
 // XP2 pending 0x2245b90
 void GameCore::Definition::RandomEvent_Damage::SetCoastalLowlandPercentage(const GameCore::Optional<int> & coastalLowlandPercentage) {
     throw "TODO: reconstruct 0x2245b90";
@@ -49,10 +45,6 @@ void GameCore::Definition::RandomEvent_Damage::SetFalloutDuration(int32 falloutD
 void GameCore::Definition::RandomEvent_Damage::SetMaxHP(int32 maxHP) {
     throw "TODO: reconstruct 0x2245bc0";
 }
-// XP2 pending 0x2974a50
-GameCore::Optional<int> GameCore::Definition::RandomEvent_Damage::GetMaxTurn() const {
-    throw "TODO: reconstruct 0x2974a50";
-}
 // XP2 pending 0x2245bd0
 void GameCore::Definition::RandomEvent_Damage::SetMaxTurn(const GameCore::Optional<int> & maxTurn) {
     throw "TODO: reconstruct 0x2245bd0";
@@ -60,10 +52,6 @@ void GameCore::Definition::RandomEvent_Damage::SetMaxTurn(const GameCore::Option
 // XP2 pending 0x2245be0
 void GameCore::Definition::RandomEvent_Damage::SetMinHP(int32 minHP) {
     throw "TODO: reconstruct 0x2245be0";
-}
-// XP2 pending 0x2974a30
-GameCore::Optional<int> GameCore::Definition::RandomEvent_Damage::GetMinTurn() const {
-    throw "TODO: reconstruct 0x2974a30";
 }
 // XP2 pending 0x2245bf0
 void GameCore::Definition::RandomEvent_Damage::SetMinTurn(const GameCore::Optional<int> & minTurn) {
@@ -76,10 +64,6 @@ void GameCore::Definition::RandomEvent_Damage::SetPercentage(int32 percentage) {
 // XP2 pending 0x2208ce0
 void GameCore::Definition::RandomEvent_Damage::SetRandomEventType(const char * randomEventType) {
     throw "TODO: reconstruct 0x2208ce0";
-}
-// XP2 pending 0x2a13490
-const GameCore::Definition::RandomEvent * GameCore::Definition::RandomEvent_Damage::GetRandomEventReference() const {
-    throw "TODO: reconstruct 0x2a13490";
 }
 // XP2 pending 0x229da30
 void GameCore::Definition::RandomEvent_Damage::SetRandomEventReference(const GameCore::Definition::RandomEvent * randomEventReference) {

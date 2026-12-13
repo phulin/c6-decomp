@@ -37,10 +37,6 @@ void GameCore::Definition::StartingBoostedTechnology::SetTechnology(const char *
 void GameCore::Definition::StartingBoostedTechnology::SetEraReference(const GameCore::Definition::Era * eraReference) {
     throw "TODO: reconstruct 0x2321170";
 }
-// XP2 pending 0x2b2c580
-const GameCore::Definition::Technology * GameCore::Definition::StartingBoostedTechnology::GetTechnologyReference() const {
-    throw "TODO: reconstruct 0x2b2c580";
-}
 // XP2 pending 0x23211a0
 void GameCore::Definition::StartingBoostedTechnology::SetTechnologyReference(const GameCore::Definition::Technology * technologyReference) {
     throw "TODO: reconstruct 0x23211a0";

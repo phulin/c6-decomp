@@ -25,10 +25,6 @@ void GameCore::Definition::StartingGovernment::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::StartingGovernment::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x2308230";
 }
-// XP2 pending 0x2b2c4b0
-bool GameCore::Definition::StartingGovernment::IsChange() const {
-    throw "TODO: reconstruct 0x2b2c4b0";
-}
 // XP2 pending 0x226fd50
 void GameCore::Definition::StartingGovernment::SetIsChange(bool change) {
     throw "TODO: reconstruct 0x226fd50";
@@ -44,10 +40,6 @@ void GameCore::Definition::StartingGovernment::SetGovernment(const char * govern
 // XP2 pending 0x23212f0
 void GameCore::Definition::StartingGovernment::SetEraReference(const GameCore::Definition::Era * eraReference) {
     throw "TODO: reconstruct 0x23212f0";
-}
-// XP2 pending 0x2b2c4a0
-const GameCore::Definition::Government * GameCore::Definition::StartingGovernment::GetGovernmentReference() const {
-    throw "TODO: reconstruct 0x2b2c4a0";
 }
 // XP2 pending 0x2321320
 void GameCore::Definition::StartingGovernment::SetGovernmentReference(const GameCore::Definition::Government * governmentReference) {

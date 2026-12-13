@@ -37,10 +37,6 @@ void GameCore::Definition::Building_YieldChangeBonusWithPower::SetYieldChange(in
 void GameCore::Definition::Building_YieldChangeBonusWithPower::SetYieldType(const char * yieldType) {
     throw "TODO: reconstruct 0x21ee7e0";
 }
-// XP2 pending 0x289c320
-const GameCore::Definition::Yield * GameCore::Definition::Building_YieldChangeBonusWithPower::GetYieldReference() const {
-    throw "TODO: reconstruct 0x289c320";
-}
 // XP2 pending 0x2287c70
 void GameCore::Definition::Building_YieldChangeBonusWithPower::SetYieldReference(const GameCore::Definition::Yield * yieldReference) {
     throw "TODO: reconstruct 0x2287c70";

@@ -45,10 +45,6 @@ void GameCore::Definition::Project_GreatPersonPoint::SetPoints(int32 points) {
 void GameCore::Definition::Project_GreatPersonPoint::SetProjectType(const char * projectType) {
     throw "TODO: reconstruct 0x2206a00";
 }
-// XP2 pending 0x21d60b0
-const GameCore::Definition::GreatPersonClass * GameCore::Definition::Project_GreatPersonPoint::GetGreatPersonClassReference() const {
-    throw "TODO: reconstruct 0x21d60b0";
-}
 // XP2 pending 0x229b920
 void GameCore::Definition::Project_GreatPersonPoint::SetGreatPersonClassReference(const GameCore::Definition::GreatPersonClass * greatPersonClassReference) {
     throw "TODO: reconstruct 0x229b920";

@@ -1,10 +1,27 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class GreatWorkObjectType : public IProperties {
 public:
+    std::string m_GreatWorkObjectType{};
+    std::string m_IconString{};
+    std::string m_Name{};
+    DefinitionReferenceCollection<Building> m_BuildingCollection{};
+
+    // Linux XP2 RVA 0x2b627e0
+    [[nodiscard]] const DefinitionReferenceCollection<Building>& GetBuildingCollection() const { return m_BuildingCollection; }
+    // Linux XP2 RVA 0x2c603d0
+    [[nodiscard]] const char* GetGreatWorkObjectType() const { return m_GreatWorkObjectType.c_str(); }
+    // Linux XP2 RVA 0x29d3e70
+    [[nodiscard]] const char* GetIconString() const { return m_IconString.c_str(); }
+    // Linux XP2 RVA 0x29d3e60
+    [[nodiscard]] const char* GetName() const { return m_Name.c_str(); }
+    // Linux XP2 RVA 0x20e2c40
+    [[nodiscard]] const char* GetTypeName() const { return m_GreatWorkObjectType.c_str(); }
+
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_GreatWorkObjectTypeHash{};
 
@@ -36,18 +53,10 @@ public:
     void SetDatabaseRowId(int32 rowId);
     // XP2 declaration 0x22da9d0
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x20e2c40  stock catalog-id
-    const char * GetTypeName() const;
-    // XP2 declaration 0x2c603d0
-    const char * GetGreatWorkObjectType() const;
     // XP2 declaration 0x21fda60
     void SetGreatWorkObjectType(const char * greatWorkObjectType);
-    // XP2 declaration 0x29d3e70
-    const char * GetIconString() const;
     // XP2 declaration 0x21fdaa0
     void SetIconString(const char * iconString);
-    // XP2 declaration 0x29d3e60
-    const char * GetName() const;
     // XP2 declaration 0x21fdac0
     void SetName(const char * name);
     // No separate body
@@ -58,8 +67,6 @@ public:
     int32 GetValue() const;
     // XP2 declaration 0x2239040
     void SetValue(int32 value);
-    // XP2 declaration 0x2b627e0  stock definition
-    const GameCore::Definition::BuildingReferenceCollection & GetBuildingCollection() const;
     // XP2 declaration 0x22968c0
     void SetBuildingCollection(GameCore::Definition::BuildingReferenceCollection && buildingCollection);
     // XP2 declaration 0x203b900
@@ -71,11 +78,7 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     int32 m_Value;  // offset 0x1c
-    String::Basic m_GreatWorkObjectType;  // offset 0x20
-    String::Basic m_IconString;  // offset 0x28
-    String::Basic m_Name;  // offset 0x30
     String::Basic m_PseudoYieldType;  // offset 0x38
-    GameCore::Definition::BuildingReferenceCollection m_BuildingCollection;  // offset 0x40
     const GameCore::Definition::PseudoYield * m_PseudoYieldReference;  // offset 0x58
 #endif // XP2 scaffold
 };

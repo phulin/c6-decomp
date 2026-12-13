@@ -1,10 +1,16 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class ResolutionEffect : public IProperties {
 public:
+    std::string m_ModifierId{};
+
+    // Linux XP2 RVA 0x2907880
+    [[nodiscard]] const char* GetModifierId() const { return m_ModifierId.c_str(); }
+
     std::int32_t m_WhichEffect{};
 
     // Linux XP2 RVA 0x242c490
@@ -33,8 +39,6 @@ public:
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22fc990
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x2907880  stock definition
-    const char * GetModifierId() const;
     // XP2 declaration 0x2215020
     void SetModifierId(const char * modifierId);
     // No separate body
@@ -53,7 +57,6 @@ private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
     int32 m_ResolutionEffectId;  // offset 0x18
-    String::Basic m_ModifierId;  // offset 0x20
     String::Basic m_ResolutionType;  // offset 0x28
 #endif // XP2 scaffold
 };

@@ -33,17 +33,9 @@ const char * GameCore::Definition::EmergencyAlliance_XP2::GetTypeName() const {
 void GameCore::Definition::EmergencyAlliance_XP2::SetEmergencyType(const char * emergencyType) {
     throw "TODO: reconstruct 0x21f6270";
 }
-// XP2 pending 0x21d5ad0
-bool GameCore::Definition::EmergencyAlliance_XP2::IsHostile() const {
-    throw "TODO: reconstruct 0x21d5ad0";
-}
 // XP2 pending 0x22315f0
 void GameCore::Definition::EmergencyAlliance_XP2::SetIsHostile(bool hostile) {
     throw "TODO: reconstruct 0x22315f0";
-}
-// XP2 pending 0x2938be0
-bool GameCore::Definition::EmergencyAlliance_XP2::IsNoCongress() const {
-    throw "TODO: reconstruct 0x2938be0";
 }
 // XP2 pending 0x2231600
 void GameCore::Definition::EmergencyAlliance_XP2::SetIsNoCongress(bool noCongress) {

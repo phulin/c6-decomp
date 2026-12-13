@@ -1,10 +1,24 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Improvement_ValidBuildUnit : public IProperties {
+public:
+    bool m_ConsumesCharge{};
+    bool m_ValidRepairOnly{};
+    const Unit* m_UnitReference{};
+
+    // Linux XP2 RVA 0x21d6910
+    [[nodiscard]] const Unit* GetUnitReference() const { return m_UnitReference; }
+    // Linux XP2 RVA 0x21d5ed0
+    [[nodiscard]] bool IsConsumesCharge() const { return m_ConsumesCharge; }
+    // Linux XP2 RVA 0x2daa6f0
+    [[nodiscard]] bool IsValidRepairOnly() const { return m_ValidRepairOnly; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Improvement_ValidBuildUnit
-namespace GameCore::Definition {
-class Improvement_ValidBuildUnit : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x223c950
     Improvement_ValidBuildUnit();
     // XP2 declaration 0x227d870
@@ -26,8 +40,6 @@ public:
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22dfff0
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x21d5ed0  stock definition
-    bool IsConsumesCharge() const;
     // XP2 declaration 0x223c9c0
     void SetIsConsumesCharge(bool consumesCharge);
     // No separate body
@@ -38,12 +50,8 @@ public:
     const char * GetUnitType() const;
     // XP2 declaration 0x22007a0
     void SetUnitType(const char * unitType);
-    // XP2 declaration 0x2daa6f0  stock definition
-    bool IsValidRepairOnly() const;
     // XP2 declaration 0x223c9d0
     void SetIsValidRepairOnly(bool validRepairOnly);
-    // XP2 declaration 0x21d6910  stock definition
-    const GameCore::Definition::Unit * GetUnitReference() const;
     // XP2 declaration 0x2298d80
     void SetUnitReference(const GameCore::Definition::Unit * unitReference);
     // XP2 declaration 0x231cb50
@@ -53,12 +61,9 @@ private:
     uint32 m_CollectionIndex;  // offset 0x14
     String::Basic m_ImprovementType;  // offset 0x18
     String::Basic m_UnitType;  // offset 0x20
-    bool m_ConsumesCharge : 1;  // offset 0x28
-    bool m_ValidRepairOnly : 1;  // offset 0x28
-    const GameCore::Definition::Unit * m_UnitReference;  // offset 0x30
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Improvement_ValidBuildUnitCollectionBuilder

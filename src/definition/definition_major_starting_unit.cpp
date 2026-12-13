@@ -25,17 +25,9 @@ void GameCore::Definition::MajorStartingUnit::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::MajorStartingUnit::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22e3dd0";
 }
-// XP2 pending 0x2b2c310
-bool GameCore::Definition::MajorStartingUnit::IsAiOnly() const {
-    throw "TODO: reconstruct 0x2b2c310";
-}
 // XP2 pending 0x223e2b0
 void GameCore::Definition::MajorStartingUnit::SetIsAiOnly(bool aiOnly) {
     throw "TODO: reconstruct 0x223e2b0";
-}
-// XP2 pending 0x2b2c350
-float GameCore::Definition::MajorStartingUnit::GetDifficultyDelta() const {
-    throw "TODO: reconstruct 0x2b2c350";
 }
 // XP2 pending 0x223e2c0
 void GameCore::Definition::MajorStartingUnit::SetDifficultyDelta(float difficultyDelta) {
@@ -53,17 +45,9 @@ void GameCore::Definition::MajorStartingUnit::SetEra(const char * era) {
 void GameCore::Definition::MajorStartingUnit::SetMinDifficulty(const char * minDifficulty) {
     throw "TODO: reconstruct 0x2201bf0";
 }
-// XP2 pending 0x2b2c380
-bool GameCore::Definition::MajorStartingUnit::IsNotStartTile() const {
-    throw "TODO: reconstruct 0x2b2c380";
-}
 // XP2 pending 0x223e2d0
 void GameCore::Definition::MajorStartingUnit::SetIsNotStartTile(bool notStartTile) {
     throw "TODO: reconstruct 0x223e2d0";
-}
-// XP2 pending 0x2b2c360
-bool GameCore::Definition::MajorStartingUnit::IsOnDistrictCreated() const {
-    throw "TODO: reconstruct 0x2b2c360";
 }
 // XP2 pending 0x223e2e0
 void GameCore::Definition::MajorStartingUnit::SetIsOnDistrictCreated(bool onDistrictCreated) {
@@ -77,10 +61,6 @@ void GameCore::Definition::MajorStartingUnit::SetQuantity(int32 quantity) {
 void GameCore::Definition::MajorStartingUnit::SetUnit(const char * unit) {
     throw "TODO: reconstruct 0x2201c50";
 }
-// XP2 pending 0x2b2c340
-const GameCore::Definition::Difficulty * GameCore::Definition::MajorStartingUnit::GetDifficultyReference() const {
-    throw "TODO: reconstruct 0x2b2c340";
-}
 // XP2 pending 0x2299810
 void GameCore::Definition::MajorStartingUnit::SetDifficultyReference(const GameCore::Definition::Difficulty * difficultyReference) {
     throw "TODO: reconstruct 0x2299810";
@@ -88,10 +68,6 @@ void GameCore::Definition::MajorStartingUnit::SetDifficultyReference(const GameC
 // XP2 pending 0x2299840
 void GameCore::Definition::MajorStartingUnit::SetEraReference(const GameCore::Definition::Era * eraReference) {
     throw "TODO: reconstruct 0x2299840";
-}
-// XP2 pending 0x2b2c320
-const GameCore::Definition::Unit * GameCore::Definition::MajorStartingUnit::GetUnitReference() const {
-    throw "TODO: reconstruct 0x2b2c320";
 }
 // XP2 pending 0x2299870
 void GameCore::Definition::MajorStartingUnit::SetUnitReference(const GameCore::Definition::Unit * unitReference) {

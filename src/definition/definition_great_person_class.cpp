@@ -25,17 +25,9 @@ void GameCore::Definition::GreatPersonClass::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::GreatPersonClass::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22d7810";
 }
-// XP2 pending 0x20e2c60
-const char * GameCore::Definition::GreatPersonClass::GetTypeName() const {
-    throw "TODO: reconstruct 0x20e2c60";
-}
 // XP2 pending 0x21fc200
 void GameCore::Definition::GreatPersonClass::SetActionIcon(const char * actionIcon) {
     throw "TODO: reconstruct 0x21fc200";
-}
-// XP2 pending 0x27581d0
-bool GameCore::Definition::GreatPersonClass::IsAvailableInTimeline() const {
-    throw "TODO: reconstruct 0x27581d0";
 }
 // XP2 pending 0x22377c0
 void GameCore::Definition::GreatPersonClass::SetIsAvailableInTimeline(bool availableInTimeline) {
@@ -45,17 +37,9 @@ void GameCore::Definition::GreatPersonClass::SetIsAvailableInTimeline(bool avail
 void GameCore::Definition::GreatPersonClass::SetDistrictType(const char * districtType) {
     throw "TODO: reconstruct 0x21fc220";
 }
-// XP2 pending 0x29d41b0
-bool GameCore::Definition::GreatPersonClass::IsGenerateDuplicateIndividuals() const {
-    throw "TODO: reconstruct 0x29d41b0";
-}
 // XP2 pending 0x22377d0
 void GameCore::Definition::GreatPersonClass::SetIsGenerateDuplicateIndividuals(bool generateDuplicateIndividuals) {
     throw "TODO: reconstruct 0x22377d0";
-}
-// XP2 pending 0x26d76d0
-const char * GameCore::Definition::GreatPersonClass::GetGreatPersonClassType() const {
-    throw "TODO: reconstruct 0x26d76d0";
 }
 // XP2 pending 0x21fc240
 void GameCore::Definition::GreatPersonClass::SetGreatPersonClassType(const char * greatPersonClassType) {
@@ -69,17 +53,9 @@ const char * GameCore::Definition::GreatPersonClass::GetIconString() const {
 void GameCore::Definition::GreatPersonClass::SetIconString(const char * iconString) {
     throw "TODO: reconstruct 0x21fc280";
 }
-// XP2 pending 0x2127c60
-GameCore::Optional<int> GameCore::Definition::GreatPersonClass::GetMaxPlayerInstances() const {
-    throw "TODO: reconstruct 0x2127c60";
-}
 // XP2 pending 0x22377e0
 void GameCore::Definition::GreatPersonClass::SetMaxPlayerInstances(const GameCore::Optional<int> & maxPlayerInstances) {
     throw "TODO: reconstruct 0x22377e0";
-}
-// XP2 pending 0x28e11b0
-const char * GameCore::Definition::GreatPersonClass::GetName() const {
-    throw "TODO: reconstruct 0x28e11b0";
 }
 // XP2 pending 0x21fc2a0
 void GameCore::Definition::GreatPersonClass::SetName(const char * name) {
@@ -93,33 +69,17 @@ void GameCore::Definition::GreatPersonClass::SetPseudoYieldType(const char * pse
 void GameCore::Definition::GreatPersonClass::SetUnitType(const char * unitType) {
     throw "TODO: reconstruct 0x21fc320";
 }
-// XP2 pending 0x29d4110
-const GameCore::Definition::District * GameCore::Definition::GreatPersonClass::GetDistrictReference() const {
-    throw "TODO: reconstruct 0x29d4110";
-}
 // XP2 pending 0x2295b80
 void GameCore::Definition::GreatPersonClass::SetDistrictReference(const GameCore::Definition::District * districtReference) {
     throw "TODO: reconstruct 0x2295b80";
-}
-// XP2 pending 0x29d3cc0
-const GameCore::Definition::ExcludedGreatPersonClassReferenceCollection & GameCore::Definition::GreatPersonClass::GetExclusionReference() const {
-    throw "TODO: reconstruct 0x29d3cc0";
 }
 // XP2 pending 0x2295e60
 void GameCore::Definition::GreatPersonClass::SetExclusionReference(GameCore::Definition::ExcludedGreatPersonClassReferenceCollection && exclusionReference) {
     throw "TODO: reconstruct 0x2295e60";
 }
-// XP2 pending 0x20ddcd0
-const GameCore::Definition::PseudoYield * GameCore::Definition::GreatPersonClass::GetPseudoYieldReference() const {
-    throw "TODO: reconstruct 0x20ddcd0";
-}
 // XP2 pending 0x2295f20
 void GameCore::Definition::GreatPersonClass::SetPseudoYieldReference(const GameCore::Definition::PseudoYield * pseudoYieldReference) {
     throw "TODO: reconstruct 0x2295f20";
-}
-// XP2 pending 0x29d3d30
-const GameCore::Definition::Unit * GameCore::Definition::GreatPersonClass::GetUnitReference() const {
-    throw "TODO: reconstruct 0x29d3d30";
 }
 // XP2 pending 0x2295f50
 void GameCore::Definition::GreatPersonClass::SetUnitReference(const GameCore::Definition::Unit * unitReference) {

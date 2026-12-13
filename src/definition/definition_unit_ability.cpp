@@ -25,17 +25,9 @@ void GameCore::Definition::UnitAbility::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::UnitAbility::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x2311d60";
 }
-// XP2 pending 0x20e3330
-const char * GameCore::Definition::UnitAbility::GetTypeName() const {
-    throw "TODO: reconstruct 0x20e3330";
-}
 // XP2 pending 0x221c1a0
 void GameCore::Definition::UnitAbility::SetDescription(const char * description) {
     throw "TODO: reconstruct 0x221c1a0";
-}
-// XP2 pending 0x2c2c5e0
-bool GameCore::Definition::UnitAbility::IsInactive() const {
-    throw "TODO: reconstruct 0x2c2c5e0";
 }
 // XP2 pending 0x22752b0
 void GameCore::Definition::UnitAbility::SetIsInactive(bool inactive) {
@@ -49,10 +41,6 @@ const char * GameCore::Definition::UnitAbility::GetName() const {
 void GameCore::Definition::UnitAbility::SetName(const char * name) {
     throw "TODO: reconstruct 0x221c200";
 }
-// XP2 pending 0x2d81980
-bool GameCore::Definition::UnitAbility::IsPermanent() const {
-    throw "TODO: reconstruct 0x2d81980";
-}
 // XP2 pending 0x22752c0
 void GameCore::Definition::UnitAbility::SetIsPermanent(bool permanent) {
     throw "TODO: reconstruct 0x22752c0";
@@ -60,10 +48,6 @@ void GameCore::Definition::UnitAbility::SetIsPermanent(bool permanent) {
 // XP2 pending 0x22752d0
 void GameCore::Definition::UnitAbility::SetIsShowFloatTextWhenEarned(bool showFloatTextWhenEarned) {
     throw "TODO: reconstruct 0x22752d0";
-}
-// XP2 pending 0x242f970
-const char * GameCore::Definition::UnitAbility::GetUnitAbilityType() const {
-    throw "TODO: reconstruct 0x242f970";
 }
 // XP2 pending 0x221c260
 void GameCore::Definition::UnitAbility::SetUnitAbilityType(const char * unitAbilityType) {

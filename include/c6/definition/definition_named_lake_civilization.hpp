@@ -1,10 +1,21 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class NamedLakeCivilization : public IProperties {
+public:
+    std::string m_CivilizationType{};
+    const NamedLake* m_NamedLakeReference{};
+
+    // Linux XP2 RVA 0x2df2cd0
+    [[nodiscard]] const char* GetCivilizationType() const { return m_CivilizationType.c_str(); }
+    // Linux XP2 RVA 0x2df2ce0
+    [[nodiscard]] const NamedLake* GetNamedLakeReference() const { return m_NamedLakeReference; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::NamedLakeCivilization
-namespace GameCore::Definition {
-class NamedLakeCivilization : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x223fea0
     NamedLakeCivilization();
     // XP2 declaration 0x227e330
@@ -26,16 +37,12 @@ public:
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22ea190
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x2df2cd0  stock definition
-    const char * GetCivilizationType() const;
     // XP2 declaration 0x2203ad0
     void SetCivilizationType(const char * civilizationType);
     // No separate body
     const char * GetNamedLakeType() const;
     // XP2 declaration 0x2203af0
     void SetNamedLakeType(const char * namedLakeType);
-    // XP2 declaration 0x2df2ce0
-    const GameCore::Definition::NamedLake * GetNamedLakeReference() const;
     // XP2 declaration 0x229a100
     void SetNamedLakeReference(const GameCore::Definition::NamedLake * namedLakeReference);
     // XP2 declaration 0x231d180
@@ -43,12 +50,10 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    String::Basic m_CivilizationType;  // offset 0x18
     String::Basic m_NamedLakeType;  // offset 0x20
-    const GameCore::Definition::NamedLake * m_NamedLakeReference;  // offset 0x28
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::NamedLakeCivilizationCollectionBuilder

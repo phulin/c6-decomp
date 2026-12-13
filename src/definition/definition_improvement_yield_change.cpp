@@ -41,10 +41,6 @@ void GameCore::Definition::Improvement_YieldChange::SetYieldType(const char * yi
 void GameCore::Definition::Improvement_YieldChange::SetImprovementReference(const GameCore::Definition::Improvement * improvementReference) {
     throw "TODO: reconstruct 0x2299000";
 }
-// XP2 pending 0x21d5db0
-const GameCore::Definition::Yield * GameCore::Definition::Improvement_YieldChange::GetYieldReference() const {
-    throw "TODO: reconstruct 0x21d5db0";
-}
 // XP2 pending 0x2299030
 void GameCore::Definition::Improvement_YieldChange::SetYieldReference(const GameCore::Definition::Yield * yieldReference) {
     throw "TODO: reconstruct 0x2299030";

@@ -33,10 +33,6 @@ void GameCore::Definition::UnitPromotionPrereq::SetPrereqUnitPromotion(const cha
 void GameCore::Definition::UnitPromotionPrereq::SetUnitPromotion(const char * unitPromotion) {
     throw "TODO: reconstruct 0x221dd90";
 }
-// XP2 pending 0x2c190e0
-const GameCore::Definition::UnitPromotion * GameCore::Definition::UnitPromotionPrereq::GetPrereqUnitPromotionReference() const {
-    throw "TODO: reconstruct 0x2c190e0";
-}
 // XP2 pending 0x2325660
 void GameCore::Definition::UnitPromotionPrereq::SetPrereqUnitPromotionReference(const GameCore::Definition::UnitPromotion * prereqUnitPromotionReference) {
     throw "TODO: reconstruct 0x2325660";

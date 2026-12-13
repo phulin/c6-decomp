@@ -1,10 +1,25 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class GovernorPromotion : public IProperties {
 public:
+    std::string m_GovernorPromotionType{};
+    bool m_BaseAbility{};
+    DefinitionReferenceCollection<Governor> m_GovernorCollection{};
+    DefinitionReferenceCollection<GovernorPromotion> m_PrereqGovernorPromotions{};
+
+    // Linux XP2 RVA 0x21d5cd0
+    [[nodiscard]] const DefinitionReferenceCollection<Governor>& GetGovernorCollection() const { return m_GovernorCollection; }
+    // Linux XP2 RVA 0x2b0d910
+    [[nodiscard]] const DefinitionReferenceCollection<GovernorPromotion>& GetPrereqGovernorPromotions() const { return m_PrereqGovernorPromotions; }
+    // Linux XP2 RVA 0x231c600
+    [[nodiscard]] const char* GetTypeName() const { return m_GovernorPromotionType.c_str(); }
+    // Linux XP2 RVA 0x2b0d850
+    [[nodiscard]] bool IsBaseAbility() const { return m_BaseAbility; }
+
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_GovernorPromotionTypeHash{};
 
@@ -34,10 +49,6 @@ public:
     void SetDatabaseRowId(int32 rowId);
     // XP2 declaration 0x22d5bd0
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x231c600  stock catalog-id
-    const char * GetTypeName() const;
-    // XP2 declaration 0x2b0d850  stock definition
-    bool IsBaseAbility() const;
     // XP2 declaration 0x2236d70
     void SetIsBaseAbility(bool baseAbility);
     // No separate body
@@ -62,12 +73,8 @@ public:
     const char * GetName() const;
     // XP2 declaration 0x21fb9a0
     void SetName(const char * name);
-    // XP2 declaration 0x21d5cd0  stock definition
-    const GameCore::Definition::GovernorReferenceCollection & GetGovernorCollection() const;
     // XP2 declaration 0x2295920
     void SetGovernorCollection(GameCore::Definition::GovernorReferenceCollection && governorCollection);
-    // XP2 declaration 0x2b0d910  stock definition
-    const GameCore::Definition::GovernorPromotionReferenceCollection & GetPrereqGovernorPromotions() const;
     // XP2 declaration 0x22959e0
     void SetPrereqGovernorPromotions(GameCore::Definition::GovernorPromotionReferenceCollection && prereqGovernorPromotions);
     // XP2 declaration 0x231c5d0
@@ -77,11 +84,7 @@ private:
     int32 m_Column;  // offset 0x1c
     int32 m_Level;  // offset 0x20
     String::Basic m_Description;  // offset 0x28
-    String::Basic m_GovernorPromotionType;  // offset 0x30
     String::Basic m_Name;  // offset 0x38
-    bool m_BaseAbility : 1;  // offset 0x40
-    GameCore::Definition::GovernorReferenceCollection m_GovernorCollection;  // offset 0x48
-    GameCore::Definition::GovernorPromotionReferenceCollection m_PrereqGovernorPromotions;  // offset 0x60
 #endif // XP2 scaffold
 };
 }

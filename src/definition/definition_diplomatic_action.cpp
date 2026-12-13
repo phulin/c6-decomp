@@ -25,10 +25,6 @@ void GameCore::Definition::DiplomaticAction::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::DiplomaticAction::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22bdb90";
 }
-// XP2 pending 0x231b7f0
-const char * GameCore::Definition::DiplomaticAction::GetTypeName() const {
-    throw "TODO: reconstruct 0x231b7f0";
-}
 // XP2 pending 0x2c6daa0
 bool GameCore::Definition::DiplomaticAction::IsAgreement() const {
     throw "TODO: reconstruct 0x2c6daa0";
@@ -69,17 +65,9 @@ void GameCore::Definition::DiplomaticAction::SetDiplomaticActionType(const char 
 void GameCore::Definition::DiplomaticAction::SetDuration(int32 duration) {
     throw "TODO: reconstruct 0x222ba30";
 }
-// XP2 pending 0x2ab6ee0
-const char * GameCore::Definition::DiplomaticAction::GetInitiatorObsoleteCivic() const {
-    throw "TODO: reconstruct 0x2ab6ee0";
-}
 // XP2 pending 0x21f24a0
 void GameCore::Definition::DiplomaticAction::SetInitiatorObsoleteCivic(const char * initiatorObsoleteCivic) {
     throw "TODO: reconstruct 0x21f24a0";
-}
-// XP2 pending 0x2ab6e80
-const char * GameCore::Definition::DiplomaticAction::GetInitiatorPrereqCivic() const {
-    throw "TODO: reconstruct 0x2ab6e80";
 }
 // XP2 pending 0x21f2500
 void GameCore::Definition::DiplomaticAction::SetInitiatorPrereqCivic(const char * initiatorPrereqCivic) {
@@ -93,65 +81,33 @@ const char * GameCore::Definition::DiplomaticAction::GetInitiatorPrereqTech() co
 void GameCore::Definition::DiplomaticAction::SetInitiatorPrereqTech(const char * initiatorPrereqTech) {
     throw "TODO: reconstruct 0x21f2560";
 }
-// XP2 pending 0x295c650
-const char * GameCore::Definition::DiplomaticAction::GetName() const {
-    throw "TODO: reconstruct 0x295c650";
-}
 // XP2 pending 0x21f25c0
 void GameCore::Definition::DiplomaticAction::SetName(const char * name) {
     throw "TODO: reconstruct 0x21f25c0";
-}
-// XP2 pending 0x2ab6fd0
-bool GameCore::Definition::DiplomaticAction::IsNoCurrentDefensivePact() const {
-    throw "TODO: reconstruct 0x2ab6fd0";
 }
 // XP2 pending 0x222ba40
 void GameCore::Definition::DiplomaticAction::SetIsNoCurrentDefensivePact(bool noCurrentDefensivePact) {
     throw "TODO: reconstruct 0x222ba40";
 }
-// XP2 pending 0x2ab6f70
-bool GameCore::Definition::DiplomaticAction::IsNoCurrentDelegation() const {
-    throw "TODO: reconstruct 0x2ab6f70";
-}
 // XP2 pending 0x222ba60
 void GameCore::Definition::DiplomaticAction::SetIsNoCurrentDelegation(bool noCurrentDelegation) {
     throw "TODO: reconstruct 0x222ba60";
-}
-// XP2 pending 0x2ab6fa0
-bool GameCore::Definition::DiplomaticAction::IsNoCurrentDenunciation() const {
-    throw "TODO: reconstruct 0x2ab6fa0";
 }
 // XP2 pending 0x222ba80
 void GameCore::Definition::DiplomaticAction::SetIsNoCurrentDenunciation(bool noCurrentDenunciation) {
     throw "TODO: reconstruct 0x222ba80";
 }
-// XP2 pending 0x2ab6fb0
-bool GameCore::Definition::DiplomaticAction::IsNoCurrentDOF() const {
-    throw "TODO: reconstruct 0x2ab6fb0";
-}
 // XP2 pending 0x222baa0
 void GameCore::Definition::DiplomaticAction::SetIsNoCurrentDOF(bool noCurrentDOF) {
     throw "TODO: reconstruct 0x222baa0";
-}
-// XP2 pending 0x2ab6f80
-bool GameCore::Definition::DiplomaticAction::IsNoCurrentEmbassy() const {
-    throw "TODO: reconstruct 0x2ab6f80";
 }
 // XP2 pending 0x222bac0
 void GameCore::Definition::DiplomaticAction::SetIsNoCurrentEmbassy(bool noCurrentEmbassy) {
     throw "TODO: reconstruct 0x222bac0";
 }
-// XP2 pending 0x2ab6f90
-bool GameCore::Definition::DiplomaticAction::IsNoCurrentOpenBorders() const {
-    throw "TODO: reconstruct 0x2ab6f90";
-}
 // XP2 pending 0x222bae0
 void GameCore::Definition::DiplomaticAction::SetIsNoCurrentOpenBorders(bool noCurrentOpenBorders) {
     throw "TODO: reconstruct 0x222bae0";
-}
-// XP2 pending 0x2ab6fc0
-bool GameCore::Definition::DiplomaticAction::IsNoCurrentResearchAgreement() const {
-    throw "TODO: reconstruct 0x2ab6fc0";
 }
 // XP2 pending 0x222bb00
 void GameCore::Definition::DiplomaticAction::SetIsNoCurrentResearchAgreement(bool noCurrentResearchAgreement) {
@@ -161,17 +117,9 @@ void GameCore::Definition::DiplomaticAction::SetIsNoCurrentResearchAgreement(boo
 void GameCore::Definition::DiplomaticAction::SetRazeWarmongerPercent(int32 razeWarmongerPercent) {
     throw "TODO: reconstruct 0x222bb20";
 }
-// XP2 pending 0x2ab7090
-bool GameCore::Definition::DiplomaticAction::IsRequiresAdjacentEmpires() const {
-    throw "TODO: reconstruct 0x2ab7090";
-}
 // XP2 pending 0x222bb30
 void GameCore::Definition::DiplomaticAction::SetIsRequiresAdjacentEmpires(bool requiresAdjacentEmpires) {
     throw "TODO: reconstruct 0x222bb30";
-}
-// XP2 pending 0x2ab6fe0
-bool GameCore::Definition::DiplomaticAction::IsRequiresAlliance() const {
-    throw "TODO: reconstruct 0x2ab6fe0";
 }
 // XP2 pending 0x222bb50
 void GameCore::Definition::DiplomaticAction::SetIsRequiresAlliance(bool requiresAlliance) {
@@ -185,10 +133,6 @@ void GameCore::Definition::DiplomaticAction::SetIsRequiresArchaeologyIntrusion(b
 void GameCore::Definition::DiplomaticAction::SetIsRequiresCapitalPath(bool requiresCapitalPath) {
     throw "TODO: reconstruct 0x222bb90";
 }
-// XP2 pending 0x2ab7050
-bool GameCore::Definition::DiplomaticAction::IsRequiresConvertedCity() const {
-    throw "TODO: reconstruct 0x2ab7050";
-}
 // XP2 pending 0x222bbb0
 void GameCore::Definition::DiplomaticAction::SetIsRequiresConvertedCity(bool requiresConvertedCity) {
     throw "TODO: reconstruct 0x222bbb0";
@@ -201,49 +145,25 @@ void GameCore::Definition::DiplomaticAction::SetIsRequiresEspionageIntrusion(boo
 void GameCore::Definition::DiplomaticAction::SetRequiresLeadXEras(int32 requiresLeadXEras) {
     throw "TODO: reconstruct 0x222bbf0";
 }
-// XP2 pending 0x2ab7060
-bool GameCore::Definition::DiplomaticAction::IsRequiresOccupiedCity() const {
-    throw "TODO: reconstruct 0x2ab7060";
-}
 // XP2 pending 0x222bc00
 void GameCore::Definition::DiplomaticAction::SetIsRequiresOccupiedCity(bool requiresOccupiedCity) {
     throw "TODO: reconstruct 0x222bc00";
-}
-// XP2 pending 0x2ab7070
-bool GameCore::Definition::DiplomaticAction::IsRequiresOccupiedFriendlyCity() const {
-    throw "TODO: reconstruct 0x2ab7070";
 }
 // XP2 pending 0x222bc20
 void GameCore::Definition::DiplomaticAction::SetIsRequiresOccupiedFriendlyCity(bool requiresOccupiedFriendlyCity) {
     throw "TODO: reconstruct 0x222bc20";
 }
-// XP2 pending 0x2ab7030
-bool GameCore::Definition::DiplomaticAction::IsRequiresTeamMembership() const {
-    throw "TODO: reconstruct 0x2ab7030";
-}
 // XP2 pending 0x222bc40
 void GameCore::Definition::DiplomaticAction::SetIsRequiresTeamMembership(bool requiresTeamMembership) {
     throw "TODO: reconstruct 0x222bc40";
-}
-// XP2 pending 0x2ab7080
-bool GameCore::Definition::DiplomaticAction::IsRequiresWarOnAlliedCityState() const {
-    throw "TODO: reconstruct 0x2ab7080";
 }
 // XP2 pending 0x222bc60
 void GameCore::Definition::DiplomaticAction::SetIsRequiresWarOnAlliedCityState(bool requiresWarOnAlliedCityState) {
     throw "TODO: reconstruct 0x222bc60";
 }
-// XP2 pending 0x2ab6eb0
-const char * GameCore::Definition::DiplomaticAction::GetTargetPrereqCivic() const {
-    throw "TODO: reconstruct 0x2ab6eb0";
-}
 // XP2 pending 0x21f2630
 void GameCore::Definition::DiplomaticAction::SetTargetPrereqCivic(const char * targetPrereqCivic) {
     throw "TODO: reconstruct 0x21f2630";
-}
-// XP2 pending 0x2ab6f40
-const char * GameCore::Definition::DiplomaticAction::GetTargetPrereqTech() const {
-    throw "TODO: reconstruct 0x2ab6f40";
 }
 // XP2 pending 0x21f26a0
 void GameCore::Definition::DiplomaticAction::SetTargetPrereqTech(const char * targetPrereqTech) {

@@ -1,10 +1,19 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class Alliance : public IProperties {
 public:
+    std::optional<std::string> m_AllianceType{};
+    DefinitionReferenceCollection<DiplomaticAction> m_ActionCollection{};
+
+    // Linux XP2 RVA 0x206de60
+    [[nodiscard]] const DefinitionReferenceCollection<DiplomaticAction>& GetActionCollection() const { return m_ActionCollection; }
+    // Linux XP2 RVA 0x2104270
+    [[nodiscard]] const char* GetAllianceType() const { return m_AllianceType ? m_AllianceType->c_str() : nullptr; }
+
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_AllianceTypeHash{};
 
@@ -36,8 +45,6 @@ public:
     void SetCollectionIndex(uint32 index);
     // XP2 declaration 0x231abc0
     const char * GetTypeName() const;
-    // XP2 declaration 0x2104270  stock definition
-    const char * GetAllianceType() const;
     // XP2 declaration 0x208ebd0
     uint32 GetAllianceTypeHash() const;
     // XP2 declaration 0x21e8dd0
@@ -50,8 +57,6 @@ public:
     const char * GetName() const;
     // XP2 declaration 0x21e8e70
     void SetName(const char * name);
-    // XP2 declaration 0x206de60
-    const GameCore::Definition::DiplomaticActionReferenceCollection & GetActionCollection() const;
     // XP2 declaration 0x2283240
     void SetActionCollection(GameCore::Definition::DiplomaticActionReferenceCollection && actionCollection);
     // XP2 declaration 0x231ab90
@@ -60,8 +65,6 @@ private:
     int32 m_DatabaseRowId;  // offset 0x10
     String::Basic m_Description;  // offset 0x20
     String::Basic m_Name;  // offset 0x28
-    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_AllianceType;  // offset 0x30
-    GameCore::Definition::DiplomaticActionReferenceCollection m_ActionCollection;  // offset 0x40
 #endif // XP2 scaffold
 };
 }

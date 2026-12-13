@@ -29,10 +29,6 @@ const char * GameCore::Definition::District_XP2::GetTypeName() const {
 void GameCore::Definition::District_XP2::SetAttackRange(int32 attackRange) {
     throw "TODO: reconstruct 0x2230e80";
 }
-// XP2 pending 0x21d5a40
-bool GameCore::Definition::District_XP2::IsCanal() const {
-    throw "TODO: reconstruct 0x21d5a40";
-}
 // XP2 pending 0x2230e90
 void GameCore::Definition::District_XP2::SetIsCanal(bool canal) {
     throw "TODO: reconstruct 0x2230e90";
@@ -41,25 +37,13 @@ void GameCore::Definition::District_XP2::SetIsCanal(bool canal) {
 void GameCore::Definition::District_XP2::SetDistrictType(const char * districtType) {
     throw "TODO: reconstruct 0x21f5be0";
 }
-// XP2 pending 0x285fe60
-bool GameCore::Definition::District_XP2::IsOnePerRiver() const {
-    throw "TODO: reconstruct 0x285fe60";
-}
 // XP2 pending 0x2230ea0
 void GameCore::Definition::District_XP2::SetIsOnePerRiver(bool onePerRiver) {
     throw "TODO: reconstruct 0x2230ea0";
 }
-// XP2 pending 0x288c600
-bool GameCore::Definition::District_XP2::IsPreventsDrought() const {
-    throw "TODO: reconstruct 0x288c600";
-}
 // XP2 pending 0x2230eb0
 void GameCore::Definition::District_XP2::SetIsPreventsDrought(bool preventsDrought) {
     throw "TODO: reconstruct 0x2230eb0";
-}
-// XP2 pending 0x21d5720
-bool GameCore::Definition::District_XP2::IsPreventsFloods() const {
-    throw "TODO: reconstruct 0x21d5720";
 }
 // XP2 pending 0x2230ec0
 void GameCore::Definition::District_XP2::SetIsPreventsFloods(bool preventsFloods) {

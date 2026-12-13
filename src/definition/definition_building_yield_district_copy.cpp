@@ -41,17 +41,9 @@ void GameCore::Definition::Building_YieldDistrictCopy::SetOldYieldType(const cha
 void GameCore::Definition::Building_YieldDistrictCopy::SetBuildingReference(const GameCore::Definition::Building * buildingReference) {
     throw "TODO: reconstruct 0x2287cc0";
 }
-// XP2 pending 0x2869a80
-const GameCore::Definition::Yield * GameCore::Definition::Building_YieldDistrictCopy::GetNewYieldTypeReference() const {
-    throw "TODO: reconstruct 0x2869a80";
-}
 // XP2 pending 0x2287cf0
 void GameCore::Definition::Building_YieldDistrictCopy::SetNewYieldTypeReference(const GameCore::Definition::Yield * newYieldTypeReference) {
     throw "TODO: reconstruct 0x2287cf0";
-}
-// XP2 pending 0x2869a70
-const GameCore::Definition::Yield * GameCore::Definition::Building_YieldDistrictCopy::GetOldYieldTypeReference() const {
-    throw "TODO: reconstruct 0x2869a70";
 }
 // XP2 pending 0x2287d20
 void GameCore::Definition::Building_YieldDistrictCopy::SetOldYieldTypeReference(const GameCore::Definition::Yield * oldYieldTypeReference) {

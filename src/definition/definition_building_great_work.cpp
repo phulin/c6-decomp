@@ -49,17 +49,9 @@ void GameCore::Definition::Building_GreatWork::SetNumSlots(int32 numSlots) {
 void GameCore::Definition::Building_GreatWork::SetThemingBonusDescription(const char * themingBonusDescription) {
     throw "TODO: reconstruct 0x21ede90";
 }
-// XP2 pending 0x2059010
-bool GameCore::Definition::Building_GreatWork::IsThemingSameEras() const {
-    throw "TODO: reconstruct 0x2059010";
-}
 // XP2 pending 0x2227400
 void GameCore::Definition::Building_GreatWork::SetIsThemingSameEras(bool themingSameEras) {
     throw "TODO: reconstruct 0x2227400";
-}
-// XP2 pending 0x2869cd0
-bool GameCore::Definition::Building_GreatWork::IsThemingSameObjectType() const {
-    throw "TODO: reconstruct 0x2869cd0";
 }
 // XP2 pending 0x2227410
 void GameCore::Definition::Building_GreatWork::SetIsThemingSameObjectType(bool themingSameObjectType) {
@@ -69,17 +61,9 @@ void GameCore::Definition::Building_GreatWork::SetIsThemingSameObjectType(bool t
 void GameCore::Definition::Building_GreatWork::SetThemingTourismMultiplier(int32 themingTourismMultiplier) {
     throw "TODO: reconstruct 0x2227420";
 }
-// XP2 pending 0x2869cc0
-bool GameCore::Definition::Building_GreatWork::IsThemingUniqueCivs() const {
-    throw "TODO: reconstruct 0x2869cc0";
-}
 // XP2 pending 0x2227430
 void GameCore::Definition::Building_GreatWork::SetIsThemingUniqueCivs(bool themingUniqueCivs) {
     throw "TODO: reconstruct 0x2227430";
-}
-// XP2 pending 0x2059000
-bool GameCore::Definition::Building_GreatWork::IsThemingUniquePerson() const {
-    throw "TODO: reconstruct 0x2059000";
 }
 // XP2 pending 0x2227440
 void GameCore::Definition::Building_GreatWork::SetIsThemingUniquePerson(bool themingUniquePerson) {

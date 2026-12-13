@@ -1,10 +1,18 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class UnitPromotionClass : public IProperties {
 public:
+    std::string m_PromotionClassType{};
+
+    // Linux XP2 RVA 0x2c5fc20
+    [[nodiscard]] const char* GetPromotionClassType() const { return m_PromotionClassType.c_str(); }
+    // Linux XP2 RVA 0x20e3200
+    [[nodiscard]] const char* GetTypeName() const { return m_PromotionClassType.c_str(); }
+
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_PromotionClassTypeHash{};
 
@@ -36,14 +44,10 @@ public:
     void SetDatabaseRowId(int32 rowId);
     // XP2 declaration 0x2315740
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x20e3200  stock catalog-id
-    const char * GetTypeName() const;
     // XP2 declaration 0x295e360
     const char * GetName() const;
     // XP2 declaration 0x221dc40
     void SetName(const char * name);
-    // XP2 declaration 0x2c5fc20
-    const char * GetPromotionClassType() const;
     // XP2 declaration 0x221dc60
     void SetPromotionClassType(const char * promotionClassType);
     // No separate body
@@ -58,7 +62,6 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    String::Basic m_PromotionClassType;  // offset 0x20
     String::Basic m_Name;  // offset 0x28
     GameCore::Definition::UnitPromotionReferenceCollection m_PromotionCollection;  // offset 0x30
     GameCore::Definition::UnitReferenceCollection m_UnitCollection;  // offset 0x48

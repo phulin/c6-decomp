@@ -41,17 +41,9 @@ void GameCore::Definition::Building_ResourceCost::SetResourceType(const char * r
 void GameCore::Definition::Building_ResourceCost::SetStartProductionCost(int32 startProductionCost) {
     throw "TODO: reconstruct 0x2227610";
 }
-// XP2 pending 0x2705cd0
-const GameCore::Definition::Building * GameCore::Definition::Building_ResourceCost::GetBuildingReference() const {
-    throw "TODO: reconstruct 0x2705cd0";
-}
 // XP2 pending 0x2287aa0
 void GameCore::Definition::Building_ResourceCost::SetBuildingReference(const GameCore::Definition::Building * buildingReference) {
     throw "TODO: reconstruct 0x2287aa0";
-}
-// XP2 pending 0x2705ce0
-const GameCore::Definition::Resource * GameCore::Definition::Building_ResourceCost::GetResourceReference() const {
-    throw "TODO: reconstruct 0x2705ce0";
 }
 // XP2 pending 0x2287ad0
 void GameCore::Definition::Building_ResourceCost::SetResourceReference(const GameCore::Definition::Resource * resourceReference) {

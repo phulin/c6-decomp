@@ -37,10 +37,6 @@ void GameCore::Definition::MutuallyExclusiveDistrict::SetMutuallyExclusiveDistri
 void GameCore::Definition::MutuallyExclusiveDistrict::SetDistrictReference(const GameCore::Definition::District * districtReference) {
     throw "TODO: reconstruct 0x2299eb0";
 }
-// XP2 pending 0x285fcd0
-const GameCore::Definition::District * GameCore::Definition::MutuallyExclusiveDistrict::GetMutuallyExclusiveDistrictReference() const {
-    throw "TODO: reconstruct 0x285fcd0";
-}
 // XP2 pending 0x2299ee0
 void GameCore::Definition::MutuallyExclusiveDistrict::SetMutuallyExclusiveDistrictReference(const GameCore::Definition::District * mutuallyExclusiveDistrictReference) {
     throw "TODO: reconstruct 0x2299ee0";

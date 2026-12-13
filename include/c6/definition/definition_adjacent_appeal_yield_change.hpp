@@ -1,10 +1,19 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class Adjacent_AppealYieldChange : public IProperties {
 public:
+    bool m_Unimproved{};
+    const Yield* m_YieldReference{};
+
+    // Linux XP2 RVA 0x2bf6b10
+    [[nodiscard]] const Yield* GetYieldReference() const { return m_YieldReference; }
+    // Linux XP2 RVA 0x2bf6b20
+    [[nodiscard]] bool IsUnimproved() const { return m_Unimproved; }
+
     std::uint32_t m_BuildingTypeHash{};
     std::int32_t m_MaximumValue{};
     std::int32_t m_MinimumValue{};
@@ -58,8 +67,6 @@ public:
     void SetMaximumValue(int32 maximumValue);
     // XP2 declaration 0x2220660
     void SetMinimumValue(int32 minimumValue);
-    // XP2 declaration 0x2bf6b20  stock definition
-    bool IsUnimproved() const;
     // XP2 declaration 0x2220670
     void SetIsUnimproved(bool unimproved);
     // XP2 declaration 0x2220680
@@ -68,8 +75,6 @@ public:
     const char * GetYieldType() const;
     // XP2 declaration 0x21e7dd0
     void SetYieldType(const char * yieldType);
-    // XP2 declaration 0x2bf6b10  stock definition
-    const GameCore::Definition::Yield * GetYieldReference() const;
     // XP2 declaration 0x2282260
     void SetYieldReference(const GameCore::Definition::Yield * yieldReference);
     // XP2 declaration 0x231a980
@@ -81,8 +86,6 @@ private:
     String::Basic m_Description;  // offset 0x30
     String::Basic m_DistrictType;  // offset 0x38
     String::Basic m_YieldType;  // offset 0x40
-    bool m_Unimproved : 1;  // offset 0x48
-    const GameCore::Definition::Yield * m_YieldReference;  // offset 0x50
 #endif // XP2 scaffold
 };
 }

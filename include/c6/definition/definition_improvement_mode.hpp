@@ -1,10 +1,16 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class Improvement_MODE : public IProperties {
 public:
+    bool m_Industry{};
+
+    // Linux XP2 RVA 0x264caa0
+    [[nodiscard]] bool IsIndustry() const { return m_Industry; }
+
     std::uint32_t m_ImprovementTypeHash{};
 
     // Linux XP2 RVA 0x22deee0
@@ -45,8 +51,6 @@ public:
     uint32 GetImprovementTypeHash() const;
     // XP2 declaration 0x2200150
     void SetImprovementType(const char * improvementType);
-    // XP2 declaration 0x264caa0  stock definition
-    bool IsIndustry() const;
     // XP2 declaration 0x223c0b0
     void SetIsIndustry(bool industry);
     // XP2 declaration 0x231cab0
@@ -56,7 +60,6 @@ private:
     uint32 m_CollectionIndex;  // offset 0x14
     String::Basic m_ImprovementType;  // offset 0x20
     bool m_Corporation : 1;  // offset 0x28
-    bool m_Industry : 1;  // offset 0x28
 #endif // XP2 scaffold
 };
 }

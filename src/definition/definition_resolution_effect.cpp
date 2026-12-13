@@ -25,10 +25,6 @@ void GameCore::Definition::ResolutionEffect::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::ResolutionEffect::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22fc990";
 }
-// XP2 pending 0x2907880
-const char * GameCore::Definition::ResolutionEffect::GetModifierId() const {
-    throw "TODO: reconstruct 0x2907880";
-}
 // XP2 pending 0x2215020
 void GameCore::Definition::ResolutionEffect::SetModifierId(const char * modifierId) {
     throw "TODO: reconstruct 0x2215020";

@@ -1,10 +1,24 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Improvement_ValidResource : public IProperties {
+public:
+    bool m_MustRemoveFeature{};
+    const Improvement* m_ImprovementReference{};
+    const Resource* m_ResourceReference{};
+
+    // Linux XP2 RVA 0x2194ca0
+    [[nodiscard]] const Improvement* GetImprovementReference() const { return m_ImprovementReference; }
+    // Linux XP2 RVA 0x21d5f50
+    [[nodiscard]] const Resource* GetResourceReference() const { return m_ResourceReference; }
+    // Linux XP2 RVA 0x21d5f60
+    [[nodiscard]] bool IsMustRemoveFeature() const { return m_MustRemoveFeature; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Improvement_ValidResource
-namespace GameCore::Definition {
-class Improvement_ValidResource : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x223ce80
     Improvement_ValidResource();
     // XP2 declaration 0x227d920
@@ -30,20 +44,14 @@ public:
     const char * GetImprovementType() const;
     // XP2 declaration 0x2200b40
     void SetImprovementType(const char * improvementType);
-    // XP2 declaration 0x21d5f60  stock definition
-    bool IsMustRemoveFeature() const;
     // XP2 declaration 0x223cef0
     void SetIsMustRemoveFeature(bool mustRemoveFeature);
     // No separate body
     const char * GetResourceType() const;
     // XP2 declaration 0x2200b60
     void SetResourceType(const char * resourceType);
-    // XP2 declaration 0x2194ca0  stock definition
-    const GameCore::Definition::Improvement * GetImprovementReference() const;
     // XP2 declaration 0x2298e90
     void SetImprovementReference(const GameCore::Definition::Improvement * improvementReference);
-    // XP2 declaration 0x21d5f50  stock definition
-    const GameCore::Definition::Resource * GetResourceReference() const;
     // XP2 declaration 0x2298ec0
     void SetResourceReference(const GameCore::Definition::Resource * resourceReference);
     // XP2 declaration 0x231cb70
@@ -53,12 +61,9 @@ private:
     uint32 m_CollectionIndex;  // offset 0x14
     String::Basic m_ImprovementType;  // offset 0x18
     String::Basic m_ResourceType;  // offset 0x20
-    bool m_MustRemoveFeature : 1;  // offset 0x28
-    const GameCore::Definition::Improvement * m_ImprovementReference;  // offset 0x30
-    const GameCore::Definition::Resource * m_ResourceReference;  // offset 0x38
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Improvement_ValidResourceCollectionBuilder

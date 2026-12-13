@@ -1,10 +1,19 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class UnitRetreat_XP1 : public IProperties {
 public:
+    std::optional<std::string> m_BuildingType{};
+    std::optional<std::string> m_ImprovementType{};
+
+    // Linux XP2 RVA 0x28e1360
+    [[nodiscard]] const char* GetBuildingType() const { return m_BuildingType ? m_BuildingType->c_str() : nullptr; }
+    // Linux XP2 RVA 0x28e13c0
+    [[nodiscard]] const char* GetImprovementType() const { return m_ImprovementType ? m_ImprovementType->c_str() : nullptr; }
+
     std::uint32_t m_UnitTypeHash{};
     std::uint32_t m_BuildingTypeHash{};
     std::uint32_t m_ImprovementTypeHash{};
@@ -39,12 +48,8 @@ public:
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x2316a60
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x28e1360  stock definition
-    const char * GetBuildingType() const;
     // XP2 declaration 0x221df90
     void SetBuildingType(const char * buildingType);
-    // XP2 declaration 0x28e13c0  stock definition
-    const char * GetImprovementType() const;
     // XP2 declaration 0x221e010
     void SetImprovementType(const char * improvementType);
     // No separate body
@@ -65,8 +70,6 @@ private:
     uint32 m_UnitRetreatTypeHash;  // offset 0x18
     String::Basic m_UnitRetreatType;  // offset 0x28
     String::Basic m_UnitType;  // offset 0x30
-    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_BuildingType;  // offset 0x38
-    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_ImprovementType;  // offset 0x48
 #endif // XP2 scaffold
 };
 }

@@ -41,17 +41,9 @@ void GameCore::Definition::UnitReplace::SetCivUniqueUnitType(const char * civUni
 void GameCore::Definition::UnitReplace::SetReplacesUnitType(const char * replacesUnitType) {
     throw "TODO: reconstruct 0x221deb0";
 }
-// XP2 pending 0x294d1f0
-const GameCore::Definition::Unit * GameCore::Definition::UnitReplace::GetBaseUnitReference() const {
-    throw "TODO: reconstruct 0x294d1f0";
-}
 // XP2 pending 0x23256c0
 void GameCore::Definition::UnitReplace::SetBaseUnitReference(const GameCore::Definition::Unit * baseUnitReference) {
     throw "TODO: reconstruct 0x23256c0";
-}
-// XP2 pending 0x26aeb80
-const GameCore::Definition::Unit * GameCore::Definition::UnitReplace::GetReplacementUnitReference() const {
-    throw "TODO: reconstruct 0x26aeb80";
 }
 // XP2 pending 0x23256f0
 void GameCore::Definition::UnitReplace::SetReplacementUnitReference(const GameCore::Definition::Unit * replacementUnitReference) {

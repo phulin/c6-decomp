@@ -1,10 +1,16 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class Trait : public IProperties {
 public:
+    std::optional<std::string> m_Name{};
+
+    // Linux XP2 RVA 0x29d3d00
+    [[nodiscard]] const char* GetName() const { return m_Name ? m_Name->c_str() : nullptr; }
+
     std::uint32_t m_TraitTypeHash{};
 
     // Linux XP2 RVA 0x263d670
@@ -45,8 +51,6 @@ public:
     bool IsInternalOnly() const;
     // XP2 declaration 0x2272a00
     void SetIsInternalOnly(bool internalOnly);
-    // XP2 declaration 0x29d3d00
-    const char * GetName() const;
     // XP2 declaration 0x221a1a0
     void SetName(const char * name);
     // XP2 declaration 0x263d5c0
@@ -65,7 +69,6 @@ private:
     String::Basic m_TraitType;  // offset 0x20
     bool m_InternalOnly : 1;  // offset 0x28
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_Description;  // offset 0x30
-    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_Name;  // offset 0x40
     GameCore::Definition::TraitModifierReferenceCollection m_ModifierCollection;  // offset 0x50
 #endif // XP2 scaffold
 };

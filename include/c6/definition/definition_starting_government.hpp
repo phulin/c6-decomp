@@ -1,10 +1,21 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class StartingGovernment : public IProperties {
+public:
+    bool m_Change{};
+    const Government* m_GovernmentReference{};
+
+    // Linux XP2 RVA 0x2b2c4a0
+    [[nodiscard]] const Government* GetGovernmentReference() const { return m_GovernmentReference; }
+    // Linux XP2 RVA 0x2b2c4b0
+    [[nodiscard]] bool IsChange() const { return m_Change; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::StartingGovernment
-namespace GameCore::Definition {
-class StartingGovernment : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x226fce0
     StartingGovernment();
     // XP2 declaration 0x2280780
@@ -26,8 +37,6 @@ public:
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x2308230
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x2b2c4b0  stock definition
-    bool IsChange() const;
     // XP2 declaration 0x226fd50
     void SetIsChange(bool change);
     // No separate body
@@ -42,8 +51,6 @@ public:
     const GameCore::Definition::Era * GetEraReference() const;
     // XP2 declaration 0x23212f0
     void SetEraReference(const GameCore::Definition::Era * eraReference);
-    // XP2 declaration 0x2b2c4a0  stock definition
-    const GameCore::Definition::Government * GetGovernmentReference() const;
     // XP2 declaration 0x2321320
     void SetGovernmentReference(const GameCore::Definition::Government * governmentReference);
     // XP2 declaration 0x231e6e0
@@ -53,12 +60,10 @@ private:
     uint32 m_CollectionIndex;  // offset 0x14
     String::Basic m_Era;  // offset 0x18
     String::Basic m_Government;  // offset 0x20
-    bool m_Change : 1;  // offset 0x28
     const GameCore::Definition::Era * m_EraReference;  // offset 0x30
-    const GameCore::Definition::Government * m_GovernmentReference;  // offset 0x38
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::StartingGovernmentCollectionBuilder

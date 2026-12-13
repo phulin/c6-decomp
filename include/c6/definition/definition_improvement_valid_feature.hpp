@@ -1,10 +1,31 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class Improvement_ValidFeature : public IProperties {
 public:
+    std::string m_FeatureType{};
+    std::string m_ImprovementType{};
+    std::optional<std::string> m_PrereqCivic{};
+    std::optional<std::string> m_PrereqTech{};
+    const Civic* m_PrereqCivicReference{};
+    const Technology* m_PrereqTechReference{};
+
+    // Linux XP2 RVA 0x2a3e500
+    [[nodiscard]] const char* GetFeatureType() const { return m_FeatureType.c_str(); }
+    // Linux XP2 RVA 0x2a3e510
+    [[nodiscard]] const char* GetImprovementType() const { return m_ImprovementType.c_str(); }
+    // Linux XP2 RVA 0x2a3e540
+    [[nodiscard]] const char* GetPrereqCivic() const { return m_PrereqCivic ? m_PrereqCivic->c_str() : nullptr; }
+    // Linux XP2 RVA 0x2a3e520
+    [[nodiscard]] const Civic* GetPrereqCivicReference() const { return m_PrereqCivicReference; }
+    // Linux XP2 RVA 0x2a3e570
+    [[nodiscard]] const char* GetPrereqTech() const { return m_PrereqTech ? m_PrereqTech->c_str() : nullptr; }
+    // Linux XP2 RVA 0x2a3e530
+    [[nodiscard]] const Technology* GetPrereqTechReference() const { return m_PrereqTechReference; }
+
     std::uint32_t m_CollectionIndex{};
 
     // Linux XP2 RVA 0x2a3e4f0
@@ -31,45 +52,27 @@ public:
     void SetDatabaseRowId(int32 rowId);
     // XP2 declaration 0x22e02f0
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x2a3e500  stock definition
-    const char * GetFeatureType() const;
     // XP2 declaration 0x22008d0
     void SetFeatureType(const char * featureType);
-    // XP2 declaration 0x2a3e510  stock definition
-    const char * GetImprovementType() const;
     // XP2 declaration 0x22008f0
     void SetImprovementType(const char * improvementType);
-    // XP2 declaration 0x2a3e540  stock definition
-    const char * GetPrereqCivic() const;
     // XP2 declaration 0x2200910
     void SetPrereqCivic(const char * prereqCivic);
-    // XP2 declaration 0x2a3e570  stock definition
-    const char * GetPrereqTech() const;
     // XP2 declaration 0x2200970
     void SetPrereqTech(const char * prereqTech);
     // No separate body
     const GameCore::Definition::Feature * GetFeatureReference() const;
     // XP2 declaration 0x2298de0
     void SetFeatureReference(const GameCore::Definition::Feature * featureReference);
-    // XP2 declaration 0x2a3e520  stock definition
-    const GameCore::Definition::Civic * GetPrereqCivicReference() const;
     // XP2 declaration 0x2298e10
     void SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference);
-    // XP2 declaration 0x2a3e530  stock definition
-    const GameCore::Definition::Technology * GetPrereqTechReference() const;
     // XP2 declaration 0x2298e40
     void SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference);
     // XP2 declaration 0x231cb60
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    String::Basic m_FeatureType;  // offset 0x18
-    String::Basic m_ImprovementType;  // offset 0x20
-    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_PrereqCivic;  // offset 0x28
-    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_PrereqTech;  // offset 0x38
     const GameCore::Definition::Feature * m_FeatureReference;  // offset 0x48
-    const GameCore::Definition::Civic * m_PrereqCivicReference;  // offset 0x50
-    const GameCore::Definition::Technology * m_PrereqTechReference;  // offset 0x58
 #endif // XP2 scaffold
 };
 }

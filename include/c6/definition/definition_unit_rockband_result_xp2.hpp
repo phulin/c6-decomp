@@ -1,10 +1,22 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class Unit_RockbandResult_XP2 : public IProperties {
 public:
+    bool m_ExtraPromotion{};
+    bool m_GainsLevel{};
+    bool m_Dies{};
+
+    // Linux XP2 RVA 0x2bf3d40
+    [[nodiscard]] bool IsDies() const { return m_Dies; }
+    // Linux XP2 RVA 0x2bf3c90
+    [[nodiscard]] bool IsExtraPromotion() const { return m_ExtraPromotion; }
+    // Linux XP2 RVA 0x2bf3ca0
+    [[nodiscard]] bool IsGainsLevel() const { return m_GainsLevel; }
+
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_ResultTypeHash{};
     std::int32_t m_AlbumSales{};
@@ -53,16 +65,10 @@ public:
     const char * GetDescription() const;
     // XP2 declaration 0x221e730
     void SetDescription(const char * description);
-    // XP2 declaration 0x2bf3d40  stock definition
-    bool IsDies() const;
     // XP2 declaration 0x22773d0
     void SetIsDies(bool dies);
-    // XP2 declaration 0x2bf3c90  stock definition
-    bool IsExtraPromotion() const;
     // XP2 declaration 0x22773e0
     void SetIsExtraPromotion(bool extraPromotion);
-    // XP2 declaration 0x2bf3ca0  stock definition
-    bool IsGainsLevel() const;
     // XP2 declaration 0x22773f0
     void SetIsGainsLevel(bool gainsLevel);
     // XP2 declaration 0x295e350
@@ -89,9 +95,6 @@ private:
     String::Basic m_Description;  // offset 0x30
     String::Basic m_Name;  // offset 0x38
     String::Basic m_ResultType;  // offset 0x40
-    bool m_Dies : 1;  // offset 0x48
-    bool m_ExtraPromotion : 1;  // offset 0x48
-    bool m_GainsLevel : 1;  // offset 0x48
 #endif // XP2 scaffold
 };
 }

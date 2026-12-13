@@ -1,10 +1,25 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class UnitCommand : public IProperties {
 public:
+    std::optional<std::string> m_Help{};
+    bool m_HoldCycling{};
+    const Civic* m_PrereqCivicReference{};
+    const Technology* m_PrereqTechReference{};
+
+    // Linux XP2 RVA 0x2d7e910
+    [[nodiscard]] const char* GetHelp() const { return m_Help ? m_Help->c_str() : nullptr; }
+    // Linux XP2 RVA 0x2baa450
+    [[nodiscard]] const Civic* GetPrereqCivicReference() const { return m_PrereqCivicReference; }
+    // Linux XP2 RVA 0x2baa460
+    [[nodiscard]] const Technology* GetPrereqTechReference() const { return m_PrereqTechReference; }
+    // Linux XP2 RVA 0x2d8bed0
+    [[nodiscard]] bool IsHoldCycling() const { return m_HoldCycling; }
+
     std::uint32_t m_CommandTypeHash{};
     std::int32_t m_MaxEra{};
 
@@ -56,12 +71,8 @@ public:
     const char * GetDisabledHelp() const;
     // XP2 declaration 0x221c9b0
     void SetDisabledHelp(const char * disabledHelp);
-    // XP2 declaration 0x2d7e910
-    const char * GetHelp() const;
     // XP2 declaration 0x221ca10
     void SetHelp(const char * help);
-    // XP2 declaration 0x2d8bed0  stock definition
-    bool IsHoldCycling() const;
     // XP2 declaration 0x2275990
     void SetIsHoldCycling(bool holdCycling);
     // No separate body
@@ -94,12 +105,8 @@ public:
     bool IsVisibleInUI() const;
     // XP2 declaration 0x22759c0
     void SetIsVisibleInUI(bool visibleInUI);
-    // XP2 declaration 0x2baa450  stock definition
-    const GameCore::Definition::Civic * GetPrereqCivicReference() const;
     // XP2 declaration 0x2324e00
     void SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference);
-    // XP2 declaration 0x2baa460  stock definition
-    const GameCore::Definition::Technology * GetPrereqTechReference() const;
     // XP2 declaration 0x2324e30
     void SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference);
     // XP2 declaration 0x231efb0
@@ -112,16 +119,12 @@ private:
     String::Basic m_Icon;  // offset 0x30
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_CategoryInUI;  // offset 0x38
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_DisabledHelp;  // offset 0x48
-    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_Help;  // offset 0x58
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_HotkeyId;  // offset 0x68
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_InterfaceMode;  // offset 0x78
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_PrereqCivic;  // offset 0x88
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_PrereqTech;  // offset 0x98
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_Sound;  // offset 0xa8
-    bool m_HoldCycling : 1;  // offset 0xb8
     bool m_VisibleInUI : 1;  // offset 0xb8
-    const GameCore::Definition::Civic * m_PrereqCivicReference;  // offset 0xc0
-    const GameCore::Definition::Technology * m_PrereqTechReference;  // offset 0xc8
 #endif // XP2 scaffold
 };
 }

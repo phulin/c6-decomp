@@ -1,10 +1,22 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class Improvement_BonusYieldChange : public IProperties {
 public:
+    const Civic* m_PrereqCivicReference{};
+    const Technology* m_PrereqTechReference{};
+    const Yield* m_YieldReference{};
+
+    // Linux XP2 RVA 0x2a41520
+    [[nodiscard]] const Civic* GetPrereqCivicReference() const { return m_PrereqCivicReference; }
+    // Linux XP2 RVA 0x2a41500
+    [[nodiscard]] const Technology* GetPrereqTechReference() const { return m_PrereqTechReference; }
+    // Linux XP2 RVA 0x2a414f0
+    [[nodiscard]] const Yield* GetYieldReference() const { return m_YieldReference; }
+
     std::int32_t m_BonusYieldChange{};
 
     // Linux XP2 RVA 0x2a41510
@@ -59,16 +71,10 @@ public:
     const GameCore::Definition::Improvement * GetImprovementReference() const;
     // XP2 declaration 0x2298a70
     void SetImprovementReference(const GameCore::Definition::Improvement * improvementReference);
-    // XP2 declaration 0x2a41520  stock definition
-    const GameCore::Definition::Civic * GetPrereqCivicReference() const;
     // XP2 declaration 0x2298aa0
     void SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference);
-    // XP2 declaration 0x2a41500  stock definition
-    const GameCore::Definition::Technology * GetPrereqTechReference() const;
     // XP2 declaration 0x2298ad0
     void SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference);
-    // XP2 declaration 0x2a414f0  stock definition
-    const GameCore::Definition::Yield * GetYieldReference() const;
     // XP2 declaration 0x2298b00
     void SetYieldReference(const GameCore::Definition::Yield * yieldReference);
     // XP2 declaration 0x231ca70
@@ -82,9 +88,6 @@ private:
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_PrereqCivic;  // offset 0x30
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_PrereqTech;  // offset 0x40
     const GameCore::Definition::Improvement * m_ImprovementReference;  // offset 0x50
-    const GameCore::Definition::Civic * m_PrereqCivicReference;  // offset 0x58
-    const GameCore::Definition::Technology * m_PrereqTechReference;  // offset 0x60
-    const GameCore::Definition::Yield * m_YieldReference;  // offset 0x68
 #endif // XP2 scaffold
 };
 }

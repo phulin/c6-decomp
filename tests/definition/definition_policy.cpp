@@ -31,20 +31,10 @@ void test_0x22ef820() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x22ef820";
 }
-// XP2 test 0x231d480
-void test_0x231d480() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x231d480";
-}
 // XP2 test 0x2205320
 void test_0x2205320() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2205320";
-}
-// XP2 test 0x2a80e50
-void test_0x2a80e50() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a80e50";
 }
 // XP2 test 0x2241760
 void test_0x2241760() {
@@ -70,11 +60,6 @@ void test_0x295ba60() {
 void test_0x22053a0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x22053a0";
-}
-// XP2 test 0x203b140
-void test_0x203b140() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x203b140";
 }
 // XP2 test 0x22053c0
 void test_0x22053c0() {
@@ -106,30 +91,15 @@ void test_0x229aa20() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x229aa20";
 }
-// XP2 test 0x20368f0
-void test_0x20368f0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x20368f0";
-}
 // XP2 test 0x229aae0
 void test_0x229aae0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x229aae0";
 }
-// XP2 test 0x26ae220
-void test_0x26ae220() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x26ae220";
-}
 // XP2 test 0x229ab10
 void test_0x229ab10() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x229ab10";
-}
-// XP2 test 0x2036800
-void test_0x2036800() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2036800";
 }
 // XP2 test 0x229ab40
 void test_0x229ab40() {

@@ -33,10 +33,6 @@ void GameCore::Definition::District_Adjacency::SetDistrictType(const char * dist
 void GameCore::Definition::District_Adjacency::SetYieldChangeId(const char * yieldChangeId) {
     throw "TODO: reconstruct 0x21f5480";
 }
-// XP2 pending 0x21d5820
-const GameCore::Definition::Adjacency_YieldChange * GameCore::Definition::District_Adjacency::GetYieldChangeReference() const {
-    throw "TODO: reconstruct 0x21d5820";
-}
 // XP2 pending 0x228faa0
 void GameCore::Definition::District_Adjacency::SetYieldChangeReference(const GameCore::Definition::Adjacency_YieldChange * yieldChangeReference) {
     throw "TODO: reconstruct 0x228faa0";

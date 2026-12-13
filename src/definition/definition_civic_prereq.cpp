@@ -33,10 +33,6 @@ void GameCore::Definition::CivicPrereq::SetPrereqCivic(const char * prereqCivic)
 void GameCore::Definition::CivicPrereq::SetCivicReference(const GameCore::Definition::Civic * civicReference) {
     throw "TODO: reconstruct 0x2289630";
 }
-// XP2 pending 0x2520100
-const GameCore::Definition::Civic * GameCore::Definition::CivicPrereq::GetPrereqCivicReference() const {
-    throw "TODO: reconstruct 0x2520100";
-}
 // XP2 pending 0x2289660
 void GameCore::Definition::CivicPrereq::SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference) {
     throw "TODO: reconstruct 0x2289660";

@@ -1,10 +1,22 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class ScoringCategory : public IProperties {
 public:
+    float m_Multiplier{};
+    std::string m_CategoryType{};
+    DefinitionReferenceCollection<ScoringLineItem> m_ScoringLineItemCollection{};
+
+    // Linux XP2 RVA 0x2b7c560
+    [[nodiscard]] const char* GetCategoryType() const { return m_CategoryType.c_str(); }
+    // Linux XP2 RVA 0x2b7c580
+    [[nodiscard]] float GetMultiplier() const { return m_Multiplier; }
+    // Linux XP2 RVA 0x2b7c590
+    [[nodiscard]] const DefinitionReferenceCollection<ScoringLineItem>& GetScoringLineItemCollection() const { return m_ScoringLineItemCollection; }
+
     std::uint32_t m_CollectionIndex{};
 
     // Linux XP2 RVA 0x2b7c570
@@ -35,22 +47,16 @@ public:
     uint32 GetTypeHash() const;
     // XP2 declaration 0x231e280
     const char * GetTypeName() const;
-    // XP2 declaration 0x2b7c560  stock definition
-    const char * GetCategoryType() const;
     // No separate body
     uint32 GetCategoryTypeHash() const;
     // XP2 declaration 0x2217160
     void SetCategoryType(const char * categoryType);
-    // XP2 declaration 0x2b7c580  stock definition
-    float GetMultiplier() const;
     // XP2 declaration 0x226dd20
     void SetMultiplier(float multiplier);
     // No separate body
     const char * GetName() const;
     // XP2 declaration 0x22171a0
     void SetName(const char * name);
-    // XP2 declaration 0x2b7c590  stock definition
-    const GameCore::Definition::ScoringLineItemReferenceCollection & GetScoringLineItemCollection() const;
     // XP2 declaration 0x2320e20
     void SetScoringLineItemCollection(GameCore::Definition::ScoringLineItemReferenceCollection && scoringLineItemCollection);
     // XP2 declaration 0x231e250
@@ -58,10 +64,7 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CategoryTypeHash;  // offset 0x18
-    float m_Multiplier;  // offset 0x1c
-    String::Basic m_CategoryType;  // offset 0x20
     String::Basic m_Name;  // offset 0x28
-    GameCore::Definition::ScoringLineItemReferenceCollection m_ScoringLineItemCollection;  // offset 0x30
 #endif // XP2 scaffold
 };
 }

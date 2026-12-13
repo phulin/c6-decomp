@@ -33,10 +33,6 @@ void GameCore::Definition::Project_BuildingCost::SetConsumedBuildingType(const c
 void GameCore::Definition::Project_BuildingCost::SetProjectType(const char * projectType) {
     throw "TODO: reconstruct 0x2206880";
 }
-// XP2 pending 0x21d6200
-const GameCore::Definition::Building * GameCore::Definition::Project_BuildingCost::GetConsumedBuildingReference() const {
-    throw "TODO: reconstruct 0x21d6200";
-}
 // XP2 pending 0x229b8a0
 void GameCore::Definition::Project_BuildingCost::SetConsumedBuildingReference(const GameCore::Definition::Building * consumedBuildingReference) {
     throw "TODO: reconstruct 0x229b8a0";

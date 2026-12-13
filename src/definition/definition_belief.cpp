@@ -25,17 +25,9 @@ void GameCore::Definition::Belief::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::Belief::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22ae880";
 }
-// XP2 pending 0x231aea0
-const char * GameCore::Definition::Belief::GetTypeName() const {
-    throw "TODO: reconstruct 0x231aea0";
-}
 // XP2 pending 0x21eafe0
 void GameCore::Definition::Belief::SetBeliefClassType(const char * beliefClassType) {
     throw "TODO: reconstruct 0x21eafe0";
-}
-// XP2 pending 0x2179690
-const char * GameCore::Definition::Belief::GetBeliefType() const {
-    throw "TODO: reconstruct 0x2179690";
 }
 // XP2 pending 0x21eb020
 void GameCore::Definition::Belief::SetBeliefType(const char * beliefType) {
@@ -44,10 +36,6 @@ void GameCore::Definition::Belief::SetBeliefType(const char * beliefType) {
 // XP2 pending 0x21eb060
 void GameCore::Definition::Belief::SetDescription(const char * description) {
     throw "TODO: reconstruct 0x21eb060";
-}
-// XP2 pending 0x242fbe0
-const char * GameCore::Definition::Belief::GetName() const {
-    throw "TODO: reconstruct 0x242fbe0";
 }
 // XP2 pending 0x21eb080
 void GameCore::Definition::Belief::SetName(const char * name) {

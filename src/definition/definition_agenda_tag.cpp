@@ -37,10 +37,6 @@ const char * GameCore::Definition::AgendaTag::GetTypeName() const {
 void GameCore::Definition::AgendaTag::SetAgendaTagType(const char * agendaTagType) {
     throw "TODO: reconstruct 0x21e8320";
 }
-// XP2 pending 0x29fbb00
-const GameCore::Definition::AgendaReferenceCollection & GameCore::Definition::AgendaTag::GetRandomAgendaCollection() const {
-    throw "TODO: reconstruct 0x29fbb00";
-}
 // XP2 pending 0x2282e20
 void GameCore::Definition::AgendaTag::SetRandomAgendaCollection(GameCore::Definition::AgendaReferenceCollection && randomAgendaCollection) {
     throw "TODO: reconstruct 0x2282e20";

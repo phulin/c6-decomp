@@ -1,10 +1,46 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class Era : public IProperties {
 public:
+    std::string m_EraType{};
+    std::string m_Name{};
+    DefinitionReferenceCollection<BonusMinorStartingUnit> m_BonusMinorStartingUnitCollection{};
+    DefinitionReferenceCollection<Civic> m_CivicCollectionReference{};
+    DefinitionReferenceCollection<MajorStartingUnit> m_MajorStartingUnitCollection{};
+    DefinitionReferenceCollection<StartingBuilding> m_StartingBuildingCollection{};
+    DefinitionReferenceCollection<StartingBoostedCivic> m_StartingCivicBoostedCollection{};
+    DefinitionReferenceCollection<StartingCivic> m_StartingCivicCollection{};
+    DefinitionReferenceCollection<StartingGovernment> m_StartingGovernmentCollection{};
+    DefinitionReferenceCollection<StartingBoostedTechnology> m_StartingTechnologyBoostedCollection{};
+    DefinitionReferenceCollection<Technology> m_TechCollectionReference{};
+
+    // Linux XP2 RVA 0x2b2c3c0
+    [[nodiscard]] const DefinitionReferenceCollection<BonusMinorStartingUnit>& GetBonusMinorStartingUnitCollection() const { return m_BonusMinorStartingUnitCollection; }
+    // Linux XP2 RVA 0x20e0130
+    [[nodiscard]] const DefinitionReferenceCollection<Civic>& GetCivicCollectionReference() const { return m_CivicCollectionReference; }
+    // Linux XP2 RVA 0x2b2c2e0
+    [[nodiscard]] const DefinitionReferenceCollection<MajorStartingUnit>& GetMajorStartingUnitCollection() const { return m_MajorStartingUnitCollection; }
+    // Linux XP2 RVA 0x278e9d0
+    [[nodiscard]] const char* GetName() const { return m_Name.c_str(); }
+    // Linux XP2 RVA 0x2b2c640
+    [[nodiscard]] const DefinitionReferenceCollection<StartingBuilding>& GetStartingBuildingCollection() const { return m_StartingBuildingCollection; }
+    // Linux XP2 RVA 0x2b2c510
+    [[nodiscard]] const DefinitionReferenceCollection<StartingBoostedCivic>& GetStartingCivicBoostedCollection() const { return m_StartingCivicBoostedCollection; }
+    // Linux XP2 RVA 0x2b2c4c0
+    [[nodiscard]] const DefinitionReferenceCollection<StartingCivic>& GetStartingCivicCollection() const { return m_StartingCivicCollection; }
+    // Linux XP2 RVA 0x2b2c470
+    [[nodiscard]] const DefinitionReferenceCollection<StartingGovernment>& GetStartingGovernmentCollection() const { return m_StartingGovernmentCollection; }
+    // Linux XP2 RVA 0x2b2c550
+    [[nodiscard]] const DefinitionReferenceCollection<StartingBoostedTechnology>& GetStartingTechnologyBoostedCollection() const { return m_StartingTechnologyBoostedCollection; }
+    // Linux XP2 RVA 0x20dfcd0
+    [[nodiscard]] const DefinitionReferenceCollection<Technology>& GetTechCollectionReference() const { return m_TechCollectionReference; }
+    // Linux XP2 RVA 0x20e2c20
+    [[nodiscard]] const char* GetTypeName() const { return m_EraType.c_str(); }
+
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_EraTypeHash{};
     std::int32_t m_ChronologyIndex{};
@@ -48,8 +84,6 @@ public:
     void SetDatabaseRowId(int32 rowId);
     // XP2 declaration 0x22c8490
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x20e2c20  stock catalog-id
-    const char * GetTypeName() const;
     // XP2 declaration 0x2232230
     void SetChronologyIndex(int32 chronologyIndex);
     // No separate body
@@ -80,8 +114,6 @@ public:
     void SetEraType(const char * eraType);
     // XP2 declaration 0x2232270
     void SetGreatPersonBaseCost(int32 greatPersonBaseCost);
-    // XP2 declaration 0x278e9d0
-    const char * GetName() const;
     // XP2 declaration 0x21f7b70
     void SetName(const char * name);
     // No separate body
@@ -94,44 +126,26 @@ public:
     void SetWarmongerLevelDescription(const char * warmongerLevelDescription);
     // XP2 declaration 0x2232290
     void SetWarmongerPoints(int32 warmongerPoints);
-    // XP2 declaration 0x2b2c3c0  stock definition
-    const GameCore::Definition::BonusMinorStartingUnitReferenceCollection & GetBonusMinorStartingUnitCollection() const;
     // XP2 declaration 0x2290f30
     void SetBonusMinorStartingUnitCollection(GameCore::Definition::BonusMinorStartingUnitReferenceCollection && bonusMinorStartingUnitCollection);
-    // XP2 declaration 0x20e0130  stock definition
-    const GameCore::Definition::CivicReferenceCollection & GetCivicCollectionReference() const;
     // XP2 declaration 0x2291250
     void SetCivicCollectionReference(GameCore::Definition::CivicReferenceCollection && civicCollectionReference);
-    // XP2 declaration 0x2b2c2e0  stock definition
-    const GameCore::Definition::MajorStartingUnitReferenceCollection & GetMajorStartingUnitCollection() const;
     // XP2 declaration 0x22915d0
     void SetMajorStartingUnitCollection(GameCore::Definition::MajorStartingUnitReferenceCollection && majorStartingUnitCollection);
-    // XP2 declaration 0x2b2c640  stock definition
-    const GameCore::Definition::StartingBuildingReferenceCollection & GetStartingBuildingCollection() const;
     // XP2 declaration 0x2291690
     void SetStartingBuildingCollection(GameCore::Definition::StartingBuildingReferenceCollection && startingBuildingCollection);
-    // XP2 declaration 0x2b2c510  stock definition
-    const GameCore::Definition::StartingBoostedCivicReferenceCollection & GetStartingCivicBoostedCollection() const;
     // XP2 declaration 0x2291980
     void SetStartingCivicBoostedCollection(GameCore::Definition::StartingBoostedCivicReferenceCollection && startingCivicBoostedCollection);
-    // XP2 declaration 0x2b2c4c0  stock definition
-    const GameCore::Definition::StartingCivicReferenceCollection & GetStartingCivicCollection() const;
     // XP2 declaration 0x2291a40
     void SetStartingCivicCollection(GameCore::Definition::StartingCivicReferenceCollection && startingCivicCollection);
     // No separate body
     const GameCore::Definition::StartEraReferenceCollection & GetStartingEraCollection() const;
     // XP2 declaration 0x2291d30
     void SetStartingEraCollection(GameCore::Definition::StartEraReferenceCollection && startingEraCollection);
-    // XP2 declaration 0x2b2c470  stock definition
-    const GameCore::Definition::StartingGovernmentReferenceCollection & GetStartingGovernmentCollection() const;
     // XP2 declaration 0x22920b0
     void SetStartingGovernmentCollection(GameCore::Definition::StartingGovernmentReferenceCollection && startingGovernmentCollection);
-    // XP2 declaration 0x2b2c550  stock definition
-    const GameCore::Definition::StartingBoostedTechnologyReferenceCollection & GetStartingTechnologyBoostedCollection() const;
     // XP2 declaration 0x2292430
     void SetStartingTechnologyBoostedCollection(GameCore::Definition::StartingBoostedTechnologyReferenceCollection && startingTechnologyBoostedCollection);
-    // XP2 declaration 0x20dfcd0  stock definition
-    const GameCore::Definition::TechnologyReferenceCollection & GetTechCollectionReference() const;
     // XP2 declaration 0x2292750
     void SetTechCollectionReference(GameCore::Definition::TechnologyReferenceCollection && techCollectionReference);
     // XP2 declaration 0x231bda0
@@ -141,22 +155,11 @@ private:
     int32 m_EraCivicBackgroundTextureOffsetX;  // offset 0x24
     int32 m_EraTechBackgroundTextureOffsetX;  // offset 0x28
     GameCore::Optional<int> m_TechTreeLayoutMethod;  // offset 0x34
-    String::Basic m_EraType;  // offset 0x40
-    String::Basic m_Name;  // offset 0x48
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_Description;  // offset 0x50
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_EraCivicBackgroundTexture;  // offset 0x60
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_EraTechBackgroundTexture;  // offset 0x70
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_WarmongerLevelDescription;  // offset 0x80
-    GameCore::Definition::BonusMinorStartingUnitReferenceCollection m_BonusMinorStartingUnitCollection;  // offset 0x90
-    GameCore::Definition::CivicReferenceCollection m_CivicCollectionReference;  // offset 0xa8
-    GameCore::Definition::MajorStartingUnitReferenceCollection m_MajorStartingUnitCollection;  // offset 0xc0
-    GameCore::Definition::StartingBuildingReferenceCollection m_StartingBuildingCollection;  // offset 0xd8
-    GameCore::Definition::StartingBoostedCivicReferenceCollection m_StartingCivicBoostedCollection;  // offset 0xf0
-    GameCore::Definition::StartingCivicReferenceCollection m_StartingCivicCollection;  // offset 0x108
     GameCore::Definition::StartEraReferenceCollection m_StartingEraCollection;  // offset 0x120
-    GameCore::Definition::StartingGovernmentReferenceCollection m_StartingGovernmentCollection;  // offset 0x138
-    GameCore::Definition::StartingBoostedTechnologyReferenceCollection m_StartingTechnologyBoostedCollection;  // offset 0x150
-    GameCore::Definition::TechnologyReferenceCollection m_TechCollectionReference;  // offset 0x168
 #endif // XP2 scaffold
 };
 }

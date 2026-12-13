@@ -1,10 +1,16 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class Resource_YieldChange : public IProperties {
 public:
+    const Yield* m_YieldReference{};
+
+    // Linux XP2 RVA 0x21d6860
+    [[nodiscard]] const Yield* GetYieldReference() const { return m_YieldReference; }
+
     std::int32_t m_YieldChange{};
 
     // Linux XP2 RVA 0x21d6850
@@ -43,8 +49,6 @@ public:
     const char * GetYieldType() const;
     // XP2 declaration 0x2216740
     void SetYieldType(const char * yieldType);
-    // XP2 declaration 0x21d6860  stock definition
-    const GameCore::Definition::Yield * GetYieldReference() const;
     // XP2 declaration 0x23205d0
     void SetYieldReference(const GameCore::Definition::Yield * yieldReference);
     // XP2 declaration 0x231dfb0
@@ -54,7 +58,6 @@ private:
     uint32 m_CollectionIndex;  // offset 0x14
     String::Basic m_ResourceType;  // offset 0x20
     String::Basic m_YieldType;  // offset 0x28
-    const GameCore::Definition::Yield * m_YieldReference;  // offset 0x30
 #endif // XP2 scaffold
 };
 }

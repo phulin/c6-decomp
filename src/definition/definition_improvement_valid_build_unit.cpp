@@ -25,10 +25,6 @@ void GameCore::Definition::Improvement_ValidBuildUnit::SetDatabaseRowId(int32 ro
 void GameCore::Definition::Improvement_ValidBuildUnit::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22dfff0";
 }
-// XP2 pending 0x21d5ed0
-bool GameCore::Definition::Improvement_ValidBuildUnit::IsConsumesCharge() const {
-    throw "TODO: reconstruct 0x21d5ed0";
-}
 // XP2 pending 0x223c9c0
 void GameCore::Definition::Improvement_ValidBuildUnit::SetIsConsumesCharge(bool consumesCharge) {
     throw "TODO: reconstruct 0x223c9c0";
@@ -41,17 +37,9 @@ void GameCore::Definition::Improvement_ValidBuildUnit::SetImprovementType(const 
 void GameCore::Definition::Improvement_ValidBuildUnit::SetUnitType(const char * unitType) {
     throw "TODO: reconstruct 0x22007a0";
 }
-// XP2 pending 0x2daa6f0
-bool GameCore::Definition::Improvement_ValidBuildUnit::IsValidRepairOnly() const {
-    throw "TODO: reconstruct 0x2daa6f0";
-}
 // XP2 pending 0x223c9d0
 void GameCore::Definition::Improvement_ValidBuildUnit::SetIsValidRepairOnly(bool validRepairOnly) {
     throw "TODO: reconstruct 0x223c9d0";
-}
-// XP2 pending 0x21d6910
-const GameCore::Definition::Unit * GameCore::Definition::Improvement_ValidBuildUnit::GetUnitReference() const {
-    throw "TODO: reconstruct 0x21d6910";
 }
 // XP2 pending 0x2298d80
 void GameCore::Definition::Improvement_ValidBuildUnit::SetUnitReference(const GameCore::Definition::Unit * unitReference) {

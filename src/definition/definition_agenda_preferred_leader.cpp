@@ -41,10 +41,6 @@ void GameCore::Definition::AgendaPreferredLeader::SetPercentageChance(int32 perc
 void GameCore::Definition::AgendaPreferredLeader::SetLeaderReference(const GameCore::Definition::Leader * leaderReference) {
     throw "TODO: reconstruct 0x2282d90";
 }
-// XP2 pending 0x29fbc70
-const GameCore::Definition::RandomAgenda * GameCore::Definition::AgendaPreferredLeader::GetRandomAgendaReference() const {
-    throw "TODO: reconstruct 0x29fbc70";
-}
 // XP2 pending 0x2282dc0
 void GameCore::Definition::AgendaPreferredLeader::SetRandomAgendaReference(const GameCore::Definition::RandomAgenda * randomAgendaReference) {
     throw "TODO: reconstruct 0x2282dc0";

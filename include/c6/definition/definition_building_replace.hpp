@@ -1,10 +1,19 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class BuildingReplace : public IProperties {
 public:
+    const Building* m_BaseBuildingReference{};
+    const Building* m_ReplacementBuildingReference{};
+
+    // Linux XP2 RVA 0x26ac200
+    [[nodiscard]] const Building* GetBaseBuildingReference() const { return m_BaseBuildingReference; }
+    // Linux XP2 RVA 0x26ac1e0
+    [[nodiscard]] const Building* GetReplacementBuildingReference() const { return m_ReplacementBuildingReference; }
+
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_CivUniqueBuildingTypeHash{};
 
@@ -42,12 +51,8 @@ public:
     const char * GetReplacesBuildingType() const;
     // XP2 declaration 0x21ed960
     void SetReplacesBuildingType(const char * replacesBuildingType);
-    // XP2 declaration 0x26ac200  stock definition
-    const GameCore::Definition::Building * GetBaseBuildingReference() const;
     // XP2 declaration 0x2287540
     void SetBaseBuildingReference(const GameCore::Definition::Building * baseBuildingReference);
-    // XP2 declaration 0x26ac1e0
-    const GameCore::Definition::Building * GetReplacementBuildingReference() const;
     // XP2 declaration 0x2287570
     void SetReplacementBuildingReference(const GameCore::Definition::Building * replacementBuildingReference);
     // XP2 declaration 0x231b170
@@ -56,8 +61,6 @@ private:
     int32 m_DatabaseRowId;  // offset 0x10
     String::Basic m_CivUniqueBuildingType;  // offset 0x20
     String::Basic m_ReplacesBuildingType;  // offset 0x28
-    const GameCore::Definition::Building * m_BaseBuildingReference;  // offset 0x30
-    const GameCore::Definition::Building * m_ReplacementBuildingReference;  // offset 0x38
 #endif // XP2 scaffold
 };
 }

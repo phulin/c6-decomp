@@ -29,17 +29,9 @@ void GameCore::Definition::ExcludedAdjacency::SetCollectionIndex(uint32 index) {
 void GameCore::Definition::ExcludedAdjacency::SetTraitType(const char * traitType) {
     throw "TODO: reconstruct 0x21f82f0";
 }
-// XP2 pending 0x2a41490
-const char * GameCore::Definition::ExcludedAdjacency::GetYieldChangeId() const {
-    throw "TODO: reconstruct 0x2a41490";
-}
 // XP2 pending 0x21f8310
 void GameCore::Definition::ExcludedAdjacency::SetYieldChangeId(const char * yieldChangeId) {
     throw "TODO: reconstruct 0x21f8310";
-}
-// XP2 pending 0x2a414b0
-const GameCore::Definition::Trait * GameCore::Definition::ExcludedAdjacency::GetTraitReference() const {
-    throw "TODO: reconstruct 0x2a414b0";
 }
 // XP2 pending 0x2292840
 void GameCore::Definition::ExcludedAdjacency::SetTraitReference(const GameCore::Definition::Trait * traitReference) {

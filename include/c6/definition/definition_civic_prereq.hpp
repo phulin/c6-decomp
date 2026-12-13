@@ -1,10 +1,16 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class CivicPrereq : public IProperties {
 public:
+    const Civic* m_PrereqCivicReference{};
+
+    // Linux XP2 RVA 0x2520100
+    [[nodiscard]] const Civic* GetPrereqCivicReference() const { return m_PrereqCivicReference; }
+
     std::int32_t m_DatabaseRowId{};
 
     // Linux XP2 RVA 0x2229570
@@ -43,8 +49,6 @@ public:
     const GameCore::Definition::Civic * GetCivicReference() const;
     // XP2 declaration 0x2289630
     void SetCivicReference(const GameCore::Definition::Civic * civicReference);
-    // XP2 declaration 0x2520100  stock definition
-    const GameCore::Definition::Civic * GetPrereqCivicReference() const;
     // XP2 declaration 0x2289660
     void SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference);
     // XP2 declaration 0x231b310
@@ -54,7 +58,6 @@ private:
     String::Basic m_Civic;  // offset 0x18
     String::Basic m_PrereqCivic;  // offset 0x20
     const GameCore::Definition::Civic * m_CivicReference;  // offset 0x28
-    const GameCore::Definition::Civic * m_PrereqCivicReference;  // offset 0x30
 #endif // XP2 scaffold
 };
 }

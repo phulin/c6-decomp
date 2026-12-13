@@ -1,10 +1,25 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class Building_GreatWork : public IProperties {
 public:
+    bool m_ThemingUniquePerson{};
+    bool m_ThemingSameEras{};
+    bool m_ThemingUniqueCivs{};
+    bool m_ThemingSameObjectType{};
+
+    // Linux XP2 RVA 0x2059010
+    [[nodiscard]] bool IsThemingSameEras() const { return m_ThemingSameEras; }
+    // Linux XP2 RVA 0x2869cd0
+    [[nodiscard]] bool IsThemingSameObjectType() const { return m_ThemingSameObjectType; }
+    // Linux XP2 RVA 0x2869cc0
+    [[nodiscard]] bool IsThemingUniqueCivs() const { return m_ThemingUniqueCivs; }
+    // Linux XP2 RVA 0x2059000
+    [[nodiscard]] bool IsThemingUniquePerson() const { return m_ThemingUniquePerson; }
+
     std::uint32_t m_GreatWorkSlotTypeHash{};
     std::int32_t m_NonUniquePersonTourism{};
     std::int32_t m_NonUniquePersonYield{};
@@ -66,22 +81,14 @@ public:
     const char * GetThemingBonusDescription() const;
     // XP2 declaration 0x21ede90
     void SetThemingBonusDescription(const char * themingBonusDescription);
-    // XP2 declaration 0x2059010  stock definition
-    bool IsThemingSameEras() const;
     // XP2 declaration 0x2227400
     void SetIsThemingSameEras(bool themingSameEras);
-    // XP2 declaration 0x2869cd0  stock definition
-    bool IsThemingSameObjectType() const;
     // XP2 declaration 0x2227410
     void SetIsThemingSameObjectType(bool themingSameObjectType);
     // XP2 declaration 0x2227420
     void SetThemingTourismMultiplier(int32 themingTourismMultiplier);
-    // XP2 declaration 0x2869cc0  stock definition
-    bool IsThemingUniqueCivs() const;
     // XP2 declaration 0x2227430
     void SetIsThemingUniqueCivs(bool themingUniqueCivs);
-    // XP2 declaration 0x2059000  stock definition
-    bool IsThemingUniquePerson() const;
     // XP2 declaration 0x2227440
     void SetIsThemingUniquePerson(bool themingUniquePerson);
     // XP2 declaration 0x2227450
@@ -98,10 +105,6 @@ private:
     String::Basic m_BuildingType;  // offset 0x30
     String::Basic m_GreatWorkSlotType;  // offset 0x38
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_ThemingBonusDescription;  // offset 0x40
-    bool m_ThemingSameEras : 1;  // offset 0x50
-    bool m_ThemingSameObjectType : 1;  // offset 0x50
-    bool m_ThemingUniqueCivs : 1;  // offset 0x50
-    bool m_ThemingUniquePerson : 1;  // offset 0x50
     GameCore::Definition::GreatWorkObjectTypeReferenceCollection m_ValidObjectTypes;  // offset 0x58
 #endif // XP2 scaffold
 };

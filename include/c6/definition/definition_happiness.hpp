@@ -1,10 +1,22 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class Happiness : public IProperties {
 public:
+    std::optional<std::int32_t> m_MaximumAmenityScore{};
+    std::optional<std::int32_t> m_MinimumAmenityScore{};
+    std::string m_HappinessType{};
+
+    // Linux XP2 RVA 0x284bf80
+    [[nodiscard]] std::optional<std::int32_t> GetMaximumAmenityScore() const { return m_MaximumAmenityScore; }
+    // Linux XP2 RVA 0x2be5890
+    [[nodiscard]] std::optional<std::int32_t> GetMinimumAmenityScore() const { return m_MinimumAmenityScore; }
+    // Linux XP2 RVA 0x231c970
+    [[nodiscard]] const char* GetTypeName() const { return m_HappinessType.c_str(); }
+
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_HappinessTypeHash{};
 
@@ -34,8 +46,6 @@ public:
     void SetDatabaseRowId(int32 rowId);
     // XP2 declaration 0x22dba10
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x231c970
-    const char * GetTypeName() const;
     // XP2 declaration 0x2be58b0  stock definition
     GameCore::Optional<float> GetGrowthModifier() const;
     // XP2 declaration 0x2239850
@@ -46,12 +56,8 @@ public:
     uint32 GetHappinessTypeHash() const;
     // XP2 declaration 0x21fe3b0
     void SetHappinessType(const char * happinessType);
-    // XP2 declaration 0x284bf80  stock definition
-    GameCore::Optional<int> GetMaximumAmenityScore() const;
     // XP2 declaration 0x2239880
     void SetMaximumAmenityScore(const GameCore::Optional<int> & maximumAmenityScore);
-    // XP2 declaration 0x2be5890  stock definition
-    GameCore::Optional<int> GetMinimumAmenityScore() const;
     // XP2 declaration 0x2239890
     void SetMinimumAmenityScore(const GameCore::Optional<int> & minimumAmenityScore);
     // XP2 declaration 0x295d400
@@ -71,11 +77,8 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     int32 m_RebellionPoints;  // offset 0x1c
-    GameCore::Optional<int> m_MaximumAmenityScore;  // offset 0x20
-    GameCore::Optional<int> m_MinimumAmenityScore;  // offset 0x28
     GameCore::Optional<float> m_GrowthModifier;  // offset 0x30
     GameCore::Optional<float> m_NonFoodYieldModifier;  // offset 0x38
-    String::Basic m_HappinessType;  // offset 0x40
     String::Basic m_Name;  // offset 0x48
 #endif // XP2 scaffold
 };

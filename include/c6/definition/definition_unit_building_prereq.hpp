@@ -1,10 +1,16 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class Unit_BuildingPrereq : public IProperties {
 public:
+    const Building* m_PrereqBuildingReference{};
+
+    // Linux XP2 RVA 0x2869280
+    [[nodiscard]] const Building* GetPrereqBuildingReference() const { return m_PrereqBuildingReference; }
+
     std::int32_t m_NumSupported{};
 
     // Linux XP2 RVA 0x2869270
@@ -43,8 +49,6 @@ public:
     const char * GetUnit() const;
     // XP2 declaration 0x221e390
     void SetUnit(const char * unit);
-    // XP2 declaration 0x2869280  stock definition
-    const GameCore::Definition::Building * GetPrereqBuildingReference() const;
     // XP2 declaration 0x2325790
     void SetPrereqBuildingReference(const GameCore::Definition::Building * prereqBuildingReference);
     // No separate body
@@ -58,7 +62,6 @@ private:
     uint32 m_CollectionIndex;  // offset 0x14
     String::Basic m_PrereqBuilding;  // offset 0x20
     String::Basic m_Unit;  // offset 0x28
-    const GameCore::Definition::Building * m_PrereqBuildingReference;  // offset 0x30
     const GameCore::Definition::Unit * m_UnitReference;  // offset 0x38
 #endif // XP2 scaffold
 };

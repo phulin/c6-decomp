@@ -25,10 +25,6 @@ void GameCore::Definition::Leader::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::Leader::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22e2270";
 }
-// XP2 pending 0x231ccc0
-const char * GameCore::Definition::Leader::GetTypeName() const {
-    throw "TODO: reconstruct 0x231ccc0";
-}
 // XP2 pending 0x2201350
 void GameCore::Definition::Leader::SetInheritFrom(const char * inheritFrom) {
     throw "TODO: reconstruct 0x2201350";
@@ -41,17 +37,9 @@ bool GameCore::Definition::Leader::IsIsBarbarianLeader() const {
 void GameCore::Definition::Leader::SetIsIsBarbarianLeader(bool isBarbarianLeader) {
     throw "TODO: reconstruct 0x223da50";
 }
-// XP2 pending 0x1fcc310
-const char * GameCore::Definition::Leader::GetLeaderType() const {
-    throw "TODO: reconstruct 0x1fcc310";
-}
 // XP2 pending 0x22013b0
 void GameCore::Definition::Leader::SetLeaderType(const char * leaderType) {
     throw "TODO: reconstruct 0x22013b0";
-}
-// XP2 pending 0x2792a40
-const char * GameCore::Definition::Leader::GetName() const {
-    throw "TODO: reconstruct 0x2792a40";
 }
 // XP2 pending 0x22013f0
 void GameCore::Definition::Leader::SetName(const char * name) {
@@ -73,33 +61,17 @@ void GameCore::Definition::Leader::SetSameSexPercentage(int32 sameSexPercentage)
 void GameCore::Definition::Leader::SetSceneLayers(int32 sceneLayers) {
     throw "TODO: reconstruct 0x223da70";
 }
-// XP2 pending 0x242a3d0
-const char * GameCore::Definition::Leader::GetSex() const {
-    throw "TODO: reconstruct 0x242a3d0";
-}
 // XP2 pending 0x2201470
 void GameCore::Definition::Leader::SetSex(const char * sex) {
     throw "TODO: reconstruct 0x2201470";
-}
-// XP2 pending 0x21043a0
-const GameCore::Definition::CivilizationReferenceCollection & GameCore::Definition::Leader::GetCivilizationCollection() const {
-    throw "TODO: reconstruct 0x21043a0";
 }
 // XP2 pending 0x2299330
 void GameCore::Definition::Leader::SetCivilizationCollection(GameCore::Definition::CivilizationReferenceCollection && civilizationCollection) {
     throw "TODO: reconstruct 0x2299330";
 }
-// XP2 pending 0x214f690
-const GameCore::Definition::Leader * GameCore::Definition::Leader::GetInheritLeaderReference() const {
-    throw "TODO: reconstruct 0x214f690";
-}
 // XP2 pending 0x22993f0
 void GameCore::Definition::Leader::SetInheritLeaderReference(const GameCore::Definition::Leader * inheritLeaderReference) {
     throw "TODO: reconstruct 0x22993f0";
-}
-// XP2 pending 0x29fbc40
-const GameCore::Definition::AgendaPreferredLeaderReferenceCollection & GameCore::Definition::Leader::GetPreferredAgendaCollection() const {
-    throw "TODO: reconstruct 0x29fbc40";
 }
 // XP2 pending 0x22996d0
 void GameCore::Definition::Leader::SetPreferredAgendaCollection(GameCore::Definition::AgendaPreferredLeaderReferenceCollection && preferredAgendaCollection) {
@@ -112,10 +84,6 @@ const GameCore::Definition::ReligionReferenceCollection & GameCore::Definition::
 // XP2 pending 0x2299790
 void GameCore::Definition::Leader::SetReligionCollection(GameCore::Definition::ReligionReferenceCollection && religionCollection) {
     throw "TODO: reconstruct 0x2299790";
-}
-// XP2 pending 0x2425a40
-const GameCore::Definition::TraitReferenceCollection & GameCore::Definition::Leader::GetTraitCollection() const {
-    throw "TODO: reconstruct 0x2425a40";
 }
 // XP2 pending 0x22997c0
 void GameCore::Definition::Leader::SetTraitCollection(GameCore::Definition::TraitReferenceCollection && traitCollection) {

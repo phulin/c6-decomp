@@ -1,10 +1,21 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class ExcludedAdjacency : public IProperties {
+public:
+    std::string m_YieldChangeId{};
+    const Trait* m_TraitReference{};
+
+    // Linux XP2 RVA 0x2a414b0
+    [[nodiscard]] const Trait* GetTraitReference() const { return m_TraitReference; }
+    // Linux XP2 RVA 0x2a41490
+    [[nodiscard]] const char* GetYieldChangeId() const { return m_YieldChangeId.c_str(); }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::ExcludedAdjacency
-namespace GameCore::Definition {
-class ExcludedAdjacency : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2232fb0
     ExcludedAdjacency();
     // XP2 declaration 0x227bb00
@@ -30,12 +41,8 @@ public:
     const char * GetTraitType() const;
     // XP2 declaration 0x21f82f0
     void SetTraitType(const char * traitType);
-    // XP2 declaration 0x2a41490  stock definition
-    const char * GetYieldChangeId() const;
     // XP2 declaration 0x21f8310
     void SetYieldChangeId(const char * yieldChangeId);
-    // XP2 declaration 0x2a414b0  stock definition
-    const GameCore::Definition::Trait * GetTraitReference() const;
     // XP2 declaration 0x2292840
     void SetTraitReference(const GameCore::Definition::Trait * traitReference);
     // XP2 declaration 0x231be90
@@ -44,11 +51,9 @@ private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
     String::Basic m_TraitType;  // offset 0x18
-    String::Basic m_YieldChangeId;  // offset 0x20
-    const GameCore::Definition::Trait * m_TraitReference;  // offset 0x28
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::ExcludedAdjacencyCollectionBuilder

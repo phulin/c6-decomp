@@ -29,10 +29,6 @@ void GameCore::Definition::NamedMountain::SetCollectionIndex(uint32 index) {
 const char * GameCore::Definition::NamedMountain::GetTypeName() const {
     throw "TODO: reconstruct 0x231d1c0";
 }
-// XP2 pending 0x295dc80
-const char * GameCore::Definition::NamedMountain::GetName() const {
-    throw "TODO: reconstruct 0x295dc80";
-}
 // XP2 pending 0x2203be0
 void GameCore::Definition::NamedMountain::SetName(const char * name) {
     throw "TODO: reconstruct 0x2203be0";
@@ -40,10 +36,6 @@ void GameCore::Definition::NamedMountain::SetName(const char * name) {
 // XP2 pending 0x2203c00
 void GameCore::Definition::NamedMountain::SetNamedMountainType(const char * namedMountainType) {
     throw "TODO: reconstruct 0x2203c00";
-}
-// XP2 pending 0x2df2c30
-const GameCore::Definition::CivilizationReferenceCollection & GameCore::Definition::NamedMountain::GetMountainCivilizations() const {
-    throw "TODO: reconstruct 0x2df2c30";
 }
 // XP2 pending 0x229a160
 void GameCore::Definition::NamedMountain::SetMountainCivilizations(GameCore::Definition::CivilizationReferenceCollection && mountainCivilizations) {

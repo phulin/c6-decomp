@@ -1,10 +1,16 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class RandomAgenda_XP2 : public IProperties {
 public:
+    bool m_RequiresReligion{};
+
+    // Linux XP2 RVA 0x29fbbf0
+    [[nodiscard]] bool IsRequiresReligion() const { return m_RequiresReligion; }
+
     std::uint32_t m_AgendaTypeHash{};
 
     // Linux XP2 RVA 0x22f6ed0
@@ -45,8 +51,6 @@ public:
     uint32 GetAgendaTypeHash() const;
     // XP2 declaration 0x22083d0
     void SetAgendaType(const char * agendaType);
-    // XP2 declaration 0x29fbbf0  stock definition
-    bool IsRequiresReligion() const;
     // XP2 declaration 0x2244ec0
     void SetIsRequiresReligion(bool requiresReligion);
     // No separate body
@@ -64,7 +68,6 @@ private:
     uint32 m_CollectionIndex;  // offset 0x14
     String::Basic m_AgendaTag;  // offset 0x20
     String::Basic m_AgendaType;  // offset 0x28
-    bool m_RequiresReligion : 1;  // offset 0x30
     const GameCore::Definition::Agenda * m_AgendaReference;  // offset 0x38
     GameCore::Definition::RandomAgendaReferenceCollection m_RandomAgendaCollection;  // offset 0x40
 #endif // XP2 scaffold

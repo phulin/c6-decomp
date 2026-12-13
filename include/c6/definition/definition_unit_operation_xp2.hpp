@@ -1,10 +1,16 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class UnitOperation_XP2 : public IProperties {
 public:
+    bool m_IsDisabled{};
+
+    // Linux XP2 RVA 0x2c2c270
+    [[nodiscard]] bool IsIsDisabled() const { return m_IsDisabled; }
+
     std::uint32_t m_OperationTypeHash{};
 
     // Linux XP2 RVA 0x2c2c240
@@ -41,8 +47,6 @@ public:
     int32 GetCO2Production() const;
     // XP2 declaration 0x22761a0
     void SetCO2Production(int32 cO2Production);
-    // XP2 declaration 0x2c2c270  stock definition
-    bool IsIsDisabled() const;
     // XP2 declaration 0x22761b0
     void SetIsIsDisabled(bool isDisabled);
     // No separate body
@@ -56,7 +60,6 @@ private:
     uint32 m_CollectionIndex;  // offset 0x14
     int32 m_CO2Production;  // offset 0x1c
     String::Basic m_OperationType;  // offset 0x20
-    bool m_IsDisabled : 1;  // offset 0x28
 #endif // XP2 scaffold
 };
 }

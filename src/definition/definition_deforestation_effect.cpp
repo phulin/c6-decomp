@@ -41,10 +41,6 @@ void GameCore::Definition::DeforestationEffect::SetCO2PercentModifier(int32 cO2P
 void GameCore::Definition::DeforestationEffect::SetDeforestationEffectType(const char * deforestationEffectType) {
     throw "TODO: reconstruct 0x21f1f20";
 }
-// XP2 pending 0x29743d0
-float GameCore::Definition::DeforestationEffect::GetMaxAverageDeforestation() const {
-    throw "TODO: reconstruct 0x29743d0";
-}
 // XP2 pending 0x222b720
 void GameCore::Definition::DeforestationEffect::SetMaxAverageDeforestation(float maxAverageDeforestation) {
     throw "TODO: reconstruct 0x222b720";

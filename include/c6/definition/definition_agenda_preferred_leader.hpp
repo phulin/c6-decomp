@@ -1,10 +1,16 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class AgendaPreferredLeader : public IProperties {
 public:
+    const RandomAgenda* m_RandomAgendaReference{};
+
+    // Linux XP2 RVA 0x29fbc70
+    [[nodiscard]] const RandomAgenda* GetRandomAgendaReference() const { return m_RandomAgendaReference; }
+
     std::int32_t m_PercentageChance{};
 
     // Linux XP2 RVA 0x29fbcb0
@@ -47,8 +53,6 @@ public:
     const GameCore::Definition::Leader * GetLeaderReference() const;
     // XP2 declaration 0x2282d90
     void SetLeaderReference(const GameCore::Definition::Leader * leaderReference);
-    // XP2 declaration 0x29fbc70  stock definition
-    const GameCore::Definition::RandomAgenda * GetRandomAgendaReference() const;
     // XP2 declaration 0x2282dc0
     void SetRandomAgendaReference(const GameCore::Definition::RandomAgenda * randomAgendaReference);
     // XP2 declaration 0x231a9d0
@@ -59,7 +63,6 @@ private:
     String::Basic m_AgendaType;  // offset 0x20
     String::Basic m_LeaderType;  // offset 0x28
     const GameCore::Definition::Leader * m_LeaderReference;  // offset 0x30
-    const GameCore::Definition::RandomAgenda * m_RandomAgendaReference;  // offset 0x38
 #endif // XP2 scaffold
 };
 }

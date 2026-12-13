@@ -29,10 +29,6 @@ void GameCore::Definition::NamedRiver::SetCollectionIndex(uint32 index) {
 const char * GameCore::Definition::NamedRiver::GetTypeName() const {
     throw "TODO: reconstruct 0x231d260";
 }
-// XP2 pending 0x295dea0
-const char * GameCore::Definition::NamedRiver::GetName() const {
-    throw "TODO: reconstruct 0x295dea0";
-}
 // XP2 pending 0x2204080
 void GameCore::Definition::NamedRiver::SetName(const char * name) {
     throw "TODO: reconstruct 0x2204080";
@@ -40,10 +36,6 @@ void GameCore::Definition::NamedRiver::SetName(const char * name) {
 // XP2 pending 0x22040a0
 void GameCore::Definition::NamedRiver::SetNamedRiverType(const char * namedRiverType) {
     throw "TODO: reconstruct 0x22040a0";
-}
-// XP2 pending 0x2dea2f0
-const GameCore::Definition::CivilizationReferenceCollection & GameCore::Definition::NamedRiver::GetRiverCivilizations() const {
-    throw "TODO: reconstruct 0x2dea2f0";
 }
 // XP2 pending 0x229a380
 void GameCore::Definition::NamedRiver::SetRiverCivilizations(GameCore::Definition::CivilizationReferenceCollection && riverCivilizations) {

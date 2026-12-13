@@ -1,10 +1,16 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class GovernorPromotionCondition : public IProperties {
 public:
+    const Era* m_EarliestGameEraReference{};
+
+    // Linux XP2 RVA 0x2b0d950
+    [[nodiscard]] const Era* GetEarliestGameEraReference() const { return m_EarliestGameEraReference; }
+
     std::uint32_t m_GovernorPromotionTypeHash{};
 
     // Linux XP2 RVA 0x2b0d940
@@ -49,8 +55,6 @@ public:
     bool IsHiddenWithoutPrereqs() const;
     // XP2 declaration 0x2237070
     void SetIsHiddenWithoutPrereqs(bool hiddenWithoutPrereqs);
-    // XP2 declaration 0x2b0d950  stock definition
-    const GameCore::Definition::Era * GetEarliestGameEraReference() const;
     // XP2 declaration 0x2295a40
     void SetEarliestGameEraReference(const GameCore::Definition::Era * earliestGameEraReference);
     // XP2 declaration 0x231c610
@@ -61,7 +65,6 @@ private:
     String::Basic m_GovernorPromotionType;  // offset 0x20
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_EarliestGameEra;  // offset 0x28
     bool m_HiddenWithoutPrereqs : 1;  // offset 0x38
-    const GameCore::Definition::Era * m_EarliestGameEraReference;  // offset 0x40
 #endif // XP2 scaffold
 };
 }

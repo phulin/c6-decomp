@@ -1,10 +1,21 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Map_GreatPersonClass : public IProperties {
+public:
+    std::optional<std::int32_t> m_MaxWorldInstances{};
+    const GreatPersonClass* m_GreatPersonClassReference{};
+
+    // Linux XP2 RVA 0x29d4170
+    [[nodiscard]] const GreatPersonClass* GetGreatPersonClassReference() const { return m_GreatPersonClassReference; }
+    // Linux XP2 RVA 0x29d4150
+    [[nodiscard]] std::optional<std::int32_t> GetMaxWorldInstances() const { return m_MaxWorldInstances; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Map_GreatPersonClass
-namespace GameCore::Definition {
-class Map_GreatPersonClass : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x223e990
     Map_GreatPersonClass();
     // XP2 declaration 0x227de90
@@ -34,12 +45,8 @@ public:
     const char * GetMapSizeType() const;
     // XP2 declaration 0x2202440
     void SetMapSizeType(const char * mapSizeType);
-    // XP2 declaration 0x29d4150  stock definition
-    GameCore::Optional<int> GetMaxWorldInstances() const;
     // XP2 declaration 0x223ea00
     void SetMaxWorldInstances(const GameCore::Optional<int> & maxWorldInstances);
-    // XP2 declaration 0x29d4170  stock definition
-    const GameCore::Definition::GreatPersonClass * GetGreatPersonClassReference() const;
     // XP2 declaration 0x2299c70
     void SetGreatPersonClassReference(const GameCore::Definition::GreatPersonClass * greatPersonClassReference);
     // No separate body
@@ -51,14 +58,12 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    GameCore::Optional<int> m_MaxWorldInstances;  // offset 0x18
     String::Basic m_GreatPersonClassType;  // offset 0x20
     String::Basic m_MapSizeType;  // offset 0x28
-    const GameCore::Definition::GreatPersonClass * m_GreatPersonClassReference;  // offset 0x30
     const GameCore::Definition::Map * m_MapSizeReference;  // offset 0x38
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Map_GreatPersonClassCollectionBuilder

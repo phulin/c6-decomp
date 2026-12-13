@@ -1,10 +1,48 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class EmergencyAlliance : public IProperties {
 public:
+    std::string m_EmergencyType{};
+    std::string m_Name{};
+    std::optional<std::string> m_MemberRequirementSet{};
+    std::optional<std::string> m_TargetRequirementSet{};
+    bool m_WarOnTarget{};
+    bool m_RemovesWarState{};
+    bool m_KillFriendship{};
+    bool m_OpenBorders{};
+    bool m_ShareVis{};
+    DefinitionReferenceCollection<EmergencyBuff> m_Effects{};
+    DefinitionReferenceCollection<EmergencyReward> m_Rewards{};
+
+    // Linux XP2 RVA 0x272e8e0
+    [[nodiscard]] const DefinitionReferenceCollection<EmergencyBuff>& GetEffects() const { return m_Effects; }
+    // Linux XP2 RVA 0x2938bf0
+    [[nodiscard]] const char* GetEmergencyType() const { return m_EmergencyType.c_str(); }
+    // Linux XP2 RVA 0x2938eb0
+    [[nodiscard]] const char* GetMemberRequirementSet() const { return m_MemberRequirementSet ? m_MemberRequirementSet->c_str() : nullptr; }
+    // Linux XP2 RVA 0x272ea20
+    [[nodiscard]] const char* GetName() const { return m_Name.c_str(); }
+    // Linux XP2 RVA 0x272e950
+    [[nodiscard]] const DefinitionReferenceCollection<EmergencyReward>& GetRewards() const { return m_Rewards; }
+    // Linux XP2 RVA 0x2938d50
+    [[nodiscard]] const char* GetTargetRequirementSet() const { return m_TargetRequirementSet ? m_TargetRequirementSet->c_str() : nullptr; }
+    // Linux XP2 RVA 0x231bbb0
+    [[nodiscard]] const char* GetTypeName() const { return m_EmergencyType.c_str(); }
+    // Linux XP2 RVA 0x2938f40
+    [[nodiscard]] bool IsKillFriendship() const { return m_KillFriendship; }
+    // Linux XP2 RVA 0x2938f50
+    [[nodiscard]] bool IsOpenBorders() const { return m_OpenBorders; }
+    // Linux XP2 RVA 0x2938f30
+    [[nodiscard]] bool IsRemovesWarState() const { return m_RemovesWarState; }
+    // Linux XP2 RVA 0x2938f60
+    [[nodiscard]] bool IsShareVis() const { return m_ShareVis; }
+    // Linux XP2 RVA 0x206dd40
+    [[nodiscard]] bool IsWarOnTarget() const { return m_WarOnTarget; }
+
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_EmergencyTypeHash{};
     std::uint32_t m_GoalTriggerHash{};
@@ -48,8 +86,6 @@ public:
     void SetDatabaseRowId(int32 rowId);
     // XP2 declaration 0x22c55c0
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x231bbb0  stock catalog-id
-    const char * GetTypeName() const;
     // XP2 declaration 0x2231010
     void SetDuration(int32 duration);
     // No separate body
@@ -58,8 +94,6 @@ public:
     uint32 GetEmergencyTextHash() const;
     // XP2 declaration 0x21f5d50
     void SetEmergencyText(const char * emergencyText);
-    // XP2 declaration 0x2938bf0  stock definition
-    const char * GetEmergencyType() const;
     // XP2 declaration 0x21f5d90
     void SetEmergencyType(const char * emergencyType);
     // No separate body
@@ -76,46 +110,28 @@ public:
     bool IsInformTarget() const;
     // XP2 declaration 0x2231020
     void SetIsInformTarget(bool informTarget);
-    // XP2 declaration 0x2938f40  stock definition
-    bool IsKillFriendship() const;
     // XP2 declaration 0x2231040
     void SetIsKillFriendship(bool killFriendship);
     // XP2 declaration 0x2231060
     void SetLockoutTime(int32 lockoutTime);
-    // XP2 declaration 0x2938eb0  stock definition
-    const char * GetMemberRequirementSet() const;
     // XP2 declaration 0x21f5e50
     void SetMemberRequirementSet(const char * memberRequirementSet);
-    // XP2 declaration 0x272ea20
-    const char * GetName() const;
     // XP2 declaration 0x21f5eb0
     void SetName(const char * name);
-    // XP2 declaration 0x2938f50  stock definition
-    bool IsOpenBorders() const;
     // XP2 declaration 0x2231070
     void SetIsOpenBorders(bool openBorders);
-    // XP2 declaration 0x2938f30  stock definition
-    bool IsRemovesWarState() const;
     // XP2 declaration 0x2231090
     void SetIsRemovesWarState(bool removesWarState);
-    // XP2 declaration 0x2938f60  stock definition
-    bool IsShareVis() const;
     // XP2 declaration 0x22310b0
     void SetIsShareVis(bool shareVis);
-    // XP2 declaration 0x2938d50  stock definition
-    const char * GetTargetRequirementSet() const;
     // XP2 declaration 0x21f5ed0
     void SetTargetRequirementSet(const char * targetRequirementSet);
     // No separate body
     const char * GetTrigger() const;
     // XP2 declaration 0x21f5f30
     void SetTrigger(const char * trigger);
-    // XP2 declaration 0x206dd40  stock definition
-    bool IsWarOnTarget() const;
     // XP2 declaration 0x22310d0
     void SetIsWarOnTarget(bool warOnTarget);
-    // XP2 declaration 0x272e8e0  stock definition
-    const GameCore::Definition::EmergencyBuffReferenceCollection & GetEffects() const;
     // XP2 declaration 0x228ffb0
     void SetEffects(GameCore::Definition::EmergencyBuffReferenceCollection && effects);
     // XP2 declaration 0x272ea30
@@ -126,8 +142,6 @@ public:
     const GameCore::Definition::EmergencyGoalText * GetGoalTextBlock() const;
     // XP2 declaration 0x2290160
     void SetGoalTextBlock(const GameCore::Definition::EmergencyGoalText * goalTextBlock);
-    // XP2 declaration 0x272e950  stock definition
-    const GameCore::Definition::EmergencyRewardReferenceCollection & GetRewards() const;
     // XP2 declaration 0x2290450
     void SetRewards(GameCore::Definition::EmergencyRewardReferenceCollection && rewards);
     // XP2 declaration 0x231bb80
@@ -137,23 +151,12 @@ private:
     uint32 m_EmergencyTextHash;  // offset 0x18
     uint32 m_GoalTextHash;  // offset 0x20
     String::Basic m_EmergencyText;  // offset 0x38
-    String::Basic m_EmergencyType;  // offset 0x40
     String::Basic m_GoalText;  // offset 0x48
     String::Basic m_GoalTrigger;  // offset 0x50
-    String::Basic m_Name;  // offset 0x58
     String::Basic m_Trigger;  // offset 0x60
-    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_MemberRequirementSet;  // offset 0x68
-    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_TargetRequirementSet;  // offset 0x78
     bool m_InformTarget : 1;  // offset 0x88
-    bool m_KillFriendship : 1;  // offset 0x88
-    bool m_OpenBorders : 1;  // offset 0x88
-    bool m_RemovesWarState : 1;  // offset 0x88
-    bool m_ShareVis : 1;  // offset 0x88
-    bool m_WarOnTarget : 1;  // offset 0x88
-    GameCore::Definition::EmergencyBuffReferenceCollection m_Effects;  // offset 0x90
     const GameCore::Definition::EmergencyText * m_EmergencyTextBlock;  // offset 0xa8
     const GameCore::Definition::EmergencyGoalText * m_GoalTextBlock;  // offset 0xb0
-    GameCore::Definition::EmergencyRewardReferenceCollection m_Rewards;  // offset 0xb8
 #endif // XP2 scaffold
 };
 }

@@ -21,10 +21,6 @@ void GameCore::Definition::Happiness::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::Happiness::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22dba10";
 }
-// XP2 pending 0x231c970
-const char * GameCore::Definition::Happiness::GetTypeName() const {
-    throw "TODO: reconstruct 0x231c970";
-}
 // XP2 pending 0x2be58b0
 GameCore::Optional<float> GameCore::Definition::Happiness::GetGrowthModifier() const {
     throw "TODO: reconstruct 0x2be58b0";
@@ -41,17 +37,9 @@ const char * GameCore::Definition::Happiness::GetHappinessType() const {
 void GameCore::Definition::Happiness::SetHappinessType(const char * happinessType) {
     throw "TODO: reconstruct 0x21fe3b0";
 }
-// XP2 pending 0x284bf80
-GameCore::Optional<int> GameCore::Definition::Happiness::GetMaximumAmenityScore() const {
-    throw "TODO: reconstruct 0x284bf80";
-}
 // XP2 pending 0x2239880
 void GameCore::Definition::Happiness::SetMaximumAmenityScore(const GameCore::Optional<int> & maximumAmenityScore) {
     throw "TODO: reconstruct 0x2239880";
-}
-// XP2 pending 0x2be5890
-GameCore::Optional<int> GameCore::Definition::Happiness::GetMinimumAmenityScore() const {
-    throw "TODO: reconstruct 0x2be5890";
 }
 // XP2 pending 0x2239890
 void GameCore::Definition::Happiness::SetMinimumAmenityScore(const GameCore::Optional<int> & minimumAmenityScore) {

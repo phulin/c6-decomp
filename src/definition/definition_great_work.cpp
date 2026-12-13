@@ -25,10 +25,6 @@ void GameCore::Definition::GreatWork::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::GreatWork::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22d8840";
 }
-// XP2 pending 0x231c770
-const char * GameCore::Definition::GreatWork::GetTypeName() const {
-    throw "TODO: reconstruct 0x231c770";
-}
 // XP2 pending 0x21fd440
 void GameCore::Definition::GreatWork::SetAudio(const char * audio) {
     throw "TODO: reconstruct 0x21fd440";
@@ -37,17 +33,9 @@ void GameCore::Definition::GreatWork::SetAudio(const char * audio) {
 void GameCore::Definition::GreatWork::SetEraType(const char * eraType) {
     throw "TODO: reconstruct 0x21fd4a0";
 }
-// XP2 pending 0x2869c90
-const char * GameCore::Definition::GreatWork::GetGreatPersonIndividualType() const {
-    throw "TODO: reconstruct 0x2869c90";
-}
 // XP2 pending 0x21fd500
 void GameCore::Definition::GreatWork::SetGreatPersonIndividualType(const char * greatPersonIndividualType) {
     throw "TODO: reconstruct 0x21fd500";
-}
-// XP2 pending 0x2869ba0
-const char * GameCore::Definition::GreatWork::GetGreatWorkObjectType() const {
-    throw "TODO: reconstruct 0x2869ba0";
 }
 // XP2 pending 0x21fd560
 void GameCore::Definition::GreatWork::SetGreatWorkObjectType(const char * greatWorkObjectType) {
@@ -64,10 +52,6 @@ void GameCore::Definition::GreatWork::SetGreatWorkType(const char * greatWorkTyp
 // XP2 pending 0x21fd5e0
 void GameCore::Definition::GreatWork::SetImage(const char * image) {
     throw "TODO: reconstruct 0x21fd5e0";
-}
-// XP2 pending 0x264ce80
-const char * GameCore::Definition::GreatWork::GetName() const {
-    throw "TODO: reconstruct 0x264ce80";
 }
 // XP2 pending 0x21fd640
 void GameCore::Definition::GreatWork::SetName(const char * name) {
@@ -89,10 +73,6 @@ const GameCore::Definition::BuildingReferenceCollection & GameCore::Definition::
 void GameCore::Definition::GreatWork::SetBuildingCollection(GameCore::Definition::BuildingReferenceCollection && buildingCollection) {
     throw "TODO: reconstruct 0x2296460";
 }
-// XP2 pending 0x2059230
-const GameCore::Definition::Era * GameCore::Definition::GreatWork::GetEraReference() const {
-    throw "TODO: reconstruct 0x2059230";
-}
 // XP2 pending 0x2296490
 void GameCore::Definition::GreatWork::SetEraReference(const GameCore::Definition::Era * eraReference) {
     throw "TODO: reconstruct 0x2296490";
@@ -105,17 +85,9 @@ const GameCore::Definition::GreatPersonIndividual * GameCore::Definition::GreatW
 void GameCore::Definition::GreatWork::SetGreatPersonReference(const GameCore::Definition::GreatPersonIndividual * greatPersonReference) {
     throw "TODO: reconstruct 0x22964c0";
 }
-// XP2 pending 0x203b8f0
-const GameCore::Definition::GreatWorkObjectType * GameCore::Definition::GreatWork::GetGreatWorkObjectReference() const {
-    throw "TODO: reconstruct 0x203b8f0";
-}
 // XP2 pending 0x22964f0
 void GameCore::Definition::GreatWork::SetGreatWorkObjectReference(const GameCore::Definition::GreatWorkObjectType * greatWorkObjectReference) {
     throw "TODO: reconstruct 0x22964f0";
-}
-// XP2 pending 0x20592c0
-const GameCore::Definition::GreatWork_YieldChangeReferenceCollection & GameCore::Definition::GreatWork::GetYieldChanges() const {
-    throw "TODO: reconstruct 0x20592c0";
 }
 // XP2 pending 0x22967e0
 void GameCore::Definition::GreatWork::SetYieldChanges(GameCore::Definition::GreatWork_YieldChangeReferenceCollection && yieldChanges) {

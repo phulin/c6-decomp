@@ -1,10 +1,16 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class DiplomaticVisibilitySource_XP1 : public IProperties {
 public:
+    const Trait* m_TradePostTraitReference{};
+
+    // Linux XP2 RVA 0x21b6f90
+    [[nodiscard]] const Trait* GetTradePostTraitReference() const { return m_TradePostTraitReference; }
+
     std::uint32_t m_VisibilitySourceTypeHash{};
 
     // Linux XP2 RVA 0x21b7320
@@ -45,8 +51,6 @@ public:
     uint32 GetVisibilitySourceTypeHash() const;
     // XP2 declaration 0x21f4480
     void SetVisibilitySourceType(const char * visibilitySourceType);
-    // XP2 declaration 0x21b6f90  stock definition
-    const GameCore::Definition::Trait * GetTradePostTraitReference() const;
     // XP2 declaration 0x228cdb0
     void SetTradePostTraitReference(const GameCore::Definition::Trait * tradePostTraitReference);
     // XP2 declaration 0x231b9b0
@@ -56,7 +60,6 @@ private:
     uint32 m_CollectionIndex;  // offset 0x14
     String::Basic m_VisibilitySourceType;  // offset 0x20
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_TradePostTrait;  // offset 0x28
-    const GameCore::Definition::Trait * m_TradePostTraitReference;  // offset 0x38
 #endif // XP2 scaffold
 };
 }

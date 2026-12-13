@@ -1,10 +1,55 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class EmergencyScoreSource : public IProperties {
 public:
+    std::optional<std::string> m_FromBuilding{};
+    std::optional<std::string> m_FromDistrict{};
+    std::optional<std::string> m_FromGreatPerson{};
+    bool m_FromGold{};
+    bool m_KilledEnemyUnit{};
+    bool m_FromFavor{};
+    bool m_FromCO2Footprint{};
+    bool m_FromAtWar{};
+    bool m_FromBadCO2Footprint{};
+    bool m_FromSacrificedUnitStrength{};
+    bool m_MilitaryInEnemyTerritory{};
+    bool m_ReligiousUnitsInEnemyTerritory{};
+    bool m_ReligionAttackedEnemy{};
+    bool m_ReligiousInEnemyTerritory{};
+
+    // Linux XP2 RVA 0x29389d0
+    [[nodiscard]] const char* GetFromBuilding() const { return m_FromBuilding ? m_FromBuilding->c_str() : nullptr; }
+    // Linux XP2 RVA 0x2938a00
+    [[nodiscard]] const char* GetFromDistrict() const { return m_FromDistrict ? m_FromDistrict->c_str() : nullptr; }
+    // Linux XP2 RVA 0x2938960
+    [[nodiscard]] const char* GetFromGreatPerson() const { return m_FromGreatPerson ? m_FromGreatPerson->c_str() : nullptr; }
+    // Linux XP2 RVA 0x2938a40
+    [[nodiscard]] bool IsFromAtWar() const { return m_FromAtWar; }
+    // Linux XP2 RVA 0x2938a50
+    [[nodiscard]] bool IsFromBadCO2Footprint() const { return m_FromBadCO2Footprint; }
+    // Linux XP2 RVA 0x2938950
+    [[nodiscard]] bool IsFromCO2Footprint() const { return m_FromCO2Footprint; }
+    // Linux XP2 RVA 0x2938940
+    [[nodiscard]] bool IsFromFavor() const { return m_FromFavor; }
+    // Linux XP2 RVA 0x206de10
+    [[nodiscard]] bool IsFromGold() const { return m_FromGold; }
+    // Linux XP2 RVA 0x2938a60
+    [[nodiscard]] bool IsFromSacrificedUnitStrength() const { return m_FromSacrificedUnitStrength; }
+    // Linux XP2 RVA 0x2938910
+    [[nodiscard]] bool IsKilledEnemyUnit() const { return m_KilledEnemyUnit; }
+    // Linux XP2 RVA 0x29388f0
+    [[nodiscard]] bool IsMilitaryInEnemyTerritory() const { return m_MilitaryInEnemyTerritory; }
+    // Linux XP2 RVA 0x2938930
+    [[nodiscard]] bool IsReligionAttackedEnemy() const { return m_ReligionAttackedEnemy; }
+    // Linux XP2 RVA 0x2938a30
+    [[nodiscard]] bool IsReligiousInEnemyTerritory() const { return m_ReligiousInEnemyTerritory; }
+    // Linux XP2 RVA 0x2938900
+    [[nodiscard]] bool IsReligiousUnitsInEnemyTerritory() const { return m_ReligiousUnitsInEnemyTerritory; }
+
     std::uint32_t m_EmergencyTypeHash{};
     std::uint32_t m_FromBuildingHash{};
     std::uint32_t m_FromDistrictHash{};
@@ -64,64 +109,36 @@ public:
     const char * GetEmergencyType() const;
     // XP2 declaration 0x21f6f00
     void SetEmergencyType(const char * emergencyType);
-    // XP2 declaration 0x2938a40  stock definition
-    bool IsFromAtWar() const;
     // XP2 declaration 0x2231e20
     void SetIsFromAtWar(bool fromAtWar);
-    // XP2 declaration 0x2938a50  stock definition
-    bool IsFromBadCO2Footprint() const;
     // XP2 declaration 0x2231e40
     void SetIsFromBadCO2Footprint(bool fromBadCO2Footprint);
-    // XP2 declaration 0x29389d0  stock definition
-    const char * GetFromBuilding() const;
     // XP2 declaration 0x21f6f40
     void SetFromBuilding(const char * fromBuilding);
-    // XP2 declaration 0x2938950  stock definition
-    bool IsFromCO2Footprint() const;
     // XP2 declaration 0x2231e60
     void SetIsFromCO2Footprint(bool fromCO2Footprint);
-    // XP2 declaration 0x2938a00  stock definition
-    const char * GetFromDistrict() const;
     // XP2 declaration 0x21f6fc0
     void SetFromDistrict(const char * fromDistrict);
-    // XP2 declaration 0x2938940  stock definition
-    bool IsFromFavor() const;
     // XP2 declaration 0x2231e80
     void SetIsFromFavor(bool fromFavor);
-    // XP2 declaration 0x206de10  stock definition
-    bool IsFromGold() const;
     // XP2 declaration 0x2231ea0
     void SetIsFromGold(bool fromGold);
-    // XP2 declaration 0x2938960  stock definition
-    const char * GetFromGreatPerson() const;
     // XP2 declaration 0x21f7040
     void SetFromGreatPerson(const char * fromGreatPerson);
     // XP2 declaration 0x29388c0  stock definition
     const char * GetFromProject() const;
     // XP2 declaration 0x21f70c0
     void SetFromProject(const char * fromProject);
-    // XP2 declaration 0x2938a60  stock definition
-    bool IsFromSacrificedUnitStrength() const;
     // XP2 declaration 0x2231ec0
     void SetIsFromSacrificedUnitStrength(bool fromSacrificedUnitStrength);
-    // XP2 declaration 0x2938910  stock definition
-    bool IsKilledEnemyUnit() const;
     // XP2 declaration 0x2231ee0
     void SetIsKilledEnemyUnit(bool killedEnemyUnit);
-    // XP2 declaration 0x29388f0  stock definition
-    bool IsMilitaryInEnemyTerritory() const;
     // XP2 declaration 0x2231f00
     void SetIsMilitaryInEnemyTerritory(bool militaryInEnemyTerritory);
-    // XP2 declaration 0x2938930  stock definition
-    bool IsReligionAttackedEnemy() const;
     // XP2 declaration 0x2231f20
     void SetIsReligionAttackedEnemy(bool religionAttackedEnemy);
-    // XP2 declaration 0x2938a30  stock definition
-    bool IsReligiousInEnemyTerritory() const;
     // XP2 declaration 0x2231f40
     void SetIsReligiousInEnemyTerritory(bool religiousInEnemyTerritory);
-    // XP2 declaration 0x2938900  stock definition
-    bool IsReligiousUnitsInEnemyTerritory() const;
     // XP2 declaration 0x2231f60
     void SetIsReligiousUnitsInEnemyTerritory(bool religiousUnitsInEnemyTerritory);
     // XP2 declaration 0x2231f80
@@ -144,23 +161,9 @@ private:
     uint32 m_ScoreSourceTypeHash;  // offset 0x2c
     String::Basic m_EmergencyType;  // offset 0x38
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_Description;  // offset 0x40
-    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_FromBuilding;  // offset 0x50
-    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_FromDistrict;  // offset 0x60
-    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_FromGreatPerson;  // offset 0x70
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_FromProject;  // offset 0x80
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_ScoreSourceType;  // offset 0x90
     bool m_AttackedEnemyCity : 1;  // offset 0xa0
-    bool m_FromAtWar : 1;  // offset 0xa0
-    bool m_FromBadCO2Footprint : 1;  // offset 0xa0
-    bool m_FromCO2Footprint : 1;  // offset 0xa0
-    bool m_FromFavor : 1;  // offset 0xa0
-    bool m_FromGold : 1;  // offset 0xa0
-    bool m_FromSacrificedUnitStrength : 1;  // offset 0xa0
-    bool m_KilledEnemyUnit : 1;  // offset 0xa0
-    bool m_MilitaryInEnemyTerritory : 1;  // offset 0xa1
-    bool m_ReligionAttackedEnemy : 1;  // offset 0xa1
-    bool m_ReligiousInEnemyTerritory : 1;  // offset 0xa1
-    bool m_ReligiousUnitsInEnemyTerritory : 1;  // offset 0xa1
     bool m_SpreadReligion : 1;  // offset 0xa1
 #endif // XP2 scaffold
 };

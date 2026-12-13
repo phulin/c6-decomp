@@ -33,25 +33,13 @@ uint32 GameCore::Definition::BarbarianTribeName::GetTypeHash() const {
 const char * GameCore::Definition::BarbarianTribeName::GetTypeName() const {
     throw "TODO: reconstruct 0x231ae50";
 }
-// XP2 pending 0x28293f0
-GameCore::Optional<int> GameCore::Definition::BarbarianTribeName::GetNumMilitary() const {
-    throw "TODO: reconstruct 0x28293f0";
-}
 // XP2 pending 0x2222670
 void GameCore::Definition::BarbarianTribeName::SetNumMilitary(const GameCore::Optional<int> & numMilitary) {
     throw "TODO: reconstruct 0x2222670";
 }
-// XP2 pending 0x28293d0
-GameCore::Optional<int> GameCore::Definition::BarbarianTribeName::GetNumScouts() const {
-    throw "TODO: reconstruct 0x28293d0";
-}
 // XP2 pending 0x22226a0
 void GameCore::Definition::BarbarianTribeName::SetNumScouts(const GameCore::Optional<int> & numScouts) {
     throw "TODO: reconstruct 0x22226a0";
-}
-// XP2 pending 0x2829430
-GameCore::Optional<int> GameCore::Definition::BarbarianTribeName::GetPercentRangedUnits() const {
-    throw "TODO: reconstruct 0x2829430";
 }
 // XP2 pending 0x22226b0
 void GameCore::Definition::BarbarianTribeName::SetPercentRangedUnits(const GameCore::Optional<int> & percentRangedUnits) {
@@ -65,10 +53,6 @@ const char * GameCore::Definition::BarbarianTribeName::GetRaidingBehaviorTree() 
 void GameCore::Definition::BarbarianTribeName::SetRaidingBehaviorTree(const char * raidingBehaviorTree) {
     throw "TODO: reconstruct 0x21ea170";
 }
-// XP2 pending 0x28295e0
-GameCore::Optional<int> GameCore::Definition::BarbarianTribeName::GetRaidingBoldness() const {
-    throw "TODO: reconstruct 0x28295e0";
-}
 // XP2 pending 0x22226c0
 void GameCore::Definition::BarbarianTribeName::SetRaidingBoldness(const GameCore::Optional<int> & raidingBoldness) {
     throw "TODO: reconstruct 0x22226c0";
@@ -80,10 +64,6 @@ const char * GameCore::Definition::BarbarianTribeName::GetScoutingBehaviorTree()
 // XP2 pending 0x21ea1d0
 void GameCore::Definition::BarbarianTribeName::SetScoutingBehaviorTree(const char * scoutingBehaviorTree) {
     throw "TODO: reconstruct 0x21ea1d0";
-}
-// XP2 pending 0x263da70
-const char * GameCore::Definition::BarbarianTribeName::GetTribeDisplayName() const {
-    throw "TODO: reconstruct 0x263da70";
 }
 // XP2 pending 0x21ea230
 void GameCore::Definition::BarbarianTribeName::SetTribeDisplayName(const char * tribeDisplayName) {
@@ -101,10 +81,6 @@ void GameCore::Definition::BarbarianTribeName::SetTribeNameType(const char * tri
 void GameCore::Definition::BarbarianTribeName::SetTribeType(const char * tribeType) {
     throw "TODO: reconstruct 0x21ea290";
 }
-// XP2 pending 0x2829410
-GameCore::Optional<int> GameCore::Definition::BarbarianTribeName::GetTurnsToWarriorSpawn() const {
-    throw "TODO: reconstruct 0x2829410";
-}
 // XP2 pending 0x22226d0
 void GameCore::Definition::BarbarianTribeName::SetTurnsToWarriorSpawn(const GameCore::Optional<int> & turnsToWarriorSpawn) {
     throw "TODO: reconstruct 0x22226d0";
@@ -116,10 +92,6 @@ const GameCore::Definition::BarbarianAttackForceReferenceCollection & GameCore::
 // XP2 pending 0x2283b60
 void GameCore::Definition::BarbarianTribeName::SetAttackCollection(GameCore::Definition::BarbarianAttackForceReferenceCollection && attackCollection) {
     throw "TODO: reconstruct 0x2283b60";
-}
-// XP2 pending 0x26b3290
-const GameCore::Definition::BarbarianTribe * GameCore::Definition::BarbarianTribeName::GetTribeTypeReference() const {
-    throw "TODO: reconstruct 0x26b3290";
 }
 // XP2 pending 0x2283be0
 void GameCore::Definition::BarbarianTribeName::SetTribeTypeReference(const GameCore::Definition::BarbarianTribe * tribeTypeReference) {

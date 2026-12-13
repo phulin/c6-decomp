@@ -45,10 +45,6 @@ const char * GameCore::Definition::Discussion::GetDiscussionType() const {
 void GameCore::Definition::Discussion::SetDiscussionType(const char * discussionType) {
     throw "TODO: reconstruct 0x21f45d0";
 }
-// XP2 pending 0x2c4f9a0
-const char * GameCore::Definition::Discussion::GetEmergencyType() const {
-    throw "TODO: reconstruct 0x2c4f9a0";
-}
 // XP2 pending 0x21f4610
 void GameCore::Definition::Discussion::SetEmergencyType(const char * emergencyType) {
     throw "TODO: reconstruct 0x21f4610";

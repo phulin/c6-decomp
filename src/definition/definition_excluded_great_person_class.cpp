@@ -33,10 +33,6 @@ void GameCore::Definition::ExcludedGreatPersonClass::SetGreatPersonClassType(con
 void GameCore::Definition::ExcludedGreatPersonClass::SetTraitType(const char * traitType) {
     throw "TODO: reconstruct 0x21f8530";
 }
-// XP2 pending 0x29d3cf0
-const GameCore::Definition::Trait * GameCore::Definition::ExcludedGreatPersonClass::GetTraitReference() const {
-    throw "TODO: reconstruct 0x29d3cf0";
-}
 // XP2 pending 0x22928f0
 void GameCore::Definition::ExcludedGreatPersonClass::SetTraitReference(const GameCore::Definition::Trait * traitReference) {
     throw "TODO: reconstruct 0x22928f0";

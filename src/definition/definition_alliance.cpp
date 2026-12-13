@@ -29,10 +29,6 @@ void GameCore::Definition::Alliance::SetCollectionIndex(uint32 index) {
 const char * GameCore::Definition::Alliance::GetTypeName() const {
     throw "TODO: reconstruct 0x231abc0";
 }
-// XP2 pending 0x2104270
-const char * GameCore::Definition::Alliance::GetAllianceType() const {
-    throw "TODO: reconstruct 0x2104270";
-}
 // XP2 pending 0x208ebd0
 uint32 GameCore::Definition::Alliance::GetAllianceTypeHash() const {
     throw "TODO: reconstruct 0x208ebd0";
@@ -52,10 +48,6 @@ const char * GameCore::Definition::Alliance::GetName() const {
 // XP2 pending 0x21e8e70
 void GameCore::Definition::Alliance::SetName(const char * name) {
     throw "TODO: reconstruct 0x21e8e70";
-}
-// XP2 pending 0x206de60
-const GameCore::Definition::DiplomaticActionReferenceCollection & GameCore::Definition::Alliance::GetActionCollection() const {
-    throw "TODO: reconstruct 0x206de60";
 }
 // XP2 pending 0x2283240
 void GameCore::Definition::Alliance::SetActionCollection(GameCore::Definition::DiplomaticActionReferenceCollection && actionCollection) {

@@ -29,17 +29,9 @@ void GameCore::Definition::GovernorPromotionModifier::SetCollectionIndex(uint32 
 void GameCore::Definition::GovernorPromotionModifier::SetGovernorPromotionType(const char * governorPromotionType) {
     throw "TODO: reconstruct 0x21fbcd0";
 }
-// XP2 pending 0x242fa90
-const char * GameCore::Definition::GovernorPromotionModifier::GetModifierId() const {
-    throw "TODO: reconstruct 0x242fa90";
-}
 // XP2 pending 0x21fbcf0
 void GameCore::Definition::GovernorPromotionModifier::SetModifierId(const char * modifierId) {
     throw "TODO: reconstruct 0x21fbcf0";
-}
-// XP2 pending 0x242fa80
-const GameCore::Definition::GovernorPromotion * GameCore::Definition::GovernorPromotionModifier::GetGovernorPromotionReference() const {
-    throw "TODO: reconstruct 0x242fa80";
 }
 // XP2 pending 0x2295aa0
 void GameCore::Definition::GovernorPromotionModifier::SetGovernorPromotionReference(const GameCore::Definition::GovernorPromotion * governorPromotionReference) {

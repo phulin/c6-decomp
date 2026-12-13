@@ -61,17 +61,9 @@ const GameCore::Definition::Improvement * GameCore::Definition::Improvement_Tour
 void GameCore::Definition::Improvement_Tourism::SetImprovementReference(const GameCore::Definition::Improvement * improvementReference) {
     throw "TODO: reconstruct 0x2298bd0";
 }
-// XP2 pending 0x28831d0
-const GameCore::Definition::Civic * GameCore::Definition::Improvement_Tourism::GetPrereqCivicReference() const {
-    throw "TODO: reconstruct 0x28831d0";
-}
 // XP2 pending 0x2298c00
 void GameCore::Definition::Improvement_Tourism::SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference) {
     throw "TODO: reconstruct 0x2298c00";
-}
-// XP2 pending 0x28831e0
-const GameCore::Definition::Technology * GameCore::Definition::Improvement_Tourism::GetPrereqTechReference() const {
-    throw "TODO: reconstruct 0x28831e0";
 }
 // XP2 pending 0x2298c30
 void GameCore::Definition::Improvement_Tourism::SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference) {

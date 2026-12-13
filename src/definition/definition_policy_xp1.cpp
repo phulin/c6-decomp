@@ -29,17 +29,9 @@ void GameCore::Definition::Policy_XP1::SetCollectionIndex(uint32 index) {
 const char * GameCore::Definition::Policy_XP1::GetTypeName() const {
     throw "TODO: reconstruct 0x231d4f0";
 }
-// XP2 pending 0x2a80eb0
-const char * GameCore::Definition::Policy_XP1::GetMaximumGameEra() const {
-    throw "TODO: reconstruct 0x2a80eb0";
-}
 // XP2 pending 0x22059f0
 void GameCore::Definition::Policy_XP1::SetMaximumGameEra(const char * maximumGameEra) {
     throw "TODO: reconstruct 0x22059f0";
-}
-// XP2 pending 0x2a80e80
-const char * GameCore::Definition::Policy_XP1::GetMinimumGameEra() const {
-    throw "TODO: reconstruct 0x2a80e80";
 }
 // XP2 pending 0x2205a50
 void GameCore::Definition::Policy_XP1::SetMinimumGameEra(const char * minimumGameEra) {
@@ -49,33 +41,17 @@ void GameCore::Definition::Policy_XP1::SetMinimumGameEra(const char * minimumGam
 void GameCore::Definition::Policy_XP1::SetPolicyType(const char * policyType) {
     throw "TODO: reconstruct 0x2205ab0";
 }
-// XP2 pending 0x20368a0
-bool GameCore::Definition::Policy_XP1::IsRequiresDarkAge() const {
-    throw "TODO: reconstruct 0x20368a0";
-}
 // XP2 pending 0x2241d20
 void GameCore::Definition::Policy_XP1::SetIsRequiresDarkAge(bool requiresDarkAge) {
     throw "TODO: reconstruct 0x2241d20";
-}
-// XP2 pending 0x20368b0
-bool GameCore::Definition::Policy_XP1::IsRequiresGoldenAge() const {
-    throw "TODO: reconstruct 0x20368b0";
 }
 // XP2 pending 0x2241d30
 void GameCore::Definition::Policy_XP1::SetIsRequiresGoldenAge(bool requiresGoldenAge) {
     throw "TODO: reconstruct 0x2241d30";
 }
-// XP2 pending 0x20368e0
-const GameCore::Definition::Era * GameCore::Definition::Policy_XP1::GetMaximumGameEraReference() const {
-    throw "TODO: reconstruct 0x20368e0";
-}
 // XP2 pending 0x229aba0
 void GameCore::Definition::Policy_XP1::SetMaximumGameEraReference(const GameCore::Definition::Era * maximumGameEraReference) {
     throw "TODO: reconstruct 0x229aba0";
-}
-// XP2 pending 0x20368c0
-const GameCore::Definition::Era * GameCore::Definition::Policy_XP1::GetMinimumGameEraReference() const {
-    throw "TODO: reconstruct 0x20368c0";
 }
 // XP2 pending 0x229abd0
 void GameCore::Definition::Policy_XP1::SetMinimumGameEraReference(const GameCore::Definition::Era * minimumGameEraReference) {

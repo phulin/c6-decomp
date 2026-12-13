@@ -1,10 +1,16 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class Leader_XP2 : public IProperties {
 public:
+    std::optional<std::string> m_MinorCivBonusType{};
+
+    // Linux XP2 RVA 0x2b35350
+    [[nodiscard]] const char* GetMinorCivBonusType() const { return m_MinorCivBonusType ? m_MinorCivBonusType->c_str() : nullptr; }
+
     std::uint32_t m_LeaderTypeHash{};
 
     // Linux XP2 RVA 0x22e2fc0
@@ -41,8 +47,6 @@ public:
     uint32 GetLeaderTypeHash() const;
     // XP2 declaration 0x22017b0
     void SetLeaderType(const char * leaderType);
-    // XP2 declaration 0x2b35350  stock definition
-    const char * GetMinorCivBonusType() const;
     // XP2 declaration 0x22017f0
     void SetMinorCivBonusType(const char * minorCivBonusType);
     // No separate body
@@ -55,7 +59,6 @@ private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
     String::Basic m_LeaderType;  // offset 0x20
-    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_MinorCivBonusType;  // offset 0x28
     bool m_OceanStart : 1;  // offset 0x38
 #endif // XP2 scaffold
 };

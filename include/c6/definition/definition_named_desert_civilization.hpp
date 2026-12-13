@@ -1,10 +1,21 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class NamedDesertCivilization : public IProperties {
+public:
+    std::string m_CivilizationType{};
+    const NamedDesert* m_NamedDesertReference{};
+
+    // Linux XP2 RVA 0x2df2a70
+    [[nodiscard]] const char* GetCivilizationType() const { return m_CivilizationType.c_str(); }
+    // Linux XP2 RVA 0x2df2a80
+    [[nodiscard]] const NamedDesert* GetNamedDesertReference() const { return m_NamedDesertReference; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::NamedDesertCivilization
-namespace GameCore::Definition {
-class NamedDesertCivilization : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x223fb80
     NamedDesertCivilization();
     // XP2 declaration 0x227e280
@@ -26,16 +37,12 @@ public:
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22e9660
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x2df2a70  stock definition
-    const char * GetCivilizationType() const;
     // XP2 declaration 0x2203880
     void SetCivilizationType(const char * civilizationType);
     // No separate body
     const char * GetNamedDesertType() const;
     // XP2 declaration 0x22038a0
     void SetNamedDesertType(const char * namedDesertType);
-    // XP2 declaration 0x2df2a80
-    const GameCore::Definition::NamedDesert * GetNamedDesertReference() const;
     // XP2 declaration 0x2299ff0
     void SetNamedDesertReference(const GameCore::Definition::NamedDesert * namedDesertReference);
     // XP2 declaration 0x231d130
@@ -43,12 +50,10 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    String::Basic m_CivilizationType;  // offset 0x18
     String::Basic m_NamedDesertType;  // offset 0x20
-    const GameCore::Definition::NamedDesert * m_NamedDesertReference;  // offset 0x28
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::NamedDesertCivilizationCollectionBuilder

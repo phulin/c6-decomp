@@ -25,10 +25,6 @@ void GameCore::Definition::RandomEvent_PillagedImprovement::SetDatabaseRowId(int
 void GameCore::Definition::RandomEvent_PillagedImprovement::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22fa840";
 }
-// XP2 pending 0x29740b0
-const char * GameCore::Definition::RandomEvent_PillagedImprovement::GetImprovementType() const {
-    throw "TODO: reconstruct 0x29740b0";
-}
 // XP2 pending 0x2209a40
 void GameCore::Definition::RandomEvent_PillagedImprovement::SetImprovementType(const char * improvementType) {
     throw "TODO: reconstruct 0x2209a40";

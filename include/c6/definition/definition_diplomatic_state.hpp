@@ -1,10 +1,18 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class DiplomaticState : public IProperties {
+public:
+    DefinitionReferenceCollection<DiplomaticStateAction> m_ValidActions{};
+
+    // Linux XP2 RVA 0x208c4a0
+    [[nodiscard]] const DefinitionReferenceCollection<DiplomaticStateAction>& GetValidActions() const { return m_ValidActions; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::DiplomaticState
-namespace GameCore::Definition {
-class DiplomaticState : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x222c9e0
     DiplomaticState();
     // XP2 declaration 0x227a860
@@ -56,8 +64,6 @@ public:
     const GameCore::Definition::DiplomaticStateTransitionReferenceCollection & GetTransitionsOut() const;
     // XP2 declaration 0x228c870
     void SetTransitionsOut(GameCore::Definition::DiplomaticStateTransitionReferenceCollection && transitionsOut);
-    // XP2 declaration 0x208c4a0  stock definition
-    const GameCore::Definition::DiplomaticStateActionReferenceCollection & GetValidActions() const;
     // XP2 declaration 0x228c930
     void SetValidActions(GameCore::Definition::DiplomaticStateActionReferenceCollection && validActions);
     // XP2 declaration 0x231b8b0
@@ -72,10 +78,9 @@ private:
     String::Basic m_StateType;  // offset 0x30
     GameCore::Definition::DiplomaticStateActionReferenceCollection m_TransitionActionCollection;  // offset 0x38
     GameCore::Definition::DiplomaticStateTransitionReferenceCollection m_TransitionsOut;  // offset 0x50
-    GameCore::Definition::DiplomaticStateActionReferenceCollection m_ValidActions;  // offset 0x68
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::DiplomaticStateCollectionBuilder

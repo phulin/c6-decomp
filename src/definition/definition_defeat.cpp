@@ -21,10 +21,6 @@ void GameCore::Definition::Defeat::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::Defeat::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22bbaf0";
 }
-// XP2 pending 0x231b690
-const char * GameCore::Definition::Defeat::GetTypeName() const {
-    throw "TODO: reconstruct 0x231b690";
-}
 // XP2 pending 0x21f1cd0
 void GameCore::Definition::Defeat::SetBlurb(const char * blurb) {
     throw "TODO: reconstruct 0x21f1cd0";
@@ -33,17 +29,9 @@ void GameCore::Definition::Defeat::SetBlurb(const char * blurb) {
 void GameCore::Definition::Defeat::SetDefeatType(const char * defeatType) {
     throw "TODO: reconstruct 0x21f1cf0";
 }
-// XP2 pending 0x2a349e0
-bool GameCore::Definition::Defeat::IsEnabledByDefault() const {
-    throw "TODO: reconstruct 0x2a349e0";
-}
 // XP2 pending 0x222b670
 void GameCore::Definition::Defeat::SetIsEnabledByDefault(bool enabledByDefault) {
     throw "TODO: reconstruct 0x222b670";
-}
-// XP2 pending 0x2a34a00
-bool GameCore::Definition::Defeat::IsGlobal() const {
-    throw "TODO: reconstruct 0x2a34a00";
 }
 // XP2 pending 0x222b680
 void GameCore::Definition::Defeat::SetIsGlobal(bool global) {
@@ -60,10 +48,6 @@ void GameCore::Definition::Defeat::SetName(const char * name) {
 // XP2 pending 0x222b690
 void GameCore::Definition::Defeat::SetIsOneMoreTurn(const GameCore::Optional<bool> & oneMoreTurn) {
     throw "TODO: reconstruct 0x222b690";
-}
-// XP2 pending 0x2a34a10
-const char * GameCore::Definition::Defeat::GetRequirementSetId() const {
-    throw "TODO: reconstruct 0x2a34a10";
 }
 // XP2 pending 0x21f1d50
 void GameCore::Definition::Defeat::SetRequirementSetId(const char * requirementSetId) {

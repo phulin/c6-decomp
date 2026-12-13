@@ -1,10 +1,16 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class Governor_XP2 : public IProperties {
 public:
+    bool m_AssignToMajor{};
+
+    // Linux XP2 RVA 0x2b0d840
+    [[nodiscard]] bool IsAssignToMajor() const { return m_AssignToMajor; }
+
     std::uint32_t m_GovernorTypeHash{};
 
     // Linux XP2 RVA 0x22d4db0
@@ -35,8 +41,6 @@ public:
     void SetCollectionIndex(uint32 index);
     // XP2 declaration 0x231c530
     const char * GetTypeName() const;
-    // XP2 declaration 0x2b0d840  stock definition
-    bool IsAssignToMajor() const;
     // XP2 declaration 0x2237690
     void SetIsAssignToMajor(bool assignToMajor);
     // No separate body
@@ -51,7 +55,6 @@ private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
     String::Basic m_GovernorType;  // offset 0x20
-    bool m_AssignToMajor : 1;  // offset 0x28
 #endif // XP2 scaffold
 };
 }

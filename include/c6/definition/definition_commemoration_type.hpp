@@ -1,10 +1,22 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class CommemorationType : public IProperties {
 public:
+    std::string m_CommemorationType{};
+    const Era* m_MaximumGameEraReference{};
+    const Era* m_MinimumGameEraReference{};
+
+    // Linux XP2 RVA 0x2104300
+    [[nodiscard]] const char* GetCommemorationType() const { return m_CommemorationType.c_str(); }
+    // Linux XP2 RVA 0x299de90
+    [[nodiscard]] const Era* GetMaximumGameEraReference() const { return m_MaximumGameEraReference; }
+    // Linux XP2 RVA 0x299de80
+    [[nodiscard]] const Era* GetMinimumGameEraReference() const { return m_MinimumGameEraReference; }
+
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_CommemorationTypeHash{};
 
@@ -40,8 +52,6 @@ public:
     const char * GetCategoryDescription() const;
     // XP2 declaration 0x21f0590
     void SetCategoryDescription(const char * categoryDescription);
-    // XP2 declaration 0x2104300  stock definition
-    const char * GetCommemorationType() const;
     // No separate body
     uint32 GetCommemorationTypeHash() const;
     // XP2 declaration 0x21f05f0
@@ -74,19 +84,14 @@ public:
     const GameCore::Definition::ComplimentModifiersReferenceCollection & GetComplimentCollection() const;
     // XP2 declaration 0x228b9e0
     void SetComplimentCollection(GameCore::Definition::ComplimentModifiersReferenceCollection && complimentCollection);
-    // XP2 declaration 0x299de90  stock definition
-    const GameCore::Definition::Era * GetMaximumGameEraReference() const;
     // XP2 declaration 0x228baa0
     void SetMaximumGameEraReference(const GameCore::Definition::Era * maximumGameEraReference);
-    // XP2 declaration 0x299de80  stock definition
-    const GameCore::Definition::Era * GetMinimumGameEraReference() const;
     // XP2 declaration 0x228bad0
     void SetMinimumGameEraReference(const GameCore::Definition::Era * minimumGameEraReference);
     // XP2 declaration 0x231b4d0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    String::Basic m_CommemorationType;  // offset 0x20
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_MaximumGameEra;  // offset 0x28
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_MinimumGameEra;  // offset 0x38
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_CategoryDescription;  // offset 0x48
@@ -95,8 +100,6 @@ private:
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_NormalAgeBonusDescription;  // offset 0x78
     GameCore::Definition::CommemorationModifiersReferenceCollection m_CommemorationCollection;  // offset 0x88
     GameCore::Definition::ComplimentModifiersReferenceCollection m_ComplimentCollection;  // offset 0xa0
-    const GameCore::Definition::Era * m_MaximumGameEraReference;  // offset 0xb8
-    const GameCore::Definition::Era * m_MinimumGameEraReference;  // offset 0xc0
 #endif // XP2 scaffold
 };
 }

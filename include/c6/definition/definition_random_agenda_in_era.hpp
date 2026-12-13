@@ -1,10 +1,22 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class RandomAgendaInEra : public IProperties {
 public:
+    DefinitionReferenceCollection<AgendaTag> m_AgendaTagCollection{};
+    const Era* m_EraReference{};
+    const Visibility* m_VisibilityReference{};
+
+    // Linux XP2 RVA 0x29fba30
+    [[nodiscard]] const DefinitionReferenceCollection<AgendaTag>& GetAgendaTagCollection() const { return m_AgendaTagCollection; }
+    // Linux XP2 RVA 0x29fba10
+    [[nodiscard]] const Era* GetEraReference() const { return m_EraReference; }
+    // Linux XP2 RVA 0x29fba40
+    [[nodiscard]] const Visibility* GetVisibilityReference() const { return m_VisibilityReference; }
+
     std::int32_t m_NumAgendas{};
 
     // Linux XP2 RVA 0x29fba20
@@ -49,16 +61,10 @@ public:
     const char * GetVisibilityType() const;
     // XP2 declaration 0x2208270
     void SetVisibilityType(const char * visibilityType);
-    // XP2 declaration 0x29fba30  stock definition
-    const GameCore::Definition::AgendaTagReferenceCollection & GetAgendaTagCollection() const;
     // XP2 declaration 0x229c6c0
     void SetAgendaTagCollection(GameCore::Definition::AgendaTagReferenceCollection && agendaTagCollection);
-    // XP2 declaration 0x29fba10  stock definition
-    const GameCore::Definition::Era * GetEraReference() const;
     // XP2 declaration 0x229c6f0
     void SetEraReference(const GameCore::Definition::Era * eraReference);
-    // XP2 declaration 0x29fba40  stock definition
-    const GameCore::Definition::Visibility * GetVisibilityReference() const;
     // XP2 declaration 0x229c720
     void SetVisibilityReference(const GameCore::Definition::Visibility * visibilityReference);
     // XP2 declaration 0x231d9a0
@@ -69,9 +75,6 @@ private:
     uint32 m_EraTypeHash;  // offset 0x18
     String::Basic m_EraType;  // offset 0x20
     String::Basic m_VisibilityType;  // offset 0x28
-    GameCore::Definition::AgendaTagReferenceCollection m_AgendaTagCollection;  // offset 0x30
-    const GameCore::Definition::Era * m_EraReference;  // offset 0x48
-    const GameCore::Definition::Visibility * m_VisibilityReference;  // offset 0x50
 #endif // XP2 scaffold
 };
 }

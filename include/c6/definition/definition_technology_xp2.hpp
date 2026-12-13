@@ -1,10 +1,19 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class Technology_XP2 : public IProperties {
 public:
+    bool m_RandomPrereqs{};
+    bool m_HiddenUntilPrereqComplete{};
+
+    // Linux XP2 RVA 0x2b8e690
+    [[nodiscard]] bool IsHiddenUntilPrereqComplete() const { return m_HiddenUntilPrereqComplete; }
+    // Linux XP2 RVA 0x2a2e730
+    [[nodiscard]] bool IsRandomPrereqs() const { return m_RandomPrereqs; }
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_TechnologyTypeHash{};
 
@@ -36,12 +45,8 @@ public:
     void SetCollectionIndex(uint32 index);
     // XP2 declaration 0x231e8f0
     const char * GetTypeName() const;
-    // XP2 declaration 0x2b8e690  stock definition
-    bool IsHiddenUntilPrereqComplete() const;
     // XP2 declaration 0x2271ec0
     void SetIsHiddenUntilPrereqComplete(bool hiddenUntilPrereqComplete);
-    // XP2 declaration 0x2a2e730  stock definition
-    bool IsRandomPrereqs() const;
     // XP2 declaration 0x2271ed0
     void SetIsRandomPrereqs(bool randomPrereqs);
     // No separate body
@@ -55,8 +60,6 @@ public:
 private:
     uint32 m_CollectionIndex;  // offset 0x14
     String::Basic m_TechnologyType;  // offset 0x20
-    bool m_HiddenUntilPrereqComplete : 1;  // offset 0x28
-    bool m_RandomPrereqs : 1;  // offset 0x28
 #endif // XP2 scaffold
 };
 }

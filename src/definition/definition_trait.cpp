@@ -37,10 +37,6 @@ void GameCore::Definition::Trait::SetDescription(const char * description) {
 void GameCore::Definition::Trait::SetIsInternalOnly(bool internalOnly) {
     throw "TODO: reconstruct 0x2272a00";
 }
-// XP2 pending 0x29d3d00
-const char * GameCore::Definition::Trait::GetName() const {
-    throw "TODO: reconstruct 0x29d3d00";
-}
 // XP2 pending 0x221a1a0
 void GameCore::Definition::Trait::SetName(const char * name) {
     throw "TODO: reconstruct 0x221a1a0";

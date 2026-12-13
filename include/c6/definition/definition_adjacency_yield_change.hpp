@@ -1,10 +1,67 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class Adjacency_YieldChange : public IProperties {
 public:
+    std::string m_AdjacentResourceClass{};
+    std::string m_ID{};
+    bool m_Self{};
+    bool m_AdjacentRiver{};
+    bool m_AdjacentSeaResource{};
+    bool m_AdjacentResource{};
+    bool m_AdjacentWonder{};
+    bool m_OtherDistrictAdjacent{};
+    bool m_AdjacentNaturalWonder{};
+    const District* m_DistrictReference{};
+    const Feature* m_FeatureReference{};
+    const Improvement* m_ImprovementReference{};
+    const Civic* m_ObsoleteCivicReference{};
+    const Technology* m_ObsoleteTechReference{};
+    const Civic* m_PrereqCivicReference{};
+    const Technology* m_PrereqTechReference{};
+    const Terrain* m_TerrainReference{};
+    const Yield* m_YieldTypeReference{};
+
+    // Linux XP2 RVA 0x2a41360
+    [[nodiscard]] const char* GetAdjacentResourceClass() const { return m_AdjacentResourceClass.c_str(); }
+    // Linux XP2 RVA 0x2a41400
+    [[nodiscard]] const District* GetDistrictReference() const { return m_DistrictReference; }
+    // Linux XP2 RVA 0x2a413d0
+    [[nodiscard]] const Feature* GetFeatureReference() const { return m_FeatureReference; }
+    // Linux XP2 RVA 0x2a414a0
+    [[nodiscard]] const char* GetID() const { return m_ID.c_str(); }
+    // Linux XP2 RVA 0x2a413e0
+    [[nodiscard]] const Improvement* GetImprovementReference() const { return m_ImprovementReference; }
+    // Linux XP2 RVA 0x2a41440
+    [[nodiscard]] const Civic* GetObsoleteCivicReference() const { return m_ObsoleteCivicReference; }
+    // Linux XP2 RVA 0x2a41460
+    [[nodiscard]] const Technology* GetObsoleteTechReference() const { return m_ObsoleteTechReference; }
+    // Linux XP2 RVA 0x2a41430
+    [[nodiscard]] const Civic* GetPrereqCivicReference() const { return m_PrereqCivicReference; }
+    // Linux XP2 RVA 0x2a41450
+    [[nodiscard]] const Technology* GetPrereqTechReference() const { return m_PrereqTechReference; }
+    // Linux XP2 RVA 0x2a413f0
+    [[nodiscard]] const Terrain* GetTerrainReference() const { return m_TerrainReference; }
+    // Linux XP2 RVA 0x21d5e00
+    [[nodiscard]] const Yield* GetYieldTypeReference() const { return m_YieldTypeReference; }
+    // Linux XP2 RVA 0x2a413c0
+    [[nodiscard]] bool IsAdjacentNaturalWonder() const { return m_AdjacentNaturalWonder; }
+    // Linux XP2 RVA 0x2a41350
+    [[nodiscard]] bool IsAdjacentResource() const { return m_AdjacentResource; }
+    // Linux XP2 RVA 0x2a41330
+    [[nodiscard]] bool IsAdjacentRiver() const { return m_AdjacentRiver; }
+    // Linux XP2 RVA 0x2a41340
+    [[nodiscard]] bool IsAdjacentSeaResource() const { return m_AdjacentSeaResource; }
+    // Linux XP2 RVA 0x2a41370
+    [[nodiscard]] bool IsAdjacentWonder() const { return m_AdjacentWonder; }
+    // Linux XP2 RVA 0x2a41380
+    [[nodiscard]] bool IsOtherDistrictAdjacent() const { return m_OtherDistrictAdjacent; }
+    // Linux XP2 RVA 0x2a41320
+    [[nodiscard]] bool IsSelf() const { return m_Self; }
+
     std::int32_t m_TilesRequired{};
     std::int32_t m_YieldChange{};
 
@@ -48,40 +105,26 @@ public:
     const char * GetAdjacentImprovement() const;
     // XP2 declaration 0x21e7610
     void SetAdjacentImprovement(const char * adjacentImprovement);
-    // XP2 declaration 0x2a413c0  stock definition
-    bool IsAdjacentNaturalWonder() const;
     // XP2 declaration 0x221fbb0
     void SetIsAdjacentNaturalWonder(bool adjacentNaturalWonder);
-    // XP2 declaration 0x2a41350  stock definition
-    bool IsAdjacentResource() const;
     // XP2 declaration 0x221fbd0
     void SetIsAdjacentResource(bool adjacentResource);
-    // XP2 declaration 0x2a41360  stock definition
-    const char * GetAdjacentResourceClass() const;
     // XP2 declaration 0x21e7670
     void SetAdjacentResourceClass(const char * adjacentResourceClass);
-    // XP2 declaration 0x2a41330  stock definition
-    bool IsAdjacentRiver() const;
     // XP2 declaration 0x221fbf0
     void SetIsAdjacentRiver(bool adjacentRiver);
-    // XP2 declaration 0x2a41340  stock definition
-    bool IsAdjacentSeaResource() const;
     // XP2 declaration 0x221fc10
     void SetIsAdjacentSeaResource(bool adjacentSeaResource);
     // No separate body
     const char * GetAdjacentTerrain() const;
     // XP2 declaration 0x21e7690
     void SetAdjacentTerrain(const char * adjacentTerrain);
-    // XP2 declaration 0x2a41370  stock definition
-    bool IsAdjacentWonder() const;
     // XP2 declaration 0x221fc30
     void SetIsAdjacentWonder(bool adjacentWonder);
     // XP2 declaration 0x2a41420
     const char * GetDescription() const;
     // XP2 declaration 0x21e76f0
     void SetDescription(const char * description);
-    // XP2 declaration 0x2a414a0  stock definition
-    const char * GetID() const;
     // XP2 declaration 0x21e7710
     void SetID(const char * iD);
     // No separate body
@@ -92,8 +135,6 @@ public:
     const char * GetObsoleteTech() const;
     // XP2 declaration 0x21e7790
     void SetObsoleteTech(const char * obsoleteTech);
-    // XP2 declaration 0x2a41380  stock definition
-    bool IsOtherDistrictAdjacent() const;
     // XP2 declaration 0x221fc50
     void SetIsOtherDistrictAdjacent(bool otherDistrictAdjacent);
     // No separate body
@@ -104,8 +145,6 @@ public:
     const char * GetPrereqTech() const;
     // XP2 declaration 0x21e7870
     void SetPrereqTech(const char * prereqTech);
-    // XP2 declaration 0x2a41320  stock definition
-    bool IsSelf() const;
     // XP2 declaration 0x221fc70
     void SetIsSelf(bool self);
     // XP2 declaration 0x221fc90
@@ -116,40 +155,22 @@ public:
     const char * GetYieldType() const;
     // XP2 declaration 0x21e78e0
     void SetYieldType(const char * yieldType);
-    // XP2 declaration 0x2a41400  stock definition
-    const GameCore::Definition::District * GetDistrictReference() const;
     // XP2 declaration 0x2281f60
     void SetDistrictReference(const GameCore::Definition::District * districtReference);
-    // XP2 declaration 0x2a413d0  stock definition
-    const GameCore::Definition::Feature * GetFeatureReference() const;
     // XP2 declaration 0x2281ff0
     void SetFeatureReference(const GameCore::Definition::Feature * featureReference);
-    // XP2 declaration 0x2a413e0  stock definition
-    const GameCore::Definition::Improvement * GetImprovementReference() const;
     // XP2 declaration 0x2282080
     void SetImprovementReference(const GameCore::Definition::Improvement * improvementReference);
-    // XP2 declaration 0x2a41440  stock definition
-    const GameCore::Definition::Civic * GetObsoleteCivicReference() const;
     // XP2 declaration 0x22820b0
     void SetObsoleteCivicReference(const GameCore::Definition::Civic * obsoleteCivicReference);
-    // XP2 declaration 0x2a41460  stock definition
-    const GameCore::Definition::Technology * GetObsoleteTechReference() const;
     // XP2 declaration 0x22820e0
     void SetObsoleteTechReference(const GameCore::Definition::Technology * obsoleteTechReference);
-    // XP2 declaration 0x2a41430  stock definition
-    const GameCore::Definition::Civic * GetPrereqCivicReference() const;
     // XP2 declaration 0x2282110
     void SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference);
-    // XP2 declaration 0x2a41450  stock definition
-    const GameCore::Definition::Technology * GetPrereqTechReference() const;
     // XP2 declaration 0x2282140
     void SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference);
-    // XP2 declaration 0x2a413f0  stock definition
-    const GameCore::Definition::Terrain * GetTerrainReference() const;
     // XP2 declaration 0x22821d0
     void SetTerrainReference(const GameCore::Definition::Terrain * terrainReference);
-    // XP2 declaration 0x21d5e00  stock definition
-    const GameCore::Definition::Yield * GetYieldTypeReference() const;
     // XP2 declaration 0x2282200
     void SetYieldTypeReference(const GameCore::Definition::Yield * yieldTypeReference);
     // XP2 declaration 0x231a970
@@ -157,9 +178,7 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    String::Basic m_AdjacentResourceClass;  // offset 0x20
     String::Basic m_Description;  // offset 0x28
-    String::Basic m_ID;  // offset 0x30
     String::Basic m_YieldType;  // offset 0x38
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_AdjacentDistrict;  // offset 0x40
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_AdjacentFeature;  // offset 0x50
@@ -169,22 +188,6 @@ private:
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_ObsoleteTech;  // offset 0x90
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_PrereqCivic;  // offset 0xa0
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_PrereqTech;  // offset 0xb0
-    bool m_AdjacentNaturalWonder : 1;  // offset 0xc0
-    bool m_AdjacentResource : 1;  // offset 0xc0
-    bool m_AdjacentRiver : 1;  // offset 0xc0
-    bool m_AdjacentSeaResource : 1;  // offset 0xc0
-    bool m_AdjacentWonder : 1;  // offset 0xc0
-    bool m_OtherDistrictAdjacent : 1;  // offset 0xc0
-    bool m_Self : 1;  // offset 0xc0
-    const GameCore::Definition::District * m_DistrictReference;  // offset 0xc8
-    const GameCore::Definition::Feature * m_FeatureReference;  // offset 0xd0
-    const GameCore::Definition::Improvement * m_ImprovementReference;  // offset 0xd8
-    const GameCore::Definition::Civic * m_ObsoleteCivicReference;  // offset 0xe0
-    const GameCore::Definition::Technology * m_ObsoleteTechReference;  // offset 0xe8
-    const GameCore::Definition::Civic * m_PrereqCivicReference;  // offset 0xf0
-    const GameCore::Definition::Technology * m_PrereqTechReference;  // offset 0xf8
-    const GameCore::Definition::Terrain * m_TerrainReference;  // offset 0x100
-    const GameCore::Definition::Yield * m_YieldTypeReference;  // offset 0x108
 #endif // XP2 scaffold
 };
 }

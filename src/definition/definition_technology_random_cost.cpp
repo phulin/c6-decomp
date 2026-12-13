@@ -25,10 +25,6 @@ void GameCore::Definition::TechnologyRandomCost::SetCollectionIndex(uint32 index
 void GameCore::Definition::TechnologyRandomCost::SetTechnologyType(const char * technologyType) {
     throw "TODO: reconstruct 0x22199e0";
 }
-// XP2 pending 0x2a2e550
-const GameCore::Definition::Technology * GameCore::Definition::TechnologyRandomCost::GetTechnologyReference() const {
-    throw "TODO: reconstruct 0x2a2e550";
-}
 // XP2 pending 0x2322810
 void GameCore::Definition::TechnologyRandomCost::SetTechnologyReference(const GameCore::Definition::Technology * technologyReference) {
     throw "TODO: reconstruct 0x2322810";

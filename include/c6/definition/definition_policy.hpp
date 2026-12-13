@@ -1,10 +1,30 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class Policy : public IProperties {
 public:
+    std::string m_PolicyType{};
+    bool m_ExplicitUnlock{};
+    const Civic* m_PrereqCivicReference{};
+    const Technology* m_PrereqTechReference{};
+    const GovernmentSlot* m_SlotReference{};
+
+    // Linux XP2 RVA 0x203b140
+    [[nodiscard]] const char* GetPolicyType() const { return m_PolicyType.c_str(); }
+    // Linux XP2 RVA 0x20368f0
+    [[nodiscard]] const Civic* GetPrereqCivicReference() const { return m_PrereqCivicReference; }
+    // Linux XP2 RVA 0x26ae220
+    [[nodiscard]] const Technology* GetPrereqTechReference() const { return m_PrereqTechReference; }
+    // Linux XP2 RVA 0x2036800
+    [[nodiscard]] const GovernmentSlot* GetSlotReference() const { return m_SlotReference; }
+    // Linux XP2 RVA 0x231d480
+    [[nodiscard]] const char* GetTypeName() const { return m_PolicyType.c_str(); }
+    // Linux XP2 RVA 0x2a80e50
+    [[nodiscard]] bool IsExplicitUnlock() const { return m_ExplicitUnlock; }
+
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_PolicyTypeHash{};
 
@@ -36,14 +56,10 @@ public:
     void SetDatabaseRowId(int32 rowId);
     // XP2 declaration 0x22ef820
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x231d480
-    const char * GetTypeName() const;
     // No separate body
     const char * GetDescription() const;
     // XP2 declaration 0x2205320
     void SetDescription(const char * description);
-    // XP2 declaration 0x2a80e50  stock definition
-    bool IsExplicitUnlock() const;
     // XP2 declaration 0x2241760
     void SetIsExplicitUnlock(bool explicitUnlock);
     // XP2 declaration 0x2849c90
@@ -54,8 +70,6 @@ public:
     const char * GetName() const;
     // XP2 declaration 0x22053a0
     void SetName(const char * name);
-    // XP2 declaration 0x203b140  stock definition
-    const char * GetPolicyType() const;
     // XP2 declaration 0x22053c0
     void SetPolicyType(const char * policyType);
     // No separate body
@@ -74,16 +88,10 @@ public:
     const GameCore::Definition::PolicyModifierReferenceCollection & GetPolicyModifiers() const;
     // XP2 declaration 0x229aa20
     void SetPolicyModifiers(GameCore::Definition::PolicyModifierReferenceCollection && policyModifiers);
-    // XP2 declaration 0x20368f0  stock definition
-    const GameCore::Definition::Civic * GetPrereqCivicReference() const;
     // XP2 declaration 0x229aae0
     void SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference);
-    // XP2 declaration 0x26ae220  stock definition
-    const GameCore::Definition::Technology * GetPrereqTechReference() const;
     // XP2 declaration 0x229ab10
     void SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference);
-    // XP2 declaration 0x2036800  stock definition
-    const GameCore::Definition::GovernmentSlot * GetSlotReference() const;
     // XP2 declaration 0x229ab40
     void SetSlotReference(const GameCore::Definition::GovernmentSlot * slotReference);
     // XP2 declaration 0x231d450
@@ -92,16 +100,11 @@ private:
     int32 m_DatabaseRowId;  // offset 0x10
     String::Basic m_GovernmentSlotType;  // offset 0x20
     String::Basic m_Name;  // offset 0x28
-    String::Basic m_PolicyType;  // offset 0x30
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_Description;  // offset 0x38
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_PrereqCivic;  // offset 0x48
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_PrereqTech;  // offset 0x58
-    bool m_ExplicitUnlock : 1;  // offset 0x68
     GameCore::Optional<bool> m_RequiresGovernmentUnlock;  // offset 0x69
     GameCore::Definition::PolicyModifierReferenceCollection m_PolicyModifiers;  // offset 0x70
-    const GameCore::Definition::Civic * m_PrereqCivicReference;  // offset 0x88
-    const GameCore::Definition::Technology * m_PrereqTechReference;  // offset 0x90
-    const GameCore::Definition::GovernmentSlot * m_SlotReference;  // offset 0x98
 #endif // XP2 scaffold
 };
 }

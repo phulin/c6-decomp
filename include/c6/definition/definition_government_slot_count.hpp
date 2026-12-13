@@ -1,10 +1,16 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class Government_SlotCount : public IProperties {
 public:
+    const GovernmentSlot* m_SlotReference{};
+
+    // Linux XP2 RVA 0x21d5bb0
+    [[nodiscard]] const GovernmentSlot* GetSlotReference() const { return m_SlotReference; }
+
     std::int32_t m_NumSlots{};
 
     // Linux XP2 RVA 0x21d5ba0
@@ -49,8 +55,6 @@ public:
     const GameCore::Definition::Government * GetGovernmentReference() const;
     // XP2 declaration 0x2294e60
     void SetGovernmentReference(const GameCore::Definition::Government * governmentReference);
-    // XP2 declaration 0x21d5bb0  stock definition
-    const GameCore::Definition::GovernmentSlot * GetSlotReference() const;
     // XP2 declaration 0x2294ef0
     void SetSlotReference(const GameCore::Definition::GovernmentSlot * slotReference);
     // XP2 declaration 0x231c340
@@ -62,7 +66,6 @@ private:
     String::Basic m_GovernmentSlotType;  // offset 0x20
     String::Basic m_GovernmentType;  // offset 0x28
     const GameCore::Definition::Government * m_GovernmentReference;  // offset 0x30
-    const GameCore::Definition::GovernmentSlot * m_SlotReference;  // offset 0x38
 #endif // XP2 scaffold
 };
 }

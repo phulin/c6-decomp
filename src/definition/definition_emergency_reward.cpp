@@ -53,17 +53,9 @@ bool GameCore::Definition::EmergencyReward::IsFirstPlace() const {
 void GameCore::Definition::EmergencyReward::SetIsFirstPlace(bool firstPlace) {
     throw "TODO: reconstruct 0x2231cc0";
 }
-// XP2 pending 0x2939120
-const char * GameCore::Definition::EmergencyReward::GetModifierID() const {
-    throw "TODO: reconstruct 0x2939120";
-}
 // XP2 pending 0x21f6ce0
 void GameCore::Definition::EmergencyReward::SetModifierID(const char * modifierID) {
     throw "TODO: reconstruct 0x21f6ce0";
-}
-// XP2 pending 0x272e9b0
-bool GameCore::Definition::EmergencyReward::IsOnSuccess() const {
-    throw "TODO: reconstruct 0x272e9b0";
 }
 // XP2 pending 0x2231cd0
 void GameCore::Definition::EmergencyReward::SetIsOnSuccess(bool onSuccess) {

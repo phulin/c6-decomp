@@ -1,10 +1,16 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class TechnologyRandomCost : public IProperties {
 public:
+    const Technology* m_TechnologyReference{};
+
+    // Linux XP2 RVA 0x2a2e550
+    [[nodiscard]] const Technology* GetTechnologyReference() const { return m_TechnologyReference; }
+
     std::int32_t m_DatabaseRowId{};
     std::int32_t m_Cost{};
 
@@ -40,8 +46,6 @@ public:
     const char * GetTechnologyType() const;
     // XP2 declaration 0x22199e0
     void SetTechnologyType(const char * technologyType);
-    // XP2 declaration 0x2a2e550  stock definition
-    const GameCore::Definition::Technology * GetTechnologyReference() const;
     // XP2 declaration 0x2322810
     void SetTechnologyReference(const GameCore::Definition::Technology * technologyReference);
     // XP2 declaration 0x231e950
@@ -49,7 +53,6 @@ public:
 private:
     uint32 m_CollectionIndex;  // offset 0x14
     String::Basic m_TechnologyType;  // offset 0x20
-    const GameCore::Definition::Technology * m_TechnologyReference;  // offset 0x28
 #endif // XP2 scaffold
 };
 }

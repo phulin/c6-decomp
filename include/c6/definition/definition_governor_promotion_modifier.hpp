@@ -1,10 +1,21 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class GovernorPromotionModifier : public IProperties {
+public:
+    std::string m_ModifierId{};
+    const GovernorPromotion* m_GovernorPromotionReference{};
+
+    // Linux XP2 RVA 0x242fa80
+    [[nodiscard]] const GovernorPromotion* GetGovernorPromotionReference() const { return m_GovernorPromotionReference; }
+    // Linux XP2 RVA 0x242fa90
+    [[nodiscard]] const char* GetModifierId() const { return m_ModifierId.c_str(); }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::GovernorPromotionModifier
-namespace GameCore::Definition {
-class GovernorPromotionModifier : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2237180
     GovernorPromotionModifier();
     // XP2 declaration 0x227c9f0
@@ -30,12 +41,8 @@ public:
     const char * GetGovernorPromotionType() const;
     // XP2 declaration 0x21fbcd0
     void SetGovernorPromotionType(const char * governorPromotionType);
-    // XP2 declaration 0x242fa90  stock definition
-    const char * GetModifierId() const;
     // XP2 declaration 0x21fbcf0
     void SetModifierId(const char * modifierId);
-    // XP2 declaration 0x242fa80  stock definition
-    const GameCore::Definition::GovernorPromotion * GetGovernorPromotionReference() const;
     // XP2 declaration 0x2295aa0
     void SetGovernorPromotionReference(const GameCore::Definition::GovernorPromotion * governorPromotionReference);
     // XP2 declaration 0x231c650
@@ -44,11 +51,9 @@ private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
     String::Basic m_GovernorPromotionType;  // offset 0x18
-    String::Basic m_ModifierId;  // offset 0x20
-    const GameCore::Definition::GovernorPromotion * m_GovernorPromotionReference;  // offset 0x28
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::GovernorPromotionModifierCollectionBuilder

@@ -37,17 +37,9 @@ void GameCore::Definition::District_GreatPersonPoint::SetGreatPersonClassType(co
 void GameCore::Definition::District_GreatPersonPoint::SetPointsPerTurn(int32 pointsPerTurn) {
     throw "TODO: reconstruct 0x2230980";
 }
-// XP2 pending 0x2b14600
-const GameCore::Definition::District * GameCore::Definition::District_GreatPersonPoint::GetDistrictReference() const {
-    throw "TODO: reconstruct 0x2b14600";
-}
 // XP2 pending 0x228fbf0
 void GameCore::Definition::District_GreatPersonPoint::SetDistrictReference(const GameCore::Definition::District * districtReference) {
     throw "TODO: reconstruct 0x228fbf0";
-}
-// XP2 pending 0x21d5950
-const GameCore::Definition::GreatPersonClass * GameCore::Definition::District_GreatPersonPoint::GetGreatPersonClassReference() const {
-    throw "TODO: reconstruct 0x21d5950";
 }
 // XP2 pending 0x228fc20
 void GameCore::Definition::District_GreatPersonPoint::SetGreatPersonClassReference(const GameCore::Definition::GreatPersonClass * greatPersonClassReference) {

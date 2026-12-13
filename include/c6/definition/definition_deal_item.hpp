@@ -1,10 +1,16 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class DealItem : public IProperties {
 public:
+    bool m_AllowDurationTrade{};
+
+    // Linux XP2 RVA 0x2c70eb0
+    [[nodiscard]] bool IsAllowDurationTrade() const { return m_AllowDurationTrade; }
+
     std::uint32_t m_DealItemTypeHash{};
 
     // Linux XP2 RVA 0x22bb7f0
@@ -35,8 +41,6 @@ public:
     void SetCollectionIndex(uint32 index);
     // XP2 declaration 0x231b630
     const char * GetTypeName() const;
-    // XP2 declaration 0x2c70eb0
-    bool IsAllowDurationTrade() const;
     // XP2 declaration 0x222b5b0
     void SetIsAllowDurationTrade(bool allowDurationTrade);
     // No separate body
@@ -61,7 +65,6 @@ private:
     String::Basic m_DealItemType;  // offset 0x20
     String::Basic m_Description;  // offset 0x28
     String::Basic m_Name;  // offset 0x30
-    bool m_AllowDurationTrade : 1;  // offset 0x38
 #endif // XP2 scaffold
 };
 }

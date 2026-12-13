@@ -1,10 +1,18 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class ExcludedDistrict : public IProperties {
+public:
+    const Trait* m_TraitReference{};
+
+    // Linux XP2 RVA 0x2ae4820
+    [[nodiscard]] const Trait* GetTraitReference() const { return m_TraitReference; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::ExcludedDistrict
-namespace GameCore::Definition {
-class ExcludedDistrict : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2233120
     ExcludedDistrict();
     // XP2 declaration 0x227bb50
@@ -34,8 +42,6 @@ public:
     const char * GetTraitType() const;
     // XP2 declaration 0x21f8420
     void SetTraitType(const char * traitType);
-    // XP2 declaration 0x2ae4820  stock definition
-    const GameCore::Definition::Trait * GetTraitReference() const;
     // XP2 declaration 0x2292890
     void SetTraitReference(const GameCore::Definition::Trait * traitReference);
     // XP2 declaration 0x231bea0
@@ -45,10 +51,9 @@ private:
     uint32 m_CollectionIndex;  // offset 0x14
     String::Basic m_DistrictType;  // offset 0x18
     String::Basic m_TraitType;  // offset 0x20
-    const GameCore::Definition::Trait * m_TraitReference;  // offset 0x28
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::ExcludedDistrictCollectionBuilder

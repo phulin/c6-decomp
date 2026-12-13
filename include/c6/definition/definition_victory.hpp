@@ -1,10 +1,25 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class Victory : public IProperties {
 public:
+    std::string m_RequirementSetId{};
+    std::string m_VictoryType{};
+    bool m_EnabledByDefault{};
+    bool m_RequiresMultipleTeams{};
+
+    // Linux XP2 RVA 0x2a34a80
+    [[nodiscard]] const char* GetRequirementSetId() const { return m_RequirementSetId.c_str(); }
+    // Linux XP2 RVA 0x231f290
+    [[nodiscard]] const char* GetTypeName() const { return m_VictoryType.c_str(); }
+    // Linux XP2 RVA 0x2a349f0
+    [[nodiscard]] bool IsEnabledByDefault() const { return m_EnabledByDefault; }
+    // Linux XP2 RVA 0x2a34ad0
+    [[nodiscard]] bool IsRequiresMultipleTeams() const { return m_RequiresMultipleTeams; }
+
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_VictoryTypeHash{};
 
@@ -34,8 +49,6 @@ public:
     void SetDatabaseRowId(int32 rowId);
     // XP2 declaration 0x2317080
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x231f290  stock catalog-id
-    const char * GetTypeName() const;
     // No separate body
     const char * GetBlurb() const;
     // XP2 declaration 0x221ec10
@@ -48,8 +61,6 @@ public:
     const char * GetDescription() const;
     // XP2 declaration 0x221ec30
     void SetDescription(const char * description);
-    // XP2 declaration 0x2a349f0  stock definition
-    bool IsEnabledByDefault() const;
     // XP2 declaration 0x2277720
     void SetIsEnabledByDefault(bool enabledByDefault);
     // No separate body
@@ -64,12 +75,8 @@ public:
     GameCore::Optional<bool> IsOneMoreTurn() const;
     // XP2 declaration 0x2277730
     void SetIsOneMoreTurn(const GameCore::Optional<bool> & oneMoreTurn);
-    // XP2 declaration 0x2a34a80  stock definition
-    const char * GetRequirementSetId() const;
     // XP2 declaration 0x221ed10
     void SetRequirementSetId(const char * requirementSetId);
-    // XP2 declaration 0x2a34ad0  stock definition
-    bool IsRequiresMultipleTeams() const;
     // XP2 declaration 0x2277740
     void SetIsRequiresMultipleTeams(bool requiresMultipleTeams);
     // XP2 declaration 0x2907470
@@ -85,12 +92,8 @@ private:
     int32 m_CriticalPercentage;  // offset 0x1c
     String::Basic m_Blurb;  // offset 0x20
     String::Basic m_Name;  // offset 0x28
-    String::Basic m_RequirementSetId;  // offset 0x30
-    String::Basic m_VictoryType;  // offset 0x38
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_Description;  // offset 0x40
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_Icon;  // offset 0x50
-    bool m_EnabledByDefault : 1;  // offset 0x60
-    bool m_RequiresMultipleTeams : 1;  // offset 0x60
     GameCore::Optional<bool> m_OneMoreTurn;  // offset 0x61
 #endif // XP2 scaffold
 };

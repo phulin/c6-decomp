@@ -25,10 +25,6 @@ void GameCore::Definition::TerrainClass::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::TerrainClass::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x230bfc0";
 }
-// XP2 pending 0x231ea30
-const char * GameCore::Definition::TerrainClass::GetTypeName() const {
-    throw "TODO: reconstruct 0x231ea30";
-}
 // XP2 pending 0x295bc90
 const char * GameCore::Definition::TerrainClass::GetName() const {
     throw "TODO: reconstruct 0x295bc90";

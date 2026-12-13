@@ -41,10 +41,6 @@ void GameCore::Definition::Project_YieldConversion::SetYieldType(const char * yi
 void GameCore::Definition::Project_YieldConversion::SetProjectReference(const GameCore::Definition::Project * projectReference) {
     throw "TODO: reconstruct 0x229be60";
 }
-// XP2 pending 0x285f780
-const GameCore::Definition::Yield * GameCore::Definition::Project_YieldConversion::GetYieldReference() const {
-    throw "TODO: reconstruct 0x285f780";
-}
 // XP2 pending 0x229be90
 void GameCore::Definition::Project_YieldConversion::SetYieldReference(const GameCore::Definition::Yield * yieldReference) {
     throw "TODO: reconstruct 0x229be90";

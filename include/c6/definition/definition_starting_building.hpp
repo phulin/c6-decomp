@@ -1,10 +1,27 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class StartingBuilding : public IProperties {
+public:
+    bool m_MinorOnly{};
+    const Building* m_BuildingReference{};
+    const Difficulty* m_DifficultyReference{};
+    const District* m_DistrictReference{};
+
+    // Linux XP2 RVA 0x2b2c670
+    [[nodiscard]] const Building* GetBuildingReference() const { return m_BuildingReference; }
+    // Linux XP2 RVA 0x2b2c690
+    [[nodiscard]] const Difficulty* GetDifficultyReference() const { return m_DifficultyReference; }
+    // Linux XP2 RVA 0x2b2c680
+    [[nodiscard]] const District* GetDistrictReference() const { return m_DistrictReference; }
+    // Linux XP2 RVA 0x2b2c6a0
+    [[nodiscard]] bool IsMinorOnly() const { return m_MinorOnly; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::StartingBuilding
-namespace GameCore::Definition {
-class StartingBuilding : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x226f5c0
     StartingBuilding();
     // XP2 declaration 0x22806d0
@@ -42,20 +59,12 @@ public:
     const char * GetMinDifficulty() const;
     // XP2 declaration 0x22187e0
     void SetMinDifficulty(const char * minDifficulty);
-    // XP2 declaration 0x2b2c6a0  stock definition
-    bool IsMinorOnly() const;
     // XP2 declaration 0x226f660
     void SetIsMinorOnly(bool minorOnly);
-    // XP2 declaration 0x2b2c670  stock definition
-    const GameCore::Definition::Building * GetBuildingReference() const;
     // XP2 declaration 0x23211d0
     void SetBuildingReference(const GameCore::Definition::Building * buildingReference);
-    // XP2 declaration 0x2b2c690  stock definition
-    const GameCore::Definition::Difficulty * GetDifficultyReference() const;
     // XP2 declaration 0x2321200
     void SetDifficultyReference(const GameCore::Definition::Difficulty * difficultyReference);
-    // XP2 declaration 0x2b2c680  stock definition
-    const GameCore::Definition::District * GetDistrictReference() const;
     // XP2 declaration 0x2321230
     void SetDistrictReference(const GameCore::Definition::District * districtReference);
     // No separate body
@@ -71,14 +80,10 @@ private:
     String::Basic m_Era;  // offset 0x20
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_District;  // offset 0x28
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_MinDifficulty;  // offset 0x38
-    bool m_MinorOnly : 1;  // offset 0x48
-    const GameCore::Definition::Building * m_BuildingReference;  // offset 0x50
-    const GameCore::Definition::Difficulty * m_DifficultyReference;  // offset 0x58
-    const GameCore::Definition::District * m_DistrictReference;  // offset 0x60
     const GameCore::Definition::Era * m_EraReference;  // offset 0x68
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::StartingBuildingBuildingReferencePropertyBuilder

@@ -1,10 +1,21 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Building_YieldDistrictCopy : public IProperties {
+public:
+    const Yield* m_NewYieldTypeReference{};
+    const Yield* m_OldYieldTypeReference{};
+
+    // Linux XP2 RVA 0x2869a80
+    [[nodiscard]] const Yield* GetNewYieldTypeReference() const { return m_NewYieldTypeReference; }
+    // Linux XP2 RVA 0x2869a70
+    [[nodiscard]] const Yield* GetOldYieldTypeReference() const { return m_OldYieldTypeReference; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Building_YieldDistrictCopy
-namespace GameCore::Definition {
-class Building_YieldDistrictCopy : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2227fa0
     Building_YieldDistrictCopy();
     // XP2 declaration 0x22797c0
@@ -42,12 +53,8 @@ public:
     const GameCore::Definition::Building * GetBuildingReference() const;
     // XP2 declaration 0x2287cc0
     void SetBuildingReference(const GameCore::Definition::Building * buildingReference);
-    // XP2 declaration 0x2869a80  stock definition
-    const GameCore::Definition::Yield * GetNewYieldTypeReference() const;
     // XP2 declaration 0x2287cf0
     void SetNewYieldTypeReference(const GameCore::Definition::Yield * newYieldTypeReference);
-    // XP2 declaration 0x2869a70  stock definition
-    const GameCore::Definition::Yield * GetOldYieldTypeReference() const;
     // XP2 declaration 0x2287d20
     void SetOldYieldTypeReference(const GameCore::Definition::Yield * oldYieldTypeReference);
     // XP2 declaration 0x231b0e0
@@ -59,11 +66,9 @@ private:
     String::Basic m_NewYieldType;  // offset 0x20
     String::Basic m_OldYieldType;  // offset 0x28
     const GameCore::Definition::Building * m_BuildingReference;  // offset 0x30
-    const GameCore::Definition::Yield * m_NewYieldTypeReference;  // offset 0x38
-    const GameCore::Definition::Yield * m_OldYieldTypeReference;  // offset 0x40
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Building_YieldDistrictCopyBuildingReferencePropertyBuilder

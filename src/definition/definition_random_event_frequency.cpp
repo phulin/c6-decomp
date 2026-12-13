@@ -25,10 +25,6 @@ void GameCore::Definition::RandomEvent_Frequency::SetDatabaseRowId(int32 rowId) 
 void GameCore::Definition::RandomEvent_Frequency::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22f9940";
 }
-// XP2 pending 0x29aabb0
-float GameCore::Definition::RandomEvent_Frequency::GetOccurrencesPerGame() const {
-    throw "TODO: reconstruct 0x29aabb0";
-}
 // XP2 pending 0x2245e60
 void GameCore::Definition::RandomEvent_Frequency::SetOccurrencesPerGame(float occurrencesPerGame) {
     throw "TODO: reconstruct 0x2245e60";

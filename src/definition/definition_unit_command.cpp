@@ -53,17 +53,9 @@ void GameCore::Definition::UnitCommand::SetDescription(const char * description)
 void GameCore::Definition::UnitCommand::SetDisabledHelp(const char * disabledHelp) {
     throw "TODO: reconstruct 0x221c9b0";
 }
-// XP2 pending 0x2d7e910
-const char * GameCore::Definition::UnitCommand::GetHelp() const {
-    throw "TODO: reconstruct 0x2d7e910";
-}
 // XP2 pending 0x221ca10
 void GameCore::Definition::UnitCommand::SetHelp(const char * help) {
     throw "TODO: reconstruct 0x221ca10";
-}
-// XP2 pending 0x2d8bed0
-bool GameCore::Definition::UnitCommand::IsHoldCycling() const {
-    throw "TODO: reconstruct 0x2d8bed0";
 }
 // XP2 pending 0x2275990
 void GameCore::Definition::UnitCommand::SetIsHoldCycling(bool holdCycling) {
@@ -101,17 +93,9 @@ void GameCore::Definition::UnitCommand::SetSound(const char * sound) {
 void GameCore::Definition::UnitCommand::SetIsVisibleInUI(bool visibleInUI) {
     throw "TODO: reconstruct 0x22759c0";
 }
-// XP2 pending 0x2baa450
-const GameCore::Definition::Civic * GameCore::Definition::UnitCommand::GetPrereqCivicReference() const {
-    throw "TODO: reconstruct 0x2baa450";
-}
 // XP2 pending 0x2324e00
 void GameCore::Definition::UnitCommand::SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference) {
     throw "TODO: reconstruct 0x2324e00";
-}
-// XP2 pending 0x2baa460
-const GameCore::Definition::Technology * GameCore::Definition::UnitCommand::GetPrereqTechReference() const {
-    throw "TODO: reconstruct 0x2baa460";
 }
 // XP2 pending 0x2324e30
 void GameCore::Definition::UnitCommand::SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference) {

@@ -45,25 +45,13 @@ void GameCore::Definition::RandomAgendaInEra::SetNumAgendas(int32 numAgendas) {
 void GameCore::Definition::RandomAgendaInEra::SetVisibilityType(const char * visibilityType) {
     throw "TODO: reconstruct 0x2208270";
 }
-// XP2 pending 0x29fba30
-const GameCore::Definition::AgendaTagReferenceCollection & GameCore::Definition::RandomAgendaInEra::GetAgendaTagCollection() const {
-    throw "TODO: reconstruct 0x29fba30";
-}
 // XP2 pending 0x229c6c0
 void GameCore::Definition::RandomAgendaInEra::SetAgendaTagCollection(GameCore::Definition::AgendaTagReferenceCollection && agendaTagCollection) {
     throw "TODO: reconstruct 0x229c6c0";
 }
-// XP2 pending 0x29fba10
-const GameCore::Definition::Era * GameCore::Definition::RandomAgendaInEra::GetEraReference() const {
-    throw "TODO: reconstruct 0x29fba10";
-}
 // XP2 pending 0x229c6f0
 void GameCore::Definition::RandomAgendaInEra::SetEraReference(const GameCore::Definition::Era * eraReference) {
     throw "TODO: reconstruct 0x229c6f0";
-}
-// XP2 pending 0x29fba40
-const GameCore::Definition::Visibility * GameCore::Definition::RandomAgendaInEra::GetVisibilityReference() const {
-    throw "TODO: reconstruct 0x29fba40";
 }
 // XP2 pending 0x229c720
 void GameCore::Definition::RandomAgendaInEra::SetVisibilityReference(const GameCore::Definition::Visibility * visibilityReference) {

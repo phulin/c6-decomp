@@ -41,10 +41,6 @@ const GameCore::Definition::Unit * GameCore::Definition::UnitUpgrade::GetUnitRef
 void GameCore::Definition::UnitUpgrade::SetUnitReference(const GameCore::Definition::Unit * unitReference) {
     throw "TODO: reconstruct 0x2325720";
 }
-// XP2 pending 0x285fa30
-const GameCore::Definition::Unit * GameCore::Definition::UnitUpgrade::GetUpgradeUnitReference() const {
-    throw "TODO: reconstruct 0x285fa30";
-}
 // XP2 pending 0x2325750
 void GameCore::Definition::UnitUpgrade::SetUpgradeUnitReference(const GameCore::Definition::Unit * upgradeUnitReference) {
     throw "TODO: reconstruct 0x2325750";

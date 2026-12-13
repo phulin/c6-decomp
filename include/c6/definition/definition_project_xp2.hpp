@@ -1,10 +1,25 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class Project_XP2 : public IProperties {
 public:
+    std::optional<std::int32_t> m_MaxSimultaneousInstances{};
+    bool m_UnlocksFromEffect{};
+    const Building* m_CreateBuildingReference{};
+    const Building* m_RequiredBuildingReference{};
+
+    // Linux XP2 RVA 0x21d61c0
+    [[nodiscard]] const Building* GetCreateBuildingReference() const { return m_CreateBuildingReference; }
+    // Linux XP2 RVA 0x285fd40
+    [[nodiscard]] std::optional<std::int32_t> GetMaxSimultaneousInstances() const { return m_MaxSimultaneousInstances; }
+    // Linux XP2 RVA 0x285fda0
+    [[nodiscard]] const Building* GetRequiredBuildingReference() const { return m_RequiredBuildingReference; }
+    // Linux XP2 RVA 0x1fe2860
+    [[nodiscard]] bool IsUnlocksFromEffect() const { return m_UnlocksFromEffect; }
+
     std::uint32_t m_ProjectTypeHash{};
     std::int32_t m_ReligiousPressureModifier{};
     std::int32_t m_RequiredPowerWhileActive{};
@@ -51,8 +66,6 @@ public:
     GameCore::Optional<bool> IsFullyPoweredWhileActive() const;
     // XP2 declaration 0x2243940
     void SetIsFullyPoweredWhileActive(const GameCore::Optional<bool> & fullyPoweredWhileActive);
-    // XP2 declaration 0x285fd40  stock definition
-    GameCore::Optional<int> GetMaxSimultaneousInstances() const;
     // XP2 declaration 0x2243950
     void SetMaxSimultaneousInstances(const GameCore::Optional<int> & maxSimultaneousInstances);
     // No separate body
@@ -71,24 +84,18 @@ public:
     void SetRequiredBuilding(const char * requiredBuilding);
     // XP2 declaration 0x2243970
     void SetRequiredPowerWhileActive(int32 requiredPowerWhileActive);
-    // XP2 declaration 0x1fe2860  stock definition
-    bool IsUnlocksFromEffect() const;
     // XP2 declaration 0x2243980
     void SetIsUnlocksFromEffect(bool unlocksFromEffect);
     // XP2 declaration 0x21d61d0
     const GameCore::Definition::Project_BuildingCostReferenceCollection & GetBuildingCostCollectionReference() const;
     // XP2 declaration 0x229bcf0
     void SetBuildingCostCollectionReference(GameCore::Definition::Project_BuildingCostReferenceCollection && buildingCostCollectionReference);
-    // XP2 declaration 0x21d61c0  stock definition
-    const GameCore::Definition::Building * GetCreateBuildingReference() const;
     // XP2 declaration 0x229bdb0
     void SetCreateBuildingReference(const GameCore::Definition::Building * createBuildingReference);
     // XP2 declaration 0x21d60f0
     const GameCore::Definition::EmergencyScoreSourceReferenceCollection & GetEmergencyScoreCollectionReference() const;
     // XP2 declaration 0x229bde0
     void SetEmergencyScoreCollectionReference(GameCore::Definition::EmergencyScoreSourceReferenceCollection && emergencyScoreCollectionReference);
-    // XP2 declaration 0x285fda0  stock definition
-    const GameCore::Definition::Building * GetRequiredBuildingReference() const;
     // XP2 declaration 0x229be10
     void SetRequiredBuildingReference(const GameCore::Definition::Building * requiredBuildingReference);
     // XP2 declaration 0x231d680
@@ -98,16 +105,12 @@ private:
     uint32 m_CollectionIndex;  // offset 0x14
     uint32 m_CreateBuildingHash;  // offset 0x1c
     uint32 m_RequiredBuildingHash;  // offset 0x20
-    GameCore::Optional<int> m_MaxSimultaneousInstances;  // offset 0x2c
     String::Basic m_ProjectType;  // offset 0x38
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_CreateBuilding;  // offset 0x40
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_RequiredBuilding;  // offset 0x50
-    bool m_UnlocksFromEffect : 1;  // offset 0x60
     GameCore::Optional<bool> m_FullyPoweredWhileActive;  // offset 0x61
     GameCore::Definition::Project_BuildingCostReferenceCollection m_BuildingCostCollectionReference;  // offset 0x68
-    const GameCore::Definition::Building * m_CreateBuildingReference;  // offset 0x80
     GameCore::Definition::EmergencyScoreSourceReferenceCollection m_EmergencyScoreCollectionReference;  // offset 0x88
-    const GameCore::Definition::Building * m_RequiredBuildingReference;  // offset 0xa0
 #endif // XP2 scaffold
 };
 }

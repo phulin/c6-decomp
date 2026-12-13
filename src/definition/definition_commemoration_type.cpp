@@ -33,10 +33,6 @@ const char * GameCore::Definition::CommemorationType::GetTypeName() const {
 void GameCore::Definition::CommemorationType::SetCategoryDescription(const char * categoryDescription) {
     throw "TODO: reconstruct 0x21f0590";
 }
-// XP2 pending 0x2104300
-const char * GameCore::Definition::CommemorationType::GetCommemorationType() const {
-    throw "TODO: reconstruct 0x2104300";
-}
 // XP2 pending 0x21f05f0
 void GameCore::Definition::CommemorationType::SetCommemorationType(const char * commemorationType) {
     throw "TODO: reconstruct 0x21f05f0";
@@ -69,17 +65,9 @@ void GameCore::Definition::CommemorationType::SetCommemorationCollection(GameCor
 void GameCore::Definition::CommemorationType::SetComplimentCollection(GameCore::Definition::ComplimentModifiersReferenceCollection && complimentCollection) {
     throw "TODO: reconstruct 0x228b9e0";
 }
-// XP2 pending 0x299de90
-const GameCore::Definition::Era * GameCore::Definition::CommemorationType::GetMaximumGameEraReference() const {
-    throw "TODO: reconstruct 0x299de90";
-}
 // XP2 pending 0x228baa0
 void GameCore::Definition::CommemorationType::SetMaximumGameEraReference(const GameCore::Definition::Era * maximumGameEraReference) {
     throw "TODO: reconstruct 0x228baa0";
-}
-// XP2 pending 0x299de80
-const GameCore::Definition::Era * GameCore::Definition::CommemorationType::GetMinimumGameEraReference() const {
-    throw "TODO: reconstruct 0x299de80";
 }
 // XP2 pending 0x228bad0
 void GameCore::Definition::CommemorationType::SetMinimumGameEraReference(const GameCore::Definition::Era * minimumGameEraReference) {

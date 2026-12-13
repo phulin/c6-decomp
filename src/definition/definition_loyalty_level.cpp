@@ -33,10 +33,6 @@ const char * GameCore::Definition::LoyaltyLevel::GetTypeName() const {
 void GameCore::Definition::LoyaltyLevel::SetDescription(const char * description) {
     throw "TODO: reconstruct 0x2201950";
 }
-// XP2 pending 0x288c5b0
-float GameCore::Definition::LoyaltyLevel::GetGrowthChange() const {
-    throw "TODO: reconstruct 0x288c5b0";
-}
 // XP2 pending 0x223e1c0
 void GameCore::Definition::LoyaltyLevel::SetGrowthChange(float growthChange) {
     throw "TODO: reconstruct 0x223e1c0";
@@ -57,17 +53,9 @@ void GameCore::Definition::LoyaltyLevel::SetLoyaltyMax(int32 loyaltyMax) {
 void GameCore::Definition::LoyaltyLevel::SetLoyaltyMin(int32 loyaltyMin) {
     throw "TODO: reconstruct 0x223e1f0";
 }
-// XP2 pending 0x289c240
-const char * GameCore::Definition::LoyaltyLevel::GetName() const {
-    throw "TODO: reconstruct 0x289c240";
-}
 // XP2 pending 0x22019f0
 void GameCore::Definition::LoyaltyLevel::SetName(const char * name) {
     throw "TODO: reconstruct 0x22019f0";
-}
-// XP2 pending 0x289c230
-float GameCore::Definition::LoyaltyLevel::GetYieldChange() const {
-    throw "TODO: reconstruct 0x289c230";
 }
 // XP2 pending 0x223e200
 void GameCore::Definition::LoyaltyLevel::SetYieldChange(float yieldChange) {

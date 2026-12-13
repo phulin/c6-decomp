@@ -25,10 +25,6 @@ void GameCore::Definition::Victory::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::Victory::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x2317080";
 }
-// XP2 pending 0x231f290
-const char * GameCore::Definition::Victory::GetTypeName() const {
-    throw "TODO: reconstruct 0x231f290";
-}
 // XP2 pending 0x221ec10
 void GameCore::Definition::Victory::SetBlurb(const char * blurb) {
     throw "TODO: reconstruct 0x221ec10";
@@ -44,10 +40,6 @@ void GameCore::Definition::Victory::SetCriticalPercentage(int32 criticalPercenta
 // XP2 pending 0x221ec30
 void GameCore::Definition::Victory::SetDescription(const char * description) {
     throw "TODO: reconstruct 0x221ec30";
-}
-// XP2 pending 0x2a349f0
-bool GameCore::Definition::Victory::IsEnabledByDefault() const {
-    throw "TODO: reconstruct 0x2a349f0";
 }
 // XP2 pending 0x2277720
 void GameCore::Definition::Victory::SetIsEnabledByDefault(bool enabledByDefault) {
@@ -69,17 +61,9 @@ void GameCore::Definition::Victory::SetName(const char * name) {
 void GameCore::Definition::Victory::SetIsOneMoreTurn(const GameCore::Optional<bool> & oneMoreTurn) {
     throw "TODO: reconstruct 0x2277730";
 }
-// XP2 pending 0x2a34a80
-const char * GameCore::Definition::Victory::GetRequirementSetId() const {
-    throw "TODO: reconstruct 0x2a34a80";
-}
 // XP2 pending 0x221ed10
 void GameCore::Definition::Victory::SetRequirementSetId(const char * requirementSetId) {
     throw "TODO: reconstruct 0x221ed10";
-}
-// XP2 pending 0x2a34ad0
-bool GameCore::Definition::Victory::IsRequiresMultipleTeams() const {
-    throw "TODO: reconstruct 0x2a34ad0";
 }
 // XP2 pending 0x2277740
 void GameCore::Definition::Victory::SetIsRequiresMultipleTeams(bool requiresMultipleTeams) {

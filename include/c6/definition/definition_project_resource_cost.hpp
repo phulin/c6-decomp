@@ -1,10 +1,19 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class Project_ResourceCost : public IProperties {
 public:
+    const Project* m_ProjectReference{};
+    const Resource* m_ResourceReference{};
+
+    // Linux XP2 RVA 0x285f690
+    [[nodiscard]] const Project* GetProjectReference() const { return m_ProjectReference; }
+    // Linux XP2 RVA 0x285f6a0
+    [[nodiscard]] const Resource* GetResourceReference() const { return m_ResourceReference; }
+
     std::int32_t m_StartProductionCost{};
 
     // Linux XP2 RVA 0x285f6b0
@@ -43,12 +52,8 @@ public:
     void SetResourceType(const char * resourceType);
     // XP2 declaration 0x2243600
     void SetStartProductionCost(int32 startProductionCost);
-    // XP2 declaration 0x285f690  stock definition
-    const GameCore::Definition::Project * GetProjectReference() const;
     // XP2 declaration 0x229b9b0
     void SetProjectReference(const GameCore::Definition::Project * projectReference);
-    // XP2 declaration 0x285f6a0  stock definition
-    const GameCore::Definition::Resource * GetResourceReference() const;
     // XP2 declaration 0x229b9e0
     void SetResourceReference(const GameCore::Definition::Resource * resourceReference);
     // XP2 declaration 0x231d610
@@ -58,8 +63,6 @@ private:
     uint32 m_CollectionIndex;  // offset 0x14
     String::Basic m_ProjectType;  // offset 0x20
     String::Basic m_ResourceType;  // offset 0x28
-    const GameCore::Definition::Project * m_ProjectReference;  // offset 0x30
-    const GameCore::Definition::Resource * m_ResourceReference;  // offset 0x38
 #endif // XP2 scaffold
 };
 }

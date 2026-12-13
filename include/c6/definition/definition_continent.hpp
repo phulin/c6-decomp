@@ -1,10 +1,19 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class Continent : public IProperties {
 public:
+    std::string m_ContinentType{};
+    std::optional<std::string> m_Description{};
+
+    // Linux XP2 RVA 0x2907580
+    [[nodiscard]] const char* GetContinentType() const { return m_ContinentType.c_str(); }
+    // Linux XP2 RVA 0x295bd20
+    [[nodiscard]] const char* GetDescription() const { return m_Description ? m_Description->c_str() : nullptr; }
+
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_ContinentTypeHash{};
 
@@ -36,22 +45,16 @@ public:
     void SetCollectionIndex(uint32 index);
     // XP2 declaration 0x231b5a0
     const char * GetTypeName() const;
-    // XP2 declaration 0x2907580  stock definition
-    const char * GetContinentType() const;
     // No separate body
     uint32 GetContinentTypeHash() const;
     // XP2 declaration 0x21f0ef0
     void SetContinentType(const char * continentType);
-    // XP2 declaration 0x295bd20
-    const char * GetDescription() const;
     // XP2 declaration 0x21f0f30
     void SetDescription(const char * description);
     // XP2 declaration 0x231b570
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    String::Basic m_ContinentType;  // offset 0x20
-    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_Description;  // offset 0x28
 #endif // XP2 scaffold
 };
 }

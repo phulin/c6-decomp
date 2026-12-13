@@ -1,10 +1,19 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class GovernmentSlot : public IProperties {
 public:
+    std::string m_GovernmentSlotType{};
+    bool m_AllowsAnyPolicy{};
+
+    // Linux XP2 RVA 0x20e2de0
+    [[nodiscard]] const char* GetTypeName() const { return m_GovernmentSlotType.c_str(); }
+    // Linux XP2 RVA 0x203b490
+    [[nodiscard]] bool IsAllowsAnyPolicy() const { return m_AllowsAnyPolicy; }
+
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_GovernmentSlotTypeHash{};
 
@@ -34,10 +43,6 @@ public:
     void SetDatabaseRowId(int32 rowId);
     // XP2 declaration 0x22d3030
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x20e2de0  stock catalog-id
-    const char * GetTypeName() const;
-    // XP2 declaration 0x203b490  stock definition
-    bool IsAllowsAnyPolicy() const;
     // XP2 declaration 0x22363c0
     void SetIsAllowsAnyPolicy(bool allowsAnyPolicy);
     // No separate body
@@ -54,9 +59,7 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    String::Basic m_GovernmentSlotType;  // offset 0x20
     String::Basic m_Name;  // offset 0x28
-    bool m_AllowsAnyPolicy : 1;  // offset 0x30
 #endif // XP2 scaffold
 };
 }

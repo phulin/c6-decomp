@@ -33,10 +33,6 @@ void GameCore::Definition::Improvement_InvalidAdjacentFeature::SetFeatureType(co
 void GameCore::Definition::Improvement_InvalidAdjacentFeature::SetImprovementType(const char * improvementType) {
     throw "TODO: reconstruct 0x2200050";
 }
-// XP2 pending 0x2a3e4a0
-const GameCore::Definition::Feature * GameCore::Definition::Improvement_InvalidAdjacentFeature::GetFeatureReference() const {
-    throw "TODO: reconstruct 0x2a3e4a0";
-}
 // XP2 pending 0x2298b50
 void GameCore::Definition::Improvement_InvalidAdjacentFeature::SetFeatureReference(const GameCore::Definition::Feature * featureReference) {
     throw "TODO: reconstruct 0x2298b50";

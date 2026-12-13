@@ -37,10 +37,6 @@ const char * GameCore::Definition::Resource_Condition::GetTypeName() const {
 void GameCore::Definition::Resource_Condition::SetResourceType(const char * resourceType) {
     throw "TODO: reconstruct 0x2215980";
 }
-// XP2 pending 0x2b74850
-bool GameCore::Definition::Resource_Condition::IsUnlocksFromEffect() const {
-    throw "TODO: reconstruct 0x2b74850";
-}
 // XP2 pending 0x226c500
 void GameCore::Definition::Resource_Condition::SetIsUnlocksFromEffect(bool unlocksFromEffect) {
     throw "TODO: reconstruct 0x226c500";

@@ -25,10 +25,6 @@ void GameCore::Definition::BonusMinorStartingUnit::SetDatabaseRowId(int32 rowId)
 void GameCore::Definition::BonusMinorStartingUnit::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22af8a0";
 }
-// XP2 pending 0x2b2c420
-float GameCore::Definition::BonusMinorStartingUnit::GetDifficultyDelta() const {
-    throw "TODO: reconstruct 0x2b2c420";
-}
 // XP2 pending 0x22231f0
 void GameCore::Definition::BonusMinorStartingUnit::SetDifficultyDelta(float difficultyDelta) {
     throw "TODO: reconstruct 0x22231f0";
@@ -45,10 +41,6 @@ void GameCore::Definition::BonusMinorStartingUnit::SetEra(const char * era) {
 void GameCore::Definition::BonusMinorStartingUnit::SetMinDifficulty(const char * minDifficulty) {
     throw "TODO: reconstruct 0x21eb370";
 }
-// XP2 pending 0x2b2c430
-bool GameCore::Definition::BonusMinorStartingUnit::IsOnDistrictCreated() const {
-    throw "TODO: reconstruct 0x2b2c430";
-}
 // XP2 pending 0x2223200
 void GameCore::Definition::BonusMinorStartingUnit::SetIsOnDistrictCreated(bool onDistrictCreated) {
     throw "TODO: reconstruct 0x2223200";
@@ -61,10 +53,6 @@ void GameCore::Definition::BonusMinorStartingUnit::SetQuantity(int32 quantity) {
 void GameCore::Definition::BonusMinorStartingUnit::SetUnit(const char * unit) {
     throw "TODO: reconstruct 0x21eb3d0";
 }
-// XP2 pending 0x2b2c410
-const GameCore::Definition::Difficulty * GameCore::Definition::BonusMinorStartingUnit::GetDifficultyReference() const {
-    throw "TODO: reconstruct 0x2b2c410";
-}
 // XP2 pending 0x2284160
 void GameCore::Definition::BonusMinorStartingUnit::SetDifficultyReference(const GameCore::Definition::Difficulty * difficultyReference) {
     throw "TODO: reconstruct 0x2284160";
@@ -72,10 +60,6 @@ void GameCore::Definition::BonusMinorStartingUnit::SetDifficultyReference(const 
 // XP2 pending 0x22841f0
 void GameCore::Definition::BonusMinorStartingUnit::SetEraReference(const GameCore::Definition::Era * eraReference) {
     throw "TODO: reconstruct 0x22841f0";
-}
-// XP2 pending 0x2b2c3f0
-const GameCore::Definition::Unit * GameCore::Definition::BonusMinorStartingUnit::GetUnitReference() const {
-    throw "TODO: reconstruct 0x2b2c3f0";
 }
 // XP2 pending 0x2284220
 void GameCore::Definition::BonusMinorStartingUnit::SetUnitReference(const GameCore::Definition::Unit * unitReference) {

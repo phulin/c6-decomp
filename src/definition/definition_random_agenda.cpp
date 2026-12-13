@@ -41,10 +41,6 @@ void GameCore::Definition::RandomAgenda::SetAgendaType(const char * agendaType) 
 void GameCore::Definition::RandomAgenda::SetGameLimit(int32 gameLimit) {
     throw "TODO: reconstruct 0x22443a0";
 }
-// XP2 pending 0x29fbc80
-const GameCore::Definition::Agenda * GameCore::Definition::RandomAgenda::GetAgendaReference() const {
-    throw "TODO: reconstruct 0x29fbc80";
-}
 // XP2 pending 0x229bee0
 void GameCore::Definition::RandomAgenda::SetAgendaReference(const GameCore::Definition::Agenda * agendaReference) {
     throw "TODO: reconstruct 0x229bee0";

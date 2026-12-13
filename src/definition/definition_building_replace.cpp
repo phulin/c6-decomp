@@ -33,17 +33,9 @@ void GameCore::Definition::BuildingReplace::SetCivUniqueBuildingType(const char 
 void GameCore::Definition::BuildingReplace::SetReplacesBuildingType(const char * replacesBuildingType) {
     throw "TODO: reconstruct 0x21ed960";
 }
-// XP2 pending 0x26ac200
-const GameCore::Definition::Building * GameCore::Definition::BuildingReplace::GetBaseBuildingReference() const {
-    throw "TODO: reconstruct 0x26ac200";
-}
 // XP2 pending 0x2287540
 void GameCore::Definition::BuildingReplace::SetBaseBuildingReference(const GameCore::Definition::Building * baseBuildingReference) {
     throw "TODO: reconstruct 0x2287540";
-}
-// XP2 pending 0x26ac1e0
-const GameCore::Definition::Building * GameCore::Definition::BuildingReplace::GetReplacementBuildingReference() const {
-    throw "TODO: reconstruct 0x26ac1e0";
 }
 // XP2 pending 0x2287570
 void GameCore::Definition::BuildingReplace::SetReplacementBuildingReference(const GameCore::Definition::Building * replacementBuildingReference) {

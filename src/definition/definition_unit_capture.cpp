@@ -33,10 +33,6 @@ void GameCore::Definition::UnitCapture::SetBecomesUnitType(const char * becomesU
 void GameCore::Definition::UnitCapture::SetCapturedUnitType(const char * capturedUnitType) {
     throw "TODO: reconstruct 0x221c810";
 }
-// XP2 pending 0x21d65e0
-const GameCore::Definition::Unit * GameCore::Definition::UnitCapture::GetBecomeUnitReference() const {
-    throw "TODO: reconstruct 0x21d65e0";
-}
 // XP2 pending 0x2324dd0
 void GameCore::Definition::UnitCapture::SetBecomeUnitReference(const GameCore::Definition::Unit * becomeUnitReference) {
     throw "TODO: reconstruct 0x2324dd0";

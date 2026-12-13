@@ -1,10 +1,28 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class Feature_XP2 : public IProperties {
 public:
+    bool m_ValidWonderPlacement{};
+    bool m_ValidDistrictPlacement{};
+    bool m_ValidForReplacement{};
+    bool m_Eruptable{};
+    bool m_Volcano{};
+
+    // Linux XP2 RVA 0x2dd94b0
+    [[nodiscard]] bool IsEruptable() const { return m_Eruptable; }
+    // Linux XP2 RVA 0x21d5aa0
+    [[nodiscard]] bool IsValidDistrictPlacement() const { return m_ValidDistrictPlacement; }
+    // Linux XP2 RVA 0x2974e10
+    [[nodiscard]] bool IsValidForReplacement() const { return m_ValidForReplacement; }
+    // Linux XP2 RVA 0x21d5550
+    [[nodiscard]] bool IsValidWonderPlacement() const { return m_ValidWonderPlacement; }
+    // Linux XP2 RVA 0x2dd9880
+    [[nodiscard]] bool IsVolcano() const { return m_Volcano; }
+
     std::uint32_t m_FeatureTypeHash{};
 
     // Linux XP2 RVA 0x21d6c60
@@ -35,8 +53,6 @@ public:
     void SetCollectionIndex(uint32 index);
     // XP2 declaration 0x231c060
     const char * GetTypeName() const;
-    // XP2 declaration 0x2dd94b0  stock definition
-    bool IsEruptable() const;
     // XP2 declaration 0x2234e80
     void SetIsEruptable(bool eruptable);
     // No separate body
@@ -45,20 +61,12 @@ public:
     uint32 GetFeatureTypeHash() const;
     // XP2 declaration 0x21f9690
     void SetFeatureType(const char * featureType);
-    // XP2 declaration 0x21d5aa0  stock definition
-    bool IsValidDistrictPlacement() const;
     // XP2 declaration 0x2234e90
     void SetIsValidDistrictPlacement(bool validDistrictPlacement);
-    // XP2 declaration 0x2974e10  stock definition
-    bool IsValidForReplacement() const;
     // XP2 declaration 0x2234ea0
     void SetIsValidForReplacement(bool validForReplacement);
-    // XP2 declaration 0x21d5550  stock definition
-    bool IsValidWonderPlacement() const;
     // XP2 declaration 0x2234eb0
     void SetIsValidWonderPlacement(bool validWonderPlacement);
-    // XP2 declaration 0x2dd9880  stock definition
-    bool IsVolcano() const;
     // XP2 declaration 0x2234ec0
     void SetIsVolcano(bool volcano);
     // XP2 declaration 0x231c030
@@ -67,11 +75,6 @@ private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
     String::Basic m_FeatureType;  // offset 0x20
-    bool m_Eruptable : 1;  // offset 0x28
-    bool m_ValidDistrictPlacement : 1;  // offset 0x28
-    bool m_ValidForReplacement : 1;  // offset 0x28
-    bool m_ValidWonderPlacement : 1;  // offset 0x28
-    bool m_Volcano : 1;  // offset 0x28
 #endif // XP2 scaffold
 };
 }

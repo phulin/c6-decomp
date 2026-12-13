@@ -37,10 +37,6 @@ void GameCore::Definition::CoastalLowland::SetDescription(const char * descripti
 void GameCore::Definition::CoastalLowland::SetFloodedEvent(const char * floodedEvent) {
     throw "TODO: reconstruct 0x21f02d0";
 }
-// XP2 pending 0x295e9f0
-const char * GameCore::Definition::CoastalLowland::GetName() const {
-    throw "TODO: reconstruct 0x295e9f0";
-}
 // XP2 pending 0x21f0310
 void GameCore::Definition::CoastalLowland::SetName(const char * name) {
     throw "TODO: reconstruct 0x21f0310";

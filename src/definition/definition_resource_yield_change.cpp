@@ -37,10 +37,6 @@ void GameCore::Definition::Resource_YieldChange::SetYieldChange(int32 yieldChang
 void GameCore::Definition::Resource_YieldChange::SetYieldType(const char * yieldType) {
     throw "TODO: reconstruct 0x2216740";
 }
-// XP2 pending 0x21d6860
-const GameCore::Definition::Yield * GameCore::Definition::Resource_YieldChange::GetYieldReference() const {
-    throw "TODO: reconstruct 0x21d6860";
-}
 // XP2 pending 0x23205d0
 void GameCore::Definition::Resource_YieldChange::SetYieldReference(const GameCore::Definition::Yield * yieldReference) {
     throw "TODO: reconstruct 0x23205d0";

@@ -21,14 +21,6 @@ void GameCore::Definition::MinorCivBonus::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::MinorCivBonus::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22e5c80";
 }
-// XP2 pending 0x231cf30
-const char * GameCore::Definition::MinorCivBonus::GetTypeName() const {
-    throw "TODO: reconstruct 0x231cf30";
-}
-// XP2 pending 0x2c606f0
-const char * GameCore::Definition::MinorCivBonus::GetMinorCivBonusType() const {
-    throw "TODO: reconstruct 0x2c606f0";
-}
 // XP2 pending 0x2202740
 void GameCore::Definition::MinorCivBonus::SetMinorCivBonusType(const char * minorCivBonusType) {
     throw "TODO: reconstruct 0x2202740";

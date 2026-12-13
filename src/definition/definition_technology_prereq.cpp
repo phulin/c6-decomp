@@ -29,10 +29,6 @@ void GameCore::Definition::TechnologyPrereq::SetPrereqTech(const char * prereqTe
 void GameCore::Definition::TechnologyPrereq::SetTechnology(const char * technology) {
     throw "TODO: reconstruct 0x2219900";
 }
-// XP2 pending 0x252ad50
-const GameCore::Definition::Technology * GameCore::Definition::TechnologyPrereq::GetPrereqTechReference() const {
-    throw "TODO: reconstruct 0x252ad50";
-}
 // XP2 pending 0x23227a0
 void GameCore::Definition::TechnologyPrereq::SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference) {
     throw "TODO: reconstruct 0x23227a0";

@@ -29,25 +29,13 @@ void GameCore::Definition::District_TradeRouteYield::SetCollectionIndex(uint32 i
 void GameCore::Definition::District_TradeRouteYield::SetDistrictType(const char * districtType) {
     throw "TODO: reconstruct 0x21f5a70";
 }
-// XP2 pending 0x2c0d6f0
-float GameCore::Definition::District_TradeRouteYield::GetYieldChangeAsDomesticDestination() const {
-    throw "TODO: reconstruct 0x2c0d6f0";
-}
 // XP2 pending 0x2230c00
 void GameCore::Definition::District_TradeRouteYield::SetYieldChangeAsDomesticDestination(float yieldChangeAsDomesticDestination) {
     throw "TODO: reconstruct 0x2230c00";
 }
-// XP2 pending 0x2c0d700
-float GameCore::Definition::District_TradeRouteYield::GetYieldChangeAsInternationalDestination() const {
-    throw "TODO: reconstruct 0x2c0d700";
-}
 // XP2 pending 0x2230c10
 void GameCore::Definition::District_TradeRouteYield::SetYieldChangeAsInternationalDestination(float yieldChangeAsInternationalDestination) {
     throw "TODO: reconstruct 0x2230c10";
-}
-// XP2 pending 0x2c0d6e0
-float GameCore::Definition::District_TradeRouteYield::GetYieldChangeAsOrigin() const {
-    throw "TODO: reconstruct 0x2c0d6e0";
 }
 // XP2 pending 0x2230c20
 void GameCore::Definition::District_TradeRouteYield::SetYieldChangeAsOrigin(float yieldChangeAsOrigin) {
@@ -57,17 +45,9 @@ void GameCore::Definition::District_TradeRouteYield::SetYieldChangeAsOrigin(floa
 void GameCore::Definition::District_TradeRouteYield::SetYieldType(const char * yieldType) {
     throw "TODO: reconstruct 0x21f5a90";
 }
-// XP2 pending 0x2c0d6d0
-const GameCore::Definition::District * GameCore::Definition::District_TradeRouteYield::GetDistrictReference() const {
-    throw "TODO: reconstruct 0x2c0d6d0";
-}
 // XP2 pending 0x228fc70
 void GameCore::Definition::District_TradeRouteYield::SetDistrictReference(const GameCore::Definition::District * districtReference) {
     throw "TODO: reconstruct 0x228fc70";
-}
-// XP2 pending 0x2c0d6c0
-const GameCore::Definition::Yield * GameCore::Definition::District_TradeRouteYield::GetYieldReference() const {
-    throw "TODO: reconstruct 0x2c0d6c0";
 }
 // XP2 pending 0x228fca0
 void GameCore::Definition::District_TradeRouteYield::SetYieldReference(const GameCore::Definition::Yield * yieldReference) {

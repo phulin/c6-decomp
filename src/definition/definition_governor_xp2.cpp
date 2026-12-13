@@ -25,10 +25,6 @@ void GameCore::Definition::Governor_XP2::SetCollectionIndex(uint32 index) {
 const char * GameCore::Definition::Governor_XP2::GetTypeName() const {
     throw "TODO: reconstruct 0x231c530";
 }
-// XP2 pending 0x2b0d840
-bool GameCore::Definition::Governor_XP2::IsAssignToMajor() const {
-    throw "TODO: reconstruct 0x2b0d840";
-}
 // XP2 pending 0x2237690
 void GameCore::Definition::Governor_XP2::SetIsAssignToMajor(bool assignToMajor) {
     throw "TODO: reconstruct 0x2237690";

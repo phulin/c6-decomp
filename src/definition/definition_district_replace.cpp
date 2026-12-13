@@ -33,25 +33,13 @@ const char * GameCore::Definition::DistrictReplace::GetTypeName() const {
 void GameCore::Definition::DistrictReplace::SetCivUniqueDistrictType(const char * civUniqueDistrictType) {
     throw "TODO: reconstruct 0x21f5320";
 }
-// XP2 pending 0x2baaff0
-const char * GameCore::Definition::DistrictReplace::GetReplacesDistrictType() const {
-    throw "TODO: reconstruct 0x2baaff0";
-}
 // XP2 pending 0x21f5360
 void GameCore::Definition::DistrictReplace::SetReplacesDistrictType(const char * replacesDistrictType) {
     throw "TODO: reconstruct 0x21f5360";
 }
-// XP2 pending 0x20dd960
-const GameCore::Definition::District * GameCore::Definition::DistrictReplace::GetBaseDistrictReference() const {
-    throw "TODO: reconstruct 0x20dd960";
-}
 // XP2 pending 0x228f9d0
 void GameCore::Definition::DistrictReplace::SetBaseDistrictReference(const GameCore::Definition::District * baseDistrictReference) {
     throw "TODO: reconstruct 0x228f9d0";
-}
-// XP2 pending 0x20f32b0
-const GameCore::Definition::District * GameCore::Definition::DistrictReplace::GetReplacementDistrictReference() const {
-    throw "TODO: reconstruct 0x20f32b0";
 }
 // XP2 pending 0x228fa00
 void GameCore::Definition::DistrictReplace::SetReplacementDistrictReference(const GameCore::Definition::District * replacementDistrictReference) {

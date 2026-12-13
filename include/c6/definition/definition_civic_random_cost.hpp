@@ -1,10 +1,16 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class CivicRandomCost : public IProperties {
 public:
+    const Civic* m_CivicReference{};
+
+    // Linux XP2 RVA 0x297acc0
+    [[nodiscard]] const Civic* GetCivicReference() const { return m_CivicReference; }
+
     std::int32_t m_DatabaseRowId{};
     std::int32_t m_Cost{};
 
@@ -40,8 +46,6 @@ public:
     const char * GetCivicType() const;
     // XP2 declaration 0x21ef720
     void SetCivicType(const char * civicType);
-    // XP2 declaration 0x297acc0  stock definition
-    const GameCore::Definition::Civic * GetCivicReference() const;
     // XP2 declaration 0x22896c0
     void SetCivicReference(const GameCore::Definition::Civic * civicReference);
     // XP2 declaration 0x231b320
@@ -49,7 +53,6 @@ public:
 private:
     uint32 m_CollectionIndex;  // offset 0x14
     String::Basic m_CivicType;  // offset 0x20
-    const GameCore::Definition::Civic * m_CivicReference;  // offset 0x28
 #endif // XP2 scaffold
 };
 }

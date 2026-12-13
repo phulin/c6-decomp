@@ -1,10 +1,19 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class Era_XP1 : public IProperties {
 public:
+    std::optional<std::int32_t> m_GameEraMaximumTurns{};
+    std::optional<std::int32_t> m_GameEraMinimumTurns{};
+
+    // Linux XP2 RVA 0x299de10
+    [[nodiscard]] std::optional<std::int32_t> GetGameEraMaximumTurns() const { return m_GameEraMaximumTurns; }
+    // Linux XP2 RVA 0x299ddf0
+    [[nodiscard]] std::optional<std::int32_t> GetGameEraMinimumTurns() const { return m_GameEraMinimumTurns; }
+
     std::uint32_t m_EraTypeHash{};
     std::int32_t m_LiberatedEnvoys{};
 
@@ -44,12 +53,8 @@ public:
     uint32 GetEraTypeHash() const;
     // XP2 declaration 0x21f7f40
     void SetEraType(const char * eraType);
-    // XP2 declaration 0x299de10  stock definition
-    GameCore::Optional<int> GetGameEraMaximumTurns() const;
     // XP2 declaration 0x2232ee0
     void SetGameEraMaximumTurns(const GameCore::Optional<int> & gameEraMaximumTurns);
-    // XP2 declaration 0x299ddf0  stock definition
-    GameCore::Optional<int> GetGameEraMinimumTurns() const;
     // XP2 declaration 0x2232ef0
     void SetGameEraMinimumTurns(const GameCore::Optional<int> & gameEraMinimumTurns);
     // XP2 declaration 0x2232f00
@@ -59,8 +64,6 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    GameCore::Optional<int> m_GameEraMaximumTurns;  // offset 0x20
-    GameCore::Optional<int> m_GameEraMinimumTurns;  // offset 0x28
     String::Basic m_EraType;  // offset 0x30
 #endif // XP2 scaffold
 };

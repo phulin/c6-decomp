@@ -45,10 +45,6 @@ GameCore::Optional<bool> GameCore::Definition::Project_XP2::IsFullyPoweredWhileA
 void GameCore::Definition::Project_XP2::SetIsFullyPoweredWhileActive(const GameCore::Optional<bool> & fullyPoweredWhileActive) {
     throw "TODO: reconstruct 0x2243940";
 }
-// XP2 pending 0x285fd40
-GameCore::Optional<int> GameCore::Definition::Project_XP2::GetMaxSimultaneousInstances() const {
-    throw "TODO: reconstruct 0x285fd40";
-}
 // XP2 pending 0x2243950
 void GameCore::Definition::Project_XP2::SetMaxSimultaneousInstances(const GameCore::Optional<int> & maxSimultaneousInstances) {
     throw "TODO: reconstruct 0x2243950";
@@ -69,10 +65,6 @@ void GameCore::Definition::Project_XP2::SetRequiredBuilding(const char * require
 void GameCore::Definition::Project_XP2::SetRequiredPowerWhileActive(int32 requiredPowerWhileActive) {
     throw "TODO: reconstruct 0x2243970";
 }
-// XP2 pending 0x1fe2860
-bool GameCore::Definition::Project_XP2::IsUnlocksFromEffect() const {
-    throw "TODO: reconstruct 0x1fe2860";
-}
 // XP2 pending 0x2243980
 void GameCore::Definition::Project_XP2::SetIsUnlocksFromEffect(bool unlocksFromEffect) {
     throw "TODO: reconstruct 0x2243980";
@@ -85,10 +77,6 @@ const GameCore::Definition::Project_BuildingCostReferenceCollection & GameCore::
 void GameCore::Definition::Project_XP2::SetBuildingCostCollectionReference(GameCore::Definition::Project_BuildingCostReferenceCollection && buildingCostCollectionReference) {
     throw "TODO: reconstruct 0x229bcf0";
 }
-// XP2 pending 0x21d61c0
-const GameCore::Definition::Building * GameCore::Definition::Project_XP2::GetCreateBuildingReference() const {
-    throw "TODO: reconstruct 0x21d61c0";
-}
 // XP2 pending 0x229bdb0
 void GameCore::Definition::Project_XP2::SetCreateBuildingReference(const GameCore::Definition::Building * createBuildingReference) {
     throw "TODO: reconstruct 0x229bdb0";
@@ -100,10 +88,6 @@ const GameCore::Definition::EmergencyScoreSourceReferenceCollection & GameCore::
 // XP2 pending 0x229bde0
 void GameCore::Definition::Project_XP2::SetEmergencyScoreCollectionReference(GameCore::Definition::EmergencyScoreSourceReferenceCollection && emergencyScoreCollectionReference) {
     throw "TODO: reconstruct 0x229bde0";
-}
-// XP2 pending 0x285fda0
-const GameCore::Definition::Building * GameCore::Definition::Project_XP2::GetRequiredBuildingReference() const {
-    throw "TODO: reconstruct 0x285fda0";
 }
 // XP2 pending 0x229be10
 void GameCore::Definition::Project_XP2::SetRequiredBuildingReference(const GameCore::Definition::Building * requiredBuildingReference) {

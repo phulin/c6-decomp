@@ -25,10 +25,6 @@ void GameCore::Definition::Yield::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::Yield::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x231a190";
 }
-// XP2 pending 0x20e2bf0
-const char * GameCore::Definition::Yield::GetTypeName() const {
-    throw "TODO: reconstruct 0x20e2bf0";
-}
 // XP2 pending 0x206f3a0
 float GameCore::Definition::Yield::GetDefaultValue() const {
     throw "TODO: reconstruct 0x206f3a0";
@@ -37,17 +33,9 @@ float GameCore::Definition::Yield::GetDefaultValue() const {
 void GameCore::Definition::Yield::SetDefaultValue(float defaultValue) {
     throw "TODO: reconstruct 0x2277b30";
 }
-// XP2 pending 0x2bcd380
-const char * GameCore::Definition::Yield::GetIconString() const {
-    throw "TODO: reconstruct 0x2bcd380";
-}
 // XP2 pending 0x221f7d0
 void GameCore::Definition::Yield::SetIconString(const char * iconString) {
     throw "TODO: reconstruct 0x221f7d0";
-}
-// XP2 pending 0x21e3ab0
-const char * GameCore::Definition::Yield::GetName() const {
-    throw "TODO: reconstruct 0x21e3ab0";
 }
 // XP2 pending 0x221f7f0
 void GameCore::Definition::Yield::SetName(const char * name) {
@@ -56,10 +44,6 @@ void GameCore::Definition::Yield::SetName(const char * name) {
 // XP2 pending 0x2277b40
 void GameCore::Definition::Yield::SetOccupiedCityChange(float occupiedCityChange) {
     throw "TODO: reconstruct 0x2277b40";
-}
-// XP2 pending 0x1fe47c0
-const char * GameCore::Definition::Yield::GetYieldType() const {
-    throw "TODO: reconstruct 0x1fe47c0";
 }
 // XP2 pending 0x221f810
 void GameCore::Definition::Yield::SetYieldType(const char * yieldType) {

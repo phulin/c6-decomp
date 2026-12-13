@@ -29,10 +29,6 @@ void GameCore::Definition::Improvement_ValidResource::SetCollectionIndex(uint32 
 void GameCore::Definition::Improvement_ValidResource::SetImprovementType(const char * improvementType) {
     throw "TODO: reconstruct 0x2200b40";
 }
-// XP2 pending 0x21d5f60
-bool GameCore::Definition::Improvement_ValidResource::IsMustRemoveFeature() const {
-    throw "TODO: reconstruct 0x21d5f60";
-}
 // XP2 pending 0x223cef0
 void GameCore::Definition::Improvement_ValidResource::SetIsMustRemoveFeature(bool mustRemoveFeature) {
     throw "TODO: reconstruct 0x223cef0";
@@ -41,17 +37,9 @@ void GameCore::Definition::Improvement_ValidResource::SetIsMustRemoveFeature(boo
 void GameCore::Definition::Improvement_ValidResource::SetResourceType(const char * resourceType) {
     throw "TODO: reconstruct 0x2200b60";
 }
-// XP2 pending 0x2194ca0
-const GameCore::Definition::Improvement * GameCore::Definition::Improvement_ValidResource::GetImprovementReference() const {
-    throw "TODO: reconstruct 0x2194ca0";
-}
 // XP2 pending 0x2298e90
 void GameCore::Definition::Improvement_ValidResource::SetImprovementReference(const GameCore::Definition::Improvement * improvementReference) {
     throw "TODO: reconstruct 0x2298e90";
-}
-// XP2 pending 0x21d5f50
-const GameCore::Definition::Resource * GameCore::Definition::Improvement_ValidResource::GetResourceReference() const {
-    throw "TODO: reconstruct 0x21d5f50";
 }
 // XP2 pending 0x2298ec0
 void GameCore::Definition::Improvement_ValidResource::SetResourceReference(const GameCore::Definition::Resource * resourceReference) {

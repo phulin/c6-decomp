@@ -1,10 +1,16 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class CoastalLowland : public IProperties {
 public:
+    std::string m_Name{};
+
+    // Linux XP2 RVA 0x295e9f0
+    [[nodiscard]] const char* GetName() const { return m_Name.c_str(); }
+
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_CoastalLowlandTypeHash{};
     std::uint32_t m_FloodedEventHash{};
@@ -56,8 +62,6 @@ public:
     const char * GetFloodedEvent() const;
     // XP2 declaration 0x21f02d0
     void SetFloodedEvent(const char * floodedEvent);
-    // XP2 declaration 0x295e9f0
-    const char * GetName() const;
     // XP2 declaration 0x21f0310
     void SetName(const char * name);
     // No separate body
@@ -71,7 +75,6 @@ private:
     String::Basic m_CoastalLowlandType;  // offset 0x28
     String::Basic m_Description;  // offset 0x30
     String::Basic m_FloodedEvent;  // offset 0x38
-    String::Basic m_Name;  // offset 0x40
     String::Basic m_SubmergedEvent;  // offset 0x48
 #endif // XP2 scaffold
 };

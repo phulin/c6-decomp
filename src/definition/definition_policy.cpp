@@ -25,17 +25,9 @@ void GameCore::Definition::Policy::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::Policy::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22ef820";
 }
-// XP2 pending 0x231d480
-const char * GameCore::Definition::Policy::GetTypeName() const {
-    throw "TODO: reconstruct 0x231d480";
-}
 // XP2 pending 0x2205320
 void GameCore::Definition::Policy::SetDescription(const char * description) {
     throw "TODO: reconstruct 0x2205320";
-}
-// XP2 pending 0x2a80e50
-bool GameCore::Definition::Policy::IsExplicitUnlock() const {
-    throw "TODO: reconstruct 0x2a80e50";
 }
 // XP2 pending 0x2241760
 void GameCore::Definition::Policy::SetIsExplicitUnlock(bool explicitUnlock) {
@@ -56,10 +48,6 @@ const char * GameCore::Definition::Policy::GetName() const {
 // XP2 pending 0x22053a0
 void GameCore::Definition::Policy::SetName(const char * name) {
     throw "TODO: reconstruct 0x22053a0";
-}
-// XP2 pending 0x203b140
-const char * GameCore::Definition::Policy::GetPolicyType() const {
-    throw "TODO: reconstruct 0x203b140";
 }
 // XP2 pending 0x22053c0
 void GameCore::Definition::Policy::SetPolicyType(const char * policyType) {
@@ -85,25 +73,13 @@ void GameCore::Definition::Policy::SetIsRequiresGovernmentUnlock(const GameCore:
 void GameCore::Definition::Policy::SetPolicyModifiers(GameCore::Definition::PolicyModifierReferenceCollection && policyModifiers) {
     throw "TODO: reconstruct 0x229aa20";
 }
-// XP2 pending 0x20368f0
-const GameCore::Definition::Civic * GameCore::Definition::Policy::GetPrereqCivicReference() const {
-    throw "TODO: reconstruct 0x20368f0";
-}
 // XP2 pending 0x229aae0
 void GameCore::Definition::Policy::SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference) {
     throw "TODO: reconstruct 0x229aae0";
 }
-// XP2 pending 0x26ae220
-const GameCore::Definition::Technology * GameCore::Definition::Policy::GetPrereqTechReference() const {
-    throw "TODO: reconstruct 0x26ae220";
-}
 // XP2 pending 0x229ab10
 void GameCore::Definition::Policy::SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference) {
     throw "TODO: reconstruct 0x229ab10";
-}
-// XP2 pending 0x2036800
-const GameCore::Definition::GovernmentSlot * GameCore::Definition::Policy::GetSlotReference() const {
-    throw "TODO: reconstruct 0x2036800";
 }
 // XP2 pending 0x229ab40
 void GameCore::Definition::Policy::SetSlotReference(const GameCore::Definition::GovernmentSlot * slotReference) {

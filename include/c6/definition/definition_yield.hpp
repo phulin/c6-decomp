@@ -1,10 +1,24 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class Yield : public IProperties {
 public:
+    std::string m_IconString{};
+    std::string m_Name{};
+    std::string m_YieldType{};
+
+    // Linux XP2 RVA 0x2bcd380
+    [[nodiscard]] const char* GetIconString() const { return m_IconString.c_str(); }
+    // Linux XP2 RVA 0x21e3ab0
+    [[nodiscard]] const char* GetName() const { return m_Name.c_str(); }
+    // Linux XP2 RVA 0x20e2bf0
+    [[nodiscard]] const char* GetTypeName() const { return m_YieldType.c_str(); }
+    // Linux XP2 RVA 0x1fe47c0
+    [[nodiscard]] const char* GetYieldType() const { return m_YieldType.c_str(); }
+
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_YieldTypeHash{};
 
@@ -36,26 +50,18 @@ public:
     void SetDatabaseRowId(int32 rowId);
     // XP2 declaration 0x231a190
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x20e2bf0  stock catalog-id
-    const char * GetTypeName() const;
     // XP2 declaration 0x206f3a0
     float GetDefaultValue() const;
     // XP2 declaration 0x2277b30
     void SetDefaultValue(float defaultValue);
-    // XP2 declaration 0x2bcd380
-    const char * GetIconString() const;
     // XP2 declaration 0x221f7d0
     void SetIconString(const char * iconString);
-    // XP2 declaration 0x21e3ab0
-    const char * GetName() const;
     // XP2 declaration 0x221f7f0
     void SetName(const char * name);
     // No separate body
     float GetOccupiedCityChange() const;
     // XP2 declaration 0x2277b40
     void SetOccupiedCityChange(float occupiedCityChange);
-    // XP2 declaration 0x1fe47c0
-    const char * GetYieldType() const;
     // XP2 declaration 0x221f810
     void SetYieldType(const char * yieldType);
     // No separate body
@@ -80,9 +86,6 @@ private:
     int32 m_DatabaseRowId;  // offset 0x10
     float m_DefaultValue;  // offset 0x1c
     float m_OccupiedCityChange;  // offset 0x20
-    String::Basic m_IconString;  // offset 0x28
-    String::Basic m_Name;  // offset 0x30
-    String::Basic m_YieldType;  // offset 0x38
     GameCore::Definition::Feature_YieldChangeReferenceCollection m_FeatureChange_Refs;  // offset 0x40
     GameCore::Definition::Improvement_BonusYieldChangeReferenceCollection m_ImprovementChange_Refs;  // offset 0x58
     GameCore::Definition::Resource_YieldChangeReferenceCollection m_ResourceChange_Refs;  // offset 0x70

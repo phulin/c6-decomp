@@ -21,17 +21,9 @@ void GameCore::Definition::UnitRetreat_XP1::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::UnitRetreat_XP1::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x2316a60";
 }
-// XP2 pending 0x28e1360
-const char * GameCore::Definition::UnitRetreat_XP1::GetBuildingType() const {
-    throw "TODO: reconstruct 0x28e1360";
-}
 // XP2 pending 0x221df90
 void GameCore::Definition::UnitRetreat_XP1::SetBuildingType(const char * buildingType) {
     throw "TODO: reconstruct 0x221df90";
-}
-// XP2 pending 0x28e13c0
-const char * GameCore::Definition::UnitRetreat_XP1::GetImprovementType() const {
-    throw "TODO: reconstruct 0x28e13c0";
 }
 // XP2 pending 0x221e010
 void GameCore::Definition::UnitRetreat_XP1::SetImprovementType(const char * improvementType) {

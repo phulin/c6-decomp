@@ -1,10 +1,19 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class Building_BuildChargeProduction : public IProperties {
 public:
+    std::string m_BuildingType{};
+    std::string m_UnitType{};
+
+    // Linux XP2 RVA 0x2d7ef20
+    [[nodiscard]] const char* GetBuildingType() const { return m_BuildingType.c_str(); }
+    // Linux XP2 RVA 0x2d7ef30
+    [[nodiscard]] const char* GetUnitType() const { return m_UnitType.c_str(); }
+
     std::int32_t m_PercentProductionPerCharge{};
 
     // Linux XP2 RVA 0x2d7ef40
@@ -33,14 +42,10 @@ public:
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22b11d0
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x2d7ef20  stock definition
-    const char * GetBuildingType() const;
     // XP2 declaration 0x21eda60
     void SetBuildingType(const char * buildingType);
     // XP2 declaration 0x2226f20
     void SetPercentProductionPerCharge(int32 percentProductionPerCharge);
-    // XP2 declaration 0x2d7ef30  stock definition
-    const char * GetUnitType() const;
     // XP2 declaration 0x21eda80
     void SetUnitType(const char * unitType);
     // XP2 declaration 0x231aff0
@@ -48,8 +53,6 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    String::Basic m_BuildingType;  // offset 0x20
-    String::Basic m_UnitType;  // offset 0x28
 #endif // XP2 scaffold
 };
 }

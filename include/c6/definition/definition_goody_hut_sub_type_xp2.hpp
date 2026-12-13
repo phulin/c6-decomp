@@ -1,10 +1,19 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class GoodyHutSubType_XP2 : public IProperties {
 public:
+    bool m_CityState{};
+    bool m_StrategicResources{};
+
+    // Linux XP2 RVA 0x2b07c60
+    [[nodiscard]] bool IsCityState() const { return m_CityState; }
+    // Linux XP2 RVA 0x2b07c70
+    [[nodiscard]] bool IsStrategicResources() const { return m_StrategicResources; }
+
     std::uint32_t m_SubTypeGoodyHutHash{};
 
     // Linux XP2 RVA 0x22d09a0
@@ -35,12 +44,8 @@ public:
     void SetCollectionIndex(uint32 index);
     // XP2 declaration 0x231c290
     const char * GetTypeName() const;
-    // XP2 declaration 0x2b07c60  stock definition
-    bool IsCityState() const;
     // XP2 declaration 0x2235bf0
     void SetIsCityState(bool cityState);
-    // XP2 declaration 0x2b07c70  stock definition
-    bool IsStrategicResources() const;
     // XP2 declaration 0x2235c00
     void SetIsStrategicResources(bool strategicResources);
     // No separate body
@@ -55,8 +60,6 @@ private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
     String::Basic m_SubTypeGoodyHut;  // offset 0x20
-    bool m_CityState : 1;  // offset 0x28
-    bool m_StrategicResources : 1;  // offset 0x28
 #endif // XP2 scaffold
 };
 }

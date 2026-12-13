@@ -25,25 +25,13 @@ void GameCore::Definition::DiplomaticVisibilitySource::SetDatabaseRowId(int32 ro
 void GameCore::Definition::DiplomaticVisibilitySource::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22c1310";
 }
-// XP2 pending 0x231b9a0
-const char * GameCore::Definition::DiplomaticVisibilitySource::GetTypeName() const {
-    throw "TODO: reconstruct 0x231b9a0";
-}
 // XP2 pending 0x21f3fc0
 void GameCore::Definition::DiplomaticVisibilitySource::SetActionDescription(const char * actionDescription) {
     throw "TODO: reconstruct 0x21f3fc0";
 }
-// XP2 pending 0x2ab76a0
-bool GameCore::Definition::DiplomaticVisibilitySource::IsAlly() const {
-    throw "TODO: reconstruct 0x2ab76a0";
-}
 // XP2 pending 0x222dca0
 void GameCore::Definition::DiplomaticVisibilitySource::SetIsAlly(bool ally) {
     throw "TODO: reconstruct 0x222dca0";
-}
-// XP2 pending 0x2ab7690
-bool GameCore::Definition::DiplomaticVisibilitySource::IsDelegate() const {
-    throw "TODO: reconstruct 0x2ab7690";
 }
 // XP2 pending 0x222dcb0
 void GameCore::Definition::DiplomaticVisibilitySource::SetIsDelegate(bool delegate) {
@@ -81,17 +69,9 @@ void GameCore::Definition::DiplomaticVisibilitySource::SetLevelRequired(int32 le
 void GameCore::Definition::DiplomaticVisibilitySource::SetPrereqTech(const char * prereqTech) {
     throw "TODO: reconstruct 0x21f4080";
 }
-// XP2 pending 0x29b34a0
-bool GameCore::Definition::DiplomaticVisibilitySource::IsSpy() const {
-    throw "TODO: reconstruct 0x29b34a0";
-}
 // XP2 pending 0x222dce0
 void GameCore::Definition::DiplomaticVisibilitySource::SetIsSpy(bool spy) {
     throw "TODO: reconstruct 0x222dce0";
-}
-// XP2 pending 0x2ab7680
-bool GameCore::Definition::DiplomaticVisibilitySource::IsTrader() const {
-    throw "TODO: reconstruct 0x2ab7680";
 }
 // XP2 pending 0x222dcf0
 void GameCore::Definition::DiplomaticVisibilitySource::SetIsTrader(bool trader) {
@@ -105,25 +85,13 @@ void GameCore::Definition::DiplomaticVisibilitySource::SetTraitType(const char *
 void GameCore::Definition::DiplomaticVisibilitySource::SetVisibilitySourceType(const char * visibilitySourceType) {
     throw "TODO: reconstruct 0x21f4140";
 }
-// XP2 pending 0x2ab76c0
-const GameCore::Definition::GreatPersonIndividual * GameCore::Definition::DiplomaticVisibilitySource::GetGreatPersonIndividualReference() const {
-    throw "TODO: reconstruct 0x2ab76c0";
-}
 // XP2 pending 0x228ccf0
 void GameCore::Definition::DiplomaticVisibilitySource::SetGreatPersonIndividualReference(const GameCore::Definition::GreatPersonIndividual * greatPersonIndividualReference) {
     throw "TODO: reconstruct 0x228ccf0";
 }
-// XP2 pending 0x29b34b0
-const GameCore::Definition::Technology * GameCore::Definition::DiplomaticVisibilitySource::GetPrereqTechReference() const {
-    throw "TODO: reconstruct 0x29b34b0";
-}
 // XP2 pending 0x228cd20
 void GameCore::Definition::DiplomaticVisibilitySource::SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference) {
     throw "TODO: reconstruct 0x228cd20";
-}
-// XP2 pending 0x29b34c0
-const GameCore::Definition::Trait * GameCore::Definition::DiplomaticVisibilitySource::GetTraitReference() const {
-    throw "TODO: reconstruct 0x29b34c0";
 }
 // XP2 pending 0x228cd50
 void GameCore::Definition::DiplomaticVisibilitySource::SetTraitReference(const GameCore::Definition::Trait * traitReference) {

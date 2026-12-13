@@ -1,10 +1,21 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class UnitReplace : public IProperties {
+public:
+    const Unit* m_BaseUnitReference{};
+    const Unit* m_ReplacementUnitReference{};
+
+    // Linux XP2 RVA 0x294d1f0
+    [[nodiscard]] const Unit* GetBaseUnitReference() const { return m_BaseUnitReference; }
+    // Linux XP2 RVA 0x26aeb80
+    [[nodiscard]] const Unit* GetReplacementUnitReference() const { return m_ReplacementUnitReference; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::UnitReplace
-namespace GameCore::Definition {
-class UnitReplace : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2276a30
     UnitReplace();
     // XP2 declaration 0x2281990
@@ -40,12 +51,8 @@ public:
     const char * GetReplacesUnitType() const;
     // XP2 declaration 0x221deb0
     void SetReplacesUnitType(const char * replacesUnitType);
-    // XP2 declaration 0x294d1f0  stock definition
-    const GameCore::Definition::Unit * GetBaseUnitReference() const;
     // XP2 declaration 0x23256c0
     void SetBaseUnitReference(const GameCore::Definition::Unit * baseUnitReference);
-    // XP2 declaration 0x26aeb80  stock definition
-    const GameCore::Definition::Unit * GetReplacementUnitReference() const;
     // XP2 declaration 0x23256f0
     void SetReplacementUnitReference(const GameCore::Definition::Unit * replacementUnitReference);
     // XP2 declaration 0x231f1a0
@@ -56,11 +63,9 @@ private:
     uint32 m_CivUniqueUnitTypeHash;  // offset 0x18
     String::Basic m_CivUniqueUnitType;  // offset 0x20
     String::Basic m_ReplacesUnitType;  // offset 0x28
-    const GameCore::Definition::Unit * m_BaseUnitReference;  // offset 0x30
-    const GameCore::Definition::Unit * m_ReplacementUnitReference;  // offset 0x38
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::UnitReplaceBaseUnitReferencePropertyBuilder

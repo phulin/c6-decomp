@@ -1,10 +1,127 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class GreatPersonIndividual : public IProperties {
 public:
+    std::optional<std::int32_t> m_ActionRequiresEnemyMilitaryUnitWithinXTiles{};
+    std::optional<std::int32_t> m_ActionRequiresGoldCost{};
+    std::optional<std::int32_t> m_ActionRequiresLandMilitaryUnitWithinXTiles{};
+    std::string m_GreatPersonIndividualType{};
+    std::string m_Name{};
+    std::optional<std::string> m_ActionEffectTextOverride{};
+    std::optional<std::string> m_ActionNameTextOverride{};
+    std::optional<std::string> m_ActionRequiresCityGreatWorkObjectType{};
+    std::optional<std::string> m_ActionRequiresCompletedDistrictType{};
+    std::optional<std::string> m_ActionRequiresMilitaryUnitDomain{};
+    std::optional<std::string> m_ActionRequiresMissingBuildingType{};
+    std::optional<std::string> m_ActionRequiresNearbyUnitWithTagA{};
+    std::optional<std::string> m_ActionRequiresNearbyUnitWithTagB{};
+    std::optional<std::string> m_ActionRequiresOnOrAdjacentFeatureType{};
+    std::optional<std::string> m_ActionRequiresUnitMilitaryFormation{};
+    bool m_ActionRequiresEnemyTerritory{};
+    bool m_ActionRequiresCityStateTerritory{};
+    bool m_ActionRequiresAdjacentBarbarianUnit{};
+    bool m_ActionRequiresAdjacentMountain{};
+    bool m_ActionRequiresAdjacentOwnedTile{};
+    bool m_ActionRequiresIncompleteSpaceRaceProject{};
+    bool m_ActionRequiresIncompleteWonder{};
+    bool m_ActionRequiresUnownedTile{};
+    bool m_ActionRequiresOwnedTile{};
+    bool m_ActionRequiresNonHostileTerritory{};
+    bool m_ActionRequiresSuzerainTerritory{};
+    bool m_ActionRequiresNoMilitaryUnit{};
+    bool m_ActionRequiresOnOrAdjacentNaturalWonder{};
+    bool m_ActionRequiresPlayerRelicSlot{};
+    bool m_ActionRequiresUnitCanGainExperience{};
+    bool m_ActionRequiresVisibleLuxury{};
+    const GreatWorkObjectType* m_ActionRequiresCityGreatWorkObjectTypeReference{};
+    const District* m_ActionRequiresCompletedDistrictReference{};
+    const Building* m_ActionRequiresMissingBuildingTypeReference{};
+    const Feature* m_ActionRequiresOnOrAdjacentFeatureTypeReference{};
+    const Era* m_EraReference{};
+    const GreatPersonClass* m_GreatPersonClassReference{};
+    DefinitionReferenceCollection<GreatWork> m_GreatWorkCollection{};
+
+    // Linux XP2 RVA 0x29d4080
+    [[nodiscard]] const char* GetActionEffectTextOverride() const { return m_ActionEffectTextOverride ? m_ActionEffectTextOverride->c_str() : nullptr; }
+    // Linux XP2 RVA 0x29d3d40
+    [[nodiscard]] const char* GetActionNameTextOverride() const { return m_ActionNameTextOverride ? m_ActionNameTextOverride->c_str() : nullptr; }
+    // Linux XP2 RVA 0x29d3e20
+    [[nodiscard]] const char* GetActionRequiresCityGreatWorkObjectType() const { return m_ActionRequiresCityGreatWorkObjectType ? m_ActionRequiresCityGreatWorkObjectType->c_str() : nullptr; }
+    // Linux XP2 RVA 0x29d3e50
+    [[nodiscard]] const GreatWorkObjectType* GetActionRequiresCityGreatWorkObjectTypeReference() const { return m_ActionRequiresCityGreatWorkObjectTypeReference; }
+    // Linux XP2 RVA 0x242fa10
+    [[nodiscard]] const District* GetActionRequiresCompletedDistrictReference() const { return m_ActionRequiresCompletedDistrictReference; }
+    // Linux XP2 RVA 0x29d3e80
+    [[nodiscard]] const char* GetActionRequiresCompletedDistrictType() const { return m_ActionRequiresCompletedDistrictType ? m_ActionRequiresCompletedDistrictType->c_str() : nullptr; }
+    // Linux XP2 RVA 0x2c1bb00
+    [[nodiscard]] std::optional<std::int32_t> GetActionRequiresEnemyMilitaryUnitWithinXTiles() const { return m_ActionRequiresEnemyMilitaryUnitWithinXTiles; }
+    // Linux XP2 RVA 0x29d4060
+    [[nodiscard]] std::optional<std::int32_t> GetActionRequiresGoldCost() const { return m_ActionRequiresGoldCost; }
+    // Linux XP2 RVA 0x29d3f70
+    [[nodiscard]] std::optional<std::int32_t> GetActionRequiresLandMilitaryUnitWithinXTiles() const { return m_ActionRequiresLandMilitaryUnitWithinXTiles; }
+    // Linux XP2 RVA 0x242fa20
+    [[nodiscard]] const char* GetActionRequiresMilitaryUnitDomain() const { return m_ActionRequiresMilitaryUnitDomain ? m_ActionRequiresMilitaryUnitDomain->c_str() : nullptr; }
+    // Linux XP2 RVA 0x29d4020
+    [[nodiscard]] const char* GetActionRequiresMissingBuildingType() const { return m_ActionRequiresMissingBuildingType ? m_ActionRequiresMissingBuildingType->c_str() : nullptr; }
+    // Linux XP2 RVA 0x29d4050
+    [[nodiscard]] const Building* GetActionRequiresMissingBuildingTypeReference() const { return m_ActionRequiresMissingBuildingTypeReference; }
+    // Linux XP2 RVA 0x29d3fa0
+    [[nodiscard]] const char* GetActionRequiresNearbyUnitWithTagA() const { return m_ActionRequiresNearbyUnitWithTagA ? m_ActionRequiresNearbyUnitWithTagA->c_str() : nullptr; }
+    // Linux XP2 RVA 0x29d3fd0
+    [[nodiscard]] const char* GetActionRequiresNearbyUnitWithTagB() const { return m_ActionRequiresNearbyUnitWithTagB ? m_ActionRequiresNearbyUnitWithTagB->c_str() : nullptr; }
+    // Linux XP2 RVA 0x29d3ee0
+    [[nodiscard]] const char* GetActionRequiresOnOrAdjacentFeatureType() const { return m_ActionRequiresOnOrAdjacentFeatureType ? m_ActionRequiresOnOrAdjacentFeatureType->c_str() : nullptr; }
+    // Linux XP2 RVA 0x29d3f10
+    [[nodiscard]] const Feature* GetActionRequiresOnOrAdjacentFeatureTypeReference() const { return m_ActionRequiresOnOrAdjacentFeatureTypeReference; }
+    // Linux XP2 RVA 0x29d3f30
+    [[nodiscard]] const char* GetActionRequiresUnitMilitaryFormation() const { return m_ActionRequiresUnitMilitaryFormation ? m_ActionRequiresUnitMilitaryFormation->c_str() : nullptr; }
+    // Linux XP2 RVA 0x29d41a0
+    [[nodiscard]] const Era* GetEraReference() const { return m_EraReference; }
+    // Linux XP2 RVA 0x29d3c90
+    [[nodiscard]] const GreatPersonClass* GetGreatPersonClassReference() const { return m_GreatPersonClassReference; }
+    // Linux XP2 RVA 0x242fa00
+    [[nodiscard]] const char* GetGreatPersonIndividualType() const { return m_GreatPersonIndividualType.c_str(); }
+    // Linux XP2 RVA 0x203b8b0
+    [[nodiscard]] const DefinitionReferenceCollection<GreatWork>& GetGreatWorkCollection() const { return m_GreatWorkCollection; }
+    // Linux XP2 RVA 0x295c6a0
+    [[nodiscard]] const char* GetName() const { return m_Name.c_str(); }
+    // Linux XP2 RVA 0x29d3df0
+    [[nodiscard]] bool IsActionRequiresAdjacentBarbarianUnit() const { return m_ActionRequiresAdjacentBarbarianUnit; }
+    // Linux XP2 RVA 0x29d3e00
+    [[nodiscard]] bool IsActionRequiresAdjacentMountain() const { return m_ActionRequiresAdjacentMountain; }
+    // Linux XP2 RVA 0x29d3e10
+    [[nodiscard]] bool IsActionRequiresAdjacentOwnedTile() const { return m_ActionRequiresAdjacentOwnedTile; }
+    // Linux XP2 RVA 0x29d3dd0
+    [[nodiscard]] bool IsActionRequiresCityStateTerritory() const { return m_ActionRequiresCityStateTerritory; }
+    // Linux XP2 RVA 0x29d3db0
+    [[nodiscard]] bool IsActionRequiresEnemyTerritory() const { return m_ActionRequiresEnemyTerritory; }
+    // Linux XP2 RVA 0x29d3eb0
+    [[nodiscard]] bool IsActionRequiresIncompleteSpaceRaceProject() const { return m_ActionRequiresIncompleteSpaceRaceProject; }
+    // Linux XP2 RVA 0x29d3ec0
+    [[nodiscard]] bool IsActionRequiresIncompleteWonder() const { return m_ActionRequiresIncompleteWonder; }
+    // Linux XP2 RVA 0x29d3ed0
+    [[nodiscard]] bool IsActionRequiresNoMilitaryUnit() const { return m_ActionRequiresNoMilitaryUnit; }
+    // Linux XP2 RVA 0x29d3dc0
+    [[nodiscard]] bool IsActionRequiresNonHostileTerritory() const { return m_ActionRequiresNonHostileTerritory; }
+    // Linux XP2 RVA 0x29d3f20
+    [[nodiscard]] bool IsActionRequiresOnOrAdjacentNaturalWonder() const { return m_ActionRequiresOnOrAdjacentNaturalWonder; }
+    // Linux XP2 RVA 0x29d3da0
+    [[nodiscard]] bool IsActionRequiresOwnedTile() const { return m_ActionRequiresOwnedTile; }
+    // Linux XP2 RVA 0x29d4010
+    [[nodiscard]] bool IsActionRequiresPlayerRelicSlot() const { return m_ActionRequiresPlayerRelicSlot; }
+    // Linux XP2 RVA 0x29d3de0
+    [[nodiscard]] bool IsActionRequiresSuzerainTerritory() const { return m_ActionRequiresSuzerainTerritory; }
+    // Linux XP2 RVA 0x2c1baf0
+    [[nodiscard]] bool IsActionRequiresUnitCanGainExperience() const { return m_ActionRequiresUnitCanGainExperience; }
+    // Linux XP2 RVA 0x29d3d90
+    [[nodiscard]] bool IsActionRequiresUnownedTile() const { return m_ActionRequiresUnownedTile; }
+    // Linux XP2 RVA 0x29d4000
+    [[nodiscard]] bool IsActionRequiresVisibleLuxury() const { return m_ActionRequiresVisibleLuxury; }
+
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_GreatPersonIndividualTypeHash{};
     std::uint32_t m_ActionRequiresMilitaryUnitDomainHash{};
@@ -49,8 +166,6 @@ public:
     const char * GetTypeName() const;
     // XP2 declaration 0x2237ec0
     void SetActionCharges(int32 actionCharges);
-    // XP2 declaration 0x29d4080  stock definition
-    const char * GetActionEffectTextOverride() const;
     // No separate body
     uint32 GetActionEffectTextOverrideHash() const;
     // XP2 declaration 0x21fc5d0
@@ -59,126 +174,70 @@ public:
     bool IsActionEffectTileHighlighting() const;
     // XP2 declaration 0x2237ed0
     void SetIsActionEffectTileHighlighting(bool actionEffectTileHighlighting);
-    // XP2 declaration 0x29d3d40  stock definition
-    const char * GetActionNameTextOverride() const;
     // No separate body
     uint32 GetActionNameTextOverrideHash() const;
     // XP2 declaration 0x21fc650
     void SetActionNameTextOverride(const char * actionNameTextOverride);
-    // XP2 declaration 0x29d3df0  stock definition
-    bool IsActionRequiresAdjacentBarbarianUnit() const;
     // XP2 declaration 0x2237ef0
     void SetIsActionRequiresAdjacentBarbarianUnit(bool actionRequiresAdjacentBarbarianUnit);
-    // XP2 declaration 0x29d3e00  stock definition
-    bool IsActionRequiresAdjacentMountain() const;
     // XP2 declaration 0x2237f10
     void SetIsActionRequiresAdjacentMountain(bool actionRequiresAdjacentMountain);
-    // XP2 declaration 0x29d3e10  stock definition
-    bool IsActionRequiresAdjacentOwnedTile() const;
     // XP2 declaration 0x2237f30
     void SetIsActionRequiresAdjacentOwnedTile(bool actionRequiresAdjacentOwnedTile);
-    // XP2 declaration 0x29d3e20  stock definition
-    const char * GetActionRequiresCityGreatWorkObjectType() const;
     // No separate body
     uint32 GetActionRequiresCityGreatWorkObjectTypeHash() const;
     // XP2 declaration 0x21fc6d0
     void SetActionRequiresCityGreatWorkObjectType(const char * actionRequiresCityGreatWorkObjectType);
-    // XP2 declaration 0x29d3dd0  stock definition
-    bool IsActionRequiresCityStateTerritory() const;
     // XP2 declaration 0x2237f50
     void SetIsActionRequiresCityStateTerritory(bool actionRequiresCityStateTerritory);
-    // XP2 declaration 0x29d3e80  stock definition
-    const char * GetActionRequiresCompletedDistrictType() const;
     // No separate body
     uint32 GetActionRequiresCompletedDistrictTypeHash() const;
     // XP2 declaration 0x21fc750
     void SetActionRequiresCompletedDistrictType(const char * actionRequiresCompletedDistrictType);
-    // XP2 declaration 0x2c1bb00  stock definition
-    GameCore::Optional<int> GetActionRequiresEnemyMilitaryUnitWithinXTiles() const;
     // XP2 declaration 0x2237f70
     void SetActionRequiresEnemyMilitaryUnitWithinXTiles(const GameCore::Optional<int> & actionRequiresEnemyMilitaryUnitWithinXTiles);
-    // XP2 declaration 0x29d3db0  stock definition
-    bool IsActionRequiresEnemyTerritory() const;
     // XP2 declaration 0x2237f80
     void SetIsActionRequiresEnemyTerritory(bool actionRequiresEnemyTerritory);
-    // XP2 declaration 0x29d4060  stock definition
-    GameCore::Optional<int> GetActionRequiresGoldCost() const;
     // XP2 declaration 0x2237fa0
     void SetActionRequiresGoldCost(const GameCore::Optional<int> & actionRequiresGoldCost);
-    // XP2 declaration 0x29d3eb0  stock definition
-    bool IsActionRequiresIncompleteSpaceRaceProject() const;
     // XP2 declaration 0x2237fb0
     void SetIsActionRequiresIncompleteSpaceRaceProject(bool actionRequiresIncompleteSpaceRaceProject);
-    // XP2 declaration 0x29d3ec0  stock definition
-    bool IsActionRequiresIncompleteWonder() const;
     // XP2 declaration 0x2237fd0
     void SetIsActionRequiresIncompleteWonder(bool actionRequiresIncompleteWonder);
-    // XP2 declaration 0x29d3f70  stock definition
-    GameCore::Optional<int> GetActionRequiresLandMilitaryUnitWithinXTiles() const;
     // XP2 declaration 0x2237ff0
     void SetActionRequiresLandMilitaryUnitWithinXTiles(const GameCore::Optional<int> & actionRequiresLandMilitaryUnitWithinXTiles);
-    // XP2 declaration 0x242fa20  stock definition
-    const char * GetActionRequiresMilitaryUnitDomain() const;
     // XP2 declaration 0x21fc7d0
     void SetActionRequiresMilitaryUnitDomain(const char * actionRequiresMilitaryUnitDomain);
-    // XP2 declaration 0x29d4020  stock definition
-    const char * GetActionRequiresMissingBuildingType() const;
     // No separate body
     uint32 GetActionRequiresMissingBuildingTypeHash() const;
     // XP2 declaration 0x21fc850
     void SetActionRequiresMissingBuildingType(const char * actionRequiresMissingBuildingType);
-    // XP2 declaration 0x29d3fa0  stock definition
-    const char * GetActionRequiresNearbyUnitWithTagA() const;
     // XP2 declaration 0x21fc8d0
     void SetActionRequiresNearbyUnitWithTagA(const char * actionRequiresNearbyUnitWithTagA);
-    // XP2 declaration 0x29d3fd0  stock definition
-    const char * GetActionRequiresNearbyUnitWithTagB() const;
     // XP2 declaration 0x21fc940
     void SetActionRequiresNearbyUnitWithTagB(const char * actionRequiresNearbyUnitWithTagB);
-    // XP2 declaration 0x29d3ed0  stock definition
-    bool IsActionRequiresNoMilitaryUnit() const;
     // XP2 declaration 0x2238000
     void SetIsActionRequiresNoMilitaryUnit(bool actionRequiresNoMilitaryUnit);
-    // XP2 declaration 0x29d3dc0  stock definition
-    bool IsActionRequiresNonHostileTerritory() const;
     // XP2 declaration 0x2238020
     void SetIsActionRequiresNonHostileTerritory(bool actionRequiresNonHostileTerritory);
-    // XP2 declaration 0x29d3ee0  stock definition
-    const char * GetActionRequiresOnOrAdjacentFeatureType() const;
     // No separate body
     uint32 GetActionRequiresOnOrAdjacentFeatureTypeHash() const;
     // XP2 declaration 0x21fc9b0
     void SetActionRequiresOnOrAdjacentFeatureType(const char * actionRequiresOnOrAdjacentFeatureType);
-    // XP2 declaration 0x29d3f20  stock definition
-    bool IsActionRequiresOnOrAdjacentNaturalWonder() const;
     // XP2 declaration 0x2238040
     void SetIsActionRequiresOnOrAdjacentNaturalWonder(bool actionRequiresOnOrAdjacentNaturalWonder);
-    // XP2 declaration 0x29d3da0  stock definition
-    bool IsActionRequiresOwnedTile() const;
     // XP2 declaration 0x2238060
     void SetIsActionRequiresOwnedTile(bool actionRequiresOwnedTile);
-    // XP2 declaration 0x29d4010  stock definition
-    bool IsActionRequiresPlayerRelicSlot() const;
     // XP2 declaration 0x2238080
     void SetIsActionRequiresPlayerRelicSlot(bool actionRequiresPlayerRelicSlot);
-    // XP2 declaration 0x29d3de0  stock definition
-    bool IsActionRequiresSuzerainTerritory() const;
     // XP2 declaration 0x22380a0
     void SetIsActionRequiresSuzerainTerritory(bool actionRequiresSuzerainTerritory);
-    // XP2 declaration 0x2c1baf0  stock definition
-    bool IsActionRequiresUnitCanGainExperience() const;
     // XP2 declaration 0x22380c0
     void SetIsActionRequiresUnitCanGainExperience(bool actionRequiresUnitCanGainExperience);
-    // XP2 declaration 0x29d3f30  stock definition
-    const char * GetActionRequiresUnitMilitaryFormation() const;
     // XP2 declaration 0x21fca30
     void SetActionRequiresUnitMilitaryFormation(const char * actionRequiresUnitMilitaryFormation);
-    // XP2 declaration 0x29d3d90  stock definition
-    bool IsActionRequiresUnownedTile() const;
     // XP2 declaration 0x22380e0
     void SetIsActionRequiresUnownedTile(bool actionRequiresUnownedTile);
-    // XP2 declaration 0x29d4000  stock definition
-    bool IsActionRequiresVisibleLuxury() const;
     // XP2 declaration 0x2238100
     void SetIsActionRequiresVisibleLuxury(bool actionRequiresVisibleLuxury);
     // XP2 declaration 0x2803540
@@ -211,40 +270,22 @@ public:
     const char * GetGreatPersonClassType() const;
     // XP2 declaration 0x21fcc10
     void SetGreatPersonClassType(const char * greatPersonClassType);
-    // XP2 declaration 0x242fa00  stock definition
-    const char * GetGreatPersonIndividualType() const;
     // XP2 declaration 0x21fcc30
     void SetGreatPersonIndividualType(const char * greatPersonIndividualType);
-    // XP2 declaration 0x295c6a0
-    const char * GetName() const;
     // XP2 declaration 0x21fcc70
     void SetName(const char * name);
-    // XP2 declaration 0x29d3e50  stock definition
-    const GameCore::Definition::GreatWorkObjectType * GetActionRequiresCityGreatWorkObjectTypeReference() const;
     // XP2 declaration 0x2295fa0
     void SetActionRequiresCityGreatWorkObjectTypeReference(const GameCore::Definition::GreatWorkObjectType * actionRequiresCityGreatWorkObjectTypeReference);
-    // XP2 declaration 0x242fa10  stock definition
-    const GameCore::Definition::District * GetActionRequiresCompletedDistrictReference() const;
     // XP2 declaration 0x2295fd0
     void SetActionRequiresCompletedDistrictReference(const GameCore::Definition::District * actionRequiresCompletedDistrictReference);
-    // XP2 declaration 0x29d4050  stock definition
-    const GameCore::Definition::Building * GetActionRequiresMissingBuildingTypeReference() const;
     // XP2 declaration 0x2296000
     void SetActionRequiresMissingBuildingTypeReference(const GameCore::Definition::Building * actionRequiresMissingBuildingTypeReference);
-    // XP2 declaration 0x29d3f10  stock definition
-    const GameCore::Definition::Feature * GetActionRequiresOnOrAdjacentFeatureTypeReference() const;
     // XP2 declaration 0x2296030
     void SetActionRequiresOnOrAdjacentFeatureTypeReference(const GameCore::Definition::Feature * actionRequiresOnOrAdjacentFeatureTypeReference);
-    // XP2 declaration 0x29d41a0  stock definition
-    const GameCore::Definition::Era * GetEraReference() const;
     // XP2 declaration 0x2296060
     void SetEraReference(const GameCore::Definition::Era * eraReference);
-    // XP2 declaration 0x29d3c90  stock definition
-    const GameCore::Definition::GreatPersonClass * GetGreatPersonClassReference() const;
     // XP2 declaration 0x2296090
     void SetGreatPersonClassReference(const GameCore::Definition::GreatPersonClass * greatPersonClassReference);
-    // XP2 declaration 0x203b8b0  stock definition
-    const GameCore::Definition::GreatWorkReferenceCollection & GetGreatWorkCollection() const;
     // XP2 declaration 0x2296380
     void SetGreatWorkCollection(GameCore::Definition::GreatWorkReferenceCollection && greatWorkCollection);
     // XP2 declaration 0x231c700
@@ -260,51 +301,13 @@ private:
     uint32 m_ActionRequiresOnOrAdjacentFeatureTypeHash;  // offset 0x38
     uint32 m_BirthEffectTextOverrideHash;  // offset 0x40
     uint32 m_BirthNameTextOverrideHash;  // offset 0x44
-    GameCore::Optional<int> m_ActionRequiresEnemyMilitaryUnitWithinXTiles;  // offset 0x4c
-    GameCore::Optional<int> m_ActionRequiresGoldCost;  // offset 0x54
-    GameCore::Optional<int> m_ActionRequiresLandMilitaryUnitWithinXTiles;  // offset 0x5c
     GameCore::Optional<int> m_AreaHighlightRadius;  // offset 0x64
     String::Basic m_EraType;  // offset 0x70
     String::Basic m_Gender;  // offset 0x78
     String::Basic m_GreatPersonClassType;  // offset 0x80
-    String::Basic m_GreatPersonIndividualType;  // offset 0x88
-    String::Basic m_Name;  // offset 0x90
-    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_ActionEffectTextOverride;  // offset 0x98
-    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_ActionNameTextOverride;  // offset 0xa8
-    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_ActionRequiresCityGreatWorkObjectType;  // offset 0xb8
-    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_ActionRequiresCompletedDistrictType;  // offset 0xc8
-    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_ActionRequiresMilitaryUnitDomain;  // offset 0xd8
-    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_ActionRequiresMissingBuildingType;  // offset 0xe8
-    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_ActionRequiresNearbyUnitWithTagA;  // offset 0xf8
-    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_ActionRequiresNearbyUnitWithTagB;  // offset 0x108
-    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_ActionRequiresOnOrAdjacentFeatureType;  // offset 0x118
-    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_ActionRequiresUnitMilitaryFormation;  // offset 0x128
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_BirthEffectTextOverride;  // offset 0x138
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_BirthNameTextOverride;  // offset 0x148
     bool m_ActionEffectTileHighlighting : 1;  // offset 0x158
-    bool m_ActionRequiresAdjacentBarbarianUnit : 1;  // offset 0x158
-    bool m_ActionRequiresAdjacentMountain : 1;  // offset 0x158
-    bool m_ActionRequiresAdjacentOwnedTile : 1;  // offset 0x158
-    bool m_ActionRequiresCityStateTerritory : 1;  // offset 0x158
-    bool m_ActionRequiresEnemyTerritory : 1;  // offset 0x158
-    bool m_ActionRequiresIncompleteSpaceRaceProject : 1;  // offset 0x158
-    bool m_ActionRequiresIncompleteWonder : 1;  // offset 0x158
-    bool m_ActionRequiresNoMilitaryUnit : 1;  // offset 0x159
-    bool m_ActionRequiresNonHostileTerritory : 1;  // offset 0x159
-    bool m_ActionRequiresOnOrAdjacentNaturalWonder : 1;  // offset 0x159
-    bool m_ActionRequiresOwnedTile : 1;  // offset 0x159
-    bool m_ActionRequiresPlayerRelicSlot : 1;  // offset 0x159
-    bool m_ActionRequiresSuzerainTerritory : 1;  // offset 0x159
-    bool m_ActionRequiresUnitCanGainExperience : 1;  // offset 0x159
-    bool m_ActionRequiresUnownedTile : 1;  // offset 0x159
-    bool m_ActionRequiresVisibleLuxury : 1;  // offset 0x15a
-    const GameCore::Definition::GreatWorkObjectType * m_ActionRequiresCityGreatWorkObjectTypeReference;  // offset 0x160
-    const GameCore::Definition::District * m_ActionRequiresCompletedDistrictReference;  // offset 0x168
-    const GameCore::Definition::Building * m_ActionRequiresMissingBuildingTypeReference;  // offset 0x170
-    const GameCore::Definition::Feature * m_ActionRequiresOnOrAdjacentFeatureTypeReference;  // offset 0x178
-    const GameCore::Definition::Era * m_EraReference;  // offset 0x180
-    const GameCore::Definition::GreatPersonClass * m_GreatPersonClassReference;  // offset 0x188
-    GameCore::Definition::GreatWorkReferenceCollection m_GreatWorkCollection;  // offset 0x190
 #endif // XP2 scaffold
 };
 }

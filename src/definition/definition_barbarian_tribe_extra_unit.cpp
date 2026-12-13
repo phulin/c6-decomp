@@ -29,10 +29,6 @@ void GameCore::Definition::BarbarianTribe_ExtraUnit::SetNumber(int32 number) {
 void GameCore::Definition::BarbarianTribe_ExtraUnit::SetTribeType(const char * tribeType) {
     throw "TODO: reconstruct 0x21ea630";
 }
-// XP2 pending 0x28298d0
-const char * GameCore::Definition::BarbarianTribe_ExtraUnit::GetUnitType() const {
-    throw "TODO: reconstruct 0x28298d0";
-}
 // XP2 pending 0x21ea670
 void GameCore::Definition::BarbarianTribe_ExtraUnit::SetUnitType(const char * unitType) {
     throw "TODO: reconstruct 0x21ea670";

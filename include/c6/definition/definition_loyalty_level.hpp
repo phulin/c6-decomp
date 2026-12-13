@@ -1,10 +1,22 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class LoyaltyLevel : public IProperties {
 public:
+    float m_GrowthChange{};
+    float m_YieldChange{};
+    std::string m_Name{};
+
+    // Linux XP2 RVA 0x288c5b0
+    [[nodiscard]] float GetGrowthChange() const { return m_GrowthChange; }
+    // Linux XP2 RVA 0x289c240
+    [[nodiscard]] const char* GetName() const { return m_Name.c_str(); }
+    // Linux XP2 RVA 0x289c230
+    [[nodiscard]] float GetYieldChange() const { return m_YieldChange; }
+
     std::uint32_t m_CollectionIndex{};
     std::int32_t m_LoyaltyMax{};
     std::int32_t m_LoyaltyMin{};
@@ -45,8 +57,6 @@ public:
     const char * GetDescription() const;
     // XP2 declaration 0x2201950
     void SetDescription(const char * description);
-    // XP2 declaration 0x288c5b0  stock definition
-    float GetGrowthChange() const;
     // XP2 declaration 0x223e1c0
     void SetGrowthChange(float growthChange);
     // No separate body
@@ -63,12 +73,8 @@ public:
     void SetLoyaltyMax(int32 loyaltyMax);
     // XP2 declaration 0x223e1f0
     void SetLoyaltyMin(int32 loyaltyMin);
-    // XP2 declaration 0x289c240
-    const char * GetName() const;
     // XP2 declaration 0x22019f0
     void SetName(const char * name);
-    // XP2 declaration 0x289c230  stock definition
-    float GetYieldChange() const;
     // XP2 declaration 0x223e200
     void SetYieldChange(float yieldChange);
     // XP2 declaration 0x231cd80
@@ -76,11 +82,8 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_LoyaltyLevelTypeHash;  // offset 0x18
-    float m_GrowthChange;  // offset 0x24
     float m_IdentityChange;  // offset 0x28
-    float m_YieldChange;  // offset 0x2c
     String::Basic m_LoyaltyLevelType;  // offset 0x30
-    String::Basic m_Name;  // offset 0x38
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_Description;  // offset 0x40
 #endif // XP2 scaffold
 };

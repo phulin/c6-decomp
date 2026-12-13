@@ -45,10 +45,6 @@ void GameCore::Definition::Adjacent_AppealYieldChange::SetMaximumValue(int32 max
 void GameCore::Definition::Adjacent_AppealYieldChange::SetMinimumValue(int32 minimumValue) {
     throw "TODO: reconstruct 0x2220660";
 }
-// XP2 pending 0x2bf6b20
-bool GameCore::Definition::Adjacent_AppealYieldChange::IsUnimproved() const {
-    throw "TODO: reconstruct 0x2bf6b20";
-}
 // XP2 pending 0x2220670
 void GameCore::Definition::Adjacent_AppealYieldChange::SetIsUnimproved(bool unimproved) {
     throw "TODO: reconstruct 0x2220670";
@@ -60,10 +56,6 @@ void GameCore::Definition::Adjacent_AppealYieldChange::SetYieldChange(int32 yiel
 // XP2 pending 0x21e7dd0
 void GameCore::Definition::Adjacent_AppealYieldChange::SetYieldType(const char * yieldType) {
     throw "TODO: reconstruct 0x21e7dd0";
-}
-// XP2 pending 0x2bf6b10
-const GameCore::Definition::Yield * GameCore::Definition::Adjacent_AppealYieldChange::GetYieldReference() const {
-    throw "TODO: reconstruct 0x2bf6b10";
 }
 // XP2 pending 0x2282260
 void GameCore::Definition::Adjacent_AppealYieldChange::SetYieldReference(const GameCore::Definition::Yield * yieldReference) {

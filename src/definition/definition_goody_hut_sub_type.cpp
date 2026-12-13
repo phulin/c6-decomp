@@ -37,17 +37,9 @@ const char * GameCore::Definition::GoodyHutSubType::GetDescription() const {
 void GameCore::Definition::GoodyHutSubType::SetDescription(const char * description) {
     throw "TODO: reconstruct 0x21fa260";
 }
-// XP2 pending 0x2b07ba0
-bool GameCore::Definition::GoodyHutSubType::IsExperience() const {
-    throw "TODO: reconstruct 0x2b07ba0";
-}
 // XP2 pending 0x2235b10
 void GameCore::Definition::GoodyHutSubType::SetIsExperience(bool experience) {
     throw "TODO: reconstruct 0x2235b10";
-}
-// XP2 pending 0x29eb680
-const char * GameCore::Definition::GoodyHutSubType::GetGoodyHut() const {
-    throw "TODO: reconstruct 0x29eb680";
 }
 // XP2 pending 0x21fa2c0
 void GameCore::Definition::GoodyHutSubType::SetGoodyHut(const char * goodyHut) {
@@ -57,10 +49,6 @@ void GameCore::Definition::GoodyHutSubType::SetGoodyHut(const char * goodyHut) {
 void GameCore::Definition::GoodyHutSubType::SetHeal(int32 heal) {
     throw "TODO: reconstruct 0x2235b20";
 }
-// XP2 pending 0x2b07b80
-bool GameCore::Definition::GoodyHutSubType::IsMinOneCity() const {
-    throw "TODO: reconstruct 0x2b07b80";
-}
 // XP2 pending 0x2235b30
 void GameCore::Definition::GoodyHutSubType::SetIsMinOneCity(bool minOneCity) {
     throw "TODO: reconstruct 0x2235b30";
@@ -69,33 +57,17 @@ void GameCore::Definition::GoodyHutSubType::SetIsMinOneCity(bool minOneCity) {
 void GameCore::Definition::GoodyHutSubType::SetModifierID(const char * modifierID) {
     throw "TODO: reconstruct 0x21fa2e0";
 }
-// XP2 pending 0x2b07bc0
-bool GameCore::Definition::GoodyHutSubType::IsRelic() const {
-    throw "TODO: reconstruct 0x2b07bc0";
-}
 // XP2 pending 0x2235b40
 void GameCore::Definition::GoodyHutSubType::SetIsRelic(bool relic) {
     throw "TODO: reconstruct 0x2235b40";
-}
-// XP2 pending 0x2b07c80
-bool GameCore::Definition::GoodyHutSubType::IsRequiresUnit() const {
-    throw "TODO: reconstruct 0x2b07c80";
 }
 // XP2 pending 0x2235b50
 void GameCore::Definition::GoodyHutSubType::SetIsRequiresUnit(bool requiresUnit) {
     throw "TODO: reconstruct 0x2235b50";
 }
-// XP2 pending 0x242f9a0
-const char * GameCore::Definition::GoodyHutSubType::GetSubTypeGoodyHut() const {
-    throw "TODO: reconstruct 0x242f9a0";
-}
 // XP2 pending 0x21fa300
 void GameCore::Definition::GoodyHutSubType::SetSubTypeGoodyHut(const char * subTypeGoodyHut) {
     throw "TODO: reconstruct 0x21fa300";
-}
-// XP2 pending 0x2b07bd0
-bool GameCore::Definition::GoodyHutSubType::IsTrader() const {
-    throw "TODO: reconstruct 0x2b07bd0";
 }
 // XP2 pending 0x2235b60
 void GameCore::Definition::GoodyHutSubType::SetIsTrader(bool trader) {
@@ -104,10 +76,6 @@ void GameCore::Definition::GoodyHutSubType::SetIsTrader(bool trader) {
 // XP2 pending 0x2235b70
 void GameCore::Definition::GoodyHutSubType::SetTurn(int32 turn) {
     throw "TODO: reconstruct 0x2235b70";
-}
-// XP2 pending 0x2b07b90
-bool GameCore::Definition::GoodyHutSubType::IsUpgradeUnit() const {
-    throw "TODO: reconstruct 0x2b07b90";
 }
 // XP2 pending 0x2235b80
 void GameCore::Definition::GoodyHutSubType::SetIsUpgradeUnit(bool upgradeUnit) {

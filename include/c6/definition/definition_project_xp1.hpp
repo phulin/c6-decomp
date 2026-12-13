@@ -1,10 +1,19 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class Project_XP1 : public IProperties {
 public:
+    float m_IdentityPerCitizenChange{};
+    bool m_UnlocksFromEffect{};
+
+    // Linux XP2 RVA 0x21d6180
+    [[nodiscard]] float GetIdentityPerCitizenChange() const { return m_IdentityPerCitizenChange; }
+    // Linux XP2 RVA 0x285fd30
+    [[nodiscard]] bool IsUnlocksFromEffect() const { return m_UnlocksFromEffect; }
+
     std::uint32_t m_ProjectTypeHash{};
 
     // Linux XP2 RVA 0x21d72d0
@@ -35,8 +44,6 @@ public:
     void SetCollectionIndex(uint32 index);
     // XP2 declaration 0x231d670
     const char * GetTypeName() const;
-    // XP2 declaration 0x21d6180  stock definition
-    float GetIdentityPerCitizenChange() const;
     // XP2 declaration 0x2243860
     void SetIdentityPerCitizenChange(float identityPerCitizenChange);
     // No separate body
@@ -45,8 +52,6 @@ public:
     uint32 GetProjectTypeHash() const;
     // XP2 declaration 0x2206f00
     void SetProjectType(const char * projectType);
-    // XP2 declaration 0x285fd30  stock definition
-    bool IsUnlocksFromEffect() const;
     // XP2 declaration 0x2243870
     void SetIsUnlocksFromEffect(bool unlocksFromEffect);
     // XP2 declaration 0x231d640
@@ -54,9 +59,7 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    float m_IdentityPerCitizenChange;  // offset 0x1c
     String::Basic m_ProjectType;  // offset 0x20
-    bool m_UnlocksFromEffect : 1;  // offset 0x28
 #endif // XP2 scaffold
 };
 }

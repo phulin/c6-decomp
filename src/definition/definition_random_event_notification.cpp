@@ -21,25 +21,13 @@ void GameCore::Definition::RandomEvent_Notification::SetDatabaseRowId(int32 rowI
 void GameCore::Definition::RandomEvent_Notification::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22f9f40";
 }
-// XP2 pending 0x2974d10
-GameCore::Optional<int> GameCore::Definition::RandomEvent_Notification::GetCompilationRadius() const {
-    throw "TODO: reconstruct 0x2974d10";
-}
 // XP2 pending 0x2245fa0
 void GameCore::Definition::RandomEvent_Notification::SetCompilationRadius(const GameCore::Optional<int> & compilationRadius) {
     throw "TODO: reconstruct 0x2245fa0";
 }
-// XP2 pending 0x2974cb0
-GameCore::Optional<int> GameCore::Definition::RandomEvent_Notification::GetMaxTurn() const {
-    throw "TODO: reconstruct 0x2974cb0";
-}
 // XP2 pending 0x2245fb0
 void GameCore::Definition::RandomEvent_Notification::SetMaxTurn(const GameCore::Optional<int> & maxTurn) {
     throw "TODO: reconstruct 0x2245fb0";
-}
-// XP2 pending 0x2974c90
-GameCore::Optional<int> GameCore::Definition::RandomEvent_Notification::GetMinTurn() const {
-    throw "TODO: reconstruct 0x2974c90";
 }
 // XP2 pending 0x2245fc0
 void GameCore::Definition::RandomEvent_Notification::SetMinTurn(const GameCore::Optional<int> & minTurn) {
@@ -53,17 +41,9 @@ void GameCore::Definition::RandomEvent_Notification::SetNotificationType(const c
 void GameCore::Definition::RandomEvent_Notification::SetRandomEventType(const char * randomEventType) {
     throw "TODO: reconstruct 0x2209510";
 }
-// XP2 pending 0x2974fa0
-const char * GameCore::Definition::RandomEvent_Notification::GetSummary() const {
-    throw "TODO: reconstruct 0x2974fa0";
-}
 // XP2 pending 0x2209550
 void GameCore::Definition::RandomEvent_Notification::SetSummary(const char * summary) {
     throw "TODO: reconstruct 0x2209550";
-}
-// XP2 pending 0x2974f90
-const char * GameCore::Definition::RandomEvent_Notification::GetTitle() const {
-    throw "TODO: reconstruct 0x2974f90";
 }
 // XP2 pending 0x2209570
 void GameCore::Definition::RandomEvent_Notification::SetTitle(const char * title) {

@@ -29,10 +29,6 @@ void GameCore::Definition::DiplomaticAction_XP1::SetCollectionIndex(uint32 index
 const char * GameCore::Definition::DiplomaticAction_XP1::GetTypeName() const {
     throw "TODO: reconstruct 0x231b830";
 }
-// XP2 pending 0x2ab7000
-const char * GameCore::Definition::DiplomaticAction_XP1::GetAllianceType() const {
-    throw "TODO: reconstruct 0x2ab7000";
-}
 // XP2 pending 0x21f2d40
 void GameCore::Definition::DiplomaticAction_XP1::SetAllianceType(const char * allianceType) {
     throw "TODO: reconstruct 0x21f2d40";
@@ -40,10 +36,6 @@ void GameCore::Definition::DiplomaticAction_XP1::SetAllianceType(const char * al
 // XP2 pending 0x21f2da0
 void GameCore::Definition::DiplomaticAction_XP1::SetDiplomaticActionType(const char * diplomaticActionType) {
     throw "TODO: reconstruct 0x21f2da0";
-}
-// XP2 pending 0x2ab6ff0
-bool GameCore::Definition::DiplomaticAction_XP1::IsRequiresAllianceSoonToEnd() const {
-    throw "TODO: reconstruct 0x2ab6ff0";
 }
 // XP2 pending 0x222c350
 void GameCore::Definition::DiplomaticAction_XP1::SetIsRequiresAllianceSoonToEnd(bool requiresAllianceSoonToEnd) {
@@ -61,17 +53,9 @@ void GameCore::Definition::DiplomaticAction_XP1::SetIsRequiresDifferentLateGover
 void GameCore::Definition::DiplomaticAction_XP1::SetRequiresGoldenAgeCommemorationType(const char * requiresGoldenAgeCommemorationType) {
     throw "TODO: reconstruct 0x21f2de0";
 }
-// XP2 pending 0x208ed20
-const GameCore::Definition::Alliance * GameCore::Definition::DiplomaticAction_XP1::GetAllianceReference() const {
-    throw "TODO: reconstruct 0x208ed20";
-}
 // XP2 pending 0x228c0b0
 void GameCore::Definition::DiplomaticAction_XP1::SetAllianceReference(const GameCore::Definition::Alliance * allianceReference) {
     throw "TODO: reconstruct 0x228c0b0";
-}
-// XP2 pending 0x2ab6da0
-const GameCore::Definition::CommemorationType * GameCore::Definition::DiplomaticAction_XP1::GetRequiresGoldenAgeCommemorationTypeReference() const {
-    throw "TODO: reconstruct 0x2ab6da0";
 }
 // XP2 pending 0x228c0e0
 void GameCore::Definition::DiplomaticAction_XP1::SetRequiresGoldenAgeCommemorationTypeReference(const GameCore::Definition::CommemorationType * requiresGoldenAgeCommemorationTypeReference) {

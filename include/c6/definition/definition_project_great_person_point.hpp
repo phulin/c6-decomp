@@ -1,10 +1,16 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class Project_GreatPersonPoint : public IProperties {
 public:
+    const GreatPersonClass* m_GreatPersonClassReference{};
+
+    // Linux XP2 RVA 0x21d60b0
+    [[nodiscard]] const GreatPersonClass* GetGreatPersonClassReference() const { return m_GreatPersonClassReference; }
+
     std::uint32_t m_PointProgressionModelHash{};
     std::int32_t m_PointProgressionParam1{};
     std::int32_t m_Points{};
@@ -55,8 +61,6 @@ public:
     const char * GetProjectType() const;
     // XP2 declaration 0x2206a00
     void SetProjectType(const char * projectType);
-    // XP2 declaration 0x21d60b0  stock definition
-    const GameCore::Definition::GreatPersonClass * GetGreatPersonClassReference() const;
     // XP2 declaration 0x229b920
     void SetGreatPersonClassReference(const GameCore::Definition::GreatPersonClass * greatPersonClassReference);
     // No separate body
@@ -71,7 +75,6 @@ private:
     String::Basic m_GreatPersonClassType;  // offset 0x28
     String::Basic m_PointProgressionModel;  // offset 0x30
     String::Basic m_ProjectType;  // offset 0x38
-    const GameCore::Definition::GreatPersonClass * m_GreatPersonClassReference;  // offset 0x40
     const GameCore::Definition::Project * m_ProjectReference;  // offset 0x48
 #endif // XP2 scaffold
 };

@@ -1,10 +1,30 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class District_TradeRouteYield : public IProperties {
+public:
+    float m_YieldChangeAsDomesticDestination{};
+    float m_YieldChangeAsInternationalDestination{};
+    float m_YieldChangeAsOrigin{};
+    const District* m_DistrictReference{};
+    const Yield* m_YieldReference{};
+
+    // Linux XP2 RVA 0x2c0d6d0
+    [[nodiscard]] const District* GetDistrictReference() const { return m_DistrictReference; }
+    // Linux XP2 RVA 0x2c0d6f0
+    [[nodiscard]] float GetYieldChangeAsDomesticDestination() const { return m_YieldChangeAsDomesticDestination; }
+    // Linux XP2 RVA 0x2c0d700
+    [[nodiscard]] float GetYieldChangeAsInternationalDestination() const { return m_YieldChangeAsInternationalDestination; }
+    // Linux XP2 RVA 0x2c0d6e0
+    [[nodiscard]] float GetYieldChangeAsOrigin() const { return m_YieldChangeAsOrigin; }
+    // Linux XP2 RVA 0x2c0d6c0
+    [[nodiscard]] const Yield* GetYieldReference() const { return m_YieldReference; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::District_TradeRouteYield
-namespace GameCore::Definition {
-class District_TradeRouteYield : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2230b90
     District_TradeRouteYield();
     // XP2 declaration 0x227b280
@@ -30,28 +50,18 @@ public:
     const char * GetDistrictType() const;
     // XP2 declaration 0x21f5a70
     void SetDistrictType(const char * districtType);
-    // XP2 declaration 0x2c0d6f0  stock definition
-    float GetYieldChangeAsDomesticDestination() const;
     // XP2 declaration 0x2230c00
     void SetYieldChangeAsDomesticDestination(float yieldChangeAsDomesticDestination);
-    // XP2 declaration 0x2c0d700  stock definition
-    float GetYieldChangeAsInternationalDestination() const;
     // XP2 declaration 0x2230c10
     void SetYieldChangeAsInternationalDestination(float yieldChangeAsInternationalDestination);
-    // XP2 declaration 0x2c0d6e0  stock definition
-    float GetYieldChangeAsOrigin() const;
     // XP2 declaration 0x2230c20
     void SetYieldChangeAsOrigin(float yieldChangeAsOrigin);
     // No separate body
     const char * GetYieldType() const;
     // XP2 declaration 0x21f5a90
     void SetYieldType(const char * yieldType);
-    // XP2 declaration 0x2c0d6d0  stock definition
-    const GameCore::Definition::District * GetDistrictReference() const;
     // XP2 declaration 0x228fc70
     void SetDistrictReference(const GameCore::Definition::District * districtReference);
-    // XP2 declaration 0x2c0d6c0  stock definition
-    const GameCore::Definition::Yield * GetYieldReference() const;
     // XP2 declaration 0x228fca0
     void SetYieldReference(const GameCore::Definition::Yield * yieldReference);
     // XP2 declaration 0x231bad0
@@ -59,16 +69,11 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    float m_YieldChangeAsDomesticDestination;  // offset 0x18
-    float m_YieldChangeAsInternationalDestination;  // offset 0x1c
-    float m_YieldChangeAsOrigin;  // offset 0x20
     String::Basic m_DistrictType;  // offset 0x28
     String::Basic m_YieldType;  // offset 0x30
-    const GameCore::Definition::District * m_DistrictReference;  // offset 0x38
-    const GameCore::Definition::Yield * m_YieldReference;  // offset 0x40
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::District_TradeRouteYieldCollectionBuilder

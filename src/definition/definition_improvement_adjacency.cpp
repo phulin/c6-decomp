@@ -29,17 +29,9 @@ void GameCore::Definition::Improvement_Adjacency::SetCollectionIndex(uint32 inde
 void GameCore::Definition::Improvement_Adjacency::SetImprovementType(const char * improvementType) {
     throw "TODO: reconstruct 0x21ffc60";
 }
-// XP2 pending 0x2a41300
-const char * GameCore::Definition::Improvement_Adjacency::GetYieldChangeId() const {
-    throw "TODO: reconstruct 0x2a41300";
-}
 // XP2 pending 0x21ffc80
 void GameCore::Definition::Improvement_Adjacency::SetYieldChangeId(const char * yieldChangeId) {
     throw "TODO: reconstruct 0x21ffc80";
-}
-// XP2 pending 0x21d5df0
-const GameCore::Definition::Adjacency_YieldChange * GameCore::Definition::Improvement_Adjacency::GetYieldChangeReference() const {
-    throw "TODO: reconstruct 0x21d5df0";
 }
 // XP2 pending 0x2298a20
 void GameCore::Definition::Improvement_Adjacency::SetYieldChangeReference(const GameCore::Definition::Adjacency_YieldChange * yieldChangeReference) {

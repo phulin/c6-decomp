@@ -1,10 +1,37 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class GoodyHutSubType : public IProperties {
 public:
+    std::string m_GoodyHut{};
+    std::string m_SubTypeGoodyHut{};
+    bool m_MinOneCity{};
+    bool m_UpgradeUnit{};
+    bool m_Experience{};
+    bool m_Relic{};
+    bool m_Trader{};
+    bool m_RequiresUnit{};
+
+    // Linux XP2 RVA 0x29eb680
+    [[nodiscard]] const char* GetGoodyHut() const { return m_GoodyHut.c_str(); }
+    // Linux XP2 RVA 0x242f9a0
+    [[nodiscard]] const char* GetSubTypeGoodyHut() const { return m_SubTypeGoodyHut.c_str(); }
+    // Linux XP2 RVA 0x2b07ba0
+    [[nodiscard]] bool IsExperience() const { return m_Experience; }
+    // Linux XP2 RVA 0x2b07b80
+    [[nodiscard]] bool IsMinOneCity() const { return m_MinOneCity; }
+    // Linux XP2 RVA 0x2b07bc0
+    [[nodiscard]] bool IsRelic() const { return m_Relic; }
+    // Linux XP2 RVA 0x2b07c80
+    [[nodiscard]] bool IsRequiresUnit() const { return m_RequiresUnit; }
+    // Linux XP2 RVA 0x2b07bd0
+    [[nodiscard]] bool IsTrader() const { return m_Trader; }
+    // Linux XP2 RVA 0x2b07b90
+    [[nodiscard]] bool IsUpgradeUnit() const { return m_UpgradeUnit; }
+
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_SubTypeGoodyHutHash{};
     std::int32_t m_Heal{};
@@ -51,44 +78,28 @@ public:
     const char * GetDescription() const;
     // XP2 declaration 0x21fa260
     void SetDescription(const char * description);
-    // XP2 declaration 0x2b07ba0  stock definition
-    bool IsExperience() const;
     // XP2 declaration 0x2235b10
     void SetIsExperience(bool experience);
-    // XP2 declaration 0x29eb680  stock definition
-    const char * GetGoodyHut() const;
     // XP2 declaration 0x21fa2c0
     void SetGoodyHut(const char * goodyHut);
     // XP2 declaration 0x2235b20
     void SetHeal(int32 heal);
-    // XP2 declaration 0x2b07b80  stock definition
-    bool IsMinOneCity() const;
     // XP2 declaration 0x2235b30
     void SetIsMinOneCity(bool minOneCity);
     // No separate body
     const char * GetModifierID() const;
     // XP2 declaration 0x21fa2e0
     void SetModifierID(const char * modifierID);
-    // XP2 declaration 0x2b07bc0  stock definition
-    bool IsRelic() const;
     // XP2 declaration 0x2235b40
     void SetIsRelic(bool relic);
-    // XP2 declaration 0x2b07c80  stock definition
-    bool IsRequiresUnit() const;
     // XP2 declaration 0x2235b50
     void SetIsRequiresUnit(bool requiresUnit);
-    // XP2 declaration 0x242f9a0  stock definition
-    const char * GetSubTypeGoodyHut() const;
     // XP2 declaration 0x21fa300
     void SetSubTypeGoodyHut(const char * subTypeGoodyHut);
-    // XP2 declaration 0x2b07bd0  stock definition
-    bool IsTrader() const;
     // XP2 declaration 0x2235b60
     void SetIsTrader(bool trader);
     // XP2 declaration 0x2235b70
     void SetTurn(int32 turn);
-    // XP2 declaration 0x2b07b90  stock definition
-    bool IsUpgradeUnit() const;
     // XP2 declaration 0x2235b80
     void SetIsUpgradeUnit(bool upgradeUnit);
     // XP2 declaration 0x2235b90
@@ -97,16 +108,8 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    String::Basic m_GoodyHut;  // offset 0x28
     String::Basic m_ModifierID;  // offset 0x30
-    String::Basic m_SubTypeGoodyHut;  // offset 0x38
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_Description;  // offset 0x40
-    bool m_Experience : 1;  // offset 0x50
-    bool m_MinOneCity : 1;  // offset 0x50
-    bool m_Relic : 1;  // offset 0x50
-    bool m_RequiresUnit : 1;  // offset 0x50
-    bool m_Trader : 1;  // offset 0x50
-    bool m_UpgradeUnit : 1;  // offset 0x50
 #endif // XP2 scaffold
 };
 }

@@ -1,10 +1,16 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class Resource_Harvest : public IProperties {
 public:
+    const Technology* m_PrereqTechReference{};
+
+    // Linux XP2 RVA 0x26d1530
+    [[nodiscard]] const Technology* GetPrereqTechReference() const { return m_PrereqTechReference; }
+
     std::uint32_t m_YieldTypeHash{};
     std::int32_t m_Amount{};
 
@@ -50,8 +56,6 @@ public:
     const char * GetYieldType() const;
     // XP2 declaration 0x2215e40
     void SetYieldType(const char * yieldType);
-    // XP2 declaration 0x26d1530  stock definition
-    const GameCore::Definition::Technology * GetPrereqTechReference() const;
     // XP2 declaration 0x2320540
     void SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference);
     // XP2 declaration 0x21d6810
@@ -66,7 +70,6 @@ private:
     String::Basic m_ResourceType;  // offset 0x20
     String::Basic m_YieldType;  // offset 0x28
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_PrereqTech;  // offset 0x30
-    const GameCore::Definition::Technology * m_PrereqTechReference;  // offset 0x40
     const GameCore::Definition::Yield * m_YieldReference;  // offset 0x48
 #endif // XP2 scaffold
 };

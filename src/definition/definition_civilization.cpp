@@ -25,29 +25,13 @@ void GameCore::Definition::Civilization::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::Civilization::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22b7500";
 }
-// XP2 pending 0x231b360
-const char * GameCore::Definition::Civilization::GetTypeName() const {
-    throw "TODO: reconstruct 0x231b360";
-}
-// XP2 pending 0x28e8a60
-const char * GameCore::Definition::Civilization::GetAdjective() const {
-    throw "TODO: reconstruct 0x28e8a60";
-}
 // XP2 pending 0x21ef930
 void GameCore::Definition::Civilization::SetAdjective(const char * adjective) {
     throw "TODO: reconstruct 0x21ef930";
 }
-// XP2 pending 0x1fce2b0
-const char * GameCore::Definition::Civilization::GetCivilizationType() const {
-    throw "TODO: reconstruct 0x1fce2b0";
-}
 // XP2 pending 0x21ef950
 void GameCore::Definition::Civilization::SetCivilizationType(const char * civilizationType) {
     throw "TODO: reconstruct 0x21ef950";
-}
-// XP2 pending 0x28e8a20
-const char * GameCore::Definition::Civilization::GetDescription() const {
-    throw "TODO: reconstruct 0x28e8a20";
 }
 // XP2 pending 0x21ef990
 void GameCore::Definition::Civilization::SetDescription(const char * description) {
@@ -57,10 +41,6 @@ void GameCore::Definition::Civilization::SetDescription(const char * description
 void GameCore::Definition::Civilization::SetEthnicity(const char * ethnicity) {
     throw "TODO: reconstruct 0x21ef9f0";
 }
-// XP2 pending 0x264cfe0
-const char * GameCore::Definition::Civilization::GetName() const {
-    throw "TODO: reconstruct 0x264cfe0";
-}
 // XP2 pending 0x21efa50
 void GameCore::Definition::Civilization::SetName(const char * name) {
     throw "TODO: reconstruct 0x21efa50";
@@ -69,17 +49,9 @@ void GameCore::Definition::Civilization::SetName(const char * name) {
 void GameCore::Definition::Civilization::SetRandomCityNameDepth(int32 randomCityNameDepth) {
     throw "TODO: reconstruct 0x2229a90";
 }
-// XP2 pending 0x28e8a50
-const char * GameCore::Definition::Civilization::GetStartingCivilizationLevelType() const {
-    throw "TODO: reconstruct 0x28e8a50";
-}
 // XP2 pending 0x21efa70
 void GameCore::Definition::Civilization::SetStartingCivilizationLevelType(const char * startingCivilizationLevelType) {
     throw "TODO: reconstruct 0x21efa70";
-}
-// XP2 pending 0x29b3640
-const GameCore::Definition::CivilizationCitizenNameReferenceCollection & GameCore::Definition::Civilization::GetCitizenNameCollection() const {
-    throw "TODO: reconstruct 0x29b3640";
 }
 // XP2 pending 0x22899e0
 void GameCore::Definition::Civilization::SetCitizenNameCollection(GameCore::Definition::CivilizationCitizenNameReferenceCollection && citizenNameCollection) {
@@ -112,10 +84,6 @@ void GameCore::Definition::Civilization::SetStartBiasRiverCollection(GameCore::D
 // XP2 pending 0x228aee0
 void GameCore::Definition::Civilization::SetStartBiasTerrainCollection(GameCore::Definition::StartBiasTerrainReferenceCollection && startBiasTerrainCollection) {
     throw "TODO: reconstruct 0x228aee0";
-}
-// XP2 pending 0x2425a00
-const GameCore::Definition::TraitReferenceCollection & GameCore::Definition::Civilization::GetTraitCollection() const {
-    throw "TODO: reconstruct 0x2425a00";
 }
 // XP2 pending 0x228afa0
 void GameCore::Definition::Civilization::SetTraitCollection(GameCore::Definition::TraitReferenceCollection && traitCollection) {

@@ -25,10 +25,6 @@ void GameCore::Definition::NamedRiverCivilization::SetDatabaseRowId(int32 rowId)
 void GameCore::Definition::NamedRiverCivilization::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22ec320";
 }
-// XP2 pending 0x2dea240
-const char * GameCore::Definition::NamedRiverCivilization::GetCivilizationType() const {
-    throw "TODO: reconstruct 0x2dea240";
-}
 // XP2 pending 0x22041c0
 void GameCore::Definition::NamedRiverCivilization::SetCivilizationType(const char * civilizationType) {
     throw "TODO: reconstruct 0x22041c0";
@@ -36,10 +32,6 @@ void GameCore::Definition::NamedRiverCivilization::SetCivilizationType(const cha
 // XP2 pending 0x22041e0
 void GameCore::Definition::NamedRiverCivilization::SetNamedRiverType(const char * namedRiverType) {
     throw "TODO: reconstruct 0x22041e0";
-}
-// XP2 pending 0x2dea250
-const GameCore::Definition::NamedRiver * GameCore::Definition::NamedRiverCivilization::GetNamedRiverReference() const {
-    throw "TODO: reconstruct 0x2dea250";
 }
 // XP2 pending 0x229a430
 void GameCore::Definition::NamedRiverCivilization::SetNamedRiverReference(const GameCore::Definition::NamedRiver * namedRiverReference) {

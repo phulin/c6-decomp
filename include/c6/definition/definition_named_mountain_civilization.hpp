@@ -1,10 +1,21 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class NamedMountainCivilization : public IProperties {
+public:
+    std::string m_CivilizationType{};
+    const NamedMountain* m_NamedMountainReference{};
+
+    // Linux XP2 RVA 0x2df2ba0
+    [[nodiscard]] const char* GetCivilizationType() const { return m_CivilizationType.c_str(); }
+    // Linux XP2 RVA 0x2df2bb0
+    [[nodiscard]] const NamedMountain* GetNamedMountainReference() const { return m_NamedMountainReference; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::NamedMountainCivilization
-namespace GameCore::Definition {
-class NamedMountainCivilization : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x22401c0
     NamedMountainCivilization();
     // XP2 declaration 0x227e3e0
@@ -26,16 +37,12 @@ public:
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22eacc0
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x2df2ba0  stock definition
-    const char * GetCivilizationType() const;
     // XP2 declaration 0x2203d20
     void SetCivilizationType(const char * civilizationType);
     // No separate body
     const char * GetNamedMountainType() const;
     // XP2 declaration 0x2203d40
     void SetNamedMountainType(const char * namedMountainType);
-    // XP2 declaration 0x2df2bb0
-    const GameCore::Definition::NamedMountain * GetNamedMountainReference() const;
     // XP2 declaration 0x229a210
     void SetNamedMountainReference(const GameCore::Definition::NamedMountain * namedMountainReference);
     // XP2 declaration 0x231d1d0
@@ -43,12 +50,10 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    String::Basic m_CivilizationType;  // offset 0x18
     String::Basic m_NamedMountainType;  // offset 0x20
-    const GameCore::Definition::NamedMountain * m_NamedMountainReference;  // offset 0x28
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::NamedMountainCivilizationCollectionBuilder

@@ -29,10 +29,6 @@ const char * GameCore::Definition::ResourceIndustry::GetTypeName() const {
 void GameCore::Definition::ResourceIndustry::SetResourceEffect(const char * resourceEffect) {
     throw "TODO: reconstruct 0x2215760";
 }
-// XP2 pending 0x2d987a0
-const char * GameCore::Definition::ResourceIndustry::GetResourceEffectTExt() const {
-    throw "TODO: reconstruct 0x2d987a0";
-}
 // XP2 pending 0x22157c0
 void GameCore::Definition::ResourceIndustry::SetResourceEffectTExt(const char * resourceEffectTExt) {
     throw "TODO: reconstruct 0x22157c0";

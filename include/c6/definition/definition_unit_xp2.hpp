@@ -1,10 +1,31 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class Unit_XP2 : public IProperties {
 public:
+    std::optional<std::string> m_ResourceMaintenanceType{};
+    bool m_TourismBombPossible{};
+    bool m_MajorCivOnly{};
+    bool m_CanFormMilitaryFormation{};
+    bool m_CanEarnExperience{};
+    const Resource* m_ResourceReference{};
+
+    // Linux XP2 RVA 0x2bab2a0
+    [[nodiscard]] const char* GetResourceMaintenanceType() const { return m_ResourceMaintenanceType ? m_ResourceMaintenanceType->c_str() : nullptr; }
+    // Linux XP2 RVA 0x21c11b0
+    [[nodiscard]] const Resource* GetResourceReference() const { return m_ResourceReference; }
+    // Linux XP2 RVA 0x2c19260
+    [[nodiscard]] bool IsCanEarnExperience() const { return m_CanEarnExperience; }
+    // Linux XP2 RVA 0x285fab0
+    [[nodiscard]] bool IsCanFormMilitaryFormation() const { return m_CanFormMilitaryFormation; }
+    // Linux XP2 RVA 0x2832740
+    [[nodiscard]] bool IsMajorCivOnly() const { return m_MajorCivOnly; }
+    // Linux XP2 RVA 0x21d64c0
+    [[nodiscard]] bool IsTourismBombPossible() const { return m_TourismBombPossible; }
+
     std::uint32_t m_UnitTypeHash{};
     std::uint32_t m_ResourceMaintenanceTypeHash{};
     std::int32_t m_ResourceCost{};
@@ -51,34 +72,24 @@ public:
     bool IsCanCauseDisasters() const;
     // XP2 declaration 0x2277490
     void SetIsCanCauseDisasters(bool canCauseDisasters);
-    // XP2 declaration 0x2c19260  stock definition
-    bool IsCanEarnExperience() const;
     // XP2 declaration 0x22774a0
     void SetIsCanEarnExperience(bool canEarnExperience);
-    // XP2 declaration 0x285fab0  stock definition
-    bool IsCanFormMilitaryFormation() const;
     // XP2 declaration 0x22774b0
     void SetIsCanFormMilitaryFormation(bool canFormMilitaryFormation);
     // No separate body
     bool IsCanSacrificeUnits() const;
     // XP2 declaration 0x22774c0
     void SetIsCanSacrificeUnits(bool canSacrificeUnits);
-    // XP2 declaration 0x2832740  stock definition
-    bool IsMajorCivOnly() const;
     // XP2 declaration 0x22774d0
     void SetIsMajorCivOnly(bool majorCivOnly);
     // XP2 declaration 0x22774e0
     void SetResourceCost(int32 resourceCost);
     // XP2 declaration 0x22774f0
     void SetResourceMaintenanceAmount(int32 resourceMaintenanceAmount);
-    // XP2 declaration 0x2bab2a0  stock definition
-    const char * GetResourceMaintenanceType() const;
     // XP2 declaration 0x221e960
     void SetResourceMaintenanceType(const char * resourceMaintenanceType);
     // XP2 declaration 0x2277500
     void SetTourismBomb(int32 tourismBomb);
-    // XP2 declaration 0x21d64c0  stock definition
-    bool IsTourismBombPossible() const;
     // XP2 declaration 0x2277510
     void SetIsTourismBombPossible(bool tourismBombPossible);
     // No separate body
@@ -87,8 +98,6 @@ public:
     uint32 GetUnitTypeHash() const;
     // XP2 declaration 0x221e9e0
     void SetUnitType(const char * unitType);
-    // XP2 declaration 0x21c11b0  stock definition
-    const GameCore::Definition::Resource * GetResourceReference() const;
     // XP2 declaration 0x2325800
     void SetResourceReference(const GameCore::Definition::Resource * resourceReference);
     // XP2 declaration 0x231ee10
@@ -97,14 +106,8 @@ private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
     String::Basic m_UnitType;  // offset 0x30
-    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_ResourceMaintenanceType;  // offset 0x38
     bool m_CanCauseDisasters : 1;  // offset 0x48
-    bool m_CanEarnExperience : 1;  // offset 0x48
-    bool m_CanFormMilitaryFormation : 1;  // offset 0x48
     bool m_CanSacrificeUnits : 1;  // offset 0x48
-    bool m_MajorCivOnly : 1;  // offset 0x48
-    bool m_TourismBombPossible : 1;  // offset 0x48
-    const GameCore::Definition::Resource * m_ResourceReference;  // offset 0x50
 #endif // XP2 scaffold
 };
 }

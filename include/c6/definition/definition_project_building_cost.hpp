@@ -1,10 +1,16 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class Project_BuildingCost : public IProperties {
 public:
+    const Building* m_ConsumedBuildingReference{};
+
+    // Linux XP2 RVA 0x21d6200
+    [[nodiscard]] const Building* GetConsumedBuildingReference() const { return m_ConsumedBuildingReference; }
+
     std::uint32_t m_ProjectTypeHash{};
 
     // Linux XP2 RVA 0x285fd90
@@ -43,8 +49,6 @@ public:
     const char * GetProjectType() const;
     // XP2 declaration 0x2206880
     void SetProjectType(const char * projectType);
-    // XP2 declaration 0x21d6200  stock definition
-    const GameCore::Definition::Building * GetConsumedBuildingReference() const;
     // XP2 declaration 0x229b8a0
     void SetConsumedBuildingReference(const GameCore::Definition::Building * consumedBuildingReference);
     // No separate body
@@ -59,7 +63,6 @@ private:
     uint32 m_ConsumedBuildingTypeHash;  // offset 0x18
     String::Basic m_ConsumedBuildingType;  // offset 0x20
     String::Basic m_ProjectType;  // offset 0x28
-    const GameCore::Definition::Building * m_ConsumedBuildingReference;  // offset 0x30
     const GameCore::Definition::Project * m_ProjectReference;  // offset 0x38
 #endif // XP2 scaffold
 };

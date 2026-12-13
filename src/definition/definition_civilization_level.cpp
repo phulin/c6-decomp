@@ -41,17 +41,9 @@ bool GameCore::Definition::CivilizationLevel::IsCanAnnexTilesWithCulture() const
 void GameCore::Definition::CivilizationLevel::SetIsCanAnnexTilesWithCulture(bool canAnnexTilesWithCulture) {
     throw "TODO: reconstruct 0x222a5a0";
 }
-// XP2 pending 0x28897f0
-bool GameCore::Definition::CivilizationLevel::IsCanAnnexTilesWithGold() const {
-    throw "TODO: reconstruct 0x28897f0";
-}
 // XP2 pending 0x222a5b0
 void GameCore::Definition::CivilizationLevel::SetIsCanAnnexTilesWithGold(bool canAnnexTilesWithGold) {
     throw "TODO: reconstruct 0x222a5b0";
-}
-// XP2 pending 0x2883140
-bool GameCore::Definition::CivilizationLevel::IsCanAnnexTilesWithReceivedInfluence() const {
-    throw "TODO: reconstruct 0x2883140";
 }
 // XP2 pending 0x222a5d0
 void GameCore::Definition::CivilizationLevel::SetIsCanAnnexTilesWithReceivedInfluence(bool canAnnexTilesWithReceivedInfluence) {
@@ -65,33 +57,17 @@ bool GameCore::Definition::CivilizationLevel::IsCanBuildWonders() const {
 void GameCore::Definition::CivilizationLevel::SetIsCanBuildWonders(bool canBuildWonders) {
     throw "TODO: reconstruct 0x222a5f0";
 }
-// XP2 pending 0x2b144e0
-bool GameCore::Definition::CivilizationLevel::IsCanEarnGreatPeople() const {
-    throw "TODO: reconstruct 0x2b144e0";
-}
 // XP2 pending 0x222a610
 void GameCore::Definition::CivilizationLevel::SetIsCanEarnGreatPeople(bool canEarnGreatPeople) {
     throw "TODO: reconstruct 0x222a610";
-}
-// XP2 pending 0x2bab5f0
-bool GameCore::Definition::CivilizationLevel::IsCanFoundCities() const {
-    throw "TODO: reconstruct 0x2bab5f0";
 }
 // XP2 pending 0x222a630
 void GameCore::Definition::CivilizationLevel::SetIsCanFoundCities(bool canFoundCities) {
     throw "TODO: reconstruct 0x222a630";
 }
-// XP2 pending 0x2b25850
-bool GameCore::Definition::CivilizationLevel::IsCanGiveInfluence() const {
-    throw "TODO: reconstruct 0x2b25850";
-}
 // XP2 pending 0x222a650
 void GameCore::Definition::CivilizationLevel::SetIsCanGiveInfluence(bool canGiveInfluence) {
     throw "TODO: reconstruct 0x222a650";
-}
-// XP2 pending 0x2b259a0
-bool GameCore::Definition::CivilizationLevel::IsCanReceiveInfluence() const {
-    throw "TODO: reconstruct 0x2b259a0";
 }
 // XP2 pending 0x222a670
 void GameCore::Definition::CivilizationLevel::SetIsCanReceiveInfluence(bool canReceiveInfluence) {
@@ -104,10 +80,6 @@ uint32 GameCore::Definition::CivilizationLevel::GetCivilizationLevelTypeHash() c
 // XP2 pending 0x21eff10
 void GameCore::Definition::CivilizationLevel::SetCivilizationLevelType(const char * civilizationLevelType) {
     throw "TODO: reconstruct 0x21eff10";
-}
-// XP2 pending 0x2bcd3b0
-bool GameCore::Definition::CivilizationLevel::IsIgnoresUnitStrategicResourceRequirements() const {
-    throw "TODO: reconstruct 0x2bcd3b0";
 }
 // XP2 pending 0x222a690
 void GameCore::Definition::CivilizationLevel::SetIsIgnoresUnitStrategicResourceRequirements(bool ignoresUnitStrategicResourceRequirements) {

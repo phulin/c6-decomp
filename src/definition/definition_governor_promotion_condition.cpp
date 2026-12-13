@@ -45,10 +45,6 @@ void GameCore::Definition::GovernorPromotionCondition::SetGovernorPromotionType(
 void GameCore::Definition::GovernorPromotionCondition::SetIsHiddenWithoutPrereqs(bool hiddenWithoutPrereqs) {
     throw "TODO: reconstruct 0x2237070";
 }
-// XP2 pending 0x2b0d950
-const GameCore::Definition::Era * GameCore::Definition::GovernorPromotionCondition::GetEarliestGameEraReference() const {
-    throw "TODO: reconstruct 0x2b0d950";
-}
 // XP2 pending 0x2295a40
 void GameCore::Definition::GovernorPromotionCondition::SetEarliestGameEraReference(const GameCore::Definition::Era * earliestGameEraReference) {
     throw "TODO: reconstruct 0x2295a40";

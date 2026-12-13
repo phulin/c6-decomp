@@ -45,25 +45,13 @@ const char * GameCore::Definition::Quest::GetInstanceDescription() const {
 void GameCore::Definition::Quest::SetInstanceDescription(const char * instanceDescription) {
     throw "TODO: reconstruct 0x2207a00";
 }
-// XP2 pending 0x2c97070
-const char * GameCore::Definition::Quest::GetInstanceName() const {
-    throw "TODO: reconstruct 0x2c97070";
-}
 // XP2 pending 0x2207a60
 void GameCore::Definition::Quest::SetInstanceName(const char * instanceName) {
     throw "TODO: reconstruct 0x2207a60";
 }
-// XP2 pending 0x2c95780
-const char * GameCore::Definition::Quest::GetInstanceReward() const {
-    throw "TODO: reconstruct 0x2c95780";
-}
 // XP2 pending 0x2207ac0
 void GameCore::Definition::Quest::SetInstanceReward(const char * instanceReward) {
     throw "TODO: reconstruct 0x2207ac0";
-}
-// XP2 pending 0x2c95760
-const char * GameCore::Definition::Quest::GetName() const {
-    throw "TODO: reconstruct 0x2c95760";
 }
 // XP2 pending 0x2207b20
 void GameCore::Definition::Quest::SetName(const char * name) {
@@ -72,10 +60,6 @@ void GameCore::Definition::Quest::SetName(const char * name) {
 // XP2 pending 0x2207b40
 void GameCore::Definition::Quest::SetQuestType(const char * questType) {
     throw "TODO: reconstruct 0x2207b40";
-}
-// XP2 pending 0x2c957b0
-const char * GameCore::Definition::Quest::GetReward() const {
-    throw "TODO: reconstruct 0x2c957b0";
 }
 // XP2 pending 0x2207b80
 void GameCore::Definition::Quest::SetReward(const char * reward) {

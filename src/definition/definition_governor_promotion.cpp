@@ -25,14 +25,6 @@ void GameCore::Definition::GovernorPromotion::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::GovernorPromotion::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22d5bd0";
 }
-// XP2 pending 0x231c600
-const char * GameCore::Definition::GovernorPromotion::GetTypeName() const {
-    throw "TODO: reconstruct 0x231c600";
-}
-// XP2 pending 0x2b0d850
-bool GameCore::Definition::GovernorPromotion::IsBaseAbility() const {
-    throw "TODO: reconstruct 0x2b0d850";
-}
 // XP2 pending 0x2236d70
 void GameCore::Definition::GovernorPromotion::SetIsBaseAbility(bool baseAbility) {
     throw "TODO: reconstruct 0x2236d70";
@@ -73,17 +65,9 @@ const char * GameCore::Definition::GovernorPromotion::GetName() const {
 void GameCore::Definition::GovernorPromotion::SetName(const char * name) {
     throw "TODO: reconstruct 0x21fb9a0";
 }
-// XP2 pending 0x21d5cd0
-const GameCore::Definition::GovernorReferenceCollection & GameCore::Definition::GovernorPromotion::GetGovernorCollection() const {
-    throw "TODO: reconstruct 0x21d5cd0";
-}
 // XP2 pending 0x2295920
 void GameCore::Definition::GovernorPromotion::SetGovernorCollection(GameCore::Definition::GovernorReferenceCollection && governorCollection) {
     throw "TODO: reconstruct 0x2295920";
-}
-// XP2 pending 0x2b0d910
-const GameCore::Definition::GovernorPromotionReferenceCollection & GameCore::Definition::GovernorPromotion::GetPrereqGovernorPromotions() const {
-    throw "TODO: reconstruct 0x2b0d910";
 }
 // XP2 pending 0x22959e0
 void GameCore::Definition::GovernorPromotion::SetPrereqGovernorPromotions(GameCore::Definition::GovernorPromotionReferenceCollection && prereqGovernorPromotions) {

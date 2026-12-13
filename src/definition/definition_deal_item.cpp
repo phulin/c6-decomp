@@ -25,10 +25,6 @@ void GameCore::Definition::DealItem::SetCollectionIndex(uint32 index) {
 const char * GameCore::Definition::DealItem::GetTypeName() const {
     throw "TODO: reconstruct 0x231b630";
 }
-// XP2 pending 0x2c70eb0
-bool GameCore::Definition::DealItem::IsAllowDurationTrade() const {
-    throw "TODO: reconstruct 0x2c70eb0";
-}
 // XP2 pending 0x222b5b0
 void GameCore::Definition::DealItem::SetIsAllowDurationTrade(bool allowDurationTrade) {
     throw "TODO: reconstruct 0x222b5b0";

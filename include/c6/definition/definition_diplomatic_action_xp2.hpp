@@ -1,10 +1,16 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class DiplomaticAction_XP2 : public IProperties {
 public:
+    std::optional<std::string> m_RequiredPromise{};
+
+    // Linux XP2 RVA 0x2ab70a0
+    [[nodiscard]] const char* GetRequiredPromise() const { return m_RequiredPromise ? m_RequiredPromise->c_str() : nullptr; }
+
     std::uint32_t m_DiplomaticActionTypeHash{};
     std::uint32_t m_PromiseTypeHash{};
     std::uint32_t m_RequiredPromiseHash{};
@@ -70,8 +76,6 @@ public:
     const char * GetPromiseType() const;
     // XP2 declaration 0x21f3020
     void SetPromiseType(const char * promiseType);
-    // XP2 declaration 0x2ab70a0  stock definition
-    const char * GetRequiredPromise() const;
     // XP2 declaration 0x21f30a0
     void SetRequiredPromise(const char * requiredPromise);
     // XP2 declaration 0x231b860
@@ -82,7 +86,6 @@ private:
     int32 m_GrievanceCost;  // offset 0x28
     String::Basic m_DiplomaticActionType;  // offset 0x38
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_PromiseType;  // offset 0x40
-    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_RequiredPromise;  // offset 0x50
 #endif // XP2 scaffold
 };
 }

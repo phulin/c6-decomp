@@ -1,10 +1,25 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class Quest : public IProperties {
 public:
+    std::string m_Name{};
+    std::string m_Reward{};
+    std::optional<std::string> m_InstanceName{};
+    std::optional<std::string> m_InstanceReward{};
+
+    // Linux XP2 RVA 0x2c97070
+    [[nodiscard]] const char* GetInstanceName() const { return m_InstanceName ? m_InstanceName->c_str() : nullptr; }
+    // Linux XP2 RVA 0x2c95780
+    [[nodiscard]] const char* GetInstanceReward() const { return m_InstanceReward ? m_InstanceReward->c_str() : nullptr; }
+    // Linux XP2 RVA 0x2c95760
+    [[nodiscard]] const char* GetName() const { return m_Name.c_str(); }
+    // Linux XP2 RVA 0x2c957b0
+    [[nodiscard]] const char* GetReward() const { return m_Reward.c_str(); }
+
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_QuestTypeHash{};
 
@@ -48,16 +63,10 @@ public:
     const char * GetInstanceDescription() const;
     // XP2 declaration 0x2207a00
     void SetInstanceDescription(const char * instanceDescription);
-    // XP2 declaration 0x2c97070  stock definition
-    const char * GetInstanceName() const;
     // XP2 declaration 0x2207a60
     void SetInstanceName(const char * instanceName);
-    // XP2 declaration 0x2c95780  stock definition
-    const char * GetInstanceReward() const;
     // XP2 declaration 0x2207ac0
     void SetInstanceReward(const char * instanceReward);
-    // XP2 declaration 0x2c95760
-    const char * GetName() const;
     // XP2 declaration 0x2207b20
     void SetName(const char * name);
     // No separate body
@@ -66,8 +75,6 @@ public:
     uint32 GetQuestTypeHash() const;
     // XP2 declaration 0x2207b40
     void SetQuestType(const char * questType);
-    // XP2 declaration 0x2c957b0  stock definition
-    const char * GetReward() const;
     // XP2 declaration 0x2207b80
     void SetReward(const char * reward);
     // XP2 declaration 0x231d840
@@ -76,12 +83,8 @@ private:
     int32 m_DatabaseRowId;  // offset 0x10
     String::Basic m_Description;  // offset 0x20
     String::Basic m_IconString;  // offset 0x28
-    String::Basic m_Name;  // offset 0x30
     String::Basic m_QuestType;  // offset 0x38
-    String::Basic m_Reward;  // offset 0x40
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_InstanceDescription;  // offset 0x48
-    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_InstanceName;  // offset 0x58
-    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_InstanceReward;  // offset 0x68
 #endif // XP2 scaffold
 };
 }

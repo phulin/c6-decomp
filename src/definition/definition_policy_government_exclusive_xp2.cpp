@@ -21,17 +21,9 @@ void GameCore::Definition::Policy_GovernmentExclusive_XP2::SetDatabaseRowId(int3
 void GameCore::Definition::Policy_GovernmentExclusive_XP2::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22f0010";
 }
-// XP2 pending 0x2a80f40
-const char * GameCore::Definition::Policy_GovernmentExclusive_XP2::GetGovernmentType() const {
-    throw "TODO: reconstruct 0x2a80f40";
-}
 // XP2 pending 0x2205830
 void GameCore::Definition::Policy_GovernmentExclusive_XP2::SetGovernmentType(const char * governmentType) {
     throw "TODO: reconstruct 0x2205830";
-}
-// XP2 pending 0x2a80f10
-const char * GameCore::Definition::Policy_GovernmentExclusive_XP2::GetPolicyType() const {
-    throw "TODO: reconstruct 0x2a80f10";
 }
 // XP2 pending 0x2205890
 void GameCore::Definition::Policy_GovernmentExclusive_XP2::SetPolicyType(const char * policyType) {

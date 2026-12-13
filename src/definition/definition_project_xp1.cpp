@@ -25,10 +25,6 @@ void GameCore::Definition::Project_XP1::SetCollectionIndex(uint32 index) {
 const char * GameCore::Definition::Project_XP1::GetTypeName() const {
     throw "TODO: reconstruct 0x231d670";
 }
-// XP2 pending 0x21d6180
-float GameCore::Definition::Project_XP1::GetIdentityPerCitizenChange() const {
-    throw "TODO: reconstruct 0x21d6180";
-}
 // XP2 pending 0x2243860
 void GameCore::Definition::Project_XP1::SetIdentityPerCitizenChange(float identityPerCitizenChange) {
     throw "TODO: reconstruct 0x2243860";
@@ -36,10 +32,6 @@ void GameCore::Definition::Project_XP1::SetIdentityPerCitizenChange(float identi
 // XP2 pending 0x2206f00
 void GameCore::Definition::Project_XP1::SetProjectType(const char * projectType) {
     throw "TODO: reconstruct 0x2206f00";
-}
-// XP2 pending 0x285fd30
-bool GameCore::Definition::Project_XP1::IsUnlocksFromEffect() const {
-    throw "TODO: reconstruct 0x285fd30";
 }
 // XP2 pending 0x2243870
 void GameCore::Definition::Project_XP1::SetIsUnlocksFromEffect(bool unlocksFromEffect) {

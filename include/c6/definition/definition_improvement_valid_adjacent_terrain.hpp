@@ -1,10 +1,18 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Improvement_ValidAdjacentTerrain : public IProperties {
+public:
+    const Terrain* m_TerrainReference{};
+
+    // Linux XP2 RVA 0x2a3e460
+    [[nodiscard]] const Terrain* GetTerrainReference() const { return m_TerrainReference; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Improvement_ValidAdjacentTerrain
-namespace GameCore::Definition {
-class Improvement_ValidAdjacentTerrain : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x223c6e0
     Improvement_ValidAdjacentTerrain();
     // XP2 declaration 0x227d820
@@ -38,8 +46,6 @@ public:
     const GameCore::Definition::Improvement * GetImprovementReference() const;
     // XP2 declaration 0x2298d00
     void SetImprovementReference(const GameCore::Definition::Improvement * improvementReference);
-    // XP2 declaration 0x2a3e460  stock definition
-    const GameCore::Definition::Terrain * GetTerrainReference() const;
     // XP2 declaration 0x2298d30
     void SetTerrainReference(const GameCore::Definition::Terrain * terrainReference);
     // XP2 declaration 0x231cb40
@@ -50,10 +56,9 @@ private:
     String::Basic m_ImprovementType;  // offset 0x18
     String::Basic m_TerrainType;  // offset 0x20
     const GameCore::Definition::Improvement * m_ImprovementReference;  // offset 0x28
-    const GameCore::Definition::Terrain * m_TerrainReference;  // offset 0x30
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Improvement_ValidAdjacentTerrainCollectionBuilder

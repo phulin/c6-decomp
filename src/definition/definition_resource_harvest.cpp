@@ -41,10 +41,6 @@ void GameCore::Definition::Resource_Harvest::SetResourceType(const char * resour
 void GameCore::Definition::Resource_Harvest::SetYieldType(const char * yieldType) {
     throw "TODO: reconstruct 0x2215e40";
 }
-// XP2 pending 0x26d1530
-const GameCore::Definition::Technology * GameCore::Definition::Resource_Harvest::GetPrereqTechReference() const {
-    throw "TODO: reconstruct 0x26d1530";
-}
 // XP2 pending 0x2320540
 void GameCore::Definition::Resource_Harvest::SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference) {
     throw "TODO: reconstruct 0x2320540";

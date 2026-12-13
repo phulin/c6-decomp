@@ -1,10 +1,16 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class ProjectPrereq : public IProperties {
 public:
+    const Project* m_PrereqProjectReference{};
+
+    // Linux XP2 RVA 0x1fe2920
+    [[nodiscard]] const Project* GetPrereqProjectReference() const { return m_PrereqProjectReference; }
+
     std::int32_t m_MinimumPlayerInstances{};
 
     // Linux XP2 RVA 0x285fd60
@@ -43,8 +49,6 @@ public:
     const char * GetProjectType() const;
     // XP2 declaration 0x2206720
     void SetProjectType(const char * projectType);
-    // XP2 declaration 0x1fe2920  stock definition
-    const GameCore::Definition::Project * GetPrereqProjectReference() const;
     // XP2 declaration 0x229b810
     void SetPrereqProjectReference(const GameCore::Definition::Project * prereqProjectReference);
     // XP2 declaration 0x21d5fe0
@@ -58,7 +62,6 @@ private:
     uint32 m_CollectionIndex;  // offset 0x14
     String::Basic m_PrereqProjectType;  // offset 0x20
     String::Basic m_ProjectType;  // offset 0x28
-    const GameCore::Definition::Project * m_PrereqProjectReference;  // offset 0x30
     const GameCore::Definition::Project * m_ProjectReference;  // offset 0x38
 #endif // XP2 scaffold
 };

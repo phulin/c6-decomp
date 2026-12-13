@@ -37,10 +37,6 @@ void GameCore::Definition::Unit_BuildingPrereq::SetPrereqBuilding(const char * p
 void GameCore::Definition::Unit_BuildingPrereq::SetUnit(const char * unit) {
     throw "TODO: reconstruct 0x221e390";
 }
-// XP2 pending 0x2869280
-const GameCore::Definition::Building * GameCore::Definition::Unit_BuildingPrereq::GetPrereqBuildingReference() const {
-    throw "TODO: reconstruct 0x2869280";
-}
 // XP2 pending 0x2325790
 void GameCore::Definition::Unit_BuildingPrereq::SetPrereqBuildingReference(const GameCore::Definition::Building * prereqBuildingReference) {
     throw "TODO: reconstruct 0x2325790";

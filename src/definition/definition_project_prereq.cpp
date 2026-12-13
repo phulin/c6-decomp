@@ -37,10 +37,6 @@ void GameCore::Definition::ProjectPrereq::SetPrereqProjectType(const char * prer
 void GameCore::Definition::ProjectPrereq::SetProjectType(const char * projectType) {
     throw "TODO: reconstruct 0x2206720";
 }
-// XP2 pending 0x1fe2920
-const GameCore::Definition::Project * GameCore::Definition::ProjectPrereq::GetPrereqProjectReference() const {
-    throw "TODO: reconstruct 0x1fe2920";
-}
 // XP2 pending 0x229b810
 void GameCore::Definition::ProjectPrereq::SetPrereqProjectReference(const GameCore::Definition::Project * prereqProjectReference) {
     throw "TODO: reconstruct 0x229b810";

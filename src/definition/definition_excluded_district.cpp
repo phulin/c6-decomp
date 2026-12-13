@@ -33,10 +33,6 @@ void GameCore::Definition::ExcludedDistrict::SetDistrictType(const char * distri
 void GameCore::Definition::ExcludedDistrict::SetTraitType(const char * traitType) {
     throw "TODO: reconstruct 0x21f8420";
 }
-// XP2 pending 0x2ae4820
-const GameCore::Definition::Trait * GameCore::Definition::ExcludedDistrict::GetTraitReference() const {
-    throw "TODO: reconstruct 0x2ae4820";
-}
 // XP2 pending 0x2292890
 void GameCore::Definition::ExcludedDistrict::SetTraitReference(const GameCore::Definition::Trait * traitReference) {
     throw "TODO: reconstruct 0x2292890";

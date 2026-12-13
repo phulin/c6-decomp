@@ -1,10 +1,16 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class GameSpeed_Scaling : public IProperties {
 public:
+    DefinitionReferenceCollection<GameSpeed_Duration> m_GameSpeedDurationCollection{};
+
+    // Linux XP2 RVA 0x2be59d0
+    [[nodiscard]] const DefinitionReferenceCollection<GameSpeed_Duration>& GetGameSpeedDurationCollection() const { return m_GameSpeedDurationCollection; }
+
     std::uint32_t m_ScalingTypeHash{};
     std::int32_t m_DefaultCostMultiplier{};
 
@@ -56,8 +62,6 @@ public:
     const char * GetScalingType() const;
     // XP2 declaration 0x21f9e80
     void SetScalingType(const char * scalingType);
-    // XP2 declaration 0x2be59d0  stock definition
-    const GameCore::Definition::GameSpeed_DurationReferenceCollection & GetGameSpeedDurationCollection() const;
     // XP2 declaration 0x2294480
     void SetGameSpeedDurationCollection(GameCore::Definition::GameSpeed_DurationReferenceCollection && gameSpeedDurationCollection);
     // XP2 declaration 0x231c150
@@ -69,7 +73,6 @@ private:
     String::Basic m_GameSpeedScalingType;  // offset 0x28
     String::Basic m_GameSpeedType;  // offset 0x30
     String::Basic m_ScalingType;  // offset 0x38
-    GameCore::Definition::GameSpeed_DurationReferenceCollection m_GameSpeedDurationCollection;  // offset 0x40
 #endif // XP2 scaffold
 };
 }

@@ -1,10 +1,25 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class RandomEvent_Damage : public IProperties {
 public:
+    std::optional<std::int32_t> m_CoastalLowlandPercentage{};
+    std::optional<std::int32_t> m_MaxTurn{};
+    std::optional<std::int32_t> m_MinTurn{};
+    const RandomEvent* m_RandomEventReference{};
+
+    // Linux XP2 RVA 0x2974a80
+    [[nodiscard]] std::optional<std::int32_t> GetCoastalLowlandPercentage() const { return m_CoastalLowlandPercentage; }
+    // Linux XP2 RVA 0x2974a50
+    [[nodiscard]] std::optional<std::int32_t> GetMaxTurn() const { return m_MaxTurn; }
+    // Linux XP2 RVA 0x2974a30
+    [[nodiscard]] std::optional<std::int32_t> GetMinTurn() const { return m_MinTurn; }
+    // Linux XP2 RVA 0x2a13490
+    [[nodiscard]] const RandomEvent* GetRandomEventReference() const { return m_RandomEventReference; }
+
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_DamageTypeHash{};
     std::uint32_t m_RandomEventTypeHash{};
@@ -52,8 +67,6 @@ public:
     void SetDatabaseRowId(int32 rowId);
     // XP2 declaration 0x22f9040
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x2974a80  stock definition
-    GameCore::Optional<int> GetCoastalLowlandPercentage() const;
     // XP2 declaration 0x2245b90
     void SetCoastalLowlandPercentage(const GameCore::Optional<int> & coastalLowlandPercentage);
     // No separate body
@@ -66,14 +79,10 @@ public:
     void SetFalloutDuration(int32 falloutDuration);
     // XP2 declaration 0x2245bc0
     void SetMaxHP(int32 maxHP);
-    // XP2 declaration 0x2974a50  stock definition
-    GameCore::Optional<int> GetMaxTurn() const;
     // XP2 declaration 0x2245bd0
     void SetMaxTurn(const GameCore::Optional<int> & maxTurn);
     // XP2 declaration 0x2245be0
     void SetMinHP(int32 minHP);
-    // XP2 declaration 0x2974a30  stock definition
-    GameCore::Optional<int> GetMinTurn() const;
     // XP2 declaration 0x2245bf0
     void SetMinTurn(const GameCore::Optional<int> & minTurn);
     // XP2 declaration 0x2245c00
@@ -82,20 +91,14 @@ public:
     const char * GetRandomEventType() const;
     // XP2 declaration 0x2208ce0
     void SetRandomEventType(const char * randomEventType);
-    // XP2 declaration 0x2a13490  stock definition
-    const GameCore::Definition::RandomEvent * GetRandomEventReference() const;
     // XP2 declaration 0x229da30
     void SetRandomEventReference(const GameCore::Definition::RandomEvent * randomEventReference);
     // XP2 declaration 0x231da20
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    GameCore::Optional<int> m_CoastalLowlandPercentage;  // offset 0x34
-    GameCore::Optional<int> m_MaxTurn;  // offset 0x3c
-    GameCore::Optional<int> m_MinTurn;  // offset 0x44
     String::Basic m_DamageType;  // offset 0x50
     String::Basic m_RandomEventType;  // offset 0x58
-    const GameCore::Definition::RandomEvent * m_RandomEventReference;  // offset 0x60
 #endif // XP2 scaffold
 };
 }

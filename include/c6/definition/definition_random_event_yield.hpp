@@ -1,10 +1,19 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class RandomEvent_Yield : public IProperties {
 public:
+    std::optional<std::int32_t> m_Turn{};
+    bool m_ReplaceFeature{};
+
+    // Linux XP2 RVA 0x2974dd0
+    [[nodiscard]] std::optional<std::int32_t> GetTurn() const { return m_Turn; }
+    // Linux XP2 RVA 0x2974df0
+    [[nodiscard]] bool IsReplaceFeature() const { return m_ReplaceFeature; }
+
     std::uint32_t m_FeatureTypeHash{};
     std::uint32_t m_YieldTypeHash{};
     std::int32_t m_Amount{};
@@ -56,12 +65,8 @@ public:
     uint32 GetRandomEventTypeHash() const;
     // XP2 declaration 0x2209cc0
     void SetRandomEventType(const char * randomEventType);
-    // XP2 declaration 0x2974df0  stock definition
-    bool IsReplaceFeature() const;
     // XP2 declaration 0x2246250
     void SetIsReplaceFeature(bool replaceFeature);
-    // XP2 declaration 0x2974dd0  stock definition
-    GameCore::Optional<int> GetTurn() const;
     // XP2 declaration 0x2246260
     void SetTurn(const GameCore::Optional<int> & turn);
     // No separate body
@@ -74,11 +79,9 @@ private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
     uint32 m_RandomEventTypeHash;  // offset 0x1c
-    GameCore::Optional<int> m_Turn;  // offset 0x2c
     String::Basic m_FeatureType;  // offset 0x38
     String::Basic m_RandomEventType;  // offset 0x40
     String::Basic m_YieldType;  // offset 0x48
-    bool m_ReplaceFeature : 1;  // offset 0x50
 #endif // XP2 scaffold
 };
 }

@@ -1,10 +1,25 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class Agenda : public IProperties {
 public:
+    std::string m_AgendaType{};
+    DefinitionReferenceCollection<Agenda> m_FirstExclusions{};
+    DefinitionReferenceCollection<RandomAgenda> m_RandomAgendaCollection{};
+    DefinitionReferenceCollection<Agenda> m_SecondExclusions{};
+
+    // Linux XP2 RVA 0x1fce7f0
+    [[nodiscard]] const char* GetAgendaType() const { return m_AgendaType.c_str(); }
+    // Linux XP2 RVA 0x2b35380
+    [[nodiscard]] const DefinitionReferenceCollection<Agenda>& GetFirstExclusions() const { return m_FirstExclusions; }
+    // Linux XP2 RVA 0x29fbb30
+    [[nodiscard]] const DefinitionReferenceCollection<RandomAgenda>& GetRandomAgendaCollection() const { return m_RandomAgendaCollection; }
+    // Linux XP2 RVA 0x2b35390
+    [[nodiscard]] const DefinitionReferenceCollection<Agenda>& GetSecondExclusions() const { return m_SecondExclusions; }
+
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_AgendaTypeHash{};
 
@@ -36,8 +51,6 @@ public:
     void SetCollectionIndex(uint32 index);
     // XP2 declaration 0x231a9c0
     const char * GetTypeName() const;
-    // XP2 declaration 0x1fce7f0  stock definition
-    const char * GetAgendaType() const;
     // No separate body
     uint32 GetAgendaTypeHash() const;
     // XP2 declaration 0x21e7f80
@@ -54,16 +67,10 @@ public:
     const char * GetOperationList() const;
     // XP2 declaration 0x21e8000
     void SetOperationList(const char * operationList);
-    // XP2 declaration 0x2b35380  stock definition
-    const GameCore::Definition::AgendaReferenceCollection & GetFirstExclusions() const;
     // XP2 declaration 0x2282510
     void SetFirstExclusions(GameCore::Definition::AgendaReferenceCollection && firstExclusions);
-    // XP2 declaration 0x29fbb30  stock definition
-    const GameCore::Definition::RandomAgendaReferenceCollection & GetRandomAgendaCollection() const;
     // XP2 declaration 0x2282890
     void SetRandomAgendaCollection(GameCore::Definition::RandomAgendaReferenceCollection && randomAgendaCollection);
-    // XP2 declaration 0x2b35390  stock definition
-    const GameCore::Definition::AgendaReferenceCollection & GetSecondExclusions() const;
     // XP2 declaration 0x2282950
     void SetSecondExclusions(GameCore::Definition::AgendaReferenceCollection && secondExclusions);
     // XP2 declaration 0x2915650
@@ -74,13 +81,9 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    String::Basic m_AgendaType;  // offset 0x20
     String::Basic m_Description;  // offset 0x28
     String::Basic m_Name;  // offset 0x30
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_OperationList;  // offset 0x38
-    GameCore::Definition::AgendaReferenceCollection m_FirstExclusions;  // offset 0x48
-    GameCore::Definition::RandomAgendaReferenceCollection m_RandomAgendaCollection;  // offset 0x60
-    GameCore::Definition::AgendaReferenceCollection m_SecondExclusions;  // offset 0x78
     GameCore::Definition::TraitReferenceCollection m_TraitCollection;  // offset 0x90
 #endif // XP2 scaffold
 };

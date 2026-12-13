@@ -1,10 +1,22 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class RandomAgendaForCivic : public IProperties {
 public:
+    DefinitionReferenceCollection<AgendaTag> m_AgendaTagCollection{};
+    const Civic* m_CivicReference{};
+    const Visibility* m_VisibilityReference{};
+
+    // Linux XP2 RVA 0x2b02780
+    [[nodiscard]] const DefinitionReferenceCollection<AgendaTag>& GetAgendaTagCollection() const { return m_AgendaTagCollection; }
+    // Linux XP2 RVA 0x2b02760
+    [[nodiscard]] const Civic* GetCivicReference() const { return m_CivicReference; }
+    // Linux XP2 RVA 0x2b02790
+    [[nodiscard]] const Visibility* GetVisibilityReference() const { return m_VisibilityReference; }
+
     std::int32_t m_NumAgendas{};
 
     // Linux XP2 RVA 0x2b02770
@@ -49,16 +61,10 @@ public:
     const char * GetVisibilityType() const;
     // XP2 declaration 0x22080f0
     void SetVisibilityType(const char * visibilityType);
-    // XP2 declaration 0x2b02780  stock definition
-    const GameCore::Definition::AgendaTagReferenceCollection & GetAgendaTagCollection() const;
     // XP2 declaration 0x229c510
     void SetAgendaTagCollection(GameCore::Definition::AgendaTagReferenceCollection && agendaTagCollection);
-    // XP2 declaration 0x2b02760  stock definition
-    const GameCore::Definition::Civic * GetCivicReference() const;
     // XP2 declaration 0x229c5d0
     void SetCivicReference(const GameCore::Definition::Civic * civicReference);
-    // XP2 declaration 0x2b02790  stock definition
-    const GameCore::Definition::Visibility * GetVisibilityReference() const;
     // XP2 declaration 0x229c660
     void SetVisibilityReference(const GameCore::Definition::Visibility * visibilityReference);
     // XP2 declaration 0x231d960
@@ -69,9 +75,6 @@ private:
     uint32 m_CivicTypeHash;  // offset 0x18
     String::Basic m_CivicType;  // offset 0x20
     String::Basic m_VisibilityType;  // offset 0x28
-    GameCore::Definition::AgendaTagReferenceCollection m_AgendaTagCollection;  // offset 0x30
-    const GameCore::Definition::Civic * m_CivicReference;  // offset 0x48
-    const GameCore::Definition::Visibility * m_VisibilityReference;  // offset 0x50
 #endif // XP2 scaffold
 };
 }

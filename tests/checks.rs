@@ -27,7 +27,7 @@ macro_rules! cpp_checks {
 }
 
 cpp_checks!(calendar, random, geometry, map_turn, terrain, rivers, visibility, contact, growth, combat, game);
-cpp_checks!(definition_scalars, definition_properties);
+cpp_checks!(definition_scalars, definition_properties, definition_values);
 cpp_checks!(unit_modifiers);
 cpp_checks!(combat_effects);
 cpp_checks!(ranged_operations);

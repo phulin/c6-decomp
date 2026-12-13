@@ -37,10 +37,6 @@ void GameCore::Definition::GoodyHut::SetGoodyHutType(const char * goodyHutType) 
 void GameCore::Definition::GoodyHut::SetImprovementType(const char * improvementType) {
     throw "TODO: reconstruct 0x21fa120";
 }
-// XP2 pending 0x29eb690
-bool GameCore::Definition::GoodyHut::IsShowMoment() const {
-    throw "TODO: reconstruct 0x29eb690";
-}
 // XP2 pending 0x2235820
 void GameCore::Definition::GoodyHut::SetIsShowMoment(bool showMoment) {
     throw "TODO: reconstruct 0x2235820";
@@ -49,17 +45,9 @@ void GameCore::Definition::GoodyHut::SetIsShowMoment(bool showMoment) {
 void GameCore::Definition::GoodyHut::SetWeight(int32 weight) {
     throw "TODO: reconstruct 0x2235830";
 }
-// XP2 pending 0x2b07a10
-const GameCore::Definition::Improvement * GameCore::Definition::GoodyHut::GetImprovementReference() const {
-    throw "TODO: reconstruct 0x2b07a10";
-}
 // XP2 pending 0x2294610
 void GameCore::Definition::GoodyHut::SetImprovementReference(const GameCore::Definition::Improvement * improvementReference) {
     throw "TODO: reconstruct 0x2294610";
-}
-// XP2 pending 0x2b07a30
-const GameCore::Definition::GoodyHutSubTypeReferenceCollection & GameCore::Definition::GoodyHut::GetSubTypeGoodyHutCollection() const {
-    throw "TODO: reconstruct 0x2b07a30";
 }
 // XP2 pending 0x2294900
 void GameCore::Definition::GoodyHut::SetSubTypeGoodyHutCollection(GameCore::Definition::GoodyHutSubTypeReferenceCollection && subTypeGoodyHutCollection) {

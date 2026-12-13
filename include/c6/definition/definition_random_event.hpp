@@ -1,10 +1,60 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class RandomEvent : public IProperties {
 public:
+    std::string m_Name{};
+    std::string m_RandomEventType{};
+    std::optional<std::string> m_LongDescription{};
+    bool m_HaltsFloodFertility{};
+    bool m_HaltsStormFertility{};
+    bool m_Global{};
+    bool m_AvoidTerritory{};
+    bool m_TargetCities{};
+    bool m_UnitTriggered{};
+    DefinitionReferenceCollection<RandomEvent_Damage> m_DamageCollection{};
+    DefinitionReferenceCollection<RandomEvent_Frequency> m_FrequencyCollection{};
+    const Feature* m_NaturalWonderReference{};
+    DefinitionReferenceCollection<RandomEvent_PillagedImprovement> m_PillagedImprovementCollection{};
+    DefinitionReferenceCollection<RandomEvent_Terrain> m_TerrainCollection{};
+    DefinitionReferenceCollection<RandomEvent_Yield> m_YieldCollection{};
+
+    // Linux XP2 RVA 0x2974a00
+    [[nodiscard]] const DefinitionReferenceCollection<RandomEvent_Damage>& GetDamageCollection() const { return m_DamageCollection; }
+    // Linux XP2 RVA 0x29aab70
+    [[nodiscard]] const DefinitionReferenceCollection<RandomEvent_Frequency>& GetFrequencyCollection() const { return m_FrequencyCollection; }
+    // Linux XP2 RVA 0x2df21d0
+    [[nodiscard]] const char* GetLongDescription() const { return m_LongDescription ? m_LongDescription->c_str() : nullptr; }
+    // Linux XP2 RVA 0x295d840
+    [[nodiscard]] const char* GetName() const { return m_Name.c_str(); }
+    // Linux XP2 RVA 0x2a134e0
+    [[nodiscard]] const Feature* GetNaturalWonderReference() const { return m_NaturalWonderReference; }
+    // Linux XP2 RVA 0x2974080
+    [[nodiscard]] const DefinitionReferenceCollection<RandomEvent_PillagedImprovement>& GetPillagedImprovementCollection() const { return m_PillagedImprovementCollection; }
+    // Linux XP2 RVA 0x2907850
+    [[nodiscard]] const char* GetRandomEventType() const { return m_RandomEventType.c_str(); }
+    // Linux XP2 RVA 0x2974960
+    [[nodiscard]] const DefinitionReferenceCollection<RandomEvent_Terrain>& GetTerrainCollection() const { return m_TerrainCollection; }
+    // Linux XP2 RVA 0x231da10
+    [[nodiscard]] const char* GetTypeName() const { return m_RandomEventType.c_str(); }
+    // Linux XP2 RVA 0x2974ad0
+    [[nodiscard]] const DefinitionReferenceCollection<RandomEvent_Yield>& GetYieldCollection() const { return m_YieldCollection; }
+    // Linux XP2 RVA 0x2974e60
+    [[nodiscard]] bool IsAvoidTerritory() const { return m_AvoidTerritory; }
+    // Linux XP2 RVA 0x2974670
+    [[nodiscard]] bool IsGlobal() const { return m_Global; }
+    // Linux XP2 RVA 0x29745a0
+    [[nodiscard]] bool IsHaltsFloodFertility() const { return m_HaltsFloodFertility; }
+    // Linux XP2 RVA 0x29745b0
+    [[nodiscard]] bool IsHaltsStormFertility() const { return m_HaltsStormFertility; }
+    // Linux XP2 RVA 0x2974e70
+    [[nodiscard]] bool IsTargetCities() const { return m_TargetCities; }
+    // Linux XP2 RVA 0x2a134f0
+    [[nodiscard]] bool IsUnitTriggered() const { return m_UnitTriggered; }
+
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_RandomEventTypeHash{};
     std::uint32_t m_EffectOperatorTypeHash{};
@@ -72,10 +122,6 @@ public:
     void SetDatabaseRowId(int32 rowId);
     // XP2 declaration 0x22f8830
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x231da10  stock catalog-id
-    const char * GetTypeName() const;
-    // XP2 declaration 0x2974e60  stock definition
-    bool IsAvoidTerritory() const;
     // XP2 declaration 0x22452a0
     void SetIsAvoidTerritory(bool avoidTerritory);
     // XP2 declaration 0x22452c0
@@ -98,16 +144,10 @@ public:
     void SetEffectString(const char * effectString);
     // XP2 declaration 0x22452f0
     void SetFertilityRemovalChance(int32 fertilityRemovalChance);
-    // XP2 declaration 0x2974670  stock definition
-    bool IsGlobal() const;
     // XP2 declaration 0x2245300
     void SetIsGlobal(bool global);
-    // XP2 declaration 0x29745a0  stock definition
-    bool IsHaltsFloodFertility() const;
     // XP2 declaration 0x2245320
     void SetIsHaltsFloodFertility(bool haltsFloodFertility);
-    // XP2 declaration 0x29745b0  stock definition
-    bool IsHaltsStormFertility() const;
     // XP2 declaration 0x2245340
     void SetIsHaltsStormFertility(bool haltsStormFertility);
     // XP2 declaration 0x2245360
@@ -122,8 +162,6 @@ public:
     const char * GetIconSmall() const;
     // XP2 declaration 0x2208690
     void SetIconSmall(const char * iconSmall);
-    // XP2 declaration 0x2df21d0  stock definition
-    const char * GetLongDescription() const;
     // XP2 declaration 0x2208700
     void SetLongDescription(const char * longDescription);
     // XP2 declaration 0x2245380
@@ -132,52 +170,32 @@ public:
     void SetMitigatedYieldReduction(int32 mitigatedYieldReduction);
     // XP2 declaration 0x22453a0
     void SetMovement(int32 movement);
-    // XP2 declaration 0x295d840
-    const char * GetName() const;
     // XP2 declaration 0x2208770
     void SetName(const char * name);
     // No separate body
     const char * GetNaturalWonder() const;
     // XP2 declaration 0x2208790
     void SetNaturalWonder(const char * naturalWonder);
-    // XP2 declaration 0x2907850  stock definition
-    const char * GetRandomEventType() const;
     // XP2 declaration 0x2208800
     void SetRandomEventType(const char * randomEventType);
     // XP2 declaration 0x22453b0
     void SetSeverity(int32 severity);
     // XP2 declaration 0x22453c0
     void SetSpacing(int32 spacing);
-    // XP2 declaration 0x2974e70  stock definition
-    bool IsTargetCities() const;
     // XP2 declaration 0x22453d0
     void SetIsTargetCities(bool targetCities);
-    // XP2 declaration 0x2a134f0  stock definition
-    bool IsUnitTriggered() const;
     // XP2 declaration 0x22453f0
     void SetIsUnitTriggered(bool unitTriggered);
-    // XP2 declaration 0x2974a00  stock definition
-    const GameCore::Definition::RandomEvent_DamageReferenceCollection & GetDamageCollection() const;
     // XP2 declaration 0x229cad0
     void SetDamageCollection(GameCore::Definition::RandomEvent_DamageReferenceCollection && damageCollection);
-    // XP2 declaration 0x29aab70  stock definition
-    const GameCore::Definition::RandomEvent_FrequencyReferenceCollection & GetFrequencyCollection() const;
     // XP2 declaration 0x229ce50
     void SetFrequencyCollection(GameCore::Definition::RandomEvent_FrequencyReferenceCollection && frequencyCollection);
-    // XP2 declaration 0x2a134e0  stock definition
-    const GameCore::Definition::Feature * GetNaturalWonderReference() const;
     // XP2 declaration 0x229cf10
     void SetNaturalWonderReference(const GameCore::Definition::Feature * naturalWonderReference);
-    // XP2 declaration 0x2974080  stock definition
-    const GameCore::Definition::RandomEvent_PillagedImprovementReferenceCollection & GetPillagedImprovementCollection() const;
     // XP2 declaration 0x229d200
     void SetPillagedImprovementCollection(GameCore::Definition::RandomEvent_PillagedImprovementReferenceCollection && pillagedImprovementCollection);
-    // XP2 declaration 0x2974960  stock definition
-    const GameCore::Definition::RandomEvent_TerrainReferenceCollection & GetTerrainCollection() const;
     // XP2 declaration 0x229d580
     void SetTerrainCollection(GameCore::Definition::RandomEvent_TerrainReferenceCollection && terrainCollection);
-    // XP2 declaration 0x2974ad0  stock definition
-    const GameCore::Definition::RandomEvent_YieldReferenceCollection & GetYieldCollection() const;
     // XP2 declaration 0x229d900
     void SetYieldCollection(GameCore::Definition::RandomEvent_YieldReferenceCollection && yieldCollection);
     // XP2 declaration 0x231d9e0
@@ -185,26 +203,11 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     String::Basic m_Description;  // offset 0x50
-    String::Basic m_Name;  // offset 0x58
-    String::Basic m_RandomEventType;  // offset 0x60
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_EffectOperatorType;  // offset 0x68
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_EffectString;  // offset 0x78
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_IconLarge;  // offset 0x88
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_IconSmall;  // offset 0x98
-    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_LongDescription;  // offset 0xa8
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_NaturalWonder;  // offset 0xb8
-    bool m_AvoidTerritory : 1;  // offset 0xc8
-    bool m_Global : 1;  // offset 0xc8
-    bool m_HaltsFloodFertility : 1;  // offset 0xc8
-    bool m_HaltsStormFertility : 1;  // offset 0xc8
-    bool m_TargetCities : 1;  // offset 0xc8
-    bool m_UnitTriggered : 1;  // offset 0xc8
-    GameCore::Definition::RandomEvent_DamageReferenceCollection m_DamageCollection;  // offset 0xd0
-    GameCore::Definition::RandomEvent_FrequencyReferenceCollection m_FrequencyCollection;  // offset 0xe8
-    const GameCore::Definition::Feature * m_NaturalWonderReference;  // offset 0x100
-    GameCore::Definition::RandomEvent_PillagedImprovementReferenceCollection m_PillagedImprovementCollection;  // offset 0x108
-    GameCore::Definition::RandomEvent_TerrainReferenceCollection m_TerrainCollection;  // offset 0x120
-    GameCore::Definition::RandomEvent_YieldReferenceCollection m_YieldCollection;  // offset 0x138
 #endif // XP2 scaffold
 };
 }

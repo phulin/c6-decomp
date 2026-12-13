@@ -29,17 +29,9 @@ const char * GameCore::Definition::Era_XP1::GetTypeName() const {
 void GameCore::Definition::Era_XP1::SetEraType(const char * eraType) {
     throw "TODO: reconstruct 0x21f7f40";
 }
-// XP2 pending 0x299de10
-GameCore::Optional<int> GameCore::Definition::Era_XP1::GetGameEraMaximumTurns() const {
-    throw "TODO: reconstruct 0x299de10";
-}
 // XP2 pending 0x2232ee0
 void GameCore::Definition::Era_XP1::SetGameEraMaximumTurns(const GameCore::Optional<int> & gameEraMaximumTurns) {
     throw "TODO: reconstruct 0x2232ee0";
-}
-// XP2 pending 0x299ddf0
-GameCore::Optional<int> GameCore::Definition::Era_XP1::GetGameEraMinimumTurns() const {
-    throw "TODO: reconstruct 0x299ddf0";
 }
 // XP2 pending 0x2232ef0
 void GameCore::Definition::Era_XP1::SetGameEraMinimumTurns(const GameCore::Optional<int> & gameEraMinimumTurns) {

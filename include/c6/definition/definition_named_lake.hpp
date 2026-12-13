@@ -1,10 +1,19 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class NamedLake : public IProperties {
 public:
+    std::string m_Name{};
+    DefinitionReferenceCollection<Civilization> m_LakeCivilizations{};
+
+    // Linux XP2 RVA 0x2df2d70
+    [[nodiscard]] const DefinitionReferenceCollection<Civilization>& GetLakeCivilizations() const { return m_LakeCivilizations; }
+    // Linux XP2 RVA 0x2df2900
+    [[nodiscard]] const char* GetName() const { return m_Name.c_str(); }
+
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_NamedLakeTypeHash{};
 
@@ -36,8 +45,6 @@ public:
     void SetCollectionIndex(uint32 index);
     // XP2 declaration 0x231d170
     const char * GetTypeName() const;
-    // XP2 declaration 0x2df2900
-    const char * GetName() const;
     // XP2 declaration 0x2203990
     void SetName(const char * name);
     // No separate body
@@ -46,17 +53,13 @@ public:
     uint32 GetNamedLakeTypeHash() const;
     // XP2 declaration 0x22039b0
     void SetNamedLakeType(const char * namedLakeType);
-    // XP2 declaration 0x2df2d70  stock definition
-    const GameCore::Definition::CivilizationReferenceCollection & GetLakeCivilizations() const;
     // XP2 declaration 0x229a050
     void SetLakeCivilizations(GameCore::Definition::CivilizationReferenceCollection && lakeCivilizations);
     // XP2 declaration 0x231d140
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    String::Basic m_Name;  // offset 0x20
     String::Basic m_NamedLakeType;  // offset 0x28
-    GameCore::Definition::CivilizationReferenceCollection m_LakeCivilizations;  // offset 0x30
 #endif // XP2 scaffold
 };
 }

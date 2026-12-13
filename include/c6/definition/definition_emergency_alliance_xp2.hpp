@@ -1,10 +1,19 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class EmergencyAlliance_XP2 : public IProperties {
 public:
+    bool m_Hostile{};
+    bool m_NoCongress{};
+
+    // Linux XP2 RVA 0x21d5ad0
+    [[nodiscard]] bool IsHostile() const { return m_Hostile; }
+    // Linux XP2 RVA 0x2938be0
+    [[nodiscard]] bool IsNoCongress() const { return m_NoCongress; }
+
     std::uint32_t m_EmergencyTypeHash{};
 
     // Linux XP2 RVA 0x2053d00
@@ -41,12 +50,8 @@ public:
     uint32 GetEmergencyTypeHash() const;
     // XP2 declaration 0x21f6270
     void SetEmergencyType(const char * emergencyType);
-    // XP2 declaration 0x21d5ad0  stock definition
-    bool IsHostile() const;
     // XP2 declaration 0x22315f0
     void SetIsHostile(bool hostile);
-    // XP2 declaration 0x2938be0  stock definition
-    bool IsNoCongress() const;
     // XP2 declaration 0x2231600
     void SetIsNoCongress(bool noCongress);
     // No separate body
@@ -84,8 +89,6 @@ private:
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_EmergencyType;  // offset 0x20
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_UIBackgroundPrefix;  // offset 0x30
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_UIType;  // offset 0x40
-    bool m_Hostile : 1;  // offset 0x50
-    bool m_NoCongress : 1;  // offset 0x50
     bool m_NoTarget : 1;  // offset 0x50
     GameCore::Definition::DiscussionReferenceCollection m_DiscussionCollectionReference;  // offset 0x58
     const GameCore::Definition::EmergencyAlliance * m_EmergencyReference;  // offset 0x70

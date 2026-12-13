@@ -25,10 +25,6 @@ void GameCore::Definition::Era_XP2::SetCollectionIndex(uint32 index) {
 const char * GameCore::Definition::Era_XP2::GetTypeName() const {
     throw "TODO: reconstruct 0x231be80";
 }
-// XP2 pending 0x299e430
-GameCore::Optional<int> GameCore::Definition::Era_XP2::GetEraScoreThresholdShift() const {
-    throw "TODO: reconstruct 0x299e430";
-}
 // XP2 pending 0x2232f70
 void GameCore::Definition::Era_XP2::SetEraScoreThresholdShift(const GameCore::Optional<int> & eraScoreThresholdShift) {
     throw "TODO: reconstruct 0x2232f70";
@@ -44,10 +40,6 @@ void GameCore::Definition::Era_XP2::SetGrievanceDecayRate(int32 grievanceDecayRa
 // XP2 pending 0x2232f90
 void GameCore::Definition::Era_XP2::SetTensionDecayRate(int32 tensionDecayRate) {
     throw "TODO: reconstruct 0x2232f90";
-}
-// XP2 pending 0x2c0d800
-GameCore::Optional<int> GameCore::Definition::Era_XP2::GetTradeRouteMinimumEndTurnChange() const {
-    throw "TODO: reconstruct 0x2c0d800";
 }
 // XP2 pending 0x2232fa0
 void GameCore::Definition::Era_XP2::SetTradeRouteMinimumEndTurnChange(const GameCore::Optional<int> & tradeRouteMinimumEndTurnChange) {

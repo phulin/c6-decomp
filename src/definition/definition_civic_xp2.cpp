@@ -25,17 +25,9 @@ const char * GameCore::Definition::Civic_XP2::GetTypeName() const {
 void GameCore::Definition::Civic_XP2::SetCivicType(const char * civicType) {
     throw "TODO: reconstruct 0x21ef810";
 }
-// XP2 pending 0x2a81130
-bool GameCore::Definition::Civic_XP2::IsHiddenUntilPrereqComplete() const {
-    throw "TODO: reconstruct 0x2a81130";
-}
 // XP2 pending 0x2229930
 void GameCore::Definition::Civic_XP2::SetIsHiddenUntilPrereqComplete(bool hiddenUntilPrereqComplete) {
     throw "TODO: reconstruct 0x2229930";
-}
-// XP2 pending 0x297af70
-bool GameCore::Definition::Civic_XP2::IsRandomPrereqs() const {
-    throw "TODO: reconstruct 0x297af70";
 }
 // XP2 pending 0x2229940
 void GameCore::Definition::Civic_XP2::SetIsRandomPrereqs(bool randomPrereqs) {

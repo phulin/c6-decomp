@@ -1,10 +1,16 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class Discussion : public IProperties {
 public:
+    std::optional<std::string> m_EmergencyType{};
+
+    // Linux XP2 RVA 0x2c4f9a0
+    [[nodiscard]] const char* GetEmergencyType() const { return m_EmergencyType ? m_EmergencyType->c_str() : nullptr; }
+
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_DiscussionTypeHash{};
     std::uint32_t m_EmergencyTypeHash{};
@@ -49,8 +55,6 @@ public:
     const char * GetDiscussionType() const;
     // XP2 declaration 0x21f45d0
     void SetDiscussionType(const char * discussionType);
-    // XP2 declaration 0x2c4f9a0  stock definition
-    const char * GetEmergencyType() const;
     // XP2 declaration 0x21f4610
     void SetEmergencyType(const char * emergencyType);
     // XP2 declaration 0x27ba8b0
@@ -80,7 +84,6 @@ private:
     String::Basic m_DiscussionType;  // offset 0x30
     String::Basic m_Name;  // offset 0x38
     String::Basic m_ProposalType;  // offset 0x40
-    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_EmergencyType;  // offset 0x48
     GameCore::Definition::CongressAiChangeReferenceCollection m_AiChangeCollectionReference;  // offset 0x58
     const GameCore::Definition::EmergencyAlliance * m_EmergencyReference;  // offset 0x70
 #endif // XP2 scaffold

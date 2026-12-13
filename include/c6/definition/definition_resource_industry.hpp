@@ -1,10 +1,16 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class ResourceIndustry : public IProperties {
 public:
+    std::optional<std::string> m_ResourceEffectTExt{};
+
+    // Linux XP2 RVA 0x2d987a0
+    [[nodiscard]] const char* GetResourceEffectTExt() const { return m_ResourceEffectTExt ? m_ResourceEffectTExt->c_str() : nullptr; }
+
     std::uint32_t m_ResourceTypeHash{};
 
     // Linux XP2 RVA 0x2300770
@@ -39,8 +45,6 @@ public:
     const char * GetResourceEffect() const;
     // XP2 declaration 0x2215760
     void SetResourceEffect(const char * resourceEffect);
-    // XP2 declaration 0x2d987a0  stock definition
-    const char * GetResourceEffectTExt() const;
     // XP2 declaration 0x22157c0
     void SetResourceEffectTExt(const char * resourceEffectTExt);
     // No separate body
@@ -56,7 +60,6 @@ private:
     uint32 m_CollectionIndex;  // offset 0x14
     String::Basic m_ResourceType;  // offset 0x20
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_ResourceEffect;  // offset 0x28
-    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_ResourceEffectTExt;  // offset 0x38
 #endif // XP2 scaffold
 };
 }

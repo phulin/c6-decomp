@@ -81,10 +81,6 @@ const GameCore::Definition::DiplomaticStateTransitionReferenceCollection & GameC
 void GameCore::Definition::DiplomaticState::SetTransitionsOut(GameCore::Definition::DiplomaticStateTransitionReferenceCollection && transitionsOut) {
     throw "TODO: reconstruct 0x228c870";
 }
-// XP2 pending 0x208c4a0
-const GameCore::Definition::DiplomaticStateActionReferenceCollection & GameCore::Definition::DiplomaticState::GetValidActions() const {
-    throw "TODO: reconstruct 0x208c4a0";
-}
 // XP2 pending 0x228c930
 void GameCore::Definition::DiplomaticState::SetValidActions(GameCore::Definition::DiplomaticStateActionReferenceCollection && validActions) {
     throw "TODO: reconstruct 0x228c930";

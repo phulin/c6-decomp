@@ -49,10 +49,6 @@ void GameCore::Definition::DiplomaticStateAction::SetDiplomaticActionType(int32 
 void GameCore::Definition::DiplomaticStateAction::SetStateType(int32 stateType) {
     throw "TODO: reconstruct 0x222cea0";
 }
-// XP2 pending 0x2ab7040
-bool GameCore::Definition::DiplomaticStateAction::IsTeamOnly() const {
-    throw "TODO: reconstruct 0x2ab7040";
-}
 // XP2 pending 0x222ceb0
 void GameCore::Definition::DiplomaticStateAction::SetIsTeamOnly(bool teamOnly) {
     throw "TODO: reconstruct 0x222ceb0";
@@ -68,10 +64,6 @@ int32 GameCore::Definition::DiplomaticStateAction::GetWorth() const {
 // XP2 pending 0x222cec0
 void GameCore::Definition::DiplomaticStateAction::SetWorth(int32 worth) {
     throw "TODO: reconstruct 0x222cec0";
-}
-// XP2 pending 0x208c4d0
-const GameCore::Definition::DiplomaticAction * GameCore::Definition::DiplomaticStateAction::GetDiplomaticActionReference() const {
-    throw "TODO: reconstruct 0x208c4d0";
 }
 // XP2 pending 0x228c980
 void GameCore::Definition::DiplomaticStateAction::SetDiplomaticActionReference(const GameCore::Definition::DiplomaticAction * diplomaticActionReference) {

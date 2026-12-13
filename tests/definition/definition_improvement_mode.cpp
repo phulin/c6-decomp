@@ -46,11 +46,6 @@ void test_0x2200150() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2200150";
 }
-// XP2 test 0x264caa0
-void test_0x264caa0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x264caa0";
-}
 // XP2 test 0x223c0b0
 void test_0x223c0b0() {
     // Arrange a direct call and check return, state, effects and RNG.

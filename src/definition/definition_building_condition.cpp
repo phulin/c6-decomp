@@ -37,10 +37,6 @@ const char * GameCore::Definition::BuildingCondition::GetTypeName() const {
 void GameCore::Definition::BuildingCondition::SetBuildingType(const char * buildingType) {
     throw "TODO: reconstruct 0x21ed6f0";
 }
-// XP2 pending 0x2a5d250
-bool GameCore::Definition::BuildingCondition::IsUnlocksFromEffect() const {
-    throw "TODO: reconstruct 0x2a5d250";
-}
 // XP2 pending 0x22268c0
 void GameCore::Definition::BuildingCondition::SetIsUnlocksFromEffect(bool unlocksFromEffect) {
     throw "TODO: reconstruct 0x22268c0";

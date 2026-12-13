@@ -1,10 +1,18 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class District_Adjacency : public IProperties {
+public:
+    const Adjacency_YieldChange* m_YieldChangeReference{};
+
+    // Linux XP2 RVA 0x21d5820
+    [[nodiscard]] const Adjacency_YieldChange* GetYieldChangeReference() const { return m_YieldChangeReference; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::District_Adjacency
-namespace GameCore::Definition {
-class District_Adjacency : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2230220
     District_Adjacency();
     // XP2 declaration 0x227b0f0
@@ -34,8 +42,6 @@ public:
     const char * GetYieldChangeId() const;
     // XP2 declaration 0x21f5480
     void SetYieldChangeId(const char * yieldChangeId);
-    // XP2 declaration 0x21d5820  stock definition
-    const GameCore::Definition::Adjacency_YieldChange * GetYieldChangeReference() const;
     // XP2 declaration 0x228faa0
     void SetYieldChangeReference(const GameCore::Definition::Adjacency_YieldChange * yieldChangeReference);
     // XP2 declaration 0x231ba60
@@ -45,10 +51,9 @@ private:
     uint32 m_CollectionIndex;  // offset 0x14
     String::Basic m_DistrictType;  // offset 0x18
     String::Basic m_YieldChangeId;  // offset 0x20
-    const GameCore::Definition::Adjacency_YieldChange * m_YieldChangeReference;  // offset 0x28
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::District_AdjacencyCollectionBuilder

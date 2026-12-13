@@ -21,10 +21,6 @@ void GameCore::Definition::Building_BuildChargeProduction::SetDatabaseRowId(int3
 void GameCore::Definition::Building_BuildChargeProduction::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22b11d0";
 }
-// XP2 pending 0x2d7ef20
-const char * GameCore::Definition::Building_BuildChargeProduction::GetBuildingType() const {
-    throw "TODO: reconstruct 0x2d7ef20";
-}
 // XP2 pending 0x21eda60
 void GameCore::Definition::Building_BuildChargeProduction::SetBuildingType(const char * buildingType) {
     throw "TODO: reconstruct 0x21eda60";
@@ -32,10 +28,6 @@ void GameCore::Definition::Building_BuildChargeProduction::SetBuildingType(const
 // XP2 pending 0x2226f20
 void GameCore::Definition::Building_BuildChargeProduction::SetPercentProductionPerCharge(int32 percentProductionPerCharge) {
     throw "TODO: reconstruct 0x2226f20";
-}
-// XP2 pending 0x2d7ef30
-const char * GameCore::Definition::Building_BuildChargeProduction::GetUnitType() const {
-    throw "TODO: reconstruct 0x2d7ef30";
 }
 // XP2 pending 0x21eda80
 void GameCore::Definition::Building_BuildChargeProduction::SetUnitType(const char * unitType) {

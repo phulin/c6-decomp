@@ -25,10 +25,6 @@ void GameCore::Definition::CivilizationCitizenName::SetDatabaseRowId(int32 rowId
 void GameCore::Definition::CivilizationCitizenName::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22b7d00";
 }
-// XP2 pending 0x29b3710
-const char * GameCore::Definition::CivilizationCitizenName::GetCitizenName() const {
-    throw "TODO: reconstruct 0x29b3710";
-}
 // XP2 pending 0x21efc90
 void GameCore::Definition::CivilizationCitizenName::SetCitizenName(const char * citizenName) {
     throw "TODO: reconstruct 0x21efc90";
@@ -37,17 +33,9 @@ void GameCore::Definition::CivilizationCitizenName::SetCitizenName(const char * 
 void GameCore::Definition::CivilizationCitizenName::SetCivilizationType(const char * civilizationType) {
     throw "TODO: reconstruct 0x21efcb0";
 }
-// XP2 pending 0x2b557c0
-bool GameCore::Definition::CivilizationCitizenName::IsFemale() const {
-    throw "TODO: reconstruct 0x2b557c0";
-}
 // XP2 pending 0x222a490
 void GameCore::Definition::CivilizationCitizenName::SetIsFemale(bool female) {
     throw "TODO: reconstruct 0x222a490";
-}
-// XP2 pending 0x2b557d0
-bool GameCore::Definition::CivilizationCitizenName::IsModern() const {
-    throw "TODO: reconstruct 0x2b557d0";
 }
 // XP2 pending 0x222a4a0
 void GameCore::Definition::CivilizationCitizenName::SetIsModern(bool modern) {

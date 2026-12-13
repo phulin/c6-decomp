@@ -1,10 +1,16 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class Feature_Remove : public IProperties {
 public:
+    const Yield* m_YieldReference{};
+
+    // Linux XP2 RVA 0x21d67b0
+    [[nodiscard]] const Yield* GetYieldReference() const { return m_YieldReference; }
+
     std::int32_t m_Yield{};
 
     // Linux XP2 RVA 0x21d67c0
@@ -47,8 +53,6 @@ public:
     const GameCore::Definition::Feature * GetFeatureReference() const;
     // XP2 declaration 0x22939c0
     void SetFeatureReference(const GameCore::Definition::Feature * featureReference);
-    // XP2 declaration 0x21d67b0  stock definition
-    const GameCore::Definition::Yield * GetYieldReference() const;
     // XP2 declaration 0x22939f0
     void SetYieldReference(const GameCore::Definition::Yield * yieldReference);
     // XP2 declaration 0x231bfa0
@@ -59,7 +63,6 @@ private:
     String::Basic m_FeatureType;  // offset 0x20
     String::Basic m_YieldType;  // offset 0x28
     const GameCore::Definition::Feature * m_FeatureReference;  // offset 0x30
-    const GameCore::Definition::Yield * m_YieldReference;  // offset 0x38
 #endif // XP2 scaffold
 };
 }

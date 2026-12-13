@@ -1,10 +1,18 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class AgendaTag : public IProperties {
+public:
+    DefinitionReferenceCollection<Agenda> m_RandomAgendaCollection{};
+
+    // Linux XP2 RVA 0x29fbb00
+    [[nodiscard]] const DefinitionReferenceCollection<Agenda>& GetRandomAgendaCollection() const { return m_RandomAgendaCollection; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::AgendaTag
-namespace GameCore::Definition {
-class AgendaTag : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2220fa0
     AgendaTag();
     // XP2 declaration 0x22782f0
@@ -36,8 +44,6 @@ public:
     uint32 GetAgendaTagTypeHash() const;
     // XP2 declaration 0x21e8320
     void SetAgendaTagType(const char * agendaTagType);
-    // XP2 declaration 0x29fbb00  stock definition
-    const GameCore::Definition::AgendaReferenceCollection & GetRandomAgendaCollection() const;
     // XP2 declaration 0x2282e20
     void SetRandomAgendaCollection(GameCore::Definition::AgendaReferenceCollection && randomAgendaCollection);
     // XP2 declaration 0x231a9e0
@@ -47,10 +53,9 @@ private:
     uint32 m_CollectionIndex;  // offset 0x14
     uint32 m_AgendaTagTypeHash;  // offset 0x18
     String::Basic m_AgendaTagType;  // offset 0x20
-    GameCore::Definition::AgendaReferenceCollection m_RandomAgendaCollection;  // offset 0x28
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::AgendaTagCollectionBuilder

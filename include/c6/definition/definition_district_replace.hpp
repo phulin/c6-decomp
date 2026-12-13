@@ -1,10 +1,22 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class DistrictReplace : public IProperties {
 public:
+    std::string m_ReplacesDistrictType{};
+    const District* m_BaseDistrictReference{};
+    const District* m_ReplacementDistrictReference{};
+
+    // Linux XP2 RVA 0x20dd960
+    [[nodiscard]] const District* GetBaseDistrictReference() const { return m_BaseDistrictReference; }
+    // Linux XP2 RVA 0x20f32b0
+    [[nodiscard]] const District* GetReplacementDistrictReference() const { return m_ReplacementDistrictReference; }
+    // Linux XP2 RVA 0x2baaff0
+    [[nodiscard]] const char* GetReplacesDistrictType() const { return m_ReplacesDistrictType.c_str(); }
+
     std::uint32_t m_CivUniqueDistrictTypeHash{};
 
     // Linux XP2 RVA 0x2939440
@@ -41,16 +53,10 @@ public:
     const char * GetCivUniqueDistrictType() const;
     // XP2 declaration 0x21f5320
     void SetCivUniqueDistrictType(const char * civUniqueDistrictType);
-    // XP2 declaration 0x2baaff0  stock definition
-    const char * GetReplacesDistrictType() const;
     // XP2 declaration 0x21f5360
     void SetReplacesDistrictType(const char * replacesDistrictType);
-    // XP2 declaration 0x20dd960  stock definition
-    const GameCore::Definition::District * GetBaseDistrictReference() const;
     // XP2 declaration 0x228f9d0
     void SetBaseDistrictReference(const GameCore::Definition::District * baseDistrictReference);
-    // XP2 declaration 0x20f32b0  stock definition
-    const GameCore::Definition::District * GetReplacementDistrictReference() const;
     // XP2 declaration 0x228fa00
     void SetReplacementDistrictReference(const GameCore::Definition::District * replacementDistrictReference);
     // XP2 declaration 0x231bb40
@@ -59,9 +65,6 @@ private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
     String::Basic m_CivUniqueDistrictType;  // offset 0x20
-    String::Basic m_ReplacesDistrictType;  // offset 0x28
-    const GameCore::Definition::District * m_BaseDistrictReference;  // offset 0x30
-    const GameCore::Definition::District * m_ReplacementDistrictReference;  // offset 0x38
 #endif // XP2 scaffold
 };
 }

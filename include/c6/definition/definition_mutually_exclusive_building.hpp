@@ -1,10 +1,18 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class MutuallyExclusiveBuilding : public IProperties {
+public:
+    const Building* m_MutuallyExclusiveBuildingReference{};
+
+    // Linux XP2 RVA 0x1fe5320
+    [[nodiscard]] const Building* GetMutuallyExclusiveBuildingReference() const { return m_MutuallyExclusiveBuildingReference; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::MutuallyExclusiveBuilding
-namespace GameCore::Definition {
-class MutuallyExclusiveBuilding : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x223f4f0
     MutuallyExclusiveBuilding();
     // XP2 declaration 0x227e180
@@ -38,8 +46,6 @@ public:
     const GameCore::Definition::Building * GetBuildingReference() const;
     // XP2 declaration 0x2299e30
     void SetBuildingReference(const GameCore::Definition::Building * buildingReference);
-    // XP2 declaration 0x1fe5320  stock definition
-    const GameCore::Definition::Building * GetMutuallyExclusiveBuildingReference() const;
     // XP2 declaration 0x2299e60
     void SetMutuallyExclusiveBuildingReference(const GameCore::Definition::Building * mutuallyExclusiveBuildingReference);
     // XP2 declaration 0x231d0d0
@@ -50,10 +56,9 @@ private:
     String::Basic m_Building;  // offset 0x18
     String::Basic m_MutuallyExclusiveBuilding;  // offset 0x20
     const GameCore::Definition::Building * m_BuildingReference;  // offset 0x28
-    const GameCore::Definition::Building * m_MutuallyExclusiveBuildingReference;  // offset 0x30
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::MutuallyExclusiveBuildingBuildingReferencePropertyBuilder

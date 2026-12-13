@@ -1,10 +1,19 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class Civic_XP2 : public IProperties {
 public:
+    bool m_RandomPrereqs{};
+    bool m_HiddenUntilPrereqComplete{};
+
+    // Linux XP2 RVA 0x2a81130
+    [[nodiscard]] bool IsHiddenUntilPrereqComplete() const { return m_HiddenUntilPrereqComplete; }
+    // Linux XP2 RVA 0x297af70
+    [[nodiscard]] bool IsRandomPrereqs() const { return m_RandomPrereqs; }
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CivicTypeHash{};
 
@@ -42,12 +51,8 @@ public:
     uint32 GetCivicTypeHash() const;
     // XP2 declaration 0x21ef810
     void SetCivicType(const char * civicType);
-    // XP2 declaration 0x2a81130  stock definition
-    bool IsHiddenUntilPrereqComplete() const;
     // XP2 declaration 0x2229930
     void SetIsHiddenUntilPrereqComplete(bool hiddenUntilPrereqComplete);
-    // XP2 declaration 0x297af70  stock definition
-    bool IsRandomPrereqs() const;
     // XP2 declaration 0x2229940
     void SetIsRandomPrereqs(bool randomPrereqs);
     // XP2 declaration 0x231b2d0
@@ -55,8 +60,6 @@ public:
 private:
     uint32 m_CollectionIndex;  // offset 0x14
     String::Basic m_CivicType;  // offset 0x20
-    bool m_HiddenUntilPrereqComplete : 1;  // offset 0x28
-    bool m_RandomPrereqs : 1;  // offset 0x28
 #endif // XP2 scaffold
 };
 }

@@ -37,10 +37,6 @@ void GameCore::Definition::RandomAgenda_XP2::SetAgendaTag(const char * agendaTag
 void GameCore::Definition::RandomAgenda_XP2::SetAgendaType(const char * agendaType) {
     throw "TODO: reconstruct 0x22083d0";
 }
-// XP2 pending 0x29fbbf0
-bool GameCore::Definition::RandomAgenda_XP2::IsRequiresReligion() const {
-    throw "TODO: reconstruct 0x29fbbf0";
-}
 // XP2 pending 0x2244ec0
 void GameCore::Definition::RandomAgenda_XP2::SetIsRequiresReligion(bool requiresReligion) {
     throw "TODO: reconstruct 0x2244ec0";

@@ -33,10 +33,6 @@ void GameCore::Definition::StartingCivic::SetCivic(const char * civic) {
 void GameCore::Definition::StartingCivic::SetEra(const char * era) {
     throw "TODO: reconstruct 0x22189c0";
 }
-// XP2 pending 0x2b2c4f0
-const GameCore::Definition::Civic * GameCore::Definition::StartingCivic::GetCivicReference() const {
-    throw "TODO: reconstruct 0x2b2c4f0";
-}
 // XP2 pending 0x2321290
 void GameCore::Definition::StartingCivic::SetCivicReference(const GameCore::Definition::Civic * civicReference) {
     throw "TODO: reconstruct 0x2321290";

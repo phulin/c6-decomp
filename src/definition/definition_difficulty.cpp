@@ -25,10 +25,6 @@ void GameCore::Definition::Difficulty::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::Difficulty::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22bd380";
 }
-// XP2 pending 0x231b7b0
-const char * GameCore::Definition::Difficulty::GetTypeName() const {
-    throw "TODO: reconstruct 0x231b7b0";
-}
 // XP2 pending 0x26db250
 const char * GameCore::Definition::Difficulty::GetDifficultyType() const {
     throw "TODO: reconstruct 0x26db250";

@@ -1,10 +1,16 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class PrevailingWind : public IProperties {
 public:
+    std::string m_DirectionType{};
+
+    // Linux XP2 RVA 0x2974800
+    [[nodiscard]] const char* GetDirectionType() const { return m_DirectionType.c_str(); }
+
     std::int32_t m_MaximumLatitude{};
     std::int32_t m_MinimumLatitude{};
     std::int32_t m_Weight{};
@@ -39,8 +45,6 @@ public:
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22f0e30
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x2974800  stock definition
-    const char * GetDirectionType() const;
     // XP2 declaration 0x2205c70
     void SetDirectionType(const char * directionType);
     // XP2 declaration 0x2241f90
@@ -54,7 +58,6 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    String::Basic m_DirectionType;  // offset 0x28
 #endif // XP2 scaffold
 };
 }

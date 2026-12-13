@@ -25,10 +25,6 @@ void GameCore::Definition::UnitPromotion::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::UnitPromotion::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x2314f10";
 }
-// XP2 pending 0x231f0f0
-const char * GameCore::Definition::UnitPromotion::GetTypeName() const {
-    throw "TODO: reconstruct 0x231f0f0";
-}
 // XP2 pending 0x2276290
 void GameCore::Definition::UnitPromotion::SetColumn(int32 column) {
     throw "TODO: reconstruct 0x2276290";
@@ -53,10 +49,6 @@ const char * GameCore::Definition::UnitPromotion::GetName() const {
 void GameCore::Definition::UnitPromotion::SetName(const char * name) {
     throw "TODO: reconstruct 0x221d960";
 }
-// XP2 pending 0x2baa490
-const char * GameCore::Definition::UnitPromotion::GetPromotionClass() const {
-    throw "TODO: reconstruct 0x2baa490";
-}
 // XP2 pending 0x221d980
 void GameCore::Definition::UnitPromotion::SetPromotionClass(const char * promotionClass) {
     throw "TODO: reconstruct 0x221d980";
@@ -65,17 +57,9 @@ void GameCore::Definition::UnitPromotion::SetPromotionClass(const char * promoti
 void GameCore::Definition::UnitPromotion::SetSpecialization(const char * specialization) {
     throw "TODO: reconstruct 0x221da00";
 }
-// XP2 pending 0x20b44d0
-const char * GameCore::Definition::UnitPromotion::GetUnitPromotionType() const {
-    throw "TODO: reconstruct 0x20b44d0";
-}
 // XP2 pending 0x221da60
 void GameCore::Definition::UnitPromotion::SetUnitPromotionType(const char * unitPromotionType) {
     throw "TODO: reconstruct 0x221da60";
-}
-// XP2 pending 0x2c190b0
-const GameCore::Definition::UnitPromotionPrereqReferenceCollection & GameCore::Definition::UnitPromotion::GetPrereqUnitPromotionCollection() const {
-    throw "TODO: reconstruct 0x2c190b0";
 }
 // XP2 pending 0x23251d0
 void GameCore::Definition::UnitPromotion::SetPrereqUnitPromotionCollection(GameCore::Definition::UnitPromotionPrereqReferenceCollection && prereqUnitPromotionCollection) {

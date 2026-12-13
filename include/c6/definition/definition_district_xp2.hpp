@@ -1,10 +1,25 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class District_XP2 : public IProperties {
 public:
+    bool m_PreventsFloods{};
+    bool m_Canal{};
+    bool m_OnePerRiver{};
+    bool m_PreventsDrought{};
+
+    // Linux XP2 RVA 0x21d5a40
+    [[nodiscard]] bool IsCanal() const { return m_Canal; }
+    // Linux XP2 RVA 0x285fe60
+    [[nodiscard]] bool IsOnePerRiver() const { return m_OnePerRiver; }
+    // Linux XP2 RVA 0x288c600
+    [[nodiscard]] bool IsPreventsDrought() const { return m_PreventsDrought; }
+    // Linux XP2 RVA 0x21d5720
+    [[nodiscard]] bool IsPreventsFloods() const { return m_PreventsFloods; }
+
     std::uint32_t m_DistrictTypeHash{};
     std::int32_t m_AttackRange{};
 
@@ -42,24 +57,16 @@ public:
     const char * GetTypeName() const;
     // XP2 declaration 0x2230e80
     void SetAttackRange(int32 attackRange);
-    // XP2 declaration 0x21d5a40  stock definition
-    bool IsCanal() const;
     // XP2 declaration 0x2230e90
     void SetIsCanal(bool canal);
     // No separate body
     const char * GetDistrictType() const;
     // XP2 declaration 0x21f5be0
     void SetDistrictType(const char * districtType);
-    // XP2 declaration 0x285fe60  stock definition
-    bool IsOnePerRiver() const;
     // XP2 declaration 0x2230ea0
     void SetIsOnePerRiver(bool onePerRiver);
-    // XP2 declaration 0x288c600  stock definition
-    bool IsPreventsDrought() const;
     // XP2 declaration 0x2230eb0
     void SetIsPreventsDrought(bool preventsDrought);
-    // XP2 declaration 0x21d5720  stock definition
-    bool IsPreventsFloods() const;
     // XP2 declaration 0x2230ec0
     void SetIsPreventsFloods(bool preventsFloods);
     // XP2 declaration 0x231bb00
@@ -68,10 +75,6 @@ private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
     String::Basic m_DistrictType;  // offset 0x20
-    bool m_Canal : 1;  // offset 0x28
-    bool m_OnePerRiver : 1;  // offset 0x28
-    bool m_PreventsDrought : 1;  // offset 0x28
-    bool m_PreventsFloods : 1;  // offset 0x28
 #endif // XP2 scaffold
 };
 }

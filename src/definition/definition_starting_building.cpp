@@ -41,33 +41,17 @@ void GameCore::Definition::StartingBuilding::SetEra(const char * era) {
 void GameCore::Definition::StartingBuilding::SetMinDifficulty(const char * minDifficulty) {
     throw "TODO: reconstruct 0x22187e0";
 }
-// XP2 pending 0x2b2c6a0
-bool GameCore::Definition::StartingBuilding::IsMinorOnly() const {
-    throw "TODO: reconstruct 0x2b2c6a0";
-}
 // XP2 pending 0x226f660
 void GameCore::Definition::StartingBuilding::SetIsMinorOnly(bool minorOnly) {
     throw "TODO: reconstruct 0x226f660";
-}
-// XP2 pending 0x2b2c670
-const GameCore::Definition::Building * GameCore::Definition::StartingBuilding::GetBuildingReference() const {
-    throw "TODO: reconstruct 0x2b2c670";
 }
 // XP2 pending 0x23211d0
 void GameCore::Definition::StartingBuilding::SetBuildingReference(const GameCore::Definition::Building * buildingReference) {
     throw "TODO: reconstruct 0x23211d0";
 }
-// XP2 pending 0x2b2c690
-const GameCore::Definition::Difficulty * GameCore::Definition::StartingBuilding::GetDifficultyReference() const {
-    throw "TODO: reconstruct 0x2b2c690";
-}
 // XP2 pending 0x2321200
 void GameCore::Definition::StartingBuilding::SetDifficultyReference(const GameCore::Definition::Difficulty * difficultyReference) {
     throw "TODO: reconstruct 0x2321200";
-}
-// XP2 pending 0x2b2c680
-const GameCore::Definition::District * GameCore::Definition::StartingBuilding::GetDistrictReference() const {
-    throw "TODO: reconstruct 0x2b2c680";
 }
 // XP2 pending 0x2321230
 void GameCore::Definition::StartingBuilding::SetDistrictReference(const GameCore::Definition::District * districtReference) {

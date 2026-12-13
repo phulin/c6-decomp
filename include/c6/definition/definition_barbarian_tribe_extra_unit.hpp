@@ -1,10 +1,16 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class BarbarianTribe_ExtraUnit : public IProperties {
 public:
+    std::string m_UnitType{};
+
+    // Linux XP2 RVA 0x28298d0
+    [[nodiscard]] const char* GetUnitType() const { return m_UnitType.c_str(); }
+
     std::uint32_t m_TribeTypeHash{};
     std::int32_t m_Number{};
 
@@ -42,8 +48,6 @@ public:
     const char * GetTribeType() const;
     // XP2 declaration 0x21ea630
     void SetTribeType(const char * tribeType);
-    // XP2 declaration 0x28298d0  stock definition
-    const char * GetUnitType() const;
     // No separate body
     uint32 GetUnitTypeHash() const;
     // XP2 declaration 0x21ea670
@@ -55,7 +59,6 @@ private:
     uint32 m_CollectionIndex;  // offset 0x14
     uint32 m_UnitTypeHash;  // offset 0x1c
     String::Basic m_TribeType;  // offset 0x28
-    String::Basic m_UnitType;  // offset 0x30
 #endif // XP2 scaffold
 };
 }

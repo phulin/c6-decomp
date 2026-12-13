@@ -1,10 +1,34 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class GreatWork : public IProperties {
 public:
+    std::string m_GreatWorkObjectType{};
+    std::string m_GreatWorkType{};
+    std::string m_Name{};
+    std::optional<std::string> m_GreatPersonIndividualType{};
+    const Era* m_EraReference{};
+    const GreatWorkObjectType* m_GreatWorkObjectReference{};
+    DefinitionReferenceCollection<GreatWork_YieldChange> m_YieldChanges{};
+
+    // Linux XP2 RVA 0x2059230
+    [[nodiscard]] const Era* GetEraReference() const { return m_EraReference; }
+    // Linux XP2 RVA 0x2869c90
+    [[nodiscard]] const char* GetGreatPersonIndividualType() const { return m_GreatPersonIndividualType ? m_GreatPersonIndividualType->c_str() : nullptr; }
+    // Linux XP2 RVA 0x203b8f0
+    [[nodiscard]] const GreatWorkObjectType* GetGreatWorkObjectReference() const { return m_GreatWorkObjectReference; }
+    // Linux XP2 RVA 0x2869ba0
+    [[nodiscard]] const char* GetGreatWorkObjectType() const { return m_GreatWorkObjectType.c_str(); }
+    // Linux XP2 RVA 0x264ce80
+    [[nodiscard]] const char* GetName() const { return m_Name.c_str(); }
+    // Linux XP2 RVA 0x231c770
+    [[nodiscard]] const char* GetTypeName() const { return m_GreatWorkType.c_str(); }
+    // Linux XP2 RVA 0x20592c0
+    [[nodiscard]] const DefinitionReferenceCollection<GreatWork_YieldChange>& GetYieldChanges() const { return m_YieldChanges; }
+
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_GreatWorkObjectTypeHash{};
     std::uint32_t m_GreatWorkTypeHash{};
@@ -42,8 +66,6 @@ public:
     void SetDatabaseRowId(int32 rowId);
     // XP2 declaration 0x22d8840
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x231c770
-    const char * GetTypeName() const;
     // No separate body
     const char * GetAudio() const;
     // XP2 declaration 0x21fd440
@@ -52,12 +74,8 @@ public:
     const char * GetEraType() const;
     // XP2 declaration 0x21fd4a0
     void SetEraType(const char * eraType);
-    // XP2 declaration 0x2869c90  stock definition
-    const char * GetGreatPersonIndividualType() const;
     // XP2 declaration 0x21fd500
     void SetGreatPersonIndividualType(const char * greatPersonIndividualType);
-    // XP2 declaration 0x2869ba0  stock definition
-    const char * GetGreatWorkObjectType() const;
     // XP2 declaration 0x21fd560
     void SetGreatWorkObjectType(const char * greatWorkObjectType);
     // XP2 declaration 0x242fb70
@@ -68,8 +86,6 @@ public:
     const char * GetImage() const;
     // XP2 declaration 0x21fd5e0
     void SetImage(const char * image);
-    // XP2 declaration 0x264ce80
-    const char * GetName() const;
     // XP2 declaration 0x21fd640
     void SetName(const char * name);
     // No separate body
@@ -82,39 +98,26 @@ public:
     const GameCore::Definition::BuildingReferenceCollection & GetBuildingCollection() const;
     // XP2 declaration 0x2296460
     void SetBuildingCollection(GameCore::Definition::BuildingReferenceCollection && buildingCollection);
-    // XP2 declaration 0x2059230  stock definition
-    const GameCore::Definition::Era * GetEraReference() const;
     // XP2 declaration 0x2296490
     void SetEraReference(const GameCore::Definition::Era * eraReference);
     // XP2 declaration 0x20591c0
     const GameCore::Definition::GreatPersonIndividual * GetGreatPersonReference() const;
     // XP2 declaration 0x22964c0
     void SetGreatPersonReference(const GameCore::Definition::GreatPersonIndividual * greatPersonReference);
-    // XP2 declaration 0x203b8f0  stock definition
-    const GameCore::Definition::GreatWorkObjectType * GetGreatWorkObjectReference() const;
     // XP2 declaration 0x22964f0
     void SetGreatWorkObjectReference(const GameCore::Definition::GreatWorkObjectType * greatWorkObjectReference);
-    // XP2 declaration 0x20592c0  stock definition
-    const GameCore::Definition::GreatWork_YieldChangeReferenceCollection & GetYieldChanges() const;
     // XP2 declaration 0x22967e0
     void SetYieldChanges(GameCore::Definition::GreatWork_YieldChangeReferenceCollection && yieldChanges);
     // XP2 declaration 0x231c740
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    String::Basic m_GreatWorkObjectType;  // offset 0x28
-    String::Basic m_GreatWorkType;  // offset 0x30
-    String::Basic m_Name;  // offset 0x38
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_Audio;  // offset 0x40
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_EraType;  // offset 0x50
-    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_GreatPersonIndividualType;  // offset 0x60
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_Image;  // offset 0x70
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_Quote;  // offset 0x80
     GameCore::Definition::BuildingReferenceCollection m_BuildingCollection;  // offset 0x90
-    const GameCore::Definition::Era * m_EraReference;  // offset 0xa8
     const GameCore::Definition::GreatPersonIndividual * m_GreatPersonReference;  // offset 0xb0
-    const GameCore::Definition::GreatWorkObjectType * m_GreatWorkObjectReference;  // offset 0xb8
-    GameCore::Definition::GreatWork_YieldChangeReferenceCollection m_YieldChanges;  // offset 0xc0
 #endif // XP2 scaffold
 };
 }

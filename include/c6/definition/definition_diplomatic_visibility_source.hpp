@@ -1,10 +1,37 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class DiplomaticVisibilitySource : public IProperties {
 public:
+    std::string m_VisibilitySourceType{};
+    bool m_Spy{};
+    bool m_Trader{};
+    bool m_Delegate{};
+    bool m_Ally{};
+    const GreatPersonIndividual* m_GreatPersonIndividualReference{};
+    const Technology* m_PrereqTechReference{};
+    const Trait* m_TraitReference{};
+
+    // Linux XP2 RVA 0x2ab76c0
+    [[nodiscard]] const GreatPersonIndividual* GetGreatPersonIndividualReference() const { return m_GreatPersonIndividualReference; }
+    // Linux XP2 RVA 0x29b34b0
+    [[nodiscard]] const Technology* GetPrereqTechReference() const { return m_PrereqTechReference; }
+    // Linux XP2 RVA 0x29b34c0
+    [[nodiscard]] const Trait* GetTraitReference() const { return m_TraitReference; }
+    // Linux XP2 RVA 0x231b9a0
+    [[nodiscard]] const char* GetTypeName() const { return m_VisibilitySourceType.c_str(); }
+    // Linux XP2 RVA 0x2ab76a0
+    [[nodiscard]] bool IsAlly() const { return m_Ally; }
+    // Linux XP2 RVA 0x2ab7690
+    [[nodiscard]] bool IsDelegate() const { return m_Delegate; }
+    // Linux XP2 RVA 0x29b34a0
+    [[nodiscard]] bool IsSpy() const { return m_Spy; }
+    // Linux XP2 RVA 0x2ab7680
+    [[nodiscard]] bool IsTrader() const { return m_Trader; }
+
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_VisibilitySourceTypeHash{};
     std::int32_t m_LevelRequired{};
@@ -37,18 +64,12 @@ public:
     void SetDatabaseRowId(int32 rowId);
     // XP2 declaration 0x22c1310
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x231b9a0  stock catalog-id
-    const char * GetTypeName() const;
     // No separate body
     const char * GetActionDescription() const;
     // XP2 declaration 0x21f3fc0
     void SetActionDescription(const char * actionDescription);
-    // XP2 declaration 0x2ab76a0  stock definition
-    bool IsAlly() const;
     // XP2 declaration 0x222dca0
     void SetIsAlly(bool ally);
-    // XP2 declaration 0x2ab7690  stock definition
-    bool IsDelegate() const;
     // XP2 declaration 0x222dcb0
     void SetIsDelegate(bool delegate);
     // No separate body
@@ -73,12 +94,8 @@ public:
     const char * GetPrereqTech() const;
     // XP2 declaration 0x21f4080
     void SetPrereqTech(const char * prereqTech);
-    // XP2 declaration 0x29b34a0  stock definition
-    bool IsSpy() const;
     // XP2 declaration 0x222dce0
     void SetIsSpy(bool spy);
-    // XP2 declaration 0x2ab7680  stock definition
-    bool IsTrader() const;
     // XP2 declaration 0x222dcf0
     void SetIsTrader(bool trader);
     // No separate body
@@ -91,16 +108,10 @@ public:
     uint32 GetVisibilitySourceTypeHash() const;
     // XP2 declaration 0x21f4140
     void SetVisibilitySourceType(const char * visibilitySourceType);
-    // XP2 declaration 0x2ab76c0  stock definition
-    const GameCore::Definition::GreatPersonIndividual * GetGreatPersonIndividualReference() const;
     // XP2 declaration 0x228ccf0
     void SetGreatPersonIndividualReference(const GameCore::Definition::GreatPersonIndividual * greatPersonIndividualReference);
-    // XP2 declaration 0x29b34b0  stock definition
-    const GameCore::Definition::Technology * GetPrereqTechReference() const;
     // XP2 declaration 0x228cd20
     void SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference);
-    // XP2 declaration 0x29b34c0  stock definition
-    const GameCore::Definition::Trait * GetTraitReference() const;
     // XP2 declaration 0x228cd50
     void SetTraitReference(const GameCore::Definition::Trait * traitReference);
     // XP2 declaration 0x231b970
@@ -110,18 +121,10 @@ private:
     String::Basic m_ActionDescription;  // offset 0x20
     String::Basic m_Description;  // offset 0x28
     String::Basic m_GossipString;  // offset 0x30
-    String::Basic m_VisibilitySourceType;  // offset 0x38
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_GreatPersonIndividualType;  // offset 0x40
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_PrereqTech;  // offset 0x50
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_TraitType;  // offset 0x60
-    bool m_Ally : 1;  // offset 0x70
-    bool m_Delegate : 1;  // offset 0x70
     bool m_FromCitizen : 1;  // offset 0x70
-    bool m_Spy : 1;  // offset 0x70
-    bool m_Trader : 1;  // offset 0x70
-    const GameCore::Definition::GreatPersonIndividual * m_GreatPersonIndividualReference;  // offset 0x78
-    const GameCore::Definition::Technology * m_PrereqTechReference;  // offset 0x80
-    const GameCore::Definition::Trait * m_TraitReference;  // offset 0x88
 #endif // XP2 scaffold
 };
 }
