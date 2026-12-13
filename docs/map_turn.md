@@ -12,6 +12,12 @@ Normal volcanoes with a positive activation turn contribute their entire stored 
 
 Both turn paths compare the current game turn with the latest record's start plus duration, wrapping at 32 bits. Only equality sends expiry reports. Repeating the turn repeats them, and skipping the turn misses them. Status queries compare the signed end turn with the current turn and leave output parameters untouched after expiry. Histories persist for severity counts and yields. Map generation suppresses start reports while still appending records. These paths consume no random numbers.
 
+## River structures
+
+For [Breach Dam](spy_operations.md#breach-dam), supply the initialized instance ID for each river and the per-plot ordered ID lists in `RiverManager::plot_river_ids`. Each ID resolves to the first matching instance. Missing IDs are skipped and repeated types remain in order. These lists are separate from floodplain membership. The host supplies them from map initialization.
+
+`DamageAllStructures` at `0x2de95e0` looks up the first river with the selected type. On each floodplain plot it calls [district pillage](disaster_damage.md) if present, then checks the live improvement and pillages it if present. Use the same map and cities for both managers. The [mission tests](../tests/spy_operations.cpp) cover duplicate tiles, overlapping river footprints and an improvement added by a district callback.
+
 ## Evidence and boundaries
 
 The local inventory identifies the virtual turns at `0x2dd3610` and `0x2de67b0`. The supplied Linux research file `evidence/linux/river-flood-dependency-source-1.json` covers flood marking and duration. Matching build 15296837 disassembly supplies the manager loops, event history queries, report arguments and susceptibility calculation. The call at `0x2de811e` passes the result of flood prevention district and wonder checks into flood marking.

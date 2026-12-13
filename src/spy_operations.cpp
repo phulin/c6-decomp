@@ -5,6 +5,7 @@
 #include "c6/disaster_damage.hpp"
 #include "c6/elimination.hpp"
 #include "c6/envoy_orders.hpp"
+#include "c6/eras.hpp"
 #include "c6/fortify.hpp"
 #include "c6/governors.hpp"
 #include "c6/pillage.hpp"
@@ -1553,10 +1554,16 @@ influence::EnvoyOrders& envoy_orders(World& world) {
     return *world.envoys;
 }
 
+void signal_success(const SpyBaseHandler& handler, Id owner, const found_city::Record& city, bool detected) {
+    auto& world = handler.world;
+    if (world.eras) world.eras->OnSpySuccessfulMission(owner, &city.city, detected);
+    if (world.signal) world.signal(handler.GetHash(), owner, city.key, detected);
+}
+
 void city_success(const SpyBaseHandler& handler, ops::Manager& actor, const found_city::Record& city,
                   bool detected, Hash owner_notice, Hash target_notice, std::span<const Id> recipients) {
     auto& world = handler.world;
-    if (world.signal) world.signal(handler.GetHash(), actor.context.owner, city.key, detected);
+    signal_success(handler, actor.context.owner, city, detected);
     if (!detected) world.JumpToCityCenter(actor, UINT32_MAX);
     world.LevelUpSpy(actor);
     if (!detected) {
@@ -1816,7 +1823,7 @@ bool SpySabotageProduction::TurnStartCheck(ops::Manager* actor) const {
 void SpySabotageProduction::ResolveOperation(ops::Manager& actor) const {
     resolve(*this, actor, -1, [&](const found_city::Record& city, bool detected) {
         PillageAllBuildingsInTile(actor);
-        if (world.signal) world.signal(GetHash(), actor.context.owner, city.key, detected);
+        signal_success(*this, actor.context.owner, city, detected);
         if (!detected) world.JumpToCityCenter(actor, UINT32_MAX);
         world.LevelUpSpy(actor);
         if (!detected) {
@@ -1882,7 +1889,7 @@ bool SpyDisruptRocketry::TurnStartCheck(ops::Manager* actor) const {
 void SpyDisruptRocketry::ResolveOperation(ops::Manager& actor) const {
     resolve(*this, actor, -1, [&](const found_city::Record& city, bool detected) {
         pillage_district(world, city, target_type(*this), actor.operations.location);
-        if (world.signal) world.signal(GetHash(), actor.context.owner, city.key, detected);
+        signal_success(*this, actor.context.owner, city, detected);
         if (!detected) world.JumpToCityCenter(actor, UINT32_MAX);
         world.LevelUpSpy(actor);
         if (!detected) {
@@ -2010,7 +2017,7 @@ void SpyGreatWorkHeist::ResolveOperation(ops::Manager& actor) const {
             const auto& recipient = world.culture.at(owner);
             RemoveGreatWork(great_works(world, city), work, recipient.culture);
             recipient.AddGreatWork(work);
-            if (world.signal) world.signal(GetHash(), owner, city.key, false);
+            signal_success(*this, owner, city, false);
         }
         return_with_loot(world, actor);
         if (work != -1) {
@@ -2130,7 +2137,7 @@ void xp1::SpyRecruitPartisans::ResolveOperation(ops::Manager& actor) const {
         const auto type = target_type(*this);
         PillageAllBuildingsInTile(actor);
         pillage_district(world, city, type, actor.operations.location);
-        if (world.signal) world.signal(GetHash(), actor.context.owner, city.key, detected);
+        signal_success(*this, actor.context.owner, city, detected);
         if (detected) world.LevelUpSpy(actor);
         else return_with_loot(world, actor);
         notify(world, actor, 0xfb13594a, false);
@@ -2190,7 +2197,7 @@ void SpySiphonFunds::ResolveOperation(ops::Manager& actor) const {
             const auto owner = actor.context.owner;
             grants(world).players.at(owner).treasury.ChangeGoldBalance(Id(Hash(amount) << 8));
             world.city_gold.at(&city).ChangeSiphonedGold(amount);
-            if (world.signal) world.signal(GetHash(), owner, city.key, false);
+            signal_success(*this, owner, city, false);
             return_with_loot(world, actor);
             notify(world, actor, 0x9bb6e2cd, false);
             notify_at(world, city.key.owner, 0x03147265, actor.operations.location);
@@ -2286,7 +2293,7 @@ void SpyStealTechBoost::ResolveOperation(ops::Manager& actor) const {
             return tech;
         }
         const auto tech = StealBoosts(actor);
-        if (world.signal) world.signal(GetHash(), actor.context.owner, city.key, false);
+        signal_success(*this, actor.context.owner, city, false);
         return_with_loot(world, actor);
         return tech;
     });
@@ -2972,5 +2979,113 @@ bool SpyCounterspy::Deactivate(ops::Manager& actor, const ops::Node& node) const
     return BaseHandler::Deactivate(actor, node);
 }
 
+namespace xp2 {
+
+// Linux XP2 RVA 0x2dc9ee0
+Hash SpyBreachDam::GetOperationHash() { return 0xf4921fdc; }
+
+// Linux XP2 RVA 0x2dc8dc0
+SpyBreachDam::SpyBreachDam(World& state) : SpyBaseHandler(state, GetOperationHash()) {}
+
+// Linux XP2 RVA 0x2dc8d20
+std::unique_ptr<SpyBreachDam> SpyBreachDam::Create(World& world) {
+    return std::make_unique<SpyBreachDam>(world);
+}
+
+// Linux XP2 RVA 0x2dc8cf0
+bool SpyBreachDam::Register(Registry& registry, World& world) {
+    return registry.Register(Create(world));
+}
+
+// Linux XP2 RVA 0x2dc8d90
+Id SpyBreachDam::GetOperationType(const Registry& registry) {
+    return registry.GetHandlerIDFromHash(GetOperationHash());
+}
+
+// Linux XP2 RVA 0x2dc9dc0
+bool SpyBreachDam::HasDamToBreach(const ops::Manager&, const found_city::Record* city) const {
+    const auto type = target_type(*this);
+    if (!city || type == -1) return false;
+    const auto& districts = district_manager(*city);
+    const auto* district = districts.GetDistrict(type, true);
+    if (!district || world.IsRequiredDistrictContaminated(city, type)) return false;
+    const auto location = district->GetLocation(districts.world.map);
+    return !districts.IsPillaged(type, location) && districts.IsComplete(type, location);
+}
+
+// Linux XP2 RVA 0x2dc8df0
+bool SpyBreachDam::CanStart(const ops::Manager& actor, const ops::Operation&,
+        std::optional<PlotCoord> target, bool) const {
+    const auto* city = owning_city(world, foreign_city(world, actor, target, false));
+    const auto type = target_type(*this);
+    if (!city || type == -1) return false;
+    const auto* district = district_manager(*city).GetDistrict(type, true);
+    return district && HasDamToBreach(actor, city) && list_target(*this, actor, district, false);
+}
+
+// Linux XP2 RVA 0x2dc9020
+void SpyBreachDam::Start(ops::Manager& actor, const ops::Node&, ops::StartData& data) const {
+    begin_district_mission(*this, actor, data);
+}
+
+// Linux XP2 RVA 0x2dc9180
+bool SpyBreachDam::Update(ops::Manager& actor, const ops::Node&, ops::ProcessingData& data) const {
+    finish_moves(actor);
+    data.done = false;
+    return false;
+}
+
+// Linux XP2 RVA 0x2dc91a0
+bool SpyBreachDam::CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData& data) const {
+    data.done = false;
+    return true;
+}
+
+// Linux XP2 RVA 0x2dc91b0
+bool SpyBreachDam::TurnStartCheck(ops::Manager* actor) const {
+    if (!actor) return false;
+    if (!HasDamToBreach(*actor, current_city(world, *actor))) {
+        world.AbortMission(GetHash(), *actor);
+        return true;
+    }
+    if (world.unit(*actor).GetOperationEndTurn() > actor->context.turn) return false;
+    ResolveOperation(*actor);
+    return true;
+}
+
+// Linux XP2 RVA 0x2dc9260
+Id SpyBreachDam::GetTimeToComplete(const ops::Manager& actor) const {
+    return world.GetTimeToComplete(GetHash(), actor);
+}
+
+// Linux XP2 RVA 0x2dc9370
+void SpyBreachDam::ResolveOperation(ops::Manager& actor) const {
+    resolve(*this, actor, -1, [&](const found_city::Record& city, bool detected) {
+        ResolveBreachDam(actor, &city);
+        const Id recipient = city.key.owner;
+        city_success(*this, actor, city, detected, 0x4d5dfada, 0x5def5a4f, {&recipient, 1});
+        return -1;
+    });
+}
+
+// Linux XP2 RVA 0x2dc9c00
+void SpyBreachDam::ResolveBreachDam(ops::Manager& actor, const found_city::Record* city) const {
+    if (!city) return;
+    if (!world.damage || !world.damage->events.rivers)
+        throw std::invalid_argument("missing Breach Dam river damage services");
+    pillage_district(world, *city, target_type(*this), actor.operations.location);
+    const auto plot = plots(world).map.GetPlotIndex(actor.operations.location);
+    const auto& rivers = *world.damage->events.rivers;
+    for (const auto type : rivers.GetRiverTypes(plot))
+        rivers.DamageAllStructures(type, *world.damage);
+}
+
+// Linux XP2 RVA 0x2dc9d40
+bool SpyBreachDam::Deactivate(ops::Manager& actor, const ops::Node& node) const {
+    deactivate_mission(world, actor);
+    return BaseHandler::Deactivate(actor, node);
+}
+
+} // namespace xp2
 } // namespace spy_operations
 } // namespace c6

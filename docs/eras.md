@@ -25,6 +25,12 @@ Thresholds start at the player's cumulative score plus the speed-adjusted base. 
 
 Dark Age losses exclude capitals, rank ascending raw identity pressure, then round a single-precision percentage of the eligible count. A nonzero percentage takes at least one eligible city. Above 28 cities median partitions can reorder ties before the final stable sort. The first living Free Cities player receives transfers in rank order.
 
+## Espionage dedication
+
+`AdjustPlayerEraScorePerSpySuccessfulMission` accepts the resolved signed Q8 `Amount`, defaulting to zero. Applying or removing the effect requires an attached game. The current player's modifier at offset `0x64` changes by the whole amount or its negation. Valid slots report the change even for zero. The same score row carries this modifier into the era snapshots. The catalog below gives `COMMEMORATION_ESPIONAGE_QUEST` an amount of one.
+
+At `0x299595b` through `0x2995c2a`, the same subscriber is attached to ten offensive [spy mission](spy_operations.md) signals. The subscriber at `0x299cd40` needs a target city and a nonzero modifier. It ignores detection and adds the signed amount to score category 15 using [ChangeEraScore](score.md). The host supplies effect arguments and delivery. The tests check the modifier, both detection states, missing city, invalid player, signed overflow and the separate reports for modifier and points.
+
 ## Verification and limits
 
 [Direct tests](../tests/eras.cpp) use synthetic game state, including reordered era definitions, disabled nodes, missing references, threshold overflow, the two countdown boundaries, score snapshots, tied city ranks and signal ordering. The fixture consumes one gameplay draw in the supplied agenda callback. No direct RNG call was found in the era functions. Actual subscriber RNG remains external.

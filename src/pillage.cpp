@@ -107,6 +107,27 @@ DistrictWork* DistrictProduction::GetDistrict(Index type, bool replacements) con
     return nullptr;
 }
 
+// Linux XP2 RVA 0x28858b0
+const DistrictWork* DistrictProduction::GetDistrictAt(PlotCoord location) const {
+    for (const auto* district : districts)
+        if (district && district->GetLocation(world.map) == location) return district;
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2885940
+bool DistrictProduction::IsPillaged(Index type, PlotCoord location) const {
+    if (player.GetDistrictIndex(type) == -1) return false;
+    const auto* district = GetDistrictAt(location);
+    return district && IsPillaged(district);
+}
+
+// Linux XP2 RVA 0x2885870
+bool DistrictProduction::IsComplete(Index type, PlotCoord location) const {
+    if (player.GetDistrictIndex(type) == -1) return false;
+    const auto* district = GetDistrictAt(location);
+    return district && district->state.complete;
+}
+
 // Linux XP2 RVA 0x2885b80
 DistrictWork* DistrictProduction::EditDistrictAt(PlotCoord location) const {
     for (auto* district : districts) {

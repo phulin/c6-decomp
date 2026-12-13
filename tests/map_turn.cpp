@@ -215,6 +215,25 @@ void river() {
           "expiry omits prevention and retains the flood count used by yields");
 }
 
+void river_types() {
+    Fixture f;
+    River first{7}, second{8}, duplicate{9};
+    first.id = 11;
+    second.id = 4;
+    duplicate.id = 11;
+    auto& manager = f.rivers;
+    manager.rivers = {&first, &second, &duplicate};
+    manager.plot_river_ids = {{4, 22, 11, 4}, {}, {11}};
+    map_turn::RiverDataModel model{manager.rivers, manager.plot_river_ids};
+    check(first.GetID() == 11 && first.GetType() == 7 && model.GetRiverByID(11) == &first &&
+          !model.GetRiverByID(7), "first matching instance ID, distinct from named river type");
+    check(model.GetRiverTypes(0) == std::vector<int>{8, 7, 8} &&
+          manager.GetRiverTypes(0) == model.GetRiverTypes(0) && manager.GetRiverTypes(1).empty() &&
+          model.GetRiverTypes(2) == std::vector<int>{7} &&
+          model.GetRiverTypes(-1).empty() && model.GetRiverTypes(3).empty(),
+          "ordered plot IDs keep duplicates and skip missing instances");
+}
+
 void river_manager() {
     Fixture f;
     auto& m = f.rivers;
@@ -263,6 +282,7 @@ int main() {
         volcano_history();
         susceptible_tiles();
         river();
+        river_types();
         river_manager();
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

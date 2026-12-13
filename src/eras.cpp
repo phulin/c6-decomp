@@ -13,6 +13,8 @@ namespace {
 
 constexpr Int maximum = std::numeric_limits<Int>::max();
 constexpr Hash age_report = 0x2c333ac8;
+// PlayerScores stores modifier words starting at 0x20, with spy missions at 0x64.
+constexpr Int spy_modifier = 17;
 
 bool valid(const auto& rows, Int i) {
     return i >= 0 && static_cast<std::size_t>(i) < rows.size();
@@ -350,6 +352,46 @@ bool GameEras::IsPlayerAlwaysAllowedCommemorationQuest(Int player) const {
 // Linux XP2 RVA 0x2999e70
 void GameEras::ChangePlayerAlwaysAllowedCommemorationQuestCount(Int player, Int delta) {
     if (valid(always_allowed, player)) always_allowed[player] = add(always_allowed[player], delta);
+}
+
+// Linux XP2 RVA 0x29993d0
+void GameEras::ChangePlayerEraScorePerSpySuccessfulMission(Int player, Int delta) {
+    if (!valid(scores.current, player)) return;
+    auto& value = scores.current[player].modifiers[spy_modifier];
+    value = add(value, delta);
+    if (scores.report) scores.report(player, delta);
+}
+
+// Linux XP2 RVA 0x2999a00
+Int GameEras::GetPlayerEraScorePerSpySuccessfulMission(Int player) const {
+    return valid(scores.current, player) ? scores.current[player].modifiers[spy_modifier] : 0;
+}
+
+// Linux XP2 RVA 0x23a7140
+bool AdjustPlayerEraScorePerSpySuccessfulMission::Initialize(Int amount_q8) {
+    amount = amount_q8 >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x23a71c0
+bool AdjustPlayerEraScorePerSpySuccessfulMission::Apply(GameEras& world, Int player) const {
+    if (!world.game.game_attached) return false;
+    world.ChangePlayerEraScorePerSpySuccessfulMission(player, amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a7200
+bool AdjustPlayerEraScorePerSpySuccessfulMission::Remove(GameEras& world, Int player) const {
+    if (!world.game.game_attached) return false;
+    world.ChangePlayerEraScorePerSpySuccessfulMission(player, subtract(0, amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x299cd40
+void GameEras::OnSpySuccessfulMission(Int player, const City* city, bool /*detected*/) {
+    if (!city) return;
+    const Int amount = GetPlayerEraScorePerSpySuccessfulMission(player);
+    if (amount) scores.ChangeEraScore(player, amount, 15);
 }
 
 // Linux XP2 RVA 0x2999b40

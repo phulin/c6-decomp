@@ -164,6 +164,9 @@ struct GameEras {
     [[nodiscard]] bool HasActiveCommemoration(Int player, Int choice) const;
     [[nodiscard]] bool IsPlayerAlwaysAllowedCommemorationQuest(Int player) const;
     void ChangePlayerAlwaysAllowedCommemorationQuestCount(Int player, Int delta);
+    void ChangePlayerEraScorePerSpySuccessfulMission(Int player, Int delta);
+    [[nodiscard]] Int GetPlayerEraScorePerSpySuccessfulMission(Int player) const;
+    void OnSpySuccessfulMission(Int player, const City* city, bool detected);
     void Commemorate(Int player, Int choice);
     void UncommemorateAll(Int player);
     void ComplimentPrideMoment(Int player, Int moment);
@@ -172,6 +175,13 @@ struct GameEras {
     void HandleDarkAgeCityLoss(Int player);
     void DoGoldenAgesAndDarkAges(Int previous, Int next);
     void DoTurn(Int turn);
+};
+
+struct AdjustPlayerEraScorePerSpySuccessfulMission {
+    Int amount = 0;
+    bool Initialize(Int amount_q8 = 0);
+    bool Apply(GameEras&, Int player) const;
+    bool Remove(GameEras&, Int player) const;
 };
 
 struct PlayerEras {

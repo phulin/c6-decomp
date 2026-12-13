@@ -5,6 +5,7 @@
 #include "c6/dismissal_commands.hpp"
 #include "c6/elimination.hpp"
 #include "c6/envoy_orders.hpp"
+#include "c6/eras.hpp"
 #include "c6/governors.hpp"
 #include "c6/pillage.hpp"
 #include "c6/relics.hpp"
@@ -27,7 +28,7 @@ constexpr Hash rocket = 0xc31647e8;
 constexpr Hash heist = 0x1cf0d742;
 constexpr Hash recruit = 0xd575985b;
 constexpr Hash scandal = 0x96b7df5a, unrest = 0xa5d4e1a9, neutralize = 0xc08a9ad9;
-constexpr Hash travel = 0xb2cca377;
+constexpr Hash travel = 0xb2cca377, breach = 0xf4921fdc;
 constexpr PlotCoord away{5, 6};
 constexpr PlotCoord here{6, 6}, invalid{-9999, -9999};
 constexpr NotificationTarget target{1, 1, unit_id};
@@ -56,8 +57,9 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
     PlayerEspionage spies{1};
     unit_operations::Definitions definitions{{{ops::skip_hash}, {gain}, {listen},
                                              {sabotage}, {siphon}, {steal}, {counter}, {travel},
-                                             {rocket}, {heist}, {recruit}, {scandal}, {unrest}, {neutralize}}};
-    Types types{definitions, {0, 9, 3, 3, 3, 3, 5, 7, 3, 3, 3, 3, 3, 3}};
+                                             {rocket}, {heist}, {recruit}, {scandal}, {unrest}, {neutralize},
+                                             {breach}}};
+    Types types{definitions, {0, 9, 3, 3, 3, 3, 5, 7, 3, 3, 3, 3, 3, 3, 3}};
     Registry registry{definitions};
     TrainingDistricts training{map, {}};
     teleport_operations::World placement{world, training};
@@ -209,7 +211,8 @@ void archived_registry() {
     for (Hash i = 0; i < 63; ++i) slots.push_back({0x10000000 + i});
     const std::map<Id, Hash> expected{{39, counter}, {40, rocket}, {41, gain}, {42, heist},
                                      {43, listen}, {44, recruit}, {45, sabotage}, {46, siphon},
-                                     {47, steal}, {48, travel}, {57, scandal}, {58, unrest}, {59, neutralize}};
+                                     {47, steal}, {48, travel}, {57, scandal}, {58, unrest}, {59, neutralize},
+                                     {62, breach}};
     for (auto [index, hash] : expected) slots[index].hash = hash;
     const unit_operations::Definitions rows{std::move(slots)};
     Types types{rows, std::vector<Id>(63)};
@@ -229,6 +232,10 @@ void archived_registry() {
     xp1::SpyFabricateScandal::Register(registry, world);
     xp1::SpyFomentUnrest::Register(registry, world);
     xp1::SpyNeutralizeGovernor::Register(registry, world);
+    check(xp2::SpyBreachDam::GetOperationType(registry) == -1 &&
+          xp2::SpyBreachDam::Register(registry, world) &&
+          xp2::SpyBreachDam::GetOperationType(registry) == 62 &&
+          dynamic_cast<xp2::SpyBreachDam*>(registry.GetHandler(62)), "archive XP2 Breach Dam handler");
     check(dynamic_cast<xp1::SpyFabricateScandal*>(registry.GetHandler(57)) &&
           dynamic_cast<xp1::SpyFomentUnrest*>(registry.GetHandler(58)) &&
           dynamic_cast<xp1::SpyNeutralizeGovernor*>(registry.GetHandler(59)), "archive XP1 city handlers");
@@ -714,7 +721,8 @@ struct DistrictFixture : Fixture, combat::HealthEffects, CityEndEffects {
             check(owner == 0, "target notification recipient");
             enemy_notices.push_back(note);
         };
-        for (auto op : {rocket, heist, recruit, sabotage, siphon, steal}) types.missions[op] = {1, 13, 1, 2, 1};
+        if (!registry.GetHandlerFromHash(breach)) xp2::SpyBreachDam::Register(registry, missions);
+        for (auto op : {rocket, heist, recruit, sabotage, siphon, steal, breach}) types.missions[op] = {1, 13, 1, 2, 1};
         check(dynamic_cast<xp1::SpySabotageProduction*>(registry.GetHandlerFromHash(sabotage)) &&
               dynamic_cast<xp1::SpySiphonFunds*>(registry.GetHandlerFromHash(siphon)) &&
               dynamic_cast<xp1::SpyStealTechBoost*>(registry.GetHandlerFromHash(steal)),
@@ -1298,6 +1306,196 @@ void stealing() {
           aborted.notices.front().type == PlayerEspionage::mission_aborted, "new knowledge aborts early");
 }
 
+void dam_handler() {
+    DistrictFixture f;
+    using Handler = xp2::SpyBreachDam;
+    Handler handler(f.missions);
+    check(Handler::GetOperationHash() == breach && handler.GetHash() == breach &&
+          &Handler::Create(f.missions)->world == &f.missions &&
+          Handler::GetOperationType(f.registry) == 14, "Breach Dam factory and local slot");
+    const auto request = f.order(breach);
+    const ops::Node node{request};
+    const auto can = [&](bool preview = false) { return handler.CanStart(f.actor, request, here, preview); };
+    check(!handler.CanStart(nullptr, request, here, true) && !handler.CanStart(f.actor, request, invalid, true) &&
+          !handler.CanStart(f.actor, request, away, true) && !handler.HasDamToBreach(f.actor, nullptr) &&
+          handler.HasDamToBreach(f.actor, &f.city) && can(), "deployed spy and city target");
+    f.operations.location = invalid;
+    check(!can(), "invalid spy location");
+    f.operations.location = here;
+    f.mover.type = 1;
+    check(!can(), "non-spy definition");
+    f.mover.type = 99;
+    check(can(), "missing unit definition bypasses spy flag");
+    f.mover.type = 0;
+    f.plot.owner = 1;
+    check(!can(), "domestic target");
+    f.plot.owner = 0;
+    f.relations.SetIsAllied(1, 0, 0, 10);
+    check(!can(true), "alliance blocks admission");
+    f.relations.SetIsAllied(1, 0, -1, -1);
+    std::vector<Hash> targets{99};
+    f.missions.target_plots = &targets;
+    f.districts.districts.pop_back();
+    check(!can() && !handler.HasDamToBreach(f.actor, &f.city), "missing dam");
+    f.districts.districts.push_back(&f.work);
+    f.fallout = 1;
+    check(!can(true) && !handler.HasDamToBreach(f.actor, &f.city), "contaminated dam");
+    f.fallout = 0;
+    f.zone.complete = false;
+    check(!can(), "unfinished dam");
+    f.zone.complete = true;
+    f.zone.pillaged = true;
+    plot_yield::DistrictState second{1, true};
+    DistrictWork backup{second, f.map.GetPlotIndex({7, 6})};
+    f.districts.districts.push_back(&backup);
+    check(!can(true) && targets == std::vector<Hash>{99}, "first dam controls admission and failure keeps output");
+    f.districts.districts.pop_back();
+    f.zone.pillaged = false;
+    f.state.SetOperation(gain);
+    f.config.slots[0].level = contact::minor;
+    auto& other = f.player.units.try_emplace(2u, 1, 0, 2u).first->second;
+    other.operations.location = away;
+    other.operations.espionage_operation = 14;
+    check(can(true) && can() && targets == std::vector<Hash>{Hash(f.plot_id)},
+          "XP2 accepts a busy spy, a minor city and a duplicate mission");
+    check(handler.GetTimeToComplete(f.actor) == 3, "duration");
+    ops::StartData start;
+    handler.Start(f.actor, node, start);
+    check(start.action && !start.remove && f.state.end_turn == 13 && f.operations.espionage_operation == 14 &&
+          f.operations.location == away && !f.mover.CanMove() &&
+          f.events.back() == ops::Event{ops::EventType::started, breach}, "start jumps and spends moves");
+    f.mover.remaining_q8 = f.formation.remaining_q8 = 256;
+    ops::ProcessingData data{.done = true, .action = true};
+    check(!handler.Update(f.actor, node, data) && !data.done && data.action && !f.mover.CanMove(),
+          "update finishes moves");
+    data.done = true;
+    check(handler.CheckComplete(f.actor, node, data) && !data.done && !handler.TurnStartCheck(&f.actor),
+          "queue waits for activation");
+    f.state.SetIsEscaping(true);
+    check(!handler.Deactivate(f.actor, node) && f.state.escaping && f.operations.location == away,
+          "escape retained on deactivation");
+    f.state.SetIsEscaping(false);
+    check(!handler.Deactivate(f.actor, node) && !f.state.end_turn && f.operations.location == here &&
+          f.events.back().type == ops::EventType::deactivated, "ordinary deactivation resets spy");
+    f.types.missions.erase(breach);
+    start = {};
+    handler.Start(f.actor, node, start);
+    check(!can() && start.remove && !start.action, "missing operation row");
+    f.plot.city_id = 999;
+    f.state.SetOperation(breach);
+    f.state.SetOperationEndTurn(8);
+    handler.ResolveOperation(f.actor);
+    check(f.operations.espionage_operation == -1 && !f.state.end_turn && f.spies.history.empty() &&
+          !f.gameplay.GetCallCount(), "missing city clears state without rolling");
+}
+
+struct DamFixture : DistrictFixture {
+    Id field = map.GetPlotIndex({7, 6});
+    Id mill = map.GetPlotIndex({7, 7});
+    plot_yield::River first{7, {field, mill}};
+    plot_yield::River second{8, {plot_id, field}};
+    map_turn::RiverManager rivers{yields, {&first, &second}};
+    great_people::GreatPeople people;
+    score::Eras scores;
+    eras::GameEras era{game, people, techs, culture, scores};
+    std::vector<Id> changes;
+
+    DamFixture() {
+        first.id = 3;
+        second.id = 6;
+        rivers.plot_river_ids.resize(map.GetPlotCount());
+        rivers.plot_river_ids[plot_id] = {6, 9, 3};
+        disasters.rivers = &rivers;
+        damage.districts.emplace(plot_id, &work);
+        for (auto index : {field, mill}) {
+            auto& tile = yields.plots.at(index);
+            tile.owner = 0;
+            tile.city_id = city.key.id;
+            tile.improvement = 0;
+        }
+        damage.improvement_pillaged = [&](Id plot) { changes.push_back(plot); };
+        damage.district_pillaged = [&](auto&, auto& district) { changes.push_back(district.plot); };
+        pillage.district_pillaged = [&](const DistrictWork& district) { changes.push_back(-district.plot); };
+        missions.eras = &era;
+        era.Reset();
+        eras::AdjustPlayerEraScorePerSpySuccessfulMission reward;
+        check(reward.Initialize(256) && reward.Apply(era, 1), "espionage dedication");
+        scores.report = [&](Id owner, Id delta) {
+            check(owner == 1 && delta == 1 && scores.current[1].points[15] == 1 &&
+                  !live.can_promote && operations.location == away && spies.history.empty(),
+                  "success award before promotion, movement and history");
+            changes.push_back(-1);
+        };
+    }
+};
+
+void river_damage() {
+    DamFixture f;
+    f.first.floodplains = {f.field, f.plot_id, f.field, f.mill};
+    f.damage.district_pillaged = [&](auto&, auto& district) {
+        f.changes.push_back(district.plot);
+        f.yields.plots.at(district.plot).improvement = 0;
+    };
+    f.rivers.DamageAllStructures(7, f.damage);
+    check(f.changes == std::vector<Id>{f.field, -f.plot_id, f.plot_id, f.plot_id, f.field, f.mill} &&
+          f.yields.plots.at(f.plot_id).pillaged && f.zone.pillaged &&
+          f.pillaged == std::vector<Id>{0, 1, 2} && !f.rivers.GetNumFloods() &&
+          !f.gameplay.GetCallCount(), "district precedes live improvement query, duplicate tiles retained");
+    DamFixture direct;
+    xp2::SpyBreachDam handler(direct.missions);
+    handler.ResolveBreachDam(direct.actor, nullptr);
+    check(direct.changes.empty(), "no target city");
+    direct.deploy(breach, 3);
+    handler.ResolveBreachDam(direct.actor, &direct.city);
+    check(direct.changes == std::vector<Id>{-direct.plot_id, -direct.plot_id, direct.plot_id,
+          direct.field, direct.field, direct.mill} && direct.queue.GetZoningPlot(1) == direct.plot_id &&
+          direct.signals.empty() && direct.spies.history.empty() && !direct.gameplay.GetCallCount(),
+          "direct dam damage precedes all overlapping floodplains in plot river order");
+}
+
+void dam_outcomes() {
+    for (Hash seed : {2, 3}) {
+        DamFixture f;
+        f.deploy(breach, seed);
+        const bool detected = seed == 2;
+        f.relations.SetIsAllied(1, 0, 0, 12);
+        f.due();
+        const auto& row = f.spies.history.front();
+        check(f.changes == std::vector<Id>{-f.plot_id, -f.plot_id, f.plot_id, f.field, f.field, f.mill, -1} &&
+              f.pillaged == std::vector<Id>{0, 1, 2} && f.zone.pillaged && !f.rivers.GetNumFloods() &&
+              f.signals == std::vector<Hash>{breach} && f.detected == detected && f.live.can_promote &&
+              f.notices.at(0).type == 0x4d5dfada && f.notices[0].target == target &&
+              f.enemy_notices.at(0).type == 0x5def5a4f &&
+              f.enemy_notices[0].location == (detected ? away : here) && f.state.escaping == detected &&
+              f.operations.espionage_operation == (detected ? 14 : -1) && row.result == (detected ? 4 : 5) &&
+              row.extra == -1 && row.level == 3 && f.gameplay.GetSeed() == (detected ? 2207042835u : 3310558080u),
+              "due despite later alliance, with damage, era reward, spy promotion and notices");
+    }
+    DamFixture empty;
+    empty.rivers.plot_river_ids[empty.plot_id].clear();
+    empty.deploy(breach, 3);
+    xp2::SpyBreachDam(empty.missions).ResolveOperation(empty.actor);
+    check(empty.changes == std::vector<Id>{-empty.plot_id, -1} && empty.zone.pillaged &&
+          empty.pillaged.empty() && empty.spies.history.at(0).result == 5 &&
+          empty.gameplay.GetCallCount() == 1, "no river membership still damages the dam");
+    DamFixture cancelled;
+    cancelled.deploy(breach, 3);
+    cancelled.fallout = 1;
+    cancelled.start.TurnStartCheck(unit_id);
+    check(cancelled.operations.queue.empty() && cancelled.notices.at(0).type == PlayerEspionage::mission_aborted &&
+          cancelled.changes.empty() && cancelled.spies.history.empty() && !cancelled.gameplay.GetCallCount(),
+          "fallout cancels before deadline without damage, award or roll");
+    DamFixture other;
+    other.deploy(rocket, 3);
+    other.due();
+    check(other.scores.GetPlayerCurrentScore(1) == 1, "same era subscriber handles an existing district mission");
+    DamFixture deferred;
+    deferred.deploy(siphon, 2);
+    deferred.due();
+    check(deferred.state.escaping && deferred.spies.history.at(0).result == 4 &&
+          !deferred.scores.GetPlayerCurrentScore(1), "a pending escape without a signal grants no points");
+}
+
 void disrupt_rocketry() {
     DistrictFixture f;
     xp1::SpyDisruptRocketry handler(f.missions);
@@ -1519,7 +1717,7 @@ void recruit_partisans() {
 void mission_failures() {
     const Hash seeds[] = {0, 4, 1, 5};
     const Hash next[] = {12345, 119106029, 1103527590, 1222621274};
-    for (const auto hash : {rocket, heist, recruit}) {
+    for (const auto hash : {rocket, heist, recruit, breach}) {
         for (Id i = 0; i < 4; ++i) {
             DistrictFixture f;
             f.deploy(hash, seeds[i]);
@@ -2167,6 +2365,9 @@ int main() {
         result_weights();
         siphoning();
         stealing();
+        dam_handler();
+        river_damage();
+        dam_outcomes();
         disrupt_rocketry();
         great_work_heist();
         rebellion();

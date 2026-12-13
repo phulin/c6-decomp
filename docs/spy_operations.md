@@ -4,7 +4,7 @@
 
 ## Evidence
 
-The supplied Linux research in `c6-re/tools/linux/unit_wire_contracts_operations.py` identifies the Gain Sources, Disrupt Rocketry, Sabotage Production and Siphon Funds hashes in serialized orders. The recorded `c6-re/artifacts/linux-operation-registry/native-1.json` gives these entries in a 63-slot registry. The archive test checks thirteen identities, forward and reverse lookups, slot count and parameter presence. Its other definition rows are synthetic. The supplied `c6-re/evidence/linux/unit-wire-contracts-operations.json` identifies single-location parameters for Counterspy and Travel to a New City.
+The supplied Linux research in `c6-re/tools/linux/unit_wire_contracts_operations.py` identifies the Gain Sources, Disrupt Rocketry, Sabotage Production and Siphon Funds hashes in serialized orders. The recorded `c6-re/artifacts/linux-operation-registry/native-1.json` gives these entries in a 63-slot registry. The archive test checks fourteen identities, forward and reverse lookups, slot count and parameter presence. Its other definition rows are synthetic. The supplied `c6-re/evidence/linux/unit-wire-contracts-operations.json` identifies single-location parameters for Counterspy and Travel to a New City.
 
 | Operation | Index | Hash | Vtable address point | Active CanStart |
 |---|---:|---|---|---|
@@ -21,6 +21,7 @@ The supplied Linux research in `c6-re/tools/linux/unit_wire_contracts_operations
 | Fabricate Scandal | 57 | `0x96b7df5a` | `0x3b02690` | `0x2dbaf70` |
 | Foment Unrest | 58 | `0xa5d4e1a9` | `0x3b027b0` | `0x2dbcfa0` |
 | Neutralize Governor | 59 | `0xc08a9ad9` | `0x3b02bd0` | `0x2dbe9d0` |
+| Breach Dam | 62 | `0xf4921fdc` | `0x3b04070` | `0x2dc8df0` |
 
 In the pinned Linux XP2 module, slots 39–48 pair XP1 admission with shared start handlers. Recruit Partisans has an XP1 resolver and building pillage override. Slots 57–59 have XP1 handlers throughout. The [inventory](inventory.md) confirms dispatch through the operation manager. The remaining evidence is static disassembly and direct C++ tests with synthetic game state. There is no native gameplay trace comparison for these missions.
 
@@ -29,6 +30,8 @@ In the pinned Linux XP2 module, slots 39–48 pair XP1 admission with shared sta
 Create `spy_operations::Types` from the registry's definition collection and the turns column in that same order. Supply the two global parameters for cultural dominance and source duration. The world borrows [placement](teleport_operations.md) and [contact](contact.md) managers. Use the owner's [PlayerEspionage](espionage.md) for sources, notifications and mission history. Each entry in `World::units` binds a spy to its experience and starting unit. Its operation index is the same field read by Skip Turn and teleport checks.
 
 Register `xp1::SpyGainSources` and `xp1::SpyListeningPost` with the [operation registry](unit_operations.md) before binding its contexts. Call `World::BindVisibility` to supply the contact manager's spy level, then `BindTurnStart` on each participating [UnitStart](unit_activation.md). The latter preserves an earlier fallback for other handlers. Keep the borrowed objects live, the unit and formation views synchronized, and the operation context's turn current. The `queued` and `interrupted` tests exercise this path from externally supplied orders.
+
+To process the espionage dedication, bind `World::eras` to the live [era manager](eras.md). The ten offensive mission signals call its success listener before any supplied `World::signal` callback. This relative order with external subscribers is a host convention. The listener only runs where the mission dispatches a signal. Detected thefts that defer their loot until escape also defer their signal.
 
 ## Travel to a new city
 
@@ -105,6 +108,16 @@ Start stores the operation index and deadline, jumps to the district, finishes m
 ### Disrupt Rocketry
 
 Both handlers require a completed district and reject contamination. If any districts match the required type exactly, at least one must be intact. The turn-start check at `0x2daeab0` aborts on missing city, missing district reference, all targets pillaged or alliance. It skips the fallout recheck. Both successful outcomes call [district pillage](pillage.md) at the spy’s tile with actor and transfer set to −1. Buildings stay intact. The mission signal precedes promotion and notification. Undetected success returns to the center before promotion.
+
+### Breach Dam
+
+Register `xp2::SpyBreachDam` and supply the dam district reference and probability columns. The XP2 catalog cited in [eras](eras.md) has eight base turns and probability columns 15, 1, 3 and 1. The tests use a three-turn synthetic mission to exercise the same six outcome seeds as the other district missions.
+
+At `0x2dc8df0` admission requires a foreign, non-allied city and the first matching district, including replacements. That district must be complete, intact and free of contamination. The same check applies to previews. This handler permits minor cities, active mission state and duplicate targets. The optional output contains one plot index. At each turn start, check the dam again before the deadline. Contamination or damage aborts immediately. A new alliance leaves the order in progress. Missing city records fail the dam check where XP2 presumes a valid pointer.
+
+At `0x2dc9c00` both successes first pillage the district at the spy's location with actor and transfer −1. Then look up the spy's current plot again and damage structures along **each** associated river. Bind `World::damage` to the [disaster damage manager](disaster_damage.md), its live districts and its event manager's [river model](map_turn.md). Overlapping floodplains can repeat damage to the same plot, including the dam. This path consumes no additional gameplay draw and leaves flood history and fertility alone.
+
+The success signal follows damage. The undetected spy jumps to the center before gaining experience, resetting and waking. The detected spy gains experience on the dam and starts escaping after notification. The spy owner receives a unit notification and the defender receives the spy's location at notification time. The jump table at `0x2f9ab60` confirms the four failure paths shared with the other missions. History retains the original plot and −1 for the extra value.
 
 ### Great Work Heist
 

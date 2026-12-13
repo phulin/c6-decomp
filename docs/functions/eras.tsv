@@ -2,6 +2,9 @@ rva	implementation	test	status	limits
 0x2036940	c6::eras::PlayerEras::GetGameEra	tests/eras.cpp TestPlayer	implemented	Initializer owns the player era fields
 0x20de3f0	c6::eras::GameEras::GetCurrentEra	tests/eras.cpp TestTiming	implemented	Shared with Great People
 0x21d5c00	c6::eras::GameEras::GetThresholdShiftFromGovernment	tests/eras.cpp TestShifts	implemented	Always returns zero in this build
+0x23a7140	c6::eras::AdjustPlayerEraScorePerSpySuccessfulMission::Initialize	tests/eras.cpp TestSpyMission	implemented	Resolved signed Q8 Amount.
+0x23a71c0	c6::eras::AdjustPlayerEraScorePerSpySuccessfulMission::Apply	tests/eras.cpp TestSpyMission	implemented	Supplied game attachment and player ID.
+0x23a7200	c6::eras::AdjustPlayerEraScorePerSpySuccessfulMission::Remove	tests/eras.cpp TestSpyMission	implemented	Supplied game attachment and player ID.
 0x24235f0	c6::eras::PlayerEras::GetEra	tests/eras.cpp TestPlayer	implemented	Initializer owns the player era fields
 0x26adc20	c6::eras::GameEras::GetFirstEra	tests/eras.cpp TestPlayer	implemented	Dense era definitions in collection order
 0x274c3c0	c6::eras::GameEras::GetCurrentEraStartTurn	tests/eras.cpp TestTiming	implemented	Initialized era and game contexts
@@ -36,6 +39,8 @@ rva	implementation	test	status	limits
 0x2997890	c6::eras::GameEras::IsReadyForTransition	tests/eras.cpp TestTiming	implemented	Initialized era and game contexts
 0x2997ad0	c6::eras::GameEras::UncommemorateAll	tests/eras.cpp TestChoices	implemented	Decision inputs and listeners supplied
 0x2997bf0	c6::eras::GameEras::DoGoldenAgesAndDarkAges	tests/eras.cpp TestAges	implemented	Initialized rows and supplied effects, excludes logging
+0x29993d0	c6::eras::GameEras::ChangePlayerEraScorePerSpySuccessfulMission	tests/eras.cpp TestSpyMission	implemented	Uses the shared player score modifiers and reporting subscriber.
+0x2999a00	c6::eras::GameEras::GetPlayerEraScorePerSpySuccessfulMission	tests/eras.cpp TestSpyMission	implemented	-
 0x2999b40	c6::eras::GameEras::Commemorate	tests/eras.cpp TestChoices	implemented	Command legality external, excludes logging
 0x2999d50	c6::eras::GameEras::ComplimentPrideMoment	tests/eras.cpp TestChoices	implemented	History supplied as moment IDs, types and actors
 0x2999e70	c6::eras::GameEras::ChangePlayerAlwaysAllowedCommemorationQuestCount	tests/eras.cpp TestChoices	implemented	Decision inputs and listeners supplied
@@ -45,6 +50,7 @@ rva	implementation	test	status	limits
 0x299a3a0	c6::eras::GameEras::HandleDarkAgeCityLoss	tests/eras.cpp TestCityLoss	implemented	Identity context and transfer effects supplied
 0x299aee0	c6::eras::GameEras::SortByPressure	tests/eras.cpp TestCityLoss	implemented	Pure pressure queries, median partitions above 28 cities
 0x299b4e0	c6::eras::GameEras::LessPressure	tests/eras.cpp TestCityLoss	implemented	Identity context and transfer effects supplied
+0x299cd40	c6::eras::GameEras::OnSpySuccessfulMission	tests/eras.cpp TestSpyMission	implemented	SubscribeToSignals lambda 13. Bind World::eras for the ten mission signals.
 0x2aee750	c6::eras::PlayerEras::Reset	tests/eras.cpp TestPlayer	implemented	Initializer owns the player era fields
 0x2aee980	c6::eras::PlayerEras::HasGoldenAge	tests/eras.cpp TestPlayer	implemented	Initializer owns the player era fields
 0x2aeea00	c6::eras::PlayerEras::HasDarkAge	tests/eras.cpp TestPlayer	implemented	Initializer owns the player era fields

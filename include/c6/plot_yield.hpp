@@ -215,6 +215,10 @@ struct River {
     std::vector<Flood> floods{};
     std::vector<PlotCoord> edges{}; // Pair of plot indices for each river edge.
 
+    Index id = -1;
+
+    [[nodiscard]] Index GetID() const;
+    [[nodiscard]] Index GetType() const;
     [[nodiscard]] Index GetFloods(Index severity) const;
     [[nodiscard]] Index GetNumFloods() const;
     [[nodiscard]] bool IsFloodable() const;

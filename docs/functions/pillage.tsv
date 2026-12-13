@@ -4,6 +4,9 @@ rva	implementation	test	status	limits
 0x270bb90	c6::IsHash	tests/pillage.cpp CheckLookup	implemented	-
 0x2864ba0	c6::CityBuildings::SetPillaged	tests/pillage.cpp CheckBuilding, CheckMissingPlot, CheckBuildingCompletion	implemented	Supply whole production cost, bridge lookup and city effect subscribers. Requires a valid building index.
 0x28852f0	c6::DistrictProduction::GetDistrict	tests/pillage.cpp CheckLookup	implemented	Resolved district roster. Replacement links use the plot yield definitions.
+0x2885870	c6::DistrictProduction::IsComplete(type, location)	tests/pillage.cpp CheckLookup	implemented	Resolved zoning catalog and live district states.
+0x28858b0	c6::DistrictProduction::GetDistrictAt	tests/pillage.cpp CheckLookup	implemented	Resolved district roster in city order.
+0x2885940	c6::DistrictProduction::IsPillaged(type, location)	tests/pillage.cpp CheckLookup	implemented	Resolved zoning catalog and live district states.
 0x2885b20	c6::DistrictProduction::SetPillaged(type, location)	tests/pillage.cpp CheckDistrictTransitions	implemented	Uses the owner's zoning catalog.
 0x2885b80	c6::DistrictProduction::EditDistrictAt	tests/pillage.cpp CheckLookup	implemented	Resolved district roster in city order.
 0x2885c00	c6::DistrictProduction::SetPillaged(instance)	tests/pillage.cpp CheckDistrictTransitions, CheckDistrictCompletion	implemented	Bound city queue, plot and fallout storage. Supply signals, reports, notifications and appeal updates.

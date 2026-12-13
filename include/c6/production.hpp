@@ -749,6 +749,9 @@ struct DistrictProduction {
     [[nodiscard]] bool HasPrereqDistrictAt(std::int32_t district, std::int32_t plot) const;
     [[nodiscard]] bool HasPrereqDistrictAt(std::int32_t district, PlotCoord location) const;
     [[nodiscard]] bool HasDistrictOfMilitaryDomain(std::int32_t domain) const;
+    [[nodiscard]] const DistrictWork* GetDistrictAt(PlotCoord location) const;
+    [[nodiscard]] bool IsComplete(std::int32_t type, PlotCoord location) const;
+    [[nodiscard]] bool IsPillaged(std::int32_t type, PlotCoord location) const;
     [[nodiscard]] bool IsPillaged(const DistrictWork* district) const noexcept;
     [[nodiscard]] bool AreAllPillaged(std::int32_t index) const;
     [[nodiscard]] bool IsOccupiedByEnemy(std::int32_t index) const;

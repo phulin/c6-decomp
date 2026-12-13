@@ -8,6 +8,7 @@
 namespace c6 {
 struct UnitStart;
 struct DistrictWork;
+namespace eras { struct GameEras; }
 struct CityGold;
 namespace influence { struct EnvoyOrders; }
 namespace governors { struct Governors; struct Instance; }
@@ -152,7 +153,8 @@ struct World {
     std::map<const found_city::Record*, Id> city_defense{};
     std::map<Id, std::vector<std::pair<const DistrictWork*, Id>>> district_defense{};
     Id source_bonus = 0, max_level = 0;
-    const disaster_damage::Manager* damage = nullptr;
+    disaster_damage::Manager* damage = nullptr;
+    eras::GameEras* eras = nullptr;
     // Siphon Funds, Disrupt Rocketry and Recruit Partisans check duplicates only with output.
     std::vector<Hash>* target_plots = nullptr;
     std::function<ops::Manager&(Id, Hash)> manager{};
@@ -583,4 +585,27 @@ struct SpyCounterspy final : spy_operations::SpyCounterspy {
 };
 
 } // namespace xp1
+
+namespace xp2 {
+
+struct SpyBreachDam final : SpyBaseHandler {
+    explicit SpyBreachDam(World&);
+    static Hash GetOperationHash();
+    static Id GetOperationType(const Registry&);
+    static std::unique_ptr<SpyBreachDam> Create(World&);
+    static bool Register(Registry&, World&);
+    using SpyBaseHandler::CanStart;
+    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
+    void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
+    bool Update(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
+    bool CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
+    bool TurnStartCheck(ops::Manager*) const override;
+    Id GetTimeToComplete(const ops::Manager&) const override;
+    void ResolveOperation(ops::Manager&) const;
+    void ResolveBreachDam(ops::Manager&, const found_city::Record*) const;
+    bool Deactivate(ops::Manager&, const ops::Node&) const override;
+    [[nodiscard]] bool HasDamToBreach(const ops::Manager&, const found_city::Record*) const;
+};
+
+} // namespace xp2
 } // namespace c6::spy_operations

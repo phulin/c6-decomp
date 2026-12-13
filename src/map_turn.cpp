@@ -1,8 +1,10 @@
 #include "c6/map_turn.hpp"
 
+#include "c6/disaster_damage.hpp"
 #include "c6/plot_yield.hpp"
 
 #include <algorithm>
+#include <stdexcept>
 
 namespace c6 {
 namespace {
@@ -229,6 +231,12 @@ std::vector<Id> FeatureManager::GetAffectedNaturalWonderPlots(
 
 namespace plot_yield {
 
+// Linux XP2 RVA 0x2d61470
+Index River::GetID() const { return id; }
+
+// Linux XP2 RVA 0x2d66ff0
+Index River::GetType() const { return type; }
+
 // Linux XP2 RVA 0x2de4290
 void River::SetFlooded(const Flood& flood, const map_turn::RiverManager& manager) {
     const auto prevented = flood.prevented;
@@ -285,6 +293,25 @@ const plot_yield::River* RiverDataModel::GetRiver(Id type) const {
     return nullptr;
 }
 
+// Linux XP2 RVA 0x2de5020
+const plot_yield::River* RiverDataModel::GetRiverByID(Id id) const {
+    for (const auto* river : rivers) {
+        if (river->GetID() == id) return river;
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2de50e0
+std::vector<Id> RiverDataModel::GetRiverTypes(Id plot) const {
+    std::vector<Id> types;
+    if (plot >= 0 && plot < std::ssize(plot_river_ids)) {
+        for (const Id id : plot_river_ids[plot]) {
+            if (const auto* river = GetRiverByID(id)) types.push_back(river->GetType());
+        }
+    }
+    return types;
+}
+
 // Linux XP2 RVA 0x2de5930
 PlotCoord RiverDataModel::GetFloodplainLocation(Id type, const Map& map) const {
     for (const auto* river : rivers) {
@@ -314,6 +341,22 @@ const plot_yield::River* RiverDataModel::GetRiverInstanceForFloodplain(Id plot) 
 bool RiverDataModel::IsFlooded(Id plot, Id turn, plot_yield::Flood* out) const {
     const auto* river = GetRiverInstanceForFloodplain(plot);
     return river && river->IsFlooded(turn, out);
+}
+
+// Linux XP2 RVA 0x21d5990
+std::vector<Id> RiverManager::GetRiverTypes(Id plot) const {
+    return RiverDataModel{rivers, plot_river_ids}.GetRiverTypes(plot);
+}
+
+// Linux XP2 RVA 0x2de95e0
+void RiverManager::DamageAllStructures(Id type, disaster_damage::Manager& damage) const {
+    const auto* river = GetRiver(type);
+    if (!river) throw std::invalid_argument("missing river for structure damage");
+    for (const Id plot : river->floodplains) {
+        const auto& tile = rules.plots.at(plot);
+        if (tile.GetDistrictType() != -1) damage.PillageDistrict(plot);
+        if (tile.GetImprovementType() != -1) damage.PillageImprovement(plot);
+    }
 }
 
 // Linux XP2 RVA 0x21d59e0

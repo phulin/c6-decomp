@@ -74,6 +74,50 @@ struct Fixture : init::Effects {
     void ReportError(init::Error, Hash) override {}
 };
 
+void TestSpyMission() {
+    Fixture f;
+    auto& w = f.world;
+    AdjustPlayerEraScorePerSpySuccessfulMission effect;
+    City city{1, 0};
+    Ids deltas, modifiers, quests;
+    f.scores.report = [&](Int player, Int delta) {
+        check(player == 1, "report player");
+        deltas.push_back(delta);
+        modifiers.push_back(w.GetPlayerEraScorePerSpySuccessfulMission(1));
+    };
+    f.scores.is_human = [](Int player) { return player == 1; };
+    f.scores.quest_recorded = [&](Int, Int type) { quests.push_back(type); };
+    w.ChangePlayerEraScorePerSpySuccessfulMission(-1, 9);
+    w.ChangePlayerEraScorePerSpySuccessfulMission(64, 9);
+    w.OnSpySuccessfulMission(64, &city, false);
+    check(!w.GetPlayerEraScorePerSpySuccessfulMission(-1) &&
+          !w.GetPlayerEraScorePerSpySuccessfulMission(64) && deltas.empty(), "invalid slots");
+    check(effect.Initialize(-257) && effect.amount == -2 && effect.Initialize() && !effect.amount &&
+          effect.Apply(w, 1) && effect.Initialize(511) && effect.amount == 1, "Q8 Amount and zero report");
+    f.game.game_attached = false;
+    check(!effect.Apply(w, 1) && !effect.Remove(w, 1) && deltas == Ids{0}, "no game");
+    f.game.game_attached = true;
+    check(effect.Apply(w, 64) && effect.Remove(w, -1) && effect.Apply(w, 1), "effect player bounds");
+    w.ChangePlayerEraScorePerSpySuccessfulMission(1, 2);
+    check(f.scores.current[1].modifiers[17] == 3 && f.scores.GetPlayerCurrentScore(1) == 0 &&
+          deltas == Ids{0, 1, 2} && modifiers == Ids{0, 1, 3}, "modifier changed before report");
+    w.OnSpySuccessfulMission(1, nullptr, true);
+    w.OnSpySuccessfulMission(0, &city, false);
+    w.OnSpySuccessfulMission(1, &city, true);
+    check(effect.Remove(w, 1), "remove effect");
+    w.OnSpySuccessfulMission(1, &city, false);
+    w.ChangePlayerEraScorePerSpySuccessfulMission(1, -3);
+    w.OnSpySuccessfulMission(1, &city, false);
+    check(deltas == Ids{0, 1, 2, 3, -1, 2, -3, -1} && quests == Ids{15, 15} &&
+          f.scores.current[1].points[15] == 4 && f.scores.GetPlayerCurrentScore(1) == 4 &&
+          !f.scores.GetPlayerPreviousScore(1), "detected and undetected signals and signed adjustments");
+    w.ChangePlayerEraScorePerSpySuccessfulMission(1, std::numeric_limits<Int>::min());
+    check(w.GetPlayerEraScorePerSpySuccessfulMission(1) == std::numeric_limits<Int>::max(),
+          "modifier wraps on addition");
+    w.Reset();
+    check(!w.GetPlayerEraScorePerSpySuccessfulMission(1), "new game clears modifier");
+}
+
 void TestPlayer() {
     Fixture f;
     auto& w = f.world;
@@ -508,6 +552,7 @@ void TestTransition() {
 
 int main() {
     try {
+        TestSpyMission();
         TestPlayer();
         TestThresholds();
         TestShifts();

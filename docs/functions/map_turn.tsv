@@ -1,7 +1,10 @@
 rva	implementation	test	status	limits
+0x21d5990	c6::map_turn::RiverManager::GetRiverTypes	tests/map_turn.cpp river_types	implemented	Ordered per-plot ID lists supplied.
 0x21d59e0	c6::map_turn::RiverManager::GetRiver	tests/map_turn.cpp river_manager	implemented	-
 0x2a13560	c6::map_turn::RiverManager::GetNumFloods	tests/map_turn.cpp river_manager	implemented	-
 0x2a13670	c6::world::Volcano::GetAffectedPlots	tests/map_turn.cpp volcano	implemented	Initialized affected list
+0x2d61470	c6::plot_yield::River::GetID	tests/map_turn.cpp river_types	implemented	Initialized instance ID.
+0x2d66ff0	c6::plot_yield::River::GetType	tests/map_turn.cpp river_types	implemented	Initialized named river type.
 0x2dd2150	c6::world::Volcano::GetEruptions	tests/map_turn.cpp volcano	implemented	-
 0x2dd21a0	c6::world::Volcano::SetErupting	tests/map_turn.cpp volcano	implemented	Optional reporting subscriber and visibility lookup
 0x2dd2410	c6::world::Volcano::DoTurn	tests/map_turn.cpp volcano	implemented	Supplied current turn, optional reporting subscriber and visibility lookup
@@ -27,6 +30,8 @@ rva	implementation	test	status	limits
 0x2de44b0	c6::plot_yield::River::DoTurn	tests/map_turn.cpp river	implemented	Supplied current turn, optional reporting subscriber and visibility lookup
 0x2de4640	c6::plot_yield::River::IsPlotInFloodplain	tests/map_turn.cpp river	implemented	-
 0x2de4f50	c6::map_turn::RiverDataModel::GetRiver	tests/map_turn.cpp river_manager	implemented	-
+0x2de5020	c6::map_turn::RiverDataModel::GetRiverByID	tests/map_turn.cpp river_types	implemented	Initialized instances in model order.
+0x2de50e0	c6::map_turn::RiverDataModel::GetRiverTypes	tests/map_turn.cpp river_types	implemented	Ordered per-plot ID lists supplied.
 0x2de5930	c6::map_turn::RiverDataModel::GetFloodplainLocation	tests/map_turn.cpp river_manager	implemented	Initialized floodplain indices
 0x2de5b00	c6::map_turn::RiverDataModel::GetNumFloods	tests/map_turn.cpp river_manager	implemented	-
 0x2de5b50	c6::map_turn::RiverDataModel::GetRiverInstanceForFloodplain	tests/map_turn.cpp river_manager	implemented	River model order
@@ -34,6 +39,7 @@ rva	implementation	test	status	limits
 0x2de67b0	c6::map_turn::RiverManager::DoTurn	tests/map_turn.cpp river_manager	implemented	Supplied current turn, optional reporting subscriber and visibility lookup
 0x2de67c0	c6::map_turn::RiverManager::UpdateFloods	tests/map_turn.cpp river_manager	implemented	Supplied current turn and reporting subscribers
 0x2de92a0	c6::map_turn::RiverManager::MarkFlooded	tests/map_turn.cpp river_manager	implemented	Prevention supplied by caller, optional reporting subscriber
+0x2de95e0	c6::map_turn::RiverManager::DamageAllStructures	tests/spy_operations.cpp river_damage	implemented	Bound damage manager on the same map. Requires a valid river type.
 0x2de9780	c6::map_turn::RiverManager::GetDefaultFloodDuration	tests/map_turn.cpp river_manager	implemented	-
 0x2de9d00	c6::plot_yield::River::IsFloodable	tests/map_turn.cpp river	implemented	-
 0x2de9d20	c6::plot_yield::River::GetNumFloods	tests/map_turn.cpp river	implemented	-

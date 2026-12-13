@@ -197,6 +197,12 @@ void CheckLookup() {
     d.districts = {nullptr, &f.district, &duplicate};
     Check(!d.GetDistrict(1) && d.EditDistrictAt({2, 1}) == &f.district &&
           !d.EditDistrictAt({6, 1}), "location search skips missing IDs and compares coordinates exactly");
+    Check(d.GetDistrictAt({2, 1}) == &f.district && !d.GetDistrictAt({6, 1}) &&
+          d.IsComplete(hash, {2, 1}) && !d.IsComplete(-1, {2, 1}) && !d.IsComplete(1, {3, 1}),
+          "completion uses the first district at the location after validating the type");
+    f.district.SetPillaged(true);
+    Check(d.IsPillaged(2, {2, 1}) && !d.IsPillaged(-1, {2, 1}) && !d.IsPillaged(1, {3, 1}),
+          "a valid type need not match the pillaged district at the specified location");
     d.districts = {&f.district, &duplicate};
     Check(d.GetDistrict(0, true) == &f.district && d.GetDistrict(0) == &duplicate,
           "first matching replacement can precede the exact type");

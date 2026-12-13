@@ -341,3 +341,18 @@ rva	implementation	test	status	limits
 0x2dc16e0	c6::spy_operations::xp1::SpyTravelNewCity::CanStart	tests/spy_operations.cpp travel_targets	implemented	Alive and city order supplied. Missing destination data fails closed.
 0x2dc1a00	c6::spy_operations::xp1::SpyTravelNewCity::IsValidTeleportDestination	tests/spy_operations.cpp travel_targets	implemented	Live configuration and placement validation.
 0x2dc1be0	c6::spy_operations::xp1::SpyTravelNewCity::GetOperationHash	tests/spy_operations.cpp assignment_registration	implemented	-
+0x2dc8cf0	c6::spy_operations::xp2::SpyBreachDam::Register	tests/spy_operations.cpp archived_registry	implemented	Archive slot 62 in the initialized registry.
+0x2dc8d20	c6::spy_operations::xp2::SpyBreachDam::Create	tests/spy_operations.cpp dam_handler	implemented	-
+0x2dc8d90	c6::spy_operations::xp2::SpyBreachDam::GetOperationType	tests/spy_operations.cpp archived_registry, dam_handler	implemented	-
+0x2dc8dc0	c6::spy_operations::xp2::SpyBreachDam::SpyBreachDam	tests/spy_operations.cpp dam_handler	implemented	-
+0x2dc8df0	c6::spy_operations::xp2::SpyBreachDam::CanStart	tests/spy_operations.cpp dam_handler	implemented	Resolved city, operation and district definitions. Missing city fails closed.
+0x2dc9020	c6::spy_operations::xp2::SpyBreachDam::Start	tests/spy_operations.cpp dam_handler	implemented	Requires live placement, formation and diplomatic visibility.
+0x2dc9180	c6::spy_operations::xp2::SpyBreachDam::Update	tests/spy_operations.cpp dam_handler	implemented	-
+0x2dc91a0	c6::spy_operations::xp2::SpyBreachDam::CheckComplete	tests/spy_operations.cpp dam_handler	implemented	-
+0x2dc91b0	c6::spy_operations::xp2::SpyBreachDam::TurnStartCheck	tests/spy_operations.cpp dam_handler, dam_outcomes	implemented	Missing city fails the dam check.
+0x2dc9260	c6::spy_operations::xp2::SpyBreachDam::GetTimeToComplete	tests/spy_operations.cpp dam_handler	implemented	Uses shared espionage timing.
+0x2dc9370	c6::spy_operations::xp2::SpyBreachDam::ResolveOperation	tests/spy_operations.cpp dam_handler, dam_outcomes, mission_failures	implemented	Supply live spy, city and damage state. Escape decisions and notification delivery are external.
+0x2dc9c00	c6::spy_operations::xp2::SpyBreachDam::ResolveBreachDam	tests/spy_operations.cpp river_damage	implemented	Bound river model, plot river ID lists and disaster manager.
+0x2dc9d40	c6::spy_operations::xp2::SpyBreachDam::Deactivate	tests/spy_operations.cpp dam_handler	implemented	-
+0x2dc9dc0	c6::spy_operations::xp2::SpyBreachDam::HasDamToBreach	tests/spy_operations.cpp dam_handler	implemented	Uses the first district matching the resolved reference and supplied fallout state.
+0x2dc9ee0	c6::spy_operations::xp2::SpyBreachDam::GetOperationHash	tests/spy_operations.cpp dam_handler	implemented	-

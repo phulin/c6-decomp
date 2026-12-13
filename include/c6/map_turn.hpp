@@ -12,6 +12,7 @@ namespace c6 {
 class Random;
 namespace plot_yield { struct Rules; struct River; struct Flood; }
 namespace world { struct Volcanoes; }
+namespace disaster_damage { struct Manager; }
 
 namespace map_turn {
 
@@ -50,6 +51,9 @@ struct FeatureManager {
 
 struct RiverDataModel {
     std::span<plot_yield::River* const> rivers;
+    std::span<const std::vector<Id>> plot_river_ids{};
+    [[nodiscard]] const plot_yield::River* GetRiverByID(Id id) const;
+    [[nodiscard]] std::vector<Id> GetRiverTypes(Id plot) const;
     [[nodiscard]] const plot_yield::River* GetRiver(Id type) const;
     [[nodiscard]] PlotCoord GetFloodplainLocation(Id type, const Map& map) const;
     [[nodiscard]] Id GetNumFloods() const;
@@ -69,8 +73,13 @@ struct RiverManager {
     Reports reports{};
     bool generating = false;
 
+    // Ordered instance IDs from the initialized river model, indexed by plot.
+    std::vector<std::vector<Id>> plot_river_ids{};
+
     void DoTurn(Id turn);
     void UpdateFloods(Id turn);
+    [[nodiscard]] std::vector<Id> GetRiverTypes(Id plot) const;
+    void DamageAllStructures(Id type, disaster_damage::Manager&) const;
     [[nodiscard]] const plot_yield::River* GetRiver(Id type) const;
     [[nodiscard]] Id GetRiverForFloodplain(Id plot) const;
     [[nodiscard]] Id GetRiverEdgesAtPlot(Id plot) const;
