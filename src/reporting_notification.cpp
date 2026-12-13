@@ -46,6 +46,7 @@ void RegisterDuplicateChecks(NotificationManager& manager) {
     const auto register_types = [&](Notification::DuplicateCheck check, std::initializer_list<std::uint32_t> types) {
         auto pool = std::make_shared<NotificationPool>();
         for (auto type : types) {
+            manager.pools.try_emplace(static_cast<DecisionType>(type), pool);
             manager.Register(static_cast<DecisionType>(type),
                 [pool, check](const AutoDecision& definition, const PlayerDecisions& player,
                               const NotificationRequest& request) {
@@ -80,7 +81,13 @@ NotificationTarget deliver(const Recipient& to, Type type, Overrides fields,
     if (!to.manager.AcceptsNotifications(to.update)) return {-1, 0, UINT32_MAX};
     NotificationRequest request{.automatic = false, .map = to.map};
     if (parameters) request.parameters = *parameters;
-    for (const auto& [key, value] : values) {
+    for (const auto& item : values) {
+        const auto key = item.key;
+        const auto& value = item.GetValue();
+        if (const auto* target = std::get_if<NotificationTarget>(&value)) {
+            request.parameters.target = *target;
+            continue;
+        }
         if (const auto* plot = std::get_if<PlotCoord>(&value)) {
             if (key != 0x8c468e3c) throw std::invalid_argument("unsupported notification plot key");
             request.parameters.integers.erase(key);

@@ -21,8 +21,6 @@ public:
     ReciprocalPlayer();
     // XP2 declaration 0x2d31f50
     static void Register();
-    // XP2 declaration 0x2d31fc0
-    static void Unregister();
 protected:
     // XP2 declaration 0x2d31f30
     static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);

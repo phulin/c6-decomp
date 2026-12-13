@@ -28,10 +28,6 @@ GameCore::Reporting::Notification::ReciprocalPlayer::ReciprocalPlayer() {
 void GameCore::Reporting::Notification::ReciprocalPlayer::Register() {
     throw "TODO: reconstruct 0x2d31f50";
 }
-// XP2 pending 0x2d31fc0
-void GameCore::Reporting::Notification::ReciprocalPlayer::Unregister() {
-    throw "TODO: reconstruct 0x2d31fc0";
-}
 // XP2 pending 0x2d31f30
 GameCore::Reporting::Notification::Instance * GameCore::Reporting::Notification::ReciprocalPlayer::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
     throw "TODO: reconstruct 0x2d31f30";

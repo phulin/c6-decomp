@@ -23,10 +23,6 @@ GameCore::Reporting::Notification::PrideMomentRecorded::PrideMomentRecorded() {
 void GameCore::Reporting::Notification::PrideMomentRecorded::Register() {
     throw "TODO: reconstruct 0x2d316b0";
 }
-// XP2 pending 0x2d31700
-void GameCore::Reporting::Notification::PrideMomentRecorded::Unregister() {
-    throw "TODO: reconstruct 0x2d31700";
-}
 // XP2 pending 0x2d316e0
 GameCore::Reporting::Notification::Instance * GameCore::Reporting::Notification::PrideMomentRecorded::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
     throw "TODO: reconstruct 0x2d316e0";

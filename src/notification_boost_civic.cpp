@@ -23,10 +23,6 @@ GameCore::Reporting::Notification::BoostCivic::BoostCivic() {
 void GameCore::Reporting::Notification::BoostCivic::Register() {
     throw "TODO: reconstruct 0x2d29120";
 }
-// XP2 pending 0x2d29150
-void GameCore::Reporting::Notification::BoostCivic::Unregister() {
-    throw "TODO: reconstruct 0x2d29150";
-}
 // XP2 pending 0x2d29100
 GameCore::Reporting::Notification::Instance * GameCore::Reporting::Notification::BoostCivic::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
     throw "TODO: reconstruct 0x2d29100";

@@ -13,8 +13,6 @@ public:
     Manager();
     // XP2 declaration 0x2d7bc80
     virtual void RegisterNotifications();  // virtual slot 11
-    // XP2 declaration 0x2d7bd50
-    virtual void UnregisterNotifications();  // virtual slot 12
 };
 }
 #endif // XP2 scaffold

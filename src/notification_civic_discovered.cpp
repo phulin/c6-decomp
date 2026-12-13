@@ -23,10 +23,6 @@ GameCore::Reporting::Notification::CivicDiscovered::CivicDiscovered() {
 void GameCore::Reporting::Notification::CivicDiscovered::Register() {
     throw "TODO: reconstruct 0x2d2a730";
 }
-// XP2 pending 0x2d2a760
-void GameCore::Reporting::Notification::CivicDiscovered::Unregister() {
-    throw "TODO: reconstruct 0x2d2a760";
-}
 // XP2 pending 0x2d2a710
 GameCore::Reporting::Notification::Instance * GameCore::Reporting::Notification::CivicDiscovered::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
     throw "TODO: reconstruct 0x2d2a710";

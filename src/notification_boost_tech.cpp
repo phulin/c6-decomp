@@ -23,10 +23,6 @@ GameCore::Reporting::Notification::BoostTech::BoostTech() {
 void GameCore::Reporting::Notification::BoostTech::Register() {
     throw "TODO: reconstruct 0x2d292c0";
 }
-// XP2 pending 0x2d292f0
-void GameCore::Reporting::Notification::BoostTech::Unregister() {
-    throw "TODO: reconstruct 0x2d292f0";
-}
 // XP2 pending 0x2d292a0
 GameCore::Reporting::Notification::Instance * GameCore::Reporting::Notification::BoostTech::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
     throw "TODO: reconstruct 0x2d292a0";

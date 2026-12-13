@@ -65,14 +65,6 @@ GameCore::Reporting::Value::Value(uint key, const float * pfValue, uint uiElemen
 GameCore::Reporting::Value::Value(uint key, const Data::TypedVariant & kVariant) {
     throw "TODO: reconstruct 0x2d4ce30";
 }
-// XP2 pending 0x2d4cd70
-GameCore::Reporting::Value::Value(uint key, const GameCore::Player::ComponentID & kValue) {
-    throw "TODO: reconstruct 0x2d4cd70";
-}
-// XP2 pending 0x2d4cdd0
-GameCore::Reporting::Value::Value(uint key, const GameCore::PlotCoord & kValue) {
-    throw "TODO: reconstruct 0x2d4cdd0";
-}
 // XP2 pending 0x2d4ce80
 GameCore::Reporting::Value::Value(uint key, Data::TypedVariant * pkVariant) {
     throw "TODO: reconstruct 0x2d4ce80";
@@ -80,9 +72,5 @@ GameCore::Reporting::Value::Value(uint key, Data::TypedVariant * pkVariant) {
 // XP2 pending 0x2d4b2a0
 uint GameCore::Reporting::Value::GetKey() const {
     throw "TODO: reconstruct 0x2d4b2a0";
-}
-// XP2 pending 0x2d4b2b0
-const Data::TypedVariant & GameCore::Reporting::Value::GetValue() const {
-    throw "TODO: reconstruct 0x2d4b2b0";
 }
 #endif // XP2 scaffold

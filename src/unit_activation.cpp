@@ -191,8 +191,10 @@ void UnitActivation::DoTurnActivate(PlayerTurnManager& turn, PlayerResources& re
 
 // Linux XP2 RVA 0x2d31c70
 bool PromoteUnit::Register(NotificationManager& manager) {
+    auto pool = std::make_shared<NotificationPool>();
+    manager.pools.try_emplace(DecisionType::PromoteUnit, pool);
     return manager.Register(DecisionType::PromoteUnit,
-        [pool = std::make_shared<NotificationPool>()](const AutoDecision& definition,
+        [pool](const AutoDecision& definition,
                 const PlayerDecisions& player, const NotificationRequest& request) {
             return Create(pool, definition, player, request);
         });

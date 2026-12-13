@@ -37,18 +37,12 @@ public:
     Value(uint key, const float * pfValue, uint uiElementCount);
     // XP2 declaration 0x2d4ce30
     Value(uint key, const Data::TypedVariant & kVariant);
-    // XP2 declaration 0x2d4cd70  stock constructor
-    Value(uint key, const GameCore::Player::ComponentID & kValue);
-    // XP2 declaration 0x2d4cdd0  stock constructor
-    Value(uint key, const GameCore::PlotCoord & kValue);
     // XP2 declaration 0x2d4ce80
     Value(uint key, Data::TypedVariant * pkVariant);
     // XP2 declaration 0x2d4b2a0
     uint GetKey() const;
     // No separate body
     void SetKey(uint);
-    // XP2 declaration 0x2d4b2b0  stock game-access
-    const Data::TypedVariant & GetValue() const;
     // No separate body
     Data::TypedVariant & EditValue();
 private:

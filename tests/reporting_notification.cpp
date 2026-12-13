@@ -211,6 +211,14 @@ void gameplay() {
 } // namespace
 
 int main() {
+    NotificationTarget component{1, 7, 42};
+    PlotCoord location{8, 9};
+    const Value id(9, component), plot(10, location);
+    component.id = 0;
+    location = {};
+    check(id.key == 9 && &id.GetValue() == &id.value &&
+          std::get<NotificationTarget>(id.GetValue()) == NotificationTarget{1, 7, 42}, "owned component");
+    check(plot.key == 10 && std::get<PlotCoord>(plot.GetValue()) == PlotCoord{8, 9}, "owned plot");
     try {
         fields();
         sends();

@@ -11,7 +11,17 @@ struct Type {
 
 struct Value {
     std::uint32_t key;
-    std::variant<std::int32_t, bool, PlotCoord> value;
+    using Variant = std::variant<std::int32_t, bool, PlotCoord, NotificationTarget>;
+    Variant value;
+
+    Value(std::uint32_t key, std::int32_t i) : key(key), value(i) {}
+    Value(std::uint32_t key, bool flag) : key(key), value(flag) {}
+    // Linux XP2 RVA 0x2d4cd70
+    Value(std::uint32_t key, const NotificationTarget& target) : key(key), value(target) {}
+    // Linux XP2 RVA 0x2d4cdd0
+    Value(std::uint32_t key, const PlotCoord& plot) : key(key), value(plot) {}
+    // Linux XP2 RVA 0x2d4b2b0
+    [[nodiscard]] const Variant& GetValue() const { return value; }
 };
 
 struct Recipient {

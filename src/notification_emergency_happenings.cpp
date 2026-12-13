@@ -28,10 +28,6 @@ GameCore::Reporting::Notification::EmergencyHappenings::EmergencyHappenings() {
 void GameCore::Reporting::Notification::EmergencyHappenings::Register() {
     throw "TODO: reconstruct 0x2d2c7d0";
 }
-// XP2 pending 0x2d2c840
-void GameCore::Reporting::Notification::EmergencyHappenings::Unregister() {
-    throw "TODO: reconstruct 0x2d2c840";
-}
 // XP2 pending 0x2d2c7b0
 GameCore::Reporting::Notification::Instance * GameCore::Reporting::Notification::EmergencyHappenings::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
     throw "TODO: reconstruct 0x2d2c7b0";

@@ -405,6 +405,7 @@ struct Game : GameComponents {
     Hash relations_index = UINT32_MAX, relations_hash = 0;
     Hash history_index = UINT32_MAX, history_hash = 0;
     Hash city_operations_index = UINT32_MAX, city_operations_hash = 0;
+    Hash notifications_index = UINT32_MAX, notifications_hash = 0;
     Hash city_commands_index = UINT32_MAX, city_commands_hash = 0;
     Hash fallout_index = UINT32_MAX, fallout_hash = 0;
     Hash society_index = UINT32_MAX, society_hash = 0;

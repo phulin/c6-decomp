@@ -1,0 +1,58 @@
+rva	implementation	test	status	limits
+0x2722d50	c6::PlayerNotifications::GetList	tests/blocking.cpp test_forwarding	implemented	-
+0x2cd02f0	c6::Notification::GetLocation	tests/blocking.cpp test_forwarding	implemented	-
+0x2cd0330	c6::Notification::GetParameters	tests/blocking.cpp test_forwarding	implemented	Simulator parameter map contains resolved integer values.
+0x2cd0410	c6::Notification::GetAddedTurn	tests/blocking.cpp test_forwarding	implemented	-
+0x2cd0420	c6::Notification::GetCount	tests/blocking.cpp test_forwarding	implemented	-
+0x2cd0560	c6::Notification::GetPlayerID	tests/blocking.cpp test_forwarding	implemented	-
+0x2d28f00	c6::notification_pools::AcknowledgeEmergency::Unregister	tests/blocking.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d29150	c6::notification_pools::BoostCivic::Unregister	tests/blocking.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d292f0	c6::notification_pools::BoostTech::Unregister	tests/blocking.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d29530	c6::notification_pools::ChooseArtifactPlayer::Unregister	tests/blocking.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d296f0	c6::notification_pools::ChooseBelief::Unregister	tests/blocking.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d298d0	c6::notification_pools::ChooseCityProduction::Unregister	tests/blocking.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d29aa0	c6::notification_pools::ChooseCivic::Unregister	tests/blocking.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d29cd0	c6::notification_pools::ChooseDragnetPriority::Unregister	tests/blocking.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d29e70	c6::notification_pools::ChooseEscapeRoute::Unregister	tests/blocking.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d2a020	c6::notification_pools::ChoosePantheon::Unregister	tests/blocking.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d2a220	c6::notification_pools::ChooseReligion::Unregister	tests/blocking.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d2a400	c6::notification_pools::ChooseTech::Unregister	tests/blocking.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d2a5d0	c6::notification_pools::CityRangeAttack::Unregister	tests/blocking.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d2a760	c6::notification_pools::CivicDiscovered::Unregister	tests/blocking.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d2a910	c6::notification_pools::ClaimGreatPerson::Unregister	tests/blocking.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d2ab40	c6::notification_pools::CommandUnits::Unregister	tests/blocking.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d2ae10	c6::notification_pools::CongressInSession::Unregister	tests/blocking.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d2afc0	c6::notification_pools::CongressResults::Unregister	tests/blocking.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d2b240	c6::notification_pools::ConsiderCongress::Unregister	tests/blocking.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d2b470	c6::notification_pools::ConsiderDisloyalCity::Unregister	tests/blocking.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d2b660	c6::notification_pools::ConsiderGovernmentChange::Unregister	tests/blocking.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d2b880	c6::notification_pools::ConsiderRazeCity::Unregister	tests/blocking.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d2ba60	c6::notification_pools::DedicationQuest::Unregister	tests/blocking.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d2c480	c6::notification_pools::DiplomacySession::Unregister	tests/blocking.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d2c840	c6::notification_pools::EmergencyHappenings::Unregister	tests/blocking.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d2ca50	c6::notification_pools::FillCivicSlot::Unregister	tests/blocking.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d2cc20	c6::notification_pools::ForeignCityBecameFreeCity::Unregister	tests/blocking.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d2cde0	c6::notification_pools::GiveInfluenceToken::Unregister	tests/blocking.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d2cfa0	c6::notification_pools::GovernorAppointment::Unregister	tests/blocking.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d2d150	c6::notification_pools::GovernorIdleNotification::Unregister	tests/blocking.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d2d310	c6::notification_pools::GovernorOpportunity::Unregister	tests/blocking.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d2d4d0	c6::notification_pools::GovernorPromotionNotification::Unregister	tests/blocking.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d2de80	c6::Notification::Assign	tests/blocking.cpp test_forwarding	implemented	Named assignment preserves ordinary C++ value copying for the simulator.
+0x2d2e1e0	c6::Notification::GetPlayer	tests/blocking.cpp test_forwarding	implemented	Player globals supplied by the active initializer.
+0x2d2e660	c6::Notification::UnregisterDefault	tests/blocking.cpp test_forwarding	implemented	-
+0x2d2e670	c6::NotificationPool::Clear	tests/blocking.cpp test_forwarding	implemented	-
+0x2d2ec40	c6::NotificationManager::Get	tests/blocking.cpp test_forwarding	implemented	-
+0x2d2ec60	c6::NotificationManager::Edit	tests/blocking.cpp test_forwarding	implemented	-
+0x2d2ec80	c6::NotificationManager::RegisterComponent	tests/blocking.cpp test_forwarding	implemented	-
+0x2d2ed00	c6::NotificationManager::CreateComponent	tests/blocking.cpp test_forwarding	implemented	Uses the simulator manager constructor with initialized player storage.
+0x2d2ef70	c6::NotificationManager::UnregisterNotifications	tests/blocking.cpp test_forwarding	implemented	-
+0x2d2f040	c6::NotificationManager::Send	tests/blocking.cpp test_forwarding	implemented	Definition span and recipient context replace global lookups.
+0x2d31570	c6::notification_pools::PlayerDefeated::Unregister	tests/blocking.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d31700	c6::notification_pools::PrideMomentRecorded::Unregister	tests/blocking.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d31ca0	c6::notification_pools::PromoteUnit::Unregister	tests/blocking.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d31fc0	c6::notification_pools::ReciprocalPlayer::Unregister	tests/blocking.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d32150	c6::notification_pools::TechDiscovered::Unregister	tests/blocking.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d7bd50	c6::NotificationManager::UnregisterXP2Notifications	tests/blocking.cpp test_forwarding	implemented	Per-game pools in native shutdown order. Unregistered kinds have no storage.
+0x2d4cd70	c6::reporting::Value::Value	tests/reporting_notification.cpp main	implemented	Owned C++ variant for the native eight-byte component and coordinate values.
+0x2d4cdd0	c6::reporting::Value::Value	tests/reporting_notification.cpp main	implemented	Owned C++ variant for the native eight-byte component and coordinate values.
+0x2d4b2b0	c6::reporting::Value::GetValue	tests/reporting_notification.cpp main	implemented	Owned C++ variant for the native eight-byte component and coordinate values.

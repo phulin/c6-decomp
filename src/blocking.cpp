@@ -1,4 +1,6 @@
 #include "c6/blocking.hpp"
+#include "c6/initialization.hpp"
+#include "c6/starting_grants.hpp"
 #include "c6/reporting_notification.hpp"
 #include "c6/unit_activation.hpp"
 #include "c6/city_command_requests.hpp"
@@ -944,6 +946,145 @@ bool IsNotification(NotificationTarget target) {
 
 } // namespace
 
+// Linux XP2 RVA 0x2722d50
+const std::list<Notification>& PlayerNotifications::GetList() const { return records; }
+
+// Linux XP2 RVA 0x2cd02f0
+const PlotCoord& Notification::GetLocation() const { return location; }
+
+// Linux XP2 RVA 0x2cd0330
+const std::map<std::uint32_t, std::int32_t>& Notification::GetParameters() const { return integers; }
+
+// Linux XP2 RVA 0x2cd0410
+std::int32_t Notification::GetAddedTurn() const { return added_turn; }
+
+// Linux XP2 RVA 0x2cd0420
+std::int32_t Notification::GetCount() const { return count; }
+
+// Linux XP2 RVA 0x2cd0560
+std::int32_t Notification::GetPlayerID() const { return GetID().GetPlayer(); }
+
+// Linux XP2 RVA 0x2d2e1e0
+const initialization::Player* Notification::GetPlayer(const initialization::Initializer& game) const {
+    return game.GetPlayer(GetPlayerID());
+}
+
+// Linux XP2 RVA 0x2d2de80
+Notification& Notification::Assign(const Notification& other) {
+    owner = other.owner;
+    component_type = other.component_type;
+    id = other.id;
+    type = other.type;
+    severity = other.severity;
+    message = other.message;
+    summary = other.summary;
+    location = other.location;
+    target = other.target;
+    added_turn = other.added_turn;
+    expire_delta = other.expire_delta;
+    dismissed = other.dismissed;
+    can_user_dismiss = other.can_user_dismiss;
+    blocks_turn_advancement = other.blocks_turn_advancement;
+    expired = other.expired;
+    auto_activate = other.auto_activate;
+    activated = other.activated;
+    return *this;
+}
+
+// Linux XP2 RVA 0x2d2ec40
+const NotificationManager* NotificationManager::Get(const components::Game& game) {
+    return dynamic_cast<const NotificationManager*>(game.GetComponentByIndex(game.notifications_index));
+}
+
+// Linux XP2 RVA 0x2d2ec60
+NotificationManager* NotificationManager::Edit(components::Game& game) {
+    return dynamic_cast<NotificationManager*>(game.EditComponentByIndex(game.notifications_index));
+}
+
+// Linux XP2 RVA 0x2d2ec80
+void NotificationManager::RegisterComponent(components::Game& game, const char* name, components::Factory create) {
+    game.notifications_index = game.RegisterComponent(name, std::move(create));
+    game.notifications_hash = initialization::MakeHash(name);
+}
+
+// Linux XP2 RVA 0x2d2ed00
+std::unique_ptr<NotificationManager> NotificationManager::CreateComponent() {
+    return std::make_unique<NotificationManager>();
+}
+
+// Linux XP2 RVA 0x2d2f040
+NotificationTarget NotificationManager::Send(const Notification& entry, std::span<const AutoDecision> definitions,
+                                             const PlayerDecisions& player, const NotificationUpdate& update,
+                                             NotificationEffects& effects) {
+    if (!IsInitialized() || update.game_uninitializing) return {};
+    const auto kind = static_cast<DecisionType>(entry.type);
+    const auto it = std::ranges::find(definitions, kind, &AutoDecision::kind);
+    if (!AcceptsNotifications(update) || it == definitions.end()) return {};
+    auto& destination = EditPlayerNotifications(player.player);
+    if (destination.IsRedundant(entry, player)) return {};
+    auto copy = Create(*it, PlayerDecisions{}, update, NotificationRequest{.automatic = false});
+    if (!copy) return {};
+    copy->Assign(entry);
+    return destination.Add(std::move(*copy), player, effects);
+}
+
+// Linux XP2 RVA 0x2d2e670
+void NotificationPool::Clear() { available.clear(); }
+
+// Linux XP2 RVA 0x2d2e660
+void Notification::UnregisterDefault(NotificationPool& pool) { pool.Clear(); }
+
+// Linux XP2 RVA 0x2d2ef70
+void NotificationManager::UnregisterNotifications() {
+    if (base_pool) Notification::UnregisterDefault(*base_pool);
+}
+
+// Linux XP2 RVA 0x2d7bd50
+void NotificationManager::UnregisterXP2Notifications() {
+    UnregisterNotifications();
+    const auto clear = [this](DecisionType kind, void (*release)(NotificationPool&)) {
+        if (const auto it = pools.find(kind); it != pools.end() && it->second) release(*it->second);
+    };
+    clear(DecisionType::ChooseArtifactPlayer, notification_pools::ChooseArtifactPlayer::Unregister);
+    clear(DecisionType::ChooseBelief, notification_pools::ChooseBelief::Unregister);
+    clear(DecisionType::ChooseCivic, notification_pools::ChooseCivic::Unregister);
+    clear(DecisionType::ChooseDragnetPriority, notification_pools::ChooseDragnetPriority::Unregister);
+    clear(DecisionType::ChooseEscapeRoute, notification_pools::ChooseEscapeRoute::Unregister);
+    clear(DecisionType::ChooseCityProduction, notification_pools::ChooseCityProduction::Unregister);
+    clear(DecisionType::ChoosePantheon, notification_pools::ChoosePantheon::Unregister);
+    clear(DecisionType::ChooseReligion, notification_pools::ChooseReligion::Unregister);
+    clear(DecisionType::ChooseTech, notification_pools::ChooseTech::Unregister);
+    clear(DecisionType::ClaimGreatPerson, notification_pools::ClaimGreatPerson::Unregister);
+    clear(DecisionType::ConsiderGovernmentChange, notification_pools::ConsiderGovernmentChange::Unregister);
+    clear(DecisionType::ConsiderRazeCity, notification_pools::ConsiderRazeCity::Unregister);
+    clear(DecisionType::CommandUnits, notification_pools::CommandUnits::Unregister);
+    clear(DecisionType::CityRangeAttack, notification_pools::CityRangeAttack::Unregister);
+    clear(DecisionType::FillCivicSlot, notification_pools::FillCivicSlot::Unregister);
+    clear(DecisionType::GiveInfluenceToken, notification_pools::GiveInfluenceToken::Unregister);
+    clear(DecisionType::PromoteUnit, notification_pools::PromoteUnit::Unregister);
+    clear(DecisionType::DiplomacySession, notification_pools::DiplomacySession::Unregister);
+    clear(DecisionType::PlayerDefeated, notification_pools::PlayerDefeated::Unregister);
+    clear(static_cast<DecisionType>(0x492b0432u), notification_pools::ReciprocalPlayer::Unregister);
+    clear(static_cast<DecisionType>(0xf94c970du), notification_pools::BoostCivic::Unregister);
+    clear(static_cast<DecisionType>(0x223fbe46u), notification_pools::BoostTech::Unregister);
+    clear(static_cast<DecisionType>(0xb73826b0u), notification_pools::CivicDiscovered::Unregister);
+    clear(static_cast<DecisionType>(0x715a6581u), notification_pools::TechDiscovered::Unregister);
+    clear(static_cast<DecisionType>(0x0c19b649u), notification_pools::PrideMomentRecorded::Unregister);
+    clear(DecisionType::GovernorAppointment, notification_pools::GovernorAppointment::Unregister);
+    clear(DecisionType::GovernorOpportunity, notification_pools::GovernorOpportunity::Unregister);
+    clear(DecisionType::GovernorPromotionNotification, notification_pools::GovernorPromotionNotification::Unregister);
+    clear(DecisionType::GovernorIdleNotification, notification_pools::GovernorIdleNotification::Unregister);
+    clear(DecisionType::ConsiderDisloyalCity, notification_pools::ConsiderDisloyalCity::Unregister);
+    clear(DecisionType::AcknowledgeEmergency, notification_pools::AcknowledgeEmergency::Unregister);
+    clear(static_cast<DecisionType>(0xb5dc4ce3u), notification_pools::EmergencyHappenings::Unregister);
+    clear(DecisionType::CommemorationAvailable, [](NotificationPool& pool) { pool.Clear(); });
+    clear(static_cast<DecisionType>(0xb620cc6au), notification_pools::DedicationQuest::Unregister);
+    clear(DecisionType::ForeignCityBecameFreeCity, notification_pools::ForeignCityBecameFreeCity::Unregister);
+    clear(DecisionType::ConsiderCongress, notification_pools::ConsiderCongress::Unregister);
+    clear(DecisionType::CongressInSession, notification_pools::CongressInSession::Unregister);
+    clear(DecisionType::CongressResults, notification_pools::CongressResults::Unregister);
+}
+
 // Linux XP2 RVA 0x2d2ee00
 void NotificationManager::Initialize(bool has_game) {
     game_attached = has_game;
@@ -952,6 +1093,7 @@ void NotificationManager::Initialize(bool has_game) {
         players[i].Initialize(static_cast<std::int32_t>(i));
     }
     initialized = true;
+    pools.clear();
     base_pool = std::make_shared<NotificationPool>();
     creators.clear();
     // Stock subclass registrations represented by this simulator.
@@ -969,7 +1111,8 @@ void NotificationManager::Initialize(bool has_game) {
                             DecisionType::GiveInfluenceToken, DecisionType::GovernorAppointment,
                             DecisionType::GovernorIdleNotification, DecisionType::GovernorOpportunity,
                             DecisionType::GovernorPromotionNotification, DecisionType::PlayerDefeated}) {
-        Register(kind, [pool = std::make_shared<NotificationPool>()](
+        pools[kind] = std::make_shared<NotificationPool>();
+        Register(kind, [pool = pools.at(kind)](
                            const AutoDecision& definition, const PlayerDecisions& player,
                            const NotificationRequest& request) {
             return Notification::Create(pool, definition, player, false, request);
@@ -989,6 +1132,8 @@ bool NotificationManager::Register(DecisionType kind, Creator creator) {
 void NotificationManager::Uninitialize() {
     for (auto& player : players) player.Uninitialize();
     initialized = false;
+    UnregisterXP2Notifications();
+    pools.clear();
     creators.clear();
     base_pool.reset();
 }
@@ -1200,10 +1345,6 @@ GameCore::Reporting::Notification::AcknowledgeEmergency::AcknowledgeEmergency() 
 void GameCore::Reporting::Notification::AcknowledgeEmergency::Register() {
     throw "TODO: reconstruct 0x2d28ed0";
 }
-// XP2 pending 0x2d28f00
-void GameCore::Reporting::Notification::AcknowledgeEmergency::Unregister() {
-    throw "TODO: reconstruct 0x2d28f00";
-}
 // XP2 pending 0x2d28eb0
 GameCore::Reporting::Notification::Instance * GameCore::Reporting::Notification::AcknowledgeEmergency::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
     throw "TODO: reconstruct 0x2d28eb0";
@@ -1223,10 +1364,6 @@ GameCore::Reporting::Notification::ChooseArtifactPlayer::ChooseArtifactPlayer() 
 // XP2 pending 0x2d29500
 void GameCore::Reporting::Notification::ChooseArtifactPlayer::Register() {
     throw "TODO: reconstruct 0x2d29500";
-}
-// XP2 pending 0x2d29530
-void GameCore::Reporting::Notification::ChooseArtifactPlayer::Unregister() {
-    throw "TODO: reconstruct 0x2d29530";
 }
 // XP2 pending 0x2d294e0
 GameCore::Reporting::Notification::Instance * GameCore::Reporting::Notification::ChooseArtifactPlayer::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
@@ -1248,10 +1385,6 @@ GameCore::Reporting::Notification::ChooseBelief::ChooseBelief() {
 void GameCore::Reporting::Notification::ChooseBelief::Register() {
     throw "TODO: reconstruct 0x2d296c0";
 }
-// XP2 pending 0x2d296f0
-void GameCore::Reporting::Notification::ChooseBelief::Unregister() {
-    throw "TODO: reconstruct 0x2d296f0";
-}
 // XP2 pending 0x2d296a0
 GameCore::Reporting::Notification::Instance * GameCore::Reporting::Notification::ChooseBelief::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
     throw "TODO: reconstruct 0x2d296a0";
@@ -1268,10 +1401,6 @@ c6::Notification::~Notification() {
 void c6::Notification::Register() {
     throw "TODO: reconstruct 0x2d298a0";
 }
-// XP2 pending 0x2d298d0
-void c6::Notification::Unregister() {
-    throw "TODO: reconstruct 0x2d298d0";
-}
 // XP2 pending 0x2d29880
 GameCore::Reporting::Notification::Instance * c6::Notification::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
     throw "TODO: reconstruct 0x2d29880";
@@ -1287,10 +1416,6 @@ c6::Notification::~Notification() {
 // XP2 pending 0x2d29a70
 void c6::Notification::Register() {
     throw "TODO: reconstruct 0x2d29a70";
-}
-// XP2 pending 0x2d29aa0
-void c6::Notification::Unregister() {
-    throw "TODO: reconstruct 0x2d29aa0";
 }
 // XP2 pending 0x2d29a50
 GameCore::Reporting::Notification::Instance * c6::Notification::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
@@ -1312,10 +1437,6 @@ GameCore::Reporting::Notification::ChooseDragnetPriority::ChooseDragnetPriority(
 void GameCore::Reporting::Notification::ChooseDragnetPriority::Register() {
     throw "TODO: reconstruct 0x2d29ca0";
 }
-// XP2 pending 0x2d29cd0
-void GameCore::Reporting::Notification::ChooseDragnetPriority::Unregister() {
-    throw "TODO: reconstruct 0x2d29cd0";
-}
 // XP2 pending 0x2d29c80
 GameCore::Reporting::Notification::Instance * GameCore::Reporting::Notification::ChooseDragnetPriority::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
     throw "TODO: reconstruct 0x2d29c80";
@@ -1335,10 +1456,6 @@ GameCore::Reporting::Notification::ChooseEscapeRoute::ChooseEscapeRoute() {
 // XP2 pending 0x2d29e40
 void GameCore::Reporting::Notification::ChooseEscapeRoute::Register() {
     throw "TODO: reconstruct 0x2d29e40";
-}
-// XP2 pending 0x2d29e70
-void GameCore::Reporting::Notification::ChooseEscapeRoute::Unregister() {
-    throw "TODO: reconstruct 0x2d29e70";
 }
 // XP2 pending 0x2d29e20
 GameCore::Reporting::Notification::Instance * GameCore::Reporting::Notification::ChooseEscapeRoute::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
@@ -1360,10 +1477,6 @@ GameCore::Reporting::Notification::ChoosePantheon::ChoosePantheon() {
 void GameCore::Reporting::Notification::ChoosePantheon::Register() {
     throw "TODO: reconstruct 0x2d29ff0";
 }
-// XP2 pending 0x2d2a020
-void GameCore::Reporting::Notification::ChoosePantheon::Unregister() {
-    throw "TODO: reconstruct 0x2d2a020";
-}
 // XP2 pending 0x2d29fd0
 GameCore::Reporting::Notification::Instance * GameCore::Reporting::Notification::ChoosePantheon::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
     throw "TODO: reconstruct 0x2d29fd0";
@@ -1384,10 +1497,6 @@ GameCore::Reporting::Notification::ChooseReligion::ChooseReligion() {
 void GameCore::Reporting::Notification::ChooseReligion::Register() {
     throw "TODO: reconstruct 0x2d2a1f0";
 }
-// XP2 pending 0x2d2a220
-void GameCore::Reporting::Notification::ChooseReligion::Unregister() {
-    throw "TODO: reconstruct 0x2d2a220";
-}
 // XP2 pending 0x2d2a1d0
 GameCore::Reporting::Notification::Instance * GameCore::Reporting::Notification::ChooseReligion::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
     throw "TODO: reconstruct 0x2d2a1d0";
@@ -1403,10 +1512,6 @@ c6::Notification::~Notification() {
 // XP2 pending 0x2d2a3d0
 void c6::Notification::Register() {
     throw "TODO: reconstruct 0x2d2a3d0";
-}
-// XP2 pending 0x2d2a400
-void c6::Notification::Unregister() {
-    throw "TODO: reconstruct 0x2d2a400";
 }
 // XP2 pending 0x2d2a3b0
 GameCore::Reporting::Notification::Instance * c6::Notification::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
@@ -1428,10 +1533,6 @@ c6::CityRangeAttackNotice::CityRangeAttackNotice() {
 void c6::CityRangeAttackNotice::Register() {
     throw "TODO: reconstruct 0x2d2a5a0";
 }
-// XP2 pending 0x2d2a5d0
-void c6::CityRangeAttackNotice::Unregister() {
-    throw "TODO: reconstruct 0x2d2a5d0";
-}
 // XP2 pending 0x2d2a580
 GameCore::Reporting::Notification::Instance * c6::CityRangeAttackNotice::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
     throw "TODO: reconstruct 0x2d2a580";
@@ -1452,10 +1553,6 @@ GameCore::Reporting::Notification::ClaimGreatPerson::ClaimGreatPerson() {
 void GameCore::Reporting::Notification::ClaimGreatPerson::Register() {
     throw "TODO: reconstruct 0x2d2a8e0";
 }
-// XP2 pending 0x2d2a910
-void GameCore::Reporting::Notification::ClaimGreatPerson::Unregister() {
-    throw "TODO: reconstruct 0x2d2a910";
-}
 // XP2 pending 0x2d2a8c0
 GameCore::Reporting::Notification::Instance * GameCore::Reporting::Notification::ClaimGreatPerson::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
     throw "TODO: reconstruct 0x2d2a8c0";
@@ -1471,10 +1568,6 @@ c6::Notification::~Notification() {
 // XP2 pending 0x2d2ab10
 void c6::Notification::Register() {
     throw "TODO: reconstruct 0x2d2ab10";
-}
-// XP2 pending 0x2d2ab40
-void c6::Notification::Unregister() {
-    throw "TODO: reconstruct 0x2d2ab40";
 }
 // XP2 pending 0x2d2aaf0
 GameCore::Reporting::Notification::Instance * c6::Notification::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
@@ -1496,10 +1589,6 @@ GameCore::Reporting::Notification::CongressInSession::CongressInSession() {
 void GameCore::Reporting::Notification::CongressInSession::Register() {
     throw "TODO: reconstruct 0x2d2ade0";
 }
-// XP2 pending 0x2d2ae10
-void GameCore::Reporting::Notification::CongressInSession::Unregister() {
-    throw "TODO: reconstruct 0x2d2ae10";
-}
 // XP2 pending 0x2d2adc0
 GameCore::Reporting::Notification::Instance * GameCore::Reporting::Notification::CongressInSession::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
     throw "TODO: reconstruct 0x2d2adc0";
@@ -1519,10 +1608,6 @@ GameCore::Reporting::Notification::CongressResults::CongressResults() {
 // XP2 pending 0x2d2af90
 void GameCore::Reporting::Notification::CongressResults::Register() {
     throw "TODO: reconstruct 0x2d2af90";
-}
-// XP2 pending 0x2d2afc0
-void GameCore::Reporting::Notification::CongressResults::Unregister() {
-    throw "TODO: reconstruct 0x2d2afc0";
 }
 // XP2 pending 0x2d2af70
 GameCore::Reporting::Notification::Instance * GameCore::Reporting::Notification::CongressResults::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
@@ -1544,10 +1629,6 @@ GameCore::Reporting::Notification::ConsiderCongress::ConsiderCongress() {
 void GameCore::Reporting::Notification::ConsiderCongress::Register() {
     throw "TODO: reconstruct 0x2d2b210";
 }
-// XP2 pending 0x2d2b240
-void GameCore::Reporting::Notification::ConsiderCongress::Unregister() {
-    throw "TODO: reconstruct 0x2d2b240";
-}
 // XP2 pending 0x2d2b1f0
 GameCore::Reporting::Notification::Instance * GameCore::Reporting::Notification::ConsiderCongress::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
     throw "TODO: reconstruct 0x2d2b1f0";
@@ -1567,10 +1648,6 @@ GameCore::Reporting::Notification::ConsiderDisloyalCity::ConsiderDisloyalCity() 
 // XP2 pending 0x2d2b440
 void GameCore::Reporting::Notification::ConsiderDisloyalCity::Register() {
     throw "TODO: reconstruct 0x2d2b440";
-}
-// XP2 pending 0x2d2b470
-void GameCore::Reporting::Notification::ConsiderDisloyalCity::Unregister() {
-    throw "TODO: reconstruct 0x2d2b470";
 }
 // XP2 pending 0x2d2b420
 GameCore::Reporting::Notification::Instance * GameCore::Reporting::Notification::ConsiderDisloyalCity::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
@@ -1592,10 +1669,6 @@ c6::ConsiderGovernmentChange::ConsiderGovernmentChange() {
 void c6::ConsiderGovernmentChange::Register() {
     throw "TODO: reconstruct 0x2d2b630";
 }
-// XP2 pending 0x2d2b660
-void c6::ConsiderGovernmentChange::Unregister() {
-    throw "TODO: reconstruct 0x2d2b660";
-}
 // XP2 pending 0x2d2b610
 GameCore::Reporting::Notification::Instance * c6::ConsiderGovernmentChange::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
     throw "TODO: reconstruct 0x2d2b610";
@@ -1615,10 +1688,6 @@ c6::Notification::Notification() {
 // XP2 pending 0x2d2b850
 void c6::Notification::Register() {
     throw "TODO: reconstruct 0x2d2b850";
-}
-// XP2 pending 0x2d2b880
-void c6::Notification::Unregister() {
-    throw "TODO: reconstruct 0x2d2b880";
 }
 // XP2 pending 0x2d2b830
 GameCore::Reporting::Notification::Instance * c6::Notification::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
@@ -1644,10 +1713,6 @@ GameCore::Diplomacy::Action::Types::Type c6::DiplomacyNotification::GetActionTyp
 void c6::DiplomacyNotification::Register() {
     throw "TODO: reconstruct 0x2d2c450";
 }
-// XP2 pending 0x2d2c480
-void c6::DiplomacyNotification::Unregister() {
-    throw "TODO: reconstruct 0x2d2c480";
-}
 // XP2 pending 0x2d2c160
 GameCore::Diplomacy::SessionID c6::DiplomacyNotification::GetSessionID() const {
     throw "TODO: reconstruct 0x2d2c160";
@@ -1672,10 +1737,6 @@ c6::FillCivicSlot::FillCivicSlot() {
 void c6::FillCivicSlot::Register() {
     throw "TODO: reconstruct 0x2d2ca20";
 }
-// XP2 pending 0x2d2ca50
-void c6::FillCivicSlot::Unregister() {
-    throw "TODO: reconstruct 0x2d2ca50";
-}
 // XP2 pending 0x2d2ca00
 GameCore::Reporting::Notification::Instance * c6::FillCivicSlot::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
     throw "TODO: reconstruct 0x2d2ca00";
@@ -1695,10 +1756,6 @@ GameCore::Reporting::Notification::GiveInfluenceToken::GiveInfluenceToken() {
 // XP2 pending 0x2d2cdb0
 void GameCore::Reporting::Notification::GiveInfluenceToken::Register() {
     throw "TODO: reconstruct 0x2d2cdb0";
-}
-// XP2 pending 0x2d2cde0
-void GameCore::Reporting::Notification::GiveInfluenceToken::Unregister() {
-    throw "TODO: reconstruct 0x2d2cde0";
 }
 // XP2 pending 0x2d2cd90
 GameCore::Reporting::Notification::Instance * GameCore::Reporting::Notification::GiveInfluenceToken::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
@@ -1720,10 +1777,6 @@ GameCore::Reporting::Notification::GovernorAppointment::GovernorAppointment() {
 void GameCore::Reporting::Notification::GovernorAppointment::Register() {
     throw "TODO: reconstruct 0x2d2cf70";
 }
-// XP2 pending 0x2d2cfa0
-void GameCore::Reporting::Notification::GovernorAppointment::Unregister() {
-    throw "TODO: reconstruct 0x2d2cfa0";
-}
 // XP2 pending 0x2d2cf50
 GameCore::Reporting::Notification::Instance * GameCore::Reporting::Notification::GovernorAppointment::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
     throw "TODO: reconstruct 0x2d2cf50";
@@ -1743,10 +1796,6 @@ GameCore::Reporting::Notification::GovernorIdleNotification::GovernorIdleNotific
 // XP2 pending 0x2d2d120
 void GameCore::Reporting::Notification::GovernorIdleNotification::Register() {
     throw "TODO: reconstruct 0x2d2d120";
-}
-// XP2 pending 0x2d2d150
-void GameCore::Reporting::Notification::GovernorIdleNotification::Unregister() {
-    throw "TODO: reconstruct 0x2d2d150";
 }
 // XP2 pending 0x2d2d100
 GameCore::Reporting::Notification::Instance * GameCore::Reporting::Notification::GovernorIdleNotification::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
@@ -1768,10 +1817,6 @@ GameCore::Reporting::Notification::GovernorOpportunity::GovernorOpportunity() {
 void GameCore::Reporting::Notification::GovernorOpportunity::Register() {
     throw "TODO: reconstruct 0x2d2d2e0";
 }
-// XP2 pending 0x2d2d310
-void GameCore::Reporting::Notification::GovernorOpportunity::Unregister() {
-    throw "TODO: reconstruct 0x2d2d310";
-}
 // XP2 pending 0x2d2d2c0
 GameCore::Reporting::Notification::Instance * GameCore::Reporting::Notification::GovernorOpportunity::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
     throw "TODO: reconstruct 0x2d2d2c0";
@@ -1792,10 +1837,6 @@ GameCore::Reporting::Notification::GovernorPromotionNotification::GovernorPromot
 void GameCore::Reporting::Notification::GovernorPromotionNotification::Register() {
     throw "TODO: reconstruct 0x2d2d4a0";
 }
-// XP2 pending 0x2d2d4d0
-void GameCore::Reporting::Notification::GovernorPromotionNotification::Unregister() {
-    throw "TODO: reconstruct 0x2d2d4d0";
-}
 // XP2 pending 0x2d2d480
 GameCore::Reporting::Notification::Instance * GameCore::Reporting::Notification::GovernorPromotionNotification::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
     throw "TODO: reconstruct 0x2d2d480";
@@ -1812,14 +1853,6 @@ c6::Notification::~Notification() {
 c6::Notification::~Notification() {
     throw "TODO: reconstruct 0x2d2d7c0";
 }
-// XP2 pending 0x2d2e1e0
-const GameCore::Player::Instance & c6::Notification::GetPlayer() const {
-    throw "TODO: reconstruct 0x2d2e1e0";
-}
-// XP2 pending 0x2cd0560
-GameCore::PlayerTypes c6::Notification::GetPlayerID() const {
-    throw "TODO: reconstruct 0x2cd0560";
-}
 // XP2 pending 0x2722dc0
 GameCore::Notifications::Types c6::Notification::GetType() const {
     throw "TODO: reconstruct 0x2722dc0";
@@ -1827,10 +1860,6 @@ GameCore::Notifications::Types c6::Notification::GetType() const {
 // XP2 pending 0x2cd04f0
 GameCore::Notifications::Group::Types c6::Notification::GetGroup() const {
     throw "TODO: reconstruct 0x2cd04f0";
-}
-// XP2 pending 0x2cd0420
-int c6::Notification::GetCount() const {
-    throw "TODO: reconstruct 0x2cd0420";
 }
 // XP2 pending 0x2cd0640
 bool c6::Notification::IsAutoNotify() const {
@@ -1844,10 +1873,6 @@ bool c6::Notification::IsVisibleInUI() const {
 bool c6::Notification::IsIconDisplayable() const {
     throw "TODO: reconstruct 0x2d2e550";
 }
-// XP2 pending 0x2cd0330
-const GameCore::Reporting::Notification::ParameterMap & c6::Notification::GetParameters() const {
-    throw "TODO: reconstruct 0x2cd0330";
-}
 // XP2 pending 0x2cd0310
 Localization::String & c6::Notification::GetMessageA() const {
     throw "TODO: reconstruct 0x2cd0310";
@@ -1860,21 +1885,9 @@ Localization::String & c6::Notification::GetSummary() const {
 bool c6::Notification::IsLocationValid() const {
     throw "TODO: reconstruct 0x2cd0650";
 }
-// XP2 pending 0x2cd02f0
-const GameCore::PlotCoord & c6::Notification::GetLocation() const {
-    throw "TODO: reconstruct 0x2cd02f0";
-}
-// XP2 pending 0x2cd0410
-int c6::Notification::GetAddedTurn() const {
-    throw "TODO: reconstruct 0x2cd0410";
-}
 // XP2 pending 0x2cd0490
 int c6::Notification::GetExpireTurn() const {
     throw "TODO: reconstruct 0x2cd0490";
-}
-// XP2 pending 0x2d2de80
-GameCore::Reporting::Notification::Instance & c6::Notification::operator=(const GameCore::Reporting::Notification::Instance & rhs) {
-    throw "TODO: reconstruct 0x2d2de80";
 }
 // XP2 pending 0x2d2df60
 bool c6::Notification::Read(Serialization::IStream & loadFrom) {
@@ -1892,10 +1905,6 @@ void c6::Notification::SetPool(GameCore::Reporting::Notification::PoolType * pkP
 void c6::Notification::RegisterDefault() {
     throw "TODO: reconstruct 0x2d2e650";
 }
-// XP2 pending 0x2d2e660
-void c6::Notification::UnregisterDefault() {
-    throw "TODO: reconstruct 0x2d2e660";
-}
 // XP2 pending 0x2d2e630
 GameCore::Reporting::Notification::Instance * c6::Notification::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
     throw "TODO: reconstruct 0x2d2e630";
@@ -1912,22 +1921,6 @@ void c6::Notification::SetExpireTurnDelta(int iTurnDelta) {
 
 #if 0 // XP2 scaffold
 // GameCore::Reporting::Notification::Manager
-// XP2 pending 0x2d2ec40
-const GameCore::Reporting::Notification::Manager & c6::NotificationManager::Get() {
-    throw "TODO: reconstruct 0x2d2ec40";
-}
-// XP2 pending 0x2d2ec60
-GameCore::Reporting::Notification::Manager & c6::NotificationManager::Edit() {
-    throw "TODO: reconstruct 0x2d2ec60";
-}
-// XP2 pending 0x2d2ec80
-void c6::NotificationManager::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
-    throw "TODO: reconstruct 0x2d2ec80";
-}
-// XP2 pending 0x2d2ed00
-GameCore::Reporting::Notification::Manager * c6::NotificationManager::CreateComponent() {
-    throw "TODO: reconstruct 0x2d2ed00";
-}
 // XP2 pending 0x2d2ed70
 c6::NotificationManager::NotificationManager() {
     throw "TODO: reconstruct 0x2d2ed70";
@@ -1951,14 +1944,6 @@ bool c6::NotificationManager::RestoreVisualState(GameCore::Game::Component::Visu
 // XP2 pending 0x2d2ef60
 void c6::NotificationManager::RegisterNotifications() {
     throw "TODO: reconstruct 0x2d2ef60";
-}
-// XP2 pending 0x2d2ef70
-void c6::NotificationManager::UnregisterNotifications() {
-    throw "TODO: reconstruct 0x2d2ef70";
-}
-// XP2 pending 0x2d2f040
-GameCore::Player::ComponentID c6::NotificationManager::Send(GameCore::PlayerTypes ePlayer, const GameCore::Reporting::Notification::Instance & kEntry) {
-    throw "TODO: reconstruct 0x2d2f040";
 }
 // XP2 pending 0x2d2f690
 void c6::NotificationManager::RestoreVisualState(GameCore::PlayerTypes ePlayer) {
@@ -1992,10 +1977,6 @@ GameCore::Reporting::Notification::PlayerDefeated::PlayerDefeated() {
 void GameCore::Reporting::Notification::PlayerDefeated::Register() {
     throw "TODO: reconstruct 0x2d31540";
 }
-// XP2 pending 0x2d31570
-void GameCore::Reporting::Notification::PlayerDefeated::Unregister() {
-    throw "TODO: reconstruct 0x2d31570";
-}
 // XP2 pending 0x2d31520
 GameCore::Reporting::Notification::Instance * GameCore::Reporting::Notification::PlayerDefeated::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
     throw "TODO: reconstruct 0x2d31520";
@@ -2011,10 +1992,6 @@ c6::PlayerNotifications::PlayerNotifications() {
 // XP2 pending 0x2d2fe90
 c6::PlayerNotifications::~PlayerNotifications() {
     throw "TODO: reconstruct 0x2d2fe90";
-}
-// XP2 pending 0x2722d50
-const c6::PlayerNotifications::ListType & c6::PlayerNotifications::GetList() const {
-    throw "TODO: reconstruct 0x2722d50";
 }
 // XP2 pending 0x2d312b0
 void c6::PlayerNotifications::RestoreVisualState() {
@@ -2035,9 +2012,5 @@ c6::PromoteUnit::~PromoteUnit() {
 // XP2 pending 0x2d317b0
 c6::PromoteUnit::PromoteUnit() {
     throw "TODO: reconstruct 0x2d317b0";
-}
-// XP2 pending 0x2d31ca0
-void c6::PromoteUnit::Unregister() {
-    throw "TODO: reconstruct 0x2d31ca0";
 }
 #endif // XP2 scaffold

@@ -23,10 +23,6 @@ GameCore::Reporting::Notification::TechDiscovered::TechDiscovered() {
 void GameCore::Reporting::Notification::TechDiscovered::Register() {
     throw "TODO: reconstruct 0x2d32120";
 }
-// XP2 pending 0x2d32150
-void GameCore::Reporting::Notification::TechDiscovered::Unregister() {
-    throw "TODO: reconstruct 0x2d32150";
-}
 // XP2 pending 0x2d32100
 GameCore::Reporting::Notification::Instance * GameCore::Reporting::Notification::TechDiscovered::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
     throw "TODO: reconstruct 0x2d32100";

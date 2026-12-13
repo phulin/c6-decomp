@@ -1,4 +1,5 @@
 #include "c6/game_components.hpp"
+#include "c6/blocking.hpp"
 #include "c6/congress.hpp"
 #include "c6/governors.hpp"
 #include "c6/fallout.hpp"
@@ -452,6 +453,8 @@ void XP2Game::RegisterComponents() {
             GreatPeopleComponent::RegisterComponent(*this, name, resolve(Group::game, name));
         else if (std::string_view{name} == "CityOperations")
             CityOperationManager::RegisterComponent(*this, name, resolve(Group::game, name));
+        else if (std::string_view{name} == "Notifications")
+            NotificationManager::RegisterComponent(*this, name, resolve(Group::game, name));
         else if (std::string_view{name} == "CityCommands")
             CityCommandRegistry::RegisterComponent(*this, name, resolve(Group::game, name));
         else if (std::string_view{name} == "FalloutManager")

@@ -21,8 +21,6 @@ public:
     PrideMomentRecorded();
     // XP2 declaration 0x2d316b0
     static void Register();
-    // XP2 declaration 0x2d31700
-    static void Unregister();
 protected:
     // XP2 declaration 0x2d316e0
     static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
