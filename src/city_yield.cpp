@@ -717,6 +717,25 @@ Index WorshipYields::GetReligiousBuildingYieldMultiplier(Index yield, bool domes
     return total;
 }
 
+// Linux XP2 RVA 0x2897cf0
+void CityYields::AddCityHappinessModifier(Happiness level, Index yield, Index type, Index percent, Index points) {
+    if (percent > 0 || points > 0)
+        happiness_modifiers.push_back({level, yield, percent, type, points});
+}
+
+// Linux XP2 RVA 0x2897d40
+void CityYields::RemoveCityHappinessModifier(Happiness level, Index yield, Index type, Index percent, Index points) {
+    if (percent >= 0 && points >= 0) return;
+    const auto previous = happiness_modifiers;
+    happiness_modifiers.clear();
+    for (const auto& row : previous) {
+        // At 0x2897dd8 equality on any of the three keys sets the flag that
+        // skips every remaining row. An amount match skips just this row.
+        if (row.happiness == level || row.yield == yield || row.person_class == type) break;
+        if (row.percent != percent && row.points != points) happiness_modifiers.push_back(row);
+    }
+}
+
 // Linux XP2 RVA 0x2897e70
 Index CityYields::GetCityHappinessYieldModifier(Happiness level, Index yield) const {
     Index total = 0;

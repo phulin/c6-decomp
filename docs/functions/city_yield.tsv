@@ -26,6 +26,8 @@ rva	implementation	test	status	limits
 0x2897270	c6::CityYields::GetYield	tests/city_yield.cpp CheckProduction	implemented	Supplied game lock state. Provide yield definitions for hash queries.
 0x2897370	c6::CityYields::GetYield	tests/city_yield.cpp CheckProduction	implemented	Explicit kind bypasses cache.
 0x28973c0	c6::CityYields::GetYieldFromBuildings	tests/city_yield.cpp CheckBuildings	implemented	-
+0x2897cf0	c6::CityYields::AddCityHappinessModifier	tests/city_yield.cpp CheckHappinessModifiers	implemented	Shared yield and Great Person rows.
+0x2897d40	c6::CityYields::RemoveCityHappinessModifier	tests/city_yield.cpp CheckHappinessModifiers	implemented	Signed removal gate and first matching key discard the tail.
 0x2897e70	c6::CityYields::GetCityHappinessYieldModifier	tests/city_yield.cpp CheckModifiers	implemented	-
 0x28c6bc0	c6::CityYields::GetCalculatedResourceYieldByCount	tests/city_yield.cpp CheckBase	implemented	Live improved deposit counts or supplied counts for an isolated city.
 0x28c6c70	c6::CityYields::GetCalculatedYieldByNumberOfResources	tests/city_yield.cpp CheckBase	implemented	Live improved deposit counts or supplied counts for an isolated city.

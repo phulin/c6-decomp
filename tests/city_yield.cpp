@@ -278,6 +278,34 @@ void CheckBase() {
         "project reset clears all yield indices");
 }
 
+void CheckHappinessModifiers() {
+    Fixture f;
+    auto& y = f.yields;
+    const auto happy = Happiness::Happy;
+    y.AddCityHappinessModifier(happy, production, 1, 0, -2);
+    y.AddCityHappinessModifier(happy, production, 1, -1, 0);
+    Check(y.happiness_modifiers.empty(), "at least one amount must be positive");
+    for (const auto& key : {HappinessYield{happy, food, 2, 4, 3},
+                            HappinessYield{Happiness::Content, gold, 2, 4, 3},
+                            HappinessYield{Happiness::Content, food, 2, 5, 3}}) {
+        y.happiness_modifiers.clear();
+        y.AddCityHappinessModifier(Happiness::Content, production, 1, 4, -1);
+        y.AddCityHappinessModifier(Happiness::Content, production, 2, -3, 8);
+        y.AddCityHappinessModifier(Happiness::Content, production, 3, 7, 0);
+        y.AddCityHappinessModifier(key.happiness, key.yield, key.person_class, key.percent, key.points);
+        y.AddCityHappinessModifier(Happiness::Content, production, 6, 4, 2);
+        y.RemoveCityHappinessModifier(Happiness::Content, production, 6, 4, 2);
+        Check(y.happiness_modifiers.size() == 5 && y.happiness_modifiers[1].points == 8,
+            "nonnegative removal keeps mixed and duplicate rows");
+        y.RemoveCityHappinessModifier(happy, gold, 5, -3, 0);
+        Check(y.happiness_modifiers.size() == 1 && y.happiness_modifiers.front().person_class == 1 &&
+              y.GetCityHappinessYieldModifier(Happiness::Content, production) == 1024,
+            "amount matches drop one row, a level, yield or class match drops the tail");
+        y.RemoveCityHappinessModifier(happy, food, 1, 0, -1);
+        Check(y.happiness_modifiers.empty(), "negative points also enable removal");
+    }
+}
+
 void CheckModifiers() {
     Fixture f;
     auto& y = f.yields;
@@ -436,6 +464,7 @@ int main() {
         CheckRegional();
         CheckDistricts();
         CheckBase();
+        CheckHappinessModifiers();
         CheckModifiers();
         CheckFaith();
         CheckProduction();

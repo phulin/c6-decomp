@@ -110,6 +110,7 @@ struct RegionalDistrict {
 struct HappinessYield {
     Happiness happiness;
     std::int32_t yield, percent;
+    std::int32_t person_class = -1, points = 0;
 };
 
 struct WorshipYields {
@@ -217,6 +218,8 @@ struct CityYields {
     [[nodiscard]] Index GetUnitProductionBonus() const;
     void AddProductionSpecificYield(GameAttribute& value, Index yield, Hash kind) const;
     [[nodiscard]] GameAttribute CalculateProductionSpecificYield(Index yield, Hash kind) const;
+    void AddCityHappinessModifier(Happiness, Index yield, Index person_class, Index percent, Index points);
+    void RemoveCityHappinessModifier(Happiness, Index yield, Index person_class, Index percent, Index points);
     [[nodiscard]] Index GetCityHappinessYieldModifier(Happiness level, Index yield) const;
     [[nodiscard]] Index GetHappinessNonFoodYieldModifier(Happiness level, Index yield) const;
     [[nodiscard]] Index GetPowerYieldModifier(Index yield) const;
