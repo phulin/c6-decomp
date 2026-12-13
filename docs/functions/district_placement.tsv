@@ -11,23 +11,37 @@ rva	implementation	test	status	limits
 0x285c1a0	c6::CityBuildQueue::RemoveModifierValidFeatureDistricts	tests/district_placement.cpp modifiers	implemented	Erases all matching pairs.
 0x285fd20	c6::DistrictProduction::GetExtraDistricts	tests/district_placement.cpp counts	implemented	-
 0x285fe70	c6::map_turn::RiverManager::GetRiverForFloodplain	tests/district_placement.cpp rivers	implemented	-
+0x28607a0	c6::CityBuildQueue::SetDistrictPlacement(DistrictWork, PlotCoord)	tests/district_placement.cpp creation	implemented	Delegates to the coordinate overload.
+0x286e2c0	c6::district_placement::World::EditDistrictAt	tests/district_placement.cpp creation	implemented	Bound city roster and shared plot instance replace recycled district IDs.
+0x2884e10	c6::district_placement::Construction::Create	tests/district_placement.cpp creation	implemented	Local allocation or supplied failure. City and plot registration precede completion subscriber.
 0x28854e0	c6::DistrictProduction::GetNumDistricts	tests/district_placement.cpp counts	implemented	City order with resolved or missing district references.
 0x2885620	c6::DistrictProduction::GetNumAllowedDistricts	tests/district_placement.cpp counts	implemented	Supplied population parameter.
 0x2885670	c6::DistrictProduction::GetNumDistrictsOfType	tests/district_placement.cpp counts	implemented	Initialized definitions and city roster.
+0x2885930	c6::DistrictProduction::IsComplete(DistrictWork*)	tests/district_placement.cpp front_results	implemented	-
+0x2886570	c6::DistrictProduction::GetNext	tests/district_placement.cpp public_admission	implemented	Resolved city district order including null slots.
+0x28869c0	c6::DistrictProduction::GetMatchPillaged	tests/district_placement.cpp public_admission	implemented	-
+0x2886b70	c6::DistrictProduction::GetMatchPillaged predicate	tests/district_placement.cpp public_admission	implemented	-
+0x28bdc60	c6::CityBuildQueue::SetDistrictPlacement(DistrictWork, x, y)	tests/district_placement.cpp creation, clearing	implemented	City resolved through its district roster. Local visibility and event sinks supplied.
 0x291eb70	c6::DistrictWork::IsSpecialty	tests/district_placement.cpp counts	implemented	Uses production definition population flag.
-0x2a3b570	c6::district_placement::World::SetDistrictType(Id, Id, Id, Id)	tests/district_placement.cpp setter	implemented	Delegates to the partial plot overload.
-0x2a3b5b0	c6::district_placement::World::SetDistrictType(Plot*, Id, Id)	tests/district_placement.cpp setter	partial	Live city and map references. Local allocation, external yield award and incomplete subscribers.
+0x2a3b570	c6::district_placement::World::SetDistrictType(Id, Id, Id, Id)	tests/district_placement.cpp setter	implemented	Delegates to the plot overload.
+0x2a3b5b0	c6::district_placement::World::SetDistrictType(Plot*, Id, Id)	tests/district_placement.cpp setter, creation, creation_yields	implemented	Bound city and map. Allocation and destruction subscribers supplied. Optional pillage and creation yield handlers.
 0x2a3b740	c6::district_placement::World::DestroyDistrict	tests/district_placement.cpp setter	implemented	Resolved plot and city. Local destroy handles production and yield references only.
 0x2a3b780	c6::district_placement::World::CanHaveDistrict(Plot*, Id, Id, Permissions, CityRecord*)	tests/district_placement.cpp ownership, modifiers, counts, repair, water, rivers	implemented	Initialized definitions, bound players and cities, supplied river crossings and terrain state.
 0x2a3e2c0	c6::map_turn::RiverManager::GetRiverEdgesAtPlot	tests/district_placement.cpp rivers	implemented	-
 0x2a3e2e0	c6::map_turn::RiverManager::HasDistrictOnFloodplain	tests/district_placement.cpp rivers	implemented	-
+0x2a5a6a0	c6::PlayerDistrictProduction::IsCityProductionBanned	tests/district_placement.cpp public_admission	implemented	Resolved district production ban list.
+0x2ae1800	c6::PlayerDistrictProduction::AddDistrictCreateYield	tests/district_placement.cpp creation_yields	implemented	Appends duplicates.
+0x2ae18a0	c6::PlayerDistrictProduction::RemoveDistrictCreateYield	tests/district_placement.cpp creation_yields	implemented	First match only.
+0x2ae1a10	c6::PlayerDistrictProduction::AwardDistrictCreateYield	tests/district_placement.cpp creation_yields	implemented	Supplied player GrantYield. Observer text omitted.
 0x2ae2100	c6::PlayerDistrictProduction::GetDistrictCannotBeBuiltAdjacentToCity	tests/district_placement.cpp modifiers	implemented	-
 0x2ae2130	c6::PlayerDistrictProduction::HasAnyRequiredFeatures	tests/district_placement.cpp modifiers	implemented	Initialized feature counts.
 0x2ae21a0	c6::PlayerDistrictProduction::HasThisRequiredFeatureForSpecialtyDistrict	tests/district_placement.cpp modifiers	implemented	Initialized feature counts and definitions.
 0x2ae2530	c6::district_placement::World::GetNumDistrictsOfType	tests/district_placement.cpp counts	implemented	Uses the player's full roster of bound city district lists.
+0x2ae2fb0	c6::DistrictCreateYield::Matches	tests/district_placement.cpp creation_yields	implemented	Yield and district removal predicate.
 0x2bd5920	c6::district_placement::World::CanHaveDistrict(Plot*, Id, Id, Hash)	tests/district_placement.cpp ownership, production	implemented	Live map and player slots. Potential site permissions.
 0x2bd5bc0	c6::district_placement::World::CanHaveCanal	tests/district_placement.cpp water	implemented	Supplied hill and shallow terrain rows.
 0x2bd64d0	c6::district_placement::World::GetCanalDistrict	tests/district_placement.cpp water	implemented	Resolved XP2 indices or base order when omitted.
+0x2bd6610	c6::district_placement::World::IsAdjacentToCanalWonder	tests/district_placement.cpp public_admission	implemented	Resolved XP2 canal flags in building collection order.
 0x2de56e0	c6::map_turn::RiverDataModel::GetRiverForFloodplain	tests/district_placement.cpp rivers	implemented	-
 0x2de5bb0	c6::map_turn::RiverDataModel::GetRiverEdgesAtPlot	tests/district_placement.cpp rivers	implemented	Supplied plot index pairs.
 0x2de5c40	c6::map_turn::RiverDataModel::CanBeFlooded	tests/district_placement.cpp rivers	implemented	-

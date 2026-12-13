@@ -2,6 +2,7 @@
 #include "c6/city_yield.hpp"
 #include "c6/wonders.hpp"
 #include "c6/district_placement.hpp"
+#include "c6/harvest.hpp"
 #include "c6/turn.hpp"
 #include "c6/training.hpp"
 #include "c6/found_city.hpp"
@@ -608,45 +609,71 @@ bool PlayerDistrictProduction::HaveTechAndCivicToZone(std::int32_t index, Produc
     return tech && civic;
 }
 
-// Partial. Site warnings and candidate plot maps are omitted.
+// Linux XP2 RVA 0x2a5a6a0
+bool PlayerDistrictProduction::IsCityProductionBanned(std::int32_t district) const {
+    return std::ranges::find(banned_districts, district) != banned_districts.end();
+}
+
+// Linux XP2 RVA 0x28869c0
+DistrictProduction::Match DistrictProduction::GetMatchPillaged() const {
+    // Linux XP2 RVA 0x2886b70
+    return [this](const DistrictWork* district) { return IsPillaged(district); };
+}
+
+// Linux XP2 RVA 0x2886570
+const DistrictWork* DistrictProduction::GetNext(std::int32_t type, Match match, std::uint32_t ordinal) const {
+    for (const auto* district : districts) {
+        if (!district || district->GetType() != type || !match(district)) continue;
+        if (ordinal == 0) return district;
+        --ordinal;
+    }
+    return nullptr;
+}
+
 // Linux XP2 RVA 0x28577e0
 bool CityBuildQueue::CanZone(std::int32_t index, std::int32_t plot, bool preview,
     ProductionDiagnostics* diagnostics) const {
     if (effects.delayed_death || !effects.districts) return false;
     const auto& work = *effects.districts;
     const auto& player = work.player;
+    index = player.GetDistrictIndex(index);
     if (!Valid(player.definitions, index) || !player.HaveTechAndCivicToZone(index, diagnostics) ||
-        !player.CanEverZone(index) || (player.banned && player.banned(index))) return false;
+        !player.CanEverZone(index) || player.IsCityProductionBanned(index) ||
+        (player.banned && player.banned(index))) return false;
     const auto& def = player.definitions[index];
     if (def.internal) return false;
-    const auto repair = std::ranges::find_if(work.districts, [=](const auto* instance) {
-        return instance && instance->state.type == index && instance->state.pillaged;
-    });
-    const bool repairing = repair != work.districts.end();
-    const auto* current = repairing ? *repair : work.GetDistrict(index);
+    const auto* repair = work.GetNext(index, work.GetMatchPillaged(), 0);
+    const auto* current = repair ? repair : work.GetDistrict(index);
+    const bool flooded = current && work.flooded && work.flooded(current->plot);
+    const bool contaminated = current && work.IsContaminated(current);
+    const bool blocked = current && (work.blocked_location ? work.blocked_location(current->plot)
+        : work.sites && work.sites->world.IsAdjacentToCanalWonder(current->GetLocation(work.world.map), false));
     if (def.max_per_player > -1) {
         const auto count = work.sites
             ? work.sites->world.GetNumDistrictsOfType(work.sites->city.key.owner, index, true, true)
             : (player.district_count ? player.district_count(index) : 0);
         if (static_cast<float>(count) >= def.max_per_player && !current) return false;
     }
-    if (current && def.one_per_city && current->state.complete && !repairing) return false;
-    for (auto other : def.exclusive) {
-        if (Valid(player.build_districts, other)) other = player.build_districts[other];
-        if (work.GetDistrict(other)) return false;
+    if (current && def.one_per_city) {
+        const auto* first = work.GetDistrict(index);
+        if (first && first->IsComplete() && !repair) return false;
     }
-    if (current && work.blocked_location && work.blocked_location(current->plot)) return false;
-    if (preview) return true;
-    if (current && work.flooded && work.flooded(current->plot))
-        return Reject(diagnostics, "LOC_DISTRICT_REPAIR_LOCATION_FLOODED");
-    if (current && work.IsContaminated(current)) {
-        if (diagnostics && work.fallout_turns)
-            return Reject(diagnostics, "LOC_DISTRICT_REPAIR_LOCATION_CONTAMINATED", {work.fallout_turns(current->plot)});
+    for (const auto other : def.exclusive) {
+        if (other != -1 && work.GetDistrict(player.GetBuildDistrict(other))) return false;
+    }
+    if (preview || blocked) return !blocked;
+    if (flooded) return Reject(diagnostics, "LOC_DISTRICT_REPAIR_LOCATION_FLOODED");
+    if (contaminated) {
+        if (!diagnostics) return false;
+        const auto* first = work.GetDistrict(index);
+        if (!first) return false;
+        if (work.fallout_turns)
+            return Reject(diagnostics, "LOC_DISTRICT_REPAIR_LOCATION_CONTAMINATED", {work.fallout_turns(first->plot)});
         return Reject(diagnostics, "LOC_DISTRICT_REPAIR_LOCATION_CONTAMINATED");
     }
     if (work.IsOccupiedByEnemy(index))
         return Reject(diagnostics, "LOC_BUILDING_CONSTRUCT_IS_OCCUPIED");
-    if (!repairing && def.requires_population && work.population_allows_district &&
+    if (!repair && def.requires_population && work.population_allows_district &&
         !work.population_allows_district() && !current) {
         if (diagnostics && work.sites) {
             const auto count = Subtract(work.GetNumDistricts(true, false, true, false, false), work.GetExtraDistricts());
@@ -656,54 +683,122 @@ bool CityBuildQueue::CanZone(std::int32_t index, std::int32_t plot, bool preview
         return Reject(diagnostics, "LOC_DISTRICT_ZONE_POPULATION_TOO_LOW_SHORT");
     }
     if (work.can_zone && !work.can_zone(index, plot)) return false;
-    if (plot < 0 && HasDistrictBeenPlaced(index)) return true;
-    if (plot >= 0 && repairing && current->plot == plot) return true;
-    if (work.sites) {
-        const bool allowed = work.sites->Allows(index, plot);
-        if (!allowed && plot < 0) return Reject(diagnostics, "LOC_DISTRICT_ZONE_NO_SUITABLE_LOCATION");
-        return allowed;
+    if (plot < 0) {
+        if (HasDistrictBeenPlaced(index)) return true;
+        if (work.sites ? work.sites->Allows(index, plot, diagnostics) : bool(work.can_zone)) return true;
+        return Reject(diagnostics, "LOC_DISTRICT_ZONE_NO_SUITABLE_LOCATION");
     }
-    if (plot < 0) return bool(work.can_zone);
-    return work.world.map.GetPlot(plot) && (!work.placement || work.placement(index, plot).allowed);
+    if (repair && repair->plot == plot) return true;
+    if (!work.world.map.GetPlot(plot)) return false;
+    if (work.sites && !diagnostics) return work.sites->Allows(index, plot);
+    const auto conditions = work.sites ? work.sites->Probe(index, plot, true)
+        : (work.placement ? work.placement(index, plot) : DistrictPlacement{});
+    if (!conditions.allowed || !diagnostics) return conditions.allowed;
+
+    const auto& tile = work.world.plots.at(plot);
+    const auto feature = conditions.without_feature_removal ? -1 : tile.feature;
+    const auto warning = [&](const char* key, std::int32_t id) {
+        if (id != -1) diagnostics->AddString(ProductionDiagnostics::warning, {key, {id}});
+    };
+    warning("LOC_DISTRICT_ZONE_WILL_REMOVE_FEATURE", feature);
+    if (!conditions.without_harvest) warning("LOC_DISTRICT_ZONE_WILL_HARVEST_RESOURCE", tile.resource);
+    warning("LOC_DISTRICT_ZONE_WILL_REMOVE_IMPROVEMENT", tile.improvement);
+    const auto with_feature = GetDistrictProductionCost(index, feature);
+    const auto extra = Subtract(with_feature, GetDistrictProductionCost(index));
+    if (extra > 0) {
+        const auto turns = [&](std::int32_t removal) {
+            const auto yield = work.production_yield_q8 ? work.production_yield_q8() : 0;
+            return GetTurnsLeft({ProductionKind::district, index}, {}, yield, 0, removal);
+        };
+        const auto with_removal = turns(feature);
+        const auto delta = Subtract(with_removal, turns(-1));
+        diagnostics->AddString(ProductionDiagnostics::warning,
+            {"LOC_DISTRICT_ZONE_WILL_COST_EXTRA_PRODUCTION", {delta, extra}});
+    }
+    return true;
 }
 
-// Partial. Front-order overload with all bypass flags clear. The caller
-// resolves enemy presence and the city build AI's plot search.
+// Linux XP2 RVA 0x2885930
+bool DistrictProduction::IsComplete(const DistrictWork* district) const {
+    return district && district->IsComplete();
+}
+
 // Linux XP2 RVA 0x2857170
-bool CityBuildQueue::CanZoneFront(std::int32_t index, std::int32_t plot) const {
+bool CityBuildQueue::CanZoneFront(std::int32_t index, std::int32_t plot,
+    ZoningResults* results, ZoningOptions options) const {
     if (effects.delayed_death || !effects.districts) return false;
+    ZoningResults scratch;
+    auto& out = results ? *results : scratch;
+    const auto reject = [&] {
+        out.blocked = true;
+        return false;
+    };
     const auto& work = *effects.districts;
     const auto& player = work.player;
-    if (!Valid(player.definitions, index) || player.definitions[index].internal) return false;
+    index = player.GetDistrictIndex(index);
+    if (!Valid(player.definitions, index) || player.definitions[index].internal) return reject();
     const auto& def = player.definitions[index];
     if (work.can_zone && !work.can_zone(index, plot)) return false;
     if (def.one_per_city) {
         if (const auto* current = work.GetDistrict(index)) {
-            if (!current->state.complete) return plot < 0 || plot == GetZoningPlot(index);
-            if ((plot >= 0 && current->plot != plot) || (work.flooded && work.flooded(current->plot)) ||
-                !current->state.pillaged || (work.district_occupied && work.district_occupied(index))) return false;
-            // Fallout marks the unused Results field but leaves the return true.
-            (void)work.IsContaminated(index);
+            if (!work.IsComplete(current)) {
+                if (plot >= 0 && plot != GetZoningPlot(index)) {
+                    out.already_built = true;
+                    return reject();
+                }
+            } else {
+                if ((plot >= 0 && current->plot != plot) ||
+                    (current->plot >= 0 && work.flooded && work.flooded(current->plot)) ||
+                    !work.IsPillaged(current)) {
+                    out.already_built = true;
+                    return reject();
+                }
+                // Repair checks layer zero directly, separately from movement occupancy.
+                if (work.sites && work.sites->world.at_war) {
+                    const auto& sites = work.sites->world;
+                    const auto& units = sites.terrain.builder.game.grants.occupants;
+                    for (const auto& unit : units.GetUnits(current->GetLocation(work.world.map), 0)) {
+                        if (sites.at_war(work.world.plots.at(current->plot).owner, unit.owner)) {
+                            out.occupied = true;
+                            return false;
+                        }
+                    }
+                } else if (work.district_occupied && work.district_occupied(index)) {
+                    out.occupied = true;
+                    return false;
+                }
+                if (work.IsContaminated(index)) out.contaminated = true;
+            }
+            out.resumed = true;
             return true;
         }
         if (HasDistrictBeenPlaced(index)) return false;
     }
-    for (auto other : def.exclusive) {
-        if (Valid(player.build_districts, other)) other = player.build_districts[other];
-        if (work.GetDistrict(other)) return false;
+    for (const auto other : def.exclusive) {
+        if (other != -1 && work.GetDistrict(player.GetBuildDistrict(other))) return reject();
     }
-    const bool tech = player.HaveTechToZone(index);
-    const bool civic = player.HaveCivicToZone(index);
+    const bool tech = options.ignore_tech || player.HaveTechToZone(index, &out.technology);
+    const bool civic = options.ignore_civic || player.HaveCivicToZone(index, &out.civic);
     bool enough_population = true;
     if (def.requires_population && work.population_allows_district && !work.population_allows_district() &&
         !HasDistrictBeenPlaced(index)) {
         enough_population = work.meets_population_threshold && work.meets_population_threshold();
+        if (!enough_population) {
+            const auto count = work.GetNumDistricts(true, false, true, false, false);
+            const auto per = work.sites ? work.sites->world.population_per : 3;
+            out.population = static_cast<std::int32_t>((std::int64_t{count} + 1) * per);
+        }
     }
     if (plot >= 0) {
-        if (!work.world.map.GetPlot(plot)) return false;
-        if (work.sites ? !work.sites->Allows(index, plot)
-                       : work.placement && !work.placement(index, plot).allowed) return false;
-    }
+        const auto* p = work.world.map.GetPlot(plot);
+        if (work.sites && p) {
+            const auto flags = work.sites->permissions(p, index);
+            if (!options.ignore_placement && !work.sites->world.CanHaveDistrict(p, index,
+                work.sites->city.key.owner, flags, &work.sites->city)) return reject();
+        } else if (!options.ignore_placement && (!p || (work.placement && !work.placement(index, plot).allowed))) {
+            return reject();
+        }
+    } else if (work.has_build_location && !work.has_build_location(index)) return reject();
     return tech && civic && enough_population;
 }
 
@@ -1231,7 +1326,6 @@ bool CityBuildQueue::OnNewFrontBuilding() {
     return accepted;
 }
 
-// Partial. Map builders resolve terrain eligibility.
 // Linux XP2 RVA 0x285b190
 bool CityBuildQueue::OnNewFrontDistrict() {
     auto& work = *effects.districts;
@@ -1244,44 +1338,82 @@ bool CityBuildQueue::OnNewFrontDistrict() {
             order->plot = GetDistrictConstructionPlot(index);
         const auto plot = order->plot;
         if (!CanZoneFront(index, plot)) JustPopFront();
-        else if (work.world.map.GetPlot(plot)) changed = PreCreateDistrict(index, plot);
+        else if (const auto* p = work.world.map.GetPlot(plot)) {
+            // Even resumed districts repeat these terrain queries before zoning changes.
+            if (work.sites) (void)work.sites->permissions(p, index);
+            changed = PreCreateDistrict(index, p->index);
+        }
     }
     if (work.report) work.report(DistrictEvent::front, index, -1, -1);
     return changed;
 }
 
-// Partial. Live sites or supplied queries. Terrain and resource subscribers are external.
+namespace {
+void ReportDistrictSite(const CityBuildQueue& queue, const DistrictWork& district, DistrictEvent event,
+    const Map::Plot* reveal_at) {
+    const auto& work = *queue.effects.districts;
+    const auto index = district.GetType();
+    const auto percent = district.IsComplete() ? 100 : queue.GetPercentComplete(
+        {ProductionKind::district, index}, queue.GetDistrictProductionCost(index));
+    if (work.report) work.report(event, index, district.plot, percent);
+    if (!work.visibility_disabled && work.revealed && reveal_at) {
+        const auto state = work.revealed(reveal_at->index);
+        if (state && work.report) work.report(DistrictEvent::revealed, index, district.plot, state);
+    }
+}
+} // namespace
+
+// Linux XP2 RVA 0x28bdc60
+bool CityBuildQueue::SetDistrictPlacement(const DistrictWork& district, std::int32_t x, std::int32_t y) const {
+    auto* work = effects.districts;
+    if (!work || std::ranges::find(work->districts, &district) == work->districts.end()) return false;
+    ReportDistrictSite(*this, district, DistrictEvent::placed, work->world.map.GetPlot(x, y));
+    return true;
+}
+
+// Linux XP2 RVA 0x28607a0
+bool CityBuildQueue::SetDistrictPlacement(const DistrictWork& district, PlotCoord location) const {
+    return SetDistrictPlacement(district, location.x, location.y);
+}
+
 // Linux XP2 RVA 0x285b640
 bool CityBuildQueue::PreCreateDistrict(std::int32_t index, std::int32_t plot) {
     auto& work = *effects.districts;
-    if (!work.world.map.GetPlot(plot)) return false;
+    const auto* p = work.world.map.GetPlot(plot);
+    if (!p || !Valid(work.player.definitions, index)) return false;
     auto& tile = work.world.plots.at(plot);
     const auto original = tile.GetDistrictType();
     SetZoningPlot(index, plot);
     const auto conditions = work.sites ? work.sites->Probe(index, plot)
         : (work.placement ? work.placement(index, plot) : DistrictPlacement{});
-    const auto placed = work.sites ? work.sites->world.SetDistrictType(
-        work.world.map.GetPlot(plot), index, work.sites->city.key.owner)
+    const auto placed = work.sites ? work.sites->world.SetDistrictType(p, index, work.sites->city.key.owner)
         : !work.set_district_type || work.set_district_type(index, plot);
-    auto* district = placed ? DistrictAt(work, plot) : nullptr;
+    DistrictWork* district = nullptr;
+    if (placed) district = work.sites ? work.sites->world.EditDistrictAt(p->location) : DistrictAt(work, plot);
     if (!district) {
         SetZoningPlot(index, -1);
         return false;
     }
     auto feature = -1;
+    auto* harvest = work.sites ? work.sites->world.harvest : nullptr;
     if (!work.player.definitions[index].internal && conditions.allowed) {
         if (!conditions.without_feature_removal) {
             feature = tile.feature;
             if (work.report) work.report(DistrictEvent::feature_removed, index, plot, 0);
-            tile.feature = -1;
-            if (work.sites) work.sites->world.terrain.builder.game.plots.at(plot).feature = -1;
+            if (harvest) harvest->ClearFeature(*p);
+            else {
+                tile.feature = -1;
+                if (work.sites) work.sites->world.terrain.builder.game.plots.at(plot).feature = -1;
+            }
         }
         if (!conditions.without_harvest) {
-            tile.resource = -1;
+            if (harvest) harvest->SetResourceType(*p, -1, 0);
+            else {
+                tile.resource = -1;
+                if (work.sites) work.sites->world.terrain.builder.tiles.at(plot).resource_count = 0;
+            }
             if (work.sites) {
                 auto& builder = work.sites->world.terrain.builder;
-                builder.tiles.at(plot).resource_count = 0;
-                const auto* p = work.world.map.GetPlot(plot);
                 if (tile.improvement != -1 &&
                     !builder.CanHaveImprovement(*p, tile.improvement, work.sites->city.key.owner, false))
                     builder.SetImprovementType(p, -1, -1, -1, false);
@@ -1292,15 +1424,10 @@ bool CityBuildQueue::PreCreateDistrict(std::int32_t index, std::int32_t plot) {
     work.player.RecomputeCost(index);
     if (work.started) work.started(index);
     if (original == index) {
-        const auto percent = district->state.complete ? 100
-            : GetPercentComplete({ProductionKind::district, index}, GetDistrictProductionCost(index));
-        if (work.report) work.report(DistrictEvent::plot_progress, index, plot, percent);
-        if (!work.visibility_disabled && work.revealed) {
-            const auto state = work.revealed(plot);
-            if (state && work.report) work.report(DistrictEvent::revealed, index, plot, state);
-        }
+        ReportDistrictSite(*this, *district, DistrictEvent::plot_progress, p);
     } else {
-        tile.district = &district->state;
+        if (!work.sites) tile.district = &district->state;
+        SetDistrictPlacement(*district, district->GetLocation(work.world.map));
     }
     if (work.reallocate_citizens) work.reallocate_citizens();
     return true;
@@ -1339,9 +1466,11 @@ void CityBuildQueue::UpdateDistrictProgress(const BuildQueueNode& node, const Pr
 // Linux XP2 RVA 0x2859b00
 bool CityBuildQueue::PostCreateDistrict(std::int32_t index, std::int32_t plot, bool report) {
     auto& work = *effects.districts;
-    if (!work.world.map.GetPlot(plot)) return false;
-    if (work.set_district_type && !work.set_district_type(index, plot)) return true;
-    auto* district = DistrictAt(work, plot);
+    const auto* p = work.world.map.GetPlot(plot);
+    if (!p) return false;
+    if (work.sites ? !work.sites->world.SetDistrictType(p, index, work.sites->city.key.owner)
+                   : work.set_district_type && !work.set_district_type(index, plot)) return true;
+    auto* district = work.sites ? work.sites->world.EditDistrictAt(p->location) : DistrictAt(work, plot);
     if (!district) return true;
     district->state.complete = true;
     if (work.completed) work.completed(*district);
@@ -1884,7 +2013,7 @@ std::int32_t CityBuildQueue::GetTotalDistrictBuildingModifier(std::int32_t distr
 
 // Linux XP2 RVA 0x2854e80 (unit), 0x2854f50 (building), 0x2855160 (district), 0x28552f0 (project)
 std::int32_t CityBuildQueue::GetTurnsLeft(ProductionItem item, const ProductionRules& rules,
-    std::int32_t yield_q8, std::int32_t adjustment_q8) const {
+    std::int32_t yield_q8, std::int32_t adjustment_q8, std::int32_t feature) const {
     if (item.index < 0) {
         return 0;
     }
@@ -1914,7 +2043,9 @@ std::int32_t CityBuildQueue::GetTurnsLeft(ProductionItem item, const ProductionR
                                                          : rules.multiplier_q8), Add(one, adjustment_q8));
         break;
     }
-    return Utilities::ComputeTurnsLeft(OrderCost(*this, item, rules), Add(stored, overflow_q8), rate);
+    const auto cost = item.kind == ProductionKind::district && effects.districts
+        ? GetDistrictProductionCost(item.index, feature) : OrderCost(*this, item, rules);
+    return Utilities::ComputeTurnsLeft(cost, Add(stored, overflow_q8), rate);
 }
 
 // Linux XP2 RVA 0x2854d60

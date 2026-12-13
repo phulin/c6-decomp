@@ -2,6 +2,8 @@
 #include "c6/climate.hpp"
 #include "c6/district_placement.hpp"
 #include "c6/fallout.hpp"
+#include "c6/harvest.hpp"
+#include "c6/unit_pillage.hpp"
 
 #include <array>
 #include <iostream>
@@ -126,6 +128,13 @@ void counts() {
     f.city.city.population = 3;
     check(f.allowed() && !f.queue.CanZone(1, f.p->index) && !f.queue.CanZoneFront(1, f.p->index),
           "pillaged specialty counts against the queue cap");
+    ProductionDiagnostics diagnostics;
+    ZoningResults results;
+    check(!f.queue.CanZone(1, f.p->index, false, &diagnostics) &&
+          std::get<ProductionDiagnostics::Messages>(diagnostics.values.at(ProductionDiagnostics::failure)).front()
+              == ProductionDiagnostic{"LOC_DISTRICT_ZONE_POPULATION_TOO_LOW_SHORT",{4}} &&
+          !f.queue.CanZoneFront(1, f.p->index, &results) && results.population == 6 && !results.blocked,
+          "public admission and the queued check report different population thresholds");
     f.city.city.population = 4;
     check(f.queue.CanZone(1, f.p->index) && f.queue.CanZoneFront(1, f.p->index), "live population unlock");
     const int exclusive[]{3}, table[]{0, 1, 2, 2};
@@ -216,6 +225,184 @@ void ownership() {
     check(f.allowed(), "shallow and adjacent");
     f.plot.terrain = 2;
     check(!f.allowed(), "deep water");
+}
+
+void front_results() {
+    Fixture f;
+    auto& work = f.districts;
+    auto& queue = f.queue;
+    const auto plot = f.p->index;
+    ZoningResults out;
+    queue.effects.delayed_death = true;
+    check(!queue.CanZoneFront(1, plot, &out) && !out.blocked && !out.population &&
+          out.civic == -1 && out.technology == -1, "delayed death is silent");
+    queue.effects.delayed_death = false;
+    check(!queue.CanZoneFront(0, plot, &out) && out.blocked, "internal district result");
+    out = {};
+    f.types[1].technology = 10;
+    f.types[1].civic = 11;
+    f.types[1].requires_population = true;
+    f.city.city.population = 0;
+    f.sites.population_per = 4;
+    f.tile.mountain = true;
+    check(!queue.CanZoneFront(1, plot, &out) && out.blocked && out.technology == 10 &&
+          out.civic == 11 && out.population == 4, "aggregate front requirements before checking site");
+    f.city.city.population = 1;
+    out = {};
+    check(!queue.CanZoneFront(1, plot, &out, {true,false,true}) && out.civic == 11 &&
+          out.technology == -1 && !out.blocked, "only civic required");
+    out = {};
+    check(!queue.CanZoneFront(1, plot, &out, {false,true,true}) && out.technology == 10 &&
+          out.civic == -1 && !out.blocked, "only technology required");
+    check(queue.CanZoneFront(0x71d9cd60, plot, &out, {true,true,true}) && out.technology == 10 &&
+          !out.resumed, "bypass leaves untouched fields alone");
+    work.has_build_location = [](int index) { return index != 1; };
+    check(!queue.CanZoneFront(1, -1, &out, {true,true,true}) && out.blocked,
+          "external location result only when no plot supplied");
+    out = {};
+    queue.SetZoningPlot(1, plot);
+    check(!queue.CanZoneFront(1, plot, &out) && !out.blocked, "orphaned zoning rejects silently");
+    py::DistrictState state{1};
+    DistrictWork district{state, plot};
+    work.districts.push_back(&district);
+    check(!work.IsComplete(nullptr) && !work.IsComplete(&district) &&
+          queue.CanZoneFront(1, -1, &out) && out.resumed, "unfinished bypasses location search");
+    out = {};
+    check(!queue.CanZoneFront(1, plot+1, &out) && out.blocked && out.already_built,
+          "different zoning location");
+    state.complete = true;
+    state.pillaged = true;
+    f.tile.fallout = true;
+    auto& units = f.grants.occupants;
+    units.AddUnit({2,1}, f.p->location, 1, f.map);
+    units.AddUnit({1,2}, f.p->location, 0, f.map);
+    f.sites.at_war = [](int owner, int unit) { return owner == 0 && unit == 2; };
+    out = {};
+    check(work.IsComplete(&district) && queue.CanZoneFront(1, plot, &out) && out.contaminated &&
+          out.resumed && !out.occupied, "fallout and enemy on another layer");
+    units.AddUnit({2,3}, f.p->location, 0, f.map);
+    out = {};
+    check(!queue.CanZoneFront(1, plot, &out) && out.occupied && !out.blocked &&
+          !out.contaminated && !out.resumed, "enemy on layer zero precedes fallout");
+    state.pillaged = false;
+    out = {};
+    check(!queue.CanZoneFront(1, plot, &out) && out.blocked && out.already_built && !out.occupied,
+          "intact district precedes enemy");
+}
+
+void public_admission() {
+    Fixture f;
+    auto& work = f.districts;
+    auto& queue = f.queue;
+    const auto plot = f.p->index;
+    f.player.banned_districts = {2,1};
+    check(f.player.IsCityProductionBanned(1) && !f.player.IsCityProductionBanned(0) &&
+          !queue.CanZone(0x71d9cd60, plot, true) && queue.CanZoneFront(1, plot),
+          "public production ban applies after resolving district hash");
+    f.player.banned_districts.clear();
+    check(queue.CanZone(0x71d9cd60, plot), "unbanned hash");
+
+    py::DistrictState first{1,true}, broken{1,true,true}, other{2,true,true};
+    DistrictWork a{first,plot+1}, b{broken,plot}, c{broken,plot+2}, d{other,plot+3};
+    work.districts = {&a, nullptr, &d, &b, &c};
+    const auto pillaged = work.GetMatchPillaged();
+    check(!pillaged(nullptr) && !pillaged(&a) && pillaged(&b) &&
+          work.GetNext(1, pillaged, 0) == &b && work.GetNext(1, pillaged, 1) == &c &&
+          !work.GetNext(1, pillaged, 2) && !work.GetNext(0x71d9cd60, pillaged, 0),
+          "only matching exact types consume ordinals, unresolved references skipped");
+    check(queue.CanZone(1, plot), "first pillaged instance takes precedence over first complete match");
+    std::vector<int> calls;
+    work.flooded = [&](int id) { calls.push_back(id); return false; };
+    work.fallout_turns = [&](int id) { calls.push_back(id); return id == plot ? 7 : 3; };
+    work.blocked_location = [&](int id) { calls.push_back(id); return false; };
+    using D = ProductionDiagnostics;
+    D diagnostics;
+    check(queue.CanZone(1, plot, true, &diagnostics) && calls == std::vector{plot,plot,plot} &&
+          diagnostics.values.empty(), "preview samples hazards and canal before returning");
+    calls.clear();
+    check(!queue.CanZone(1, plot, false, &diagnostics) && calls == std::vector{plot,plot,plot,plot+1} &&
+          std::get<D::Messages>(diagnostics.values.at(D::failure)) ==
+              D::Messages{{"LOC_DISTRICT_REPAIR_LOCATION_CONTAMINATED",{3}}},
+          "contamination gates on repair, diagnostics read first matching instance");
+    work.blocked_location = {};
+    work.fallout_turns = {};
+    f.world.definitions[0].canal = f.world.definitions[1].canal = true;
+    auto& adjacent = f.other(0);
+    adjacent.owner = 0;
+    adjacent.city_id = 42;
+    adjacent.wonder = 0;
+    check(!f.sites.IsAdjacentToCanalWonder(f.p->location, false), "last canal building wins");
+    adjacent.wonder = 1;
+    check(!queue.CanZone(1, plot, true) && !queue.CanZone(1, plot) &&
+          f.sites.IsAdjacentToCanalWonder(f.p->location, false), "unfinished canal blocks preview and repair");
+    f.city.buildings.entries.resize(2);
+    f.city.buildings.entries[1].location = f.neighbor(0)->index;
+    f.other(1).owner = 1;
+    f.other(1).wonder = 1;
+    check(f.sites.IsAdjacentToCanalWonder(f.p->location, true) && queue.CanZone(1, plot),
+          "stop at first owned matching neighbor regardless of completion");
+}
+
+void site_diagnostics() {
+    Fixture f;
+    auto& q = f.queue;
+    using D = ProductionDiagnostics;
+    D out;
+    auto prepare = [&](int n) {
+        const auto id = found_city::CityHexspace::GetPlotFromCityIndex(f.map, f.city, n)->index;
+        auto& tile = f.yields.plots.at(id);
+        tile.terrain = 0;
+        tile.owner = 0;
+        tile.city_id = 42;
+        return static_cast<unsigned>(id);
+    };
+    const auto a = prepare(1), b = prepare(2), c = prepare(3), d = prepare(5), e = prepare(6);
+    f.builder.tiles.at(c).mountain = true;
+    f.builder.tiles.at(e).mountain = true;
+    f.yields.plots.at(d).feature = 1;
+    f.cities.features[1].removable = true;
+    f.world.chop_rules[0] = {{1, true}};
+    check(q.CanZone(1, -1, false, &out) && out.values.size() == 3 &&
+          std::get<D::Plots>(out.values.at(D::mountains)) == D::Plots{c,e} &&
+          std::get<D::Plots>(out.values.at(D::potential_sites)) == D::Plots{d} &&
+          std::get<D::Plots>(out.values.at(D::valid_sites)) == D::Plots{a,b},
+          "scan emits disjoint vectors in city order");
+    f.yields.plots.at(a).owner = -1;
+    f.plot.feature = 1;
+    out = {};
+    check(!q.CanZone(1, -1, false, &out) && !out.values.contains(D::valid_sites) &&
+          std::get<D::Plots>(out.values.at(D::potential_sites)) == D::Plots{b,d} &&
+          std::get<D::Messages>(out.values.at(D::failure)) ==
+              D::Messages{{"LOC_DISTRICT_ZONE_NO_SUITABLE_LOCATION"}},
+          "potential sites retained on failure");
+    out = {};
+    check(!q.CanZone(1, b, false, &out) && out.values.empty(), "explicit rejected site is silent");
+    f.world.chop_rules.clear();
+    f.plot.improvement = 3;
+    f.world.removable_improvements.insert(3);
+    f.plot.resource = 0;
+    f.builder.harvestable.insert(0);
+    f.districts.has_feature_removal = [](int) { return false; };
+    f.districts.builder_cost = [] { return 11; };
+    f.districts.production_yield_q8 = [] { return 4*256; };
+    CityBuildOperation operation;
+    BuildRequest request;
+    const D::Messages expected{
+        {"LOC_DISTRICT_ZONE_WILL_REMOVE_FEATURE",{1}},
+        {"LOC_DISTRICT_ZONE_WILL_HARVEST_RESOURCE",{0}},
+        {"LOC_DISTRICT_ZONE_WILL_REMOVE_IMPROVEMENT",{3}},
+        {"LOC_DISTRICT_ZONE_WILL_COST_EXTRA_PRODUCTION",{1,5}}};
+    check(operation.MakeDistrict(1, b, request) && operation.CanStart(q, request, false, &out) &&
+          std::get<D::Messages>(out.values.at(D::warning)) == expected &&
+          q.GetTurnsLeft({ProductionKind::district,1}, {}, 4*256, 0, 1) == 17 &&
+          f.plot.improvement == 3 && f.plot.feature == 1 && f.plot.resource == 0 && !q.Front(),
+          "explicit site warnings include extra turns and half builder cost without mutation");
+    q.SetModifierValidFeatureDistricts(1,1);
+    out = {};
+    check(q.CanZone(1, b, false, &out) &&
+          std::get<D::Messages>(out.values.at(D::warning)).size() == 2,
+          "keeping feature suppresses feature and surcharge");
+    check(!f.gameplay.GetCallCount() && !f.map_rng.GetCallCount(), "diagnostics preserve both RNG streams");
 }
 
 void repair() {
@@ -359,9 +546,24 @@ void rivers() {
 }
 
 void setter() {
+    struct Health : combat::HealthEffects {
+        using Unit = combat::MeleeUnit;
+        void Kill(Unit&, bool, int) override {}
+        void DamageChanged(const Unit&, int, int, int) override {}
+        bool HealOperationAtFront(const Unit&) override { return false; }
+        void ClearOperations(Unit&) override {}
+        void UnitHealed(const Unit&, int, int) override {}
+    } health;
     Fixture f;
     auto& w = f.sites;
     std::vector<int> calls;
+    unit_pillage::World pillage{f.builder,health};
+    w.pillage = &pillage;
+    pillage.improvement_changed = [&](const auto&, int type, bool pillaged) {
+        check(type == 2 && !pillaged && f.plot.district && f.plot.improvement == 2,
+              "repair subscriber precedes improvement removal");
+        calls.push_back(0);
+    };
     f.plot.improvement = 2;
     f.plot.pillaged = true;
     const auto index = f.p->index;
@@ -378,7 +580,7 @@ void setter() {
     f.plot.city_id = 43;
     check(!w.SetDistrictType(f.p, 1, 0) && calls.empty(), "unknown city");
     f.plot.city_id = 42;
-    check(w.SetDistrictType(6,6,1,0) && w.SetDistrictType(f.p, 1, 1) && calls == std::vector{1,2},
+    check(w.SetDistrictType(6,6,1,0) && w.SetDistrictType(f.p, 1, 1) && calls == std::vector{0,1,2},
           "unchanged returns before owner check");
     check(f.districts.districts.size() == 1 && f.plot.district == &f.districts.districts[0]->state &&
           f.yields.cities.front().districts.front() == f.plot.district &&
@@ -391,6 +593,180 @@ void setter() {
     check(w.SetDistrictType(f.p, 1, 0) && w.SetDistrictType(f.p, 2, 0) &&
           f.districts.districts.size() == 1 && f.plot.GetDistrictType() == 2 &&
           w.SetDistrictType(f.p, -1, -1) && !f.plot.district, "replace then destroy without owner");
+}
+
+void creation_yields() {
+    Fixture f;
+    auto& player = f.player;
+    player.AddDistrictCreateYield(2, 1, 6, false, false, -1);
+    player.AddDistrictCreateYield(2, 1, 3, true, true, 2);
+    player.AddDistrictCreateYield(3, 1, 4, false, false, 5);
+    player.AddDistrictCreateYield(4, 2, 5, false, false, -1);
+    player.AddDistrictCreateYield(5, 1, -1, false, false, -1);
+    check(player.creation_yields.size() == 5 && player.creation_yields[0].Matches(2, 1) &&
+          !player.creation_yields[0].Matches(3, 1) && !player.creation_yields[0].Matches(2, 2),
+          "creation yield key");
+    player.RemoveDistrictCreateYield(2, 1);
+    player.RemoveDistrictCreateYield(3, 2);
+    check(player.creation_yields.size() == 4 && player.creation_yields[0].amount == 3,
+          "removal consumes only first matching yield and district");
+    std::vector<std::pair<int,int>> grants;
+    player.grant_yield = [&](int yield, int amount) { grants.emplace_back(yield, amount); };
+    f.plot.appeal = -2;
+    player.AwardDistrictCreateYield(1, 2, *f.p, f.yields);
+    f.plot.appeal = 7;
+    player.AwardDistrictCreateYield(1, 1, *f.p, f.yields);
+    check(grants == std::vector<std::pair<int,int>>{{3,1024},{3,1024}},
+          "nonpositive appeal or mismatched improvement suppresses conditional grant");
+    f.plot.improvement = 2;
+    f.builder.destroyed = [&](const auto&, int, int, bool) { f.plot.appeal = 4; };
+    grants.clear();
+    check(f.sites.SetDistrictType(f.p, 1, 0) && f.sites.SetDistrictType(f.p, 1, 0) &&
+          grants == std::vector<std::pair<int,int>>{{2,3072},{3,1024}},
+          "ordered Q8 grants on first placement using old improvement and updated appeal");
+}
+
+void creation() {
+    using enum DistrictEvent;
+    Fixture f;
+    auto& q = f.queue;
+    auto& work = f.districts;
+    const auto id = f.p->index;
+    std::vector<DistrictEvent> reports;
+    std::vector<int> values;
+    work.report = [&](DistrictEvent event, int index, int plot, int value) {
+        check(index == 1 && (event == front ? plot == -1 : plot == id), "event target");
+        reports.push_back(event);
+        values.push_back(value);
+    };
+    check(!f.sites.EditDistrictAt({-1,-1}) && !f.sites.EditDistrictAt(f.p->location),
+          "invalid or empty site");
+    f.sites.allocate = [&](int owner, int type, int plot) {
+        check(owner == 0 && type == 1 && plot == id && q.GetZoningPlot(1) == id,
+              "allocation follows zoning");
+        return false;
+    };
+    f.plot.improvement = 1;
+    f.world.removable_improvements.insert(1);
+    int awards = 0;
+    f.sites.award_create_yield = [&](int, int, int, int) { ++awards; };
+    q.entries = {{{ProductionKind::district,1},0,id}};
+    check(!q.OnNewFrontDistrict() && q.Front() && q.GetZoningPlot(1) == -1 && !f.plot.district &&
+          awards == 1 && f.plot.improvement == -1 && reports == std::vector{front},
+          "failed allocation still removes improvement and awards yield, clears zoning and retains order");
+    f.sites.allocate = {};
+    f.sites.set_complete = [&](DistrictWork& d, bool done, bool notify) {
+        check(done && notify && d.IsComplete() && work.GetDistrict(1) == &d &&
+              f.sites.EditDistrictAt(f.p->location) == &d && f.plot.district == &d.state,
+              "completion observes registered district");
+    };
+    auto* d = f.build.Create(f.p->location, 1, true, true);
+    check(d && !f.build.Create(f.p->location, 1, false, false), "stable single district per site");
+    work.revealed = [&](int plot) {
+        check(plot == id+1, "placement visibility uses supplied coordinates");
+        return 2;
+    };
+    reports.clear();
+    values.clear();
+    check(q.SetDistrictPlacement(*d, 7, 6) && reports == std::vector{placed, revealed} &&
+          values == std::vector{100,2}, "complete placement at district with separate reveal plot");
+    work.visibility_disabled = true;
+    check(q.SetDistrictPlacement(*d, f.p->location) && reports == std::vector{placed,revealed,placed},
+          "disabled visibility skips reveal query only");
+    py::DistrictState state{1};
+    DistrictWork orphan{state,id};
+    check(!q.SetDistrictPlacement(orphan, 6, 6), "no city for unregistered instance");
+    work.revealed = {};
+    reports.clear();
+    check(!q.OnNewFrontDistrict() && !q.Front() && reports == std::vector{front},
+          "failed legality pops before reporting");
+    d->state.complete = false;
+    q.SetZoningPlot(1,id);
+    q.districts_q8[1] = 21*256;
+    q.entries = {{{ProductionKind::district,1}}};
+    reports.clear();
+    values.clear();
+    check(q.OnNewFrontDistrict() && q.Front()->plot == id &&
+          reports == std::vector{plot_progress,front} && values == std::vector{33,-1} && awards == 1,
+          "resume restores plot, reports progress instead of placement and skips creation grant");
+    f.sites.DestroyDistrict(f.p->location);
+    f.sites.set_complete = {};
+    q.SetZoningPlot(1,-1);
+    q.Front()->plot = -1;
+    check(!q.OnNewFrontDistrict() && q.Front() && !f.plot.district, "accepted no-site front remains queued");
+    f.types[1].internal = true;
+    f.plot.resource = 0;
+    f.plot.feature = 1;
+    f.cities.features[1].removable = true;
+    f.builder.harvestable.insert(0);
+    check(q.PreCreateDistrict(1,id) && f.plot.feature == 1 && f.plot.resource == 0,
+          "internal creation skips feature and resource clearing");
+    check(q.PostCreateDistrict(1,id,false) && f.plot.IsDistrictComplete() && q.GetZoningPlot(1) == -1,
+          "completion resolves the registered district through the live plot");
+    f.sites.DestroyDistrict(f.p->location);
+    work.report = {};
+    q.entries = {{{ProductionKind::district,1},0,id},{{ProductionKind::district,2},0,id}};
+    check(!q.OnNewFrontDistrict() && q.Front()->GetDistrictType() == 2 && q.pending_front &&
+          !f.plot.district, "rejection exposes the next order without executing it");
+}
+
+void clearing() {
+    Fixture f;
+    const auto id = f.p->index;
+    f.config.slots[0] = test::init::Slot{3, 1, 2, test::init::major};
+    f.game.grants = &f.grants;
+    f.game.allocation = {0};
+    f.processor.players[0].valid = f.processor.players[0].alive = true;
+    f.game.lists.alive = f.game.lists.ever_alive = {0};
+    f.game.local_observer = 0;
+    visibility::Manager sight{f.game};
+    sight.Initialize(16, 12, true, false);
+    sight.SetGroupRevealed(visibility::own, 0, id, true);
+    harvest::World harvest{f.builder,sight};
+    f.sites.harvest = &harvest;
+    harvest.resource_count = harvest.land_resource_count = {0};
+    f.tile.area = 3;
+    harvest.area_resources[3] = {0};
+    f.builder.harvestable.insert(0);
+    check(harvest.SetResourceType(*f.p, 0, 3), "initial deposit");
+    f.cities.features[2].removable = true;
+    f.cities.plots[id].feature = f.plot.feature = 2;
+    auto& work = f.districts;
+    std::vector<int> order;
+    work.report = [&](DistrictEvent event, int, int, int value) {
+        if (event == DistrictEvent::feature_removed) {
+            check(f.plot.feature == 2 && f.plot.district, "district set before clearing");
+            order.push_back(1);
+        } else if (event == DistrictEvent::placed) {
+            check(value == 0, "initial progress");
+            order.push_back(6);
+        } else if (event == DistrictEvent::revealed) order.push_back(7);
+        else if (event == DistrictEvent::front) order.push_back(9);
+    };
+    harvest.feature_removed = [&](const auto&, int feature) {
+        check(feature == 2 && f.plot.feature == -1 && f.plot.resource == 0, "feature first");
+        order.push_back(2);
+    };
+    harvest.resource_removed = [&](const auto&, int resource) {
+        check(resource == 0 && f.plot.resource == -1 && sight.GetRevealedResourceType(0,id) == 0,
+              "deposit before visibility");
+        order.push_back(3);
+    };
+    harvest.reveal.resource_revealed = [&](int, int resource) {
+        check(resource == -1 && !harvest.resource_count[0] && !harvest.land_resource_count[0] &&
+              !harvest.area_resources.at(3)[0], "all deposit counters");
+        order.push_back(4);
+    };
+    work.started = [&](int) {
+        check(work.GetDistrict(1)->GetCost() == 63 && sight.GetRevealedResourceType(0,id) == -1,
+              "cost lock and reveal before start");
+        order.push_back(5);
+    };
+    work.revealed = [](int) { return 1; };
+    work.reallocate_citizens = [&] { order.push_back(8); };
+    f.queue.entries = {{{ProductionKind::district,1},0,id}};
+    check(f.queue.OnNewFrontDistrict() && order == std::vector{1,2,3,4,5,6,7,8,9} &&
+          !f.gameplay.GetCallCount() && !f.map_rng.GetCallCount(), "precreation effects and RNG");
 }
 
 void production() {
@@ -441,10 +817,16 @@ int main() {
         modifiers();
         counts();
         ownership();
+        front_results();
+        public_admission();
+        site_diagnostics();
         repair();
         water();
         rivers();
         setter();
+        creation_yields();
+        creation();
+        clearing();
         production();
     } catch (const std::exception& ex) {
         std::cerr << ex.what() << '\n';

@@ -138,9 +138,10 @@ definition indices for names. It omits rendering and resource icons.
 CanTrain writes true under `0x3652555a` and `0x5b6ee26b` for available
 corps and armies before the final formation test. An XP2 ban appends
 its failure after those writes. District research checks append both
-missing prerequisites in technology then civic order. Some training
-site messages, placement warnings, candidate plots and wall cooldown
-messages remain outside this component. The separate
+missing prerequisites in technology then civic order. District placement
+returns removal warnings and ordered lists of sites. Some training site
+messages, wonder placement warnings and wall cooldown messages remain
+outside this component. The separate
 [city command manager](purchase.md) handles purchases.
 
 ### Insertion and removal
@@ -609,14 +610,15 @@ the previous front's remaining cost.
   For a completed repair, fallout sets a result flag without failing this
   call. Public CanZone at `0x28577e0` instead rejects fallout in execution
   mode. [District placement](district_placement.md) connects the city
-  population, player roster, terrain checks and hexspace scan. Occupancy,
-  AI site selection and unlock modifiers remain external. The public call
-  checks both technology and civic even when the former is missing. Front
-  failure removes the order. On a valid
-  plot, `PreCreateDistrict` at `0x285b640` writes zoning before the map
+  population, player roster, terrain checks and hexspace scan. Supply
+  movement occupancy, war relations, location search and unlock modifiers.
+  The public call checks both technology and civic even when the former
+  is missing. Failure of the queued legality check pops the order. On a
+  valid plot, `PreCreateDistrict` at `0x285b640` writes zoning before the map
   builder runs. The builder must expose the new instance in the city's
   district order. The local model also accepts an already resolved record.
-  A failed builder or missing record clears zoning. Bound sites run all
+  A failed builder or missing record clears zoning but leaves the order.
+  Bound sites run all
   three CanHaveDistrict queries, first with applicable permissions, then
   without feature removal and without resource harvest. The queue clears
   the affected feature and resource fields on the shared map. Unbound

@@ -64,8 +64,11 @@ struct ProductionDiagnostic {
 struct ProductionDiagnostics {
     static constexpr std::uint32_t failure = 0x87150719;
     static constexpr std::uint32_t corps = 0x3652555a, army = 0x5b6ee26b;
+    static constexpr std::uint32_t warning = 0x65b91e04, mountains = 0x2c755c3a;
+    static constexpr std::uint32_t potential_sites = 0xb66e0de5, valid_sites = 0x7341ab55;
+    using Plots = std::vector<std::uint32_t>;
     using Messages = std::vector<ProductionDiagnostic>;
-    std::map<std::uint32_t, std::variant<Messages, bool>> values{};
+    std::map<std::uint32_t, std::variant<Messages, bool, Plots>> values{};
     void AddString(std::uint32_t key, ProductionDiagnostic);
 };
 
@@ -644,6 +647,16 @@ struct ProductionCosts {
 
 namespace district_placement { struct Construction; }
 
+struct ZoningOptions {
+    bool ignore_tech = false, ignore_civic = false, ignore_placement = false;
+};
+
+struct ZoningResults {
+    bool resumed = false, blocked = false;
+    std::int32_t civic = -1, population = 0, technology = -1;
+    bool already_built = false, occupied = false, contaminated = false;
+};
+
 struct ZoningDefinition {
     std::string type{};
     std::uint32_t hash = 0;
@@ -664,6 +677,13 @@ struct DistrictCreationUnit {
     std::int32_t district, unit; // Unit resolved through the unit definition catalog.
 };
 
+struct DistrictCreateYield {
+    std::int32_t district, yield, amount;
+    bool per_appeal, require_improvement;
+    std::int32_t improvement;
+    [[nodiscard]] bool Matches(std::int32_t yield, std::int32_t district) const;
+};
+
 struct PlayerDistrictProduction {
     std::span<const ZoningDefinition> definitions;
     std::vector<std::int32_t> costs;
@@ -677,6 +697,15 @@ struct PlayerDistrictProduction {
     std::span<const std::int32_t> build_districts{};
     std::function<bool(std::int32_t)> has_tech{}, has_civic{}, modified_tech{}, modified_civic{}, banned{};
     std::vector<std::int32_t> no_adjacent_city{}, required_features{}; // Signed modifier counts.
+    std::vector<std::int32_t> banned_districts{};
+    std::vector<DistrictCreateYield> creation_yields{};
+    std::function<void(std::int32_t yield, std::int32_t amount_q8)> grant_yield{};
+    void AddDistrictCreateYield(std::int32_t yield, std::int32_t district, std::int32_t amount,
+        bool per_appeal, bool require_improvement, std::int32_t improvement);
+    void RemoveDistrictCreateYield(std::int32_t yield, std::int32_t district);
+    void AwardDistrictCreateYield(std::int32_t district, std::int32_t improvement,
+        const Map::Plot&, const plot_yield::Rules&) const;
+    [[nodiscard]] bool IsCityProductionBanned(std::int32_t district) const;
     void AddDistrictCannotBeBuiltAdjacentToCity(std::int32_t district);
     void RemoveDistrictCannotBeBuiltAdjacentToCity(std::int32_t district);
     [[nodiscard]] bool GetDistrictCannotBeBuiltAdjacentToCity(std::int32_t district) const;
@@ -718,7 +747,7 @@ struct DistrictWork {
 };
 
 enum class DistrictEvent : std::uint32_t {
-    front = 0x2842ce14, progress = 0x4d2a6519, plot_progress = 0x6d7163b0,
+    placed = 0xc3183902, front = 0x2842ce14, progress = 0x4d2a6519, plot_progress = 0x6d7163b0,
     repair = 0x51330671, feature_removed = 0x878cd252, finished = 0x3182bc8e, revealed = 0x28d6ebbe
 };
 
@@ -764,6 +793,12 @@ struct DistrictProduction {
     std::function<bool()> population_allows_district{}, meets_population_threshold{};
     district_placement::Construction* sites = nullptr; // Live placement replaces supplied placement queries.
     std::int32_t extra_districts = 0;
+    std::function<bool(std::int32_t index)> has_build_location{}; // Optional external search result.
+    std::function<std::int32_t()> production_yield_q8{}; // District production for cost warnings.
+    using Match = std::function<bool(const DistrictWork*)>;
+    [[nodiscard]] bool IsComplete(const DistrictWork*) const;
+    [[nodiscard]] Match GetMatchPillaged() const;
+    [[nodiscard]] const DistrictWork* GetNext(std::int32_t type, Match, std::uint32_t ordinal) const;
     void ChangeExtraDistricts(std::int32_t delta);
     [[nodiscard]] std::int32_t GetExtraDistricts() const;
     [[nodiscard]] std::int32_t GetNumAllowedDistricts(const City&, std::int32_t population_per) const;
@@ -962,7 +997,10 @@ struct CityBuildQueue {
     std::int32_t OnDistrictPillagedStateChanged(const DistrictWork* district);
     [[nodiscard]] bool CanZone(std::int32_t index, std::int32_t plot, bool preview = false,
         ProductionDiagnostics* = nullptr) const;
-    [[nodiscard]] bool CanZoneFront(std::int32_t index, std::int32_t plot) const;
+    [[nodiscard]] bool CanZoneFront(std::int32_t index, std::int32_t plot,
+        ZoningResults* results = nullptr, ZoningOptions options = {}) const;
+    bool SetDistrictPlacement(const DistrictWork&, PlotCoord) const;
+    bool SetDistrictPlacement(const DistrictWork&, std::int32_t x, std::int32_t y) const;
     bool OnNewFrontDistrict();
     void RepairDistrict(DistrictWork& district);
     bool PreCreateCanalConnection(std::int32_t index, std::int32_t plot, std::int32_t connection);
@@ -1071,7 +1109,7 @@ struct CityBuildQueue {
     [[nodiscard]] std::int32_t GetTotalDistrictBuildingModifier(std::int32_t district) const noexcept;
 
     [[nodiscard]] std::int32_t GetTurnsLeft(ProductionItem item, const ProductionRules& rules,
-        std::int32_t yield_q8, std::int32_t adjustment_q8 = 0) const;
+        std::int32_t yield_q8, std::int32_t adjustment_q8 = 0, std::int32_t feature = -1) const;
     [[nodiscard]] std::int32_t GetTurnsLeft(const ProductionRules& rules, std::int32_t yield_q8) const;
 
     using FeatureOverride = std::pair<std::int32_t, std::int32_t>; // District, feature

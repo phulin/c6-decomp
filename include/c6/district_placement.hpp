@@ -3,6 +3,9 @@
 #include "c6/map_turn.hpp"
 #include "c6/wonders.hpp"
 
+namespace c6::harvest { struct World; }
+namespace c6::unit_pillage { struct World; }
+
 namespace c6::district_placement {
 
 using builder::Id;
@@ -35,6 +38,13 @@ struct World {
     std::map<Id, Placed> placed{};
     std::function<void(Id player, Id district, Id improvement, Id plot)> award_create_yield{};
 
+    harvest::World* harvest = nullptr;
+    unit_pillage::World* pillage = nullptr;
+    std::function<bool(Id district_owner, Id unit_owner)> at_war{};
+    std::function<bool(Id owner, Id type, Id plot)> allocate{};
+    std::function<void(DistrictWork&, bool complete, bool)> set_complete{};
+    [[nodiscard]] bool IsAdjacentToCanalWonder(PlotCoord, bool complete) const;
+    [[nodiscard]] DistrictWork* EditDistrictAt(PlotCoord) const;
     [[nodiscard]] Id GetNumDistrictsOfType(Id player, Id district, bool pillaged, bool incomplete) const;
     [[nodiscard]] bool CanBeBuiltAdjacentToCity(Id district, Id player) const;
     [[nodiscard]] Id GetCanalDistrict() const;
@@ -51,8 +61,10 @@ struct Construction {
     World& world;
     CityRecord& city;
     void Bind(DistrictProduction&);
-    [[nodiscard]] bool Allows(Id district, Id plot) const;
-    [[nodiscard]] DistrictPlacement Probe(Id district, Id plot) const;
+    DistrictWork* Create(PlotCoord, Id district, bool complete, bool notify);
+    [[nodiscard]] Permissions permissions(const Plot*, Id district) const;
+    [[nodiscard]] bool Allows(Id district, Id plot, ProductionDiagnostics* = nullptr) const;
+    [[nodiscard]] DistrictPlacement Probe(Id district, Id plot, bool admission = false) const;
 };
 
 } // namespace c6::district_placement

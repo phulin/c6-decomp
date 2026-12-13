@@ -7,8 +7,8 @@ pinned Linux XP2 library (SHA-256 `a0b6611f45ed28fa7bf6e18d608cafddbdd5b1c20cfd8
 The supplied `c6-re/docs/linux-city-district-state.md` and
 `c6-re/evidence/linux/city-district-state.json` describe the city slot,
 plot owner and district identity conventions. The [function records](functions/district_placement.tsv)
-list each new address and its direct test. The three extended queue
-checks remain partial in [cities.tsv](functions/cities.tsv).
+list the placement methods and their direct tests. The [queue records](functions/cities.tsv)
+cover the admission, front and creation calls.
 
 ## Binding
 
@@ -63,24 +63,72 @@ owned rejected plots. Only ordinary accepted sites make that search succeed.
   the current matching site. A non-floodable river record itself returns
   true from the district query without setting the output owner.
 
+## Queue checks and diagnostics
+
+The public check resolves a district index or hash, checks both prerequisites,
+replacement and player production bans, then searches for the first pillaged
+match. `GetNext` counts only matches for its zero-based ordinal and skips
+unresolved references. Flood and fallout queries use the selected instance.
+A contamination message gets the turn count from the first district of the
+type, which can be a different instance.
+
+The indirect call at `0x28579e0` resolves through the Linux
+`Rules::Cities::Instance` vtable relocation at `0x3ae2980` to
+`IsAdjacentToCanalWonder` at `0x2bd6610`. It selects the last canal wonder
+in building order and tests the first owned neighbor with that wonder.
+An unfinished match rejects even a preview. Flooding and contamination
+block execution only. A supplied `blocked_location` overrides the canal query.
+
+The no-location scan writes nonempty vectors under `0x2c755c3a` for owned
+rejected mountains, `0xb66e0de5` for potential sites on rejected owned
+plots and `0x7341ab55` for accepted plots. They stay in city hexspace
+order. Only the accepted vector determines success. An accepted explicit
+site can append feature, resource, improvement and extra production warnings
+in that order under `0x65b91e04`. The last warning gives extra turns followed
+by extra production. Bind `production_yield_q8` to the city's district
+production for both estimates. Its default is zero production.
+
+The queued check at `0x2857170` accepts independent technology, civic
+and placement bypasses. It records unmet requirements in `ZoningResults`.
+A new site at the population cap tests `(count + 1) * population_per`.
+The public check reports `(count - extra) * population_per + 1` instead.
+For repairs, bind `at_war` to check each layer-zero occupant against the
+district owner. The public check uses movement occupancy. A queued repair
+can be marked contaminated and resumed at once. A missing plot can use
+the external `has_build_location` result.
+
 ## State changes and limits
 
 `PreCreateDistrict` writes the zoning plot and makes three independent map
 queries before placement. They determine whether to clear a feature or
 resource. The map setter can proceed even if the first answer is false,
-which matters for internal grants. The local map owns stable district work
-and state objects. The city production list, plot and city yield view share
-the new state. The setter clears the old improvement before calling the
-creation yield hook with the old improvement ID. A matching type returns
-success immediately. Removal drops the corresponding live references.
+which matters for internal grants. The map keeps stable district work and state
+objects. The city production list, plot and city yield view share the
+new state before the completion subscriber runs. The map setter ignores
+a failed allocation, clears the improvement and awards creation yields.
+The queue then fails its lookup and clears zoning. The front stays queued.
+A failed legality check pops it and leaves the next order pending.
 
-Supply initialized player permissions, rule rows, visibility, terrain and
-river topology, directional river crossings, and occupancy and city AI
-decisions. The local registry uses district pointers and omits recycled
-district IDs, allocation events, transfer bookkeeping, and the full
-creation and destruction subscribers. Terrain change subscribers, the
-grant calculation behind the yield hook and diagnostic output maps remain
-external. Rebind after ownership changes.
+The setter clears pillage before removing the improvement. Bind
+`World::pillage` to run repair subscribers. Creation yield rows can require
+the old improvement and scale by the updated appeal. The plot vtable
+relocation at `0x3ae23d0` identifies `GetAppeal` at `0x2bc96c0`.
+Only positive scales and signed 32-bit products reach the player's Q8
+`grant_yield` callback. A supplied `award_create_yield` replaces that
+calculation. Setting the same type returns before these effects.
+
+Bind `World::harvest` to the same builder and initialized visibility manager
+to remove features, update deposit counts and refresh resource visibility.
+Unbound maps clear the local fields only. After locking cost and signaling
+the start, new placement sends `0xc3183902` and a resumed site sends
+`0x6d7163b0`. Visibility reporting precedes citizen reallocation.
+
+Supply initialized definitions, permissions, terrain, river crossings,
+movement occupancy, war state, unlocks and any external site search.
+Local pointers stand in for recycled district IDs. Player allocation,
+combat initialization, transfer bookkeeping, destruction and completion
+subscribers, citizen assignment and grant recipients remain external.
+Rebind after ownership changes.
 
 [Direct checks](../tests/district_placement.cpp) exercise these branches,
 including rejected orders, both kinds of district counts across cities,

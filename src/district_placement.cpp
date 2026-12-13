@@ -2,6 +2,7 @@
 
 #include "c6/climate.hpp"
 #include "c6/fallout.hpp"
+#include "c6/unit_pillage.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -22,6 +23,38 @@ bool specialty(const PlayerDistrictProduction& player, Id district) {
     return valid(player.definitions, district) && player.definitions[district].requires_population;
 }
 } // namespace
+
+// Linux XP2 RVA 0x2ae1800
+void PlayerDistrictProduction::AddDistrictCreateYield(Id yield, Id district, Id amount,
+    bool per_appeal, bool require_improvement, Id improvement) {
+    creation_yields.push_back({district, yield, amount, per_appeal, require_improvement, improvement});
+}
+
+// Linux XP2 RVA 0x2ae2fb0
+bool DistrictCreateYield::Matches(Id yield_type, Id district_type) const {
+    return yield == yield_type && district == district_type;
+}
+
+// Linux XP2 RVA 0x2ae18a0
+void PlayerDistrictProduction::RemoveDistrictCreateYield(Id yield, Id district) {
+    const auto it = std::ranges::find_if(creation_yields,
+        [=](const auto& row) { return row.Matches(yield, district); });
+    if (it != creation_yields.end()) creation_yields.erase(it);
+}
+
+// Linux XP2 RVA 0x2ae1a10
+void PlayerDistrictProduction::AwardDistrictCreateYield(Id district, Id improvement,
+    const Map::Plot& plot, const plot_yield::Rules& rules) const {
+    for (const auto& row : creation_yields) {
+        if (row.district != district || (row.require_improvement && row.improvement != improvement)) continue;
+        const auto scale = row.per_appeal ? rules.GetAppeal(plot) : 1;
+        if (scale <= 0) continue;
+        const auto amount = static_cast<Id>(std::int64_t{scale} * row.amount);
+        if (amount <= 0) continue;
+        if (!grant_yield) throw std::invalid_argument("missing district creation yield sink");
+        grant_yield(row.yield, static_cast<Id>(std::int64_t{amount} * 256));
+    }
+}
 
 // Linux XP2 RVA 0x285c160
 void CityBuildQueue::SetModifierValidFeatureDistricts(Id district, Id feature) {
@@ -440,8 +473,42 @@ void World::DestroyDistrict(PlotCoord location) {
     placed.erase(p->index);
 }
 
-// Partial. Local creation and destruction update the live city and map views.
-// Native district IDs, destruction subscribers and improvement pillage events are external.
+// Linux XP2 RVA 0x286e2c0
+DistrictWork* World::EditDistrictAt(PlotCoord location) const {
+    if (!location.IsValid()) return nullptr;
+    const auto& rules = terrain.builder.yields;
+    const auto* p = rules.map.GetPlot(location);
+    if (!p) return nullptr;
+    const auto& plot = rules.plots.at(p->index);
+    if (!plot.district || plot.owner == -1) return nullptr;
+    auto* city = find_city(*this, plot.owner, plot.city_id);
+    if (!city || !city->queue.effects.districts) return nullptr;
+    auto* district = city->queue.effects.districts->EditDistrictAt(p->location);
+    return district && &district->state == plot.district ? district : nullptr;
+}
+
+// Linux XP2 RVA 0x2884e10
+DistrictWork* Construction::Create(PlotCoord location, Id district, bool complete, bool notify) {
+    auto& builder = world.terrain.builder;
+    auto& rules = builder.yields;
+    const auto* p = rules.map.GetPlot(location);
+    if (!p || !valid(world.definitions, district) || !city.queue.effects.districts) return nullptr;
+    // Player::Districts::Create supplies a new instance or fails before city registration.
+    if (world.allocate && !world.allocate(city.key.owner, district, p->index)) return nullptr;
+    const auto [it, inserted] = world.placed.try_emplace(p->index, district, p->index);
+    if (!inserted) return nullptr;
+    auto& entry = it->second;
+    city.queue.effects.districts->districts.push_back(&entry.work);
+    for (auto& state : rules.cities) {
+        if (state.key == city.key) state.districts.push_back(&entry.state);
+    }
+    rules.plots.at(p->index).district = &entry.state;
+    builder.game.plots.at(p->index).district = district;
+    entry.state.complete = complete;
+    if (world.set_complete) world.set_complete(entry.work, complete, notify);
+    return &entry.work;
+}
+
 // Linux XP2 RVA 0x2a3b5b0
 bool World::SetDistrictType(const Plot* p, Id district, Id player) {
     if (!p) return false;
@@ -458,21 +525,17 @@ bool World::SetDistrictType(const Plot* p, Id district, Id player) {
     auto* city = find_city(*this, player, plot.city_id);
     if (!city || !city->queue.effects.districts || (district != -1 && !valid(definitions, district))) return false;
     DestroyDistrict(p->location);
-    if (district != -1) {
-        auto& entry = placed.try_emplace(p->index, district, p->index).first->second;
-        city->queue.effects.districts->districts.push_back(&entry.work);
-        plot.district = &entry.state;
-        builder.game.plots.at(p->index).district = district;
-        for (auto& state : rules.cities) {
-            if (state.key == city->key) state.districts.push_back(&entry.state);
-        }
-    }
+    // The setter ignores the Create return. The queue subsequently looks the instance up.
+    Construction{*this, *city}.Create(p->location, district, false, false);
     const auto owner = plot.owner;
     if (improvement != -1) {
-        plot.pillaged = false;
+        if (pillage) pillage->SetImprovementPillaged(p, false, -1);
+        else if (!plot.impassable) plot.pillaged = false;
         builder.SetImprovementType(p, -1, player, -1, false);
     }
     if (award_create_yield) award_create_yield(owner, district, improvement, p->index);
+    else if (const auto it = players.find(owner); it != players.end())
+        it->second->AwardDistrictCreateYield(district, improvement, *p, rules);
     return true;
 }
 
@@ -519,48 +582,73 @@ void Construction::Bind(DistrictProduction& work) {
     };
 }
 
-namespace {
-Permissions permissions(const Construction& sites, const Plot* p, Id district) {
-    const auto& terrain = sites.world.terrain;
-    const bool remove = terrain.CanCityRemoveFeature(p, sites.city, false);
-    const bool harvest = terrain.CanCityAutoHarvestResource(p, sites.city, false);
+Permissions Construction::permissions(const Plot* p, Id district) const {
+    const auto& terrain = world.terrain;
+    const bool remove = terrain.CanCityRemoveFeature(p, city, false);
+    const bool harvest = terrain.CanCityAutoHarvestResource(p, city, false);
     const auto feature = terrain.builder.yields.plots.at(p->index).feature;
-    return {false, remove, harvest, sites.city.queue.GetValidFeatureForDistrict(district, feature)};
+    return {false, remove, harvest, city.queue.GetValidFeatureForDistrict(district, feature)};
 }
-} // namespace
 
-// Partial. Placement portion of CityBuildQueue::CanZone, with no diagnostic map.
+// Linux XP2 RVA 0x2bd6610
+bool World::IsAdjacentToCanalWonder(PlotCoord location, bool complete) const {
+    Id canal = -1;
+    for (const auto& [index, definition] : terrain.definitions) {
+        if (definition.canal) canal = index;
+    }
+    if (canal == -1) return false;
+    const auto& rules = terrain.builder.yields;
+    for (Id direction = 0; direction < 6; ++direction) {
+        const auto* p = rules.map.GetAdjacentPlot(location, direction);
+        if (!p) continue;
+        const auto& plot = rules.plots.at(p->index);
+        if (plot.owner != -1 && plot.wonder == canal) return rules.IsWonderComplete(plot) == complete;
+    }
+    return false;
+}
+
 // Linux XP2 RVA 0x28577e0
-bool Construction::Allows(Id district, Id plot) const {
+bool Construction::Allows(Id district, Id plot, ProductionDiagnostics* diagnostics) const {
     const auto& rules = world.terrain.builder.yields;
     const auto owner = city.key.owner;
-    const auto allowed = [&](const Plot* p, bool scan) {
-        if (!p) return false;
-        auto flags = permissions(*this, p, district);
-        if (world.CanHaveDistrict(p, district, owner, flags, &city)) return true;
-        if (scan && rules.plots.at(p->index).owner == owner) {
-            flags.potential = flags.remove_feature = flags.harvest = true;
-            (void)world.CanHaveDistrict(p, district, owner, flags, &city);
-        }
-        return false;
-    };
-    if (plot >= 0) return allowed(rules.map.GetPlot(plot), false);
+    if (plot >= 0) {
+        const auto* p = rules.map.GetPlot(plot);
+        return p && world.CanHaveDistrict(p, district, owner, permissions(p, district), &city);
+    }
+
     using found_city::CityHexspace;
-    bool found = false;
+    using D = ProductionDiagnostics;
+    D::Plots valid, potential, mountains;
     for (std::uint32_t i = 1; i < CityHexspace::GetNumPlots(); ++i) {
-        if (allowed(CityHexspace::GetPlotFromCityIndex(rules.map, city, i), true)) found = true;
+        const auto* p = CityHexspace::GetPlotFromCityIndex(rules.map, city, i);
+        if (!p) continue;
+        auto flags = permissions(p, district);
+        if (world.CanHaveDistrict(p, district, owner, flags, &city)) {
+            valid.push_back(p->index);
+        } else if (rules.plots.at(p->index).owner == owner) {
+            if (world.terrain.builder.tiles.at(p->index).mountain) mountains.push_back(p->index);
+            flags.potential = flags.remove_feature = flags.harvest = true;
+            if (world.CanHaveDistrict(p, district, owner, flags, &city)) potential.push_back(p->index);
+        }
+    }
+    const bool found = !valid.empty();
+    if (diagnostics) {
+        if (!mountains.empty()) diagnostics->values[D::mountains] = std::move(mountains);
+        if (!potential.empty()) diagnostics->values[D::potential_sites] = std::move(potential);
+        if (found) diagnostics->values[D::valid_sites] = std::move(valid);
     }
     return found;
 }
 
-// Partial. PreCreateDistrict probes all three combinations before modifying the map.
+// Admission short-circuits on a failed first probe. Pre-creation always runs all three.
 // Linux XP2 RVA 0x285b640
-DistrictPlacement Construction::Probe(Id district, Id plot) const {
+DistrictPlacement Construction::Probe(Id district, Id plot, bool admission) const {
     const auto* p = world.terrain.builder.yields.map.GetPlot(plot);
     if (!p) return {false};
     const auto owner = city.key.owner;
-    auto flags = permissions(*this, p, district);
+    auto flags = permissions(p, district);
     const bool allowed = world.CanHaveDistrict(p, district, owner, flags, &city);
+    if (admission && !allowed) return {false};
     auto no_removal = flags;
     no_removal.remove_feature = false;
     const bool keep_feature = world.CanHaveDistrict(p, district, owner, no_removal, &city);
