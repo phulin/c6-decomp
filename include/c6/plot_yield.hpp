@@ -66,6 +66,21 @@ struct Terrain {
     std::string name{};
     [[nodiscard]] const char* GetTerrainType() const;
 
+    std::uint32_t collection_index = 0;
+    Index antiquity_priority = 0, defense_modifier = 0;
+    bool impassable = false, shallow_water = false;
+
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const;
+    [[nodiscard]] Hash GetTypeHash() const;
+    [[nodiscard]] const char* GetTypeName() const;
+    [[nodiscard]] Index GetAntiquityPriority() const;
+    [[nodiscard]] Index GetDefenseModifier() const;
+    [[nodiscard]] bool IsImpassable() const;
+    [[nodiscard]] bool IsShallowWater() const;
+    [[nodiscard]] Hash GetTerrainTypeHash() const;
+    [[nodiscard]] bool IsWater() const;
+    [[nodiscard]] const std::vector<Index>& GetTerrainClasses() const;
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Terrain
 public:
@@ -86,28 +101,16 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x2271f70
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x20e3240  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x230b4b0
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x20f4080  stock catalog-id
-    uint32 GetTypeHash() const;
-    // XP2 declaration 0x20e3230  stock catalog-id
-    const char * GetTypeName() const;
-    // XP2 declaration 0x2961070  stock definition
-    int32 GetAntiquityPriority() const;
     // XP2 declaration 0x2271f80
     void SetAntiquityPriority(int32 antiquityPriority);
     // XP2 declaration 0x2271f90
     void SetAppeal(int32 appeal);
-    // XP2 declaration 0x2bcad90  stock definition
-    int32 GetDefenseModifier() const;
     // XP2 declaration 0x2271fa0
     void SetDefenseModifier(int32 defenseModifier);
     // XP2 declaration 0x2271fb0
     void SetIsHills(bool hills);
-    // XP2 declaration 0x2d19d50  stock definition
-    bool IsImpassable() const;
     // XP2 declaration 0x2271fc0
     void SetIsImpassable(bool impassable);
     // No separate body
@@ -124,20 +127,14 @@ public:
     const char * GetName() const;
     // XP2 declaration 0x2219be0
     void SetName(const char * name);
-    // XP2 declaration 0x2bcadd0  stock definition
-    bool IsShallowWater() const;
     // XP2 declaration 0x2272000
     void SetIsShallowWater(bool shallowWater);
     // XP2 declaration 0x2272010
     void SetSightModifier(int32 sightModifier);
     // XP2 declaration 0x2272020
     void SetSightThroughModifier(int32 sightThroughModifier);
-    // XP2 declaration 0x2bf69d0  stock definition
-    uint32 GetTerrainTypeHash() const;
     // XP2 declaration 0x2219c00
     void SetTerrainType(const char * terrainType);
-    // XP2 declaration 0x2bcadc0  stock definition
-    bool IsWater() const;
     // XP2 declaration 0x2272030
     void SetIsWater(bool water);
     // No separate body
@@ -152,8 +149,6 @@ public:
     const GameCore::Definition::StartBiasTerrainReferenceCollection & GetStartBiasTerrainCollection() const;
     // XP2 declaration 0x2322be0
     void SetStartBiasTerrainCollection(GameCore::Definition::StartBiasTerrainReferenceCollection && startBiasTerrainCollection);
-    // XP2 declaration 0x2427270  stock definition
-    const GameCore::Definition::TerrainClassReferenceCollection & GetTerrainClasses() const;
     // XP2 declaration 0x2322ed0
     void SetTerrainClasses(GameCore::Definition::TerrainClassReferenceCollection && terrainClasses);
     // No separate body
@@ -185,6 +180,52 @@ struct Feature {
     [[nodiscard]] const char* GetFeatureType() const;
     [[nodiscard]] bool IsForest() const;
 
+    std::uint32_t collection_index = 0;
+    Index antiquity_priority = 0, danger_value = 0, defense_modifier = 0, movement_change = 0;
+    Index tiles = 1, max_distance_land = 0, min_distance_land = 0, min_distance_wonder = 0;
+    bool coast = false, follow_rules_in_wb = false, impassable = false, lake = false;
+    bool no_adjacent_features = false, no_coast = false, no_river = false;
+    bool removable = false, requires_river = false, settlement = false;
+    std::optional<std::string> custom_placement{};
+    std::vector<Index> adjacent_features{}, adjacent_terrains{}, not_adjacent_terrains{};
+    std::vector<Index> not_near_features{}, valid_terrains{};
+    std::vector<Change> removal_yields{};
+    const research::Technology* remove_tech = nullptr;
+
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const;
+    [[nodiscard]] Hash GetTypeHash() const;
+    [[nodiscard]] const char* GetTypeName() const;
+    [[nodiscard]] Index GetAntiquityPriority() const;
+    [[nodiscard]] bool IsCoast() const;
+    [[nodiscard]] const char* GetCustomPlacement() const;
+    [[nodiscard]] Index GetDangerValue() const;
+    [[nodiscard]] Index GetDefenseModifier() const;
+    [[nodiscard]] bool IsDoubleAdjacentTerrainYield() const;
+    [[nodiscard]] Hash GetFeatureTypeHash() const;
+    [[nodiscard]] bool IsFollowRulesInWB() const;
+    [[nodiscard]] bool IsImpassable() const;
+    [[nodiscard]] bool IsLake() const;
+    [[nodiscard]] Index GetMaxDistanceLand() const;
+    [[nodiscard]] Index GetMinDistanceLand() const;
+    [[nodiscard]] Index GetMinDistanceNW() const;
+    [[nodiscard]] Index GetMovementChange() const;
+    [[nodiscard]] bool IsNaturalWonder() const;
+    [[nodiscard]] bool IsNoAdjacentFeatures() const;
+    [[nodiscard]] bool IsNoCoast() const;
+    [[nodiscard]] bool IsNoRiver() const;
+    [[nodiscard]] bool IsRemovable() const;
+    [[nodiscard]] bool IsRequiresRiver() const;
+    [[nodiscard]] bool IsSettlement() const;
+    [[nodiscard]] Index GetTiles() const;
+    [[nodiscard]] const std::vector<Index>& GetAdjacentFeatures() const;
+    [[nodiscard]] const std::vector<Index>& GetAdjacentTerrains() const;
+    [[nodiscard]] const std::vector<Change>& GetAdjacentYields() const;
+    [[nodiscard]] const std::vector<Change>& GetFeatureRemoveCollection() const;
+    [[nodiscard]] const std::vector<Index>& GetNotAdjacentTerrains() const;
+    [[nodiscard]] const std::vector<Index>& GetNotNearFeatures() const;
+    [[nodiscard]] const research::Technology* GetRemoveTechReference() const;
+    [[nodiscard]] const std::vector<Index>& GetValidTerrains() const;
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Feature
 public:
@@ -205,14 +246,8 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x22338a0
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x1fe8250  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22cac00
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x1fe7fb0  stock catalog-id
-    uint32 GetTypeHash() const;
-    // XP2 declaration 0x20e32b0  stock catalog-id
-    const char * GetTypeName() const;
     // No separate body
     const char * GetAddCivic() const;
     // No separate body
@@ -225,90 +260,54 @@ public:
     bool IsAdjacent() const;
     // XP2 declaration 0x22338d0
     void SetIsAdjacent(bool adjacent);
-    // XP2 declaration 0x2961080  stock definition
-    int32 GetAntiquityPriority() const;
     // XP2 declaration 0x22338f0
     void SetAntiquityPriority(int32 antiquityPriority);
     // XP2 declaration 0x2233900
     void SetAppeal(int32 appeal);
-    // XP2 declaration 0x2d19be0  stock definition
-    bool IsCoast() const;
     // XP2 declaration 0x2233910
     void SetIsCoast(bool coast);
-    // XP2 declaration 0x2d19cf0  stock definition
-    const char * GetCustomPlacement() const;
     // XP2 declaration 0x21f89c0
     void SetCustomPlacement(const char * customPlacement);
-    // XP2 declaration 0x2143420  stock definition
-    int32 GetDangerValue() const;
     // XP2 declaration 0x2233930
     void SetDangerValue(int32 dangerValue);
-    // XP2 declaration 0x2bcada0  stock definition
-    int32 GetDefenseModifier() const;
     // XP2 declaration 0x2233940
     void SetDefenseModifier(int32 defenseModifier);
     // No separate body
     const char * GetDescription() const;
     // XP2 declaration 0x21f8a20
     void SetDescription(const char * description);
-    // XP2 declaration 0x2bf6a00  stock definition
-    bool IsDoubleAdjacentTerrainYield() const;
     // XP2 declaration 0x2233950
     void SetIsDoubleAdjacentTerrainYield(bool doubleAdjacentTerrainYield);
-    // XP2 declaration 0x20a11a0  stock definition
-    uint32 GetFeatureTypeHash() const;
     // XP2 declaration 0x21f8a80
     void SetFeatureType(const char * featureType);
-    // XP2 declaration 0x2d19bc0  stock definition
-    bool IsFollowRulesInWB() const;
     // XP2 declaration 0x2233970
     void SetIsFollowRulesInWB(bool followRulesInWB);
     // XP2 declaration 0x2233990
     void SetIsForest(bool forest);
-    // XP2 declaration 0x2d19d60  stock definition
-    bool IsImpassable() const;
     // XP2 declaration 0x22339b0
     void SetIsImpassable(bool impassable);
-    // XP2 declaration 0x2d19920  stock definition
-    bool IsLake() const;
     // XP2 declaration 0x22339d0
     void SetIsLake(bool lake);
-    // XP2 declaration 0x2d19c20  stock definition
-    int32 GetMaxDistanceLand() const;
     // XP2 declaration 0x22339f0
     void SetMaxDistanceLand(int32 maxDistanceLand);
-    // XP2 declaration 0x2d19c30  stock definition
-    int32 GetMinDistanceLand() const;
     // XP2 declaration 0x2233a00
     void SetMinDistanceLand(int32 minDistanceLand);
-    // XP2 declaration 0x2d19cc0  stock definition
-    int32 GetMinDistanceNW() const;
     // XP2 declaration 0x2233a10
     void SetMinDistanceNW(int32 minDistanceNW);
-    // XP2 declaration 0x2bcad70  stock definition
-    int32 GetMovementChange() const;
     // XP2 declaration 0x2233a20
     void SetMovementChange(int32 movementChange);
     // XP2 declaration 0x285fc90
     const char * GetName() const;
     // XP2 declaration 0x21f8ac0
     void SetName(const char * name);
-    // XP2 declaration 0x2194af0  stock definition
-    bool IsNaturalWonder() const;
     // XP2 declaration 0x2233a30
     void SetIsNaturalWonder(bool naturalWonder);
-    // XP2 declaration 0x2d19c10  stock definition
-    bool IsNoAdjacentFeatures() const;
     // XP2 declaration 0x2233a50
     void SetIsNoAdjacentFeatures(bool noAdjacentFeatures);
-    // XP2 declaration 0x2d19bd0  stock definition
-    bool IsNoCoast() const;
     // XP2 declaration 0x2233a70
     void SetIsNoCoast(bool noCoast);
     // XP2 declaration 0x2233a90
     void SetIsNoResource(bool noResource);
-    // XP2 declaration 0x2d19bf0  stock definition
-    bool IsNoRiver() const;
     // XP2 declaration 0x2233ab0
     void SetIsNoRiver(bool noRiver);
     // No separate body
@@ -327,8 +326,6 @@ public:
     const char * GetQuoteAudio() const;
     // XP2 declaration 0x21f8b50
     void SetQuoteAudio(const char * quoteAudio);
-    // XP2 declaration 0x1fe25e0  stock definition
-    bool IsRemovable() const;
     // XP2 declaration 0x2233b10
     void SetIsRemovable(bool removable);
     // No separate body
@@ -337,48 +334,28 @@ public:
     uint32 GetRemoveTechHash() const;
     // XP2 declaration 0x21f8bc0
     void SetRemoveTech(const char * removeTech);
-    // XP2 declaration 0x2d19c00  stock definition
-    bool IsRequiresRiver() const;
     // XP2 declaration 0x2233b30
     void SetIsRequiresRiver(bool requiresRiver);
-    // XP2 declaration 0x28bdf10  stock definition
-    bool IsSettlement() const;
     // XP2 declaration 0x2233b50
     void SetIsSettlement(bool settlement);
     // XP2 declaration 0x2233b70
     void SetSightThroughModifier(int32 sightThroughModifier);
-    // XP2 declaration 0x2d19910  stock definition
-    int32 GetTiles() const;
     // XP2 declaration 0x2233b80
     void SetTiles(int32 tiles);
     // XP2 declaration 0x22929d0
     void SetAddCivicReference(const GameCore::Definition::Civic * addCivicReference);
-    // XP2 declaration 0x2d19c70  stock definition
-    const GameCore::Definition::FeatureReferenceCollection & GetAdjacentFeatures() const;
     // XP2 declaration 0x2292a00
     void SetAdjacentFeatures(GameCore::Definition::FeatureReferenceCollection && adjacentFeatures);
-    // XP2 declaration 0x2d19c40  stock definition
-    const GameCore::Definition::TerrainReferenceCollection & GetAdjacentTerrains() const;
     // XP2 declaration 0x2292a30
     void SetAdjacentTerrains(GameCore::Definition::TerrainReferenceCollection && adjacentTerrains);
-    // XP2 declaration 0x2bf6a90  stock definition
-    const GameCore::Definition::Feature_AdjacentYieldReferenceCollection & GetAdjacentYields() const;
     // XP2 declaration 0x2292d20
     void SetAdjacentYields(GameCore::Definition::Feature_AdjacentYieldReferenceCollection && adjacentYields);
-    // XP2 declaration 0x21d6780  stock definition
-    const GameCore::Definition::Feature_RemoveReferenceCollection & GetFeatureRemoveCollection() const;
     // XP2 declaration 0x22930a0
     void SetFeatureRemoveCollection(GameCore::Definition::Feature_RemoveReferenceCollection && featureRemoveCollection);
-    // XP2 declaration 0x2d19c80  stock definition
-    const GameCore::Definition::TerrainReferenceCollection & GetNotAdjacentTerrains() const;
     // XP2 declaration 0x2293160
     void SetNotAdjacentTerrains(GameCore::Definition::TerrainReferenceCollection && notAdjacentTerrains);
-    // XP2 declaration 0x2d19ca0  stock definition
-    const GameCore::Definition::FeatureReferenceCollection & GetNotNearFeatures() const;
     // XP2 declaration 0x2293190
     void SetNotNearFeatures(GameCore::Definition::FeatureReferenceCollection && notNearFeatures);
-    // XP2 declaration 0x26d1570  stock definition
-    const GameCore::Definition::Technology * GetRemoveTechReference() const;
     // XP2 declaration 0x22931c0
     void SetRemoveTechReference(const GameCore::Definition::Technology * removeTechReference);
     // No separate body
@@ -387,8 +364,6 @@ public:
     void SetStartBiasFeatureCollection(GameCore::Definition::StartBiasFeatureReferenceCollection && startBiasFeatureCollection);
     // XP2 declaration 0x22934e0
     void SetUnitMovements(GameCore::Definition::Feature_UnitMovementReferenceCollection && unitMovements);
-    // XP2 declaration 0x2d19cb0  stock definition
-    const GameCore::Definition::TerrainReferenceCollection & GetValidTerrains() const;
     // XP2 declaration 0x22935a0
     void SetValidTerrains(GameCore::Definition::TerrainReferenceCollection && validTerrains);
     // XP2 declaration 0x21d6720

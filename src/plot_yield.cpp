@@ -82,6 +82,139 @@ bool matches(const Change& change, Index yield) {
 
 } // namespace
 
+// Linux XP2 RVA 0x20e3240
+std::uint32_t Terrain::GetCollectionIndex() const { return collection_index; }
+
+// Linux XP2 RVA 0x20f4080
+Hash Terrain::GetTypeHash() const { return hash; }
+
+// Linux XP2 RVA 0x20e3230
+const char* Terrain::GetTypeName() const { return name.c_str(); }
+
+// Linux XP2 RVA 0x2961070
+Index Terrain::GetAntiquityPriority() const { return antiquity_priority; }
+
+// Linux XP2 RVA 0x2bcad90
+Index Terrain::GetDefenseModifier() const { return defense_modifier; }
+
+// Linux XP2 RVA 0x2d19d50
+bool Terrain::IsImpassable() const { return impassable; }
+
+// Linux XP2 RVA 0x2bcadd0
+bool Terrain::IsShallowWater() const { return shallow_water; }
+
+// Linux XP2 RVA 0x2bf69d0
+Hash Terrain::GetTerrainTypeHash() const { return hash; }
+
+// Linux XP2 RVA 0x2bcadc0
+bool Terrain::IsWater() const { return water; }
+
+// Linux XP2 RVA 0x2427270
+const std::vector<Index>& Terrain::GetTerrainClasses() const { return classes; }
+
+// Linux XP2 RVA 0x1fe8250
+std::uint32_t Feature::GetCollectionIndex() const { return collection_index; }
+
+// Linux XP2 RVA 0x1fe7fb0
+Hash Feature::GetTypeHash() const { return hash; }
+
+// Linux XP2 RVA 0x20e32b0
+const char* Feature::GetTypeName() const { return name.c_str(); }
+
+// Linux XP2 RVA 0x2961080
+Index Feature::GetAntiquityPriority() const { return antiquity_priority; }
+
+// Linux XP2 RVA 0x2d19be0
+bool Feature::IsCoast() const { return coast; }
+
+// Linux XP2 RVA 0x2d19cf0
+const char* Feature::GetCustomPlacement() const {
+    return custom_placement ? custom_placement->c_str() : nullptr;
+}
+
+// Linux XP2 RVA 0x2143420
+Index Feature::GetDangerValue() const { return danger_value; }
+
+// Linux XP2 RVA 0x2bcada0
+Index Feature::GetDefenseModifier() const { return defense_modifier; }
+
+// Linux XP2 RVA 0x2bf6a00
+bool Feature::IsDoubleAdjacentTerrainYield() const { return double_adjacent_terrain; }
+
+// Linux XP2 RVA 0x20a11a0
+Hash Feature::GetFeatureTypeHash() const { return hash; }
+
+// Linux XP2 RVA 0x2d19bc0
+bool Feature::IsFollowRulesInWB() const { return follow_rules_in_wb; }
+
+// Linux XP2 RVA 0x2d19d60
+bool Feature::IsImpassable() const { return impassable; }
+
+// Linux XP2 RVA 0x2d19920
+bool Feature::IsLake() const { return lake; }
+
+// Linux XP2 RVA 0x2d19c20
+Index Feature::GetMaxDistanceLand() const { return max_distance_land; }
+
+// Linux XP2 RVA 0x2d19c30
+Index Feature::GetMinDistanceLand() const { return min_distance_land; }
+
+// Linux XP2 RVA 0x2d19cc0
+Index Feature::GetMinDistanceNW() const { return min_distance_wonder; }
+
+// Linux XP2 RVA 0x2bcad70
+Index Feature::GetMovementChange() const { return movement_change; }
+
+// Linux XP2 RVA 0x2194af0
+bool Feature::IsNaturalWonder() const { return natural_wonder; }
+
+// Linux XP2 RVA 0x2d19c10
+bool Feature::IsNoAdjacentFeatures() const { return no_adjacent_features; }
+
+// Linux XP2 RVA 0x2d19bd0
+bool Feature::IsNoCoast() const { return no_coast; }
+
+// Linux XP2 RVA 0x2d19bf0
+bool Feature::IsNoRiver() const { return no_river; }
+
+// Linux XP2 RVA 0x1fe25e0
+bool Feature::IsRemovable() const { return removable; }
+
+// Linux XP2 RVA 0x2d19c00
+bool Feature::IsRequiresRiver() const { return requires_river; }
+
+// Linux XP2 RVA 0x28bdf10
+bool Feature::IsSettlement() const { return settlement; }
+
+// Linux XP2 RVA 0x2d19910
+Index Feature::GetTiles() const { return tiles; }
+
+// Linux XP2 RVA 0x2d19c70
+const std::vector<Index>& Feature::GetAdjacentFeatures() const { return adjacent_features; }
+
+// Linux XP2 RVA 0x2d19c40
+const std::vector<Index>& Feature::GetAdjacentTerrains() const { return adjacent_terrains; }
+
+// Linux XP2 RVA 0x2bf6a90
+const std::vector<Change>& Feature::GetAdjacentYields() const { return adjacent; }
+
+// Linux XP2 RVA 0x21d6780
+const std::vector<Change>& Feature::GetFeatureRemoveCollection() const { return removal_yields; }
+
+// Linux XP2 RVA 0x2d19c80
+const std::vector<Index>& Feature::GetNotAdjacentTerrains() const {
+    return not_adjacent_terrains;
+}
+
+// Linux XP2 RVA 0x2d19ca0
+const std::vector<Index>& Feature::GetNotNearFeatures() const { return not_near_features; }
+
+// Linux XP2 RVA 0x26d1570
+const research::Technology* Feature::GetRemoveTechReference() const { return remove_tech; }
+
+// Linux XP2 RVA 0x2d19cb0
+const std::vector<Index>& Feature::GetValidTerrains() const { return valid_terrains; }
+
 Rules::Rules(const Map& map, const Definitions& defs)
     : map(map), defs(defs), plots(map.GetPlotCount()) {}
 
@@ -367,12 +500,12 @@ bool Plot::IsCity(const Definitions& defs) const {
 // Linux XP2 RVA 0x2bc97d0
 bool Plot::IsWater(const Definitions& defs) const {
     return terrain == 15 || terrain == 16
-        || (in_range(defs.terrains, terrain) && defs.terrains[terrain].water);
+        || (in_range(defs.terrains, terrain) && defs.terrains[terrain].IsWater());
 }
 
 // Linux XP2 RVA 0x2bca640
 bool Plot::IsNaturalWonder(const Definitions& defs) const {
-    return in_range(defs.features, feature) && defs.features[feature].natural_wonder;
+    return in_range(defs.features, feature) && defs.features[feature].IsNaturalWonder();
 }
 
 // Linux XP2 RVA 0x2bc8100
@@ -551,7 +684,7 @@ Index Rules::GetNumDifferentTerrainTypesForCities(Index player) const {
         }
         const auto type = find_type(defs.terrains, plots.at(city.center).terrain);
         if (type != -1) {
-            for (auto index : defs.terrains[type].classes) {
+            for (auto index : defs.terrains[type].GetTerrainClasses()) {
                 present.at(index) = true;
             }
         }
@@ -865,7 +998,7 @@ Index Rules::GetYield(PlotInput input, Index yield, Index player, bool natural_o
     }
 
     if (data.terrain != -1) {
-        const auto type = defs.terrains.at(data.terrain).hash;
+        const auto type = defs.terrains.at(data.terrain).GetTerrainTypeHash();
         for (const auto& row : defs.terrain_changes) {
             if (row.type != type || names.NameToYieldType(row.change.yield) != yield) {
                 continue;
@@ -875,7 +1008,7 @@ Index Rules::GetYield(PlotInput input, Index yield, Index player, bool natural_o
                 const auto* adjacent = map.GetAdjacentPlot(plot.location.x, plot.location.y, dir);
                 if (adjacent) {
                     const auto feature = plots.at(adjacent->index).feature;
-                    if (feature != -1 && defs.features.at(feature).double_adjacent_terrain) {
+                    if (feature != -1 && defs.features.at(feature).IsDoubleAdjacentTerrainYield()) {
                         multiplier = 2;
                     }
                 }
@@ -886,11 +1019,11 @@ Index Rules::GetYield(PlotInput input, Index yield, Index player, bool natural_o
     }
     if (data.feature != -1) {
         const auto& feature = defs.features.at(data.feature);
-        if (feature.natural_wonder) {
+        if (feature.IsNaturalWonder()) {
             total = 0;
         }
         for (const auto& row : defs.feature_changes) {
-            if (row.type == feature.hash && names.NameToYieldType(row.change.yield) == yield) {
+            if (row.type == feature.GetFeatureTypeHash() && names.NameToYieldType(row.change.yield) == yield) {
                 total = add(total, row.change.amount);
                 break;
             }
@@ -947,7 +1080,7 @@ Index Rules::GetYield(PlotInput input, Index yield, Index player, bool natural_o
         }
         const auto& other = plots.at(neighbor->index);
         if (other.feature != -1) {
-            for (const auto& row : defs.features.at(other.feature).adjacent) {
+            for (const auto& row : defs.features.at(other.feature).GetAdjacentYields()) {
                 if (matches(row, yield)) {
                     total = add(total, row.amount);
                 }
@@ -1400,21 +1533,9 @@ int32 c6::plot_yield::Feature::GetDatabaseRowId() const {
 void c6::plot_yield::Feature::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x22338a0";
 }
-// XP2 pending 0x1fe8250
-uint32 c6::plot_yield::Feature::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x1fe8250";
-}
 // XP2 pending 0x22cac00
 void c6::plot_yield::Feature::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22cac00";
-}
-// XP2 pending 0x1fe7fb0
-uint32 c6::plot_yield::Feature::GetTypeHash() const {
-    throw "TODO: reconstruct 0x1fe7fb0";
-}
-// XP2 pending 0x20e32b0
-const char * c6::plot_yield::Feature::GetTypeName() const {
-    throw "TODO: reconstruct 0x20e32b0";
 }
 // XP2 pending 0x21f8940
 void c6::plot_yield::Feature::SetAddCivic(const char * addCivic) {
@@ -1428,10 +1549,6 @@ void c6::plot_yield::Feature::SetIsAddsFreshWater(bool addsFreshWater) {
 void c6::plot_yield::Feature::SetIsAdjacent(bool adjacent) {
     throw "TODO: reconstruct 0x22338d0";
 }
-// XP2 pending 0x2961080
-int32 c6::plot_yield::Feature::GetAntiquityPriority() const {
-    throw "TODO: reconstruct 0x2961080";
-}
 // XP2 pending 0x22338f0
 void c6::plot_yield::Feature::SetAntiquityPriority(int32 antiquityPriority) {
     throw "TODO: reconstruct 0x22338f0";
@@ -1440,33 +1557,17 @@ void c6::plot_yield::Feature::SetAntiquityPriority(int32 antiquityPriority) {
 void c6::plot_yield::Feature::SetAppeal(int32 appeal) {
     throw "TODO: reconstruct 0x2233900";
 }
-// XP2 pending 0x2d19be0
-bool c6::plot_yield::Feature::IsCoast() const {
-    throw "TODO: reconstruct 0x2d19be0";
-}
 // XP2 pending 0x2233910
 void c6::plot_yield::Feature::SetIsCoast(bool coast) {
     throw "TODO: reconstruct 0x2233910";
-}
-// XP2 pending 0x2d19cf0
-const char * c6::plot_yield::Feature::GetCustomPlacement() const {
-    throw "TODO: reconstruct 0x2d19cf0";
 }
 // XP2 pending 0x21f89c0
 void c6::plot_yield::Feature::SetCustomPlacement(const char * customPlacement) {
     throw "TODO: reconstruct 0x21f89c0";
 }
-// XP2 pending 0x2143420
-int32 c6::plot_yield::Feature::GetDangerValue() const {
-    throw "TODO: reconstruct 0x2143420";
-}
 // XP2 pending 0x2233930
 void c6::plot_yield::Feature::SetDangerValue(int32 dangerValue) {
     throw "TODO: reconstruct 0x2233930";
-}
-// XP2 pending 0x2bcada0
-int32 c6::plot_yield::Feature::GetDefenseModifier() const {
-    throw "TODO: reconstruct 0x2bcada0";
 }
 // XP2 pending 0x2233940
 void c6::plot_yield::Feature::SetDefenseModifier(int32 defenseModifier) {
@@ -1476,25 +1577,13 @@ void c6::plot_yield::Feature::SetDefenseModifier(int32 defenseModifier) {
 void c6::plot_yield::Feature::SetDescription(const char * description) {
     throw "TODO: reconstruct 0x21f8a20";
 }
-// XP2 pending 0x2bf6a00
-bool c6::plot_yield::Feature::IsDoubleAdjacentTerrainYield() const {
-    throw "TODO: reconstruct 0x2bf6a00";
-}
 // XP2 pending 0x2233950
 void c6::plot_yield::Feature::SetIsDoubleAdjacentTerrainYield(bool doubleAdjacentTerrainYield) {
     throw "TODO: reconstruct 0x2233950";
 }
-// XP2 pending 0x20a11a0
-uint32 c6::plot_yield::Feature::GetFeatureTypeHash() const {
-    throw "TODO: reconstruct 0x20a11a0";
-}
 // XP2 pending 0x21f8a80
 void c6::plot_yield::Feature::SetFeatureType(const char * featureType) {
     throw "TODO: reconstruct 0x21f8a80";
-}
-// XP2 pending 0x2d19bc0
-bool c6::plot_yield::Feature::IsFollowRulesInWB() const {
-    throw "TODO: reconstruct 0x2d19bc0";
 }
 // XP2 pending 0x2233970
 void c6::plot_yield::Feature::SetIsFollowRulesInWB(bool followRulesInWB) {
@@ -1504,49 +1593,25 @@ void c6::plot_yield::Feature::SetIsFollowRulesInWB(bool followRulesInWB) {
 void c6::plot_yield::Feature::SetIsForest(bool forest) {
     throw "TODO: reconstruct 0x2233990";
 }
-// XP2 pending 0x2d19d60
-bool c6::plot_yield::Feature::IsImpassable() const {
-    throw "TODO: reconstruct 0x2d19d60";
-}
 // XP2 pending 0x22339b0
 void c6::plot_yield::Feature::SetIsImpassable(bool impassable) {
     throw "TODO: reconstruct 0x22339b0";
-}
-// XP2 pending 0x2d19920
-bool c6::plot_yield::Feature::IsLake() const {
-    throw "TODO: reconstruct 0x2d19920";
 }
 // XP2 pending 0x22339d0
 void c6::plot_yield::Feature::SetIsLake(bool lake) {
     throw "TODO: reconstruct 0x22339d0";
 }
-// XP2 pending 0x2d19c20
-int32 c6::plot_yield::Feature::GetMaxDistanceLand() const {
-    throw "TODO: reconstruct 0x2d19c20";
-}
 // XP2 pending 0x22339f0
 void c6::plot_yield::Feature::SetMaxDistanceLand(int32 maxDistanceLand) {
     throw "TODO: reconstruct 0x22339f0";
-}
-// XP2 pending 0x2d19c30
-int32 c6::plot_yield::Feature::GetMinDistanceLand() const {
-    throw "TODO: reconstruct 0x2d19c30";
 }
 // XP2 pending 0x2233a00
 void c6::plot_yield::Feature::SetMinDistanceLand(int32 minDistanceLand) {
     throw "TODO: reconstruct 0x2233a00";
 }
-// XP2 pending 0x2d19cc0
-int32 c6::plot_yield::Feature::GetMinDistanceNW() const {
-    throw "TODO: reconstruct 0x2d19cc0";
-}
 // XP2 pending 0x2233a10
 void c6::plot_yield::Feature::SetMinDistanceNW(int32 minDistanceNW) {
     throw "TODO: reconstruct 0x2233a10";
-}
-// XP2 pending 0x2bcad70
-int32 c6::plot_yield::Feature::GetMovementChange() const {
-    throw "TODO: reconstruct 0x2bcad70";
 }
 // XP2 pending 0x2233a20
 void c6::plot_yield::Feature::SetMovementChange(int32 movementChange) {
@@ -1560,25 +1625,13 @@ const char * c6::plot_yield::Feature::GetName() const {
 void c6::plot_yield::Feature::SetName(const char * name) {
     throw "TODO: reconstruct 0x21f8ac0";
 }
-// XP2 pending 0x2194af0
-bool c6::plot_yield::Feature::IsNaturalWonder() const {
-    throw "TODO: reconstruct 0x2194af0";
-}
 // XP2 pending 0x2233a30
 void c6::plot_yield::Feature::SetIsNaturalWonder(bool naturalWonder) {
     throw "TODO: reconstruct 0x2233a30";
 }
-// XP2 pending 0x2d19c10
-bool c6::plot_yield::Feature::IsNoAdjacentFeatures() const {
-    throw "TODO: reconstruct 0x2d19c10";
-}
 // XP2 pending 0x2233a50
 void c6::plot_yield::Feature::SetIsNoAdjacentFeatures(bool noAdjacentFeatures) {
     throw "TODO: reconstruct 0x2233a50";
-}
-// XP2 pending 0x2d19bd0
-bool c6::plot_yield::Feature::IsNoCoast() const {
-    throw "TODO: reconstruct 0x2d19bd0";
 }
 // XP2 pending 0x2233a70
 void c6::plot_yield::Feature::SetIsNoCoast(bool noCoast) {
@@ -1587,10 +1640,6 @@ void c6::plot_yield::Feature::SetIsNoCoast(bool noCoast) {
 // XP2 pending 0x2233a90
 void c6::plot_yield::Feature::SetIsNoResource(bool noResource) {
     throw "TODO: reconstruct 0x2233a90";
-}
-// XP2 pending 0x2d19bf0
-bool c6::plot_yield::Feature::IsNoRiver() const {
-    throw "TODO: reconstruct 0x2d19bf0";
 }
 // XP2 pending 0x2233ab0
 void c6::plot_yield::Feature::SetIsNoRiver(bool noRiver) {
@@ -1612,10 +1661,6 @@ void c6::plot_yield::Feature::SetQuote(const char * quote) {
 void c6::plot_yield::Feature::SetQuoteAudio(const char * quoteAudio) {
     throw "TODO: reconstruct 0x21f8b50";
 }
-// XP2 pending 0x1fe25e0
-bool c6::plot_yield::Feature::IsRemovable() const {
-    throw "TODO: reconstruct 0x1fe25e0";
-}
 // XP2 pending 0x2233b10
 void c6::plot_yield::Feature::SetIsRemovable(bool removable) {
     throw "TODO: reconstruct 0x2233b10";
@@ -1624,17 +1669,9 @@ void c6::plot_yield::Feature::SetIsRemovable(bool removable) {
 void c6::plot_yield::Feature::SetRemoveTech(const char * removeTech) {
     throw "TODO: reconstruct 0x21f8bc0";
 }
-// XP2 pending 0x2d19c00
-bool c6::plot_yield::Feature::IsRequiresRiver() const {
-    throw "TODO: reconstruct 0x2d19c00";
-}
 // XP2 pending 0x2233b30
 void c6::plot_yield::Feature::SetIsRequiresRiver(bool requiresRiver) {
     throw "TODO: reconstruct 0x2233b30";
-}
-// XP2 pending 0x28bdf10
-bool c6::plot_yield::Feature::IsSettlement() const {
-    throw "TODO: reconstruct 0x28bdf10";
 }
 // XP2 pending 0x2233b50
 void c6::plot_yield::Feature::SetIsSettlement(bool settlement) {
@@ -1644,10 +1681,6 @@ void c6::plot_yield::Feature::SetIsSettlement(bool settlement) {
 void c6::plot_yield::Feature::SetSightThroughModifier(int32 sightThroughModifier) {
     throw "TODO: reconstruct 0x2233b70";
 }
-// XP2 pending 0x2d19910
-int32 c6::plot_yield::Feature::GetTiles() const {
-    throw "TODO: reconstruct 0x2d19910";
-}
 // XP2 pending 0x2233b80
 void c6::plot_yield::Feature::SetTiles(int32 tiles) {
     throw "TODO: reconstruct 0x2233b80";
@@ -1656,57 +1689,29 @@ void c6::plot_yield::Feature::SetTiles(int32 tiles) {
 void c6::plot_yield::Feature::SetAddCivicReference(const GameCore::Definition::Civic * addCivicReference) {
     throw "TODO: reconstruct 0x22929d0";
 }
-// XP2 pending 0x2d19c70
-const GameCore::Definition::FeatureReferenceCollection & c6::plot_yield::Feature::GetAdjacentFeatures() const {
-    throw "TODO: reconstruct 0x2d19c70";
-}
 // XP2 pending 0x2292a00
 void c6::plot_yield::Feature::SetAdjacentFeatures(GameCore::Definition::FeatureReferenceCollection && adjacentFeatures) {
     throw "TODO: reconstruct 0x2292a00";
-}
-// XP2 pending 0x2d19c40
-const GameCore::Definition::TerrainReferenceCollection & c6::plot_yield::Feature::GetAdjacentTerrains() const {
-    throw "TODO: reconstruct 0x2d19c40";
 }
 // XP2 pending 0x2292a30
 void c6::plot_yield::Feature::SetAdjacentTerrains(GameCore::Definition::TerrainReferenceCollection && adjacentTerrains) {
     throw "TODO: reconstruct 0x2292a30";
 }
-// XP2 pending 0x2bf6a90
-const GameCore::Definition::Feature_AdjacentYieldReferenceCollection & c6::plot_yield::Feature::GetAdjacentYields() const {
-    throw "TODO: reconstruct 0x2bf6a90";
-}
 // XP2 pending 0x2292d20
 void c6::plot_yield::Feature::SetAdjacentYields(GameCore::Definition::Feature_AdjacentYieldReferenceCollection && adjacentYields) {
     throw "TODO: reconstruct 0x2292d20";
-}
-// XP2 pending 0x21d6780
-const GameCore::Definition::Feature_RemoveReferenceCollection & c6::plot_yield::Feature::GetFeatureRemoveCollection() const {
-    throw "TODO: reconstruct 0x21d6780";
 }
 // XP2 pending 0x22930a0
 void c6::plot_yield::Feature::SetFeatureRemoveCollection(GameCore::Definition::Feature_RemoveReferenceCollection && featureRemoveCollection) {
     throw "TODO: reconstruct 0x22930a0";
 }
-// XP2 pending 0x2d19c80
-const GameCore::Definition::TerrainReferenceCollection & c6::plot_yield::Feature::GetNotAdjacentTerrains() const {
-    throw "TODO: reconstruct 0x2d19c80";
-}
 // XP2 pending 0x2293160
 void c6::plot_yield::Feature::SetNotAdjacentTerrains(GameCore::Definition::TerrainReferenceCollection && notAdjacentTerrains) {
     throw "TODO: reconstruct 0x2293160";
 }
-// XP2 pending 0x2d19ca0
-const GameCore::Definition::FeatureReferenceCollection & c6::plot_yield::Feature::GetNotNearFeatures() const {
-    throw "TODO: reconstruct 0x2d19ca0";
-}
 // XP2 pending 0x2293190
 void c6::plot_yield::Feature::SetNotNearFeatures(GameCore::Definition::FeatureReferenceCollection && notNearFeatures) {
     throw "TODO: reconstruct 0x2293190";
-}
-// XP2 pending 0x26d1570
-const GameCore::Definition::Technology * c6::plot_yield::Feature::GetRemoveTechReference() const {
-    throw "TODO: reconstruct 0x26d1570";
 }
 // XP2 pending 0x22931c0
 void c6::plot_yield::Feature::SetRemoveTechReference(const GameCore::Definition::Technology * removeTechReference) {
@@ -1719,10 +1724,6 @@ void c6::plot_yield::Feature::SetStartBiasFeatureCollection(GameCore::Definition
 // XP2 pending 0x22934e0
 void c6::plot_yield::Feature::SetUnitMovements(GameCore::Definition::Feature_UnitMovementReferenceCollection && unitMovements) {
     throw "TODO: reconstruct 0x22934e0";
-}
-// XP2 pending 0x2d19cb0
-const GameCore::Definition::TerrainReferenceCollection & c6::plot_yield::Feature::GetValidTerrains() const {
-    throw "TODO: reconstruct 0x2d19cb0";
 }
 // XP2 pending 0x22935a0
 void c6::plot_yield::Feature::SetValidTerrains(GameCore::Definition::TerrainReferenceCollection && validTerrains) {
@@ -2020,25 +2021,9 @@ int32 c6::plot_yield::Terrain::GetDatabaseRowId() const {
 void c6::plot_yield::Terrain::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x2271f70";
 }
-// XP2 pending 0x20e3240
-uint32 c6::plot_yield::Terrain::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x20e3240";
-}
 // XP2 pending 0x230b4b0
 void c6::plot_yield::Terrain::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x230b4b0";
-}
-// XP2 pending 0x20f4080
-uint32 c6::plot_yield::Terrain::GetTypeHash() const {
-    throw "TODO: reconstruct 0x20f4080";
-}
-// XP2 pending 0x20e3230
-const char * c6::plot_yield::Terrain::GetTypeName() const {
-    throw "TODO: reconstruct 0x20e3230";
-}
-// XP2 pending 0x2961070
-int32 c6::plot_yield::Terrain::GetAntiquityPriority() const {
-    throw "TODO: reconstruct 0x2961070";
 }
 // XP2 pending 0x2271f80
 void c6::plot_yield::Terrain::SetAntiquityPriority(int32 antiquityPriority) {
@@ -2048,10 +2033,6 @@ void c6::plot_yield::Terrain::SetAntiquityPriority(int32 antiquityPriority) {
 void c6::plot_yield::Terrain::SetAppeal(int32 appeal) {
     throw "TODO: reconstruct 0x2271f90";
 }
-// XP2 pending 0x2bcad90
-int32 c6::plot_yield::Terrain::GetDefenseModifier() const {
-    throw "TODO: reconstruct 0x2bcad90";
-}
 // XP2 pending 0x2271fa0
 void c6::plot_yield::Terrain::SetDefenseModifier(int32 defenseModifier) {
     throw "TODO: reconstruct 0x2271fa0";
@@ -2059,10 +2040,6 @@ void c6::plot_yield::Terrain::SetDefenseModifier(int32 defenseModifier) {
 // XP2 pending 0x2271fb0
 void c6::plot_yield::Terrain::SetIsHills(bool hills) {
     throw "TODO: reconstruct 0x2271fb0";
-}
-// XP2 pending 0x2d19d50
-bool c6::plot_yield::Terrain::IsImpassable() const {
-    throw "TODO: reconstruct 0x2d19d50";
 }
 // XP2 pending 0x2271fc0
 void c6::plot_yield::Terrain::SetIsImpassable(bool impassable) {
@@ -2092,10 +2069,6 @@ const char * c6::plot_yield::Terrain::GetName() const {
 void c6::plot_yield::Terrain::SetName(const char * name) {
     throw "TODO: reconstruct 0x2219be0";
 }
-// XP2 pending 0x2bcadd0
-bool c6::plot_yield::Terrain::IsShallowWater() const {
-    throw "TODO: reconstruct 0x2bcadd0";
-}
 // XP2 pending 0x2272000
 void c6::plot_yield::Terrain::SetIsShallowWater(bool shallowWater) {
     throw "TODO: reconstruct 0x2272000";
@@ -2108,17 +2081,9 @@ void c6::plot_yield::Terrain::SetSightModifier(int32 sightModifier) {
 void c6::plot_yield::Terrain::SetSightThroughModifier(int32 sightThroughModifier) {
     throw "TODO: reconstruct 0x2272020";
 }
-// XP2 pending 0x2bf69d0
-uint32 c6::plot_yield::Terrain::GetTerrainTypeHash() const {
-    throw "TODO: reconstruct 0x2bf69d0";
-}
 // XP2 pending 0x2219c00
 void c6::plot_yield::Terrain::SetTerrainType(const char * terrainType) {
     throw "TODO: reconstruct 0x2219c00";
-}
-// XP2 pending 0x2bcadc0
-bool c6::plot_yield::Terrain::IsWater() const {
-    throw "TODO: reconstruct 0x2bcadc0";
 }
 // XP2 pending 0x2272030
 void c6::plot_yield::Terrain::SetIsWater(bool water) {
@@ -2139,10 +2104,6 @@ void c6::plot_yield::Terrain::SetImprovementCollection(GameCore::Definition::Imp
 // XP2 pending 0x2322be0
 void c6::plot_yield::Terrain::SetStartBiasTerrainCollection(GameCore::Definition::StartBiasTerrainReferenceCollection && startBiasTerrainCollection) {
     throw "TODO: reconstruct 0x2322be0";
-}
-// XP2 pending 0x2427270
-const GameCore::Definition::TerrainClassReferenceCollection & c6::plot_yield::Terrain::GetTerrainClasses() const {
-    throw "TODO: reconstruct 0x2427270";
 }
 // XP2 pending 0x2322ed0
 void c6::plot_yield::Terrain::SetTerrainClasses(GameCore::Definition::TerrainClassReferenceCollection && terrainClasses) {
