@@ -6,6 +6,8 @@ Continue in `/home/phulin/c6-decomp` on local `main`. There is no published remo
 
 Build a fresh, standalone C++20 simulator by reconstructing the simulation-relevant Linux Gathering Storm GameCore functions one at a time from the user-supplied material. Ignore the Rust simulator entirely. Exclude UI, graphics, and presentation. Preserve the logical data structures, ownership, numeric widths, rounding, and ordered state changes. Record native function addresses in comments. The runtime needs no matching padding, vtables or memory layouts. Add direct unit tests for each function as it lands. Compare results and changes to state against the original, including RNG consumption and rejected operations. Report the limits of the evidence.
 
+Built-in AI decision-making is out of scope. Supply choices and orders externally for every player. Reconstruct the scheduler, action legality, state changes, and gameplay RNG effects needed to execute those orders. Leave strategy, move selection, and behavior trees to the caller.
+
 ## Where to resume
 
 1. Choose related gameplay functions from the [inventory](docs/inventory.md) and [local worklist](target/inventory/worklist.tsv). The 1,167 confirmed XP2 entries and 9,038 candidates include partially reconstructed functions. Check the existing code and Linux research under `/home/phulin/c6-re` first. Supplement gaps with the matching executable and annotated project.
@@ -50,7 +52,7 @@ The production build is C++ only. CMake builds a static library and a line-orien
 | [Fallout](docs/fallout.md) and [heroes](docs/heroes.md) | Plot timers, reactor age, unit exposure, hero loyalty, strength and fortification at turn end. Supply event properties and city views. |
 | [Relations](docs/relations.md) and [emergencies](docs/emergency.md) | Alliance points and expiry, grievance decay, membership, scoring, resolution and first-activation reports. Emergency modifiers need external handlers. |
 | [Monopolies](docs/monopolies.md) | Controlled resources, monopoly transitions, industries, tourism and trade bonuses. Supply map resource totals and capability allowances. |
-| [AI cities](docs/ai_cities.md) | Turn listeners, citizen priorities, production choices and purchases. Scoring and behavior trees still need host bindings. |
+| [AI cities](docs/ai_cities.md) | Turn listeners, citizen priorities, production choices and purchases. The caller supplies the decisions. |
 | [Congress](docs/congress.md) | Favor, voting, refunds, emergencies and phase signals. Resolutions support player targets. The scheduler test uses synthetic rules. |
 | [diplomacy](docs/diplomacy.md) | Pending sessions, actions and deals, weariness, war flags and denouncement expiry. The scheduler validates pending sessions before NPC deactivation and closes them at turn end. |
 | [deals](docs/deals.md) | Timed gold and resource transfers, cancellation and expiry. Activation checks that the final payment precedes expiry. Other deal items and diplomacy remain external. |
