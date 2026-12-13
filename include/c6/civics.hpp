@@ -9,9 +9,13 @@
 #include <limits>
 #include <optional>
 #include <span>
+#include <string>
 #include <utility>
 #include <vector>
 
+namespace c6 { struct PlayerDistrictProduction; }
+namespace c6::initialization { struct Player; }
+namespace c6::tourism { struct Player; }
 namespace c6::policies {
 struct Rules;
 struct PlayerPolicies;
@@ -37,6 +41,7 @@ struct Civic {
     // Optional ordered Boosts row indices. A negative index is a null reference.
     // Without a collection, derive the references from matching rows.
     std::optional<std::vector<std::int32_t>> boost_refs{};
+    std::uint32_t hash = 0;
 };
 
 struct CivicNode {
@@ -71,6 +76,8 @@ struct GameCulture {
     explicit GameCulture(std::int32_t speed_percent = 100);
 
     std::vector<Civic> definitions;
+    // One nullable PrereqCivic name per unit or improvement in collection order.
+    std::vector<std::optional<std::string>> unit_civics, improvement_civics;
     std::vector<std::int32_t> great_work_object_types;
     std::vector<CivicNode> nodes;
     std::vector<CivicId> iteration;
@@ -104,6 +111,8 @@ private:
 };
 
 namespace detail {
+[[nodiscard]] bool UnitCivicMatches(const Civic&, std::uint32_t hash);
+[[nodiscard]] bool ImprovementCivicMatches(const Civic&, std::uint32_t hash);
 void RemoveByValue(std::vector<CivicId>& queue, CivicId id);
 void Remove(std::vector<CivicId>& queue, std::span<const CivicId> other);
 
@@ -170,6 +179,8 @@ struct TourismLocation {
     std::int32_t tourism;
     // XP2 clears the list and writes at most one entry with player -1.
     std::optional<std::int32_t> visitors{};
+    [[nodiscard]] bool MatchesPlot(std::int32_t index) const;
+    [[nodiscard]] bool MatchesVisitorPlot(std::int32_t index) const;
     static bool HigherTourism(const TourismLocation& first, const TourismLocation& second);
     static void Sort(std::span<TourismLocation> plots);
     bool operator==(const TourismLocation&) const = default;
@@ -242,7 +253,7 @@ struct CultureTurn {
 
 struct CultureBombTrigger {
     std::int32_t building = -1, district = -1, improvement = -1;
-    bool capture_owned = false;
+    bool capture_owned = true;
     bool operator==(const CultureBombTrigger&) const = default;
 };
 
@@ -306,6 +317,14 @@ struct PlayerCulture {
     std::int32_t owner = -1;
     resource_reveal::Resources* resources = nullptr;
 
+    initialization::Player* parent = nullptr;
+    std::uint64_t archive_id = UINT32_MAX;
+
+    void Initialize(initialization::Player&, const GameCulture&, policies::PlayerPolicies&, const policies::Rules&);
+    void Uninitialize();
+    [[nodiscard]] const initialization::Player& GetPlayer() const;
+    [[nodiscard]] initialization::Player& EditPlayer();
+    [[nodiscard]] std::vector<CivicId>& EditCivicQueue();
     void Reset(const GameCulture&, policies::PlayerPolicies&, const policies::Rules&);
     void SetCivicCompletedThisTurn(bool value, const Observer& report = {});
     bool operator==(const PlayerCulture&) const = default;
@@ -333,6 +352,43 @@ struct PlayerCulture {
     void SetLastTurnTouristsTo(std::int32_t value);
     [[nodiscard]] std::int32_t GetTourismModifier() const;
     void ChangeTourismModifier(std::int32_t delta);
+    void ChangeReligiousTourismReduction(std::int32_t delta);
+    [[nodiscard]] std::int32_t GetReligiousTourismReduction() const;
+    void SetAlwaysFullReligiousTourism(bool enabled);
+    [[nodiscard]] bool IsAlwaysFullReligiousTourism() const;
+    void ChangeExtraTradeRouteTourismModifier(std::int32_t delta);
+    [[nodiscard]] std::int32_t GetExtraTradeRouteTourismModifier() const;
+    void ChangeOverallTourismReduction(std::int32_t delta);
+    [[nodiscard]] std::int32_t GetOverallTourismReduction() const;
+    void ChangeOtherGovernmentIntoleranceMultiplier(std::int32_t whole);
+    [[nodiscard]] std::int32_t GetOtherGovernmentIntoleranceMultiplier() const;
+    void ChangeOtherGovernmentIntoleranceModifier(std::int32_t delta);
+    [[nodiscard]] std::int32_t GetOtherGovernmentIntoleranceModifier(
+        const policies::Rules&, std::int32_t first, std::int32_t second) const;
+    [[nodiscard]] static std::int32_t GetTurnAdopted(const policies::PlayerPolicies&);
+
+    void SetAutoThemedBuilding(std::int32_t type);
+    [[nodiscard]] std::int32_t GetAutoThemedBuilding() const;
+    void ChangeAutoThemedWondersWithXSlots(std::int32_t count);
+    [[nodiscard]] std::int32_t GetAutoThemedWondersWithXSlots() const;
+    void ChangeAutoThemedBuildingsWithXSlots(std::int32_t count);
+    [[nodiscard]] std::int32_t GetAutoThemedBuildingsWithXSlots() const;
+    void ChangeAllGreatWorksTourismReplacement(std::int32_t value);
+    void ChangeAllGreatWorksYieldReplacement(std::int32_t value);
+    [[nodiscard]] std::int32_t GetAllGreatWorksYieldReplacement() const;
+    void SetGreatWorkObjectTourismModifier(std::int32_t type, std::int32_t value);
+    void ChangeGreatWorkObjectTourismModifier(std::int32_t type, std::int32_t delta);
+    void SetGreatWorkObjectNoTourism(std::int32_t type, bool enabled);
+
+    void AddTourismIntoFavor(std::int32_t tourism, std::int32_t favor);
+    void RemoveTourismIntoFavor(std::int32_t tourism, std::int32_t favor);
+    [[nodiscard]] std::int32_t GetTourismIntoFavorCalculated(const tourism::Player&) const;
+    void SetFavorPerTurnFromBuilding(std::int32_t building, std::int32_t value);
+    [[nodiscard]] std::int32_t GetFavorPerTurnFromBuilding(std::int32_t building) const;
+    [[nodiscard]] std::int32_t CalcFavorPerTurnFromCurrentBuildings(
+        const tourism::Player&, std::int32_t building_count) const;
+
+    [[nodiscard]] std::int32_t GetTouristsAt(std::int32_t plot) const;
     void AddTourismAtPlot(std::int32_t plot, std::int32_t amount);
     void RecordTourism(const TourismWorld&);
     [[nodiscard]] std::int32_t ComputeTourismOn(const GameCulture&, const TourismWorld&,
@@ -356,6 +412,23 @@ struct PlayerCulture {
     [[nodiscard]] std::int32_t ComputeTurnsUntilDominant(const TourismWorld&, const Major&) const;
     [[nodiscard]] std::int32_t GetTurnsUntilVictory(const TourismWorld&) const;
     void CheckForDominance(const TourismWorld&, const Observer& = {});
+
+    void ChangeFreeCivicBoostWonderEra(std::int32_t delta);
+    [[nodiscard]] std::int32_t GetFreeCivicBoostWonderEra() const;
+    [[nodiscard]] bool HasCivicsForUnit(const GameCulture&, std::int32_t unit) const;
+    [[nodiscard]] bool HasCivicsForImprovement(const GameCulture&, std::int32_t improvement) const;
+
+    void SetCultureBombConvertsCity(bool value);
+    [[nodiscard]] bool DoesCultureBombConvertsCity() const;
+    void AddBuildingCultureBombTrigger(std::int32_t type, bool capture_owned);
+    void AddDistrictCultureBombTrigger(std::int32_t type, bool capture_owned);
+    void AddImprovementCultureBombTrigger(std::int32_t type, bool capture_owned);
+    void RemoveBuildingCultureBombTrigger(std::int32_t type, bool capture_owned);
+    void RemoveDistrictCultureBombTrigger(std::int32_t type, bool capture_owned);
+    void RemoveImprovementCultureBombTrigger(std::int32_t type, bool capture_owned);
+    [[nodiscard]] bool IsBuildingCultureBombTrigger(std::int32_t type, bool* capture_owned = nullptr) const;
+    [[nodiscard]] bool IsDistrictCultureBombTrigger(const PlayerDistrictProduction&,
+        std::int32_t type, bool* capture_owned = nullptr) const;
 
     [[nodiscard]] bool HasCivic(const GameCulture& game, CivicId id) const;
     [[nodiscard]] bool HasBoostBeenTriggered(const GameCulture& game, CivicId id) const;

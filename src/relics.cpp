@@ -1,6 +1,7 @@
 #include "c6/relics.hpp"
 
 #include "c6/governors.hpp"
+#include "c6/civics.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -165,18 +166,40 @@ bool Culture::IsValidObjectForSlot(Int slot, Int object) const {
     return false;
 }
 
+// Linux XP2 RVA 0x2866480
+void Buildings::GetGreatWorks(const Culture& game, std::vector<Int>& output, Int object) const {
+    for (const auto& row : works) {
+        for (const auto& slot : row.slots) {
+            if (std::size_t(slot.work) >= game.works.size()) continue;
+            const auto type = game.works[slot.work].type;
+            if (std::size_t(type) >= game.rules.definitions.size()) continue;
+            const auto& definition = game.rules.definitions[type];
+            if (definition.has_object_name && (object == -1 || definition.object == object))
+                output.push_back(slot.work);
+        }
+    }
+}
+
 // Linux XP2 RVA 0x2867ae0
-bool Buildings::IsBuildingThemedCorrectly(Int building, const Culture& game) const {
+bool Buildings::IsBuildingThemedCorrectly(Int building, const Culture& game,
+                                         const civics::PlayerCulture* player) const {
     if (std::size_t(building) >= game.rules.buildings.size()) return true;
     const auto& def = game.rules.buildings[building];
-    if (auto_theme) {
+    AutoTheme live;
+    const auto* theme = auto_theme;
+    if (!theme && player) {
+        live = {player->GetAutoThemedBuilding(), player->GetAutoThemedBuildingsWithXSlots(),
+                player->GetAutoThemedWondersWithXSlots()};
+        theme = &live;
+    }
+    if (theme) {
         const auto it = std::ranges::find(works, building, &GreatWorkBuilding::building);
         if (it != works.end()) {
             auto slots = GetExtraGreatWorkSlotsAnyType(building);
             for (const auto& row : def.rows) slots = add(slots, row.count);
-            const auto threshold = def.wonder ? auto_theme->wonders_with_slots
-                                              : auto_theme->buildings_with_slots;
-            if (building == auto_theme->building || slots >= threshold)
+            const auto threshold = def.wonder ? theme->wonders_with_slots
+                                              : theme->buildings_with_slots;
+            if (building == theme->building || slots >= threshold)
                 return std::ranges::all_of(it->slots, [](const Slot& s) { return s.work != -1; });
         }
     }

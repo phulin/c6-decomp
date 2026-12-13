@@ -277,7 +277,7 @@ Int City::GetBuildingTourismFromGreatWorks(bool religious, Int building) const {
             Int amount = rules.works.at(type).tourism;
             if (object != defs.relic_object && object != rules.artifact && object != rules.writing
                 && object != rules.music && object != rules.hero && object != rules.product
-                && !buildings->IsBuildingThemedCorrectly(building, game)) {
+                && !buildings->IsBuildingThemedCorrectly(building, game, &player)) {
                 if (!work.person) {
                     amount = 0;
                 } else {
@@ -295,7 +295,7 @@ Int City::GetBuildingTourismFromGreatWorks(bool religious, Int building) const {
             if (rules.IsGreatWorkReligious(type) != religious) continue;
             auto rate = add(GetGreatWorkTourismModifier(object),
                             GetGreatWorkObjectTourismModifier(player, object));
-            if (buildings->IsBuildingThemedCorrectly(building, game) && defined) {
+            if (buildings->IsBuildingThemedCorrectly(building, game, &player) && defined) {
                 Int bonus = 0;
                 for (const auto& rule : defs.buildings[building].rows)
                     bonus = add(bonus, rule.tourism_multiplier);
@@ -353,6 +353,27 @@ Int City::GetNonreligiousTourism() const {
 Int City::GetTourism() const {
     const auto religious = GetReligiousTourism();
     return add(religious, GetNonreligiousTourism());
+}
+
+// Linux XP2 RVA 0x2a7c070
+bool Player::HasSlotForGreatWork(Int work, WorkerCityID* city, Int* building) const {
+    for (const auto& current : cities) {
+        if (!current.buildings || !current.rules.great_works) continue;
+        if (!current.buildings->CanAddGreatWork(work, *current.rules.great_works, building)) continue;
+        if (city) *city = current.record.key;
+        return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2a7c5c0
+void Player::GetGreatWorksInCity(Hash city, std::vector<Int>& output) const {
+    for (const auto& current : cities) {
+        if (current.record.key.id != city) continue;
+        if (current.buildings && current.rules.great_works)
+            current.buildings->GetGreatWorks(*current.rules.great_works, output);
+        return;
+    }
 }
 
 // Linux XP2 RVA 0x2429200

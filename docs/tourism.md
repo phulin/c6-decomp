@@ -42,6 +42,39 @@ wrap to signed 32 bits before division toward zero.
   and products bypass this test. The larger of the sum of theming multipliers
   and the player's replacement enters the modifier for themed works.
 
+## Great Work queries and player modifiers
+
+`Player::HasSlotForGreatWork` checks cities in order with
+`Buildings::CanAddGreatWork`. Failed searches preserve the caller's city
+and building outputs. `GetGreatWorksInCity` appends valid work indices
+in slot order without clearing the output. The [slot query](functions/relics.tsv)
+skips missing object names. A present name resolving to object −1 still
+passes the unfiltered query. Supply both values for incomplete rules.
+
+The player object setters change the first matching row, ignore type −1
+and never create new rows. The player-wide tourism and yield replacements,
+selected building and automatic theming thresholds overwrite previous
+values. City tourism supplies the owner's live settings for theme checks
+unless the caller supplies an explicit `relics::AutoTheme` override.
+Great Work yield calculation and modifier dispatch remain external.
+
+## Diplomatic favor
+
+`PlayerCulture::GetTourismIntoFavorCalculated` at `0x2a7c7b0` returns
+zero without querying player statistics when no ratios exist. Otherwise
+it takes `Player::GetTourism()` once. Each ordered pair multiplies the
+running Q8 amount by favor and divides by tourism. Narrow the product and
+quotient separately and floor only the final result. For seven tourism,
+dividing by three and then multiplying by three gives 1,791 ticks, or six
+favor. Equal pairs stack. Removal discards all exact matches. The simulator
+rejects a divisor that converts to zero Q8 before the native integer divide.
+
+At `0x2a7cb20`, each positive building rate contributes once per unpillaged
+copy, including in cities pending deletion. Supply a dense definition count
+and city views for the same player. The [test](../tests/tourism.cpp)
+passes both whole results to the [Congress](congress.md) player. The host
+refreshes those inputs when gathering favor.
+
 ## Bindings and evidence
 
 Supply city views in player-manager order and refresh them after roster

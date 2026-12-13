@@ -13,6 +13,7 @@
 #include <string>
 #include <vector>
 
+namespace c6::civics { struct PlayerCulture; }
 namespace c6::governors { struct Governors; }
 
 namespace c6::relics {
@@ -28,6 +29,7 @@ struct Definition {
     std::string governor_name{};
     std::optional<std::string> person{};
     Int era = -1;
+    bool has_object_name = true;
 };
 
 struct SlotRule {
@@ -103,7 +105,9 @@ struct Buildings {
     [[nodiscard]] Int GetFreeSlotOfType(Int building, Int type) const;
     [[nodiscard]] Int GetNumFreeSlots(Int type) const;
     [[nodiscard]] Int GetNumGreatWorks(const Culture&, Int object = -1) const;
-    [[nodiscard]] bool IsBuildingThemedCorrectly(Int building, const Culture&) const;
+    void GetGreatWorks(const Culture&, std::vector<Int>& output, Int object = -1) const;
+    [[nodiscard]] bool IsBuildingThemedCorrectly(Int building, const Culture&,
+        const civics::PlayerCulture* player = nullptr) const;
     void CheckForThemedBuilding(Int building, const Culture&) const;
     [[nodiscard]] bool CanAddGreatWork(Int work, const Culture&, Int* building = nullptr) const;
     void AddGreatWork(Int work, const Culture&);

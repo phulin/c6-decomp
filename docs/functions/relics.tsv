@@ -6,6 +6,7 @@ rva	implementation	test	status	limits
 0x28661e0	c6::relics::Buildings::AddGreatWorkToSlot	tests/relics.cpp slots	implemented	-
 0x2866300	c6::relics::Buildings::CheckForThemedBuilding	tests/relics.cpp theming	implemented	Live city view and supplied signal subscriber
 0x2866360	c6::relics::Buildings::GetNumGreatWorks	tests/relics.cpp slots	implemented	Resolved object types
+0x2866480	c6::relics::Buildings::GetGreatWorks	tests/tourism.cpp work_roster	implemented	Object name presence and resolved object ID supplied separately.
 0x28665c0	c6::relics::Buildings::GetNumGreatWorkSlots	tests/relics.cpp slots	implemented	-
 0x2866620	c6::relics::Buildings::GetGreatWorkInSlot	tests/relics.cpp slots	implemented	-
 0x28666b0	c6::relics::Buildings::GetGreatWorkSlotType	tests/relics.cpp slots	implemented	-

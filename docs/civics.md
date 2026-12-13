@@ -24,7 +24,16 @@ The entries below are module-relative addresses in Steam build 15296837 of `libG
 | Random grants and removal | `0x2a77740`, `0x2a779e0`, `0x2a77cc0`, `0x2a77e50`, `0x28428c0`, `0x2a81180`, `0x2a9b3b0` | Build the pool once. Villages choose earliest eligible chronology using game iteration, then draw from era reference order. Each removal draws once with a 16-bit bound and preserves order. Free civics use currently eligible unowned choices. |
 | Acquisition listener | `0x2a794e0` | A major's completion can set nonmajor, nonbarbarian progress to cost minus one. At least half of alive majors must own the civic, rounded up with minimum one. |
 
-## Player reset
+## Player initialization and reset
+
+`PlayerCulture::Initialize` at `0x2a71d60` binds a live player before assigning
+the archive ID. Participants use component type `0x17` with instance zero
+and the low 16 bits of the player ID. Other players get `0xffffffff`.
+Both paths call reset. The parent and archive ID survive reset. At
+`0x2a71e00`, uninitialization clears only the archive ID. Keep the player
+alive while accessing it through `GetPlayer` or `EditPlayer`. The host
+invokes initialization and owns the policy state. The convenience
+constructor taking a civic graph still allows unbound synthetic fixtures.
 
 `PlayerCulture::Reset` at `0x2a6f5e0` takes the player's separate
 [policy state](policies.md) and the two definition sets. The culture
@@ -57,6 +66,23 @@ At `0x2a76770`, the first matching definition sends event `0x3feaad02` and notif
 
 The village scan counts null row references for the earliest era, then requires a live reference for pool membership. Supply `boost_refs` for explicit row collections or omit it to infer references from matching definitions. Random removal ignores weights and moves full records on erase. Grant callers stop at exhaustion. Empty direct draws are rejected locally before consuming RNG. At `0x2a77e00`, free civic grants run policy obsolescence once after the whole batch, including zero draws. Pass the same paired policy bindings as for a culture turn.
 
+## Prerequisites and culture bomb triggers
+
+For units and improvements, supply the ordered nullable prerequisite names
+in `GameCulture::unit_civics` and `improvement_civics` plus each civic's
+type hash. At `0x2a77f50` and `0x2a78150` an absent unit or improvement
+fails. A null prerequisite or unmatched hash succeeds. The first matching
+civic is checked through `HasCivic`, including its graph activity.
+
+The three culture bomb trigger types share one ordered list. Additions
+preserve duplicates. Removal erases the first entry with the given raw type
+and capture flag. District lookup at `0x2a78aa0` resolves each row through
+`GetBuildDistrict`, including the player's replacements. With an output
+pointer, a match allowing capture takes precedence over an earlier match
+that disallows it. A miss leaves the output untouched. The conversion
+flag is independent. The builder still takes a separate improvement
+trigger list. Plot capture and city conversion remain external.
+
 ## Activation and tourism
 
 The activation sites at `0x2a71e3b`, `0x2a71e84`, `0x2a71ee7`, `0x2a71f99` through `0x2a71fc3` and `0x2a7208b` through `0x2a720f0` establish the order below. The local XP2 inventory identifies each callee. The tests in `CheckActivation` observe the state between calls.
@@ -73,6 +99,15 @@ The activation sites at `0x2a71e3b`, `0x2a71e84`, `0x2a71ee7`, `0x2a71f99` throu
 - `0x2a79960` sums theoretical demand from each destination the origin has met. Divide each destination's accumulated whole tourism by the movement parameter and the ever-alive count before summing. `0x2a791b0` scales an individual count down proportionally when demand exceeds citizens. `0x2a79140` writes the new count and credits the origin with the old count minus the new one. `0x2a77240` recomputes these counts when lifetime culture rises.
 - Plot totals accumulate across records. Distribution first clears old visitors, includes all foreign alive majors regardless of contact, and sorts plots by descending tourism. Above 28 entries, median partitions can reorder equal totals. The depth-limit heap chooses the right child on ties. Each plot receives a rounded proportional share with a minimum of one while tourists remain. The first receives any remainder. The native anonymous visitor entry has player ID −1.
 - Victory counts only visitors from met foreign majors. Ties against a rival's domestic count preserve both dominance and turns. For a deficit, `0x2a792e0` requires previous visitors and a positive net rate. It divides the deficit plus one by that rate, then adds one. `0x2a79360` takes the maximum for other teams, returning −1 if any rival has an unknown forecast. With culture victory enabled and no winner, forecasts from zero through ten trigger notifications.
+
+The counter at `0x2421950` uses signed 32-bit wrapping, consistent with
+`c6-re/docs/linux-civic-research-effects.md`. The religious, overall and
+extra trade route modifiers feed `ComputeTourismOn`. The separate
+government intolerance adjustment at `0x2a7c630` compares the **number
+of slot rows** for two distinct governments, regardless of each row's
+slot count. Its multiplier at `0x24217c0` adds a whole change in Q8.
+The tourism path reads the government definitions directly. See
+[tourism](tourism.md) for live Great Work and favor calculations.
 
 ## Archived observations
 

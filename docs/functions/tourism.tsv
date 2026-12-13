@@ -32,6 +32,8 @@ rva	implementation	test	status	limits
 0x2883210	c6::tourism::District::GetTourismChange	tests/tourism.cpp power_and_districts	implemented	-
 0x291f4b0	c6::tourism::District::GetTourismAdjacencyYieldModifier	tests/tourism.cpp power_and_districts	implemented	-
 0x291f540	c6::tourism::District::CalculateTourismAdjacencyYieldModifier	tests/tourism.cpp power_and_districts	implemented	-
+0x2a7c070	c6::tourism::Player::HasSlotForGreatWork	tests/tourism.cpp work_roster	implemented	Player city order and live slot views supplied. Valid game work index.
+0x2a7c5c0	c6::tourism::Player::GetGreatWorksInCity	tests/tourism.cpp work_roster	implemented	Player city order and live slot views supplied.
 0x2a7cd20	c6::tourism::GetGreatWorkObjectTourismModifier	tests/tourism.cpp great_works	implemented	-
 0x2a7cdf0	c6::tourism::GetGreatWorkObjectNoTourism	tests/tourism.cpp great_works	implemented	-
 0x2aab450	c6::tourism::Player::GetTourismFromAlliances	tests/tourism.cpp player_totals	implemented	Bind Treaties and a valid-player lookup with city rosters.

@@ -2,6 +2,7 @@
 
 #include "c6/culture_operations.hpp"
 #include "c6/relics.hpp"
+#include "c6/congress.hpp"
 #include "c6/treaty_terms.hpp"
 #include "construction_fixture.hpp"
 
@@ -185,26 +186,181 @@ void great_works() {
           "track creators before religion filter, skip anonymous art, allow music and relic");
     auto& object = player.great_work_tourism.emplace_back();
     object.type = 1;
-    object.modifier = 50;
-    object.no_tourism = true;
+    player.SetGreatWorkObjectTourismModifier(1, 55);
+    player.ChangeGreatWorkObjectTourismModifier(1, -5);
+    player.SetGreatWorkObjectNoTourism(1, true);
     check(t::GetGreatWorkObjectTourismModifier(player, 1) == 50
           && !t::GetGreatWorkObjectTourismModifier(player, -1)
           && !t::GetGreatWorkObjectTourismModifier(player, 99)
           && t::GetGreatWorkObjectNoTourism(player, 1) && !t::GetGreatWorkObjectNoTourism(player, 0)
           && !t::GetGreatWorkObjectNoTourism(player, -1) && c.GetTourismFromGreatWorks(true) == 2,
           "suppressed object and default modifiers");
-    object.no_tourism = false;
+    player.SetGreatWorkObjectNoTourism(1, false);
     c.ChangeTourism(-1, 1, false, false, 120, 4);
     c.ChangeTourism(-1, -1, false, true, 150, 5);
     check(c.GetBuildingTourismFromGreatWorks(true, 1) == 11, "sum city, object and religious modifiers");
     buildings.works.front().slots.resize(2);
     defs.definitions[1].person = "B";
     check(c.GetBuildingTourismFromGreatWorks(false, 0) == 6, "themed work");
-    player.all_great_works_tourism_modifier = 100;
+    player.ChangeAllGreatWorksTourismReplacement(100);
     check(t::GetAllGreatWorksTourismReplacement(player) == 100
           && c.GetBuildingTourismFromGreatWorks(false, 0) == 8
           && c.GetBuildingTourismFromGreatWorks(true, 0) == 17, "theming replacement floor");
     check(!f.gameplay.GetCallCount(), "no Great Work draws");
+}
+
+void work_modifiers() {
+    Fixture f;
+    auto& player = f.player.culture;
+    f.culture.great_work_object_types = {3, -1, 1, 3};
+    policies::PlayerPolicies state{f.policies};
+    player.Reset(f.culture, state, f.policies);
+    const auto empty = player.great_work_tourism;
+    for (Int type : {-1, 2}) {
+        player.SetGreatWorkObjectTourismModifier(type, 10);
+        player.ChangeGreatWorkObjectTourismModifier(type, -1);
+        player.SetGreatWorkObjectNoTourism(type, true);
+    }
+    check(player.great_work_tourism == empty, "missing or sentinel Great Work object ignored");
+    player.SetGreatWorkObjectTourismModifier(3, 7);
+    player.SetGreatWorkObjectTourismModifier(3, INT32_MAX);
+    player.ChangeGreatWorkObjectTourismModifier(3, 1);
+    player.SetGreatWorkObjectNoTourism(3, true);
+    check(t::GetGreatWorkObjectTourismModifier(player, 3) == INT32_MIN
+          && t::GetGreatWorkObjectNoTourism(player, 3)
+          && player.great_work_tourism.back() == empty.back(), "wrap first matching object only");
+
+    player.ChangeAllGreatWorksTourismReplacement(5);
+    player.ChangeAllGreatWorksTourismReplacement(100);
+    player.ChangeAllGreatWorksYieldReplacement(9);
+    player.ChangeAllGreatWorksYieldReplacement(-2);
+    check(t::GetAllGreatWorksTourismReplacement(player) == 100
+          && player.GetAllGreatWorksYieldReplacement() == -2, "replacement values overwrite");
+    relics::Rules defs;
+    defs.definitions = {{1, -1, {}, "Artist"}};
+    defs.buildings = {{{{0, 2, 50, 0, true}}}};
+    relics::Culture game{f.gameplay, defs};
+    game.works.emplace_back(0, 0, "", 1);
+    game.works.emplace_back(0, 0, "", 1);
+    relics::Buildings buildings{f.city.identity, f.city.buildings, {{0, {{0, 0}, {0, 1}}}}};
+    f.tourism.buildings = &buildings;
+    f.rules.great_works = &game;
+    f.rules.works = {{4}};
+    f.rules.buildings = {{false, -1, -1, 1}};
+    check(f.tourism.GetTourismFromGreatWorks(false) == 5, "ordinary duplicate creator");
+    player.SetAutoThemedBuilding(0);
+    check(player.GetAutoThemedBuilding() == 0 && f.tourism.GetTourismFromGreatWorks(false) == 16,
+          "player building override themes live slots");
+    player.SetAutoThemedBuilding(-1);
+    player.ChangeAutoThemedBuildingsWithXSlots(3);
+    player.ChangeAutoThemedBuildingsWithXSlots(2);
+    check(player.GetAutoThemedBuildingsWithXSlots() == 2 && f.tourism.GetTourismFromGreatWorks(false) == 16,
+          "building threshold assigned");
+    defs.buildings[0].wonder = true;
+    check(f.tourism.GetTourismFromGreatWorks(false) == 5, "wonder uses separate threshold");
+    player.ChangeAutoThemedWondersWithXSlots(4);
+    player.ChangeAutoThemedWondersWithXSlots(1);
+    check(player.GetAutoThemedWondersWithXSlots() == 1 && f.tourism.GetTourismFromGreatWorks(false) == 16,
+          "wonder threshold assigned");
+    const relics::AutoTheme override_theme{};
+    buildings.auto_theme = &override_theme;
+    check(f.tourism.GetTourismFromGreatWorks(false) == 5, "explicit theme binding has priority");
+    buildings.auto_theme = nullptr;
+    buildings.works.front().slots.back().work = -1;
+    check(f.tourism.GetTourismFromGreatWorks(false) == 4, "auto theme still requires full building");
+}
+
+void work_roster() {
+    Fixture f;
+    auto& second = f.cities.players[0].cities.try_emplace(43, WorkerCityID{0, 43},
+        f.player.religion).first->second;
+    relics::Rules defs;
+    defs.definitions = {{1}, {2}, {3}, {-1}};
+    defs.definitions[2].has_object_name = false;
+    defs.valid = {{4, 2}, {5, 1}};
+    relics::Culture game{f.gameplay, defs};
+    for (Int type : {1, 0, -1, 5, 2, 3}) game.works.emplace_back(type, 0, "", 1);
+    f.rules.great_works = &game;
+    relics::Buildings a{f.city.identity, f.city.buildings, {{8, {{5}}}}};
+    relics::Buildings b{second.identity, second.buildings,
+        {{7, {{4, 0}, {4}, {4, 2}, {4, 1}}}, {3, {{4, 3}, {4, 4}, {4, 5}, {4, 99}, {4, 0}}}}};
+    const std::array cities{t::City{f.city, f.rules, &a}, t::City{second, f.rules, &b}};
+    t::Player player{0, cities};
+    WorkerCityID city{0, 77};
+    Int building = 13;
+    check(!player.HasSlotForGreatWork(4, &city, &building) && city.id == 77 && building == 13,
+          "failed slot search leaves outputs alone");
+    check(player.HasSlotForGreatWork(0, &city, &building) && city == second.key && building == 7
+          && player.HasSlotForGreatWork(1) && player.HasSlotForGreatWork(1, &city) && city == f.city.key,
+          "first compatible slot and optional outputs");
+    std::vector<Int> out{77};
+    player.GetGreatWorksInCity(100, out);
+    check(out == std::vector<Int>{77}, "missing city leaves output alone");
+    player.GetGreatWorksInCity(43, out);
+    check(out == std::vector<Int>{77, 0, 1, 5, 0},
+          "append valid named objects in slot order even for unresolved object IDs");
+    out.clear();
+    b.GetGreatWorks(game, out, 2);
+    check(out == std::vector<Int>{0, 0} && !f.gameplay.GetCallCount(), "object filter keeps duplicates");
+}
+
+void favor() {
+    Fixture f;
+    auto& culture = f.player.culture;
+    auto& second = f.cities.players[0].cities.try_emplace(43, WorkerCityID{0, 43},
+        f.player.religion).first->second;
+    f.city.turn.power.free_q8 = 7 * 256;
+    f.tourism.green_percent = 100;
+    second.queue.effects.delayed_death = true;
+    const std::array cities{f.tourism, t::City{second, f.rules}};
+    t::Player player{0, cities};
+    check(player.GetTourism() == 7 * 256 && !culture.GetTourismIntoFavorCalculated(player),
+          "no conversions");
+    culture.AddTourismIntoFavor(3, 1);
+    culture.AddTourismIntoFavor(1, 3);
+    check(culture.GetTourismIntoFavorCalculated(player) == 6, "ratio sequence loses one Q8 tick");
+    culture.AddTourismIntoFavor(3, 1);
+    culture.AddTourismIntoFavor(3, -1);
+    culture.RemoveTourismIntoFavor(3, 1);
+    check(culture.tourism_into_favor == std::vector<std::pair<Int,Int>>{{1,3}, {3,-1}}
+          && culture.GetTourismIntoFavorCalculated(player) == -7, "erase all exact pairs in order");
+    culture.RemoveTourismIntoFavor(1, 3);
+    check(culture.GetTourismIntoFavorCalculated(player) == -3, "floor after signed Q8 division");
+    culture.RemoveTourismIntoFavor(3, -1);
+    culture.AddTourismIntoFavor(2, 0x400000);
+    check(culture.GetTourismIntoFavorCalculated(player) == -2097152, "product narrows before division");
+    culture.RemoveTourismIntoFavor(2, 0x400000);
+    culture.AddTourismIntoFavor(0, 1);
+    bool rejected = false;
+    try {
+        (void)culture.GetTourismIntoFavorCalculated(player);
+    } catch (const std::invalid_argument&) {
+        rejected = true;
+    }
+    check(rejected && culture.tourism_into_favor.size() == 1, "guard invalid zero divisor");
+    culture.RemoveTourismIntoFavor(0, 1);
+    culture.AddTourismIntoFavor(2, 1);
+
+    f.city.buildings.entries = {{3}, {4}, {5}, {}};
+    second.buildings.entries = {{6}, {7, -1, true}, {}, {}};
+    culture.SetFavorPerTurnFromBuilding(-1, 90);
+    culture.SetFavorPerTurnFromBuilding(0, 8);
+    culture.SetFavorPerTurnFromBuilding(1, 2);
+    culture.SetFavorPerTurnFromBuilding(0, 3);
+    culture.SetFavorPerTurnFromBuilding(2, -4);
+    culture.SetFavorPerTurnFromBuilding(3, 5);
+    check(culture.building_favor == std::vector<std::pair<Int,Int>>{{0,3},{1,2},{2,-4},{3,5}}
+          && !culture.GetFavorPerTurnFromBuilding(-1) && !culture.GetFavorPerTurnFromBuilding(7)
+          && culture.GetFavorPerTurnFromBuilding(2) == -4, "upsert and read signed building favor");
+    check(culture.CalcFavorPerTurnFromCurrentBuildings(player, 4) == 8,
+          "positive amounts only, skip pillage and include city pending deletion");
+    congress::Manager manager;
+    auto& delegate = manager.players[0];
+    delegate.id = 0;
+    delegate.tourism = culture.GetTourismIntoFavorCalculated(player);
+    delegate.buildings = culture.CalcFavorPerTurnFromCurrentBuildings(player, 4);
+    check(delegate.GetDiplomaticFavorPerTurn(manager, false).value_q8 == 11 * 256
+          && !f.gameplay.GetCallCount(), "whole culture contributions enter Congress favor");
 }
 
 void city_totals() {
@@ -284,6 +440,9 @@ void player_totals() {
     check(breakdown.base.Value() == 7 * 256 && breakdown.modifier.Value() == 1785
           && breakdown.Value() == 1916 && player.GetTourism() == 1916,
           "alliance percent reapplication loses one tick");
+    f.player.culture.AddTourismIntoFavor(1, 3);
+    check(f.player.culture.GetTourismIntoFavorCalculated(player) == 22,
+          "conversion preserves fractional alliance tourism");
     player.SetAllianceTourismMultiplier(-10);
     check(player.GetTourismFromAlliances() == -125 && player.GetTourism() == 1668,
           "negative multiplier and signed division");
@@ -305,6 +464,9 @@ int main() try {
     plots();
     wonder_output();
     great_works();
+    work_modifiers();
+    work_roster();
+    favor();
     city_totals();
     player_totals();
 } catch (const std::exception& error) {

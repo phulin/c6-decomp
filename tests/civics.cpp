@@ -1,5 +1,7 @@
 #include "c6/civics.hpp"
 #include "c6/policies.hpp"
+#include "c6/production.hpp"
+#include "c6/starting_grants.hpp"
 
 #include <array>
 #include <iostream>
@@ -114,6 +116,147 @@ void CheckPlayerReset() {
     player.Reset(game, p, rules);
     Check(player == expected && p.banned == std::vector<bool>{false, true, false, false},
         "reset rebuilds great works and preserves only the surviving ban prefix");
+}
+
+void CheckCultureInitialization() {
+    auto game = Example();
+    game.great_work_object_types = {4, 3};
+    c6::policies::Rules rules;
+    rules.policies.resize(2);
+    c6::policies::PlayerPolicies policies{rules};
+    PlayerCulture player{game};
+    c6::initialization::Player participant, observer;
+    participant.id = 9;
+    participant.ever_alive = true;
+    observer.id = 14;
+    player.EditCivicQueue().push_back(3);
+    Check(player.GetProgressingCivic() == 3, "editable civic queue is live");
+    policies.adopted = 5;
+    policies.banned[1] = true;
+    Check(PlayerCulture::GetTurnAdopted(policies) == 5, "read adoption turn from policy state");
+    player.Initialize(participant, game, policies, rules);
+    Check(&player.GetPlayer() == &participant && player.owner == 9 && player.archive_id == 0x170009u
+        && player.queue.empty() && policies.banned[1] && !PlayerCulture::GetTurnAdopted(policies),
+        "participant binding and full culture reset");
+    player.EditPlayer().score = 41;
+    player.Reset(game, policies, rules);
+    Check(participant.score == 41 && &player.GetPlayer() == &participant && player.archive_id == 0x170009u,
+        "live parent and archive survive reset");
+    player.EditCivicQueue() = {2};
+    player.Uninitialize();
+    Check(player.archive_id == UINT32_MAX && &player.GetPlayer() == &participant
+        && player.GetProgressingCivic() == 2, "only release archive ID");
+    player.Initialize(observer, game, policies, rules);
+    Check(player.owner == 14 && &player.EditPlayer() == &observer && player.archive_id == UINT32_MAX
+        && player.queue.empty(), "nonparticipant gets a new parent and reset without an archive");
+}
+
+void CheckCivicRequirements() {
+    auto game = Example();
+    auto& row = game.definitions[1];
+    row.hash = c6::initialization::MakeHash("CIVIC_TEST");
+    game.definitions[2].hash = row.hash;
+    game.unit_civics = {std::nullopt, "CIVIC_TEST", "CIVIC_UNKNOWN"};
+    game.improvement_civics = {"CIVIC_TEST", "CIVIC_UNKNOWN", std::nullopt};
+    PlayerCulture player{game};
+    Check(detail::UnitCivicMatches(row, row.hash) && !detail::UnitCivicMatches(row, 0)
+        && detail::ImprovementCivicMatches(row, row.hash) && !detail::ImprovementCivicMatches(row, 0),
+        "definition type hash predicates");
+    Check(!player.HasCivicsForUnit(game, -1) && !player.HasCivicsForImprovement(game, 3)
+        && player.HasCivicsForUnit(game, 0) && player.HasCivicsForImprovement(game, 2)
+        && player.HasCivicsForUnit(game, 2) && player.HasCivicsForImprovement(game, 1),
+        "missing definition fails, null or unknown prerequisite succeeds");
+    player.acquired[2] = true;
+    Check(!player.HasCivicsForUnit(game, 1) && !player.HasCivicsForImprovement(game, 0),
+        "first duplicate governs");
+    player.acquired[1] = true;
+    Check(player.HasCivicsForUnit(game, 1) && player.HasCivicsForImprovement(game, 0), "acquired");
+    game.nodes[1].active = false;
+    Check(!player.HasCivicsForUnit(game, 1) && !player.HasCivicsForImprovement(game, 0), "inactive civic");
+}
+
+void CheckCultureBombTriggers() {
+    PlayerCulture player{Example()};
+    Check(CultureBombTrigger{} == CultureBombTrigger{-1, -1, -1, true}, "trigger defaults");
+    std::array<c6::ZoningDefinition, 3> defs{};
+    defs[0].hash = 0x4321;
+    const std::array replacements{2, 1, 2};
+    c6::PlayerDistrictProduction districts{defs, {}};
+    districts.build_districts = replacements;
+    bool capture = true;
+    Check(!player.IsBuildingCultureBombTrigger(2, &capture) && capture
+        && !player.IsDistrictCultureBombTrigger(districts, 2, &capture) && capture,
+        "missing trigger leaves output untouched");
+    player.SetCultureBombConvertsCity(true);
+    Check(player.DoesCultureBombConvertsCity(), "conversion enabled");
+    player.SetCultureBombConvertsCity(false);
+    player.AddBuildingCultureBombTrigger(2, false);
+    player.AddDistrictCultureBombTrigger(0x4321, false);
+    player.AddImprovementCultureBombTrigger(2, true);
+    player.AddDistrictCultureBombTrigger(0, true);
+    player.AddDistrictCultureBombTrigger(0, true);
+    player.AddBuildingCultureBombTrigger(2, true);
+    player.AddImprovementCultureBombTrigger(2, true);
+    Check(!player.DoesCultureBombConvertsCity() && player.culture_bomb_triggers ==
+        std::vector<CultureBombTrigger>{{2,-1,-1,false}, {-1,0x4321,-1,false}, {-1,-1,2,true},
+            {-1,0,-1,true}, {-1,0,-1,true}, {2,-1,-1,true}, {-1,-1,2,true}},
+        "trigger fields and duplicates in insertion order");
+    capture = false;
+    Check(player.IsBuildingCultureBombTrigger(2, &capture) && capture && player.IsBuildingCultureBombTrigger(2),
+        "capture wins over earlier building trigger");
+    player.RemoveBuildingCultureBombTrigger(2, true);
+    Check(player.IsBuildingCultureBombTrigger(2, &capture) && !capture, "building removal matches flag");
+    player.RemoveDistrictCultureBombTrigger(2, true);
+    player.RemoveDistrictCultureBombTrigger(0, true);
+    Check(player.IsDistrictCultureBombTrigger(districts, 2, &capture) && capture
+        && player.IsDistrictCultureBombTrigger(districts, 2)
+        && !player.IsDistrictCultureBombTrigger(districts, 0), "resolve district only when querying");
+    player.RemoveDistrictCultureBombTrigger(0, true);
+    Check(player.IsDistrictCultureBombTrigger(districts, 2, &capture) && !capture,
+        "hashed district maps to replacement");
+    player.RemoveImprovementCultureBombTrigger(2, false);
+    player.RemoveImprovementCultureBombTrigger(2, true);
+    Check(player.culture_bomb_triggers == std::vector<CultureBombTrigger>{
+        {2,-1,-1,false}, {-1,0x4321,-1,false}, {-1,-1,2,true}}, "remove one exact trigger");
+}
+
+void CheckCultureModifiers() {
+    auto game = Example();
+    PlayerCulture player{game};
+    player.ChangeFreeCivicBoostWonderEra(INT32_MAX);
+    player.ChangeFreeCivicBoostWonderEra(1);
+    player.ChangeReligiousTourismReduction(50);
+    player.ChangeReligiousTourismReduction(-50);
+    player.ChangeOverallTourismReduction(INT32_MIN);
+    player.ChangeOverallTourismReduction(-1);
+    player.ChangeExtraTradeRouteTourismModifier(7);
+    player.ChangeExtraTradeRouteTourismModifier(-8);
+    player.SetAlwaysFullReligiousTourism(true);
+    Check(player.GetFreeCivicBoostWonderEra() == INT32_MIN && !player.GetReligiousTourismReduction()
+        && player.GetOverallTourismReduction() == INT32_MAX && player.GetExtraTradeRouteTourismModifier() == -1
+        && player.IsAlwaysFullReligiousTourism(), "signed counters wrap and allow negative totals");
+    player.SetAlwaysFullReligiousTourism(false);
+    Check(!player.IsAlwaysFullReligiousTourism(), "religious bypass clears");
+    c6::policies::Rules rules;
+    rules.governments.resize(3);
+    rules.governments[0].slots = {{1, 2}};
+    rules.governments[1].slots = {{2, 5}};
+    rules.governments[2].slots = {{1, 1}, {2, 1}};
+    player.ChangeOtherGovernmentIntoleranceModifier(3);
+    player.ChangeOtherGovernmentIntoleranceModifier(-7);
+    Check(player.GetOtherGovernmentIntoleranceModifier(rules, 0, 1) == -4
+        && !player.GetOtherGovernmentIntoleranceModifier(rules, 0, 2)
+        && !player.GetOtherGovernmentIntoleranceModifier(rules, -1, -1),
+        "distinct governments with equal slot row counts, regardless of slot totals");
+    player.ChangeOtherGovernmentIntoleranceMultiplier(-2);
+    Check(player.GetOtherGovernmentIntoleranceMultiplier() == -256, "whole change on Q8 multiplier");
+    player.ChangeOtherGovernmentIntoleranceMultiplier(0x1000001);
+    Check(player.GetOtherGovernmentIntoleranceMultiplier() == 0, "fixed point conversion wraps");
+    player.locations = {{4, 8}, {4, 7, 2}, {1, 2, 3}};
+    const auto& first = player.locations.front();
+    Check(first.MatchesPlot(4) && first.MatchesVisitorPlot(4) && !first.MatchesPlot(8)
+        && !first.MatchesVisitorPlot(8) && !player.GetTouristsAt(4) && player.GetTouristsAt(1) == 3
+        && !player.GetTouristsAt(8), "first matching plot only, empty or absent gives zero visitors");
 }
 
 void CheckGraph() {
@@ -367,14 +510,14 @@ void CheckTourismYield() {
     std::array cities{TourismCity{11, 2, 0, 50}, TourismCity{0, 1, 1, 25}, TourismCity{-5, 1}};
     TourismWorld world{majors[0], majors, 2, cities};
     owner.alliance_tourism_q8 = 17;
-    owner.extra_trade_route_modifier = 5;
+    owner.ChangeExtraTradeRouteTourismModifier(5);
     world.religion_created = 1;
     target.majority_religion = 2;
     target.era = 1;
-    other.religious_tourism_reduction = 30;
+    other.ChangeReligiousTourismReduction(30);
     // 11 -> 7 -> 3, plus two nonreligious and one in the second city.
     Check(owner.ComputeTourismOn(game, world, target) == 6 * 256 + 17, "two religious reductions");
-    owner.always_full_religious_tourism = true;
+    owner.SetAlwaysFullReligiousTourism(true);
     Check(owner.ComputeTourismOn(game, world, target) == 8 * 256 + 17,
         "full religious bypass leaves different-religion penalty");
     target.majority_religion = -1;
@@ -387,14 +530,14 @@ void CheckTourismYield() {
     target.government = 2;
     target.intolerance = -6;
     world.monopoly_bonus = 3;
-    other.overall_tourism_reduction = 13;
+    other.ChangeOverallTourismReduction(13);
     Check(owner.ComputeTourismOn(game, world, target) == 27 * 256 + 17,
         "trade, borders, different government, monopoly and overall modifier");
     target.government = 4;
     world.monopoly_bonus = -50;
     Check(owner.ComputeTourismOn(game, world, target) == 7287,
         "same government and negative monopoly ignored, fractional tourism retained");
-    other.overall_tourism_reduction = 250;
+    other.ChangeOverallTourismReduction(237);
     Check(owner.ComputeTourismOn(game, world, target) == 17, "alliance after floor");
     world.cities = {};
     Check(owner.ComputeTourismOn(game, world, target) == 17, "alliance with no city");
@@ -1035,6 +1178,10 @@ void CheckCapturedCases() {
 int main() {
     try {
         CheckPlayerReset();
+        CheckCultureInitialization();
+        CheckCivicRequirements();
+        CheckCultureBombTriggers();
+        CheckCultureModifiers();
         CheckGraph();
         CheckOwnership();
         CheckQueueReports();

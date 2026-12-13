@@ -4,6 +4,9 @@
 #include "c6/city_yield.hpp"
 #include "c6/great_people.hpp"
 #include "c6/policies.hpp"
+#include "c6/found_city.hpp"
+#include "c6/starting_grants.hpp"
+#include "c6/tourism.hpp"
 
 #include <algorithm>
 #include <bit>
@@ -108,6 +111,184 @@ Int PlayerCulture::GetModifiedBoost() const {
     return modified_boost;
 }
 
+// Linux XP2 RVA 0x24211f0
+void PlayerCulture::ChangeFreeCivicBoostWonderEra(Int delta) {
+    free_civic_boost_wonder_era = Wrap(Wide{free_civic_boost_wonder_era} + delta);
+}
+
+// Linux XP2 RVA 0x2a81530
+Int PlayerCulture::GetFreeCivicBoostWonderEra() const { return free_civic_boost_wonder_era; }
+
+// Linux XP2 RVA 0x2421540
+void PlayerCulture::SetAlwaysFullReligiousTourism(bool enabled) {
+    always_full_religious_tourism = enabled;
+}
+
+// Linux XP2 RVA 0x2a81430
+bool PlayerCulture::IsAlwaysFullReligiousTourism() const { return always_full_religious_tourism; }
+
+// Linux XP2 RVA 0x2421570
+void PlayerCulture::SetAutoThemedBuilding(Int type) { auto_themed_building = type; }
+
+// Linux XP2 RVA 0x27cb5e0
+Int PlayerCulture::GetAutoThemedBuilding() const { return auto_themed_building; }
+
+// Linux XP2 RVA 0x24217c0
+void PlayerCulture::ChangeOtherGovernmentIntoleranceMultiplier(Int whole) {
+    other_government_intolerance_multiplier_q8 =
+        Wrap(Wide{other_government_intolerance_multiplier_q8} + Q8(whole));
+}
+
+// Linux XP2 RVA 0x2a7c610
+Int PlayerCulture::GetOtherGovernmentIntoleranceMultiplier() const {
+    return other_government_intolerance_multiplier_q8;
+}
+
+// Linux XP2 RVA 0x2421810
+void PlayerCulture::ChangeOtherGovernmentIntoleranceModifier(Int delta) {
+    other_government_intolerance_modifier = Wrap(Wide{other_government_intolerance_modifier} + delta);
+}
+
+// Linux XP2 RVA 0x2a7c630
+Int PlayerCulture::GetOtherGovernmentIntoleranceModifier(
+    const policies::Rules& rules, Int first, Int second) const {
+    if (first == second) return 0;
+    const auto count = rules.governments.at(first).slots.size();
+    return count == rules.governments.at(second).slots.size() ? other_government_intolerance_modifier : 0;
+}
+
+// Linux XP2 RVA 0x2a812e0
+Int PlayerCulture::GetTurnAdopted(const policies::PlayerPolicies& state) { return state.adopted; }
+
+// Linux XP2 RVA 0x2421950
+void PlayerCulture::ChangeReligiousTourismReduction(Int delta) {
+    religious_tourism_reduction = Wrap(Wide{religious_tourism_reduction} + delta);
+}
+
+// Linux XP2 RVA 0x2a81420
+Int PlayerCulture::GetReligiousTourismReduction() const { return religious_tourism_reduction; }
+
+// Linux XP2 RVA 0x2421b70
+void PlayerCulture::ChangeExtraTradeRouteTourismModifier(Int delta) {
+    extra_trade_route_modifier = Wrap(Wide{extra_trade_route_modifier} + delta);
+}
+
+// Linux XP2 RVA 0x27cb430
+Int PlayerCulture::GetExtraTradeRouteTourismModifier() const { return extra_trade_route_modifier; }
+
+// Linux XP2 RVA 0x242ae70
+void PlayerCulture::ChangeAllGreatWorksTourismReplacement(Int value) {
+    all_great_works_tourism_modifier = value;
+}
+
+// Linux XP2 RVA 0x242aea0
+void PlayerCulture::ChangeAllGreatWorksYieldReplacement(Int value) {
+    all_great_works_yield_modifier = value;
+}
+
+// Linux XP2 RVA 0x2869d60
+Int PlayerCulture::GetAllGreatWorksYieldReplacement() const { return all_great_works_yield_modifier; }
+
+// Linux XP2 RVA 0x242b050
+void PlayerCulture::ChangeAutoThemedWondersWithXSlots(Int count) { auto_themed_wonder_slots = count; }
+
+// Linux XP2 RVA 0x2869c00
+Int PlayerCulture::GetAutoThemedWondersWithXSlots() const { return auto_themed_wonder_slots; }
+
+// Linux XP2 RVA 0x242b070
+void PlayerCulture::ChangeAutoThemedBuildingsWithXSlots(Int count) { auto_themed_building_slots = count; }
+
+// Linux XP2 RVA 0x2869c10
+Int PlayerCulture::GetAutoThemedBuildingsWithXSlots() const { return auto_themed_building_slots; }
+
+// Linux XP2 RVA 0x242c550
+void PlayerCulture::ChangeOverallTourismReduction(Int delta) {
+    overall_tourism_reduction = Wrap(Wide{overall_tourism_reduction} + delta);
+}
+
+// Linux XP2 RVA 0x2a814a0
+Int PlayerCulture::GetOverallTourismReduction() const { return overall_tourism_reduction; }
+
+// Linux XP2 RVA 0x2a7cc60
+void PlayerCulture::SetGreatWorkObjectTourismModifier(Int type, Int value) {
+    if (type == -1) return;
+    const auto it = std::ranges::find(great_work_tourism, type, &GreatWorkObjectTourismModifier::type);
+    if (it != great_work_tourism.end()) it->modifier = value;
+}
+
+// Linux XP2 RVA 0x2a7ccc0
+void PlayerCulture::ChangeGreatWorkObjectTourismModifier(Int type, Int delta) {
+    if (type == -1) return;
+    const auto it = std::ranges::find(great_work_tourism, type, &GreatWorkObjectTourismModifier::type);
+    if (it != great_work_tourism.end()) it->modifier = Wrap(Wide{it->modifier} + delta);
+}
+
+// Linux XP2 RVA 0x2a7cd90
+void PlayerCulture::SetGreatWorkObjectNoTourism(Int type, bool enabled) {
+    if (type == -1) return;
+    const auto it = std::ranges::find(great_work_tourism, type, &GreatWorkObjectTourismModifier::type);
+    if (it != great_work_tourism.end()) it->no_tourism = enabled;
+}
+
+// Linux XP2 RVA 0x2a7c6a0
+void PlayerCulture::AddTourismIntoFavor(Int tourism, Int favor) {
+    tourism_into_favor.emplace_back(tourism, favor);
+}
+
+// Linux XP2 RVA 0x2a7c6f0
+void PlayerCulture::RemoveTourismIntoFavor(Int tourism, Int favor) {
+    std::erase(tourism_into_favor, std::pair{tourism, favor});
+}
+
+// Linux XP2 RVA 0x2a7c7b0
+Int PlayerCulture::GetTourismIntoFavorCalculated(const tourism::Player& player) const {
+    if (tourism_into_favor.empty()) return 0;
+    auto amount = player.GetTourism();
+    for (const auto& [tourism, favor] : tourism_into_favor) {
+        const auto product = Wrap((Wide{amount} * Q8(favor)) >> 8);
+        const auto divisor = Q8(tourism);
+        if (!divisor) throw std::invalid_argument("zero tourism divisor");
+        amount = Wrap(Wide{product} * 256 / divisor);
+    }
+    return amount >> 8;
+}
+
+// Linux XP2 RVA 0x2a7ca10
+void PlayerCulture::SetFavorPerTurnFromBuilding(Int building, Int value) {
+    if (building == -1) return;
+    for (auto& [type, amount] : building_favor) {
+        if (type != building) continue;
+        amount = value;
+        return;
+    }
+    building_favor.emplace_back(building, value);
+}
+
+// Linux XP2 RVA 0x2a7cab0
+Int PlayerCulture::GetFavorPerTurnFromBuilding(Int building) const {
+    if (building != -1) {
+        for (const auto& [type, value] : building_favor)
+            if (type == building) return value;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2a7cb20
+Int PlayerCulture::CalcFavorPerTurnFromCurrentBuildings(
+    const tourism::Player& player, Int building_count) const {
+    Int total = 0;
+    for (Int type = 0; type < building_count; ++type) {
+        const auto amount = GetFavorPerTurnFromBuilding(type);
+        if (amount <= 0) continue;
+        for (const auto& city : player.cities) {
+            const auto& buildings = city.record.buildings;
+            if (buildings.HasBuilding(type) && !buildings.IsPillaged(type))
+                total = Wrap(Wide{total} + amount);
+        }
+    }
+    return total;
+}
+
 // Linux XP2 RVA 0x2420870
 void PlayerCulture::ChangeModifiedBoost(Int change) {
     modified_boost = Wrap(Wide{modified_boost} + change);
@@ -123,6 +304,27 @@ PlayerCulture::PlayerCulture(const GameCulture& game)
     for (auto type : game.great_work_object_types) great_work_tourism.emplace_back().type = type;
 }
 
+// Linux XP2 RVA 0x2a80080
+const initialization::Player& PlayerCulture::GetPlayer() const { return *parent; }
+
+// Linux XP2 RVA 0x2a80c00
+initialization::Player& PlayerCulture::EditPlayer() { return *parent; }
+
+// Linux XP2 RVA 0x203b960
+std::vector<CivicId>& PlayerCulture::EditCivicQueue() { return queue; }
+
+// Linux XP2 RVA 0x2a71d60
+void PlayerCulture::Initialize(initialization::Player& player, const GameCulture& game,
+                               policies::PlayerPolicies& state, const policies::Rules& rules) {
+    parent = &player;
+    owner = GetPlayer().id;
+    archive_id = player.IsParticipant() ? 0x170000u | static_cast<std::uint16_t>(owner) : UINT32_MAX;
+    Reset(game, state, rules);
+}
+
+// Linux XP2 RVA 0x2a71e00
+void PlayerCulture::Uninitialize() { archive_id = UINT32_MAX; }
+
 // Linux XP2 RVA 0x2a6f5e0
 void PlayerCulture::Reset(const GameCulture& game, policies::PlayerPolicies& state,
                           const policies::Rules& rules) {
@@ -137,6 +339,8 @@ void PlayerCulture::Reset(const GameCulture& game, policies::PlayerPolicies& sta
     fresh.effects = effects;
     fresh.boost_manager = boost_manager;
     fresh.owner = owner;
+    fresh.parent = parent;
+    fresh.archive_id = archive_id;
     fresh.resources = resources;
     *this = std::move(fresh);
 }
@@ -184,6 +388,114 @@ void PlayerCulture::SetGovernmentChangeConsidered(bool value, const std::functio
     if (government_change_considered == value) return;
     government_change_considered = value;
     if (value) update_blocking();
+}
+
+// Linux XP2 RVA 0x2a7d590
+bool detail::UnitCivicMatches(const Civic& civic, std::uint32_t hash) { return civic.hash == hash; }
+
+// Linux XP2 RVA 0x2a77f50
+bool PlayerCulture::HasCivicsForUnit(const GameCulture& game, Int unit) const {
+    if (!Valid(game.unit_civics, unit)) return false;
+    const auto& prerequisite = game.unit_civics[unit];
+    if (!prerequisite) return true;
+    const auto hash = initialization::MakeHash(prerequisite->c_str());
+    for (Int i = 0; i < Int(game.definitions.size()); ++i) {
+        const auto& civic = game.definitions[i];
+        if (civic.present && detail::UnitCivicMatches(civic, hash)) return HasCivic(game, i);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2a7d5d0
+bool detail::ImprovementCivicMatches(const Civic& civic, std::uint32_t hash) { return civic.hash == hash; }
+
+// Linux XP2 RVA 0x2a78150
+bool PlayerCulture::HasCivicsForImprovement(const GameCulture& game, Int improvement) const {
+    if (!Valid(game.improvement_civics, improvement)) return false;
+    const auto& prerequisite = game.improvement_civics[improvement];
+    if (!prerequisite) return true;
+    const auto hash = initialization::MakeHash(prerequisite->c_str());
+    for (Int i = 0; i < Int(game.definitions.size()); ++i) {
+        const auto& civic = game.definitions[i];
+        if (civic.present && detail::ImprovementCivicMatches(civic, hash)) return HasCivic(game, i);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2420a90
+void PlayerCulture::SetCultureBombConvertsCity(bool value) { culture_bomb_converts_city = value; }
+
+// Linux XP2 RVA 0x2be5b40
+bool PlayerCulture::DoesCultureBombConvertsCity() const { return culture_bomb_converts_city; }
+
+// Linux XP2 RVA 0x2a78750
+void PlayerCulture::AddBuildingCultureBombTrigger(Int type, bool capture_owned) {
+    culture_bomb_triggers.push_back({type, -1, -1, capture_owned});
+}
+
+// Linux XP2 RVA 0x2a787a0
+void PlayerCulture::AddDistrictCultureBombTrigger(Int type, bool capture_owned) {
+    culture_bomb_triggers.push_back({-1, type, -1, capture_owned});
+}
+
+// Linux XP2 RVA 0x2a787f0
+void PlayerCulture::AddImprovementCultureBombTrigger(Int type, bool capture_owned) {
+    culture_bomb_triggers.push_back({-1, -1, type, capture_owned});
+}
+
+namespace {
+void RemoveTrigger(std::vector<CultureBombTrigger>& triggers, Int CultureBombTrigger::*field,
+                   Int type, bool capture_owned) {
+    const auto it = std::ranges::find_if(triggers, [&](const auto& row) {
+        return row.*field == type && row.capture_owned == capture_owned;
+    });
+    if (it != triggers.end()) triggers.erase(it);
+}
+
+template<class Resolve>
+bool FindTrigger(std::span<const CultureBombTrigger> triggers, Int type, bool* capture_owned,
+                 Resolve resolve) {
+    bool found = false;
+    for (const auto& row : triggers) {
+        if (resolve(row) != type) continue;
+        if (!capture_owned) return true;
+        if (row.capture_owned) {
+            *capture_owned = true;
+            return true;
+        }
+        found = true;
+    }
+    if (found) *capture_owned = false;
+    return found;
+}
+} // namespace
+
+// Linux XP2 RVA 0x2a78840
+void PlayerCulture::RemoveBuildingCultureBombTrigger(Int type, bool capture_owned) {
+    RemoveTrigger(culture_bomb_triggers, &CultureBombTrigger::building, type, capture_owned);
+}
+
+// Linux XP2 RVA 0x2a788e0
+void PlayerCulture::RemoveDistrictCultureBombTrigger(Int type, bool capture_owned) {
+    RemoveTrigger(culture_bomb_triggers, &CultureBombTrigger::district, type, capture_owned);
+}
+
+// Linux XP2 RVA 0x2a78980
+void PlayerCulture::RemoveImprovementCultureBombTrigger(Int type, bool capture_owned) {
+    RemoveTrigger(culture_bomb_triggers, &CultureBombTrigger::improvement, type, capture_owned);
+}
+
+// Linux XP2 RVA 0x2a78a20
+bool PlayerCulture::IsBuildingCultureBombTrigger(Int type, bool* capture_owned) const {
+    return FindTrigger(culture_bomb_triggers, type, capture_owned,
+        [](const auto& row) { return row.building; });
+}
+
+// Linux XP2 RVA 0x2a78aa0
+bool PlayerCulture::IsDistrictCultureBombTrigger(const PlayerDistrictProduction& districts,
+                                                 Int type, bool* capture_owned) const {
+    return FindTrigger(culture_bomb_triggers, type, capture_owned,
+        [&](const auto& row) { return districts.GetBuildDistrict(row.district); });
 }
 
 // Linux XP2 RVA 0x2a73e70
@@ -653,10 +965,25 @@ void PlayerCulture::ChangeTourismModifier(Int delta) {
     tourism_modifier = Wrap(Wide{tourism_modifier} + delta);
 }
 
+// Linux XP2 RVA 0x2a7d610
+bool TourismLocation::MatchesPlot(Int index) const { return plot == index; }
+
+// Linux XP2 RVA 0x2a7de10
+bool TourismLocation::MatchesVisitorPlot(Int index) const { return plot == index; }
+
+// Linux XP2 RVA 0x2a79df0
+Int PlayerCulture::GetTouristsAt(Int plot) const {
+    for (const auto& location : locations)
+        if (location.MatchesVisitorPlot(plot)) return location.visitors.value_or(0);
+    return 0;
+}
+
 // Linux XP2 RVA 0x2a79c70
 void PlayerCulture::AddTourismAtPlot(Int plot, Int amount) {
     const Int value = WholePercent(amount, 100LL + GetTourismModifier());
-    const auto found = std::ranges::find(locations, plot, &TourismLocation::plot);
+    const auto found = std::ranges::find_if(locations, [=](const auto& location) {
+        return location.MatchesPlot(plot);
+    });
     if (found == locations.end()) {
         locations.push_back({plot, value});
     } else {
@@ -679,8 +1006,8 @@ Int PlayerCulture::ComputeTourismOn(const GameCulture& game, const TourismWorld&
     for (const auto& city : world.cities) {
         Int religious = city.religious;
         if (religious > 0) {
-            const Int reduction = other.culture.religious_tourism_reduction;
-            if (reduction > 0 && !always_full_religious_tourism) {
+            const Int reduction = other.culture.GetReligiousTourismReduction();
+            if (reduction > 0 && !IsAlwaysFullReligiousTourism()) {
                 religious = WholePercent(religious, 100LL - reduction);
             }
             if (world.religion_created != -1 && other.majority_religion != -1
@@ -698,7 +1025,7 @@ Int PlayerCulture::ComputeTourismOn(const GameCulture& game, const TourismWorld&
     }
     if (total > 0) {
         Wide modifier = 0;
-        if (other.trade_route) modifier += Wide{game.trade_route_bonus} + extra_trade_route_modifier;
+        if (other.trade_route) modifier += Wide{game.trade_route_bonus} + GetExtraTradeRouteTourismModifier();
         if (other.open_borders_from) modifier += game.open_borders_bonus;
         const auto& owner = world.owner;
         if (owner.government != -1 && other.government != -1 && owner.government != other.government) {
@@ -706,7 +1033,7 @@ Int PlayerCulture::ComputeTourismOn(const GameCulture& game, const TourismWorld&
             modifier += Wide{combined} * game.conflicting_government_multiplier;
         }
         modifier += std::max(0, world.monopoly_bonus.value_or(0));
-        const Int change = std::max(-100, Wrap(modifier - other.culture.overall_tourism_reduction));
+        const Int change = std::max(-100, Wrap(modifier - other.culture.GetOverallTourismReduction()));
         // The Q8 product is narrowed before the division by 100.
         total = Wrap((Wide{total} * Q8(Wrap(100LL + change))) >> 8) / 100;
     }
