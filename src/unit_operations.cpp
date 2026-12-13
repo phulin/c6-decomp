@@ -448,6 +448,7 @@ std::shared_ptr<Parameters> MoveTo::MakeParameters() const {
 // Linux XP2 RVA 0x2d289d0
 void UnitOperation::Init(std::int32_t player, movement::Id id, const Request& order, InsertMode insert) {
     owner = player;
+    component_type = 1;
     unit = id;
     request = order;
     mode = insert;

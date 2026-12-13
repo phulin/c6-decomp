@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <iostream>
+#include <sstream>
 #include <stdexcept>
 
 namespace {
@@ -230,6 +231,20 @@ void operation_requests() {
     for (const auto& params : {b, p, r}) {
         check(params->Read({{uo::key::improvement, farm_hash}}) && params->improvement == farm &&
               params->Read({}) && params->improvement == -1, "typed improvement read and reset");
+    }
+    for (const auto& params : {b, p, r}) {
+        params->improvement = farm;
+        params->modifiers = 23;
+        std::stringstream saved;
+        params->WriteStream(saved);
+        params->improvement = -1;
+        params->modifiers = 0;
+        params->ReadStream(saved);
+        check(saved.str().size() == 12 && params->improvement == farm && params->modifiers == 23,
+              "improvement stream");
+        for (int i = 0; i < 4; ++i)
+            check(static_cast<unsigned char>(saved.str()[8 + i]) == ((farm_hash >> (8 * i)) & 255),
+                  "improvement hash byte");
     }
     const uo::Arguments args{{uo::key::improvement, farm_hash}, {uo::key::modifiers, 23}};
     ops::Request request;

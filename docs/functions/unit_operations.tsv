@@ -99,3 +99,46 @@ rva	implementation	test	status	limits
 0x2dc8580	c6::religious_units::xp2::SpreadReligion::Create	tests/unit_pillage.cpp operation_requests	implemented	-
 0x2dc8550	c6::religious_units::xp2::SpreadReligion::Register	tests/unit_pillage.cpp operation_requests	implemented	-
 0x2db8e20	c6::unit_upgrade::Operation::GetOperationType	tests/unit_upgrade.cpp operation	implemented	-
+0x2d28970	c6::skip_turn::UnitOperation::UnitOperation	tests/unit_operations.cpp streams	implemented	-
+0x2d28cc0	c6::skip_turn::UnitOperation::GetInstanceName	tests/unit_operations.cpp streams	implemented	-
+0x2d28d90	c6::skip_turn::UnitOperation::CreateMessage	tests/unit_operations.cpp streams	implemented	-
+0x2d4fed0	c6::skip_turn::WriteSavedDirective	tests/unit_operations.cpp streams	implemented	-
+0x2d4ff00	c6::skip_turn::ReadSavedDirective	tests/unit_operations.cpp streams	implemented	-
+0x2d4fdb0	c6::skip_turn::WriteActivity	tests/unit_operations.cpp streams	implemented	-
+0x2d4fde0	c6::skip_turn::ReadActivity	tests/unit_operations.cpp streams	implemented	-
+0x2d4fe10	c6::skip_turn::WriteAutomation	tests/unit_operations.cpp streams	implemented	-
+0x2d4fe40	c6::skip_turn::ReadAutomation	tests/unit_operations.cpp streams	implemented	-
+0x2d965a0	c6::skip_turn::BaseHandler::Write	tests/unit_operations.cpp streams, archived_skip	implemented	Requires matching registered payload types. Unsupported parameter streams throw.
+0x2d96630	c6::skip_turn::BaseHandler::Read	tests/unit_operations.cpp streams, archived_skip	implemented	Requires matching registered payload types. Unsupported parameter streams throw.
+0x2d28c40	c6::unit_operations::Codec::WriteType	tests/unit_operations.cpp streams	implemented	-
+0x2d28c80	c6::unit_operations::Codec::ReadType	tests/unit_operations.cpp streams	implemented	-
+0x2d28c60	c6::unit_operations::Codec::WriteDirective	tests/unit_operations.cpp streams	implemented	-
+0x2d28ca0	c6::unit_operations::Codec::ReadDirective	tests/unit_operations.cpp streams	implemented	-
+0x2d28cd0	c6::unit_operations::Codec::WriteMode	tests/unit_operations.cpp streams	implemented	-
+0x2d28cf0	c6::unit_operations::Codec::ReadMode	tests/unit_operations.cpp streams	implemented	-
+0x2d28880	c6::unit_operations::Codec::WriteRequest	tests/unit_operations.cpp streams, archived_skip	implemented	Requires matching registered payload types. Unsupported parameter streams throw.
+0x2d288d0	c6::unit_operations::Codec::ReadRequest	tests/unit_operations.cpp streams, archived_skip	implemented	Requires matching registered payload types. Unsupported parameter streams throw.
+0x2d28ab0	c6::unit_operations::Codec::PutInBufferBody	tests/unit_operations.cpp streams, archived_skip	implemented	Requires matching registered payload types. Unsupported parameter streams throw.
+0x2d28af0	c6::unit_operations::Codec::SetFromBufferBody	tests/unit_operations.cpp streams, archived_skip	implemented	Requires matching registered payload types. Unsupported parameter streams throw.
+0x2da66b0	c6::unit_operations::Codec::WriteQueue	tests/unit_operations.cpp streams, archived_skip	implemented	Native missing-handler branch skips only the hash. No generic record length.
+0x2da6780	c6::unit_operations::Codec::ReadQueue	tests/unit_operations.cpp streams, archived_skip	implemented	Native missing-handler branch skips only the hash. No generic record length.
+0x2d4ee10	c6::WriteImprovement	tests/unit_pillage.cpp operation_requests	implemented	-
+0x2d4ee40	c6::ReadImprovement	tests/unit_pillage.cpp operation_requests	implemented	-
+0x2d4f5e0	c6::WriteRoute	tests/builder_operations.cpp requests	implemented	-
+0x2d4f610	c6::ReadRoute	tests/builder_operations.cpp requests	implemented	-
+0x2d4ee80	c6::WriteResource	tests/trade_operations.cpp parameters	implemented	-
+0x2d4eeb0	c6::ReadResource	tests/trade_operations.cpp parameters	implemented	-
+0x2dc20c0	c6::unit_operations::BuildParameters::WriteStream	tests/unit_pillage.cpp operation_requests	implemented	-
+0x2dc2100	c6::unit_operations::BuildParameters::ReadStream	tests/unit_pillage.cpp operation_requests	implemented	-
+0x2da5280	c6::unit_operations::PillageParameters::WriteStream	tests/unit_pillage.cpp operation_requests	implemented	-
+0x2da52c0	c6::unit_operations::PillageParameters::ReadStream	tests/unit_pillage.cpp operation_requests	implemented	-
+0x2daa160	c6::unit_operations::RepairParameters::WriteStream	tests/unit_pillage.cpp operation_requests	implemented	-
+0x2daa1a0	c6::unit_operations::RepairParameters::ReadStream	tests/unit_pillage.cpp operation_requests	implemented	-
+0x2dc3b50	c6::builder::AdjacentParameters::WriteStream	tests/builder_operations.cpp requests	implemented	-
+0x2dc3ba0	c6::builder::AdjacentParameters::ReadStream	tests/builder_operations.cpp requests	implemented	-
+0x2d98d30	c6::builder::RouteParameters::WriteStream	tests/builder_operations.cpp requests	implemented	-
+0x2d98d70	c6::builder::RouteParameters::ReadStream	tests/builder_operations.cpp requests	implemented	-
+0x2da04c0	c6::trade_operations::MakeTradeRoute::ClassParameters::WriteStream	tests/trade_operations.cpp parameters	implemented	-
+0x2da0520	c6::trade_operations::MakeTradeRoute::ClassParameters::ReadStream	tests/trade_operations.cpp parameters	implemented	-
+0x2d20ec0	c6::message_stream::PutInBuffer	tests/unit_operations.cpp streams, archived_skip	implemented	Requires matching registered payload types. Unsupported parameter streams throw.
+0x2d20ef0	c6::message_stream::SetFromBuffer	tests/unit_operations.cpp streams, archived_skip	implemented	Requires matching registered payload types. Unsupported parameter streams throw.

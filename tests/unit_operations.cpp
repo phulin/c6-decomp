@@ -1,7 +1,9 @@
 #include "c6/unit_operations.hpp"
 #include "c6/rest_repair.hpp"
+#include "c6/message_stream.hpp"
 
 #include <iostream>
+#include <sstream>
 #include <stdexcept>
 #include <utility>
 
@@ -207,6 +209,89 @@ void requests() {
           "message copies request and shares parameters");
 }
 
+std::string words(std::initializer_list<Hash> fields) {
+    std::string bytes;
+    for (Hash word : fields)
+        for (int i = 0; i < 32; i += 8) bytes += static_cast<char>(word >> i);
+    return bytes;
+}
+
+void streams() {
+    Fixture f;
+    Codec codec{f.registry};
+    auto message = UnitOperation::CreateMessage();
+    check(message->type == 0x8c0f3f36 && message->name == UnitOperation::GetInstanceName() &&
+          message->name == "UnitOperation" && message->owner == -1 && !message->component_type &&
+          message->unit == UINT32_MAX && message->request.runtime_id == -1, "operation constructor");
+    auto move = MoveTo::MakeRequest(f.context, 85, 58, 4104);
+    move.append = move.from_user = true;
+    move.directive = 3;
+    move.parameters->modifiers = -5;
+    message->Init(4, 15794187, move, InsertMode::prepend);
+    std::stringstream bytes;
+    c6::message_stream::PutInBuffer(bytes, codec, *message);
+    check(bytes.str() == words({0x8c0f3f36, 0x10004, 15794187, 1, 3, 4104,
+                                1, 85, 58, 0xfffffffb, 3}), "Move To packet");
+    UnitOperation decoded;
+    c6::message_stream::SetFromBuffer(bytes, codec, decoded);
+    const auto& order = decoded.request;
+    check(decoded.owner == 4 && decoded.component_type == 1 && decoded.unit == 15794187 &&
+          decoded.mode == InsertMode::prepend && order.runtime_id == 1 && order.directive == 3 &&
+          order.flags == 4104 && !order.append && !order.from_user &&
+          order.parameters != move.parameters && order.parameters->target == PlotCoord{85, 58} &&
+          order.parameters->modifiers == -5, "decoded metadata and typed location");
+    std::stringstream scalar;
+    Codec::WriteType(scalar, -2);
+    Codec::WriteDirective(scalar, -3);
+    Codec::WriteMode(scalar, InsertMode::clear);
+    check(Codec::ReadType(scalar) == -2 && Codec::ReadDirective(scalar) == -3 &&
+          Codec::ReadMode(scalar) == InsertMode::clear, "raw request enums");
+    std::stringstream bare;
+    Codec::WriteRequest(bare, SkipTurn::MakeRequest(f.context));
+    codec.ReadRequest(bare, decoded.request);
+    check(!order.parameters && order.runtime_id == 2 && order.directive == -1 &&
+          bare.str() == words({2, UINT32_MAX, 0}), "bare request without sentinel");
+
+    std::vector<Node> queue{{move, 591, awake, -1}, {2, 592, operation, 4}};
+    std::stringstream archive;
+    codec.WriteQueue(archive, queue);
+    check(archive.str() == words({1, 2, move_to_hash, 2, 3, 4104, 591, awake, UINT32_MAX,
+          1, 85, 58, 0xfffffffb, skip_hash, 2, UINT32_MAX, 0, 592, operation, 4, 0}),
+          "queue stores hashes and saved activity with null sentinel");
+    const Definitions reversed({{skip_hash}, {move_to_hash}});
+    Registry other{reversed};
+    other.Initialize();
+    other.RegisterAvailable();
+    Codec receiver{other};
+    std::vector<Node> loaded{{9, 1, 2, 3}};
+    receiver.ReadQueue(archive, loaded);
+    check(loaded.size() == 3 && loaded.front().runtime_id == 9 && loaded[1].runtime_id == 1 &&
+          loaded[1].directive == 3 && loaded[1].push_turn == 591 && loaded[1].previous_activity == awake &&
+          loaded[1].parameters->modifiers == -5 && loaded[1].parameters->target == PlotCoord{85, 58} &&
+          loaded[2] == Node{0, 592, operation, 4}, "append in order and rebind the Skip Turn slot");
+    std::stringstream body;
+    const auto& skip = *other.GetHandler(0);
+    Node restored;
+    check(skip.Write(body, loaded[2]) && skip.Read(body, restored) &&
+          restored.previous_activity == operation && restored.previous_automation == 4 &&
+          restored.push_turn == 592 && !restored.parameters, "current node");
+    std::istringstream legacy(words({1, 7, 12, 31, 55}));
+    check(skip.Read(legacy, restored) && restored.directive == 7 && restored.flags == 12 &&
+          restored.previous_activity == UINT32_MAX && restored.previous_automation == -1 &&
+          legacy.peek() == EOF, "legacy node omits saved state and consumes ignored marker");
+    std::istringstream short_node(words({1, 1, move_to_hash, 2, 0}));
+    bool failed = false;
+    try { receiver.ReadQueue(short_node, loaded); }
+    catch (const std::runtime_error&) { failed = true; }
+    check(failed && loaded.size() == 3, "no partial node on short payload");
+    std::stringstream missing;
+    receiver.WriteQueue(missing, {{5, 1, 2, 3}});
+    check(missing.str() == words({1, 1}), "missing handler omits the entry after writing count");
+    std::istringstream unknown(words({1, 1, custom}));
+    receiver.ReadQueue(unknown, loaded);
+    check(loaded.size() == 3, "unknown hash adds no node");
+}
+
 void queue() {
     Fixture f;
     auto& m = f.manager;
@@ -289,7 +374,10 @@ void archived_skip() {
     const auto old = MoveTo::MakeRequest(f.context, 85, 58, 4104);
     check(old.runtime_id == 19 && old.flags == 4104 && old.parameters->modifiers == 4104,
           "loaded Move To identity");
-    f.orders.queue.emplace_back(old, 591, awake, -1);
+    std::stringstream saved;
+    Codec{registry}.WriteQueue(saved, {{old, 591, awake, -1}});
+    check(saved.str().size() == 52, "one queued Move To");
+    Codec{registry}.ReadQueue(saved, f.orders.queue);
     const Cache cache{registry, f.cache.turn_active, f.cache.broadcast, f.cache.find};
     RequestUnitOperation(cache, 0, f.context.unit_id, skip_hash, {});
     check(f.messages.size() == 1 && !f.lookups && f.events.empty() && f.orders.queue.size() == 1,
@@ -297,7 +385,15 @@ void archived_skip() {
     const auto& message = f.messages.front();
     check(message.mode == InsertMode::use_request && message.request == Operation{36} &&
           !message.request.append && !message.request.from_user, "observed Skip Turn request");
-    check(message.Execute([](Id owner) { return owner == 0; }, cache.find) == Result::started &&
+    // core-component-execute-3.json, matching SHA-256 for Queue and Receive.
+    Codec codec{registry};
+    std::stringstream packet;
+    c6::message_stream::PutInBuffer(packet, codec, message);
+    check(packet.str() == words({0x8c0f3f36, 65536, 15794187, 36, UINT32_MAX, 0, 0}),
+          "archived Skip Turn packet");
+    UnitOperation received;
+    c6::message_stream::SetFromBuffer(packet, codec, received);
+    check(received.Execute([](Id owner) { return owner == 0; }, cache.find) == Result::started &&
           f.unit.activity == 75236491 && f.unit.formation == 16842764 && f.unit.remaining_q8 == 256 &&
           f.orders.automation == -1 && f.orders.timer == 0 && f.orders.queue.empty() &&
           f.path.path.empty() && f.path.location == PlotCoord{-9999, -9999} && f.blocking == 1,
@@ -317,6 +413,7 @@ int main() {
         definitions();
         registration();
         requests();
+        streams();
         queue();
         admission();
         archived_skip();

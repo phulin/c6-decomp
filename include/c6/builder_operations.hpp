@@ -64,6 +64,8 @@ struct Routes {
 };
 
 struct RouteParameters final : skip_turn::Parameters {
+    void WriteStream(std::ostream&) const override;
+    void ReadStream(std::istream&) override;
     const Routes& routes;
     Id route = 0; // MakeParameters zeroes the payload before construction.
     explicit RouteParameters(const Routes&);
@@ -71,6 +73,8 @@ struct RouteParameters final : skip_turn::Parameters {
 };
 
 struct AdjacentParameters final : skip_turn::Parameters {
+    void WriteStream(std::ostream&) const override;
+    void ReadStream(std::istream&) override;
     unit_operations::Improvements definitions;
     explicit AdjacentParameters(const World&);
     bool Read(const unit_operations::Arguments&) override;

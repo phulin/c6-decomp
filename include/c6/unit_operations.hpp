@@ -57,6 +57,8 @@ struct Disabled {
 };
 
 struct SingleLocation final : ops::Parameters {
+    void WriteStream(std::ostream&) const override;
+    void ReadStream(std::istream&) override;
     [[nodiscard]] PlotCoord AsLocation() const;
     void SetAsLocation(Id x, Id y);
     bool Read(const Arguments&) override;
@@ -70,18 +72,24 @@ struct Improvements {
 };
 
 struct BuildParameters final : ops::Parameters {
+    void WriteStream(std::ostream&) const override;
+    void ReadStream(std::istream&) override;
     Improvements definitions;
     explicit BuildParameters(const builder::World& world) : definitions{world} {}
     bool Read(const Arguments&) override;
 };
 
 struct PillageParameters final : ops::Parameters {
+    void WriteStream(std::ostream&) const override;
+    void ReadStream(std::istream&) override;
     Improvements definitions;
     explicit PillageParameters(const builder::World& world) : definitions{world} {}
     bool Read(const Arguments&) override;
 };
 
 struct RepairParameters final : ops::Parameters {
+    void WriteStream(std::ostream&) const override;
+    void ReadStream(std::istream&) override;
     Improvements definitions;
     explicit RepairParameters(const builder::World& world) : definitions{world} {}
     bool Read(const Arguments&) override;
@@ -134,6 +142,22 @@ private:
     const Definitions& definitions;
     std::vector<std::unique_ptr<ops::BaseHandler>> handlers;
     std::map<Hash, Id> ids;
+};
+
+struct Codec {
+    const Registry& registry;
+    static void WriteType(std::ostream&, Id);
+    static Id ReadType(std::istream&);
+    static void WriteDirective(std::ostream&, Id);
+    static Id ReadDirective(std::istream&);
+    static void WriteMode(std::ostream&, ops::InsertMode);
+    static ops::InsertMode ReadMode(std::istream&);
+    static void WriteRequest(std::ostream&, const ops::Request&);
+    void ReadRequest(std::istream&, ops::Request&) const;
+    void PutInBufferBody(std::ostream&, const ops::UnitOperation&) const;
+    void SetFromBufferBody(std::istream&, ops::UnitOperation&) const;
+    void WriteQueue(std::ostream&, const std::vector<ops::Node>&) const;
+    void ReadQueue(std::istream&, std::vector<ops::Node>&) const;
 };
 
 struct Cache {

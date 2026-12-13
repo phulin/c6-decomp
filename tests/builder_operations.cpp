@@ -4,6 +4,7 @@
 #include "c6/unit_pillage.hpp"
 
 #include <iostream>
+#include <sstream>
 #include <stdexcept>
 
 namespace {
@@ -207,6 +208,12 @@ void requests() {
     check(f.registry.MakeRequest(route_hash, {{0x27394309, 0x4444}, {uo::key::modifiers, 17}}, out) &&
           route.GetRequestRouteType(out.parameters) == 1 && out.parameters->modifiers == 17,
           "inherited route parameter reader");
+    std::stringstream route_bytes;
+    out.parameters->WriteStream(route_bytes);
+    direct.ReadStream(route_bytes);
+    check(direct.route == 1 && direct.modifiers == 17 &&
+          route_bytes.str() == std::string("\1\0\0\0\x11\0\0\0\x44\x44\0\0", 12),
+          "route hash follows modifiers");
     check(route.MakeRequest(f.registry, out) && out.runtime_id == 0 && out.parameters &&
           route.GetRequestRouteType(out.parameters) == 0, "fresh route parameters");
     BuildImprovementAdjacent adjacent(f.build);
@@ -225,6 +232,11 @@ void requests() {
     check(adjacent.MakeRequest(f.registry, 0x2011, home, out) && out.runtime_id == 2 &&
           out.parameters->target == home && out.parameters->improvement == 0x2011 &&
           before->improvement == 0, "explicit request preserves supplied key and replaces parameters");
+    std::stringstream adjacent_bytes;
+    out.parameters->WriteStream(adjacent_bytes);
+    supplied.ReadStream(adjacent_bytes);
+    check(supplied.improvement == 1 && supplied.target == home && adjacent_bytes.str().size() == 20,
+          "adjacent improvement hash and plot");
 }
 
 void forest() {

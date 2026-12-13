@@ -66,8 +66,8 @@ engine run or archived outcome comparison. The selected handlers have no
 direct random calls. External effects such as visibility, culture bombs,
 stockpile subscribers and worker inputs can change additional state or use
 RNG. The implementation omits observer and local visual reports, the
-adjacent city report, descriptive preview text, engine allocation details
-and wire serialization. The manager passes no preview output. The direct
+adjacent city report, descriptive preview text and engine allocation details.
+[Unit operations](unit_operations.md) covers route and adjacent improvement streams. The manager passes no preview output. The direct
 planting eligibility helper exposes a missing civic by ID. Invalid pointers,
 malformed definition graphs and mismatched live worlds are outside the
 supported inputs.

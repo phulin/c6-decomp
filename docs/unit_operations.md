@@ -81,6 +81,38 @@ files or implement all operation classes. Archive tracking and logging are
 omitted. These functions make no direct RNG draws. Handler and script effects
 can consume RNG.
 
+## Operation messages and saved queues
+
+Use `message_stream::PutInBuffer` and `SetFromBuffer` with a
+`unit_operations::Codec` and a `skip_turn::UnitOperation`. The caller
+selects the message class before decoding. The 32-bit message type
+precedes the unit component ID, runtime slot, directive, flags, optional
+parameter body and insertion mode. A request with no parameters has no
+placeholder. The append and from-user flags stay local.
+
+`WriteQueue` writes version 1 and the count. Each entry starts with a
+handler hash. Version 2 nodes include directive, flags, push turn,
+saved activity and saved automation. Older nodes omit the two saved
+enums. A parameterless node writes a zero word. `ReadQueue` resolves
+each hash against the receiving registry and appends completed entries.
+Clear the destination before loading a replacement queue.
+
+Use matching handlers for all entries. A missing handler on write leaves
+the count intact but emits no entry. On read the native branch consumes
+only the hash, which can misalign the next read. These low-level methods
+assume trusted, compatible inputs. Short reads and unsupported parameter
+classes throw. The implemented parameters cover locations, unit targets,
+build and adjacent improvements, routes, pillage, repair and trade routes.
+Definition references travel as hashes. Script variants remain external.
+
+The 28-byte Skip Turn test vector hashes to
+`5c262073a0b62b252c10ca562ca765faff535bc0e6bdf78c4f41f331498f288a`,
+matching both recorded packets in `evidence/linux/core-component-execute-3.json`.
+The test restores a locally encoded Move To queue, decodes Skip Turn and
+executes the resulting order. The other stream tests use synthetic data
+and the layouts in `linux-unit-wire-operations.md` and
+`linux-move-to-native-contract.md`.
+
 ## Evidence and checks
 
 The supplied c6-re notes `linux-operation-registry.md`,

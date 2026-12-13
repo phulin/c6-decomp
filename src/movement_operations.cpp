@@ -113,6 +113,13 @@ namespace {
 struct UnitTarget final : ops::Parameters {
     formation_commands::SingleUnit unit;
 
+    void WriteStream(std::ostream& out) const override {
+        unit_commands::Codec::WriteUnit(out, unit.target, modifiers);
+    }
+    void ReadStream(std::istream& in) override {
+        unit_commands::Codec::ReadUnit(in, unit.target, modifiers);
+    }
+
     bool Read(const unit_operations::Arguments& args) override {
         unit_commands::Values values;
         for (auto [key, value] : args) values.scalars.emplace(key, Id(value));

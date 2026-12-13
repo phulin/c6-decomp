@@ -49,6 +49,8 @@ struct MakeTradeRoute : ops::BaseHandler {
         PlotCoord origin{-9999, -9999};
         Int attached;
         explicit ClassParameters(Resources);
+        void WriteStream(std::ostream&) const override;
+        void ReadStream(std::istream&) override;
         bool Read(const unit_operations::Arguments&) override;
         void SetAsLocation0(PlotCoord destination);
         void SetAsLocation1(PlotCoord from);

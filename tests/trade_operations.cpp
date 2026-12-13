@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <iostream>
+#include <sstream>
 #include <stdexcept>
 
 namespace {
@@ -188,6 +189,15 @@ void parameters() {
     const auto* next = handler.GetParameters(request.parameters.get());
     check(next->origin == from && next->target == to && next->GetResource() == 1 && next->modifiers == 42,
           "both coordinates and resolved resource");
+    std::stringstream saved;
+    const unit_operations::Codec codec{f.registry};
+    codec.WriteQueue(saved, {{request, 25, ops::awake, -1}});
+    std::vector<ops::Node> restored;
+    codec.ReadQueue(saved, restored);
+    const auto* loaded = handler.GetParameters(restored.at(0).parameters.get());
+    check(saved.str().size() == 64 && saved.str().substr(60) == std::string("\x34\x12\0\xf0", 4) &&
+          loaded->origin == from && loaded->target == to && loaded->attached == 1 && loaded->modifiers == 42,
+          "saved trade operation resolves resource hash after both coordinates");
 }
 
 void admission() {

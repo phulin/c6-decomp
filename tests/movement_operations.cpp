@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <iostream>
+#include <sstream>
 #include <stdexcept>
 
 namespace {
@@ -260,6 +261,13 @@ void move_to_unit() {
           f.lookups.empty(), "incomplete component ID skips lookup");
     check(f.handlers.MakeRequest(handler.GetHash(), {{owner_key, 0x10000}, {id_key, second}}, order),
           "unit request");
+    std::stringstream packet;
+    order.parameters->modifiers = 17;
+    registry::Codec codec{f.handlers};
+    codec.WriteRequest(packet, order);
+    order.parameters.reset();
+    codec.ReadRequest(packet, order);
+    check(packet.str().size() == 28 && order.parameters->modifiers == 17, "single unit wire request");
     f.a.context.immobile = true;
     check(handler.CanStart(actor, order, home, false) && f.lookups.back() == std::pair{0, second} &&
           !handler.CanStart(actor, order, away, true), "target mobility, signed owner and preview plot");

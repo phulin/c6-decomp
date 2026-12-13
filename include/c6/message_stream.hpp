@@ -66,4 +66,20 @@ inline std::istream& Read(std::istream& input, PlotCoord& plot) {
     return Read(input, plot.y);
 }
 
+// A caller has already selected the incoming message class before SetFromBuffer.
+template<class Codec, class Message>
+// Linux XP2 RVA 0x2d20ec0
+void PutInBuffer(std::ostream& out, const Codec& codec, const Message& message) {
+    Write(out, message.type);
+    codec.PutInBufferBody(out, message);
+}
+
+template<class Codec, class Message>
+// Linux XP2 RVA 0x2d20ef0
+void SetFromBuffer(std::istream& in, const Codec& codec, Message& message) {
+    std::uint32_t type;
+    Read(in, type);
+    codec.SetFromBufferBody(in, message);
+}
+
 } // namespace c6::message_stream

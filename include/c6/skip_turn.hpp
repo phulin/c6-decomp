@@ -4,7 +4,9 @@
 
 #include <cstdint>
 #include <functional>
+#include <iosfwd>
 #include <map>
+#include <string_view>
 #include <memory>
 #include <optional>
 #include <vector>
@@ -65,6 +67,8 @@ struct Parameters {
 
     [[nodiscard]] std::int32_t GetModifiers() const;
     virtual ~Parameters() = default;
+    virtual void WriteStream(std::ostream&) const;
+    virtual void ReadStream(std::istream&);
     virtual bool Read(const unit_operations::Arguments&) = 0;
 };
 
@@ -213,6 +217,8 @@ struct BaseHandler {
     // Local registration helper for built-in and supplied handlers.
     explicit BaseHandler(std::uint32_t operation_hash) : hash(operation_hash) {}
     virtual ~BaseHandler() = default;
+    bool Write(std::ostream&, const Node&) const;
+    bool Read(std::istream&, Node&) const;
     const std::uint32_t hash;
     [[nodiscard]] std::uint32_t GetHash() const;
 
@@ -282,11 +288,19 @@ enum class Result { empty, missing_actor, missing_handler, insertion_vetoed, que
 
 // The actor lookup stays separate from the operation manager for undeliverable messages.
 struct UnitOperation {
-    std::int32_t owner;
-    movement::Id unit;
+    std::uint32_t type;
+    std::string_view name;
+    std::int32_t owner = -1;
+    std::int16_t component_type = 0;
+    movement::Id unit = UINT32_MAX;
     Request request;
     InsertMode mode = InsertMode::use_request;
 
+    UnitOperation();
+    UnitOperation(std::int32_t player, movement::Id id, const Request& order, InsertMode insert)
+        : UnitOperation() { Init(player, id, order, insert); }
+    static std::string_view GetInstanceName();
+    static std::unique_ptr<UnitOperation> CreateMessage();
     void Init(std::int32_t owner, movement::Id, const Request&, InsertMode);
     [[nodiscard]] bool GetUnreadiesTurn() const;
     Result Execute(const std::function<bool(std::int32_t)>& valid_owner,
