@@ -1,4 +1,5 @@
 #include "c6/hotseat.hpp"
+#include "c6/found_city.hpp"
 #include "c6/movement_definitions.hpp"
 #include "c6/starting_grants.hpp"
 #include "c6/unit_activation.hpp"
@@ -136,6 +137,7 @@ void admission() {
     Scenario s;
     s.reject("builders 1");
     s.reject("unit 0");
+    s.reject("improve 0 65536 0");
     s.reject("move 0 65536 503");
     s.run("step");
     s.reject("builders");
@@ -164,6 +166,65 @@ void costs_and_wrap() {
                       "end 0", "step"}) s.run(line);
     s.move(1, 484, 0);
     check(!s.session.units().layer_zero_counts.at(527), "wrapped path cleared the intermediate tile");
+}
+
+void improvements() {
+    Scenario s;
+    s.run("builders");
+    s.reject("improve 0 65536 0");
+    s.run("step");
+    s.run("step");
+    const auto& city = s.session.capital(0);
+    const auto& rules = city.yields->rules;
+    const auto& unit = s.session.units().players.at(0).units.at(builder_id);
+    s.reject("improve 0 65536 0");
+    s.move(0, 503, 256);
+    for (auto order : {"improve 0 65536 1", "improve 1 65536 0", "improve 0 0 0",
+                       "improve 0 65536 -1", "improve 0 65536 2", "improve 0 65536 0 extra"})
+        s.reject(order);
+    const auto before = city.yields->GetYield(0);
+    s.run("improve 0 65536 0");
+    check(unit.build_charges == 2 && rules.plots.at(503).improvement == 0 &&
+          city.yields->GetYield(0) == before + 256 && city.citizens.IsPlotWorked(rules.map, rules.map.GetPlot(503)) &&
+          unit.GetOperationQueue().empty(), "Farm consumes a charge, adds food and reallocates a citizen");
+    s.reject("move 0 65536 502");
+    s.reject("improve 0 65536 0");
+    const auto food = city.city.growth.GetFood();
+    s.run("end 0");
+    s.run("step");
+    s.move(1, 523, 0);
+    s.reject("improve 1 65536 1");
+    for (auto line : {"end 1", "end 62", "step", "end 63", "step", "step", "step"}) s.run(line);
+    check(city.city.growth.GetFood() == food + 3 * 256 && unit.build_charges == 2,
+          "improved plot feeds the next city activation");
+    s.reject("improve 0 65536 0");
+    s.session.player(0).treasury.SetGoldBalance(50 * 256);
+    s.run("buy-plot 0 9 547");
+    s.run("buy-plot 0 9 546");
+    s.run("move 0 65536 547");
+    s.run("improve 0 65536 0");
+    check(unit.build_charges == 1 && CityGrowth::GetHousingFromImprovements(city.growth.housing) == 1,
+          "two Farms on working plots supply one housing");
+    s.run("end 0");
+    s.run("step");
+    s.reject("improve 1 65536 1");
+    s.run("research 1 0");
+    for (auto line : {"end 1", "end 62", "step", "end 63", "step", "step", "step"}) s.run(line);
+    s.run("move 0 65536 546");
+    s.run("improve 0 65536 0");
+    check(unit.operations.IsDelayedDeath() && !unit.build_charges && s.run("unit 0") == "-1\n" &&
+          !s.session.units().occupants.GetUnitCount(rules.map.GetPlotXY(546), 0) &&
+          rules.plots.at(546).improvement == 0, "final charge removes the Builder from the map");
+    s.reject("move 0 65536 502");
+    s.reject("improve 0 65536 0");
+    s.run("end 0");
+    s.run("step");
+    const auto& other = s.session.capital(1);
+    const auto production = other.yields->GetYield(1);
+    s.run("improve 1 65536 1");
+    check(rules.plots.at(523).improvement == 1 && other.yields->GetYield(1) == production + 256 &&
+          unit.build_charges == 0 && s.session.units().players.at(1).units.at(builder_id).build_charges == 2,
+          "research unlocks Mine on rough terrain and raises production");
 }
 
 void walking() {
@@ -224,7 +285,7 @@ void walking() {
 } // namespace
 
 int main() {
-    try { definitions(); admission(); costs_and_wrap(); walking(); }
+    try { definitions(); admission(); costs_and_wrap(); walking(); improvements(); }
     catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;

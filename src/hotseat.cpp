@@ -241,6 +241,8 @@ struct GameSession::Hotseat final : Services, orders::Effects {
         py::DistrictState district{0, true};
         std::vector<WorkerPlot> plots = std::vector<WorkerPlot>(found_city::CityHexspace::GetNumPlots());
         GrowthBuilding growth[3]{};
+        static constexpr ImprovementHousingRule housing[]{{1, 2}, {0, 0}};
+        GrowthPlots area{city, host.terrain, host.cities.plots, housing};
         score::BuildingDefinition buildings[3]{};
         score::CityView view{city.city, city.buildings};
         BuildingWork work{.center = center};
@@ -304,6 +306,8 @@ WorkerInputs GameSession::Hotseat::Capital::workers() {
     for (std::size_t i = 0; i < plots.size(); ++i) {
         const auto& tile = host.cities.plots.at(city.plot_state.plots[i]);
         plots[i].owner = tile.owner;
+        plots[i].improvement = tile.improvement;
+        plots[i].improvement_owner = tile.improvement_owner;
         plots[i].working_city_matches = tile.working == city.key;
     }
     return population.workers;
@@ -439,6 +443,8 @@ GameSession::Hotseat::Hotseat(Game& source, Hash first, Hash second)
     defs.terrain_changes = {{111, {py::food, 1}}, {112, {py::food, 2}}, {112, {py::production, 1}},
                             {113, {py::food, 2}}, {113, {py::production, 1}}};
     defs.districts = {{py::city_center}};
+    defs.improvements = {{init::MakeHash("IMPROVEMENT_FARM"), {{defs.types.food, 1}}},
+                         {init::MakeHash("IMPROVEMENT_MINE"), {{defs.types.production, 1}}}};
     cities.plots.resize(map.GetPlotCount());
     for (Hash i = 0; i < map.GetPlotCount(); ++i)
         cities.plots[i].terrain = terrain.plots[i].terrain = 1;
@@ -510,7 +516,6 @@ void GameSession::Hotseat::external_step(Id id, ActivationStep step) {
 void GameSession::Hotseat::refresh_decisions(Id id) {
     auto& player = players.at(id);
     auto& current = player.pending.decisions;
-    if (units) units->refresh(id, current);
     if (auto it = capitals.find(id); it != capitals.end()) {
         const auto& city = it->second.city;
         player.target = city.GetComponentID();
@@ -848,7 +853,11 @@ void game_command(std::istream& input, std::ostream& output, GameSession& sessio
         finish(fields);
         require(!live.units && live.turns.new_game);
         auto& units = live.units.emplace(live.cities, live.context, live);
-        for (auto& [id, capital] : live.capitals) units.add(live.players.at(id).roster, capital.city);
+        for (auto& [id, capital] : live.capitals) {
+            units.add(live.players.at(id).roster, capital.city);
+            live.terrain.cities.push_back(capital.city.plot_state);
+            capital.city.growth.housing.area = &capital.area;
+        }
     } else if (command == "step" || command == "status") {
         finish(fields);
         if (command == "step") live.step();
@@ -859,6 +868,11 @@ void game_command(std::istream& input, std::ostream& output, GameSession& sessio
             require(live.units && live.capitals.contains(id));
             live.units->inspect(id, output);
             return;
+        } else if (command == "improve") {
+            const auto unit = number<Hash>(fields);
+            const auto type = number<Id>(fields);
+            finish(fields);
+            require(live.units && live.units->improve(id, unit, type));
         } else if (command == "move") {
             const auto unit = number<Hash>(fields);
             const auto plot = number<Id>(fields);

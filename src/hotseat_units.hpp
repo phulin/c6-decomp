@@ -1,6 +1,8 @@
 #pragma once
 
+#include "c6/builder.hpp"
 #include "c6/city_transfer.hpp"
+#include "c6/espionage.hpp"
 #include "c6/messages.hpp"
 #include "c6/unit_activation.hpp"
 
@@ -18,10 +20,19 @@ class HotseatUnits final : public skip_turn::Effects {
     const Map& map;
     messages::Context& messages;
     player_operations::Effects& effects;
-    unit_operations::Definitions rows{{{skip_turn::move_to_hash}}};
+    builder::World build;
+    unit_operations::Definitions rows{{{skip_turn::move_to_hash}, {builder::BuildImprovement::GetOperationHash()}}};
     unit_operations::Registry handlers{rows};
     unit_operations::Cache cache;
     ResourceClimate climate;
+    struct Experience {
+        PlayerPromotions promotions;
+        bool ready = false, notify = false;
+        UnitExperience state;
+        Experience(Unit& unit, Random& random)
+            : promotions{random, 5, {}, {}}, state{unit, unit.health, promotions, ready, notify} {}
+    };
+    std::map<Unit*, Experience> experience;
     std::vector<movement::Plot> plots;
     std::vector<std::vector<const movement::Unit*>> occupants;
 
@@ -39,7 +50,6 @@ class HotseatUnits final : public skip_turn::Effects {
         TurnUnit turn;
         UnitActivation maintenance;
         UnitStart start;
-        UnitDecision decision;
 
         Actor(HotseatUnits&, Unit&, city_transfer::Roster&);
     };
@@ -55,7 +65,7 @@ class HotseatUnits final : public skip_turn::Effects {
 public:
     HotseatUnits(found_city::World&, messages::Context&, player_operations::Effects&);
     void add(city_transfer::Roster&, const found_city::Record&);
-    void refresh(Id, PlayerDecisions&);
+    bool improve(Id, Hash, Id type);
     bool move(Id, Hash, Id plot);
     void inspect(Id, std::ostream&) const;
 };

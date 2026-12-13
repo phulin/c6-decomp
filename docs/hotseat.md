@@ -68,7 +68,7 @@ a different roster.
 
 ```sh
 printf '%s\n' 'setup 11 22 33' 'city 9 1 0' 'city 6 1 0' 'hotseat 9 6' \
-  builders 'unit 0' step step 'move 0 65536 504' 'unit 0' 'end 0' step \
+  builders step step 'move 0 65536 503' 'improve 0 65536 0' 'unit 0' 'end 0' step \
   'move 1 65536 523' 'unit 1' | target/cpp/c6-decomp game
 ```
 
@@ -85,11 +85,17 @@ printf '%s\n' 'setup 11 22 33' 'city 9 1 0' 'city 6 1 0' 'hotseat 9 6' \
   terrain, ownership and map occupants. Placement updates the live map
   container and the layer-zero counts. Activation restores each owner's
   movement and checks the same unit operation queue.
+* `improve player unit_id index` sends the [Build Improvement](builder.md)
+  operation for the Builder's current tile. A Farm (0) on ordinary owned land
+  adds one food. Two Farms assigned to a city give one housing. A Mine (1)
+  on owned rough land requires technology 0 and adds one production. Building
+  ends movement and consumes a charge. The final charge removes the Builder
+  from the map and `unit` returns −1 while the roster retains the delayed death.
 * All land is visible. Each Builder has three charges and two movement
   points (512 Q8). Plots 501 and 523 cost two points to enter. Other land
   costs one, including both capitals under the city cost cap. Both players
   enforce borders at peace. Synthetic terrain, costs, visibility and the
-  Builder row are scenario inputs. The session has no building improvements,
+  Builder row are scenario inputs. The session has no other improvements,
   other unit orders, expulsion after annexation, sight updates or combat.
 
 The [three definition getters](functions/hotseat_units.tsv) read signed

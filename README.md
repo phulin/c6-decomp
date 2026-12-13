@@ -60,6 +60,7 @@ printf '%s\n' 'setup 11 22 33' 'city 9 1 3839' 'city 6 1 0' 'hotseat 9 6' \
 | `hotseat first_id second_id` | Create players 0 and 1 and cityless slots 62 and 63. |
 | `builders` | Before the first `step`, place one [Builder](docs/hotseat.md#builder-orders) at each capital. |
 | `unit player` | Read the Builder’s ID, formation ID, plot index, layer, unit and formation movement Q8, charges, formation moved flag and queue size. |
+| `improve player unit_id index` | Spend a charge on a Farm (0) or Mine (1) at the Builder’s location. Mines require technology 0. |
 | `move player unit_id plot_index` | Send the ready human’s Builder to a legal destination reachable this turn. |
 | `status` | Read turn, phase, active player, human readiness and pending message flag. |
 | `step` | Deliver a pending completion or perform one game update. Stops at a decision. |

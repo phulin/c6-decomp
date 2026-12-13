@@ -1,6 +1,5 @@
 #include "hotseat_units.hpp"
 
-#include "c6/builder.hpp"
 #include "c6/movement_definitions.hpp"
 #include "c6/upkeep.hpp"
 
@@ -24,13 +23,27 @@ constexpr std::array<mv::TerrainDefinition, 3> terrain_costs{{{2}, {1}, {2}}};
 HotseatUnits::HotseatUnits(found_city::World& world, messages::Context& context,
                            player_operations::Effects& host)
     : cities(world), grants(cities.grants), map(*grants.game.map), messages(context), effects(host),
+      build{cities, *cities.yield_rules},
       cache{handlers, [this](Id id) { return messages.turns.players.at(id).IsTurnActive(); },
             [this](const auto& packet) { messages.BroadcastMessage(packet, orders::Codec{handlers}); },
             [this](Id owner, Hash id) { return find(owner, id); }},
       plots(map.GetPlotCount()), occupants(map.GetPlotCount()) {
     handlers.Initialize();
     if (!op::MoveTo::Register(handlers)) throw std::logic_error("missing Move To");
+    if (!builder::BuildImprovement::Register(handlers, build))
+        throw std::logic_error("missing Build Improvement");
+    build.definitions.resize(2);
+    for (auto& row : build.definitions) row.units.push_back({0});
+    build.definitions[0].terrains = {{1}};
+    build.definitions[0].housing = {1, 2};
+    build.definitions[1].terrains = {{2}};
+    build.definitions[1].tech = 0;
+    for (auto& tile : build.tiles) tile.area = 0;
+    build.areas[0].counts.resize(build.definitions.size());
     messages.manager.BindUnitOperations(cache, [this](Id owner) { return actors.contains(owner); });
+    grants.experience = [this](Unit& unit) -> UnitExperience& {
+        return experience.try_emplace(&unit, unit, grants.game.gameplay).first->second.state;
+    };
     grants.operation_definitions = &rows;
     grants.types = {{.hash = init::MakeHash("UNIT_BUILDER"),
                      .formation_class = init::MakeHash("FORMATION_CLASS_CIVILIAN"),
@@ -152,12 +165,13 @@ HotseatUnits::Actor::Actor(HotseatUnits& w, Unit& record, city_transfer::Roster&
     maintenance.units.emplace(unit.id, UnitMaintenance{turn});
     roster.manager.upkeep->unit_activation = &maintenance;
     start.actors.emplace(unit.id, UnitStartActor{turn, manager});
-    roster.manager.unit_start = &start;
+    start.Bind(roster, w.messages.effects);
 }
 
 op::Manager* HotseatUnits::find(Id owner, Hash id) {
     auto it = actors.find(owner);
-    if (it == actors.end() || it->second.unit.GetID() != id) return nullptr;
+    if (it == actors.end() || it->second.unit.GetID() != id ||
+        it->second.unit.operations.IsDelayedDeath()) return nullptr;
     auto& actor = it->second;
     auto& context = actor.context;
     auto& turns = messages.turns;
@@ -169,14 +183,17 @@ op::Manager* HotseatUnits::find(Id owner, Hash id) {
     return &actor.manager;
 }
 
-void HotseatUnits::refresh(Id id, PlayerDecisions& player) {
-    if (!actors.contains(id)) return;
-    auto& a = actors.at(id);
-    const auto& ops = a.unit.operations;
-    a.decision = {a.unit.HasProcessedTurn(), a.unit.health.delayed_death, a.moving.NeedsAttention(),
-                  a.moving.CanMove(), a.manager.CanCyclePast(), a.manager.IsReadyToMove(),
-                  ops.IsAutomated(), a.unit.ai_type, a.group.HasMoved()};
-    player.units = {&a.decision, 1};
+bool HotseatUnits::improve(Id owner, Hash id, Id type) {
+    if (Hash(type) >= build.definitions.size() || !messages.PlayerDecisionReady(owner)) return false;
+    auto* actor = find(owner, id);
+    if (!actor || !actor->IsReadyToMove()) return false;
+    const auto hash = builder::BuildImprovement::GetOperationHash();
+    const orders::Arguments args{{orders::key::improvement, build.yields.defs.improvements.at(type).hash}};
+    const orders::UnitOperations api{cache};
+    if (!api.CanStart(owner, id, hash, args, false)) return false;
+    api.Request(owner, id, hash, args);
+    messages.ProcessMessages();
+    return true;
 }
 
 bool HotseatUnits::move(Id owner, Hash id, Id plot) {
@@ -199,6 +216,10 @@ bool HotseatUnits::move(Id owner, Hash id, Id plot) {
 
 void HotseatUnits::inspect(Id owner, std::ostream& out) const {
     const auto& a = actors.at(owner);
+    if (a.unit.operations.IsDelayedDeath()) {
+        out << "-1\n";
+        return;
+    }
     out << a.unit.GetID() << ' ' << a.group.GetID() << ' ' << a.unit.GetPlot(map)->index << ' '
         << a.unit.GetLocationLayer(grants.occupants) << ' ' << a.moving.GetMovesRemaining() << ' '
         << a.group.GetMovesRemaining() << ' ' << builder::GetBuildCharges(a.unit) << ' '
