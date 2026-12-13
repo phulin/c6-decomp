@@ -744,86 +744,46 @@ std::istream& PlayerUnitStream::Read(std::istream& in) const {
     auto& production = manager.training.player;
     auto& entries = production.entries;
     auto& promotions = manager.promotions;
-    const auto version = take<Id>(in);
-    if (version < 1 || version > units_version) throw std::invalid_argument("unsupported player units version");
+    if (take<Id>(in) != units_version) throw std::invalid_argument("unsupported player units version");
     ReadContainer(in);
     const auto hashes = unit_hashes(unit.grants);
     entries.resize(hashes.size());
     get_entries(in, hashes, entries, &Entry::cost);
     get_entries(in, hashes, entries, &Entry::multiplier_q8);
     get_entries(in, hashes, entries, &Entry::extra_copies);
-    if (version >= 19) get_array(in, unit.types.promotion_classes, manager.wall_attack_by_class);
-    else if (version >= 16) get_list(in, manager.wall_attack_by_class, [&](Id& value) { get(in, value); });
-    if (version >= 10) get_array(in, hashes, production.build_disabled);
-    else production.build_disabled.assign(hashes.size(), false);
-    versioned(in, version, 10, manager.no_settling);
-    versioned(in, version, 11, manager.no_foreign_heal);
-    versioned(in, version, 11, manager.no_neutral_heal);
-    if (version >= 7) {
-        owner.on_district.clear();
-        for (auto n = take<Hash>(in); n; --n) {
-            auto& district = owner.on_district[take<Hash>(in)];
-            for (auto m = take<Hash>(in); m; --m) {
-                const auto type = take<Hash>(in);
-                district[type] = take<Hash>(in);
-            }
+    get_array(in, unit.types.promotion_classes, manager.wall_attack_by_class);
+    get_array(in, hashes, production.build_disabled);
+    get(in, manager.no_settling, manager.no_foreign_heal, manager.no_neutral_heal);
+    owner.on_district.clear();
+    for (auto n = take<Hash>(in); n; --n) {
+        auto& district = owner.on_district[take<Hash>(in)];
+        for (auto m = take<Hash>(in); m; --m) {
+            const auto type = take<Hash>(in);
+            district[type] = take<Hash>(in);
         }
-    } else if (version >= 5) {
-        std::vector<Id> obsolete;
-        get_array(in, hashes, obsolete);
     }
     auto read_type = [&](Id& type) { type = index_of(hashes, take<Hash>(in)); };
-    if (version >= 3) {
-        const auto size = take<Id>(in);
-        if (size < 0) throw std::invalid_argument("negative unit free pass count");
-        // Version 3 also carries ReadArray's element count.
-        const auto count = version == 3 ? take<Hash>(in) : Hash(size);
-        production.free_passes.clear();
-        for (Hash i = 0; i < count; ++i) {
-            Id type;
-            read_type(type);
-            if (i < Hash(size)) production.free_passes.push_back(type);
-        }
-        if (count < Hash(size)) throw std::invalid_argument("short legacy unit pass array");
-    }
-    if (version >= 22) get_list(in, manager.embark_passes, read_type);
+    const auto size = take<Id>(in);
+    if (size < 0) throw std::invalid_argument("negative unit free pass count");
+    production.free_passes.clear();
+    for (Id i = 0; i < size; ++i) production.free_passes.push_back(index_of(hashes, take<Hash>(in)));
+    get_list(in, manager.embark_passes, read_type);
     get(in, manager.extra_build);
-    manager.extra_build_by_type.resize(hashes.size());
-    if (version >= 21) get_array(in, hashes, manager.extra_build_by_type);
-    else if (manager.extra_build > 0)
-        owner.ChangeExtraBuildCharges(index_of(hashes, 0x11d57532), manager.extra_build);
-    get(in, manager.extra_spread);
-    versioned(in, version, 6, manager.embarked_modifier);
-    versioned(in, version, 12, manager.upgrade_on_conquest);
+    get_array(in, hashes, manager.extra_build_by_type);
+    get(in, manager.extra_spread, manager.embarked_modifier, manager.upgrade_on_conquest);
     get_list(in, promotions.selections, [&](auto& row) { ReadSelection(in, row); });
     get_list(in, promotions.proposed, [&](auto& row) { ReadProposed(in, row); });
-    if (version >= 20) get_list(in, owner.base_promotions, [&](auto& row) { ReadBase(in, row); });
-    if (version >= 2) get_list(in, promotions.unlimited, read_type);
-    // The two old v3 enum arrays are consumed before the v4 defaults overwrite them.
-    if (version == 3) for (int i = 0; i < 8; ++i) take<Id>(in);
-    for (auto& civic : production.unlock_civics) civic = version >= 4 ? index_of(civics, take<Hash>(in)) : -1;
-    for (auto& tech : production.unlock_techs) tech = version >= 4 ? index_of(technologies, take<Hash>(in)) : -1;
-    versioned(in, version, 9, owner.peak_units, owner.GetCount());
-    if (version >= 8) {
-        for (bool land : {true, false}) for (bool corps : {true, false})
-            get(in, owner.formation_strength[land][corps]);
-    }
-    versioned(in, version, 13, manager.wall_attack);
-    versioned(in, version, 18, owner.album_sales_modifier);
-    versioned(in, version, 15, production.banned, PurchaseYield::none);
-    versioned(in, version, 15, production.favored, PurchaseYield::none);
-    versioned(in, version, 15, production.favored_modifier_q8);
-    versioned(in, version, 17, manager.upgrade_cost_q8);
-    if (version >= 14) get_entries(in, hashes, entries, &Entry::resource_cost);
-    else {
-        for (std::size_t i = 0; i < entries.size(); ++i) {
-            const auto& def = manager.training.definitions[i];
-            if (def.strategic_resource != -1 && def.resource_cost)
-                entries[i].resource_cost = AdjustWholeForGameSpeed(manager.training.economic, *def.resource_cost);
-        }
-    }
-    if (version >= 18) get_array(in, resources, manager.fuel_demands);
-    else manager.fuel_demands.assign(resources.size(), 0);
+    get_list(in, owner.base_promotions, [&](auto& row) { ReadBase(in, row); });
+    get_list(in, promotions.unlimited, read_type);
+    for (auto& civic : production.unlock_civics) civic = index_of(civics, take<Hash>(in));
+    for (auto& tech : production.unlock_techs) tech = index_of(technologies, take<Hash>(in));
+    get(in, owner.peak_units);
+    for (bool land : {true, false}) for (bool corps : {true, false})
+        get(in, owner.formation_strength[land][corps]);
+    get(in, manager.wall_attack, owner.album_sales_modifier, production.banned, production.favored,
+        production.favored_modifier_q8, manager.upgrade_cost_q8);
+    get_entries(in, hashes, entries, &Entry::resource_cost);
+    get_array(in, resources, manager.fuel_demands);
 
     manager.training.SetCanEverTrain(traits);
     if (!manager.training.creation) owner.build_units = production.build_units;

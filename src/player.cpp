@@ -604,64 +604,43 @@ std::ostream& PlayerStream::WritePrefix(std::ostream& out, const Player& player)
     return Write(out, m.tiles);
 }
 
-// Prefix of ReadPlayer, including the historical version conversions.
+// Prefix of ReadPlayer. Validate the local version and owner before invoking
+// the influence-map hook, which XP2 calls before reading the header.
 // Linux XP2 RVA 0x2b4f490
 Id PlayerStream::ReadPrefix(std::istream& in, Player& player) const {
     using message_stream::Read;
     if (!player.game) throw std::logic_error("unbound player in archive reader");
-    if (initialize_influence_map) initialize_influence_map(player);
     Id version, owner;
     Read(in, version);
+    if (version != 47) throw std::invalid_argument("unsupported player version");
     ReadPlayerID(in, owner);
     if (owner != player.id) throw std::invalid_argument("player ID differs from manager entry");
+    if (initialize_influence_map) initialize_influence_map(player);
     Read(in, player.location);
     Read(in, player.score);
     auto& m = player.modifiers;
-    auto field = [&](Id& value, Id introduced) {
-        if (version >= introduced) Read(in, value);
-        else value = 0;
-    };
-    field(m.pillage_district, 7);
-    field(m.pillage_improvement, 7);
-    if (version <= 43) {
-        m.pillage_district = Id(Hash(m.pillage_district) * 100 - 100);
-        m.pillage_improvement = Id(Hash(m.pillage_improvement) * 100 - 100);
-    }
-    field(m.district_percent, 8);
-    field(m.project_percent, 17);
-    field(m.wonder_percent, 8);
-    for (auto& score : m.scenario_scores) field(score, 12);
-    field(m.levy_tokens, 25);
-    Id unused;
-    if (version >= 26 && version <= 34) Read(in, unused);
-    field(m.golden_age_routes, 27);
-    field(m.foreign_continent_routes, 39);
-    if (version == 34) Read(in, unused);
-    if (version >= 28 && version <= 34) Read(in, unused);
-    field(m.ignore_strategic_resource_levied, 30);
-    field(m.healing_from_dispersal, 45);
-    if (version >= 32 && version <= 34) {
-        Read(in, unused);
-        Read(in, unused);
-    }
-    if (version >= 33 && version <= 34) Read(in, unused);
+    Read(in, m.pillage_district);
+    Read(in, m.pillage_improvement);
+    Read(in, m.district_percent);
+    Read(in, m.project_percent);
+    Read(in, m.wonder_percent);
+    for (auto& score : m.scenario_scores) Read(in, score);
+    Read(in, m.levy_tokens);
+    Read(in, m.golden_age_routes);
+    Read(in, m.foreign_continent_routes);
+    Read(in, m.ignore_strategic_resource_levied);
+    Read(in, m.healing_from_dispersal);
     auto& turn = player.game->turn_state(player.id);
     ReadBlocking(in, turn.blocking_state);
     Read(in, turn.alive);
     Read(in, player.ever_alive);
     Read(in, turn.active);
     Read(in, turn.simultaneous);
-    if (version >= 21) Read(in, player.circumnavigated);
-    else player.circumnavigated = false;
-    if (version <= 19) {
-        bool obsolete;
-        Read(in, obsolete);
-    }
+    Read(in, player.circumnavigated);
     Read(in, player.military_combat_adjacency);
-    if (version >= 4) ReadDifficulty(in, player.difficulty);
-    else player.difficulty = -1;
-    player.move_capital_district = version >= 24 ? districts.Read(in) : -1;
-    player.move_capital_project = version >= 31 ? projects.Read(in) : -1;
+    ReadDifficulty(in, player.difficulty);
+    player.move_capital_district = districts.Read(in);
+    player.move_capital_project = projects.Read(in);
     Read(in, m.tiles);
     player.game->InitializeLists();
     return version;

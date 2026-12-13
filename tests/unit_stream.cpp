@@ -651,7 +651,7 @@ void promotion_records() {
           base.type == warrior && !base.promotion && base.count == -4 && data.peek() == EOF,
           "promotion records decode");
     std::stringstream missing;
-    put(missing, 1, 8004, 11, 2, 8004, 5, 3, 0x10003, 8005, 7);
+    put(missing, 22, 8004, 11, 22, 8004, 5, 22, 0x10003, 8005, 7);
     f.list.ReadSelection(missing, choice);
     f.list.ReadProposed(missing, offered);
     f.list.ReadBase(missing, base);
@@ -695,17 +695,15 @@ void slot_stream() {
         check(rejected, "bad table, slot, owner, endpoint or duplicate free entry");
         f.unchanged_rng();
     }
-    for (bool with_version : {false, true}) {
-        Roster f;
-        std::stringstream old;
-        if (with_version) put(old, 0x10000, 16);
-        put(old, 1, 1);
-        source.codec.Write(old, u, source.moving(u));
-        if (with_version) put(old, 0xa0000);
-        f.list.ReadContainer(old);
-        check(old.peek() == EOF && f.owner.FindByID(1)->id == u.id &&
-              f.owner.AddUnitSlot()->id == (with_version ? 0xb0000u : 0x10000u), "legacy sparse table");
-        f.unchanged_rng();
+    const auto released = target.owner.unit_slots.released;
+    for (Hash tag : {0u, 1u, 0x10000u, 0x10002u}) {
+        std::stringstream bad;
+        put(bad, tag);
+        rejected = false;
+        try { target.list.ReadContainer(bad); } catch (const std::invalid_argument&) { rejected = true; }
+        check(rejected && bad.tellg() == 4 && target.owner.GetCount() == 3 &&
+              target.owner.FindByID(1) == loaded && target.owner.unit_slots.serial == 0x80000 &&
+              target.owner.unit_slots.released == released, "unsupported unit table leaves live slots intact");
     }
     source.unchanged_rng();
     target.unchanged_rng();
@@ -811,14 +809,11 @@ void reload_units() {
           old->trade.key.id == u.id && old->archaeology.unit == u.id &&
           resets == std::vector<Hash>{0x30001} && discarded.empty(),
           "occupied slot resets under old identity and rekeys both nodes with borrowed views");
-    owner.unit_slots.serial = 0x90000;
-    auto* retained = owner.AddUnitSlotAt(0x40003);
-    std::stringstream legacy;
-    put(legacy, 1, 1);
-    source.codec.Write(legacy, u, source.moving(u));
-    target.list.ReadContainer(legacy);
-    check(owner.FindByID(3) == retained && owner.unit_slots.serial == 0x90000 && owner.FindByID(1) == old &&
-          old->operations.queue.size() == 2, "legacy unit read retains omitted slots and appends orders");
+    wire.seekg(0);
+    target.list.ReadContainer(wire);
+    check(owner.FindByID(1) == old && old->operations.queue.size() == 2 &&
+          resets == std::vector<Hash>{0x30001, u.id}, "current unit reload appends orders");
+    check(owner.AddUnitSlotAt(0x40003), "populate second slot before roster replacement");
     target.list.Reserve(10);
     target.list.Reserve(3);
     check(owner.UnitCapacity() == 16 && owner.unit_slots.released.front() == 15 &&
@@ -963,68 +958,40 @@ void player_units() {
     bad.unchanged_rng();
 }
 
-void historical_rosters() {
-    for (Id v = 1; v <= 22; ++v) {
-        Roster f;
-        f.grants.types[0].hash = 0x11d57532;
-        f.rows[1].strategic_resource = 0;
-        f.rows[1].resource_cost = 11;
-        f.training.economic = Economic{150};
-        auto& p = f.production;
-        std::stringstream old;
-        put(old, v, 0, 1, 0x10002, 33, 0, 0); // empty unversioned slots and three arrays
-        if (v >= 19) put(old, 1, 7002, 9);
-        else if (v >= 16) put(old, 2, 0, 9);
-        if (v >= 10) put(old, 1, 0x10002, true, true);
-        if (v >= 11) put(old, true, false);
-        if (v >= 7) put(old, 0);
-        else if (v >= 5) put(old, 1, 0x10002, 38);
-        if (v == 3) put(old, 1, 2, 0x10002, 0x10002);
-        if (v >= 4) put(old, 1, 0x10002);
-        if (v >= 22) put(old, 1, 0x10002);
-        put(old, 4);
-        if (v >= 21) put(old, 1, 0x11d57532, 7);
-        put(old, -3);
-        if (v >= 6) put(old, 2);
-        if (v >= 12) put(old, 3);
-        put(old, 0, 0);
-        if (v >= 20) put(old, 1, v, 0x10002, 8001, 2);
-        if (v >= 2) put(old, 1, 0x10002);
-        if (v >= 3) put(old, 0x30002, -1, -1, -1, 0x70001, -1, -1, -1);
-        if (v >= 9) put(old, 6);
-        if (v >= 8) put(old, 5, 4, 3, 2);
-        if (v >= 13) put(old, 5);
-        if (v >= 18) put(old, -8);
-        if (v >= 15) put(old, 1, 5, -9);
-        if (v >= 17) put(old, 88);
-        if (v >= 14) put(old, 1, 0x10002, 23);
-        if (v >= 18) put(old, 1, 0x30001, -5);
-        put(old, 0xbeef);
-        f.list.Read(old);
-        check(next(old) == 0xbeef && p.entries[1].cost == 33 && f.manager.extra_spread == -3 &&
-              p.entries[1].resource_cost == (v >= 14 ? 23 : 16) && f.manager.extra_build_by_type[0] ==
-              (v >= 21 ? 7 : 4) && f.manager.wall_attack_by_class[1] == (v >= 16 ? 9 : 0) &&
-              f.manager.no_foreign_heal == (v >= 11) && p.IsBuildDisabled(1) == (v >= 10) &&
-              p.free_passes.size() == (v >= 3) && p.unlock_civics[0] == (v >= 4 ? 1 : -1) &&
-              f.manager.embark_passes.size() == (v >= 22) && f.owner.HasBasePromotion(1, 0) == (v >= 20) &&
-              f.manager.fuel_demands[0] == (v >= 18 ? -5 : 0), "historical unit manager conversions");
-        f.unchanged_rng();
-    }
+void roster_boundaries() {
     Roster f;
+    auto& u = f.create();
+    f.production.entries[1].cost = 33;
+    for (Id version : {0, 1, 3, 21, 23}) {
+        std::stringstream input;
+        put(input, version);
+        bool rejected = false;
+        try { f.list.Read(input); } catch (const std::invalid_argument&) { rejected = true; }
+        check(rejected && input.tellg() == 4 && f.owner.FindByID(1) == &u &&
+              f.production.entries[1].cost == 33, "unsupported unit manager version leaves roster intact");
+    }
+    Roster empty;
+    empty.production.free_passes = {1};
     std::stringstream bad;
-    put(bad, 3, 0, 0, 0, 0, 0x80000000u);
+    put(bad, 22);
+    empty.list.WriteContainer(bad);
+    put(bad, 0, 0, 0, 0, 0, false, false, false, 0, 0x80000000u);
     bool rejected = false;
-    try { f.list.Read(bad); } catch (const std::invalid_argument&) { rejected = true; }
-    check(rejected && f.production.free_passes.empty(), "negative free pass count rejected");
+    try { empty.list.Read(bad); } catch (const std::invalid_argument&) { rejected = true; }
+    check(rejected && bad.tellg() == std::streamoff(bad.str().size()) &&
+          empty.production.free_passes == std::vector<Id>{1}, "negative free pass count rejected before resize");
     std::stringstream short_body;
-    put(short_body, 22, 0, 0);
+    put(short_body, 22);
+    empty.list.WriteContainer(short_body);
+    put(short_body, 0);
     rejected = false;
-    try { f.list.Read(short_body); } catch (const std::runtime_error&) { rejected = true; }
+    try { empty.list.Read(short_body); } catch (const std::runtime_error&) { rejected = true; }
     check(rejected, "short player unit array");
-    f.manager.fuel_demands.clear();
+    empty.manager.fuel_demands.clear();
     rejected = false;
-    try { f.list.Write(bad); } catch (const std::invalid_argument&) { rejected = true; }
+    try { empty.list.Write(bad); } catch (const std::invalid_argument&) { rejected = true; }
     check(rejected, "mismatched resource array");
+    empty.unchanged_rng();
     f.unchanged_rng();
 }
 
@@ -1174,7 +1141,7 @@ int main(int argc, char** argv) {
             release_unit();
             reload_units();
             player_units();
-            historical_rosters();
+            roster_boundaries();
         }
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

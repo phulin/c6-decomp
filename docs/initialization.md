@@ -47,10 +47,12 @@ Use `PlayerStream::WritePlayer` and `ReadPlayer` for version 47. Bind
 `PlayerRecords` to the player's formations, `GoodyHut::player_goodies` and
 government bonuses. Supply the definition hashes in collection order.
 `WritePrefix` and `ReadPrefix` remain available for the initial fields alone.
-The current prefix occupies 98 bytes. The owner ID must match the manager
-entry. The reader restores player and processor flags, then rebuilds the
-alive, historical and team lists at `0x2b4f9ca`. It rejects older body
-versions here, after applying the historical prefix conversions.
+The prefix occupies 98 bytes. Both readers reject a version other than 47
+at the first word and require the owner ID to match the manager entry.
+XP2 initializes the influence map at `0x2b4f4ae`, before reading the header.
+The simulator delays that hook until both checks pass so a rejected header
+leaves player state alone. It then restores player and processor flags and
+rebuilds the alive, historical and team lists at `0x2b4f9ca`.
 
 The formation reader restores slot order, generation counter, free list,
 cached path and archive identity. Bind movement services to the restored
@@ -66,15 +68,14 @@ the same branch order. Version 65537 compares the saved capacity with
 the current allocation before reading the count. A difference calls
 `Destroy` then `Reserve`. This releases live objects in increasing slot
 order and allocates eight-slot blocks, even when the saved count is zero.
-Matching capacity skips both calls. An untagged count and version 65536
-also skip them. Each explicit slot goes through `AddAt`, which reserves
+Matching capacity skips both calls. The shared formation and unit reader
+requires version 65537 and a 16-bit slot width before changing the roster.
+Each explicit slot goes through `AddAt`, which reserves
 through the requested low word and returns an existing object unchanged
 or unlinks a free slot and constructs a new one. The child reader then
 fills that object. A new generation rekeys the local map nodes in place.
 
-The untagged form leaves the serial alone. Both tagged forms read it
-after the bodies. Only version 65537 supplies a free chain. Neither legacy
-format removes unmentioned objects. The native free-chain loop writes
+The serial and free chain follow the bodies. The native free-chain loop writes
 the next index into each previous entry and terminates the last entry
 with the all-ones sentinel. It never removes omitted live entries.
 Consequently a current-format save that marks a retained live slot free
@@ -86,11 +87,14 @@ Formation `Reset` delegates to `Clear` at `0x2b05290`, which keeps the
 blocks and rebuilds an ascending free list. `Destroy` at `0x2b059f0`
 also releases the blocks. The [function records](functions/player_restore.tsv)
 and synthetic tests cover this distinction, matching and changed capacity,
-legacy retention, generation changes, rejected overlap and unchanged RNG.
+generation changes, rejected headers and overlap, and unchanged RNG.
 This is static and synthetic evidence. The archived comparisons below
 exercise ordinary reads and do not measure native reload behavior.
 
-The player operators include village counters, bonuses and both era fields.
+The player operators include village counters, version 4 bonuses and
+version 2 eras. The bonus reader resets amounts in the supplied definition
+order and applies hash/value pairs. The era reader resolves both player and
+game era hashes. Each checks its own version before changing its fields.
 Optional `PlayerRecords` bindings restore [cities](player_cities_stream.md),
 [districts](district_stream.md), [citizen names](player_names.md),
 [research and culture](research_stream.md), [treasury and resources](player_economy_stream.md),
@@ -125,6 +129,15 @@ then read the 42 improvement pairs, empty avoided event list and vectors of
 record. This checks wire preservation with those keys. The comparisons
 exclude the intervening substreams and do not exercise a live game load.
 
+A separate offline check used the 48 player records from the six action
+directories in [the unit stream comparison](../tests/unit_stream.py). The
+harness located eras at the end of each unit manager and took definition
+keys from the records. Reading and rewriting matched 4,704 prefix bytes,
+6,232 formation bytes, 4,608 bonus bytes and 576 era bytes. Gameplay and
+map seeds and call counts stayed unchanged in the simulator. This checks
+the selected fields with those keys, without validating registry order or
+loading intervening components.
+
 The XP2 game reader calls `Player::InitializePostLoad` on each historical
 player at `0x2d7b2d3`. Bind a `city_transfer::Roster` for each such player.
 After nine external AI lifecycle calls, the player fills missing sight
@@ -135,8 +148,10 @@ the pending citizen flag and refreshes appeal in city index order.
 
 The local Linux archive postlude audit identifies the sight call at
 `0x2b32d1d`. The pinned XP2 disassembly and debug types supply the call
-order, field names, version checks and widths. Tests use synthetic streams
-for player versions 3, 34 and 47 and synthetic live city and unit state.
+order, field names, version checks and widths. Local research includes
+`c6-re/docs/linux-player-header-versions.md`, `linux-player-components.md`
+and `linux-player-eras.md`. Tests use synthetic version 47 player streams,
+unsupported headers and synthetic live city and unit state.
 No engine comparison or complete save round trip was performed.
 
 ## Configuration resolution

@@ -56,10 +56,12 @@ On a capacity change, bind `discard` to release borrowed external views
 while the original units are still available. [Unit teardown](unit_lifetime.md)
 clears the modifier, checks references when bound and disconnects the
 archaeology subscription. The loader leaves
-map occupancy to the map stream. Same-capacity and legacy reloads, changed
-generations, teardown order and unsafe overlap have synthetic tests.
+map occupancy to the map stream. Same-capacity reloads, changed generations,
+teardown order and unsafe overlap have synthetic tests.
 
-The version 22 writer visits live slots in increasing low-word order. It
+The manager reader requires version 22 and its container requires version
+65537 with 16-bit slots. Both reject unsupported headers before touching
+live units. The writer visits live slots in increasing low-word order. It
 writes the generation counter, free count, head, tail and the linked free
 slots in allocation order. A released slot goes to the front. Reserving a
 specific slot preserves the generation counter. Ordinary allocation advances
@@ -72,14 +74,14 @@ also updates its cached formation strength after reading the player's modifiers.
 The [manager records](functions/player_unit_stream.tsv) include the
 container and explicit teardown functions. Native evidence comes from the
 pinned XP2 disassembly and the field inventory in
-`c6-re/docs/linux-player-units.md`. Synthetic tests cover Units versions 1
-through 22, the three container formats, slot reuse, missing definitions,
-nested player dispatch, promotion record versions and unchanged RNG counters.
+`c6-re/docs/linux-player-units.md`. Synthetic tests cover the current manager
+and container, rejected headers, slot reuse, missing definitions, nested player
+dispatch, promotion records and unchanged RNG counters.
 The reader assumes unique district-grant map keys. The writer uses sorted
 keys. Native hash-map iteration order for nonempty district grants is open.
-The version 3 free-pass adapter rejects an inner count shorter than the
-requested length. The local validation rules are stricter than the native
-reader's assumptions about well-formed records.
+The reader rejects a negative signed free-pass count. The local validation
+rules are stricter than the native reader's assumptions about well-formed
+records.
 
 ## Evidence and checks
 

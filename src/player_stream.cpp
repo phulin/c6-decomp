@@ -200,16 +200,15 @@ std::ostream& write_slots(std::ostream& out, const ComponentSlots& slots, const 
 // current-format free chain covering one would overwrite a live linkage.
 std::istream& read_slots(std::istream& in, ComponentSlots& slots, const auto& entries,
                          Hash current, auto replace, auto read_entry) {
-    const auto tag = read<Hash>(in);
-    if (tag > container_version) throw std::invalid_argument("unknown component container version");
-    if (tag >= max_slots && read<Hash>(in) != 16)
-        throw std::invalid_argument("unsupported component slot width");
-    const Hash capacity = tag == container_version ? read<Hash>(in) : max_slots;
+    if (read<Hash>(in) != container_version)
+        throw std::invalid_argument("unsupported component container version");
+    if (read<Hash>(in) != 16) throw std::invalid_argument("unsupported component slot width");
+    const auto capacity = read<Hash>(in);
     if (capacity > max_slots || capacity % 8 != 0)
         throw std::invalid_argument("invalid component capacity");
-    if (tag == container_version && current != capacity) replace(capacity);
-    const Hash count = tag < max_slots ? tag : read<Hash>(in);
-    if (count > capacity || (tag == container_version && count < entries.size()))
+    if (current != capacity) replace(capacity);
+    const auto count = read<Hash>(in);
+    if (count > capacity || count < entries.size())
         throw std::invalid_argument("invalid component count");
     std::vector<bool> used(capacity);
     for (Hash i = 0; i < count; ++i) {
@@ -217,24 +216,22 @@ std::istream& read_slots(std::istream& in, ComponentSlots& slots, const auto& en
         check_slot(used, slot);
         read_entry(slot);
     }
-    if (tag >= max_slots) Read(in, slots.serial);
-    if (tag == container_version) {
-        const auto free_count = read<Hash>(in);
-        const auto first = read<Hash>(in);
-        const auto last = read<Hash>(in);
-        if (entries.size() != count || free_count != capacity - count ||
-            (!free_count && (first != none || last != none)))
-            throw std::invalid_argument("invalid component free list");
-        std::vector<std::uint16_t> free;
-        for (Hash i = 0; i < free_count; ++i) {
-            const auto slot = read<Hash>(in);
-            check_slot(used, slot);
-            if ((!i && slot != first) || (i + 1 == free_count && slot != last))
-                throw std::invalid_argument("invalid component free list endpoints");
-            free.push_back(static_cast<std::uint16_t>(slot));
-        }
-        slots.released.assign(free.rbegin(), free.rend());
+    Read(in, slots.serial);
+    const auto free_count = read<Hash>(in);
+    const auto first = read<Hash>(in);
+    const auto last = read<Hash>(in);
+    if (entries.size() != count || free_count != capacity - count ||
+        (!free_count && (first != none || last != none)))
+        throw std::invalid_argument("invalid component free list");
+    std::vector<std::uint16_t> free;
+    for (Hash i = 0; i < free_count; ++i) {
+        const auto slot = read<Hash>(in);
+        check_slot(used, slot);
+        if ((!i && slot != first) || (i + 1 == free_count && slot != last))
+            throw std::invalid_argument("invalid component free list endpoints");
+        free.push_back(static_cast<std::uint16_t>(slot));
     }
+    slots.released.assign(free.rbegin(), free.rend());
     return in;
 }
 
@@ -385,28 +382,13 @@ std::ostream& PlayerStream::WriteBonuses(std::ostream& out, const player_effects
 
 // Linux XP2 RVA 0x2a56330
 std::istream& PlayerStream::ReadBonuses(std::istream& in, player_effects::Bonuses& bonuses) {
-    const auto version = read<Id>(in);
+    if (read<Id>(in) != 4) throw std::invalid_argument("unsupported player bonuses version");
     for (auto& entry : bonuses.flat) entry.amount = 0;
-    if (version > 3) {
-        const auto count = read<Hash>(in);
-        for (Hash i = 0; i < count; ++i) {
-            const auto index = bonuses.GetTypeIndex(read<Hash>(in));
-            const auto value = read<Id>(in);
-            if (index >= 0) bonuses.flat.at(index).amount = value;
-        }
-    } else {
-        const auto count = read<Hash>(in);
-        for (Hash i = 0; i < count; ++i) {
-            const auto value = read<Id>(in);
-            if (i < bonuses.flat.size()) bonuses.flat[i].amount = value;
-        }
-        if (version <= 2) {
-            const int obsolete = version == 2 ? 5 : 4;
-            for (int i = 0; i < obsolete; ++i) {
-                const auto size = read<Hash>(in);
-                for (Hash j = 0; j < size; ++j) read<Id>(in);
-            }
-        }
+    const auto count = read<Hash>(in);
+    for (Hash i = 0; i < count; ++i) {
+        const auto index = bonuses.GetTypeIndex(read<Hash>(in));
+        const auto value = read<Id>(in);
+        if (index >= 0) bonuses.flat.at(index).amount = value;
     }
     return in;
 }
@@ -431,9 +413,9 @@ std::ostream& PlayerStream::WriteEras(std::ostream& out, const Player& player) c
 
 // Linux XP2 RVA 0x2aee450
 std::istream& PlayerStream::ReadEras(std::istream& in, Player& player) const {
-    const auto version = read<Id>(in);
+    if (read<Id>(in) != 2) throw std::invalid_argument("unsupported player eras version");
     player.era = era_index(config, read<Hash>(in));
-    player.game_era = version >= 2 ? era_index(config, read<Hash>(in)) : -1;
+    player.game_era = era_index(config, read<Hash>(in));
     return in;
 }
 
@@ -724,8 +706,7 @@ std::ostream& PlayerStream::WritePlayer(std::ostream& out, const Player& player,
     return out;
 }
 
-// Partial. Historical records can be inspected through ReadPrefix. Only the
-// version 47 body is supported. The host owns AI state and agenda setup.
+// Partial. The host owns AI state, agenda setup and unbound component readers.
 // Linux XP2 RVA 0x2b4f490
 std::istream& PlayerStream::ReadPlayer(std::istream& in, Player& player, PlayerRecords records,
                                       const Reader& consume) const {
@@ -774,7 +755,7 @@ std::istream& PlayerStream::ReadPlayer(std::istream& in, Player& player, PlayerR
         else if (!consume || !consume(part, in, player)) throw std::logic_error("missing player component reader");
         if (!in) throw std::runtime_error("short player component");
     };
-    if (ReadPrefix(in, player) != 47) throw std::invalid_argument("unsupported player body version");
+    ReadPrefix(in, player);
     ReadFormations(in, records.formations);
     ReadGoodies(in, records.player_goodies);
     ReadBonuses(in, records.bonuses);

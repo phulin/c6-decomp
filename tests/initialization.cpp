@@ -1108,12 +1108,15 @@ void test_player_prefix() {
     game.UninitializePlayerManager();
     game.InitializePlayerManager();
     Ids initialized;
+    std::streampos prefix_start;
     codec.initialize_influence_map = [&](Player& player) {
-        expect(stream.peek() == 47 && !game.turn_state(player.id).alive, "before the version read");
+        expect(stream.tellg() - prefix_start == 8 && !game.turn_state(player.id).alive,
+               "validated header precedes player restoration");
         initialized.push_back(player.id);
     };
     f.calls.clear();
     game.ReadPlayerManager(stream, [&](std::istream& in, Player& player) {
+        prefix_start = in.tellg();
         expect(codec.ReadPrefix(in, player) == 47 && in.get() == 'F' &&
                game.GetAliveIDs() == Ids{9} && game.GetWasEverAliveIDs() == initialized &&
                *game.GetTeamPlayers(11) == initialized, "membership rebuilt before formations");
@@ -1134,40 +1137,33 @@ void test_player_prefix() {
            !f.gameplay.calls, "live player, processor and historical team state from player prefixes");
 }
 
-void test_historical_player_prefix() {
+void test_rejected_player_prefix() {
     Fixture f;
     f.slot(2);
     f.game.InitializePlayerManager();
     auto& player = *f.game.ManagerInitializePlayer(2, 3);
+    f.gameplay.Initialize(71);
+    f.map_random.Initialize(82);
+    player.score = 12;
+    player.modifiers.pillage_district = -6;
+    f.game.ClearLists();
     PlayerStream codec{f.config};
-    for (Id version : {34, 3}) {
+    bool initialized = false;
+    codec.initialize_influence_map = [&](Player&) { initialized = true; };
+    for (Id version : {3, 34, 46, 47, 48}) {
         std::stringstream in;
-        const auto fields = [&](std::initializer_list<Id> values) {
-            for (Id value : values) message_stream::Write(in, value);
-        };
-        fields({version, 2, 1, 2, 3});
-        if (version == 34) {
-            fields({2, -1, 10, 11, 12, 13, 14, 15, 16, -99, 17, -99, -99, 18, -99, -99, -99});
-        }
-        fields({-7});
-        in.write("\0\0\1\0\1\1", 6); // Fifth flag is obsolete in version three.
-        if (version == 34) fields({-1, -1, -1});
-        fields({51});
-        in.put('!');
-        const auto& m = player.modifiers;
-        expect(codec.ReadPrefix(in, player) == version && in.get() == '!' && m.tiles == 51 &&
-               f.game.turn_state(2).blocking_state == -7 && player.military_combat_adjacency &&
-               !player.ever_alive && f.game.GetWasEverAlive().empty() && player.difficulty == -1,
-               "historical fields preserve alignment and can remove historical membership");
-        if (version == 34)
-            expect(m.pillage_district == 100 && m.pillage_improvement == -200 &&
-                   m.golden_age_routes == 17 && !m.foreign_continent_routes &&
-                   m.ignore_strategic_resource_levied == 18 && !m.healing_from_dispersal &&
-                   player.circumnavigated, "old multipliers and discarded integers");
-        else
-            expect(m.pillage_district == -100 && m.pillage_improvement == -100 &&
-                   !m.golden_age_routes && !player.circumnavigated, "missing fields before conversion");
+        message_stream::Write(in, version);
+        message_stream::Write(in, version == 47 ? 1 : 2);
+        bool rejected = false;
+        try { codec.ReadPrefix(in, player); }
+        catch (const std::invalid_argument&) { rejected = true; }
+        expect(rejected && in.tellg() == (version == 47 ? 8 : 4) && !initialized &&
+               player.score == 12 && player.modifiers.pillage_district == -6 &&
+               player.ever_alive && f.game.GetWasEverAlive().empty(),
+               "unsupported version or mismatched owner stops before hooks, fields and lists");
     }
+    expect(f.gameplay.seed == 71 && !f.gameplay.calls && f.map_random.seed == 82 && !f.map_random.calls,
+           "rejected player prefixes draw no RNG");
 }
 
 void test_formation_stream() {
@@ -1238,26 +1234,18 @@ void test_formation_stream() {
         catch (const std::invalid_argument&) { rejected = true; }
         expect(rejected && loaded.slots.serial == 0x50000, "short or corrupt free list rejected");
     }
-    for (Hash tag : {0u, 0x10000u}) {
-        std::stringstream legacy;
-        if (tag) {
-            message_stream::Write(legacy, tag);
-            message_stream::Write(legacy, 16);
-        }
-        message_stream::Write(legacy, 1);
-        message_stream::Write(legacy, 1);
-        S::WriteFormation(legacy, group);
-        if (tag) message_stream::Write(legacy, 0x30000);
-        Player::Formations fresh(3);
-        S::ReadContainer(legacy, fresh);
-        expect(fresh.at(0x20001).id == group.id &&
-               fresh.slots.Allocate(1) == (tag ? 0x40000u : 0x10000u), "legacy sparse container");
-        legacy.seekg(0);
-        const auto* retained = loaded.Find(0);
-        S::ReadContainer(legacy, loaded);
-        expect(loaded.Find(0) == retained && loaded.size() == 2 &&
-               loaded.slots.serial == (tag ? 0x30000u : 0x50000u) && loaded.slots.released.back() == 4,
-               "legacy load preserves other slots, free order and absent serial");
+    const auto* retained = loaded.Find(0);
+    const auto released = loaded.slots.released;
+    for (Hash tag : {0u, 1u, 0x10000u, 0x10001u, 0x10002u}) {
+        std::stringstream input;
+        message_stream::Write(input, tag);
+        message_stream::Write(input, 32);
+        bool rejected = false;
+        try { S::ReadContainer(input, loaded); }
+        catch (const std::invalid_argument&) { rejected = true; }
+        expect(rejected && input.tellg() == (tag == 0x10001 ? 8 : 4) &&
+               loaded.Find(0) == retained && loaded.size() == 2 && loaded.slots.serial == 0x50000 &&
+               loaded.slots.released == released, "unsupported slot tag or width leaves roster intact");
     }
 }
 
@@ -1316,6 +1304,8 @@ void test_formation_reload() {
 
 void test_player_fields() {
     Fixture f;
+    f.gameplay.Initialize(71);
+    f.map_random.Initialize(82);
     constexpr Hash districts[]{0x11223344}, improvements[]{0x66554433, 0x44332211};
     constexpr Hash features[]{0x43210000}, huts[]{0x10001, 0x10002};
     PlayerStream codec{f.config, {districts}};
@@ -1337,6 +1327,7 @@ void test_player_fields() {
     std::stringstream input;
     codec.WriteGoodies(input, {9, -2});
     Player player;
+    player.game = &f.game;
     player_effects::Bonuses bonuses{player};
     bonuses.Reset(huts);
     bonuses.flat[0].amount = 42;
@@ -1357,21 +1348,26 @@ void test_player_fields() {
     codec.ReadEras(input, player);
     expect(counts == Ids{3, 9} && bonuses.flat[0].amount == 0 && bonuses.flat[1].amount == 42 &&
            player.era == 1 && player.game_era == 2, "unknown hashes consumed and component defaults retained");
-    for (Id version : {1, 2, 3}) {
-        std::stringstream old;
-        for (Id value : {version, 1, -51}) message_stream::Write(old, value);
-        const int dropped = version == 3 ? 0 : version == 2 ? 5 : 4;
-        for (int i = 0; i < dropped; ++i) {
-            message_stream::Write(old, 1);
-            message_stream::Write(old, -8);
-        }
-        message_stream::Write(old, 1);
-        message_stream::Write(old, ancient);
-        codec.ReadBonuses(old, bonuses);
-        codec.ReadEras(old, player);
-        expect(bonuses.flat[0].amount == -51 && !bonuses.flat[1].amount &&
-               player.era == 0 && player.game_era == -1, "legacy bonuses and era alignment");
+    for (Id version : {1, 2, 3, 5}) {
+        std::stringstream bad;
+        message_stream::Write(bad, version);
+        bool rejected = false;
+        try { codec.ReadBonuses(bad, bonuses); }
+        catch (const std::invalid_argument&) { rejected = true; }
+        expect(rejected && bad.tellg() == 4 && bonuses.flat[1].amount == 42,
+               "unsupported bonus version stops before reset");
     }
+    for (Id version : {1, 3}) {
+        std::stringstream bad;
+        message_stream::Write(bad, version);
+        bool rejected = false;
+        try { codec.ReadEras(bad, player); }
+        catch (const std::invalid_argument&) { rejected = true; }
+        expect(rejected && bad.tellg() == 4 && player.era == 1 && player.game_era == 2,
+               "unsupported era version preserves both eras");
+    }
+    expect(f.gameplay.seed == 71 && !f.gameplay.calls && f.map_random.seed == 82 && !f.map_random.calls,
+           "player component reads and rejections draw no RNG");
 }
 
 void test_player_body() {
@@ -1533,10 +1529,13 @@ void test_player_body() {
         auto unsupported = bytes;
         unsupported[0] = 46;
         std::istringstream old(unsupported);
+        p.score = 123;
+        calls.clear();
         rejected = false;
         try { codec.ReadPlayer(old, p, records, consume); }
         catch (const std::invalid_argument&) { rejected = true; }
-        expect(rejected && old.tellg() == 98 && !f.saw(listeners), "unsupported body stops after prefix");
+        expect(rejected && old.tellg() == 4 && p.score == 123 && calls.empty() && !f.saw(listeners) &&
+               !f.gameplay.calls && !f.map_random.calls, "unsupported player stops at version word");
     }
 }
 
@@ -2465,7 +2464,7 @@ int main() {
         test_player_lists();
         test_player_tables();
         test_player_prefix();
-        test_historical_player_prefix();
+        test_rejected_player_prefix();
         test_formation_stream();
         test_formation_reload();
         test_player_fields();
