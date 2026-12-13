@@ -1,6 +1,7 @@
 #include "c6/city_stream.hpp"
 #include "c6/array_stream.hpp"
 #include "c6/string_stream.hpp"
+#include "c6/teleport_operations.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -517,12 +518,32 @@ Out& CityStream::WriteResources(Out& out, const Record& record) const {
 // Linux XP2 RVA 0x28c6270
 In& CityStream::ReadResources(In& in, Record& record) const {
     Version v(in);
-    if (take<NotificationTarget>(in) != record.GetComponentID())
-        throw std::invalid_argument("resource record belongs to another city");
+    const auto key = take<NotificationTarget>(in);
+    // A newly loaded city may still be staged outside the player roster.
+    const Record* parent = nullptr;
+    if (key.IsValid()) {
+        if (key.GetOwner() == record.key.owner && (key.GetID() & 0xffff) == (record.key.id & 0xffff)) {
+            parent = &record;
+        } else if (const auto* world = record.districts.world) {
+            const auto owner = world->players.find(key.GetOwner());
+            if (owner != world->players.end())
+                parent = teleport_operations::FindCity(owner->second, key.GetID());
+        }
+    }
     auto& r = record.resources;
     const auto plots = r.area ? r.area->plots : std::span<const found_city::Plot>{};
     const auto rules = r.area ? r.area->improvements : std::span<const ImprovementHousingRule>{};
     r.Initialize(record, plots);
+    // The payload belongs to the destination component, even with a different parent.
+    if (parent != &record) {
+        r.parent = parent;
+        if (parent && record.yields && !plots.empty())
+            r.area.emplace(*parent, record.yields->rules, plots);
+        else
+            r.area.reset();
+        record.trade.resources = r.area ? &r : nullptr;
+        record.growth.amenities.area = r.area ? &*r.area : nullptr;
+    }
     if (r.area) r.area->improvements = rules;
     if (v.number <= 2) {
         for (auto n = take<Hash>(in); n; --n) {

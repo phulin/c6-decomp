@@ -148,5 +148,8 @@ with one name per named argument are supported. Missing definitions,
 nonempty property tables and named buildings have synthetic coverage only.
 
 Bind the district manager for extra district counts. The resource reader
-requires the matching city ID.
+recognizes a staged city by its own ID. Other parent IDs resolve through the
+district manager's world. XP2 uses the owner and low 16-bit slot, so
+a stale serial resolves to the current occupant. An empty slot leaves
+the parent unbound while the destination retains its resource values.
 The CLI retains its separate snapshot format.

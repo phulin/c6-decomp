@@ -290,6 +290,36 @@ void citizen_load() {
     f.no_draws();
 }
 
+void resource_parent() {
+    Fixture f;
+    auto& source = f.add(0x10000);
+    auto& dest = f.add(0x10001);
+    dest.districts.Initialize(dest, f.cities);
+    source.resources.harvest_bonus = 17;
+    source.resources.by_type.values.at(2) = 23;
+    std::stringstream data;
+    f.city.WriteResources(data, source);
+    source.resources.harvest_bonus = 31;
+    f.city.ReadResources(data, dest);
+    check(&dest.resources.GetCity() == &source && &dest.resources.area->city == &source &&
+          dest.resources.harvest_bonus == 17 && dest.resources.by_type.values.at(2) == 23 &&
+          source.resources.harvest_bonus == 31 && dest.yields->resources == &dest.resources,
+          "resource parent resolves independently of the destination payload");
+
+    auto stale = data.str();
+    stale.at(10) = 2; // Same slot, different generation.
+    std::istringstream input(stale);
+    f.city.ReadResources(input, dest);
+    check(dest.resources.parent == &source && input.peek() == EOF,
+          "XP2 resolves a stale serial by the occupied slot");
+    stale.at(8) = 7;
+    std::istringstream missing(stale);
+    f.city.ReadResources(missing, dest);
+    check(!dest.resources.parent && !dest.resources.area && !dest.trade.resources &&
+          !dest.growth.amenities.area && dest.resources.harvest_bonus == 17 && missing.peek() == EOF,
+          "unoccupied parent leaves the component detached");
+}
+
 void slots() {
     Fixture f;
     auto& roster = f.roster;
@@ -902,6 +932,7 @@ int main(int argc, char** argv) {
     citizen_assignment();
     citizen_reset();
     citizen_load();
+    resource_parent();
     slots();
     pairs();
     container();

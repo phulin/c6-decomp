@@ -64,7 +64,7 @@ rva	implementation	test	status	limits
 0x28c28e0	c6::CityStream::Write(religion::CityReligion)	tests/city_stream.cpp religion_and_identity	implemented	Ordered entries, forecast and modifiers.
 0x28c29b0	c6::CityStream::Read(religion::CityReligion)	tests/city_stream.cpp religion_and_identity	implemented	Keeps the city view and player binding.
 0x28c6190	c6::CityStream::WriteResources	tests/city_stream.cpp economy	implemented	Writes the parent component ID before local modifiers.
-0x28c6270	c6::CityStream::ReadResources	tests/city_stream.cpp economy	partial	Restores only the matching parent. No lookup of another city. Legacy discarded tables lack native comparison.
+0x28c6270	c6::CityStream::ReadResources	tests/city_stream.cpp economy, tests/player_cities_stream.cpp resource_parent	implemented	Resolves the staged city or its bound roster by owner and low 16-bit slot. Unresolved parents stay null. Tested on XP2 version 10.
 0x28c71e0	c6::CityStream::Write(trade::CityTrade)	tests/city_stream.cpp trade_and_combat	implemented	Posts, foreign routes and fourteen yield arrays.
 0x28c73f0	c6::CityStream::Read(trade::CityTrade)	tests/city_stream.cpp trade_and_combat	implemented	Resizes live rates first and restores arrays in version order.
 0x2d4e3c0	c6::CityStream::Write(SavedText)	tests/city_stream.cpp building_names	implemented	Current format with six tags and one name per named argument. Bounded recursion. No rendering.
