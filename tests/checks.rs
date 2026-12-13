@@ -172,6 +172,7 @@ cpp_checks!(production_modifiers);
 cpp_checks!(city_operation_requests);
 cpp_checks!(training);
 cpp_checks!(movement);
+cpp_checks!(movement_effects);
 cpp_checks!(formation_commands);
 cpp_checks!(improvement_capture);
 cpp_checks!(improvement_entry);

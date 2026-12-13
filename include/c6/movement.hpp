@@ -15,6 +15,7 @@
 #include <vector>
 
 namespace c6::visibility { struct Instance; }
+namespace c6::initialization { struct GrantPlayer; }
 
 namespace c6::movement {
 
@@ -421,6 +422,9 @@ struct Unit {
     bool ignore_cliffs = false, enter_foreign = false;
     std::optional<std::int32_t> movement_plot{}; // Dynamic property 0xa281ca07
     bool ignore_terrain_cost = false;
+    // Roster units borrow the owner's live embark modifier. Standalone units
+    // use the resolved bonus in MovementModifiers.
+    const initialization::GrantPlayer* movement_owner = nullptr;
 
     [[nodiscard]] std::int32_t GetDomain() const;
     [[nodiscard]] bool IsEmbarked() const;

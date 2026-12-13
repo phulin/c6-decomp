@@ -63,6 +63,8 @@ struct Terrain {
     Index appeal = 0;
     [[nodiscard]] Index GetAppeal() const;
     bool hills = false;
+    std::string name{};
+    [[nodiscard]] const char* GetTerrainType() const;
 };
 
 struct Feature {
@@ -80,6 +82,10 @@ struct Feature {
     Index appeal = 0;
     [[nodiscard]] Index GetAppeal() const;
     bool adds_fresh_water = false;
+    std::string name{};
+    bool forest = false;
+    [[nodiscard]] const char* GetFeatureType() const;
+    [[nodiscard]] bool IsForest() const;
 };
 
 struct Resource {

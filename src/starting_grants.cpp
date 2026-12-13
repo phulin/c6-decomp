@@ -1162,7 +1162,8 @@ void StartingGrants::AssignBasePromotions(StartingUnit* unit) {
 bool StartingGrants::InitializeUnit(StartingUnit& unit, bool starts_levied, bool scratch) {
     unit.InitializeDefinition(*this, static_cast<Hash>(unit.GetType()));
     const auto* definition = unit.GetDefinition(*this);
-    auto& moving = State(unit.GetOwner()).movement.units.at(unit.GetID());
+    auto& player = State(unit.GetOwner());
+    auto& moving = player.movement.units.at(unit.GetID());
     unit.military_formation = definition && definition->combat > 0 ? 0 : -1;
     unit.health = {.owner = unit.owner, .id = unit.id};
     unit.health.barbarian = unit.IsBarbarian(game);
@@ -1175,6 +1176,7 @@ bool StartingGrants::InitializeUnit(StartingUnit& unit, bool starts_levied, bool
     unit_sight::SightModifiers::Reset(unit);
     unit_state::AttackRangeModifiers{unit}.Reset();
     moving = {};
+    moving.movement_owner = &player;
     moving.owner = moving.original_owner = unit.owner;
     moving.type = unit.type;
     moving.attacks_remaining = moving.GetMaxNumAttacks();

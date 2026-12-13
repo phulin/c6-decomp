@@ -1,6 +1,7 @@
 #include "c6/movement.hpp"
 
 #include "c6/fortify.hpp"
+#include "c6/starting_grants.hpp"
 #include "c6/terrain.hpp"
 #include "c6/visibility.hpp"
 
@@ -2360,8 +2361,10 @@ int32_t Unit::GetBaseMoves(int32_t requested_domain) const {
     }
     if ((requested_domain == 0 && can_embark)
         || (requested_domain == -1 && GetDomain() != 1 && IsEmbarked())) {
-        return fight_while_embarked ? *base_moves
-            : add(modifiers.embarked_base, modifiers.embarked_bonus);
+        if (fight_while_embarked) return *base_moves;
+        const auto bonus = movement_owner ? movement_owner->GetEmbarkedMovementModifier()
+                                          : modifiers.embarked_bonus;
+        return add(modifiers.embarked_base, bonus);
     }
     return requested_domain == domain || requested_domain == -1 || domain == 4 || domain == 1
         ? *base_moves : 0;

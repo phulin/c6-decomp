@@ -264,7 +264,7 @@ rva	implementation	test	status	limits
 0x2c277f0	c6::movement::Player::ChangeUnitMovesRemaining	tests/movement.cpp CheckExpenditure	implemented	Stable units and complete formation membership during reports.
 0x2c27930	c6::movement::Unit::CanMove	tests/movement.cpp CheckUnit	implemented	-
 0x2c27970	c6::movement::Unit::HasAttacked	tests/movement.cpp CheckUnit	implemented	-
-0x2c27990	c6::movement::Unit::GetBaseMoves	tests/movement.cpp CheckUnit	implemented	Resolved unit and embark modifiers.
+0x2c27990	c6::movement::Unit::GetBaseMoves	tests/movement.cpp CheckUnit, tests/movement_effects.cpp mobility	implemented	Roster units borrow the live owner bonus. Standalone units supply a resolved bonus.
 0x2c27a90	c6::movement::Placement::CanEmbark(unit)	tests/movement.cpp CheckEmbarkGrants	implemented	Resolved current and original player slots.
 0x2c27b50	c6::movement::Unit::HasMoved	tests/movement.cpp CheckUnit	implemented	-
 0x2c27c30	c6::movement::Unit::GetInvalidTerrain	tests/movement.cpp CheckUnitPlacement	implemented	Definition index or -1.
