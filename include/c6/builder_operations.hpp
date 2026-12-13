@@ -1,11 +1,13 @@
 #pragma once
 
 #include "c6/builder.hpp"
+#include "c6/routes.hpp"
 #include "c6/unit_operations.hpp"
 
 namespace c6 {
 struct ResourceClimate;
 namespace terrain { struct Builder; }
+namespace trade { struct CityTrade; struct Manager; }
 namespace unit_pillage { struct World; }
 }
 
@@ -51,9 +53,24 @@ struct Routes {
     std::map<Id, std::int8_t> route_era{};
     bool world_builder_active = false;
     std::function<void(PlotCoord, Id, Id)> route_changed{};
-    // Resolved route connections, in report order (high, low).
+    // Optional override for resolved route connections, in report order (high, low).
     std::function<std::pair<Id, Id>(const Plot&, Hash)> calculate_connectivity{};
     std::function<void(Hash, PlotCoord, Id, Id)> connection_report{};
+    // Two-hash event (0x7b65ff2e, 0xa5eea1c0) for neighbor and trade path updates.
+    std::function<void(PlotCoord, Id, Id)> connection_update{};
+    [[nodiscard]] routes::Connections CalculateRouteConnectivity(const Plot*, Hash mask) const;
+    [[nodiscard]] Id GetBestRoutePossibleInGame() const;
+    void PlaceRoadAlongPath(const std::vector<Id>& path, Id player);
+    void PlaceRouteForPlayer(trade::Manager&, const trade::CityTrade* from,
+                             const trade::CityTrade* to, Id player);
+    void UpgradePlayerRoutes(Id player);
+
+    using CityPair = std::pair<PlotCoord, PlotCoord>;
+    bool HasTwoCitiesConnectedByRoute(PlotCoord, Id type, Id player, CityPair&) const;
+    bool FindTwoCitiesConnectedByRoute(PlotCoord, Id type, Id player, CityPair&,
+                                       std::set<Id>& visited, const Map*) const;
+    void VisitRouteNeighbor(const Plot*, bool& found, Id type, Id player, CityPair&,
+                            std::set<Id>& visited, const Map*) const;
     bool RestoreVisualState(const Plot&, bool all_directions);
     [[nodiscard]] Id GetTypeIndex(Hash) const;
     [[nodiscard]] Id GetIndex(Hash) const;

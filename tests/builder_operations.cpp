@@ -1,5 +1,6 @@
 #include "c6/builder_operations.hpp"
 #include "c6/terrain.hpp"
+#include "c6/trade.hpp"
 #include "c6/unit_activation.hpp"
 #include "c6/unit_pillage.hpp"
 
@@ -438,6 +439,169 @@ void route_selection() {
     check(routes.CanHaveRoute(home, -1) && !routes.CanHaveRoute(home, 0), "water permits removal");
 }
 
+void route_connectivity() {
+    Fixture f;
+    auto& r = f.routes;
+    auto neighbor = [&](Id dir) { return f.map.GetAdjacentPlot(home, dir); };
+    auto& roads = f.pillage.routes;
+    auto bits = r.CalculateRouteConnectivity(nullptr, 0x3f);
+    check(bits.GetHighBits() == 0 && bits.GetLowBits() == 0, "null connectivity");
+    roads[f.source.index].type = 0;
+    roads[neighbor(5)->index].type = 1;
+    roads[neighbor(5)->index].movement.pillaged = true;
+    std::vector<PlotCoord> updates;
+    r.connection_update = [&](PlotCoord q, Id high, Id low) {
+        updates.push_back(q);
+        if (updates.size() == 1)
+            check(high == 0x30000000 && low == 0, "single neighbor points back to the center");
+    };
+    bits = r.CalculateRouteConnectivity(&f.source, 0x20);
+    check(bits.GetHighBits() == 0x60000000 && bits.GetLowBits() == 0 &&
+          updates == std::vector{neighbor(5)->location}, "pillaged neighbor still connects");
+    for (Id i = 0; i < 5; ++i) roads[neighbor(i)->index].type = 0;
+    bits = r.CalculateRouteConnectivity(&f.source, 0x09);
+    check(bits.GetHighBits() == 0x0fffffff && bits.GetLowBits() == -1 &&
+          updates == std::vector{neighbor(5)->location, neighbor(0)->location, neighbor(3)->location},
+          "mask selects reports only, without a second hop");
+    f.game.visibility_disabled = true;
+    bits = r.CalculateRouteConnectivity(&f.source, 0x3f);
+    check(updates.size() == 3 && bits.GetLowBits() == -1, "disabled reports preserve bits");
+    f.game.visibility_disabled = false;
+    r.connection_report = [&](Hash event, PlotCoord p, Id high, Id low) {
+        check(event == 0x5d0f4014 && p == home && high == 0x0fffffff && low == -1,
+              "builder uses computed connections");
+        updates.push_back(p);
+    };
+    check(r.RestoreVisualState(f.source, false) && updates.size() == 7 && updates.back() == home,
+          "three masked neighbors before center");
+    updates.clear();
+    r.connection_update = [&](PlotCoord p, Id, Id) {
+        updates.push_back(p);
+        roads[neighbor(5)->index].type = -1;
+    };
+    bits = r.CalculateRouteConnectivity(&f.source, 0x21);
+    check(updates == std::vector{neighbor(0)->location} && bits.GetHighBits() == 0x0fffffff,
+          "report rechecks live neighbor after callback, center retains original snapshot");
+    f.game.map = nullptr;
+    bits = r.CalculateRouteConnectivity(&f.source, 0x3f);
+    check(bits.GetHighBits() == 0 && bits.GetLowBits() == 0, "detached map");
+}
+
+void route_upgrades() {
+    Fixture f;
+    auto& r = f.routes;
+    check(r.GetBestRoutePossibleInGame() == 1, "unrestricted maximum includes locked unit routes");
+    r.definitions.push_back({0x5500, 3});
+    check(r.GetBestRoutePossibleInGame() == 1, "first maximum wins ties");
+    auto& roads = f.pillage.routes;
+    roads[f.source.index].type = roads[f.target.index].type = roads[0].type = 0;
+    roads[f.source.index].movement.pillaged = true;
+    f.yields.plots[0].owner = 1;
+    f.yields.plots[1].owner = 0;
+    f.yields.plots[2].owner = 0;
+    f.yields.plots[2].terrain = 1;
+    roads[2].type = 0;
+    std::vector<Id> order;
+    r.route_changed = [&](PlotCoord p, Id type, Id player) {
+        const Id index = f.map.GetPlotIndex(p);
+        check(player == 0 && type == 2 && !roads[index].IsRoutePillaged(), "signal before repillage");
+        order.push_back(index);
+    };
+    r.UpgradePlayerRoutes(0);
+    r.UpgradePlayerRoutes(0);
+    check(order == std::vector{f.source.index, f.target.index} &&
+          roads[f.source.index].IsRoutePillaged() && !roads[f.target.index].IsRoutePillaged() &&
+          roads[0].type == 0 && !roads[1].IsRoute() && roads[2].type == 0,
+          "existing owned roads only, in plot order, preserving pillage");
+    r.definitions = {{1, -1}, {2, -2}};
+    check(r.GetBestRoutePossibleInGame() == -1, "unavailable placements");
+    r.definitions.clear();
+    check(r.GetBestRoutePossibleInGame() == -1 && f.gameplay.GetCallCount() == 5,
+          "no cached result or random call");
+}
+
+void route_placement() {
+    Fixture f;
+    auto& r = f.routes;
+    trade::Manager trade{f.map};
+    trade.cities = {{{0, 123}, f.source.index}, {{1, 456}, f.target.index}};
+    auto* a = &trade.cities[0];
+    auto* b = &trade.cities[1];
+    Id queries = 0;
+    trade.effects.find_path = [&](trade::CityID from, trade::CityID to) {
+        check(from == a->key && to == b->key, "ordered endpoints");
+        if (++queries == 1) return trade::Path{};
+        return trade::Path{a->plot, b->plot};
+    };
+    std::vector<PlotCoord> changed;
+    r.route_changed = [&](PlotCoord p, Id type, Id player) {
+        check(trade.HasExistingPath(a->key, b->key) && player == 0 && type == 0, "cache before build");
+        changed.push_back(p);
+    };
+    r.PlaceRouteForPlayer(trade, a, nullptr, 0);
+    r.PlaceRouteForPlayer(trade, nullptr, b, 0);
+    r.PlaceRouteForPlayer(trade, a, b, -1);
+    r.PlaceRouteForPlayer(trade, a, a, 0);
+    f.game.game_attached = false;
+    r.PlaceRouteForPlayer(trade, a, b, 0);
+    f.game.game_attached = true;
+    r.PlaceRouteForPlayer(trade, a, b, 0);
+    check(queries == 1 && changed.empty() && trade.graph.edges.empty(), "invalid or failed requests");
+    r.PlaceRouteForPlayer(trade, a, b, 0);
+    check(changed == std::vector{home, next} && queries == 2, "cold route placement");
+    auto& roads = f.pillage.routes;
+    roads[a->plot].movement.pillaged = true;
+    roads[b->plot].type = -1;
+    r.PlaceRouteForPlayer(trade, a, b, 0);
+    check(changed == std::vector{home, next, next} && queries == 2 && roads[a->plot].IsRoutePillaged(),
+          "warm path reused and same type remains pillaged");
+    f.game.visibility_disabled = true;
+    f.yields.plots[0].terrain = 1;
+    std::vector<PlotCoord> reports;
+    r.connection_update = [&](PlotCoord p, Id, Id) { reports.push_back(p); };
+    r.PlaceRoadAlongPath({}, 0);
+    r.PlaceRoadAlongPath({-1, 0, b->plot, a->plot}, 0);
+    check(reports == std::vector{next, home} && !roads[0].IsRoute() &&
+          f.gameplay.GetCallCount() == 5, "skip invalid and water, always report path roads in order");
+}
+
+void route_cities() {
+    Fixture f;
+    auto& r = f.routes;
+    const py::DistrictState center{0};
+    auto city = [&](Id x, Id owner) {
+        auto& p = f.yields.plots[f.map.GetPlotIndex(x, 6)];
+        p.district = &center;
+        p.owner = owner;
+    };
+    city(0, 0);
+    city(11, 1);
+    city(9, 0);
+    auto& road = f.pillage.routes[f.map.GetPlotIndex(10, 6)];
+    road.type = 1;
+    road.movement.pillaged = true;
+    Routes::CityPair cities;
+    check(r.HasTwoCitiesConnectedByRoute(home, 1, 0, cities) && cities.first == home &&
+          cities.second == PlotCoord{9, 6}, "foreign city and pillaged road across seam");
+    check(!r.HasTwoCitiesConnectedByRoute(home, 0, 0, cities) && cities.first == home &&
+          !cities.second.IsValid(), "exact type, partial result retained");
+    std::set<Id> visited;
+    check(!r.FindTwoCitiesConnectedByRoute(next, 1, 0, cities, visited, nullptr), "no map");
+    visited.insert(f.source.index);
+    check(!r.FindTwoCitiesConnectedByRoute(home, 1, 0, cities, visited, &f.map), "visited guard");
+    bool found = false;
+    r.VisitRouteNeighbor(nullptr, found, 1, 0, cities, visited, &f.map);
+    r.VisitRouteNeighbor(&f.target, found, 1, 0, cities, visited, &f.map);
+    check(found && cities.second == PlotCoord{9, 6}, "neighbor shares visited and city pair");
+    const auto count = visited.size();
+    r.VisitRouteNeighbor(f.map.GetPlot(0), found, 1, 0, cities, visited, &f.map);
+    check(visited.size() == count && r.FindTwoCitiesConnectedByRoute(home, 1, 0, cities, visited, nullptr),
+          "completed pair terminates traversal");
+    f.game.map = nullptr;
+    check(!r.HasTwoCitiesConnectedByRoute(home, 1, 0, cities) && !cities.first.IsValid() &&
+          !cities.second.IsValid(), "reset before map check");
+}
+
 void route_visibility() {
     Fixture f;
     auto& routes = f.routes;
@@ -760,6 +924,10 @@ int main() {
         forest();
         removal();
         route_selection();
+        route_connectivity();
+        route_upgrades();
+        route_placement();
+        route_cities();
         route_visibility();
         route_build();
         adjacency();

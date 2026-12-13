@@ -1,0 +1,74 @@
+rva	implementation	test	status	limits
+0x26b1140	c6::routes::Portal::GetSourcePlots	tests/routes.cpp portal	implemented	-
+0x294af30	c6::routes::Portal::GetExitCount	tests/routes.cpp portal	implemented	-
+0x2bcea20	c6::routes::Connections::GetHighBits	tests/routes.cpp connections	implemented	-
+0x2bcea30	c6::routes::Connections::GetLowBits	tests/routes.cpp connections	implemented	-
+0x2bceaf0	c6::routes::Connections::Connections	tests/routes.cpp connections	implemented	-
+0x2bceb00	c6::routes::Connections::SetConnection	tests/routes.cpp connections	implemented	-
+0x2bceb20	c6::routes::Connections::SetBits	tests/routes.cpp connections	implemented	-
+0x2bcf3a0	c6::routes::Portal::Initialize	tests/routes.cpp portal	implemented	-
+0x2bcf3b0	c6::routes::Portal::GetEntrancePlotLocation	tests/routes.cpp portal	implemented	-
+0x2bcf3e0	c6::routes::Portal::GetEntrancePlot	tests/routes.cpp portal	implemented	-
+0x2bcf400	c6::routes::Portal::HasExitAt(Id)	tests/routes.cpp portal	implemented	-
+0x2bcf450	c6::routes::Portal::HasExitAt(Id, Id)	tests/routes.cpp portal	implemented	-
+0x2bcf480	c6::routes::Portal::HasExitAt(PlotCoord)	tests/routes.cpp portal	implemented	-
+0x2bcf4b0	c6::routes::Portal::GetExitPlotLocation	tests/routes.cpp portal	implemented	-
+0x2bcf510	c6::routes::Portal::GetExitPlot	tests/routes.cpp portal	implemented	-
+0x2bcf570	c6::routes::Portal::AddExitAt(Id)	tests/routes.cpp portal	implemented	-
+0x2bcf5d0	c6::routes::Portal::AddExitAt(Id, Id)	tests/routes.cpp portal	implemented	-
+0x2bcf600	c6::routes::Portal::AddExitAt(PlotCoord)	tests/routes.cpp portal	implemented	-
+0x2bcf630	c6::routes::Portal::RemoveExitAt(Id)	tests/routes.cpp portal	implemented	-
+0x2bcf680	c6::routes::Portal::RemoveExitAt(Id, Id)	tests/routes.cpp portal	implemented	-
+0x2bcf6b0	c6::routes::Portal::RemoveExitAt(PlotCoord)	tests/routes.cpp portal	implemented	-
+0x2bcf6e0	c6::routes::Portal::AddSourceAt(Id)	tests/routes.cpp portal	implemented	-
+0x2bcf750	c6::routes::Portal::AddSourceAt(Id, Id)	tests/routes.cpp portal	implemented	-
+0x2bcf790	c6::routes::Portal::AddSourceAt(PlotCoord)	tests/routes.cpp portal	implemented	-
+0x2bcf7d0	c6::routes::Portal::RemoveSourceAt(Id)	tests/routes.cpp portal	implemented	-
+0x2bcf830	c6::routes::Portal::RemoveSourceAt(Id, Id)	tests/routes.cpp portal	implemented	-
+0x2bcf870	c6::routes::Portal::RemoveSourceAt(PlotCoord)	tests/routes.cpp portal	implemented	-
+0x2bcf8b0	c6::routes::Portal::HasSourceAt(Id)	tests/routes.cpp portal	implemented	-
+0x2bcf900	c6::routes::Portal::HasSourceAt(Id, Id)	tests/routes.cpp portal	implemented	-
+0x2bcf930	c6::routes::Portal::HasSourceAt(PlotCoord)	tests/routes.cpp portal	implemented	-
+0x2bcf960	c6::routes::AreaPortal::AddSourceAt	tests/routes.cpp areas	implemented	-
+0x2bcf980	c6::routes::AreaPortal::AttachAreas	tests/routes.cpp areas	implemented	Live area identities and mountain flags.
+0x2bcfa30	c6::routes::AreaPortal::RemoveSourceAt	tests/routes.cpp areas	implemented	-
+0x2bcfa60	c6::routes::AreaPortal::LinksArea	tests/routes.cpp areas	implemented	-
+0x2bcfab0	c6::routes::AreaPortal::AddArea	tests/routes.cpp areas	implemented	-
+0x2bcfad0	c6::routes::AreaPortal::LinksAnyArea	tests/routes.cpp areas	implemented	-
+0x2bcfb60	c6::routes::AreaPortal::Read	tests/routes.cpp streams	implemented	Live area identities. Version 1 records require improvement queries.
+0x2bcfd00	c6::routes::AreaPortal::Write	tests/routes.cpp streams	implemented	Synthetic little-endian records.
+0x2bcff90	c6::routes::Manager::Manager	tests/routes.cpp links	implemented	-
+0x2bd0020	c6::routes::Manager::Initialize	tests/routes.cpp links	implemented	External property key registration.
+0x2bd0080	c6::routes::PortalTable::Initialize	tests/routes.cpp sparse_table	implemented	-
+0x2bd00d0	c6::routes::Manager::Uninitialize	tests/routes.cpp links	implemented	-
+0x2bd00e0	c6::routes::Manager::Reset	tests/routes.cpp links	implemented	-
+0x2bd00f0	c6::routes::Manager::Read	tests/routes.cpp streams	implemented	Live area identities. Version 1 records require improvement queries.
+0x2bd0120	c6::routes::Manager::ReadPortals	tests/routes.cpp streams	implemented	Live area identities. Version 1 records require improvement queries.
+0x2bd0230	c6::routes::Manager::Write	tests/routes.cpp streams	implemented	Synthetic little-endian records.
+0x2bd0260	c6::routes::Manager::WritePortals	tests/routes.cpp streams	implemented	Synthetic little-endian records.
+0x2bd0350	c6::routes::PortalTable::AddAt(Id)	tests/routes.cpp sparse_table	implemented	Representable one-based 16-bit slots.
+0x2bd0420	c6::routes::Manager::GetPortalAtPlot(Id)	tests/routes.cpp links	implemented	-
+0x2bd0430	c6::routes::PortalTable::GetAt(Id)	tests/routes.cpp sparse_table	implemented	-
+0x2bd0480	c6::routes::Manager::GetPortalAtPlot(Id, Id)	tests/routes.cpp links	implemented	-
+0x2bd0490	c6::routes::PortalTable::GetAt(Id, Id)	tests/routes.cpp sparse_table	implemented	-
+0x2bd04a0	c6::routes::Manager::GetPortalAtPlot(PlotCoord)	tests/routes.cpp links	implemented	-
+0x2bd04b0	c6::routes::Manager::GetPortalAtPlot(Plot*)	tests/routes.cpp links	implemented	-
+0x2bd04f0	c6::routes::Manager::AddPortalAtPlot	tests/routes.cpp links	implemented	Requires a valid entrance and stable area identities.
+0x2bd0570	c6::routes::PortalTable::EditAt(PlotCoord)	tests/routes.cpp sparse_table	implemented	-
+0x2bd0580	c6::routes::PortalTable::AddAt(PlotCoord)	tests/routes.cpp sparse_table	implemented	Representable one-based 16-bit slots.
+0x2bd0590	c6::routes::Manager::AddPortalLinks	tests/routes.cpp links	implemented	-
+0x2bd06c0	c6::routes::Manager::RemovePortalAtPlot	tests/routes.cpp links	implemented	-
+0x2bd0730	c6::routes::Manager::RemovePortalLinks	tests/routes.cpp links	implemented	Requires a portal from this manager.
+0x2bd07a0	c6::routes::PortalTable::RemoveAt(PlotCoord)	tests/routes.cpp sparse_table	implemented	-
+0x2bd07b0	c6::routes::Manager::RemoveAllPortalsAtPlot	tests/routes.cpp links	implemented	-
+0x2bd08d0	c6::routes::Manager::GetIndexedPortal	tests/routes.cpp links	implemented	-
+0x2bd08e0	c6::routes::PortalTable::GetAtInstanceIndex	tests/routes.cpp sparse_table	implemented	-
+0x2bd0910	c6::routes::Manager::GetSharedArea	tests/routes.cpp links	implemented	-
+0x2bd09b0	c6::routes::Manager::GetSourcePlotInArea	tests/routes.cpp links	implemented	-
+0x2bd0b20	c6::routes::AreaPortal::VisitLegacySource	tests/routes.cpp streams	implemented	Supplied improvement query.
+0x2bd0b70	c6::routes::PortalTable::EditAt(Id)	tests/routes.cpp sparse_table	implemented	-
+0x2bd0bc0	c6::routes::PortalTable::RemoveAt(Id)	tests/routes.cpp sparse_table	implemented	-
+0x2bd0f90	c6::routes::AreaPortal::AreaPortal	tests/routes.cpp areas	implemented	-
+0x2bd0fe0	c6::routes::Portal::GetEntrancePlotIndex	tests/routes.cpp portal	implemented	-
+0x2bd1100	c6::routes::AreaPortal::GetAreas	tests/routes.cpp areas	implemented	-
+0x2bd11d0	c6::routes::Portal::Portal	tests/routes.cpp portal	implemented	-

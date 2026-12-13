@@ -52,9 +52,11 @@ type. Valid additions recalculate connectivity and update the route layer for
 living players with current sight and for player 1000. The local observer
 receives the reveal state if the remembered route matches. Removal leaves the
 remembered type alone. Disabling messages preserves cache writes and the
-gameplay signal. World Builder suppresses the latter. Bind
-`calculate_connectivity` for high and low connection bits or use the existing
-pillage connectivity hook when only the calculation request is needed.
+gameplay signal. World Builder suppresses the latter. [Routes](routes.md)
+computes the high and low connection bits from neighboring routes. The
+`calculate_connectivity` override still accepts supplied results. The
+pillage connectivity hook receives calculation requests when the override
+is absent.
 
 Use a fresh `AdjacentPreview` for direct candidate queries. The radius-one
 ring scan collects unique improvement IDs and plot indices independently.

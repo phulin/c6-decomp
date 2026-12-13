@@ -3,6 +3,7 @@
 #include "c6/great_people.hpp"
 #include "c6/pillage.hpp"
 #include "c6/terrain.hpp"
+#include "c6/trade.hpp"
 #include "c6/unit_activation.hpp"
 #include "c6/unit_pillage.hpp"
 
@@ -375,8 +376,11 @@ bool Routes::RestoreVisualState(const Plot& p, bool all_directions) {
         const auto [high, low] = calculate_connectivity(p, mask);
         if (!game.visibility_disabled && connection_report)
             connection_report(0x5d0f4014, p.location, high, low);
-    } else if (map.connectivity) {
-        map.connectivity(p, mask);
+    } else {
+        if (map.connectivity) map.connectivity(p, mask);
+        const auto bits = CalculateRouteConnectivity(&p, mask);
+        if (!game.visibility_disabled && connection_report)
+            connection_report(0x5d0f4014, p.location, bits.GetHighBits(), bits.GetLowBits());
     }
     auto* sight = game.visibility;
     if (!sight) return true;
@@ -392,6 +396,153 @@ bool Routes::RestoreVisualState(const Plot& p, bool all_directions) {
         map.build.plot_report(0x33d8725a, p.location, static_cast<Id>(state));
     }
     return true;
+}
+
+// Linux XP2 RVA 0x2bcd940
+routes::Connections Routes::CalculateRouteConnectivity(const Plot* p, Hash mask) const {
+    routes::Connections bits;
+    const auto& game = map.build.game.grants.game;
+    const auto* geometry = game.map;
+    if (!p || !geometry) return bits;
+
+    // Snapshot all six directions before a neighbor report can change the map.
+    std::array<Id, 6> types{};
+    for (Id i = 0; i < 6; ++i) {
+        const auto* q = geometry->GetAdjacentPlot(p->location, i);
+        types[i] = q ? map.routes.at(q->index).GetRouteType() : -1;
+    }
+    for (Id i = 0; i < 6; ++i) {
+        if (types[i] == -1) continue;
+        bool paired = false;
+        for (Id j = 0; j < 6; ++j) {
+            if (j == i || types[j] == -1) continue;
+            bits.SetConnection(i, j);
+            paired = true;
+        }
+        const auto* q = geometry->GetAdjacentPlot(p->location, i);
+        if (q && map.routes.at(q->index).GetRouteType() != -1 && (mask & (1u << i))) {
+            const auto other = CalculateRouteConnectivity(q, 0);
+            if (!game.visibility_disabled && connection_update)
+                connection_update(q->location, other.GetHighBits(), other.GetLowBits());
+        }
+        if (!paired) {
+            bits.SetBits(std::uint64_t(i + 1) << 60);
+            break;
+        }
+    }
+    return bits;
+}
+
+// Linux XP2 RVA 0x2bcdf00
+Id Routes::GetBestRoutePossibleInGame() const {
+    Id best = -1, value = -1;
+    for (Id i = 0; valid(definitions, i); ++i) {
+        const Id placement = definitions[i].GetPlacementValue();
+        if (placement > value) {
+            best = i;
+            value = placement;
+        }
+    }
+    return best;
+}
+
+// Linux XP2 RVA 0x2c066c0
+void Routes::PlaceRoadAlongPath(const std::vector<Id>& path, Id player) {
+    const auto* geometry = map.build.game.grants.game.map;
+    if (path.empty() || !geometry) return;
+    for (Id index : path) {
+        const auto* p = geometry->GetPlot(index);
+        if (!p) continue;
+        const Id type = GetBestRouteToBuild(p, player, -1);
+        if (type == -1 || !CanHaveRoute(p, type)) continue;
+        const auto& road = map.routes.at(index);
+        if (road.GetRouteType() != type || road.IsRoutePillaged())
+            SetRouteType(p, type, player);
+        if (!road.IsRoute()) continue;
+        const auto bits = CalculateRouteConnectivity(p, 0x3f);
+        if (connection_update) connection_update(p->location, bits.GetHighBits(), bits.GetLowBits());
+    }
+}
+
+// Linux XP2 RVA 0x2bcdf80
+void Routes::PlaceRouteForPlayer(trade::Manager& trade, const trade::CityTrade* from,
+                                 const trade::CityTrade* to, Id player) {
+    if (!from || !to || player == -1 || from->plot == to->plot ||
+        !map.build.game.grants.game.game_attached) return;
+    if (trade.HasExistingPath(from->key, to->key)) {
+        if (const auto* path = trade.GetExistingPath(from->key, to->key))
+            PlaceRoadAlongPath(*path, player);
+        return;
+    }
+    trade::Path path;
+    if (trade.FindNewPath(from->key, to->key, path)) {
+        trade.graph.AddPathToCity(from->key, to->key, path);
+        PlaceRoadAlongPath(path, player);
+    }
+}
+
+// Linux XP2 RVA 0x2bce120
+void Routes::UpgradePlayerRoutes(Id player) {
+    const auto* geometry = map.build.game.grants.game.map;
+    if (!geometry) return;
+    const Id count = Id(geometry->GetPlotCount());
+    for (Id index = 0; index < count; ++index) {
+        const auto* p = geometry->GetPlot(index);
+        if (!p || map.build.yields.plots.at(index).owner != player) continue;
+        const auto& route = map.routes.at(index);
+        if (!route.IsRoute()) continue;
+        const Id type = GetBestRouteToBuild(p, player, -1);
+        if (type == -1 || !CanHaveRoute(p, type)) continue;
+        const bool pillaged = route.IsRoutePillaged();
+        if (route.GetRouteType() == type) continue;
+        SetRouteType(p, type, player);
+        if (pillaged) map.SetRoutePillaged(*p, true);
+    }
+}
+
+// Linux XP2 RVA 0x2bce500
+bool Routes::HasTwoCitiesConnectedByRoute(PlotCoord start, Id type, Id player, CityPair& cities) const {
+    cities.first.SetInvalid();
+    cities.second.SetInvalid();
+    const auto* geometry = map.build.game.grants.game.map;
+    if (!geometry) return false;
+    std::set<Id> visited;
+    FindTwoCitiesConnectedByRoute(start, type, player, cities, visited, geometry);
+    return cities.first.IsValid() && cities.second.IsValid();
+}
+
+// Linux XP2 RVA 0x2bce5f0
+bool Routes::FindTwoCitiesConnectedByRoute(PlotCoord start, Id type, Id player, CityPair& cities,
+                                           std::set<Id>& visited, const Map* geometry) const {
+    if (cities.first.IsValid() && cities.second.IsValid()) return true;
+    if (!geometry) return false;
+    const auto* p = geometry->GetPlot(start);
+    if (!p || !visited.insert(p->index).second) return false;
+    const auto& yields = map.build.yields;
+    const auto& plot = yields.plots.at(p->index);
+    if (plot.IsCity(yields.defs)) {
+        if (plot.owner == player) {
+            if (!cities.first.IsValid()) cities.first = start;
+            else {
+                cities.second = start;
+                return true;
+            }
+        }
+    } else if (map.routes.at(p->index).GetRouteType() != type) {
+        return false;
+    }
+    bool found = false;
+    geometry->IterateNeighbors(p, 1, [&](const Plot* neighbor) {
+        VisitRouteNeighbor(neighbor, found, type, player, cities, visited, geometry);
+    });
+    return found;
+}
+
+// Linux XP2 RVA 0x2bce900
+void Routes::VisitRouteNeighbor(const Plot* p, bool& found, Id type, Id player, CityPair& cities,
+                                std::set<Id>& visited, const Map* geometry) const {
+    if (p && !found)
+        found = FindTwoCitiesConnectedByRoute(p->location, type, player, cities, visited, geometry);
 }
 
 // Linux XP2 RVA 0x2d992d0

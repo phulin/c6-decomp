@@ -9,15 +9,23 @@ rva	implementation	test	status	limits
 0x2bcd420	c6::builder::Routes::SetRouteType(Id, Id, Id, Id)	tests/builder_operations.cpp route_selection	implemented	-
 0x2bcd460	c6::builder::Routes::SetRouteType(Plot*, Id, Id)	tests/builder_operations.cpp route_selection, route_visibility	implemented	Supplied signal subscribers.
 0x2bcd5c0	c6::builder::Routes::SetRouteType(PlotCoord, Id, Id)	tests/builder_operations.cpp route_selection	implemented	-
-0x2bcd6c0	c6::builder::Routes::RestoreVisualState	tests/builder_operations.cpp route_visibility	implemented	Initialized visibility layers. Host supplies connectivity bits and reports.
+0x2bcd6c0	c6::builder::Routes::RestoreVisualState	tests/builder_operations.cpp route_visibility	implemented	Initialized visibility layers. Computed or supplied connectivity, external reports.
+0x2bcd940	c6::builder::Routes::CalculateRouteConnectivity	tests/builder_operations.cpp route_connectivity	implemented	Shared game map and external update subscribers.
 0x2bcdb40	c6::builder::Routes::CanHaveRoute(PlotCoord, Id)	tests/builder_operations.cpp route_selection	implemented	-
 0x2bcdb70	c6::builder::Routes::CanHaveRoute(Plot*, Id)	tests/builder_operations.cpp route_selection	implemented	-
 0x2bcdc10	c6::builder::Routes::GetBestRouteToBuild(PlotCoord, Id, Id)	tests/builder_operations.cpp route_selection	implemented	-
 0x2bcdc40	c6::builder::Routes::GetBestRouteToBuild(Plot*, Id, Id)	tests/builder_operations.cpp route_selection	implemented	Loaded era chronology, resolved route rows and tile owner trade modifier.
+0x2bcdf00	c6::builder::Routes::GetBestRoutePossibleInGame	tests/builder_operations.cpp route_upgrades	implemented	Dense loaded definitions in collection order.
+0x2bcdf80	c6::builder::Routes::PlaceRouteForPlayer	tests/builder_operations.cpp route_placement	implemented	Trade city views on the same map. Tests inject cold path results.
+0x2bce120	c6::builder::Routes::UpgradePlayerRoutes	tests/builder_operations.cpp route_upgrades	implemented	Pillage reports use the existing map hook.
+0x2bce500	c6::builder::Routes::HasTwoCitiesConnectedByRoute	tests/builder_operations.cpp route_cities	implemented	Loaded district definitions.
+0x2bce5f0	c6::builder::Routes::FindTwoCitiesConnectedByRoute	tests/builder_operations.cpp route_cities	implemented	Map and plot layers must correspond.
+0x2bce900	c6::builder::Routes::VisitRouteNeighbor	tests/builder_operations.cpp route_cities	implemented	-
 0x2bce960	c6::builder::Route::IsSupportsBridges	tests/builder_operations.cpp route_selection	implemented	-
 0x2bcea40	c6::builder::Route::IsPlacementRequiresRoutePresent	tests/builder_operations.cpp route_selection	implemented	-
 0x2bcea50	c6::builder::Route::IsPlacementRequiresOwnedTile	tests/builder_operations.cpp route_selection	implemented	-
 0x2bceae0	c6::builder::Route::IsBuildOnlyWithUnit	tests/builder_operations.cpp route_selection	implemented	-
+0x2c066c0	c6::builder::Routes::PlaceRoadAlongPath	tests/builder_operations.cpp route_placement	implemented	Trade manager method implemented against the shared builder. External reports.
 0x2d18950	c6::builder::Planting::CanUnitAddFeature	tests/builder_operations.cpp forest	implemented	-
 0x2d189f0	c6::builder::Planting::CanPlayerAddFeature	tests/builder_operations.cpp forest	implemented	Missing prerequisite returned as a civic ID.
 0x2d98db0	c6::builder::RouteParameters::Read	tests/builder_operations.cpp requests	implemented	After typed scalar conversion. No wire serialization.

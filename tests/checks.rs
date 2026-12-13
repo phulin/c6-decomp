@@ -111,6 +111,7 @@ cpp_checks!(starting_grants);
 cpp_checks!(found_city);
 cpp_checks!(builder);
 cpp_checks!(builder_operations);
+cpp_checks!(routes);
 cpp_checks!(cleanup_orders);
 cpp_checks!(wonders);
 cpp_checks!(production_commands);
