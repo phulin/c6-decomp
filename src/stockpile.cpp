@@ -1,4 +1,5 @@
 #include "c6/stockpile.hpp"
+#include "c6/starting_grants.hpp"
 #include "c6/builder.hpp"
 #include "c6/envoy_orders.hpp"
 #include "c6/found_city.hpp"
@@ -30,6 +31,81 @@ bool ValidKind(Kind kind) {
 }
 
 }  // namespace
+
+// Linux XP2 RVA 0x23204c0
+std::int32_t ResourceConsumption::GetDatabaseRowId() const noexcept { return database_row_id; }
+
+// Linux XP2 RVA 0x226c670
+void ResourceConsumption::SetDatabaseRowId(std::int32_t value) noexcept { database_row_id = value; }
+
+// Linux XP2 RVA 0x22fdcf0
+void ResourceConsumption::SetCollectionIndex(std::uint32_t value) noexcept { collection_index = value; }
+
+// Linux XP2 RVA 0x20e0290
+bool ResourceConsumption::IsAccumulate() const noexcept { return accumulate; }
+
+// Linux XP2 RVA 0x226c680
+void ResourceConsumption::SetIsAccumulate(bool value) noexcept { accumulate = value; }
+
+// Linux XP2 RVA 0x2b74a60
+std::int32_t ResourceConsumption::GetBaseExtractionRate() const noexcept { return base_rate; }
+
+// Linux XP2 RVA 0x226c690
+void ResourceConsumption::SetBaseExtractionRate(std::int32_t value) noexcept { base_rate = value; }
+
+// Linux XP2 RVA 0x21d5f90
+std::int32_t ResourceConsumption::GetImprovedExtractionRate() const noexcept { return improved_rate; }
+
+// Linux XP2 RVA 0x226c6b0
+void ResourceConsumption::SetImprovedExtractionRate(std::int32_t value) noexcept { improved_rate = value; }
+
+// Linux XP2 RVA 0x2973ef0
+std::int32_t ResourceConsumption::GetCO2perkWh() const noexcept { return co2_per_kwh; }
+
+// Linux XP2 RVA 0x226c6a0
+void ResourceConsumption::SetCO2perkWh(std::int32_t value) noexcept { co2_per_kwh = value; }
+
+// Linux XP2 RVA 0x20ded40
+std::int32_t ResourceConsumption::GetPowerProvided() const noexcept { return power_provided; }
+
+// Linux XP2 RVA 0x226c6c0
+void ResourceConsumption::SetPowerProvided(std::int32_t value) noexcept { power_provided = value; }
+
+// Linux XP2 RVA 0x242c6d0
+std::int32_t ResourceConsumption::GetStockpileCap() const noexcept { return stockpile_cap; }
+
+// Linux XP2 RVA 0x226c6d0
+void ResourceConsumption::SetStockpileCap(std::int32_t value) noexcept { stockpile_cap = value; }
+
+// Linux XP2 RVA 0x21d6900
+const ResourceDefinition* ResourceConsumption::GetResourceReference() const noexcept { return resource; }
+
+// Linux XP2 RVA 0x23204e0
+void ResourceConsumption::SetResourceReference(const ResourceDefinition* value) noexcept { resource = value; }
+
+// Linux XP2 RVA 0x2320510
+void ResourceConsumption::SetTechnologyReference(std::optional<std::int32_t> value) noexcept { obsolete_tech = value; }
+
+// Linux XP2 RVA 0x2215a80
+void ResourceConsumption::SetObsoleteTech(const char* value) {
+    if (value) obsolete_tech_name = std::string(value);
+    else obsolete_tech_name.reset();
+}
+
+// Linux XP2 RVA 0x231de60
+const char* ResourceConsumption::GetTypeName() const noexcept { return type_name.c_str(); }
+
+// Linux XP2 RVA 0x20e34b0
+std::uint32_t ResourceConsumption::GetTypeHash() const noexcept { return type_hash; }
+
+// Linux XP2 RVA 0x20ded50
+std::uint32_t ResourceConsumption::GetResourceTypeHash() const noexcept { return type_hash; }
+
+// Linux XP2 RVA 0x2215ae0
+void ResourceConsumption::SetResourceType(const char* value) {
+    type_name = value ? value : "";
+    type_hash = value ? initialization::MakeHash(type_name.c_str()) : 0;
+}
 
 PlayerResources::PlayerResources(Economic economic, std::vector<std::optional<ResourceConsumption>> consumption,
                                  std::span<const ResourceDefinition> definitions)
@@ -100,11 +176,11 @@ bool PlayerResources::HasDefinition(Int id) const noexcept {
 }
 
 bool PlayerResources::Accumulates(Int id) const {
-    return HasDefinition(id) && consumption_[id] && consumption_[id]->accumulate;
+    return HasDefinition(id) && consumption_[id] && consumption_[id]->IsAccumulate();
 }
 
 bool PlayerResources::HasPositiveStockpileCap(Int id) const {
-    return HasDefinition(id) && consumption_[id] && consumption_[id]->stockpile_cap > 0;
+    return HasDefinition(id) && consumption_[id] && consumption_[id]->GetStockpileCap() > 0;
 }
 
 // Linux XP2 RVA 0x242c590
@@ -226,9 +302,9 @@ void PlayerResources::GetResourcesExtractedByCity(const builder::World& world, s
         const auto& tile = world.yields.plots.at(index);
         ResourceSource source{id, 0, index, tile.pillaged};
         if (Accumulates(id)) {
-            source.amount = consumption_[id]->base_rate;
+            source.amount = consumption_[id]->GetBaseExtractionRate();
             if (tile.improvement != -1 && !tile.pillaged)
-                source.amount = Add(source.amount, consumption_[id]->improved_rate);
+                source.amount = Add(source.amount, consumption_[id]->GetImprovedExtractionRate());
         } else if (HasDefinition(id)) source.amount = world.tiles.at(index).GetResourceCount();
         out.push_back(source);
     }
@@ -247,10 +323,10 @@ void PlayerResources::GetResourcesExtractedByCity(const builder::World& world, s
         auto row = std::ranges::find(out, id, &ResourceSourceSummary::resource);
         Int amount = 0;
         if (Accumulates(id)) {
-            amount = consumption_[id]->base_rate;
+            amount = consumption_[id]->GetBaseExtractionRate();
             const bool improved = tile.improvement == -1
                 ? tile.IsDistrictComplete() && !tile.IsDistrictPillaged() : !tile.pillaged;
-            if (improved) amount = Add(amount, consumption_[id]->improved_rate);
+            if (improved) amount = Add(amount, consumption_[id]->GetImprovedExtractionRate());
         } else if (HasDefinition(id)) amount = world.tiles.at(index).GetResourceCount();
         if (row == out.end()) out.push_back({id, amount, tile.pillaged});
         else {
@@ -336,7 +412,7 @@ void PlayerResources::ChangeReservedResourceAmount(Int id, Int delta) {
 // Linux XP2 RVA 0x2b6d200
 Int PlayerResources::GetResourceStockpileCap(Int id) const {
     if (!HasDefinition(id) || !consumption_[id]) return 0;
-    const Int adjusted = economic_.AdjustForGameSpeed(ToQ8(consumption_[id]->stockpile_cap)) >> 8;
+    const Int adjusted = economic_.AdjustForGameSpeed(ToQ8(consumption_[id]->GetStockpileCap())) >> 8;
     return Add(adjusted, accounts_[id].cap_modifier);
 }
 
@@ -426,9 +502,9 @@ Int ResourceCity::GetExtraAccumulationTerrainModifier(Int terrain) const noexcep
 Int PlayerResources::Extraction(const ResourceCity& city, const ResourcePlot& plot) const {
     const Int id = plot.visible_resource;
     const auto& definition = *consumption_[id];
-    Int rate = definition.base_rate;
+    Int rate = definition.GetBaseExtractionRate();
     if ((plot.compatible_improvement && !plot.improvement_pillaged) || (plot.district && !plot.district_pillaged)) {
-        rate = Add(rate, definition.improved_rate);
+        rate = Add(rate, definition.GetImprovedExtractionRate());
         rate = Add(rate, std::max(0, GetExtraAccumulationModifier(id)));
         rate = Add(rate, std::max(0, city.GetExtraAccumulationModifier()));
         const Int specific = !city.live && city.specific_modifiers.empty() ? plot.specific_bonus
@@ -478,7 +554,7 @@ void PlayerResources::IncrementAccumulatedResources(std::span<const ResourceCity
             const Int id = plot.visible_resource;
             if (!HasDefinition(id) || !consumption_[id]) continue;
             (void)IsObsolete(id, effects);
-            if (!consumption_[id]->accumulate) continue;
+            if (!consumption_[id]->IsAccumulate()) continue;
             const Int delta = Extraction(city, plot);
             if (!delta) continue;
             ChangeResourceAmount(id, Kind::Owned, delta, effects);
@@ -536,98 +612,6 @@ c6::ResourceConsumption::~ResourceConsumption() {
 // XP2 pending 0x227fe00
 c6::ResourceConsumption::~ResourceConsumption() {
     throw "TODO: reconstruct 0x227fe00";
-}
-// XP2 pending 0x23204c0
-int32 c6::ResourceConsumption::GetDatabaseRowId() const {
-    throw "TODO: reconstruct 0x23204c0";
-}
-// XP2 pending 0x226c670
-void c6::ResourceConsumption::SetDatabaseRowId(int32 rowId) {
-    throw "TODO: reconstruct 0x226c670";
-}
-// XP2 pending 0x22fdcf0
-void c6::ResourceConsumption::SetCollectionIndex(uint32 index) {
-    throw "TODO: reconstruct 0x22fdcf0";
-}
-// XP2 pending 0x20e34b0
-uint32 c6::ResourceConsumption::GetTypeHash() const {
-    throw "TODO: reconstruct 0x20e34b0";
-}
-// XP2 pending 0x231de60
-const char * c6::ResourceConsumption::GetTypeName() const {
-    throw "TODO: reconstruct 0x231de60";
-}
-// XP2 pending 0x20e0290
-bool c6::ResourceConsumption::IsAccumulate() const {
-    throw "TODO: reconstruct 0x20e0290";
-}
-// XP2 pending 0x226c680
-void c6::ResourceConsumption::SetIsAccumulate(bool accumulate) {
-    throw "TODO: reconstruct 0x226c680";
-}
-// XP2 pending 0x2b74a60
-int32 c6::ResourceConsumption::GetBaseExtractionRate() const {
-    throw "TODO: reconstruct 0x2b74a60";
-}
-// XP2 pending 0x226c690
-void c6::ResourceConsumption::SetBaseExtractionRate(int32 baseExtractionRate) {
-    throw "TODO: reconstruct 0x226c690";
-}
-// XP2 pending 0x2973ef0
-int32 c6::ResourceConsumption::GetCO2perkWh() const {
-    throw "TODO: reconstruct 0x2973ef0";
-}
-// XP2 pending 0x226c6a0
-void c6::ResourceConsumption::SetCO2perkWh(int32 cO2perkWh) {
-    throw "TODO: reconstruct 0x226c6a0";
-}
-// XP2 pending 0x21d5f90
-int32 c6::ResourceConsumption::GetImprovedExtractionRate() const {
-    throw "TODO: reconstruct 0x21d5f90";
-}
-// XP2 pending 0x226c6b0
-void c6::ResourceConsumption::SetImprovedExtractionRate(int32 improvedExtractionRate) {
-    throw "TODO: reconstruct 0x226c6b0";
-}
-// XP2 pending 0x2215a80
-void c6::ResourceConsumption::SetObsoleteTech(const char * obsoleteTech) {
-    throw "TODO: reconstruct 0x2215a80";
-}
-// XP2 pending 0x20ded40
-int32 c6::ResourceConsumption::GetPowerProvided() const {
-    throw "TODO: reconstruct 0x20ded40";
-}
-// XP2 pending 0x226c6c0
-void c6::ResourceConsumption::SetPowerProvided(int32 powerProvided) {
-    throw "TODO: reconstruct 0x226c6c0";
-}
-// XP2 pending 0x20ded50
-uint32 c6::ResourceConsumption::GetResourceTypeHash() const {
-    throw "TODO: reconstruct 0x20ded50";
-}
-// XP2 pending 0x2215ae0
-void c6::ResourceConsumption::SetResourceType(const char * resourceType) {
-    throw "TODO: reconstruct 0x2215ae0";
-}
-// XP2 pending 0x242c6d0
-int32 c6::ResourceConsumption::GetStockpileCap() const {
-    throw "TODO: reconstruct 0x242c6d0";
-}
-// XP2 pending 0x226c6d0
-void c6::ResourceConsumption::SetStockpileCap(int32 stockpileCap) {
-    throw "TODO: reconstruct 0x226c6d0";
-}
-// XP2 pending 0x21d6900
-const GameCore::Definition::Resource * c6::ResourceConsumption::GetResourceReference() const {
-    throw "TODO: reconstruct 0x21d6900";
-}
-// XP2 pending 0x23204e0
-void c6::ResourceConsumption::SetResourceReference(const GameCore::Definition::Resource * resourceReference) {
-    throw "TODO: reconstruct 0x23204e0";
-}
-// XP2 pending 0x2320510
-void c6::ResourceConsumption::SetTechnologyReference(const GameCore::Definition::Technology * technologyReference) {
-    throw "TODO: reconstruct 0x2320510";
 }
 // XP2 pending 0x231de30
 void c6::ResourceConsumption::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {

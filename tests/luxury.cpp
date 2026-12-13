@@ -113,7 +113,7 @@ void CheckRanking() {
 
 void CheckSharedStock() {
     constexpr ResourceDefinition definitions[]{{}, {Luxury, 4}};
-    constexpr ResourceConsumption iron{true, 0, 2, 50};
+    static constexpr ResourceConsumption iron{true, 0, 2, 50};
     PlayerResources player{standard, {iron, std::nullopt}, definitions};
     const LuxuryCity cities[]{{90, 1}};
     ResourceEffects effects{};

@@ -7,6 +7,7 @@
 #include <functional>
 #include <optional>
 #include <span>
+#include <string>
 #include <vector>
 
 namespace c6 {
@@ -71,6 +72,37 @@ struct ResourceConsumption {
     std::int32_t stockpile_cap;
     std::optional<std::int32_t> obsolete_tech{};
 
+    std::int32_t database_row_id = -1;
+    std::uint32_t collection_index = 0;
+    std::uint32_t type_hash = 0;
+    std::string type_name{};
+    std::optional<std::string> obsolete_tech_name{};
+    std::int32_t co2_per_kwh = 0, power_provided = 0;
+    const ResourceDefinition* resource = nullptr;
+
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const noexcept;
+    void SetDatabaseRowId(std::int32_t value) noexcept;
+    void SetCollectionIndex(std::uint32_t value) noexcept;
+    [[nodiscard]] bool IsAccumulate() const noexcept;
+    void SetIsAccumulate(bool value) noexcept;
+    [[nodiscard]] std::int32_t GetBaseExtractionRate() const noexcept;
+    void SetBaseExtractionRate(std::int32_t value) noexcept;
+    [[nodiscard]] std::int32_t GetImprovedExtractionRate() const noexcept;
+    void SetImprovedExtractionRate(std::int32_t value) noexcept;
+    [[nodiscard]] std::int32_t GetCO2perkWh() const noexcept;
+    void SetCO2perkWh(std::int32_t value) noexcept;
+    [[nodiscard]] std::int32_t GetPowerProvided() const noexcept;
+    void SetPowerProvided(std::int32_t value) noexcept;
+    [[nodiscard]] std::int32_t GetStockpileCap() const noexcept;
+    void SetStockpileCap(std::int32_t value) noexcept;
+    [[nodiscard]] const ResourceDefinition* GetResourceReference() const noexcept;
+    void SetResourceReference(const ResourceDefinition* value) noexcept;
+    void SetTechnologyReference(std::optional<std::int32_t> value) noexcept;
+    void SetObsoleteTech(const char* value);
+    [[nodiscard]] const char* GetTypeName() const noexcept;
+    [[nodiscard]] std::uint32_t GetTypeHash() const noexcept;
+    [[nodiscard]] std::uint32_t GetResourceTypeHash() const noexcept;
+    void SetResourceType(const char* value);
     [[nodiscard]] std::optional<std::int32_t> GetTechnologyReference() const noexcept;
 
 #if 0 // XP2 scaffold
@@ -89,58 +121,12 @@ public:
     GameCore::Definition::Resource_Consumption & operator=(const GameCore::Definition::Resource_Consumption &);
     // No separate body
     GameCore::Definition::Resource_Consumption & operator=(GameCore::Definition::Resource_Consumption &&);
-    // XP2 declaration 0x23204c0
-    int32 GetDatabaseRowId() const;
-    // XP2 declaration 0x226c670
-    void SetDatabaseRowId(int32 rowId);
     // No separate body
     uint32 GetCollectionIndex() const;
-    // XP2 declaration 0x22fdcf0
-    void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x20e34b0  stock catalog-id
-    uint32 GetTypeHash() const;
-    // XP2 declaration 0x231de60
-    const char * GetTypeName() const;
-    // XP2 declaration 0x20e0290  stock definition
-    bool IsAccumulate() const;
-    // XP2 declaration 0x226c680
-    void SetIsAccumulate(bool accumulate);
-    // XP2 declaration 0x2b74a60  stock definition
-    int32 GetBaseExtractionRate() const;
-    // XP2 declaration 0x226c690
-    void SetBaseExtractionRate(int32 baseExtractionRate);
-    // XP2 declaration 0x2973ef0  stock definition
-    int32 GetCO2perkWh() const;
-    // XP2 declaration 0x226c6a0
-    void SetCO2perkWh(int32 cO2perkWh);
-    // XP2 declaration 0x21d5f90  stock definition
-    int32 GetImprovedExtractionRate() const;
-    // XP2 declaration 0x226c6b0
-    void SetImprovedExtractionRate(int32 improvedExtractionRate);
     // No separate body
     const char * GetObsoleteTech() const;
-    // XP2 declaration 0x2215a80
-    void SetObsoleteTech(const char * obsoleteTech);
-    // XP2 declaration 0x20ded40  stock definition
-    int32 GetPowerProvided() const;
-    // XP2 declaration 0x226c6c0
-    void SetPowerProvided(int32 powerProvided);
     // No separate body
     const char * GetResourceType() const;
-    // XP2 declaration 0x20ded50  stock definition
-    uint32 GetResourceTypeHash() const;
-    // XP2 declaration 0x2215ae0
-    void SetResourceType(const char * resourceType);
-    // XP2 declaration 0x242c6d0  stock definition
-    int32 GetStockpileCap() const;
-    // XP2 declaration 0x226c6d0
-    void SetStockpileCap(int32 stockpileCap);
-    // XP2 declaration 0x21d6900
-    const GameCore::Definition::Resource * GetResourceReference() const;
-    // XP2 declaration 0x23204e0
-    void SetResourceReference(const GameCore::Definition::Resource * resourceReference);
-    // XP2 declaration 0x2320510
-    void SetTechnologyReference(const GameCore::Definition::Technology * technologyReference);
     // XP2 declaration 0x231de30
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 #endif // XP2 scaffold

@@ -10,6 +10,12 @@ exists for stock accounting. Bind `ResourceEffects::luxury_cities` and
 `chronology` to run allocation against the same player's stock and rules.
 Without a roster, the existing `allocate_luxuries` callback can supply that call.
 The [function ledger](functions/resources.tsv) covers both resource modules.
+[Resource consumption methods](functions/resource_consumption.tsv) keep
+the resource type name and its hash together. A null name clears the hash,
+while an empty name hashes to `UINT32_MAX`. The optional obsolete technology
+name is independent of its resolved index. Setting the name does not resolve
+the reference. The resource definition pointer is borrowed. The power and
+climate models still take their own supplied fuel tables.
 
 The research starting point was `c6-re/evidence/linux/iron-mine-source/` (annotations,
 rules and activation assembly). In `c6-re/artifacts/linux-iron-mine-stockpile/native-2/action/`

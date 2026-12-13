@@ -26,6 +26,46 @@ void Check(bool condition, const char* message) {
     if (!condition) throw std::runtime_error(message);
 }
 
+void ConsumptionDefinition() {
+    ResourceConsumption row{false, 0, 0, 0};
+    row.SetDatabaseRowId(-27);
+    row.SetCollectionIndex(UINT32_MAX);
+    Check(row.GetDatabaseRowId() == -27 && row.collection_index == UINT32_MAX, "row and collection identities");
+    row.SetResourceType("RESOURCE_IRON");
+    Check(std::string(row.GetTypeName()) == "RESOURCE_IRON" && row.GetTypeHash() == 0x6f229238u &&
+          row.GetResourceTypeHash() == row.GetTypeHash(), "resource name and hash");
+    row.SetResourceType("");
+    Check(row.GetTypeHash() == UINT32_MAX, "empty name is hashed");
+    row.SetResourceType(nullptr);
+    Check(!*row.GetTypeName() && !row.GetResourceTypeHash(), "null resource clears name and hash");
+
+    ResourceDefinition resource{};
+    row.SetResourceReference(&resource);
+    row.SetTechnologyReference(0);
+    row.SetObsoleteTech("");
+    Check(row.GetResourceReference() == &resource && row.GetTechnologyReference() == 0 &&
+          row.obsolete_tech_name && row.obsolete_tech_name->empty(), "empty optional name and resolved references");
+    row.SetObsoleteTech("TECH_STEEL");
+    Check(row.obsolete_tech_name == "TECH_STEEL", "obsolete tech replacement");
+    row.SetObsoleteTech(nullptr);
+    Check(!row.obsolete_tech_name && row.GetTechnologyReference() == 0, "clearing name preserves reference");
+    row.SetTechnologyReference(std::nullopt);
+    row.SetResourceReference(nullptr);
+    Check(!row.GetResourceReference() && !row.GetTechnologyReference(), "clear resolved references");
+
+    row.SetIsAccumulate(true);
+    row.SetBaseExtractionRate(-4);
+    row.SetImprovedExtractionRate(9);
+    row.SetStockpileCap(55);
+    row.SetPowerProvided(INT32_MAX);
+    row.SetCO2perkWh(INT32_MIN);
+    Check(row.IsAccumulate() && row.GetBaseExtractionRate() == -4 && row.GetImprovedExtractionRate() == 9 &&
+          row.GetStockpileCap() == 55 && row.GetPowerProvided() == INT32_MAX &&
+          row.GetCO2perkWh() == INT32_MIN, "independent signed consumption fields");
+    row.SetIsAccumulate(false);
+    Check(!row.IsAccumulate() && row.GetStockpileCap() == 55, "clear accumulation flag");
+}
+
 void ResourceOwner() {
     initialization::Player owner;
     owner.id = 5;
@@ -387,8 +427,8 @@ void Extraction() {
 }
 
 void Obsolescence() {
-    constexpr ResourceConsumption strategic{true, 0, 2, 50, 4};
-    constexpr ResourceConsumption ordinary{false, 9, 0, 0, 6};
+    static constexpr ResourceConsumption strategic{true, 0, 2, 50, 4};
+    static constexpr ResourceConsumption ordinary{false, 9, 0, 0, 6};
     constexpr ResourceDefinition definitions[]{{}, {}, {}, {}, {.present = false}};
     PlayerResources player{Economic{100}, {strategic, ordinary, iron, std::nullopt, strategic}, definitions};
     Check(strategic.GetTechnologyReference() == 4 && !iron.GetTechnologyReference(), "optional ObsoleteTech");
@@ -492,6 +532,7 @@ void Maintenance() {
 
 int main() {
     try {
+        ConsumptionDefinition();
         ResourceOwner();
         RateQueries();
         Advisor();
@@ -528,121 +569,6 @@ void test_0x227fdd0() {
 void test_0x227fe00() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x227fe00";
-}
-// XP2 test 0x23204c0
-void test_0x23204c0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23204c0";
-}
-// XP2 test 0x226c670
-void test_0x226c670() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x226c670";
-}
-// XP2 test 0x22fdcf0
-void test_0x22fdcf0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x22fdcf0";
-}
-// XP2 test 0x20e34b0
-void test_0x20e34b0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x20e34b0";
-}
-// XP2 test 0x231de60
-void test_0x231de60() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x231de60";
-}
-// XP2 test 0x20e0290
-void test_0x20e0290() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x20e0290";
-}
-// XP2 test 0x226c680
-void test_0x226c680() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x226c680";
-}
-// XP2 test 0x2b74a60
-void test_0x2b74a60() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2b74a60";
-}
-// XP2 test 0x226c690
-void test_0x226c690() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x226c690";
-}
-// XP2 test 0x2973ef0
-void test_0x2973ef0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2973ef0";
-}
-// XP2 test 0x226c6a0
-void test_0x226c6a0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x226c6a0";
-}
-// XP2 test 0x21d5f90
-void test_0x21d5f90() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x21d5f90";
-}
-// XP2 test 0x226c6b0
-void test_0x226c6b0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x226c6b0";
-}
-// XP2 test 0x2215a80
-void test_0x2215a80() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2215a80";
-}
-// XP2 test 0x20ded40
-void test_0x20ded40() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x20ded40";
-}
-// XP2 test 0x226c6c0
-void test_0x226c6c0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x226c6c0";
-}
-// XP2 test 0x20ded50
-void test_0x20ded50() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x20ded50";
-}
-// XP2 test 0x2215ae0
-void test_0x2215ae0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2215ae0";
-}
-// XP2 test 0x242c6d0
-void test_0x242c6d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x242c6d0";
-}
-// XP2 test 0x226c6d0
-void test_0x226c6d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x226c6d0";
-}
-// XP2 test 0x21d6900
-void test_0x21d6900() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x21d6900";
-}
-// XP2 test 0x23204e0
-void test_0x23204e0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23204e0";
-}
-// XP2 test 0x2320510
-void test_0x2320510() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2320510";
 }
 // XP2 test 0x231de30
 void test_0x231de30() {
