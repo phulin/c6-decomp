@@ -1,3 +1,4 @@
+#include "c6/messages.hpp"
 #include "c6/unit_commands.hpp"
 
 #include "c6/formation_commands.hpp"
@@ -589,7 +590,11 @@ void battlecry() {
     Cache cache{f.manager, [&](Int owner, movement::Id id) {
         return owner == f.unit.owner && id == f.unit.id ? &f.actor : nullptr;
     }, {}, {}, {}};
-    received.Execute(cache);
+    c6::messages::Manager delivery;
+    delivery.Initialize();
+    delivery.BindUnitCommands(codec, cache);
+    delivery.QueueMessage(f.unit.owner, c6::messages::Encode(received, codec));
+    delivery.ProcessMessages();
     check(f.blocking_updates == 1, "decoded promotion dispatched once");
     check(!f.manager.CanStart(f.actor, r) && xp.GetLevel() == 2 && xp.GetExperiencePoints() == 15 &&
           xp.GetExperienceForNextLevel() == 45 && !f.start.CanPromote() && !f.start.notify_needed &&

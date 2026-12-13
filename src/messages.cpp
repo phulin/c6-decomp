@@ -1,0 +1,482 @@
+#include "c6/messages.hpp"
+
+#include "c6/city_command_requests.hpp"
+#include "c6/city_operation_requests.hpp"
+#include "c6/unit_commands.hpp"
+#include "c6/unit_operations.hpp"
+#include "c6/victory.hpp"
+
+#include <algorithm>
+#include <array>
+#include <stdexcept>
+
+namespace c6 {
+namespace wire = message_stream;
+
+namespace {
+// Linux XP2 RVA 0x20030c0
+void WritePlayer(std::ostream& out, std::int32_t id) { wire::Write(out, id); }
+
+// Linux XP2 RVA 0x1fe5ca0
+void ReadPlayer(std::istream& in, std::int32_t& id) { wire::Read(in, id); }
+
+// Linux XP2 RVA 0x2d28090
+void WriteReason(std::ostream& out, std::uint32_t reason) { wire::Write(out, reason); }
+
+// Linux XP2 RVA 0x2d280b0
+void ReadReason(std::istream& in, std::uint32_t& reason) { wire::Read(in, reason); }
+} // namespace
+
+// Linux XP2 RVA 0x2d27a80
+PlayerTurnComplete::PlayerTurnComplete() noexcept : player(-1), reason(0xb6fa1284) {}
+
+// Linux XP2 RVA 0x2d27ac0
+PlayerTurnComplete::PlayerTurnComplete(std::int32_t id) noexcept : player(id), reason(0xb6fa1284) {}
+
+// Linux XP2 RVA 0x2d27b00
+PlayerTurnComplete::PlayerTurnComplete(std::int32_t id, std::uint32_t why) noexcept
+    : player(id), reason(why) {}
+
+// Linux XP2 RVA 0x2d27b40
+void PlayerTurnComplete::Init(std::int32_t id, std::uint32_t why) noexcept {
+    player = id;
+    reason = why;
+}
+
+// Linux XP2 RVA 0x2d28000
+void PlayerTurnComplete::PutInBufferBody(std::ostream& out) const {
+    WritePlayer(out, player);
+    WriteReason(out, reason);
+}
+
+// Linux XP2 RVA 0x2d28030
+void PlayerTurnComplete::SetFromBufferBody(std::istream& in) {
+    ReadPlayer(in, player);
+    ReadReason(in, reason);
+}
+
+// Linux XP2 RVA 0x2d28080
+std::string_view PlayerTurnComplete::GetInstanceName() { return "PlayerTurnComplete"; }
+
+// Linux XP2 RVA 0x2d280f0
+std::unique_ptr<PlayerTurnComplete> PlayerTurnComplete::CreateMessage() {
+    return std::make_unique<PlayerTurnComplete>();
+}
+
+// Linux XP2 RVA 0x2d28130
+bool PlayerTurnComplete::GetUnreadiesTurn() const noexcept { return false; }
+
+// Linux XP2 RVA 0x2d23230
+GameTurnComplete::GameTurnComplete() noexcept : player(-1) {}
+
+// Linux XP2 RVA 0x2d232a0
+void GameTurnComplete::Init(std::int32_t id) noexcept { player = id; }
+
+// Linux XP2 RVA 0x2d23310
+void GameTurnComplete::PutInBufferBody(std::ostream& out) const { WritePlayer(out, player); }
+
+// Linux XP2 RVA 0x2d23320
+void GameTurnComplete::SetFromBufferBody(std::istream& in) { ReadPlayer(in, player); }
+
+// Linux XP2 RVA 0x2d23350
+std::string_view GameTurnComplete::GetInstanceName() { return name; }
+
+// Linux XP2 RVA 0x2d23380
+std::unique_ptr<GameTurnComplete> GameTurnComplete::CreateMessage() {
+    return std::make_unique<GameTurnComplete>();
+}
+
+// Linux XP2 RVA 0x2d28470
+void PlayerTurnUnready::PutInBufferBody(std::ostream& out) const { WritePlayer(out, player); }
+
+// Linux XP2 RVA 0x2d28480
+void PlayerTurnUnready::SetFromBufferBody(std::istream& in) { ReadPlayer(in, player); }
+
+// Linux XP2 RVA 0x2d284b0
+std::string_view PlayerTurnUnready::GetInstanceName() { return "PlayerTurnUnready"; }
+
+// Linux XP2 RVA 0x2d284e0
+std::unique_ptr<PlayerTurnUnready> PlayerTurnUnready::CreateMessage() {
+    return std::make_unique<PlayerTurnUnready>();
+}
+} // namespace c6
+
+namespace c6::messages {
+
+// Linux XP2 RVA 0x281b720
+bool PauseState::IsPaused() const { return paused; }
+
+// Linux XP2 RVA 0x2661df0
+void PauseState::SetPaused(bool value) {
+    paused = value;
+    if (changed) changed(0x562fd140, value);
+}
+
+// Linux XP2 RVA 0x2d230d0
+GamePaused::GamePaused() : paused(false) {}
+
+// Linux XP2 RVA 0x2d23100
+GamePaused::GamePaused(bool value) : paused(value) {}
+
+// Linux XP2 RVA 0x2d23140
+void GamePaused::Execute(PauseState& state) const {
+    if (state.IsPaused() != paused) state.SetPaused(paused);
+}
+
+// Linux XP2 RVA 0x2d23170
+void GamePaused::PutInBufferBody(std::ostream& out) const { wire::Write(out, paused); }
+
+// Linux XP2 RVA 0x2d23180
+void GamePaused::SetFromBufferBody(std::istream& in) { wire::Read(in, paused); }
+
+// Linux XP2 RVA 0x2d231b0
+std::string_view GamePaused::GetInstanceName() { return "GamePaused"; }
+
+// Linux XP2 RVA 0x2d231e0
+std::unique_ptr<GamePaused> GamePaused::CreateMessage() { return std::make_unique<GamePaused>(); }
+
+// Linux XP2 RVA 0x2d23220
+bool GamePaused::GetUnreadiesTurn() const { return false; }
+
+// Linux XP2 RVA 0x2d26fb0
+PlayerRetire::PlayerRetire() : player(-1) {}
+
+// Linux XP2 RVA 0x2d26fe0
+PlayerRetire::PlayerRetire(Id id) : player(id) {}
+
+// Linux XP2 RVA 0x2d27020
+void PlayerRetire::Init(Id id) { player = id; }
+
+// Linux XP2 RVA 0x2d27030
+void PlayerRetire::Execute(victory::VictoryManager& manager) const {
+    if (Hash(player) < 64) manager.RetirePlayer(player);
+}
+
+// Linux XP2 RVA 0x2d27060
+void PlayerRetire::PutInBufferBody(std::ostream& out) const { WritePlayer(out, player); }
+
+// Linux XP2 RVA 0x2d27070
+void PlayerRetire::SetFromBufferBody(std::istream& in) { ReadPlayer(in, player); }
+
+// Linux XP2 RVA 0x2d270a0
+std::string_view PlayerRetire::GetInstanceName() { return "PlayerRetire"; }
+
+// Linux XP2 RVA 0x2d270d0
+std::unique_ptr<PlayerRetire> PlayerRetire::CreateMessage() { return std::make_unique<PlayerRetire>(); }
+
+// Linux XP2 RVA 0x2d27110
+bool PlayerRetire::GetUnreadiesTurn() const { return false; }
+
+// Linux XP2 RVA 0x2d233d0
+GameUpdate::GameUpdate() = default;
+
+// Linux XP2 RVA 0x2d23400
+GameUpdate::GameUpdate(Id id, bool allow_advance, Hash updates) {
+    Init(id, allow_advance, updates);
+}
+
+// Linux XP2 RVA 0x2d23450
+void GameUpdate::Init(Id id, bool allow_advance, Hash updates) {
+    player = id;
+    count = std::max(1u, updates);
+    force = allow_advance;
+}
+
+// Linux XP2 RVA 0x2d23470
+void GameUpdate::Execute(Processor& processor, TurnEffects& effects,
+                         const std::function<void(Hash)>& notify) const {
+    if (!processor.NeedsTurnAdvance() || force)
+        for (auto n = count; n; --n) processor.GameUpdate(effects);
+    if (notify) notify(0xb186b9fb);
+}
+
+// Linux XP2 RVA 0x2d236b0
+void GameUpdate::PutInBufferBody(std::ostream& out) const {
+    wire::Write(out, player);
+    wire::Write(out, count);
+    wire::Write(out, force);
+}
+
+// Linux XP2 RVA 0x2d236f0
+void GameUpdate::SetFromBufferBody(std::istream& in) {
+    wire::Read(in, player);
+    wire::Read(in, count);
+    wire::Read(in, force);
+}
+
+// Linux XP2 RVA 0x2d23760
+std::string_view GameUpdate::GetInstanceName() { return "GameUpdate"; }
+
+// Linux XP2 RVA 0x2d23790
+std::unique_ptr<GameUpdate> GameUpdate::CreateMessage() { return std::make_unique<GameUpdate>(); }
+
+// Linux XP2 RVA 0x2d237d0
+bool GameUpdate::GetUnreadiesTurn() const { return false; }
+
+// Linux XP2 RVA 0x2d21360
+BaseMessage::BaseMessage(Hash type, std::string_view text) : hash(type), name(text) {}
+
+// Linux XP2 RVA 0x2d25040
+Hash BaseMessage::GetHash() const { return hash; }
+
+// Linux XP2 RVA 0x2d25ba0
+MessageEntry::MessageEntry() = default;
+
+// Linux XP2 RVA 0x2d26300
+MessageEntry::MessageEntry(const MessageEntry&) = default;
+
+// Linux XP2 RVA 0x2d23910
+void Manager::Initialize() {
+    Uninitialize();
+    RegisterMessage({PlayerRetire::type, PlayerRetire::GetInstanceName()});
+    RegisterMessage({PlayerTurnComplete::type, PlayerTurnComplete::GetInstanceName()});
+    RegisterMessage({GameTurnComplete::type, GameTurnComplete::GetInstanceName()});
+    RegisterMessage({PlayerTurnUnready::type, PlayerTurnUnready::GetInstanceName()});
+    RegisterMessage({0x8c0f3f36, skip_turn::UnitOperation::GetInstanceName()});
+    RegisterMessage({0x493830af, unit_commands::UnitCommand::GetInstanceName()});
+    RegisterMessage({0x7ce9adc2, city_operations::Message::GetInstanceName()});
+    RegisterMessage({city_command_requests::Message::type, "CityCommand"});
+    RegisterMessage({0xc45de12f, "PlayerOperation"});
+    RegisterMessage({0xe57882af, "CivicsCommand"});
+    RegisterMessage({0xa4172391, "DiplomacyStatement"});
+    RegisterMessage({0x08a6cf5f, "DiplomacySession"});
+    RegisterMessage({0xa797ad1c, "DiplomacyAction"});
+    RegisterMessage({0xf06250e4, "DiplomacyDeal"});
+    RegisterMessage({0xcf97acd9, "PlayerConnectionChange"});
+    RegisterMessage({0x05498ea9, "PlayerSwap"});
+    RegisterMessage({0xe7bf0d7f, "PlayerSnapshotStatus"});
+    RegisterMessage({GameUpdate::type, GameUpdate::GetInstanceName()});
+    RegisterMessage({GamePaused::type, GamePaused::GetInstanceName()});
+}
+
+// Linux XP2 RVA 0x2d23c80
+void Manager::Uninitialize() {
+    handlers.clear();
+    executing = false;
+    pending.clear();
+    recorded.clear();
+    recording = playback = header_written = can_play = false;
+}
+
+// Linux XP2 RVA 0x2d23d60
+void Manager::RegisterMessage(const BaseMessage& prototype) {
+    handlers.try_emplace(prototype.GetHash());
+}
+
+// Linux XP2 RVA 0x2d243c0
+void Manager::ReceiveMessage(Id, std::istream& in) {
+    Hash hash;
+    wire::Read(in, hash);
+    in.seekg(0);
+    const auto it = handlers.find(hash);
+    if (it == handlers.end()) return;
+    const auto& handler = it->second;
+    if (!handler.read || !handler.execute) throw std::logic_error("unbound message receiver");
+    handler.read(in);
+    executing = true;
+    struct Reset {
+        bool& flag;
+        ~Reset() { flag = false; }
+    } reset{executing};
+    handler.execute();
+}
+
+// Linux XP2 RVA 0x2d246a0
+void Manager::QueueMessage(Id sender, std::string_view bytes) {
+    if (bytes.empty()) return;
+    auto& entry = pending.emplace_back();
+    entry.sender = sender;
+    entry.bytes = bytes;
+    can_play = false;
+    if (!recording) return;
+    recorded.push_back(entry);
+    std::ostringstream out;
+    if (!header_written) {
+        WriteRecordQueueHeader(out);
+        header_written = true;
+    }
+    WriteLastRecordQueueEntry(out);
+    if (record_chunk) record_chunk(out.view());
+}
+
+// Linux XP2 RVA 0x2d248a0
+void Manager::ProcessMessages() {
+    while (!pending.empty()) {
+        const auto& entry = pending.front();
+        std::istringstream in(entry.bytes);
+        ReceiveMessage(entry.sender, in);
+        pending.pop_front();
+        if (signal) signal(0x9ea4c222);
+    }
+}
+
+// Linux XP2 RVA 0x2d24980
+bool Manager::HasPendingMessages() const {
+    return !pending.empty() || (playback && !recorded.empty());
+}
+
+// Linux XP2 RVA 0x2d249c0
+bool Manager::IsExecutingMessage() const { return executing; }
+
+// Linux XP2 RVA 0x2d249d0
+bool Manager::IsRecording() const { return recording; }
+
+// Linux XP2 RVA 0x2d249e0
+void Manager::SetRecording(bool value, Id turn) {
+    if (recording == value) return;
+    recording = value;
+    if (recording && recording_started) recording_started(turn);
+}
+
+// Linux XP2 RVA 0x2d24a20
+void Manager::ClearRecordingQueue() { recorded.clear(); }
+
+// Linux XP2 RVA 0x2d24a30
+bool Manager::IsPlayback() const { return playback; }
+
+// Linux XP2 RVA 0x2d24a40
+bool Manager::SetPlayback(bool value) {
+    if (playback == value) return false;
+    playback = value;
+    if (playback) {
+        pending.insert(pending.end(), recorded.begin(), recorded.end());
+        recorded.clear();
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2d24ae0
+bool Manager::HasPlayback() const { return can_play && !recorded.empty(); }
+
+// Linux XP2 RVA 0x2d24840
+bool Manager::WriteRecordQueueHeader(std::ostream& out) {
+    wire::Write(out, Hash{1});
+    wire::Write(out, UINT32_MAX);
+    return true;
+}
+
+// Linux XP2 RVA 0x2d24bf0
+void WriteRecordQueueEntry(std::ostream& out, const MessageEntry& entry) {
+    wire::Write(out, entry.sender);
+    wire::Write(out, entry.extra);
+    wire::Write(out, Hash(entry.bytes.size()));
+    out.write(entry.bytes.data(), entry.bytes.size());
+    if (!out) throw std::runtime_error("record write failed");
+}
+
+// Linux XP2 RVA 0x2d24880
+bool Manager::WriteLastRecordQueueEntry(std::ostream& out) const {
+    if (recorded.empty()) return false;
+    WriteRecordQueueEntry(out, recorded.back());
+    return true;
+}
+
+// Linux XP2 RVA 0x2d24b10
+bool Manager::WriteRecordQueue(std::ostream& out) const {
+    wire::Write(out, Hash{1});
+    wire::Write(out, Hash(recorded.size()));
+    for (const auto& entry : recorded) WriteRecordQueueEntry(out, entry);
+    return true;
+}
+
+// Linux XP2 RVA 0x2d24c60
+bool Manager::ReadRecordQueue(std::istream& in) {
+    Hash version, count;
+    wire::Read(in, version);
+    if (version > 1) return false;
+    wire::Read(in, count);
+    const bool to_end = count == UINT32_MAX;
+    while (to_end ? in.peek() != std::char_traits<char>::eof() : count != 0) {
+        MessageEntry entry;
+        Hash size;
+        wire::Read(in, entry.sender);
+        wire::Read(in, entry.extra);
+        wire::Read(in, size);
+        std::array<char, 4096> buffer;
+        while (size) {
+            const auto n = std::min<Hash>(size, buffer.size());
+            if (!in.read(buffer.data(), n)) throw std::runtime_error("short message record");
+            entry.bytes.append(buffer.data(), n);
+            size -= n;
+        }
+        recorded.push_back(entry);
+        if (!to_end) --count;
+    }
+    can_play = true;
+    return true;
+}
+
+// Linux XP2 RVA 0x2d24e40
+void Manager::OnSaveComplete(bool success) {
+    if (success) {
+        header_written = false;
+        ClearRecordingQueue();
+    }
+}
+
+void Manager::Bind(Hash type, Receiver receiver) {
+    handlers.at(type) = std::move(receiver);
+}
+
+namespace {
+// Each registry slot retains one object across successive deliveries.
+template<class T, class Stream, class Action>
+void bind_message(Manager& manager, Stream codec, Action execute) {
+    auto message = std::make_shared<T>();
+    manager.Bind(message->type, {
+        [message, codec](std::istream& in) { wire::SetFromBuffer(in, codec, *message); },
+        [message, execute] { execute(*message); }
+    });
+}
+
+struct CityCommandReader {
+    const CityCommandRegistry& registry;
+    void SetFromBufferBody(std::istream& in, city_command_requests::Message& message) const {
+        message.SetFromBufferBody(in, registry);
+    }
+};
+} // namespace
+
+void Manager::BindTurns(Processor& turns, TurnEffects& effects, std::function<bool()> paused) {
+    bind_message<PlayerTurnComplete>(*this, Codec{}, [&turns, &effects, paused](const auto& command) {
+        command.Execute(turns, paused && paused(), effects);
+    });
+    bind_message<PlayerTurnUnready>(*this, Codec{}, [&turns, &effects](const auto& command) {
+        command.Execute(turns, effects);
+    });
+    bind_message<GameTurnComplete>(*this, Codec{}, [&turns, &effects](const auto& command) {
+        command.Execute(turns, effects);
+    });
+    bind_message<GameUpdate>(*this, Codec{}, [this, &turns, &effects](const auto& command) {
+        command.Execute(turns, effects, signal);
+    });
+}
+
+void Manager::BindUnitOperations(const unit_operations::Cache& cache, std::function<bool(Id)> valid_owner) {
+    bind_message<skip_turn::UnitOperation>(*this, unit_operations::Codec{cache.registry},
+        [&cache, valid_owner](const auto& command) { command.Execute(valid_owner, cache.find); });
+}
+
+void Manager::BindUnitCommands(const unit_commands::Codec& codec, const unit_commands::Cache& cache) {
+    bind_message<unit_commands::UnitCommand>(*this, codec,
+        [&cache](const auto& command) { command.Execute(cache); });
+}
+
+void Manager::BindCityOperations(const city_operations::Codec& codec,
+                                 const city_operations::Cache& cache) {
+    bind_message<city_operations::Message>(*this, codec,
+        [&cache](const auto& command) { command.Execute(cache); });
+}
+
+void Manager::BindCityCommands(const city_command_requests::World& world) {
+    bind_message<city_command_requests::Message>(*this, CityCommandReader{world.handlers},
+        [&world](const auto& command) { command.Execute(world); });
+}
+void Manager::BindPause(PauseState& state) {
+    bind_message<GamePaused>(*this, Codec{}, [&state](const auto& command) { command.Execute(state); });
+}
+
+void Manager::BindRetirement(victory::VictoryManager& victory) {
+    bind_message<PlayerRetire>(*this, Codec{}, [&victory](const auto& command) { command.Execute(victory); });
+}
+} // namespace c6::messages

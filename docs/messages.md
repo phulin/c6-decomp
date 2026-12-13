@@ -1,0 +1,72 @@
+# Queued gameplay messages
+
+The [function records](functions/messages.tsv) cover the pinned Linux XP2
+message manager, turn messages, pause and retirement. The game accepts
+externally chosen orders. The manager delivers the orders and runs the
+bound gameplay code.
+
+## Running a queue
+
+Give each game its own `messages::Manager`. Assign its address to
+`Initializer::messages` before setup or call `Initialize` directly.
+Initialization releases old receivers and both queues, then registers
+19 type IDs. Bind receivers after initialization. Keep all referenced
+managers, definitions, effects and world objects alive.
+
+| Binding | Action |
+|---|---|
+| `BindTurns` | Complete a player or game turn, unready a player, run game updates |
+| `BindPause` | Toggle a shared pause state and notify subscribers |
+| `BindRetirement` | Resolve retirement through the victory manager |
+| `BindUnitOperations` | Decode [unit orders](unit_operations.md) and update the unit's queue |
+| `BindUnitCommands` | Revalidate and execute [unit commands](unit_commands.md) |
+| `BindCityOperations` | Send [production orders](city_operation_requests.md) to the bound owner's queues |
+| `BindCityCommands` | Resolve and execute [city commands](city_command_requests.md) |
+
+Use the same pause state for the `BindTurns` pause query. For a cache
+broadcast, encode the message with `messages::Encode` and the corresponding
+codec, then call `QueueMessage(sender, bytes)`. The default codec works for
+turn messages, retirement, pause and outgoing city commands. A sender ID
+is separate from the player ID in the packet. Network admission and
+permission to submit an order are external. This layer accepts trusted
+in-memory packets. Do not feed it untrusted replay files.
+
+`QueueMessage` owns a copy of each nonempty packet. `ProcessMessages`
+drains in arrival order, including packets queued by earlier commands.
+`ReceiveMessage` peeks at the type, rewinds the stream, decodes the
+packet, then sets the execution flag around the gameplay call. The
+front entry stays pending throughout execution. The manager removes
+it before sending signal `0x9ea4c222`. Unknown IDs skip decoding.
+Each bound type reuses a message instance. The host can supply other
+receivers with `Bind`. A known ID with no binding raises an error.
+Malformed packets can throw and leave the front entry pending.
+
+## Recording and playback
+
+Recording keeps the sender, a second 32-bit word, and a length-prefixed
+copy of the packet. The pinned queue writer leaves the second word
+untouched when enqueuing a new packet. Local entries use zero and loaded
+entries preserve the supplied value. `WriteRecordQueue` writes version
+one and a count. Incremental recording uses an all-ones count followed
+by entries through the end of the stream. A successful save clears
+recorded entries and restarts the incremental header. The chunk callback
+borrows the byte view for the duration of the call.
+
+`ReadRecordQueue` appends complete entries from either format.
+`SetPlayback(true)` transfers the recorded entries to the end of the
+pending queue on the transition to playback. It does not process them.
+`HasPlayback` reports a loaded recording that remains eligible. New
+live input revokes that eligibility. Archive I/O, save notifications
+and recording events require host bindings.
+
+## Evidence
+
+The [turn checks](../tests/turn.cpp) queue a pause, a rejected forced
+completion, a resume and another completion. The accepted request clears
+idle production overflow and hands off to the next human. Further cases
+exercise game updates, game completion and restoring a player's active
+turn. Retirement reaches the existing team defeat and requirement checks.
+The [unit check](../tests/unit_operations.cpp) delivers the Skip Turn
+packet whose SHA-256 matches the supplied Core component capture. It
+checks the nine resulting unit reports and selected fields. The other
+delivery and recording checks are synthetic. No live engine ran.

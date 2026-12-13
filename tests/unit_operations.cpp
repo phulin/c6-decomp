@@ -1,3 +1,4 @@
+#include "c6/messages.hpp"
 #include "c6/unit_operations.hpp"
 #include "c6/rest_repair.hpp"
 #include "c6/message_stream.hpp"
@@ -391,9 +392,16 @@ void archived_skip() {
     c6::message_stream::PutInBuffer(packet, codec, message);
     check(packet.str() == words({0x8c0f3f36, 65536, 15794187, 36, UINT32_MAX, 0, 0}),
           "archived Skip Turn packet");
-    UnitOperation received;
-    c6::message_stream::SetFromBuffer(packet, codec, received);
-    check(received.Execute([](Id owner) { return owner == 0; }, cache.find) == Result::started &&
+    c6::messages::Manager delivery;
+    delivery.Initialize();
+    delivery.BindUnitOperations(cache, [&](Id owner) {
+        check(delivery.IsExecutingMessage(), "owner check inside receive");
+        return owner == 0;
+    });
+    delivery.QueueMessage(0, packet.str());
+    check(delivery.HasPendingMessages() && !f.lookups && f.events.empty(), "deferred message");
+    delivery.ProcessMessages();
+    check(!delivery.HasPendingMessages() &&
           f.unit.activity == 75236491 && f.unit.formation == 16842764 && f.unit.remaining_q8 == 256 &&
           f.orders.automation == -1 && f.orders.timer == 0 && f.orders.queue.empty() &&
           f.path.path.empty() && f.path.location == PlotCoord{-9999, -9999} && f.blocking == 1,

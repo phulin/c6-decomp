@@ -1,3 +1,4 @@
+#include "c6/messages.hpp"
 #include "c6/victory.hpp"
 
 #include <array>
@@ -257,7 +258,21 @@ void CheckDefeat() {
               !m.GetVictoryRequirements(1, 3) && m.GetVictoryRequirements(0, 3),
               "defeat signal sees final bindings");
     };
-    m.RetirePlayer(1);
+    namespace msg = c6::messages;
+    msg::Manager delivery;
+    delivery.Initialize();
+    delivery.BindRetirement(m);
+    auto retirement = msg::PlayerRetire::CreateMessage();
+    Check(retirement->GetInstanceName() == "PlayerRetire" && !retirement->GetUnreadiesTurn() &&
+          retirement->player == -1, "retirement defaults");
+    retirement->Execute(m);
+    msg::PlayerRetire{64}.Execute(m);
+    Check(h.log.empty(), "invalid retirement does not notify");
+    retirement->Init(1);
+    const auto bytes = msg::Encode(*retirement);
+    Check(bytes.size() == 8, "retirement message width");
+    delivery.QueueMessage(1, bytes);
+    delivery.ProcessMessages();
     Check(h.log == Log{"drop p1/0", "drop t7/0", "drop t7/1", "drop t3/1", "lost 1/0", "D 1/0"},
           "last teammate removed before multi-team pruning, no session for unmet observer");
     Check(m.GetWinningTeam() == none, "no automatic win on defeat");

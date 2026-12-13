@@ -1,3 +1,4 @@
+#include "c6/messages.hpp"
 #include "c6/initialization.hpp"
 #include "c6/visibility.hpp"
 #include "c6/capabilities.hpp"
@@ -239,7 +240,7 @@ void test_game_setup() {
            f.turn.turn == 1 && g.max_turns == 12, "initial setup");
     expect(f.calls == Calls{{create_signals}, {create_game_effects}, {global_parameters}, {Step::capabilities},
         {rules}, {subscribe_map_initialized}, {formation_movement}, {trade_movement},
-        {uninitialize_global_ai}, {initialize_map_manager}, {turn_phase_data}, {messages},
+        {uninitialize_global_ai}, {initialize_map_manager}, {turn_phase_data}, {Step::messages},
         {diplomacy}, {deals}, {operations}, {combat}, {victory_manager}, {game_summary},
         {subscribe_lua}, {register_xp2_commands}}, "game manager order");
     f.calls.clear();
@@ -263,7 +264,10 @@ void test_game_setup() {
             fresh.components = 2;
         }
     };
+    c6::messages::Manager delivery;
+    fresh.game.messages = &delivery;
     fresh.game.InitializeGameInstance();
+    expect(delivery.Registered() == 19 && !fresh.saw(Step::messages), "live message manager");
     expect(fresh.gameplay.resets == 2 && fresh.gameplay.calls == 7 && fresh.saw(initialize_global_ai),
            "zero seed reset preserves calls");
     expect(Calls(fresh.calls.end() - 5, fresh.calls.end()) == Calls{{reset_boosts}, {game_component, 0},

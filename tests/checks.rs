@@ -81,6 +81,7 @@ cpp_checks!(heroes);
 cpp_checks!(fallout);
 cpp_checks!(emergency);
 cpp_checks!(turn);
+cpp_checks!(messages);
 cpp_checks!(initialization);
 cpp_checks!(starting_grants);
 cpp_checks!(found_city);

@@ -2,6 +2,7 @@
 #include "c6/city_commands.hpp"
 #include "c6/production.hpp"
 #include "c6/unit_commands.hpp"
+#include "c6/messages.hpp"
 #include "c6/unit_operations.hpp"
 #include "c6/calendar.hpp"
 #include "c6/capabilities.hpp"
@@ -241,7 +242,8 @@ bool Initializer::InitializeGame() {
     if (effects.AIActive()) effects.Run(Step::initialize_global_ai);
     effects.Run(Step::initialize_map_manager);
     InitializeProcessor();
-    effects.Run(Step::messages);
+    if (messages) messages->Initialize();
+    else effects.Run(Step::messages);
     effects.Run(Step::diplomacy);
     effects.Run(Step::deals);
     effects.Run(Step::operations);

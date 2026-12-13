@@ -1,0 +1,76 @@
+rva	implementation	test	status	limits
+0x20030c0	c6::WritePlayer	tests/messages.cpp turn_bodies	implemented	-
+0x1fe5ca0	c6::ReadPlayer	tests/messages.cpp turn_bodies	implemented	-
+0x2d28090	c6::WriteReason	tests/messages.cpp turn_bodies	implemented	-
+0x2d280b0	c6::ReadReason	tests/messages.cpp turn_bodies	implemented	-
+0x2d27a80	c6::PlayerTurnComplete::PlayerTurnComplete	tests/messages.cpp turn_bodies	implemented	-
+0x2d27ac0	c6::PlayerTurnComplete::PlayerTurnComplete	tests/messages.cpp turn_bodies	implemented	-
+0x2d27b00	c6::PlayerTurnComplete::PlayerTurnComplete	tests/messages.cpp turn_bodies	implemented	-
+0x2d27b40	c6::PlayerTurnComplete::Init	tests/messages.cpp turn_bodies	implemented	-
+0x2d28000	c6::PlayerTurnComplete::PutInBufferBody	tests/messages.cpp turn_bodies	implemented	-
+0x2d28030	c6::PlayerTurnComplete::SetFromBufferBody	tests/messages.cpp turn_bodies	implemented	-
+0x2d28080	c6::PlayerTurnComplete::GetInstanceName	tests/messages.cpp turn_bodies	implemented	-
+0x2d280f0	c6::PlayerTurnComplete::CreateMessage	tests/messages.cpp turn_bodies	implemented	-
+0x2d28130	c6::PlayerTurnComplete::GetUnreadiesTurn	tests/messages.cpp turn_bodies	implemented	-
+0x2d23230	c6::GameTurnComplete::GameTurnComplete	tests/messages.cpp turn_bodies	implemented	-
+0x2d232a0	c6::GameTurnComplete::Init	tests/messages.cpp turn_bodies	implemented	-
+0x2d23310	c6::GameTurnComplete::PutInBufferBody	tests/messages.cpp turn_bodies	implemented	-
+0x2d23320	c6::GameTurnComplete::SetFromBufferBody	tests/messages.cpp turn_bodies	implemented	-
+0x2d23350	c6::GameTurnComplete::GetInstanceName	tests/messages.cpp turn_bodies	implemented	-
+0x2d23380	c6::GameTurnComplete::CreateMessage	tests/messages.cpp turn_bodies	implemented	-
+0x2d28470	c6::PlayerTurnUnready::PutInBufferBody	tests/messages.cpp turn_bodies	implemented	-
+0x2d28480	c6::PlayerTurnUnready::SetFromBufferBody	tests/messages.cpp turn_bodies	implemented	-
+0x2d284b0	c6::PlayerTurnUnready::GetInstanceName	tests/messages.cpp turn_bodies	implemented	-
+0x2d284e0	c6::PlayerTurnUnready::CreateMessage	tests/messages.cpp turn_bodies	implemented	-
+0x281b720	c6::messages::PauseState::IsPaused	tests/messages.cpp pause_messages	implemented	-
+0x2661df0	c6::messages::PauseState::SetPaused	tests/messages.cpp pause_messages	implemented	-
+0x2d230d0	c6::messages::GamePaused::GamePaused	tests/messages.cpp pause_messages	implemented	-
+0x2d23100	c6::messages::GamePaused::GamePaused	tests/messages.cpp pause_messages	implemented	-
+0x2d23140	c6::messages::GamePaused::Execute	tests/messages.cpp pause_messages	implemented	-
+0x2d23170	c6::messages::GamePaused::PutInBufferBody	tests/messages.cpp pause_messages	implemented	-
+0x2d23180	c6::messages::GamePaused::SetFromBufferBody	tests/messages.cpp pause_messages	implemented	-
+0x2d231b0	c6::messages::GamePaused::GetInstanceName	tests/messages.cpp pause_messages	implemented	-
+0x2d231e0	c6::messages::GamePaused::CreateMessage	tests/messages.cpp pause_messages	implemented	-
+0x2d23220	c6::messages::GamePaused::GetUnreadiesTurn	tests/messages.cpp pause_messages	implemented	-
+0x2d26fb0	c6::messages::PlayerRetire::PlayerRetire	tests/victory.cpp CheckDefeat	implemented	-
+0x2d26fe0	c6::messages::PlayerRetire::PlayerRetire	tests/victory.cpp CheckDefeat	implemented	-
+0x2d27020	c6::messages::PlayerRetire::Init	tests/victory.cpp CheckDefeat	implemented	-
+0x2d27030	c6::messages::PlayerRetire::Execute	tests/victory.cpp CheckDefeat	implemented	-
+0x2d27060	c6::messages::PlayerRetire::PutInBufferBody	tests/victory.cpp CheckDefeat	implemented	-
+0x2d27070	c6::messages::PlayerRetire::SetFromBufferBody	tests/victory.cpp CheckDefeat	implemented	-
+0x2d270a0	c6::messages::PlayerRetire::GetInstanceName	tests/victory.cpp CheckDefeat	implemented	-
+0x2d270d0	c6::messages::PlayerRetire::CreateMessage	tests/victory.cpp CheckDefeat	implemented	-
+0x2d27110	c6::messages::PlayerRetire::GetUnreadiesTurn	tests/victory.cpp CheckDefeat	implemented	-
+0x2d233d0	c6::messages::GameUpdate::GameUpdate	tests/messages.cpp turn_bodies	implemented	Undefined payload defaults to player -1, count 0 and force false.
+0x2d23400	c6::messages::GameUpdate::GameUpdate	tests/messages.cpp turn_bodies	implemented	-
+0x2d23450	c6::messages::GameUpdate::Init	tests/messages.cpp turn_bodies	implemented	-
+0x2d23470	c6::messages::GameUpdate::Execute	tests/turn.cpp test_completion_delivery	implemented	Game update and completion signal. Logging omitted.
+0x2d236b0	c6::messages::GameUpdate::PutInBufferBody	tests/messages.cpp turn_bodies	implemented	-
+0x2d236f0	c6::messages::GameUpdate::SetFromBufferBody	tests/messages.cpp turn_bodies	implemented	-
+0x2d23760	c6::messages::GameUpdate::GetInstanceName	tests/messages.cpp turn_bodies	implemented	-
+0x2d23790	c6::messages::GameUpdate::CreateMessage	tests/messages.cpp turn_bodies	implemented	-
+0x2d237d0	c6::messages::GameUpdate::GetUnreadiesTurn	tests/messages.cpp turn_bodies	implemented	-
+0x2d21360	c6::messages::BaseMessage::BaseMessage	tests/messages.cpp delivery	implemented	-
+0x2d25040	c6::messages::BaseMessage::GetHash	tests/messages.cpp delivery	implemented	-
+0x2d25ba0	c6::messages::MessageEntry::MessageEntry	tests/messages.cpp records	implemented	Undefined scalar defaults set to sender -1 and extra word zero.
+0x2d26300	c6::messages::MessageEntry::MessageEntry	tests/messages.cpp records	implemented	Undefined scalar defaults set to sender -1 and extra word zero.
+0x2d23910	c6::messages::Manager::Initialize	tests/messages.cpp delivery	partial	All 19 type IDs. Typed instances created on binding. Unbound execution requires supplied receivers.
+0x2d23c80	c6::messages::Manager::Uninitialize	tests/messages.cpp delivery	implemented	-
+0x2d23d60	c6::messages::Manager::RegisterMessage	tests/messages.cpp delivery	partial	All 19 type IDs. Typed instances created on binding. Unbound execution requires supplied receivers.
+0x2d243c0	c6::messages::Manager::ReceiveMessage	tests/messages.cpp delivery	implemented	No debug output. Registered types require bindings. Unknown type returns before execution.
+0x2d246a0	c6::messages::Manager::QueueMessage	tests/messages.cpp delivery	implemented	In-memory packet. Record chunk callback represents event delivery.
+0x2d248a0	c6::messages::Manager::ProcessMessages	tests/messages.cpp delivery, tests/turn.cpp test_completion_delivery, tests/unit_operations.cpp archived_skip	implemented	-
+0x2d24980	c6::messages::Manager::HasPendingMessages	tests/messages.cpp delivery	implemented	-
+0x2d249c0	c6::messages::Manager::IsExecutingMessage	tests/messages.cpp delivery	implemented	-
+0x2d249d0	c6::messages::Manager::IsRecording	tests/messages.cpp records	implemented	-
+0x2d249e0	c6::messages::Manager::SetRecording	tests/messages.cpp records	implemented	Caller supplies current game turn and signal subscriber.
+0x2d24a20	c6::messages::Manager::ClearRecordingQueue	tests/messages.cpp records	implemented	-
+0x2d24a30	c6::messages::Manager::IsPlayback	tests/messages.cpp records	implemented	-
+0x2d24a40	c6::messages::Manager::SetPlayback	tests/messages.cpp records	implemented	-
+0x2d24ae0	c6::messages::Manager::HasPlayback	tests/messages.cpp records	implemented	-
+0x2d24840	c6::messages::Manager::WriteRecordQueueHeader	tests/messages.cpp records	implemented	-
+0x2d24bf0	c6::messages::WriteRecordQueueEntry	tests/messages.cpp records	implemented	-
+0x2d24880	c6::messages::Manager::WriteLastRecordQueueEntry	tests/messages.cpp records	implemented	Returns false on an empty queue.
+0x2d24b10	c6::messages::Manager::WriteRecordQueue	tests/messages.cpp records	implemented	-
+0x2d24c60	c6::messages::Manager::ReadRecordQueue	tests/messages.cpp records	implemented	Truncation throws before appending an incomplete entry.
+0x2d24e40	c6::messages::Manager::OnSaveComplete	tests/messages.cpp records	implemented	-

@@ -1,3 +1,4 @@
+#include "c6/messages.hpp"
 #include "c6/city_operation_requests.hpp"
 #include "c6/turn.hpp"
 
@@ -212,17 +213,23 @@ void dispatch() {
           !api.CanStart(0, city, build, edit, false) && api.CanStart(0, city, build, edit, true) &&
           calls == "f+-f+-ff", "only cache validation locks, previews ignore pause");
     calls.clear();
-    messages[0].Execute(cache);
+    c6::messages::Manager delivery;
+    delivery.Initialize();
+    Codec codec{manager, map};
+    delivery.BindCityOperations(codec, cache);
+    delivery.QueueMessage(0, c6::messages::Encode(messages[0], codec));
+    delivery.ProcessMessages();
     check(calls == "fb" && queue.GetSize() == 1, "resolved city refreshes blocking after rejected Add");
     manager.paused = false;
-    messages[2].Execute(cache);
+    delivery.QueueMessage(0, c6::messages::Encode(messages[2], codec));
+    delivery.ProcessMessages();
     check(calls == "fbfb" && !queue.Front(), "remove front at delivery");
 }
 } // namespace
 
 int main() {
     try {
-        messages();
+        ::messages();
         streams();
         dispatch();
     } catch (const std::exception& e) {

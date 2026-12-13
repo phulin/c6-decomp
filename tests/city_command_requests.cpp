@@ -1,3 +1,4 @@
+#include "c6/messages.hpp"
 #include "c6/city_command_requests.hpp"
 
 #include "c6/city_transfer.hpp"
@@ -394,7 +395,11 @@ void queued_purchase() {
     f.sent.front().PutInBufferBody(wire);
     Message queued;
     queued.SetFromBufferBody(wire, handlers);
-    queued.Execute(f.live);
+    c6::messages::Manager delivery;
+    delivery.Initialize();
+    delivery.BindCityCommands(f.live);
+    delivery.QueueMessage(0, c6::messages::Encode(queued));
+    delivery.ProcessMessages();
     check(f.order == "UFCB" && treasury.GetGoldBalance() == 225280 && !f.api.CanStart(actor, buy, args),
         "purchased once through live manager, duplicate blocked");
     f.unchanged_rng();

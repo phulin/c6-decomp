@@ -1,3 +1,4 @@
+#include "c6/messages.hpp"
 #include "c6/turn.hpp"
 #include "c6/improvement_entry.hpp"
 #include "construction_fixture.hpp"
@@ -1153,10 +1154,19 @@ void test_completion_delivery() {
     f.trace.clear();
     f.reports.clear();
     f.idle.overflow_q8 = 89;
-    PlayerTurnComplete{0, forced}.Execute(s, true, f);
+    c6::messages::Manager delivery;
+    delivery.Initialize();
+    messages::PauseState pause;
+    delivery.BindPause(pause);
+    delivery.BindTurns(s, f, [&] { return pause.IsPaused(); });
+    delivery.QueueMessage(0, messages::Encode(messages::GamePaused{true}));
+    delivery.QueueMessage(0, messages::Encode(PlayerTurnComplete{0, forced}));
+    delivery.ProcessMessages();
     check(f.reports == std::vector<TurnReport>{{TurnReport::Type::paused_completion, 0}} &&
           f.trace.empty() && f.calls == 1 && f.idle.overflow_q8 == 89, "paused completion");
-    PlayerTurnComplete{0, forced}.Execute(s, false, f);
+    delivery.QueueMessage(0, messages::Encode(messages::GamePaused{false}));
+    delivery.QueueMessage(0, messages::Encode(PlayerTurnComplete{0, forced}));
+    delivery.ProcessMessages();
     check(f.calls == 5 && !f.idle.overflow_q8 && f.busy.overflow_q8 == 13 &&
           s.ActivePlayer() == 1, "forced request multiplicity");
     const auto after = s;
@@ -1165,16 +1175,25 @@ void test_completion_delivery() {
     check(s == after && f.trace.empty() && f.calls == 5, "duplicate completion");
 
     Fixture g;
-    g.state.Update(g);
-    g.state.Update(g);
+    delivery.BindTurns(g.state, g);
+    std::vector<std::uint32_t> signals;
+    delivery.signal = [&](auto type) { signals.push_back(type); };
+    delivery.QueueMessage(0, messages::Encode(messages::GameUpdate{0, false, 2}));
+    delivery.ProcessMessages();
+    check(std::ranges::count(g.trace, "diplomacy") == 2 &&
+          signals == std::vector<std::uint32_t>{0xb186b9fb, 0x9ea4c222}, "requested game updates and signals");
     g.trace.clear();
-    GameTurnComplete{1}.Execute(g.state, g);
+    delivery.QueueMessage(1, messages::Encode(GameTurnComplete{1}));
+    delivery.ProcessMessages();
     check(g.state.players[1].IsGameTurnComplete() && !g.state.players[1].IsTurnComplete() &&
           g.state.ActivePlayer() == 0 && g.trace.back() == "diplomacy",
           "game completion of an inactive sender");
     g.state.advance_turn = true;
     g.trace.clear();
     GameTurnComplete{0}.Execute(g.state, g);
+    signals.clear();
+    messages::GameUpdate{0, false, 1}.Execute(g.state, g, delivery.signal);
+    check(signals == std::vector<std::uint32_t>{0xb186b9fb}, "skipped game update still signals");
     check(g.state.NeedsTurnAdvance() && !g.state.players[0].game_turn_complete &&
           g.trace.empty(), "game completion ignored when already advancing");
 }
@@ -2441,7 +2460,11 @@ void test_unready_message() {
     check(p.turn_complete && !p.active && f.requests.back().second == 0x0a99df6c,
           "delivery requests separate approval");
     f.approve = true;
-    sent.front().Execute(s, f);
+    c6::messages::Manager delivery;
+    delivery.Initialize();
+    delivery.BindTurns(s, f);
+    delivery.QueueMessage(0, messages::Encode(sent.front()));
+    delivery.ProcessMessages();
     const auto accepted = f.requests.size();
     sent.front().Execute(s, f);
     check(!p.turn_complete && p.active && p.needs_activation_event && s.IsHumanFirstActivated() &&

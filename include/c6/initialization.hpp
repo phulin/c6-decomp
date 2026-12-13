@@ -14,6 +14,7 @@
 namespace c6::victory { class VictoryManager; }
 namespace c6 { struct CityCommandRegistry; struct CityOperationManager; }
 namespace c6::unit_commands { struct Manager; }
+namespace c6::messages { class Manager; }
 namespace c6::unit_operations { class Registry; struct Worlds; }
 namespace c6::visibility { struct Manager; }
 namespace c6::research { struct BoostManager; struct GameTechs; }
@@ -222,6 +223,7 @@ struct Initializer {
     CityOperationManager* city_operations = nullptr;
     unit_operations::Registry* operations = nullptr;
     const unit_operations::Worlds* operation_worlds = nullptr;
+    messages::Manager* messages = nullptr;
 
     static void InitializeSyncRandomSeed(Random* stream, Id seed) noexcept;
     [[nodiscard]] Hash GetRandomSeed() const noexcept;

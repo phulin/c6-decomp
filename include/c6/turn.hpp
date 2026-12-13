@@ -10,7 +10,9 @@
 #include <array>
 #include <cstdint>
 #include <functional>
+#include <iosfwd>
 #include <map>
+#include <memory>
 #include <optional>
 #include <span>
 #include <string_view>
@@ -746,6 +748,10 @@ private:
 
 // Delivery is distinct from the driver's active-player request checks.
 struct PlayerTurnUnready {
+    static std::string_view GetInstanceName();
+    static std::unique_ptr<PlayerTurnUnready> CreateMessage();
+    void PutInBufferBody(std::ostream&) const;
+    void SetFromBufferBody(std::istream&);
     static constexpr std::uint32_t type = 0xe8a26b84;
     std::int32_t player;
     PlayerTurnUnready() noexcept;
@@ -756,12 +762,28 @@ struct PlayerTurnUnready {
 };
 
 struct PlayerTurnComplete {
+    static constexpr std::uint32_t type = 0xd7c02786;
+    PlayerTurnComplete() noexcept;
+    explicit PlayerTurnComplete(std::int32_t) noexcept;
+    PlayerTurnComplete(std::int32_t, std::uint32_t reason) noexcept;
+    void Init(std::int32_t, std::uint32_t reason) noexcept;
+    [[nodiscard]] bool GetUnreadiesTurn() const noexcept;
+    static std::string_view GetInstanceName();
+    static std::unique_ptr<PlayerTurnComplete> CreateMessage();
+    void PutInBufferBody(std::ostream&) const;
+    void SetFromBufferBody(std::istream&);
     std::int32_t player;
     std::uint32_t reason;
     void Execute(Processor& processor, bool paused, TurnEffects& effects) const;
 };
 
 struct GameTurnComplete {
+    GameTurnComplete() noexcept;
+    void Init(std::int32_t) noexcept;
+    static std::string_view GetInstanceName();
+    static std::unique_ptr<GameTurnComplete> CreateMessage();
+    void PutInBufferBody(std::ostream&) const;
+    void SetFromBufferBody(std::istream&);
     static constexpr std::uint32_t type = 0x1bdb4f5c;
     static constexpr std::string_view name = "GameTurnComplete";
     std::int32_t player;
