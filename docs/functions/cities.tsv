@@ -86,7 +86,7 @@ rva	implementation	test	status	limits
 0x28524c0	c6::CityBuildQueue::GetUnitResourceCost	tests/production.cpp CheckUnitModifiers	implemented	-
 0x28525e0	c6::CityBuildQueue::AddOrder	tests/production.cpp CheckRecordedGranary, CheckRecordedCampus	implemented	Request overload. Uses decoded Build parameters.
 0x28528c0	c6::CityBuildQueue::GetTotalDistrictBuildingModifier	tests/production.cpp CheckDistrictModifiers	implemented	-
-0x2852980	c6::CityBuildQueue::PreCreateBuilding, c6::wonders::Construction::Start	tests/production.cpp CheckBuildingPlacement, tests/wonders.cpp selection, construction	partial	District allocation, special wonder rules and terrain subscribers supplied.
+0x2852980	c6::CityBuildQueue::PreCreateBuilding, c6::wonders::Construction::Start	tests/production.cpp CheckBuildingPlacement, tests/purchase.cpp CheckPrerequisitePlots, tests/wonders.cpp selection, construction	partial	District allocation, special wonder rules and terrain subscribers supplied.
 0x2853260	c6::CityBuildQueue::GetPercentComplete	tests/production.cpp CheckQueries	implemented	Building cost supplied.
 0x28532c0	c6::CityBuildQueue::IsZoningPlotRiver	tests/production.cpp CheckDistrictProgress	implemented	-
 0x2853330	c6::CityBuildQueue::IsZoningPlotValidAdjacentNaturalWonder	tests/production.cpp CheckDistrictProgress	implemented	Feature multiplier list and map supplied.
@@ -262,10 +262,10 @@ rva	implementation	test	status	limits
 0x2b9ad80	c6::Treasury::MultiplyGoldBalance	tests/treasury.cpp CheckBalance	implemented	Saturating percentage change.
 0x2b9ae00	c6::Treasury::SelectUnitToDisband	tests/treasury.cpp CheckPenalties	partial	Candidate selection only. No unit lookup, removal, pairing changes or notifications.
 0x2b9b140	c6::Treasury::ChangeGoldDiplomaticDeal	tests/treasury.cpp CheckDeals	implemented	Deal items supplied by key.
-0x2b9b1f0	c6::Treasury::CanAfford	tests/treasury.cpp CheckCityQuote	implemented	Caller supplies unit quote or missing city.
-0x2b9b270	c6::Treasury::CanAfford	tests/treasury.cpp CheckCityQuote	implemented	Caller supplies building quote or missing city.
+0x2b9b1f0	c6::Treasury::CanAffordUnit	tests/purchase.cpp CheckTreasuryLookups, tests/found_city.cpp test_plot_quotes	implemented	Single resolved city or live territory roster. Gets a fresh gold quote.
+0x2b9b270	c6::Treasury::CanAffordBuilding	tests/purchase.cpp CheckTreasuryLookups, tests/found_city.cpp test_plot_quotes	implemented	Single resolved city or live territory roster. Gets a fresh gold quote.
 0x2b9b2f0	c6::Treasury::CanAffordPlot	tests/found_city.cpp test_plot_admission, test_recorded_plot_purchase	implemented	CityPurchase binds one city. Looks up its live record and recomputes the quote.
-0x2b9b380	c6::Treasury::CanAfford	tests/treasury.cpp CheckCityQuote	implemented	Caller supplies district quote or missing city.
+0x2b9b380	c6::Treasury::CanAffordDistrict	tests/purchase.cpp CheckTreasuryLookups, tests/found_city.cpp test_plot_quotes	implemented	Single resolved city or live territory roster. Gets a fresh gold quote.
 0x2b9b400	c6::Treasury::GetTotalMaintenance	tests/treasury.cpp CheckMaintenance	partial	Numeric path only. No tracked breakdown of maintenance and deals.
 0x2b9b6d0	c6::Treasury::CalculateMaintenanceFromCities	tests/treasury.cpp CheckMaintenance	partial	Supplied building costs and district states. No tracked breakdown.
 0x2b9b940	c6::Treasury::CalculateUnitMaintenance	tests/treasury.cpp CheckMaintenance	partial	Stock formation multipliers and supplied counts. No tracked breakdown.

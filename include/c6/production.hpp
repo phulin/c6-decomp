@@ -630,6 +630,7 @@ struct PlayerDistrictProduction {
     [[nodiscard]] bool HasThisRequiredFeatureForSpecialtyDistrict(std::int32_t feature, std::int32_t district) const;
     [[nodiscard]] std::int32_t GetBuildDistrict(std::int32_t type) const;
     [[nodiscard]] bool CanEverZone(std::int32_t index) const;
+    [[nodiscard]] std::int32_t GetMilitaryDomainDistrict(std::int32_t domain) const;
     [[nodiscard]] std::int32_t GetDistrictIndex(std::int32_t type) const;
     [[nodiscard]] bool HaveTechToZone(std::int32_t index, std::int32_t* missing = nullptr) const;
     [[nodiscard]] bool HaveCivicToZone(std::int32_t index, std::int32_t* missing = nullptr) const;
@@ -712,6 +713,10 @@ struct DistrictProduction {
     [[nodiscard]] std::int32_t GetNumDistricts(bool exclude_internal, bool complete,
         bool requires_population, bool specialty, bool intact) const;
     [[nodiscard]] std::int32_t GetNumDistrictsOfType(std::int32_t type, bool complete, bool replacements) const;
+    [[nodiscard]] std::int32_t GetPrereqDistrictPlotID(std::int32_t district) const;
+    [[nodiscard]] bool HasPrereqDistrict(std::int32_t district) const;
+    [[nodiscard]] bool HasPrereqDistrictAt(std::int32_t district, std::int32_t plot) const;
+    [[nodiscard]] bool HasPrereqDistrictAt(std::int32_t district, PlotCoord location) const;
     [[nodiscard]] bool HasDistrictOfMilitaryDomain(std::int32_t domain) const;
     [[nodiscard]] bool IsPillaged(const DistrictWork* district) const noexcept;
     [[nodiscard]] bool AreAllPillaged(std::int32_t index) const;

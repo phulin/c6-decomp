@@ -362,7 +362,14 @@ void queued_purchase() {
         return 196610u;
     };
     purchase.finish_moves = [&](Hash id) { check(id == 196610, "new unit"); f.order += 'F'; };
-    purchase.base_start = [&] { f.order += 'C'; };
+    f.live.context = [&](found_city::Record& city) {
+        CityCommandContext context{f.transfers, city};
+        context.report_command = [&](WorkerCityID id, WorkerCityID, Hash hash, Id value) {
+            check(id == f.city.key && hash == CityCommand::purchase && value == 0, "purchase completion payload");
+            f.order += 'C';
+        };
+        return context;
+    };
     const Hash buy = CityCommand::purchase;
     const Arguments args{{key::unit, scout}, {key::yield, 2}, {key::formation, 0}, {key::x, 18}, {key::y, 11}};
     constexpr Id price = 120 * 256;
@@ -402,6 +409,11 @@ void queued_purchase() {
     delivery.ProcessMessages();
     check(f.order == "UFCB" && treasury.GetGoldBalance() == 225280 && !f.api.CanStart(actor, buy, args),
         "purchased once through live manager, duplicate blocked");
+    CityCommandResults out;
+    check(!f.api.CanStart(actor, buy, args, false, &out) &&
+        std::get<ProductionDiagnostics::Messages>(out.production.values.at(ProductionDiagnostics::failure)) ==
+            ProductionDiagnostics::Messages{{"LOC_CITY_UNIT_STACK_ILLEGAL"}},
+        "duplicate reports stacking through the request layer");
     f.unchanged_rng();
 }
 

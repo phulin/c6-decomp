@@ -12,7 +12,7 @@
 #include <variant>
 #include <vector>
 
-namespace c6 { struct CityYields; }
+namespace c6 { struct CityYields; struct CityPurchase; }
 
 namespace c6::governors {
 
@@ -30,6 +30,8 @@ struct Site {
     identity::CulturalIdentity& identity;
     CityYields* yields = nullptr;
     bool revealed = true, at_war = false, can_give_tokens = false, can_receive_influence = false;
+
+    CityPurchase* purchase = nullptr;
 
     [[nodiscard]] CityID key() const { return {identity.owner, id}; }
     void ChangeYieldModifier(Governors&, Int yield, Int delta);
@@ -73,11 +75,26 @@ struct AdjustChangeResourcePowerProvidedGovernor {
     bool Remove(Governors&, Instance&) const;
 };
 
+struct AdjustCityCanPurchaseDistricts {
+    bool enabled = false;
+    bool Initialize(std::optional<bool> can_purchase);
+    bool Apply(Governors&, Site&) const;
+    bool Remove(Governors&, Site&) const;
+};
+
+struct AdjustCanFaithPurchaseDistricts {
+    bool enabled = false;
+    bool Initialize(std::optional<bool> can_purchase);
+    bool Apply(Governors&, Instance&) const;
+    bool Remove(Governors&, Instance&) const;
+};
+
 struct Modifier {
     Int promotion;
     std::variant<AdjustCityYieldModifier, AdjustGovernorIdentityPressure,
         GovernorAdjustIdentityPerTitle, AdjustIgnoreIdentityPressure,
-        AdjustChangeResourcePowerProvidedGovernor> effect;
+        AdjustChangeResourcePowerProvidedGovernor, AdjustCityCanPurchaseDistricts,
+        AdjustCanFaithPurchaseDistricts> effect;
 };
 
 struct Promotion {
@@ -119,7 +136,10 @@ struct Instance {
     Int neutralized = 0, pressure = 0, per_title = 0, ignore_pressure = 0;
     Int domestic = 0, foreign = 0, domestic_once = 0, foreign_once = 0;
 
-    Int resource_power_change = 0;
+    Int resource_power_change = 0, faith_purchase_districts = 0;
+
+    void ChangeFaithPurchaseDistricts(Int delta);
+    [[nodiscard]] bool GetCanFaithPurchaseDistricts() const;
 
     void ChangeResourcePowerProvidedChange(Int delta);
     [[nodiscard]] Int GetResourcePowerProvidedChange() const;

@@ -58,6 +58,7 @@ struct CityCommandResults {
     std::vector<std::uint32_t> plots{};
     std::vector<std::int32_t> workers{}, capacities{}, forced{};
     std::vector<std::uint32_t> attack_types{};
+    ProductionDiagnostics production{};
 };
 
 // The game owns the registered handlers. Multiple cities can use the same table.

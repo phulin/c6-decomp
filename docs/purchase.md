@@ -9,6 +9,8 @@ and [production records](functions/cities.tsv) give addresses and direct tests.
 `0x58dbb288` through the [city command registry](city_commands.md), then replace the request parameters.
 These are the overloads with explicit plot and currency. District requests
 use a decoded district node. Plot indices stand for resolved coordinates.
+The [city command request layer](city_command_requests.md) handles the
+XP1 parameter block used by XP2, including messages with omitted fields.
 
 Call `Execute` to check and start a command. The manager requires an active
 owner with strategic commands allowed. A paused human fails. Preview
@@ -16,6 +18,29 @@ bypasses all three gates. The separate `Start` entry trusts its caller
 and obtains a fresh quote. Its local boolean indicates successful creation.
 The native handler has no equivalent success guarantee. A failed creation
 can leave stock, population, money and event changes in place.
+
+## Base and XP1 handlers
+
+The XP2 module also contains the earlier purchase implementations. The
+registered command runs XP2. Use the separate methods to exercise the
+earlier entry points directly.
+
+| Entry | Behavior |
+|---|---|
+| `CanStartBase` at `0x281cd00` | Accepts units, buildings and plots. Checks strategic access for units after placement. |
+| `StartBase` at `0x281d010` | Pays the population cost down to one regardless of the settler waiver. After attempting building creation, rechecks the current building front even on failure. An illegal front is popped before CheckProduction and the purchase report. |
+| `CanStartXP1` at `0x2820a60` | Checks districts against gold permission, zoning, pillage and treasury. For other kinds it delegates to CanStartBase. |
+| `StartXP1` at `0x2820bd0` | Adds gold districts and honors the settler waiver. Building creation performs its own queue checks. |
+
+Base and XP1 unit admission use the resource access check at
+`0x2bcc450`. The caller sets the civilization level exemption. Otherwise
+add unreserved owned and imported amounts. The stock minima in
+`Base/assets/gameplay/data/globalparameters.xml` are two anywhere and
+one with a completed district of the unit's military domain. A pillaged
+district still counts. Full access with one strategic resource requires a
+positive amount. A failure can name the first district in the owner's
+definition order that passes CanEverZone and has the right military domain.
+Direct Start calls to these handlers skip XP2's resource debits.
 
 ## Validation and costs
 
@@ -39,6 +64,22 @@ can leave stock, population, money and event changes in place.
   separate pillage check. Faith districts require a matching established
   governor with a positive grant count. They run CanZone without the
   separate check. Preview bypasses payment checks.
+* Supply `CityCommandResults` to receive the production diagnostic map
+  and any purchase messages under `0x87150719`. Placement failure can
+  precede a resource shortage or a currency ban. A shortage returns before
+  the ban. Positive stock reports the shortfall, zero or negative stock
+  reports the full cost. Arguments use definition indices for resource
+  and district names. Training, construction and zoning pass their own
+  diagnostics through the same map.
+* Treasury checks resolve the city ID for the bound owner before quoting.
+  With a territory binding the city must still be in the player's roster.
+  Without one the purchase binding represents a single resolved city.
+  Compare whole gold to the new quote, including the unit's formation.
+* For decoded values other than gold and faith, units skip the affordability
+  and ban checks and buildings check faith. Both charge faith on Start
+  using the requested yield for pricing. XP2 rejects an unrecognized
+  district currency on admission. Calling Start directly still takes
+  the XP1 gold path for any non-faith district.
 * The stock global parameters set both purchase multipliers to 2 and the
   final divisor to 5. Units use the player cost cache, formation discounts
   and favored production yield. A nonzero combined purchase discount
@@ -52,6 +93,18 @@ can leave stock, population, money and event changes in place.
   religion. Districts convert the cached player cost. Both categories
   apply only positive combined discounts. The minimum discounted value
   of one precedes final rounding, so a quote can reach zero.
+
+## Governor permissions
+
+Bind `governors::Site::purchase` to the city and
+`CityPurchase::governors` to the owner's manager. Both effects read
+`CanPurchase`, defaulting to false. The city effect sets the gold flag
+and removal writes its inverse. The faith effect changes a signed count
+on the governor by +1 or −1 and reverses the change on removal.
+A count above zero enables faith purchases once the assigned governor
+is established. The optional `faith_district_grants` query overrides
+the count for externally managed effects. Unconditional modifier rows
+use the existing [governor lifecycle](governors.md).
 
 ## Execution order
 
@@ -68,6 +121,11 @@ moves before reporting the unit purchase. Failure still reaches the base
 handler. Buildings use their prerequisite district plot. Direct creation
 removes matching queued orders without salvage and can invalidate a
 different front. The building report follows the creation attempt.
+The shared prerequisite search at `0x28853c0` scans the live districts
+in city order for the first completed match or replacement. If no live
+district manager is bound, supply the resolved plot list. With a live
+command context, completion reaches the local owner's base report.
+The optional `base_start` callback overrides this report.
 
 Gold districts use XP1. Faith districts execute directly in XP2. Both
 try the saved zoning plot for an absent coordinate. An unresolved plot
@@ -149,9 +207,13 @@ ordering and executed rejection cases are synthetic. See the native probe
 `native/linux/city_plot_purchase_batch.h`, the ELF call edges and
 `docs/linux-city-plot-purchase.md` in the research workspace.
 
-Faith, districts, failures after payment and modifier variants have
-synthetic tests only. Remaining limits include other currencies, wire
-decoding, diagnostics beyond the plot list, partial production
-eligibility and placement, governor effect application, special unit
-initialization, climate and event subscribers. The host supplies those callees
-and the local base-handler completion event.
+The earlier handlers were traced in the supplied
+`city-purchase-source/command-costs.json` and checked against the pinned
+module. Base and XP1 differences, faith, governor effects, district
+selection, unusual currency values and failures after payment use
+synthetic tests only. The tests use decoded indices and initialized
+definitions. They reject missing bindings and invalid definitions where
+native code assumes valid objects. Eligibility and creation still call
+partial production, training and annexation methods. Conditional effect
+selection, special unit initialization, climate and event subscribers
+need host inputs. Localization uses diagnostic keys and arguments.

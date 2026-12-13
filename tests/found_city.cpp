@@ -657,6 +657,12 @@ void test_plot_quotes() {
     f.founded.identity.location = {0, 11};
     f.tile({43, 11}).owner = 0;
     check(p.GetPlotPurchaseCost({42, 11}) == 85, "seam adjacency and wrapped pricing distance");
+    p.treasury.SetGoldBalance(0);
+    check(p.treasury.CanAffordUnit(first, 0, 0, p), "bound live city with zero quote");
+    p.city = next;
+    check(!p.treasury.CanAffordUnit(next, 0, 0, p) && !p.treasury.CanAffordBuilding(next, 0, p) &&
+          !p.treasury.CanAffordDistrict(next, 0, p), "missing live roster entry cannot quote");
+    p.city = first;
     p.territory = nullptr;
     check(!p.CanPurchasePlots() && !p.treasury.CanAffordPlot(first, target, p), "no parent city");
 }
@@ -692,11 +698,15 @@ void test_plot_admission() {
     p.CheckOwningCity(nullptr, found);
     p.CheckOwningCity(f.map.GetPlot(target), found);
     check(found, "ring match retained");
+    std::vector<Hash> base_plots;
+    check(p.CanStartBase(f.request, true, &base_plots) && base_plots == result &&
+          p.CanStartXP1(f.request, false, &base_plots) && base_plots == result,
+          "base and XP1 plot lists share capability and city eligibility");
     f.request.SetPlot(init::invalid);
     int completions = 0;
     p.base_start = [&] { ++completions; };
     p.treasury.SetGoldBalance(50 * 256 - 1);
-    check(p.CanStart(f.request) && !p.StartXP1(f.request) && completions == 1, "invalid location reaches base");
+    check(p.CanStart(f.request) && !p.StartBase(f.request) && completions == 1, "invalid location reaches base");
     f.request.SetPlot(target);
     check(!p.treasury.CanAffordPlot(next, target, p) && !p.treasury.CanAffordPlot(first, target, p) &&
           p.CanStart(f.request) && !p.Start(f.request) && completions == 2 &&
@@ -710,6 +720,22 @@ void test_plot_admission() {
           !p.treasury.GetGoldBalance(), "direct execution trusts command capability");
     check(!p.Start(f.request) && completions == 4 && f.founded.turn.culture.plots_acquired == 7,
           "owned plot cannot be purchased twice");
+}
+
+void test_base_plot_purchase() {
+    PlotFixture f;
+    auto& p = f.purchase;
+    p.treasury.SetGoldBalance(50 * 256);
+    std::string order;
+    p.plot_report = [&](PlotCoord location) {
+        check(location == target && f.tile(target).owner == 0 && !p.treasury.GetGoldBalance(),
+              "base plot report follows debit and annexation");
+        order += 'R';
+    };
+    p.plot_signal = [&](const Map::Plot& tile) { check(tile.index == target_index, "plot signal"); order += 'S'; };
+    p.base_start = [&] { order += 'C'; };
+    check(p.StartBase(f.request) && !p.StartBase(f.request) && order == "RSCC" && f.gameplay.calls == 601,
+          "base plot success then duplicate rejection still completes command");
 }
 
 void test_recorded_plot_purchase() {
@@ -828,6 +854,7 @@ int main() {
         test_city_hexspace();
         test_plot_quotes();
         test_plot_admission();
+        test_base_plot_purchase();
         test_recorded_plot_purchase();
         test_removal();
     } catch (const std::exception& error) {

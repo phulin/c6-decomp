@@ -2022,6 +2022,39 @@ bool CityBuildQueue::JustRemoveBuilding(std::int32_t index, const BuildingWork& 
     return removed;
 }
 
+// Linux XP2 RVA 0x28853c0
+std::int32_t DistrictProduction::GetPrereqDistrictPlotID(std::int32_t district) const {
+    district = player.GetDistrictIndex(district);
+    if (district == -1) return -1;
+    for (const auto* record : districts) {
+        if (record && record->state.complete &&
+            world.defs.AreSameOrReplacement(record->state.type, district)) return record->plot;
+    }
+    return -1;
+}
+
+// Linux XP2 RVA 0x2886100
+bool DistrictProduction::HasPrereqDistrict(std::int32_t district) const {
+    return GetPrereqDistrictPlotID(district) != -1;
+}
+
+// Linux XP2 RVA 0x2886110
+bool DistrictProduction::HasPrereqDistrictAt(std::int32_t district, std::int32_t plot) const {
+    district = player.GetDistrictIndex(district);
+    if (district == -1) return false;
+    // The plot-specific query omits the completion test.
+    for (const auto* record : districts) {
+        if (record && world.defs.AreSameOrReplacement(record->state.type, district) &&
+            record->plot == plot) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x28861c0
+bool DistrictProduction::HasPrereqDistrictAt(std::int32_t district, PlotCoord location) const {
+    return HasPrereqDistrictAt(district, world.map.GetPlotIndex(location));
+}
+
 // Partial. Wonder startup uses supplied district allocation and rules subscribers.
 // Linux XP2 RVA 0x2852980
 bool CityBuildQueue::PreCreateBuilding(std::int32_t index, std::int32_t requested_plot,
@@ -2034,10 +2067,17 @@ bool CityBuildQueue::PreCreateBuilding(std::int32_t index, std::int32_t requeste
     const auto& work = *completion.work;
     auto plot = work.center;
     if (rules.prerequisite_district != -1) {
-        const auto plots = work.district_plots;
-        if (plots.empty()) return false;
-        if (requested_plot >= 0 && std::ranges::find(plots, requested_plot) == plots.end()) return false;
-        plot = requested_plot < 0 ? plots.front() : requested_plot;
+        const auto district = rules.prerequisite_district;
+        if (const auto* live = effects.districts) {
+            if (!live->HasPrereqDistrict(district)) return false;
+            if (requested_plot >= 0 && !live->HasPrereqDistrictAt(district, requested_plot)) return false;
+            plot = requested_plot < 0 ? live->GetPrereqDistrictPlotID(district) : requested_plot;
+        } else {
+            const auto plots = work.district_plots;
+            if (plots.empty()) return false;
+            if (requested_plot >= 0 && std::ranges::find(plots, requested_plot) == plots.end()) return false;
+            plot = requested_plot < 0 ? plots.front() : requested_plot;
+        }
     }
     if (plot < 0 || static_cast<std::size_t>(index) >= construction_plots.size()) return false;
     auto conflict = -1;

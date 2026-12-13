@@ -42,8 +42,10 @@ owner. The transfer world supplies blocker delivery.
 The three citizen and tile handlers return false for the blocker query.
 Their base completion event 0x1d103404 only goes to the local owner.
 Destroy also calls this report before its directive takes effect. Supply
-the district component ID or the city center district ID. Purchase retains
-its own base completion binding.
+the district component ID or the city center district ID. Purchase uses
+the same local report when a context is bound, with an optional
+`base_start` override. Its production and purchase diagnostics appear
+in `CityCommandResults::production`.
 
 ## Workers and focus
 

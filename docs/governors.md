@@ -42,8 +42,10 @@ Ordinary manager operations maintain these views themselves.
   The [yield](city_yield.md) component receives live percentage changes and
   established title count. An established promotion attaches only its own
   rows. Modifier effects also support nearby pressure, pressure per title
-  and ignore-pressure counts. Assignment updates conversion trends without
-  directly increasing stored loyalty.
+  and ignore-pressure counts. The [district purchase effects](purchase.md)
+  set the city's gold permission and adjust the governor's faith grant count.
+  Assignment updates conversion trends without directly increasing
+  stored loyalty.
 
 ## Evidence and limits
 

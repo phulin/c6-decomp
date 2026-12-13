@@ -121,11 +121,11 @@ void CityCommandRegistry::RegisterPurchase() {
         [](const auto& manager, const auto& request, bool preview, CityCommandResults* results) {
             const auto* item = std::get_if<PurchaseRequest>(&request.parameters);
             return manager.purchase && item && manager.purchase->CanStart(*item, preview,
-                results ? &results->plots : nullptr);
+                results ? &results->plots : nullptr, results ? &results->production : nullptr);
         },
         [](const auto& manager, const auto& request) {
             const auto* item = std::get_if<PurchaseRequest>(&request.parameters);
-            return manager.purchase && item && manager.purchase->Start(*item);
+            return manager.purchase && item && manager.purchase->Start(*item, manager.context);
         },
         [](const auto& manager) {
             return manager.purchase && manager.purchase->UpdatesEndTurnBlockingState();

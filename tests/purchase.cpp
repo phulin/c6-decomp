@@ -272,7 +272,7 @@ void CheckDispatch() {
     Check(manager.CanStart(gold_unit) && !f.p.UpdatesEndTurnBlockingState(), "AI and blocker policy");
     Check(!f.p.CanStart({}) && !f.p.Start({}) && !f.p.StartXP1({}) &&
           !f.p.CanStart({BuildQueueNode{{Kind::project, 0}}, Yield::gold}) &&
-          !f.p.CanStart({BuildQueueNode{unit}, Yield::production}), "missing or unsupported parameters");
+          !f.p.CanStart({BuildQueueNode{district}, Yield::production}), "missing or unsupported parameters");
     f.treasury.SetGoldBalance(160 * 256 - 1);
     Check(!manager.Execute(gold_unit) && f.signals.events.empty(), "fraction short, no change");
     f.treasury.ChangeGoldBalance(1);
@@ -280,6 +280,217 @@ void CheckDispatch() {
     f.units.entries[0].cost = 42;
     Check(manager.Start(gold_unit) && f.treasury.GetGoldBalance() == -5 * 256 &&
           f.signals.events == "CMUE", "Start re-quotes and never revalidates");
+}
+
+void CheckTreasuryLookups() {
+    Fixture f;
+    auto& gold = f.treasury;
+    Treasury foreign{1};
+    foreign.SetGoldBalance(1000 * 256);
+    Check(!foreign.CanAffordUnit(17, 0, 0, f.p) && !foreign.CanAffordBuilding(17, 0, f.p) &&
+          !foreign.CanAffordDistrict(17, 0, f.p), "owner must match the treasury");
+    Check(!gold.CanAffordUnit(18, 0, 0, f.p) && !gold.CanAffordBuilding(18, 0, f.p) &&
+          !gold.CanAffordDistrict(18, 0, f.p), "missing city rejects all three items");
+    gold.SetGoldBalance(325 * 256 - 1);
+    Check(gold.CanAffordUnit(17, 0, 0, f.p) && !gold.CanAffordUnit(17, 0, 1, f.p),
+          "formation-specific quote, one Q8 short");
+    gold.ChangeGoldBalance(1);
+    Check(gold.CanAffordUnit(17, 0, 1, f.p), "exact corps price");
+    gold.SetGoldBalance(250 * 256 - 1);
+    Check(!gold.CanAffordBuilding(17, 0, f.p) && gold.CanAffordDistrict(17, 0, f.p),
+          "building higher than district");
+    f.p.building_discount = {10};
+    Check(gold.CanAffordBuilding(17, 0, f.p), "building quote sees live discount");
+    gold.SetGoldBalance(240 * 256 - 1);
+    Check(!gold.CanAffordDistrict(17, 0, f.p), "district one Q8 short");
+    gold.ChangeGoldBalance(1);
+    Check(gold.CanAffordDistrict(17, 0, f.p), "exact district quote");
+}
+
+const ProductionDiagnostics::Messages& Failures(const ProductionDiagnostics& diagnostics) {
+    return std::get<ProductionDiagnostics::Messages>(diagnostics.values.at(ProductionDiagnostics::failure));
+}
+
+void CheckResourceAccess() {
+    Fixture f;
+    auto& p = f.p;
+    auto& stock = f.stock.Stock()[0];
+    auto& catalog = f.districts;
+    f.zones[0].military_domain = f.zones[1].military_domain = "DOMAIN_LAND";
+    Check(catalog.GetMilitaryDomainDistrict(2) == 0 && catalog.GetMilitaryDomainDistrict(1) == -1,
+          "first available military district in definition order");
+    const int replacements[]{1, 1};
+    catalog.build_districts = replacements;
+    Check(catalog.GetMilitaryDomainDistrict(2) == 1, "unavailable district skipped");
+    ProductionDiagnostics why;
+    Check(!p.CanAccessResourceForUnitPurchase(2, 0, &why) &&
+          Failures(why) == ProductionDiagnostics::Messages{
+              {"LOC_UNIT_TRAIN_REQUIRES_RESOURCE_ACCESS", {0, 2, 1, 1}}},
+          "resource access thresholds and owner district in diagnostic");
+    why = {};
+    Check(!p.CanAccessResourceForUnitPurchase(1, 0, &why) &&
+          !p.CanAccessResourceForUnitPurchase(2, -1, &why) && why.values.empty(),
+          "missing district or resource definition has no message");
+    stock.amounts = {2, 0, 0};
+    stock.reserved = 1;
+    Check(!p.CanAccessResourceForUnitPurchase(2, 0), "reserved stock and incomplete district");
+    stock.amounts[1] = 1;
+    Check(p.CanAccessResourceForUnitPurchase(2, 0), "imports count in the base rules");
+    stock.amounts[1] = 0;
+    f.state.complete = f.state.pillaged = true;
+    Check(p.CanAccessResourceForUnitPurchase(2, 0) && !p.CanAccessResourceForUnitPurchase(0, 0),
+          "completed military domain only, even pillaged");
+    Check(!f.stock.IsFullAccessOneStrategic(), "full access initially off");
+    f.stock.SetFullAccessOneStrategic(true);
+    Check(f.stock.IsFullAccessOneStrategic() && p.CanAccessResourceForUnitPurchase(0, 0),
+          "one resource access independent of domain");
+    stock.reserved = 2;
+    Check(!p.CanAccessResourceForUnitPurchase(2, 0), "full access still needs positive stock");
+    f.stock.SetFullAccessOneStrategic(false);
+    p.level_ignores_strategic = true;
+    f.training.resources = nullptr;
+    Check(p.CanAccessResourceForUnitPurchase(2, 0), "level exemption precedes resource lookup");
+}
+
+void CheckBaseAdmission() {
+    Fixture f;
+    auto& p = f.p;
+    ProductionDiagnostics why;
+    Check(!p.CanStartBase({}) && !p.CanStartXP1({}) && !p.CanStartBase(gold_district, true) &&
+          !p.CanStartXP1(gold_district, true), "base kinds and XP1 permission");
+    auto& def = f.unit_defs[0];
+    def.domain = 2;
+    def.stackable = false;
+    def.strategic_resource = 0;
+    f.zones[0].military_domain = "DOMAIN_LAND";
+    Check(p.CanStartBase(gold_unit, true, nullptr, &why) && p.CanStartXP1(gold_unit, true) &&
+          why.values.empty(), "preview skips placement, resource and price");
+    Check(!p.CanStartBase(gold_unit, false, nullptr, &why) &&
+          Failures(why) == ProductionDiagnostics::Messages{
+              {"LOC_CITY_UNIT_STACK_ILLEGAL"}, {"LOC_UNIT_TRAIN_REQUIRES_RESOURCE_ACCESS", {0, 2, 1, 0}}},
+          "access checked after failed placement");
+    def.stackable = true;
+    f.units.banned = Yield::gold;
+    f.stock.Stock()[0].amounts[1] = 2;
+    Check(p.CanStartBase(gold_unit) && p.CanStartXP1(gold_unit) && !p.CanStart(gold_unit),
+          "base and XP1 ignore XP2 yield ban");
+    f.treasury.SetGoldBalance(0);
+    Check(!p.CanStartBase(gold_unit) && !p.CanStartXP1(gold_unit) &&
+          !p.CanStartXP1(gold_building) && p.CanStartBase(gold_building, true),
+          "XP1 delegates base affordability and preview");
+    p.SetCanPurchaseDistricts(true);
+    f.queue.SetZoningPlot(0, 8);
+    Check(p.CanStartXP1(faith_district, true) && !p.CanStartXP1(faith_district),
+          "XP1 checks treasury even for faith district parameters");
+    f.treasury.SetGoldBalance(240 * 256);
+    Check(p.CanStartXP1(faith_district) && p.CanStartXP1(gold_district) && !p.CanStart(faith_district),
+          "XP1 district charged as gold, XP2 requires a governor");
+    f.state.complete = f.state.pillaged = true;
+    Check(!p.CanStartXP1(gold_district, true), "XP1 rejects pillaged district in preview");
+    f.owned.entries[0] = {7, 1, true};
+    Check(!p.CanStartBase(faith_building, true), "base rejects pillaged buildings");
+}
+
+void CheckDiagnostics() {
+    Fixture f;
+    auto& def = f.unit_defs[0];
+    def.domain = 2;
+    def.strategic_resource = 0;
+    def.resource_cost = 3;
+    f.units.entries[0].resource_cost = 3;
+    f.units.banned = Yield::gold;
+    def.stackable = false;
+    Processor turns;
+    turns.players[0].active = true;
+    CityCommandManager manager{turns, &f.p};
+    const CityCommand request{manager.handlers.GetHandlerIDFromHash(CityCommand::purchase), gold_unit};
+    CityCommandResults result;
+    auto& diagnostics = result.production;
+    Check(!manager.CanStart(request, false, &result) &&
+          Failures(diagnostics) == ProductionDiagnostics::Messages{
+              {"LOC_CITY_UNIT_STACK_ILLEGAL"}, {"LOC_UNIT_TRAIN_REQUIRES_RESOURCE_AMOUNT", {3, 0}}},
+          "full shortage stops before currency ban");
+    f.stock.Stock()[0].amounts[0] = 2;
+    diagnostics = {};
+    Check(!f.p.CanStart(gold_unit, false, nullptr, &diagnostics) &&
+          Failures(diagnostics).back() == ProductionDiagnostic{"LOC_UNIT_TRAIN_REQUIRES_RESOURCE_AMOUNT_PARTIAL", {1, 0}},
+          "positive stock reports shortfall");
+    f.stock.Stock()[0].reserved = INT32_MAX;
+    f.stock.Stock()[0].amounts[0] = 0;
+    diagnostics = {};
+    Check(!f.p.CanStart(gold_unit, false, nullptr, &diagnostics) &&
+          Failures(diagnostics).back() == ProductionDiagnostic{"LOC_UNIT_TRAIN_REQUIRES_RESOURCE_AMOUNT", {3, 0}},
+          "signed comparison survives overflow of required minus available");
+    f.stock.Stock()[0].reserved = 0;
+    f.stock.Stock()[0].amounts[0] = 3;
+    diagnostics = {};
+    Check(!f.p.CanStart(gold_unit, false, nullptr, &diagnostics) &&
+          Failures(diagnostics) == ProductionDiagnostics::Messages{
+              {"LOC_CITY_UNIT_STACK_ILLEGAL"}, {"LOC_WORLD_CONGRESS_UNIT_ACCESS_BAN_GOLD"}},
+          "ban and stacking both reported");
+    def.stackable = true;
+    f.units.banned = Yield::faith;
+    diagnostics = {};
+    Check(!f.p.CanStart({BuildQueueNode{unit}, Yield::faith}, false, nullptr, &diagnostics) &&
+          Failures(diagnostics).front().key == "LOC_WORLD_CONGRESS_UNIT_ACCESS_BAN_FAITH", "faith ban");
+    def.prerequisite_population = 6;
+    diagnostics = {};
+    Check(!f.p.CanStartBase(gold_unit, false, nullptr, &diagnostics) &&
+          Failures(diagnostics).front() == ProductionDiagnostic{"LOC_UNIT_TRAIN_REQUIRES_POPULATION", {6}},
+          "production failure passes through");
+}
+
+void CheckBaseExecution() {
+    Fixture f;
+    Check(!f.p.StartBase({}) && !f.p.StartBase(gold_district) && f.signals.events.empty(),
+          "unrecognized base purchase skips command completion");
+    f.training.settler_consume_pop = false;
+    f.unit_defs[0].population_cost = 6;
+    f.unit_defs[0].strategic_resource = 0;
+    f.stock.Stock()[0].amounts[0] = 5;
+    Check(f.p.StartBase(gold_unit) && f.city.population == 1 && f.signals.events == "CMUE" &&
+          f.stock.Stock()[0].amounts[0] == 5 && f.treasury.GetGoldBalance() == 340 * 256 + 7,
+          "base ignores settler waiver, caps population debit, no XP2 stock debit");
+    Fixture xp1;
+    xp1.training.settler_consume_pop = false;
+    xp1.unit_defs[0].population_cost = 6;
+    Check(xp1.p.StartXP1(gold_unit) && xp1.city.population == 4, "XP1 honors settler waiver");
+    for (const bool base : {false, true}) {
+        Fixture b;
+        b.work.center = -1;
+        b.owned.entries[1] = {7, 0, false};
+        b.queue.entries = {{{Kind::building, 1}}};
+        b.queue.effects.choose_production = [&] { b.signals.events += 'Q'; };
+        const bool created = base ? b.p.StartBase(faith_building) : b.p.StartXP1(faith_building);
+        Check(!created && b.world.players[0].faith_q8 == 375 * 256 + 3 &&
+              b.queue.GetSize() == (base ? 0u : 1u) && b.signals.events == (base ? "FfQBE" : "FfBE"),
+              "base alone rechecks the queued front even on failure before reporting");
+    }
+    Fixture failed;
+    failed.training.create_unit = [](int, int) { return std::optional<std::uint32_t>{}; };
+    Check(!failed.p.StartBase(gold_unit) && failed.signals.events == "E" &&
+          failed.treasury.GetGoldBalance() == 340 * 256 + 7, "base failed creation keeps payment");
+}
+
+void CheckOtherYields() {
+    Fixture f;
+    const PurchaseRequest other{BuildQueueNode{unit}, Yield::production};
+    f.units.banned = Yield::production;
+    f.treasury.SetGoldBalance(0);
+    f.world.players[0].faith_q8 = 0;
+    Check(f.p.CanStartBase(other) && f.p.CanStartXP1(other) && f.p.CanStart(other),
+          "units skip affordability for yields other than gold and faith");
+    const PurchaseRequest unspecified{BuildQueueNode{building}, Yield::none};
+    Check(!f.p.CanStartBase(unspecified) && !f.p.CanStart(unspecified) && f.p.CanStart(unspecified, true),
+          "non-gold building checks faith");
+    f.world.players[0].faith_q8 = 205 * 256;
+    Check(f.p.Start(other) && f.world.players[0].faith_q8 == 125 * 256 && f.p.CanStart(unspecified) &&
+          f.p.StartBase(unspecified) && !f.world.players[0].faith_q8 && f.treasury.GetGoldBalance() == 0,
+          "both non-gold debits go to faith");
+    Fixture d;
+    const PurchaseRequest unknown{BuildQueueNode{district, 0, 8}, Yield::none};
+    Check(!d.p.CanStart(unknown, true) && d.p.Start(unknown) &&
+          d.treasury.GetGoldBalance() == 260 * 256 + 7, "unchecked non-faith district delegates to XP1 gold");
 }
 
 void CheckUnits() {
@@ -438,8 +649,6 @@ void CheckBuildings() {
           "purchased building updates ownership and removes queued work without salvage");
 
     Fixture gold;
-    const int plots[] = {8};
-    gold.work.district_plots = plots;
     gold.state.complete = true;
     gold.building_defs[0].rules.prerequisite_district = 0;
     gold.treasury.SetGoldBalance(250 * 256 - 1);
@@ -466,6 +675,77 @@ void CheckDistrictCreation() {
     q.effects.choose_production = [&] { ++decisions; };
     Check(q.CreateDistrict(0, 8, 100) && f.state.complete && !q.Front() && decisions == 1 &&
           q.GetZoningPlot(0) == -1 && !q.districts_q8[0], "completed district invalidates queued front");
+}
+
+void CheckPrerequisitePlots() {
+    Fixture f;
+    auto& d = f.zoning;
+    auto& rules = f.building_defs[0].rules;
+    rules.prerequisite_district = 0;
+    f.zones[0].hash = 0x71727374;
+    f.defs.districts.resize(2);
+    f.defs.districts[0].replaced_by = {1};
+    plot_yield::DistrictState replacement{1, true, true};
+    DistrictWork special{replacement, 9};
+    d.districts = {nullptr, &f.campus, &special};
+    Check(d.GetPrereqDistrictPlotID(0) == 9 && d.GetPrereqDistrictPlotID(0x71727374) == 9 &&
+          d.HasPrereqDistrict(0) && !d.HasPrereqDistrict(-1) && !d.HasPrereqDistrict(42),
+          "first complete district includes pillaged replacements, skips missing and unfinished districts");
+    Check(d.HasPrereqDistrictAt(0, 8) && d.HasPrereqDistrictAt(0, f.map.GetPlotXY(9)) &&
+          !d.HasPrereqDistrictAt(0, 10) && !d.HasPrereqDistrictAt(-1, 8),
+          "specific plot tests type and location only");
+    replacement.complete = false;
+    Check(!d.HasPrereqDistrict(0) && !f.queue.PreCreateBuilding(0, 8, rules, f.completion),
+          "precreation needs a completed district somewhere");
+    replacement.complete = true;
+    Check(!f.queue.PreCreateBuilding(0, 7, rules, f.completion) &&
+          f.queue.PreCreateBuilding(0, 8, rules, f.completion) && f.queue.GetConstructionPlot(0) == 8,
+          "an explicit matching plot can be unfinished when another is complete");
+    f.queue.SetConstructionPlot(0, -1);
+    Check(f.queue.PreCreateBuilding(0, -1, rules, f.completion) && f.queue.GetConstructionPlot(0) == 9,
+          "implicit placement uses the first complete match");
+    f.queue.SetConstructionPlot(0, -1);
+    Check(f.p.StartBase(gold_building) && f.owned.GetBuildingLocation(0) == 9 &&
+          f.signals.events == "BE", "live base purchase uses replacement plot before payment");
+}
+
+void CheckGovernorPermissions() {
+    using namespace governors;
+    Fixture f;
+    identity::Player player{.id = 0};
+    identity::Context context{};
+    identity::CulturalIdentity identity{f.city, 0, {7, 0}};
+    Site site{.id = 17, .identity = identity, .purchase = &f.p};
+    Rules rules;
+    Governors managers{player, context, rules, std::span{&site, 1}};
+    f.p.governors = &managers;
+    auto& g = managers.instances[0];
+    g.assigned = site.key();
+    g.type = 0;
+    g.promotions = {1};
+    AdjustCityCanPurchaseDistricts gold;
+    AdjustCanFaithPurchaseDistricts faith;
+    Check(gold.Initialize({}) && !gold.enabled && gold.Apply(managers, site) && !f.p.CanPurchaseDistricts() &&
+          gold.Remove(managers, site) && f.p.CanPurchaseDistricts(), "removal writes the inverse flag");
+    Check(faith.Initialize({}) && !faith.enabled && faith.Apply(managers, g) && g.faith_purchase_districts == -1 &&
+          !g.GetCanFaithPurchaseDistricts() && faith.Remove(managers, g) && g.faith_purchase_districts == 0,
+          "missing CanPurchase defaults false and applies negative count");
+    g.ChangeFaithPurchaseDistricts(1);
+    Check(g.GetCanFaithPurchaseDistricts() && !f.p.CanStart(faith_district, true),
+          "positive count before establishment");
+    g.ChangeFaithPurchaseDistricts(-1);
+    Check(gold.Initialize(true) && faith.Initialize(true) && gold.enabled && faith.enabled,
+          "explicit purchase grants");
+    f.p.SetCanPurchaseDistricts(false);
+    rules.governors.resize(1);
+    rules.modifiers = {{0, gold}, {0, faith}, {0, faith}};
+    f.queue.SetZoningPlot(0, 8);
+    g.SetEstablished(managers, true);
+    Check(f.p.CanStart(gold_district) && f.p.CanStart(faith_district) && g.faith_purchase_districts == 2,
+          "establishment applies city permission and stacks governor grants");
+    managers.OnGovernorRemovedFromCity(g, site);
+    Check(!f.p.CanStart(gold_district, true) && !f.p.CanStart(faith_district, true) &&
+          !g.GetCanFaithPurchaseDistricts() && !g.faith_purchase_districts, "removal reverses each grant");
 }
 
 void CheckDistricts() {
@@ -522,6 +802,11 @@ void CheckDistricts() {
           g.world.players[0].faith_q8 == 1 && g.treasury.GetGoldBalance() == 500 * 256 + 7 &&
           g.signals.events == "FfDE", "faith uses zoned plot and bypasses XP1 gold path");
     Fixture rejected;
+    Check(!rejected.p.StartXP1({BuildQueueNode{{Kind::district, 99}, 0, 8}, Yield::gold}) &&
+          !rejected.p.Start({BuildQueueNode{district, 0, 99999}, Yield::faith}) &&
+          rejected.treasury.GetGoldBalance() == 500 * 256 + 7 &&
+          rejected.world.players[0].faith_q8 == 500 * 256 + 3 && rejected.signals.events.empty(),
+          "unresolved definition or plot exits before payment and completion");
     rejected.zoning.set_district_type = [](int, int) { return false; };
     Check(!rejected.p.StartXP1(gold_district) && rejected.signals.events == "DE" &&
           rejected.treasury.GetGoldBalance() == 260 * 256 + 7, "failed creation preserves payment and report");
@@ -591,10 +876,18 @@ int main() {
         CheckPlacement();
         CheckDispatch();
         CheckRecordedPurchases();
+        CheckTreasuryLookups();
+        CheckResourceAccess();
+        CheckBaseAdmission();
+        CheckBaseExecution();
+        CheckDiagnostics();
+        CheckOtherYields();
         CheckUnits();
         CheckBuildingCreation();
         CheckBuildings();
         CheckDistrictCreation();
+        CheckPrerequisitePlots();
+        CheckGovernorPermissions();
         CheckDistricts();
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

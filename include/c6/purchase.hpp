@@ -25,6 +25,9 @@ struct CityPurchase {
     std::function<bool(std::int32_t religion, std::int32_t building)> enabled_by_religion{};
     std::function<std::int32_t(std::int32_t religion)> founder_discount{};
 
+    // Base and XP1 resource access use civilization level and global minima.
+    bool level_ignores_strategic = false;
+    std::int32_t minimum_anywhere = 2, minimum_with_district = 1;
     bool purchase_districts = false;
     const governors::Governors* governors = nullptr;
     std::function<std::int32_t(const governors::Instance&)> faith_district_grants{};
@@ -73,12 +76,19 @@ struct CityPurchase {
     [[nodiscard]] bool CanPlaceAtLocation(std::int32_t unit, std::int32_t plot) const;
     [[nodiscard]] bool CanPlaceUnit(std::int32_t unit) const;
 
+    [[nodiscard]] bool CanAccessResourceForUnitPurchase(std::int32_t domain, std::int32_t resource,
+        ProductionDiagnostics* = nullptr) const;
+    [[nodiscard]] bool CanStartBase(const PurchaseRequest&, bool preview = false,
+        std::vector<std::uint32_t>* plot_results = nullptr, ProductionDiagnostics* = nullptr) const;
+    [[nodiscard]] bool CanStartXP1(const PurchaseRequest&, bool preview = false,
+        std::vector<std::uint32_t>* plot_results = nullptr, ProductionDiagnostics* = nullptr) const;
     [[nodiscard]] bool CanStart(const PurchaseRequest&, bool preview = false,
-        std::vector<std::uint32_t>* plot_results = nullptr) const;
+        std::vector<std::uint32_t>* plot_results = nullptr, ProductionDiagnostics* = nullptr) const;
     // These native handlers do not repeat CanStart. Their local result tells
     // whether creation succeeded. Failure can retain debits and reports.
-    bool Start(const PurchaseRequest&) const;
-    bool StartXP1(const PurchaseRequest&) const;
+    bool StartBase(const PurchaseRequest&, const CityCommandContext* = nullptr) const;
+    bool StartXP1(const PurchaseRequest&, const CityCommandContext* = nullptr) const;
+    bool Start(const PurchaseRequest&, const CityCommandContext* = nullptr) const;
     [[nodiscard]] bool UpdatesEndTurnBlockingState() const noexcept;
 };
 

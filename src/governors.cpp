@@ -574,7 +574,9 @@ void pressure_change(const AdjustGovernorIdentityPressure& effect, Governors& m,
 void apply_modifier(Governors& m, Instance& g, Site* city, std::size_t index, bool remove) {
     const auto& effect = m.rules.modifiers.at(index).effect;
     std::visit([&](const auto& row) {
-        if constexpr (std::is_same_v<std::decay_t<decltype(row)>, AdjustCityYieldModifier>) {
+        using Effect = std::decay_t<decltype(row)>;
+        if constexpr (std::is_same_v<Effect, AdjustCityYieldModifier> ||
+                      std::is_same_v<Effect, AdjustCityCanPurchaseDistricts>) {
             if (!city) return;
             if (remove) row.Remove(m, *city);
             else row.Apply(m, *city);

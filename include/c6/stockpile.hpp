@@ -101,6 +101,8 @@ public:
     std::int32_t extra_per_owned_luxury = 0;
     std::int32_t extra_per_owned_bonus = 0;
 
+    void SetFullAccessOneStrategic(bool) noexcept;
+    [[nodiscard]] bool IsFullAccessOneStrategic() const noexcept;
     [[nodiscard]] std::int32_t GetReservedResourceAmount(std::int32_t type) const noexcept;
     [[nodiscard]] std::int32_t GetResourceAmount(std::int32_t type, ResourceOwnership ownership,
         bool subtract_reserved = true) const noexcept;
@@ -161,6 +163,7 @@ private:
         std::int32_t accumulated_q8 = 0;
         std::int32_t power_demand_q8 = 0;
     };
+    bool full_access_one_strategic_ = false;
     Economic economic_;
     std::vector<std::optional<ResourceConsumption>> consumption_;
     std::span<const ResourceDefinition> definitions_;

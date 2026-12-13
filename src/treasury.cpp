@@ -78,7 +78,7 @@ void Treasury::MultiplyGoldBalance(Int percent_q8) {
     SetGoldBalance(Saturate(Percentage(balance_q8_, Add(full_percent, percent_q8))));
 }
 
-// Linux XP2 RVA 0x2b9b1f0 (unit), 0x2b9b270 (building), 0x2b9b380 (district)
+// Common comparison for the four city lookups in purchase.cpp.
 bool Treasury::CanAfford(std::optional<Int> city_quote) const noexcept {
     return city_quote && *city_quote <= (balance_q8_ >> 8);
 }

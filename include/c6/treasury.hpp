@@ -90,6 +90,10 @@ public:
     void MultiplyGoldBalance(std::int32_t percent_q8);
     std::function<void(std::int32_t player)> gold_report{}; // Event 0x20f2116e.
     std::function<void(std::int32_t player, std::int32_t whole)> gold_signal{}; // Game +0x9f0.
+    [[nodiscard]] bool CanAffordUnit(std::uint32_t city, std::int32_t unit,
+        std::int32_t formation, const CityPurchase&) const;
+    [[nodiscard]] bool CanAffordBuilding(std::uint32_t city, std::int32_t building, const CityPurchase&) const;
+    [[nodiscard]] bool CanAffordDistrict(std::uint32_t city, std::int32_t district, const CityPurchase&) const;
     [[nodiscard]] bool CanAffordPlot(std::uint32_t city, PlotCoord, const CityPurchase&) const;
     // An absent quote represents an unavailable city.
     [[nodiscard]] bool CanAfford(std::optional<std::int32_t> city_quote) const noexcept;

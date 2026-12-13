@@ -43,8 +43,12 @@ found_city::Record* PlotCity(const CityPurchase& purchase) {
     return city == cities.end() ? nullptr : &city->second;
 }
 
-bool Supported(const PurchaseRequest& request) {
-    return request.parameters && (request.yield == Yield::gold || request.yield == Yield::faith);
+bool HasCity(const CityPurchase& purchase, Int player, std::uint32_t id) {
+    if (purchase.owner.id != player || purchase.city != id) return false;
+    if (!purchase.territory) return true; // Single resolved city.
+    const auto& roster = purchase.territory->players;
+    const auto it = roster.find(player);
+    return it != roster.end() && it->second.cities.contains(id);
 }
 
 const BuildingCompletion* Completion(const CityBuildQueue& queue, Int index) {
@@ -101,8 +105,17 @@ struct CityFaithQuote final : religion::FaithEffects {
 
 bool Affordable(const CityPurchase& p, const PurchaseRequest& request) {
     const auto& [item, formation, plot] = *request.parameters;
-    if (request.yield == Yield::gold)
-        return p.treasury.CanAfford(Quote(p, request.yield, item, formation));
+    if (request.yield == Yield::gold) {
+        switch (item.kind) {
+        case Kind::unit: return p.treasury.CanAffordUnit(p.city, item.index, formation, p);
+        case Kind::building: return p.treasury.CanAffordBuilding(p.city, item.index, p);
+        case Kind::district: return p.treasury.CanAffordDistrict(p.city, item.index, p);
+        default: return false;
+        }
+    }
+    // Only units test both explicit currencies. A different yield skips
+    // their affordability probe. Buildings use faith for every non-gold value.
+    if (item.kind == Kind::unit && request.yield != Yield::faith) return true;
     CityFaithQuote quote{p};
     switch (item.kind) {
     case Kind::unit: return p.owner.CanAffordUnit(p.city, item.index, formation, p.faith, quote);
@@ -118,7 +131,13 @@ void Charge(const CityPurchase& p, Yield yield, const BuildQueueNode& node) {
     else p.owner.ChangeFaithBalance(delta, p.faith.world, p.faith_effects);
 }
 
-bool PurchaseDistrict(const CityPurchase& p, const BuildQueueNode& node, Yield yield) {
+void CompleteCommand(const CityPurchase& p, const CityCommandContext* context) {
+    if (p.base_start) p.base_start();
+    else if (context) context->BaseStart(CityCommand::purchase);
+}
+
+bool PurchaseDistrict(const CityPurchase& p, const BuildQueueNode& node, Yield yield,
+    const CityCommandContext* context) {
     const auto* work = p.queue.effects.districts;
     if (!work) return false;
     auto plot = node.plot;
@@ -128,7 +147,7 @@ bool PurchaseDistrict(const CityPurchase& p, const BuildQueueNode& node, Yield y
     Charge(p, yield, node);
     const bool created = p.queue.CreateDistrict(index, plot, 100);
     if (p.report) p.report(node.item);
-    if (p.base_start) p.base_start();
+    CompleteCommand(p, context);
     return created;
 }
 } // namespace
@@ -343,6 +362,21 @@ bool CityPurchase::CanPurchasePlots(std::vector<std::uint32_t>* results) const {
     return true;
 }
 
+// Linux XP2 RVA 0x2b9b1f0
+bool Treasury::CanAffordUnit(std::uint32_t id, Int unit, Int formation, const CityPurchase& purchase) const {
+    return HasCity(purchase, player_id_, id) && CanAfford(purchase.GetUnitPurchaseCost(Yield::gold, unit, formation));
+}
+
+// Linux XP2 RVA 0x2b9b270
+bool Treasury::CanAffordBuilding(std::uint32_t id, Int building, const CityPurchase& purchase) const {
+    return HasCity(purchase, player_id_, id) && CanAfford(purchase.GetBuildingPurchaseCost(Yield::gold, building));
+}
+
+// Linux XP2 RVA 0x2b9b380
+bool Treasury::CanAffordDistrict(std::uint32_t id, Int district, const CityPurchase& purchase) const {
+    return HasCity(purchase, player_id_, id) && CanAfford(purchase.GetDistrictPurchaseCost(Yield::gold, district));
+}
+
 // Linux XP2 RVA 0x2b9b2f0
 bool Treasury::CanAffordPlot(std::uint32_t id, PlotCoord location, const CityPurchase& purchase) const {
     if (purchase.owner.id != player_id_ || purchase.city != id || !PlotCity(purchase)) return false;
@@ -360,10 +394,62 @@ bool CityPurchase::CanPurchaseDistricts() const noexcept {
     return purchase_districts;
 }
 
-// Linux XP2 RVA 0x2705c60
+// A caller with an external governor effects manager can supply its own count.
 bool CityPurchase::GetCanFaithPurchaseDistricts(const governors::Instance& governor) const {
-    return faith_district_grants && faith_district_grants(governor) > 0;
+    return faith_district_grants ? faith_district_grants(governor) > 0 : governor.GetCanFaithPurchaseDistricts();
 }
+
+namespace governors {
+
+// Linux XP2 RVA 0x23a2bc0
+bool AdjustCityCanPurchaseDistricts::Initialize(std::optional<bool> can_purchase) {
+    enabled = can_purchase.value_or(false);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a2c20
+bool AdjustCityCanPurchaseDistricts::Apply(Governors&, Site& site) const {
+    if (!site.purchase) throw std::logic_error("district purchase effect needs city purchase binding");
+    site.purchase->SetCanPurchaseDistricts(enabled);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a2c40
+bool AdjustCityCanPurchaseDistricts::Remove(Governors&, Site& site) const {
+    if (!site.purchase) throw std::logic_error("district purchase effect needs city purchase binding");
+    site.purchase->SetCanPurchaseDistricts(!enabled);
+    return true;
+}
+
+// Linux XP2 RVA 0x242b230
+void Instance::ChangeFaithPurchaseDistricts(Int delta) {
+    faith_purchase_districts = Add(faith_purchase_districts, delta);
+}
+
+// Linux XP2 RVA 0x2705c60
+bool Instance::GetCanFaithPurchaseDistricts() const {
+    return faith_purchase_districts > 0;
+}
+
+// Linux XP2 RVA 0x23ce460
+bool AdjustCanFaithPurchaseDistricts::Initialize(std::optional<bool> can_purchase) {
+    enabled = can_purchase.value_or(false);
+    return true;
+}
+
+// Linux XP2 RVA 0x23ce4c0
+bool AdjustCanFaithPurchaseDistricts::Apply(Governors&, Instance& governor) const {
+    governor.ChangeFaithPurchaseDistricts(enabled ? 1 : -1);
+    return true;
+}
+
+// Linux XP2 RVA 0x23ce4f0
+bool AdjustCanFaithPurchaseDistricts::Remove(Governors&, Instance& governor) const {
+    governor.ChangeFaithPurchaseDistricts(enabled ? -1 : 1);
+    return true;
+}
+
+} // namespace governors
 
 // Linux XP2 RVA 0x2888e90
 bool CityPurchase::CanPlaceAtLocation(Int unit, Int plot) const {
@@ -414,21 +500,115 @@ bool CityPurchase::CanPlaceUnit(Int unit) const {
         ? units->creation->grants.game.map->GetPlotIndex(units->creation->center) : center);
 }
 
-// Partial. Decoded purchases with only the plot list diagnostic.
+// Linux XP2 RVA 0x2421670
+void PlayerResources::SetFullAccessOneStrategic(bool value) noexcept {
+    full_access_one_strategic_ = value;
+}
+
+// Linux XP2 RVA 0x2bcd3c0
+bool PlayerResources::IsFullAccessOneStrategic() const noexcept {
+    return full_access_one_strategic_;
+}
+
+// Linux XP2 RVA 0x2ae2a60
+Int PlayerDistrictProduction::GetMilitaryDomainDistrict(Int domain) const {
+    for (Int index = 0; Valid(definitions, index); ++index) {
+        if (!CanEverZone(index)) continue;
+        const auto& name = definitions[index].military_domain;
+        if (NameToDomainType(initialization::MakeHash(name.c_str())) == domain) return index;
+    }
+    return -1;
+}
+
+// Linux XP2 RVA 0x2bcc450
+bool CityPurchase::CanAccessResourceForUnitPurchase(Int domain, Int resource,
+    ProductionDiagnostics* diagnostics) const {
+    if (level_ignores_strategic) return true;
+    const auto* training = queue.effects.units;
+    if (!training || !training->resources) return false;
+    auto& stock = *training->resources;
+    const auto amount = Add(stock.GetResourceAmount(resource, ResourceOwnership::Owned, true),
+                            stock.GetResourceAmount(resource, ResourceOwnership::Imported, true));
+    if (amount >= minimum_anywhere || (amount > 0 && stock.IsFullAccessOneStrategic())) return true;
+    const auto* districts = queue.effects.districts;
+    if (amount >= minimum_with_district && districts && districts->HasDistrictOfMilitaryDomain(domain))
+        return true;
+    if (diagnostics && districts && Valid(stock.Stock(), resource)) {
+        const auto type = districts->player.GetMilitaryDomainDistrict(domain);
+        if (type != -1) diagnostics->AddString(ProductionDiagnostics::failure,
+            {"LOC_UNIT_TRAIN_REQUIRES_RESOURCE_ACCESS", {resource, minimum_anywhere, minimum_with_district, type}});
+    }
+    return false;
+}
+
+namespace {
+bool BuildingAllowed(const CityPurchase& p, const PurchaseRequest& request, bool preview,
+    ProductionDiagnostics* diagnostics) {
+    const auto& node = *request.parameters;
+    const auto index = node.item.index;
+    if (!p.queue.CanConstruct(index, node.plot, preview, {}, false, diagnostics)) return false;
+    const auto* building = Completion(p.queue, index);
+    if (!building || building->buildings.IsPillaged(index)) return false;
+    return preview || Affordable(p, request);
+}
+
+bool GoldDistrictAllowed(const CityPurchase& p, const BuildQueueNode& node, bool preview,
+    ProductionDiagnostics* diagnostics) {
+    const auto index = node.item.index;
+    if (!p.CanPurchaseDistricts() || !p.queue.CanZone(index, node.plot, preview, diagnostics)) return false;
+    const auto* districts = p.queue.effects.districts;
+    const auto* district = districts->GetDistrict(index);
+    if (district && districts->IsPillaged(district)) return false;
+    return preview || p.treasury.CanAffordDistrict(p.city, index, p);
+}
+
+bool PlacementAllowed(const CityPurchase& p, Int index, ProductionDiagnostics* diagnostics) {
+    if (p.CanPlaceUnit(index)) return true;
+    if (diagnostics) diagnostics->AddString(ProductionDiagnostics::failure, {"LOC_CITY_UNIT_STACK_ILLEGAL"});
+    return false;
+}
+} // namespace
+
+// Linux XP2 RVA 0x281cd00
+bool CityPurchase::CanStartBase(const PurchaseRequest& request, bool preview,
+    std::vector<std::uint32_t>* plot_results, ProductionDiagnostics* diagnostics) const {
+    if (request.plot) return plot_purchase_enabled && CanPurchasePlots(plot_results);
+    if (!request.parameters) return false;
+    const auto& node = *request.parameters;
+    if (node.item.kind == Kind::building) return BuildingAllowed(*this, request, preview, diagnostics);
+    if (node.item.kind != Kind::unit) return false;
+    const auto index = node.item.index;
+    if (!queue.CanTrain(index, node.formation, false, true, preview, false, diagnostics)) return false;
+    if (preview) return true;
+    bool allowed = PlacementAllowed(*this, index, diagnostics);
+    const auto& def = queue.effects.units->definitions[index];
+    if (def.strategic_resource >= 0 &&
+        !CanAccessResourceForUnitPurchase(def.domain, def.strategic_resource, diagnostics)) allowed = false;
+    // Placement and access failures still reach the currency check.
+    return Affordable(*this, request) && allowed;
+}
+
+// Linux XP2 RVA 0x2820a60
+bool CityPurchase::CanStartXP1(const PurchaseRequest& request, bool preview,
+    std::vector<std::uint32_t>* plot_results, ProductionDiagnostics* diagnostics) const {
+    if (request.plot || !request.parameters || request.parameters->item.kind != Kind::district)
+        return CanStartBase(request, preview, plot_results, diagnostics);
+    return GoldDistrictAllowed(*this, *request.parameters, preview, diagnostics);
+}
+
 // Linux XP2 RVA 0x2704ff0
 bool CityPurchase::CanStart(const PurchaseRequest& request, bool preview,
-    std::vector<std::uint32_t>* plot_results) const {
+    std::vector<std::uint32_t>* plot_results, ProductionDiagnostics* diagnostics) const {
     if (request.plot) return plot_purchase_enabled && CanPurchasePlots(plot_results);
-    if (!Supported(request)) return false;
+    if (!request.parameters) return false;
     const auto& node = *request.parameters;
     const auto index = node.item.index;
     switch (node.item.kind) {
     case Kind::unit: {
-        // CanTrain's final argument suppresses its normal stock test. The
-        // purchase-specific test below applies even with saved progress.
-        if (!queue.CanTrain(index, node.formation, false, true, preview)) return false;
+        // CanTrain's final native flag suppresses its ordinary stock check.
+        if (!queue.CanTrain(index, node.formation, false, true, preview, false, diagnostics)) return false;
         if (preview) return true;
-        bool allowed = CanPlaceUnit(index);
+        bool allowed = PlacementAllowed(*this, index, diagnostics);
         const auto& training = *queue.effects.units;
         const auto& def = training.definitions[index];
         if (training.major && !queue.CanIgnoreStrategicResourceRequirements() &&
@@ -436,99 +616,136 @@ bool CityPurchase::CanStart(const PurchaseRequest& request, bool preview,
             if (!training.resources) return false;
             const auto owned = training.resources->GetResourceAmount(
                 def.strategic_resource, ResourceOwnership::Owned, true);
-            if (Subtract(queue.GetUnitResourceCost(index, node.formation), owned) > 0) return false;
+            const auto required = queue.GetUnitResourceCost(index, node.formation);
+            if (required > owned) {
+                if (diagnostics) diagnostics->AddString(ProductionDiagnostics::failure,
+                    {owned > 0 ? "LOC_UNIT_TRAIN_REQUIRES_RESOURCE_AMOUNT_PARTIAL"
+                               : "LOC_UNIT_TRAIN_REQUIRES_RESOURCE_AMOUNT",
+                     {owned > 0 ? Subtract(required, owned) : required, def.strategic_resource}});
+                return false;
+            }
         }
-        if (def.formation_class != 2 && training.player.GetBannedProductionYield() == request.yield)
+        if (def.formation_class != 2 && (request.yield == Yield::gold || request.yield == Yield::faith) &&
+            training.player.GetBannedProductionYield() == request.yield) {
+            if (diagnostics) diagnostics->AddString(ProductionDiagnostics::failure,
+                {request.yield == Yield::gold ? "LOC_WORLD_CONGRESS_UNIT_ACCESS_BAN_GOLD"
+                                              : "LOC_WORLD_CONGRESS_UNIT_ACCESS_BAN_FAITH"});
             allowed = false;
+        }
         return Affordable(*this, request) && allowed;
     }
     case Kind::building:
-        if (!queue.CanConstruct(index, node.plot, preview) ||
-            Completion(queue, index)->buildings.IsPillaged(index)) return false;
-        break;
-    case Kind::district:
-        if (request.yield == Yield::gold) {
-            if (!CanPurchaseDistricts() || !queue.CanZone(index, node.plot, preview)) return false;
-            const auto* district = queue.effects.districts->GetDistrict(index);
-            if (queue.effects.districts->IsPillaged(district)) return false;
-        } else {
-            const auto* assigned = governors ? governors->GetAssignedGovernor(WorkerCityID{owner.id, city}) : nullptr;
-            if (!assigned || !assigned->established || !GetCanFaithPurchaseDistricts(*assigned) ||
-                !queue.CanZone(index, node.plot, preview)) return false;
-        }
-        break;
+        return BuildingAllowed(*this, request, preview, diagnostics);
+    case Kind::district: {
+        if (request.yield == Yield::gold) return GoldDistrictAllowed(*this, node, preview, diagnostics);
+        if (request.yield != Yield::faith) return false;
+        const auto* assigned = governors ? governors->GetAssignedGovernor(WorkerCityID{owner.id, city}) : nullptr;
+        if (!assigned || !assigned->established || !GetCanFaithPurchaseDistricts(*assigned) ||
+            !queue.CanZone(index, node.plot, preview, diagnostics)) return false;
+        return preview || Affordable(*this, request);
+    }
     default: return false;
     }
-    return preview || Affordable(*this, request);
 }
 
-// Partial. Placement and event listeners are supplied. AnnexPlot has partial map effects.
-// Linux XP2 RVA 0x2820bd0
-bool CityPurchase::StartXP1(const PurchaseRequest& request) const {
-    if (request.plot) {
-        const auto location = *request.plot;
-        const auto cost = location.IsValid() ? GetPlotPurchaseCost(location, false) : -1;
-        const bool bought = cost > 0 && treasury.CanAffordPlot(city, location, *this);
-        if (bought) {
-            auto& record = *PlotCity(*this);
-            treasury.ChangeGoldBalance(Whole(-cost));
-            territory->AnnexPlot(record, location);
-            if (plot_report) plot_report(location);
-            if (plot_signal) plot_signal(*territory->grants.game.map->GetPlot(location));
-        }
-        if (base_start) base_start();
-        return bought;
+namespace {
+bool PurchasePlot(const CityPurchase& p, PlotCoord location, const CityCommandContext* context) {
+    const auto cost = location.IsValid() ? p.GetPlotPurchaseCost(location, false) : -1;
+    const bool bought = cost > 0 && p.treasury.CanAffordPlot(p.city, location, p);
+    if (bought) {
+        auto& record = *PlotCity(p);
+        p.treasury.ChangeGoldBalance(Whole(-cost));
+        p.territory->AnnexPlot(record, location);
+        if (p.plot_report) p.plot_report(location);
+        if (p.plot_signal) p.plot_signal(*p.territory->grants.game.map->GetPlot(location));
     }
-    if (!Supported(request)) return false;
-    const auto& node = *request.parameters;
+    CompleteCommand(p, context);
+    return bought;
+}
+
+bool PurchaseUnit(const CityPurchase& p, const BuildQueueNode& node, Yield yield,
+    bool check_settler_flag, const CityCommandContext* context) {
     const auto index = node.item.index;
-    bool created = false;
-    switch (node.item.kind) {
-    case Kind::unit: {
-        const auto* training = queue.effects.units;
-        if (!training || !Valid(training->definitions, index)) return false;
-        const auto& def = training->definitions[index];
-        Charge(*this, request.yield, node);
-        if (training->city && def.population_cost && training->settler_consume_pop) {
-            const auto count = std::min(*def.population_cost, Subtract(training->city->GetPopulation(), 1));
-            training->city->ChangePopulation(Subtract(0, count), training->population_effects);
+    const auto* training = p.queue.effects.units;
+    if (!training || !Valid(training->definitions, index)) return false;
+    const auto& def = training->definitions[index];
+    Charge(p, yield, node);
+    if (training->city && def.population_cost && (!check_settler_flag || training->settler_consume_pop)) {
+        const auto count = std::min(*def.population_cost, Subtract(training->city->GetPopulation(), 1));
+        training->city->ChangePopulation(Subtract(0, count), training->population_effects);
+    }
+    const auto id = training->CreateAtCity(index, node.formation, p.queue.effects.districts);
+    if (id) {
+        if (!def.move_after_purchase) {
+            if (auto* live = training->creation) {
+                live->grants.State(live->owner).movement.FinishUnitMoves(*id, live->grants.reports);
+            } else if (p.finish_moves) p.finish_moves(*id);
         }
-        const auto id = training->CreateAtCity(index, node.formation, queue.effects.districts);
-        if (id) {
-            if (!def.move_after_purchase) {
-                if (auto* live = training->creation) {
-                    live->grants.State(live->owner).movement.FinishUnitMoves(*id, live->grants.reports);
-                } else if (finish_moves) finish_moves(*id);
-            }
-            if (report) report(node.item);
-            created = true;
+        if (p.report) p.report(node.item);
+    }
+    CompleteCommand(p, context);
+    return id.has_value();
+}
+
+bool PurchaseBuilding(const CityPurchase& p, const BuildQueueNode& node, Yield yield,
+    bool recheck_front, const CityCommandContext* context) {
+    auto& queue = p.queue;
+    const auto index = node.item.index;
+    const auto* building = Completion(queue, index);
+    if (!building || !building->work) return false;
+    const auto& work = *building->work;
+    const auto district = queue.effects.buildings->definitions[index].rules.prerequisite_district;
+    auto plot = work.center;
+    if (district != -1) {
+        if (queue.effects.districts) plot = queue.effects.districts->GetPrereqDistrictPlotID(district);
+        else plot = work.district_plots.empty() ? -1 : work.district_plots.front();
+    }
+    Charge(p, yield, node);
+    const bool created = queue.CreateBuilding(index, plot, 100, false, false);
+    if (recheck_front) {
+        // The base handler checks again even when CreateBuilding failed.
+        const auto front = queue.GetCurrentProductionBuilding();
+        ConstructionResults result;
+        if (front != -1 && !queue.CanConstruct(front, result)) {
+            queue.PopFront();
+            queue.CheckProduction();
         }
-        break;
     }
-    case Kind::building: {
-        const auto* building = Completion(queue, index);
-        if (!building || !building->work) return false;
-        const auto& work = *building->work;
-        const auto plot = work.district_plots.empty() ? work.center : work.district_plots.front();
-        Charge(*this, request.yield, node);
-        created = queue.CreateBuilding(index, plot, 100, false, false);
-        if (report) report(node.item);
-        break;
-    }
-    case Kind::district:
-        return PurchaseDistrict(*this, node, Yield::gold);
-    default: return false;
-    }
-    if (base_start) base_start();
+    if (p.report) p.report(node.item);
+    CompleteCommand(p, context);
     return created;
 }
+} // namespace
 
-// Partial. Buildings and units debit strategic resources before XP1
-// execution. Only the faith district path bypasses XP1 among these kinds.
+// Linux XP2 RVA 0x281d010
+bool CityPurchase::StartBase(const PurchaseRequest& request, const CityCommandContext* context) const {
+    if (request.plot) return PurchasePlot(*this, *request.plot, context);
+    if (!request.parameters) return false;
+    const auto& node = *request.parameters;
+    switch (node.item.kind) {
+    case Kind::unit: return PurchaseUnit(*this, node, request.yield, false, context);
+    case Kind::building: return PurchaseBuilding(*this, node, request.yield, true, context);
+    default: return false;
+    }
+}
+
+// Linux XP2 RVA 0x2820bd0
+bool CityPurchase::StartXP1(const PurchaseRequest& request, const CityCommandContext* context) const {
+    if (request.plot) return PurchasePlot(*this, *request.plot, context);
+    if (!request.parameters) return false;
+    const auto& node = *request.parameters;
+    switch (node.item.kind) {
+    case Kind::unit: return PurchaseUnit(*this, node, request.yield, true, context);
+    case Kind::building: return PurchaseBuilding(*this, node, request.yield, false, context);
+    case Kind::district: return PurchaseDistrict(*this, node, Yield::gold, context);
+    default: return false;
+    }
+}
+
 // Linux XP2 RVA 0x27057e0
-bool CityPurchase::Start(const PurchaseRequest& request) const {
-    if (request.plot) return StartXP1(request);
-    if (!Supported(request)) return false;
+bool CityPurchase::Start(const PurchaseRequest& request, const CityCommandContext* context) const {
+    if (request.plot) return StartXP1(request, context);
+    if (!request.parameters) return false;
     const auto& node = *request.parameters;
     const auto index = node.item.index;
     if (node.item.kind == Kind::unit) {
@@ -561,9 +778,9 @@ bool CityPurchase::Start(const PurchaseRequest& request) const {
                 work.resource_effects.consume_for_building(row.resource, cost);
         }
     } else if (node.item.kind == Kind::district && request.yield == Yield::faith) {
-        return PurchaseDistrict(*this, node, Yield::faith);
+        return PurchaseDistrict(*this, node, Yield::faith, context);
     }
-    return StartXP1(request);
+    return StartXP1(request, context);
 }
 
 // Linux XP2 RVA 0x2705d40
