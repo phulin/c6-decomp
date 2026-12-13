@@ -3,6 +3,7 @@
 #include "c6/builder_operations.hpp"
 #include "c6/game_components.hpp"
 #include "c6/stats.hpp"
+#include "c6/teleport_operations.hpp"
 
 #include <algorithm>
 #include <bit>
@@ -68,7 +69,8 @@ void CityPlots::Uninitialize() {
 bool FeaturePlots::Initialize() {
     if (!initialized) {
         world.layouts.clear();
-        // Layout allocation in terrain::Builder always reserves index zero.
+        recycled.clear();
+        reserved.clear();
         initialized = true;
     }
     return true;
@@ -79,6 +81,8 @@ void FeaturePlots::Uninitialize() {
     if (!initialized) return;
     initialized = false;
     world.layouts.clear();
+    recycled.clear();
+    reserved.clear();
 }
 
 Instance::Instance(Map& grid, terrain::Builder& terrain)
@@ -121,6 +125,7 @@ void Instance::Initialize(const MapParameters& params) {
 
 // Linux XP2 RVA 0x2a44590
 void Instance::InitializeComponents() {
+    EditTerritories().Initialize();
     auto* registry = game.components ? game.components->map.get() : nullptr;
     if (!registry) return;
     for (Hash i = 0; i < registry->entries.size(); ++i)
@@ -130,9 +135,11 @@ void Instance::InitializeComponents() {
 // Linux XP2 RVA 0x2a445e0
 void Instance::UninitializeComponents() {
     auto* registry = game.components ? game.components->map.get() : nullptr;
-    if (!registry) return;
-    for (auto i = registry->entries.size(); i != 0; --i)
-        registry->entries.at(i - 1).instance->Uninitialize();
+    if (registry) {
+        for (auto i = registry->entries.size(); i != 0; --i)
+            registry->entries.at(i - 1).instance->Uninitialize();
+    }
+    EditTerritories().Uninitialize();
 }
 
 // Linux XP2 RVA 0x2a47ca0
@@ -464,6 +471,11 @@ Id Area::GetTotalImprovements() const {
     return std::accumulate(counts.begin(), counts.end(), 0, add);
 }
 
+// Linux XP2 RVA 0x2d01730
+void Area::ResetPlayerYields(std::vector<Id>& values) const {
+    values.assign(terrain->world.build.yields.defs.yields.size(), 0);
+}
+
 // Linux XP2 RVA 0x2d011d0
 void Area::Reset() {
     auto& world = terrain->world;
@@ -476,7 +488,7 @@ void Area::Reset() {
     player_cities.fill(0);
     player_population.fill(0);
     free_specialists.fill(0);
-    for (auto& yields : player_yields) yields.assign(defs.yields.size(), 0);
+    for (auto& yields : player_yields) ResetPlayerYields(yields);
     revealed.fill(0);
     boundaries.north = boundaries.south = boundaries.east = boundaries.west = 0;
     world.area_resources[id].assign(defs.resources.size(), 0);
@@ -901,6 +913,157 @@ void LandmassBuilder::Calculate() {
         finder->GenerateInstancePath(nullptr, seed->location, {-1, -1}, 0, false);
     }
     parent.landmasses.Publish();
+}
+
+// Linux XP2 RVA 0x2a48520
+bool Instance::RestoreVisibility(Hash mask) {
+    auto& manager = GetPlayerVisibility();
+    const Id observer = game.local_observer;
+    const auto& current = manager.GetVisibility(observer);
+    const Hash count = grid.GetPlotCount();
+    for (Hash i = 0; i < count; ++i) {
+        const auto state = current.GetRevealedState(i);
+        if (state != visibility::State::unknown)
+            manager.RefreshVisibility(observer, i, state, mask & ~4u);
+    }
+    bool result = GetResourceBuilder().reveal.RestoreVisibility();
+    result &= GetImprovementBuilder().RestoreVisibility();
+    if (auto* routes = GetRouteBuilder()) result &= routes->RestoreVisibility();
+    return result;
+}
+
+// Linux XP2 RVA 0x2a48600
+bool Instance::SwapVisibility(Id previous) {
+    if (previous == -1) return RestoreVisibility(0xff);
+    auto& manager = GetPlayerVisibility();
+    const Id observer = game.local_observer;
+    if (observer == previous) return true;
+    const auto& current = manager.GetVisibility(observer);
+    const auto& old = manager.GetVisibility(previous);
+    const Hash count = grid.GetPlotCount();
+    for (Hash i = 0; i < count; ++i) {
+        const auto state = current.GetRevealedState(i);
+        if (state != old.GetRevealedState(i))
+            manager.RefreshVisibility(observer, i, state, 0xff);
+    }
+    bool result = GetResourceBuilder().reveal.SwapVisibility(previous);
+    result &= GetImprovementBuilder().SwapVisibility(previous);
+    if (auto* routes = GetRouteBuilder()) result &= routes->SwapVisibility(previous);
+    return result;
+}
+
+// Linux XP2 RVA 0x26618f0
+bool Instance::GameRestoreVisibility() {
+    return RestoreVisibility(0xff);
+}
+
+// Linux XP2 RVA 0x2661910
+bool Instance::GameSwapVisibility(Id previous) {
+    return previous == -1 ? GameRestoreVisibility() : SwapVisibility(previous);
+}
+
+void Instance::BindVisibility(AutoplayEffects& hooks) {
+    hooks.restore_visibility = [this] { GameRestoreVisibility(); };
+    hooks.swap_visibility = [this](Id previous) { GameSwapVisibility(previous); };
+}
+
+// Linux XP2 RVA 0x2a41630
+NotificationTarget Instance::GetCity(Hash index) const {
+    const auto* plot = grid.GetPlot(Id(index));
+    if (plot) {
+        const auto& tile = build.yields.plots.at(plot->index);
+        if (tile.IsCity(build.yields.defs)) return teleport_operations::GetOwningCity(tile);
+    }
+    return {-1, 0, UINT32_MAX};
+}
+
+// Linux XP2 RVA 0x2a417d0
+const found_city::Plot& Instance::GetCityAttributes(PlotCoord location) const {
+    static const found_city::Plot empty;
+    const auto* plot = grid.GetPlot(location);
+    return plot ? build.game.GetCityAttributes(*plot) : empty;
+}
+
+// Linux XP2 RVA 0x2a41890
+const plot_yield::PlotYieldData* CityPlots::GetPlotYieldData(Id index) const {
+    const auto* plot = world.grants.game.map->GetPlot(index);
+    if (!plot || !world.yield_rules) return nullptr;
+    const Hash effect = world.GetCityAttributes(*plot).GetPlotYieldEffect();
+    return effect ? world.GetPlotYields(effect) : nullptr;
+}
+
+// Linux XP2 RVA 0x2a420c0
+WorkerCityID CityPlots::GetPurchasedByCityID(PlotCoord location) const {
+    const auto* plot = world.grants.game.map->GetPlot(location.x, location.y);
+    if (!plot) return {-1, UINT32_MAX};
+    const auto& tile = world.GetCityAttributes(*plot);
+    return {tile.GetPlayer(), tile.purchased ? tile.purchased->id : UINT32_MAX};
+}
+
+// Linux XP2 RVA 0x2a42540
+found_city::Plot& CityPlots::EditAttributes(found_city::Plot& tile) {
+    if (&plot_views::GetAttributes(world, tile) != &tile)
+        tile.attributes = plot_views::AllocateAttributes(world);
+    return tile;
+}
+
+// Linux XP2 RVA 0x2a42840
+void FeatureLayout::Add(Hash index) {
+    lowest = static_cast<std::uint16_t>(index);
+    for (auto prior : plots) lowest = std::min(lowest, prior);
+    plots.push_back(static_cast<std::uint16_t>(index));
+}
+
+// Linux XP2 RVA 0x2a428b0
+void FeatureLayout::Clear() { plots.clear(); }
+
+// Linux XP2 RVA 0x2a43040
+const plot_views::Layout& FeatureLayout::GetPlots() const { return plots; }
+
+// Linux XP2 RVA 0x2a42ab0
+plot_views::Layout* FeaturePlots::EditLayout(Hash slot) {
+    if (!slot && initialized) return &reserved;
+    if (slot > UINT16_MAX) return nullptr;
+    const auto it = world.layouts.find(static_cast<std::uint16_t>(slot));
+    return it == world.layouts.end() ? nullptr : &it->second;
+}
+
+// Linux XP2 RVA 0x2a42a60
+void FeaturePlots::DeallocateLayout(Hash slot) {
+    if (!slot) return;
+    if (auto* entry = EditLayout(slot)) {
+        FeatureLayout{*entry}.Clear();
+        world.layouts.erase(slot);
+        recycled.push_back(static_cast<std::uint16_t>(slot));
+    }
+}
+
+// Linux XP2 RVA 0x2a42ac0
+std::uint16_t FeaturePlots::AllocateLayout() {
+    while (!recycled.empty()) {
+        const auto slot = recycled.back();
+        recycled.pop_back();
+        if (world.layouts.try_emplace(slot).second) return slot;
+    }
+    Hash slot = 1;
+    while (slot <= UINT16_MAX && world.layouts.contains(slot)) ++slot;
+    if (slot > UINT16_MAX) throw std::length_error("feature layout slots exhausted");
+    world.layouts.try_emplace(slot);
+    return static_cast<std::uint16_t>(slot);
+}
+
+// Linux XP2 RVA 0x2a488b0
+const plot_yield::Rules& Instance::GetImprovementYields() const { return build.yields; }
+
+// Linux XP2 RVA 0x2d1e230
+terrain::Territories& Instance::EditTerritories() { return territories; }
+
+// Linux XP2 RVA 0x2bcc170
+bool Instance::CanAccessResourceForProjectProduction(const found_city::Record& city, Id type) const {
+    const auto* resources = build.players.at(city.GetOwner()).stock;
+    if (!resources) throw std::logic_error("project production requires the owner's resources");
+    return resources->HasResource(type, ResourceOwnership::Owned) ||
+           resources->HasResource(type, ResourceOwnership::Imported);
 }
 
 } // namespace c6::map

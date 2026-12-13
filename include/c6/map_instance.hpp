@@ -4,6 +4,9 @@
 #include "c6/regions.hpp"
 #include "c6/start_regions.hpp"
 
+namespace c6::world { struct Fallout; }
+namespace c6::culture_operations { struct NationalParks; }
+
 namespace c6::map {
 
 using builder::Id;
@@ -14,13 +17,29 @@ struct Instance;
 
 struct CityPlots {
     found_city::World& world;
+    [[nodiscard]] const plot_yield::PlotYieldData* GetPlotYieldData(Id) const;
+    [[nodiscard]] WorkerCityID GetPurchasedByCityID(PlotCoord) const;
+    [[nodiscard]] found_city::Plot& EditAttributes(found_city::Plot&);
     bool initialized = false;
     bool Initialize();
     void Uninitialize();
 };
 
+struct FeatureLayout {
+    plot_views::Layout& plots;
+    std::uint16_t lowest = 0;
+    void Add(Hash);
+    void Clear();
+    [[nodiscard]] const plot_views::Layout& GetPlots() const;
+};
+
 struct FeaturePlots {
     harvest::World& world;
+    std::vector<std::uint16_t> recycled{};
+    plot_views::Layout reserved{};
+    std::uint16_t AllocateLayout();
+    void DeallocateLayout(Hash);
+    [[nodiscard]] plot_views::Layout* EditLayout(Hash);
     bool initialized = false;
     bool Initialize();
     void Uninitialize();
@@ -42,6 +61,7 @@ struct Area {
     std::array<std::vector<Id>, 64> player_yields{};
     void Initialize(Id, bool);
     void Reset();
+    void ResetPlayerYields(std::vector<Id>&) const;
     void Uninitialize();
     [[nodiscard]] Id GetID() const;
     [[nodiscard]] Id GetPlotCount() const;
@@ -161,6 +181,9 @@ struct Instance {
     initialization::Initializer& game;
     CityPlots cities;
     FeaturePlots features;
+    terrain::Territories territories{grid};
+    world::Fallout* fallout = nullptr;
+    culture_operations::NationalParks* parks = nullptr;
     Areas areas;
     AreaBuilder area_builder;
     Landmasses landmasses;
@@ -179,6 +202,16 @@ struct Instance {
     void Initialize(const MapParameters&);
     void Reset(const MapParameters&);
     void InitPlots();
+    [[nodiscard]] NotificationTarget GetCity(Hash plot) const;
+    [[nodiscard]] const found_city::Plot& GetCityAttributes(PlotCoord) const;
+    [[nodiscard]] const plot_yield::Rules& GetImprovementYields() const;
+    [[nodiscard]] bool CanAccessResourceForProjectProduction(const found_city::Record&, Id resource) const;
+    [[nodiscard]] terrain::Territories& EditTerritories();
+    bool RestoreVisibility(Hash mask);
+    bool SwapVisibility(Id previous);
+    bool GameRestoreVisibility();
+    bool GameSwapVisibility(Id previous);
+    void BindVisibility(AutoplayEffects&);
     void InitializeComponents();
     void UninitializeComponents();
     [[nodiscard]] CityPlots& GetCityPlots();

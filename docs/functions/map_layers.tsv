@@ -1,0 +1,33 @@
+rva	implementation	test	status	limits
+0x21a3c30	c6::initialization::UnitContainer::GetUnits(const LayeredPlotCoord&)	tests/map_instance.cpp storage	implemented	-
+0x26618f0	c6::map::Instance::GameRestoreVisibility	tests/map_instance.cpp observer	implemented	Uses the game-bound map.
+0x2661910	c6::map::Instance::GameSwapVisibility	tests/map_instance.cpp observer	implemented	Uses the game-bound map.
+0x27c4550	c6::initialization::UnitLayer::GetGrid	tests/map_instance.cpp storage	implemented	Layer entries own their grids directly.
+0x2a41630	c6::map::Instance::GetCity	tests/map_instance.cpp storage	implemented	Reads the live district and owner from plot rules.
+0x2a417d0	c6::map::Instance::GetCityAttributes	tests/map_instance.cpp storage	implemented	Plot-backed sparse city attributes.
+0x2a41890	c6::map::CityPlots::GetPlotYieldData	tests/map_instance.cpp storage	implemented	BindPlotYields supplies the game effects store.
+0x2a420c0	c6::map::CityPlots::GetPurchasedByCityID	tests/map_instance.cpp storage	implemented	Plot-backed owner and purchasing city.
+0x2a42540	c6::map::CityPlots::EditAttributes	tests/map_instance.cpp storage	implemented	Pass the plot bearing the handle. The plot retains the new slot.
+0x2a42840	c6::map::FeatureLayout::Add	tests/map_instance.cpp storage	implemented	Minimum tracked during insertion and derived on lookup from shared plot lists.
+0x2a428b0	c6::map::FeatureLayout::Clear	tests/map_instance.cpp storage	implemented	-
+0x2a42a60	c6::map::FeaturePlots::DeallocateLayout	tests/map_instance.cpp storage	implemented	Only explicit deallocations retain free-list order.
+0x2a42ab0	c6::map::FeaturePlots::EditLayout	tests/map_instance.cpp storage	implemented	Reserved zero slot held separately.
+0x2a42ac0	c6::map::FeaturePlots::AllocateLayout	tests/map_instance.cpp storage	implemented	Representable 16-bit slots. Raw harvest erasures lose recycling order.
+0x2a43040	c6::map::FeatureLayout::GetPlots	tests/map_instance.cpp storage	implemented	-
+0x2a48520	c6::map::Instance::RestoreVisibility	tests/map_instance.cpp observer	implemented	Bind routes for the last pass.
+0x2a48600	c6::map::Instance::SwapVisibility	tests/map_instance.cpp observer	implemented	Bind routes for the last pass.
+0x2a488b0	c6::map::Instance::GetImprovementYields	tests/map_instance.cpp storage	implemented	Shared plot yield rules.
+0x2a4dfa0	c6::initialization::UnitLayer::Destroy	tests/map_instance.cpp storage	implemented	Releases sparse cells. Allocator bookkeeping omitted.
+0x2bc1b20	c6::visibility::Manager::PropagateVisibilityChanges	tests/map_instance.cpp propagation, observer	implemented	Bind the map and optional game managers. Reports use logical payloads and movement completion uses a hook or the contact manager.
+0x2bcc170	c6::map::Instance::CanAccessResourceForProjectProduction	tests/map_instance.cpp storage	implemented	Requires the owner's live stockpile.
+0x2bce280	c6::builder::Routes::RestoreVisibility(const Plot&)	tests/map_instance.cpp observer	implemented	Live route table and observer visibility. Host report sink.
+0x2bce340	c6::builder::Routes::RestoreVisibility()	tests/map_instance.cpp observer	implemented	Live route table.
+0x2bce390	c6::builder::Routes::SwapVisibility	tests/map_instance.cpp observer	implemented	Live route table and observer visibility. Host report sink.
+0x2d01730	c6::map::Area::ResetPlayerYields	tests/map_instance.cpp storage	implemented	Definition count from live map rules.
+0x2d0c8b0	c6::resource_reveal::Builder::RestoreVisibility(const Plot&)	tests/map_instance.cpp observer	implemented	Host report sink.
+0x2d0c9c0	c6::resource_reveal::Builder::RestoreVisibility()	tests/map_instance.cpp observer	implemented	-
+0x2d0ca10	c6::resource_reveal::Builder::SwapVisibility	tests/map_instance.cpp observer	implemented	Host report sink.
+0x2d1e230	c6::map::Instance::EditTerritories	tests/map_instance.cpp storage	implemented	Directly owned component.
+0x2d1e8f0	c6::terrain::Territories::Initialize	tests/map_instance.cpp storage	implemented	Parent map bound at construction.
+0x2d1e940	c6::terrain::Territories::Uninitialize	tests/map_instance.cpp storage	implemented	-
+0x2d1e970	c6::terrain::Territories::Reset	tests/map_instance.cpp storage	implemented	-

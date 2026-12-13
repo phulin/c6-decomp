@@ -22,6 +22,9 @@ struct Builder {
 
     // The visibility manager must outlive the binding on Rules.
     Builder(initialization::Initializer&, visibility::Manager&, plot_yield::Rules&);
+    bool RestoreVisibility(const Plot&) const;
+    bool RestoreVisibility() const;
+    bool SwapVisibility(Id previous) const;
     bool UpdateRevealedAt(const Plot*, Id player);
     [[nodiscard]] bool IsStartingPlot(const Plot&) const;
     [[nodiscard]] bool CanHaveResource(const Plot*, Id resource, bool replace,

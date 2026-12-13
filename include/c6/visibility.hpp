@@ -125,12 +125,25 @@ private:
 
 // The host runs these gameplay callees synchronously. Keep the outgoing list
 // stable during a traversal. A missing unit definition returns nullopt.
+struct Report {
+    Index event;
+    Id player;
+    PlotCoord location;
+    State state;
+    Id origin, range;
+    NotificationTarget source;
+    NotificationTarget target{};
+    Id type = -1; // Feature or building definition.
+};
+
 struct Effects {
     std::function<std::optional<bool>(const TurnUnit&)> team_visibility;
     std::function<void(const Map::Plot*, Id)> update_revealed_at;
     std::function<void(Id, Id, State, Index, bool, Id, Id, NotificationTarget)> propagate;
     std::function<void(Id, Id, Id, bool, State, NotificationTarget)> view_plot_contents;
     std::function<void(Index event, bool begin)> report_block;
+    std::function<void(const Report&)> report{};
+    std::function<void(NotificationTarget)> complete_movement{};
 };
 
 struct Manager {
@@ -170,6 +183,8 @@ struct Manager {
     bool SetGroupRevealed(Group group, Id player, Id plot, bool value);
     bool ChangeGroupHiddenVisibilityCount(Group group, Id player, Id plot, Id type, Id delta);
     bool AreVisibilityUpdateMessagesDisabled() const;
+    void PropagateVisibilityChanges(Id player, Id plot, State state, Index mask, bool first,
+                                    Id origin, Id range, NotificationTarget source);
     void RefreshVisibility(Id player, Id plot, State state, Index mask);
     State ChangeVisibilityCount(Id player, Id plot, Id delta, Id hidden = -1, bool unused = false,
                                 bool all_hidden = false, Id origin = -1, Id range = 1,
@@ -186,6 +201,7 @@ struct Manager {
     bool IsVisibleToAnyPlayer(Id x, Id y) const;
 
 private:
+    friend struct Instance;
     initialization::Initializer& game_;
     Index width_ = 0, height_ = 0, player_count_ = 0;
     bool wrap_x_ = false, wrap_y_ = false, initialized_ = false;

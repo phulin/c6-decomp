@@ -423,15 +423,27 @@ void UnitLayer::Clear() {
     allocations = 0;
 }
 
+// Linux XP2 RVA 0x27c4550
+const UnitLayer* UnitLayer::GetGrid() const {
+    // A layer owns the grid directly in this representation.
+    return this;
+}
+
+// Linux XP2 RVA 0x2a4dfa0
+void UnitLayer::Destroy() {
+    Clear();
+}
+
 // Linux XP2 RVA 0x2a4e270
 void UnitContainer::DestroyLayers() {
+    for (auto& layer : layers) layer.Destroy();
     layers.clear();
 }
 
 // Linux XP2 RVA 0x2a4e480
 void UnitContainer::Initialize(Hash columns, Hash rows) {
     if (!layers.empty()) {
-        const auto& first = layers.front();
+        const auto& first = *layers.front().GetGrid();
         if (first.GetAllocationCount() || first.GetWidth() != columns || first.GetHeight() != rows)
             DestroyLayers();
     }
@@ -506,6 +518,11 @@ std::span<const Occupant> UnitContainer::GetUnits(PlotCoord location, const Unit
 // Linux XP2 RVA 0x2a4e7d0
 std::span<const Occupant> UnitContainer::GetUnits(PlotCoord location) const {
     return GetUnits(location.x, location.y, 0);
+}
+
+// Linux XP2 RVA 0x21a3c30
+std::span<const Occupant> UnitContainer::GetUnits(const LayeredPlotCoord& plot) const {
+    return GetUnits(plot.location.x, plot.location.y, Id(plot.layer));
 }
 
 // Linux XP2 RVA 0x213d060

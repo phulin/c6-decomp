@@ -366,6 +366,51 @@ void Routes::SetRouteType(const Plot* p, Id type, Id player) {
     if (!world_builder_active && route_changed) route_changed(p->location, type, player);
 }
 
+// Linux XP2 RVA 0x2bce280
+bool Routes::RestoreVisibility(const Plot& plot) const {
+    const Id type = map.routes.at(plot.index).GetRouteType();
+    if (type == -1) return true;
+    const auto& game = map.build.game.grants.game;
+    const auto* sight = game.visibility;
+    if (!sight || sight->AreVisibilityUpdateMessagesDisabled()) return true;
+    if (sight->GetRevealedRouteType(game.local_observer, plot.index) == type && map.build.plot_report) {
+        const auto state = sight->GetVisibility(game.local_observer).GetRevealedState(plot.index);
+        map.build.plot_report(0x33d8725a, plot.location, static_cast<Id>(state));
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2bce340
+bool Routes::RestoreVisibility() const {
+    const auto& grid = map.build.yields.map;
+    for (Hash i = 0; i < grid.GetPlotCount(); ++i)
+        RestoreVisibility(*grid.GetPlotUnchecked(Id(i)));
+    return true;
+}
+
+// Linux XP2 RVA 0x2bce390
+bool Routes::SwapVisibility(Id previous) const {
+    if (previous == -1) return RestoreVisibility();
+    const auto& game = map.build.game.grants.game;
+    const Id observer = game.local_observer;
+    const auto* sight = game.visibility;
+    if (observer == previous || !sight) return true;
+    const auto& current = sight->GetVisibility(observer);
+    const auto& old = sight->GetVisibility(previous);
+    const auto& grid = map.build.yields.map;
+    for (Hash i = 0; i < grid.GetPlotCount(); ++i) {
+        const Id type = map.routes.at(i).GetRouteType();
+        if (type == -1) continue;
+        const bool before = sight->GetRevealedRouteType(previous, i) == type;
+        const auto old_state = old.GetRevealedState(i);
+        const bool now = sight->GetRevealedRouteType(observer, i) == type;
+        const auto state = current.GetRevealedState(i);
+        if ((old_state != state || before != now) && map.build.plot_report)
+            map.build.plot_report(0x33d8725a, grid.GetPlotXY(i), static_cast<Id>(state));
+    }
+    return true;
+}
+
 // Linux XP2 RVA 0x2bcd6c0
 bool Routes::RestoreVisualState(const Plot& p, bool all_directions) {
     const Id type = map.routes.at(p.index).GetRouteType();

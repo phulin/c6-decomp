@@ -264,6 +264,8 @@ struct UnitLayer {
     Hash allocations = 0;
 
     [[nodiscard]] Id GetID() const;
+    [[nodiscard]] const UnitLayer* GetGrid() const;
+    void Destroy();
     [[nodiscard]] Hash GetAllocationCount() const;
     [[nodiscard]] Hash GetWidth() const;
     [[nodiscard]] Hash GetHeight() const;
@@ -294,6 +296,7 @@ struct UnitContainer {
     [[nodiscard]] std::span<const Occupant> GetUnits(Id x, Id y, const UnitLayer*) const;
     [[nodiscard]] std::span<const Occupant> GetUnits(PlotCoord, const UnitLayer*) const;
     [[nodiscard]] std::span<const Occupant> GetUnits(PlotCoord) const;
+    [[nodiscard]] std::span<const Occupant> GetUnits(const LayeredPlotCoord&) const;
     [[nodiscard]] std::span<const Occupant> GetUnits(Id x, Id y, Id layer) const;
     [[nodiscard]] Id GetUnitCount(Id x, Id y, Id layer) const;
     [[nodiscard]] Id GetUnitCount(PlotCoord, Id layer) const;

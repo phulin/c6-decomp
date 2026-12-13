@@ -37,6 +37,9 @@ struct Territories {
     const Map& map;
     std::map<std::uint16_t, Territory> entries{}; // By recycled slot.
     std::vector<Id> by_plot{};
+    void Initialize();
+    void Uninitialize();
+    void Reset();
     [[nodiscard]] const Map& GetParent() const;
     Territory* Find(Id id);
     Territory* EditAtPlot(Id plot);

@@ -22,8 +22,33 @@
 
 Only enabled local observer messages propagate. Viewing contents and resource updates run independently of that gate. The return value starts at zero and retains the most recent gain (2), loss (1) or zero-delta discovery (1) across recipients. The per-instance sharing functions only maintain references. The [sharing manager](sight_sharing.md) handles existing sight when a grant or blocker changes.
 
+## Observer changes
+
+Bind `Initializer::map_instance` and call `map::Instance::BindVisibility` on the [autoplay hooks](autoplay.md) used by the processor. The map must outlive those hooks. The processor changes the observer before calling them. A full restore refreshes each known plot in index order with bit 4 cleared, then runs the resource, improvement and route scans in that order. A swap from observer −1 restores the full view. Other swaps compare the two observed states, including changes back to unknown.
+
+Resource restore requires a deposit and distinguishes an unknown resource from an absent one. A remembered type produces an addition and a visibility report even if the current type differs. Route restore requires an exact match. On swap, resources compare remembered types even without a current deposit. Routes require a current route and compare whether each observer remembers that type. Both swaps also check sight state. Message suppression guards refresh and restoration. The separate comparison passes still report differences on swap. None of these passes rewrites memory.
+
+## Propagation
+
+Ordinary sight changes, shared sight and refresh use `Manager::PropagateVisibilityChanges` when the map is bound. A supplied `effects.propagate` overrides this path. `effects.report_block` brackets the plot group even for an empty mask. `effects.report` receives logical event fields, including the source, subject and definition index where applicable. Builder scans use the resource and improvement builders' existing report hooks.
+
+| Mask bit | Ordered queries and effects |
+|---|---|
+| 1 | Plot, then fallout if present. Fallout receives visible or unknown. |
+| 2 | Feature. A first non-unknown sighting of an undiscovered natural wonder completes the source's movement before the wonder report. Discovery itself runs later. |
+| 4 | Remembered resource |
+| 8 | Current improvement, current route and national park |
+| 16 | District component ID |
+| 32 | Completed buildings at the location followed by queued constructions |
+| 64 | City center component ID |
+| 128 | Unit reports in layer order. Each layer snapshots its own occupants and resolves their current unit visibility separately. |
+
+Bind the map's fallout, route and national park managers for their queries. Movement completion uses `effects.complete_movement` or the discovery contact manager's operation lookup. The observer defaults used by refresh exclude first discovery. A live map supplies unit definitions unless overridden. Host event translation, presentation and archive synchronization are outside this implementation.
+
+The [map layer records](functions/map_layers.tsv) and [tests](../tests/map_instance.cpp) cover the masks, component order, source identity, callback-driven unit removal and observer switches. The research in `c6-re/docs/native-arena-phase-pipeline-costs.md` identifies the restoration passes and reporting families. Additional branches and swap conditions follow the pinned Linux XP2 instructions. These new checks are synthetic.
+
 ## Evidence and scope
 
 The [function records](functions/visibility.tsv) trace 90 Linux XP2 addresses to [direct C++ checks](../tests/visibility.cpp). One address overlaps the prior plot yield implementation. The evidence combines the pinned Steam build 15296837 symbol table and instruction paths with the local Linux research in `c6-re/docs/native-arena-phase-pipeline-costs.md` and `c6-re/docs/linux-first-contact-cities.md`. The former documents plot state and observer refresh. The latter identifies radius one with delta zero and the visitor defaults used for capital discovery. The tests use synthetic inputs, including a wrapping map. No live or archived engine comparison was run for this component.
 
-The host supplies the definition lookup for unit team visibility and the propagation callback. A resource callback can stand in for the builder. Bind [discovery](discovery.md) for plot contents or supply that callback. Unbound effects omit their downstream work, including discovery subscribers and any movement completion they request. Keep the recipient list stable during callbacks. Sight generation, archive synchronization, rendering and RNG use by external subscribers are outside this component. The tested paths consume no RNG themselves.
+A resource callback can stand in for the builder. Bind [discovery](discovery.md) for plot contents or supply that callback. Unbound effects omit their downstream work, including discovery subscribers and any movement completion they request. Keep the recipient list stable during callbacks. Sight generation, archive synchronization, rendering and RNG use by external subscribers are outside this component. The tested paths consume no RNG themselves.

@@ -40,8 +40,8 @@ rva	implementation	test	status	limits
 0x2bbb800	c6::visibility::Instance::FindLayer	tests/visibility.cpp layers	implemented	-
 0x2bbb8c0	c6::visibility::Instance::GetAdjacentRevealedCount	tests/visibility.cpp plot_queries	implemented	-
 0x2bbb950	c6::visibility::Instance::GetAdjacentNonRevealedCount	tests/visibility.cpp plot_queries	implemented	-
-0x2bbb9e0	c6::visibility::Instance::IsVisible	tests/visibility.cpp unit_queries	implemented	Live TurnUnit and supplied definition lookup
-0x2bbbac0	c6::visibility::Instance::GetRevealedState	tests/visibility.cpp unit_queries	implemented	Live TurnUnit and supplied definition lookup
+0x2bbb9e0	c6::visibility::Instance::IsVisible	tests/visibility.cpp unit_queries	implemented	Live TurnUnit and map definitions or supplied lookup
+0x2bbbac0	c6::visibility::Instance::GetRevealedState	tests/visibility.cpp unit_queries	implemented	Live TurnUnit and map definitions or supplied lookup
 0x2bbbb30	c6::visibility::Instance::GetNumRevealedHexes	tests/visibility.cpp plot_queries	implemented	-
 0x2bbbbd0	c6::visibility::Instance::AddOutgoingVisibility	tests/visibility.cpp sharing	implemented	-
 0x2bbbc60	c6::visibility::Instance::RemoveOutgoingVisibility	tests/visibility.cpp sharing	implemented	-
@@ -62,10 +62,10 @@ rva	implementation	test	status	limits
 0x2bc19d0	c6::visibility::Manager::SetRevealedResourceType	tests/visibility.cpp contents	implemented	-
 0x2bc1a20	c6::visibility::Manager::GetRevealedRouteType	tests/visibility.cpp contents	implemented	-
 0x2bc1a60	c6::visibility::Manager::SetRevealedRouteType	tests/visibility.cpp contents	implemented	-
-0x2bc1ab0	c6::visibility::Manager::RefreshVisibility	tests/visibility.cpp transitions	implemented	Supplied propagation
+0x2bc1ab0	c6::visibility::Manager::RefreshVisibility	tests/visibility.cpp transitions	implemented	Live map propagation or supplied override
 0x2bc3030	c6::visibility::Manager::SetGroupRevealed	tests/visibility.cpp plot_queries	implemented	-
 0x2bc3080	c6::visibility::Manager::ChangeGroupHiddenVisibilityCount	tests/visibility.cpp transitions	implemented	-
-0x2bc30f0	c6::visibility::Manager::ChangeVisibilityCount	tests/visibility.cpp transitions, tests/discovery.cpp placement_and_resources	implemented	Live discovery and resource managers or callbacks. Propagation supplied.
+0x2bc30f0	c6::visibility::Manager::ChangeVisibilityCount	tests/visibility.cpp transitions, tests/discovery.cpp placement_and_resources	implemented	Live discovery and resource managers or callbacks. Live map propagation or supplied override.
 0x2bc36f0	c6::visibility::Manager::GetOutgoingVisibility	tests/visibility.cpp sharing	implemented	-
 0x2bc4ea0	c6::visibility::Manager::IsVisibleToAnyPlayer	tests/visibility.cpp setup	implemented	-
 0x2bc50b0	c6::visibility::Manager::ChangeRadiusVisibilityCount	tests/visibility.cpp discovery	implemented	-

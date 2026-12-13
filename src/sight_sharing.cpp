@@ -10,8 +10,8 @@ constexpr Index sharing_event = 0x5a9a0329;
 } // namespace
 
 void Manager::propagate_shared(Id player, Id plot, State state, Index mask, bool first) {
-    if (!AreVisibilityUpdateMessagesDisabled() && player == game_.local_observer && effects.propagate)
-        effects.propagate(player, plot, state, mask, first, -1, 0, no_source);
+    if (!AreVisibilityUpdateMessagesDisabled() && player == game_.local_observer)
+        PropagateVisibilityChanges(player, plot, state, mask, first, -1, 0, no_source);
 }
 
 // Shared by a new grant and removal of the last blocker. Only the grant

@@ -1,6 +1,7 @@
 #include "c6/terrain.hpp"
 #include "c6/climate.hpp"
 #include "c6/map_generation.hpp"
+#include "c6/map_instance.hpp"
 #include "c6/pillage.hpp"
 
 #include <algorithm>
@@ -76,6 +77,23 @@ const std::string& Territory::GetName() const { return name; }
 
 // Linux XP2 RVA 0x2d04530
 void Territory::SetName(const std::string& value) { name = value; }
+
+// Linux XP2 RVA 0x2d1e8f0
+void Territories::Initialize() {
+    by_plot.assign(map.GetPlotCount(), -1);
+}
+
+// Linux XP2 RVA 0x2d1e940
+void Territories::Uninitialize() {
+    entries.clear();
+    by_plot.clear();
+}
+
+// Linux XP2 RVA 0x2d1e970
+void Territories::Reset() {
+    by_plot.assign(map.GetPlotCount(), -1);
+    entries.clear();
+}
 
 // Linux XP2 RVA 0x2d1fee0
 const Map& Territories::GetParent() const { return map; }
@@ -1186,18 +1204,22 @@ bool Builder::SetMultiTiledFeatureType(const std::vector<Id>& plots, FeaturePara
         world.RemoveFeature(p, 0);
         if (features.at(index).lake) SetTerrainType(&p, 15);
     }
-    // The layout cache reserves slot zero. Supply a recycled slot for an existing cache.
+    auto* parent = world.build.game.grants.game.map_instance;
     Hash slot = 1;
-    if (allocate_layout) slot = allocate_layout();
-    else while (slot <= UINT16_MAX && world.layouts.contains(slot)) ++slot;
-    if (!slot || slot > UINT16_MAX || world.layouts.contains(slot))
-        throw std::logic_error("invalid feature layout allocation");
-    auto& layout = world.layouts[slot];
+    if (!allocate_layout && parent && &parent->resources == &world) {
+        slot = parent->EditFeaturePlots().AllocateLayout();
+    } else {
+        if (allocate_layout) slot = allocate_layout();
+        else while (slot <= UINT16_MAX && world.layouts.contains(slot)) ++slot;
+        if (!slot || slot > UINT16_MAX || !world.layouts.try_emplace(slot).second)
+            throw std::logic_error("invalid feature layout allocation");
+    }
+    map::FeatureLayout layout{world.layouts.at(slot)};
     bool success = true;
     Hash position = 0;
     for (Id id : plots) {
         success &= ApplyFeatureType(*rules.map.GetPlot(id), param, ++position);
-        layout.push_back(std::uint16_t(id));
+        layout.Add(id);
         world.feature_plots[id].layout = std::uint16_t(slot);
     }
     OnFeatureChanged(plots, param.type, old);

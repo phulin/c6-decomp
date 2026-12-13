@@ -2,6 +2,9 @@
 #include "c6/game_components.hpp"
 #include "c6/builder_operations.hpp"
 #include "c6/unit_activation.hpp"
+#include "c6/culture_operations.hpp"
+#include "c6/fallout.hpp"
+#include "c6/discovery.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -95,6 +98,352 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, comba
         build.definitions.resize(3);
     }
 };
+
+void storage() {
+    Fixture f;
+    auto& w = f.world;
+    w.Initialize();
+    auto& territories = w.EditTerritories();
+    check(&territories.GetParent() == &f.map && territories.by_plot == std::vector<Id>(20, -1),
+          "map component binds a dense territory index");
+    auto add = [&] {
+        auto& entry = territories.entries[4];
+        entry.id = 0x10004;
+        territories.SetAtPlot(7, entry);
+    };
+    add();
+    territories.Initialize();
+    check(territories.entries.size() == 1 && !territories.EditAtPlot(7),
+          "initialize drops plot links only");
+    add();
+    territories.Reset();
+    check(territories.entries.empty() && territories.by_plot == std::vector<Id>(20, -1),
+          "reset clears records and invalidates links");
+    add();
+    territories.Uninitialize();
+    check(territories.entries.empty() && territories.by_plot.empty(), "territory release");
+
+    const auto& p = *f.map.GetPlot(7);
+    auto& grid = w.EditUnits();
+    const init::Occupant occupant{4, 0x20001};
+    auto& layer = grid.AddLayer(Id(0x80000001u), f.map);
+    grid.AddUnit(occupant, p.location, layer.id, f.map);
+    const init::LayeredPlotCoord location{p.location, 0x80000001u};
+    check(layer.GetGrid() == &layer && grid.GetUnits(location).size() == 1 &&
+          grid.GetUnits(location).front() == occupant &&
+          grid.GetUnits(init::LayeredPlotCoord{p.location, 0}).empty(), "layer id lookup");
+    layer.Destroy();
+    layer.Destroy();
+    check(!layer.GetAllocationCount() && grid.GetUnits(location).empty(), "idempotent grid release");
+
+    auto& features = w.EditFeaturePlots();
+    const auto slot = features.AllocateLayout();
+    const auto second = features.AllocateLayout();
+    check(slot == 1 && second == 2 && features.EditLayout(0) && !features.EditLayout(65537),
+          "reserved feature slot and range");
+    FeatureLayout layout{*features.EditLayout(slot)};
+    layout.Add(0x10007);
+    layout.Add(4);
+    layout.Add(4);
+    f.harvest.feature_plots[7].layout = slot;
+    check(layout.GetPlots() == plot_views::Layout{7, 4, 4} &&
+          w.View(7).GetFeatureLayout() == &layout.GetPlots() &&
+          layout.lowest == 4 && GetLowestPlotIndex(layout.GetPlots()) == 4,
+          "live layout, narrowing and duplicates");
+    layout.Clear();
+    check(layout.GetPlots().empty() && layout.lowest == 4, "clear leaves the prior minimum");
+    layout.Add(8);
+    check(layout.lowest == 8, "first add recomputes the cleared minimum");
+    features.DeallocateLayout(0);
+    features.DeallocateLayout(slot);
+    features.DeallocateLayout(slot);
+    features.DeallocateLayout(second);
+    check(features.EditLayout(0) && !w.View(7).GetFeatureLayout() &&
+          features.AllocateLayout() == second && features.AllocateLayout() == slot &&
+          features.AllocateLayout() == 3, "recycle once, newest first");
+
+    auto& cities = w.GetCityPlots();
+    auto& tile = f.cities.plots[7];
+    check(&w.GetImprovementYields() == &f.yields && !w.GetCity(7).IsValid() &&
+          !w.GetCity(UINT32_MAX).IsValid() && !w.GetCityAttributes({-1, -1}).IsValid() &&
+          !cities.GetPlotYieldData(-1) && !cities.GetPlotYieldData(7) &&
+          cities.GetPurchasedByCityID({-1, -1}) == WorkerCityID{-1, UINT32_MAX}, "empty city views");
+    tile.attributes = 15;
+    check(&cities.EditAttributes(tile) == &tile && tile.attributes == 1 &&
+          cities.EditAttributes(tile).attributes == 1 && f.cities.next_attribute == 2,
+          "replace invalid attribute handle and reuse valid one");
+    religion::PlayerReligion religion{0};
+    const WorkerCityID key{0, 0x10002};
+    auto& city = f.cities.players[0].cities.try_emplace(key.id, key, religion).first->second;
+    tile.SetOwningCity(key);
+    auto& live = f.yields.plots[7];
+    live.owner = 0;
+    live.city_id = key.id;
+    check(!w.GetCity(7).IsValid() && &w.GetCityAttributes(p.location) == &tile &&
+          cities.GetPurchasedByCityID(p.location) == key, "purchased plot outside city center");
+    f.defs.districts = {{py::city_center}};
+    const py::DistrictState center{0};
+    live.district = &center;
+    check(w.GetCity(7) == NotificationTarget{0, 2, key.id}, "city center identity");
+    const auto id = f.cities.AddPlotYields(p, city, -1);
+    tile.SetPlotYieldEffect(id);
+    check(cities.GetPlotYieldData(7) && cities.GetPlotYieldData(7) == f.cities.GetPlotYields(id),
+          "live effect lookup");
+    f.cities.yield_rules = nullptr;
+    check(!cities.GetPlotYieldData(7), "unbound effects");
+    f.cities.yield_rules = &f.yields;
+    f.cities.RemovePlotYields(id);
+    check(!cities.GetPlotYieldData(7), "removed effect");
+
+    PlayerResources stock{Economic{100}, {std::nullopt, std::nullopt}};
+    f.build.players[0].stock = &stock;
+    const ProjectDefinition projects[]{{.prerequisite_resource = 0}};
+    ProjectStats stats;
+    ProjectProduction work{projects, stats};
+    work.can_access_resource = [&](Id resource) {
+        return w.CanAccessResourceForProjectProduction(city, resource);
+    };
+    city.queue.effects.projects = &work;
+    stock.ChangeResourceAmount(0, ResourceOwnership::Exported, 3);
+    check(!w.CanAccessResourceForProjectProduction(city, 0) && !city.queue.CanAdvance(0, false),
+          "exports excluded on project admission");
+    stock.ChangeResourceAmount(0, ResourceOwnership::Imported, 1);
+    stock.ChangeResourceAmount(1, ResourceOwnership::Owned, 1);
+    check(w.CanAccessResourceForProjectProduction(city, 0) &&
+          w.CanAccessResourceForProjectProduction(city, 1) && city.queue.CanAdvance(0, false),
+          "either stock category suffices on project admission");
+
+    std::vector<Id> amounts{1, 2, 3};
+    w.areas.Add()->ResetPlayerYields(amounts);
+    check(amounts == std::vector<Id>{0, 0}, "clear in yield definition order");
+}
+
+void observer() {
+    using visibility::State;
+    Fixture f;
+    auto& w = f.world;
+    auto& reveal = f.harvest.reveal;
+    auto& sight = f.sight;
+    unit_pillage::World pillage{f.build, f};
+    ResourceClimate climate;
+    builder::Routes routes{pillage, climate};
+    f.harvest.routes = &routes;
+    f.game.allocation = f.game.lists.ever_alive = {0, 1};
+    f.game.local_observer = 1;
+    w.Initialize();
+
+    using Log = std::vector<std::tuple<Hash, Id, Id>>;
+    Log log;
+    constexpr Hash add = 0x195088c7, remove = 0x265857f7, resource = 0x9aea8529,
+                   route = 0x33d8725a, improvement = 0xf391d7b3;
+    reveal.report = [&](Hash event, PlotCoord p, std::optional<Id> value) {
+        log.emplace_back(event, f.map.GetPlotIndex(p), value.value_or(-9));
+    };
+    f.build.plot_report = [&](Hash event, PlotCoord p, Id state) {
+        log.emplace_back(event, f.map.GetPlotIndex(p), state);
+    };
+    sight.effects.propagate = [&](Id player, Id plot, State state, Hash mask, bool first,
+                                  Id origin, Id range, NotificationTarget source) {
+        check(player == 1 && !first && origin == -1 && range == 1 && source == visibility::no_source,
+              "refresh visibility defaults");
+        log.emplace_back(mask, plot, Id(state));
+    };
+    sight.SetGroupRevealed(visibility::combined, 1, 2, true);
+    sight.SetGroupRevealed(visibility::combined, 0, 2, true);
+    sight.EditVisibility(1).SetGroupVisibilityCount(visibility::combined, 3, 1);
+    sight.SetGroupRevealed(visibility::combined, 0, 4, true);
+    f.yields.plots[2].resource = f.yields.plots[3].resource = 1;
+    sight.SetRevealedResourceType(1, 2, 0);
+    sight.SetRevealedResourceType(0, 2, 1);
+    sight.SetRevealedResourceType(0, 4, 1);
+    pillage.routes[2].type = pillage.routes[3].type = pillage.routes[5].type = 1;
+    sight.SetRevealedRouteType(1, 2, 1);
+    sight.SetRevealedRouteType(0, 2, 0);
+    sight.SetRevealedRouteType(0, 4, 1);
+    sight.SetRevealedRouteType(1, 5, 2);
+    f.yields.plots[3].improvement = 1;
+    sight.SetRevealedImprovementType(1, 3, 1);
+
+    const Log resources{{add, 2, -9}, {resource, 2, 1}, {remove, 3, -9}};
+    check(reveal.RestoreVisibility(*f.map.GetPlot(2)) && reveal.RestoreVisibility(*f.map.GetPlot(3)) &&
+          log == resources, "resource restore checks any remembered type");
+    log.clear();
+    check(reveal.RestoreVisibility() && log == resources, "skip empty resource plots");
+    log.clear();
+    check(reveal.SwapVisibility(-1) && log == resources, "missing old observer restores resources");
+    log.clear();
+    check(routes.RestoreVisibility(*f.map.GetPlot(3)) && log.empty() &&
+          routes.RestoreVisibility(*f.map.GetPlot(2)) && log == Log{{route, 2, 1}},
+          "route restore requires the exact remembered type");
+    log.clear();
+    check(routes.RestoreVisibility() && log == Log{{route, 2, 1}}, "only matching routes");
+    log.clear();
+    check(routes.SwapVisibility(-1) && log == Log{{route, 2, 1}}, "missing observer restores routes");
+    log.clear();
+    check(reveal.SwapVisibility(1) && routes.SwapVisibility(1) && w.SwapVisibility(1) && log.empty(),
+          "same observer");
+    f.game.visibility_disabled = true;
+    check(w.RestoreVisibility(0xff) && log.empty(), "disabled restore");
+    const Log changes{{resource, 2, 1}, {resource, 4, 0}, {improvement, 3, 2},
+                      {route, 2, 1}, {route, 3, 2}};
+    check(w.SwapVisibility(0) && log == changes,
+          "swap still compares memory and live route matches when updates are disabled");
+    log.clear();
+    f.game.visibility_disabled = false;
+    check(w.RestoreVisibility(0x105) && log == Log{{0x101, 2, 1}, {0x101, 3, 2}, {add, 2, -9},
+          {resource, 2, 1}, {remove, 3, -9}, {improvement, 3, 2}, {route, 2, 1}},
+          "restore skips unknown, clears only resource bit, then runs all builders");
+    log.clear();
+    const Log restore{{0xfb, 2, 1}, {0xfb, 3, 2}, {add, 2, -9}, {resource, 2, 1},
+                      {remove, 3, -9}, {improvement, 3, 2}, {route, 2, 1}};
+    check(w.GameRestoreVisibility() && log == restore, "game restores full mask");
+    log.clear();
+    check(w.SwapVisibility(-1) && log == restore, "map swap with no old observer");
+    log.clear();
+    check(w.GameSwapVisibility(-1) && log == restore, "game swap with no old observer");
+    log.clear();
+    Log swap{{0xff, 3, 2}, {0xff, 4, 0}};
+    swap.insert(swap.end(), changes.begin(), changes.end());
+    check(w.GameSwapVisibility(0) && log == swap, "including the transition back to unknown");
+    log.clear();
+    AutoplayEffects hooks;
+    w.BindVisibility(hooks);
+    f.game.local_observer = 0;
+    f.processor.SetLocalObserverTo(1, hooks);
+    check(log == swap && !f.gameplay.calls && !f.map_rng.calls &&
+          sight.GetRevealedRouteType(1, 5) == 2 && sight.GetRevealedResourceType(0, 4) == 1,
+          "processor updates the live observer before swap without changing memory");
+    log.clear();
+    f.processor.SetLocalPlayerAndObserver(1, 0, false, hooks);
+    check(log == restore, "switching local player restores through the same observer");
+    log.clear();
+    sight.effects.propagate = {};
+    sight.effects.report = [&](const visibility::Report& row) {
+        log.emplace_back(row.event, f.map.GetPlotIndex(row.location), Id(row.state));
+    };
+    w.RestoreVisibility(0xff);
+    check(log == Log{{0x827289e6, 2, 1}, {route, 2, 1}, {0x827289e6, 3, 2},
+          {improvement, 3, 2}, {route, 3, 2}, {add, 2, -9}, {resource, 2, 1}, {remove, 3, -9},
+          {improvement, 3, 2}, {route, 2, 1}}, "live resource mask and repeated builder reports");
+}
+
+void propagation() {
+    using visibility::State;
+    Fixture f;
+    auto& w = f.world;
+    auto& sight = f.sight;
+    f.grants.types = {{.hash = 0x3000}, {.hash = 0x4000, .team_visibility = true}};
+    f.game.grants = &f.grants;
+    f.game.InitializePlayerManager();
+    for (Id id : {0, 1}) {
+        f.config.slots[id] = init::Slot{1, 2, 3, init::major};
+        f.game.ManagerInitializePlayer(id, 0);
+        f.grants.State(id);
+    }
+    f.game.local_observer = 0;
+    unit_pillage::World pillage{f.build, f};
+    ResourceClimate climate;
+    builder::Routes routes{pillage, climate};
+    f.harvest.routes = &routes;
+    w.Initialize();
+    world::Fallout fallout{f.map};
+    fallout.OnMapInitialized();
+    w.fallout = &fallout;
+    culture_operations::NationalParks parks{f.build};
+    w.parks = &parks;
+    constexpr Id plot = 6;
+    const auto loc = f.map.GetPlotXY(plot);
+    fallout.SetFalloutTurnsRemaining(plot, 2);
+    parks.parks.emplace_back();
+    parks.parks.front().founder = 1;
+    parks.parks.front().plots = {plot, 7, 11, 12};
+    auto& tile = f.yields.plots[plot];
+    tile.owner = 0;
+    tile.city_id = 0x10001;
+    tile.feature = 0;
+    tile.improvement = 1;
+    pillage.routes[plot].type = 1;
+    f.defs.districts = {{py::city_center}};
+    const py::DistrictState center{0};
+    tile.district = &center;
+    auto& attributes = f.cities.EditCityAttributes(*f.map.GetPlot(plot));
+    attributes.SetOwningCity({0, tile.city_id});
+    attributes.SetDistrict(42);
+    religion::PlayerReligion religion{0};
+    auto& city = f.cities.players[0].cities.try_emplace(tile.city_id, WorkerCityID{0, tile.city_id},
+                                                      religion).first->second;
+    city.buildings.entries = {{plot}, {-1}, {plot}};
+    city.queue.construction_plots = {-1, plot};
+    auto& units = w.EditUnits();
+    auto add = [&](Id owner, Hash type, Id layer) {
+        auto* unit = f.grants.Create(owner, type);
+        unit->operations.location = loc;
+        units.AddUnit({owner, unit->id}, loc, layer, f.map);
+        return NotificationTarget{std::int16_t(owner), 1, unit->id};
+    };
+    const auto source = add(0, 0x3000, 0);
+    const auto other = add(1, 0x4000, 0);
+    const auto last = add(1, 0x3000, 9);
+    units.AddUnit({0, 7}, loc, 9, f.map);
+    f.game.players[0].revealed_features.resize(2);
+    sight.SetGroupRevealed(visibility::combined, 0, plot, true);
+    sight.EditVisibility(0).SetGroupVisibilityCount(visibility::combined, plot, 1);
+    sight.SetRevealedResourceType(0, plot, 1);
+    std::vector<Hash> order;
+    std::vector<visibility::Report> reports;
+    sight.effects.report_block = [&](Hash event, bool begin) {
+        check(event == 0x827289e6, "plot event block");
+        order.push_back(begin ? 1 : 2);
+    };
+    sight.effects.report = [&](const visibility::Report& r) {
+        order.push_back(r.event);
+        reports.push_back(r);
+        if (r.target == source) units.RemoveUnit({1, other.id}, loc, 0);
+    };
+    sight.effects.complete_movement = [&](NotificationTarget id) {
+        check(id == source && !f.game.players[0].GetRevealedFeature(0), "completion before discovery");
+        order.push_back(3);
+    };
+    sight.PropagateVisibilityChanges(0, plot, State::revealed, 0xff, true, 4, 2, source);
+    check(order == std::vector<Hash>{1, 0x827289e6, 0x8cbda9f3, 0x878cd252, 3, 0x36c9b2b4,
+          0x9aea8529, 0xf391d7b3, 0x33d8725a, 0xd5243371, 0x28d6ebbe, 0x037a1bee, 0x037a1bee,
+          0x037a1bee, 0x1d355e83, 0xc1300ee7, 0xc1300ee7, 0xc1300ee7, 2},
+          "masked propagation order including snapshot units and queued buildings");
+    check(reports[0].origin == 4 && reports[0].range == 2 && reports[0].source == source &&
+          reports[0].location == loc && reports[1].state == State::unknown && reports[3].type == 0 &&
+          reports[7].target == parks.parks.front().GetID() && reports[8].target == attributes.GetDistrict() &&
+          reports[9].type == 0 && reports[10].type == 2 && reports[11].type == 1 &&
+          reports[12].target == w.GetCity(plot), "component targets and payloads");
+    check(reports[13].target == source && reports[13].state == State::visible &&
+          reports[14].target == other && reports[14].state == State::revealed &&
+          reports[15].target == last && reports[15].state == State::visible,
+          "the unit's own visibility includes foreign team restrictions");
+    order.clear();
+    sight.SetRevealedResourceType(0, plot, -1);
+    sight.PropagateVisibilityChanges(0, plot, State::unknown, 6, true, -1, 1, source);
+    check(order == std::vector<Hash>{1, 0x878cd252, 2}, "unknown wonder and hidden resource");
+    order.clear();
+    f.game.players[0].SetRevealedFeature(0, true);
+    sight.PropagateVisibilityChanges(0, plot, State::visible, 3, true, -1, 1, source);
+    check(order == std::vector<Hash>{1, 0x827289e6, 0x8cbda9f3, 0x878cd252, 2} &&
+          reports[reports.size() - 2].state == State::visible, "known wonder and visible fallout");
+    order.clear();
+    sight.RefreshVisibility(0, plot, State::visible, 0x80);
+    check(order == std::vector<Hash>{1, 0xc1300ee7, 0xc1300ee7, 2}, "subsequent live unit list");
+    order.clear();
+    sight.PropagateVisibilityChanges(0, plot, State::visible, 0, false, -1, 1, source);
+    check(order == std::vector<Hash>{1, 2}, "zero mask still brackets reports");
+    order.clear();
+    f.game.players[0].SetRevealedFeature(0, false);
+    f.game.players[0].encountered_units.resize(2);
+    visibility::Discovery discovery{f.grants, f.yields, 0};
+    sight.discovery = &discovery;
+    f.yields.plots[8].feature = 0;
+    discovery.found_wonder = [&](Id, Id, PlotCoord) { order.push_back(4); };
+    sight.ChangeVisibilityCount(0, 8, 1, -1, false, false, plot, 1, source);
+    check(order == std::vector<Hash>{1, 0x827289e6, 0x878cd252, 3, 0x36c9b2b4, 2, 4} &&
+          f.game.players[0].GetRevealedFeature(0), "ordinary gain completes movement before discovery");
+}
 
 void access() {
     Fixture f;
@@ -532,6 +881,9 @@ int main(int argc, char** argv) try {
         return 0;
     }
     access();
+    storage();
+    observer();
+    propagation();
     initialization_order();
     generation();
     counts();

@@ -71,6 +71,9 @@ struct Routes {
                                        std::set<Id>& visited, const Map*) const;
     void VisitRouteNeighbor(const Plot*, bool& found, Id type, Id player, CityPair&,
                             std::set<Id>& visited, const Map*) const;
+    bool RestoreVisibility(const Plot&) const;
+    bool RestoreVisibility() const;
+    bool SwapVisibility(Id previous) const;
     bool RestoreVisualState(const Plot&, bool all_directions);
     [[nodiscard]] Id GetTypeIndex(Hash) const;
     [[nodiscard]] Id GetIndex(Hash) const;

@@ -38,6 +38,46 @@ Builder::Builder(initialization::Initializer& game, visibility::Manager& sight, 
     rules.visibility = &sight;
 }
 
+// Linux XP2 RVA 0x2d0c8b0
+bool Builder::RestoreVisibility(const Plot& plot) const {
+    if (sight.AreVisibilityUpdateMessagesDisabled() || rules.plots.at(plot.index).resource == -1)
+        return true;
+    if (sight.GetRevealedResourceType(game.local_observer, plot.index) == -1) {
+        if (report) report(0x265857f7, plot.location, std::nullopt);
+    } else if (report) {
+        report(0x195088c7, plot.location, std::nullopt);
+        const auto state = sight.GetVisibility(game.local_observer).GetRevealedState(plot.index);
+        report(0x9aea8529, plot.location, static_cast<Id>(state));
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2d0c9c0
+bool Builder::RestoreVisibility() const {
+    for (Hash i = 0; i < rules.map.GetPlotCount(); ++i)
+        RestoreVisibility(*rules.map.GetPlotUnchecked(Id(i)));
+    return true;
+}
+
+// Linux XP2 RVA 0x2d0ca10
+bool Builder::SwapVisibility(Id previous) const {
+    if (previous == -1) return RestoreVisibility();
+    const Id observer = game.local_observer;
+    if (observer == previous) return true;
+    const auto& current = sight.GetVisibility(observer);
+    const auto& old = sight.GetVisibility(previous);
+    for (Hash i = 0; i < rules.map.GetPlotCount(); ++i) {
+        const Id type = sight.GetRevealedResourceType(observer, i);
+        const Id before = sight.GetRevealedResourceType(previous, i);
+        if (type == -1 && before == -1) continue;
+        const auto old_state = old.GetRevealedState(i);
+        const auto state = current.GetRevealedState(i);
+        if ((type != before || old_state != state) && report)
+            report(0x9aea8529, rules.map.GetPlotXY(i), static_cast<Id>(state));
+    }
+    return true;
+}
+
 // Linux XP2 RVA 0x2d0c230
 bool Builder::UpdateRevealedAt(const Plot* plot, Id player) {
     const auto& players = game.processor.players;

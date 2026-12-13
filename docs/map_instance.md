@@ -12,6 +12,15 @@ Reset clears the map counters and containers, initializes the area and landmass 
 
 Map resource totals count deposits. Getters resolve the type to a collection index and return zero for an unknown definition. Mutators take indices. Multi-tile features contribute once at the lowest member index. The owned plot aggregate changes only by explicit delta. The archived save reports zero despite many owned plots.
 
+## Map layers
+
+[Layer records](functions/map_layers.tsv) cover city attributes, feature layouts, unit grids, territory storage, project resources and [observer visibility](visibility.md). The [direct checks](../tests/map_instance.cpp) use synthetic data. The Linux map state notes in `c6-re/docs/linux-map-state.md` describe the saved layout indices. Control flow, argument widths and recycling order come from the pinned Linux XP2 instructions. No native comparison was run for these additions.
+
+* `GetCity` returns a component ID only at a city center. A purchased plot can return a purchasing city elsewhere. Keep city attributes and the live district and ownership fields in the same plot rules synchronized. Bind the founding world's plot yields to read live effect objects.
+* `CanAccessResourceForProjectProduction` asks the city's owner for owned and then imported resources. Bind this query to `ProjectProduction::can_access_resource` for admission. Project start costs use the separate stockpile check.
+* The feature layout view preserves placement order, duplicates and 16-bit indices. Allocation skips the reserved zero slot and reuses explicitly freed indices in reverse release order. The layout view updates its 16-bit minimum on insertion. Queries on the shared lists derive that value on demand. The existing harvest removal routine erases layouts directly, so the order of multiple such erasures is unavailable. Supply the terrain allocation callback when importing a preexisting free list.
+* The territory container uses the instance's map, initializes before the external component list and releases after its reverse traversal. This ordering is a local binding choice. Initialization invalidates plot links while retaining records. Reset also drops the records. Unit layers share the starting grants grid. A layered location selects by layer ID even when insertion order differs.
+
 ## Geography
 
 Call `GetAreaBuilder().Recalculate()` after supplying plot terrain and impassability. The area search scans dense indices in ascending order and uses the existing pathfinder with an unreachable destination. Water and impassability must both agree across a step. Mountain and canyon flags come from the seed. Only one boundary can expand per subsequent visit, with horizontal edges taking priority. The coastal check uses the previous landmass sizes. Each closed plot with any local river edge contributes one. An improved deposit contributes its resource quantity twice during the area pass, as observed at 0x2cec0e4. Improvement counts remain available to the construction path.

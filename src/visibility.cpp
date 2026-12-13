@@ -1,6 +1,13 @@
 #include "c6/visibility.hpp"
 #include "c6/resource_reveal.hpp"
 #include "c6/starting_grants.hpp"
+#include "c6/builder_operations.hpp"
+#include "c6/contact.hpp"
+#include "c6/culture_operations.hpp"
+#include "c6/discovery.hpp"
+#include "c6/fallout.hpp"
+#include "c6/healing.hpp"
+#include "c6/map_instance.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -310,7 +317,12 @@ bool Instance::IsVisible(const TurnUnit* unit) const {
     const bool ours = unit->movement.owner == player_;
     if (!ours && unit->movement.hidden_visibility &&
         !IsLayerVisible(unit->location, parent_->GetHiddenVisibilityLayerID(0))) return false;
-    const auto team = parent_->effects.team_visibility(*unit);
+    std::optional<bool> team;
+    if (parent_->effects.team_visibility) team = parent_->effects.team_visibility(*unit);
+    else if (const auto* map = parent_->game_.map_instance) {
+        const auto& definitions = map->build.game.grants.types;
+        if (Index(unit->type) < definitions.size()) team = definitions[unit->type].team_visibility;
+    }
     return team && (!*team || ours);
 }
 
@@ -592,10 +604,88 @@ bool Manager::AreVisibilityUpdateMessagesDisabled() const {
     return game_.visibility_disabled;
 }
 
+// Linux XP2 RVA 0x2bc1b20
+void Manager::PropagateVisibilityChanges(Id player, Id index, State state, Index mask, bool first,
+                                         Id origin, Id range, NotificationTarget source) {
+    if (effects.propagate) {
+        effects.propagate(player, index, state, mask, first, origin, range, source);
+        return;
+    }
+    auto* map = game_.map_instance;
+    if (!map) return;
+    const auto* plot = map->grid.GetPlot(index);
+    if (!plot) throw std::out_of_range("invalid visibility plot");
+    const auto location = plot->location;
+    const auto& rules = map->GetImprovementYields();
+    const auto& tile = rules.plots.at(index);
+    constexpr Index plot_event = 0x827289e6;
+    const auto send = [&](Index event, State value, NotificationTarget target = {}, Id type = -1) {
+        if (effects.report)
+            effects.report({event, player, location, value, origin, range, source, target, type});
+    };
+
+    if (effects.report_block) effects.report_block(plot_event, true);
+    if (mask & 1) {
+        send(plot_event, state);
+        if (map->fallout && map->fallout->HasFallout(index))
+            send(0x8cbda9f3, state == State::visible ? State::visible : State::unknown);
+    }
+    if ((mask & 2) && tile.feature != -1) {
+        send(0x878cd252, state);
+        if (state != State::unknown && first && tile.IsNaturalWonder(rules.defs) &&
+            !game_.players.at(player).GetRevealedFeature(tile.feature)) {
+            if (effects.complete_movement) effects.complete_movement(source);
+            else if (discovery && discovery->contacts) discovery->contacts->CompleteMovement(source);
+            send(0x36c9b2b4, state, {}, tile.feature);
+        }
+    }
+    if ((mask & 4) && GetRevealedResourceType(player, index) != -1) send(0x9aea8529, state);
+    if (mask & 8) {
+        if (tile.GetImprovementType() != -1) send(0xf391d7b3, state);
+        const auto* routes = map->GetRouteBuilder();
+        if (routes && routes->map.routes.at(index).GetRouteType() != -1) send(0x33d8725a, state);
+        if (map->parks) {
+            if (const auto* park = map->parks->GetAtLocation(location))
+                send(0xd5243371, state, park->GetID());
+        }
+    }
+    if ((mask & 0x10) && tile.GetDistrictType() != -1)
+        send(0x28d6ebbe, state, map->GetCityAttributes(location).GetDistrict());
+    if (mask & 0x20) {
+        const combat::HealingWorld cities{rules, map->GetCities()};
+        if (const auto* city = cities.GetPurchasedByCity(location)) {
+            std::vector<Id> buildings;
+            city->GetBuildings().GetBuildingsAtLocation(index, buildings);
+            for (Id i = 0; i < city->GetBuildings().GetNumBuildingsAtLocation(index); ++i)
+                send(0x037a1bee, state, {}, buildings.at(i));
+            std::vector<Id> construction;
+            harvest::GetConstructionsAtLocation(city->GetBuildQueue(), index, construction);
+            for (Id type : construction) send(0x037a1bee, state, {}, type);
+        }
+    }
+    if ((mask & 0x40) && tile.IsCity(rules.defs)) send(0x1d355e83, state, map->GetCity(index));
+    if (mask & 0x80) {
+        const auto& visibility = GetVisibility(player);
+        const auto& units = map->GetUnits();
+        Discovery lookup{map->build.game.grants, rules, 0};
+        for (Id layer = 0; layer < units.GetLayerCount(); ++layer) {
+            const auto list = units.GetUnits(location, units.GetLayerIndexID(layer));
+            // One copy per layer. Listeners may move or remove occupants.
+            const std::vector<initialization::Occupant> snapshot(list.begin(), list.end());
+            for (const auto& entry : snapshot) {
+                const NotificationTarget id{static_cast<std::int16_t>(entry.owner), 1, entry.id};
+                if (const auto unit = lookup.GetUnit(id))
+                    send(0xc1300ee7, visibility.GetRevealedState(&*unit), id);
+            }
+        }
+    }
+    if (effects.report_block) effects.report_block(plot_event, false);
+}
+
 // Linux XP2 RVA 0x2bc1ab0
 void Manager::RefreshVisibility(Id player, Id plot, State state, Index mask) {
-    if (!AreVisibilityUpdateMessagesDisabled() && player == game_.local_observer && effects.propagate)
-        effects.propagate(player, plot, state, mask, false, -1, 1, no_source);
+    if (!AreVisibilityUpdateMessagesDisabled() && player == game_.local_observer)
+        PropagateVisibilityChanges(player, plot, state, mask, false, -1, 1, no_source);
 }
 
 // Linux XP2 RVA 0x2bc30f0
@@ -626,8 +716,8 @@ State Manager::ChangeVisibilityCount(Id player, Id plot, Id delta, Id hidden, bo
         const bool first = !view.IsRevealed(plot);
         if (origin < 0) origin = plot;
         const auto propagate = [&](State state, Index mask, bool first_reveal) {
-            if (!AreVisibilityUpdateMessagesDisabled() && id == game_.local_observer && effects.propagate)
-                effects.propagate(id, plot, state, mask, first_reveal, origin, range, source);
+            if (!AreVisibilityUpdateMessagesDisabled() && id == game_.local_observer)
+                PropagateVisibilityChanges(id, plot, state, mask, first_reveal, origin, range, source);
         };
 
         if (was_visible == (count > 0)) {
