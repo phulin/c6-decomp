@@ -1,10 +1,75 @@
 rva	implementation	test	status	limits
-0x283eb90	c6::research::BoostManager::Initialize	tests/research_init.cpp listeners	partial	Only global acquisition listeners for boost kinds 10 and 39.
-0x2842120	c6::research::BoostManager::Uninitialize	tests/research_init.cpp listeners	implemented	External handle and requirement unsubscriptions supplied.
-0x2842200	c6::research::BoostManager::Reset	tests/research_init.cpp listeners	implemented	Initialize is partial.
+0x283eb90	c6::research::BoostManager::Initialize	tests/research_init.cpp registration, listeners, requirement_boosts	implemented	All 64 switch entries. Host binds 35 ordinary subscriptions and resolves requirement sets. Logging excluded.
+0x28417f0	c6::research::BoostManager::Initialize lambda keep	tests/research_init.cpp registration	implemented	Handle storage in registration order.
+0x2842120	c6::research::BoostManager::Uninitialize	tests/research_init.cpp listeners, registration, requirement_boosts	implemented	External unsubscription operations supplied.
+0x2842200	c6::research::BoostManager::Reset	tests/research_init.cpp listeners, requirement_boosts	implemented	-
+0x2842230	c6::research::BoostManager::RemoveRequirement	tests/research_init.cpp requirement_boosts	implemented	Compares only first slot before removing null entries.
 0x2842570	c6::research::BoostManager::TriggerBoost	tests/research_init.cpp listeners	implemented	Live player managers. Logging and telemetry excluded.
+0x2842f40	c6::research::BoostManager::CheckForTwoUnitTypes	tests/research_init.cpp unit_boosts	implemented	Build lookups and unit counts supplied.
+0x28431c0	c6::research::BoostManager::CheckKillSpecificUnit	tests/research_init.cpp combat_boosts	implemented	Resolved combat members and replacement query.
+0x2843280	c6::research::BoostManager::CheckKillWith	tests/research_init.cpp combat_boosts	implemented	Resolved unit death and district damage state, replacement query.
+0x28433f0	c6::research::BoostManager::CheckNumBarbKills	tests/research_init.cpp combat_boosts	implemented	Resolved combat members and live player stats.
+0x2843810	c6::research::BoostManager::CheckNumCities	tests/research_init.cpp city_boosts	implemented	City list from player score view.
+0x2843880	c6::research::BoostManager::CheckNumDistricts	tests/research_init.cpp city_boosts	implemented	District replacements and completed districts from score view.
+0x28439b0	c6::research::BoostManager::CheckNumLandUnits	tests/research_init.cpp unit_boosts	implemented	Live player stats.
+0x2843a10	c6::research::BoostManager::CheckNumArmies	tests/research_init.cpp unit_boosts	implemented	Live army and armada counts.
+0x2843a90	c6::research::BoostManager::CheckNumCorps	tests/research_init.cpp unit_boosts	implemented	Live land corps count.
+0x2843bb0	c6::research::BoostManager::CheckNumTradeRoutes	tests/research_init.cpp city_boosts	implemented	Live trade graph and city list.
+0x2843e10	c6::research::BoostManager::CheckPercentCivsMetAndDistrict	tests/research_init.cpp contact_boosts	implemented	Alive major roster and diplomacy and district queries supplied.
+0x2843f20	c6::research::BoostManager::CheckNumCityStatesMet	tests/research_init.cpp contact_boosts	implemented	Supplied diplomacy queries.
+0x2844010	c6::research::BoostManager::CheckUniqueSpecialtyDistricts	tests/research_init.cpp city_boosts	implemented	Live player score view.
+0x2844540	c6::research::BoostManager::OnCampDestroyed	tests/research_init.cpp unit_boosts	implemented	Resolved camp improvement ID.
+0x28445a0	c6::research::BoostManager::OnCityPopulationChanged	tests/research_init.cpp city_boosts	implemented	City owner supplied, empire total from live score view.
+0x2844630	c6::research::BoostManager::OnCivsMet	tests/research_init.cpp contact_boosts	implemented	Resolved major flags.
+0x2844870	c6::research::BoostManager::OnEncounterUnit	tests/research_init.cpp unit_boosts	implemented	Replacement query supplied.
+0x2844a40	c6::research::BoostManager::PlayerResourceCheck	tests/research_init.cpp resource_boosts	implemented	Resolved resource improvement collection, live plot.
 0x2844b60	c6::research::BoostManager::OnResearchedTech	tests/research_init.cpp listeners, tests/starting_grants.cpp test_previous_boosts	implemented	Resolved reference and live player lookup.
 0x2844bc0	c6::research::BoostManager::OnCulturvatedCivic	tests/research_init.cpp listeners, tests/starting_grants.cpp test_previous_boosts	implemented	Resolved reference and live player lookup.
+0x2844ca0	c6::research::BoostManager::TriggerFromPlayer	tests/research_init.cpp owner_boosts	implemented	Resolved owner and player lookup.
+0x2844cd0	c6::research::BoostManager::TriggerFromPlot	tests/research_init.cpp owner_boosts	implemented	Resolved owner and player lookup.
+0x2844d20	c6::research::BoostManager::TriggerFromUnit	tests/research_init.cpp owner_boosts	implemented	Resolved owner and player lookup.
+0x2844d50	c6::research::BoostManager::OnUnitCreated	tests/research_init.cpp unit_boosts	implemented	Build lookup, replacement query and unit count supplied.
+0x2844e40	c6::research::BoostManager::OnArtifactExtracted	tests/research_init.cpp owner_boosts	implemented	Resolved owner and player lookup.
+0x28452b0	c6::research::BoostManager::Initialize lambda requirement changed	tests/research_init.cpp requirement_boosts	implemented	Live requirement signal supplies old and new states.
+0x28455c0	c6::research::BoostManager::Initialize lambda artifact	tests/research_init.cpp owner_boosts	implemented	Resolved signal inputs.
+0x28456b0	c6::research::BoostManager::Initialize lambda city population	tests/research_init.cpp city_boosts	implemented	Resolved signal inputs.
+0x28457a0	c6::research::BoostManager::Initialize lambda camp cleared	tests/research_init.cpp unit_boosts	implemented	Resolved signal inputs.
+0x2845890	c6::research::BoostManager::Initialize lambda conquered city	tests/research_init.cpp owner_boosts	implemented	Resolved signal inputs.
+0x2845aa0	c6::research::BoostManager::Initialize lambda national park	tests/research_init.cpp owner_boosts	implemented	Resolved signal inputs.
+0x2845b90	c6::research::BoostManager::Initialize lambda pantheon	tests/research_init.cpp owner_boosts	implemented	Resolved signal inputs.
+0x2845c80	c6::research::BoostManager::Initialize lambda civic acquired	tests/research_init.cpp listeners	implemented	Resolved signal inputs.
+0x2845f70	c6::research::BoostManager::Initialize lambda empire population	tests/research_init.cpp city_boosts	implemented	Resolved signal inputs.
+0x2846060	c6::research::BoostManager::Initialize lambda unit encounter	tests/research_init.cpp unit_boosts	implemented	Resolved signal inputs.
+0x2846170	c6::research::BoostManager::Initialize lambda natural wonder	tests/research_init.cpp owner_boosts	implemented	Resolved signal inputs.
+0x2846260	c6::research::BoostManager::Initialize lambda religion	tests/research_init.cpp owner_boosts	implemented	Resolved signal inputs.
+0x28468f0	c6::research::BoostManager::Initialize lambda armies on creation	tests/research_init.cpp unit_boosts	implemented	Resolved signal inputs.
+0x28469e0	c6::research::BoostManager::Initialize lambda army formed	tests/research_init.cpp unit_boosts	implemented	Resolved signal inputs.
+0x2846cb0	c6::research::BoostManager::Initialize lambda corps on creation	tests/research_init.cpp unit_boosts	implemented	Resolved signal inputs.
+0x2846da0	c6::research::BoostManager::Initialize lambda corps formed	tests/research_init.cpp unit_boosts	implemented	Resolved signal inputs.
+0x2846e90	c6::research::BoostManager::Initialize lambda district count	tests/research_init.cpp city_boosts	implemented	Resolved signal inputs.
+0x2847170	c6::research::BoostManager::Initialize lambda improvement constructed	tests/research_init.cpp resource_boosts	implemented	Builder handler supplied.
+0x2847260	c6::research::BoostManager::Initialize lambda plot acquired	tests/research_init.cpp resource_boosts	implemented	Builder handler supplied.
+0x2847370	c6::research::BoostManager::Initialize lambda improvement repaired	tests/research_init.cpp resource_boosts	implemented	Builder handler supplied.
+0x2847550	c6::research::BoostManager::Initialize lambda land units	tests/research_init.cpp unit_boosts	implemented	Resolved signal inputs.
+0x2847910	c6::research::BoostManager::Initialize lambda unique districts	tests/research_init.cpp city_boosts	implemented	Resolved signal inputs.
+0x2847b00	c6::research::BoostManager::Initialize lambda resource improvement	tests/research_init.cpp resource_boosts	implemented	Builder handler supplied.
+0x2847bf0	c6::research::BoostManager::Initialize lambda resource revealed	tests/research_init.cpp resource_boosts	implemented	Resolved signal inputs.
+0x2847ce0	c6::research::BoostManager::Initialize lambda combat kill specific	tests/research_init.cpp combat_boosts	implemented	Resolved signal inputs.
+0x2847dd0	c6::research::BoostManager::Initialize lambda combat kill with	tests/research_init.cpp combat_boosts	implemented	Resolved signal inputs.
+0x2847fb0	c6::research::BoostManager::Initialize lambda trade route	tests/research_init.cpp city_boosts	implemented	Resolved signal inputs.
+0x28480a0	c6::research::BoostManager::Initialize lambda major contact	tests/research_init.cpp contact_boosts	implemented	Resolved signal inputs.
+0x2848190	c6::research::BoostManager::Initialize lambda city state contact	tests/research_init.cpp contact_boosts	implemented	Resolved signal inputs.
+0x2848280	c6::research::BoostManager::Initialize lambda contact and district	tests/research_init.cpp contact_boosts	implemented	Resolved signal inputs.
+0x2848370	c6::research::BoostManager::Initialize lambda district and contact	tests/research_init.cpp contact_boosts	implemented	Resolved signal inputs.
+0x2848570	c6::research::BoostManager::Initialize lambda city count	tests/research_init.cpp city_boosts	implemented	Resolved signal inputs.
+0x2848660	c6::research::BoostManager::Initialize lambda combat barbarians	tests/research_init.cpp combat_boosts	implemented	Resolved signal inputs.
+0x2848840	c6::research::BoostManager::Initialize lambda two unit types	tests/research_init.cpp unit_boosts	implemented	Resolved signal inputs.
+0x2848930	c6::research::BoostManager::Initialize lambda own units	tests/research_init.cpp unit_boosts	implemented	Resolved signal inputs.
+0x2848a20	c6::research::BoostManager::Initialize lambda pillage	tests/research_init.cpp owner_boosts	implemented	Resolved signal inputs.
+0x2848c00	c6::research::BoostManager::Initialize lambda repair	tests/research_init.cpp resource_boosts	implemented	Resolved signal inputs.
+0x2848cf0	c6::research::BoostManager::Initialize lambda technology acquired	tests/research_init.cpp listeners	implemented	Resolved signal inputs.
+0x2848fe0	c6::research::BoostManager::Initialize lambda train unit	tests/research_init.cpp unit_boosts	implemented	Resolved signal inputs.
+0x28498f0	c6::research::BoostManager::RemoveRequirement lambda null slot	tests/research_init.cpp requirement_boosts	implemented	-
 0x2977130	c6::civics::GameCulture::ClearCivics	tests/research_init.cpp nodes	implemented	-
 0x2977450	c6::civics::CivicNode::AddPrereq	tests/research_init.cpp nodes	implemented	-
 0x2977a90	c6::civics::GameCulture::Reset	tests/research_init.cpp fixed_graphs	implemented	-
@@ -22,4 +87,5 @@ rva	implementation	test	status	limits
 0x2a2d150	c6::research::GameTechs::GetNumTechs	tests/research_init.cpp fixed_graphs	implemented	-
 0x2a2d460	c6::research::GameTechs::EditTechNode	tests/research_init.cpp nodes	implemented	-
 0x2a2e740	c6::research::ChooseTechByWeight	tests/research_init.cpp draws	implemented	Gameplay stream supplied.
+0x2b823d0	c6::research::BoostPlayer::GetNumUniqueDistrictsCompleted	tests/research_init.cpp city_boosts	implemented	District definitions and instances from player score view.
 0x2b8a280	c6::research::PlayerTechs::Reset	tests/research_init.cpp player_reset	implemented	Live game definition count.

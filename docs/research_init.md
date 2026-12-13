@@ -1,7 +1,7 @@
 # New-game technology and civic graphs
 
 [Function records](functions/research_init.tsv) cover both game components,
-their graph operations, the technology player reset and the acquisition
+their graph operations, the technology player reset and the event
 listeners of the boost manager. The existing [research](research.md) and
 [civic](civics.md) operations read these same graphs.
 
@@ -47,20 +47,53 @@ set `world.player` to call `grants.FindBoostPlayer(id)` and assign
 the manager with `&world`. Keep the world and live managers alive throughout
 play. Reset saves the parent, unsubscribes and initializes again.
 
-Only the two acquisition cases of the switch at `0x283ee93` are modeled.
-Boost values 10 and 39 register on the global technology and civic signals
-at `0x283f272` and `0x28400c3`. Both ordinary completions and the earlier-era
-passes at `0x2b8c6b0` and `0x2a76c10` deliver these signals. The earlier-era
-passes write ownership directly, without completing current research.
-Match the triggering ID before resolving the player. Scratch and barbarian
-players receive no award. Check the technology first, then the civic, against
-live ownership and boost flags. Amounts come from the existing game boost
-lists. Keep those consistent with the trigger rows. Unrelated subscribers
-remain external and the local acquisition dispatch runs supplied callbacks
-before these listeners. There is no general cross-subscriber ordering model,
-registration for other boost kinds, telemetry or logging. Requirement set
-and external message unsubscriptions are supplied calls. The civic player
-reset still covers only fresh state and the separate policy component.
+The switch at `0x283ee93` indexes the resolved boost name value. Values
+outside 0 through 63, including missing names, and value 48 install no
+listener. The archived batch 8258 `BoostNames` table provides the names for
+these values. The signal identities, registration order and checks come
+from the pinned Linux executable. With one row of each kind, XP2 makes
+73 ordinary subscriptions. The local signals implement 38. For the other
+35, `world.subscribe(signal, row)` returns an unsubscribe function. Bind
+these to the corresponding local signal when one exists or to the host
+producer. Omitting the hook leaves those callbacks inactive. The
+[registration test](../tests/research_init.cpp) checks their exact order.
+
+| Boost values | Local signal handling |
+|---|---|
+| 0, 13, 35 | Check the two players in event order. Kind 0 requires two majors. Kind 35 requires a second player before checking either minor count. Kind 13 also runs for a newly constructed district, with just the owner. Multiply the major contact count by 100 and divide by the full living major count before checking the referenced district. |
+| 1, 2, 3, 9, 28, 47, 61 | Check encounters, creation and formation events. Creation checks the player's build replacement before matching the created unit. Kind 3 looks up both replacements but counts the two original types. Corps exclude fleets. Armies include armadas. |
+| 5, 37, 49 | Supply combat members with live death and district damage results. A qualifying attacking unit gets first chance at kind 5, including a district at maximum damage. A defending unit can qualify on an attacker death. Kind 49 checks the defeated defending unit only. Kind 37 credits each dead barbarian in attacker then defender order to the opposing unit owner, falling back to the opposing district owner. The counter advances even after the boost has triggered. |
+| 6, 8, 17, 18, 25, 32, 36, 43, 51 | Deliver camp clearance, natural wonder discovery, pillage, repair, conquest, pantheon, religion, artifact and national park events. Pass the conquered city's owner. Repair skips unowned plots. |
+| 10, 39 | Technology and civic completion callbacks resolve the player only on a matching reference. Both ordinary completions and earlier-era passes at `0x2b8c6b0` and `0x2a76c10` deliver these signals. |
+| 11, 21 | Bind `world.improvement` to the [builder](builder.md) handler for construction, plot acquisition and repair. The resource event for kind 11 separately checks ownership, the resource and an unpillaged improvement accepted by that resource. The row needs an improvement reference, which can differ from the valid improvement on the plot. |
+| 19, 20, 22, 29, 30, 33 | Count outgoing routes across the origin owner's cities, completed districts, cities, empire or city population, and distinct completed specialty districts. The city population event uses the live population regardless of its delta. Distinct types include pillaged completions. |
+
+Kind 38 resolves a nonempty requirement set ID for each living major in
+roster order, using that player as both context and subject. Missing sets
+are skipped. The listener does no initial state poll. Its wrapper at
+`0x28452a0` forwards the new state. Only Met and AlwaysMet call
+`TriggerBoost` and then `RemoveRequirement`. At `0x284224a` XP2 compares
+only the first stored set before compacting null slots. A matching later
+subscriber therefore remains attached. Keep those original player objects
+alive as the current major roster changes. Uninitialize releases the sets
+before unsubscribing ordinary handles when a game is present.
+
+Bind `BoostPlayer::stats` and its score view for unit counts, barbarian
+history, districts and cities. Supply diplomacy counts, the district query
+with flags true and false, unit count and build lookups, and replacement
+matching. Without a replacement hook only equal unit IDs match. The
+`effects.player` field identifies the resource recipient. The host supplies
+event producers beyond the existing acquisition paths. Those paths still
+run their supplied callbacks before the boost listeners. No general
+ordering with unrelated subscribers, telemetry or logging is modeled.
+
+Scratch and barbarian players receive no award. Check the technology first,
+then the civic, against live ownership and boost flags. Amounts come from
+the existing game boost lists. Keep those consistent with the trigger rows.
+The civic player reset still covers only fresh state and the separate
+policy component. Boost listener tests use synthetic events and check the
+resulting state, rejection cases and callback order. No gameplay draw was
+identified in these handlers.
 
 ## Archived comparison
 

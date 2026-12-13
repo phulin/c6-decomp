@@ -1,4 +1,7 @@
 #include "c6/research_init.hpp"
+#include "c6/score.hpp"
+#include "c6/stats.hpp"
+#include "c6/trade.hpp"
 
 #include <algorithm>
 #include <map>
@@ -205,31 +208,277 @@ void GameCulture::InitializeNewGame(Random& gameplay, bool game_present) {
 
 namespace c6::research {
 
-// Partial. Only research and civic acquisition subscriptions are modeled.
 // Linux XP2 RVA 0x283eb90
 void BoostManager::Initialize(BoostWorld* game) {
     if (!game) return;
     parent = game;
+    handles.reserve(game->definitions.size() * 2);
+
+    // Linux XP2 RVA 0x28417f0
+    const auto keep = [this](BoostHandle handle) { handles.push_back(std::move(handle)); };
+    using enum BoostSignal;
+    using Plot = plot_yield::Plot;
     for (const auto& row : game->definitions) {
-        if (row.kind == BoostRule::research_tech) tech_listeners_.push_back(row);
-        if (row.kind == BoostRule::culturvate_civic) civic_listeners_.push_back(row);
+        const auto external = [&](BoostSignal signal) {
+            if (game->subscribe) keep(game->subscribe(signal, row));
+        };
+        switch (row.kind) {
+        case 0:
+            keep(signals.players_met.Subscribe(
+                // Linux XP2 RVA 0x28480a0
+                [this, row](const BoostPlayer& first, const BoostPlayer& second) {
+                    OnCivsMet(first, second, row);
+                }));
+            break;
+        case 1:
+            keep(signals.unit_encountered.Subscribe(
+                // Linux XP2 RVA 0x2846060
+                [this, row](Int owner, Int type) { OnEncounterUnit(owner, type, row); }));
+            break;
+        case 2:
+            keep(signals.unit_created.Subscribe(
+                // Linux XP2 RVA 0x2848fe0
+                [this, row](const BoostUnit& unit) { OnUnitCreated(unit, row); }));
+            break;
+        case 3:
+            keep(signals.unit_created.Subscribe(
+                // Linux XP2 RVA 0x2848840
+                [this, row](const BoostUnit& unit) { CheckForTwoUnitTypes(unit, row); }));
+            break;
+        case 4: external(building_constructed); break;
+        case 5:
+            keep(signals.combat.Subscribe(
+                // Linux XP2 RVA 0x2847dd0
+                [this, row](const BoostCombat& result) { CheckKillWith(result, row); }));
+            break;
+        case 6:
+            keep(signals.camp_destroyed.Subscribe(
+                // Linux XP2 RVA 0x28457a0
+                [this, row](Int type, const BoostUnit& unit) { OnCampDestroyed(type, unit, row); }));
+            break;
+        case 7: external(city_founded); break;
+        case 8:
+            keep(signals.natural_wonder.Subscribe(
+                // Linux XP2 RVA 0x2846170
+                [this, row](Int owner) { TriggerFromPlayer(owner, row); }));
+            break;
+        case 9:
+            keep(signals.unit_created.Subscribe(
+                // Linux XP2 RVA 0x2848930
+                [this, row](const BoostUnit& unit) { OnUnitCreated(unit, row); }));
+            break;
+        case BoostRule::research_tech:
+            keep(signals.technology.Subscribe(
+                // Linux XP2 RVA 0x2848cf0
+                [this, row](Int owner, TechId id) { OnResearchedTech(owner, id, row); }));
+            break;
+        case 11:
+            keep(signals.improvement_constructed.Subscribe(
+                // Linux XP2 RVA 0x2847b00
+                [game, row](const Plot& plot, Int type) { game->improvement(plot, type, row); }));
+            keep(signals.resource_revealed.Subscribe(
+                // Linux XP2 RVA 0x2847bf0
+                [this, row](const BoostPlayer& player, Int resource, const Plot& plot) {
+                    PlayerResourceCheck(player, resource, plot, row);
+                }));
+            break;
+        case 12: external(improvement_constructed); break;
+        case 13:
+            keep(signals.players_met.Subscribe(
+                // Linux XP2 RVA 0x2848280
+                [this, row](const BoostPlayer& first, const BoostPlayer& second) {
+                    CheckPercentCivsMetAndDistrict(first, &second, row);
+                }));
+            keep(signals.district_constructed.Subscribe(
+                // Linux XP2 RVA 0x2848370
+                [this, row](const BoostDistrict& district) {
+                    if (auto player = FindPlayer(district.owner))
+                        CheckPercentCivsMetAndDistrict(*player, nullptr, row);
+                }));
+            break;
+        case 14: external(gold_changed); break;
+        case 15: external(unit_created); external(gold_changed); break;
+        case 16: external(building_constructed); break;
+        case 17:
+            keep(signals.pillaged.Subscribe(
+                // Linux XP2 RVA 0x2848a20
+                [this, row](const BoostUnit& unit) { TriggerFromUnit(unit, row); }));
+            break;
+        case 18:
+            keep(signals.repaired.Subscribe(
+                // Linux XP2 RVA 0x2848c00
+                [this, row](const Plot& plot, Int) { TriggerFromPlot(plot, row); }));
+            break;
+        case 19:
+            keep(signals.trade_route.Subscribe(
+                // Linux XP2 RVA 0x2847fb0
+                [this, row](WorkerCityID from, WorkerCityID to) { CheckNumTradeRoutes(from, to, row); }));
+            break;
+        case 20:
+            keep(signals.district_constructed.Subscribe(
+                // Linux XP2 RVA 0x2846e90
+                [this, row](const BoostDistrict& district) { CheckNumDistricts(district, row); }));
+            break;
+        case 21:
+            keep(signals.improvement_constructed.Subscribe(
+                // Linux XP2 RVA 0x2847170
+                [game, row](const Plot& plot, Int type) { game->improvement(plot, type, row); }));
+            keep(signals.plot_acquired.Subscribe(
+                // Linux XP2 RVA 0x2847260
+                [game, row](const Plot& plot) { game->improvement(plot, plot.GetImprovementType(), row); }));
+            keep(signals.repaired.Subscribe(
+                // Linux XP2 RVA 0x2847370
+                [game, row](const Plot& plot, Int type) { game->improvement(plot, type, row); }));
+            break;
+        case 22:
+            keep(signals.district_constructed.Subscribe(
+                // Linux XP2 RVA 0x2848570
+                [this, row](const BoostDistrict& district) { CheckNumCities(district, row); }));
+            break;
+        case 23: case 24: external(unit_promoted); break;
+        case 25:
+            keep(signals.conquered_city.Subscribe(
+                // Linux XP2 RVA 0x2845890
+                [this, row](Int city_owner) { TriggerFromPlayer(city_owner, row); }));
+            break;
+        case 26: external(government_changed); external(policy_enacted); break;
+        case 27: external(war_declared); break;
+        case 28:
+            keep(signals.unit_created.Subscribe(
+                // Linux XP2 RVA 0x2847550
+                [this, row](const BoostUnit& unit) { CheckNumLandUnits(unit, row); }));
+            break;
+        case 29:
+            keep(signals.population_changed.Subscribe(
+                // Linux XP2 RVA 0x2845f70
+                [this, row](Int owner, const City& city, Int change) {
+                    OnCityPopulationChanged(owner, city, change, row);
+                }));
+            break;
+        case 30:
+            keep(signals.population_changed.Subscribe(
+                // Linux XP2 RVA 0x28456b0
+                [this, row](Int owner, const City& city, Int change) {
+                    OnCityPopulationChanged(owner, city, change, row);
+                }));
+            break;
+        case 31: external(building_constructed); break;
+        case 32:
+            keep(signals.pantheon.Subscribe(
+                // Linux XP2 RVA 0x2845b90
+                [this, row](Int owner) { TriggerFromPlayer(owner, row); }));
+            break;
+        case 33:
+            keep(signals.district_constructed.Subscribe(
+                // Linux XP2 RVA 0x2847910
+                [this, row](const BoostDistrict& district) { CheckUniqueSpecialtyDistricts(district.owner, row); }));
+            break;
+        case 34: external(continent_discovered); break;
+        case 35:
+            keep(signals.players_met.Subscribe(
+                // Linux XP2 RVA 0x2848190
+                [this, row](const BoostPlayer& first, const BoostPlayer& second) {
+                    CheckNumCityStatesMet(first, &second, row);
+                }));
+            break;
+        case 36:
+            keep(signals.religion.Subscribe(
+                // Linux XP2 RVA 0x2846260
+                [this, row](Int owner) { TriggerFromPlayer(owner, row); }));
+            break;
+        case 37:
+            keep(signals.combat.Subscribe(
+                // Linux XP2 RVA 0x2848660
+                [this, row](const BoostCombat& result) { CheckNumBarbKills(result, row); }));
+            break;
+        case 38:
+            for (const auto& player : game->alive_majors) {
+                if (row.requirement_set.empty() || !game->requirement_set) continue;
+                auto set = game->requirement_set(player, row.requirement_set);
+                if (!set) continue;
+                auto unsubscribe = set->GetOnStateChanged().Subscribe(
+                    // Linux XP2 RVA 0x28452b0
+                    [this, row, &player, source = set.get()](const auto*, requirements::State,
+                                                            requirements::State state) {
+                        if (state == requirements::Met || state == requirements::AlwaysMet) {
+                            TriggerBoost(row, &player);
+                            RemoveRequirement(source);
+                        }
+                    });
+                requirements.push_back({std::move(set), std::move(unsubscribe)});
+            }
+            break;
+        case BoostRule::culturvate_civic:
+            keep(signals.civic.Subscribe(
+                // Linux XP2 RVA 0x2845c80
+                [this, row](Int owner, civics::CivicId id) { OnCulturvatedCivic(owner, id, row); }));
+            break;
+        case 40: external(policy_enacted); break;
+        case 41: case 42: external(building_constructed); break;
+        case 43:
+            keep(signals.artifact_extracted.Subscribe(
+                // Linux XP2 RVA 0x28455c0
+                [this, row](const BoostUnit& unit) { OnArtifactExtracted(unit, row); }));
+            break;
+        case 44: external(alliance_declared); break;
+        case 45: external(city_religion_changed); break;
+        case 46: external(district_constructed); break;
+        case 47:
+            keep(signals.unit_created.Subscribe(
+                // Linux XP2 RVA 0x2846cb0
+                [this, row](const BoostUnit& unit) { CheckNumCorps(unit, row); }));
+            keep(signals.corps_formed.Subscribe(
+                // Linux XP2 RVA 0x2846da0
+                [this, row](const BoostUnit& unit) { CheckNumCorps(unit, row); }));
+            break;
+        case 48: break;
+        case 49:
+            keep(signals.combat.Subscribe(
+                // Linux XP2 RVA 0x2847ce0
+                [this, row](const BoostCombat& result) { CheckKillSpecificUnit(result, row); }));
+            break;
+        case 50: external(research_agreement); break;
+        case 51:
+            keep(signals.national_park.Subscribe(
+                // Linux XP2 RVA 0x2845aa0
+                [this, row](Int owner) { TriggerFromPlayer(owner, row); }));
+            break;
+        case 52: external(building_themed); break;
+        case 53: external(war_declared); break;
+        case 54: external(improvement_constructed); external(district_constructed); break;
+        case 55: external(great_person_activated); break;
+        case 56: external(city_religion_changed); break;
+        case 57: case 58: external(player_activation); break;
+        case 59: external(suzerain_changed); break;
+        case 60: external(unit_created); external(improvement_constructed); break;
+        case 61:
+            keep(signals.unit_created.Subscribe(
+                // Linux XP2 RVA 0x28468f0
+                [this, row](const BoostUnit& unit) { CheckNumArmies(unit, row); }));
+            keep(signals.army_formed.Subscribe(
+                // Linux XP2 RVA 0x28469e0
+                [this, row](const BoostUnit& unit) { CheckNumArmies(unit, row); }));
+            break;
+        case 62: external(alliance_declared); external(alliance_level_changed); break;
+        case 63: external(government_changed); break;
+        }
     }
 }
 
 // Linux XP2 RVA 0x2842120
 void BoostManager::Uninitialize() {
     if (parent && parent->game_present) {
-        for (const auto& unsubscribe : requirements) {
-            if (unsubscribe) unsubscribe();
+        for (const auto& listener : requirements) {
+            if (listener.set) listener.unsubscribe();
         }
         requirements.clear();
         for (const auto& unsubscribe : handles) {
             if (unsubscribe) unsubscribe();
         }
+    } else {
+        signals = {};
     }
     handles.clear();
-    tech_listeners_.clear();
-    civic_listeners_.clear();
 }
 
 // Linux XP2 RVA 0x2842200
@@ -237,6 +486,19 @@ void BoostManager::Reset() {
     auto* game = parent;
     Uninitialize();
     Initialize(game);
+}
+
+// Linux XP2 RVA 0x2842230
+void BoostManager::RemoveRequirement(const requirements::SimpleRequirementSet* set) {
+    // XP2 compares only the first entry before compacting null slots.
+    if (set && !requirements.empty() && requirements.front().set.get() == set) {
+        auto& first = requirements.front();
+        first.unsubscribe();
+        first.set.reset();
+    }
+    std::erase_if(requirements,
+        // Linux XP2 RVA 0x28498f0
+        [](const RequirementListener& listener) { return !listener.set; });
 }
 
 // Linux XP2 RVA 0x2842570
@@ -251,6 +513,203 @@ void BoostManager::TriggerBoost(const BoostRule& row, const BoostPlayer* player)
         && !player->culture.HasBoostBeenTriggered(parent->culture, row.civic)
         && !player->culture.HasCivic(parent->culture, row.civic)) {
         player->culture.TriggerBoost(parent->culture, row.civic);
+    }
+}
+
+std::optional<BoostPlayer> BoostManager::FindPlayer(Int owner) const {
+    if (!parent || !parent->player) return std::nullopt;
+    return parent->player(owner);
+}
+
+bool BoostManager::SameUnit(Int first, Int second) const {
+    return parent && parent->same_or_replacement
+        ? parent->same_or_replacement(first, second) : first == second;
+}
+
+// Linux XP2 RVA 0x2842f40
+void BoostManager::CheckForTwoUnitTypes(const BoostUnit& unit, const BoostRule& row) const {
+    if (row.unit == -1 || row.unit2 == -1) return;
+    const auto player = FindPlayer(unit.owner);
+    if (!player) return;
+    // Both replacement lookups run, but XP2 counts the original types.
+    player->build_unit(row.unit);
+    player->build_unit(row.unit2);
+    const Int first = player->units_of_type(row.unit);
+    const Int second = player->units_of_type(row.unit2);
+    if (first > 0 && second > 0) TriggerBoost(row, &*player);
+}
+
+// Linux XP2 RVA 0x28431c0
+void BoostManager::CheckKillSpecificUnit(const BoostCombat& result, const BoostRule& row) const {
+    if (row.unit == -1 || !result.attacker) return;
+    const auto player = FindPlayer(result.attacker->owner);
+    if (result.defender && result.defender->dead && SameUnit(result.defender->type, row.unit))
+        TriggerBoost(row, player ? &*player : nullptr);
+}
+
+// Linux XP2 RVA 0x2843280
+void BoostManager::CheckKillWith(const BoostCombat& result, const BoostRule& row) const {
+    if (row.unit == -1) return;
+    if (result.attacker && SameUnit(result.attacker->type, row.unit)) {
+        const auto player = FindPlayer(result.attacker->owner);
+        if ((result.defender && result.defender->dead) ||
+            (result.defending_district && result.defending_district->max_damage)) {
+            TriggerBoost(row, player ? &*player : nullptr);
+            return;
+        }
+    }
+    if (result.defender && SameUnit(result.defender->type, row.unit)) {
+        const auto player = FindPlayer(result.defender->owner);
+        if (result.attacker && result.attacker->dead)
+            TriggerBoost(row, player ? &*player : nullptr);
+    }
+}
+
+// Linux XP2 RVA 0x28433f0
+void BoostManager::CheckNumBarbKills(const BoostCombat& result, const BoostRule& row) const {
+    const auto credit = [&](const BoostUnit* killed, const BoostUnit* killer,
+                            const BoostDistrict* district) {
+        if (!killed || !killed->dead || !killed->barbarian || (!killer && !district)) return;
+        const auto player = FindPlayer(killer ? killer->owner : district->owner);
+        if (!player || !player->stats) return;
+        player->stats->ChangeBarbariansKilled(1);
+        if (player->stats->GetBarbariansKilled() >= row.num_items) TriggerBoost(row, &*player);
+    };
+    credit(result.attacker, result.defender, result.defending_district);
+    credit(result.defender, result.attacker, result.attacking_district);
+}
+
+// Linux XP2 RVA 0x2843810
+void BoostManager::CheckNumCities(const BoostDistrict& district, const BoostRule& row) const {
+    const auto player = FindPlayer(district.owner);
+    if (player && player->stats && player->stats->score &&
+        player->stats->score->GetNumCities() >= row.num_items) TriggerBoost(row, &*player);
+}
+
+// Linux XP2 RVA 0x2843880
+void BoostManager::CheckNumDistricts(const BoostDistrict& district, const BoostRule& row) const {
+    if (row.district == -1) return;
+    const auto player = FindPlayer(district.owner);
+    if (!player || !player->stats || !player->stats->score) return;
+    const auto& score = *player->stats->score;
+    if (score.GetBuildDistrict(row.district) == district.type &&
+        score.GetNumDistrictsOfType(district.type, false, true, true) >= row.num_items)
+        TriggerBoost(row, &*player);
+}
+
+// Linux XP2 RVA 0x28439b0
+void BoostManager::CheckNumLandUnits(const BoostUnit& unit, const BoostRule& row) const {
+    const auto player = FindPlayer(unit.owner);
+    if (player && player->stats && player->stats->GetNumLandUnits() >= row.num_items)
+        TriggerBoost(row, &*player);
+}
+
+// Linux XP2 RVA 0x2843a10
+void BoostManager::CheckNumArmies(const BoostUnit& unit, const BoostRule& row) const {
+    const auto player = FindPlayer(unit.owner);
+    if (!player || !player->stats) return;
+    const auto army = static_cast<std::uint32_t>(player->stats->GetNumArmy());
+    if (static_cast<Int>(army + player->stats->GetNumArmada()) >= row.num_items)
+        TriggerBoost(row, &*player);
+}
+
+// Linux XP2 RVA 0x2843a90
+void BoostManager::CheckNumCorps(const BoostUnit& unit, const BoostRule& row) const {
+    const auto player = FindPlayer(unit.owner);
+    if (player && player->stats && player->stats->GetNumCorps() >= row.num_items)
+        TriggerBoost(row, &*player);
+}
+
+// Linux XP2 RVA 0x2843bb0
+void BoostManager::CheckNumTradeRoutes(WorkerCityID from, WorkerCityID, const BoostRule& row) const {
+    if (from.owner == -1 || !parent || !parent->trade ||
+        parent->trade->CountOutgoingRoutes(from.owner) < row.num_items) return;
+    const auto player = FindPlayer(from.owner);
+    TriggerBoost(row, player ? &*player : nullptr);
+}
+
+// Linux XP2 RVA 0x2843e10
+void BoostManager::CheckPercentCivsMetAndDistrict(const BoostPlayer& first,
+        const BoostPlayer* second, const BoostRule& row) const {
+    const Int alive = parent ? static_cast<Int>(parent->alive_majors.size()) : 0;
+    if (row.district == -1 || alive <= 0) return;
+    const auto check = [&](const BoostPlayer& player) {
+        const auto met = static_cast<std::uint32_t>(player.majors_met());
+        if (static_cast<Int>(met * 100u) / alive >= row.num_items && player.districts(row.district))
+            TriggerBoost(row, &player);
+    };
+    check(first);
+    if (second) check(*second);
+}
+
+// Linux XP2 RVA 0x2843f20
+void BoostManager::CheckNumCityStatesMet(const BoostPlayer& first, const BoostPlayer* second,
+                                         const BoostRule& row) const {
+    if (!second) return;
+    if (first.minors_met() >= row.num_items) TriggerBoost(row, &first);
+    if (second->minors_met() >= row.num_items) TriggerBoost(row, second);
+}
+
+// Linux XP2 RVA 0x2b823d0
+Int BoostPlayer::GetNumUniqueDistrictsCompleted(bool specialty) const {
+    const auto& score = *stats->score;
+    Int total = 0;
+    for (std::size_t i = 0; i < score.district_definitions.size(); ++i) {
+        const auto type = static_cast<Int>(i);
+        if (specialty && !score.IsSpecialtyDistrict(type)) continue;
+        if (score.GetNumDistrictsOfType(type, false, false, true) > 0) ++total;
+    }
+    return total;
+}
+
+// Linux XP2 RVA 0x2844010
+void BoostManager::CheckUniqueSpecialtyDistricts(Int owner, const BoostRule& row) const {
+    const auto player = FindPlayer(owner);
+    if (player && player->stats && player->stats->score &&
+        player->GetNumUniqueDistrictsCompleted(true) >= row.num_items) TriggerBoost(row, &*player);
+}
+
+// Linux XP2 RVA 0x2844540
+void BoostManager::OnCampDestroyed(Int type, const BoostUnit& unit, const BoostRule& row) const {
+    if (!parent || type != parent->barbarian_camp) return;
+    const auto player = FindPlayer(unit.owner);
+    TriggerBoost(row, player ? &*player : nullptr);
+}
+
+// Linux XP2 RVA 0x28445a0
+void BoostManager::OnCityPopulationChanged(Int owner, const City& city, Int, const BoostRule& row) const {
+    const auto player = FindPlayer(owner);
+    Int population = city.GetPopulation();
+    if (row.kind == 29) {
+        if (!player || !player->stats || !player->stats->score) return;
+        population = player->stats->score->GetPopulation();
+    }
+    if (population >= row.num_items) TriggerBoost(row, player ? &*player : nullptr);
+}
+
+// Linux XP2 RVA 0x2844630
+void BoostManager::OnCivsMet(const BoostPlayer& first, const BoostPlayer& second,
+                              const BoostRule& row) const {
+    if (!first.major || !second.major) return;
+    TriggerBoost(row, &first);
+    TriggerBoost(row, &second);
+}
+
+// Linux XP2 RVA 0x2844870
+void BoostManager::OnEncounterUnit(Int owner, Int type, const BoostRule& row) const {
+    if (row.unit == -1 || !SameUnit(row.unit, type)) return;
+    const auto player = FindPlayer(owner);
+    TriggerBoost(row, player ? &*player : nullptr);
+}
+
+// Linux XP2 RVA 0x2844a40
+void BoostManager::PlayerResourceCheck(const BoostPlayer& player, Int resource,
+        const plot_yield::Plot& plot, const BoostRule& row) const {
+    if (row.resource == -1 || row.improvement == -1 || row.kind != 11 ||
+        plot.owner != player.effects.player || row.resource != resource) return;
+    for (const Int valid : row.valid_improvements) {
+        if (valid == plot.GetImprovementType() && !plot.IsImprovementPillaged())
+            TriggerBoost(row, &player);
     }
 }
 
@@ -270,13 +729,48 @@ void BoostManager::OnCulturvatedCivic(Int owner, civics::CivicId id, const Boost
     TriggerBoost(row, player ? &*player : nullptr);
 }
 
-// Local dispatch of the acquisition subset of the global signals.
+// Linux XP2 RVA 0x2844ca0
+void BoostManager::TriggerFromPlayer(Int owner, const BoostRule& row) const {
+    const auto player = FindPlayer(owner);
+    TriggerBoost(row, player ? &*player : nullptr);
+}
+
+// Linux XP2 RVA 0x2844cd0
+void BoostManager::TriggerFromPlot(const plot_yield::Plot& plot, const BoostRule& row) const {
+    if (plot.owner == -1) return;
+    const auto player = FindPlayer(plot.owner);
+    TriggerBoost(row, player ? &*player : nullptr);
+}
+
+// Linux XP2 RVA 0x2844d20
+void BoostManager::TriggerFromUnit(const BoostUnit& unit, const BoostRule& row) const {
+    const auto player = FindPlayer(unit.owner);
+    TriggerBoost(row, player ? &*player : nullptr);
+}
+
+// Linux XP2 RVA 0x2844d50
+void BoostManager::OnUnitCreated(const BoostUnit& unit, const BoostRule& row) const {
+    if (row.unit == -1) return;
+    const auto owner = FindPlayer(unit.owner);
+    if (!owner) return;
+    const Int build = owner->build_unit(row.unit);
+    if (!SameUnit(row.unit, unit.type) || owner->units_of_type(build) < row.num_items) return;
+    const auto player = FindPlayer(unit.owner);
+    TriggerBoost(row, player ? &*player : nullptr);
+}
+
+// Linux XP2 RVA 0x2844e40
+void BoostManager::OnArtifactExtracted(const BoostUnit& unit, const BoostRule& row) const {
+    const auto player = FindPlayer(unit.owner);
+    TriggerBoost(row, player ? &*player : nullptr);
+}
+
 void BoostManager::TechAcquired(Int owner, TechId id) const {
-    for (const auto& row : tech_listeners_) OnResearchedTech(owner, id, row);
+    signals.technology.Emit(owner, id);
 }
 
 void BoostManager::CivicAcquired(Int owner, civics::CivicId id) const {
-    for (const auto& row : civic_listeners_) OnCulturvatedCivic(owner, id, row);
+    signals.civic.Emit(owner, id);
 }
 
 } // namespace c6::research

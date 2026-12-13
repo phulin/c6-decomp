@@ -1,4 +1,7 @@
 #include "c6/research_init.hpp"
+#include "c6/score.hpp"
+#include "c6/stats.hpp"
+#include "c6/trade.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -228,14 +231,15 @@ void listeners() {
            "both references, no second award");
 
     IDs order;
-    manager.requirements = {[&] { order.push_back(1); }, {}, [&] { order.push_back(2); }};
-    manager.handles = {[&] {
+    auto set = std::make_shared<requirements::TestAll>();
+    manager.requirements = {{set, [&] { order.push_back(1); }}, {}, {set, [&] { order.push_back(2); }}};
+    manager.handles.push_back([&] {
         expect(manager.requirements.empty(), "requirements released before handles");
         order.push_back(3);
         manager.parent = nullptr;
-    }};
+    });
     manager.Reset();
-    expect(manager.parent == &world && order == IDs{1, 2, 3} && manager.handles.empty(),
+    expect(manager.parent == &world && order == IDs{1, 2, 3} && manager.handles.size() == 2,
            "reset restores original parent and renews listeners");
     techs.Reset(t);
     culture = civics::PlayerCulture(c);
@@ -256,7 +260,7 @@ void listeners() {
     manager.TriggerBoost({10, 0, -1, 0, 0}, &player);
     expect(!techs.boost_triggered[0] && !culture.boost_triggered[0], "already acquired");
     world.game_present = false;
-    manager.requirements = {[&] { order.push_back(4); }};
+    manager.requirements = {{set, [&] { order.push_back(4); }}};
     manager.handles = {[&] { order.push_back(5); }};
     manager.Uninitialize();
     manager.TechAcquired(3, 0);
@@ -266,6 +270,441 @@ void listeners() {
     world.game_present = true;
     manager.Uninitialize();
     expect(order == IDs{1, 2, 3, 4}, "deferred requirement unsubscribe");
+}
+
+struct BoostFixture {
+    Random random;
+    GameTechs t;
+    civics::GameCulture c;
+    PlayerTechs a{t}, b{t};
+    civics::PlayerCulture culture{c};
+    ResearchEffects first{.player = 1}, second{.player = 2}, third{.player = 3};
+    Treasury treasury{1};
+    congress::Player congress;
+    score::Player score;
+    stats::Stats stats{treasury, congress}, other_stats{treasury, congress};
+    BoostPlayer players[3]{{a, culture, first, false, false, true, &stats},
+                           {b, culture, second, false, false, true, &other_stats},
+                           {b, culture, third}};
+    BoostWorld world{t, c};
+    BoostManager manager;
+    IDs lookups, awards;
+
+    BoostFixture() {
+        t.definitions.resize(64, {40});
+        for (int i = 0; i < 64; ++i) t.boosts.push_back({i, 50});
+        t.InitializeNewGame(random);
+        a.Reset(t);
+        b.Reset(t);
+        stats.score = &score;
+        world.player = [&](int owner) -> std::optional<BoostPlayer> {
+            lookups.push_back(owner);
+            if (owner == 1 || owner == 2) return players[owner - 1];
+            return {};
+        };
+        first.boost = [&](BoostReport report, int id, int, int) {
+            if (report == BoostReport::triggered) awards.push_back(id);
+        };
+        second.boost = [&](BoostReport report, int id, int, int) {
+            if (report == BoostReport::triggered) awards.push_back(-id);
+        };
+        manager.Initialize(&world);
+    }
+
+    void bind(std::vector<BoostRule> rows) {
+        world.definitions = std::move(rows);
+        manager.Reset();
+        a.Reset(t);
+        b.Reset(t);
+        awards.clear();
+        lookups.clear();
+    }
+};
+
+BoostRule rule(int kind, int count = 1, int unit = -1) {
+    return {.kind = kind, .technology = kind, .num_items = count, .unit = unit};
+}
+
+void combat_boosts() {
+    BoostFixture f;
+    auto& m = f.manager;
+    BoostUnit attacker{1, 4}, defender{2, 5};
+    BoostDistrict district{2, 3, true};
+    const auto specific = rule(49, 1, 7);
+    const auto with = rule(5, 1, 4);
+    const auto barb = rule(37, 2);
+    f.world.same_or_replacement = [](int actual, int base) {
+        return actual == base || (actual == 5 && base == 7);
+    };
+    m.CheckKillSpecificUnit({&attacker, &defender}, rule(49));
+    m.CheckKillSpecificUnit({nullptr, &defender}, specific);
+    expect(f.lookups.empty(), "specific target needs reference and attacking unit");
+    m.CheckKillSpecificUnit({&attacker, &defender}, specific);
+    expect(f.lookups == IDs{1} && f.awards.empty(), "owner resolved before target death");
+    defender.dead = true;
+    m.CheckKillSpecificUnit({&attacker, &defender}, specific);
+    expect(f.awards == IDs{49}, "specific replacement killed");
+
+    m.CheckKillWith({&attacker, &defender}, rule(5));
+    defender.dead = false;
+    m.CheckKillWith({&attacker, &defender}, with);
+    expect(f.awards == IDs{49}, "surviving target");
+    m.CheckKillWith({&attacker, &defender, nullptr, &district}, with);
+    expect(f.awards == IDs{49, 5}, "max damage district also qualifies");
+    attacker.dead = true;
+    m.CheckKillWith({&attacker, &defender}, rule(5, 1, 7));
+    expect(f.awards == IDs{49, 5, -5}, "defending replacement kills attacker");
+    f.bind({with});
+    defender = {2, 4, true};
+    m.CheckKillWith({&attacker, &defender}, with);
+    expect(f.awards == IDs{5} && f.lookups == IDs{1}, "attacker wins simultaneous match");
+
+    m.CheckNumBarbKills({&attacker, &defender}, barb);
+    attacker.barbarian = defender.barbarian = true;
+    m.CheckNumBarbKills({&attacker}, barb);
+    expect(!f.stats.GetBarbariansKilled() && !f.other_stats.GetBarbariansKilled(),
+           "nonbarbarian deaths and absent killer");
+    m.CheckNumBarbKills({&attacker, nullptr, nullptr, &district}, barb);
+    district.owner = 1;
+    m.CheckNumBarbKills({nullptr, &defender, &district}, barb);
+    expect(f.stats.GetBarbariansKilled() == 1 && f.other_stats.GetBarbariansKilled() == 1,
+           "both district fallbacks");
+    m.CheckNumBarbKills({&attacker, &defender, &district, &district}, barb);
+    expect(f.awards == IDs{5, -37, 37}, "credit opposing units in dead member order");
+
+    defender.type = 5;
+    f.bind({specific, with, barb});
+    m.signals.combat.Emit({&attacker, &defender});
+    m.signals.combat.Emit({&attacker, &defender});
+    expect(f.awards == IDs{49, 5, -37, 37} && f.stats.GetBarbariansKilled() == 4 &&
+           f.other_stats.GetBarbariansKilled() == 4 && !f.random.calls,
+           "ordered listeners and stats advance after award");
+}
+
+void unit_boosts() {
+    BoostFixture f;
+    auto& m = f.manager;
+    BoostUnit unit{1, 8};
+    const auto own = rule(9, 2, 3);
+    auto two = rule(3, 100, 3);
+    two.unit2 = 4;
+    IDs order;
+    f.players[0].build_unit = [&](int type) { order.push_back(type); return type + 5; };
+    int count = 1;
+    f.players[0].units_of_type = [&](int type) { order.push_back(-type); return count; };
+    f.world.same_or_replacement = [&](int base, int actual) {
+        order.push_back(100);
+        return base == 3 && actual == 8;
+    };
+    m.OnUnitCreated(unit, rule(9));
+    m.OnUnitCreated({1, 3}, own);
+    m.OnUnitCreated(unit, own);
+    expect(order == IDs{3, 100, 3, 100, -8} && f.awards.empty(), "lookup before matching and counting");
+    count = 2;
+    f.lookups.clear();
+    m.OnUnitCreated(unit, own);
+    expect(f.lookups == IDs{1, 1} && f.awards == IDs{9}, "resolve owner again before award");
+    order.clear();
+    count = 0;
+    m.CheckForTwoUnitTypes(unit, own);
+    m.CheckForTwoUnitTypes(unit, two);
+    expect(order == IDs{3, 4, -3, -4} && !f.a.boost_triggered[3], "count both original IDs");
+    count = 2;
+    m.CheckForTwoUnitTypes(unit, two);
+    m.OnEncounterUnit(1, 7, rule(1, 1, 3));
+    expect(f.awards == IDs{9, 3}, "positive pair and failed encounter");
+    m.OnEncounterUnit(1, 8, rule(1, 1, 3));
+    f.world.barbarian_camp = 6;
+    m.OnCampDestroyed(5, unit, rule(6));
+    expect(f.awards == IDs{9, 3, 1}, "encounter replacement and camp mismatch");
+    m.OnCampDestroyed(6, unit, rule(6));
+    expect(f.a.boost_triggered[6], "camp owner");
+
+    combat::MeleeUnit corps{}, army{};
+    corps.combat = army.combat = 1;
+    corps.formation = combat::MilitaryFormation::corps;
+    army.formation = combat::MilitaryFormation::army;
+    stats::Unit military[]{{corps, 3, 2}, {army, 3, 2}, {army, 3, 0}, {corps, 3, 0}};
+    f.stats.units = military;
+    m.CheckNumLandUnits(unit, rule(28, 3));
+    m.CheckNumArmies(unit, rule(61, 3));
+    m.CheckNumCorps(unit, rule(47, 2));
+    expect(f.awards == IDs{9, 3, 1, 6}, "land excludes naval, corps excludes fleets");
+    m.CheckNumLandUnits(unit, rule(28, 2));
+    m.CheckNumArmies(unit, rule(61, 2));
+    m.CheckNumCorps(unit, rule(47));
+    expect(f.awards == IDs{9, 3, 1, 6, 28, 61, 47}, "armadas count as armies");
+
+    f.bind({rule(1, 1, 3), rule(2, 1, 3), two, rule(6), own, rule(28), rule(47), rule(61)});
+    m.signals.unit_encountered.Emit(1, 8);
+    m.signals.camp_destroyed.Emit(6, unit);
+    m.signals.unit_created.Emit(unit);
+    expect(f.awards == IDs{1, 6, 2, 3, 9, 28, 47, 61}, "creation and encounter callbacks");
+    f.a.Reset(f.t);
+    f.awards.clear();
+    m.signals.army_formed.Emit(unit);
+    m.signals.corps_formed.Emit(unit);
+    expect(f.awards == IDs{61, 47}, "formation signals");
+}
+
+void city_boosts() {
+    BoostFixture f;
+    auto& m = f.manager;
+    City small{3, 0}, large{4, 0};
+    CityBuildings buildings{};
+    score::CityView cities[]{{small, buildings}, {large, buildings}};
+    f.score.cities = cities;
+    BoostDistrict district{1, 1};
+    m.OnCityPopulationChanged(1, small, 10, rule(30, 4));
+    m.OnCityPopulationChanged(1, large, 10, rule(29, 8));
+    m.CheckNumCities(district, rule(22, 3));
+    expect(f.awards.empty(), "current population replaces event delta");
+    m.OnCityPopulationChanged(1, large, -1, rule(30, 4));
+    m.OnCityPopulationChanged(1, small, -2, rule(29, 7));
+    m.CheckNumCities(district, rule(22, 2));
+    expect(f.awards == IDs{30, 29, 22}, "city and empire thresholds");
+
+    score::DistrictDefinition definitions[]{{false}, {true}, {true}, {true}};
+    score::District districts[]{{0, true, false}, {1, true, false}, {1, true, true},
+                                {2, false, false}, {3, true, true}};
+    int replacements[]{0, 1, 1, 3};
+    f.score.district_definitions = definitions;
+    f.score.districts = districts;
+    f.score.build_districts = replacements;
+    expect(f.players[0].GetNumUniqueDistrictsCompleted(true) == 2 &&
+           f.players[0].GetNumUniqueDistrictsCompleted(false) == 3, "unique completed incl pillaged");
+    m.CheckUniqueSpecialtyDistricts(1, rule(33, 3));
+    auto typed = rule(20, 2);
+    typed.district = 2;
+    m.CheckNumDistricts({1, 2}, typed);
+    expect(f.awards.size() == 3, "wrong replacement and insufficient unique types");
+    m.CheckUniqueSpecialtyDistricts(1, rule(33, 2));
+    m.CheckNumDistricts(district, typed);
+    expect(f.awards == IDs{30, 29, 22, 33, 20}, "specialties and replacement type");
+
+    Map map{44, 26, true, false};
+    trade::Manager trade{map};
+    f.world.trade = &trade;
+    WorkerCityID from{1, 4}, to{2, 8};
+    trade.cities = {{from}, {to}};
+    f.lookups.clear();
+    m.CheckNumTradeRoutes({-1, 2}, from, rule(19, 0));
+    m.CheckNumTradeRoutes(from, to, rule(19));
+    expect(f.lookups.empty(), "missing and insufficient origin skip lookup");
+    trade.graph.AddPath(from, to, {1, 2});
+    trade.graph.AddRoute(from, to, {});
+    m.CheckNumTradeRoutes(to, from, rule(19));
+    m.CheckNumTradeRoutes(from, from, rule(19));
+    expect(f.lookups == IDs{1} && f.a.boost_triggered[19], "only origin outgoing total matters");
+    f.bind({rule(29, 7), rule(30, 3), typed, rule(22), rule(33), rule(19)});
+    m.signals.population_changed.Emit(1, small, 0);
+    m.signals.district_constructed.Emit(district);
+    m.signals.trade_route.Emit(from, to);
+    expect(f.awards == IDs{29, 30, 20, 22, 33, 19}, "city listeners");
+}
+
+void contact_boosts() {
+    BoostFixture f;
+    auto& m = f.manager;
+    auto& first = f.players[0];
+    auto& second = f.players[1];
+    auto meet = rule(0);
+    meet.technology = 4;
+    first.major = false;
+    m.OnCivsMet(first, second, meet);
+    first.major = true;
+    second.major = false;
+    m.OnCivsMet(first, second, meet);
+    expect(f.awards.empty(), "both must be major");
+    second.major = true;
+    m.OnCivsMet(first, second, meet);
+    expect(f.awards == IDs{4, -4}, "major award ordering");
+
+    first.minors_met = [] { return 2; };
+    second.minors_met = [] { return 1; };
+    m.CheckNumCityStatesMet(first, nullptr, rule(35, 2));
+    expect(f.awards.size() == 2, "city state listener needs other player");
+    m.CheckNumCityStatesMet(first, &second, rule(35, 2));
+    expect(f.awards == IDs{4, -4, 35}, "minor totals checked independently");
+
+    auto percent = rule(13, 67);
+    percent.district = 3;
+    m.CheckPercentCivsMetAndDistrict(first, &second, percent);
+    f.world.alive_majors = f.players;
+    m.CheckPercentCivsMetAndDistrict(first, &second, rule(13));
+    first.majors_met = [] { return 2; };
+    second.majors_met = [] { return 3; };
+    int queries = 0;
+    first.districts = [&](int id) { ++queries; return id == 3; };
+    second.districts = [](int) { return 0; };
+    m.CheckPercentCivsMetAndDistrict(first, &second, percent);
+    expect(!queries && f.awards.size() == 3, "truncate percentage before district query");
+    percent.num_items = 66;
+    m.CheckPercentCivsMetAndDistrict(first, nullptr, percent);
+    expect(queries == 1 && f.a.boost_triggered[13], "single owner district path");
+    second.districts = first.districts;
+    f.bind({meet, rule(35), percent});
+    m.signals.players_met.Emit(first, second);
+    expect(f.awards == IDs{4, -4, 35, -35, 13, -13}, "pair signal award order");
+    f.a.Reset(f.t);
+    m.signals.district_constructed.Emit({1, 9});
+    expect(f.a.boost_triggered[13] && f.lookups == IDs{1}, "district listener checks owner alone");
+}
+
+void resource_boosts() {
+    BoostFixture f;
+    auto& m = f.manager;
+    auto row = rule(11, 99);
+    row.improvement = 4;
+    row.resource = 6;
+    row.valid_improvements = {7, 8, 8};
+    plot_yield::Plot plot{.owner = 1, .improvement = 8};
+    const auto check = [&](const BoostRule& test) { m.PlayerResourceCheck(f.players[0], 6, plot, test); };
+    auto wrong = row;
+    wrong.kind = 21;
+    check(wrong);
+    wrong = row;
+    wrong.improvement = -1;
+    check(wrong);
+    wrong = row;
+    wrong.resource = -1;
+    check(wrong);
+    m.PlayerResourceCheck(f.players[0], 5, plot, row);
+    plot.owner = 2;
+    check(row);
+    plot.owner = 1;
+    plot.pillaged = true;
+    check(row);
+    plot.pillaged = false;
+    plot.improvement = 4;
+    check(row);
+    expect(f.awards.empty(), "references, resource, owner, pillage and valid improvements");
+    plot.improvement = 8;
+    check(row);
+    expect(f.awards == IDs{11}, "accept any valid improvement and suppress duplicate award");
+    f.bind({row, rule(21), rule(18)});
+    IDs calls;
+    f.world.improvement = [&](const plot_yield::Plot& p, int type, const BoostRule& r) {
+        expect(&p == &plot, "forward plot");
+        calls.push_back(100 * r.kind + type);
+    };
+    m.signals.resource_revealed.Emit(f.players[0], 6, plot);
+    m.signals.improvement_constructed.Emit(plot, 9);
+    m.signals.plot_acquired.Emit(plot);
+    m.signals.repaired.Emit(plot, 4);
+    expect(calls == IDs{1109, 2109, 2108, 2104} && f.awards == IDs{11, 18}, "improvement subscriptions");
+}
+
+void owner_boosts() {
+    BoostFixture f;
+    auto& m = f.manager;
+    BoostUnit unit{1, 2};
+    m.TriggerFromPlot({}, rule(18));
+    expect(f.lookups.empty(), "no player lookup for unowned plot");
+    m.TriggerFromPlayer(1, rule(8));
+    m.TriggerFromUnit(unit, rule(17));
+    m.TriggerFromPlot({.owner = 1}, rule(18));
+    m.OnArtifactExtracted(unit, rule(43));
+    expect(f.awards == IDs{8, 17, 18, 43}, "owner resolution");
+    f.bind({rule(8), rule(17), rule(25), rule(32), rule(36), rule(43), rule(51)});
+    m.signals.natural_wonder.Emit(1);
+    m.signals.pillaged.Emit(unit);
+    m.signals.conquered_city.Emit(1);
+    m.signals.pantheon.Emit(1);
+    m.signals.religion.Emit(1);
+    m.signals.artifact_extracted.Emit(unit);
+    m.signals.national_park.Emit(1);
+    expect(f.awards == IDs{8, 17, 25, 32, 36, 43, 51}, "direct owner callbacks");
+}
+
+void registration() {
+    BoostFixture f;
+    auto& m = f.manager;
+    using enum BoostSignal;
+    using Binding = std::pair<int, BoostSignal>;
+    std::vector<Binding> subscribed, removed;
+    f.world.subscribe = [&](BoostSignal signal, const BoostRule& row) {
+        subscribed.emplace_back(row.kind, signal);
+        return [&, binding = subscribed.back()] { removed.push_back(binding); };
+    };
+    std::vector<BoostRule> rows;
+    for (int i = -1; i <= 64; ++i) rows.push_back(rule(i));
+    f.bind(rows);
+    expect(m.handles.size() == 73 && subscribed == std::vector<Binding>{
+        {4, building_constructed}, {7, city_founded}, {12, improvement_constructed},
+        {14, gold_changed}, {15, unit_created}, {15, gold_changed}, {16, building_constructed},
+        {23, unit_promoted}, {24, unit_promoted}, {26, government_changed}, {26, policy_enacted},
+        {27, war_declared}, {31, building_constructed}, {34, continent_discovered},
+        {40, policy_enacted}, {41, building_constructed}, {42, building_constructed},
+        {44, alliance_declared}, {45, city_religion_changed}, {46, district_constructed},
+        {50, research_agreement}, {52, building_themed}, {53, war_declared},
+        {54, improvement_constructed}, {54, district_constructed}, {55, great_person_activated},
+        {56, city_religion_changed}, {57, player_activation}, {58, player_activation},
+        {59, suzerain_changed}, {60, unit_created}, {60, improvement_constructed},
+        {62, alliance_declared}, {62, alliance_level_changed}, {63, government_changed}},
+        "all switch values, external subscription order, null names and unused kind 48");
+    m.Uninitialize();
+    expect(removed == subscribed, "ordinary handles preserve registration order");
+    m.signals.natural_wonder.Emit(1);
+    expect(f.lookups.empty(), "removed local listener");
+
+    // A host binding can join a local signal between two stock callbacks.
+    f.world.subscribe = [&](BoostSignal signal, const BoostRule& row) -> BoostHandle {
+        if (signal != unit_created) return {};
+        return m.signals.unit_created.Subscribe([&, kind = row.kind](const BoostUnit&) {
+            f.awards.push_back(kind);
+        });
+    };
+    f.bind({rule(28, 0), rule(15), rule(61, 0)});
+    m.signals.unit_created.Emit({1, 4});
+    expect(f.awards == IDs{28, 15, 61}, "host and local callbacks interleave by definition order");
+    m.Uninitialize();
+    m.signals.unit_created.Emit({1, 4});
+    expect(f.awards.size() == 3, "detach mixed subscriptions");
+}
+
+void requirement_boosts() {
+    BoostFixture f;
+    auto& m = f.manager;
+    auto first = std::make_shared<requirements::TestAll>();
+    auto second = std::make_shared<requirements::TestAll>();
+    f.world.alive_majors = f.players;
+    IDs requests;
+    f.world.requirement_set = [&](const BoostPlayer& player, std::string_view id) -> BoostSet {
+        expect(id == "condition", "nonempty requirement ID");
+        requests.push_back(player.effects.player);
+        if (&player == &f.players[0]) return first;
+        if (&player == &f.players[1]) return second;
+        return {};
+    };
+    auto row = rule(38);
+    row.requirement_set = "condition";
+    f.bind({rule(38), row});
+    expect(requests == IDs{1, 2, 3} && m.requirements.size() == 2, "one set per alive major, skip missing");
+    first->SetState(requirements::MetOnce, true);
+    first->SetState(requirements::NeverMet, true);
+    expect(f.awards.empty(), "ignore triggered and unmet states");
+    second->SetState(requirements::AlwaysMet, true);
+    expect(f.awards == IDs{-38} && m.requirements.size() == 2, "nonfront subscriber remains");
+    m.RemoveRequirement(second.get());
+    expect(m.requirements.size() == 2, "no search past front");
+    m.requirements.push_back({});
+    first->SetState(requirements::Met, true);
+    expect(f.awards == IDs{-38, 38} && m.requirements.size() == 1 &&
+           m.requirements.front().set == second, "front removal and null compaction");
+    m.RemoveRequirement(second.get());
+    f.b.Reset(f.t);
+    second->SetState(requirements::Met, true);
+    expect(m.requirements.empty() && !f.b.boost_triggered[38], "removed listener stays detached");
+    m.Reset();
+    expect(m.requirements.size() == 2 && !f.b.boost_triggered[38], "no initial state poll");
+    f.a.Reset(f.t);
+    f.players[0].scratch = true;
+    first->SetState(requirements::AlwaysMet, true);
+    expect(!f.a.boost_triggered[38] && m.requirements.size() == 1, "live flags and removal after rejected award");
+    m.Uninitialize();
+    second->SetState(requirements::AlwaysMet, true);
+    expect(!f.b.boost_triggered[38], "uninitialize detaches requirement");
 }
 
 template<class Game>
@@ -313,6 +752,14 @@ int main(int argc, char** argv) {
         draws();
         random_graphs();
         listeners();
+        combat_boosts();
+        unit_boosts();
+        city_boosts();
+        contact_boosts();
+        resource_boosts();
+        owner_boosts();
+        registration();
+        requirement_boosts();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;
