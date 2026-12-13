@@ -1,5 +1,6 @@
 #include "c6/research_init.hpp"
 #include "c6/research_catalog.hpp"
+#include "c6/relations.hpp"
 #include "c6/relics.hpp"
 #include "c6/research_stream.hpp"
 #include "c6/message_stream.hpp"
@@ -992,6 +993,272 @@ void owner_boosts() {
     expect(f.awards == IDs{8, 17, 25, 32, 36, 43, 51}, "direct owner callbacks");
 }
 
+void map_boosts() {
+    test::ConstructionFixture game;
+    BoostFixture f;
+    auto& m = f.manager;
+    auto& signals = game.game.GetSignals();
+    f.world.game_signals = &signals;
+    f.world.build = &game.builder;
+    const int slots[]{1, 0, 2};
+    f.world.district_air_slots = slots;
+    auto& plot = game.plot;
+    plot.owner = 1;
+    plot.continent = 3;
+    auto& tile = game.cities.plots.at(game.p->index);
+    tile.improvement_owner = 2;
+    game.builder.definitions.resize(2);
+    game.builder.definitions[1].air_slots = 1;
+    plot.improvement = 1;
+    auto& first = game.cities.players[1];
+    game.cities.players[2].home_continent = -1;
+    plot_yield::DistrictState state{0};
+    plot.district = &state;
+    const auto index = game.p->index;
+    auto air = rule(54);
+    first.home_continent = 4;
+    m.CheckAirbaseForeignContinent(index, air);
+    state.type = 1;
+    m.CheckAirbaseForeignContinent(index, air);
+    state.type = 2;
+    first.home_continent = -1;
+    m.CheckAirbaseForeignContinent(index, air);
+    first.home_continent = 3;
+    m.CheckAirbaseForeignContinent(index, air);
+    expect(f.awards.empty(), "district overrides improvement, center, slots, unknown and domestic capital");
+    first.home_continent = 2;
+    m.CheckAirbaseForeignContinent(index, air);
+    plot.district = nullptr;
+    tile.improvement_owner = -1;
+    m.CheckAirbaseForeignContinent(index, air);
+    expect(f.awards == IDs{54}, "district credits plot owner, missing improvement owner skipped");
+    tile.improvement_owner = 2;
+    m.CheckAirbaseForeignContinent(index, air);
+    expect(f.awards == IDs{54, -54}, "improvement owner can have an unknown capital continent");
+
+    found_city::Record city{{1, 41}, game.grants.State(1).religion};
+    city.identity.location = {5, 6};
+    tile.water = true;
+    tile.landmass = 4;
+    game.cities.landmass_sizes[4] = 9;
+    m.CheckCoastalCity(city, false, rule(7));
+    game.cities.landmass_sizes[4] = 10;
+    f.lookups.clear();
+    m.CheckCoastalCity(city, true, rule(7));
+    expect(f.lookups.empty() && f.awards.size() == 2, "copied city and sea below default minimum");
+    m.CheckCoastalCity(city, false, rule(7));
+    expect(f.awards.back() == 7, "coastal land at minimum water size");
+
+    auto appeal = rule(46, 4);
+    BoostDistrict site{1, 2, false, index};
+    plot.appeal = 4;
+    m.CheckDistrictMinAppeal(site, appeal);
+    appeal.district = 1;
+    m.CheckDistrictMinAppeal(site, appeal);
+    game.defs.districts[1].replaced_by = {2};
+    plot.appeal = 3;
+    m.CheckDistrictMinAppeal(site, appeal);
+    expect(f.awards.size() == 3, "missing and unrelated references, replacement below appeal");
+    plot.appeal = 4;
+    m.CheckDistrictMinAppeal(site, appeal);
+    expect(f.awards.back() == 46, "replacement district qualifies at minimum appeal");
+
+    f.congress.id = 1;
+    f.world.barbarian_camp = 0;
+    plot.pillaged = true;
+    m.CheckNumImprovements(plot, 1, rule(12));
+    plot_yield::Plot unowned;
+    m.CheckNumImprovements(unowned, 1, rule(12, 0));
+    expect(f.awards.size() == 4, "unowned and pillaged plots");
+    plot.pillaged = false;
+    m.CheckNumImprovements(plot, 99, rule(12));
+    expect(f.awards.back() == 12, "improved tile count ignores construction type");
+
+    auto both = rule(60, 99, 5);
+    IDs queries;
+    f.players[0].build_unit = [&](int id) { queries.push_back(id); return 9; };
+    int count = 0;
+    f.players[0].units_of_type = [&](int id) { queries.push_back(id); return count; };
+    m.CheckUnitAndImprovement(1, both);
+    both.improvement = 1;
+    m.CheckUnitAndImprovement(-1, both);
+    m.CheckUnitAndImprovement(1, both);
+    expect(queries == IDs{5, 9} && f.awards.size() == 5, "reference guards and replacement count");
+    count = 1;
+    both.resource = 0;
+    m.CheckUnitAndImprovement(1, both);
+    plot.resource = 0;
+    plot.owner = 2;
+    m.CheckUnitAndImprovement(1, both);
+    expect(f.awards.size() == 5, "resource and plot owner must match");
+    plot.owner = 1;
+    plot.pillaged = true;
+    m.CheckUnitAndImprovement(1, both);
+    expect(f.awards.back() == 60, "combined condition includes pillaged improvements");
+
+    f.bind({rule(7), rule(12), appeal, air, both});
+    const auto calls = f.random.GetCallCount();
+    signals.city_built.Emit(&city, false);
+    plot.pillaged = false;
+    signals.improvement_constructed.Emit(game.p, {99, 2, -1, false});
+    plot.district = &state;
+    DistrictWork work{state, index};
+    signals.district_constructed.Emit(&work, false);
+    expect(f.awards == IDs{7, 12, -54, 60, 46, 54}, "live construction order and event owner selection");
+    both.resource = -1;
+    plot.resource = -1;
+    f.bind({both});
+    initialization::StartingUnit unit{1, 4, 1};
+    signals.unit_created.Emit(&unit, nullptr);
+    expect(f.awards == IDs{60} && f.random.GetCallCount() == calls, "unit signal, optional resource, no draws");
+    f.world.game_signals = nullptr;
+    f.bind({rule(12), air, both, appeal});
+    plot.district = nullptr;
+    m.signals.improvement_constructed.Emit(plot, 1);
+    plot.district = &state;
+    m.signals.district_constructed.Emit(site);
+    expect(f.awards == IDs{12, -54, 60, 54, 46}, "local signals use the same plot and row order");
+    m.Uninitialize();
+}
+
+void player_boosts() {
+    test::ConstructionFixture game;
+    BoostFixture f;
+    auto& m = f.manager;
+    auto& signals = game.game.GetSignals();
+    f.world.game_signals = &signals;
+    f.world.religions = &game.religions;
+    f.world.policies = &game.policies;
+    const std::uint32_t tiers[]{0x11111111, 0xf0000000};
+    f.world.government_tier_hashes = tiers;
+    game.policies.governments.resize(1);
+    auto& government = game.policies.governments.front();
+    government.hash = 0x12345678;
+    auto tier = rule(63);
+    m.CheckGovernmentTier(&f.players[0], 0, tier);
+    tier.government_tier_hash = tiers[1];
+    m.CheckGovernmentTier(&f.players[0], 0, tier);
+    government.tier = 3;
+    m.CheckGovernmentTier(&f.players[0], 0, tier);
+    government.tier = 0;
+    m.CheckGovernmentTier(&f.players[0], 0, tier);
+    government.tier = 1;
+    m.CheckGovernmentTier(nullptr, 0, tier);
+    m.CheckGovernmentTier(&f.players[0], -1, tier);
+    m.CheckGovernmentTier(&f.players[0], 2, tier);
+    expect(f.awards.empty(), "missing government, player, unresolved or wrong tier");
+    m.CheckGovernmentTier(&f.players[0], government.hash, tier);
+    expect(f.awards == IDs{63}, "government and tier hashes");
+
+    auto& grant = game.grants.State(1);
+    grant.statistics = &f.stats;
+    grant.build_units = {1};
+    game.config.slots[1].level = initialization::major;
+    game.processor.players[1].valid = true;
+    const auto bound = game.grants.FindBoostPlayer(1);
+    auto& roster = game.game.players[1];
+    expect(bound && bound->roster == &roster && bound->major && bound->stats == &f.stats &&
+           bound->build_unit(0) == 1 && bound->units_of_type(1) == 0, "starting grant player bindings");
+    game.grants.State(initialization::Initializer::scratch_id);
+    expect(game.grants.FindBoostPlayer(initialization::Initializer::scratch_id)->scratch,
+           "starting grants preserve the scratch player exclusion");
+    f.players[0].roster = bound->roster;
+    roster.found_continents = {true, false, false};
+    m.OnContinentDiscovered(1, 2, rule(34));
+    expect(f.awards.size() == 1, "first continent");
+    roster.found_continents[1] = true;
+    m.OnContinentDiscovered(1, 2, rule(34));
+    expect(f.awards.back() == 34, "discovery reads live flags independently of event continent");
+
+    plot_yield::GreatPeople people{{{0, 1}, {1, 2}}};
+    f.score.id = 1;
+    f.score.great_people = &people;
+    m.CheckGreatPersonCount({1, 9}, rule(55, 2));
+    expect(f.awards.size() == 2, "foreign Great Person excluded");
+    people.timeline.push_back({2, 1});
+    m.CheckGreatPersonCount({1, 9}, rule(55, 2));
+    expect(f.awards.back() == 55, "earned count spans classes");
+
+    religion::PlayerReligion owner{1};
+    religion::ReligionStats stats{owner, game.religions};
+    f.score.faith = &stats;
+    game.religions.religions.Edit().push_back({3, 1, {5, 6}});
+    religion::CityReligion* cities[]{&game.city.faith};
+    game.religions.ever_alive_cities = cities;
+    m.CheckNumCitiesFollowingYourReligion(4, rule(45, 0));
+    m.CheckNumCitiesFollowingYourReligion(3, rule(45));
+    expect(f.awards.size() == 3, "missing religion and no following cities");
+    game.city.faith.majority = 3;
+    m.CheckNumCitiesFollowingYourReligion(3, rule(45));
+    expect(f.awards.back() == 45, "foreign city credits founder");
+
+    f.bind({rule(34), rule(45), rule(55, 2), tier});
+    signals.find_new_continent.Emit(1, 1);
+    game.religions.city_changed_religion.Emit(&game.city.faith, 4, 3);
+    initialization::StartingUnit unit{1, 9, 0};
+    signals.great_person_created.Emit(&unit, 4, 2, 100);
+    signals.government_enacted.Emit(1, 0);
+    expect(f.awards == IDs{34, 45, 55, 63}, "live discovery, new majority, creation and government");
+    m.Uninitialize();
+}
+
+void diplomatic_boosts() {
+    BoostFixture f;
+    auto& m = f.manager;
+    f.players[0].major = false;
+    m.OnDOW(1, 2, 0, rule(27));
+    m.OnAllianceDeclared(1, 2, rule(44));
+    f.players[0].major = true;
+    f.players[1].major = false;
+    m.OnAllianceDeclared(1, 2, rule(44));
+    for (auto war : {0xfb189687u, 0x01f4de45u, 0x1d3fe969u, 0x4396d725u, 0x73b8c966u})
+        m.OnDOW(1, 2, war, rule(53));
+    m.OnDOW(1, 2, 0, rule(44));
+    expect(f.awards.empty(), "major checks, unrelated kind and excluded war hashes");
+    m.OnDOW(1, 2, 0, rule(27));
+    m.OnDOW(1, 2, 0x1d3fe968, rule(53));
+    f.players[1].major = true;
+    m.OnAllianceDeclared(1, 2, rule(44));
+    expect(f.awards == IDs{-27, 53, 44, -44}, "war target, initiator, then both major allies");
+
+    diplomacy::DiplomaticRelations relations{4};
+    diplomacy::PlayerDiplomacy players[4];
+    for (int id = 0; id < 4; ++id) {
+        players[id].player = id;
+        relations.players[id] = &players[id];
+        players[id].alliance_points.resize(4);
+    }
+    relations.level_two = 10;
+    relations.level_three = 20;
+    f.world.relations = &relations;
+    f.world.alive_majors = f.players;
+    players[1].alliance_points[2] = 20;
+    players[1].alliance_points[3] = 9;
+    relations.alliance_types.at(relations.index(1, 3)) = 1;
+    f.lookups.clear();
+    m.HaveAllianceLevelNum(-1, 2, rule(62, 2));
+    m.HaveAllianceLevelNum(1, -1, rule(62, 2));
+    expect(f.lookups.empty(), "missing alliance participant before either lookup");
+    m.HaveAllianceLevelNum(1, 2, rule(62, 2));
+    expect(f.awards.size() == 4, "inactive high level and active low level");
+    players[1].alliance_points[3] = 10;
+    m.HaveAllianceLevelNum(1, 2, rule(62, 2));
+    expect(f.awards.back() == 62, "third-party active alliance qualifies independently");
+
+    initialization::GameSignals live;
+    f.world.game_signals = &live;
+    f.bind({rule(27), rule(53), rule(44), rule(62, 2)});
+    live.war_declared.Emit(1, 2, 0, true);
+    m.signals.alliance_declared.Emit(1, 2);
+    expect(f.awards == IDs{-27, 53, 44, -44, 62}, "declaration callbacks in row order");
+    relations.alliance_types.at(relations.index(2, 3)) = 1;
+    players[2].alliance_points[3] = 10;
+    m.signals.alliance_level_changed.Emit(1, 2);
+    expect(f.awards.back() == -62, "level event rescans both participants");
+    m.Uninitialize();
+    expect(live.war_declared.Empty() && m.signals.alliance_declared.Empty(), "detach live and local listeners");
+}
+
 void registration() {
     BoostFixture f;
     auto& m = f.manager;
@@ -1006,17 +1273,10 @@ void registration() {
     for (int i = -1; i <= 64; ++i) rows.push_back(rule(i));
     f.bind(rows);
     expect(m.handles.size() == 73 && subscribed == std::vector<Binding>{
-        {7, city_founded}, {12, improvement_constructed},
         {14, gold_changed}, {15, unit_created}, {15, gold_changed},
         {23, unit_promoted}, {24, unit_promoted}, {26, government_changed}, {26, policy_enacted},
-        {27, war_declared}, {34, continent_discovered},
-        {40, policy_enacted},
-        {44, alliance_declared}, {45, city_religion_changed}, {46, district_constructed},
-        {50, research_agreement}, {53, war_declared},
-        {54, improvement_constructed}, {54, district_constructed}, {55, great_person_activated},
-        {56, city_religion_changed}, {57, player_activation}, {58, player_activation},
-        {59, suzerain_changed}, {60, unit_created}, {60, improvement_constructed},
-        {62, alliance_declared}, {62, alliance_level_changed}, {63, government_changed}},
+        {40, policy_enacted}, {50, research_agreement}, {56, city_religion_changed},
+        {57, player_activation}, {58, player_activation}, {59, suzerain_changed}},
         "all switch values, external subscription order, null names and unused kind 48");
     m.Uninitialize();
     expect(removed == subscribed, "ordinary handles preserve registration order");
@@ -1151,6 +1411,9 @@ int main(int argc, char** argv) {
         contact_boosts();
         resource_boosts();
         owner_boosts();
+        map_boosts();
+        player_boosts();
+        diplomatic_boosts();
         registration();
         requirement_boosts();
     } catch (const std::exception& error) {
@@ -1206,16 +1469,6 @@ void test_0x283eb80() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x283eb80";
 }
-// XP2 test 0x2842da0
-void test_0x2842da0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2842da0";
-}
-// XP2 test 0x2842ed0
-void test_0x2842ed0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2842ed0";
-}
 // XP2 test 0x2843050
 void test_0x2843050() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -1225,21 +1478,6 @@ void test_0x2843050() {
 void test_0x2843100() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2843100";
-}
-// XP2 test 0x2843160
-void test_0x2843160() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2843160";
-}
-// XP2 test 0x2843750
-void test_0x2843750() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2843750";
-}
-// XP2 test 0x2843940
-void test_0x2843940() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2843940";
 }
 // XP2 test 0x2843af0
 void test_0x2843af0() {
@@ -1261,11 +1499,6 @@ void test_0x2844070() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2844070";
 }
-// XP2 test 0x28440a0
-void test_0x28440a0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28440a0";
-}
 // XP2 test 0x2844120
 void test_0x2844120() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -1276,25 +1509,10 @@ void test_0x2844180() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2844180";
 }
-// XP2 test 0x2844300
-void test_0x2844300() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2844300";
-}
-// XP2 test 0x2844750
-void test_0x2844750() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2844750";
-}
 // XP2 test 0x28447e0
 void test_0x28447e0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x28447e0";
-}
-// XP2 test 0x2844690
-void test_0x2844690() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2844690";
 }
 // XP2 test 0x2844c20
 void test_0x2844c20() {
@@ -1305,21 +1523,6 @@ void test_0x2844c20() {
 void test_0x2844e70() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2844e70";
-}
-// XP2 test 0x2844ec0
-void test_0x2844ec0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2844ec0";
-}
-// XP2 test 0x2844f00
-void test_0x2844f00() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2844f00";
-}
-// XP2 test 0x2845060
-void test_0x2845060() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2845060";
 }
 // XP2 test 0x2842390
 void test_0x2842390() {

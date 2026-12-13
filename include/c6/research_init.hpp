@@ -3,6 +3,10 @@
 #include "c6/civics.hpp"
 #include "c6/requirements.hpp"
 
+namespace c6::builder { struct World; }
+namespace c6::diplomacy { struct DiplomaticRelations; }
+namespace c6::religion { struct GameReligion; }
+namespace c6::policies { struct Rules; }
 namespace c6::found_city { struct Record; }
 namespace c6::stats { struct Stats; }
 namespace c6::trade { struct Manager; }
@@ -34,6 +38,7 @@ struct BoostRule {
     std::vector<std::int32_t> valid_improvements{}; // Resource definition order.
     std::string requirement_set{};
     std::int32_t building = -1;
+    std::optional<std::uint32_t> government_tier_hash{};
 };
 
 // Resolved signal inputs. A missing combat member is different from a
@@ -46,6 +51,7 @@ struct BoostUnit {
 struct BoostDistrict {
     std::int32_t owner, type;
     bool max_damage = false;
+    std::int32_t plot = -1;
 };
 
 struct BoostCombat {
@@ -68,16 +74,18 @@ struct BoostPlayer {
     std::function<std::int32_t(std::int32_t)> districts{};
     std::function<std::int32_t(std::int32_t)> build_unit{}, units_of_type{};
 
+    const initialization::Player* roster = nullptr;
+
     [[nodiscard]] std::int32_t GetNumUniqueDistrictsCompleted(bool specialty) const;
 };
 
 // Signals whose remaining Boost::Manager callbacks need host bindings.
 enum class BoostSignal {
-    city_founded, improvement_constructed, gold_changed,
-    unit_created, unit_promoted, government_changed, policy_enacted, war_declared,
-    continent_discovered, alliance_declared, city_religion_changed, district_constructed,
-    research_agreement, great_person_activated, player_activation,
-    suzerain_changed, alliance_level_changed
+    gold_changed,
+    unit_created, unit_promoted, government_changed, policy_enacted,
+    city_religion_changed,
+    research_agreement, player_activation,
+    suzerain_changed
 };
 
 using BoostSet = std::shared_ptr<requirements::SimpleRequirementSet>;
@@ -103,6 +111,12 @@ struct BoostWorld {
     initialization::GameSignals* game_signals = nullptr;
     // Adapter for builder::World::OnImprovementConstructed.
     std::function<void(const plot_yield::Plot&, std::int32_t, const BoostRule&)> improvement{};
+    const builder::World* build = nullptr;
+    std::span<const std::int32_t> district_air_slots{};
+    religion::GameReligion* religions = nullptr;
+    const diplomacy::DiplomaticRelations* relations = nullptr;
+    const policies::Rules* policies = nullptr;
+    std::span<const std::uint32_t> government_tier_hashes{};
 };
 
 // Local game signals retain only the arguments read by these listeners.
@@ -122,6 +136,12 @@ struct BoostSignals {
     requirements::Signal<const BoostPlayer&, Id, const plot_yield::Plot&> resource_revealed;
     requirements::Signal<const plot_yield::Plot&, Id> improvement_constructed, repaired;
     requirements::Signal<const plot_yield::Plot&> plot_acquired;
+    requirements::Signal<found_city::Record*, bool> city_built;
+    requirements::Signal<Id, Id> continent_discovered, alliance_declared, alliance_level_changed,
+        government_enacted;
+    requirements::Signal<Id, Id, std::uint32_t, bool> war_declared;
+    requirements::Signal<const BoostUnit&> great_person_created;
+    requirements::Signal<Id> city_changed_religion;
     requirements::Signal<Id> natural_wonder, pantheon, religion, national_park, conquered_city;
 };
 
@@ -142,6 +162,18 @@ struct BoostManager {
     void Reset();
     void RemoveRequirement(const requirements::SimpleRequirementSet*);
     void TriggerBoost(const BoostRule&, const BoostPlayer*) const;
+    void CheckAirbaseForeignContinent(std::int32_t plot, const BoostRule&) const;
+    void CheckCoastalCity(const found_city::Record&, bool copied, const BoostRule&) const;
+    void CheckGreatPersonCount(const BoostUnit&, const BoostRule&) const;
+    void CheckDistrictMinAppeal(const BoostDistrict&, const BoostRule&) const;
+    void CheckNumImprovements(const plot_yield::Plot&, std::int32_t type, const BoostRule&) const;
+    void CheckNumCitiesFollowingYourReligion(std::int32_t religion, const BoostRule&) const;
+    void CheckUnitAndImprovement(std::int32_t owner, const BoostRule&) const;
+    void OnAllianceDeclared(std::int32_t first, std::int32_t second, const BoostRule&) const;
+    void OnDOW(std::int32_t initiator, std::int32_t target, std::uint32_t war, const BoostRule&) const;
+    void OnContinentDiscovered(std::int32_t owner, std::int32_t continent, const BoostRule&) const;
+    void HaveAllianceLevelNum(std::int32_t first, std::int32_t second, const BoostRule&) const;
+    void CheckGovernmentTier(const BoostPlayer*, std::int32_t government, const BoostRule&) const;
     void CheckForTwoUnitTypes(const BoostUnit&, const BoostRule&) const;
     void CheckKillSpecificUnit(const BoostCombat&, const BoostRule&) const;
     void CheckKillWith(const BoostCombat&, const BoostRule&) const;
@@ -204,20 +236,10 @@ public:
     // XP2 declaration 0x283eb80  stock game-access
     GameCore::Game::Instance & EditParent();
 private:
-    // XP2 declaration 0x2842da0  stock behavior
-    void CheckAirbaseForeignContinent(const GameCore::Map::Plot::Instance * plot, const GameCore::Definition::BoostReference & kBoost);
-    // XP2 declaration 0x2842ed0  stock behavior
-    void CheckCoastalCity(const GameCore::City::Instance * city, bool bCopiedCity, const GameCore::Definition::BoostReference & kBoost);
     // XP2 declaration 0x2843050
     void CheckGoldAndUnit(GameCore::PlayerTypes ePlayer, const GameCore::Definition::BoostReference & kBoost);
     // XP2 declaration 0x2843100
     void CheckGoldProfit(GameCore::PlayerTypes ePlayer, const GameCore::Definition::BoostReference & kBoost);
-    // XP2 declaration 0x2843160  stock behavior
-    void CheckGreatPersonCount(const GameCore::Unit::Instance * unit, const GameCore::Definition::BoostReference & kBoost);
-    // XP2 declaration 0x2843750  stock behavior
-    void CheckDistrictMinAppeal(const GameCore::District::Instance * district, const GameCore::Definition::BoostReference & kBoost);
-    // XP2 declaration 0x2843940  stock behavior
-    void CheckNumImprovements(GameCore::Map::Plot::Instance * plot, GameCore::ImprovementTypes eImprovement, const GameCore::Definition::BoostReference & kBoost);
     // XP2 declaration 0x2843af0
     void CheckNumPolicies(GameCore::Player::Instance * pPlayer, const GameCore::Definition::BoostReference & kBoost);
     // XP2 declaration 0x2843d60
@@ -226,30 +248,16 @@ private:
     void CheckNumCityStatesSuzerain(GameCore::Player::Instance * pPlayer, const GameCore::Definition::BoostReference & kBoost);
     // XP2 declaration 0x2844070
     void CheckNationalPark(GameCore::PlayerTypes ePlayer, GameCore::PlotCoord plotcoord, const GameCore::Definition::BoostReference & kBoost);
-    // XP2 declaration 0x28440a0  stock behavior
-    void CheckNumCitiesFollowingYourReligion(GameCore::ReligionTypes religion, const GameCore::Definition::BoostReference & kBoost);
     // XP2 declaration 0x2844120
     void CheckTurnNumber(const GameCore::Player::Instance * player, const GameCore::Definition::BoostReference & kBoost);
     // XP2 declaration 0x2844180
     void CheckResourceRevealed(const GameCore::Player::Instance * player, const GameCore::Definition::BoostReference & kBoost);
-    // XP2 declaration 0x2844300  stock behavior
-    void CheckUnitAndImprovement(GameCore::PlayerTypes ePlayer, const GameCore::Definition::BoostReference & kBoost);
-    // XP2 declaration 0x2844750  stock behavior
-    void OnAllianceDeclared(const GameCore::Player::Instance * pPlayerOne, const GameCore::Player::Instance * pPlayerTwo, const GameCore::Definition::BoostReference & kBoost);
     // XP2 declaration 0x28447e0
     void OnResearchAgreement(const GameCore::Player::Instance * pPlayerOne, const GameCore::Player::Instance * pPlayerTwo, const GameCore::Definition::BoostReference & kBoost);
-    // XP2 declaration 0x2844690  stock behavior
-    void OnDOW(const GameCore::Player::Instance * pInitiator, const GameCore::Player::Instance * pTarget, GameCore::WarTypes eWarType, const GameCore::Definition::BoostReference & kBoost);
     // XP2 declaration 0x2844c20
     void OnPolicyEnacted(GameCore::Player::Instance * pPlayer, GameCore::PolicyTypes policy, const GameCore::Definition::BoostReference & kBoost);
     // XP2 declaration 0x2844e70
     void OnHaveMajorityReligion(GameCore::City::Instance * city, GameCore::ReligionTypes eReligion, const GameCore::Definition::BoostReference & kBoost);
-    // XP2 declaration 0x2844ec0  stock behavior
-    void OnContinentDiscovered(GameCore::PlayerTypes player, GameCore::ContinentTypes continent, const GameCore::Definition::BoostReference & kBoost);
-    // XP2 declaration 0x2844f00  stock behavior
-    void HaveAllianceLevelNum(GameCore::PlayerTypes ePlayer1, GameCore::PlayerTypes ePlayer2, const GameCore::Definition::BoostReference & kBoost);
-    // XP2 declaration 0x2845060  stock behavior
-    void CheckGovernmentTier(GameCore::Player::Instance * pPlayer, GameCore::GovernmentTypes eGovernment, const GameCore::Definition::BoostReference & kBoost);
     // XP2 declaration 0x2842390
     void PublishTelemetry(const GameCore::Player::Instance * player, const char * systemBoosted);
 #endif // XP2 scaffold

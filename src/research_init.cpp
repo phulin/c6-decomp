@@ -1,4 +1,6 @@
 #include "c6/research_init.hpp"
+#include "c6/builder.hpp"
+#include "c6/relations.hpp"
 #include "c6/relics.hpp"
 #include "c6/found_city.hpp"
 #include "c6/player_events.hpp"
@@ -527,6 +529,30 @@ void BoostManager::Initialize(BoostWorld* game) {
                                            : signals.building_constructed;
     using enum BoostSignal;
     using Plot = plot_yield::Plot;
+    auto* live = game->game_signals;
+    auto& built = live ? live->city_built : signals.city_built;
+    auto& wars = live ? live->war_declared : signals.war_declared;
+    auto& discovery = live ? live->find_new_continent : signals.continent_discovered;
+    auto& enacted = live ? live->government_enacted : signals.government_enacted;
+    const auto improvement = [&](auto callback) {
+        if (live && game->build) {
+            keep(live->improvement_constructed.Subscribe(
+                [game, callback](const Map::Plot* plot, const builder::Parameters& params) {
+                    if (plot) callback(game->build->yields.plots.at(plot->index), params.type, plot->index);
+                }));
+        } else {
+            keep(signals.improvement_constructed.Subscribe(
+                [callback](const Plot& plot, Int type) { callback(plot, type, -1); }));
+        }
+    };
+    const auto district = [&](auto callback) {
+        if (live && game->build) {
+            keep(live->district_constructed.Subscribe([game, callback](DistrictWork* work, bool) {
+                if (work) callback(BoostDistrict{work->GetOwner(game->build->yields),
+                                                 work->state.type, false, work->plot});
+            }));
+        } else keep(signals.district_constructed.Subscribe(callback));
+    };
     for (const auto& row : game->definitions) {
         const auto external = [&](BoostSignal signal) {
             if (game->subscribe) keep(game->subscribe(signal, row));
@@ -571,7 +597,13 @@ void BoostManager::Initialize(BoostWorld* game) {
                 // Linux XP2 RVA 0x28457a0
                 [this, row](Int type, const BoostUnit& unit) { OnCampDestroyed(type, unit, row); }));
             break;
-        case 7: external(city_founded); break;
+        case 7:
+            keep(built.Subscribe(
+                // Linux XP2 RVA 0x2848e00
+                [this, row](found_city::Record* city, bool copied) {
+                    if (city) CheckCoastalCity(*city, copied, row);
+                }));
+            break;
         case 8:
             keep(signals.natural_wonder.Subscribe(
                 // Linux XP2 RVA 0x2846170
@@ -597,7 +629,11 @@ void BoostManager::Initialize(BoostWorld* game) {
                     PlayerResourceCheck(player, resource, plot, row);
                 }));
             break;
-        case 12: external(improvement_constructed); break;
+        case 12:
+            improvement(
+                // Linux XP2 RVA 0x2848750
+                [this, row](const Plot& plot, Int type, Int) { CheckNumImprovements(plot, type, row); });
+            break;
         case 13:
             keep(signals.players_met.Subscribe(
                 // Linux XP2 RVA 0x2848280
@@ -663,7 +699,11 @@ void BoostManager::Initialize(BoostWorld* game) {
                 [this, row](Int city_owner) { TriggerFromPlayer(city_owner, row); }));
             break;
         case 26: external(government_changed); external(policy_enacted); break;
-        case 27: external(war_declared); break;
+        case 27:
+            keep(wars.Subscribe(
+                // Linux XP2 RVA 0x2848b10
+                [this, row](Int a, Int b, std::uint32_t war, bool) { OnDOW(a, b, war, row); }));
+            break;
         case 28:
             keep(signals.unit_created.Subscribe(
                 // Linux XP2 RVA 0x2847550
@@ -700,7 +740,11 @@ void BoostManager::Initialize(BoostWorld* game) {
                 // Linux XP2 RVA 0x2847910
                 [this, row](const BoostDistrict& district) { CheckUniqueSpecialtyDistricts(district.owner, row); }));
             break;
-        case 34: external(continent_discovered); break;
+        case 34:
+            keep(discovery.Subscribe(
+                // Linux XP2 RVA 0x2845d90
+                [this, row](Int owner, Int continent) { OnContinentDiscovered(owner, continent, row); }));
+            break;
         case 35:
             keep(signals.players_met.Subscribe(
                 // Linux XP2 RVA 0x2848190
@@ -760,9 +804,26 @@ void BoostManager::Initialize(BoostWorld* game) {
                 // Linux XP2 RVA 0x28455c0
                 [this, row](const BoostUnit& unit) { OnArtifactExtracted(unit, row); }));
             break;
-        case 44: external(alliance_declared); break;
-        case 45: external(city_religion_changed); break;
-        case 46: external(district_constructed); break;
+        case 44:
+            keep(signals.alliance_declared.Subscribe(
+                // Linux XP2 RVA 0x2846350
+                [this, row](Int a, Int b) { OnAllianceDeclared(a, b, row); }));
+            break;
+        case 45:
+            if (game->religions) {
+                keep(game->religions->city_changed_religion.Subscribe(
+                    // Linux XP2 RVA 0x2846bc0
+                    [this, row](const religion::CityReligion*, Int, Int current) {
+                        CheckNumCitiesFollowingYourReligion(current, row);
+                    }));
+            } else keep(signals.city_changed_religion.Subscribe(
+                [this, row](Int current) { CheckNumCitiesFollowingYourReligion(current, row); }));
+            break;
+        case 46:
+            district(
+                // Linux XP2 RVA 0x2846620
+                [this, row](const BoostDistrict& site) { CheckDistrictMinAppeal(site, row); });
+            break;
         case 47:
             keep(signals.unit_created.Subscribe(
                 // Linux XP2 RVA 0x2846cb0
@@ -790,13 +851,52 @@ void BoostManager::Initialize(BoostWorld* game) {
                     CheckNumThemedBuildings(city, type, row);
                 }));
             break;
-        case 53: external(war_declared); break;
-        case 54: external(improvement_constructed); external(district_constructed); break;
-        case 55: external(great_person_activated); break;
+        case 53:
+            keep(wars.Subscribe(
+                // Linux XP2 RVA 0x2845e80
+                [this, row](Int a, Int b, std::uint32_t war, bool) { OnDOW(a, b, war, row); }));
+            break;
+        case 54:
+            improvement(
+                // Linux XP2 RVA 0x28453d0
+                [this, game, row](const Plot& plot, Int, Int index) {
+                    if (index == -1 && game->build) {
+                        const auto& plots = game->build->yields.plots;
+                        const auto it = std::ranges::find_if(plots, [&](const Plot& p) { return &p == &plot; });
+                        if (it != plots.end()) index = static_cast<Int>(it - plots.begin());
+                    }
+                    CheckAirbaseForeignContinent(index, row);
+                });
+            district(
+                // Linux XP2 RVA 0x28454c0
+                [this, row](const BoostDistrict& site) { CheckAirbaseForeignContinent(site.plot, row); });
+            break;
+        case 55:
+            if (live) {
+                keep(live->great_person_created.Subscribe(
+                    // Linux XP2 RVA 0x2847460
+                    [this, row](initialization::StartingUnit* unit, Int, Int, Int) {
+                        if (unit) CheckGreatPersonCount({unit->GetOwner(), unit->type}, row);
+                    }));
+            } else keep(signals.great_person_created.Subscribe(
+                [this, row](const BoostUnit& unit) { CheckGreatPersonCount(unit, row); }));
+            break;
         case 56: external(city_religion_changed); break;
         case 57: case 58: external(player_activation); break;
         case 59: external(suzerain_changed); break;
-        case 60: external(unit_created); external(improvement_constructed); break;
+        case 60:
+            if (live) {
+                keep(live->unit_created.Subscribe(
+                    // Linux XP2 RVA 0x2849490
+                    [this, row](initialization::StartingUnit* unit, const found_city::Record*) {
+                        if (unit) CheckUnitAndImprovement(unit->GetOwner(), row);
+                    }));
+            } else keep(signals.unit_created.Subscribe(
+                [this, row](const BoostUnit& unit) { CheckUnitAndImprovement(unit.owner, row); }));
+            improvement(
+                // Linux XP2 RVA 0x2849590
+                [this, row](const Plot& plot, Int, Int) { CheckUnitAndImprovement(plot.GetOwner(), row); });
+            break;
         case 61:
             keep(signals.unit_created.Subscribe(
                 // Linux XP2 RVA 0x28468f0
@@ -805,8 +905,22 @@ void BoostManager::Initialize(BoostWorld* game) {
                 // Linux XP2 RVA 0x28469e0
                 [this, row](const BoostUnit& unit) { CheckNumArmies(unit, row); }));
             break;
-        case 62: external(alliance_declared); external(alliance_level_changed); break;
-        case 63: external(government_changed); break;
+        case 62:
+            keep(signals.alliance_declared.Subscribe(
+                // Linux XP2 RVA 0x2849690
+                [this, row](Int a, Int b) { HaveAllianceLevelNum(a, b, row); }));
+            keep(signals.alliance_level_changed.Subscribe(
+                // Linux XP2 RVA 0x28497b0
+                [this, row](Int a, Int b) { HaveAllianceLevelNum(a, b, row); }));
+            break;
+        case 63:
+            keep(enacted.Subscribe(
+                // Linux XP2 RVA 0x28498d0
+                [this, row](Int owner, Int government) {
+                    const auto player = FindPlayer(owner);
+                    CheckGovernmentTier(player ? &*player : nullptr, government, row);
+                }));
+            break;
         }
     }
 }
@@ -880,6 +994,152 @@ bool MatchesBuilding(const found_city::Record& city, Int reference, Int type) {
     return build != -1 && build == type;
 }
 } // namespace
+
+// Linux XP2 RVA 0x2842da0
+void BoostManager::CheckAirbaseForeignContinent(Int index, const BoostRule& row) const {
+    if (!parent || !parent->build || index < 0) return;
+    const auto& build = *parent->build;
+    const auto& plot = build.yields.plots.at(index);
+    const Int district = plot.GetDistrictType();
+    Int owner = plot.GetOwner();
+    if (district == -1) {
+        owner = build.game.plots.at(index).GetImprovementOwner();
+        if (plot.GetImprovementType() == -1 || owner == -1) return;
+    }
+    const auto player = FindPlayer(owner);
+    if (!player) return;
+    if (district != -1) {
+        if (static_cast<unsigned>(district) >= parent->district_air_slots.size() ||
+            parent->district_air_slots[district] <= 0 ||
+            plot.IsCity(build.yields.defs)) return;
+    } else if (build.definitions.at(plot.GetImprovementType()).air_slots <= 0) return;
+    const auto cities = build.game.players.find(owner);
+    if (cities == build.game.players.end()) return;
+    const Int capital = cities->second.home_continent;
+    if (district != -1 && capital == -1) return;
+    if (capital != plot.GetContinentType()) TriggerBoost(row, &*player);
+}
+
+// Linux XP2 RVA 0x2842ed0
+void BoostManager::CheckCoastalCity(const found_city::Record& city, bool copied, const BoostRule& row) const {
+    if (copied || !parent || !parent->build) return;
+    const auto player = FindPlayer(city.key.owner);
+    const auto& cities = parent->build->game;
+    const auto* plot = city.GetPlot(parent->build->yields.map);
+    if (plot && cities.IsCoastalLand(*plot, -1)) TriggerBoost(row, player ? &*player : nullptr);
+}
+
+// Linux XP2 RVA 0x2843160
+void BoostManager::CheckGreatPersonCount(const BoostUnit& unit, const BoostRule& row) const {
+    const auto player = FindPlayer(unit.owner);
+    if (player && player->stats && player->stats->score &&
+        player->stats->score->GetNumGreatPeopleEarned() >= row.num_items) TriggerBoost(row, &*player);
+}
+
+// Linux XP2 RVA 0x2843750
+void BoostManager::CheckDistrictMinAppeal(const BoostDistrict& district, const BoostRule& row) const {
+    if (row.district == -1 || !parent || !parent->build) return;
+    const auto player = FindPlayer(district.owner);
+    const auto& yields = parent->build->yields;
+    if (!player || !yields.defs.AreSameOrReplacement(row.district, district.type)) return;
+    const auto* plot = yields.map.GetPlot(district.plot);
+    if (plot && yields.GetAppeal(*plot) >= row.num_items) TriggerBoost(row, &*player);
+}
+
+// Linux XP2 RVA 0x2843940
+void BoostManager::CheckNumImprovements(const plot_yield::Plot& plot, Int, const BoostRule& row) const {
+    if (plot.GetOwner() == -1) return;
+    const auto player = FindPlayer(plot.GetOwner());
+    if (player && player->stats && parent->build &&
+        player->stats->GetNumImprovedTiles(parent->build->yields, parent->barbarian_camp) >= row.num_items)
+        TriggerBoost(row, &*player);
+}
+
+// Linux XP2 RVA 0x28440a0
+void BoostManager::CheckNumCitiesFollowingYourReligion(Int type, const BoostRule& row) const {
+    if (!parent || !parent->religions) return;
+    const auto* religion = parent->religions->GetReligion(type);
+    if (!religion) return;
+    const auto player = FindPlayer(religion->founder);
+    const auto* score = player && player->stats ? player->stats->score : nullptr;
+    if (score && score->faith && score->faith->GetNumCitiesFollowingReligion(true) >= row.num_items)
+        TriggerBoost(row, &*player);
+}
+
+// Linux XP2 RVA 0x2844300
+void BoostManager::CheckUnitAndImprovement(Int owner, const BoostRule& row) const {
+    if (row.unit == -1 || row.improvement == -1 || owner == -1) return;
+    const auto player = FindPlayer(owner);
+    if (!player || !player->build_unit || !player->units_of_type || !parent->build) return;
+    if (player->units_of_type(player->build_unit(row.unit)) <= 0) return;
+    const auto& yields = parent->build->yields;
+    for (Int x = 0; x < yields.map.GetGridWidth(); ++x) {
+        for (Int y = 0; y < yields.map.GetGridHeight(); ++y) {
+            const auto& plot = yields.plots.at(yields.map.GetPlot(x, y)->index);
+            if (plot.GetOwner() == owner && plot.GetImprovementType() == row.improvement &&
+                (row.resource == -1 || row.resource == plot.resource)) TriggerBoost(row, &*player);
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2844690
+void BoostManager::OnDOW(Int initiator, Int target, std::uint32_t war, const BoostRule& row) const {
+    if (row.kind == 53) {
+        switch (war) {
+        case 0xfb189687: case 0x01f4de45: case 0x1d3fe969: case 0x4396d725: case 0x73b8c966:
+            return;
+        }
+        TriggerFromPlayer(initiator, row);
+    } else if (row.kind == 27) {
+        const auto first = FindPlayer(initiator);
+        if (first && first->major) TriggerFromPlayer(target, row);
+    }
+}
+
+// Linux XP2 RVA 0x2844750
+void BoostManager::OnAllianceDeclared(Int first, Int second, const BoostRule& row) const {
+    const auto a = FindPlayer(first);
+    const auto b = FindPlayer(second);
+    if (!a || !b || !a->major || !b->major) return;
+    TriggerBoost(row, &*a);
+    TriggerBoost(row, &*b);
+}
+
+// Linux XP2 RVA 0x2844ec0
+void BoostManager::OnContinentDiscovered(Int owner, Int, const BoostRule& row) const {
+    const auto player = FindPlayer(owner);
+    if (player && player->roster && player->roster->HasFoundAnyNewContinent()) TriggerBoost(row, &*player);
+}
+
+// Linux XP2 RVA 0x2844f00
+void BoostManager::HaveAllianceLevelNum(Int first, Int second, const BoostRule& row) const {
+    if (first == -1 || second == -1 || !parent || !parent->relations) return;
+    const auto a = FindPlayer(first);
+    const auto b = FindPlayer(second);
+    const auto& relations = *parent->relations;
+    const auto check = [&](Int owner, const std::optional<BoostPlayer>& player) {
+        if (!player) return;
+        for (const auto& other : parent->alive_majors) {
+            const Int id = other.effects.player;
+            const auto& diplomacy = relations.player(owner);
+            if (diplomacy.GetAllianceLevelWithPlayer(id, relations) >= row.num_items &&
+                diplomacy.HasAllied(id, relations)) TriggerBoost(row, &*player);
+        }
+    };
+    check(first, a);
+    check(second, b);
+}
+
+// Linux XP2 RVA 0x2845060
+void BoostManager::CheckGovernmentTier(const BoostPlayer* player, Int government, const BoostRule& row) const {
+    if (!player || government == -1 || !row.government_tier_hash || !parent || !parent->policies) return;
+    const auto& rules = *parent->policies;
+    const auto index = rules.GetGovernmentIndex(government);
+    if (index == -1) return;
+    const auto tier = rules.governments.at(index).tier;
+    if (static_cast<unsigned>(tier) < parent->government_tier_hashes.size() &&
+        parent->government_tier_hashes[tier] == *row.government_tier_hash) TriggerBoost(row, player);
+}
 
 // Linux XP2 RVA 0x2843570
 void BoostManager::CheckNumBuildings(const found_city::Record& city, Int type, const BoostRule& row) const {
@@ -1240,14 +1500,6 @@ const GameCore::Game::Instance & c6::research::BoostManager::GetParent() const {
 GameCore::Game::Instance & c6::research::BoostManager::EditParent() {
     throw "TODO: reconstruct 0x283eb80";
 }
-// XP2 pending 0x2842da0
-void c6::research::BoostManager::CheckAirbaseForeignContinent(const GameCore::Map::Plot::Instance * plot, const GameCore::Definition::BoostReference & kBoost) {
-    throw "TODO: reconstruct 0x2842da0";
-}
-// XP2 pending 0x2842ed0
-void c6::research::BoostManager::CheckCoastalCity(const GameCore::City::Instance * city, bool bCopiedCity, const GameCore::Definition::BoostReference & kBoost) {
-    throw "TODO: reconstruct 0x2842ed0";
-}
 // XP2 pending 0x2843050
 void c6::research::BoostManager::CheckGoldAndUnit(GameCore::PlayerTypes ePlayer, const GameCore::Definition::BoostReference & kBoost) {
     throw "TODO: reconstruct 0x2843050";
@@ -1255,18 +1507,6 @@ void c6::research::BoostManager::CheckGoldAndUnit(GameCore::PlayerTypes ePlayer,
 // XP2 pending 0x2843100
 void c6::research::BoostManager::CheckGoldProfit(GameCore::PlayerTypes ePlayer, const GameCore::Definition::BoostReference & kBoost) {
     throw "TODO: reconstruct 0x2843100";
-}
-// XP2 pending 0x2843160
-void c6::research::BoostManager::CheckGreatPersonCount(const GameCore::Unit::Instance * unit, const GameCore::Definition::BoostReference & kBoost) {
-    throw "TODO: reconstruct 0x2843160";
-}
-// XP2 pending 0x2843750
-void c6::research::BoostManager::CheckDistrictMinAppeal(const GameCore::District::Instance * district, const GameCore::Definition::BoostReference & kBoost) {
-    throw "TODO: reconstruct 0x2843750";
-}
-// XP2 pending 0x2843940
-void c6::research::BoostManager::CheckNumImprovements(GameCore::Map::Plot::Instance * plot, GameCore::ImprovementTypes eImprovement, const GameCore::Definition::BoostReference & kBoost) {
-    throw "TODO: reconstruct 0x2843940";
 }
 // XP2 pending 0x2843af0
 void c6::research::BoostManager::CheckNumPolicies(GameCore::Player::Instance * pPlayer, const GameCore::Definition::BoostReference & kBoost) {
@@ -1284,10 +1524,6 @@ void c6::research::BoostManager::CheckNumCityStatesSuzerain(GameCore::Player::In
 void c6::research::BoostManager::CheckNationalPark(GameCore::PlayerTypes ePlayer, GameCore::PlotCoord plotcoord, const GameCore::Definition::BoostReference & kBoost) {
     throw "TODO: reconstruct 0x2844070";
 }
-// XP2 pending 0x28440a0
-void c6::research::BoostManager::CheckNumCitiesFollowingYourReligion(GameCore::ReligionTypes religion, const GameCore::Definition::BoostReference & kBoost) {
-    throw "TODO: reconstruct 0x28440a0";
-}
 // XP2 pending 0x2844120
 void c6::research::BoostManager::CheckTurnNumber(const GameCore::Player::Instance * player, const GameCore::Definition::BoostReference & kBoost) {
     throw "TODO: reconstruct 0x2844120";
@@ -1296,21 +1532,9 @@ void c6::research::BoostManager::CheckTurnNumber(const GameCore::Player::Instanc
 void c6::research::BoostManager::CheckResourceRevealed(const GameCore::Player::Instance * player, const GameCore::Definition::BoostReference & kBoost) {
     throw "TODO: reconstruct 0x2844180";
 }
-// XP2 pending 0x2844300
-void c6::research::BoostManager::CheckUnitAndImprovement(GameCore::PlayerTypes ePlayer, const GameCore::Definition::BoostReference & kBoost) {
-    throw "TODO: reconstruct 0x2844300";
-}
-// XP2 pending 0x2844750
-void c6::research::BoostManager::OnAllianceDeclared(const GameCore::Player::Instance * pPlayerOne, const GameCore::Player::Instance * pPlayerTwo, const GameCore::Definition::BoostReference & kBoost) {
-    throw "TODO: reconstruct 0x2844750";
-}
 // XP2 pending 0x28447e0
 void c6::research::BoostManager::OnResearchAgreement(const GameCore::Player::Instance * pPlayerOne, const GameCore::Player::Instance * pPlayerTwo, const GameCore::Definition::BoostReference & kBoost) {
     throw "TODO: reconstruct 0x28447e0";
-}
-// XP2 pending 0x2844690
-void c6::research::BoostManager::OnDOW(const GameCore::Player::Instance * pInitiator, const GameCore::Player::Instance * pTarget, GameCore::WarTypes eWarType, const GameCore::Definition::BoostReference & kBoost) {
-    throw "TODO: reconstruct 0x2844690";
 }
 // XP2 pending 0x2844c20
 void c6::research::BoostManager::OnPolicyEnacted(GameCore::Player::Instance * pPlayer, GameCore::PolicyTypes policy, const GameCore::Definition::BoostReference & kBoost) {
@@ -1319,18 +1543,6 @@ void c6::research::BoostManager::OnPolicyEnacted(GameCore::Player::Instance * pP
 // XP2 pending 0x2844e70
 void c6::research::BoostManager::OnHaveMajorityReligion(GameCore::City::Instance * city, GameCore::ReligionTypes eReligion, const GameCore::Definition::BoostReference & kBoost) {
     throw "TODO: reconstruct 0x2844e70";
-}
-// XP2 pending 0x2844ec0
-void c6::research::BoostManager::OnContinentDiscovered(GameCore::PlayerTypes player, GameCore::ContinentTypes continent, const GameCore::Definition::BoostReference & kBoost) {
-    throw "TODO: reconstruct 0x2844ec0";
-}
-// XP2 pending 0x2844f00
-void c6::research::BoostManager::HaveAllianceLevelNum(GameCore::PlayerTypes ePlayer1, GameCore::PlayerTypes ePlayer2, const GameCore::Definition::BoostReference & kBoost) {
-    throw "TODO: reconstruct 0x2844f00";
-}
-// XP2 pending 0x2845060
-void c6::research::BoostManager::CheckGovernmentTier(GameCore::Player::Instance * pPlayer, GameCore::GovernmentTypes eGovernment, const GameCore::Definition::BoostReference & kBoost) {
-    throw "TODO: reconstruct 0x2845060";
 }
 // XP2 pending 0x2842390
 void c6::research::BoostManager::PublishTelemetry(const GameCore::Player::Instance * player, const char * systemBoosted) {

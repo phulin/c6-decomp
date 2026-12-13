@@ -124,8 +124,8 @@ outside 0 through 63, including missing names, and value 48 install no
 listener. The archived batch 8258 `BoostNames` table provides the names for
 these values. The signal identities, registration order and checks come
 from the pinned Linux executable. With one row of each kind, XP2 makes
-73 ordinary subscriptions. The manager handles 44 locally. For the other
-29, `world.subscribe(signal, row)` returns an unsubscribe function. Bind
+73 ordinary subscriptions. The manager handles 60 locally. For the other
+13, `world.subscribe(signal, row)` returns an unsubscribe function. Bind
 these to the corresponding local signal when one exists or to the host
 producer. Omitting the hook leaves those callbacks inactive. The
 [registration test](../tests/research_init.cpp) checks their exact order.
@@ -141,6 +141,29 @@ producer. Omitting the hook leaves those callbacks inactive. The
 | 10, 39 | Technology and civic completion callbacks resolve the player only on a matching reference. Both ordinary completions and earlier-era passes at `0x2b8c6b0` and `0x2a76c10` deliver these signals. |
 | 11, 21 | Bind `world.improvement` to the [builder](builder.md) handler for construction, plot acquisition and repair. The resource event for kind 11 separately checks ownership, the resource and an unpillaged improvement accepted by that resource. The row needs an improvement reference, which can differ from the valid improvement on the plot. |
 | 19, 20, 22, 29, 30, 33 | Count outgoing routes across the origin owner's cities, completed districts, cities, empire or city population, and distinct completed specialty districts. The city population event uses the live population regardless of its delta. Distinct types include pillaged completions. |
+| 7, 12, 46 | Ignore copied cities and check the default minimum water size. Count improved tiles without filtering by event type. For a district, check the reference or a replacement before reading the plot appeal. |
+| 27, 53 | Kind 27 credits the target of a major initiator. Kind 53 credits the initiator except for five excluded war hashes. Both ignore the joint flag. |
+| 34, 55 | Check the discovering player's continent flags and the Great Person recipient's earned total across classes. XP2 subscribes to Great Person creation. |
+| 44, 62 | Kind 44 requires two majors and credits them in event order. Kind 62 scans all living majors independently for each participant on declaration or a level change. A high enough level also needs an active alliance. |
+| 45 | Resolve the new majority religion, then count cities following the founder's religion across the ever-alive roster. |
+| 54 | A district takes precedence over an improvement. Both need positive definition air slots. Districts exclude city centers and require a known home continent. Improvements use the improvement owner and can qualify with an unknown home continent. |
+| 60 | On unit allocation or improvement construction, count the build replacement and scan plots in column order for the owner's improvement and optional raw resource. Pillaged improvements count. Each match attempts the boost. |
+| 63 | Resolve the enacted government and compare the referenced tier hashes. |
+
+Set `world.build` to the builder with the live founding world and plot layers,
+and supply `district_air_slots` in district definition order. With
+`world.game_signals` the new construction listeners use the shared signals.
+Otherwise provide the district plot index and pass improvements by reference
+from the builder's plot array. Shared signals also deliver war, continent,
+Great Person, unit allocation and government events. Bind `world.religions`
+before initialization to subscribe to majority changes and supply the
+founder's `score::Player::faith`. Set `world.policies` and
+`government_tier_hashes` for tier resolution. Supply `world.relations` and
+forward alliance declarations and level changes to the corresponding local
+signals with both player IDs. The XP2 wrapper at `0x2846bb0` forwards the new religion ID.
+The Great Person and government event offsets match the player subscriptions
+at `0x2b010cc` and `0x2b00585`. The tests use synthetic inputs and live C++
+managers. No original-engine capture covers these callbacks.
 
 For [building boosts](functions/building_boosts.tsv), set `world.game_signals`
 before manager initialization to receive construction from production and
@@ -167,7 +190,9 @@ subscriber therefore remains attached. Keep those original player objects
 alive as the current major roster changes. Uninitialize releases the sets
 before unsubscribing ordinary handles when a game is present.
 
-Bind `BoostPlayer::stats` and its score view for unit counts, barbarian
+`StartingGrants::FindBoostPlayer` binds the roster slot, scratch and major status,
+statistics pointer, unit replacement and count queries. For custom players,
+bind `BoostPlayer::roster` for discoveries and `BoostPlayer::stats` and its score view for unit counts, barbarian
 history, districts and cities. Supply diplomacy counts, the district query
 with flags true and false, unit count and build lookups, and replacement
 matching. Without a replacement hook only equal unit IDs match. The

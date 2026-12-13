@@ -118,8 +118,14 @@ std::optional<research::BoostPlayer> StartingGrants::FindBoostPlayer(Id owner) {
     const auto it = players.find(owner);
     if (it == players.end()) return std::nullopt;
     auto& state = it->second;
-    return research::BoostPlayer{state.techs, state.culture, state.research_effects,
-                                 false, game.GetConfiguration(owner).level == barbarian};
+    const auto& slot = game.GetConfiguration(owner);
+    research::BoostPlayer player{state.techs, state.culture, state.research_effects,
+                                  owner == Initializer::scratch_id, slot.level == barbarian,
+                                  slot.IsMajor(), state.statistics};
+    player.build_unit = [&state](Id type) { return state.GetBuildUnit(type); };
+    player.units_of_type = [&state](Id type) { return state.GetNumUnitsOfType(type); };
+    player.roster = game.GetPlayer(owner);
+    return player;
 }
 
 GrantPlayer& StartingGrants::State(Id owner) {
