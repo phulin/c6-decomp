@@ -18,6 +18,9 @@ struct TrainingDistricts {
     std::map<std::int32_t, std::span<const CaptureDistrict>> players{};
 
     [[nodiscard]] NotificationTarget GetDistrict(PlotCoord) const;
+    [[nodiscard]] NotificationTarget GetDistrict(std::uint32_t plot) const;
+    [[nodiscard]] NotificationTarget GetDistrictXY(std::int32_t x, std::int32_t y) const;
+    [[nodiscard]] const CaptureDistrict* GetDistrictAt(std::uint32_t plot) const;
     [[nodiscard]] const CaptureDistrict* GetDistrict(std::int32_t owner, std::uint32_t id) const;
     [[nodiscard]] const CaptureDistrict* GetDistrictAt(PlotCoord) const;
 };

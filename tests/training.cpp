@@ -776,6 +776,12 @@ void CheckSpecialUnits() {
     Check(districts.GetDistrict(center) == airport.key && districts.GetDistrict(invalid) == ObjectPairing::invalid &&
           districts.GetDistrict(0, 65536) == &airport && !districts.GetDistrict(0, 42) &&
           !districts.GetDistrict(1, 65536), "district keys and player managers");
+    Check(districts.GetDistrict(502u) == airport.key &&
+          districts.GetDistrictXY(center.x, center.y) == airport.key &&
+          districts.GetDistrict(UINT32_MAX) == ObjectPairing::invalid &&
+          districts.GetDistrictXY(invalid.x, invalid.y) == ObjectPairing::invalid &&
+          !districts.GetDistrictAt(UINT32_MAX) && !districts.GetDistrictAt(503u) &&
+          districts.GetDistrictAt(502u) == &airport, "indexed district and coordinate overloads");
     Check(!districts.GetDistrictAt(invalid) && !districts.GetDistrictAt(east) &&
           districts.GetDistrictAt(center) == &airport, "district resolution");
     f.defs[1].domain = f.grants.types[1].domain = f.stats_defs[1].domain = 1;

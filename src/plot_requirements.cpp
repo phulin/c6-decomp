@@ -1,5 +1,7 @@
 #include "c6/plot_requirements.hpp"
 
+#include "c6/city_requirements.hpp"
+#include "c6/district_placement.hpp"
 #include "c6/found_city_effects.hpp"
 #include "c6/player_effects.hpp"
 #include "c6/plot_views.hpp"
@@ -717,6 +719,269 @@ void PlotImprovedResourceClassTypeMatches::OnTileResourceVisiblityChanged(Int pl
     RefreshPlayer(player);
 }
 
+const DistrictWork* PlotLeaf::DistrictAt(const Plot* plot) const {
+    const auto* state = plot ? Tile(*plot).district : nullptr;
+    return state ? state->instance : nullptr;
+}
+
+const DistrictRules& PlotLeaf::Districts() const {
+    static const DistrictRules defaults{};
+    return data_.district_rules ? *data_.district_rules : defaults;
+}
+
+void PlotLeaf::WatchDistricts(bool functioning, Signal<const DistrictWork&>::Callback constructed,
+                              Signal<const DistrictWork&>::Callback changed) {
+    events_.Clear();
+    events_.handles.push_back(data_.district_constructed.Subscribe(std::move(constructed)));
+    events_.handles.push_back(data_.district_destroyed.Subscribe(changed));
+    if (functioning) {
+        events_.handles.push_back(data_.district_pillaged.Subscribe(changed));
+        events_.handles.push_back(data_.district_repaired.Subscribe(std::move(changed)));
+    }
+}
+
+void PlotLeaf::RefreshDistrict(const DistrictWork& district) {
+    if (data_.has_plot && !data_.has_plot(GetSubject())) return;
+    const auto location = district.GetLocation(data_.terrain.world.build.yields.map);
+    if (data_.location) {
+        if (data_.location(GetSubject()) == location) Invalidate();
+    } else if (const auto* subject = queries_.plot(GetSubject()); subject && subject->location == location) {
+        Invalidate();
+    }
+}
+
+void PlotLeaf::RefreshWonder(Int owner, Int building) {
+    if (data_.terrain.land.definitions.contains(building) && data_.city_owner &&
+        owner != -1 && data_.city_owner(GetSubject()) == owner) Invalidate();
+}
+
+// Linux XP2 RVA 0x2389e60
+std::string_view PlotAdjacentBuildingTypeMatches::GetTypeName() { return "REQUIREMENT_PLOT_ADJACENT_BUILDING_TYPE_MATCHES"; }
+
+// Linux XP2 RVA 0x2389ec0
+bool PlotAdjacentBuildingTypeMatches::AdjacentPlotRequirement_OnInitialize(const Parameters& p) {
+    building_ = Arguments(p).building;
+    if (building_ == -1) return false;
+    events_.Clear();
+    // Linux XP2 RVA 0x24055c0
+    const auto change = [this](Int, Int building) { OnBuildingChanged(building); };
+    events_.handles.push_back(data_.building_constructed.Subscribe(change));
+    events_.handles.push_back(data_.building_destroyed.Subscribe(change));
+    events_.handles.push_back(data_.building_pillage.Subscribe(
+        // Linux XP2 RVA 0x24056a0
+        [this](Int, Int building) { OnBuildingChanged(building); }));
+    return true;
+}
+
+// Linux XP2 RVA 0x238a1a0
+State PlotAdjacentBuildingTypeMatches::TestAdjacentPlot(const Plot*, const Plot* plot) {
+    if (!plot) return NotMet;
+    const auto& tile = Tile(*plot);
+    const auto* city = data_.terrain.world.Find(tile.owner, tile.city_id);
+    if (!city) return NotMet;
+    const bool pillaged = city->buildings.IsPillaged(building_);
+    const auto location = city->buildings.GetBuildingLocation(building_);
+    return !pillaged && location == plot->index ? Met : NotMet;
+}
+
+// Linux XP2 RVA 0x238a250
+void PlotAdjacentBuildingTypeMatches::OnBuildingChanged(Int building) {
+    if (building == building_) SetState(true);
+}
+
+// Linux XP2 RVA 0x238c350
+std::string_view PlotAdjacentToWonder::GetTypeName() { return "REQUIREMENT_PLOT_ADJACENT_TO_WONDER"; }
+
+// Linux XP2 RVA 0x238c370
+bool PlotAdjacentToWonder::AdjacentPlotRequirement_OnInitialize(const Parameters&) {
+    events_.Clear();
+    events_.handles.push_back(data_.building_constructed.Subscribe(
+        // Linux XP2 RVA 0x2405f40
+        [this](Int owner, Int building) { OnBuildingConstructed(owner, building); }));
+    events_.handles.push_back(data_.building_destroyed.Subscribe(
+        // Linux XP2 RVA 0x2406020
+        [this](Int owner, Int building) { OnBuildingDestroyed(owner, building); }));
+    events_.handles.push_back(data_.building_pillage.Subscribe(
+        // Linux XP2 RVA 0x2406100
+        [this](Int owner, Int building) { OnBuildingPillageChanged(owner, building); }));
+    return true;
+}
+
+// Linux XP2 RVA 0x238c610
+State PlotAdjacentToWonder::TestAdjacentPlot(const Plot* center, const Plot* plot) {
+    if (!plot) return NeverMet;
+    const auto& tile = Tile(*plot);
+    if (!center || Tile(*center).GetOwner() != tile.GetOwner() || tile.IsDistrictPillaged()) return NotMet;
+    return data_.terrain.world.build.yields.IsWonderComplete(tile) ? Met : NotMet;
+}
+
+// Linux XP2 RVA 0x238c680
+void PlotAdjacentToWonder::OnBuildingConstructed(Int owner, Int building) {
+    RefreshWonder(owner, building);
+}
+
+// Linux XP2 RVA 0x238c700
+void PlotAdjacentToWonder::OnBuildingDestroyed(Int owner, Int building) {
+    RefreshWonder(owner, building);
+}
+
+// Linux XP2 RVA 0x238c780
+void PlotAdjacentToWonder::OnBuildingPillageChanged(Int owner, Int building) {
+    RefreshWonder(owner, building);
+}
+
+// Linux XP2 RVA 0x238cbe0
+std::string_view PlotDistrictIsDefended::GetTypeName() { return "REQUIREMENT_PLOT_DISTRICT_IS_DEFENDED"; }
+
+// Linux XP2 RVA 0x238cc00
+State PlotDistrictIsDefended::TestPlot(const Plot* plot) {
+    const auto* district = DistrictAt(plot);
+    return district && district->combat && district_placement::IsDefensible(*district) ? Met : NotMet;
+}
+
+// Linux XP2 RVA 0x23c4760
+std::string_view PlotAdjacentDistrictTypeMatches::GetTypeName() { return "REQUIREMENT_PLOT_ADJACENT_DISTRICT_TYPE_MATCHES"; }
+
+// Linux XP2 RVA 0x23c4780
+bool PlotAdjacentDistrictTypeMatches::AdjacentPlotRequirement_OnInitialize(const Parameters& p) {
+    district_ = Arguments(p).district;
+    WatchDistricts(false,
+        // Linux XP2 RVA 0x2416f70
+        [this](const DistrictWork& district) { OnDistrictBuiltOrDestroyed(district); },
+        // Linux XP2 RVA 0x2417050
+        [this](const DistrictWork& district) { OnDistrictBuiltOrDestroyed(district); });
+    return true;
+}
+
+// Linux XP2 RVA 0x23c49b0
+State PlotAdjacentDistrictTypeMatches::TestAdjacentPlot(const Plot*, const Plot* plot) {
+    if (!plot) return NotMet;
+    const auto& tile = Tile(*plot);
+    return Definitions().AreSameOrReplacement(tile.GetDistrictType(), district_) &&
+           tile.IsDistrictComplete() && !tile.IsDistrictPillaged() ? Met : NotMet;
+}
+
+// Linux XP2 RVA 0x23c4a30
+void PlotAdjacentDistrictTypeMatches::OnDistrictBuiltOrDestroyed(const DistrictWork& district) {
+    if (district.GetType() == district_) SetState(true);
+}
+
+// Linux XP2 RVA 0x23c5c90
+std::string_view PlotDistrictIsFunctioning::GetTypeName() { return "REQUIREMENT_PLOT_DISTRICT_IS_FUNCTIONING"; }
+
+// Linux XP2 RVA 0x23c5cc0
+bool PlotDistrictIsFunctioning::PlotRequirement_OnInitialize(const Parameters&) {
+    WatchDistricts(true,
+        // Linux XP2 RVA 0x2417b90
+        [this](const DistrictWork& district) { OnDistrictUpdated(district); },
+        // Linux XP2 RVA 0x2417c70
+        [this](const DistrictWork& district) { OnDistrictUpdated(district); });
+    return true;
+}
+
+// Linux XP2 RVA 0x23c5fc0
+State PlotDistrictIsFunctioning::TestPlot(const Plot* plot) {
+    const auto* district = DistrictAt(plot);
+    if (!Districts().IsFunctioning(district)) return NotMet;
+    const auto type = Hash(district->GetType());
+    const auto& rows = Definitions().districts;
+    return type < rows.size() && !rows[type].internal_only ? Met : NotMet;
+}
+
+// Linux XP2 RVA 0x23c6030
+void PlotDistrictIsFunctioning::OnDistrictUpdated(const DistrictWork& district) {
+    RefreshDistrict(district);
+}
+
+// Linux XP2 RVA 0x23c6090
+std::string_view PlotDistrictTagMatches::GetTypeName() { return "REQUIREMENT_PLOT_DISTRICT_TAG_MATCHES"; }
+
+// Linux XP2 RVA 0x23c6130
+bool PlotDistrictTagMatches::PlotRequirement_OnInitialize(const Parameters& p) {
+    tag_ = Arguments(p).tag;
+    if (tag_.empty()) return false;
+    functioning_ = data_.district_tag_functioning;
+    WatchDistricts(functioning_,
+        // Linux XP2 RVA 0x2417d50
+        [this](const DistrictWork& district) { OnDistrictUpdated(district); },
+        // Linux XP2 RVA 0x2417e30
+        [this](const DistrictWork& district) { OnDistrictUpdated(district); });
+    return true;
+}
+
+// Linux XP2 RVA 0x23c6580
+State PlotDistrictTagMatches::TestPlot(const Plot* plot) {
+    const auto* district = DistrictAt(plot);
+    if (!Districts().IsActive(district) || (functioning_ && !Districts().IsFunctioning(district))) return NotMet;
+    const auto type = Hash(district->GetType());
+    const auto& rows = Definitions().districts;
+    return type < rows.size() && data_.tags && data_.tags->HasTag(rows[type].hash, tag_) ? Met : NotMet;
+}
+
+// Linux XP2 RVA 0x23c6620
+void PlotDistrictTagMatches::OnDistrictUpdated(const DistrictWork& district) {
+    RefreshDistrict(district);
+}
+
+// Linux XP2 RVA 0x23c6680
+std::string_view PlotDistrictTypeMatches::GetTypeName() { return "REQUIREMENT_PLOT_DISTRICT_TYPE_MATCHES"; }
+
+// Linux XP2 RVA 0x23c6770
+bool PlotDistrictTypeMatches::PlotRequirement_OnInitialize(const Parameters& p) {
+    const auto args = Arguments(p);
+    district_ = args.district;
+    exact_ = args.exact_match;
+    functioning_ = args.must_be_functioning;
+    if (district_ == -1) return false;
+    WatchDistricts(functioning_,
+        // Linux XP2 RVA 0x2417f10
+        [this](const DistrictWork& district) { OnDistrictUpdated(district); },
+        // Linux XP2 RVA 0x2417ff0
+        [this](const DistrictWork& district) { OnDistrictUpdated(district); });
+    return true;
+}
+
+// Linux XP2 RVA 0x23c6b50
+State PlotDistrictTypeMatches::TestPlot(const Plot* plot) {
+    const auto* district = DistrictAt(plot);
+    if (!Districts().IsActive(district) || !Districts().DistrictsMatch(district, district_, exact_)) return NotMet;
+    return !functioning_ || Districts().IsFunctioning(district) ? Met : NotMet;
+}
+
+// Linux XP2 RVA 0x23c6be0
+void PlotDistrictTypeMatches::OnDistrictUpdated(const DistrictWork& district) {
+    RefreshDistrict(district);
+}
+
+// Linux XP2 RVA 0x23c6c40
+std::string_view PlotHasAnyDistrict::GetTypeName() { return "REQUIREMENT_PLOT_HAS_ANY_DISTRICT"; }
+
+// Linux XP2 RVA 0x23c6cb0
+bool PlotHasAnyDistrict::PlotRequirement_OnInitialize(const Parameters& p) {
+    functioning_ = Arguments(p).must_be_functioning;
+    WatchDistricts(functioning_,
+        // Linux XP2 RVA 0x24180d0
+        [this](const DistrictWork& district) { OnDistrictUpdated(district); },
+        // Linux XP2 RVA 0x24181b0
+        [this](const DistrictWork& district) { OnDistrictUpdated(district); });
+    return true;
+}
+
+// Linux XP2 RVA 0x23c7000
+State PlotHasAnyDistrict::TestPlot(const Plot* plot) {
+    const auto* district = DistrictAt(plot);
+    if (!Districts().IsActive(district)) return NotMet;
+    const auto type = Hash(district->GetType());
+    const auto& rows = Definitions().districts;
+    if (type >= rows.size() || rows[type].internal_only) return NotMet;
+    return !functioning_ || Districts().IsFunctioning(district) ? Met : NotMet;
+}
+
+// Linux XP2 RVA 0x23c70a0
+void PlotHasAnyDistrict::OnDistrictUpdated(const DistrictWork& district) {
+    RefreshPlot(district.GetPlot(data_.terrain.world.build.yields.map));
+}
+
 bool PlotConditions::Register(modifiers::RequirementSystem& system, std::uint32_t type, std::string_view name) {
     modifiers::RequirementSystem::Factory factory;
     if (name == PlotAdjacentFeatureTypeMatches::GetTypeName())
@@ -777,6 +1042,22 @@ bool PlotConditions::Register(modifiers::RequirementSystem& system, std::uint32_
         factory.create = [this] { return std::make_shared<PlotHasAnyResource>(*this); };
     else if (name == PlotImprovedResourceClassTypeMatches::GetTypeName())
         factory.create = [this] { return std::make_shared<PlotImprovedResourceClassTypeMatches>(*this); };
+    else if (name == PlotAdjacentBuildingTypeMatches::GetTypeName())
+        factory.create = [this] { return std::make_shared<PlotAdjacentBuildingTypeMatches>(*this); };
+    else if (name == PlotAdjacentToWonder::GetTypeName())
+        factory.create = [this] { return std::make_shared<PlotAdjacentToWonder>(*this); };
+    else if (name == PlotDistrictIsDefended::GetTypeName())
+        factory.create = [this] { return std::make_shared<PlotDistrictIsDefended>(*this); };
+    else if (name == PlotAdjacentDistrictTypeMatches::GetTypeName())
+        factory.create = [this] { return std::make_shared<PlotAdjacentDistrictTypeMatches>(*this); };
+    else if (name == PlotDistrictIsFunctioning::GetTypeName())
+        factory.create = [this] { return std::make_shared<PlotDistrictIsFunctioning>(*this); };
+    else if (name == PlotDistrictTagMatches::GetTypeName())
+        factory.create = [this] { return std::make_shared<PlotDistrictTagMatches>(*this); };
+    else if (name == PlotDistrictTypeMatches::GetTypeName())
+        factory.create = [this] { return std::make_shared<PlotDistrictTypeMatches>(*this); };
+    else if (name == PlotHasAnyDistrict::GetTypeName())
+        factory.create = [this] { return std::make_shared<PlotHasAnyDistrict>(*this); };
     else return false;
     system.leaf_types[type] = std::move(factory);
     return true;

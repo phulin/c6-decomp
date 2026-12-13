@@ -133,7 +133,7 @@ bool DistrictRules::DistrictsMatch(const DistrictWork* district, std::int32_t ty
 
 // Linux XP2 RVA 0x2be2cf0
 bool DistrictRules::IsActive(const DistrictWork* district) const {
-    if (!district || !district->IsComplete()) return false;
+    if (!district || !district->IsComplete() || district->IsMarkedForDelete()) return false;
     const auto slot = capture.find(district);
     return slot == capture.end() || !slot->second->IsMarkedForDelete();
 }

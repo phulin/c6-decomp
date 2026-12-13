@@ -4,12 +4,14 @@
 
 #include <span>
 
-namespace c6 { struct TagRepository; }
+namespace c6 { struct TagRepository; struct DistrictWork; }
 namespace c6::found_city { struct PlotYieldObject; }
 namespace c6::modifiers { class RequirementSystem; }
 namespace c6::terrain { struct Builder; }
 
 namespace c6::requirements {
+
+struct DistrictRules;
 
 struct PlotArguments {
     std::int32_t min_range_q8 = 256, max_range_q8 = 256;
@@ -19,6 +21,8 @@ struct PlotArguments {
     std::string resource_class{};
     std::vector<std::int32_t> resources{};
     std::int32_t improvement = -1;
+    std::int32_t district = -1, building = -1;
+    bool exact_match = false, must_be_functioning = true;
 };
 
 struct PlotConditions {
@@ -38,6 +42,13 @@ struct PlotConditions {
     Signal<Int> tile_visibility{};
     Signal<const Plot*, Int> constructed{}, pillaged{}, repaired{};
     Signal<const Plot*, Int, Int> destroyed{}; // Plot, player, improvement.
+
+    const DistrictRules* district_rules = nullptr;
+    std::function<Int(const Object&)> city_owner{};
+    std::function<PlotCoord(const Object&)> location{};
+    bool district_tag_functioning = false; // Native instance byte at +0xb8, outside argument processing.
+    Signal<Int, Int> building_constructed{}, building_destroyed{}, building_pillage{}; // City owner, type.
+    Signal<const DistrictWork&> district_constructed{}, district_destroyed{}, district_pillaged{}, district_repaired{};
 
     bool SubjectAt(const Object&, const Plot*) const;
     bool Register(modifiers::RequirementSystem&, std::uint32_t type, std::string_view name);
@@ -74,6 +85,12 @@ protected:
     const plot_yield::Resource* ResourceAt(const Plot*) const;
     void RefreshPlot(const Plot*);
     void RefreshPlayer(Int);
+    const DistrictWork* DistrictAt(const Plot*) const;
+    const DistrictRules& Districts() const;
+    void RefreshDistrict(const DistrictWork&);
+    void WatchDistricts(bool functioning, Signal<const DistrictWork&>::Callback constructed,
+                        Signal<const DistrictWork&>::Callback changed);
+    void RefreshWonder(Int owner, Int building);
 };
 
 class AdjacentPlotRequirement : public PlotLeaf {
@@ -322,6 +339,82 @@ struct PlotImprovedResourceClassTypeMatches final : PlotLeaf {
     void OnTileResourceVisiblityChanged(Int player);
 private:
     std::string class_{};
+};
+
+struct PlotAdjacentBuildingTypeMatches final : AdjacentPlotRequirement {
+    using AdjacentPlotRequirement::AdjacentPlotRequirement;
+    static std::string_view GetTypeName();
+    bool AdjacentPlotRequirement_OnInitialize(const Parameters& p) override;
+    State TestAdjacentPlot(const Plot*, const Plot* plot) override;
+    void OnBuildingChanged(Int building);
+private:
+    Int building_ = -1;
+};
+
+struct PlotAdjacentToWonder final : AdjacentPlotRequirement {
+    using AdjacentPlotRequirement::AdjacentPlotRequirement;
+    static std::string_view GetTypeName();
+    bool AdjacentPlotRequirement_OnInitialize(const Parameters&) override;
+    State TestAdjacentPlot(const Plot* center, const Plot* plot) override;
+    void OnBuildingConstructed(Int owner, Int building);
+    void OnBuildingDestroyed(Int owner, Int building);
+    void OnBuildingPillageChanged(Int owner, Int building);
+};
+
+struct PlotDistrictIsDefended final : PlotLeaf {
+    using PlotLeaf::PlotLeaf;
+    static std::string_view GetTypeName();
+    State TestPlot(const Plot* plot) override;
+};
+
+struct PlotAdjacentDistrictTypeMatches final : AdjacentPlotRequirement {
+    using AdjacentPlotRequirement::AdjacentPlotRequirement;
+    static std::string_view GetTypeName();
+    bool AdjacentPlotRequirement_OnInitialize(const Parameters& p) override;
+    State TestAdjacentPlot(const Plot*, const Plot* plot) override;
+    void OnDistrictBuiltOrDestroyed(const DistrictWork& district);
+private:
+    Int district_ = -1;
+};
+
+struct PlotDistrictIsFunctioning final : PlotLeaf {
+    using PlotLeaf::PlotLeaf;
+    static std::string_view GetTypeName();
+    bool PlotRequirement_OnInitialize(const Parameters&) override;
+    State TestPlot(const Plot* plot) override;
+    void OnDistrictUpdated(const DistrictWork& district);
+};
+
+struct PlotDistrictTagMatches final : PlotLeaf {
+    using PlotLeaf::PlotLeaf;
+    static std::string_view GetTypeName();
+    bool PlotRequirement_OnInitialize(const Parameters& p) override;
+    State TestPlot(const Plot* plot) override;
+    void OnDistrictUpdated(const DistrictWork& district);
+private:
+    std::string tag_{};
+    bool functioning_ = false;
+};
+
+struct PlotDistrictTypeMatches final : PlotLeaf {
+    using PlotLeaf::PlotLeaf;
+    static std::string_view GetTypeName();
+    bool PlotRequirement_OnInitialize(const Parameters& p) override;
+    State TestPlot(const Plot* plot) override;
+    void OnDistrictUpdated(const DistrictWork& district);
+private:
+    Int district_ = -1;
+    bool exact_ = false, functioning_ = true;
+};
+
+struct PlotHasAnyDistrict final : PlotLeaf {
+    using PlotLeaf::PlotLeaf;
+    static std::string_view GetTypeName();
+    bool PlotRequirement_OnInitialize(const Parameters& p) override;
+    State TestPlot(const Plot* plot) override;
+    void OnDistrictUpdated(const DistrictWork& district);
+private:
+    bool functioning_ = true;
 };
 
 } // namespace c6::requirements

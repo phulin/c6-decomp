@@ -34,6 +34,23 @@ bool BlockedOnLayer(initialization::StartingGrants& grants, Id type, PlotCoord l
 }
 } // namespace
 
+// Linux XP2 RVA 0x2a41710
+NotificationTarget TrainingDistricts::GetDistrict(Hash index) const {
+    const auto* plot = map.GetPlot(static_cast<Id>(index));
+    return plot ? plots[plot->index] : ObjectPairing::invalid;
+}
+
+// Linux XP2 RVA 0x2c8a8b0
+NotificationTarget TrainingDistricts::GetDistrictXY(Id x, Id y) const {
+    return GetDistrict(PlotCoord::FromXY(x, y));
+}
+
+// Linux XP2 RVA 0x286e1d0
+const CaptureDistrict* TrainingDistricts::GetDistrictAt(Hash index) const {
+    const auto key = GetDistrict(index);
+    return key.IsValid() ? GetDistrict(key.owner, key.id) : nullptr;
+}
+
 // Linux XP2 RVA 0x2a41770
 NotificationTarget TrainingDistricts::GetDistrict(PlotCoord location) const {
     const auto* plot = map.GetPlot(location);

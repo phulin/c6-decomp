@@ -1,5 +1,7 @@
 #include "c6/plot_requirements.hpp"
 #include "c6/found_city_effects.hpp"
+#include "c6/city_requirements.hpp"
+#include "c6/district_placement.hpp"
 #include "c6/requirement_system.hpp"
 #include "c6/terrain.hpp"
 #include "construction_fixture.hpp"
@@ -84,6 +86,17 @@ void registration() {
     f.factory<PlotResourceVisible>(s, "REQUIREMENT_PLOT_RESOURCE_VISIBLE");
     f.factory<PlotHasAnyResource>(s, "REQUIREMENT_PLOT_HAS_ANY_RESOURCE");
     f.factory<PlotImprovedResourceClassTypeMatches>(s, "REQUIREMENT_PLOT_IMPROVED_RESOURCE_CLASS_TYPE_MATCHES");
+    f.args.building = 0;
+    f.args.district = 1;
+    f.args.tag = "WOODS";
+    f.factory<PlotAdjacentBuildingTypeMatches>(s, "REQUIREMENT_PLOT_ADJACENT_BUILDING_TYPE_MATCHES");
+    f.factory<PlotAdjacentToWonder>(s, "REQUIREMENT_PLOT_ADJACENT_TO_WONDER");
+    f.factory<PlotDistrictIsDefended>(s, "REQUIREMENT_PLOT_DISTRICT_IS_DEFENDED");
+    f.factory<PlotAdjacentDistrictTypeMatches>(s, "REQUIREMENT_PLOT_ADJACENT_DISTRICT_TYPE_MATCHES");
+    f.factory<PlotDistrictIsFunctioning>(s, "REQUIREMENT_PLOT_DISTRICT_IS_FUNCTIONING");
+    f.factory<PlotDistrictTagMatches>(s, "REQUIREMENT_PLOT_DISTRICT_TAG_MATCHES");
+    f.factory<PlotDistrictTypeMatches>(s, "REQUIREMENT_PLOT_DISTRICT_TYPE_MATCHES");
+    f.factory<PlotHasAnyDistrict>(s, "REQUIREMENT_PLOT_HAS_ANY_DISTRICT");
     check(!f.data.Register(s, 55, "MISSING"), "unregistered name");
 }
 
@@ -436,6 +449,146 @@ void improved_resources() {
     f.data.harvested.Emit(f.p);
     check(!leaf->IsMet(), "visible resource has another class");
 }
+
+void districts() {
+    Fixture f;
+    DistrictRules rules;
+    rules.replaces[2] = {1};
+    f.data.district_rules = &rules;
+    f.tags.hash_types.push_back({302, 0});
+    c6::district_placement::Placed placed(f.yields, *f.p, 0);
+    auto& d = placed.work;
+    d.SetLocation(f.map, 6, 6);
+    d.SetType(2);
+    placed.damage.garrison_max = 100;
+    PlotDistrictIsDefended defended(f.data);
+    PlotDistrictTypeMatches type(f.data);
+    PlotDistrictTagMatches tag(f.data);
+    PlotDistrictIsFunctioning functioning(f.data);
+    PlotHasAnyDistrict any(f.data);
+    check(!type.Initialize(f.params) && !tag.Initialize(f.params) &&
+          defended.TestPlot(f.p) == NotMet, "missing district arguments and no live district");
+    f.args.district = 1;
+    f.args.tag = "WOODS";
+    check(type.Initialize(f.params) && tag.Initialize(f.params) && functioning.Initialize(f.params) &&
+          any.Initialize(f.params) && !type.IsMet() && !any.IsMet(), "district registration");
+    f.plot.district = &placed.state;
+    check(type.TestPlot(f.p) == NotMet && functioning.TestPlot(f.p) == NotMet &&
+          any.TestPlot(f.p) == NotMet && tag.TestPlot(f.p) == NotMet, "incomplete district");
+    placed.damage.city_center = true;
+    check(defended.TestPlot(f.p) == Met, "city center defensibility");
+    placed.damage.city_center = false;
+    placed.state.complete = true;
+    f.data.district_constructed.Emit(d);
+    check(type.IsMet() && tag.IsMet() && any.IsMet() && functioning.IsMet() &&
+          defended.TestPlot(f.p) == Met, "active replacement with garrison and matching tag");
+    f.args.exact_match = true;
+    PlotDistrictTypeMatches exact(f.data);
+    check(exact.Initialize(f.params) && !exact.IsMet(), "exact type excludes replacement");
+    f.args.exact_match = false;
+    f.args.must_be_functioning = false;
+    PlotHasAnyDistrict active(f.data);
+    PlotDistrictTypeMatches active_type(f.data);
+    check(active.Initialize(f.params) && active_type.Initialize(f.params), "active-only arguments");
+    placed.state.pillaged = true;
+    f.data.district_pillaged.Emit(d);
+    check(!type.IsMet() && tag.IsMet() && !any.IsMet() && !functioning.IsMet() &&
+          active.IsMet() && active_type.IsMet() && defended.TestPlot(f.p) == NotMet,
+          "pillaged district with and without functioning filter");
+    f.data.district_tag_functioning = true;
+    check(tag.Initialize(f.params) && !tag.IsMet(), "nonzero native tag flag");
+    placed.state.pillaged = false;
+    f.data.district_repaired.Emit(d);
+    check(type.IsMet() && any.IsMet() && tag.IsMet() && functioning.IsMet(), "repair dispatch");
+    f.defs.districts[2].internal_only = true;
+    check(any.TestPlot(f.p) == NotMet && functioning.TestPlot(f.p) == NotMet &&
+          type.TestPlot(f.p) == Met && tag.TestPlot(f.p) == Met, "internal-only filter is requirement-specific");
+    f.defs.districts[2].internal_only = false;
+    d.SetLocation(f.map, -10, 6);
+    d.MarkForDelete();
+    f.data.district_destroyed.Emit(d);
+    check(!any.IsMet() && type.IsMet() && tag.IsMet() && functioning.IsMet(),
+          "wrapped location matches the plot index but differs in raw coordinates");
+    f.data.location = [&](const Object&) { return c6::PlotCoord{-10, 6}; };
+    type.OnDistrictUpdated(d);
+    tag.OnDistrictUpdated(d);
+    functioning.OnDistrictUpdated(d);
+    any.OnDistrictUpdated(d);
+    check(!type.IsMet() && !tag.IsMet() && !functioning.IsMet() && !any.IsMet(),
+          "marked district stays visible to subscribers but is inactive");
+}
+
+void adjacent_districts() {
+    Fixture f;
+    f.args.district = 1;
+    f.defs.districts[1].replaced_by = {2};
+    PlotAdjacentDistrictTypeMatches leaf(f.data);
+    check(leaf.Initialize(f.params) && !leaf.IsMet(), "no district");
+    c6::plot_yield::DistrictState state{2, true};
+    c6::DistrictWork work{state, f.neighbor(0)->index};
+    f.other(0).district = &state;
+    f.data.district_constructed.Emit(work);
+    check(!leaf.IsMet() && leaf.TestAdjacentPlot(f.p, f.neighbor(0)) == Met,
+          "replacement matches adjacency but construction filters by exact type");
+    state.type = 1;
+    leaf.OnDistrictBuiltOrDestroyed(work);
+    check(leaf.IsMet(), "exact event invalidates");
+    state.pillaged = true;
+    f.data.district_pillaged.Emit(work);
+    check(leaf.IsMet() && leaf.TestAdjacentPlot(f.p, f.neighbor(0)) == NotMet,
+          "pillaged district fails without a pillage subscription");
+    state.pillaged = false;
+    state.complete = false;
+    f.data.district_destroyed.Emit(work);
+    check(!leaf.IsMet(), "incomplete district on destruction");
+}
+
+void building_sites() {
+    Fixture f;
+    PlotAdjacentBuildingTypeMatches building(f.data);
+    PlotAdjacentToWonder wonder(f.data);
+    check(!building.Initialize(f.params), "missing building");
+    f.args.building = 0;
+    f.world.definitions[0] = {};
+    f.data.city_owner = [](const Object&) { return 0; };
+    check(building.Initialize(f.params) && wonder.Initialize(f.params) &&
+          building.TestAdjacentPlot(f.p, f.neighbor(0)) == NotMet &&
+          wonder.TestAdjacentPlot(f.p, nullptr) == NeverMet, "no building or wonder");
+    auto& tile = f.other(0);
+    tile.owner = 0;
+    tile.city_id = 42;
+    tile.wonder = 0;
+    c6::plot_yield::DistrictState state{3, true};
+    tile.district = &state;
+    auto& record = f.city.buildings.entries.at(0);
+    record.location = f.neighbor(0)->index;
+    f.data.building_constructed.Emit(0, 1);
+    check(!building.IsMet() && !wonder.IsMet(), "unrelated building");
+    f.data.building_constructed.Emit(1, 0);
+    check(building.IsMet() && !wonder.IsMet(), "only wonder events require the same owner");
+    wonder.OnBuildingConstructed(0, 0);
+    check(wonder.IsMet() && building.TestAdjacentPlot(f.p, f.neighbor(0)) == Met,
+          "completed wonder at owned site");
+    tile.owner = 1;
+    check(wonder.TestAdjacentPlot(f.p, f.neighbor(0)) == NotMet, "neighbor owner differs");
+    tile.owner = 0;
+    record.pillaged = true;
+    f.data.building_pillage.Emit(0, 0);
+    check(!building.IsMet() && wonder.IsMet(), "building pillage and district pillage are distinct");
+    state.pillaged = true;
+    wonder.OnBuildingPillageChanged(0, 0);
+    check(!wonder.IsMet(), "district pillaged");
+    state.pillaged = record.pillaged = false;
+    f.data.building_constructed.Emit(0, 0);
+    check(building.IsMet() && wonder.IsMet(), "restored building");
+    record.location = f.p->index;
+    building.OnBuildingChanged(0);
+    check(!building.IsMet(), "building moved to center");
+    record.location = -1;
+    f.data.building_destroyed.Emit(0, 0);
+    wonder.OnBuildingDestroyed(0, 0);
+    check(!wonder.IsMet(), "destroyed wonder");
+}
 } // namespace
 
 int main() try {
@@ -447,6 +600,9 @@ int main() try {
     resources();
     improvements();
     improved_resources();
+    districts();
+    adjacent_districts();
+    building_sites();
 } catch (const std::exception& e) {
     std::cerr << e.what() << '\n';
     return 1;

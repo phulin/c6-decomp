@@ -2,6 +2,10 @@ rva	implementation	test	status	limits
 0x2373b90	c6::requirements::AdjacentPlotRequirement::AdjacentPlotRequirement_OnInitialize	tests/plot_requirements.cpp adjacency	implemented	Caller supplies arguments and events.
 0x2373ba0	c6::requirements::AdjacentPlotRequirement::PlotRequirement_OnInitialize	tests/plot_requirements.cpp adjacency	implemented	Caller supplies arguments and events.
 0x2373ca0	c6::requirements::AdjacentPlotRequirement::TestPlot	tests/plot_requirements.cpp adjacency	implemented	-
+0x2389e60	c6::requirements::PlotAdjacentBuildingTypeMatches::GetTypeName	tests/plot_requirements.cpp registration	implemented	-
+0x2389ec0	c6::requirements::PlotAdjacentBuildingTypeMatches::AdjacentPlotRequirement_OnInitialize	tests/plot_requirements.cpp building_sites	implemented	Caller supplies arguments and events.
+0x238a1a0	c6::requirements::PlotAdjacentBuildingTypeMatches::TestAdjacentPlot	tests/plot_requirements.cpp building_sites	implemented	-
+0x238a250	c6::requirements::PlotAdjacentBuildingTypeMatches::OnBuildingChanged	tests/plot_requirements.cpp building_sites	implemented	-
 0x238a270	c6::requirements::PlotAdjacentFeatureTypeMatches::GetTypeName	tests/plot_requirements.cpp registration	implemented	-
 0x238a290	c6::requirements::PlotAdjacentFeatureTypeMatches::AdjacentPlotRequirement_OnInitialize	tests/plot_requirements.cpp features	implemented	Caller supplies arguments and events.
 0x238a4e0	c6::requirements::PlotAdjacentFeatureTypeMatches::TestAdjacentPlot	tests/plot_requirements.cpp features	implemented	-
@@ -24,6 +28,14 @@ rva	implementation	test	status	limits
 0x238bd90	c6::requirements::PlotAdjacentToNaturalWonder::TestAdjacentPlot	tests/plot_requirements.cpp adjacency	implemented	-
 0x238c2f0	c6::requirements::PlotAdjacentToRiver::GetTypeName	tests/plot_requirements.cpp registration	implemented	-
 0x238c310	c6::requirements::PlotAdjacentToRiver::TestPlot	tests/plot_requirements.cpp physical	implemented	-
+0x238c350	c6::requirements::PlotAdjacentToWonder::GetTypeName	tests/plot_requirements.cpp registration	implemented	-
+0x238c370	c6::requirements::PlotAdjacentToWonder::AdjacentPlotRequirement_OnInitialize	tests/plot_requirements.cpp building_sites	implemented	Caller supplies arguments and events.
+0x238c610	c6::requirements::PlotAdjacentToWonder::TestAdjacentPlot	tests/plot_requirements.cpp building_sites	implemented	-
+0x238c680	c6::requirements::PlotAdjacentToWonder::OnBuildingConstructed	tests/plot_requirements.cpp building_sites	implemented	-
+0x238c700	c6::requirements::PlotAdjacentToWonder::OnBuildingDestroyed	tests/plot_requirements.cpp building_sites	implemented	-
+0x238c780	c6::requirements::PlotAdjacentToWonder::OnBuildingPillageChanged	tests/plot_requirements.cpp building_sites	implemented	-
+0x238cbe0	c6::requirements::PlotDistrictIsDefended::GetTypeName	tests/plot_requirements.cpp registration	implemented	-
+0x238cc00	c6::requirements::PlotDistrictIsDefended::TestPlot	tests/plot_requirements.cpp districts	implemented	Live placed district with bound combat.
 0x238cc50	c6::requirements::PlotFeatureTagMatches::GetTypeName	tests/plot_requirements.cpp registration	implemented	-
 0x238cc70	c6::requirements::PlotFeatureTagMatches::PlotRequirement_OnInitialize	tests/plot_requirements.cpp features	implemented	Caller supplies arguments and events.
 0x238cf20	c6::requirements::PlotFeatureTagMatches::TestPlot	tests/plot_requirements.cpp features	implemented	-
@@ -74,6 +86,26 @@ rva	implementation	test	status	limits
 0x238ffb0	c6::requirements::PlotTerrainTypeMatches::GetTypeName	tests/plot_requirements.cpp registration	implemented	-
 0x238ffd0	c6::requirements::PlotTerrainTypeMatches::PlotRequirement_OnInitialize	tests/plot_requirements.cpp terrain_types	implemented	Caller supplies arguments and events.
 0x2390040	c6::requirements::PlotTerrainTypeMatches::TestPlot	tests/plot_requirements.cpp terrain_types	implemented	-
+0x23c4760	c6::requirements::PlotAdjacentDistrictTypeMatches::GetTypeName	tests/plot_requirements.cpp registration	implemented	-
+0x23c4780	c6::requirements::PlotAdjacentDistrictTypeMatches::AdjacentPlotRequirement_OnInitialize	tests/plot_requirements.cpp adjacent_districts	implemented	Caller supplies arguments and events.
+0x23c49b0	c6::requirements::PlotAdjacentDistrictTypeMatches::TestAdjacentPlot	tests/plot_requirements.cpp adjacent_districts	implemented	-
+0x23c4a30	c6::requirements::PlotAdjacentDistrictTypeMatches::OnDistrictBuiltOrDestroyed	tests/plot_requirements.cpp adjacent_districts	implemented	-
+0x23c5c90	c6::requirements::PlotDistrictIsFunctioning::GetTypeName	tests/plot_requirements.cpp registration	implemented	-
+0x23c5cc0	c6::requirements::PlotDistrictIsFunctioning::PlotRequirement_OnInitialize	tests/plot_requirements.cpp districts	implemented	Caller supplies arguments and events.
+0x23c5fc0	c6::requirements::PlotDistrictIsFunctioning::TestPlot	tests/plot_requirements.cpp districts	implemented	-
+0x23c6030	c6::requirements::PlotDistrictIsFunctioning::OnDistrictUpdated	tests/plot_requirements.cpp districts	implemented	-
+0x23c6090	c6::requirements::PlotDistrictTagMatches::GetTypeName	tests/plot_requirements.cpp registration	implemented	-
+0x23c6130	c6::requirements::PlotDistrictTagMatches::PlotRequirement_OnInitialize	tests/plot_requirements.cpp districts	implemented	Functioning flag supplied from instance state. Constructor does not write byte +0xb8.
+0x23c6580	c6::requirements::PlotDistrictTagMatches::TestPlot	tests/plot_requirements.cpp districts	implemented	Functioning flag supplied from instance state. Constructor does not write byte +0xb8.
+0x23c6620	c6::requirements::PlotDistrictTagMatches::OnDistrictUpdated	tests/plot_requirements.cpp districts	implemented	-
+0x23c6680	c6::requirements::PlotDistrictTypeMatches::GetTypeName	tests/plot_requirements.cpp registration	implemented	-
+0x23c6770	c6::requirements::PlotDistrictTypeMatches::PlotRequirement_OnInitialize	tests/plot_requirements.cpp districts	implemented	Caller supplies arguments and events.
+0x23c6b50	c6::requirements::PlotDistrictTypeMatches::TestPlot	tests/plot_requirements.cpp districts	implemented	-
+0x23c6be0	c6::requirements::PlotDistrictTypeMatches::OnDistrictUpdated	tests/plot_requirements.cpp districts	implemented	-
+0x23c6c40	c6::requirements::PlotHasAnyDistrict::GetTypeName	tests/plot_requirements.cpp registration	implemented	-
+0x23c6cb0	c6::requirements::PlotHasAnyDistrict::PlotRequirement_OnInitialize	tests/plot_requirements.cpp districts	implemented	Caller supplies arguments and events.
+0x23c7000	c6::requirements::PlotHasAnyDistrict::TestPlot	tests/plot_requirements.cpp districts	implemented	-
+0x23c70a0	c6::requirements::PlotHasAnyDistrict::OnDistrictUpdated	tests/plot_requirements.cpp districts	implemented	-
 0x23c70f0	c6::requirements::PlotHasAnyFeature::GetTypeName	tests/plot_requirements.cpp registration	implemented	-
 0x23c7110	c6::requirements::PlotHasAnyFeature::PlotRequirement_OnInitialize	tests/plot_requirements.cpp features	implemented	Caller supplies arguments and events.
 0x23c74b0	c6::requirements::PlotHasAnyFeature::TestPlot	tests/plot_requirements.cpp features	implemented	-
@@ -89,11 +121,16 @@ rva	implementation	test	status	limits
 0x23c7bc0	c6::requirements::PlotIsMountain::TestPlot	tests/plot_requirements.cpp physical	implemented	-
 0x23fd010	c6::requirements::AdjacentPlotRequirement::TestPlot lambda fixed plot	tests/plot_requirements.cpp adjacency	implemented	-
 0x23fd1b0	c6::requirements::AdjacentPlotRequirement::TestPlot lambda mobile	tests/plot_requirements.cpp adjacency	implemented	-
+0x24055c0	c6::requirements::PlotAdjacentBuildingTypeMatches::AdjacentPlotRequirement_OnInitialize lambda construction/destruction	tests/plot_requirements.cpp building_sites	implemented	Caller supplies arguments and events.
+0x24056a0	c6::requirements::PlotAdjacentBuildingTypeMatches::AdjacentPlotRequirement_OnInitialize lambda pillage	tests/plot_requirements.cpp building_sites	implemented	Caller supplies arguments and events.
 0x2405780	c6::requirements::PlotAdjacentFeatureTypeMatches::AdjacentPlotRequirement_OnInitialize lambda placed/removed	tests/plot_requirements.cpp features	implemented	Caller supplies arguments and events.
 0x2405a20	c6::requirements::PlotAdjacentImprovementTypeMatches::AdjacentPlotRequirement_OnInitialize lambda constructed	tests/plot_requirements.cpp improvements	implemented	Reference projected to its type.
 0x2405b40	c6::requirements::PlotAdjacentImprovementTypeMatches::AdjacentPlotRequirement_OnInitialize lambda destroyed	tests/plot_requirements.cpp improvements	implemented	Filters on the player argument passed as improvement type. Reference projected to its type.
 0x2405c60	c6::requirements::PlotAdjacentImprovementTypeMatches::AdjacentPlotRequirement_OnInitialize lambda pillaged/repaired	tests/plot_requirements.cpp improvements	implemented	Reference projected to its type.
 0x2405d80	c6::requirements::PlotAdjacentResourceClassTypeMatches::AdjacentPlotRequirement_OnInitialize lambda harvested	tests/plot_requirements.cpp resources	implemented	Caller supplies arguments and events.
+0x2405f40	c6::requirements::PlotAdjacentToWonder::AdjacentPlotRequirement_OnInitialize lambda construction	tests/plot_requirements.cpp building_sites	implemented	Caller supplies arguments and events.
+0x2406020	c6::requirements::PlotAdjacentToWonder::AdjacentPlotRequirement_OnInitialize lambda destruction	tests/plot_requirements.cpp building_sites	implemented	Caller supplies arguments and events.
+0x2406100	c6::requirements::PlotAdjacentToWonder::AdjacentPlotRequirement_OnInitialize lambda pillage	tests/plot_requirements.cpp building_sites	implemented	Caller supplies arguments and events.
 0x24062c0	c6::requirements::PlotFeatureTagMatches::PlotRequirement_OnInitialize lambda placed/removed	tests/plot_requirements.cpp features	implemented	Caller supplies arguments and events.
 0x24063a0	c6::requirements::PlotFeatureTypeMatches::PlotRequirement_OnInitialize lambda placed/removed	tests/plot_requirements.cpp features	implemented	Caller supplies arguments and events.
 0x2406480	c6::requirements::PlotHasAnyImprovement::PlotRequirement_OnInitialize lambda constructed	tests/plot_requirements.cpp improvements	implemented	Caller supplies arguments and events.
@@ -107,6 +144,16 @@ rva	implementation	test	status	limits
 0x2407480	c6::requirements::PlotResourceClassTypeMatches::PlotRequirement_OnInitialize lambda harvested	tests/plot_requirements.cpp resources	implemented	Caller supplies arguments and events.
 0x2407620	c6::requirements::PlotResourceTypeMatches::PlotRequirement_OnInitialize lambda harvested	tests/plot_requirements.cpp resources	implemented	Caller supplies arguments and events.
 0x2407740	c6::requirements::PlotResourceVisible::PlotRequirement_OnInitialize lambda tile visibility	tests/plot_requirements.cpp resources	implemented	Caller supplies arguments and events.
+0x2416f70	c6::requirements::PlotAdjacentDistrictTypeMatches::AdjacentPlotRequirement_OnInitialize lambda constructed	tests/plot_requirements.cpp adjacent_districts	implemented	Caller supplies arguments and events.
+0x2417050	c6::requirements::PlotAdjacentDistrictTypeMatches::AdjacentPlotRequirement_OnInitialize lambda changed	tests/plot_requirements.cpp adjacent_districts	implemented	Caller supplies arguments and events.
+0x2417b90	c6::requirements::PlotDistrictIsFunctioning::PlotRequirement_OnInitialize lambda constructed	tests/plot_requirements.cpp districts	implemented	Caller supplies arguments and events.
+0x2417c70	c6::requirements::PlotDistrictIsFunctioning::PlotRequirement_OnInitialize lambda changed	tests/plot_requirements.cpp districts	implemented	Caller supplies arguments and events.
+0x2417d50	c6::requirements::PlotDistrictTagMatches::PlotRequirement_OnInitialize lambda constructed	tests/plot_requirements.cpp districts	implemented	Caller supplies arguments and events.
+0x2417e30	c6::requirements::PlotDistrictTagMatches::PlotRequirement_OnInitialize lambda changed	tests/plot_requirements.cpp districts	implemented	Caller supplies arguments and events.
+0x2417f10	c6::requirements::PlotDistrictTypeMatches::PlotRequirement_OnInitialize lambda constructed	tests/plot_requirements.cpp districts	implemented	Caller supplies arguments and events.
+0x2417ff0	c6::requirements::PlotDistrictTypeMatches::PlotRequirement_OnInitialize lambda changed	tests/plot_requirements.cpp districts	implemented	Caller supplies arguments and events.
+0x24180d0	c6::requirements::PlotHasAnyDistrict::PlotRequirement_OnInitialize lambda constructed	tests/plot_requirements.cpp districts	implemented	Caller supplies arguments and events.
+0x24181b0	c6::requirements::PlotHasAnyDistrict::PlotRequirement_OnInitialize lambda changed	tests/plot_requirements.cpp districts	implemented	Caller supplies arguments and events.
 0x2418310	c6::requirements::PlotHasAnyFeature::PlotRequirement_OnInitialize lambda placed	tests/plot_requirements.cpp features	implemented	Caller supplies arguments and events.
 0x24184b0	c6::requirements::PlotHasAnyFeature::PlotRequirement_OnInitialize lambda removed	tests/plot_requirements.cpp features	implemented	Caller supplies arguments and events.
 0x2418670	c6::requirements::PlotHasAnyResource::PlotRequirement_OnInitialize lambda annexed	tests/plot_requirements.cpp resources	implemented	Caller supplies arguments and events.

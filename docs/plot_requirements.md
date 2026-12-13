@@ -58,3 +58,27 @@ subscriptions. The host supplies the event stream and resolved arguments.
 Direct tests use synthetic plots, live player technology and visibility
 layers, a plot-yield preview, and separate movement and map signals.
 No engine comparison was run for these requirements.
+
+## Districts, buildings and wonders
+
+Bind a placed district to the plot and supply the district replacement
+rules. Both a live deletion mark and a separate capture record can make
+the district inactive. The any-district and functioning checks exclude
+internal districts. The type and tag tests can match them. The tag
+test reads a byte at offset `0xb8` that neither the constructor at
+`0x25d5ea0` nor the initializer writes. Supply the observed flag through
+`district_tag_functioning`. It defaults to false. Tests exercise both
+branches.
+
+The district change handlers compare raw coordinates, except that the
+any-district check compares plot indices. A wrapped coordinate can give
+different answers. District adjacency accepts a direct replacement, but
+its construction and destruction callbacks filter by the exact type.
+Pillage does not trigger this adjacency check.
+
+Adjacent buildings must be intact and located on the neighbor. Wonder
+adjacency checks matching plot owners, district pillage and completed
+construction. Its events use the subject city owner and the wonder
+definition table. Emit these signals while referenced objects are alive.
+Tests use synthetic districts, a live combat view, city buildings and
+shared plot state.

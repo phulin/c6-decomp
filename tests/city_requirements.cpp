@@ -116,6 +116,9 @@ void districts() {
     state.complete = true;
     check(district.IsComplete() && rules.IsActive(&district) && rules.IsFunctioning(&district),
           "completed district");
+    district.marked_for_delete = true;
+    check(!rules.IsActive(&district) && !rules.IsFunctioning(&district), "live removal during destruction signal");
+    district.marked_for_delete = false;
     capture.marked_for_delete = true;
     check(!rules.IsActive(&district) && !rules.IsFunctioning(&district) &&
           generic.Test() == NotMet, "deletion suppresses activity");
