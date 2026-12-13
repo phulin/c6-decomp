@@ -124,9 +124,12 @@ struct AdjustPlayerRandomCivicBoostGoodyHut {
 
 struct GrantInfluenceToken {
     influence::PlayerInfluence& player;
-    Int amount;
+    Int amount = 0;
     influence::Observer observer{};
+    bool Initialize(Int amount_q8 = 0);
     bool operator()(GoodyHut&, const Subject&) const;
+    bool Remove() const;
+    [[nodiscard]] bool SupportsRemove() const;
 };
 
 struct AddFavor {

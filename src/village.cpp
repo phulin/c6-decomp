@@ -380,11 +380,23 @@ void GoodyHut::ApplyGoodyHut(Unit* unit, const Plot* plot, Int improvement) {
     applying = false;
 }
 
+// Linux XP2 RVA 0x236ba50
+bool GrantInfluenceToken::Initialize(Int amount_q8) {
+    amount = amount_q8 >> 8;
+    return true;
+}
+
 // Linux XP2 RVA 0x236bad0
 bool GrantInfluenceToken::operator()(GoodyHut&, const Subject&) const {
     player.ChangeTokensToGive(amount, observer);
     return false;
 }
+
+// Linux XP2 RVA 0x236baf0
+bool GrantInfluenceToken::Remove() const { return false; }
+
+// Linux XP2 RVA 0x236bb00
+bool GrantInfluenceToken::SupportsRemove() const { return false; }
 
 bool AddFavor::operator()(GoodyHut&, const Subject&) const {
     return congress::AddFavor{amount, [this] { return emergency; }}.Apply(player);

@@ -1,5 +1,6 @@
 #include "c6/envoy_requirements.hpp"
 
+#include "c6/diplomatic_collections.hpp"
 #include "c6/dismissal_commands.hpp"
 #include "c6/envoy_orders.hpp"
 #include "c6/found_city.hpp"
@@ -100,12 +101,31 @@ void suzerain() {
     f.levy[3].suzerain = 1;
     current.OnPlayerGaveInfluenceToken(f.a, f.x);
     check(!current.IsMet(), "changed suzerain");
-    f.game.SetSharesSuzerain(0, 1, true, f.turn);
+    namespace col = modifiers::collections;
+    col::Roster roster;
+    congress::EmergencyStore events;
+    col::DiplomaticRoster groups{roster, events, f.game};
+    auto source = std::make_shared<modifiers::ModifierObject>(42);
+    int calls = 0;
+    groups.alliance = [&](const modifiers::Object& object) -> std::optional<col::AllianceReference> {
+        ++calls;
+        if (object == source) return col::AllianceReference{1, 0, 2};
+        return {};
+    };
+    influence::AlliancePlayersShareSuzerain sharing;
+    f.orders.turn = f.turn;
+    check(sharing.Initialize({}) && sharing.Apply(f.orders, groups) && sharing.Remove(f.orders, groups) &&
+          f.game.GetSharesSuzerainTurn(0, 1) == -1, "missing alliance interface succeeds without a write");
+    check(sharing.Initialize(source) && sharing.owner == source && sharing.Apply(f.orders, groups) &&
+          f.game.GetSharesSuzerainTurn(0, 1) == f.turn && current.Test() == Met,
+          "effect owner supplies the two sharing players");
     f.r.allied.Emit(f.a, f.c, 0);
     check(!current.IsMet(), "only the live suzerain's alliances trigger a refresh");
     f.r.allied.Emit(f.b, f.c, 0);
     check(current.IsMet(), "shared suzerain");
-    f.game.SetSharesSuzerain(1, 0, false, f.turn);
+    f.orders.turn = ++f.turn;
+    check(sharing.Remove(f.orders, groups) && calls == 4 && !f.game.SharesSuzerain(0, 1) &&
+          f.game.GetSharesSuzerainTurn(1, 0) == f.turn, "removal queries owner again and uses current turn");
     f.r.ended.Emit(f.a, f.b, 0);
     check(!current.IsMet(), "sharing ended");
     f.game.SetSharesSuzerain(0, 1, true, f.turn);
@@ -154,6 +174,18 @@ void unique_bonus() {
     f.orders.players.at(3).unique_bonus_disabled = 0;
     enabled.OnPlayerSuzerainUniqueBonusDisableChanged(&f.x, true);
     check(enabled.IsMet(), "reenabled");
+    influence::AdjustPlayerSuzerainBonusDisabled disable;
+    std::vector<bool> states;
+    f.orders.signals.unique_bonus = [&](Int player, bool disabled) {
+        f.envoys.disabled.Emit(f.views[player], disabled);
+        states.push_back(enabled.IsMet());
+    };
+    check(disable.Initialize() && disable.SupportsRemove() && disable.Apply(f.orders, 3) &&
+          disable.Apply(f.orders, 3) && disable.Remove(f.orders, 3) && !enabled.IsMet() &&
+          disable.Remove(f.orders, 3) && enabled.IsMet() && disable.Remove(f.orders, 3) &&
+          f.orders.players.at(3).unique_bonus_disabled == -1 &&
+          states == std::vector<bool>{false, false, false, true, true},
+          "stacked disable effects notify the live requirement on every signed count change");
     f.params.context.reset();
     check(enabled.Initialize(f.params) && enabled.Test() == NeverMet, "missing player");
 }

@@ -3,6 +3,7 @@
 #include "c6/city_transfer.hpp"
 #include "c6/congress.hpp"
 #include "c6/deals.hpp"
+#include "c6/diplomatic_collections.hpp"
 #include "c6/dismissal_commands.hpp"
 #include "c6/found_city.hpp"
 #include "c6/policies.hpp"
@@ -771,6 +772,64 @@ bool AdjustDisableInfluence::Remove(EnvoyPlayer& p) const {
 
 // Linux XP2 RVA 0x23a4800
 bool AdjustDisableInfluence::SupportsRemove() const { return true; }
+
+// Linux XP2 RVA 0x234f360
+bool AdjustPlayerLevyDiscount::Initialize(Id percent_q8) {
+    percent = percent_q8 >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x234f3e0
+bool AdjustPlayerLevyDiscount::Apply(EnvoyPlayer& player) const {
+    player.levy.AddLevyDiscountPercent(percent);
+    return true;
+}
+
+// Linux XP2 RVA 0x234f400
+bool AdjustPlayerLevyDiscount::Remove(EnvoyPlayer& player) const {
+    player.levy.RemoveLevyDiscountPercent(percent);
+    return true;
+}
+
+// Linux XP2 RVA 0x23aac10
+bool AlliancePlayersShareSuzerain::Initialize(modifiers::Object source) {
+    owner = std::move(source);
+    return true;
+}
+
+// Linux XP2 RVA 0x23aac70
+bool AlliancePlayersShareSuzerain::Apply(EnvoyOrders& orders,
+        const modifiers::collections::DiplomaticRoster& groups) const {
+    if (const auto pair = groups.alliance(owner))
+        orders.relations.SetSharesSuzerain(pair->first, pair->second, true, orders.turn);
+    return true;
+}
+
+// Linux XP2 RVA 0x23aacc0
+bool AlliancePlayersShareSuzerain::Remove(EnvoyOrders& orders,
+        const modifiers::collections::DiplomaticRoster& groups) const {
+    if (const auto pair = groups.alliance(owner))
+        orders.relations.SetSharesSuzerain(pair->first, pair->second, false, orders.turn);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d5130
+bool AdjustPlayerSuzerainBonusDisabled::Initialize() { return true; }
+
+// Linux XP2 RVA 0x23d5140
+bool AdjustPlayerSuzerainBonusDisabled::Apply(EnvoyOrders& orders, Id owner) const {
+    orders.ChangeSuzerainUniqueBonusDisabledCount(owner, 1);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d5160
+bool AdjustPlayerSuzerainBonusDisabled::Remove(EnvoyOrders& orders, Id owner) const {
+    orders.ChangeSuzerainUniqueBonusDisabledCount(owner, -1);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d5180
+bool AdjustPlayerSuzerainBonusDisabled::SupportsRemove() const { return true; }
 
 // Linux XP2 RVA 0x234f600
 bool AdjustPlayerOpenBordersFromInfluence::Initialize(std::optional<Id> player) {

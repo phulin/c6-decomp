@@ -56,6 +56,10 @@ The effect classes in [envoy_orders.hpp](../include/c6/envoy_orders.hpp) accept 
 
 All six bonus setters require an eligible giver and clamp at zero after signed addition wraps. The effect handlers for the first duplicate, first meeting and trade start return false for an ineligible player. The government, trade route and religion duplicate handlers report success even when their setter does nothing.
 
+The [village envoy grant](../src/village.cpp) reads `Amount` at `0x236ba50`. It changes the bound player's available tokens and returns false. Both removal and removal support return false. The [levy](dismissal_commands.md) effect at `0x234f360` reads `Percent` with the same signed Q8 conversion. Each application appends to the buyer's ordered discounts. Removal deletes the first equal entry and succeeds even if none matched.
+
+For shared suzerainty, bind `DiplomaticRoster::alliance` and the same relation table as `EnvoyOrders`. The effect retains the modifier owner. On both application and removal it queries that owner's alliance interface. A missing interface succeeds without a write. The adapter expects a stable player pair across the two native participant reads. With a pair, the relation records the new shared state and current turn. Supply the usual alliance events to refresh cached [requirements](envoy_requirements.md). To observe the unique bonus disable effect, forward `signals.unique_bonus` to `EnvoyQueries::disabled`. Each application increments the signed count, and each removal decrements it even at zero.
+
 ## Evidence and limits
 
 The eligibility notes in `c6-re/docs/linux-first-contact-consumers.md` and `c6-re/docs/declare-war-report-boundary.md` guided the trace. Control flow, field names around `0x2f62070` and signal arguments come from disassembly of the [pinned Linux XP2 library](../HANDOFF.md). The local inventory's `edges.tsv` shows the culture and religion calls at `0x28996eb` and `0x2899715`. The tests use synthetic state. No native engine comparison was run.

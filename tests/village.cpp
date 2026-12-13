@@ -590,8 +590,14 @@ void archived_entries() {
 void envoy() {
     Fixture f;
     influence::PlayerInfluence player;
-    GrantInfluenceToken grant{player, 1};
-    expect(!grant(f.hut, {0}) && player.tokens_to_give == 1, "unassigned envoy");
+    GrantInfluenceToken grant{player};
+    expect(grant.Initialize(511) && grant.amount == 1 && !grant(f.hut, {0}) &&
+           player.tokens_to_give == 1 && !player.IsGivingTokensConsidered(), "unassigned envoy");
+    expect(!grant.SupportsRemove() && !grant.Remove() && player.tokens_to_give == 1,
+           "removal leaves the granted token");
+    expect(grant.Initialize(-1) && grant.amount == -1 && !grant(f.hut, {0}) &&
+           !player.tokens_to_give && grant.Initialize() && !grant.amount,
+           "signed Q8 amount floors and an omitted amount resets to zero");
 }
 
 void favor() {

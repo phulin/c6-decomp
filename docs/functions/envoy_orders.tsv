@@ -13,6 +13,9 @@ rva	implementation	test	status	limits
 0x234db20	c6::influence::AdjustInfluencePointsPerTurn::Initialize	tests/envoy_orders.cpp:effects	implemented	Resolved argument values or player interface supplied
 0x234dba0	c6::influence::AdjustInfluencePointsPerTurn::Apply	tests/envoy_orders.cpp:effects	implemented	-
 0x234dbe0	c6::influence::AdjustInfluencePointsPerTurn::Remove	tests/envoy_orders.cpp:effects	implemented	-
+0x234f360	c6::influence::AdjustPlayerLevyDiscount::Initialize	tests/envoy_orders.cpp:effects	implemented	Resolved Percent Q8.
+0x234f3e0	c6::influence::AdjustPlayerLevyDiscount::Apply	tests/envoy_orders.cpp:effects	implemented	Shared levy manager discount list.
+0x234f400	c6::influence::AdjustPlayerLevyDiscount::Remove	tests/envoy_orders.cpp:effects	implemented	First matching value.
 0x234f600	c6::influence::AdjustPlayerOpenBordersFromInfluence::Initialize	tests/envoy_orders.cpp:effects	implemented	Resolved argument values or player interface supplied
 0x234f630	c6::influence::AdjustPlayerOpenBordersFromInfluence::Apply	tests/envoy_orders.cpp:effects	implemented	-
 0x234f650	c6::influence::AdjustPlayerOpenBordersFromInfluence::Remove	tests/envoy_orders.cpp:effects	implemented	-
@@ -31,6 +34,9 @@ rva	implementation	test	status	limits
 0x2352c90	c6::influence::AdjustPlayerYieldModifierPerTributary::Initialize	tests/envoy_orders.cpp:effects	implemented	Resolved argument values or player interface supplied
 0x2352d50	c6::influence::AdjustPlayerYieldModifierPerTributary::Apply	tests/envoy_orders.cpp:effects	implemented	-
 0x2352da0	c6::influence::AdjustPlayerYieldModifierPerTributary::Remove	tests/envoy_orders.cpp:effects	implemented	-
+0x236ba50	c6::village::GrantInfluenceToken::Initialize	tests/village.cpp envoy	implemented	Resolved Amount Q8. See village.tsv for Apply.
+0x236baf0	c6::village::GrantInfluenceToken::Remove	tests/village.cpp envoy	implemented	-
+0x236bb00	c6::village::GrantInfluenceToken::SupportsRemove	tests/village.cpp envoy	implemented	-
 0x23a4750	c6::influence::AdjustDisableInfluence::Initialize	tests/envoy_orders.cpp:effects	implemented	Resolved argument values or player interface supplied
 0x23a47b0	c6::influence::AdjustDisableInfluence::Apply	tests/envoy_orders.cpp:effects	implemented	-
 0x23a47d0	c6::influence::AdjustDisableInfluence::Remove	tests/envoy_orders.cpp:effects	implemented	-
@@ -38,6 +44,13 @@ rva	implementation	test	status	limits
 0x23a4f80	c6::influence::AdjustDuplicateInfluenceTokenWhenSameReligion::Initialize	tests/envoy_orders.cpp:effects	implemented	Resolved argument values or player interface supplied
 0x23a5000	c6::influence::AdjustDuplicateInfluenceTokenWhenSameReligion::Apply	tests/envoy_orders.cpp:effects	implemented	-
 0x23a5020	c6::influence::AdjustDuplicateInfluenceTokenWhenSameReligion::Remove	tests/envoy_orders.cpp:effects	implemented	-
+0x23aac10	c6::influence::AlliancePlayersShareSuzerain::Initialize	tests/envoy_requirements.cpp suzerain	implemented	Retain the modifier owner.
+0x23aac70	c6::influence::AlliancePlayersShareSuzerain::Apply	tests/envoy_requirements.cpp suzerain	implemented	Supplied alliance interface returning a stable pair. Turn comes from EnvoyOrders.
+0x23aacc0	c6::influence::AlliancePlayersShareSuzerain::Remove	tests/envoy_requirements.cpp suzerain	implemented	Same interface and turn source as Apply.
+0x23d5130	c6::influence::AdjustPlayerSuzerainBonusDisabled::Initialize	tests/envoy_requirements.cpp unique_bonus	implemented	-
+0x23d5140	c6::influence::AdjustPlayerSuzerainBonusDisabled::Apply	tests/envoy_requirements.cpp unique_bonus	implemented	Live count. Signal subscriptions supplied.
+0x23d5160	c6::influence::AdjustPlayerSuzerainBonusDisabled::Remove	tests/envoy_requirements.cpp unique_bonus	implemented	-
+0x23d5180	c6::influence::AdjustPlayerSuzerainBonusDisabled::SupportsRemove	tests/envoy_requirements.cpp unique_bonus	implemented	-
 0x2421fc0	c6::influence::EnvoyPlayer::ChangeYieldPerTributary	tests/envoy_orders.cpp:yields	implemented	-
 0x2422030	c6::influence::EnvoyPlayer::ChangeYieldPerGivenToken	tests/envoy_orders.cpp:yields	implemented	-
 0x2422110	c6::influence::EnvoyPlayer::ChangeYieldModifierPerTributary	tests/envoy_orders.cpp:yields	implemented	-

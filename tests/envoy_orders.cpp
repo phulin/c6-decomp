@@ -457,6 +457,16 @@ void effects() {
           "removal writes inverse of default");
     check(pause.Initialize(true) && pause.Apply(p) && p.influence.not_earning_points &&
           pause.Remove(p) && !p.influence.not_earning_points, "disable and restore");
+    AdjustPlayerLevyDiscount discount;
+    auto& buyer = g.levy[sender];
+    buyer.AddLevyDiscountPercent(10);
+    buyer.AddLevyDiscountPercent(25);
+    check(discount.Initialize(10 * 256 + 255) && discount.Apply(p) && discount.Remove(p) &&
+          buyer.discounts == std::vector<Id>{25, 10} && buyer.GetLevyDiscountPercent(25 * 256) == 4312,
+          "levy modifier appends, removes the first equal discount and updates live cost");
+    check(discount.Initialize(-1) && discount.Remove(p) && discount.Apply(p) &&
+          buyer.discounts == std::vector<Id>{25, 10, -1} && discount.Initialize() && !discount.percent,
+          "signed percent floors, missing removal succeeds and absent percent defaults to zero");
     AdjustPlayerOpenBordersFromInfluence borders;
     check(!borders.Initialize(std::nullopt) && borders.Initialize(sender) && borders.Apply(o, city) &&
           g.diplomacy[sender].open_borders_from[city] && borders.Remove(o, city) &&

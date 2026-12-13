@@ -1,6 +1,7 @@
 #pragma once
 
 #include "c6/influence.hpp"
+#include "c6/modifiers.hpp"
 
 #include <array>
 #include <map>
@@ -12,6 +13,7 @@ namespace c6::deals { struct Context; }
 namespace c6::diplomacy { struct DiplomaticRelations; }
 namespace c6::dismissal_commands { struct Player; struct State; }
 namespace c6::found_city { struct World; struct Record; }
+namespace c6::modifiers::collections { struct DiplomaticRoster; }
 namespace c6::player_operations { struct Manager; }
 namespace c6::policies { struct PlayerPolicies; }
 namespace c6::religion { struct CityReligion; struct GameReligion; struct PlayerReligion; }
@@ -171,6 +173,27 @@ struct AdjustDisableInfluence {
     bool Initialize(std::optional<bool> value);
     bool Apply(EnvoyPlayer&) const;
     bool Remove(EnvoyPlayer&) const;
+    [[nodiscard]] bool SupportsRemove() const;
+};
+
+struct AdjustPlayerLevyDiscount {
+    Id percent = 0;
+    bool Initialize(Id percent_q8 = 0);
+    bool Apply(EnvoyPlayer&) const;
+    bool Remove(EnvoyPlayer&) const;
+};
+
+struct AlliancePlayersShareSuzerain {
+    modifiers::Object owner{};
+    bool Initialize(modifiers::Object);
+    bool Apply(EnvoyOrders&, const modifiers::collections::DiplomaticRoster&) const;
+    bool Remove(EnvoyOrders&, const modifiers::collections::DiplomaticRoster&) const;
+};
+
+struct AdjustPlayerSuzerainBonusDisabled {
+    bool Initialize();
+    bool Apply(EnvoyOrders&, Id owner) const;
+    bool Remove(EnvoyOrders&, Id owner) const;
     [[nodiscard]] bool SupportsRemove() const;
 };
 
