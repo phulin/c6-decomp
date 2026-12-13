@@ -68,6 +68,7 @@ void World::RefreshViews() {
     pressure.alive = loyalty;
     pressure.inactive = inactive;
     cities.identities = &pressure;
+    cities.transfers = this;
     if (eras) eras->pressure = &pressure;
     identities.clear();
     alive.clear();
@@ -343,9 +344,7 @@ void World::SetPurchasedPlots(WorkerCityID key, std::span<const Int> plots) {
         const auto& p = *cities.grants.game.map->GetPlot(index);
         cities.SetOwner(p, key.owner, key.id);
         plot.SetWorkingCity(key.owner, key.id);
-        const Hash effect = cities.AddPlotYields(p, *city, -1);
-        if (plot.yield_effect) cities.RemovePlotYields(plot.yield_effect);
-        plot.yield_effect = effect;
+        cities.ReplacePlotYields(p, *city);
         Signal(Step::plot_yields, *city, index);
         cities.SetValidDomains(p);
         Signal(Step::valid_domains, *city, index);
@@ -433,7 +432,7 @@ void World::Destroy(Record* city, bool transferring) {
     if (eras) eras->players.at(key.owner).cities.erase(static_cast<Int>(key.id));
     std::erase(game.players.at(key.owner).city_order, static_cast<Int>(key.id));
     states.at(key.owner).erase(key.id);
-    cities.players.at(key.owner).cities.erase(key.id);
+    cities.players.at(key.owner).Remove(key.id);
     RefreshViews();
     if (transferring) return;
 

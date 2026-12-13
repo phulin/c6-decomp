@@ -1,7 +1,7 @@
 # Settler founding on Linux XP2
 
-[Function records](functions/found_city.tsv) cover 53 distinct addresses.
-42 have their gameplay control flow implemented and eleven are partial. The
+[Function records](functions/found_city.tsv) cover 89 distinct addresses.
+87 have their gameplay control flow implemented and two are partial. The
 [tests](../tests/found_city.cpp) call each directly.
 
 ## Using the operation
@@ -60,6 +60,11 @@ players. The city already counts toward the owner's total when placement
 at 0x28bd1c0 selects population, housing and amenities. Off-continent
 population needs two distinct known continents. The center district must
 exist before the population change and its citizen and religion updates.
+Bind the queue's district production at initialization to use its placement
+sites or setter and the live district list. A missing district after a
+successful placement call still fails the location check. Without district
+production, supply the ordinary center type. Bind the terrain builder and
+appeal instance for feature and adjacent-plot side effects.
 
 Of the six founding hooks in placement, growth, buildings, queue and turn
 manager immediately return. Culture visits every eligible first-ring plot,
@@ -68,12 +73,41 @@ one attempt through `CityCulture::GetNextBuyablePlot`. A nonempty candidate
 list consumes a gameplay draw even with one candidate. Annexation changes
 ownership, reallocates workers, signals, then adjusts the previous city's
 count and workers. The citizen hook adds the center worker. Starting
-buildings precede the final assignment. Creation signals precede home
+buildings precede the final assignment. The cost pass at 0x2ae17a0
+recomputes each district in definition order. For later starts, populate
+`Era::buildings` and configure the building and district production tables.
+The initializer visits all eras through the selected chronology in
+definition order. It checks district replacements, handicap, minor status
+and construction eligibility before creating each eligible building at
+100 percent. Loading and transfer skip these grants. A capital receives
+every capital building directly through the queue, without substitution or
+salvage. Supply the live building definitions and completion bindings, or
+the ordinary capital flags for a fresh city.
+
+The minimum-distance visitor reports each plot outside the new city's
+ownership. Final assignment precedes the local visibility report, center
+expulsion and final placement report. Creation signals precede home
 continent tracking, capital status, palace grants, loyalty and the
 production check. Automatic religion spread applies twice the pressure
 needed for a majority after creation.
 
-Even if creation returns null, Start calls delayed destruction and sets
+City slots are allocated in blocks of eight. Removal returns a slot to
+the head of the free list. Creation advances a wrapping generation counter,
+and city order follows slot indices. The stored owning city ID can have
+different generation bits from the live city returned by slot lookup.
+A failed placement consumes a generation and releases its slot. At
+0x2a59103 the failure branch calls city destruction in transfer mode.
+A failure before acquiring the center preserves the original plot. After
+acquisition, placement removal clears the failed city's holdings, including
+their sight and yield effects. The [transfer manager](city_transfer.md)
+binds itself during `RefreshViews`. Keep it alive while the founding world
+uses its borrowed views. Without a transfer manager, the same placement
+removal runs locally before releasing the slot.
+
+Start reports a removable feature before clearing it, reports coordinates
+for the owner's observer or observer 1000, and sends the operation start.
+Even if creation returns null, Start reports the unit, location and local
+visibility, reports consumption, calls delayed destruction and sets
 the action flag. An ordinary Settler leaves the map immediately and
 retains its roster and formation entries. Later disposal through
 [unit lifetime](unit_lifetime.md) invalidates those references. Supply
@@ -101,12 +135,46 @@ order before the ownership report and signal. The new owner gains sight
 afterward. A same-player city change leaves sight alone. Bind the manager
 through `grants.game.visibility` for both territory and improvement sight.
 The `visibility` callback remains available without a manager. The grant
-roster provides player validity. The ordered yield collection appends a new
-effect and signals addition before removing the old effect. Object
-construction, modifier evaluation and destruction listeners are external.
-Ownership sets the working city separately after this replacement.
-The ELF at `0x2a41e70`, `0x2bc8db0` and `0x2a41a80` and the supplied
-`c6-re/docs/linux-city-district-state.md` establish these paths.
+roster provides player validity. Attribute handle zero denotes an
+unallocated plot. Use `EditCityAttributes` to allocate a 16-bit handle,
+and `RestoreValidDomainData` to rebuild masks on allocated plots. Attribute
+release destroys the associated yield subject before recycling the handle.
+These are logical slots with data kept on the plot. A caller loading raw
+plot fields must also establish the corresponding handle.
+
+Annexation destroys a foreign improvement through the builder. If the
+definition permits capture it then constructs the same type under the
+new owner. The two operations trigger separate builder effects. Occupied
+plots receive expulsion options before improvement activation. The annex
+failure handler returns action one for air units and requests a notification.
+The new city's report and signal precede the previous city's worker
+reallocation and report. Supply the placement executor through `expel`.
+
+## Plot yield modifiers
+
+Include `c6/found_city_effects.hpp` and use `World::BindPlotYields` with
+the same map and yield rules used for workers and improvements. Keep the world alive while the rules, active
+collections and plot subjects refer to it. Bind the gameplay modifier
+system through `PlotModifiers().system`. Configure a `CityPlotYields`,
+`PlayerPlotYields` or `SinglePlotYields` collection with the owner interface
+resolver, then initialize it with the modifier owner. Each collection
+enumerates existing objects and subscribes to subsequent additions.
+The city and player tests read current ownership. On unowned plots,
+the improvement owner supplies the player. The single-plot initializer
+retains index zero if the owner lacks a plot interface.
+
+`AdjustPlotYield::Initialize` takes the resolved Q8 amount and yield index
+ranges. It converts amounts with a signed right shift and accepts one
+amount for all yields or one per yield. `Bind()` returns the apply and
+remove callbacks for a dynamic modifier. Duplicate yield entries accumulate
+on the first matching row and a zero result leaves that row in place.
+
+The new subject is visible to listeners before the old subject is removed.
+The new handle becomes the plot's yield source after removal. Changing the
+working city is separate. Preview queries for an improvement use a temporary
+subject with the override and leave the plot's normal source intact.
+Removal erases the ordered entry before notifying the modifier system. Its
+temporary-subject path drops tracking without reversing the discarded data.
 
 ## Evidence and limits
 
@@ -132,13 +200,17 @@ The ELF at `0x2a41e70`, `0x2bc8db0` and `0x2a41a80` and the supplied
   workers, influence, terrain and activation inputs. The opening and
   second-city checks compare selected fields only. No full snapshot,
   map generation or live engine comparison ran.
-* City allocation assumes contiguous starting slots. Unit and formation
-  slots can be reused after destruction. The district, terrain, improvement
-  and building paths omit detailed builder effects. External effects
-  include naming, AI, visibility, expulsion, cost refreshes, starting
-  building grants and signal subscribers. City initialization and
-  failure cleanup omit general resets, transfer and teardown logic.
-  The minimum-distance enumeration used only for reporting is tested
-  separately. Other reporting and notification paths are incomplete.
-  The original scheduler's death processing and RNG draws in omitted
-  subscribers remain open.
+* The supplied `c6-re/docs/linux-city-district-state.md` and the pinned
+  ELF establish city slot semantics and sparse map attributes. Checks of
+  0x27bb6e0 and 0x27bb7d0 establish the sparse free-list order. Disassembly
+  at 0x23f1840, 0x23f1970 and the three collection initializers establishes
+  modifier dispatch. The focused synthetic tests cover capture, visibility
+  and reporting order, slot reuse, grants, activation, previews and removal.
+* The two partial functions cover city component initialization and
+  removal from a unit group. City destruction and placement removal have
+  the limits documented for city transfer. Supply expulsion execution,
+  notification delivery, naming, AI hooks,
+  external rules and modifiers. District completion uses a direct state
+  change and a supplied callback. Terrain and builder behavior depends on
+  their respective bindings. The simulator does not model allocation
+  failure, native event serialization or RNG effects in missing subscribers.

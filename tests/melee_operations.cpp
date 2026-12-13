@@ -294,8 +294,14 @@ void siege_archive() {
         std::string order;
         if (capture) {
             f.garrison = 199;
-            // Register the construction fixture's existing city as the attacker's capital.
-            f.cities.players[0].serial = 1;
+            // The attacker's original capital occupies slot zero in this archive.
+            auto& owner = f.cities.players[0];
+            auto capital = owner.cities.extract(f.city.key.id);
+            capital.key() = capital.mapped().key.id = 65536;
+            owner.cities.insert(std::move(capital));
+            owner.serial = 1;
+            f.yields.cities.front().key = f.city.key;
+            f.plot.city_id = f.city.key.id;
             f.city.view.location = f.city.identity.location;
             f.city.faith.Initialize(f.city.view);
             f.game.players[0].city_order.push_back(f.city.key.id);

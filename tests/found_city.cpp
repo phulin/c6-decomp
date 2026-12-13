@@ -1,6 +1,9 @@
-#include "c6/found_city.hpp"
+#include "c6/found_city_effects.hpp"
 #include "c6/unit_lifetime.hpp"
 #include "c6/purchase.hpp"
+#include "c6/city_transfer.hpp"
+#include "c6/visibility.hpp"
+#include "c6/improvement_entry.hpp"
 
 #include <algorithm>
 #include <iostream>
@@ -186,6 +189,49 @@ void test_rules() {
     w.players[0].modified_tiles = 3;
     check(w.GetNumStartingPlots(nullptr) == 0 && w.GetNumStartingPlots(&scratch) == 17 &&
           w.GetNumStartingPlots(captured) == 0, "starting tiles by level");
+}
+
+void test_city_slots() {
+    Fixture f;
+    auto& w = f.w;
+    auto& player = w.players[0];
+    player.AddBlock();
+    check(player.slot_capacity == 8 && player.free_slots.size() == 8 && !player.free_slots.back(),
+          "first block has eight ascending slots");
+    auto& faith = f.roster().religion;
+    for (Hash i = 0; i < 9; ++i) {
+        const auto* city = player.Add(0, faith);
+        check(city && city->key.id == ((i + 1) << 16 | i), "allocation across blocks");
+    }
+    check(player.slot_capacity == 16, "second block appended");
+    player.Remove(0xeeee0002);
+    player.Remove(0xeeee0002);
+    player.Remove(0xffffff00);
+    player.Remove(0x00010000);
+    check(player.cities.size() == 7 && player.Add(0, faith)->key.id == 0x000a0000 &&
+          player.Add(0, faith)->key.id == 0x000b0002, "stale generation removal, newest free slot first");
+    player.serial = 0xffff;
+    check(player.Add(0, faith)->key.id == 9, "full generation wraps");
+    Player exhausted;
+    exhausted.slot_capacity = 0x10000;
+    exhausted.AddBlock();
+    check(!exhausted.Add(0, faith) && !exhausted.serial, "slot exhaustion leaves serial alone");
+
+    Fixture placed;
+    auto& game = placed.w;
+    game.Create(0, {});
+    game.Create(0, {});
+    auto& order = placed.game.players.at(0).city_order;
+    game.players.at(0).Remove(first);
+    std::erase(order, static_cast<Id>(first));
+    const auto* replacement = game.Create(0, {});
+    check(replacement->key.id == 0x30000 && order == std::vector<Id>{0x30000, next} &&
+          game.players.at(0).peak == 2, "replacement inserted in slot order with unchanged peak");
+    game.players.at(0).cities.at(next).original_capital = true;
+    game.players.at(0).cities.at(replacement->key.id).original_capital = true;
+    check(game.GetOriginalCapitalCity(0) == replacement, "capital traversal follows recycled slots");
+    check(!game.Create(0, {}, init::invalid, false) && game.Create(0, {})->key.id == 0x50002,
+          "failed placement releases slot but consumes generation");
 }
 
 void test_location() {
@@ -376,6 +422,38 @@ void test_second() {
           f.roster().movement.units.at(next).formation == next, "post-cleanup warrior roster");
 }
 
+void test_founding_reports() {
+    Fixture f;
+    f.game.local_observer = 1000;
+    f.game.allocation = f.game.lists.ever_alive = f.game.lists.alive = {0};
+    visibility::Manager sight{f.game};
+    f.game.visibility = &sight;
+    sight.Initialize(44, 26, true, false);
+    f.w.features[4] = {true, true};
+    f.tile(center).feature = 4;
+    auto manager = f.manager();
+    ops::StartData data;
+    f.handler.Start(manager, {}, data);
+    using Event = ops::EventType;
+    const std::vector<ops::Event> expected{
+        {Event(0x878cd252), 0, 0, {}, center},
+        {Event(0xb6b48d9c), 0, center.x, center.y},
+        {Event::started, 0x5733ac6c, 0},
+        {Event(0x981a9186), 0x9308ffc2, 1, {}, center},
+        {Event(0xc1300ee7), 0, 0}
+    };
+    check(f.events == expected && data.action && f.unit().operations.delayed_death,
+          "feature, observer, operation, visible consumption and delayed death");
+    Fixture rejected;
+    rejected.game.local_observer = 1;
+    rejected.w.center_district = -1;
+    auto failed = rejected.manager();
+    rejected.handler.Start(failed, {}, data);
+    check(rejected.events == std::vector<ops::Event>{{Event::started, 0x5733ac6c, 0},
+          {Event(0x981a9186), 0x9308ffc2, 0, {}, center}, {Event(0xc1300ee7), 0, 0}} &&
+          rejected.unit().operations.delayed_death, "failed placement still reports consumption");
+}
+
 void test_placement() {
     Fixture f;
     auto& w = f.w;
@@ -418,10 +496,11 @@ void test_placement() {
     territory.SetPurchasedByCity(center, 0, previous->key.id);
     territory.SetWorkingCity(center, 0, previous->key.id);
     territory.center_district = -1;
-    check(!territory.Create(0, {}, center, false) && replaced.tile(center).purchased == previous->key &&
-          replaced.tile(center).yield_effect == 1 && territory.yield_effects.size() == 1 &&
-          territory.yield_effects.front().id == 1 && territory.yield_effects.front().city == previous->key,
-          "failed center placement restores prior yield reference");
+    // 0x2a59103 destroys the failed city after it has acquired the center.
+    check(!territory.Create(0, {}, center, false) && !replaced.tile(center).purchased &&
+          !replaced.tile(center).yield_effect && territory.yield_effects.empty() &&
+          territory.players.at(0).cities.contains(previous->key.id),
+          "failed center placement clears the failed city's acquisitions");
 
     Fixture failure;
     failure.w.center_district = -1;
@@ -573,7 +652,385 @@ void test_ownership() {
     check(events == "RS+RS+-RS+-" && w.yield_effects.size() == 1, "remove only matching object");
     w.SetOwner(*plot, -1, init::none);
     check(!tile.purchased && !tile.working && !tile.valid_domains && !tile.yield_effect &&
-          events == "RS+RS+-RS+-RS", "clear ownership and city attributes");
+          events == "RS+RS+-RS+--RS", "clear ownership and city attributes");
+}
+
+void test_annex_transition() {
+    Fixture f;
+    auto& w = f.w;
+    auto& first_city = *w.Create(0, {});
+    auto& receiving = *w.Create(0, {});
+    first_city.identity.location = center;
+    receiving.identity.location = second;
+    const auto& p = *f.map.GetPlot(center);
+    w.SetPurchasedByCity(center, 0, first);
+    first_city.turn.culture.plots_acquired = 2;
+    using Health = combat::MeleeUnit;
+    struct HealthHooks : combat::HealthEffects {
+        void DamageChanged(const Health&, Id, Id, Id) override {}
+        void Kill(Health&, bool, Id) override {}
+        bool HealOperationAtFront(const Health&) override { return false; }
+        void ClearOperations(Health&) override {}
+        void UnitHealed(const Health&, Id, Id) override {}
+    } health;
+    plot_yield::Definitions defs{{0, 1, 2, 3, 4, 5}};
+    defs.improvements = {{77}};
+    plot_yield::Rules rules{f.map, defs};
+    plot_yield::Player viewer;
+    rules.players.slots[0] = {0, &viewer};
+    builder::World build{w, rules};
+    build.players[0] = {};
+    build.players[1] = {};
+    build.definitions.resize(1);
+    movement::Relations relations{2, {0, 0}};
+    improvement_entry::Rules entry{build, relations, health};
+    f.grants.entry = &entry;
+    auto& live = rules.plots.at(p.index);
+    auto& tile = f.tile(center);
+    live.improvement = tile.improvement = 0;
+    live.pillaged = true;
+    tile.improvement_owner = 1;
+    w.capturable_improvements.insert(0);
+    std::string trace;
+    build.destroyed = [&](const auto&, Id old, Id type, bool pillaged) {
+        check(old == 1 && !type && pillaged && tile.improvement == -1 && live.owner == 0 &&
+              tile.working == receiving.key, "clear old improvement after transfer");
+        trace += 'D';
+    };
+    build.constructed = [&](const auto&, const auto& params) {
+        check(!params.type && !params.owner && params.direction == -1 && !live.pillaged &&
+              tile.improvement_owner == 0, "captured improvement rebuilt");
+        trace += 'C';
+    };
+    auto& actor = f.unit();
+    auto& movement = f.roster().movement.units.at(actor.id);
+    movement.domain = 2;
+    check(w.AnnexFailure(nullptr, center) == 0 && !w.AnnexFailure(&actor, center), "land or absent unit");
+    movement.domain = 1;
+    w.notify = [&](Hash event, const auto& unit, auto at) {
+        check(event == 0xf9daff70 && &unit == &actor && at == center, "air expulsion notification");
+        trace += 'N';
+    };
+    f.grants.layer_zero_counts[p.index] = 1;
+    w.expel = [&](PlotCoord at, const ExpelOptions& options) {
+        check(at == center && options.mode == 0 && options.filter == 0 &&
+              options.failure(&actor, at) == 1, "annex failure action for air");
+        trace += 'E';
+    };
+    w.plot_report = [&](Hash event, WorkerCityID key, auto at) {
+        check(event == 0xfb5f1edb && at == center, "annex reports");
+        if (key == receiving.key) trace += 'R';
+        else {
+            check(key == first_city.key && first_city.turn.culture.plots_acquired == 1, "previous owner adjusted");
+            trace += 'P';
+        }
+    };
+    w.annex_signal = [&](Id owner, Record& city, const auto& site, auto previous) {
+        check(!owner && &city == &receiving && &site == &p && previous == first_city.key &&
+              first_city.turn.culture.plots_acquired == 2 && receiving.turn.culture.plots_acquired == 1,
+              "annex signal before previous owner changes");
+        trace += 'S';
+    };
+    w.AnnexPlot(receiving, init::invalid);
+    w.AnnexPlot(receiving, center);
+    check(trace == "DCNERSP" && f.gameplay.calls == 601, "destruction, reconstruction, expulsion, new and old reports");
+}
+
+void test_placement_effects() {
+    Fixture f;
+    auto& w = f.w;
+    f.game.local_observer = 0;
+    f.game.allocation = f.game.lists.ever_alive = f.game.lists.alive = {0};
+    visibility::Manager sight{f.game};
+    f.game.visibility = &sight;
+    sight.Initialize(44, 26, true, false);
+    auto& city = *w.Create(0, {});
+    const auto* site = f.map.GetPlot(center);
+    const Id index = site->index;
+    std::array<ZoningDefinition, 2> zones{};
+    zones[0].cost = 20;
+    zones[1].cost = 40;
+    const std::array<Id, 2> replacements{0, 0};
+    PlayerDistrictProduction player{zones, {0, 0}};
+    player.build_districts = replacements;
+    World::RecomputeAllCosts(player);
+    check(player.costs == std::vector<Id>{20, 40}, "costs in full definition order");
+    zones[1].cost = 60;
+    plot_yield::Definitions defs{{0, 1, 2, 3, 4, 5}};
+    defs.districts = {{plot_yield::city_center}};
+    plot_yield::Rules rules{f.map, defs};
+    DistrictProduction districts{player, rules, {}};
+    city.queue.effects.districts = &districts;
+    plot_yield::DistrictState state{0};
+    DistrictWork district{state, index};
+    std::string trace;
+    districts.set_district_type = [&](Id type, Id at) {
+        check(type == 0 && at == index && !w.HasDistrict(city) && rules.plots.at(at).owner == 0,
+              "center requested after ownership");
+        districts.districts.push_back(&district);
+        trace += 'D';
+        return true;
+    };
+    districts.completed = [&](auto& item) {
+        check(w.HasDistrict(city) && item.IsComplete() && !city.city.population,
+              "complete district before changing population");
+        trace += 'C';
+    };
+    std::array<BuildingDefinition, 2> buildings{};
+    BuildingWork building;
+    building.center = index;
+    BuildingCompletion completion{city.buildings, 2};
+    completion.work = &building;
+    for (auto& def : buildings) def.completion = &completion;
+    BuildingProduction work{buildings};
+    work.build_building = [](Id id) { return id == 0 ? 1 : 0; };
+    city.queue.effects.buildings = &work;
+    f.game.players[0].difficulty = 2;
+    f.config.eras = {{ancient, 0}, {78, 4}, {79, 3}};
+    w.eras[0].buildings = {{-1, 0}, {0, -1}, {1, 0, 3}, {1, 0, {}, true}, {0, 1, 2}};
+    w.eras[1].buildings = {{1, 0}};
+    w.StartingBuildings(city, center, 0);
+    check(!city.buildings.HasBuilding(1), "chronology zero has no grants");
+    f.config.start_era = 79;
+    w.plot_report = [&](Hash event, WorkerCityID key, PlotCoord at) {
+        check(key == city.key, "placement report city");
+        if (event == 0xfa5b1159) trace += 'B';
+        if (event == 0x24a71ff8) {
+            check(f.tile(at).purchased != key && city.buildings.HasBuilding(1),
+                  "exclude owned tiles, report after starting buildings");
+            trace += 'M';
+        }
+        if (event == 0x2b1ba0f8) trace += 'F';
+    };
+    w.revealed_report = [&](auto key, Id value) {
+        check(key == city.key && value == 2, "local observer sees new city");
+        trace += 'V';
+    };
+    w.expel = [&](PlotCoord at, const ExpelOptions& options) {
+        if (at != center) return; // A unit on the ring also receives annexation handling.
+        check(at == center && options.mode == 1 && options.filter == -1 && !options.failure, "center expulsion options");
+        trace += 'E';
+    };
+    check(w.Set(city, 18, 11, false) && trace == "BDC" + std::string(30, 'M') + "VEF" &&
+          city.buildings.HasBuilding(1) && !city.buildings.HasBuilding(0) && player.costs[1] == 60 &&
+          rules.plots.at(index).district == &state, "placement chronology, replacement and visibility order");
+    trace.clear();
+    w.ReportMinimumDistance(city, *site);
+    w.ReportMinimumDistance(city, *f.map.GetPlot(20, 11));
+    check(trace == "M", "only a different owning city reports");
+    w.eras[2].buildings = {{1, 0, 2, true}};
+    f.config.slots[0].level = religion::minor_level;
+    w.StartingBuildings(city, center, 0);
+    check(city.buildings.HasBuilding(0), "minor receives matching start-era grant");
+    city.buildings.RemoveBuilding(0);
+    buildings[0].capital = true;
+    work.game = &w;
+    work.city = &city;
+    w.AddPalace(city);
+    check(city.buildings.HasBuilding(0) && city.buildings.GetEraCreated(0) == 2,
+          "palace uses the live definitions and queue without replacement");
+    auto& rejected = *w.Create(0, {});
+    rejected.queue.effects.districts = &districts;
+    districts.set_district_type = [](Id, Id) { return false; };
+    w.plot_report = {};
+    check(!w.Set(rejected, second, false) && !rejected.city.population && !w.HasDistrict(rejected),
+          "failed district placement stops before growth and expulsion");
+}
+
+void test_attributes() {
+    Fixture f;
+    auto& w = f.w;
+    const auto& a = *f.map.GetPlot(14);
+    const auto& b = *f.map.GetPlot(15);
+    const auto& c = *f.map.GetPlot(16);
+    check(!w.plots[14].HasCityAttributes(), "reading default attributes does not allocate");
+    auto& tile = w.EditCityAttributes(a);
+    check(tile.HasCityAttributes() && tile.attributes == 1 && &w.EditCityAttributes(a) == &tile &&
+          w.next_attribute == 2, "first edit allocates one sparse slot");
+    tile.SetWorkingCity(7, next);
+    tile.SetOwningCity({257, first});
+    tile.SetPlotYieldEffect(0x80001234);
+    check(tile.owner == 1 && tile.purchased == WorkerCityID{1, first} &&
+          tile.working == WorkerCityID{1, next} && tile.GetPlotYieldEffect() == 0x80001234,
+          "shared signed owner byte with independent full-width IDs");
+    w.SetWorkingCity(b.location, 1, init::none);
+    w.plots[b.index].water = true;
+    w.plots[c.index].valid_domains = 5;
+    w.RestoreValidDomainData();
+    check(tile.valid_domains == 22 && w.plots[b.index].valid_domains == 19 &&
+          w.plots[c.index].valid_domains == 5 && !w.plots[c.index].HasCityAttributes(),
+          "restore visits only allocated plots");
+    w.ClearCityAttributes(a);
+    w.ClearCityAttributes(a);
+    w.ClearCityAttributes(b);
+    check(!tile.HasCityAttributes() && !tile.purchased && !tile.working && !tile.GetPlotYieldEffect() &&
+          w.EditCityAttributes(c).attributes == 1 && w.EditCityAttributes(a).attributes == 2,
+          "release once and reuse sparse slots");
+    auto& city = *w.Create(0, {});
+    w.SetPurchasedByCity(a.location, 0, 0x12340000);
+    check(tile.purchased == WorkerCityID{0, 0x12340000} && w.yield_effects.back().city == city.key,
+          "stored requested generation and resolved city slot are distinct");
+    std::string events;
+    w.yield_destroyed = [&](const auto&) {
+        check(tile.HasCityAttributes() && tile.owner == 0, "destruction before attribute release");
+        events += 'D';
+    };
+    w.owner_report = [&](auto, Id) { events += 'R'; };
+    w.owner_signal = [&](auto, auto, auto) { events += 'S'; };
+    w.SetOwner(a, 65, next);
+    w.SetOwner(a, 65, first);
+    check(events == "DRS" && !tile.HasCityAttributes() && w.yield_effects.empty(),
+          "invalid player normalizes to no owner and repeated clear is inert");
+}
+
+void test_yield_objects() {
+    Fixture f;
+    auto& w = f.w;
+    const auto& p = *f.map.GetPlot(center);
+    auto& tile = f.tile(center);
+    const auto& city = *w.Create(0, {});
+    tile.improvement_owner = 1;
+    auto object = std::make_shared<PlotYieldObject>(w, p.index, city.key, 4);
+    check(object->temporary && object->plot == 502 && object->city == city.key &&
+          object->improvement == 4 && object->data.changes.empty() && object->GetPlayerId() == 1 &&
+          !object->GetCityComponentId(), "temporary subject reads improvement owner on unowned land");
+    w.SetOwner(p, 0, first);
+    check(object->GetPlayerId() == 0 && object->GetCityComponentId() == city.key, "live ownership interfaces");
+    object->ChangePlotYield(3, INT32_MAX);
+    object->ChangePlotYield(3, 1);
+    object->ChangePlotYield(1, 0);
+    check(object->data.changes.size() == 2 && object->data.GetPlotYield(3) == INT32_MIN &&
+          object->data.changes[1].yield == 1, "wrap, first match and zero row retained");
+    AdjustPlotYield rule, empty, mismatch;
+    const auto plain = std::make_shared<modifiers::ModifierObject>(12);
+    PlotYieldObject same{w, 0, city.key, -1};
+    object->SetInstanceId(12);
+    check(!object->Equal(*plain) && !object->Equal(same), "yield identity includes object type and instance ID");
+    same.SetInstanceId(12);
+    check(object->Equal(same), "temporary objects compare by ID within the same type");
+    check(!empty.Initialize({}, {}) && !empty.Apply(object, 1) && !empty.Remove(object, 1) &&
+          !mismatch.Initialize(std::array{256, 512}, std::array{1, 2, 3}) &&
+          rule.Initialize(std::array{511, -257, 512}, std::array{0, 1, 0}) &&
+          !rule.Apply(plain, 1) && !rule.Remove(plain, 1), "reject invalid cardinalities and interfaces");
+    check(rule.Apply(object, 2) && object->data.GetPlotYield(0) == 3 &&
+          object->data.GetPlotYield(1) == -2 && rule.Remove(object, 2) &&
+          !object->data.GetPlotYield(0) && !object->data.GetPlotYield(1),
+          "arithmetic Q8 shifts, duplicate references and inverse removal");
+    const auto id = w.AddPlotYields(p, city, 4);
+    check(id == 1 && w.GetPlotYields(id) == &w.yield_effects.back().object->data &&
+          w.yield_effects.back().object->GetInstanceId() == 1 && !w.GetPlotYields(2), "live handle lookup");
+    w.RemovePlotYields(id);
+    check(!w.GetPlotYields(id), "removed handle no longer resolves");
+}
+
+void test_yield_collections() {
+    Fixture f;
+    auto& w = f.w;
+    const auto& p = *f.map.GetPlot(center);
+    const auto& city = *w.Create(0, {});
+    const auto& other = *w.Create(0, {});
+    const auto owner = std::make_shared<modifiers::ModifierObject>(45);
+    auto local = std::make_shared<CityPlotYields>(w);
+    auto empire = std::make_shared<PlayerPlotYields>(w);
+    auto single = std::make_shared<SinglePlotYields>(w);
+    check(!local->OnInitialize() && !empire->OnInitialize() && single->OnInitialize(),
+          "missing interfaces reject city and player, plot retains index zero");
+    auto zero = std::make_shared<PlotYieldObject>(w, 0, city.key, -1);
+    check(single->ObjectRelevant(zero), "default plot zero");
+    single->plot = [](const auto&) { return -1; };
+    check(!single->Initialize(owner), "negative single plot rejected");
+    local->city = [&](const auto&) { return city.key; };
+    empire->player = [](const auto&) { return 0; };
+    single->plot = [&](const auto&) { return p.index; };
+    check(local->Initialize(owner) && empire->Initialize(owner) && single->Initialize(owner),
+          "initialize live plot collections");
+    plot_yield::Definitions defs{{0, 1, 2, 3, 4, 5}};
+    plot_yield::Rules rules{f.map, defs};
+    plot_yield::Player viewer;
+    rules.players.slots[0] = {0, &viewer};
+    w.BindPlotYields(rules);
+    modifiers::ModifierSystem system;
+    w.PlotModifiers().system = &system;
+    w.SetPurchasedByCity(center, 0, first);
+    const auto old = w.yield_effects.front().object;
+    check(local->ObjectRelevant(old) && empire->ObjectRelevant(old) && single->ObjectRelevant(old) &&
+          !local->ObjectRelevant(owner) && !empire->ObjectRelevant(owner) && !single->ObjectRelevant(owner),
+          "match current ownership, player and plot interfaces");
+    modifiers::Objects items{owner};
+    check(local->GetItems(items) && items == modifiers::Objects{owner, old}, "enumeration appends in collection order");
+    items.clear();
+    check(empire->GetItems(items) && items == modifiers::Objects{old}, "player enumeration");
+    items.clear();
+    check(single->GetItems(items) && items == modifiers::Objects{old}, "single plot enumeration");
+    Id notices = 0;
+    auto observe = [&](const auto& item, bool add) { check(add && item == old, "matching addition"); ++notices; };
+    auto a = local->GetOnItemsAddedOrRemoved().Subscribe(observe);
+    auto b = empire->GetOnItemsAddedOrRemoved().Subscribe(observe);
+    auto c = single->GetOnItemsAddedOrRemoved().Subscribe(observe);
+    local->ItemAdded(owner);
+    empire->ItemAdded(owner);
+    single->ItemAdded(owner);
+    local->ItemAdded(old);
+    empire->ItemAdded(old);
+    single->ItemAdded(old);
+    a(); b(); c();
+    check(notices == 3, "listeners forward only relevant additions");
+    AdjustPlotYield bonus;
+    check(bonus.Initialize(std::array{512}, std::array{0, 1}), "one amount applies to multiple yields");
+    auto definition = std::make_shared<modifiers::SimpleModifierDefinition>();
+    definition->id = "territory";
+    auto collection = std::make_shared<modifiers::CollectionFactory>();
+    collection->type = 1;
+    collection->create = [local](const auto&) { return local; };
+    auto effect = std::make_shared<modifiers::EffectFactory>();
+    effect->type = 2;
+    effect->create = [bonus](const auto&, const auto&) { return bonus.Bind(); };
+    definition->type = 3;
+    system.GetLibrary().factories[3] = std::make_shared<modifiers::DynamicModifierFactory>(
+        modifiers::Resolve{}, collection, effect);
+    system.AddModifierDefinition(definition);
+    const auto attached = system.AttachModifier(owner, "territory", true);
+    check(!attached.code && attached.modifier && attached.modifier->IsActivated(), "attach plot effect");
+    auto& modifier = *attached.modifier;
+    check(rules.GetYield(p, 0, 0) == 2 && rules.GetYield(p, 1, 0) == 2 && !rules.GetYield(p, 0, 0, true),
+          "worked plot consumes the existing modifier subject");
+    check(rules.GetPlayerBonusYieldFromModifiers(4, p, 1) == 512 && !w.GetPlotYields(2) &&
+          modifier.GetSubjects() == modifiers::Objects{old} && old->data.GetPlotYield(1) == 2,
+          "preview streams a temporary subject, then destroys it without replacing the permanent handle");
+    w.SetPurchasedByCity(center, 0, next);
+    check(!local->ObjectRelevant(old) && modifier.GetSubjects().empty() && modifier.GetTrackedObjects().empty() &&
+          !rules.GetYield(p, 0, 0) && old->data.GetPlotYield(0) == 2 &&
+          rules.plots.at(p.index).effects == w.GetPlotYields(3), "transfer drops temporary subject without reversing it");
+    w.SetPurchasedByCity(center, 0, city.key.id);
+    check(rules.GetYield(p, 0, 0) == 2 && modifier.GetSubjects().size() == 1,
+          "replacement streams to active modifier");
+    modifier.Deactivate();
+    check(!rules.GetYield(p, 0, 0), "deactivation reverses the applied changes");
+    modifier.Activate();
+    w.center_district = -1;
+    city_transfer::World transfers{w};
+    transfers.RefreshViews();
+    Id destroyed = 0, sight = 0;
+    transfers.effects.signal = [&](city_transfer::Step step, Record& failed, Id) {
+        if (step == city_transfer::Step::destroying) {
+            check(failed.key.id == 0x30002 && failed.identity.location == center,
+                  "teardown sees failed center and city ID");
+            ++destroyed;
+        }
+        check(step != city_transfer::Step::displace_spies && step != city_transfer::Step::remove_parks,
+              "failed placement always uses transfer teardown");
+    };
+    w.visibility = [&](Id, Id, Id delta) { sight += delta; };
+    check(!w.Create(0, {}, center, false) && !f.tile(center).yield_effect &&
+          !rules.plots.at(p.index).effects && modifier.GetSubjects().empty() &&
+          w.yield_effects.empty() && destroyed == 1 && sight == -7,
+          "failed replacement clears ownership, modifier subjects and sight");
+    w.SetPurchasedByCity(center, 0, city.key.id);
+    check(rules.GetYield(p, 0, 0) == 2 && modifier.GetSubjects().size() == 1 && sight == 0,
+          "subsequent purchase restores modifiers and sight");
+    w.SetOwner(p, -1, init::none);
+    check(!rules.plots.at(p.index).effects && modifier.GetSubjects().empty() && w.yield_effects.empty() &&
+          f.gameplay.calls == 601 && other.key.id == next, "release destroys current subject without RNG consumption");
 }
 
 void test_plot_domains() {
@@ -843,13 +1300,20 @@ void test_removal() {
 int main() {
     try {
         test_rules();
+        test_city_slots();
         test_location();
         test_preview();
         test_opening();
         test_second();
+        test_founding_reports();
         test_placement();
         test_territory();
         test_ownership();
+        test_attributes();
+        test_annex_transition();
+        test_placement_effects();
+        test_yield_objects();
+        test_yield_collections();
         test_plot_domains();
         test_city_hexspace();
         test_plot_quotes();

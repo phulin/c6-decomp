@@ -2,11 +2,15 @@
 
 #include "c6/city_turn.hpp"
 #include "c6/identity.hpp"
+#include "c6/plot_yield.hpp"
 #include "c6/starting_grants.hpp"
 
 #include <string>
 
 namespace c6 { struct PromoteUnit; }
+namespace c6::city_transfer { struct World; }
+namespace c6::terrain { struct Builder; }
+namespace c6::appeal { struct Instance; }
 
 namespace c6::found_city {
 
@@ -22,26 +26,44 @@ struct Plot {
     Id terrain = -1;
     std::int16_t valid_domains = 0;
     Hash yield_effect = 0;
+    std::uint16_t attributes = 0;
+    [[nodiscard]] bool HasCityAttributes() const;
+    void SetOwningCity(WorkerCityID);
+    [[nodiscard]] Hash GetPlotYieldEffect() const;
+    void SetPlotYieldEffect(Hash);
     [[nodiscard]] Id GetImprovementOwner() const;
     void SetDomainValid(Id mask, bool enabled);
     void SetWorkingCity(Id owner, Hash city);
 };
+
+struct World;
+
+struct PlotYieldObject;
+struct PlotYieldBindings;
 
 struct PlotYieldEffect {
     Hash id;
     Id plot;
     WorkerCityID city;
     Id improvement;
+    std::shared_ptr<PlotYieldObject> object;
 };
 
 struct Feature {
     bool settlement = true, removable = false;
 };
 
+struct StartingBuilding {
+    Id building, district;
+    std::optional<Id> difficulty{};
+    bool minor_only = false;
+};
+
 struct Era {
     Id capital_population = 1, other_population = 1;
     Id capital_housing = 0, other_housing = 0;
     Id capital_amenities = 0, other_amenities = 0, tiles = 0;
+    std::vector<StartingBuilding> buildings{};
 };
 
 struct Parameters {
@@ -65,7 +87,7 @@ struct Record {
     identity::CulturalIdentity identity;
     religion::CityView view;
     religion::CityReligion faith{};
-    bool original_capital = false, center_complete = false;
+    bool original_capital = false, center_complete = false, has_city_build_ai = true;
     Id founded = -1;
     Hash transfer = initialization::none;
     std::string name{};
@@ -90,6 +112,12 @@ struct CityHexspace {
 struct Player {
     std::map<Hash, Record> cities{};
     Hash peak = 0, serial = 0;
+    // The back is the free-list head. Blocks append eight ascending slots.
+    Hash slot_capacity = 0;
+    std::vector<std::uint16_t> free_slots{};
+    void AddBlock();
+    Record* Add(Id owner, const religion::PlayerReligion&);
+    void Remove(Hash id);
     Id home_continent = -1, extra_off_continent = 0, modified_tiles = 0;
     std::vector<Id> continents{};
     bool settling_disabled = false, annex_with_tokens = false;
@@ -105,6 +133,12 @@ enum class Step {
     identity_created, delayed_death, remove_sight, formation_changed
 };
 
+struct ExpelOptions {
+    // The two differing native fields at +0x60 and +0x64.
+    Id mode = 0, filter = -1;
+    std::function<Id(const StartingUnit*, PlotCoord)> failure{};
+};
+
 // Per-game city stores, shared map queries, definitions and subscriber hooks.
 // The initializer supplies the map, player lists, turn, configuration and RNG.
 struct World {
@@ -113,13 +147,27 @@ struct World {
     std::map<Id, Player> players{};
     std::vector<Plot> plots{};
     std::map<Id, Id> landmass_sizes{};
+    // Zero is the reserved default. Attribute data stays on the plot.
+    Hash next_attribute = 1;
+    std::vector<std::uint16_t> free_attributes{};
     Hash yield_serial = 0;
+    std::shared_ptr<PlotYieldBindings> plot_modifiers{};
+    PlotYieldBindings& PlotModifiers();
+    plot_yield::Rules* yield_rules = nullptr;
+    plot_yield::PlotEffects preview_effects{};
+    terrain::Builder* terrain_builder = nullptr;
+    appeal::Instance* appeal = nullptr;
     std::vector<PlotYieldEffect> yield_effects{};
     std::function<void(const PlotYieldEffect&)> yield_added{}, yield_destroyed{};
     std::function<void(Id player, Id plot, Id delta)> visibility{};
     std::function<void(PlotCoord, Id previous)> owner_report{}; // 0xf4fe1b62
     std::function<void(PlotCoord, std::optional<WorkerCityID> current,
         std::optional<WorkerCityID> prior)> owner_signal{}; // Game +0x1128
+    std::function<void(Hash event, WorkerCityID, PlotCoord)> plot_report{};
+    std::function<void(WorkerCityID, Id state)> revealed_report{}; // 0x1d355e83
+    std::function<void(Id, Record&, const Map::Plot&, std::optional<WorkerCityID>)> annex_signal{};
+    std::function<void(PlotCoord, const ExpelOptions&)> expel{};
+    std::function<void(Hash, const StartingUnit&, PlotCoord)> notify{};
     std::map<Id, Feature> features{};
     std::set<Id> founders{}, auto_spread{}, capturable_improvements{};
     std::set<Hash> annex_with_gold{initialization::major}; // Civilization levels with permission.
@@ -130,6 +178,7 @@ struct World {
     BuildingStats* stats = nullptr;
     bool unserializing = false;
     const identity::Context* identities = nullptr;
+    city_transfer::World* transfers = nullptr; // Bound alongside identities by RefreshViews.
     std::function<std::string(Id, bool, PlotCoord)> generate_name{};
     std::function<void(const std::string&)> mark_name{};
     std::function<WorkerInputs(Record&)> workers{};
@@ -159,12 +208,23 @@ struct World {
     [[nodiscard]] bool IsCoastalLand(const Map::Plot&, Id minimum) const;
     [[nodiscard]] bool IsValidForDomain(const Map::Plot&, Id domain) const;
     void SetValidDomains(const Map::Plot&);
+    void RestoreValidDomainData();
+    Plot& EditCityAttributes(const Map::Plot&);
+    void ClearCityAttributes(const Map::Plot&);
     void SetOwner(const Map::Plot&, Id player, Hash city);
+    void BindPlotYields(plot_yield::Rules&);
+    [[nodiscard]] const plot_yield::PlotYieldData* GetPlotYields(Hash id) const;
+    void ReplacePlotYields(const Map::Plot&, const Record&);
     Hash AddPlotYields(const Map::Plot&, const Record&, Id improvement);
     void RemovePlotYields(Hash id);
     void SetPurchasedByCity(PlotCoord, Id owner, Hash city);
     void SetWorkingCity(PlotCoord, Id owner, Hash city);
+    Id AnnexFailure(const StartingUnit*, PlotCoord) const;
     void AnnexPlot(Record&, PlotCoord);
+    [[nodiscard]] bool HasDistrict(const Record&) const;
+    void ReportMinimumDistance(const Record&, const Map::Plot&) const;
+    void StartingBuildings(Record&, PlotCoord, Id district);
+    static void RecomputeAllCosts(PlayerDistrictProduction&);
     void AcquireRingPlot(Record&, const Map::Plot&, Id& remaining);
     void AcquirePlots(Record&, Id count, bool include_ring);
     void OnPlayerGaveInfluenceToken(Record*, Id sender, Id count);
@@ -191,6 +251,10 @@ private:
     [[nodiscard]] WorkerInputs Workers(Record&) const;
     [[nodiscard]] const Map::Plot* Near(const Map::Plot&, Id dq, Id dr) const;
     void Signal(Step, Record*, StartingUnit* = nullptr, Id plot = -1);
+    Hash AddPlotYields(const Map::Plot&, WorkerCityID, Id improvement);
+    plot_yield::Rules* YieldRules() const;
+    void ClearFeature(const Map::Plot&, Record*, StartingUnit*);
+    void PublishYield(const PlotYieldEffect&);
 };
 
 struct FoundCity : skip_turn::BaseHandler {
