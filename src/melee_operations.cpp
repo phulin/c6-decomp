@@ -193,7 +193,7 @@ void Conquest::RemoveDefensiveBuildings(City& city, const District& d) const {
     if (!d.capture_removes_defenses) return;
     for (Id i = 0; i < Id(buildings.size()); ++i) {
         if (city.buildings.HasBuilding(i) && buildings[i].outer_hp > 0)
-            city.buildings.RemoveBuilding(i, [&](Id id) { if (remove_building) remove_building(city, id); });
+            city.buildings.RemoveBuilding(i, [&](Id id) { if (remove_building) remove_building(city, id); }, &city.queue);
     }
 }
 
@@ -207,7 +207,7 @@ void Conquest::DestroyBuildingsOnCapture(City& city, const District& d) const {
     for (const auto i : local) {
         const auto& def = buildings[i];
         if (def.capital)
-            city.buildings.RemoveBuilding(i, [&](Id id) { if (remove_building) remove_building(city, id); });
+            city.buildings.RemoveBuilding(i, [&](Id id) { if (remove_building) remove_building(city, id); }, &city.queue);
         else if (!def.wonder && def.pillage)
             city.buildings.SetPillaged(i, true, false, -1, city.queue, def.cost);
     }

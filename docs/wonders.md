@@ -1,8 +1,7 @@
 # Wonder placement and construction
 
-[Function records](functions/wonders.tsv) cover 28 implemented Linux XP2 addresses and
-three partial ones. See [building completion](production.md) for the queue,
-defense and coastal effects.
+[Function records](functions/wonders.tsv) cover 32 implemented Linux XP2 addresses.
+See [building completion](production.md) for the queue, defense and coastal effects.
 
 ## Evidence
 
@@ -44,10 +43,34 @@ factors. The construction plot determines whether the river factor applies.
   ordered directions, with no final comparison back to the first. Two opposite
   passable land plots must exist. Canal wonders reject ordinary canal sites and
   require a direction from the supplied city rules.
-* Supply builder flags for parks, coastal land, mountains and harvestable rows.
+* Supply builder flags for parks, coastal land and mountains. Bind
+  `wonders::World::harvest` to the same builder for resource rows,
+  player modifiers, city bonuses, added features and map updates. With
+  no harvest manager the query uses the builder's harvestable flags and
+  supplied technology and ban tables. This mode has no yield rows.
   Landmass IDs and sizes come from the founding world. The optional fallout and
   climate managers supersede the builder's tile flags. Without a fallout manager
   the tile flag represents both contamination and work prevention.
+
+## Clearing queries
+
+The Linux fixture script `c6-re/tools/linux/small_fixture_chop.py` identifies
+`0x2d180d0`. The pinned library shows the player queries writing different
+entries in the diagnostic map. Supply `ProductionDiagnostics::to_utf8` for
+localization. The tests inspect the keys and numeric arguments directly.
+
+* Harvest at `0x2bcbb00` checks the improvement, definition, rows, national
+  park, fallout and harvest ban before the technology bypass. The bypass
+  writes nothing. Otherwise each positive row contributes a description
+  using the harvest manager's yield calculation. The resource removal
+  description comes next, followed by a possible failure for the first
+  row's technology.
+* Feature removal at `0x2d180d0` checks technology even in preview mode.
+  Missing research writes a failure before any chop ban check. A ban adds
+  a description. Success writes the feature index under `0x947248c1`.
+  Added features have one second-growth message. Other features list
+  supported yields in row order, adjusted by game progress, speed and the
+  closest city's bonus, followed by the removal description.
 
 ## Queue behavior
 
@@ -73,10 +96,14 @@ The cost delta uses the same speed, era and Builder costs as production.
 
 PreCreateBuilding at `0x2852980` compares the full query to separate queries
 without feature removal or harvesting. These answers govern clearing. The front
-has already checked eligibility. The rules hook precedes SetWonderType, which
-removes an improvement even before validating the building. The internal district
-identified by hash `0x62f1b509` is created through the owning queue at 100 percent.
-The caller supplies district allocation and destruction. Successful placement
+has already checked eligibility. The rules hook precedes SetWonderType at
+`0x2a3c230`. The setter repairs an improvement through `wonders::World::pillage`
+and removes it before validating the building. If the city's district list
+has no entry at the plot index, the setter requests the internal district
+with hash `0x62f1b509` at 100 percent through the owning queue. It then reads
+the list again. Any district there permits the write. The local observer receives
+`0x9aea8529` with value zero only for a revealed resource when visibility
+messages are enabled. Successful placement
 records the signed 16-bit plot, reports startup, clears the necessary feature
 and resource, signals startup and reallocates citizens. Resumed construction
 only reallocates at this stage.
@@ -131,8 +158,13 @@ Completion adds domain bit 4 for bridges and bit 1 for canals. The latter
 also sets bit 1 on adjacent cities at `0x2bd6560`. Each adjacent unfinished
 canal runs district completion without its separate finished report.
 A losing canal order removes unfinished connections that also exist in
-the losing city’s district list. Bind district destruction for externally
-allocated records.
+the losing city’s district list. Clearing a wonder removes only a matching
+internal district. District destruction at `0x2884f30` marks the instance,
+reports it, then signals player and game unless shutting down. It clears
+the plot, removes canal access when applicable and unlinks the city and
+yield views before releasing the placement record. Use `destroy_district`
+to release externally allocated records. District component IDs and
+delivery to external subscribers remain host responsibilities.
 
 Full terrain and resource subscribers, district ID
 allocation, visibility delivery and additional listeners remain external.

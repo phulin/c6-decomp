@@ -7,6 +7,7 @@ namespace c6 {
 struct ImprovementCapture;
 namespace climate { struct Manager; }
 namespace stats { struct Stats; }
+namespace harvest { struct World; }
 namespace world { struct Fallout; }
 }
 
@@ -45,7 +46,12 @@ struct World {
     std::map<Id, Id> feature_remove_tech{}, first_harvest_tech{};
     std::map<Id, std::vector<std::pair<Id, bool>>> chop_rules{}; // Player to ordered (feature, banned)
     std::map<Id, Id> prevent_harvest{}; // Player to modifier count
-    std::function<void(CityRecord&, Id plot)> destroy_district{};
+    harvest::World* harvest = nullptr; // Shared harvest rows, modifiers, previews and terrain updates.
+    unit_pillage::World* pillage = nullptr;
+    bool shutting_down = false;
+    std::function<void(CityRecord&, DistrictWork&)> report_destroy{}, player_destroy{}, game_destroy{};
+    std::function<void(CityRecord&, Id plot)> destroy_district{}; // Release externally allocated district.
+    void DestroyDistrict(CityRecord&, DistrictWork*);
 
     std::map<Id, stats::Stats*> statistics{};
     std::function<bool(Id recipient, Id owner)> has_met{};
@@ -59,9 +65,10 @@ struct World {
     [[nodiscard]] bool IsChopBanned(Id player, Id feature) const;
     [[nodiscard]] bool IsPreventHarvestResource(Id player) const;
     [[nodiscard]] bool LandmassIsLake(bool water, Id size) const;
-    [[nodiscard]] bool CanPlayerRemoveFeature(const Plot*, Id player) const;
+    [[nodiscard]] bool CanPlayerRemoveFeature(const Plot*, Id player, bool visible_only = false,
+                                              ProductionDiagnostics* = nullptr) const;
     [[nodiscard]] bool CanPlayerHarvestResource(const Plot*, Id player, bool ignore_tech,
-                                               bool allow_improvement) const;
+                                               bool allow_improvement, ProductionDiagnostics* = nullptr) const;
     [[nodiscard]] bool IsLake(const Plot&) const;
     [[nodiscard]] bool CanCityRemoveFeature(const Plot*, const CityRecord&, bool potential) const;
     [[nodiscard]] bool CanCityAutoHarvestResource(const Plot*, const CityRecord&, bool potential) const;

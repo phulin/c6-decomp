@@ -5,6 +5,9 @@
 #include "c6/climate.hpp"
 #include "c6/relics.hpp"
 #include "c6/stats.hpp"
+#include "c6/district_placement.hpp"
+#include "c6/harvest.hpp"
+#include "c6/unit_pillage.hpp"
 
 #include <stdexcept>
 
@@ -356,6 +359,81 @@ struct Site : Fixture {
     }
 };
 
+void clearing_diagnostics() {
+    using D = ProductionDiagnostics;
+    Site f;
+    auto& w = f.world;
+    visibility::Manager sight{f.game};
+    sight.Initialize(16, 12, true, false);
+    harvest::World harvest{f.builder, sight};
+    w.harvest = &harvest;
+    f.techs.definitions.resize(2);
+    f.techs.nodes = {{0}, {1}};
+    f.culture.definitions.resize(1);
+    auto& acquired = f.grants.players.at(0).techs.acquired;
+    acquired = {false, false};
+    harvest.players[0].city_bonus[42] = 25;
+    f.plot.resource = f.plot.feature = f.plot.improvement = 0;
+    f.cities.features[0].removable = true;
+    harvest.resources[0] = {{py::gold, 40, 0}, {py::food, 0}, {py::science, -1}, {py::food, 12, 1}};
+    harvest.features[0] = {0, {{-1, 20}, {1, 9}, {5, 4}, {7, 8}}};
+    D out;
+    std::vector<std::string> order;
+    out.to_utf8 = [&](const auto& msg) { order.push_back(msg.key); return msg.key; };
+    check(!w.CanPlayerHarvestResource(f.p, 0, false, false, &out) &&
+          w.CanPlayerHarvestResource(f.p, 0, true, true, &out) && out.values.empty(),
+          "existing improvement and technology bypass produce no preview");
+    check(!w.CanPlayerHarvestResource(f.p, 0, false, true, &out) &&
+          order == std::vector<std::string>{"LOC_OPERATION_HARVEST_YIELDS_RESOURCE_AMOUNT",
+              "LOC_OPERATION_HARVEST_YIELDS_RESOURCE_AMOUNT", "LOC_OPERATION_HARVEST_REMOVES_RESOURCE",
+              "LOC_OPERATION_HARVEST_REQUIRES_TECH"}, "positive rows in order, then removal before technology failure");
+    const auto& yields = std::get<D::Messages>(out.values.at(0xa3540d8d));
+    check(yields[0].arguments == std::vector{25,2} && yields[1].arguments == std::vector{7,0} &&
+          yields[2].arguments == std::vector{0} && std::get<D::Messages>(out.values.at(D::failure))[0].arguments ==
+          std::vector{0}, "improvement loss precedes city bonus and removal names the resource");
+    out = {};
+    harvest.players[0].behavior = {{0, true}};
+    check(!w.CanPlayerRemoveFeature(f.p, 0, true, &out) && out.values.size() == 1 &&
+          std::get<D::Messages>(out.values.at(D::failure)) ==
+              D::Messages{{"LOC_OPERATION_HARVEST_REQUIRES_TECH", {0}}}, "removal checks technology before ban");
+    out.values.clear();
+    acquired[0] = true;
+    check(w.CanPlayerHarvestResource(f.p, 0, false, true) && !w.CanPlayerRemoveFeature(f.p, 0, false, &out) &&
+          out.values.size() == 1 && std::get<D::Messages>(out.values.at(D::description)) ==
+              D::Messages{{"LOC_OPERATION_REMOVE_FEATURE_BANNED"}}, "first resource technology only, ban describes rejection");
+    out.values.clear();
+    harvest.players[0].behavior.clear();
+    harvest.players[0].prevent_harvest = 1;
+    check(!w.CanPlayerHarvestResource(f.p, 0, true, true, &out) && out.values.empty(), "ban before bypass");
+    harvest.players[0].prevent_harvest = 0;
+    check(w.CanPlayerRemoveFeature(f.p, 0, true, &out) && std::get<int>(out.values.at(0x947248c1)) == 0 &&
+          std::get<D::Messages>(out.values.at(D::description)) == D::Messages{
+              {"LOC_OPERATION_REMOVE_FEATURE_YIELDS_PRODUCTION_AMOUNT", {11,1}},
+              {"LOC_OPERATION_REMOVE_FEATURE_YIELDS_FAITH_AMOUNT", {5,5}},
+              {"LOC_OPERATION_REMOVE_FEATURE_REMOVES_FEATURE", {0}}}, "only recognized feature yields are described");
+    out.values.clear();
+    harvest.feature_plots[f.p->index].added = true;
+    check(w.CanPlayerRemoveFeature(f.p, 0, false, &out) && std::get<int>(out.values.at(D::removed_feature)) == 0 &&
+          std::get<D::Messages>(out.values.at(D::description)) ==
+              D::Messages{{"LOC_OPERATION_REMOVE_FEATURE_SECOND_GROWTH", {0}}}, "added feature has no yield message");
+    check(!f.gameplay.GetCallCount() && !f.map_rng.GetCallCount() && f.plot.feature == 0 &&
+          f.plot.resource == 0 && f.plot.improvement == 0, "previews do not clear the plot or draw");
+    f.plot.improvement = -1;
+    f.cities.plots[f.p->index].feature = 0;
+    f.tile.resource_count = 2;
+    harvest.resource_count = harvest.land_resource_count = {1, 0};
+    f.game.local_observer = 1000;
+    sight.SetRevealedResourceType(1000, f.p->index, 0);
+    int removed = 0;
+    harvest.resource_removed = [&](auto&, int type) {
+        check(type == 0 && !harvest.resource_count[0] && f.plot.feature == -1, "feature clears before resource");
+        ++removed;
+    };
+    check(f.construction.Start(0, f.p->index, f.work) && removed == 1 && !harvest.land_resource_count[0] &&
+          f.plot.resource == -1 && !f.tile.resource_count && sight.GetRevealedResourceType(1000, f.p->index) == -1,
+          "placement clears deposits and visible resources through the shared harvest manager");
+}
+
 void setter() {
     Site f;
     auto& w = f.world;
@@ -378,6 +456,94 @@ void setter() {
           f.districts.districts.empty(), "destroy matching internal district");
     f.districts.set_district_type = [](int, int) { return false; };
     check(!w.SetWonderType(f.p, 0, 0) && f.plot.wonder == -1, "district creation failed");
+}
+
+void district_removal() {
+    Site f;
+    auto& w = f.world;
+    const auto index = f.p->index;
+    district_placement::World placement{w, f.zones};
+    district_placement::Construction construction{placement, f.city};
+    construction.Bind(f.districts);
+    auto* instance = construction.Create(f.p->location, 3, true, false);
+    f.districts.districts.insert(f.districts.districts.begin(), nullptr);
+    check(instance && !instance->IsMarkedForDelete() && f.districts.EditDistrictAt(index) == instance &&
+          f.districts.GetDistrictAt(index) == instance && !f.districts.EditDistrictAt(-1) &&
+          !f.districts.GetDistrictAt(index + 1), "plot searches skip unresolved district IDs");
+    check(w.SetWonderType(f.p, 0, 0) && f.plot.district == &instance->state, "reuse an existing district");
+    std::vector<int> log;
+    w.report_destroy = [&](auto& city, DistrictWork& d) {
+        check(&city == &f.city && d.IsMarkedForDelete() && f.plot.wonder == -1 &&
+              f.plot.district == &d.state, "mark and report before unlinking");
+        log.push_back(1);
+    };
+    w.player_destroy = [&](auto&, auto&) { log.push_back(2); };
+    w.game_destroy = [&](auto&, auto&) { log.push_back(3); };
+    w.DestroyDistrict(f.city, nullptr);
+    check(w.SetWonderType(f.p, -1, 0) && log == std::vector{1,2,3} && !f.plot.district &&
+          f.cities.plots[index].district == -1 && f.yields.cities[0].districts.empty() &&
+          !f.districts.GetDistrictAt(index) && placement.placed.empty(), "release all bound district views");
+    f.zones[1].canal = true;
+    f.cities.plots[index].valid_domains = 5;
+    auto* canal = construction.Create(f.p->location, 1, true, false);
+    check(w.SetWonderType(f.p, 0, 0) && w.SetWonderType(f.p, -1, 0) &&
+          f.districts.GetDistrictAt(index) == canal && log.size() == 3, "preserve a non-wonder district");
+    w.shutting_down = true;
+    w.DestroyDistrict(f.city, canal);
+    check(log == std::vector{1,2,3,1} && f.cities.plots[index].valid_domains == 4 &&
+          placement.placed.empty(), "shutdown keeps report and canal cleanup but skips signals");
+    f.district.MarkForDelete();
+    check(f.district.IsMarkedForDelete(), "deletion flag");
+}
+
+struct Health : combat::HealthEffects {
+    void Kill(combat::MeleeUnit&, bool, int) override {}
+    void DamageChanged(const combat::MeleeUnit&, int, int, int) override {}
+    bool HealOperationAtFront(const combat::MeleeUnit&) override { return false; }
+    void ClearOperations(combat::MeleeUnit&) override {}
+    void UnitHealed(const combat::MeleeUnit&, int, int) override {}
+};
+
+void setter_effects() {
+    Site f;
+    Health health;
+    unit_pillage::World pillage{f.builder, health};
+    f.world.pillage = &pillage;
+    std::vector<int> log;
+    f.plot.improvement = 0;
+    f.plot.pillaged = true;
+    pillage.improvement_changed = [&](auto&, int type, bool value) {
+        check(type == 0 && !value && f.plot.improvement == 0, "repair signal before improvement removal");
+        log.push_back(1);
+    };
+    pillage.update_appeal = [&](auto&) { log.push_back(2); };
+    f.builder.destroyed = [&](auto&, int, int, bool pillaged) {
+        check(!pillaged, "destroy repaired improvement");
+        log.push_back(3);
+    };
+    check(!f.world.SetWonderType(f.p, 7, 0) && log == std::vector{1,2,3}, "failed placement still repairs first");
+    f.game.local_observer = 1000;
+    visibility::Manager sight{f.game};
+    f.game.visibility = &sight;
+    sight.Initialize(16, 12, true, false);
+    sight.SetRevealedResourceType(1000, f.p->index, 0);
+    f.builder.plot_report = [&](unsigned event, PlotCoord at, int value) {
+        check(event == 0x9aea8529 && value == 0 && at == f.p->location && f.plot.wonder == 0,
+              "report zero for the local observer after writing the wonder");
+        log.push_back(4);
+    };
+    check(f.world.SetWonderType(f.p, 0, 0) && !f.world.SetWonderType(f.p, 0, 0) &&
+          f.world.SetWonderType(f.p, -1, 0) && log == std::vector{1,2,3,4}, "only successful placement reports");
+    f.game.visibility_disabled = true;
+    check(f.world.SetWonderType(f.p, 0, 0) && f.world.SetWonderType(f.p, -1, 0), "disabled messages");
+    f.game.visibility_disabled = false;
+    sight.SetRevealedResourceType(1000, f.p->index, -1);
+    check(f.world.SetWonderType(f.p, 0, 0) && log.size() == 4, "unrevealed resource skips report");
+    f.districts.districts.clear();
+    check(f.world.SetWonderType(f.p, -1, 0) && f.plot.district == &f.state, "orphaned cache is not a city district");
+    f.districts.set_district_type = [](int, int) { return false; };
+    check(!f.world.SetWonderType(f.p, 0, 0) && !f.gameplay.GetCallCount() && !f.map_rng.GetCallCount(),
+          "city district required after a failed allocation despite the cached pointer");
 }
 
 void building_location() {
@@ -418,6 +584,8 @@ void building_location() {
     next.city_id = f.city.key.id;
     py::DistrictState existing{3, true};
     next.district = &existing;
+    DistrictWork target_district{existing, target->index};
+    f.districts.districts.push_back(&target_district);
     int clears = 0;
     f.world.destroy_district = [&](auto&, int index) {
         ++clears;
@@ -442,6 +610,91 @@ void building_location() {
     buildings.SetBuildingLocation(0, -1, &production);
     check(next.wonder == -1 && clears == 2 && works.works.size() == 3, "remove matching wonder without adding slots");
     check(!f.gameplay.GetCallCount() && !f.map_rng.GetCallCount(), "location changes draw no RNG");
+}
+
+void building_removal() {
+    Site f;
+    const int site = f.p->index, submerged = f.neighbor(0)->index, foreign = f.neighbor(1)->index;
+    auto& buildings = f.city.buildings;
+    buildings.entries[0] = {static_cast<std::int16_t>(site), 2, true, 4};
+    f.plot.wonder = 0;
+    f.plot.district = &f.state;
+    f.districts.districts = {&f.district};
+    f.other(0).owner = 0;
+    f.other(0).city_id = f.city.key.id;
+    f.other(1).owner = 1;
+    f.other(1).city_id = f.city.key.id;
+    ResourceClimate resources;
+    climate::Manager climate{resources, &f.yields};
+    climate.lowlands = {{0, site, false, false, true}, {1, submerged, false, true}, {2, foreign, false, false, true}};
+    f.world.climate = &climate;
+    world::Fallout fallout{f.map};
+    f.world.fallout = &fallout;
+    fallout.AddNuclearReactor(site, 0);
+    fallout.AddNuclearReactor(foreign, 1);
+    relics::Buildings works{f.city.identity, buildings};
+    works.works = {{0, {{4, 7}}}, {1, {{3, 9}}}, {0, {{2, 11}}}};
+    f.production.great_works = &works;
+    f.row.nuclear_reactor = true;
+    f.row.blocks_coastal_flooding = true;
+    std::vector<int> log;
+    f.work.removing = [&](int i, int plot, bool complete) {
+        check(i == 0 && plot == site && complete && works.works.size() == 3 &&
+              fallout.HasNuclearReactor(site) && buildings.IsPillaged(0), "signal precedes slot and reactor removal");
+        log.push_back(1);
+    };
+    climate.effects.report_protection = [&](int plot, bool value) {
+        check(plot == site && !value && works.works.size() == 1 && works.GetGreatWorkInSlot(1, 0) == 9 &&
+              f.city.identity.great_works == 1 && !fallout.HasNuclearReactor(site) && buildings.HasBuilding(0), "remove protection after slots and reactor");
+        log.push_back(2);
+    };
+    f.production.report_coastal = [&](auto event, int i, int plot, int at, int) {
+        check(event == BuildingEvent::coastal_removed && i == 0 && plot == site &&
+              !climate.GetCoastalLowLand(at)->protected_from_flooding, "report even unprotected submerged tile");
+        log.push_back(at);
+    };
+    f.world.destroy_district = [&](auto&, int plot) {
+        check(plot == site && f.plot.wonder == -1 && !buildings.HasBuilding(0) &&
+              buildings.IsPillaged(0) && buildings.GetEraCreated(0) == 2, "location cleared before flags");
+        log.push_back(3);
+    };
+    f.work.report = [&](auto event, int i, int plot, int) {
+        check(event == BuildingEvent::removed && i == 0 && plot == site && !f.plot.district &&
+              !buildings.IsPillaged(0) && buildings.GetEraCreated(0) == -1, "report uses saved site after removal");
+        log.push_back(4);
+    };
+    for (int i : {-1, 1, 0, 0}) buildings.RemoveBuilding(i, {}, &f.queue);
+    check(log == std::vector{1,2,site,submerged,3,4} && fallout.HasNuclearReactor(foreign) &&
+          climate.GetCoastalLowLand(foreign)->protected_from_flooding && buildings.GetNumUnitsSupported(0) == 4,
+          "rejected and duplicate calls preserve unrelated state");
+    log.clear();
+    f.row.blocks_coastal_flooding = false;
+    f.production.OnBuildingRemoved(0, site, true);
+    f.production.OnBuildingRemoved(-1, site, false);
+    check(log.empty(), "ordinary or missing building skips coastal rules");
+    f.row.blocks_coastal_flooding = true;
+    climate.effects.report_protection = {};
+    climate.SetProtected(site, true);
+    f.work.shutting_down = true;
+    CoastalConstruction{f.production, climate, 0, site}.Removed(site);
+    check(!climate.GetCoastalLowLand(site)->protected_from_flooding && log.empty(),
+          "shutdown suppresses only the coastal report");
+    f.work.removing = {};
+    f.work.report = [&](auto event, int, int plot, int) {
+        check(event == BuildingEvent::removed && plot == -2, "report preserves the original signed plot");
+        log.push_back(5);
+    };
+    buildings.entries[0] = {-2, 3, true};
+    buildings.RemoveBuilding(0, {}, &f.queue);
+    check(log == std::vector{5} && buildings.GetBuildingLocation(0) == -1,
+          "only minus one skips removal and the building report survives shutdown");
+    log.clear();
+    f.work.shutting_down = false;
+    f.work.report = {};
+    f.queue.SetConstructionPlot(0, site);
+    f.queue.JustRemoveBuilding(0, f.work);
+    check(log == std::vector{site,submerged} && !f.gameplay.GetCallCount() && !f.map_rng.GetCallCount(),
+          "cancellation runs the same coastal rule with no draws");
 }
 
 void coastal_sites() {
@@ -1089,8 +1342,12 @@ int main() {
     district_and_resource();
     water();
     permissions();
+    clearing_diagnostics();
     setter();
+    district_removal();
+    setter_effects();
     building_location();
+    building_removal();
     coastal_sites();
     city_requirements();
     selection();

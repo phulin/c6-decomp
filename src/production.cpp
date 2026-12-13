@@ -1825,14 +1825,28 @@ void CityBuildQueue::UpdateProjectProgress(const BuildQueueNode& node, const Pro
     update.progress_q8 = projects_q8[index];
 }
 
-// Partial. Local state for an ordinary building. Special slots and reactors require world effects.
 // Linux XP2 RVA 0x28642c0
-void CityBuildings::RemoveBuilding(std::int32_t index, const std::function<void(std::int32_t)>& remove) {
-    if (GetBuildingLocation(index) == -1) return;
+void CityBuildings::RemoveBuilding(std::int32_t index, const std::function<void(std::int32_t)>& remove,
+    const CityBuildQueue* queue) {
+    const auto plot = GetBuildingLocation(index);
+    if (plot == -1) return;
+    const auto* production = queue ? queue->effects.buildings : nullptr;
+    const auto* def = production && Valid(production->definitions, index) ? &production->definitions[index] : nullptr;
+    const auto* work = def && def->completion ? def->completion->work : nullptr;
+    if (work && work->removing) work->removing(index, plot, true);
     if (remove) remove(index);
-    SetBuildingLocation(index, -1);
+    if (production && production->great_works) production->great_works->RemoveGreatWorkSlots(index);
+    if (plot >= 0 && def && def->nuclear_reactor) {
+        const auto* sites = production->wonders;
+        const auto* pillage = queue->effects.pillage;
+        auto* fallout = sites && sites->world.fallout ? sites->world.fallout : pillage ? pillage->fallout : nullptr;
+        if (fallout) fallout->RemoveNuclearReactor(plot);
+    }
+    if (production) production->OnBuildingRemoved(index, plot, true);
+    SetBuildingLocation(index, -1, production);
     entries[index].pillaged = false;
     entries[index].era_created = -1;
+    if (work && work->report) work->report(BuildingEvent::removed, index, plot, 0);
 }
 
 // Linux XP2 RVA 0x2859e60
@@ -1850,14 +1864,14 @@ bool CityBuildQueue::PostCreateProject(std::int32_t index) {
             PostCreateBuilding(visual, GetConstructionPlot(visual), *work.buildings);
         for (const auto building : def.consumed_buildings) {
             if (building != -1 && work.buildings->buildings.HasBuilding(building))
-                work.buildings->buildings.RemoveBuilding(building, work.remove_building);
+                work.buildings->buildings.RemoveBuilding(building, work.remove_building, this);
         }
     }
     if (def.create_building != -1 && work.create_building) work.create_building(def.create_building);
     if (work.player_signal) work.player_signal(index);
     if (work.game_signal) work.game_signal(index);
     if (work.report) work.report(ProjectEvent::finished, index, visual);
-    if (visual != -1 && work.buildings) work.buildings->buildings.RemoveBuilding(visual, work.remove_building);
+    if (visual != -1 && work.buildings) work.buildings->buildings.RemoveBuilding(visual, work.remove_building, this);
     return true;
 }
 
@@ -2191,6 +2205,7 @@ bool CityBuildQueue::HasBuildingBeenPlaced(std::int32_t index) const noexcept {
 bool CityBuildQueue::JustRemoveBuilding(std::int32_t index, const BuildingWork& work) {
     if (HasBuildingBeenPlaced(index)) {
         const auto plot = GetConstructionPlot(index);
+        if (effects.buildings) effects.buildings->OnBuildingRemoved(index, plot, false);
         if (work.remove) work.remove(index, plot);
         if (!work.shutting_down && work.report) work.report(BuildingEvent::removed, index, plot, 0);
         if (auto* wonder = effects.buildings ? effects.buildings->wonders : nullptr) {
@@ -3981,6 +3996,29 @@ void CoastalConstruction::Complete(std::int32_t lowland) const {
     climate.SetProtected(lowland, true);
     if (production.report_coastal)
         production.report_coastal(BuildingEvent::coastal_started, building, plot, lowland, 100);
+}
+
+// Linux XP2 RVA 0x2bd77e0
+void CoastalConstruction::Removed(std::int32_t lowland) const {
+    const auto* tile = climate.GetCoastalLowLand(lowland);
+    if (tile && tile->protected_from_flooding) climate.SetProtected(lowland, false);
+    const auto* completion = production.definitions[building].completion;
+    if (completion && completion->work && completion->work->shutting_down) return;
+    if (production.report_coastal)
+        production.report_coastal(BuildingEvent::coastal_removed, building, plot, lowland, 0);
+}
+
+// Linux XP2 RVA 0x2bd51a0
+void BuildingProduction::OnBuildingRemoved(std::int32_t index, std::int32_t plot, bool /* completed */) const {
+    if (!Valid(definitions, index) || !definitions[index].blocks_coastal_flooding) return;
+    const auto* record = wonders ? &wonders->city : city;
+    auto* manager = wonders && wonders->world.climate ? wonders->world.climate : climate;
+    if (!record || !manager || !manager->map) return;
+    const CoastalConstruction coast{*this, *manager, index, plot};
+    const BuildingTerrain terrain{*manager->map, *manager};
+    terrain.EnumerateCityCoastalLowlands(record->key, [&](PlotCoord location) {
+        coast.Removed(terrain.world.map.GetPlotIndex(location));
+    });
 }
 
 // Linux XP2 RVA 0x2df1d10

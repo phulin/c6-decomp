@@ -11,6 +11,7 @@ rva	implementation	test	status	limits
 0x206f700	c6::Treasury::GetGoldBalance	tests/treasury.cpp CheckBalance	implemented	-
 0x20a8d60	c6::Treasury::GetLastIncome	tests/treasury.cpp CheckTurn	implemented	-
 0x20a8db0	c6::Treasury::GetMaintDiscountPerUnit	tests/treasury.cpp CheckLifecycle	implemented	-
+0x20bcfa0	c6::DistrictWork::IsMarkedForDelete	tests/wonders.cpp district_removal	implemented	Reads the district deletion flag.
 0x2167870	c6::PlayerBuildingProduction::GetCityUrbanDefenses	tests/production.cpp CheckBuildingDistricts	implemented	Initialized player value.
 0x21c10a0	c6::UnitTraining::CanEverTrain	tests/production.cpp CheckTrainableUnits, tests/training.cpp CheckLiveEligibility	implemented	Shared player replacement table. Standalone empty table assumes identity.
 0x21c1290	c6::PlayerUnitProduction::GetUnitProductionMultiplier	tests/production.cpp CheckUnitModifiers	implemented	Player cache by unit definition.
@@ -207,7 +208,7 @@ rva	implementation	test	status	limits
 0x28606f0	c6::DistrictWork::SetCost	tests/production.cpp CheckProductionCosts	implemented	-
 0x2861e60	c6::BuildingTerrain::GetCoastalLowlandType	tests/wonders.cpp coastal_sites	implemented	Uses the live climate lowland list and map.
 0x2861e80	c6::BuildingTerrain::IsSubmerged	tests/wonders.cpp coastal_sites	implemented	Uses the live climate lowland list and map.
-0x28642c0	c6::CityBuildings::RemoveBuilding	tests/production.cpp CheckProjectCompletion	partial	Ordinary local state only. World removal, reactor, Great Work and report effects external.
+0x28642c0	c6::CityBuildings::RemoveBuilding	tests/wonders.cpp building_removal, tests/production.cpp CheckProjectCompletion	implemented	Bind the city queue for removal signals, Great Works, reactors, coastal protection, wonder district and reports.
 0x2868500	c6::CityGold::GetBuildingMaintenance	tests/treasury.cpp CheckLiveMaintenance	implemented	Bind the city record and climate for coastal costs.
 0x286ebc0	c6::CityCitizens::DoFoundCity	tests/growth.cpp CheckWorkerReset	implemented	Center presence and assignment queries supplied.
 0x286ecc0	c6::CityCitizens::ReallocateCitizens	tests/growth.cpp CheckWorkerReset	implemented	Compares saved ordinary workers to new combined counts. Reports supplied.
@@ -236,6 +237,9 @@ rva	implementation	test	status	limits
 0x2886000	c6::DistrictProduction::IsContaminated	tests/production.cpp CheckProjectEligibility	implemented	Resolved fallout turns or contamination flag.
 0x2886040	c6::DistrictProduction::IsOccupiedByEnemy	tests/training.cpp CheckTrainingSites	implemented	Type overload. Movement occupation supplied.
 0x28860b0	c6::DistrictProduction::IsOccupiedByEnemy	tests/training.cpp CheckTrainingSites	implemented	District overload. Movement occupation supplied.
+0x28862a0	c6::DistrictProduction::GetDistrictAt(std::int32_t)	tests/wonders.cpp district_removal	implemented	City order with player district IDs resolved to borrowed records.
+0x2886330	c6::DistrictProduction::EditDistrictAt(std::int32_t)	tests/wonders.cpp district_removal	implemented	Skips missing records. Compares stored plot indices.
+0x2886df0	c6::DistrictWork::MarkForDelete	tests/wonders.cpp district_removal	implemented	Sets the flag before the destruction report.
 0x288a2b0	c6::CityGrowth::DoCityGrowth	tests/growth.cpp CheckCityGrowth, CheckGrowthNotifications	implemented	Caller supplies turn, city identity and notification subscriber. Optional live housing and amenities queries.
 0x288a790	c6::CityGrowth::GetFoodSurplus	tests/growth.cpp CheckFoodSurplus	implemented	Resolved food yield or live yield via city activation. Signed Q8 subtraction wraps.
 0x288a810	c6::CityGrowth::GetOverallGrowthModifier	tests/growth.cpp CheckGrowthModifiers, CheckGrowthRates	implemented	Resolved supplies and loyalty. Stored and external city modifiers.
@@ -327,6 +331,8 @@ rva	implementation	test	status	limits
 0x2ba6990	c6::PlayerUnitProduction::SetCorpsArmyUnlockCivic	tests/production.cpp CheckFormationRules	implemented	No archive tracking.
 0x2ba69d0	c6::PlayerUnitProduction::GetCorpsArmyUnlockTech	tests/production.cpp CheckFormationRules	implemented	-
 0x2ba6a10	c6::PlayerUnitProduction::SetCorpsArmyUnlockTech	tests/production.cpp CheckFormationRules	implemented	No archive tracking.
+0x2bd51a0	c6::BuildingProduction::OnBuildingRemoved	tests/wonders.cpp building_removal	implemented	Live coastal manager and owning city. The completed flag is unused.
+0x2bd77e0	c6::CoastalConstruction::Removed	tests/wonders.cpp building_removal	implemented	Coastal removal reports through the bound observer unless shutting down.
 0x2be2ea0	c6::ProductionCosts::ComputeCostEscalation	tests/production.cpp CheckProductionCosts	implemented	Resolved game escalation, chronology and tech and civic percentages. Host exp for models 2–4.
 0x2be31c0	c6::Economic::GetAmenitiesNeeded	tests/growth.cpp CheckAmenities	implemented	Stock demand parameters and explicit capability.
 0x2be3230	c6::Economic::GetGrowthThreshold	tests/growth.cpp CheckThresholds	implemented	Stock growth parameters, host powf and five speeds.

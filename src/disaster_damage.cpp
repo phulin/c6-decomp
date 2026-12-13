@@ -282,7 +282,7 @@ Id Manager::DestroySpecifiedBuilding(Id plot, Id event, Id& owner) {
             if (building == -1 || !city->buildings.HasBuilding(building)) continue;
             city->buildings.RemoveBuilding(building, [&](Id index) {
                 if (remove_building) remove_building(*city, index);
-            });
+            }, &city->queue);
         }
     }
     owner = city->key.owner;

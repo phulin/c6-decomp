@@ -64,13 +64,14 @@ struct ProductionDiagnostic {
 
 struct ProductionDiagnostics {
     static constexpr std::uint32_t failure = 0x87150719;
+    static constexpr std::uint32_t description = 0xa3540d8d, removed_feature = 0x947248c1;
     static constexpr std::uint32_t corps = 0x3652555a, army = 0x5b6ee26b;
     static constexpr std::uint32_t invalid_location = 0x42fe8848;
     static constexpr std::uint32_t warning = 0x65b91e04, mountains = 0x2c755c3a;
     static constexpr std::uint32_t potential_sites = 0xb66e0de5, valid_sites = 0x7341ab55;
     using Plots = std::vector<std::uint32_t>;
     using Messages = std::vector<ProductionDiagnostic>;
-    std::map<std::uint32_t, std::variant<Messages, bool, Plots>> values{};
+    std::map<std::uint32_t, std::variant<Messages, bool, Plots, std::int32_t>> values{};
     // Supply localization to materialize the same string payload as the native vector.
     std::function<std::string(const ProductionDiagnostic&)> to_utf8{};
     void AddString(std::uint32_t key, ProductionDiagnostic);
@@ -265,7 +266,8 @@ struct CityBuildings {
     void SetBuildingLocation(std::int32_t index, std::int32_t plot, const BuildingProduction* = nullptr);
     void SetBuildingLocation(std::int32_t index, PlotCoord location, const Map& map,
         const BuildingProduction* = nullptr);
-    void RemoveBuilding(std::int32_t index, const std::function<void(std::int32_t)>& remove = {});
+    void RemoveBuilding(std::int32_t index, const std::function<void(std::int32_t)>& remove = {},
+        const CityBuildQueue* queue = nullptr);
     [[nodiscard]] bool HasBuilding(std::int32_t index) const noexcept;
     [[nodiscard]] bool IsPillaged(std::int32_t index) const noexcept;
     void SetPillaged(std::int32_t index, bool value, bool force, std::int32_t player,
@@ -450,7 +452,8 @@ struct UnitTraining {
 enum class BuildingEvent : std::uint32_t {
     feature_removed = 0x878cd252, started = 0x07c83dae, removed = 0xe074eef4, progress = 0x4d2a6519,
     plot_progress = 0xe66012a7, order_removed = 0x2842ce14, revealed = 0x037a1bee,
-    finished = 0x3182bc8e, coastal_started = 0x731d8604, coastal_progress = 0x61f2c9bf
+    finished = 0x3182bc8e, coastal_started = 0x731d8604, coastal_progress = 0x61f2c9bf,
+    coastal_removed = 0x7c6d0e38
 };
 
 struct BuildingWork {
@@ -469,6 +472,7 @@ struct BuildingWork {
     std::function<std::int32_t(std::int32_t plot)> revealed{};
     std::function<void(std::int32_t building, std::int32_t plot, bool is_new)> place{};
     std::function<void(std::int32_t building, std::int32_t plot)> remove{};
+    std::function<void(std::int32_t building, std::int32_t plot, bool)> removing{}; // Game +0x210
     std::function<std::int32_t(std::int32_t plot)> wonder{};
     std::function<void(std::int32_t plot)> clear_wonder{};
     std::function<void(std::int32_t building, std::int32_t plot, std::int32_t percent)> update{};
@@ -610,6 +614,7 @@ struct BuildingProduction {
     std::function<void(std::int32_t plot, bool)> culture_bomb{};
     std::function<void(BuildingEvent, std::int32_t building, std::int32_t plot,
         std::int32_t lowland, std::int32_t percent)> report_coastal{};
+    void OnBuildingRemoved(std::int32_t index, std::int32_t plot, bool completed) const;
     void OnConstructionChanged(std::int32_t index, std::int32_t plot, std::int32_t percent, bool started) const;
     void OnConstructionComplete(CityBuildQueue&, std::int32_t index, std::int32_t plot, bool transfer) const;
     void OnPostConstructionComplete(std::int32_t index, bool transfer) const;
@@ -621,6 +626,7 @@ struct CoastalConstruction {
     std::int32_t building, plot;
     void Changed(std::int32_t lowland, std::int32_t percent, bool started) const;
     void Complete(std::int32_t lowland) const;
+    void Removed(std::int32_t lowland) const;
     void ClearCoastalFlooding(WorkerCityID city) const;
     void ClearFlood(WorkerCityID city, std::int32_t lowland) const;
 };
@@ -738,6 +744,9 @@ struct DistrictWork {
     std::int32_t cost = 0;
     TurnDistrict* combat = nullptr;
     std::int32_t military_domain = -1; // Pre-resolved fallback when no name is supplied.
+    bool marked_for_delete = false;
+    void MarkForDelete() noexcept;
+    [[nodiscard]] bool IsMarkedForDelete() const noexcept;
     [[nodiscard]] std::int32_t GetMilitaryDomain(const ZoningDefinition* definition) const;
     [[nodiscard]] std::int32_t GetCost() const noexcept;
     void SetCost(std::int32_t amount) noexcept;
@@ -816,6 +825,8 @@ struct DistrictProduction {
     [[nodiscard]] bool HasPrereqDistrictAt(std::int32_t district, PlotCoord location) const;
     [[nodiscard]] bool HasDistrictOfMilitaryDomain(std::int32_t domain) const;
     [[nodiscard]] const DistrictWork* GetDistrictAt(PlotCoord location) const;
+    [[nodiscard]] const DistrictWork* GetDistrictAt(std::int32_t plot) const;
+    [[nodiscard]] DistrictWork* EditDistrictAt(std::int32_t plot) const;
     [[nodiscard]] bool IsComplete(std::int32_t type, PlotCoord location) const;
     [[nodiscard]] bool IsPillaged(std::int32_t type, PlotCoord location) const;
     [[nodiscard]] bool IsPillaged(const DistrictWork* district) const noexcept;

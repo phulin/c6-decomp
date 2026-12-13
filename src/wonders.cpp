@@ -5,10 +5,37 @@
 #include "c6/stats.hpp"
 #include "c6/fallout.hpp"
 #include "c6/improvement_capture.hpp"
+#include "c6/harvest.hpp"
+#include "c6/unit_pillage.hpp"
 
 #include <algorithm>
+#include <stdexcept>
 
 namespace c6 {
+
+// Linux XP2 RVA 0x2886df0
+void DistrictWork::MarkForDelete() noexcept {
+    marked_for_delete = true;
+}
+
+// Linux XP2 RVA 0x20bcfa0
+bool DistrictWork::IsMarkedForDelete() const noexcept {
+    return marked_for_delete;
+}
+
+// Linux XP2 RVA 0x28862a0
+const DistrictWork* DistrictProduction::GetDistrictAt(std::int32_t plot) const {
+    for (const auto* district : districts)
+        if (district && district->plot == plot) return district;
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2886330
+DistrictWork* DistrictProduction::EditDistrictAt(std::int32_t plot) const {
+    for (auto* district : districts)
+        if (district && district->plot == plot) return district;
+    return nullptr;
+}
 
 // Linux XP2 RVA 0x285c730
 bool CityBuildQueue::PreCreateCanalConnection(std::int32_t index, std::int32_t plot, std::int32_t connection) {
@@ -23,8 +50,11 @@ bool CityBuildQueue::PreCreateCanalConnection(std::int32_t index, std::int32_t p
     const bool allowed = sites ? sites->world.CanHaveCanal(p, other, true) :
         world.can_connect_canal && world.can_connect_canal(*p, *other, true);
     if (allowed && world.CanCityAutoHarvestResource(p, construction.city, false)) {
-        rules.plots.at(plot).resource = -1;
-        world.builder.tiles.at(plot).resource_count = 0;
+        if (world.harvest) world.harvest->SetResourceType(*p, -1, 0);
+        else {
+            rules.plots.at(plot).resource = -1;
+            world.builder.tiles.at(plot).resource_count = 0;
+        }
     }
     // Even a failed canal check reaches district placement.
     return PreCreateDistrict(index, plot);
@@ -61,6 +91,13 @@ CityRecord* find_city(found_city::World& game, Id player, Hash city) {
     if (owner == game.players.end()) return nullptr;
     const auto record = owner->second.cities.find(city);
     return record == owner->second.cities.end() ? nullptr : &record->second;
+}
+
+bool harvestable(const World& world, Id resource) {
+    if (!world.harvest) return world.builder.harvestable.contains(resource);
+    const auto& rows = world.harvest->resources;
+    const auto it = rows.find(resource);
+    return it != rows.end() && !it->second.empty();
 }
 
 bool bridge_site(const World& world, const Plot& p) {
@@ -122,7 +159,7 @@ bool World::CanHaveWonder(const Plot* p, Id building, Id player, Permissions fla
         if (map.GetPlotDistance(map.GetPlotIndex(city->identity.location), p->index) > 3) return false;
     }
     if (rules.GetVisibleResource(player, plot.resource) != -1 &&
-        (!flags.harvest || !builder.harvestable.contains(plot.resource))) return false;
+        (!flags.harvest || !harvestable(*this, plot.resource))) return false;
     if (rules.IsWonderComplete(plot) || (def.river && !plot.river) || (def.coast && !tile.coastal_land) ||
         (def.lake && !IsLake(*p))) return false;
 
@@ -204,11 +241,26 @@ bool can_clear(const World& world, Id player, const Plot& p) {
     return !fallout || (world.builder.can_work_fallout && world.builder.can_work_fallout(player, p.index));
 }
 
-bool has_tech(const World& world, Id player, const std::map<Id, Id>& requirements, Id type) {
+Id prerequisite(const std::map<Id, Id>& requirements, Id type) {
     const auto it = requirements.find(type);
-    if (it == requirements.end() || it->second == -1) return true;
+    return it == requirements.end() ? -1 : it->second;
+}
+
+bool researched(const World& world, Id player, Id tech, ProductionDiagnostics* out) {
     const auto& grants = world.builder.game.grants;
-    return grants.players.at(player).techs.HasTech(grants.techs, it->second);
+    if (tech == -1 || grants.players.at(player).techs.HasTech(grants.techs, tech)) return true;
+    if (out) out->AddString(ProductionDiagnostics::failure, {"LOC_OPERATION_HARVEST_REQUIRES_TECH", {tech}});
+    return false;
+}
+
+const char* feature_yield(const plot_yield::YieldTypes& types, Id yield) {
+    if (yield == types.culture) return "LOC_OPERATION_REMOVE_FEATURE_YIELDS_CULTURE_AMOUNT";
+    if (yield == types.faith) return "LOC_OPERATION_REMOVE_FEATURE_YIELDS_FAITH_AMOUNT";
+    if (yield == types.food) return "LOC_OPERATION_REMOVE_FEATURE_YIELDS_FOOD_AMOUNT";
+    if (yield == types.gold) return "LOC_OPERATION_REMOVE_FEATURE_YIELDS_GOLD_AMOUNT";
+    if (yield == types.production) return "LOC_OPERATION_REMOVE_FEATURE_YIELDS_PRODUCTION_AMOUNT";
+    if (yield == types.science) return "LOC_OPERATION_REMOVE_FEATURE_YIELDS_SCIENCE_AMOUNT";
+    return nullptr;
 }
 
 bool belongs_to(const plot_yield::Plot& plot, const CityRecord& city) {
@@ -219,6 +271,10 @@ bool belongs_to(const plot_yield::Plot& plot, const CityRecord& city) {
 
 // Linux XP2 RVA 0x2b32350
 bool World::IsChopBanned(Id player, Id feature) const {
+    if (harvest) {
+        const auto it = harvest->players.find(player);
+        return it != harvest->players.end() && it->second.IsChopBanned(feature);
+    }
     const auto it = chop_rules.find(player);
     if (it == chop_rules.end()) return false;
     for (const auto& [type, banned] : it->second) {
@@ -229,19 +285,57 @@ bool World::IsChopBanned(Id player, Id feature) const {
 
 // Linux XP2 RVA 0x2bcd360
 bool World::IsPreventHarvestResource(Id player) const {
+    if (harvest) {
+        const auto it = harvest->players.find(player);
+        return it != harvest->players.end() && it->second.IsPreventHarvestResource();
+    }
     const auto it = prevent_harvest.find(player);
     return it != prevent_harvest.end() && it->second > 0;
 }
 
-// Partial. Construction uses a null diagnostic map.
 // Linux XP2 RVA 0x2d180d0
-bool World::CanPlayerRemoveFeature(const Plot* p, Id player) const {
+bool World::CanPlayerRemoveFeature(const Plot* p, Id player, bool /* visible_only */, ProductionDiagnostics* out) const {
     if (!p) return false;
     const auto feature = builder.yields.plots.at(p->index).feature;
     const auto it = builder.game.features.find(feature);
-    return feature != -1 && it != builder.game.features.end() && it->second.removable &&
-        can_clear(*this, player, *p) && has_tech(*this, player, feature_remove_tech, feature) &&
-        !IsChopBanned(player, feature);
+    if (feature == -1 || it == builder.game.features.end() || !it->second.removable ||
+        !can_clear(*this, player, *p)) return false;
+    const auto* row = harvest && harvest->features.contains(feature) ? &harvest->features.at(feature) : nullptr;
+    const auto tech = row ? row->tech : prerequisite(feature_remove_tech, feature);
+    if (!researched(*this, player, tech, out)) return false;
+    using D = ProductionDiagnostics;
+    if (IsChopBanned(player, feature)) {
+        if (out) out->AddString(D::description, {"LOC_OPERATION_REMOVE_FEATURE_BANNED"});
+        return false;
+    }
+    if (!out) return true;
+    out->values[D::removed_feature] = feature;
+    if (harvest && harvest->feature_plots.contains(p->index) && harvest->feature_plots.at(p->index).added) {
+        out->AddString(D::description, {"LOC_OPERATION_REMOVE_FEATURE_SECOND_GROWTH", {feature}});
+        return true;
+    }
+    if (row) {
+        const auto& grants = builder.game.grants;
+        const auto& owner = grants.players.at(player);
+        for (const auto& change : row->yields) {
+            if (change.yield == -1) continue;
+            const auto progress = std::max(owner.techs.GetPercentCompleteAllTechs(grants.techs),
+                owner.culture.GetPercentCompleteAllCivics(grants.civics));
+            const auto scaled = ProductionCosts{}.ComputeCostEscalation(1, change.amount, harvest->escalation, progress);
+            auto amount = grants.AdjustForGameSpeed(scaled);
+            if (const auto* city = harvest->FindClosest(player, *p, true, player)) {
+                const auto it = harvest->players.find(city->key.owner);
+                if (it != harvest->players.end() && it->second.city_bonus.contains(city->key.id)) {
+                    const auto bonus = it->second.city_bonus.at(city->key.id);
+                    amount = Id(Hash(amount) * (100u + Hash(bonus))) / 100;
+                }
+            }
+            if (const auto* key = feature_yield(builder.yields.defs.types, change.yield))
+                out->AddString(D::description, {key, {amount, change.yield}});
+        }
+    }
+    out->AddString(D::description, {"LOC_OPERATION_REMOVE_FEATURE_REMOVES_FEATURE", {feature}});
+    return true;
 }
 
 // Linux XP2 RVA 0x2d18040
@@ -250,16 +344,31 @@ bool World::CanCityRemoveFeature(const Plot* p, const CityRecord& city, bool pot
     return CanPlayerRemoveFeature(p, city.key.owner);
 }
 
-// Partial. No diagnostic harvest yield generation.
 // Linux XP2 RVA 0x2bcbb00
-bool World::CanPlayerHarvestResource(const Plot* p, Id player, bool ignore_tech, bool allow_improvement) const {
+bool World::CanPlayerHarvestResource(const Plot* p, Id player, bool ignore_tech, bool allow_improvement,
+                                     ProductionDiagnostics* out) const {
     if (!p) return false;
     const auto& plot = builder.yields.plots.at(p->index);
-    if (plot.resource == -1 || (!allow_improvement && plot.improvement != -1) ||
-        static_cast<std::size_t>(plot.resource) >= builder.yields.defs.resources.size() ||
-        !builder.harvestable.contains(plot.resource) || !can_clear(*this, player, *p) ||
-        IsPreventHarvestResource(player)) return false;
-    return ignore_tech || has_tech(*this, player, first_harvest_tech, plot.resource);
+    const auto resource = plot.resource;
+    if (resource == -1 || (!allow_improvement && plot.improvement != -1) ||
+        static_cast<std::size_t>(resource) >= builder.yields.defs.resources.size() ||
+        !harvestable(*this, resource) || !can_clear(*this, player, *p) || IsPreventHarvestResource(player))
+        return false;
+    if (ignore_tech) return true;
+    if (out) {
+        using D = ProductionDiagnostics;
+        if (harvest) {
+            for (const auto& row : harvest->resources.at(resource)) {
+                if (row.amount <= 0) continue;
+                const auto yield = builder.yields.defs.types.NameToYieldType(row.yield);
+                const auto amount = harvest->CalculateHarvestYield(row.amount, player, *p);
+                out->AddString(D::description, {"LOC_OPERATION_HARVEST_YIELDS_RESOURCE_AMOUNT", {amount, yield}});
+            }
+        }
+        out->AddString(D::description, {"LOC_OPERATION_HARVEST_REMOVES_RESOURCE", {resource}});
+    }
+    const auto tech = harvest ? harvest->resources.at(resource).front().tech : prerequisite(first_harvest_tech, resource);
+    return researched(*this, player, tech, out);
 }
 
 // Linux XP2 RVA 0x2bcba70
@@ -284,7 +393,33 @@ void SetWonderType(plot_yield::Plot& plot, Id building) {
     plot.wonder = static_cast<std::int16_t>(building);
 }
 
-// Partial. District destruction and improvement pillage subscribers are external.
+// Linux XP2 RVA 0x2884f30
+void World::DestroyDistrict(CityRecord& city, DistrictWork* district) {
+    if (!district) return;
+    auto* districts = city.queue.effects.districts;
+    if (!districts) throw std::invalid_argument("missing owner district list");
+    district->MarkForDelete();
+    if (report_destroy) report_destroy(city, *district); // 0xfdf12323
+    if (!shutting_down) {
+        if (player_destroy) player_destroy(city, *district);
+        if (game_destroy) game_destroy(city, *district);
+    }
+    const auto plot = district->plot;
+    auto& work = *districts;
+    builder.yields.plots.at(plot).district = nullptr;
+    auto& tile = builder.game.plots.at(plot);
+    tile.district = -1;
+    const auto type = district->GetType();
+    if (static_cast<std::size_t>(type) < work.player.definitions.size() && work.player.definitions[type].canal)
+        tile.SetDomainValid(1, false);
+    if (const auto it = std::ranges::find(work.districts, district); it != work.districts.end())
+        work.districts.erase(it);
+    for (auto& state : builder.yields.cities)
+        if (state.key == city.key) std::erase(state.districts, &district->state);
+    if (work.sites) work.sites->world.placed.erase(plot);
+    else if (destroy_district) destroy_district(city, plot);
+}
+
 // Linux XP2 RVA 0x2a3c230
 bool World::SetWonderType(const Plot* p, Id building, Id player) {
     if (!p) return false;
@@ -292,7 +427,8 @@ bool World::SetWonderType(const Plot* p, Id building, Id player) {
     auto& plot = rules.plots.at(p->index);
     if (plot.wonder == building) return false;
     if (plot.improvement != -1) {
-        plot.pillaged = false;
+        if (pillage) pillage->SetImprovementPillaged(p, false, -1);
+        else if (!plot.impassable) plot.pillaged = false;
         builder.SetImprovementType(p, -1, player, -1, false);
     }
     auto* city = find_city(builder.game, plot.owner, plot.city_id);
@@ -303,18 +439,26 @@ bool World::SetWonderType(const Plot* p, Id building, Id player) {
     const auto& rows = rules.defs.districts;
     const auto it = std::ranges::find(rows, 0x62f1b509u, &plot_yield::District::hash);
     const auto district = it == rows.end() ? -1 : static_cast<Id>(it - rows.begin());
+    auto* districts = city->queue.effects.districts;
     if (building == -1) {
         wonders::SetWonderType(plot, -1);
-        if (district != -1 && plot.GetDistrictType() == district) {
-            if (destroy_district) destroy_district(*city, p->index);
-            plot.district = nullptr;
-        }
+        auto* current = districts ? districts->EditDistrictAt(p->index) : nullptr;
+        if (current && district != -1 && current->GetType() == district) DestroyDistrict(*city, current);
         return true;
     }
-    if (!definitions.contains(building)) return false;
-    if (!plot.district && district != -1) city->queue.CreateDistrict(district, p->index, 100);
-    if (!plot.district) return false;
+    if (!definitions.contains(building) || !districts) return false;
+    const auto* current = districts->GetDistrictAt(p->index);
+    if (!current && district != -1) {
+        city->queue.CreateDistrict(district, p->index, 100);
+        current = districts->GetDistrictAt(p->index);
+    }
+    if (!current) return false;
     wonders::SetWonderType(plot, building);
+    const auto& game = builder.game.grants.game;
+    const auto* sight = game.visibility ? game.visibility : rules.visibility;
+    if (sight && !sight->AreVisibilityUpdateMessagesDisabled() &&
+        sight->GetRevealedResourceType(game.local_observer, p->index) != -1 && builder.plot_report)
+        builder.plot_report(0x9aea8529, p->location, 0);
     return true;
 }
 
@@ -529,10 +673,8 @@ void World::RemoveWonderFromCities(Id building, WorkerCityID winner) {
             if (plot >= 0 && canal) {
                 const auto* site = builder.yields.map.GetPlot(plot);
                 if (site) VisitCanalConnections(queue, *site, [&](DistrictProduction& districts, Id, const Plot& p) {
-                    const auto* instance = districts.EditDistrictAt(p.location);
-                    if (!instance || instance->IsComplete()) return;
-                    if (districts.sites) districts.sites->world.DestroyDistrict(p.location);
-                    else if (destroy_district) destroy_district(city, p.index);
+                    auto* instance = districts.EditDistrictAt(p.index);
+                    if (instance && !instance->IsComplete()) DestroyDistrict(city, instance);
                 });
             }
             if (salvage > 0) {
@@ -618,11 +760,15 @@ bool Construction::Start(Id building, Id plot, const BuildingWork& work) {
         }
         if (allowed && !keep_feature) {
             if (work.report) work.report(BuildingEvent::feature_removed, building, plot, 0);
-            world.builder.game.plots.at(plot).feature = tile.feature = -1;
+            if (world.harvest) world.harvest->ClearFeature(*p);
+            else world.builder.game.plots.at(plot).feature = tile.feature = -1;
         }
         if (allowed && !keep_resource) {
-            tile.resource = -1;
-            world.builder.tiles.at(plot).resource_count = 0;
+            if (world.harvest) world.harvest->SetResourceType(*p, -1, 0);
+            else {
+                tile.resource = -1;
+                world.builder.tiles.at(plot).resource_count = 0;
+            }
             if (tile.improvement != -1 && !world.builder.CanHaveImprovement(*p, tile.improvement, owner, false))
                 world.builder.SetImprovementType(p, -1, -1, -1, false);
         }

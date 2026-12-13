@@ -425,8 +425,11 @@ construction progress, completion and post-completion handlers.
   sets protection on unsubmerged sites and reports 100 percent with the
   startup event. Bind the climate map and its city list. `SetProtected`
   at `0x2dee980` writes only changes and suppresses reports during generation.
-  The separate sea-level event protection query and removal listeners
-  still need bindings.
+  Removal and cancellation call the Cities vtable slot at `0x3ae29a0`.
+  The removal rule at `0x2bd51a0` visits every owned lowland. Its visitor at
+  `0x2bd77e0` clears protection, then reports `0x7c6d0e38` for each tile,
+  including submerged and previously unprotected tiles. Shutdown suppresses
+  these coastal reports. The sea-level event protection query remains external.
 * A 100 percent report precedes the [appeal update](appeal.md) at
   `0x2859971`. Only a transition from unable to able to attack calls
   `DistrictCombat::Restore` at `0x2859999`. A wall upgrade that leaves
@@ -722,8 +725,14 @@ the previous front's remaining cost.
   player then game, reports completion and removes the visual building.
   Supply the ordinary visual building's completion context and bind
   `create_building` for the full grant with player replacements.
-  Building removal implements local state only. Great Work slots,
-  reactor state and other world subscribers remain external.
+  Building removal at `0x28642c0` takes the owning queue to resolve the
+  same managers used during completion. A missing index or a location of
+  −1 skips every effect. The first signal sees the old building and plot.
+  Removal then drops Great Work slots and any reactor, runs the coastal
+  rule and clears the location through the wonder setter. It resets
+  pillage and creation era before reporting `0xe074eef4` at the saved
+  site, even during shutdown. Bind `BuildingWork::removing` and `report`
+  for observers. Capture and disaster destruction also pass the city queue.
 
 ### Evidence and limitations
 
