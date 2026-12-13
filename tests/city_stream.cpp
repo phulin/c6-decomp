@@ -224,14 +224,20 @@ void culture() {
     c.next_plot = 77;
     c.no_expansion = true;
     a.r.expended_person_tiles = -8;
-    a.state.plots_from_culture = 3;
+    c.plots_from_culture = 3;
+    c.plots_acquired = 11;
     a.r.identity.citizens_per_work = 2;
     std::stringstream out;
     codec.WriteCulture(out, a.state);
-    check(out.str().starts_with(words({17, 0, 0, 0, eras[0]})), "minimum era hash");
+    check(out.str().starts_with(words({17, 0, 11, 0, eras[0]})), "minimum era hash");
     codec.ReadCulture(out, b.state);
+    Random rng;
+    BorderExpansion border{map, rng, true, true, true, 10, 4, 1.0f};
+    check(b.r.turn.culture.plots_acquired == 11 &&
+          b.r.turn.culture.GetCultureCostNextPlot(border, Economic{100}) == 22,
+          "cost after reload uses only plots acquired by culture");
     check(b.r.turn.culture.great_work_yields == c.great_work_yields && b.r.turn.culture.next_plot == 77 &&
-          b.r.turn.culture.no_expansion && b.state.plots_from_culture == 3 &&
+          b.r.turn.culture.no_expansion && b.r.turn.culture.plots_from_culture == 3 &&
           b.r.expended_person_tiles == -8 && b.r.identity.citizens_per_work == 2, "culture state split");
 }
 

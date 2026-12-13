@@ -203,7 +203,6 @@ std::ostream& PlayerCitiesStream::WriteContainer(std::ostream& out) const {
                       transfer.works ? *transfer.works : local;
         CityStream::State state{r, transfer, works};
         if (const auto& saved = r.loaded) {
-            state.plots_from_culture = saved->plots_from_culture;
             state.universal_fresh_water = saved->universal_fresh_water;
         }
         std::optional<tourism::City> source;
@@ -285,7 +284,6 @@ void load_city(std::istream& in, const PlayerCitiesStream& stream, const Binding
     }
     rates.great_work_source = state.tourism;
     stream.city.Read(in, state);
-    saved.plots_from_culture = state.plots_from_culture;
     saved.universal_fresh_water = state.universal_fresh_water;
     production.city_id = record.key.id;
     saved.work.center = districts.center = record.plot_state.center;

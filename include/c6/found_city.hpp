@@ -516,6 +516,8 @@ struct World {
     void SetWorkingCity(PlotCoord, Id owner, Hash city);
     Id AnnexFailure(const StartingUnit*, PlotCoord) const;
     void AnnexPlot(Record&, PlotCoord);
+    void AnnexPlot(Record&, Id index);
+    [[nodiscard]] BorderExpansion CultureBorders(Record&);
     [[nodiscard]] bool HasDistrict(const Record&) const;
     void ReportMinimumDistance(const Record&, const Map::Plot&) const;
     void StartingBuildings(Record&, PlotCoord, Id district);

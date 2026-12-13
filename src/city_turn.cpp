@@ -1,4 +1,5 @@
 #include "c6/city_turn.hpp"
+#include "c6/estimates.hpp"
 #include "c6/city_yield.hpp"
 #include "c6/identity.hpp"
 #include "c6/found_city.hpp"
@@ -122,12 +123,19 @@ bool CityCulture::GetNoCultureBorderExpansion() const noexcept {
 // Linux XP2 RVA 0x28804c0
 std::int32_t CityCulture::GetCultureCostNextPlot(
     const BorderExpansion& border, const Economic& economic) const {
-    const auto base = static_cast<std::int32_t>(std::int64_t{plots_acquired} * border.later_multiplier);
+    const auto base = static_cast<std::int32_t>(std::int64_t{plots_from_culture} * border.later_multiplier);
     const auto cost = std::pow(static_cast<double>(base), static_cast<double>(border.later_exponent));
     // cvttsd2si returns INT_MIN for a nonrepresentable result.
     const auto increase = cost >= -2147483648.0 && cost < 2147483648.0
         ? static_cast<std::int32_t>(cost) : std::numeric_limits<std::int32_t>::min();
     return economic.AdjustForGameSpeed(FromWhole(Add(border.first_cost, increase))) >> 8;
+}
+
+// Linux XP2 RVA 0x2880950
+std::int32_t CityCulture::GetTurnsLeft(const BorderExpansion& border, const Economic& economic) const {
+    const auto cost = GetCultureCostNextPlot(border, economic);
+    const auto rate = border.culture_yield_q8 ? border.culture_yield_q8() : GetCultureYield();
+    return Utilities::ComputeTurnsLeft(cost, stored_q8, rate);
 }
 
 // Linux XP2 RVA 0x2881e20
@@ -253,7 +261,7 @@ void CityCulture::DoBorderExpansion(const BorderExpansion& border, const Economi
             }
             if (plot) {
                 border.annex(plot->location);
-                plots_acquired = Add(plots_acquired, 1);
+                plots_from_culture = Add(plots_from_culture, 1);
             }
         }
     }

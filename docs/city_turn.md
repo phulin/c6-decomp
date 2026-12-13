@@ -17,7 +17,7 @@ See [city save records](city_stream.md) for the XP2 reload path and the two arch
 
 1. The build queue applies salvage and production to the front order. Bind `CityTurnInputs::yields` to the same city, queue, workers and buildings to calculate the selected and generic production yields, reset project yields, and query food again after production. `BuildingCompletion` supplies the live building collection, era and economic rules.
 2. The local `ResolveGrowth` adapter refreshes ownership, pillage and creation era on copies of the building definitions. Growth sees the new queue and buildings, the current power balance and the workers assigned at that point. Food, housing and amenities use the existing growth queries. Without the full yield binding, if plot food is empty and population effects are bound, the adapter queries each worked plot through the same yield provider as citizen assignment. Explicit plot food takes precedence. The adapter requires one row per building and rejects a catalog length mismatch before production. It binds the live project queue and optional start-era rates. After population changes, the [growth notification checks](growth.md#growth-notifications) refresh housing and amenities in order before border expansion. Supply the turn, owner, city ID and delivery callback through `growth_turn`.
-3. Border expansion consumes culture at most once. The cost raises the signed product of the prior acquisition count and multiplier to the supplied single-precision exponent in double precision. XP2 truncates before adding the first cost and adjusting for speed. A missing civilization level leaves the cache alone. A level forbidden to annex still refreshes it.
+3. Border expansion consumes culture at most once. The cost raises the signed product of the prior culture acquisition count and multiplier to the supplied single-precision exponent in double precision. XP2 truncates before adding the first cost and adjusting for speed. A missing civilization level leaves the cache alone. A level forbidden to annex still refreshes it.
 4. Cultural identity runs before citizen reassignment. When `CityTurnInputs::population` is bound, growth already applies worker and religion changes before border expansion. The later assignment pass uses the same city's citizen records. Leaving the binding empty delegates this second pass to `assign_citizens`. When `identity` is bound, the same [loyalty](identity.md) balance feeds production and growth. Activation reads the updated religious majority, changes loyalty and copies the pending recipient to the player's city record. The player manager checks that record after visiting the cities. The host applies the actual transfer.
 5. Combat visits district IDs in order, skipping unresolved IDs. Positive urban defenses supersede building hit points. Free Cities use the free city at this location. The fallback sums owned buildings even if pillaged. Districts require positive garrison hit points to gain those outer defenses. An eligible district replaces its remaining attacks with the city's count. Other districts retain their values.
 6. The city clears the project production flag, then recalculates required power. Only major owners contribute unpillaged buildings, the current production project and modifier demand. The separate project power override can qualify the city as fully powered despite a positive shortage.
@@ -25,6 +25,20 @@ See [city save records](city_stream.md) for the XP2 reload path and the two arch
 XP2 resets required power **before** sampling the initial shortage. Thus repeated activations in deficit can each send event `0xd210fbfb`. A game signal runs after rebuilding sources and before recording the first positive supply. Its subscribers can change the final shortage. Leaving the signal unset models the missing game branch. Supply an empty callable for a game without subscribers.
 
 ## Border choice and randomness
+
+XP2 stores two different counts in city culture. The territory count
+at offset `0x0c` increases during annexation at `0x2880820` and decreases
+for the previous city at `0x28808e5`. The culture count at `0x10` increases
+at `0x2880457` after annexation returns. Only the latter feeds the next
+culture cost at `0x28804e8`. Founding, gold purchases and city swaps
+therefore leave that cost unchanged. The current city record stores both
+counts and restores them directly into the live city.
+
+`World::CultureBorders(city)` binds the gameplay RNG, ownership, candidate
+query and annexation to that city's world. Supply the capability, level and
+cost parameters before activation. `CityCulture::GetTurnsLeft` uses the
+stored Q8 amount and the city's current yield before the expansion modifier.
+It returns −1 for a nonpositive rate and consumes no RNG.
 
 `GetBuyablePlotList` walks signed map deltas with the first coordinate outermost. Unowned plots must touch a plot held by this player and purchased by this city. Visible resources bypass the water and outer ring penalties. Their own discount applies only within three tiles. A camp adds the ring cost. Other improvements, wonders, current owner yields and adjacent unowned resources and wonders contribute to the signed score. An adjacent unowned wonder within three tiles earns one additional discount across all such neighbors. The lowest score wins, retaining ties and repeated wrapped visits in encounter order.
 

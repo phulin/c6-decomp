@@ -62,7 +62,8 @@ struct BorderExpansion {
 
 struct CityCulture {
     std::int32_t stored_q8 = 0;
-    std::int32_t plots_acquired = 0;
+    std::int32_t plots_acquired = 0; // Net annexations, including founding, purchases and transfers.
+    std::int32_t plots_from_culture = 0; // Successful culture expansions only.
     std::int32_t expansion_modifier = 0;
     std::int32_t next_plot = -1;
     bool no_expansion = false;
@@ -94,6 +95,7 @@ struct CityCulture {
     [[nodiscard]] bool GetNoCultureBorderExpansion() const noexcept;
     [[nodiscard]] std::int32_t GetCultureCostNextPlot(
         const BorderExpansion& border, const Economic& economic) const;
+    [[nodiscard]] std::int32_t GetTurnsLeft(const BorderExpansion&, const Economic&) const;
     void GetBuyablePlotList(const Map& map, const PlotInfluence& rules,
         std::vector<std::int32_t>& candidates) const;
     [[nodiscard]] const Map::Plot* GetNextBuyablePlot(const BorderExpansion& border) const;

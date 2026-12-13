@@ -104,10 +104,22 @@ void test_border_queries() {
     border.later_exponent = 1.5f;
     CityCulture culture;
     check(culture.GetCultureCostNextPlot(border, Economic{100}) == 7, "first plot");
-    culture.plots_acquired = 2;
+    bool rejected = false;
+    try { (void)culture.GetTurnsLeft(border, Economic{100}); }
+    catch (const std::logic_error&) { rejected = true; }
+    check(rejected && !rng.calls, "no city or yield provider");
+    culture.plots_from_culture = 2;
     check(culture.GetCultureCostNextPlot(border, Economic{100}) == 21 &&
           culture.GetCultureCostNextPlot(border, Economic{67}) == 14, "truncate before speed");
+    culture.plots_acquired = 19;
+    culture.stored_q8 = 18 * 256 - 1;
+    border.culture_yield_q8 = [] { return 384; };
+    check(culture.GetTurnsLeft(border, Economic{100}) == 3, "fractional turn rounded up");
+    ++culture.stored_q8;
     culture.ChangeBorderExpansionModifier(-20);
+    check(culture.GetTurnsLeft(border, Economic{100}) == 2, "estimate uses the unmodified rate");
+    border.culture_yield_q8 = [] { return 0; };
+    check(culture.GetTurnsLeft(border, Economic{100}) == -1 && !rng.calls, "no culture, no draw");
     culture.ChangeBorderExpansionModifier(5);
     check(culture.GetBorderExpansionModifier() == -15, "border modifier");
     culture.SetNoCultureBorderExpansion(true);
@@ -176,11 +188,11 @@ void test_borders() {
     border.culture_yield_q8 = [] { return 160; };
     border.annex = [&](PlotCoord coord) {
         check(coord == map.GetPlotXY(6) && culture.stored_q8 == 46 &&
-              culture.plots_acquired == 0 && rng.calls == 2, "cost before annex, count after");
+              culture.plots_from_culture == 0 && rng.calls == 2, "cost before annex, count after");
         plots = {4};
     };
     expand();
-    check(culture.plots_acquired == 1 && culture.next_plot == 4 && rng.calls == 3,
+    check(culture.plots_from_culture == 1 && culture.next_plot == 4 && rng.calls == 3,
           "refresh after valid cached annex");
     border.owner = [](int) { return 7; };
     border.culture_yield_q8 = [] { return 0; };
@@ -191,12 +203,12 @@ void test_borders() {
         plots = {9};
     };
     expand();
-    check(culture.plots_acquired == 2 && culture.stored_q8 == 14 * 256 &&
+    check(culture.plots_from_culture == 2 && culture.stored_q8 == 14 * 256 &&
           culture.next_plot == 9 && rng.calls == 5, "one annex and two rolls");
     plots.clear();
     culture.next_plot = 900;
     expand();
-    check(culture.plots_acquired == 2 && culture.next_plot == -1 && culture.stored_q8 == 7 * 256 &&
+    check(culture.plots_from_culture == 2 && culture.next_plot == -1 && culture.stored_q8 == 7 * 256 &&
           queries == 7 && rng.calls == 5, "missing plot consumes culture, no rolls");
     expand();
     check(culture.stored_q8 == 0 && queries == 9 && rng.calls == 5, "exact threshold");

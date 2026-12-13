@@ -914,6 +914,23 @@ bool GrantPlot::Remove(const StartingUnit&) const { return false; }
 // Linux XP2 RVA 0x236c610
 bool GrantPlot::SupportsRemove() const { return false; }
 
+// Borrow the live territory for one activation. Rules and yield overrides
+// remain with the caller, and selection observes each ownership change.
+BorderExpansion World::CultureBorders(Record& city) {
+    BorderExpansion border{Geometry(), grants.game.gameplay};
+    border.buyable_plots = [this, &city] { return buyable(city); };
+    border.owner = [this](Id index) { return plots.at(index).owner; };
+    border.annex = [this, &city](PlotCoord location) { AnnexPlot(city, location); };
+    return border;
+}
+
+// Linux XP2 RVA 0x2881db0
+void World::AnnexPlot(Record& city, Id index) {
+    const auto* plot = Geometry().GetPlot(index);
+    if (!plot) throw std::out_of_range("invalid annexation plot index");
+    AnnexPlot(city, plot->location);
+}
+
 // Linux XP2 RVA 0x28805e0
 void World::AnnexPlot(Record& city, PlotCoord location) {
     const auto* p = Geometry().GetPlot(location);
@@ -990,8 +1007,7 @@ void World::AcquirePlots(Record& city, Id count, bool include_ring) {
             AcquireRingPlot(city, *p, count);
         });
     }
-    BorderExpansion border{map, grants.game.gameplay};
-    border.buyable_plots = [&] { return buyable(city); };
+    const auto border = CultureBorders(city);
     for (Id i = 0; i < count; ++i) {
         if (const auto* p = city.turn.culture.GetNextBuyablePlot(border)) AnnexPlot(city, p->location);
     }

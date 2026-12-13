@@ -934,6 +934,52 @@ struct PlotFixture : Fixture {
     }
 };
 
+void test_culture_acquisitions() {
+    PlotFixture f;
+    auto& city = f.founded;
+    auto& culture = city.turn.culture;
+    auto border = f.w.CultureBorders(city);
+    border.capability = true;
+    border.can_annex = true;
+    border.first_cost = 10;
+    border.later_exponent = 1;
+    border.later_multiplier = 4;
+    border.culture_yield_q8 = [] { return 512; };
+    const Economic speed{100};
+    const auto calls = f.gameplay.calls;
+    check(culture.plots_acquired == 6 && !culture.plots_from_culture &&
+          culture.GetTurnsLeft(border, speed) == 5, "founding ring does not raise culture costs");
+    bool rejected = false;
+    try { f.w.AnnexPlot(city, -1); }
+    catch (const std::out_of_range&) { rejected = true; }
+    check(rejected && culture.plots_acquired == 6 && f.gameplay.calls == calls,
+          "invalid plot index leaves city and RNG unchanged");
+    f.w.AnnexPlot(city, Id(target_index));
+    check(f.tile(target).purchased == city.key && culture.plots_acquired == 7 &&
+          !culture.plots_from_culture && culture.GetCultureCostNextPlot(border, speed) == 10 &&
+          f.gameplay.calls == calls, "index annexation changes only territory");
+    constexpr Id candidate = 548, following = 504;
+    check(border.owner(candidate) == -1 && border.owner(following) == -1, "unowned candidates");
+    f.w.buyable = [&](const Record& owner) {
+        check(&owner == &city && border.owner(candidate) == 0, "refreshed list sees the annexation");
+        return std::vector<Id>{following};
+    };
+    bool observed = false;
+    f.w.annex_signal = [&](Id owner, Record& subject, const Map::Plot& plot, auto prior) {
+        observed = true;
+        check(!owner && &subject == &city && plot.index == candidate && !prior &&
+              culture.plots_acquired == 8 && !culture.plots_from_culture &&
+              !culture.stored_q8 && culture.next_plot == -1, "annex signal precedes culture count");
+    };
+    culture.next_plot = candidate;
+    culture.stored_q8 = 8 * 256;
+    culture.DoBorderExpansion(border, speed);
+    check(observed && culture.plots_acquired == 8 && culture.plots_from_culture == 1 &&
+          culture.next_plot == following && f.gameplay.calls == calls + 1 &&
+          culture.GetCultureCostNextPlot(border, speed) == 14 && culture.GetTurnsLeft(border, speed) == 7,
+          "one culture acquisition and one singleton draw after cached annexation");
+}
+
 void test_ownership() {
     Fixture f;
     auto& w = f.w;
@@ -1643,6 +1689,9 @@ void test_recorded_plot_purchase() {
               attr.GetPlotYieldEffect() == index + 1 && attr.valid_domains == 22 &&
               attr.AreAllDomainsValid(22), "archived purchase plot owner, effect and domain mask");
     }
+    BorderExpansion costs{f.map, f.gameplay, true, true, true, 10, 4, 1.0f};
+    check(!border.plots_from_culture && border.GetCultureCostNextPlot(costs, Economic{100}) == 10,
+          "gold purchase leaves culture cost unchanged");
     check(border.stored_q8 == 712 && list.size() == 14 && list.front() == 548 &&
           p.GetPlotPurchaseCost({20, 14}) == 75 && city.citizens.assigned == 1 && !city.queue.Front(),
           "new third-ring options without culture or production spending");
@@ -1761,6 +1810,7 @@ int main() {
         test_founding_reports();
         test_placement();
         test_territory();
+        test_culture_acquisitions();
         test_ownership();
         test_attributes();
         test_annex_transition();

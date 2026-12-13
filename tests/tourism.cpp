@@ -48,8 +48,9 @@ void culture_binding() {
     yields.effects[4].project_q8 = 333;
     check(culture.GetCultureYield() == 333, "culture query keeps Q8 fraction");
     yields.effects[4].project_q8 = 512;
-    BorderExpansion border{f.map, f.gameplay, true, true, true, 100};
+    BorderExpansion border{f.map, f.gameplay, true, true, true, 100, 4, 1.5f};
     border.buyable_plots = [] { return std::vector<Int>{}; };
+    check(culture.GetTurnsLeft(border, f.grants.economic) == 50, "live city expansion estimate");
     culture.DoBorderExpansion(border, f.grants.economic);
     check(culture.stored_q8 == 512 && !f.gameplay.GetCallCount(), "live border accumulation");
 }

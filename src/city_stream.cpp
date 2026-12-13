@@ -325,7 +325,7 @@ Out& CityStream::WriteCulture(Out& out, const State& state) const {
         write_rows(out, *this, t->modifiers);
     } else put(out, 0, 0, 0, 0);
     write_rows(out, *this, c.great_work_yields);
-    return put(out, state.record.expended_person_tiles, state.plots_from_culture, c.next_plot,
+    return put(out, state.record.expended_person_tiles, c.plots_from_culture, c.next_plot,
                t ? t->per_feature : 0, state.record.identity.citizens_per_work, c.no_expansion);
 }
 
@@ -353,7 +353,7 @@ In& CityStream::ReadCulture(In& in, State& state) const {
     }
     if (v.number >= 5) read_rows(in, *this, c.great_work_yields);
     v.since(6, state.record.expended_person_tiles);
-    v.since(9, state.plots_from_culture);
+    v.since(9, c.plots_from_culture);
     v.since(10, c.next_plot, -1);
     tourism_value(13, &tourism::City::per_feature);
     v.since(14, state.record.identity.citizens_per_work);
