@@ -6,7 +6,11 @@
 #include "c6/research_stream.hpp"
 #include "c6/upkeep.hpp"
 
+#include "c6/builder.hpp"
+#include "c6/improvement_capture.hpp"
 #include "c6/message_stream.hpp"
+#include "c6/player_quests_stream.hpp"
+#include "c6/quests.hpp"
 #include "c6/player_bonuses.hpp"
 #include "c6/player_diplomacy_stream.hpp"
 #include "c6/player_cities_stream.hpp"
@@ -587,6 +591,19 @@ void check_bindings(const Player& player, const PlayerRecords& records) {
             (records.unit_stream && &records.unit_stream->manager.owner != s.player))
             throw std::invalid_argument("statistics belong to another player");
     }
+    if (records.quests_stream) {
+        const auto& q = *records.quests_stream;
+        if (&q.game != player.game || q.owner.id != player.id ||
+            (q.state.parent && q.state.parent != &q.owner) ||
+            (player.GetQuests() && player.GetQuests() != &q.state))
+            throw std::invalid_argument("quests belong to another player");
+    }
+    if (records.improvements_stream) {
+        const auto& state = records.improvements_stream->state;
+        const auto* view = player.GetImprovements();
+        if (state.parent != &player || (view && (view->player != player.id || view->improvements != &state)))
+            throw std::invalid_argument("improvements differ from player");
+    }
     if (records.heroes_stream) {
         const auto& stream = *records.heroes_stream;
         const auto& heroes = stream.player;
@@ -626,6 +643,10 @@ std::ostream& PlayerStream::WritePlayer(std::ostream& out, const Player& player,
             records.congress_stream->WriteCongress(out, records.bonuses);
         else if (part == PlayerPart::influence && records.influence_stream)
             records.influence_stream->WriteInfluence(out);
+        else if (part == PlayerPart::quests && records.quests_stream)
+            records.quests_stream->WriteQuests(out);
+        else if (part == PlayerPart::improvements && records.improvements_stream)
+            records.improvements_stream->WriteImprovements(out);
         else if (part == PlayerPart::cities && records.cities) records.cities->Write(out);
         else if (part == PlayerPart::diplomacy && records.diplomacy_stream)
             records.diplomacy_stream->WriteDiplomacy(out);
@@ -815,6 +836,10 @@ std::istream& PlayerStream::ReadPlayer(std::istream& in, Player& player, PlayerR
             records.congress_stream->ReadCongress(in, records.bonuses);
         else if (part == PlayerPart::influence && records.influence_stream)
             records.influence_stream->ReadInfluence(in, player.id);
+        else if (part == PlayerPart::quests && records.quests_stream)
+            records.quests_stream->ReadQuests(in);
+        else if (part == PlayerPart::improvements && records.improvements_stream)
+            records.improvements_stream->ReadImprovements(in);
         else if (part == PlayerPart::cities && records.cities) records.cities->Read(in);
         else if (part == PlayerPart::diplomacy && records.diplomacy_stream)
             records.diplomacy_stream->ReadDiplomacy(in);

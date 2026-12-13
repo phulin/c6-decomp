@@ -1,4 +1,5 @@
 #include "c6/improvement_capture.hpp"
+#include "c6/builder.hpp"
 #include "c6/production.hpp"
 #include "c6/fortify.hpp"
 #include "c6/unit_lifetime.hpp"
@@ -96,7 +97,7 @@ NotificationTarget CapturePlot::GetImprovementID(std::int32_t index) const noexc
 
 // Linux XP2 RVA 0x20e0990
 std::span<const ImprovementCapture::Id> ImprovementCapture::GetImprovementPlots() const noexcept {
-    return improvement_plots;
+    return improvements ? improvements->improved : improvement_plots;
 }
 
 void ImprovementCapture::BindUnits(unit_lifetime::Manager& manager) {
@@ -137,14 +138,15 @@ bool ImprovementCapture::IsOccupiedByEnemy(Id index, bool major_only) const {
 
 // Linux XP2 RVA 0x2b1d1d0
 bool ImprovementCapture::IsOccupiedByEnemy(Id index) const {
-    return std::ranges::find(improvement_plots, index) != improvement_plots.end() &&
-           IsOccupiedByEnemy(index, true);
+    const bool owns = improvements ? improvements->OwnsImprovementAtPlot(index)
+                                   : std::ranges::find(improvement_plots, index) != improvement_plots.end();
+    return owns && IsOccupiedByEnemy(index, true);
 }
 
 // Linux XP2 RVA 0x2b1d270
 ImprovementCapture::Id ImprovementCapture::GetOccupyingPlayer(Id index) const {
     Id result = -1;
-    for (auto plot : improvement_plots) {
+    for (auto plot : GetImprovementPlots()) {
         if (plot != index) continue;
         visit_occupants(*this, index, [&](Id owner, const movement::Unit&) {
             result = owner;
@@ -211,7 +213,11 @@ void ImprovementCapture::ExecuteForcedUnitRebase() {
 
 // Linux XP2 RVA 0x2beb930
 void ImprovementCapture::ExecuteImprovementCaptures() {
-    for (auto index : GetImprovementPlots()) {
+    // XP2 saves the original end once. Builder writes can erase a plot and
+    // shift the rest down. Reacquire the storage instead of reading past it.
+    const auto count = GetImprovementPlots().size();
+    for (std::size_t i = 0; i < count && i < GetImprovementPlots().size(); ++i) {
+        const auto index = GetImprovementPlots()[i];
         const auto* plot = map.GetPlot(index);
         const auto it = plots.find(index);
         if (!plot || it == plots.end()) continue;

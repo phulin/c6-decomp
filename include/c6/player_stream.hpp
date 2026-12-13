@@ -35,6 +35,8 @@ struct PlayerStatsStream;
 struct PlayerGovernorStream;
 struct CongressStream;
 struct InfluenceStream;
+struct PlayerQuestsStream;
+struct PlayerImprovementsStream;
 struct PlayerHeroesStream;
 struct PlayerSpyStream;
 
@@ -62,6 +64,8 @@ struct PlayerRecords {
     const research::stream::CultureCatalog* culture_catalog = nullptr;
     const PlayerGovernorStream* governor_stream = nullptr;
     const PlayerSpyStream* spy_stream = nullptr;
+    const PlayerQuestsStream* quests_stream = nullptr;
+    const PlayerImprovementsStream* improvements_stream = nullptr;
 };
 
 struct PlayerStream {

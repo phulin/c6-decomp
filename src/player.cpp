@@ -1,4 +1,6 @@
 #include "c6/initialization.hpp"
+#include "c6/builder.hpp"
+#include "c6/improvement_capture.hpp"
 #include "c6/diplomacy_state.hpp"
 #include "c6/player_events.hpp"
 #include "c6/game_components.hpp"
@@ -405,6 +407,12 @@ const great_people::GreatPeoplePoints* Player::GetGreatPeoplePoints() const {
 great_people::GreatPeoplePoints* Player::EditGreatPeoplePoints() {
     auto* active = active_upkeep();
     return active && active->great_people ? &active->great_people->points : nullptr;
+}
+
+// Linux XP2 RVA 0x2b50300
+const quests::PlayerQuests* Player::GetQuests() const {
+    auto* active = active_upkeep();
+    return active ? active->quests : nullptr;
 }
 
 // Linux XP2 RVA 0x2b34bc0
@@ -1002,6 +1010,10 @@ bool Initializer::InitializePlayerInstance(const PlayerParameters& params) {
             if (auto* quests = player.EditQuests(); quests && quests->parent)
                 quests->Initialize(*quests->parent, player.IsParticipant());
             break;
+        case Kind::improvements:
+            if (auto* view = player.EditImprovements(); view && view->improvements)
+                view->improvements->Initialize(player);
+            break;
         case Kind::cultural_identity:
             if (auto* identity = identity_for(player)) identity->Initialize(player);
             break;
@@ -1088,6 +1100,10 @@ void Initializer::UninitializePlayerInstance(Id id) {
             break;
         case Kind::quests:
             if (auto* quests = player.EditQuests()) quests->Uninitialize();
+            break;
+        case Kind::improvements:
+            if (auto* view = player.EditImprovements(); view && view->improvements)
+                view->improvements->Uninitialize();
             break;
         case Kind::cultural_identity:
             if (auto* identity = identity_for(player)) identity->Uninitialize();
@@ -1181,7 +1197,8 @@ bool Player::Reset() {
     auto* heroes = grants ? grants->hero_manager : nullptr;
     if (heroes && heroes->players.contains(id)) heroes->players.at(id).Reset();
     else external(Kind::heroes);
-    external(Kind::improvements);
+    if (auto* view = EditImprovements(); view && view->improvements) view->improvements->Reset();
+    else external(Kind::improvements);
     if (auto* governors = attached_component(game->components, id, Kind::governors)) governors->ResetPlayer();
     else if (auto* active = active_upkeep(); active && active->governors) active->governors->Reset();
     else external(Kind::governors);

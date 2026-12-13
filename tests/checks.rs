@@ -232,6 +232,7 @@ cpp_checks!(diplomacy_actions);
 cpp_checks!(diplomacy_messages);
 cpp_checks!(war_declaration);
 cpp_checks!(quests);
+cpp_checks!(player_quests_stream);
 cpp_checks!(stats);
 cpp_checks!(player_stats_stream);
 cpp_checks!(rebase);

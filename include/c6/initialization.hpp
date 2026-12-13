@@ -351,6 +351,7 @@ struct Player : StartingValues {
     [[nodiscard]] influence::PlayerInfluence* EditInfluence();
     [[nodiscard]] const great_people::GreatPeoplePoints* GetGreatPeoplePoints() const;
     [[nodiscard]] great_people::GreatPeoplePoints* EditGreatPeoplePoints();
+    [[nodiscard]] const quests::PlayerQuests* GetQuests() const;
     [[nodiscard]] quests::PlayerQuests* EditQuests();
     [[nodiscard]] score::Scoring* EditScoring();
     [[nodiscard]] Id GetFavor(const congress::Manager&) const;

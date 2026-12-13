@@ -670,6 +670,21 @@ void Player::Initialize(const initialization::Player& player) {
     archive_id = NotificationTarget{static_cast<std::int16_t>(GetPlayer().GetID()), 0x2a, 0}.GetBits();
 }
 
+// Linux XP2 RVA 0x2b1cff0
+void Player::Uninitialize() {
+    archive_id = initialization::none;
+}
+
+// Linux XP2 RVA 0x27dcaf0
+Hash Player::GetImprovementPlotListSize() const {
+    return static_cast<Hash>(improved.size());
+}
+
+// Linux XP2 RVA 0x2b1d180
+bool Player::OwnsImprovementAtPlot(Id index) const {
+    return contains(improved, index);
+}
+
 // Linux XP2 RVA 0x2b1d110
 void Player::GetImprovementPlots(Id* plots, Hash capacity) const {
     if (!plots) return;

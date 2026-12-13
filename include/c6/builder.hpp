@@ -111,6 +111,9 @@ struct Player {
     void Initialize(const initialization::Player&);
     void Reset();
     [[nodiscard]] const initialization::Player& GetPlayer() const;
+    void Uninitialize();
+    [[nodiscard]] Hash GetImprovementPlotListSize() const;
+    [[nodiscard]] bool OwnsImprovementAtPlot(Id index) const;
     void GetImprovementPlots(Id* plots, Hash capacity) const;
     void AddImprovement(Id index);
     void RemoveImprovement(Id index);

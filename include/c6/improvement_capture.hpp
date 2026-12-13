@@ -8,6 +8,7 @@
 #include <vector>
 
 namespace c6::components { struct Game; }
+namespace c6::builder { struct Player; }
 
 namespace c6 {
 struct DistrictWork;
@@ -83,6 +84,8 @@ struct ImprovementCapture {
     // Bound captures read layered occupancy and dispatch loss through the same manager.
     unit_lifetime::Manager* units = nullptr;
     void BindUnits(unit_lifetime::Manager&);
+    // Optional live builder list. Without it the host supplies improvement_plots.
+    builder::Player* improvements = nullptr;
 
     [[nodiscard]] std::span<const Id> GetImprovementPlots() const noexcept;
     [[nodiscard]] bool IsOccupiedByEnemy(Id index, bool major_only) const;
