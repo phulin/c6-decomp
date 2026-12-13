@@ -171,6 +171,11 @@ bool DiplomaticRelations::StartedWarWith(Int a, Int b) const {
     return a != b && pairs.at(index(a, b)).aggressor == a;
 }
 
+// Linux XP2 RVA 0x2980ea0
+Int DiplomaticRelations::GetWarType(Int a, Int b) const {
+    return a == b ? -1 : war_types.at(index(a, b));
+}
+
 // Linux XP2 RVA 0x2984e80
 Int DiplomaticRelations::GetWarChangedTurn(Int a, Int b) const {
     return a == b ? -1 : pairs.at(index(a, b)).war_turn;

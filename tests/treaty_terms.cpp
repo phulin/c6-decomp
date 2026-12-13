@@ -1,6 +1,8 @@
 #include "c6/treaty_terms.hpp"
 
+#include "c6/city_transfer.hpp"
 #include "c6/deal_messages.hpp"
+#include "construction_fixture.hpp"
 #include "c6/message_stream.hpp"
 
 #include <iostream>
@@ -333,6 +335,50 @@ void WarTerms() {
     Check(r.GetJointWarTarget(0, 1) == 2 && r.IsAtWar(0, 2), "revocation does not make peace");
 }
 
+void Occupation() {
+    Game g;
+    c6::test::ConstructionFixture fixture;
+    c6::city_transfer::World transfers{fixture.cities};
+    g.rules.transfers = &transfers;
+    transfers.diplomacy[0].no_penalties = true;
+    transfers.diplomacy[0].occupying[1] = true;
+    const auto add = [&](Int owner, Id id, Int previous, bool occupied) -> auto& {
+        auto& city = fixture.cities.players[owner].cities.try_emplace(id,
+            c6::WorkerCityID{owner, id}, fixture.grants.State(owner).religion).first->second;
+        fixture.game.players.at(owner).city_order.push_back(Int(id));
+        city.identity.owner_before_occupation = previous;
+        city.identity.occupied = occupied;
+        return city;
+    };
+    auto& first = add(0, 42, 1, true);
+    auto& third_party = add(0, 11, 2, true);
+    auto& free = add(0, 17, 1, false);
+    auto& second = add(0, 5, 1, true);
+    auto& reverse = add(1, 8, 0, true);
+    std::vector<Id> events;
+    transfers.effects.report = [&](Id event, const auto& city, Int) {
+        Check(event == 0xde2d2813 && !city.identity.occupied, "occupation reporting observes cleared state");
+        events.push_back(city.key.id);
+    };
+    g.players[0].ResetOccupiedCities(1, transfers);
+    Check(events == std::vector<Id>{42, 5} && third_party.identity.occupied && reverse.identity.occupied &&
+          !free.identity.occupied && transfers.diplomacy[0].occupying[1],
+          "raw occupation in roster order, unrelated cities and original-city cache unchanged");
+    first.identity.occupied = second.identity.occupied = true;
+    events.clear();
+    g.rules.SetAtWar(g.context, 0, 1, 10);
+    g.context.turn += 10;
+    g.relations.effects.signal = [&](RelationSignal type, Int, Int, Int) {
+        Check(type == RelationSignal::peace && events == std::vector<Id>{42, 5, 8},
+              "both occupation passes precede peace signal");
+    };
+    A peace{g.context, 0, 1, 10, A::peace};
+    peace.Enact(1);
+    Check(!first.identity.occupied && !second.identity.occupied && !reverse.identity.occupied &&
+          third_party.identity.occupied && first.identity.owner_before_occupation == 1,
+          "peace term releases only cities occupied from the other party");
+}
+
 void Peace() {
     Game g;
     auto& c = g.context;
@@ -344,6 +390,8 @@ void Peace() {
     g.players[0].denounced_turn[1] = g.players[1].denounced_turn[0] = 11;
     rules.SetAtWar(c, 0, 1, 10);
     Check(r.HasMet(1, 0) && r.StartedWarWith(0, 1) && !r.StartedWarWith(1, 0) && !r.StartedWarWith(1, 1) &&
+          r.GetWarType(1, 0) == 10 && r.GetWarType(0, 0) == -1 &&
+          g.players[1].GetAtWarChangeTurn(0, r) == 12 &&
           r.GetWarChangedTurn(1, 0) == 12 && r.GetWarChangedTurn(0, 0) == -1 &&
           !g.players[0].HasDenounced(1) && !g.players[1].HasDenounced(0) &&
           events == std::vector<Int>{301, 310, 10, 10, 1}, "war setup and asymmetric blockers");
@@ -408,6 +456,7 @@ int main() {
         Alliances();
         Research();
         WarTerms();
+        Occupation();
         Peace();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

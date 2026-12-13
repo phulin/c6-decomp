@@ -1,4 +1,5 @@
 #include "c6/diplomacy.hpp"
+#include "c6/diplomacy_messages.hpp"
 #include "c6/war_declaration.hpp"
 
 #include <algorithm>
@@ -19,6 +20,18 @@ bool Alive(const Manager& manager, Int player) {
 
 bool CanClose(const Manager& manager, Int actor) {
     return actor == -1 || actor == manager.local_player || manager.IsAI(actor);
+}
+
+// Keep the host-provided expiry, but derive proposal metadata from the
+// statement itself when available, just as the two notification scans do.
+Notice ResolveNotice(const Manager& manager, Int owner, Id id, const Notice& metadata) {
+    const auto& payloads = manager.players.at(owner).notice_statements;
+    auto it = payloads.find(id);
+    if (it == payloads.end() || metadata.expired) return metadata;
+    const auto s = CreateNoticeStatement(it->second, manager.war_types);
+    if (!s || s->type != MakePeace::statement_type) return metadata;
+    return {NoticeOtherPlayer(it->second, owner), ProposeAction::GetActionType(*s), 0,
+            ProposeAction::ActionRequiresResponse(*s)};
 }
 
 Id ResolveMode(const Manager& manager, Id mode) {
@@ -173,7 +186,7 @@ bool Manager::HasQueuedSession(Int player) const {
 // Linux XP2 RVA 0x29176d0
 bool Session::Add(Statement statement, Manager& manager) {
     statement.session = id;
-    if (statement.initiator == -1) statement.initiator = from;
+    if (statement.GetInitiator() == -1) statement.SetInitiator(from);
     pending.push_back(statement);
     if (statement.from == manager.local_player && manager.broadcast_statement)
         manager.broadcast_statement(statement);
@@ -237,8 +250,11 @@ void Manager::OnGameTurnEnded(Id) {
 void Session::Validate(const Manager& manager) {
     if (!manager.players.contains(from)) return;
     for (auto it = pending.begin(); it != pending.end();) {
-        const bool valid = manager.wars && DeclareWar::Registered(it->type) ? DeclareWar::IsValid()
-                                                                          : !manager.valid || manager.valid(*it);
+        bool valid;
+        if (manager.wars && DeclareWar::Registered(it->type)) valid = DeclareWar::IsValid();
+        else if (manager.wars && it->type == MakePeace::statement_type)
+            valid = ProposeAction::IsValid(*it, manager);
+        else valid = !manager.valid || manager.valid(*it);
         if (!valid) it = pending.erase(it);
         else ++it;
     }
@@ -453,7 +469,7 @@ bool Manager::HasDirectionalNotification(Id action, Int player, Int other) const
             if (record.type != 0xe661da67 || record.locks > 0 || record.dismissed) continue;
             auto payload = p.notices.find(record.id);
             if (payload == p.notices.end()) continue;
-            const auto& n = payload->second;
+            const auto n = ResolveNotice(*this, player, record.id, payload->second);
             if (n.expired || (other != -1 && n.other != other) || !n.RequiresResponse()) continue;
             if (n.action == 0x84e9dc8a) {
                 if (action != 0xd6c8e272 && action != 0x4802dde8) return true;
@@ -486,7 +502,7 @@ void Manager::RemoveDirectionalNotification(Id action, Int player, Int other, st
         if (record.id == except || record.type != 0xe661da67 || record.dismissed) continue;
         auto payload = p.notices.find(record.id);
         if (payload == p.notices.end()) continue;
-        const auto& n = payload->second;
+        const auto n = ResolveNotice(*this, player, record.id, payload->second);
         if (n.expired || n.other != other || n.action != converted || !n.RequiresResponse()) continue;
         if (notification_effects) p.notifications->Dismiss(player, record.id, *notification_effects);
         else record.dismissed = true;

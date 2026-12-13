@@ -84,8 +84,14 @@ even for directed access.
   living pairs in roster order. Individual settlement updates war state,
   unblocks eligible influence, resets occupation in both directions,
   reduces both weariness totals, signals peace and reports it to the
-  parties and players who know both. Occupation, influence, expulsion,
-  notification delivery and other subscribers require bindings.
+  parties and players who know both. Bind `Treaties::transfers` to the live
+  [city transfer world](city_transfer.md). At `0x2aa6dd0` each player
+  visits cities in roster order and clears raw occupation if the previous
+  owner is the other party. This leaves the previous owner and original-city
+  cache unchanged. When the world is absent the optional `reset_occupied`
+  callback supplies this step. [Direct peace proposals](war_declaration.md#peace-proposals)
+  use the same player functions. Influence, expulsion, notification
+  delivery and other subscribers require bindings.
 * War state includes the initiator and change turn. Supply the first
   contact callback to run contact effects. Without it, the manager only
   sets met state. When both players live, expulsion precedes visibility

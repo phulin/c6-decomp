@@ -97,6 +97,30 @@ struct DeclareWar {
     static void Process(const Statement&, const Session*, Manager&, const WarContext&);
 };
 
+// Sessions store statement values. The native subclasses add no state beyond
+// the two action slots used here, so dispatch keeps the stored value as owner.
+struct ProposeAction : Statement {
+    explicit ProposeAction(Id);
+    ProposeAction(Id, Int from, Int to);
+    [[nodiscard]] static Id GetActionType(const Statement&);
+    [[nodiscard]] static bool ActionRequiresResponse(const Statement&);
+    [[nodiscard]] static bool IsValid(const Statement&, const Manager&);
+    static void ToVariants(const Statement&, Fields&, const Session* = nullptr);
+    static void FromVariants(Statement&, const Fields&, std::span<const Id> wars = {});
+    static void Process(Statement&, const Session*, Manager&, const WarContext&);
+};
+
+struct MakePeace : ProposeAction {
+    static constexpr Id statement_type = 0x19a71b70;
+    using Registration = std::pair<Id, Statement (*)(Id)>;
+    explicit MakePeace(Id);
+    MakePeace(Id, Int from, Int to);
+    [[nodiscard]] static Statement Create(Id type);
+    [[nodiscard]] static Statement Create(Int from, Int to);
+    [[nodiscard]] static Registration Register();
+    static void FromVariants(Statement&, const Fields&, std::span<const Id> wars = {});
+};
+
 struct SetWarState {
     static constexpr Id type = 0x44001a67;
     [[nodiscard]] static Action Create(Id type);

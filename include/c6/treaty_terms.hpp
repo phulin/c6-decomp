@@ -24,6 +24,8 @@ struct Treaties {
     std::function<void(Int a, Int b, bool blocked)> visibility_blocker{};
     std::function<void(Id type, Int recipient, Int a, Int b)> notify_peace{};
 
+    city_transfer::World* transfers = nullptr; // When bound, replaces reset_occupied.
+
     [[nodiscard]] Int TechIndex(Id value) const;
     [[nodiscard]] Id TechHash(Id value) const;
     [[nodiscard]] Int AllianceIndex(Id value) const;

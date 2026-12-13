@@ -11,6 +11,7 @@
 
 namespace c6::diplomacy {
 namespace {
+const auto peace_registration = MakePeace::Register();
 constexpr Id statement_type = 0xbaef29be, action_type = 0xecdf8382;
 constexpr Id from_player = 0x9c594aff, to_player = 0x18383f56;
 constexpr Id response_type = 0x07b76848;
@@ -48,24 +49,39 @@ void Load(const Collection& fields, Id key, T& destination) {
 void WriteStatement(const Statement& s, Fields& fields, const Session* session = nullptr) {
     if (Meeting(s.type)) s.MeetingToVariants(fields, session);
     else if (deal_messages::IsDeal(s.type)) s.DealToVariants(fields, session);
+    else if (s.type == MakePeace::statement_type) ProposeAction::ToVariants(s, fields, session);
     else s.ToVariants(fields, session);
 }
 
-void ReadStatement(Statement& s, const Fields& fields) {
+void ReadStatement(Statement& s, const Fields& fields, std::span<const Id> wars) {
     if (Meeting(s.type)) s.MeetingFromVariants(fields);
     else if (deal_messages::IsDeal(s.type)) s.DealFromVariants(fields);
+    else if (s.type == MakePeace::statement_type) MakePeace::FromVariants(s, fields, wars);
     else s.FromVariants(fields);
 }
 
 } // namespace
 
 // Linux XP2 RVA 0x2d2bed0
-std::optional<Statement> CreateNoticeStatement(const Fields& fields) {
+std::optional<Statement> CreateNoticeStatement(const Fields& fields, std::span<const Id> wars) {
     Id type = 0;
     Load(fields, statement_type, type);
     auto statement = CreateStatement(type);
-    if (statement) ReadStatement(*statement, fields);
+    if (statement) ReadStatement(*statement, fields, wars);
     return statement;
+}
+
+// Linux XP2 RVA 0x2d2bdd0
+Int NoticeSender(const Fields& fields) {
+    Int player = -1;
+    Load(fields, from_player, player);
+    return player;
+}
+
+// Linux XP2 RVA 0x2d2bb90
+Int NoticeOtherPlayer(const Fields& fields, Int owner) {
+    const Int recipient = NoticeRecipient(fields);
+    return owner == recipient ? NoticeSender(fields) : recipient;
 }
 
 // Linux XP2 RVA 0x2d2be00
@@ -76,8 +92,9 @@ Int NoticeRecipient(const Fields& fields) {
 }
 
 // Linux XP2 RVA 0x2d2c060
-void ActivateStatement(const Fields& fields, messages::Manager& queue, Int local) {
-    if (const auto source = CreateNoticeStatement(fields)) {
+void ActivateStatement(const Fields& fields, messages::Manager& queue, Int local,
+                       std::span<const Id> wars) {
+    if (const auto source = CreateNoticeStatement(fields, wars)) {
         messages::DiplomacySession restore{restore_command, *source};
         queue.QueueMessage(local, messages::Encode(restore));
     }
@@ -91,7 +108,7 @@ void ActivateNotice(Notice& notice, const Fields& fields, const Manager& game,
     if (it == game.players.end() || !it->second.alive || (!it->second.ai && paused) ||
         !it->second.active) return;
     notice.expired = true;
-    ActivateStatement(fields, queue, game.local_player);
+    ActivateStatement(fields, queue, game.local_player, game.war_types);
 }
 
 // Linux XP2 RVA 0x2917b60
@@ -137,6 +154,12 @@ void Statement::SetToPlayer(Int player) { to = player; }
 
 // Linux XP2 RVA 0x29156c0
 Int Statement::GetInitiator() const { return initiator; }
+
+// Linux XP2 RVA 0x2917d10
+void Statement::SetInitiator(Int player) { initiator = player; }
+
+// Linux XP2 RVA 0x2918130
+Int Statement::GetOtherPlayer(Int player) const { return player == from ? to : from; }
 
 // Linux XP2 RVA 0x2918160
 Id Statement::GetInitiatorType(const Manager& game) const {
@@ -251,6 +274,7 @@ Action Action::CreateResult(const Statement& source) {
 // Partial registry. Other proposal classes remain external.
 // Linux XP2 RVA 0x29128e0
 bool IsValidStatementType(Id type) {
+    if (type == peace_registration.first) return true;
     if (Meeting(type) || deal_messages::IsDeal(type) || DeclareWar::Registered(type)) return true;
     switch (type) {
     case response_type: case 0x7f2fc718: case 0x95fde458: case 0x07ad627c:
@@ -264,6 +288,7 @@ bool IsValidStatementType(Id type) {
 // Partial registry, as above.
 // Linux XP2 RVA 0x2912ba0
 std::optional<Statement> CreateStatement(Id type) {
+    if (type == peace_registration.first) return peace_registration.second(type);
     if (DeclareWar::Registered(type)) return DeclareWar::Create(type);
     if (!IsValidStatementType(type)) return {};
     return Statement{-1, -1, type, UINT32_MAX};
@@ -322,7 +347,7 @@ bool Manager::RequestSession(Int from, Int to, Id type, const Fields* fields) {
     auto& session = open.emplace_back(Session{from, to});
     auto statement = CreateStatement(type, from, to).value();
     statement.response = initial;
-    if (fields) ReadStatement(statement, *fields);
+    if (fields) ReadStatement(statement, *fields, war_types);
     session.Add(statement, *this);
     return true;
 }
@@ -331,7 +356,7 @@ bool Manager::RequestSession(Int from, Int to, Id type, const Fields* fields) {
 bool Session::AddStatement(Int actor, Id type, const Fields* fields, Manager& manager) {
     auto statement = CreateStatement(type, actor, actor == from ? to : from);
     if (!statement) throw std::invalid_argument("unsupported diplomacy statement");
-    if (fields) ReadStatement(*statement, *fields);
+    if (fields) ReadStatement(*statement, *fields, manager.war_types);
     Add(*statement, manager);
     return true;
 }
@@ -401,7 +426,7 @@ bool Manager::ProcessSession(Id id, Id command, Int actor, const Fields& fields)
 
 // Linux XP2 RVA 0x2912b40
 bool Manager::ProcessStatement(Int, Int, const Fields& fields) {
-    return IsDiplomacyAllowed(0) && ProcessStatement(CreateNoticeStatement(fields));
+    return IsDiplomacyAllowed(0) && ProcessStatement(CreateNoticeStatement(fields, war_types));
 }
 
 // Linux XP2 RVA 0x29124f0
@@ -428,7 +453,7 @@ void Manager::DismissMatching(Int player, const Statement& statement) {
         if (record.type != 0xe661da67) continue;
         auto entry = p.notice_statements.find(record.id);
         if (entry == p.notice_statements.end()) continue;
-        const auto candidate = CreateNoticeStatement(entry->second);
+        const auto candidate = CreateNoticeStatement(entry->second, war_types);
         if (candidate && candidate->from == statement.from && candidate->to == statement.to &&
             candidate->type == statement.type && candidate->subtype == statement.subtype)
             matches.push_back(record.id);
@@ -537,10 +562,10 @@ const ActionCodec* CodecFor(Id type) {
     return nullptr;
 }
 
-void ReadAction(Action& action, const ActionFields& fields, const Manager& game) {
+void ReadAction(Action& action, const ActionFields& fields, std::span<const Id> wars) {
     auto read = CodecFor(action.type)->read;
     if (read) (action.*read)(fields);
-    else action.WarFromVariants(fields, game.war_types);
+    else action.WarFromVariants(fields, wars);
 }
 
 void WriteAction(const Action& action, ActionFields& fields) {
@@ -566,13 +591,51 @@ std::optional<Action> CreateAction(Id type, Int from, Int to) {
     return action;
 }
 
+// Linux XP2 RVA 0x2913a20
+std::optional<Action> CreateAction(const ActionFields& fields, std::span<const Id> wars) {
+    Id type = 0;
+    Int from = 0, to = 0;
+    Load(fields, action_type, type);
+    Load(fields, from_player, from);
+    Load(fields, to_player, to);
+    auto action = CreateAction(type, from, to);
+    if (action) ReadAction(*action, fields, wars);
+    return action;
+}
+
+// Linux XP2 RVA 0x291bc70
+void ProposeAction::ToVariants(const Statement& s, Fields& fields, const Session* owner) {
+    s.ToVariants(fields, owner);
+    // Both native writes use the primary key. SetVariant replaces an existing entry.
+    for (const auto* slot : {&s.proposed_action, &s.second_action}) {
+        if (!*slot) continue;
+        ActionFields action;
+        WriteAction(**slot, action);
+        Set(fields, 0x88916b23, std::move(action));
+    }
+}
+
+// Linux XP2 RVA 0x291bd90
+void ProposeAction::FromVariants(Statement& s, const Fields& fields, std::span<const Id> wars) {
+    s.FromVariants(fields);
+    const auto read = [&](Id key, std::optional<Action>& slot) {
+        for (const auto& [id, field] : fields) {
+            if (id != key) continue;
+            if (const auto* map = std::get_if<ActionFields>(&field)) slot = CreateAction(*map, wars);
+            break;
+        }
+    };
+    read(0x88916b23, s.proposed_action);
+    read(0x5540a810, s.second_action);
+}
+
 // Linux XP2 RVA 0x2913b00
 bool Manager::SendAction(Int from, Int to, Id type, const ActionFields* fields) {
     auto action = CreateAction(type);
     if (!action) return false;
     action->from = from;
     action->to = to;
-    if (fields) ReadAction(*action, *fields, *this);
+    if (fields) ReadAction(*action, *fields, war_types);
     return SendAction(action);
 }
 
@@ -595,12 +658,14 @@ bool Manager::ProcessAction(Int from, Int to, const ActionFields& fields) {
     Load(fields, action_type, type);
     auto action = CreateAction(type, from, to);
     if (!action) return false;
-    ReadAction(*action, fields, *this);
+    ReadAction(*action, fields, war_types);
     return ProcessAction(action);
 }
 
-void Manager::Dispatch(const Statement& statement, Session* owner) {
+void Manager::Dispatch(Statement& statement, Session* owner) {
     if (wars && DeclareWar::Registered(statement.type)) DeclareWar::Process(statement, owner, *this, *wars);
+    else if (wars && statement.type == MakePeace::statement_type)
+        ProposeAction::Process(statement, owner, *this, *wars);
     else if (meetings && Meeting(statement.type)) meetings->ProcessMeeting(statement, owner, *this);
     else if (deal_manager && deal_messages::IsDeal(statement.type))
         deal_messages::Process(statement, owner, *this, *deal_manager);
@@ -705,9 +770,11 @@ void WriteFields(std::ostream& out, const Collection& fields) {
         wire::Write(out, key);
         std::visit([&](const auto& value) {
             using T = std::decay_t<decltype(value)>;
-            if constexpr (std::is_same_v<T, Fields> || std::is_same_v<T, DealFields>) {
-                wire::Write(out, 22u);
-                wire::Write(out, 0x41000000u);
+            if constexpr (std::is_same_v<T, Fields> || std::is_same_v<T, DealFields> ||
+                          std::is_same_v<T, ActionFields>) {
+                constexpr bool tree = std::is_same_v<T, ActionFields>;
+                wire::Write(out, tree ? 10u : 22u);
+                wire::Write(out, tree ? 0x05000000u : 0x41000000u);
                 wire::Write(out, 0u);
                 WriteFields(out, value);
             } else if constexpr (std::is_same_v<T, std::string>) {
@@ -763,6 +830,12 @@ void ReadFields(std::istream& in, Collection& fields) {
             continue;
         }
         if constexpr (std::is_same_v<Collection, Fields>) {
+            if (type == 10 && flags == 0x05000000 && width == 0) {
+                ActionFields action;
+                ReadFields(in, action);
+                put(std::move(action));
+                continue;
+            }
             if (type == 13 && flags == 0x01000001 && width == 8) {
                 PlotCoord plot;
                 wire::Read(in, plot);
@@ -937,7 +1010,7 @@ void DiplomacySession::Init(Hash operation, const diplomacy::Statement& source) 
 void DiplomacySession::Execute(diplomacy::Manager& game, Processor& processor, TurnEffects& effects) const {
     const auto members = game.GetSessionMemberType(id);
     if (command == diplomacy::restore_command) {
-        auto decoded = diplomacy::CreateNoticeStatement(statement);
+        auto decoded = diplomacy::CreateNoticeStatement(statement, game.war_types);
         if (!decoded) return;
         game.DismissMatching(*decoded);
         if (decoded->to == game.local_player) {

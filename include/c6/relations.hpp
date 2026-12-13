@@ -92,6 +92,7 @@ struct DiplomaticRelations : movement::Relations {
     void SetJointWarTarget(Int a, Int b, Int target, Int turn);
     [[nodiscard]] Int GetJointWarTarget(Int a, Int b) const;
     [[nodiscard]] bool StartedWarWith(Int a, Int b) const;
+    [[nodiscard]] Int GetWarType(Int a, Int b) const;
     [[nodiscard]] Int GetWarChangedTurn(Int a, Int b) const;
     [[nodiscard]] Int GetAllianceType(Int a, Int b) const;
     [[nodiscard]] Int GetDeclaredAllianceTurn(Int a, Int b) const;

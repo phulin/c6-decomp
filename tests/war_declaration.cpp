@@ -100,6 +100,179 @@ void Statements() {
     check(reported == 2 && sent.size() == 1, "nonlocal initiator does not send action");
 }
 
+void PeaceFactories() {
+    constexpr Id type = 0x19a71b70;
+    const auto [key, create] = MakePeace::Register();
+    check(key == type && IsValidStatementType(key) && create(13).type == 13,
+          "peace registration supplies the type-only factory");
+    ProposeAction proposal{type};
+    check(proposal.from == -1 && proposal.to == -1 && proposal.session == UINT32_MAX &&
+          !proposal.proposed_action && !proposal.second_action && proposal.response == 0,
+          "empty base proposal");
+    ProposeAction participants{type, 4, 2};
+    check(participants.GetInitiator() == 4 && participants.GetOtherPlayer(4) == 2 &&
+          participants.GetOtherPlayer(2) == 4 && participants.GetOtherPlayer(3) == 4 &&
+          !participants.proposed_action, "base proposal assigns sender and resolves counterpart");
+    participants.SetInitiator(2);
+    check(participants.GetInitiator() == 2 && participants.from == 4, "initiator is independent");
+    MakePeace blank{type};
+    auto empty = MakePeace::Create(type);
+    check(!blank.proposed_action && blank.initiator == -1 && !empty.proposed_action &&
+          empty.type == type && !CreateStatement(key, 4, 2)->proposed_action,
+          "type-only creation leaves action empty, even after generic player setters");
+    MakePeace direct{type, 4, 2};
+    auto peace = MakePeace::Create(4, 2);
+    const auto action = SetWarState::Create(4, 2, war::peace, false);
+    check(direct.proposed_action == action && peace.proposed_action == action &&
+          peace.session == UINT32_MAX && peace.initiator == 4 && !peace.second_action,
+          "direct peace owns original directed action");
+    Manager game;
+    game.valid = [](const auto&) { return false; };
+    check(ProposeAction::GetActionType(blank) == UINT32_MAX && ProposeAction::IsValid(blank, game) &&
+          ProposeAction::GetActionType(peace) == SetWarState::type && ProposeAction::IsValid(peace, game) &&
+          !ProposeAction::ActionRequiresResponse(peace), "proposal validity delegates to its action");
+    peace.response = initial;
+    check(ProposeAction::ActionRequiresResponse(peace), "only the initial statement requires a reply");
+    peace.proposed_action = Action{4, 2, 0xc08d3473};
+    check(!ProposeAction::IsValid(peace, game), "other action validity uses supplied predicate");
+}
+
+void PeaceVariants() {
+    auto peace = MakePeace::Create(4, 2);
+    peace.session = MakeID(4, 2);
+    peace.response = initial;
+    Session owner{4, 2};
+    Fields fields;
+    ProposeAction::ToVariants(peace, fields, &owner);
+    const auto action = c6::messages::DiplomacyAction{*peace.proposed_action}.fields;
+    check(fields.size() == 14 && fields.back() == Fields::value_type{0x88916b23, action} &&
+          CreateAction(action) == peace.proposed_action && !CreateAction(ActionFields{{0xecdf8382, 7u}}),
+          "ordered embedded map after report metadata and registered action reconstruction");
+    auto copy = MakePeace::Create(peace.type);
+    ProposeAction::FromVariants(copy, fields);
+    check(copy.proposed_action == peace.proposed_action && copy.session == peace.session &&
+          copy.response == initial && !copy.second_action, "base proposal decodes primary action");
+    const auto alternate = SetWarState::Create(3, 1, 0, true);
+    const auto second = c6::messages::DiplomacyAction{alternate}.fields;
+    const Id wars[]{war::formal};
+    fields.push_back({0x5540a810, second});
+    MakePeace::FromVariants(copy, fields, wars);
+    check(copy.proposed_action == peace.proposed_action &&
+          copy.second_action == SetWarState::Create(3, 1, war::formal, true),
+          "two distinct input keys and loaded war index");
+    Fields duplicate;
+    ProposeAction::ToVariants(copy, duplicate);
+    auto decoded = CreateNoticeStatement(duplicate);
+    check(duplicate.size() == 12 && decoded && decoded->proposed_action == copy.second_action &&
+          !decoded->second_action, "native second write replaces the first under the same key");
+    MakePeace::FromVariants(*decoded, {{0x88916b23, false}});
+    check(decoded->proposed_action == copy.second_action, "wrong field type leaves action intact");
+    MakePeace::FromVariants(*decoded, {{0x88916b23, ActionFields{}}});
+    check(decoded->proposed_action == peace.proposed_action, "failed action creation triggers peace fallback");
+
+    auto reply = peace.MakeResponse(positive);
+    check(!reply.proposed_action && reply.from == 2 && reply.to == 4 && reply.initiator == 4,
+          "base response builder reverses endpoints without copying the proposal");
+    const auto payload = c6::messages::DiplomacyStatement{reply}.fields;
+    MakePeace::FromVariants(reply, payload);
+    check(reply.proposed_action == peace.proposed_action && !ProposeAction::ActionRequiresResponse(reply),
+          "reply decode rebuilds action in the initiator's direction");
+    check(NoticeSender(payload) == 2 && NoticeSender({}) == -1 &&
+          NoticeOtherPlayer(payload, 4) == 2 && NoticeOtherPlayer(payload, 2) == 4 &&
+          NoticeOtherPlayer(payload, 5) == 4, "notification endpoints");
+    Game g;
+    auto& m = g.sessions;
+    auto& player = m.players.at(2);
+    c6::PlayerNotifications records;
+    records.records.push_back({.type=0xe661da67, .id=9});
+    player.notifications = &records;
+    player.notices[9] = {-1, UINT32_MAX};
+    player.notice_statements[9] = payload;
+    check(!m.HasPendingNotificationForAction(c6::deals::Agreements::peace, 2, 4), "no reply blocker");
+    player.notice_statements[9] = fields;
+    check(m.HasPendingNotificationForAction(c6::deals::Agreements::peace, 2, 4),
+          "typed peace notification resolves its action from the original parameters");
+    m.RemovePendingNotificationsForAction(c6::deals::Agreements::peace, 4, 2);
+    check(records.Find(9)->dismissed, "removal uses restored proposal metadata");
+}
+
+void PeaceResponses() {
+    for (Int choice : {0, 1, 2}) {
+        Game g;
+        auto& m = g.sessions;
+        m.players[1].ai = true;
+        m.valid = [](const auto&) { return false; };
+        auto proposal = MakePeace::Create(0, 1);
+        check(m.RequestSession(proposal), "human to external controller");
+        m.ValidatePending(0);
+        check(m.HasOpenSession(0, 1), "pending proposal validates through its action");
+        auto& session = m.open.front();
+        proposal = session.pending.front();
+        session.pending.clear();
+        std::vector<Action> sent;
+        m.broadcast_action = [&](Action action, Id flags) {
+            check(flags == 1 && session.pending.empty(), "action before positive reply");
+            sent.push_back(action);
+        };
+        g.world.peace_response = [&](const Action& a, Int sender) {
+            check(sender == 0 && a == proposal.proposed_action, "external choice receives the proposal");
+            return choice;
+        };
+        ProposeAction::Process(proposal, &session, m, g.world);
+        check(session.pending.size() == 1 && session.pending.front().from == 1 &&
+              session.pending.front().response == (choice == 1 ? positive : 0x164480cd) &&
+              session.pending.front().subtype == (choice == 1 ? 0x988a4fb4 : 0x6dce22fe) &&
+              !session.pending.front().proposed_action && sent.size() == Id(choice == 1) &&
+              proposal.proposed_action.has_value() == (choice != 1), "only one accepts and transfers ownership");
+    }
+    for (Id reply : {positive, 0x164480cdu, 0x8fb405fdu}) {
+        Game g;
+        auto& m = g.sessions;
+        m.players[1].ai = true;
+        auto& session = m.open.emplace_back(Session{1, 0});
+        auto s = MakePeace::Create(0, 1);
+        s.initiator = 1;
+        s.session = session.id;
+        s.response = reply;
+        s.proposed_action = SetWarState::Create(1, 0, war::peace, false);
+        Int count = 0;
+        m.broadcast_action = [&](Action a, Id flags) {
+            check(a.from == 1 && a.to == 0 && flags == 3 &&
+                  session.pending.size() == Id(reply != positive),
+                  "external initiator receives acknowledgement before rejection send, after acceptance send");
+            ++count;
+        };
+        ProposeAction::Process(s, &session, m, g.world);
+        check(count == 1 && !s.proposed_action && session.pending.size() == 1 &&
+              session.pending.front().response == reply &&
+              session.pending.front().subtype == (reply == positive ? 0xc20ef7ff : 0x374a9ab5),
+              "both negative replies also send the primary action for a nonhuman initiator");
+    }
+
+    Game g;
+    auto& m = g.sessions;
+    auto& session = m.open.emplace_back(Session{0, 1});
+    auto s = MakePeace::Create(1, 0);
+    s.session = session.id;
+    s.response = positive;
+    Int closes = 0, reports = 0;
+    m.broadcast_command = [&](Id id, Id command, Int actor) {
+        check(id == session.id && command == close_command && actor == 0, "local close command");
+        ++closes;
+    };
+    g.world.report_statement = [&](Id, const Fields&) { ++reports; };
+    m.broadcast_action = [](Action, Id) { throw std::runtime_error("unexpected action"); };
+    ProposeAction::Process(s, &session, m, g.world);
+    s.initiator = 0;
+    ProposeAction::Process(s, &session, m, g.world);
+    s.response = 99;
+    ProposeAction::Process(s, &session, m, g.world);
+    m.players[1].ai = true;
+    s.response = positive;
+    ProposeAction::Process(s, &session, m, g.world);
+    check(closes == 2 && reports == 2 && s.proposed_action, "initiator and remote human close, others report");
+}
+
 void Actions() {
     Game g;
     auto& m = g.sessions;
@@ -438,6 +611,9 @@ void ArchivedSurprise() {
 int main() {
     try {
         Statements();
+        PeaceFactories();
+        PeaceVariants();
+        PeaceResponses();
         Actions();
         Legality();
         Causes();

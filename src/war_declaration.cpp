@@ -141,6 +141,107 @@ void DeclareWar::Process(const Statement& s, const Session* owner, Manager& sess
     ProcessBase(s, owner, sessions, world.report_statement);
 }
 
+// Linux XP2 RVA 0x291b900
+ProposeAction::ProposeAction(Id id) : Statement{-1, -1, id, UINT32_MAX} {}
+
+// Linux XP2 RVA 0x291b930
+ProposeAction::ProposeAction(Id id, Int sender, Int recipient) : Statement{-1, -1, id, UINT32_MAX} {
+    SetFromPlayer(sender);
+    SetToPlayer(recipient);
+    SetInitiator(sender);
+}
+
+// Linux XP2 RVA 0x291bc20
+Id ProposeAction::GetActionType(const Statement& s) {
+    return s.proposed_action ? s.proposed_action->type : UINT32_MAX;
+}
+
+// Linux XP2 RVA 0x291bc40
+bool ProposeAction::ActionRequiresResponse(const Statement& s) {
+    return s.GetResponseType() == initial;
+}
+
+// Linux XP2 RVA 0x291bc50
+bool ProposeAction::IsValid(const Statement& s, const Manager& game) {
+    if (!s.proposed_action) return true;
+    if (s.proposed_action->type == SetWarState::type) return SetWarState::IsValid();
+    return !game.valid || game.valid(s);
+}
+
+// Linux XP2 RVA 0x291b9d0
+void ProposeAction::Process(Statement& s, const Session* owner, Manager& game, const WarContext& world) {
+    constexpr Id negative = 0x164480cd, alternate_negative = 0x8fb405fd;
+    const Id reply = s.GetResponseType();
+    if (reply == initial) {
+        if (!game.IsAI(s.to)) return ProcessBase(s, owner, game, world.report_statement);
+        if (!world.peace_response) throw std::logic_error("missing external peace response");
+        const Int result = world.peace_response(s.proposed_action.value(), s.from);
+        if (result == 1) {
+            game.SendAction(s.proposed_action, 1);
+            s.proposed_action.reset();
+            game.AddStatement(s.session, s.MakeResponse(positive, 0x988a4fb4));
+        } else {
+            game.AddStatement(s.session, s.MakeResponse(negative, 0x6dce22fe));
+        }
+        return;
+    }
+    if (game.IsAI(s.from)) return ProcessBase(s, owner, game, world.report_statement);
+    if (s.from == s.GetInitiator()) {
+        game.CloseSession(s.session);
+        return;
+    }
+    const auto send = [&] {
+        game.SendActionFrom(s.from, s.proposed_action.value(), 1);
+        s.proposed_action.reset();
+    };
+    if (reply == positive) {
+        if (s.from == game.local_player) send();
+        if (s.GetInitiatorType(game) == 0x58446a70)
+            game.AddStatement(s.session, s.MakeResponse(positive, 0xc20ef7ff));
+        else game.CloseSession(s.session);
+    } else if (reply == negative || reply == alternate_negative) {
+        if (s.GetInitiatorType(game) == 0x58446a70) {
+            // XP2 sends the primary action even here, after the acknowledgement.
+            game.AddStatement(s.session, s.MakeResponse(reply, 0x374a9ab5));
+            send();
+        } else game.CloseSession(s.session);
+    } else ProcessBase(s, owner, game, world.report_statement);
+}
+
+namespace {
+Action peace_action(const Statement& s) {
+    const Int sender = s.GetInitiator();
+    return SetWarState::Create(sender, s.GetOtherPlayer(sender), war::peace, false);
+}
+} // namespace
+
+// Linux XP2 RVA 0x291b480
+MakePeace::MakePeace(Id id) : ProposeAction(id) {}
+
+// Linux XP2 RVA 0x291b4a0
+MakePeace::MakePeace(Id id, Int sender, Int recipient) : ProposeAction(id, sender, recipient) {
+    proposed_action = peace_action(*this);
+}
+
+// Linux XP2 RVA 0x291b530
+void MakePeace::FromVariants(Statement& s, const Fields& fields, std::span<const Id> wars) {
+    ProposeAction::FromVariants(s, fields, wars);
+    if (!s.proposed_action) s.proposed_action = peace_action(s);
+}
+
+// Linux XP2 RVA 0x291b580
+Statement MakePeace::Create(Id id) { return MakePeace{id}; }
+
+// Linux XP2 RVA 0x291b5f0
+Statement MakePeace::Create(Int sender, Int recipient) {
+    return MakePeace{statement_type, sender, recipient};
+}
+
+// Linux XP2 RVA 0x291b680
+MakePeace::Registration MakePeace::Register() {
+    return {statement_type, static_cast<Statement (*)(Id)>(&MakePeace::Create)};
+}
+
 // Linux XP2 RVA 0x2910aa0
 Action SetWarState::Create(Id type) { return {-1, -1, type}; }
 
@@ -187,8 +288,7 @@ void SetWarState::Process(const Action& a, Manager& sessions, WarContext& world)
     }
     const bool human = !sessions.players.at(a.to).ai;
     if (human && ShowUI(a)) {
-        // The MakePeace proposal handler owns the implied peace action.
-        sessions.RequestSession(Statement{a.from, a.to, 0x19a71b70});
+        sessions.RequestSession(MakePeace::Create(a.from, a.to));
         return;
     }
     Int result = 1;
@@ -388,7 +488,7 @@ bool PlayerDiplomacy::CanDeclareWarOn(Int other, Id type, bool skip_denouncement
         }
         if (!allowed) return reject(Reason::cause);
     }
-    const Int changed = r.GetWarChangedTurn(player, other);
+    const Int changed = GetAtWarChangeTurn(other, r);
     if (changed == -1) return true;
     const Int earliest = Int(Id(changed) + Id(minimum));
     return earliest <= game.turn || reject(Reason::peace, minimum, Int(Id(earliest) - Id(game.turn)));

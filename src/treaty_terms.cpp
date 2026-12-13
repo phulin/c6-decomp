@@ -1,11 +1,31 @@
 #include "c6/treaty_terms.hpp"
 
+#include "c6/city_transfer.hpp"
 #include "c6/message_stream.hpp"
 #include "c6/pillage.hpp"
 #include "c6/visibility.hpp"
 
 #include <algorithm>
 #include <stdexcept>
+
+namespace c6::diplomacy {
+
+// Linux XP2 RVA 0x2aa6f90
+Int PlayerDiplomacy::GetAtWarChangeTurn(Int other, const DiplomaticRelations& relations) const {
+    return relations.GetWarChangedTurn(player, other);
+}
+
+// Linux XP2 RVA 0x2aa6dd0
+void PlayerDiplomacy::ResetOccupiedCities(Int other, city_transfer::World& transfers) const {
+    auto& cities = transfers.cities;
+    for (Int id : cities.grants.game.players.at(player).city_order) {
+        auto& city = cities.players.at(player).cities.at(id);
+        if (transfers.IsOccupied(city, true) && city_transfer::GetOwnerBeforeOccupation(city) == other)
+            transfers.SetOccupied(city, false);
+    }
+}
+
+} // namespace c6::diplomacy
 
 namespace c6::deals {
 
@@ -165,8 +185,8 @@ bool Treaties::CanMakePeaceWith(const Context& context, Int a, Int b, bool ignor
     const Int limit = ignore_duration ? 0 : scaled;
     const auto& target = context.players.at(b);
     if (!target.major && target.suzerain != -1 && context.AtWar(a, target.suzerain)) return false;
-    const Int changed = relations.GetWarChangedTurn(a, b);
-    if (changed == -1 || relations.war_types.at(relations.index(a, b)) == 0x5064ce64) return true;
+    const Int changed = relations.player(a).GetAtWarChangeTurn(b, relations);
+    if (changed == -1 || relations.GetWarType(a, b) == 0x5064ce64) return true;
     return Int(Id(changed) + Id(limit)) <= context.turn;
 }
 
@@ -177,7 +197,10 @@ void Treaties::IndividualMakePeaceWith(Context& context, Int a, Int b, bool igno
     SetAtWar(context, a, b, -1);
     if (can_receive_influence && can_receive_influence(b) && unblock_influence)
         unblock_influence(b, a);
-    if (reset_occupied) {
+    if (transfers) {
+        relations.player(a).ResetOccupiedCities(b, *transfers);
+        relations.player(b).ResetOccupiedCities(a, *transfers);
+    } else if (reset_occupied) {
         reset_occupied(a, b);
         reset_occupied(b, a);
     }

@@ -1,9 +1,9 @@
-# Declaring war
+# Declaring war and proposing peace
 
 [Function records](functions/war_declaration.tsv) cover the declaration
-statement, SetWarState action, player legality and team and individual
-declarations. The [treaty manager](treaty_terms.md) owns SetAtWar and the
-peace mutation. No player strategy or response selection is included.
+statement, MakePeace, ProposeAction, SetWarState, player legality and
+team and individual declarations. The [treaty manager](treaty_terms.md)
+owns SetAtWar and the peace mutation. No player strategy or response selection is included.
 
 ## Connecting a game
 
@@ -17,7 +17,7 @@ three government hashes, conversion flags and broken promise turns.
 Supply the minor war action index when the rules support it.
 
 Call `WarContext::Bind(sessions)` after setting the optional contact and
-envoy managers. It installs the two diplomacy handlers and the treaty
+envoy managers. It installs the statement and action handlers and the treaty
 legality and action callbacks. With envoys it shares the deals context,
 binds their war and peace callbacks and connects influence checks and unblocking. With contacts it binds
 the first meeting used by SetAtWar. Keep managers, rosters and callbacks
@@ -68,11 +68,47 @@ the declaration signal, notifications and the final report follow in that
 order. Other living players receive the notice only if they met both
 participants.
 
-For action parameter -1 a human proposal can open a MakePeace session.
-The proposal's embedded action and response protocol remain external.
-Suppressed human peace actions and externally accepted nonhuman responses
-use the treaty peace handlers. TestProcess retains the result and report
-key order. Localized strings, logging and display are omitted.
+## Peace proposals
+
+Bind [diplomacy messages](diplomacy_messages.md) on the same manager.
+Send `SetWarState::Create(from, to, war::peace, false)` with
+`Manager::SendAction`. For a human target and a clear suppression bit,
+delivery requests a MakePeace session. The new statement owns a fresh
+SetWarState action in the initiator's direction with parameter -1 and
+joint false. An initial local sender queues close through the base handler.
+The local recipient sees the statement report and can supply a reply
+through `Manager::AddResponse(id, recipient, reply)`.
+
+* The MakePeace vtable at `0x3ac4ab0` uses the base statement response
+  builder. It reverses the participants and preserves the initiator.
+  The response has no embedded action yet. MakePeace decoding at
+  `0x291b530` first reads the ProposeAction fields. If the primary action
+  is absent, decoding reconstructs it from the initiator to the other
+  participant. This also applies to a failed action lookup.
+* For two humans, accepting with `0x7332f7d6` sends the action from
+  the local respondent, then requests close. Flag 1 suppresses another
+  session and flag 2 changes transport authority. The action still has
+  the original direction. Both negative replies, `0x164480cd` and
+  `0x8fb405fd`, request close without sending the action.
+* For a nonhuman initiator the action order differs. A local human
+  acceptance sends the action before adding a positive acknowledgement.
+  At `0x291bb97` through `0x291bbee`, either negative reply adds the
+  acknowledgement first and **also sends the primary action**. The send
+  has no local-player check on this branch. This surprising behavior has
+  instruction evidence only. Sending clears the owned action in history
+  regardless of the send result. A nonhuman sender's reply uses the base handler.
+* Supply `WarContext::peace_response` for decisions by nonhuman recipients.
+  Only result 1 accepts. An initial statement accepted by this callback
+  sends the action with flag 1 before adding its reply. Delivery of a
+  SetWarState action to a nonhuman recipient makes its own callback.
+  The optional `peace_result` reports the action result to a nonhuman
+  sender even when the minimum duration prevents settlement.
+
+Action delivery checks the treaty rules at the time of processing. A
+legal settlement uses the same `Treaties::MakePeaceWith` path as the
+[peace agreement term](treaty_terms.md). Direct proposals create no deal
+item. TestProcess retains the result and report key order. Localized
+strings, logging and display are omitted.
 
 ## Evidence
 
@@ -92,4 +128,11 @@ gameplay RNG records before and after the declaration. There is no direct
 draw in this path. The test reproduces those legality and relation values
 and the unchanged gameplay RNG fields with synthetic inputs. It does not
 replay the saved game, compare other subscriber state or run the engine.
-The remaining tests are synthetic.
+The remaining tests are synthetic. `PeaceFactories`, `PeaceVariants` and
+`PeaceResponses` check the pinned XP2 instructions and virtual dispatch.
+`TestQueuedPeace` in `tests/diplomacy_messages.cpp` injects the remote
+human's messages and delivers the local reply, action and close through
+the queue. It checks acceptance on the minimum turn and one turn early,
+both negative replies, history, bilateral weariness and the war stamp.
+There is no archived or live comparison for peace. The protocol makes no
+direct random draw. Subscribers and external decisions may consume RNG.

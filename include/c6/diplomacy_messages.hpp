@@ -16,11 +16,14 @@ Int GetPlayer1FromID(Id);
 Int GetPlayer2FromID(Id);
 bool IsValidStatementType(Id);
 std::optional<Statement> CreateStatement(Id);
-std::optional<Statement> CreateNoticeStatement(const Fields&);
+std::optional<Statement> CreateNoticeStatement(const Fields&, std::span<const Id> wars = {});
+Int NoticeSender(const Fields&);
 Int NoticeRecipient(const Fields&);
-void ActivateStatement(const Fields&, messages::Manager&, Int local);
+Int NoticeOtherPlayer(const Fields&, Int owner);
+void ActivateStatement(const Fields&, messages::Manager&, Int local, std::span<const Id> wars = {});
 void ActivateNotice(Notice&, const Fields&, const Manager&, messages::Manager&, bool paused);
 std::optional<Statement> CreateStatement(Id, Int from, Int to);
+std::optional<Action> CreateAction(const ActionFields&, std::span<const Id> wars = {});
 std::optional<Action> CreateAction(Id);
 std::optional<Action> CreateAction(Id, Int from, Int to);
 

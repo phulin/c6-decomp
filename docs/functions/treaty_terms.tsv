@@ -3,6 +3,7 @@ rva	implementation	test	status	limits
 0x2952210	c6::deals::Treaties::TechHash	tests/treaty_terms.cpp Wire	implemented	Dense collection hashes, unknown hashes preserved
 0x2952230	c6::deals::Treaties::TechIndex	tests/treaty_terms.cpp Wire	implemented	Dense technology definitions
 0x29523b0	c6::deals::Treaties::AllianceIndex	tests/treaty_terms.cpp Alliances	implemented	Dense alliance definitions
+0x2980ea0	c6::diplomacy::DiplomaticRelations::GetWarType	tests/treaty_terms.cpp Peace	implemented	Self returns -1
 0x2980ec0	c6::diplomacy::DiplomaticRelations::SetJointWarTarget	tests/treaty_terms.cpp WarTerms	implemented	Sentinel partner follows native triangular offset when in range
 0x2984690	c6::diplomacy::DiplomaticRelations::SetResearchAgreementTech	tests/treaty_terms.cpp Research	implemented	Signal subscribers supplied
 0x2984840	c6::diplomacy::DiplomaticRelations::GetResearchAgreementTech	tests/treaty_terms.cpp Research	implemented	Self returns no technology
@@ -11,8 +12,10 @@ rva	implementation	test	status	limits
 0x2984e80	c6::diplomacy::DiplomaticRelations::GetWarChangedTurn	tests/treaty_terms.cpp Peace	implemented	Self returns -1
 0x2984ed0	c6::diplomacy::DiplomaticRelations::GetJointWarTarget	tests/treaty_terms.cpp WarTerms	implemented	Valid pairs
 0x2aa6610	c6::deals::Treaties::MakePeaceWith	tests/treaty_terms.cpp Peace	implemented	Ordered living roster and teams supplied
-0x2aa67b0	c6::deals::Treaties::IndividualMakePeaceWith	tests/treaty_terms.cpp Peace	implemented	Occupation, influence, notifications and event consumers supplied
+0x2aa67b0	c6::deals::Treaties::IndividualMakePeaceWith	tests/treaty_terms.cpp Peace	implemented	Live occupation with optional fallback. Influence, notifications and event consumers supplied
 0x2aa6ba0	c6::deals::Treaties::CanMakePeaceWith	tests/treaty_terms.cpp Peace	implemented	Gameplay result only, localized reasons omitted
+0x2aa6dd0	c6::diplomacy::PlayerDiplomacy::ResetOccupiedCities	tests/treaty_terms.cpp Occupation	implemented	Live transfer world with initialized city order
+0x2aa6f90	c6::diplomacy::PlayerDiplomacy::GetAtWarChangeTurn	tests/treaty_terms.cpp Peace	implemented	Shared relation table
 0x2aa8840	c6::deals::Treaties::GetPlayerWithAllianceType	tests/treaty_terms.cpp Alliances	implemented	Uses the player's current ordered living majors
 0x2aa9390	c6::deals::Treaties::IsDealItemValid	tests/treaty_terms.cpp WarTerms	implemented	War type and declaration queries supplied. See Research and Alliances too
 0x2aabc10	c6::deals::Treaties::ComputeResearchAgreementTurns	tests/treaty_terms.cpp Research	implemented	Q8 science inputs and loaded boost definitions, nonzero percentage

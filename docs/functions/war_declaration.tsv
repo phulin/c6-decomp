@@ -1,6 +1,6 @@
 rva	implementation	test	status	limits
 0x290e8b0	c6::diplomacy::SetWarState::ShowUI	tests/war_declaration.cpp Actions	implemented	Bit zero suppresses session requests
-0x2910680	c6::diplomacy::SetWarState::Process	tests/war_declaration.cpp Actions	implemented	Human peace proposal session opened with external proposal handling. Nonhuman peace responses supplied
+0x2910680	c6::diplomacy::SetWarState::Process	tests/war_declaration.cpp Actions	implemented	Human proposals use MakePeace. Nonhuman peace responses supplied
 0x29109f0	c6::diplomacy::SetWarState::IsValid	tests/war_declaration.cpp Actions	implemented	Unconditional
 0x2910a00	c6::diplomacy::SetWarState::TestProcess	tests/war_declaration.cpp Actions	implemented	Return value and report keys only, localized text excluded
 0x2910aa0	c6::diplomacy::SetWarState::Create	tests/war_declaration.cpp Actions	implemented	Default signed peace sentinel
@@ -11,6 +11,20 @@ rva	implementation	test	status	limits
 0x2919080	c6::diplomacy::DeclareWar::IsValid	tests/war_declaration.cpp Statements	implemented	Unconditional
 0x2919090	c6::diplomacy::DeclareWar::Create	tests/war_declaration.cpp Statements	implemented	Unset endpoints
 0x2919100	c6::diplomacy::DeclareWar::Create	tests/war_declaration.cpp Statements	implemented	Explicit endpoints
+0x291b480	c6::diplomacy::MakePeace::MakePeace	tests/war_declaration.cpp PeaceFactories	implemented	Type-only construction leaves both actions absent
+0x291b4a0	c6::diplomacy::MakePeace::MakePeace	tests/war_declaration.cpp PeaceFactories	implemented	Participant construction embeds a fresh peace action
+0x291b530	c6::diplomacy::MakePeace::FromVariants	tests/war_declaration.cpp PeaceVariants	implemented	Rebuild missing primary action from initiator. See also TestQueuedPeace
+0x291b580	c6::diplomacy::MakePeace::Create	tests/war_declaration.cpp PeaceFactories	implemented	Type-only factory
+0x291b5f0	c6::diplomacy::MakePeace::Create	tests/war_declaration.cpp PeaceFactories	implemented	Explicit players, fixed statement type
+0x291b680	c6::diplomacy::MakePeace::Register	tests/war_declaration.cpp PeaceFactories	implemented	Static binding to type-only factory
+0x291b900	c6::diplomacy::ProposeAction::ProposeAction	tests/war_declaration.cpp PeaceFactories	implemented	Empty proposal
+0x291b930	c6::diplomacy::ProposeAction::ProposeAction	tests/war_declaration.cpp PeaceFactories	implemented	Sender initializes initiator
+0x291b9d0	c6::diplomacy::ProposeAction::Process	tests/war_declaration.cpp PeaceResponses	implemented	External choices. See tests/diplomacy_messages.cpp TestQueuedPeace for human delivery
+0x291bc20	c6::diplomacy::ProposeAction::GetActionType	tests/war_declaration.cpp PeaceFactories	implemented	Absent action returns unsigned -1
+0x291bc40	c6::diplomacy::ProposeAction::ActionRequiresResponse	tests/war_declaration.cpp PeaceFactories	implemented	Initial statements only
+0x291bc50	c6::diplomacy::ProposeAction::IsValid	tests/war_declaration.cpp PeaceFactories	implemented	Non-war action validity supplied
+0x291bc70	c6::diplomacy::ProposeAction::ToVariants	tests/war_declaration.cpp PeaceVariants	implemented	Both slots write the same key. See tests/diplomacy_messages.cpp TestStreams
+0x291bd90	c6::diplomacy::ProposeAction::FromVariants	tests/war_declaration.cpp PeaceVariants	implemented	Two distinct input keys, stock action codecs
 0x2aa4de0	c6::diplomacy::PlayerDiplomacy::DeclareWarOn	tests/war_declaration.cpp Teams	implemented	Living team order supplied. See also ArchivedSurprise
 0x2aa5010	c6::diplomacy::PlayerDiplomacy::CanDeclareWarOn	tests/war_declaration.cpp Legality	implemented	Gameplay checks with supplied definitions, caches and managers. See also Causes and BoundManagers
 0x2aa5c00	c6::diplomacy::PlayerDiplomacy::IndividualDeclareWarOn	tests/war_declaration.cpp Individual	implemented	Supplied city order, expulsion, signal, notification and report subscribers

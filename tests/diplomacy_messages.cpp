@@ -1,5 +1,7 @@
 #include "c6/diplomacy_messages.hpp"
 #include "c6/visibility.hpp"
+#include "c6/treaty_terms.hpp"
+#include "c6/war_declaration.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -46,6 +48,9 @@ void TestStreams() {
     Body(*first, statement, Words({3, 1, 3, 9, 2, 0, 0, UINT32_MAX, 3, 3, 0, 0, 0xf1234567,
                                  1, 13, 0x01000001, 8, 5, Id(-7)}));
     Check(Encode(DiplomacyStatement{3, 1, first->fields}) == Encode(statement), "copy fields");
+    const ActionFields nested{{7, true}, {2, -1}};
+    Body(*first, DiplomacyStatement{3, 1, {{0x88916b23, nested}}},
+         Words({3, 1, 1, 0x88916b23, 10, 0x05000000, 0, 2, 2, 2, 0, 0, UINT32_MAX, 7, 1, 0, 0, 1}));
     Statement meeting{0, 1, neutral};
     meeting.hospitality_city = {3, 4};
     statement.Init(meeting);
@@ -338,6 +343,97 @@ void TestDelivery() {
           close.game.open.front().history.size() == 1, "even missing session can advance game");
 }
 
+void TestQueuedPeace() {
+    using namespace c6::deals;
+    for (auto [reply, elapsed] : {std::pair{positive, 10}, std::pair{positive, 9},
+                                 std::pair{0x164480cdu, 10}, std::pair{0x8fb405fdu, 10}}) {
+        Game f;
+        auto& m = f.game;
+        f.turns.players[1].human = true;
+        m.players[1].ai = false;
+        c6::Treasury money{0};
+        c6::TreasuryInputs gold;
+        c6::PlayerResources stock{c6::Economic{100}, {}};
+        PlayerDiplomacy players[2];
+        DiplomaticRelations relations{2};
+        const Int alive[]{0, 1};
+        Treaties treaties{relations, {}, {}, alive};
+        Context context;
+        context.treaties = &treaties;
+        c6::deals::Manager deals{context};
+        m.deal_manager = &deals;
+        WarContext world{context};
+        world.Bind(m);
+        for (Int id : alive) {
+            players[id].player = id;
+            relations.players[id] = &players[id];
+            context.players.emplace(id, Player{money, gold, stock});
+        }
+        context.turn = 4;
+        players[1].DeclareWarOn(0, war::surprise, false, false, false, world);
+        players[1].weariness[0] = 2150;
+        players[0].weariness[1] = 600;
+        context.turn += elapsed;
+        // Exercise the initiating host's own action, statement and close messages.
+        Check(m.SendAction(SetWarState::Create(0, 1, war::peace, false)) && m.open.empty(),
+              "local request starts with a queued action");
+        f.queue.ProcessMessages();
+        Check(m.open.empty() && m.closed.size() == 1 && m.closed.front().history.size() == 1 &&
+              m.closed.front().history.front().proposed_action ==
+                  SetWarState::Create(0, 1, war::peace, false) && context.AtWar(0, 1),
+              "local sender closes after broadcasting without making peace");
+
+        const auto peace = SetWarState::Create(1, 0, war::peace, false);
+        f.queue.QueueMessage(1, Encode(DiplomacyAction{peace}));
+        Check(m.open.empty() && context.AtWar(0, 1), "queued peace request");
+        f.queue.ProcessMessages();
+        auto& session = m.open.front();
+        const auto& proposal = session.pending.front();
+        Check(proposal.type == MakePeace::statement_type && proposal.proposed_action == peace &&
+              proposal.initiator == 1 && session.history.empty() && context.AtWar(0, 1),
+              "request creates a directed pending proposal before the sender's statement arrives");
+
+        Int reports = 0;
+        world.report_statement = [&](Id event, const Fields& fields) {
+            Check(event == 0xfc731e25 && CreateNoticeStatement(fields)->proposed_action == peace,
+                  "local recipient sees the original proposal");
+            ++reports;
+        };
+        f.queue.QueueMessage(1, Encode(DiplomacyStatement{proposal}));
+        f.queue.ProcessMessages();
+        Check(reports == 1 && session.history.size() == 1 && session.pending.empty() &&
+              context.AtWar(0, 1), "proposal waits for external human choice");
+        std::string events;
+        const auto deliver = m.broadcast_action;
+        m.broadcast_action = [&](const auto& action, Id flags) {
+            Check(flags == 3 && action.from == 1 && action.to == 0 && action.parameter == -1 &&
+                  context.AtWar(0, 1), "recipient sends in original direction before settlement");
+            events += 'a';
+            deliver(action, flags);
+        };
+        relations.effects.signal = [&](RelationSignal type, Int from, Int to, Int) {
+            Check(type == RelationSignal::peace && from == 1 && to == 0 && !context.AtWar(0, 1) &&
+                  m.HasOpenSession(0, 1), "action precedes queued close");
+            events += 'p';
+        };
+        m.report_closed = [&](Id id) { Check(id == 1, "closed pair"); events += 'c'; };
+        Check(m.AddResponse(session.id, 0, reply) && !session.pending.front().proposed_action &&
+              events.empty() && context.AtWar(0, 1), "reply awaits decode without a nested action");
+        f.queue.ProcessMessages();
+        const bool accepted = reply == positive, settled = accepted && elapsed == 10;
+        Check(events == (settled ? "apc" : accepted ? "ac" : "c") && m.open.empty() &&
+              m.closed.size() == 2 && session.history.size() == 2 &&
+              session.history.back().proposed_action.has_value() == !accepted &&
+              session.history.front().proposed_action == peace, "history owns only the unsent actions");
+        Check(context.AtWar(1, 0) == !settled && players[0].at_war[1] == !settled &&
+              relations.GetWarChangedTurn(0, 1) == (settled ? context.turn : 4) &&
+              players[1].weariness[0] == (settled ? 150 : 2150) &&
+              players[0].weariness[1] == (settled ? 0 : 600) &&
+              !Agreements::Find(deals, 0, 1, Agreements::peace),
+              "only legal acceptance changes war and weariness, with no invented deal item");
+    }
+}
+
 void TestRestore() {
     Game f;
     auto& m = f.game;
@@ -489,6 +585,7 @@ int main() {
         TestActionFields();
         TestRequests();
         TestDelivery();
+        TestQueuedPeace();
         TestRestore();
         TestMeetings();
     } catch (const std::exception& error) {

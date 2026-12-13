@@ -27,6 +27,7 @@ rva	implementation	test	status	limits
 0x2912fa0	c6::diplomacy::CreateAction	tests/diplomacy_messages.cpp TestActionFields	implemented	Native overload ignores AI information
 0x29132a0	c6::diplomacy::Manager::CloseSession	tests/diplomacy_messages.cpp TestRequests	implemented	-
 0x29139a0	c6::diplomacy::CreateAction	tests/diplomacy_messages.cpp TestActionFields	implemented	Static stock action type table
+0x2913a20	c6::diplomacy::CreateAction	tests/war_declaration.cpp PeaceVariants	implemented	Nested action map, supported typed fields and supplied war definitions
 0x2913b00	c6::diplomacy::Manager::SendAction	tests/diplomacy_messages.cpp TestDelivery	implemented	Dispatch via action type table
 0x2913dd0	c6::diplomacy::Manager::SendAction	tests/diplomacy_messages.cpp TestDelivery	implemented	Combine existing and supplied flags
 0x2913e10	c6::diplomacy::Manager::SendActionFrom	tests/diplomacy_messages.cpp TestDelivery	implemented	Non-null action, sender override sets bit 1
@@ -40,6 +41,8 @@ rva	implementation	test	status	limits
 0x2917b30	c6::diplomacy::Session::Close	tests/diplomacy_messages.cpp TestRequests	implemented	-
 0x2917b60	c6::diplomacy::GetPlayer1FromID	tests/diplomacy_messages.cpp TestRequests	implemented	-
 0x2917b70	c6::diplomacy::GetPlayer2FromID	tests/diplomacy_messages.cpp TestRequests	implemented	-
+0x2917d10	c6::diplomacy::Statement::SetInitiator	tests/war_declaration.cpp PeaceFactories	implemented	Independent of endpoints
+0x2918130	c6::diplomacy::Statement::GetOtherPlayer	tests/war_declaration.cpp PeaceFactories	implemented	Returns sender for all players except sender
 0x29181c0	c6::diplomacy::ProcessBase	tests/diplomacy_messages.cpp TestMeetings	implemented	Reporting subscriber supplied
 0x2918290	c6::diplomacy::Statement::ToVariants	tests/diplomacy_messages.cpp TestStatementFields	implemented	Optional session adds report fields
 0x2918420	c6::diplomacy::Statement::FromVariants	tests/diplomacy_messages.cpp TestStatementFields	implemented	Ordinary scalar conversions
@@ -89,6 +92,8 @@ rva	implementation	test	status	limits
 0x2d23020	c6::messages::DiplomacyStatement::GetInstanceName	tests/diplomacy_messages.cpp TestStreams	implemented	-
 0x2d23050	c6::messages::DiplomacyStatement::CreateMessage	tests/diplomacy_messages.cpp TestStreams	implemented	-
 0x2d230c0	c6::messages::DiplomacyStatement::GetUnreadiesTurn	tests/diplomacy_messages.cpp TestStreams	implemented	-
+0x2d2bb90	c6::diplomacy::NoticeOtherPlayer	tests/war_declaration.cpp PeaceVariants	implemented	Recipient unless the recipient owns the notice
+0x2d2bdd0	c6::diplomacy::NoticeSender	tests/war_declaration.cpp PeaceVariants	implemented	Missing sender returns -1
 0x2d2be00	c6::diplomacy::NoticeRecipient	tests/diplomacy_messages.cpp TestRestore	implemented	Missing recipient returns -1
 0x2d2bed0	c6::diplomacy::CreateNoticeStatement	tests/diplomacy_messages.cpp TestRestore	implemented	Notification field map supplied
 0x2d2bfd0	c6::diplomacy::ActivateNotice	tests/diplomacy_messages.cpp TestRestore	implemented	Uses resolved expiry, pause and player state

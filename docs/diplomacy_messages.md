@@ -88,7 +88,13 @@ state and statement results. The statement factory covers first meetings,
 greetings, generic responses, warnings, kudos, defeat and denouncement.
 [Offer and demand statements](deal_messages.md) carry nested maps with
 serialized deal bytes. [War declarations](war_declaration.md) use the base
-statement fields. Other proposals remain open.
+statement fields. [MakePeace](war_declaration.md#peace-proposals) inherits
+the ProposeAction codec. Both action slots write key `0x88916b23`. The
+host replaces an existing entry, so the second slot wins on output.
+Decoding looks for two keys, `0x88916b23` and `0x5540a810`. The host's
+SetVariant at `0x3965590` and setters at `0x395e190` and `0x395e1d0`
+give the nested action tree type 10, flags `0x05000000` and width zero.
+Other proposal statement classes remain open.
 The tests use synthetic inputs and exact expected fields derived from
 the static traces. No engine execution or recorded comparison was made.
 The meeting fixture checks zero gameplay and map draws. Bound turn,

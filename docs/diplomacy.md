@@ -44,7 +44,7 @@ abandoned session is destroyed immediately.
 
 The [diplomacy message bindings](diplomacy_messages.md) handle typed
 requests, delivery, first meetings, responses and session commands.
-[War declarations](war_declaration.md) bind statement and action delivery
+[War declarations and peace proposals](war_declaration.md) bind statement and action delivery
 to treaty legality and bilateral relationship changes. The
 caller supplies the remaining concrete statement validity, processing and
 notification callbacks. Omitted validity accepts the statement. Other empty
@@ -63,7 +63,10 @@ checked. Otherwise the first living party checks both notification directions
 for action hashes `0x00eb1858` and `0x03d12c08`. Supply the existing
 [notification list](blocking.md) and a payload by record ID with the other
 player, resolved action type, proposal, non-deal response requirement and
-expiry. Missing payload means no statement. Inputs to the action conversion
+expiry. When MakePeace parameters are also present in `notice_statements`,
+the pending check and removal derive the other party, action and response
+requirement from those fields. The caller still supplies expiry through
+`notices`. Missing payload means no statement. Inputs to the action conversion
 and notification methods are resolved AI action hashes. Locked records are
 excluded from queries but can be dismissed. Each directional removal stops at
 the first match.

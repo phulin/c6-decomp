@@ -14,6 +14,7 @@
 #include <variant>
 #include <vector>
 
+namespace c6::city_transfer { struct World; }
 namespace c6::contact { struct Manager; struct VisibilitySource; }
 
 namespace c6::diplomacy {
@@ -39,9 +40,12 @@ struct Notice {
 // key tree and can own the complete statement of a StatementResult.
 // Deal maps contain scalar fields followed by the serialized deal bytes.
 using DealFields = std::vector<std::pair<Id, std::variant<bool, Int, Id, std::string>>>;
-using Variant = std::variant<bool, Int, Id, PlotCoord, DealFields>;
-using Fields = std::vector<std::pair<Id, Variant>>;
+struct Fields;
 using ActionFields = std::map<Id, std::variant<bool, Int, Id, Fields>>;
+using Variant = std::variant<bool, Int, Id, PlotCoord, DealFields, ActionFields>;
+struct Fields : std::vector<std::pair<Id, Variant>> {
+    using vector::vector;
+};
 
 struct Participant {
     bool ai = false, alive = true, major = true, active = false;
@@ -100,6 +104,8 @@ struct Statement {
 
     DealFields terms{};
     Id deal_action = 0, responding_to = 0;
+    // ProposeAction owns both slots. Sending the primary action consumes it.
+    std::optional<Action> proposed_action{}, second_action{};
 
     Id GetResponseType() const;
     void SetResponseType(Id);
@@ -107,6 +113,8 @@ struct Statement {
     void SetFromPlayer(Int);
     void SetToPlayer(Int);
     Int GetInitiator() const;
+    void SetInitiator(Int);
+    Int GetOtherPlayer(Int) const;
     Id GetInitiatorType(const Manager&) const;
     void DealToVariants(Fields&, const Session* = nullptr) const;
     void DealFromVariants(const Fields&);
@@ -223,7 +231,7 @@ struct Manager {
     bool SendAction(std::optional<Action> action);
     bool SendAction(std::optional<Action> action, Id flags);
     bool SendActionFrom(Int sender, Action action, Id flags);
-    void Dispatch(const Statement&, Session*);
+    void Dispatch(Statement&, Session*);
     void Dispatch(const Action&);
 
     [[nodiscard]] bool HasPendingDeal(Int player, Int direction) const;
@@ -336,6 +344,8 @@ struct PlayerDiplomacy {
     void IndividualSetHasAllied(Int other, Int type, DiplomaticRelations&, Int turn);
     void SetHasAllied(Int other, Int type, DiplomaticRelations&, Int turn);
     [[nodiscard]] bool IsAtWarWithHumans(std::span<const Int> alive, const Manager& game) const;
+    [[nodiscard]] Int GetAtWarChangeTurn(Int other, const DiplomaticRelations&) const;
+    void ResetOccupiedCities(Int other, city_transfer::World&) const;
     [[nodiscard]] bool AreTeamsFriendly(Int other, const WarContext&) const;
     [[nodiscard]] bool HasBeenDenouncedBy(Int other, const DiplomaticRelations&) const;
     [[nodiscard]] bool HasDefensivePact(Int other, const DiplomaticRelations&) const;
