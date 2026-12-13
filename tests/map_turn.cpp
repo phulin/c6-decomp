@@ -1,6 +1,8 @@
 #include "c6/map_turn.hpp"
 
 #include "c6/plot_yield.hpp"
+#include "c6/random_events.hpp"
+#include "c6/volcano.hpp"
 
 #include <iostream>
 #include <limits>
@@ -103,6 +105,63 @@ void wonder() {
     check(f.reports == std::vector<Report>{{Report::Type::eruption, {2, 1}, true, 307},
                                           {Report::Type::eruption, {2, 1}, false, 407}},
           "wonder reports only the first plot with current observer state");
+}
+
+void volcano_data() {
+    Fixture f;
+    ResourceClimate resources{};
+    climate::Manager climate{resources, &f.rules};
+    random_events::Manager events{climate};
+    world::RandomEvents game;
+    game.configured_realism = 4;
+    game.realism = 3;
+    game.speed_turns = {125, std::nullopt, 75};
+    events.definitions = {{0, random_events::volcano, 0}, {1, random_events::floodplain, 4},
+                          {2, random_events::volcano, 2}, {3, random_events::volcano, 1}};
+    events.definitions[0].frequencies = {{3, 100}, {4, 2.501f}};
+    events.definitions[2].frequencies = {{4, 4}};
+    events.definitions[3].frequencies = {{4, 0}};
+    world::Volcano site{-1, -1};
+    site.StoreVolcanoData(f.grid, game, events);
+    check(site.GetAffectedPlots().empty() && site.GetEruptionPeriods().empty(), "unset volcano");
+    site.plot = 8;
+    const auto* center = f.grid.GetPlot(site.plot);
+    std::vector<int> order;
+    const map_turn::StoreVolcanoPlot visit{order};
+    visit(center);
+    check(order == std::vector<int>{8}, "visitor appends plot index");
+    for (int d : {0, 4, 2, 3, 1, 5})
+        order.push_back(f.grid.GetAdjacentPlot(center->location, d)->index);
+    site.StoreVolcanoData(f.grid, game, events);
+    check(site.affected_plots == order && &site.GetEruptionPeriods() == &site.periods_q8 &&
+          site.periods_q8 == std::vector<int>{80 * 256, -256, 50 * 256} &&
+          site.chances_q8 == std::vector<int>{320, 0, 512},
+          "configured realism, frequency truncation, severity gaps and expected turns");
+    events.definitions[0].frequencies.clear();
+    site.StoreVolcanoData(f.grid, game, events);
+    const auto copy = order;
+    order.insert(order.end(), copy.begin(), copy.end());
+    check(site.affected_plots == order && site.periods_q8[0] == 80 * 256,
+          "repeat appends neighbors and retains periods for disabled rows");
+    auto& v = game.volcanoes;
+    v.normal = {site, {5, 7}, {-1, 6, 1, {8}}, {8, 1}};
+    v.wonders = {{1, {8, 9}}, {2, {10}}};
+    check(!v.normal.front().IsNaturalWonder() && v.wonders.front().IsNaturalWonder(),
+          "normal and natural wonder dispatch");
+    check(v.GetNumVolcanoes() == 4 && v.GetNumNaturalWonderVolcanoes() == 2 &&
+          v.GetTotalVolcanoes() == 6, "site counts include unnamed, inactive and multi-tile wonders");
+    const map_turn::NamedVolcano match{5};
+    check(!match(site) && match(v.normal[1]), "named site predicate");
+    check(v.GetVolcano(-1) == &v.normal.front() && !v.GetVolcano(3), "first matching site");
+    check(v.GetVolcanoTypeAtIndex(1) == 5 && v.GetVolcanoTypeAtIndex(4) == -1 &&
+          v.GetVolcanoTypeAtIndex(UINT32_MAX) == -1, "normal vector index bounds");
+    check(v.GetVolcanosEffecting(8) == std::vector<int>{-1, -1} && v.GetVolcanosEffecting(-1).empty(),
+          "one type per normal site regardless of repeated plot hits");
+    check(v.GetVolcanicPeriod(8, 2) == 25 * 256 && v.GetVolcanicPeriod(8, 3) == -256 &&
+          v.GetVolcanicPeriod(8, 0) == -256, "repeated first unnamed site and negative gap periods");
+    v.normal.front().periods_q8 = {50 * 256, 100 * 256};
+    check(v.GetVolcanicPeriod(8, 0) == 4266 && v.GetVolcanicPeriod(-1, 0) == -256,
+          "sum Q8 chances then truncate reciprocal");
 }
 
 void volcano_history() {
@@ -279,6 +338,7 @@ int main() {
     try {
         volcano();
         wonder();
+        volcano_data();
         volcano_history();
         susceptible_tiles();
         river();

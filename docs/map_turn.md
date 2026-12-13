@@ -12,6 +12,41 @@ Normal volcanoes with a positive activation turn contribute their entire stored 
 
 Both turn paths compare the current game turn with the latest record's start plus duration, wrapping at 32 bits. Only equality sends expiry reports. Repeating the turn repeats them, and skipping the turn misses them. Status queries compare the signed end turn with the current turn and leave output parameters untouched after expiry. Histories persist for severity counts and yields. Map generation suppresses start reports while still appending records. These paths consume no random numbers.
 
+## Volcano setup and eruption risk
+
+Bind `map_turn::VolcanoManager` to the terrain builder, world random events,
+event manager and rivers for one map. Initialize before loading any sites.
+Reset clears feature yields, per-plot lists, both site lists, the plot lookup
+and climate ice. The turn manager's susceptibility cache survives until its
+next calculation. Keep the map and event objects alive for the terrain
+builder's placement callback. Rebuild the lookup after loading sites. Later
+normal sites overwrite earlier sites at a plot and wonder footprints overlay
+the normal entries.
+
+Normal placement at `0x2dd1e90` appends the center and the radius-one
+neighbors in [geometry](geometry.md) traversal order. It reads configured
+realism and expected game turns. Positive frequencies set the Q8 period to
+turns divided by frequency and the Q8 chance to 100 divided by that period.
+Unfilled severities start with a period of −1 and a chance of zero.
+`GetVolcanicPeriod` finds one type per matching normal site, including
+unnamed and inactive sites. For each type it uses the first matching site's
+periods and recomputes chances at or above the minimum severity, including
+negative periods. Supply nonnegative severity indices and nonzero divisors.
+
+The virtual calls in `0x2dd6680`, `0x2dd67e0` and `0x2dd69a0` resolve
+through the XP2 feature manager table at `0x3b04a60`. A passable tile off a
+floodplain can suffer an eruption beside any volcano. Susceptibility requires
+an active neighbor and allows floodplains. For current effects, a volcano
+checks only its own eruption history. Other passable tiles off floodplains
+take the first erupting neighbor in direction order. These queries consume
+no randomness.
+
+The [map turn tests](../tests/map_turn.cpp) check period arithmetic and
+repeated type lookups. The [plot view tests](../tests/plot_views.cpp) check
+registration through terrain placement, flood exclusions, lookup rebuilds
+and notifications. The evidence for these paths is static disassembly of
+Linux build 15296837 and synthetic inputs.
+
 ## River structures
 
 For [Breach Dam](spy_operations.md#breach-dam), supply the initialized instance ID for each river and the per-plot ordered ID lists in `RiverManager::plot_river_ids`. Each ID resolves to the first matching instance. Missing IDs are skipped and repeated types remain in order. These lists are separate from floodplain membership. The [river manager](rivers.md) can populate them through edge edits, or a host may load them from a map.

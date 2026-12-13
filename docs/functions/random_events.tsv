@@ -16,9 +16,10 @@ rva	implementation	test	status	limits
 0x2dd5260	c6::random_events::Manager::SpreadVolcanoYields	tests/random_events.cpp fertility	implemented	Resolved joins and feature write. Other terrain builder effects external.
 0x2dd5ce0	c6::random_events::Manager::RemoveBonusResource	tests/random_events.cpp eruptions	implemented	Shared yield plot resource write and optional subscriber. Other resource builder effects external.
 0x2dd6ea0	c6::random_events::Manager::PopulatePossibleEventsNaturalWonders	tests/random_events.cpp weights	implemented	Initialized definitions and site histories.
-0x2dd70a0	c6::random_events::Manager::TriggerNaturalWonderEvent	tests/random_events.cpp eruptions	implemented	Name and notification subscribers supplied.
+0x2dd70a0	c6::random_events::Manager::TriggerNaturalWonderEvent	tests/random_events.cpp eruptions, tests/plot_views.cpp wonder_notifications	implemented	Supply name and notification subscribers. Individual notifications use the alive major roster and visibility.
 0x2dd71a0	c6::random_events::Manager::EruptVolcanoNaturalWonders	tests/random_events.cpp eruptions	implemented	Supplied resolved feature rules, player damage and reporting.
 0x2dd7620	c6::random_events::Manager::SpreadNaturalWondersYields	tests/random_events.cpp fertility	implemented	Resolved joins and feature write. Other terrain builder effects external.
+0x2dd78e0	c6::random_events::Manager::SendNaturalWonderNotification	tests/plot_views.cpp wonder_notifications	implemented	Live major roster and visibility. Notification subscriber supplies presentation. Logging excluded.
 0x2de7c60	c6::random_events::Manager::PopulateRiverEvents	tests/random_events.cpp weights	implemented	Initialized definitions and site histories.
 0x2de7e60	c6::random_events::Manager::TriggerRiverEvent	tests/random_events.cpp flooding	implemented	River name from live model or supplied callback. Notification and prevention signal supplied.
 0x2de8010	c6::random_events::Manager::FloodRiver	tests/random_events.cpp flooding	implemented	Live prevention or supplied owner when the corresponding definition list is empty. Bound damage and reporting.

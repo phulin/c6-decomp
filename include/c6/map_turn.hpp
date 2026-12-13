@@ -46,6 +46,11 @@ struct Volcano {
     std::vector<Id> affected_plots{};
     std::vector<Eruption> eruptions{};
     std::uint32_t discovering_civ = 0;
+    std::vector<Id> periods_q8{}, chances_q8{};
+
+    [[nodiscard]] bool IsNaturalWonder() const;
+    void StoreVolcanoData(const Map&, const RandomEvents&, const random_events::Manager&);
+    [[nodiscard]] const std::vector<Id>& GetEruptionPeriods() const;
 
     [[nodiscard]] bool IsActive() const noexcept;
     [[nodiscard]] const std::vector<Id>& GetAffectedPlots() const;
@@ -60,6 +65,8 @@ struct NaturalWonderVolcano {
     std::vector<Id> plots{};
     std::vector<Eruption> eruptions{};
 
+    [[nodiscard]] bool IsNaturalWonder() const;
+
     [[nodiscard]] bool IsActive() const noexcept;
     [[nodiscard]] Id GetEruptions(Id severity) const;
     [[nodiscard]] bool IsErupting(Id turn, Id* severity = nullptr, Id* remaining = nullptr) const;
@@ -71,6 +78,13 @@ struct Volcanoes {
     std::vector<Volcano> normal;
     std::vector<NaturalWonderVolcano> wonders;
 
+    [[nodiscard]] const Volcano* GetVolcano(Id type) const;
+    [[nodiscard]] Id GetVolcanoTypeAtIndex(std::uint32_t index) const;
+    [[nodiscard]] std::vector<Id> GetVolcanosEffecting(Id plot) const;
+    [[nodiscard]] Id GetVolcanicPeriod(Id plot, Id minimum_severity) const; // Q8
+    [[nodiscard]] std::uint32_t GetNumVolcanoes() const;
+    [[nodiscard]] std::uint32_t GetNumNaturalWonderVolcanoes() const;
+    [[nodiscard]] std::uint32_t GetTotalVolcanoes() const;
     [[nodiscard]] std::int32_t GetNumNormalVolcanoes(bool named_only) const noexcept;
     [[nodiscard]] std::int32_t GetNumActiveVolcanoes() const noexcept;
     [[nodiscard]] std::int32_t GetPercentVolcanoesActive() const noexcept;

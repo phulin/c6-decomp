@@ -1,5 +1,5 @@
 #include "c6/visibility.hpp"
-#include "c6/builder.hpp"
+#include "c6/improvement_rules.hpp"
 #include "c6/player_grants.hpp"
 #include "c6/fallout.hpp"
 #include "c6/fortify.hpp"
@@ -175,33 +175,132 @@ bool World::InvalidAdjacentFeature(const Plot& p, Id type) const {
     return false;
 }
 
+// Linux XP2 RVA 0x2a3d530
+void AdjacentImprovement::operator()(const Plot* p) const {
+    if (p) found |= rules.plots.at(p->index).GetImprovementType() == type;
+}
+
+// Linux XP2 RVA 0x2a3d620
+void AdjacentSpecialty::operator()(const Plot* p) const {
+    if (!p) return;
+    const auto& tile = world.yields.plots.at(p->index);
+    if (tile.GetOwner() == owner && tile.IsDistrictComplete() &&
+        world.specialty_districts.contains(tile.GetDistrictType())) found = true;
+}
+
+// Linux XP2 RVA 0x2a3d690
+bool valid_terrain::MatchesTerrain(const plot_yield::Terrain& row, Hash key) {
+    return row.hash == key;
+}
+
+// Linux XP2 RVA 0x2a3d6b0
+bool valid_terrain::MatchesImprovement(const plot_yield::Improvement& row, Hash key) {
+    return row.hash == key;
+}
+
+// Linux XP2 RVA 0x2a3d6d0
+bool valid_terrain::MatchesCivic(const civics::Civic& row, Hash key) {
+    return row.hash == key;
+}
+
+// Linux XP2 RVA 0x2a3d6f0
+bool valid_terrain::MatchesTechnology(Hash technology, Hash key) {
+    return technology == key;
+}
+
+// Linux XP2 RVA 0x2a3d940
+void AdjacentResource::operator()(const Plot* p) const {
+    if (p && !found) found |= rules.plots.at(p->index).resource == row;
+}
+
+// Linux XP2 RVA 0x2a3da40
+void RevealedResource::Sea(const Plot* p) const {
+    if (!rules.plots.at(p->index).IsWater(rules.defs)) return;
+    const Id id = rules.ReadRevealedResource(player, p->index);
+    if (id != -1 && rules.defs.resources.at(id).class_hash != plot_yield::artifact_class)
+        found = true;
+}
+
+// Linux XP2 RVA 0x2a3db90
+void RevealedResource::BonusOrLuxury(const Plot* p) const {
+    const Id id = rules.ReadRevealedResource(player, p->index);
+    if (id == -1) return;
+    const Hash kind = rules.defs.resources.at(id).class_hash;
+    if (kind == 0xa9f06a65 || kind == 0xa3fcd07b) found = true;
+}
+
+// Linux XP2 RVA 0x2a3dcd0
+void RevealedResource::Luxury(const Plot* p) const {
+    const Id id = rules.ReadRevealedResource(player, p->index);
+    if (id != -1 && rules.defs.resources.at(id).class_hash == 0xa9f06a65) found = true;
+}
+
+// Linux XP2 RVA 0x2a3dd40
+bool valid_feature::MatchesFeature(const plot_yield::Feature& row, Hash key) {
+    return row.hash == key;
+}
+
+// Linux XP2 RVA 0x2a3dd60
+bool valid_feature::MatchesImprovement(const plot_yield::Improvement& row, Hash key) {
+    return row.hash == key;
+}
+
+// Linux XP2 RVA 0x2a3dd80
+bool valid_feature::MatchesCivic(const civics::Civic& row, Hash key) {
+    return row.hash == key;
+}
+
+// Linux XP2 RVA 0x2a3dda0
+bool valid_feature::MatchesTechnology(Hash technology, Hash key) {
+    return technology == key;
+}
+
+void LoadPlacementRows(World& world, std::span<const PlacementRow> terrains,
+                       std::span<const PlacementRow> features, std::span<const Hash> technologies) {
+    const auto& defs = world.yields.defs;
+    const auto& grants = world.game.grants;
+    if (technologies.size() != grants.techs.definitions.size() ||
+        defs.improvements.size() != world.definitions.size())
+        throw std::invalid_argument("placement definition counts disagree");
+    const auto resolve = [](const auto& rows, Hash key, auto matches) {
+        const auto it = std::ranges::find_if(rows, [&](const auto& row) { return matches(row, key); });
+        return it == rows.end() ? -1 : Id(it - rows.begin());
+    };
+    const auto load = [&](auto rows, const auto& types, auto output, auto match_type,
+                          auto match_improvement, auto match_civic, auto match_tech) {
+        for (auto& def : world.definitions) (def.*output).clear();
+        for (const auto& row : rows) {
+            const Id type = resolve(types, row.type, match_type);
+            if (type == -1) continue;
+            const Id improvement = resolve(defs.improvements, row.improvement, match_improvement);
+            if (improvement == -1) continue;
+            const Id civic = row.civic ? resolve(grants.civics.definitions, *row.civic, match_civic) : -1;
+            const Id tech = row.tech ? resolve(technologies, *row.tech, match_tech) : -1;
+            (world.definitions[improvement].*output).push_back({type, tech, civic});
+        }
+    };
+    load(terrains, defs.terrains, &Improvement::terrains, valid_terrain::MatchesTerrain,
+         valid_terrain::MatchesImprovement, valid_terrain::MatchesCivic, valid_terrain::MatchesTechnology);
+    load(features, defs.features, &Improvement::features, valid_feature::MatchesFeature,
+         valid_feature::MatchesImprovement, valid_feature::MatchesCivic, valid_feature::MatchesTechnology);
+}
+
 // Linux XP2 RVA 0x2a3afe0
 bool World::ValidAdjacentResource(const Plot& p, Id type, Id player) const {
     const auto& row = definitions.at(type);
-    if (!adjacent_required(row)) return false;
-    bool result = false;
-    const auto visit = [&](Id index) {
-        yields.map.IterateNeighbors(p.location.x, p.location.y, 1, [&](const Plot* q) {
-            if (!q) return;
-            const auto& tile = yields.plots.at(q->index);
-            if (index != -1) {
-                // The native lambda captures the ValidAdjacentResource row index.
-                result |= tile.resource == index;
-                return;
-            }
-            if (row.sea_resource && !tile.IsWater(yields.defs)) return;
-            const auto id = yields.ReadRevealedResource(player, q->index);
-            if (id == -1) return;
-            const Hash kind = yields.defs.resources.at(id).class_hash;
-            if (row.sea_resource) result |= kind != plot_yield::artifact_class;
-            else result |= kind == 0xa9f06a65 || (row.bonus_or_luxury && kind == 0xa3fcd07b);
-        });
-    };
-    if (row.adjacent_resource_rows.empty()) visit(-1);
-    for (Id index : row.adjacent_resource_rows) {
-        if (index != -1 && !result) visit(index);
+    bool found = false;
+    if (!row.adjacent_resource_rows.empty()) {
+        for (Id index : row.adjacent_resource_rows) {
+            if (!found && index != -1)
+                yields.map.IterateNeighbors(&p, 1, AdjacentResource{yields, index, found});
+        }
+    } else {
+        const RevealedResource check{yields, player, found};
+        if (row.sea_resource) yields.map.IterateNeighbors(&p, 1, [&](auto q) { check.Sea(q); });
+        else if (row.bonus_or_luxury) yields.map.IterateNeighbors(&p, 1, [&](auto q) { check.BonusOrLuxury(q); });
+        else if (row.luxury) yields.map.IterateNeighbors(&p, 1, [&](auto q) { check.Luxury(q); });
     }
-    return result;
+    return found;
 }
 
 // Linux XP2 RVA 0x2a3abc0
@@ -339,9 +438,7 @@ bool World::CanHaveImprovement(const Plot& p, Id type, Id player, bool potential
     if (plot.IsCity(yields.defs) || tile.national_park || tile.flooded) return false;
     if (!row.same_adjacent) {
         bool same = false;
-        yields.map.IterateNeighbors(p.location.x, p.location.y, 1, [&](const Plot* q) {
-            if (q) same |= yields.plots.at(q->index).improvement == type;
-        });
+        yields.map.IterateNeighbors(&p, 1, AdjacentImprovement{yields, type, same});
         if (same) return false;
     }
 
@@ -377,9 +474,11 @@ bool World::CanHaveImprovement(const Plot& p, Id type, Id player, bool potential
         (plot.improvement != -1 && row.mode == Mode::ordinary))) return false;
     if ((row.minimum_appeal && yields.GetAppeal(p) < *row.minimum_appeal) ||
         (row.coast && !tile.coastal_land)) return false;
-    if (row.no_specialty && owner != -1 && neighbor(yields, p, [&](const auto& q) {
-        return q.owner == owner && q.IsDistrictComplete() && specialty_districts.contains(q.GetDistrictType());
-    })) return false;
+    if (row.no_specialty && owner != -1) {
+        bool found = false;
+        yields.map.IterateNeighbors(&p, 1, AdjacentSpecialty{*this, owner, found});
+        if (found) return false;
+    }
     if (row.mode == Mode::ordinary || !EconomicMode(player)) {
         if ((row.domain == Domain::land && plot.IsWater(yields.defs)) ||
             (row.domain == Domain::sea && !plot.IsWater(yields.defs))) return false;
@@ -704,6 +803,49 @@ void World::SetImprovementType(Id x, Id y, Id type, Id owner, Id direction, bool
 // Linux XP2 RVA 0x2a39190
 void World::SetImprovementType(const Plot* p, Id type, Id owner, Id direction, bool flag) {
     SetImprovementType(p, Parameters{type, owner, direction, flag});
+}
+
+// Linux XP2 RVA 0x2a3d150
+bool World::RestoreVisibility(const Plot& p) const {
+    const Id type = yields.plots.at(p.index).GetImprovementType();
+    if (type == -1) return true;
+    const auto& game_state = game.grants.game;
+    const auto* sight = game_state.visibility;
+    if (!sight || sight->AreVisibilityUpdateMessagesDisabled()) return true;
+    const Id observer = game_state.local_observer;
+    if (sight->GetRevealedImprovementType(observer, p.index) == type && plot_report) {
+        const auto state = sight->GetVisibility(observer).GetRevealedState(p.index);
+        plot_report(0xf391d7b3, p.location, static_cast<Id>(state));
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2a3d210
+bool World::RestoreVisibility() const {
+    for (Hash i = 0; i < yields.map.GetPlotCount(); ++i)
+        RestoreVisibility(*yields.map.GetPlot(Id(i)));
+    return true;
+}
+
+// Linux XP2 RVA 0x2a3d260
+bool World::SwapVisibility(Id previous) const {
+    if (previous == -1) return RestoreVisibility();
+    const auto& game_state = game.grants.game;
+    const Id observer = game_state.local_observer;
+    const auto* sight = game_state.visibility;
+    if (observer == previous || !sight) return true;
+    const auto& current = sight->GetVisibility(observer);
+    const auto& old = sight->GetVisibility(previous);
+    for (Hash i = 0; i < yields.map.GetPlotCount(); ++i) {
+        const Id type = sight->GetRevealedImprovementType(observer, Id(i));
+        const Id before = sight->GetRevealedImprovementType(previous, Id(i));
+        if (type == -1 && before == -1) continue;
+        const auto old_state = old.GetRevealedState(i);
+        const auto state = current.GetRevealedState(i);
+        if ((before != type || old_state != state) && plot_report)
+            plot_report(0xf391d7b3, yields.map.GetPlotXY(Id(i)), static_cast<Id>(state));
+    }
+    return true;
 }
 
 // Linux XP2 RVA 0x2a39380

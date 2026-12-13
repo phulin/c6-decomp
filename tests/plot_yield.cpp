@@ -550,6 +550,11 @@ void CheckAdjacency() {
     district.pillaged = true;
     Check(r.GetPlayerYieldFrom(0, &row, 2, &f.center) == 0, "pillaged real districts");
     const MapChange changes[]{{f.index(2), 1}, {f.index(3), 0}, {f.index(3), 1}, {f.index(4), 1}};
+    const auto& target = *r.map.GetPlot(f.index(3));
+    Check(!changes[0].MatchesOtherDistrictPlot(target) && changes[1].MatchesOtherDistrictPlot(target),
+          "generic district predicate ignores district type");
+    Check(changes[1].MatchesSpecificDistrictPlot(target) && !changes[3].MatchesSpecificDistrictPlot(target),
+          "specific district predicate compares only the plot");
     Check(r.GetPlayerYieldFrom(0, &row, 2, &f.center, changes) == 3, "first change per plot");
     f.neighbor(5).improvement = 0;
     f.neighbor(5).pillaged = true;

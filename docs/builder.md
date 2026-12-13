@@ -42,6 +42,35 @@ of visibility by prerequisite. Supply the boost rows and trigger dispatcher.
 The Iron test dispatches to the existing technology award function. General
 boost requirements and other subscribers remain external.
 
+## Placement definitions and observer changes
+
+`LoadPlacementRows` in [improvement_rules.hpp](../include/c6/improvement_rules.hpp)
+accepts prehashed terrain and feature placement rows. Supply the technology
+hashes in collection order and the civic hashes on their definitions. The
+loader performs the two sets of first-match scans from `0x2a398f0` and
+`0x2a3abc0` once, replacing the builder's resolved terrain and feature lists.
+It preserves row order within each improvement. Use valid prerequisite names
+or absent values. Malformed joins with conflicting name and reference fields
+are outside this representation. Reload after changing definitions. Player
+acquisitions are checked at placement time.
+
+The neighborhood predicates at `0x2a3d530` and `0x2a3d620` both use a
+center-inclusive radius of one. The second filters completed specialty
+districts by plot owner. Player-specific resource tests read the live reveal
+layer when bound. Class flags have priority in the order sea resource,
+bonus or luxury, then luxury alone. Explicit rows take precedence over all
+three flags.
+
+`RestoreVisibility` reports the current revealed state only for a matching
+remembered improvement. `SwapVisibility` takes the previous observer after
+the local observer changes. An absent previous observer triggers a full
+restore. Otherwise it compares both players' cached types and sight states
+in dense plot order. It reports differences even when updates are muted,
+skipping plots with no remembered improvement for either observer. Neither
+operation changes the caches. The reporting subscriber handles delivery.
+The [direct tests](../tests/builder.cpp) use synthetic definitions and sight
+layers. Static evidence comes from the pinned Linux XP2 disassembly.
+
 ## Economic rules
 
 Bind `World::economy` to a [monopoly manager](monopolies.md) sharing the same

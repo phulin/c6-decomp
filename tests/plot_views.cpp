@@ -2,7 +2,9 @@
 
 #include "c6/builder_operations.hpp"
 #include "c6/teleport_operations.hpp"
+#include "c6/random_events.hpp"
 #include "c6/unit_activation.hpp"
+#include "c6/volcano.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -416,6 +418,124 @@ void rivers() {
     check(v.IsFreshWater(), "adjacent fresh water feature");
 }
 
+void eruption_risk() {
+    Fixture f;
+    ResourceClimate resources{};
+    climate::Manager climate{resources, &f.yields};
+    random_events::Manager events{climate};
+    world::RandomEvents game;
+    auto& sites = game.volcanoes;
+    map_turn::RiverManager rivers{f.yields};
+    map_turn::VolcanoManager manager{f.terrain, game, events, rivers};
+    const auto center = f.p.index;
+    const auto first = f.neighbor(0);
+    const auto second = f.neighbor(1);
+    f.defs.yields = {{py::food}, {py::production}};
+    f.yields.features.changes[center] = {2};
+    sites.normal.push_back({3, center});
+    manager.Initialize(&f.map);
+    check(manager.parent == &f.map && sites.normal.empty() && f.yields.features.changes.empty() &&
+          f.terrain.volcanoes == &sites, "initialize binds and resets shared feature state");
+    game.configured_realism = 2;
+    events.definitions = {{0, random_events::volcano, 1}};
+    events.definitions.front().frequencies = {{2, 5}};
+    f.terrain.AddVolcano(first);
+    auto& site = sites.normal.front();
+    check(site.periods_q8.at(1) == 100 * 256 && site.affected_plots.size() == 7 &&
+          site.affected_plots.front() == first, "terrain placement stores live event data");
+    site.type = 4;
+    check(!manager.CanSufferEruption(-1) && manager.CanSufferEruption(center) &&
+          !manager.IsTileEruptionSusceptible(center) && !manager.IsActive(first) &&
+          !manager.IsActive(center), "inactive adjacent volcano still permits eruption risk");
+    site.active_since = 3;
+    check(manager.IsActive(first) && manager.IsTileEruptionSusceptible(center), "active neighbor");
+    site.eruptions = {{5, 3, 2}};
+    Id severity = -1, remaining = -1;
+    check(!manager.IsErupting(center, 6, &severity, &remaining) && severity == -1 && remaining == -1 &&
+          manager.IsErupting(first, 6, &severity, &remaining) && severity == 2 && remaining == 2,
+          "direct eruption dispatch and optional outputs");
+    f.terrain.AddNaturalWonderVolcano({second, f.neighbor(2)}, 7);
+    sites.wonders.front().eruptions = {{5, 2, 1}};
+    check(manager.GetVolcanoType(first) == 4 && manager.GetVolcanoType(second) == -1 &&
+          manager.GetVolcanoType(center) == -1 && manager.IsActive(second) &&
+          manager.IsErupting(second, 6, &severity) && severity == 1, "wonder dispatch");
+    check(manager.IsAffectedByEruption(center, 6, &severity, &remaining) && severity == 2 && remaining == 2,
+          "first erupting neighbor in direction order");
+    check(!manager.IsAffectedByEruption(second, 7) && manager.IsAffectedByEruption(center, 7),
+          "a volcano checks its own history exclusively");
+    py::River river{9, {center, first}};
+    rivers.rivers.push_back(&river);
+    check(!manager.IsAffectedByEruption(center, 6) && !manager.CanSufferEruption(center) &&
+          manager.IsAffectedByEruption(first, 6) && manager.IsTileEruptionSusceptible(center),
+          "flooding excludes neighboring damage but not active susceptibility");
+    rivers.rivers.clear();
+    f.live.impassable = true;
+    check(!manager.CanSufferEruption(center) && !manager.IsAffectedByEruption(center, 6) &&
+          !manager.IsTileEruptionSusceptible(center), "impassable plot excluded");
+    sites.normal.push_back({10, first});
+    sites.wonders.push_back({8, {first, center}});
+    f.terrain.volcano_by_plot[100] = {false, 0};
+    manager.RebuildVolcanoMap();
+    check(!f.terrain.IsVolcano(100) && f.terrain.volcano_by_plot.at(first) == std::pair{true, 1u} &&
+          f.terrain.volcano_by_plot.at(second) == std::pair{true, 0u} && manager.IsActive(center),
+          "rebuild clears stale entries and overlays wonders after normals");
+    climate.AddIce(center, 2);
+    events.AddPlotYield(center, 0, 3);
+    manager.plot_data.at(first).push_back(5);
+    manager.Uninitialize();
+    check(manager.parent == &f.map && sites.GetTotalVolcanoes() == 4, "uninitialize retains data");
+    manager.Reset();
+    check(!sites.GetTotalVolcanoes() && f.terrain.volcano_by_plot.empty() && climate.ice.empty() &&
+          f.yields.features.fallback == std::vector<Id>{0, 0} &&
+          f.yields.features.GetPlotYield(center, 0) == 0 && manager.plot_data.at(first).empty(),
+          "reset clears both per-plot stores, ice and both lists");
+}
+
+void wonder_notifications() {
+    Fixture f;
+    f.game.allocation = f.game.lists.ever_alive = {0, 1, 2};
+    f.sight.Initialize(8, 6, true, false);
+    f.yields.visibility = &f.sight;
+    ResourceClimate resources{};
+    climate::Manager climate{resources, &f.yields};
+    random_events::Manager events{climate};
+    events.alive_majors = {2, 0, 1};
+    events.definitions = {{0, random_events::volcano, 0}, {1, random_events::volcano, 1},
+                          {2, random_events::volcano, 2}, {3, random_events::volcano, 3}};
+    world::Volcanoes sites;
+    const auto revealed = f.neighbor(0);
+    sites.wonders = {{1, {f.p.index, revealed, f.neighbor(1)}}};
+    f.sight.SetGroupRevealed(visibility::combined, 2, revealed, true);
+    f.sight.SetGroupRevealed(visibility::combined, 1, revealed, true);
+    f.sight.SetGroupRevealed(visibility::combined, 0, f.neighbor(1), true);
+    std::vector<std::pair<Id, Hash>> sent;
+    events.effects.notify_wonder = [&](Id player, Hash notice, PlotCoord where, Id feature,
+                                       random_events::Damage damage, Id fertility) {
+        check(where == f.map.GetPlotXY(revealed) && feature == 1 && damage.tiles == 5 &&
+              damage.population == 2 && damage.units == 3 && fertility == 7, "wonder notification payload");
+        sent.emplace_back(player, notice);
+    };
+    for (Id type : {-1, 0, 1, 2, 3}) events.SendNaturalWonderNotification(sites, 1, type, {5, 2, 3}, 7);
+    events.SendNaturalWonderNotification(sites, 9, 0, {}, 1);
+    check(sent == decltype(sent){{2, 0xab83acad}, {1, 0xab83acad}, {2, 0xdc849c3b}, {1, 0xdc849c3b},
+                                  {2, 0x458dcd81}, {1, 0x458dcd81}},
+          "first revealed wonder tile determines recipients across all three severities");
+    map_turn::FeatureManager features{f.yields};
+    events.features = &features;
+    random_events::HistoricalEvent record;
+    record.start_turn = 6;
+    sent.clear();
+    events.effects.notify_wonder = [&](Id player, Hash notice, PlotCoord, Id, random_events::Damage, Id) {
+        check(record.start_plot == -1 && sites.wonders.front().IsErupting(6),
+              "eruption history precedes notifications and event location follows them");
+        sent.emplace_back(player, notice);
+    };
+    const auto before = f.gameplay.calls;
+    events.TriggerNaturalWonderEvent(sites, {.type = 1, .feature = 1}, record, f.gameplay);
+    check(sent == decltype(sent){{2, 0xdc849c3b}, {1, 0xdc849c3b}} && record.start_plot == f.p.index &&
+          before == f.gameplay.calls, "eruption dispatch with no damage or fertility rolls");
+}
+
 void initialize() {
     Fixture f;
     const Id i = f.p.index;
@@ -464,6 +584,8 @@ int main() {
         resources();
         boundaries();
         rivers();
+        eruption_risk();
+        wonder_notifications();
         initialize();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

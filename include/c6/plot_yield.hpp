@@ -461,6 +461,8 @@ struct PlotInput {
 struct MapChange {
     Index plot, district;
     [[nodiscard]] bool MatchesPlot(const Map::Plot& target) const;
+    [[nodiscard]] bool MatchesOtherDistrictPlot(const Map::Plot&) const;
+    [[nodiscard]] bool MatchesSpecificDistrictPlot(const Map::Plot&) const;
 };
 
 struct Contribution {

@@ -1,6 +1,6 @@
 #include "c6/weather.hpp"
 #include "c6/player_grants.hpp"
-#include "c6/builder.hpp"
+#include "c6/improvement_rules.hpp"
 #include "c6/luxury.hpp"
 #include "c6/great_grants.hpp"
 #include "c6/eras.hpp"
@@ -522,6 +522,165 @@ void eligibility() {
     check(!legal(), "incomplete district blocks construction");
 }
 
+void placement_rows() {
+    Fixture f;
+    auto& w = f.w;
+    auto& defs = f.defs;
+    const Hash civic = init::MakeHash("CIVIC_CODE_OF_LAWS");
+    f.culture.definitions.front().hash = civic;
+    const Hash technology = init::MakeHash("TECH_IRRIGATION");
+    const Hash techs[]{101, technology, 103, 104, 105};
+    const Hash key = defs.improvements[farm].hash;
+    const auto& culture = f.culture.definitions.front();
+    check(valid_terrain::MatchesTerrain(defs.terrains[1], 101) &&
+          !valid_terrain::MatchesTerrain(defs.terrains[0], 101), "terrain hash");
+    check(valid_terrain::MatchesImprovement(defs.improvements[farm], key) &&
+          !valid_terrain::MatchesImprovement(defs.improvements[mine], key), "terrain improvement hash");
+    check(valid_terrain::MatchesCivic(culture, civic) && !valid_terrain::MatchesCivic(culture, 0),
+          "terrain prerequisite civic hash");
+    check(valid_terrain::MatchesTechnology(technology, technology) &&
+          !valid_terrain::MatchesTechnology(technology, 0), "terrain prerequisite technology hash");
+    check(valid_feature::MatchesFeature(defs.features[0], 200) &&
+          !valid_feature::MatchesFeature(defs.features[1], 200), "feature hash");
+    check(valid_feature::MatchesImprovement(defs.improvements[farm], key) &&
+          !valid_feature::MatchesImprovement(defs.improvements[mine], key), "feature improvement hash");
+    check(valid_feature::MatchesCivic(culture, civic) && !valid_feature::MatchesCivic(culture, 0),
+          "feature prerequisite civic hash");
+    check(valid_feature::MatchesTechnology(technology, technology) &&
+          !valid_feature::MatchesTechnology(technology, 0), "feature prerequisite technology hash");
+
+    defs.terrains.push_back({100});
+    const PlacementRow terrains[]{{key, 999}, {key, 100, civic, technology}, {key, 100}};
+    const PlacementRow features[]{{0, 200}, {key, 200, civic, technology}, {key, 200}};
+    LoadPlacementRows(w, terrains, features, techs);
+    const auto& row = w.definitions.at(farm);
+    check(row.terrains.size() == 2 && row.terrains[0].type == 0 && row.features.size() == 2 &&
+          row.features[0].tech == irrigation && row.features[0].civic == 0,
+          "first collection index and ordered prerequisite rows");
+    f.plot.resource = -1;
+    const auto legal = [&] { return w.CanHaveImprovement(f.p, farm, 0, false); };
+    check(!legal() && !w.ValidFeature(0, farm, 0), "failed civic stops before second matching row");
+    check(w.ValidFeature(-1, farm, 0) && w.CanHaveImprovement(f.p, farm, -1, false),
+          "no player skips gated row");
+    f.roster().culture.acquired[0] = true;
+    check(!legal() && !w.ValidFeature(0, farm, 0), "technology still required");
+    f.roster().techs.acquired[irrigation] = true;
+    check(legal() && w.ValidFeature(0, farm, 0), "placement uses the bound grants");
+    f.plot.terrain = 3;
+    check(!legal(), "duplicate terrain hash resolves to first index");
+    f.plot.feature = 0;
+    check(legal(), "feature before terrain");
+}
+
+void placement_visitors() {
+    Fixture f;
+    auto& w = f.w;
+    bool found = false;
+    const AdjacentImprovement improvement{f.yields, farm, found};
+    improvement(nullptr);
+    improvement(&f.p);
+    check(!found, "empty improvement");
+    f.plot.improvement = farm;
+    improvement(&f.p);
+    f.plot.improvement = -1;
+    improvement(&f.p);
+    check(found, "improvement result retained");
+    found = false;
+    const AdjacentSpecialty specialty{w, 0, found};
+    w.specialty_districts.insert(1);
+    py::DistrictState district{1, false};
+    f.plot.district = &district;
+    specialty(nullptr);
+    specialty(&f.p);
+    check(!found, "incomplete specialty ignored");
+    district.complete = true;
+    f.plot.owner = 1;
+    specialty(&f.p);
+    check(!found, "foreign specialty ignored");
+    f.plot.owner = 0;
+    specialty(&f.p);
+    check(found, "owned completed specialty");
+    found = false;
+    const AdjacentResource resource{f.yields, tobacco, found};
+    resource(nullptr);
+    f.plot.resource = iron;
+    resource(&f.p);
+    check(!found, "explicit resource reads raw type");
+    f.plot.resource = tobacco;
+    resource(&f.p);
+    check(found, "explicit resource row matches");
+    const RevealedResource revealed{f.yields, 0, found};
+    found = false;
+    revealed.Sea(&f.p);
+    check(!found, "land rejects revealed sea resource");
+    f.plot.terrain = 2;
+    f.defs.resources[tobacco].class_hash = py::artifact_class;
+    revealed.Sea(&f.p);
+    check(!found, "artifacts excluded");
+    f.defs.resources[tobacco].class_hash = 0xa3fcd07b;
+    revealed.Sea(&f.p);
+    check(found, "sea bonus");
+    found = false;
+    revealed.Luxury(&f.p);
+    check(!found, "bonus is not luxury");
+    revealed.BonusOrLuxury(&f.p);
+    check(found, "bonus qualifies");
+    found = false;
+    (*f.viewer.revealed)[f.p.index] = iron;
+    revealed.BonusOrLuxury(&f.p);
+    check(!found, "strategic excluded");
+    (*f.viewer.revealed)[f.p.index] = tobacco;
+    f.defs.resources[tobacco].class_hash = 0xa9f06a65;
+    revealed.Luxury(&f.p);
+    check(found, "revealed luxury qualifies");
+}
+
+void visibility_changes() {
+    Fixture f;
+    auto& game = f.game;
+    game.allocation = game.lists.ever_alive = {0, 1};
+    visibility::Manager sight{game};
+    game.visibility = &sight;
+    sight.Initialize(44, 26, true, false);
+    game.local_observer = 1;
+    const Id i = f.p.index;
+    f.plot.improvement = farm;
+    auto& w = f.w;
+    using Reports = std::vector<std::pair<Id, Id>>;
+    Reports reports;
+    w.plot_report = [&](Hash event, PlotCoord location, Id state) {
+        check(event == 0xf391d7b3, "visibility report kind");
+        reports.emplace_back(f.map.GetPlotIndex(location), state);
+    };
+    sight.SetRevealedImprovementType(1, i, mine);
+    check(w.RestoreVisibility(f.p) && reports.empty(), "stale observer memory");
+    sight.SetRevealedImprovementType(1, i, farm);
+    sight.SetGroupRevealed(visibility::combined, 1, i, true);
+    sight.SetRevealedImprovementType(0, i, farm);
+    game.visibility_disabled = true;
+    check(w.RestoreVisibility(f.p) && reports.empty(), "disabled observer messages");
+    game.visibility_disabled = false;
+    check(w.RestoreVisibility(f.p) && reports == Reports{{i, 1}}, "revealed match");
+    reports.clear();
+    f.yields.plots[i - 1].improvement = mine;
+    sight.SetRevealedImprovementType(1, i - 1, mine);
+    sight.SetRevealedImprovementType(0, i - 1, plantation);
+    sight.SetRevealedImprovementType(0, i + 1, farm);
+    sight.SetGroupRevealed(visibility::combined, 1, i + 2, true);
+    sight.SetRevealedImprovementType(0, i + 3, mine);
+    sight.SetRevealedImprovementType(1, i + 3, mine);
+    check(w.RestoreVisibility() && reports == Reports{{i - 1, 0}, {i, 1}}, "dense restore order");
+    reports.clear();
+    check(w.SwapVisibility(-1) && reports == Reports{{i - 1, 0}, {i, 1}}, "no old observer");
+    reports.clear();
+    check(w.SwapVisibility(1) && reports.empty(), "same observer");
+    game.visibility_disabled = true;
+    check(w.SwapVisibility(0) && reports == Reports{{i - 1, 0}, {i, 1}, {i + 1, 0}},
+          "swap reports type and sight differences with at least one remembered improvement");
+    check(sight.GetRevealedImprovementType(0, i + 1) == farm &&
+          sight.GetRevealedImprovementType(1, i + 1) == -1, "restoration leaves memory intact");
+}
+
 void adjacency() {
     Fixture f;
     auto& w = f.w;
@@ -1028,6 +1187,9 @@ int main() {
         previews();
         business();
         eligibility();
+        placement_rows();
+        placement_visitors();
+        visibility_changes();
         adjacency();
         placement();
         revealed_improvements();

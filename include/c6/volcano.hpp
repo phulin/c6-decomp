@@ -1,0 +1,39 @@
+#pragma once
+
+#include "c6/map_turn.hpp"
+
+namespace c6::map_turn {
+
+struct StoreVolcanoPlot {
+    std::vector<Id>& plots;
+    void operator()(const Map::Plot*) const;
+};
+
+struct NamedVolcano {
+    Id type;
+    bool operator()(const world::Volcano&) const;
+};
+
+// Bind the feature component's plot lookup to the same lists used at turn end.
+struct VolcanoManager {
+    terrain::Builder& terrain;
+    world::RandomEvents& world;
+    random_events::Manager& events;
+    const RiverManager& rivers;
+    const Map* parent = nullptr;
+    std::vector<std::vector<Id>> plot_data{};
+
+    void Initialize(const Map*);
+    void Uninitialize();
+    void Reset();
+    void RebuildVolcanoMap();
+    [[nodiscard]] Id GetVolcanoType(Id plot) const;
+    [[nodiscard]] bool CanSufferEruption(Id plot) const;
+    [[nodiscard]] bool IsActive(Id plot) const;
+    [[nodiscard]] bool IsErupting(Id plot, Id turn, Id* severity = nullptr, Id* remaining = nullptr) const;
+    [[nodiscard]] bool IsAffectedByEruption(Id plot, Id turn, Id* severity = nullptr,
+                                            Id* remaining = nullptr) const;
+    [[nodiscard]] bool IsTileEruptionSusceptible(Id plot) const;
+};
+
+} // namespace c6::map_turn

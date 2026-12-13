@@ -27,3 +27,15 @@ Flood and eruption damage signals precede summing results over living players. S
 The [function records](functions/random_events.tsv) link each method to a direct [C++ check](../tests/random_events.cpp). The supplied Linux research under `c6-re/evidence/linux` includes `round-random-events-source.json`, `round-random-events-population-source.json`, `round-random-event-trigger-source.json`, `round-random-event-application-source.json` and `river-flood-dependency-source-1.json`. The [inventory](inventory.md) samples compilation and application below `0x2a0f470`. Disassembly and debug types from build 15296837, Linux XP2 SHA-256 `a0b6611f45ed28fa7bf6e18d608cafddbdd5b1c20cfd880cb50937af731c1faa`, establish field identities, instruction order, signed integer operations and float conversions. The sparse edit at `0x2dd8f10` also explains the fallback for invalid plots.
 
 These are synthetic tests with fixed RNG states and supplied dependencies. No live engine or recorded end-state comparison was made for these functions.
+
+## Natural wonder notifications
+
+Bind `effects.notify_wonder`, the ordered living major players and the plot
+yield rules' visibility manager to dispatch individual eruption notifications.
+`0x2dd78e0` visits footprint tiles until at least one major has revealed the
+tile. Every major who has revealed that tile receives the notice in roster
+order. Later tiles are skipped. The three severity hashes and the damage and
+fertility arguments come from the pinned Linux XP2 disassembly. The
+[direct test](../tests/plot_views.cpp) uses synthetic sight layers. The
+subscriber supplies presentation. Without this binding the event retains
+the general notification callback.

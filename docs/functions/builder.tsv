@@ -18,6 +18,23 @@ rva	implementation	test	status	limits
 0x2a3abc0	c6::builder::World::ValidFeature	tests/builder.cpp eligibility	implemented	Resolved feature, improvement, civic and technology references.
 0x2a3afe0	c6::builder::World::ValidAdjacentResource	tests/builder.cpp adjacency	implemented	Explicit row indices, class hashes and revealed layer.
 0x2a3b270	c6::builder::World::CanBuildImprovement	tests/builder.cpp eligibility	implemented	Supplied city and player allowances and trainability.
+0x2a3d150	c6::builder::World::RestoreVisibility(Plot const&)	tests/builder.cpp visibility_changes	implemented	Initialized observer visibility and optional plot reporting subscriber.
+0x2a3d210	c6::builder::World::RestoreVisibility()	tests/builder.cpp visibility_changes	implemented	Initialized observer visibility and optional plot reporting subscriber.
+0x2a3d260	c6::builder::World::SwapVisibility	tests/builder.cpp visibility_changes	implemented	Initialized observer visibility and optional plot reporting subscriber.
+0x2a3d530	c6::builder::AdjacentImprovement::operator()	tests/builder.cpp placement_visitors	implemented	-
+0x2a3d620	c6::builder::AdjacentSpecialty::operator()	tests/builder.cpp placement_visitors	implemented	Resolved specialty district set.
+0x2a3d690	c6::builder::valid_terrain::MatchesTerrain	tests/builder.cpp placement_rows	implemented	Prehashed name.
+0x2a3d6b0	c6::builder::valid_terrain::MatchesImprovement	tests/builder.cpp placement_rows	implemented	Prehashed name.
+0x2a3d6d0	c6::builder::valid_terrain::MatchesCivic	tests/builder.cpp placement_rows	implemented	Prehashed name.
+0x2a3d6f0	c6::builder::valid_terrain::MatchesTechnology	tests/builder.cpp placement_rows	implemented	Prehashed name. Technology hashes supplied in collection order.
+0x2a3d940	c6::builder::AdjacentResource::operator()	tests/builder.cpp placement_visitors	implemented	-
+0x2a3da40	c6::builder::RevealedResource::Sea	tests/builder.cpp placement_visitors	implemented	Initialized revealed resource indices and class hashes.
+0x2a3db90	c6::builder::RevealedResource::BonusOrLuxury	tests/builder.cpp placement_visitors	implemented	Initialized revealed resource indices and class hashes.
+0x2a3dcd0	c6::builder::RevealedResource::Luxury	tests/builder.cpp placement_visitors	implemented	Initialized revealed resource indices and class hashes.
+0x2a3dd40	c6::builder::valid_feature::MatchesFeature	tests/builder.cpp placement_rows	implemented	Prehashed name.
+0x2a3dd60	c6::builder::valid_feature::MatchesImprovement	tests/builder.cpp placement_rows	implemented	Prehashed name.
+0x2a3dd80	c6::builder::valid_feature::MatchesCivic	tests/builder.cpp placement_rows	implemented	Prehashed name.
+0x2a3dda0	c6::builder::valid_feature::MatchesTechnology	tests/builder.cpp placement_rows	implemented	Prehashed name. Technology hashes supplied in collection order.
 0x2a3ddc0	c6::builder::Parameters::Parameters	tests/builder.cpp placement	implemented	Final flag preserved for subscribers.
 0x2a3e820	c6::builder::Tile::SetDirection	tests/builder.cpp placement	implemented	Direction property represented by optional unsigned mask.
 0x2a78b50	c6::builder::Player::IsCultureBombTrigger	tests/builder.cpp effects	implemented	Resolved improvement references in trigger order.

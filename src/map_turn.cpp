@@ -2,8 +2,12 @@
 
 #include "c6/disaster_damage.hpp"
 #include "c6/plot_yield.hpp"
+#include "c6/random_events.hpp"
+#include "c6/terrain.hpp"
+#include "c6/volcano.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <stdexcept>
 
 namespace c6 {
@@ -57,7 +61,214 @@ Id count_eruptions(const std::vector<world::Eruption>& eruptions, Id severity) {
     }));
 }
 
+Id divide_q8(Id a, Id b) {
+    if (!b) throw std::domain_error("zero eruption period divisor");
+    return Id((std::int64_t{a} * 256) / b);
+}
+
 } // namespace
+
+namespace map_turn {
+
+// Linux XP2 RVA 0x2dd86a0
+void StoreVolcanoPlot::operator()(const Map::Plot* plot) const {
+    plots.push_back(plot->index);
+}
+
+// Linux XP2 RVA 0x2dd86d0
+bool NamedVolcano::operator()(const world::Volcano& row) const {
+    return row.type == type;
+}
+
+} // namespace map_turn
+
+namespace world {
+
+// Linux XP2 RVA 0x2dd9a40
+bool Volcano::IsNaturalWonder() const { return false; }
+
+// Linux XP2 RVA 0x2dd9a80
+bool NaturalWonderVolcano::IsNaturalWonder() const { return true; }
+
+// Linux XP2 RVA 0x2dd9610
+const std::vector<Id>& Volcano::GetEruptionPeriods() const { return periods_q8; }
+
+// Linux XP2 RVA 0x2dd1e90
+void Volcano::StoreVolcanoData(const Map& map, const RandomEvents& game,
+                               const random_events::Manager& events) {
+    if (plot == -1) return;
+    const auto* center = map.GetPlot(plot);
+    if (!center) throw std::out_of_range("volcano plot");
+    map.IterateNeighbors(center, 1, map_turn::StoreVolcanoPlot{affected_plots});
+    const Id turns = Id(std::uint32_t(game.GetExpectedGameTurns()) << 8);
+    const Id setting = game.configured_realism;
+    for (const auto& row : events.definitions) {
+        if (row.effect_operator != random_events::volcano) continue;
+        const Id severity = row.severity;
+        while (severity >= std::ssize(periods_q8)) {
+            periods_q8.push_back(-256);
+            chances_q8.push_back(0);
+        }
+        const float frequency = events.GetFrequency(setting, row.type);
+        if (!(frequency > 0)) continue;
+        const float whole = std::floor(frequency);
+        if (whole >= 0x1p31f) throw std::domain_error("invalid eruption frequency");
+        const auto raw = Id((std::uint32_t(whole) << 8) | std::uint32_t((frequency - whole) * 256));
+        periods_q8.at(severity) = divide_q8(turns, raw);
+        chances_q8.at(severity) = divide_q8(100 * 256, periods_q8[severity]);
+    }
+}
+
+// Linux XP2 RVA 0x2dd5d50
+const Volcano* Volcanoes::GetVolcano(Id type) const {
+    const auto it = std::ranges::find_if(normal, map_turn::NamedVolcano{type});
+    return it == normal.end() ? nullptr : &*it;
+}
+
+// Linux XP2 RVA 0x2dd5e00
+Id Volcanoes::GetVolcanoTypeAtIndex(std::uint32_t index) const {
+    return index < normal.size() ? normal[index].type : -1;
+}
+
+// Linux XP2 RVA 0x2dd5f60
+std::vector<Id> Volcanoes::GetVolcanosEffecting(Id plot) const {
+    std::vector<Id> result;
+    for (const auto& volcano : normal) {
+        const auto& plots = volcano.GetAffectedPlots();
+        if (std::ranges::find(plots, plot) != plots.end()) result.push_back(volcano.type);
+    }
+    return result;
+}
+
+// Linux XP2 RVA 0x2dd6a70
+Id Volcanoes::GetVolcanicPeriod(Id plot, Id minimum_severity) const {
+    if (minimum_severity < 0) throw std::out_of_range("negative eruption severity");
+    Id chance = 0;
+    for (Id type : GetVolcanosEffecting(plot)) {
+        // Even unnamed sites repeat the first matching type's period vector.
+        const auto& periods = GetVolcano(type)->GetEruptionPeriods();
+        for (Id i = minimum_severity; i < std::ssize(periods); ++i)
+            chance = Id(std::uint32_t(chance) + divide_q8(100 * 256, periods[i]));
+    }
+    return chance > 0 ? divide_q8(100 * 256, chance) : -256;
+}
+
+// Linux XP2 RVA 0x2dd9b50
+std::uint32_t Volcanoes::GetNumVolcanoes() const { return normal.size(); }
+
+// Linux XP2 RVA 0x2dd9b60
+std::uint32_t Volcanoes::GetNumNaturalWonderVolcanoes() const { return wonders.size(); }
+
+// Linux XP2 RVA 0x2dd6510
+std::uint32_t Volcanoes::GetTotalVolcanoes() const {
+    return std::uint32_t(GetNumNormalVolcanoes(false)) + GetNumNaturalWonderVolcanoes();
+}
+
+} // namespace world
+
+namespace map_turn {
+
+// Linux XP2 RVA 0x2dd2ea0
+void VolcanoManager::Initialize(const Map* map) {
+    parent = map;
+    Reset();
+}
+
+// Linux XP2 RVA 0x2dd2eb0
+void VolcanoManager::Uninitialize() {}
+
+// Linux XP2 RVA 0x2dd2ec0
+void VolcanoManager::Reset() {
+    auto& rules = terrain.world.build.yields;
+    rules.features.fallback.assign(rules.defs.yields.size(), 0);
+    rules.features.changes.clear();
+    plot_data.assign(rules.map.GetPlotCount(), {});
+    world.volcanoes.normal.clear();
+    world.volcanoes.wonders.clear();
+    events.climate.ice.clear();
+    terrain.volcano_by_plot.clear();
+    terrain.volcanoes = &world.volcanoes;
+    terrain.store_volcano_data = [&map = rules.map, &game = world, &manager = events](world::Volcano& site) {
+        site.StoreVolcanoData(map, game, manager);
+    };
+}
+
+// Linux XP2 RVA 0x2dd32b0
+void VolcanoManager::RebuildVolcanoMap() {
+    auto& lookup = terrain.volcano_by_plot;
+    lookup.clear();
+    const auto& sites = world.volcanoes;
+    for (std::uint32_t i = 0; i < sites.GetNumVolcanoes(); ++i)
+        lookup[sites.normal[i].plot] = {false, i};
+    for (std::uint32_t i = 0; i < sites.GetNumNaturalWonderVolcanoes(); ++i)
+        for (Id plot : sites.wonders[i].plots) lookup[plot] = {true, i};
+}
+
+namespace {
+
+template<class Predicate>
+bool at_volcano(const terrain::Builder::VolcanoAt& site, Predicate check) {
+    if (const auto* normal = std::get_if<const world::Volcano*>(&site)) return check(**normal);
+    if (const auto* wonder = std::get_if<const world::NaturalWonderVolcano*>(&site)) return check(**wonder);
+    return false;
+}
+
+template<class Predicate>
+bool adjacent_volcano(const terrain::Builder& terrain, Id plot, const RiverManager* rivers,
+                      Predicate check) {
+    const auto& rules = terrain.world.build.yields;
+    const auto* p = rules.map.GetPlot(plot);
+    if (!p || rules.plots.at(plot).impassable || (rivers && rivers->CanBeFlooded(plot))) return false;
+    for (Id direction = 0; direction < 6; ++direction) {
+        const auto* other = rules.map.GetAdjacentPlot(p->location, direction);
+        if (other && terrain.IsVolcano(other->index) && check(other->index)) return true;
+    }
+    return false;
+}
+
+} // namespace
+
+// Linux XP2 RVA 0x2dd5e50
+Id VolcanoManager::GetVolcanoType(Id plot) const {
+    const auto site = terrain.GetVolcanoAt(plot);
+    if (at_volcano(site, [](const auto& v) { return v.IsNaturalWonder(); })) return -1;
+    const auto* normal = std::get_if<const world::Volcano*>(&site);
+    return normal ? (*normal)->type : -1;
+}
+
+// Linux XP2 RVA 0x2dd6680
+bool VolcanoManager::CanSufferEruption(Id plot) const {
+    return adjacent_volcano(terrain, plot, &rivers, [](Id) { return true; });
+}
+
+// Linux XP2 RVA 0x2dd6760
+bool VolcanoManager::IsActive(Id plot) const {
+    return at_volcano(terrain.GetVolcanoAt(plot), [](const auto& v) { return v.IsActive(); });
+}
+
+// Linux XP2 RVA 0x2dd6790
+bool VolcanoManager::IsErupting(Id plot, Id turn, Id* severity, Id* remaining) const {
+    return at_volcano(terrain.GetVolcanoAt(plot), [&](const auto& v) {
+        return v.IsErupting(turn, severity, remaining);
+    });
+}
+
+// Linux XP2 RVA 0x2dd67e0
+bool VolcanoManager::IsAffectedByEruption(Id plot, Id turn, Id* severity, Id* remaining) const {
+    const auto site = terrain.GetVolcanoAt(plot);
+    if (!std::holds_alternative<std::monostate>(site))
+        return at_volcano(site, [&](const auto& v) { return v.IsErupting(turn, severity, remaining); });
+    return adjacent_volcano(terrain, plot, &rivers, [&](Id other) {
+        return IsErupting(other, turn, severity, remaining);
+    });
+}
+
+// Linux XP2 RVA 0x2dd69a0
+bool VolcanoManager::IsTileEruptionSusceptible(Id plot) const {
+    return adjacent_volcano(terrain, plot, nullptr, [&](Id other) { return IsActive(other); });
+}
+
+} // namespace map_turn
 
 namespace world {
 

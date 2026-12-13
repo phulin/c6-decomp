@@ -207,6 +207,9 @@ struct World {
     void OnImprovementConstructed(const Plot&, Id type, const Boost&);
 
     void SetImprovementOwner(const Plot&, Id owner);
+    bool RestoreVisibility(const Plot&) const;
+    bool RestoreVisibility() const;
+    bool SwapVisibility(Id previous) const;
     bool RestoreVisualState(const Plot&);
     [[nodiscard]] const visibility::Instance* GetLocalPlayerVisibility() const;
     void ReportObserver(skip_turn::Manager&, const StartingUnit&) const;

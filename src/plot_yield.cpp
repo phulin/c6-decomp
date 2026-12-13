@@ -621,6 +621,16 @@ bool Rules::IsBonusValid(Index player, const Adjacency* row) const {
     return true;
 }
 
+// Linux XP2 RVA 0x2a41070
+bool MapChange::MatchesOtherDistrictPlot(const Map::Plot& target) const {
+    return plot == target.index;
+}
+
+// Linux XP2 RVA 0x2a41090
+bool MapChange::MatchesSpecificDistrictPlot(const Map::Plot& target) const {
+    return plot == target.index;
+}
+
 // Linux XP2 RVA 0x2a3f150
 Index Rules::GetPlayerYieldFrom(Index player, const Adjacency* row, Index yield,
     const Map::Plot* plot, std::span<const MapChange> changes, std::vector<Index>* tiles) const {
@@ -666,7 +676,9 @@ Index Rules::GetPlayerYieldFrom(Index player, const Adjacency* row, Index yield,
         }
         const auto district = other.GetDistrictType();
         if (row->other_district && other.owner == player && district != -1) {
-            const auto found = std::ranges::find(changes, neighbor->index, &MapChange::plot);
+            const auto found = std::ranges::find_if(changes, [&](const MapChange& change) {
+                return change.MatchesOtherDistrictPlot(*neighbor);
+            });
             if (found != changes.end() && found->district == district) {
                 contribute();
             }
@@ -693,7 +705,9 @@ Index Rules::GetPlayerYieldFrom(Index player, const Adjacency* row, Index yield,
         }
         if (row->district != -1) {
             if (!changes.empty()) {
-                const auto found = std::ranges::find(changes, neighbor->index, &MapChange::plot);
+                const auto found = std::ranges::find_if(changes, [&](const MapChange& change) {
+                    return change.MatchesSpecificDistrictPlot(*neighbor);
+                });
                 if (found != changes.end() && found->district == row->district) {
                     contribute();
                 }

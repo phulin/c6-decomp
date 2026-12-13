@@ -2,6 +2,7 @@
 #include "c6/fallout.hpp"
 #include "c6/production.hpp"
 #include "c6/weather.hpp"
+#include "c6/visibility.hpp"
 
 #include <algorithm>
 #include <limits>
@@ -618,6 +619,30 @@ void Manager::TriggerVolcanoEvent(world::Volcanoes& sites, const PossibleEvent& 
     record_site(*this, event, record, plot, damage, fertility);
 }
 
+// Linux XP2 RVA 0x2dd78e0
+void Manager::SendNaturalWonderNotification(const world::Volcanoes& sites, Id wonder,
+                                             Id type, Damage damage, Id fertility) const {
+    const auto* row = find_event(*this, type);
+    constexpr Hash notices[] = {0xab83acad, 0xdc849c3b, 0x458dcd81};
+    if (!row || Hash(row->severity) >= std::size(notices) || !effects.notify_wonder) return;
+    const auto& plots = sites.GetNaturalWonderVolcanoLocation(wonder);
+    if (plots.empty() || alive_majors.empty()) return;
+    const auto& rules = map_rules(*this);
+    if (!rules.visibility) throw std::logic_error("missing natural wonder notification visibility");
+    const Hash notice = notices[row->severity];
+    for (Id plot : plots) {
+        const auto location = rules.map.GetPlotXY(plot);
+        bool sent = false;
+        for (Id player : alive_majors) {
+            if (!rules.visibility->GetVisibility(player).IsRevealed(location)) continue;
+            effects.notify_wonder(player, notice, location, wonder, damage, fertility);
+            sent = true;
+        }
+        // First revealed footprint tile wins for the entire major player list.
+        if (sent) return;
+    }
+}
+
 // Linux XP2 RVA 0x2dd70a0
 void Manager::TriggerNaturalWonderEvent(world::Volcanoes& sites, const PossibleEvent& event,
                                         HistoricalEvent& record, Random& gameplay) {
@@ -625,7 +650,8 @@ void Manager::TriggerNaturalWonderEvent(world::Volcanoes& sites, const PossibleE
     EruptVolcanoNaturalWonders(sites, event.feature, event.type, record.start_turn, damage, gameplay);
     Id fertility = 0;
     SpreadNaturalWondersYields(sites, event.feature, event.type, fertility, gameplay);
-    if (effects.notify) effects.notify(event, false, damage, fertility);
+    if (effects.notify_wonder) SendNaturalWonderNotification(sites, event.feature, event.type, damage, fertility);
+    else if (effects.notify) effects.notify(event, false, damage, fertility);
     const auto plot = sites.GetNaturalWonderVolcanoLocation(event.feature).at(0);
     record_site(*this, event, record, plot, damage, fertility);
 }

@@ -120,6 +120,8 @@ struct MapEffects {
     std::function<bool(Id plot)> visible{};
     std::function<void(Id plot, Id yield, Id amount)> report_yield{};
     std::function<void(const PossibleEvent&, bool prevented, Damage, Id fertility)> notify{};
+    // Player, severity-specific notification hash, location, feature, damage and fertility.
+    std::function<void(Id, Hash, PlotCoord, Id, Damage, Id)> notify_wonder{};
 };
 
 struct Manager {
@@ -180,6 +182,8 @@ struct Manager {
     void EruptVolcano(world::Volcanoes&, Id volcano, Id type, Id turn, Damage&, Random&);
     void EruptVolcanoNaturalWonders(world::Volcanoes&, Id wonder, Id type, Id turn, Damage&, Random&);
     void TriggerVolcanoEvent(world::Volcanoes&, const PossibleEvent&, HistoricalEvent&, Random&);
+    void SendNaturalWonderNotification(const world::Volcanoes&, Id wonder, Id type,
+                                       Damage, Id fertility) const;
     void TriggerNaturalWonderEvent(world::Volcanoes&, const PossibleEvent&, HistoricalEvent&, Random&);
     void ApplyEvent(world::RandomEvents&, const PossibleEvent&, Id turn, Random& gameplay);
 
