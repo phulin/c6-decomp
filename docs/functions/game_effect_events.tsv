@@ -1,0 +1,17 @@
+rva	implementation	test	status	limits
+0x23289f0	c6::modifiers::ObjectPool::ClearObjects	tests/game_effect_events.cpp pool	implemented	-
+0x2335030	c6::modifiers::ObjectPool::ObjectPool	tests/game_effect_events.cpp pool	implemented	-
+0x23350c0	c6::modifiers::ObjectPool::GetNextInstanceId	tests/game_effect_events.cpp pool	implemented	-
+0x23350d0	c6::modifiers::ObjectPool::SetNextInstanceId	tests/game_effect_events.cpp pool	implemented	-
+0x23350e0	c6::modifiers::ObjectPool::Trim	tests/game_effect_events.cpp pool	implemented	-
+0x23353a0	c6::modifiers::ObjectPool::Share	tests/game_effect_events.cpp pool	implemented	-
+0x2335530	c6::modifiers::ObjectPool::Append	tests/game_effect_events.cpp pool	implemented	-
+0x2335770	c6::modifiers::ObjectPool::FindObject	tests/game_effect_events.cpp pool	implemented	-
+0x23357e0	c6::modifiers::ObjectPool::GetObjects	tests/game_effect_events.cpp pool	implemented	-
+0x238c0a0	c6::modifiers::GameEventHandler::WhenUnitMoves	tests/game_effect_events.cpp movement_signals	implemented	Movement signals use non-null unit references.
+0x23dfe20	c6::modifiers::GameEventHandler::Listen	tests/game_effect_events.cpp movement_signals	implemented	-
+0x23e7dd0	c6::modifiers::GameEventHandler::WhenPlayerUnitMoves	tests/game_effect_events.cpp movement_signals	implemented	Movement signals use non-null unit references.
+0x23f94b0	c6::modifiers::ObjectPool::Trim type predicate	tests/game_effect_events.cpp pool	implemented	-
+0x23f94d0	c6::modifiers::ObjectPool::Trim instance predicate	tests/game_effect_events.cpp pool	implemented	-
+0x2419f20	c6::modifiers::GameEventHandler::BindMovement unit callback	tests/game_effect_events.cpp movement_signals	implemented	Movement signals use non-null unit references.
+0x241a060	c6::modifiers::GameEventHandler::BindMovement owner callback	tests/game_effect_events.cpp movement_signals	implemented	Movement signals use non-null unit references.

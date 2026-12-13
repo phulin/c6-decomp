@@ -1,0 +1,52 @@
+rva	implementation	test	status	limits
+0x233e320	c6::modifiers::events::Objects::MakeObject(const City* value)	tests/effect_owners.cpp component_owners	implemented	-
+0x233e900	c6::modifiers::events::Objects::MakeObject(const Player* value)	tests/effect_owners.cpp player_owners	implemented	-
+0x233f590	c6::modifiers::events::Objects::MakeObject(const Unit* value)	tests/effect_owners.cpp component_owners	implemented	-
+0x23990a0	c6::modifiers::events::Objects::MakeObject(const District* value)	tests/effect_owners.cpp component_owners	implemented	-
+0x23ddb10	c6::modifiers::events::Objects::MakeObject(const City* value, Id subtype, Hash hash)	tests/effect_owners.cpp component_owners	implemented	-
+0x23ddb70	c6::modifiers::events::Objects::MakeObject(const District* value, Id subtype, Hash hash)	tests/effect_owners.cpp component_owners	implemented	-
+0x23ddba0	c6::modifiers::events::Objects::MakeBuilding	tests/effect_owners.cpp component_owners	implemented	Caller supplies definition hashes.
+0x23ddbf0	c6::modifiers::events::Objects::MakeObject(const Player* value, Id subtype, Hash hash)	tests/effect_owners.cpp player_owners	implemented	-
+0x23ddc20	c6::modifiers::events::Objects::MakeCivic	tests/effect_owners.cpp player_owners	implemented	Caller supplies definition hashes.
+0x23ddc70	c6::modifiers::events::Objects::MakeGovernment	tests/effect_owners.cpp player_owners	implemented	Caller supplies definition hashes.
+0x23ddcc0	c6::modifiers::events::Objects::MakePolicy	tests/effect_owners.cpp player_owners	implemented	Caller supplies definition hashes.
+0x23ddd10	c6::modifiers::events::Objects::MakeTechnology	tests/effect_owners.cpp player_owners	implemented	Caller supplies definition hashes.
+0x23dddb0	c6::modifiers::events::Objects::MakeObject(const Unit* value, Id subtype, Hash hash)	tests/effect_owners.cpp component_owners	implemented	-
+0x23ddde0	c6::modifiers::events::Objects::MakePromotion	tests/effect_owners.cpp component_owners	implemented	Caller supplies definition hashes.
+0x23dde30	c6::modifiers::events::Objects::MakeAbility	tests/effect_owners.cpp component_owners	implemented	Caller supplies definition hashes.
+0x23dde80	c6::modifiers::events::Objects::MakeObject(Id belief, Id player, Id religion)	tests/effect_owners.cpp other_owners	implemented	-
+0x23ddeb0	c6::modifiers::events::ImprovementReference::ImprovementReference()	tests/effect_owners.cpp other_owners	implemented	-
+0x23dded0	c6::modifiers::events::ImprovementReference::ImprovementReference(const found_city::World& game, const Map::Plot* location, Id type)	tests/effect_owners.cpp other_owners	implemented	-
+0x23ddfa0	c6::modifiers::events::ImprovementReference::ImprovementReference(const found_city::World& game, const Map::Plot* location, Id type, Id owner)	tests/effect_owners.cpp other_owners	implemented	-
+0x23de050	c6::modifiers::events::ImprovementReference::operator==	tests/effect_owners.cpp other_owners	implemented	-
+0x23e86d0	c6::modifiers::events::BeliefObject::GetTypeId	tests/effect_owners.cpp other_owners	implemented	-
+0x23e8b00	c6::modifiers::events::BeliefObject::Equal	tests/effect_owners.cpp other_owners	implemented	-
+0x23e8d70	c6::modifiers::events::CityObject::CityObject	tests/effect_owners.cpp component_owners	implemented	-
+0x23e8ec0	c6::modifiers::events::CityObject::GetTypeId	tests/effect_owners.cpp component_owners	implemented	-
+0x23e8ee0	c6::modifiers::events::CityObject::GetPrimaryObject	tests/effect_owners.cpp component_owners	implemented	-
+0x23e8f00	c6::modifiers::events::CityObject::GetCity	tests/effect_owners.cpp component_owners	implemented	-
+0x23e93e0	c6::modifiers::events::CityObject::Equal	tests/effect_owners.cpp component_owners	implemented	-
+0x23e9e40	c6::modifiers::events::DistrictObject::DistrictObject	tests/effect_owners.cpp component_owners	implemented	-
+0x23e9fa0	c6::modifiers::events::DistrictObject::GetTypeId	tests/effect_owners.cpp component_owners	implemented	-
+0x23e9fc0	c6::modifiers::events::DistrictObject::GetPrimaryObject	tests/effect_owners.cpp component_owners	implemented	-
+0x23e9fe0	c6::modifiers::events::DistrictObject::GetDistrict	tests/effect_owners.cpp component_owners	implemented	Host resolves live district by component ID.
+0x23ea530	c6::modifiers::events::DistrictObject::Equal	tests/effect_owners.cpp component_owners	implemented	-
+0x23ea6f0	c6::modifiers::events::DistrictObject::GetCity	tests/effect_owners.cpp component_owners	implemented	Host resolves live district by component ID.
+0x23ec9a0	c6::modifiers::events::ImprovementObject::GetTypeId	tests/effect_owners.cpp other_owners	implemented	-
+0x23ece90	c6::modifiers::events::ImprovementObject::Equal	tests/effect_owners.cpp other_owners	implemented	-
+0x23ed4c0	c6::modifiers::events::PlayerObject::PlayerObject	tests/effect_owners.cpp player_owners	implemented	-
+0x23ed5b0	c6::modifiers::events::PlayerObject::GetTypeId	tests/effect_owners.cpp player_owners	implemented	-
+0x23ed5d0	c6::modifiers::events::PlayerObject::GetPrimaryObject	tests/effect_owners.cpp player_owners	implemented	-
+0x23ed840	c6::modifiers::events::PlayerObject::Equal	tests/effect_owners.cpp player_owners	implemented	-
+0x23eda70	c6::modifiers::events::PlayerObject::GetPlayer	tests/effect_owners.cpp player_owners	implemented	-
+0x23edaa0	c6::modifiers::events::PlayerObject::GetPlayerId	tests/effect_owners.cpp player_owners	implemented	-
+0x23ef820	c6::modifiers::events::TeamObject::GetTypeId	tests/effect_owners.cpp other_owners	implemented	-
+0x23efa90	c6::modifiers::events::TeamObject::Equal	tests/effect_owners.cpp other_owners	implemented	-
+0x23efc40	c6::modifiers::events::TeamObject::IsTemporary	tests/effect_owners.cpp other_owners	implemented	-
+0x23efda0	c6::modifiers::events::TeamObject::GetTeam	tests/effect_owners.cpp other_owners	implemented	-
+0x23f0b90	c6::modifiers::events::UnitObject::UnitObject	tests/effect_owners.cpp component_owners	implemented	-
+0x23f0ce0	c6::modifiers::events::UnitObject::GetTypeId	tests/effect_owners.cpp component_owners	implemented	-
+0x23f0d00	c6::modifiers::events::UnitObject::GetPrimaryObject	tests/effect_owners.cpp component_owners	implemented	-
+0x23f0d20	c6::modifiers::events::UnitObject::GetUnit	tests/effect_owners.cpp component_owners	implemented	-
+0x23f1230	c6::modifiers::events::UnitObject::Equal	tests/effect_owners.cpp component_owners	implemented	-
+0x23f13d0	c6::modifiers::events::UnitObject::GetPlayerId	tests/effect_owners.cpp component_owners	implemented	-

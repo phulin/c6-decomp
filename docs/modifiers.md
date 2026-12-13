@@ -143,3 +143,25 @@ selects the opposite neighbor for directions 0, 4 and 5. The test checks
 which edges change across the map seam and in which order. Even a missing
 plot interface returns success. The [records](functions/world_effects.tsv)
 reflect disassembly and synthetic tests, without a new native comparison.
+
+## Effect owners and movement listeners
+
+The [object pool](functions/game_effect_events.tsv) shares live objects by
+type and equality. Temporary IDs count down from −1. Permanent IDs count up
+from 1. Destruction scans use the permanent list. Both indexes hold weak
+references and preserve their counters through a clear. Restore the next
+positive ID above all existing IDs to keep the search index sorted.
+
+[Gameplay owners](functions/effect_owners.tsv) keep component IDs and look
+up the associated live entities on demand. A policy and government with
+the same hash have distinct subtypes. Promotions and abilities both use
+unit subtype 1. The game state holds player and city primary objects. The
+binding maintains the unit cache and requires a live district lookup.
+It must outlive objects referring to it. The host supplies definition hashes
+and stable component IDs.
+
+The two movement callbacks identified by the earlier Linux
+`unit_moved_signal_snapshot.py` research dispatch to the unit key and then
+the player. Bind the existing plot requirement movement signal once using
+`BindMovement`. The local signal takes live unit references. It cannot
+deliver a null unit. The tests use synthetic records and movement events.
