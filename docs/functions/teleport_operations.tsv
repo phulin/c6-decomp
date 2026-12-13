@@ -1,0 +1,49 @@
+rva	implementation	test	status	limits
+0x1fe2410	c6::teleport_operations::GetFeatureType	tests/teleport_operations.cpp lookup	implemented	-
+0x1fe2460	c6::teleport_operations::GetOwningCity	tests/teleport_operations.cpp lookup	implemented	-
+0x1fe24c0	c6::teleport_operations::IsImpassable	tests/teleport_operations.cpp lookup	implemented	-
+0x1fe25b0	c6::teleport_operations::IsCity	tests/teleport_operations.cpp lookup	implemented	-
+0x206dfe0	c6::teleport_operations::GetOperation	tests/teleport_operations.cpp city_gates	implemented	-
+0x20b4490	c6::teleport_operations::IsSpy	tests/teleport_operations.cpp city_gates	implemented	-
+0x286dc40	c6::teleport_operations::World::GetCity	tests/teleport_operations.cpp lookup	implemented	Uses live plot attributes, player mappings and city slots.
+0x286dc80	c6::teleport_operations::World::GetCityAt	tests/teleport_operations.cpp lookup	implemented	Uses live plot attributes, player mappings and city slots.
+0x2a416a0	c6::teleport_operations::World::GetCity	tests/teleport_operations.cpp lookup	implemented	Uses live plot attributes, player mappings and city slots.
+0x2a597e0	c6::teleport_operations::FindCity	tests/teleport_operations.cpp lookup	implemented	Uses live plot attributes, player mappings and city slots.
+0x2a5cc90	c6::teleport_operations::FindSlot	tests/teleport_operations.cpp lookup	implemented	Uses live plot attributes, player mappings and city slots.
+0x2c41520	c6::teleport_operations::World::SetUnit	tests/teleport_operations.cpp placement, ocean_start, city_start	partial	Deployed units, options 0 and 8 with stable visibility and embarkation. Entry subscribers supplied.
+0x2da7940	c6::teleport_operations::ReBase::Register	tests/teleport_operations.cpp registration, archived_registry	implemented	-
+0x2da7970	c6::teleport_operations::ReBase::Create	tests/teleport_operations.cpp registration	implemented	-
+0x2da79b0	c6::teleport_operations::ReBase::GetOperationType	tests/teleport_operations.cpp registration	implemented	-
+0x2da79e0	c6::teleport_operations::ReBase::ReBase	tests/teleport_operations.cpp registration	implemented	-
+0x2da7a10	c6::teleport_operations::ReBase::Start	tests/teleport_operations.cpp rebase_start	implemented	Owner rebase manager and movement services.
+0x2da7ae0	c6::teleport_operations::ReBase::CanStart	tests/teleport_operations.cpp rebase_gates	implemented	Live owner, district and pairing managers. Optional output map.
+0x2da8100	c6::teleport_operations::ReBase::MakeRequest	tests/teleport_operations.cpp registration	implemented	-
+0x2da81c0	c6::teleport_operations::ReBase::MakeParameters	tests/teleport_operations.cpp registration	implemented	-
+0x2da8250	c6::teleport_operations::ReBase::GetOperationHash	tests/teleport_operations.cpp registration	implemented	-
+0x2db7ed0	c6::teleport_operations::TeleportTo::Register	tests/teleport_operations.cpp registration, archived_registry	implemented	-
+0x2db7f00	c6::teleport_operations::TeleportTo::Create	tests/teleport_operations.cpp registration	implemented	-
+0x2db7f40	c6::teleport_operations::TeleportTo::GetOperationType	tests/teleport_operations.cpp registration	implemented	-
+0x2db7f70	c6::teleport_operations::TeleportTo::TeleportTo	tests/teleport_operations.cpp registration	implemented	-
+0x2db7fa0	c6::teleport_operations::TeleportTo::CanStart	tests/teleport_operations.cpp ocean_gates	implemented	Live terrain and movement views. Placement validation supplied.
+0x2db8060	c6::teleport_operations::TeleportTo::CanUnitEverTeleport	tests/teleport_operations.cpp ocean_gates	implemented	Live terrain and movement views. Placement validation supplied.
+0x2db8090	c6::teleport_operations::TeleportTo::IsValidTeleportDestination	tests/teleport_operations.cpp ocean_gates	implemented	Live terrain and movement views. Placement validation supplied.
+0x2db8210	c6::teleport_operations::TeleportTo::Start	tests/teleport_operations.cpp ocean_start	implemented	Placement, child roster and rebase services bound to the actor.
+0x2db8490	c6::teleport_operations::TeleportTo::MakeParameters	tests/teleport_operations.cpp registration	implemented	-
+0x2db8520	c6::teleport_operations::TeleportTo::MakeRequest	tests/teleport_operations.cpp registration	implemented	-
+0x2db85e0	c6::teleport_operations::TeleportTo::GetOperationHash	tests/teleport_operations.cpp registration	implemented	-
+0x2db8630	c6::teleport_operations::TeleportToCity::Register	tests/teleport_operations.cpp registration, archived_registry	implemented	-
+0x2db8660	c6::teleport_operations::TeleportToCity::Create	tests/teleport_operations.cpp registration	implemented	-
+0x2db86a0	c6::teleport_operations::TeleportToCity::GetOperationType	tests/teleport_operations.cpp registration	implemented	-
+0x2db86d0	c6::teleport_operations::TeleportToCity::TeleportToCity	tests/teleport_operations.cpp registration	implemented	-
+0x2db8700	c6::teleport_operations::TeleportToCity::CanStart	tests/teleport_operations.cpp city_gates	implemented	Loaded definitions and boolean property. Placement and optional output map supplied.
+0x2db89e0	c6::teleport_operations::TeleportToCity::Start	tests/teleport_operations.cpp city_start, queue	implemented	Formation creation and placement are partial callees. Caller refreshes the operation view.
+0x2db8ae0	c6::teleport_operations::TeleportToCity::MakeParameters	tests/teleport_operations.cpp registration	implemented	-
+0x2db8b70	c6::teleport_operations::TeleportToCity::CanUnitEverTeleport	tests/teleport_operations.cpp city_gates	implemented	Loaded definitions and boolean property. Placement and optional output map supplied.
+0x2db8bf0	c6::teleport_operations::TeleportToCity::IsValidTeleportDestination	tests/teleport_operations.cpp city_gates	implemented	Loaded definitions and boolean property. Placement and optional output map supplied.
+0x2db8d60	c6::teleport_operations::TeleportToCity::GetOperationHash	tests/teleport_operations.cpp registration	implemented	-
+0x2dc1c10	c6::teleport_operations::xp1::TeleportToCity::Register	tests/teleport_operations.cpp registration	implemented	-
+0x2dc1c40	c6::teleport_operations::xp1::TeleportToCity::Create	tests/teleport_operations.cpp registration	implemented	-
+0x2dc1cb0	c6::teleport_operations::xp1::TeleportToCity::GetOperationType	tests/teleport_operations.cpp registration	implemented	-
+0x2dc1ce0	c6::teleport_operations::xp1::TeleportToCity::TeleportToCity	tests/teleport_operations.cpp registration	implemented	-
+0x2dc1d10	c6::teleport_operations::xp1::TeleportToCity::CanStart	tests/teleport_operations.cpp city_gates	implemented	Loaded definitions and boolean property. Placement and optional output map supplied.
+0x2dc1ff0	c6::teleport_operations::xp1::TeleportToCity::GetOperationHash	tests/teleport_operations.cpp registration	implemented	-
