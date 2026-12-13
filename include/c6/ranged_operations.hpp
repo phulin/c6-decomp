@@ -40,6 +40,8 @@ struct PromotionClasses {
     [[nodiscard]] Id GetIndex(Hash index_or_hash) const;
 };
 
+[[nodiscard]] Id UnitEra(const initialization::StartingGrants&, Id type, Id owner);
+
 // Borrow the same unit from all three managers. As in movement::Placement,
 // combat, ranged_combat and bombard_combat on the mover are resolved values.
 struct Actor {

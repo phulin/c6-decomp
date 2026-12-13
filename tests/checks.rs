@@ -157,6 +157,7 @@ cpp_checks!(envoy_requirements);
 cpp_checks!(resource_requirements);
 cpp_checks!(plot_requirements);
 cpp_checks!(plot_unit_requirements);
+cpp_checks!(unit_requirements);
 cpp_checks!(continent_requirements);
 cpp_checks!(standing_requirements);
 cpp_checks!(research);

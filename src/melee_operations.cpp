@@ -705,7 +705,10 @@ Id Actor::GetBonusPointsPerKillStrength(Id type) const {
 
 // Linux XP2 RVA 0x2c28450
 Id Actor::GetEra(const initialization::StartingGrants& units) const {
-    const auto type = xp.state.unit.type;
+    return UnitEra(units, xp.state.unit.type, orders.unit.owner);
+}
+
+Id UnitEra(const initialization::StartingGrants& units, Id type, Id owner) {
     if (Hash(type) >= units.types.size()) return -1;
     const auto& definition = units.types[type];
     const auto& eras = units.techs.eras;
@@ -722,7 +725,7 @@ Id Actor::GetEra(const initialization::StartingGrants& units) const {
     consider(units.civics.definitions, definition.civic);
     if (result != -1) return result;
     if (definition.class_all_eras) {
-        const auto current = units.game.players.at(orders.unit.owner).era;
+        const auto current = units.game.players.at(owner).era;
         if (current != -1) return current;
     }
     Id earliest = INT32_MAX;
