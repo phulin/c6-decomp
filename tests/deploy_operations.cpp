@@ -31,7 +31,7 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
     std::vector<NotificationTarget> keys = std::vector<NotificationTarget>(map.GetPlotCount());
     TrainingDistricts districts{map, keys};
     tp::World transport{world, districts};
-    tp::Results results;
+    uo::Results results;
     diplomacy::PlayerDiplomacy owner{}, ally{};
     diplomacy::DiplomaticRelations relations{3};
     World state{transport, relations};
@@ -250,7 +250,8 @@ void admission() {
     Fixture f;
     auto& type = f.grants.types[0];
     auto req = f.request(far);
-    const auto can = [&](bool visible) { return f.handler.CanStart(f.actor, req, beyond, visible); };
+    uo::Results* out = nullptr;
+    const auto can = [&](bool visible) { return f.handler.CanStart(f.actor, req, beyond, visible, out); };
     f.unit.domain = 2;
     check(!can(true) && !can(false), "non-air");
     f.unit.domain = 1;
@@ -282,19 +283,21 @@ void admission() {
     f.plot.impassable = false;
     req.parameters.reset();
     check(!can(false), "no output for no destination");
-    f.transport.results = &f.results;
-    f.results[tp::targets] = {89};
-    f.results[4] = {42};
+    out = &f.results;
+    f.results.arrays[tp::targets] = {89};
+    f.results.arrays[4] = {42};
     f.ctx.visible_to_owner = [](const auto&) { return false; };
-    check(!can(false) && f.results.at(tp::targets) == Locations{89}, "empty output leaves map alone");
+    check(!can(false) && f.results.arrays.at(tp::targets) == Locations{89}, "empty output leaves map alone");
     f.ctx.visible_to_owner = [](const auto& plot) { return plot.location.y == 6; };
-    check(can(false) && f.results.at(tp::targets) == Locations{102,101,103,100,104} &&
-          f.results.at(4) == Locations{42}, "center and ordered visible ring plots");
+    check(can(false) && f.results.arrays.at(tp::targets) == Locations{102,101,103,100,104} &&
+          f.results.arrays.at(4) == Locations{42}, "center and ordered visible ring plots");
+    check(!f.actor.CanStart(req) && f.actor.CanStart(req, {}, false, out),
+          "registered handler collects only with caller output");
     req = f.request(init::invalid);
     f.unit.base_moves = 0;
-    check(can(false) && f.results.at(tp::targets) == Locations{102}, "invalid target and zero radius");
+    check(can(false) && f.results.arrays.at(tp::targets) == Locations{102}, "invalid target and zero radius");
     req = f.request(near);
-    check(!can(false) && f.results.at(tp::targets) == Locations{102}, "explicit leaves map alone");
+    check(!can(false) && f.results.arrays.at(tp::targets) == Locations{102}, "explicit leaves map alone");
 }
 
 void start() {

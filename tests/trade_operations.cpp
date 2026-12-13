@@ -237,12 +237,13 @@ void admission() {
     check(!f.routes.FindPotentialRouteDestinations(trader, &plots) && plots.empty(), "foreign origin clears list");
     trader.plot = f.path.front();
     const ops::Operation query{1};
-    check(f.actor.CanStart(query) && f.registry.HoldCycling(f.actor), "early exit and cycling query");
-    commands::Values results;
-    f.state.results = &results;
-    check(!f.actor.CanStart(query) && results.arrays.empty(), "results branch follows collector return");
+    check(f.actor.CanStart(query) && !f.registry.HoldCycling(f.actor), "cycling uses a fresh result map");
+    unit_operations::Results results;
+    check(!f.actor.CanStart(query, {}, false, &results) && results.arrays.empty(),
+          "results branch follows collector return");
     results.scalars[result_mode] = 2;
-    check(f.actor.CanStart(query), "mode two uses early exit");
+    check(f.actor.CanStart(query, {}, false, &results) && !f.registry.HoldCycling(f.actor),
+          "mode two uses early exit only for the caller");
     f.source.capacity = 0;
     check(!f.actor.CanStart(query) && f.actor.CanStart(query, {}, true) && !f.actor.CanStart(request) &&
           !f.source.units.front().IsOnActiveRoute(&f.routes) && f.gameplay.GetCallCount() == 0, "capacity veto");

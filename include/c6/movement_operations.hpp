@@ -28,25 +28,14 @@ struct World {
 // The host supplies the two AI queries. The scratch vector belongs to one
 // CanStart or Update call and can retain state across successive destinations.
 struct Exploration {
-    struct Preview {
-        const plot_yield::Rules& plots;
-        enum class Reason { goody_hut, formation, danger, promotion };
-        struct Failure {
-            Reason reason;
-            Id improvement = -1;
-            bool operator==(const Failure&) const = default;
-        };
-        std::vector<Failure> failures{}; // Reporting key 0x87150719.
-    };
-
     std::function<PlotCoord(const ops::Manager&, Hash flags, std::vector<PlotCoord>&, bool first)>
         find_exploration_point;
     std::function<Id(Id owner, PlotCoord)> get_influence;
     std::function<bool(const ops::Manager&)> can_promote;
-    Preview* preview = nullptr; // Attach only for CanStart calls with a results map.
+    const plot_yield::Rules* plots = nullptr; // Required for full admission with results.
 };
 
-struct AutomateExplore final : ops::BaseHandler {
+struct AutomateExplore final : unit_operations::PreviewHandler {
     const Exploration& world;
     explicit AutomateExplore(const Exploration&);
     static Hash GetOperationHash();
@@ -56,7 +45,8 @@ struct AutomateExplore final : ops::BaseHandler {
     std::shared_ptr<ops::Parameters> MakeParameters() const override;
     unit_operations::SingleLocation* EditParameters(ops::Parameters*) const;
     const unit_operations::SingleLocation* GetParameters(const ops::Parameters*) const;
-    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
+    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool,
+                  unit_operations::Results* = nullptr) const override;
     bool Update(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
     bool CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
 };

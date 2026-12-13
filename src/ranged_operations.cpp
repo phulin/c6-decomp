@@ -394,7 +394,22 @@ void RangeAttack::VisitRing(const Actor& a, const Map::Plot* plot, Targets& targ
         append_target(world, a, *plot, targets);
 }
 
-// The shared handler interface has no output map.
+void Targets::Publish(unit_operations::Results& out) && {
+    if (plots.empty()) return;
+    out.arrays[0x7341ab55] = std::move(plots);
+    out.arrays[0x257d8b5f] = std::move(types);
+}
+
+// Linux XP2 RVA 0x2da6de0
+bool RangeAttack::CanStart(const ops::Manager& manager, const ops::Operation& request,
+                           std::optional<PlotCoord>, bool visible_only,
+                           unit_operations::Results* results) const {
+    Targets targets;
+    const bool allowed = CanStart(manager, request, visible_only, results ? &targets : nullptr);
+    if (results) std::move(targets).Publish(*results);
+    return allowed;
+}
+
 // Linux XP2 RVA 0x2da6de0
 bool RangeAttack::CanStart(const ops::Manager& manager, const ops::Operation& request,
                            std::optional<PlotCoord>, bool visible_only) const {

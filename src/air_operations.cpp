@@ -61,6 +61,16 @@ bool AirAttack::MakeRequest(const Registry& registry, PlotCoord target, ops::Req
 
 // Linux XP2 RVA 0x2d94e50
 bool AirAttack::CanStart(const ops::Manager& manager, const ops::Operation& order,
+                         std::optional<PlotCoord>, bool visible_only,
+                         unit_operations::Results* results) const {
+    Targets targets;
+    const bool allowed = CanStart(manager, order, visible_only, results ? &targets : nullptr);
+    if (results) std::move(targets).Publish(*results);
+    return allowed;
+}
+
+// Linux XP2 RVA 0x2d94e50
+bool AirAttack::CanStart(const ops::Manager& manager, const ops::Operation& order,
                          std::optional<PlotCoord>, bool visible_only) const {
     return CanStart(manager, order, visible_only, nullptr);
 }

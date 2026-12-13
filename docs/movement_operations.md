@@ -39,12 +39,16 @@ distant live target completes on the first check. The timer adds the step
 count with 32-bit wrap when both locations match and otherwise caps the
 base at two. TimerComplete forwards to the always-false ChangeSelectionCycle.
 
-Two paths for bad inputs are partial. Native CanStart calls IsImmobile
-before checking the resolved pointer and assumes a supplied plot when
-comparing locations. Here a missing target or plot fails admission.
-Native CheckComplete reaches GetLocation on a null target after lookup
-failure. Here that case throws instead. GetTargetPlot independently handles
-lookup failure by returning null.
+CanStart rejects missing parameters and invalid IDs before roster lookup.
+A valid ID requires a live unit. XP2 calls IsImmobile before its null
+check at `0x2da50bb`. Only a mobile target requires a comparison plot.
+The visibility flag and output map have no effect. CheckComplete reads the
+shared ID again. An invalid component fails the lookup without visiting a
+roster, as in GetUnit at `0x2c15810`. The missing-target branch computes
+an invalid location address at `0x2004620` and reads it in the comparison
+at `0x1fe29c0`. The simulator throws `std::invalid_argument` at these
+invalid reads and leaves completion unchanged. GetTargetPlot independently
+handles lookup failure by returning null.
 
 Route To uses the shared location payload. CanStart and Update always
 return false. CheckComplete compares the current and requested coordinates
@@ -103,13 +107,13 @@ point flag set. It does this even for a nonhuman owner. Admission requires
 a human owner and a valid coordinate. The handler ignores the location
 payload, modifiers and preview origin.
 
-Attach `Exploration::Preview` only for calls with a result map. The handler
-then rejects and records the first applicable reason for key `0x87150719`.
+Supply `Exploration::plots` for full checks with a result map, including
+any cycling attempts. With output requested the handler rejects and records
+the first applicable reason in `Results::reports` under key `0x87150719`.
 It checks the destination for a tribal village, then membership in a group
 of two or more, positive influence at the unit and promotion availability.
 The village report includes the improvement index for the host to resolve.
-The shared manager has no result map parameter, so the host must clear
-`preview` before queue activation. XP2 passes null there at `0x2da282d`.
+Queue activation passes null at `0x2da282d` and skips all four checks.
 
 Update stops on delayed death, exhausted movement, any nonzero influence,
 a promotion or a formation count other than one. Otherwise it queries a

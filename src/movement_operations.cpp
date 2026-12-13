@@ -52,7 +52,7 @@ Id AutomateExplore::GetOperationType(const ops::Context& context) {
 }
 
 // Linux XP2 RVA 0x2d95e40
-AutomateExplore::AutomateExplore(const Exploration& world) : BaseHandler(GetOperationHash()), world(world) {}
+AutomateExplore::AutomateExplore(const Exploration& world) : PreviewHandler(GetOperationHash()), world(world) {}
 
 // Linux XP2 RVA 0x2d96440
 Hash AutomateExplore::GetOperationHash() {
@@ -109,7 +109,8 @@ bool AutomateExplore::Update(ops::Manager& actor, const ops::Node&, ops::Process
 
 // Linux XP2 RVA 0x2d960d0
 bool AutomateExplore::CanStart(const ops::Manager& actor, const ops::Operation&,
-                               std::optional<PlotCoord>, bool visible_only) const {
+                               std::optional<PlotCoord>, bool visible_only,
+                               unit_operations::Results* results) const {
     const auto& unit = actor.unit;
     if (unit.formation_class != 0 && unit.formation_class != 3) return false;
     if (unit.GetDomain() != 2 && unit.GetDomain() != 0) return false;
@@ -119,26 +120,27 @@ bool AutomateExplore::CanStart(const ops::Manager& actor, const ops::Operation&,
     points.reserve(unit.GetMovesRemaining() >> 8);
     const auto target = world.find_exploration_point(actor, 0x42, points, true);
     // Activation passes a null result map, skipping all four diagnostic checks.
-    if (auto* preview = world.preview) {
-        using Reason = Exploration::Preview::Reason;
-        const auto& plots = preview->plots;
+    if (results) {
+        using Reason = unit_operations::Results::Report::Reason;
+        if (!world.plots) throw std::invalid_argument("exploration preview requires plot rules");
+        const auto& plots = *world.plots;
         if (const auto* location = plots.map.GetPlot(target)) {
             const auto& plot = plots.plots.at(location->index);
             if (plot.IsGoodyHut(plots.defs)) {
-                preview->failures.push_back({Reason::goody_hut, plot.GetImprovementType()});
+                results->reports[0x87150719].push_back({Reason::goody_hut, plot.GetImprovementType()});
                 return false;
             }
         }
         if (actor.formation && formation_commands::GetUnitCount(actor.formation->formation) >= 2) {
-            preview->failures.push_back({Reason::formation});
+            results->reports[0x87150719].push_back({Reason::formation});
             return false;
         }
         if (world.get_influence(actor.context.owner, actor.operations.location) > 0) {
-            preview->failures.push_back({Reason::danger});
+            results->reports[0x87150719].push_back({Reason::danger});
             return false;
         }
         if (world.can_promote(actor)) {
-            preview->failures.push_back({Reason::promotion});
+            results->reports[0x87150719].push_back({Reason::promotion});
             return false;
         }
     }
@@ -243,6 +245,12 @@ auto unit_id(const ops::Operation& order) {
     return dynamic_cast<const UnitTarget&>(*order.parameters).unit.AsUnitID();
 }
 
+// The live player/roster provider is reached only for valid component IDs.
+const ops::Manager* lookup_target(const World& world, const ops::Operation& order) {
+    const auto id = unit_id(order);
+    return id.IsValid() ? world.find(id.owner, id.id) : nullptr;
+}
+
 } // namespace
 
 // Linux XP2 RVA 0x2da5190
@@ -273,15 +281,16 @@ std::shared_ptr<ops::Parameters> MoveToUnit::MakeParameters() const {
     return std::make_shared<UnitTarget>();
 }
 
-// Partial. XP2 queries immobility on the target before its null check. Guard stale IDs.
+// IsImmobile runs before the native target-null guard. Refuse that invalid read.
 // Linux XP2 RVA 0x2da5040
 bool MoveToUnit::CanStart(const ops::Manager&, const ops::Operation& order,
                           std::optional<PlotCoord> plot, bool) const {
-    if (!order.parameters) return false;
-    const auto id = unit_id(order);
-    if (!id.IsValid()) return false;
-    const auto* target = world.find(id.owner, id.id);
-    return target && !IsImmobile(*target) && plot && target->operations.location != *plot;
+    if (!order.parameters || !unit_id(order).IsValid()) return false;
+    const auto* target = lookup_target(world, order);
+    if (!target) throw std::invalid_argument("Move To Unit mobility requires a live target");
+    if (IsImmobile(*target)) return false;
+    if (!plot) throw std::invalid_argument("Move To Unit requires a comparison plot");
+    return target->operations.location != *plot;
 }
 
 // Linux XP2 RVA 0x2da4ee0
@@ -289,20 +298,19 @@ bool MoveToUnit::Update(ops::Manager&, const ops::Node&, ops::ProcessingData&) c
     return false;
 }
 
-// Partial. The non-null branch sets done even at a different location.
-// The native null branch tries to read a location from the missing unit.
+// XP2 skips the location comparison for every live target. On the null
+// branch, comparing the target's location would read through address 0x100.
 // Linux XP2 RVA 0x2da4ef0
 bool MoveToUnit::CheckComplete(ops::Manager&, const ops::Node& node, ops::ProcessingData& data) const {
-    const auto id = unit_id(node);
-    if (!world.find(id.owner, id.id)) throw std::invalid_argument("Move To Unit target disappeared");
+    const auto* target = lookup_target(world, node);
+    if (!target) throw std::invalid_argument("Move To Unit completion requires a live target");
     data.done = true;
     return false;
 }
 
 // Linux XP2 RVA 0x2da4f60
 const Map::Plot* MoveToUnit::GetTargetPlot(const ops::Manager&, const ops::Node& node) const {
-    const auto id = unit_id(node);
-    const auto* target = world.find(id.owner, id.id);
+    const auto* target = lookup_target(world, node);
     if (!target || !target->context.has_plot) return nullptr;
     if (!target->context.map) throw std::invalid_argument("Move To Unit needs a map");
     return target->context.map->GetPlot(target->operations.location);

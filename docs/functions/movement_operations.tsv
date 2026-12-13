@@ -42,11 +42,11 @@ rva	implementation	test	status	limits
 0x2da4e80	c6::movement_operations::MoveToUnit::GetOperationType	tests/movement_operations.cpp registration	implemented	-
 0x2da4eb0	c6::movement_operations::MoveToUnit::MoveToUnit	tests/movement_operations.cpp registration	implemented	-
 0x2da4ee0	c6::movement_operations::MoveToUnit::Update	tests/movement_operations.cpp move_to_unit	implemented	-
-0x2da4ef0	c6::movement_operations::MoveToUnit::CheckComplete	tests/movement_operations.cpp move_to_unit	partial	Live target sets done even at distance. Missing target throws at native null dereference.
+0x2da4ef0	c6::movement_operations::MoveToUnit::CheckComplete	tests/movement_operations.cpp move_to_unit_completion	implemented	Live target always sets done. Invalid or absent target throws at the native invalid coordinate read.
 0x2da4f60	c6::movement_operations::MoveToUnit::GetTargetPlot	tests/movement_operations.cpp move_to_unit	implemented	Requires current target lookup and map.
 0x2da4fb0	c6::movement_operations::MoveToUnit::CalculateTimer	tests/movement_operations.cpp move_to_unit	implemented	-
 0x2da5030	c6::movement_operations::MoveToUnit::TimerComplete	tests/movement_operations.cpp move_to_unit	implemented	-
-0x2da5040	c6::movement_operations::MoveToUnit::CanStart	tests/movement_operations.cpp move_to_unit	partial	A missing target or plot rejects the request before a native unsafe dereference.
+0x2da5040	c6::movement_operations::MoveToUnit::CanStart	tests/movement_operations.cpp move_to_unit	implemented	Live roster lookup. Missing target or required comparison plot throws at native invalid reads.
 0x2da5100	c6::movement_operations::MoveToUnit::MakeParameters	tests/movement_operations.cpp move_to_unit	implemented	Uses the shared SingleUnit reader through a scalar argument adapter.
 0x2da5190	c6::movement_operations::MoveToUnit::GetOperationHash	tests/movement_operations.cpp registration	implemented	-
 0x2dab360	c6::movement_operations::RouteTo::Register	tests/movement_operations.cpp registration	implemented	-

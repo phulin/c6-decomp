@@ -19,6 +19,7 @@ namespace c6::fortify { struct ProcessingData; }
 namespace c6::unit_operations {
 class Registry;
 struct Disabled;
+struct Results;
 using Arguments = std::map<std::uint32_t, std::uint32_t>;
 }
 
@@ -245,6 +246,11 @@ struct BaseHandler {
     virtual bool CheckAutoStart(Manager&, const Node&, StartData&) const;
     virtual bool CanStart(const Manager&, const Operation&, std::optional<PlotCoord> plot,
                           bool visible_only) const;
+    // Local adapter for handlers that ignore the optional output.
+    virtual bool CanStart(const Manager& actor, const Operation& order, std::optional<PlotCoord> plot,
+                          bool visible_only, unit_operations::Results*) const {
+        return CanStart(actor, order, plot, visible_only);
+    }
     virtual void Start(Manager&, const Node&, StartData&) const;
     virtual bool Update(Manager&, const Node&, ProcessingData&) const;
     virtual bool CheckComplete(Manager&, const Node&, ProcessingData&) const;
@@ -343,7 +349,7 @@ struct Manager {
 
     [[nodiscard]] bool CanCurrentOperationBeInterrupted(std::int32_t requested) const;
     [[nodiscard]] bool CanStart(const Operation&, std::optional<PlotCoord> plot = {},
-                                bool visible_only = false) const;
+                                bool visible_only = false, unit_operations::Results* = nullptr) const;
     Result Execute(const Request&, InsertMode = InsertMode::use_request);
     Result Add(const Request&, InsertMode = InsertMode::use_request);
     void GetPushNodeDefaults(Node&, bool has_unit = true) const;

@@ -182,20 +182,49 @@ struct Codec {
     void ReadQueue(std::istream&, std::vector<ops::Node>&) const;
 };
 
+// The result map stays with the caller. Reports preserve the reason and
+// substitution argument for a localization layer outside the simulation.
+struct Results {
+    struct Report {
+        enum class Reason { goody_hut, formation, danger, promotion };
+        Reason reason;
+        Id improvement = -1;
+        bool operator==(const Report&) const = default;
+    };
+    std::map<Hash, Id> scalars{};
+    std::map<Hash, std::vector<Hash>> arrays{};
+    std::map<Hash, std::vector<Report>> reports{};
+    bool operator==(const Results&) const = default;
+};
+
+// Keep calls through the four-argument handler interface equivalent to
+// passing null, including direct calls through a base pointer.
+struct PreviewHandler : ops::BaseHandler {
+    using BaseHandler::BaseHandler;
+    bool CanStart(const ops::Manager& actor, const ops::Operation& order,
+                  std::optional<PlotCoord> plot, bool visible_only) const final {
+        return CanStart(actor, order, plot, visible_only, nullptr);
+    }
+    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>,
+                  bool, Results*) const override = 0;
+};
+
 struct Cache {
     const Registry& registry;
     std::function<bool(Id)> turn_active;
     std::function<void(const ops::UnitOperation&)> broadcast;
     std::function<ops::Manager*(Id, movement::Id)> find;
+    std::function<void(bool acquire)> game_core_lock{};
 
     [[nodiscard]] bool CanStartOperation(Id owner, movement::Id unit, Hash, std::optional<PlotCoord>,
-                                          const Arguments&, bool visible_only) const;
+                                         const Arguments&, bool visible_only, Results* = nullptr) const;
     void RequestOperation(Id owner, movement::Id unit, Hash, const Arguments&) const;
 };
 
 struct UnitOperations {
     const Cache& cache;
-    [[nodiscard]] bool CanStart(Id owner, movement::Id unit, Hash, const Arguments&, bool visible_only) const;
+    [[nodiscard]] bool CanStart(Id owner, movement::Id unit, Hash, const Arguments&, bool visible_only,
+                                Results* = nullptr) const;
     void Request(Id owner, movement::Id unit, Hash, const Arguments&) const;
 };
 

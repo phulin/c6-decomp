@@ -23,8 +23,8 @@ see the same map and units. Bind the owner's child and aircraft movement
 callbacks for paired units. The formation lookup must resolve any live unit
 of that player. After a city transfer splits a formation, `refresh` must
 rebind the actor's formation and path cache. Supply `teleport_types` from the
-boolean unit property at `0x3f9140c1`. Bind `results` only during a destination
-query. A successful list replaces the unsigned plot array at `0x7341ab55`.
+boolean unit property at `0x3f9140c1`. Pass `unit_operations::Results*` to
+CanStart for a destination query. A successful list replaces the unsigned plot array at `0x7341ab55`.
 Empty lists and explicit targets leave the output unchanged.
 
 The direct water and rebase request helpers preserve existing flags and

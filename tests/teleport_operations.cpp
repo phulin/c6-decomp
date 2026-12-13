@@ -31,7 +31,7 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
     TrainingDistricts districts{map, keys};
     plot_yield::DistrictState center{0, true};
     World state{world, districts};
-    Results results;
+    uo::Results results;
     uo::Definitions rows{{{city_hash}, {air_hash}, {sea_hash}}};
     Registry registry{rows};
     std::map<Hash, ops::Context> contexts;
@@ -484,9 +484,8 @@ void city_gates() {
     f.status = 1;
     check(a.CanStart(req) && f.validations.back() == 1, "manager dispatch and placement flag");
     check(!handler.CanStart(a, {}, home, false), "no result map");
-    f.state.results = &f.results;
-    check(handler.CanStart(a, f.request(city_hash), home, false) &&
-          f.results.at(targets) == Rebase::Locations{Hash(f.remote)}, "city list");
+    check(a.CanStart(f.request(city_hash), home, false, &f.results) &&
+          f.results.arrays.at(targets) == Rebase::Locations{Hash(f.remote)}, "city list");
     a.unit.domain = 0;
     check(handler.IsValidTeleportDestination(&a, port), "naval district");
     f.capture.districts.at(1).key.owner = 1;
@@ -494,12 +493,12 @@ void city_gates() {
     f.capture.districts.at(1).key.owner = 0;
     const std::vector<CaptureDistrict> extra{{{1, 3, 5}, -1, 0}, {{1, 3, 6}, f.harbor, 0}};
     f.districts.players[1] = extra;
-    check(alt.CanStart(a, {}, home, false) &&
-          f.results.at(targets) == Rebase::Locations{Hash(f.harbor), Hash(f.remote), Hash(f.harbor)},
+    check(alt.CanStart(a, {}, home, false, &f.results) &&
+          f.results.arrays.at(targets) == Rebase::Locations{Hash(f.harbor), Hash(f.remote), Hash(f.harbor)},
           "alive order, missing plot skipped and duplicates retained");
     const auto saved = f.results;
     f.status = 0;
-    check(!handler.CanStart(a, {}, home, false) && f.results == saved, "empty preview leaves results");
+    check(!handler.CanStart(a, {}, home, false, &f.results) && f.results == saved, "empty preview leaves results");
 }
 
 void city_start() {
@@ -536,7 +535,7 @@ void rebase_gates() {
     ReBase handler(f.state);
     const auto req = f.request(air_hash, away);
     const auto check_dest = [&] { return handler.CanStart(a, req, port, false); };
-    const auto check_list = [&] { return handler.CanStart(a, {}, {}, false); };
+    const auto check_list = [&] { return handler.CanStart(a, {}, {}, false, &f.results); };
     a.unit.domain = 0;
     check(!handler.CanStart(a, {}, {}, true), "air only");
     a.unit.domain = 1;
@@ -544,13 +543,13 @@ void rebase_gates() {
     check(!handler.CanStart(a, {}, {}, true), "positive Q8 moves needed for preview");
     a.unit.remaining_q8 = 1;
     check(handler.CanStart(a, {}, {}, true) && !check_dest() && !check_list(), "no air bases");
-    f.state.results = &f.results;
-    f.results[targets] = {999};
-    check(!check_list() && f.results.at(targets).front() == 999, "empty preview preserves old results");
+    f.results.arrays[targets] = {999};
+    check(!check_list() && f.results.arrays.at(targets).front() == 999, "empty preview preserves old results");
     const auto base = f.district(f.remote);
     f.district(f.map.GetPlotIndex(distant));
     check(check_dest() && !a.CanStart(f.request(air_hash, distant)) && check_list() &&
-          f.results.at(targets) == Rebase::Locations{Hash(f.remote)}, "double range inclusive");
+          !a.CanStart(f.request(air_hash)) && a.CanStart(f.request(air_hash), {}, false, &f.results) &&
+          f.results.arrays.at(targets) == Rebase::Locations{Hash(f.remote)}, "double range inclusive");
     auto& district = f.capture.districts.at(0);
     district.complete = false;
     check(check_dest() && !check_list(), "explicit destination ignores completion");

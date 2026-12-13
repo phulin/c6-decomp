@@ -1018,7 +1018,7 @@ bool Manager::CanCurrentOperationBeInterrupted(std::int32_t requested) const {
 
 // Linux XP2 RVA 0x2da20f0
 bool Manager::CanStart(const Operation& request, std::optional<PlotCoord> plot,
-                       bool visible_only) const {
+                       bool visible_only, unit_operations::Results* results) const {
     if (operations.IsBusy()) {
         return false;
     }
@@ -1050,7 +1050,7 @@ bool Manager::CanStart(const Operation& request, std::optional<PlotCoord> plot,
     if (!handler) {
         throw std::invalid_argument("CanStart requires a registered handler");
     }
-    return handler->CanStart(*this, request, plot, visible_only);
+    return handler->CanStart(*this, request, plot, visible_only, results);
 }
 
 // Linux XP2 RVA 0x2da1840

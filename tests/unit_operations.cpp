@@ -316,6 +316,132 @@ void queue() {
     check(m.CanCyclePast(), "no hold available");
 }
 
+struct Probe : PreviewHandler {
+    using PreviewHandler::PreviewHandler;
+    mutable std::weak_ptr<Parameters> last;
+    std::function<bool(const Operation&, PlotCoord, bool, Results*)> inspect;
+    std::shared_ptr<Parameters> MakeParameters() const override {
+        auto params = std::make_shared<SingleLocation>();
+        last = params;
+        return params;
+    }
+    bool CanStart(const Manager&, const Operation& op, std::optional<PlotCoord> plot,
+                  bool visible, Results* out) const override {
+        return inspect(op, plot.value(), visible, out);
+    }
+};
+
+void cache_preview() {
+    Fixture f;
+    const auto id = f.context.unit_id;
+    const Arguments args{{key::flags, 5}, {key::x, 8}, {key::y, 9}};
+    Results results;
+    results.scalars[10] = -1;
+    auto& cache = f.cache;
+    bool held = false;
+    int locks = 0;
+    Probe* live = nullptr;
+    cache.game_core_lock = [&](bool acquire) {
+        check(acquire != held && (!live || live->last.expired()), "lock surrounds request lifetime");
+        held = acquire;
+        if (held) ++locks;
+    };
+    cache.find = [&](Id owner, Hash key) -> Manager* {
+        check(held && owner == 0, "lookup after lock");
+        return key == id ? &f.manager : nullptr;
+    };
+    check(!cache.CanStartOperation(64, id, custom, {}, args, false, &results) && !locks &&
+          !cache.CanStartOperation(0, id + 1, custom, {}, args, false, &results) && locks == 1 && !held &&
+          !cache.CanStartOperation(0, id, custom, {}, args, false, &results) && locks == 2 && !held &&
+          results.scalars.at(10) == -1 && f.scripts.empty(), "cache rejection and release order");
+    auto probe = std::make_unique<Probe>(custom);
+    live = probe.get();
+    probe->inspect = [&](const Operation& op, PlotCoord plot, bool visible, Results* out) {
+        check(held && out == &results && out->scalars.at(10) == -1 && visible &&
+              op.flags == 5 && op.parameters->target == PlotCoord{8, 9} && plot == PlotCoord{2, 4},
+              "forward caller map, converted request, visibility and resolved plot");
+        out->arrays[11] = {1, 4};
+        return false;
+    };
+    f.registry.Register(std::move(probe));
+    f.registry.Bind(f.context);
+    check(!cache.CanStartOperation(0, id, custom, PlotCoord{14, 4}, args, true, &results) &&
+          !held && locks == 3 && results.arrays.at(11) == std::vector<Hash>{1, 4} &&
+          f.scripts == std::vector{0}, "failed handler retains output without an active turn query");
+    live->inspect = [&](const Operation&, PlotCoord plot, bool visible, Results* out) {
+        return held && !visible && !out && plot == f.orders.location;
+    };
+    check(cache.CanStartOperation(0, id, custom, PlotCoord{0, -1}, {}, false) && !held &&
+          locks == 4 && !f.active_queries, "missing plot falls back and null results stay null");
+    f.orders.timer = 1;
+    check(!cache.CanStartOperation(0, id, custom, {}, {}, false, &results) && !held &&
+          locks == 5 && f.scripts.size() == 2, "manager guards apply inside lock");
+    f.orders.timer = 0;
+    live->inspect = [](const Operation&, PlotCoord, bool, Results*) -> bool {
+        throw std::invalid_argument("invalid preview input");
+    };
+    bool failed = false;
+    try { (void)cache.CanStartOperation(0, id, custom, {}, args, false, &results); }
+    catch (const std::invalid_argument&) { failed = true; }
+    check(failed && live->last.expired() && locks == 6 && held,
+          "exception destroys the request and skips the normal release callback");
+}
+
+void public_preview() {
+    Fixture f;
+    Results results;
+    const UnitOperations api{f.cache};
+    auto probe = std::make_unique<Probe>(custom);
+    probe->inspect = [&](const Operation& op, PlotCoord plot, bool visible, Results* out) {
+        check(plot == f.orders.location && op.directive == 17 && visible, "current plot and arguments");
+        if (out) {
+            check(out == &results, "public receiver identity");
+            out->scalars[42] = 9;
+        }
+        return out != nullptr;
+    };
+    f.registry.Register(std::move(probe));
+    f.registry.Bind(f.context);
+    const Arguments args{{key::directive, 17}};
+    f.context.turn_active = false;
+    check(api.CanStart(0, f.context.unit_id, custom, args, true, &results) &&
+          results.scalars.at(42) == 9 && !api.CanStart(0, f.context.unit_id, custom, args, true) &&
+          !api.CanStart(0, f.context.unit_id, custom, args, false, &results) &&
+          f.scripts == std::vector{0, 0}, "public preview preserves null results and visibility");
+}
+
+void cycling_results() {
+    Fixture f;
+    const Definitions rows{{{custom, true}, {custom + 1, true}, {move_to_hash},
+                            {skip_hash, true}, {sleep_hash, true}}};
+    Registry registry(rows);
+    registry.Initialize();
+    std::vector<Id> attempts;
+    Id allow = 3;
+    for (Id index : {4, 3, 2, 0}) {
+        auto probe = std::make_unique<Probe>(rows.At(index)->hash);
+        probe->inspect = [&, index](const Operation& op, PlotCoord plot, bool visible, Results* out) {
+            check(op == Operation{index} && plot == f.orders.location && !visible &&
+                  out && *out == Results{}, "fresh operation and output for every cycling check");
+            attempts.push_back(index);
+            out->arrays[21] = {42};
+            return index == allow;
+        };
+        registry.Register(std::move(probe));
+    }
+    registry.Bind(f.context);
+    check(registry.HoldCycling(f.manager) && attempts == std::vector{0, 3} && f.scripts == attempts,
+          "skip gaps and nonholding slots and stop on success");
+    allow = -1;
+    attempts.clear();
+    f.scripts.clear();
+    check(!registry.HoldCycling(f.manager) && attempts == std::vector{0, 3, 4} && f.scripts == attempts,
+          "all rejected with fresh results");
+    f.context.turn_active = false;
+    check(!registry.HoldCycling(f.manager) && attempts.size() == 3 && f.scripts == attempts,
+          "cycling observes the full manager turn gate");
+}
+
 void admission() {
     Fixture f;
     auto& cache = f.cache;
@@ -423,6 +549,9 @@ int main() {
         requests();
         streams();
         queue();
+        cache_preview();
+        public_preview();
+        cycling_results();
         admission();
         archived_skip();
     } catch (const std::exception& error) {

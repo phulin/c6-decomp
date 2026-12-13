@@ -29,7 +29,7 @@ struct Feature {
 [[nodiscard]] const CaptureDistrict* FindSlot(std::span<const CaptureDistrict>, Hash);
 [[nodiscard]] const CaptureDistrict* FindDistrict(const ImprovementCapture&, Hash);
 
-// Share the live map, rosters, parent links and optional target output with ReBase.
+// Share the live map, rosters, and parent links with ReBase.
 struct World {
     const teleport_operations::World& transport;
     const diplomacy::DiplomaticRelations& relations;
@@ -38,7 +38,7 @@ struct World {
     [[nodiscard]] const initialization::StartingUnit* GetUnit(initialization::Occupant) const;
 };
 
-struct Deploy final : ops::BaseHandler {
+struct Deploy final : unit_operations::PreviewHandler {
     const World& world;
     explicit Deploy(const World&);
     static Hash GetOperationHash();
@@ -51,7 +51,8 @@ struct Deploy final : ops::BaseHandler {
     [[nodiscard]] const SingleLocation* GetParameters(const ops::Parameters*) const;
     [[nodiscard]] bool CanDeployInPlot(const ops::Manager&, const Map::Plot*) const;
     void Inspect(const ops::Manager&, PlotCoord origin, Id range, const Map::Plot&, Rebase::Locations&) const;
-    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
+    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool,
+                  unit_operations::Results* = nullptr) const override;
     void Start(ops::Manager*, const ops::Node&, ops::StartData&) const;
     // Adapter for the queue's non-null interface.
     void Start(ops::Manager& actor, const ops::Node& node, ops::StartData& data) const override {

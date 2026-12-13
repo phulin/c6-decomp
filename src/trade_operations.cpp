@@ -238,7 +238,7 @@ Int MakeTradeRoute::GetOperationType(const ops::Context& context) {
 }
 
 // Linux XP2 RVA 0x2da0670
-MakeTradeRoute::MakeTradeRoute(World& state) : BaseHandler(GetOperationHash()), world(state) {}
+MakeTradeRoute::MakeTradeRoute(World& state) : PreviewHandler(GetOperationHash()), world(state) {}
 
 // Linux XP2 RVA 0x2da0450
 std::unique_ptr<MakeTradeRoute> MakeTradeRoute::Create(World& state) {
@@ -302,7 +302,7 @@ bool MakeTradeRoute::MakeRequest(const Registry& registry, PlotCoord from, PlotC
 
 // Linux XP2 RVA 0x2da06a0
 bool MakeTradeRoute::CanStart(const ops::Manager& actor, const ops::Operation& request,
-                              std::optional<PlotCoord>, bool visible_only) const {
+                              std::optional<PlotCoord>, bool visible_only, unit_operations::Results* out) const {
     const auto& grants = world.units.grants;
     const auto& ctx = actor.context;
     const auto type = grants.players.at(ctx.owner).units.at(ctx.unit_id).type;
@@ -320,7 +320,6 @@ bool MakeTradeRoute::CanStart(const ops::Manager& actor, const ops::Operation& r
                game.CanStartRouteWithResource(from, to, params->GetResource());
     }
     const trade::Unit query{{ctx.owner, ctx.unit_id}, index(game.map, actor.operations.location)};
-    auto* out = world.results;
     if (!out || (out->scalars.contains(result_mode) && out->scalars.at(result_mode) == 2))
         return game.FindPotentialRouteDestinations(query, nullptr);
     std::vector<Hash> plots;

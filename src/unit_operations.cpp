@@ -182,15 +182,16 @@ std::shared_ptr<ops::Parameters> Registry::MakeParameters(Id value) const {
     return handler ? handler->MakeParameters() : nullptr;
 }
 
-// Partial. The temporary preview map is absent from the manager interface.
 // Linux XP2 RVA 0x2da2b90
 bool Registry::HoldCycling(const ops::Manager& actor) const {
     for (const auto& handler : handlers) {
         if (!handler) continue;
         const auto* row = definitions.Find(handler->GetHash());
         if (!row || !row->IsHoldCycling()) continue;
-        const ops::Operation operation{GetHandlerIDFromHash(handler->GetHash())};
-        if (actor.CanStart(operation, {}, false)) return true;
+        ops::Operation operation;
+        Results results;
+        operation.runtime_id = GetHandlerIDFromHash(handler->GetHash());
+        if (actor.CanStart(operation, {}, false, &results)) return true;
     }
     return false;
 }
@@ -352,22 +353,27 @@ bool RepairParameters::Read(const Arguments& args) {
     return true;
 }
 
-// Partial. Single-threaded lookup with no engine locks or optional result map.
 // Linux XP2 RVA 0x2806020
 bool Cache::CanStartOperation(Id owner, movement::Id unit, Hash hash, std::optional<PlotCoord> plot,
-                              const Arguments& args, bool visible_only) const {
+                              const Arguments& args, bool visible_only, Results* results) const {
     if (Hash(owner) > 63) return false;
-    const auto* actor = find(owner, unit);
-    if (!actor) return false;
-    ops::Request request;
-    if (!registry.MakeRequest(hash, args, request)) return false;
-    if (plot) {
-        if (!actor->context.map) throw std::invalid_argument("cached plot requires the live map");
-        const auto* resolved = actor->context.map->GetPlot(*plot);
-        if (resolved) plot = resolved->location;
-        else plot.reset();
+    if (game_core_lock) game_core_lock(true);
+    bool allowed = false;
+    if (const auto* actor = find(owner, unit)) {
+        ops::Request request;
+        if (registry.MakeRequest(hash, args, request)) {
+            if (plot) {
+                if (!actor->context.map) throw std::invalid_argument("cached plot requires the live map");
+                const auto* resolved = actor->context.map->GetPlot(*plot);
+                if (resolved) plot = resolved->location;
+                else plot.reset();
+            }
+            allowed = actor->CanStart(request, plot, visible_only, results);
+        }
     }
-    return actor->CanStart(request, plot, visible_only);
+    // XP2 releases after request destruction on normal exits only.
+    if (game_core_lock) game_core_lock(false);
+    return allowed;
 }
 
 // Linux XP2 RVA 0x28061a0
@@ -380,11 +386,10 @@ void Cache::RequestOperation(Id owner, movement::Id unit, Hash hash, const Argum
     broadcast(message);
 }
 
-// Partial. The optional typed results map is outside the current handler interface.
 // Linux XP2 RVA 0x2c94340
 bool UnitOperations::CanStart(Id owner, movement::Id unit, Hash hash, const Arguments& args,
-                              bool visible_only) const {
-    return cache.CanStartOperation(owner, unit, hash, {}, args, visible_only);
+                              bool visible_only, Results* results) const {
+    return cache.CanStartOperation(owner, unit, hash, {}, args, visible_only, results);
 }
 
 // Linux XP2 RVA 0x2c94350

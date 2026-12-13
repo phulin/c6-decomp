@@ -315,21 +315,22 @@ void explore_admission() {
     f.left.formation.members.push_back(second);
     check(actor.CanStart(order) && queries == 2, "no results map skips formation and influence checks");
 
-    using Preview = Exploration::Preview;
-    using Reason = Preview::Reason;
+    using Report = registry::Results::Report;
+    using Reason = Report::Reason;
     c6::plot_yield::Definitions definitions{};
     definitions.improvements.push_back({.hash = 11, .goody = true});
     c6::plot_yield::Rules plots(f.map, definitions);
     auto& destination = plots.plots.at(f.map.GetPlotIndex(away));
     destination.improvement = 0;
-    Preview preview{plots};
-    world.preview = &preview;
-    check(handler.CanStart(actor, order, home, true) && queries == 2 && preview.failures.empty(),
+    registry::Results preview;
+    world.plots = &plots;
+    check(handler.CanStart(actor, order, home, true, &preview) && queries == 2 && preview.reports.empty(),
           "visibility never reports");
-    const auto rejected = [&](Preview::Failure failure) {
-        const auto previous = preview.failures.size();
-        check(!handler.CanStart(actor, order, home, false) && preview.failures.size() == previous + 1 &&
-              preview.failures.back() == failure, "first applicable exploration rejection");
+    const auto rejected = [&](Report failure) {
+        auto& failures = preview.reports[0x87150719];
+        const auto previous = failures.size();
+        check(!actor.CanStart(order, home, false, &preview) && failures.size() == previous + 1 &&
+              failures.back() == failure, "first applicable exploration rejection");
     };
     rejected({Reason::goody_hut, 0});
     destination.improvement = -1;
@@ -346,14 +347,14 @@ void explore_admission() {
     world.can_promote = [&](const auto&) { return promote; };
     rejected({Reason::promotion});
     promote = false;
-    check(actor.CanStart(order), "negative influence permits admission");
+    check(actor.CanStart(order, {}, false, &preview), "negative influence permits admission");
     target = {50, 50};
-    check(actor.CanStart(order), "coordinate validity alone, no plot required");
+    check(actor.CanStart(order, {}, false, &preview), "coordinate validity alone, no plot required");
     target = PlotCoord::Default();
-    check(!actor.CanStart(order) && preview.failures.size() == 4, "invalid target has no diagnostic");
+    check(!actor.CanStart(order, {}, false, &preview) && preview.reports.at(0x87150719).size() == 4,
+          "invalid target has no diagnostic");
     promote = true;
     rejected({Reason::promotion});
-    world.preview = nullptr;
     check(!actor.CanStart(order) && f.searches.empty() && f.movement.empty(), "no target or movement");
 }
 
@@ -532,9 +533,22 @@ void move_to_unit() {
     f.a.context.immobile = true;
     check(handler.CanStart(actor, order, home, false) && f.lookups.back() == std::pair{0, second} &&
           !handler.CanStart(actor, order, away, true), "target mobility, signed owner and preview plot");
-    check(!handler.CanStart(actor, order, {}, false), "guard missing comparison plot");
+    const auto invalid_read = [&](std::optional<PlotCoord> plot) {
+        try { handler.CanStart(actor, order, plot, false); }
+        catch (const std::invalid_argument&) { return true; }
+        return false;
+    };
+    check(invalid_read({}), "mobile target requires a comparison plot");
+    registry::Results results;
+    results.scalars[123] = -8;
+    const auto saved = results;
+    f.b.context.has_plot = false;
+    check(actor.CanStart(order, {}, true, &results) && !actor.CanStart(order, away, false, &results) &&
+          results == saved, "live target coordinates are independent of plot assignment and output");
+    f.b.context.has_plot = true;
     target.unit.domain = 3;
-    check(IsImmobile(target) && !handler.CanStart(actor, order, home, true), "immobile domain");
+    check(IsImmobile(target) && !handler.CanStart(actor, order, home, true) &&
+          !handler.CanStart(actor, order, {}, false), "immobile domain precedes plot access");
     target.unit.domain = 2;
     f.b.context.immobile = true;
     check(IsImmobile(target) && !handler.CanStart(actor, order, home, false), "immobile flag");
@@ -559,12 +573,44 @@ void move_to_unit() {
           actor.unit.remaining_q8 == 512 && f.a.orders.location == home && f.moved.empty() &&
           f.a.orders.queue.empty() && f.pending == 1 && f.blocking == 1, "queued completion without movement");
     f.actors.erase(second);
-    check(!handler.CanStart(actor, order, home, false) && !handler.GetTargetPlot(actor, order) &&
+    check(invalid_read(home) && !handler.GetTargetPlot(actor, order) &&
           handler.CalculateTimer(actor, order, 5, 2) == 2, "stale target guard");
     data.done = false;
     bool rejected = false;
     try { handler.CheckComplete(actor, order, data); } catch (const std::invalid_argument&) { rejected = true; }
     check(rejected && !data.done, "missing unit cannot produce a location comparison");
+}
+
+void move_to_unit_completion() {
+    Fixture f;
+    MoveToUnit handler(f.world);
+    auto& actor = f.a.manager;
+    auto parameters = std::make_shared<UnitTarget>();
+    const ops::Node node{ops::Operation{3, -1, parameters}};
+    ops::ProcessingData data{8, -1, away, false, true, true};
+    const auto original = data;
+    auto missing = [&] {
+        try { handler.CheckComplete(actor, node, data); }
+        catch (const std::invalid_argument&) { return data == original; }
+        return false;
+    };
+    check(missing() && f.lookups.empty(), "invalid ID cannot reach a roster");
+    parameters->unit.SetAsUnitID(0, second);
+    f.b.context.immobile = true;
+    f.b.context.has_plot = false;
+    auto completed = original;
+    completed.done = true;
+    check(!handler.CheckComplete(actor, node, data) && data == completed && f.lookups.size() == 1,
+          "live target completes without mobility or plot checks");
+    f.b.orders.location = home;
+    check(!handler.CheckComplete(actor, node, data) && data == completed && f.lookups.size() == 2,
+          "same location and already complete still repeat lookup");
+    data = original;
+    f.actors.erase(second);
+    check(missing() && f.lookups.size() == 3, "removed target cannot be reused");
+    parameters->unit.SetAsUnitID(0, first);
+    check(!handler.CheckComplete(actor, node, data) && data == completed &&
+          f.lookups.back() == std::pair{0, first}, "completion rereads the shared unit ID");
 }
 
 void route_to() {
@@ -897,6 +943,7 @@ int main() {
         shore<Embark>();
         shore<Disembark>();
         move_to_unit();
+        move_to_unit_completion();
         route_to();
         wait_for();
         wait_insert();

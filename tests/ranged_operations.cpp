@@ -408,6 +408,10 @@ void targeting() {
     view.SetGroupVisibilityCount(visibility::combined, index, 1);
     check(h.CanStart(a.manager, query, false, &out) && out.plots == std::vector<Hash>{Hash(index)},
           "indirect ring enumeration");
+    unit_operations::Results results;
+    query.runtime_id = order.runtime_id;
+    check(a.manager.CanStart(query, {}, false, &results) && results.arrays.at(0x7341ab55) == out.plots &&
+          results.arrays.at(0x257d8b5f) == out.types, "manager forwards both ranged arrays");
     a.unit.range = 2;
     check(h.CanStart(a.manager, query, false, &out) && out.plots.size() == 19 &&
           out.types.size() == 19 && std::ranges::count(out.types, 0u) == 18,
@@ -1048,6 +1052,10 @@ void air_orders() {
     a.move.attacks_remaining = 0;
     check(!h.CanStart(a.manager, {}, false, &out) && !out.any && out.types == std::vector<Hash>{0},
           "candidate without an attack");
+    unit_operations::Results results;
+    check(!a.manager.CanStart(ops::Operation{order.runtime_id}, {}, false, &results) &&
+          results.arrays.at(0x7341ab55) == out.plots && results.arrays.at(0x257d8b5f) == out.types,
+          "rejected air query still publishes candidates");
     ops::ProcessingData data;
     ops::Node node{order, 1, ops::intercept};
     check(!h.Update(a.manager, node, data) && data.done && !data.action &&

@@ -138,6 +138,7 @@ struct Results {
 struct Targets {
     std::vector<Hash> plots{}, types{};
     bool any = false;
+    void Publish(unit_operations::Results& out) &&;
 };
 
 enum class Step {
@@ -314,6 +315,8 @@ struct AirAttack final : ops::BaseHandler {
     std::shared_ptr<ops::Parameters> MakeParameters() const override;
     void VisitNeighbor(const Actor&, PlotCoord origin, Id range, const Map::Plot&, Targets&) const;
     bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
+    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool,
+                  unit_operations::Results*) const override;
     bool CanStart(const ops::Manager&, const ops::Operation&, bool visible_only, Targets*) const;
     bool Update(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
 };
@@ -330,6 +333,8 @@ struct RangeAttack final : ops::BaseHandler {
     bool HasNecessaryVisionOfPlot(const Actor&, PlotCoord, PlotCoord, Id range, bool indirect) const;
     void VisitRing(const Actor&, const Map::Plot*, Targets&) const;
     bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
+    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool,
+                  unit_operations::Results*) const override;
     bool CanStart(const ops::Manager&, const ops::Operation&, bool visible_only, Targets* out) const;
     bool Update(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
 };

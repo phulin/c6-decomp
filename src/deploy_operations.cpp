@@ -73,7 +73,7 @@ Id Deploy::GetOperationType(const ops::Context& context) {
 
 // Linux XP2 RVA 0x2d9b9d0
 Deploy::Deploy(const World& world)
-    : BaseHandler(GetOperationHash()), world(world) {}
+    : PreviewHandler(GetOperationHash()), world(world) {}
 
 // Linux XP2 RVA 0x2d9b960
 std::unique_ptr<Deploy> Deploy::Create(const World& world) {
@@ -170,7 +170,7 @@ void Deploy::Inspect(const ops::Manager& actor, PlotCoord origin, Id range, cons
 
 // Linux XP2 RVA 0x2d9baf0
 bool Deploy::CanStart(const ops::Manager& actor, const ops::Operation& order,
-                      std::optional<PlotCoord>, bool visible_only) const {
+                      std::optional<PlotCoord>, bool visible_only, unit_operations::Results* results) const {
     if (actor.unit.domain != 1) return false;
     const auto& types = world.transport.terrain.builder.game.grants.types;
     const char* promotion = GetPromotionClass(types.at(actor.unit.type));
@@ -189,7 +189,6 @@ bool Deploy::CanStart(const ops::Manager& actor, const ops::Operation& order,
                CanDeployInPlot(actor, plot);
     }
 
-    auto* results = world.transport.results;
     if (!results) return false;
     if (range < 0) throw std::invalid_argument("negative deployment radius");
     Rebase::Locations plots;
@@ -198,7 +197,7 @@ bool Deploy::CanStart(const ops::Manager& actor, const ops::Operation& order,
         Inspect(actor, origin, range, *plot, plots);
     });
     if (plots.empty()) return false;
-    (*results)[teleport_operations::targets] = std::move(plots);
+    results->arrays[teleport_operations::targets] = std::move(plots);
     return true;
 }
 

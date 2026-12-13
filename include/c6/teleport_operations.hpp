@@ -12,7 +12,6 @@ using unit_operations::Id;
 using unit_operations::Registry;
 namespace ops = skip_turn;
 
-using Results = std::map<Hash, Rebase::Locations>;
 inline constexpr Hash targets = 0x7341ab55;
 
 [[nodiscard]] Id GetFeatureType(const plot_yield::Plot&);
@@ -33,7 +32,6 @@ struct World {
     std::function<Rebase&(Id owner)> bases{};
     std::function<void(ops::Manager&)> refresh{}; // Rebind formation and cache after a split.
     std::set<Id> teleport_types{}; // Unit definition property 0x3f9140c1 resolves to true.
-    Results* results = nullptr; // Optional destination output during a query without coordinates.
 
     void Register(Registry&) const;
     [[nodiscard]] NotificationTarget GetCity(PlotCoord) const;
@@ -58,7 +56,7 @@ struct TeleportTo final : ops::BaseHandler {
     void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
 };
 
-struct TeleportToCity : ops::BaseHandler {
+struct TeleportToCity : unit_operations::PreviewHandler {
     const World& world;
     explicit TeleportToCity(const World&);
     static Hash GetOperationHash();
@@ -68,11 +66,13 @@ struct TeleportToCity : ops::BaseHandler {
     std::shared_ptr<ops::Parameters> MakeParameters() const override;
     [[nodiscard]] bool CanUnitEverTeleport(const ops::Manager*) const;
     [[nodiscard]] bool IsValidTeleportDestination(const ops::Manager*, PlotCoord) const;
-    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
+    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool,
+                  unit_operations::Results* = nullptr) const override;
     void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
 
 protected:
-    bool CheckTargets(const ops::Manager&, const ops::Operation&, const plot_yield::Plot&) const;
+    bool CheckTargets(const ops::Manager&, const ops::Operation&, const plot_yield::Plot&,
+                      unit_operations::Results*) const;
 };
 
 namespace xp1 {
@@ -83,11 +83,12 @@ struct TeleportToCity final : teleport_operations::TeleportToCity {
     static Id GetOperationType(const ops::Context&);
     static std::unique_ptr<TeleportToCity> Create(const World&);
     static bool Register(Registry&, const World&);
-    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
+    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool,
+                  unit_operations::Results* = nullptr) const override;
 };
 } // namespace xp1
 
-struct ReBase final : ops::BaseHandler {
+struct ReBase final : unit_operations::PreviewHandler {
     const World& world;
     explicit ReBase(const World&);
     static Hash GetOperationHash();
@@ -96,7 +97,8 @@ struct ReBase final : ops::BaseHandler {
     static bool Register(Registry&, const World&);
     static bool MakeRequest(const Registry&, PlotCoord, ops::Request&);
     std::shared_ptr<ops::Parameters> MakeParameters() const override;
-    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
+    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool,
+                  unit_operations::Results* = nullptr) const override;
     void Start(ops::Manager*, const ops::Node&, ops::StartData&) const;
     // Local adapter for the registry's non-null interface.
     void Start(ops::Manager& actor, const ops::Node& node, ops::StartData& data) const override {

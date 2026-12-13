@@ -94,9 +94,9 @@ bool available(const World& world, const ops::Manager& actor, PlotCoord dest, Ha
     return rules.GetFriendlyUnitsOfTypeCount(actor.unit, occupants, false) < actor.context.plot_unit_limit;
 }
 
-bool publish(Results& out, Rebase::Locations& plots) {
+bool publish(unit_operations::Results& out, Rebase::Locations& plots) {
     if (plots.empty()) return false;
-    out[targets] = std::move(plots);
+    out.arrays[targets] = std::move(plots);
     return true;
 }
 
@@ -183,7 +183,7 @@ Id TeleportToCity::GetOperationType(const ops::Context& context) {
 
 // Linux XP2 RVA 0x2db86d0
 TeleportToCity::TeleportToCity(const World& world)
-    : BaseHandler(GetOperationHash()), world(world) {}
+    : PreviewHandler(GetOperationHash()), world(world) {}
 
 // Linux XP2 RVA 0x2db8660
 std::unique_ptr<TeleportToCity> TeleportToCity::Create(const World& world) {
@@ -236,7 +236,7 @@ Id ReBase::GetOperationType(const ops::Context& context) {
 
 // Linux XP2 RVA 0x2da79e0
 ReBase::ReBase(const World& world)
-    : BaseHandler(GetOperationHash()), world(world) {}
+    : PreviewHandler(GetOperationHash()), world(world) {}
 
 // Linux XP2 RVA 0x2da7970
 std::unique_ptr<ReBase> ReBase::Create(const World& world) {
@@ -346,13 +346,13 @@ bool TeleportToCity::IsValidTeleportDestination(const ops::Manager* actor, PlotC
 // Shared suffix of the two CanStart bodies. XP2 scans district lists, including
 // other players, in alive order and writes the result only when nonempty.
 bool TeleportToCity::CheckTargets(const ops::Manager& actor, const ops::Operation& order,
-                                  const plot_yield::Plot& origin) const {
+                                  const plot_yield::Plot& origin, unit_operations::Results* results) const {
     const auto* type = definition(world, actor);
     if (type && !IsSpy(*type) && !type->IsMakeTradeRoute() &&
         origin.owner != actor.context.owner) return false;
     const auto dest = destination(order);
     if (dest.IsValid()) return IsValidTeleportDestination(&actor, dest);
-    if (!world.results) return false;
+    if (!results) return false;
     Rebase::Locations plots;
     for (const auto id : world.terrain.builder.game.grants.game.lists.alive) {
         const auto it = world.districts.players.find(id);
@@ -362,27 +362,29 @@ bool TeleportToCity::CheckTargets(const ops::Manager& actor, const ops::Operatio
             if (plot && IsValidTeleportDestination(&actor, plot->location)) plots.push_back(plot->index);
         }
     }
-    return publish(*world.results, plots);
+    return publish(*results, plots);
 }
 
 // Linux XP2 RVA 0x2db8700
 bool TeleportToCity::CanStart(const ops::Manager& actor, const ops::Operation& order,
-                              std::optional<PlotCoord> plot, bool visible_only) const {
+                              std::optional<PlotCoord> plot, bool visible_only,
+                              unit_operations::Results* results) const {
     if (!actor.operations.location.IsValid() || !CanUnitEverTeleport(&actor)) return false;
     if (visible_only) return true;
     if (!actor.unit.CanMove()) return false;
     const auto* origin = origin_city(world, plot);
-    return origin && CheckTargets(actor, order, *origin);
+    return origin && CheckTargets(actor, order, *origin, results);
 }
 
 // Linux XP2 RVA 0x2dc1d10
 bool xp1::TeleportToCity::CanStart(const ops::Manager& actor, const ops::Operation& order,
-                                   std::optional<PlotCoord> plot, bool visible_only) const {
+                                   std::optional<PlotCoord> plot, bool visible_only,
+                                   unit_operations::Results* results) const {
     if (!actor.operations.location.IsValid() || !CanUnitEverTeleport(&actor)) return false;
     if (visible_only) return true;
     if (!actor.unit.CanMove()) return false;
     const auto* origin = origin_city(world, plot);
-    return origin && GetOperation(actor.operations) == -1 && CheckTargets(actor, order, *origin);
+    return origin && GetOperation(actor.operations) == -1 && CheckTargets(actor, order, *origin, results);
 }
 
 // Linux XP2 RVA 0x2db89e0
@@ -403,7 +405,7 @@ void TeleportToCity::Start(ops::Manager& actor, const ops::Node& node, ops::Star
 
 // Linux XP2 RVA 0x2da7ae0
 bool ReBase::CanStart(const ops::Manager& actor, const ops::Operation& order,
-                      std::optional<PlotCoord>, bool visible_only) const {
+                      std::optional<PlotCoord>, bool visible_only, unit_operations::Results* results) const {
     if (actor.unit.domain != 1 || actor.unit.GetMovesRemaining() <= 0) return false;
     if (visible_only) return true;
     const auto& map = *actor.context.map;
@@ -413,11 +415,11 @@ bool ReBase::CanStart(const ops::Manager& actor, const ops::Operation& order,
     auto& bases = world.bases(actor.context.owner);
     const auto& air = member(bases, actor);
     if (!dest.IsValid()) {
-        if (!world.results) return false;
+        if (!results) return false;
         Rebase::Locations plots;
         plots.reserve(64);
         (void)bases.GetReBaseLocations(&air, from, plots);
-        return publish(*world.results, plots);
+        return publish(*results, plots);
     }
 
     const Id range = Id(2u * actor.unit.GetMaxMoves());

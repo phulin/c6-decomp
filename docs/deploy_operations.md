@@ -29,7 +29,7 @@ and formation location before placement reports.
   movement row must allow passage and destination. Other rows have no effect.
   A foreign unit on the aircraft's layer blocks deployment. A friendly unit
   blocks only if it is a different unit with the same formation class.
-* With no target, bind `transport.results` during the query. A nonempty list
+* With no target, pass `unit_operations::Results*` to CanStart. A nonempty list
   replaces the array at `0x7341ab55` in center and ring order. Explicit
   coordinates and empty results leave the array alone.
 * Start reports the operation, sets interception, calls formation Move To with

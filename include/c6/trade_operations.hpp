@@ -30,8 +30,6 @@ struct World {
     congress::Manager& congress;
     const plot_yield::Definitions& definitions;
     std::map<Int, BonusFavor> bonuses{};
-    // Optional caller-owned results of a destination query.
-    commands::Values* results = nullptr;
 
     // Bind after initializing both registries, before Registry::Bind.
     bool Register(Registry&, commands::Manager&);
@@ -43,7 +41,7 @@ struct Resources {
     Int GetIndex(Hash) const;
 };
 
-struct MakeTradeRoute : ops::BaseHandler {
+struct MakeTradeRoute : unit_operations::PreviewHandler {
     struct ClassParameters final : ops::Parameters {
         Resources resources;
         PlotCoord origin{-9999, -9999};
@@ -70,7 +68,8 @@ struct MakeTradeRoute : ops::BaseHandler {
     std::shared_ptr<ops::Parameters> MakeParameters() const override;
     const ClassParameters* GetParameters(const ops::Parameters*) const;
     ClassParameters* EditParameters(ops::Parameters*) const;
-    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
+    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool,
+                  unit_operations::Results* = nullptr) const override;
     bool CanBeInterrupted() const override;
     void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
     bool Update(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;

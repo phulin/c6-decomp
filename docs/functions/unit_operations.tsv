@@ -5,7 +5,7 @@ rva	implementation	test	status	limits
 0x20b4900	c6::unit_operations::Definition::GetTypeHash	tests/unit_operations.cpp definitions	implemented	-
 0x20e9bd0	c6::unit_operations::Definitions::size	tests/unit_operations.cpp definitions	implemented	-
 0x270bbb0	c6::unit_operations::IsIndex	tests/unit_operations.cpp definitions	implemented	-
-0x2806020	c6::unit_operations::Cache::CanStartOperation	tests/unit_operations.cpp admission	partial	Live actor and map lookup. Omits engine locking and optional result map.
+0x2806020	c6::unit_operations::Cache::CanStartOperation	tests/unit_operations.cpp cache_preview	implemented	Live lookup, lock callbacks and optional caller-owned results. No engine synchronization by default.
 0x28061a0	c6::unit_operations::Cache::RequestOperation	tests/unit_operations.cpp admission	implemented	Turn state and broadcast supplied by the host.
 0x29517b0	c6::unit_operations::Improvements::GetIndex	tests/unit_pillage.cpp operation_requests	implemented	-
 0x2954570	c6::unit_operations::Improvements::GetTypeIndex	tests/unit_pillage.cpp operation_requests	implemented	Aligned improvement collection with unique hashes.
@@ -14,7 +14,7 @@ rva	implementation	test	status	limits
 0x2c2c220	c6::unit_operations::Definitions::FindIndex	tests/unit_operations.cpp definitions	implemented	-
 0x2c2c250	c6::unit_operations::Disabled::IsValidIndex	tests/unit_operations.cpp definitions	implemented	Uses the supplied live per-unit list length.
 0x2c7e2c0	c6::unit_operations::RequestUnitOperation	tests/unit_operations.cpp archived_skip	implemented	-
-0x2c94340	c6::unit_operations::UnitOperations::CanStart	tests/unit_operations.cpp admission	partial	No optional result map.
+0x2c94340	c6::unit_operations::UnitOperations::CanStart	tests/unit_operations.cpp public_preview	implemented	Forwards optional results with no supplied plot.
 0x2c94350	c6::unit_operations::UnitOperations::Request	tests/unit_operations.cpp admission	implemented	-
 0x2d289d0	c6::skip_turn::UnitOperation::Init	tests/unit_operations.cpp requests	implemented	-
 0x2d28e00	c6::skip_turn::UnitOperation::GetUnreadiesTurn	tests/unit_operations.cpp requests	implemented	-
@@ -44,7 +44,7 @@ rva	implementation	test	status	limits
 0x2da2a50	c6::skip_turn::Manager::GetQueue() const	tests/unit_operations.cpp queue	implemented	-
 0x2da2af0	c6::unit_operations::Registry::MakeRequest	tests/unit_operations.cpp requests	implemented	32-bit scalar map and required output.
 0x2da2b50	c6::unit_operations::Registry::MakeParameters	tests/unit_operations.cpp requests	implemented	-
-0x2da2b90	c6::unit_operations::Registry::HoldCycling	tests/unit_operations.cpp queue	partial	Ordered predicates. Omits temporary preview map.
+0x2da2b90	c6::unit_operations::Registry::HoldCycling	tests/unit_operations.cpp cycling_results	implemented	Fresh result map per holding slot. Registry structure must remain stable.
 0x2da2ce0	c6::unit_operations::Registry::GetTimeToComplete	tests/unit_operations.cpp requests	implemented	Requires registered index and corresponding time override.
 0x2da3220	c6::unit_operations::Definition::IsHoldCycling	tests/unit_operations.cpp definitions	implemented	-
 0x2da4240	c6::skip_turn::MoveTo::Register	tests/unit_operations.cpp registration	implemented	-

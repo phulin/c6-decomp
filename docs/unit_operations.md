@@ -46,6 +46,11 @@ its queue and retains shared parameter objects across request copies.
    live indexed values in CanStart. Otherwise the supplied disabled flags apply.
 5. Supply `Cache` with the registry, cached turn query, message broadcast and
    live actor lookup. Keep preview and delivery on the same registry.
+   The optional `game_core_lock` callback takes true for acquisition before
+   lookup and false for release after request destruction on normal returns.
+   The default single-threaded setup has no engine lock. Supply a callback
+   to model host synchronization. Script-side unlocking and reacquisition
+   belong to the script provider.
    For deferred delivery, copy the broadcast message and later invoke
    `UnitOperation::Execute` with player validity and live unit lookup.
    Transport, scheduling, scripts, pending diplomacy and blocking updates
@@ -73,6 +78,9 @@ its queue and retains shared parameter objects across request copies.
   plot-yield definition collection separately from the modifier bits.
 * Preview accepts owners 0 through 63, looks up the live actor, makes a
   request and forwards a resolved plot or null for the current plot.
+  The public wrapper always passes null for the plot. Both paths preserve
+  the optional `unit_operations::Results*` through the manager checks.
+  Neither wrapper clears the map, even on rejection.
   Request independently checks the cached active turn and broadcasts only
   after successful conversion. It performs no unit or legality lookup.
   Both request flags default to false. Delivery uses the existing Add path,
@@ -80,11 +88,19 @@ its queue and retains shared parameter objects across request copies.
 * GetTargetPlot scans the queue backwards for the first resolved target and
   falls back to the unit plot. HoldCycling walks registered handlers in slot
   order and stops on the first enabled hold definition whose parameter-free
-  CanStart succeeds. An explicit operation cycling callback takes precedence.
+  CanStart succeeds. Each attempt passes a fresh empty results map, no plot
+  and visibility false. The manager checks interruption, disabled operations and
+  scripts before resolving the current plot. An explicit operation cycling
+  callback takes precedence.
 
-The preview wrappers and HoldCycling remain partial. The common CanStart
-interface omits the optional result map and this simulation has no engine
-locks. Handlers that depend on preview output need a separate binding.
+Pass results per call to retrieve unsigned plot arrays for Teleport To City,
+Re-Base, Deploy, Range Attack and Air Attack. The two attacks also return
+the parallel legality markers. Make Trade Route reads the query mode from
+the scalar map. Automate Explore writes the first failure reason with any
+improvement argument. Queue activation passes null. The map supports these
+decoded values only. Other operation-specific reporting, including the
+separate Tourism Bomb preview, and localization remain outside this path.
+
 The registry does not initialize game components automatically, load data
 files or implement all operation classes. Archive tracking and logging are
 omitted. These functions make no direct RNG draws. Handler and script effects
@@ -131,8 +147,15 @@ I checked the pinned Linux XP2 module, SHA-256
 `a0b6611f45ed28fa7bf6e18d608cafddbdd5b1c20cfd880cb50937af731c1faa`,
 including initialization calls at `0x2d77db8` through `0x2d77f11`, the
 unsigned definition comparisons and the request, factory and cache methods.
-The loaded reference recorded 63 active slots in one configuration. These
-tests do not reproduce the entire registry.
+The preview checks use `linux-hold-cycling-scan.md`,
+`linux-unit-operation-manager.md` and `linux-script-can-start-boundary.md`.
+The cache passes the results pointer at both dispatch sites, `0x280611c`
+and `0x280614f`. The export at `0x2c94340` clears the plot argument.
+Cycling constructs its map at `0x2da2c1a` and destroys it at `0x2da2c5f`.
+Tests of the locking callback, result forwarding and per-slot lifetime
+use synthetic providers. On exception the cache unwinds the request at
+`0x2806184` without the normal release. The loaded reference recorded 63
+active slots in one configuration. These tests cover selected slots.
 
 The archived `skip-turn-state-execute-3.json` capture, SHA-256
 `fc6f88d9f33173fdc738dba53423dfe0957dffdfc8c6292c64caa54bda98492f`,
