@@ -1107,7 +1107,7 @@ void district_strike() {
     CityDefenses defenses{false, {}, 0, 3, buildings, keys, [&](Hash) { return &state; }};
     f.city.buildings.SetBuildingLocation(0, f.grid.GetPlotIndex(from));
     f.city.turn.combat.Restore(defenses, f.city.buildings);
-    city_range_attack::District source{{0, 8}, from, f.city, state, defenses, 2, 0, true};
+    city_range_attack::District source{{0, 8}, from, f.city, state, defenses, 2, true};
     city_range_attack::Manager strikes{f.sight, f.placement, f,
         [&](WorkerCityID) { return &source; }, [&](auto&) -> ops::Manager& { return f.d.manager; },
         [&](auto&) { return f.d.actor.xp; }};

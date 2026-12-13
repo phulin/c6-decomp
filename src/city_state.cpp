@@ -46,6 +46,9 @@ const trade::CityTrade& Record::GetTrade() const { return trade; }
 // Linux XP2 RVA 0x21d52f0
 const CityCombat& Record::GetCombat() const { return turn.combat; }
 
+// Linux XP2 RVA 0x241f750
+CityCombat& Record::EditCombat() { return turn.combat; }
+
 // Linux XP2 RVA 0x1fe2290
 Id Record::GetOwner() const { return key.owner; }
 

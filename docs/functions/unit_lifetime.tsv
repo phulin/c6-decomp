@@ -9,7 +9,7 @@ rva	implementation	test	status	limits
 0x26aeff0	c6::unit_lifetime::Manager::Kill	tests/unit_lifetime.cpp test_lifetime, test_children	implemented	Stock DestroyUnit binding. Player argument unused.
 0x26af000	c6::unit_lifetime::Manager::DestroyUnit	tests/unit_lifetime.cpp test_lifetime, test_neighbors, test_children	implemented	Consistent map and roster, supplied formation ZOC query and acyclic child links.
 0x26af300	c6::unit_lifetime::Manager::DoDelayedDeath	tests/unit_lifetime.cpp test_lifetime, tests/found_city.cpp test_second	implemented	Uses the existing combat entry and the live roster.
-0x2920240	c6::unit_lifetime::Manager::IsBesieged	tests/unit_lifetime.cpp test_siege	implemented	Supplied protection, best defender, auto-siege ability, war and enemy-or-ZOC results.
+0x2920240	c6::unit_lifetime::Manager::IsBesieged	tests/unit_lifetime.cpp test_siege	implemented	Live city protection or detached fallback. Supply best defender, auto-siege ability, war and enemy-or-ZOC results.
 0x2920480	c6::unit_lifetime::Manager::SetSiegeStatus	tests/unit_lifetime.cpp test_siege	implemented	Live turn district, optional report subscriber.
 0x2ba5450	c6::unit_lifetime::Manager::Create	tests/unit_lifetime.cpp test_create_at_plot	implemented	Default initialization with type and source city. Placement parameters unused by XP2. Calls partial Create and Set.
 0x2ba5580	c6::initialization::GrantPlayer::FindByID	tests/unit_lifetime.cpp test_lifetime	implemented	Lookup in a roster with unique live low-word slots.

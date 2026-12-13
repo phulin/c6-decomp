@@ -31,6 +31,7 @@ Record::Record(WorkerCityID key, const religion::PlayerReligion& player)
     citizens.parent = this;
     gold.record = this;
     faith.Initialize(view);
+    turn.combat.Initialize(*this);
     turn.culture.Initialize(*this);
     resources.Initialize(*this, {});
 }

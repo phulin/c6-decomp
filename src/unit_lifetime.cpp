@@ -1,4 +1,5 @@
 #include "c6/unit_lifetime.hpp"
+#include "c6/teleport_operations.hpp"
 
 #include <algorithm>
 #include <tuple>
@@ -104,7 +105,10 @@ StartingUnit* Manager::EditUnit(Occupant key) const {
 
 // Linux XP2 RVA 0x2920240
 bool Manager::IsBesieged(const District& district, PlotCoord location) const {
-    if (district.siege_protection) return false;
+    const auto player = world.players.find(district.city.owner);
+    const auto* city = player == world.players.end() ? nullptr
+        : teleport_operations::FindCity(player->second, district.city.id);
+    if (city ? city->GetCombat().HasSiegeProtection() : district.siege_protection) return false;
     const auto owner = district.city.owner;
     if (best_defender(owner, location)) return true;
     auto& grants = world.grants;

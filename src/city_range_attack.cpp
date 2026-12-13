@@ -1,6 +1,7 @@
 #include "c6/city_range_attack.hpp"
 #include "city_combat.hpp"
 
+#include "c6/city_combat_state.hpp"
 #include "c6/diplomacy.hpp"
 #include "c6/espionage.hpp"
 #include "c6/fortify.hpp"
@@ -133,7 +134,8 @@ Int District::Strength() const {
 
 // Linux XP2 RVA 0x29205b0
 Int District::GetAttackRange() const {
-    return Strength() > 0 && definition_range ? Add(*definition_range, range_modifier) : 0;
+    if (Strength() <= 0 || !definition_range) return 0;
+    return Add(*definition_range, city.GetCombat().GetAttackRangeModifier());
 }
 
 // Linux XP2 RVA 0x281e5c0
@@ -231,6 +233,7 @@ Int Manager::GetDefenseStrengthModifier(const Unit& target, const Modifiers& mod
     total += combat::GetTerrainBonus({}, terrain);
     total += combat::GetFortificationBonus(defender);
     total += combat::GetUnusedMovementCombatBonus(defender);
+    total += combat::GetCityFriendlyCombatBonus(defender, terrain);
     total += terrain.other_defense_q8;
     total += Q8(mods.proposed_defense);
     return Int(total);

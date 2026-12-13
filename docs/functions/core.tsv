@@ -143,7 +143,7 @@ rva	implementation	test	status	limits
 0x2bda540	c6::combat::GetBonusesVsOpponent	tests/combat.cpp check_melee_bonuses	implemented	Resolved barbarian status
 0x2bda640	c6::combat::GetAirSupportBonus	tests/combat.cpp check_air_support, check_live_support	implemented	Stock multiplier and HP. Intercept activity and resolved combat state.
 0x2bda970	c6::combat::GetAntiAirSupportBonus	tests/combat.cpp check_anti_air_support, check_live_support	implemented	Stock multiplier and HP. Resolved anti-air combat.
-0x2bdac80	c6::combat::GetAntiAirDefenseBonus	tests/combat.cpp check_anti_air_city	implemented	Supply target owning city and current city combat modifier.
+0x2bdac80	c6::combat::GetAntiAirDefenseBonus	tests/combat.cpp check_anti_air_city	implemented	Live target owning city when bound, otherwise supply owner and modifier.
 0x2bdb060	c6::combat::GetTerrainBonus	tests/combat.cpp check_melee_bonuses, check_terrain	implemented	Resolved plot, improvement, buildings, river and religious terrain queries. Stock river bonus.
 0x2bdb580	c6::combat::GetFortificationBonus	tests/combat.cpp check_melee_bonuses	implemented	Stock bonus per turn
 0x2bdb8d0	c6::combat::GetSupportBonus	tests/combat.cpp check_live_support, check_melee_bonuses	implemented	Live player rosters and layers or resolved adjacent units. Stock bonus.

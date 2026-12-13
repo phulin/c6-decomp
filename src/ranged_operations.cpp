@@ -122,12 +122,12 @@ bool PlayerWalls::GetEnableWallAttackWholeGameSameReligionPromotionClass(
 
 // Linux XP2 RVA 0x26f92d0
 bool CityWalls::GetPreventBypassOuterDefenses() const {
-    return prevent_bypass > 0;
+    return city.prevent_bypass > 0;
 }
 
 // Linux XP2 RVA 0x26f92e0
 bool CityWalls::GetPreventMeleeAttackOuterDefenses() const {
-    return prevent_melee > 0;
+    return city.prevent_melee > 0;
 }
 
 // Linux XP2 RVA 0x2c289f0

@@ -438,8 +438,8 @@ void wall_modifiers() {
           !player.GetEnableWallAttackWholeGameSameReligionPromotionClass(UINT32_MAX, classes),
           "religion class lookup rejects missing and out of range classes");
     for (Id count : {-1, 0, 1}) {
-        city.prevent_bypass = player.same_religion = player.same_religion_by_class[0] = count;
-        city.prevent_melee = -count;
+        f.city.prevent_bypass = player.same_religion = player.same_religion_by_class[0] = count;
+        f.city.prevent_melee = -count;
         check(city.GetPreventBypassOuterDefenses() == (count > 0) &&
               city.GetPreventMeleeAttackOuterDefenses() == (count < 0) &&
               player.GetEnableWallAttackWholeGameSameReligion() == (count > 0) &&
@@ -536,13 +536,13 @@ void wall_damage() {
     const auto inner = [&] { return w.CalculateDamage(r, TurnDistrict::garrison, nullptr); };
     const auto outer = [&] { return w.CalculateDamage(r, TurnDistrict::outer, nullptr); };
     check(inner() == 30 && outer() == 30, "adjacent attacker can supply its own effects");
-    walls.prevent_bypass = 1;
+    city.prevent_bypass = 1;
     check(w.GetDefenseType(d, a) == TurnDistrict::garrison && inner() == 1 && outer() == 30,
           "bypass prevention affects damage independently of target defense");
-    walls.prevent_bypass = 0;
-    walls.prevent_melee = 1;
+    city.prevent_bypass = 0;
+    city.prevent_melee = 1;
     check(inner() == 30 && outer() == 4, "melee prevention does not prevent bypass");
-    walls.prevent_melee = 0;
+    city.prevent_melee = 0;
     PlayerBuildingProduction buildings;
     w.wall_effects[1].buildings = &buildings;
     buildings.urban_defenses = -1;
@@ -620,7 +620,7 @@ void district_generation() {
     d.walls = &walls;
     f.a.actor.enable_wall_attack = true;
     check(outer() == 30, "adjacent melee support");
-    walls.prevent_melee = 1;
+    city.prevent_melee = 1;
     check(outer() == 4, "support suppressed");
     w.promotion_classes.hashes = {class_a, class_b};
     f.promoted_types[0].promotion_class = class_b;
@@ -628,7 +628,7 @@ void district_generation() {
     player.attack_by_class = {-1, 1};
     check(outer() == 30, "permanent promotion class override");
     player.attack_by_class[1] = 0;
-    walls.prevent_melee = 0;
+    city.prevent_melee = 0;
     PlayerBuildingProduction buildings;
     buildings.urban_defenses = 400;
     w.wall_effects[1].buildings = &buildings;

@@ -1,5 +1,7 @@
 #include "c6/combat.hpp"
 #include "c6/combat_strength.hpp"
+#include "c6/city_combat_state.hpp"
+#include "c6/found_city.hpp"
 #include "c6/fortify.hpp"
 #include "c6/policies.hpp"
 #include "c6/starting_grants.hpp"
@@ -601,9 +603,12 @@ std::int32_t GetAntiAirSupportBonus(const MeleeUnit& defender, const MeleeContex
 // Linux XP2 RVA 0x2bdac80
 std::int32_t GetAntiAirDefenseBonus(const MeleeUnit& defender, const MeleeContext& context)
 {
-    if (!context.has_target_plot || defender.anti_air_combat <= 0
-        || context.target_city_owner != defender.owner) return 0;
-    return q8(context.city_anti_air);
+    if (!context.has_target_plot || defender.anti_air_combat <= 0) return 0;
+    if (context.cities) {
+        const auto* city = context.cities->OwningCity();
+        return city && city->GetOwner() == defender.owner ? q8(city->GetCombat().GetAntiAirDefenseBonus()) : 0;
+    }
+    return context.target_city_owner == defender.owner ? q8(context.city_anti_air) : 0;
 }
 
 // Linux XP2 RVA 0x2bdb580
@@ -790,6 +795,8 @@ struct StrengthQueries {
 
     std::int32_t bonus(Bonus kind) const
     {
+        if (context.cities && kind == Bonus::city) return GetCityCombatBonus(unit, context);
+        if (context.cities && kind == Bonus::friendly_city) return GetCityFriendlyCombatBonus(unit, context);
         if (context.bonus) return context.bonus(kind, unit, opponent, context.type, attacking);
         return kind == Bonus::neighbor ? GetNeighborCombatBonus(&unit, context, attacking) : 0;
     }

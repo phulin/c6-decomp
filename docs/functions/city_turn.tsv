@@ -9,7 +9,7 @@ rva	implementation	test	status	limits
 0x24284d0	c6::CityCombat::ChangeAttacksPerTurn	tests/city_turn.cpp test_defenses	implemented	-
 0x242d6c0	c6::CityCulture::SetNoCultureBorderExpansion	tests/city_turn.cpp test_border_queries	implemented	-
 0x2871ba0	c6::CityCombat::Restore	tests/city_turn.cpp test_defenses	implemented	Supplied district order and live owner lookup
-0x2871c20	c6::CityCombat::GetOuterDefenseHitPoints	tests/city_turn.cpp test_defenses	implemented	Resolved owner and free city defense values and building definitions
+0x2871c20	c6::CityCombat::GetOuterDefenseHitPoints	tests/city_turn.cpp test_defenses	implemented	Live owner production or supplied urban defense value. Supply free city defenses and building definitions.
 0x2872100	c6::CityCombat::GetHitPointsModifier	tests/city_turn.cpp test_defenses	implemented	-
 0x2880290	c6::CityCulture::DoBorderExpansion	tests/city_turn.cpp test_borders	implemented	Live or supplied culture yield. Supply capability, level, ownership, plot queries and annexation.
 0x28804c0	c6::CityCulture::GetCultureCostNextPlot	tests/city_turn.cpp test_border_queries	implemented	Supplied cost parameters, existing game speeds and host double pow

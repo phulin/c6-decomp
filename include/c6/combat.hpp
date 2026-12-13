@@ -300,6 +300,7 @@ struct CombatMap {
 };
 
 struct CombatProposals;
+struct CityCombatPlots;
 
 // Callees whose player or map state is managed outside the strength rules.
 enum class Bonus {
@@ -334,6 +335,7 @@ struct MeleeContext {
     // Melee result callbacks in native order. XP arguments are attacking and kill.
     std::function<std::int32_t(bool, bool)> experience{};
     std::function<std::uint32_t()> defender_count{};
+    const CityCombatPlots* cities = nullptr;
 };
 
 // Bonus and penalty helpers return raw signed Q8.

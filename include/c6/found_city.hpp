@@ -239,6 +239,7 @@ struct Record {
     [[nodiscard]] const trade::CityTrade& GetTrade() const;
     [[nodiscard]] const CityCulture& GetCulture() const;
     [[nodiscard]] const CityCombat& GetCombat() const;
+    [[nodiscard]] CityCombat& EditCombat();
     [[nodiscard]] const plot_yield::PropertyMap& GetDynamicProperties() const;
     [[nodiscard]] plot_yield::PropertyMap& EditDynamicProperties();
     [[nodiscard]] std::shared_ptr<modifiers::ModifierObject> GetModifierObject() const;

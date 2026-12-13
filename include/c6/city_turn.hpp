@@ -11,6 +11,7 @@
 #include <vector>
 
 namespace c6::found_city { struct Record; }
+namespace c6::unit_lifetime { struct Manager; }
 namespace c6::initialization { struct GrantPlayer; struct StartingGrants; }
 
 namespace c6 {
@@ -115,6 +116,28 @@ struct CityCombat {
     std::int32_t attacks_per_turn = 1;
     std::int32_t ranged_modifier = 0;
     std::int32_t hit_points_modifier = 0;
+    std::int32_t outer_strength = 0, inner_strength = 0;
+    bool siege_protection = false;
+    std::int32_t anti_air = 0, city_bonus = 0, friendly_bonus = 0, attack_range_modifier = 0;
+    found_city::Record* parent = nullptr;
+
+    void Initialize(found_city::Record&);
+    [[nodiscard]] found_city::Record& EditCity();
+    [[nodiscard]] const found_city::Record& GetCity() const;
+    void ChangeAttackRangeModifier(std::int32_t delta) noexcept;
+    void ChangeInnerDefenseStrengthModifier(std::int32_t delta) noexcept;
+    void ChangeOuterDefenseStrengthModifier(std::int32_t delta) noexcept;
+    void ChangeAntiAirDefenseBonus(std::int32_t delta) noexcept;
+    void ChangeCityCombatBonus(std::int32_t delta) noexcept;
+    void ChangeCityFriendlyCombatBonus(std::int32_t delta) noexcept;
+    void SetSiegeProtection(bool value, unit_lifetime::Manager&);
+    [[nodiscard]] std::int32_t GetInnerDefenseStrengthModifier() const noexcept;
+    [[nodiscard]] std::int32_t GetOuterDefenseStrengthModifier() const noexcept;
+    [[nodiscard]] std::int32_t GetAntiAirDefenseBonus() const noexcept;
+    [[nodiscard]] std::int32_t GetCityCombatBonus() const noexcept;
+    [[nodiscard]] std::int32_t GetCityFriendlyCombatBonus() const noexcept;
+    [[nodiscard]] std::int32_t GetAttackRangeModifier() const noexcept;
+    [[nodiscard]] bool HasSiegeProtection() const noexcept;
 
     void ChangeAttacksPerTurn(std::int32_t delta) noexcept;
     [[nodiscard]] std::int32_t GetAttacksPerTurn() const noexcept;

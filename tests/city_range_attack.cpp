@@ -44,7 +44,7 @@ struct Fixture : test::ConstructionFixture, combat::HealthEffects, skip_turn::Ef
     DistrictCombat state{200};
     CityDefenses defenses{false, {}, 0, 3, buildings, district_keys,
         [&](Hash key) { return key == 97 ? &state : nullptr; }};
-    District source{{0, 97}, center, town, state, defenses, 2, 0, true};
+    District source{{0, 97}, center, town, state, defenses, 2, true};
     movement::Formation formation{};
     movement::Plot destination{};
     movement::Placement placement{field, formation, grants.State(0).movement.units, 0, 0};
@@ -182,7 +182,7 @@ void defenders() {
     a.ChangeRemainingAttackCount(-2);
     check(!a.HasRemainingAttacks() && !f.state.attacks_remaining, "zero floor");
     a.ChangeRemainingAttackCount(1);
-    a.range_modifier = 1;
+    a.city.EditCombat().attack_range_modifier = 1;
     check(a.GetAttackRange() == 3, "definition and modifier");
     a.definition_range.reset();
     check(!a.GetAttackRange(), "missing definition");
@@ -246,9 +246,9 @@ void admission() {
     f.state.outer_damage = 100;
     check(!f.api.CanStart(actor, hash, args), "no walls");
     f.state.outer_damage = 0;
-    f.source.range_modifier = -2;
+    f.source.city.EditCombat().attack_range_modifier = -2;
     check(!f.api.CanStart(actor, hash, args), "too far");
-    f.source.range_modifier = 0;
+    f.source.city.EditCombat().attack_range_modifier = 0;
     f.api.Request(actor, hash, args);
     f.visible(false);
     f.sent.Execute(f.live);
@@ -342,9 +342,9 @@ void generation_controls() {
     f.state.attacks_remaining = 0;
     m.SetCombatTypeFromMembers(&r);
     check(r.type == ranged, "type inference does not consume or check attacks");
-    f.source.range_modifier = -2;
+    f.source.city.EditCombat().attack_range_modifier = -2;
     check(m.GetCombatType(&f.source, &u) == UINT32_MAX, "no positive range");
-    f.source.range_modifier = 0;
+    f.source.city.EditCombat().attack_range_modifier = 0;
     f.state.outer_damage = 100;
     check(m.GetCombatTypeFromMembers(r) == UINT32_MAX, "collapsed walls cannot infer ranged");
     f.state.outer_damage = 0;

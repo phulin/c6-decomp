@@ -115,7 +115,6 @@ struct PlayerWalls {
 
 struct CityWalls {
     const found_city::Record& city;
-    Id prevent_bypass = 0, prevent_melee = 0;
 
     [[nodiscard]] bool GetPreventBypassOuterDefenses() const;
     [[nodiscard]] bool GetPreventMeleeAttackOuterDefenses() const;

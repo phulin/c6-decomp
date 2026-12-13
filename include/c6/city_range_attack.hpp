@@ -30,7 +30,6 @@ struct District {
     DistrictCombat& combat;
     const CityDefenses& defenses;
     std::optional<Int> definition_range{};
-    Int range_modifier = 0;
     bool complete = false, pillaged = false;
     const Unit* garrison = nullptr;
 

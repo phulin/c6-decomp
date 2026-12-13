@@ -297,7 +297,13 @@ std::int32_t CityCombat::GetHitPointsModifier() const noexcept {
 // Linux XP2 RVA 0x2871c20
 std::int32_t CityCombat::GetOuterDefenseHitPoints(
     const CityDefenses& defenses, const CityBuildings& buildings) const {
-    auto hp = defenses.free_cities ? defenses.free_city_defenses.value_or(0) : defenses.urban_defenses;
+    auto hp = defenses.urban_defenses;
+    if (defenses.free_cities) {
+        hp = defenses.free_city_defenses.value_or(0);
+    } else if (const auto* production = parent ? GetCity().GetBuildQueue().effects.buildings : nullptr;
+               production && production->player) {
+        hp = production->player->GetCityUrbanDefenses();
+    }
     if (hp <= 0) {
         hp = 0;
         for (std::size_t i = 0; i < defenses.building_hit_points.size(); ++i) {
