@@ -112,7 +112,11 @@ void test_border_queries() {
     check(culture.GetCultureCostNextPlot(border, Economic{100}) == 21 &&
           culture.GetCultureCostNextPlot(border, Economic{67}) == 14, "truncate before speed");
     culture.plots_acquired = 19;
+    check(culture.GetNextPlot() == -1 && culture.GetCurrentCityCulture() == 0, "empty culture");
     culture.stored_q8 = 18 * 256 - 1;
+    culture.next_plot = 0;
+    check(culture.GetNextPlot() == 0 && culture.GetCurrentCityCulture() == 4607 && !rng.calls,
+          "read cached plot zero and fractional culture without rolling");
     border.culture_yield_q8 = [] { return 384; };
     check(culture.GetTurnsLeft(border, Economic{100}) == 3, "fractional turn rounded up");
     ++culture.stored_q8;
@@ -170,7 +174,7 @@ void test_borders() {
         return plots;
     };
     expand();
-    check(culture.stored_q8 == 1000 && culture.next_plot == 6 && rng.calls == 1,
+    check(culture.GetCurrentCityCulture() == 1000 && culture.GetNextPlot() == 6 && rng.calls == 1,
           "level without annexation refreshes next plot");
 
     border.can_annex = true;

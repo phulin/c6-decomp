@@ -40,3 +40,5 @@ rva	implementation	test	status	limits
 0x2920150	c6::DistrictCombat::GetAttackStrength	tests/city_turn.cpp test_defenses	implemented	Owner ranged statistic and outer defense supplied
 0x2921ab0	c6::CityCombat::GetRangedStrikeStrengthModifier	tests/city_turn.cpp test_defenses	implemented	-
 0x2d8f8e0	c6::CityTurnState::GetProjectProduction	tests/city_turn.cpp test_granary	implemented	-
+0x2715590	c6::CityCulture::GetCurrentCityCulture	tests/city_turn.cpp test_border_queries, test_borders	implemented	-
+0x27155b0	c6::CityCulture::GetNextPlot	tests/city_turn.cpp test_border_queries, test_borders	implemented	-

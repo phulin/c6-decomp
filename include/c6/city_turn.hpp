@@ -89,6 +89,8 @@ struct CityCulture {
     [[nodiscard]] std::int32_t GetGreatWorkYieldModifier(std::int32_t object, std::int32_t yield) const;
     [[nodiscard]] std::int32_t GetGreatWorkYieldChange(std::int32_t object, std::int32_t yield) const;
 
+    [[nodiscard]] std::int32_t GetCurrentCityCulture() const noexcept;
+    [[nodiscard]] std::int32_t GetNextPlot() const noexcept;
     void ChangeBorderExpansionModifier(std::int32_t delta) noexcept;
     [[nodiscard]] std::int32_t GetBorderExpansionModifier() const noexcept;
     void SetNoCultureBorderExpansion(bool value) noexcept;

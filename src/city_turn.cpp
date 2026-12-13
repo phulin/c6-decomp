@@ -100,6 +100,12 @@ std::int32_t CityCulture::GetGreatWorkYieldChange(std::int32_t object, std::int3
     return 0;
 }
 
+// Linux XP2 RVA 0x2715590
+std::int32_t CityCulture::GetCurrentCityCulture() const noexcept { return stored_q8; }
+
+// Linux XP2 RVA 0x27155b0
+std::int32_t CityCulture::GetNextPlot() const noexcept { return next_plot; }
+
 // Linux XP2 RVA 0x241faf0
 void CityCulture::ChangeBorderExpansionModifier(std::int32_t delta) noexcept {
     expansion_modifier = Add(expansion_modifier, delta);
