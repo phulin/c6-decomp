@@ -25,6 +25,7 @@ struct Fixture : c6::test::ConstructionFixture {
     c6::harvest::World harvest{builder, sight};
     c6::terrain::Builder terrain{harvest, world};
     PlotArguments args{};
+    c6::TagRepository tags{{"UNIT_ONE"}, {"FIRST"}, {{101, 0}}, {{0, 0}}};
     Parameters params{std::make_shared<Definition>(), std::make_shared<ModifierObject>(0),
                       std::make_shared<ModifierObject>(1)};
     const Plot* context = neighbor(0);
@@ -51,15 +52,32 @@ struct Fixture : c6::test::ConstructionFixture {
         data.player = [](const Object& obj) { return obj ? obj->instance_id : -1; };
         data.relations = &relations;
         args.district = 1;
+        args.tag = "FIRST";
+        args.unit_type = 1;
+        data.tags = &tags;
+        grants.types.resize(3);
+        grants.types[1].hash = 101;
+        grants.types[2].hash = 102;
+        a.operations.location = context->location;
+        b.operations.location = subject->location;
         for (int i = 0; i != 3; ++i) {
             game.players[i].id = players[i].player = i;
             diplomacy.players[i] = &players[i];
+            grants.State(i).build_units = {0, 1, 2};
         }
     }
     template<class T> void factory(c6::modifiers::RequirementSystem& system, std::string_view name) {
         check(T::GetTypeName() == name && data.Register(system, 33, name), "registered name");
         auto leaf = system.leaf_types.at(33).create();
         check(std::dynamic_pointer_cast<T>(leaf) && leaf->Initialize(params), "typed leaf");
+    }
+    PlotUnit& place(int owner, unsigned id, int type, const Plot* at, int layer = 0) {
+        auto& state = grants.State(owner);
+        auto& result = state.units.try_emplace(id, PlotUnit{owner, type, id}).first->second;
+        result.operations.location = at->location;
+        grants.occupants.AddUnit({owner, id}, at->location, layer, map);
+        state.movement.units[id].combat = 1;
+        return result;
     }
     void moved(const PlotUnit& unit) {
         data.unit_moved.Emit(unit, {2, 4}, {3, 4});
@@ -75,6 +93,12 @@ void registration() {
     f.factory<PlotUnitCityHasAnyDistrict>(s, "REQUIREMENT_PLOT_UNIT_CITY_HAS_ANY_DISTRICT");
     f.factory<PlotUnitCityHasDistrictSameOwner>(s, "REQUIREMENT_PLOT_UNIT_CITY_HAS_DISTRICT_SAME_OWNER");
     f.factory<PlotUnitEmbarked>(s, "REQUIREMENT_PLOT_UNIT_EMBARKED");
+    f.factory<PlotAdjacentFriendlyUnitTagMatches>(s, "REQUIREMENT_PLOT_ADJACENT_FRIENDLY_UNIT_TAG_MATCHES");
+    f.factory<PlotAdjacentFriendlyUnitTypeMatches>(s, "REQUIREMENT_PLOT_ADJACENT_FRIENDLY_UNIT_TYPE_MATCHES");
+    f.factory<PlotAdjacentUnitTypeMatches>(s, "REQUIREMENT_PLOT_ADJACENT_UNIT_TYPE_MATCHES");
+    f.factory<PlotUnitTypeMatches>(s, "REQUIREMENT_PLOT_UNIT_TYPE_MATCHES");
+    f.factory<PlotNearbyFriendlyUnitTagMatches>(s, "REQUIREMENT_PLOT_NEARBY_UNIT_TAG_MATCHES");
+    f.factory<PlotUnitFlanked>(s, "REQUIREMENT_PLOT_UNIT_FLANKED");
     check(f.data.unit_moved.Empty() && f.a_moves.Empty() && f.b_moves.Empty() &&
           f.relations.war.Empty() && f.relations.peace.Empty(), "released handlers");
 }
@@ -236,6 +260,169 @@ void embarked() {
     check(leaf.GetState() == NotMet && leaf.TestPlot(f.p) == NeverMet,
           "signed count gates both update and test");
 }
+
+void friendly_tag() {
+    Fixture f;
+    PlotAdjacentFriendlyUnitTagMatches leaf(f.data);
+    f.args.tag = "UNKNOWN";
+    check(!leaf.Initialize(f.params), "unknown unit tag");
+    f.args.tag = "FIRST";
+    f.place(0, 8, 2, f.context, 0);
+    f.place(0, 9, 1, f.context, 41);
+    check(leaf.Initialize(f.params) && leaf.IsMet(), "tag includes context center and higher layers by default");
+    f.args.include_center = false;
+    check(leaf.Initialize(f.params) && leaf.Test() == NotMet, "exclude center");
+    auto& candidate = f.place(2, 7, 1, f.p, 41);
+    c6::unit_upgrade::Territory territory;
+    f.data.territory = &territory;
+    check(!leaf.IsFriendlyUnit(0, 2) && leaf.Test() == NotMet, "foreign unit");
+    territory.suzerain = [](int owner) { return owner == 2 ? 0 : -1; };
+    f.tags.type_tags.clear();
+    check(leaf.IsFriendlyUnit(0, 2) && leaf.Test() == Met, "cached definition mask and suzerain");
+    f.moved(f.b);
+    check(leaf.IsMet(), "bound subject invalidates to rescan context");
+    territory.suzerain = {};
+    f.moved(f.b);
+    check(!leaf.IsMet(), "lost friendship");
+    candidate.type = 2;
+    territory.allied = [](int owner, int observer) { return owner == 2 && observer == 1; };
+    const PlotCoord far{1, 1};
+    leaf.OnUnitMoved(candidate, far, f.neighbor(2)->location);
+    check(!leaf.IsMet(), "untagged arrival");
+    candidate.type = 1;
+    f.data.unit_moved.Emit(candidate, far, f.neighbor(2)->location);
+    check(leaf.IsMet() && leaf.Test() == NotMet, "arrival uses subject alliance and subject neighborhood");
+    leaf.OnUnitMoved(candidate, f.neighbor(2)->location, f.subject->location);
+    check(!leaf.IsMet(), "excluded center triggers rescan");
+    leaf.OnUnitMoved(candidate, far, f.neighbor(1)->location);
+    leaf.OnUnitMoved(candidate, f.neighbor(1)->location, PlotCoord::Default());
+    check(leaf.IsMet(), "invalid destination ignored");
+    leaf.OnUnitMoved(candidate, f.neighbor(1)->location, far);
+    check(!leaf.IsMet(), "leaving adjacency");
+    f.fixed = true;
+    check(leaf.Initialize(f.params) && f.data.unit_moved.Empty(), "fixed plot skips movement");
+}
+
+void friendly_type() {
+    Fixture f;
+    struct Binding : PlotPairRequirement {
+        using PlotPairRequirement::PlotPairRequirement;
+        using PlotPairRequirement::CascadePlayer;
+        using PlotPairRequirement::CascadeUnit;
+        State Test() override { return NotMet; }
+    } binding(f.data);
+    check(binding.Initialize(f.params) && binding.CascadeUnit() == &f.b && binding.CascadePlayer() == 1,
+          "interfaces prefer subject");
+    PlotAdjacentFriendlyUnitTypeMatches leaf(f.data);
+    f.args.unit_type = -1;
+    check(!leaf.Initialize(f.params), "unknown unit type");
+    f.args.unit_type = 1;
+    auto& candidate = f.place(1, 5, 2, f.p, 7);
+    f.grants.State(1).build_units[1] = 2;
+    check(leaf.Initialize(f.params) && leaf.Test() == NotMet && leaf.TestUnit(1, candidate),
+          "default excludes center even with replacement");
+    const PlotCoord far{1, 1};
+    f.data.unit_moved.Emit(candidate, far, f.p->location);
+    check(leaf.IsMet() && leaf.Test() == NotMet, "type callback accepts arrival at excluded center");
+    leaf.OnUnitMoved(candidate, f.p->location, far);
+    check(!leaf.IsMet(), "leaving center");
+    f.args.include_center = true;
+    check(leaf.Initialize(f.params) && leaf.IsMet(), "include center");
+    f.args.include_center = false;
+    f.place(1, 6, 1, f.neighbor(4), 7);
+    check(leaf.Initialize(f.params) && leaf.IsMet(), "exact type accepted despite replacement");
+    f.data.unit = [&](const Object& o) -> const PlotUnit* { return o == f.params.context ? &f.a : nullptr; };
+    f.data.player = [&](const Object& o) { return o == f.params.context ? 0 : -1; };
+    check(binding.CascadeUnit() == &f.a && binding.CascadePlayer() == 0, "context fallback");
+    f.moved(f.a);
+    check(!leaf.IsMet() && !leaf.IsFriendlyUnit(0, 1), "fallback movement rescan");
+    c6::unit_upgrade::Territory territory;
+    f.data.territory = &territory;
+    territory.allied = [](int owner, int observer) { return owner == 1 && observer == 0; };
+    check(leaf.IsFriendlyUnit(0, 1) && leaf.Test() == Met, "candidate owner's alliance");
+    f.fixed = true;
+    check(leaf.Initialize(f.params) && f.data.unit_moved.Empty(), "fixed subject");
+}
+
+void unit_types() {
+    Fixture f;
+    PlotAdjacentUnitTypeMatches adj(f.data);
+    PlotUnitTypeMatches same(f.data);
+    f.a.operations.location = f.p->location;
+    f.args.layer_q8 = 7 * 256 + 1;
+    f.grants.State(2).build_units[1] = 2;
+    f.grants.occupants.AddUnit({2, 77}, f.p->location, 7, f.map);
+    auto& center = f.place(2, 5, 1, f.p, 7);
+    f.place(2, 6, 2, f.neighbor(1), 7);
+    check(adj.Initialize(f.params) && same.Initialize(f.params) && !adj.IsMet() && !same.IsMet(),
+          "adjacent default layer, stale id and replaced base type");
+    center.type = 2;
+    f.place(2, 7, 2, f.neighbor(3));
+    f.moved(f.b);
+    check(!adj.IsMet() && !same.IsMet() && adj.Test() == Met && same.Test() == Met,
+          "subject movement ignored, context unit location and explicit layer id used");
+    f.moved(f.a);
+    check(adj.IsMet() && same.IsMet(), "context movement");
+    f.a.operations.location = PlotCoord::Default();
+    same.OnUnitMoved(f.a);
+    adj.OnUnitMoved(f.a);
+    check(!same.IsMet() && !adj.IsMet(), "no center plot");
+    f.data.unit = {};
+    check(same.Initialize(f.params) && adj.Initialize(f.params) && f.data.unit_moved.Empty(),
+          "nonunit subject does not subscribe");
+}
+
+void nearby() {
+    Fixture f;
+    PlotNearbyFriendlyUnitTagMatches leaf(f.data);
+    check(leaf.Initialize(f.params) && leaf.IsMet(), "foreign subject with tag at range one");
+    f.b.type = 2;
+    check(leaf.Test() == Met, "successful tag cached");
+    f.subject = f.context;
+    f.moved(f.another);
+    check(leaf.IsMet(), "different generation");
+    f.moved(f.b);
+    check(leaf.GetState() == NotMet, "zero range");
+    f.context = f.p;
+    f.moved(f.a);
+    check(leaf.IsMet(), "context motion");
+    check(leaf.Initialize(f.params) && leaf.Test() == NeverMet, "new initialization resets tag cache");
+    f.b.type = -1;
+    leaf.OnUnitMoved(f.b);
+    check(leaf.IsMet(), "missing definition still allows distance");
+    f.b.type = 1;
+    f.args.max_range_q8 = 0;
+    check(leaf.Initialize(f.params) && leaf.Test() == NotMet, "inverted bounds");
+    f.data.unit = {};
+    check(leaf.Initialize(f.params) && leaf.Test() == NeverMet && f.data.unit_moved.Empty(), "missing subject unit");
+}
+
+void flanked() {
+    Fixture f;
+    f.fixed = true;
+    PlotUnitFlanked leaf(f.data);
+    f.place(0, 2, 1, f.context);
+    f.place(1, 3, 1, f.p);
+    f.place(0, 4, 1, f.p);
+    f.place(2, 5, 1, f.p, 7);
+    auto& second = f.place(2, 6, 1, f.p);
+    second.operations.delayed_death = true;
+    check(leaf.Initialize(f.params) && leaf.GetState() == NeverMet, "friendly, upper layer and dying units excluded");
+    second.operations.delayed_death = false;
+    f.grants.State(2).movement.units[6].combat = 0;
+    check(leaf.TestPlot(f.p) == NeverMet, "noncombat neighbor");
+    f.grants.State(2).movement.units[6].ranged_combat = 1;
+    check(leaf.TestPlot(nullptr) == Met, "two different foreign owners on one neighbor of context");
+    f.grants.layer_zero_counts[f.p->index] = 3;
+    f.moved(f.a);
+    check(!leaf.IsMet(), "land subject does not refresh");
+    f.plot.terrain = 1;
+    f.moved(f.another);
+    check(leaf.IsMet(), "occupied water subject refreshes on any movement");
+    f.data.player = {};
+    leaf.OnUnitMoved();
+    check(leaf.GetState() == NeverMet, "missing context player");
+}
 } // namespace
 
 int main() try {
@@ -245,6 +432,11 @@ int main() try {
     territory();
     unit_districts();
     embarked();
+    friendly_tag();
+    friendly_type();
+    unit_types();
+    nearby();
+    flanked();
 } catch (const std::exception& e) {
     std::cerr << e.what() << '\n';
     return 1;

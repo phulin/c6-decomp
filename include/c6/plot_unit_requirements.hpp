@@ -17,6 +17,10 @@ protected:
     void Range(const Parameters&);
     bool InRange(PlotCoord, PlotCoord) const;
     bool BothFixed() const;
+    const PlotUnit* CascadeUnit() const;
+    Int CascadePlayer() const;
+    const Map::Plot* ContextUnitPlot() const;
+    void MovedInRange(PlotCoord from, PlotCoord to, bool include_center);
 };
 
 struct PlotAdjacentToOwner final : PlotPairRequirement {
@@ -68,6 +72,71 @@ private:
 };
 
 struct PlotUnitEmbarked final : PlotLeaf {
+    using PlotLeaf::PlotLeaf;
+    static std::string_view GetTypeName();
+    bool PlotRequirement_OnInitialize(const Parameters&) override;
+    State TestPlot(const Plot*) override;
+    void OnUnitMoved();
+};
+
+struct PlotAdjacentFriendlyUnitTagMatches final : PlotPairRequirement {
+    using PlotPairRequirement::PlotPairRequirement;
+    static std::string_view GetTypeName();
+    bool OnInitialize(const Parameters&) override;
+    State Test() override;
+    bool IsFriendlyUnit(Int observer, Int owner) const;
+    void OnUnitMoved(const PlotUnit&, PlotCoord from, PlotCoord to);
+private:
+    bool Tagged(const PlotUnit&) const;
+    std::vector<bool> types_{};
+    bool center_ = true;
+};
+
+struct PlotAdjacentFriendlyUnitTypeMatches final : PlotPairRequirement {
+    using PlotPairRequirement::PlotPairRequirement;
+    static std::string_view GetTypeName();
+    bool OnInitialize(const Parameters&) override;
+    State Test() override;
+    bool TestUnit(Int observer, const PlotUnit&) const;
+    bool IsFriendlyUnit(Int observer, Int owner) const;
+    void OnUnitMoved(const PlotUnit&, PlotCoord from, PlotCoord to);
+private:
+    Int type_ = -1;
+    bool center_ = false;
+};
+
+struct PlotAdjacentUnitTypeMatches final : PlotPairRequirement {
+    using PlotPairRequirement::PlotPairRequirement;
+    static std::string_view GetTypeName();
+    bool OnInitialize(const Parameters&) override;
+    State Test() override;
+    void OnUnitMoved(const PlotUnit&);
+private:
+    Int type_ = -1;
+};
+
+struct PlotUnitTypeMatches final : PlotPairRequirement {
+    using PlotPairRequirement::PlotPairRequirement;
+    static std::string_view GetTypeName();
+    bool OnInitialize(const Parameters&) override;
+    State Test() override;
+    void OnUnitMoved(const PlotUnit&);
+private:
+    Int type_ = -1, layer_ = 0;
+};
+
+struct PlotNearbyFriendlyUnitTagMatches final : PlotPairRequirement {
+    using PlotPairRequirement::PlotPairRequirement;
+    static std::string_view GetTypeName();
+    bool OnInitialize(const Parameters&) override;
+    State Test() override;
+    void OnUnitMoved(const PlotUnit&);
+private:
+    std::string tag_{};
+    bool matched_ = false;
+};
+
+struct PlotUnitFlanked final : PlotLeaf {
     using PlotLeaf::PlotLeaf;
     static std::string_view GetTypeName();
     bool PlotRequirement_OnInitialize(const Parameters&) override;

@@ -1,7 +1,30 @@
 rva	implementation	test	status	limits
+0x238a530	c6::requirements::PlotAdjacentFriendlyUnitTagMatches::GetTypeName	tests/plot_unit_requirements.cpp registration	implemented	-
+0x238a5d0	c6::requirements::PlotAdjacentFriendlyUnitTagMatches::OnInitialize	tests/plot_unit_requirements.cpp friendly_tag	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x238a8f0	c6::requirements::PlotAdjacentFriendlyUnitTagMatches::Test	tests/plot_unit_requirements.cpp friendly_tag	implemented	-
+0x238abd0	c6::requirements::PlotAdjacentFriendlyUnitTagMatches::IsFriendlyUnit	tests/plot_unit_requirements.cpp friendly_tag	implemented	-
+0x238ac20	c6::requirements::PlotAdjacentFriendlyUnitTagMatches::OnUnitMoved	tests/plot_unit_requirements.cpp friendly_tag	implemented	-
+0x238ae10	c6::requirements::PlotAdjacentFriendlyUnitTypeMatches::GetTypeName	tests/plot_unit_requirements.cpp registration	implemented	-
+0x238aec0	c6::requirements::PlotAdjacentFriendlyUnitTypeMatches::OnInitialize	tests/plot_unit_requirements.cpp friendly_type	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x238b0b0	c6::requirements::PlotAdjacentFriendlyUnitTypeMatches::Test	tests/plot_unit_requirements.cpp friendly_type	implemented	-
+0x238b300	c6::requirements::PlotAdjacentFriendlyUnitTypeMatches::TestUnit	tests/plot_unit_requirements.cpp friendly_type	implemented	-
+0x238b3a0	c6::requirements::PlotAdjacentFriendlyUnitTypeMatches::OnUnitMoved	tests/plot_unit_requirements.cpp friendly_type	implemented	-
+0x238b540	c6::requirements::PlotAdjacentFriendlyUnitTypeMatches::IsFriendlyUnit	tests/plot_unit_requirements.cpp friendly_type	implemented	-
 0x238bdd0	c6::requirements::PlotAdjacentToOwner::GetTypeName	tests/plot_unit_requirements.cpp registration	implemented	-
 0x238bdf0	c6::requirements::PlotAdjacentToOwner::OnInitialize	tests/plot_unit_requirements.cpp distance	implemented	Caller supplies interfaces, arguments and event dispatch.
 0x238c1d0	c6::requirements::PlotAdjacentToOwner::Test	tests/plot_unit_requirements.cpp distance	implemented	-
+0x238c800	c6::requirements::PlotAdjacentUnitTypeMatches::GetTypeName	tests/plot_unit_requirements.cpp registration	implemented	-
+0x238c820	c6::requirements::PlotAdjacentUnitTypeMatches::OnInitialize	tests/plot_unit_requirements.cpp unit_types	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x238c9d0	c6::requirements::PlotAdjacentUnitTypeMatches::Test	tests/plot_unit_requirements.cpp unit_types	implemented	-
+0x238cb70	c6::requirements::PlotAdjacentUnitTypeMatches::OnUnitMoved	tests/plot_unit_requirements.cpp unit_types	implemented	-
+0x2390070	c6::requirements::PlotUnitFlanked::GetTypeName	tests/plot_unit_requirements.cpp registration	implemented	-
+0x2390090	c6::requirements::PlotUnitFlanked::PlotRequirement_OnInitialize	tests/plot_unit_requirements.cpp flanked	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x23901c0	c6::requirements::PlotUnitFlanked::TestPlot	tests/plot_unit_requirements.cpp flanked	implemented	-
+0x23903e0	c6::requirements::PlotUnitFlanked::OnUnitMoved	tests/plot_unit_requirements.cpp flanked	implemented	-
+0x2390450	c6::requirements::PlotUnitTypeMatches::GetTypeName	tests/plot_unit_requirements.cpp registration	implemented	-
+0x2390470	c6::requirements::PlotUnitTypeMatches::OnInitialize	tests/plot_unit_requirements.cpp unit_types	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x2390680	c6::requirements::PlotUnitTypeMatches::Test	tests/plot_unit_requirements.cpp unit_types	implemented	-
+0x23907c0	c6::requirements::PlotUnitTypeMatches::OnUnitMoved	tests/plot_unit_requirements.cpp unit_types	implemented	-
 0x23c4ae0	c6::requirements::PlotAdjacentFriendlyTerritory::GetTypeName	tests/plot_unit_requirements.cpp registration	implemented	-
 0x23c4b00	c6::requirements::PlotAdjacentFriendlyTerritory::AdjacentPlotRequirement_OnInitialize	tests/plot_unit_requirements.cpp territory	implemented	Caller supplies interfaces, arguments and event dispatch.
 0x23c4bb0	c6::requirements::PlotAdjacentFriendlyTerritory::OnPlotAnnexed	tests/plot_unit_requirements.cpp territory	implemented	-
@@ -12,6 +35,10 @@ rva	implementation	test	status	limits
 0x23c54e0	c6::requirements::PlotAdjacentToOwnerAtWar::OnUnitMoved	tests/plot_unit_requirements.cpp war_distance	implemented	-
 0x23c5590	c6::requirements::PlotAdjacentToOwnerAtWar::OnWarDeclared	tests/plot_unit_requirements.cpp war_distance	implemented	-
 0x23c5600	c6::requirements::PlotAdjacentToOwnerAtWar::OnPeaceDeclared	tests/plot_unit_requirements.cpp war_distance	implemented	-
+0x23c7bf0	c6::requirements::PlotNearbyFriendlyUnitTagMatches::GetTypeName	tests/plot_unit_requirements.cpp registration	implemented	-
+0x23c7c10	c6::requirements::PlotNearbyFriendlyUnitTagMatches::OnInitialize	tests/plot_unit_requirements.cpp nearby	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x23c7f20	c6::requirements::PlotNearbyFriendlyUnitTagMatches::Test	tests/plot_unit_requirements.cpp nearby	implemented	-
+0x23c80a0	c6::requirements::PlotNearbyFriendlyUnitTagMatches::OnUnitMoved	tests/plot_unit_requirements.cpp nearby	implemented	-
 0x23c8150	c6::requirements::PlotUnitCityHasAnyDistrict::GetTypeName	tests/plot_unit_requirements.cpp registration	implemented	-
 0x23c81c0	c6::requirements::PlotUnitCityHasAnyDistrict::OnInitialize	tests/plot_unit_requirements.cpp unit_districts	implemented	Caller supplies interfaces, arguments and event dispatch.
 0x23c85d0	c6::requirements::PlotUnitCityHasAnyDistrict::Test	tests/plot_unit_requirements.cpp unit_districts	implemented	-
@@ -25,14 +52,22 @@ rva	implementation	test	status	limits
 0x23c8dc0	c6::requirements::PlotUnitEmbarked::PlotRequirement_OnInitialize	tests/plot_unit_requirements.cpp embarked	implemented	Caller supplies interfaces, arguments and event dispatch.
 0x23c8ef0	c6::requirements::PlotUnitEmbarked::TestPlot	tests/plot_unit_requirements.cpp embarked	implemented	Ordinary layer -1 resolves the empty vector. Tests cover layer zero and signed plot counts.
 0x23c8fd0	c6::requirements::PlotUnitEmbarked::OnUnitMoved	tests/plot_unit_requirements.cpp embarked	implemented	-
+0x2405860	c6::requirements::PlotAdjacentFriendlyUnitTagMatches::OnInitialize lambda moved	tests/plot_unit_requirements.cpp friendly_tag	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x2405940	c6::requirements::PlotAdjacentFriendlyUnitTypeMatches::OnInitialize lambda moved	tests/plot_unit_requirements.cpp friendly_type	implemented	Caller supplies interfaces, arguments and event dispatch.
 0x2405e60	c6::requirements::PlotAdjacentToOwner::OnInitialize lambda moved	tests/plot_unit_requirements.cpp distance	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x24061e0	c6::requirements::PlotAdjacentUnitTypeMatches::OnInitialize lambda moved	tests/plot_unit_requirements.cpp unit_types	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x2407820	c6::requirements::PlotUnitFlanked::PlotRequirement_OnInitialize lambda moved	tests/plot_unit_requirements.cpp flanked	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x2407900	c6::requirements::PlotUnitTypeMatches::OnInitialize lambda moved	tests/plot_unit_requirements.cpp unit_types	implemented	Caller supplies interfaces, arguments and event dispatch.
 0x2417150	c6::requirements::PlotAdjacentFriendlyTerritory::AdjacentPlotRequirement_OnInitialize lambda annexed	tests/plot_unit_requirements.cpp territory	implemented	Caller supplies interfaces, arguments and event dispatch.
 0x24173f0	c6::requirements::PlotAdjacentToOwnerAtWar::OnInitialize lambda moved	tests/plot_unit_requirements.cpp war_distance	implemented	Caller supplies interfaces, arguments and event dispatch.
 0x24174d0	c6::requirements::PlotAdjacentToOwnerAtWar::OnInitialize lambda war	tests/plot_unit_requirements.cpp war_distance	implemented	Caller supplies interfaces, arguments and event dispatch.
 0x24175b0	c6::requirements::PlotAdjacentToOwnerAtWar::OnInitialize lambda peace	tests/plot_unit_requirements.cpp war_distance	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x2418ad0	c6::requirements::PlotNearbyFriendlyUnitTagMatches::OnInitialize lambda moved	tests/plot_unit_requirements.cpp nearby	implemented	Caller supplies interfaces, arguments and event dispatch.
 0x2418bb0	c6::requirements::PlotUnitCityHasAnyDistrict::OnInitialize lambda moved	tests/plot_unit_requirements.cpp unit_districts	implemented	Caller supplies interfaces, arguments and event dispatch.
 0x2418c90	c6::requirements::PlotUnitCityHasAnyDistrict::OnInitialize lambda constructed	tests/plot_unit_requirements.cpp unit_districts	implemented	Caller supplies interfaces, arguments and event dispatch.
 0x2418d70	c6::requirements::PlotUnitCityHasAnyDistrict::OnInitialize lambda changed	tests/plot_unit_requirements.cpp unit_districts	implemented	Caller supplies interfaces, arguments and event dispatch.
 0x2418e50	c6::requirements::PlotUnitCityHasDistrictSameOwner::PlotRequirement_OnInitialize lambda constructed	tests/plot_unit_requirements.cpp unit_districts	implemented	Caller supplies interfaces, arguments and event dispatch.
 0x2418f30	c6::requirements::PlotUnitCityHasDistrictSameOwner::PlotRequirement_OnInitialize lambda changed	tests/plot_unit_requirements.cpp unit_districts	implemented	Caller supplies interfaces, arguments and event dispatch.
 0x2419010	c6::requirements::PlotUnitEmbarked::PlotRequirement_OnInitialize lambda moved	tests/plot_unit_requirements.cpp embarked	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x24269d0	c6::requirements::PlotPairRequirement::CascadeUnit	tests/plot_unit_requirements.cpp friendly_type	implemented	-
+0x2426a00	c6::requirements::PlotPairRequirement::CascadePlayer	tests/plot_unit_requirements.cpp friendly_type	implemented	-

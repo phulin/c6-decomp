@@ -2,6 +2,7 @@
 
 #include "c6/appeal.hpp"
 
+#include <optional>
 #include <span>
 
 namespace c6 { struct TagRepository; struct DistrictWork; }
@@ -26,6 +27,8 @@ struct PlotArguments {
     std::int32_t improvement = -1;
     std::int32_t district = -1, building = -1;
     bool exact_match = false, must_be_functioning = true;
+    std::int32_t unit_type = -1, layer_q8 = 0;
+    std::optional<bool> include_center{};
 };
 
 struct PlotConditions {

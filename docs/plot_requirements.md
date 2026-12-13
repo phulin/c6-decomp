@@ -106,3 +106,26 @@ returns the empty vector. The tests preserve the observed call even
 when layer zero has an embarked unit. This path needs a live comparison
 to establish whether a nonempty fallback is possible. The tests use
 synthetic rosters, city state, diplomacy and movement events.
+
+## Units in a neighborhood
+
+The friendly tag test at `0x238a8f0` scans the context plot, including
+its center by default. It stores a bit per unit definition at initialization.
+The friendly type test at `0x238b0b0` scans the subject plot, excludes the
+center by default, and accepts both the requested type and its replacement
+for the candidate's owner. Both scan every unit layer. Movement callbacks
+prefer the subject's interfaces and fall back to the context. A matching
+arrival can set the state immediately. The type callback accepts arrival
+at the center even when the scan excludes it.
+
+The other two type checks use the context unit's actual location and
+require the owner's resolved build type. The adjacent check uses layer
+zero. The same-plot check passes the numeric LayerIndex as a layer ID.
+The nearby tag check caches a successful tag lookup on the subject,
+then compares the two locations without testing their diplomatic relation.
+
+The flanking check counts foreign combat units on layer zero around
+each context occupant. Two units on the same neighbor can qualify.
+Its movement callback checks for an occupied water plot on the subject.
+Tests use synthetic rosters, movement components, tag tables, diplomacy
+queries and signal delivery. No live comparison was run for these cases.
