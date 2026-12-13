@@ -349,16 +349,23 @@ struct WorkerInputs {
 };
 
 struct SimpleScoring {
+    // A missing native plot pointer is represented by city index -1.
     std::int32_t plot = -1;
     std::int32_t food = 0;
     std::int32_t favored = 0;
     std::int32_t other = 0;
+
+    // Linux XP2 RVA 0x28710a0
+    SimpleScoring() noexcept = default;
 
     void Initialize(std::int32_t index, const WorkerInputs& inputs);
     [[nodiscard]] SimpleScoring operator+(const SimpleScoring& rhs) const noexcept;
     [[nodiscard]] bool operator>(const SimpleScoring& rhs) const noexcept;
     [[nodiscard]] bool Beats(const SimpleScoring& previous, std::int32_t deficit) const noexcept;
 };
+
+[[nodiscard]] std::size_t SelectWorkerCandidates(std::span<SimpleScoring> candidates,
+    std::uint32_t available, std::int32_t deficit);
 
 // Moves selected items to the prefix in traceback order and returns its length.
 [[nodiscard]] std::size_t SelectWorkers(std::span<SimpleScoring> candidates,

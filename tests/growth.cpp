@@ -133,6 +133,16 @@ void CheckWorkerScores() {
         return values[yield];
     };
     SimpleScoring score;
+    Check(score.plot == -1 && score.food == 0 && score.favored == 0 && score.other == 0,
+        "empty score has no plot and zero totals");
+    const auto candidate = [](int plot, int food, int favored, int other) {
+        SimpleScoring result;
+        result.plot = plot;
+        result.food = food;
+        result.favored = favored;
+        result.other = other;
+        return result;
+    };
     score.Initialize(5, inputs);
     Check(queries == std::vector<int>({2, 0, 1, 3}) && score.plot == 5 && score.food == 4
         && score.favored == 5 && score.other == 6,
@@ -140,22 +150,28 @@ void CheckWorkerScores() {
     score.Initialize(5, inputs);
     Check(score.food == 8 && score.favored == 10 && score.other == 12,
         "Initialize accumulates into the existing score");
-    const auto total = score + SimpleScoring{6, 2, 3, -1};
+    const auto total = score + candidate(6, 2, 3, -1);
     Check(total.plot == -1 && total.food == 10 && total.favored == 13 && total.other == 11,
         "score sums discard the plot");
-    const auto wrapped = SimpleScoring{.other = std::numeric_limits<int>::max()}
-        + SimpleScoring{.other = 1};
+    const auto wrapped = candidate(-1, 0, 0, std::numeric_limits<int>::max())
+        + candidate(-1, 0, 0, 1);
     Check(wrapped.other == std::numeric_limits<int>::min(), "signed score addition wraps");
     Check(total > score && !(score > score) && !(score > total)
-        && SimpleScoring{.favored = 10, .other = 13} > score,
+        && candidate(-1, 0, 10, 13) > score,
         "strict favored then other comparison ignores food");
-    const SimpleScoring enough{1, 2, 0, 1};
-    const SimpleScoring better{2, 1, 0, 5};
+    const auto enough = candidate(1, 2, 0, 1);
+    const auto better = candidate(2, 1, 0, 5);
     Check(enough.Beats(better, 2) && better.Beats(enough, 2)
         && !enough.Beats(better, 3) && !enough.Beats(better, 1),
         "crossing the food deficit overrides a lower score only in one direction");
 
-    SimpleScoring candidates[] = {{1, 0, 0, 5}, {2, 0, 0, 5}, {3, 0, 1, 0}, {4, 0, 0, 0}};
+    SimpleScoring choices[] = {better, enough};
+    Check(!c6::SelectWorkerCandidates({}, 1, 2) && !c6::SelectWorkerCandidates(choices, 0, 2)
+        && choices[0].plot == 2, "empty range and zero workers");
+    Check(c6::SelectWorkerCandidates(choices, 1, 2) == 1 && choices[0].plot == 1,
+        "worker assignment forwards the food deficit to the solver");
+    SimpleScoring candidates[] = {candidate(1, 0, 0, 5), candidate(2, 0, 0, 5),
+        candidate(3, 0, 1, 0), candidate(4, 0, 0, 0)};
     Check(c6::SelectWorkers(candidates, 0, 0) == 0 && candidates[0].plot == 1,
         "no available citizens leaves candidates untouched");
     Check(c6::SelectWorkers(candidates, 2, 0) == 2 && candidates[0].plot == 3
@@ -164,7 +180,7 @@ void CheckWorkerScores() {
     SimpleScoring deficit[] = {better, enough};
     Check(c6::SelectWorkers(deficit, 1, 2) == 1 && deficit[0].plot == 1,
         "food target changes the selected prefix");
-    SimpleScoring sparse[] = {{1, 0, 0, 0}, {2, 1, 0, 1}};
+    SimpleScoring sparse[] = {candidate(1, 0, 0, 0), candidate(2, 1, 0, 1)};
     Check(c6::SelectWorkers(sparse, 4, 0) == 1 && sparse[0].plot == 2,
         "unfilled slots and zero scores are allowed");
 }

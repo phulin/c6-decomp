@@ -237,6 +237,7 @@ rva	implementation	test	status	limits
 0x286fbb0	c6::SimpleScoring::operator>	tests/growth.cpp CheckWorkerScores	implemented	-
 0x286fbd0	c6::SimpleScoring::Initialize	tests/growth.cpp CheckWorkerScores	implemented	Supplied yield definitions, plot values and preferences.
 0x286ff00	c6::OtherOwningCity::operator()	tests/growth.cpp CheckWorkerAssignment	implemented	Caller supplies owning city ID to the appeal filter.
+0x286fd10	c6::SelectWorkerCandidates	tests/growth.cpp CheckWorkerScores	implemented	Tail call from the city assignment specialization to 0x286ff40.
 0x286ff40	c6::SelectWorkers	tests/growth.cpp CheckWorkerScores	implemented	Unit-weight solver for city worker scores. Omits redundant columns above item count.
 0x2870430	c6::SimpleScoring::Beats	tests/growth.cpp CheckWorkerScores	implemented	-
 0x2871d60	c6::OuterDefenseRepair::GetHighestOuterDefenseDamage	tests/production.cpp CheckProjectRepair	implemented	Resolved live district list and TurnDistrict damage storage.
@@ -368,3 +369,4 @@ rva	implementation	test	status	limits
 0x2d4c7f0	c6::ProductionDiagnostics::AddString	tests/production.cpp CheckDiagnosticStrings, CheckCanProduce, CheckProductionDiagnostics	implemented	Creates and appends message vectors, skipping wrong types. UTF-8 conversion supplied, keys and numeric arguments retained.
 0x2d57b70	c6::CityOperationManager::FindVariant	tests/production.cpp CheckOperationFields	implemented	Decoded integer map, local alias table in registration order.
 0x2dee1e0	c6::BuildingTerrain::EnumerateCityCoastalLowlands	tests/wonders.cpp coastal_sites	implemented	Uses the live climate lowland list and map.
+0x28710a0	c6::SimpleScoring::SimpleScoring	tests/growth.cpp CheckWorkerScores	implemented	Null plot represented by index -1. All three signed score components start at zero.

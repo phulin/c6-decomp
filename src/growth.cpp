@@ -235,11 +235,11 @@ void SimpleScoring::Initialize(std::int32_t index, const WorkerInputs& inputs) {
 
 // Linux XP2 RVA 0x286fb70
 SimpleScoring SimpleScoring::operator+(const SimpleScoring& rhs) const noexcept {
-    return {
-        .food = static_cast<std::int32_t>(std::int64_t{food} + rhs.food),
-        .favored = static_cast<std::int32_t>(std::int64_t{favored} + rhs.favored),
-        .other = static_cast<std::int32_t>(std::int64_t{other} + rhs.other),
-    };
+    SimpleScoring sum;
+    sum.food = static_cast<std::int32_t>(std::int64_t{food} + rhs.food);
+    sum.favored = static_cast<std::int32_t>(std::int64_t{favored} + rhs.favored);
+    sum.other = static_cast<std::int32_t>(std::int64_t{other} + rhs.other);
+    return sum;
 }
 
 // Linux XP2 RVA 0x286fbb0
@@ -251,6 +251,12 @@ bool SimpleScoring::operator>(const SimpleScoring& rhs) const noexcept {
 bool SimpleScoring::Beats(const SimpleScoring& previous, std::int32_t deficit) const noexcept {
     // Only crossing the target in this direction overrides the yield comparison.
     return (previous.food < deficit && food >= deficit) || *this > previous;
+}
+
+// Linux XP2 RVA 0x286fd10
+std::size_t SelectWorkerCandidates(std::span<SimpleScoring> candidates,
+    std::uint32_t available, std::int32_t deficit) {
+    return SelectWorkers(candidates, available, deficit);
 }
 
 // Linux XP2 RVA 0x286ff40
@@ -523,7 +529,7 @@ bool CityCitizens::TryAssignAllWorkers(bool notify, const WorkerInputs& inputs) 
         }
     }
     if (!candidates.empty()) {
-        const auto selected = SelectWorkers(candidates, static_cast<std::uint32_t>(unassigned), deficit);
+        const auto selected = SelectWorkerCandidates(candidates, static_cast<std::uint32_t>(unassigned), deficit);
         for (std::size_t i = 0; i < selected; ++i) {
             const auto index = candidates[i].plot;
             AssignCitizenToWorkPlot(index, GetPlotWorkerCapacity(index, inputs), true,
