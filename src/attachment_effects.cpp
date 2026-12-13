@@ -1,5 +1,6 @@
 #include "c6/attachment_effects.hpp"
 
+#include "c6/effect_owners.hpp"
 #include "c6/starting_grants.hpp"
 
 namespace c6::modifiers {
@@ -113,6 +114,23 @@ bool DoNothing::Apply(const Object&) { return true; }
 
 // Linux XP2 RVA 0x2327db0
 bool DoNothing::SupportsRemove() const { return false; }
+
+// Linux XP2 RVA 0x235eb40
+bool CityEffect::Apply(const Object& object) {
+    const auto* subject = dynamic_cast<const events::CityInterface*>(object.get());
+    auto* city = subject ? subject->GetCity() : nullptr;
+    return city && Apply(*city);
+}
+
+// Linux XP2 RVA 0x235eb80
+bool CityEffect::Remove(const Object& object) {
+    const auto* subject = dynamic_cast<const events::CityInterface*>(object.get());
+    auto* city = subject ? subject->GetCity() : nullptr;
+    return city && Remove(*city);
+}
+
+// Linux XP2 RVA 0x235ebc0
+bool CityEffect::Remove(found_city::Record&) { return false; }
 
 // Linux XP2 RVA 0x2371be0
 bool UnitEffect::Apply(const Object& object) {

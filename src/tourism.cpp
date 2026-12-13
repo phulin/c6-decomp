@@ -59,7 +59,7 @@ City::City(found_city::Record& city, const Rules& rules, const relics::Buildings
     : record(city), rules(rules), buildings(buildings), districts(districts),
       modifiers(city.turn.culture.tourism_modifiers),
       improvement_percent(city.turn.culture.improvement_percent),
-      park_percent(city.turn.culture.park_percent), green_percent(city.turn.culture.green_percent),
+      park_percent(city.turn.culture.park_percent),
       per_feature(city.turn.culture.per_feature) {}
 
 // Linux XP2 RVA 0x2881610
@@ -115,17 +115,6 @@ Int City::GetNationalParkTourismModifier() const { return park_percent; }
 
 // Linux XP2 RVA 0x2883200
 Int City::GetTourismPerFeature() const { return per_feature; }
-
-// Linux XP2 RVA 0x28830b0
-Int City::GetTourismFromGreenEnergyModifier() const { return green_percent; }
-
-// Linux XP2 RVA 0x2881060
-Int City::GetTourismFromGreenEnergy() const {
-    const auto rate = GetTourismFromGreenEnergyModifier();
-    if (rate <= 0) return 0;
-    const auto power = record.turn.power.GetFreePower() >> 8;
-    return power > 0 ? percent(power, rate) : 0;
-}
 
 // Linux XP2 RVA 0x2420e50
 void District::ChangeTourismChange(Int delta) { change = add(change, delta); }
@@ -423,7 +412,7 @@ Int City::GetNonreligiousTourism() const {
     total = add(total, GetTourismFromImprovements());
     total = add(total, GetTourismFromFeatures());
     total = add(total, GetTourismFromDistricts());
-    total = add(total, GetTourismFromGreenEnergy());
+    total = add(total, record.GetCulture().GetTourismFromGreenEnergy());
     const auto* manager = rules.parks;
     if (!manager && rules.world.grants.game.components)
         manager = culture_operations::NationalParks::Get(*rules.world.grants.game.components);

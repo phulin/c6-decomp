@@ -1,6 +1,6 @@
 #pragma once
 
-#include "c6/modifiers.hpp"
+#include "c6/attachment_effects.hpp"
 #include "c6/tourism.hpp"
 
 namespace c6 { struct CityCulture; }
@@ -9,6 +9,22 @@ namespace c6::relics { struct Rules; }
 namespace c6::tourism {
 
 using civics::PlayerCulture;
+
+class AdjustCityGreenEnergyTourism final : public modifiers::CityEffect {
+public:
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    static std::string_view GetTypeName();
+    bool Initialize(const modifiers::Definition&) override;
+    bool Apply(found_city::Record&) override;
+    bool Remove(found_city::Record&) override;
+    std::span<const modifiers::ArgumentFunction> functions{};
+private:
+    Int amount_ = 0;
+};
+
+[[nodiscard]] std::optional<modifiers::EffectFactory> TourismEffectFactory(
+    Hash type, std::string_view name, std::span<const modifiers::ArgumentFunction> functions = {});
 
 // Resolved arguments. Numeric inputs are signed Q8 and types are collection indices.
 struct Arguments {

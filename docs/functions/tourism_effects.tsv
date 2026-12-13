@@ -48,6 +48,10 @@ rva	implementation	test	status	limits
 0x23cdd00	c6::tourism::AdjustAutoThemedBuildingsWithXSlots::Initialize	tests/tourism_effects.cpp work_rules	implemented	Resolved effect arguments, signed Q8 for numeric values.
 0x23cddb0	c6::tourism::AdjustAutoThemedBuildingsWithXSlots::Apply	tests/tourism_effects.cpp work_rules	implemented	-
 0x23cddf0	c6::tourism::AdjustAutoThemedBuildingsWithXSlots::Remove	tests/tourism_effects.cpp work_rules	implemented	Overwrites with the negative amount.
+0x23cee40	c6::tourism::AdjustCityGreenEnergyTourism::GetTypeName	tests/tourism_effects.cpp green_energy_effect	implemented	-
+0x23cee60	c6::tourism::AdjustCityGreenEnergyTourism::Initialize	tests/tourism_effects.cpp green_energy_effect, green_energy_dispatch	implemented	Host supplies the definition, owner and any registered numeric functions.
+0x23ceee0	c6::tourism::AdjustCityGreenEnergyTourism::Apply	tests/tourism_effects.cpp green_energy_effect, green_energy_dispatch	implemented	Adds the whole rate to live city culture.
+0x23cef00	c6::tourism::AdjustCityGreenEnergyTourism::Remove	tests/tourism_effects.cpp green_energy_effect, green_energy_dispatch	implemented	Subtracts the initialized rate once per removal.
 0x23cef40	c6::tourism::AdjustCityImprovementTourism::Initialize	tests/tourism_effects.cpp city_rules	implemented	Resolved effect arguments, signed Q8 for numeric values.
 0x23cefc0	c6::tourism::AdjustCityImprovementTourism::Apply	tests/tourism_effects.cpp city_rules	implemented	-
 0x23cefe0	c6::tourism::AdjustCityImprovementTourism::Remove	tests/tourism_effects.cpp city_rules	implemented	-

@@ -57,12 +57,19 @@ struct UnitObject final : ModifierObject {
     Hash hash;
 };
 
-struct CityObject final : ModifierObject {
+// Query the live record on each dispatch. The object stores only its component ID.
+struct CityInterface {
+    virtual City* GetCity() const = 0;
+protected:
+    ~CityInterface() = default;
+};
+
+struct CityObject final : ModifierObject, CityInterface {
     CityObject(Objects&, const City*, Id subtype, Hash hash);
     ObjectTypeId GetTypeId() const override;
     bool Equal(const ModifierObject&) const override;
     Object GetPrimaryObject() override;
-    const City* GetCity() const;
+    City* GetCity() const override;
     Component GetCityComponentId() const;
     Objects& objects;
     Component key;
@@ -70,13 +77,13 @@ struct CityObject final : ModifierObject {
     Hash hash;
 };
 
-struct DistrictObject final : ModifierObject {
+struct DistrictObject final : ModifierObject, CityInterface {
     DistrictObject(Objects&, const District*, Id subtype, Hash hash);
     ObjectTypeId GetTypeId() const override;
     bool Equal(const ModifierObject&) const override;
     Object GetPrimaryObject() override;
     const District* GetDistrict() const;
-    const City* GetCity() const;
+    City* GetCity() const override;
     Component GetCityComponentId() const;
     Objects& objects;
     Component key;
@@ -132,7 +139,7 @@ struct Objects {
     Object MakeTechnology(const Player*, Id);
     Object MakePromotion(const Unit*, Id);
     Object MakeAbility(const Unit*, Id);
-    const City* FindCity(Component) const;
+    City* FindCity(Component) const;
 };
 
 } // namespace c6::modifiers::events

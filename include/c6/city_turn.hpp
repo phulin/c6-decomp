@@ -104,6 +104,9 @@ struct CityCulture {
     [[nodiscard]] const initialization::GrantPlayer& GetPlayer(const initialization::StartingGrants&) const;
     [[nodiscard]] initialization::GrantPlayer& EditPlayer(initialization::StartingGrants&) const;
     [[nodiscard]] std::int32_t GetCultureYield() const;
+    void ChangeTourismFromGreenEnergyModifier(std::int32_t delta);
+    [[nodiscard]] std::int32_t GetTourismFromGreenEnergyModifier() const;
+    [[nodiscard]] std::int32_t GetTourismFromGreenEnergy() const;
     void SetMinEraEnhancedTourismModifier(std::int32_t era, std::int32_t percent);
     [[nodiscard]] std::int32_t GetMinEraEnhancedTourism() const;
     [[nodiscard]] std::int32_t GetEnhancedTourismModifier() const;

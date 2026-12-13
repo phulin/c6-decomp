@@ -83,6 +83,37 @@ next plot and empty modifier lists. Keep retains these values. Raze removes the 
 do not show the source culture before capture. Transfer of a city with
 nonempty modifiers has synthetic coverage only.
 
+## Green energy
+
+`CityCulture` holds one green tourism percentage. The constructor comparison
+in `c6-re/tools/linux/city_constructor_compare.rs` lists this field alongside
+the other tourism rates. The pinned XP2 instructions at `0x242b350` and
+`0x28830b0` add to and read the same signed 32-bit field. At `0x2881060`
+a nonpositive rate skips the city lookup. Otherwise culture asks its
+current parent for [free power](power.md), including the free power
+percentage. This follows the copied parent until `Initialize` rebinds it.
+Only positive whole power contributes. The product with the green rate
+wraps to 32 bits before division by 100 toward zero. Neither temporary
+power nor unmet demand enters this calculation.
+
+`TourismEffectFactory` binds `EFFECT_ADJUST_CITY_GREEN_ENERGY_TOURISM`
+to the existing modifier system. The [effect](functions/tourism_effects.tsv)
+reads `Amount` as signed Q8 with a zero fallback and shifts right by eight.
+Apply adds the resulting percentage. Remove subtracts it once. The
+[city effect](functions/attachment_effects.tsv) looks up the subject's city
+on each call. City and district objects expose the interface here. Missing
+interfaces and stale records reject both calls. Other object types that
+expose a city in XP2 need their own interface bindings.
+
+The [synthetic test](../tests/tourism_effects.cpp) attaches a 150 percent
+modifier. The city requires seven power. Three units of wind power yield
+four tourism. A 50 percent supply bonus raises production to 4.5 power
+and six tourism. Deactivation clears the tourism contribution without recalculating
+power. These operations leave gameplay RNG unchanged. The local
+`linux-village-research-boost/native-3` catalog has no `DynamicModifiers`
+row for this effect. The test supplies a definition and numeric function.
+No stock activation or engine output was observed.
+
 ## Live culture and plot recording
 
 The component resolves the current owner at each player lookup. Border
@@ -144,7 +175,7 @@ addition. A themed building applies the larger of its summed yield
 multipliers and the player's replacement to the running building total.
 Unbound yield views retain their supplied whole amounts.
 
-The [effects](functions/tourism_effects.tsv) take resolved collection
+The [Great Work effects](functions/tourism_effects.tsv) take resolved collection
 indices, booleans and signed Q8 arguments. `AsInt` at `0x1fccdb0` uses an
 arithmetic right shift. Any nonzero whole yield change clears its scaling
 factor. A positive field appends a row. Otherwise negative inputs erase

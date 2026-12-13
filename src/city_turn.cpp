@@ -126,6 +126,23 @@ std::int32_t CityCulture::GetCultureYield() const {
     return rates.GetYield(rates.rules.defs.types.culture);
 }
 
+// Linux XP2 RVA 0x242b350
+void CityCulture::ChangeTourismFromGreenEnergyModifier(std::int32_t delta) {
+    green_percent = Add(green_percent, delta);
+}
+
+// Linux XP2 RVA 0x28830b0
+std::int32_t CityCulture::GetTourismFromGreenEnergyModifier() const { return green_percent; }
+
+// Linux XP2 RVA 0x2881060
+std::int32_t CityCulture::GetTourismFromGreenEnergy() const {
+    if (GetTourismFromGreenEnergyModifier() <= 0) return 0;
+    const auto power = GetCity().GetPower().GetFreePower() >> 8;
+    if (power <= 0) return 0;
+    const auto product = std::int64_t{power} * GetTourismFromGreenEnergyModifier();
+    return static_cast<std::int32_t>(product) / 100;
+}
+
 // Linux XP2 RVA 0x24204f0
 void CityCulture::SetMinEraEnhancedTourismModifier(std::int32_t era, std::int32_t percent) {
     min_era = era;

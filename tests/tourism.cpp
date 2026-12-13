@@ -87,7 +87,7 @@ void culture_assignment() {
     f.tourism.ChangeImprovementTourismModifier(-19);
     f.tourism.ChangeNationalParkTourismModifier(20);
     f.tourism.ChangeTourismPerFeature(9);
-    f.tourism.green_percent = 33;
+    source.ChangeTourismFromGreenEnergyModifier(33);
     auto& other = f.cities.players[1].cities.try_emplace(44, WorkerCityID{1, 44},
         f.grants.State(1).religion).first->second;
     auto& target = other.turn.culture;
@@ -101,8 +101,14 @@ void culture_assignment() {
           view.GetTourismPerFeature() == 9 && other.identity.GetLoyaltyFromGreatWorksCitizen() == -2 &&
           target.no_expansion && target.min_era == 4 && target.enhanced_percent == -8 &&
           view.GetImprovementTourismModifier() == -19 && view.GetNationalParkTourismModifier() == 20 &&
-          view.GetTourismFromGreenEnergyModifier() == 33, "all culture counters survive assignment");
+          target.GetTourismFromGreenEnergyModifier() == 33, "all culture counters survive assignment");
+    f.city.turn.power.free_q8 = 10 * 256;
+    other.turn.power.free_q8 = 22 * 256;
+    check(target.GetTourismFromGreenEnergy() == 3 && view.GetNonreligiousTourism() == 3,
+          "copied culture reads power through its borrowed parent");
     target.Initialize(other);
+    check(target.GetTourismFromGreenEnergy() == 7 && view.GetNonreligiousTourism() == 7,
+          "rebound culture reads power from the new city without changing its modifier");
     target = target;
     check(&target.EditCity() == &other && view.modifiers == f.tourism.modifiers &&
           target.great_work_yields == source.great_work_yields && target.GetGreatWorkYieldChange(2, 4) == 3 &&
@@ -293,7 +299,7 @@ void recording() {
     c.RecordTourismFromWonders();
     check(out == List{{25, 9}}, "record active wonder only");
     out.clear();
-    c.green_percent = 100;
+    f.city.EditCulture().ChangeTourismFromGreenEnergyModifier(100);
     f.city.turn.power.free_q8 = 7 * 256;
     c.RecordTourism();
     check(out == List{{site, 20}, {f.p->index, 7}, {f.neighbor(3)->index, 4}, {23, 6}, {25, 9}},
@@ -316,7 +322,7 @@ void enhanced_era() {
     civics::Major other{1, 1, f.grants.State(1).culture};
     const std::array cities{civics::TourismCity{.nonreligious = 999, .live = &f.tourism}};
     civics::TourismWorld world{me, {}, 2, cities};
-    f.tourism.green_percent = 100;
+    f.city.EditCulture().ChangeTourismFromGreenEnergyModifier(100);
     f.city.turn.power.free_q8 = 5 * 256;
     check(c.GetMinEraEnhancedTourism() == -1 && !c.GetEnhancedTourismModifier(), "default era");
     c.SetMinEraEnhancedTourismModifier(0, 50);
@@ -357,19 +363,49 @@ void tourism_modifiers() {
           && c.GetTourismPerFeature() == INT32_MIN, "signed city counters wrap");
 }
 
+void green_energy() {
+    Fixture f;
+    f.gameplay.Initialize(917);
+    const auto resets = f.gameplay.GetResetCount();
+    auto& culture = f.city.EditCulture();
+    culture.Reset();
+    check(!culture.GetTourismFromGreenEnergyModifier() && !culture.GetTourismFromGreenEnergy(),
+          "zero rate after reset skips parent lookup");
+    culture.ChangeTourismFromGreenEnergyModifier(INT32_MAX);
+    culture.ChangeTourismFromGreenEnergyModifier(1);
+    check(culture.GetTourismFromGreenEnergyModifier() == INT32_MIN && !culture.GetTourismFromGreenEnergy(),
+          "wrapped negative rate skips parent lookup");
+    culture.ChangeTourismFromGreenEnergyModifier(-1);
+    bool rejected = false;
+    try { (void)culture.GetTourismFromGreenEnergy(); }
+    catch (const std::logic_error&) { rejected = true; }
+    check(rejected && culture.GetTourismFromGreenEnergyModifier() == INT32_MAX,
+          "positive rate needs a parent and failed lookup preserves the rate");
+    culture.Initialize(f.city);
+    culture.ChangeTourismFromGreenEnergyModifier(-1073741822);
+    f.city.turn.power.free_q8 = -256;
+    check(!culture.GetTourismFromGreenEnergy(), "negative power ignored");
+    f.city.turn.power.free_q8 = 3 * 256;
+    check(culture.GetTourismFromGreenEnergy() == -10737418,
+          "three times 1073741825 wraps before signed division toward zero");
+    check(f.gameplay.GetSeed() == 917 && f.gameplay.GetResetCount() == resets &&
+          !f.gameplay.GetCallCount() && !f.map_rng.calls, "green rate and power queries preserve RNG");
+}
+
 void power_and_districts() {
     Fixture f;
     auto& c = f.tourism;
     f.city.turn.power.free_q8 = 3 * 256 + 255;
-    c.green_percent = -10;
-    check(c.GetTourismFromGreenEnergyModifier() == -10 && !c.GetTourismFromGreenEnergy(),
+    auto& culture = f.city.EditCulture();
+    culture.ChangeTourismFromGreenEnergyModifier(-10);
+    check(culture.GetTourismFromGreenEnergyModifier() == -10 && !culture.GetTourismFromGreenEnergy(),
           "nonpositive green modifier");
-    c.green_percent = 150;
-    check(c.GetTourismFromGreenEnergy() == 4, "drop free power fraction before scaling");
+    culture.ChangeTourismFromGreenEnergyModifier(160);
+    check(culture.GetTourismFromGreenEnergy() == 4, "drop free power fraction before scaling");
     f.city.turn.power.free_percent = 100;
-    check(c.GetTourismFromGreenEnergy() == 10, "modified free power");
+    check(culture.GetTourismFromGreenEnergy() == 10, "modified free power");
     f.city.turn.power.free_q8 = 127;
-    check(!c.GetTourismFromGreenEnergy(), "no whole power");
+    check(!culture.GetTourismFromGreenEnergy(), "no whole power");
 
     plot_yield::DistrictState state{1, true};
     DistrictYields yields{f.yields, state, *f.p};
@@ -617,7 +653,7 @@ void favor() {
     auto& second = f.cities.players[0].cities.try_emplace(43, WorkerCityID{0, 43},
         f.player.religion).first->second;
     f.city.turn.power.free_q8 = 7 * 256;
-    f.tourism.green_percent = 100;
+    f.city.EditCulture().ChangeTourismFromGreenEnergyModifier(100);
     second.queue.effects.delayed_death = true;
     const std::array cities{f.tourism, t::City{second, f.rules}};
     t::Player player{0, cities};
@@ -707,7 +743,7 @@ void city_totals() {
     check(c.GetNonreligiousTourism() == 7, "negative park modifier ignored");
     c.ChangeNationalParkTourismModifier(60);
     check(c.GetNonreligiousTourism() == 10 && c.GetTourism() == 26, "sum separately truncated groups");
-    c.green_percent = 100;
+    f.city.EditCulture().ChangeTourismFromGreenEnergyModifier(100);
     f.city.turn.power.free_q8 = 2 * 256;
     check(c.GetNonreligiousTourism() == 13 && c.GetTourism() == 29, "park and energy share city rate");
     auto& other = f.cities.players[1].cities.try_emplace(42, WorkerCityID{1, 42},
@@ -742,7 +778,7 @@ void player_totals() {
         record.queue.effects.delayed_death = dying;
         record.turn.power.free_q8 = 256 * energy;
         t::City city{record, f.rules};
-        city.green_percent = 100;
+        record.EditCulture().ChangeTourismFromGreenEnergyModifier(100);
         return city;
     };
     std::array home{make_city(0, 43, 7, false), make_city(0, 44, 1, true)};
@@ -772,7 +808,7 @@ void player_totals() {
     check(player.GetTourismFromAlliances() == -125 && player.GetTourism() == 1668,
           "negative multiplier and signed division");
     lookups = 0;
-    home.front().green_percent = 0;
+    f.cities.players.at(0).cities.at(43).EditCulture().ChangeTourismFromGreenEnergyModifier(-100);
     check(!player.GetTourism() && !player.CalculateTourism(false).modifier.Value() && !lookups,
           "zero base bypasses alliance lookup");
     player.SetAllianceTourismMultiplier(0);
@@ -791,6 +827,7 @@ int main() try {
     recording();
     enhanced_era();
     tourism_modifiers();
+    green_energy();
     power_and_districts();
     plots();
     wonder_output();

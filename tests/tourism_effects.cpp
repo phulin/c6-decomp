@@ -1,6 +1,8 @@
 #include "c6/tourism_effects.hpp"
 
 #include "c6/culture_operations.hpp"
+#include "c6/effect_owners.hpp"
+#include "c6/growth_effects.hpp"
 #include "c6/relics.hpp"
 #include "construction_fixture.hpp"
 
@@ -60,6 +62,125 @@ void city_rules() {
           && features.Remove(city) && !city.GetTourismPerFeature(), "feature bonus");
     check(change.Initialize(args) && change.Apply(district) && district.GetTourismChange() == 3
           && change.Remove(district) && !district.GetTourismChange(), "district bonus");
+}
+
+void green_energy_effect() {
+    test::ConstructionFixture f;
+    f.gameplay.Initialize(795);
+    const auto resets = f.gameplay.GetResetCount();
+    const auto& culture = f.city.GetCulture();
+    t::AdjustCityGreenEnergyTourism effect;
+    auto def = std::make_shared<modifiers::SimpleModifierDefinition>();
+    check(effect.GetTypeName() == "EFFECT_ADJUST_CITY_GREEN_ENERGY_TOURISM" && effect.SupportsRemove(),
+          "removable green tourism effect");
+    def->arguments = {{"Amount", "-1.25"}, {"Amount", "50"}};
+    check(effect.Initialize(def) && effect.Apply(f.city) && effect.Apply(f.city) &&
+          culture.GetTourismFromGreenEnergyModifier() == -4 && effect.Remove(f.city) &&
+          culture.GetTourismFromGreenEnergyModifier() == -2 && effect.Remove(f.city) &&
+          !culture.GetTourismFromGreenEnergyModifier(), "first Amount floors signed Q8 and stacks");
+    def->arguments = {{"Modifier", "33"}, {"Amount", "invalid"}};
+    check(effect.Initialize(def) && effect.Apply(f.city) && !culture.GetTourismFromGreenEnergyModifier(),
+          "invalid numeric Amount clears the previous value");
+    def->arguments.clear();
+    check(effect.Initialize(def) && effect.Remove(f.city) && !culture.GetTourismFromGreenEnergyModifier(),
+          "missing Amount defaults to zero");
+
+    def->arguments = {{"Amount", "150.75"}};
+    plot_yield::DistrictState state{1, true};
+    DistrictWork district{state, f.p->index};
+    district.id = 77;
+    district.city_id = f.city.GetID();
+    modifiers::events::Objects objects{f.cities, f.yields, [&](NotificationTarget key) {
+        return key == district.GetComponentID(f.yields) ? &district : nullptr;
+    }};
+    const auto city = objects.MakeObject(&f.city);
+    const auto wrong = std::make_shared<modifiers::ModifierObject>(5);
+    modifiers::CityEffect& base = effect;
+    f.processor.players[0].valid = false;
+    check(effect.Initialize(def) && !base.Apply(wrong) && !base.Remove(wrong) &&
+          !base.Apply(city) && !base.Remove(city) && !culture.GetTourismFromGreenEnergyModifier(),
+          "missing city interface and unavailable owner reject without changes");
+    f.processor.players[0].valid = true;
+    f.game.players[0].id = 0;
+    const auto subject = objects.MakeObject(&district);
+    check(base.Apply(city) && culture.GetTourismFromGreenEnergyModifier() == 150 &&
+          !base.CityEffect::Remove(f.city) && culture.GetTourismFromGreenEnergyModifier() == 150 &&
+          base.Remove(city) && !culture.GetTourismFromGreenEnergyModifier(),
+          "dispatch forwards the city override, default removal returns false");
+    check(base.Apply(subject) && culture.GetTourismFromGreenEnergyModifier() == 150,
+          "district exposes its owning city");
+    district.id = 78;
+    check(!base.Apply(subject) && !base.Remove(subject) && culture.GetTourismFromGreenEnergyModifier() == 150,
+          "stale district cannot apply or remove");
+    district.id = 77;
+    check(base.Remove(subject) && !culture.GetTourismFromGreenEnergyModifier(),
+          "district lookup runs on each call");
+    check(f.gameplay.GetSeed() == 795 && f.gameplay.GetResetCount() == resets &&
+          !f.gameplay.GetCallCount() && !f.map_rng.calls, "effect calls leave RNG unchanged");
+}
+
+void green_energy_dispatch() {
+    test::ConstructionFixture f;
+    f.gameplay.Initialize(917431);
+    const auto resets = f.gameplay.GetResetCount();
+    f.game.players[0].id = 0;
+    f.processor.players[0].valid = true;
+    modifiers::events::Objects objects{f.cities, f.yields, {}};
+    const auto city = objects.MakeObject(&f.city);
+    t::Rules rules{f.cities};
+    t::City view{f.city, rules};
+    t::Player player{0, {&view, 1}};
+    auto def = std::make_shared<modifiers::SimpleModifierDefinition>();
+    def->type = 19;
+    def->id = "green";
+    def->owner_limit = 1;
+    def->arguments = {{"Amount", "75.25", "Double", "", ""}};
+    const modifiers::ArgumentFunction functions[]{{"Double", false,
+        [&](auto input, const auto&, const auto&, auto& output, const auto& owner) {
+            check(owner == city && input == 75 * 256 + 64, "effect initialization sees owner and Q8 Amount");
+            output = 2 * input;
+            return true;
+        }}};
+    auto factory = t::TourismEffectFactory(def->type, t::AdjustCityGreenEnergyTourism::GetTypeName(), functions);
+    check(factory && !t::TourismEffectFactory(def->type, "UNKNOWN"), "register only the known effect");
+    modifiers::ModifierSystem system;
+    system.GetLibrary().factories[def->type] = std::make_shared<modifiers::DynamicModifierFactory>(
+        modifiers::Resolve{}, nullptr, std::make_shared<modifiers::EffectFactory>(*factory));
+    system.AddModifierDefinition(def);
+    auto attached = system.AttachModifier(city, def->id, true);
+    const auto& power = f.city.GetPower();
+    const auto& culture = f.city.GetCulture();
+    check(!attached.code && attached.modifier && culture.GetTourismFromGreenEnergyModifier() == 150 &&
+          !player.GetTourism() && !power.GetFreePower(), "activated modifier waits for free power");
+    check(system.AttachModifier(city, def->id, true).code == 4 &&
+          culture.GetTourismFromGreenEnergyModifier() == 150, "owner limit prevents duplicate application");
+
+    PowerRules power_rules;
+    int recalculations = 0;
+    power_rules.signal = [&](bool) { ++recalculations; };
+    growth_effects::AdjustCityFreePower wind;
+    growth_effects::AdjustModifiedFreePowerInCity boost;
+    growth_effects::AdjustCityRequiredPower demand;
+    const growth_effects::PowerTarget target{&f.city, f.p->location};
+    check(wind.Initialize(3 * 256, "FREE_POWER_SOURCE_WIND") && wind.Apply(target, power_rules) &&
+          demand.Initialize(7 * 256) && demand.Apply(f.city, power_rules) && power.GetMissingPower() == 4 * 256 &&
+          !view.GetReligiousTourism() && view.GetNonreligiousTourism() == 4 && player.GetTourism() == 4 * 256,
+          "tourism uses free supply even below demand");
+    check(boost.Initialize(50 * 256) && boost.Apply(f.city, power_rules) && power.GetFreePower() == 1152 &&
+          view.GetTourism() == 6 && player.GetTourism() == 6 * 256 && recalculations == 3,
+          "apply power bonus before whole power conversion and green scaling");
+    attached.modifier->Deactivate();
+    check(!culture.GetTourismFromGreenEnergyModifier() && !player.GetTourism() &&
+          power.GetFreePower() == 1152 && recalculations == 3, "removing the rate leaves power intact");
+    attached.modifier->Activate();
+    check(player.GetTourism() == 6 * 256 && boost.Remove(f.city, power_rules) &&
+          player.GetTourism() == 4 * 256 && wind.Remove(target, power_rules) &&
+          !player.GetTourism() && demand.Remove(f.city, power_rules) && recalculations == 6,
+          "reactivation sees current power and both power effects can be removed");
+    attached.modifier->Deactivate();
+    check(!culture.GetTourismFromGreenEnergyModifier() && f.gameplay.GetSeed() == 917431 &&
+          f.gameplay.GetResetCount() == resets && !f.gameplay.GetCallCount() && !f.map_rng.calls,
+          "modifier and power transitions leave RNG unchanged");
 }
 
 void player_rules() {
@@ -159,6 +280,8 @@ void work_rules() {
 
 int main() try {
     city_rules();
+    green_energy_effect();
+    green_energy_dispatch();
     player_rules();
     work_rules();
 } catch (const std::exception& error) {

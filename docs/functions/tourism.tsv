@@ -4,6 +4,7 @@ rva	implementation	test	status	limits
 0x24204f0	c6::CityCulture::SetMinEraEnhancedTourismModifier	tests/tourism.cpp enhanced_era	implemented	-
 0x2420e50	c6::tourism::District::ChangeTourismChange	tests/tourism.cpp power_and_districts	implemented	-
 0x2429200	c6::tourism::Player::SetAllianceTourismMultiplier	tests/tourism.cpp player_totals	implemented	-
+0x242b350	c6::CityCulture::ChangeTourismFromGreenEnergyModifier	tests/tourism.cpp green_energy	implemented	Signed 32-bit addition wraps.
 0x242b370	c6::tourism::City::ChangeImprovementTourismModifier	tests/tourism.cpp tourism_modifiers	implemented	-
 0x242b390	c6::tourism::City::ChangeNationalParkTourismModifier	tests/tourism.cpp tourism_modifiers	implemented	-
 0x242b4f0	c6::tourism::City::ChangeTourismPerFeature	tests/tourism.cpp tourism_modifiers	implemented	-
@@ -30,7 +31,7 @@ rva	implementation	test	status	limits
 0x2880c30	c6::tourism::City::GetTourismFromImprovements	tests/tourism.cpp plots	implemented	Bind plot yields and Improvement_Tourism rules.
 0x2880e50	c6::tourism::City::GetTourismFromFeatures	tests/tourism.cpp plots	implemented	Bind plot yields.
 0x2880f80	c6::tourism::City::GetTourismFromDistricts	tests/tourism.cpp power_and_districts	implemented	Ordered district lookups and loaded yield count supplied.
-0x2881060	c6::tourism::City::GetTourismFromGreenEnergy	tests/tourism.cpp power_and_districts	implemented	-
+0x2881060	c6::CityCulture::GetTourismFromGreenEnergy	tests/tourism.cpp green_energy, power_and_districts	implemented	Reads modified free power from the culture parent for positive rates.
 0x28810d0	c6::tourism::City::RecordTourism	tests/tourism.cpp recording	implemented	Live city and player bindings. National parks recorded separately by player.
 0x2881120	c6::tourism::City::RecordTourismFromDistricts	tests/tourism.cpp recording	implemented	Ordered district views with AllowsHolyCity. Bind holy city and roster.
 0x28812b0	c6::tourism::City::RecordTourismFromImprovements	tests/tourism.cpp recording	implemented	Map and improvement tourism rules supplied.
@@ -47,7 +48,7 @@ rva	implementation	test	status	limits
 0x2882cf0	c6::CityCulture::GetCity	tests/tourism.cpp culture_binding	implemented	Throws locally on an uninitialized component.
 0x2882d70	c6::tourism::City::GetNationalParkTourismModifier	tests/tourism.cpp tourism_modifiers	implemented	-
 0x2882fa0	c6::CityCulture::EditCity	tests/tourism.cpp culture_lifetime, culture_assignment, tests/city_transfer.cpp transfer_culture	implemented	Throws locally on an unbound component.
-0x28830b0	c6::tourism::City::GetTourismFromGreenEnergyModifier	tests/tourism.cpp power_and_districts	implemented	-
+0x28830b0	c6::CityCulture::GetTourismFromGreenEnergyModifier	tests/tourism.cpp green_energy, power_and_districts	implemented	-
 0x28831f0	c6::tourism::City::GetImprovementTourismModifier	tests/tourism.cpp tourism_modifiers	implemented	City-wide adjustment.
 0x2883200	c6::tourism::City::GetTourismPerFeature	tests/tourism.cpp tourism_modifiers	implemented	-
 0x2883210	c6::tourism::District::GetTourismChange	tests/tourism.cpp power_and_districts	implemented	-

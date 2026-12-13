@@ -2,6 +2,7 @@
 
 #include "c6/modifier_arguments.hpp"
 
+namespace c6::found_city { struct Record; }
 namespace c6::initialization {
 struct MinorCivBonuses;
 struct Player;
@@ -49,6 +50,13 @@ struct AttachmentBindings {
     std::span<const ArgumentFunction> functions{};
 
     [[nodiscard]] std::optional<EffectFactory> Factory(std::uint32_t type, std::string_view name);
+};
+
+struct CityEffect : BaseEffect {
+    bool Apply(const Object&) override;
+    bool Remove(const Object&) override;
+    virtual bool Apply(found_city::Record&) = 0;
+    virtual bool Remove(found_city::Record&);
 };
 
 struct UnitEffect : BaseEffect {

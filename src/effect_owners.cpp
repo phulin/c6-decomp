@@ -30,10 +30,10 @@ bool ImprovementReference::operator==(const ImprovementReference& rhs) const {
     return plot == rhs.plot && city == rhs.city && type == rhs.type && owner == rhs.owner;
 }
 
-const City* Objects::FindCity(Component key) const {
+City* Objects::FindCity(Component key) const {
     const auto player = world.players.find(key.owner);
     if (player == world.players.end()) return nullptr;
-    const auto& cities = player->second.cities;
+    auto& cities = player->second.cities;
     const auto it = cities.find(key.id);
     return it == cities.end() ? nullptr : &it->second;
 }
@@ -219,7 +219,7 @@ const Unit* UnitObject::GetUnit() const {
 Id UnitObject::GetPlayerId() const { return key.GetOwner(); }
 
 // Linux XP2 RVA 0x23e8f00
-const City* CityObject::GetCity() const {
+City* CityObject::GetCity() const {
     if (key.owner < 0 || !objects.world.grants.game.GetPlayer(key.owner)) return nullptr;
     return objects.FindCity(key);
 }
@@ -231,7 +231,7 @@ const District* DistrictObject::GetDistrict() const {
 }
 
 // Linux XP2 RVA 0x23ea6f0
-const City* DistrictObject::GetCity() const {
+City* DistrictObject::GetCity() const {
     const auto* row = GetDistrict();
     return row ? objects.FindCity({key.owner, 2, row->GetCityID()}) : nullptr;
 }

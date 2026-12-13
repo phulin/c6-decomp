@@ -8,6 +8,41 @@ namespace {
 Int negate(Int amount) { return Int(0u - Hash(amount)); }
 } // namespace
 
+// Linux XP2 RVA 0x23cee40
+std::string_view AdjustCityGreenEnergyTourism::GetTypeName() {
+    return "EFFECT_ADJUST_CITY_GREEN_ENERGY_TOURISM";
+}
+
+// Linux XP2 RVA 0x23cee60
+bool AdjustCityGreenEnergyTourism::Initialize(const modifiers::Definition& definition) {
+    modifiers::ArgumentProcessor args(definition, context);
+    args.functions = functions;
+    amount_ = args.GetNumericValue("Amount", 0) >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x23ceee0
+bool AdjustCityGreenEnergyTourism::Apply(found_city::Record& city) {
+    city.EditCulture().ChangeTourismFromGreenEnergyModifier(amount_);
+    return true;
+}
+
+// Linux XP2 RVA 0x23cef00
+bool AdjustCityGreenEnergyTourism::Remove(found_city::Record& city) {
+    city.EditCulture().ChangeTourismFromGreenEnergyModifier(negate(amount_));
+    return true;
+}
+
+std::optional<modifiers::EffectFactory> TourismEffectFactory(
+        Hash type, std::string_view name, std::span<const modifiers::ArgumentFunction> functions) {
+    if (name != AdjustCityGreenEnergyTourism::GetTypeName()) return {};
+    return modifiers::MakeEffectFactory(type, [functions] {
+        auto effect = std::make_shared<AdjustCityGreenEnergyTourism>();
+        effect->functions = functions;
+        return effect;
+    });
+}
+
 // Linux XP2 RVA 0x23469a0
 bool AdjustCityGreatWorkYield::Initialize(const Arguments& args) {
     change = args.change_q8 >> 8;

@@ -118,7 +118,7 @@ void live_tourism() {
     auto& record = cities.cities.players[1].cities.try_emplace(45, WorkerCityID{1, 45},
         cities.grants.State(1).religion).first->second;
     tourism::City city{record, rules};
-    city.green_percent = 100;
+    record.EditCulture().ChangeTourismFromGreenEnergyModifier(100);
     record.turn.power.free_q8 = 100 * 256;
     tourism::Player home{0}, away{1, {&city, 1}};
     f.data.tourism = {&home, &away};

@@ -48,6 +48,9 @@ rva	implementation	test	status	limits
 0x235e5b0	c6::modifiers::AttachModifierEffect::Apply	tests/attachment_effects.cpp nested	implemented	Host supplies interface and object bindings.
 0x235e650	c6::modifiers::AttachModifierEffect::Remove	tests/attachment_effects.cpp nested	implemented	Host supplies interface and object bindings.
 0x235e710	c6::modifiers::AttachModifierEffect::SupportsRemove	tests/attachment_effects.cpp nested	implemented	-
+0x235eb40	c6::modifiers::CityEffect::Apply	tests/tourism_effects.cpp green_energy_effect	implemented	Resolves CityInterface on each call. City and district objects implement it.
+0x235eb80	c6::modifiers::CityEffect::Remove (object)	tests/tourism_effects.cpp green_energy_effect	implemented	Rejects failed interface and city lookups before dispatch.
+0x235ebc0	c6::modifiers::CityEffect::Remove (city)	tests/tourism_effects.cpp green_energy_effect	implemented	Default removal returns false.
 0x2371be0	c6::modifiers::UnitEffect::Apply	tests/attachment_effects.cpp promotion	implemented	-
 0x2371c20	c6::modifiers::UnitEffect::Remove (object)	tests/attachment_effects.cpp promotion	implemented	-
 0x2371c60	c6::modifiers::UnitEffect::Remove (unit)	tests/attachment_effects.cpp promotion	implemented	-

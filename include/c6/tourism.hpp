@@ -75,7 +75,7 @@ struct City {
     std::span<const District* const> districts{};
     // Views of one city's culture share the same modifier lists and rates.
     std::vector<Modifier>& modifiers;
-    Int &improvement_percent, &park_percent, &green_percent, &per_feature;
+    Int &improvement_percent, &park_percent, &per_feature;
 
     City(found_city::Record&, const Rules&, const relics::Buildings* = nullptr,
          std::span<const District* const> = {});
@@ -90,7 +90,6 @@ struct City {
     [[nodiscard]] Int GetWonderTourismModifier() const;
     [[nodiscard]] Int GetReligiousTourismModifier() const;
     [[nodiscard]] Int GetNationalParkTourismModifier() const;
-    [[nodiscard]] Int GetTourismFromGreenEnergyModifier() const;
     [[nodiscard]] Int GetTourismPerFeature() const;
 
     [[nodiscard]] static Int GetTourismFromImprovementOnPlot(Int source, const plot_yield::Rules&,
@@ -99,7 +98,6 @@ struct City {
     [[nodiscard]] Int GetTourismFromImprovements() const;
     [[nodiscard]] Int GetTourismFromFeatures() const;
     [[nodiscard]] Int GetTourismFromDistricts() const;
-    [[nodiscard]] Int GetTourismFromGreenEnergy() const;
     [[nodiscard]] Int GetTourismFromOneWonder(Int building) const;
     [[nodiscard]] Int GetTourismFromWonders() const;
     [[nodiscard]] Int GetBuildingTourismFromGreatWorks(bool religious, Int building) const;
