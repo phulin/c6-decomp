@@ -1379,7 +1379,7 @@ Roster::Roster(Player& owner)
     auto& game = player.world.cities.grants.game;
     manager.gameplay = &game.gameplay;
     auto& instance = game.players.at(player.owner);
-    auto& cities = player.world.cities.players[player.owner];
+    auto& cities = player.world.cities.players.try_emplace(player.owner, &instance).first->second;
     cities.owner = &instance;
     if (instance.districts) instance.districts->owner = &instance;
     instance.roster = this;

@@ -87,7 +87,7 @@ void Player::Register(components::PlayerManager& manager, const char* name, comp
 
 // Linux XP2 RVA 0x2a65990
 const Player* Player::Get(const components::PlayerManager& manager, Int id) {
-    return Get(manager, &manager.roster.at(id));
+    return Get(manager, manager.roster.at(id));
 }
 
 // Linux XP2 RVA 0x2a659c0
@@ -96,9 +96,21 @@ const Player* Player::Get(const components::PlayerManager& manager, const compon
     return slot ? slot->state : nullptr;
 }
 
+// Linux XP2 RVA 0x2a659e0
+const Player* Player::Get(const components::PlayerManager& manager, const components::PlayerComponents& owner) {
+    const auto* slot = dynamic_cast<const PlayerBinding*>(owner.GetComponentByIndex(manager.congress_index));
+    return slot ? slot->state : nullptr;
+}
+
+// Linux XP2 RVA 0x2a65a50
+Player* Player::Edit(components::PlayerManager& manager, components::PlayerComponents& owner) {
+    auto* slot = dynamic_cast<PlayerBinding*>(owner.EditComponentByIndex(manager.congress_index));
+    return slot ? slot->state : nullptr;
+}
+
 // Linux XP2 RVA 0x2a65a00
 Player* Player::Edit(components::PlayerManager& manager, Int id) {
-    return Edit(manager, &manager.roster.at(id));
+    return Edit(manager, manager.roster.at(id));
 }
 
 // Linux XP2 RVA 0x2a65a30
@@ -3255,14 +3267,6 @@ bool c6::congress::Emergency::GetStatus(uint uIndex) const {
 
 #if 0 // XP2 scaffold
 // GameCore::Player::Congress
-// XP2 pending 0x2a659e0
-const GameCore::Player::Congress & c6::congress::Player::Get(const GameCore::Player::IInstance & kPlayer) {
-    throw "TODO: reconstruct 0x2a659e0";
-}
-// XP2 pending 0x2a65a50
-GameCore::Player::Congress & c6::congress::Player::Edit(GameCore::Player::IInstance & kPlayer) {
-    throw "TODO: reconstruct 0x2a65a50";
-}
 // XP2 pending 0x2a65ae0
 GameCore::Player::Congress * c6::congress::Player::Create() {
     throw "TODO: reconstruct 0x2a65ae0";

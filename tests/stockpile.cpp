@@ -68,6 +68,14 @@ void ConsumptionDefinition() {
 
 void ResourceOwner() {
     initialization::Player owner;
+    PlayerResources fresh(&owner);
+    bool detached = false;
+    try { (void)fresh.GetPlayer(); }
+    catch (const std::logic_error&) { detached = true; }
+    Check(detached, "resource owner binding waits for initialization");
+    Check(fresh.archive_id == UINT32_MAX && fresh.Stock().empty() && fresh.Assignments().empty() &&
+          !fresh.IsPreventHarvestResource() && !fresh.GetExtraAmenitiesPerOwnedLuxuryResource() &&
+          !fresh.GetExtraAmenitiesPerOwnedBonusResource(), "blank resource account before initialization");
     owner.id = 5;
     plot_yield::Player viewer;
     viewer.unlocked = {true};
@@ -579,11 +587,6 @@ void test_0x231de30() {
 
 #if 0 // XP2 scaffold
 // GameCore::Player::Resources
-// XP2 test 0x2b6bd70
-void test_0x2b6bd70() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2b6bd70";
-}
 // XP2 test 0x2b6c440
 void test_0x2b6c440() {
     // Arrange a direct call and check return, state, effects and RNG.

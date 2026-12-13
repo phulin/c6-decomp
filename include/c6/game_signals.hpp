@@ -5,8 +5,6 @@
 namespace GameCore::Game {
 class Signals {
 public:
-    // XP2 declaration 0x2662470  stock constructor
-    Signals();
     // XP2 declaration 0x2695140
     ~Signals();
     GameCore::Message::Signal<void (const GameCore::Player::Instance *, GameCore::GovernmentTypes, GameCore::GovernmentTypes, int), GameCore::Message::SignalBase::CollectorDefault<void> > OnAnarchyBegins;  // offset 0x0

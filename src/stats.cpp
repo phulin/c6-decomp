@@ -195,6 +195,11 @@ Int GetYieldFromDistricts(const CityYields& city, Int yield) {
     return city.CalculateYieldFromDistricts(yield).Value();
 }
 
+// Linux XP2 RVA 0x2b7dbc0
+Stats Stats::Construct(initialization::GrantPlayer& owner, congress::Player& voter) {
+    return {.treasury = owner.treasury, .congress = voter, .player = &owner, .yields_q8 = {}};
+}
+
 // Linux XP2 RVA 0x2b7f6a0
 void Stats::Initialize(initialization::GrantPlayer& owner, bool is_scratch) {
     player = &owner;
@@ -978,10 +983,6 @@ Int Stats::GetMetCityStateWarCounts(Int other) const {
 
 #if 0 // XP2 scaffold
 // GameCore::Player::Stats
-// XP2 pending 0x2b7dbc0
-c6::stats::Stats::Stats(const GameCore::Player::Instance * player) {
-    throw "TODO: reconstruct 0x2b7dbc0";
-}
 // XP2 pending 0x2b7f0e0
 c6::stats::Stats::~Stats() {
     throw "TODO: reconstruct 0x2b7f0e0";

@@ -44,6 +44,49 @@ struct Fixture {
     };
 };
 
+void registry_copies() {
+    Fixture f;
+    Game game(f.parent, f.resolve);
+    auto& players = game.CreatePlayerManager();
+    const auto make = f.resolve(Group::game, "copy");
+    game.RegisterComponent("original", make);
+    players.RegisterComponent("original", make);
+    players.RegisterAIComponent("original", make);
+    auto& rules = RuleManager::Get(game);
+    rules.Register("original", make);
+    rules.CreateRules();
+    const auto verify = [&](auto& source) {
+        const auto copy = source;
+        source.name.clear();
+        source.hash = 0;
+        source.create = {};
+        check(copy.hash == MakeHash("original") && copy.name == "original" && copy.create,
+              "registration keeps a separate name and factory");
+        auto product = copy.create();
+        product->DoTurn();
+        product->Update();
+        check(f.log.back() == "+copy", "default turn and update leave the component alone");
+    };
+    verify(game.factories.front());
+    verify(players.entries.front());
+    verify(players.ai_entries.front());
+    verify(rules.entries.front());
+    {
+        const RuleEntry copy = rules.entries.front();
+        check(copy.instance && copy.instance == rules.entries.front().instance,
+              "rule entry points at the existing instance");
+    }
+    f.log.clear();
+    RuleManager::Set(game, &rules);
+    check(&RuleManager::Get(game) == &rules && f.log.empty(), "same rules remain installed");
+    auto* replacement = new RuleManager;
+    RuleManager::Set(game, replacement);
+    check(f.log == Log{"-copy"} && &RuleManager::Get(game) == replacement, "replacement releases old rules");
+    RuleManager::Set(game, nullptr);
+    RuleManager::Set(game, nullptr);
+    check(!game.rules, "detached rule manager");
+}
+
 void rules() {
     UnitRules units;
     units.last_read_version = UINT32_MAX;
@@ -64,7 +107,7 @@ void rules() {
     Fixture f;
     Game game(f.parent, f.resolve);
     auto& builtin = RuleManager::Get(game);
-    check(&builtin == &game.rules && !UnitRules::Get(builtin), "rule services belong to their game");
+    check(&builtin == game.rules.get() && !UnitRules::Get(builtin), "rule services belong to their game");
     for (auto* name : {"DISTRICTS", "ECONOMIC", "IMPROVEMENT", "UNITS", "YIELDS"})
         builtin.Register(name, {});
     builtin.CreateRules();
@@ -218,7 +261,7 @@ void base() {
           manager.RegisterComponent("b",{}) == 1 && manager.RegisterAIComponent("a",{}) == 0 &&
           manager.RegisterAIComponent(nullptr,{}) == -1, "independent player tables");
     manager.CreateComponents();
-    check(!manager.entries.front().instance, "player creation deferred");
+    check(!manager.roster[0].GetComponentCount(), "player creation deferred");
     check(!game.players.HasInstance() && !game.players.GetInstance(), "base factory does not set the singleton");
     auto* installed = new PlayerManager;
     installed->RegisterComponent("one",{});
@@ -295,8 +338,8 @@ void expansion() {
     game.RegisterComponents();
     check(game.factories.size() == 34 && game.factories[0].name == "UnitManager" &&
           game.factories[9].name == "Culture" && game.factories[25].name == "Techs" &&
-          game.factories.back().name == "BoostManager" && game.rules.entries.size() == 20 &&
-          game.rules.entries[7].name == "DISTRICTS" && game.rules.entries.back().name == "YIELDS" &&
+          game.factories.back().name == "BoostManager" && game.rules->entries.size() == 20 &&
+          game.rules->entries[7].name == "DISTRICTS" && game.rules->entries.back().name == "YIELDS" &&
           f.log.empty(), "XP2 registrations retain indices without construction");
     check(f.groups.size() == 108 && f.groups[33] == Group::game && f.groups[34] == Group::rule,
           "game registrations precede rules");
@@ -327,6 +370,7 @@ void expansion() {
 
 int main() {
     try {
+        registry_copies();
         rules();
         message_handles();
         game_container();
@@ -379,11 +423,6 @@ void test_0x2bec650() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2bec650";
 }
-// XP2 test 0x2bec6b0
-void test_0x2bec6b0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bec6b0";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -397,11 +436,6 @@ void test_0x2bec810() {
 void test_0x2becb40() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2becb40";
-}
-// XP2 test 0x2becd80
-void test_0x2becd80() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2becd80";
 }
 // XP2 test 0x2bec7e0
 void test_0x2bec7e0() {
@@ -748,8 +782,4 @@ void test_0x26ae910() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x26ae910";
 }
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// Free functions and template instantiations
 #endif // XP2 scaffold

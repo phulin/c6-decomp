@@ -36,6 +36,9 @@ struct Fixture : test::ConstructionFixture {
 
 void lifecycle() {
     Fixture f;
+    NameManager blank(f.cities, f.rows);
+    check(blank.archive_id == 0x47ffff && !blank.skip_continent_searches &&
+          blank.used.empty() && blank.unit_parts.empty(), "name archive before catalog initialization");
     auto& n = f.names;
     check(!n.skip_continent_searches, "continent rows enable searches");
     f.rows.cities.clear();
@@ -232,11 +235,6 @@ void test_0x29ff8b0() {
 void test_0x29ff930() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x29ff930";
-}
-// XP2 test 0x29ff9a0
-void test_0x29ff9a0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x29ff9a0";
 }
 // XP2 test 0x2a00c30
 void test_0x2a00c30() {

@@ -77,8 +77,8 @@ struct BonusComponent final : components::PlayerComponent {
     initialization::Initializer& game;
     std::span<const Hash> definitions;
     std::optional<Bonuses> state{};
-    BonusComponent(initialization::Initializer& owner, std::span<const Hash> rows)
-        : game(owner), definitions(rows) {}
+    std::vector<Bonuses::FlatBonus> initial_flat{};
+    BonusComponent(initialization::Initializer&, std::span<const Hash>);
     static void Register(components::PlayerManager&, const char*, components::Factory);
     static std::unique_ptr<BonusComponent> Create(initialization::Initializer&, std::span<const Hash>);
     void InitializePlayer(Id id) override;
@@ -95,8 +95,6 @@ struct BonusComponent final : components::PlayerComponent {
 #if 0 // XP2 scaffold
 // GameCore::Player::Bonuses
 public:
-    // XP2 declaration 0x2a56620
-    BonusComponent();
     // XP2 declaration 0x2a56710
     // XP2 declaration 0x2a56780
     virtual ~BonusComponent();  // virtual slot 0

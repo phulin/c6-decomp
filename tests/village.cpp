@@ -39,6 +39,10 @@ struct Fixture : test::ConstructionFixture {
 
 void lifecycle() {
     Fixture f;
+    f.game.players[7].id = 7;
+    GoodyHut fresh(f.grants, &f.game.players[7]);
+    expect(fresh.parent == &f.game.players[7] && fresh.owner == 7 && fresh.player_goodies.empty() &&
+           fresh.archive_id == initialization::none, "parent saved before goody definitions are initialized");
     auto& h = f.hut;
     f.config.slots[7].status = 3;
     h.types.resize(2);
@@ -893,11 +897,6 @@ int main() try {
 
 #if 0 // XP2 scaffold
 // GameCore::Player::Goody_Hut
-// XP2 test 0x2b061d0
-void test_0x2b061d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2b061d0";
-}
 // XP2 test 0x2b06290
 void test_0x2b06290() {
     // Arrange a direct call and check return, state, effects and RNG.

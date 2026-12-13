@@ -836,6 +836,7 @@ struct NotificationUpdate {
 };
 
 struct NotificationManager : components::Component {
+    using components::Component::Update;
     static const NotificationManager* Get(const components::Game&);
     static NotificationManager* Edit(components::Game&);
     static void RegisterComponent(components::Game&, const char*, components::Factory);

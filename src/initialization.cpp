@@ -732,8 +732,8 @@ bool Initializer::InitializeGame() {
     if (capability_manager) capability_manager->Initialize(config);
     else effects.Run(Step::capabilities);
     if (components) {
-        components->rules.Initialize();
-        auto* rules = dynamic_cast<diplomacy::DiplomacyRules*>(components->rules.GetRules(MakeHash("DIPLOMACY")));
+        components->rules->Initialize();
+        auto* rules = dynamic_cast<diplomacy::DiplomacyRules*>(components->rules->GetRules(MakeHash("DIPLOMACY")));
         auto* relations = diplomacy::DiplomaticRelations::Edit(*components);
         if (relations && rules) relations->rules = rules;
         if (auto* world = diplomacy_setup && game_attached ? diplomacy_setup->turns.world : nullptr) {
@@ -992,7 +992,7 @@ void Initializer::SetEra(Id id, Hash era) {
     const Id next = find_index(config.eras, era);
     if (next == player.era) return;
     const Id previous = std::exchange(player.era, next);
-    if (auto* events = player.EditEvents()) events->era_changed.Emit(id, next);
+    if (auto* events = player.EditEvents()) events->local.era_changed.Emit(id, next);
     effects.Run(Step::player_era_signal, id, next);
     if (game_attached) {
         GetSignals().player_era_changed.Emit(id, previous, next);

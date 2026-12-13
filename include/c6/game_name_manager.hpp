@@ -36,7 +36,8 @@ struct NameManager final : Component {
     using Names = std::vector<std::string>;
     using Key = NameCatalog::Key;
 
-    NameManager(found_city::World& world, const NameCatalog& catalog) : world(world), catalog(catalog) {}
+    NameManager(found_city::World&, const NameCatalog&);
+    std::uint64_t archive_id;
     found_city::World& world;
     const NameCatalog& catalog;
     bool skip_continent_searches = false;
@@ -88,8 +89,6 @@ public:
     static void RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc);
     // XP2 declaration 0x29ff930
     static GameCore::Game::NameManager * CreateComponent();
-    // XP2 declaration 0x29ff9a0  stock constructor
-    NameManager();
     // XP2 declaration 0x2a00c30
     bool GetUnitNamePart(const GameCore::Unit::Instance &, uint uiPart, GameCore::LocalizationString & out, GameCore::Random::RandomNumberDelegate rndFcn);
     // XP2 declaration 0x2a00d20

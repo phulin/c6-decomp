@@ -695,7 +695,7 @@ void test_player_lifetime() {
     p->InitializeListeners(f);
     lifecycle.destroy = {};
     game.DeallocateInstance(2, p);
-    expect(retained->era_changed.Empty() && game.GetSignals().players_met.Empty(),
+    expect(retained->local.era_changed.Empty() && game.GetSignals().players_met.Empty(),
            "retaining a diagnostic handle cannot keep subscriptions alive");
 
     // Exercise the two native lifetime operations without the allocation wrapper.
@@ -838,6 +838,10 @@ void test_bonus_components() {
     using B = player_effects::BonusComponent;
     Fixture f;
     const Hash keys[]{0x8001, 0x9002};
+    B unbound(f.game, keys);
+    expect(!unbound.parent && unbound.active && !unbound.state && unbound.initial_flat.size() == 2 &&
+           unbound.initial_flat[1].hash == keys[1] && !unbound.initial_flat[1].amount,
+           "bonus constructor resets flat entries before binding a player");
     components::XP2Context parent;
     components::XP2Game components(parent, [](auto, auto) {
         return [] { return std::make_unique<c6::components::Component>(); };
@@ -944,7 +948,7 @@ void test_component_startup() {
     expect(f.game.InitializeGame() && events.size() == 88, "no repeated component initialization");
     game.UninitializeComponents();
     expect(events[88] == "end BoostManager" && events.back() == "end UnitManager", "reverse game cleanup");
-    game.rules.Uninitialize();
+    game.rules->Uninitialize();
     expect(events[122] == "end APPEAL" && events.back() == "end YIELDS", "forward rules cleanup");
 }
 

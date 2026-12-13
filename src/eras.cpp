@@ -173,6 +173,11 @@ void GameEras::Award(Int player, Int amount, Int type) {
     if (amount) scores.ChangeEraScore(player, amount, type);
 }
 
+// Linux XP2 RVA 0x29962e0
+void GameEras::UnsubscribeFromSignals() {
+    if (GetParent()->game_attached) listeners.Clear();
+}
+
 // Linux XP2 RVA 0x2995590
 void GameEras::SubscribeToSignals(EraSignals& signals) {
     listeners.Clear();
@@ -1490,10 +1495,6 @@ GameCore::Game::Eras * c6::eras::GameEras::CreateComponent() {
 // XP2 pending 0x29962c0
 void c6::eras::GameEras::Uninitialize() {
     throw "TODO: reconstruct 0x29962c0";
-}
-// XP2 pending 0x29962e0
-void c6::eras::GameEras::UnsubscribeFromSignals() {
-    throw "TODO: reconstruct 0x29962e0";
 }
 // XP2 pending 0x2996140
 void c6::eras::GameEras::InitializeLogging() {

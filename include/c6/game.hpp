@@ -83,8 +83,6 @@ public:
     bool HasGlobalAi() const;
     // XP2 declaration 0x27a1060
     const GameCore::Analysis::Manager & GetAnalysisManager() const;
-    // XP2 declaration 0x2667830  stock game-access
-    GameCore::Analysis::Manager & EditAnalysisManager();
     // XP2 declaration 0x2661d00
     const char * GetCurrentTurnPhaseName() const;
     // XP2 declaration 0x2661d20
@@ -95,10 +93,6 @@ public:
     uint32 CountSeqHumanTurnsUntilPlayerTurn(GameCore::PlayerTypes playerID, bool onlyCountFinishedPlayers);
     // XP2 declaration 0x2661de0
     uint32 GetBasePhaseTimeLimit();
-    // XP2 declaration 0x2660620  stock game-access
-    static const GameCore::Game::Instance & Get();
-    // XP2 declaration 0x2660630  stock game-access
-    static GameCore::Game::Instance & Edit();
 private:
     // No separate body
     Game(const GameCore::Game::Instance &);

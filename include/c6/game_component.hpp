@@ -10,10 +10,6 @@ public:
     // XP2 declaration 0x2976d50
     // XP2 declaration 0x2976d60
     virtual ~IInstance();  // virtual slot 0
-    // XP2 declaration 0x2976d70
-    virtual void DoTurn();  // virtual slot 5
-    // XP2 declaration 0x2976d80
-    virtual void Update();  // virtual slot 6
     // XP2 declaration 0x2976d90
     virtual bool RestoreVisualState(GameCore::Game::Component::VisualStateSequence eSequence);  // virtual slot 7
     // XP2 declaration 0x2976da0

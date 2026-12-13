@@ -1135,6 +1135,7 @@ void Initializer::UninitializePlayerInstance(Id id) {
     player.additional_pillage.clear();
     player.agendas.clear();
     player.agenda_visibility.clear();
+    if (player.events) player.events->local = {};
     player.has_signals = false;
     player.EditStartingValues().Uninitialize();
 }
@@ -1425,6 +1426,9 @@ void Initializer::UninitializePlayerManager() {
 } // namespace c6::initialization
 
 namespace c6::found_city {
+
+// Linux XP2 RVA 0x2a58540
+Player::Player(initialization::Player* parent) : owner(parent) {}
 
 // Linux XP2 RVA 0x2a5c5b0
 const initialization::Player& Player::GetPlayer() const {
@@ -1795,10 +1799,6 @@ void DistrictManager::Uninitialize() {
 
 #if 0 // XP2 scaffold
 // GameCore::Player::Cities
-// XP2 pending 0x2a58540
-GameCore::Player::Cities::Cities(GameCore::Player::Instance * pPlayer) {
-    throw "TODO: reconstruct 0x2a58540";
-}
 // XP2 pending 0x2a589c0
 GameCore::Player::Cities::~Cities() {
     throw "TODO: reconstruct 0x2a589c0";
@@ -1843,10 +1843,6 @@ GameCore::Player::Manager::AIPlayerComponentEntry::~AIPlayerComponentEntry() {
 GameCore::Player::Manager::AIPlayerComponentEntry::AIPlayerComponentEntry(GameCore::Player::Manager::AIPlayerComponentEntry &&) {
     throw "TODO: reconstruct 0x2b54c30";
 }
-// XP2 pending 0x2b54e60
-GameCore::Player::Manager::AIPlayerComponentEntry::AIPlayerComponentEntry(const GameCore::Player::Manager::AIPlayerComponentEntry &) {
-    throw "TODO: reconstruct 0x2b54e60";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -1862,10 +1858,6 @@ GameCore::Player::Manager::PlayerComponentEntry::~PlayerComponentEntry() {
 // XP2 pending 0x2b54770
 GameCore::Player::Manager::PlayerComponentEntry::PlayerComponentEntry(GameCore::Player::Manager::PlayerComponentEntry &&) {
     throw "TODO: reconstruct 0x2b54770";
-}
-// XP2 pending 0x2b549a0
-GameCore::Player::Manager::PlayerComponentEntry::PlayerComponentEntry(const GameCore::Player::Manager::PlayerComponentEntry &) {
-    throw "TODO: reconstruct 0x2b549a0";
 }
 #endif // XP2 scaffold
 

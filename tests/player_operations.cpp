@@ -1,4 +1,5 @@
 #include "c6/player_operations.hpp"
+#include "c6/player/player_operations_manager.hpp"
 #include "c6/city_operation_requests.hpp"
 #include "c6/civics.hpp"
 #include "c6/congress.hpp"
@@ -52,8 +53,12 @@ void registration() {
     r.RegisterHandler(start_observer_mode, make(research));
     r.RegisterHandler("BRIBE_CLAN", make(execute_script));
     check(r.CreateHandler(bribe_clan)->type == execute_script, "named factory");
+    auto copied = CopyHandlerEntry(*r.handlers.find(bribe_clan));
     r.Initialize({make(execute_script), make(start_observer_mode), make(hire_clan),
                   make(bribe_clan), make(ransom_clan), make(incite_clan)});
+    check(copied.first == bribe_clan && copied.second.name == "BRIBE_CLAN" &&
+          copied.second.factory()->type == execute_script, "copy retains original type, name and creator");
+    copied.second.name.clear();
     check(r.handlers.at(start_observer_mode).name.empty() &&
           r.handlers.at(bribe_clan).name == "BRIBE_CLAN", "replacement retains original entry name");
     check(r.names.size() == 31 && r.handlers.size() == 7 && !r.GetKeyName(Hash(submit_turn)) &&

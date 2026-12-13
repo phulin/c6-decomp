@@ -1,4 +1,5 @@
 #include "c6/game_components.hpp"
+#include "c6/elimination.hpp"
 #include "c6/blocking.hpp"
 #include "c6/congress.hpp"
 #include "c6/governors.hpp"
@@ -38,6 +39,7 @@ struct RuleService final : Component {
 };
 
 Factory builtin_rule(std::string_view name) {
+    if (name == "PLAYERS") return [] { return std::make_unique<elimination::PlayerRules>(); };
     if (name == "DISTRICTS") return [] { return std::make_unique<DistrictRules>(); };
     if (name == "ECONOMIC") return [] { return std::make_unique<EconomicRules>(); };
     if (name == "IMPROVEMENT") return [] { return std::make_unique<ImprovementRules>(); };
@@ -53,8 +55,8 @@ Factory builtin_rule(std::string_view name) {
     return {};
 }
 
-template<class EntryType, class Creator>
-Id Install(std::vector<EntryType>& entries, const char* name, Creator create) {
+template<class Row, class Creator>
+Id Install(std::vector<Row>& entries, const char* name, Creator create) {
     if (!name) return -1;
     const auto hash = initialization::MakeHash(name);
     for (std::size_t i = 0; i < entries.size(); ++i) {
@@ -70,7 +72,14 @@ Id Install(std::vector<EntryType>& entries, const char* name, Creator create) {
 } // namespace
 
 // Linux XP2 RVA 0x2bec6a0
-RuleManager& RuleManager::Get(Game& game) { return game.rules; }
+RuleManager& RuleManager::Get(Game& game) { return *game.rules; }
+
+// Linux XP2 RVA 0x2bec6b0
+void RuleManager::Set(Game& game, RuleManager* owned) {
+    if (game.rules.get() == owned) return;
+    game.rules.reset();
+    game.rules.reset(owned);
+}
 
 // Linux XP2 RVA 0x2be2c10
 DistrictRules* DistrictRules::Get(const RuleManager& rules) {
@@ -392,6 +401,18 @@ const Component* GameComponents::GetComponentByName(const char* name) const {
     return nullptr;
 }
 
+// Linux XP2 RVA 0x2660620
+const Game& Game::Get(const initialization::Initializer& context) { return *context.components; }
+
+// Linux XP2 RVA 0x2660630
+Game& Game::Edit(initialization::Initializer& context) { return *context.components; }
+
+// Linux XP2 RVA 0x2660660
+bool Game::IsInstanced(const initialization::Initializer& context) { return context.components != nullptr; }
+
+// Linux XP2 RVA 0x2667830
+Component& Game::EditAnalysisManager() { return *analysis; }
+
 // Linux XP2 RVA 0x2660e70
 Context& Game::EditParent() { return parent; }
 
@@ -493,7 +514,7 @@ void XP2Game::RegisterComponents() {
         "APPEAL", "BUILDINGS", "CITIES", "CIVICS", "CIVILIZATIONS", "COMBAT", "DIPLOMACY",
         "DISTRICTS", "ECONOMIC", "ERA", "ESPIONAGE", "GOVERNMENTS", "IMPROVEMENT", "MOVEMENT",
         "PLACEMENT", "PLAYERS", "RELIGIONS", "TECHS", "UNITS", "YIELDS"})
-        rules.Register(name, resolve(Group::rule, name));
+        rules->Register(name, resolve(Group::rule, name));
 }
 
 // Linux XP2 RVA 0x26615a0
@@ -596,10 +617,6 @@ c6::components::RuleManager::~RuleManager() {
 void c6::components::RuleManager::Create() {
     throw "TODO: reconstruct 0x2bec650";
 }
-// XP2 pending 0x2bec6b0
-void c6::components::RuleManager::Set(GameCore::Rules::Manager * pkInstance) {
-    throw "TODO: reconstruct 0x2bec6b0";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -611,10 +628,6 @@ GameCore::Rules::Manager::Entry::~Entry() {
 // XP2 pending 0x2becb40
 GameCore::Rules::Manager::Entry::Entry(GameCore::Rules::Manager::Entry &&) {
     throw "TODO: reconstruct 0x2becb40";
-}
-// XP2 pending 0x2becd80
-GameCore::Rules::Manager::Entry::Entry(const GameCore::Rules::Manager::Entry &) {
-    throw "TODO: reconstruct 0x2becd80";
 }
 // XP2 pending 0x2bec7e0
 GameCore::Rules::Manager::Entry::Entry() {
@@ -900,8 +913,4 @@ void c6::components::UnitRules::Write(Serialization::OStream & stream) {
 GameCore::Rules::Units::Shared::Instance::Instance() {
     throw "TODO: reconstruct 0x26ae910";
 }
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// Free functions and template instantiations
 #endif // XP2 scaffold

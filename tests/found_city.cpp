@@ -551,6 +551,11 @@ void test_district_owner() {
 
 void test_city_slots() {
     Fixture f;
+    Player fresh(&f.game.players[0]);
+    check(&fresh.GetPlayer() == &f.game.players[0] && !fresh.Capacity() && !fresh.Size() &&
+          !fresh.GetPeakCities() && !fresh.HasCitiesFreshWaterHousingBonus() &&
+          fresh.home_continent == -1 && !fresh.extra_off_continent && fresh.continents.empty(),
+          "city manager retains its player before slot allocation");
     auto& w = f.w;
     auto& player = w.players[0];
     player.AddBlock();

@@ -165,6 +165,7 @@ struct Area {
 };
 
 struct Player {
+    Player(const initialization::Player* = nullptr);
     std::vector<Id> improved{};
     std::set<Id> allowed{}, open_borders_from{}, trainable{};
     std::map<Hash, std::set<Id>> city_allowed{};
@@ -190,8 +191,6 @@ struct Player {
 #if 0 // XP2 scaffold
 // GameCore::Player::Improvements
 public:
-    // XP2 declaration 0x2b1ce00  stock constructor
-    Player(const GameCore::Player::Instance * player);
     // XP2 declaration 0x2b1cf00
     ~Player();
     // No separate body

@@ -42,7 +42,7 @@ void GameStream::Uninitialize() {
     game.effects.Run(Step::uninitialize_global_ai);
     if (game.victory) game.victory->Uninitialize();
     else run(uninitialize_victory);
-    if (game.components && game.components->analysis) game.components->analysis->Uninitialize();
+    if (game.components && game.components->analysis) game.components->EditAnalysisManager().Uninitialize();
     else run(uninitialize_analysis);
     game.game_effects = nullptr;
     if (state) state->effects.reset();
@@ -63,7 +63,7 @@ void GameStream::Uninitialize() {
     game.UninitializePlayerManager();
     if (game.map_instance) game.map_instance->Uninitialize();
     else run(uninitialize_map);
-    if (game.components) game.components->rules.Uninitialize();
+    if (game.components) game.components->rules->Uninitialize();
     else run(uninitialize_rules);
     game.signals.reset();
     run(clear_keyed_parameters);
@@ -119,7 +119,7 @@ void RuleStream::Write(std::ostream& out) const {
 
 // Linux XP2 RVA 0x2bec460
 void RuleStream::Read(std::istream& in, components::Game* game) {
-    auto* placement = game ? components::PlacementRules::Get(game->rules) : nullptr;
+    auto* placement = game && game->rules ? components::PlacementRules::Get(*game->rules) : nullptr;
     auto& target = placement ? placement->last_read_version : placement_version;
     Hash version, key;
     message_stream::Read(in, version);
@@ -255,10 +255,10 @@ void post_load(GameStream& stream) {
         stream.run(RestoreStep::culture);
     }
     stream.run(RestoreStep::heroes);
-    if (game.components && game.components->analysis) game.components->analysis->InitializePostLoad();
+    if (game.components && game.components->analysis) game.components->EditAnalysisManager().InitializePostLoad();
     else stream.run(RestoreStep::analysis);
     for (auto id : game.GetWasEverAlive()) game.GetPlayer(id)->InitializePostLoad();
-    if (game.components) game.components->rules.InitializePostLoad();
+    if (game.components) game.components->rules->InitializePostLoad();
     else stream.run(RestoreStep::rules);
     auto* camps = game.components ? BarbarianManager::Edit(*game.components) : nullptr;
     if (camps) camps->InitializePostLoad();

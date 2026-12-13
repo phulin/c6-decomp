@@ -145,14 +145,30 @@ void locks() {
 }
 
 void lifecycle() {
+    PlayerSignals local;
+    check(local.civic_completed.Empty() && local.tech_added.Empty() && local.era_changed.Empty() &&
+          local.unit_created.Empty() && local.district_destroyed.Empty() && local.project_advanced.Empty() &&
+          local.yield_bonus_q8.empty() && local.request_camp_location.empty() && local.do_turn.empty() &&
+          local.changed_diplomatic_state.Empty() && local.unit_event.Empty(), "empty player channels");
+    auto release = local.project_advanced.Subscribe([](Id, Hash) {});
+    check(!local.project_advanced.Empty() && local.building_created_in_city.Empty() &&
+          PlayerSignals{}.project_advanced.Empty(), "local signal storage is independent");
+    release();
+    GameSignals fresh;
+    check(!fresh.map_initialized.count && fresh.game_started.Empty() && fresh.unit_created.Empty() &&
+          fresh.tech_researched.Empty() && fresh.great_work_removed.Empty(), "empty game channels");
+    auto remove = fresh.game_started.Subscribe([] {});
+    check(!fresh.game_started.Empty() && fresh.turn_started.Empty() && make_signals()->game_started.Empty(),
+          "subscriptions belong to one channel and one game");
+    remove();
     Fixture f;
     auto& manager = f.events();
     check(manager.owner == &f.owner && &manager == f.owner.EditEvents(), "player owns event manager");
     {
         EventManager bound(&f.owner);
-        check(bound.owner == &f.owner && bound.era_changed.Empty(), "constructed before subscriptions");
+        check(bound.owner == &f.owner && bound.local.era_changed.Empty(), "constructed before subscriptions");
         bound.InitializeListeners(&f.game);
-        check(!bound.era_changed.Empty(), "temporary event manager bound");
+        check(!bound.local.era_changed.Empty(), "temporary event manager bound");
     }
     EventManager standalone;
     standalone.Initialize(&f.owner);
@@ -172,16 +188,19 @@ void lifecycle() {
     manager.InitializeListeners(&f.game);
     manager.InitializeListeners(nullptr);
     manager.Uninitialize(false);
-    manager.project_advanced.Emit(5, UINT32_MAX);
+    manager.local.project_advanced.Emit(5, UINT32_MAX);
     f.signals.great_person_created.Emit(nullptr, 7, 4, -3);
     check(order == std::vector{1,2,1,2}, "single subscriptions survive missing game");
     manager.Uninitialize(true);
-    check(manager.project_advanced.Empty() && manager.era_changed.Empty() &&
+    check(manager.local.project_advanced.Empty() && manager.local.era_changed.Empty() &&
           f.signals.players_met.Empty() && f.signals.great_person_created.Empty(), "unsubscribed");
     f.owner.InitializeListeners(f);
     check(!f.signals.players_met.Empty(), "listener restart");
+    auto stop = manager.local.tech_added.Subscribe([](Id) {});
     f.game.UninitializePlayerInstance(0);
-    check(f.signals.players_met.Empty() && manager.project_advanced.Empty(), "teardown");
+    check(f.signals.players_met.Empty() && manager.local.project_advanced.Empty() &&
+          manager.local.tech_added.Empty(), "player teardown releases external and manager signals");
+    stop();
 }
 
 void player_reset() {
@@ -296,7 +315,7 @@ void project_points() {
     check(f.queue.PostCreateProject(0) && deltas == std::vector{13, -4, 18, -4} &&
           stats.GetNumProjectsAdvanced(0) == 1, "project completion uses leading civic progress");
     state.pillaged = true;
-    f.events().project_advanced.Emit(0, 42);
+    f.events().local.project_advanced.Emit(0, 42);
     state.pillaged = false;
     state.complete = false;
     points.OnProjectAdvanced(0, 42, f.owner);
@@ -714,10 +733,5 @@ void test_0x2662440() {
 void test_0x2694ec0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2694ec0";
-}
-// XP2 test 0x26950f0
-void test_0x26950f0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x26950f0";
 }
 #endif // XP2 scaffold

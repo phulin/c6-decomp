@@ -1,4 +1,5 @@
 #include "c6/player_operations.hpp"
+#include "c6/player/player_operations_manager.hpp"
 
 #include "c6/congress.hpp"
 #include "c6/eras.hpp"
@@ -85,7 +86,11 @@ const char* Registry::GetKeyName(Hash key) const {
 
 // Linux XP2 RVA 0x2b59510
 void Registry::RegisterHandler(Operation type, const Factory& factory) {
-    handlers[type].factory = factory;
+    if (auto existing = handlers.find(type); existing != handlers.end()) {
+        existing->second.factory = factory;
+        return;
+    }
+    handlers.insert(CopyHandlerEntry({type, {{}, factory}}));
 }
 
 // Linux XP2 RVA 0x2b56c40
@@ -93,9 +98,11 @@ void Registry::RegisterHandler(const char* name, const Factory& factory) {
     if (!name || !*name) return;
     RegisterName(name);
     const auto type = Operation(initialization::MakeHash(name));
-    const auto [it, inserted] = handlers.try_emplace(type);
-    if (inserted) it->second.name = name;
-    it->second.factory = factory;
+    if (auto existing = handlers.find(type); existing != handlers.end()) {
+        existing->second.factory = factory;
+        return;
+    }
+    handlers.insert(CopyHandlerEntry({type, {name, factory}}));
 }
 
 // Linux XP2 RVA 0x2b56990

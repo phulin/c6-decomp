@@ -1,10 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameCore::Player::Signals
-// XP2 pending 0x2b34300
-GameCore::Player::Signals::Signals() {
-    throw "TODO: reconstruct 0x2b34300";
-}
 // XP2 pending 0x2b4d1d0
 GameCore::Player::Signals::~Signals() {
     throw "TODO: reconstruct 0x2b4d1d0";

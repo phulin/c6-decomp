@@ -1,4 +1,5 @@
 #include "c6/game_name_manager.hpp"
+#include "c6/blocking.hpp"
 #include "c6/found_city.hpp"
 #include "c6/rules_catalog.hpp"
 #include "c6/utilities_weighted_vector.hpp"
@@ -6,6 +7,10 @@
 #include <algorithm>
 
 namespace c6::components {
+
+// Linux XP2 RVA 0x29ff9a0
+NameManager::NameManager(found_city::World& owner, const NameCatalog& rows)
+    : archive_id(NotificationTarget{-1, 0x47, 0}.GetBits()), world(owner), catalog(rows) {}
 
 NameCatalog LoadNameCatalog(const rules::Catalog& db) {
     NameCatalog result;
@@ -243,10 +248,6 @@ void GameCore::Game::NameManager::RegisterComponent(const char * pszComponentID,
 // XP2 pending 0x29ff930
 GameCore::Game::NameManager * GameCore::Game::NameManager::CreateComponent() {
     throw "TODO: reconstruct 0x29ff930";
-}
-// XP2 pending 0x29ff9a0
-GameCore::Game::NameManager::NameManager() {
-    throw "TODO: reconstruct 0x29ff9a0";
 }
 // XP2 pending 0x2a00c30
 bool GameCore::Game::NameManager::GetUnitNamePart(const GameCore::Unit::Instance &, uint uiPart, GameCore::LocalizationString & out, GameCore::Random::RandomNumberDelegate rndFcn) {

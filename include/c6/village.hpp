@@ -392,6 +392,8 @@ struct Report {
 };
 
 struct GoodyHut {
+    GoodyHut(initialization::StartingGrants&, initialization::Player* parent = nullptr);
+    initialization::Player* parent;
     initialization::StartingGrants& grants;
     std::vector<Type> types{}; // In GoodyHut collection order.
     std::vector<bool> ignore_turn{}; // StartEra flags by collection index.
@@ -432,8 +434,6 @@ struct GoodyHut {
 #if 0 // XP2 scaffold
 // GameCore::Player::Goody_Hut
 public:
-    // XP2 declaration 0x2b061d0  stock constructor
-    GoodyHut(GameCore::Player::Instance * pkParent);
     // XP2 declaration 0x2b06290
     ~GoodyHut();
 #endif // XP2 scaffold

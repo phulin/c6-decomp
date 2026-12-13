@@ -94,7 +94,7 @@ struct NationalParks final : components::Component {
     void Initialize() override;
     void Uninitialize() override;
     void Reset();
-    void DoTurn();
+    void DoTurn() override;
     static bool HigherAppeal(const PotentialPark&, const PotentialPark&);
     bool CloserCity(const Plot& base, WorkerCityID first, WorkerCityID second) const;
 

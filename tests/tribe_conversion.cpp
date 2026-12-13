@@ -138,7 +138,10 @@ struct Fixture : owner_tests::Fixture {
         lifecycle.Bind();
         conversion.stats_for = [&](Id owner) -> stats::Stats& {
             check(owner == minor, "first status-5 slot");
-            if (!minor_stats) minor_stats.emplace(grants.State(owner).treasury, congress);
+            if (!minor_stats) {
+                auto& state = grants.State(owner);
+                state.statistics = &minor_stats.emplace(stats::Stats::Construct(state, congress));
+            }
             return *minor_stats;
         };
         conversion.change_owner = std::ref(transfer);
@@ -473,7 +476,14 @@ void convert() {
         check(id == minor && f.config.slots[id].status == 1 && !f.game.players[id].initialized, "slot report");
         f.order += 'B';
     };
-    f.players.rules.introduced = [&](initialization::Player& player, Hash reason) {
+    components::Context context;
+    components::Game registry(context, {});
+    registry.rules->Register("PLAYERS", {});
+    registry.rules->Initialize();
+    f.game.components = &registry;
+    auto* rules = elimination::PlayerRules::Get(*registry.rules);
+    check(rules, "registered rules for player introduction");
+    rules->introduced = [&](initialization::Player& player, Hash reason) {
         check(&player == &f.game.players[minor] && reason == 0xc6b5c993 && t.alive,
               "introduction before removal");
         f.order += 'I';
@@ -500,6 +510,9 @@ void convert() {
     f.grants.entry = &f.entry;
     c.ConvertTribeToMinorCiv(&t);
     check(f.order == "BaraLEASIFUUPTMMNM", "conversion and contact order");
+    check(f.grants.State(minor).statistics == &*f.minor_stats &&
+          f.minor_stats->GetPlayer() == &f.grants.State(minor), "minor statistics use the live roster");
+    f.game.components = nullptr;
     check(f.game.lists.minors == std::vector<Id>{minor} && f.config.slots[4].status == 5 &&
           f.game.players[minor].difficulty == 7 && f.game.players[minor].era == 2 &&
           f.processor.alive_order.back() == minor && f.game.players[minor].capital == camp,

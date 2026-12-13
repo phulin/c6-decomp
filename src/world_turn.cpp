@@ -1,4 +1,5 @@
 #include "c6/world_turn.hpp"
+#include "c6/eras.hpp"
 
 #include "c6/game_instance.hpp"
 #include "c6/religion.hpp"
@@ -76,6 +77,8 @@ eras::GameEras* ErasComponent::Edit(Game& game) {
     auto* slot = dynamic_cast<ErasComponent*>(game.EditComponentByIndex(game.eras_index));
     return slot ? &slot->manager : nullptr;
 }
+
+void ErasComponent::Uninitialize() { manager.UnsubscribeFromSignals(); }
 
 // Linux XP2 RVA 0x29948f0
 void ErasComponent::RegisterComponent(Game& game, const char* name, Factory factory) {

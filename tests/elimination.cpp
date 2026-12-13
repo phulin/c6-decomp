@@ -140,6 +140,14 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movem
 };
 
 void test_introduction() {
+    components::RuleManager registry;
+    registry.Register("PLAYERS", {});
+    check(!elimination::PlayerRules::Get(registry), "no player rules before creation");
+    registry.Initialize();
+    auto* installed = elimination::PlayerRules::Get(registry);
+    check(installed && installed == registry.GetRules(init::MakeHash("PLAYERS")), "live player rules");
+    registry.Uninitialize();
+    check(!elimination::PlayerRules::Get(registry), "player rules released");
     Fixture f;
     auto& rules = f.host.rules;
     rules.last_read_version = 11;
@@ -984,14 +992,5 @@ void test_0x2bf13f0() {
 void test_0x2bf18f0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2bf18f0";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// Free functions and template instantiations
-// XP2 test 0x2bf1370
-void test_0x2bf1370() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bf1370";
 }
 #endif // XP2 scaffold

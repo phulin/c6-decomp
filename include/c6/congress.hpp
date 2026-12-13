@@ -108,6 +108,8 @@ struct Player {
     stats::Stats* statistics = nullptr; // Borrowed, backed by this player.
 
     static void Register(components::PlayerManager&, const char*, components::Factory);
+    static const Player* Get(const components::PlayerManager&, const components::PlayerComponents&);
+    static Player* Edit(components::PlayerManager&, components::PlayerComponents&);
     static const Player* Get(const components::PlayerManager&, Int);
     static const Player* Get(const components::PlayerManager&, const components::PlayerComponents*);
     static Player* Edit(components::PlayerManager&, Int);
@@ -148,10 +150,6 @@ struct Player {
 #if 0 // XP2 scaffold
 // GameCore::Player::Congress
 public:
-    // XP2 declaration 0x2a659e0
-    static const GameCore::Player::Congress & Get(const GameCore::Player::IInstance & kPlayer);
-    // XP2 declaration 0x2a65a50
-    static GameCore::Player::Congress & Edit(GameCore::Player::IInstance & kPlayer);
     // XP2 declaration 0x2a65ae0
     static GameCore::Player::Congress * Create();
     // XP2 declaration 0x2a65b50

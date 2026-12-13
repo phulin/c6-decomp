@@ -6,6 +6,11 @@
 
 namespace c6::elimination {
 
+// Linux XP2 RVA 0x2bf1370
+PlayerRules* PlayerRules::Get(const components::RuleManager& rules) {
+    return dynamic_cast<PlayerRules*>(rules.GetRules(initialization::MakeHash("PLAYERS")));
+}
+
 // Linux XP2 RVA 0x2bf1400
 void PlayerRules::Initialize() { last_read_version = 0; }
 
@@ -408,13 +413,5 @@ void c6::elimination::PlayerRules::Write(Serialization::OStream & stream) {
 // XP2 pending 0x2bf18f0
 Localization::String c6::elimination::PlayerRules::GetWarmongerLevel(int iWarmongerPoints) {
     throw "TODO: reconstruct 0x2bf18f0";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// Free functions and template instantiations
-// XP2 pending 0x2bf1370
-GameCore::Rules::Players::Instance & GameCore::Rules::Players::Get() {
-    throw "TODO: reconstruct 0x2bf1370";
 }
 #endif // XP2 scaffold

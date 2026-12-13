@@ -16,7 +16,19 @@ Id pillage_amount(Id amount_q8) {
     const auto amount = AsInt(amount_q8);
     return amount > 9 ? amount : static_cast<Id>(100u * amount - 100u);
 }
+
+void reset_flat(std::vector<Bonuses::FlatBonus>& flat, std::span<const Hash> definitions) {
+    flat.clear();
+    flat.reserve(definitions.size());
+    for (Hash hash : definitions) flat.push_back({hash, 0});
+}
 } // namespace
+
+// Linux XP2 RVA 0x2a56620
+BonusComponent::BonusComponent(initialization::Initializer& owner, std::span<const Hash> rows)
+    : game(owner), definitions(rows) {
+    ResetPlayer();
+}
 
 // Linux XP2 RVA 0x2a56540
 void BonusComponent::Register(components::PlayerManager& manager, const char* name, components::Factory make) {
@@ -63,12 +75,16 @@ BonusComponent* BonusComponent::Edit(components::PlayerManager& manager, compone
 
 void BonusComponent::InitializePlayer(Id id) {
     auto& owner = *game.GetPlayer(id);
-    if (!state || &state->player != &owner) state.emplace(owner);
+    if (!state || &state->player != &owner) {
+        state.emplace(owner);
+        state->flat = std::move(initial_flat);
+    }
     state->Initialize(definitions);
 }
 
 void BonusComponent::ResetPlayer() {
-    if (state) state->Reset(definitions);
+    if (state) return state->Reset(definitions);
+    reset_flat(initial_flat, definitions);
 }
 
 void BonusComponent::Uninitialize() {
@@ -87,9 +103,7 @@ void Bonuses::Uninitialize() { archive_id = UINT32_MAX; }
 
 // Linux XP2 RVA 0x2a56850
 void Bonuses::Reset(std::span<const Hash> definitions) {
-    flat.clear();
-    flat.reserve(definitions.size());
-    for (Hash hash : definitions) flat.push_back({hash, 0});
+    reset_flat(flat, definitions);
 }
 
 // Linux XP2 RVA 0x2958a70
@@ -604,10 +618,6 @@ bool AdjustUnitIgnoreStrategicResourceLevied::Remove(Bonuses& target) const {
 
 #if 0 // XP2 scaffold
 // GameCore::Player::Bonuses
-// XP2 pending 0x2a56620
-c6::player_effects::BonusComponent::BonusComponent() {
-    throw "TODO: reconstruct 0x2a56620";
-}
 // XP2 pending 0x2a56710
 c6::player_effects::BonusComponent::~BonusComponent() {
     throw "TODO: reconstruct 0x2a56710";

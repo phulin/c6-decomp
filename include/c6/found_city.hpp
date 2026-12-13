@@ -457,6 +457,7 @@ struct CityHexspace {
 };
 
 struct Player {
+    Player(initialization::Player* parent = nullptr);
     using List = std::map<Hash, Record, initialization::SlotOrder>;
     List cities{};
     Hash peak = 0, serial = 0;

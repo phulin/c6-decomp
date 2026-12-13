@@ -227,6 +227,7 @@ struct GameEras {
     [[nodiscard]] const initialization::Initializer* GetParent() const;
     void Initialize(EraSignals&);
     void SubscribeToSignals(EraSignals&);
+    void UnsubscribeFromSignals();
     void Award(Int player, Int amount, Int type);
     void OnCombatOccurred(const ScoreCombat&);
     void OnBuildingConstructed(Int player, const ScoreBuilding&);
@@ -334,8 +335,6 @@ public:
 private:
     // No separate body
     GameCore::EraTypes CalculateCurrentEra() const;
-    // XP2 declaration 0x29962e0
-    void UnsubscribeFromSignals();
     // XP2 declaration 0x2996140
     void InitializeLogging();
     // XP2 declaration 0x2997910

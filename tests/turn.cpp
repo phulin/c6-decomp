@@ -898,7 +898,7 @@ void test_congress() {
     components.RegisterComponents();
     c6::diplomacy::DiplomaticRelations::RegisterComponent(components, "DiplomaticRelations",
         c6::diplomacy::DiplomaticRelations::CreateComponent);
-    components.rules.Register("DIPLOMACY", [] {
+    components.rules->Register("DIPLOMACY", [] {
         auto rules = std::make_unique<c6::diplomacy::DiplomacyRules>();
         rules->max_time_between_meetings = 4;
         rules->speed.cost_percent = 50;

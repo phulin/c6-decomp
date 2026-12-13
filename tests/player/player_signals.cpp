@@ -1,11 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameCore::Player::Signals
-// XP2 test 0x2b34300
-void test_0x2b34300() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2b34300";
-}
 // XP2 test 0x2b4d1d0
 void test_0x2b4d1d0() {
     // Arrange a direct call and check return, state, effects and RNG.

@@ -1,11 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameCore::Player::Cities
-// XP2 test 0x2a58540
-void test_0x2a58540() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a58540";
-}
 // XP2 test 0x2a589c0
 void test_0x2a589c0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -60,11 +55,6 @@ void test_0x2b54c30() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2b54c30";
 }
-// XP2 test 0x2b54e60
-void test_0x2b54e60() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2b54e60";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -83,11 +73,6 @@ void test_0x2b53800() {
 void test_0x2b54770() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2b54770";
-}
-// XP2 test 0x2b549a0
-void test_0x2b549a0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2b549a0";
 }
 #endif // XP2 scaffold
 

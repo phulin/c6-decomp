@@ -98,6 +98,10 @@ void TestConstruction() {
     registry.AddComponent(std::make_unique<components::ErasComponent>(ages), "GameEras");
     registry.eras_index = 1;
     check(GameEras::Get(registry) == &ages, "registered game era manager");
+    EraSignals signals;
+    ages.SubscribeToSignals(signals);
+    registry.UninitializeComponents();
+    check(signals.tech_boost.Empty() && ages.listeners.handles.empty(), "game teardown releases era signals");
 
     f.game.players[1].game_era = 3;
     auto player = PlayerEras::Construct(ages, 1);
@@ -241,6 +245,15 @@ void TestScoreSignals() {
     check(w.listeners.handles.size() == 26 && w.GetCurrentEra() == 1 &&
           w.GetCurrentEraStartTurn() == 4 && f.scores.GetPlayerCurrentScore(0) == 0,
           "initialize resets the scores, subscribes and applies the starting era");
+    f.game.game_attached = false;
+    w.UnsubscribeFromSignals();
+    check(!signals.tech_boost.Empty() && !signals.promotion.Empty(), "no teardown without a parent");
+    f.game.game_attached = true;
+    w.UnsubscribeFromSignals();
+    w.UnsubscribeFromSignals();
+    check(w.listeners.handles.empty() && signals.tech_boost.Empty() && signals.promotion.Empty() &&
+          signals.spy.back().Empty() && f.game.GetSignals().team_victorious.Empty() &&
+          f.game.GetSignals().great_person_created.Empty(), "detach all era listeners once");
     w.SubscribeToSignals(signals);
     auto& words = f.scores.current[0].modifiers;
     auto& points = f.scores.current[0].points;
@@ -890,11 +903,6 @@ void test_0x2994970() {
 void test_0x29962c0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x29962c0";
-}
-// XP2 test 0x29962e0
-void test_0x29962e0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x29962e0";
 }
 // XP2 test 0x2996140
 void test_0x2996140() {

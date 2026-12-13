@@ -61,10 +61,13 @@ void test_registered_congress() {
     auto& ballot = session.players.at(3);
     check(Player::Get(roster, &owner) == &ballot && Player::Edit(roster, 3) == &ballot &&
           ballot.id == 3, "registered player shares the ballot");
+    check(Player::Get(roster, owner) == &ballot && Player::Edit(roster, owner) == &ballot,
+          "reference overloads resolve the registered owner");
     Player::Edit(roster, &owner)->favor = 17;
     check(Player::Get(roster, 3)->favor == 17 && ballot.favor == 17, "favor updates reach both views");
     owner.EditComponentByIndex(roster.congress_index)->Uninitialize();
-    check(!Player::Get(roster, 3), "unbound player slot");
+    check(!Player::Get(roster, 3) && !Player::Get(roster, owner) && !Player::Edit(roster, owner),
+          "unbound player slot");
 }
 
 void test_definition_access() {
@@ -2472,16 +2475,6 @@ void test_0x272ecf0() {
 
 #if 0 // XP2 scaffold
 // GameCore::Player::Congress
-// XP2 test 0x2a659e0
-void test_0x2a659e0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a659e0";
-}
-// XP2 test 0x2a65a50
-void test_0x2a65a50() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a65a50";
-}
 // XP2 test 0x2a65ae0
 void test_0x2a65ae0() {
     // Arrange a direct call and check return, state, effects and RNG.

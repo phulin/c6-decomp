@@ -13,6 +13,9 @@
 
 namespace c6::initialization {
 
+// Linux XP2 RVA 0x2662470
+GameSignals::GameSignals() = default;
+
 std::shared_ptr<GameSignals> make_signals() { return std::make_shared<GameSignals>(); }
 
 // Linux XP2 RVA 0x1fe3900
@@ -153,7 +156,7 @@ void EventManager::InitializeListeners(Initializer* instance) {
     };
     listen(s.government_enacted, &EventManager::OnGovernmentEnacted);
     listen(s.government_retracted, &EventManager::OnGovernmentRetracted);
-    listen(era_changed, &EventManager::OnPlayerEraChanged);
+    listen(local.era_changed, &EventManager::OnPlayerEraChanged);
     listen(s.tech_researched, &EventManager::OnPlayerTechResearched);
     listen(s.civic_culturevated, &EventManager::OnPlayerCivicCulturevated);
     listen(s.player_destroyed, &EventManager::OnPlayerDestroyed);
@@ -164,7 +167,7 @@ void EventManager::InitializeListeners(Initializer* instance) {
     listen(s.district_destroyed, &EventManager::OnDistrictDestroyed);
     listen(s.building_constructed, &EventManager::OnBuildingConstructed);
     listen(s.building_destroyed, &EventManager::OnBuildingDestroyed);
-    listen(project_advanced, &EventManager::OnProjectAdvanced);
+    listen(local.project_advanced, &EventManager::OnProjectAdvanced);
     listen(s.city_built, &EventManager::OnCityBuilt);
     listen(s.resources_changed, &EventManager::OnPlayerResourcesChanged);
     listen(s.improvement_constructed, &EventManager::OnImprovementConstructed);
@@ -589,9 +592,5 @@ GameCore::Game::Instance::ComponentEntry::~ComponentEntry() {
 // XP2 pending 0x2694ec0
 GameCore::Game::Instance::ComponentEntry::ComponentEntry(GameCore::Game::Instance::ComponentEntry &&) {
     throw "TODO: reconstruct 0x2694ec0";
-}
-// XP2 pending 0x26950f0
-GameCore::Game::Instance::ComponentEntry::ComponentEntry(const GameCore::Game::Instance::ComponentEntry &) {
-    throw "TODO: reconstruct 0x26950f0";
 }
 #endif // XP2 scaffold

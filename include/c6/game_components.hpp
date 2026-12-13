@@ -12,7 +12,7 @@
 
 namespace c6::eras { struct GameEras; }
 namespace c6 { class Random; }
-namespace c6::initialization { struct Player; struct Configuration; struct Effects; struct GameState; }
+namespace c6::initialization { struct Initializer; struct Player; struct Configuration; struct Effects; struct GameState; }
 
 namespace c6::components {
 
@@ -22,6 +22,10 @@ using Hash = std::uint32_t;
 // A binding owns the state it needs or delegates to a longer-lived manager.
 struct Component {
     virtual ~Component() = default;
+    // Linux XP2 RVA 0x2976d70
+    virtual void DoTurn() {}
+    // Linux XP2 RVA 0x2976d80
+    virtual void Update() {}
     virtual void Initialize() {}
     virtual void InitializePlayer(Id) { Initialize(); }
     virtual void ResetPlayer() {}
@@ -207,7 +211,43 @@ using Factory = std::function<std::unique_ptr<Component>()>;
 enum class Group { game, rule, map, player, player_ai, service };
 using Resolve = std::function<Factory(Group, std::string_view)>;
 
+// The three factory tables copy the identifier and callable, independently of
+// the arrays that own the objects produced by those factories.
 struct Entry {
+    Hash hash;
+    std::string name;
+    Factory create;
+
+    Entry(Hash hash, std::string name, Factory create)
+        : hash(hash), name(std::move(name)), create(std::move(create)) {}
+    // Linux XP2 RVA 0x26950f0
+    Entry(const Entry&) = default;
+    Entry(Entry&&) noexcept = default;
+};
+
+struct PlayerComponentEntry : Entry {
+    using Entry::Entry;
+    // Linux XP2 RVA 0x2b549a0
+    PlayerComponentEntry(const PlayerComponentEntry&) = default;
+    PlayerComponentEntry(PlayerComponentEntry&&) noexcept = default;
+};
+
+struct AIPlayerComponentEntry : Entry {
+    using Entry::Entry;
+    // Linux XP2 RVA 0x2b54e60
+    AIPlayerComponentEntry(const AIPlayerComponentEntry&) = default;
+    AIPlayerComponentEntry(AIPlayerComponentEntry&&) noexcept = default;
+};
+
+struct RuleEntry : Entry {
+    using Entry::Entry;
+    std::shared_ptr<Component> instance{};
+    // Linux XP2 RVA 0x2becd80
+    RuleEntry(const RuleEntry&) = default;
+    RuleEntry(RuleEntry&&) noexcept = default;
+};
+
+struct LiveEntry {
     Hash hash;
     std::string name;
     Factory create;
@@ -216,7 +256,8 @@ struct Entry {
 
 struct RuleManager {
     static RuleManager& Get(Game&);
-    std::vector<Entry> entries;
+    static void Set(Game&, RuleManager* owned);
+    std::vector<RuleEntry> entries;
     void Register(const char*, Factory);
     [[nodiscard]] Component* GetRules(Hash) const;
     void CreateRules();
@@ -236,8 +277,6 @@ public:
     virtual ~RuleManager();  // virtual slot 0
     // XP2 declaration 0x2bec650
     static void Create();
-    // XP2 declaration 0x2bec6b0
-    static void Set(GameCore::Rules::Manager * pkInstance);
 #endif // XP2 scaffold
 };
 
@@ -290,7 +329,8 @@ struct PlayerManager {
     PlayerManager();
     ~PlayerManager();
     std::array<PlayerComponents,65> roster;
-    std::vector<Entry> entries, ai_entries;
+    std::vector<PlayerComponentEntry> entries;
+    std::vector<AIPlayerComponentEntry> ai_entries;
     Hash bonuses_index = UINT32_MAX, governors_index = UINT32_MAX, congress_index = UINT32_MAX;
     Hash allocated = 0; // Ordinary players only.
     Id RegisterComponent(const char*, Factory);
@@ -397,7 +437,7 @@ protected:
 struct GameComponents {
     GameComponents();
     ~GameComponents();
-    std::vector<Entry> live;
+    std::vector<LiveEntry> live;
     void AddComponent(std::unique_ptr<Component>, const char* name);
     [[nodiscard]] const Component* GetComponentByName(const char* name) const;
 };
@@ -436,12 +476,16 @@ struct Game : GameComponents {
     Hash congress_index = UINT32_MAX, congress_hash = 0;
     Hash heroes_index = UINT32_MAX, heroes_hash = 0;
     Hash economic_index = UINT32_MAX, economic_hash = 0;
-    RuleManager rules;
+    std::unique_ptr<RuleManager> rules = std::make_unique<RuleManager>();
     PlayerSlot players;
     std::unique_ptr<PlayerManager> base_player_manager;
     std::unique_ptr<Map> map;
     std::unique_ptr<Component> parameters, global_ai, victory, analysis, summary;
 
+    static bool IsInstanced(const initialization::Initializer&);
+    static const Game& Get(const initialization::Initializer&);
+    static Game& Edit(initialization::Initializer&);
+    [[nodiscard]] Component& EditAnalysisManager();
     [[nodiscard]] Context& EditParent();
     [[nodiscard]] const Context& GetParent() const;
     Id RegisterComponent(const char*, Factory);
@@ -482,8 +526,6 @@ public:
     ~Entry();
     // XP2 declaration 0x2becb40
     Entry(GameCore::Rules::Manager::Entry &&);
-    // XP2 declaration 0x2becd80
-    Entry(const GameCore::Rules::Manager::Entry &);
     GameCore::Rules::IInstance * m_pkRule;  // offset 0x0
     uint m_uiID;  // offset 0x8
     String::BasicA m_szID;  // offset 0x10

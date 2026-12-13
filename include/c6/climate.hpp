@@ -397,6 +397,7 @@ struct CoastalLowlandDataHandler : CoastalLowlandDataModel {
 };
 
 struct Manager final : components::Component, ClimateDataHandler, CoastalLowlandDataHandler {
+    using components::Component::DoTurn;
     static const Manager* Get(const components::Game&);
     static Manager* Edit(components::Game&);
     static void RegisterComponent(components::Game&, const char*, components::Factory);

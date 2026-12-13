@@ -8,8 +8,8 @@ namespace c6::emergency { struct Manager; }
 namespace c6::components {
 
 struct MapComponent : Component {
-    virtual void DoTurn();
-    virtual void Update();
+    void DoTurn() override;
+    void Update() override;
 
 #if 0 // XP2 scaffold
 // GameCore::Map::Component::IInstance
@@ -54,6 +54,7 @@ struct QuestsComponent final : ManagerBinding<quests::Manager> {
 
 struct ErasComponent final : ManagerBinding<eras::GameEras> {
     using ManagerBinding::ManagerBinding;
+    void Uninitialize() override;
     static eras::GameEras* Edit(Game&);
     static void RegisterComponent(Game&, const char*, Factory);
 };

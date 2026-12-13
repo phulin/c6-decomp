@@ -194,6 +194,7 @@ struct ResourceEffects {
 
 class PlayerResources {
 public:
+    explicit PlayerResources(const initialization::Player*);
     // Consumption and (when supplied) luxury definitions use the same resource indices.
     // A missing Resource_Consumption row is nullopt. Borrowed definitions must outlive the player.
     PlayerResources(Economic economic, std::vector<std::optional<ResourceConsumption>> consumption,
@@ -330,8 +331,6 @@ private:
 #if 0 // XP2 scaffold
 // GameCore::Player::Resources
 public:
-    // XP2 declaration 0x2b6bd70  stock constructor
-    PlayerResources(const GameCore::Player::Instance * player);
     // XP2 declaration 0x2b6c440
     ~PlayerResources();
 #endif // XP2 scaffold

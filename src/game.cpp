@@ -331,10 +331,6 @@ bool c6::Game::HasGlobalAi() const {
 const GameCore::Analysis::Manager & c6::Game::GetAnalysisManager() const {
     throw "TODO: reconstruct 0x27a1060";
 }
-// XP2 pending 0x2667830
-GameCore::Analysis::Manager & c6::Game::EditAnalysisManager() {
-    throw "TODO: reconstruct 0x2667830";
-}
 // XP2 pending 0x2661d00
 const char * c6::Game::GetCurrentTurnPhaseName() const {
     throw "TODO: reconstruct 0x2661d00";
@@ -354,13 +350,5 @@ uint32 c6::Game::CountSeqHumanTurnsUntilPlayerTurn(GameCore::PlayerTypes playerI
 // XP2 pending 0x2661de0
 uint32 c6::Game::GetBasePhaseTimeLimit() {
     throw "TODO: reconstruct 0x2661de0";
-}
-// XP2 pending 0x2660620
-const GameCore::Game::Instance & c6::Game::Get() {
-    throw "TODO: reconstruct 0x2660620";
-}
-// XP2 pending 0x2660630
-GameCore::Game::Instance & c6::Game::Edit() {
-    throw "TODO: reconstruct 0x2660630";
 }
 #endif // XP2 scaffold

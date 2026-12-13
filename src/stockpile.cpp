@@ -107,10 +107,17 @@ void ResourceConsumption::SetResourceType(const char* value) {
     type_hash = value ? initialization::MakeHash(type_name.c_str()) : 0;
 }
 
+// Linux XP2 RVA 0x2b6bd70
+PlayerResources::PlayerResources(const initialization::Player*) : economic_(100) {}
+
 PlayerResources::PlayerResources(Economic economic, std::vector<std::optional<ResourceConsumption>> consumption,
                                  std::span<const ResourceDefinition> definitions)
-    : economic_(economic), consumption_(std::move(consumption)), definitions_(definitions),
-      stock_(consumption_.size()), accounts_(consumption_.size()) {
+    : PlayerResources(nullptr) {
+    economic_ = economic;
+    consumption_ = std::move(consumption);
+    definitions_ = definitions;
+    stock_.resize(consumption_.size());
+    accounts_.resize(consumption_.size());
     if (!definitions.empty() && definitions.size() != consumption_.size())
         throw std::invalid_argument("resource definition and consumption counts differ");
     (void)economic_.AdjustForGameSpeed(0);
@@ -621,10 +628,6 @@ void c6::ResourceConsumption::ResolveProperties(Database::IDatabaseQuery1 * pQue
 
 #if 0 // XP2 scaffold
 // GameCore::Player::Resources
-// XP2 pending 0x2b6bd70
-c6::PlayerResources::PlayerResources(const GameCore::Player::Instance * player) {
-    throw "TODO: reconstruct 0x2b6bd70";
-}
 // XP2 pending 0x2b6c440
 c6::PlayerResources::~PlayerResources() {
     throw "TODO: reconstruct 0x2b6c440";

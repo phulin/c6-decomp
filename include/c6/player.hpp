@@ -7,8 +7,6 @@ class Cities {
 private:
     using CityList = RecycledIDContainer<GameCore::City::Instance, 8, 16>;
 public:
-    // XP2 declaration 0x2a58540  stock constructor
-    Cities(GameCore::Player::Instance * pPlayer);
     // XP2 declaration 0x2a589c0
     ~Cities();
     // No separate body
@@ -64,8 +62,6 @@ public:
     ~AIPlayerComponentEntry();
     // XP2 declaration 0x2b54c30
     AIPlayerComponentEntry(GameCore::Player::Manager::AIPlayerComponentEntry &&);
-    // XP2 declaration 0x2b54e60
-    AIPlayerComponentEntry(const GameCore::Player::Manager::AIPlayerComponentEntry &);
     uint m_uiID;  // offset 0x0
     String::BasicA m_szID;  // offset 0x8
     GameCore::Player::CreateAIComponentFunc m_kCreator;  // offset 0x10
@@ -84,8 +80,6 @@ public:
     ~PlayerComponentEntry();
     // XP2 declaration 0x2b54770
     PlayerComponentEntry(GameCore::Player::Manager::PlayerComponentEntry &&);
-    // XP2 declaration 0x2b549a0  stock constructor
-    PlayerComponentEntry(const GameCore::Player::Manager::PlayerComponentEntry &);
     uint m_uiID;  // offset 0x0
     String::BasicA m_szID;  // offset 0x8
     GameCore::Player::CreateComponentFunc m_kCreator;  // offset 0x10

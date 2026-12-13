@@ -696,6 +696,7 @@ struct DiplomaticRelations : movement::Relations, components::Component {
     void ChangeGrievanceAndTension(Int a, Int b, Int delta, Int turn);
     [[nodiscard]] Int ComputeGrievanceChangePerTurn(Int a, Int b, Int turn) const;
     void DecayGrievanceScore(Int a, Int b, Int turn);
+    using components::Component::DoTurn;
     void DoTurn(Int turn, std::span<const Int> living);
 
 #if 0 // XP2 scaffold

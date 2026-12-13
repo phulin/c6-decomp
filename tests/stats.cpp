@@ -570,6 +570,11 @@ void TestDisasters() {
 
 void TestLifecycle() {
     Fixture f;
+    auto fresh = Stats::Construct(f.owner, f.congress);
+    Check(fresh.GetPlayer() == &f.owner && &fresh.treasury == &f.owner.treasury &&
+          &fresh.congress == &f.congress && !fresh.history.military && !fresh.history.science_q8 &&
+          fresh.constructed.empty() && fresh.projects.counts.empty() && fresh.lost_plots.empty() &&
+          fresh.yields_q8.empty() && !fresh.subscription, "stats retain owner before allocating caches");
     auto& s = f.stats;
     UnitDefinition defs[2]{};
     s.definitions = defs;
@@ -637,11 +642,6 @@ int main() {
 
 #if 0 // XP2 scaffold
 // GameCore::Player::Stats
-// XP2 test 0x2b7dbc0
-void test_0x2b7dbc0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2b7dbc0";
-}
 // XP2 test 0x2b7f0e0
 void test_0x2b7f0e0() {
     // Arrange a direct call and check return, state, effects and RNG.

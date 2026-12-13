@@ -3,6 +3,7 @@
 #include "c6/initialization.hpp"
 #include "c6/map_signal.hpp"
 #include "c6/player_districts.hpp"
+#include "c6/player/player_signals.hpp"
 #include "c6/requirements.hpp"
 #include "c6/stockpile.hpp"
 
@@ -24,6 +25,7 @@ struct StartingUnit;
 // Shared by the producers and all players in one game. Player IDs refer to
 // the live manager slots. Callees needing the original object use it directly.
 struct GameSignals {
+    GameSignals();
     using Plot = Map::Plot;
     using City = found_city::Record;
     template<class... Args> using Signal = requirements::Signal<Args...>;
@@ -171,14 +173,12 @@ void TechBuildingConstructed(PlayerUpkeep&, Initializer&, Id owner, Id city_owne
 void CivicBuildingConstructed(PlayerUpkeep&, Initializer&, Id owner, Id city_owner, Id type, bool constructed);
 
 struct EventManager {
+    PlayerSignals local;
     explicit EventManager(Player* = nullptr);
     EventManager(const EventManager&) = delete;
     EventManager& operator=(const EventManager&) = delete;
     ~EventManager();
 
-    // These two subscriptions belong to Player::Instance::GetSignals().
-    requirements::Signal<Id, Id> era_changed;
-    requirements::Signal<Id, Hash> project_advanced;
     Player* owner = nullptr;
     void Initialize(Player*);
     void Reset();
@@ -239,8 +239,6 @@ public:
     ~ComponentEntry();
     // XP2 declaration 0x2694ec0
     ComponentEntry(GameCore::Game::Instance::ComponentEntry &&);
-    // XP2 declaration 0x26950f0  stock constructor
-    ComponentEntry(const GameCore::Game::Instance::ComponentEntry &);
     uint m_uiID;  // offset 0x0
     String::BasicA m_szID;  // offset 0x8
     GameCore::Game::CreateComponentFunc m_kCreator;  // offset 0x10

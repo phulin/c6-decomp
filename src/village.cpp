@@ -40,8 +40,14 @@ bool available(const GoodyHut& hut, Int player, const plot_yield::Rules& rules, 
 }
 } // namespace
 
+// Linux XP2 RVA 0x2b061d0
+GoodyHut::GoodyHut(initialization::StartingGrants& source, initialization::Player* player)
+    : parent(player), grants(source), owner(player ? player->GetID() : -1) {}
+
 // Linux XP2 RVA 0x2b062b0
 void GoodyHut::Initialize(Int player, std::optional<bool> participant) {
+    parent = player == initialization::Initializer::scratch_id ? &grants.game.scratch_player
+                                                                 : &grants.game.players.at(player);
     owner = player;
     if (!participant) participant = grants.game.config.slots.at(player).IsParticipant();
     archive_id = *participant
@@ -602,10 +608,6 @@ bool GrantFreeUnitByClass::operator()(CityRecord& city) const {
 
 #if 0 // XP2 scaffold
 // GameCore::Player::Goody_Hut
-// XP2 pending 0x2b061d0
-c6::village::GoodyHut::GoodyHut(GameCore::Player::Instance * pkParent) {
-    throw "TODO: reconstruct 0x2b061d0";
-}
 // XP2 pending 0x2b06290
 c6::village::GoodyHut::~GoodyHut() {
     throw "TODO: reconstruct 0x2b06290";

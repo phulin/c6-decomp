@@ -752,6 +752,9 @@ void placement() {
     auto& state = w.players[0];
     init::Player parent;
     parent.id = 7;
+    builder::Player fresh(&parent);
+    check(!fresh.parent && !fresh.improvement_array_size && fresh.improved.empty() &&
+          fresh.archive_id == init::none, "improvement owner binding waits for initialization");
     state.improvement_array_size = 20;
     state.AddImprovement(33);
     state.Initialize(parent);
@@ -1496,11 +1499,6 @@ void test_0x2a3d100() {
 
 #if 0 // XP2 scaffold
 // GameCore::Player::Improvements
-// XP2 test 0x2b1ce00
-void test_0x2b1ce00() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2b1ce00";
-}
 // XP2 test 0x2b1cf00
 void test_0x2b1cf00() {
     // Arrange a direct call and check return, state, effects and RNG.

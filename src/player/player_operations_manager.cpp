@@ -13,8 +13,4 @@ GameCore::Player::Operations::HandlerEntry & GameCore::Player::Operations::Handl
 GameCore::Player::Operations::HandlerEntry::~HandlerEntry() {
     throw "TODO: reconstruct 0x2b59a70";
 }
-// XP2 pending 0x2b5a3e0
-GameCore::Player::Operations::HandlerEntry::HandlerEntry(const GameCore::Player::Operations::HandlerEntry &) {
-    throw "TODO: reconstruct 0x2b5a3e0";
-}
 #endif // XP2 scaffold

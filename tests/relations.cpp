@@ -70,11 +70,11 @@ void TestRelationComponent() {
           !empty.GetAlliesShareVisFlag(), "blank relation store");
     auto fresh = DiplomaticRelations::CreateComponent();
     check(fresh && fresh.get() != live && fresh->pairs.empty(), "factory creates independent storage");
-    world.rules.Register("DIPLOMACY", [] { return std::make_unique<DiplomacyRules>(); });
+    world.rules->Register("DIPLOMACY", [] { return std::make_unique<DiplomacyRules>(); });
     c6::test::ConstructionFixture f;
     f.game.components = &world;
     check(f.game.InitializeGame() && live->archive_id == 0x6ffff && live->pairs.size() == 2016 &&
-          live->rules && live->rules == world.rules.GetRules(c6::initialization::MakeHash("DIPLOMACY")),
+          live->rules && live->rules == world.rules->GetRules(c6::initialization::MakeHash("DIPLOMACY")),
           "startup connects registered game and rule components");
     live->EditWarChangedTurn(3, 1) = 12;
     live->Uninitialize();

@@ -113,6 +113,7 @@ public:
 };
 
 struct Stats {
+    static Stats Construct(initialization::GrantPlayer&, congress::Player&);
     const Treasury& treasury;
     congress::Player& congress;
     std::span<const Unit> units{};
@@ -265,8 +266,6 @@ struct Stats {
 #if 0 // XP2 scaffold
 // GameCore::Player::Stats
 public:
-    // XP2 declaration 0x2b7dbc0  stock constructor
-    Stats(const GameCore::Player::Instance * player);
     // XP2 declaration 0x2b7f0e0
     ~Stats();
     // XP2 declaration 0x2b80640

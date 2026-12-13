@@ -16,6 +16,10 @@
 #include <stdexcept>
 
 namespace c6::builder {
+
+// Linux XP2 RVA 0x2b1ce00
+Player::Player(const initialization::Player*) {}
+
 namespace {
 
 namespace ops = skip_turn;
@@ -1388,10 +1392,6 @@ bool c6::builder::World::RestoreVisualState() {
 
 #if 0 // XP2 scaffold
 // GameCore::Player::Improvements
-// XP2 pending 0x2b1ce00
-c6::builder::Player::Player(const GameCore::Player::Instance * player) {
-    throw "TODO: reconstruct 0x2b1ce00";
-}
 // XP2 pending 0x2b1cf00
 c6::builder::Player::~Player() {
     throw "TODO: reconstruct 0x2b1cf00";

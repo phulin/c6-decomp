@@ -1382,8 +1382,9 @@ void Player::Remove(Hash id) {
 
 // Linux XP2 RVA 0x2a58e10
 Record* World::Create(Id owner, const Parameters& params) {
-    auto& player = players[owner];
-    player.owner = &grants.game.players.at(owner);
+    auto* parent = &grants.game.players.at(owner);
+    auto& player = players.try_emplace(owner, parent).first->second;
+    player.owner = parent;
     const auto* districts = player.owner->districts;
     const auto& counts = grants.game.player_lifecycle.definitions;
     auto* rules = YieldRules();

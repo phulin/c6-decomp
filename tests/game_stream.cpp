@@ -467,6 +467,11 @@ void instance_lifetime() {
         components::Game owner(parent, factory, f.config, f.map_rng, f);
         auto& state = *owner.state;
         auto& game = state.game;
+        check(components::Game::IsInstanced(game) && &components::Game::Get(game) == &owner &&
+              &components::Game::Edit(game) == &owner, "context accesses its live game");
+        game.components = nullptr;
+        check(!components::Game::IsInstanced(game), "detached game context");
+        game.components = &owner;
         check(game.components == &owner && &owner.GetParent() == &parent &&
               &game.processor == &state.processor && &game.gameplay == &state.gameplay &&
               &game.map_random == &f.map_rng && !owner.map && !owner.ActiveManager() &&
@@ -497,6 +502,7 @@ void instance_lifetime() {
     check(f.steps.empty() && !game.signals && !state.map_initialized.signal, "no shutdown before startup");
     owner.RegisterComponents();
     owner.CreateComponents();
+    check(&owner.EditAnalysisManager() == owner.analysis.get(), "owned analysis service");
     state.gameplay_changed = false;
     game.map = &f.map;
     f.config.EditMapConfiguration().SetSeedInput(517);
@@ -540,7 +546,7 @@ void instance_lifetime() {
           !game.GetGameEffects() && !state.effects && !game.IsInitialized() && !game.manager_initialized &&
           game.GetCurrentGameTurn() == 1 && game.processor.auto_player_game && stream.pause.IsPaused() &&
           game.properties.at(7).AsInt() == 22 && rng(game.gameplay) == before &&
-          owner.GetComponentCount() == 34 && owner.rules.entries.empty() && !owner.ActiveManager()->allocated &&
+          owner.GetComponentCount() == 34 && owner.rules->entries.empty() && !owner.ActiveManager()->allocated &&
           !game.GetPlayer(0), "shutdown releases players and retains archive and components");
     check(std::ranges::find(f.steps, S::unsubscribe_map) == f.steps.end() &&
           std::ranges::find(f.steps, S::destroy_effects) == f.steps.end() &&

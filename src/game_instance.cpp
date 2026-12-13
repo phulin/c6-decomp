@@ -88,7 +88,7 @@ GameState::GameState(components::Game& owner, Configuration& config, Random& map
            .effects = host, .components = &owner, .signals = {}} {}
 
 GameState* OwnedState(Initializer& game) {
-    auto* state = game.components ? game.components->state.get() : nullptr;
+    auto* state = components::Game::IsInstanced(game) ? components::Game::Edit(game).state.get() : nullptr;
     return state && &state->game == &game ? state : nullptr;
 }
 
