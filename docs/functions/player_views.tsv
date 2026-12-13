@@ -4,16 +4,16 @@ rva	implementation	test	status	limits
 0x1fccc70	c6::initialization::Player::GetUnits	tests/city_transfer.cpp player_views	implemented	Unit manager represented by the roster’s GrantPlayer.
 0x1fcccd0	c6::initialization::Player::GetDistricts	tests/city_transfer.cpp player_views	implemented	Supplied district production manager.
 0x1fcd0f0	c6::initialization::Player::GetTrade	tests/city_transfer.cpp player_views	implemented	Existing trade player selected by the upkeep binding.
-0x1fcd110	c6::initialization::Player::GetTechs	tests/city_transfer.cpp player_views	implemented	Upkeep or starting-grant component.
+0x1fcd110	c6::initialization::Player::GetTechs	tests/city_transfer.cpp player_views, tests/research_stream.cpp player_body	implemented	Upkeep or existing starting grants, including before roster attachment.
 0x1fcd190	c6::initialization::Player::GetResources	tests/city_transfer.cpp player_views	implemented	Live player upkeep binding.
 0x1fe27b0	c6::initialization::Player::GetStats	tests/city_transfer.cpp player_views	implemented	Upkeep or training statistics.
-0x1fe28b0	c6::initialization::Player::GetCulture	tests/city_transfer.cpp player_views	implemented	Upkeep or starting-grant component.
+0x1fe28b0	c6::initialization::Player::GetCulture	tests/city_transfer.cpp player_views, tests/research_stream.cpp player_body	implemented	Upkeep or existing starting grants, including before roster attachment.
 0x1fe4d90	c6::initialization::Player::EditUnits	tests/city_transfer.cpp player_views	implemented	Unit manager represented by the roster’s GrantPlayer.
 0x1fe51f0	c6::initialization::Player::GetReligion	tests/city_transfer.cpp player_views	implemented	Upkeep or starting-grant component.
 0x1fe5670	c6::initialization::Player::GetDiplomacy	tests/city_transfer.cpp player_views	implemented	Live player upkeep binding.
 0x1ff7290	c6::plot_yield::FindYield	tests/city_transfer.cpp player_yields	implemented	Dense collection with unique yield hashes.
 0x2036930	c6::initialization::Player::GetEras	tests/city_transfer.cpp player_views	implemented	Bound player era manager.
-0x2037910	c6::initialization::Player::EditCulture	tests/city_transfer.cpp player_views	implemented	Upkeep or starting-grant component.
+0x2037910	c6::initialization::Player::EditCulture	tests/city_transfer.cpp player_views, tests/research_stream.cpp player_body	implemented	Upkeep or existing starting grants, including before roster attachment.
 0x206da80	c6::initialization::Player::EditDiplomacy	tests/city_transfer.cpp player_views	implemented	Live player upkeep binding.
 0x206f260	c6::initialization::Player::GetEspionage	tests/city_transfer.cpp player_views	implemented	Live player upkeep binding.
 0x206f340	c6::initialization::Player::GetTreasury	tests/city_transfer.cpp player_views	implemented	Upkeep or starting-grant component.
@@ -22,7 +22,7 @@ rva	implementation	test	status	limits
 0x20a1090	c6::initialization::Player::GetGreatPeoplePoints	tests/city_transfer.cpp player_views	implemented	Live player upkeep binding.
 0x20a8cb0	c6::initialization::Player::EditCities	tests/city_transfer.cpp player_views	implemented	Existing founding-world player container.
 0x20e0980	c6::initialization::Player::GetImprovements	tests/city_transfer.cpp player_views	implemented	Improvement capture component of the turn manager.
-0x2189e70	c6::initialization::Player::EditTechs	tests/city_transfer.cpp player_views	implemented	Upkeep or starting-grant component.
+0x2189e70	c6::initialization::Player::EditTechs	tests/city_transfer.cpp player_views, tests/research_stream.cpp player_body	implemented	Upkeep or existing starting grants, including before roster attachment.
 0x21de240	c6::initialization::Player::GetAgendas	tests/initialization.cpp test_player_identity	implemented	-
 0x241f780	c6::initialization::Player::EditReligion	tests/city_transfer.cpp player_views	implemented	Upkeep or starting-grant component.
 0x24204c0	c6::initialization::Player::EditTrade	tests/city_transfer.cpp player_views	implemented	Existing trade player selected by the upkeep binding.

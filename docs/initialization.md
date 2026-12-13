@@ -92,8 +92,10 @@ exercise ordinary reads and do not measure native reload behavior.
 
 The player operators include village counters, bonuses and both era fields.
 Optional `PlayerRecords` bindings restore [cities](player_cities_stream.md),
-[districts](district_stream.md), [citizen names](player_names.md) and
-[units](unit_stream.md) in native order.
+[districts](district_stream.md), [citizen names](player_names.md),
+[research and culture](research_stream.md), [treasury and resources](player_economy_stream.md),
+[religion and Great Person points](player_faith_stream.md), [units](unit_stream.md),
+[statistics](stats.md) and [Congress and influence](player_council_stream.md) in native order.
 For each remaining `PlayerPart`, supply a callback that handles exactly that
 substream and returns true. Missing handlers and false returns throw. The
 caller owns the component codecs, including the properties map and external

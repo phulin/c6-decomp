@@ -3,6 +3,10 @@
 #include "c6/player_events.hpp"
 #include "c6/research_stream.hpp"
 #include "c6/message_stream.hpp"
+#include "c6/player_stream.hpp"
+#include "c6/player_bonuses.hpp"
+#include "c6/upkeep.hpp"
+#include "construction_fixture.hpp"
 
 #include <iostream>
 #include <sstream>
@@ -366,6 +370,94 @@ void player_culture() {
     }
 }
 
+void player_body() {
+    namespace init = initialization;
+    using Part = init::PlayerPart;
+    test::ConstructionFixture f;
+    f.gameplay.Initialize(713);
+    f.map_rng.Initialize(56);
+    f.techs.definitions = {{7}};
+    f.techs.definitions[0].hash = 311;
+    f.culture.definitions = {{12}};
+    f.culture.definitions[0].hash = 411;
+    f.policies.policies.resize(1);
+    f.policies.policies[0].hash = 511;
+    CultureCatalog catalog{f.culture, f.policies};
+    f.game.InitializePlayerManager();
+    auto& player = *f.game.AllocateInstance(1);
+    player.game = &f.game;
+    f.game.grants = &f.grants;
+    auto& saved = f.grants.State(1);
+    research::PlayerTechs techs(f.techs);
+    civics::PlayerCulture culture(f.culture);
+    policies::PlayerPolicies policies(f.policies);
+    policies::Context context{f.policies, f.culture, culture, f.techs, techs};
+    influence::PlayerInfluence influence;
+    PlayerResources resources{Economic{100}, {}};
+    PlayerUpkeep upkeep{f.techs, techs, saved.treasury, f.culture, culture, influence, resources};
+    upkeep.culture_turn.policies = &policies;
+    upkeep.culture_turn.context = &context;
+    player.upkeep = &upkeep;
+    techs.queue = {0};
+    techs.progress_q8 = {153};
+    culture.progress_q8 = {489};
+    culture.tourism_on_q8[7] = 322;
+    policies.enacted[0] = true;
+    init::PlayerStream stream{f.config};
+    init::Player::Formations groups(1);
+    player_effects::Bonuses bonuses{player};
+    IDs goodies;
+    init::PlayerRecords records{groups, goodies, bonuses};
+    records.tech_rules = &f.techs;
+    records.culture_catalog = &catalog;
+    auto writer = [](Part part, auto& out, const auto&) {
+        expect(part != Part::techs && part != Part::culture, "research writer delegated");
+        Write(out, part);
+        return true;
+    };
+    auto reader = [](Part part, auto& in, auto&) {
+        Part actual{};
+        Read(in, actual);
+        return actual == part && part != Part::techs && part != Part::culture;
+    };
+    std::stringstream wire;
+    stream.WritePlayer(wire, player, records, writer);
+    player.upkeep = nullptr;
+    expect(player.GetCulture() == &saved.culture && player.EditCulture() == &saved.culture &&
+           player.GetTechs() == &saved.techs && player.EditTechs() == &saved.techs,
+           "grant components visible before roster setup");
+    stream.ReadPlayer(wire, player, records, reader);
+    expect(wire.peek() == EOF && saved.techs.queue == IDs{0} && saved.techs.progress_q8 == IDs{153} &&
+           saved.culture.progress_q8 == IDs{489} && saved.culture.tourism_on_q8[7] == 322 &&
+           saved.policies.enacted.at(0), "restore research into grants before roster attachment");
+    std::stringstream restored;
+    stream.WritePlayer(restored, player, records, writer);
+    expect(restored.str() == wire.str(), "research preserved across upkeep and grants");
+    player.upkeep = &upkeep;
+    techs.queue.clear();
+    culture.tourism_on_q8[7] = 0;
+    policies.enacted[0] = false;
+    stream.ReadPlayer(restored, player, records, reader);
+    expect(player.GetTechs()->queue == IDs{0} && player.GetCulture()->tourism_on_q8[7] == 322 &&
+           policies.enacted.at(0), "restore into live turn state");
+    std::stringstream rejected(wire.str());
+    auto reject = [](auto operation) {
+        try { operation(); }
+        catch (const std::invalid_argument&) { return; }
+        throw std::runtime_error("accepted inconsistent research bindings");
+    };
+    upkeep.culture_turn.context = nullptr;
+    reject([&] { stream.ReadPlayer(rejected, player, records, reader); });
+    research::GameTechs other;
+    records.tech_rules = &other;
+    records.culture_catalog = nullptr;
+    reject([&] { stream.WritePlayer(rejected, player, records, writer); });
+    expect(rejected.tellg() == 0 && rejected.tellp() == 0, "validate bindings before stream I/O");
+    expect(!f.gameplay.calls && !f.map_rng.calls && f.gameplay.seed == 713 && f.map_rng.seed == 56,
+           "player research serialization consumed RNG");
+    player.upkeep = nullptr;
+}
+
 void previous_culture() {
     Fixture f;
     civics::PlayerCulture p(f.game);
@@ -480,5 +572,6 @@ int main(int argc, char** argv) {
     graph();
     culture_fields();
     player_culture();
+    player_body();
     previous_culture();
 }

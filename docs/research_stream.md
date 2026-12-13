@@ -10,6 +10,23 @@ entry points and direct tests. The module symbol table also identifies
 the civic index conversion at 0x20173b0 and old tree reader at 0x2ba09c0,
 both absent from the initial worklist.
 
+## Player records
+
+Supply `PlayerRecords::culture_catalog` and `tech_rules` independently to
+let the version 47 player stream handle those components. XP2 calls the
+culture writer at `0x2b4f074` and the technology writer at `0x2b4f0d3`.
+The reader calls their counterparts at `0x2b4faac` and `0x2b4fb3b`.
+Omitted bindings still use the corresponding component callback.
+
+The player accessors borrow current upkeep state when installed. Otherwise
+they look up existing starting grants, including while the player manager
+is restoring a player before attaching a city roster. The culture record
+also restores the policy state from that same turn context or grant record.
+Mismatched graphs or policy contexts are rejected before processing the
+player prefix. The synthetic `player_body` test in `tests/research_stream.cpp`
+checks both directions across this boundary and supplies marker bytes for
+unrelated components.
+
 ## Loading order
 
 1. Load the [technology graph](research_init.md) and the culture graph.

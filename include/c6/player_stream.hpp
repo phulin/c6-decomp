@@ -4,6 +4,7 @@
 #include "c6/initialization.hpp"
 
 namespace c6 { struct PlayerCitiesStream; }
+namespace c6::research::stream { struct CultureCatalog; }
 namespace c6::player_effects { struct Bonuses; }
 
 namespace c6::initialization {
@@ -53,6 +54,8 @@ struct PlayerRecords {
     const PlayerHeroesStream* heroes_stream = nullptr;
     const PlayerTradeStream* trade_stream = nullptr;
     const PlayerDiplomacyStream* diplomacy_stream = nullptr;
+    const research::GameTechs* tech_rules = nullptr;
+    const research::stream::CultureCatalog* culture_catalog = nullptr;
 };
 
 struct PlayerStream {

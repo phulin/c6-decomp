@@ -139,6 +139,19 @@ PlayerUpkeep* Player::active_upkeep() const {
 
 namespace {
 
+// A grant state can predate allocation, survive teardown or be installed
+// through a city roster. Never create a new one during cleanup.
+StartingGrants* grants_for(const Player& player) {
+    return player.roster ? &player.roster->player.world.cities.grants : player.game ? player.game->grants : nullptr;
+}
+
+GrantPlayer* grant_state(const Player& player) {
+    auto* grants = grants_for(player);
+    if (!grants) return nullptr;
+    auto it = grants->players.find(player.GetID());
+    return it == grants->players.end() ? nullptr : &it->second;
+}
+
 found_city::Player* city_manager(city_transfer::Roster* roster) {
     if (!roster) return nullptr;
     auto& cities = roster->player.world.cities.players;
@@ -266,13 +279,15 @@ trade::Player* Player::EditTrade() { return trade_manager(active_upkeep()); }
 // Linux XP2 RVA 0x1fcd110
 const research::PlayerTechs* Player::GetTechs() const {
     if (auto* active = active_upkeep()) return &active->techs;
-    return roster ? &roster->grants.techs : nullptr;
+    auto* state = grant_state(*this);
+    return state ? &state->techs : nullptr;
 }
 
 // Linux XP2 RVA 0x2189e70
 research::PlayerTechs* Player::EditTechs() {
     if (auto* active = active_upkeep()) return &active->techs;
-    return roster ? &roster->grants.techs : nullptr;
+    auto* state = grant_state(*this);
+    return state ? &state->techs : nullptr;
 }
 
 // Linux XP2 RVA 0x1fcd190
@@ -302,13 +317,15 @@ stats::Stats* Player::EditStats() {
 // Linux XP2 RVA 0x1fe28b0
 const civics::PlayerCulture* Player::GetCulture() const {
     if (auto* active = active_upkeep()) return &active->culture;
-    return roster ? &roster->grants.culture : nullptr;
+    auto* state = grant_state(*this);
+    return state ? &state->culture : nullptr;
 }
 
 // Linux XP2 RVA 0x2037910
 civics::PlayerCulture* Player::EditCulture() {
     if (auto* active = active_upkeep()) return &active->culture;
-    return roster ? &roster->grants.culture : nullptr;
+    auto* state = grant_state(*this);
+    return state ? &state->culture : nullptr;
 }
 
 // Linux XP2 RVA 0x1fe51f0
@@ -793,19 +810,6 @@ void clear_permissions(Player& player) {
     player.naval_districts.clear();
     player.allowed_projects.assign(counts.projects, 0);
     player.chop_behaviors.clear();
-}
-
-// A grant state can predate allocation, survive teardown or be installed
-// through a city roster. Never create a new one during cleanup.
-StartingGrants* grants_for(Player& player) {
-    return player.roster ? &player.roster->player.world.cities.grants : player.game->grants;
-}
-
-GrantPlayer* grant_state(Player& player) {
-    auto* grants = grants_for(player);
-    if (!grants) return nullptr;
-    auto it = grants->players.find(player.GetID());
-    return it == grants->players.end() ? nullptr : &it->second;
 }
 
 stats::Stats* stats_for(Player& player) {

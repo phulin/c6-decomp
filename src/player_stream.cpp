@@ -1,6 +1,10 @@
 #include "c6/player_stream.hpp"
 #include "c6/player_names.hpp"
 #include "c6/district_stream.hpp"
+#include "c6/city_transfer.hpp"
+#include "c6/culture_stream.hpp"
+#include "c6/research_stream.hpp"
+#include "c6/upkeep.hpp"
 
 #include "c6/message_stream.hpp"
 #include "c6/player_bonuses.hpp"
@@ -476,6 +480,34 @@ constexpr PlayerPart participant_parts[]{
     governors_ai, grand_strategic, homeland, military, research, tactical, targets, behavior_trees
 };
 
+// Local binding. XP2 stores policy data in the player culture component.
+policies::PlayerPolicies* research_bindings(const Player& player, const PlayerRecords& records) {
+    if (!records.tech_rules && !records.culture_catalog) return nullptr;
+    auto* active = player.active_upkeep();
+    auto* grants = player.roster ? &player.roster->player.world.cities.grants
+                                 : player.game ? player.game->grants : nullptr;
+    if (records.tech_rules && (!player.GetTechs() ||
+        (active ? &active->tech_rules : &grants->techs) != records.tech_rules))
+        throw std::invalid_argument("missing or mismatched player technology state");
+    auto* catalog = records.culture_catalog;
+    if (!catalog) return nullptr;
+    auto* culture = player.GetCulture();
+    if (!culture || (active ? &active->civic_rules : &grants->civics) != &catalog->game)
+        throw std::invalid_argument("missing or mismatched player culture state");
+    if (active && active->culture_turn.policies) {
+        const auto& turn = active->culture_turn;
+        if (!turn.context || &turn.context->rules != &catalog->rules ||
+            &turn.context->player != culture || &turn.context->culture != &catalog->game)
+            throw std::invalid_argument("policy context differs from player culture");
+        return turn.policies;
+    }
+    if (grants && &grants->civics == &catalog->game && &grants->policies == &catalog->rules) {
+        auto it = grants->players.find(player.id);
+        if (it != grants->players.end() && culture == &it->second.culture) return &it->second.policies;
+    }
+    throw std::invalid_argument("missing player policy state");
+}
+
 void check_bindings(const Player& player, const PlayerRecords& records) {
     if (records.congress_stream) {
         const auto& c = *records.congress_stream;
@@ -526,7 +558,7 @@ void check_bindings(const Player& player, const PlayerRecords& records) {
             (stream.points.GetPlayer() && stream.points.GetPlayer() != &stream.owner) ||
             (player.GetGreatPeoplePoints() && player.GetGreatPeoplePoints() != &stream.points))
             throw std::invalid_argument("Great Person points belong to another player");
-}
+    }
     if (records.stats_stream) {
         const auto& s = records.stats_stream->state;
         if (s.congress.id != player.id || (player.GetStats() && player.GetStats() != &s) ||
@@ -563,6 +595,7 @@ void check_bindings(const Player& player, const PlayerRecords& records) {
 std::ostream& PlayerStream::WritePlayer(std::ostream& out, const Player& player,
                                        const PlayerRecords& records, const Writer& write) const {
     check_bindings(player, records);
+    auto* policies = research_bindings(player, records);
     if (records.great_people_points_stream && !records.great_people_points_stream->points.GetPlayer())
         throw std::invalid_argument("unattached Great Person points in player writer");
     if (records.influence_stream && records.influence_stream->envoys.influence.owner != player.id)
@@ -578,6 +611,10 @@ std::ostream& PlayerStream::WritePlayer(std::ostream& out, const Player& player,
         else if (part == PlayerPart::districts && records.district_stream)
             records.district_stream->WriteDistricts(out);
         else if (part == PlayerPart::names && records.name_manager) out << *records.name_manager;
+        else if (part == PlayerPart::culture && policies)
+            research::stream::WritePlayerCulture(out, *records.culture_catalog, *player.GetCulture(), *policies);
+        else if (part == PlayerPart::techs && records.tech_rules)
+            research::stream::WritePlayerTechs(out, *records.tech_rules, *player.GetTechs());
         else if (part == PlayerPart::resources && records.resources_stream)
             records.resources_stream->WriteResources(out);
         else if (part == PlayerPart::treasury && records.treasury_stream)
@@ -643,6 +680,7 @@ std::ostream& PlayerStream::WritePlayer(std::ostream& out, const Player& player,
 std::istream& PlayerStream::ReadPlayer(std::istream& in, Player& player, PlayerRecords records,
                                       const Reader& consume) const {
     check_bindings(player, records);
+    auto* policies = research_bindings(player, records);
     auto component = [&](PlayerPart part) {
         if (part == PlayerPart::congress && records.congress_stream)
             records.congress_stream->ReadCongress(in, records.bonuses);
@@ -654,6 +692,10 @@ std::istream& PlayerStream::ReadPlayer(std::istream& in, Player& player, PlayerR
         else if (part == PlayerPart::districts && records.district_stream)
             records.district_stream->ReadDistricts(in);
         else if (part == PlayerPart::names && records.name_manager) in >> *records.name_manager;
+        else if (part == PlayerPart::culture && policies)
+            research::stream::ReadPlayerCulture(in, *records.culture_catalog, *player.EditCulture(), *policies);
+        else if (part == PlayerPart::techs && records.tech_rules)
+            research::stream::ReadPlayerTechs(in, *records.tech_rules, *player.EditTechs());
         else if (part == PlayerPart::resources && records.resources_stream)
             records.resources_stream->ReadResources(in);
         else if (part == PlayerPart::treasury && records.treasury_stream)
