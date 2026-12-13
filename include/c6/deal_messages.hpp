@@ -64,6 +64,24 @@ struct MakeDeal : diplomacy::Statement {
     static bool IsValid();
     static void SendNotification(const diplomacy::Statement&, const diplomacy::Session*, bool delivered,
                                  diplomacy::Manager&);
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Statement::MakeDeal
+// Native base: public GameCore::Diplomacy::Statement::Instance
+// Native 0x38: Data::TypedVariantVectorMap m_kDeal;
+// Native 0x80: GameCore::Diplomacy::Deal::ProposalAction m_eAction;
+// Native 0x84: GameCore::Diplomacy::Deal::ProposalAction m_eRespondingToAction;
+public:
+    // XP2 declaration 0x291b2b0
+    // XP2 declaration 0x291b2e0
+    virtual ~MakeDeal();  // virtual slot 0
+    // XP2 declaration 0x291afc0
+    virtual bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;  // virtual slot 9
+    // No separate body
+    GameCore::Diplomacy::Deal::ProposalAction GetRespondingToDealAction() const;
+    // XP2 declaration 0x2722de0  stock game-access
+    const Data::TypedVariantVectorMap & GetDealData() const;
+#endif // XP2 scaffold
 };
 
 struct MakeDemand : MakeDeal {
@@ -142,26 +160,3 @@ public:
 };
 
 } // namespace c6::deal_messages
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::Diplomacy::Statement::MakeDeal
-namespace GameCore::Diplomacy::Statement {
-class MakeDeal : public GameCore::Diplomacy::Statement::Instance {
-public:
-    // XP2 declaration 0x291b2b0
-    // XP2 declaration 0x291b2e0
-    virtual ~MakeDeal();  // virtual slot 0
-    // XP2 declaration 0x291afc0
-    virtual bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;  // virtual slot 9
-    // No separate body
-    GameCore::Diplomacy::Deal::ProposalAction GetRespondingToDealAction() const;
-    // XP2 declaration 0x2722de0  stock game-access
-    const Data::TypedVariantVectorMap & GetDealData() const;
-protected:
-    Data::TypedVariantVectorMap m_kDeal;  // offset 0x38
-    GameCore::Diplomacy::Deal::ProposalAction m_eAction;  // offset 0x80
-    GameCore::Diplomacy::Deal::ProposalAction m_eRespondingToAction;  // offset 0x84
-};
-}
-#endif // XP2 scaffold

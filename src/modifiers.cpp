@@ -577,15 +577,15 @@ bool c6::modifiers::DynamicModifierFactory::ExtendArguments(GameEffects::Modifie
 #if 0 // XP2 scaffold
 // GameEffects::FactoryRepository<unsigned int, std::__1::shared_ptr<GameEffects::IModifierFactory> >
 // XP2 pending 0x241b8a0
-c6::modifiers::ModifierLibrary::FactoryRepository() {
+GameEffects::FactoryRepository<unsigned int, std::__1::shared_ptr<GameEffects::IModifierFactory> >::FactoryRepository() {
     throw "TODO: reconstruct 0x241b8a0";
 }
 // XP2 pending 0x241b8b0
-c6::modifiers::ModifierLibrary::~FactoryRepository() {
+GameEffects::FactoryRepository<unsigned int, std::__1::shared_ptr<GameEffects::IModifierFactory> >::~FactoryRepository() {
     throw "TODO: reconstruct 0x241b8b0";
 }
 // XP2 pending 0x24399c0
-std::__1::shared_ptr<GameEffects::IModifierFactory> c6::modifiers::ModifierLibrary::Find(unsigned int typeId) const {
+std::__1::shared_ptr<GameEffects::IModifierFactory> GameEffects::FactoryRepository<unsigned int, std::__1::shared_ptr<GameEffects::IModifierFactory> >::Find(unsigned int typeId) const {
     throw "TODO: reconstruct 0x24399c0";
 }
 #endif // XP2 scaffold

@@ -3289,32 +3289,3 @@ void test_0x281ffa0() {
     throw "TODO: verify 0x281ffa0";
 }
 #endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::City::Manager
-// XP2 test 0x28bc470
-void test_0x28bc470() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28bc470";
-}
-// XP2 test 0x28bc500
-void test_0x28bc500() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28bc500";
-}
-// XP2 test 0x28bc600
-void test_0x28bc600() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28bc600";
-}
-// XP2 test 0x28bc690
-void test_0x28bc690() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28bc690";
-}
-// XP2 test 0x28ba220
-void test_0x28ba220() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28ba220";
-}
-#endif // XP2 scaffold

@@ -121,7 +121,6 @@ struct DamageByPlayer {
     [[nodiscard]] const std::vector<Id>& GetDistrictsPillaged() const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Game::PlayerRandomDamageArray
 public:
     // XP2 declaration 0x2974b50

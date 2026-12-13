@@ -159,7 +159,6 @@ struct NotificationTarget {
     }
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Player::ComponentID
 public:
     // XP2 declaration 0x1fe21f0
@@ -199,6 +198,20 @@ struct PromoteUnit {
     static Notification Create(const std::shared_ptr<NotificationPool>&, const AutoDecision&,
                                const PlayerDecisions&, const NotificationRequest&);
     static bool Register(NotificationManager&);
+
+#if 0 // XP2 scaffold
+// GameCore::Reporting::Notification::PromoteUnit
+// Native base: public GameCore::Reporting::Notification::Instance
+// Native 0x1a0: Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::Default<1, 0> > m_aPromotableUnits;
+public:
+    // XP2 declaration 0x2d31df0
+    // XP2 declaration 0x2d31e20
+    virtual ~PromoteUnit();  // virtual slot 0
+    // XP2 declaration 0x2d317b0
+    PromoteUnit();
+    // XP2 declaration 0x2d31ca0
+    static void Unregister();
+#endif // XP2 scaffold
 };
 
 enum class DecisionType : std::uint32_t {
@@ -410,7 +423,6 @@ protected:
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Reporting::Notification::Instance
 public:
     // XP2 declaration 0x2d2d780
@@ -475,23 +487,6 @@ protected:
     void SetAddedTurn(int iTurn);
     // XP2 declaration 0x2d2e440
     void SetExpireTurnDelta(int iTurnDelta);
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::Reporting::Notification::PlayerDefeated
-public:
-    // XP2 declaration 0x2d31600
-    virtual ~Notification();  // virtual slot 0
-    // XP2 declaration 0x2d313d0
-    Notification();
-    // XP2 declaration 0x2d31540
-    static void Register();
-    // XP2 declaration 0x2d31570
-    static void Unregister();
-protected:
-    // XP2 declaration 0x2d31520
-    static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
 #endif // XP2 scaffold
 };
 
@@ -601,6 +596,27 @@ struct DiplomacyNotification {
     void ExpireIfSupersededBy(const Notification& self, const Notification& incoming) const;
     [[nodiscard]] bool IsExpired(const Notification&) const;
     [[nodiscard]] bool IsNeeded() const;
+
+#if 0 // XP2 scaffold
+// GameCore::Reporting::Notification::DiplomacySession
+// Native base: public GameCore::Reporting::Notification::Instance
+public:
+    // XP2 declaration 0x2d2c5a0
+    virtual ~DiplomacyNotification();  // virtual slot 0
+    // XP2 declaration 0x2d2bb10
+    DiplomacyNotification();
+    // XP2 declaration 0x2d2c0f0
+    GameCore::Diplomacy::Action::Types::Type GetActionType() const;
+    // XP2 declaration 0x2d2c450
+    static void Register();
+    // XP2 declaration 0x2d2c480
+    static void Unregister();
+protected:
+    // XP2 declaration 0x2d2c160
+    GameCore::Diplomacy::SessionID GetSessionID() const;
+    // XP2 declaration 0x2d2c430
+    static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
+#endif // XP2 scaffold
 };
 
 struct NotificationPool {
@@ -802,7 +818,6 @@ public:
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Reporting::Notification::AcknowledgeEmergency
 namespace GameCore::Reporting::Notification {
 class AcknowledgeEmergency : public GameCore::Reporting::Notification::Instance {
@@ -823,7 +838,6 @@ protected:
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Reporting::Notification::ChooseArtifactPlayer
 namespace GameCore::Reporting::Notification {
 class ChooseArtifactPlayer : public GameCore::Reporting::Notification::Instance {
@@ -844,7 +858,6 @@ protected:
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Reporting::Notification::ChooseBelief
 namespace GameCore::Reporting::Notification {
 class ChooseBelief : public GameCore::Reporting::Notification::Instance {
@@ -865,7 +878,6 @@ protected:
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Reporting::Notification::ChooseDragnetPriority
 namespace GameCore::Reporting::Notification {
 class ChooseDragnetPriority : public GameCore::Reporting::Notification::Instance {
@@ -886,7 +898,6 @@ protected:
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Reporting::Notification::ChooseEscapeRoute
 namespace GameCore::Reporting::Notification {
 class ChooseEscapeRoute : public GameCore::Reporting::Notification::Instance {
@@ -907,7 +918,6 @@ protected:
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Reporting::Notification::ChoosePantheon
 namespace GameCore::Reporting::Notification {
 class ChoosePantheon : public GameCore::Reporting::Notification::Instance {
@@ -928,7 +938,6 @@ protected:
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Reporting::Notification::ChooseReligion
 namespace GameCore::Reporting::Notification {
 class ChooseReligion : public GameCore::Reporting::Notification::Instance {
@@ -949,7 +958,6 @@ protected:
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Reporting::Notification::ClaimGreatPerson
 namespace GameCore::Reporting::Notification {
 class ClaimGreatPerson : public GameCore::Reporting::Notification::Instance {
@@ -970,7 +978,6 @@ protected:
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Reporting::Notification::CongressInSession
 namespace GameCore::Reporting::Notification {
 class CongressInSession : public GameCore::Reporting::Notification::Instance {
@@ -991,7 +998,6 @@ protected:
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Reporting::Notification::CongressResults
 namespace GameCore::Reporting::Notification {
 class CongressResults : public GameCore::Reporting::Notification::Instance {
@@ -1012,7 +1018,6 @@ protected:
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Reporting::Notification::ConsiderCongress
 namespace GameCore::Reporting::Notification {
 class ConsiderCongress : public GameCore::Reporting::Notification::Instance {
@@ -1033,7 +1038,6 @@ protected:
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Reporting::Notification::ConsiderDisloyalCity
 namespace GameCore::Reporting::Notification {
 class ConsiderDisloyalCity : public GameCore::Reporting::Notification::Instance {
@@ -1054,32 +1058,6 @@ protected:
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::Reporting::Notification::DiplomacySession
-namespace GameCore::Reporting::Notification {
-class DiplomacySession : public GameCore::Reporting::Notification::Instance {
-public:
-    // XP2 declaration 0x2d2c5a0
-    virtual ~DiplomacySession();  // virtual slot 0
-    // XP2 declaration 0x2d2bb10
-    DiplomacySession();
-    // XP2 declaration 0x2d2c0f0
-    GameCore::Diplomacy::Action::Types::Type GetActionType() const;
-    // XP2 declaration 0x2d2c450
-    static void Register();
-    // XP2 declaration 0x2d2c480
-    static void Unregister();
-protected:
-    // XP2 declaration 0x2d2c160
-    GameCore::Diplomacy::SessionID GetSessionID() const;
-    // XP2 declaration 0x2d2c430
-    static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Reporting::Notification::GiveInfluenceToken
 namespace GameCore::Reporting::Notification {
 class GiveInfluenceToken : public GameCore::Reporting::Notification::Instance {
@@ -1100,7 +1078,6 @@ protected:
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Reporting::Notification::GovernorAppointment
 namespace GameCore::Reporting::Notification {
 class GovernorAppointment : public GameCore::Reporting::Notification::Instance {
@@ -1121,7 +1098,6 @@ protected:
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Reporting::Notification::GovernorIdleNotification
 namespace GameCore::Reporting::Notification {
 class GovernorIdleNotification : public GameCore::Reporting::Notification::Instance {
@@ -1142,7 +1118,6 @@ protected:
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Reporting::Notification::GovernorOpportunity
 namespace GameCore::Reporting::Notification {
 class GovernorOpportunity : public GameCore::Reporting::Notification::Instance {
@@ -1163,7 +1138,6 @@ protected:
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Reporting::Notification::GovernorPromotionNotification
 namespace GameCore::Reporting::Notification {
 class GovernorPromotionNotification : public GameCore::Reporting::Notification::Instance {
@@ -1184,20 +1158,21 @@ protected:
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::Reporting::Notification::PromoteUnit
+// GameCore::Reporting::Notification::PlayerDefeated
 namespace GameCore::Reporting::Notification {
-class PromoteUnit : public GameCore::Reporting::Notification::Instance {
+class PlayerDefeated : public GameCore::Reporting::Notification::Instance {
 public:
-    // XP2 declaration 0x2d31df0
-    // XP2 declaration 0x2d31e20
-    virtual ~PromoteUnit();  // virtual slot 0
-    // XP2 declaration 0x2d317b0
-    PromoteUnit();
-    // XP2 declaration 0x2d31ca0
+    // XP2 declaration 0x2d31600
+    virtual ~PlayerDefeated();  // virtual slot 0
+    // XP2 declaration 0x2d313d0
+    PlayerDefeated();
+    // XP2 declaration 0x2d31540
+    static void Register();
+    // XP2 declaration 0x2d31570
     static void Unregister();
-private:
-    Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::Default<1, 0> > m_aPromotableUnits;  // offset 0x1a0
+protected:
+    // XP2 declaration 0x2d31520
+    static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
 };
 }
 #endif // XP2 scaffold

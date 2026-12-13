@@ -32,7 +32,6 @@ struct DiplomacyRules final : components::Component {
     [[nodiscard]] Int GetWorldCongressTurnsBetweenSpecialSessions() const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Rules::Diplomacy::Instance
 public:
     // XP2 declaration 0x2be2b60
@@ -699,7 +698,6 @@ struct DiplomaticRelations : movement::Relations, components::Component {
     void DoTurn(Int turn, std::span<const Int> living);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Game::DiplomaticRelations
 public:
     // XP2 declaration 0x2981860

@@ -100,7 +100,6 @@ struct Player {
     [[nodiscard]] bool IsHeroUnitAlive(Int hero) const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Player::Heroes
 public:
     // XP2 declaration 0x269b610
@@ -221,7 +220,6 @@ struct Manager {
                                                     TurnUnit* unit) const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Game::HeroesManager
 public:
     // XP2 declaration 0x2654b60

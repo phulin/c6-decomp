@@ -138,7 +138,6 @@ struct HarvestResource : skip_turn::BaseHandler {
     void Start(skip_turn::Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Unit::Operations::HarvestResource
 public:
     // XP2 declaration 0x2d9fb80
@@ -183,7 +182,6 @@ public:
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Unit::Operations::XP2::RemoveFeature
 public:
     // XP2 declaration 0x2dc78c0
@@ -194,27 +192,3 @@ public:
 };
 
 } // namespace c6::harvest
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::Map::Resource::Manager
-namespace GameCore::Map::Resource {
-class Manager {
-public:
-    // XP2 declaration 0x2bcb9e0
-    static bool IsResourceVisible(GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource);
-    // XP2 declaration 0x2bcba00
-    static bool IsResourceVisible(const GameCore::Player::Instance & kPlayer, GameCore::ResourceTypes eResource);
-    // XP2 declaration 0x2bcbed0
-    static bool MoveHiddenResource(GameCore::Map::Plot::Instance * pkPlot);
-    // XP2 declaration 0x2bcc040
-    static int ScorePlotForResourceMove(GameCore::Map::Plot::Instance * pkOriginPlot, const GameCore::Map::Plot::Instance * pkTargetPlot, uint uiIndex);
-    // XP2 declaration 0x2bcc1d0
-    static bool CanAccessResourceForUnitProduction(const GameCore::City::Instance & kProductionCity, GameCore::DomainTypes eProductionDomain, GameCore::ResourceTypes eResource, GameCore::City::Operations::ResultsType * pkResults);
-    // XP2 declaration 0x2bcc6d0
-    static bool CanAccessResourceForUnitUpgrade(const GameCore::PlayerTypes eUnitOwner, GameCore::DomainTypes eUpgradeDomain, GameCore::ResourceTypes eResource);
-    // XP2 declaration 0x2bcc860
-    static bool HasResourceInTerritory(const GameCore::Player::Instance & kPlayer, GameCore::ResourceTypes eResource);
-};
-}
-#endif // XP2 scaffold

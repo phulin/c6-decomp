@@ -338,7 +338,6 @@ struct ClimateDataHandler {
     void ChangeTilesSubmerged(Int delta);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Game::Climate::ClimateDataHandler
 public:
     // XP2 declaration 0x2974280
@@ -522,7 +521,6 @@ struct Manager final : components::Component, ClimateData {
     bool TriggerEvent(const world::PossibleEvent& event);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Game::Climate::Manager
 public:
     // No separate body
@@ -570,41 +568,6 @@ public:
 private:
     // XP2 declaration 0x2967930
     void PostUnserialize();
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::Map::Terrain::CoastalLowlandDataHandler
-public:
-    // XP2 declaration 0x2df1f50
-    const c6::climate::Manager::HandlerParentType & GetParent() const;
-    // XP2 declaration 0x2df1f70  stock game-access
-    c6::climate::Manager::HandlerParentType & EditParent();
-    // XP2 declaration 0x2df22f0
-    Manager(GameCore::Map::IInstance * pkParent, FAutoArchive & kParentArchive);
-    // XP2 declaration 0x2defe80
-    void ClearCoastalFlooding(const GameCore::Player::CityID kCityID);
-    // XP2 declaration 0x2df2660
-    GameCore::Map::Terrain::CoastalLowlandList & EditList();
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::Map::Terrain::CoastalLowlandDataModel
-public:
-    // XP2 declaration 0x2817900
-    ~Manager();
-    // XP2 declaration 0x2dedbd0
-    Manager(c6::climate::Manager::ParentType * pkParent);
-    // XP2 declaration 0x2df1ec0
-    const c6::climate::Manager::ParentType & GetParent() const;
-    // No separate body
-    c6::climate::Manager::ParentType & EditParent();
-    // XP2 declaration 0x2df2700
-    const GameCore::Map::Terrain::CoastalLowlandList & GetList() const;
-protected:
-    // XP2 declaration 0x2dedcd0
-    Manager(c6::climate::Manager::ParentType * pkParent, FAutoArchive & kParentArchive);
 #endif // XP2 scaffold
 };
 

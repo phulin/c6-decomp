@@ -914,3 +914,311 @@ GameCore::Utilities::WeightedVector<unsigned int, 25>::WeightedElement::Weighted
     throw "TODO: reconstruct 0x2a047a0";
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>
+// XP2 pending 0x297ac90
+GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>::WeightedVector() {
+    throw "TODO: reconstruct 0x297ac90";
+}
+// XP2 pending 0x297ae60
+GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>::~WeightedVector() {
+    throw "TODO: reconstruct 0x297ae60";
+}
+// XP2 pending 0x297ad10
+unsigned int GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>::push_back(const FixedPointT<8> & element, int iWeight) {
+    throw "TODO: reconstruct 0x297ad10";
+}
+// XP2 pending 0x297ad60
+int GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>::size() const {
+    throw "TODO: reconstruct 0x297ad60";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>
+// XP2 pending 0x297ae90
+GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::WeightedVector() {
+    throw "TODO: reconstruct 0x297ae90";
+}
+// XP2 pending 0x297b030
+GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::~WeightedVector() {
+    throw "TODO: reconstruct 0x297b030";
+}
+// XP2 pending 0x297b010
+const GameCore::CivicTypes & GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::GetElement(unsigned int iIndex) const {
+    throw "TODO: reconstruct 0x297b010";
+}
+// XP2 pending 0x297b020
+void GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::SetWeight(unsigned int iIndex, int iWeight) {
+    throw "TODO: reconstruct 0x297b020";
+}
+// XP2 pending 0x2980620
+int GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::GetTotalWeight() {
+    throw "TODO: reconstruct 0x2980620";
+}
+// XP2 pending 0x297aec0
+unsigned int GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::push_back(const GameCore::CivicTypes & element, int iWeight) {
+    throw "TODO: reconstruct 0x297aec0";
+}
+// XP2 pending 0x2c99490
+void GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::clear() {
+    throw "TODO: reconstruct 0x2c99490";
+}
+// XP2 pending 0x297aea0
+int GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::size() const {
+    throw "TODO: reconstruct 0x297aea0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>
+// XP2 pending 0x29d4200
+GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>::WeightedVector() {
+    throw "TODO: reconstruct 0x29d4200";
+}
+// XP2 pending 0x29d4270
+GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>::~WeightedVector() {
+    throw "TODO: reconstruct 0x29d4270";
+}
+// XP2 pending 0x29d41c0
+unsigned int GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>::push_back(const GameCore::GreatPersonIndividualTypes & element, int iWeight) {
+    throw "TODO: reconstruct 0x29d41c0";
+}
+// XP2 pending 0x29d4190
+void GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>::clear() {
+    throw "TODO: reconstruct 0x29d4190";
+}
+// XP2 pending 0x29d4210
+int GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>::size() const {
+    throw "TODO: reconstruct 0x29d4210";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>
+// XP2 pending 0x2dea210
+GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::WeightedVector() {
+    throw "TODO: reconstruct 0x2dea210";
+}
+// XP2 pending 0x2dea350
+GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::~WeightedVector() {
+    throw "TODO: reconstruct 0x2dea350";
+}
+// XP2 pending 0x2dea280
+unsigned int GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::push_back(const GameCore::NamedRiverTypes & element, int iWeight) {
+    throw "TODO: reconstruct 0x2dea280";
+}
+// XP2 pending 0x2dea2c0
+int GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::size() const {
+    throw "TODO: reconstruct 0x2dea2c0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>
+// XP2 pending 0x2709000
+GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>::WeightedVector(const GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1> &) {
+    throw "TODO: reconstruct 0x2709000";
+}
+// XP2 pending 0x282b5c0
+GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1> & GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>::operator=(const GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1> &) {
+    throw "TODO: reconstruct 0x282b5c0";
+}
+// XP2 pending 0x28292e0
+GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>::WeightedVector() {
+    throw "TODO: reconstruct 0x28292e0";
+}
+// XP2 pending 0x26a6180
+GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>::~WeightedVector() {
+    throw "TODO: reconstruct 0x26a6180";
+}
+// XP2 pending 0x2829c20
+unsigned int GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>::push_back(const GameCore::PlayerTypes & element, int iWeight) {
+    throw "TODO: reconstruct 0x2829c20";
+}
+// XP2 pending 0x28293c0
+void GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>::clear() {
+    throw "TODO: reconstruct 0x28293c0";
+}
+// XP2 pending 0x26a6170
+int GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>::size() const {
+    throw "TODO: reconstruct 0x26a6170";
+}
+// XP2 pending 0x2829c00
+GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>::iterator GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>::begin() {
+    throw "TODO: reconstruct 0x2829c00";
+}
+// XP2 pending 0x2708f60
+GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>::const_iterator GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>::begin() const {
+    throw "TODO: reconstruct 0x2708f60";
+}
+// XP2 pending 0x2829c10
+GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>::iterator GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>::end() {
+    throw "TODO: reconstruct 0x2829c10";
+}
+// XP2 pending 0x2708f70
+GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>::const_iterator GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>::end() const {
+    throw "TODO: reconstruct 0x2708f70";
+}
+// XP2 pending 0x282b670
+void GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>::Read(Serialization::IStream & loadFrom) {
+    throw "TODO: reconstruct 0x282b670";
+}
+// XP2 pending 0x282a230
+void GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>::Write(Serialization::OStream & saveTo) const {
+    throw "TODO: reconstruct 0x282a230";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>::WeightedElement
+// XP2 pending 0x282b7b0
+GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>::WeightedElement::WeightedElement() {
+    throw "TODO: reconstruct 0x282b7b0";
+}
+// XP2 pending 0x2708f80
+GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>::WeightedElement::WeightedElement(const GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>::WeightedElement & source) {
+    throw "TODO: reconstruct 0x2708f80";
+}
+// XP2 pending 0x282b7c0
+void GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>::WeightedElement::Read(Serialization::IStream & loadFrom) {
+    throw "TODO: reconstruct 0x282b7c0";
+}
+// XP2 pending 0x282a350
+void GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>::WeightedElement::Write(Serialization::OStream & saveTo) const {
+    throw "TODO: reconstruct 0x282a350";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Utilities::WeightedVector<GameCore::QuestTypes, 1>
+// XP2 pending 0x26a8cb0
+GameCore::Utilities::WeightedVector<GameCore::QuestTypes, 1>::WeightedVector() {
+    throw "TODO: reconstruct 0x26a8cb0";
+}
+// XP2 pending 0x26a8d90
+GameCore::Utilities::WeightedVector<GameCore::QuestTypes, 1>::~WeightedVector() {
+    throw "TODO: reconstruct 0x26a8d90";
+}
+// XP2 pending 0x26a8cc0
+unsigned int GameCore::Utilities::WeightedVector<GameCore::QuestTypes, 1>::push_back(const GameCore::QuestTypes & element, int iWeight) {
+    throw "TODO: reconstruct 0x26a8cc0";
+}
+// XP2 pending 0x26a8d00
+int GameCore::Utilities::WeightedVector<GameCore::QuestTypes, 1>::size() const {
+    throw "TODO: reconstruct 0x26a8d00";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Utilities::WeightedVector<GameCore::ResolutionTypes, 1>
+// XP2 pending 0x2c4f370
+GameCore::Utilities::WeightedVector<GameCore::ResolutionTypes, 1>::WeightedVector() {
+    throw "TODO: reconstruct 0x2c4f370";
+}
+// XP2 pending 0x2c4f680
+GameCore::Utilities::WeightedVector<GameCore::ResolutionTypes, 1>::~WeightedVector() {
+    throw "TODO: reconstruct 0x2c4f680";
+}
+// XP2 pending 0x2c4f390
+unsigned int GameCore::Utilities::WeightedVector<GameCore::ResolutionTypes, 1>::push_back(const GameCore::ResolutionTypes & element, int iWeight) {
+    throw "TODO: reconstruct 0x2c4f390";
+}
+// XP2 pending 0x2c4f3d0
+int GameCore::Utilities::WeightedVector<GameCore::ResolutionTypes, 1>::size() const {
+    throw "TODO: reconstruct 0x2c4f3d0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Utilities::WeightedVector<GameCore::TechTypes, 1>
+// XP2 pending 0x2a2e650
+GameCore::Utilities::WeightedVector<GameCore::TechTypes, 1>::WeightedVector() {
+    throw "TODO: reconstruct 0x2a2e650";
+}
+// XP2 pending 0x2a2e7f0
+GameCore::Utilities::WeightedVector<GameCore::TechTypes, 1>::~WeightedVector() {
+    throw "TODO: reconstruct 0x2a2e7f0";
+}
+// XP2 pending 0x2a2e7d0
+const GameCore::TechTypes & GameCore::Utilities::WeightedVector<GameCore::TechTypes, 1>::GetElement(unsigned int iIndex) const {
+    throw "TODO: reconstruct 0x2a2e7d0";
+}
+// XP2 pending 0x2a2e7e0
+void GameCore::Utilities::WeightedVector<GameCore::TechTypes, 1>::SetWeight(unsigned int iIndex, int iWeight) {
+    throw "TODO: reconstruct 0x2a2e7e0";
+}
+// XP2 pending 0x2a316f0
+int GameCore::Utilities::WeightedVector<GameCore::TechTypes, 1>::GetTotalWeight() {
+    throw "TODO: reconstruct 0x2a316f0";
+}
+// XP2 pending 0x2a2e680
+unsigned int GameCore::Utilities::WeightedVector<GameCore::TechTypes, 1>::push_back(const GameCore::TechTypes & element, int iWeight) {
+    throw "TODO: reconstruct 0x2a2e680";
+}
+// XP2 pending 0x2c99df0
+void GameCore::Utilities::WeightedVector<GameCore::TechTypes, 1>::clear() {
+    throw "TODO: reconstruct 0x2c99df0";
+}
+// XP2 pending 0x2a2e660
+int GameCore::Utilities::WeightedVector<GameCore::TechTypes, 1>::size() const {
+    throw "TODO: reconstruct 0x2a2e660";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Utilities::WeightedVector<int, 1>
+// XP2 pending 0x263cdb0
+GameCore::Utilities::WeightedVector<int, 1>::WeightedVector() {
+    throw "TODO: reconstruct 0x263cdb0";
+}
+// XP2 pending 0x263cf30
+GameCore::Utilities::WeightedVector<int, 1>::~WeightedVector() {
+    throw "TODO: reconstruct 0x263cf30";
+}
+// XP2 pending 0x263ce10
+unsigned int GameCore::Utilities::WeightedVector<int, 1>::push_back(const int & element, int iWeight) {
+    throw "TODO: reconstruct 0x263ce10";
+}
+// XP2 pending 0x2a134d0
+void GameCore::Utilities::WeightedVector<int, 1>::clear() {
+    throw "TODO: reconstruct 0x2a134d0";
+}
+// XP2 pending 0x29fbac0
+void GameCore::Utilities::WeightedVector<int, 1>::reserve(uint uiNewSize) {
+    throw "TODO: reconstruct 0x29fbac0";
+}
+// XP2 pending 0x263ce70
+int GameCore::Utilities::WeightedVector<int, 1>::size() const {
+    throw "TODO: reconstruct 0x263ce70";
+}
+// XP2 pending 0x29fbc90
+GameCore::Utilities::WeightedVector<int, 1>::iterator GameCore::Utilities::WeightedVector<int, 1>::begin() {
+    throw "TODO: reconstruct 0x29fbc90";
+}
+// XP2 pending 0x29fbca0
+GameCore::Utilities::WeightedVector<int, 1>::iterator GameCore::Utilities::WeightedVector<int, 1>::end() {
+    throw "TODO: reconstruct 0x29fbca0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Utilities::WeightedVector<int, 30>
+// XP2 pending 0x297a9b0
+GameCore::Utilities::WeightedVector<int, 30>::WeightedVector() {
+    throw "TODO: reconstruct 0x297a9b0";
+}
+// XP2 pending 0x297ab90
+GameCore::Utilities::WeightedVector<int, 30>::~WeightedVector() {
+    throw "TODO: reconstruct 0x297ab90";
+}
+// XP2 pending 0x297aa50
+unsigned int GameCore::Utilities::WeightedVector<int, 30>::push_back(const int & element, int iWeight) {
+    throw "TODO: reconstruct 0x297aa50";
+}
+// XP2 pending 0x297aa90
+int GameCore::Utilities::WeightedVector<int, 30>::size() const {
+    throw "TODO: reconstruct 0x297aa90";
+}
+#endif // XP2 scaffold

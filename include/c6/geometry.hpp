@@ -91,7 +91,6 @@ struct Hexspace {
         [[nodiscard]] static std::int32_t TurnLeft(std::int32_t direction);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Map::Hexspace::Direction
 public:
     // No separate body
@@ -243,7 +242,6 @@ private:
     std::vector<Plot> plots_;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Map::IInstance
 public:
     // No separate body

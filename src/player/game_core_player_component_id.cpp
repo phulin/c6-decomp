@@ -90,3 +90,11 @@ void GameCore::Player::UnitID::Set(const GameCore::Player::ComponentID & kSource
     throw "TODO: reconstruct 0x2d48240";
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Player::DistrictID
+// XP2 pending 0x242fcc0
+GameCore::Player::DistrictID::DistrictID() {
+    throw "TODO: reconstruct 0x242fcc0";
+}
+#endif // XP2 scaffold

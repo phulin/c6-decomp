@@ -21,7 +21,6 @@ struct ArgumentDefinition {
     bool operator==(const ArgumentDefinition&) const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::ArgumentDefinition
 public:
     // XP2 declaration 0x2439be0
@@ -43,7 +42,6 @@ struct ModifierFlags {
     ModifierFlags();
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::ModifierFlags
 public:
     // No separate body
@@ -78,7 +76,6 @@ struct SimpleModifierDefinition {
     const std::string& GetSubjectRequirementSetId() const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::SimpleModifierDefinition
 public:
     // No separate body
@@ -146,7 +143,6 @@ private:
     std::vector<std::pair<std::string, Id>> affected_;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::Objects::ModifierObject
 public:
     // XP2 declaration 0x23357f0  stock constructor
@@ -375,7 +371,6 @@ struct AttachModifierResult {
     AttachModifierResult(Id code, Modifier modifier);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::AttachModifierResult
 public:
     // XP2 declaration 0x241bd50
@@ -407,7 +402,6 @@ struct DynamicModifierFactory {
     std::function<void(const Definition&)> extend_arguments;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::Factories::DynamicModifierFactory
 public:
     // No separate body
@@ -445,33 +439,6 @@ struct ModifierLibrary {
     std::shared_ptr<DynamicModifierFactory> GetModifierFactoryByType(std::uint32_t type) const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameEffects::FactoryRepository<unsigned int, std::__1::shared_ptr<GameEffects::IModifierFactory> >
-public:
-    // XP2 declaration 0x241b8a0
-    FactoryRepository();
-    // No separate body
-    FactoryRepository(const GameEffects::FactoryRepository<unsigned int, std::__1::shared_ptr<GameEffects::IModifierFactory> > &);
-    // No separate body
-    FactoryRepository(GameEffects::FactoryRepository<unsigned int, std::__1::shared_ptr<GameEffects::IModifierFactory> > &&);
-    // No separate body
-    GameEffects::FactoryRepository<unsigned int, std::__1::shared_ptr<GameEffects::IModifierFactory> > & operator=(const GameEffects::FactoryRepository<unsigned int, std::__1::shared_ptr<GameEffects::IModifierFactory> > &);
-    // No separate body
-    GameEffects::FactoryRepository<unsigned int, std::__1::shared_ptr<GameEffects::IModifierFactory> > & operator=(GameEffects::FactoryRepository<unsigned int, std::__1::shared_ptr<GameEffects::IModifierFactory> > &&);
-    // XP2 declaration 0x241b8b0
-    ~FactoryRepository();
-    // No separate body
-    void Clear(unsigned int);
-    // No separate body
-    void ClearAll();
-    // No separate body
-    bool Contains(unsigned int) const;
-    // XP2 declaration 0x24399c0
-    std::__1::shared_ptr<GameEffects::IModifierFactory> Find(unsigned int typeId) const;
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::ModifierLibrary
 public:
     // XP2 declaration 0x232ec40
@@ -536,7 +503,6 @@ private:
     std::map<Id, Modifier> instances_;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::ModifierSystem
 public:
     // XP2 declaration 0x232f040
@@ -565,6 +531,40 @@ struct ModifierObject::LookupKeyHasher {
 public:
     // XP2 declaration 0x2336110
     size_t operator()(const GameEffects::Objects::ModifierObject::LookupKey & k) const;
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::FactoryRepository<unsigned int, std::__1::shared_ptr<GameEffects::IModifierFactory> >
+namespace GameEffects {
+class FactoryRepository<unsigned int, std::__1::shared_ptr<GameEffects::IModifierFactory> > {
+private:
+    /* template argument TypeId = unsigned int */
+    /* template argument FactoryReference = std::__1::shared_ptr<GameEffects::IModifierFactory> */
+public:
+    // XP2 declaration 0x241b8a0
+    FactoryRepository();
+    // No separate body
+    FactoryRepository(const GameEffects::FactoryRepository<unsigned int, std::__1::shared_ptr<GameEffects::IModifierFactory> > &);
+    // No separate body
+    FactoryRepository(GameEffects::FactoryRepository<unsigned int, std::__1::shared_ptr<GameEffects::IModifierFactory> > &&);
+    // No separate body
+    GameEffects::FactoryRepository<unsigned int, std::__1::shared_ptr<GameEffects::IModifierFactory> > & operator=(const GameEffects::FactoryRepository<unsigned int, std::__1::shared_ptr<GameEffects::IModifierFactory> > &);
+    // No separate body
+    GameEffects::FactoryRepository<unsigned int, std::__1::shared_ptr<GameEffects::IModifierFactory> > & operator=(GameEffects::FactoryRepository<unsigned int, std::__1::shared_ptr<GameEffects::IModifierFactory> > &&);
+    // XP2 declaration 0x241b8b0
+    ~FactoryRepository();
+    // No separate body
+    void Clear(unsigned int);
+    // No separate body
+    void ClearAll();
+    // No separate body
+    bool Contains(unsigned int) const;
+    // XP2 declaration 0x24399c0
+    std::__1::shared_ptr<GameEffects::IModifierFactory> Find(unsigned int typeId) const;
+private:
+    std::MSVC2012::unordered_map<unsigned int, std::__1::shared_ptr<GameEffects::IModifierFactory>, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int>, std::__1::allocator<std::__1::pair<const unsigned int, std::__1::shared_ptr<GameEffects::IModifierFactory> > > > m_Factories;  // offset 0x0
 };
 }
 #endif // XP2 scaffold

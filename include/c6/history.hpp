@@ -70,7 +70,6 @@ struct Moment {
     void SetHasEverBeenCommemorated(bool);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Game::History::Moment
 public:
     // XP2 declaration 0x29dfba0
@@ -417,7 +416,6 @@ private:
     std::vector<requirements::Unsubscribe> listeners{}, dispatcher_listeners{};
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Game::History::Manager
 public:
     // XP2 declaration 0x29dbb70

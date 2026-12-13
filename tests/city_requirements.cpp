@@ -515,50 +515,6 @@ int main() {
 }
 
 #if 0 // XP2 scaffold
-// GameCore::Rules::Districts::Instance
-// XP2 test 0x2be2d50
-void test_0x2be2d50() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2be2d50";
-}
-// XP2 test 0x2be2c50
-void test_0x2be2c50() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2be2c50";
-}
-// XP2 test 0x2be2c20
-void test_0x2be2c20() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2be2c20";
-}
-// XP2 test 0x2be2c40
-void test_0x2be2c40() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2be2c40";
-}
-// XP2 test 0x2be2d70
-void test_0x2be2d70() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2be2d70";
-}
-// XP2 test 0x2be2cc0
-void test_0x2be2cc0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2be2cc0";
-}
-// XP2 test 0x2be2c80
-void test_0x2be2c80() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2be2c80";
-}
-// XP2 test 0x2be2c90
-void test_0x2be2c90() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2be2c90";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
 // GameCore::Rules::Districts::Shared::Instance
 // XP2 test 0x26ad550
 void test_0x26ad550() {

@@ -66,7 +66,6 @@ bool PromoteUnitExpired(const PromoteUnit&);
 } // namespace c6
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Reporting::Notification::ForeignCityBecameFreeCity
 namespace GameCore::Reporting::Notification {
 class ForeignCityBecameFreeCity : public GameCore::Reporting::Notification::Instance {

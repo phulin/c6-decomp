@@ -1037,7 +1037,7 @@ bool AdjustUnitCombatStrength::Remove(ranged_operations::Actor& actor) const {
 #if 0 // XP2 scaffold
 // GameCore::Unit::CombatModifiers
 // XP2 pending 0x2c2c780
-AutoVariableString GameCore::Unit::CombatModifiers::toString() const {
+AutoVariableString c6::combat::CombatModifiers::toString() const {
     throw "TODO: reconstruct 0x2c2c780";
 }
 #endif // XP2 scaffold

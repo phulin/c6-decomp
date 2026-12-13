@@ -62,3 +62,15 @@ void GameCore::Definition::TechnologyRandomCostTechnologyReferencePropertyBuilde
     throw "TODO: reconstruct 0x2322800";
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::TechnologyRandomCostCollectionBuilder
+// XP2 pending 0x2219aa0
+const char * GameCore::Definition::TechnologyRandomCostCollectionBuilder::GetBuilderCountSql() {
+    throw "TODO: reconstruct 0x2219aa0";
+}
+// XP2 pending 0x2219ab0
+const char * GameCore::Definition::TechnologyRandomCostCollectionBuilder::GetBuilderSql() {
+    throw "TODO: reconstruct 0x2219ab0";
+}
+#endif // XP2 scaffold

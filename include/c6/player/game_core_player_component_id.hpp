@@ -79,3 +79,16 @@ public:
 };
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Player::DistrictID
+namespace GameCore::Player {
+class DistrictID : public GameCore::Player::ComponentID {
+public:
+    // XP2 declaration 0x242fcc0
+    DistrictID();
+    // No separate body
+    void Set(const GameCore::Player::ComponentID &);
+};
+}
+#endif // XP2 scaffold

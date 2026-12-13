@@ -259,7 +259,6 @@ private:
     std::int32_t runtime_id = -1;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Unit::Operations::BaseHandler
 public:
     // XP2 declaration 0x2d95600
@@ -292,7 +291,6 @@ struct SkipTurn : BaseHandler {
     void Start(Manager&, const Node&, StartData&) const override;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Unit::Operations::SkipTurn
 public:
     // XP2 declaration 0x2daca60
@@ -326,7 +324,6 @@ public:
     bool Deactivate(Manager&, const Node&) const override;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Unit::Operations::MoveTo
 public:
     // XP2 declaration 0x2da4df0
@@ -363,7 +360,6 @@ struct UnitOperation {
                    const std::function<Manager*(std::int32_t, movement::Id)>& find) const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Messages::UnitOperation
 public:
     // XP2 declaration 0x28079d0
@@ -435,7 +431,6 @@ private:
     void CheckQueue() const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Unit::Operations::Manager
 public:
     // XP2 declaration 0x2da2e10  stock constructor
@@ -564,88 +559,3 @@ private:
 };
 
 }  // namespace c6::skip_turn
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::Unit::CInstance
-namespace GameCore::Unit {
-class CInstance : public GameCore::Unit::IInstance {
-public:
-    // XP2 declaration 0x2c12ad0
-    // XP2 declaration 0x2c12b40
-    virtual ~CInstance();  // virtual slot 0
-    // No separate body
-    virtual const char * GetName() const = 0;  // virtual slot 6
-protected:
-    FAutoVariable<GameCore::UnitAutomateTypes, GameCore::Unit::CInstance> m_eAutomation;  // offset 0x268
-    FAutoVariable<GameCore::UnitActivityTypes, GameCore::Unit::CInstance> m_eActivity;  // offset 0x280
-    FAutoVariable<GameCore::DomainTypes, GameCore::Unit::CInstance> m_eDomain;  // offset 0x298
-    FAutoVariable<bool, GameCore::Unit::CInstance> m_bEmbarked;  // offset 0x2b0
-    FAutoVariable<bool, GameCore::Unit::CInstance> m_bImmobile;  // offset 0x2c8
-    FAutoVariable<bool, GameCore::Unit::CInstance> m_bDelayedDeath;  // offset 0x2e0
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4>
-namespace GameCore::Utilities {
-class Queue<GameCore::Unit::Operations::Node, 4> {
-private:
-    /* template argument T = GameCore::Unit::Operations::Node */
-    /* template argument InlineNodeCount = 4 */
-public:
-    // XP2 declaration 0x2c3eb40
-    ~Queue();
-    // XP2 declaration 0x2c3ec10
-    GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4> & operator=(GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4> &&);
-    // XP2 declaration 0x2da6a30
-    Queue();
-    // No separate body
-    Queue(const GameCore::Unit::Operations::Node *, uint);
-private:
-    using NodeArray = Types::InlineVector<GameCore::Unit::Operations::Node, 4, Platform::c_eMPoolGameCore, 0>;
-    using NodeArrayIterator = Types::Vector<GameCore::Unit::Operations::Node, Types::LinearAlloc::DefaultInline<GameCore::Unit::Operations::Node, 4, 51, 0> >::const_iterator;
-public:
-    // No separate body
-    GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4>::NodeArrayIterator Find(const GameCore::Unit::Operations::Node &) const;
-    // No separate body
-    bool Contains(const GameCore::Unit::Operations::Node &) const;
-    // No separate body
-    const GameCore::Unit::Operations::Node * Back() const;
-    // XP2 declaration 0x20e0720
-    GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4>::NodeArrayIterator Begin() const;
-    // XP2 declaration 0x20e0730
-    GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4>::NodeArrayIterator End() const;
-    // XP2 declaration 0x21a3a70
-    void Clear();
-    // No separate body
-    void PopBack();
-    // No separate body
-    void RemoveByValue(const GameCore::Unit::Operations::Node &);
-    // No separate body
-    void Remove(const GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4> &);
-    // No separate body
-    void PushBack(const GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4> &);
-    // No separate body
-    void PushFront(const GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4> &);
-    // No separate body
-    void InsertAt(uint, const GameCore::Unit::Operations::Node &);
-    // No separate body
-    void RemoveAt(uint);
-    // No separate body
-    bool Swap(uint, uint);
-    // No separate body
-    bool Move(uint, uint);
-    // No separate body
-    bool operator==(const GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4> &) const;
-    // No separate body
-    bool operator!=(const GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4> &) const;
-    // XP2 declaration 0x2da6ad0
-    AutoVariableString toString() const;
-protected:
-    GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4>::NodeArray m_kNodes;  // offset 0x0
-};
-}
-#endif // XP2 scaffold

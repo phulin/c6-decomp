@@ -98,13 +98,25 @@ struct Manager : combat::DeathEffects, components::Component {
     bool DoDelayedDeath(StartingUnit&);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
+// GameCore::Unit::Manager
+public:
+    // XP2 declaration 0x26aee30
+    // XP2 declaration 0x26aee40
+    virtual ~Manager();  // virtual slot 0
+#endif // XP2 scaffold
+};
+
+} // namespace c6::unit_lifetime
+
+#if 0 // XP2 scaffold
 // GameCore::Unit::CManager
+namespace GameCore::Unit {
+class CManager : public GameCore::Unit::IManager {
 public:
     // XP2 declaration 0x26b0bf0
-    Manager();
+    CManager();
     // XP2 declaration 0x26b1210
-    virtual ~Manager();  // virtual slot 0
+    virtual ~CManager();  // virtual slot 0
     // XP2 declaration 0x2c158d0
     static const char * GetTypeName(const GameCore::Unit::Instance * pkUnit);
     // XP2 declaration 0x2c15930
@@ -117,16 +129,6 @@ public:
     static const char * GetOwnerCivilizationAdjective(const GameCore::Unit::Instance * pkUnit);
     // XP2 declaration 0x2c15a50
     static const char * GetOwnerCivilizationAdjective(const GameCore::Player::ComponentID & kID);
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::Unit::Manager
-public:
-    // XP2 declaration 0x26aee30
-    // XP2 declaration 0x26aee40
-    virtual ~Manager();  // virtual slot 0
-#endif // XP2 scaffold
 };
-
-} // namespace c6::unit_lifetime
+}
+#endif // XP2 scaffold

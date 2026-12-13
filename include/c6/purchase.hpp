@@ -98,7 +98,6 @@ struct CityPurchase {
 } // namespace c6
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::City::Commands::Purchase
 namespace GameCore::City::Commands {
 class Purchase : public GameCore::City::Commands::BaseHandler {
@@ -133,7 +132,6 @@ public:
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::City::Commands::XP1::Purchase
 namespace GameCore::City::Commands::XP1 {
 class Purchase : public GameCore::City::Commands::Purchase {
@@ -166,7 +164,6 @@ public:
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::City::Commands::XP2::Purchase
 namespace GameCore::City::Commands::XP2 {
 class Purchase : public GameCore::City::Commands::XP1::Purchase {
@@ -177,48 +174,6 @@ public:
     static GameCore::City::Commands::XP2::Purchase * Create();
     // XP2 declaration 0x2704fd0
     Purchase();
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::City::Gold
-namespace GameCore::City {
-class Gold {
-public:
-    // No separate body
-    GameCore::City::Instance & EditCity();
-    // XP2 declaration 0x28887b0
-    int GetPurchaseCostByHash(GameCore::YieldTypes ePurchaseYield, GameCore::HashID itemHash, GameCore::MilitaryFormationTypes eMilitaryFormation) const;
-    // No separate body
-    void SetUnitCostModifier(GameCore::UnitTypes, int);
-    // No separate body
-    void SetBuildingCostModifier(GameCore::BuildingTypes, int);
-    // No separate body
-    void SetDistrictCostModifier(GameCore::DistrictTypes, int);
-    // XP2 declaration 0x2888360
-    bool IsUnitFaithPurchaseEnabled(GameCore::HashID itemHash) const;
-    // XP2 declaration 0x28882b0
-    bool IsBuildingFaithPurchaseEnabled(GameCore::HashID itemHash) const;
-    // No separate body
-    void SetPlotCostModifier(int);
-    // XP2 declaration 0x2888fc0
-    bool CanPlaceUnitByHash(GameCore::HashID hID) const;
-    // XP2 declaration 0x28890c0
-    AutoVariableString toString() const;
-private:
-    GameCore::ParentPtr<GameCore::City::Instance> m_pCity;  // offset 0x0
-    Types::Vector<int, Types::LinearAlloc::Default<1, 0> > m_aiUnitCostModifier;  // offset 0x8
-    Types::Vector<int, Types::LinearAlloc::Default<1, 0> > m_aiBuildingCostModifier;  // offset 0x20
-    Types::Vector<int, Types::LinearAlloc::Default<1, 0> > m_aiUnitFaithPurchaseEnabled;  // offset 0x38
-    Types::Vector<int, Types::LinearAlloc::Default<1, 0> > m_aiBuildingFaithPurchaseEnabled;  // offset 0x50
-    Types::Vector<int, Types::LinearAlloc::Default<1, 0> > m_aiDistrictCostModifier;  // offset 0x68
-    Types::Vector<int, Types::LinearAlloc::Default<1, 0> > m_aiPlotCostTerrainModifier;  // offset 0x80
-    int m_iPlotCostModifier;  // offset 0x98
-    int m_iSiphonedGold;  // offset 0x9c
-    bool m_bCanPurchaseDistricts;  // offset 0xa0
-    int m_iGoldFromCitizens;  // offset 0xa4
 };
 }
 #endif // XP2 scaffold

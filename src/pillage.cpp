@@ -184,27 +184,3 @@ void DistrictProduction::SetPillaged(DistrictWork* district, bool value, Index a
 }
 
 } // namespace c6
-
-#if 0 // XP2 scaffold
-// GameCore::HashID
-// XP2 pending 0x264cca0
-GameCore::HashID::HashID(uint id) {
-    throw "TODO: reconstruct 0x264cca0";
-}
-// XP2 pending 0x27807f0
-GameCore::HashID::HashID(int id) {
-    throw "TODO: reconstruct 0x27807f0";
-}
-// XP2 pending 0x2d98960
-bool GameCore::HashID::IsValid() const {
-    throw "TODO: reconstruct 0x2d98960";
-}
-// XP2 pending 0x2817890
-void GameCore::HashID::SetInvalid() {
-    throw "TODO: reconstruct 0x2817890";
-}
-// XP2 pending 0x270bba0
-GameCore::HashID::operator unsigned int() const {
-    throw "TODO: reconstruct 0x270bba0";
-}
-#endif // XP2 scaffold

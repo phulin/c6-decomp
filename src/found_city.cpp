@@ -1686,15 +1686,15 @@ void FoundCity::Start(skip_turn::Manager& manager, const skip_turn::Node&,
 #if 0 // XP2 scaffold
 // GameCore::City::CInstance
 // XP2 pending 0x286d0b0
-c6::found_city::Record::Record() {
+GameCore::City::CInstance::CInstance() {
     throw "TODO: reconstruct 0x286d0b0";
 }
 // XP2 pending 0x286d140
-c6::found_city::Record::~Record() {
+GameCore::City::CInstance::~CInstance() {
     throw "TODO: reconstruct 0x286d140";
 }
 // XP2 pending 0x286d170
-c6::found_city::Record::~Record() {
+GameCore::City::CInstance::~CInstance() {
     throw "TODO: reconstruct 0x286d170";
 }
 #endif // XP2 scaffold
@@ -1710,19 +1710,19 @@ c6::found_city::EventManager::EventManager() {
 #if 0 // XP2 scaffold
 // GameCore::City::IInstance
 // XP2 pending 0x288cb70
-c6::found_city::Record::Record() {
+GameCore::City::IInstance::IInstance() {
     throw "TODO: reconstruct 0x288cb70";
 }
 // XP2 pending 0x288cdc0
-c6::found_city::Record::~Record() {
+GameCore::City::IInstance::~IInstance() {
     throw "TODO: reconstruct 0x288cdc0";
 }
 // XP2 pending 0x288ce30
-c6::found_city::Record::~Record() {
+GameCore::City::IInstance::~IInstance() {
     throw "TODO: reconstruct 0x288ce30";
 }
 // XP2 pending 0x288cf10
-void c6::found_city::Record::InitializePostLoad() {
+void GameCore::City::IInstance::InitializePostLoad() {
     throw "TODO: reconstruct 0x288cf10";
 }
 #endif // XP2 scaffold
@@ -1908,53 +1908,5 @@ GameCore::UnitOperationTypes c6::found_city::FoundCity::GetOperationType() {
 // XP2 pending 0x2d9e6f0
 bool c6::found_city::FoundCity::MakeRequest(const GameCore::Player::UnitID kWho, GameCore::Unit::Operations::Request * pkRequest) {
     throw "TODO: reconstruct 0x2d9e6f0";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameEffects::PlotYieldData
-// XP2 pending 0x23f1c80
-GameEffects::PlotYieldData::PlotYieldData(const GameCore::Map::Plot::Instance * pPlot, const GameCore::City::Instance * pCity, GameCore::ImprovementTypes eImprovementOverride) {
-    throw "TODO: reconstruct 0x23f1c80";
-}
-// XP2 pending 0x243d770
-GameEffects::PlotYieldData::~PlotYieldData() {
-    throw "TODO: reconstruct 0x243d770";
-}
-// XP2 pending 0x23f1ca0
-const GameCore::City::Instance * GameEffects::PlotYieldData::GetCity() const {
-    throw "TODO: reconstruct 0x23f1ca0";
-}
-// XP2 pending 0x23ee2e0
-const GameCore::Map::Plot::Instance * GameEffects::PlotYieldData::GetPlot() const {
-    throw "TODO: reconstruct 0x23ee2e0";
-}
-// XP2 pending 0x2342580
-GameEffects::PlotIndex GameEffects::PlotYieldData::GetPlotIndex() const {
-    throw "TODO: reconstruct 0x2342580";
-}
-// XP2 pending 0x23ee420
-GameCore::PlotCoord GameEffects::PlotYieldData::GetPlotLocation() const {
-    throw "TODO: reconstruct 0x23ee420";
-}
-// XP2 pending 0x23f1ce0
-std::__1::vector<std::__1::tuple<GameCore::YieldTypes, int>, std::__1::allocator<std::__1::tuple<GameCore::YieldTypes, int> > > GameEffects::PlotYieldData::GetPlotYields() const {
-    throw "TODO: reconstruct 0x23f1ce0";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameEffects::PlotYields
-// XP2 pending 0x23f1790
-GameEffects::PlotYields::PlotYields(GameEffects::Instance & gameEffects) {
-    throw "TODO: reconstruct 0x23f1790";
-}
-// XP2 pending 0x23f1810
-GameEffects::PlotYields::~PlotYields() {
-    throw "TODO: reconstruct 0x23f1810";
-}
-// XP2 pending 0x23f1b40
-GameEffects::ModifierReferenceList GameEffects::PlotYields::GetModifiers(GameEffects::PlotYields::Handle handle) {
-    throw "TODO: reconstruct 0x23f1b40";
 }
 #endif // XP2 scaffold

@@ -128,6 +128,32 @@ struct CityCulture {
         std::vector<std::int32_t>& candidates) const;
     [[nodiscard]] const Map::Plot* GetNextBuyablePlot(const BorderExpansion& border) const;
     void DoBorderExpansion(const BorderExpansion& border, const Economic& economic);
+
+#if 0 // XP2 scaffold
+// GameCore::City::Culture
+// Native 0x0: GameCore::ParentPtr<GameCore::City::Instance> m_pCity;
+// Native 0x8: GameCore::FixedPoint m_xCulture;
+// Native 0xc: int m_iPlotsAcquired;
+// Native 0x10: int m_iPlotsAcquiredFromCulture;
+// Native 0x14: int m_iBorderExpansionModifier;
+// Native 0x18: int m_iExpendedGreatPersonTiles;
+// Native 0x1c: int m_iNextBuyablePlot;
+// Native 0x20: int m_iTourismPerFeature;
+// Native 0x24: int m_iLoyaltyFromGreatWorksCitizenModifier;
+// Native 0x28: bool m_bNoCultureBorderExpansion;
+// Native 0x30: GameCore::City::TourismModifierList m_aTourismModifiers;
+// Native 0x50: GameCore::EraTypes m_eMinEraEnhancedTourism;
+// Native 0x54: int m_iEnhancedTourismModifier;
+// Native 0x58: int m_iImprovementTourismModifier;
+// Native 0x5c: int m_iNationalParkTourismModifier;
+// Native 0x60: int m_iTourismFromGreenEnergyModifier;
+// Native 0x68: GameCore::City::GreatWorkYieldModifierList m_aGreatWorkYieldModifiers;
+public:
+    // No separate body
+    void SetBorderExpansionModifier(int);
+    // XP2 declaration 0x2882430
+    AutoVariableString toString() const;
+#endif // XP2 scaffold
 };
 
 struct DistrictCombat;
@@ -180,7 +206,6 @@ struct CityCombat {
     void Restore(const CityDefenses& defenses, const CityBuildings& buildings) const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::City::Combat
 public:
     // XP2 declaration 0x28adcb0
@@ -225,7 +250,6 @@ struct DistrictCombat {
     void Restore(std::int32_t outer_hp, std::int32_t max_ranged, const CityCombat& city) noexcept;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::District::Combat
 public:
     // XP2 declaration 0x2921270
@@ -270,7 +294,6 @@ struct FreePowerSource {
     bool operator==(const FreePowerSource&) const = default;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::City::FreePowerSource
 public:
     // XP2 declaration 0x28b6f50
@@ -297,7 +320,6 @@ struct TemporaryPowerSource {
     bool operator==(const TemporaryPowerSource&) const = default;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::City::TemporaryPowerSource
 public:
     // XP2 declaration 0x28b7250
@@ -326,7 +348,6 @@ struct GeneratedPowerSource {
     bool operator==(const GeneratedPowerSource&) const = default;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::City::GeneratedPowerSource
 public:
     // XP2 declaration 0x28b7850
@@ -419,7 +440,6 @@ struct CityPower {
     void DoTurnActivate(const PowerContext& context);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::City::Power
 public:
     // XP2 declaration 0x28b68f0
@@ -516,35 +536,3 @@ public:
 };
 
 }  // namespace c6
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::City::Culture
-namespace GameCore::City {
-class Culture {
-public:
-    // No separate body
-    void SetBorderExpansionModifier(int);
-    // XP2 declaration 0x2882430
-    AutoVariableString toString() const;
-private:
-    GameCore::ParentPtr<GameCore::City::Instance> m_pCity;  // offset 0x0
-    GameCore::FixedPoint m_xCulture;  // offset 0x8
-    int m_iPlotsAcquired;  // offset 0xc
-    int m_iPlotsAcquiredFromCulture;  // offset 0x10
-    int m_iBorderExpansionModifier;  // offset 0x14
-    int m_iExpendedGreatPersonTiles;  // offset 0x18
-    int m_iNextBuyablePlot;  // offset 0x1c
-    int m_iTourismPerFeature;  // offset 0x20
-    int m_iLoyaltyFromGreatWorksCitizenModifier;  // offset 0x24
-    bool m_bNoCultureBorderExpansion;  // offset 0x28
-    GameCore::City::TourismModifierList m_aTourismModifiers;  // offset 0x30
-    GameCore::EraTypes m_eMinEraEnhancedTourism;  // offset 0x50
-    int m_iEnhancedTourismModifier;  // offset 0x54
-    int m_iImprovementTourismModifier;  // offset 0x58
-    int m_iNationalParkTourismModifier;  // offset 0x5c
-    int m_iTourismFromGreenEnergyModifier;  // offset 0x60
-    GameCore::City::GreatWorkYieldModifierList m_aGreatWorkYieldModifiers;  // offset 0x68
-};
-}
-#endif // XP2 scaffold

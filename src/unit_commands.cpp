@@ -1138,22 +1138,6 @@ void c6::unit_commands::UnitCommand::DebugPrintBody(char * szAddendum, size_t le
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// GameCore::SharedParameters::SingleLocation
-// XP2 pending 0x2d52030
-GameCore::SharedParameters::SingleLocation::~SingleLocation() {
-    throw "TODO: reconstruct 0x2d52030";
-}
-// XP2 pending 0x2d7e580
-GameCore::SharedParameters::SingleLocation::SingleLocation() {
-    throw "TODO: reconstruct 0x2d7e580";
-}
-// XP2 pending 0x2d51df0
-AutoVariableString GameCore::SharedParameters::SingleLocation::toString() const {
-    throw "TODO: reconstruct 0x2d51df0";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
 // GameCore::Unit::Commands::BaseHandler
 // XP2 pending 0x2d7d0c0
 c6::unit_commands::BaseHandler::BaseHandler() {
@@ -1280,7 +1264,7 @@ const c6::unit_commands::Promote::ClassParameters * c6::unit_commands::Promote::
 #if 0 // XP2 scaffold
 // GameCore::Unit::Commands::Promote::ClassParameters
 // XP2 pending 0x2d90210
-GameCore::Unit::Commands::Promote::ClassParameters::~ClassParameters() {
+c6::unit_commands::Promote::ClassParameters::~ClassParameters() {
     throw "TODO: reconstruct 0x2d90210";
 }
 #endif // XP2 scaffold
@@ -1324,7 +1308,7 @@ GameCore::Unit::Commands::Wake * c6::unit_commands::Wake::Create() {
 #if 0 // XP2 scaffold
 // GameCore::Unit::Commands::XP2::Upgrade
 // XP2 pending 0x2d94a70
-GameCore::Unit::Commands::XP2::Upgrade::~Upgrade() {
+c6::unit_commands::XP2Upgrade::~XP2Upgrade() {
     throw "TODO: reconstruct 0x2d94a70";
 }
 #endif // XP2 scaffold
@@ -1362,5 +1346,29 @@ const char * c6::unit_commands::AdjustUnitPromoteNoFinishMoves::GetTypeName() {
 // XP2 pending 0x235a850
 void c6::unit_commands::AdjustUnitPromoteNoFinishMoves::GetTypeInfo(GameEffects::TypeInfo & info) {
     throw "TODO: reconstruct 0x235a850";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::DisperseClan
+// XP2 pending 0x2d80110
+c6::unit_commands::DisperseClan::~DisperseClan() {
+    throw "TODO: reconstruct 0x2d80110";
+}
+// XP2 pending 0x2d80040
+Localization::String c6::unit_commands::DisperseClan::GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
+    throw "TODO: reconstruct 0x2d80040";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::RaidClan
+// XP2 pending 0x2d90c90
+c6::unit_commands::RaidClan::~RaidClan() {
+    throw "TODO: reconstruct 0x2d90c90";
+}
+// XP2 pending 0x2d90b00
+Localization::String c6::unit_commands::RaidClan::GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
+    throw "TODO: reconstruct 0x2d90b00";
 }
 #endif // XP2 scaffold

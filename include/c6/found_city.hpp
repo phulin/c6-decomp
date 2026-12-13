@@ -179,7 +179,6 @@ struct CityResources {
     void ChangeExtraAccumulationTerrainModifier(Id terrain, Id delta);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::City::Resources
 public:
     // XP2 declaration 0x28b2d10
@@ -354,36 +353,6 @@ struct Record {
     void ChangeAmenitiesFromStartingEra(Id delta);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::City::CInstance
-public:
-    // XP2 declaration 0x286d0b0  stock constructor
-    Record();
-    // XP2 declaration 0x286d140
-    // XP2 declaration 0x286d170
-    virtual ~Record();  // virtual slot 0
-    // No separate body
-    virtual const char * GetName() const = 0;  // virtual slot 6
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::City::IInstance
-public:
-    // XP2 declaration 0x288cb70  stock constructor
-    Record();
-    // XP2 declaration 0x288cdc0
-    // XP2 declaration 0x288ce30
-    virtual ~Record();  // virtual slot 0
-    // No separate body
-    const Data::VariantMap & GetAttributes() const;
-protected:
-    // XP2 declaration 0x288cf10
-    virtual void InitializePostLoad();  // virtual slot 5
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::City::Instance
 public:
     // XP2 declaration 0x2894350
@@ -552,7 +521,6 @@ struct ExpelOptions {
     void Clear();
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Rules::Placement::ExpelOptions
 public:
     // XP2 declaration 0x2882f80
@@ -723,7 +691,6 @@ private:
     void PublishYield(const PlotYieldEffect&);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::City::Placement
 public:
     // No separate body
@@ -744,7 +711,6 @@ struct FoundCity : skip_turn::BaseHandler {
     void Start(skip_turn::Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Unit::Operations::FoundCity
 public:
     // XP2 declaration 0x2d9e7c0
@@ -775,80 +741,45 @@ public:
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::Player::Initializer
-namespace GameCore::Player {
-class Initializer {
+// GameCore::City::CInstance
+namespace GameCore::City {
+class CInstance : public GameCore::City::IInstance {
+public:
+    // XP2 declaration 0x286d0b0  stock constructor
+    CInstance();
+    // XP2 declaration 0x286d140
+    // XP2 declaration 0x286d170
+    virtual ~CInstance();  // virtual slot 0
+    // No separate body
+    virtual const char * GetName() const = 0;  // virtual slot 6
+protected:
+    FAutoVariable<bool, GameCore::City::CInstance> m_bDelayedDeath;  // offset 0x200
 };
 }
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameEffects::PlotYieldData
-namespace GameEffects {
-class PlotYieldData {
+// GameCore::City::IInstance
+namespace GameCore::City {
+class IInstance : public GameCore::Interfaces::ICore {
 public:
-    // XP2 declaration 0x23f1c80
-    PlotYieldData(const GameCore::Map::Plot::Instance * pPlot, const GameCore::City::Instance * pCity, GameCore::ImprovementTypes eImprovementOverride);
-    // XP2 declaration 0x243d770
-    ~PlotYieldData();
+    // XP2 declaration 0x288cb70  stock constructor
+    IInstance();
+    // XP2 declaration 0x288cdc0
+    // XP2 declaration 0x288ce30
+    virtual ~IInstance();  // virtual slot 0
     // No separate body
-    PlotYieldData(const GameEffects::PlotYieldData &);
-    // No separate body
-    PlotYieldData(GameEffects::PlotYieldData &&);
-    // No separate body
-    GameEffects::PlotYieldData & operator=(const GameEffects::PlotYieldData &);
-    // No separate body
-    GameEffects::PlotYieldData & operator=(GameEffects::PlotYieldData &&);
-    // XP2 declaration 0x23f1ca0
-    const GameCore::City::Instance * GetCity() const;
-    // XP2 declaration 0x23ee2e0  stock effect-adapter
-    const GameCore::Map::Plot::Instance * GetPlot() const;
-    // XP2 declaration 0x2342580  stock effect-adapter
-    GameEffects::PlotIndex GetPlotIndex() const;
-    // XP2 declaration 0x23ee420  stock effect-adapter
-    GameCore::PlotCoord GetPlotLocation() const;
-    // XP2 declaration 0x23f1ce0
-    std::__1::vector<std::__1::tuple<GameCore::YieldTypes, int>, std::__1::allocator<std::__1::tuple<GameCore::YieldTypes, int> > > GetPlotYields() const;
-private:
-    const GameCore::City::Instance * m_pCity;  // offset 0x0
-    const GameCore::Map::Plot::Instance * m_pPlot;  // offset 0x8
-    const GameCore::ImprovementTypes m_eImprovementOverride;  // offset 0x10
-    using YieldData = std::__1::tuple<GameCore::YieldTypes, int>;
-    std::__1::vector<std::__1::tuple<GameCore::YieldTypes, int>, std::__1::allocator<std::__1::tuple<GameCore::YieldTypes, int> > > m_PlotYields;  // offset 0x18
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameEffects::PlotYields
-namespace GameEffects {
-class PlotYields {
-private:
-    using Handle = uint32_t;
-public:
-    // XP2 declaration 0x23f1790  stock constructor
-    PlotYields(GameEffects::Instance & gameEffects);
-    // XP2 declaration 0x23f1810
-    ~PlotYields();
-    // No separate body
-    PlotYields(const GameEffects::PlotYields &);
-    // No separate body
-    PlotYields(GameEffects::PlotYields &&);
-    // No separate body
-    GameEffects::PlotYields & operator=(const GameEffects::PlotYields &);
-    // No separate body
-    GameEffects::PlotYields & operator=(GameEffects::PlotYields &&);
-    // XP2 declaration 0x23f1b40
-    GameEffects::ModifierReferenceList GetModifiers(GameEffects::PlotYields::Handle handle);
-private:
-    GameEffects::Instance & m_GameEffects;  // offset 0x0
-    uint m_Counter;  // offset 0x8
-    GameEffects::SignalWithObject m_CollectionItemAddedEvent;  // offset 0x10
-    std::__1::vector<unsigned int, GameEffects::Memory::Allocator<unsigned int> > m_ObjectHandles;  // offset 0x28
-    GameEffects::ModifierObjectReferenceList m_Objects;  // offset 0x40
+    const Data::VariantMap & GetAttributes() const;
+protected:
+    // XP2 declaration 0x288cf10
+    virtual void InitializePostLoad();  // virtual slot 5
+    FAutoArchiveClassContainer<GameCore::City::IInstance> m_syncArchive;  // offset 0x8
+    FAutoVariable<unsigned int, GameCore::City::IInstance> m_id;  // offset 0xa0
+    FAutoVariable<GameCore::PlotCoord, GameCore::City::IInstance> m_kLocation;  // offset 0xb8
+    FAutoVariable<GameCore::PlayerTypes, GameCore::City::IInstance> m_eOwner;  // offset 0xd0
+    FAutoVariable<GameCore::PlayerTypes, GameCore::City::IInstance> m_eOriginalOwner;  // offset 0xe8
+    FAutoVariable<Data::VariantMap, GameCore::City::IInstance> m_kAttributes;  // offset 0x100
+    FAutoVariable<Data::TypedVariantMap, GameCore::City::IInstance> m_kProperties;  // offset 0x198
 };
 }
 #endif // XP2 scaffold

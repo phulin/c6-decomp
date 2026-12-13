@@ -785,7 +785,7 @@ AutoVariableString c6::CityCombat::toString() const {
 #if 0 // XP2 scaffold
 // GameCore::City::Culture
 // XP2 pending 0x2882430
-AutoVariableString GameCore::City::Culture::toString() const {
+AutoVariableString c6::CityCulture::toString() const {
     throw "TODO: reconstruct 0x2882430";
 }
 #endif // XP2 scaffold

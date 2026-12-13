@@ -159,7 +159,6 @@ private:
     std::vector<PlayerCount> outgoing_, blockers_;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Map::Player::Visibility::Instance
 public:
     // XP2 declaration 0x2bbab70  stock constructor
@@ -312,7 +311,6 @@ private:
     void propagate_shared(Id player, Id plot, State state, Index mask, bool first);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Map::Player::Visibility::Manager
 public:
     // XP2 declaration 0x2bc14d0
@@ -366,7 +364,6 @@ struct AllianceGrantSharedVis {
     bool Remove(Id first, Id second, const diplomacy::DiplomaticRelations&);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::Effects::AllianceGrantSharedVis
 public:
     // XP2 declaration 0x24366b0
@@ -389,7 +386,6 @@ struct AdjustPlayerAllAlliancesProvideSharedVis {
     bool Remove(diplomacy::PlayerDiplomacy& player);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::Effects::AdjustPlayerAllAlliancesProvideSharedVis
 public:
     // XP2 declaration 0x2435f70

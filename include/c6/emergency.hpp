@@ -299,7 +299,6 @@ public:
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Emergency::Manager
 public:
     // XP2 declaration 0x292a390  stock game-access

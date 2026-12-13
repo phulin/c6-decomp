@@ -296,7 +296,6 @@ struct CulturalIdentity {
     void DoGovernorChanged(const Context&);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::City::CulturalIdentity
 public:
     // XP2 declaration 0x2872620  stock constructor

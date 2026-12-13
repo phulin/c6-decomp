@@ -48,7 +48,6 @@ struct Definition {
     [[nodiscard]] bool IsHoldCycling() const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Definition::UnitOperation
 public:
     // XP2 declaration 0x2275be0
@@ -280,6 +279,19 @@ struct SingleLocation final : ops::Parameters {
     void SetAsLocation(Id x, Id y);
     bool Read(const Arguments&) override;
     static bool Read(const Arguments&, Hash key_x, Hash key_y, PlotCoord&);
+
+#if 0 // XP2 scaffold
+// GameCore::SharedParameters::SingleLocation
+// Native base: public GameCore::SharedParameters::Location0
+// Native base: public GameCore::SharedParameters::Instance
+public:
+    // XP2 declaration 0x2d52030
+    virtual ~SingleLocation();  // virtual slot 0
+    // XP2 declaration 0x2d7e580
+    SingleLocation();
+    // XP2 declaration 0x2d51df0
+    virtual AutoVariableString toString() const;  // virtual slot 6
+#endif // XP2 scaffold
 };
 
 struct Improvements {
@@ -296,7 +308,6 @@ struct BuildParameters final : ops::Parameters {
     bool Read(const Arguments&) override;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Unit::Operations::XP2::BuildImprovement::ClassParameters
 public:
     // XP2 declaration 0x2dc3960
@@ -318,7 +329,6 @@ struct PillageParameters final : ops::Parameters {
     bool Read(const Arguments&) override;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Unit::Operations::Pillage::ClassParameters
 public:
     // XP2 declaration 0x2da5ce0
@@ -338,7 +348,6 @@ struct RepairParameters final : ops::Parameters {
     bool Read(const Arguments&) override;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Unit::Operations::Repair::ClassParameters
 public:
     // XP2 declaration 0x2daa7a0

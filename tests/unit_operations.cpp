@@ -1012,3 +1012,22 @@ void test_0x2dc21a0() {
     throw "TODO: verify 0x2dc21a0";
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::SharedParameters::SingleLocation
+// XP2 test 0x2d52030
+void test_0x2d52030() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2d52030";
+}
+// XP2 test 0x2d7e580
+void test_0x2d7e580() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2d7e580";
+}
+// XP2 test 0x2d51df0
+void test_0x2d51df0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2d51df0";
+}
+#endif // XP2 scaffold

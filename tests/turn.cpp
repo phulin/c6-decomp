@@ -5471,50 +5471,6 @@ void test_0x2ba0b20() {
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// GameCore::Utilities::WeightedVector<int, 1>
-// XP2 test 0x263cdb0
-void test_0x263cdb0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x263cdb0";
-}
-// XP2 test 0x263cf30
-void test_0x263cf30() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x263cf30";
-}
-// XP2 test 0x263ce10
-void test_0x263ce10() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x263ce10";
-}
-// XP2 test 0x2a134d0
-void test_0x2a134d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a134d0";
-}
-// XP2 test 0x29fbac0
-void test_0x29fbac0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x29fbac0";
-}
-// XP2 test 0x263ce70
-void test_0x263ce70() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x263ce70";
-}
-// XP2 test 0x29fbc90
-void test_0x29fbc90() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x29fbc90";
-}
-// XP2 test 0x29fbca0
-void test_0x29fbca0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x29fbca0";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
 // GameCore::Utilities::WeightedVector<int, 1>::WeightedElement
 // XP2 test 0x263ece0
 void test_0x263ece0() {

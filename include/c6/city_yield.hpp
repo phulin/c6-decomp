@@ -286,19 +286,3 @@ struct CityYields {
 };
 
 } // namespace c6
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::Rules::Economic::Shared::Instance
-namespace GameCore::Rules::Economic::Shared {
-class Instance {
-public:
-    // XP2 declaration 0x26ad940
-    static uint GetUnitCostGroup(GameCore::UnitTypes eUnit);
-    // XP2 declaration 0x26ad9e0
-    static uint GetBuildingCostGroup(GameCore::BuildingTypes eBuilding);
-    // XP2 declaration 0x26ada80
-    static uint GetDistrictCostGroup(GameCore::DistrictTypes eDistrict);
-};
-}
-#endif // XP2 scaffold

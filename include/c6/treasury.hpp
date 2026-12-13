@@ -86,6 +86,42 @@ struct CityGold {
     [[nodiscard]] std::int32_t GetBuildingMaintenance(std::int32_t type) const;
     [[nodiscard]] std::int32_t GetSiphonedGold() const noexcept;
     void ChangeSiphonedGold(std::int32_t delta) noexcept;
+
+#if 0 // XP2 scaffold
+// GameCore::City::Gold
+// Native 0x0: GameCore::ParentPtr<GameCore::City::Instance> m_pCity;
+// Native 0x8: Types::Vector<int, Types::LinearAlloc::Default<1, 0> > m_aiUnitCostModifier;
+// Native 0x20: Types::Vector<int, Types::LinearAlloc::Default<1, 0> > m_aiBuildingCostModifier;
+// Native 0x38: Types::Vector<int, Types::LinearAlloc::Default<1, 0> > m_aiUnitFaithPurchaseEnabled;
+// Native 0x50: Types::Vector<int, Types::LinearAlloc::Default<1, 0> > m_aiBuildingFaithPurchaseEnabled;
+// Native 0x68: Types::Vector<int, Types::LinearAlloc::Default<1, 0> > m_aiDistrictCostModifier;
+// Native 0x80: Types::Vector<int, Types::LinearAlloc::Default<1, 0> > m_aiPlotCostTerrainModifier;
+// Native 0x98: int m_iPlotCostModifier;
+// Native 0x9c: int m_iSiphonedGold;
+// Native 0xa0: bool m_bCanPurchaseDistricts;
+// Native 0xa4: int m_iGoldFromCitizens;
+public:
+    // No separate body
+    GameCore::City::Instance & EditCity();
+    // XP2 declaration 0x28887b0
+    int GetPurchaseCostByHash(GameCore::YieldTypes ePurchaseYield, GameCore::HashID itemHash, GameCore::MilitaryFormationTypes eMilitaryFormation) const;
+    // No separate body
+    void SetUnitCostModifier(GameCore::UnitTypes, int);
+    // No separate body
+    void SetBuildingCostModifier(GameCore::BuildingTypes, int);
+    // No separate body
+    void SetDistrictCostModifier(GameCore::DistrictTypes, int);
+    // XP2 declaration 0x2888360
+    bool IsUnitFaithPurchaseEnabled(GameCore::HashID itemHash) const;
+    // XP2 declaration 0x28882b0
+    bool IsBuildingFaithPurchaseEnabled(GameCore::HashID itemHash) const;
+    // No separate body
+    void SetPlotCostModifier(int);
+    // XP2 declaration 0x2888fc0
+    bool CanPlaceUnitByHash(GameCore::HashID hID) const;
+    // XP2 declaration 0x28890c0
+    AutoVariableString toString() const;
+#endif // XP2 scaffold
 };
 
 struct UnitUpkeep {
@@ -264,7 +300,6 @@ private:
     std::vector<GoldDealKey> deals_;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Player::Treasury
 public:
     // XP2 declaration 0x2b99a40

@@ -74,7 +74,6 @@ struct Definition {
     [[nodiscard]] bool IsTriggered() const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::SimpleRequirementDefinition
 public:
     // XP2 declaration 0x233b5c0  stock constructor
@@ -165,7 +164,6 @@ private:
     State state_ = NotMet;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::Requirements::SimpleRequirement
 public:
     // No separate body
@@ -246,7 +244,6 @@ struct SetDefinition {
     [[nodiscard]] const std::vector<std::string>& GetRequirements() const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::SimpleRequirementSetDefinition
 public:
     // XP2 declaration 0x233b870  stock constructor

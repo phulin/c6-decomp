@@ -140,7 +140,6 @@ struct Pillage : skip_turn::BaseHandler {
     void Start(Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Unit::Operations::Pillage
 public:
     // XP2 declaration 0x2da5d90
@@ -166,16 +165,6 @@ public:
     // XP2 declaration 0x2da5c70
     static GameCore::Unit::Operations::Request MakeRequest();
 #endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::Unit::Operations::XP2::Pillage
-public:
-    // XP2 declaration 0x2dc7290
-    virtual ~Pillage();  // virtual slot 0
-    // XP2 declaration 0x2dc6d70
-    static GameCore::UnitOperationTypes GetOperationType();
-#endif // XP2 scaffold
 };
 
 struct Repair : skip_turn::BaseHandler {
@@ -192,7 +181,6 @@ struct Repair : skip_turn::BaseHandler {
     void Start(Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Unit::Operations::Repair
 public:
     // XP2 declaration 0x2daa7c0
@@ -214,16 +202,6 @@ public:
     // XP2 declaration 0x2daa590
     static bool MakeRequest(GameCore::ImprovementTypes improvement, GameCore::Unit::Operations::Request * pkRequest);
 #endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::Unit::Operations::XP2::Repair
-public:
-    // XP2 declaration 0x2dc7ee0
-    virtual ~Repair();  // virtual slot 0
-    // XP2 declaration 0x2dc7c00
-    static GameCore::UnitOperationTypes GetOperationType();
-#endif // XP2 scaffold
 };
 
 struct PillageRoute : skip_turn::BaseHandler {
@@ -237,7 +215,6 @@ struct PillageRoute : skip_turn::BaseHandler {
     void Start(Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Unit::Operations::PillageRoute
 public:
     // XP2 declaration 0x2da6200
@@ -258,7 +235,6 @@ struct RepairRoute : skip_turn::BaseHandler {
     void Start(Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Unit::Operations::RepairRoute
 public:
     // XP2 declaration 0x2daaa60
@@ -269,3 +245,29 @@ public:
 };
 
 } // namespace c6::unit_pillage
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::XP2::Pillage
+namespace GameCore::Unit::Operations::XP2 {
+class Pillage : public GameCore::Unit::Operations::Pillage {
+public:
+    // XP2 declaration 0x2dc7290
+    virtual ~Pillage();  // virtual slot 0
+    // XP2 declaration 0x2dc6d70
+    static GameCore::UnitOperationTypes GetOperationType();
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::XP2::Repair
+namespace GameCore::Unit::Operations::XP2 {
+class Repair : public GameCore::Unit::Operations::Repair {
+public:
+    // XP2 declaration 0x2dc7ee0
+    virtual ~Repair();  // virtual slot 0
+    // XP2 declaration 0x2dc7c00
+    static GameCore::UnitOperationTypes GetOperationType();
+};
+}
+#endif // XP2 scaffold

@@ -21,6 +21,58 @@ struct CombatModifiers {
     coastal_raid::Modifiers& raid;
     unit_pillage::Modifiers& pillage;
     void Reset();
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::CombatModifiers
+// Native 0x0: int m_iBonusAttacks;
+// Native 0x4: int m_iVersusBarbarians;
+// Native 0x8: int m_iFriendlyTerritoryCombatMod;
+// Native 0xc: int m_iFlankingBonusModifier;
+// Native 0x10: int m_iSupportBonusModifier;
+// Native 0x14: int m_iPerLuxuryAttackModifier;
+// Native 0x18: int m_iPlunderYieldModifier;
+// Native 0x1c: int m_iRaidBonus;
+// Native 0x20: int m_iPostCombatHeal;
+// Native 0x24: GameCore::UnitTypes m_eCapturedCombatUnitType;
+// Native 0x28: int m_iStrengthReductionForDamageModifier;
+// Native 0x2c: int m_iHigherDiploVizCombatMod;
+// Native 0x30: int m_iEachDiploVizCombatMod;
+// Native 0x34: int m_iAdjacentLevyCombatModifier;
+// Native 0x38: int m_iNumberAlliesCombatModifier;
+// Native 0x3c: int m_iStrengthReductionInsufficientFuel;
+// Native 0x40: int m_iPerUnusedMovementCombatModifier;
+// Native 0x44: int m_iAdvancedCoastalRaid;
+// Native 0x48: int m_iCombatBonusAgainstDistrict;
+// Native 0x4c: int m_iWMDBlastResistance;
+// Native 0x50: int m_iWMDFalloutResistance;
+// Native 0x54: int m_iWaterDamageResistance;
+// Native 0x58: int m_iNumberHolyCitiesCombatModifier;
+// Native 0x5c: int m_iNumberMilitaryPoliciesCombatModifier;
+// Native 0x60: int m_iNumberNeighborCombatBonus;
+// Native 0x64: int m_iDirectLoyaltyDamage;
+// Native 0x68: int m_iCombatStrengthModifier;
+// Native 0x6c: int m_iRangedStrengthModifier;
+// Native 0x70: int m_iBombardStrengthModifier;
+// Native 0x74: int m_iAntiAirStrengthModifier;
+// Native 0x78: bool m_bBypassWalls;
+// Native 0x79: bool m_bEnableWallAttack;
+// Native 0x7a: bool m_bCannotAttack;
+// Native 0x7b: bool m_bAdvancedPillaging;
+// Native 0x7c: bool m_bBypassCombatUnits;
+// Native 0x7d: bool m_bConductRaid;
+// Native 0x7e: bool m_bNoReductionForDamage;
+// Native 0x7f: bool m_bCaptureCombatUnits;
+// Native 0x80: bool m_bCanForceRetreat;
+// Native 0x81: bool m_bIgnoreRangedVsDistrictPenalty;
+// Native 0x82: bool m_bFightWhileEmbarked;
+public:
+    // No separate body
+    void SetPostCombatHeal(int);
+    // No separate body
+    GameCore::UnitTypes GetCapturedCombatUnitType() const;
+    // XP2 declaration 0x2c2c780
+    AutoVariableString toString() const;
+#endif // XP2 scaffold
 };
 
 void SetAdvancedPillaging(unit_pillage::Modifiers&, bool);
@@ -734,60 +786,3 @@ public:
 };
 
 } // namespace c6::combat
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::Unit::CombatModifiers
-namespace GameCore::Unit {
-class CombatModifiers {
-public:
-    // No separate body
-    void SetPostCombatHeal(int);
-    // No separate body
-    GameCore::UnitTypes GetCapturedCombatUnitType() const;
-    int m_iBonusAttacks;  // offset 0x0
-    int m_iVersusBarbarians;  // offset 0x4
-    int m_iFriendlyTerritoryCombatMod;  // offset 0x8
-    int m_iFlankingBonusModifier;  // offset 0xc
-    int m_iSupportBonusModifier;  // offset 0x10
-    int m_iPerLuxuryAttackModifier;  // offset 0x14
-    int m_iPlunderYieldModifier;  // offset 0x18
-    int m_iRaidBonus;  // offset 0x1c
-    int m_iPostCombatHeal;  // offset 0x20
-    GameCore::UnitTypes m_eCapturedCombatUnitType;  // offset 0x24
-    int m_iStrengthReductionForDamageModifier;  // offset 0x28
-    int m_iHigherDiploVizCombatMod;  // offset 0x2c
-    int m_iEachDiploVizCombatMod;  // offset 0x30
-    int m_iAdjacentLevyCombatModifier;  // offset 0x34
-    int m_iNumberAlliesCombatModifier;  // offset 0x38
-    int m_iStrengthReductionInsufficientFuel;  // offset 0x3c
-    int m_iPerUnusedMovementCombatModifier;  // offset 0x40
-    int m_iAdvancedCoastalRaid;  // offset 0x44
-    int m_iCombatBonusAgainstDistrict;  // offset 0x48
-    int m_iWMDBlastResistance;  // offset 0x4c
-    int m_iWMDFalloutResistance;  // offset 0x50
-    int m_iWaterDamageResistance;  // offset 0x54
-    int m_iNumberHolyCitiesCombatModifier;  // offset 0x58
-    int m_iNumberMilitaryPoliciesCombatModifier;  // offset 0x5c
-    int m_iNumberNeighborCombatBonus;  // offset 0x60
-    int m_iDirectLoyaltyDamage;  // offset 0x64
-    int m_iCombatStrengthModifier;  // offset 0x68
-    int m_iRangedStrengthModifier;  // offset 0x6c
-    int m_iBombardStrengthModifier;  // offset 0x70
-    int m_iAntiAirStrengthModifier;  // offset 0x74
-    bool m_bBypassWalls;  // offset 0x78
-    bool m_bEnableWallAttack;  // offset 0x79
-    bool m_bCannotAttack;  // offset 0x7a
-    bool m_bAdvancedPillaging;  // offset 0x7b
-    bool m_bBypassCombatUnits;  // offset 0x7c
-    bool m_bConductRaid;  // offset 0x7d
-    bool m_bNoReductionForDamage;  // offset 0x7e
-    bool m_bCaptureCombatUnits;  // offset 0x7f
-    bool m_bCanForceRetreat;  // offset 0x80
-    bool m_bIgnoreRangedVsDistrictPenalty;  // offset 0x81
-    bool m_bFightWhileEmbarked;  // offset 0x82
-    // XP2 declaration 0x2c2c780
-    AutoVariableString toString() const;
-};
-}
-#endif // XP2 scaffold

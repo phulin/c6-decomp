@@ -120,7 +120,6 @@ private:
     void Record(Unit&);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Unit::Upgrade::Manager
 public:
     // XP2 declaration 0x2c49660
@@ -156,7 +155,6 @@ struct Operation : skip_turn::BaseHandler {
     void Start(skip_turn::Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Unit::Operations::Upgrade
 public:
     // XP2 declaration 0x2db9390

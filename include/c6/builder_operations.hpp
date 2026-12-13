@@ -257,7 +257,6 @@ struct Routes {
     void SetRouteType(Id x, Id y, Id type, Id player);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Map::Route::Builder
 public:
     // XP2 declaration 0x2bcd8d0
@@ -276,7 +275,6 @@ struct RouteParameters final : skip_turn::Parameters {
     bool Read(const unit_operations::Arguments&) override;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Unit::Operations::BuildRoute::ClassParameters
 public:
     // XP2 declaration 0x2d99360
@@ -294,7 +292,6 @@ struct AdjacentParameters final : skip_turn::Parameters {
     bool Read(const unit_operations::Arguments&) override;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Unit::Operations::XP2::BuildImprovementAdjacent::ClassParameters
 public:
     // XP2 declaration 0x2dc5240

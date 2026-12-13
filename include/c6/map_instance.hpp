@@ -27,6 +27,26 @@ struct CityManager {
     [[nodiscard]] const found_city::Record* GetCityAt(Core, PlotCoord) const;
     [[nodiscard]] found_city::Record* EditCityAt(Hash index) const;
     [[nodiscard]] found_city::Record* EditCityAt(PlotCoord) const;
+
+#if 0 // XP2 scaffold
+// GameCore::City::CManager
+// Native base: public GameCore::City::IManager
+public:
+    // XP2 declaration 0x286e4d0
+    static const char * GetTypeName(const GameCore::District::Instance * pkDistrict);
+    // XP2 declaration 0x286e520
+    static const char * GetTypeName(const GameCore::Player::ComponentID & kID);
+    // XP2 declaration 0x286e550
+    static const char * GetOwnerName(const GameCore::District::Instance * pkDistrict);
+    // XP2 declaration 0x286e650
+    static const char * GetName(const GameCore::Player::ComponentID & kID);
+    // XP2 declaration 0x286e680
+    static const char * GetOwnerName(const GameCore::City::Instance * pkCity);
+    // XP2 declaration 0x286e6c0
+    static const char * GetOwnerName(const GameCore::Player::ComponentID & kID);
+    // XP2 declaration 0x286e5d0
+    static const char * GetOwnerCivilizationAdjective(const GameCore::Player::ComponentID & kID);
+#endif // XP2 scaffold
 };
 
 struct CityPlots {
@@ -38,6 +58,62 @@ struct CityPlots {
     bool initialized = false;
     bool Initialize();
     void Uninitialize();
+
+#if 0 // XP2 scaffold
+// GameCore::Map::CityPlots
+// Native 0x0: bool m_Initialized;
+// Native 0x8: GameCore::Player::CityID m_kEmpty;
+// Native 0x10: GameCore::Map::IInstance * m_pkParent;
+public:
+    // XP2 declaration 0x2a41830
+    CityPlots(GameCore::Map::IInstance * pkParent);
+    // XP2 declaration 0x2a41870
+    ~CityPlots();
+    // No separate body
+    bool IsInitialized() const;
+    // No separate body
+    const GameCore::Map::Plot::CityAttributes & GetCityAttributes(int, int) const;
+    // XP2 declaration 0x2a41ce0
+    void SetWorkingCity(GameCore::PlotCoord kLocation, const GameCore::Player::CityID & kID);
+    // XP2 declaration 0x2a41da0
+    GameCore::City::Instance * EditWorkingCity(GameCore::PlotCoord kLocation);
+    // XP2 declaration 0x2a41e20
+    GameCore::Player::CityID GetWorkingCityID(GameCore::PlotCoord kLocation) const;
+    // No separate body
+    void SetWorkingCityOverride(GameCore::PlotCoord, GameCore::PlayerTypes, int);
+    // No separate body
+    void SetWorkingCityOverride(GameCore::PlotCoord, const GameCore::Player::CityID &);
+    // No separate body
+    const GameCore::City::Instance * GetWorkingCityOverride(GameCore::PlotCoord) const;
+    // No separate body
+    GameCore::City::Instance * EditWorkingCityOverride(GameCore::PlotCoord);
+    // No separate body
+    GameCore::Player::CityID GetWorkingCityOverrideID(GameCore::PlotCoord);
+    // No separate body
+    void SetResourceCityLink(GameCore::PlotCoord, GameCore::PlayerTypes, int);
+    // No separate body
+    void SetResourceCityLink(GameCore::PlotCoord, const GameCore::Player::CityID &);
+    // No separate body
+    const GameCore::City::Instance * GetResourceCityLink(GameCore::PlotCoord) const;
+    // No separate body
+    GameCore::City::Instance * EditResourceCityLink(GameCore::PlotCoord);
+    // No separate body
+    GameCore::Player::CityID GetResourceCityLinkID(GameCore::PlotCoord) const;
+    // No separate body
+    void Purchase(GameCore::PlotCoord, GameCore::PlayerTypes, int);
+    // No separate body
+    void Purchase(GameCore::PlotCoord, const GameCore::Player::CityID &);
+    // XP2 declaration 0x2a41f70
+    void SetPurchasedByCity(GameCore::PlotCoord kLocation, const GameCore::Player::CityID & kID);
+    // XP2 declaration 0x2a42040
+    GameCore::City::Instance * EditPurchasedByCity(GameCore::PlotCoord kLocation);
+    // XP2 declaration 0x2a42370
+    void Clear(int iX, int iY);
+    // No separate body
+    void Clear(GameCore::PlotCoord);
+    // XP2 declaration 0x2a423a0
+    void Clear(const GameCore::Map::CityPlotArray & kPlots);
+#endif // XP2 scaffold
 };
 
 struct FeatureLayout {
@@ -69,7 +145,6 @@ struct FeaturePlots {
     void Uninitialize();
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Map::FeaturePlots
 public:
     // XP2 declaration 0x2a428c0
@@ -141,7 +216,6 @@ struct Area {
     [[nodiscard]] Id GetAreaMinLatitude() const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Map::Area::Instance
 public:
     // XP2 declaration 0x2ced6d0  stock constructor
@@ -179,7 +253,6 @@ struct Areas {
     void Publish();
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Map::Area::Container
 public:
     // XP2 declaration 0x2cec5b0
@@ -202,7 +275,6 @@ struct Landmass {
     [[nodiscard]] const PlotCoord& GetCentroid() const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Map::Landmass::Instance
 public:
     // XP2 declaration 0x2cefaa0
@@ -385,7 +457,6 @@ struct Instance {
     [[nodiscard]] VariantKeys& GetPropertyValueManager() const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Map::Instance
 public:
     // XP2 declaration 0x2a47590  stock constructor
@@ -430,65 +501,36 @@ protected:
 } // namespace c6::map
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::Map::CityPlots
+// GameCore::Map::CityContainer
 namespace GameCore::Map {
-class CityPlots {
-private:
-    enum Values { EMPTY_CITY_ATTRIBUTES = 0, };
+class CityContainer {
 public:
-    // XP2 declaration 0x2a41830
-    CityPlots(GameCore::Map::IInstance * pkParent);
-    // XP2 declaration 0x2a41870
-    ~CityPlots();
-    // No separate body
-    bool IsInitialized() const;
+    // XP2 declaration 0x2a415f0
+    CityContainer(GameCore::Map::IInstance * pkParent);
+    // XP2 declaration 0x2a41600
+    ~CityContainer();
+    // XP2 declaration 0x2a41610
+    void Initialize(uint uiWidth, uint uiHeight);
+    // XP2 declaration 0x2a41620
+    void Uninitialize();
+    // XP2 declaration 0x2a41820
+    void Clear();
+    // XP2 declaration 0x2c8a870
+    GameCore::Player::ComponentID GetCity(int iX, int iY) const;
     // No separate body
     const GameCore::Map::Plot::CityAttributes & GetCityAttributes(int, int) const;
-    // XP2 declaration 0x2a41ce0
-    void SetWorkingCity(GameCore::PlotCoord kLocation, const GameCore::Player::CityID & kID);
-    // XP2 declaration 0x2a41da0
-    GameCore::City::Instance * EditWorkingCity(GameCore::PlotCoord kLocation);
-    // XP2 declaration 0x2a41e20
-    GameCore::Player::CityID GetWorkingCityID(GameCore::PlotCoord kLocation) const;
+    // XP2 declaration 0x2a41800
+    void AddCity(const GameCore::Player::ComponentID & kInfo, const GameCore::PlotCoord & kLocation);
     // No separate body
-    void SetWorkingCityOverride(GameCore::PlotCoord, GameCore::PlayerTypes, int);
+    void AddCity(const GameCore::Player::ComponentID &, int, int);
+    // XP2 declaration 0x2a41810
+    void RemoveCity(const GameCore::Player::ComponentID & kInfo, const GameCore::PlotCoord & kLocation);
     // No separate body
-    void SetWorkingCityOverride(GameCore::PlotCoord, const GameCore::Player::CityID &);
-    // No separate body
-    const GameCore::City::Instance * GetWorkingCityOverride(GameCore::PlotCoord) const;
-    // No separate body
-    GameCore::City::Instance * EditWorkingCityOverride(GameCore::PlotCoord);
-    // No separate body
-    GameCore::Player::CityID GetWorkingCityOverrideID(GameCore::PlotCoord);
-    // No separate body
-    void SetResourceCityLink(GameCore::PlotCoord, GameCore::PlayerTypes, int);
-    // No separate body
-    void SetResourceCityLink(GameCore::PlotCoord, const GameCore::Player::CityID &);
-    // No separate body
-    const GameCore::City::Instance * GetResourceCityLink(GameCore::PlotCoord) const;
-    // No separate body
-    GameCore::City::Instance * EditResourceCityLink(GameCore::PlotCoord);
-    // No separate body
-    GameCore::Player::CityID GetResourceCityLinkID(GameCore::PlotCoord) const;
-    // No separate body
-    void Purchase(GameCore::PlotCoord, GameCore::PlayerTypes, int);
-    // No separate body
-    void Purchase(GameCore::PlotCoord, const GameCore::Player::CityID &);
-    // XP2 declaration 0x2a41f70
-    void SetPurchasedByCity(GameCore::PlotCoord kLocation, const GameCore::Player::CityID & kID);
-    // XP2 declaration 0x2a42040
-    GameCore::City::Instance * EditPurchasedByCity(GameCore::PlotCoord kLocation);
-    // XP2 declaration 0x2a42370
-    void Clear(int iX, int iY);
-    // No separate body
-    void Clear(GameCore::PlotCoord);
-    // XP2 declaration 0x2a423a0
-    void Clear(const GameCore::Map::CityPlotArray & kPlots);
+    void RemoveCity(const GameCore::Player::ComponentID &, int, int);
 protected:
-    bool m_Initialized;  // offset 0x0
-    GameCore::Player::CityID m_kEmpty;  // offset 0x8
-    GameCore::Map::IInstance * m_pkParent;  // offset 0x10
+    uint m_uiWidth;  // offset 0x0
+    uint m_uiHeight;  // offset 0x4
+    GameCore::Map::IInstance * m_pkParent;  // offset 0x8
 };
 }
 #endif // XP2 scaffold

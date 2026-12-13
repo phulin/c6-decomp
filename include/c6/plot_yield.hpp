@@ -67,7 +67,6 @@ struct Terrain {
     [[nodiscard]] const char* GetTerrainType() const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Definition::Terrain
 public:
     // XP2 declaration 0x2271ee0
@@ -187,7 +186,6 @@ struct Feature {
     [[nodiscard]] bool IsForest() const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Definition::Feature
 public:
     // XP2 declaration 0x2233700
@@ -418,7 +416,6 @@ struct Resource {
     [[nodiscard]] bool IsAdjacentToLand() const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Definition::Resource
 public:
     // XP2 declaration 0x226b500
@@ -556,7 +553,6 @@ struct ResourceFeature {
     [[nodiscard]] const char* GetFeatureType() const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Definition::Resource_ValidFeature
 public:
     // XP2 declaration 0x226cf20
@@ -790,6 +786,37 @@ private:
 struct PlotYieldData {
     std::vector<Change> changes{};
     [[nodiscard]] Index GetPlotYield(Index yield) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::PlotYieldData
+// Native 0x0: const GameCore::City::Instance * m_pCity;
+// Native 0x8: const GameCore::Map::Plot::Instance * m_pPlot;
+// Native 0x10: const GameCore::ImprovementTypes m_eImprovementOverride;
+// Native 0x18: std::__1::vector<std::__1::tuple<GameCore::YieldTypes, int>, std::__1::allocator<std::__1::tuple<GameCore::YieldTypes, int> > > m_PlotYields;
+public:
+    // XP2 declaration 0x23f1c80
+    PlotYieldData(const GameCore::Map::Plot::Instance * pPlot, const GameCore::City::Instance * pCity, GameCore::ImprovementTypes eImprovementOverride);
+    // XP2 declaration 0x243d770
+    ~PlotYieldData();
+    // No separate body
+    PlotYieldData(const GameEffects::PlotYieldData &);
+    // No separate body
+    PlotYieldData(GameEffects::PlotYieldData &&);
+    // No separate body
+    GameEffects::PlotYieldData & operator=(const GameEffects::PlotYieldData &);
+    // No separate body
+    GameEffects::PlotYieldData & operator=(GameEffects::PlotYieldData &&);
+    // XP2 declaration 0x23f1ca0
+    const GameCore::City::Instance * GetCity() const;
+    // XP2 declaration 0x23ee2e0  stock effect-adapter
+    const GameCore::Map::Plot::Instance * GetPlot() const;
+    // XP2 declaration 0x2342580  stock effect-adapter
+    GameEffects::PlotIndex GetPlotIndex() const;
+    // XP2 declaration 0x23ee420  stock effect-adapter
+    GameCore::PlotCoord GetPlotLocation() const;
+    // XP2 declaration 0x23f1ce0
+    std::__1::vector<std::__1::tuple<GameCore::YieldTypes, int>, std::__1::allocator<std::__1::tuple<GameCore::YieldTypes, int> > > GetPlotYields() const;
+#endif // XP2 scaffold
 };
 
 struct FeatureManager {
@@ -1002,7 +1029,6 @@ private:
     Plot* editable = nullptr;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Map::Improvement::Instance
 public:
     // No separate body
@@ -1256,7 +1282,6 @@ private:
     [[nodiscard]] bool has_civic(const Player& player, Index civic) const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Map::Improvement::Yields
 public:
     // XP2 declaration 0x2a3e910

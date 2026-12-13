@@ -175,7 +175,6 @@ private:
     void CrossShore(Values&) const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Rules::Movement::Instance
 public:
     // XP2 declaration 0x2beefe0
@@ -433,7 +432,6 @@ struct MovementModifiers {
     [[nodiscard]] std::int32_t GetJumpRange() const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Unit::MovementModifiers
 public:
     // XP2 declaration 0x2c2cac0
@@ -609,7 +607,6 @@ struct Formation {
     void SetHasMoved(Units&, bool value);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Formation::Instance
 public:
     // XP2 declaration 0x293bdf0
@@ -774,63 +771,6 @@ private:
     std::vector<PathNode*> closed, pending;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::Pathfinder::Instance
-public:
-    // XP2 declaration 0x2a50340  stock constructor
-    TwoLayer();
-    // XP2 declaration 0x2a50500
-    // XP2 declaration 0x2a50570
-    virtual ~TwoLayer();  // virtual slot 0
-    // No separate body
-    bool IsPathStart(int, int);
-    // No separate body
-    bool IsMPCacheSafe() const;
-    // No separate body
-    bool SetMPCacheSafe(bool);
-    // No separate body
-    bool GetDataChangeInvalidatesCache() const;
-    // No separate body
-    bool SetDataChangeInvalidatesCache(bool);
-    // No separate body
-    bool GetAbort() const;
-    // No separate body
-    GameCore::Pathfinder::APointDelegate GetIsPathDestDelegate();
-    // No separate body
-    GameCore::Pathfinder::APointDelegate GetDestValidDelegate();
-    // No separate body
-    GameCore::Pathfinder::AHeuristicDelegate GetHeuristicDelegate();
-    // No separate body
-    GameCore::Pathfinder::ACostDelegate GetCostDelegate();
-    // No separate body
-    GameCore::Pathfinder::ACostDelegate SetCostDelegate(GameCore::Pathfinder::ACostDelegate);
-    // No separate body
-    GameCore::Pathfinder::AValidDelegate GetValidDelegate();
-    // No separate body
-    GameCore::Pathfinder::ANotifyChildDelegate GetNotifyChildDelegate();
-    // No separate body
-    GameCore::Pathfinder::ANotifyListDelegate GetNotifyListDelegate();
-    // No separate body
-    GameCore::Pathfinder::ANumExtraChildrenDelegate GetNumExtraChildrenDelegate();
-    // No separate body
-    GameCore::Pathfinder::ANumExtraChildrenDelegate SetNumExtraChildrenDelegate(GameCore::Pathfinder::ANumExtraChildrenDelegate);
-    // No separate body
-    GameCore::Pathfinder::AGetExtraChildDelegate GetExtraChildGetterDelegate();
-    // No separate body
-    GameCore::Pathfinder::AGetExtraChildDelegate SetExtraChildGetterDelegate(GameCore::Pathfinder::AGetExtraChildDelegate);
-    // No separate body
-    GameCore::Pathfinder::AEndDelegate GetUninitializeDelegate();
-    // No separate body
-    GameCore::Pathfinder::AEndDelegate SetUninitializeDelegate(GameCore::Pathfinder::AEndDelegate);
-    // No separate body
-    void * GetScratchPointer2();
-protected:
-    // No separate body
-    void Reset();
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Pathfinder::TwoLayer
 public:
     // XP2 declaration 0x2a53e80
@@ -928,6 +868,40 @@ struct Movement {
 
 private:
     std::uint32_t maximum = 1;
+
+#if 0 // XP2 scaffold
+// GameCore::Formation::Movement
+// Native 0x0: GameCore::Map::Instance * m_pkParent;
+// Native 0x8: uint m_uiMaxPathFinders;
+// Native 0x10: GameCore::Formation::Movement::PathFinderArray m_kPathFinders;
+public:
+    // XP2 declaration 0x2945f30
+    ~Movement();
+    // No separate body
+    static int MoveTo(GameCore::Formation::Instance *, int, int, uint);
+    // No separate body
+    static int MoveTo(GameCore::Formation::Instance *, const GameCore::Map::Plot::Instance *, uint);
+    // No separate body
+    static int TestMoveTo(GameCore::Formation::Instance *, int, int, uint);
+    // XP2 declaration 0x26b0db0
+    static int TestMoveTo(GameCore::Pathfinder::ResultNodeArray & ouputPathList, const GameCore::Formation::Instance * pkFormation, const GameCore::PlotCoord kLocation, uint uiModifiers);
+    // No separate body
+    static int TestMoveTo(const GameCore::Formation::Instance *, int, int, uint);
+    // No separate body
+    static int TestMoveTo(const GameCore::Formation::Instance *, const GameCore::Map::Plot::Instance *, uint);
+    // XP2 declaration 0x2142ae0
+    static GameCore::Formation::Movement & GetInstance();
+    // XP2 declaration 0x2949ce0
+    int BreadthFirstPlanningPathNodeAdd<GameCore::AI::Planning::Instance>(GameCore::Pathfinder::WorkingNode * pkParent, GameCore::Pathfinder::WorkingNode * pkNode, int data, const void * pointer, GameCore::Pathfinder::Instance * pkFinder);
+    // XP2 declaration 0x2949f10
+    int BreadthFirstPlanningChildNodeAdd<GameCore::AI::Planning::Instance>(GameCore::Pathfinder::WorkingNode * pkParent, GameCore::Pathfinder::WorkingNode * pkNode, int data, const void * pointer, GameCore::Pathfinder::Instance * pkFinder);
+    // XP2 declaration 0x2949050
+    static bool ConsumesAllMoves(const GameCore::Formation::Instance * pkFormation, const GameCore::Map::Plot::Instance * pkFromPlot, const GameCore::Map::Plot::Instance * pkToPlot, const GameCore::Map::Plot::Instance * pkFinalDestPlot);
+    // XP2 declaration 0x2949840
+    static bool CostsOnlyOne(const GameCore::Formation::Instance * pkFormation, const GameCore::Map::Plot::Instance * pkFromPlot, const GameCore::Map::Plot::Instance * pkToPlot, const GameCore::Map::Plot::Instance * pkFinalDestPlot);
+    // XP2 declaration 0x29498d0
+    static void BreadthFirstSearch<GameCore::AI::Planning::Instance>(const GameCore::Formation::Instance * pkFormation, GameCore::AI::Planning::Instance & output, bool bResetMovement, int iNumTurns, uint uiModifiers);
+#endif // XP2 scaffold
 };
 
 enum class EventType : std::uint32_t {
@@ -987,7 +961,6 @@ public:
     initialization::ComponentSlots slots{};
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Player::Formations
 public:
     // XP2 declaration 0x2b04de0
@@ -1163,54 +1136,6 @@ public:
 }  // namespace c6::movement
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::Formation::Movement
-namespace GameCore::Formation {
-class Movement {
-private:
-    enum Modifiers { NO_MODIFIERS = 0, MOVE_TERRITORY_NO_UNEXPLORED = 1, MOVE_TERRITORY_NO_ENEMY = 2, MOVE_IGNORE_STACKING = 4, MOVE_NO_DANGER = 8, MOVE_ATTACK = 16, MOVE_DECLARE_WAR = 32, MOVE_MAXIMIZE_EXPLORE = 64, MOVE_STAY_ON_LAND = 128, MOVE_FIRST_MOVE_OF_TURN = 256, MOVE_ANY_ROUTE = 512, MOVE_ROUTE_ALLOW_UNEXPLORED = 1024, MOVE_IGNORE_ZOC = 2048, MOVE_IGNORE_STACKING_AFTER_TURN = 4096, MOVE_MIXED_NAVAL_FORMATION = 8192, MOVE_IGNORE_UNEXPLORED_DESTINATION = 16384, MOVE_NO_WATER_DANGER = 32768, };
-public:
-    // XP2 declaration 0x2945f30
-    ~Movement();
-    // No separate body
-    static int MoveTo(GameCore::Formation::Instance *, int, int, uint);
-    // No separate body
-    static int MoveTo(GameCore::Formation::Instance *, const GameCore::Map::Plot::Instance *, uint);
-    // No separate body
-    static int TestMoveTo(GameCore::Formation::Instance *, int, int, uint);
-    // XP2 declaration 0x26b0db0
-    static int TestMoveTo(GameCore::Pathfinder::ResultNodeArray & ouputPathList, const GameCore::Formation::Instance * pkFormation, const GameCore::PlotCoord kLocation, uint uiModifiers);
-    // No separate body
-    static int TestMoveTo(const GameCore::Formation::Instance *, int, int, uint);
-    // No separate body
-    static int TestMoveTo(const GameCore::Formation::Instance *, const GameCore::Map::Plot::Instance *, uint);
-    // XP2 declaration 0x2142ae0
-    static GameCore::Formation::Movement & GetInstance();
-    // XP2 declaration 0x2949ce0
-    int BreadthFirstPlanningPathNodeAdd<GameCore::AI::Planning::Instance>(GameCore::Pathfinder::WorkingNode * pkParent, GameCore::Pathfinder::WorkingNode * pkNode, int data, const void * pointer, GameCore::Pathfinder::Instance * pkFinder);
-    // XP2 declaration 0x2949f10
-    int BreadthFirstPlanningChildNodeAdd<GameCore::AI::Planning::Instance>(GameCore::Pathfinder::WorkingNode * pkParent, GameCore::Pathfinder::WorkingNode * pkNode, int data, const void * pointer, GameCore::Pathfinder::Instance * pkFinder);
-    // XP2 declaration 0x2949050
-    static bool ConsumesAllMoves(const GameCore::Formation::Instance * pkFormation, const GameCore::Map::Plot::Instance * pkFromPlot, const GameCore::Map::Plot::Instance * pkToPlot, const GameCore::Map::Plot::Instance * pkFinalDestPlot);
-    // XP2 declaration 0x2949840
-    static bool CostsOnlyOne(const GameCore::Formation::Instance * pkFormation, const GameCore::Map::Plot::Instance * pkFromPlot, const GameCore::Map::Plot::Instance * pkToPlot, const GameCore::Map::Plot::Instance * pkFinalDestPlot);
-protected:
-    GameCore::Map::Instance * m_pkParent;  // offset 0x0
-    uint m_uiMaxPathFinders;  // offset 0x8
-private:
-    using MovementPathFinderPtr = std::__1::unique_ptr<GameCore::Formation::MovementPathFinder, std::__1::default_delete<GameCore::Formation::MovementPathFinder> >;
-    using PathFinderArray = std::__1::vector<std::__1::unique_ptr<GameCore::Formation::MovementPathFinder, std::__1::default_delete<GameCore::Formation::MovementPathFinder> >, std::__1::allocator<std::__1::unique_ptr<GameCore::Formation::MovementPathFinder, std::__1::default_delete<GameCore::Formation::MovementPathFinder> > > >;
-protected:
-    GameCore::Formation::Movement::PathFinderArray m_kPathFinders;  // offset 0x10
-    static GameCore::Formation::Movement ms_kInstance;
-public:
-    // XP2 declaration 0x29498d0
-    static void BreadthFirstSearch<GameCore::AI::Planning::Instance>(const GameCore::Formation::Instance * pkFormation, GameCore::AI::Planning::Instance & output, bool bResetMovement, int iNumTurns, uint uiModifiers);
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
 // GameCore::Unit::Placement::Parameters
 namespace GameCore::Unit {
 struct Placement::Parameters {
@@ -1223,6 +1148,145 @@ public:
     Parameters(int, int, GameCore::DirectionTypes);
     // No separate body
     Parameters(const GameCore::PlotCoord &, GameCore::DirectionTypes);
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Formation::PathNode
+namespace GameCore::Formation {
+class PathNode : public GameCore::Pathfinder::ResultNode {
+public:
+    // No separate body
+    PathNode();
+    // No separate body
+    GameCore::FixedPoint GetMovesRemaining() const;
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Pathfinder::Instance
+namespace GameCore::Pathfinder {
+class Instance {
+public:
+    // XP2 declaration 0x2a50340  stock constructor
+    Instance();
+    // XP2 declaration 0x2a50500
+    // XP2 declaration 0x2a50570
+    virtual ~Instance();  // virtual slot 0
+    // No separate body
+    bool IsPathStart(int, int);
+    // No separate body
+    bool IsMPCacheSafe() const;
+    // No separate body
+    bool SetMPCacheSafe(bool);
+    // No separate body
+    bool GetDataChangeInvalidatesCache() const;
+    // No separate body
+    bool SetDataChangeInvalidatesCache(bool);
+    // No separate body
+    bool GetAbort() const;
+    // No separate body
+    GameCore::Pathfinder::APointDelegate GetIsPathDestDelegate();
+    // No separate body
+    GameCore::Pathfinder::APointDelegate GetDestValidDelegate();
+    // No separate body
+    GameCore::Pathfinder::AHeuristicDelegate GetHeuristicDelegate();
+    // No separate body
+    GameCore::Pathfinder::ACostDelegate GetCostDelegate();
+    // No separate body
+    GameCore::Pathfinder::ACostDelegate SetCostDelegate(GameCore::Pathfinder::ACostDelegate);
+    // No separate body
+    GameCore::Pathfinder::AValidDelegate GetValidDelegate();
+    // No separate body
+    GameCore::Pathfinder::ANotifyChildDelegate GetNotifyChildDelegate();
+    // No separate body
+    GameCore::Pathfinder::ANotifyListDelegate GetNotifyListDelegate();
+    // No separate body
+    GameCore::Pathfinder::ANumExtraChildrenDelegate GetNumExtraChildrenDelegate();
+    // No separate body
+    GameCore::Pathfinder::ANumExtraChildrenDelegate SetNumExtraChildrenDelegate(GameCore::Pathfinder::ANumExtraChildrenDelegate);
+    // No separate body
+    GameCore::Pathfinder::AGetExtraChildDelegate GetExtraChildGetterDelegate();
+    // No separate body
+    GameCore::Pathfinder::AGetExtraChildDelegate SetExtraChildGetterDelegate(GameCore::Pathfinder::AGetExtraChildDelegate);
+    // No separate body
+    GameCore::Pathfinder::AEndDelegate GetUninitializeDelegate();
+    // No separate body
+    GameCore::Pathfinder::AEndDelegate SetUninitializeDelegate(GameCore::Pathfinder::AEndDelegate);
+    // No separate body
+    void * GetScratchPointer2();
+protected:
+    // No separate body
+    void Reset();
+    GameCore::Pathfinder::APointDelegate udIsPathDest;  // offset 0x8
+    GameCore::Pathfinder::APointDelegate udDestValid;  // offset 0x20
+    GameCore::Pathfinder::AHeuristicDelegate udHeuristic;  // offset 0x38
+    GameCore::Pathfinder::ACostDelegate udCost;  // offset 0x50
+    GameCore::Pathfinder::AValidDelegate udValid;  // offset 0x68
+    GameCore::Pathfinder::ANotifyChildDelegate udNotifyChild;  // offset 0x80
+    GameCore::Pathfinder::ANotifyListDelegate udNotifyList;  // offset 0x98
+    GameCore::Pathfinder::ANumExtraChildrenDelegate udNumExtraChildrenDelegate;  // offset 0xb0
+    GameCore::Pathfinder::AGetExtraChildDelegate udGetExtraChildDelegate;  // offset 0xc8
+    GameCore::Pathfinder::ABeginDelegate udInitializeDelegate;  // offset 0xe0
+    GameCore::Pathfinder::AEndDelegate udUninitializeDelegate;  // offset 0xf8
+    const void * m_pData;  // offset 0x110
+    int m_iColumns;  // offset 0x118
+    int m_iRows;  // offset 0x11c
+    int m_iXstart;  // offset 0x120
+    int m_iYstart;  // offset 0x124
+    int m_iXdest;  // offset 0x128
+    int m_iYdest;  // offset 0x12c
+    int m_iInfo;  // offset 0x130
+    bool m_bWrapX;  // offset 0x134
+    bool m_bWrapY;  // offset 0x135
+    bool m_bForceReset;  // offset 0x136
+    bool m_bIsMPCacheSafe;  // offset 0x137
+    bool m_bDataChangeInvalidatesCache;  // offset 0x138
+    bool m_bAbort;  // offset 0x139
+    GameCore::Pathfinder::WorkingNode * m_pOpen;  // offset 0x140
+    GameCore::Pathfinder::WorkingNode * m_pOpenTail;  // offset 0x148
+    GameCore::Pathfinder::WorkingNode * m_pClosed;  // offset 0x150
+    GameCore::Pathfinder::WorkingNode * m_pBest;  // offset 0x158
+private:
+    using WorkingNodeStack = Types::Vector<GameCore::Pathfinder::WorkingNode *, Types::LinearAlloc::Default<1, 0> >;
+protected:
+    GameCore::Pathfinder::Instance::WorkingNodeStack m_kStack;  // offset 0x160
+    GameCore::Pathfinder::WorkingNode ** m_ppaaNodes;  // offset 0x178
+    Platform::CriticalSection m_kLock;  // offset 0x180
+    void * m_pScratchPtr1;  // offset 0x1c0
+    void * m_pScratchPtr2;  // offset 0x1c8
+    char m_ScratchBuffer[512];  // offset 0x1d0
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Pathfinder::ResultNode
+namespace GameCore::Pathfinder {
+class ResultNode {
+public:
+    // XP2 declaration 0x26b0b90
+    GameCore::Pathfinder::ResultNode & operator=(const GameCore::Pathfinder::ResultNode &);
+    // XP2 declaration 0x26b17a0
+    ResultNode(GameCore::Pathfinder::ResultNode &&);
+    // XP2 declaration 0x2c05060
+    ResultNode(const GameCore::Pathfinder::ResultNode &);
+private:
+    enum Flags { PLOT_INVISIBLE = 1, PLOT_ADJACENT_INVISIBLE = 2, };
+public:
+    GameCore::FixedPoint m_xData1;  // offset 0x0
+    int m_iData2;  // offset 0x4
+    int m_iFlags;  // offset 0x8
+    short m_iX;  // offset 0xc
+    short m_iY;  // offset 0xe
+    // No separate body
+    void ClearFlag(int);
+    // No separate body
+    GameCore::FixedPoint GetMovesRemaining() const;
+    // XP2 declaration 0x2a539b0
+    AutoVariableString toString() const;
 };
 }
 #endif // XP2 scaffold

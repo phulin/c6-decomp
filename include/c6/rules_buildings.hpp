@@ -30,3 +30,14 @@ protected:
 };
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Rules::Buildings::Shared::Instance
+namespace GameCore::Rules::Buildings::Shared {
+class Instance {
+public:
+    // XP2 declaration 0x26ac030
+    Instance();
+};
+}
+#endif // XP2 scaffold

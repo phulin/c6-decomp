@@ -3161,3 +3161,119 @@ private:
 };
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>
+namespace GameCore::Definition {
+class DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory> {
+private:
+    /* template argument RefType = GameCore::Definition::Victory */
+    using iterator = std::__1::vector<GameCore::Definition::Victory *, std::__1::allocator<GameCore::Definition::Victory *> >::iterator;
+    using const_iterator = std::__1::vector<GameCore::Definition::Victory *, std::__1::allocator<GameCore::Definition::Victory *> >::const_iterator;
+public:
+    // XP2 declaration 0x22477a0
+    DefinitionCollectionWithTypeIndex();
+    // No separate body
+    DefinitionCollectionWithTypeIndex(const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory> &);
+    // No separate body
+    DefinitionCollectionWithTypeIndex(GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory> &&);
+    // No separate body
+    GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory> & operator=(const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory> &);
+    // No separate body
+    GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory> & operator=(GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory> &&);
+    // XP2 declaration 0x22478d0
+    ~DefinitionCollectionWithTypeIndex();
+    // XP2 declaration 0x22a64f0
+    void clear();
+    // XP2 declaration 0x2317050
+    void reserve(uint32_t count);
+    // XP2 declaration 0x23170a0
+    void push_back(GameCore::Definition::Victory * value);
+    // XP2 declaration 0x231f240
+    GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>::iterator begin();
+    // XP2 declaration 0x206df00
+    GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>::const_iterator begin() const;
+    // No separate body
+    GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>::const_iterator cbegin() const;
+    // XP2 declaration 0x231f250
+    GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>::iterator end();
+    // XP2 declaration 0x206df10
+    GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>::const_iterator end() const;
+    // No separate body
+    GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>::const_iterator cend() const;
+    // XP2 declaration 0x2321a40
+    const GameCore::Definition::Victory * AtRow(int32_t rowid) const;
+    // No separate body
+    const GameCore::Definition::Victory * Find(const char *) const;
+    // No separate body
+    int32_t FindIndex(uint32_t) const;
+    // No separate body
+    int32_t FindIndex(const char *) const;
+    // XP2 declaration 0x2317090  stock catalog-lookup
+    uint32_t size() const;
+    // XP2 declaration 0x295c8d0  stock catalog-lookup
+    uint32_t GetCount() const;
+private:
+    std::__1::vector<GameCore::Definition::Victory *, std::__1::allocator<GameCore::Definition::Victory *> > m_Definitions;  // offset 0x0
+    std::__1::vector<GameCore::Definition::Victory *, std::__1::allocator<GameCore::Definition::Victory *> > m_DefinitionsByHash;  // offset 0x18
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>
+namespace GameCore::Definition {
+class DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield> {
+private:
+    /* template argument RefType = GameCore::Definition::Yield */
+    using iterator = std::__1::vector<GameCore::Definition::Yield *, std::__1::allocator<GameCore::Definition::Yield *> >::iterator;
+    using const_iterator = std::__1::vector<GameCore::Definition::Yield *, std::__1::allocator<GameCore::Definition::Yield *> >::const_iterator;
+public:
+    // XP2 declaration 0x2247800
+    DefinitionCollectionWithTypeIndex();
+    // No separate body
+    DefinitionCollectionWithTypeIndex(const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield> &);
+    // No separate body
+    DefinitionCollectionWithTypeIndex(GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield> &&);
+    // No separate body
+    GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield> & operator=(const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield> &);
+    // No separate body
+    GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield> & operator=(GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield> &&);
+    // XP2 declaration 0x2247810
+    ~DefinitionCollectionWithTypeIndex();
+    // XP2 declaration 0x22a6790
+    void clear();
+    // XP2 declaration 0x231a160
+    void reserve(uint32_t count);
+    // XP2 declaration 0x231a1a0
+    void push_back(GameCore::Definition::Yield * value);
+    // XP2 declaration 0x231f470
+    GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::iterator begin();
+    // XP2 declaration 0x2003a20
+    GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::const_iterator begin() const;
+    // No separate body
+    GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::const_iterator cbegin() const;
+    // XP2 declaration 0x231f480
+    GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::iterator end();
+    // XP2 declaration 0x2003a30
+    GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::const_iterator end() const;
+    // No separate body
+    GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::const_iterator cend() const;
+    // XP2 declaration 0x1fe47a0  stock catalog-lookup
+    const GameCore::Definition::Yield * At(uint32_t index) const;
+    // XP2 declaration 0x21100d0
+    const GameCore::Definition::Yield * AtRow(int32_t rowid) const;
+    // No separate body
+    const GameCore::Definition::Yield * Find(const char *) const;
+    // No separate body
+    int32_t FindIndex(const char *) const;
+    // XP2 declaration 0x1fe8430  stock catalog-lookup
+    uint32_t size() const;
+    // XP2 declaration 0x1fe2360  stock catalog-lookup
+    uint32_t GetCount() const;
+private:
+    std::__1::vector<GameCore::Definition::Yield *, std::__1::allocator<GameCore::Definition::Yield *> > m_Definitions;  // offset 0x0
+    std::__1::vector<GameCore::Definition::Yield *, std::__1::allocator<GameCore::Definition::Yield *> > m_DefinitionsByHash;  // offset 0x18
+};
+}
+#endif // XP2 scaffold

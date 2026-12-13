@@ -45,7 +45,6 @@ private:
     std::function<void()> unsubscribe;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Game::Stats
 public:
     // XP2 declaration 0x2a1b730  stock game-access

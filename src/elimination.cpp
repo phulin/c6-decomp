@@ -378,35 +378,35 @@ std::shared_ptr<victory::RequirementSet> World::GetRequirementSet(
 #if 0 // XP2 scaffold
 // GameCore::Rules::Players::Instance
 // XP2 pending 0x2bf2000
-GameCore::Rules::Players::Instance::~Instance() {
+c6::elimination::PlayerRules::~PlayerRules() {
     throw "TODO: reconstruct 0x2bf2000";
 }
 // XP2 pending 0x2bf13b0
-GameCore::Rules::Players::Instance::Instance() {
+c6::elimination::PlayerRules::PlayerRules() {
     throw "TODO: reconstruct 0x2bf13b0";
 }
 // XP2 pending 0x2bf1380
-bool GameCore::Rules::Players::Instance::IsKindOf(uint uiType) const {
+bool c6::elimination::PlayerRules::IsKindOf(uint uiType) const {
     throw "TODO: reconstruct 0x2bf1380";
 }
 // XP2 pending 0x2bf13a0
-bool GameCore::Rules::Players::Instance::IsFinalKindOf(uint uiType) const {
+bool c6::elimination::PlayerRules::IsFinalKindOf(uint uiType) const {
     throw "TODO: reconstruct 0x2bf13a0";
 }
 // XP2 pending 0x2bf1420
-void GameCore::Rules::Players::Instance::Uninitialize() {
+void c6::elimination::PlayerRules::Uninitialize() {
     throw "TODO: reconstruct 0x2bf1420";
 }
 // XP2 pending 0x2bf13e0
-void GameCore::Rules::Players::Instance::Read(Serialization::IStream & stream) {
+void c6::elimination::PlayerRules::Read(Serialization::IStream & stream) {
     throw "TODO: reconstruct 0x2bf13e0";
 }
 // XP2 pending 0x2bf13f0
-void GameCore::Rules::Players::Instance::Write(Serialization::OStream & stream) {
+void c6::elimination::PlayerRules::Write(Serialization::OStream & stream) {
     throw "TODO: reconstruct 0x2bf13f0";
 }
 // XP2 pending 0x2bf18f0
-Localization::String GameCore::Rules::Players::Instance::GetWarmongerLevel(int iWarmongerPoints) {
+Localization::String c6::elimination::PlayerRules::GetWarmongerLevel(int iWarmongerPoints) {
     throw "TODO: reconstruct 0x2bf18f0";
 }
 #endif // XP2 scaffold

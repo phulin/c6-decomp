@@ -82,7 +82,6 @@ struct AdjustUnitFlankingBonusModifier {
     bool Remove(MeleeUnit&) const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::Effects::AdjustUnitFlankingBonusModifier
 public:
     // XP2 declaration 0x2432f90
@@ -103,7 +102,6 @@ struct AdjustUnitSupportBonusModifier {
     bool Remove(MeleeUnit&) const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::Effects::AdjustUnitSupportBonusModifier
 public:
     // XP2 declaration 0x2433750
@@ -160,7 +158,6 @@ struct StrengthProposal : ProposedCombat {
     void AdjustPlayerStrengthModifier(std::int32_t player, std::int32_t amount);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::ProposedCombat
 public:
     // XP2 declaration 0x242ff60  stock constructor
@@ -187,7 +184,6 @@ private:
     StrengthProposal info_;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::Objects::ProposedCombat
 public:
     // XP2 declaration 0x23ef200
@@ -233,7 +229,6 @@ private:
     std::map<ParticipantID, Event> by_unit_{};
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::CombatProposals
 public:
     // XP2 declaration 0x23ca3a0

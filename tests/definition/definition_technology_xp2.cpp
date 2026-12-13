@@ -67,3 +67,17 @@ void test_0x231e8c0() {
     throw "TODO: verify 0x231e8c0";
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::Technology_XP2CollectionBuilder
+// XP2 test 0x2219bc0
+void test_0x2219bc0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2219bc0";
+}
+// XP2 test 0x2219bd0
+void test_0x2219bd0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2219bd0";
+}
+#endif // XP2 scaffold

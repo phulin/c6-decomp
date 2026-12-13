@@ -228,7 +228,6 @@ struct UnitExperience {
     void SetLevelAndExperience(std::int32_t new_level, std::int32_t experience);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Unit::Experience
 public:
     // XP2 declaration 0x2c3b410
@@ -268,7 +267,6 @@ struct MissionHistoryRecord {
     bool operator==(const MissionHistoryRecord&) const = default;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Player::MissionHistoryRecord
 public:
     // XP2 declaration 0x2af5460
@@ -357,7 +355,6 @@ struct PlayerEspionage {
     [[nodiscard]] const TurnUnit* GetNextPursuedSpy(std::span<const SpyDecisionUnit> majors) const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Player::Espionage
 public:
     // XP2 declaration 0x2af0700  stock constructor

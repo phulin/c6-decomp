@@ -1817,26 +1817,6 @@ uint c6::initialization::LayeredPlotCoord::GetLayerID() const {
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// GameCore::Map::ComponentIDFixedVector
-// XP2 pending 0x24272d0
-GameCore::Map::ComponentIDFixedVector::ComponentIDFixedVector(const GameCore::Map::ComponentIDFixedVector &) {
-    throw "TODO: reconstruct 0x24272d0";
-}
-// XP2 pending 0x27c4560
-GameCore::Map::ComponentIDFixedVector & GameCore::Map::ComponentIDFixedVector::operator=(const GameCore::Map::ComponentIDFixedVector &) {
-    throw "TODO: reconstruct 0x27c4560";
-}
-// XP2 pending 0x2a4eec0
-GameCore::Map::ComponentIDFixedVector::ComponentIDFixedVector() {
-    throw "TODO: reconstruct 0x2a4eec0";
-}
-// XP2 pending 0x2bf1050
-void GameCore::Map::ComponentIDFixedVector::Add(const GameCore::Player::ComponentID & kInfo) {
-    throw "TODO: reconstruct 0x2bf1050";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
 // GameCore::Map::SparseComponentIDGrid
 // XP2 pending 0x2a4df00
 c6::initialization::UnitLayer::UnitLayer() {
@@ -1909,25 +1889,17 @@ AutoVariableString c6::initialization::UnitContainer::toString() const {
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// GameCore::Rules::Units::Shared::Instance
-// XP2 pending 0x26ae910
-GameCore::Rules::Units::Shared::Instance::Instance() {
-    throw "TODO: reconstruct 0x26ae910";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
 // GameCore::Unit::IInstance
 // XP2 pending 0x2c1c590
-c6::initialization::StartingUnit::~StartingUnit() {
+GameCore::Unit::IInstance::~IInstance() {
     throw "TODO: reconstruct 0x2c1c590";
 }
 // XP2 pending 0x2c1c630
-c6::initialization::StartingUnit::~StartingUnit() {
+GameCore::Unit::IInstance::~IInstance() {
     throw "TODO: reconstruct 0x2c1c630";
 }
 // XP2 pending 0x2c1c760
-bool c6::initialization::StartingUnit::IsAI() const {
+bool GameCore::Unit::IInstance::IsAI() const {
     throw "TODO: reconstruct 0x2c1c760";
 }
 #endif // XP2 scaffold
@@ -2081,5 +2053,17 @@ GameCore::Utilities::WeightedVector<int, 50>::WeightedElement::WeightedElement()
 // XP2 pending 0x2b55e70
 GameCore::Utilities::WeightedVector<int, 50>::WeightedElement::WeightedElement(const GameCore::Utilities::WeightedVector<int, 50>::WeightedElement & source) {
     throw "TODO: reconstruct 0x2b55e70";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::CInstance
+// XP2 pending 0x2c12ad0
+GameCore::Unit::CInstance::~CInstance() {
+    throw "TODO: reconstruct 0x2c12ad0";
+}
+// XP2 pending 0x2c12b40
+GameCore::Unit::CInstance::~CInstance() {
+    throw "TODO: reconstruct 0x2c12b40";
 }
 #endif // XP2 scaffold

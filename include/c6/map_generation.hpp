@@ -29,7 +29,6 @@ struct StartPositions {
     void SetStartPosition(Id plot, Civilization);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Map::StartPosInfo
 public:
     // XP2 declaration 0x2d14250

@@ -493,27 +493,27 @@ void c6::influence::Government::ResolveProperties(Database::IDatabaseQuery1 * pQ
 #if 0 // XP2 scaffold
 // GameCore::Player::Influence
 // XP2 pending 0x2b34030
-GameCore::Player::Influence::~Influence() {
+c6::influence::PlayerInfluence::~PlayerInfluence() {
     throw "TODO: reconstruct 0x2b34030";
 }
 // XP2 pending 0x2b25870
-GameCore::Player::Instance & GameCore::Player::Influence::EditPlayer() {
+GameCore::Player::Instance & c6::influence::PlayerInfluence::EditPlayer() {
     throw "TODO: reconstruct 0x2b25870";
 }
 // XP2 pending 0x2b20220
-void GameCore::Player::Influence::InitializeLogging() const {
+void c6::influence::PlayerInfluence::InitializeLogging() const {
     throw "TODO: reconstruct 0x2b20220";
 }
 // XP2 pending 0x2b21550
-void GameCore::Player::Influence::LogTokenGiven(GameCore::PlayerTypes tokenSender, GameCore::PlayerTypes tokenReceiver, bool hadUnique) const {
+void c6::influence::PlayerInfluence::LogTokenGiven(GameCore::PlayerTypes tokenSender, GameCore::PlayerTypes tokenReceiver, bool hadUnique) const {
     throw "TODO: reconstruct 0x2b21550";
 }
 // XP2 pending 0x2b24cc0
-void GameCore::Player::Influence::LogEvent(const char * sEvent, GameCore::PlayerTypes tokenSender, GameCore::PlayerTypes tokenReceiver) const {
+void c6::influence::PlayerInfluence::LogEvent(const char * sEvent, GameCore::PlayerTypes tokenSender, GameCore::PlayerTypes tokenReceiver) const {
     throw "TODO: reconstruct 0x2b24cc0";
 }
 // XP2 pending 0x2b24dc0
-void GameCore::Player::Influence::LogUnique(GameCore::PlayerTypes tokenSender, GameCore::PlayerTypes tokenReceiver, bool hadUnique) const {
+void c6::influence::PlayerInfluence::LogUnique(GameCore::PlayerTypes tokenSender, GameCore::PlayerTypes tokenReceiver, bool hadUnique) const {
     throw "TODO: reconstruct 0x2b24dc0";
 }
 #endif // XP2 scaffold

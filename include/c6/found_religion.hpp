@@ -54,7 +54,6 @@ private:
     initialization::StartingUnit& Actor(const ops::Manager&) const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Unit::Operations::FoundReligion
 public:
     // XP2 declaration 0x2d9f010

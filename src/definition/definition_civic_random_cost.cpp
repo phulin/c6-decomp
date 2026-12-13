@@ -62,3 +62,15 @@ void GameCore::Definition::CivicRandomCostCivicReferencePropertyBuilder::AssignP
     throw "TODO: reconstruct 0x22896b0";
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::CivicRandomCostCollectionBuilder
+// XP2 pending 0x21ef7e0
+const char * GameCore::Definition::CivicRandomCostCollectionBuilder::GetBuilderCountSql() {
+    throw "TODO: reconstruct 0x21ef7e0";
+}
+// XP2 pending 0x21ef7f0
+const char * GameCore::Definition::CivicRandomCostCollectionBuilder::GetBuilderSql() {
+    throw "TODO: reconstruct 0x21ef7f0";
+}
+#endif // XP2 scaffold

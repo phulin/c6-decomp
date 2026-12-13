@@ -540,23 +540,23 @@ bool Manager::FindNewPath(CityID from, CityID to, Path& path) const {
 #if 0 // XP2 scaffold
 // GameCore::Trade::Movement
 // XP2 pending 0x2c0f420
-GameCore::Trade::Movement::Movement() {
+c6::trade::Movement::Movement() {
     throw "TODO: reconstruct 0x2c0f420";
 }
 // XP2 pending 0x2c0f440
-GameCore::Trade::Movement::~Movement() {
+c6::trade::Movement::~Movement() {
     throw "TODO: reconstruct 0x2c0f440";
 }
 // XP2 pending 0x26677e0
-GameCore::Trade::Movement & GameCore::Trade::Movement::GetInstance() {
+GameCore::Trade::Movement & c6::trade::Movement::GetInstance() {
     throw "TODO: reconstruct 0x26677e0";
 }
 // XP2 pending 0x2bfd3a0
-GameCore::Trade::Movement & GameCore::Trade::Movement::Edit() {
+GameCore::Trade::Movement & c6::trade::Movement::Edit() {
     throw "TODO: reconstruct 0x2bfd3a0";
 }
 // XP2 pending 0x2c10730
-int GameCore::Trade::Movement::PathHeuristic(int iFromX, int iFromY, int iToX, int iToY, GameCore::FixedPoint cost) {
+int c6::trade::Movement::PathHeuristic(int iFromX, int iFromY, int iToX, int iToY, GameCore::FixedPoint cost) {
     throw "TODO: reconstruct 0x2c10730";
 }
 #endif // XP2 scaffold

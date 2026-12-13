@@ -184,7 +184,6 @@ struct Results {
     void SetEra(Slot, Id);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Combat::Results
 public:
     // XP2 declaration 0x21678e0

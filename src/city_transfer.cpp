@@ -2048,39 +2048,15 @@ const c6::city_transfer::Destroy::ClassParameters * c6::city_transfer::Destroy::
 #if 0 // XP2 scaffold
 // GameCore::City::Commands::XP1::Destroy
 // XP2 pending 0x2820640
-GameCore::City::Commands::XP1::Destroy::~Destroy() {
+c6::city_transfer::Destroy::~Destroy() {
     throw "TODO: reconstruct 0x2820640";
 }
 // XP2 pending 0x281ff30
-GameCore::City::Commands::XP1::Destroy * GameCore::City::Commands::XP1::Destroy::Create() {
+GameCore::City::Commands::XP1::Destroy * c6::city_transfer::Destroy::Create() {
     throw "TODO: reconstruct 0x281ff30";
 }
 // XP2 pending 0x281ffa0
-GameCore::City::Commands::XP1::Destroy::Destroy() {
+c6::city_transfer::Destroy::Destroy() {
     throw "TODO: reconstruct 0x281ffa0";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::City::Manager
-// XP2 pending 0x28bc470
-FAutoArchive * GameCore::City::Manager::CreateCity(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData) {
-    throw "TODO: reconstruct 0x28bc470";
-}
-// XP2 pending 0x28bc500
-bool GameCore::City::Manager::DestroyCity(FAutoArchiveHeader & destroyArchive) {
-    throw "TODO: reconstruct 0x28bc500";
-}
-// XP2 pending 0x28bc600
-FAutoArchive * GameCore::City::Manager::CreateDistrict(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData) {
-    throw "TODO: reconstruct 0x28bc600";
-}
-// XP2 pending 0x28bc690
-bool GameCore::City::Manager::DestroyDistrict(FAutoArchiveHeader & destroyArchive) {
-    throw "TODO: reconstruct 0x28bc690";
-}
-// XP2 pending 0x28ba220
-uint GameCore::City::Manager::GetNumOriginalAICities(bool neverHuman) {
-    throw "TODO: reconstruct 0x28ba220";
 }
 #endif // XP2 scaffold

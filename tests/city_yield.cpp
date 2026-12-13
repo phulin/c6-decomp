@@ -562,22 +562,3 @@ void test_0x2195000() {
     throw "TODO: verify 0x2195000";
 }
 #endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Rules::Economic::Shared::Instance
-// XP2 test 0x26ad940
-void test_0x26ad940() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x26ad940";
-}
-// XP2 test 0x26ad9e0
-void test_0x26ad9e0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x26ad9e0";
-}
-// XP2 test 0x26ada80
-void test_0x26ada80() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x26ada80";
-}
-#endif // XP2 scaffold

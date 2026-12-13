@@ -205,7 +205,6 @@ struct Item {
     virtual void DoTurn(Id deal_id) = 0;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Diplomacy::Deal::Item::Instance
 public:
     // XP2 declaration 0x2c71d80
@@ -272,7 +271,6 @@ private:
     std::optional<GoldDealKey> lookup_;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Diplomacy::Deal::Item::Gold
 public:
     // XP2 declaration 0x2c70ec0
@@ -325,7 +323,6 @@ struct Resources final : Item {
     void Revoke();
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Diplomacy::Deal::Item::Resources
 public:
     // XP2 declaration 0x2c72d70
@@ -530,7 +527,6 @@ private:
     std::vector<Id> candidate_order_;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Diplomacy::Deal::Manager
 public:
     // XP2 declaration 0x2c75ae0

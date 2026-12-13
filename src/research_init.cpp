@@ -1241,26 +1241,6 @@ void c6::research::BoostManager::PublishTelemetry(const GameCore::Player::Instan
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>
-// XP2 pending 0x297ac90
-GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>::WeightedVector() {
-    throw "TODO: reconstruct 0x297ac90";
-}
-// XP2 pending 0x297ae60
-GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>::~WeightedVector() {
-    throw "TODO: reconstruct 0x297ae60";
-}
-// XP2 pending 0x297ad10
-unsigned int GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>::push_back(const FixedPointT<8> & element, int iWeight) {
-    throw "TODO: reconstruct 0x297ad10";
-}
-// XP2 pending 0x297ad60
-int GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>::size() const {
-    throw "TODO: reconstruct 0x297ad60";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
 // GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>::WeightedElement
 // XP2 pending 0x297f860
 GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>::WeightedElement::WeightedElement() {

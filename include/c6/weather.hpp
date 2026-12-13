@@ -259,7 +259,6 @@ struct Manager {
     void ContinueEvents(Id turn, Random&);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Game::Climate::ClimateData
 public:
     // XP2 declaration 0x2730df0

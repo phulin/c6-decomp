@@ -33,24 +33,124 @@ struct Component {
 struct UnitRules final : Component {
     Hash last_read_version = 0;
     void Initialize() override;
+
+#if 0 // XP2 scaffold
+// GameCore::Rules::Units::Instance
+// Native base: public GameCore::Rules::Units::Shared::Instance
+// Native base: public GameCore::Rules::IInstance
+// Native 0x8: uint m_uiLastReadVersion;
+public:
+    // XP2 declaration 0x2bf56c0
+    virtual ~UnitRules();  // virtual slot 0
+    // XP2 declaration 0x2bf3fe0
+    UnitRules();
+    // XP2 declaration 0x2bf3fb0
+    virtual bool IsKindOf(uint uiType) const;  // virtual slot 2
+    // XP2 declaration 0x2bf3fd0
+    virtual bool IsFinalKindOf(uint uiType) const;  // virtual slot 3
+    // XP2 declaration 0x2bf56e0
+    virtual uint GetID() const;  // virtual slot 4
+    // XP2 declaration 0x2bf4040
+    virtual void InitializePostLoad();  // virtual slot 6
+    // XP2 declaration 0x2bf4050
+    virtual void Uninitialize();  // virtual slot 7
+    // XP2 declaration 0x2bf4010
+    virtual void Read(Serialization::IStream & stream);  // virtual slot 8
+    // XP2 declaration 0x2bf4020
+    virtual void Write(Serialization::OStream & stream);  // virtual slot 9
+#endif // XP2 scaffold
 };
 
 struct DistrictRules final : Component {
     Hash last_read_version = 0;
     void Initialize() override;
     void InitializePostLoad() override;
+
+#if 0 // XP2 scaffold
+// GameCore::Rules::Districts::Instance
+// Native base: public GameCore::Rules::Districts::Shared::Instance
+// Native base: public GameCore::Rules::IInstance
+// Native 0x8: uint m_uiLastReadVersion;
+public:
+    // XP2 declaration 0x2be2d50
+    virtual ~DistrictRules();  // virtual slot 0
+    // XP2 declaration 0x2be2c50
+    DistrictRules();
+    // XP2 declaration 0x2be2c20
+    virtual bool IsKindOf(uint uiType) const;  // virtual slot 2
+    // XP2 declaration 0x2be2c40
+    virtual bool IsFinalKindOf(uint uiType) const;  // virtual slot 3
+    // XP2 declaration 0x2be2d70
+    virtual uint GetID() const;  // virtual slot 4
+    // XP2 declaration 0x2be2cc0
+    virtual void Uninitialize();  // virtual slot 7
+    // XP2 declaration 0x2be2c80
+    virtual void Read(Serialization::IStream & stream);  // virtual slot 8
+    // XP2 declaration 0x2be2c90
+    virtual void Write(Serialization::OStream & stream);  // virtual slot 9
+#endif // XP2 scaffold
 };
 
 struct ImprovementRules final : Component {
     Hash last_read_version = 0;
     void Initialize() override;
     void InitializePostLoad() override;
+
+#if 0 // XP2 scaffold
+// GameCore::Rules::Improvements::Instance
+// Native base: public GameCore::Rules::Improvements::Shared::Instance
+// Native base: public GameCore::Rules::IInstance
+// Native 0x8: uint m_uiLastReadVersion;
+public:
+    // XP2 declaration 0x2bec190
+    virtual ~ImprovementRules();  // virtual slot 0
+    // XP2 declaration 0x2bea8f0
+    ImprovementRules();
+    // XP2 declaration 0x2bea8c0
+    virtual bool IsKindOf(uint uiType) const;  // virtual slot 2
+    // XP2 declaration 0x2bea8e0
+    virtual bool IsFinalKindOf(uint uiType) const;  // virtual slot 3
+    // XP2 declaration 0x2bec1b0
+    virtual uint GetID() const;  // virtual slot 4
+    // XP2 declaration 0x2bea960
+    virtual void Uninitialize();  // virtual slot 7
+    // XP2 declaration 0x2bea920
+    virtual void Read(Serialization::IStream & stream);  // virtual slot 8
+    // XP2 declaration 0x2bea930
+    virtual void Write(Serialization::OStream & stream);  // virtual slot 9
+#endif // XP2 scaffold
 };
 
 struct YieldRules final : Component {
     Hash last_read_version = 0;
     void Initialize() override;
     void InitializePostLoad() override;
+
+#if 0 // XP2 scaffold
+// GameCore::Rules::Yields::Instance
+// Native base: public GameCore::Rules::Yields::Shared::Instance
+// Native base: public GameCore::Rules::IInstance
+// Native 0x8: uint m_uiLastReadVersion;
+public:
+    // XP2 declaration 0x2bf6ba0
+    virtual ~YieldRules();  // virtual slot 0
+    // XP2 declaration 0x2bf5a30
+    YieldRules();
+    // XP2 declaration 0x2bf5a00
+    virtual bool IsKindOf(uint uiType) const;  // virtual slot 2
+    // XP2 declaration 0x2bf5a20
+    virtual bool IsFinalKindOf(uint uiType) const;  // virtual slot 3
+    // XP2 declaration 0x2bf6bc0
+    virtual uint GetID() const;  // virtual slot 4
+    // XP2 declaration 0x2bf5aa0
+    virtual void Uninitialize();  // virtual slot 7
+    // XP2 declaration 0x2bf5a60
+    virtual void Read(Serialization::IStream & stream);  // virtual slot 8
+    // XP2 declaration 0x2bf5a70
+    virtual void Write(Serialization::OStream & stream);  // virtual slot 9
+    // XP2 declaration 0x2bf6880
+    int GetAdjacencyYield(const GameCore::Map::Plot::Instance * pkPlot, GameCore::PlayerTypes ePlayer, GameCore::IDType cityID, GameCore::DistrictTypes eDistrict, GameCore::YieldTypes eYield);
+#endif // XP2 scaffold
 };
 
 struct EconomicRules final : Component {
@@ -58,6 +158,40 @@ struct EconomicRules final : Component {
     void Initialize() override;
     void InitializePostLoad() override;
     [[nodiscard]] Id GetGoldPerPlayerForEmergency(const eras::GameEras&, Id gold_per_member_per_era) const;
+
+#if 0 // XP2 scaffold
+// GameCore::Rules::Economic::Instance
+// Native base: public GameCore::Rules::Economic::Shared::Instance
+// Native base: public GameCore::Rules::IInstance
+// Native 0x8: uint m_uiLastReadVersion;
+public:
+    // XP2 declaration 0x2be5c70
+    virtual ~EconomicRules();  // virtual slot 0
+    // XP2 declaration 0x2be2e10
+    EconomicRules();
+    // XP2 declaration 0x2be2de0
+    virtual bool IsKindOf(uint uiType) const;  // virtual slot 2
+    // XP2 declaration 0x2be2e00
+    virtual bool IsFinalKindOf(uint uiType) const;  // virtual slot 3
+    // XP2 declaration 0x2be5c90
+    virtual uint GetID() const;  // virtual slot 4
+    // XP2 declaration 0x2be2e70
+    virtual void Uninitialize();  // virtual slot 7
+    // XP2 declaration 0x2be2e30
+    virtual void Read(Serialization::IStream & stream);  // virtual slot 8
+    // XP2 declaration 0x2be2e40
+    virtual void Write(Serialization::OStream & stream);  // virtual slot 9
+    // XP2 declaration 0x2be36f0
+    bool IsPopulationDistrict(GameCore::DistrictTypes eDistrict);
+    // XP2 declaration 0x2be3930
+    int AdjustForGameSpeedInverted(int iStandardSpeedValue);
+    // XP2 declaration 0x2be52f0
+    int GetFavorForEmergency();
+    // XP2 declaration 0x2be5300
+    int GetPlayerFavorForMemberSucceedEmergency(GameCore::PlayerTypes ePlayer);
+    // XP2 declaration 0x2be5350
+    int GetPlayerFavorForTargetSucceedEmergency(GameCore::PlayerTypes ePlayer);
+#endif // XP2 scaffold
 };
 
 using Factory = std::function<std::unique_ptr<Component>()>;
@@ -83,7 +217,6 @@ struct RuleManager {
     void Uninitialize();
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Rules::Manager
 public:
     // XP2 declaration 0x2bec830
@@ -297,7 +430,6 @@ struct XP2Game final : Game {
     void RegisterComponents() override;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::XP2::Game::Instance
 public:
     // XP2 declaration 0x2d787c0
@@ -329,31 +461,27 @@ public:
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::Rules::Yields::Instance
-namespace GameCore::Rules::Yields {
-class Instance : public GameCore::Rules::Yields::Shared::Instance, public GameCore::Rules::IInstance {
+// GameCore::Rules::Economic::Shared::Instance
+namespace GameCore::Rules::Economic::Shared {
+class Instance {
 public:
-    // XP2 declaration 0x2bf6ba0
-    virtual ~Instance();  // virtual slot 0
-    // XP2 declaration 0x2bf5a30
+    // XP2 declaration 0x26ad940
+    static uint GetUnitCostGroup(GameCore::UnitTypes eUnit);
+    // XP2 declaration 0x26ad9e0
+    static uint GetBuildingCostGroup(GameCore::BuildingTypes eBuilding);
+    // XP2 declaration 0x26ada80
+    static uint GetDistrictCostGroup(GameCore::DistrictTypes eDistrict);
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Rules::Units::Shared::Instance
+namespace GameCore::Rules::Units::Shared {
+class Instance {
+public:
+    // XP2 declaration 0x26ae910
     Instance();
-    // XP2 declaration 0x2bf5a00
-    virtual bool IsKindOf(uint uiType) const;  // virtual slot 2
-    // XP2 declaration 0x2bf5a20
-    virtual bool IsFinalKindOf(uint uiType) const;  // virtual slot 3
-    // XP2 declaration 0x2bf6bc0
-    virtual uint GetID() const;  // virtual slot 4
-    // XP2 declaration 0x2bf5aa0
-    virtual void Uninitialize();  // virtual slot 7
-    // XP2 declaration 0x2bf5a60
-    virtual void Read(Serialization::IStream & stream);  // virtual slot 8
-    // XP2 declaration 0x2bf5a70
-    virtual void Write(Serialization::OStream & stream);  // virtual slot 9
-    // XP2 declaration 0x2bf6880
-    int GetAdjacencyYield(const GameCore::Map::Plot::Instance * pkPlot, GameCore::PlayerTypes ePlayer, GameCore::IDType cityID, GameCore::DistrictTypes eDistrict, GameCore::YieldTypes eYield);
-protected:
-    uint m_uiLastReadVersion;  // offset 0x8
 };
 }
 #endif // XP2 scaffold

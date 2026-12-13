@@ -109,6 +109,30 @@ struct Movement {
 
 private:
     std::uint32_t maximum = 1;
+
+#if 0 // XP2 scaffold
+// GameCore::Trade::Movement
+// Native 0x0: GameCore::Map::Instance * m_pkParent;
+// Native 0x8: GameCore::Trade::Movement::PathFinderArray m_kPathFinders;
+// Native 0x20: uint m_uiMaxPathFinders;
+public:
+    // XP2 declaration 0x2c0f420
+    Movement();
+    // XP2 declaration 0x2c0f440
+    ~Movement();
+    // No separate body
+    static void MoveTo(GameCore::Formation::Instance *, int, int);
+    // No separate body
+    static void MoveTo(GameCore::Formation::Instance *, const GameCore::Map::Plot::Instance *);
+    // XP2 declaration 0x26677e0
+    static GameCore::Trade::Movement & GetInstance();
+    // No separate body
+    static const GameCore::Trade::Movement & Get();
+    // XP2 declaration 0x2bfd3a0  stock game-access
+    static GameCore::Trade::Movement & Edit();
+    // XP2 declaration 0x2c10730
+    int PathHeuristic(int iFromX, int iFromY, int iToX, int iToY, GameCore::FixedPoint cost);
+#endif // XP2 scaffold
 };
 
 struct PathfinderCachingJob {
@@ -147,43 +171,6 @@ struct JobSet {
 };
 
 } // namespace c6::trade
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::Trade::Movement
-namespace GameCore::Trade {
-class Movement {
-private:
-    enum class Modifiers : int { NO_MODIFIERS = 0, };
-public:
-    // XP2 declaration 0x2c0f420
-    Movement();
-    // XP2 declaration 0x2c0f440
-    ~Movement();
-    // No separate body
-    static void MoveTo(GameCore::Formation::Instance *, int, int);
-    // No separate body
-    static void MoveTo(GameCore::Formation::Instance *, const GameCore::Map::Plot::Instance *);
-    // XP2 declaration 0x26677e0
-    static GameCore::Trade::Movement & GetInstance();
-    // No separate body
-    static const GameCore::Trade::Movement & Get();
-    // XP2 declaration 0x2bfd3a0  stock game-access
-    static GameCore::Trade::Movement & Edit();
-    // XP2 declaration 0x2c10730
-    int PathHeuristic(int iFromX, int iFromY, int iToX, int iToY, GameCore::FixedPoint cost);
-protected:
-    GameCore::Map::Instance * m_pkParent;  // offset 0x0
-private:
-    using MovementPathFinderPtr = std::__1::unique_ptr<GameCore::Trade::MovementPathFinder, std::__1::default_delete<GameCore::Trade::MovementPathFinder> >;
-    using PathFinderArray = std::__1::vector<std::__1::unique_ptr<GameCore::Trade::MovementPathFinder, std::__1::default_delete<GameCore::Trade::MovementPathFinder> >, std::__1::allocator<std::__1::unique_ptr<GameCore::Trade::MovementPathFinder, std::__1::default_delete<GameCore::Trade::MovementPathFinder> > > >;
-protected:
-    GameCore::Trade::Movement::PathFinderArray m_kPathFinders;  // offset 0x8
-    uint m_uiMaxPathFinders;  // offset 0x20
-    static GameCore::Trade::Movement ms_kInstance;
-};
-}
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Trade::PathfinderCachingJob::WorkEntry

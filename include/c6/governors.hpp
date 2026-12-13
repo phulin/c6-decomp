@@ -198,7 +198,6 @@ struct AdjustChangeResourcePowerProvidedGovernor {
     bool Remove(Governors&, Instance&) const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::Effects::AdjustChangeResourcePowerProvidedGovernor
 public:
     // XP2 declaration 0x2437570
@@ -219,7 +218,6 @@ struct AdjustCityCanPurchaseDistricts {
     bool Remove(Governors&, Site&) const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::Effects::AdjustCityCanPurchaseDistricts
 public:
     // XP2 declaration 0x2435a50
@@ -240,7 +238,6 @@ struct AdjustCanFaithPurchaseDistricts {
     bool Remove(Governors&, Instance&) const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::Effects::AdjustCanFaithPurchaseDistricts
 public:
     // XP2 declaration 0x2437550
@@ -261,7 +258,6 @@ struct AdjustExtraHealGovernor {
     bool Remove(Governors&, Instance&) const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::Effects::AdjustExtraHealGovernor
 public:
     // XP2 declaration 0x24378f0
@@ -282,7 +278,6 @@ struct AdjustFeatureNoImprovementAppealGovernor {
     bool Remove(Governors&, Instance&) const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::Effects::AdjustFeatureNoImprovementAppealGovernor
 public:
     // XP2 declaration 0x2437910
@@ -749,7 +744,6 @@ struct Instance {
     void ChangeNeutralizedTurns(Governors&, Int);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Governor::Instance
 public:
     // No separate body
@@ -870,7 +864,6 @@ struct Governors {
     void OnGovernorRemovedFromCity(Instance& g, Site& city) { OnGovernorRemovedFromCity(&g, &city); }
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Player::Governors
 public:
     // XP2 declaration 0x2b09410  stock game-access

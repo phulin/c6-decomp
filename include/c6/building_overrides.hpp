@@ -62,29 +62,3 @@ public:
 };
 
 } // namespace c6::city_transfer
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::Rules::Buildings::Shared::Instance
-namespace GameCore::Rules::Buildings::Shared {
-class Instance {
-public:
-    // XP2 declaration 0x26ac030
-    Instance();
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::Rules::Cities::Shared::Instance
-namespace GameCore::Rules::Cities::Shared {
-class Instance {
-public:
-    // XP2 declaration 0x26ac210
-    Instance();
-    // XP2 declaration 0x26ac590
-    static const GameCore::City::Instance * GetNearestPlayerCity(GameCore::PlayerTypes ePlayer, GameCore::PlotCoord kLocation, int iMaxDistance);
-};
-}
-#endif // XP2 scaffold

@@ -1951,3 +1951,67 @@ const GameCore::Player::Instance & c6::FreeCitiesManager::GetPlayer() const {
     throw "TODO: reconstruct 0x2cead50";
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Barbarian::ClansManager
+// XP2 pending 0x283b040
+c6::Clans::~Clans() {
+    throw "TODO: reconstruct 0x283b040";
+}
+// XP2 pending 0x283b160
+GameCore::Barbarian::ClansManager & c6::Clans::operator=(GameCore::Barbarian::ClansManager &&) {
+    throw "TODO: reconstruct 0x283b160";
+}
+// XP2 pending 0x2636e20
+c6::Clans::Clans() {
+    throw "TODO: reconstruct 0x2636e20";
+}
+// XP2 pending 0x263c5c0
+void c6::Clans::LogEvent(int iTribeIndex, String::Basic sEvent) {
+    throw "TODO: reconstruct 0x263c5c0";
+}
+// XP2 pending 0x2638c40
+GameCore::BarbarianTribeTypes c6::Clans::SelectTribeTypeForPlot(GameCore::Map::Plot::Instance * pkPlot) const {
+    throw "TODO: reconstruct 0x2638c40";
+}
+// XP2 pending 0x2638d60
+int c6::Clans::GetTribePriorityForPlot(GameCore::BarbarianTribeTypes eTribeType, GameCore::Map::Plot::Instance * pkPlot) const {
+    throw "TODO: reconstruct 0x2638d60";
+}
+// XP2 pending 0x2638ec0
+bool c6::Clans::TestBarbarianTribeMapCondition(GameCore::Definition::BarbarianTribe_MapConditionSet * pkSetInfo, GameCore::Map::Plot::Instance * pkPlot) {
+    throw "TODO: reconstruct 0x2638ec0";
+}
+// XP2 pending 0x263a260
+GameCore::TechTypes c6::Clans::GetBestTechStealForTribe(GameCore::Barbarian::Instance * pkTribe) const {
+    throw "TODO: reconstruct 0x263a260";
+}
+// XP2 pending 0x263c7a0
+AutoVariableString c6::Clans::toString() const {
+    throw "TODO: reconstruct 0x263c7a0";
+}
+// XP2 pending 0x263b250
+void c6::Clans::OnTribeClaimedUniqueUnit(GameCore::Barbarian::Instance * pkTribe, GameCore::UnitTypes eUnit) {
+    throw "TODO: reconstruct 0x263b250";
+}
+// XP2 pending 0x263b140
+void c6::Clans::OnTribeStoleTech(GameCore::Barbarian::Instance * pkTribe, GameCore::TechTypes eTech) {
+    throw "TODO: reconstruct 0x263b140";
+}
+// XP2 pending 0x263b360
+void c6::Clans::OnTribeConvertedToCiv(GameCore::Barbarian::Instance * pkTribe, GameCore::PlayerTypes ePlayer) {
+    throw "TODO: reconstruct 0x263b360";
+}
+// XP2 pending 0x263c460
+void c6::Clans::OnGameTurnEnded(uint uiCurrentTurn) {
+    throw "TODO: reconstruct 0x263c460";
+}
+// XP2 pending 0x26376a0
+void c6::Clans::InitializeLogging() {
+    throw "TODO: reconstruct 0x26376a0";
+}
+// XP2 pending 0x2638560
+void c6::Clans::LogStats() {
+    throw "TODO: reconstruct 0x2638560";
+}
+#endif // XP2 scaffold

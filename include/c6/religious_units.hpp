@@ -86,7 +86,6 @@ private:
     void ChangeCharges(Id& charges, Id delta, ops::Effects&);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Unit::Religion
 public:
     // XP2 declaration 0x2c43e30
@@ -148,7 +147,6 @@ protected:
     void ApplySpread(ops::Manager&, ops::StartData&, bool per_population) const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Unit::Operations::SpreadReligion
 public:
     // XP2 declaration 0x2dadae0
@@ -171,7 +169,6 @@ struct RemoveHeresy : SpreadReligion {
                   bool visible_only) const override;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Unit::Operations::RemoveHeresy
 public:
     // XP2 declaration 0x2da9ce0
@@ -189,7 +186,6 @@ struct SpreadReligion : religious_units::SpreadReligion {
     void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Unit::Operations::XP2::SpreadReligion
 public:
     // XP2 declaration 0x2dc8cd0

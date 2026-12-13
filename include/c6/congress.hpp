@@ -140,7 +140,6 @@ struct Player {
     void ChangeResolutionEffectRefundPercent(Int resolution, Int option, Int amount);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Player::Congress
 public:
     // XP2 declaration 0x2a65990  stock game-access
@@ -908,7 +907,6 @@ struct Emergency {
     [[nodiscard]] Int GetPlayerTier(Int player) const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Emergency::Instance
 public:
     // XP2 declaration 0x2938d80  stock constructor
@@ -1057,7 +1055,6 @@ private:
     world::Congress* parent = nullptr;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Congress::Manager
 public:
     // XP2 declaration 0x2c49cc0  stock game-access
@@ -1130,77 +1127,6 @@ public:
 Int RemoveAtRandom(std::vector<Int>& pool, Random& gameplay);
 
 } // namespace c6::congress
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::Utilities::WeightedVector<GameCore::ResolutionTypes, 1>
-namespace GameCore::Utilities {
-class WeightedVector<GameCore::ResolutionTypes, 1> {
-private:
-    /* template argument T = GameCore::ResolutionTypes */
-    /* template argument Nui = 1 */
-    struct WeightedElement;
-    using ItemVectorType = Types::InlineVector<GameCore::Utilities::WeightedVector<GameCore::ResolutionTypes, 1>::WeightedElement, 1>;
-    using iterator = GameCore::Utilities::WeightedVector<GameCore::ResolutionTypes, 1>::WeightedElement *;
-    using const_iterator = const GameCore::Utilities::WeightedVector<GameCore::ResolutionTypes, 1>::WeightedElement *;
-public:
-    // XP2 declaration 0x2c4f370
-    WeightedVector();
-    // XP2 declaration 0x2c4f680
-    ~WeightedVector();
-    // No separate body
-    const GameCore::ResolutionTypes & GetElement(unsigned int) const;
-    // No separate body
-    int GetWeight(unsigned int) const;
-    // No separate body
-    void IncreaseWeight(unsigned int, int);
-    // No separate body
-    void SetWeight(unsigned int, int);
-    // No separate body
-    int GetTotalWeight();
-    // XP2 declaration 0x2c4f390
-    unsigned int push_back(const GameCore::ResolutionTypes & element, int iWeight);
-    // No separate body
-    void clear();
-    // No separate body
-    void resize(uint);
-    // No separate body
-    void reserve(uint);
-    // XP2 declaration 0x2c4f3d0
-    int size() const;
-    // No separate body
-    GameCore::Utilities::WeightedVector<GameCore::ResolutionTypes, 1>::iterator begin();
-    // No separate body
-    GameCore::Utilities::WeightedVector<GameCore::ResolutionTypes, 1>::const_iterator begin() const;
-    // No separate body
-    GameCore::Utilities::WeightedVector<GameCore::ResolutionTypes, 1>::iterator end();
-    // No separate body
-    GameCore::Utilities::WeightedVector<GameCore::ResolutionTypes, 1>::const_iterator end() const;
-    // No separate body
-    GameCore::Utilities::WeightedVector<GameCore::ResolutionTypes, 1>::iterator erase(GameCore::Utilities::WeightedVector<GameCore::ResolutionTypes, 1>::iterator);
-    // No separate body
-    void SortItems();
-    // No separate body
-    void StableSortItems();
-    // No separate body
-    GameCore::ResolutionTypes ChooseAbovePercentThreshold(int, GameCore::Random::RandomNumberDelegate *, const char *);
-    // No separate body
-    GameCore::ResolutionTypes ChooseAtRandom(GameCore::Random::RandomNumberDelegate *, const char *);
-    // No separate body
-    GameCore::ResolutionTypes ChooseByWeight(GameCore::Random::RandomNumberDelegate *, const char *);
-    // No separate body
-    GameCore::ResolutionTypes ChooseFromTopChoices(GameCore::IntRange, GameCore::Random::RandomNumberDelegate *, const char *);
-    // No separate body
-    void Read(Serialization::IStream &);
-    // No separate body
-    void Write(Serialization::OStream &) const;
-    // No separate body
-    AutoVariableString toString() const;
-private:
-    GameCore::Utilities::WeightedVector<GameCore::ResolutionTypes, 1>::ItemVectorType m_pItems;  // offset 0x0
-};
-}
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Utilities::WeightedVector<GameCore::ResolutionTypes, 1>::WeightedElement

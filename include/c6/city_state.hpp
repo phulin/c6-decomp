@@ -1,30 +1,6 @@
 #pragma once
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::City::CManager
-namespace GameCore::City {
-class CManager : public GameCore::City::IManager {
-public:
-    // XP2 declaration 0x286e4d0
-    static const char * GetTypeName(const GameCore::District::Instance * pkDistrict);
-    // XP2 declaration 0x286e520
-    static const char * GetTypeName(const GameCore::Player::ComponentID & kID);
-    // XP2 declaration 0x286e550
-    static const char * GetOwnerName(const GameCore::District::Instance * pkDistrict);
-    // XP2 declaration 0x286e650
-    static const char * GetName(const GameCore::Player::ComponentID & kID);
-    // XP2 declaration 0x286e680
-    static const char * GetOwnerName(const GameCore::City::Instance * pkCity);
-    // XP2 declaration 0x286e6c0
-    static const char * GetOwnerName(const GameCore::Player::ComponentID & kID);
-    // XP2 declaration 0x286e5d0
-    static const char * GetOwnerCivilizationAdjective(const GameCore::Player::ComponentID & kID);
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
 // GameCore::City::Instance::BuildingYields
 namespace GameCore::City {
 struct Instance::BuildingYields {
@@ -39,6 +15,25 @@ public:
     BuildingYields();
     GameCore::BuildingTypes m_eBuildingType;  // offset 0x0
     GameCore::YieldIndexList<GameCore::FixedPoint> m_axYields;  // offset 0x8
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::City::Manager
+namespace GameCore::City {
+class Manager : public GameCore::City::CManager {
+public:
+    // XP2 declaration 0x28bc470
+    static FAutoArchive * CreateCity(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
+    // XP2 declaration 0x28bc500
+    static bool DestroyCity(FAutoArchiveHeader & destroyArchive);
+    // XP2 declaration 0x28bc600
+    static FAutoArchive * CreateDistrict(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
+    // XP2 declaration 0x28bc690
+    static bool DestroyDistrict(FAutoArchiveHeader & destroyArchive);
+    // XP2 declaration 0x28ba220
+    static uint GetNumOriginalAICities(bool neverHuman);
 };
 }
 #endif // XP2 scaffold

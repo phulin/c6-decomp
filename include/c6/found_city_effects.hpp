@@ -14,7 +14,6 @@ struct AdjustBorderExpansion {
     bool Remove(Record&) const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::Effects::AdjustBorderExpansion
 public:
     // XP2 declaration 0x2431010
@@ -34,7 +33,6 @@ struct NoCultureBorderExpansion {
     bool Remove(Record&) const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::Effects::NoCultureBorderExpansion
 public:
     // XP2 declaration 0x2438be0
@@ -56,7 +54,6 @@ struct AdjustDisableSettling {
     [[nodiscard]] bool SupportsRemove() const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::Effects::AdjustDisableSettling
 public:
     // XP2 declaration 0x2435dc0
@@ -78,7 +75,6 @@ struct AdjustCityReligionOnCapture {
     [[nodiscard]] bool SupportsRemove() const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::Effects::AdjustCityReligionOnCapture
 public:
     // XP2 declaration 0x2431480
@@ -98,7 +94,6 @@ struct GrantPlot {
     [[nodiscard]] bool SupportsRemove() const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::Effects::GrantPlot
 public:
     // XP2 declaration 0x2434750
@@ -122,6 +117,30 @@ struct PlotYieldBindings {
     void RemoveAllPlotYields(World&);
     modifiers::ModifierSystem* system = nullptr;
     requirements::Signal<const modifiers::Object&> added{};
+
+#if 0 // XP2 scaffold
+// GameEffects::PlotYields
+// Native 0x0: GameEffects::Instance & m_GameEffects;
+// Native 0x8: uint m_Counter;
+// Native 0x10: GameEffects::SignalWithObject m_CollectionItemAddedEvent;
+// Native 0x28: std::__1::vector<unsigned int, GameEffects::Memory::Allocator<unsigned int> > m_ObjectHandles;
+// Native 0x40: GameEffects::ModifierObjectReferenceList m_Objects;
+public:
+    // XP2 declaration 0x23f1790  stock constructor
+    PlotYieldBindings(GameEffects::Instance & gameEffects);
+    // XP2 declaration 0x23f1810
+    ~PlotYieldBindings();
+    // No separate body
+    PlotYieldBindings(const GameEffects::PlotYields &);
+    // No separate body
+    PlotYieldBindings(GameEffects::PlotYields &&);
+    // No separate body
+    GameEffects::PlotYields & operator=(const GameEffects::PlotYields &);
+    // No separate body
+    GameEffects::PlotYields & operator=(GameEffects::PlotYields &&);
+    // XP2 declaration 0x23f1b40
+    GameEffects::ModifierReferenceList GetModifiers(c6::found_city::PlotYieldBindings::Handle handle);
+#endif // XP2 scaffold
 };
 
 // The original city argument and the current owning city can differ.
@@ -140,7 +159,6 @@ struct PlotYieldObject final : modifiers::ModifierObject {
     plot_yield::PlotYieldData data{};
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::Objects::PlotYields
 public:
     // XP2 declaration 0x2438c80
@@ -201,7 +219,6 @@ struct AdjustPlotYield {
     [[nodiscard]] modifiers::Effect Bind() const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::Effects::AdjustPlotYield
 public:
     // XP2 declaration 0x24a7110
@@ -250,7 +267,6 @@ private:
     std::optional<WorkerCityID> key{};
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::Collections::CityPlotYields
 public:
     // XP2 declaration 0x245c440
@@ -276,7 +292,6 @@ private:
     Id owner = -1;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::Collections::PlayerPlotYields
 public:
     // XP2 declaration 0x24640b0
@@ -302,7 +317,6 @@ private:
     Id index = 0;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::Collections::SinglePlotYields
 public:
     // XP2 declaration 0x2465240

@@ -550,39 +550,39 @@ GameCore::Rules::Manager::Entry::Entry() {
 #if 0 // XP2 scaffold
 // GameCore::Rules::Yields::Instance
 // XP2 pending 0x2bf6ba0
-GameCore::Rules::Yields::Instance::~Instance() {
+c6::components::YieldRules::~YieldRules() {
     throw "TODO: reconstruct 0x2bf6ba0";
 }
 // XP2 pending 0x2bf5a30
-GameCore::Rules::Yields::Instance::Instance() {
+c6::components::YieldRules::YieldRules() {
     throw "TODO: reconstruct 0x2bf5a30";
 }
 // XP2 pending 0x2bf5a00
-bool GameCore::Rules::Yields::Instance::IsKindOf(uint uiType) const {
+bool c6::components::YieldRules::IsKindOf(uint uiType) const {
     throw "TODO: reconstruct 0x2bf5a00";
 }
 // XP2 pending 0x2bf5a20
-bool GameCore::Rules::Yields::Instance::IsFinalKindOf(uint uiType) const {
+bool c6::components::YieldRules::IsFinalKindOf(uint uiType) const {
     throw "TODO: reconstruct 0x2bf5a20";
 }
 // XP2 pending 0x2bf6bc0
-uint GameCore::Rules::Yields::Instance::GetID() const {
+uint c6::components::YieldRules::GetID() const {
     throw "TODO: reconstruct 0x2bf6bc0";
 }
 // XP2 pending 0x2bf5aa0
-void GameCore::Rules::Yields::Instance::Uninitialize() {
+void c6::components::YieldRules::Uninitialize() {
     throw "TODO: reconstruct 0x2bf5aa0";
 }
 // XP2 pending 0x2bf5a60
-void GameCore::Rules::Yields::Instance::Read(Serialization::IStream & stream) {
+void c6::components::YieldRules::Read(Serialization::IStream & stream) {
     throw "TODO: reconstruct 0x2bf5a60";
 }
 // XP2 pending 0x2bf5a70
-void GameCore::Rules::Yields::Instance::Write(Serialization::OStream & stream) {
+void c6::components::YieldRules::Write(Serialization::OStream & stream) {
     throw "TODO: reconstruct 0x2bf5a70";
 }
 // XP2 pending 0x2bf6880
-int GameCore::Rules::Yields::Instance::GetAdjacencyYield(const GameCore::Map::Plot::Instance * pkPlot, GameCore::PlayerTypes ePlayer, GameCore::IDType cityID, GameCore::DistrictTypes eDistrict, GameCore::YieldTypes eYield) {
+int c6::components::YieldRules::GetAdjacencyYield(const GameCore::Map::Plot::Instance * pkPlot, GameCore::PlayerTypes ePlayer, GameCore::IDType cityID, GameCore::DistrictTypes eDistrict, GameCore::YieldTypes eYield) {
     throw "TODO: reconstruct 0x2bf6880";
 }
 #endif // XP2 scaffold
@@ -632,5 +632,197 @@ c6::components::XP2Game::~XP2Game() {
 // XP2 pending 0x2d7b7c0
 c6::components::XP2Map::~XP2Map() {
     throw "TODO: reconstruct 0x2d7b7c0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Rules::Districts::Instance
+// XP2 pending 0x2be2d50
+c6::components::DistrictRules::~DistrictRules() {
+    throw "TODO: reconstruct 0x2be2d50";
+}
+// XP2 pending 0x2be2c50
+c6::components::DistrictRules::DistrictRules() {
+    throw "TODO: reconstruct 0x2be2c50";
+}
+// XP2 pending 0x2be2c20
+bool c6::components::DistrictRules::IsKindOf(uint uiType) const {
+    throw "TODO: reconstruct 0x2be2c20";
+}
+// XP2 pending 0x2be2c40
+bool c6::components::DistrictRules::IsFinalKindOf(uint uiType) const {
+    throw "TODO: reconstruct 0x2be2c40";
+}
+// XP2 pending 0x2be2d70
+uint c6::components::DistrictRules::GetID() const {
+    throw "TODO: reconstruct 0x2be2d70";
+}
+// XP2 pending 0x2be2cc0
+void c6::components::DistrictRules::Uninitialize() {
+    throw "TODO: reconstruct 0x2be2cc0";
+}
+// XP2 pending 0x2be2c80
+void c6::components::DistrictRules::Read(Serialization::IStream & stream) {
+    throw "TODO: reconstruct 0x2be2c80";
+}
+// XP2 pending 0x2be2c90
+void c6::components::DistrictRules::Write(Serialization::OStream & stream) {
+    throw "TODO: reconstruct 0x2be2c90";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Rules::Economic::Instance
+// XP2 pending 0x2be5c70
+c6::components::EconomicRules::~EconomicRules() {
+    throw "TODO: reconstruct 0x2be5c70";
+}
+// XP2 pending 0x2be2e10
+c6::components::EconomicRules::EconomicRules() {
+    throw "TODO: reconstruct 0x2be2e10";
+}
+// XP2 pending 0x2be2de0
+bool c6::components::EconomicRules::IsKindOf(uint uiType) const {
+    throw "TODO: reconstruct 0x2be2de0";
+}
+// XP2 pending 0x2be2e00
+bool c6::components::EconomicRules::IsFinalKindOf(uint uiType) const {
+    throw "TODO: reconstruct 0x2be2e00";
+}
+// XP2 pending 0x2be5c90
+uint c6::components::EconomicRules::GetID() const {
+    throw "TODO: reconstruct 0x2be5c90";
+}
+// XP2 pending 0x2be2e70
+void c6::components::EconomicRules::Uninitialize() {
+    throw "TODO: reconstruct 0x2be2e70";
+}
+// XP2 pending 0x2be2e30
+void c6::components::EconomicRules::Read(Serialization::IStream & stream) {
+    throw "TODO: reconstruct 0x2be2e30";
+}
+// XP2 pending 0x2be2e40
+void c6::components::EconomicRules::Write(Serialization::OStream & stream) {
+    throw "TODO: reconstruct 0x2be2e40";
+}
+// XP2 pending 0x2be36f0
+bool c6::components::EconomicRules::IsPopulationDistrict(GameCore::DistrictTypes eDistrict) {
+    throw "TODO: reconstruct 0x2be36f0";
+}
+// XP2 pending 0x2be3930
+int c6::components::EconomicRules::AdjustForGameSpeedInverted(int iStandardSpeedValue) {
+    throw "TODO: reconstruct 0x2be3930";
+}
+// XP2 pending 0x2be52f0
+int c6::components::EconomicRules::GetFavorForEmergency() {
+    throw "TODO: reconstruct 0x2be52f0";
+}
+// XP2 pending 0x2be5300
+int c6::components::EconomicRules::GetPlayerFavorForMemberSucceedEmergency(GameCore::PlayerTypes ePlayer) {
+    throw "TODO: reconstruct 0x2be5300";
+}
+// XP2 pending 0x2be5350
+int c6::components::EconomicRules::GetPlayerFavorForTargetSucceedEmergency(GameCore::PlayerTypes ePlayer) {
+    throw "TODO: reconstruct 0x2be5350";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Rules::Economic::Shared::Instance
+// XP2 pending 0x26ad940
+uint GameCore::Rules::Economic::Shared::Instance::GetUnitCostGroup(GameCore::UnitTypes eUnit) {
+    throw "TODO: reconstruct 0x26ad940";
+}
+// XP2 pending 0x26ad9e0
+uint GameCore::Rules::Economic::Shared::Instance::GetBuildingCostGroup(GameCore::BuildingTypes eBuilding) {
+    throw "TODO: reconstruct 0x26ad9e0";
+}
+// XP2 pending 0x26ada80
+uint GameCore::Rules::Economic::Shared::Instance::GetDistrictCostGroup(GameCore::DistrictTypes eDistrict) {
+    throw "TODO: reconstruct 0x26ada80";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Rules::Improvements::Instance
+// XP2 pending 0x2bec190
+c6::components::ImprovementRules::~ImprovementRules() {
+    throw "TODO: reconstruct 0x2bec190";
+}
+// XP2 pending 0x2bea8f0
+c6::components::ImprovementRules::ImprovementRules() {
+    throw "TODO: reconstruct 0x2bea8f0";
+}
+// XP2 pending 0x2bea8c0
+bool c6::components::ImprovementRules::IsKindOf(uint uiType) const {
+    throw "TODO: reconstruct 0x2bea8c0";
+}
+// XP2 pending 0x2bea8e0
+bool c6::components::ImprovementRules::IsFinalKindOf(uint uiType) const {
+    throw "TODO: reconstruct 0x2bea8e0";
+}
+// XP2 pending 0x2bec1b0
+uint c6::components::ImprovementRules::GetID() const {
+    throw "TODO: reconstruct 0x2bec1b0";
+}
+// XP2 pending 0x2bea960
+void c6::components::ImprovementRules::Uninitialize() {
+    throw "TODO: reconstruct 0x2bea960";
+}
+// XP2 pending 0x2bea920
+void c6::components::ImprovementRules::Read(Serialization::IStream & stream) {
+    throw "TODO: reconstruct 0x2bea920";
+}
+// XP2 pending 0x2bea930
+void c6::components::ImprovementRules::Write(Serialization::OStream & stream) {
+    throw "TODO: reconstruct 0x2bea930";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Rules::Units::Instance
+// XP2 pending 0x2bf56c0
+c6::components::UnitRules::~UnitRules() {
+    throw "TODO: reconstruct 0x2bf56c0";
+}
+// XP2 pending 0x2bf3fe0
+c6::components::UnitRules::UnitRules() {
+    throw "TODO: reconstruct 0x2bf3fe0";
+}
+// XP2 pending 0x2bf3fb0
+bool c6::components::UnitRules::IsKindOf(uint uiType) const {
+    throw "TODO: reconstruct 0x2bf3fb0";
+}
+// XP2 pending 0x2bf3fd0
+bool c6::components::UnitRules::IsFinalKindOf(uint uiType) const {
+    throw "TODO: reconstruct 0x2bf3fd0";
+}
+// XP2 pending 0x2bf56e0
+uint c6::components::UnitRules::GetID() const {
+    throw "TODO: reconstruct 0x2bf56e0";
+}
+// XP2 pending 0x2bf4040
+void c6::components::UnitRules::InitializePostLoad() {
+    throw "TODO: reconstruct 0x2bf4040";
+}
+// XP2 pending 0x2bf4050
+void c6::components::UnitRules::Uninitialize() {
+    throw "TODO: reconstruct 0x2bf4050";
+}
+// XP2 pending 0x2bf4010
+void c6::components::UnitRules::Read(Serialization::IStream & stream) {
+    throw "TODO: reconstruct 0x2bf4010";
+}
+// XP2 pending 0x2bf4020
+void c6::components::UnitRules::Write(Serialization::OStream & stream) {
+    throw "TODO: reconstruct 0x2bf4020";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Rules::Units::Shared::Instance
+// XP2 pending 0x26ae910
+GameCore::Rules::Units::Shared::Instance::Instance() {
+    throw "TODO: reconstruct 0x26ae910";
 }
 #endif // XP2 scaffold

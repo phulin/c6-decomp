@@ -1560,30 +1560,6 @@ void test_0x2d2aca0() {
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// GameCore::Utilities::WeightedVector<GameCore::QuestTypes, 1>
-// XP2 test 0x26a8cb0
-void test_0x26a8cb0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x26a8cb0";
-}
-// XP2 test 0x26a8d90
-void test_0x26a8d90() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x26a8d90";
-}
-// XP2 test 0x26a8cc0
-void test_0x26a8cc0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x26a8cc0";
-}
-// XP2 test 0x26a8d00
-void test_0x26a8d00() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x26a8d00";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
 // GameCore::Utilities::WeightedVector<GameCore::QuestTypes, 1>::WeightedElement
 // XP2 test 0x26ab970
 void test_0x26ab970() {

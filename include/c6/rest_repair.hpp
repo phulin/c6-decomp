@@ -44,7 +44,6 @@ struct RestRepair final : ops::BaseHandler {
     bool CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Unit::Operations::RestRepair
 public:
     // XP2 declaration 0x2dab1d0
@@ -65,7 +64,6 @@ struct Heal final : ops::BaseHandler {
     bool CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Unit::Operations::Heal
 public:
     // XP2 declaration 0x2d9ff80
@@ -84,7 +82,6 @@ struct Sleep final : ops::BaseHandler {
     void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Unit::Operations::Sleep
 public:
     // XP2 declaration 0x2daccd0
@@ -108,7 +105,6 @@ struct Alert final : ops::BaseHandler {
     bool Deactivate(ops::Manager&, const ops::Node&) const override;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Unit::Operations::Alert
 public:
     // XP2 declaration 0x2d95cf0
@@ -132,7 +128,6 @@ struct Fortify final : ops::BaseHandler {
     bool CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Unit::Operations::Fortify
 public:
     // XP2 declaration 0x2d9e0b0

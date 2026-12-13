@@ -1046,27 +1046,3 @@ GameCore::City::Commands::XP2::Purchase::Purchase() {
     throw "TODO: reconstruct 0x2704fd0";
 }
 #endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::City::Gold
-// XP2 pending 0x28887b0
-int GameCore::City::Gold::GetPurchaseCostByHash(GameCore::YieldTypes ePurchaseYield, GameCore::HashID itemHash, GameCore::MilitaryFormationTypes eMilitaryFormation) const {
-    throw "TODO: reconstruct 0x28887b0";
-}
-// XP2 pending 0x2888360
-bool GameCore::City::Gold::IsUnitFaithPurchaseEnabled(GameCore::HashID itemHash) const {
-    throw "TODO: reconstruct 0x2888360";
-}
-// XP2 pending 0x28882b0
-bool GameCore::City::Gold::IsBuildingFaithPurchaseEnabled(GameCore::HashID itemHash) const {
-    throw "TODO: reconstruct 0x28882b0";
-}
-// XP2 pending 0x2888fc0
-bool GameCore::City::Gold::CanPlaceUnitByHash(GameCore::HashID hID) const {
-    throw "TODO: reconstruct 0x2888fc0";
-}
-// XP2 pending 0x28890c0
-AutoVariableString GameCore::City::Gold::toString() const {
-    throw "TODO: reconstruct 0x28890c0";
-}
-#endif // XP2 scaffold

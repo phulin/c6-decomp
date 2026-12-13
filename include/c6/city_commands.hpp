@@ -79,7 +79,6 @@ struct CityCommandRegistry {
         [[nodiscard]] Hash GetHash() const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::City::Commands::BaseHandler
 public:
     // XP2 declaration 0x28198c0
@@ -122,7 +121,6 @@ private:
     std::map<Hash, Id> ids{};
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::City::Commands::Manager
 public:
     // XP2 declaration 0x281b4d0  stock constructor
@@ -188,7 +186,6 @@ struct SetFocus {
     static bool UpdatesEndTurnBlockingState();
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::City::Commands::SetFocus
 public:
     // XP2 declaration 0x28199f0
@@ -212,7 +209,6 @@ struct ManageCitizen {
     static bool UpdatesEndTurnBlockingState();
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::City::Commands::ManageCitizen
 public:
     // XP2 declaration 0x281ace0
@@ -236,7 +232,6 @@ struct SwapTileOwner {
     static bool UpdatesEndTurnBlockingState();
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::City::Commands::SwapTileOwner
 public:
     // XP2 declaration 0x281f0d0

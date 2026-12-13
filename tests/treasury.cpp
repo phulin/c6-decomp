@@ -725,3 +725,32 @@ void test_0x23a9e80() {
     throw "TODO: verify 0x23a9e80";
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::City::Gold
+// XP2 test 0x28887b0
+void test_0x28887b0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x28887b0";
+}
+// XP2 test 0x2888360
+void test_0x2888360() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2888360";
+}
+// XP2 test 0x28882b0
+void test_0x28882b0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x28882b0";
+}
+// XP2 test 0x2888fc0
+void test_0x2888fc0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2888fc0";
+}
+// XP2 test 0x28890c0
+void test_0x28890c0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x28890c0";
+}
+#endif // XP2 scaffold

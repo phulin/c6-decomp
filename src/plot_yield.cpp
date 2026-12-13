@@ -2193,3 +2193,35 @@ String::Basic c6::plot_yield::Rules::GetAdjacencyBonusTooltip(GameCore::PlayerTy
     throw "TODO: reconstruct 0x2a409a0";
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::PlotYieldData
+// XP2 pending 0x23f1c80
+c6::plot_yield::PlotYieldData::PlotYieldData(const GameCore::Map::Plot::Instance * pPlot, const GameCore::City::Instance * pCity, GameCore::ImprovementTypes eImprovementOverride) {
+    throw "TODO: reconstruct 0x23f1c80";
+}
+// XP2 pending 0x243d770
+c6::plot_yield::PlotYieldData::~PlotYieldData() {
+    throw "TODO: reconstruct 0x243d770";
+}
+// XP2 pending 0x23f1ca0
+const GameCore::City::Instance * c6::plot_yield::PlotYieldData::GetCity() const {
+    throw "TODO: reconstruct 0x23f1ca0";
+}
+// XP2 pending 0x23ee2e0
+const GameCore::Map::Plot::Instance * c6::plot_yield::PlotYieldData::GetPlot() const {
+    throw "TODO: reconstruct 0x23ee2e0";
+}
+// XP2 pending 0x2342580
+GameEffects::PlotIndex c6::plot_yield::PlotYieldData::GetPlotIndex() const {
+    throw "TODO: reconstruct 0x2342580";
+}
+// XP2 pending 0x23ee420
+GameCore::PlotCoord c6::plot_yield::PlotYieldData::GetPlotLocation() const {
+    throw "TODO: reconstruct 0x23ee420";
+}
+// XP2 pending 0x23f1ce0
+std::__1::vector<std::__1::tuple<GameCore::YieldTypes, int>, std::__1::allocator<std::__1::tuple<GameCore::YieldTypes, int> > > c6::plot_yield::PlotYieldData::GetPlotYields() const {
+    throw "TODO: reconstruct 0x23f1ce0";
+}
+#endif // XP2 scaffold

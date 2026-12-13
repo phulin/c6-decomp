@@ -35,7 +35,6 @@ void calendar_command(std::istream& input, std::ostream& output);
 } // namespace c6
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Game::Calendar
 namespace GameCore::Game {
 class Calendar {

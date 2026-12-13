@@ -21,7 +21,6 @@ struct Government {
     [[nodiscard]] std::int32_t GetInfluenceTokensPerThreshold() const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Definition::Government
 public:
     // XP2 declaration 0x2235cf0
@@ -249,18 +248,46 @@ struct PlayerInfluence {
 
 private:
     void ApplyGovernment(const Context&, Id player, Id government, int sign, const Observer&);
-};
-
-}  // namespace c6::influence
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Player::Influence
-namespace GameCore::Player {
-class Influence {
+// Native 0x0: FAutoArchiveClassContainer<GameCore::Player::Influence> m_syncArchive;
+// Native 0x98: FAutoVariable<bool, GameCore::Player::Influence> m_isInitialized;
+// Native 0xb0: FAutoVariable<FixedPointT<8>, GameCore::Player::Influence> m_xPointsEarned;
+// Native 0xc8: FAutoVariable<FixedPointT<8>, GameCore::Player::Influence> m_xBasePointsPerTurn;
+// Native 0xe0: FAutoVariable<bool, GameCore::Player::Influence> m_bNotEarningPoints;
+// Native 0xf8: FAutoVariable<int, GameCore::Player::Influence> m_iPointsThreshold;
+// Native 0x110: FAutoVariable<int, GameCore::Player::Influence> m_iTokensPerThreshold;
+// Native 0x128: FAutoVariable<int, GameCore::Player::Influence> m_iTokensToGive;
+// Native 0x140: FAutoVariable<int, GameCore::Player::Influence> m_iDuplicateFirstTokens;
+// Native 0x158: FAutoVariable<int, GameCore::Player::Influence> m_iTokensOnFirstToMeet;
+// Native 0x170: FAutoVariable<int, GameCore::Player::Influence> m_iTokensOnTradeRouteStarted;
+// Native 0x188: FAutoVariable<int, GameCore::Player::Influence> m_iDuplicateTokensWhenRivalGovernment;
+// Native 0x1a0: FAutoVariable<int, GameCore::Player::Influence> m_iDuplicateTokensWhenTradeRouteTo;
+// Native 0x1b8: FAutoVariable<int, GameCore::Player::Influence> m_iDuplicateTokensWhenSameReligion;
+// Native 0x1d0: FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Influence> m_aiTokensReceived;
+// Native 0x200: FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Influence> m_aiVirtualTokensReceived;
+// Native 0x230: FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Influence> m_aiTokensReceivedModifier;
+// Native 0x260: FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Influence> m_aiMaxTokensReceived;
+// Native 0x290: FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Influence> m_aiOpenBordersCount;
+// Native 0x2c0: FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Influence> m_aiLevyDiscountPercent;
+// Native 0x2f0: FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Influence> m_aiCopyLuxuriesCount;
+// Native 0x320: FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Influence> m_aiCopyStrategicsCount;
+// Native 0x350: FAutoVariable<eastl::vector<bool, eastl::allocator>, GameCore::Player::Influence> m_disallowTokensFrom;
+// Native 0x380: FAutoVariable<eastl::vector<FixedPointT<8>, eastl::allocator>, GameCore::Player::Influence> m_axYieldPerGivenToken;
+// Native 0x3b0: FAutoVariable<eastl::vector<FixedPointT<8>, eastl::allocator>, GameCore::Player::Influence> m_axYieldPerTributary;
+// Native 0x3e0: FAutoVariable<eastl::vector<FixedPointT<8>, eastl::allocator>, GameCore::Player::Influence> m_axYieldModifierPerTributary;
+// Native 0x410: FAutoVariable<GameCore::PlayerTypes, GameCore::Player::Influence> m_eSuzerain;
+// Native 0x428: FAutoVariable<int, GameCore::Player::Influence> m_iSuzerainChangedCount;
+// Native 0x440: FAutoVariable<int, GameCore::Player::Influence> m_iSuzerainUniqueBonusDisabledCount;
+// Native 0x458: FAutoVariable<int, GameCore::Player::Influence> m_iLevyTurnCounter;
+// Native 0x470: FAutoVariable<int, GameCore::Player::Influence> m_iSuzerainVisibilityCounter;
+// Native 0x488: FAutoVariable<int, GameCore::Player::Influence> m_iLevyDiscountPercent;
+// Native 0x4a0: GameCore::ParentPtr<GameCore::Player::Instance> m_pPlayer;
+// Native 0x4a8: bool m_bGivingTokensConsidered;
 public:
     // XP2 declaration 0x2b34030
-    ~Influence();
+    ~PlayerInfluence();
     // XP2 declaration 0x2b25870  stock game-access
     GameCore::Player::Instance & EditPlayer();
     // No separate body
@@ -268,7 +295,6 @@ public:
     // No separate body
     int GetTokensReceivedModifier(GameCore::PlayerTypes) const;
 private:
-    static const int GAME_INFLUENCE_LOGGING = -1926703983;
     // XP2 declaration 0x2b20220
     void InitializeLogging() const;
     // XP2 declaration 0x2b21550
@@ -281,40 +307,7 @@ private:
     void InitializeSignals();
     // No separate body
     void UninitializeSignals();
-    FAutoArchiveClassContainer<GameCore::Player::Influence> m_syncArchive;  // offset 0x0
-    FAutoVariable<bool, GameCore::Player::Influence> m_isInitialized;  // offset 0x98
-    FAutoVariable<FixedPointT<8>, GameCore::Player::Influence> m_xPointsEarned;  // offset 0xb0
-    FAutoVariable<FixedPointT<8>, GameCore::Player::Influence> m_xBasePointsPerTurn;  // offset 0xc8
-    FAutoVariable<bool, GameCore::Player::Influence> m_bNotEarningPoints;  // offset 0xe0
-    FAutoVariable<int, GameCore::Player::Influence> m_iPointsThreshold;  // offset 0xf8
-    FAutoVariable<int, GameCore::Player::Influence> m_iTokensPerThreshold;  // offset 0x110
-    FAutoVariable<int, GameCore::Player::Influence> m_iTokensToGive;  // offset 0x128
-    FAutoVariable<int, GameCore::Player::Influence> m_iDuplicateFirstTokens;  // offset 0x140
-    FAutoVariable<int, GameCore::Player::Influence> m_iTokensOnFirstToMeet;  // offset 0x158
-    FAutoVariable<int, GameCore::Player::Influence> m_iTokensOnTradeRouteStarted;  // offset 0x170
-    FAutoVariable<int, GameCore::Player::Influence> m_iDuplicateTokensWhenRivalGovernment;  // offset 0x188
-    FAutoVariable<int, GameCore::Player::Influence> m_iDuplicateTokensWhenTradeRouteTo;  // offset 0x1a0
-    FAutoVariable<int, GameCore::Player::Influence> m_iDuplicateTokensWhenSameReligion;  // offset 0x1b8
-    FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Influence> m_aiTokensReceived;  // offset 0x1d0
-    FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Influence> m_aiVirtualTokensReceived;  // offset 0x200
-    FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Influence> m_aiTokensReceivedModifier;  // offset 0x230
-    FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Influence> m_aiMaxTokensReceived;  // offset 0x260
-    FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Influence> m_aiOpenBordersCount;  // offset 0x290
-    FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Influence> m_aiLevyDiscountPercent;  // offset 0x2c0
-    FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Influence> m_aiCopyLuxuriesCount;  // offset 0x2f0
-    FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Influence> m_aiCopyStrategicsCount;  // offset 0x320
-    FAutoVariable<eastl::vector<bool, eastl::allocator>, GameCore::Player::Influence> m_disallowTokensFrom;  // offset 0x350
-    FAutoVariable<eastl::vector<FixedPointT<8>, eastl::allocator>, GameCore::Player::Influence> m_axYieldPerGivenToken;  // offset 0x380
-    FAutoVariable<eastl::vector<FixedPointT<8>, eastl::allocator>, GameCore::Player::Influence> m_axYieldPerTributary;  // offset 0x3b0
-    FAutoVariable<eastl::vector<FixedPointT<8>, eastl::allocator>, GameCore::Player::Influence> m_axYieldModifierPerTributary;  // offset 0x3e0
-    FAutoVariable<GameCore::PlayerTypes, GameCore::Player::Influence> m_eSuzerain;  // offset 0x410
-    FAutoVariable<int, GameCore::Player::Influence> m_iSuzerainChangedCount;  // offset 0x428
-    FAutoVariable<int, GameCore::Player::Influence> m_iSuzerainUniqueBonusDisabledCount;  // offset 0x440
-    FAutoVariable<int, GameCore::Player::Influence> m_iLevyTurnCounter;  // offset 0x458
-    FAutoVariable<int, GameCore::Player::Influence> m_iSuzerainVisibilityCounter;  // offset 0x470
-    FAutoVariable<int, GameCore::Player::Influence> m_iLevyDiscountPercent;  // offset 0x488
-    GameCore::ParentPtr<GameCore::Player::Instance> m_pPlayer;  // offset 0x4a0
-    bool m_bGivingTokensConsidered;  // offset 0x4a8
-};
-}
 #endif // XP2 scaffold
+};
+
+}  // namespace c6::influence

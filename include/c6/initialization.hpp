@@ -83,7 +83,6 @@ struct Slot {
     [[nodiscard]] bool IsMajor() const noexcept;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Configuration::Player::Instance
 public:
     // XP2 declaration 0x28ead70  stock configuration
@@ -396,7 +395,6 @@ struct Configuration {
     [[nodiscard]] Id CalculateMaxTurn() const noexcept;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Configuration::Game::Instance
 public:
     // XP2 declaration 0x28e4460  stock configuration
@@ -714,7 +712,6 @@ struct Player : StartingValues {
     void SetHasCircumnavigatedWorld(bool value);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Player::Instance
 public:
     // No separate body
@@ -1132,45 +1129,10 @@ struct Initializer {
     bool InitializeNewGame();
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Game::Initializer
 public:
     // XP2 declaration 0x29f7180  stock conditional
     static void InitializePlayerRandomAgendas(int numNewAgendas, const GameCore::Definition::AgendaTagReferenceCollection & tags, GameCore::DiplomaticVisibilityTypes visibility, GameCore::PlayerTypes player);
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::Player::Manager
-public:
-    // No separate body
-    const GameCore::Player::IndexList & GetPlayerToIndexList() const;
-    // No separate body
-    const GameCore::Player::IDList & GetPlayerToIDList() const;
-    // XP2 declaration 0x2b52e00
-    const char * GetCivilizationName(GameCore::PlayerTypes ePlayer) const;
-    // XP2 declaration 0x2667930
-    GameCore::PlayerTypes GetLocalObserver() const;
-    // XP2 declaration 0x2667940
-    bool ObserverCanSeePlayer(GameCore::PlayerTypes ePlayer) const;
-    // XP2 declaration 0x2b52d80
-    void InitializeLocalObserver(GameCore::PlayerTypes ePlayer);
-    // XP2 declaration 0x2b52b80
-    void SetAsObserver(GameCore::PlayerTypes ePlayer);
-    // XP2 declaration 0x2b52f60
-    const GameCore::Player::PropertyValue & GetProperty(GameCore::PlayerTypes ePlayer, GameCore::Player::PropertyKey kKey) const;
-    // XP2 declaration 0x2b52f80
-    const GameCore::Player::PropertyValue & GetProperty(GameCore::PlayerTypes ePlayer, GameCore::Player::PropertyKey kSection, GameCore::Player::PropertyKey kKey) const;
-    // XP2 declaration 0x2b52fa0
-    const GameCore::Player::PropertyValue & GetDefaultProperty(GameCore::Player::PropertyKey kKey) const;
-    // XP2 declaration 0x2b52fc0
-    const GameCore::Player::PropertyValue & GetDefaultProperty(GameCore::Player::PropertyKey kSection, GameCore::Player::PropertyKey kKey) const;
-    // XP2 declaration 0x2b52ec0
-    const GameCore::Player::PropertyValue * FindProperty(GameCore::PlayerTypes ePlayer, GameCore::Player::PropertyKey kSection, GameCore::Player::PropertyKey kKey) const;
-    // XP2 declaration 0x2b52f20
-    const GameCore::Player::PropertyValue * FindDefaultProperty(GameCore::Player::PropertyKey kSection, GameCore::Player::PropertyKey kKey) const;
-    // XP2 declaration 0x2b52fe0
-    c6::initialization::Initializer::PropertyMap & EditDefaultProperties();
 #endif // XP2 scaffold
 };
 
@@ -1184,6 +1146,14 @@ public:
     GameCore::PlayerTypes m_ePlayer;  // offset 0x0
     GameCore::LeaderTypes m_eLeader;  // offset 0x0
     GameCore::CivilizationTypes m_eCiv;  // offset 0x0
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Player::Initializer
+namespace GameCore::Player {
+class Initializer {
 };
 }
 #endif // XP2 scaffold

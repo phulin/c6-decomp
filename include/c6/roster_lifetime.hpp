@@ -27,7 +27,6 @@ struct UnitValidation {
     [[nodiscard]] std::uint32_t CheckNoUnitReferences(const StartingUnit*) const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::Validation
 public:
     // XP2 declaration 0x233d5b0

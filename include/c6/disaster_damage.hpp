@@ -104,7 +104,6 @@ private:
     bool damage_unit(StartingUnit&, Id plot, Id event, Id& owner, Id amount, bool specified);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Game::RandomEvents
 public:
     // XP2 declaration 0x2a0f280

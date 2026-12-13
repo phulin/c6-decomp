@@ -371,7 +371,6 @@ private:
     void emit(Step, const Results&) const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Combat::Manager
 public:
     // XP2 declaration 0x28c9780
@@ -494,7 +493,6 @@ struct AirAttack final : ops::BaseHandler {
     bool Update(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Unit::Operations::AirAttack
 public:
     // XP2 declaration 0x2d95630

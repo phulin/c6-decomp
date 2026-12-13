@@ -197,7 +197,6 @@ private:
     std::vector<std::vector<Int>> controlled_{};
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Game::Economic::Manager
 public:
     // No separate body

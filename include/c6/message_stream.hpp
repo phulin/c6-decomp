@@ -83,35 +83,3 @@ void SetFromBuffer(std::istream& in, const Codec& codec, Message& message) {
 }
 
 } // namespace c6::message_stream
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::Messages::BaseMessage
-namespace GameCore::Messages {
-class BaseMessage {
-public:
-    // No separate body
-    BaseMessage();
-    // XP2 declaration 0x203bd50
-    // XP2 declaration 0x2d21450
-    virtual ~BaseMessage();  // virtual slot 0
-    // XP2 declaration 0x2d20f20
-    void DebugPrint(char * szAddendum, size_t lenAddendum) const;
-    // No separate body
-    virtual GameCore::Messages::BaseMessage * CreateMessage() = 0;  // virtual slot 2
-    // No separate body
-    virtual bool GetUnreadiesTurn() const = 0;  // virtual slot 3
-    // No separate body
-    virtual void Execute() const = 0;  // virtual slot 4
-protected:
-    // No separate body
-    virtual void PutInBufferBody(Serialization::OStream &) const = 0;  // virtual slot 5
-    // No separate body
-    virtual void SetFromBufferBody(Serialization::IStream &) = 0;  // virtual slot 6
-    // No separate body
-    virtual void DebugPrintBody(char *, size_t) const = 0;  // virtual slot 7
-    const uint m_msgHash;  // offset 0x8
-    const char * m_msgName;  // offset 0x10
-};
-}
-#endif // XP2 scaffold

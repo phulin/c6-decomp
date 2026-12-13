@@ -50,7 +50,6 @@ private:
     Object owner_;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::ArgumentProcessor
 public:
     // XP2 declaration 0x2326200  stock constructor

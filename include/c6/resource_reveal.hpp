@@ -31,7 +31,6 @@ struct Builder {
                                        const wonders::World& land) const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Map::Resource::Builder
 public:
     // XP2 declaration 0x2d0c860

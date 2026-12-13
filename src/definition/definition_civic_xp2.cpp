@@ -54,3 +54,15 @@ void GameCore::Definition::Civic_XP2::ResolveProperties(Database::IDatabaseQuery
     throw "TODO: reconstruct 0x231b2d0";
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::Civic_XP2CollectionBuilder
+// XP2 pending 0x21ef910
+const char * GameCore::Definition::Civic_XP2CollectionBuilder::GetBuilderCountSql() {
+    throw "TODO: reconstruct 0x21ef910";
+}
+// XP2 pending 0x21ef920
+const char * GameCore::Definition::Civic_XP2CollectionBuilder::GetBuilderSql() {
+    throw "TODO: reconstruct 0x21ef920";
+}
+#endif // XP2 scaffold

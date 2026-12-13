@@ -36,7 +36,6 @@ struct Favor final : Item {
     void Write(std::ostream&) const override;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Diplomacy::Deal::Item::Favor
 public:
     // XP2 declaration 0x2c70450
@@ -78,7 +77,6 @@ struct Captive final : Item {
     void Write(std::ostream&) const override;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Diplomacy::Deal::Item::Captive
 public:
     // XP2 declaration 0x2c6dc50
@@ -126,7 +124,6 @@ struct GreatWork final : Item {
     void Write(std::ostream&) const override;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Diplomacy::Deal::Item::GreatWork
 public:
     // XP2 declaration 0x2c71110
@@ -187,7 +184,6 @@ struct Cities final : Item {
     void Write(std::ostream&) const override;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Diplomacy::Deal::Item::Cities
 public:
     // XP2 declaration 0x2c6e5c0

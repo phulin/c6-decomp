@@ -41,7 +41,6 @@ struct SingleUnit final : Parameters, Unit0 {
     }
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::SharedParameters::SingleUnit
 public:
     // XP2 declaration 0x2d52040

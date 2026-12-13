@@ -75,7 +75,6 @@ struct ReligionData {
     [[nodiscard]] Id GetNumBeliefs() const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Game::ReligionData
 public:
     // XP2 declaration 0x28c55e0  stock constructor
@@ -420,7 +419,6 @@ struct PlayerReligion {
         const CityReligion& target, const GameReligion&) const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Player::Religion
 public:
     // XP2 declaration 0x2b5d9b0  stock constructor
@@ -550,7 +548,6 @@ struct GameReligion {
     void MarkNearbyCitiesDirty(PlotCoord location) const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Game::Religion
 public:
     // XP2 declaration 0x2a15c30  stock game-access
@@ -657,7 +654,6 @@ struct CityReligion {
     void RecomputeNextReligion(const GameReligion&);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::City::Religion
 public:
     // XP2 declaration 0x28af250

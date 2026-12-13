@@ -681,19 +681,19 @@ bool c6::deal_messages::Cache::ViewPendingDeal(GameCore::PlayerTypes eThisPlayer
 #if 0 // XP2 scaffold
 // GameCore::Diplomacy::Statement::MakeDeal
 // XP2 pending 0x291b2b0
-GameCore::Diplomacy::Statement::MakeDeal::~MakeDeal() {
+c6::deal_messages::MakeDeal::~MakeDeal() {
     throw "TODO: reconstruct 0x291b2b0";
 }
 // XP2 pending 0x291b2e0
-GameCore::Diplomacy::Statement::MakeDeal::~MakeDeal() {
+c6::deal_messages::MakeDeal::~MakeDeal() {
     throw "TODO: reconstruct 0x291b2e0";
 }
 // XP2 pending 0x291afc0
-bool GameCore::Diplomacy::Statement::MakeDeal::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
+bool c6::deal_messages::MakeDeal::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
     throw "TODO: reconstruct 0x291afc0";
 }
 // XP2 pending 0x2722de0
-const Data::TypedVariantVectorMap & GameCore::Diplomacy::Statement::MakeDeal::GetDealData() const {
+const Data::TypedVariantVectorMap & c6::deal_messages::MakeDeal::GetDealData() const {
     throw "TODO: reconstruct 0x2722de0";
 }
 #endif // XP2 scaffold

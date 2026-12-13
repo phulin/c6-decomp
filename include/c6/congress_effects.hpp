@@ -18,7 +18,6 @@ struct AddFavor {
     [[nodiscard]] bool SupportsRemove() const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::Effects::AddFavor
 public:
     // XP2 declaration 0x2437270
@@ -41,7 +40,6 @@ struct AdjustPlayerBuildingFavor {
     [[nodiscard]] bool SupportsRemove() const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::Effects::AdjustPlayerBuildingFavor
 public:
     // XP2 declaration 0x2437d40
@@ -63,7 +61,6 @@ struct AdjustPlayerPolicyFavor {
     [[nodiscard]] bool SupportsRemove() const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::Effects::AdjustPlayerPolicyFavor
 public:
     // XP2 declaration 0x2437f00
@@ -85,7 +82,6 @@ struct AdjustPlayerTourismFavor {
     [[nodiscard]] bool SupportsRemove() const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::Effects::AdjustPlayerTourismFavor
 public:
     // XP2 declaration 0x24380e0
@@ -106,7 +102,6 @@ struct AdjustGovernmentSlotTypeGrantFavor {
     bool Remove(Player&) const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::Effects::AdjustGovernmentSlotTypeGrantFavor
 public:
     // XP2 declaration 0x2437970
@@ -129,7 +124,6 @@ struct PlayerSendOutGoldToEmergenciesOfType {
     bool Remove(const Player&) const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::Effects::PlayerSendOutGoldToEmergenciesOfType
 public:
     // XP2 declaration 0x2438c40
@@ -152,7 +146,6 @@ struct AdjustPlayerEmergencyFavorModifier {
     [[nodiscard]] bool SupportsRemove() const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::Effects::AdjustPlayerEmergencyFavorModifier
 public:
     // XP2 declaration 0x2437dc0
@@ -174,7 +167,6 @@ struct AdjustPlayerFavorRefundForSuccessfulResolution {
     [[nodiscard]] bool SupportsRemove() const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::Effects::AdjustPlayerFavorRefundForSuccessfulResolution
 public:
     // XP2 declaration 0x2437e20
@@ -202,7 +194,6 @@ struct TooltippedTrackedValue {
     void UpdateTrackedValue(stats::Stats&, Int delta_q8) const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::Effects::TooltippedTrackedValue
 public:
     // XP2 declaration 0x243d760
@@ -220,7 +211,6 @@ struct AdjustPlayerDiplomaticVP {
     bool Remove(stats::Stats&) const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::Effects::AdjustPlayerDiplomaticVP
 public:
     // XP2 declaration 0x2437d80
@@ -243,7 +233,6 @@ struct AdjustPlayerExtraFavorPerTurn {
     [[nodiscard]] bool SupportsRemove() const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::Effects::AdjustPlayerExtraFavorPerTurn
 public:
     // XP2 declaration 0x2437e00
@@ -265,7 +254,6 @@ struct AdjustPlayerSuzerainFavorMultiplier {
     [[nodiscard]] bool SupportsRemove() const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::Effects::AdjustPlayerSuzerainFavorMultiplier
 public:
     // XP2 declaration 0x24380a0
@@ -287,7 +275,6 @@ struct AdjustPlayerAllianceFavorMultiplier {
     [[nodiscard]] bool SupportsRemove() const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::Effects::AdjustPlayerAllianceFavorMultiplier
 public:
     // XP2 declaration 0x2437c20
@@ -309,7 +296,6 @@ struct AdjustPlayerBidCostModifier {
     [[nodiscard]] bool SupportsRemove() const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::Effects::AdjustPlayerBidCostModifier
 public:
     // XP2 declaration 0x2437d00
@@ -331,7 +317,6 @@ struct AdjustPlayerSuzerainFavorByBonusType {
     [[nodiscard]] bool SupportsRemove() const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::Effects::AdjustPlayerSuzerainFavorByBonusType
 public:
     // XP2 declaration 0x2438080
@@ -353,7 +338,6 @@ struct AdjustPlayerSendInfluenceTokenFavorByBonusType {
     [[nodiscard]] bool SupportsRemove() const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::Effects::AdjustPlayerSendInfluenceTokenFavorByBonusType
 public:
     // XP2 declaration 0x2438000
@@ -375,7 +359,6 @@ struct AdjustPlayerSendTradeRouteFavorByBonusType {
     [[nodiscard]] bool SupportsRemove() const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::Effects::AdjustPlayerSendTradeRouteFavorByBonusType
 public:
     // XP2 declaration 0x2438020
@@ -397,7 +380,6 @@ struct AdjustPlayerTradeRouteByBonusTypeModifier {
     [[nodiscard]] bool SupportsRemove() const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::Effects::AdjustPlayerTradeRouteByBonusTypeModifier
 public:
     // XP2 declaration 0x2438100

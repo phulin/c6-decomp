@@ -185,7 +185,6 @@ private:
     [[nodiscard]] Q8 apply_bonuses(Int type, Q8 total) const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Player::GreatPeoplePoints
 public:
     // XP2 declaration 0x2b33f70
@@ -219,7 +218,6 @@ struct GuaranteeEntry {
     GuaranteeEntry(Int type, Int recipient, Int required_era);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Game::GreatPeople::GuaranteeEntry
 public:
     // XP2 declaration 0x29ce4d0
@@ -382,7 +380,6 @@ public:
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Game::GreatPeople
 public:
     // XP2 declaration 0x29ce530  stock constructor
@@ -426,7 +423,6 @@ private:
 } // namespace c6::great_people
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Game::GreatPeople::TimelineEntry
 namespace GameCore::Game {
 struct GreatPeople::TimelineEntry {
@@ -441,93 +437,6 @@ public:
     int m_iCost;  // offset 0xc
     GameCore::PlayerTypes m_eClaimant;  // offset 0x10
     int m_iTurnGranted;  // offset 0x14
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::Rules::Era::Shared::Instance
-namespace GameCore::Rules::Era::Shared {
-class Instance {
-public:
-    // XP2 declaration 0x26adc10
-    Instance();
-    // XP2 declaration 0x26adfb0  stock game-access
-    GameCore::EraTypes GetEraOfPrereqs(GameCore::DistrictTypes district);
-    // XP2 declaration 0x26ae150
-    GameCore::EraTypes GetEraOfPrereqs(GameCore::PolicyTypes policy);
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>
-namespace GameCore::Utilities {
-class WeightedVector<GameCore::GreatPersonIndividualTypes, 10> {
-private:
-    /* template argument T = GameCore::GreatPersonIndividualTypes */
-    /* template argument Nui = 10 */
-    struct WeightedElement;
-    using ItemVectorType = Types::InlineVector<GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>::WeightedElement, 10>;
-    using iterator = GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>::WeightedElement *;
-    using const_iterator = const GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>::WeightedElement *;
-public:
-    // XP2 declaration 0x29d4200
-    WeightedVector();
-    // XP2 declaration 0x29d4270
-    ~WeightedVector();
-    // No separate body
-    const GameCore::GreatPersonIndividualTypes & GetElement(unsigned int) const;
-    // No separate body
-    int GetWeight(unsigned int) const;
-    // No separate body
-    void IncreaseWeight(unsigned int, int);
-    // No separate body
-    void SetWeight(unsigned int, int);
-    // No separate body
-    int GetTotalWeight();
-    // XP2 declaration 0x29d41c0
-    unsigned int push_back(const GameCore::GreatPersonIndividualTypes & element, int iWeight);
-    // XP2 declaration 0x29d4190
-    void clear();
-    // No separate body
-    void resize(uint);
-    // No separate body
-    void reserve(uint);
-    // XP2 declaration 0x29d4210
-    int size() const;
-    // No separate body
-    GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>::iterator begin();
-    // No separate body
-    GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>::const_iterator begin() const;
-    // No separate body
-    GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>::iterator end();
-    // No separate body
-    GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>::const_iterator end() const;
-    // No separate body
-    GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>::iterator erase(GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>::iterator);
-    // No separate body
-    void SortItems();
-    // No separate body
-    void StableSortItems();
-    // No separate body
-    GameCore::GreatPersonIndividualTypes ChooseAbovePercentThreshold(int, GameCore::Random::RandomNumberDelegate *, const char *);
-    // No separate body
-    GameCore::GreatPersonIndividualTypes RemoveAtRandom(GameCore::Random::RandomNumberDelegate *, const char *);
-    // No separate body
-    GameCore::GreatPersonIndividualTypes ChooseByWeight(GameCore::Random::RandomNumberDelegate *, const char *);
-    // No separate body
-    GameCore::GreatPersonIndividualTypes ChooseFromTopChoices(GameCore::IntRange, GameCore::Random::RandomNumberDelegate *, const char *);
-    // No separate body
-    void Read(Serialization::IStream &);
-    // No separate body
-    void Write(Serialization::OStream &) const;
-    // No separate body
-    AutoVariableString toString() const;
-private:
-    GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>::ItemVectorType m_pItems;  // offset 0x0
 };
 }
 #endif // XP2 scaffold

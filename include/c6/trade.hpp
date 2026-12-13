@@ -226,7 +226,6 @@ struct Graph {
     void UpdatePathsFromCity(Manager& game, CityID city);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Trade::Graph
 public:
     // XP2 declaration 0x2bf9940
@@ -352,7 +351,6 @@ struct CityTrade {
     void ChangeNumForeignRoutesPassingThrough(Int delta);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::City::Trade
 public:
     // XP2 declaration 0x20e0370
@@ -530,7 +528,6 @@ struct Player {
     bool IsAnyonePlunder() const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Player::Trade
 public:
     // XP2 declaration 0x2b33cd0
@@ -732,7 +729,6 @@ struct Manager {
     void Bind(CityYields& yields);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Trade::Manager
 public:
     // XP2 declaration 0x2c051d0  stock game-access

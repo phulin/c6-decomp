@@ -92,7 +92,6 @@ struct River {
     void RebuildPlotList();
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Map::River::Instance
 public:
     // XP2 declaration 0x2de9b90
@@ -209,7 +208,6 @@ struct RiverDataModel {
     [[nodiscard]] bool IsFlooded(Id plot, Id turn, plot_yield::Flood* out = nullptr) const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Map::River::RiverDataModel
 public:
     // XP2 declaration 0x2de4c00
@@ -300,7 +298,6 @@ struct RiverManager : RiverDataModel {
     void MarkFlooded(Id type, Id severity, Id turn, bool prevented);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Map::River::Manager
 public:
     // XP2 declaration 0x2dea460
@@ -355,77 +352,6 @@ public:
 
 } // namespace map_turn
 } // namespace c6
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>
-namespace GameCore::Utilities {
-class WeightedVector<GameCore::NamedRiverTypes, 1> {
-private:
-    /* template argument T = GameCore::NamedRiverTypes */
-    /* template argument Nui = 1 */
-    struct WeightedElement;
-    using ItemVectorType = Types::InlineVector<GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::WeightedElement, 1>;
-    using iterator = GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::WeightedElement *;
-    using const_iterator = const GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::WeightedElement *;
-public:
-    // XP2 declaration 0x2dea210
-    WeightedVector();
-    // XP2 declaration 0x2dea350
-    ~WeightedVector();
-    // No separate body
-    const GameCore::NamedRiverTypes & GetElement(unsigned int) const;
-    // No separate body
-    int GetWeight(unsigned int) const;
-    // No separate body
-    void IncreaseWeight(unsigned int, int);
-    // No separate body
-    void SetWeight(unsigned int, int);
-    // No separate body
-    int GetTotalWeight();
-    // XP2 declaration 0x2dea280
-    unsigned int push_back(const GameCore::NamedRiverTypes & element, int iWeight);
-    // No separate body
-    void clear();
-    // No separate body
-    void resize(uint);
-    // No separate body
-    void reserve(uint);
-    // XP2 declaration 0x2dea2c0
-    int size() const;
-    // No separate body
-    GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::iterator begin();
-    // No separate body
-    GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::const_iterator begin() const;
-    // No separate body
-    GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::iterator end();
-    // No separate body
-    GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::const_iterator end() const;
-    // No separate body
-    GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::iterator erase(GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::iterator);
-    // No separate body
-    void SortItems();
-    // No separate body
-    void StableSortItems();
-    // No separate body
-    GameCore::NamedRiverTypes ChooseAbovePercentThreshold(int, GameCore::Random::RandomNumberDelegate *, const char *);
-    // No separate body
-    GameCore::NamedRiverTypes RemoveAtRandom(GameCore::Random::RandomNumberDelegate *, const char *);
-    // No separate body
-    GameCore::NamedRiverTypes ChooseByWeight(GameCore::Random::RandomNumberDelegate *, const char *);
-    // No separate body
-    GameCore::NamedRiverTypes ChooseFromTopChoices(GameCore::IntRange, GameCore::Random::RandomNumberDelegate *, const char *);
-    // No separate body
-    void Read(Serialization::IStream &);
-    // No separate body
-    void Write(Serialization::OStream &) const;
-    // No separate body
-    AutoVariableString toString() const;
-private:
-    GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::ItemVectorType m_pItems;  // offset 0x0
-};
-}
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::WeightedElement

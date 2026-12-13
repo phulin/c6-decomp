@@ -253,7 +253,6 @@ struct Archaeology {
     void SetCanExtractSeaArtifacts(bool);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Unit::Archaeology
 public:
     // XP2 declaration 0x2c12010

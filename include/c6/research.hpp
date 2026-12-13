@@ -47,7 +47,6 @@ struct Technology {
     [[nodiscard]] std::int32_t GetCost() const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Definition::Technology
 public:
     // XP2 declaration 0x22709c0
@@ -187,7 +186,6 @@ struct TechNode {
     void AddPrereq(TechId id);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Game::TechNode
 public:
     // XP2 declaration 0x2a2e620
@@ -487,7 +485,6 @@ public:
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Game::Techs
 public:
     // XP2 declaration 0x2a2c840
@@ -690,7 +687,6 @@ private:
     void CheckStorage(const GameTechs& game) const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Player::Techs
 public:
     // XP2 declaration 0x2b8a800
@@ -710,152 +706,6 @@ private:
 };
 
 }  // namespace c6::research
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::Utilities::Queue<GameCore::TechTypes, 4>
-namespace GameCore::Utilities {
-class Queue<GameCore::TechTypes, 4> {
-private:
-    /* template argument T = GameCore::TechTypes */
-    /* template argument InlineNodeCount = 4 */
-public:
-    // XP2 declaration 0x21e5f80
-    ~Queue();
-    // XP2 declaration 0x2b8f880
-    GameCore::Utilities::Queue<GameCore::TechTypes, 4> & operator=(GameCore::Utilities::Queue<GameCore::TechTypes, 4> &&);
-    // XP2 declaration 0x21e5dc0
-    Queue();
-    // XP2 declaration 0x2b596c0
-    Queue(const GameCore::TechTypes * pkArray, uint uiSize);
-private:
-    using NodeArray = Types::InlineVector<GameCore::TechTypes, 4, Platform::c_eMPoolGameCore, 0>;
-    using NodeArrayIterator = Types::Vector<GameCore::TechTypes, Types::LinearAlloc::DefaultInline<GameCore::TechTypes, 4, 51, 0> >::const_iterator;
-public:
-    // XP2 declaration 0x2b8e300
-    const GameCore::TechTypes * GetAt(uint uiIndex) const;
-    // XP2 declaration 0x2b925d0
-    GameCore::Utilities::Queue<GameCore::TechTypes, 4>::NodeArrayIterator Find(const GameCore::TechTypes & cmp) const;
-    // XP2 declaration 0x2b8e330
-    bool Contains(const GameCore::TechTypes & cmp) const;
-    // XP2 declaration 0x2189580
-    const GameCore::TechTypes * Front() const;
-    // XP2 declaration 0x21e5e10
-    GameCore::TechTypes * Front();
-    // No separate body
-    const GameCore::TechTypes * Back() const;
-    // XP2 declaration 0x27eccf0
-    uint GetSize() const;
-    // XP2 declaration 0x21e5e00
-    bool IsEmpty() const;
-    // XP2 declaration 0x2b8f6f0
-    GameCore::Utilities::Queue<GameCore::TechTypes, 4>::NodeArrayIterator Begin() const;
-    // XP2 declaration 0x2b8f700
-    GameCore::Utilities::Queue<GameCore::TechTypes, 4>::NodeArrayIterator End() const;
-    // XP2 declaration 0x2b8e2d0
-    void Clear();
-    // XP2 declaration 0x21e5e70
-    void PopFront();
-    // No separate body
-    void PopBack();
-    // No separate body
-    void Remove(const GameCore::TechTypes *);
-    // XP2 declaration 0x21e5df0
-    void PushBack(const GameCore::TechTypes & kNode);
-    // XP2 declaration 0x2b8e4c0
-    void PushBack(const GameCore::Utilities::Queue<GameCore::TechTypes, 4> & kArray);
-    // XP2 declaration 0x2b8e3b0
-    void PushFront(const GameCore::TechTypes & kNode);
-    // XP2 declaration 0x2b8e5b0
-    void PushFront(const GameCore::Utilities::Queue<GameCore::TechTypes, 4> & kArray);
-    // No separate body
-    void InsertAt(uint, const GameCore::TechTypes &);
-    // No separate body
-    void RemoveAt(uint);
-    // No separate body
-    bool Swap(uint, uint);
-    // No separate body
-    bool Move(uint, uint);
-    // No separate body
-    bool operator==(const GameCore::Utilities::Queue<GameCore::TechTypes, 4> &) const;
-    // XP2 declaration 0x2b8e440
-    bool operator!=(const GameCore::Utilities::Queue<GameCore::TechTypes, 4> & rhs) const;
-    // XP2 declaration 0x2b8f7a0
-    AutoVariableString toString() const;
-protected:
-    GameCore::Utilities::Queue<GameCore::TechTypes, 4>::NodeArray m_kNodes;  // offset 0x0
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::Utilities::WeightedVector<GameCore::TechTypes, 1>
-namespace GameCore::Utilities {
-class WeightedVector<GameCore::TechTypes, 1> {
-private:
-    /* template argument T = GameCore::TechTypes */
-    /* template argument Nui = 1 */
-    struct WeightedElement;
-    using ItemVectorType = Types::InlineVector<GameCore::Utilities::WeightedVector<GameCore::TechTypes, 1>::WeightedElement, 1>;
-    using iterator = GameCore::Utilities::WeightedVector<GameCore::TechTypes, 1>::WeightedElement *;
-    using const_iterator = const GameCore::Utilities::WeightedVector<GameCore::TechTypes, 1>::WeightedElement *;
-public:
-    // XP2 declaration 0x2a2e650
-    WeightedVector();
-    // XP2 declaration 0x2a2e7f0
-    ~WeightedVector();
-    // XP2 declaration 0x2a2e7d0
-    const GameCore::TechTypes & GetElement(unsigned int iIndex) const;
-    // No separate body
-    int GetWeight(unsigned int) const;
-    // No separate body
-    void IncreaseWeight(unsigned int, int);
-    // XP2 declaration 0x2a2e7e0
-    void SetWeight(unsigned int iIndex, int iWeight);
-    // XP2 declaration 0x2a316f0  stock weighted
-    int GetTotalWeight();
-    // XP2 declaration 0x2a2e680
-    unsigned int push_back(const GameCore::TechTypes & element, int iWeight);
-    // XP2 declaration 0x2c99df0
-    void clear();
-    // No separate body
-    void resize(uint);
-    // No separate body
-    void reserve(uint);
-    // XP2 declaration 0x2a2e660
-    int size() const;
-    // No separate body
-    GameCore::Utilities::WeightedVector<GameCore::TechTypes, 1>::iterator begin();
-    // No separate body
-    GameCore::Utilities::WeightedVector<GameCore::TechTypes, 1>::const_iterator begin() const;
-    // No separate body
-    GameCore::Utilities::WeightedVector<GameCore::TechTypes, 1>::iterator end();
-    // No separate body
-    GameCore::Utilities::WeightedVector<GameCore::TechTypes, 1>::const_iterator end() const;
-    // No separate body
-    GameCore::Utilities::WeightedVector<GameCore::TechTypes, 1>::iterator erase(GameCore::Utilities::WeightedVector<GameCore::TechTypes, 1>::iterator);
-    // No separate body
-    void SortItems();
-    // No separate body
-    void StableSortItems();
-    // No separate body
-    GameCore::TechTypes ChooseAbovePercentThreshold(int, GameCore::Random::RandomNumberDelegate *, const char *);
-    // No separate body
-    GameCore::TechTypes ChooseAtRandom(GameCore::Random::RandomNumberDelegate *, const char *);
-    // No separate body
-    GameCore::TechTypes ChooseFromTopChoices(GameCore::IntRange, GameCore::Random::RandomNumberDelegate *, const char *);
-    // No separate body
-    void Read(Serialization::IStream &);
-    // No separate body
-    void Write(Serialization::OStream &) const;
-    // No separate body
-    AutoVariableString toString() const;
-private:
-    GameCore::Utilities::WeightedVector<GameCore::TechTypes, 1>::ItemVectorType m_pItems;  // offset 0x0
-};
-}
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Utilities::WeightedVector<GameCore::TechTypes, 1>::WeightedElement

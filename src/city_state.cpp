@@ -474,38 +474,6 @@ void Record::GetCityBuildingPotentialYields(std::vector<BuildingYieldRow>& resul
 } // namespace c6::found_city
 
 #if 0 // XP2 scaffold
-// GameCore::City::CManager
-// XP2 pending 0x286e4d0
-const char * GameCore::City::CManager::GetTypeName(const GameCore::District::Instance * pkDistrict) {
-    throw "TODO: reconstruct 0x286e4d0";
-}
-// XP2 pending 0x286e520
-const char * GameCore::City::CManager::GetTypeName(const GameCore::Player::ComponentID & kID) {
-    throw "TODO: reconstruct 0x286e520";
-}
-// XP2 pending 0x286e550
-const char * GameCore::City::CManager::GetOwnerName(const GameCore::District::Instance * pkDistrict) {
-    throw "TODO: reconstruct 0x286e550";
-}
-// XP2 pending 0x286e650
-const char * GameCore::City::CManager::GetName(const GameCore::Player::ComponentID & kID) {
-    throw "TODO: reconstruct 0x286e650";
-}
-// XP2 pending 0x286e680
-const char * GameCore::City::CManager::GetOwnerName(const GameCore::City::Instance * pkCity) {
-    throw "TODO: reconstruct 0x286e680";
-}
-// XP2 pending 0x286e6c0
-const char * GameCore::City::CManager::GetOwnerName(const GameCore::Player::ComponentID & kID) {
-    throw "TODO: reconstruct 0x286e6c0";
-}
-// XP2 pending 0x286e5d0
-const char * GameCore::City::CManager::GetOwnerCivilizationAdjective(const GameCore::Player::ComponentID & kID) {
-    throw "TODO: reconstruct 0x286e5d0";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
 // GameCore::City::Instance::BuildingYields
 // XP2 pending 0x2718770
 GameCore::City::Instance::BuildingYields::~BuildingYields() {
@@ -522,5 +490,29 @@ GameCore::City::Instance::BuildingYields::BuildingYields(const GameCore::City::I
 // XP2 pending 0x28b8980
 GameCore::City::Instance::BuildingYields::BuildingYields() {
     throw "TODO: reconstruct 0x28b8980";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::City::Manager
+// XP2 pending 0x28bc470
+FAutoArchive * GameCore::City::Manager::CreateCity(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData) {
+    throw "TODO: reconstruct 0x28bc470";
+}
+// XP2 pending 0x28bc500
+bool GameCore::City::Manager::DestroyCity(FAutoArchiveHeader & destroyArchive) {
+    throw "TODO: reconstruct 0x28bc500";
+}
+// XP2 pending 0x28bc600
+FAutoArchive * GameCore::City::Manager::CreateDistrict(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData) {
+    throw "TODO: reconstruct 0x28bc600";
+}
+// XP2 pending 0x28bc690
+bool GameCore::City::Manager::DestroyDistrict(FAutoArchiveHeader & destroyArchive) {
+    throw "TODO: reconstruct 0x28bc690";
+}
+// XP2 pending 0x28ba220
+uint GameCore::City::Manager::GetNumOriginalAICities(bool neverHuman) {
+    throw "TODO: reconstruct 0x28ba220";
 }
 #endif // XP2 scaffold

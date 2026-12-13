@@ -1137,3 +1137,19 @@ AutoVariableString c6::unit_operations::BuildParameters::toString() const {
     throw "TODO: reconstruct 0x2dc21a0";
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::SharedParameters::SingleLocation
+// XP2 pending 0x2d52030
+c6::unit_operations::SingleLocation::~SingleLocation() {
+    throw "TODO: reconstruct 0x2d52030";
+}
+// XP2 pending 0x2d7e580
+c6::unit_operations::SingleLocation::SingleLocation() {
+    throw "TODO: reconstruct 0x2d7e580";
+}
+// XP2 pending 0x2d51df0
+AutoVariableString c6::unit_operations::SingleLocation::toString() const {
+    throw "TODO: reconstruct 0x2d51df0";
+}
+#endif // XP2 scaffold

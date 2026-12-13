@@ -417,35 +417,35 @@ bool Manager::GetMoveToPath(NotificationTarget key, std::uint32_t destination, s
 #if 0 // XP2 scaffold
 // GameCore::Unit::CManager
 // XP2 pending 0x26b0bf0
-c6::unit_lifetime::Manager::Manager() {
+GameCore::Unit::CManager::CManager() {
     throw "TODO: reconstruct 0x26b0bf0";
 }
 // XP2 pending 0x26b1210
-c6::unit_lifetime::Manager::~Manager() {
+GameCore::Unit::CManager::~CManager() {
     throw "TODO: reconstruct 0x26b1210";
 }
 // XP2 pending 0x2c158d0
-const char * c6::unit_lifetime::Manager::GetTypeName(const GameCore::Unit::Instance * pkUnit) {
+const char * GameCore::Unit::CManager::GetTypeName(const GameCore::Unit::Instance * pkUnit) {
     throw "TODO: reconstruct 0x2c158d0";
 }
 // XP2 pending 0x2c15930
-const char * c6::unit_lifetime::Manager::GetTypeName(const GameCore::Player::ComponentID & kID) {
+const char * GameCore::Unit::CManager::GetTypeName(const GameCore::Player::ComponentID & kID) {
     throw "TODO: reconstruct 0x2c15930";
 }
 // XP2 pending 0x2c15960
-const char * c6::unit_lifetime::Manager::GetOwnerName(const GameCore::Unit::Instance * pkUnit) {
+const char * GameCore::Unit::CManager::GetOwnerName(const GameCore::Unit::Instance * pkUnit) {
     throw "TODO: reconstruct 0x2c15960";
 }
 // XP2 pending 0x2c159b0
-const char * c6::unit_lifetime::Manager::GetOwnerName(const GameCore::Player::ComponentID & kID) {
+const char * GameCore::Unit::CManager::GetOwnerName(const GameCore::Player::ComponentID & kID) {
     throw "TODO: reconstruct 0x2c159b0";
 }
 // XP2 pending 0x2c15a00
-const char * c6::unit_lifetime::Manager::GetOwnerCivilizationAdjective(const GameCore::Unit::Instance * pkUnit) {
+const char * GameCore::Unit::CManager::GetOwnerCivilizationAdjective(const GameCore::Unit::Instance * pkUnit) {
     throw "TODO: reconstruct 0x2c15a00";
 }
 // XP2 pending 0x2c15a50
-const char * c6::unit_lifetime::Manager::GetOwnerCivilizationAdjective(const GameCore::Player::ComponentID & kID) {
+const char * GameCore::Unit::CManager::GetOwnerCivilizationAdjective(const GameCore::Player::ComponentID & kID) {
     throw "TODO: reconstruct 0x2c15a50";
 }
 #endif // XP2 scaffold

@@ -455,7 +455,6 @@ struct Destroy {
     void Start(Record&, const Request&, const CityCommandContext* = nullptr) const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::City::Commands::Destroy
 public:
     // XP2 declaration 0x281a550
@@ -470,6 +469,18 @@ public:
     virtual c6::city_transfer::Destroy::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 8
     // XP2 declaration 0x281a590  stock game-access
     virtual const c6::city_transfer::Destroy::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 9
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::City::Commands::XP1::Destroy
+// Native base: public GameCore::City::Commands::Destroy
+public:
+    // XP2 declaration 0x2820640
+    virtual ~Destroy();  // virtual slot 0
+    // XP2 declaration 0x281ff30
+    static GameCore::City::Commands::XP1::Destroy * Create();
+    // XP2 declaration 0x281ffa0
+    Destroy();
 #endif // XP2 scaffold
 };
 
@@ -521,42 +532,3 @@ private:
 };
 
 } // namespace c6::city_transfer
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::City::Commands::XP1::Destroy
-namespace GameCore::City::Commands::XP1 {
-class Destroy : public GameCore::City::Commands::Destroy {
-public:
-    // XP2 declaration 0x2820640
-    virtual ~Destroy();  // virtual slot 0
-    // XP2 declaration 0x281ff30
-    static GameCore::City::Commands::XP1::Destroy * Create();
-private:
-    enum DirectiveTypes { LIBERATE_FOUNDER = 0, LIBERATE_PREVIOUS_OWNER = 1, KEEP = 2, RAZE = 3, REJECT = 4, HASH_LIBERATE_FOUNDER = 1686853129, HASH_LIBERATE_PREVIOUS_OWNER = 867017740, HASH_KEEP = 43670080, HASH_RAZE = -2012937988, HASH_REJECT = -1430102336, };
-public:
-    // XP2 declaration 0x281ffa0
-    Destroy();
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::City::Manager
-namespace GameCore::City {
-class Manager : public GameCore::City::CManager {
-public:
-    // XP2 declaration 0x28bc470
-    static FAutoArchive * CreateCity(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
-    // XP2 declaration 0x28bc500
-    static bool DestroyCity(FAutoArchiveHeader & destroyArchive);
-    // XP2 declaration 0x28bc600
-    static FAutoArchive * CreateDistrict(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
-    // XP2 declaration 0x28bc690
-    static bool DestroyDistrict(FAutoArchiveHeader & destroyArchive);
-    // XP2 declaration 0x28ba220
-    static uint GetNumOriginalAICities(bool neverHuman);
-};
-}
-#endif // XP2 scaffold

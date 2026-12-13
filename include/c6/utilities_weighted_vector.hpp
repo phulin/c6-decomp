@@ -2188,3 +2188,722 @@ public:
 };
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>
+namespace GameCore::Utilities {
+class WeightedVector<FixedPointT<8>, 1> {
+private:
+    /* template argument T = FixedPointT<8> */
+    /* template argument Nui = 1 */
+    struct WeightedElement;
+    using ItemVectorType = Types::InlineVector<GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>::WeightedElement, 1>;
+    using iterator = GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>::WeightedElement *;
+    using const_iterator = const GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>::WeightedElement *;
+public:
+    // XP2 declaration 0x297ac90
+    WeightedVector();
+    // XP2 declaration 0x297ae60
+    ~WeightedVector();
+    // No separate body
+    const FixedPointT<8> & GetElement(unsigned int) const;
+    // No separate body
+    int GetWeight(unsigned int) const;
+    // No separate body
+    void IncreaseWeight(unsigned int, int);
+    // No separate body
+    void SetWeight(unsigned int, int);
+    // No separate body
+    int GetTotalWeight();
+    // XP2 declaration 0x297ad10
+    unsigned int push_back(const FixedPointT<8> & element, int iWeight);
+    // No separate body
+    void clear();
+    // No separate body
+    void resize(uint);
+    // No separate body
+    void reserve(uint);
+    // XP2 declaration 0x297ad60
+    int size() const;
+    // No separate body
+    GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>::iterator begin();
+    // No separate body
+    GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>::const_iterator begin() const;
+    // No separate body
+    GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>::iterator end();
+    // No separate body
+    GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>::const_iterator end() const;
+    // No separate body
+    GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>::iterator erase(GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>::iterator);
+    // No separate body
+    void SortItems();
+    // No separate body
+    void StableSortItems();
+    // No separate body
+    FixedPointT<8> ChooseAbovePercentThreshold(int, GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    FixedPointT<8> RemoveAtRandom(GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    FixedPointT<8> ChooseByWeight(GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    FixedPointT<8> ChooseFromTopChoices(GameCore::IntRange, GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    void Read(Serialization::IStream &);
+    // No separate body
+    void Write(Serialization::OStream &) const;
+    // No separate body
+    AutoVariableString toString() const;
+private:
+    GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>::ItemVectorType m_pItems;  // offset 0x0
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>
+namespace GameCore::Utilities {
+class WeightedVector<GameCore::CivicTypes, 1> {
+private:
+    /* template argument T = GameCore::CivicTypes */
+    /* template argument Nui = 1 */
+    struct WeightedElement;
+    using ItemVectorType = Types::InlineVector<GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::WeightedElement, 1>;
+    using iterator = GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::WeightedElement *;
+    using const_iterator = const GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::WeightedElement *;
+public:
+    // XP2 declaration 0x297ae90
+    WeightedVector();
+    // XP2 declaration 0x297b030
+    ~WeightedVector();
+    // XP2 declaration 0x297b010
+    const GameCore::CivicTypes & GetElement(unsigned int iIndex) const;
+    // No separate body
+    int GetWeight(unsigned int) const;
+    // No separate body
+    void IncreaseWeight(unsigned int, int);
+    // XP2 declaration 0x297b020
+    void SetWeight(unsigned int iIndex, int iWeight);
+    // XP2 declaration 0x2980620  stock weighted
+    int GetTotalWeight();
+    // XP2 declaration 0x297aec0
+    unsigned int push_back(const GameCore::CivicTypes & element, int iWeight);
+    // XP2 declaration 0x2c99490
+    void clear();
+    // No separate body
+    void resize(uint);
+    // No separate body
+    void reserve(uint);
+    // XP2 declaration 0x297aea0
+    int size() const;
+    // No separate body
+    GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::iterator begin();
+    // No separate body
+    GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::const_iterator begin() const;
+    // No separate body
+    GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::iterator end();
+    // No separate body
+    GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::const_iterator end() const;
+    // No separate body
+    GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::iterator erase(GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::iterator);
+    // No separate body
+    void SortItems();
+    // No separate body
+    void StableSortItems();
+    // No separate body
+    GameCore::CivicTypes ChooseAbovePercentThreshold(int, GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    GameCore::CivicTypes ChooseAtRandom(GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    GameCore::CivicTypes ChooseFromTopChoices(GameCore::IntRange, GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    void Read(Serialization::IStream &);
+    // No separate body
+    void Write(Serialization::OStream &) const;
+    // No separate body
+    AutoVariableString toString() const;
+private:
+    GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::ItemVectorType m_pItems;  // offset 0x0
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>
+namespace GameCore::Utilities {
+class WeightedVector<GameCore::GreatPersonIndividualTypes, 10> {
+private:
+    /* template argument T = GameCore::GreatPersonIndividualTypes */
+    /* template argument Nui = 10 */
+    struct WeightedElement;
+    using ItemVectorType = Types::InlineVector<GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>::WeightedElement, 10>;
+    using iterator = GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>::WeightedElement *;
+    using const_iterator = const GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>::WeightedElement *;
+public:
+    // XP2 declaration 0x29d4200
+    WeightedVector();
+    // XP2 declaration 0x29d4270
+    ~WeightedVector();
+    // No separate body
+    const GameCore::GreatPersonIndividualTypes & GetElement(unsigned int) const;
+    // No separate body
+    int GetWeight(unsigned int) const;
+    // No separate body
+    void IncreaseWeight(unsigned int, int);
+    // No separate body
+    void SetWeight(unsigned int, int);
+    // No separate body
+    int GetTotalWeight();
+    // XP2 declaration 0x29d41c0
+    unsigned int push_back(const GameCore::GreatPersonIndividualTypes & element, int iWeight);
+    // XP2 declaration 0x29d4190
+    void clear();
+    // No separate body
+    void resize(uint);
+    // No separate body
+    void reserve(uint);
+    // XP2 declaration 0x29d4210
+    int size() const;
+    // No separate body
+    GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>::iterator begin();
+    // No separate body
+    GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>::const_iterator begin() const;
+    // No separate body
+    GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>::iterator end();
+    // No separate body
+    GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>::const_iterator end() const;
+    // No separate body
+    GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>::iterator erase(GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>::iterator);
+    // No separate body
+    void SortItems();
+    // No separate body
+    void StableSortItems();
+    // No separate body
+    GameCore::GreatPersonIndividualTypes ChooseAbovePercentThreshold(int, GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    GameCore::GreatPersonIndividualTypes RemoveAtRandom(GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    GameCore::GreatPersonIndividualTypes ChooseByWeight(GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    GameCore::GreatPersonIndividualTypes ChooseFromTopChoices(GameCore::IntRange, GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    void Read(Serialization::IStream &);
+    // No separate body
+    void Write(Serialization::OStream &) const;
+    // No separate body
+    AutoVariableString toString() const;
+private:
+    GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>::ItemVectorType m_pItems;  // offset 0x0
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>
+namespace GameCore::Utilities {
+class WeightedVector<GameCore::NamedRiverTypes, 1> {
+private:
+    /* template argument T = GameCore::NamedRiverTypes */
+    /* template argument Nui = 1 */
+    struct WeightedElement;
+    using ItemVectorType = Types::InlineVector<GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::WeightedElement, 1>;
+    using iterator = GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::WeightedElement *;
+    using const_iterator = const GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::WeightedElement *;
+public:
+    // XP2 declaration 0x2dea210
+    WeightedVector();
+    // XP2 declaration 0x2dea350
+    ~WeightedVector();
+    // No separate body
+    const GameCore::NamedRiverTypes & GetElement(unsigned int) const;
+    // No separate body
+    int GetWeight(unsigned int) const;
+    // No separate body
+    void IncreaseWeight(unsigned int, int);
+    // No separate body
+    void SetWeight(unsigned int, int);
+    // No separate body
+    int GetTotalWeight();
+    // XP2 declaration 0x2dea280
+    unsigned int push_back(const GameCore::NamedRiverTypes & element, int iWeight);
+    // No separate body
+    void clear();
+    // No separate body
+    void resize(uint);
+    // No separate body
+    void reserve(uint);
+    // XP2 declaration 0x2dea2c0
+    int size() const;
+    // No separate body
+    GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::iterator begin();
+    // No separate body
+    GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::const_iterator begin() const;
+    // No separate body
+    GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::iterator end();
+    // No separate body
+    GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::const_iterator end() const;
+    // No separate body
+    GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::iterator erase(GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::iterator);
+    // No separate body
+    void SortItems();
+    // No separate body
+    void StableSortItems();
+    // No separate body
+    GameCore::NamedRiverTypes ChooseAbovePercentThreshold(int, GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    GameCore::NamedRiverTypes RemoveAtRandom(GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    GameCore::NamedRiverTypes ChooseByWeight(GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    GameCore::NamedRiverTypes ChooseFromTopChoices(GameCore::IntRange, GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    void Read(Serialization::IStream &);
+    // No separate body
+    void Write(Serialization::OStream &) const;
+    // No separate body
+    AutoVariableString toString() const;
+private:
+    GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::ItemVectorType m_pItems;  // offset 0x0
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>
+namespace GameCore::Utilities {
+class WeightedVector<GameCore::PlayerTypes, 1> {
+private:
+    /* template argument T = GameCore::PlayerTypes */
+    /* template argument Nui = 1 */
+public:
+    // XP2 declaration 0x2709000
+    WeightedVector(const GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1> &);
+    // XP2 declaration 0x282b5c0
+    GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1> & operator=(const GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1> &);
+private:
+    struct WeightedElement;
+    using ItemVectorType = Types::InlineVector<GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>::WeightedElement, 1>;
+    using iterator = GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>::WeightedElement *;
+    using const_iterator = const GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>::WeightedElement *;
+public:
+    // XP2 declaration 0x28292e0
+    WeightedVector();
+    // XP2 declaration 0x26a6180
+    ~WeightedVector();
+    // No separate body
+    const GameCore::PlayerTypes & GetElement(unsigned int) const;
+    // No separate body
+    int GetWeight(unsigned int) const;
+    // No separate body
+    void IncreaseWeight(unsigned int, int);
+    // No separate body
+    void SetWeight(unsigned int, int);
+    // No separate body
+    int GetTotalWeight();
+    // XP2 declaration 0x2829c20
+    unsigned int push_back(const GameCore::PlayerTypes & element, int iWeight);
+    // XP2 declaration 0x28293c0
+    void clear();
+    // No separate body
+    void resize(uint);
+    // No separate body
+    void reserve(uint);
+    // XP2 declaration 0x26a6170
+    int size() const;
+    // XP2 declaration 0x2829c00
+    GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>::iterator begin();
+    // XP2 declaration 0x2708f60
+    GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>::const_iterator begin() const;
+    // XP2 declaration 0x2829c10
+    GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>::iterator end();
+    // XP2 declaration 0x2708f70
+    GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>::const_iterator end() const;
+    // No separate body
+    GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>::iterator erase(GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>::iterator);
+    // No separate body
+    void SortItems();
+    // No separate body
+    GameCore::PlayerTypes ChooseAbovePercentThreshold(int, GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    GameCore::PlayerTypes ChooseAtRandom(GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    GameCore::PlayerTypes RemoveAtRandom(GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    GameCore::PlayerTypes ChooseByWeight(GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    GameCore::PlayerTypes ChooseFromTopChoices(GameCore::IntRange, GameCore::Random::RandomNumberDelegate *, const char *);
+    // XP2 declaration 0x282b670
+    void Read(Serialization::IStream & loadFrom);
+    // XP2 declaration 0x282a230
+    void Write(Serialization::OStream & saveTo) const;
+    // No separate body
+    AutoVariableString toString() const;
+private:
+    GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>::ItemVectorType m_pItems;  // offset 0x0
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>::WeightedElement
+namespace GameCore::Utilities {
+struct WeightedVector<GameCore::PlayerTypes, 1>::WeightedElement {
+public:
+    // XP2 declaration 0x282b7b0
+    WeightedElement();
+    // XP2 declaration 0x2708f80
+    WeightedElement(const GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>::WeightedElement & source);
+    // XP2 declaration 0x282b7c0
+    void Read(Serialization::IStream & loadFrom);
+    // XP2 declaration 0x282a350
+    void Write(Serialization::OStream & saveTo) const;
+    // No separate body
+    AutoVariableString toString() const;
+    GameCore::PlayerTypes m_Element;  // offset 0x0
+    int m_iWeight;  // offset 0x4
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Utilities::WeightedVector<GameCore::QuestTypes, 1>
+namespace GameCore::Utilities {
+class WeightedVector<GameCore::QuestTypes, 1> {
+private:
+    /* template argument T = GameCore::QuestTypes */
+    /* template argument Nui = 1 */
+    struct WeightedElement;
+    using ItemVectorType = Types::InlineVector<GameCore::Utilities::WeightedVector<GameCore::QuestTypes, 1>::WeightedElement, 1>;
+    using iterator = GameCore::Utilities::WeightedVector<GameCore::QuestTypes, 1>::WeightedElement *;
+    using const_iterator = const GameCore::Utilities::WeightedVector<GameCore::QuestTypes, 1>::WeightedElement *;
+public:
+    // XP2 declaration 0x26a8cb0
+    WeightedVector();
+    // XP2 declaration 0x26a8d90
+    ~WeightedVector();
+    // No separate body
+    const GameCore::QuestTypes & GetElement(unsigned int) const;
+    // No separate body
+    int GetWeight(unsigned int) const;
+    // No separate body
+    void IncreaseWeight(unsigned int, int);
+    // No separate body
+    void SetWeight(unsigned int, int);
+    // No separate body
+    int GetTotalWeight();
+    // XP2 declaration 0x26a8cc0
+    unsigned int push_back(const GameCore::QuestTypes & element, int iWeight);
+    // No separate body
+    void clear();
+    // No separate body
+    void resize(uint);
+    // No separate body
+    void reserve(uint);
+    // XP2 declaration 0x26a8d00
+    int size() const;
+    // No separate body
+    GameCore::Utilities::WeightedVector<GameCore::QuestTypes, 1>::iterator begin();
+    // No separate body
+    GameCore::Utilities::WeightedVector<GameCore::QuestTypes, 1>::const_iterator begin() const;
+    // No separate body
+    GameCore::Utilities::WeightedVector<GameCore::QuestTypes, 1>::iterator end();
+    // No separate body
+    GameCore::Utilities::WeightedVector<GameCore::QuestTypes, 1>::const_iterator end() const;
+    // No separate body
+    GameCore::Utilities::WeightedVector<GameCore::QuestTypes, 1>::iterator erase(GameCore::Utilities::WeightedVector<GameCore::QuestTypes, 1>::iterator);
+    // No separate body
+    void SortItems();
+    // No separate body
+    void StableSortItems();
+    // No separate body
+    GameCore::QuestTypes ChooseAbovePercentThreshold(int, GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    GameCore::QuestTypes ChooseAtRandom(GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    GameCore::QuestTypes ChooseByWeight(GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    GameCore::QuestTypes ChooseFromTopChoices(GameCore::IntRange, GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    void Read(Serialization::IStream &);
+    // No separate body
+    void Write(Serialization::OStream &) const;
+    // No separate body
+    AutoVariableString toString() const;
+private:
+    GameCore::Utilities::WeightedVector<GameCore::QuestTypes, 1>::ItemVectorType m_pItems;  // offset 0x0
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Utilities::WeightedVector<GameCore::ResolutionTypes, 1>
+namespace GameCore::Utilities {
+class WeightedVector<GameCore::ResolutionTypes, 1> {
+private:
+    /* template argument T = GameCore::ResolutionTypes */
+    /* template argument Nui = 1 */
+    struct WeightedElement;
+    using ItemVectorType = Types::InlineVector<GameCore::Utilities::WeightedVector<GameCore::ResolutionTypes, 1>::WeightedElement, 1>;
+    using iterator = GameCore::Utilities::WeightedVector<GameCore::ResolutionTypes, 1>::WeightedElement *;
+    using const_iterator = const GameCore::Utilities::WeightedVector<GameCore::ResolutionTypes, 1>::WeightedElement *;
+public:
+    // XP2 declaration 0x2c4f370
+    WeightedVector();
+    // XP2 declaration 0x2c4f680
+    ~WeightedVector();
+    // No separate body
+    const GameCore::ResolutionTypes & GetElement(unsigned int) const;
+    // No separate body
+    int GetWeight(unsigned int) const;
+    // No separate body
+    void IncreaseWeight(unsigned int, int);
+    // No separate body
+    void SetWeight(unsigned int, int);
+    // No separate body
+    int GetTotalWeight();
+    // XP2 declaration 0x2c4f390
+    unsigned int push_back(const GameCore::ResolutionTypes & element, int iWeight);
+    // No separate body
+    void clear();
+    // No separate body
+    void resize(uint);
+    // No separate body
+    void reserve(uint);
+    // XP2 declaration 0x2c4f3d0
+    int size() const;
+    // No separate body
+    GameCore::Utilities::WeightedVector<GameCore::ResolutionTypes, 1>::iterator begin();
+    // No separate body
+    GameCore::Utilities::WeightedVector<GameCore::ResolutionTypes, 1>::const_iterator begin() const;
+    // No separate body
+    GameCore::Utilities::WeightedVector<GameCore::ResolutionTypes, 1>::iterator end();
+    // No separate body
+    GameCore::Utilities::WeightedVector<GameCore::ResolutionTypes, 1>::const_iterator end() const;
+    // No separate body
+    GameCore::Utilities::WeightedVector<GameCore::ResolutionTypes, 1>::iterator erase(GameCore::Utilities::WeightedVector<GameCore::ResolutionTypes, 1>::iterator);
+    // No separate body
+    void SortItems();
+    // No separate body
+    void StableSortItems();
+    // No separate body
+    GameCore::ResolutionTypes ChooseAbovePercentThreshold(int, GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    GameCore::ResolutionTypes ChooseAtRandom(GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    GameCore::ResolutionTypes ChooseByWeight(GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    GameCore::ResolutionTypes ChooseFromTopChoices(GameCore::IntRange, GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    void Read(Serialization::IStream &);
+    // No separate body
+    void Write(Serialization::OStream &) const;
+    // No separate body
+    AutoVariableString toString() const;
+private:
+    GameCore::Utilities::WeightedVector<GameCore::ResolutionTypes, 1>::ItemVectorType m_pItems;  // offset 0x0
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Utilities::WeightedVector<GameCore::TechTypes, 1>
+namespace GameCore::Utilities {
+class WeightedVector<GameCore::TechTypes, 1> {
+private:
+    /* template argument T = GameCore::TechTypes */
+    /* template argument Nui = 1 */
+    struct WeightedElement;
+    using ItemVectorType = Types::InlineVector<GameCore::Utilities::WeightedVector<GameCore::TechTypes, 1>::WeightedElement, 1>;
+    using iterator = GameCore::Utilities::WeightedVector<GameCore::TechTypes, 1>::WeightedElement *;
+    using const_iterator = const GameCore::Utilities::WeightedVector<GameCore::TechTypes, 1>::WeightedElement *;
+public:
+    // XP2 declaration 0x2a2e650
+    WeightedVector();
+    // XP2 declaration 0x2a2e7f0
+    ~WeightedVector();
+    // XP2 declaration 0x2a2e7d0
+    const GameCore::TechTypes & GetElement(unsigned int iIndex) const;
+    // No separate body
+    int GetWeight(unsigned int) const;
+    // No separate body
+    void IncreaseWeight(unsigned int, int);
+    // XP2 declaration 0x2a2e7e0
+    void SetWeight(unsigned int iIndex, int iWeight);
+    // XP2 declaration 0x2a316f0  stock weighted
+    int GetTotalWeight();
+    // XP2 declaration 0x2a2e680
+    unsigned int push_back(const GameCore::TechTypes & element, int iWeight);
+    // XP2 declaration 0x2c99df0
+    void clear();
+    // No separate body
+    void resize(uint);
+    // No separate body
+    void reserve(uint);
+    // XP2 declaration 0x2a2e660
+    int size() const;
+    // No separate body
+    GameCore::Utilities::WeightedVector<GameCore::TechTypes, 1>::iterator begin();
+    // No separate body
+    GameCore::Utilities::WeightedVector<GameCore::TechTypes, 1>::const_iterator begin() const;
+    // No separate body
+    GameCore::Utilities::WeightedVector<GameCore::TechTypes, 1>::iterator end();
+    // No separate body
+    GameCore::Utilities::WeightedVector<GameCore::TechTypes, 1>::const_iterator end() const;
+    // No separate body
+    GameCore::Utilities::WeightedVector<GameCore::TechTypes, 1>::iterator erase(GameCore::Utilities::WeightedVector<GameCore::TechTypes, 1>::iterator);
+    // No separate body
+    void SortItems();
+    // No separate body
+    void StableSortItems();
+    // No separate body
+    GameCore::TechTypes ChooseAbovePercentThreshold(int, GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    GameCore::TechTypes ChooseAtRandom(GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    GameCore::TechTypes ChooseFromTopChoices(GameCore::IntRange, GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    void Read(Serialization::IStream &);
+    // No separate body
+    void Write(Serialization::OStream &) const;
+    // No separate body
+    AutoVariableString toString() const;
+private:
+    GameCore::Utilities::WeightedVector<GameCore::TechTypes, 1>::ItemVectorType m_pItems;  // offset 0x0
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Utilities::WeightedVector<int, 1>
+namespace GameCore::Utilities {
+class WeightedVector<int, 1> {
+private:
+    /* template argument T = int */
+    /* template argument Nui = 1 */
+    struct WeightedElement;
+    using ItemVectorType = Types::InlineVector<GameCore::Utilities::WeightedVector<int, 1>::WeightedElement, 1>;
+    using iterator = GameCore::Utilities::WeightedVector<int, 1>::WeightedElement *;
+    using const_iterator = const GameCore::Utilities::WeightedVector<int, 1>::WeightedElement *;
+public:
+    // XP2 declaration 0x263cdb0
+    WeightedVector();
+    // XP2 declaration 0x263cf30
+    ~WeightedVector();
+    // No separate body
+    const int & GetElement(unsigned int) const;
+    // No separate body
+    int GetWeight(unsigned int) const;
+    // No separate body
+    void IncreaseWeight(unsigned int, int);
+    // No separate body
+    void SetWeight(unsigned int, int);
+    // XP2 declaration 0x263ce10
+    unsigned int push_back(const int & element, int iWeight);
+    // XP2 declaration 0x2a134d0
+    void clear();
+    // No separate body
+    void resize(uint);
+    // XP2 declaration 0x29fbac0
+    void reserve(uint uiNewSize);
+    // XP2 declaration 0x263ce70
+    int size() const;
+    // XP2 declaration 0x29fbc90
+    GameCore::Utilities::WeightedVector<int, 1>::iterator begin();
+    // No separate body
+    GameCore::Utilities::WeightedVector<int, 1>::const_iterator begin() const;
+    // XP2 declaration 0x29fbca0
+    GameCore::Utilities::WeightedVector<int, 1>::iterator end();
+    // No separate body
+    GameCore::Utilities::WeightedVector<int, 1>::const_iterator end() const;
+    // No separate body
+    GameCore::Utilities::WeightedVector<int, 1>::iterator erase(GameCore::Utilities::WeightedVector<int, 1>::iterator);
+    // No separate body
+    void SortItems();
+    // No separate body
+    void StableSortItems();
+    // No separate body
+    int ChooseAbovePercentThreshold(int, GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    int RemoveAtRandom(GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    int ChooseFromTopChoices(GameCore::IntRange, GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    void Read(Serialization::IStream &);
+    // No separate body
+    void Write(Serialization::OStream &) const;
+    // No separate body
+    AutoVariableString toString() const;
+private:
+    GameCore::Utilities::WeightedVector<int, 1>::ItemVectorType m_pItems;  // offset 0x0
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Utilities::WeightedVector<int, 30>
+namespace GameCore::Utilities {
+class WeightedVector<int, 30> {
+private:
+    /* template argument T = int */
+    /* template argument Nui = 30 */
+    struct WeightedElement;
+    using ItemVectorType = Types::InlineVector<GameCore::Utilities::WeightedVector<int, 30>::WeightedElement, 30>;
+    using iterator = GameCore::Utilities::WeightedVector<int, 30>::WeightedElement *;
+    using const_iterator = const GameCore::Utilities::WeightedVector<int, 30>::WeightedElement *;
+public:
+    // XP2 declaration 0x297a9b0
+    WeightedVector();
+    // XP2 declaration 0x297ab90
+    ~WeightedVector();
+    // No separate body
+    const int & GetElement(unsigned int) const;
+    // No separate body
+    int GetWeight(unsigned int) const;
+    // No separate body
+    void IncreaseWeight(unsigned int, int);
+    // No separate body
+    void SetWeight(unsigned int, int);
+    // No separate body
+    int GetTotalWeight();
+    // XP2 declaration 0x297aa50
+    unsigned int push_back(const int & element, int iWeight);
+    // No separate body
+    void clear();
+    // No separate body
+    void resize(uint);
+    // No separate body
+    void reserve(uint);
+    // XP2 declaration 0x297aa90
+    int size() const;
+    // No separate body
+    GameCore::Utilities::WeightedVector<int, 30>::iterator begin();
+    // No separate body
+    GameCore::Utilities::WeightedVector<int, 30>::const_iterator begin() const;
+    // No separate body
+    GameCore::Utilities::WeightedVector<int, 30>::iterator end();
+    // No separate body
+    GameCore::Utilities::WeightedVector<int, 30>::const_iterator end() const;
+    // No separate body
+    GameCore::Utilities::WeightedVector<int, 30>::iterator erase(GameCore::Utilities::WeightedVector<int, 30>::iterator);
+    // No separate body
+    void SortItems();
+    // No separate body
+    void StableSortItems();
+    // No separate body
+    int ChooseAbovePercentThreshold(int, GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    int RemoveAtRandom(GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    int ChooseByWeight(GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    int ChooseFromTopChoices(GameCore::IntRange, GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    void Read(Serialization::IStream &);
+    // No separate body
+    void Write(Serialization::OStream &) const;
+    // No separate body
+    AutoVariableString toString() const;
+private:
+    GameCore::Utilities::WeightedVector<int, 30>::ItemVectorType m_pItems;  // offset 0x0
+};
+}
+#endif // XP2 scaffold

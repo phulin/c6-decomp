@@ -28,7 +28,6 @@ struct MessageHandle {
     std::uint64_t clear();
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Message::Handle
 public:
     // XP2 declaration 0x200d9c0
@@ -50,7 +49,6 @@ private:
     std::uint32_t dispatches = 0;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Map::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >
 private:
     // XP2 declaration 0x268ea20

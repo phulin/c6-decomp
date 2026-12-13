@@ -123,7 +123,6 @@ struct NationalParks final : components::Component {
     void ComputeParkAmenitiesForPlayer(Id player);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Game::NationalParks
 public:
     // XP2 declaration 0x2a04bf0

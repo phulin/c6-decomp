@@ -50,7 +50,6 @@ struct Civic {
     void SetCivicType(const char* name);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Definition::Civic
 public:
     // XP2 declaration 0x2228540
@@ -187,7 +186,6 @@ struct CivicNode {
     void AddPrereq(CivicId id);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Game::CivicNode
 public:
     // XP2 declaration 0x297ae50
@@ -323,7 +321,6 @@ public:
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Game::Culture
 public:
     // XP2 declaration 0x29772c0  stock game-access
@@ -799,7 +796,6 @@ private:
     void CheckContext(const GameCulture&, const CultureTurn&) const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Player::Culture
 public:
     // XP2 declaration 0x2a6fdd0  stock constructor
@@ -854,154 +850,6 @@ public:
 };
 
 }  // namespace c6::civics
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::Utilities::Queue<GameCore::CivicTypes, 4>
-namespace GameCore::Utilities {
-class Queue<GameCore::CivicTypes, 4> {
-private:
-    /* template argument T = GameCore::CivicTypes */
-    /* template argument InlineNodeCount = 4 */
-public:
-    // XP2 declaration 0x21dffa0
-    ~Queue();
-    // XP2 declaration 0x2a8a9e0
-    GameCore::Utilities::Queue<GameCore::CivicTypes, 4> & operator=(GameCore::Utilities::Queue<GameCore::CivicTypes, 4> &&);
-    // XP2 declaration 0x2a98820
-    GameCore::Utilities::Queue<GameCore::CivicTypes, 4> & operator=(const GameCore::Utilities::Queue<GameCore::CivicTypes, 4> &);
-    // XP2 declaration 0x21dfdf0
-    Queue();
-    // XP2 declaration 0x2b59710
-    Queue(const GameCore::CivicTypes * pkArray, uint uiSize);
-private:
-    using NodeArray = Types::InlineVector<GameCore::CivicTypes, 4, Platform::c_eMPoolGameCore, 0>;
-    using NodeArrayIterator = Types::Vector<GameCore::CivicTypes, Types::LinearAlloc::DefaultInline<GameCore::CivicTypes, 4, 51, 0> >::const_iterator;
-public:
-    // XP2 declaration 0x2a80500
-    const GameCore::CivicTypes * GetAt(uint uiIndex) const;
-    // XP2 declaration 0x2a9a1e0
-    GameCore::Utilities::Queue<GameCore::CivicTypes, 4>::NodeArrayIterator Find(const GameCore::CivicTypes & cmp) const;
-    // XP2 declaration 0x2a80530
-    bool Contains(const GameCore::CivicTypes & cmp) const;
-    // XP2 declaration 0x2036540
-    const GameCore::CivicTypes * Front() const;
-    // XP2 declaration 0x21dfe30
-    GameCore::CivicTypes * Front();
-    // No separate body
-    const GameCore::CivicTypes * Back() const;
-    // XP2 declaration 0x27cb440
-    uint GetSize() const;
-    // XP2 declaration 0x21dfe20
-    bool IsEmpty() const;
-    // XP2 declaration 0x2a8a850
-    GameCore::Utilities::Queue<GameCore::CivicTypes, 4>::NodeArrayIterator Begin() const;
-    // XP2 declaration 0x2a8a860
-    GameCore::Utilities::Queue<GameCore::CivicTypes, 4>::NodeArrayIterator End() const;
-    // XP2 declaration 0x2a80190
-    void Clear();
-    // XP2 declaration 0x21dfe90
-    void PopFront();
-    // No separate body
-    void PopBack();
-    // No separate body
-    void Remove(const GameCore::CivicTypes *);
-    // XP2 declaration 0x203b970
-    void PushBack(const GameCore::CivicTypes & kNode);
-    // XP2 declaration 0x2a806c0
-    void PushBack(const GameCore::Utilities::Queue<GameCore::CivicTypes, 4> & kArray);
-    // XP2 declaration 0x2a805b0
-    void PushFront(const GameCore::CivicTypes & kNode);
-    // XP2 declaration 0x2a807b0
-    void PushFront(const GameCore::Utilities::Queue<GameCore::CivicTypes, 4> & kArray);
-    // No separate body
-    void InsertAt(uint, const GameCore::CivicTypes &);
-    // No separate body
-    void RemoveAt(uint);
-    // No separate body
-    bool Swap(uint, uint);
-    // No separate body
-    bool Move(uint, uint);
-    // No separate body
-    bool operator==(const GameCore::Utilities::Queue<GameCore::CivicTypes, 4> &) const;
-    // XP2 declaration 0x2a80640
-    bool operator!=(const GameCore::Utilities::Queue<GameCore::CivicTypes, 4> & rhs) const;
-    // XP2 declaration 0x2a8a900
-    AutoVariableString toString() const;
-protected:
-    GameCore::Utilities::Queue<GameCore::CivicTypes, 4>::NodeArray m_kNodes;  // offset 0x0
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>
-namespace GameCore::Utilities {
-class WeightedVector<GameCore::CivicTypes, 1> {
-private:
-    /* template argument T = GameCore::CivicTypes */
-    /* template argument Nui = 1 */
-    struct WeightedElement;
-    using ItemVectorType = Types::InlineVector<GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::WeightedElement, 1>;
-    using iterator = GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::WeightedElement *;
-    using const_iterator = const GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::WeightedElement *;
-public:
-    // XP2 declaration 0x297ae90
-    WeightedVector();
-    // XP2 declaration 0x297b030
-    ~WeightedVector();
-    // XP2 declaration 0x297b010
-    const GameCore::CivicTypes & GetElement(unsigned int iIndex) const;
-    // No separate body
-    int GetWeight(unsigned int) const;
-    // No separate body
-    void IncreaseWeight(unsigned int, int);
-    // XP2 declaration 0x297b020
-    void SetWeight(unsigned int iIndex, int iWeight);
-    // XP2 declaration 0x2980620  stock weighted
-    int GetTotalWeight();
-    // XP2 declaration 0x297aec0
-    unsigned int push_back(const GameCore::CivicTypes & element, int iWeight);
-    // XP2 declaration 0x2c99490
-    void clear();
-    // No separate body
-    void resize(uint);
-    // No separate body
-    void reserve(uint);
-    // XP2 declaration 0x297aea0
-    int size() const;
-    // No separate body
-    GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::iterator begin();
-    // No separate body
-    GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::const_iterator begin() const;
-    // No separate body
-    GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::iterator end();
-    // No separate body
-    GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::const_iterator end() const;
-    // No separate body
-    GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::iterator erase(GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::iterator);
-    // No separate body
-    void SortItems();
-    // No separate body
-    void StableSortItems();
-    // No separate body
-    GameCore::CivicTypes ChooseAbovePercentThreshold(int, GameCore::Random::RandomNumberDelegate *, const char *);
-    // No separate body
-    GameCore::CivicTypes ChooseAtRandom(GameCore::Random::RandomNumberDelegate *, const char *);
-    // No separate body
-    GameCore::CivicTypes ChooseFromTopChoices(GameCore::IntRange, GameCore::Random::RandomNumberDelegate *, const char *);
-    // No separate body
-    void Read(Serialization::IStream &);
-    // No separate body
-    void Write(Serialization::OStream &) const;
-    // No separate body
-    AutoVariableString toString() const;
-private:
-    GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::ItemVectorType m_pItems;  // offset 0x0
-};
-}
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::WeightedElement

@@ -553,42 +553,6 @@ void CityIsPowered::OnCityPowerChanged(const CityView& city, bool) {
 } // namespace c6::requirements
 
 #if 0 // XP2 scaffold
-// GameCore::Rules::Districts::Instance
-// XP2 pending 0x2be2d50
-GameCore::Rules::Districts::Instance::~Instance() {
-    throw "TODO: reconstruct 0x2be2d50";
-}
-// XP2 pending 0x2be2c50
-GameCore::Rules::Districts::Instance::Instance() {
-    throw "TODO: reconstruct 0x2be2c50";
-}
-// XP2 pending 0x2be2c20
-bool GameCore::Rules::Districts::Instance::IsKindOf(uint uiType) const {
-    throw "TODO: reconstruct 0x2be2c20";
-}
-// XP2 pending 0x2be2c40
-bool GameCore::Rules::Districts::Instance::IsFinalKindOf(uint uiType) const {
-    throw "TODO: reconstruct 0x2be2c40";
-}
-// XP2 pending 0x2be2d70
-uint GameCore::Rules::Districts::Instance::GetID() const {
-    throw "TODO: reconstruct 0x2be2d70";
-}
-// XP2 pending 0x2be2cc0
-void GameCore::Rules::Districts::Instance::Uninitialize() {
-    throw "TODO: reconstruct 0x2be2cc0";
-}
-// XP2 pending 0x2be2c80
-void GameCore::Rules::Districts::Instance::Read(Serialization::IStream & stream) {
-    throw "TODO: reconstruct 0x2be2c80";
-}
-// XP2 pending 0x2be2c90
-void GameCore::Rules::Districts::Instance::Write(Serialization::OStream & stream) {
-    throw "TODO: reconstruct 0x2be2c90";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
 // GameCore::Rules::Districts::Shared::Instance
 // XP2 pending 0x26ad550
 c6::requirements::DistrictRules::DistrictRules() {

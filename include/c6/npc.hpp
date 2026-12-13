@@ -388,7 +388,6 @@ struct ClanPlayerStats {
     void AddHiredUnit(std::int32_t type);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Barbarian::Instance::ClanPlayerStats
 public:
     // XP2 declaration 0x282a970
@@ -501,7 +500,6 @@ struct BarbarianTribe : ClanProperties {
     void OnTurnActivate(BarbarianManager&, Random&);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Barbarian::Instance
 public:
     // XP2 declaration 0x2837fb0  stock constructor
@@ -552,6 +550,63 @@ struct Clans {
     void Uninitialize();
     void OnTribeDestroyed(const BarbarianTribe*);
     [[nodiscard]] bool IsClanExcludeUnitType(const NpcPlayer&, std::int32_t type) const;
+
+#if 0 // XP2 scaffold
+// GameCore::Barbarian::ClansManager
+// Native 0x8: GameCore::Message::Handle m_kOnTribeCreated;
+// Native 0x18: GameCore::Message::Handle m_kOnTribeDestroyed;
+// Native 0x28: GameCore::Message::Handle m_kOnTribeStoleTech;
+// Native 0x38: GameCore::Message::Handle m_kOnTribeClaimedUniqueUnit;
+// Native 0x48: GameCore::Message::Handle m_kOnTribeConvertedToCiv;
+// Native 0x58: GameCore::Message::Handle m_kOnTribeRaided;
+// Native 0x68: GameCore::Message::Handle m_kOnTribeHired;
+// Native 0x78: GameCore::Message::Handle m_kOnTribeBribed;
+// Native 0x88: GameCore::Message::Handle m_kOnTribeBribeExpired;
+// Native 0x98: GameCore::Message::Handle m_kOnTribeRansomed;
+// Native 0xa8: GameCore::Message::Handle m_kOnTribeIncited;
+// Native 0xb8: GameCore::Message::Handle m_kOnCityBuilt;
+// Native 0xc8: GameCore::Message::Handle m_kOnGameTurnEnded;
+// Native 0xd8: GameCore::ParentPtr<GameCore::Barbarian::Manager> m_pBarbarianManager;
+// Native 0xe0: GameCore::Barbarian::UniqueUnitClaimList m_aUniqueUnitClaims;
+// Native 0x100: int m_iUniqueUnitClaimCounter;
+// Native 0x104: int m_iConversionPointThreshold;
+public:
+    // XP2 declaration 0x283b040
+    ~Clans();
+    // XP2 declaration 0x283b160
+    GameCore::Barbarian::ClansManager & operator=(GameCore::Barbarian::ClansManager &&);
+    // XP2 declaration 0x2636e20
+    Clans();
+    // XP2 declaration 0x263c5c0
+    void LogEvent(int iTribeIndex, String::Basic sEvent);
+    // XP2 declaration 0x2638c40
+    GameCore::BarbarianTribeTypes SelectTribeTypeForPlot(GameCore::Map::Plot::Instance * pkPlot) const;
+    // XP2 declaration 0x2638d60
+    int GetTribePriorityForPlot(GameCore::BarbarianTribeTypes eTribeType, GameCore::Map::Plot::Instance * pkPlot) const;
+    // XP2 declaration 0x2638ec0
+    static bool TestBarbarianTribeMapCondition(GameCore::Definition::BarbarianTribe_MapConditionSet * pkSetInfo, GameCore::Map::Plot::Instance * pkPlot);
+    // XP2 declaration 0x263a260
+    GameCore::TechTypes GetBestTechStealForTribe(GameCore::Barbarian::Instance * pkTribe) const;
+    // No separate body
+    void LogClanSpawned(GameCore::Barbarian::Instance &);
+    // No separate body
+    void LogClanDestroyed(GameCore::Barbarian::Instance &);
+    // XP2 declaration 0x263c7a0
+    AutoVariableString toString() const;
+private:
+    // XP2 declaration 0x263b250
+    void OnTribeClaimedUniqueUnit(GameCore::Barbarian::Instance * pkTribe, GameCore::UnitTypes eUnit);
+    // XP2 declaration 0x263b140
+    void OnTribeStoleTech(GameCore::Barbarian::Instance * pkTribe, GameCore::TechTypes eTech);
+    // XP2 declaration 0x263b360
+    void OnTribeConvertedToCiv(GameCore::Barbarian::Instance * pkTribe, GameCore::PlayerTypes ePlayer);
+    // XP2 declaration 0x263c460
+    void OnGameTurnEnded(uint uiCurrentTurn);
+    // XP2 declaration 0x26376a0
+    void InitializeLogging();
+    // XP2 declaration 0x2638560
+    void LogStats();
+#endif // XP2 scaffold
 };
 
 struct BarbarianManager : components::Component {
@@ -673,7 +728,6 @@ struct BarbarianManager : components::Component {
     void DoTurnActivate(std::int32_t priority, bool first, Random& gameplay);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Barbarian::Manager
 public:
     // XP2 declaration 0x28332c0

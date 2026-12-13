@@ -103,7 +103,6 @@ struct LayeredPlotCoord {
     LayeredPlotCoord(const PlotCoord&, Hash layer);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::LayeredPlotCoord
 public:
     // No separate body
@@ -252,20 +251,6 @@ struct StartingUnit {
     } archive{};
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::Unit::IInstance
-public:
-    // XP2 declaration 0x2c1c590
-    // XP2 declaration 0x2c1c630
-    virtual ~StartingUnit();  // virtual slot 0
-    // XP2 declaration 0x2c1c760
-    bool IsAI() const;
-    // No separate body
-    const Data::VariantMap & GetAttributes() const;
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Unit::Instance
 public:
     // XP2 declaration 0x2c26a70
@@ -547,7 +532,6 @@ struct UnitContainer {
     Id RemoveUnit(Occupant, PlotCoord, Id layer);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Map::UnitContainer
 public:
     // XP2 declaration 0x2a4e1e0  stock constructor
@@ -813,36 +797,6 @@ public:
 } // namespace c6::initialization
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::Map::ComponentIDFixedVector
-namespace GameCore::Map {
-class ComponentIDFixedVector : public Types::InlineVector<GameCore::Player::ComponentID, DEFAULT_INFO_ARRAY_SIZE, true, Platform::c_eMPoolGameCore> {
-public:
-    // XP2 declaration 0x24272d0
-    ComponentIDFixedVector(const GameCore::Map::ComponentIDFixedVector &);
-    // XP2 declaration 0x27c4560
-    GameCore::Map::ComponentIDFixedVector & operator=(const GameCore::Map::ComponentIDFixedVector &);
-    // XP2 declaration 0x2a4eec0
-    ComponentIDFixedVector();
-    // XP2 declaration 0x2bf1050
-    void Add(const GameCore::Player::ComponentID & kInfo);
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::Rules::Units::Shared::Instance
-namespace GameCore::Rules::Units::Shared {
-class Instance {
-public:
-    // XP2 declaration 0x26ae910
-    Instance();
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
 // GameCore::Utilities::WeightedVector<int, 50>::WeightedElement
 namespace GameCore::Utilities {
 struct WeightedVector<int, 50>::WeightedElement {
@@ -861,6 +815,56 @@ public:
     int m_iWeight;  // offset 0x4
     // No separate body
     bool operator<(const GameCore::Utilities::WeightedVector<int, 50>::WeightedElement &) const;
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::CInstance
+namespace GameCore::Unit {
+class CInstance : public GameCore::Unit::IInstance {
+public:
+    // XP2 declaration 0x2c12ad0
+    // XP2 declaration 0x2c12b40
+    virtual ~CInstance();  // virtual slot 0
+    // No separate body
+    virtual const char * GetName() const = 0;  // virtual slot 6
+protected:
+    FAutoVariable<GameCore::UnitAutomateTypes, GameCore::Unit::CInstance> m_eAutomation;  // offset 0x268
+    FAutoVariable<GameCore::UnitActivityTypes, GameCore::Unit::CInstance> m_eActivity;  // offset 0x280
+    FAutoVariable<GameCore::DomainTypes, GameCore::Unit::CInstance> m_eDomain;  // offset 0x298
+    FAutoVariable<bool, GameCore::Unit::CInstance> m_bEmbarked;  // offset 0x2b0
+    FAutoVariable<bool, GameCore::Unit::CInstance> m_bImmobile;  // offset 0x2c8
+    FAutoVariable<bool, GameCore::Unit::CInstance> m_bDelayedDeath;  // offset 0x2e0
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::IInstance
+namespace GameCore::Unit {
+class IInstance : public GameCore::Interfaces::ICore {
+public:
+    // XP2 declaration 0x2c1c590
+    // XP2 declaration 0x2c1c630
+    virtual ~IInstance();  // virtual slot 0
+    // XP2 declaration 0x2c1c760
+    bool IsAI() const;
+    // No separate body
+    const Data::VariantMap & GetAttributes() const;
+protected:
+    FAutoArchiveClassContainer<GameCore::Unit::IInstance> m_syncArchive;  // offset 0x8
+    GameCore::Definition::UnitReference m_kDefinitionRef;  // offset 0xa0
+    FAutoVariable<unsigned int, GameCore::Unit::IInstance> m_id;  // offset 0xa8
+    FAutoVariable<GameCore::UnitTypes, GameCore::Unit::IInstance> m_eTypeIndex;  // offset 0xc0
+    FAutoVariable<GameCore::UnitAITypes, GameCore::Unit::IInstance> m_eAIType;  // offset 0xd8
+    FAutoVariable<GameCore::PlotCoord, GameCore::Unit::IInstance> m_kLocation;  // offset 0xf0
+    FAutoVariable<GameCore::DirectionTypes, GameCore::Unit::IInstance> m_eFacingDirection;  // offset 0x108
+    FAutoVariable<GameCore::PlayerTypes, GameCore::Unit::IInstance> m_eOwner;  // offset 0x120
+    FAutoVariable<GameCore::PlayerTypes, GameCore::Unit::IInstance> m_eOriginalOwner;  // offset 0x138
+    FAutoVariable<Data::VariantMap, GameCore::Unit::IInstance> m_kAttributes;  // offset 0x150
+    FAutoVariable<Data::TypedVariantMap, GameCore::Unit::IInstance> m_kProperties;  // offset 0x1e8
+    FAutoVariable<bool, GameCore::Unit::IInstance> m_bProcessedTurn;  // offset 0x250
 };
 }
 #endif // XP2 scaffold

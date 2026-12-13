@@ -90,3 +90,17 @@ void test_0x2289650() {
     throw "TODO: verify 0x2289650";
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::CivicPrereqCollectionBuilder
+// XP2 test 0x21ef6e0
+void test_0x21ef6e0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x21ef6e0";
+}
+// XP2 test 0x21ef6f0
+void test_0x21ef6f0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x21ef6f0";
+}
+#endif // XP2 scaffold

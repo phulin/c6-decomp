@@ -395,36 +395,6 @@ public:
 } // namespace c6::city_command_requests
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::Cache::City::Manager
-namespace GameCore::Cache::City {
-class Manager {
-public:
-    // XP2 declaration 0x271c100
-    static const GameCore::Cache::City::Instance * GetCity(const GameCore::Player::ComponentID & kCityID);
-    // XP2 declaration 0x271c170
-    static const GameCore::Cache::City::Instance * GetCityAt(const GameCore::PlotCoord & kLocation);
-    // XP2 declaration 0x271c1f0
-    static const GameCore::Cache::District::Instance * GetDistrict(const GameCore::Player::ComponentID & kDistrictID);
-    // XP2 declaration 0x271c260
-    static const GameCore::Cache::District::Instance * GetDistrictAt(const GameCore::PlotCoord & kLocation);
-    // XP2 declaration 0x271c2e0
-    static const GameCore::Cache::District::Instance * GetDistrictAt(uint uiPlotIndex);
-    // XP2 declaration 0x271c370
-    static const GameCore::Cache::Map::Plot::CityAttributes & GetAttributes(const GameCore::Cache::Map::Plot::Instance * pkPlot);
-    // XP2 declaration 0x271c390
-    static const GameCore::Cache::Map::Plot::CityAttributes & GetAttributes(int iPlotIndex);
-    // XP2 declaration 0x271c3c0
-    static const GameCore::Cache::Map::Plot::CityAttributes & GetAttributes(int x, int y);
-    // XP2 declaration 0x271c3f0
-    static const GameCore::Cache::Map::Plot::CityAttributes & GetAttributes(const GameCore::PlotCoord & kLocation);
-    // XP2 declaration 0x271c410
-    static int GetCityIndexFromPlot(const GameCore::Player::ComponentID & kCityID, const GameCore::PlotCoord & kLocation);
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
 // GameCore::City::Commands::Purchase::ClassParameters::(anonymous union in City_Commands_Purchase.h:44)
 namespace GameCore::City::Commands {
 union Purchase::ClassParameters::(anonymous union in City_Commands_Purchase.h:44) {

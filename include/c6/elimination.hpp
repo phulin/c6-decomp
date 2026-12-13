@@ -23,6 +23,30 @@ struct PlayerRules final : components::Component {
     void InitializePostLoad() override;
     [[nodiscard]] Hash GetID() const;
     void PlayerIntroduced(initialization::Initializer&, Id player, Hash reason);
+
+#if 0 // XP2 scaffold
+// GameCore::Rules::Players::Instance
+// Native base: public GameCore::Rules::Players::Shared::Instance
+// Native base: public GameCore::Rules::IInstance
+// Native 0x8: uint m_uiLastReadVersion;
+public:
+    // XP2 declaration 0x2bf2000
+    virtual ~PlayerRules();  // virtual slot 0
+    // XP2 declaration 0x2bf13b0
+    PlayerRules();
+    // XP2 declaration 0x2bf1380
+    virtual bool IsKindOf(uint uiType) const;  // virtual slot 2
+    // XP2 declaration 0x2bf13a0
+    virtual bool IsFinalKindOf(uint uiType) const;  // virtual slot 3
+    // XP2 declaration 0x2bf1420
+    virtual void Uninitialize();  // virtual slot 7
+    // XP2 declaration 0x2bf13e0
+    virtual void Read(Serialization::IStream & stream);  // virtual slot 8
+    // XP2 declaration 0x2bf13f0
+    virtual void Write(Serialization::OStream & stream);  // virtual slot 9
+    // XP2 declaration 0x2bf18f0
+    Localization::String GetWarmongerLevel(int iWarmongerPoints);
+#endif // XP2 scaffold
 };
 
 struct CapturedSpy {
@@ -139,31 +163,3 @@ private:
 };
 
 } // namespace c6::elimination
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::Rules::Players::Instance
-namespace GameCore::Rules::Players {
-class Instance : public GameCore::Rules::Players::Shared::Instance, public GameCore::Rules::IInstance {
-public:
-    // XP2 declaration 0x2bf2000
-    virtual ~Instance();  // virtual slot 0
-    // XP2 declaration 0x2bf13b0
-    Instance();
-    // XP2 declaration 0x2bf1380
-    virtual bool IsKindOf(uint uiType) const;  // virtual slot 2
-    // XP2 declaration 0x2bf13a0
-    virtual bool IsFinalKindOf(uint uiType) const;  // virtual slot 3
-    // XP2 declaration 0x2bf1420
-    virtual void Uninitialize();  // virtual slot 7
-    // XP2 declaration 0x2bf13e0
-    virtual void Read(Serialization::IStream & stream);  // virtual slot 8
-    // XP2 declaration 0x2bf13f0
-    virtual void Write(Serialization::OStream & stream);  // virtual slot 9
-    // XP2 declaration 0x2bf18f0
-    Localization::String GetWarmongerLevel(int iWarmongerPoints);
-protected:
-    uint m_uiLastReadVersion;  // offset 0x8
-};
-}
-#endif // XP2 scaffold

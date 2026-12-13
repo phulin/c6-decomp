@@ -319,30 +319,6 @@ void test_0x2977600() {
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// GameCore::Utilities::WeightedVector<int, 30>
-// XP2 test 0x297a9b0
-void test_0x297a9b0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x297a9b0";
-}
-// XP2 test 0x297ab90
-void test_0x297ab90() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x297ab90";
-}
-// XP2 test 0x297aa50
-void test_0x297aa50() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x297aa50";
-}
-// XP2 test 0x297aa90
-void test_0x297aa90() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x297aa90";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
 // GameCore::Utilities::WeightedVector<int, 30>::WeightedElement
 // XP2 test 0x297f350
 void test_0x297f350() {

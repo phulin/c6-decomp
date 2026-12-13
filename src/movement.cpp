@@ -2826,35 +2826,35 @@ c6::movement::Formation::~Formation() {
 #if 0 // XP2 scaffold
 // GameCore::Formation::Movement
 // XP2 pending 0x2945f30
-GameCore::Formation::Movement::~Movement() {
+c6::movement::Movement::~Movement() {
     throw "TODO: reconstruct 0x2945f30";
 }
 // XP2 pending 0x26b0db0
-int GameCore::Formation::Movement::TestMoveTo(GameCore::Pathfinder::ResultNodeArray & ouputPathList, const GameCore::Formation::Instance * pkFormation, const GameCore::PlotCoord kLocation, uint uiModifiers) {
+int c6::movement::Movement::TestMoveTo(GameCore::Pathfinder::ResultNodeArray & ouputPathList, const GameCore::Formation::Instance * pkFormation, const GameCore::PlotCoord kLocation, uint uiModifiers) {
     throw "TODO: reconstruct 0x26b0db0";
 }
 // XP2 pending 0x2142ae0
-GameCore::Formation::Movement & GameCore::Formation::Movement::GetInstance() {
+GameCore::Formation::Movement & c6::movement::Movement::GetInstance() {
     throw "TODO: reconstruct 0x2142ae0";
 }
 // XP2 pending 0x2949ce0
-int GameCore::Formation::Movement::BreadthFirstPlanningPathNodeAdd<GameCore::AI::Planning::Instance>(GameCore::Pathfinder::WorkingNode * pkParent, GameCore::Pathfinder::WorkingNode * pkNode, int data, const void * pointer, GameCore::Pathfinder::Instance * pkFinder) {
+int c6::movement::Movement::BreadthFirstPlanningPathNodeAdd<GameCore::AI::Planning::Instance>(GameCore::Pathfinder::WorkingNode * pkParent, GameCore::Pathfinder::WorkingNode * pkNode, int data, const void * pointer, GameCore::Pathfinder::Instance * pkFinder) {
     throw "TODO: reconstruct 0x2949ce0";
 }
 // XP2 pending 0x2949f10
-int GameCore::Formation::Movement::BreadthFirstPlanningChildNodeAdd<GameCore::AI::Planning::Instance>(GameCore::Pathfinder::WorkingNode * pkParent, GameCore::Pathfinder::WorkingNode * pkNode, int data, const void * pointer, GameCore::Pathfinder::Instance * pkFinder) {
+int c6::movement::Movement::BreadthFirstPlanningChildNodeAdd<GameCore::AI::Planning::Instance>(GameCore::Pathfinder::WorkingNode * pkParent, GameCore::Pathfinder::WorkingNode * pkNode, int data, const void * pointer, GameCore::Pathfinder::Instance * pkFinder) {
     throw "TODO: reconstruct 0x2949f10";
 }
 // XP2 pending 0x2949050
-bool GameCore::Formation::Movement::ConsumesAllMoves(const GameCore::Formation::Instance * pkFormation, const GameCore::Map::Plot::Instance * pkFromPlot, const GameCore::Map::Plot::Instance * pkToPlot, const GameCore::Map::Plot::Instance * pkFinalDestPlot) {
+bool c6::movement::Movement::ConsumesAllMoves(const GameCore::Formation::Instance * pkFormation, const GameCore::Map::Plot::Instance * pkFromPlot, const GameCore::Map::Plot::Instance * pkToPlot, const GameCore::Map::Plot::Instance * pkFinalDestPlot) {
     throw "TODO: reconstruct 0x2949050";
 }
 // XP2 pending 0x2949840
-bool GameCore::Formation::Movement::CostsOnlyOne(const GameCore::Formation::Instance * pkFormation, const GameCore::Map::Plot::Instance * pkFromPlot, const GameCore::Map::Plot::Instance * pkToPlot, const GameCore::Map::Plot::Instance * pkFinalDestPlot) {
+bool c6::movement::Movement::CostsOnlyOne(const GameCore::Formation::Instance * pkFormation, const GameCore::Map::Plot::Instance * pkFromPlot, const GameCore::Map::Plot::Instance * pkToPlot, const GameCore::Map::Plot::Instance * pkFinalDestPlot) {
     throw "TODO: reconstruct 0x2949840";
 }
 // XP2 pending 0x29498d0
-void GameCore::Formation::Movement::BreadthFirstSearch<GameCore::AI::Planning::Instance>(const GameCore::Formation::Instance * pkFormation, GameCore::AI::Planning::Instance & output, bool bResetMovement, int iNumTurns, uint uiModifiers) {
+void c6::movement::Movement::BreadthFirstSearch<GameCore::AI::Planning::Instance>(const GameCore::Formation::Instance * pkFormation, GameCore::AI::Planning::Instance & output, bool bResetMovement, int iNumTurns, uint uiModifiers) {
     throw "TODO: reconstruct 0x29498d0";
 }
 #endif // XP2 scaffold
@@ -2874,15 +2874,15 @@ c6::movement::MovementPathFinder::~MovementPathFinder() {
 #if 0 // XP2 scaffold
 // GameCore::Pathfinder::Instance
 // XP2 pending 0x2a50340
-c6::movement::TwoLayer::TwoLayer() {
+GameCore::Pathfinder::Instance::Instance() {
     throw "TODO: reconstruct 0x2a50340";
 }
 // XP2 pending 0x2a50500
-c6::movement::TwoLayer::~TwoLayer() {
+GameCore::Pathfinder::Instance::~Instance() {
     throw "TODO: reconstruct 0x2a50500";
 }
 // XP2 pending 0x2a50570
-c6::movement::TwoLayer::~TwoLayer() {
+GameCore::Pathfinder::Instance::~Instance() {
     throw "TODO: reconstruct 0x2a50570";
 }
 #endif // XP2 scaffold
@@ -2972,5 +2972,25 @@ const char * c6::movement::Placement::GetAgendaName(const char * szAgendaModifie
 // XP2 pending 0x2c2cac0
 AutoVariableString c6::movement::MovementModifiers::toString() const {
     throw "TODO: reconstruct 0x2c2cac0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Pathfinder::ResultNode
+// XP2 pending 0x26b0b90
+GameCore::Pathfinder::ResultNode & GameCore::Pathfinder::ResultNode::operator=(const GameCore::Pathfinder::ResultNode &) {
+    throw "TODO: reconstruct 0x26b0b90";
+}
+// XP2 pending 0x26b17a0
+GameCore::Pathfinder::ResultNode::ResultNode(GameCore::Pathfinder::ResultNode &&) {
+    throw "TODO: reconstruct 0x26b17a0";
+}
+// XP2 pending 0x2c05060
+GameCore::Pathfinder::ResultNode::ResultNode(const GameCore::Pathfinder::ResultNode &) {
+    throw "TODO: reconstruct 0x2c05060";
+}
+// XP2 pending 0x2a539b0
+AutoVariableString GameCore::Pathfinder::ResultNode::toString() const {
+    throw "TODO: reconstruct 0x2a539b0";
 }
 #endif // XP2 scaffold

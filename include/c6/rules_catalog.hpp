@@ -41,7 +41,6 @@ private:
 } // namespace c6::rules
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Game::GlobalParameters
 namespace GameCore::Game {
 class GlobalParameters {

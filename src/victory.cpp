@@ -636,106 +636,6 @@ void TeamDiplomaticVictory::OnDiplomaticVPEarned(Id player) {
 } // namespace c6::victory
 
 #if 0 // XP2 scaffold
-// GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Defeat>
-// XP2 pending 0x22467e0
-GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Defeat>::DefinitionCollectionWithTypeIndex() {
-    throw "TODO: reconstruct 0x22467e0";
-}
-// XP2 pending 0x2249850
-GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Defeat>::~DefinitionCollectionWithTypeIndex() {
-    throw "TODO: reconstruct 0x2249850";
-}
-// XP2 pending 0x229f6b0
-void GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Defeat>::clear() {
-    throw "TODO: reconstruct 0x229f6b0";
-}
-// XP2 pending 0x22bbac0
-void GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Defeat>::reserve(uint32_t count) {
-    throw "TODO: reconstruct 0x22bbac0";
-}
-// XP2 pending 0x22bbb10
-void GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Defeat>::push_back(GameCore::Definition::Defeat * value) {
-    throw "TODO: reconstruct 0x22bbb10";
-}
-// XP2 pending 0x231b640
-GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Defeat>::iterator GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Defeat>::begin() {
-    throw "TODO: reconstruct 0x231b640";
-}
-// XP2 pending 0x2a349c0
-GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Defeat>::const_iterator GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Defeat>::begin() const {
-    throw "TODO: reconstruct 0x2a349c0";
-}
-// XP2 pending 0x231b650
-GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Defeat>::iterator GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Defeat>::end() {
-    throw "TODO: reconstruct 0x231b650";
-}
-// XP2 pending 0x2a349d0
-GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Defeat>::const_iterator GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Defeat>::end() const {
-    throw "TODO: reconstruct 0x2a349d0";
-}
-// XP2 pending 0x22bbb00
-uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Defeat>::size() const {
-    throw "TODO: reconstruct 0x22bbb00";
-}
-// XP2 pending 0x295c6b0
-uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Defeat>::GetCount() const {
-    throw "TODO: reconstruct 0x295c6b0";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>
-// XP2 pending 0x22477a0
-GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>::DefinitionCollectionWithTypeIndex() {
-    throw "TODO: reconstruct 0x22477a0";
-}
-// XP2 pending 0x22478d0
-GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>::~DefinitionCollectionWithTypeIndex() {
-    throw "TODO: reconstruct 0x22478d0";
-}
-// XP2 pending 0x22a64f0
-void GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>::clear() {
-    throw "TODO: reconstruct 0x22a64f0";
-}
-// XP2 pending 0x2317050
-void GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>::reserve(uint32_t count) {
-    throw "TODO: reconstruct 0x2317050";
-}
-// XP2 pending 0x23170a0
-void GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>::push_back(GameCore::Definition::Victory * value) {
-    throw "TODO: reconstruct 0x23170a0";
-}
-// XP2 pending 0x231f240
-GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>::iterator GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>::begin() {
-    throw "TODO: reconstruct 0x231f240";
-}
-// XP2 pending 0x206df00
-GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>::const_iterator GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>::begin() const {
-    throw "TODO: reconstruct 0x206df00";
-}
-// XP2 pending 0x231f250
-GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>::iterator GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>::end() {
-    throw "TODO: reconstruct 0x231f250";
-}
-// XP2 pending 0x206df10
-GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>::const_iterator GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>::end() const {
-    throw "TODO: reconstruct 0x206df10";
-}
-// XP2 pending 0x2321a40
-const GameCore::Definition::Victory * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>::AtRow(int32_t rowid) const {
-    throw "TODO: reconstruct 0x2321a40";
-}
-// XP2 pending 0x2317090
-uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>::size() const {
-    throw "TODO: reconstruct 0x2317090";
-}
-// XP2 pending 0x295c8d0
-uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>::GetCount() const {
-    throw "TODO: reconstruct 0x295c8d0";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
 // GameCore::Game::VictoryManager::DefeatRequirement
 // XP2 pending 0x2a34a20
 GameCore::Game::VictoryManager::DefeatRequirement::DefeatRequirement() {
@@ -822,19 +722,19 @@ void c6::victory::GameVictoryEnabled::GetTypeInfo(GameEffects::TypeInfo & info) 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerDefaultDefeat
 // XP2 pending 0x2519da0
-GameEffects::Requirements::PlayerDefaultDefeat::PlayerDefaultDefeat() {
+c6::victory::PlayerDefaultDefeat::PlayerDefaultDefeat() {
     throw "TODO: reconstruct 0x2519da0";
 }
 // XP2 pending 0x237d7f0
-GameEffects::Requirements::PlayerDefaultDefeat::~PlayerDefaultDefeat() {
+c6::victory::PlayerDefaultDefeat::~PlayerDefaultDefeat() {
     throw "TODO: reconstruct 0x237d7f0";
 }
 // XP2 pending 0x237d2d0
-const char * GameEffects::Requirements::PlayerDefaultDefeat::GetTypeName() {
+const char * c6::victory::PlayerDefaultDefeat::GetTypeName() {
     throw "TODO: reconstruct 0x237d2d0";
 }
 // XP2 pending 0x237d2e0
-void GameEffects::Requirements::PlayerDefaultDefeat::GetTypeInfo(GameEffects::TypeInfo & info) {
+void c6::victory::PlayerDefaultDefeat::GetTypeInfo(GameEffects::TypeInfo & info) {
     throw "TODO: reconstruct 0x237d2e0";
 }
 #endif // XP2 scaffold

@@ -16,7 +16,6 @@ struct RangeAttack {
     static bool UpdatesEndTurnBlockingState();
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::City::Commands::RangeAttack
 public:
     // XP2 declaration 0x281e7e0

@@ -598,25 +598,6 @@ int main() {
 }
 
 #if 0 // XP2 scaffold
-// GameCore::Map::Plot::CityAttributes
-// XP2 test 0x2426880
-void test_0x2426880() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2426880";
-}
-// XP2 test 0x27bbae0
-void test_0x27bbae0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x27bbae0";
-}
-// XP2 test 0x27bbbf0
-void test_0x27bbbf0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x27bbbf0";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
 // GameCore::Map::Plot::Instance
 // XP2 test 0x2a49ca0
 void test_0x2a49ca0() {
@@ -672,14 +653,5 @@ void test_0x2bcaae0() {
 void test_0x2bc84a0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2bc84a0";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Player::DistrictID
-// XP2 test 0x242fcc0
-void test_0x242fcc0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x242fcc0";
 }
 #endif // XP2 scaffold

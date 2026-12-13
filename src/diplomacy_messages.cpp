@@ -2152,23 +2152,23 @@ void BindDiplomacy(Manager& queue, diplomacy::Manager& game, Processor& processo
 #if 0 // XP2 scaffold
 // GameCore::Diplomacy::Action::RenewAlliance
 // XP2 pending 0x290e8e0
-GameCore::Diplomacy::Action::RenewAlliance::~RenewAlliance() {
+c6::diplomacy::RenewAlliance::~RenewAlliance() {
     throw "TODO: reconstruct 0x290e8e0";
 }
 // XP2 pending 0x290e470
-void GameCore::Diplomacy::Action::RenewAlliance::ToVariants(Data::TypedVariantMap & kMap) const {
+void c6::diplomacy::RenewAlliance::ToVariants(Data::TypedVariantMap & kMap) const {
     throw "TODO: reconstruct 0x290e470";
 }
 // XP2 pending 0x290e4a0
-void GameCore::Diplomacy::Action::RenewAlliance::FromVariants(const Data::TypedVariantMap & kMap) {
+void c6::diplomacy::RenewAlliance::FromVariants(const Data::TypedVariantMap & kMap) {
     throw "TODO: reconstruct 0x290e4a0";
 }
 // XP2 pending 0x290e770
-GameCore::Diplomacy::Action::Instance * GameCore::Diplomacy::Action::RenewAlliance::Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID) {
+GameCore::Diplomacy::Action::Instance * c6::diplomacy::RenewAlliance::Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID) {
     throw "TODO: reconstruct 0x290e770";
 }
 // XP2 pending 0x290e450
-GameCore::Diplomacy::Action::RenewAlliance::RenewAlliance(GameCore::Diplomacy::Action::Types::Type eType) {
+c6::diplomacy::RenewAlliance::RenewAlliance(GameCore::Diplomacy::Action::Types::Type eType) {
     throw "TODO: reconstruct 0x290e450";
 }
 #endif // XP2 scaffold
@@ -2176,23 +2176,23 @@ GameCore::Diplomacy::Action::RenewAlliance::RenewAlliance(GameCore::Diplomacy::A
 #if 0 // XP2 scaffold
 // GameCore::Diplomacy::Action::SetAllied
 // XP2 pending 0x290eae0
-GameCore::Diplomacy::Action::SetAllied::~SetAllied() {
+c6::diplomacy::MakeAlliance::~MakeAlliance() {
     throw "TODO: reconstruct 0x290eae0";
 }
 // XP2 pending 0x290e920
-void GameCore::Diplomacy::Action::SetAllied::ToVariants(Data::TypedVariantMap & kMap) const {
+void c6::diplomacy::MakeAlliance::ToVariants(Data::TypedVariantMap & kMap) const {
     throw "TODO: reconstruct 0x290e920";
 }
 // XP2 pending 0x290e950
-void GameCore::Diplomacy::Action::SetAllied::FromVariants(const Data::TypedVariantMap & kMap) {
+void c6::diplomacy::MakeAlliance::FromVariants(const Data::TypedVariantMap & kMap) {
     throw "TODO: reconstruct 0x290e950";
 }
 // XP2 pending 0x290e9b0
-GameCore::Diplomacy::Action::Instance * GameCore::Diplomacy::Action::SetAllied::Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID) {
+GameCore::Diplomacy::Action::Instance * c6::diplomacy::MakeAlliance::Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID) {
     throw "TODO: reconstruct 0x290e9b0";
 }
 // XP2 pending 0x290e900
-GameCore::Diplomacy::Action::SetAllied::SetAllied(GameCore::Diplomacy::Action::Types::Type eType) {
+c6::diplomacy::MakeAlliance::MakeAlliance(GameCore::Diplomacy::Action::Types::Type eType) {
     throw "TODO: reconstruct 0x290e900";
 }
 #endif // XP2 scaffold
@@ -2200,15 +2200,15 @@ GameCore::Diplomacy::Action::SetAllied::SetAllied(GameCore::Diplomacy::Action::T
 #if 0 // XP2 scaffold
 // GameCore::Diplomacy::Action::SetDelegation
 // XP2 pending 0x290efd0
-GameCore::Diplomacy::Action::SetDelegation::~SetDelegation() {
+c6::diplomacy::Delegation::~Delegation() {
     throw "TODO: reconstruct 0x290efd0";
 }
 // XP2 pending 0x290eea0
-GameCore::Diplomacy::Action::Instance * GameCore::Diplomacy::Action::SetDelegation::Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID) {
+GameCore::Diplomacy::Action::Instance * c6::diplomacy::Delegation::Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID) {
     throw "TODO: reconstruct 0x290eea0";
 }
 // XP2 pending 0x290eb00
-GameCore::Diplomacy::Action::SetDelegation::SetDelegation(GameCore::Diplomacy::Action::Types::Type eType) {
+c6::diplomacy::Delegation::Delegation(GameCore::Diplomacy::Action::Types::Type eType) {
     throw "TODO: reconstruct 0x290eb00";
 }
 #endif // XP2 scaffold
@@ -2232,23 +2232,23 @@ void c6::diplomacy::SetDenounced::FromVariants(const Data::TypedVariantMap & kMa
 #if 0 // XP2 scaffold
 // GameCore::Diplomacy::Action::SetEmbassy
 // XP2 pending 0x290f7e0
-GameCore::Diplomacy::Action::SetEmbassy::~SetEmbassy() {
+c6::diplomacy::Embassy::~Embassy() {
     throw "TODO: reconstruct 0x290f7e0";
 }
 // XP2 pending 0x290f3d0
-void GameCore::Diplomacy::Action::SetEmbassy::ToVariants(Data::TypedVariantMap & kMap) const {
+void c6::diplomacy::Embassy::ToVariants(Data::TypedVariantMap & kMap) const {
     throw "TODO: reconstruct 0x290f3d0";
 }
 // XP2 pending 0x290f400
-void GameCore::Diplomacy::Action::SetEmbassy::FromVariants(const Data::TypedVariantMap & kMap) {
+void c6::diplomacy::Embassy::FromVariants(const Data::TypedVariantMap & kMap) {
     throw "TODO: reconstruct 0x290f400";
 }
 // XP2 pending 0x290f6b0
-GameCore::Diplomacy::Action::Instance * GameCore::Diplomacy::Action::SetEmbassy::Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID) {
+GameCore::Diplomacy::Action::Instance * c6::diplomacy::Embassy::Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID) {
     throw "TODO: reconstruct 0x290f6b0";
 }
 // XP2 pending 0x290f3b0
-GameCore::Diplomacy::Action::SetEmbassy::SetEmbassy(GameCore::Diplomacy::Action::Types::Type eType) {
+c6::diplomacy::Embassy::Embassy(GameCore::Diplomacy::Action::Types::Type eType) {
     throw "TODO: reconstruct 0x290f3b0";
 }
 #endif // XP2 scaffold
@@ -2256,15 +2256,15 @@ GameCore::Diplomacy::Action::SetEmbassy::SetEmbassy(GameCore::Diplomacy::Action:
 #if 0 // XP2 scaffold
 // GameCore::Diplomacy::Action::SetFriend
 // XP2 pending 0x290fc90
-GameCore::Diplomacy::Action::SetFriend::~SetFriend() {
+c6::diplomacy::DeclareFriend::~DeclareFriend() {
     throw "TODO: reconstruct 0x290fc90";
 }
 // XP2 pending 0x290fb30
-GameCore::Diplomacy::Action::Instance * GameCore::Diplomacy::Action::SetFriend::Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID) {
+GameCore::Diplomacy::Action::Instance * c6::diplomacy::DeclareFriend::Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID) {
     throw "TODO: reconstruct 0x290fb30";
 }
 // XP2 pending 0x290f800
-GameCore::Diplomacy::Action::SetFriend::SetFriend(GameCore::Diplomacy::Action::Types::Type eType) {
+c6::diplomacy::DeclareFriend::DeclareFriend(GameCore::Diplomacy::Action::Types::Type eType) {
     throw "TODO: reconstruct 0x290f800";
 }
 #endif // XP2 scaffold
@@ -2272,23 +2272,23 @@ GameCore::Diplomacy::Action::SetFriend::SetFriend(GameCore::Diplomacy::Action::T
 #if 0 // XP2 scaffold
 // GameCore::Diplomacy::Action::SetOpenBorders
 // XP2 pending 0x2910130
-GameCore::Diplomacy::Action::SetOpenBorders::~SetOpenBorders() {
+c6::diplomacy::OpenBorders::~OpenBorders() {
     throw "TODO: reconstruct 0x2910130";
 }
 // XP2 pending 0x290fcd0
-void GameCore::Diplomacy::Action::SetOpenBorders::ToVariants(Data::TypedVariantMap & kMap) const {
+void c6::diplomacy::OpenBorders::ToVariants(Data::TypedVariantMap & kMap) const {
     throw "TODO: reconstruct 0x290fcd0";
 }
 // XP2 pending 0x290fd00
-void GameCore::Diplomacy::Action::SetOpenBorders::FromVariants(const Data::TypedVariantMap & kMap) {
+void c6::diplomacy::OpenBorders::FromVariants(const Data::TypedVariantMap & kMap) {
     throw "TODO: reconstruct 0x290fd00";
 }
 // XP2 pending 0x2910000
-GameCore::Diplomacy::Action::Instance * GameCore::Diplomacy::Action::SetOpenBorders::Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID) {
+GameCore::Diplomacy::Action::Instance * c6::diplomacy::OpenBorders::Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID) {
     throw "TODO: reconstruct 0x2910000";
 }
 // XP2 pending 0x290fcb0
-GameCore::Diplomacy::Action::SetOpenBorders::SetOpenBorders(GameCore::Diplomacy::Action::Types::Type eType) {
+c6::diplomacy::OpenBorders::OpenBorders(GameCore::Diplomacy::Action::Types::Type eType) {
     throw "TODO: reconstruct 0x290fcb0";
 }
 #endif // XP2 scaffold
@@ -2304,11 +2304,11 @@ c6::diplomacy::SetPromise::~SetPromise() {
 #if 0 // XP2 scaffold
 // GameCore::Diplomacy::Action::StatementResult
 // XP2 pending 0x29110c0
-GameCore::Diplomacy::Action::StatementResult::~StatementResult() {
+c6::diplomacy::StatementResult::~StatementResult() {
     throw "TODO: reconstruct 0x29110c0";
 }
 // XP2 pending 0x29110f0
-GameCore::Diplomacy::Action::StatementResult::~StatementResult() {
+c6::diplomacy::StatementResult::~StatementResult() {
     throw "TODO: reconstruct 0x29110f0";
 }
 #endif // XP2 scaffold

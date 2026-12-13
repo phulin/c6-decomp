@@ -30,3 +30,18 @@ protected:
 };
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Rules::Era::Shared::Instance
+namespace GameCore::Rules::Era::Shared {
+class Instance {
+public:
+    // XP2 declaration 0x26adc10
+    Instance();
+    // XP2 declaration 0x26adfb0  stock game-access
+    GameCore::EraTypes GetEraOfPrereqs(GameCore::DistrictTypes district);
+    // XP2 declaration 0x26ae150
+    GameCore::EraTypes GetEraOfPrereqs(GameCore::PolicyTypes policy);
+};
+}
+#endif // XP2 scaffold

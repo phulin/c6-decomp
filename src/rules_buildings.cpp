@@ -42,3 +42,11 @@ void GameCore::Rules::Buildings::Instance::Write(Serialization::OStream & stream
     throw "TODO: reconstruct 0x2bd3fc0";
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Rules::Buildings::Shared::Instance
+// XP2 pending 0x26ac030
+GameCore::Rules::Buildings::Shared::Instance::Instance() {
+    throw "TODO: reconstruct 0x26ac030";
+}
+#endif // XP2 scaffold

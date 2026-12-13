@@ -24,7 +24,6 @@ struct NameManager {
     [[nodiscard]] Id GetIndexFromCitizenName(const char*) const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Player::NameManager
 public:
     // XP2 declaration 0x2b33f50

@@ -42,3 +42,19 @@ void GameCore::Rules::Era::Instance::Write(Serialization::OStream & stream) {
     throw "TODO: reconstruct 0x2be6160";
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Rules::Era::Shared::Instance
+// XP2 pending 0x26adc10
+GameCore::Rules::Era::Shared::Instance::Instance() {
+    throw "TODO: reconstruct 0x26adc10";
+}
+// XP2 pending 0x26adfb0
+GameCore::EraTypes GameCore::Rules::Era::Shared::Instance::GetEraOfPrereqs(GameCore::DistrictTypes district) {
+    throw "TODO: reconstruct 0x26adfb0";
+}
+// XP2 pending 0x26ae150
+GameCore::EraTypes GameCore::Rules::Era::Shared::Instance::GetEraOfPrereqs(GameCore::PolicyTypes policy) {
+    throw "TODO: reconstruct 0x26ae150";
+}
+#endif // XP2 scaffold

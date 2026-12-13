@@ -262,7 +262,6 @@ struct Stats {
     [[nodiscard]] Int GetUnitsKilledByVolcanos() const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Player::Stats
 public:
     // XP2 declaration 0x2b7dbc0  stock constructor

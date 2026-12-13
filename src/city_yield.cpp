@@ -938,19 +938,3 @@ std::__1::enable_if_t<std::is_arithmetic<int>::value || std::is_same<int, FixedP
     throw "TODO: reconstruct 0x2195000";
 }
 #endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Rules::Economic::Shared::Instance
-// XP2 pending 0x26ad940
-uint GameCore::Rules::Economic::Shared::Instance::GetUnitCostGroup(GameCore::UnitTypes eUnit) {
-    throw "TODO: reconstruct 0x26ad940";
-}
-// XP2 pending 0x26ad9e0
-uint GameCore::Rules::Economic::Shared::Instance::GetBuildingCostGroup(GameCore::BuildingTypes eBuilding) {
-    throw "TODO: reconstruct 0x26ad9e0";
-}
-// XP2 pending 0x26ada80
-uint GameCore::Rules::Economic::Shared::Instance::GetDistrictCostGroup(GameCore::DistrictTypes eDistrict) {
-    throw "TODO: reconstruct 0x26ada80";
-}
-#endif // XP2 scaffold

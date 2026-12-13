@@ -1180,46 +1180,6 @@ c6::great_people::GreatPeoplePoints::~GreatPeoplePoints() {
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// GameCore::Rules::Era::Shared::Instance
-// XP2 pending 0x26adc10
-GameCore::Rules::Era::Shared::Instance::Instance() {
-    throw "TODO: reconstruct 0x26adc10";
-}
-// XP2 pending 0x26adfb0
-GameCore::EraTypes GameCore::Rules::Era::Shared::Instance::GetEraOfPrereqs(GameCore::DistrictTypes district) {
-    throw "TODO: reconstruct 0x26adfb0";
-}
-// XP2 pending 0x26ae150
-GameCore::EraTypes GameCore::Rules::Era::Shared::Instance::GetEraOfPrereqs(GameCore::PolicyTypes policy) {
-    throw "TODO: reconstruct 0x26ae150";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>
-// XP2 pending 0x29d4200
-GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>::WeightedVector() {
-    throw "TODO: reconstruct 0x29d4200";
-}
-// XP2 pending 0x29d4270
-GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>::~WeightedVector() {
-    throw "TODO: reconstruct 0x29d4270";
-}
-// XP2 pending 0x29d41c0
-unsigned int GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>::push_back(const GameCore::GreatPersonIndividualTypes & element, int iWeight) {
-    throw "TODO: reconstruct 0x29d41c0";
-}
-// XP2 pending 0x29d4190
-void GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>::clear() {
-    throw "TODO: reconstruct 0x29d4190";
-}
-// XP2 pending 0x29d4210
-int GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>::size() const {
-    throw "TODO: reconstruct 0x29d4210";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
 // GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>::WeightedElement
 // XP2 pending 0x29d9330
 GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>::WeightedElement::WeightedElement() {

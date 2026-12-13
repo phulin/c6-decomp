@@ -838,26 +838,6 @@ c6::map_turn::RiverDataModel::~RiverDataModel() {
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>
-// XP2 pending 0x2dea210
-GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::WeightedVector() {
-    throw "TODO: reconstruct 0x2dea210";
-}
-// XP2 pending 0x2dea350
-GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::~WeightedVector() {
-    throw "TODO: reconstruct 0x2dea350";
-}
-// XP2 pending 0x2dea280
-unsigned int GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::push_back(const GameCore::NamedRiverTypes & element, int iWeight) {
-    throw "TODO: reconstruct 0x2dea280";
-}
-// XP2 pending 0x2dea2c0
-int GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::size() const {
-    throw "TODO: reconstruct 0x2dea2c0";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
 // GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::WeightedElement
 // XP2 pending 0x2ded0a0
 GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::WeightedElement::WeightedElement() {

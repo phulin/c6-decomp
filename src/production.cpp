@@ -5211,43 +5211,43 @@ AutoVariableString c6::BuildQueueNode::toString() const {
 #if 0 // XP2 scaffold
 // GameCore::City::Buildings
 // XP2 pending 0x2863580
-GameCore::City::Buildings::Buildings() {
+c6::CityBuildings::CityBuildings() {
     throw "TODO: reconstruct 0x2863580";
 }
 // XP2 pending 0x2863730
-GameCore::City::Buildings::~Buildings() {
+c6::CityBuildings::~CityBuildings() {
     throw "TODO: reconstruct 0x2863730";
 }
 // XP2 pending 0x2863c30
-GameCore::City::Buildings & GameCore::City::Buildings::operator=(const GameCore::City::Buildings & source) {
+GameCore::City::Buildings & c6::CityBuildings::operator=(const GameCore::City::Buildings & source) {
     throw "TODO: reconstruct 0x2863c30";
 }
 // XP2 pending 0x2869290
-GameCore::City::Instance & GameCore::City::Buildings::EditCity() {
+GameCore::City::Instance & c6::CityBuildings::EditCity() {
     throw "TODO: reconstruct 0x2869290";
 }
 // XP2 pending 0x2864660
-uint GameCore::City::Buildings::GetNumBuildings() const {
+uint c6::CityBuildings::GetNumBuildings() const {
     throw "TODO: reconstruct 0x2864660";
 }
 // XP2 pending 0x2864f30
-void GameCore::City::Buildings::RestoreVisualState() {
+void c6::CityBuildings::RestoreVisualState() {
     throw "TODO: reconstruct 0x2864f30";
 }
 // XP2 pending 0x2865260
-void GameCore::City::Buildings::RestoreVisibility() {
+void c6::CityBuildings::RestoreVisibility() {
     throw "TODO: reconstruct 0x2865260";
 }
 // XP2 pending 0x2865ee0
-bool GameCore::City::Buildings::CanTradeGreatWorks(GameCore::GreatWorkListIndex iExistingWork, GameCore::GreatWorkListIndex iTradedWork) const {
+bool c6::CityBuildings::CanTradeGreatWorks(GameCore::GreatWorkListIndex iExistingWork, GameCore::GreatWorkListIndex iTradedWork) const {
     throw "TODO: reconstruct 0x2865ee0";
 }
 // XP2 pending 0x28682c0
-AutoVariableString GameCore::City::Buildings::toString() const {
+AutoVariableString c6::CityBuildings::toString() const {
     throw "TODO: reconstruct 0x28682c0";
 }
 // XP2 pending 0x28683a0
-bool GameCore::City::Buildings::HasGreatWorkInTile(GameCore::GreatPersonIndividualTypes eGreatPerson, GameCore::PlotCoord kCoord) const {
+bool c6::CityBuildings::HasGreatWorkInTile(GameCore::GreatPersonIndividualTypes eGreatPerson, GameCore::PlotCoord kCoord) const {
     throw "TODO: reconstruct 0x28683a0";
 }
 #endif // XP2 scaffold
@@ -5357,31 +5357,31 @@ const c6::CityBuildOperation::ClassParameters * c6::CityBuildOperation::GetParam
 #if 0 // XP2 scaffold
 // GameCore::City::Operations::Build::ClassParameters
 // XP2 pending 0x2822a70
-GameCore::City::Operations::Build::ClassParameters::~ClassParameters() {
+c6::BuildParameters::~BuildParameters() {
     throw "TODO: reconstruct 0x2822a70";
 }
 // XP2 pending 0x270c060
-GameCore::City::Operations::Build::ClassParameters::ClassParameters(GameCore::City::Operations::Build::ClassParameters &&) {
+c6::BuildParameters::BuildParameters(GameCore::City::Operations::Build::ClassParameters &&) {
     throw "TODO: reconstruct 0x270c060";
 }
 // XP2 pending 0x270c0e0
-GameCore::City::Operations::Build::ClassParameters::ClassParameters(const GameCore::City::Operations::Build::ClassParameters &) {
+c6::BuildParameters::BuildParameters(const GameCore::City::Operations::Build::ClassParameters &) {
     throw "TODO: reconstruct 0x270c0e0";
 }
 // XP2 pending 0x2861a80
-GameCore::City::Operations::Build::ClassParameters & GameCore::City::Operations::Build::ClassParameters::operator=(GameCore::City::Operations::Build::ClassParameters &&) {
+GameCore::City::Operations::Build::ClassParameters & c6::BuildParameters::operator=(GameCore::City::Operations::Build::ClassParameters &&) {
     throw "TODO: reconstruct 0x2861a80";
 }
 // XP2 pending 0x2861b50
-GameCore::City::Operations::Build::ClassParameters & GameCore::City::Operations::Build::ClassParameters::operator=(const GameCore::City::Operations::Build::ClassParameters &) {
+GameCore::City::Operations::Build::ClassParameters & c6::BuildParameters::operator=(const GameCore::City::Operations::Build::ClassParameters &) {
     throw "TODO: reconstruct 0x2861b50";
 }
 // XP2 pending 0x28218c0
-bool GameCore::City::Operations::Build::ClassParameters::Write(Data::TypedVariantMap & kParameters) const {
+bool c6::BuildParameters::Write(Data::TypedVariantMap & kParameters) const {
     throw "TODO: reconstruct 0x28218c0";
 }
 // XP2 pending 0x28218d0
-AutoVariableString GameCore::City::Operations::Build::ClassParameters::toString() const {
+AutoVariableString c6::BuildParameters::toString() const {
     throw "TODO: reconstruct 0x28218d0";
 }
 #endif // XP2 scaffold
@@ -5503,46 +5503,6 @@ RecycledIDContainer<GameCore::District::Instance, 8, 16>::const_iterator c6::Pla
 // XP2 pending 0x2ae21f0
 AutoVariableString c6::PlayerDistrictProduction::toString() const {
     throw "TODO: reconstruct 0x2ae21f0";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Rules::Units::Instance
-// XP2 pending 0x2bf56c0
-GameCore::Rules::Units::Instance::~Instance() {
-    throw "TODO: reconstruct 0x2bf56c0";
-}
-// XP2 pending 0x2bf3fe0
-GameCore::Rules::Units::Instance::Instance() {
-    throw "TODO: reconstruct 0x2bf3fe0";
-}
-// XP2 pending 0x2bf3fb0
-bool GameCore::Rules::Units::Instance::IsKindOf(uint uiType) const {
-    throw "TODO: reconstruct 0x2bf3fb0";
-}
-// XP2 pending 0x2bf3fd0
-bool GameCore::Rules::Units::Instance::IsFinalKindOf(uint uiType) const {
-    throw "TODO: reconstruct 0x2bf3fd0";
-}
-// XP2 pending 0x2bf56e0
-uint GameCore::Rules::Units::Instance::GetID() const {
-    throw "TODO: reconstruct 0x2bf56e0";
-}
-// XP2 pending 0x2bf4040
-void GameCore::Rules::Units::Instance::InitializePostLoad() {
-    throw "TODO: reconstruct 0x2bf4040";
-}
-// XP2 pending 0x2bf4050
-void GameCore::Rules::Units::Instance::Uninitialize() {
-    throw "TODO: reconstruct 0x2bf4050";
-}
-// XP2 pending 0x2bf4010
-void GameCore::Rules::Units::Instance::Read(Serialization::IStream & stream) {
-    throw "TODO: reconstruct 0x2bf4010";
-}
-// XP2 pending 0x2bf4020
-void GameCore::Rules::Units::Instance::Write(Serialization::OStream & stream) {
-    throw "TODO: reconstruct 0x2bf4020";
 }
 #endif // XP2 scaffold
 

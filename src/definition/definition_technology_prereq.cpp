@@ -74,3 +74,15 @@ void GameCore::Definition::TechnologyPrereqTechnologyReferencePropertyBuilder::A
     throw "TODO: reconstruct 0x23227c0";
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::TechnologyPrereqCollectionBuilder
+// XP2 pending 0x22199c0
+const char * GameCore::Definition::TechnologyPrereqCollectionBuilder::GetBuilderCountSql() {
+    throw "TODO: reconstruct 0x22199c0";
+}
+// XP2 pending 0x22199d0
+const char * GameCore::Definition::TechnologyPrereqCollectionBuilder::GetBuilderSql() {
+    throw "TODO: reconstruct 0x22199d0";
+}
+#endif // XP2 scaffold

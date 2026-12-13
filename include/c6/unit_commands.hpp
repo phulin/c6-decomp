@@ -284,7 +284,6 @@ struct Upgrade : BaseHandler {
     void Start(Actor&, const Command&) override;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Unit::Commands::Upgrade
 public:
     // XP2 declaration 0x2d92040
@@ -327,6 +326,14 @@ struct XP2Upgrade final : Upgrade {
     XP2Upgrade();
     static std::unique_ptr<XP2Upgrade> Create();
     void Start(Actor&, const Command&) override;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::XP2::Upgrade
+// Native base: public GameCore::Unit::Commands::Upgrade
+public:
+    // XP2 declaration 0x2d94a70
+    virtual ~XP2Upgrade();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 struct RaidClan final : BaseHandler {
@@ -336,6 +343,17 @@ struct RaidClan final : BaseHandler {
     static std::unique_ptr<RaidClan> Create(ClanDispersal&);
     bool CanStart(const Actor&, const Command&, bool, Values*) override;
     void Start(Actor&, const Command&) override;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::RaidClan
+// Native base: public GameCore::Unit::Commands::BaseHandler
+// Native 0x10: GameCore::ImprovementTypes m_eBarbCampImprovement;
+public:
+    // XP2 declaration 0x2d90c90
+    virtual ~RaidClan();  // virtual slot 0
+    // XP2 declaration 0x2d90b00
+    virtual Localization::String GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const;  // virtual slot 8
+#endif // XP2 scaffold
 };
 
 struct DisperseClan final : BaseHandler {
@@ -345,6 +363,18 @@ struct DisperseClan final : BaseHandler {
     static std::unique_ptr<DisperseClan> Create(ClanDispersal&);
     bool CanStart(const Actor&, const Command&, bool, Values*) override;
     void Start(Actor&, const Command&) override;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::DisperseClan
+// Native base: public GameCore::Unit::Commands::BaseHandler
+// Native 0x10: uint m_uiXPReward;
+// Native 0x14: GameCore::ImprovementTypes m_eBarbCampImprovement;
+public:
+    // XP2 declaration 0x2d80110
+    virtual ~DisperseClan();  // virtual slot 0
+    // XP2 declaration 0x2d80040
+    virtual Localization::String GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const;  // virtual slot 8
+#endif // XP2 scaffold
 };
 
 struct Wake final : BaseHandler {
@@ -390,6 +420,15 @@ struct Promote final : BaseHandler {
         bool Read(const Values&) override;
         void WritePayload(std::ostream&, const Codec&) const override;
         void ReadPayload(std::istream&, const Codec&) override;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::Promote::ClassParameters
+// Native base: public GameCore::SharedParameters::Instance
+// Native 0xc: GameCore::UnitPromotionTypes ePromotion;
+public:
+    // XP2 declaration 0x2d90210
+    virtual ~ClassParameters();  // virtual slot 0
+#endif // XP2 scaffold
     };
     Promote();
     std::shared_ptr<Parameters> MakeParameters() const override;
@@ -457,7 +496,6 @@ struct Cache {
     void RequestCommandImmediate(Int owner, movement::Id, Hash, const Values&) const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Cache::Unit::Manager
 public:
     // XP2 declaration 0x2805fd0
@@ -550,44 +588,3 @@ struct Codec {
 };
 
 } // namespace c6::unit_commands
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::SharedParameters::SingleLocation
-namespace GameCore::SharedParameters {
-struct SingleLocation : public GameCore::SharedParameters::Location0, public GameCore::SharedParameters::Instance {
-public:
-    // XP2 declaration 0x2d52030
-    virtual ~SingleLocation();  // virtual slot 0
-    // XP2 declaration 0x2d7e580
-    SingleLocation();
-    // XP2 declaration 0x2d51df0
-    virtual AutoVariableString toString() const;  // virtual slot 6
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::Unit::Commands::Promote::ClassParameters
-namespace GameCore::Unit::Commands {
-struct Promote::ClassParameters : public GameCore::SharedParameters::Instance {
-public:
-    // XP2 declaration 0x2d90210
-    virtual ~ClassParameters();  // virtual slot 0
-    GameCore::UnitPromotionTypes ePromotion;  // offset 0xc
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::Unit::Commands::XP2::Upgrade
-namespace GameCore::Unit::Commands::XP2 {
-class Upgrade : public GameCore::Unit::Commands::Upgrade {
-public:
-    // XP2 declaration 0x2d94a70
-    virtual ~Upgrade();  // virtual slot 0
-};
-}
-#endif // XP2 scaffold

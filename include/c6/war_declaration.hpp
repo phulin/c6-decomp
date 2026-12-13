@@ -144,7 +144,6 @@ struct ProposeAction : Statement {
     static void Process(Statement&, const Session*, Manager&, const WarContext&);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Diplomacy::Statement::ProposeAction
 public:
     // XP2 declaration 0x291b980
@@ -183,7 +182,6 @@ struct SetWarState {
     static void Process(const Action&, Manager&, WarContext&);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Diplomacy::Action::SetWarState
 public:
     // XP2 declaration 0x2910c00

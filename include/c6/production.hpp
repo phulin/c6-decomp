@@ -78,7 +78,6 @@ struct BuildQueueNode {
     [[nodiscard]] std::int32_t GetBuildingType() const noexcept;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::City::BuildQueueNode
 public:
     // XP2 declaration 0x28608a0
@@ -144,6 +143,35 @@ struct BuildParameters : BuildQueueNode {
     }
     // Linux XP2 RVA 0x28229b0
     BuildParameters() = default;
+
+#if 0 // XP2 scaffold
+// GameCore::City::Operations::Build::ClassParameters
+// Native base: public GameCore::SharedParameters::Instance
+// Native 0xc: GameCore::UnitTypes eUnitType;
+// Native 0x10: GameCore::BuildingTypes eBuildingType;
+// Native 0x14: GameCore::DistrictTypes eDistrictType;
+// Native 0x18: GameCore::ProjectTypes eProjectType;
+// Native 0x1c: GameCore::MilitaryFormationTypes eMilitaryFormationType;
+// Native 0x20: uint uiModifiers;
+// Native 0x24: GameCore::PlotCoord kLocation;
+public:
+    // XP2 declaration 0x2822a70
+    virtual ~BuildParameters();  // virtual slot 0
+    // XP2 declaration 0x270c060
+    BuildParameters(GameCore::City::Operations::Build::ClassParameters &&);
+    // XP2 declaration 0x270c0e0
+    BuildParameters(const GameCore::City::Operations::Build::ClassParameters &);
+    // XP2 declaration 0x2861a80
+    GameCore::City::Operations::Build::ClassParameters & operator=(GameCore::City::Operations::Build::ClassParameters &&);
+    // XP2 declaration 0x2861b50
+    GameCore::City::Operations::Build::ClassParameters & operator=(const GameCore::City::Operations::Build::ClassParameters &);
+    // No separate body
+    uint GetModifiers() const;
+    // XP2 declaration 0x28218c0
+    virtual bool Write(Data::TypedVariantMap & kParameters) const;  // virtual slot 5
+    // XP2 declaration 0x28218d0
+    virtual AutoVariableString toString() const;  // virtual slot 6
+#endif // XP2 scaffold
 };
 
 struct BuildOperation {
@@ -257,7 +285,6 @@ struct CityBuildOperation {
     bool StartBase(CityBuildQueue&, const BuildRequest&) const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::City::Operations::Build
 public:
     // XP2 declaration 0x2822a90
@@ -448,6 +475,49 @@ struct CityBuildings {
     [[nodiscard]] std::int32_t GetNumBuildingsAtLocation(std::int32_t plot) const noexcept;
     [[nodiscard]] std::int32_t GetEraCreated(std::int32_t index) const;
     void SetEraCreatedToGameEra(std::int32_t index, std::int32_t game_era);
+
+#if 0 // XP2 scaffold
+// GameCore::City::Buildings
+// Native 0x0: GameCore::ParentPtr<GameCore::City::Instance> m_pCity;
+// Native 0x8: Types::Vector<short, Types::LinearAlloc::Default<1, 0> > m_aiBuildingLoc;
+// Native 0x20: Types::Vector<bool, Types::LinearAlloc::Default<1, 0> > m_abPillaged;
+// Native 0x38: Types::Vector<short, Types::LinearAlloc::Default<1, 0> > m_aeEraCreated;
+// Native 0x50: Types::Vector<short, Types::LinearAlloc::Default<1, 0> > m_aiNumUnitsSupported;
+// Native 0x68: GameCore::City::BuildingYieldModifierArray m_aYieldModifiers;
+// Native 0x80: GameCore::City::BuildingYieldModifierArray m_aYieldChanges;
+// Native 0x98: GameCore::City::BuildingYieldModifierArray m_aYieldChangesCityStates;
+// Native 0xb0: GameCore::City::WonderYieldModifierArray m_aWonderYieldChanges;
+// Native 0xc8: GameCore::City::GreatWorkBuildingArray m_aGreatWorkBuildings;
+// Native 0xe0: GameCore::City::ExtraGreatWorkSlotsArray m_aExtraGreatWorks;
+// Native 0xf8: GameCore::City::YieldChangeFromFeaturesArray m_aYieldChangeFromFeatures;
+// Native 0x110: GameCore::City::BuildingNameArray m_aBuildingNameOverrides;
+public:
+    // XP2 declaration 0x2863580  stock constructor
+    CityBuildings();
+    // XP2 declaration 0x2863730
+    ~CityBuildings();
+    // XP2 declaration 0x2863c30
+    GameCore::City::Buildings & operator=(const GameCore::City::Buildings & source);
+    // XP2 declaration 0x2869290  stock game-access
+    GameCore::City::Instance & EditCity();
+    // XP2 declaration 0x2864660
+    uint GetNumBuildings() const;
+    // XP2 declaration 0x2864f30
+    void RestoreVisualState();
+    // XP2 declaration 0x2865260
+    void RestoreVisibility();
+    // XP2 declaration 0x2865ee0
+    bool CanTradeGreatWorks(GameCore::GreatWorkListIndex iExistingWork, GameCore::GreatWorkListIndex iTradedWork) const;
+    // No separate body
+    const GameCore::City::ExtraGreatWorkSlotsArray & GetExtraGreatWorkSlots() const;
+    // No separate body
+    void SetNumUnitsSupported(GameCore::BuildingTypes, short);
+    // XP2 declaration 0x28682c0
+    AutoVariableString toString() const;
+private:
+    // XP2 declaration 0x28683a0
+    bool HasGreatWorkInTile(GameCore::GreatPersonIndividualTypes eGreatPerson, GameCore::PlotCoord kCoord) const;
+#endif // XP2 scaffold
 };
 
 struct BuildingStats {
@@ -1072,7 +1142,6 @@ struct PlayerDistrictProduction {
     [[nodiscard]] std::int32_t GetDistrictCreationUnit(std::int32_t index) const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Player::Districts
 public:
     // XP2 declaration 0x2ae03e0  stock constructor
@@ -1248,7 +1317,6 @@ struct DistrictProduction {
         std::int32_t transfer, CityBuildQueue& queue);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::City::Districts
 public:
     // XP2 declaration 0x2884c70
@@ -1670,7 +1738,6 @@ struct CityBuildQueue {
     void ClearOverflow() noexcept;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::City::BuildQueue
 public:
     // No separate body
@@ -1740,117 +1807,3 @@ protected:
 };
 
 }  // namespace c6
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::City::Buildings
-namespace GameCore::City {
-class Buildings {
-private:
-    using BuildingTypeArray = Types::Vector<GameCore::BuildingTypes, Types::LinearAlloc::Default<1, 0> >;
-    using PlotBuildingTypeFixedArray = Types::InlineVector<GameCore::BuildingTypes, 3>;
-public:
-    // XP2 declaration 0x2863580  stock constructor
-    Buildings();
-    // XP2 declaration 0x2863730
-    ~Buildings();
-    // XP2 declaration 0x2863c30
-    GameCore::City::Buildings & operator=(const GameCore::City::Buildings & source);
-    // XP2 declaration 0x2869290  stock game-access
-    GameCore::City::Instance & EditCity();
-    // XP2 declaration 0x2864660
-    uint GetNumBuildings() const;
-    // XP2 declaration 0x2864f30
-    void RestoreVisualState();
-    // XP2 declaration 0x2865260
-    void RestoreVisibility();
-    // XP2 declaration 0x2865ee0
-    bool CanTradeGreatWorks(GameCore::GreatWorkListIndex iExistingWork, GameCore::GreatWorkListIndex iTradedWork) const;
-    // No separate body
-    const GameCore::City::ExtraGreatWorkSlotsArray & GetExtraGreatWorkSlots() const;
-    // No separate body
-    void SetNumUnitsSupported(GameCore::BuildingTypes, short);
-    // XP2 declaration 0x28682c0
-    AutoVariableString toString() const;
-private:
-    // XP2 declaration 0x28683a0
-    bool HasGreatWorkInTile(GameCore::GreatPersonIndividualTypes eGreatPerson, GameCore::PlotCoord kCoord) const;
-    GameCore::ParentPtr<GameCore::City::Instance> m_pCity;  // offset 0x0
-    Types::Vector<short, Types::LinearAlloc::Default<1, 0> > m_aiBuildingLoc;  // offset 0x8
-    Types::Vector<bool, Types::LinearAlloc::Default<1, 0> > m_abPillaged;  // offset 0x20
-    Types::Vector<short, Types::LinearAlloc::Default<1, 0> > m_aeEraCreated;  // offset 0x38
-    Types::Vector<short, Types::LinearAlloc::Default<1, 0> > m_aiNumUnitsSupported;  // offset 0x50
-    GameCore::City::BuildingYieldModifierArray m_aYieldModifiers;  // offset 0x68
-    GameCore::City::BuildingYieldModifierArray m_aYieldChanges;  // offset 0x80
-    GameCore::City::BuildingYieldModifierArray m_aYieldChangesCityStates;  // offset 0x98
-    GameCore::City::WonderYieldModifierArray m_aWonderYieldChanges;  // offset 0xb0
-    GameCore::City::GreatWorkBuildingArray m_aGreatWorkBuildings;  // offset 0xc8
-    GameCore::City::ExtraGreatWorkSlotsArray m_aExtraGreatWorks;  // offset 0xe0
-    GameCore::City::YieldChangeFromFeaturesArray m_aYieldChangeFromFeatures;  // offset 0xf8
-    GameCore::City::BuildingNameArray m_aBuildingNameOverrides;  // offset 0x110
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::City::Operations::Build::ClassParameters
-namespace GameCore::City::Operations {
-struct Build::ClassParameters : public GameCore::SharedParameters::Instance {
-public:
-    // XP2 declaration 0x2822a70
-    virtual ~ClassParameters();  // virtual slot 0
-    // XP2 declaration 0x270c060
-    ClassParameters(GameCore::City::Operations::Build::ClassParameters &&);
-    // XP2 declaration 0x270c0e0
-    ClassParameters(const GameCore::City::Operations::Build::ClassParameters &);
-    // XP2 declaration 0x2861a80
-    GameCore::City::Operations::Build::ClassParameters & operator=(GameCore::City::Operations::Build::ClassParameters &&);
-    // XP2 declaration 0x2861b50
-    GameCore::City::Operations::Build::ClassParameters & operator=(const GameCore::City::Operations::Build::ClassParameters &);
-    GameCore::UnitTypes eUnitType;  // offset 0xc
-    GameCore::BuildingTypes eBuildingType;  // offset 0x10
-    GameCore::DistrictTypes eDistrictType;  // offset 0x14
-    GameCore::ProjectTypes eProjectType;  // offset 0x18
-    GameCore::MilitaryFormationTypes eMilitaryFormationType;  // offset 0x1c
-    uint uiModifiers;  // offset 0x20
-    GameCore::PlotCoord kLocation;  // offset 0x24
-    // No separate body
-    uint GetModifiers() const;
-    // XP2 declaration 0x28218c0
-    virtual bool Write(Data::TypedVariantMap & kParameters) const;  // virtual slot 5
-    // XP2 declaration 0x28218d0
-    virtual AutoVariableString toString() const;  // virtual slot 6
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::Rules::Units::Instance
-namespace GameCore::Rules::Units {
-class Instance : public GameCore::Rules::Units::Shared::Instance, public GameCore::Rules::IInstance {
-public:
-    // XP2 declaration 0x2bf56c0
-    virtual ~Instance();  // virtual slot 0
-    // XP2 declaration 0x2bf3fe0
-    Instance();
-    // XP2 declaration 0x2bf3fb0
-    virtual bool IsKindOf(uint uiType) const;  // virtual slot 2
-    // XP2 declaration 0x2bf3fd0
-    virtual bool IsFinalKindOf(uint uiType) const;  // virtual slot 3
-    // XP2 declaration 0x2bf56e0
-    virtual uint GetID() const;  // virtual slot 4
-    // XP2 declaration 0x2bf4040
-    virtual void InitializePostLoad();  // virtual slot 6
-    // XP2 declaration 0x2bf4050
-    virtual void Uninitialize();  // virtual slot 7
-    // XP2 declaration 0x2bf4010
-    virtual void Read(Serialization::IStream & stream);  // virtual slot 8
-    // XP2 declaration 0x2bf4020
-    virtual void Write(Serialization::OStream & stream);  // virtual slot 9
-protected:
-    uint m_uiLastReadVersion;  // offset 0x8
-};
-}
-#endif // XP2 scaffold

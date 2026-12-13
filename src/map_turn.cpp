@@ -613,71 +613,71 @@ PlotCoord RiverManager::GetFloodplainLocation(Id type) const {
 #if 0 // XP2 scaffold
 // GameCore::Map::Feature::Manager
 // XP2 pending 0x2dd9aa0
-GameCore::Map::Feature::Manager::~Manager() {
+c6::map_turn::FeatureManager::~FeatureManager() {
     throw "TODO: reconstruct 0x2dd9aa0";
 }
 // XP2 pending 0x2dd9b30
-GameCore::Map::Feature::Manager::~Manager() {
+c6::map_turn::FeatureManager::~FeatureManager() {
     throw "TODO: reconstruct 0x2dd9b30";
 }
 // XP2 pending 0x2dd2a50
-const GameCore::Map::Feature::Manager & GameCore::Map::Feature::Manager::Get() {
+const GameCore::Map::Feature::Manager & c6::map_turn::FeatureManager::Get() {
     throw "TODO: reconstruct 0x2dd2a50";
 }
 // XP2 pending 0x2dd2a70
-const GameCore::Map::Feature::Manager & GameCore::Map::Feature::Manager::Get(const GameCore::Map::IInstance * pkParent) {
+const GameCore::Map::Feature::Manager & c6::map_turn::FeatureManager::Get(const GameCore::Map::IInstance * pkParent) {
     throw "TODO: reconstruct 0x2dd2a70";
 }
 // XP2 pending 0x2dd2a90
-const GameCore::Map::Feature::Manager & GameCore::Map::Feature::Manager::Get(const GameCore::Map::IInstance & kParent) {
+const GameCore::Map::Feature::Manager & c6::map_turn::FeatureManager::Get(const GameCore::Map::IInstance & kParent) {
     throw "TODO: reconstruct 0x2dd2a90";
 }
 // XP2 pending 0x2dd2ab0
-GameCore::Map::Feature::Manager & GameCore::Map::Feature::Manager::Edit() {
+GameCore::Map::Feature::Manager & c6::map_turn::FeatureManager::Edit() {
     throw "TODO: reconstruct 0x2dd2ab0";
 }
 // XP2 pending 0x2dd2ad0
-GameCore::Map::Feature::Manager & GameCore::Map::Feature::Manager::Edit(GameCore::Map::IInstance * pkParent) {
+GameCore::Map::Feature::Manager & c6::map_turn::FeatureManager::Edit(GameCore::Map::IInstance * pkParent) {
     throw "TODO: reconstruct 0x2dd2ad0";
 }
 // XP2 pending 0x2dd2af0
-GameCore::Map::Feature::Manager & GameCore::Map::Feature::Manager::Edit(GameCore::Map::IInstance & kParent) {
+GameCore::Map::Feature::Manager & c6::map_turn::FeatureManager::Edit(GameCore::Map::IInstance & kParent) {
     throw "TODO: reconstruct 0x2dd2af0";
 }
 // XP2 pending 0x2dd2b10
-void GameCore::Map::Feature::Manager::RegisterComponent(const char * pszComponentID, GameCore::Map::CreateComponentFunc kFunc) {
+void c6::map_turn::FeatureManager::RegisterComponent(const char * pszComponentID, GameCore::Map::CreateComponentFunc kFunc) {
     throw "TODO: reconstruct 0x2dd2b10";
 }
 // XP2 pending 0x2dd2b80
-GameCore::Map::Feature::Manager * GameCore::Map::Feature::Manager::CreateComponent(GameCore::Map::IInstance * pkParent) {
+GameCore::Map::Feature::Manager * c6::map_turn::FeatureManager::CreateComponent(GameCore::Map::IInstance * pkParent) {
     throw "TODO: reconstruct 0x2dd2b80";
 }
 // XP2 pending 0x2dd2c00
-GameCore::Map::Feature::Manager::Manager(GameCore::Map::IInstance * pkParent) {
+c6::map_turn::FeatureManager::FeatureManager(GameCore::Map::IInstance * pkParent) {
     throw "TODO: reconstruct 0x2dd2c00";
 }
 // XP2 pending 0x2dd91a0
-const GameCore::XP2::Map::Instance & GameCore::Map::Feature::Manager::GetParent() const {
+const GameCore::XP2::Map::Instance & c6::map_turn::FeatureManager::GetParent() const {
     throw "TODO: reconstruct 0x2dd91a0";
 }
 // XP2 pending 0x2dd2fd0
-bool GameCore::Map::Feature::Manager::Read(Serialization::IStream & loadFrom, uint uiBlockSize) {
+bool c6::map_turn::FeatureManager::Read(Serialization::IStream & loadFrom, uint uiBlockSize) {
     throw "TODO: reconstruct 0x2dd2fd0";
 }
 // XP2 pending 0x2dd35a0
-bool GameCore::Map::Feature::Manager::Write(Serialization::OStream & saveTo) const {
+bool c6::map_turn::FeatureManager::Write(Serialization::OStream & saveTo) const {
     throw "TODO: reconstruct 0x2dd35a0";
 }
 // XP2 pending 0x2dd54e0
-void GameCore::Map::Feature::Manager::SendNotification(GameCore::NamedVolcanoTypes eVolcano, GameCore::RandomEventTypes eEvent, int iTilesDamaged, int iPopLost, int iUnitsLost, int iFertilityAdded) {
+void c6::map_turn::FeatureManager::SendNotification(GameCore::NamedVolcanoTypes eVolcano, GameCore::RandomEventTypes eEvent, int iTilesDamaged, int iPopLost, int iUnitsLost, int iFertilityAdded) {
     throw "TODO: reconstruct 0x2dd54e0";
 }
 // XP2 pending 0x2dd6060
-Localization::String GameCore::Map::Feature::Manager::GetVolcanoName(int iPlotIndex) const {
+Localization::String c6::map_turn::FeatureManager::GetVolcanoName(int iPlotIndex) const {
     throw "TODO: reconstruct 0x2dd6060";
 }
 // XP2 pending 0x2dd61b0
-Localization::String GameCore::Map::Feature::Manager::GetVolcanoName(GameCore::NamedVolcanoTypes eVolcano) const {
+Localization::String c6::map_turn::FeatureManager::GetVolcanoName(GameCore::NamedVolcanoTypes eVolcano) const {
     throw "TODO: reconstruct 0x2dd61b0";
 }
 #endif // XP2 scaffold

@@ -76,7 +76,6 @@ private:
     void changed(PlotCoord location, FalloutPlot value) const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Game::Fallout::Manager
 public:
     // XP2 declaration 0x29a8210  stock game-access

@@ -51,7 +51,6 @@ struct Unit {
     void SetActiveRoute(CityID from, CityID to, const std::function<void(UnitID)>& report);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Unit::Trade
 public:
     // XP2 declaration 0x2c3e040

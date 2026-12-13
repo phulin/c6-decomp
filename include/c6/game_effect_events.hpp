@@ -64,7 +64,6 @@ private:
     std::map<Id, Movement> player_events_;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::GameEventHandler
 public:
     // XP2 declaration 0x23de2b0  stock wiring

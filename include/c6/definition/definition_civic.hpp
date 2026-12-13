@@ -155,3 +155,16 @@ public:
 };
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::CivicCollectionBuilder
+namespace GameCore::Definition {
+class CivicCollectionBuilder {
+public:
+    // XP2 declaration 0x21ef520
+    static const char * GetBuilderCountSql();
+    // XP2 declaration 0x21ef530
+    static const char * GetBuilderSql();
+};
+}
+#endif // XP2 scaffold

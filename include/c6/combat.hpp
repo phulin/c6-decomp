@@ -95,7 +95,6 @@ struct HealingModifiers {
     [[nodiscard]] std::int32_t GetExtraEnemyHeal() const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Unit::HealthModifiers
 public:
     // XP2 declaration 0x2c2ca00
@@ -117,7 +116,6 @@ struct HealthReligionModifiers {
     [[nodiscard]] std::int32_t GetExtraEnemyHealReligion() const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Unit::HealthReligionModifiers
 public:
     // No separate body
@@ -411,7 +409,6 @@ void combat_command(std::istream& input, std::ostream& output);
 } // namespace c6
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Rules::Combat::Instance
 namespace GameCore::Rules::Combat {
 class Instance : public GameCore::Rules::Combat::Shared::Instance, public GameCore::Rules::IInstance {
@@ -468,7 +465,6 @@ protected:
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Rules::Combat::Shared::Instance
 namespace GameCore::Rules::Combat::Shared {
 class Instance {

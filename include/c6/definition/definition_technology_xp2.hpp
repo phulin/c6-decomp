@@ -56,3 +56,16 @@ private:
 };
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::Technology_XP2CollectionBuilder
+namespace GameCore::Definition {
+class Technology_XP2CollectionBuilder {
+public:
+    // XP2 declaration 0x2219bc0
+    static const char * GetBuilderCountSql();
+    // XP2 declaration 0x2219bd0
+    static const char * GetBuilderSql();
+};
+}
+#endif // XP2 scaffold

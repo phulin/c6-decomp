@@ -43,7 +43,6 @@ struct Game {
     Game& operator=(Game&&) noexcept = default;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Game::Instance
 public:
     // XP2 declaration 0x2660bf0

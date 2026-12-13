@@ -290,3 +290,19 @@ const GameCore::Player::List * c6::found_city::PlotYieldObject::GetTeamPlayers()
     throw "TODO: reconstruct 0x23ee610";
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::PlotYields
+// XP2 pending 0x23f1790
+c6::found_city::PlotYieldBindings::PlotYieldBindings(GameEffects::Instance & gameEffects) {
+    throw "TODO: reconstruct 0x23f1790";
+}
+// XP2 pending 0x23f1810
+c6::found_city::PlotYieldBindings::~PlotYieldBindings() {
+    throw "TODO: reconstruct 0x23f1810";
+}
+// XP2 pending 0x23f1b40
+GameEffects::ModifierReferenceList c6::found_city::PlotYieldBindings::GetModifiers(c6::found_city::PlotYieldBindings::Handle handle) {
+    throw "TODO: reconstruct 0x23f1b40";
+}
+#endif // XP2 scaffold

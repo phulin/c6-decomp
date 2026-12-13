@@ -52,3 +52,22 @@ void test_0x2be6160() {
     throw "TODO: verify 0x2be6160";
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Rules::Era::Shared::Instance
+// XP2 test 0x26adc10
+void test_0x26adc10() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x26adc10";
+}
+// XP2 test 0x26adfb0
+void test_0x26adfb0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x26adfb0";
+}
+// XP2 test 0x26ae150
+void test_0x26ae150() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x26ae150";
+}
+#endif // XP2 scaffold

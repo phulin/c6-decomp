@@ -117,7 +117,6 @@ struct Territories {
     void SetAtPlot(PlotCoord location, const Territory&);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Map::Territory::Container
 public:
     // XP2 declaration 0x2d1e1d0
@@ -240,7 +239,6 @@ struct Manager {
     void DiscoverTerritory(Territory&, Id plot, Hash civilization, Random& gameplay);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Map::Terrain::Manager
 public:
     // XP2 declaration 0x2df3290

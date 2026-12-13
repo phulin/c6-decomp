@@ -24,6 +24,59 @@ struct FeatureManager {
         Id feature, const world::Volcanoes& volcanoes) const;
     void GetEruptionSusceptibleTiles(Id player, std::vector<Id>& out,
         const std::function<bool(Id, Id)>& is_revealed) const;
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Feature::Manager
+// Native base: public GameCore::Map::Component::IInstance
+// Native base: public GameCore::Map::Feature::IManager
+// Native 0x20: FAutoArchiveClassContainer<GameCore::Map::Feature::Manager> m_syncArchive;
+// Native 0xb8: FAutoVariable<GameCore::Map::SparsePlotData<GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void> >, GameCore::Map::Feature::Manager> m_aPlotExtraYields;
+// Native 0x118: FAutoVariable<eastl::vector<GameCore::Map::Feature::Volcano, eastl::allocator>, GameCore::Map::Feature::Manager> m_aVolcanoes;
+// Native 0x148: FAutoVariable<eastl::vector<GameCore::Map::Feature::NaturalWonderVolcano, eastl::allocator>, GameCore::Map::Feature::Manager> m_aNaturalWonderVolcanoes;
+// Native 0x178: FAutoVariable<GameCore::Map::SparsePlotData<eastl::vector<int, eastl::allocator> >, GameCore::Map::Feature::Manager> m_aVolcanoPlots;
+// Native 0x1d8: FAutoVariable<eastl::vector<GameCore::Map::Feature::Ice, eastl::allocator>, GameCore::Map::Feature::Manager> m_aIcePlots;
+// Native 0x208: const uint NW_VOLCANO_FLAG;
+// Native 0x210: GameCore::Map::Feature::Manager::VolcanoPlotToIndexMap m_mVolcanoes;
+// Native 0x240: Types::Vector<int, Types::LinearAlloc::Default<1, 0> > m_VolcanoAdjacentTiles;
+public:
+    // XP2 declaration 0x2dd9aa0
+    // XP2 declaration 0x2dd9b30
+    virtual ~FeatureManager();  // virtual slot 0
+    // XP2 declaration 0x2dd2a50  stock game-access
+    static const GameCore::Map::Feature::Manager & Get();
+    // XP2 declaration 0x2dd2a70
+    static const GameCore::Map::Feature::Manager & Get(const GameCore::Map::IInstance * pkParent);
+    // XP2 declaration 0x2dd2a90
+    static const GameCore::Map::Feature::Manager & Get(const GameCore::Map::IInstance & kParent);
+    // XP2 declaration 0x2dd2ab0  stock game-access
+    static GameCore::Map::Feature::Manager & Edit();
+    // XP2 declaration 0x2dd2ad0
+    static GameCore::Map::Feature::Manager & Edit(GameCore::Map::IInstance * pkParent);
+    // XP2 declaration 0x2dd2af0
+    static GameCore::Map::Feature::Manager & Edit(GameCore::Map::IInstance & kParent);
+    // XP2 declaration 0x2dd2b10
+    static void RegisterComponent(const char * pszComponentID, GameCore::Map::CreateComponentFunc kFunc);
+    // XP2 declaration 0x2dd2b80
+    static GameCore::Map::Feature::Manager * CreateComponent(GameCore::Map::IInstance * pkParent);
+    // XP2 declaration 0x2dd2c00
+    FeatureManager(GameCore::Map::IInstance * pkParent);
+    // XP2 declaration 0x2dd91a0
+    const GameCore::XP2::Map::Instance & GetParent() const;
+    // No separate body
+    GameCore::XP2::Map::Instance & EditParent();
+    // XP2 declaration 0x2dd2fd0
+    virtual bool Read(Serialization::IStream & loadFrom, uint uiBlockSize);  // virtual slot 9
+    // XP2 declaration 0x2dd35a0
+    virtual bool Write(Serialization::OStream & saveTo) const;  // virtual slot 10
+    // XP2 declaration 0x2dd54e0
+    void SendNotification(GameCore::NamedVolcanoTypes eVolcano, GameCore::RandomEventTypes eEvent, int iTilesDamaged, int iPopLost, int iUnitsLost, int iFertilityAdded);
+    // XP2 declaration 0x2dd6060
+    virtual Localization::String GetVolcanoName(int iPlotIndex) const;  // virtual slot 16
+    // XP2 declaration 0x2dd61b0
+    virtual Localization::String GetVolcanoName(GameCore::NamedVolcanoTypes eVolcano) const;  // virtual slot 17
+    // No separate body
+    const GameCore::Map::Feature::NaturalWonderVolcano * GetNaturalWonderVolcanoAt(int) const;
+#endif // XP2 scaffold
 };
 
 } // namespace map_turn
@@ -60,7 +113,6 @@ struct Volcano {
     void DoTurn(Id turn, const map_turn::FeatureManager& manager);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Map::Feature::Volcano
 public:
     // XP2 declaration 0x2dd9250  stock constructor
@@ -95,7 +147,6 @@ struct NaturalWonderVolcano {
     void DoTurn(Id turn, const map_turn::FeatureManager& manager);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Map::Feature::NaturalWonderVolcano
 public:
     // XP2 declaration 0x2dd9760  stock constructor
@@ -145,69 +196,3 @@ struct Volcanoes {
 
 } // namespace world
 } // namespace c6
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::Map::Feature::Manager
-namespace GameCore::Map::Feature {
-class Manager : public GameCore::Map::Component::IInstance, public GameCore::Map::Feature::IManager {
-public:
-    // XP2 declaration 0x2dd9aa0
-    // XP2 declaration 0x2dd9b30
-    virtual ~Manager();  // virtual slot 0
-    // XP2 declaration 0x2dd2a50  stock game-access
-    static const GameCore::Map::Feature::Manager & Get();
-    // XP2 declaration 0x2dd2a70
-    static const GameCore::Map::Feature::Manager & Get(const GameCore::Map::IInstance * pkParent);
-    // XP2 declaration 0x2dd2a90
-    static const GameCore::Map::Feature::Manager & Get(const GameCore::Map::IInstance & kParent);
-    // XP2 declaration 0x2dd2ab0  stock game-access
-    static GameCore::Map::Feature::Manager & Edit();
-    // XP2 declaration 0x2dd2ad0
-    static GameCore::Map::Feature::Manager & Edit(GameCore::Map::IInstance * pkParent);
-    // XP2 declaration 0x2dd2af0
-    static GameCore::Map::Feature::Manager & Edit(GameCore::Map::IInstance & kParent);
-protected:
-    static uint ms_uiComponentIndex;
-public:
-    // XP2 declaration 0x2dd2b10
-    static void RegisterComponent(const char * pszComponentID, GameCore::Map::CreateComponentFunc kFunc);
-    // XP2 declaration 0x2dd2b80
-    static GameCore::Map::Feature::Manager * CreateComponent(GameCore::Map::IInstance * pkParent);
-    // XP2 declaration 0x2dd2c00
-    Manager(GameCore::Map::IInstance * pkParent);
-    // XP2 declaration 0x2dd91a0
-    const GameCore::XP2::Map::Instance & GetParent() const;
-    // No separate body
-    GameCore::XP2::Map::Instance & EditParent();
-    // XP2 declaration 0x2dd2fd0
-    virtual bool Read(Serialization::IStream & loadFrom, uint uiBlockSize);  // virtual slot 9
-    // XP2 declaration 0x2dd35a0
-    virtual bool Write(Serialization::OStream & saveTo) const;  // virtual slot 10
-    // XP2 declaration 0x2dd54e0
-    void SendNotification(GameCore::NamedVolcanoTypes eVolcano, GameCore::RandomEventTypes eEvent, int iTilesDamaged, int iPopLost, int iUnitsLost, int iFertilityAdded);
-    // XP2 declaration 0x2dd6060
-    virtual Localization::String GetVolcanoName(int iPlotIndex) const;  // virtual slot 16
-    // XP2 declaration 0x2dd61b0
-    virtual Localization::String GetVolcanoName(GameCore::NamedVolcanoTypes eVolcano) const;  // virtual slot 17
-    // No separate body
-    const GameCore::Map::Feature::NaturalWonderVolcano * GetNaturalWonderVolcanoAt(int) const;
-protected:
-    FAutoArchiveClassContainer<GameCore::Map::Feature::Manager> m_syncArchive;  // offset 0x20
-private:
-    using VolcanoIdList = eastl::vector<int, eastl::allocator>;
-protected:
-    FAutoVariable<GameCore::Map::SparsePlotData<GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void> >, GameCore::Map::Feature::Manager> m_aPlotExtraYields;  // offset 0xb8
-    FAutoVariable<eastl::vector<GameCore::Map::Feature::Volcano, eastl::allocator>, GameCore::Map::Feature::Manager> m_aVolcanoes;  // offset 0x118
-    FAutoVariable<eastl::vector<GameCore::Map::Feature::NaturalWonderVolcano, eastl::allocator>, GameCore::Map::Feature::Manager> m_aNaturalWonderVolcanoes;  // offset 0x148
-    FAutoVariable<GameCore::Map::SparsePlotData<eastl::vector<int, eastl::allocator> >, GameCore::Map::Feature::Manager> m_aVolcanoPlots;  // offset 0x178
-    FAutoVariable<eastl::vector<GameCore::Map::Feature::Ice, eastl::allocator>, GameCore::Map::Feature::Manager> m_aIcePlots;  // offset 0x1d8
-    const uint NW_VOLCANO_FLAG;  // offset 0x208
-private:
-    using VolcanoPlotToIndexMap = eastl::map<int, unsigned int, eastl::less<int>, eastl::allocator>;
-protected:
-    GameCore::Map::Feature::Manager::VolcanoPlotToIndexMap m_mVolcanoes;  // offset 0x210
-    Types::Vector<int, Types::LinearAlloc::Default<1, 0> > m_VolcanoAdjacentTiles;  // offset 0x240
-};
-}
-#endif // XP2 scaffold

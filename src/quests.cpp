@@ -1467,44 +1467,24 @@ AutoVariableString GameCore::Quests::QuestData::toString() const {
 #if 0 // XP2 scaffold
 // GameCore::Reporting::Notification::CommemorationAvailable
 // XP2 pending 0x2d2ad80
-GameCore::Reporting::Notification::CommemorationAvailable::~CommemorationAvailable() {
+c6::quests::CommemorationAvailable::~CommemorationAvailable() {
     throw "TODO: reconstruct 0x2d2ad80";
 }
 // XP2 pending 0x2d2abf0
-GameCore::Reporting::Notification::CommemorationAvailable::CommemorationAvailable() {
+c6::quests::CommemorationAvailable::CommemorationAvailable() {
     throw "TODO: reconstruct 0x2d2abf0";
 }
 // XP2 pending 0x2d2acc0
-void GameCore::Reporting::Notification::CommemorationAvailable::Register() {
+void c6::quests::CommemorationAvailable::Register() {
     throw "TODO: reconstruct 0x2d2acc0";
 }
 // XP2 pending 0x2d2acf0
-void GameCore::Reporting::Notification::CommemorationAvailable::Unregister() {
+void c6::quests::CommemorationAvailable::Unregister() {
     throw "TODO: reconstruct 0x2d2acf0";
 }
 // XP2 pending 0x2d2aca0
-GameCore::Reporting::Notification::Instance * GameCore::Reporting::Notification::CommemorationAvailable::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
+GameCore::Reporting::Notification::Instance * c6::quests::CommemorationAvailable::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
     throw "TODO: reconstruct 0x2d2aca0";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Utilities::WeightedVector<GameCore::QuestTypes, 1>
-// XP2 pending 0x26a8cb0
-GameCore::Utilities::WeightedVector<GameCore::QuestTypes, 1>::WeightedVector() {
-    throw "TODO: reconstruct 0x26a8cb0";
-}
-// XP2 pending 0x26a8d90
-GameCore::Utilities::WeightedVector<GameCore::QuestTypes, 1>::~WeightedVector() {
-    throw "TODO: reconstruct 0x26a8d90";
-}
-// XP2 pending 0x26a8cc0
-unsigned int GameCore::Utilities::WeightedVector<GameCore::QuestTypes, 1>::push_back(const GameCore::QuestTypes & element, int iWeight) {
-    throw "TODO: reconstruct 0x26a8cc0";
-}
-// XP2 pending 0x26a8d00
-int GameCore::Utilities::WeightedVector<GameCore::QuestTypes, 1>::size() const {
-    throw "TODO: reconstruct 0x26a8d00";
 }
 #endif // XP2 scaffold
 

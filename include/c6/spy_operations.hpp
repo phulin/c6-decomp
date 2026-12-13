@@ -111,7 +111,6 @@ struct UnitEspionage {
     [[nodiscard]] Id GetStolenGreatWork() const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Unit::Espionage
 public:
     // XP2 declaration 0x2c2d440

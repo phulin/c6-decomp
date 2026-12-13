@@ -74,3 +74,15 @@ void GameCore::Definition::CivicPrereqPrereqCivicReferencePropertyBuilder::Assig
     throw "TODO: reconstruct 0x2289650";
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::CivicPrereqCollectionBuilder
+// XP2 pending 0x21ef6e0
+const char * GameCore::Definition::CivicPrereqCollectionBuilder::GetBuilderCountSql() {
+    throw "TODO: reconstruct 0x21ef6e0";
+}
+// XP2 pending 0x21ef6f0
+const char * GameCore::Definition::CivicPrereqCollectionBuilder::GetBuilderSql() {
+    throw "TODO: reconstruct 0x21ef6f0";
+}
+#endif // XP2 scaffold

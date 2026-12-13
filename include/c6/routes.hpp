@@ -223,7 +223,6 @@ public:
 } // namespace c6::routes
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>
 namespace GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0) {
 class SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance> {
@@ -274,7 +273,6 @@ protected:
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Map::(anonymous namespace in Route_Instance.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>
 namespace GameCore::Map::(anonymous namespace in Route_Instance.cpp:0) {
 class SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance> {

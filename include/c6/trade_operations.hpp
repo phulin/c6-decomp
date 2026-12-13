@@ -71,7 +71,6 @@ public:
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Unit::Operations::MakeTradeRoute::ClassParameters
 public:
     // XP2 declaration 0x2da1180
@@ -100,7 +99,6 @@ public:
     bool Deactivate(ops::Manager&, const ops::Node&) const override;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Unit::Operations::MakeTradeRoute
 public:
     // XP2 declaration 0x2da11a0

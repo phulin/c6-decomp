@@ -351,45 +351,6 @@ int main() {
 }
 
 #if 0 // XP2 scaffold
-// GameCore::City::CManager
-// XP2 test 0x286e4d0
-void test_0x286e4d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x286e4d0";
-}
-// XP2 test 0x286e520
-void test_0x286e520() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x286e520";
-}
-// XP2 test 0x286e550
-void test_0x286e550() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x286e550";
-}
-// XP2 test 0x286e650
-void test_0x286e650() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x286e650";
-}
-// XP2 test 0x286e680
-void test_0x286e680() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x286e680";
-}
-// XP2 test 0x286e6c0
-void test_0x286e6c0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x286e6c0";
-}
-// XP2 test 0x286e5d0
-void test_0x286e5d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x286e5d0";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
 // GameCore::City::Instance::BuildingYields
 // XP2 test 0x2718770
 void test_0x2718770() {
@@ -410,5 +371,34 @@ void test_0x271bcb0() {
 void test_0x28b8980() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x28b8980";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::City::Manager
+// XP2 test 0x28bc470
+void test_0x28bc470() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x28bc470";
+}
+// XP2 test 0x28bc500
+void test_0x28bc500() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x28bc500";
+}
+// XP2 test 0x28bc600
+void test_0x28bc600() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x28bc600";
+}
+// XP2 test 0x28bc690
+void test_0x28bc690() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x28bc690";
+}
+// XP2 test 0x28ba220
+void test_0x28ba220() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x28ba220";
 }
 #endif // XP2 scaffold

@@ -596,30 +596,6 @@ void test_0x2de4dd0() {
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>
-// XP2 test 0x2dea210
-void test_0x2dea210() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2dea210";
-}
-// XP2 test 0x2dea350
-void test_0x2dea350() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2dea350";
-}
-// XP2 test 0x2dea280
-void test_0x2dea280() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2dea280";
-}
-// XP2 test 0x2dea2c0
-void test_0x2dea2c0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2dea2c0";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
 // GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::WeightedElement
 // XP2 test 0x2ded0a0
 void test_0x2ded0a0() {

@@ -776,7 +776,6 @@ struct CityCitizens {
     void ChangeNumCitizens(const City& city, std::int32_t delta, const WorkerInputs& inputs);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::City::Citizens
 public:
     // No separate body
@@ -917,6 +916,53 @@ struct CityGrowth {
         const PopulationEffects* effects = nullptr, const GrowthTurn& turn = {});
     static void AddGrowth(City& city, std::int32_t delta_q8, const Economic& economic,
         const PopulationEffects* effects = nullptr);
+
+#if 0 // XP2 scaffold
+// GameCore::City::Growth
+// Native 0x0: GameCore::ParentPtr<GameCore::City::Instance> m_pCity;
+// Native 0x8: GameCore::City::FeatureAppealModifierArray m_aFeatureAppealModifiers;
+// Native 0x20: int m_iHousingFromWaterModifier;
+// Native 0x24: int m_iHousingFromBuildingsModifier;
+// Native 0x28: int m_iHousingFromImprovementsModifier;
+// Native 0x2c: int m_iHousingFromDistrictsModifier;
+// Native 0x30: int m_iHousingFromCivicsModifier;
+// Native 0x34: int m_iHousingFromGreatPeopleModifier;
+// Native 0x38: int m_iHousingFromStartingEraModifier;
+// Native 0x3c: int m_iHousingFromGreatWorksModifier;
+// Native 0x40: int m_iAmenitiesFromEntertainmentModifier;
+// Native 0x44: int m_iAmenitiesFromCivicsModifier;
+// Native 0x48: int m_iAmenitiesFromGreatPeopleModifier;
+// Native 0x4c: int m_iAmenitiesFromCityStatesModifier;
+// Native 0x50: int m_iAmenitiesFromReligionModifier;
+// Native 0x54: int m_iAmenitiesFromNationalParksModifier;
+// Native 0x58: int m_iAmenitiesFromStartingEraModifier;
+// Native 0x5c: int m_iAmenitiesFromImprovementsModifier;
+// Native 0x60: int m_iAmenitiesFromGovernorsModifier;
+// Native 0x64: int m_iAmenitiesFromDistrictsModifier;
+// Native 0x68: int m_iAmenitiesFromNaturalWondersModifier;
+// Native 0x6c: int m_iAmenitiesFromTraitsModifier;
+// Native 0x70: int m_iAmenitiesFromReligionFollowers;
+// Native 0x74: int m_iAmenitiesFromReligionMinimumFollowers;
+// Native 0x78: int m_iExtraAppeal;
+// Native 0x7c: bool m_bUniversalFreshWaterHousingBonus;
+// Native 0x80: GameCore::FixedPoint m_xFood;
+// Native 0x84: GameCore::FixedPoint m_xOtherGrowthModifier;
+// Native 0x88: int m_iTurnLastNotifiedStarvation;
+// Native 0x8c: int m_iTurnLastNotifiedFoodFocus;
+// Native 0x90: int m_iTurnLastNotifiedNeedHousing;
+// Native 0x94: int m_iTurnLastNotifiedNeedAmenities;
+// Native 0x98: int m_iNoFreshWaterHousing;
+// Native 0x9c: int m_iAddAmenityPerAdjacentLuxury;
+public:
+    // No separate body
+    void SetOtherGrowthModifier(GameCore::FixedPoint);
+    // No separate body
+    void ChangeUniversalFreshWaterHousingBonus(bool);
+    // XP2 declaration 0x288c220
+    void RestoreVisualState();
+    // XP2 declaration 0x288c230
+    AutoVariableString toString() const;
+#endif // XP2 scaffold
 };
 
 struct City {
@@ -947,95 +993,3 @@ struct City {
 void growth_command(std::istream& input, std::ostream& output);
 
 }  // namespace c6
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::City::Growth
-namespace GameCore::City {
-class Growth {
-public:
-    // No separate body
-    void SetOtherGrowthModifier(GameCore::FixedPoint);
-    // No separate body
-    void ChangeUniversalFreshWaterHousingBonus(bool);
-    // XP2 declaration 0x288c220
-    void RestoreVisualState();
-    // XP2 declaration 0x288c230
-    AutoVariableString toString() const;
-private:
-    GameCore::ParentPtr<GameCore::City::Instance> m_pCity;  // offset 0x0
-    GameCore::City::FeatureAppealModifierArray m_aFeatureAppealModifiers;  // offset 0x8
-    int m_iHousingFromWaterModifier;  // offset 0x20
-    int m_iHousingFromBuildingsModifier;  // offset 0x24
-    int m_iHousingFromImprovementsModifier;  // offset 0x28
-    int m_iHousingFromDistrictsModifier;  // offset 0x2c
-    int m_iHousingFromCivicsModifier;  // offset 0x30
-    int m_iHousingFromGreatPeopleModifier;  // offset 0x34
-    int m_iHousingFromStartingEraModifier;  // offset 0x38
-    int m_iHousingFromGreatWorksModifier;  // offset 0x3c
-    int m_iAmenitiesFromEntertainmentModifier;  // offset 0x40
-    int m_iAmenitiesFromCivicsModifier;  // offset 0x44
-    int m_iAmenitiesFromGreatPeopleModifier;  // offset 0x48
-    int m_iAmenitiesFromCityStatesModifier;  // offset 0x4c
-    int m_iAmenitiesFromReligionModifier;  // offset 0x50
-    int m_iAmenitiesFromNationalParksModifier;  // offset 0x54
-    int m_iAmenitiesFromStartingEraModifier;  // offset 0x58
-    int m_iAmenitiesFromImprovementsModifier;  // offset 0x5c
-    int m_iAmenitiesFromGovernorsModifier;  // offset 0x60
-    int m_iAmenitiesFromDistrictsModifier;  // offset 0x64
-    int m_iAmenitiesFromNaturalWondersModifier;  // offset 0x68
-    int m_iAmenitiesFromTraitsModifier;  // offset 0x6c
-    int m_iAmenitiesFromReligionFollowers;  // offset 0x70
-    int m_iAmenitiesFromReligionMinimumFollowers;  // offset 0x74
-    int m_iExtraAppeal;  // offset 0x78
-    bool m_bUniversalFreshWaterHousingBonus;  // offset 0x7c
-    GameCore::FixedPoint m_xFood;  // offset 0x80
-    GameCore::FixedPoint m_xOtherGrowthModifier;  // offset 0x84
-    int m_iTurnLastNotifiedStarvation;  // offset 0x88
-    int m_iTurnLastNotifiedFoodFocus;  // offset 0x8c
-    int m_iTurnLastNotifiedNeedHousing;  // offset 0x90
-    int m_iTurnLastNotifiedNeedAmenities;  // offset 0x94
-    int m_iNoFreshWaterHousing;  // offset 0x98
-    int m_iAddAmenityPerAdjacentLuxury;  // offset 0x9c
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::Rules::Economic::Instance
-namespace GameCore::Rules::Economic {
-class Instance : public GameCore::Rules::Economic::Shared::Instance, public GameCore::Rules::IInstance {
-public:
-    // XP2 declaration 0x2be5c70
-    virtual ~Instance();  // virtual slot 0
-    // XP2 declaration 0x2be2e10
-    Instance();
-    // XP2 declaration 0x2be2de0
-    virtual bool IsKindOf(uint uiType) const;  // virtual slot 2
-    // XP2 declaration 0x2be2e00
-    virtual bool IsFinalKindOf(uint uiType) const;  // virtual slot 3
-    // XP2 declaration 0x2be5c90
-    virtual uint GetID() const;  // virtual slot 4
-    // XP2 declaration 0x2be2e70
-    virtual void Uninitialize();  // virtual slot 7
-    // XP2 declaration 0x2be2e30
-    virtual void Read(Serialization::IStream & stream);  // virtual slot 8
-    // XP2 declaration 0x2be2e40
-    virtual void Write(Serialization::OStream & stream);  // virtual slot 9
-    // XP2 declaration 0x2be36f0
-    bool IsPopulationDistrict(GameCore::DistrictTypes eDistrict);
-    // XP2 declaration 0x2be3930
-    int AdjustForGameSpeedInverted(int iStandardSpeedValue);
-    static const int FAVOR_CONSTANT = 5;
-    // XP2 declaration 0x2be52f0
-    int GetFavorForEmergency();
-    // XP2 declaration 0x2be5300
-    int GetPlayerFavorForMemberSucceedEmergency(GameCore::PlayerTypes ePlayer);
-    // XP2 declaration 0x2be5350
-    int GetPlayerFavorForTargetSucceedEmergency(GameCore::PlayerTypes ePlayer);
-protected:
-    uint m_uiLastReadVersion;  // offset 0x8
-};
-}
-#endif // XP2 scaffold

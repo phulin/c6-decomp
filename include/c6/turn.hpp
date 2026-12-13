@@ -293,7 +293,6 @@ struct PlayerTurnManager {
     void DoSetTurnComplete(PlayerCities& cities, std::uint32_t reason);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Player::TurnManager
 public:
     // XP2 declaration 0x2ba0b20
@@ -843,7 +842,6 @@ struct Autoplay {
     bool operator==(const Autoplay&) const = default;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Game::Autoplay::Manager
 public:
     // XP2 declaration 0x2ca07b0
@@ -1148,22 +1146,6 @@ private:
     void ValidateRoster() const;
 
     std::vector<std::int32_t> LivingPlayers() const;
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::Phase::Processor
-public:
-    // XP2 declaration 0x2a54850
-    static void Uninitialize();
-    // No separate body
-    static void BeginPhase();
-    // No separate body
-    static void EndPhase();
-    // XP2 declaration 0x2a55340
-    static const char * GetPhaseSound();
-    // XP2 declaration 0x2a553d0
-    static const char * GetCurrentTurnSegmentName();
-#endif // XP2 scaffold
 };
 
 // Delivery is distinct from the driver's active-player request checks.
@@ -1181,7 +1163,6 @@ struct PlayerTurnUnready {
     void Execute(Processor& processor, TurnEffects& effects) const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Messages::PlayerTurnUnready
 public:
     // XP2 declaration 0x2d284c0
@@ -1208,7 +1189,6 @@ struct PlayerTurnComplete {
     void Execute(Processor& processor, bool paused, TurnEffects& effects) const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Messages::PlayerTurnComplete
 public:
     // XP2 declaration 0x2d280d0
@@ -1234,7 +1214,6 @@ struct GameTurnComplete {
     void Execute(Processor& processor, TurnEffects& effects) const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Messages::GameTurnComplete
 public:
     // XP2 declaration 0x2d23360
@@ -1246,73 +1225,6 @@ protected:
 };
 
 } // namespace c6
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::Utilities::WeightedVector<int, 1>
-namespace GameCore::Utilities {
-class WeightedVector<int, 1> {
-private:
-    /* template argument T = int */
-    /* template argument Nui = 1 */
-    struct WeightedElement;
-    using ItemVectorType = Types::InlineVector<GameCore::Utilities::WeightedVector<int, 1>::WeightedElement, 1>;
-    using iterator = GameCore::Utilities::WeightedVector<int, 1>::WeightedElement *;
-    using const_iterator = const GameCore::Utilities::WeightedVector<int, 1>::WeightedElement *;
-public:
-    // XP2 declaration 0x263cdb0
-    WeightedVector();
-    // XP2 declaration 0x263cf30
-    ~WeightedVector();
-    // No separate body
-    const int & GetElement(unsigned int) const;
-    // No separate body
-    int GetWeight(unsigned int) const;
-    // No separate body
-    void IncreaseWeight(unsigned int, int);
-    // No separate body
-    void SetWeight(unsigned int, int);
-    // XP2 declaration 0x263ce10
-    unsigned int push_back(const int & element, int iWeight);
-    // XP2 declaration 0x2a134d0
-    void clear();
-    // No separate body
-    void resize(uint);
-    // XP2 declaration 0x29fbac0
-    void reserve(uint uiNewSize);
-    // XP2 declaration 0x263ce70
-    int size() const;
-    // XP2 declaration 0x29fbc90
-    GameCore::Utilities::WeightedVector<int, 1>::iterator begin();
-    // No separate body
-    GameCore::Utilities::WeightedVector<int, 1>::const_iterator begin() const;
-    // XP2 declaration 0x29fbca0
-    GameCore::Utilities::WeightedVector<int, 1>::iterator end();
-    // No separate body
-    GameCore::Utilities::WeightedVector<int, 1>::const_iterator end() const;
-    // No separate body
-    GameCore::Utilities::WeightedVector<int, 1>::iterator erase(GameCore::Utilities::WeightedVector<int, 1>::iterator);
-    // No separate body
-    void SortItems();
-    // No separate body
-    void StableSortItems();
-    // No separate body
-    int ChooseAbovePercentThreshold(int, GameCore::Random::RandomNumberDelegate *, const char *);
-    // No separate body
-    int RemoveAtRandom(GameCore::Random::RandomNumberDelegate *, const char *);
-    // No separate body
-    int ChooseFromTopChoices(GameCore::IntRange, GameCore::Random::RandomNumberDelegate *, const char *);
-    // No separate body
-    void Read(Serialization::IStream &);
-    // No separate body
-    void Write(Serialization::OStream &) const;
-    // No separate body
-    AutoVariableString toString() const;
-private:
-    GameCore::Utilities::WeightedVector<int, 1>::ItemVectorType m_pItems;  // offset 0x0
-};
-}
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Utilities::WeightedVector<int, 1>::WeightedElement
@@ -1333,6 +1245,25 @@ public:
     int m_iWeight;  // offset 0x4
     // No separate body
     bool operator<(const GameCore::Utilities::WeightedVector<int, 1>::WeightedElement &) const;
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Phase::Processor
+namespace GameCore::Phase {
+class Processor {
+public:
+    // XP2 declaration 0x2a54850
+    static void Uninitialize();
+    // No separate body
+    static void BeginPhase();
+    // No separate body
+    static void EndPhase();
+    // XP2 declaration 0x2a55340
+    static const char * GetPhaseSound();
+    // XP2 declaration 0x2a553d0
+    static const char * GetCurrentTurnSegmentName();
 };
 }
 #endif // XP2 scaffold

@@ -124,7 +124,6 @@ struct Action {
 
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Diplomacy::Action::Instance
 public:
     // XP2 declaration 0x290e1b0
@@ -196,7 +195,6 @@ struct Statement {
 
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Diplomacy::Statement::Instance
 public:
     // XP2 declaration 0x2918110
@@ -270,7 +268,6 @@ struct Session {
     bool ProcessQueue(Manager& manager);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Diplomacy::Session::Instance
 public:
     // XP2 declaration 0x2916d70
@@ -421,7 +418,6 @@ private:
     std::optional<Id> active_;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Diplomacy::Manager
 public:
     // XP2 declaration 0x2912270
@@ -473,7 +469,6 @@ struct PromiseData {
     PromiseData();
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Player::PromiseData
 public:
     // XP2 declaration 0x2ab8b40
@@ -486,7 +481,6 @@ struct IncursionData {
     IncursionData();
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Player::IncursionData
 public:
     // XP2 declaration 0x2ab8ba0
@@ -797,7 +791,6 @@ struct PlayerDiplomacy {
     void DoTurn(Int turn);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Player::Diplomacy
 public:
     // XP2 declaration 0x2a9eae0  stock constructor

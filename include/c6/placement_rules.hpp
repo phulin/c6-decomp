@@ -63,7 +63,6 @@ private:
     [[nodiscard]] bool Reject(const Options&, Id owner) const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Rules::Placement::Instance
 public:
     // XP2 declaration 0x2bf10a0

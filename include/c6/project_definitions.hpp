@@ -19,7 +19,6 @@ private:
     std::vector<std::pair<std::uint32_t, std::uint32_t>> by_hash;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Project>
 public:
     // XP2 declaration 0x22470e0

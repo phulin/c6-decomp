@@ -3189,15 +3189,15 @@ void c6::PlayerTurnUnready::DebugPrintBody(char * szAddendum, size_t lenAddendum
 #if 0 // XP2 scaffold
 // GameCore::Phase::Processor
 // XP2 pending 0x2a54850
-void c6::Processor::Uninitialize() {
+void GameCore::Phase::Processor::Uninitialize() {
     throw "TODO: reconstruct 0x2a54850";
 }
 // XP2 pending 0x2a55340
-const char * c6::Processor::GetPhaseSound() {
+const char * GameCore::Phase::Processor::GetPhaseSound() {
     throw "TODO: reconstruct 0x2a55340";
 }
 // XP2 pending 0x2a553d0
-const char * c6::Processor::GetCurrentTurnSegmentName() {
+const char * GameCore::Phase::Processor::GetCurrentTurnSegmentName() {
     throw "TODO: reconstruct 0x2a553d0";
 }
 #endif // XP2 scaffold
@@ -3207,42 +3207,6 @@ const char * c6::Processor::GetCurrentTurnSegmentName() {
 // XP2 pending 0x2ba0b20
 c6::PlayerTurnManager::~PlayerTurnManager() {
     throw "TODO: reconstruct 0x2ba0b20";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Utilities::WeightedVector<int, 1>
-// XP2 pending 0x263cdb0
-GameCore::Utilities::WeightedVector<int, 1>::WeightedVector() {
-    throw "TODO: reconstruct 0x263cdb0";
-}
-// XP2 pending 0x263cf30
-GameCore::Utilities::WeightedVector<int, 1>::~WeightedVector() {
-    throw "TODO: reconstruct 0x263cf30";
-}
-// XP2 pending 0x263ce10
-unsigned int GameCore::Utilities::WeightedVector<int, 1>::push_back(const int & element, int iWeight) {
-    throw "TODO: reconstruct 0x263ce10";
-}
-// XP2 pending 0x2a134d0
-void GameCore::Utilities::WeightedVector<int, 1>::clear() {
-    throw "TODO: reconstruct 0x2a134d0";
-}
-// XP2 pending 0x29fbac0
-void GameCore::Utilities::WeightedVector<int, 1>::reserve(uint uiNewSize) {
-    throw "TODO: reconstruct 0x29fbac0";
-}
-// XP2 pending 0x263ce70
-int GameCore::Utilities::WeightedVector<int, 1>::size() const {
-    throw "TODO: reconstruct 0x263ce70";
-}
-// XP2 pending 0x29fbc90
-GameCore::Utilities::WeightedVector<int, 1>::iterator GameCore::Utilities::WeightedVector<int, 1>::begin() {
-    throw "TODO: reconstruct 0x29fbc90";
-}
-// XP2 pending 0x29fbca0
-GameCore::Utilities::WeightedVector<int, 1>::iterator GameCore::Utilities::WeightedVector<int, 1>::end() {
-    throw "TODO: reconstruct 0x29fbca0";
 }
 #endif // XP2 scaffold
 

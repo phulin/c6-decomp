@@ -311,7 +311,6 @@ struct GameEras {
     void DoTurn(Int turn);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Game::Eras
 public:
     // XP2 declaration 0x299e4d0
@@ -789,7 +788,6 @@ struct PlayerEras {
     void DoTurnActivate();
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Player::Eras
 public:
     // XP2 declaration 0x2aee4c0  stock constructor

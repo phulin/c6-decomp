@@ -899,3 +899,27 @@ void c6::AdjustWMDMaintenanceModifier::GetTypeInfo(GameEffects::TypeInfo & info)
     throw "TODO: reconstruct 0x23a9e80";
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::City::Gold
+// XP2 pending 0x28887b0
+int c6::CityGold::GetPurchaseCostByHash(GameCore::YieldTypes ePurchaseYield, GameCore::HashID itemHash, GameCore::MilitaryFormationTypes eMilitaryFormation) const {
+    throw "TODO: reconstruct 0x28887b0";
+}
+// XP2 pending 0x2888360
+bool c6::CityGold::IsUnitFaithPurchaseEnabled(GameCore::HashID itemHash) const {
+    throw "TODO: reconstruct 0x2888360";
+}
+// XP2 pending 0x28882b0
+bool c6::CityGold::IsBuildingFaithPurchaseEnabled(GameCore::HashID itemHash) const {
+    throw "TODO: reconstruct 0x28882b0";
+}
+// XP2 pending 0x2888fc0
+bool c6::CityGold::CanPlaceUnitByHash(GameCore::HashID hID) const {
+    throw "TODO: reconstruct 0x2888fc0";
+}
+// XP2 pending 0x28890c0
+AutoVariableString c6::CityGold::toString() const {
+    throw "TODO: reconstruct 0x28890c0";
+}
+#endif // XP2 scaffold

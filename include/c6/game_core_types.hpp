@@ -49,3 +49,28 @@ public:
 };
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::HashID
+namespace GameCore {
+class HashID {
+public:
+    uint ID;  // offset 0x0
+private:
+    enum class  : uint { MAX_INDEX = 2047, INVALID = -1, };
+public:
+    // No separate body
+    HashID();
+    // XP2 declaration 0x264cca0
+    HashID(uint id);
+    // XP2 declaration 0x27807f0
+    HashID(int id);
+    // XP2 declaration 0x2d98960  stock other-body
+    bool IsValid() const;
+    // XP2 declaration 0x2817890
+    void SetInvalid();
+    // XP2 declaration 0x270bba0
+    operator unsigned int() const;
+};
+}
+#endif // XP2 scaffold

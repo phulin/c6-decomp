@@ -36,7 +36,6 @@ struct AdjustUnitHeal {
     [[nodiscard]] bool SupportsRemove() const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::Effects::AdjustUnitHeal
 public:
     // XP2 declaration 0x24330e0

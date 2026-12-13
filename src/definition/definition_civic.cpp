@@ -142,3 +142,15 @@ void GameCore::Definition::CivicUnitCollectionPropertyBuilder::AssignProperty(Ga
     throw "TODO: reconstruct 0x22895d0";
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::CivicCollectionBuilder
+// XP2 pending 0x21ef520
+const char * GameCore::Definition::CivicCollectionBuilder::GetBuilderCountSql() {
+    throw "TODO: reconstruct 0x21ef520";
+}
+// XP2 pending 0x21ef530
+const char * GameCore::Definition::CivicCollectionBuilder::GetBuilderSql() {
+    throw "TODO: reconstruct 0x21ef530";
+}
+#endif // XP2 scaffold

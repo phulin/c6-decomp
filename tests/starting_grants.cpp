@@ -1685,30 +1685,6 @@ void test_0x2beef60() {
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// GameCore::Map::ComponentIDFixedVector
-// XP2 test 0x24272d0
-void test_0x24272d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x24272d0";
-}
-// XP2 test 0x27c4560
-void test_0x27c4560() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x27c4560";
-}
-// XP2 test 0x2a4eec0
-void test_0x2a4eec0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a4eec0";
-}
-// XP2 test 0x2bf1050
-void test_0x2bf1050() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bf1050";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
 // GameCore::Map::SparseComponentIDGrid
 // XP2 test 0x2a4df00
 void test_0x2a4df00() {
@@ -1792,15 +1768,6 @@ void test_0x27f4010() {
 void test_0x2a4ebe0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2a4ebe0";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Rules::Units::Shared::Instance
-// XP2 test 0x26ae910
-void test_0x26ae910() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x26ae910";
 }
 #endif // XP2 scaffold
 
@@ -2007,5 +1974,19 @@ void test_0x2b55cc0() {
 void test_0x2b55e70() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2b55e70";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::CInstance
+// XP2 test 0x2c12ad0
+void test_0x2c12ad0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2c12ad0";
+}
+// XP2 test 0x2c12b40
+void test_0x2c12b40() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2c12b40";
 }
 #endif // XP2 scaffold

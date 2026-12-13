@@ -432,26 +432,6 @@ AutoVariableString c6::relics::GreatWork::toString() const {
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// GameCore::Utilities::WeightedVector<int, 30>
-// XP2 pending 0x297a9b0
-GameCore::Utilities::WeightedVector<int, 30>::WeightedVector() {
-    throw "TODO: reconstruct 0x297a9b0";
-}
-// XP2 pending 0x297ab90
-GameCore::Utilities::WeightedVector<int, 30>::~WeightedVector() {
-    throw "TODO: reconstruct 0x297ab90";
-}
-// XP2 pending 0x297aa50
-unsigned int GameCore::Utilities::WeightedVector<int, 30>::push_back(const int & element, int iWeight) {
-    throw "TODO: reconstruct 0x297aa50";
-}
-// XP2 pending 0x297aa90
-int GameCore::Utilities::WeightedVector<int, 30>::size() const {
-    throw "TODO: reconstruct 0x297aa90";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
 // GameCore::Utilities::WeightedVector<int, 30>::WeightedElement
 // XP2 pending 0x297f350
 GameCore::Utilities::WeightedVector<int, 30>::WeightedElement::WeightedElement() {

@@ -564,7 +564,6 @@ private:
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Quests::Manager
 public:
     // XP2 declaration 0x26a6e50
@@ -688,6 +687,23 @@ struct CommemorationAvailable {
     Id player;
     [[nodiscard]] bool IsExpired(const eras::GameEras&) const;
     [[nodiscard]] bool IsValidForPhase(const Processor&) const;
+
+#if 0 // XP2 scaffold
+// GameCore::Reporting::Notification::CommemorationAvailable
+// Native base: public GameCore::Reporting::Notification::Instance
+public:
+    // XP2 declaration 0x2d2ad80
+    virtual ~CommemorationAvailable();  // virtual slot 0
+    // XP2 declaration 0x2d2abf0
+    CommemorationAvailable();
+    // XP2 declaration 0x2d2acc0
+    static void Register();
+    // XP2 declaration 0x2d2acf0
+    static void Unregister();
+protected:
+    // XP2 declaration 0x2d2aca0
+    static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
+#endif // XP2 scaffold
 };
 
 } // namespace c6::quests
@@ -724,7 +740,6 @@ public:
 } // namespace c6::requirements
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Quests::QuestData
 namespace GameCore::Quests {
 class QuestData {
@@ -740,98 +755,6 @@ public:
     int m_iTurnCompleted;  // offset 0x18
     int m_iPrimaryParameter;  // offset 0x1c
     int m_iSecondaryParameter;  // offset 0x20
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::Reporting::Notification::CommemorationAvailable
-namespace GameCore::Reporting::Notification {
-class CommemorationAvailable : public GameCore::Reporting::Notification::Instance {
-public:
-    // XP2 declaration 0x2d2ad80
-    virtual ~CommemorationAvailable();  // virtual slot 0
-    // XP2 declaration 0x2d2abf0
-    CommemorationAvailable();
-    // XP2 declaration 0x2d2acc0
-    static void Register();
-    // XP2 declaration 0x2d2acf0
-    static void Unregister();
-protected:
-    // XP2 declaration 0x2d2aca0
-    static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
-// GameCore::Utilities::WeightedVector<GameCore::QuestTypes, 1>
-namespace GameCore::Utilities {
-class WeightedVector<GameCore::QuestTypes, 1> {
-private:
-    /* template argument T = GameCore::QuestTypes */
-    /* template argument Nui = 1 */
-    struct WeightedElement;
-    using ItemVectorType = Types::InlineVector<GameCore::Utilities::WeightedVector<GameCore::QuestTypes, 1>::WeightedElement, 1>;
-    using iterator = GameCore::Utilities::WeightedVector<GameCore::QuestTypes, 1>::WeightedElement *;
-    using const_iterator = const GameCore::Utilities::WeightedVector<GameCore::QuestTypes, 1>::WeightedElement *;
-public:
-    // XP2 declaration 0x26a8cb0
-    WeightedVector();
-    // XP2 declaration 0x26a8d90
-    ~WeightedVector();
-    // No separate body
-    const GameCore::QuestTypes & GetElement(unsigned int) const;
-    // No separate body
-    int GetWeight(unsigned int) const;
-    // No separate body
-    void IncreaseWeight(unsigned int, int);
-    // No separate body
-    void SetWeight(unsigned int, int);
-    // No separate body
-    int GetTotalWeight();
-    // XP2 declaration 0x26a8cc0
-    unsigned int push_back(const GameCore::QuestTypes & element, int iWeight);
-    // No separate body
-    void clear();
-    // No separate body
-    void resize(uint);
-    // No separate body
-    void reserve(uint);
-    // XP2 declaration 0x26a8d00
-    int size() const;
-    // No separate body
-    GameCore::Utilities::WeightedVector<GameCore::QuestTypes, 1>::iterator begin();
-    // No separate body
-    GameCore::Utilities::WeightedVector<GameCore::QuestTypes, 1>::const_iterator begin() const;
-    // No separate body
-    GameCore::Utilities::WeightedVector<GameCore::QuestTypes, 1>::iterator end();
-    // No separate body
-    GameCore::Utilities::WeightedVector<GameCore::QuestTypes, 1>::const_iterator end() const;
-    // No separate body
-    GameCore::Utilities::WeightedVector<GameCore::QuestTypes, 1>::iterator erase(GameCore::Utilities::WeightedVector<GameCore::QuestTypes, 1>::iterator);
-    // No separate body
-    void SortItems();
-    // No separate body
-    void StableSortItems();
-    // No separate body
-    GameCore::QuestTypes ChooseAbovePercentThreshold(int, GameCore::Random::RandomNumberDelegate *, const char *);
-    // No separate body
-    GameCore::QuestTypes ChooseAtRandom(GameCore::Random::RandomNumberDelegate *, const char *);
-    // No separate body
-    GameCore::QuestTypes ChooseByWeight(GameCore::Random::RandomNumberDelegate *, const char *);
-    // No separate body
-    GameCore::QuestTypes ChooseFromTopChoices(GameCore::IntRange, GameCore::Random::RandomNumberDelegate *, const char *);
-    // No separate body
-    void Read(Serialization::IStream &);
-    // No separate body
-    void Write(Serialization::OStream &) const;
-    // No separate body
-    AutoVariableString toString() const;
-private:
-    GameCore::Utilities::WeightedVector<GameCore::QuestTypes, 1>::ItemVectorType m_pItems;  // offset 0x0
 };
 }
 #endif // XP2 scaffold

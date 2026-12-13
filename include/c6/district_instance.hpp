@@ -29,7 +29,6 @@ public:
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::District::Instance
 namespace GameCore::District {
 class Instance {

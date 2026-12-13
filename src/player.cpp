@@ -1793,62 +1793,6 @@ void DistrictManager::Uninitialize() {
 } // namespace c6::initialization
 
 #if 0 // XP2 scaffold
-// GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>
-// XP2 pending 0x2247800
-GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::DefinitionCollectionWithTypeIndex() {
-    throw "TODO: reconstruct 0x2247800";
-}
-// XP2 pending 0x2247810
-GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::~DefinitionCollectionWithTypeIndex() {
-    throw "TODO: reconstruct 0x2247810";
-}
-// XP2 pending 0x22a6790
-void GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::clear() {
-    throw "TODO: reconstruct 0x22a6790";
-}
-// XP2 pending 0x231a160
-void GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::reserve(uint32_t count) {
-    throw "TODO: reconstruct 0x231a160";
-}
-// XP2 pending 0x231a1a0
-void GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::push_back(GameCore::Definition::Yield * value) {
-    throw "TODO: reconstruct 0x231a1a0";
-}
-// XP2 pending 0x231f470
-GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::iterator GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::begin() {
-    throw "TODO: reconstruct 0x231f470";
-}
-// XP2 pending 0x2003a20
-GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::const_iterator GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::begin() const {
-    throw "TODO: reconstruct 0x2003a20";
-}
-// XP2 pending 0x231f480
-GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::iterator GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::end() {
-    throw "TODO: reconstruct 0x231f480";
-}
-// XP2 pending 0x2003a30
-GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::const_iterator GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::end() const {
-    throw "TODO: reconstruct 0x2003a30";
-}
-// XP2 pending 0x1fe47a0
-const GameCore::Definition::Yield * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::At(uint32_t index) const {
-    throw "TODO: reconstruct 0x1fe47a0";
-}
-// XP2 pending 0x21100d0
-const GameCore::Definition::Yield * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::AtRow(int32_t rowid) const {
-    throw "TODO: reconstruct 0x21100d0";
-}
-// XP2 pending 0x1fe8430
-uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::size() const {
-    throw "TODO: reconstruct 0x1fe8430";
-}
-// XP2 pending 0x1fe2360
-uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::GetCount() const {
-    throw "TODO: reconstruct 0x1fe2360";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
 // GameCore::Player::Cities
 // XP2 pending 0x2a58540
 GameCore::Player::Cities::Cities(GameCore::Player::Instance * pPlayer) {
@@ -1925,65 +1869,53 @@ GameCore::Player::Manager::PlayerComponentEntry::PlayerComponentEntry(const Game
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// GameCore::Player::Units
-// XP2 pending 0x2ba52c0
-GameCore::Unit::Instance * GameCore::Player::Units::Create(const GameCore::Unit::InitializationParameters & kParameters, const GameCore::Unit::Placement::Parameters & kPlacement) {
-    throw "TODO: reconstruct 0x2ba52c0";
+// GameCore::Player::Manager
+// XP2 pending 0x2b52e00
+const char * GameCore::Player::Manager::GetCivilizationName(GameCore::PlayerTypes ePlayer) const {
+    throw "TODO: reconstruct 0x2b52e00";
 }
-// XP2 pending 0x2ba5720
-int GameCore::Player::Units::GetNumUnitsOfPromotionClass(const char * promotionClass) const {
-    throw "TODO: reconstruct 0x2ba5720";
+// XP2 pending 0x2667930
+GameCore::PlayerTypes GameCore::Player::Manager::GetLocalObserver() const {
+    throw "TODO: reconstruct 0x2667930";
 }
-// XP2 pending 0x2421ea0
-void GameCore::Player::Units::ChangeFreePass(GameCore::UnitTypes eBuildUnit) {
-    throw "TODO: reconstruct 0x2421ea0";
+// XP2 pending 0x2667940
+bool GameCore::Player::Manager::ObserverCanSeePlayer(GameCore::PlayerTypes ePlayer) const {
+    throw "TODO: reconstruct 0x2667940";
 }
-// XP2 pending 0x2ba5890
-void GameCore::Player::Units::RemoveFreePass(GameCore::UnitTypes eUnit) {
-    throw "TODO: reconstruct 0x2ba5890";
+// XP2 pending 0x2b52d80
+void GameCore::Player::Manager::InitializeLocalObserver(GameCore::PlayerTypes ePlayer) {
+    throw "TODO: reconstruct 0x2b52d80";
 }
-// XP2 pending 0x2ba5e90
-void GameCore::Player::Units::AddEmbarkUnitPass(GameCore::UnitTypes eUnit) {
-    throw "TODO: reconstruct 0x2ba5e90";
+// XP2 pending 0x2b52b80
+void GameCore::Player::Manager::SetAsObserver(GameCore::PlayerTypes ePlayer) {
+    throw "TODO: reconstruct 0x2b52b80";
 }
-// XP2 pending 0x2ba5ec0
-void GameCore::Player::Units::RemoveEmbarkUnitPass(GameCore::UnitTypes eUnit) {
-    throw "TODO: reconstruct 0x2ba5ec0";
+// XP2 pending 0x2b52f60
+const GameCore::Player::PropertyValue & GameCore::Player::Manager::GetProperty(GameCore::PlayerTypes ePlayer, GameCore::Player::PropertyKey kKey) const {
+    throw "TODO: reconstruct 0x2b52f60";
 }
-// XP2 pending 0x2ba5fa0
-void GameCore::Player::Units::SetBannedProductionYield(GameCore::YieldTypes eNewYield) {
-    throw "TODO: reconstruct 0x2ba5fa0";
+// XP2 pending 0x2b52f80
+const GameCore::Player::PropertyValue & GameCore::Player::Manager::GetProperty(GameCore::PlayerTypes ePlayer, GameCore::Player::PropertyKey kSection, GameCore::Player::PropertyKey kKey) const {
+    throw "TODO: reconstruct 0x2b52f80";
 }
-// XP2 pending 0x21d5f00
-int GameCore::Player::Units::GetExtraBuildCharges(GameCore::UnitTypes eUnit) const {
-    throw "TODO: reconstruct 0x21d5f00";
+// XP2 pending 0x2b52fa0
+const GameCore::Player::PropertyValue & GameCore::Player::Manager::GetDefaultProperty(GameCore::Player::PropertyKey kKey) const {
+    throw "TODO: reconstruct 0x2b52fa0";
 }
-// XP2 pending 0x24282c0
-void GameCore::Player::Units::ChangeUpgradeMilitaryFormationOnCityConquestCount(int iChange) {
-    throw "TODO: reconstruct 0x24282c0";
+// XP2 pending 0x2b52fc0
+const GameCore::Player::PropertyValue & GameCore::Player::Manager::GetDefaultProperty(GameCore::Player::PropertyKey kSection, GameCore::Player::PropertyKey kKey) const {
+    throw "TODO: reconstruct 0x2b52fc0";
 }
-// XP2 pending 0x242ce60
-void GameCore::Player::Units::ChangeEnableWallAttackWholeGame(int iNewValue) {
-    throw "TODO: reconstruct 0x242ce60";
+// XP2 pending 0x2b52ec0
+const GameCore::Player::PropertyValue * GameCore::Player::Manager::FindProperty(GameCore::PlayerTypes ePlayer, GameCore::Player::PropertyKey kSection, GameCore::Player::PropertyKey kKey) const {
+    throw "TODO: reconstruct 0x2b52ec0";
 }
-// XP2 pending 0x2036bb0
-RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::const_iterator GameCore::Player::Units::begin() const {
-    throw "TODO: reconstruct 0x2036bb0";
+// XP2 pending 0x2b52f20
+const GameCore::Player::PropertyValue * GameCore::Player::Manager::FindDefaultProperty(GameCore::Player::PropertyKey kSection, GameCore::Player::PropertyKey kKey) const {
+    throw "TODO: reconstruct 0x2b52f20";
 }
-// XP2 pending 0x2036bc0
-RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::const_iterator GameCore::Player::Units::end() const {
-    throw "TODO: reconstruct 0x2036bc0";
-}
-// XP2 pending 0x1fe4da0
-RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::iterator GameCore::Player::Units::begin() {
-    throw "TODO: reconstruct 0x1fe4da0";
-}
-// XP2 pending 0x1fe4db0
-RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::iterator GameCore::Player::Units::end() {
-    throw "TODO: reconstruct 0x1fe4db0";
-}
-// XP2 pending 0x2ba84f0
-AutoVariableString GameCore::Player::Units::toString() const {
-    throw "TODO: reconstruct 0x2ba84f0";
+// XP2 pending 0x2b52fe0
+GameCore::Player::Manager::PropertyMap & GameCore::Player::Manager::EditDefaultProperties() {
+    throw "TODO: reconstruct 0x2b52fe0";
 }
 #endif // XP2 scaffold

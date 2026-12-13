@@ -342,7 +342,6 @@ private:
     [[nodiscard]] std::int32_t Extraction(const ResourceCity& city, const ResourcePlot& plot) const;
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Player::Resources
 public:
     // XP2 declaration 0x2b6bd70  stock constructor

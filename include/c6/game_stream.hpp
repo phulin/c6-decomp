@@ -97,7 +97,6 @@ struct ContextStream {
     Id Read(std::istream&);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameCore::Context::Instance
 public:
     // XP2 declaration 0x290c000

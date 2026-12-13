@@ -3279,26 +3279,6 @@ AutoVariableString c6::congress::Player::toString() const {
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// GameCore::Utilities::WeightedVector<GameCore::ResolutionTypes, 1>
-// XP2 pending 0x2c4f370
-GameCore::Utilities::WeightedVector<GameCore::ResolutionTypes, 1>::WeightedVector() {
-    throw "TODO: reconstruct 0x2c4f370";
-}
-// XP2 pending 0x2c4f680
-GameCore::Utilities::WeightedVector<GameCore::ResolutionTypes, 1>::~WeightedVector() {
-    throw "TODO: reconstruct 0x2c4f680";
-}
-// XP2 pending 0x2c4f390
-unsigned int GameCore::Utilities::WeightedVector<GameCore::ResolutionTypes, 1>::push_back(const GameCore::ResolutionTypes & element, int iWeight) {
-    throw "TODO: reconstruct 0x2c4f390";
-}
-// XP2 pending 0x2c4f3d0
-int GameCore::Utilities::WeightedVector<GameCore::ResolutionTypes, 1>::size() const {
-    throw "TODO: reconstruct 0x2c4f3d0";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
 // GameCore::Utilities::WeightedVector<GameCore::ResolutionTypes, 1>::WeightedElement
 // XP2 pending 0x2c547a0
 GameCore::Utilities::WeightedVector<GameCore::ResolutionTypes, 1>::WeightedElement::WeightedElement() {

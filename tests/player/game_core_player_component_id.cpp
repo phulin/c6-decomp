@@ -109,3 +109,12 @@ void test_0x2d48240() {
     throw "TODO: verify 0x2d48240";
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Player::DistrictID
+// XP2 test 0x242fcc0
+void test_0x242fcc0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x242fcc0";
+}
+#endif // XP2 scaffold

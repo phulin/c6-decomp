@@ -1409,18 +1409,6 @@ void c6::skip_turn::UnitOperation::DebugPrintBody(char * szAddendum, size_t lenA
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// GameCore::Unit::CInstance
-// XP2 pending 0x2c12ad0
-GameCore::Unit::CInstance::~CInstance() {
-    throw "TODO: reconstruct 0x2c12ad0";
-}
-// XP2 pending 0x2c12b40
-GameCore::Unit::CInstance::~CInstance() {
-    throw "TODO: reconstruct 0x2c12b40";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
 // GameCore::Unit::Operations::BaseHandler
 // XP2 pending 0x2d95600
 c6::skip_turn::BaseHandler::BaseHandler() {
@@ -1541,37 +1529,5 @@ AutoVariableString c6::skip_turn::Node::toString() const {
 // XP2 pending 0x2daca60
 c6::skip_turn::SkipTurn::~SkipTurn() {
     throw "TODO: reconstruct 0x2daca60";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4>
-// XP2 pending 0x2c3eb40
-GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4>::~Queue() {
-    throw "TODO: reconstruct 0x2c3eb40";
-}
-// XP2 pending 0x2c3ec10
-GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4> & GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4>::operator=(GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4> &&) {
-    throw "TODO: reconstruct 0x2c3ec10";
-}
-// XP2 pending 0x2da6a30
-GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4>::Queue() {
-    throw "TODO: reconstruct 0x2da6a30";
-}
-// XP2 pending 0x20e0720
-GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4>::NodeArrayIterator GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4>::Begin() const {
-    throw "TODO: reconstruct 0x20e0720";
-}
-// XP2 pending 0x20e0730
-GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4>::NodeArrayIterator GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4>::End() const {
-    throw "TODO: reconstruct 0x20e0730";
-}
-// XP2 pending 0x21a3a70
-void GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4>::Clear() {
-    throw "TODO: reconstruct 0x21a3a70";
-}
-// XP2 pending 0x2da6ad0
-AutoVariableString GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4>::toString() const {
-    throw "TODO: reconstruct 0x2da6ad0";
 }
 #endif // XP2 scaffold

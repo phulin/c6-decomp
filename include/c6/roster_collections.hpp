@@ -379,7 +379,6 @@ struct UnitNearestOwnerCity final : RosterCollection {
     void OnCityBuiltOrDestroyed(const City&);
 
 #if 0 // XP2 scaffold
-// XP2 review ownership before enabling these methods.
 // GameEffects::Collections::UnitNearestOwnerCity
 public:
     // XP2 declaration 0x2571660

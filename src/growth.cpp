@@ -1552,11 +1552,11 @@ AutoVariableString c6::CityCitizens::toString() const {
 #if 0 // XP2 scaffold
 // GameCore::City::Growth
 // XP2 pending 0x288c220
-void GameCore::City::Growth::RestoreVisualState() {
+void c6::CityGrowth::RestoreVisualState() {
     throw "TODO: reconstruct 0x288c220";
 }
 // XP2 pending 0x288c230
-AutoVariableString GameCore::City::Growth::toString() const {
+AutoVariableString c6::CityGrowth::toString() const {
     throw "TODO: reconstruct 0x288c230";
 }
 #endif // XP2 scaffold
@@ -2078,61 +2078,5 @@ void c6::ProjectAmenities::SetYieldConversionsCollectionReference(GameCore::Defi
 // XP2 pending 0x231d560
 void c6::ProjectAmenities::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     throw "TODO: reconstruct 0x231d560";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Rules::Economic::Instance
-// XP2 pending 0x2be5c70
-GameCore::Rules::Economic::Instance::~Instance() {
-    throw "TODO: reconstruct 0x2be5c70";
-}
-// XP2 pending 0x2be2e10
-GameCore::Rules::Economic::Instance::Instance() {
-    throw "TODO: reconstruct 0x2be2e10";
-}
-// XP2 pending 0x2be2de0
-bool GameCore::Rules::Economic::Instance::IsKindOf(uint uiType) const {
-    throw "TODO: reconstruct 0x2be2de0";
-}
-// XP2 pending 0x2be2e00
-bool GameCore::Rules::Economic::Instance::IsFinalKindOf(uint uiType) const {
-    throw "TODO: reconstruct 0x2be2e00";
-}
-// XP2 pending 0x2be5c90
-uint GameCore::Rules::Economic::Instance::GetID() const {
-    throw "TODO: reconstruct 0x2be5c90";
-}
-// XP2 pending 0x2be2e70
-void GameCore::Rules::Economic::Instance::Uninitialize() {
-    throw "TODO: reconstruct 0x2be2e70";
-}
-// XP2 pending 0x2be2e30
-void GameCore::Rules::Economic::Instance::Read(Serialization::IStream & stream) {
-    throw "TODO: reconstruct 0x2be2e30";
-}
-// XP2 pending 0x2be2e40
-void GameCore::Rules::Economic::Instance::Write(Serialization::OStream & stream) {
-    throw "TODO: reconstruct 0x2be2e40";
-}
-// XP2 pending 0x2be36f0
-bool GameCore::Rules::Economic::Instance::IsPopulationDistrict(GameCore::DistrictTypes eDistrict) {
-    throw "TODO: reconstruct 0x2be36f0";
-}
-// XP2 pending 0x2be3930
-int GameCore::Rules::Economic::Instance::AdjustForGameSpeedInverted(int iStandardSpeedValue) {
-    throw "TODO: reconstruct 0x2be3930";
-}
-// XP2 pending 0x2be52f0
-int GameCore::Rules::Economic::Instance::GetFavorForEmergency() {
-    throw "TODO: reconstruct 0x2be52f0";
-}
-// XP2 pending 0x2be5300
-int GameCore::Rules::Economic::Instance::GetPlayerFavorForMemberSucceedEmergency(GameCore::PlayerTypes ePlayer) {
-    throw "TODO: reconstruct 0x2be5300";
-}
-// XP2 pending 0x2be5350
-int GameCore::Rules::Economic::Instance::GetPlayerFavorForTargetSucceedEmergency(GameCore::PlayerTypes ePlayer) {
-    throw "TODO: reconstruct 0x2be5350";
 }
 #endif // XP2 scaffold

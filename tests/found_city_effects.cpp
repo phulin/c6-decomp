@@ -353,3 +353,22 @@ void test_0x23ee610() {
     throw "TODO: verify 0x23ee610";
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::PlotYields
+// XP2 test 0x23f1790
+void test_0x23f1790() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23f1790";
+}
+// XP2 test 0x23f1810
+void test_0x23f1810() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23f1810";
+}
+// XP2 test 0x23f1b40
+void test_0x23f1b40() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23f1b40";
+}
+#endif // XP2 scaffold
