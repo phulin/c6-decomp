@@ -1,4 +1,6 @@
 #include "c6/city_turn.hpp"
+#include "c6/city_operation_requests.hpp"
+#include "c6/messages.hpp"
 #include "c6/city_yield.hpp"
 #include "c6/identity.hpp"
 #include "c6/governors.hpp"
@@ -429,6 +431,55 @@ struct ReligionEvents final : religion::Effects, religion::FaithEffects {
                       bool) const override { return 0; }
 };
 
+// A single human city. All player hooks must go through the bound manager.
+struct CityGame final : TurnEffects {
+    Processor turns;
+    messages::Manager queue;
+    messages::Context context{queue, turns, *this};
+    int completions = 0;
+
+    explicit CityGame(PlayerTurnManager& player) {
+        turns.players[0] = {.valid = true, .alive = true, .human = true, .major = true};
+        managers[0] = &player;
+        queue.Initialize();
+        queue.BindTurns(turns, *this);
+        context.broadcast = [&](std::string_view packet) { queue.QueueMessage(0, packet); };
+    }
+
+    void BeginPlayerTurn(int) override { throw std::logic_error("missing player manager"); }
+    void BeginWorldTurn(int) override {}
+    void BeginPhase(int) override {}
+    void DoTurnActivate(int, bool) override { throw std::logic_error("unbound activation"); }
+    void DoTurn(int) override { throw std::logic_error("unbound player turn"); }
+    void DoInactiveAITurn(int) override {}
+    void ReportTurn(TurnReport) override {}
+    int EndTurnBlockingState(int, bool) override { return -1; }
+    bool IsDoneTurn(int) override { return false; }
+    void DoSetTurnComplete(int, std::uint32_t) override { throw std::logic_error("unbound completion"); }
+    bool DoAutomation(int) override { return false; }
+    void DoTurnDeactivate(int) override { throw std::logic_error("unbound deactivation"); }
+    void EndPhase(int) override {}
+    void EndPlayerTurn(int) override { throw std::logic_error("unbound player end"); }
+    void StartEndTurnTimer() override {}
+    double EndTurnSeconds() const override { return 0; }
+    void ReportRound(RoundReport) override {}
+    void BroadcastGameTurnComplete(GameTurnComplete packet) override {
+        ++completions;
+        context.BroadcastMessage(packet);
+    }
+    void EndWorldTurn(int) override {}
+    bool TestAutoPlayEndTurn() override { return false; }
+    void ProcessPendingDiplomacy() override {}
+
+    void activate(int expected_turn) {
+        turns.Update(*this);
+        check(turns.turn == expected_turn && turns.players[0].NeedsTurnActivateUpdate(),
+              "begin turn precedes city upkeep");
+        turns.Update(*this);
+        check(turns.PlayerDecisionReady(0, context.HasPendingMessages(), false), "player can give orders");
+    }
+};
+
 void test_granary() {
     constexpr int monument = 0, palace = 1, granary = 3, center = 502;
     Map map(44, 26, true, false);
@@ -632,7 +683,11 @@ void test_granary() {
     turn.DoTurnActivate(false);
     check(scoring.cached_turn == -1 && owner.trace.empty() && queue.GetCurrentBuildProgress() == 16639 && city.population == 1,
           "repeat player activation leaves city unchanged");
-    turn.DoTurnActivate(true);
+    CityGame game{turn};
+    CityBuildQueue* queues[]{&queue};
+    PlayerCities owned_queues{game.turns.players[0], queues};
+    turn.completion_cities = &owned_queues;
+    game.activate(1);
     check(owner.trace == std::vector<std::string_view>{
               "religion", "culture", "identity", "citizens", "combat", "power"},
           "first activation order");
@@ -662,10 +717,36 @@ void test_granary() {
     owner.trace.clear();
     state.SetProjectProduction(true);
     district.attacks_remaining = 0;
-    queue.entries.push_back({{ProductionKind::building, monument}});
-    inputs.production = {.cost = 60};
-    ++upkeep.turn;
-    turn.DoTurnActivate(true);
+    const int centers[]{center};
+    work.district_plots = centers;
+    inputs.production = {.cost = 60, .type_hash = 0x874bf3a0u, .prerequisite_district = 0};
+    std::array<BuildingDefinition, 4> catalogue{};
+    catalogue[monument] = {.rules = inputs.production, .completion = &completion};
+    BuildingProduction construction{catalogue};
+    queue.effects.buildings = &construction;
+    CityOperationManager operations{game.turns, 0};
+    const std::uint32_t hashes[]{inputs.production.type_hash, 1, 2, 0xd26a83b4u};
+    city_operations::Codec codec{operations, map, {hashes}};
+    city_operations::Cache cache{operations, map, queue};
+    cache.player.active = game.turns.players[0].IsTurnActive();
+    cache.find = [&](auto id) { return id == owner.id ? &queue : nullptr; };
+    cache.broadcast = [&](const auto& packet) { game.context.BroadcastMessage(packet, codec); };
+    int refreshes = 0;
+    cache.update_blocking = [&](int id) {
+        ++refreshes;
+        game.turns.UpdateEndTurnBlockingState(id, game);
+    };
+    game.queue.BindCityOperations(codec, cache);
+    city_operations::RequestCityOperation(cache, 0, owner.id, CityBuildOperation::hash,
+                                          {{0xb5361112, inputs.production.type_hash}});
+    game.context.RequestAction(messages::action::end_turn, -1);
+    check(queue.entries.empty() && game.context.HasPendingMessages() && !refreshes,
+          "construction and completion requests are deferred");
+    game.context.ProcessMessages();
+    check(queue.Front() && queue.Front()->item.index == monument && queue.overflow_q8 == 1023 &&
+          refreshes == 1 && game.completions == 1 && game.turns.IsNewTurn() &&
+          !game.context.HasPendingMessages(), "production order preserves overflow through end turn");
+    game.activate(2);
     check(owner.trace == std::vector<std::string_view>{
               "culture", "identity", "citizens", "combat", "power", "transfer"},
           "second activation and transfer order");
