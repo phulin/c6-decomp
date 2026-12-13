@@ -27,6 +27,12 @@ invalid ID 4294967295.
   checks missing research. The execution path alone can let such a request
   reach the queue and then discard it. These admission checks are local.
   Packets use the same receiver and live owner during delivery.
+* Citizen and focus orders use the [city command](city_commands.md) cache and
+  message receiver. The driver restricts targets to the active capital and
+  plots with capacity in the preview. XP2 itself can accept a location that
+  leaves the workers unchanged. Focus settings belong to each city and feed
+  both worker reallocation and subsequent growth. The `plots` query uses the
+  same live list and includes the center with zero worker capacity.
 * A human end request runs through the completion receiver, including the
   forced overflow hook. Research, civic and production blockers refresh
   after activation and orders. They do not veto the raw completion message.
@@ -57,7 +63,8 @@ The session, command syntax and scenario bindings are local code.
 
 `tests/game.cpp` checks 15 turns of computed gameplay, including 30
 border choices, completed buildings, research and civic progression,
-rejection and forced overflow cleanup. These are synthetic checks.
+worker locks on newly acquired land, focus changes, rejected orders and
+forced overflow cleanup. These are synthetic checks.
 `tests/turn.cpp --trace` compares this driver with both existing fixture
 passes. `tests/turn.py` compares the resulting scheduling fields at 54
 boundaries to the pinned six-round Plantation captures. The capture checks

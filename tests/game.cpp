@@ -300,6 +300,8 @@ void test_hotseat() {
     check(run(session, "step") == "1 0 0 0 0\n" && !game.gameplay.calls && city.city.population == 1,
           "selection precedes first upkeep");
     reject_order("research 0 0");
+    reject_order("citizen 0 9 501");
+    reject_order("focus 0 9 1 0 1");
     check(run(session, "step") == "1 0 0 1 0\n" && session.ready(0) &&
           run(session, "inspect 0") == "9 2 511 -1 0 1280 1 0 0\n" &&
           city.citizens.assigned == 2 && city.turn.culture.GetCurrentCityCulture() == 409 &&
@@ -307,6 +309,28 @@ void test_hotseat() {
           "first activation earns gold, grows, reassigns and chooses a border plot");
     check(static_cast<unsigned>(turns.players[0].blocking_state) == 0xe162694fu,
           "empty queue is the first automatic blocker");
+    const auto unforced = run(session, "plots 0");
+    const auto initial_random = game.gameplay;
+    check(unforced == "3 502 1 0 0 503 1 1 0 501 1 1 0\n", "managed plots in city order");
+    for (auto line : {"citizen 1 6 523", "citizen 0 6 501", "citizen 0 9 -1", "citizen 0 9 1144",
+                      "citizen 0 9 502", "citizen 0 9 547", "citizen 0 9 523", "citizen 0 9 501 extra",
+                      "focus 0 9 6 0 1", "focus 0 9 1 2 1", "focus 0 9 1 1 2", "plots 62"})
+        reject_order(line);
+    check(run(session, "plots 0") == unforced && !city.citizens.focus.at(1).favored,
+          "rejected orders preserve workers and focus");
+    run(session, "citizen 0 9 501");
+    run(session, "focus 0 9 1 0 1");
+    run(session, "focus 0 9 2 1 1");
+    check(city.citizens.focus[1].favored && city.citizens.focus[2].disfavored &&
+          !other.citizens.focus.at(1).favored && !other.citizens.focus.at(2).disfavored &&
+          run(session, "plots 0") == "3 502 1 0 0 503 1 1 0 501 1 1 1\n",
+          "worker locks survive independent focus changes");
+    run(session, "citizen 0 9 501");
+    run(session, "focus 0 9 1 0 0");
+    run(session, "focus 0 9 2 1 0");
+    check(run(session, "plots 0") == unforced && !city.citizens.focus[1].favored &&
+          !city.citizens.focus[2].disfavored && same_random(initial_random, game.gameplay) &&
+          session.ready(0) && !session.processing(), "unlock, clear focus and drain orders without draws");
     check(owner.techs.overflow_q8 == 640 && owner.culture.overflow_q8 == 332 &&
           owner.scoring->cached_score == 7 && owner.faith->inputs.world.players[0].faith_q8 == 128 &&
           owner.techs.GetScienceYield(owner.science) == 768 && !other.city.growth.GetFood() &&
@@ -392,6 +416,17 @@ void test_hotseat() {
           other.city.growth.GetFood() == 4096 && other.queue.overflow_q8 > 0 &&
           game.gameplay.calls == 30 && game.gameplay.seed == 4105219685u,
           "both orders complete, Granary changes food on its completion turn");
+    const auto& acquired = other.yields->rules.plots;
+    const auto before_order = game.gameplay;
+    bool locked = false;
+    for (std::size_t i = 1; i < other.plot_state.plots.size(); ++i) {
+        const auto plot = other.plot_state.plots[i];
+        if (plot == 523 || plot == 525 || acquired.at(plot).owner != 1) continue;
+        run(session, "citizen 1 6 " + std::to_string(plot));
+        locked = other.citizens.GetPlotForcedWorkers(i) == 1 && other.citizens.GetPlotIndexWorkers(i) == 1;
+        break;
+    }
+    check(locked && same_random(before_order, game.gameplay), "second player can work a culture acquisition");
     run(session, "force 1");
     check(!other.queue.overflow_q8 && game.map.calls == 0 && game.policy.calls == 0 &&
           game.gameplay.calls == 30 && game.map.seed == 22 && game.policy.seed == 33,

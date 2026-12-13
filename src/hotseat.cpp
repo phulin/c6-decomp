@@ -1,5 +1,6 @@
 #include "c6/hotseat.hpp"
 
+#include "c6/city_command_requests.hpp"
 #include "c6/city_operation_requests.hpp"
 #include "c6/city_transfer.hpp"
 #include "c6/messages.hpp"
@@ -7,6 +8,7 @@
 #include "c6/upkeep.hpp"
 #include "c6/score.hpp"
 
+#include <algorithm>
 #include <array>
 #include <charconv>
 #include <sstream>
@@ -18,6 +20,7 @@ using Id = std::int32_t;
 using Hash = std::uint32_t;
 namespace init = initialization;
 namespace orders = player_operations;
+namespace commands = city_command_requests;
 namespace py = plot_yield;
 
 void require(bool valid) {
@@ -119,7 +122,6 @@ constexpr Hash building_hashes[]{0x874bf3a0u, 0x9010, 0xd26a83b4u};
 constexpr AutoDecision decisions[]{{DecisionType::ChooseCityProduction, 3, false},
                                    {DecisionType::ChooseTech, 3, false},
                                    {DecisionType::ChooseCivic, 3, false}};
-constexpr WorkerYield worker_yields[]{{0}, {1}, {2}, {3}, {4}, {5}};
 } // namespace
 
 struct GameSession::Hotseat final : Services, orders::Effects {
@@ -137,6 +139,10 @@ struct GameSession::Hotseat final : Services, orders::Effects {
     religion::GameReligion faith{map, *this};
     found_city::World cities{grants, faith};
     city_transfer::World owners{cities};
+    commands::World command_world{owners};
+    commands::Cache command_cache{command_world, {grants, building_hashes},
+        [this](Id id) { return turns.players.at(id).IsTurnActive(); },
+        [this](const auto& message) { context.BroadcastMessage(message); }};
     py::Definitions defs{{0, 1, 2, 3, 4, 5}};
     py::Rules terrain{map, defs};
     orders::Registry registry;
@@ -206,7 +212,7 @@ struct GameSession::Hotseat final : Services, orders::Effects {
         BuildingDefinition rows[3]{};
         BuildingProduction production{rows};
         BorderExpansion border = host.cities.CultureBorders(city);
-        PopulationEffects population{city.citizens, {.city = city.key, .plots = plots, .yields = worker_yields}};
+        PopulationEffects population{city.citizens, {.city = city.key, .plots = plots}};
         CityOperationManager builds{host.turns, city.key.owner};
         city_operations::Codec codec{builds, host.map, {building_hashes}};
         city_operations::Cache cache{builds, host.map, city.queue};
@@ -235,6 +241,8 @@ struct GameSession::Hotseat final : Services, orders::Effects {
     orders::Manager& operations(Id);
     void choose(Id, bool science, Id index);
     void build(Id, Hash city, Hash building);
+    void citizen_order(Id, Hash city, Hash command, const commands::Arguments&);
+    void show_plots(Id, std::ostream&) const;
     void end(Id, Hash reason);
     void step();
     void status(std::ostream&) const;
@@ -294,7 +302,8 @@ GameSession::Hotseat::Capital::Capital(Hotseat& h, Player& owner, found_city::Re
     production.city = &city;
     production.game = &host.cities;
     city.queue.effects.buildings = &production;
-    city.citizens.plots.resize(plots.size());
+    city.citizens.Initialize(city, h.defs.yields.size());
+    population.workers.yields = city.citizens.focus;
     auto& yields = city.yields.emplace(city.city, city.citizens, city.queue, h.terrain, city.plot_state);
     const auto& types = h.defs.types;
     yields.buildings.resize(3);
@@ -403,6 +412,8 @@ GameSession::Hotseat::Hotseat(Game& source, Hash first, Hash second)
     owners.RefreshViews();
     messages.Initialize();
     messages.BindTurns(turns, *this);
+    owners.effects.update_blocking = [this](Id id) { UpdateEndTurnBlockingState(id); };
+    messages.BindCityCommands(command_world);
     messages.BindPlayerOperations([this](Id id) {
         return players.contains(id) ? &operations(id) : nullptr;
     });
@@ -480,6 +491,35 @@ void GameSession::Hotseat::build(Id id, Hash city, Hash building) {
             cache.CanStartOperation(id, city, type, fields, false));
     city_operations::RequestCityOperation(cache, id, city, type, fields);
     context.ProcessMessages();
+}
+
+void GameSession::Hotseat::citizen_order(Id id, Hash city, Hash command, const commands::Arguments& args) {
+    require(capitals.contains(id) && context.PlayerDecisionReady(id) && capitals.at(id).city.key.id == city);
+    const commands::Target target{static_cast<std::int16_t>(id), 0, city};
+    CityCommandResults preview;
+    require(command_cache.CanStartCommand(target, command, args, true, &preview));
+    if (command == CityCommand::manage_citizen) {
+        // Native preview lists the whole city. Only offer plots with worker slots.
+        const auto plot = map.GetPlotIndex({Id(args.at(commands::key::x)), Id(args.at(commands::key::y))});
+        const auto found = std::ranges::find(preview.plots, Hash(plot));
+        require(found != preview.plots.end() && preview.capacities.at(found - preview.plots.begin()) > 0);
+    }
+    require(command_cache.CanStartCommand(target, command, args));
+    command_cache.RequestCommand(target, command, args);
+    context.ProcessMessages();
+}
+
+void GameSession::Hotseat::show_plots(Id id, std::ostream& output) const {
+    require(capitals.contains(id));
+    const auto& city = capitals.at(id).city;
+    const auto ctx = command_world.Resolve({static_cast<std::int16_t>(id), 0, city.key.id});
+    CityCommandResults result;
+    require(ctx && ctx->GetManagedPlots(&result));
+    output << result.plots.size();
+    for (std::size_t i = 0; i < result.plots.size(); ++i)
+        output << ' ' << result.plots[i] << ' ' << result.workers[i]
+               << ' ' << result.capacities[i] << ' ' << result.forced[i];
+    output << '\n';
 }
 
 void GameSession::Hotseat::end(Id id, Hash reason) {
@@ -567,6 +607,27 @@ void game_command(std::istream& input, std::ostream& output, GameSession& sessio
             const auto building = number<Hash>(fields);
             finish(fields);
             live.build(id, city, building);
+        } else if (command == "citizen") {
+            const auto city = number<Hash>(fields);
+            const auto* plot = live.map.GetPlot(number<Id>(fields));
+            finish(fields);
+            require(plot);
+            live.citizen_order(id, city, CityCommand::manage_citizen,
+                {{commands::key::citizen, 0}, {commands::key::x, Hash(plot->location.x)},
+                 {commands::key::y, Hash(plot->location.y)}});
+        } else if (command == "focus") {
+            const auto city = number<Hash>(fields);
+            const auto yield = number<Hash>(fields);
+            const auto mode = number<Hash>(fields);
+            const auto enabled = number<Hash>(fields);
+            finish(fields);
+            require(yield < live.defs.yields.size() && mode <= 1 && enabled <= 1);
+            live.citizen_order(id, city, CityCommand::set_focus,
+                {{commands::key::yield, yield}, {commands::key::flags, mode}, {commands::key::enabled, enabled}});
+        } else if (command == "plots") {
+            finish(fields);
+            live.show_plots(id, output);
+            return;
         } else if (command == "inspect") {
             finish(fields);
             require(live.capitals.contains(id));
