@@ -1,5 +1,6 @@
 #include "c6/melee_operations.hpp"
 #include "c6/combat_strength.hpp"
+#include "c6/combat_effects.hpp"
 #include "c6/eras.hpp"
 #include "c6/healing.hpp"
 #include "c6/identity_effects.hpp"
@@ -630,6 +631,12 @@ void district_generation() {
     player.attack_by_class = {-1, 1};
     check(outer() == 30, "permanent promotion class override");
     player.attack_by_class[1] = 0;
+    auto& units = f.grants.State(0);
+    units.wall_attack_by_class = {0, 0};
+    combat::AdjustUnitEnableWallAttackWholeGamePromotionClass grant;
+    check(grant.Initialize() && grant.index == -1 && grant.Initialize(1) &&
+          grant.Apply(units) && outer() == 30 && grant.Remove(units) && outer() == 4,
+          "live player promotion grants reach district damage");
     city.prevent_melee = 0;
     PlayerBuildingProduction buildings;
     buildings.urban_defenses = 400;

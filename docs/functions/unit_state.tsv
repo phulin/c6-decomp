@@ -14,11 +14,13 @@ rva	implementation	test	status	limits
 0x21a3c40	c6::initialization::StartingUnit::GetLayeredLocation	tests/unit_state.cpp coordinates	implemented	Live unit.
 0x21a3f90	c6::initialization::LayeredPlotCoord::LayeredPlotCoord	tests/unit_state.cpp coordinates	implemented	-
 0x2420460	c6::initialization::StartingUnit::SetDominantOnConquer	tests/unit_state.cpp flags_and_charges	implemented	-
+0x2421a00	c6::initialization::StartingUnit::GetDynamicProperties	tests/unit_state.cpp unit_identity	implemented	Gameplay property map without archive tracking.
 0x2422860	c6::initialization::StartingUnit::SetExertsZOC	tests/unit_state.cpp flags_and_charges	implemented	Placement reads the stored flag through its existing query.
 0x2422af0	c6::movement::Unit::SetIgnoreTerrain	tests/unit_state.cpp formation	implemented	Initialized terrain index required.
 0x2422b20	c6::movement::Unit::SetIgnoreFeature	tests/unit_state.cpp formation	implemented	Initialized feature index required.
 0x2422b80	c6::movement::Unit::SetIgnoreZOC	tests/unit_state.cpp formation	implemented	Formation refresh is a separate call.
 0x2422c90	c6::initialization::StartingUnit::SetCanAttackAfterMoving	tests/unit_modifiers.cpp attack_state	implemented	-
+0x2423000	c6::initialization::StartingUnit::EditDynamicProperties	tests/unit_state.cpp unit_identity	implemented	Gameplay property map without archive tracking.
 0x2423ac0	c6::RebaseMember::ChangeAirSlotModifier	tests/unit_state.cpp flags_and_charges	implemented	-
 0x242ce30	c6::initialization::StartingUnit::GetDisasterCharges	tests/unit_state.cpp flags_and_charges	implemented	-
 0x265b1c0	c6::initialization::StartingUnit::SetActionCharges	tests/unit_state.cpp flags_and_charges	implemented	-

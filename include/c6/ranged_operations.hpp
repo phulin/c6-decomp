@@ -101,7 +101,8 @@ struct PlayerWalls {
     std::vector<Id> attack_by_class{}, same_religion_by_class{};
     Id same_religion = 0;
 
-    [[nodiscard]] bool GetEnableWallAttackWholeGamePromotionClass(Id index) const;
+    [[nodiscard]] bool GetEnableWallAttackWholeGamePromotionClass(
+        Id index, const initialization::GrantPlayer* units = nullptr) const;
     [[nodiscard]] bool GetEnableWallAttackWholeGameSameReligion() const;
     [[nodiscard]] bool GetEnableWallAttackWholeGameSameReligionPromotionClass(
         Hash type, const PromotionClasses& classes) const;

@@ -5,6 +5,12 @@
 
 namespace c6::initialization {
 
+// Linux XP2 RVA 0x2421a00
+const plot_yield::PropertyMap& StartingUnit::GetDynamicProperties() const { return properties; }
+
+// Linux XP2 RVA 0x2423000
+plot_yield::PropertyMap& StartingUnit::EditDynamicProperties() { return properties; }
+
 // Linux XP2 RVA 0x20037c0
 const UnitType* StartingUnit::GetDefinition(const StartingGrants& grants) const {
     return grants.Definition(type);

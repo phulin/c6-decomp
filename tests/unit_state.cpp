@@ -14,6 +14,11 @@ void unit_identity() {
     auto& u = *grants.Create(1, warrior);
     check(u.GetDefinition(grants) == &grants.types[warrior] && u.GetOwner() == 1 &&
           u.GetID() == 0x10000 && !u.HasProcessedTurn(), "new unit identity");
+    const auto& properties = u.GetDynamicProperties();
+    check(properties.empty(), "new unit properties");
+    u.EditDynamicProperties()[0x87654321].Set(-3);
+    check(properties.at(0x87654321).AsInt() == -3 && &properties == &u.EditDynamicProperties(),
+          "unit property map shared by read and edit");
     u.processed_turn = true;
     check(u.HasProcessedTurn() && u.GetOwner() == 1, "live turn flag");
 

@@ -103,6 +103,9 @@ struct StartingUnit {
     std::optional<Id> lifespan{}; // property 0xb16c65f9
     Id barbarian_target = -1;
     bool dominant_on_conquer = false;
+    plot_yield::PropertyMap properties{};
+    [[nodiscard]] const plot_yield::PropertyMap& GetDynamicProperties() const;
+    [[nodiscard]] plot_yield::PropertyMap& EditDynamicProperties();
 
     // The collection index identifies the retained definition. Resolve it against
     // the same roster even if the host has moved its definition storage.

@@ -57,6 +57,54 @@ The two queries at `0x26ac710` and `0x26acb90` return signed Q8 products.
 Negative products still contribute even though the engine only formats
 positive preview entries.
 
+## Combat proposals, support and range
+
+The [combat effect records](functions/combat_effects.tsv) cover 49 additional
+addresses. The [proposal tests](../tests/combat_effects.cpp) bind the
+`ProposalBindings::Factory` effects to the live player combat collection.
+Supply the owner interface lookups, unit and yield definition indices and
+any numeric argument functions. Keep the bindings and game alive through
+modifier cleanup. Each factory instance retains the owner object and the
+initialized arguments.
+
+* Player, attacker and defender strength add the integer Amount. With a
+  nondefault StackPercent and positive count, they also add the truncated
+  single-precision power of `StackPercent * 0.01f * Amount` raised to the
+  subject's current count for that modifier name. The attacker and defender
+  removals use count minus one, skipping the power below two. A missing
+  participant rejects that side's adjustment. The district takes precedence
+  over the unit. Alliance strength selects the first member when present,
+  otherwise the second.
+* The player effect at `0x23505f0` writes the stacked amount, the advanced
+  start term and any property term in that order. A zero property falls
+  through from unit to player to the owner's game interface. Inverse scaling
+  divides the Q8 percentage by the number of ever-alive majors before scaling
+  the property. Max limits only this term. Each application clears the same
+  stored total, including a call with an unsupported subject. Removal at
+  `0x23508d0` subtracts that last total and retains it.
+* Capture removal inverts the flag and writes the configured type again.
+  Yield application appends one entry to the owner's side and returns false.
+  Its removal returns false and leaves the entries in order. The existing
+  [modifier manager](modifiers.md) retains the affected-object bookkeeping.
+
+The city support effect resolves the saved building index against the current
+owner on **both** application and removal. Bind the owner's building manager
+in `city_transfer::World::city_rules`. Training reads the updated signed
+16-bit limit. Range changes reach the roster unit read by the ranged actor.
+Class-specific wall grants use the actor's existing byte counters. District
+damage reads the live player unit manager's class counts when initialized,
+falling back to the supplied `PlayerWalls` vector for standalone inputs.
+
+The supplied Linux `player-strength-modifier-source.json` records the arithmetic
+and eight initialized effects. The tests use those amounts on synthetic
+proposals. The capture contains no application or removal results. The
+remaining branches and call sites were traced in the same pinned library.
+Native power rounding has no direct comparison. Tests use valid player
+owners for capture and nonzero divisors for inverse scaling. The unit
+[property accessors](functions/unit_state.tsv) share a typed gameplay map.
+Archive dirty tracking and mirroring older dedicated levy and lifespan
+fields into that map remain outside these accessors.
+
 ## Evidence and limits
 
 The Linux research files `evidence/linux/unit-modifier-effects-source.json`,
@@ -67,8 +115,9 @@ were checked against the pinned Linux XP2 library, SHA-256
 `a0b6611f45ed28fa7bf6e18d608cafddbdd5b1c20cfd880cb50937af731c1faa`.
 
 Coverage here is static analysis and direct C++ tests. There was no native
-engine run for these changes. Subject resolution, dynamic effect attachment,
-argument lookup, activation timing and archive bookkeeping remain external.
+engine run for these changes. The host still supplies subject resolution,
+registration of factories and definition lookups, activation timing and
+archive bookkeeping.
 Callers supplying resolved movement combat strengths or stats snapshots
 must refresh those inputs after changing underlying modifiers. Territory,
 diplomatic visibility, district and plunder calculations still require the

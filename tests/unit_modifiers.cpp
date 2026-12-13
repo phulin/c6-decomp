@@ -1,3 +1,4 @@
+#include "c6/combat_effects.hpp"
 #include "c6/unit_modifiers.hpp"
 #include "c6/great_effects.hpp"
 #include "c6/unit_state.hpp"
@@ -155,6 +156,31 @@ void kill_bonuses() {
           "flat and strength amounts from floored Q8 values");
     check(flat.Remove(&a) && strength.Remove(&a) && a.GetBonusPointsPerKill(1) == 7 &&
           a.GetBonusPointsPerKillStrength(1) == low, "independent removals");
+}
+
+void range_and_walls() {
+    Fixture f;
+    auto& a = f.actor;
+    AdjustUnitAttackRange range;
+    f.unit.range = low;
+    check(range.Initialize(-257) && range.Apply(f.unit) && a.GetRange() == high - 1 &&
+          range.Remove(f.unit) && a.GetRange() == low && range.Initialize() && !range.amount,
+          "attack range floors the Q8 amount and wraps both writes");
+
+    const ranged_operations::PromotionClasses classes{{0xf0001234, 0x10002}};
+    AdjustUnitBypassWallsPromotionClass bypass;
+    AdjustUnitEnableWallAttackPromotionClass attack;
+    check(bypass.Initialize() && attack.Initialize() && bypass.Apply(a, classes) && attack.Apply(a, classes) &&
+          !a.HasAnyBypassWallsPromotionClass() && !a.HasAnyEnableWallAttackPromotionClass(),
+          "missing promotion classes have no effect");
+    check(bypass.Initialize(1) && attack.Initialize(0) && bypass.Apply(a, classes) &&
+          attack.Apply(a, classes) && bypass.Apply(a, classes) && attack.Apply(a, classes) &&
+          bypass.Remove(a, classes) && attack.Remove(a, classes) &&
+          a.HasBypassWallsPromotionClass(0x10002, classes) && a.HasEnableWallAttackPromotionClass(0, classes) &&
+          !a.IsBypassWalls() && !a.IsEnableWallAttack(), "class counters stack independently of flags");
+    check(bypass.Remove(a, classes) && attack.Remove(a, classes) &&
+          !a.HasAnyBypassWallsPromotionClass() && !a.HasAnyEnableWallAttackPromotionClass(),
+          "last grant removed");
 }
 
 void wall_classes() {
@@ -510,6 +536,7 @@ int main() {
         movement_state();
         attack_state();
         kill_bonuses();
+        range_and_walls();
         wall_classes();
         combat_state();
         movement_effects();

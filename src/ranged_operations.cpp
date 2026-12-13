@@ -104,8 +104,9 @@ bool Actor::HasEnableWallAttackPromotionClass(Hash type, const PromotionClasses&
 }
 
 // Linux XP2 RVA 0x2be2160
-bool PlayerWalls::GetEnableWallAttackWholeGamePromotionClass(Id index) const {
-    return attack_by_class.at(index) > 0;
+bool PlayerWalls::GetEnableWallAttackWholeGamePromotionClass(
+    Id index, const initialization::GrantPlayer* units) const {
+    return (units ? units->wall_attack_by_class : attack_by_class).at(index) > 0;
 }
 
 // Linux XP2 RVA 0x2be2180
@@ -707,13 +708,18 @@ Id World::CalculateDamage(const Results& r, Hash defense, Random* random) const 
     bool permanent = false, same_religion = false;
     const Id owner = a.orders.unit.owner;
     const auto player = wall_effects.find(owner);
-    if (owner != -1 && player != wall_effects.end()) {
-        const auto& effects = player->second;
+    if (owner != -1) {
+        const PlayerWalls empty{};
+        const auto& effects = player != wall_effects.end() ? player->second : empty;
         const auto type = promotion_class(a);
         const auto* ref = promotion_classes.Find(type);
-        if (ref && !effects.attack_by_class.empty()) {
+        if (ref) {
             const Id index = Id(ref - promotion_classes.hashes.data());
-            permanent = effects.GetEnableWallAttackWholeGamePromotionClass(index);
+            const auto units = sight.units.players.find(owner);
+            if (units != sight.units.players.end() && !units->second.wall_attack_by_class.empty())
+                permanent = effects.GetEnableWallAttackWholeGamePromotionClass(index, &units->second);
+            else if (!effects.attack_by_class.empty())
+                permanent = effects.GetEnableWallAttackWholeGamePromotionClass(index);
         }
         if (d.walls && (effects.GetEnableWallAttackWholeGameSameReligion() ||
                         effects.GetEnableWallAttackWholeGameSameReligionPromotionClass(type, promotion_classes))) {
