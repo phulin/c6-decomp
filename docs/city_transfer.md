@@ -9,8 +9,9 @@ same function. The native addresses and direct tests are listed in
 
 The source manager reads the current owner, raw occupation and previous
 occupant before signaling the loss and notifying the owner. The transfer
-signal reaches [Free Cities](npc.md) while the source still exists. The
-manager saves the old name, foundation turn,
+signal carries the old city, recipient and transfer type. [History](history.md)
+checks the source roster while it still includes the city, before the
+[Free Cities](npc.md) callback. The manager saves the old name, foundation turn,
 original ownership, capital history, population, center damage, buildings,
 religion, accumulated identity and purchased plots. An adjacent dominant unit
 can add twice the required religious pressure to the saved copy.
@@ -37,7 +38,8 @@ non-permanent ally and keep otherwise. The shared city command manager
 requires an active recipient and permits strategic commands only in the
 appropriate phase. An inactive AI retains its pending flag.
 
-Keep clears accumulated influence on a cultural transfer. Reject transfers
+Keep clears accumulated influence on a cultural transfer and signals the
+recipient and new city before recalculating loyalty trends. Reject transfers
 again to the first living Free Cities player, preserving the rows and marking
 the rejecting player ineligible. The caller then looks up the city by plot.
 Third-party notifications use the original pair of players to decide whether

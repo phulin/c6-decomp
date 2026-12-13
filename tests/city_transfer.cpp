@@ -1185,7 +1185,8 @@ void liberation_commands() {
         const Int target = directive == 0 || directive == 0x648b5609 ? 1 : 2;
         f.turns.players[2].major = false;
         std::string order;
-        auto unsubscribe = f.game.GetSignals().city_transferred.Subscribe([&](const Record* city, Int id) {
+        auto unsubscribe = f.game.GetSignals().city_transferred.Subscribe([&](const Record* city, Int id, Hash type) {
+            check(type == liberation, "transfer includes the original request type");
             check(city == &c && city->GetOwner() == 0 && id == target, "transfer signals before ownership changes");
             order += 'S';
         });

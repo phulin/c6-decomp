@@ -65,7 +65,7 @@ ActivationCity* World::FindCity(Int owner, Hash id) {
 
 void World::Signal(Step step, Record& city, Int value) const {
     auto& signals = cities.grants.game.GetSignals();
-    if (step == Step::transferring) signals.city_transferred.Emit(&city, value);
+    if (step == Step::kept) signals.disloyal_city_kept.Emit(value, &city);
     if (step == Step::occupied) signals.city_occupied.Emit(value, &city);
     if (step == Step::last_occupied) signals.last_occupied.Emit(value, &city);
     if (step == Step::razed) signals.city_razed.Emit(value, &city);
@@ -979,6 +979,7 @@ Record* World::Transfer(Record& old, Int target, Hash type) {
     if (!pressure.find(target) && (type != liberation || !game.processor.players.at(target).valid ||
         std::ranges::find(inactive, target, &identity::Player::id) == inactive.end()))
         throw std::logic_error("missing transfer recipient");
+    game.GetSignals().city_transferred.Emit(&old, target, type);
     Signal(Step::transferring, old, target);
     if (free_cities && free_cities->player) {
         FreeCityTransfer view{old.key.owner, old.identity.location};

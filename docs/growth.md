@@ -105,8 +105,9 @@ tracking and locked caches are omitted.
 
 Pass `&effects` as the fourth argument of `DoCityGrowth` or `AddGrowth` to bind
 a `PopulationEffects` record for one step. The caller owns its `CityCitizens`
-component and all referenced plot and yield data. Without effects, population
-changes skip subscriber calls. The CLI only updates population and food.
+component and all referenced plot and yield data. A city bound to a founding
+world also sends the shared population signal to [History](history.md), even
+when the caller omits these effects. The CLI only updates population and food.
 Snapshots exclude workers, growth modifiers and notification clocks.
 
 `AddGrowth` at `0x288a900` subtracts the old threshold before calling
@@ -121,7 +122,8 @@ clears the deficit without calling any subscriber.
 at positive population still runs the sequence. First store population, then
 change the citizen count, invoke religion and dispatch the signal with the
 delta. Finally report event `0x10419f1f` with the city ID and **current**
-population, read after the signal. The handlers are supplied by the caller.
+population, read after the signal. The caller can supply an additional signal
+handler that runs between the shared signal and the report.
 The simulator checks the supported game speed before writing food.
 Exceptions from external handlers propagate with preceding writes intact.
 

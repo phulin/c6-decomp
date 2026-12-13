@@ -13,6 +13,7 @@ namespace c6 { struct NotificationTarget; }
 namespace c6::village { struct Plot; }
 namespace c6::eras { struct GameEras; }
 namespace c6::initialization { struct Initializer; struct StartingUnit; }
+namespace c6::map_turn { struct RiverDataModel; struct VolcanoManager; }
 namespace c6::requirements { struct RelationQueries; }
 namespace c6::teleport_operations { struct World; }
 
@@ -131,6 +132,8 @@ struct Manager final : components::Component {
     std::map<Hash, Definition> definitions{};
     bool world_builder_generating = false;
     std::span<const Hash> government_tier_hashes{}; // In tier collection order.
+    const map_turn::RiverDataModel* rivers = nullptr;
+    const map_turn::VolcanoManager* volcanoes = nullptr;
     std::array<BuildingTraits, 64> traits{};
     std::function<bool(std::span<const BuildingDefinition>, Id, Id)> same_or_replacement{};
     std::function<const found_city::Record*(Id)> capital{};
@@ -190,6 +193,10 @@ private:
     friend std::ostream& operator<<(std::ostream&, const Manager&);
     friend std::istream& operator>>(std::istream&, Manager&);
     VariantKeys* keys = nullptr;
+    friend struct CityBuiltMomentDispatcher;
+    friend struct CityPopulationChangedMomentDispatcher;
+    friend struct CityTransferredMomentDispatcher;
+    friend struct DisloyalCityKeptMomentDispatcher;
     void clear_handles();
     std::vector<Moment> moments{};
     Id next_id = 0;

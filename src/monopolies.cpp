@@ -156,7 +156,7 @@ void Manager::SubscribeToSignals() {
                 [this](Int type, const auto* unit) { OnImprovementDestroyedByUnit(type, unit); });
         case Signal::city_transferred:
             return signals.city_transferred.Subscribe(
-                [this](const auto* city, Int player) { OnCityTransferred(city, player); });
+                [this](const auto* city, Int player, Hash) { OnCityTransferred(city, player); });
         case Signal::tile_resource_visibility_changed:
             return signals.tile_resource_visibility_changed.Subscribe(
                 [this](const auto* player, Int resource) { OnResourceVisibilityChanged(player, resource); });

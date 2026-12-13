@@ -163,7 +163,7 @@ void TestComponent() {
         auto& city = f.cities.players[1].cities.try_emplace(
             0x10000, WorkerCityID{1, 0x10000}, f.grants.State(1).religion).first->second;
         city.identity.location = f.map.GetPlotXY(1);
-        signals.city_transferred.Emit(&city, 0);
+        signals.city_transferred.Emit(&city, 0, 0xd3fb88ac);
         check(f.yields.plots[1].improvement == -1, "transfer prunes duplicate on old owner's land");
     }
     check(signals.city_transferred.Empty() && signals.tile_resource_visibility_changed.Empty() &&

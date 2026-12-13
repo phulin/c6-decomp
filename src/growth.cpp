@@ -2,6 +2,7 @@
 
 #include "c6/found_city.hpp"
 #include "c6/initialization.hpp"
+#include "c6/player_events.hpp"
 #include "c6/plot_yield.hpp"
 #include "c6/power.hpp"
 #include "c6/production.hpp"
@@ -195,13 +196,14 @@ void City::ChangePopulation(std::int32_t delta, const PopulationEffects* effects
         return;
     }
     population = static_cast<std::int32_t>(next);
-    if (!effects) {
-        return;
+    if (effects) {
+        effects->citizens.ChangeNumCitizens(*this, delta, effects->workers);
+        if (effects->religion) effects->religion(*this, delta);
     }
-    effects->citizens.ChangeNumCitizens(*this, delta, effects->workers);
-    if (effects->religion) {
-        effects->religion(*this, delta);
+    if (const auto* record = growth.parent; record && record->districts.world) {
+        record->districts.world->grants.game.GetSignals().city_population_changed.Emit(record, delta);
     }
+    if (!effects) return;
     if (effects->signal) {
         effects->signal(*this, delta);
     }

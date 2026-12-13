@@ -1,4 +1,5 @@
 #include "c6/history.hpp"
+#include "c6/history_cities.hpp"
 
 #include "c6/capabilities.hpp"
 #include "c6/building_overrides.hpp"
@@ -134,6 +135,10 @@ void Manager::SubscribeToSignals() {
     events.InitializeEraChanges();
     events.InitializeGovernment();
     events.InitializeTechnologies();
+    CityBuiltMomentDispatcher{{*this}}.Initialize();
+    CityPopulationChangedMomentDispatcher{{*this}}.Initialize();
+    CityTransferredMomentDispatcher{{*this}}.Initialize();
+    DisloyalCityKeptMomentDispatcher{{*this}}.Initialize();
 }
 
 // Linux XP2 RVA 0x29da450

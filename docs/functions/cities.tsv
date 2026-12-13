@@ -275,7 +275,7 @@ rva	implementation	test	status	limits
 0x288b850	c6::CityGrowth::GetAmenitiesFromLuxuries	tests/growth.cpp CheckAmenitySources, CheckGrowthPlots, CheckLiveAmenities	implemented	Live player assignments, ring traversal and local count or resolved inputs. Dense definition indices.
 0x288b9e0	c6::CityGrowth::GetAmenitiesFromEntertainment	tests/growth.cpp CheckAmenitySources, CheckEntertainment	implemented	Live project queue with supplied definitions. Regional copies, distances, source power and district state supplied.
 0x288beb0	c6::CityGrowth::GetAmenitiesFromReligion	tests/growth.cpp CheckAmenitySources, CheckLiveAmenities	implemented	Supply religion types in definition order with live CityReligion or resolved follower counts.
-0x2894cf0	c6::City::ChangePopulation	tests/growth.cpp CheckPopulationEffects	implemented	Supply citizen component, religion, signal and report handlers. Without effects only population changes.
+0x2894cf0	c6::City::ChangePopulation	tests/growth.cpp CheckPopulationEffects, tests/history_cities.cpp population, construction	implemented	Bound cities emit the game signal after citizen and religion effects. The caller supplies these effects and reporting.
 0x28ba200	c6::BuildingStats::GetNumBuildings	tests/production.cpp CheckPlayerBuildings	implemented	World manager forwards to construction statistics.
 0x2a57e70	c6::PlayerBuildingProduction::SetCanEverConstruct	tests/production.cpp CheckPlayerBuildings	implemented	Resolved civilization and leader traits, building conditions, era chronology and ordered overrides.
 0x2a5a220	c6::PlayerBuildingProduction::SetCityProductionBanned	tests/production.cpp CheckPlayerBuildings	implemented	Building overload. Requires active city queues in player order.
