@@ -4,6 +4,7 @@
 #include "c6/espionage.hpp"
 #include "c6/unit_lifetime.hpp"
 #include "c6/unit_operations.hpp"
+#include "c6/visibility.hpp"
 
 namespace c6::culture_operations {
 
@@ -14,10 +15,33 @@ using unit_operations::Registry;
 namespace ops = skip_turn;
 using Plot = Map::Plot;
 
+[[nodiscard]] const visibility::Instance& GetLocalPlayerVisibility(
+    const initialization::Initializer&, const visibility::Manager&);
+
+// Shared observer and unit reports for the two culture operations.
+bool ReportStart(ops::Manager&, StartingUnit&, const initialization::Initializer&,
+                 const visibility::Manager*, Hash operation, Hash subtype);
+
 struct Park {
     Id founder, turn;
-    std::array<Id, 4> plots; // Base, NW, NE, then the tile two rows north.
+    std::vector<Id> plots; // Base, NW, NE, then the tile two rows north.
     Id feature = -1; // Last natural wonder, if any, for naming.
+    std::string name{};
+    Park();
+    [[nodiscard]] NotificationTarget GetID() const;
+};
+
+enum class ParkEvent : Hash {
+    created = 0xbe698d56, visibility = 0xd5243371, removing = 0x83aca6da, removed = 0x6359a82c
+};
+
+struct ParkReport {
+    ParkEvent event;
+    PlotCoord location;
+    NotificationTarget park;
+    Id player = -1;
+    visibility::State state = visibility::State::unknown;
+    bool operator==(const ParkReport&) const = default;
 };
 
 struct NationalParks {
@@ -26,6 +50,20 @@ struct NationalParks {
     std::map<Id, Id> modifier_q8{};
     Id owning_amenities = 2, nearby_cities = 4;
     std::function<void(Id, PlotCoord)> constructed{};
+    std::function<void(Id, PlotCoord)> removed{};
+    std::function<void(ParkReport)> report{};
+    // Localization is external. Exactly one argument identifies the name source.
+    std::function<std::string(Id feature, const found_city::Record* city)> park_name{};
+
+    [[nodiscard]] const Park* FindParkID(NotificationTarget) const;
+    [[nodiscard]] Hash GetCount() const;
+    [[nodiscard]] const Park* GetAtIndex(Hash) const;
+    [[nodiscard]] const Park* GetAtLocation(PlotCoord) const;
+    [[nodiscard]] std::string GetNationalParkName(PlotCoord) const;
+    bool RestoreVisibility(const Park*) const;
+    bool RestoreVisualState(const Park*) const;
+    void RemovePark(Id plot);
+    void RemoveParks(const found_city::Record&);
 
     [[nodiscard]] const Park* FindPark(PlotCoord) const;
     [[nodiscard]] bool IsNationalPark(PlotCoord) const;
@@ -84,6 +122,11 @@ struct RockBand {
     void ChangeLevel(Id delta);
     void ChangeMaxLevel(bool);
     void ChangeMaxPromotions(bool);
+    [[nodiscard]] Id GetPostTourismBombForeignLoyalty() const;
+    [[nodiscard]] Id GetModifiedTourismBombPlayerRange() const;
+    [[nodiscard]] Id GetModifiedTourismBombValueAtRange() const;
+    [[nodiscard]] Id GetModifiedTourismBombValueTargetPeace() const;
+    [[nodiscard]] Id GetModifiedYieldPerTourismBomb(Id yield) const;
     [[nodiscard]] bool IsTourismBombConvertCity() const;
     void AddConcertPlot(Id plot);
     [[nodiscard]] bool GetRockBandPlayedAtPlot(Id plot) const;
@@ -130,7 +173,8 @@ struct Tourism {
     [[nodiscard]] Id GetConcertResult(const StartingUnit&) const;
     [[nodiscard]] static Id CalculateTourismBonusYield(Id tourism, Id percent);
     void LevelUpRockBand(StartingUnit&);
-    void ResolveAdditionalTourismBombEffects(Id result, StartingUnit&, PlotCoord, Id tourism);
+    void ResolveAdditionalTourismBombEffects(Id result, StartingUnit&, PlotCoord, Id tourism,
+                                             ops::Effects* reports = nullptr);
 };
 
 struct Preview {

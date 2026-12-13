@@ -37,6 +37,7 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
     builder::World build{cities, yields};
     unit_lifetime::Manager lifetime{cities};
     NationalParks parks{build};
+    visibility::Manager sight{game};
     std::vector<civics::Major> majors;
     std::optional<civics::TourismWorld> roster;
     Tourism tourism{parks, lifetime, [&](Id owner) -> const civics::TourismWorld& {
@@ -72,6 +73,10 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
             majors.back().culture.lifetime_culture_q8 = 2000 * 256;
             majors.back().culture.staycationers = 20;
         }
+        game.visibility = &sight;
+        game.allocation = game.lists.ever_alive = {0, 1, 2};
+        sight.Initialize(10, 9, true, false);
+        sight.effects.team_visibility = [](const TurnUnit&) { return false; };
         roster.emplace(civics::TourismWorld{majors.front(), majors, 3});
         auto& state = grants.State(0);
         state.units.emplace(actor_id, StartingUnit{0, 0, actor_id});
@@ -255,7 +260,7 @@ void park_effects() {
     };
     parks.DesignatePark(0, base);
     const auto* park = parks.FindPark(location);
-    check(signal && park && park->plots == diamond && park->turn == 17 && park->founder == 0
+    check(signal && park && std::ranges::equal(park->plots, diamond) && park->turn == 17 && park->founder == 0
           && park->feature == 1, "park inserted before construction signal");
     check(!parks.FindPark(init::invalid) && !parks.FindPark({1, 1}) && !parks.FindPark({0, -1}),
           "park lookup misses");
@@ -289,6 +294,110 @@ void park_effects() {
           "current owner receives tourism using original founder modifier");
     parks.ChangeTourismNationalParksModifier(0, -200);
     check(parks.GetTourismNationalParksModifier(0) == 256, "ignore nonpositive percent");
+}
+
+void park_reports() {
+    Fixture f;
+    auto& parks = f.parks;
+    Park empty;
+    check(empty.founder == -1 && empty.turn == -1 && empty.plots.empty() && empty.name.empty() &&
+          empty.GetID() == NotificationTarget{-1, 0x48, 0}, "empty park identity");
+    f.game.local_observer = 1;
+    f.processor.local_player = 0;
+    auto& view = f.sight.EditVisibility(1);
+    view.SetGroupRevealed(visibility::own, 33, true);
+    view.SetGroupVisibilityCount(visibility::combined, 44, 1);
+    std::vector<ParkReport> reports;
+    bool constructed = false;
+    parks.report = [&](ParkReport event) {
+        check(constructed, "signal before park reports");
+        reports.push_back(event);
+    };
+    parks.park_name = [&](Id feature, const found_city::Record* source) {
+        check(parks.GetCount() == 0 && feature == -1 && source == &f.city(0), "base city name");
+        return "Park";
+    };
+    parks.constructed = [&](Id, PlotCoord) {
+        constructed = parks.GetNationalParkName(location) == "Park";
+    };
+    check(parks.RestoreVisualState(nullptr) && parks.RestoreVisualState(&empty) &&
+          parks.RestoreVisibility(nullptr) && reports.empty(), "absent park suppressed");
+    parks.DesignatePark(0, base);
+    const auto* park = parks.GetAtIndex(0);
+    const NotificationTarget id{0, 0x48, 24};
+    check(park && park->GetID() == id && parks.GetCount() == 1 && !parks.GetAtIndex(1) &&
+          parks.FindParkID(id) == park && parks.GetAtLocation(location) == park &&
+          !parks.FindParkID({0, 0, 24}) && !parks.FindParkID({-1, 0x48, 24}) &&
+          parks.GetNationalParkName({1, 1}).empty(), "base index and founder identify park");
+    using visibility::State;
+    const std::vector<ParkReport> expected{
+        {ParkEvent::created, base, id, 0},
+        {ParkEvent::visibility, base, id, -1, State::unknown},
+        {ParkEvent::visibility, {3, 3}, id, -1, State::revealed},
+        {ParkEvent::visibility, {4, 3}, id, -1, State::unknown},
+        {ParkEvent::visibility, location, id, -1, State::visible}};
+    check(reports == expected, "base followed by four observer states");
+    reports.clear();
+    f.game.visibility_disabled = true;
+    check(parks.RestoreVisualState(park) && parks.RestoreVisibility(park) && reports.empty(),
+          "disabled reporting");
+    f.game.visibility_disabled = false;
+    check(parks.RestoreVisualState(park) && reports == expected, "full restoration");
+    reports.clear();
+    check(parks.RestoreVisibility(park) && std::ranges::equal(reports, std::span(expected).subspan(1)),
+          "visibility only");
+    parks.park_name = [](Id feature, const found_city::Record* city) {
+        check(feature == 1 && !city, "last natural wonder overrides city name");
+        return "Wonder";
+    };
+    parks.constructed = {};
+    f.yields.plots[26].feature = 0;
+    f.yields.plots[46].feature = 1;
+    parks.DesignatePark(0, {6, 2});
+    check(parks.GetNationalParkName({6, 3}) == "Wonder", "feature name stored on park");
+}
+
+void park_removal() {
+    Fixture f;
+    auto& parks = f.parks;
+    parks.DesignatePark(0, base);
+    for (Id i : {26, 35, 36, 46, 28, 37, 38, 48}) f.tile(i, 1);
+    parks.DesignatePark(1, {6, 2});
+    parks.DesignatePark(1, {8, 2});
+    f.yields.plots[44].owner = 2;
+    f.yields.plots[24].owner = 1;
+    f.game.visibility_disabled = true;
+    std::vector<ParkReport> reports;
+    std::vector<PlotCoord> signals;
+    parks.report = [&](ParkReport r) {
+        check(parks.IsNationalPark(r.location) == (r.event == ParkEvent::removing),
+              "all pre-removal reports before deletion");
+        reports.push_back(r);
+    };
+    parks.removed = [&](Id player, PlotCoord where) {
+        check(player == 1 && reports.back().event == ParkEvent::removed &&
+              reports.back().location == where, "base owner signal follows report");
+        signals.push_back(where);
+    };
+    parks.RemovePark(88);
+    check(parks.GetCount() == 3 && reports.empty(), "absent plot");
+    parks.RemovePark(44);
+    check(reports == std::vector<ParkReport>{
+              {ParkEvent::removing, location, {0, 0x48, 24}, 2},
+              {ParkEvent::removed, base, {0, 0x48, 24}, 1}} &&
+          parks.GetCount() == 2 && parks.GetAtIndex(0)->plots.front() == 26, "corner then base");
+    for (Id index : diamond) check(!f.build.tiles[index].national_park, "builder unlocked");
+    reports.clear();
+    parks.RemoveParks(f.city(0));
+    check(parks.GetCount() == 2 && reports.empty(), "matching city ID with wrong owner");
+    parks.RemoveParks(f.city(1));
+    check(reports == std::vector<ParkReport>{
+              {ParkEvent::removing, {6, 2}, {1, 0x48, 26}, 1},
+              {ParkEvent::removing, {8, 2}, {1, 0x48, 28}, 1},
+              {ParkEvent::removed, {6, 2}, {1, 0x48, 26}, 1},
+              {ParkEvent::removed, {8, 2}, {1, 0x48, 28}, 1}} &&
+          signals == std::vector<PlotCoord>{base, {6, 2}, {8, 2}} &&
+          !parks.GetCount() && !f.build.tiles[46].national_park, "two-pass city removal in park order");
 }
 
 void park_operation() {
@@ -551,9 +660,24 @@ void additional_effects() {
             && !f.majors[0].culture.GetTourismOn(2) && city.faith.GetMajorityReligion() == -1;
     };
     band.yields = {{0, 20}, {1, 20}, {2, -25}, {3, 25}, {4, -50}, {5, 50}};
-    rules.ResolveAdditionalTourismBombEffects(-1, unit, location, 100);
+    check(band.GetModifiedTourismBombPlayerRange() == 2 &&
+          band.GetModifiedTourismBombValueAtRange() == -50 &&
+          band.GetPostTourismBombForeignLoyalty() == -20 &&
+          band.GetModifiedYieldPerTourismBomb(2) == -25 &&
+          band.GetModifiedYieldPerTourismBomb(5) == 50, "signed concert modifiers");
+    f.game.local_observer = 1000;
+    f.processor.local_player = 1;
+    f.sight.EditVisibility(1).SetGroupVisibilityCount(visibility::combined, 44, 1);
+    rules.ResolveAdditionalTourismBombEffects(-1, unit, location, 100, &f);
     check(band.sales == 12 && !band.max_level, "missing result has no effects");
-    rules.ResolveAdditionalTourismBombEffects(0, unit, location, 100);
+    rules.ResolveAdditionalTourismBombEffects(0, unit, location, 100, &f);
+    check(f.events == std::vector<ops::Event>{
+              {ops::EventType(0x45b517d6), 0, -20, {}, location},
+              {ops::EventType(0x45b517d6), 4, 50, {}, location},
+              {ops::EventType(0x45b517d6), 5, 150, {}, location},
+              {ops::EventType(0x45b517d6), 2, 75, {}, location},
+              {ops::EventType(0x45b517d6), 3, 125, {}, location}},
+          "visible loyalty then observer yields in grant order");
     const auto& owner = f.grants.players.at(0);
     check(loyalty_signal && city.identity.loyalty_q8 == 80 * 256 && city.faith.GetMajorityReligion() == 1,
           "band changes, loyalty and conversion");
@@ -571,6 +695,66 @@ void additional_effects() {
     check(band.level == 2 && band.sales == 22 && f.gameplay.calls == 2, "level gain and no negative sales");
 }
 
+void concert_reports() {
+    Fixture f;
+    f.venue();
+    f.game.local_observer = 0;
+    check(&GetLocalPlayerVisibility(f.game, f.sight) == &f.sight.GetVisibility(0),
+          "observer fallback when there is no local player");
+    f.processor.local_player = 1;
+    check(&GetLocalPlayerVisibility(f.game, f.sight) == &f.sight.GetVisibility(1),
+          "local player takes precedence for unit visibility");
+    auto& sight = f.sight.EditVisibility(1);
+    sight.SetGroupVisibilityCount(visibility::combined, 44, 1);
+    f.band().yields = {{3, 10}, {4, -100}, {5, -150}};
+    f.band().loyalty = 5;
+    identity::Context identity{&f.map};
+    f.cities.identities = &identity;
+    f.city(1).identity.always_loyal = 1;
+    f.city(1).identity.loyalty_q8 = 60 * 256;
+    auto manager = f.manager();
+    ops::StartData data;
+    bool signaled = false;
+    f.tourism.performed = [&](StartingUnit&, PlotCoord, Id, Id) {
+        signaled = f.events.size() == 8 && manager.unit.CanMove() && !data.action && !data.remove;
+    };
+    f.concert.Start(manager, {}, data);
+    check(signaled && data.remove && data.action && f.gameplay.calls == 1 &&
+          f.events == std::vector<ops::Event>{
+              {ops::EventType(0xb6b48d9c), 0, 4, 4},
+              {ops::EventType::started, 0x852ce4df, 0},
+              {ops::EventType(0x981a9186), 0x47cab1cd},
+              {ops::EventType(0xe9615c9b), 0, {}, {}, location},
+              {ops::EventType(0x45b517d6), 0, 5, {}, location},
+              {ops::EventType(0x45b517d6), 3, 122, {}, location},
+              {ops::EventType(0x90cac3df), 0, 1, 111, location},
+              {ops::EventType(0x45b517d6), 0, 111, {}, location}},
+          "visible foreign concert and only positive bonuses reported before signal");
+    f.events.clear();
+    f.game.local_observer = 2;
+    manager.unit.hidden_visibility = true;
+    f.tourism.performed = {};
+    f.gameplay.Initialize(1);
+    f.concert.Start(manager, {}, data);
+    check(f.events == std::vector<ops::Event>{
+              {ops::EventType::started, 0x852ce4df, 0},
+              {ops::EventType(0x45b517d6), 0, 5, {}, location}},
+          "visible loyalty on a plot with an undetected unit, no owner reports");
+    f.events.clear();
+    f.processor.local_player = 0;
+    f.sight.EditVisibility(0).SetGroupVisibilityCount(visibility::combined, 44, 1);
+    f.band().loyalty = 0;
+    f.game.game_attached = false;
+    f.tourism.performed = [](StartingUnit&, PlotCoord, Id, Id) {
+        throw std::runtime_error("detached game has no performance subscribers");
+    };
+    f.gameplay.Initialize(1);
+    f.concert.Start(manager, {}, data);
+    check(f.events.size() == 4 && f.events.back() ==
+          ops::Event{ops::EventType(0x90cac3df), 0, 1, 111, location},
+          "local performer suppresses extra tourism amount");
+}
+
 void performance() {
     Fixture f;
     auto m = f.manager();
@@ -580,17 +764,25 @@ void performance() {
     ops::StartData data;
     rules.units.at(band_type).possible = false;
     f.concert.Start(m, {}, data);
-    check(!data.action && !data.remove && !f.gameplay.calls && f.events.empty(), "disabled start");
+    check(!data.action && data.remove && !f.gameplay.calls && f.events.empty(), "disabled start");
+    data.action = true;
+    data.remove = false;
+    f.concert.Start(m, {}, data);
+    check(data.action && data.remove && !f.gameplay.calls, "early exit preserves existing action flag");
+    data.action = false;
+    data.remove = false;
     rules.units.at(band_type).possible = true;
     plot.owner = -1;
     f.concert.Start(m, {}, data);
-    check(!data.action && !data.remove && !f.gameplay.calls && f.events.size() == 1
+    check(!data.action && data.remove && !f.gameplay.calls && f.events.size() == 1
           && f.events[0] == ops::Event{ops::EventType::started, 0x852ce4df, 0}, "start precedes owner test");
     plot.owner = 1;
     f.gameplay.Initialize(0);
     f.band().sales = 10;
     rules.sales_modifier[0] = 5;
     f.band().peace = 25;
+    check(f.band().GetModifiedTourismBombValueTargetPeace() == 25, "target peace bonus");
+    data.remove = false;
     rules.at_war_with_major = [](Id player) { return player != 1; };
     f.culture.tourism_to_move_citizen = 50;
     bool signal = false;
@@ -637,12 +829,15 @@ int main() {
         registration();
         park_tiles();
         park_effects();
+        park_reports();
+        park_removal();
         park_operation();
         admission();
         venues();
         rolls();
         band_initialization();
         additional_effects();
+        concert_reports();
         performance();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

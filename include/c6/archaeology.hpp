@@ -5,6 +5,9 @@
 #include "c6/relics.hpp"
 #include "c6/unit_operations.hpp"
 
+namespace c6::unit_pillage { struct Route; }
+namespace c6::wonders { struct World; }
+
 namespace c6::archaeology {
 
 using initialization::Hash;
@@ -23,6 +26,22 @@ struct AdjustUnitExtractSeaArtifacts {
     bool Initialize(std::optional<bool> argument);
     bool Apply(Unit&) const;
     bool Remove(Unit&) const;
+};
+
+struct Moment {
+    Hash type;
+    Id actor;
+    PlotCoord location;
+    std::vector<std::pair<Hash, Id>> extra{};
+    [[nodiscard]] Hash GetType() const;
+    [[nodiscard]] Id GetActingPlayerID() const;
+    [[nodiscard]] PlotCoord GetActionPlot() const;
+    [[nodiscard]] Id GetExtraData(Hash key) const;
+};
+
+struct Site {
+    Id plot, priority, moment;
+    Site(Id, Id, Id);
 };
 
 struct Record {
@@ -52,6 +71,32 @@ struct World {
     std::function<relics::Buildings&(Id owner, Hash city)> buildings{};
     std::function<bool(StartingUnit&)> try_hero_artifact{};
 
+    // Borrow the ordered history and live route/landmass data for site generation.
+    std::span<const Moment> history{};
+    std::span<const unit_pillage::Route> routes{};
+    const wonders::World* landmasses = nullptr;
+    std::vector<Id> terrain_priority{}, feature_priority{};
+    Id land_per_civ = 0, sea_per_civ = 0, max_era = INT32_MAX;
+    bool land_generated = false, sea_generated = false;
+    std::map<Id, Site> candidates{};
+    std::array<Id, 64> usage{};
+
+    void Reset();
+    void GenerateLandSites();
+    void GenerateNavalSites();
+    void GenerateAntiquitySites(bool sea, Id count);
+    [[nodiscard]] bool CanHaveAntiquitySite(Id plot, bool land, bool sea) const;
+    [[nodiscard]] Id GetAntiquitySitePriority(Id plot) const;
+    [[nodiscard]] bool HavePlot(Id plot) const;
+    [[nodiscard]] bool HaveAdjacentPlot(Id plot) const;
+    [[nodiscard]] bool ClearWithinOneHex(Id plot) const;
+    void TrackPlayerUsage(std::span<const Site>, Id count);
+    [[nodiscard]] Id GetPlayerCount(Id player) const;
+    [[nodiscard]] Id GetBestFakePlayer(Id plot, Id except) const;
+    [[nodiscard]] Id GetRandomEra(Id era) const;
+    void RecordSite(const Site&, Id land_resource, Id sea_resource);
+    bool CreateCustomAntiquitySite(Id type, Id player, PlotCoord);
+    void WriteRecord(Id type, PlotCoord, Id player, Id era);
     void WriteRecord(Id type, PlotCoord, Id first_player, Id first_era, Id second_player, Id second_era);
     [[nodiscard]] const std::vector<Record>& GetArchaeologyList() const;
     [[nodiscard]] Id GetObjectAtPlot(Id index) const;

@@ -1,6 +1,12 @@
 rva	implementation	test	status	limits
 0x2428da0	c6::culture_operations::NationalParks::ChangeTourismNationalParksModifier	tests/culture_operations.cpp park_effects	implemented	-
-0x2a04ea0	c6::culture_operations::NationalParks::DesignatePark	tests/culture_operations.cpp park_effects	partial	No localized name or visual state. Construction subscribers supplied.
+0x290b9f0	c6::culture_operations::GetLocalPlayerVisibility	tests/culture_operations.cpp concert_reports	implemented	Requires initialized visibility for local player or observer.
+0x2a04a30	c6::culture_operations::Park::Park	tests/culture_operations.cpp park_reports	implemented	-
+0x2a04b60	c6::culture_operations::Park::GetID	tests/culture_operations.cpp park_reports	implemented	-
+0x2a04ea0	c6::culture_operations::NationalParks::DesignatePark	tests/culture_operations.cpp park_effects, park_reports	implemented	Name resolver and construction subscribers supplied. Reports require visibility.
+0x2a051f0	c6::culture_operations::NationalParks::RestoreVisualState	tests/culture_operations.cpp park_reports	implemented	Reports only. No rendering.
+0x2a05350	c6::culture_operations::NationalParks::RemoveParks	tests/culture_operations.cpp park_removal	implemented	Caller schedules removal before city ownership changes.
+0x2a057e0	c6::culture_operations::NationalParks::RemovePark	tests/culture_operations.cpp park_removal	implemented	Caller schedules removal. Requires valid stored park plots.
 0x2a05c20	c6::culture_operations::NationalParks::GetPossibleParks	tests/culture_operations.cpp park_tiles	implemented	Uses live appeal and builder mountain flags.
 0x2a06030	c6::culture_operations::NationalParks::IsValidParkTile	tests/culture_operations.cpp park_tiles	implemented	-
 0x2a060d0	c6::culture_operations::NationalParks::HasPassableTile	tests/culture_operations.cpp park_tiles	implemented	-
@@ -8,18 +14,24 @@ rva	implementation	test	status	limits
 0x2a06410	c6::culture_operations::NationalParks::IsNationalPark	tests/culture_operations.cpp park_effects	implemented	-
 0x2a06440	c6::culture_operations::NationalParks::GetAssociatedBaseTile	tests/culture_operations.cpp park_tiles	implemented	-
 0x2a06670	c6::culture_operations::NationalParks::FindPark	tests/culture_operations.cpp park_effects	implemented	-
+0x2a06730	c6::culture_operations::NationalParks::FindParkID	tests/culture_operations.cpp park_reports	implemented	-
+0x2a067b0	c6::culture_operations::NationalParks::GetCount	tests/culture_operations.cpp park_reports	implemented	-
+0x2a067c0	c6::culture_operations::NationalParks::GetAtIndex	tests/culture_operations.cpp park_reports	implemented	-
+0x2a067f0	c6::culture_operations::NationalParks::GetAtLocation	tests/culture_operations.cpp park_reports	implemented	-
+0x2a06820	c6::culture_operations::NationalParks::GetNationalParkName	tests/culture_operations.cpp park_reports	implemented	Caller supplies localization at designation.
 0x2a06880	c6::culture_operations::NationalParks::GetParkTourismForCity	tests/culture_operations.cpp park_effects	implemented	-
 0x2a06990	c6::culture_operations::NationalParks::GetTourismFromPark	tests/culture_operations.cpp park_effects	implemented	-
 0x2a06a30	c6::culture_operations::NationalParks::RecordTourismFromParks	tests/culture_operations.cpp park_effects	implemented	Caller binds the culture callback.
 0x2a06b10	c6::culture_operations::NationalParks::ComputeParkAmenitiesForPlayer	tests/culture_operations.cpp park_effects	implemented	Caller schedules amenities recomputation.
 0x2a06cc0	c6::culture_operations::NationalParks::ApplyNationalParkAmenityToNearbyCities	tests/culture_operations.cpp park_effects	implemented	Initialized city records in recycled slot order.
+0x2a06e60	c6::culture_operations::NationalParks::RestoreVisibility	tests/culture_operations.cpp park_reports	implemented	Reports observer state through the supplied sink.
 0x2a79a80	c6::culture_operations::NationalParks::GetTourismNationalParksModifier	tests/culture_operations.cpp park_effects	implemented	-
 0x2bf2450	c6::culture_operations::Tourism::CanEverTourismBomb	tests/culture_operations.cpp admission	implemented	Supply resolved XP2 unit extensions.
 0x2bf24c0	c6::culture_operations::Tourism::CanTourismBomb	tests/culture_operations.cpp admission	implemented	Placement uses StartingGrants. Supply resolved veteran name or assigned name ID.
 0x2bf28a0	c6::culture_operations::Tourism::GetTourismBombValueBuilding	tests/culture_operations.cpp venues	implemented	-
 0x2bf2900	c6::culture_operations::Tourism::GetTourismBombValueWonders	tests/culture_operations.cpp venues	implemented	-
 0x2bf2910	c6::culture_operations::Tourism::GetTourismBombValue	tests/culture_operations.cpp venues	implemented	-
-0x2bf2b90	c6::culture_operations::Tourism::ResolveAdditionalTourismBombEffects	tests/culture_operations.cpp additional_effects	partial	Local visibility reports and yield text omitted. Requires live player and city views.
+0x2bf2b90	c6::culture_operations::Tourism::ResolveAdditionalTourismBombEffects	tests/culture_operations.cpp additional_effects, concert_reports	implemented	Uses live player and city views. Reports carry signed amounts in place of localized strings.
 0x2bf3600	c6::culture_operations::Tourism::LevelUpRockBand	tests/culture_operations.cpp additional_effects	implemented	Requires live experience and player promotions.
 0x2bf3670	c6::culture_operations::Tourism::CalculateTourismBonusYield	tests/culture_operations.cpp rolls	implemented	-
 0x2bf3690	c6::culture_operations::Tourism::GetConcertResult	tests/culture_operations.cpp rolls	implemented	Uses the gameplay weighted-vector delegate.
@@ -31,7 +43,11 @@ rva	implementation	test	status	limits
 0x2bf3c80	c6::culture_operations::RockBand::ChangeAlbumSales	tests/culture_operations.cpp additional_effects	implemented	-
 0x2bf3cc0	c6::culture_operations::RockBand::ChangeLevel	tests/culture_operations.cpp rolls	implemented	-
 0x2bf3cd0	c6::culture_operations::RockBand::ChangeMaxLevel	tests/culture_operations.cpp additional_effects	implemented	-
+0x2bf3ce0	c6::culture_operations::RockBand::GetPostTourismBombForeignLoyalty	tests/culture_operations.cpp additional_effects	implemented	-
+0x2bf3cf0	c6::culture_operations::RockBand::GetModifiedTourismBombPlayerRange	tests/culture_operations.cpp additional_effects	implemented	-
+0x2bf3d00	c6::culture_operations::RockBand::GetModifiedTourismBombValueAtRange	tests/culture_operations.cpp additional_effects	implemented	-
 0x2bf3d10	c6::culture_operations::RockBand::IsTourismBombConvertCity	tests/culture_operations.cpp additional_effects	implemented	-
+0x2bf3d20	c6::culture_operations::RockBand::GetModifiedYieldPerTourismBomb	tests/culture_operations.cpp additional_effects	implemented	-
 0x2bf3db0	c6::culture_operations::RockBand::ChangeMaxPromotions	tests/culture_operations.cpp additional_effects	implemented	-
 0x2c28b70	c6::culture_operations::ChangeParkCharges	tests/culture_operations.cpp park_operation	implemented	-
 0x2c45230	c6::culture_operations::RockBand::GetAlbumSales	tests/culture_operations.cpp additional_effects	implemented	-
@@ -51,7 +67,8 @@ rva	implementation	test	status	limits
 0x2dc9f80	c6::culture_operations::TourismBomb::GetOperationType	tests/culture_operations.cpp registration	implemented	-
 0x2dc9fb0	c6::culture_operations::TourismBomb::TourismBomb	tests/culture_operations.cpp registration	implemented	-
 0x2dc9fe0	c6::culture_operations::TourismBomb::CanStart	tests/culture_operations.cpp admission	implemented	Numeric preview only. No localized strings.
-0x2dca2a0	c6::culture_operations::TourismBomb::Start	tests/culture_operations.cpp performance	partial	Local visibility reports omitted. Supply major-war query and performance subscribers.
+0x2dca2a0	c6::culture_operations::TourismBomb::Start	tests/culture_operations.cpp performance, concert_reports	implemented	Supply unit visibility, major-war query and performance subscribers.
 0x2dca760	c6::culture_operations::TourismBomb::MakeParameters	tests/culture_operations.cpp registration	implemented	-
 0x2dca7f0	c6::culture_operations::TourismBomb::MakeRequest	tests/culture_operations.cpp registration	implemented	-
 0x2dca8d0	c6::culture_operations::TourismBomb::GetOperationHash	tests/culture_operations.cpp registration	implemented	-
+0x2dca8f0	c6::culture_operations::RockBand::GetModifiedTourismBombValueTargetPeace	tests/culture_operations.cpp performance	implemented	-

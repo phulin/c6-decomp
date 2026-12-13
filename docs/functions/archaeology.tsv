@@ -12,15 +12,36 @@ rva	implementation	test	status	limits
 0x26b22f0	c6::player_operations::Archaeology::IsChoosingArtifact	tests/archaeology.cpp unit_state	implemented	-
 0x26b2320	c6::player_operations::Archaeology::GetHomeBuilding	tests/archaeology.cpp unit_state	implemented	-
 0x295ebf0	c6::archaeology::Record::Record	tests/archaeology.cpp records	implemented	-
+0x295efa0	c6::archaeology::World::Reset	tests/archaeology.cpp custom_sites	implemented	-
+0x295f020	c6::archaeology::World::GenerateLandSites	tests/archaeology.cpp generate_sites	implemented	Caller supplies sites per major and schedules generation.
+0x295f060	c6::archaeology::World::GenerateAntiquitySites	tests/archaeology.cpp generate_sites	implemented	Supply moment history, map and rules. Uses shared descending sort.
+0x295f640	c6::archaeology::World::GenerateNavalSites	tests/archaeology.cpp generate_sites	implemented	Caller supplies sites per major and schedules generation.
+0x295f680	c6::archaeology::World::CreateCustomAntiquitySite	tests/archaeology.cpp custom_sites	implemented	Uses live player era and initialized resource builder.
+0x295f770	c6::archaeology::World::WriteRecord	tests/archaeology.cpp custom_sites	implemented	-
 0x295f7d0	c6::archaeology::World::GetObjectAtPlot	tests/archaeology.cpp records	implemented	-
 0x295f870	c6::archaeology::World::AssignArtifactType	tests/archaeology.cpp selection	implemented	Supplied era and work definitions, plot properties and existing records.
 0x295fc80	c6::archaeology::World::GetArchaeologyList	tests/archaeology.cpp records	implemented	-
+0x295fc90	c6::archaeology::World::CanHaveAntiquitySite	tests/archaeology.cpp site_rules	implemented	Sea checks use the shared landmass and lake manager.
+0x295fd40	c6::archaeology::World::GetAntiquitySitePriority	tests/archaeology.cpp site_rules	implemented	Supply terrain and feature priorities and any live routes.
+0x295fe40	c6::archaeology::World::ClearWithinOneHex	tests/archaeology.cpp site_rules	implemented	-
+0x295fe70	c6::archaeology::World::HavePlot	tests/archaeology.cpp site_rules	implemented	-
+0x295fed0	c6::archaeology::World::TrackPlayerUsage	tests/archaeology.cpp site_history	implemented	Requires stable history and valid moment indices.
+0x295ffd0	c6::archaeology::World::RecordSite	tests/archaeology.cpp site_history	implemented	Supply era cap and history. Fallback requires two players and a positive chronology.
+0x2960280	c6::archaeology::World::GetBestFakePlayer	tests/archaeology.cpp site_history	implemented	Uses the ever-alive roster and starting locations.
+0x2960390	c6::archaeology::World::GetRandomEra	tests/archaeology.cpp site_history	implemented	Requires a positive chronology and the shared gameplay RNG.
 0x2960470	c6::archaeology::World::WriteRecord	tests/archaeology.cpp records	implemented	-
+0x29604f0	c6::archaeology::World::HaveAdjacentPlot	tests/archaeology.cpp site_rules	implemented	-
+0x2961170	c6::archaeology::Moment::GetType	tests/archaeology.cpp site_history	implemented	-
+0x2961180	c6::archaeology::Moment::GetActionPlot	tests/archaeology.cpp site_history	implemented	-
+0x2961340	c6::archaeology::Site::Site	tests/archaeology.cpp site_history	implemented	-
+0x29613e0	c6::archaeology::Moment::GetActingPlayerID	tests/archaeology.cpp site_history	implemented	-
+0x29614a0	c6::archaeology::World::GetPlayerCount	tests/archaeology.cpp site_history	implemented	-
 0x29790f0	c6::archaeology::World::AddArtifactToArchaeologist	tests/archaeology.cpp create_work	implemented	Unit name supplied. Uses live game turn.
 0x2979270	c6::archaeology::World::AddArtifactToBuilding	tests/archaeology.cpp museum	implemented	Supplied city buildings and hero diversion.
 0x2979530	c6::archaeology::World::SetGreatWorkPlayer	tests/archaeology.cpp create_work	implemented	Requires a valid Great Work list index.
 0x297aba0	c6::player_operations::Archaeology::SetArtifactIndex	tests/archaeology.cpp unit_state	implemented	-
 0x297abb0	c6::player_operations::Archaeology::SetGreatWorkIndex	tests/archaeology.cpp unit_state	implemented	-
+0x29dfd90	c6::archaeology::Moment::GetExtraData	tests/archaeology.cpp site_history	implemented	-
 0x2b59770	c6::player_operations::Archaeology::SetChoosingArtifact	tests/archaeology.cpp unit_state	implemented	-
 0x2ba6c30	c6::archaeology::World::GetNextExtractingArchaeologistID	tests/archaeology.cpp queue_and_choice	implemented	Supplied player roster in recycled slot order.
 0x2d9d7e0	c6::archaeology::Register	tests/archaeology.cpp registration	implemented	-
@@ -28,6 +49,6 @@ rva	implementation	test	status	limits
 0x2d9d850	c6::archaeology::ExtractArtifact::GetOperationType	tests/archaeology.cpp registration	implemented	-
 0x2d9d880	c6::archaeology::ExtractArtifact::ExtractArtifact	tests/archaeology.cpp registration	implemented	-
 0x2d9d8b0	c6::archaeology::ExtractArtifact::CanStart	tests/archaeology.cpp eligibility	implemented	Uses the loaded extraction flag and resource hashes.
-0x2d9d990	c6::archaeology::ExtractArtifact::Start	tests/archaeology.cpp start, missing_work, shipwreck, queue_and_choice	partial	Local observer reports omitted. Notification, diplomacy and signal subscribers supplied.
+0x2d9d990	c6::archaeology::ExtractArtifact::Start	tests/archaeology.cpp start, missing_work, shipwreck, queue_and_choice	implemented	Supply team visibility, notification, diplomacy and signal subscribers.
 0x2d9dc80	c6::archaeology::ExtractArtifact::GetOperationHash	tests/archaeology.cpp registration	implemented	-
 0x2d9dc90	c6::player_operations::Archaeology::GetArtifactIndex	tests/archaeology.cpp unit_state	implemented	-

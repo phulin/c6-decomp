@@ -1,4 +1,6 @@
 #include "c6/archaeology.hpp"
+#include "c6/unit_pillage.hpp"
+#include "c6/wonders.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -62,6 +64,7 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
         game.lists.alive = game.lists.ever_alive = {0};
         game.local_observer = 0;
         sight.Initialize(10, 9, true, false);
+        sight.effects.team_visibility = [](const TurnUnit&) { return false; };
         sight.SetGroupRevealed(visibility::own, 0, p.index, true);
         grants.types.resize(1);
         auto& type = grants.types[0];
@@ -85,7 +88,7 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
         defs.resources = {{init::MakeHash("RESOURCE_SHIPWRECK"), py::artifact_class, "artifact"},
                           {init::MakeHash("RESOURCE_ANTIQUITY_SITE"), py::artifact_class, "artifact"},
                           {123, py::artifact_class, "artifact"}};
-        viewer.unlocked.resize(3);
+        viewer.unlocked = std::vector<bool>(3);
         yields.players.slots[0] = {0, &viewer};
         tile.terrain = 0;
         tile.resource = 1;
@@ -247,6 +250,195 @@ void records() {
     check(f.w.AssignArtifactType(f.p) == -1 && f.gameplay.calls == 0, "override requires record");
 }
 
+void custom_sites() {
+    Fixture f;
+    auto& world = f.w;
+    world.sea_generated = world.land_generated = true;
+    world.usage[0] = 9;
+    world.Reset();
+    check(world.records.empty() && !world.sea_generated && !world.land_generated &&
+          world.usage[0] == 9 && f.tile.resource == 1, "reset changes only records and generation flags");
+    world.WriteRecord(5, adjacent, 8, 3);
+    const auto& record = world.records[0];
+    check(record.first_player == 8 && record.first_era == 3 && record.second_player == -1 &&
+          record.second_era == -1, "single participant record");
+    world.Reset();
+    f.game.players[0].era = 2;
+    check(!world.CreateCustomAntiquitySite(0, 0, site) &&
+          !world.CreateCustomAntiquitySite(1, -1, site) &&
+          !world.CreateCustomAntiquitySite(1, 0, init::invalid) && world.records.empty(),
+          "invalid custom requests");
+    f.harvest.SetResourceType(f.p, -1, 0);
+    f.harvest.reveal.resource_revealed = [&](Id, Id resource) {
+        if (resource == 1) check(world.GetObjectAtPlot(44) == 0, "record before revealed resource");
+    };
+    check(world.CreateCustomAntiquitySite(1, 0, site) && world.records.size() == 1 &&
+          world.records[0].first_era == 2 && f.tile.resource == 1 &&
+          f.harvest.resource_count[1] == 1 && !f.gameplay.calls, "land site without draw");
+    f.defs.terrains[0].water = true;
+    f.yields.plots.at(54).terrain = 0;
+    check(world.CreateCustomAntiquitySite(1, 0, adjacent) && f.yields.plots[54].resource == 0 &&
+          f.harvest.resource_count[0] == 1 && !f.harvest.land_resource_count[0], "water determines resource");
+    f.defs.resources[0].hash = 1;
+    check(!world.CreateCustomAntiquitySite(4, 0, site) && world.records.size() == 2, "unresolved resource");
+}
+
+void site_rules() {
+    Fixture f;
+    auto& w = f.w;
+    auto& tile = f.tile;
+    wonders::World lakes{f.build};
+    w.landmasses = &lakes;
+    check(!w.CanHaveAntiquitySite(44, true, false), "existing resource");
+    tile.resource = -1;
+    tile.improvement = 2;
+    check(!w.CanHaveAntiquitySite(44, true, false), "improvement");
+    tile.improvement = -1;
+    py::DistrictState district{1};
+    tile.district = &district;
+    check(!w.CanHaveAntiquitySite(44, true, false), "district");
+    tile.district = nullptr;
+    tile.impassable = true;
+    check(!w.CanHaveAntiquitySite(44, false, false), "blocked");
+    tile.impassable = false;
+    f.defs.features = {{123, true}};
+    tile.feature = 0;
+    check(!w.CanHaveAntiquitySite(44, true, false), "natural wonder");
+    f.defs.features[0].natural_wonder = false;
+    check(w.CanHaveAntiquitySite(44, true, false) && !w.CanHaveAntiquitySite(44, false, true), "land");
+    f.defs.terrains[0].water = true;
+    f.cities.plots[44].landmass = 2;
+    f.cities.landmass_sizes[2] = 9;
+    check(!w.CanHaveAntiquitySite(44, false, true) && w.CanHaveAntiquitySite(44, false, false),
+          "lake exclusion only for sea");
+    f.cities.landmass_sizes[2] = 10;
+    check(w.CanHaveAntiquitySite(44, false, true) && !w.CanHaveAntiquitySite(44, true, false), "sea");
+    w.terrain_priority = {7};
+    w.feature_priority = {-1};
+    check(w.GetAntiquitySitePriority(44) == 60 && !w.GetAntiquitySitePriority(43),
+          "terrain, feature, index remainder, no route, neutral, occupied");
+    std::vector<unit_pillage::Route> routes(f.map.GetPlotCount());
+    routes[44].type = 2;
+    w.routes = routes;
+    tile.owner = 0;
+    check(w.GetAntiquitySitePriority(44) == 20, "major and route");
+    f.grants.layer_zero_counts.clear();
+    tile.owner = 1;
+    check(w.GetAntiquitySitePriority(44) == 20, "nonmajor and unoccupied");
+    w.candidates.try_emplace(40, 40, 8, -1);
+    check(w.HavePlot(40) && !w.HavePlot(49) && w.HaveAdjacentPlot(49) && !w.ClearWithinOneHex(49) &&
+          !w.ClearWithinOneHex(40) && w.ClearWithinOneHex(44), "site spacing wraps horizontally");
+}
+
+void site_history() {
+    Fixture f;
+    auto& w = f.w;
+    w.Reset();
+    const Moment moments[]{{0x9c51164c, 2, site, {{0x4de4292b, 3}, {0xa6fe45c4, 1},
+                                                   {0x569de29b, 1}, {0x569de29b, 7}}},
+                           {0xcc33031a, 1, adjacent}};
+    w.history = moments;
+    const Site candidates[]{{44, 9, 0}, {54, 5, 1}, {0, 2, -1}};
+    check(candidates[0].plot == 44 && candidates[0].priority == 9 && candidates[0].moment == 0 &&
+          moments[0].GetType() == 0x9c51164c && moments[0].GetActionPlot() == site &&
+          moments[0].GetActingPlayerID() == 2 && moments[0].GetExtraData(0x569de29b) == 1 &&
+          moments[1].GetExtraData(0xa6fe45c4) == -1, "first extra data and missing key");
+    w.TrackPlayerUsage(candidates, 0);
+    check(w.GetPlayerCount(1) == 1 && w.GetPlayerCount(2) == 1, "count tested after first record");
+    w.TrackPlayerUsage(candidates, 3);
+    check(w.GetPlayerCount(1) == 2 && w.GetPlayerCount(2) == 1, "usage reset and missing player skipped");
+    f.game.lists.ever_alive = {1, 2, 0};
+    f.game.players[1].location = f.game.players[2].location = site;
+    f.game.players[0].location = {6, 4};
+    check(w.GetBestFakePlayer(44, -1) == 2 && w.GetBestFakePlayer(44, 2) == 0,
+          "distance plus double usage, first tie wins and exclusion");
+    w.max_era = 2;
+    w.RecordSite(candidates[0], 1, 0);
+    const auto& row = w.records.at(0);
+    check(row.type == 1 && row.location == site && row.first_player == 2 && row.first_era == 2 &&
+          row.second_player == 1 && row.second_era == 1 && !f.gameplay.calls, "real moment and era cap");
+    w.RecordSite(candidates[1], -1, 0);
+    check(w.records.size() == 1, "absent resource skips record");
+    check(w.GetRandomEra(3) == 1 && f.gameplay.seed == 2207042835u && f.gameplay.calls == 1,
+          "chronology three has four zeros, three ones, two twos");
+    f.gameplay.Initialize(3);
+    f.game.players[2].era = 3;
+    w.RecordSite({44, 4, -1}, 1, 0);
+    const auto& generated = w.records.back();
+    check(generated.first_player == 2 && generated.second_player == 0 && generated.type == 3 &&
+          generated.first_era == 1 && generated.second_era == 1 && w.GetPlayerCount(2) == 2 &&
+          w.GetPlayerCount(0) == 1 && f.gameplay.calls == 1 && f.gameplay.seed == 3310558080u,
+          "generated participants share a single gameplay draw");
+}
+
+void generate_sites() {
+    Fixture f;
+    auto& w = f.w;
+    w.Reset();
+    f.harvest.SetResourceType(f.p, -1, 0);
+    for (auto& tile : f.yields.plots) tile.impassable = true;
+    for (Id plot : {12, 44, 46, 47, 78}) {
+        auto& tile = f.yields.plots[plot];
+        tile.terrain = 0;
+        tile.impassable = false;
+    }
+    f.defs.terrains.push_back({102, true});
+    f.yields.plots[78].terrain = 1;
+    wonders::World lakes{f.build};
+    w.landmasses = &lakes;
+    w.terrain_priority = {5, 2};
+    w.land_per_civ = 2;
+    w.sea_per_civ = 1;
+    f.game.lists.ever_majors = {0};
+    const Moment moments[]{{0x4f0a785e, 4, {8, 7}}, {0xba979044, 1, site, {{0x4de4292b, 0}}},
+                           {0xe1a9060b, 2, {7, 3}}, {0x9c51164c, 3, init::invalid}, {0, 5, {2, 1}}};
+    w.history = moments;
+    w.GenerateLandSites();
+    check(w.land_generated && !w.sea_generated && w.records.size() == 2 && !w.HavePlot(12) &&
+          w.candidates.at(44).priority == 5400 && w.records[0].type == 2 &&
+          w.records[0].first_player == 2 && w.records[1].location == site &&
+          w.records[1].first_player == 1 && w.GetPlayerCount(2) == 1 && !f.gameplay.calls,
+          "history-only land pass sorts neighbor and exact priorities");
+    w.GenerateAntiquitySites(false, 10);
+    check(w.records.size() == 2, "once per domain");
+    w.GenerateNavalSites();
+    check(w.sea_generated && w.records.size() == 3 && w.records.back().type == 4 &&
+          w.records.back().location == PlotCoord{8, 7} && f.yields.plots[78].resource == 0 &&
+          w.GetPlayerCount(4) == 1 && !w.GetPlayerCount(2), "naval moment and reset usage");
+    check(f.execute() == ops::Result::started && f.state.artifact == 1 && f.state.work == 0 &&
+          f.culture.works.front().player == 1 && f.gameplay.calls == 1, "generated site to queued extraction");
+
+    Fixture zero;
+    zero.w.Reset();
+    zero.harvest.SetResourceType(zero.p, -1, 0);
+    zero.w.terrain_priority = {5};
+    zero.w.history = std::span(moments).subspan(1, 1);
+    zero.w.GenerateAntiquitySites(false, 0);
+    check(zero.w.records.size() == 1 && zero.w.records.front().location == site && !zero.gameplay.calls,
+          "zero limit still records first historical candidate");
+
+    Fixture fallback;
+    auto& other = fallback.w;
+    other.Reset();
+    fallback.game.lists.ever_alive = {0, 1};
+    fallback.game.players[0].location = fallback.game.players[1].location = site;
+    fallback.game.players[0].era = 3;
+    for (auto& tile : fallback.yields.plots) tile.impassable = true;
+    for (Id plot : {12, 13, 67}) {
+        fallback.yields.plots[plot].terrain = 0;
+        fallback.yields.plots[plot].impassable = false;
+    }
+    other.terrain_priority = {1};
+    other.GenerateAntiquitySites(false, 1);
+    check(other.records.size() == 1 && other.records.front().location == PlotCoord{7, 6} &&
+          other.HavePlot(12) && !other.HavePlot(13) && fallback.gameplay.calls == 1,
+          "full fallback scan before limit, earlier adjacent candidate reserves space");
+    fallback.defs.resources[0].hash = 1;
+    other.GenerateAntiquitySites(true, 1);
+    check(other.sea_generated && other.records.size() == 1 && other.HavePlot(12),
+          "mark generated before missing resource exit");
+}
+
 void selection() {
     Fixture f;
     auto& rng = f.gameplay;
@@ -292,8 +484,10 @@ void start() {
     Fixture f;
     auto m = f.manager();
     f.tile.owner = 6;
+    f.sight.EditVisibility(0).SetGroupVisibilityCount(visibility::combined, 44, 1);
     f.harvest.resource_removed = [&](const Plot& p, Id resource) {
         check(&p == &f.p && resource == 1 && f.tile.resource == -1 && !f.state.choosing, "remove first");
+        check(f.events.size() == 3, "both observer reports before resource removal");
         f.trace += "site ";
     };
     f.w.notify = [&](Id id, Hash type) {
@@ -322,7 +516,8 @@ void start() {
     ops::StartData data;
     f.extract.Start(m, {}, data);
     check(f.trace == "started site notice war incursion promise changed signal ", "ordered effects");
-    check(f.events == std::vector<ops::Event>{{ops::EventType::started, operation, 0},
+    check(f.events == std::vector<ops::Event>{{ops::EventType(0xb6b48d9c), 0, 4, 4},
+          {ops::EventType::started, operation, 0}, {ops::EventType(0x981a9186), 0x438e7ea2},
           {ops::EventType(0x9d4424f5)}} && data.remove && !data.action, "reports and start flags");
     check(!f.moving().CanMove() && f.gameplay.calls == 1 && f.gameplay.seed == 2207042835u &&
           f.harvest.resource_count[1] == 0 && f.harvest.land_resource_count[1] == 0 &&
@@ -333,6 +528,8 @@ void start() {
 void missing_work() {
     Fixture f;
     f.tile.owner = 5;
+    f.game.local_observer = 1;
+    f.processor.local_player = 0;
     f.w.records.clear();
     f.w.at_war = [&](Id, Id) { f.trace += "war "; return true; };
     f.w.extracted = [&](StartingUnit&, const Plot&, Id) { f.trace += "unexpected "; };
@@ -341,6 +538,8 @@ void missing_work() {
     ops::StartData data;
     data.action = true;
     f.extract.Start(m, {}, data);
+    check(f.events == std::vector<ops::Event>{{ops::EventType::started, operation, 0},
+          {ops::EventType(archaeology_changed)}}, "foreign observer and revealed but unseen site");
     check(f.trace == "started notice war changed " && f.state.choosing && f.state.artifact == -1 &&
           f.state.work == -1 && f.tile.resource == -1 && data.action && data.remove &&
           !f.moving().CanMove() && !f.gameplay.calls, "no record still starts and notifies");
@@ -436,6 +635,10 @@ int main() {
         unit_state();
         eligibility();
         records();
+        custom_sites();
+        site_rules();
+        site_history();
+        generate_sites();
         selection();
         create_work();
         start();

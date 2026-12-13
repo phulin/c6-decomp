@@ -1,4 +1,8 @@
 #include "c6/archaeology.hpp"
+#include "c6/culture_operations.hpp"
+#include "c6/clan_actions.hpp"
+#include "c6/unit_pillage.hpp"
+#include "c6/wonders.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -61,6 +65,24 @@ const Plot& location(World& world, const StartingUnit& unit) {
     return *plot;
 }
 
+Id site_resource(const World& world, bool sea) {
+    const auto& defs = world.harvest.build.yields.defs.resources;
+    const auto hash = initialization::MakeHash(sea ? "RESOURCE_SHIPWRECK" : "RESOURCE_ANTIQUITY_SITE");
+    const auto it = std::ranges::find(defs, hash, &plot_yield::Resource::hash);
+    return it == defs.end() ? -1 : Id(it - defs.begin());
+}
+
+Id artifact_type(Hash moment) {
+    switch (moment) {
+    case 0x9c51164c: return 1;
+    case 0xcc33031a:
+    case 0xe1a9060b: return 2;
+    case 0xba979044: return 3;
+    case 0x4f0a785e: return 4;
+    default: return 0;
+    }
+}
+
 } // namespace
 
 // Linux XP2 RVA 0x23576a0
@@ -81,10 +103,235 @@ bool AdjustUnitExtractSeaArtifacts::Remove(Unit& unit) const {
     return true;
 }
 
+// Linux XP2 RVA 0x2961170
+Hash Moment::GetType() const { return type; }
+
+// Linux XP2 RVA 0x29613e0
+Id Moment::GetActingPlayerID() const { return actor; }
+
+// Linux XP2 RVA 0x2961180
+PlotCoord Moment::GetActionPlot() const { return location; }
+
+// Linux XP2 RVA 0x29dfd90
+Id Moment::GetExtraData(Hash key) const {
+    for (auto [type, value] : extra)
+        if (type == key) return value;
+    return -1;
+}
+
+// Linux XP2 RVA 0x2961340
+Site::Site(Id index, Id value, Id source) : plot(index), priority(value), moment(source) {}
+
 // Linux XP2 RVA 0x295ebf0
 Record::Record(Id type, PlotCoord plot, Id player1, Id era1, Id player2, Id era2)
     : type(type), location(plot), first_player(player1), first_era(era1),
       second_player(player2), second_era(era2) {}
+
+// Linux XP2 RVA 0x295efa0
+void World::Reset() {
+    records.clear();
+    land_generated = sea_generated = false;
+}
+
+// Linux XP2 RVA 0x295f770
+void World::WriteRecord(Id type, PlotCoord plot, Id player, Id era) {
+    WriteRecord(type, plot, player, era, -1, -1);
+}
+
+// Linux XP2 RVA 0x295f680
+bool World::CreateCustomAntiquitySite(Id type, Id player, PlotCoord where) {
+    if (!type || player == -1) return false;
+    auto& build = harvest.build;
+    const auto* plot = build.yields.map.GetPlot(where);
+    if (!plot) return false;
+    const Id resource = site_resource(*this, build.yields.plots.at(plot->index).IsWater(build.yields.defs));
+    if (resource == -1) return false;
+    WriteRecord(type, where, player, build.game.grants.game.players.at(player).era);
+    harvest.SetResourceType(*plot, resource, 1);
+    return true;
+}
+
+// Linux XP2 RVA 0x295fc90
+bool World::CanHaveAntiquitySite(Id index, bool land, bool sea) const {
+    const auto& yields = harvest.build.yields;
+    const auto& tile = yields.plots.at(index);
+    if (tile.resource != -1 || tile.GetImprovementType() != -1 ||
+        tile.GetDistrictType() != -1 || tile.impassable) return false;
+    if (land && tile.IsWater(yields.defs)) return false;
+    if (sea) {
+        if (!tile.IsWater(yields.defs)) return false;
+        if (!landmasses || &landmasses->builder != &harvest.build)
+            throw std::logic_error("shipwreck generation requires the live lake query");
+        if (landmasses->IsLake(*yields.map.GetPlot(index))) return false;
+    }
+    return !tile.IsNaturalWonder(yields.defs);
+}
+
+// Linux XP2 RVA 0x295fd40
+Id World::GetAntiquitySitePriority(Id index) const {
+    const auto& build = harvest.build;
+    const auto& tile = build.yields.plots.at(index);
+    if (tile.terrain == -1) return 0;
+    Hash score = Hash(terrain_priority.at(tile.terrain));
+    if (tile.feature != -1) score += Hash(feature_priority.at(tile.feature));
+    score += Hash(index % 10);
+    if (!routes.empty() && routes.size() != build.yields.plots.size())
+        throw std::invalid_argument("archaeology route layer size");
+    if (routes.empty() || routes[index].GetRouteType() == -1) score *= 2;
+    if (tile.owner == -1) score *= 3;
+    else if (build.game.grants.game.IsMajor(tile.owner)) score *= 2;
+    if (!initialization::GetUnitCount(build.game.grants, *build.yields.map.GetPlot(index))) score *= 2;
+    return Id(score);
+}
+
+// Linux XP2 RVA 0x295fe70
+bool World::HavePlot(Id plot) const { return candidates.contains(plot); }
+
+// Linux XP2 RVA 0x29604f0
+bool World::HaveAdjacentPlot(Id plot) const {
+    const auto& map = harvest.build.yields.map;
+    const auto where = map.GetPlotXY(plot);
+    for (Id direction = 0; direction < 6; ++direction) {
+        const auto* other = map.GetAdjacentPlot(where, direction);
+        if (other && HavePlot(other->index)) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x295fe40
+bool World::ClearWithinOneHex(Id plot) const { return !HavePlot(plot) && !HaveAdjacentPlot(plot); }
+
+// Linux XP2 RVA 0x295fed0
+void World::TrackPlayerUsage(std::span<const Site> sites, Id count) {
+    usage.fill(0);
+    for (const auto& site : sites) {
+        if (site.moment >= 0) {
+            if (Hash(site.moment) >= history.size()) throw std::out_of_range("missing site moment");
+            const auto& moment = history[site.moment];
+            if (Id player = moment.GetActingPlayerID(); player != -1) ++usage.at(player);
+            if (Id player = moment.GetExtraData(0xa6fe45c4); player != -1) ++usage.at(player);
+        }
+        if (count <= 1) break;
+        --count;
+    }
+}
+
+// Linux XP2 RVA 0x29614a0
+Id World::GetPlayerCount(Id player) const { return usage.at(player); }
+
+// Linux XP2 RVA 0x2960280
+Id World::GetBestFakePlayer(Id plot, Id except) const {
+    const auto& map = harvest.build.yields.map;
+    const auto& game = harvest.build.game.grants.game;
+    Id best = -1, minimum = INT32_MAX;
+    for (Id id : game.lists.ever_alive) {
+        if (id == except) continue;
+        const auto start = game.players.at(id).GetStartingValues().GetLocation();
+        const Id distance = map.GetPlotDistance(map.GetPlotXY(plot), start);
+        const Id score = Id(Hash(distance) + Hash(GetPlayerCount(id)) * 2);
+        if (score < minimum) {
+            minimum = score;
+            best = id;
+        }
+    }
+    return best;
+}
+
+// Linux XP2 RVA 0x2960390
+Id World::GetRandomEra(Id era) const {
+    auto& game = harvest.build.game.grants.game;
+    const Id chronology = game.config.eras.at(era).chronology;
+    std::vector<Id> choices;
+    for (Id i = 0; i < chronology; ++i)
+        for (Id j = i - 1; j < chronology; ++j) choices.push_back(i);
+    return ChooseAtRandom(choices, game.gameplay);
+}
+
+// Linux XP2 RVA 0x295ffd0
+void World::RecordSite(const Site& site, Id land_resource, Id sea_resource) {
+    const auto& build = harvest.build;
+    const auto* plot = build.yields.map.GetPlot(site.plot);
+    Id type, first, second, era1, era2;
+    if (!plot) throw std::out_of_range("missing site plot");
+    if (site.moment >= 0) {
+        if (Hash(site.moment) >= history.size()) throw std::out_of_range("missing site moment");
+        const auto& moment = history[site.moment];
+        type = artifact_type(moment.GetType());
+        first = moment.GetActingPlayerID();
+        era1 = moment.GetExtraData(0x4de4292b);
+        second = moment.GetExtraData(0xa6fe45c4);
+        era2 = moment.GetExtraData(0x569de29b);
+    } else {
+        type = build.yields.plots.at(site.plot).IsWater(build.yields.defs) ? 4 : 3;
+        first = GetBestFakePlayer(site.plot, -1);
+        era1 = era2 = GetRandomEra(build.game.grants.game.players.at(first).era);
+        second = GetBestFakePlayer(site.plot, first);
+        ++usage.at(first);
+        ++usage.at(second);
+    }
+    const Id resource = type == 4 ? sea_resource : land_resource;
+    if (resource != -1) {
+        WriteRecord(type, plot->location, first, std::min(era1, max_era), second, std::min(era2, max_era));
+        harvest.SetResourceType(*plot, resource, 1);
+    }
+}
+
+// Linux XP2 RVA 0x295f060
+void World::GenerateAntiquitySites(bool sea, Id count) {
+    const Id land_resource = site_resource(*this, false);
+    const Id sea_resource = site_resource(*this, true);
+    auto& generated = sea ? sea_generated : land_generated;
+    if (generated) return;
+    generated = true;
+    if ((sea ? sea_resource : land_resource) == -1) return;
+
+    candidates.clear();
+    const auto& map = harvest.build.yields.map;
+    const auto consider = [&](Id plot, Id multiplier, Id moment) {
+        if (!CanHaveAntiquitySite(plot, !sea, sea) || !ClearWithinOneHex(plot)) return false;
+        const Id priority = Id(Hash(GetAntiquitySitePriority(plot)) * Hash(multiplier));
+        candidates.try_emplace(plot, plot, priority, moment);
+        return true;
+    };
+    for (Id i = 0; Hash(i) < history.size(); ++i) {
+        const auto& moment = history[i];
+        const Id type = artifact_type(moment.GetType());
+        if (!type || (type == 4) != sea || !moment.GetActionPlot().IsValid()) continue;
+        const auto* plot = map.GetPlot(moment.GetActionPlot());
+        if (!plot || consider(plot->index, 100, i)) continue;
+        for (Id direction = 0; direction < 6; ++direction) {
+            const auto* other = map.GetAdjacentPlot(plot->location, direction);
+            if (other && !HavePlot(other->index)) consider(other->index, 50, i);
+        }
+    }
+    if (Id(candidates.size()) < count)
+        for (Id index = 0; Hash(index) < map.GetPlotCount(); ++index) consider(index, 1, -1);
+
+    // Same descending comparison and 28-entry insertion threshold as tourism locations.
+    std::vector<civics::TourismLocation> order;
+    for (const auto& [index, site] : candidates) order.push_back({index, site.priority});
+    civics::TourismLocation::Sort(order);
+    std::vector<Site> sites;
+    for (const auto& item : order) sites.push_back(candidates.at(item.plot));
+    TrackPlayerUsage(sites, count);
+    for (const auto& site : sites) {
+        RecordSite(site, land_resource, sea_resource);
+        if (count <= 1) break;
+        --count;
+    }
+}
+
+// Linux XP2 RVA 0x295f020
+void World::GenerateLandSites() {
+    const Hash majors = Hash(harvest.build.game.grants.game.lists.ever_majors.size());
+    GenerateAntiquitySites(false, Id(Hash(land_per_civ) * majors));
+}
+
+// Linux XP2 RVA 0x295f640
+void World::GenerateNavalSites() {
+    const Hash majors = Hash(harvest.build.game.grants.game.lists.ever_majors.size());
+    GenerateAntiquitySites(true, Id(Hash(sea_per_civ) * majors));
+}
 
 // Linux XP2 RVA 0x2960470
 void World::WriteRecord(Id type, PlotCoord plot, Id player1, Id era1, Id player2, Id era2) {
@@ -257,11 +504,11 @@ bool ExtractArtifact::CanStart(const ops::Manager& manager, const ops::Operation
            (hash == initialization::MakeHash("RESOURCE_SHIPWRECK") && state.IsCanExtractSeaArtifacts());
 }
 
-// Partial. Omit the local observer and visible-unit reports.
 // Linux XP2 RVA 0x2d9d990
 void ExtractArtifact::Start(ops::Manager& manager, const ops::Node&, ops::StartData& data) const {
     auto& unit = actor(world, manager);
-    manager.Send({ops::EventType::started, hash, 0});
+    culture_operations::ReportStart(manager, unit, world.harvest.build.game.grants.game,
+                                    &world.harvest.visibility, hash, 0x438e7ea2);
     const auto& plot = location(world, unit);
     world.harvest.SetResourceType(plot, -1, 0);
     auto& state = component(world, unit.owner, unit.id);
