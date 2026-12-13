@@ -12,10 +12,11 @@ state and its Great Work slots. Bind the saved owner's religion and live
 `CityYields` before loading. Supply definition hashes in the current
 collection order, including loyalty levels. The caller owns map rules,
 plot and district rosters, player bindings, activation inputs and RNG.
-The record holds the expended-person tile bonus. Use the same state across
-reads and writes to retain the separate plots-from-culture counter and
-city fresh water flag. The latter is independent of the
-player's housing bonus.
+[City culture](tourism.md#culture-lifetime) holds both plot counters,
+the expended-person tile bonus, citizens per Great Work and both ordered
+modifier lists. The stream reads these into the existing component and
+keeps its parent binding. The state also retains the city fresh water
+flag, which is independent of the player's housing bonus.
 
 The header covers ownership and transfer, population, the 64 warmonger
 penalties, production and yield modifiers, terrain state and the city
@@ -146,6 +147,6 @@ property nesting are limited to depth 64. Only current XP2 text records
 with one name per named argument are supported. Missing definitions,
 nonempty property tables and named buildings have synthetic coverage only.
 
-Bind the tourism view for its modifiers and the district manager for
-extra district counts. The resource reader requires the matching city ID.
+Bind the district manager for extra district counts. The resource reader
+requires the matching city ID.
 The CLI retains its separate snapshot format.

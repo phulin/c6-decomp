@@ -23,7 +23,8 @@ component between Congress and diplomacy. An absent binding keeps the
 host callback. Bind the live roster, the owner's district and building
 production managers, the same map and plot yield rules, continent hashes,
 and the live `BuildingOverrides` with the player definitions and traits.
-Supply tourism rules for saves with tourism modifiers. Supply Great Work
+Supply tourism rules to calculate live tourism and Great Work yields.
+Stored modifiers also round-trip without these rules. Supply Great Work
 culture and slot definitions to replace existing buildings after loading.
 
 The load reconstructs the live order, capital, queues, local building

@@ -191,6 +191,8 @@ struct CulturalIdentity {
 
     Int governor_domestic_q8 = 0, governor_foreign_q8 = 0;
     Int last_loss_notification = INT32_MIN, martial_law_target = -1;
+    // Standalone pressure calculations use citizens_per_work until bound to a city.
+    Int* culture_citizens_per_work = nullptr;
 
     [[nodiscard]] const City& GetCity() const;
     void Initialize(Int starting_loyalty);

@@ -354,10 +354,15 @@ void culture() {
     c.min_era = 0;
     c.next_plot = 77;
     c.no_expansion = true;
-    a.r.expended_person_tiles = -8;
+    c.expended_person_tiles = -8;
     c.plots_from_culture = 3;
     c.plots_acquired = 11;
-    a.r.identity.citizens_per_work = 2;
+    a.r.identity.ChangeLoyaltyFromGreatWorksCitizen(2);
+    c.tourism_modifiers = {m, {0, 2, false, true, -5, 37}};
+    c.improvement_percent = -10;
+    c.park_percent = 20;
+    c.green_percent = 30;
+    c.per_feature = 4;
     std::stringstream out;
     codec.WriteCulture(out, a.state);
     check(out.str().starts_with(words({17, 0, 11, 0, eras[0]})), "minimum era hash");
@@ -369,7 +374,13 @@ void culture() {
           "cost after reload uses only plots acquired by culture");
     check(b.r.turn.culture.great_work_yields == c.great_work_yields && b.r.turn.culture.next_plot == 77 &&
           b.r.turn.culture.no_expansion && b.r.turn.culture.plots_from_culture == 3 &&
-          b.r.expended_person_tiles == -8 && b.r.identity.citizens_per_work == 2, "culture state split");
+          b.r.turn.culture.expended_person_tiles == -8 && b.r.identity.GetLoyaltyFromGreatWorksCitizen() == 2,
+          "culture counters reach live components");
+    const auto& loaded = b.r.GetCulture();
+    check(loaded.tourism_modifiers == c.tourism_modifiers && loaded.improvement_percent == -10 &&
+          loaded.park_percent == 20 && loaded.green_percent == 30 && loaded.per_feature == 4 &&
+          &loaded.GetCity() == &b.r && out.peek() == EOF && !rng.calls,
+          "tourism round trip without a separate view keeps the recipient binding");
 }
 
 void growth() {

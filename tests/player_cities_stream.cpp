@@ -217,7 +217,7 @@ void container() {
     low.name = "West";
     low.identity.capital = true;
     low.loaded = std::make_shared<found_city::LoadedCity>();
-    low.expended_person_tiles = 4;
+    low.turn.culture.expended_person_tiles = 4;
     low.turn.culture.plots_from_culture = 7;
     low.loaded->universal_fresh_water = true;
     auto& tourism = low.loaded->tourism.emplace(c6::tourism::City{low, a.tourism});
@@ -231,6 +231,13 @@ void container() {
     check(a.transfer.states[0].size() == 1, "save did not create missing transfer state");
     check(wire.starts_with(words({0x10001, 16, 8, 2, 0, 51, 0x30000})) &&
           wire.ends_with(words({0x30000, 6, 7, 1, 7, 2, 3, 4, 6, 1})), "sparse city slot stream");
+    Fixture unbound;
+    unbound.codec.tourism = nullptr;
+    unbound.load(wire, true);
+    const auto& local = unbound.roster.cities.at(0x30000);
+    check(!local.yields->great_work_source && local.GetCulture().per_feature == 17 &&
+          unbound.save(true) == wire, "culture modifiers survive a roster load without tourism rules");
+    unbound.no_draws();
     b.roster.Reserve(17);
     b.load(wire, true);
     auto& r = b.roster.cities.at(0x30000);
@@ -238,7 +245,7 @@ void container() {
           b.player.capital == r.GetLocation() && b.roster.Capacity() == 8 &&
           b.transfer.state(r).activation.just_rebelled_from == 7 && b.transfer.GreatWorks(r).works.size() == 1 &&
           r.loaded->tourism->per_feature == 17 && r.turn.culture.plots_from_culture == 7 &&
-          r.expended_person_tiles == 4 && r.loaded->universal_fresh_water, "city and transfer maps");
+          r.turn.culture.expended_person_tiles == 4 && r.loaded->universal_fresh_water, "city and transfer maps");
     check(r.queue.parent == &r && r.yields->gold == &r.gold && r.yields->religion == &r.faith &&
           &r.view.owner == &b.grants.State(0).religion && r.queue.effects.buildings->player == &b.production &&
           &r.queue.effects.districts->player == &b.zoning && b.production.cities[0] == &r.queue &&
@@ -324,7 +331,7 @@ void release_city() {
 void loaded_subscriptions() {
     Fixture source, target;
     auto& saved = source.add(0x50003);
-    saved.expended_person_tiles = 2;
+    saved.turn.culture.expended_person_tiles = 2;
     saved.city_build_ai_id = 31;
     const auto bytes = source.save(true);
     auto& signals = target.game.GetSignals();
@@ -345,7 +352,7 @@ void loaded_subscriptions() {
     };
     signals.great_person_activated.Emit(&unit, 0);
     check(queries == 2, "the saved tile modifier is live on load");
-    saved.expended_person_tiles = 1;
+    saved.turn.culture.expended_person_tiles = 1;
     target.load(source.save(true), true);
     signals.great_person_activated.Emit(&unit, 0);
     check(queries == 3, "reused city reads the new bonus exactly once");
@@ -610,6 +617,24 @@ void archived(const std::filesystem::path& root) {
                   capital.queue.IsEmpty() == middle &&
                   (first ? capital.queue.buildings_q8[3] == 16639 : capital.buildings.entries[3].location == 502),
                   "Granary city from complete roster");
+            auto snapshot = CityCulture::Construct();
+            snapshot = capital.GetCulture();
+            check(&snapshot.GetCity() == &capital && snapshot.plots_acquired == 6 &&
+                  !snapshot.plots_from_culture && snapshot.stored_q8 == (first ? 0 : middle ? 409 : 818) &&
+                  snapshot.GetNextPlot() == (first ? -1 : 591), "copy of recorded Granary culture");
+        }
+        if (name.starts_with("linux-city-keep/") || name.starts_with("linux-city-raze/")) {
+            const auto* captured = f.roster.GetAtIndex(1);
+            if (count == 1) {
+                check(!captured, "razed city released its culture");
+            } else {
+                check(captured && captured->GetID() == 0x20001, "captured city slot");
+                const auto& culture = captured->GetCulture();
+                check(&culture.GetCity() == captured && culture.plots_acquired == 6 &&
+                      !culture.plots_from_culture && !culture.stored_q8 && culture.next_plot == -1 &&
+                      culture.min_era == -1 && culture.great_work_yields.empty() &&
+                      culture.tourism_modifiers.empty(), "recorded culture at the disposition boundary");
+            }
         }
         std::istringstream replay(bytes);
         stream.Read(replay);

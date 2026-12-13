@@ -327,7 +327,7 @@ void test_city_subscriptions() {
     check(original.gave_influence_token.Empty() && original.great_person_activated.Empty() &&
           !original.resource_traded.Empty() && !replacement.gave_influence_token.Empty() &&
           !replacement.great_person_activated.Empty(), "instance handles rebind independently of events");
-    city.expended_person_tiles = 1;
+    city.turn.culture.expended_person_tiles = 1;
     auto& unit = f.unit();
     f.tile(unit.operations.location).purchased = city.key;
     replacement.great_person_activated.Emit(nullptr, 1);

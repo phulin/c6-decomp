@@ -95,6 +95,7 @@ Record::Record(WorkerCityID key, const religion::PlayerReligion& player, const C
     trade.Initialize(key, Id(context.yield_count));
     citizens.Initialize(*this, context.yield_count);
     turn.culture.Initialize(*this);
+    identity.culture_citizens_per_work = &turn.culture.citizens_per_work;
     resources.Initialize(*this, world ? std::span<const Plot>(world->plots) : std::span<const Plot>{});
     queue.Initialize(*this, rules ? static_cast<PurchaseYield>(rules->defs.types.production)
                                   : PurchaseYield::production, sizes);
@@ -131,6 +132,10 @@ void Record::SubscribeToSignals(initialization::GameSignals* signals) {
 
 // Linux XP2 RVA 0x241ff00
 CityBuildings& Record::EditBuildings() { return buildings; }
+
+// The local archive has no dirty-variable set.
+// Linux XP2 RVA 0x241f8b0
+CityCulture& Record::EditCulture() { return turn.culture; }
 
 // Linux XP2 RVA 0x2819910
 CityCitizens& Record::EditCitizens() { return citizens; }
@@ -847,13 +852,13 @@ bool AdjustBorderExpansion::Initialize(Id amount_q8) {
 
 // Linux XP2 RVA 0x2344e60
 bool AdjustBorderExpansion::Apply(Record& city) const {
-    city.turn.culture.ChangeBorderExpansionModifier(amount);
+    city.EditCulture().ChangeBorderExpansionModifier(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2344e80
 bool AdjustBorderExpansion::Remove(Record& city) const {
-    city.turn.culture.ChangeBorderExpansionModifier(static_cast<Id>(0u - static_cast<Hash>(amount)));
+    city.EditCulture().ChangeBorderExpansionModifier(static_cast<Id>(0u - static_cast<Hash>(amount)));
     return true;
 }
 
@@ -862,13 +867,13 @@ bool NoCultureBorderExpansion::Initialize() { return true; }
 
 // Linux XP2 RVA 0x23dd4a0
 bool NoCultureBorderExpansion::Apply(Record& city) const {
-    city.turn.culture.SetNoCultureBorderExpansion(true);
+    city.EditCulture().SetNoCultureBorderExpansion(true);
     return true;
 }
 
 // Linux XP2 RVA 0x23dd4c0
 bool NoCultureBorderExpansion::Remove(Record& city) const {
-    city.turn.culture.SetNoCultureBorderExpansion(false);
+    city.EditCulture().SetNoCultureBorderExpansion(false);
     return true;
 }
 
@@ -989,17 +994,20 @@ void World::AnnexPlot(Record& city, PlotCoord location) {
     }
     if (grants.entry) grants.entry->UnitActivateImprovement(nullptr, p);
     else Signal(Step::activate_improvement, &city, nullptr, p->index);
-    city.turn.culture.next_plot = -1;
-    city.turn.culture.plots_acquired = add(city.turn.culture.plots_acquired, 1);
-    city.citizens.ReallocateCitizens(city.city, Workers(city));
+    auto& culture = city.EditCulture();
+    culture.next_plot = -1;
+    culture.plots_acquired = add(culture.plots_acquired, 1);
+    auto& recipient = culture.EditCity();
+    recipient.EditCitizens().ReallocateCitizens(recipient.city, Workers(recipient));
     if (plot_report) plot_report(0xfb5f1edb, city.key, location);
-    if (annex_signal) annex_signal(owner, city, *p, prior);
+    if (annex_signal) annex_signal(owner, culture.EditCity(), *p, prior);
     Signal(Step::annexed, &city, nullptr, p->index);
     if (!prior || !players.contains(prior->owner)) return;
     auto& previous = players.at(prior->owner);
     if (const auto* found = teleport_operations::FindCity(previous, prior->id)) {
         auto& old = previous.cities.at(found->key.id);
-        old.turn.culture.plots_acquired = add(old.turn.culture.plots_acquired, -1);
+        auto& count = old.EditCulture().plots_acquired;
+        count = add(count, -1);
         old.citizens.ReallocateCitizens(old.city, Workers(old));
         if (plot_report) plot_report(0xfb5f1edb, *prior, location);
     }

@@ -82,11 +82,13 @@ const PersonClass* GreatActivation::GetClassDefinition(const Unit& unit) const {
 }
 
 // Linux XP2 RVA 0x2883150
-Int ActivationCity::GetExpendedGreatPersonTiles() const { return city.expended_person_tiles; }
+Int ActivationCity::GetExpendedGreatPersonTiles() const {
+    return city.GetCulture().expended_person_tiles;
+}
 
 // Linux XP2 RVA 0x241f8c0
 void ActivationCity::ChangeExpendedGreatPersonTiles(Int delta) {
-    auto& tiles = city.expended_person_tiles;
+    auto& tiles = city.EditCulture().expended_person_tiles;
     tiles = Int(Hash(tiles) + Hash(delta));
 }
 

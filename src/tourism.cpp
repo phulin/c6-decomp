@@ -54,6 +54,14 @@ void visit_owned_plots(const City& city, Visit visit) {
 }
 } // namespace
 
+City::City(found_city::Record& city, const Rules& rules, const relics::Buildings* buildings,
+           std::span<const District* const> districts)
+    : record(city), rules(rules), buildings(buildings), districts(districts),
+      modifiers(city.turn.culture.tourism_modifiers),
+      improvement_percent(city.turn.culture.improvement_percent),
+      park_percent(city.turn.culture.park_percent), green_percent(city.turn.culture.green_percent),
+      per_feature(city.turn.culture.per_feature) {}
+
 // Linux XP2 RVA 0x2881610
 void City::ChangeTourism(Int improvement, Int object, bool wonder, bool religious, Int rate, Int source) {
     if (rate > 0) {

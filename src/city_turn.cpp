@@ -80,8 +80,29 @@ const ProjectPower* ActiveProject(const CityPower& power, const PowerContext& co
 
 }  // namespace
 
+// Aggregate defaults initialize both sentinels, the Q8 balance and all counters.
+// Linux XP2 RVA 0x287fd90
+CityCulture CityCulture::Construct() noexcept { return {}; }
+
+// Member destruction releases the Great Work rows before the tourism rows.
+// The borrowed city has no ownership or release operation.
+// Linux XP2 RVA 0x287fe50
+CityCulture::~CityCulture() = default;
+
+// Linux XP2 RVA 0x28b0c50
+CityCulture& CityCulture::operator=(const CityCulture&) = default;
+
+// Linux XP2 RVA 0x28b09d0
+void CityCulture::Reset() { *this = Construct(); }
+
 // Linux XP2 RVA 0x287fe70
-void CityCulture::Initialize(const found_city::Record& city) { parent = &city; }
+void CityCulture::Initialize(found_city::Record& city) { parent = &city; }
+
+// Linux XP2 RVA 0x2882fa0
+found_city::Record& CityCulture::EditCity() {
+    if (!parent) throw std::logic_error("City culture requires a parent city");
+    return *parent;
+}
 
 // Linux XP2 RVA 0x2882cf0
 const found_city::Record& CityCulture::GetCity() const {

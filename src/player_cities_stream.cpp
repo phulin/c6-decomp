@@ -205,8 +205,6 @@ std::ostream& PlayerCitiesStream::WriteContainer(std::ostream& out) const {
         if (const auto& saved = r.loaded) {
             state.universal_fresh_water = saved->universal_fresh_water;
         }
-        std::optional<tourism::City> source;
-        if (const auto* rates = r.yields.value().great_work_source) state.tourism = &source.emplace(*rates);
         wire::Write(out, Id(slot));
         city.Write(out, state);
         current = roster.NextIndex(cursor);
@@ -280,9 +278,8 @@ void load_city(std::istream& in, const PlayerCitiesStream& stream, const Binding
     if (stream.tourism) {
         if (!saved.tourism || &saved.tourism->rules != stream.tourism)
             saved.tourism.emplace(tourism::City{record, *stream.tourism, &works});
-        state.tourism = &*saved.tourism;
     }
-    rates.great_work_source = state.tourism;
+    rates.great_work_source = stream.tourism ? &*saved.tourism : nullptr;
     stream.city.Read(in, state);
     saved.universal_fresh_water = state.universal_fresh_water;
     production.city_id = record.key.id;

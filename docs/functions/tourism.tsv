@@ -1,5 +1,6 @@
 rva	implementation	test	status	limits
 0x21f1570	c6::tourism::NameToTourismSourceType	tests/tourism.cpp plots	implemented	-
+0x241f8b0	c6::found_city::Record::EditCulture	tests/tourism.cpp culture_assignment	implemented	Mutable component access. The generic archive dirty set is external.
 0x24204f0	c6::CityCulture::SetMinEraEnhancedTourismModifier	tests/tourism.cpp enhanced_era	implemented	-
 0x2420e50	c6::tourism::District::ChangeTourismChange	tests/tourism.cpp power_and_districts	implemented	-
 0x2429200	c6::tourism::Player::SetAllianceTourismMultiplier	tests/tourism.cpp player_totals	implemented	-
@@ -16,6 +17,8 @@ rva	implementation	test	status	limits
 0x2867840	c6::tourism::City::RecordTourismFromGreatWorks	tests/tourism.cpp recording	implemented	Bind work and building views.
 0x28678f0	c6::tourism::City::RecordTourismFromWonders	tests/tourism.cpp recording	implemented	Building and prerequisite rules in collection order.
 0x2869d70	c6::tourism::GetAllGreatWorksTourismReplacement	tests/tourism.cpp great_works	implemented	-
+0x287fd90	c6::CityCulture::Construct	tests/tourism.cpp culture_lifetime, tests/city_transfer.cpp transfer_culture	implemented	Aggregate defaults for empty lists, signed Q8 balance, counters and sentinels.
+0x287fe50	c6::CityCulture::~CityCulture	tests/tourism.cpp culture_lifetime	implemented	Reverse member destruction. Borrowed parent has no release action.
 0x287fe70	c6::CityCulture::Initialize	tests/tourism.cpp culture_binding	implemented	Borrowed parent bound in Record construction.
 0x287fea0	c6::CityCulture::GetPlayer	tests/tourism.cpp culture_binding	implemented	Owner looked up in supplied player manager.
 0x287fee0	c6::CityCulture::EditPlayer	tests/tourism.cpp culture_binding	implemented	Mutable owner looked up in supplied player manager.
@@ -43,10 +46,13 @@ rva	implementation	test	status	limits
 0x28825a0	c6::tourism::City::GetTourismFromFeatureOnPlot	tests/tourism.cpp plots	implemented	-
 0x2882cf0	c6::CityCulture::GetCity	tests/tourism.cpp culture_binding	implemented	Throws locally on an uninitialized component.
 0x2882d70	c6::tourism::City::GetNationalParkTourismModifier	tests/tourism.cpp tourism_modifiers	implemented	-
+0x2882fa0	c6::CityCulture::EditCity	tests/tourism.cpp culture_lifetime, culture_assignment, tests/city_transfer.cpp transfer_culture	implemented	Throws locally on an unbound component.
 0x28830b0	c6::tourism::City::GetTourismFromGreenEnergyModifier	tests/tourism.cpp power_and_districts	implemented	-
 0x28831f0	c6::tourism::City::GetImprovementTourismModifier	tests/tourism.cpp tourism_modifiers	implemented	City-wide adjustment.
 0x2883200	c6::tourism::City::GetTourismPerFeature	tests/tourism.cpp tourism_modifiers	implemented	-
 0x2883210	c6::tourism::District::GetTourismChange	tests/tourism.cpp power_and_districts	implemented	-
+0x28b09d0	c6::CityCulture::Reset	tests/tourism.cpp culture_assignment	implemented	Culture archive reset assigns a fresh temporary, clearing the parent. Archive dispatch is external.
+0x28b0c50	c6::CityCulture::operator=	tests/tourism.cpp culture_assignment, tests/player_cities_stream.cpp archived	implemented	Member order copies the parent, signed counters, ordered tourism rows, era and rates, then Great Work rows.
 0x291f4b0	c6::tourism::District::GetTourismAdjacencyYieldModifier	tests/tourism.cpp power_and_districts	implemented	-
 0x291f540	c6::tourism::District::CalculateTourismAdjacencyYieldModifier	tests/tourism.cpp power_and_districts	implemented	-
 0x2a7c070	c6::tourism::Player::HasSlotForGreatWork	tests/tourism.cpp work_roster	implemented	Player city order and live slot views supplied. Valid game work index.

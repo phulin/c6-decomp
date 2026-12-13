@@ -11,7 +11,7 @@ rva	implementation	test	status	limits
 0x242be20	c6::identity::Player::ChangeForeignIdentityPerTurnFromNearbyGreatWorks	tests/identity.cpp TestPlayer	implemented	-
 0x242be70	c6::identity::Player::ChangeDomesticIdentityPerTurnFromNearbyWonders	tests/identity.cpp TestPlayer	implemented	-
 0x242beb0	c6::identity::Player::ChangeForeignIdentityPerTurnFromNearbyWonders	tests/identity.cpp TestPlayer	implemented	-
-0x242bf30	c6::identity::CulturalIdentity::ChangeLoyaltyFromGreatWorksCitizen	tests/identity.cpp TestPopulation	implemented	City culture field stored in the city identity view
+0x242bf30	c6::identity::CulturalIdentity::ChangeLoyaltyFromGreatWorksCitizen	tests/identity.cpp TestPopulation, tests/tourism.cpp culture_assignment	implemented	Live city culture field or standalone pressure input.
 0x242c040	c6::identity::Player::ChangeAlwaysLoyalCoastalHomeContinentCount	tests/identity.cpp TestPlayer	implemented	-
 0x242c8b0	c6::identity::Player::ChangeGetSkipFreeCityStep	tests/identity.cpp TestPlayer	implemented	-
 0x2713020	c6::identity::CulturalIdentity::GetCity	tests/identity.cpp TestCityLifetime	implemented	The parent is the stable city population and food record
@@ -76,7 +76,7 @@ rva	implementation	test	status	limits
 0x28787d0	c6::identity::CulturalIdentity::MatchesRejectionUpdate	tests/identity.cpp TestCityLifetime, TestTransfer	implemented	DoRejectedByPlayer search predicate
 0x2878fd0	c6::identity::CulturalIdentity::GetExtraIdentityPerTurnPerCitizen	tests/identity.cpp TestPopulation	implemented	-
 0x2879010	c6::identity::Player::GetMartialLawModifier	tests/identity.cpp TestPlayer	implemented	-
-0x2879190	c6::identity::CulturalIdentity::GetLoyaltyFromGreatWorksCitizen	tests/identity.cpp TestPopulation	implemented	City culture field stored in the city identity view
+0x2879190	c6::identity::CulturalIdentity::GetLoyaltyFromGreatWorksCitizen	tests/identity.cpp TestPopulation, tests/tourism.cpp culture_assignment	implemented	Live city culture field or standalone pressure input.
 0x2879300	c6::identity::Player::GetSkipFreeCityStep	tests/identity.cpp TestPlayer	implemented	-
 0x28793b0	c6::identity::Player::IsAlwaysLoyalCoastalHomeContinent	tests/identity.cpp TestPlayer	implemented	-
 0x2879930	c6::identity::Player::GetDomesticIdentityPerTurnFromNearbyGreatWorks	tests/identity.cpp TestPlayer	implemented	-

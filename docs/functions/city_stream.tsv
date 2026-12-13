@@ -23,8 +23,8 @@ rva	implementation	test	status	limits
 0x287f840	c6::CityStream::Read(tourism::Modifier)	tests/city_stream.cpp culture	implemented	Defaults the second flag and source for older rows.
 0x287f8f0	c6::CityStream::Write(CityCulture::GreatWorkYield)	tests/city_stream.cpp culture	implemented	Unhashed object and yield ordinals.
 0x287f950	c6::CityStream::Read(CityCulture::GreatWorkYield)	tests/city_stream.cpp culture	implemented	Uses the supplied food yield before version 8.
-0x287f9e0	c6::CityStream::WriteCulture	tests/city_stream.cpp culture	implemented	Version 17. Bind tourism when present.
-0x287fad0	c6::CityStream::ReadCulture	tests/city_stream.cpp culture	implemented	Older era and expansion fields. Nonzero tourism requires a live tourism view.
+0x287f9e0	c6::CityStream::WriteCulture	tests/city_stream.cpp culture	implemented	Version 17. The city owns the tourism rates and both modifier lists.
+0x287fad0	c6::CityStream::ReadCulture	tests/city_stream.cpp culture	implemented	Reads into the existing city culture without replacing its parent.
 0x2884a40	c6::CityStream::Write(found_city::CityDistricts)	tests/city_stream.cpp economy	implemented	Ordered IDs and extra count from district production.
 0x2884a90	c6::CityStream::Read(found_city::CityDistricts)	tests/city_stream.cpp economy	implemented	Extra count needs a manager. V3 pillage migration needs a player roster and has no archived check.
 0x2887340	c6::CityStream::Write(CityGold)	tests/city_stream.cpp economy	implemented	Six hashed cost and faith arrays.

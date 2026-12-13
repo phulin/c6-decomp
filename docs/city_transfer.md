@@ -80,6 +80,15 @@ copies the current buildings, slots and extra slot counts. Supply
 [production](production.md) binding's slots or the city's local store.
 Use matching capital flags in the founding and building definitions.
 
+The recipient gets fresh [city culture](tourism.md#culture-lifetime).
+Placement calls `DoFoundCity` at `0x28bd549` to acquire the founding ring.
+Restoring the saved purchases at `0x28baf24` updates owners, workers, plot
+effects and domains. It leaves the culture counters alone. In the synthetic
+transfer test, six ring annexations count toward the new total. The distant
+purchase adds none. Modifiers applied to the recipient during initialization
+survive the transfer. The old city's stored culture, expansion history,
+tourism modifiers and Great Work yield bonuses end with that city.
+
 The second snapshot uses the [building copy constructor](functions/city_components.tsv)
 at `0x28638e0`. It copies the location, pillage flag, era, supported unit
 count, Great Work buildings, extra slots and name overrides. Its ordinary

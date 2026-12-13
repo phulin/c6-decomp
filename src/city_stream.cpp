@@ -305,45 +305,32 @@ In& CityStream::Read(In& in, CityCulture::GreatWorkYield& row) const {
 // Linux XP2 RVA 0x287f9e0
 Out& CityStream::WriteCulture(Out& out, const State& state) const {
     const auto& c = state.record.turn.culture;
-    const auto* t = state.tourism;
-    put(out, 17, c.stored_q8, c.plots_acquired, c.expansion_modifier, hash(eras, c.min_era), c.enhanced_percent);
-    if (t) {
-        put(out, t->improvement_percent, t->park_percent, t->green_percent);
-        write_rows(out, *this, t->modifiers);
-    } else put(out, 0, 0, 0, 0);
+    put(out, 17, c.stored_q8, c.plots_acquired, c.expansion_modifier, hash(eras, c.min_era), c.enhanced_percent,
+        c.improvement_percent, c.park_percent, c.green_percent);
+    write_rows(out, *this, c.tourism_modifiers);
     write_rows(out, *this, c.great_work_yields);
-    return put(out, state.record.expended_person_tiles, c.plots_from_culture, c.next_plot,
-               t ? t->per_feature : 0, state.record.identity.citizens_per_work, c.no_expansion);
+    return put(out, c.expended_person_tiles, c.plots_from_culture, c.next_plot,
+               c.per_feature, c.citizens_per_work, c.no_expansion);
 }
 
 // Linux XP2 RVA 0x287fad0
 In& CityStream::ReadCulture(In& in, State& state) const {
     Version v(in);
     auto& c = state.record.turn.culture;
-    auto* t = state.tourism;
     get(in, c.stored_q8, c.plots_acquired, c.expansion_modifier);
     if (v.number == 2) { take(in); take<bool>(in); }
     c.min_era = v.number >= 2 ? index(in, eras) : -1;
     v.since(2, c.enhanced_percent);
-    const auto tourism_value = [&](Id first, Id tourism::City::*field) {
-        Id value;
-        v.since(first, value);
-        if (t) t->*field = value;
-        else if (value) throw std::invalid_argument("city tourism binding required");
-    };
-    tourism_value(15, &tourism::City::improvement_percent);
-    tourism_value(15, &tourism::City::park_percent);
-    tourism_value(17, &tourism::City::green_percent);
-    if (v.number >= 3) {
-        if (t) read_rows(in, *this, t->modifiers);
-        else if (take<Hash>(in)) throw std::invalid_argument("city tourism binding required");
-    }
+    v.since(15, c.improvement_percent);
+    v.since(15, c.park_percent);
+    v.since(17, c.green_percent);
+    if (v.number >= 3) read_rows(in, *this, c.tourism_modifiers);
     if (v.number >= 5) read_rows(in, *this, c.great_work_yields);
-    v.since(6, state.record.expended_person_tiles);
+    v.since(6, c.expended_person_tiles);
     v.since(9, c.plots_from_culture);
     v.since(10, c.next_plot, -1);
-    tourism_value(13, &tourism::City::per_feature);
-    v.since(14, state.record.identity.citizens_per_work);
+    v.since(13, c.per_feature);
+    v.since(14, c.citizens_per_work);
     v.since(16, c.no_expansion);
     return in;
 }

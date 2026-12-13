@@ -1,6 +1,7 @@
 #pragma once
 
 #include "c6/city_yield.hpp"
+#include "c6/tourism_modifier.hpp"
 
 #include <cstdint>
 #include <functional>
@@ -17,12 +18,6 @@ namespace c6::tourism {
 
 using Int = std::int32_t;
 using Hash = std::uint32_t;
-
-struct Modifier {
-    Int improvement, object;
-    bool wonder, religious;
-    Int percent, source;
-};
 
 struct Improvement {
     Hash source;
@@ -78,8 +73,12 @@ struct City {
     const Rules& rules;
     const relics::Buildings* buildings = nullptr;
     std::span<const District* const> districts{};
-    std::vector<Modifier> modifiers{};
-    Int improvement_percent = 0, park_percent = 0, green_percent = 0, per_feature = 0;
+    // Views of one city's culture share the same modifier lists and rates.
+    std::vector<Modifier>& modifiers;
+    Int &improvement_percent, &park_percent, &green_percent, &per_feature;
+
+    City(found_city::Record&, const Rules&, const relics::Buildings* = nullptr,
+         std::span<const District* const> = {});
 
     void ChangeTourism(Int improvement, Int object, bool wonder, bool religious, Int percent, Int source);
     void ChangeImprovementTourismModifier(Int delta);

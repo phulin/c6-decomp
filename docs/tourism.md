@@ -42,13 +42,53 @@ wrap to signed 32 bits before division toward zero.
   and products bypass this test. The larger of the sum of theming multipliers
   and the player's replacement enters the modifier for themed works.
 
+## Culture lifetime
+
+The supplied `c6-re/tools/linux/save_normalization_owners.inc` lists
+city culture as owner 70. The pinned XP2 constructor at `0x287fd90`
+starts unbound with next plot and minimum era set to −1. The other counters, percentages
+and expansion flag start at zero. The city constructs this component at
+`0x28929e8` and binds its parent at `0x2892ed9`. Annexation edits that
+parent for citizen reassignment and the annexation signal. A missing
+parent causes a local exception.
+
+The component owns the ordered tourism modifiers and Great Work yields,
+including duplicates. Tourism views share the city's rates and rows.
+The Great Person activation bonus and loyalty bonus per Great Work
+also live in culture. Detached loyalty calculations have a local input.
+The version 17 [city stream](city_stream.md) at `0x287f9e0` establishes
+the field mapping, including both plot counters. It omits the parent.
+
+Assignment at `0x28b0c50` copies the parent even when the destination
+already has one. The parent assignment at `0x285f0f0` copies a borrowed
+pointer. The two vector assignments at `0x28833c0` and `0x2883ba0`
+copy elements in order and skip self-assignment. The simulator uses
+standard vectors and member order. Destruction releases Great Work rows
+first, then tourism rows. The native parent destructor has no effects.
+
+The direct assignment call at `0x28b09f2` belongs to archive reset.
+It assigns a new temporary. Rebind with `Initialize` before accessing
+the parent again. [Transfer](city_transfer.md#transferring-city-contents)
+creates a new city and runs its founding hooks. The generic archive
+dispatcher and dirty-variable set remain external.
+
+The synthetic tests check both lifetimes, independent copies, self-assignment,
+unbound edits, rejected transfers, save round trips and unchanged RNG.
+Copies of the three archived Granary records have 0, 409 and 818 Q8
+and next plot −1, 591 and 591 respectively. These test assignment from
+recorded input. The archived Keep and Raze player records already
+contain the captured city before the disposition. Its culture at byte
+20,995 shows six acquired plots, zero expansions, zero stored Q8, no
+next plot and empty modifier lists. Keep retains these values. Raze removes the slot. These snapshots
+do not show the source culture before capture. Transfer of a city with
+nonempty modifiers has synthetic coverage only.
+
 ## Live culture and plot recording
 
-The city constructor calls `CityCulture::Initialize` at `0x2892ed9`. The
-component borrows the city and resolves the current owner at each player
-lookup. Border expansion calls `GetCultureYield` when no explicit callback
-is bound. Supply the city's yield view for this path. The result retains
-the full signed Q8 value.
+The component resolves the current owner at each player lookup. Border
+expansion calls `GetCultureYield` when no explicit callback is bound.
+Supply the city's yield view for this path. The result retains the full
+signed Q8 value.
 
 Bind `civics::TourismCity::live` to the same tourism view for recording and
 for tourism against other majors. It takes precedence over the supplied

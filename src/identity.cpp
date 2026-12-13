@@ -330,12 +330,13 @@ void Player::ChangeAlwaysLoyalCoastalHomeContinentCount(Int delta) {
 
 // Linux XP2 RVA 0x2879190
 Int CulturalIdentity::GetLoyaltyFromGreatWorksCitizen() const {
-    return citizens_per_work;
+    return culture_citizens_per_work ? *culture_citizens_per_work : citizens_per_work;
 }
 
 // Linux XP2 RVA 0x242bf30
 void CulturalIdentity::ChangeLoyaltyFromGreatWorksCitizen(Int delta) {
-    citizens_per_work = add(citizens_per_work, delta);
+    auto& value = culture_citizens_per_work ? *culture_citizens_per_work : citizens_per_work;
+    value = add(value, delta);
 }
 
 // Linux XP2 RVA 0x2a6c1b0

@@ -3,6 +3,7 @@
 #include "c6/geometry.hpp"
 #include "c6/production.hpp"
 #include "c6/random.hpp"
+#include "c6/tourism_modifier.hpp"
 
 #include <cstdint>
 #include <functional>
@@ -74,22 +75,31 @@ struct BorderExpansion {
 };
 
 struct CityCulture {
+    found_city::Record* parent = nullptr;
     std::int32_t stored_q8 = 0;
     std::int32_t plots_acquired = 0; // Net annexations, including founding, purchases and transfers.
     std::int32_t plots_from_culture = 0; // Successful culture expansions only.
     std::int32_t expansion_modifier = 0;
+    std::int32_t expended_person_tiles = 0;
     std::int32_t next_plot = -1;
+    std::int32_t per_feature = 0, citizens_per_work = 0;
     bool no_expansion = false;
 
     struct GreatWorkYield {
         std::int32_t object, yield, change, percent;
         bool operator==(const GreatWorkYield&) const = default;
     };
-    const found_city::Record* parent = nullptr;
+    std::vector<tourism::Modifier> tourism_modifiers{};
     std::int32_t min_era = -1, enhanced_percent = 0;
+    std::int32_t improvement_percent = 0, park_percent = 0, green_percent = 0;
     std::vector<GreatWorkYield> great_work_yields{};
 
-    void Initialize(const found_city::Record&);
+    [[nodiscard]] static CityCulture Construct() noexcept;
+    ~CityCulture();
+    CityCulture& operator=(const CityCulture&);
+    void Reset();
+    void Initialize(found_city::Record&);
+    [[nodiscard]] found_city::Record& EditCity();
     [[nodiscard]] const found_city::Record& GetCity() const;
     [[nodiscard]] const initialization::GrantPlayer& GetPlayer(const initialization::StartingGrants&) const;
     [[nodiscard]] initialization::GrantPlayer& EditPlayer(initialization::StartingGrants&) const;
@@ -335,7 +345,7 @@ struct CityTurnState {
     City& city;
     CityBuildQueue& queue;
     CityCitizens& citizens;
-    CityCulture culture{};
+    CityCulture culture = CityCulture::Construct();
     CityCombat combat{};
     CityPower power{};
     bool project_production = false;

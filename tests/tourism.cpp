@@ -9,6 +9,8 @@
 
 #include <array>
 #include <iostream>
+#include <memory>
+#include <new>
 #include <stdexcept>
 #include <string>
 
@@ -31,6 +33,93 @@ struct Fixture : test::ConstructionFixture {
         city.faith.Initialize(city.view);
     }
 };
+
+bool fresh(const CityCulture& c) {
+    return !c.parent && !c.stored_q8 && !c.plots_acquired && !c.plots_from_culture
+        && !c.expansion_modifier && !c.expended_person_tiles && c.next_plot == -1 && !c.per_feature
+        && !c.citizens_per_work && !c.no_expansion && c.tourism_modifiers.empty() && c.min_era == -1
+        && !c.enhanced_percent && !c.improvement_percent && !c.park_percent && !c.green_percent
+        && c.great_work_yields.empty();
+}
+
+void culture_lifetime() {
+    Fixture f;
+    f.gameplay.Initialize(31337);
+    const auto resets = f.gameplay.GetResetCount();
+    alignas(CityCulture) std::byte storage[sizeof(CityCulture)];
+    auto* component = ::new (storage) CityCulture(CityCulture::Construct());
+    check(fresh(*component), "unbound culture defaults");
+    bool rejected = false;
+    try { (void)component->EditCity(); }
+    catch (const std::logic_error&) { rejected = true; }
+    check(rejected && fresh(*component), "unbound edit leaves culture untouched");
+    component->Initialize(f.city);
+    component->EditCity().name = "Harbor";
+    component->tourism_modifiers.push_back({3, 4, true, false, 120, 6});
+    component->ChangeGreatWorkYieldModifier(1, 2, 3, 4);
+    std::destroy_at(component);
+    check(f.city.name == "Harbor" && &f.city.turn.culture.EditCity() == &f.city,
+          "destroying an independent component keeps the borrowed city live");
+    auto* reused = ::new (storage) CityCulture(CityCulture::Construct());
+    check(fresh(*reused), "reuse starts with neither modifiers nor a parent");
+    std::destroy_at(reused);
+    check(f.gameplay.GetSeed() == 31337 && f.gameplay.GetResetCount() == resets &&
+          !f.gameplay.GetCallCount() && !f.map_rng.calls, "culture lifetime preserves RNG");
+}
+
+void culture_assignment() {
+    Fixture f;
+    auto& source = f.city.EditCulture();
+    check(&source == &f.city.GetCulture() && &source.EditCity() == &f.city, "live culture edit");
+    source.stored_q8 = -513;
+    source.plots_acquired = 11;
+    source.plots_from_culture = 3;
+    source.expansion_modifier = -12;
+    source.expended_person_tiles = 5;
+    source.next_plot = 79;
+    f.city.identity.ChangeLoyaltyFromGreatWorksCitizen(-2);
+    source.no_expansion = true;
+    source.SetMinEraEnhancedTourismModifier(4, -8);
+    source.ChangeGreatWorkYieldModifier(2, 4, 3, 125);
+    source.ChangeGreatWorkYieldModifier(2, 4, 7, 150);
+    f.tourism.ChangeTourism(1, 2, false, true, 120, 10);
+    f.tourism.ChangeTourism(3, 2, true, false, 140, -1);
+    f.tourism.ChangeImprovementTourismModifier(-19);
+    f.tourism.ChangeNationalParkTourismModifier(20);
+    f.tourism.ChangeTourismPerFeature(9);
+    f.tourism.green_percent = 33;
+    auto& other = f.cities.players[1].cities.try_emplace(44, WorkerCityID{1, 44},
+        f.grants.State(1).religion).first->second;
+    auto& target = other.turn.culture;
+    t::City view{other, f.rules};
+    view.ChangeTourism(7, 7, true, true, 110, 13);
+    target.ChangeGreatWorkYieldModifier(7, 4, 1, 50);
+    check(&(target = source) == &target && &target.EditCity() == &f.city &&
+          &target.GetPlayer(f.grants) == &f.grants.State(0), "assignment copies the parent and returns the target");
+    check(target.stored_q8 == -513 && target.plots_acquired == 11 && target.plots_from_culture == 3 &&
+          target.expansion_modifier == -12 && target.expended_person_tiles == 5 && target.next_plot == 79 &&
+          view.GetTourismPerFeature() == 9 && other.identity.GetLoyaltyFromGreatWorksCitizen() == -2 &&
+          target.no_expansion && target.min_era == 4 && target.enhanced_percent == -8 &&
+          view.GetImprovementTourismModifier() == -19 && view.GetNationalParkTourismModifier() == 20 &&
+          view.GetTourismFromGreenEnergyModifier() == 33, "all culture counters survive assignment");
+    target.Initialize(other);
+    target = target;
+    check(&target.EditCity() == &other && view.modifiers == f.tourism.modifiers &&
+          target.great_work_yields == source.great_work_yields && target.GetGreatWorkYieldChange(2, 4) == 3 &&
+          view.GetGreatWorkTourismModifier(2) == 160, "ordered lists survive rebind and self assignment");
+    source.great_work_yields.clear();
+    f.tourism.modifiers.front().percent = 200;
+    check(target.GetGreatWorkYieldModifier(2, 4) == 187 && view.modifiers.front().percent == 120,
+          "source mutations leave the copies intact");
+    target.Reset();
+    check(fresh(target) && view.modifiers.empty() && !view.GetTourismPerFeature() &&
+          !other.identity.GetLoyaltyFromGreatWorksCitizen() && !target.expended_person_tiles &&
+          source.stored_q8 == -513 && f.tourism.modifiers.size() == 2,
+          "archive reset clears borrowed parent and both lists in existing views");
+    target.Initialize(other);
+    check(&target.EditCity() == &other && !f.gameplay.calls && !f.map_rng.calls,
+          "reset permits rebinding without draws");
+}
 
 void culture_binding() {
     Fixture f;
@@ -695,6 +784,8 @@ void player_totals() {
 } // namespace
 
 int main() try {
+    culture_lifetime();
+    culture_assignment();
     culture_binding();
     work_yields();
     recording();

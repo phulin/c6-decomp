@@ -607,6 +607,54 @@ void transfer() {
           f.religions.ever_alive_cities.size() == 2, "transfer teardown");
 }
 
+void transfer_culture() {
+    Fixture f;
+    auto& old = f.create();
+    auto& source = old.EditCulture();
+    source.stored_q8 = 801;
+    source.plots_acquired = 15;
+    source.plots_from_culture = 7;
+    source.next_plot = 88;
+    source.ChangeBorderExpansionModifier(42);
+    source.SetNoCultureBorderExpansion(true);
+    source.SetMinEraEnhancedTourismModifier(3, 150);
+    source.ChangeGreatWorkYieldModifier(1, 2, 7, 135);
+    source.tourism_modifiers.push_back({2, 2, true, false, 125, 3});
+    source.expended_person_tiles = 3;
+    old.identity.ChangeLoyaltyFromGreatWorksCitizen(9);
+    bool refused = false;
+    try { (void)f.world.Transfer(old, 1, init::none); }
+    catch (const std::invalid_argument&) { refused = true; }
+    check(refused && f.world.Find(old.key) == &old && source.stored_q8 == 801 &&
+          source.tourism_modifiers.size() == 1 && source.GetGreatWorkYieldChange(1, 2) == 7 &&
+          !f.gameplay.calls && !f.map_random.calls, "invalid transfer leaves city culture alone");
+
+    const std::array<Int, 1> extra{59};
+    f.world.SetPurchasedPlots(old.key, extra);
+    int initialized = 0;
+    f.cities.dispatch = [&](found_city::Step step, Record* record, auto*, Int) {
+        if (step != found_city::Step::initialized) return;
+        ++initialized;
+        auto& culture = record->turn.culture;
+        check(&culture.EditCity() == record && !culture.stored_q8 && !culture.plots_acquired &&
+              !culture.plots_from_culture && culture.next_plot == -1 && !culture.no_expansion &&
+              !culture.expansion_modifier && culture.min_era == -1 && !culture.enhanced_percent &&
+              culture.great_work_yields.empty() && culture.tourism_modifiers.empty() &&
+              !culture.expended_person_tiles && !record->identity.GetLoyaltyFromGreatWorksCitizen(),
+              "fresh recipient before founding and purchase restoration");
+        culture.ChangeGreatWorkYieldModifier(1, 2, 4, 120);
+        culture.tourism_modifiers.push_back({3, 1, false, true, 105, 17});
+    };
+    auto* result = f.world.Transfer(old, 1, cultural);
+    check(initialized == 1 && result && f.cities.plots[59].purchased == result->key,
+          "recipient restored distant purchase");
+    const auto& current = result->GetCulture();
+    check(&current.GetCity() == result && current.plots_acquired == 6 && !current.plots_from_culture &&
+          !current.stored_q8 && current.great_work_yields.size() == 1 && current.GetGreatWorkYieldChange(1, 2) == 4 &&
+          current.tourism_modifiers.size() == 1 && current.tourism_modifiers.front().source == 17 &&
+          !f.gameplay.calls && !f.map_random.calls, "only founding annexations and recipient modifiers remain");
+}
+
 void building_components() {
     Fixture f;
     f.cities.capital_buildings = {false, true, false, false};
@@ -1995,7 +2043,6 @@ void player_district_list() {
 void district_modifiers() {
     Fixture f;
     auto& instance = f.game.players.at(0);
-    instance.id = 0;
     ZoningDefinition defs[2]{};
     defs[1].technology = defs[1].civic = 3;
     PlayerDistrictProduction districts{defs, {}};
@@ -2005,6 +2052,7 @@ void district_modifiers() {
           instance.EditTechs() == &roster.grants.techs && instance.GetCulture() == &roster.grants.culture &&
           instance.EditCulture() == &roster.grants.culture && !f.gameplay.calls,
           "attached roster supplies research before the player ID is initialized");
+    instance.id = 0;
     districts.SetDistrictUnlockTech(0, 2);
     districts.SetDistrictUnlockTech(1, 0);
     districts.SetDistrictUnlockTech(1, 1);
@@ -2555,6 +2603,7 @@ int main() {
         loyalty();
         forecast();
         transfer();
+        transfer_culture();
         building_components();
         citizen_components();
         captured_buildings();
