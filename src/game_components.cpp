@@ -1,5 +1,6 @@
 #include "c6/game_components.hpp"
 #include "c6/fallout.hpp"
+#include "c6/city_commands.hpp"
 #include "c6/world_turn.hpp"
 #include "c6/religion.hpp"
 #include "c6/culture_components.hpp"
@@ -412,6 +413,8 @@ void XP2Game::RegisterComponents() {
             unit_lifetime::Manager::RegisterComponent(*this, name, resolve(Group::game, name));
         else if (std::string_view{name} == "GreatPeople")
             GreatPeopleComponent::RegisterComponent(*this, name, resolve(Group::game, name));
+        else if (std::string_view{name} == "CityCommands")
+            CityCommandRegistry::RegisterComponent(*this, name, resolve(Group::game, name));
         else if (std::string_view{name} == "FalloutManager")
             world::Fallout::RegisterComponent(*this, name, resolve(Group::game, name));
         else if (std::string_view{name} == "GameClimate")

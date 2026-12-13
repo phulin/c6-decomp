@@ -1,6 +1,12 @@
 rva	implementation	test	status	limits
+0x1fe2250	c6::city_command_requests::Definitions::GetDistrictCount	tests/city_command_requests.cpp purchases	implemented	Ordered type hashes represent definition rows.
+0x1fe2260	c6::city_command_requests::Definitions::GetBuildingCount	tests/city_command_requests.cpp purchases	implemented	Ordered type hashes represent definition rows.
+0x1fe2b00	c6::city_command_requests::Definitions::DistrictAt	tests/city_command_requests.cpp purchases	implemented	Ordered type hashes represent definition rows.
+0x1fe4ad0	c6::city_command_requests::Definitions::BuildingAt	tests/city_command_requests.cpp purchases	implemented	Ordered type hashes represent definition rows.
 0x1fe4be0	c6::city_command_requests::Request::Request	tests/city_command_requests.cpp construction	implemented	-
 0x1fe6f80	c6::city_command_requests::Command::Command	tests/city_command_requests.cpp construction	implemented	-
+0x1fe8270	c6::city_command_requests::Definitions::DistrictSize	tests/city_command_requests.cpp purchases	implemented	Ordered type hashes represent definition rows.
+0x1fe8280	c6::city_command_requests::Definitions::BuildingSize	tests/city_command_requests.cpp purchases	implemented	Ordered type hashes represent definition rows.
 0x1ffb960	c6::city_command_requests::Definitions::FindBuilding	tests/city_command_requests.cpp purchases	implemented	Ordered type hashes. Returns collection index or -1.
 0x1ffbc00	c6::city_command_requests::Definitions::FindDistrict	tests/city_command_requests.cpp purchases	implemented	Ordered type hashes. Returns collection index or -1.
 0x271c6c0	c6::city_command_requests::Cache::CanStartCommand	tests/city_command_requests.cpp citizen_commands, queued_purchase, routing	implemented	District lookup and live handler bindings supplied.
@@ -34,6 +40,9 @@ rva	implementation	test	status	limits
 0x28207c0	c6::city_command_requests::Purchase::Read(istream)	tests/city_command_requests.cpp purchases	implemented	-
 0x2820860	c6::city_command_requests::Purchase::Read(Inputs)	tests/city_command_requests.cpp purchases	implemented	XP1 parameters with supplied definitions. XP2 inherits this reader.
 0x2821220	c6::city_command_requests::Purchase::MakeParameters	tests/city_command_requests.cpp purchases	implemented	-
+0x28e1390	c6::city_command_requests::Definitions::FindBuildingIndex	tests/city_command_requests.cpp purchases	implemented	FindBuilding already returns the collection index or -1.
+0x29070e0	c6::city_command_requests::Definitions::FindDistrictByName	tests/city_command_requests.cpp purchases	implemented	Ordered type hashes represent definition rows.
+0x2907100	c6::city_command_requests::Definitions::FindBuildingByName	tests/city_command_requests.cpp purchases	implemented	Ordered type hashes represent definition rows.
 0x2c7b310	c6::city_command_requests::CityCommands::CanStart	tests/city_command_requests.cpp citizen_commands, queued_purchase, routing	implemented	District lookup and live handler bindings supplied.
 0x2c7b470	c6::city_command_requests::CityCommands::Request	tests/city_command_requests.cpp citizen_commands, queued_purchase, routing	implemented	Cached active bit and broadcast supplied.
 0x2c9ac60	c6::message_stream::Write(NotificationTarget)	tests/city_command_requests.cpp component_streams	implemented	Throws on short stream operations.

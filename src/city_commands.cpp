@@ -1,4 +1,5 @@
 #include "c6/city_commands.hpp"
+#include "c6/starting_grants.hpp"
 
 #include "c6/builder.hpp"
 #include "c6/city_transfer.hpp"
@@ -55,6 +56,87 @@ void CityCommandRegistry::Register(Handler handler) {
     }
     handlers.push_back(std::move(handler));
     ids[handlers.back().GetHash()] = handlers.back().GetType();
+}
+
+// Linux XP2 RVA 0x281b4d0
+CityCommandRegistry::CityCommandRegistry() = default;
+
+// Linux XP2 RVA 0x281ada0
+const CityCommandRegistry* CityCommandRegistry::Get(const components::Game& game) {
+    return dynamic_cast<const CityCommandRegistry*>(game.GetComponentByIndex(game.city_commands_index));
+}
+
+// Linux XP2 RVA 0x281adc0
+CityCommandRegistry* CityCommandRegistry::Edit(components::Game& game) {
+    return dynamic_cast<CityCommandRegistry*>(game.EditComponentByIndex(game.city_commands_index));
+}
+
+// Linux XP2 RVA 0x281ade0
+void CityCommandRegistry::RegisterComponent(components::Game& game, const char* name, components::Factory create) {
+    game.city_commands_index = game.RegisterComponent(name, std::move(create));
+    game.city_commands_hash = initialization::MakeHash(name);
+}
+
+// Linux XP2 RVA 0x281ae60
+std::unique_ptr<CityCommandRegistry> CityCommandRegistry::CreateComponent() {
+    return std::make_unique<CityCommandRegistry>();
+}
+
+// Linux XP2 RVA 0x281af70
+void CityCommandRegistry::Initialize() {
+    Uninitialize();
+    handlers.reserve(8);
+    RegisterCommands();
+}
+
+// Linux XP2 RVA 0x281afa0
+void CityCommandRegistry::Uninitialize() { UnregisterCommands(); }
+
+// Linux XP2 RVA 0x281afb0
+void CityCommandRegistry::Reset() {}
+
+// Linux XP2 RVA 0x281afc0
+void CityCommandRegistry::RegisterCommands() {}
+
+// Linux XP2 RVA 0x281b030
+CityCommandRegistry::Handler* CityCommandRegistry::GetHandler(Id type) {
+    return static_cast<Hash>(type) < handlers.size() ? &handlers[type] : nullptr;
+}
+
+// Linux XP2 RVA 0x281b070
+CityCommandRegistry::Handler* CityCommandRegistry::GetHandlerFromHash(Hash hash) {
+    const auto id = GetHandlerIDFromHash(hash);
+    return id == -1 ? nullptr : GetHandler(id);
+}
+
+// Linux XP2 RVA 0x2819a20
+city_command_requests::SetFocus* SetFocus::EditParameters(city_command_requests::Parameters* parameters) {
+    return static_cast<city_command_requests::SetFocus*>(parameters);
+}
+
+// Linux XP2 RVA 0x2819a30
+const city_command_requests::SetFocus* SetFocus::GetParameters(const city_command_requests::Parameters* parameters) {
+    return static_cast<const city_command_requests::SetFocus*>(parameters);
+}
+
+// Linux XP2 RVA 0x281ad10
+city_command_requests::ManageCitizen* ManageCitizen::EditParameters(city_command_requests::Parameters* parameters) {
+    return static_cast<city_command_requests::ManageCitizen*>(parameters);
+}
+
+// Linux XP2 RVA 0x281ad20
+const city_command_requests::ManageCitizen* ManageCitizen::GetParameters(const city_command_requests::Parameters* parameters) {
+    return static_cast<const city_command_requests::ManageCitizen*>(parameters);
+}
+
+// Linux XP2 RVA 0x281f100
+city_command_requests::SwapTileOwner* SwapTileOwner::EditParameters(city_command_requests::Parameters* parameters) {
+    return static_cast<city_command_requests::SwapTileOwner*>(parameters);
+}
+
+// Linux XP2 RVA 0x281f110
+const city_command_requests::SwapTileOwner* SwapTileOwner::GetParameters(const city_command_requests::Parameters* parameters) {
+    return static_cast<const city_command_requests::SwapTileOwner*>(parameters);
 }
 
 // Linux XP2 RVA 0x281afd0
@@ -168,6 +250,7 @@ void CityCommandRegistry::RegisterXP2() {
 const CityCommandRegistry& CityCommandRegistry::XP2() {
     static const CityCommandRegistry stock = [] {
         CityCommandRegistry registry;
+        registry.Initialize();
         registry.RegisterXP2();
         return registry;
     }();
@@ -462,38 +545,10 @@ GameCore::City::Commands::ManageCitizen * c6::ManageCitizen::Create() {
 c6::ManageCitizen::ManageCitizen() {
     throw "TODO: reconstruct 0x281a800";
 }
-// XP2 pending 0x281ad10
-c6::ManageCitizen::ClassParameters * c6::ManageCitizen::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
-    throw "TODO: reconstruct 0x281ad10";
-}
-// XP2 pending 0x281ad20
-const c6::ManageCitizen::ClassParameters * c6::ManageCitizen::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
-    throw "TODO: reconstruct 0x281ad20";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::City::Commands::Manager
-// XP2 pending 0x281b4d0
-c6::CityCommandRegistry::CityCommandRegistry() {
-    throw "TODO: reconstruct 0x281b4d0";
-}
-// XP2 pending 0x281ada0
-const GameCore::City::Commands::Manager & c6::CityCommandRegistry::Get() {
-    throw "TODO: reconstruct 0x281ada0";
-}
-// XP2 pending 0x281adc0
-GameCore::City::Commands::Manager & c6::CityCommandRegistry::Edit() {
-    throw "TODO: reconstruct 0x281adc0";
-}
-// XP2 pending 0x281ade0
-void c6::CityCommandRegistry::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
-    throw "TODO: reconstruct 0x281ade0";
-}
-// XP2 pending 0x281ae60
-GameCore::City::Commands::Manager * c6::CityCommandRegistry::CreateComponent() {
-    throw "TODO: reconstruct 0x281ae60";
-}
 // XP2 pending 0x281aef0
 c6::CityCommandRegistry::~CityCommandRegistry() {
     throw "TODO: reconstruct 0x281aef0";
@@ -501,30 +556,6 @@ c6::CityCommandRegistry::~CityCommandRegistry() {
 // XP2 pending 0x281af50
 c6::CityCommandRegistry::~CityCommandRegistry() {
     throw "TODO: reconstruct 0x281af50";
-}
-// XP2 pending 0x281af70
-void c6::CityCommandRegistry::Initialize(GameCore::Game::IInstance * pkParent) {
-    throw "TODO: reconstruct 0x281af70";
-}
-// XP2 pending 0x281afa0
-void c6::CityCommandRegistry::Uninitialize() {
-    throw "TODO: reconstruct 0x281afa0";
-}
-// XP2 pending 0x281afb0
-void c6::CityCommandRegistry::Reset() {
-    throw "TODO: reconstruct 0x281afb0";
-}
-// XP2 pending 0x281b030
-GameCore::City::Commands::BaseHandler * c6::CityCommandRegistry::GetHandler(GameCore::CityCommandTypes eCommand) {
-    throw "TODO: reconstruct 0x281b030";
-}
-// XP2 pending 0x281b070
-GameCore::City::Commands::BaseHandler * c6::CityCommandRegistry::GetHandlerFromHash(GameCore::City::Commands::Types::TypeHash hCommand) {
-    throw "TODO: reconstruct 0x281b070";
-}
-// XP2 pending 0x281afc0
-void c6::CityCommandRegistry::RegisterCommands() {
-    throw "TODO: reconstruct 0x281afc0";
 }
 #endif // XP2 scaffold
 
@@ -542,14 +573,6 @@ GameCore::City::Commands::SetFocus * c6::SetFocus::Create() {
 c6::SetFocus::SetFocus() {
     throw "TODO: reconstruct 0x28194f0";
 }
-// XP2 pending 0x2819a20
-c6::SetFocus::ClassParameters * c6::SetFocus::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
-    throw "TODO: reconstruct 0x2819a20";
-}
-// XP2 pending 0x2819a30
-const c6::SetFocus::ClassParameters * c6::SetFocus::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
-    throw "TODO: reconstruct 0x2819a30";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -565,13 +588,5 @@ GameCore::City::Commands::SwapTileOwner * c6::SwapTileOwner::Create() {
 // XP2 pending 0x281eb10
 c6::SwapTileOwner::SwapTileOwner() {
     throw "TODO: reconstruct 0x281eb10";
-}
-// XP2 pending 0x281f100
-c6::SwapTileOwner::ClassParameters * c6::SwapTileOwner::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
-    throw "TODO: reconstruct 0x281f100";
-}
-// XP2 pending 0x281f110
-const c6::SwapTileOwner::ClassParameters * c6::SwapTileOwner::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
-    throw "TODO: reconstruct 0x281f110";
 }
 #endif // XP2 scaffold

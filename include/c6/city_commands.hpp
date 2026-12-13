@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/game_components.hpp"
 #include "c6/production.hpp"
 #include "c6/turn.hpp"
 
@@ -13,6 +14,9 @@ namespace city_transfer { struct World; }
 namespace found_city { struct Record; }
 namespace monopolies { struct Manager; }
 namespace city_command_requests {
+struct SetFocus;
+struct ManageCitizen;
+struct SwapTileOwner;
 struct Parameters;
 struct Inputs;
 struct Request;
@@ -62,7 +66,7 @@ struct CityCommandResults {
 };
 
 // The game owns the registered handlers. Multiple cities can use the same table.
-struct CityCommandRegistry {
+struct CityCommandRegistry : components::Component {
     using Hash = CityCommand::Hash;
     using Id = std::int32_t;
     struct Handler {
@@ -99,6 +103,17 @@ public:
 #endif // XP2 scaffold
     };
 
+    CityCommandRegistry();
+    static const CityCommandRegistry* Get(const components::Game&);
+    static CityCommandRegistry* Edit(components::Game&);
+    static void RegisterComponent(components::Game&, const char*, components::Factory);
+    static std::unique_ptr<CityCommandRegistry> CreateComponent();
+    void Initialize() override;
+    void Uninitialize() override;
+    virtual void Reset();
+    virtual void RegisterCommands();
+    [[nodiscard]] Handler* GetHandler(Id);
+    [[nodiscard]] Handler* GetHandlerFromHash(Hash);
     void Register(Handler);
     void UnregisterCommands();
     [[nodiscard]] Id GetHandlerIDFromHash(Hash) const;
@@ -123,31 +138,9 @@ private:
 #if 0 // XP2 scaffold
 // GameCore::City::Commands::Manager
 public:
-    // XP2 declaration 0x281b4d0  stock constructor
-    CityCommandRegistry();
-    // XP2 declaration 0x281ada0  stock game-access
-    static const GameCore::City::Commands::Manager & Get();
-    // XP2 declaration 0x281adc0  stock game-access
-    static GameCore::City::Commands::Manager & Edit();
-    // XP2 declaration 0x281ade0
-    static void RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc);
-    // XP2 declaration 0x281ae60
-    static GameCore::City::Commands::Manager * CreateComponent();
     // XP2 declaration 0x281aef0
     // XP2 declaration 0x281af50
     virtual ~CityCommandRegistry();  // virtual slot 0
-    // XP2 declaration 0x281af70  stock other-body
-    virtual void Initialize(GameCore::Game::IInstance * pkParent);  // virtual slot 2
-    // XP2 declaration 0x281afa0
-    virtual void Uninitialize();  // virtual slot 3
-    // XP2 declaration 0x281afb0
-    virtual void Reset();  // virtual slot 4
-    // XP2 declaration 0x281b030  stock game-access
-    virtual GameCore::City::Commands::BaseHandler * GetHandler(GameCore::CityCommandTypes eCommand);  // virtual slot 12
-    // XP2 declaration 0x281b070
-    virtual GameCore::City::Commands::BaseHandler * GetHandlerFromHash(GameCore::City::Commands::Types::TypeHash hCommand);  // virtual slot 14
-    // XP2 declaration 0x281afc0
-    virtual void RegisterCommands();  // virtual slot 20
 #endif // XP2 scaffold
 };
 
@@ -179,6 +172,8 @@ struct CityCommandContext {
 };
 
 struct SetFocus {
+    static city_command_requests::SetFocus* EditParameters(city_command_requests::Parameters*);
+    static const city_command_requests::SetFocus* GetParameters(const city_command_requests::Parameters*);
     static void SetParameters(CityCommand&, std::int32_t yield, bool enabled);
     static bool MakeRequest(const CityCommandRegistry&, std::int32_t yield, bool enabled, CityCommand&);
     static bool CanStart(const CityCommandManager&, const CityCommand&, bool, CityCommandResults*);
@@ -194,14 +189,12 @@ public:
     static GameCore::City::Commands::SetFocus * Create();
     // XP2 declaration 0x28194f0
     SetFocus();
-    // XP2 declaration 0x2819a20
-    virtual c6::SetFocus::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 8
-    // XP2 declaration 0x2819a30  stock game-access
-    virtual const c6::SetFocus::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 9
 #endif // XP2 scaffold
 };
 
 struct ManageCitizen {
+    static city_command_requests::ManageCitizen* EditParameters(city_command_requests::Parameters*);
+    static const city_command_requests::ManageCitizen* GetParameters(const city_command_requests::Parameters*);
     static void SetParameters(CityCommand&, PlotCoord);
     static bool MakeRequest(const CityCommandRegistry&, PlotCoord, CityCommand&);
     static bool CanStart(const CityCommandManager&, const CityCommand&, bool, CityCommandResults*);
@@ -217,14 +210,12 @@ public:
     static GameCore::City::Commands::ManageCitizen * Create();
     // XP2 declaration 0x281a800
     ManageCitizen();
-    // XP2 declaration 0x281ad10
-    virtual c6::ManageCitizen::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 8
-    // XP2 declaration 0x281ad20  stock game-access
-    virtual const c6::ManageCitizen::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 9
 #endif // XP2 scaffold
 };
 
 struct SwapTileOwner {
+    static city_command_requests::SwapTileOwner* EditParameters(city_command_requests::Parameters*);
+    static const city_command_requests::SwapTileOwner* GetParameters(const city_command_requests::Parameters*);
     static void SetParameters(CityCommand&, PlotCoord);
     static bool MakeRequest(const CityCommandRegistry&, PlotCoord, CityCommand&);
     static bool CanStart(const CityCommandManager&, const CityCommand&, bool, CityCommandResults*);
@@ -240,10 +231,6 @@ public:
     static GameCore::City::Commands::SwapTileOwner * Create();
     // XP2 declaration 0x281eb10
     SwapTileOwner();
-    // XP2 declaration 0x281f100
-    virtual c6::SwapTileOwner::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 8
-    // XP2 declaration 0x281f110  stock game-access
-    virtual const c6::SwapTileOwner::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 9
 #endif // XP2 scaffold
 };
 

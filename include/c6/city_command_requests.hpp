@@ -24,6 +24,15 @@ inline constexpr Hash flags = 0xc65a8ea6, modifiers = 0x97b20a17, directive = 0x
 struct Definitions {
     const initialization::StartingGrants& grants;
     std::span<const Hash> buildings{}, districts{};
+    [[nodiscard]] const Hash* BuildingAt(Hash index) const;
+    [[nodiscard]] Id FindBuildingByName(const char* name) const;
+    [[nodiscard]] Hash BuildingSize() const;
+    [[nodiscard]] Hash GetBuildingCount() const;
+    [[nodiscard]] const Hash* DistrictAt(Hash index) const;
+    [[nodiscard]] Id FindDistrictByName(const char* name) const;
+    [[nodiscard]] Hash DistrictSize() const;
+    [[nodiscard]] Hash GetDistrictCount() const;
+    [[nodiscard]] Id FindBuildingIndex(Hash) const;
     [[nodiscard]] Id FindBuilding(Hash) const;
     [[nodiscard]] Id FindDistrict(Hash) const;
 
@@ -60,20 +69,10 @@ public:
     c6::city_command_requests::Definitions::const_iterator end() const;
     // No separate body
     c6::city_command_requests::Definitions::const_iterator cend() const;
-    // XP2 declaration 0x1fe4ad0  stock catalog-lookup
-    const GameCore::Definition::Building * At(uint32_t index) const;
     // XP2 declaration 0x2112720
     const GameCore::Definition::Building * AtRow(int32_t rowid) const;
-    // XP2 declaration 0x2907100  stock catalog-lookup
-    const GameCore::Definition::Building * Find(const char * t) const;
-    // XP2 declaration 0x28e1390  stock catalog-lookup
-    int32_t FindIndex(uint32_t uiHashOrIndex) const;
     // XP2 declaration 0x2907730
     int32_t FindIndex(const char * t) const;
-    // XP2 declaration 0x1fe8280  stock catalog-lookup
-    uint32_t size() const;
-    // XP2 declaration 0x1fe2260  stock catalog-lookup
-    uint32_t GetCount() const;
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -109,20 +108,12 @@ public:
     c6::city_command_requests::Definitions::const_iterator end() const;
     // No separate body
     c6::city_command_requests::Definitions::const_iterator cend() const;
-    // XP2 declaration 0x1fe2b00  stock catalog-lookup
-    const GameCore::Definition::District * At(uint32_t index) const;
     // XP2 declaration 0x2112780
     const GameCore::Definition::District * AtRow(int32_t rowid) const;
-    // XP2 declaration 0x29070e0  stock catalog-lookup
-    const GameCore::Definition::District * Find(const char * t) const;
     // XP2 declaration 0x29ef780
     int32_t FindIndex(uint32_t uiHashOrIndex) const;
     // XP2 declaration 0x29ebbb0
     int32_t FindIndex(const char * t) const;
-    // XP2 declaration 0x1fe8270  stock catalog-lookup
-    uint32_t size() const;
-    // XP2 declaration 0x1fe2250  stock catalog-lookup
-    uint32_t GetCount() const;
 #endif // XP2 scaffold
 };
 

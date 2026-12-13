@@ -1,5 +1,6 @@
 #include "c6/messages.hpp"
 #include "c6/city_command_requests.hpp"
+#include "c6/starting_grants.hpp"
 
 #include "c6/city_transfer.hpp"
 #include "c6/message_stream.hpp"
@@ -139,6 +140,16 @@ void parameters() {
 void purchases() {
     Fixture f;
     const auto& d = f.cache.definitions;
+    const req::Hash buildings[]{initialization::MakeHash("BUILDING_A"), initialization::MakeHash("BUILDING_B")};
+    const req::Hash districts[]{initialization::MakeHash("DISTRICT_A")};
+    const req::Definitions catalog{d.grants, buildings, districts};
+    check(catalog.BuildingSize() == 2 && catalog.GetBuildingCount() == 2 &&
+        catalog.DistrictSize() == 1 && catalog.GetDistrictCount() == 1 &&
+        catalog.BuildingAt(1) == &buildings[1] && !catalog.BuildingAt(2) &&
+        catalog.DistrictAt(0) == districts && !catalog.DistrictAt(UINT32_MAX), "definition row bounds");
+    check(catalog.FindBuildingByName("BUILDING_B") == 1 && catalog.FindDistrictByName("DISTRICT_A") == 0 &&
+        catalog.FindBuildingByName("missing") == -1 && catalog.FindDistrictByName("missing") == -1 &&
+        d.FindBuildingIndex(100) == 2 && d.FindBuildingIndex(103) == -1, "named and indexed definitions");
     check(d.FindBuilding(0) == 0 && d.FindBuilding(100) == 2 && d.FindBuilding(103) == -1 &&
         d.FindDistrict(1) == 1 && d.FindDistrict(300) == 0 && d.FindDistrict(999) == -1,
         "index then hash, last equal hash wins");
@@ -654,40 +665,15 @@ void test_0x1fe2980() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x1fe2980";
 }
-// XP2 test 0x1fe4ad0
-void test_0x1fe4ad0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x1fe4ad0";
-}
 // XP2 test 0x2112720
 void test_0x2112720() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2112720";
 }
-// XP2 test 0x2907100
-void test_0x2907100() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2907100";
-}
-// XP2 test 0x28e1390
-void test_0x28e1390() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28e1390";
-}
 // XP2 test 0x2907730
 void test_0x2907730() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2907730";
-}
-// XP2 test 0x1fe8280
-void test_0x1fe8280() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x1fe8280";
-}
-// XP2 test 0x1fe2260
-void test_0x1fe2260() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x1fe2260";
 }
 #endif // XP2 scaffold
 
@@ -738,20 +724,10 @@ void test_0x1fe24e0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x1fe24e0";
 }
-// XP2 test 0x1fe2b00
-void test_0x1fe2b00() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x1fe2b00";
-}
 // XP2 test 0x2112780
 void test_0x2112780() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2112780";
-}
-// XP2 test 0x29070e0
-void test_0x29070e0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x29070e0";
 }
 // XP2 test 0x29ef780
 void test_0x29ef780() {
@@ -762,16 +738,6 @@ void test_0x29ef780() {
 void test_0x29ebbb0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x29ebbb0";
-}
-// XP2 test 0x1fe8270
-void test_0x1fe8270() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x1fe8270";
-}
-// XP2 test 0x1fe2250
-void test_0x1fe2250() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x1fe2250";
 }
 #endif // XP2 scaffold
 

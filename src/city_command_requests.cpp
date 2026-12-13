@@ -1,4 +1,5 @@
 #include "c6/city_command_requests.hpp"
+#include "c6/starting_grants.hpp"
 
 #include "c6/city_transfer.hpp"
 #include "c6/message_stream.hpp"
@@ -33,6 +34,51 @@ void ReadHeader(std::istream& input, Hash& modifiers) {
 }
 
 } // namespace
+
+// Linux XP2 RVA 0x1fe4ad0
+const Hash* Definitions::BuildingAt(Hash index) const {
+    return index < buildings.size() ? &buildings[index] : nullptr;
+}
+
+// Linux XP2 RVA 0x2907100
+Id Definitions::FindBuildingByName(const char* name) const {
+    return FindBuilding(initialization::MakeHash(name));
+}
+
+// Linux XP2 RVA 0x1fe8280
+Hash Definitions::BuildingSize() const {
+    return static_cast<Hash>(buildings.size());
+}
+
+// Linux XP2 RVA 0x1fe2260
+Hash Definitions::GetBuildingCount() const {
+    return BuildingSize();
+}
+
+// Linux XP2 RVA 0x1fe2b00
+const Hash* Definitions::DistrictAt(Hash index) const {
+    return index < districts.size() ? &districts[index] : nullptr;
+}
+
+// Linux XP2 RVA 0x29070e0
+Id Definitions::FindDistrictByName(const char* name) const {
+    return FindDistrict(initialization::MakeHash(name));
+}
+
+// Linux XP2 RVA 0x1fe8270
+Hash Definitions::DistrictSize() const {
+    return static_cast<Hash>(districts.size());
+}
+
+// Linux XP2 RVA 0x1fe2250
+Hash Definitions::GetDistrictCount() const {
+    return DistrictSize();
+}
+
+// Linux XP2 RVA 0x28e1390
+Id Definitions::FindBuildingIndex(Hash value) const {
+    return FindBuilding(value);
+}
 
 // Linux XP2 RVA 0x1ffb960
 Id Definitions::FindBuilding(Hash value) const {
@@ -213,7 +259,7 @@ bool Purchase::Read(const Inputs& in) {
     const auto& defs = in.definitions;
     if (auto it = a.find(key::building); it != a.end()) {
         kind = 1;
-        const auto found = defs.FindBuilding(it->second);
+        const auto found = defs.FindBuildingIndex(it->second);
         if (found == -1) return false;
         index = found;
     } else if (auto it = a.find(key::unit); it != a.end()) {
@@ -600,33 +646,13 @@ c6::city_command_requests::Definitions::iterator c6::city_command_requests::Defi
 c6::city_command_requests::Definitions::const_iterator c6::city_command_requests::Definitions::end() const {
     throw "TODO: reconstruct 0x1fe2980";
 }
-// XP2 pending 0x1fe4ad0
-const GameCore::Definition::Building * c6::city_command_requests::Definitions::At(uint32_t index) const {
-    throw "TODO: reconstruct 0x1fe4ad0";
-}
 // XP2 pending 0x2112720
 const GameCore::Definition::Building * c6::city_command_requests::Definitions::AtRow(int32_t rowid) const {
     throw "TODO: reconstruct 0x2112720";
 }
-// XP2 pending 0x2907100
-const GameCore::Definition::Building * c6::city_command_requests::Definitions::Find(const char * t) const {
-    throw "TODO: reconstruct 0x2907100";
-}
-// XP2 pending 0x28e1390
-int32_t c6::city_command_requests::Definitions::FindIndex(uint32_t uiHashOrIndex) const {
-    throw "TODO: reconstruct 0x28e1390";
-}
 // XP2 pending 0x2907730
 int32_t c6::city_command_requests::Definitions::FindIndex(const char * t) const {
     throw "TODO: reconstruct 0x2907730";
-}
-// XP2 pending 0x1fe8280
-uint32_t c6::city_command_requests::Definitions::size() const {
-    throw "TODO: reconstruct 0x1fe8280";
-}
-// XP2 pending 0x1fe2260
-uint32_t c6::city_command_requests::Definitions::GetCount() const {
-    throw "TODO: reconstruct 0x1fe2260";
 }
 #endif // XP2 scaffold
 
@@ -668,17 +694,9 @@ c6::city_command_requests::Definitions::iterator c6::city_command_requests::Defi
 c6::city_command_requests::Definitions::const_iterator c6::city_command_requests::Definitions::end() const {
     throw "TODO: reconstruct 0x1fe24e0";
 }
-// XP2 pending 0x1fe2b00
-const GameCore::Definition::District * c6::city_command_requests::Definitions::At(uint32_t index) const {
-    throw "TODO: reconstruct 0x1fe2b00";
-}
 // XP2 pending 0x2112780
 const GameCore::Definition::District * c6::city_command_requests::Definitions::AtRow(int32_t rowid) const {
     throw "TODO: reconstruct 0x2112780";
-}
-// XP2 pending 0x29070e0
-const GameCore::Definition::District * c6::city_command_requests::Definitions::Find(const char * t) const {
-    throw "TODO: reconstruct 0x29070e0";
 }
 // XP2 pending 0x29ef780
 int32_t c6::city_command_requests::Definitions::FindIndex(uint32_t uiHashOrIndex) const {
@@ -687,14 +705,6 @@ int32_t c6::city_command_requests::Definitions::FindIndex(uint32_t uiHashOrIndex
 // XP2 pending 0x29ebbb0
 int32_t c6::city_command_requests::Definitions::FindIndex(const char * t) const {
     throw "TODO: reconstruct 0x29ebbb0";
-}
-// XP2 pending 0x1fe8270
-uint32_t c6::city_command_requests::Definitions::size() const {
-    throw "TODO: reconstruct 0x1fe8270";
-}
-// XP2 pending 0x1fe2250
-uint32_t c6::city_command_requests::Definitions::GetCount() const {
-    throw "TODO: reconstruct 0x1fe2250";
 }
 #endif // XP2 scaffold
 

@@ -10,26 +10,43 @@ rva	implementation	test	status	limits
 0x2819760	c6::SetFocus::SetParameters	tests/city_commands.cpp focus	implemented	-
 0x2819790	c6::SetFocus::MakeRequest	tests/city_commands.cpp focus	implemented	-
 0x2819a10	c6::SetFocus::UpdatesEndTurnBlockingState	tests/city_commands.cpp focus	implemented	-
+0x2819a20	c6::SetFocus::EditParameters	tests/city_commands.cpp registration	implemented	-
+0x2819a30	c6::SetFocus::GetParameters	tests/city_commands.cpp registration	implemented	-
 0x281a790	c6::CityCommandRegistry::RegisterManageCitizen	tests/city_commands.cpp registration	implemented	-
 0x281a990	c6::ManageCitizen::CanStart	tests/city_commands.cpp recorded_citizen	implemented	-
 0x281a9d0	c6::ManageCitizen::Start	tests/city_commands.cpp recorded_citizen	implemented	Guard missing map plot. Supplied report delivery.
 0x281ab30	c6::ManageCitizen::SetParameters	tests/city_commands.cpp recorded_citizen	implemented	-
 0x281ab60	c6::ManageCitizen::MakeRequest	tests/city_commands.cpp recorded_citizen	implemented	-
 0x281ad00	c6::ManageCitizen::UpdatesEndTurnBlockingState	tests/city_commands.cpp recorded_citizen	implemented	-
+0x281ad10	c6::ManageCitizen::EditParameters	tests/city_commands.cpp registration	implemented	-
+0x281ad20	c6::ManageCitizen::GetParameters	tests/city_commands.cpp registration	implemented	-
+0x281ada0	c6::CityCommandRegistry::Get	tests/city_commands.cpp registration	implemented	-
+0x281adc0	c6::CityCommandRegistry::Edit	tests/city_commands.cpp registration	implemented	-
+0x281ade0	c6::CityCommandRegistry::RegisterComponent	tests/city_commands.cpp registration	implemented	-
+0x281ae60	c6::CityCommandRegistry::CreateComponent	tests/city_commands.cpp registration	implemented	-
+0x281af70	c6::CityCommandRegistry::Initialize	tests/city_commands.cpp registration	implemented	-
+0x281afa0	c6::CityCommandRegistry::Uninitialize	tests/city_commands.cpp registration	implemented	-
+0x281afb0	c6::CityCommandRegistry::Reset	tests/city_commands.cpp registration	implemented	-
+0x281afc0	c6::CityCommandRegistry::RegisterCommands	tests/city_commands.cpp registration	implemented	-
 0x281afd0	c6::CityCommandRegistry::UnregisterCommands	tests/city_commands.cpp registration	implemented	-
+0x281b030	c6::CityCommandRegistry::GetHandler	tests/city_commands.cpp registration	implemented	Also guards malformed indices.
 0x281b050	c6::CityCommandRegistry::GetHandler	tests/city_commands.cpp registration	implemented	Also guards malformed IDs.
+0x281b070	c6::CityCommandRegistry::GetHandlerFromHash	tests/city_commands.cpp registration	implemented	-
 0x281b0a0	c6::CityCommandRegistry::GetHandlerFromHash	tests/city_commands.cpp registration	implemented	-
 0x281b0d0	c6::CityCommandRegistry::GetHandlerIDFromHash	tests/city_commands.cpp registration	implemented	-
 0x281b130	c6::CityCommandRegistry::GetHash	tests/city_commands.cpp registration	implemented	-
 0x281b1b0	c6::CityCommandManager::Start	tests/city_commands.cpp registration, recorded_citizen, swaps, tests/purchase.cpp CheckDispatch, tests/city_transfer.cpp rebellion	implemented	Supplied blocker delivery. Saved owner if Destroy retires the city. Local result in place of native void.
 0x281b230	c6::CityCommandManager::CanStart	tests/city_commands.cpp registration, recorded_citizen, swaps, tests/purchase.cpp CheckDispatch, tests/city_transfer.cpp rebellion	implemented	Supplied pause flag and decoded parameters. Unsupported slots reject.
 0x281b3e0	c6::CityCommandRegistry::Register	tests/city_commands.cpp registration	implemented	-
+0x281b4d0	c6::CityCommandRegistry::CityCommandRegistry	tests/city_commands.cpp registration	implemented	-
 0x281eaa0	c6::CityCommandRegistry::RegisterSwapTileOwner	tests/city_commands.cpp registration	implemented	-
 0x281ec80	c6::SwapTileOwner::CanStart	tests/city_commands.cpp swaps	implemented	Supplied map. Preview leaves results untouched.
 0x281edf0	c6::SwapTileOwner::Start	tests/city_commands.cpp swaps	implemented	Uses existing partial AnnexPlot via SwapPlotFromCity.
 0x281eeb0	c6::SwapTileOwner::SetParameters	tests/city_commands.cpp swaps	implemented	-
 0x281ef60	c6::SwapTileOwner::MakeRequest	tests/city_commands.cpp swaps	implemented	-
 0x281f0f0	c6::SwapTileOwner::UpdatesEndTurnBlockingState	tests/city_commands.cpp swaps	implemented	-
+0x281f100	c6::SwapTileOwner::EditParameters	tests/city_commands.cpp registration	implemented	-
+0x281f110	c6::SwapTileOwner::GetParameters	tests/city_commands.cpp registration	implemented	-
 0x281ff00	c6::CityCommandRegistry::RegisterDestroy	tests/city_commands.cpp registration	implemented	-
 0x286f3e0	c6::CityCitizens::IsPlotWorked	tests/city_commands.cpp coordinate_workers, recorded_citizen	implemented	Strictly positive worker total at the coordinate.
 0x286f3f0	c6::CityCitizens::GetPlotWorkers	tests/city_commands.cpp coordinate_workers	implemented	Coordinates use the parent city and supplied map.
