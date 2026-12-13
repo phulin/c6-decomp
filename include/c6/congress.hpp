@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/game_components.hpp"
 #include "c6/growth.hpp"
 #include "c6/random.hpp"
 
@@ -106,6 +107,11 @@ struct Player {
 
     stats::Stats* statistics = nullptr; // Borrowed, backed by this player.
 
+    static void Register(components::PlayerManager&, const char*, components::Factory);
+    static const Player* Get(const components::PlayerManager&, Int);
+    static const Player* Get(const components::PlayerManager&, const components::PlayerComponents*);
+    static Player* Edit(components::PlayerManager&, Int);
+    static Player* Edit(components::PlayerManager&, components::PlayerComponents*);
     void Initialize(Int owner, bool participant, BonusTables);
     void Uninitialize();
     void Reset(BonusTables);
@@ -142,20 +148,10 @@ struct Player {
 #if 0 // XP2 scaffold
 // GameCore::Player::Congress
 public:
-    // XP2 declaration 0x2a65990  stock game-access
-    static const GameCore::Player::Congress & Get(GameCore::PlayerTypes ePlayer);
-    // XP2 declaration 0x2a659c0  stock game-access
-    static const GameCore::Player::Congress & Get(const GameCore::Player::IInstance * pkPlayer);
     // XP2 declaration 0x2a659e0
     static const GameCore::Player::Congress & Get(const GameCore::Player::IInstance & kPlayer);
-    // XP2 declaration 0x2a65a00  stock game-access
-    static GameCore::Player::Congress & Edit(GameCore::PlayerTypes ePlayer);
-    // XP2 declaration 0x2a65a30  stock game-access
-    static GameCore::Player::Congress & Edit(GameCore::Player::IInstance * pkPlayer);
     // XP2 declaration 0x2a65a50
     static GameCore::Player::Congress & Edit(GameCore::Player::IInstance & kPlayer);
-    // XP2 declaration 0x2a65a70
-    static void Register(const char * pszComponentID, GameCore::Player::CreateComponentFunc kFunc);
     // XP2 declaration 0x2a65ae0
     static GameCore::Player::Congress * Create();
     // XP2 declaration 0x2a65b50
@@ -172,6 +168,15 @@ public:
     // XP2 declaration 0x2a66f70
     AutoVariableString toString() const;
 #endif // XP2 scaffold
+};
+
+// The roster slot borrows the state used for ballots and favor accounting.
+struct PlayerBinding final : components::PlayerComponent {
+    Manager& session;
+    Player* state = nullptr;
+    explicit PlayerBinding(Manager& manager) : session(manager) {}
+    void InitializePlayer(Int id) override;
+    void Uninitialize() override { state = nullptr; }
 };
 
 struct ResolutionEffect { Int option; std::string modifier; };
@@ -196,10 +201,23 @@ struct ResolutionDefinition {
     Hash hash;
     bool injection = false;
     std::optional<Int> earliest{}, latest{}; // Resolved chronology indices.
-    std::string validator{};
+    std::optional<std::string> validator{};
     TargetKind kind = TargetKind::player;
     std::vector<ResolutionEffect> effects{};
     std::string type{};
+    std::optional<std::string> earliest_name{}, latest_name{};
+    Hash earliest_hash = UINT32_MAX, latest_hash = UINT32_MAX;
+
+    [[nodiscard]] Hash GetTypeHash() const;
+    [[nodiscard]] const char* GetTypeName() const;
+    [[nodiscard]] const char* GetResolutionType() const;
+    [[nodiscard]] const char* GetEarliestEra() const;
+    [[nodiscard]] Hash GetEarliestEraHash() const;
+    [[nodiscard]] const char* GetLatestEra() const;
+    [[nodiscard]] Hash GetLatestEraHash() const;
+    [[nodiscard]] bool IsInjectionOnly() const;
+    [[nodiscard]] const char* GetValidationLua() const;
+    [[nodiscard]] const std::vector<ResolutionEffect>& GetEffects() const;
 
     [[nodiscard]] Hash GetTargetKindHash() const;
     [[nodiscard]] Int GetCollectionIndex() const;
@@ -226,10 +244,6 @@ public:
     void SetDatabaseRowId(int32 rowId);
     // XP2 declaration 0x22fc1a0
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x203c670  stock catalog-id
-    uint32 GetTypeHash() const;
-    // XP2 declaration 0x231dd20  stock catalog-id
-    const char * GetTypeName() const;
     // No separate body
     const char * GetAILuaTargetChooser() const;
     // XP2 declaration 0x2214980
@@ -240,10 +254,6 @@ public:
     uint32 GetAITargetChooserHash() const;
     // XP2 declaration 0x22149e0
     void SetAITargetChooser(const char * aITargetChooser);
-    // XP2 declaration 0x2c4f1e0  stock definition
-    const char * GetEarliestEra() const;
-    // XP2 declaration 0x2c4f210  stock definition
-    uint32 GetEarliestEraHash() const;
     // XP2 declaration 0x2214a60
     void SetEarliestEra(const char * earliestEra);
     // XP2 declaration 0x280cd60
@@ -254,22 +264,14 @@ public:
     const char * GetEffect2Description() const;
     // XP2 declaration 0x2214b40
     void SetEffect2Description(const char * effect2Description);
-    // XP2 declaration 0x2c4f380  stock definition
-    bool IsInjectionOnly() const;
     // XP2 declaration 0x226b1f0
     void SetIsInjectionOnly(bool injectionOnly);
-    // XP2 declaration 0x2c4f220  stock definition
-    const char * GetLatestEra() const;
-    // XP2 declaration 0x2c4f250  stock definition
-    uint32 GetLatestEraHash() const;
     // XP2 declaration 0x2214bb0
     void SetLatestEra(const char * latestEra);
     // XP2 declaration 0x295e110
     const char * GetName() const;
     // XP2 declaration 0x2214c30
     void SetName(const char * name);
-    // XP2 declaration 0x2104310  stock definition
-    const char * GetResolutionType() const;
     // XP2 declaration 0x280cd30
     uint32 GetResolutionTypeHash() const;
     // XP2 declaration 0x2214c50
@@ -278,16 +280,12 @@ public:
     const char * GetTargetKind() const;
     // XP2 declaration 0x2214c90
     void SetTargetKind(const char * targetKind);
-    // XP2 declaration 0x2c5f5f0  stock definition
-    const char * GetValidationLua() const;
     // XP2 declaration 0x2214cd0
     void SetValidationLua(const char * validationLua);
     // No separate body
     const GameCore::Definition::CongressAiChangeReferenceCollection & GetAiChangeCollectionReference() const;
     // XP2 declaration 0x231f4e0
     void SetAiChangeCollectionReference(GameCore::Definition::CongressAiChangeReferenceCollection && aiChangeCollectionReference);
-    // XP2 declaration 0x242c460  stock definition
-    const GameCore::Definition::ResolutionEffectReferenceCollection & GetEffects() const;
     // XP2 declaration 0x231f7d0
     void SetEffects(GameCore::Definition::ResolutionEffectReferenceCollection && effects);
     // XP2 declaration 0x231dcf0
@@ -746,6 +744,10 @@ struct Resolution {
     TargetKind definition_kind = TargetKind::unspecified;
 
     Resolution();
+    Resolution(const Resolution&);
+    Resolution(Resolution&&) noexcept;
+    Resolution& operator=(const Resolution&) = default;
+    Resolution& operator=(Resolution&&) noexcept = default;
     explicit Resolution(Int type, TargetKind = TargetKind::player);
     void InitializeTarget(TargetKind kind = TargetKind::unspecified);
     [[nodiscard]] Int GetResolutionType() const;
@@ -773,10 +775,6 @@ struct Resolution {
 public:
     // XP2 declaration 0x2c4f4c0
     ~Resolution();
-    // XP2 declaration 0x2c50470  stock constructor
-    Resolution(const GameCore::Congress::Resolution &);
-    // XP2 declaration 0x2c50530  stock constructor
-    Resolution(GameCore::Congress::Resolution &&);
     // XP2 declaration 0x2c50ec0
     GameCore::Congress::Resolution & operator=(const GameCore::Congress::Resolution &);
     // XP2 declaration 0x2c542a0
@@ -831,6 +829,10 @@ struct Discussion : Policy {
     std::vector<Int> choices{};
 
     Discussion();
+    Discussion(const Discussion&);
+    Discussion(Discussion&&) noexcept;
+    Discussion& operator=(const Discussion&) = default;
+    Discussion& operator=(Discussion&&) noexcept = default;
     Discussion(Int target, Int proposer);
     // Convenience for fixtures with a prepopulated ballot.
     Discussion(Int target, Int proposer, Int type, std::vector<Int> options = {},
@@ -844,12 +846,8 @@ struct Discussion : Policy {
 #if 0 // XP2 scaffold
 // GameCore::Congress::Discussion
 public:
-    // XP2 declaration 0x2c4f560  stock constructor
-    Discussion(const GameCore::Congress::Discussion &);
     // XP2 declaration 0x2c4f630
     ~Discussion();
-    // XP2 declaration 0x2c50970  stock constructor
-    Discussion(GameCore::Congress::Discussion &&);
     // No separate body
     Types::Vector<GameCore::DiscussionTypes, Types::LinearAlloc::Default<1, 0> > GetAvailableActions() const;
     // XP2 declaration 0x2c4e4d0
@@ -879,6 +877,12 @@ struct Emergency {
     Slots scores{};
     std::vector<std::string> strings{};
 
+    Emergency();
+    Emergency(const Emergency&);
+    Emergency& operator=(const Emergency&) = default;
+    Emergency(Int target, Int type, Int start = -1, Int end = -1, bool complete = false,
+              bool expired = false, std::vector<Int> members = {}, std::optional<Int> duration = {});
+    [[nodiscard]] Hash GetNumGoals() const;
     [[nodiscard]] std::span<const Hash>::iterator GetDataEnd() const;
     [[nodiscard]] Int GetTarget() const;
     [[nodiscard]] bool IsComplete() const;
@@ -909,20 +913,14 @@ struct Emergency {
 #if 0 // XP2 scaffold
 // GameCore::Emergency::Instance
 public:
-    // XP2 declaration 0x2938d80  stock constructor
-    Emergency();
     // XP2 declaration 0x2938ee0
     ~Emergency();
     // XP2 declaration 0x2939c50
     GameCore::Emergency::Instance & operator=(const GameCore::Emergency::Instance &);
-    // XP2 declaration 0x2939f20  stock constructor
-    Emergency(const GameCore::Emergency::Instance &);
     // XP2 declaration 0x21d5ab0
     Types::Vector<GameCore::PlayerTypes, Types::LinearAlloc::Default<1, 0> >::const_iterator begin() const;
     // XP2 declaration 0x21d5ac0
     Types::Vector<GameCore::PlayerTypes, Types::LinearAlloc::Default<1, 0> >::const_iterator end() const;
-    // XP2 declaration 0x272ece0  stock game-access
-    uint GetNumGoals() const;
     // XP2 declaration 0x272ecf0
     bool GetStatus(uint uIndex) const;
 #endif // XP2 scaffold
@@ -953,6 +951,14 @@ enum class Signal { regular_start, regular_ready, special_start, special_ready, 
                     closed, notify_results, remove_effects, resolved, apply_resolution };
 
 struct Manager {
+    Manager();
+    static const Manager* Get(const components::Game&);
+    [[nodiscard]] const ResolutionDefinition* At(Hash index) const;
+    [[nodiscard]] Hash size() const;
+    [[nodiscard]] Hash GetCount() const;
+
+    std::uint64_t archive_id = 0x55ffff;
+    Int accumulate_start_votes = 0, established_turns = 0;
     Rules rules{};
     bool has_player_manager = true;
     std::map<Int, Player> players;
@@ -1057,12 +1063,8 @@ private:
 #if 0 // XP2 scaffold
 // GameCore::Congress::Manager
 public:
-    // XP2 declaration 0x2c49cc0  stock game-access
-    static const GameCore::Congress::Manager & Get();
     // XP2 declaration 0x2c49d80
     static GameCore::Congress::Manager * CreateComponent();
-    // XP2 declaration 0x2c49df0  stock constructor
-    Manager();
     // XP2 declaration 0x2c4a260
     // XP2 declaration 0x2c4a310
     virtual ~Manager();  // virtual slot 0
@@ -1107,8 +1109,6 @@ public:
     c6::congress::Manager::const_iterator end() const;
     // No separate body
     c6::congress::Manager::const_iterator cend() const;
-    // XP2 declaration 0x2036950  stock catalog-lookup
-    const GameCore::Definition::Resolution * At(uint32_t index) const;
     // XP2 declaration 0x210e3d0
     const GameCore::Definition::Resolution * AtRow(int32_t rowid) const;
     // No separate body
@@ -1117,10 +1117,6 @@ public:
     int32_t FindIndex(uint32_t) const;
     // No separate body
     int32_t FindIndex(const char *) const;
-    // XP2 declaration 0x2052700  stock catalog-lookup
-    uint32_t size() const;
-    // XP2 declaration 0x203a8e0  stock catalog-lookup
-    uint32_t GetCount() const;
 #endif // XP2 scaffold
 };
 

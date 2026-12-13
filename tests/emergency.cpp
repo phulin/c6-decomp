@@ -5,7 +5,7 @@
 #include "c6/relations.hpp"
 #include "c6/deals.hpp"
 #include "c6/healing.hpp"
-#include "c6/turn.hpp"
+#include "c6/world_turn.hpp"
 
 #include <iostream>
 #include <limits>
@@ -64,6 +64,43 @@ struct Fixture {
         return e;
     }
 };
+
+void test_manager_access() {
+    namespace cc = c6::components;
+    c6::congress::Manager session;
+    c6::diplomacy::Manager diplomacy;
+    Events events;
+    Manager manager(session, diplomacy);
+    check(session.emergency_manager == &manager && !manager.EditParent() &&
+          manager.signals.empty() && manager.triggers.empty() && manager.score_handles.empty() &&
+          !manager.destroyed && !manager.player_turn, "initial emergency state");
+    cc::Context context;
+    cc::Game game(context, {});
+    check(!Manager::Get(game), "missing emergency manager");
+    game.AddComponent(std::make_unique<cc::EmergencyComponent>(manager), "EmergencyManager");
+    game.emergency_index = 0;
+    check(Manager::Get(game) == &manager, "emergency manager is the live component");
+    manager.Initialize(&events);
+    check(manager.EditParent() == &events, "event parent bound by initialization");
+    manager.Uninitialize();
+}
+
+void test_definition_access() {
+    c6::congress::Manager session;
+    c6::diplomacy::Manager diplomacy;
+    Manager manager(session, diplomacy);
+    check(!manager.size() && !manager.At(0) && !manager.Find(0), "empty emergency catalog");
+    auto& first = manager.definitions[0];
+    auto& last = manager.definitions[1];
+    first.hash = 1;
+    last.hash = 0xff001122;
+    check(manager.GetCount() == 2 && manager.size() == 2 && manager.At(0) == &first &&
+          manager.At(1) == &last && !manager.At(2) && !manager.At(UINT32_MAX), "unsigned index bounds");
+    check(manager.Find(1) == &last && manager.Find(0xff001122) == &last && !manager.Find(2) &&
+          !manager.Find(UINT32_MAX), "dense indices take precedence over matching hashes");
+    first.hash = 2;
+    check(manager.Find(2) == &first, "hash search starts at count");
+}
 
 void test_instance() {
     Fixture f;
@@ -952,6 +989,8 @@ void test_sources() {
 
 int main() {
     try {
+        test_manager_access();
+        test_definition_access();
         test_instance();
         test_triggers();
         test_score_events();
@@ -1019,35 +1058,15 @@ void test_0x2621230() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2621230";
 }
-// XP2 test 0x203bad0
-void test_0x203bad0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x203bad0";
-}
 // XP2 test 0x228d160
 void test_0x228d160() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x228d160";
 }
-// XP2 test 0x2159810
-void test_0x2159810() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2159810";
-}
 // XP2 test 0x214f0b0
 void test_0x214f0b0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x214f0b0";
-}
-// XP2 test 0x22c55d0
-void test_0x22c55d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x22c55d0";
-}
-// XP2 test 0x2938820
-void test_0x2938820() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2938820";
 }
 #endif // XP2 scaffold
 
@@ -1062,20 +1081,10 @@ void test_0x293a520() {
 
 #if 0 // XP2 scaffold
 // GameCore::Emergency::Manager
-// XP2 test 0x292a390
-void test_0x292a390() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x292a390";
-}
 // XP2 test 0x292a450
 void test_0x292a450() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x292a450";
-}
-// XP2 test 0x292a4c0
-void test_0x292a4c0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x292a4c0";
 }
 // XP2 test 0x292a620
 void test_0x292a620() {
@@ -1091,11 +1100,6 @@ void test_0x292a680() {
 void test_0x292d0c0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x292d0c0";
-}
-// XP2 test 0x292b2c0
-void test_0x292b2c0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x292b2c0";
 }
 // XP2 test 0x2931400
 void test_0x2931400() {

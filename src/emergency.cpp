@@ -6,6 +6,7 @@
 #include "c6/deals.hpp"
 #include "c6/healing.hpp"
 #include "c6/fortify.hpp"
+#include "c6/world_turn.hpp"
 
 #include <algorithm>
 #include <limits>
@@ -323,6 +324,36 @@ Int Emergency::GetPlayerTier(Int player) const {
 
 namespace c6::emergency {
 
+// Linux XP2 RVA 0x292a390
+const Manager* Manager::Get(const components::Game& game) {
+    const auto* slot = dynamic_cast<const components::EmergencyComponent*>(game.GetComponentByIndex(game.emergency_index));
+    return slot ? &slot->manager : nullptr;
+}
+
+// Linux XP2 RVA 0x292b2c0
+Events* Manager::EditParent() { return events; }
+
+// Linux XP2 RVA 0x203bad0
+const Definition* Manager::At(Hash index) const {
+    if (index >= size()) return nullptr;
+    const auto it = definitions.find(static_cast<Int>(index));
+    return it == definitions.end() ? nullptr : &it->second;
+}
+
+// Linux XP2 RVA 0x2159810
+const Definition* Manager::Find(Hash value) const {
+    if (value < size()) return At(value);
+    for (const auto& [id, def] : definitions)
+        if (def.hash == value && value != UINT32_MAX) return &def;
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x22c55d0
+Hash Manager::size() const { return static_cast<Hash>(definitions.size()); }
+
+// Linux XP2 RVA 0x2938820
+Hash Manager::GetCount() const { return size(); }
+
 // Linux XP2 RVA 0x242d850
 Int Manager::FindEmergencyIndex(Hash value) const {
     const auto id = static_cast<Int>(value);
@@ -413,6 +444,7 @@ void score_assets(Manager& m, const ScoreSource& source, Count count) {
 }
 } // namespace
 
+// Linux XP2 RVA 0x292a4c0
 Manager::Manager(congress::Manager& session, diplomacy::Manager& game)
     : congress(session), diplomacy(game) {
     if (session.emergency_manager) throw std::logic_error("duplicate emergency manager");
@@ -841,7 +873,7 @@ void Manager::DoTurn(Int turn) {
 // Linux XP2 RVA 0x2930e40
 void Manager::ApplyFunctionToMatchingEmergencies(Int type, const std::function<void(Instance&)>& fn) {
     for (auto& e : congress.emergencies.entries)
-        if (!e.goals.empty() && e.type == type && !e.complete && e.end != -1) fn(e);
+        if (e.GetNumGoals() && e.type == type && !e.complete && e.end != -1) fn(e);
 }
 
 namespace {
@@ -1028,7 +1060,7 @@ void Manager::Initialize(Events* parent) {
     if (destroyed) destroyed();
     if (player_turn) player_turn();
     disconnect(score_handles);
-    triggers.resize(definitions.size() * 2);
+    triggers.resize(GetCount() * 2);
     std::size_t index = 0;
     for (const auto& [id, def] : definitions) {
         const Int type = id;
@@ -1475,29 +1507,13 @@ c6::emergency::Manager::iterator c6::emergency::Manager::end() {
 c6::emergency::Manager::const_iterator c6::emergency::Manager::end() const {
     throw "TODO: reconstruct 0x2621230";
 }
-// XP2 pending 0x203bad0
-const GameCore::Definition::EmergencyAlliance * c6::emergency::Manager::At(uint32_t index) const {
-    throw "TODO: reconstruct 0x203bad0";
-}
 // XP2 pending 0x228d160
 const GameCore::Definition::EmergencyAlliance * c6::emergency::Manager::AtRow(int32_t rowid) const {
     throw "TODO: reconstruct 0x228d160";
 }
-// XP2 pending 0x2159810
-const GameCore::Definition::EmergencyAlliance * c6::emergency::Manager::Find(uint32_t uiHashOrIndex) const {
-    throw "TODO: reconstruct 0x2159810";
-}
 // XP2 pending 0x214f0b0
 const GameCore::Definition::EmergencyAlliance * c6::emergency::Manager::Find(const char * t) const {
     throw "TODO: reconstruct 0x214f0b0";
-}
-// XP2 pending 0x22c55d0
-uint32_t c6::emergency::Manager::size() const {
-    throw "TODO: reconstruct 0x22c55d0";
-}
-// XP2 pending 0x2938820
-uint32_t c6::emergency::Manager::GetCount() const {
-    throw "TODO: reconstruct 0x2938820";
 }
 #endif // XP2 scaffold
 
@@ -1511,17 +1527,9 @@ c6::emergency::EmergencySignal::EmergencySignal() {
 
 #if 0 // XP2 scaffold
 // GameCore::Emergency::Manager
-// XP2 pending 0x292a390
-const GameCore::Emergency::Manager & c6::emergency::Manager::Get() {
-    throw "TODO: reconstruct 0x292a390";
-}
 // XP2 pending 0x292a450
 GameCore::Emergency::Manager * c6::emergency::Manager::CreateComponent() {
     throw "TODO: reconstruct 0x292a450";
-}
-// XP2 pending 0x292a4c0
-c6::emergency::Manager::Manager() {
-    throw "TODO: reconstruct 0x292a4c0";
 }
 // XP2 pending 0x292a620
 c6::emergency::Manager::~Manager() {
@@ -1534,10 +1542,6 @@ c6::emergency::Manager::~Manager() {
 // XP2 pending 0x292d0c0
 const GameCore::Game::Instance * c6::emergency::Manager::GetParent() const {
     throw "TODO: reconstruct 0x292d0c0";
-}
-// XP2 pending 0x292b2c0
-GameCore::Game::Instance * c6::emergency::Manager::EditParent() {
-    throw "TODO: reconstruct 0x292b2c0";
 }
 // XP2 pending 0x2931400
 void c6::emergency::Manager::CheckNuclearStart(const GameCore::Player::Instance * pTarget, const GameCore::PlotCoord &, const GameCore::Definition::EmergencyAllianceReference & kEmergency) {

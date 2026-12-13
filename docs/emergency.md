@@ -1,6 +1,6 @@
 # Emergency alliances and competitions
 
-The [manager and instance records](functions/emergency.tsv) cover 120 Linux
+The [manager and instance records](functions/emergency.tsv) cover 128 Linux
 XP2 addresses. Another [20 records](functions/emergency_requirements.tsv)
 cover membership and score requirements. The [manager tests](../tests/emergency.cpp)
 and [requirement tests](../tests/emergency_requirements.cpp) use synthetic
@@ -8,6 +8,15 @@ state. No live emergency comparison or recorded gameplay replay was
 performed.
 
 ## Ownership and scheduling
+
+The game's `EmergencyManager` factory can return a `components::EmergencyComponent`
+that borrows the manager below. `Manager::Get` resolves the registered game
+slot. `EditParent` returns the bound event source used by the simulator.
+Supply dense indices starting at zero for the native collection queries.
+`Find` treats unsigned values below the row count as indices and searches
+for a matching type hash otherwise. The simulator reserves `UINT32_MAX`
+for rows without a supplied hash. The direct tests exercise these branches
+with synthetic rows.
 
 Construct one `emergency::Manager` with references to the game's
 `congress::Manager` and `diplomacy::Manager`. Keep both at stable addresses

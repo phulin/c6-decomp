@@ -1,8 +1,21 @@
 # World Congress and diplomatic favor
 
-The [function records](functions/congress.tsv) cover 586 implemented Linux XP2 addresses. The ballot supports all 16 target kinds handled by `Resolution::InitializeTarget`. The 228 addresses for order handling include 49 instances of the same search predicate and 16 empty submission templates. The resource hash helper at `0x2954890` is also covered by [deal messages](functions/deal_messages.tsv). The typed methods share C++ bodies with addresses listed in `TargetKind` declaration order. The records identify the corresponding target class and direct test.
+The [function records](functions/congress.tsv) cover 613 implemented Linux XP2 addresses. The ballot supports all 16 target kinds handled by `Resolution::InitializeTarget`. The 228 addresses for order handling include 49 instances of the same search predicate and 16 empty submission templates. The resource hash helper at `0x2954890` is also covered by [deal messages](functions/deal_messages.tsv). The typed methods share C++ bodies with addresses listed in `TargetKind` declaration order. The records identify the corresponding target class and direct test.
 
 ## State and hooks
+
+Supply a `components::CongressComponent` for the game factory named `WorldCongress`
+and a `congress::PlayerBinding` for the player factory named `Congress`. Both
+borrow the same session. During player initialization the binding selects
+the session's player record. Keep the session and that record alive until
+the slot is unbound. `Manager::Get`, `Player::Get` and `Player::Edit` resolve
+the registered indices within one game. The adapter returns null for an
+unbound slot. Player bonus tables still require `Player::Initialize`.
+
+The resolution catalog keeps optional era names and raw hashes separately
+from the resolved chronology indices used for admission. An absent
+validator returns null. A supplied empty string still reaches the callback
+because the branch at `0x2c569b1` checks the pointer.
 
 Keep one `congress::Manager` across sessions. The existing `world::Congress` owns the interval, era gate, session counters and disabled segments. Its world turn awards favor to alive majors before advancing the counters. Supply the manager with the current game turn, live segment hash, era chronology, ordered alive majors, player map, initialized definitions and emergency instances. The phase-start argument is compared with the two Congress segment hashes only when neither segment is live. In that case it can produce the closing event and per-major results notifications.
 

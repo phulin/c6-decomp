@@ -161,6 +161,12 @@ struct Manager {
 
     // Initialize a supplied emergency in insertion order, including duration
     // and hostility for the existing Congress ballot implementation.
+    static const Manager* Get(const components::Game&);
+    [[nodiscard]] Events* EditParent();
+    [[nodiscard]] const Definition* At(Hash index) const;
+    [[nodiscard]] const Definition* Find(Hash hash_or_index) const;
+    [[nodiscard]] Hash size() const;
+    [[nodiscard]] Hash GetCount() const;
     [[nodiscard]] Int FindEmergencyIndex(Hash value) const;
     Instance& add(Int target, Int type);
     void StartEmergency(Int target, Int type, Int turn, const std::function<void(Instance&)>& setup);
@@ -282,38 +288,24 @@ public:
     c6::emergency::Manager::const_iterator end() const;
     // No separate body
     c6::emergency::Manager::const_iterator cend() const;
-    // XP2 declaration 0x203bad0  stock catalog-lookup
-    const GameCore::Definition::EmergencyAlliance * At(uint32_t index) const;
     // XP2 declaration 0x228d160
     const GameCore::Definition::EmergencyAlliance * AtRow(int32_t rowid) const;
-    // XP2 declaration 0x2159810  stock catalog-lookup
-    const GameCore::Definition::EmergencyAlliance * Find(uint32_t uiHashOrIndex) const;
     // XP2 declaration 0x214f0b0
     const GameCore::Definition::EmergencyAlliance * Find(const char * t) const;
     // No separate body
     int32_t FindIndex(const char *) const;
-    // XP2 declaration 0x22c55d0  stock catalog-lookup
-    uint32_t size() const;
-    // XP2 declaration 0x2938820  stock catalog-lookup
-    uint32_t GetCount() const;
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Emergency::Manager
 public:
-    // XP2 declaration 0x292a390  stock game-access
-    static const GameCore::Emergency::Manager & Get();
     // XP2 declaration 0x292a450
     static GameCore::Emergency::Manager * CreateComponent();
-    // XP2 declaration 0x292a4c0  stock constructor
-    Manager();
     // XP2 declaration 0x292a620
     // XP2 declaration 0x292a680
     virtual ~Manager();  // virtual slot 0
     // XP2 declaration 0x292d0c0
     const GameCore::Game::Instance * GetParent() const;
-    // XP2 declaration 0x292b2c0  stock game-access
-    GameCore::Game::Instance * EditParent();
 private:
     // XP2 declaration 0x2931400
     void CheckNuclearStart(const GameCore::Player::Instance * pTarget, const GameCore::PlotCoord &, const GameCore::Definition::EmergencyAllianceReference & kEmergency);

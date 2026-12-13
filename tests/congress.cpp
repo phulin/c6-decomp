@@ -8,7 +8,7 @@
 #include "c6/starting_grants.hpp"
 #include "c6/stats.hpp"
 #include "c6/trade_operations.hpp"
-#include "c6/turn.hpp"
+#include "c6/world_turn.hpp"
 
 #include <iostream>
 #include <limits>
@@ -29,6 +29,142 @@ Manager fixture() {
     for (auto id : m.alive_majors) m.players[id].id = id;
     m.current_turn = 121;
     return m;
+}
+
+void test_registered_congress() {
+    namespace cc = c6::components;
+    Manager session;
+    check(!session.accumulate_start_votes && !session.established_turns &&
+          session.last_regular == -1 && session.last_special == -1 && session.archive_id == 0x55ffff &&
+          session.history.empty() && session.discussions.empty() && session.resolutions.empty() &&
+          session.resolutions_for_injection.empty() && !session.GetParent(), "initial congress state");
+
+    cc::Context context;
+    cc::XP2Game game(context, [&](cc::Group, std::string_view name) -> cc::Factory {
+        if (name == "Congress") return [&] { return std::make_unique<PlayerBinding>(session); };
+        return [] { return std::make_unique<cc::Component>(); };
+    });
+    check(!Manager::Get(game), "missing game slot");
+    game.congress_index = 1;
+    game.AddComponent(std::make_unique<cc::Component>(), "Other");
+    game.AddComponent(std::make_unique<cc::CongressComponent>(session), "WorldCongress");
+    check(Manager::Get(game) == &session, "live world congress");
+
+    auto& roster = game.CreatePlayerManager();
+    check(roster.congress_index == 2, "XP2 Congress registration order");
+    Player::Register(roster, "Congress", [&] { return std::make_unique<PlayerBinding>(session); });
+    check(roster.entries.size() == 3 && roster.congress_index == 2, "registration replaces same slot");
+    auto& owner = roster.roster[3];
+    check(!Player::Get(roster, 3) && !Player::Edit(roster, &owner), "missing player slot");
+    for (const auto& row : roster.entries) owner.AddComponent(row.create());
+    owner.EditComponentByIndex(roster.congress_index)->InitializePlayer(3);
+    auto& ballot = session.players.at(3);
+    check(Player::Get(roster, &owner) == &ballot && Player::Edit(roster, 3) == &ballot &&
+          ballot.id == 3, "registered player shares the ballot");
+    Player::Edit(roster, &owner)->favor = 17;
+    check(Player::Get(roster, 3)->favor == 17 && ballot.favor == 17, "favor updates reach both views");
+    owner.EditComponentByIndex(roster.congress_index)->Uninitialize();
+    check(!Player::Get(roster, 3), "unbound player slot");
+}
+
+void test_definition_access() {
+    Manager session;
+    check(!session.size() && !session.At(0), "empty resolution collection");
+    session.definitions = {{0, 0xf0213344}, {1, 7}};
+    auto& row = session.definitions.front();
+    check(session.GetCount() == 2 && session.size() == 2 && session.At(0) == &row &&
+          session.At(1) == &session.definitions.back() && !session.At(2) && !session.At(UINT32_MAX),
+          "unsigned resolution index and count");
+    check(!row.GetEarliestEra() && !row.GetLatestEra() && !row.GetValidationLua() &&
+          !row.IsInjectionOnly(), "absent optional resolution properties");
+    row.type = "RES_TEST";
+    row.injection = true;
+    row.earliest_name = "ERA_A";
+    row.latest_name = "ERA_B";
+    row.earliest_hash = 0x80000002;
+    row.latest_hash = 0x90000001;
+    row.validator = "";
+    row.effects.push_back({1, "MOD"});
+    check(row.GetTypeHash() == 0xf0213344 && row.GetTypeName() == row.type.c_str() &&
+          row.GetResolutionType() == row.GetTypeName() && row.IsInjectionOnly(), "resolution identity");
+    check(row.GetEarliestEra() == row.earliest_name->c_str() && row.GetEarliestEraHash() == 0x80000002 &&
+          row.GetLatestEra() == row.latest_name->c_str() && row.GetLatestEraHash() == 0x90000001 &&
+          row.GetValidationLua() && !*row.GetValidationLua() && &row.GetEffects() == &row.effects,
+          "borrowed names, present empty validator, raw era hashes and effects");
+    session.alive_majors = {3};
+    Int calls = 0;
+    session.validate_targets = [&](const ResolutionDefinition& definition, Int id, const auto& choices) {
+        check(&definition == &row && id == 3, "validate the owning row for this voter");
+        ++calls;
+        return choices;
+    };
+    Resolution ballot(0);
+    ballot.FindResolutionOptions(session, row);
+    row.validator.reset();
+    ballot.FindResolutionOptions(session, row);
+    check(calls == 1, "only a missing validator skips processor dispatch");
+}
+
+void test_ballot_construction() {
+    Resolution r(9, TargetKind::building);
+    r.winner = 4;
+    r.options[63] = 3;
+    r.votes[1] = 14;
+    Resolution copied(r);
+    check(copied.type == 9 && copied.winner == 4 && copied.options == r.options &&
+          copied.votes == r.votes && copied.target == r.target && r.target.use_count() == 2,
+          "resolution copy retains the target");
+    copied.votes[1] = 0;
+    Resolution moved(std::move(copied));
+    check(!copied.target && moved.target == r.target && r.target.use_count() == 2 &&
+          moved.type == 9 && moved.winner == 4 && moved.options[63] == 3 && moved.votes[1] == 0 &&
+          r.votes[1] == 14, "resolution move transfers ownership and preserves independent votes");
+    Resolution blank;
+    Resolution inactive(blank);
+    check(!inactive.target && inactive.type == -1, "copy without a target");
+
+    Discussion d(2, 7, 19, {3, 6}, 11, 1);
+    d.votes[63] = -4;
+    Discussion duplicate(d);
+    check(duplicate.choices == d.choices && duplicate.votes == d.votes &&
+          duplicate.proposer == 7 && duplicate.type == 19 && duplicate.target == 2 &&
+          duplicate.applied_turn == 11 && duplicate.passed == 1, "discussion copy includes policy");
+    duplicate.choices[0] = 8;
+    const auto* storage = duplicate.choices.data();
+    Discussion transferred(std::move(duplicate));
+    check(transferred.choices.data() == storage && transferred.choices.front() == 8 &&
+          transferred.votes[63] == -4 && transferred.proposer == 7 && transferred.type == 19 &&
+          transferred.target == 2 && transferred.applied_turn == 11 && transferred.passed == 1 &&
+          d.choices.front() == 3, "discussion move transfers independent choices");
+}
+
+void test_emergency_construction() {
+    Emergency original;
+    check(!original.GetNumGoals() && original.members.empty() && original.examined.empty() &&
+          original.data.empty() && original.strings.empty(), "empty emergency containers");
+    original.target = 5;
+    original.type = 9;
+    original.start = 12;
+    original.end = 14;
+    original.failed = true;
+    original.members = {7};
+    original.examined = {true, false};
+    original.goals = {false, true, true};
+    original.scores[7] = 100;
+    original.strings = {"test"};
+    original.data_type = 12;
+    original.data = {77};
+    Emergency copy(original);
+    original.members.clear();
+    original.goals.clear();
+    original.strings.front().clear();
+    original.data.clear();
+    original.examined.clear();
+    original.scores.fill(0);
+    check(copy.GetNumGoals() == 3 && !copy.goals.front() && copy.examined.front() &&
+          copy.members.front() == 7 && copy.scores[7] == 100 && copy.data_type == 12 &&
+          copy.data.front() == 77 && copy.strings.front() == "test" && copy.target == 5 &&
+          copy.type == 9 && copy.start == 12 && copy.end == 14 && copy.failed, "emergency value copy");
 }
 
 void test_manager_lifecycle() {
@@ -1089,7 +1225,8 @@ void test_sessions() {
           "proposer and target order");
     check(!m.GetWorldCongressHasDiscussions(), "missing emergency");
     auto& e = m.emergencies[{2,9}];
-    e = {2,9,100,-1,false,false,{0,2},12,true};
+    e = {2,9,100,-1,false,false,{0,2},12};
+    e.hostile = true;
     check(m.DiscussionToEmergency(m.discussions.front()) == &e &&
           m.GetWorldCongressHasDiscussions(), "pending discussion");
     e.expired = true;
@@ -1258,6 +1395,10 @@ void test_injections() {
 
 int main() {
     try {
+        test_registered_congress();
+        test_definition_access();
+        test_ballot_construction();
+        test_emergency_construction();
         test_manager_lifecycle();
         test_policy();
         test_activation();
@@ -1290,20 +1431,10 @@ int main() {
 
 #if 0 // XP2 scaffold
 // GameCore::Congress::Discussion
-// XP2 test 0x2c4f560
-void test_0x2c4f560() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2c4f560";
-}
 // XP2 test 0x2c4f630
 void test_0x2c4f630() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2c4f630";
-}
-// XP2 test 0x2c50970
-void test_0x2c50970() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2c50970";
 }
 // XP2 test 0x2c4e4d0
 void test_0x2c4e4d0() {
@@ -1319,20 +1450,10 @@ void test_0x2c4fec0() {
 
 #if 0 // XP2 scaffold
 // GameCore::Congress::Manager
-// XP2 test 0x2c49cc0
-void test_0x2c49cc0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2c49cc0";
-}
 // XP2 test 0x2c49d80
 void test_0x2c49d80() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2c49d80";
-}
-// XP2 test 0x2c49df0
-void test_0x2c49df0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2c49df0";
 }
 // XP2 test 0x2c4a260
 void test_0x2c4a260() {
@@ -1376,16 +1497,6 @@ void test_0x2c50a50() {
 void test_0x2c4f4c0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2c4f4c0";
-}
-// XP2 test 0x2c50470
-void test_0x2c50470() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2c50470";
-}
-// XP2 test 0x2c50530
-void test_0x2c50530() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2c50530";
 }
 // XP2 test 0x2c50ec0
 void test_0x2c50ec0() {
@@ -2194,25 +2305,10 @@ void test_0x203d640() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x203d640";
 }
-// XP2 test 0x2036950
-void test_0x2036950() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2036950";
-}
 // XP2 test 0x210e3d0
 void test_0x210e3d0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x210e3d0";
-}
-// XP2 test 0x2052700
-void test_0x2052700() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2052700";
-}
-// XP2 test 0x203a8e0
-void test_0x203a8e0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x203a8e0";
 }
 #endif // XP2 scaffold
 
@@ -2248,16 +2344,6 @@ void test_0x22fc1a0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x22fc1a0";
 }
-// XP2 test 0x203c670
-void test_0x203c670() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x203c670";
-}
-// XP2 test 0x231dd20
-void test_0x231dd20() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x231dd20";
-}
 // XP2 test 0x2214980
 void test_0x2214980() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -2272,16 +2358,6 @@ void test_0x2037af0() {
 void test_0x22149e0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x22149e0";
-}
-// XP2 test 0x2c4f1e0
-void test_0x2c4f1e0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2c4f1e0";
-}
-// XP2 test 0x2c4f210
-void test_0x2c4f210() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2c4f210";
 }
 // XP2 test 0x2214a60
 void test_0x2214a60() {
@@ -2308,25 +2384,10 @@ void test_0x2214b40() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2214b40";
 }
-// XP2 test 0x2c4f380
-void test_0x2c4f380() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2c4f380";
-}
 // XP2 test 0x226b1f0
 void test_0x226b1f0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x226b1f0";
-}
-// XP2 test 0x2c4f220
-void test_0x2c4f220() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2c4f220";
-}
-// XP2 test 0x2c4f250
-void test_0x2c4f250() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2c4f250";
 }
 // XP2 test 0x2214bb0
 void test_0x2214bb0() {
@@ -2343,11 +2404,6 @@ void test_0x2214c30() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2214c30";
 }
-// XP2 test 0x2104310
-void test_0x2104310() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2104310";
-}
 // XP2 test 0x280cd30
 void test_0x280cd30() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -2363,11 +2419,6 @@ void test_0x2214c90() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2214c90";
 }
-// XP2 test 0x2c5f5f0
-void test_0x2c5f5f0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2c5f5f0";
-}
 // XP2 test 0x2214cd0
 void test_0x2214cd0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -2377,11 +2428,6 @@ void test_0x2214cd0() {
 void test_0x231f4e0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x231f4e0";
-}
-// XP2 test 0x242c460
-void test_0x242c460() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x242c460";
 }
 // XP2 test 0x231f7d0
 void test_0x231f7d0() {
@@ -2397,11 +2443,6 @@ void test_0x231dcf0() {
 
 #if 0 // XP2 scaffold
 // GameCore::Emergency::Instance
-// XP2 test 0x2938d80
-void test_0x2938d80() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2938d80";
-}
 // XP2 test 0x2938ee0
 void test_0x2938ee0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -2411,11 +2452,6 @@ void test_0x2938ee0() {
 void test_0x2939c50() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2939c50";
-}
-// XP2 test 0x2939f20
-void test_0x2939f20() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2939f20";
 }
 // XP2 test 0x21d5ab0
 void test_0x21d5ab0() {
@@ -2427,11 +2463,6 @@ void test_0x21d5ac0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x21d5ac0";
 }
-// XP2 test 0x272ece0
-void test_0x272ece0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x272ece0";
-}
 // XP2 test 0x272ecf0
 void test_0x272ecf0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -2441,40 +2472,15 @@ void test_0x272ecf0() {
 
 #if 0 // XP2 scaffold
 // GameCore::Player::Congress
-// XP2 test 0x2a65990
-void test_0x2a65990() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a65990";
-}
-// XP2 test 0x2a659c0
-void test_0x2a659c0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a659c0";
-}
 // XP2 test 0x2a659e0
 void test_0x2a659e0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2a659e0";
 }
-// XP2 test 0x2a65a00
-void test_0x2a65a00() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a65a00";
-}
-// XP2 test 0x2a65a30
-void test_0x2a65a30() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a65a30";
-}
 // XP2 test 0x2a65a50
 void test_0x2a65a50() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2a65a50";
-}
-// XP2 test 0x2a65a70
-void test_0x2a65a70() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a65a70";
 }
 // XP2 test 0x2a65ae0
 void test_0x2a65ae0() {

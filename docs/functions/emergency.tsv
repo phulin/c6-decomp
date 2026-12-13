@@ -1,14 +1,20 @@
 rva	implementation	test	status	limits
+0x203bad0	c6::emergency::Manager::At	tests/emergency.cpp test_definition_access	implemented	Supplied dense indices and unique hashes. Linear hash search, UINT32_MAX represents an unset hash.
 0x206dd10	c6::congress::Emergency::GetData	tests/emergency.cpp test_instance	implemented	Returned span represents the typed iterator range
 0x206dd30	c6::congress::Emergency::GetDataEnd	tests/emergency.cpp test_instance	implemented	-
 0x206dd50	c6::congress::Emergency::GetTarget	tests/emergency.cpp test_instance	implemented	-
 0x208e950	c6::congress::Emergency::IsComplete	tests/emergency.cpp test_instance	implemented	-
 0x208e960	c6::congress::Emergency::GetType	tests/emergency.cpp test_instance	implemented	-
+0x2159810	c6::emergency::Manager::Find	tests/emergency.cpp test_definition_access	implemented	Supplied dense indices and unique hashes. Linear hash search, UINT32_MAX represents an unset hash.
+0x22c55d0	c6::emergency::Manager::size	tests/emergency.cpp test_definition_access	implemented	Supplied dense indices and unique hashes. Linear hash search, UINT32_MAX represents an unset hash.
 0x2427f30	c6::congress::Emergency::GetMemberPlayersEnd	tests/emergency.cpp test_instance	implemented	-
 0x242d850	c6::emergency::Manager::FindEmergencyIndex	tests/congress.cpp test_emergency_gold	implemented	Supplied definition indices and unique hashes
 0x2430320	c6::congress::Emergency::GetPlayerScore	tests/emergency.cpp test_scores	implemented	64 score slots
 0x272eb70	c6::congress::Emergency::GetStringData	tests/emergency.cpp test_instance	implemented	-
+0x292a390	c6::emergency::Manager::Get	tests/emergency.cpp test_manager_access	implemented	Per-game registry, missing or mismatched slots return null.
+0x292a4c0	c6::emergency::Manager::Manager	tests/emergency.cpp test_manager_access	implemented	Supplied Congress and diplomacy managers. Engine logging excluded.
 0x292a6a0	c6::emergency::Manager::Initialize	tests/emergency.cpp test_listeners	implemented	Supplied synchronous events and definition rows, trigger 0xf4a7407b uses external start
+0x292b2c0	c6::emergency::Manager::EditParent	tests/emergency.cpp test_manager_access	implemented	Parent represented by the bound game events.
 0x292b4b0	c6::emergency::Manager::AttachScoreListeners	tests/emergency.cpp test_listeners	implemented	Bound synchronous signals and stable score definitions
 0x292c000	c6::emergency::Manager::Uninitialize	tests/emergency.cpp test_listeners	implemented	Bound synchronous signals
 0x292c1b0	c6::emergency::Manager::DetachScoreListeners	tests/emergency.cpp test_listeners	implemented	Bound synchronous signals
@@ -116,6 +122,7 @@ rva	implementation	test	status	limits
 0x2936a50	c6::emergency::Manager::CheckReligiousProgress	tests/emergency.cpp test_religious	implemented	Supplied event and founded religion query
 0x29379b0	c6::congress::Emergency::HigherTopScore	tests/emergency.cpp test_instance	implemented	-
 0x2938290	c6::congress::Emergency::HigherBottomScore	tests/emergency.cpp test_instance	implemented	-
+0x2938820	c6::emergency::Manager::GetCount	tests/emergency.cpp test_definition_access	implemented	Supplied dense indices and unique hashes. Linear hash search, UINT32_MAX represents an unset hash.
 0x2939020	c6::emergency::EmergencySignal::EmergencySignal	tests/emergency.cpp test_effects	implemented	-
 0x2939630	c6::congress::Emergency::GetStartingTurn	tests/emergency.cpp test_instance	implemented	-
 0x2c4f5c0	c6::congress::Emergency::IsExpired	tests/emergency.cpp test_instance	implemented	-

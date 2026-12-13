@@ -327,7 +327,7 @@ void city_events() {
     f.wars.players[4].free_cities = true;
     check(!owner.ComputeCityWarmongerPoints(city, 4, war::formal, false), "free city exemption");
     congress::EmergencyStore emergencies;
-    emergencies.entries.push_back({.target = 1, .start = 10, .end = 16, .members = {0}});
+    emergencies.entries.emplace_back(1, -1, 10, 16).members = {0};
     f.state.emergencies = &emergencies;
     city.identity.original_owner = 0;
     check(!owner.ComputeCityWarmongerPoints(city, 1, war::emergency, false) &&

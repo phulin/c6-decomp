@@ -12,7 +12,7 @@
 #include "c6/stats.hpp"
 #include "c6/trade.hpp"
 #include "c6/trade_operations.hpp"
-#include "c6/turn.hpp"
+#include "c6/world_turn.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -74,6 +74,38 @@ bool PlayerSendOutGoldToEmergenciesOfType::Apply(const Player& player, const eme
 
 // Linux XP2 RVA 0x23dd8f0
 bool PlayerSendOutGoldToEmergenciesOfType::Remove(const Player&) const { return true; }
+
+void PlayerBinding::InitializePlayer(Int owner) {
+    state = &session.players[owner];
+    state->id = owner;
+}
+
+// Linux XP2 RVA 0x2a65a70
+void Player::Register(components::PlayerManager& manager, const char* name, components::Factory factory) {
+    manager.congress_index = manager.RegisterComponent(name, std::move(factory));
+}
+
+// Linux XP2 RVA 0x2a65990
+const Player* Player::Get(const components::PlayerManager& manager, Int id) {
+    return Get(manager, &manager.roster.at(id));
+}
+
+// Linux XP2 RVA 0x2a659c0
+const Player* Player::Get(const components::PlayerManager& manager, const components::PlayerComponents* owner) {
+    const auto* slot = dynamic_cast<const PlayerBinding*>(owner->GetComponentByIndex(manager.congress_index));
+    return slot ? slot->state : nullptr;
+}
+
+// Linux XP2 RVA 0x2a65a00
+Player* Player::Edit(components::PlayerManager& manager, Int id) {
+    return Edit(manager, &manager.roster.at(id));
+}
+
+// Linux XP2 RVA 0x2a65a30
+Player* Player::Edit(components::PlayerManager& manager, components::PlayerComponents* owner) {
+    auto* slot = dynamic_cast<PlayerBinding*>(owner->EditComponentByIndex(manager.congress_index));
+    return slot ? slot->state : nullptr;
+}
 
 // Linux XP2 RVA 0x2a66450
 void Player::Initialize(Int owner, bool participant, BonusTables tables) {
@@ -1132,6 +1164,12 @@ void Resolution::InitializeTarget(TargetKind kind) {
         target = std::make_shared<ResolutionTarget>(kind);
 }
 
+// Linux XP2 RVA 0x2c50470
+Resolution::Resolution(const Resolution&) = default;
+
+// Linux XP2 RVA 0x2c50530
+Resolution::Resolution(Resolution&&) noexcept = default;
+
 // Linux XP2 RVA 0x2c56520
 Resolution::Resolution() : type(-1) {
     options.fill(-1);
@@ -1294,7 +1332,8 @@ std::vector<Hash> StockValidation::CanUseResolutions(const Manager& manager,
 std::optional<std::vector<Hash>> StockValidation::Validate(
         const Manager& manager, const ResolutionDefinition& d, Int player,
         const std::vector<Hash>& input) const {
-    const auto& name = d.validator;
+    if (!d.validator) return std::nullopt;
+    const auto& name = *d.validator;
     std::vector<Hash> result;
     if (named(name, {"WC_Validate_BorderControl", "WC_Validate_MigrationTreaty",
                      "WC_Validate_ArmsControlTreaty", "WC_Validate_TradeTreaty",
@@ -1391,7 +1430,7 @@ std::optional<std::vector<Hash>> StockValidation::Validate(
 // Linux XP2 RVA 0x2c56970
 void Resolution::FindResolutionOptions(const Manager& manager, const ResolutionDefinition& d) {
     if (target) target->FindResolutionOptions(manager);
-    if (d.validator.empty()) return;
+    if (!d.GetValidationLua()) return;
     for (Int player : manager.alive_majors) {
         if (!target) throw std::logic_error("missing resolution target for validation");
         std::vector<Hash> choices;
@@ -1498,6 +1537,12 @@ Int Policy::GetPolicyType() const { return -1; }
 // Linux XP2 RVA 0x2c4fef0
 bool Policy::IsVotingAllowed(Hash) const { return false; }
 
+// Linux XP2 RVA 0x2c4f560
+Discussion::Discussion(const Discussion&) = default;
+
+// Linux XP2 RVA 0x2c50970
+Discussion::Discussion(Discussion&&) noexcept = default;
+
 // Linux XP2 RVA 0x2c4e3c0
 Discussion::Discussion() = default;
 
@@ -1550,6 +1595,40 @@ bool Policy::SetPlayerVotes(Int player, Int amount) {
     return true;
 }
 
+// Linux XP2 RVA 0x2938d80
+Emergency::Emergency() = default;
+
+// Linux XP2 RVA 0x2939f20
+Emergency::Emergency(const Emergency&) = default;
+
+Emergency::Emergency(Int target, Int type, Int start, Int end, bool complete, bool expired,
+                     std::vector<Int> members, std::optional<Int> duration)
+    : target(target), type(type), start(start), end(end), complete(complete), expired(expired),
+      members(std::move(members)), adjusted_duration(duration) {}
+
+// Linux XP2 RVA 0x272ece0
+Hash Emergency::GetNumGoals() const { return static_cast<Hash>(goals.size()); }
+
+// Linux XP2 RVA 0x2c49df0
+Manager::Manager() = default;
+
+// Linux XP2 RVA 0x2c49cc0
+const Manager* Manager::Get(const components::Game& game) {
+    const auto* slot = dynamic_cast<const components::CongressComponent*>(game.GetComponentByIndex(game.congress_index));
+    return slot ? &slot->manager : nullptr;
+}
+
+// Linux XP2 RVA 0x2036950
+const ResolutionDefinition* Manager::At(Hash index) const {
+    return index < size() ? &definitions[index] : nullptr;
+}
+
+// Linux XP2 RVA 0x2052700
+Hash Manager::size() const { return static_cast<Hash>(definitions.size()); }
+
+// Linux XP2 RVA 0x203a8e0
+Hash Manager::GetCount() const { return size(); }
+
 // Linux XP2 RVA 0x2c4a330
 void Manager::Initialize(Congress* world) {
     parent = world;
@@ -1560,7 +1639,7 @@ void Manager::Initialize(Congress* world) {
     discussions.clear();
     resolutions_for_injection.clear();
     history.clear();
-    for (const auto& def : definitions) history.try_emplace(def.id);
+    for (Hash i = 0; i < GetCount(); ++i) history.try_emplace(At(i)->GetCollectionIndex());
 }
 
 // Linux XP2 RVA 0x2c4a520
@@ -1668,6 +1747,42 @@ bool Manager::IsInSession() const {
 Int Manager::GetLastCongressTurn() const {
     return last_regular;
 }
+
+// Linux XP2 RVA 0x203c670
+Hash ResolutionDefinition::GetTypeHash() const { return hash; }
+
+// Linux XP2 RVA 0x231dd20
+const char* ResolutionDefinition::GetTypeName() const { return type.c_str(); }
+
+// Linux XP2 RVA 0x2104310
+const char* ResolutionDefinition::GetResolutionType() const { return type.c_str(); }
+
+// Linux XP2 RVA 0x2c4f1e0
+const char* ResolutionDefinition::GetEarliestEra() const {
+    return earliest_name ? earliest_name->c_str() : nullptr;
+}
+
+// Linux XP2 RVA 0x2c4f210
+Hash ResolutionDefinition::GetEarliestEraHash() const { return earliest_hash; }
+
+// Linux XP2 RVA 0x2c4f220
+const char* ResolutionDefinition::GetLatestEra() const {
+    return latest_name ? latest_name->c_str() : nullptr;
+}
+
+// Linux XP2 RVA 0x2c4f250
+Hash ResolutionDefinition::GetLatestEraHash() const { return latest_hash; }
+
+// Linux XP2 RVA 0x2c4f380
+bool ResolutionDefinition::IsInjectionOnly() const { return injection; }
+
+// Linux XP2 RVA 0x2c5f5f0
+const char* ResolutionDefinition::GetValidationLua() const {
+    return validator ? validator->c_str() : nullptr;
+}
+
+// Linux XP2 RVA 0x242c460
+const std::vector<ResolutionEffect>& ResolutionDefinition::GetEffects() const { return effects; }
 
 // Linux XP2 RVA 0x2038950
 Hash ResolutionDefinition::GetTargetKindHash() const {
@@ -2102,7 +2217,7 @@ void Manager::OnNewPhaseStarted(Int previous, Random& gameplay) {
         for (const auto& d : definitions) {
             if (d.earliest && *d.earliest > chronology) continue;
             if (d.latest && *d.latest < chronology) continue;
-            candidates.push_back(d.hash);
+            candidates.push_back(d.GetTypeHash());
         }
         // The engine starts with all bits set. Only a successful processor call
         // replaces that mask with the returned hashes, even for an empty result.
@@ -2118,7 +2233,7 @@ void Manager::OnNewPhaseStarted(Int previous, Random& gameplay) {
         std::vector<Int> pool, injections;
         for (const auto& d : definitions) {
             if (allowed && !admitted.contains(d.id)) continue;
-            (d.injection ? injections : pool).push_back(d.id);
+            (d.IsInjectionOnly() ? injections : pool).push_back(d.id);
         }
         const auto count = std::min<std::size_t>(2, pool.size());
         const auto draws = std::min(count + 1, pool.size());
@@ -2252,7 +2367,7 @@ void Manager::ApplyResolution(const Resolution& r) {
     if (!def) throw std::logic_error("missing resolution definition");
     const auto* key = r.GetResolutionTypeString();
     const auto value = r.GetTargetTypeString(*this);
-    for (const auto& effect : def->effects) {
+    for (const auto& effect : def->GetEffects()) {
         if (r.GetSelectedOption() == effect.option && attach_modifier)
             attach_modifier(effect.modifier, key, value, true);
     }
@@ -2288,17 +2403,9 @@ void Manager::OnPhaseEnded() {
 
 #if 0 // XP2 scaffold
 // GameCore::Congress::Discussion
-// XP2 pending 0x2c4f560
-c6::congress::Discussion::Discussion(const GameCore::Congress::Discussion &) {
-    throw "TODO: reconstruct 0x2c4f560";
-}
 // XP2 pending 0x2c4f630
 c6::congress::Discussion::~Discussion() {
     throw "TODO: reconstruct 0x2c4f630";
-}
-// XP2 pending 0x2c50970
-c6::congress::Discussion::Discussion(GameCore::Congress::Discussion &&) {
-    throw "TODO: reconstruct 0x2c50970";
 }
 // XP2 pending 0x2c4e4d0
 void c6::congress::Discussion::LogVotes(GameCore::Interfaces::ILogFile1 * log, GameCore::PlayerTypes player, int numVotes) {
@@ -2312,17 +2419,9 @@ void c6::congress::Discussion::LogOptionsChosen(GameCore::Interfaces::ILogFile1 
 
 #if 0 // XP2 scaffold
 // GameCore::Congress::Manager
-// XP2 pending 0x2c49cc0
-const GameCore::Congress::Manager & c6::congress::Manager::Get() {
-    throw "TODO: reconstruct 0x2c49cc0";
-}
 // XP2 pending 0x2c49d80
 GameCore::Congress::Manager * c6::congress::Manager::CreateComponent() {
     throw "TODO: reconstruct 0x2c49d80";
-}
-// XP2 pending 0x2c49df0
-c6::congress::Manager::Manager() {
-    throw "TODO: reconstruct 0x2c49df0";
 }
 // XP2 pending 0x2c4a260
 c6::congress::Manager::~Manager() {
@@ -2359,14 +2458,6 @@ c6::congress::Policy::Policy(GameCore::Congress::Policy &&) {
 // XP2 pending 0x2c4f4c0
 c6::congress::Resolution::~Resolution() {
     throw "TODO: reconstruct 0x2c4f4c0";
-}
-// XP2 pending 0x2c50470
-c6::congress::Resolution::Resolution(const GameCore::Congress::Resolution &) {
-    throw "TODO: reconstruct 0x2c50470";
-}
-// XP2 pending 0x2c50530
-c6::congress::Resolution::Resolution(GameCore::Congress::Resolution &&) {
-    throw "TODO: reconstruct 0x2c50530";
 }
 // XP2 pending 0x2c50ec0
 GameCore::Congress::Resolution & c6::congress::Resolution::operator=(const GameCore::Congress::Resolution &) {
@@ -3028,21 +3119,9 @@ c6::congress::Manager::iterator c6::congress::Manager::end() {
 c6::congress::Manager::const_iterator c6::congress::Manager::end() const {
     throw "TODO: reconstruct 0x203d640";
 }
-// XP2 pending 0x2036950
-const GameCore::Definition::Resolution * c6::congress::Manager::At(uint32_t index) const {
-    throw "TODO: reconstruct 0x2036950";
-}
 // XP2 pending 0x210e3d0
 const GameCore::Definition::Resolution * c6::congress::Manager::AtRow(int32_t rowid) const {
     throw "TODO: reconstruct 0x210e3d0";
-}
-// XP2 pending 0x2052700
-uint32_t c6::congress::Manager::size() const {
-    throw "TODO: reconstruct 0x2052700";
-}
-// XP2 pending 0x203a8e0
-uint32_t c6::congress::Manager::GetCount() const {
-    throw "TODO: reconstruct 0x203a8e0";
 }
 #endif // XP2 scaffold
 
@@ -3072,14 +3151,6 @@ void c6::congress::ResolutionDefinition::SetDatabaseRowId(int32 rowId) {
 void c6::congress::ResolutionDefinition::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22fc1a0";
 }
-// XP2 pending 0x203c670
-uint32 c6::congress::ResolutionDefinition::GetTypeHash() const {
-    throw "TODO: reconstruct 0x203c670";
-}
-// XP2 pending 0x231dd20
-const char * c6::congress::ResolutionDefinition::GetTypeName() const {
-    throw "TODO: reconstruct 0x231dd20";
-}
 // XP2 pending 0x2214980
 void c6::congress::ResolutionDefinition::SetAILuaTargetChooser(const char * aILuaTargetChooser) {
     throw "TODO: reconstruct 0x2214980";
@@ -3091,14 +3162,6 @@ uint32 c6::congress::ResolutionDefinition::GetAITargetChooserHash() const {
 // XP2 pending 0x22149e0
 void c6::congress::ResolutionDefinition::SetAITargetChooser(const char * aITargetChooser) {
     throw "TODO: reconstruct 0x22149e0";
-}
-// XP2 pending 0x2c4f1e0
-const char * c6::congress::ResolutionDefinition::GetEarliestEra() const {
-    throw "TODO: reconstruct 0x2c4f1e0";
-}
-// XP2 pending 0x2c4f210
-uint32 c6::congress::ResolutionDefinition::GetEarliestEraHash() const {
-    throw "TODO: reconstruct 0x2c4f210";
 }
 // XP2 pending 0x2214a60
 void c6::congress::ResolutionDefinition::SetEarliestEra(const char * earliestEra) {
@@ -3120,21 +3183,9 @@ const char * c6::congress::ResolutionDefinition::GetEffect2Description() const {
 void c6::congress::ResolutionDefinition::SetEffect2Description(const char * effect2Description) {
     throw "TODO: reconstruct 0x2214b40";
 }
-// XP2 pending 0x2c4f380
-bool c6::congress::ResolutionDefinition::IsInjectionOnly() const {
-    throw "TODO: reconstruct 0x2c4f380";
-}
 // XP2 pending 0x226b1f0
 void c6::congress::ResolutionDefinition::SetIsInjectionOnly(bool injectionOnly) {
     throw "TODO: reconstruct 0x226b1f0";
-}
-// XP2 pending 0x2c4f220
-const char * c6::congress::ResolutionDefinition::GetLatestEra() const {
-    throw "TODO: reconstruct 0x2c4f220";
-}
-// XP2 pending 0x2c4f250
-uint32 c6::congress::ResolutionDefinition::GetLatestEraHash() const {
-    throw "TODO: reconstruct 0x2c4f250";
 }
 // XP2 pending 0x2214bb0
 void c6::congress::ResolutionDefinition::SetLatestEra(const char * latestEra) {
@@ -3148,10 +3199,6 @@ const char * c6::congress::ResolutionDefinition::GetName() const {
 void c6::congress::ResolutionDefinition::SetName(const char * name) {
     throw "TODO: reconstruct 0x2214c30";
 }
-// XP2 pending 0x2104310
-const char * c6::congress::ResolutionDefinition::GetResolutionType() const {
-    throw "TODO: reconstruct 0x2104310";
-}
 // XP2 pending 0x280cd30
 uint32 c6::congress::ResolutionDefinition::GetResolutionTypeHash() const {
     throw "TODO: reconstruct 0x280cd30";
@@ -3164,10 +3211,6 @@ void c6::congress::ResolutionDefinition::SetResolutionType(const char * resoluti
 void c6::congress::ResolutionDefinition::SetTargetKind(const char * targetKind) {
     throw "TODO: reconstruct 0x2214c90";
 }
-// XP2 pending 0x2c5f5f0
-const char * c6::congress::ResolutionDefinition::GetValidationLua() const {
-    throw "TODO: reconstruct 0x2c5f5f0";
-}
 // XP2 pending 0x2214cd0
 void c6::congress::ResolutionDefinition::SetValidationLua(const char * validationLua) {
     throw "TODO: reconstruct 0x2214cd0";
@@ -3175,10 +3218,6 @@ void c6::congress::ResolutionDefinition::SetValidationLua(const char * validatio
 // XP2 pending 0x231f4e0
 void c6::congress::ResolutionDefinition::SetAiChangeCollectionReference(GameCore::Definition::CongressAiChangeReferenceCollection && aiChangeCollectionReference) {
     throw "TODO: reconstruct 0x231f4e0";
-}
-// XP2 pending 0x242c460
-const GameCore::Definition::ResolutionEffectReferenceCollection & c6::congress::ResolutionDefinition::GetEffects() const {
-    throw "TODO: reconstruct 0x242c460";
 }
 // XP2 pending 0x231f7d0
 void c6::congress::ResolutionDefinition::SetEffects(GameCore::Definition::ResolutionEffectReferenceCollection && effects) {
@@ -3192,10 +3231,6 @@ void c6::congress::ResolutionDefinition::ResolveProperties(Database::IDatabaseQu
 
 #if 0 // XP2 scaffold
 // GameCore::Emergency::Instance
-// XP2 pending 0x2938d80
-c6::congress::Emergency::Emergency() {
-    throw "TODO: reconstruct 0x2938d80";
-}
 // XP2 pending 0x2938ee0
 c6::congress::Emergency::~Emergency() {
     throw "TODO: reconstruct 0x2938ee0";
@@ -3203,10 +3238,6 @@ c6::congress::Emergency::~Emergency() {
 // XP2 pending 0x2939c50
 GameCore::Emergency::Instance & c6::congress::Emergency::operator=(const GameCore::Emergency::Instance &) {
     throw "TODO: reconstruct 0x2939c50";
-}
-// XP2 pending 0x2939f20
-c6::congress::Emergency::Emergency(const GameCore::Emergency::Instance &) {
-    throw "TODO: reconstruct 0x2939f20";
 }
 // XP2 pending 0x21d5ab0
 Types::Vector<GameCore::PlayerTypes, Types::LinearAlloc::Default<1, 0> >::const_iterator c6::congress::Emergency::begin() const {
@@ -3216,10 +3247,6 @@ Types::Vector<GameCore::PlayerTypes, Types::LinearAlloc::Default<1, 0> >::const_
 Types::Vector<GameCore::PlayerTypes, Types::LinearAlloc::Default<1, 0> >::const_iterator c6::congress::Emergency::end() const {
     throw "TODO: reconstruct 0x21d5ac0";
 }
-// XP2 pending 0x272ece0
-uint c6::congress::Emergency::GetNumGoals() const {
-    throw "TODO: reconstruct 0x272ece0";
-}
 // XP2 pending 0x272ecf0
 bool c6::congress::Emergency::GetStatus(uint uIndex) const {
     throw "TODO: reconstruct 0x272ecf0";
@@ -3228,33 +3255,13 @@ bool c6::congress::Emergency::GetStatus(uint uIndex) const {
 
 #if 0 // XP2 scaffold
 // GameCore::Player::Congress
-// XP2 pending 0x2a65990
-const GameCore::Player::Congress & c6::congress::Player::Get(GameCore::PlayerTypes ePlayer) {
-    throw "TODO: reconstruct 0x2a65990";
-}
-// XP2 pending 0x2a659c0
-const GameCore::Player::Congress & c6::congress::Player::Get(const GameCore::Player::IInstance * pkPlayer) {
-    throw "TODO: reconstruct 0x2a659c0";
-}
 // XP2 pending 0x2a659e0
 const GameCore::Player::Congress & c6::congress::Player::Get(const GameCore::Player::IInstance & kPlayer) {
     throw "TODO: reconstruct 0x2a659e0";
 }
-// XP2 pending 0x2a65a00
-GameCore::Player::Congress & c6::congress::Player::Edit(GameCore::PlayerTypes ePlayer) {
-    throw "TODO: reconstruct 0x2a65a00";
-}
-// XP2 pending 0x2a65a30
-GameCore::Player::Congress & c6::congress::Player::Edit(GameCore::Player::IInstance * pkPlayer) {
-    throw "TODO: reconstruct 0x2a65a30";
-}
 // XP2 pending 0x2a65a50
 GameCore::Player::Congress & c6::congress::Player::Edit(GameCore::Player::IInstance & kPlayer) {
     throw "TODO: reconstruct 0x2a65a50";
-}
-// XP2 pending 0x2a65a70
-void c6::congress::Player::Register(const char * pszComponentID, GameCore::Player::CreateComponentFunc kFunc) {
-    throw "TODO: reconstruct 0x2a65a70";
 }
 // XP2 pending 0x2a65ae0
 GameCore::Player::Congress * c6::congress::Player::Create() {

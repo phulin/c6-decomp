@@ -1,4 +1,5 @@
 rva	implementation	test	status	limits
+0x2036950	c6::congress::Manager::At	tests/congress.cpp test_definition_access	implemented	Supplied dense collection.
 0x20388e0	c6::congress::Manager::FindResolutionDefinition	tests/congress.cpp test_resolution_lookup	implemented	Supplied IDs and unique hashes, linear lookup in place of the sorted index.
 0x2038950	c6::congress::ResolutionDefinition::GetTargetKindHash	tests/congress.cpp test_resolution_lookup	implemented	-
 0x2038dc0	c6::congress::Discussion::GetDiscussionType	tests/congress.cpp test_policy	implemented	-
@@ -18,6 +19,8 @@ rva	implementation	test	status	limits
 0x203a080	c6::congress::Manager::SubmitResolutionDecisionFromUi	tests/congress.cpp test_decisions	implemented	Yield list position from a player order, diagnostic logging excluded.
 0x203a1f0	c6::congress::Manager::SubmitResolutionDecisionFromUi	tests/congress.cpp test_decisions	implemented	Governor list position from a player order, diagnostic logging excluded.
 0x203a360	c6::congress::Manager::SubmitResolutionDecisionFromUi	tests/congress.cpp test_decisions	implemented	Feature list position from a player order, diagnostic logging excluded.
+0x203a8e0	c6::congress::Manager::GetCount	tests/congress.cpp test_definition_access	implemented	Supplied dense collection.
+0x203c670	c6::congress::ResolutionDefinition::GetTypeHash	tests/congress.cpp test_definition_access	implemented	Supplied definition fields, names borrowed from the row.
 0x203c6b0	c6::congress::ResolutionDefinition::GetCollectionIndex	tests/congress.cpp test_resolution_lookup	implemented	-
 0x204b880	c6::congress::Manager::GetPossibleResolutionTargets	tests/congress.cpp test_decisions	implemented	District target, current ballot only.
 0x204b950	c6::congress::Manager::SubmitResolutionDecision	tests/congress.cpp test_decisions	implemented	District target value, diagnostic logging excluded.
@@ -133,6 +136,9 @@ rva	implementation	test	status	limits
 0x2051660	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	Yield SubmitResolutionDecisionFromUi predicate.
 0x2051690	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	Governor SubmitResolutionDecisionFromUi predicate.
 0x20516c0	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	Feature SubmitResolutionDecisionFromUi predicate.
+0x2052700	c6::congress::Manager::size	tests/congress.cpp test_definition_access	implemented	Supplied dense collection.
+0x2104310	c6::congress::ResolutionDefinition::GetResolutionType	tests/congress.cpp test_definition_access	implemented	Supplied definition fields, names borrowed from the row.
+0x231dd20	c6::congress::ResolutionDefinition::GetTypeName	tests/congress.cpp test_definition_access	implemented	Supplied definition fields, names borrowed from the row.
 0x2371690	c6::congress::TooltippedTrackedValue::Initialize	tests/congress.cpp test_victory_effect	implemented	Resolved effect arguments.
 0x2371890	c6::congress::TooltippedTrackedValue::UpdateTrackedValue	tests/congress.cpp test_victory_effect	implemented	Top-level diplomatic point steps, excluding localization.
 0x2371940	c6::congress::TooltippedTrackedValue::GetChangeAmount	tests/congress.cpp test_victory_effect	implemented	-
@@ -208,9 +214,11 @@ rva	implementation	test	status	limits
 0x242c2e0	c6::congress::Player::ChangeEmergencyMemberFavorModifier	tests/congress.cpp test_emergency_favor	implemented	-
 0x242c300	c6::congress::Player::ChangeEmergencyTargetFavorModifier	tests/congress.cpp test_emergency_favor	implemented	-
 0x242c340	c6::congress::Player::ChangeExtraFavorPerTurn	tests/congress.cpp test_favor_effects	implemented	-
+0x242c460	c6::congress::ResolutionDefinition::GetEffects	tests/congress.cpp test_definition_access	implemented	Supplied definition fields, names borrowed from the row.
 0x242c8f0	c6::congress::Player::ChangeSuzerainFavorByBonusType	tests/congress.cpp test_favor_effects	implemented	-
 0x242c930	c6::congress::Player::ChangeSuzerainFavorMultiplier	tests/congress.cpp test_favor_effects	implemented	-
 0x242c9b0	c6::congress::Player::ChangeSendTradeRouteByBonusTypeModifier	tests/congress.cpp test_lifecycle	implemented	Valid bonus type in initialized table.
+0x272ece0	c6::congress::Emergency::GetNumGoals	tests/congress.cpp test_emergency_construction	implemented	-
 0x27e3610	c6::congress::Player::GetDiplomaticFavorEnteringCongress	tests/congress.cpp test_lifecycle	implemented	-
 0x280cd40	c6::congress::Resolution::GetSelectedOption	tests/congress.cpp test_resolution	implemented	-
 0x280cdf0	c6::congress::Resolution::GetWinningPlayer	tests/congress.cpp test_targets	implemented	-
@@ -220,6 +228,8 @@ rva	implementation	test	status	limits
 0x280d040	c6::congress::Resolution::GetSelectedOption	tests/congress.cpp test_resolution	implemented	-
 0x280d0c0	c6::congress::Manager::GetLastSpecialCongressTurn	tests/congress.cpp test_manager_lifecycle	implemented	-
 0x2907860	c6::congress::Resolution::GetResolutionTypeString	tests/congress.cpp test_targets	implemented	-
+0x2938d80	c6::congress::Emergency::Emergency	tests/congress.cpp test_emergency_construction	implemented	Simulator scalar defaults and fixed score slots. Native default construction only initializes containers.
+0x2939f20	c6::congress::Emergency::Emergency	tests/congress.cpp test_emergency_construction	implemented	Simulator scalar defaults and fixed score slots. Native default construction only initializes containers.
 0x2951590	c6::congress::Manager::GetTargetHash	tests/congress.cpp test_decisions	implemented	Building target, supplied definition collection.
 0x2951810	c6::congress::Manager::GetTargetHash	tests/congress.cpp test_decisions	implemented	Feature target, supplied definition collection.
 0x2951890	c6::congress::Manager::GetTargetHash	tests/congress.cpp test_decisions	implemented	Resource target, supplied definition collection.
@@ -252,6 +262,11 @@ rva	implementation	test	status	limits
 0x295af50	c6::congress::GetTargetTypeHash	tests/congress.cpp test_decisions	implemented	GreatPersonClass target, dense definition rows.
 0x295b110	c6::congress::GetTargetTypeHash	tests/congress.cpp test_decisions	implemented	UnitPromotionClass target, dense definition rows.
 0x295b2d0	c6::congress::GetTargetTypeHash	tests/congress.cpp test_decisions	implemented	MinorCivBonus target, dense definition rows.
+0x2a65990	c6::congress::Player::Get	tests/congress.cpp test_registered_congress	implemented	Per-game player registry, borrowed Congress state. Unbound slots return null.
+0x2a659c0	c6::congress::Player::Get	tests/congress.cpp test_registered_congress	implemented	Per-game player registry, borrowed Congress state. Unbound slots return null.
+0x2a65a00	c6::congress::Player::Edit	tests/congress.cpp test_registered_congress	implemented	Per-game player registry, borrowed Congress state. Unbound slots return null.
+0x2a65a30	c6::congress::Player::Edit	tests/congress.cpp test_registered_congress	implemented	Per-game player registry, borrowed Congress state. Unbound slots return null.
+0x2a65a70	c6::congress::Player::Register	tests/congress.cpp test_registered_congress	implemented	Per-game player registry and supplied component factory.
 0x2a66450	c6::congress::Player::Initialize	tests/congress.cpp test_lifecycle	implemented	Supplied owner, participant flag and table bindings. Archive ID only.
 0x2a664f0	c6::congress::Player::Uninitialize	tests/congress.cpp test_lifecycle	implemented	-
 0x2a66500	c6::congress::Player::Reset	tests/congress.cpp test_lifecycle	implemented	Definition counts and shared envoy and route tables supplied.
@@ -270,6 +285,8 @@ rva	implementation	test	status	limits
 0x2be5280	c6::congress::Rules::GetMaxVoteswithFavor	tests/congress.cpp test_costs	implemented	Supported Economic speeds
 0x2be5c60	c6::congress::Player::GetEmergencyTargetFavorModifier	tests/congress.cpp test_emergency_favor	implemented	-
 0x2c0d770	c6::congress::Player::GetSendTradeRouteByBonusTypeModifier	tests/congress.cpp test_lifecycle	implemented	Valid bonus type in initialized table.
+0x2c49cc0	c6::congress::Manager::Get	tests/congress.cpp test_registered_congress	implemented	Per-game registry, missing or mismatched slots return null.
+0x2c49df0	c6::congress::Manager::Manager	tests/congress.cpp test_registered_congress	implemented	Gameplay state only. Engine logging and synchronization services excluded.
 0x2c4a330	c6::congress::Manager::Initialize	tests/congress.cpp test_manager_lifecycle	implemented	World binding dispatches player and phase signals
 0x2c4a520	c6::congress::Manager::EditParent	tests/congress.cpp test_manager_lifecycle	implemented	World Congress view
 0x2c4a590	c6::congress::Manager::Uninitialize	tests/congress.cpp test_manager_lifecycle	implemented	Detaches world binding
@@ -325,11 +342,20 @@ rva	implementation	test	status	limits
 0x2c4f010	c6::congress::Player::GetSuzerainFavorMultiplier	tests/congress.cpp test_favor_effects	implemented	-
 0x2c4f020	c6::congress::Player::GetSuzerainFavorByBonusType	tests/congress.cpp test_favor_effects	implemented	-
 0x2c4f0d0	c6::congress::Player::StoreDiplomaticFavorEnteringCongress	tests/congress.cpp test_player	implemented	-
+0x2c4f1e0	c6::congress::ResolutionDefinition::GetEarliestEra	tests/congress.cpp test_definition_access	implemented	Supplied definition fields, names borrowed from the row.
+0x2c4f210	c6::congress::ResolutionDefinition::GetEarliestEraHash	tests/congress.cpp test_definition_access	implemented	Supplied definition fields, names borrowed from the row.
+0x2c4f220	c6::congress::ResolutionDefinition::GetLatestEra	tests/congress.cpp test_definition_access	implemented	Supplied definition fields, names borrowed from the row.
+0x2c4f250	c6::congress::ResolutionDefinition::GetLatestEraHash	tests/congress.cpp test_definition_access	implemented	Supplied definition fields, names borrowed from the row.
+0x2c4f380	c6::congress::ResolutionDefinition::IsInjectionOnly	tests/congress.cpp test_definition_access	implemented	Supplied definition fields, names borrowed from the row.
 0x2c4f3e0	c6::congress::RemoveAtRandom	tests/congress.cpp test_regular	implemented	-
+0x2c4f560	c6::congress::Discussion::Discussion	tests/congress.cpp test_ballot_construction	implemented	Standard library ownership semantics, no native allocation hooks.
 0x2c4f950	c6::congress::Resolution::GetTargetTypeString	tests/congress.cpp test_targets	implemented	-
 0x2c4fed0	c6::congress::Discussion::GetPolicyType	tests/congress.cpp test_policy	implemented	-
 0x2c4fee0	c6::congress::Policy::GetPolicyType	tests/congress.cpp test_policy	implemented	-
 0x2c4fef0	c6::congress::Policy::IsVotingAllowed	tests/congress.cpp test_policy	implemented	-
+0x2c50470	c6::congress::Resolution::Resolution	tests/congress.cpp test_ballot_construction	implemented	Standard library ownership semantics, no native allocation hooks.
+0x2c50530	c6::congress::Resolution::Resolution	tests/congress.cpp test_ballot_construction	implemented	Standard library ownership semantics, no native allocation hooks.
+0x2c50970	c6::congress::Discussion::Discussion	tests/congress.cpp test_ballot_construction	implemented	Standard library ownership semantics, no native allocation hooks.
 0x2c55c90	c6::congress::Resolution::InitializeTarget	tests/congress.cpp test_targets	implemented	Uses the supplied definition kind for the sentinel hash
 0x2c56520	c6::congress::Resolution::Resolution	tests/congress.cpp test_targets	implemented	-
 0x2c565d0	c6::congress::Resolution::Resolution	tests/congress.cpp test_resolution, test_targets	implemented	Resolved definition target-kind hash supplied with ID
@@ -471,6 +497,7 @@ rva	implementation	test	status	limits
 0x2c5ef90	c6::congress::ResolutionTarget::GetPossibleResolutionTargetHashesFor	tests/congress.cpp test_targets	implemented	UnitOperation target, supplied dense collection
 0x2c5f030	c6::congress::ResolutionTarget::SetPossibleResolutionTargetsByHashFor	tests/congress.cpp test_targets	implemented	UnitOperation target, supplied dense collection
 0x2c5f1a0	c6::congress::ResolutionTarget::GetChosenTargetIndices	tests/congress.cpp test_targets	implemented	UnitOperation target, supplied dense collection
+0x2c5f5f0	c6::congress::ResolutionDefinition::GetValidationLua	tests/congress.cpp test_definition_access	implemented	Supplied definition fields, names borrowed from the row.
 0x2c61080	c6::congress::ResolutionTarget::SubmitTarget	tests/congress.cpp test_targets	implemented	Player target, matching concrete overload with a supplied index
 0x2c610a0	c6::congress::ResolutionTarget::SubmitTarget	tests/congress.cpp test_decisions	implemented	Religion base overload, dispatched on a kind mismatch.
 0x2c610d0	c6::congress::ResolutionTarget::SubmitTarget	tests/congress.cpp test_decisions	implemented	Resource base overload, dispatched on a kind mismatch.
