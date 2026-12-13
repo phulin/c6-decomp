@@ -1,0 +1,37 @@
+rva	implementation	test	status	limits
+0x1fe8220	c6::terrain::TerritoryStream::FeatureHashToIndex	tests/terrain.cpp territory_stream	implemented	Uses supplied feature definitions in collection order.
+0x2126370	c6::terrain::TerritoryStream::WriteFeatureCounts	tests/terrain.cpp territory_stream	implemented	Requires a count for each supplied feature definition.
+0x2129a70	c6::terrain::TerritoryStream::ReadFeatureCounts	tests/terrain.cpp territory_stream	implemented	Consumes counts for unknown features. Requires storage for known features.
+0x2ccf720	c6::terrain::Territory::GetRiverEdgeCount	tests/terrain.cpp territory_counts	implemented	-
+0x2ccf730	c6::terrain::Territory::GetTotalNaturalWonders	tests/terrain.cpp territory_counts	implemented	-
+0x2ccf760	c6::terrain::Territory::GetTotalFeatures	tests/terrain.cpp territory_counts	implemented	-
+0x2ccf770	c6::terrain::Territory::GetBoundaries	tests/terrain.cpp territory_latitudes	implemented	-
+0x2ccf780	c6::terrain::Territory::GetCentroid	tests/terrain.cpp territory_counts	implemented	-
+0x2d03e90	c6::terrain::Territory::Write	tests/terrain.cpp territory_stream	implemented	XP2 version 2. Supplied feature definitions, class hashes and CityStream localized text codec.
+0x2d03fc0	c6::terrain::Territory::Read	tests/terrain.cpp territory_stream	implemented	XP2 version 2 only. Same definitions and text codec as Write. Recomputes centroid for every nonzero count.
+0x2d04130	c6::terrain::Territory::Territory	tests/terrain.cpp territory_lifecycle	implemented	Owned members use C++ containers and string. Scalar defaults are local until initialization.
+0x2d04190	c6::terrain::Territory::~Territory	tests/terrain.cpp territory_lifecycle	implemented	C++ member destruction. No native allocator or localization instrumentation.
+0x2d041b0	c6::terrain::Territory::Initialize	tests/terrain.cpp territory_lifecycle	implemented	Uses supplied feature definitions and resolved terrain class.
+0x2d04210	c6::terrain::Territory::Reset	tests/terrain.cpp territory_lifecycle	implemented	Uses supplied feature definitions. Retains ID, coordinate sum and centroid.
+0x2d04280	c6::terrain::Territory::Uninitialize	tests/terrain.cpp territory_lifecycle	implemented	Uses supplied feature definitions.
+0x2d04290	c6::terrain::Territory::ChangeCentroid	tests/terrain.cpp territory_counts	implemented	-
+0x2d042c0	c6::terrain::Territory::ChangePlotCount	tests/terrain.cpp territory_counts	implemented	-
+0x2d042f0	c6::terrain::Territory::ChangeCoastalPlotCount	tests/terrain.cpp territory_counts	implemented	-
+0x2d04300	c6::terrain::Territory::ChangeCoastalHillMountainCount	tests/terrain.cpp territory_counts	implemented	-
+0x2d04310	c6::terrain::Territory::ChangeRiverEdgeCount	tests/terrain.cpp territory_counts	implemented	-
+0x2d04320	c6::terrain::Territory::ChangeNaturalWonderCount	tests/terrain.cpp territory_counts	implemented	-
+0x2d04330	c6::terrain::Territory::GetFeatureCount	tests/terrain.cpp territory_counts	implemented	Feature argument is a resolved definition index.
+0x2d04370	c6::terrain::Territory::ChangeFeatureCount	tests/terrain.cpp territory_counts	implemented	Feature argument is a resolved definition index.
+0x2d043c0	c6::terrain::Territory::SetIsLake	tests/terrain.cpp territory_counts	implemented	Omits unused terrain class lookup. The store is unconditional.
+0x2d043e0	c6::terrain::Territory::SetIsSea	tests/terrain.cpp territory_counts	implemented	Omits unused terrain class lookup. The store is unconditional.
+0x2d04400	c6::terrain::Territory::SetBoundaries	tests/terrain.cpp territory_latitudes	implemented	-
+0x2d04410	c6::terrain::Territory::GetTopAndBottomLatitudes	tests/terrain.cpp territory_latitudes	implemented	Uses supplied map. Vertical wrapping alone selects east and west with the grid height divisor.
+0x2d044f0	c6::terrain::Territory::GetMaxLatitude	tests/terrain.cpp territory_latitudes	implemented	Uses supplied map.
+0x2d04510	c6::terrain::Territory::GetMinLatitude	tests/terrain.cpp territory_latitudes	implemented	Uses supplied map.
+0x2d04540	c6::terrain::TerritoryBoundaries::TerritoryBoundaries	tests/terrain.cpp territory_latitudes	implemented	-
+0x2d1f470	c6::terrain::Territory::Territory	tests/terrain.cpp territory_lifecycle	implemented	Value copies of C++ vector and string.
+0x2d4f0b0	c6::terrain::TerritoryStream::WriteClass	tests/terrain.cpp territory_stream	implemented	Supplied terrain class hashes in resolved TerrainClass order.
+0x2d4f0e0	c6::terrain::TerritoryStream::ReadClass	tests/terrain.cpp territory_stream	implemented	Supplied terrain class hashes in resolved TerrainClass order.
+0x2d51170	c6::terrain::TerritoryStream::WriteIndexToHash	tests/terrain.cpp territory_stream	implemented	Supplied terrain class hashes in resolved TerrainClass order.
+0x2d511a0	c6::terrain::TerritoryStream::ClassHashToIndex	tests/terrain.cpp territory_stream	implemented	Supplied terrain class hashes in resolved TerrainClass order.
+0x2d51820	c6::terrain::TerritoryStream::ClassIndexToHash	tests/terrain.cpp territory_stream	implemented	Supplied terrain class hashes in resolved TerrainClass order.

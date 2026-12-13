@@ -1,5 +1,8 @@
 #include "terrain_fixture.hpp"
+#include "c6/city_stream.hpp"
 #include "c6/random_events.hpp"
+
+#include <sstream>
 
 namespace {
 void flood_protection() {
@@ -251,11 +254,251 @@ void feature_lists() {
     check(b.GetFeaturePlotList(f.p, out) && out.empty(), "present empty layout");
 }
 
+void territory_stream() {
+    Map map(4, 4, false, false);
+    const CityStream text{{map}, {}, {}, {}};
+    py::Definitions defs{};
+    defs.features = {{0xabcdu}, {0xdeadbeefu}};
+    const std::array<Hash, 4> classes{100, 200, 300, 0x74d79f02};
+    const TerritoryStream stream{defs, classes, text};
+    check(stream.ClassHashToIndex(2) == 2 && stream.ClassHashToIndex(200) == 1 &&
+          stream.ClassHashToIndex(123) == -1 && stream.ClassIndexToHash(3) == classes[3] &&
+          stream.ClassIndexToHash(200) == 200 && stream.ClassIndexToHash(123) == UINT32_MAX,
+          "terrain class lookup accepts indices and hashes and rejects missing keys");
+    check(stream.FeatureHashToIndex(1) == 1 && !stream.FeatureHashToIndex(0xabcdu) &&
+          stream.FeatureHashToIndex(123) == -1, "feature indices, hashes and missing keys");
+    std::stringstream types;
+    stream.WriteIndexToHash(types, 2);
+    stream.WriteClass(types, TerrainClass::none);
+    TerrainClass type;
+    stream.ReadClass(types, type);
+    check(type == TerrainClass::desert, "class hash written from index");
+    stream.ReadClass(types, type);
+    check(type == TerrainClass::none, "missing terrain class");
+
+    const std::array<Id, 2> counts{7, -8};
+    std::stringstream rows;
+    check(stream.WriteFeatureCounts(rows, counts), "write feature rows");
+    defs.features = {{0xdeadbeefu}, {0x1234u}};
+    std::array<Id, 2> values{12, 14};
+    check(stream.ReadFeatureCounts(rows, values) && values[0] == -8 && values[1] == 14 &&
+          rows.peek() == EOF, "consume unknown feature and update only matched rows");
+    defs.features = {{0xabcdu}, {0xdeadbeefu}};
+
+    Territory source;
+    source.Initialize(42, TerrainClass::water, defs);
+    source.plots = -3;
+    source.coastal = 2;
+    source.coastal_rough = 1;
+    source.river_edges = 5;
+    source.natural_wonders = 6;
+    source.total_features = 17;
+    source.SetIsLake(true);
+    source.boundaries.east = 11;
+    source.boundaries.north = 12;
+    source.boundaries.south = 13;
+    source.boundaries.west = 14;
+    source.sum = {-20, 16};
+    source.feature_counts = {7, -8};
+    source.SetName("Bay");
+    std::stringstream bytes;
+    check(source.Write(bytes, stream), "write territory");
+    std::string expected;
+    const auto word = [&](Hash value) {
+        for (unsigned shift = 0; shift < 32; shift += 8) expected += char(value >> shift);
+    };
+    for (Id value : {2, 42, 0x74d79f02, -3, 2, 1, 5, 6, 17}) word(value);
+    expected += char(1);
+    expected += char(0);
+    for (Id value : {11, 12, 13, 14, -20, 16, 2, 0xabcd, 7}) word(value);
+    word(0xdeadbeefu);
+    word(-8);
+    word(UINT32_MAX);
+    expected += char(1);
+    word(3);
+    expected += "Bay";
+    expected.append(2, char(0));
+    check(bytes.str() == expected, "XP2 version 2 field order, feature hashes and localized name");
+
+    defs.features = {{0xdeadbeefu}, {0x1234u}, {0xabcdu}};
+    Territory loaded;
+    loaded.SetIsSea(true);
+    bytes.put('!');
+    check(loaded.Read(bytes, stream) && bytes.get() == '!' && loaded.GetID() == 42 &&
+          loaded.primary == TerrainClass::water && loaded.plots == -3 && loaded.coastal == 2 &&
+          loaded.coastal_rough == 1 && loaded.river_edges == 5 && loaded.natural_wonders == 6 &&
+          loaded.total_features == 17 && loaded.IsLake() && !loaded.IsSea() &&
+          loaded.GetBoundaries() == source.GetBoundaries() && loaded.sum == source.sum &&
+          loaded.GetCentroid() == PlotCoord{6, -5} && loaded.GetName() == "Bay" &&
+          loaded.feature_counts == std::vector<Id>{-8, 0, 7},
+          "read remaps features, preserves separate total and divides even by a negative plot count");
+    loaded.plots = 0;
+    loaded.name.arguments.push_back({Id{18}, "size"});
+    std::stringstream named;
+    check(loaded.Write(named, stream) && source.Read(named, stream) &&
+          source.GetCentroid() == PlotCoord{-1, -1} && source.name.arguments.size() == 1 &&
+          source.name.arguments[0].name == "size" && std::get<Id>(source.name.arguments[0].value) == 18,
+          "zero plots invalidate the centroid and name arguments survive");
+    source.SetName("New");
+    check(source.name.arguments.empty(), "plain name replacement discards old arguments");
+    expected.front() = char(1);
+    std::istringstream old(expected);
+    bool rejected = false;
+    try {
+        source.Read(old, stream);
+    } catch (const std::runtime_error&) {
+        rejected = true;
+    }
+    check(rejected && old.tellg() == 4 && source.GetName().empty() &&
+          source.GetPrimaryTerrainClass() == TerrainClass::none,
+          "reject unsupported versions immediately after resetting the destination");
+}
+
+void territory_lifecycle() {
+    py::Definitions defs{};
+    defs.features.resize(3);
+    std::optional<Territory> storage(std::in_place);
+    auto& t = *storage;
+    check(t.feature_counts.empty() && t.GetName().empty() && t.sum == PlotCoord::Default() &&
+          t.GetCentroid() == PlotCoord::Default() && t.GetBoundaries() == TerritoryBoundaries{},
+          "construction initializes the owned members before reset");
+    t.Initialize(0x80000007u, TerrainClass::desert, defs);
+    check(t.GetID() == Id(0x80000007u) && t.GetPrimaryTerrainClass() == TerrainClass::desert &&
+          t.sum == PlotCoord{0, 0} && t.GetCentroid() == PlotCoord{-1, -1} &&
+          t.feature_counts == std::vector<Id>(3), "initialize preserves ID bits and sizes feature rows");
+    t.ChangePlotCount(2);
+    t.ChangeCentroid({13, -9});
+    t.ChangeCoastalPlotCount(4);
+    t.ChangeCoastalHillMountainCount(3);
+    t.ChangeRiverEdgeCount(5);
+    t.ChangeNaturalWonderCount(6);
+    t.ChangeFeatureCount(1, 7);
+    t.SetIsLake(true);
+    t.SetIsSea(true);
+    t.boundaries.north = 10;
+    t.SetName("A territory with an allocated name");
+    const Territory copy(t);
+    defs.features.resize(1);
+    t.Reset(defs);
+    check(t.GetID() == Id(0x80000007u) && t.GetPrimaryTerrainClass() == TerrainClass::none &&
+          t.sum == PlotCoord{13, -9} && t.GetCentroid() == PlotCoord{6, -4},
+          "reset preserves ID, centroid and sum");
+    const auto& edges = t.GetBoundaries();
+    check(!t.GetPlotCount() && !t.coastal && !t.coastal_rough && !t.GetRiverEdgeCount() &&
+          !t.GetTotalNaturalWonders() && !t.GetTotalFeatures() && !t.IsLake() && !t.IsSea() &&
+          t.GetName().empty() && t.feature_counts == std::vector<Id>{0} &&
+          !edges.north && !edges.south && !edges.east && !edges.west,
+          "reset clears counts, flags, edges and name and resizes to current definitions");
+    t.ChangeCentroid({-1, 4});
+    check(t.sum == PlotCoord{12, -5} && t.GetCentroid() == PlotCoord{6, -4},
+          "zero plots leave the previous centroid alone on coordinate change");
+    t.ChangePlotCount(0);
+    check(t.GetCentroid() == PlotCoord{-1, -1}, "zero plot delta still refreshes the centroid");
+    t.Initialize(9, TerrainClass::water, defs);
+    check(t.sum == PlotCoord{0, 0} && t.GetCentroid() == PlotCoord{-1, -1},
+          "initialize clears the previous coordinate sum");
+    t.ChangeFeatureCount(0, 1);
+    t.SetName("Basin");
+    defs.features.resize(2);
+    t.Uninitialize(defs);
+    check(t.GetID() == 9 && t.GetPrimaryTerrainClass() == TerrainClass::none && t.GetName().empty() &&
+          t.feature_counts == std::vector<Id>(2) && !t.GetTotalFeatures(), "uninitialize delegates to reset");
+    t.SetName("Release the stored string and vector");
+    storage.reset();
+    check(!storage && copy.GetID() == Id(0x80000007u) && copy.GetPrimaryTerrainClass() == TerrainClass::desert &&
+          copy.GetName() == "A territory with an allocated name" && copy.GetPlotCount() == 2 &&
+          copy.feature_counts == std::vector<Id>{0, 7, 0} && copy.GetTotalFeatures() == 7 &&
+          copy.coastal == 4 && copy.coastal_rough == 3 && copy.GetRiverEdgeCount() == 5 &&
+          copy.GetTotalNaturalWonders() == 6 && copy.IsLake() && copy.IsSea() &&
+          copy.GetBoundaries().north == 10 && copy.sum == PlotCoord{13, -9} &&
+          copy.GetCentroid() == PlotCoord{6, -4}, "copy owns its data after destruction of the original");
+}
+
+void territory_counts() {
+    py::Definitions defs{};
+    defs.features.resize(2);
+    Territory t;
+    t.Initialize(2, TerrainClass::mountain, defs);
+    const auto& center = t.GetCentroid();
+    t.ChangeCentroid({-7, 11});
+    t.ChangePlotCount(3);
+    check(center == PlotCoord{-2, 3}, "plot count uses accumulated coordinates with signed truncation");
+    t.ChangeCentroid({2, -20});
+    check(center == PlotCoord{-1, -3}, "coordinate change recomputes the stored centroid");
+    t.ChangePlotCount(-4);
+    t.ChangeCentroid({10, 2});
+    check(t.GetPlotCount() == -1 && center == PlotCoord{-1, -1}, "negative plot counts invalidate the centroid");
+    t.ChangePlotCount(3);
+    check(center == PlotCoord{2, -3}, "nonpositive counts retain the accumulated sum");
+
+    t.ChangeCoastalPlotCount(5);
+    t.ChangeCoastalPlotCount(-6);
+    t.ChangeCoastalHillMountainCount(2);
+    t.ChangeCoastalHillMountainCount(3);
+    t.ChangeRiverEdgeCount(INT32_MAX);
+    t.ChangeRiverEdgeCount(1);
+    t.ChangeNaturalWonderCount(-4);
+    t.ChangeNaturalWonderCount(1);
+    check(t.coastal == -1 && t.coastal_rough == 5 && t.GetRiverEdgeCount() == INT32_MIN &&
+          t.GetTotalNaturalWonders() == -3, "independent signed counters wrap without clamping");
+    t.ChangeFeatureCount(0, 4);
+    t.ChangeFeatureCount(1, -2);
+    t.ChangeFeatureCount(0, -1);
+    for (Id invalid : {-1, -2, 2, INT32_MAX}) {
+        t.ChangeFeatureCount(invalid, 100);
+        check(!t.GetFeatureCount(invalid), "missing feature index reads zero");
+    }
+    check(t.GetFeatureCount(0) == 3 && t.GetFeatureCount(1) == -2 && t.GetTotalFeatures() == 1,
+          "only valid feature changes update both counts");
+    t.SetIsSea(true);
+    t.SetIsLake(true);
+    check(t.IsSea() && t.IsLake(), "lake and sea flags are independent even on mountains");
+    t.SetIsSea(false);
+    check(t.IsLake() && !t.IsSea(), "clearing sea preserves lake");
+    t.SetIsLake(false);
+    check(!t.IsLake() && !t.IsSea(), "clearing lake");
+}
+
+void territory_latitudes() {
+    TerritoryBoundaries box;
+    check(box.north == -1 && box.south == -1 && box.east == -1 && box.west == -1,
+          "territory edges start unset");
+    Territory t;
+    const auto& edges = t.GetBoundaries();
+    box.north = 5;
+    box.south = 0;
+    box.east = 9;
+    box.west = 3;
+    t.SetBoundaries(box);
+    box.north = 1;
+    check(edges.north == 5 && edges.south == 0 && edges.east == 9 && edges.west == 3,
+          "boundaries are copied and returned by reference");
+    Map horizontal(12, 6, true, false);
+    Id top, bottom;
+    t.GetTopAndBottomLatitudes(horizontal, &top, &bottom);
+    check(top == 59 && bottom == 90 && t.GetMaxLatitude(horizontal) == 90 &&
+          t.GetMinLatitude(horizontal) == 59, "truncate percentage before converting to absolute latitude");
+    Map vertical(12, 6, false, true);
+    t.GetTopAndBottomLatitudes(vertical, &top, nullptr);
+    t.GetTopAndBottomLatitudes(vertical, nullptr, &bottom);
+    check(top == 180 && !bottom && t.GetMaxLatitude(vertical) == 180 && !t.GetMinLatitude(vertical),
+          "vertical wrapping uses east and west divided by height, with optional outputs");
+    Map both(12, 6, true, true);
+    t.GetTopAndBottomLatitudes(both, &top, &top);
+    check(top == 90, "horizontal wrapping takes precedence and bottom output is written last");
+    Map flat(12, 6, false, false);
+    t.GetTopAndBottomLatitudes(flat, nullptr, nullptr);
+    check(t.GetMinLatitude(flat) == 59, "unwrapped map uses north and south");
+}
+
 void territories() {
     Fixture f;
     Territories sites{f.map};
     sites.by_plot.resize(f.map.GetPlotCount(), -1);
-    auto& t = sites.entries.emplace(19, Territory{19, TerrainClass::water, 8, true, false}).first->second;
+    auto& t = sites.entries.try_emplace(19).first->second;
+    t.Initialize(19, TerrainClass::water, f.defs);
+    t.ChangePlotCount(8);
+    t.SetIsLake(true);
     check(&sites.GetParent() == &f.map && t.GetID() == 19 && t.GetPlotCount() == 8 &&
           t.GetPrimaryTerrainClass() == TerrainClass::water && t.IsLake() && !t.IsSea(), "territory data");
     t.SetName("Basin");
@@ -307,7 +550,9 @@ void territory_names() {
           m.ChooseLakeName(1, rng) == 3 && m.ChooseSeaName(1, rng) == 3 &&
           m.ChooseOceanName(1, rng) == 3 && rng.calls == 6, "independent name pools");
     m.Reset();
-    Territory site{14, TerrainClass::desert, 3};
+    Territory site;
+    site.Initialize(14, TerrainClass::desert, f.defs);
+    site.ChangePlotCount(3);
     m.DiscoverTerritory(site, 1, 1, rng);
     m.thresholds = LabelThresholds{4, 3, 2, 5, 8};
     site.plots = 2;
@@ -315,25 +560,33 @@ void territory_names() {
     site.primary = TerrainClass::other;
     site.plots = 9;
     m.DiscoverTerritory(site, 1, 1, rng);
-    check(site.name.empty() && rng.calls == 6, "missing map, too small or wrong terrain");
-    site = {14, TerrainClass::desert, 3};
+    check(site.GetName().empty() && rng.calls == 6, "missing map, too small or wrong terrain");
+    site.Initialize(14, TerrainClass::desert, f.defs);
+    site.ChangePlotCount(3);
     m.DiscoverTerritory(site, 1, 1, rng);
-    check(!site.name.empty() && m.deserts.size() == 1 && m.deserts[0].territory == 14 &&
+    check(!site.GetName().empty() && m.deserts.size() == 1 && m.deserts[0].territory == 14 &&
           m.deserts[0].civilization == 1 && m.deserts[0].custom_name.empty(), "name at threshold");
-    site = {15, TerrainClass::mountain, 4};
+    site.Initialize(15, TerrainClass::mountain, f.defs);
+    site.ChangePlotCount(4);
     m.DiscoverTerritory(site, 1, 1, rng);
-    check(m.IsMountainInGame(3) && site.name == "Range", "mountain assignment");
-    site = {16, TerrainClass::water, 2, true, true};
+    check(m.IsMountainInGame(3) && site.GetName() == "Range", "mountain assignment");
+    site.Initialize(16, TerrainClass::water, f.defs);
+    site.ChangePlotCount(2);
+    site.SetIsLake(true);
+    site.SetIsSea(true);
     m.DiscoverTerritory(site, 1, 1, rng);
-    check(m.IsLakeInGame(3) && site.name == "Basin", "lake precedes sea");
-    site = {17, TerrainClass::water, 5, false, true};
+    check(m.IsLakeInGame(3) && site.GetName() == "Basin", "lake precedes sea");
+    site.Initialize(17, TerrainClass::water, f.defs);
+    site.ChangePlotCount(5);
+    site.SetIsSea(true);
     m.DiscoverTerritory(site, 1, 1, rng);
-    check(m.IsSeaInGame(3) && site.name == "Sound", "sea assignment");
-    site = {18, TerrainClass::water, 8};
+    check(m.IsSeaInGame(3) && site.GetName() == "Sound", "sea assignment");
+    site.Initialize(18, TerrainClass::water, f.defs);
+    site.ChangePlotCount(8);
     m.DiscoverTerritory(site, 1, 1, rng);
     m.DiscoverTerritory(site, 1, 1, rng);
     m.Uninitialize();
-    check(m.GetParent() == &f.map && m.IsOceanInGame(3) && site.name == "Ocean" &&
+    check(m.GetParent() == &f.map && m.IsOceanInGame(3) && site.GetName() == "Ocean" &&
           rng.calls == 11 && !f.map_rng.calls, "ocean assignment, exhaustion and empty uninitialize");
     m.Reset();
     check(!m.IsOceanInGame(3) && !m.IsSeaInGame(3) && !m.IsLakeInGame(3) &&
@@ -357,7 +610,9 @@ void discovery() {
     m.mountain_names.definitions = {{8, "Peak"}, {9, "Range"}};
     Territories sites{f.map};
     sites.by_plot.resize(f.map.GetPlotCount(), -1);
-    auto& site = sites.entries.emplace(17, Territory{17, TerrainClass::mountain, 4}).first->second;
+    auto& site = sites.entries.try_emplace(17).first->second;
+    site.Initialize(17, TerrainClass::mountain, f.defs);
+    site.ChangePlotCount(4);
     sites.SetAtPlot(f.p.index, site);
     map_turn::RiverManager rivers{f.yields};
     rivers.names.definitions = {{2, {}, "Brook"}, {3, {}, "Creek"}};
@@ -395,7 +650,7 @@ void discovery() {
     listener.OnPlotVisibilityChanged(f.p, 0, source, -1, false);
     check(order == std::vector<Hash>{1, 0x7d35ca0c, 0xee846031} &&
           volcano.discovering_civ == 1 && river->discovering_civ == 1 && river->type == 3 &&
-          site.name == "Range" && f.gameplay.calls == 3 && f.gameplay.seed == 0xa70427df &&
+          site.GetName() == "Range" && f.gameplay.calls == 3 && f.gameplay.seed == 0xa70427df &&
           !f.map_rng.calls, "ordered discoveries");
     listener.DiscoverVolcano(f.p.index, 2);
     f.defs.features[0].hash = init::MakeHash("FEATURE_GEOTHERMAL_FISSURE");
@@ -1110,6 +1365,10 @@ int main() {
     flood_notices();
     combined_terrain();
     feature_lists();
+    territory_stream();
+    territory_lifecycle();
+    territory_counts();
+    territory_latitudes();
     territories();
     territory_names();
     continents();
@@ -1416,144 +1675,5 @@ void test_0x2d1e6a0() {
 void test_0x2d1e770() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2d1e770";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Map::Territory::Instance
-// XP2 test 0x2d1f470
-void test_0x2d1f470() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d1f470";
-}
-// XP2 test 0x2d04130
-void test_0x2d04130() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d04130";
-}
-// XP2 test 0x2d04190
-void test_0x2d04190() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d04190";
-}
-// XP2 test 0x2d041b0
-void test_0x2d041b0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d041b0";
-}
-// XP2 test 0x2d04280
-void test_0x2d04280() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d04280";
-}
-// XP2 test 0x2d04210
-void test_0x2d04210() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d04210";
-}
-// XP2 test 0x2d04290
-void test_0x2d04290() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d04290";
-}
-// XP2 test 0x2ccf780
-void test_0x2ccf780() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2ccf780";
-}
-// XP2 test 0x2d042c0
-void test_0x2d042c0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d042c0";
-}
-// XP2 test 0x2d042f0
-void test_0x2d042f0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d042f0";
-}
-// XP2 test 0x2d04300
-void test_0x2d04300() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d04300";
-}
-// XP2 test 0x2ccf720
-void test_0x2ccf720() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2ccf720";
-}
-// XP2 test 0x2d04310
-void test_0x2d04310() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d04310";
-}
-// XP2 test 0x2ccf730
-void test_0x2ccf730() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2ccf730";
-}
-// XP2 test 0x2d04320
-void test_0x2d04320() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d04320";
-}
-// XP2 test 0x2d04330
-void test_0x2d04330() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d04330";
-}
-// XP2 test 0x2ccf760
-void test_0x2ccf760() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2ccf760";
-}
-// XP2 test 0x2d04370
-void test_0x2d04370() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d04370";
-}
-// XP2 test 0x2d043c0
-void test_0x2d043c0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d043c0";
-}
-// XP2 test 0x2d043e0
-void test_0x2d043e0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d043e0";
-}
-// XP2 test 0x2ccf770
-void test_0x2ccf770() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2ccf770";
-}
-// XP2 test 0x2d04400
-void test_0x2d04400() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d04400";
-}
-// XP2 test 0x2d04410
-void test_0x2d04410() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d04410";
-}
-// XP2 test 0x2d044f0
-void test_0x2d044f0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d044f0";
-}
-// XP2 test 0x2d04510
-void test_0x2d04510() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d04510";
-}
-// XP2 test 0x2d03fc0
-void test_0x2d03fc0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d03fc0";
-}
-// XP2 test 0x2d03e90
-void test_0x2d03e90() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d03e90";
 }
 #endif // XP2 scaffold

@@ -4,10 +4,12 @@
 #include "c6/map_turn.hpp"
 #include "c6/wonders.hpp"
 
+#include <iosfwd>
 #include <optional>
 #include <span>
 #include <variant>
 
+namespace c6 { struct CityStream; }
 namespace c6::climate { struct Manager; }
 
 namespace c6::terrain {
@@ -16,14 +18,67 @@ using builder::Hash;
 using builder::Id;
 using builder::Plot;
 
-enum class TerrainClass { other, mountain, desert, water };
+enum class TerrainClass { none = -1, other, mountain, desert, water };
+
+struct TerritoryStream {
+    const plot_yield::Definitions& defs;
+    std::span<const Hash> classes; // In resolved TerrainClass order.
+    const CityStream& text;
+
+    [[nodiscard]] Id FeatureHashToIndex(Hash) const;
+    bool WriteFeatureCounts(std::ostream&, std::span<const Id>) const;
+    bool ReadFeatureCounts(std::istream&, std::span<Id>) const;
+    [[nodiscard]] Id ClassHashToIndex(Hash) const;
+    [[nodiscard]] Hash ClassIndexToHash(Hash) const;
+    void WriteIndexToHash(std::ostream&, Hash) const;
+    std::ostream& WriteClass(std::ostream&, TerrainClass) const;
+    std::istream& ReadClass(std::istream&, TerrainClass&) const;
+};
+
+struct TerritoryBoundaries {
+    Id north, south, east, west;
+    TerritoryBoundaries();
+    bool operator==(const TerritoryBoundaries&) const = default;
+};
 
 struct Territory {
-    Id id;
-    TerrainClass primary;
-    Id plots;
+    Id id = -1;
+    TerrainClass primary = TerrainClass::none;
+    Id plots = 0, coastal = 0, coastal_rough = 0, river_edges = 0;
+    Id natural_wonders = 0, total_features = 0;
     bool lake = false, sea = false;
-    std::string name{};
+    std::vector<Id> feature_counts{};
+    TerritoryBoundaries boundaries{};
+    PlotCoord sum = PlotCoord::Default(), centroid = PlotCoord::Default();
+    SavedText name{};
+
+    bool Read(std::istream&, const TerritoryStream&);
+    bool Write(std::ostream&, const TerritoryStream&) const;
+    Territory();
+    Territory(const Territory&);
+    ~Territory();
+    void Initialize(std::uint32_t id, TerrainClass, const plot_yield::Definitions&);
+    void Uninitialize(const plot_yield::Definitions&);
+    void Reset(const plot_yield::Definitions&);
+    void ChangeCentroid(const PlotCoord&);
+    [[nodiscard]] const PlotCoord& GetCentroid() const;
+    void ChangePlotCount(Id delta);
+    void ChangeCoastalPlotCount(Id delta);
+    void ChangeCoastalHillMountainCount(Id delta);
+    [[nodiscard]] Id GetRiverEdgeCount() const;
+    void ChangeRiverEdgeCount(Id delta);
+    [[nodiscard]] Id GetTotalNaturalWonders() const;
+    void ChangeNaturalWonderCount(Id delta);
+    [[nodiscard]] Id GetFeatureCount(Id feature) const;
+    [[nodiscard]] Id GetTotalFeatures() const;
+    void ChangeFeatureCount(Id feature, Id delta);
+    void SetIsLake(bool);
+    void SetIsSea(bool);
+    [[nodiscard]] const TerritoryBoundaries& GetBoundaries() const;
+    void SetBoundaries(const TerritoryBoundaries&);
+    void GetTopAndBottomLatitudes(const Map&, Id* top, Id* bottom) const;
+    [[nodiscard]] Id GetMaxLatitude(const Map&) const;
+    [[nodiscard]] Id GetMinLatitude(const Map&) const;
     [[nodiscard]] Id GetID() const;
     [[nodiscard]] TerrainClass GetPrimaryTerrainClass() const;
     [[nodiscard]] Id GetPlotCount() const;
@@ -35,70 +90,16 @@ struct Territory {
 #if 0 // XP2 scaffold
 // GameCore::Map::Territory::Instance
 public:
-    // XP2 declaration 0x2d1f470
-    Territory(const GameCore::Map::Territory::Instance &);
-    // XP2 declaration 0x2d04130  stock constructor
-    Territory();
-    // XP2 declaration 0x2d04190
-    ~Territory();
-    // XP2 declaration 0x2d041b0  stock conditional
-    void Initialize(uint iID, GameCore::TerrainClassTypes eType);
-    // XP2 declaration 0x2d04280
-    void Uninitialize();
-    // XP2 declaration 0x2d04210  stock conditional
-    void Reset();
     // No separate body
     void SetID(int);
-    // XP2 declaration 0x2d04290  stock conditional
-    void ChangeCentroid(const GameCore::PlotCoord & kDelta);
-    // XP2 declaration 0x2ccf780
-    const GameCore::PlotCoord & GetCentroid() const;
-    // XP2 declaration 0x2d042c0  stock conditional
-    void ChangePlotCount(int iChange);
     // No separate body
     int GetCoastalPlotCount() const;
-    // XP2 declaration 0x2d042f0  stock conditional
-    void ChangeCoastalPlotCount(int iChange);
     // No separate body
     int GetCoastalHillMountainCount() const;
-    // XP2 declaration 0x2d04300  stock conditional
-    void ChangeCoastalHillMountainCount(int iChange);
     // No separate body
     bool HasNoFlatCoast() const;
-    // XP2 declaration 0x2ccf720
-    int GetRiverEdgeCount() const;
-    // XP2 declaration 0x2d04310  stock conditional
-    void ChangeRiverEdgeCount(int iChange);
     // No separate body
     int GetNaturalWonderCount() const;
-    // XP2 declaration 0x2ccf730
-    int GetTotalNaturalWonders() const;
-    // XP2 declaration 0x2d04320  stock conditional
-    void ChangeNaturalWonderCount(int iChange);
-    // XP2 declaration 0x2d04330
-    int GetFeatureCount(GameCore::FeatureTypes eFeature) const;
-    // XP2 declaration 0x2ccf760
-    int GetTotalFeatures() const;
-    // XP2 declaration 0x2d04370  stock conditional
-    void ChangeFeatureCount(GameCore::FeatureTypes eFeature, int iChange);
-    // XP2 declaration 0x2d043c0  stock conditional
-    void SetIsLake(bool bIsLake);
-    // XP2 declaration 0x2d043e0  stock conditional
-    void SetIsSea(bool bIsSea);
-    // XP2 declaration 0x2ccf770  stock game-access
-    const GameCore::Map::Territory::Boundaries & GetBoundaries() const;
-    // XP2 declaration 0x2d04400  stock conditional
-    void SetBoundaries(const GameCore::Map::Territory::Boundaries & newBoundaries);
-    // XP2 declaration 0x2d04410
-    void GetTopAndBottomLatitudes(int * piTopLatitude, int * piBottomLatitude) const;
-    // XP2 declaration 0x2d044f0
-    int GetMaxLatitude() const;
-    // XP2 declaration 0x2d04510
-    int GetMinLatitude() const;
-    // XP2 declaration 0x2d03fc0
-    bool Read(Serialization::IStream & loadFrom);
-    // XP2 declaration 0x2d03e90
-    bool Write(Serialization::OStream & saveTo) const;
 #endif // XP2 scaffold
 };
 

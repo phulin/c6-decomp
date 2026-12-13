@@ -1,4 +1,6 @@
 #include "c6/terrain.hpp"
+#include "c6/city_stream.hpp"
+#include "c6/message_stream.hpp"
 #include "c6/player_events.hpp"
 #include "c6/climate.hpp"
 #include "c6/map_generation.hpp"
@@ -18,6 +20,8 @@ void c6::harvest::FeaturePlot::SetDirection(Id value) {
 
 namespace c6::terrain {
 namespace {
+
+Id add(Id a, Id b) { return Id(Hash(a) + Hash(b)); }
 
 template<class Match>
 bool in_range(const Map& map, const Plot& origin, Id radius, Match match, bool strict = false) {
@@ -58,6 +62,242 @@ void Manager::SubmergeCoast(Id type, Id event) {
     EditCoastalLowlands().SubmergeCoast(type, event);
 }
 
+// Linux XP2 RVA 0x1fe8220
+Id TerritoryStream::FeatureHashToIndex(Hash key) const {
+    if (key < defs.features.size()) return Id(key);
+    const auto it = std::ranges::find(defs.features, key, &plot_yield::Feature::hash);
+    return it == defs.features.end() ? -1 : Id(it - defs.features.begin());
+}
+
+// Linux XP2 RVA 0x2126370
+bool TerritoryStream::WriteFeatureCounts(std::ostream& out, std::span<const Id> counts) const {
+    if (counts.size() < defs.features.size()) throw std::invalid_argument("short territory feature array");
+    message_stream::Write(out, Hash(defs.features.size()));
+    for (Hash i = 0; i < defs.features.size(); ++i) {
+        message_stream::Write(out, defs.features[i].hash);
+        message_stream::Write(out, counts[i]);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2129a70
+bool TerritoryStream::ReadFeatureCounts(std::istream& in, std::span<Id> counts) const {
+    Hash size;
+    message_stream::Read(in, size);
+    for (Hash i = 0; i < size; ++i) {
+        Hash key;
+        message_stream::Read(in, key);
+        const Id index = FeatureHashToIndex(key);
+        if (index >= 0 && Hash(index) >= counts.size()) throw std::invalid_argument("short territory feature array");
+        Id discard;
+        message_stream::Read(in, index < 0 ? discard : counts[index]);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2d511a0
+Id TerritoryStream::ClassHashToIndex(Hash key) const {
+    if (key < classes.size()) return Id(key);
+    const auto it = std::ranges::find(classes, key);
+    return it == classes.end() ? -1 : Id(it - classes.begin());
+}
+
+// Linux XP2 RVA 0x2d51820
+Hash TerritoryStream::ClassIndexToHash(Hash value) const {
+    if (value < classes.size()) return classes[value];
+    return ClassHashToIndex(value) < 0 ? UINT32_MAX : value;
+}
+
+// Linux XP2 RVA 0x2d51170
+void TerritoryStream::WriteIndexToHash(std::ostream& out, Hash value) const {
+    message_stream::Write(out, ClassIndexToHash(value));
+}
+
+// Linux XP2 RVA 0x2d4f0b0
+std::ostream& TerritoryStream::WriteClass(std::ostream& out, TerrainClass type) const {
+    WriteIndexToHash(out, Hash(type));
+    return out;
+}
+
+// Linux XP2 RVA 0x2d4f0e0
+std::istream& TerritoryStream::ReadClass(std::istream& in, TerrainClass& type) const {
+    Hash key;
+    message_stream::Read(in, key);
+    type = TerrainClass(ClassHashToIndex(key));
+    return in;
+}
+
+// Linux XP2 RVA 0x2d03e90
+bool Territory::Write(std::ostream& out, const TerritoryStream& stream) const {
+    message_stream::Write(out, Id{2});
+    message_stream::Write(out, id);
+    stream.WriteClass(out, primary);
+    for (Id count : {plots, coastal, coastal_rough, river_edges, natural_wonders, total_features})
+        message_stream::Write(out, count);
+    message_stream::Write(out, lake);
+    message_stream::Write(out, sea);
+    for (Id edge : {boundaries.east, boundaries.north, boundaries.south, boundaries.west})
+        message_stream::Write(out, edge);
+    message_stream::Write(out, sum);
+    stream.WriteFeatureCounts(out, feature_counts);
+    stream.text.Write(out, name);
+    return true;
+}
+
+// Linux XP2 RVA 0x2d03fc0
+bool Territory::Read(std::istream& in, const TerritoryStream& stream) {
+    Reset(stream.defs);
+    Id version;
+    message_stream::Read(in, version);
+    if (version != 2) throw std::runtime_error("unsupported territory version");
+    message_stream::Read(in, id);
+    stream.ReadClass(in, primary);
+    message_stream::Read(in, plots);
+    message_stream::Read(in, coastal);
+    message_stream::Read(in, coastal_rough);
+    message_stream::Read(in, river_edges);
+    message_stream::Read(in, natural_wonders);
+    message_stream::Read(in, total_features);
+    message_stream::Read(in, lake);
+    message_stream::Read(in, sea);
+    message_stream::Read(in, boundaries.east);
+    message_stream::Read(in, boundaries.north);
+    message_stream::Read(in, boundaries.south);
+    message_stream::Read(in, boundaries.west);
+    message_stream::Read(in, sum);
+    stream.ReadFeatureCounts(in, feature_counts);
+    stream.text.Read(in, name);
+    centroid = plots ? PlotCoord{sum.x / plots, sum.y / plots} : PlotCoord{-1, -1};
+    return true;
+}
+
+// Linux XP2 RVA 0x2d04540
+TerritoryBoundaries::TerritoryBoundaries() : north(-1), south(-1), east(-1), west(-1) {}
+
+// Linux XP2 RVA 0x2d04130
+Territory::Territory() = default;
+
+// Linux XP2 RVA 0x2d1f470
+Territory::Territory(const Territory&) = default;
+
+// Linux XP2 RVA 0x2d04190
+Territory::~Territory() = default;
+
+// Linux XP2 RVA 0x2d041b0
+void Territory::Initialize(std::uint32_t value, TerrainClass type, const plot_yield::Definitions& defs) {
+    Reset(defs);
+    id = Id(value);
+    primary = type;
+    sum = {0, 0};
+    centroid = {-1, -1};
+    feature_counts.assign(defs.features.size(), 0);
+}
+
+// Linux XP2 RVA 0x2d04210
+void Territory::Reset(const plot_yield::Definitions& defs) {
+    primary = TerrainClass::none;
+    plots = coastal = coastal_rough = river_edges = natural_wonders = total_features = 0;
+    lake = sea = false;
+    boundaries.north = boundaries.south = boundaries.east = boundaries.west = 0;
+    name = {};
+    feature_counts.clear();
+    feature_counts.assign(defs.features.size(), 0);
+}
+
+// Linux XP2 RVA 0x2d04280
+void Territory::Uninitialize(const plot_yield::Definitions& defs) { Reset(defs); }
+
+// Linux XP2 RVA 0x2d04290
+void Territory::ChangeCentroid(const PlotCoord& delta) {
+    sum += delta;
+    if (plots > 0) centroid = {sum.x / plots, sum.y / plots};
+}
+
+// Linux XP2 RVA 0x2ccf780
+const PlotCoord& Territory::GetCentroid() const { return centroid; }
+
+// Linux XP2 RVA 0x2d042c0
+void Territory::ChangePlotCount(Id delta) {
+    plots = add(plots, delta);
+    centroid = plots > 0 ? PlotCoord{sum.x / plots, sum.y / plots} : PlotCoord{-1, -1};
+}
+
+// Linux XP2 RVA 0x2d042f0
+void Territory::ChangeCoastalPlotCount(Id delta) { coastal = add(coastal, delta); }
+
+// Linux XP2 RVA 0x2d04300
+void Territory::ChangeCoastalHillMountainCount(Id delta) { coastal_rough = add(coastal_rough, delta); }
+
+// Linux XP2 RVA 0x2ccf720
+Id Territory::GetRiverEdgeCount() const { return river_edges; }
+
+// Linux XP2 RVA 0x2d04310
+void Territory::ChangeRiverEdgeCount(Id delta) { river_edges = add(river_edges, delta); }
+
+// Linux XP2 RVA 0x2ccf730
+Id Territory::GetTotalNaturalWonders() const { return natural_wonders; }
+
+// Linux XP2 RVA 0x2d04320
+void Territory::ChangeNaturalWonderCount(Id delta) { natural_wonders = add(natural_wonders, delta); }
+
+// Linux XP2 RVA 0x2d04330
+Id Territory::GetFeatureCount(Id feature) const {
+    return Hash(feature) < feature_counts.size() ? feature_counts[feature] : 0;
+}
+
+// Linux XP2 RVA 0x2ccf760
+Id Territory::GetTotalFeatures() const { return total_features; }
+
+// Linux XP2 RVA 0x2d04370
+void Territory::ChangeFeatureCount(Id feature, Id delta) {
+    if (Hash(feature) >= feature_counts.size()) return;
+    feature_counts[feature] = add(feature_counts[feature], delta);
+    total_features = add(total_features, delta);
+}
+
+// Linux XP2 RVA 0x2d043c0
+void Territory::SetIsLake(bool value) { lake = value; }
+
+// Linux XP2 RVA 0x2d043e0
+void Territory::SetIsSea(bool value) { sea = value; }
+
+// Linux XP2 RVA 0x2ccf770
+const TerritoryBoundaries& Territory::GetBoundaries() const { return boundaries; }
+
+// Linux XP2 RVA 0x2d04400
+void Territory::SetBoundaries(const TerritoryBoundaries& value) { boundaries = value; }
+
+// Linux XP2 RVA 0x2d04410
+void Territory::GetTopAndBottomLatitudes(const Map& map, Id* top, Id* bottom) const {
+    const auto height = map.GetGridHeight();
+    const bool vertical = !map.IsWrapX() && map.IsWrapY();
+    const Id high = Id(Hash(vertical ? boundaries.east : boundaries.north) * 100u) / height;
+    const Id low = Id(Hash(vertical ? boundaries.west : boundaries.south) * 100u) / height;
+    const Id upper = map.GetTopLatitude();
+    const Id lower = map.GetBottomLatitude();
+    const auto latitude = [&](Id percent) {
+        const Id value = add(lower, Id(Hash(percent) * Hash(upper - lower)) / 100);
+        return value < 0 ? Id(0u - Hash(value)) : value;
+    };
+    const Id low_latitude = latitude(low);
+    if (top) *top = latitude(high);
+    if (bottom) *bottom = low_latitude;
+}
+
+// Linux XP2 RVA 0x2d044f0
+Id Territory::GetMaxLatitude(const Map& map) const {
+    Id top, bottom;
+    GetTopAndBottomLatitudes(map, &top, &bottom);
+    return std::max(top, bottom);
+}
+
+// Linux XP2 RVA 0x2d04510
+Id Territory::GetMinLatitude(const Map& map) const {
+    Id top, bottom;
+    GetTopAndBottomLatitudes(map, &top, &bottom);
+    return std::min(top, bottom);
+}
+
 // Linux XP2 RVA 0x2ccf6f0
 Id Territory::GetID() const { return id; }
 
@@ -74,10 +314,10 @@ bool Territory::IsLake() const { return lake; }
 bool Territory::IsSea() const { return sea; }
 
 // Linux XP2 RVA 0x2bf1f60
-const std::string& Territory::GetName() const { return name; }
+const std::string& Territory::GetName() const { return name.key; }
 
 // Linux XP2 RVA 0x2d04530
-void Territory::SetName(const std::string& value) { name = value; }
+void Territory::SetName(const std::string& value) { name = SavedText{value}; }
 
 // Linux XP2 RVA 0x2d1e8f0
 void Territories::Initialize() {
@@ -259,6 +499,7 @@ void Manager::DiscoverTerritory(Territory& territory, Id, Hash civ, Random& game
         else if (territory.IsSea()) discover(thresholds->sea, &Manager::ChooseSeaName, seas, sea_names);
         else discover(thresholds->ocean, &Manager::ChooseOceanName, oceans, ocean_names);
         break;
+    case TerrainClass::none:
     case TerrainClass::other: break;
     }
 }
@@ -807,8 +1048,6 @@ bool local_edge(Id direction) { return direction >= 1 && direction <= 3; }
 std::uint8_t edge_bit(Id direction) {
     return std::uint8_t(1u << (local_edge(direction) ? direction : (direction + 3) % 6));
 }
-
-Id add(Id a, Id b) { return Id(Hash(a) + Hash(b)); }
 
 } // namespace
 
@@ -1536,117 +1775,5 @@ const GameCore::Map::Territory::Instance * c6::terrain::Territories::FindLargest
 // XP2 pending 0x2d1e770
 int c6::terrain::Territories::GetSizeNthSmallest(int n, bool bMustBeLand) {
     throw "TODO: reconstruct 0x2d1e770";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Map::Territory::Instance
-// XP2 pending 0x2d1f470
-c6::terrain::Territory::Territory(const GameCore::Map::Territory::Instance &) {
-    throw "TODO: reconstruct 0x2d1f470";
-}
-// XP2 pending 0x2d04130
-c6::terrain::Territory::Territory() {
-    throw "TODO: reconstruct 0x2d04130";
-}
-// XP2 pending 0x2d04190
-c6::terrain::Territory::~Territory() {
-    throw "TODO: reconstruct 0x2d04190";
-}
-// XP2 pending 0x2d041b0
-void c6::terrain::Territory::Initialize(uint iID, GameCore::TerrainClassTypes eType) {
-    throw "TODO: reconstruct 0x2d041b0";
-}
-// XP2 pending 0x2d04280
-void c6::terrain::Territory::Uninitialize() {
-    throw "TODO: reconstruct 0x2d04280";
-}
-// XP2 pending 0x2d04210
-void c6::terrain::Territory::Reset() {
-    throw "TODO: reconstruct 0x2d04210";
-}
-// XP2 pending 0x2d04290
-void c6::terrain::Territory::ChangeCentroid(const GameCore::PlotCoord & kDelta) {
-    throw "TODO: reconstruct 0x2d04290";
-}
-// XP2 pending 0x2ccf780
-const GameCore::PlotCoord & c6::terrain::Territory::GetCentroid() const {
-    throw "TODO: reconstruct 0x2ccf780";
-}
-// XP2 pending 0x2d042c0
-void c6::terrain::Territory::ChangePlotCount(int iChange) {
-    throw "TODO: reconstruct 0x2d042c0";
-}
-// XP2 pending 0x2d042f0
-void c6::terrain::Territory::ChangeCoastalPlotCount(int iChange) {
-    throw "TODO: reconstruct 0x2d042f0";
-}
-// XP2 pending 0x2d04300
-void c6::terrain::Territory::ChangeCoastalHillMountainCount(int iChange) {
-    throw "TODO: reconstruct 0x2d04300";
-}
-// XP2 pending 0x2ccf720
-int c6::terrain::Territory::GetRiverEdgeCount() const {
-    throw "TODO: reconstruct 0x2ccf720";
-}
-// XP2 pending 0x2d04310
-void c6::terrain::Territory::ChangeRiverEdgeCount(int iChange) {
-    throw "TODO: reconstruct 0x2d04310";
-}
-// XP2 pending 0x2ccf730
-int c6::terrain::Territory::GetTotalNaturalWonders() const {
-    throw "TODO: reconstruct 0x2ccf730";
-}
-// XP2 pending 0x2d04320
-void c6::terrain::Territory::ChangeNaturalWonderCount(int iChange) {
-    throw "TODO: reconstruct 0x2d04320";
-}
-// XP2 pending 0x2d04330
-int c6::terrain::Territory::GetFeatureCount(GameCore::FeatureTypes eFeature) const {
-    throw "TODO: reconstruct 0x2d04330";
-}
-// XP2 pending 0x2ccf760
-int c6::terrain::Territory::GetTotalFeatures() const {
-    throw "TODO: reconstruct 0x2ccf760";
-}
-// XP2 pending 0x2d04370
-void c6::terrain::Territory::ChangeFeatureCount(GameCore::FeatureTypes eFeature, int iChange) {
-    throw "TODO: reconstruct 0x2d04370";
-}
-// XP2 pending 0x2d043c0
-void c6::terrain::Territory::SetIsLake(bool bIsLake) {
-    throw "TODO: reconstruct 0x2d043c0";
-}
-// XP2 pending 0x2d043e0
-void c6::terrain::Territory::SetIsSea(bool bIsSea) {
-    throw "TODO: reconstruct 0x2d043e0";
-}
-// XP2 pending 0x2ccf770
-const GameCore::Map::Territory::Boundaries & c6::terrain::Territory::GetBoundaries() const {
-    throw "TODO: reconstruct 0x2ccf770";
-}
-// XP2 pending 0x2d04400
-void c6::terrain::Territory::SetBoundaries(const GameCore::Map::Territory::Boundaries & newBoundaries) {
-    throw "TODO: reconstruct 0x2d04400";
-}
-// XP2 pending 0x2d04410
-void c6::terrain::Territory::GetTopAndBottomLatitudes(int * piTopLatitude, int * piBottomLatitude) const {
-    throw "TODO: reconstruct 0x2d04410";
-}
-// XP2 pending 0x2d044f0
-int c6::terrain::Territory::GetMaxLatitude() const {
-    throw "TODO: reconstruct 0x2d044f0";
-}
-// XP2 pending 0x2d04510
-int c6::terrain::Territory::GetMinLatitude() const {
-    throw "TODO: reconstruct 0x2d04510";
-}
-// XP2 pending 0x2d03fc0
-bool c6::terrain::Territory::Read(Serialization::IStream & loadFrom) {
-    throw "TODO: reconstruct 0x2d03fc0";
-}
-// XP2 pending 0x2d03e90
-bool c6::terrain::Territory::Write(Serialization::OStream & saveTo) const {
-    throw "TODO: reconstruct 0x2d03e90";
 }
 #endif // XP2 scaffold
