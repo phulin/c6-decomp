@@ -370,6 +370,7 @@ void PlayerCulture::Reset(const GameCulture& game, policies::PlayerPolicies& sta
     fresh.parent = parent;
     fresh.archive_id = archive_id;
     fresh.resources = resources;
+    fresh.game_signals = game_signals;
     *this = std::move(fresh);
 }
 
@@ -1211,6 +1212,8 @@ void PlayerCulture::DistributeTourists(const TourismWorld& world) {
     Int total = 0;
     for (auto& location : locations) {
         location.visitors.reset();
+        location.visitor_player = -1;
+        location.other_visitors.clear();
         total = Wrap(Wide{total} + location.tourism);
     }
     Int tourists = 0;

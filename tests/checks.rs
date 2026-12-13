@@ -181,6 +181,7 @@ cpp_checks!(continent_requirements);
 cpp_checks!(standing_requirements);
 cpp_checks!(research);
 cpp_checks!(research_init);
+cpp_checks!(research_stream);
 cpp_checks!(research_effects);
 cpp_checks!(production);
 cpp_checks!(production_modifiers);
@@ -241,6 +242,14 @@ fn captured_economic_stream() {
     run(Command::new("python3")
         .arg("tests/economic_stream.py")
         .arg(build().join("check_economic_stream")));
+}
+
+#[test]
+#[ignore = "Requires XP2 research batch 8258 and civic batch 28119"]
+fn captured_research_stream() {
+    run(Command::new("python3")
+        .arg("tests/research_stream.py")
+        .arg(build().join("check_research_stream")));
 }
 
 #[test]

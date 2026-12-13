@@ -60,7 +60,7 @@ nonempty post-load branch on the generated graph before comparing the
 node getters and iteration to the saved stream. The duplicate and invalid
 reference checks use synthetic definitions. See also
 `c6-re/docs/linux-game-civic-current-activity.md` for the independent saved
-activity analysis. Full Culture save decoding remains external.
+activity analysis. The [culture stream](research_stream.md) loads the saved graph, Great Works and player state.
 
 ## Boosts and starting grants
 

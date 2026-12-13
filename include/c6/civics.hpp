@@ -199,6 +199,9 @@ struct TourismLocation {
     std::int32_t tourism;
     // XP2 clears the list and writes at most one entry with player -1.
     std::optional<std::int32_t> visitors{};
+    // Historical streams can retain per-player counts until redistribution.
+    std::int32_t visitor_player = -1;
+    std::vector<std::pair<std::int32_t, std::int32_t>> other_visitors{};
     [[nodiscard]] bool MatchesPlot(std::int32_t index) const;
     [[nodiscard]] bool MatchesVisitorPlot(std::int32_t index) const;
     static bool HigherTourism(const TourismLocation& first, const TourismLocation& second);
@@ -327,7 +330,7 @@ struct PlayerCulture {
     std::int32_t extra_trade_route_modifier = 0;
     std::int32_t religious_tourism_reduction = 0;
     std::int32_t overall_tourism_reduction = 0;
-    bool always_full_religious_tourism = false;
+    std::int32_t always_full_religious_tourism = 0;
     std::array<std::int32_t, 64> tourism_on_q8{};
     std::array<std::int32_t, 64> tourists_from{};
     std::array<bool, 64> dominant_over{};
