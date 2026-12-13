@@ -1311,7 +1311,8 @@ bool tech_target(const SpyStealTechBoost& handler, const ops::Manager& actor,
     if (!plot) return false;
     const auto owner = actor.context.owner;
     const auto& state = grants(world);
-    if (state.players.at(owner).techs.GetNumTechsResearched(false) == state.techs.GetNumTechs()) return false;
+    const auto& techs = state.players.at(owner).techs;
+    if (techs.GetNumTechsResearched(false) == techs.NumTechs(state.techs)) return false;
     if (visible) return true;
     if (!district_target(handler, actor, owning_city(world, plot), !xp1, xp1)) return false;
     return (xp1 ? SpyStealTechBoost::FindBestBoostToSteal(world.registry, owner, plot->owner)

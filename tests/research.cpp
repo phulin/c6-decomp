@@ -1,5 +1,6 @@
 #include "c6/research.hpp"
 #include "c6/civics.hpp"
+#include "c6/starting_grants.hpp"
 
 #include <array>
 #include <iostream>
@@ -62,6 +63,85 @@ void CheckGraphAndCosts() {
     game.current_era = -1;
     Check(game.GetTechCost(1) == 34, "no game era skips era adjustment");
     CheckInvalid([] { GameTechs bad{75}; }, "reject unsupported speed");
+}
+
+void CheckObjectPrerequisites() {
+    auto game = Example();
+    PlayerTechs player{game};
+    const auto hash = c6::initialization::MakeHash("TECH_TEST");
+    game.definitions[0].hash = game.definitions[1].hash = hash;
+    game.definitions[4].hash = c6::initialization::MakeHash("TECH_INACTIVE");
+    game.unit_techs = game.building_techs = game.improvement_techs = game.district_techs =
+        {std::nullopt, "TECH_UNKNOWN", "TECH_TEST", "TECH_INACTIVE"};
+    Check(game.definitions[0].GetTechnologyTypeHash() == hash && game.definitions[0].GetTypeHash() == hash &&
+          game.definitions[0].GetCost() == 25 && game.TechCostPercentChangeAfterGameEra() == 20 &&
+          game.TechCostPercentChangeBeforeGameEra() == -20, "type hashes, definition cost and global defaults");
+    for (auto match : {detail::UnitTechMatches, detail::BuildingTechMatches,
+                       detail::ImprovementTechMatches, detail::DistrictTechMatches}) {
+        Check(match(game.definitions[0], hash) && !match(game.definitions[0], hash + 1),
+              "prerequisite compares the full technology hash");
+    }
+    player.acquired[1] = player.acquired[4] = true;
+    auto all = [&](bool expected) {
+        for (auto check : {&PlayerTechs::HasTechForUnit, &PlayerTechs::HasTechForBuilding,
+                           &PlayerTechs::HasTechForImprovement, &PlayerTechs::HasTechForDistrict}) {
+            Check(!(player.*check)(game, -1) && !(player.*check)(game, 4),
+                  "missing object rejects");
+            Check((player.*check)(game, 0) && (player.*check)(game, 1),
+                  "null or unresolved prerequisite passes");
+            Check((player.*check)(game, 2) == expected && !(player.*check)(game, 3),
+                  "first matching definition and active ownership");
+        }
+    };
+    all(false);
+    game.definitions[0].present = false;
+    all(true);
+    Check(!player.CanResearch(game, 0) && !player.IsTechRevealed(game, 0) && game.GetTechCost(0) == -1,
+          "absent technology definition rejects even when the node survived");
+    game.definitions[0].present = true;
+    player.SetResearchingTech(game, 0, InsertMode::Replace);
+    player.DoResearch(game, 25 * 256);
+    all(true);
+    game.district_techs.clear();
+    Check(!player.HasTechForDistrict(game, 2) && player.HasTechForUnit(game, 2),
+          "independent prerequisite tables");
+}
+
+void CheckCanTriggerBoost() {
+    auto game = Example();
+    PlayerTechs player{game};
+    c6::civics::GameCulture civics;
+    civics.definitions = {{20}};
+    civics.nodes = {{0}};
+    c6::civics::PlayerCulture culture{civics};
+    auto can = [&](TechId id, int available = 0) {
+        return player.CanTriggerBoost(game, id, civics, culture, available);
+    };
+    game.definitions[1].type_name = "TECH_B";
+    game.boosts = {{-1, 100}, {1, 100}, {1, 50}, {1, 90}, {4, 40}};
+    game.boosts[0].technology_name = "TECH_B";
+    game.boosts[1].technology_name = "tech_b";
+    auto& row = game.boosts[2];
+    row.technology_name = "TECH_B";
+    row.requirements = {{0, -1}, {-1, 0}};
+    row.boost_kind = 33;
+    row.num_items = 3;
+    Check(!game.boosts.back().GetTechnologyType() &&
+          std::string_view(row.GetTechnologyType()) == game.definitions[1].GetTechnologyType() &&
+          game.FindBoost(1) == &row, "skip null references and mismatched names in boost order");
+    Check(!can(no_tech) && !can(0) && !can(4) && !can(1, 3), "inactive, missing and unmet prerequisites");
+    player.SetTech(game, 0, true);
+    Check(!can(1, 3), "live civic remains required");
+    culture.SetCivic(civics, 0, true);
+    Check(!can(1, 2) && can(1, 3), "first matching boost determines the district threshold");
+    player.TriggerBoost(game, 1);
+    Check(player.progress_q8[1] == 25 * 256 && can(1, 3), "grant shares search, eligibility ignores prior flag");
+    row.boosting_tech = 2;
+    Check(!can(1, 3), "boosting technology prerequisites checked");
+    player.SetTech(game, 1, true);
+    Check(can(1), "boosting technology bypasses district count, ownership of target allowed");
+    player.SetTech(game, 2, true);
+    Check(!can(1, 3), "already owned boosting technology");
 }
 
 void CheckEligibilityAndCounts() {
@@ -619,6 +699,8 @@ void CheckCatchUp() {
 int main() {
     try {
         CheckGraphAndCosts();
+        CheckObjectPrerequisites();
+        CheckCanTriggerBoost();
         CheckEligibilityAndCounts();
         CheckQueueReports();
         CheckRemoval();

@@ -234,8 +234,11 @@ void XP2Game::RegisterComponents() {
         "DiplomaticRelations", "GossipManager", "TradeManager", "NameManager", "GreatPeople",
         "FreeCitiesManager", "EmergencyManager", "GameEras", "HistoryManager", "SecretSocietyManager",
         "GameStats", "Techs", "HeroesManager", "GameClimate", "RandomEvents", "WorldCongress",
-        "BehaviorTreeFactory", "GameEconomic", "GameQuests", "BoostManager"})
-        RegisterComponent(name, resolve(Group::game, name));
+        "BehaviorTreeFactory", "GameEconomic", "GameQuests", "BoostManager"}) {
+        if (std::string_view{name} == "Techs")
+            research::GameTechs::RegisterComponent(*this, name, resolve(Group::game, name));
+        else RegisterComponent(name, resolve(Group::game, name));
+    }
     for (const char* name : {
         "APPEAL", "BUILDINGS", "CITIES", "CIVICS", "CIVILIZATIONS", "COMBAT", "DIPLOMACY",
         "DISTRICTS", "ECONOMIC", "ERA", "ESPIONAGE", "GOVERNMENTS", "IMPROVEMENT", "MOVEMENT",
@@ -289,6 +292,11 @@ void Game::CreateComponents() {
 
 // Linux XP2 RVA 0x2667810
 Hash Game::GetComponentCount() const { return static_cast<Hash>(live.size()); }
+
+// Linux XP2 RVA 0x264c060
+const Component* Game::GetComponentByIndex(Hash index) const {
+    return index < live.size() ? live[index].instance.get() : nullptr;
+}
 
 // Linux XP2 RVA 0x264c090
 Component* Game::EditComponentByIndex(Hash index) {

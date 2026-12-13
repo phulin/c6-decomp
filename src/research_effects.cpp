@@ -1,5 +1,6 @@
 #include "c6/research_effects.hpp"
 #include "c6/player_effects.hpp"
+#include "c6/great_people.hpp"
 
 namespace c6::research_effects {
 namespace {
@@ -9,6 +10,32 @@ Id negate(Id amount) {
     return static_cast<Id>(0u - static_cast<std::uint32_t>(amount));
 }
 } // namespace
+
+// Linux XP2 RVA 0x23adfb0
+bool GrantBoostWithGreatPerson::Initialize(Id type, bool technology, bool others) {
+    tech_boost = technology;
+    other_players = others;
+    person_class = type;
+    return true;
+}
+
+// Linux XP2 RVA 0x23ae080
+bool GrantBoostWithGreatPerson::Apply(great_people::GreatPeoplePoints& player) const {
+    player.AddGreatPersonEarnedBoost(person_class, tech_boost, other_players);
+    return true;
+}
+
+// Linux XP2 RVA 0x23ae0b0
+bool GrantBoostWithGreatPerson::Remove(great_people::GreatPeoplePoints& player) const {
+    player.RemoveGreatPersonEarnedBoost(person_class, tech_boost, other_players);
+    return true;
+}
+
+// Linux XP2 RVA 0x2431780
+bool AdjustCivicBoost::SupportsRemove() const { return true; }
+
+// Linux XP2 RVA 0x2432a20
+bool AdjustTechnologyBoost::SupportsRemove() const { return true; }
 
 // Linux XP2 RVA 0x23499f0
 bool AdjustCivicBoost::Initialize(const Object& context, const Arguments& args) {

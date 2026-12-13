@@ -712,6 +712,9 @@ void TestResearch() {
     g.critical_techs = {2, 1, 4};
     check(g.FindBestTechtoStealFromPlayer(0, 1) == 1 && g.FindBestTechtoStealFromPlayer(1, 0) == 0,
           "critical takes priority, partner boost qualifies");
+    graph.definitions[1].present = false;
+    check(g.FindBestTechtoStealFromPlayer(0, 1) == 2, "skip missing technology rows");
+    graph.definitions[1].present = true;
     g.SetIsAllied(0, 1, 3, 2);
     g.research_alliance = 3;
     g.friendship_limit = 4;

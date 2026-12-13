@@ -125,6 +125,8 @@ void test_recorded_start() {
     // of the settlers are inputs. Map queries allow all six neighbors.
     for (Id owner : {0, 1}) {
         const auto& state = f.grants.players.at(owner);
+        expect(&state.techs.GetPlayer() == &f.game.players.at(owner) &&
+               state.techs.archive_id == 0x220000u + owner, "participant owns live technology component");
         const auto& units = state.units;
         const PlotCoord start = owner == 0 ? center : PlotCoord{28, 16};
         const PlotCoord warrior = owner == 0 ? west : PlotCoord{27, 16};
@@ -157,6 +159,20 @@ void test_recorded_start() {
             "warrior removed from start");
     }
     expect(f.gameplay.calls == 0 && f.map_random.calls == 0, "ordinary placement uses no draws");
+}
+
+void test_technology_lifecycle() {
+    Fixture f;
+    auto& techs = f.grants.State(0).techs;
+    techs.queue = {1};
+    expect(techs.archive_id == UINT32_MAX && f.game.InitializePlayerInstance(0, 1) &&
+           techs.archive_id == 0x220000 && techs.queue.empty(), "preallocated research binds on startup");
+    techs.queue = {2};
+    f.game.UninitializePlayerInstance(0);
+    expect(techs.archive_id == UINT32_MAX && techs.queue == std::vector<Id>{2},
+           "player shutdown leaves research data");
+    expect(f.game.InitializePlayerInstance(0, 1) && techs.archive_id == 0x220000 &&
+           techs.queue.empty(), "participant reinitialization resets the existing manager");
 }
 
 void test_previous() {
@@ -1174,6 +1190,7 @@ void test_names() {
 int main() {
     try {
         test_recorded_start();
+        test_technology_lifecycle();
         test_previous();
         test_previous_boosts();
         test_boosts_and_balances();

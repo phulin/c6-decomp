@@ -131,6 +131,22 @@ GreatPeoplePoints::GreatPeoplePoints(GreatPeople& game, Player* owner)
       bonus(game.classes.size()), bonus_percent(game.classes.size()), yield_modifiers(game.yield_count),
       patronage_discounts(game.yield_count) {}
 
+// Linux XP2 RVA 0x2b13690
+void GreatPeoplePoints::AddGreatPersonEarnedBoost(Int type, bool tech_boost, bool other_players) {
+    earned_boosts.push_back({type, tech_boost, other_players});
+}
+
+// Linux XP2 RVA 0x2b13920
+bool GreatPersonEarnedBoost::operator==(const GreatPersonEarnedBoost& row) const {
+    return person_class == row.person_class && tech_boost == row.tech_boost &&
+           other_players == row.other_players;
+}
+
+// Linux XP2 RVA 0x2b136c0
+void GreatPeoplePoints::RemoveGreatPersonEarnedBoost(Int type, bool tech_boost, bool other_players) {
+    std::erase(earned_boosts, GreatPersonEarnedBoost{type, tech_boost, other_players});
+}
+
 // Linux XP2 RVA 0x2b13940
 Player* GreatPeoplePoints::GetPlayer() const {
     return player;

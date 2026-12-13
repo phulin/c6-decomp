@@ -58,10 +58,7 @@ struct Era {
     std::vector<CivicId> civics{};
 };
 
-struct Requirement {
-    research::TechId tech = research::no_tech;
-    CivicId civic = no_civic;
-};
+using Requirement = research::BoostRequirement;
 
 struct Boost {
     CivicId civic;

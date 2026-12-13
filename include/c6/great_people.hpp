@@ -106,11 +106,20 @@ struct Player {
 struct GreatPeople;
 struct GreatGrants;
 
+struct GreatPersonEarnedBoost {
+    Int person_class;
+    bool tech_boost, other_players;
+    bool operator==(const GreatPersonEarnedBoost&) const;
+};
+
 class GreatPeoplePoints {
 public:
     // Local binding and initial storage. Keep definition counts stable.
     GreatPeoplePoints(GreatPeople& game, Player* owner);
     [[nodiscard]] Player* GetPlayer() const;
+    std::vector<GreatPersonEarnedBoost> earned_boosts;
+    void AddGreatPersonEarnedBoost(Int type, bool tech_boost, bool other_players);
+    void RemoveGreatPersonEarnedBoost(Int type, bool tech_boost, bool other_players);
     [[nodiscard]] bool CanEarnPoints() const;
     [[nodiscard]] bool IsGreatPersonClassNoPoints(Int type) const;
     void SetGreatPersonClassNoPoints(Int type, bool blocked);

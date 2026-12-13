@@ -370,11 +370,12 @@ Int DiplomaticRelations::FindBestTechtoStealFromPlayer(Int owner, Int other) con
     if (!technologies || !self || !partner) throw std::invalid_argument("missing alliance research state");
     const auto& game = *technologies;
     Int critical = -1, ordinary = -1;
-    for (Int tech : game.iteration) {
-        if (static_cast<Id>(tech) >= game.definitions.size()) continue;
+    for (Int tech : game) {
+        const auto* definition = game.FindTechnology(tech);
+        if (!definition) continue;
         if (!partner->HasTech(game, tech) && !partner->HasBoostBeenTriggered(game, tech)) continue;
         if (self->HasTech(game, tech) || self->HasBoostBeenTriggered(game, tech)) continue;
-        if (game.definitions[tech].repeatable) continue;
+        if (definition->repeatable) continue;
         if (critical_techs.contains(tech)) critical = tech;
         else ordinary = tech;
     }

@@ -3,6 +3,8 @@
 #include "c6/civics.hpp"
 #include "c6/modifiers.hpp"
 
+namespace c6::great_people { class GreatPeoplePoints; }
+
 namespace c6::research_effects {
 
 using modifiers::Id;
@@ -31,6 +33,15 @@ struct Arguments {
     bool apply_immediately = false;
 };
 
+
+struct GrantBoostWithGreatPerson {
+    Id person_class = -1;
+    bool tech_boost = true, other_players = true;
+    bool Initialize(Id type = -1, bool technology = true, bool others = true);
+    bool Apply(great_people::GreatPeoplePoints&) const;
+    bool Remove(great_people::GreatPeoplePoints&) const;
+};
+
 struct AdjustCivicBoost {
     Object owner{};
     Id amount = 0;
@@ -41,6 +52,7 @@ struct AdjustCivicBoost {
     void AfterUpdate(Id) const;
     bool Apply(const Resolve&) const;
     bool Remove(const Resolve&) const;
+    [[nodiscard]] bool SupportsRemove() const;
 };
 
 struct AdjustTechnologyBoost {
@@ -53,6 +65,7 @@ struct AdjustTechnologyBoost {
     void AfterUpdate(Id) const;
     bool Apply(const Resolve&) const;
     bool Remove(const Resolve&) const;
+    [[nodiscard]] bool SupportsRemove() const;
 };
 
 struct AdjustFreeCivicBoostWonderEra {

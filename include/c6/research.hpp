@@ -3,16 +3,19 @@
 #include "c6/attribute.hpp"
 #include "c6/estimates.hpp"
 #include "c6/growth.hpp"
+#include "c6/game_components.hpp"
 #include "c6/random.hpp"
 
 #include <cstdint>
 #include <functional>
 #include <optional>
 #include <span>
+#include <string>
 #include <vector>
 
 namespace c6 { struct CityYields; }
-namespace c6::civics { struct GameCulture; }
+namespace c6::civics { struct GameCulture; struct PlayerCulture; }
+namespace c6::initialization { struct Player; }
 namespace c6::resource_reveal { struct Resources; }
 
 namespace c6::research {
@@ -33,6 +36,12 @@ struct Technology {
     // Optional ordered Boosts row indices. A negative index is a null reference.
     // Without a collection, derive the references from matching rows.
     std::optional<std::vector<std::int32_t>> boost_refs{};
+    std::uint32_t hash = 0;
+    std::string type_name{};
+    [[nodiscard]] const char* GetTechnologyType() const;
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
+    [[nodiscard]] std::uint32_t GetTechnologyTypeHash() const;
+    [[nodiscard]] std::int32_t GetCost() const;
 };
 
 struct TechNode {
@@ -40,6 +49,13 @@ struct TechNode {
     bool active = true;
     std::int32_t cost_q8 = -256;
     std::vector<TechId> prerequisites{};
+    TechNode();
+    TechNode(TechId type, bool active = true, std::int32_t cost_q8 = -256);
+    TechNode(TechId type, bool active, std::int32_t cost_q8, std::vector<TechId> prerequisites);
+    [[nodiscard]] TechId GetType() const;
+    [[nodiscard]] bool IsActive() const;
+    [[nodiscard]] std::int32_t GetCost() const;
+    [[nodiscard]] std::span<const TechId> GetPrereqs() const;
     void AddPrereq(TechId id);
 };
 
@@ -48,19 +64,33 @@ struct Era {
     std::vector<TechId> technologies{};
 };
 
+struct BoostRequirement {
+    TechId tech = no_tech;
+    std::int32_t civic = -1;
+};
+
 struct Boost {
     TechId technology;
     std::int32_t percent;
     // A second, resolved civic reference takes precedence over technology cost.
     std::int32_t civic = -1;
+    std::vector<BoostRequirement> requirements{};
+    TechId boosting_tech = no_tech;
+    std::int32_t boost_kind = -1, num_items = 0;
+    // A supplied name preserves the original string comparison on a resolved row.
+    std::optional<std::string> technology_name{};
+    [[nodiscard]] const char* GetTechnologyType() const;
 };
 
 // The initialized graph can differ from the definition table and iteration order.
 // Technology and era references are resolved collection indexes.
-struct GameTechs {
+struct GameTechs final : components::Component {
     explicit GameTechs(std::int32_t speed_percent = 100);
 
+    std::uint64_t archive_id;
     std::vector<Technology> definitions;
+    // One nullable PrereqTech name per object, in collection order.
+    std::vector<std::optional<std::string>> unit_techs, building_techs, improvement_techs, district_techs;
     std::vector<TechNode> nodes;
     std::vector<TechId> iteration;
     std::vector<Boost> boosts;
@@ -70,6 +100,21 @@ struct GameTechs {
     std::int32_t after_era_percent_change = 20;
     std::int32_t before_era_percent_change = -20;
 
+    static void RegisterComponent(components::Game&, const char* name, components::Factory);
+    static std::unique_ptr<GameTechs> CreateComponent(Random* gameplay, std::int32_t speed_percent = 100);
+    static const GameTechs* Get(const components::Game&);
+    static GameTechs* Edit(components::Game&);
+    void Initialize(Random* gameplay);
+    void Initialize() override;
+    void Uninitialize() override;
+    void InitializeNewGame() override;
+    void InitializePostLoad() override;
+    void ValidateTechs();
+    [[nodiscard]] const Technology* FindTechnology(std::uint32_t key) const;
+    [[nodiscard]] auto begin() const -> std::vector<TechId>::const_iterator;
+    [[nodiscard]] auto end() const -> std::vector<TechId>::const_iterator;
+    [[nodiscard]] std::int32_t TechCostPercentChangeAfterGameEra() const;
+    [[nodiscard]] std::int32_t TechCostPercentChangeBeforeGameEra() const;
     void ClearTechs();
     void Reset();
     void InitializeNewGame(Random& gameplay, bool game_present = true);
@@ -81,13 +126,26 @@ struct GameTechs {
     [[nodiscard]] bool HasTech(TechId id) const;
     [[nodiscard]] std::int32_t GetTechCost(TechId id, bool base_cost = false) const;
     [[nodiscard]] bool HasBoost(TechId id) const;
+    [[nodiscard]] const Boost* FindBoost(TechId id) const;
     [[nodiscard]] std::int32_t GetBoostValue(const Boost& boost) const;
 
 private:
     Economic economic_;
+    Random* gameplay_ = nullptr; // Borrowed from the game for component lifecycle calls.
 };
 
 namespace detail {
+bool MatchesPrereq(TechId existing, TechId id);
+bool MatchesTech(const TechNode&, TechId);
+bool MatchesEditableTech(const TechNode&, TechId);
+bool InvalidTechNode(const GameTechs&, const TechNode&);
+bool InvalidIterationTech(const GameTechs&, TechId);
+bool InvalidPrereq(const GameTechs&, TechId);
+bool UnitTechMatches(const Technology&, std::uint32_t hash);
+bool BuildingTechMatches(const Technology&, std::uint32_t hash);
+bool ImprovementTechMatches(const Technology&, std::uint32_t hash);
+bool DistrictTechMatches(const Technology&, std::uint32_t hash);
+
 void RemoveByValue(std::vector<TechId>& queue, TechId id);
 void Remove(std::vector<TechId>& queue, std::span<const TechId> other);
 
@@ -165,6 +223,13 @@ struct ResearchEffects {
 
 struct PlayerTechs {
     explicit PlayerTechs(const GameTechs& game);
+    explicit PlayerTechs(initialization::Player* parent);
+    void Initialize(const GameTechs& game, initialization::Player& player);
+    void Uninitialize();
+    [[nodiscard]] const initialization::Player& GetPlayer() const;
+    [[nodiscard]] initialization::Player& EditPlayer();
+    [[nodiscard]] std::int32_t NumTechs(const GameTechs& game) const;
+    std::uint64_t archive_id = UINT32_MAX;
     void Reset(const GameTechs& game);
 
     std::vector<TechId> queue;
@@ -188,6 +253,12 @@ struct PlayerTechs {
     void NotifyIfTechChange(const Observer&) const;
 
     [[nodiscard]] bool HasTech(const GameTechs& game, TechId id) const;
+    [[nodiscard]] bool HasTechForUnit(const GameTechs&, std::int32_t unit) const;
+    [[nodiscard]] bool HasTechForBuilding(const GameTechs&, std::int32_t building) const;
+    [[nodiscard]] bool HasTechForImprovement(const GameTechs&, std::int32_t improvement) const;
+    [[nodiscard]] bool HasTechForDistrict(const GameTechs&, std::int32_t district) const;
+    [[nodiscard]] bool CanTriggerBoost(const GameTechs&, TechId, const civics::GameCulture&,
+        const civics::PlayerCulture&, std::int32_t unique_districts_available) const;
     [[nodiscard]] bool HasBoostBeenTriggered(const GameTechs& game, TechId id) const;
     [[nodiscard]] std::int32_t GetResearchProgress(const GameTechs& game, TechId id) const;
     [[nodiscard]] std::int32_t GetResearchCost(const GameTechs& game, TechId id) const;
@@ -241,6 +312,7 @@ struct PlayerTechs {
         PlayerKind recipient, std::span<const PlayerTechs> alive_majors);
 
 private:
+    initialization::Player* parent_ = nullptr;
     [[nodiscard]] detail::Pool BoostCandidates(
         const GameTechs& game, std::int32_t first, std::int32_t last) const;
     void CheckStorage(const GameTechs& game) const;

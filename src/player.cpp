@@ -546,6 +546,9 @@ bool Initializer::InitializePlayerInstance(const PlayerParameters& params) {
     player.found_continents.assign(counts.continents, false);
     player.has_signals = true;
     auto initialize = [&](Kind kind) {
+        // A grant state can predate allocation or survive a previous teardown.
+        if (kind == Kind::techs && grants && grants->players.contains(id))
+            grants->players.at(id).techs.Initialize(grants->techs, player);
         if (auto* component = attached_component(components, id, kind))
             component->InitializePlayer(id);
         else if (player_lifecycle.initialize)
@@ -585,6 +588,8 @@ void Initializer::UninitializePlayerInstance(Id id) {
     player.archive_id = none;
     player.SharedClears(turn_state(id));
     auto uninitialize = [&](Kind kind) {
+        if (kind == Kind::techs && grants && grants->players.contains(id))
+            grants->players.at(id).techs.Uninitialize();
         if (auto* component = attached_component(components, id, kind))
             component->Uninitialize();
         else if (player_lifecycle.uninitialize)

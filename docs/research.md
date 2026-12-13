@@ -34,7 +34,7 @@ The tests encode selected expected values independently of the local files. No e
 
 ## Limits
 
-The remaining checks use instruction-derived synthetic cases. The model expects resolved technology boost references, valid era links and era order. [New-game construction](research_init.md) builds the graph from resolved rows. Hash resolution, full command validation and serialization remain external. An invalid boost reversal index, inconsistent player array sizes on progress writes and unsupported speed percentages are local input errors.
+The remaining checks use instruction-derived synthetic cases. The model expects resolved technology boost references, valid era links and era order. [New-game construction](research_init.md) builds the graph from resolved rows. The [graph stream](research_init.md) resolves saved technology hashes. Full command validation and player research serialization remain external. An invalid boost reversal index, inconsistent player array sizes on progress writes and unsupported speed percentages are local input errors.
 
 The acquisition path delegates signal recipients, diplomacy checks and unit and district updates to the caller. The catch-up method is an independently callable listener. Its caller supplies the source and recipient categories and the current alive-major list. The turn manager binds science inputs and `ResearchEffects` via `PlayerUpkeep`. The optional boost manager registers research and civic acquisition listeners. Other subscribers remain external. A grant leaves the science rate unchanged. The random grant methods take the gameplay stream explicitly.
 
@@ -141,3 +141,32 @@ adjustments and one for both wonder counters. I found no
 The new checks use instruction-derived examples and exact gameplay seeds
 and call counts. The catalog establishes argument usage only. There was
 no new engine run or recorded state comparison for these modifiers.
+
+## Object prerequisites and boost eligibility
+
+The [technology records](functions/technology.tsv) include four Linux
+`HasTechFor` overloads at 0x2b8c840, 0x2b8c940, 0x2b8ca40 and 0x2b8cb40.
+The last one and its predicate at 0x2b8dcd0 appear in the pinned module
+even though the inventory omits them. Supply the nullable prerequisite
+names in each unit, building, improvement and district collection. A
+missing object fails. A null name passes. Otherwise XP2 hashes the name,
+searches in definition order and checks live ownership of the first
+match. An unmatched name also passes. Research itself still requires a
+valid collection index and an active node.
+
+At 0x2b8cc40, `CanTriggerBoost` requires an active target and looks for
+the first matching row with a technology reference. The grant path
+at 0x2b8c288 uses the same case-sensitive string comparison. A host
+supplying just resolved references may omit both names. The query calls
+the existing `CanTriggerThisBoost` with the player's technology and civic
+state, ordered object prerequisites and a supplied district count.
+The query does not reject an already boosted or owned target on its own.
+The grant still has both guards.
+
+The spy modifier reads the whole part of the Q8 Amount and adjusts the
+live espionage counter used when stealing boosts. The Great Person
+modifier defaults TechBoost and OtherPlayers to true and GreatPersonClass
+to −1. It appends a record to the player's Great People points manager.
+Removing it erases every exact triple while preserving survivor order.
+Dispatch when a person is earned remains external. These checks use
+synthetic player state and instruction-derived expectations.

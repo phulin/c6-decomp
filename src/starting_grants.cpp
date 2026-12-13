@@ -89,8 +89,11 @@ std::optional<research::BoostPlayer> StartingGrants::FindBoostPlayer(Id owner) {
 GrantPlayer& StartingGrants::State(Id owner) {
     if (auto it = players.find(owner); it != players.end()) return it->second;
     const auto& slot = game.GetConfiguration(owner);
+    auto* parent = static_cast<Hash>(owner) < game.players.size() ? &game.players[owner] : nullptr;
     GrantPlayer state{Treasury{owner}, religion::PlayerReligion{owner, slot.level, slot.IsMajor()},
-        research::PlayerTechs{techs}, civics::PlayerCulture{civics}, policies::PlayerPolicies{policies}};
+        research::PlayerTechs{parent}, civics::PlayerCulture{civics}, policies::PlayerPolicies{policies}};
+    if (parent) state.techs.Initialize(techs, *parent);
+    else state.techs.Reset(techs);
     state.movement.civilization_level = slot.level;
     state.research_effects.player = owner;
     state.research_effects.team = slot.team;

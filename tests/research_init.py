@@ -68,8 +68,15 @@ def main(executable):
     lines = (list(map(int, row.split())) for row in output.stdout.splitlines())
     compare(lines, civic_hashes, verified("action/before-game-culture.bin",
             "8e97cea7d41e371ab6970649d83ace696574f3c3d42c772e9d6346bcef23b5ee"), 6, [50, 1256531611])
-    compare(lines, tech_hashes, verified("action/before-game-techs.bin",
-            "620ac17f96188b1391156717a64fb993b47a087bc85ae09b277e516705cce367"), 3, [75, 2369312128])
+    original = verified("action/before-game-techs.bin",
+                        "620ac17f96188b1391156717a64fb993b47a087bc85ae09b277e516705cce367")
+    compare(lines, tech_hashes, original, 3, [75, 2369312128])
+    catalog = struct.pack(f"<I{len(tech_hashes)}i", len(tech_hashes), *tech_hashes)
+    result = subprocess.run([executable, "--tech-stream"], input=catalog + original,
+                            check=True, stdout=subprocess.PIPE, timeout=300)
+    if result.stdout != original:
+        raise ValueError("technology graph wire mismatch")
+    print(f"Matched all {len(original)} bytes of the loaded and rewritten technology graph")
     if next(lines, None) is not None:
         raise ValueError("extra graph output")
     print("Matched 61 civics and 77 technologies including order, assuming entry after draw 30")

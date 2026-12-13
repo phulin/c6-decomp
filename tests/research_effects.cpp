@@ -1,4 +1,6 @@
 #include "c6/research_effects.hpp"
+#include "c6/spy_operations.hpp"
+#include "c6/great_people.hpp"
 
 #include <iostream>
 #include <limits>
@@ -70,6 +72,41 @@ void hooks(const T& effect) {
     effect.DetachModifier(7);
 }
 
+void steal_boosts() {
+    c6::PlayerEspionage player{3};
+    c6::spy_operations::AdjustPlayerStealTechBoosts effect;
+    check(effect.Initialize() && !effect.amount && effect.Apply(player) &&
+          !player.GetExtraStealTechBoosts(), "default steal count change");
+    player.ChangeExtraStealTechBoosts(INT32_MAX);
+    check(effect.Initialize(511) && effect.amount == 1 && effect.Apply(player) &&
+          player.GetExtraStealTechBoosts() == INT32_MIN && effect.Remove(player) &&
+          player.GetExtraStealTechBoosts() == INT32_MAX, "signed wrapping apply and remove");
+    check(effect.Initialize(-1) && effect.Apply(player) &&
+          player.GetExtraStealTechBoosts() == INT32_MAX - 1, "negative Q8 steal adjustment");
+}
+
+void earned_boosts() {
+    using namespace c6::great_people;
+    GreatPeople game;
+    GreatPeoplePoints points{game, nullptr};
+    GrantBoostWithGreatPerson effect;
+    check(effect.Initialize() && effect.person_class == -1 && effect.tech_boost &&
+          effect.other_players && effect.Apply(points), "earned boost defaults");
+    const GreatPersonEarnedBoost row{1, false, true};
+    check(row == row && row != GreatPersonEarnedBoost{2, false, true} &&
+          row != GreatPersonEarnedBoost{1, true, true} && row != GreatPersonEarnedBoost{1, false, false},
+          "all three fields must match");
+    points.AddGreatPersonEarnedBoost(1, false, true);
+    points.AddGreatPersonEarnedBoost(1, false, false);
+    check(effect.Initialize(1, false, true) && effect.Apply(points) && points.earned_boosts.size() == 4 &&
+          points.earned_boosts[1] == row && points.earned_boosts[3] == row, "append duplicate grants");
+    check(effect.Remove(points) && points.earned_boosts ==
+          std::vector<GreatPersonEarnedBoost>{{-1, true, true}, {1, false, false}},
+          "stable removal of all exact grants");
+    points.RemoveGreatPersonEarnedBoost(-1, true, true);
+    check(effect.Remove(points) && points.earned_boosts.size() == 1, "absent grant still succeeds");
+}
+
 void adjustments() {
     Fixture f;
     AdjustCivicBoost civic;
@@ -86,6 +123,7 @@ void adjustments() {
         && f.culture.modified_boost == 0 && civic.Remove(f.resolve), "missing civic owner succeeds");
 
     AdjustTechnologyBoost tech;
+    check(tech.SupportsRemove() && civic.SupportsRemove(), "boost adjustments support removal");
     check(tech.Initialize(f.owner, {.amount_q8 = 10 * 256 + 255}) && tech.amount == 10,
         "whole technology boost amount");
     hooks(tech);
@@ -298,6 +336,8 @@ void modifier_lifetime() {
 } // namespace
 
 int main() try {
+    steal_boosts();
+    earned_boosts();
     adjustments();
     wonders();
     random_grants();

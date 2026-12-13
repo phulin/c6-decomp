@@ -1,5 +1,8 @@
 #include "c6/research_init.hpp"
+#include "c6/message_stream.hpp"
+#include "c6/research_stream.hpp"
 #include "c6/score.hpp"
+#include "c6/starting_grants.hpp"
 #include "c6/stats.hpp"
 #include "c6/trade.hpp"
 
@@ -109,14 +112,37 @@ civics::CivicId ChooseCivicByWeight(std::span<const WeightedPrereq> pool, Random
     return WeightedDraw(pool, gameplay);
 }
 
+// Linux XP2 RVA 0x2a2c520
+TechNode::TechNode() : type(no_tech) {}
+
+// Linux XP2 RVA 0x2a2c550
+TechNode::TechNode(TechId id, bool enabled, Int cost)
+    : type(id), active(enabled), cost_q8(cost) {}
+
+// Convenience for supplying an already populated graph.
+TechNode::TechNode(TechId id, bool enabled, Int cost, std::vector<TechId> refs)
+    : TechNode(id, enabled, cost) {
+    prerequisites = std::move(refs);
+}
+
+// Linux XP2 RVA 0x2a2d730
+bool detail::MatchesPrereq(TechId existing, TechId id) { return existing == id; }
+
 // Linux XP2 RVA 0x2a2c580
 void TechNode::AddPrereq(TechId id) {
-    if (std::ranges::find(prerequisites, id) == prerequisites.end()) prerequisites.push_back(id);
+    if (std::ranges::none_of(prerequisites, [id](TechId ref) { return detail::MatchesPrereq(ref, id); }))
+        prerequisites.push_back(id);
 }
+
+// Linux XP2 RVA 0x2a2d760
+bool detail::MatchesEditableTech(const TechNode& node, TechId id) { return node.GetType() == id; }
 
 // Linux XP2 RVA 0x2a2d460
 TechNode* GameTechs::EditTechNode(TechId id) {
-    return const_cast<TechNode*>(GetTechNode(id));
+    if (id == no_tech) return nullptr;
+    if (static_cast<std::uint32_t>(id) < nodes.size() && nodes[id].GetType() == id) return &nodes[id];
+    for (auto& node : nodes) if (detail::MatchesEditableTech(node, id)) return &node;
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2a2d150
@@ -129,6 +155,188 @@ void GameTechs::ClearTechs() {
     nodes.clear();
     iteration.clear();
 }
+
+// Linux XP2 RVA 0x2a2c3f0
+const GameTechs* GameTechs::Get(const components::Game& game) {
+    return dynamic_cast<const GameTechs*>(game.GetComponentByIndex(game.techs_index));
+}
+
+// Linux XP2 RVA 0x2a2c410
+GameTechs* GameTechs::Edit(components::Game& game) {
+    return dynamic_cast<GameTechs*>(game.EditComponentByIndex(game.techs_index));
+}
+
+// Linux XP2 RVA 0x2a2c430
+void GameTechs::RegisterComponent(components::Game& game, const char* name, components::Factory create) {
+    game.techs_index = game.RegisterComponent(name, std::move(create));
+    game.techs_hash = initialization::MakeHash(name);
+}
+
+// Linux XP2 RVA 0x2a2c4b0
+std::unique_ptr<GameTechs> GameTechs::CreateComponent(Random* gameplay, Int speed_percent) {
+    auto component = std::make_unique<GameTechs>(speed_percent);
+    component->gameplay_ = gameplay;
+    return component;
+}
+
+// Linux XP2 RVA 0x2a2c8b0
+void GameTechs::Initialize(Random* gameplay) {
+    gameplay_ = gameplay;
+    ClearTechs();
+}
+
+// Component adapters use the stream supplied by the factory.
+void GameTechs::Initialize() { Initialize(gameplay_); }
+
+void GameTechs::InitializeNewGame() {
+    if (gameplay_) InitializeNewGame(*gameplay_);
+    else ClearTechs();
+}
+
+// Linux XP2 RVA 0x2a2c8c0
+void GameTechs::Uninitialize() { ClearTechs(); }
+
+// Linux XP2 RVA 0x2a2d120
+void GameTechs::InitializePostLoad() {
+    if (iteration.empty() || nodes.empty()) InitializeNewGame();
+}
+
+// Linux XP2 RVA 0x2a2e040
+bool detail::InvalidTechNode(const GameTechs& game, const TechNode& node) {
+    return !game.FindTechnology(node.GetType());
+}
+
+// Linux XP2 RVA 0x2a2e100
+bool detail::InvalidIterationTech(const GameTechs& game, TechId id) {
+    return !game.FindTechnology(id);
+}
+
+// Linux XP2 RVA 0x2a2e1c0
+bool detail::InvalidPrereq(const GameTechs& game, TechId id) {
+    return !game.FindTechnology(id);
+}
+
+// Linux XP2 RVA 0x2a2c290
+void GameTechs::ValidateTechs() {
+    std::erase_if(nodes, [&](const TechNode& node) { return detail::InvalidTechNode(*this, node); });
+    std::erase_if(iteration, [&](TechId id) { return detail::InvalidIterationTech(*this, id); });
+    for (auto& node : nodes)
+        std::erase_if(node.prerequisites, [&](TechId id) { return detail::InvalidPrereq(*this, id); });
+}
+
+namespace stream {
+namespace {
+using message_stream::Read;
+using message_stream::Write;
+constexpr Int current_version = 3;
+
+void WriteList(std::ostream& out, const GameTechs& game, std::span<const TechId> list) {
+    Write(out, static_cast<std::uint32_t>(list.size()));
+    for (auto id : list) WriteTechnology(out, game, id);
+}
+
+void ReadList(std::istream& in, const GameTechs& game, std::vector<TechId>& list) {
+    list.clear();
+    std::uint32_t count;
+    Read(in, count);
+    for (std::uint32_t i = 0; i < count; ++i) ReadTechnology(in, game, list.emplace_back());
+}
+} // namespace
+
+// Linux XP2 RVA 0x2016480
+TechId HashToIndex(const GameTechs& game, std::uint32_t hash) {
+    const auto* definition = game.FindTechnology(hash);
+    return definition ? static_cast<TechId>(definition - game.definitions.data()) : no_tech;
+}
+
+// Linux XP2 RVA 0x20166e0
+std::uint32_t IndexToHash(const GameTechs& game, TechId id) {
+    const auto key = static_cast<std::uint32_t>(id);
+    if (key < game.definitions.size()) {
+        if (!game.definitions[key].present) throw std::invalid_argument("missing technology definition");
+        return game.definitions[key].GetTypeHash();
+    }
+    return game.FindTechnology(key) ? key : UINT32_MAX;
+}
+
+// Linux XP2 RVA 0x200e200
+void WriteIndexToHash(std::ostream& out, const GameTechs& game, TechId id) {
+    Write(out, IndexToHash(game, id));
+}
+
+// Linux XP2 RVA 0x2d4eef0
+std::ostream& WriteTechnology(std::ostream& out, const GameTechs& game, TechId id) {
+    WriteIndexToHash(out, game, id);
+    return out;
+}
+
+// Linux XP2 RVA 0x2d4ef20
+std::istream& ReadTechnology(std::istream& in, const GameTechs& game, TechId& id) {
+    std::uint32_t hash;
+    Read(in, hash);
+    id = HashToIndex(game, hash);
+    return in;
+}
+
+// Linux XP2 RVA 0x2a2c0c0
+std::ostream& WriteNode(std::ostream& out, const GameTechs& game, const TechNode& node) {
+    Write(out, current_version);
+    WriteTechnology(out, game, node.type);
+    Write(out, node.active);
+    Write(out, node.cost_q8);
+    WriteList(out, game, node.prerequisites);
+    return out;
+}
+
+// Linux XP2 RVA 0x2a2c120
+std::istream& ReadNode(std::istream& in, const GameTechs& game, TechNode& node) {
+    Int version;
+    Read(in, version);
+    ReadTechnology(in, game, node.type);
+    if (version >= 2) Read(in, node.active);
+    else node.active = true;
+    if (version >= 3) Read(in, node.cost_q8);
+    else node.cost_q8 = -256;
+    ReadList(in, game, node.prerequisites);
+    return in;
+}
+
+// Linux XP2 RVA 0x2a2e1e0
+std::ostream& WriteNodes(std::ostream& out, const GameTechs& game) {
+    Write(out, static_cast<std::uint32_t>(game.nodes.size()));
+    for (const auto& node : game.nodes) WriteNode(out, game, node);
+    return out;
+}
+
+// Linux XP2 RVA 0x2a2e240
+std::istream& ReadNodes(std::istream& in, GameTechs& game) {
+    game.nodes.clear();
+    std::uint32_t count;
+    Read(in, count);
+    for (std::uint32_t i = 0; i < count; ++i) ReadNode(in, game, game.nodes.emplace_back());
+    return in;
+}
+
+// Linux XP2 RVA 0x2a2c1b0
+std::ostream& WriteTechs(std::ostream& out, const GameTechs& game) {
+    Write(out, current_version);
+    WriteNodes(out, game);
+    WriteList(out, game, game.iteration);
+    return out;
+}
+
+// Linux XP2 RVA 0x2a2c200
+std::istream& ReadTechs(std::istream& in, GameTechs& game) {
+    Int version;
+    Read(in, version);
+    game.ClearTechs();
+    ReadNodes(in, game);
+    ReadList(in, game, game.iteration);
+    game.ValidateTechs();
+    return in;
+}
+
+} // namespace stream
 
 // Linux XP2 RVA 0x2a2d110
 void GameTechs::Reset() {
@@ -144,6 +352,33 @@ void GameTechs::BuildTechs(Random& gameplay, bool game_present) {
 // Linux XP2 RVA 0x2a2c8d0
 void GameTechs::InitializeNewGame(Random& gameplay, bool game_present) {
     BuildTechs(gameplay, game_present);
+}
+
+// Linux XP2 RVA 0x2b8a400
+PlayerTechs::PlayerTechs(initialization::Player* parent) : parent_(parent) {}
+
+// Linux XP2 RVA 0x2b8a8a0
+void PlayerTechs::Initialize(const GameTechs& game, initialization::Player& player) {
+    parent_ = &player;
+    Reset(game);
+    archive_id = player.IsParticipant()
+        ? NotificationTarget{static_cast<std::int16_t>(GetPlayer().GetID()), 0x22, 0}.GetBits()
+        : UINT32_MAX;
+}
+
+// Linux XP2 RVA 0x2b8a940
+void PlayerTechs::Uninitialize() { archive_id = UINT32_MAX; }
+
+// Linux XP2 RVA 0x2b8e280
+const initialization::Player& PlayerTechs::GetPlayer() const {
+    if (!parent_) throw std::logic_error("technology manager has no player");
+    return *parent_;
+}
+
+// Linux XP2 RVA 0x2b8e6a0
+initialization::Player& PlayerTechs::EditPlayer() {
+    if (!parent_) throw std::logic_error("technology manager has no player");
+    return *parent_;
 }
 
 // Linux XP2 RVA 0x2b8a280

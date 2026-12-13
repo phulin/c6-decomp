@@ -1,9 +1,13 @@
 #include "c6/research_init.hpp"
+#include "c6/research_stream.hpp"
+#include "c6/message_stream.hpp"
+#include "c6/starting_grants.hpp"
 #include "c6/score.hpp"
 #include "c6/stats.hpp"
 #include "c6/trade.hpp"
 
 #include <iostream>
+#include <sstream>
 #include <stdexcept>
 #include <string_view>
 
@@ -18,7 +22,168 @@ void expect(bool result, const char* message) {
 
 using IDs = std::vector<std::int32_t>;
 
+void graph_stream() {
+    using namespace research::stream;
+    GameTechs graph;
+    graph.definitions = {{33}, {15}, {77}};
+    graph.definitions[0].hash = 0x12345678;
+    graph.definitions[1].hash = 0xbcdef012;
+    graph.definitions[2].hash = 0x12349876;
+    graph.nodes = {{1, false, -9, {2, 0, 2}}, {0}, {2}};
+    graph.iteration = {0, 2, 1, 0};
+    const TechId high = static_cast<TechId>(0xbcdef012u);
+    expect(IndexToHash(graph, 1) == 0xbcdef012u && IndexToHash(graph, high) == 0xbcdef012u &&
+           IndexToHash(graph, 99) == UINT32_MAX && HashToIndex(graph, high) == 1 &&
+           HashToIndex(graph, 2) == 2 && HashToIndex(graph, 99) == no_tech, "stream hash conversion");
+    std::stringstream ids;
+    WriteIndexToHash(ids, graph, 0);
+    WriteTechnology(ids, graph, 1);
+    TechId id;
+    ReadTechnology(ids, graph, id);
+    expect(id == 0 && ids.str() == std::string("\x78\x56\x34\x12\x12\xf0\xde\xbc", 8),
+           "unsigned little-endian technology hashes");
+    ReadTechnology(ids, graph, id);
+    expect(id == 1, "high-bit technology hash");
+    TechNode node;
+    std::stringstream one;
+    WriteNode(one, graph, graph.nodes[0]);
+    ReadNode(one, graph, node);
+    expect(node.type == 1 && !node.active && node.cost_q8 == -9 && node.prerequisites == IDs{2, 0, 2},
+           "node preserves signed raw cost and duplicate links");
+    for (int version : {1, 2}) {
+        std::stringstream old;
+        message_stream::Write(old, version);
+        WriteTechnology(old, graph, 1);
+        if (version == 2) message_stream::Write(old, false);
+        message_stream::Write(old, 0);
+        ReadNode(old, graph, node);
+        expect(node.active == (version == 1) && node.cost_q8 == -256 && node.prerequisites.empty(),
+               "historical node defaults");
+    }
+    std::stringstream nodes;
+    WriteNodes(nodes, graph);
+    auto loaded = graph;
+    std::swap(loaded.definitions[0], loaded.definitions[1]);
+    loaded.definitions.resize(2);
+    ReadNodes(nodes, loaded);
+    expect(loaded.nodes.size() == 3 && loaded.nodes[2].type == no_tech &&
+           loaded.nodes.front().prerequisites == IDs{-1, 1, -1}, "node sequence before validation");
+    std::stringstream all;
+    WriteTechs(all, graph);
+    all.put('!');
+    ReadTechs(all, loaded);
+    expect(loaded.nodes.size() == 2 && loaded.nodes[0].type == 0 && loaded.nodes[1].type == 1 &&
+           loaded.nodes[0].prerequisites == IDs{1} && loaded.iteration == IDs{1, 0, 1} &&
+           all.get() == '!', "full graph remaps definitions, validates deleted rows and preserves alignment");
+}
+
+void tech_component() {
+    components::Context context;
+    Random stream;
+    stream.Initialize(2);
+    components::XP2Game game{context, [](auto, auto) -> components::Factory {
+        return [] { return std::make_unique<components::Component>(); };
+    }};
+    game.RegisterComponents();
+    expect(game.techs_index == 25 && game.techs_hash == initialization::MakeHash("Techs") &&
+           !GameTechs::Get(game) && !GameTechs::Edit(game), "typed access before creation");
+    GameTechs::RegisterComponent(game, "Techs", [&] { return GameTechs::CreateComponent(&stream); });
+    expect(game.techs_index == 25 && game.factories.size() == 34, "replace factory in place");
+    game.CreateComponents();
+    auto* t = GameTechs::Edit(game);
+    expect(t && GameTechs::Get(game) == t && game.GetComponentByIndex(25) == t &&
+           !game.GetComponentByIndex(34) && !game.GetComponentByIndex(UINT32_MAX) &&
+           t->archive_id == 0x51ffff && t->nodes.empty(), "registered technology component and archive ID");
+    t->definitions = {{12}};
+    t->definitions[0].random_costs = {25, 35};
+    t->iteration = {4};
+    t->nodes = {{4}};
+    t->Initialize();
+    expect(t->iteration.empty() && t->nodes.empty() && !stream.calls, "component init clears both vectors");
+    t->InitializePostLoad();
+    expect(t->iteration == IDs{0} && t->GetTechCost(0) == 35 && stream.calls == 1,
+           "both vectors absent rebuild the graph from gameplay RNG");
+    t->iteration.push_back(99);
+    t->InitializePostLoad();
+    expect(t->iteration == IDs{0, 99} && stream.calls == 1, "populated post-load skips validation and RNG");
+    t->iteration.clear();
+    t->InitializePostLoad();
+    expect(t->iteration == IDs{0} && t->GetTechCost(0) == 25 && stream.calls == 2 &&
+           stream.seed == 1495354192u, "missing iteration rebuilds nodes too");
+    t->nodes.clear();
+    t->InitializePostLoad();
+    expect(t->nodes.size() == 1 && stream.calls == 3, "missing nodes rebuild iteration");
+    game.UninitializeComponents();
+    expect(t->iteration.empty() && t->nodes.empty(), "reverse shutdown clears graph");
+    t->InitializeNewGame();
+    expect(stream.calls == 4 && t->nodes.size() == 1, "uninitialize retains parent");
+    t->Initialize(nullptr);
+    t->InitializePostLoad();
+    expect(t->iteration.empty() && t->nodes.empty() && stream.calls == 4, "detached lifecycle");
+}
+
+void validate_techs() {
+    GameTechs t;
+    const TechId hash = static_cast<TechId>(0xf0421021u);
+    t.definitions = {{40}, {55}, {23}, {18}};
+    t.definitions[0].hash = hash;
+    t.definitions[1].present = false;
+    t.definitions[2].hash = 1;
+    t.nodes = {{-1}, {1}, {2, false, 123, {1, 3, -1, 3, 42, hash}}, {hash}, {2}, {42}};
+    t.iteration = {1, 2, 42, 0, 3, 2, hash, -1};
+    expect(t.FindTechnology(hash) == &t.definitions[0] && t.FindTechnology(2) == &t.definitions[2] &&
+           !t.FindTechnology(1) && !t.FindTechnology(42), "index first even for a null slot, then hash");
+    expect(detail::InvalidTechNode(t, t.nodes.front()) && !detail::InvalidTechNode(t, t.nodes[2]) &&
+           detail::InvalidIterationTech(t, 1) && !detail::InvalidIterationTech(t, hash) &&
+           detail::InvalidPrereq(t, 42) && !detail::InvalidPrereq(t, 3), "independent validation predicates");
+    t.ValidateTechs();
+    expect(t.nodes.size() == 3 && t.nodes[0].type == 2 && !t.nodes[0].active && t.nodes[0].cost_q8 == 123 &&
+           t.nodes[0].prerequisites == IDs{3, 3, hash} && t.nodes[1].type == hash && t.nodes[2].type == 2 &&
+           t.iteration == IDs{2, 0, 3, 2, hash}, "stable filters preserve duplicates and unpaired definitions");
+    expect(t.begin() == t.iteration.begin() && t.end() == t.iteration.end() && t.GetTechCost(hash) == 40,
+           "iteration range and definition fallback on a saved hash");
+    PlayerTechs player{t};
+    expect(!player.CanResearch(t, hash), "research takes collection indexes only");
+    t.definitions.clear();
+    t.ValidateTechs();
+    expect(t.nodes.empty() && t.begin() == t.end(), "missing catalog removes everything");
+}
+
+void tech_owner() {
+    GameTechs t;
+    t.definitions = {{22}, {88}};
+    initialization::Player first, second;
+    first.id = 42;
+    first.ever_alive = true;
+    PlayerTechs p{&second};
+    expect(&p.GetPlayer() == &second && p.acquired.empty(), "construction precedes player initialization");
+    p.Initialize(t, first);
+    expect(&p.GetPlayer() == &first && &p.EditPlayer() == &first && p.archive_id == 0x22002a &&
+           p.NumTechs(t) == 2 && p.progress_q8 == IDs{0, 0}, "participant binding and component ID");
+    p.queue = {1};
+    p.progress_q8[1] = 984;
+    p.Uninitialize();
+    expect(p.archive_id == UINT32_MAX && &p.GetPlayer() == &first && p.queue == IDs{1} &&
+           p.progress_q8[1] == 984, "uninitialize clears archive ID only");
+    t.definitions.resize(1);
+    expect(p.NumTechs(t) == 1 && p.acquired.size() == 2, "NumTechs reads current definitions");
+    p.Initialize(t, second);
+    expect(&p.EditPlayer() == &second && p.archive_id == UINT32_MAX && p.queue.empty() &&
+           p.progress_q8 == IDs{0}, "nonparticipant rebind resets data and uses unsigned sentinel");
+}
+
 void nodes() {
+    TechNode empty;
+    TechNode populated{3, false, -7};
+    expect(empty.GetType() == no_tech && empty.GetCost() == -256 && empty.IsActive() &&
+           empty.GetPrereqs().empty() && populated.GetType() == 3 && !populated.IsActive() &&
+           populated.GetCost() == -7, "default and typed node fields");
+    populated.AddPrereq(4);
+    expect(populated.GetPrereqs().data() == populated.prerequisites.data() &&
+           detail::MatchesPrereq(4, 4) && !detail::MatchesPrereq(4, 5) &&
+           detail::MatchesTech(populated, 3) && !detail::MatchesTech(populated, 4) &&
+           detail::MatchesEditableTech(populated, 3) && !detail::MatchesEditableTech(populated, 4),
+           "prerequisite view and fallback predicates");
     GameTechs t;
     civics::GameCulture c;
     t.nodes = {{1}, {1}, {3}, {8}, {-1}};
@@ -735,6 +900,17 @@ void archived(Game& game, Random& random) {
 
 int main(int argc, char** argv) {
     try {
+        if (argc == 2 && std::string_view(argv[1]) == "--tech-stream") {
+            GameTechs techs;
+            std::uint32_t count;
+            message_stream::Read(std::cin, count);
+            techs.definitions.resize(count);
+            for (auto& row : techs.definitions) message_stream::Read(std::cin, row.hash);
+            research::stream::ReadTechs(std::cin, techs);
+            expect(std::cin.peek() == EOF, "trailing technology data");
+            research::stream::WriteTechs(std::cout, techs);
+            return 0;
+        }
         if (argc == 2 && std::string_view(argv[1]) == "--archive") {
             std::cin.exceptions(std::ios::failbit | std::ios::badbit);
             Random random;
@@ -746,6 +922,10 @@ int main(int argc, char** argv) {
             return 0;
         }
         expect(argc == 1, "unexpected arguments");
+        graph_stream();
+        tech_component();
+        validate_techs();
+        tech_owner();
         nodes();
         fixed_graphs();
         player_reset();

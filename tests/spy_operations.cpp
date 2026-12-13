@@ -1729,7 +1729,8 @@ void stealing() {
           !f.spies.GetExtraStealTechBoosts() && active.FindBestBoostToSteal(f.registry, 1, 0) == 1 &&
           base.FindBestBoostToSteal(absent, 1, 0) == -1 && active.BestBoostToSteal(-1, 0) == -1 &&
           base.BestBoostToSteal(1, -1) == -1, "last critical in definition versus graph order");
-    f.spies.extra_boosts = 1;
+    AdjustPlayerStealTechBoosts effect;
+    check(effect.Initialize(256) && effect.Apply(f.spies), "steal technology modifier");
     f.deploy(steal, 3);
     f.due();
     check(f.boosted == std::vector<Id>{1, 2} && f.player.techs.progress_q8[1] == 50 * 256 &&

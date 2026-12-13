@@ -130,6 +130,7 @@ struct Game {
     Resolve resolve;
     std::function<MapFactory(std::string_view)> resolve_map;
     std::vector<Entry> factories, live;
+    Hash techs_index = UINT32_MAX, techs_hash = 0;
     RuleManager rules;
     PlayerSlot players;
     std::unique_ptr<PlayerManager> base_player_manager;
@@ -145,6 +146,7 @@ struct Game {
     virtual std::unique_ptr<Map> CreateMap();
     void CreateComponents();
     [[nodiscard]] Hash GetComponentCount() const;
+    [[nodiscard]] const Component* GetComponentByIndex(Hash) const;
     [[nodiscard]] Component* EditComponentByIndex(Hash);
     void UninitializeComponents();
 };

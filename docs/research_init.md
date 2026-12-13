@@ -127,3 +127,48 @@ cargo nextest run --locked --run-ignored all -E 'test(/^(research_init|captured_
 
 In a worktree set `C6_RE_DIR` to the external research root if it is not
 a sibling of the checkout.
+
+## Technology component and graph load
+
+The [technology records](functions/technology.tsv) cover the XP2 game
+component, graph stream, player binding, prerequisites and boost effects.
+The instructions come from the pinned Linux module described in
+[research](research.md). Registration stores the component index and
+name hash on each game. A resolver for `Techs` can return
+`GameTechs::CreateComponent(&gameplay)`. Obtain the live graph through
+`GameTechs::Get` or `GameTechs::Edit` after creation. The host supplies
+the definition tables and keeps the stream alive. The game component
+uses archive type 0x51, owner −1 and instance zero. An initialized player
+manager uses type 0x22 and instance zero for participants, or the
+unsigned value 0xffffffff otherwise. Uninitializing the player clears
+the archive ID and leaves the data and parent in place. Starting grants
+bind each ordinary slot to its live player and handle preallocated state
+on player initialization and teardown. The simulator omits archive
+change tracking.
+
+[ReadTechs and WriteTechs](../include/c6/research_stream.hpp) operate on
+one game graph. Supply each definition's unsigned type hash before use.
+XP2 first treats a key below the collection count as an index. Other
+keys use the type hash index. The simulator scans the definition rows
+for that fallback, assuming unique hashes. Version 3 writes a count and
+ordered nodes followed by a count and ordered technology IDs. Nodes have
+their own version, technology hash, active byte, signed Q8 cost and
+prerequisite hash list. Version 1 defaults to active and versions below
+3 use cost −256 Q8. Unknown hashes load as −1. Writing an in-range null
+definition and short reads are local input errors.
+
+At 0x2a2c24d, the reader validates after both vectors are loaded. It
+removes unresolved nodes, then unresolved iteration entries, then
+unresolved prerequisites of each surviving node. The filters preserve
+order and duplicates. They check definitions independently, so they
+retain an inactive node or an ID whose definition lacks a matching node.
+The later post-load hook at 0x2a2d120 rebuilds both vectors if either
+one is empty. A populated graph consumes no gameplay RNG in that hook.
+
+The archived batch 8258 graph in
+`c6-re/artifacts/linux-research-batch/frozen-6321bbe/source/artifacts/native-research-batch-1/action/before-game-techs.bin`
+matched all 2,053 bytes after reading and rewriting it against the
+matching rules catalog. This round trip is independent of the assumed
+RNG entry point used by the separate construction comparison. Historical
+node versions, deleted definitions, player lifecycle and the remaining
+new checks use synthetic inputs. No original engine ran for these tests.
