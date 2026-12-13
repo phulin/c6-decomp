@@ -1,4 +1,5 @@
 #include "c6/unit_modifiers.hpp"
+#include "c6/unit_state.hpp"
 
 #include "c6/coastal_raid.hpp"
 #include "c6/combat_strength.hpp"
@@ -100,6 +101,78 @@ void movement_state() {
     check(m.GetDirectLoyaltyDamage() == 7 && unit.GetBonusAttacks() == 9 && unit.remaining_q8 == 123
         && m.embarked_base == 4 && m.embarked_bonus == 5 && m.plot_cost == 1
         && m.territory == movement::Territory::enemy && unit.GetMaxMoves() == 4, "unrelated inputs survive");
+}
+
+void attack_state() {
+    Fixture f;
+    auto& a = f.actor;
+    f.unit.SetCanAttackAfterMoving(true);
+    check(a.GetCanAttackAfterMoving(), "roster setter reaches the active ranged actor");
+    f.unit.SetCanAttackAfterMoving(false);
+    check(!a.GetCanAttackAfterMoving(), "no override or movement bonus");
+    f.move.SetCanMoveAfterAttacking(3);
+    f.move.SetCanMoveAfterAttacking(-2);
+    check(a.GetCanMoveAfterAttacking() && f.move.move_after_attacking == 1, "additive move allowance");
+    f.move.SetCanMoveAfterAttacking(-2);
+    check(!a.GetCanMoveAfterAttacking() && !f.move.move_after_attacking, "negative count floors at zero");
+    f.move.SetCanMoveAfterAttacking(high);
+    f.move.SetCanMoveAfterAttacking(1);
+    check(!f.move.move_after_attacking, "wrap before floor");
+    unit_state::AttackRangeModifiers modifiers{f.unit};
+    f.unit.range = 3;
+    modifiers.Reset();
+    check(a.GetRange() == 0, "range reset");
+    modifiers.ChangeAttackRange(-1);
+    check(a.GetRange() == -1, "range has no floor");
+    f.unit.ChangeAttackRange(low);
+    check(a.GetRange() == high, "unit delegates wrapping range addition");
+
+    a.points_per_kill = {7, low};
+    a.points_per_strength = {9, 11};
+    a.ChangeBonusPointsPerKill(-1, 4);
+    a.ChangeBonusPointsPerKill(2, 4);
+    a.ChangeBonusPointsPerKill(1, -1);
+    check(a.GetBonusPointsPerKill(0) == 7 && a.GetBonusPointsPerKill(1) == high &&
+          a.GetBonusPointsPerKillStrength(1) == 11, "bounded class changes preserve strength points");
+}
+
+void wall_classes() {
+    Fixture f;
+    auto& a = f.actor;
+    const ranged_operations::PromotionClasses classes{{0xf0001234, 0x10002}};
+    a.AddBypassWallsPromotionClass(9, classes);
+    a.AddEnableWallAttackPromotionClass(9, classes);
+    check(!a.HasAnyBypassWallsPromotionClass() && !a.HasAnyEnableWallAttackPromotionClass(),
+          "unknown classes ignored");
+    a.AddBypassWallsPromotionClass(0, classes);
+    a.AddBypassWallsPromotionClass(0xf0001234, classes);
+    a.AddEnableWallAttackPromotionClass(1, classes);
+    a.AddEnableWallAttackPromotionClass(0x10002, classes);
+    check(a.bypass_classes.at(0xf0001234) == 2 && a.wall_attack_classes.at(0x10002) == 2 &&
+          a.HasAnyBypassWallsPromotionClass() && a.HasAnyEnableWallAttackPromotionClass(),
+          "index and hash share each count");
+    a.RemoveBypassWallsPromotionClass(0, classes);
+    a.RemoveEnableWallAttackPromotionClass(0x10002, classes);
+    a.RemoveBypassWallsPromotionClass(9, classes);
+    a.RemoveEnableWallAttackPromotionClass(0, classes);
+    check(a.HasBypassWallsPromotionClass(0, classes) && a.HasEnableWallAttackPromotionClass(1, classes),
+          "partial removals retain both classes");
+    a.RemoveBypassWallsPromotionClass(0xf0001234, classes);
+    a.RemoveEnableWallAttackPromotionClass(1, classes);
+    check(!a.HasAnyBypassWallsPromotionClass() && !a.HasAnyEnableWallAttackPromotionClass(),
+          "last removal erases the key");
+
+    for (int i = 0; i < 256; ++i) {
+        a.AddBypassWallsPromotionClass(0, classes);
+        a.AddEnableWallAttackPromotionClass(1, classes);
+    }
+    check(a.bypass_classes.at(0xf0001234) == 0 && a.wall_attack_classes.at(0x10002) == 0 &&
+          a.HasAnyBypassWallsPromotionClass() && a.HasAnyEnableWallAttackPromotionClass(),
+          "wrapping byte increment retains zero keys");
+    a.RemoveBypassWallsPromotionClass(0, classes);
+    a.RemoveEnableWallAttackPromotionClass(1, classes);
+    check(a.bypass_classes.at(0xf0001234) == 255 && a.wall_attack_classes.at(0x10002) == 255,
+          "zero count decrements to 255");
 }
 
 void combat_state() {
@@ -414,6 +487,8 @@ void combat_integration() {
 int main() {
     try {
         movement_state();
+        attack_state();
+        wall_classes();
         combat_state();
         movement_effects();
         combat_effects();

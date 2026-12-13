@@ -190,7 +190,10 @@ void quotes() {
     check(m.GetUpgradeUnitType(&unit) == 34 && m.ResourceForUpgrade(&unit) == -1 &&
           m.GetUpgradeResourceCost(unit) == 0, "furthest upgrade has no resource");
     f.grants.types[sword].upgrades.clear();
+    m.veterans[old_id].discount = -3;
+    check(m.veterans.at(old_id).GetUpgradeDiscount() == -3, "signed unit discount");
     m.veterans[old_id].discount = 5;
+    check(m.veterans.at(old_id).GetUpgradeDiscount() == 5, "live discount for the quote");
     unit.military_formation = 1;
     check(m.GetUpgradeCost(&unit) == 210 && m.GetUpgradeResourceCost(unit) == 40, "corps");
     unit.levied = true;
@@ -321,6 +324,10 @@ void abilities() {
           !state.HasAbility(3), "positive counts in index order");
     check(m.ChangeAbilityCount(unit, 2, -5) && state.abilities[2] == 0 &&
           calls == std::vector<Id>{12, 2, 11, 1, -12, -2}, "count clamp and callbacks");
+    calls.clear();
+    check(!m.RemoveAbilityCount(unit, -1) && m.RemoveAbilityCount(unit, 1) &&
+          m.RemoveAbilityCount(unit, 1) && !state.HasAbility(1) &&
+          calls == std::vector<Id>{-11, -1}, "one loss signal and report on last removal");
 }
 
 void setters() {

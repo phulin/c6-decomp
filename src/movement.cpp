@@ -1820,6 +1820,44 @@ bool Formation::GetIgnoreCost(const Units& units) const {
     return ignores(*this, units, [](const Unit& unit) { return unit.GetIgnoreTerrainCost(); });
 }
 
+// Linux XP2 RVA 0x2422af0
+void Unit::SetIgnoreTerrain(int32_t index, bool value) {
+    ignore_terrain.at(index) = value;
+}
+
+// Linux XP2 RVA 0x2422b20
+void Unit::SetIgnoreFeature(int32_t index, bool value) {
+    ignore_feature.at(index) = value;
+}
+
+// Linux XP2 RVA 0x2c27c70
+void Unit::RemoveInvalidTerrain(int32_t index) {
+    if (index != -1 && index < static_cast<int32_t>(invalid_terrain.size())) {
+        invalid_terrain.at(index) = false;
+    }
+}
+
+// Linux XP2 RVA 0x2422b80
+void Unit::SetIgnoreZOC(bool value) {
+    ignores_zoc = value;
+}
+
+// Linux XP2 RVA 0x20df190
+bool Unit::IgnoresZOC() const {
+    return ignores_zoc;
+}
+
+// Linux XP2 RVA 0x2c28a20
+void Unit::SetCanMoveAfterAttacking(int32_t delta) {
+    move_after_attacking = add(move_after_attacking, delta);
+    if (move_after_attacking < 0) move_after_attacking = 0;
+}
+
+// Linux XP2 RVA 0x2702c60
+const MovementModifiers& Unit::GetMovementModifiers() const {
+    return modifiers;
+}
+
 // Linux XP2 RVA 0x2c27cc0
 bool Unit::GetIgnoreTerrain(int32_t index) const {
     // XP2 bounds this read using the separate invalid-terrain vector.
@@ -1849,15 +1887,16 @@ int32_t Unit::GetBaseMoves(int32_t requested_domain) const {
 
 // Linux XP2 RVA 0x2c27180
 int32_t Unit::GetMaxMoves() const {
-    auto total = add(add(GetBaseMoves(), modifiers.GetExtraMoves()), modifiers.diplomatic_bonus);
-    if (modifiers.plot_cost) {
-        if (!IsEmbarked() && *modifiers.plot_cost == 1) {
-            total = add(total, modifiers.GetClearTerrainStartMovement());
+    const auto& bonuses = GetMovementModifiers();
+    auto total = add(add(GetBaseMoves(), bonuses.GetExtraMoves()), bonuses.diplomatic_bonus);
+    if (bonuses.plot_cost) {
+        if (!IsEmbarked() && *bonuses.plot_cost == 1) {
+            total = add(total, bonuses.GetClearTerrainStartMovement());
         }
-        if (modifiers.territory == Territory::friendly) {
-            total = add(total, modifiers.GetFriendlyTerritoryStartMovement());
-        } else if (modifiers.territory == Territory::enemy) {
-            total = add(total, modifiers.GetEnemyTerritoryStartMovement());
+        if (bonuses.territory == Territory::friendly) {
+            total = add(total, bonuses.GetFriendlyTerritoryStartMovement());
+        } else if (bonuses.territory == Territory::enemy) {
+            total = add(total, bonuses.GetEnemyTerritoryStartMovement());
         }
     }
     return total;
@@ -1987,16 +2026,24 @@ void Formation::SetHasMoved(Units& units, bool value) {
     }
 }
 
-int32_t Player::GetFormationMovesRemaining(Id id) const {
-    const auto formation = units.at(id).formation;
-    return formation && formations.contains(*formation)
-        ? formations.at(*formation).GetMovesRemaining() : q8(-1);
+// Linux XP2 RVA 0x20214e0
+const Formation* Player::GetFormation(Id id) const {
+    const auto link = units.at(id).formation;
+    if (!link) return nullptr;
+    const auto it = formations.find(*link);
+    return it == formations.end() ? nullptr : &it->second;
 }
 
+// Linux XP2 RVA 0x2c277a0
+int32_t Player::GetFormationMovesRemaining(Id id) const {
+    const auto* formation = GetFormation(id);
+    return formation ? formation->GetMovesRemaining() : q8(-1);
+}
+
+// Linux XP2 RVA 0x2c277d0
 int32_t Player::GetFormationMaxMoves(Id id) const {
-    const auto formation = units.at(id).formation;
-    return formation && formations.contains(*formation)
-        ? formations.at(*formation).GetMaxMoves(units) : -1;
+    const auto* formation = GetFormation(id);
+    return formation ? formation->GetMaxMoves(units) : -1;
 }
 
 // Linux XP2 RVA 0x293d400
@@ -2022,7 +2069,7 @@ void Player::UpdateAttributes(Id id, Reporter& reports) {
         group.embarked |= unit.IsEmbarked();
         group.can_embark |= unit.can_embark;
         group.can_attack |= unit.can_attack;
-        group.ignores_zoc |= unit.ignores_zoc;
+        group.ignores_zoc |= unit.IgnoresZOC();
         group.includes_ranged |= unit.ranged_combat > unit.combat || unit.bombard_combat > unit.combat;
         group.has_moved |= unit.HasMoved();
         if (unit.can_capture) {

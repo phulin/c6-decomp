@@ -391,7 +391,14 @@ struct Unit {
     [[nodiscard]] std::int32_t GetDomain() const;
     [[nodiscard]] bool IsEmbarked() const;
     // The movement flags and bonus attack count live on this shared unit.
+    [[nodiscard]] const MovementModifiers& GetMovementModifiers() const;
     void ResetMovementModifiers();
+    void SetIgnoreTerrain(std::int32_t index, bool value);
+    void SetIgnoreFeature(std::int32_t index, bool value);
+    void RemoveInvalidTerrain(std::int32_t index);
+    void SetIgnoreZOC(bool value);
+    [[nodiscard]] bool IgnoresZOC() const;
+    void SetCanMoveAfterAttacking(std::int32_t delta);
     void SetEnterForeignLands(bool);
     void SetEscortMobility(bool);
     void SetIgnoreRivers(bool);
@@ -621,6 +628,7 @@ struct Player {
     Units units;
     std::map<Id, Formation> formations;
 
+    [[nodiscard]] const Formation* GetFormation(Id unit) const;
     [[nodiscard]] std::int32_t GetFormationMovesRemaining(Id unit) const;
     [[nodiscard]] std::int32_t GetFormationMaxMoves(Id unit) const;
     void UpdateAttributes(Id formation, Reporter&);

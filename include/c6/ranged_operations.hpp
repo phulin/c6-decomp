@@ -46,7 +46,8 @@ struct Actor {
     ops::Manager& orders;
     UnitMaintenance& maintenance;
     village::Experience xp;
-    bool attack_after_moving = false, target_air = false, free_cities = false;
+    bool& attack_after_moving = xp.state.unit.attack_after_moving;
+    bool target_air = false, free_cities = false;
     bool ignore_district_penalty = false, retreat_when_killed = false, force_retreat = false;
 
     bool cannot_attack = false;
@@ -55,6 +56,12 @@ struct Actor {
     bool bypass_walls = false, enable_wall_attack = false;
     std::map<Hash, std::uint8_t> bypass_classes{}, wall_attack_classes{};
 
+    void AddBypassWallsPromotionClass(Hash type, const PromotionClasses&);
+    void RemoveBypassWallsPromotionClass(Hash type, const PromotionClasses&);
+    [[nodiscard]] bool HasAnyBypassWallsPromotionClass() const;
+    void AddEnableWallAttackPromotionClass(Hash type, const PromotionClasses&);
+    void RemoveEnableWallAttackPromotionClass(Hash type, const PromotionClasses&);
+    [[nodiscard]] bool HasAnyEnableWallAttackPromotionClass() const;
     [[nodiscard]] bool IsBypassWalls() const;
     [[nodiscard]] bool IsEnableWallAttack() const;
     [[nodiscard]] bool GetIgnoreRangedVsDistrictPenalty() const;
@@ -67,6 +74,7 @@ struct Actor {
     [[nodiscard]] bool CanAttack() const;
     [[nodiscard]] bool IsSuicide() const;
     std::vector<Id> points_per_kill{}, points_per_strength{};
+    void ChangeBonusPointsPerKill(Id person_class, Id delta);
     [[nodiscard]] Id GetBonusPointsPerKill(Id person_class) const;
     [[nodiscard]] Id GetBonusPointsPerKillStrength(Id person_class) const;
     [[nodiscard]] Id GetEra(const initialization::StartingGrants&) const;

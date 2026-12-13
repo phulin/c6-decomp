@@ -100,6 +100,57 @@ Int Unit::GetBonusAttacks() const { return bonus_attacks; }
 
 } // namespace movement
 
+namespace ranged_operations {
+namespace {
+
+void remove_class(std::map<Hash, std::uint8_t>& counts, Hash type, const PromotionClasses& classes) {
+    const auto* key = classes.Find(type);
+    if (!key || counts.empty()) return;
+    const auto it = counts.find(*key);
+    if (it != counts.end() && --it->second == 0) counts.erase(it);
+}
+
+} // namespace
+
+// Linux XP2 RVA 0x2c240f0
+void Actor::AddBypassWallsPromotionClass(Hash type, const PromotionClasses& classes) {
+    if (const auto* key = classes.Find(type)) ++bypass_classes[*key];
+}
+
+// Linux XP2 RVA 0x2c24160
+void Actor::AddEnableWallAttackPromotionClass(Hash type, const PromotionClasses& classes) {
+    if (const auto* key = classes.Find(type)) ++wall_attack_classes[*key];
+}
+
+// Linux XP2 RVA 0x2c29600
+void Actor::RemoveBypassWallsPromotionClass(Hash type, const PromotionClasses& classes) {
+    remove_class(bypass_classes, type, classes);
+}
+
+// Linux XP2 RVA 0x2c296d0
+bool Actor::HasAnyBypassWallsPromotionClass() const {
+    return !bypass_classes.empty();
+}
+
+// Linux XP2 RVA 0x2c296f0
+void Actor::RemoveEnableWallAttackPromotionClass(Hash type, const PromotionClasses& classes) {
+    remove_class(wall_attack_classes, type, classes);
+}
+
+// Linux XP2 RVA 0x2c297c0
+bool Actor::HasAnyEnableWallAttackPromotionClass() const {
+    return !wall_attack_classes.empty();
+}
+
+// Linux XP2 RVA 0x2c290d0
+void Actor::ChangeBonusPointsPerKill(Id type, Id delta) {
+    if (type >= 0 && type < std::ssize(points_per_kill)) {
+        points_per_kill[type] = add(points_per_kill[type], delta);
+    }
+}
+
+} // namespace ranged_operations
+
 namespace combat {
 
 // Linux XP2 RVA 0x2c2c000

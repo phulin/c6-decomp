@@ -67,6 +67,14 @@ struct UnitParameters {
     bool do_not_name = false, starts_levied = false;
 };
 
+struct UnitContainer;
+
+struct LayeredPlotCoord {
+    PlotCoord location;
+    Hash layer;
+    LayeredPlotCoord(const PlotCoord&, Hash layer);
+};
+
 struct StartingUnit {
     Id owner, type;
     movement::Id id;
@@ -92,7 +100,34 @@ struct StartingUnit {
     bool attack_after_moving = false;
     Id hero_class = -1;
     std::optional<Id> lifespan{}; // property 0xb16c65f9
+    Id barbarian_target = -1;
+    bool dominant_on_conquer = false;
+
+    // The collection index identifies the retained definition. Resolve it against
+    // the same roster even if the host has moved its definition storage.
+    void InitializeDefinition(const StartingGrants&, Hash key);
+    void InitializePostLoad(const StartingGrants&);
+    [[nodiscard]] const UnitType* GetDefinition(const StartingGrants&) const;
     [[nodiscard]] Id GetType() const;
+    [[nodiscard]] Hash GetID() const;
+    [[nodiscard]] Id GetOwner() const;
+    [[nodiscard]] bool HasProcessedTurn() const;
+    [[nodiscard]] const PlotCoord& GetLocation() const;
+    [[nodiscard]] Id GetX() const;
+    [[nodiscard]] Id GetY() const;
+    [[nodiscard]] const Map::Plot* GetPlot(const Map&) const;
+    [[nodiscard]] Id GetLocationLayer(const UnitContainer&) const;
+    [[nodiscard]] LayeredPlotCoord GetLayeredLocation(const UnitContainer&) const;
+    [[nodiscard]] const std::vector<skip_turn::Node>& GetOperationQueue() const;
+    [[nodiscard]] const religious_units::UnitReligion& GetReligion() const;
+    [[nodiscard]] Id GetDisasterCharges() const;
+    void SetActionCharges(Id count);
+    void SetExertsZOC(bool value);
+    void SetCanAttackAfterMoving(bool value);
+    void SetBarbarianTargetPlayer(Id player);
+    void SetDominantOnConquer(bool value);
+    [[nodiscard]] bool IsDominantOnConquer() const;
+    void ChangeAttackRange(Id delta);
     // The mission index is stored on the unit's live operations component.
     [[nodiscard]] const skip_turn::Operations& GetEspionage() const;
     [[nodiscard]] bool IsHuman(const Initializer&) const;
@@ -317,6 +352,7 @@ struct StartingGrants {
     research::BoostManager* boost_manager = nullptr;
     // When bound, allocate on first access and retain the view for the unit's lifetime.
     std::function<UnitExperience&(StartingUnit&)> experience{};
+    [[nodiscard]] UnitExperience& GetExperience(StartingUnit&) const;
     formation_commands::State* formations = nullptr;
     // Hero class unit hashes in definition order.
     std::vector<Hash> hero_types{};
@@ -367,6 +403,7 @@ struct StartingGrants {
     void InitializeStartingState(Id owner);
 
 private:
+    friend struct StartingUnit;
     [[nodiscard]] const UnitType* Definition(Id index) const;
     [[nodiscard]] Id ConfiguredEra() const;
     [[nodiscard]] bool Conflict(const StartingUnit&, PlotCoord, Id layer) const;

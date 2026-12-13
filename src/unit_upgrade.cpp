@@ -73,7 +73,7 @@ Id Manager::GetUpgradeCost(const Unit* unit) const {
     const auto target = GetUpgradeUnitType(unit);
     if (!Valid(unit->owner)) return 0;
     const auto it = veterans.find(unit->id);
-    const Id discount = it == veterans.end() ? 0 : it->second.discount;
+    const Id discount = it == veterans.end() ? 0 : it->second.GetUpgradeDiscount();
     return rules.GetUpgradeCost(live.grants, training.player, unit->owner, unit->type, target,
                                 discount, unit->military_formation, unit);
 }
@@ -228,6 +228,16 @@ bool Manager::ChangeAbilityCount(Unit& unit, Id index, Id delta) {
         if (ability_report) ability_report(unit, index, gained);
     }
     return true;
+}
+
+// Linux XP2 RVA 0x2c49680
+Id Veteran::GetUpgradeDiscount() const {
+    return discount;
+}
+
+// Linux XP2 RVA 0x2c29400
+bool Manager::RemoveAbilityCount(Unit& unit, Id index) {
+    return ChangeAbilityCount(unit, index, -1);
 }
 
 // Linux XP2 RVA 0x2c295a0

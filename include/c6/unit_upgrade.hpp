@@ -29,6 +29,7 @@ struct Ability {
 struct Veteran {
     Id discount = 0;
     std::vector<Id> abilities{};
+    [[nodiscard]] Id GetUpgradeDiscount() const;
     [[nodiscard]] std::vector<Id> GetAbilities() const;
     [[nodiscard]] bool HasAbility(Id index) const;
 };
@@ -80,6 +81,7 @@ struct Manager {
     [[nodiscard]] bool CanHaveAbility(const Unit&, Id index) const;
     bool ChangeAbilityCount(Unit&, Id index, Id delta);
     bool AddAbilityCount(Unit&, Id index);
+    bool RemoveAbilityCount(Unit&, Id index);
     [[nodiscard]] bool IsEmbarked(const Unit&) const;
     void SetEmbarked(Unit&, bool);
     void SetLevied(Unit&, bool);

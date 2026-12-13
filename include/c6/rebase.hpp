@@ -20,6 +20,7 @@ struct RebaseMember {
     std::int32_t extra_air_slots = 0;
 
     [[nodiscard]] NotificationTarget GetComponentID() const noexcept;
+    void ChangeAirSlotModifier(std::int32_t delta);
     [[nodiscard]] std::int32_t GetAirSlots() const noexcept;
 };
 

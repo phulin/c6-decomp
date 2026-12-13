@@ -1,5 +1,6 @@
 #include "unit_placement.hpp"
 #include "c6/rebase.hpp"
+#include "c6/unit_state.hpp"
 #include "c6/promotions.hpp"
 #include "c6/formation_commands.hpp"
 #include "c6/npc.hpp"
@@ -629,8 +630,7 @@ const Map::Plot* StartingGrants::FindAlternateLocation(const StartingUnit& unit,
                                                        Id range, bool skip_center, LocationFilter filter) const {
     if (!game.map || !plot) throw std::logic_error("alternate placement requires map queries");
     const auto& map = *game.map;
-    const auto current = unit.operations.location;
-    Id layer = current.IsValid() ? occupants.GetUnitLayerID({unit.owner, unit.id}, current.x, current.y) : -1;
+    Id layer = unit.GetLocationLayer(occupants);
     if (layer == -1) layer = types.at(unit.type).layer;
     const auto* origin = map.GetPlot(center);
     if (!origin) return nullptr;
@@ -671,7 +671,7 @@ Id StartingGrants::IsValidLocation(const StartingUnit& unit, PlotCoord location,
     if (target && !(flags & 0x20)) {
         const auto tile = plot(unit, *target);
         const auto& moving = players.at(unit.owner).movement.units.at(unit.id);
-        const auto* type = Definition(unit.type);
+        const auto* type = unit.GetDefinition(*this);
         invalid_plot = tile.impassable;
         invalid_plot |= GetInvalidTerrain(moving, tile.terrain);
         if (!tile.city_domain_valid &&
@@ -887,7 +887,7 @@ Id UnitPlacement::Set(PlotCoord destination, Hash options, Hash validation) {
              game.GetPlayer(key.owner) && (observer == key.owner ||
              (game.GetTeam(observer) != -1 && game.GetTeam(observer) == game.GetTeam(key.owner))));
         Report({.event = 0xb8515a41, .location = destination, .transition = transition_type,
-            .charges = std::max(unit->build_charges, unit->religion.GetSpreadCharges()),
+            .charges = std::max(unit->build_charges, unit->GetReligion().GetSpreadCharges()),
             .first_placement = true, .team_visible = team});
     }
     const auto complete = [&] {
@@ -1131,7 +1131,7 @@ void StartingGrants::AssignBasePromotions(StartingUnit* unit) {
     for (std::size_t i = 0; i < promotions.size(); ++i) {
         const auto row = promotions[i];
         if (row.type != type || row.count <= 0 || unit->promotions.contains(row.promotion)) continue;
-        if (experience) experience(*unit).SetPromotion(row.promotion);
+        if (experience) GetExperience(*unit).SetPromotion(row.promotion);
         else unit->promotions.insert(row.promotion);
         Signal(GrantStep::promotion, unit->owner, unit, row.promotion);
     }
@@ -1140,8 +1140,9 @@ void StartingGrants::AssignBasePromotions(StartingUnit* unit) {
 // Component callbacks supply separate subsystem stores. AI roles are outside the simulator.
 // Linux XP2 RVA 0x2c26ab0
 bool StartingGrants::InitializeUnit(StartingUnit& unit, bool starts_levied, bool scratch) {
-    const auto* definition = Definition(unit.type);
-    auto& moving = State(unit.owner).movement.units.at(unit.id);
+    unit.InitializeDefinition(*this, static_cast<Hash>(unit.GetType()));
+    const auto* definition = unit.GetDefinition(*this);
+    auto& moving = State(unit.GetOwner()).movement.units.at(unit.GetID());
     unit.military_formation = definition && definition->combat > 0 ? 0 : -1;
     unit.health = {.owner = unit.owner, .id = unit.id};
     unit.health.barbarian = unit.IsBarbarian(game);
@@ -1152,19 +1153,19 @@ bool StartingGrants::InitializeUnit(StartingUnit& unit, bool starts_levied, bool
     unit.levied = starts_levied;
     unit.vision.through_features = unit.vision.through_terrain = false;
     unit_sight::SightModifiers::Reset(unit);
-    unit.range = 0;
+    unit_state::AttackRangeModifiers{unit}.Reset();
     moving = {};
     moving.owner = moving.original_owner = unit.owner;
     moving.type = unit.type;
     moving.attacks_remaining = moving.GetMaxNumAttacks();
-    unit.attack_after_moving = true;
+    unit.SetCanAttackAfterMoving(true);
     moving.invalid_terrain.assign(terrain_count, false);
     moving.ignore_terrain.assign(terrain_count, false);
     moving.ignore_feature.assign(feature_count, false);
     unit.great_person_individual = unit.great_person_class = -1;
     unit.great_person_charges = 0;
     unit.hero_class = -1;
-    auto* xp = experience ? &experience(unit) : nullptr;
+    auto* xp = experience ? &GetExperience(unit) : nullptr;
     if (xp) xp->Reset();
     else {
         unit.promotions.clear();
@@ -1198,8 +1199,8 @@ bool StartingGrants::InitializeUnit(StartingUnit& unit, bool starts_levied, bool
         if (type.archaeologist) component(UnitComponent::archaeology, unit);
         if (type.spy) component(UnitComponent::espionage, unit);
     }
-    unit.zoc = type.zoc;
-    unit.action_charges = type.action_charges;
+    unit.SetExertsZOC(type.zoc);
+    unit.SetActionCharges(type.action_charges);
     SetInvalidTerrain(moving, 16);
     Signal(GrantStep::initial_abilities, unit.owner, &unit);
     AssignBasePromotions(&unit);
@@ -1273,7 +1274,7 @@ StartingUnit* StartingGrants::Create(Id owner, Hash hash, Hash city, UnitParamet
             if (moving.formation) roster.RestoreMovement(*moving.formation, reports);
             if (!params.do_not_name && (def->spy || def->archaeologist) && !player.IsScratch()) {
                 const Id name = GetNextCitizenNameIndex(owner, 0);
-                if (experience) experience(*unit).SetVeteranName(name);
+                if (experience) GetExperience(*unit).SetVeteranName(name);
                 else unit->citizen_name = name;
             }
         } else {

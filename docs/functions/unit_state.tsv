@@ -1,0 +1,47 @@
+rva	implementation	test	status	limits
+0x20037c0	c6::initialization::StartingUnit::GetDefinition	tests/unit_state.cpp unit_identity	implemented	Definition link stored as a collection index. Supply the original collection.
+0x20037e0	c6::initialization::StartingGrants::GetExperience	tests/unit_state.cpp unit_identity	implemented	Bind the existing experience store for this unit.
+0x2004620	c6::initialization::StartingUnit::GetLocation	tests/unit_state.cpp coordinates	implemented	Borrows the operations coordinate.
+0x2004670	c6::initialization::StartingUnit::GetOwner	tests/unit_state.cpp unit_identity	implemented	-
+0x2021490	c6::initialization::StartingUnit::GetID	tests/unit_state.cpp unit_identity	implemented	-
+0x20214c0	c6::initialization::StartingUnit::HasProcessedTurn	tests/unit_state.cpp unit_identity	implemented	-
+0x20214e0	c6::movement::Player::GetFormation	tests/unit_state.cpp formation	implemented	Resolves the stored formation link in the owning movement roster.
+0x20df190	c6::movement::Unit::IgnoresZOC	tests/unit_state.cpp formation	implemented	-
+0x20e0710	c6::initialization::StartingUnit::GetOperationQueue	tests/unit_state.cpp unit_identity	implemented	-
+0x20e0900	c6::initialization::StartingUnit::GetReligion	tests/unit_state.cpp unit_identity	implemented	Religion type and strength remain on the corresponding movement record.
+0x213cd10	c6::initialization::StartingUnit::GetX	tests/unit_state.cpp coordinates	implemented	-
+0x213cd20	c6::initialization::StartingUnit::GetY	tests/unit_state.cpp coordinates	implemented	-
+0x21a3c40	c6::initialization::StartingUnit::GetLayeredLocation	tests/unit_state.cpp coordinates	implemented	Live unit.
+0x21a3f90	c6::initialization::LayeredPlotCoord::LayeredPlotCoord	tests/unit_state.cpp coordinates	implemented	-
+0x2420460	c6::initialization::StartingUnit::SetDominantOnConquer	tests/unit_state.cpp flags_and_charges	implemented	-
+0x2422860	c6::initialization::StartingUnit::SetExertsZOC	tests/unit_state.cpp flags_and_charges	implemented	Placement reads the stored flag through its existing query.
+0x2422af0	c6::movement::Unit::SetIgnoreTerrain	tests/unit_state.cpp formation	implemented	Initialized terrain index required.
+0x2422b20	c6::movement::Unit::SetIgnoreFeature	tests/unit_state.cpp formation	implemented	Initialized feature index required.
+0x2422b80	c6::movement::Unit::SetIgnoreZOC	tests/unit_state.cpp formation	implemented	Formation refresh is a separate call.
+0x2422c90	c6::initialization::StartingUnit::SetCanAttackAfterMoving	tests/unit_modifiers.cpp attack_state	implemented	-
+0x2423ac0	c6::RebaseMember::ChangeAirSlotModifier	tests/unit_state.cpp flags_and_charges	implemented	-
+0x242ce30	c6::initialization::StartingUnit::GetDisasterCharges	tests/unit_state.cpp flags_and_charges	implemented	-
+0x265b1c0	c6::initialization::StartingUnit::SetActionCharges	tests/unit_state.cpp flags_and_charges	implemented	-
+0x2702c60	c6::movement::Unit::GetMovementModifiers	tests/unit_state.cpp formation	implemented	-
+0x28296f0	c6::initialization::StartingUnit::SetBarbarianTargetPlayer	tests/unit_state.cpp flags_and_charges	implemented	Stores the supplied target.
+0x28bcef0	c6::initialization::StartingUnit::IsDominantOnConquer	tests/unit_state.cpp flags_and_charges	implemented	-
+0x2c1c6e0	c6::initialization::StartingUnit::InitializeDefinition	tests/unit_state.cpp unit_identity	implemented	Uses the supplied collection in native order.
+0x2c1c790	c6::initialization::StartingUnit::GetLocationLayer	tests/unit_state.cpp coordinates	implemented	Live Instance always selects the game map. Cache objects are outside this model.
+0x2c1c820	c6::initialization::StartingUnit::GetPlot	tests/unit_state.cpp coordinates	implemented	-
+0x2c1c850	c6::initialization::StartingUnit::InitializePostLoad	tests/unit_state.cpp unit_identity	implemented	Base IInstance rebinding only.
+0x2c240f0	c6::ranged_operations::Actor::AddBypassWallsPromotionClass	tests/unit_modifiers.cpp wall_classes	implemented	-
+0x2c24160	c6::ranged_operations::Actor::AddEnableWallAttackPromotionClass	tests/unit_modifiers.cpp wall_classes	implemented	-
+0x2c27c70	c6::movement::Unit::RemoveInvalidTerrain	tests/unit_state.cpp formation	implemented	Negative values below the native sentinel are outside the input contract.
+0x2c27ff0	c6::unit_state::IsReadyToSelect	tests/unit_state.cpp readiness	implemented	Uses operation manager readiness and cycling queries.
+0x2c28320	c6::unit_state::IsReadyToAutomate	tests/unit_state.cpp readiness	implemented	-
+0x2c28a00	c6::initialization::StartingUnit::ChangeAttackRange	tests/unit_modifiers.cpp attack_state	implemented	-
+0x2c28a20	c6::movement::Unit::SetCanMoveAfterAttacking	tests/unit_modifiers.cpp attack_state	implemented	Adds and floors the wrapped count at zero.
+0x2c290d0	c6::ranged_operations::Actor::ChangeBonusPointsPerKill	tests/unit_modifiers.cpp attack_state	implemented	Caller sizes class counters.
+0x2c29400	c6::unit_upgrade::Manager::RemoveAbilityCount	tests/unit_upgrade.cpp abilities	implemented	-
+0x2c29600	c6::ranged_operations::Actor::RemoveBypassWallsPromotionClass	tests/unit_modifiers.cpp wall_classes	implemented	-
+0x2c296d0	c6::ranged_operations::Actor::HasAnyBypassWallsPromotionClass	tests/unit_modifiers.cpp wall_classes	implemented	-
+0x2c296f0	c6::ranged_operations::Actor::RemoveEnableWallAttackPromotionClass	tests/unit_modifiers.cpp wall_classes	implemented	-
+0x2c297c0	c6::ranged_operations::Actor::HasAnyEnableWallAttackPromotionClass	tests/unit_modifiers.cpp wall_classes	implemented	-
+0x2c2c0f0	c6::unit_state::AttackRangeModifiers::Reset	tests/unit_modifiers.cpp attack_state	implemented	-
+0x2c2c530	c6::unit_state::AttackRangeModifiers::ChangeAttackRange	tests/unit_modifiers.cpp attack_state	implemented	-
+0x2c49680	c6::unit_upgrade::Veteran::GetUpgradeDiscount	tests/unit_upgrade.cpp quotes	implemented	-
