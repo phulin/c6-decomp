@@ -1,6 +1,8 @@
 #include "c6/war_declaration.hpp"
 
+#include "c6/city_range_attack.hpp"
 #include "c6/city_transfer.hpp"
+#include "c6/visibility.hpp"
 #include "c6/contact.hpp"
 #include "c6/diplomacy_messages.hpp"
 #include "c6/dismissal_commands.hpp"
@@ -46,6 +48,128 @@ struct Game {
         world.Bind(sessions);
     }
 };
+
+void JointWarTypes() {
+    Game g;
+    auto& owner = g.p[0];
+    auto& world = g.world;
+    Fields reasons;
+    std::vector<Int> actors;
+    bool expect_formal = false;
+    world.action_valid = [&](Int actor, Int action, Int target, bool first, bool second, bool third,
+                             Fields* out, bool notifications) {
+        check(!first && !notifications && target == 2, "notification flags and target");
+        if (out) {
+            check(out == &reasons && second && !third, "override first flag and forward other parameters");
+            return true;
+        }
+        check(action == (expect_formal ? 7 : 9) && second == expect_formal && third == expect_formal,
+              "formal third-party flags and action index");
+        actors.push_back(actor);
+        return actor == 1 || expect_formal;
+    };
+    check(owner.IsDiplomaticActionValidIgnoringNotifications(9, 2, true, true, false, &reasons, world),
+          "notification wrapper");
+    world.rules[0x1379da9e] = {7};
+    world.rules[0x254de4ea] = {9};
+    check(owner.IsJointWarTypeAllowed(war::holy, 1, 2, world) && actors == std::vector<Int>{0, 1},
+          "try partner after owner");
+    actors.clear();
+    check(g.terms.war_type_allowed(1, true, war::holy, 0, 2) && actors == std::vector<Int>{1},
+          "bound treaty query short circuits");
+    actors.clear();
+    check(!owner.IsJointWarTypeAllowed(war::surprise, 1, 2, world) &&
+          !owner.IsJointWarTypeAllowed(war::joint, 1, 2, world) &&
+          !owner.IsJointWarTypeAllowed(war::holy, -1, 2, world), "unsupported types or invalid partner");
+    g.context.players.at(2).alive = false;
+    check(!owner.IsJointWarTypeAllowed(war::holy, 1, 2, world), "dead target");
+    g.context.players.at(2).alive = true;
+    g.context.players.at(1).major = false;
+    check(!owner.IsThirdPartyWarTypeAllowed(war::holy, 1, 2, world), "minor partner");
+    g.context.players.at(1).major = true;
+    auto& type = g.relations.war_types[g.relations.index(1, 2)];
+    type = Int(war::surprise);
+    check(!owner.IsThirdPartyWarTypeAllowed(war::surprise, 1, 2, world), "surprise disallowed even if current");
+    type = Int(war::emergency);
+    check(owner.IsThirdPartyWarTypeAllowed(war::emergency, 1, 2, world) && actors.empty(),
+          "other matching war bypasses cause lookup");
+    check(!owner.IsThirdPartyWarTypeAllowed(war::holy, 1, 2, world) && actors == std::vector<Int>{0},
+          "third-party uses only owner");
+    expect_formal = true;
+    check(g.terms.war_type_allowed(0, false, war::formal, 1, 2), "formal third-party exception");
+}
+
+void WarmongerPoints() {
+    Game g;
+    auto& a = g.p[0];
+    auto& w = g.world;
+    w.rules[0x1379da9e] = {1};
+    w.rules[0x1379da9e].warmonger_percent = 50;
+    w.rules[0x236dda8a] = {2};
+    w.rules[0x236dda8a].warmonger_percent = 90;
+    check(a.ComputeDOWWarmongerPoints(1, war::formal, w) == 50 &&
+          a.ComputeDOWWarmongerPoints(1, war::joint, w) == 90 &&
+          !a.ComputeDOWWarmongerPoints(1, war::holy, w) && !a.ComputeDOWWarmongerPoints(1, war::pact, w),
+          "dedicated joint action and missing definitions");
+    a.SetMaxWarmongerPercent(65);
+    check(a.ComputeDOWWarmongerPoints(2, war::joint, w) == 65, "cap after lookup");
+    a.SetMaxWarmongerPercent(-3);
+    check(a.ComputeDOWWarmongerPoints(2, war::emergency, w) == -3, "cap applies to fallback zero");
+    w.reduction_denounced = 30;
+    w.reduction_at_war = 75;
+    check(a.AdjustAnyWarmongerByFriendship(19, 1, w) == 19, "neutral");
+    g.p[1].denounced_turn[0] = 1;
+    check(a.AdjustAnyWarmongerByFriendship(19, 1, w) == 14, "denounced by target");
+    g.p[1].ResetDenouncement(0);
+    a.denounced_turn[1] = 1;
+    check(a.AdjustAnyWarmongerByFriendship(-19, 1, w) == -14, "negative truncation");
+    g.relations.war_types[g.relations.index(0, 1)] = Int(war::formal);
+    check(a.AdjustAnyWarmongerByFriendship(19, 1, w) == 5, "war takes precedence");
+}
+
+void CombatBindings() {
+    struct Health : c6::combat::HealthEffects {
+        using Unit = c6::combat::MeleeUnit;
+        void Kill(Unit&, bool, Int) override {}
+        void DamageChanged(const Unit&, Int, Int, Int) override {}
+        bool HealOperationAtFront(const Unit&) override { return false; }
+        void ClearOperations(Unit&) override {}
+        void UnitHealed(const Unit&, Int, Int) override {}
+    } health;
+    Game g;
+    c6::test::ConstructionFixture live;
+    c6::visibility::Manager visibility{live.game};
+    c6::unit_sight::Manager sight{live.grants, live.yields, visibility};
+    c6::movement::Formation formation{};
+    c6::movement::Placement placement{live.map, formation, live.grants.State(0).movement.units, 0, 0};
+    c6::city_range_attack::Manager combat{sight, placement, health, {}, {}, {}};
+    g.world.BindCombat(combat);
+    live.game.lists.majors = {0, 2, 3};
+    live.config.slots[1].level = c6::initialization::major;
+    live.processor.players[1].valid = true;
+    placement.players[1] = {&live.grants.State(1).movement, true, true};
+    g.relations.war_types[g.relations.index(0, 1)] = Int(war::formal);
+    g.relations.war_types[g.relations.index(3, 1)] = Int(war::formal);
+    g.relations.SetIsAllied(0, 3, 0, 1);
+    g.relations.SetIsAllied(2, 3, 0, 1);
+    placement.relations = g.relations;
+    auto& a = g.p[0];
+    Int plunder = 91;
+    check(a.GetJointWarPlunderPartners(1, plunder, combat).empty() && plunder == 91,
+          "no provider preserves output");
+    a.ChangeJointWarPlunderMultiplier(7);
+    g.p[3].ChangeJointWarExperienceRange(2);
+    g.p[3].ChangeJointWarPlunderMultiplier(-2);
+    check(a.GetJointWarPlunderPartners(1, plunder, combat) == std::vector<Int>{0, 3} && plunder == -2,
+          "last provider selected by range supplies negative plunder and excludes peaceful ally");
+    g.world.rules[0x1379da9e].warmonger_percent = 40;
+    a.ChangeOverallWarWearinessMultiplier(4);
+    a.ChangeEnemyWarWearinessMultiplier(6);
+    a.ChangeDomesticWarWearinessMultiplier(-9);
+    const auto rates = combat.weariness(0, 1);
+    check(&rates.diplomacy == &a && rates.declaration_points == 40 && rates.overall_percent == 4 &&
+          rates.enemy_percent == 6 && rates.domestic_percent == -9, "live combat modifiers");
+}
 
 void Statements() {
     auto empty = DeclareWar::Create(0xeabd49ad);
@@ -610,6 +734,9 @@ void ArchivedSurprise() {
 
 int main() {
     try {
+        JointWarTypes();
+        WarmongerPoints();
+        CombatBindings();
         Statements();
         PeaceFactories();
         PeaceVariants();

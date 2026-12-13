@@ -77,3 +77,61 @@ subscribers, reports, visibility, unit expulsion, spy displacement and
 society membership queries are supplied. Callbacks are synchronous and
 must keep scanned collections valid. Localization and diagnostic logging
 are outside the simulation.
+
+## Player modifiers
+
+The XP2 disassembly for the modifier initializers supplies the argument
+names and defaults. Pass the argument processor's numeric results as signed
+Q8. The integer conversion shifts right by eight bits, including for
+negative amounts. The caller selects the effect and its subjects. No
+modifier registry, requirement evaluation or automatic lifetime management
+is included.
+
+* The `Discount` for allied wars, joint war experience `Range` and joint
+  plunder `Multiplier` accumulate. The allied discount is stored for later
+  consumers. The warmonger `MaxPercent` starts at INT32_MAX at reset
+  (`0x2a9e208`). Applying a cap replaces it and removing the effect writes
+  zero. War weariness uses the first true flag in Enemy, Domestic, Overall
+  order. All three default to false. A missing flag set changes nothing
+  and still returns success. See [combat bindings](war_declaration.md).
+* Counts of culture-bombed tiles have one signed slot per other player.
+  Supply tile changes to `ChangeNumTilesCultureBombed`. Plot ownership
+  and the corresponding event remain separate.
+* Flat, trade and common-enemy point changes feed the existing turn
+  calculation. The separate bilateral modifier type and amount default
+  to -1 and 0 at `0x2981bab`. The setter overwrites both. The player
+  alliance duration query includes the declaration stamp even when it
+  equals -1 and leaves negative results intact.
+* The alliance effects retain a supplied shared owner reference. Apply
+  writes the same whole amount to each participant in argument order.
+  Remove clears both. The research period scales with key `0xafc894aa`
+  after integer conversion. Supply tourism components for tourism sharing
+  and player diplomacy components for the other bilateral effects.
+
+The alliance yield queries use the [treaty manager](treaty_terms.md) and
+its loaded alliance hashes. Keep the owner's living major list current.
+
+* Research grants the configured Q8 multiplier when either partner knows
+  the other's current technology or their projects match. Two empty
+  queues count as a match. Supply both research stores and the graph.
+* Culture uses the partner's city roster. Supply `culture_yield_q8` by
+  recycled city ID. The percentage first converts to a Q8 fraction and each
+  city product truncates separately before addition.
+* Faith counts followers of the partner's founded religion in the owner's
+  cities. The pressure increase applies only when the target city has zero
+  followers of that religion. Supply live game and city religion records.
+  These queries return inputs for their respective consumers.
+
+`ApplyGrievancesFromPlayer` skips zero input. Otherwise it adds both
+generation modifiers to 100, multiplies in 32 bits, then scales by the
+double constant 0.01 and truncates toward zero. Even a zero result updates
+the pair, sends report `0x7989583f` and appends a log entry in that order.
+Forgiveness scales the same way but takes at most the positive score
+held by the caller. It changes only the grievance and logs a negative
+amount. At `0x2985bb0` both boolean values append the same copy. The
+decay disable effect defaults to true and removal writes the opposite
+of its configured value.
+
+The new tests in `tests/relations.cpp` use synthetic inputs and compare
+ordered writes, signed arithmetic and callback observations against these
+instruction paths. No direct gameplay RNG call appears in these functions.

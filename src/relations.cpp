@@ -1,9 +1,13 @@
 #include "c6/relations.hpp"
 
 #include "c6/city_transfer.hpp"
+#include "c6/civics.hpp"
 #include "c6/governors.hpp"
+#include "c6/player_effects.hpp"
 #include "c6/production.hpp"
+#include "c6/tourism.hpp"
 #include "c6/trade.hpp"
+#include "c6/treaty_terms.hpp"
 #include "c6/visibility.hpp"
 
 #include <algorithm>
@@ -225,7 +229,7 @@ void DiplomaticRelations::SetIsAllied(Int a, Int b, Int type, Int turn) {
     SetIsInDefensivePact(a, b, type != -1, turn);
     // The event tests the stored enum against zero, including on removal.
     if (effects.report) effects.report(0x450c5dde, a, b, alliance_types[i] != 0);
-    if ((player(a).shared_visibility || player(b).shared_visibility) && (type == -1) != (previous == -1))
+    if ((player(a).IsAlliancesProvideSharedVis() || player(b).IsAlliancesProvideSharedVis()) && (type == -1) != (previous == -1))
         share(effects, a, b, type != -1);
 }
 
@@ -264,10 +268,10 @@ void PlayerDiplomacy::SetHasOpenBordersFrom(Int other, bool open, DiplomaticRela
 // Linux XP2 RVA 0x2aaaec0
 void PlayerDiplomacy::IndividualSetHasAllied(Int other, Int type, DiplomaticRelations& game, Int turn) {
     if (!game.valid(other)) return;
-    const Int previous = game.GetAllianceType(player, other);
+    const Int previous = GetAllianceType(other, game);
     if (previous == type) return;
     game.SetIsAllied(player, other, type, turn);
-    if (!game.IsPermanentlyAllied(player, other) && (type == -1) != (previous == -1)) {
+    if (!HasPermanentAlliance(other, game) && (type == -1) != (previous == -1)) {
         SetHasOpenBordersFrom(other, type != -1, game, turn);
         game.player(other).SetHasOpenBordersFrom(player, type != -1, game, turn);
     }
@@ -333,12 +337,15 @@ Int DiplomaticRelations::GetAlliancePointsPerTurn(Int a, Int b, std::span<const 
     const auto& second = player(b);
     Int points = points_multiplier;
     auto trading = [&](Int from, Int to) {
-        if (trade && CountOutgoingRoutesTo(*trade, from, to))
-            points = add(points, add(points_trade, add(first.trade_modifier, second.trade_modifier)));
+        if (trade && CountOutgoingRoutesTo(*trade, from, to)) {
+            const Int bonus = add(first.GetAlliancePointsForTradeModifier(), second.GetAlliancePointsForTradeModifier());
+            points = add(points, add(points_trade, bonus));
+        }
     };
     trading(a, b);
     trading(b, a);
-    const Int common = add(first.common_enemy_modifier, second.common_enemy_modifier);
+    const Int common = add(first.GetAlliancePointsForCommonEnemyModifier(),
+                           second.GetAlliancePointsForCommonEnemyModifier());
     if (common) {
         for (const auto enemy : living) {
             if (IsAtWar(a, enemy) && IsAtWar(b, enemy)) {
@@ -348,7 +355,7 @@ Int DiplomaticRelations::GetAlliancePointsPerTurn(Int a, Int b, std::span<const 
         }
     }
     if (effects.same_society && effects.same_society(a, b) != -1) points = add(points, points_society);
-    points = add(add(points, first.alliance_modifier), second.alliance_modifier);
+    points = add(add(points, first.GetAlliancePointsModifier()), second.GetAlliancePointsModifier());
     for (Int owner : {a, b})
         established(sources.at(owner), -1, [&](const GovernorModifiers& m) {
             if (m.alliance_points > 0) points = add(points, m.alliance_points);
@@ -443,7 +450,7 @@ Int DiplomaticRelations::ComputeGrievanceChangePerTurn(Int a, Int b, Int turn) c
     if (IsAtWar(a, b)) return 0;
     const auto& pair = pairs.at(index(a, b));
     const auto other = pair.holder == a ? b : a;
-    if (player(other).grievance_decay_disabled) return 0;
+    if (player(other).IsGrievanceDecayDisabled()) return 0;
     Int change = pair.grievance ? negate(grievance_decay_rate) : 0;
     if (pair.holder == a || pair.holder == b) {
         established(sources.at(other), pair.holder, [&](const GovernorModifiers& m) {
@@ -460,7 +467,7 @@ Int DiplomaticRelations::ComputeGrievanceChangePerTurn(Int a, Int b, Int turn) c
     const Int second = occupation(b, a);
     change = add(change, pair.holder == b ? negate(second) : second);
     if (pair.holder != -1) {
-        const Int modifier = player(pair.holder).grievance_decay_modifier;
+        const Int modifier = player(pair.holder).GetGrievanceDecayModifier();
         if (modifier > 0)
             change = static_cast<Int>(static_cast<Id>(change) * (100u + static_cast<Id>(modifier))) / 100;
     }
@@ -530,6 +537,799 @@ void DiplomaticRelations::DoTurn(Int turn, std::span<const Int> living) {
 // Linux XP2 RVA 0x2aac4e0
 Int PlayerDiplomacy::GetGrievancesFromPlayer(Int other, const DiplomaticRelations& game) const {
     return game.GetGrievanceScore(player, other);
+}
+
+// Linux XP2 RVA 0x2421510
+void PlayerDiplomacy::ChangeAlliedWarWarmongerDiscount(Int delta) {
+    allied_war_discount = add(allied_war_discount, delta);
+}
+
+// Linux XP2 RVA 0x24216e0
+void PlayerDiplomacy::ChangeJointWarExperienceRange(Int delta) {
+    joint_experience_range = add(joint_experience_range, delta);
+}
+
+// Linux XP2 RVA 0x2ab8a90
+Int PlayerDiplomacy::GetJointWarExperienceRange() const {
+    return joint_experience_range;
+}
+
+// Linux XP2 RVA 0x2421710
+void PlayerDiplomacy::ChangeJointWarPlunderMultiplier(Int delta) {
+    joint_plunder_multiplier = add(joint_plunder_multiplier, delta);
+}
+
+// Linux XP2 RVA 0x2ab8aa0
+Int PlayerDiplomacy::GetJointWarPlunderMultiplier() const {
+    return joint_plunder_multiplier;
+}
+
+// Linux XP2 RVA 0x2423240
+void PlayerDiplomacy::ChangeEnemyWarWearinessMultiplier(Int delta) {
+    enemy_weariness = add(enemy_weariness, delta);
+}
+
+// Linux XP2 RVA 0x28e12a0
+Int PlayerDiplomacy::GetEnemyWarWearinessMultiplier() const {
+    return enemy_weariness;
+}
+
+// Linux XP2 RVA 0x2423260
+void PlayerDiplomacy::ChangeDomesticWarWearinessMultiplier(Int delta) {
+    domestic_weariness = add(domestic_weariness, delta);
+}
+
+// Linux XP2 RVA 0x28e12b0
+Int PlayerDiplomacy::GetDomesticWarWearinessMultiplier() const {
+    return domestic_weariness;
+}
+
+// Linux XP2 RVA 0x2423280
+void PlayerDiplomacy::ChangeOverallWarWearinessMultiplier(Int delta) {
+    overall_weariness = add(overall_weariness, delta);
+}
+
+// Linux XP2 RVA 0x28e1290
+Int PlayerDiplomacy::GetOverallWarWearinessMultiplier() const {
+    return overall_weariness;
+}
+
+// Linux XP2 RVA 0x24289f0
+void PlayerDiplomacy::ChangeAlliancePointsForCommonEnemyModifier(Int delta) {
+    common_enemy_modifier = add(common_enemy_modifier, delta);
+}
+
+// Linux XP2 RVA 0x29887a0
+Int PlayerDiplomacy::GetAlliancePointsForCommonEnemyModifier() const {
+    return common_enemy_modifier;
+}
+
+// Linux XP2 RVA 0x2428a20
+void PlayerDiplomacy::ChangeAlliancePointsModifier(Int delta) {
+    alliance_modifier = add(alliance_modifier, delta);
+}
+
+// Linux XP2 RVA 0x29887c0
+Int PlayerDiplomacy::GetAlliancePointsModifier() const {
+    return alliance_modifier;
+}
+
+// Linux XP2 RVA 0x2428a50
+void PlayerDiplomacy::ChangeAlliancePointsForTradeModifier(Int delta) {
+    trade_modifier = add(trade_modifier, delta);
+}
+
+// Linux XP2 RVA 0x2988790
+Int PlayerDiplomacy::GetAlliancePointsForTradeModifier() const {
+    return trade_modifier;
+}
+
+// Linux XP2 RVA 0x242bd80
+void PlayerDiplomacy::ChangeGrievanceDecayModifier(Int delta) {
+    grievance_decay_modifier = add(grievance_decay_modifier, delta);
+}
+
+// Linux XP2 RVA 0x2988a10
+Int PlayerDiplomacy::GetGrievanceDecayModifier() const {
+    return grievance_decay_modifier;
+}
+
+// Linux XP2 RVA 0x242bdb0
+void PlayerDiplomacy::ChangeGrievanceGenerationModifier(Int delta) {
+    grievance_generation_modifier = add(grievance_generation_modifier, delta);
+}
+
+// Linux XP2 RVA 0x2ab7400
+Int PlayerDiplomacy::GetGrievanceGenerationModifier() const {
+    return grievance_generation_modifier;
+}
+
+// Linux XP2 RVA 0x2425080
+Int PlayerDiplomacy::GetNumTilesCultureBombed(Int other) const {
+    return tiles_culture_bombed.at(other);
+}
+
+// Linux XP2 RVA 0x2be5b50
+void PlayerDiplomacy::ChangeNumTilesCultureBombed(Int other, Int delta) {
+    auto& count = tiles_culture_bombed.at(other);
+    count = add(count, delta);
+}
+
+// Linux XP2 RVA 0x2421750
+void PlayerDiplomacy::SetMaxWarmongerPercent(Int value) {
+    max_warmonger_percent = value;
+}
+
+// Linux XP2 RVA 0x2ab7420
+Int PlayerDiplomacy::GetMaxWarmongerPercent() const {
+    return max_warmonger_percent;
+}
+
+// Linux XP2 RVA 0x2426310
+Int PlayerDiplomacy::GetWarmongerModifierWith(Int other, const DiplomaticRelations& game) const {
+    return GetGrievancesFromPlayer(other, game);
+}
+
+// Linux XP2 RVA 0x2428a80
+void PlayerDiplomacy::SetAlliancesProvideSharedVis(bool value) {
+    shared_visibility = value;
+}
+
+// Linux XP2 RVA 0x2988420
+bool PlayerDiplomacy::IsAlliancesProvideSharedVis() const {
+    return shared_visibility;
+}
+
+// Linux XP2 RVA 0x242d3e0
+void PlayerDiplomacy::SetGrievanceDecayDisabled(bool value) {
+    grievance_decay_disabled = value;
+}
+
+// Linux XP2 RVA 0x2988960
+bool PlayerDiplomacy::IsGrievanceDecayDisabled() const {
+    return grievance_decay_disabled;
+}
+
+// Linux XP2 RVA 0x234dfe0
+bool AdjustPlayerAlliedWarWarmongerDiscount::Initialize(Int discount_q8) {
+    discount = player_effects::AsInt(discount_q8);
+    return true;
+}
+
+// Linux XP2 RVA 0x234e060
+bool AdjustPlayerAlliedWarWarmongerDiscount::Apply(PlayerDiplomacy& target) const {
+    target.ChangeAlliedWarWarmongerDiscount(discount);
+    return true;
+}
+
+// Linux XP2 RVA 0x234e080
+bool AdjustPlayerAlliedWarWarmongerDiscount::Remove(PlayerDiplomacy& target) const {
+    target.ChangeAlliedWarWarmongerDiscount(negate(discount));
+    return true;
+}
+
+// Linux XP2 RVA 0x234f1a0
+bool AdjustPlayerJointWarExperience::Initialize(Int range_q8) {
+    range = player_effects::AsInt(range_q8);
+    return true;
+}
+
+// Linux XP2 RVA 0x234f220
+bool AdjustPlayerJointWarExperience::Apply(PlayerDiplomacy& target) const {
+    target.ChangeJointWarExperienceRange(range);
+    return true;
+}
+
+// Linux XP2 RVA 0x234f240
+bool AdjustPlayerJointWarExperience::Remove(PlayerDiplomacy& target) const {
+    target.ChangeJointWarExperienceRange(negate(range));
+    return true;
+}
+
+// Linux XP2 RVA 0x234f280
+bool AdjustPlayerJointWarPlunder::Initialize(Int multiplier_q8) {
+    multiplier = player_effects::AsInt(multiplier_q8);
+    return true;
+}
+
+// Linux XP2 RVA 0x234f300
+bool AdjustPlayerJointWarPlunder::Apply(PlayerDiplomacy& target) const {
+    target.ChangeJointWarPlunderMultiplier(multiplier);
+    return true;
+}
+
+// Linux XP2 RVA 0x234f320
+bool AdjustPlayerJointWarPlunder::Remove(PlayerDiplomacy& target) const {
+    target.ChangeJointWarPlunderMultiplier(negate(multiplier));
+    return true;
+}
+
+// Linux XP2 RVA 0x234f440
+bool AdjustPlayerMaxWarmongerPercent::Initialize(Int max_percent_q8) {
+    max_percent = player_effects::AsInt(max_percent_q8);
+    return true;
+}
+
+// Linux XP2 RVA 0x234f4c0
+bool AdjustPlayerMaxWarmongerPercent::Apply(PlayerDiplomacy& target) const {
+    target.SetMaxWarmongerPercent(max_percent);
+    return true;
+}
+
+// Linux XP2 RVA 0x234f4e0
+bool AdjustPlayerMaxWarmongerPercent::Remove(PlayerDiplomacy& target) const {
+    target.SetMaxWarmongerPercent(0);
+    return true;
+}
+
+// Linux XP2 RVA 0x235c460
+bool AdjustWarWeariness::Initialize(Int amount_q8, bool vs_enemy, bool at_home, bool everywhere) {
+    enemy = vs_enemy;
+    domestic = at_home;
+    overall = everywhere;
+    amount = player_effects::AsInt(amount_q8);
+    return true;
+}
+
+// Linux XP2 RVA 0x235c560
+bool AdjustWarWeariness::Apply(PlayerDiplomacy& target) const {
+    if (enemy) target.ChangeEnemyWarWearinessMultiplier(amount);
+    else if (domestic) target.ChangeDomesticWarWearinessMultiplier(amount);
+    else if (overall) target.ChangeOverallWarWearinessMultiplier(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x235c5c0
+bool AdjustWarWeariness::Remove(PlayerDiplomacy& target) const {
+    if (enemy) target.ChangeEnemyWarWearinessMultiplier(negate(amount));
+    else if (domestic) target.ChangeDomesticWarWearinessMultiplier(negate(amount));
+    else if (overall) target.ChangeOverallWarWearinessMultiplier(negate(amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x23a5720
+bool AdjustPlayerAlliancePointsForCommonEnemyModifier::Initialize(Int amount_q8) {
+    amount = player_effects::AsInt(amount_q8);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a57a0
+bool AdjustPlayerAlliancePointsForCommonEnemyModifier::Apply(PlayerDiplomacy& target) const {
+    target.ChangeAlliancePointsForCommonEnemyModifier(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a57c0
+bool AdjustPlayerAlliancePointsForCommonEnemyModifier::Remove(PlayerDiplomacy& target) const {
+    target.ChangeAlliancePointsForCommonEnemyModifier(negate(amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x23a5800
+bool AdjustPlayerAlliancePointsForModifier::Initialize(Int amount_q8) {
+    amount = player_effects::AsInt(amount_q8);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a5880
+bool AdjustPlayerAlliancePointsForModifier::Apply(PlayerDiplomacy& target) const {
+    target.ChangeAlliancePointsModifier(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a58a0
+bool AdjustPlayerAlliancePointsForModifier::Remove(PlayerDiplomacy& target) const {
+    target.ChangeAlliancePointsModifier(negate(amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x23a58e0
+bool AdjustPlayerAlliancePointsForTradeModifier::Initialize(Int amount_q8) {
+    amount = player_effects::AsInt(amount_q8);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a5960
+bool AdjustPlayerAlliancePointsForTradeModifier::Apply(PlayerDiplomacy& target) const {
+    target.ChangeAlliancePointsForTradeModifier(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a5980
+bool AdjustPlayerAlliancePointsForTradeModifier::Remove(PlayerDiplomacy& target) const {
+    target.ChangeAlliancePointsForTradeModifier(negate(amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x23d1510
+bool AdjustGrievanceDecay::Initialize(Int amount_q8) {
+    amount = player_effects::AsInt(amount_q8);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d1590
+bool AdjustGrievanceDecay::Apply(PlayerDiplomacy& target) const {
+    target.ChangeGrievanceDecayModifier(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d15b0
+bool AdjustGrievanceDecay::Remove(PlayerDiplomacy& target) const {
+    target.ChangeGrievanceDecayModifier(negate(amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x23d15d0
+bool AdjustGrievanceDecay::SupportsRemove() const {
+    return true;
+}
+
+// Linux XP2 RVA 0x23d1620
+bool AdjustGrievanceGeneration::Initialize(Int amount_q8) {
+    amount = player_effects::AsInt(amount_q8);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d16a0
+bool AdjustGrievanceGeneration::Apply(PlayerDiplomacy& target) const {
+    target.ChangeGrievanceGenerationModifier(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d16c0
+bool AdjustGrievanceGeneration::Remove(PlayerDiplomacy& target) const {
+    target.ChangeGrievanceGenerationModifier(negate(amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x23d16e0
+bool AdjustGrievanceGeneration::SupportsRemove() const {
+    return true;
+}
+
+// Linux XP2 RVA 0x23dc750
+bool DisableGrievanceDecay::Initialize(bool value) {
+    disable = value;
+    return true;
+}
+
+// Linux XP2 RVA 0x23dc7c0
+bool DisableGrievanceDecay::Apply(PlayerDiplomacy& target) const {
+    target.SetGrievanceDecayDisabled(disable);
+    return true;
+}
+
+// Linux XP2 RVA 0x23dc7e0
+bool DisableGrievanceDecay::Remove(PlayerDiplomacy& target) const {
+    target.SetGrievanceDecayDisabled(!disable);
+    return true;
+}
+
+// Linux XP2 RVA 0x23dc810
+bool DisableGrievanceDecay::SupportsRemove() const {
+    return true;
+}
+
+// Linux XP2 RVA 0x2aa7860
+bool PlayerDiplomacy::HasDeclaredFriendship(Int other, const DiplomaticRelations& game) const {
+    return game.HasDeclaredFriendship(player, other);
+}
+
+// Linux XP2 RVA 0x2aace40
+Int PlayerDiplomacy::GetDeclaredFriendshipTurn(Int other, const DiplomaticRelations& game) const {
+    return game.GetDeclaredFriendshipTurn(player, other);
+}
+
+// Linux XP2 RVA 0x2aa78e0
+bool PlayerDiplomacy::HasPermanentAlliance(Int other, const DiplomaticRelations& game) const {
+    return game.IsPermanentlyAllied(player, other);
+}
+
+// Linux XP2 RVA 0x2aab180
+void PlayerDiplomacy::SetPermanentAlliance(Int other, DiplomaticRelations& game, Int turn) {
+    game.SetPermanentAlliance(player, other, turn);
+}
+
+// Linux XP2 RVA 0x2aab100
+Int PlayerDiplomacy::GetAllianceType(Int other, const DiplomaticRelations& game) const {
+    return game.GetAllianceType(player, other);
+}
+
+// Linux XP2 RVA 0x2aa87c0
+Int PlayerDiplomacy::GetAllianceTurnsUntilEnd(Int other, const DiplomaticRelations& game, Int turn) const {
+    const Int limit = game.speed.AdjustForGameSpeed(game.alliance_limit, 0xafc894aa);
+    return add(add(limit, negate(turn)), game.GetDeclaredAllianceTurn(player, other));
+}
+
+// Linux XP2 RVA 0x2aab9e0
+void PlayerDiplomacy::SetHasDefensivePact(Int other, bool value, DiplomaticRelations& game, Int turn) {
+    game.SetIsInDefensivePact(player, other, value, turn);
+}
+
+// Linux XP2 RVA 0x2aa8780
+Int PlayerDiplomacy::GetResearchAgreementTech(Int other, const DiplomaticRelations& game) const {
+    return game.GetResearchAgreementTech(player, other);
+}
+
+// Linux XP2 RVA 0x2aabbc0
+void PlayerDiplomacy::SetResearchAgreementTech(Int other, Int tech, DiplomaticRelations& game, Int turn) {
+    game.SetResearchAgreementTech(player, other, tech, turn);
+}
+
+// Linux XP2 RVA 0x2aabb30
+void PlayerDiplomacy::SetFightingJointWar(Int target, Int partner, DiplomaticRelations& game, Int turn) {
+    game.SetJointWarTarget(player, partner, target, turn);
+}
+
+// Linux XP2 RVA 0x2aa4d40
+Int PlayerDiplomacy::NumMajorCivWars(const DiplomaticRelations& game) const {
+    Int count = 0;
+    for (Int other : alive_majors)
+        if (other != player && game.IsAtWar(player, other)) ++count;
+    return count;
+}
+
+// Linux XP2 RVA 0x2985050
+void DiplomaticRelations::SetAllianceModifierAmount(Int a, Int b, Int type, Int value) {
+    auto& pair = pairs.at(index(a, b));
+    pair.modifier_type = type;
+    pair.modifier_amount = value;
+}
+
+// Linux XP2 RVA 0x29850a0
+Int DiplomaticRelations::GetAllianceModifierAmount(Int a, Int b) const {
+    return a == b ? 0 : pairs.at(index(a, b)).modifier_amount;
+}
+
+// Linux XP2 RVA 0x29850c0
+Int DiplomaticRelations::GetAllianceModifierType(Int a, Int b) const {
+    return a == b ? -1 : pairs.at(index(a, b)).modifier_type;
+}
+
+// Linux XP2 RVA 0x2985bb0
+void DiplomaticRelations::AddGrievanceLogEntry(const GrievanceLogItem& entry, bool) {
+    grievance_log.push_back(entry);
+}
+
+namespace {
+Int scaled_grievance(const PlayerDiplomacy& owner, const PlayerDiplomacy& other, Int amount) {
+    const Int rate = add(100, add(owner.GetGrievanceGenerationModifier(), other.GetGrievanceGenerationModifier()));
+    const Int product = static_cast<Int>(static_cast<Id>(amount) * static_cast<Id>(rate));
+    return static_cast<Int>(double(product) * 0.01);
+}
+} // namespace
+
+// Linux XP2 RVA 0x2aaacc0
+void PlayerDiplomacy::ApplyGrievancesFromPlayer(Int other, Int amount, DiplomaticRelations& game, Int turn,
+                                               const char* reason, const char* detail, bool flag) {
+    if (!amount) return;
+    const Int delta = scaled_grievance(*this, game.player(other), amount);
+    game.ChangeGrievanceAndTension(player, other, delta, turn);
+    if (game.effects.report) game.effects.report(0x7989583f, player, other, 0);
+    game.AddGrievanceLogEntry({player, other, turn, delta, reason, detail ? detail : ""}, flag);
+}
+
+// Linux XP2 RVA 0x2aac520
+void PlayerDiplomacy::ForgiveGrievancesFromPlayer(Int other, Int amount, DiplomaticRelations& game, Int turn,
+                                                 const char* reason, const char* detail, bool flag) {
+    const Int scaled = scaled_grievance(*this, game.player(other), amount);
+    const Int delta = std::min(scaled, game.GetGrievanceScore(player, other));
+    if (delta <= 0) return;
+    game.ChangeGrievanceScore(player, other, negate(delta), turn);
+    game.AddGrievanceLogEntry({player, other, turn, negate(delta), reason, detail ? detail : ""}, flag);
+}
+
+// Linux XP2 RVA 0x2429110
+void PlayerDiplomacy::SetAllianceCultureMultiplier(Int value) {
+    alliance_culture = value;
+}
+
+// Linux XP2 RVA 0x23aa1f0
+bool AlliancePlayerCultureSharingWithAlly::Initialize(Int amount_q8,
+        std::shared_ptr<const void> context) {
+    owner = std::move(context);
+    amount = player_effects::AsInt(amount_q8);
+    return true;
+}
+
+// Linux XP2 RVA 0x23aa2d0
+bool AlliancePlayerCultureSharingWithAlly::Apply(PlayerDiplomacy& first, PlayerDiplomacy& second) const {
+    first.SetAllianceCultureMultiplier(amount);
+    second.SetAllianceCultureMultiplier(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23aa310
+bool AlliancePlayerCultureSharingWithAlly::Remove(PlayerDiplomacy& first, PlayerDiplomacy& second) const {
+    first.SetAllianceCultureMultiplier(0);
+    second.SetAllianceCultureMultiplier(0);
+    return true;
+}
+
+// Linux XP2 RVA 0x2429140
+void PlayerDiplomacy::SetAllianceEnvoysIncrease(Int value) {
+    alliance_envoys = value;
+}
+
+// Linux XP2 RVA 0x23aa360
+bool AlliancePlayerEnvoyPointsPerAllyTributary::Initialize(Int amount_q8,
+        std::shared_ptr<const void> context) {
+    owner = std::move(context);
+    amount = player_effects::AsInt(amount_q8);
+    return true;
+}
+
+// Linux XP2 RVA 0x23aa440
+bool AlliancePlayerEnvoyPointsPerAllyTributary::Apply(PlayerDiplomacy& first, PlayerDiplomacy& second) const {
+    first.SetAllianceEnvoysIncrease(amount);
+    second.SetAllianceEnvoysIncrease(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23aa480
+bool AlliancePlayerEnvoyPointsPerAllyTributary::Remove(PlayerDiplomacy& first, PlayerDiplomacy& second) const {
+    first.SetAllianceEnvoysIncrease(0);
+    second.SetAllianceEnvoysIncrease(0);
+    return true;
+}
+
+// Linux XP2 RVA 0x2429170
+void PlayerDiplomacy::SetAllianceReligiousPressureIncrease(Int value) {
+    alliance_pressure = value;
+}
+
+// Linux XP2 RVA 0x23aa4d0
+bool AlliancePlayerReligiousPressure::Initialize(Int amount_q8,
+        std::shared_ptr<const void> context) {
+    owner = std::move(context);
+    amount = player_effects::AsInt(amount_q8);
+    return true;
+}
+
+// Linux XP2 RVA 0x23aa5b0
+bool AlliancePlayerReligiousPressure::Apply(PlayerDiplomacy& first, PlayerDiplomacy& second) const {
+    first.SetAllianceReligiousPressureIncrease(amount);
+    second.SetAllianceReligiousPressureIncrease(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23aa5f0
+bool AlliancePlayerReligiousPressure::Remove(PlayerDiplomacy& first, PlayerDiplomacy& second) const {
+    first.SetAllianceReligiousPressureIncrease(0);
+    second.SetAllianceReligiousPressureIncrease(0);
+    return true;
+}
+
+// Linux XP2 RVA 0x24291a0
+void PlayerDiplomacy::SetAllianceResearchTurns(Int value) {
+    alliance_research_turns = value;
+}
+
+// Linux XP2 RVA 0x23aa640
+bool AlliancePlayerResearchAgreement::Initialize(const eras::Speed& speed, Int amount_q8,
+        std::shared_ptr<const void> context) {
+    owner = std::move(context);
+    amount = speed.AdjustForGameSpeed(player_effects::AsInt(amount_q8), 0xafc894aa);
+    return true;
+}
+
+// Linux XP2 RVA 0x23aa730
+bool AlliancePlayerResearchAgreement::Apply(PlayerDiplomacy& first, PlayerDiplomacy& second) const {
+    first.SetAllianceResearchTurns(amount);
+    second.SetAllianceResearchTurns(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23aa770
+bool AlliancePlayerResearchAgreement::Remove(PlayerDiplomacy& first, PlayerDiplomacy& second) const {
+    first.SetAllianceResearchTurns(0);
+    second.SetAllianceResearchTurns(0);
+    return true;
+}
+
+// Linux XP2 RVA 0x24291d0
+void PlayerDiplomacy::SetAllianceScienceMultiplier(Int value) {
+    alliance_science = value;
+}
+
+// Linux XP2 RVA 0x23aa7c0
+bool AlliancePlayerScienceForAllyTechs::Initialize(Int amount_q8,
+        std::shared_ptr<const void> context) {
+    owner = std::move(context);
+    amount = player_effects::AsInt(amount_q8);
+    return true;
+}
+
+// Linux XP2 RVA 0x23aa8a0
+bool AlliancePlayerScienceForAllyTechs::Apply(PlayerDiplomacy& first, PlayerDiplomacy& second) const {
+    first.SetAllianceScienceMultiplier(amount);
+    second.SetAllianceScienceMultiplier(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23aa8e0
+bool AlliancePlayerScienceForAllyTechs::Remove(PlayerDiplomacy& first, PlayerDiplomacy& second) const {
+    first.SetAllianceScienceMultiplier(0);
+    second.SetAllianceScienceMultiplier(0);
+    return true;
+}
+
+// Linux XP2 RVA 0x23aa930
+bool AlliancePlayerTourismSharingWithAlly::Initialize(Int amount_q8,
+        std::shared_ptr<const void> context) {
+    owner = std::move(context);
+    amount = player_effects::AsInt(amount_q8);
+    return true;
+}
+
+// Linux XP2 RVA 0x23aaa10
+bool AlliancePlayerTourismSharingWithAlly::Apply(tourism::Player& first, tourism::Player& second) const {
+    first.SetAllianceTourismMultiplier(amount);
+    second.SetAllianceTourismMultiplier(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23aaa50
+bool AlliancePlayerTourismSharingWithAlly::Remove(tourism::Player& first, tourism::Player& second) const {
+    first.SetAllianceTourismMultiplier(0);
+    second.SetAllianceTourismMultiplier(0);
+    return true;
+}
+
+// Linux XP2 RVA 0x2429230
+void PlayerDiplomacy::SetAllianceFaithFromCitizens(Int value) {
+    alliance_faith = value;
+}
+
+// Linux XP2 RVA 0x23aaaa0
+bool AlliancePlayerFaithIncomeFromAllyReligion::Initialize(Int amount_q8,
+        std::shared_ptr<const void> context) {
+    owner = std::move(context);
+    amount = player_effects::AsInt(amount_q8);
+    return true;
+}
+
+// Linux XP2 RVA 0x23aab80
+bool AlliancePlayerFaithIncomeFromAllyReligion::Apply(PlayerDiplomacy& first, PlayerDiplomacy& second) const {
+    first.SetAllianceFaithFromCitizens(amount);
+    second.SetAllianceFaithFromCitizens(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23aabc0
+bool AlliancePlayerFaithIncomeFromAllyReligion::Remove(PlayerDiplomacy& first, PlayerDiplomacy& second) const {
+    first.SetAllianceFaithFromCitizens(0);
+    second.SetAllianceFaithFromCitizens(0);
+    return true;
+}
+
+namespace {
+Int q8(Int value) {
+    return Int(Id(value) << 8);
+}
+
+template<class Visit>
+void visit_cities(const RelationSources& source, Visit visit) {
+    if (!source.cities) throw std::invalid_argument("missing alliance city roster");
+    if (source.roster) {
+        for (Id id : source.roster->city_order) visit(id, source.cities->cities.at(id));
+    } else {
+        for (const auto& [id, city] : source.cities->cities) visit(id, city);
+    }
+}
+} // namespace
+
+// Linux XP2 RVA 0x2aab350
+Int PlayerDiplomacy::GetScienceMultiplierFromAlliances(const deals::Treaties& terms) const {
+    const Int other = terms.GetPlayerWithAllianceType(player, terms.AllianceIndex(0xd22c5d65));
+    const auto& game = terms.relations;
+    if (other == -1 || !alliance_science || !game.valid(other)) return 0;
+    const auto* partner = game.sources[other].techs;
+    const auto* self = game.sources[player].techs;
+    if (!partner || !self || !game.technologies) throw std::invalid_argument("missing alliance research state");
+    const Int tech = self->GetResearchingTech();
+    if (tech != -1 && partner->HasTech(*game.technologies, tech)) return q8(alliance_science);
+    const Int theirs = partner->GetResearchingTech();
+    // Equality includes two empty queues.
+    if (theirs == tech || (theirs != -1 && self->HasTech(*game.technologies, theirs)))
+        return q8(alliance_science);
+    return 0;
+}
+
+// Linux XP2 RVA 0x2aab5b0
+Int PlayerDiplomacy::GetCultureFromAlliances(const deals::Treaties& terms) const {
+    const Int other = terms.GetPlayerWithAllianceType(player, terms.AllianceIndex(0x40c39831));
+    if (other == -1 || !alliance_culture || !terms.relations.valid(other)) return 0;
+    const Int fraction = q8(alliance_culture) / 100;
+    const auto& source = terms.relations.sources[other];
+    Int total = 0;
+    visit_cities(source, [&](Id id, const auto&) {
+        const auto yield = source.culture_yield_q8(id);
+        total = add(total, Int((std::int64_t{yield} * fraction) >> 8));
+    });
+    return total;
+}
+
+// Linux XP2 RVA 0x2aab710
+Int PlayerDiplomacy::GetFaithBonusFromAlliances(const deals::Treaties& terms,
+                                                const religion::GameReligion& faith) const {
+    const Int other = terms.GetPlayerWithAllianceType(player, terms.AllianceIndex(0xd71225de));
+    if (other == -1 || !alliance_faith) return 0;
+    const auto* founded = faith.GetReligionCreatedByPlayer(other);
+    if (!founded) return 0;
+    Int total = 0;
+    visit_cities(terms.relations.sources.at(player), [&](Id, const auto& city) {
+        const auto followers = q8(city.faith.GetNumFollowers(founded->type));
+        total = add(total, Int((std::int64_t{followers} * q8(alliance_faith)) >> 8));
+    });
+    return total;
+}
+
+// Linux XP2 RVA 0x2aab860
+Int PlayerDiplomacy::GetReligiousPressureIncreaseFromAlliances(const religion::CityReligion& city,
+        const deals::Treaties& terms, const religion::GameReligion& faith) const {
+    const Int other = terms.GetPlayerWithAllianceType(player, terms.AllianceIndex(0xd71225de));
+    if (other == -1 || !alliance_pressure) return 0;
+    const auto* founded = faith.GetReligionCreatedByPlayer(other);
+    return founded && !city.GetNumFollowers(founded->type) ? q8(alliance_pressure) / 100 : 0;
+}
+
+// Linux XP2 RVA 0x2aa2f80
+void WearinessDistribution::ApplyWarWeariness(const PlayerDiplomacy& owner, const RelationSources& source) {
+    losses.entries.clear();
+    if (points_per_loss <= 0) return;
+
+    // The two player sorts and four city sorts use the same descending
+    // comparison and 28-element insertion threshold as the tourism sort.
+    using Ranked = civics::TourismLocation;
+    std::vector<Ranked> enemies, peaceful;
+    std::array<bool, 64> included{};
+    for (Int other : owner.alive_majors) {
+        if (other == owner.player) continue;
+        const Int points = owner.GetWarWearinessFrom(other);
+        if (points <= 0) continue;
+        included.at(other) = true;
+        (owner.at_war.at(other) ? enemies : peaceful).push_back({other, points});
+    }
+    Ranked::Sort(enemies);
+    Ranked::Sort(peaceful);
+
+    const auto distribute = [&](Int remaining, Int extra, auto include) {
+        std::vector<Ranked> cities;
+        visit_cities(source, [&](Id id, const auto& city) {
+            if (include(city.identity.original_owner))
+                cities.push_back({Int(id), city.city.GetPopulation()});
+        });
+        Ranked::Sort(cities);
+        for (const auto& [city, population, unused] : cities) {
+            const Int required = economic.GetAmenitiesNeeded(population);
+            if (required <= 0) continue;
+            const Int assigned = std::min(remaining, add(required, extra));
+            losses.entries.push_back({Id(city), assigned});
+            remaining = add(remaining, negate(assigned));
+            if (remaining <= 0) break;
+        }
+        return remaining;
+    };
+
+    Int pooled = 0;
+    const auto charge = [&](const std::vector<Ranked>& players, Int extra) {
+        for (const auto& [other, points, unused] : players) {
+            const Int loss = points / points_per_loss;
+            if (loss <= 0) continue;
+            pooled = add(pooled, distribute(loss, extra, [other](Int original) { return original == other; }));
+        }
+    };
+    charge(enemies, extra_at_war);
+    charge(peaceful, extra_nonfounded);
+    if (pooled <= 0) return;
+    // A founder with even one point was on a player list, including when
+    // the division above produced zero losses.
+    pooled = distribute(pooled, extra_nonfounded, [&](Int original) {
+        return original != owner.player && (Id(original) >= included.size() || !included[original]);
+    });
+    if (pooled > 0)
+        distribute(pooled, extra_founded, [&](Int original) { return original == owner.player; });
 }
 
 } // namespace c6::diplomacy

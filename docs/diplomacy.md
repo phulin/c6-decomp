@@ -88,7 +88,7 @@ and enactment stamps. Active copies retain destructor effects.
 
 Use one `PlayerDiplomacy` per owner with the shared manager, ordered living
 majors and current relationship state. At `0x2aa2c70` the blackboard update
-precedes weariness decay and the supplied city distribution call. Decay only
+precedes weariness decay and city distribution. Decay only
 affects met majors with positive weariness. Supply the denounce time limit
 after game speed adjustment with key `0xafc894aa`. A nonnegative stamp must
 be strictly older than the cutoff. The stamp resets before the signal.
@@ -96,8 +96,28 @@ Kudos and warnings retry from a detached message list. A request failure
 appends to the next retry list. War, alliance and favor gates can suppress
 a message entirely. The Casus Belli update runs last.
 
-Blackboard updates, weariness distribution across cities, Casus Belli
-updates and signal consumers are external. The caller supplies favor and
+Bind `apply_weariness` to `WearinessDistribution::ApplyWarWeariness`
+with the current owner and that player's [relation sources](relations.md).
+Point each city's `AmenitySources::diplomacy` at the distribution's
+`losses` and provide its recycled city ID. Supply the economic rules,
+points per amenity loss and the three extra loss limits for enemy,
+other foreign and owner-founded cities.
+
+At `0x2aa2f80`, the distribution clears the previous rows even if the
+conversion divisor is nonpositive. It processes living major enemies
+first, then other living majors with positive weariness, each in descending
+order of points. Each founder's whole losses go to its former cities,
+largest population first. Cities requiring no amenities are skipped.
+Each allocation is limited to the amenities needed plus that group's
+extra amount. Remaining losses go to cities of other foreign founders,
+then owner-founded cities. A founder with positive weariness below the
+conversion threshold still excludes its cities from the pooled foreign
+pass. The native comparators at `0x2ab1c60` through `0x2ab3eb0` use
+strict descending comparisons. The implementation reuses the existing
+sort with the same 28-element insertion threshold. Tests use synthetic
+rosters and verify the resulting growth inputs after player upkeep.
+
+Blackboard updates, Casus Belli updates and signal consumers are external. The caller supplies favor and
 promise costs. No direct RNG draw was identified in these functions.
 External processing, especially AI responses, can consume randomness.
 

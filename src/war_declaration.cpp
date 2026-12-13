@@ -1,5 +1,6 @@
 #include "c6/war_declaration.hpp"
 
+#include "c6/city_range_attack.hpp"
 #include "c6/city_transfer.hpp"
 #include "c6/contact.hpp"
 #include "c6/diplomacy_messages.hpp"
@@ -73,6 +74,13 @@ deals::Treaties& WarContext::treaties() const {
 void WarContext::Bind(Manager& sessions) {
     auto& terms = treaties();
     sessions.wars = this;
+    if (!terms.war_type_allowed) {
+        terms.war_type_allowed = [this](Int actor, bool joint, Id type, Int other, Int target) {
+            const auto& owner = treaties().relations.player(actor);
+            return joint ? owner.IsJointWarTypeAllowed(type, other, target, *this)
+                         : owner.IsThirdPartyWarTypeAllowed(type, other, target, *this);
+        };
+    }
     terms.can_declare = [this](Int from, Int to, Id type, bool skip, bool cause, Int delay) {
         return treaties().relations.player(from).CanDeclareWarOn(to, type, skip, cause, delay, *this);
     };
@@ -320,6 +328,89 @@ void SetWarState::Process(const Action& a, Manager& sessions, WarContext& world)
     if (result == 1 && terms.CanMakePeaceWith(world.game, a.from, a.to, false))
         terms.MakePeaceWith(world.game, a.from, a.to, false);
     if (sessions.IsAI(a.from) && world.peace_result) world.peace_result(a, a.to, result);
+}
+
+void WarContext::BindCombat(city_range_attack::Manager& combat) const {
+    combat.weariness = [this](Int actor, Int other) {
+        auto& relations = treaties().relations;
+        auto& owner = relations.player(actor);
+        const Id type = relations.GetWarType(actor, other);
+        return city_range_attack::Weariness{owner, owner.ComputeDOWWarmongerPoints(other, type, *this),
+            owner.GetOverallWarWearinessMultiplier(), owner.GetEnemyWarWearinessMultiplier(),
+            owner.GetDomesticWarWearinessMultiplier()};
+    };
+    combat.joint_war = [this](Int actor) {
+        const auto& owner = treaties().relations.player(actor);
+        return city_range_attack::JointWar{owner.GetJointWarPlunderMultiplier(), owner.GetJointWarExperienceRange()};
+    };
+}
+
+// Linux XP2 RVA 0x2aad2d0
+std::vector<Int> PlayerDiplomacy::GetJointWarPlunderPartners(Int enemy, Int& plunder,
+                                                            const city_range_attack::Manager& combat) const {
+    Int range = 0;
+    return combat.GetJointWarPartners(enemy, plunder, range);
+}
+
+// Linux XP2 RVA 0x2aac690
+Int PlayerDiplomacy::ComputeDOWWarmongerPoints(Int, Id type, const WarContext& world) const {
+    const Id action = type == war::joint ? deals::Agreements::joint_war : diplomatic_action(type);
+    const auto* rule = definition(action, world);
+    return std::min(rule ? rule->warmonger_percent : 0, GetMaxWarmongerPercent());
+}
+
+// Linux XP2 RVA 0x2aae920
+Int PlayerDiplomacy::AdjustAnyWarmongerByFriendship(Int amount, Int other, const WarContext& world) const {
+    const auto& relations = world.treaties().relations;
+    Int reduction = 0;
+    if (world.game.Valid(other) && world.game.Alive(other) && relations.IsAtWar(player, other))
+        reduction = world.reduction_at_war;
+    else if (HasDenounced(other) || HasBeenDenouncedBy(other, relations))
+        reduction = world.reduction_denounced;
+    const Int product = Int(Id(amount) * Id(reduction));
+    return Int(Id(amount) - Id(product / 100));
+}
+
+// Linux XP2 RVA 0x2aa7950
+bool PlayerDiplomacy::IsDiplomaticActionValidIgnoringNotifications(Int action, Int target, bool,
+        bool second, bool third, Fields* reasons, const WarContext& world) const {
+    return world.action_valid(player, action, target, false, second, third, reasons, false);
+}
+
+namespace {
+bool living_major(const deals::Context& game, Int id) {
+    return game.Valid(id) && game.players.at(id).major && game.Alive(id);
+}
+
+std::optional<Int> war_action_index(Id type, const WarContext& world) {
+    if (type == war::surprise || type == war::joint) return {};
+    const Id action = diplomatic_action(type);
+    if (action == UINT32_MAX) return {};
+    const auto* rule = definition(action, world);
+    return rule ? rule->index : -1;
+}
+} // namespace
+
+// Linux XP2 RVA 0x2aa99f0
+bool PlayerDiplomacy::IsJointWarTypeAllowed(Id type, Int other, Int target, const WarContext& world) const {
+    if (!living_major(world.game, other) || !living_major(world.game, target)) return false;
+    const auto action = war_action_index(type, world);
+    if (!action) return false;
+    if (IsDiplomaticActionValidIgnoringNotifications(*action, target, false, false, false, nullptr, world))
+        return true;
+    const auto& partner = world.treaties().relations.player(other);
+    return partner.IsDiplomaticActionValidIgnoringNotifications(*action, target, false, false, false, nullptr, world);
+}
+
+// Linux XP2 RVA 0x2aa9bb0
+bool PlayerDiplomacy::IsThirdPartyWarTypeAllowed(Id type, Int other, Int target, const WarContext& world) const {
+    if (!living_major(world.game, other) || !living_major(world.game, target) || type == war::surprise)
+        return false;
+    if (Id(world.treaties().relations.GetWarType(other, target)) == type) return true;
+    const auto action = war_action_index(type, world);
+    if (!action) return false;
+    const bool formal = type == war::formal;
+    return world.action_valid(player, *action, target, false, formal, formal, nullptr, false);
 }
 
 // Linux XP2 RVA 0x2aa6fd0

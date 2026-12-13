@@ -27,7 +27,7 @@ struct WarFailure {
 };
 
 struct WarRule {
-    Int index, denouncement_turns = -1, lead = 0, duration = 0;
+    Int index, denouncement_turns = -1, lead = 0, duration = 0, warmonger_percent = 0;
 };
 
 struct WarPlayer {
@@ -78,6 +78,10 @@ struct WarContext {
     std::function<Int(const Action&, Int sender)> peace_response{};
     std::function<void(const Action&, Int other, Int result)> peace_result{};
 
+    Int reduction_denounced = 0, reduction_at_war = 0;
+    // IsDiplomaticActionValid, with a resolved action index and native flags.
+    std::function<bool(Int player, Int action, Int target, bool, bool, bool, Fields*, bool)> action_valid{};
+    void BindCombat(city_range_attack::Manager&) const;
     deals::Treaties& treaties() const;
     void Bind(Manager&);
     [[nodiscard]] bool IsOccupyingOriginalFriendCity(Int occupier, Int actor) const;

@@ -44,7 +44,7 @@ rva	implementation	test	status	limits
 0x2917b40	c6::diplomacy::MakeID	tests/diplomacy.cpp TestQueries	implemented	Signed player order before packing each low half
 0x291af20	c6::diplomacy::DealRequiresResponse	tests/diplomacy.cpp TestNotices	implemented	Proposal actions 3 through 7
 0x291c220	c6::diplomacy::GetPromiseType	tests/diplomacy.cpp TestMessages	implemented	Five supported warning reason hashes
-0x2aa2c70	c6::diplomacy::PlayerDiplomacy::DoTurn	tests/diplomacy.cpp TestTurn	implemented	Supplied blackboard update, city weariness distribution, adjusted denounce limit and Casus Belli update
+0x2aa2c70	c6::diplomacy::PlayerDiplomacy::DoTurn	tests/diplomacy.cpp TestTurn	implemented	Bound weariness distribution. Supplied blackboard update, adjusted denounce limit and Casus Belli update
 0x2aa2e80	c6::diplomacy::PlayerDiplomacy::DoWarWearinessDecay	tests/diplomacy.cpp TestTurn	implemented	Supplied alive major order, contact, war status and decay parameters
 0x2aa39f0	c6::diplomacy::PlayerDiplomacy::SendKudoTo	tests/diplomacy.cpp TestMessages	implemented	Supplied war state, statement factory fields and signal consumer
 0x2aa3ae0	c6::diplomacy::PlayerDiplomacy::SendWarningTo	tests/diplomacy.cpp TestMessages	implemented	Supplied alliance and war state, statement factory fields and signal consumer

@@ -2,7 +2,10 @@
 
 #include "c6/city_transfer.hpp"
 #include "c6/governors.hpp"
+#include "c6/tourism.hpp"
 #include "c6/trade.hpp"
+#include "c6/treaty_terms.hpp"
+#include "construction_fixture.hpp"
 
 #include <iostream>
 #include <limits>
@@ -43,6 +46,307 @@ struct Fixture {
         game.effects.visibility = [&](Int a, Int b, bool value) { visibility.emplace_back(a, b, value); };
     }
 };
+
+void TestWearinessDistribution() {
+    Fixture f;
+    auto& player = f.p[0];
+    auto& source = f.game.sources[0];
+    c6::found_city::Player cities;
+    c6::religion::PlayerReligion religion{0};
+    source.cities = &cities;
+    const auto city = [&](Id id, Int original, Int population) {
+        auto& record = cities.cities.try_emplace(id, c6::WorkerCityID{0, id}, religion).first->second;
+        record.identity.original_owner = original;
+        record.city.population = population;
+    };
+    city(10, 0, 5);
+    city(11, 2, 2);
+    city(12, 2, 6);
+    city(13, 1, 1);
+    city(14, 3, 30);
+    city(15, 4, 3);
+    city(16, 5, 0);
+    city(17, 0, 5);
+    player.alive_majors = {0, 1, 2, 3};
+    player.at_war[2] = true;
+    player.weariness[0] = 10000;
+    player.weariness[1] = 89;
+    player.weariness[2] = 109;
+    player.weariness[3] = 9;
+    WearinessDistribution distribution;
+    auto& rows = distribution.losses.entries;
+    rows.push_back({99, 4});
+    distribution.ApplyWarWeariness(player, source);
+    check(rows.empty(), "nonpositive conversion clears old assignments");
+    distribution.points_per_loss = 10;
+    distribution.extra_at_war = 2;
+    distribution.extra_nonfounded = 1;
+    distribution.extra_founded = 0;
+    distribution.ApplyWarWeariness(player, source);
+    const auto matches = [&](Id i, Id city, Int amount) {
+        return rows.at(i).city == city && rows.at(i).amount == amount;
+    };
+    check(rows.size() == 6 && matches(0, 12, 5) && matches(1, 11, 3) && matches(2, 13, 2) &&
+          matches(3, 15, 3) && matches(4, 10, 3) && matches(5, 17, 2),
+          "enemy, peaceful, unrelated foreign, founded. Larger cities first, then roster order");
+    check(!distribution.losses.GetCityWarWeariness(14) && !distribution.losses.GetCityWarWeariness(16) &&
+          player.weariness[2] == 109, "subthreshold founder excluded from pool, no cost for zero population");
+    c6::AmenitySources amenities;
+    amenities.city_id = 12;
+    amenities.diplomacy = &distribution.losses;
+    check(c6::CityGrowth::GetAmenitiesLostFromWarWeariness(amenities) == 5, "growth reads the distribution");
+
+    player.at_war[1] = true;
+    player.met[1] = player.met[2] = true;
+    player.decay_war = 70;
+    player.apply_weariness = [&] { distribution.ApplyWarWeariness(player, source); };
+    player.DoTurn(1);
+    check(rows.size() == 2 && matches(0, 12, 3) && matches(1, 13, 1) &&
+          c6::CityGrowth::GetAmenitiesLostFromWarWeariness(amenities) == 3,
+          "upkeep decays before descending opponent order and clears the previous rows");
+    distribution.economic = c6::Economic{100, false};
+    distribution.ApplyWarWeariness(player, source);
+    check(rows.empty(), "disabled amenities skip all cities");
+}
+
+void TestWarModifiers() {
+    PlayerDiplomacy p;
+    p.ChangeAlliedWarWarmongerDiscount(INT32_MAX);
+    p.ChangeJointWarExperienceRange(-1);
+    p.ChangeJointWarPlunderMultiplier(2);
+    AdjustPlayerAlliedWarWarmongerDiscount discount;
+    AdjustPlayerJointWarExperience experience;
+    AdjustPlayerJointWarPlunder plunder;
+    check(discount.Initialize(511) && discount.discount == 1 && discount.Apply(p) &&
+          p.allied_war_discount == INT32_MIN && discount.Remove(p) && p.allied_war_discount == INT32_MAX,
+          "allied war discount wraps and removes");
+    check(experience.Initialize(1025) && experience.range == 4 && experience.Apply(p) &&
+          p.GetJointWarExperienceRange() == 3 && experience.Remove(p) && p.GetJointWarExperienceRange() == -1,
+          "joint war range stacks");
+    check(plunder.Initialize(-257) && plunder.multiplier == -2 && plunder.Apply(p) &&
+          p.GetJointWarPlunderMultiplier() == 0 && plunder.Remove(p) && p.GetJointWarPlunderMultiplier() == 2,
+          "negative Q8 rounds down");
+    AdjustPlayerMaxWarmongerPercent cap;
+    check(p.GetMaxWarmongerPercent() == INT32_MAX, "initial warmonger cap");
+    p.SetMaxWarmongerPercent(80);
+    check(cap.Initialize(45 * 256 + 1) && cap.max_percent == 45 && cap.Apply(p) &&
+          p.GetMaxWarmongerPercent() == 45 && cap.Remove(p) && !p.GetMaxWarmongerPercent(),
+          "cap removal writes zero even after a previous cap");
+
+    p.ChangeEnemyWarWearinessMultiplier(1);
+    p.ChangeDomesticWarWearinessMultiplier(2);
+    p.ChangeOverallWarWearinessMultiplier(3);
+    const auto unchanged = [&] {
+        return p.GetEnemyWarWearinessMultiplier() == 1 && p.GetDomesticWarWearinessMultiplier() == 2 &&
+               p.GetOverallWarWearinessMultiplier() == 3;
+    };
+    AdjustWarWeariness wear;
+    check(wear.Initialize(-1, true, true, true) && wear.amount == -1 && wear.Apply(p) &&
+          !p.GetEnemyWarWearinessMultiplier() && p.GetDomesticWarWearinessMultiplier() == 2 &&
+          p.GetOverallWarWearinessMultiplier() == 3 && wear.Remove(p) && unchanged(), "enemy takes priority");
+    check(wear.Initialize(257, false, true, true) && wear.Apply(p) && p.GetDomesticWarWearinessMultiplier() == 3 &&
+          p.GetOverallWarWearinessMultiplier() == 3 && wear.Remove(p) && unchanged(), "domestic before overall");
+    check(wear.Initialize(-512, false, false, true) && wear.Apply(p) && p.GetOverallWarWearinessMultiplier() == 1 &&
+          wear.Remove(p) && unchanged(), "overall change");
+    check(wear.Initialize(768) && wear.Apply(p) && unchanged() && wear.Remove(p) && unchanged() &&
+          wear.Initialize() && !wear.amount, "all flags absent succeeds without change");
+
+    p.ChangeNumTilesCultureBombed(63, 7);
+    p.ChangeNumTilesCultureBombed(63, -9);
+    p.ChangeNumTilesCultureBombed(0, INT32_MAX);
+    p.ChangeNumTilesCultureBombed(0, 1);
+    check(p.GetNumTilesCultureBombed(0) == INT32_MIN && p.GetNumTilesCultureBombed(1) == 0 &&
+          p.GetNumTilesCultureBombed(63) == -2, "culture bomb counts are signed, separate and unclamped");
+}
+
+void TestAllianceModifiers() {
+    Fixture f;
+    auto& g = f.game;
+    auto& a = f.p[0];
+    auto& b = f.p[1];
+    a.SetAlliancesProvideSharedVis(true);
+    g.SetIsAllied(0, 1, 2, 5);
+    check(a.IsAlliancesProvideSharedVis() && !b.IsAlliancesProvideSharedVis() && f.visibility.size() == 2,
+          "either player grants visibility");
+    a.ChangeAlliancePointsModifier(2);
+    b.ChangeAlliancePointsForCommonEnemyModifier(-3);
+    b.ChangeAlliancePointsForTradeModifier(5);
+    AdjustPlayerAlliancePointsForModifier flat;
+    AdjustPlayerAlliancePointsForCommonEnemyModifier enemy;
+    AdjustPlayerAlliancePointsForTradeModifier trade;
+    check(flat.Initialize(257) && flat.amount == 1 && flat.Apply(a) && a.GetAlliancePointsModifier() == 3 &&
+          enemy.Initialize(1024) && enemy.amount == 4 && enemy.Apply(b) &&
+          b.GetAlliancePointsForCommonEnemyModifier() == 1 && trade.Initialize(-1) && trade.amount == -1 &&
+          trade.Apply(b) && b.GetAlliancePointsForTradeModifier() == 4, "three separate effect amounts");
+    g.war_types.at(g.index(0, 2)) = g.war_types.at(g.index(1, 2)) = 1;
+    const Int living[]{0, 1, 2};
+    check(g.GetAlliancePointsPerTurn(0, 1, living) == 4 && flat.Remove(a) && enemy.Remove(b) &&
+          trade.Remove(b) && g.GetAlliancePointsPerTurn(0, 1, living) == -1 &&
+          b.GetAlliancePointsForTradeModifier() == 5, "effect removal feeds turn calculation");
+
+    check(g.GetAllianceModifierType(0, 1) == -1 && g.GetAllianceModifierAmount(1, 0) == 0, "pair defaults");
+    g.SetAllianceModifierAmount(1, 0, 3, -8);
+    check(g.GetAllianceModifierType(0, 1) == 3 && g.GetAllianceModifierAmount(0, 1) == -8 &&
+          g.GetAllianceModifierType(0, 0) == -1 && !g.GetAllianceModifierAmount(1, 1) &&
+          a.GetAllianceType(1, g) == 2, "symmetric modifier record independent of alliance kind");
+    g.alliance_limit = 10;
+    g.speed.cost_percent = 150;
+    check(b.GetAllianceTurnsUntilEnd(0, g, 21) == -1 && a.GetAllianceTurnsUntilEnd(3, g, 3) == 11,
+          "scaled duration without clamping or testing alliance status");
+    a.SetPermanentAlliance(3, g, 12);
+    check(f.p[3].HasPermanentAlliance(0, g) && a.HasDeclaredFriendship(3, g) &&
+          a.GetDeclaredFriendshipTurn(3, g) == 12 && !a.HasPermanentAlliance(1, g), "permanent friend");
+    a.SetHasDefensivePact(3, true, g, 13);
+    a.SetResearchAgreementTech(3, 6, g, 14);
+    check(g.IsInDefensivePact(3, 0) && f.p[3].GetResearchAgreementTech(0, g) == 6 &&
+          g.pairs[g.index(3, 0)].research_turn == 14, "pact and research writes");
+    a.SetFightingJointWar(2, 3, g, 16);
+    a.alive_majors = {0, 1, 2};
+    g.war_types[g.index(0, 3)] = 1;
+    check(g.GetJointWarTarget(3, 0) == 2 && g.pairs[g.index(0, 3)].joint_turn == 16 &&
+          a.NumMajorCivWars(g) == 1, "joint war takes target first and war count uses living majors");
+}
+
+void TestGrievanceModifiers() {
+    Fixture f;
+    auto& g = f.game;
+    auto& a = f.p[0];
+    auto& b = f.p[1];
+    a.ChangeGrievanceGenerationModifier(5);
+    b.ChangeGrievanceGenerationModifier(-10);
+    AdjustGrievanceGeneration generation;
+    check(generation.SupportsRemove() && generation.Initialize(30 * 256 + 15) && generation.amount == 30 &&
+          generation.Apply(a) && a.GetGrievanceGenerationModifier() == 35, "generation effect");
+    a.ApplyGrievancesFromPlayer(1, 0, g, 3, "ignored");
+    check(g.grievance_log.empty() && f.reports.empty(), "zero input returns before applying");
+    g.effects.report = [&](Id event, Int first, Int second, Int) {
+        check(event == 0x7989583f && first == 0 && second == 1 && g.GetGrievanceScore(0, 1) == 13 &&
+              g.GetTensionScore(0, 1) == 13 && g.grievance_log.empty(), "report before log");
+    };
+    a.ApplyGrievancesFromPlayer(1, 11, g, 4, "promise", "broken", true);
+    g.effects.report = {};
+    const auto& first = g.grievance_log.at(0);
+    check(first.player == 0 && first.other == 1 && first.turn == 4 && first.amount == 13 &&
+          first.reason == "promise" && first.detail == "broken" && b.GetWarmongerModifierWith(0, g) == -13,
+          "both generation rates contribute before truncation");
+    g.grievance_decay_rate = 4;
+    a.ChangeGrievanceDecayModifier(5);
+    AdjustGrievanceDecay decay;
+    DisableGrievanceDecay stop;
+    check(decay.SupportsRemove() && decay.Initialize(45 * 256) && decay.amount == 45 && decay.Apply(a) &&
+          a.GetGrievanceDecayModifier() == 50 && g.ComputeGrievanceChangePerTurn(0, 1, 5) == -6,
+          "holder decay modifier");
+    b.SetGrievanceDecayDisabled(false);
+    check(stop.SupportsRemove() && stop.Initialize() && stop.Apply(b) && b.IsGrievanceDecayDisabled() &&
+          !g.ComputeGrievanceChangePerTurn(0, 1, 5) && stop.Remove(b) && !b.IsGrievanceDecayDisabled() &&
+          stop.Initialize(false) && stop.Apply(b) && stop.Remove(b) && b.IsGrievanceDecayDisabled(),
+          "disable defaults true and removes by inversion");
+    check(decay.Remove(a) && a.GetGrievanceDecayModifier() == 5, "remove decay");
+    b.ForgiveGrievancesFromPlayer(0, 100, g, 6, "reverse");
+    a.ForgiveGrievancesFromPlayer(1, 4, g, 7, "reduce");
+    check(g.grievance_log.size() == 2 && g.grievance_log.back().amount == -5 &&
+          g.grievance_log.back().detail.empty() && g.GetGrievanceScore(0, 1) == 8, "forgiveness sign and direction");
+    a.ForgiveGrievancesFromPlayer(1, 100, g, 8, "end");
+    check(g.GetGrievanceScore(0, 1) == 0 && g.GetTensionScore(0, 1) == 13 &&
+          g.grievance_log.back().amount == -8 && generation.Remove(a) && a.GetGrievanceGenerationModifier() == 5,
+          "forgiveness limited to held grievances and leaves tension alone");
+    a.ApplyGrievancesFromPlayer(1, 1, g, 10, "round");
+    check(!g.grievance_log.back().amount && g.pairs.at(g.index(0, 1)).grievance_turn == 10,
+          "nonzero input logs even after scaling to zero");
+    GrievanceLogItem item{1, 3, 11, 8, "test", "value"};
+    g.AddGrievanceLogEntry(item, false);
+    item.detail.clear();
+    check(g.grievance_log.back().detail == "value", "log owns its strings");
+}
+
+void TestAllianceYields() {
+    Fixture f;
+    auto& g = f.game;
+    auto& a = f.p[0];
+    auto& b = f.p[1];
+    auto& c = f.p[2];
+    auto& d = f.p[3];
+    a.alive_majors = {0, 3, 2, 1};
+    const Id types[]{0x40c39831, 0xd22c5d65, 0xd71225de};
+    c6::deals::Treaties terms{g, {}, types};
+    auto owner = std::make_shared<Int>(34);
+    AlliancePlayerResearchAgreement period;
+    g.speed.cost_percent = 150;
+    a.SetAllianceResearchTurns(3);
+    check(period.Initialize(g.speed, 10 * 256 + 255, owner) && period.owner == owner && period.amount == 15 &&
+          period.Apply(a, b) && a.GetAllianceResearchTurns() == 15 && b.GetAllianceResearchTurns() == 15 &&
+          period.Remove(a, b) && !a.GetAllianceResearchTurns() && !b.GetAllianceResearchTurns(),
+          "research period scales after conversion and removes to zero");
+
+    c6::research::GameTechs graph;
+    graph.nodes = {{0}, {1}};
+    graph.definitions = {{100}, {100}};
+    graph.iteration = {0, 1};
+    c6::research::PlayerTechs self{graph}, partner{graph};
+    g.technologies = &graph;
+    g.sources[0].techs = &self;
+    g.sources[1].techs = &partner;
+    a.SetAllianceScienceMultiplier(1);
+    AlliancePlayerScienceForAllyTechs science;
+    check(science.Initialize(20 * 256 + 1, owner) && science.owner == owner && science.Apply(a, b) &&
+          b.alliance_science == 20 && !a.GetScienceMultiplierFromAlliances(terms), "no research ally");
+    g.SetIsAllied(0, 1, 1, 4);
+    check(a.GetScienceMultiplierFromAlliances(terms) == 20 * 256, "both queues empty count as equal");
+    self.queue = {1};
+    partner.queue = {0};
+    check(!a.GetScienceMultiplierFromAlliances(terms), "unrelated research");
+    self.acquired[0] = true;
+    check(a.GetScienceMultiplierFromAlliances(terms) == 20 * 256, "owner knows partner technology");
+    self.acquired[0] = false;
+    partner.acquired[1] = true;
+    check(a.GetScienceMultiplierFromAlliances(terms) == 20 * 256 && science.Remove(a, b) &&
+          !a.GetScienceMultiplierFromAlliances(terms) && !b.alliance_science, "ally knows owner technology");
+
+    g.SetIsAllied(0, 2, 0, 4);
+    c6::test::ConstructionFixture live;
+    auto& ally = live.cities.players[2];
+    for (Id id : {5, 6}) ally.cities.try_emplace(id, c6::WorkerCityID{2, id}, live.grants.State(2).religion);
+    g.sources[2].cities = &ally;
+    std::vector<Id> visits;
+    g.sources[2].culture_yield_q8 = [&](Id id) { visits.push_back(id); return 259; };
+    AlliancePlayerCultureSharingWithAlly culture;
+    a.SetAllianceCultureMultiplier(-1);
+    check(culture.Initialize(33 * 256 + 127, owner) && culture.owner == owner && culture.Apply(a, c) &&
+          c.alliance_culture == 33 && a.GetCultureFromAlliances(terms) == 168 &&
+          visits == std::vector<Id>{5, 6} && culture.Remove(a, c) && !c.alliance_culture &&
+          !a.GetCultureFromAlliances(terms), "percentage and each city truncate separately");
+    c6::tourism::Player tourist{0}, other{2};
+    AlliancePlayerTourismSharingWithAlly tourism;
+    check(tourism.Initialize(767, owner) && tourism.owner == owner && tourism.Apply(tourist, other) &&
+          tourist.alliance_percent == 2 && other.alliance_percent == 2 && tourism.Remove(tourist, other) &&
+          !tourist.alliance_percent && !other.alliance_percent, "tourism writes to existing player components");
+    AlliancePlayerEnvoyPointsPerAllyTributary envoys;
+    a.SetAllianceEnvoysIncrease(8);
+    check(envoys.Initialize(-1, owner) && envoys.owner == owner && envoys.Apply(a, c) &&
+          a.alliance_envoys == -1 && c.alliance_envoys == -1 && envoys.Remove(a, c) &&
+          !a.alliance_envoys && !c.alliance_envoys, "envoy points use assignment");
+
+    g.SetIsAllied(0, 3, 2, 4);
+    g.sources[0].cities = &live.cities.players[0];
+    AlliancePlayerFaithIncomeFromAllyReligion faith;
+    AlliancePlayerReligiousPressure pressure;
+    a.SetAllianceFaithFromCitizens(1);
+    a.SetAllianceReligiousPressureIncrease(1);
+    check(faith.Initialize(513, owner) && faith.owner == owner && faith.Apply(a, d) && d.alliance_faith == 2 &&
+          pressure.Initialize(30 * 256, owner) && pressure.owner == owner && pressure.Apply(a, d) &&
+          d.alliance_pressure == 30 && !a.GetFaithBonusFromAlliances(terms, live.religions) &&
+          !a.GetReligiousPressureIncreaseFromAlliances(live.city.faith, terms, live.religions),
+          "no religion founded by partner");
+    live.religions.religions.Edit().push_back({7, 3, {}});
+    live.city.faith.entries = {{2, 5, 100}};
+    check(a.GetReligiousPressureIncreaseFromAlliances(live.city.faith, terms, live.religions) == 76,
+          "pressure only where there are no followers");
+    live.city.faith.entries.push_back({7, 3, 100});
+    check(a.GetFaithBonusFromAlliances(terms, live.religions) == 6 * 256 &&
+          !a.GetReligiousPressureIncreaseFromAlliances(live.city.faith, terms, live.religions) &&
+          pressure.Remove(a, d) && faith.Remove(a, d) && !a.alliance_pressure && !d.alliance_pressure &&
+          !a.alliance_faith && !d.alliance_faith, "only followers of the ally's faith contribute");
+}
 
 void TestRelationships() {
     Fixture f;
@@ -366,6 +670,11 @@ void TestResearch() {
 
 int main() {
     try {
+        TestWearinessDistribution();
+        TestWarModifiers();
+        TestAllianceModifiers();
+        TestGrievanceModifiers();
+        TestAllianceYields();
         TestRelationships();
         TestPlayerAlliance();
         TestPoints();

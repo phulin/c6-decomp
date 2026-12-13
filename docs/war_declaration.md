@@ -136,3 +136,38 @@ the queue. It checks acceptance on the minimum turn and one turn early,
 both negative replies, history, bilateral weariness and the war stamp.
 There is no archived or live comparison for peace. The protocol makes no
 direct random draw. Subscribers and external decisions may consume RNG.
+
+## Joint and third-party war checks
+
+`WarContext::Bind` installs the two war type checks when the treaty
+manager has no existing override. Supply `action_valid` for the
+`IsDiplomaticActionValid` call, with the loaded action index and native
+flags. This callback decides the remaining gameplay legality checks.
+Both queries require the other party and target to be living majors.
+
+The joint query admits ten causes, from formal through ideological war
+excluding emergency, surprise and the generic joint cause. It tries the
+owner before the partner and stops at the first success. The ignoring
+notifications wrapper forces the first and last flags off. The third-party
+query rejects surprise war and accepts any other match to the existing
+war type before looking up a cause. Otherwise it tries only the owner.
+Formal war alone sets the second and third flags on this path.
+
+## Combat bindings
+
+Call `WarContext::BindCombat` on the city attack manager to supply weariness
+and joint-war modifiers from the same player components. Keep the movement
+relation view in sync for the partner scan. The same weariness callback
+can be used by melee combat. Supply the era inputs separately.
+`GetJointWarPlunderPartners` delegates to the existing partner scan.
+The last qualifying major supplies both values even when only its range
+is positive. An empty result leaves the caller's multiplier unchanged.
+
+The research in `c6-re/artifacts/linux-source/declare-war-leaves.json`
+identifies the declaration points function at `0x2aac690`. It uses the
+dedicated joint action hash `0x236dda8a`, defaults missing rows to zero
+and applies the player's maximum afterward. Populate each rule's
+`warmonger_percent` and supply the two reduction percentages on the war
+context. The separate friendship adjustment gives war precedence over
+denouncement in either direction. The tests use synthetic inputs and the
+pinned XP2 disassembly. No new live comparison was run.

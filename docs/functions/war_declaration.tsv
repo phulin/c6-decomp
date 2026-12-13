@@ -42,4 +42,10 @@ rva	implementation	test	status	limits
 0x2aa75c0	c6::diplomacy::WarPlayer::GetEraLeadOver	tests/war_declaration.cpp Causes	implemented	Resolved chronology indices
 0x2aa7640	c6::diplomacy::WarContext::AreAdjacentEmpires	tests/war_declaration.cpp BoundManagers	implemented	Live city locations and map
 0x2aa77e0	c6::diplomacy::WarContext::HasGoldenAgeWithCommemorationType	tests/war_declaration.cpp BoundManagers	implemented	Live era manager
+0x2aa7950	c6::diplomacy::PlayerDiplomacy::IsDiplomaticActionValidIgnoringNotifications	tests/war_declaration.cpp JointWarTypes	implemented	IsDiplomaticActionValid supplied. Forces first and final flags false
+0x2aa99f0	c6::diplomacy::PlayerDiplomacy::IsJointWarTypeAllowed	tests/war_declaration.cpp JointWarTypes	implemented	Supplied action validation. Owner then partner
+0x2aa9bb0	c6::diplomacy::PlayerDiplomacy::IsThirdPartyWarTypeAllowed	tests/war_declaration.cpp JointWarTypes	implemented	Existing matching war shortcut. Supplied action validation
+0x2aac690	c6::diplomacy::PlayerDiplomacy::ComputeDOWWarmongerPoints	tests/war_declaration.cpp WarmongerPoints	implemented	Loaded diplomatic action percentages, including joint war
+0x2aad2d0	c6::diplomacy::PlayerDiplomacy::GetJointWarPlunderPartners	tests/war_declaration.cpp CombatBindings	implemented	Uses the bound combat manager and ordered living majors
+0x2aae920	c6::diplomacy::PlayerDiplomacy::AdjustAnyWarmongerByFriendship	tests/war_declaration.cpp WarmongerPoints	implemented	Supplied reduction parameters and valid opponent
 0x2ab6db0	c6::diplomacy::WarPlayer::GetBrokenPromiseTurn	tests/war_declaration.cpp Causes	implemented	Supplied blackboard turns

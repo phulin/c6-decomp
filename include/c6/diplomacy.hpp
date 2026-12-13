@@ -14,6 +14,8 @@
 #include <variant>
 #include <vector>
 
+namespace c6::city_range_attack { struct Manager; }
+namespace c6::religion { struct CityReligion; struct GameReligion; }
 namespace c6::city_transfer { struct World; }
 namespace c6::gossip { struct Manager; }
 namespace c6::contact { struct Manager; struct VisibilitySource; }
@@ -307,6 +309,13 @@ struct PlayerDiplomacy {
     std::function<void(Int)> denouncement_expired{};
     std::function<void(Message)> sent{};
 
+    std::array<Int, 64> tiles_culture_bombed{};
+    Int enemy_weariness = 0, domestic_weariness = 0, overall_weariness = 0;
+    Int joint_experience_range = 0, joint_plunder_multiplier = 0;
+    Int allied_war_discount = 0, max_warmonger_percent = INT32_MAX;
+    Int grievance_generation_modifier = 0;
+    Int alliance_culture = 0, alliance_envoys = 0, alliance_pressure = 0;
+    Int alliance_science = 0, alliance_faith = 0;
     std::vector<Int> alliance_points = std::vector<Int>(64);
     Int alliance_modifier = 0, trade_modifier = 0, common_enemy_modifier = 0;
     Int alliance_research_turns = 0, grievance_decay_modifier = 0;
@@ -351,6 +360,65 @@ struct PlayerDiplomacy {
     void RecheckVisibilityOnAll(const contact::Manager&);
     void RecordVisibilityLevels(gossip::Manager&) const;
 
+    void ChangeAlliedWarWarmongerDiscount(Int delta);
+    void ChangeJointWarExperienceRange(Int delta);
+    [[nodiscard]] Int GetJointWarExperienceRange() const;
+    void ChangeJointWarPlunderMultiplier(Int delta);
+    [[nodiscard]] Int GetJointWarPlunderMultiplier() const;
+    void ChangeEnemyWarWearinessMultiplier(Int delta);
+    [[nodiscard]] Int GetEnemyWarWearinessMultiplier() const;
+    void ChangeDomesticWarWearinessMultiplier(Int delta);
+    [[nodiscard]] Int GetDomesticWarWearinessMultiplier() const;
+    void ChangeOverallWarWearinessMultiplier(Int delta);
+    [[nodiscard]] Int GetOverallWarWearinessMultiplier() const;
+    void ChangeAlliancePointsForCommonEnemyModifier(Int delta);
+    [[nodiscard]] Int GetAlliancePointsForCommonEnemyModifier() const;
+    void ChangeAlliancePointsModifier(Int delta);
+    [[nodiscard]] Int GetAlliancePointsModifier() const;
+    void ChangeAlliancePointsForTradeModifier(Int delta);
+    [[nodiscard]] Int GetAlliancePointsForTradeModifier() const;
+    void ChangeGrievanceDecayModifier(Int delta);
+    [[nodiscard]] Int GetGrievanceDecayModifier() const;
+    void ChangeGrievanceGenerationModifier(Int delta);
+    [[nodiscard]] Int GetGrievanceGenerationModifier() const;
+    [[nodiscard]] Int GetNumTilesCultureBombed(Int other) const;
+    void ChangeNumTilesCultureBombed(Int other, Int delta);
+    void SetMaxWarmongerPercent(Int value);
+    [[nodiscard]] Int GetMaxWarmongerPercent() const;
+    [[nodiscard]] Int GetWarmongerModifierWith(Int other, const DiplomaticRelations& game) const;
+    void SetAlliancesProvideSharedVis(bool value);
+    [[nodiscard]] bool IsAlliancesProvideSharedVis() const;
+    void SetGrievanceDecayDisabled(bool value);
+    [[nodiscard]] bool IsGrievanceDecayDisabled() const;
+
+    [[nodiscard]] bool HasDeclaredFriendship(Int other, const DiplomaticRelations& game) const;
+    [[nodiscard]] Int GetDeclaredFriendshipTurn(Int other, const DiplomaticRelations& game) const;
+    [[nodiscard]] bool HasPermanentAlliance(Int other, const DiplomaticRelations& game) const;
+    void SetPermanentAlliance(Int other, DiplomaticRelations& game, Int turn);
+    [[nodiscard]] Int GetAllianceType(Int other, const DiplomaticRelations& game) const;
+    [[nodiscard]] Int GetAllianceTurnsUntilEnd(Int other, const DiplomaticRelations& game, Int turn) const;
+    void SetHasDefensivePact(Int other, bool value, DiplomaticRelations& game, Int turn);
+    [[nodiscard]] Int GetResearchAgreementTech(Int other, const DiplomaticRelations& game) const;
+    void SetResearchAgreementTech(Int other, Int tech, DiplomaticRelations& game, Int turn);
+    void SetFightingJointWar(Int target, Int partner, DiplomaticRelations& game, Int turn);
+    [[nodiscard]] Int NumMajorCivWars(const DiplomaticRelations& game) const;
+
+    void ApplyGrievancesFromPlayer(Int other, Int amount, DiplomaticRelations&, Int turn,
+                                   const char* reason, const char* detail = nullptr, bool flag = false);
+    void ForgiveGrievancesFromPlayer(Int other, Int amount, DiplomaticRelations&, Int turn,
+                                     const char* reason, const char* detail = nullptr, bool flag = false);
+    void SetAllianceCultureMultiplier(Int value);
+    void SetAllianceEnvoysIncrease(Int value);
+    void SetAllianceReligiousPressureIncrease(Int value);
+    void SetAllianceResearchTurns(Int value);
+    void SetAllianceScienceMultiplier(Int value);
+    void SetAllianceFaithFromCitizens(Int value);
+    // Alliance yields and multipliers are signed Q8.
+    [[nodiscard]] Int GetScienceMultiplierFromAlliances(const deals::Treaties&) const;
+    [[nodiscard]] Int GetCultureFromAlliances(const deals::Treaties&) const;
+    [[nodiscard]] Int GetFaithBonusFromAlliances(const deals::Treaties&, const religion::GameReligion&) const;
+    [[nodiscard]] Int GetReligiousPressureIncreaseFromAlliances(const religion::CityReligion&,
+        const deals::Treaties&, const religion::GameReligion&) const;
     [[nodiscard]] Int GetAlliancePointsWithPlayer(Int other) const;
     void ChangeAlliancePointsWithPlayer(Int other, Int delta);
     [[nodiscard]] Int GetGrievancesFromPlayer(Int other, const DiplomaticRelations&) const;
@@ -368,6 +436,14 @@ struct PlayerDiplomacy {
     [[nodiscard]] bool HasBeenDenouncedBy(Int other, const DiplomaticRelations&) const;
     [[nodiscard]] bool HasDefensivePact(Int other, const DiplomaticRelations&) const;
     [[nodiscard]] bool IsWarOnAlliedCityState(Int other, const WarContext&) const;
+    [[nodiscard]] Int ComputeDOWWarmongerPoints(Int other, Id type, const WarContext&) const;
+    [[nodiscard]] Int AdjustAnyWarmongerByFriendship(Int amount, Int other, const WarContext&) const;
+    [[nodiscard]] bool IsDiplomaticActionValidIgnoringNotifications(Int action, Int target, bool, bool second,
+        bool third, Fields* reasons, const WarContext&) const;
+    [[nodiscard]] bool IsJointWarTypeAllowed(Id type, Int other, Int target, const WarContext&) const;
+    [[nodiscard]] bool IsThirdPartyWarTypeAllowed(Id type, Int other, Int target, const WarContext&) const;
+    [[nodiscard]] std::vector<Int> GetJointWarPlunderPartners(Int enemy, Int& plunder,
+        const city_range_attack::Manager&) const;
     [[nodiscard]] bool CanDeclareWarOn(Int other, Id war, bool skip_denouncement, bool skip_cause,
                                        Int delay, const WarContext&, WarFailure* = nullptr) const;
     void DeclareWarOn(Int other, Id war, bool force, bool skip_denouncement, bool joint, WarContext&);
