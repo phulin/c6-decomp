@@ -1,6 +1,9 @@
 rva	implementation	test	status	limits
 0x26af9f0	c6::movement_operations::AreSameFormationClass	tests/movement_operations.cpp swap_candidates	implemented	Uses loaded unit definition indices.
+0x2702f00	c6::skip_turn::node_queue::GetSize	tests/skip_turn.cpp QueueSlots	implemented	-
+0x2704a40	c6::skip_turn::node_queue::IsEmpty	tests/skip_turn.cpp QueueSlots	implemented	-
 0x2705c50	c6::unit_operations::SingleLocation::AsLocation	tests/movement_operations.cpp registration	implemented	-
+0x2af4a10	c6::skip_turn::node_queue::Front	tests/skip_turn.cpp QueueSlots	implemented	Const overload.
 0x2c12c50	c6::movement_operations::IsImmobile	tests/movement_operations.cpp move_to_unit	implemented	Uses live domain and supplied immobility flag.
 0x2c28e30	c6::movement_operations::HasMovedIntoZOC	tests/movement_operations.cpp swap_candidates	implemented	-
 0x2d9c430	c6::skip_turn::Parameters::GetModifiers	tests/movement_operations.cpp registration	implemented	-
@@ -19,6 +22,9 @@ rva	implementation	test	status	limits
 0x2d9cc80	c6::movement_operations::Embark::CanStart	tests/movement_operations.cpp shore	implemented	-
 0x2d9cc90	c6::movement_operations::Embark::Start	tests/movement_operations.cpp shore	implemented	-
 0x2d9cca0	c6::movement_operations::Embark::GetOperationHash	tests/movement_operations.cpp registration	implemented	-
+0x2da3140	c6::skip_turn::node_queue::PushBack	tests/skip_turn.cpp QueueSlots	implemented	-
+0x2da3150	c6::skip_turn::node_queue::Front	tests/skip_turn.cpp QueueSlots	implemented	Mutable overload.
+0x2da3170	c6::skip_turn::node_queue::Remove	tests/skip_turn.cpp QueueSlots	implemented	Compares slot addresses.
 0x2da4960	c6::skip_turn::MoveTo::ChangeSelectionCycle	tests/movement_operations.cpp move_to_unit	implemented	-
 0x2da4e10	c6::movement_operations::MoveToUnit::Register	tests/movement_operations.cpp registration	implemented	-
 0x2da4e40	c6::movement_operations::MoveToUnit::Create	tests/movement_operations.cpp registration	implemented	-
@@ -32,6 +38,21 @@ rva	implementation	test	status	limits
 0x2da5040	c6::movement_operations::MoveToUnit::CanStart	tests/movement_operations.cpp move_to_unit	partial	A missing target or plot rejects the request before a native unsafe dereference.
 0x2da5100	c6::movement_operations::MoveToUnit::MakeParameters	tests/movement_operations.cpp move_to_unit	implemented	Uses the shared SingleUnit reader through a scalar argument adapter.
 0x2da5190	c6::movement_operations::MoveToUnit::GetOperationHash	tests/movement_operations.cpp registration	implemented	-
+0x2dab360	c6::movement_operations::RouteTo::Register	tests/movement_operations.cpp registration	implemented	-
+0x2dab390	c6::movement_operations::RouteTo::Create	tests/movement_operations.cpp registration	implemented	-
+0x2dab3d0	c6::movement_operations::RouteTo::GetOperationType	tests/movement_operations.cpp registration	implemented	-
+0x2dab400	c6::movement_operations::RouteTo::RouteTo	tests/movement_operations.cpp registration	implemented	-
+0x2dab420	c6::movement_operations::RouteTo::Update	tests/movement_operations.cpp route_to	implemented	-
+0x2dab430	c6::movement_operations::RouteTo::CheckComplete	tests/movement_operations.cpp route_to	implemented	Location equality result discarded. Requires location parameters.
+0x2dab490	c6::movement_operations::RouteTo::TimerComplete	tests/movement_operations.cpp route_to	implemented	-
+0x2dab4a0	c6::movement_operations::RouteTo::GetTargetPlot	tests/movement_operations.cpp route_to	implemented	Requires the supplied map and a location payload.
+0x2dab500	c6::movement_operations::RouteTo::CalculateTimer	tests/movement_operations.cpp route_to	implemented	-
+0x2dab580	c6::movement_operations::RouteTo::CanStart	tests/movement_operations.cpp route_to	implemented	-
+0x2dab590	c6::movement_operations::RouteTo::Start	tests/movement_operations.cpp route_to	implemented	Event subscribers external. Second event identified by hash.
+0x2dab620	c6::movement_operations::RouteTo::MakeParameters	tests/movement_operations.cpp route_to	implemented	-
+0x2dab6b0	c6::movement_operations::RouteTo::GetOperationHash	tests/movement_operations.cpp registration	implemented	-
+0x2dab6e0	c6::movement_operations::RouteTo::EditParameters	tests/movement_operations.cpp route_to	implemented	-
+0x2dab6f0	c6::movement_operations::RouteTo::GetParameters	tests/movement_operations.cpp route_to	implemented	-
 0x2db76d0	c6::movement_operations::SwapUnits::Register	tests/movement_operations.cpp registration	implemented	-
 0x2db7700	c6::movement_operations::SwapUnits::Create	tests/movement_operations.cpp registration	implemented	-
 0x2db7740	c6::movement_operations::SwapUnits::GetOperationType	tests/movement_operations.cpp registration	implemented	-
@@ -42,3 +63,15 @@ rva	implementation	test	status	limits
 0x2db7b30	c6::movement_operations::SwapUnits::MakeParameters	tests/movement_operations.cpp registration	implemented	-
 0x2db7bc0	c6::movement_operations::SwapUnits::GetSwapUnit	tests/movement_operations.cpp swap_candidates	implemented	Ordered layered occupancy, plot data and definitions supplied by the live placement world.
 0x2db7e80	c6::movement_operations::SwapUnits::GetOperationHash	tests/movement_operations.cpp registration	implemented	-
+0x2dba0a0	c6::movement_operations::WaitFor::Register	tests/movement_operations.cpp registration	implemented	-
+0x2dba0d0	c6::movement_operations::WaitFor::Create	tests/movement_operations.cpp registration	implemented	-
+0x2dba110	c6::movement_operations::WaitFor::GetOperationType	tests/movement_operations.cpp registration	implemented	-
+0x2dba140	c6::movement_operations::WaitFor::WaitFor	tests/movement_operations.cpp registration	implemented	-
+0x2dba170	c6::movement_operations::WaitFor::CheckComplete	tests/movement_operations.cpp wait_for	implemented	Valid owner and unit resolved by the supplied lookup. Requires unit parameters.
+0x2dba1f0	c6::movement_operations::WaitFor::Insert	tests/movement_operations.cpp wait_insert	implemented	Requires a bound registry for insertion. No activation.
+0x2dba360	c6::movement_operations::WaitFor::MakeParameters	tests/movement_operations.cpp wait_for	implemented	-
+0x2dba3f0	c6::movement_operations::WaitFor::GetOperationHash	tests/movement_operations.cpp registration	implemented	-
+0x2dba400	c6::skip_turn::node_queue::PushFront	tests/skip_turn.cpp QueueSlots	implemented	Uses the standard vector for storage and shifting.
+0x2dba4c0	c6::movement_operations::WaitFor::CanStart	tests/movement_operations.cpp wait_for	implemented	-
+0x2dba4d0	c6::movement_operations::WaitFor::EditParameters	tests/movement_operations.cpp wait_for	implemented	-
+0x2dba4e0	c6::movement_operations::WaitFor::GetParameters	tests/movement_operations.cpp wait_for	implemented	-

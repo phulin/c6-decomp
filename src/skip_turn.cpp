@@ -19,6 +19,47 @@ void PathCache::ClearPathCache() {
 // Linux XP2 RVA 0x2da30b0
 Node::Node() = default;
 
+namespace node_queue {
+
+// Linux XP2 RVA 0x2702f00
+std::uint32_t GetSize(const std::vector<Node>& nodes) {
+    return static_cast<std::uint32_t>(nodes.size());
+}
+
+// Linux XP2 RVA 0x2704a40
+bool IsEmpty(const std::vector<Node>& nodes) {
+    return nodes.empty();
+}
+
+// Linux XP2 RVA 0x2af4a10
+const Node* Front(const std::vector<Node>& nodes) {
+    return nodes.empty() ? nullptr : &nodes.front();
+}
+
+// Linux XP2 RVA 0x2da3150
+Node* Front(std::vector<Node>& nodes) {
+    return nodes.empty() ? nullptr : &nodes.front();
+}
+
+// Linux XP2 RVA 0x2da3140
+void PushBack(std::vector<Node>& nodes, const Node& node) {
+    nodes.push_back(node);
+}
+
+// Linux XP2 RVA 0x2dba400
+void PushFront(std::vector<Node>& nodes, const Node& node) {
+    nodes.insert(nodes.begin(), node);
+}
+
+// Linux XP2 RVA 0x2da3170
+void Remove(std::vector<Node>& nodes, const Node* slot) {
+    const auto found = std::find_if(nodes.begin(), nodes.end(),
+        [slot](const Node& node) { return &node == slot; });
+    if (found != nodes.end()) nodes.erase(found);
+}
+
+} // namespace node_queue
+
 // Linux XP2 RVA 0x2da30a0
 StartData::StartData() : remove(false), action(false) {}
 
@@ -964,10 +1005,10 @@ void Manager::Send(Event event) {
 // Linux XP2 RVA 0x2da2a60
 bool Manager::CanCurrentOperationBeInterrupted(std::int32_t requested) const {
     const auto& queue = operations.queue;
-    if (queue.empty() || queue.front().runtime_id == requested) {
+    if (!node_queue::GetSize(queue) || operations.GetAt(0)->runtime_id == requested) {
         return true;
     }
-    const auto* handler = FindHandler(queue.front().runtime_id);
+    const auto* handler = FindHandler(operations.GetAt(0)->runtime_id);
     return !handler || handler->CanBeInterrupted();
 }
 
@@ -1079,26 +1120,26 @@ void Manager::DeleteNode(std::size_t index) {
     // A handler can shift or empty the queue before returning false. XP2
     // removes by slot address, which no longer matches anything when empty.
     if (index < queue.size()) {
-        if (index == 0) Deactivate();
-        queue.erase(queue.begin() + index);
+        const auto* slot = &queue[index];
+        if (slot == node_queue::Front(queue)) Deactivate();
+        node_queue::Remove(queue, slot);
     } else if (index != 0) {
         throw std::out_of_range("expected a queued operation");
     }
-    if (queue.empty() && cache) {
+    if (!node_queue::GetSize(queue) && cache) {
         cache->ClearPathCache();
     }
 }
 
 // Linux XP2 RVA 0x2da1cc0
 void Manager::PopFront() {
-    auto& queue = operations.queue;
-    if (queue.empty()) {
-        return;
-    }
-    if (!FrontHandler().Deactivate(*this, queue.front())) {
+    const auto& queue = operations.queue;
+    const auto* front = node_queue::Front(queue);
+    if (!front) return;
+    if (!FrontHandler().Deactivate(*this, *front)) {
         DeleteNode(0);
     }
-    if (queue.empty()) {
+    if (!node_queue::GetSize(queue)) {
         Send({EventType::emptied});
     }
 }
@@ -1129,9 +1170,9 @@ void Manager::GetPushNodeDefaults(Node& node, bool has_unit) const {
 // Linux XP2 RVA 0x2da25e0
 Result Manager::InsertAtEnd(const Node& node, bool activate) {
     const auto id = node.runtime_id;
-    operations.queue.push_back(node);
+    node_queue::PushBack(operations.queue, node);
     Send({EventType::inserted, 0, id});
-    return operations.queue.size() == 1 && activate ? Activate() : Result::queued;
+    return node_queue::GetSize(operations.queue) == 1 && activate ? Activate() : Result::queued;
 }
 
 // Linux XP2 RVA 0x2da1a20
@@ -1176,7 +1217,7 @@ void Manager::Start(StartData& data) {
 
 // Linux XP2 RVA 0x2da1d70
 void Manager::Continue(ProcessingData& data) {
-    auto& queue = operations.queue;
+    const auto& queue = operations.queue;
     data.steps = 0;
     data.eta = -1;
     data.done = data.action = false;
@@ -1201,7 +1242,7 @@ void Manager::Continue(ProcessingData& data) {
         if (group) {
             group->SetEvaluatingOperation(true);
         }
-        if (queue.empty()) {
+        if (node_queue::IsEmpty(queue)) {
             SetActivityType(awake);
             break;
         }
@@ -1209,13 +1250,13 @@ void Manager::Continue(ProcessingData& data) {
             break;
         }
         if ((unit.CanMove() || formation_can_move()) && !IsDoingPartialMove() &&
-            FrontHandler().Update(*this, queue.front(), data)) {
+            FrontHandler().Update(*this, *node_queue::Front(queue), data)) {
             break;
         }
-        if (!data.done && !data.segment_done && !queue.empty()) {
-            FrontHandler().CheckComplete(*this, queue.front(), data);
+        if (!data.done && !data.segment_done && !node_queue::IsEmpty(queue)) {
+            FrontHandler().CheckComplete(*this, *node_queue::Front(queue), data);
         }
-        if (queue.empty()) {
+        if (node_queue::IsEmpty(queue)) {
             break;
         }
         if (data.action && (data.done || data.segment_done || !formation_can_move()) &&
@@ -1224,7 +1265,7 @@ void Manager::Continue(ProcessingData& data) {
             // ShouldShowMoves always returns false in this build.
         }
         if (data.done) {
-            FrontHandler().TimerComplete(*this, queue.front(), data);
+            FrontHandler().TimerComplete(*this, *node_queue::Front(queue), data);
             CompleteMovement();
             break;
         }
@@ -1244,7 +1285,7 @@ void Manager::Continue(ProcessingData& data) {
 
 // Linux XP2 RVA 0x2702cd0
 bool Operations::HasPendingOperations() const {
-    return !queue.empty();
+    return node_queue::GetSize(queue) != 0;
 }
 
 // Linux XP2 RVA 0x2c28180

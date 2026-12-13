@@ -102,6 +102,18 @@ struct Node : Operation {
     bool operator==(const Node&) const = default;
 };
 
+namespace node_queue {
+
+[[nodiscard]] std::uint32_t GetSize(const std::vector<Node>&);
+[[nodiscard]] bool IsEmpty(const std::vector<Node>&);
+[[nodiscard]] const Node* Front(const std::vector<Node>&);
+[[nodiscard]] Node* Front(std::vector<Node>&);
+void PushBack(std::vector<Node>&, const Node&);
+void PushFront(std::vector<Node>&, const Node&);
+void Remove(std::vector<Node>&, const Node*);
+
+} // namespace node_queue
+
 struct StartData {
     bool remove;
     bool action;

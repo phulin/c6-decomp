@@ -22,7 +22,7 @@ constexpr Hash first = 10, second = 0x80000002, escort = 12, guard = 13;
 
 struct Fixture : ops::Effects, mv::Reporter {
     registry::Definitions rows{{{0x324e52e7}, {0x7fa205d1}, {ops::skip_hash}, {0x59047564},
-                                {0x1124b3d3}, {ops::move_to_hash}}};
+                                {0x1124b3d3}, {ops::move_to_hash}, {0x411ac6df}, {0xcbb2f941}}};
     Registry handlers{rows};
     c6::Map map{8, 8, false, false};
     mv::Player player;
@@ -34,6 +34,7 @@ struct Fixture : ops::Effects, mv::Reporter {
     std::vector<std::pair<Hash, Hash>> searches;
     std::vector<std::pair<Id, Hash>> lookups;
     std::vector<const mv::Unit*> edits;
+    std::function<void(Id, Hash, const ops::Event&)> on_send;
     int pending = 0, blocking = 0;
 
     struct Group {
@@ -143,12 +144,15 @@ struct Fixture : ops::Effects, mv::Reporter {
         }
         handlers.Initialize();
         handlers.RegisterAvailable({.movement = &world});
+        RouteTo::Register(handlers);
+        WaitFor::Register(handlers, world);
         handlers.Bind(a.context);
         handlers.Bind(b.context);
     }
 
     std::optional<bool> CanStartOperation(Id, Id, Id) override { return true; }
-    void Send(Id, Hash id, ops::Event e) override {
+    void Send(Id owner, Hash id, ops::Event e) override {
+        if (on_send) on_send(owner, id, e);
         if (e.type == ops::EventType::emptied) emptied.push_back(id);
         if (e.type == ops::EventType::movement_completed) completed.push_back(id);
     }
@@ -158,31 +162,37 @@ struct Fixture : ops::Effects, mv::Reporter {
 };
 
 void archived_registry() {
-    // linux-operation-registry/native-1.json, four observed definition positions.
+    // linux-operation-registry/native-1.json, six observed definition positions.
     // The other slots have synthetic unregistered hashes.
     std::vector<registry::Definition> rows;
     for (Hash i = 0; i < 63; ++i) rows.push_back({0xbe000000u + i});
     rows[8].hash = 0x324e52e7;
     rows[9].hash = 0x1124b3d3;
     rows[20].hash = 0x59047564;
+    rows[35].hash = 0x411ac6df;
     rows[49].hash = 0x7fa205d1;
+    rows[53].hash = 0xcbb2f941;
     registry::Definitions definitions(std::move(rows));
     Fixture f;
     Registry r(definitions);
     r.Initialize();
     r.RegisterAvailable({.movement = &f.world});
+    check(RouteTo::Register(r) && WaitFor::Register(r, f.world), "register route and wait");
     check(r.SlotCount() == 63 && dynamic_cast<Disembark*>(r.GetHandler(8)) &&
           dynamic_cast<Embark*>(r.GetHandler(9)) && dynamic_cast<MoveToUnit*>(r.GetHandler(20)) &&
-          dynamic_cast<SwapUnits*>(r.GetHandler(49)), "archived definition slots");
-    for (const Hash slot : {8, 9, 20, 49}) {
+          dynamic_cast<RouteTo*>(r.GetHandler(35)) && dynamic_cast<SwapUnits*>(r.GetHandler(49)) &&
+          dynamic_cast<WaitFor*>(r.GetHandler(53)), "archived definition slots");
+    for (const Hash slot : {8, 9, 20, 35, 49, 53}) {
         const auto hash = definitions.At(slot)->hash;
         const auto* handler = r.GetHandlerFromHash(hash);
         check(handler == r.GetHandler(slot) && handler->GetType() == Id(slot) &&
               handler->GetHash() == hash && r.GetHandlerIDFromHash(hash) == Id(slot),
               "archived lookup and reverse lookup");
         const auto parameters = r.MakeParameters(slot);
-        check(parameters && (dynamic_cast<registry::SingleLocation*>(parameters.get()) != nullptr)
-              == (slot != 20), "three location factories, one unit factory");
+        if (slot == 20 || slot == 53)
+            check(dynamic_cast<UnitTarget*>(parameters.get()), "unit factory");
+        else
+            check(dynamic_cast<registry::SingleLocation*>(parameters.get()), "location factory");
     }
 }
 
@@ -194,6 +204,14 @@ void registration() {
     check(Embark::GetOperationType(context) == -1 && Disembark::GetOperationType(context) == -1 &&
           SwapUnits::GetOperationType(context) == -1 && MoveToUnit::GetOperationType(context) == -1,
           "unregistered classes");
+    check(RouteTo::GetOperationType(context) == -1 && WaitFor::GetOperationType(context) == -1,
+          "unregistered route and wait");
+    check(RouteTo::GetOperationHash() == 0x411ac6df && RouteTo{}.GetHash() == 0x411ac6df &&
+          RouteTo::Create()->GetHash() == 0x411ac6df && RouteTo::Register(r) &&
+          RouteTo::GetOperationType(context) == 6, "Route To registration");
+    check(WaitFor::GetOperationHash() == 0xcbb2f941 && WaitFor{f.world}.GetHash() == 0xcbb2f941 &&
+          WaitFor::Create(f.world)->GetHash() == 0xcbb2f941 && WaitFor::Register(r, f.world) &&
+          WaitFor::GetOperationType(context) == 7, "Wait For registration");
     check(Embark::GetOperationHash() == 0x1124b3d3 && Embark{}.GetHash() == 0x1124b3d3 &&
           Embark::Create()->GetHash() == 0x1124b3d3 && Embark::Register(r), "Embark registration");
     check(Disembark::GetOperationHash() == 0x324e52e7 && Disembark{}.GetHash() == 0x324e52e7 &&
@@ -304,6 +322,163 @@ void move_to_unit() {
     bool rejected = false;
     try { handler.CheckComplete(actor, order, data); } catch (const std::invalid_argument&) { rejected = true; }
     check(rejected && !data.done, "missing unit cannot produce a location comparison");
+}
+
+void route_to() {
+    Fixture f;
+    RouteTo handler;
+    auto& actor = f.a.manager;
+    const auto params = handler.MakeParameters();
+    auto* location = handler.EditParameters(params.get());
+    check(location && !location->AsLocation().IsValid() && location == handler.GetParameters(params.get()) &&
+          !handler.GetParameters(nullptr) && !handler.EditParameters(nullptr), "route location parameters");
+    ops::Request order;
+    check(f.handlers.MakeRequest(handler.GetHash(), {{registry::key::x, away.x}, {registry::key::y, away.y}},
+                                    order) && order.runtime_id == 6, "route arguments");
+    check(!handler.CanStart(actor, {}, {}, false) && !handler.CanStart(actor, order, home, true) &&
+          !actor.CanStart(order), "route is disabled for execution and preview");
+    check(handler.GetTargetPlot(actor, order) == f.map.GetPlot(away) &&
+          handler.CalculateTimer(actor, order, 3, 8) == 2 &&
+          handler.CalculateTimer(actor, order, -3, 8) == -3, "remote route timer");
+    ops::ProcessingData data{4, 5, away, false, true, true, true};
+    auto before = data;
+    check(!handler.Update(actor, order, data) && before == data &&
+          !handler.CheckComplete(actor, order, data) && before == data &&
+          !handler.TimerComplete(actor, order, data) && before == data, "no route progress at distance");
+    location = handler.EditParameters(order.parameters.get());
+    location->SetAsLocation(home.x, home.y);
+    check(!handler.CheckComplete(actor, order, data) && before == data &&
+          handler.CalculateTimer(actor, order, 8, 2) == 10 &&
+          handler.CalculateTimer(actor, order, INT32_MAX, 1) == INT32_MIN,
+          "same plot affects timer but does not set done");
+    location->SetAsLocation(-1, -1);
+    check(!handler.GetTargetPlot(actor, order) && handler.CalculateTimer(actor, order, 8, 3) == 2,
+          "unresolved target plot");
+    location->SetAsLocation(away.x, away.y);
+    std::vector<ops::Event> events;
+    f.on_send = [&](Id owner, Hash id, const ops::Event& event) {
+        check(owner == 0 && id == first, "route reports identify the actor");
+        events.push_back(event);
+    };
+    ops::StartData start;
+    actor.unit.remaining_q8 = 0;
+    handler.Start(actor, order, start);
+    check(events.empty() && !start.action && !start.remove, "no direct start reports when exhausted");
+    actor.unit.remaining_q8 = 512;
+    handler.Start(actor, order, start);
+    check(events == std::vector<ops::Event>{{ops::EventType::started, 0x411ac6df, 0},
+              {ops::EventType(0x4b28bc37)}} && !start.action && !start.remove &&
+          actor.unit.remaining_q8 == 512 && f.a.orders.location == home && f.moved.empty(),
+          "direct start only emits two ordered events");
+    events.clear();
+    check(actor.Execute(order) == ops::Result::rejected_removed && f.a.orders.queue.empty() &&
+          events == std::vector<ops::Event>{{ops::EventType::inserted, 0, 6},
+              {ops::EventType::deactivated, 0, 0x411ac6df, 1}, {ops::EventType::emptied}},
+          "dispatch rejects Route To before start");
+    actor.unit.remaining_q8 = 256;
+    check(actor.Execute(order) == ops::Result::rejected_retained && f.a.orders.queue.size() == 1 &&
+          actor.GetTargetPlot() == f.map.GetPlot(away), "same-turn rejected route retained after moving");
+}
+
+void wait_for() {
+    Fixture f;
+    WaitFor handler(f.world);
+    auto& actor = f.a.manager;
+    const auto params = handler.MakeParameters();
+    auto* target = handler.EditParameters(params.get());
+    check(target && target == handler.GetParameters(params.get()) && !target->unit.AsUnitID().IsValid() &&
+          !handler.GetParameters(nullptr) && !handler.EditParameters(nullptr), "wait parameters");
+    ops::Node node{ops::Operation{7, -1, params}};
+    check(handler.CanStart(actor, {}, {}, false) && handler.CanStart(actor, node, home, true) &&
+          f.lookups.empty(), "wait admission does not query the target");
+    ops::ProcessingData data{4, 5, away, false, true, true, true};
+    auto done = data;
+    done.done = true;
+    actor.SetTimer(9);
+    check(!handler.CheckComplete(actor, node, data) && data == done && f.lookups.empty() &&
+          actor.operations.timer == 9, "invalid component completes before player lookup");
+    target->unit.SetAsUnitID(3, second);
+    data.done = false;
+    check(!handler.CheckComplete(actor, node, data) && data == done &&
+          f.lookups.back() == std::pair{3, second} && actor.operations.timer == 9, "missing target");
+    target->unit.SetAsUnitID(0, second);
+    f.b.orders.timer = -1;
+    data.done = false;
+    check(!handler.CheckComplete(actor, node, data) && data == done && actor.operations.timer == 9,
+          "nonpositive target timer leaves actor timer alone");
+    f.b.orders.timer = 7;
+    data.done = false;
+    auto before = data;
+    check(!handler.CheckComplete(actor, node, data) && data == before && actor.operations.timer == 1 &&
+          f.b.orders.timer == 7 && f.lookups.back() == std::pair{0, second},
+          "busy target overwrites waiting timer and leaves processing flags alone");
+    data.done = true;
+    check(!handler.CheckComplete(actor, node, data) && data == done, "busy branch preserves existing done");
+    f.lookups.clear();
+    actor.SetTimer(0);
+    ops::Request request;
+    check(f.handlers.MakeRequest(handler.GetHash(), {{0xd6ee6f87, 0}, {0x438a2440, second}}, request) &&
+          actor.Execute(request) == ops::Result::continued && f.lookups.size() == 100 &&
+          f.a.orders.timer == 1 && f.a.orders.queue.size() == 1 && actor.unit.activity == ops::operation,
+          "movable formation reaches native continuation limit while target remains busy");
+    check(actor.Activate() == ops::Result::busy && f.lookups.size() == 100, "busy actor cannot activate");
+    f.b.orders.timer = 0;
+    actor.UpdateAutomation();
+    check(f.lookups.size() == 101 && !f.a.orders.timer && f.a.orders.queue.empty() &&
+          actor.unit.activity == ops::awake && f.emptied == std::vector{first} && actor.unit.remaining_q8 == 512,
+          "later activation releases the actor without movement");
+}
+
+void wait_insert() {
+    Fixture f;
+    auto& actor = f.a.manager;
+    auto& target = f.b.manager;
+    f.b.context.owner = 3;
+    auto& orders = actor.operations;
+    actor.unit.activity = ops::sleep;
+    orders.automation = 8;
+    orders.timer = 7;
+    ops::Request route;
+    check(f.handlers.MakeRequest(RouteTo::GetOperationHash(), {{registry::key::x, away.x},
+          {registry::key::y, away.y}}, route), "make tail route");
+    const ops::Node tail{route, 16, ops::awake, -1};
+    orders.queue.push_back(tail);
+    Registry empty(f.rows);
+    empty.Initialize();
+    empty.Bind(f.a.context);
+    std::vector<ops::Event> events;
+    f.on_send = [&](Id owner, Hash id, const ops::Event& event) {
+        check(owner == 0 && id == first && orders.queue.size() == 2 && orders.queue[1] == tail &&
+              orders.queue[0].runtime_id == 7, "report after insertion on waiting actor");
+        events.push_back(event);
+    };
+    WaitFor::Insert(actor, target);
+    check(orders.queue == std::vector{tail} && events.empty(), "no operation registered");
+    f.handlers.Bind(f.a.context);
+    WaitFor::Insert(actor, target);
+    WaitFor handler(f.world);
+    const auto& front = orders.queue.front();
+    const auto* params = handler.GetParameters(front.parameters.get());
+    check(events == std::vector<ops::Event>{{ops::EventType::inserted, 0, 7}} &&
+          front.push_turn == 17 && front.previous_activity == ops::sleep && front.previous_automation == 8 &&
+          front.directive == -1 && !front.flags && params && !params->modifiers &&
+          params->unit.AsUnitID() == c6::NotificationTarget{3, 1, second}, "front metadata and component");
+    check(actor.unit.activity == ops::sleep && orders.timer == 7 && orders.automation == 8 &&
+          !f.pending && !f.blocking && f.lookups.empty(), "no immediate activation or clearing");
+    registry::Codec codec{f.handlers};
+    std::stringstream stream;
+    codec.WriteQueue(stream, orders.queue);
+    std::vector<ops::Node> saved;
+    codec.ReadQueue(stream, saved);
+    check(saved.size() == 2 && saved[0].runtime_id == 7 && saved[0].previous_automation == 8 &&
+          saved[0].parameters != front.parameters &&
+          handler.GetParameters(saved[0].parameters.get())->unit.AsUnitID() == params->unit.AsUnitID() &&
+          saved[1].runtime_id == 6 && saved[1].parameters->target == away, "saved wait and route");
+    Fixture idle;
+    WaitFor::Insert(idle.a.manager, idle.b.manager);
+    check(idle.a.orders.queue.size() == 1 && idle.a.manager.unit.activity == ops::awake &&
+          idle.lookups.empty() && idle.a.manager.Activate() == ops::Result::continued &&
+          idle.a.orders.queue.empty(), "empty insert waits for explicit activation");
 }
 
 void swap_candidates() {
@@ -474,6 +649,9 @@ int main() {
         shore<Embark>();
         shore<Disembark>();
         move_to_unit();
+        route_to();
+        wait_for();
+        wait_insert();
         swap_candidates();
         swap_execution();
         swap_failures();

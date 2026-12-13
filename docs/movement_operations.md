@@ -1,16 +1,18 @@
 # Unit movement operations
 
-[Function records](functions/movement_operations.tsv) cover 43 Linux XP2
-addresses. The four handlers use the [operation registry](unit_operations.md)
+[Function records](functions/movement_operations.tsv) cover 76 Linux XP2
+addresses. The six handlers use the [operation registry](unit_operations.md)
 and [unit queue](skip_turn.md).
 
 ## Setup
 
 Load the operation definitions in collection order. Give
 `Registry::RegisterAvailable` a `Worlds` with `movement` pointing to a
-`movement_operations::World` for Move To Unit and Swap Units. Embark and
-Disembark register without this binding. Bind each unit's context to the
-registry. Keep the worlds, registry, units and their formation views alive.
+`movement_operations::World` for Move To Unit and Swap Units. The
+`WaitFor::Register(registry, world)` handler uses only the unit lookup.
+`RouteTo::Register(registry)`, Embark and Disembark require no world.
+Bind each unit's context to the registry. Keep the worlds, registry, units
+and their formation views alive.
 
 * `find` resolves a player and unit ID to a live operation manager.
 * `placement` returns the actor's [movement](movement.md) placement rules
@@ -44,6 +46,30 @@ Native CheckComplete reaches GetLocation on a null target after lookup
 failure. Here that case throws instead. GetTargetPlot independently handles
 lookup failure by returning null.
 
+Route To uses the shared location payload. CanStart and Update always
+return false. CheckComplete compares the current and requested coordinates
+but discards the result and leaves the completion flag unchanged. Its
+target lookup, timer arithmetic and selection cycle use the same rules
+as Move To for a supplied location. Calling Start directly when the unit
+can move emits the started report with subtype `0x411ac6df` and argument
+zero, then report `0x4b28bc37` with just the actor. Neither report changes
+the StartData flags. Standard admission rejects this operation before Start.
+
+Wait For uses the same unit target and wire format as Move To Unit.
+CanStart always succeeds at the handler level. CheckComplete sets done
+if the target ID is invalid, the unit is missing or its timer is nonpositive.
+A busy target sets the actor's timer to one and leaves all processing
+fields unchanged. A movable formation can therefore reach Continue's
+100-step limit on a single activation. The actor then waits for its timer
+to clear. On the next activation, the same target is resolved again.
+
+`WaitFor::Insert` uses the actor's bound registry. Missing registration
+leaves the queue unchanged. It records the target component, turn,
+activity and automation, pushes the new node ahead of all existing orders,
+then reports the numeric operation ID. This direct insertion bypasses Add
+and activation. The queue helpers preserve shared parameter ownership,
+and removal matches the address of a slot even with duplicate values.
+
 Swap Units reads the requested location. The direct request constructor
 writes both flags and modifiers. Argument-map requests can distinguish them.
 Selection requires an adjacent plot, positive movement and no movement
@@ -66,7 +92,7 @@ next effect. There is no rollback.
 The supplied c6-re registry notes and
 `artifacts/linux-operation-registry/native-1.json` (SHA-256
 `d8a43667523e9385bfa9ac35594027609b26d7755551c0bab46d226917899901`)
-give four observed positions among 63 slots. The test supplies these
+give six observed positions among 63 slots. The test supplies these
 positions and synthetic hashes elsewhere. It checks handler IDs, hashes,
 reverse lookup, class and parameter kind.
 
@@ -75,14 +101,22 @@ reverse lookup, class and parameter kind.
 | Disembark | 8 | 0x324e52e7 | 0x2da4d30 |
 | Embark | 9 | 0x1124b3d3 | 0x2da4d30 |
 | Move To Unit | 20 | 0x59047564 | 0x2da5100 |
+| Route To | 35 | 0x411ac6df | 0x2dab620 |
 | Swap Units | 49 | 0x7fa205d1 | 0x2db7b30 |
+| Wait For | 53 | 0xcbb2f941 | 0x2dba360 |
 
 The pinned Linux XP2 module has SHA-256
 `a0b6611f45ed28fa7bf6e18d608cafddbdd5b1c20cfd880cb50937af731c1faa`.
 Static checks included the initializer at `0x2d77d80`, the handler bodies
 and the relocations for Clear, SetActivityType, AreSameFormationClass and
-GetMovementCost. The local adapter passes the derived shore hash through
-a protected constructor and converts the scalar argument map for SingleUnit.
+GetMovementCost. For Wait For the operation manager vtable resolves
+`+0xd0` to SetTimer, `+0x130` to GetPushNodeDefaults and `+0xf0` to GetQueue.
+The waiting and route tests cover argument maps, direct handlers, queue
+execution and a synthetic save round trip. Their parameter accessors
+assume a matching payload type. Missing required parameters throw at the
+point where XP2 dereferences them. The local adapter passes the derived
+shore hash through a protected constructor and converts the scalar argument
+map for SingleUnit.
 The execution tests are synthetic. They include a two-formation exchange,
 rejected orders, path cache changes, ordered placement and movement debits,
 a failed first move and a failed return. The handlers contain no direct

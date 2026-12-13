@@ -1,6 +1,5 @@
 #include "c6/movement_operations.hpp"
 
-#include "c6/formation_commands.hpp"
 #include "c6/fortify.hpp"
 
 #include <algorithm>
@@ -107,25 +106,22 @@ bool IsImmobile(const ops::Manager& actor) {
     return actor.unit.domain == 3 || actor.context.immobile;
 }
 
+// Local adapters for the shared command-side SingleUnit reader and codec.
+void UnitTarget::WriteStream(std::ostream& out) const {
+    unit_commands::Codec::WriteUnit(out, unit.target, modifiers);
+}
+
+void UnitTarget::ReadStream(std::istream& in) {
+    unit_commands::Codec::ReadUnit(in, unit.target, modifiers);
+}
+
+bool UnitTarget::Read(const unit_operations::Arguments& args) {
+    unit_commands::Values values;
+    for (auto [key, value] : args) values.scalars.emplace(key, Id(value));
+    return unit.Read(values);
+}
+
 namespace {
-
-// Adapt the operation map to the shared command-side SingleUnit reader.
-struct UnitTarget final : ops::Parameters {
-    formation_commands::SingleUnit unit;
-
-    void WriteStream(std::ostream& out) const override {
-        unit_commands::Codec::WriteUnit(out, unit.target, modifiers);
-    }
-    void ReadStream(std::istream& in) override {
-        unit_commands::Codec::ReadUnit(in, unit.target, modifiers);
-    }
-
-    bool Read(const unit_operations::Arguments& args) override {
-        unit_commands::Values values;
-        for (auto [key, value] : args) values.scalars.emplace(key, Id(value));
-        return unit.Read(values);
-    }
-};
 
 auto unit_id(const ops::Operation& order) {
     if (!order.parameters) throw std::invalid_argument("Move To Unit requires target parameters");
@@ -207,6 +203,90 @@ Id MoveToUnit::CalculateTimer(const ops::Manager& actor, const ops::Node& node, 
 // Linux XP2 RVA 0x2da5030
 bool MoveToUnit::TimerComplete(ops::Manager& actor, const ops::Node&, ops::ProcessingData&) const {
     return ops::MoveTo::ChangeSelectionCycle(actor);
+}
+
+// Linux XP2 RVA 0x2dab6b0
+Hash RouteTo::GetOperationHash() {
+    return 0x411ac6df;
+}
+
+// Linux XP2 RVA 0x2dab3d0
+Id RouteTo::GetOperationType(const ops::Context& context) {
+    return context.GetHandlerIDFromHash(GetOperationHash());
+}
+
+// Linux XP2 RVA 0x2dab400
+RouteTo::RouteTo() : BaseHandler(GetOperationHash()) {}
+
+// Linux XP2 RVA 0x2dab390
+std::unique_ptr<RouteTo> RouteTo::Create() {
+    return std::make_unique<RouteTo>();
+}
+
+// Linux XP2 RVA 0x2dab360
+bool RouteTo::Register(Registry& registry) {
+    return registry.Register(Create());
+}
+
+// Linux XP2 RVA 0x2dab620
+std::shared_ptr<ops::Parameters> RouteTo::MakeParameters() const {
+    return std::make_shared<unit_operations::SingleLocation>();
+}
+
+// Linux XP2 RVA 0x2dab6e0
+unit_operations::SingleLocation* RouteTo::EditParameters(ops::Parameters* params) const {
+    return dynamic_cast<unit_operations::SingleLocation*>(params);
+}
+
+// Linux XP2 RVA 0x2dab6f0
+const unit_operations::SingleLocation* RouteTo::GetParameters(const ops::Parameters* params) const {
+    return dynamic_cast<const unit_operations::SingleLocation*>(params);
+}
+
+// Linux XP2 RVA 0x2dab580
+bool RouteTo::CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const {
+    return false;
+}
+
+// Linux XP2 RVA 0x2dab590
+void RouteTo::Start(ops::Manager& actor, const ops::Node&, ops::StartData&) const {
+    if (!actor.unit.CanMove()) return;
+    actor.Send({ops::EventType::started, GetHash(), 0});
+    actor.Send({ops::EventType(0x4b28bc37)});
+}
+
+// Linux XP2 RVA 0x2dab420
+bool RouteTo::Update(ops::Manager&, const ops::Node&, ops::ProcessingData&) const {
+    return false;
+}
+
+// Linux XP2 RVA 0x2dab430
+bool RouteTo::CheckComplete(ops::Manager& actor, const ops::Node& node, ops::ProcessingData&) const {
+    const auto* params = GetParameters(node.parameters.get());
+    if (!params) throw std::invalid_argument("Route To requires location parameters");
+    // XP2 calls operator== and discards the result, even at the destination.
+    (void)(actor.operations.location == params->AsLocation());
+    return false;
+}
+
+// Linux XP2 RVA 0x2dab490
+bool RouteTo::TimerComplete(ops::Manager& actor, const ops::Node&, ops::ProcessingData&) const {
+    return ops::MoveTo::ChangeSelectionCycle(actor);
+}
+
+// Linux XP2 RVA 0x2dab4a0
+const Map::Plot* RouteTo::GetTargetPlot(const ops::Manager& actor, const ops::Node& node) const {
+    if (!actor.context.map) throw std::invalid_argument("Route To requires a map");
+    const auto* params = GetParameters(node.parameters.get());
+    if (!params) throw std::invalid_argument("Route To requires location parameters");
+    return actor.context.map->GetPlot(params->AsLocation());
+}
+
+// Linux XP2 RVA 0x2dab500
+Id RouteTo::CalculateTimer(const ops::Manager& actor, const ops::Node& node, Id base, Id steps) const {
+    const auto* plot = GetTargetPlot(actor, node);
+    if (plot && actor.operations.location == plot->location) return Id(Hash(base) + steps);
+    return std::min(base, 2);
 }
 
 // Linux XP2 RVA 0x2c28e30
@@ -334,6 +414,77 @@ void SwapUnits::Start(ops::Manager& actor, const ops::Node& node, ops::StartData
         member->SetActivityType(ops::awake);
     }
     ops::MoveExecution(*other).MoveTo(origin, parameters->GetModifiers());
+}
+
+// Linux XP2 RVA 0x2dba3f0
+Hash WaitFor::GetOperationHash() {
+    return 0xcbb2f941;
+}
+
+// Linux XP2 RVA 0x2dba110
+Id WaitFor::GetOperationType(const ops::Context& context) {
+    return context.GetHandlerIDFromHash(GetOperationHash());
+}
+
+// Linux XP2 RVA 0x2dba140
+WaitFor::WaitFor(const World& world) : BaseHandler(GetOperationHash()), world(world) {}
+
+// Linux XP2 RVA 0x2dba0d0
+std::unique_ptr<WaitFor> WaitFor::Create(const World& world) {
+    return std::make_unique<WaitFor>(world);
+}
+
+// Linux XP2 RVA 0x2dba0a0
+bool WaitFor::Register(Registry& registry, const World& world) {
+    return registry.Register(Create(world));
+}
+
+// Linux XP2 RVA 0x2dba360
+std::shared_ptr<ops::Parameters> WaitFor::MakeParameters() const {
+    return std::make_shared<UnitTarget>();
+}
+
+// Linux XP2 RVA 0x2dba4d0
+UnitTarget* WaitFor::EditParameters(ops::Parameters* params) const {
+    return dynamic_cast<UnitTarget*>(params);
+}
+
+// Linux XP2 RVA 0x2dba4e0
+const UnitTarget* WaitFor::GetParameters(const ops::Parameters* params) const {
+    return dynamic_cast<const UnitTarget*>(params);
+}
+
+// Linux XP2 RVA 0x2dba4c0
+bool WaitFor::CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const {
+    return true;
+}
+
+// Linux XP2 RVA 0x2dba170
+bool WaitFor::CheckComplete(ops::Manager& actor, const ops::Node& node, ops::ProcessingData& data) const {
+    const auto* params = GetParameters(node.parameters.get());
+    if (!params) throw std::invalid_argument("Wait For requires unit parameters");
+    const auto id = params->unit.AsUnitID();
+    const auto* target = id.IsValid() ? world.find(id.owner, id.id) : nullptr;
+    if (target && target->operations.IsBusy()) actor.SetTimer(1);
+    else data.done = true;
+    return false;
+}
+
+// Linux XP2 RVA 0x2dba1f0
+void WaitFor::Insert(ops::Manager& actor, const ops::Manager& target) {
+    const auto* registry = actor.context.registry;
+    if (!registry) return;
+    const auto* handler = dynamic_cast<const WaitFor*>(registry->GetHandlerFromHash(GetOperationHash()));
+    if (!handler) return;
+    ops::Node node;
+    node.runtime_id = handler->GetType();
+    node.parameters = handler->MakeParameters();
+    handler->EditParameters(node.parameters.get())->unit.SetAsUnitID(
+        {static_cast<std::int16_t>(target.context.owner), 1, target.context.unit_id});
+    node.flags = 0;
+    actor.GetPushNodeDefaults(node);
+    ops::node_queue::PushFront(actor.GetQueue(), node);
+    actor.Send({ops::EventType::inserted, 0, node.runtime_id});
 }
 
 } // namespace c6::movement_operations

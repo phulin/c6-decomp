@@ -303,6 +303,33 @@ void StateChanges() {
     Check(n == Node{f.skip, 20, awake, 4}, "current pre-operation state");
 }
 
+void QueueSlots() {
+    Fixture f;
+    auto& nodes = f.ops.queue;
+    const auto& view = nodes;
+    Check(node_queue::IsEmpty(view) && !node_queue::GetSize(view) && !node_queue::Front(nodes) && !node_queue::Front(view),
+          "empty queue endpoints");
+    Node head{f.move, 42, c6::skip_turn::sleep, 2}, other{f.skip, 18, awake, 5};
+    node_queue::Remove(nodes, &head);
+    node_queue::PushFront(nodes, head);
+    Check(node_queue::Front(view) == &nodes[0] && node_queue::Front(nodes) == &nodes[0] &&
+          nodes.front() == head && !node_queue::IsEmpty(view), "empty push copies payload");
+    node_queue::PushBack(nodes, other);
+    node_queue::PushBack(nodes, head);
+    node_queue::PushBack(nodes, other);
+    node_queue::PushFront(nodes, other);
+    Check(node_queue::GetSize(view) == 5 && nodes == std::vector<Node>{other, head, other, head, other},
+          "front insertion shifts all nodes with their original shared parameters");
+    node_queue::Remove(nodes, &head);
+    node_queue::Remove(nodes, nullptr);
+    Check(node_queue::GetSize(view) == 5, "equal values and null are not matching slots");
+    node_queue::Remove(nodes, &nodes[3]);
+    Check(nodes == std::vector<Node>{other, head, other, other}, "remove by address among duplicates");
+    node_queue::Remove(nodes, &nodes.back());
+    node_queue::Remove(nodes, node_queue::Front(nodes));
+    Check(nodes == std::vector<Node>{head, other}, "remove endpoints");
+}
+
 void QueueEdits() {
     Fixture f;
     auto& m = f.manager;
@@ -1529,6 +1556,7 @@ int main() {
         HandlerContracts();
         MessageDelivery();
         StateChanges();
+        QueueSlots();
         QueueEdits();
         AddModes();
         OtherHandlers();

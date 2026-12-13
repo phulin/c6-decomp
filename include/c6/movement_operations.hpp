@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/formation_commands.hpp"
 #include "c6/unit_operations.hpp"
 
 namespace c6::movement_operations {
@@ -42,6 +43,14 @@ struct Disembark final : ops::MoveTo {
     void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
 };
 
+// Operation-side adapter for the shared SingleUnit payload.
+struct UnitTarget final : ops::Parameters {
+    formation_commands::SingleUnit unit;
+    void WriteStream(std::ostream&) const override;
+    void ReadStream(std::istream&) override;
+    bool Read(const unit_operations::Arguments&) override;
+};
+
 struct MoveToUnit final : ops::BaseHandler {
     const World& world;
     explicit MoveToUnit(const World&);
@@ -56,6 +65,39 @@ struct MoveToUnit final : ops::BaseHandler {
     const Map::Plot* GetTargetPlot(const ops::Manager&, const ops::Node&) const override;
     Id CalculateTimer(const ops::Manager&, const ops::Node&, Id base, Id steps) const override;
     bool TimerComplete(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
+};
+
+struct RouteTo final : ops::BaseHandler {
+    RouteTo();
+    static Hash GetOperationHash();
+    static Id GetOperationType(const ops::Context&);
+    static std::unique_ptr<RouteTo> Create();
+    static bool Register(Registry&);
+    std::shared_ptr<ops::Parameters> MakeParameters() const override;
+    unit_operations::SingleLocation* EditParameters(ops::Parameters*) const;
+    const unit_operations::SingleLocation* GetParameters(const ops::Parameters*) const;
+    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
+    void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
+    bool Update(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
+    bool CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
+    const Map::Plot* GetTargetPlot(const ops::Manager&, const ops::Node&) const override;
+    Id CalculateTimer(const ops::Manager&, const ops::Node&, Id base, Id steps) const override;
+    bool TimerComplete(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
+};
+
+struct WaitFor final : ops::BaseHandler {
+    const World& world;
+    explicit WaitFor(const World&);
+    static Hash GetOperationHash();
+    static Id GetOperationType(const ops::Context&);
+    static std::unique_ptr<WaitFor> Create(const World&);
+    static bool Register(Registry&, const World&);
+    std::shared_ptr<ops::Parameters> MakeParameters() const override;
+    UnitTarget* EditParameters(ops::Parameters*) const;
+    const UnitTarget* GetParameters(const ops::Parameters*) const;
+    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
+    bool CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
+    static void Insert(ops::Manager& actor, const ops::Manager& target);
 };
 
 struct SwapUnits final : ops::BaseHandler {
