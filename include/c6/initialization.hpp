@@ -186,6 +186,7 @@ struct StartEra {
     Hash type;
     Id year;
     Id district_production_rate = 0;
+    bool obsolete_religion = false;
     [[nodiscard]] Id GetDistrictProductionRate() const;
 
 #if 0 // XP2 scaffold
@@ -530,6 +531,28 @@ enum class PlayerPostLoad {
 
 struct Player;
 
+enum class PlayerPart;
+
+struct AgendaRules {
+    struct Agenda {
+        std::vector<Id> first_exclusions{}, second_exclusions{}, random_rows{};
+    };
+    struct Row {
+        Id agenda;
+        Id game_limit = -1;
+        bool requires_religion = false;
+    };
+    struct Preference { Id random_row, chance; };
+    std::vector<Agenda> agendas;
+    std::vector<Row> random_rows;
+    std::vector<std::vector<Id>> tags;
+    std::map<Id, std::vector<Preference>> preferred_by_leader;
+    std::function<Id(const Player&, Id)> preference;
+    bool ai_instanced = false, ai_initialized = false;
+    std::function<void(PlayerPart, Player&, Id)> notify;
+    std::function<void(Hash, Id, Id)> report;
+};
+
 struct PlayerLifecycle {
     PlayerDefinitions definitions{};
     std::function<void(PlayerManagerKind, const PlayerParameters&)> initialize{};
@@ -622,6 +645,9 @@ struct Player : StartingValues {
     [[nodiscard]] bool HasFoundAnyNewContinent() const noexcept;
     [[nodiscard]] const std::vector<Id>& GetAgendas() const noexcept;
     [[nodiscard]] Id GetVisibilityForAgenda(Id agenda) const;
+    [[nodiscard]] bool IsAgendaAllowed(Id agenda) const;
+    bool AddAgenda(Id agenda, Id visibility);
+    void InitializeAgenda(Id agenda);
     [[nodiscard]] const visibility::Instance& GetVisibility(const visibility::Manager&) const;
     [[nodiscard]] visibility::Instance& EditVisibility(visibility::Manager&);
     [[nodiscard]] const plot_yield::PropertyMap& GetDynamicProperties() const;
@@ -730,10 +756,6 @@ public:
     bool IsAI() const;
     // No separate body
     bool IsInUse() const;
-    // XP2 declaration 0x2b31780  stock conditional
-    bool IsAgendaAllowed(GameCore::AgendaTypes agenda) const;
-    // XP2 declaration 0x2b318a0  stock conditional
-    bool AddAgenda(GameCore::AgendaTypes agenda, GameCore::DiplomaticVisibilityTypes visibility);
     // XP2 declaration 0x2974bb0
     GameCore::Player::NameManager & EditNameManager();
     // XP2 declaration 0x27a30a0
@@ -827,8 +849,6 @@ public:
 protected:
     // XP2 declaration 0x2b30cd0
     void InitializeAiSystems();
-    // XP2 declaration 0x2b30de0  stock conditional
-    void InitializeAgenda(GameCore::AgendaTypes agenda);
 #endif // XP2 scaffold
 };
 
@@ -968,6 +988,7 @@ struct Initializer {
     MapScripts* map_scripts = nullptr;
     components::Game* components = nullptr;
     PlayerLifecycle player_lifecycle{};
+    AgendaRules* agenda_rules = nullptr;
     map::Instance* map_instance = nullptr;
     bool uninitializing = false;
     plot_yield::PropertyMap properties{};
@@ -1112,6 +1133,7 @@ struct Initializer {
     void InitializePlayerHistoricalAgendas();
     void InitializePlayerRandomAgendasForEra(Id era);
     void InitializePlayerRandomAgendas();
+    void InitializePlayerRandomAgendas(Id count, const std::vector<Id>& tags, Id visibility, Id player);
 
     void SetPlotStartPositionState(Id plot, bool starting);
     void SetPlayerStartPositionConfig(Id id, Id plot);
@@ -1127,13 +1149,6 @@ struct Initializer {
     bool DisableVisibilityUpdateMessages(bool disabled) noexcept;
     [[nodiscard]] bool IsGenerating() const noexcept;
     bool InitializeNewGame();
-
-#if 0 // XP2 scaffold
-// GameCore::Game::Initializer
-public:
-    // XP2 declaration 0x29f7180  stock conditional
-    static void InitializePlayerRandomAgendas(int numNewAgendas, const GameCore::Definition::AgendaTagReferenceCollection & tags, GameCore::DiplomaticVisibilityTypes visibility, GameCore::PlayerTypes player);
-#endif // XP2 scaffold
 };
 
 } // namespace c6::initialization

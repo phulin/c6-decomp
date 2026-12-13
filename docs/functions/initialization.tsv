@@ -39,11 +39,12 @@ rva	implementation	test	status	limits
 0x29f62d0	c6::initialization::Initializer::PlaceOnSameTeam	tests/initialization.cpp test_ai_and_teams, tests/discovery.cpp team_sight	implemented	Uses contact manager for alliances and visibility if bound.
 0x29f6380	c6::initialization::Initializer::InitializeNewGame	tests/initialization.cpp test_new_game, test_world_builder_map, tests/map_generation.cpp test_script_order, tests/elimination.cpp test_new_game_defeat, tests/map_instance.cpp generation	implemented	Optional live map initialization. Host supplies file and database services, Lua and gameplay scripts.
 0x29f6bb0	c6::initialization::Initializer::InitializePlayers	tests/initialization.cpp test_players	implemented	64 slots in ID order. AI wait and signal subscribers supplied.
-0x29f6d10	c6::initialization::Initializer::InitializePlayerHistoricalAgendas	tests/initialization.cpp test_ai_and_teams	implemented	Agenda lookup and installation supplied.
+0x29f6d10	c6::initialization::Initializer::InitializePlayerHistoricalAgendas	tests/initialization.cpp test_ai_and_teams	implemented	Historical lookup supplied. Bound AgendaRules installs with visibility zero.
 0x29f6d70	c6::initialization::Initializer::InitializePlayerRandomAgendas	tests/initialization.cpp test_ai_and_teams	implemented	Requires a valid starting era definition.
 0x29f6df0	c6::initialization::Initializer::IsGenerating	tests/initialization.cpp test_new_game	implemented	-
 0x29f6f20	c6::initialization::Initializer::InitializePlayer	tests/initialization.cpp test_players	implemented	Player component setup and manager calls supplied.
-0x29f70f0	c6::initialization::Initializer::InitializePlayerRandomAgendasForEra	tests/initialization.cpp test_ai_and_teams	implemented	Tag collection and visibility resolved. Selection supplied.
+0x29f70f0	c6::initialization::Initializer::InitializePlayerRandomAgendasForEra	tests/initialization.cpp test_ai_and_teams	implemented	Resolved tags and visibility. Uses bound AgendaRules or host selection.
+0x29f7180	c6::initialization::Initializer::InitializePlayerRandomAgendas	tests/initialization.cpp test_random_agendas, test_agenda_draws	implemented	Ordered resolved agenda and random rows, tags, leader percentages and external preference values. Includes five folded searches. Synthetic RNG checks only.
 0x29f8300	c6::initialization::Initializer::ResolveScriptedValues	tests/initialization.cpp test_scripted_values	implemented	Host reads serialized players and copies variant values. Participant IDs populated before entry.
 0x29f8530	c6::initialization::Configuration::FindMatchingPlayer	tests/initialization.cpp test_config_participants	implemented	Reads current slot values through cached participant IDs.
 0x29f8600	c6::initialization::Initializer::ResolveRandomValues	tests/initialization.cpp test_random_resolution, tests/leader_setup.cpp test_startup	implemented	LeaderSetup binds random players and city-states or caller supplies both.
@@ -87,3 +88,6 @@ rva	implementation	test	status	limits
 0x2d132f0	c6::initialization::Initializer::ClearPlayerStartPositionConfig	tests/initialization.cpp test_scratch_position	implemented	Configuration and allocated player only. The positioner owns map markers.
 0x2d13500	c6::initialization::StartPosInfo::operator==	tests/initialization.cpp test_positioner	implemented	-
 0x2d77d80	c6::initialization::Initializer::InitializeComponents	tests/initialization.cpp test_game_setup, test_operation_registration, tests/unit_operations.cpp xp2_registration, tests/unit_upgrade.cpp archived_command, tests/unit_pillage.cpp operation_requests	implemented	Bound registries. All 70 operation calls in order. External factories or rejecting slots for unavailable handlers.
+0x2b30de0	c6::initialization::Player::InitializeAgenda	tests/initialization.cpp test_agenda_insertion, test_player_body	implemented	External global AI state and manager notifications. No AI decisions.
+0x2b31780	c6::initialization::Player::IsAgendaAllowed	tests/initialization.cpp test_agenda_insertion	implemented	Supply resolved exclusion collections. Null references represented by -1.
+0x2b318a0	c6::initialization::Player::AddAgenda	tests/initialization.cpp test_agenda_insertion, test_agenda_draws	implemented	Parallel agenda and visibility arrays. Optional host report and live game signal. Archive dirty bookkeeping excluded.

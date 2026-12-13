@@ -267,7 +267,10 @@ void EventManager::OnPlayerCivicCulturevated(Id player, Id civic) {
         culture->resources->OnPlayerCivicCulturevated(player, civic);
     if (player != owner->GetID()) return;
     for (const auto& row : signals().agendas) {
-        if (row.civic == civic)
+        if (row.civic != civic) continue;
+        if (game->agenda_rules)
+            game->InitializePlayerRandomAgendas(row.count, row.tags, row.visibility, player);
+        else
             game->effects.SelectRandomAgendas({-1, row.count, row.tags, row.visibility}, player);
     }
 }

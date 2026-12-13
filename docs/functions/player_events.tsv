@@ -36,7 +36,7 @@ rva	implementation	test	status	limits
 0x2b01620	c6::initialization::EventManager::OnGovernmentRetracted	tests/player_events.cpp government_and_city	implemented	Requires bound player influence and rules.
 0x2b01650	c6::initialization::EventManager::OnPlayerEraChanged	tests/player_events.cpp research_and_era	implemented	Bound player state and gameplay RNG.
 0x2b016b0	c6::initialization::EventManager::OnPlayerTechResearched	tests/player_events.cpp research_and_era, acquisitions	implemented	Bound player upkeep and resource reveal.
-0x2b016f0	c6::initialization::EventManager::OnPlayerCivicCulturevated	tests/player_events.cpp research_and_era, acquisitions	implemented	Bound player upkeep and resource reveal. Host supplies agenda rows and selection.
+0x2b016f0	c6::initialization::EventManager::OnPlayerCivicCulturevated	tests/player_events.cpp research_and_era, acquisitions	implemented	Bound player upkeep and resource reveal. Host supplies civic agenda rows. Uses bound AgendaRules or host selection.
 0x2b017e0	c6::initialization::EventManager::OnPlayerDestroyed	tests/player_events.cpp trade_and_diplomacy	implemented	Uses bound envoy orders.
 0x2b01800	c6::initialization::EventManager::OnCityLiberated	tests/player_events.cpp trade_and_diplomacy	implemented	Uses bound envoy orders.
 0x2b01830	c6::initialization::EventManager::OnDistrictConstructed	tests/player_events.cpp district_resources	implemented	Uses bound map, tile state and district definitions. District grants use the player placement binding or a supplied fallback.

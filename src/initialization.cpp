@@ -1,6 +1,7 @@
 #include "c6/initialization.hpp"
 #include "c6/pillage.hpp"
 #include "c6/player_events.hpp"
+#include "c6/player_stream.hpp"
 #include "c6/game_instance.hpp"
 #include "c6/map_generation.hpp"
 #include "c6/map_instance.hpp"
@@ -677,18 +678,230 @@ void Initializer::InitializeAISystems() {
     }
 }
 
+// Linux XP2 RVA 0x2b30de0
+void Player::InitializeAgenda(Id agenda) {
+    const auto* rules = game ? game->agenda_rules : nullptr;
+    if (!rules || !rules->ai_instanced || !rules->ai_initialized || !rules->notify) return;
+    using enum PlayerPart;
+    for (auto part : {city_manager, culture_ai, diplomatic, economic, grand_strategic,
+                      homeland, military, research, tactical, behavior_trees}) {
+        rules->notify(part, *this, agenda);
+    }
+}
+
+// Linux XP2 RVA 0x2b31780
+bool Player::IsAgendaAllowed(Id agenda) const {
+    for (Id held : agendas) {
+        if (held == -1) continue;
+        if (!game || !game->agenda_rules) throw std::logic_error("missing agenda definitions");
+        const auto& row = game->agenda_rules->agendas.at(held);
+        for (Id other : row.first_exclusions) if (other != -1 && other == agenda) return false;
+        for (Id other : row.second_exclusions) if (other != -1 && other == agenda) return false;
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2b318a0
+bool Player::AddAgenda(Id agenda, Id visibility) {
+    if (!IsAgendaAllowed(agenda)) return false;
+    std::size_t i = 0;
+    for (; i < agendas.size(); ++i) {
+        if (agendas[i] == agenda) return false;
+        if (agendas[i] == -1) break;
+    }
+    if (i == agendas.size()) {
+        agendas.push_back(agenda);
+        agenda_visibility.push_back(visibility);
+    } else {
+        agendas[i] = agenda;
+        agenda_visibility.at(i) = visibility;
+    }
+    InitializeAgenda(agenda);
+    if (game) {
+        if (game->agenda_rules && game->agenda_rules->report)
+            game->agenda_rules->report(0x7124e66b, GetID(), agenda);
+        game->GetSignals().player_agenda_added.Emit(this, agenda, visibility);
+    }
+    return true;
+}
+
+namespace {
+
+auto first_agenda(world::EventChoices& choices, Id id) {
+    return std::ranges::find(choices.weights, id, &world::WeightedIndex::index);
+}
+
+// Only integer inputs occur in the XP2 Q8 products here.
+Id agenda_product(Id a, Id b) {
+    return static_cast<Id>(static_cast<Hash>(a) * static_cast<Hash>(b) << 8);
+}
+
+bool apply_agenda_preferences(const AgendaRules& rules, const Player& player, Id leader,
+                              const std::vector<Id>& used, world::EventChoices& pool,
+                              world::EventChoices& guaranteed, std::vector<Id>& saved) {
+    const auto it = rules.preferred_by_leader.find(leader);
+    const std::vector<AgendaRules::Preference> empty;
+    const auto& preferred = it == rules.preferred_by_leader.end() ? empty : it->second;
+    const auto preference = [&](Id agenda) {
+        return rules.preference ? rules.preference(player, agenda) : 0;
+    };
+    Id chance = 0, replaced = 0;
+    for (auto [index, percent] : preferred) {
+        if (index == -1) continue;
+        auto item = first_agenda(pool, rules.random_rows.at(index).agenda);
+        if (item == pool.weights.end()) continue;
+        chance = static_cast<Id>(static_cast<Hash>(chance) + percent);
+        replaced = static_cast<Id>(static_cast<Hash>(replaced) + item->weight);
+    }
+    for (auto item : pool.weights) {
+        Id value = std::max(0, preference(item.index));
+        chance = static_cast<Id>(static_cast<Hash>(chance) + value);
+        replaced = static_cast<Id>(static_cast<Hash>(replaced) + value);
+    }
+
+    if (chance >= 100) {
+        for (auto [index, percent] : preferred) {
+            if (index != -1 && first_agenda(pool, rules.random_rows.at(index).agenda) != pool.weights.end())
+                guaranteed.weights.push_back({index, percent});
+        }
+        for (auto item : pool.weights) {
+            Id value = preference(item.index);
+            if (value <= 0) continue;
+            for (Id index : rules.agendas.at(item.index).random_rows)
+                guaranteed.weights.push_back({index, value});
+        }
+        return true;
+    }
+
+    const Id base = static_cast<Id>(static_cast<Hash>(pool.GetTotalWeight()) - replaced);
+    const Id remaining = static_cast<Id>(100u - chance);
+    const Id extra = static_cast<Id>(static_cast<Hash>(base) * chance) / remaining;
+    for (auto [index, percent] : preferred) {
+        if (index == -1 || percent <= 0) continue;
+        const auto& row = rules.random_rows.at(index);
+        auto item = first_agenda(pool, row.agenda);
+        if (item == pool.weights.end() || (row.game_limit >= 0 && used.at(row.agenda) >= row.game_limit))
+            continue;
+        const Id weight_q8 = agenda_product(percent, base) / remaining;
+        if (weight_q8 > 256) {
+            saved.at(row.agenda) = item->weight;
+            item->weight = weight_q8 >> 8;
+        }
+    }
+    for (auto candidate : pool.weights) {
+        const Id value = preference(candidate.index);
+        if (value <= 0) continue;
+        for (Id index : rules.agendas.at(candidate.index).random_rows) {
+            auto item = first_agenda(pool, index);
+            if (item == pool.weights.end()) continue;
+            const Id delta = agenda_product(value, static_cast<Id>(static_cast<Hash>(extra) + base)) >> 8;
+            if (saved.at(index)) item->weight = static_cast<Id>(static_cast<Hash>(item->weight) + delta);
+            else {
+                saved.at(index) = item->weight;
+                item->weight = delta;
+            }
+        }
+    }
+    return false;
+}
+
+} // namespace
+
+// Linux XP2 RVA 0x29f7180
+void Initializer::InitializePlayerRandomAgendas(Id count, const std::vector<Id>& tags,
+                                                Id visibility, Id player) {
+    if (config.world_builder || count <= 0) return;
+    if (!agenda_rules) throw std::logic_error("missing random agenda definitions");
+    const auto& rules = *agenda_rules;
+    std::vector<Id> used(rules.agendas.size());
+    for (Id id : GetWasEverAliveMajors()) {
+        for (Id agenda : players[id].GetAgendas()) if (agenda != -1) ++used.at(agenda);
+    }
+
+    const Id era = find_index(config.eras, config.start_era);
+    const bool obsolete = era >= 0 && static_cast<std::size_t>(era) < config.start_eras.size() &&
+                          config.start_eras[era].obsolete_religion;
+    world::EventChoices pool;
+    for (Id tag : tags) {
+        for (Id agenda : rules.tags.at(tag)) {
+            const auto& rows = rules.agendas.at(agenda).random_rows;
+            const bool blocked = std::ranges::any_of(rows, [&](Id index) {
+                const auto& row = rules.random_rows.at(index);
+                return used.at(agenda) >= (row.game_limit < 0 ? 2 : row.game_limit) ||
+                       (obsolete && row.requires_religion);
+            });
+            if (!blocked) pool.weights.push_back({agenda, 1});
+        }
+    }
+
+    for (Id id : GetAliveMajors()) {
+        auto& owner = players[id];
+        if (player != -1 && player != owner.GetID()) continue;
+        std::vector<Id> saved(used.size());
+        world::EventChoices guaranteed;
+        const Id leader = find_index(config.leaders, config.slots[id].leader);
+        const bool use_guaranteed = leader != -1 &&
+            apply_agenda_preferences(rules, owner, leader, used, pool, guaranteed, saved);
+        const auto& choices = use_guaranteed ? guaranteed : pool;
+        for (Id i = 0; i < count; ++i) {
+            if (!use_guaranteed && pool.GetTotalWeight() <= 0) continue;
+            Id pick = choices.ChooseByWeight(EditGameplay(*this));
+            for (int draw = 1; draw < 5 && !owner.IsAgendaAllowed(pick); ++draw)
+                pick = choices.ChooseByWeight(EditGameplay(*this));
+
+            // Only the ordinary direct path interprets the pick as an agenda.
+            // Fallback scans random rows, but a reached limit masks the original pick.
+            const auto record_random_row = [&](Id index) {
+                const auto& row = rules.random_rows.at(index);
+                const Id n = ++used.at(index);
+                if (row.game_limit >= 0 && n >= row.game_limit) {
+                    auto item = first_agenda(pool, pick);
+                    if (item != pool.weights.end()) item->weight = 0;
+                }
+            };
+            const Id agenda = use_guaranteed ? rules.random_rows.at(pick).agenda : pick;
+            if (!owner.AddAgenda(agenda, visibility)) {
+                for (auto item : pool.weights) {
+                    if (item.weight > 0 && owner.AddAgenda(rules.random_rows.at(item.index).agenda, visibility)) {
+                        record_random_row(item.index);
+                        break;
+                    }
+                }
+            } else if (use_guaranteed) {
+                record_random_row(pick);
+            } else {
+                const Id n = ++used.at(pick);
+                for (Id index : rules.agendas.at(pick).random_rows) {
+                    const Id limit = rules.random_rows.at(index).game_limit;
+                    if (limit >= 0 && n >= limit) first_agenda(pool, pick)->weight = 0;
+                }
+            }
+        }
+        if (use_guaranteed) return;
+        for (std::size_t index = 0; index < saved.size(); ++index) {
+            if (saved[index] <= 0) continue;
+            auto item = first_agenda(pool, static_cast<Id>(index));
+            if (item != pool.weights.end() && item->weight > 0) item->weight = saved[index];
+        }
+    }
+}
+
 // Linux XP2 RVA 0x29f6d10
 void Initializer::InitializePlayerHistoricalAgendas() {
     for (Id id : lists.majors) {
         const Id agenda = effects.HistoricalAgenda(id);
-        if (agenda != -1) effects.Run(Step::historical_agenda, id, agenda);
+        if (agenda == -1) continue;
+        if (agenda_rules) players[id].AddAgenda(agenda, 0);
+        else effects.Run(Step::historical_agenda, id, agenda);
     }
 }
 
 // Linux XP2 RVA 0x29f70f0
 void Initializer::InitializePlayerRandomAgendasForEra(Id era) {
     for (const auto& row : config.random_agendas) {
-        if (row.era == era) effects.SelectRandomAgendas(row, -1);
+        if (row.era != era) continue;
+        if (agenda_rules) InitializePlayerRandomAgendas(row.count, row.tags, row.visibility, -1);
+        else effects.SelectRandomAgendas(row, -1);
     }
 }
 
@@ -1766,14 +1979,6 @@ void c6::initialization::StartEra::ResolveProperties(Database::IDatabaseQuery1 *
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// GameCore::Game::Initializer
-// XP2 pending 0x29f7180
-void c6::initialization::Initializer::InitializePlayerRandomAgendas(int numNewAgendas, const GameCore::Definition::AgendaTagReferenceCollection & tags, GameCore::DiplomaticVisibilityTypes visibility, GameCore::PlayerTypes player) {
-    throw "TODO: reconstruct 0x29f7180";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
 // GameCore::Player::Instance
 // XP2 pending 0x2b2f4a0
 c6::initialization::Player::~Player() {
@@ -1794,14 +1999,6 @@ const char * c6::initialization::Player::GetCivilizationDescription() const {
 // XP2 pending 0x2b31550
 bool c6::initialization::Player::IsAI() const {
     throw "TODO: reconstruct 0x2b31550";
-}
-// XP2 pending 0x2b31780
-bool c6::initialization::Player::IsAgendaAllowed(GameCore::AgendaTypes agenda) const {
-    throw "TODO: reconstruct 0x2b31780";
-}
-// XP2 pending 0x2b318a0
-bool c6::initialization::Player::AddAgenda(GameCore::AgendaTypes agenda, GameCore::DiplomaticVisibilityTypes visibility) {
-    throw "TODO: reconstruct 0x2b318a0";
 }
 // XP2 pending 0x2974bb0
 GameCore::Player::NameManager & c6::initialization::Player::EditNameManager() {
@@ -1958,10 +2155,6 @@ const GameCore::AI::Targets & c6::initialization::Player::GetTargets() const {
 // XP2 pending 0x2b30cd0
 void c6::initialization::Player::InitializeAiSystems() {
     throw "TODO: reconstruct 0x2b30cd0";
-}
-// XP2 pending 0x2b30de0
-void c6::initialization::Player::InitializeAgenda(GameCore::AgendaTypes agenda) {
-    throw "TODO: reconstruct 0x2b30de0";
 }
 #endif // XP2 scaffold
 

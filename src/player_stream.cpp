@@ -778,6 +778,7 @@ std::istream& PlayerStream::ReadPlayer(std::istream& in, Player& player, PlayerR
             if (key == none) continue;
             player.agendas[i] = index_of(agendas, key);
             if (initialize_agenda) initialize_agenda(player, player.agendas[i]);
+            else player.InitializeAgenda(player.agendas[i]);
         }
         read_ints(in, player.agenda_visibility);
         read_types(in, promotion_classes, player.foreign_continent_units);

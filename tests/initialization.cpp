@@ -1508,12 +1508,23 @@ void test_player_body() {
         codec.WritePlayer(rewritten, p, records, write);
         expect(rewritten.str() == bytes, "entire player record rewrites identically");
 
+        AgendaRules agenda_rules;
+        f.game.agenda_rules = &agenda_rules;
+        agenda_rules.ai_instanced = agenda_rules.ai_initialized = true;
+        agenda_rules.notify = [&](Part part, Player& owner, Id agenda) {
+            if (part == Part::city_manager && &owner == &p) initialized.push_back(agenda);
+        };
+        initialized.clear();
+        codec.initialize_agenda = {};
         f.calls.clear();
         bool rejected = false;
         std::istringstream short_tail(bytes.substr(0, bytes.size() - 1));
         try { codec.ReadPlayer(short_tail, p, records, consume); }
         catch (const std::runtime_error&) { rejected = true; }
         expect(rejected && !f.saw(listeners), "no listener initialization on truncated player tail");
+        expect(initialized == (historical ? Ids{1, 0} : Ids{}),
+               "without stream override, live manager notifications precede the truncated tail");
+        f.game.agenda_rules = nullptr;
         rejected = false;
         std::istringstream missing(bytes);
         try { codec.ReadPlayer(missing, p, records, {}); }
@@ -1945,6 +1956,212 @@ void test_players() {
     f.slot(7, free_cities);
     g.InitializePlayer(7);
     expect(!f.saw(free_cities_player) && g.players[7].difficulty == -1, "builder and no difficulty");
+}
+
+struct AgendaFixture : Fixture {
+    AgendaRules rules;
+
+    AgendaFixture() {
+        rules.agendas.resize(8);
+        for (Id i = 0; i < 8; ++i) {
+            rules.agendas[i].random_rows.push_back(i);
+            rules.random_rows.push_back({i});
+        }
+        rules.tags = {{0, 1, 2}, {3}};
+        game.agenda_rules = &rules;
+        game.InitializePlayerManager();
+        slot(4);
+        slot(5);
+        config.slots[5].leader = 0x1112;
+        game.InitializePlayers();
+        calls.clear();
+    }
+};
+
+void test_agenda_insertion() {
+    AgendaFixture f;
+    auto& p = f.game.players[4];
+    auto& rules = f.rules;
+    using enum PlayerPart;
+    std::vector<PlayerPart> parts;
+    rules.notify = [&](PlayerPart part, Player& owner, Id agenda) {
+        expect(&owner == &p && agenda == 7, "forward agenda to each manager for the same player");
+        parts.push_back(part);
+    };
+    p.InitializeAgenda(7);
+    rules.ai_instanced = true;
+    p.InitializeAgenda(7);
+    expect(parts.empty(), "absent and uninitialized AI skip agenda forwarding");
+    rules.ai_initialized = true;
+    p.InitializeAgenda(7);
+    const std::vector<PlayerPart> expected{city_manager, culture_ai, diplomatic, economic,
+        grand_strategic, homeland, military, research, tactical, behavior_trees};
+    expect(parts == expected && p.agendas.empty(), "initialization alone only forwards the agenda");
+    parts.clear();
+    Ids effects;
+    rules.report = [&](Hash type, Id player, Id agenda) {
+        expect(type == 0x7124e66b && player == 4 && parts == expected,
+               "player report follows manager notifications");
+        effects.push_back(agenda);
+    };
+    f.game.GetSignals().player_agenda_added.Subscribe([&](const Player* owner, Id agenda, Id visibility) {
+        expect(owner == &p && effects.back() == agenda && p.GetVisibilityForAgenda(agenda) == visibility,
+               "signal follows the report and sees the committed pair");
+        effects.push_back(visibility);
+    });
+    f.game.InitializePlayerHistoricalAgendas();
+    expect(effects == Ids{7, 0} && !f.saw(historical_agenda), "historical installation with zero visibility");
+    rules.agendas[7].first_exclusions = {-1, 1};
+    rules.agendas[7].second_exclusions = {2};
+    expect(!p.IsAgendaAllowed(1) && !p.IsAgendaAllowed(2) && p.IsAgendaAllowed(-1) &&
+           p.IsAgendaAllowed(7), "both exclusion lists, null references and duplicate separate from eligibility");
+    expect(!p.AddAgenda(7, 5) && !p.AddAgenda(2, 8) && effects == Ids{7, 0} &&
+           p.agenda_visibility == Ids{0}, "duplicate and exclusion reject without effects");
+    parts.clear();
+    p.agendas = {-1, 7};
+    p.agenda_visibility = {-1, 0};
+    expect(!p.AddAgenda(1, 5) && !p.AddAgenda(-1, 3) && p.AddAgenda(7, 6) &&
+           p.agendas == Ids{7, 7} && p.agenda_visibility == Ids{6, 0} &&
+           effects == Ids{7, 0, 7, 6} && !f.gameplay.calls,
+           "exclusions cross gaps but insertion stops at the first gap before a later duplicate");
+}
+
+void test_random_agendas() {
+    AgendaFixture f;
+    auto& g = f.game;
+    auto& p = g.players[4];
+    auto& q = g.players[5];
+    f.config.world_builder = true;
+    g.InitializePlayerRandomAgendas(1, {0}, 1, -1);
+    f.config.world_builder = false;
+    g.InitializePlayerRandomAgendas(0, {0}, 1, -1);
+    g.InitializePlayerRandomAgendas(1, {0}, 1, 6);
+    g.InitializePlayerRandomAgendas(1, {}, 1, -1);
+    expect(!f.gameplay.calls && p.agendas.empty() && q.agendas.empty(), "guards and empty pools preserve RNG");
+
+    q.agendas = {0, -1, 1, 1};
+    q.agenda_visibility = {0, -1, 0, 0};
+    g.InitializeAliveState(5, false);
+    g.InitializeLists();
+    f.rules.random_rows[0].game_limit = 1;
+    f.rules.random_rows[2].requires_religion = true;
+    f.config.start_eras[0].obsolete_religion = true;
+    g.InitializePlayerRandomAgendas(1, {0}, 2, -1);
+    expect(!f.gameplay.calls, "dead majors count toward explicit and implicit limits before religion filtering");
+    f.rules.random_rows[3].game_limit = 1;
+    f.config.random_agendas = {{0, 3, {0, 1}, 4}};
+    g.InitializePlayerRandomAgendas();
+    expect(p.agendas == Ids{3} && p.agenda_visibility == Ids{4} && f.agendas.empty() &&
+           f.gameplay.calls == 1 && f.gameplay.seed == 12345 && !f.map_random.calls,
+           "era setup draws once for the sole eligible agenda then exhausts the pool");
+    f.config.start_eras[0].obsolete_religion = false;
+    g.GetSignals().agendas = {{6, 1, {0}, 7}};
+    g.GetSignals().civic_culturevated.Emit(4, 6);
+    expect(p.agendas == Ids{3, 2} && p.agenda_visibility == Ids{4, 7} && f.gameplay.calls == 2,
+           "civic uses the same live roster and agenda rules");
+}
+
+void test_agenda_draws() {
+    {
+        AgendaFixture f;
+        f.gameplay.Initialize(1234);
+        auto& p = f.game.players[4];
+        p.agendas = {7};
+        p.agenda_visibility = {1};
+        f.rules.agendas[7].second_exclusions = {0};
+        f.rules.tags[0] = {0, 1};
+        f.game.InitializePlayerRandomAgendas(1, {0}, 4, 4);
+        expect(p.agendas == Ids{7, 1} && f.gameplay.calls == 5 && f.gameplay.seed == 3709390079u &&
+               f.game.players[5].agendas.empty(), "four excluded draws followed by fifth pick for requested player");
+    }
+    {
+        AgendaFixture f;
+        auto& p = f.game.players[4];
+        p.agendas = {7};
+        p.agenda_visibility = {1};
+        f.rules.agendas[7].first_exclusions = {0, 1};
+        f.rules.tags[0] = {0, 1};
+        f.rules.random_rows[1].agenda = 2;
+        f.rules.random_rows[1].game_limit = 1;
+        f.rules.agendas[1].random_rows.clear();
+        f.rules.agendas[2].random_rows = {1, 2};
+        f.game.InitializePlayerRandomAgendas(1, {0}, 4, -1);
+        expect(p.agendas == Ids{7, 2} && f.game.players[5].agendas == Ids{1} &&
+               f.gameplay.calls == 6 && f.gameplay.seed == 3256818826u,
+               "fifth rejection scans random rows, masks original pick at fallback limit and continues");
+    }
+    {
+        AgendaFixture f;
+        f.gameplay.Initialize(2);
+        f.rules.preferred_by_leader[0] = {{-1, 100}, {4, 90}, {0, 65}};
+        f.game.InitializePlayerRandomAgendas(1, {0}, 2, -1);
+        expect(f.game.players[4].agendas == Ids{0} && f.game.players[5].agendas == Ids{1} &&
+               f.gameplay.calls == 2 && f.gameplay.seed == 1495354192u,
+               "65 percent replaces first weight by floor(130/35) then restores for the second leader");
+    }
+    {
+        AgendaFixture f;
+        f.gameplay.Initialize(2);
+        f.rules.tags[0] = {0, 1, 2, 3, 4, 5, 6};
+        f.rules.preferred_by_leader[0] = {{0, 60}};
+        Ids seen;
+        f.rules.preference = [&](const Player& p, Id agenda) {
+            expect(p.GetID() == 4, "preferences for selected player only");
+            seen.push_back(agenda);
+            return agenda == 0 ? 2 : -1;
+        };
+        f.game.InitializePlayerRandomAgendas(1, {0}, 2, 4);
+        expect(f.game.players[4].agendas == Ids{0} &&
+               seen == Ids{0, 1, 2, 3, 4, 5, 6, 0, 1, 2, 3, 4, 5, 6},
+               "positive supplied preference adds to the saved leader weight on the second pass");
+    }
+    {
+        AgendaFixture f;
+        f.gameplay.Initialize(123);
+        f.rules.preferred_by_leader[0] = {{0, 65}};
+        f.game.InitializePlayerRandomAgendas(1, {0}, 2, 4);
+        expect(f.game.players[4].agendas == Ids{1} && f.gameplay.calls == 1,
+               "draw just above three fifths observes Q8 truncation of the preferred weight");
+    }
+    {
+        AgendaFixture f;
+        f.gameplay.Initialize(2);
+        f.rules.tags[0] = {0, 1};
+        f.rules.tags[1] = {0};
+        f.game.InitializePlayerRandomAgendas(1, {1, 0}, 3, 5);
+        expect(f.game.players[5].agendas == Ids{0} && f.game.players[4].agendas.empty(),
+               "shared tag references repeat in traversal order");
+    }
+    {
+        AgendaFixture f;
+        f.rules.preferred_by_leader[0] = {{0, 100}};
+        f.rules.random_rows[0].game_limit = 1;
+        f.game.InitializePlayerRandomAgendas(2, {0}, 5, -1);
+        expect(f.game.players[4].agendas == Ids{0, 1} && f.gameplay.calls == 2,
+               "guaranteed vector survives a limit while duplicate fallback scans the ordinary pool");
+    }
+    {
+        AgendaFixture f;
+        f.rules.preferred_by_leader[0] = {{1, 80}};
+        f.rules.preference = [](const Player&, Id agenda) { return agenda == 2 ? 20 : 0; };
+        f.rules.random_rows[1].game_limit = 1;
+        f.game.InitializePlayerRandomAgendas(2, {0}, 5, -1);
+        expect(f.game.players[4].agendas == Ids{1, 2} && f.game.players[5].agendas.empty() &&
+               f.gameplay.calls == 2 && f.gameplay.seed == 3554416254u,
+               "100 percent uses the preferred pool and returns before later players");
+    }
+    {
+        AgendaFixture f;
+        f.rules.random_rows[0].agenda = 2;
+        f.rules.preferred_by_leader[0] = {{0, 100}};
+        auto& p = f.game.players[4];
+        p.agendas = {7};
+        p.agenda_visibility = {1};
+        f.rules.agendas[7].second_exclusions = {0};
+        f.game.InitializePlayerRandomAgendas(1, {0}, 5, -1);
+        expect(p.agendas == Ids{7, 2} && f.gameplay.calls == 5 && f.gameplay.seed == 229283573u,
+               "guaranteed retries check row index, fifth draw installs referenced agenda");
+    }
 }
 
 void test_ai_and_teams() {
@@ -2478,6 +2695,9 @@ int main() {
         test_player_removal();
         test_slots();
         test_players();
+        test_agenda_insertion();
+        test_random_agendas();
+        test_agenda_draws();
         test_ai_and_teams();
         test_positioner();
         test_scratch_position();
@@ -3227,15 +3447,6 @@ void test_0x231e540() {
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
-// GameCore::Game::Initializer
-// XP2 test 0x29f7180
-void test_0x29f7180() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x29f7180";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
 // GameCore::Player::Instance
 // XP2 test 0x2b2f4a0
 void test_0x2b2f4a0() {
@@ -3261,16 +3472,6 @@ void test_0x2b31ab0() {
 void test_0x2b31550() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2b31550";
-}
-// XP2 test 0x2b31780
-void test_0x2b31780() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2b31780";
-}
-// XP2 test 0x2b318a0
-void test_0x2b318a0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2b318a0";
 }
 // XP2 test 0x2974bb0
 void test_0x2974bb0() {
@@ -3466,11 +3667,6 @@ void test_0x1fcd150() {
 void test_0x2b30cd0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2b30cd0";
-}
-// XP2 test 0x2b30de0
-void test_0x2b30de0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2b30de0";
 }
 #endif // XP2 scaffold
 

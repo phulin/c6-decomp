@@ -53,7 +53,8 @@ Bind [district placement](district_placement.md#player-construction-grants) to r
 district and building completion to the player's district manager. The
 `district_grants` and `building_grants` callbacks supply the fallback for
 players without a placement binding. Supply diplomacy bookkeeping before
-influence on war, civic agenda definitions and agenda selection. Event sources for
+influence on war and civic agenda definitions. Bind [agenda rules](initialization.md#agenda-selection)
+to draw for the civic owner, or supply agenda selection. Event sources for
 war and peace, clearing a camp by unit and building destruction can emit
 directly through the typed signals. Unbound components receive no side effects.
 Subscriptions for unrelated game systems still need their own bindings.

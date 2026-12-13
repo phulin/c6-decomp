@@ -105,7 +105,9 @@ Optional `PlayerRecords` bindings restore [cities](player_cities_stream.md),
 For each remaining `PlayerPart`, supply a callback that handles exactly that
 substream and returns true. Missing handlers and false returns throw. The
 caller owns the unbound component codecs and external AI data. Influence-map
-initialization and agenda setup have separate hooks.
+initialization and agenda setup have separate hooks. Without a stream override,
+the reader calls `InitializeAgenda` on each nonempty entry before reading its
+visibility. Loading an agenda skips the insertion report and signal.
 The participant section runs for every player who was ever alive, including
 defeated players. It contains discovery arrays, external AI records, agendas,
 permissions and modifiers. The property map, hut replacements, avoided events
@@ -483,10 +485,46 @@ four allocation indices from `before-metadata.json`. These snapshots
 cover one initial roster. Defeat, hole reuse, scratch and teardown checks
 use synthetic inputs.
 
+## Agenda selection
+
+Bind `Initializer::agenda_rules` before setup to install historical agendas
+and draw for matching eras and civic completions. The host resolves historical
+agendas, supplies the global AI state and handles manager notifications.
+An optional `preference` callback supplies a signed value per player and agenda.
+Missing values default to zero. No strategy or behavior tree runs here.
+Without rules the host handles historical installation and random selection.
+
+Load `AgendaRules::agendas` and `random_rows` in their respective collection
+orders. Each agenda lists both exclusion directions and the indices of its
+random rows. Each random row points back to an agenda and carries the game
+limit and resolved XP2 religion requirement. Tags list agenda indices, including
+repetitions. Leader preferences pair a random row index with a percentage.
+The starting era index addresses `start_eras` directly for obsolete religion.
+
+The XP2 selector at `0x29f7180` counts agendas held by all ever-alive majors
+before constructing a shared pool. A negative limit rejects two or more prior
+uses only at pool construction. Ordinary selection visits living majors in
+order, temporarily adjusts weights and restores positive weights after each
+player. A combined preference of at least 100 builds a separate pool of random
+rows and ends selection after this player. Each attempt can consume up to
+five gameplay draws for exclusions. A duplicate can reach fallback immediately.
+XP2 scans positive weights in the ordinary pool as random row indices on
+fallback. When a fallback reaches its limit, XP2 masks the original draw.
+Supply valid indices for these cross-collection lookups. Invalid references
+can raise an exception in this implementation.
+
+`Player::AddAgenda` checks exclusions before filling the first empty slot
+or appending a pair. A duplicate before that slot rejects the insertion.
+Success initializes the agenda, reports `0x7124e66b` and emits
+`player_agenda_added` on the game. Tests check synthetic rosters, weights,
+draw counts, final seeds, exclusions, callback order and stream restoration.
+These checks use the pinned XP2 disassembly and synthetic inputs. They do
+not establish a match against a native game trace.
+
 ## Boundaries
 
 Effects are mandatory synchronous calls. In particular, the host handles
-unbound component bodies, AI systems and random agenda selection, map
+unbound component bodies, AI systems, unbound random agenda selection, map
 generation, gameplay scripts and diplomatic changes. Bind
 `Initializer::grants` to run [starting grants](starting_grants.md) or supply
 the starting-state and previous-era callbacks. The
