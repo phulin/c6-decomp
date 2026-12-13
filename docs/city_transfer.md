@@ -39,6 +39,32 @@ the rejecting player ineligible. The caller then looks up the city by plot.
 Third-party notifications use the original pair of players to decide whether
 Free Cities were involved and the final city to identify the location and ID.
 
+## Moving and losing a capital
+
+The pinned Linux XP2 body at `0x28bbff0` selects the last capital building
+in definition order. It requires that definition, a current capital and a
+destination. It saves the source slots, removes the palace, clears capital
+status, places the building in the destination and reports placement.
+For each occupied slot from any saved capital building it tries to move
+the work and reports the attempt even when capacity runs out. It then
+unassigns visiting governors of other living majors. The original-capital
+search covers all ever-alive owners. After clearing that flag the manager
+copies the destination plot's continent to the owner and marks the new
+original capital. District and project completion can use this path when
+the placement and transfer worlds are connected. Explicit queue handlers
+take precedence.
+
+`DestroyCityAndMoveCapital` at `0x28bc540` snapshots the works and capital
+flag before removing the city. A lost capital uses the population-based
+successor path below. District destruction at `0x28bc3c0` dispatches city
+centers to ordinary city destruction, other attached districts to city
+removal and orphans directly to the player's slot store. This last branch
+has no city cleanup or district-destruction signals.
+
+These paths use the pinned disassembly and synthetic C++ tests. The tests
+check event order, slot limits, governor changes, roster updates and
+unchanged gameplay RNG. No original-engine comparison was run for them.
+
 ## Transferring city contents
 
 The XP2 transfer at `0x28ba390` takes two building snapshots. It first saves
@@ -68,8 +94,13 @@ district needs a completed wonder at its plot. Destruction invokes the
 placement subscriber on the original districts and on owned improvements
 still present. Transfer then invokes it again after deletion, first for
 saved improvements, then for saved districts. Both calls use the old
-component IDs and coordinates. Bind district combat records to supply
-those IDs and defense values. Unbound districts carry the invalid ID.
+component IDs and coordinates. Live districts supply the full owner-slot
+identity separately from the combat binding. External rows without IDs
+can use a combat ID. The two transfer entry types preserve their source
+values during a move. The native constructors initialize coordinates and
+component IDs. At `0x1fe21f0` the initial component has owner −1, tag 0
+and ID `UINT32_MAX`. Local scalar defaults are overwritten before transfer
+reads them. Standard vectors provide storage and reallocation.
 
 Bind the recipient's production, [district placement](district_placement.md)
 and [wonder](wonders.md) managers during `found_city::Step::initialized`.

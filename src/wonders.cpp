@@ -409,9 +409,12 @@ void World::DestroyDistrict(CityRecord& city, DistrictWork* district) {
     builder.yields.plots.at(plot).district = nullptr;
     auto& tile = builder.game.plots.at(plot);
     tile.district = -1;
+    tile.SetDistrict(UINT32_MAX);
     const auto type = district->GetType();
     if (static_cast<std::size_t>(type) < work.player.definitions.size() && work.player.definitions[type].canal)
         tile.SetDomainValid(1, false);
+    auto& ids = city.districts.ids;
+    if (const auto it = std::ranges::find(ids, district->GetID()); it != ids.end()) ids.erase(it);
     if (const auto it = std::ranges::find(work.districts, district); it != work.districts.end())
         work.districts.erase(it);
     for (auto& state : builder.yields.cities)

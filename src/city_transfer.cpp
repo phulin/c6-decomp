@@ -272,6 +272,69 @@ relics::Buildings& World::GreatWorks(Record& city) {
     return *local;
 }
 
+// Linux XP2 RVA 0x28bbff0
+void World::MoveCapital(Int player, Record* destination) {
+    auto owner = cities.players.find(player);
+    if (!destination || owner == cities.players.end()) return;
+    Int palace = -1;
+    for (Int i = 0; i < std::ssize(cities.capital_buildings); ++i)
+        if (cities.capital_buildings[i]) palace = i;
+    const auto* production = destination->queue.effects.buildings;
+    if (production && cities.capital_buildings.empty()) {
+        for (Int i = 0; i < std::ssize(production->definitions); ++i)
+            if (production->definitions[i].capital) palace = i;
+    }
+    if (palace == -1) return;
+    auto& roster = owner->second.cities;
+    const auto current = std::ranges::find_if(roster, [](const auto& row) { return row.second.IsCapital(); });
+    if (current == roster.end()) return;
+    auto& source = current->second;
+    const auto saved = GreatWorks(source).works;
+    const auto* original = source.queue.effects.buildings;
+    source.buildings.RemoveBuilding(palace, [&](Int building) {
+        if (!original || !original->great_works) GreatWorks(source).RemoveGreatWorkSlots(building);
+    }, &source.queue);
+    cities.SetAsCapital(source, false);
+    const auto location = destination->GetLocation();
+    const auto& map = *cities.grants.game.map;
+    destination->buildings.SetBuildingLocation(palace, location, map, production);
+    if (destination->buildings.HasBuilding(palace)) {
+        // Isolated city fixtures can supply the capital flags and culture without a production binding.
+        if (!production || Hash(palace) >= production->definitions.size())
+            cities.SetAsCapital(*destination, true);
+        if (culture && (!production || !production->great_works))
+            GreatWorks(*destination).AddGreatWorkSlots(palace, culture->rules);
+    }
+    if (effects.palace_placed) effects.palace_placed(0x07c83dae, location, palace);
+    for (const auto& row : saved) {
+        const auto index = Hash(row.building);
+        const bool capital = index < cities.capital_buildings.size() ? cities.capital_buildings[index] :
+            production && index < production->definitions.size() && production->definitions[index].capital;
+        if (!capital) continue;
+        for (const auto& slot : row.slots) {
+            if (slot.work == -1) continue;
+            if (!culture) throw std::logic_error("missing Great Work definitions for palace move");
+            spy_operations::RemoveGreatWork(GreatWorks(source), slot.work, *culture);
+            GreatWorks(*destination).AddGreatWork(slot.work, *culture);
+            if (effects.moved_work)
+                effects.moved_work(0x9648f000, source.key, destination->key, slot.work, palace);
+        }
+    }
+    for (Int other : cities.grants.game.lists.majors) {
+        if (other == player) continue;
+        auto* manager = city_rules.at(other).governors;
+        if (!manager) continue;
+        const auto* governor = manager->GetAssignedGovernor(source.key);
+        if (!governor || governor->GetType() == -1) continue;
+        if (auto* instance = manager->EditGovernor(governor->GetType()))
+            manager->UnassignGovernor(*instance, false, true);
+    }
+    if (auto* old = cities.EditOriginalCapitalCity(player)) cities.SetAsOriginalCapital(*old, false);
+    owner->second.SetHomeContinent(cities.plots.at(map.GetPlotIndex(location)).continent);
+    cities.SetAsOriginalCapital(*destination, true);
+    RefreshViews();
+}
+
 // Linux XP2 RVA 0x28bbdf0
 void World::FindandMovetoNewCapital(Int player, std::span<const relics::GreatWorkBuilding> saved,
                                      std::vector<Int>* removed) {
@@ -433,6 +496,16 @@ void World::DestroyAll(Record& city) {
     const auto* production = city.queue.effects.buildings;
     auto* terrain = work->sites ? &work->sites->world.terrain :
         production && production->wonders ? &production->wonders->world : nullptr;
+    if (work->sites) {
+        auto& ids = city.districts.ids;
+        while (!ids.empty()) {
+            if (auto* district = city.districts.EditDistrictByID(ids.back()))
+                terrain->DestroyDistrict(city, district);
+            else ids.pop_back();
+        }
+        work->districts.clear();
+        return;
+    }
     while (!work->districts.empty()) {
         auto* district = work->districts.back();
         if (district && terrain) {
@@ -448,6 +521,7 @@ void World::DestroyAll(Record& city) {
         district->MarkForDelete();
         auto& tile = cities.plots.at(district->plot);
         tile.district = -1;
+        tile.SetDistrict(UINT32_MAX);
         if (Hash(district->GetType()) < work->player.definitions.size() &&
             work->player.definitions[district->GetType()].canal) tile.SetDomainValid(1, false);
         work->world.plots.at(district->plot).district = nullptr;
@@ -484,7 +558,8 @@ void remove_governors(World& world, Record& city) {
     }
 }
 
-NotificationTarget district_id(const World& world, const DistrictWork& district) {
+NotificationTarget district_id(const World& world, const DistrictProduction& work, const DistrictWork& district) {
+    if (district.GetID() != initialization::none) return district.GetComponentID(work.world);
     const auto owner = world.cities.plots.at(district.plot).owner;
     return {static_cast<std::int16_t>(owner), 3, district.combat ? district.combat->id : initialization::none};
 }
@@ -554,7 +629,8 @@ void World::Destroy(Record* city, bool transferring) {
     if (effects.displace) {
         if (const auto* districts = city->queue.effects.districts) {
             for (const auto* district : districts->districts) {
-                if (district) effects.displace(district_id(*this, *district), district->GetLocation(*game.map));
+                if (district)
+                    effects.displace(district_id(*this, *districts, *district), district->GetLocation(*game.map));
             }
         }
         std::vector<Int> purchased;
@@ -599,6 +675,31 @@ void World::DestroyCity(Record* city, bool transferring) {
     if (city) Destroy(city, transferring);
 }
 
+// Linux XP2 RVA 0x28bc3c0
+void World::DestroyDistrict(district_placement::World& sites, DistrictWork* district, bool transferring) {
+    if (!district) return;
+    const auto owner = district->GetOwner(sites.terrain.builder.yields);
+    auto* city = district->EditCity(sites);
+    if (district->IsCityCenter(sites)) return DestroyCity(city, transferring);
+    if (city) return city->districts.RemoveDistrict(district);
+    sites.players.at(owner)->Destroy(district);
+}
+
+// Linux XP2 RVA 0x28bc540
+bool World::DestroyCityAndMoveCapital(Record* city, bool transferring) {
+    if (!city) return false;
+    const auto owner = city->GetOwner();
+    const auto saved = GreatWorks(*city).works;
+    const bool capital = city->IsCapital();
+    DestroyCity(city, transferring);
+    if (capital) {
+        std::vector<Int> removed;
+        FindandMovetoNewCapital(owner, saved, &removed);
+        RefreshViews();
+    }
+    return true;
+}
+
 // Linux XP2 RVA 0x2a5a200
 void CityRules::SetPopulationAfterConquest(Int percent) {
     if (percent) population_after_conquest = percent;
@@ -631,19 +732,6 @@ bool dominant_unit(const World& world, PlotCoord location) {
     return false;
 }
 
-struct SavedDistrict {
-    Int plot, type;
-    bool complete, pillaged;
-    Int garrison, outer, cost;
-    NotificationTarget id;
-};
-
-struct SavedImprovement {
-    Int plot, type;
-    NotificationTarget id;
-    bool pillaged;
-};
-
 const BuildingDefinition* definition(const Record& city, Int type) {
     const auto* buildings = city.queue.effects.buildings;
     if (!buildings || Hash(type) >= buildings->definitions.size()) return nullptr;
@@ -673,7 +761,7 @@ void restore_damage(World& world, TurnDistrict& defense, Int garrison, std::opti
     }
 }
 
-void restore_district(World& world, Record& city, const SavedDistrict& saved, Hash transfer) {
+void restore_district(World& world, Record& city, const DistrictEntry& saved, Hash transfer) {
     auto* work = city.queue.effects.districts;
     if (!work) throw std::logic_error("missing recipient district manager");
     const auto& player = work->player;
@@ -684,7 +772,7 @@ void restore_district(World& world, Record& city, const SavedDistrict& saved, Ha
     Int type = player.GetBuildDistrict(saved.type);
     if (type == -1 && world.base_district.contains(saved.type)) type = world.base_district.at(saved.type);
     if (type == -1 || !player.CanEverZone(type)) return;
-    const auto location = work->world.map.GetPlotXY(saved.plot);
+    const auto location = saved.location;
     if (!work->sites && !world.effects.create_district)
         throw std::logic_error("missing recipient district allocation");
     auto* district = work->sites ? work->sites->Create(location, type, saved.complete, false) :
@@ -796,6 +884,30 @@ void TransferCityProperties(const plot_yield::PropertyMap& saved, Record& city) 
         city.EditDynamicProperties().insert_or_assign(key, it->second);
 }
 
+// Linux XP2 RVA 0x28bc8e0
+DistrictEntry::DistrictEntry() : location(PlotCoord::Default()), id{-1, 0, UINT32_MAX} {}
+
+// Linux XP2 RVA 0x28bc8a0
+DistrictEntry::DistrictEntry(DistrictEntry&& source) noexcept
+    : location(PlotCoord::Copy(source.location)), type(source.type), complete(source.complete),
+      pillaged(source.pillaged), garrison(source.garrison), outer(source.outer), cost(source.cost), id(source.id) {}
+
+// Linux XP2 RVA 0x28bc950
+ImprovementEntry::ImprovementEntry() : location(PlotCoord::Default()), id{-1, 0, UINT32_MAX} {}
+
+// Linux XP2 RVA 0x28bca70
+ImprovementEntry::ImprovementEntry(ImprovementEntry&& source) noexcept
+    : location(PlotCoord::Copy(source.location)), type(source.type), id(source.id), pillaged(source.pillaged) {}
+
+// Linux XP2 RVA 0x28bcac0
+ImprovementEntry& ImprovementEntry::operator=(ImprovementEntry&& source) noexcept {
+    location = source.location;
+    type = source.type;
+    id = source.id;
+    pillaged = source.pillaged;
+    return *this;
+}
+
 // Linux XP2 RVA 0x28ba390
 Record* World::Transfer(Record& old, Int target, Hash type) {
     if (type != cultural && type != rejected && type != liberation && type != combat)
@@ -830,25 +942,40 @@ Record* World::Transfer(Record& old, Int target, Hash type) {
     }
     std::vector<Int> purchased;
     GetPurchasedPlots(old.key, purchased);
-    std::vector<SavedDistrict> districts;
-    if (const auto* work = old.GetDistricts().production) {
-        for (const auto* d : work->districts) {
-            if (!d || d->GetType() == cities.center_district || !d->IsComplete()) continue;
-            if (Hash(d->GetType()) < work->player.definitions.size() &&
-                work->player.definitions[d->GetType()].hash == 0x62f1b509 && !wonder_at(old, d->plot)) continue;
-            districts.push_back({d->plot, d->GetType(), d->IsComplete(), d->IsPillaged(),
-                d->combat ? d->combat->GetDamage(TurnDistrict::garrison) : 0,
-                d->combat ? d->combat->GetDamage(TurnDistrict::outer) : 0, d->GetCost(), district_id(*this, *d)});
+    std::vector<DistrictEntry> districts;
+    const auto& roster = old.GetDistricts();
+    if (const auto* work = roster.production) {
+        districts.reserve(roster.GetList().size());
+        const auto save = [&](const DistrictWork* d) {
+            if (!d || !d->IsComplete()) return;
+            if (work->sites ? d->IsCityCenter(work->sites->world) : d->GetType() == cities.center_district) return;
+            if (d->GetTypeHash(work->player.definitions) == 0x62f1b509 && !wonder_at(old, d->plot)) return;
+            auto& row = districts.emplace_back();
+            row.type = d->GetType();
+            row.location = d->GetLocation(*game.map);
+            row.complete = d->IsComplete();
+            row.pillaged = d->IsPillaged();
+            row.garrison = d->combat ? d->combat->GetDamage(TurnDistrict::garrison) : 0;
+            row.outer = d->combat ? d->combat->GetDamage(TurnDistrict::outer) : 0;
+            row.cost = d->GetCost();
+            row.id = district_id(*this, *work, *d);
+        };
+        if (work->sites) {
+            for (Hash id : roster) save(roster.GetDistrictByID(id));
+        } else {
+            for (const auto* district : work->districts) save(district);
         }
     }
     auto* build = builder_for(*this);
-    std::vector<SavedImprovement> saved_improvements;
+    std::vector<ImprovementEntry> saved_improvements;
     for (Int index : purchased) {
         const auto& plot = cities.plots[index];
         if (plot.improvement == -1 || plot.improvement_owner != from) continue;
-        saved_improvements.push_back({index, plot.improvement,
-            CapturePlot{plot.improvement, from}.GetImprovementID(index),
-            build && build->yields.plots.at(index).IsImprovementPillaged()});
+        auto& row = saved_improvements.emplace_back();
+        row.location = game.map->GetPlotXY(index);
+        row.type = plot.improvement;
+        row.id = CapturePlot{plot.improvement, from}.GetImprovementID(index);
+        row.pillaged = build && build->yields.plots.at(index).IsImprovementPillaged();
         clear_improvement(*this, index);
     }
     const auto saved = old.GetDynamicProperties();
@@ -877,8 +1004,8 @@ Record* World::Transfer(Record& old, Int target, Hash type) {
     Destroy(&old);
     if (effects.displace) {
         for (const auto& improvement : saved_improvements)
-            effects.displace(improvement.id, game.map->GetPlotXY(improvement.plot));
-        for (const auto& d : districts) effects.displace(d.id, game.map->GetPlotXY(d.plot));
+            effects.displace(improvement.id, improvement.location);
+        for (const auto& d : districts) effects.displace(d.id, d.location);
     }
     std::vector<Int> removed;
     if (capital) {
@@ -932,18 +1059,18 @@ Record* World::Transfer(Record& old, Int target, Hash type) {
     city->city.ChangePopulation(restored - city->city.population, &population_effects);
     DoCityTransferred(*city, previous, from, type, loyalty_q8);
     for (const auto& improvement : saved_improvements) {
-        const auto* site = game.map->GetPlot(improvement.plot);
+        const auto* site = game.map->GetPlot(improvement.location);
         if (build) {
             if (!build->CanBuildImprovement(improvement.type, target, -1, false)) continue;
             build->SetImprovementType(site, improvement.type, target, -1, true);
             if (improvement.pillaged) {
                 if (pillage) pillage->SetImprovementPillaged(site, true, -1);
-                else if (!build->yields.plots.at(improvement.plot).impassable)
-                    build->yields.plots.at(improvement.plot).pillaged = true;
+                else if (!build->yields.plots.at(site->index).impassable)
+                    build->yields.plots.at(site->index).pillaged = true;
             }
         } else {
             if (effects.can_build && !effects.can_build(improvement.type, target)) continue;
-            auto& plot = cities.plots[improvement.plot];
+            auto& plot = cities.plots[site->index];
             plot.improvement = improvement.type;
             plot.improvement_owner = target;
         }
@@ -1308,13 +1435,35 @@ void CityRules::SetDistrictProductionBanned(found_city::Player& manager, Int dis
     }
 }
 
+// Linux XP2 RVA 0x285cc60
+void CityRules::RemoveDistrict(Record& city, DistrictWork* district) {
+    if (!district || district->IsComplete()) return;
+    const auto type = district->GetType();
+    auto* work = city.queue.effects.districts;
+    if (!work || !work->sites) throw std::logic_error("missing placement manager for district removal");
+    city.queue.RemoveDistrictProgress(district);
+    work->sites->world.terrain.DestroyDistrict(city, district);
+    JustRemoveDistrict(city, type);
+}
+
+// Linux XP2 RVA 0x285ccc0
+void CityRules::OnDistrictRemoved(Record& city, DistrictWork* district) {
+    if (!district) return;
+    if (!district->IsComplete()) return RemoveDistrict(city, district);
+    city.queue.RemoveDistrictBuildings(district);
+    city.queue.RemoveDistrictDependentBuildings(district->GetType());
+    city.queue.RemoveDistrictProgress(district);
+}
+
 // Linux XP2 RVA 0x285ca20
 bool CityRules::JustRemoveDistrict(Record& city, Int district) {
     auto& queue = city.queue;
     auto* work = queue.effects.districts;
     if (work) district = work->player.GetDistrictIndex(district);
     if (district == -1) return false;
-    if (auto* instance = work ? work->GetDistrict(district) : nullptr; instance && !instance->IsComplete()) {
+    auto* instance = work && work->sites ? city.districts.EditDistrict(district) :
+        work ? work->GetDistrict(district) : nullptr;
+    if (instance && !instance->IsComplete()) {
         if (!work->sites) throw std::logic_error("missing placement manager for district removal");
         queue.RemoveDistrictProgress(instance);
         work->sites->world.terrain.DestroyDistrict(city, instance);

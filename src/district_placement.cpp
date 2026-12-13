@@ -1,6 +1,7 @@
 #include "c6/district_placement.hpp"
 
 #include "c6/climate.hpp"
+#include "c6/city_transfer.hpp"
 #include "c6/fallout.hpp"
 #include "c6/unit_pillage.hpp"
 
@@ -23,6 +24,137 @@ bool specialty(const PlayerDistrictProduction& player, Id district) {
     return valid(player.definitions, district) && player.definitions[district].requires_population;
 }
 } // namespace
+
+namespace found_city {
+
+// Linux XP2 RVA 0x1fe56c0
+const std::vector<Hash>& CityDistricts::GetList() const { return ids; }
+
+// Linux XP2 RVA 0x285fa70
+std::vector<Hash>::const_iterator CityDistricts::Begin() const { return ids.begin(); }
+
+// Linux XP2 RVA 0x285fa80
+std::vector<Hash>::const_iterator CityDistricts::End() const { return ids.end(); }
+
+// Linux XP2 RVA 0x200dd00
+std::vector<Hash>::const_iterator CityDistricts::begin() const { return ids.begin(); }
+
+// Linux XP2 RVA 0x200dd10
+std::vector<Hash>::const_iterator CityDistricts::end() const { return ids.end(); }
+
+// Linux XP2 RVA 0x2884c20
+void CityDistricts::InitializeLists() const {
+    // The native body only queries the definition count. It leaves the ID vector intact.
+    if (production) (void)production->player.definitions.size();
+}
+
+// Linux XP2 RVA 0x2884d90
+void CityDistricts::Initialize(Record& city, World& context) {
+    parent = &city;
+    world = &context;
+    if (production) production->extra_districts = 0;
+    InitializeLists();
+}
+
+// Linux XP2 RVA 0x2886de0
+const Record& CityDistricts::GetCity() const { return *parent; }
+
+// Linux XP2 RVA 0x2886e90
+Record& CityDistricts::EditCity() { return *parent; }
+
+// Linux XP2 RVA 0x2884dd0
+const initialization::Player* CityDistricts::GetPlayer() const {
+    const auto& game = world->grants.game;
+    return game.GetPlayer(GetCity().GetOwner());
+}
+
+// Linux XP2 RVA 0x2884c30
+initialization::Player* CityDistricts::EditPlayer() {
+    return world->grants.game.GetPlayer(GetCity().GetOwner());
+}
+
+// Linux XP2 RVA 0x28852e0
+const PlayerDistrictProduction& CityDistricts::GetOwnerDistricts() const {
+    if (auto* player = GetPlayer(); player && player->GetDistricts()) return *player->GetDistricts();
+    // Isolated production contexts can bind the player roster without a full player instance.
+    if (!production) throw std::logic_error("missing player district roster");
+    return production->player;
+}
+
+// Linux XP2 RVA 0x2884ed0
+PlayerDistrictProduction& CityDistricts::EditOwnerDistricts() {
+    if (auto* player = EditPlayer(); player && player->EditDistricts()) return *player->EditDistricts();
+    if (!production) throw std::logic_error("missing player district roster");
+    return production->player;
+}
+
+namespace {
+// The player container compares only the occupied slot, even for stale generations.
+DistrictWork* lookup(const PlayerDistrictProduction& owner, Hash id) {
+    if (id == UINT32_MAX) return nullptr;
+    const auto slot = static_cast<std::uint16_t>(id);
+    const auto it = owner.GetList().lower_bound(slot);
+    return it != owner.End() && static_cast<std::uint16_t>(it->first) == slot ? it->second : nullptr;
+}
+} // namespace
+
+// Linux XP2 RVA 0x28852c0
+const DistrictWork* CityDistricts::Find(Hash id) const { return lookup(GetOwnerDistricts(), id); }
+
+// Linux XP2 RVA 0x28863c0
+const DistrictWork* CityDistricts::GetDistrictByID(Hash id) const { return lookup(GetOwnerDistricts(), id); }
+
+// Linux XP2 RVA 0x28863e0
+DistrictWork* CityDistricts::EditDistrictByID(Hash id) { return lookup(EditOwnerDistricts(), id); }
+
+// Linux XP2 RVA 0x2886400
+const DistrictWork* CityDistricts::GetDistrictByIndex(Hash index) const {
+    return index < ids.size() ? lookup(GetOwnerDistricts(), ids[index]) : nullptr;
+}
+
+// Linux XP2 RVA 0x2886450
+DistrictWork* CityDistricts::EditDistrictByIndex(Hash index) {
+    return index < ids.size() ? lookup(EditOwnerDistricts(), ids[index]) : nullptr;
+}
+
+// Linux XP2 RVA 0x2885230
+DistrictWork* CityDistricts::EditDistrict(Id type) {
+    auto& owner = EditOwnerDistricts();
+    const auto index = owner.GetDistrictIndex(type);
+    if (index == -1) return nullptr;
+    for (Hash id : ids) {
+        auto* district = lookup(owner, id);
+        if (district && district->GetType() == index) return district;
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x28850e0
+void CityDistricts::RemoveDistrict(Id type) { RemoveDistrict(EditDistrict(type)); }
+
+// Linux XP2 RVA 0x2885100
+void CityDistricts::RemoveDistrict(DistrictWork* district) {
+    if (!district) return;
+    auto& city = EditCity();
+    auto* transfers = world->transfers;
+    city_transfer::CityRules local;
+    auto& rules = transfers ? transfers->city_rules.at(city.GetOwner()) : local;
+    if (!district->IsComplete()) return rules.OnDistrictRemoved(city, district);
+    std::vector<Id> buildings;
+    city.buildings.GetBuildingsAtLocation(district->plot, buildings);
+    for (Id type : buildings) {
+        city.buildings.RemoveBuilding(type, [&](Id building) {
+            const auto* binding = city.queue.effects.buildings;
+            if (transfers && (!binding || !binding->great_works))
+                transfers->GreatWorks(city).RemoveGreatWorkSlots(building);
+        }, &city.queue);
+    }
+    rules.OnDistrictRemoved(city, district);
+    if (!production || !production->sites) throw std::logic_error("missing placement for district destruction");
+    production->sites->world.terrain.DestroyDistrict(city, district);
+}
+
+} // namespace found_city
 
 // Linux XP2 RVA 0x2ae1800
 void PlayerDistrictProduction::AddDistrictCreateYield(Id yield, Id district, Id amount,
@@ -286,6 +418,18 @@ bool World::flooded(Id plot) const {
 
 // Linux XP2 RVA 0x2ae2530
 Id World::GetNumDistrictsOfType(Id player, Id district, bool pillaged, bool incomplete) const {
+    const auto matches = [&](const DistrictWork* entry) {
+        return entry && entry->GetType() == district && (incomplete || entry->IsComplete()) &&
+            (pillaged || !entry->IsPillaged());
+    };
+    const auto binding = players.find(player);
+    if (binding != players.end() && binding->second->GetCount()) {
+        Id count = 0;
+        for (const auto& [id, entry] : binding->second->GetList())
+            if (matches(entry)) ++count;
+        return count;
+    }
+    // External synthetic records without assigned IDs have only the city projection.
     const auto& owners = terrain.builder.game.players;
     const auto owner = owners.find(player);
     if (owner == owners.end()) return 0;
@@ -293,10 +437,8 @@ Id World::GetNumDistrictsOfType(Id player, Id district, bool pillaged, bool inco
     for (const auto& [id, city] : owner->second.cities) {
         const auto* work = city.queue.effects.districts;
         if (!work) continue;
-        for (const auto* current : work->districts) {
-            if (current && current->GetType() == district && (incomplete || current->state.complete)
-                && (pillaged || !current->IsPillaged())) ++count;
-        }
+        for (const auto* current : work->districts)
+            if (current && current->GetID() == UINT32_MAX && matches(current)) ++count;
     }
     return count;
 }
@@ -466,11 +608,48 @@ DistrictWork* World::EditDistrictAt(PlotCoord location) const {
     const auto* p = rules.map.GetPlot(location);
     if (!p) return nullptr;
     const auto& plot = rules.plots.at(p->index);
-    if (!plot.district || plot.owner == -1) return nullptr;
+    if (plot.owner == -1) return nullptr;
+    const auto id = terrain.builder.game.plots.at(p->index).district_id;
+    if (id != UINT32_MAX) {
+        auto owner = players.find(plot.owner);
+        return owner == players.end() ? nullptr : found_city::lookup(*owner->second, id);
+    }
+    if (!plot.district || plot.district->instance) return nullptr;
     auto* city = find_city(*this, plot.owner, plot.city_id);
     if (!city || !city->queue.effects.districts) return nullptr;
     auto* district = city->queue.effects.districts->EditDistrictAt(p->location);
     return district && &district->state == plot.district ? district : nullptr;
+}
+
+// Linux XP2 RVA 0x28b9f30
+void World::RemoveOnePerRiverDistrictFromCities(Id district, Id river, WorkerCityID except) {
+    if (!rivers) throw std::logic_error("missing floodplain river manager");
+    auto& cities = terrain.builder.game;
+    for (Id owner : cities.grants.game.lists.alive) {
+        const auto it = cities.players.find(owner);
+        if (it == cities.players.end()) continue;
+        for (auto& [id, city] : it->second.cities) {
+            if (city.key == except) continue;
+            auto& roster = city.districts;
+            for (auto current = roster.Begin(); current != roster.End(); ++current) {
+                auto* entry = roster.GetDistrictByID(*current);
+                if (!entry || entry->GetType() != district || entry->IsComplete()) continue;
+                const Id other = rivers->GetRiverForFloodplain(entry->plot);
+                if (other == -1 || other != river) continue;
+                // Both calls resolve the type anew. The first can erase the current ID.
+                roster.RemoveDistrict(district);
+                city_transfer::CityRules local;
+                auto& rules = cities.transfers ? cities.transfers->city_rules.at(owner) : local;
+                rules.RemoveDistrict(city, district);
+                break;
+            }
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2884ee0
+DistrictWork* Construction::Create(Id x, Id y, Id district, bool complete, bool notify) {
+    return Create(PlotCoord::FromXY(x, y), district, complete, notify);
 }
 
 // Linux XP2 RVA 0x2884e10
@@ -480,15 +659,19 @@ DistrictWork* Construction::Create(PlotCoord location, Id district, bool complet
     const auto* p = rules.map.GetPlot(location);
     if (!p || !valid(world.definitions, district) || !city.queue.effects.districts) return nullptr;
     auto& work = *city.queue.effects.districts;
-    auto* instance = work.player.Create(world, PlotCoord::Copy(location), district, city);
+    if (!city.districts.parent) city.districts.Initialize(city, builder.game);
+    auto* instance = city.districts.EditOwnerDistricts().Create(world, PlotCoord::Copy(location), district, city);
     if (!instance) return nullptr;
+    city.districts.ids.push_back(instance->GetID());
     work.districts.push_back(instance);
     city.plot_state.districts.push_back(&instance->state);
     for (auto& state : rules.cities) {
         if (state.key == city.key) state.districts.push_back(&instance->state);
     }
     rules.plots.at(p->index).district = &instance->state;
-    builder.game.plots.at(p->index).district = district;
+    auto& tile = builder.game.plots.at(p->index);
+    tile.SetDistrict(instance->GetID());
+    tile.district = district;
     instance->SetComplete(complete, notify, &world);
     if (world.set_complete) world.set_complete(*instance, complete, notify);
     return instance;
@@ -534,8 +717,16 @@ void Construction::Bind(DistrictProduction& work) {
     if (&work.world != &rules || work.player.definitions.data() != world.definitions.data() ||
         work.player.definitions.size() != world.definitions.size())
         throw std::invalid_argument("district placement must share map and definitions with production");
+    auto& game = world.terrain.builder.game;
+    if (auto* player = game.grants.game.GetPlayer(city.GetOwner())) {
+        if (player->districts && player->districts != &work.player)
+            throw std::invalid_argument("district placement must share the owner roster");
+        player->districts = &work.player;
+        work.player.owner = player;
+    }
     world.players[city.key.owner] = &work.player;
     city.queue.effects.districts = &work;
+    if (!city.districts.parent) city.districts.Initialize(city, game);
     work.sites = this;
     work.player.no_adjacent_city.resize(world.definitions.size());
     work.player.required_features.resize(rules.defs.features.size());

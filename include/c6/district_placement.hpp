@@ -72,6 +72,7 @@ struct World {
     [[nodiscard]] bool CanHaveDistrict(const Plot*, Id district, Id player, Permissions, const CityRecord*) const;
     [[nodiscard]] bool CanHaveDistrict(const Plot*, Id district, Id player, Hash city) const;
     void DestroyDistrict(PlotCoord location);
+    void RemoveOnePerRiverDistrictFromCities(Id district, Id river, WorkerCityID except);
     bool SetDistrictType(const Plot*, Id district, Id player);
     bool SetDistrictType(Id x, Id y, Id district, Id player);
     [[nodiscard]] bool flooded(Id plot) const;
@@ -82,6 +83,7 @@ struct Construction {
     CityRecord& city;
     void Bind(DistrictProduction&);
     DistrictWork* Create(PlotCoord, Id district, bool complete, bool notify);
+    DistrictWork* Create(Id x, Id y, Id district, bool complete, bool notify);
     [[nodiscard]] Permissions permissions(const Plot*, Id district) const;
     [[nodiscard]] bool Allows(Id district, Id plot, ProductionDiagnostics* = nullptr) const;
     [[nodiscard]] DistrictPlacement Probe(Id district, Id plot, bool admission = false) const;

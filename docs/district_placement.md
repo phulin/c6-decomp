@@ -20,8 +20,10 @@ Keep one `PlayerDistrictProduction` per owner. For every city, keep a
 catalog must stay alive while the queue uses them. Binding initializes the
 modifier vectors, connects population and hazard queries, and installs a
 district cost count if the player has none. Supply definition indices in
-the same order in the production and plot catalogs. A complete roster of
-bound cities supplies the player's district instances.
+the same order in the production and plot catalogs. Each allocated player
+and its cities share one roster. The player and placement world must
+outlive all bound queues. Test fixtures without district IDs can still
+supply resolved city rows when there are no registered slots.
 
 Use `World::CanHaveDistrict(plot, district, player, city_id)` for a potential
 site. It resolves the city by the low 16 bits of the requested ID, obtains
@@ -150,13 +152,38 @@ objects and enforces one district per plot. The player manager indexes
 those objects in slot order. It accepts initialized storage for its
 container operations. Clear retains capacity and the peak slot.
 
-Plot removal now calls city destruction. Reports and signals see the
+City initialization at `0x2884d90` assigns the parent and resets the
+extra-district counter. `InitializeLists` at `0x2884c20` only queries the
+definition count. Creation appends the full ID to the city list, stores it
+in the plot attributes and then calls the completion setter. This list
+keeps insertion order independently of the player's slot order. Index
+queries check the bounds of this list. ID queries instead search the whole
+player roster by low 16 bits, rejecting the all-ones ID. This includes
+stale generation aliases and IDs belonging to another city. The type edit
+at `0x2885230` skips missing slots and selects the first exact match.
+
+Plot removal calls the city's district destruction method. Reports and signals see the
 marked district while it is still registered. The city unlinks the plot
 and its local views, then releases the player slot. The optional
 `unregister_district` observer runs before storage is reclaimed. Supply
 signal subscribers and refresh external references on transfer. Synthetic
 tests cover ordinary placement, requested IDs, stale generations, reuse,
 removal through wonders and the plot setter. No native replay was run.
+
+District removal by instance at `0x2885100` first removes completed buildings
+from a completed district's plot. The queue then cancels construction at
+that plot, cancels orders for buildings requiring the district and clears
+or reassigns repair progress. Destruction runs last. An incomplete district
+goes directly to the queue. Its progress clears before destruction and
+the queue then removes the remaining orders of that type.
+
+On completion of a one-per-river district, `0x28b9f30` walks living
+players, then city slots and city district IDs. It excludes the completing
+city by owner and full ID. For the first matching unfinished site on the
+same named river in each other city, it invokes district removal by type
+and then queue removal by type. Both can check for empty production.
+Bind the river manager and all participating cities for this path.
+An explicit queue cleanup handler still takes precedence.
 
 At `0x2884eae`, direct creation calls the instance setter after adding
 the district to the city and plot. City placement at `0x28bd4db` and queue

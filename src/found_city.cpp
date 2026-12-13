@@ -187,6 +187,31 @@ const Record* World::GetOriginalCapitalCity(Id owner) const {
     return nullptr;
 }
 
+// Linux XP2 RVA 0x2a59ba0
+Record* World::EditOriginalCapitalCity(Id owner) {
+    for (Id id : grants.game.lists.ever_alive) {
+        auto player = players.find(id);
+        if (player == players.end()) continue;
+        for (auto& [key, city] : player->second.cities)
+            if (city.original_capital && city.identity.original_owner == owner) return &city;
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x28ba120
+Id World::GetGameAverageCitySize() const {
+    Id sum = 0, count = 0;
+    for (Id id : grants.game.lists.majors) {
+        const auto player = players.find(id);
+        if (player == players.end()) continue;
+        for (const auto& [key, city] : player->second.cities) {
+            sum = add(sum, city.city.GetPopulation());
+            ++count;
+        }
+    }
+    return count ? sum / count : 0;
+}
+
 // Linux XP2 RVA 0x2bf1580
 bool World::CanSetOriginalCapital(Id owner) const {
     return owner != -1 && !GetOriginalCapitalCity(owner);
@@ -795,6 +820,7 @@ void World::Initialize(Record& city, const Parameters& params) {
         auto live = std::ranges::find(rules->cities, city.key, &plot_yield::CityState::key);
         if (live != rules->cities.end()) reset_plot_modifiers(*live);
     }
+    city.districts.Initialize(city, *this);
     city.growth.housing.housing_per_district = 0;
     city.max_unit_level = 2;
     city.unit_experience_q8 = 0;

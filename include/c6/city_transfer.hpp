@@ -20,6 +20,27 @@ using found_city::Record;
 inline constexpr Hash cultural = 0xd3fb88ac, rejected = 0x9368ee51;
 inline constexpr Hash combat = 0xba0d34de, liberation = 0x1586d03c;
 
+// Ownership changes snapshot coordinates and component identities before erasing the source.
+struct DistrictEntry {
+    PlotCoord location;
+    Int type = -1;
+    bool complete = false, pillaged = false;
+    Int garrison = 0, outer = 0, cost = 0;
+    NotificationTarget id;
+    DistrictEntry();
+    DistrictEntry(DistrictEntry&&) noexcept;
+};
+
+struct ImprovementEntry {
+    PlotCoord location;
+    Int type = -1;
+    NotificationTarget id;
+    bool pillaged = false;
+    ImprovementEntry();
+    ImprovementEntry(ImprovementEntry&&) noexcept;
+    ImprovementEntry& operator=(ImprovementEntry&&) noexcept;
+};
+
 struct Rules {
     Int start = 100, by_culture = 100, liberated = 100;
     Int conquered = 50, original = 50, before_occupation = 50;
@@ -54,6 +75,8 @@ struct CityRules {
     void SetDistrictProductionBanned(found_city::Player&, Int district, bool ban);
     bool JustRemoveDistrict(Record&, Int district);
     bool RemoveDistrict(Record&, Int district);
+    void RemoveDistrict(Record&, DistrictWork*);
+    void OnDistrictRemoved(Record&, DistrictWork*);
     void SetPopulationAfterConquest(Int percent);
     [[nodiscard]] Int CityPopulationAfterConquest(Int population, const Rules&) const;
 };
@@ -116,6 +139,9 @@ struct Effects {
     std::function<void(NotificationTarget, PlotCoord)> displace{};
     std::function<void(const std::string&)> release_name{};
     std::function<void(Int player, Hash type, PlotCoord)> capital_notice{};
+    std::function<void(Hash event, PlotCoord, Int palace)> palace_placed{};
+    std::function<void(Hash event, WorkerCityID source, WorkerCityID destination, Int work, Int palace)>
+        moved_work{};
     std::function<DistrictWork*(Record&, PlotCoord, Int type, bool complete, bool notify)> create_district{};
     std::function<void(Record&, DistrictWork&)> place_district{};
     std::function<void(Record&, Int plot)> enable_canal{};
@@ -160,6 +186,7 @@ struct World {
     void SetOccupied(Record&, bool);
     void CheckIfOccupyingCities(Int player, Int other);
     relics::Buildings& GreatWorks(Record&);
+    void MoveCapital(Int player, Record* destination);
     void FindandMovetoNewCapital(Int player, std::span<const relics::GreatWorkBuilding> saved = {},
                                 std::vector<Int>* removed = nullptr);
     Hash GetPurchasedPlots(WorkerCityID, std::vector<Int>& result) const;
@@ -178,6 +205,8 @@ struct World {
     void CheckSeaDestination(const initialization::StartingUnit&, const Map::Plot&, PlotCoord&) const;
     void Destroy(Record* city, bool transferring = true);
     void DestroyCity(Record* city, bool transferring);
+    void DestroyDistrict(district_placement::World&, DistrictWork*, bool transferring);
+    bool DestroyCityAndMoveCapital(Record*, bool transferring);
     Record* Transfer(Record&, Int target, Hash type);
 };
 

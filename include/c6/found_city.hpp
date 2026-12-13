@@ -101,9 +101,35 @@ struct Parameters {
 
 // The city owns these views even when a host has not attached the production
 // roster or the map rules. Rebinding either is visible to existing readers.
+struct Record;
 struct CityDistricts {
     DistrictProduction* const& production;
     const std::vector<const plot_yield::DistrictState*>& states;
+    Record* parent = nullptr;
+    World* world = nullptr;
+    std::vector<Hash> ids{};
+
+    void InitializeLists() const;
+    void Initialize(Record&, World&);
+    [[nodiscard]] const Record& GetCity() const;
+    [[nodiscard]] Record& EditCity();
+    [[nodiscard]] const initialization::Player* GetPlayer() const;
+    [[nodiscard]] initialization::Player* EditPlayer();
+    [[nodiscard]] const PlayerDistrictProduction& GetOwnerDistricts() const;
+    [[nodiscard]] PlayerDistrictProduction& EditOwnerDistricts();
+    [[nodiscard]] const std::vector<Hash>& GetList() const;
+    [[nodiscard]] std::vector<Hash>::const_iterator Begin() const;
+    [[nodiscard]] std::vector<Hash>::const_iterator End() const;
+    [[nodiscard]] std::vector<Hash>::const_iterator begin() const;
+    [[nodiscard]] std::vector<Hash>::const_iterator end() const;
+    [[nodiscard]] const DistrictWork* Find(Hash id) const;
+    [[nodiscard]] const DistrictWork* GetDistrictByID(Hash id) const;
+    [[nodiscard]] DistrictWork* EditDistrictByID(Hash id);
+    [[nodiscard]] const DistrictWork* GetDistrictByIndex(Hash index) const;
+    [[nodiscard]] DistrictWork* EditDistrictByIndex(Hash index);
+    [[nodiscard]] DistrictWork* EditDistrict(Id type);
+    void RemoveDistrict(Id type);
+    void RemoveDistrict(DistrictWork*);
 };
 
 struct CityResources {
@@ -351,6 +377,8 @@ struct World {
     [[nodiscard]] Id GetStartingOtherAmenities() const;
     [[nodiscard]] Id GetNumTiles() const;
     [[nodiscard]] const Record* GetOriginalCapitalCity(Id owner) const;
+    [[nodiscard]] Record* EditOriginalCapitalCity(Id owner);
+    [[nodiscard]] Id GetGameAverageCitySize() const;
     [[nodiscard]] bool CanSetOriginalCapital(Id owner) const;
     [[nodiscard]] std::optional<WorkerCityID> FindCityWithinMinimumDistanceToCity(
         const Map::Plot&) const;

@@ -774,7 +774,7 @@ struct PlayerDistrictProduction {
     std::vector<DistrictCreateYield> creation_yields{};
     std::function<void(std::int32_t yield, std::int32_t amount_q8)> grant_yield{};
     // District placement owns the objects. The player indexes occupied slots.
-    using List = std::map<std::uint32_t, const DistrictWork*, initialization::SlotOrder>;
+    using List = std::map<std::uint32_t, DistrictWork*, initialization::SlotOrder>;
     List districts{};
     std::deque<std::uint16_t> free_slots{};
     std::uint32_t slot_capacity = 0, peak_slot = 0, district_serial = 0;
@@ -1150,6 +1150,9 @@ struct CityBuildQueue {
     [[nodiscard]] std::int32_t GetDistrictProductionMultiplier(std::int32_t index) const;
     void SetDistrictPercentComplete(std::int32_t index, std::int32_t percent);
     void RemoveDistrictProgress(const DistrictWork* district);
+    void RemoveDistrictBuildings(const DistrictWork*);
+    void RemoveDistrictDependentBuildings(std::int32_t district);
+    [[nodiscard]] std::int32_t GetRequiredDistrict(std::int32_t building) const;
     [[nodiscard]] std::int32_t PillageRepairPercent() const;
     std::int32_t OnDistrictPillagedStateChanged(const DistrictWork* district);
     [[nodiscard]] bool CanZone(std::int32_t index, std::int32_t plot, bool preview = false,

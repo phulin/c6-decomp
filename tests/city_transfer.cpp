@@ -197,6 +197,202 @@ void palace_works() {
           "palace placement in slot order, including overflow in removal list");
 }
 
+void transfer_snapshots() {
+    DistrictEntry district;
+    check(district.location == PlotCoord::Default() && district.id.GetBits() == 0xffffffff0000ffffull,
+          "default district identity");
+    district.location = center;
+    district.type = 7;
+    district.complete = district.pillaged = true;
+    district.garrison = 2;
+    district.outer = 9;
+    district.cost = 300;
+    district.id = {2,3,0x78120005u};
+    DistrictEntry copy{std::move(district)};
+    check(copy.location == center && copy.type == 7 && copy.complete && copy.pillaged &&
+          copy.garrison == 2 && copy.outer == 9 && copy.cost == 300 && copy.id == district.id &&
+          district.location == center, "moving district snapshot retains all values in both records");
+    ImprovementEntry improvement;
+    check(improvement.location == PlotCoord::Default() && improvement.id.GetBits() == 0xffffffff0000ffffull,
+          "default improvement ID");
+    improvement.location = center;
+    improvement.type = 3;
+    improvement.id = {1,0x46,0x20004};
+    improvement.pillaged = true;
+    ImprovementEntry moved{std::move(improvement)}, assigned;
+    check(moved.type == 3 && moved.location == center && moved.pillaged && moved.id == improvement.id,
+          "improvement snapshot move");
+    check(&(assigned = std::move(moved)) == &assigned && assigned.location == center &&
+          assigned.type == 3 && assigned.pillaged && assigned.id == improvement.id && moved.pillaged,
+          "improvement snapshot assignment leaves source intact");
+}
+
+void move_capital() {
+    Fixture f;
+    auto& w = f.world;
+    check(f.cities.GetGameAverageCitySize() == 0 && !f.cities.EditOriginalCapitalCity(0),
+          "no major cities or original capital");
+    auto& source = f.create(0, center, true);
+    auto& next = f.create(0, {22, 9});
+    auto& foreign = f.create(1, {32, 8});
+    auto& minor = f.create(free_id, {7, 15});
+    source.city.population = 2;
+    next.city.population = 6;
+    foreign.city.population = 3;
+    minor.city.population = 20;
+    check(f.cities.GetGameAverageCitySize() == 3 && f.cities.EditOriginalCapitalCity(0) == &source,
+          "mean over all major cities, truncating final division");
+    w.MoveCapital(0, nullptr);
+    w.MoveCapital(1, &foreign);
+    f.cities.capital_buildings[1] = false;
+    w.MoveCapital(0, &next);
+    check(source.IsCapital() && !foreign.IsCapital() && !next.IsCapital(), "capital move guards");
+    f.cities.capital_buildings = {true, true};
+    source.buildings.SetBuildingLocation(0, f.map.GetPlotIndex(center));
+    const auto index = f.map.GetPlotIndex(next.GetLocation());
+    f.cities.plots.at(index).continent = 17;
+    relics::Rules rules;
+    rules.buildings.resize(2);
+    rules.buildings[1].rows = {{7,1}};
+    rules.definitions = {{4}};
+    rules.valid = {{7,4}};
+    relics::Culture culture{f.gameplay, rules};
+    culture.works.emplace_back(0, 0, "First", 1);
+    culture.works.emplace_back(0, 0, "Second", 2);
+    w.culture = &culture;
+    w.GreatWorks(source).works = {{0, {{7,0}}}, {1, {{7}, {7,1}}}};
+    std::array<governors::Site, 1> sites{{{source.key.id, source.identity}}};
+    governors::Rules definitions;
+    auto& player = *std::ranges::find(w.loyalty, 1, &identity::Player::id);
+    governors::Governors visitors{player, w.pressure, definitions, sites};
+    auto& envoy = visitors.instances[0];
+    envoy.assigned = source.key;
+    envoy.type = 0;
+    w.city_rules[1].governors = &visitors;
+    std::vector<Int> events;
+    w.effects.palace_placed = [&](Hash event, PlotCoord location, Int building) {
+        check(event == 0x07c83dae && location == next.GetLocation() && building == 1 &&
+              !source.IsCapital() && next.IsCapital() && source.original_capital && !next.original_capital,
+              "last capital building placed before changing original capital");
+        events.push_back(-1);
+    };
+    w.effects.moved_work = [&](Hash event, WorkerCityID old, WorkerCityID target, Int item, Int building) {
+        check(event == 0x9648f000 && old == source.key && target == next.key &&
+              building == 1 && envoy.assigned == source.key, "work report before governor removal");
+        events.push_back(item);
+    };
+    w.MoveCapital(0, &next);
+    check(events == std::vector<Int>{-1,0,1} && source.buildings.HasBuilding(0) &&
+          !source.buildings.HasBuilding(1) && next.buildings.GetBuildingLocation(1) == index &&
+          w.GreatWorks(next).GetGreatWorkInSlot(1, 0) == 0 && !source.identity.great_works,
+          "all capital works attempted and reported in slot order even with limited capacity");
+    check(!source.original_capital && next.original_capital && f.cities.EditOriginalCapitalCity(0) == &next &&
+          f.cities.players.at(0).home_continent == 17 && f.game.players[0].capital == next.GetLocation() &&
+          w.pressure.player(0).capital == &next.identity && envoy.assigned == governors::unassigned &&
+          !f.gameplay.calls, "capital views, home continent and foreign governor");
+    next.original_capital = false;
+    foreign.original_capital = true;
+    foreign.identity.original_owner = 0;
+    check(f.cities.EditOriginalCapitalCity(0) == &foreign, "original capital can have another owner");
+}
+
+void capital_production() {
+    Fixture f;
+    auto& first_city = f.create(0, center, true);
+    auto& second = f.create(0, {20,8});
+    builder::World builder{f.cities, f.plots};
+    wonders::World terrain{builder};
+    std::array<ZoningDefinition, 2> types{};
+    f.defs.districts = {{plot_yield::city_center}, {1}};
+    district_placement::World sites{terrain, types};
+    PlayerDistrictProduction player{types, {0,30}};
+    DistrictProduction district{player, f.plots, {}}, project{player, f.plots, {}};
+    district_placement::Construction a{sites, second}, b{sites, first_city};
+    a.Bind(district);
+    b.Bind(project);
+    district.move_capital_district = 1;
+    const auto* site = f.map.GetAdjacentPlot(second.GetLocation(), 2);
+    auto& plot = f.plots.plots.at(site->index);
+    plot.owner = 0;
+    plot.city_id = second.key.id;
+    check(second.queue.PostCreateDistrict(1, site->index, false) && second.IsCapital() &&
+          !first_city.IsCapital() && second.original_capital, "live district completion moves palace");
+    std::array<ProjectDefinition, 1> definitions{};
+    definitions[0].cost = 10;
+    ProjectStats stats{{0}};
+    ProjectProduction production{definitions, stats};
+    production.move_capital_project = 0;
+    auto& queue = first_city.queue;
+    queue.effects.projects = &production;
+    queue.projects_q8 = {2560};
+    queue.entries = {{{ProductionKind::project,0}}};
+    BuildProgressStatus status;
+    check(queue.CheckIfProjectFinished({}, status) && first_city.IsCapital() && first_city.original_capital &&
+          !second.IsCapital() && !queue.Front() && !f.gameplay.calls, "project returns palace to original city");
+}
+
+void destroy_and_relocate() {
+    Fixture f;
+    auto& w = f.world;
+    auto& palace = f.create(0, center, true);
+    auto& next = f.create(0, {20, 7});
+    auto& small = f.create(0, {29, 8});
+    const auto key = palace.key;
+    relics::Rules rules;
+    rules.buildings.resize(2);
+    rules.buildings[1].rows = {{7,1}};
+    rules.definitions = {{4}};
+    rules.valid = {{7,4}};
+    relics::Culture culture{f.gameplay, rules};
+    culture.works.emplace_back(0, 0, "First", 1);
+    w.culture = &culture;
+    w.GreatWorks(palace).works = {{1, {{7,0}}}};
+    check(!w.DestroyCityAndMoveCapital(nullptr, false) && w.DestroyCityAndMoveCapital(&small, true) &&
+          palace.IsCapital() && !next.IsCapital(), "non-capital destruction does not choose a successor");
+    check(w.DestroyCityAndMoveCapital(&palace, false) && !w.Find(key) && next.IsCapital() &&
+          w.GreatWorks(next).GetGreatWorkInSlot(1, 0) == 0 && w.pressure.player(0).capital == &next.identity &&
+          std::ranges::count(f.steps, Step::remove_parks) == 1 && !f.gameplay.calls,
+          "save palace works before deletion and relocate only after roster removal");
+}
+
+void destroy_by_district() {
+    Fixture f;
+    auto& w = f.world;
+    auto& city = f.create();
+    const auto key = city.key;
+    builder::World builder{f.cities, f.plots};
+    wonders::World terrain{builder};
+    std::array<ZoningDefinition, 2> types{};
+    f.defs.districts = {{plot_yield::city_center}, {1}};
+    district_placement::World sites{terrain, types};
+    PlayerDistrictProduction player{types, {0, 30}};
+    DistrictProduction work{player, f.plots, {}, f.map.GetPlotIndex(center)};
+    district_placement::Construction placement{sites, city};
+    placement.Bind(work);
+    const auto other = f.map.GetAdjacentPlotLocation(center, 1);
+    for (auto location : {center, other}) {
+        auto& tile = f.plots.plots.at(f.map.GetPlotIndex(location));
+        tile.owner = 0;
+        tile.city_id = key.id;
+    }
+    auto* home = placement.Create(center, 0, true, false);
+    auto* district = placement.Create(other, 1, true, false);
+    w.DestroyDistrict(sites, nullptr, false);
+    w.DestroyDistrict(sites, district, false);
+    check(w.Find(key) && sites.placed.size() == 1 && player.GetCount() == 1 &&
+          city.GetDistricts().GetDistrictByIndex(0) == home, "ordinary district removal keeps city");
+    plot_yield::DistrictState state{1};
+    DistrictWork orphan{state, f.map.GetPlotIndex(other)};
+    check(player.Add(orphan), "register orphan");
+    w.DestroyDistrict(sites, &orphan, false);
+    check(player.GetCount() == 1 && !orphan.IsMarkedForDelete(), "orphan removed only from player container");
+    city.districts.ids.push_back(0x50007);
+    w.DestroyDistrict(sites, home, true);
+    check(!w.Find(key) && !player.GetCount() && sites.placed.empty() && work.districts.empty() &&
+          !std::ranges::count(f.steps, Step::remove_parks) && !f.gameplay.calls,
+          "center forwards transfer flag and destroys city including unresolved district IDs");
+}
+
 void loyalty() {
     Fixture f;
     auto& w = f.world;
@@ -461,6 +657,7 @@ void captured_districts() {
         return result;
     };
     auto* canal = setup(0, 1);
+    const auto canal_id = canal->GetID();
     canal->SetCost(96);
     Int old_garrison = 25, old_outer = 8;
     TurnDistrict old_damage{73, old_garrison, old_outer};
@@ -495,7 +692,7 @@ void captured_districts() {
     const auto key = old.key;
     w.effects.displace = [&](NotificationTarget id, PlotCoord) {
         if (id.type == 0x46) order += 'I';
-        if (id.id == 73) order += w.Find(key) ? 'D' : 'A';
+        if (id.type == 3 && id.id == canal_id) order += w.Find(key) ? 'D' : 'A';
     };
     w.effects.place_district = [&](Record&, DistrictWork& d) {
         if (d.GetType() != 2) return;
@@ -1801,6 +1998,11 @@ int main() {
     try {
         occupation();
         palace_works();
+        transfer_snapshots();
+        move_capital();
+        capital_production();
+        destroy_and_relocate();
+        destroy_by_district();
         loyalty();
         transfer();
         captured_buildings();

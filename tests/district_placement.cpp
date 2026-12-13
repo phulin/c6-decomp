@@ -1,5 +1,6 @@
 #include "construction_fixture.hpp"
 #include "c6/climate.hpp"
+#include "c6/city_transfer.hpp"
 #include "c6/district_placement.hpp"
 #include "c6/fallout.hpp"
 #include "c6/harvest.hpp"
@@ -545,6 +546,178 @@ void rivers() {
     check(f.allowed(), "same unfinished dam");
 }
 
+void city_roster() {
+    Fixture f;
+    f.processor.players[0].valid = true;
+    f.build.Bind(f.districts);
+    auto& roster = f.city.districts;
+    auto& owner = f.game.players[0];
+    check(roster.GetPlayer() == &owner && roster.EditPlayer() == &owner &&
+          &roster.GetOwnerDistricts() == &f.player && &roster.EditOwnerDistricts() == &f.player &&
+          owner.GetDistricts() == &f.player && &f.player.GetPlayer() == &owner, "live player binding");
+    check(roster.Begin() == roster.End() && roster.begin() == roster.end() &&
+          !roster.GetDistrictByIndex(0) && !roster.EditDistrictByIndex(UINT32_MAX), "empty roster");
+    const auto* other = f.neighbor(0);
+    f.other(0).owner = 0;
+    f.other(0).city_id = 42;
+    int slot = 9;
+    f.sites.register_district = [&](int, DistrictWork& work) { work.id = 0x70000 + slot; slot = 1; };
+    auto* a = f.build.Create(6, 6, 1, true, false);
+    auto* b = f.build.Create(other->location, 2, false, false);
+    check(a && b && f.player.Begin()->second == b && roster.GetList() == std::vector<unsigned>{0x70009,0x70001} &&
+          std::vector<unsigned>(roster.Begin(), roster.End()) == roster.GetList() &&
+          std::vector<unsigned>(roster.begin(), roster.end()) == roster.GetList() &&
+          f.cities.plots[f.p->index].district_id == 0x70009, "creation order independent of slot order");
+    f.districts.extra_districts = 4;
+    roster.InitializeLists();
+    check(roster.GetList().size() == 2 && f.districts.extra_districts == 4, "definition query preserves state");
+    roster.Initialize(f.city, f.cities);
+    check(&roster.GetCity() == &f.city && &roster.EditCity() == &f.city &&
+          f.districts.extra_districts == 0 && roster.GetList().size() == 2, "initialize only resets bonus");
+    check(roster.Find(9) == a && roster.GetDistrictByID(0xfff00001) == b &&
+          roster.EditDistrictByID(0x40009) == a && !roster.Find(UINT32_MAX) && !roster.EditDistrictByID(2) &&
+          roster.GetDistrictByIndex(0) == a && roster.EditDistrictByIndex(1) == b &&
+          !roster.GetDistrictByIndex(2) && !roster.EditDistrictByIndex(2), "bounds and stale generations");
+    py::DistrictState state{1};
+    DistrictWork sibling{state, 10};
+    check(f.player.AddAt(0x90004, sibling) == &sibling && roster.GetDistrictByID(4) == &sibling &&
+          roster.Find(0x20004) == &sibling && roster.EditDistrictByID(4) == &sibling,
+          "ID lookup does not require city membership");
+    check(f.sites.GetNumDistrictsOfType(0, 1, true, true) == 2,
+          "player count includes registered districts outside the city projection");
+    f.plot.city_id = UINT32_MAX;
+    f.cities.plots[f.p->index].SetDistrict(0x10009);
+    check(f.sites.EditDistrictAt(f.p->location) == a, "plot lookup resolves the player slot without the city");
+    f.plot.city_id = 42;
+    roster.ids.insert(roster.ids.begin(), 0x20003);
+    check(!roster.GetDistrictByIndex(0) && !roster.EditDistrictByIndex(0) &&
+          roster.EditDistrict(0x71d9cd60) == a && !roster.EditDistrict(-1) && !roster.EditDistrict(3),
+          "type edit skips unresolved references and resolves hashes");
+    roster.RemoveDistrict(3);
+    roster.RemoveDistrict(nullptr);
+    f.sites.DestroyDistrict(f.p->location);
+    check(!roster.Find(9) && roster.GetList() == std::vector<unsigned>{0x20003,0x70001} &&
+          f.cities.plots[f.p->index].district_id == UINT32_MAX && !f.gameplay.calls,
+          "exact ID removed before recycling");
+}
+
+void district_removal() {
+    Fixture f;
+    auto& q = f.queue;
+    auto& roster = f.city.districts;
+    const auto index = f.p->index;
+    std::array<BuildingDefinition,4> definitions{};
+    definitions[1].rules.prerequisite_district = 1;
+    definitions[2].rules.prerequisite_district = 2;
+    BuildingProduction production{definitions};
+    q.effects.buildings = &production;
+    q.construction_plots.assign(4, -1);
+    f.city.buildings.entries.resize(4);
+    check(q.GetRequiredDistrict(1) == 1 && q.GetRequiredDistrict(0) == -1 &&
+          q.GetRequiredDistrict(8) == -1, "missing definition or prerequisite");
+    auto* complete = f.build.Create(f.p->location, 1, true, false);
+    const auto reset = [&] {
+        q.buildings_q8.assign(4, 37);
+        q.SetConstructionPlot(0, index);
+        q.SetConstructionPlot(1, index+1);
+        q.SetConstructionPlot(2, index+1);
+        q.entries = {{{ProductionKind::building,0}},{{ProductionKind::building,1}},{{ProductionKind::building,2}}};
+    };
+    reset();
+    q.RemoveDistrictBuildings(nullptr);
+    q.RemoveDistrictBuildings(complete);
+    check(q.GetSize() == 2 && q.GetConstructionPlot(0) == -1 && q.buildings_q8[0] == 0 &&
+          q.buildings_q8[1] == 37, "plot-specific building cancellation");
+    q.RemoveDistrictDependentBuildings(1);
+    check(q.GetSize() == 1 && q.GetConstructionPlot(1) == -1 && q.buildings_q8[1] == 0 &&
+          q.buildings_q8[2] == 37 && q.buildings_q8[3] == 37, "cancel dependent building on other plot");
+    city_transfer::CityRules rules;
+    reset();
+    q.SetZoningPlot(1, index);
+    q.districts_q8[1] = 18;
+    rules.RemoveDistrict(f.city, complete);
+    rules.OnDistrictRemoved(f.city, nullptr);
+    check(q.GetSize() == 3 && q.GetZoningPlot(1) == index, "completed district ignored by unfinished remover");
+    rules.OnDistrictRemoved(f.city, complete);
+    check(q.GetSize() == 1 && q.GetZoningPlot(1) == -1 && !q.districts_q8[1] && roster.Find(0) == complete,
+          "completed removal notification only updates queue");
+    reset();
+    for (int i : {0,1}) f.city.buildings.SetBuildingLocation(i, index);
+    f.city.buildings.SetBuildingLocation(2, index+1);
+    int removed = 0;
+    f.world.report_destroy = [&](auto&, auto& district) {
+        check(!f.city.buildings.HasBuilding(0) && !f.city.buildings.HasBuilding(1) &&
+              f.city.buildings.HasBuilding(2) && q.GetSize() == 1 && district.IsMarkedForDelete(),
+              "buildings and orders gone before completed destruction");
+        ++removed;
+    };
+    roster.RemoveDistrict(0x71d9cd60);
+    check(removed == 1 && roster.GetList().empty() && !f.plot.district && !f.player.GetCount(),
+          "completed type removal releases slot");
+    auto* unfinished = f.build.Create(f.p->location, 1, false, false);
+    q.SetZoningPlot(1, index);
+    q.districts_q8[1] = 11;
+    q.entries = {{{ProductionKind::district,1}},{{ProductionKind::district,1}},{{ProductionKind::district,2}}};
+    f.world.report_destroy = [&](auto&, auto&) {
+        check(q.GetZoningPlot(1) == -1 && !q.districts_q8[1] && q.GetSize() == 3,
+              "unfinished progress clears before destruction and order removal");
+        ++removed;
+    };
+    roster.RemoveDistrict(unfinished);
+    check(removed == 2 && q.GetSize() == 1 && q.Front()->GetDistrictType() == 2 &&
+          q.pending_front && !f.plot.district && roster.GetList().empty(), "unfinished removed once");
+    f.world.report_destroy = {};
+    rules.RemoveDistrict(f.city, f.build.Create(f.p->location, 1, false, false));
+    check(!f.plot.district && !f.gameplay.calls, "queue instance removal with no matching order");
+}
+
+void river_conflict() {
+    Fixture f;
+    f.game.lists.alive = {0,1};
+    const auto* other = f.neighbor(0);
+    const auto index = f.p->index;
+    f.types[1].one_per_river = true;
+    py::River river{4, {index,other->index}};
+    map_turn::RiverManager manager{f.yields, {&river}};
+    f.sites.rivers = &manager;
+    auto& rival = f.cities.players[1].cities.try_emplace(42, WorkerCityID{1,42},
+        f.grants.State(1).religion).first->second;
+    PlayerDistrictProduction player{f.types, {1,63,25,1}};
+    DistrictProduction work{player, f.yields, {}};
+    dp::Construction rival_build{f.sites, rival};
+    rival_build.Bind(work);
+    f.other(0).owner = 1;
+    f.other(0).city_id = 42;
+    rival.queue.zoning_plots.assign(4, -1);
+    rival.queue.districts_q8.assign(4, 0);
+    const auto start = [&] {
+        check(rival_build.Create(other->location, 1, false, false), "rival placement");
+        rival.queue.entries = {{{ProductionKind::district,1},0,other->index}};
+        rival.queue.SetZoningPlot(1, other->index);
+    };
+    start();
+    f.sites.RemoveOnePerRiverDistrictFromCities(1, 4, rival.key);
+    f.sites.RemoveOnePerRiverDistrictFromCities(1, 8, f.city.key);
+    f.sites.RemoveOnePerRiverDistrictFromCities(2, 4, f.city.key);
+    check(player.GetCount() == 1 && rival.queue.GetSize() == 1, "skip owner, different river or type");
+    int checks = 0;
+    rival.queue.effects.choose_production = [&] { ++checks; };
+    f.sites.RemoveOnePerRiverDistrictFromCities(1, 4, f.city.key);
+    check(!player.GetCount() && !rival.queue.GetSize() && checks == 2 && !f.other(0).district,
+          "full owner and city ID comparison with both queue checks");
+    start();
+    auto* dam = f.build.Create(f.p->location, 1, false, false);
+    dam->SetCost(63);
+    f.queue.SetZoningPlot(1, index);
+    f.queue.entries = {{{ProductionKind::district,1},0,index}};
+    f.queue.districts_q8[1] = 63 * 256;
+    BuildProgressStatus status;
+    check(f.queue.CheckIfDistrictFinished({}, status) && dam->IsComplete() && checks == 4 &&
+          !rival.queue.Front() && !player.GetCount(), "completion removes competing unfinished dam");
+    f.sites.RemoveOnePerRiverDistrictFromCities(1, 4, rival.key);
+    check(f.plot.district == &dam->state && !f.gameplay.calls, "completed dam survives conflict");
+}
+
 void setter() {
     struct Health : combat::HealthEffects {
         using Unit = combat::MeleeUnit;
@@ -823,6 +996,9 @@ int main() {
         repair();
         water();
         rivers();
+        city_roster();
+        district_removal();
+        river_conflict();
         setter();
         creation_yields();
         creation();

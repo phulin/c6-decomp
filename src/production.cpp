@@ -1,5 +1,6 @@
 #include "c6/production.hpp"
 #include "c6/city_yield.hpp"
+#include "c6/city_transfer.hpp"
 #include "c6/wonders.hpp"
 #include "c6/district_placement.hpp"
 #include "c6/harvest.hpp"
@@ -571,6 +572,39 @@ std::int32_t CityBuildQueue::GetAdjacentCityRiverDistrictProductionMultiplierCal
     if (!plot || !map.GetPlot(work.center) || map.GetPlotDistance(work.center, plot->index) != 1) return one;
     const auto direction = map.GetDirectionToPlot(work.center, plot->index);
     return work.river_crossing && work.river_crossing(direction) ? multiplier : one;
+}
+
+// Linux XP2 RVA 0x285cd30
+std::int32_t CityBuildQueue::GetRequiredDistrict(std::int32_t building) const {
+    const auto* work = effects.buildings;
+    if (!work || !Valid(work->definitions, building)) return -1;
+    return work->definitions[building].rules.prerequisite_district;
+}
+
+namespace {
+void remove_building_order(CityBuildQueue& queue, std::int32_t index) {
+    const auto* completion = queue.effects.buildings->definitions[index].completion;
+    const BuildingWork empty{};
+    queue.JustRemoveBuilding(index, completion && completion->work ? *completion->work : empty);
+}
+} // namespace
+
+// Linux XP2 RVA 0x285c490
+void CityBuildQueue::RemoveDistrictDependentBuildings(std::int32_t district) {
+    if (!effects.buildings) return;
+    for (std::int32_t i = 0; Valid(effects.buildings->definitions, i); ++i) {
+        const auto prerequisite = GetRequiredDistrict(i);
+        if (prerequisite != -1 && prerequisite == district) remove_building_order(*this, i);
+    }
+}
+
+// Linux XP2 RVA 0x285c510
+void CityBuildQueue::RemoveDistrictBuildings(const DistrictWork* district) {
+    if (!district || !effects.buildings) return;
+    const auto plot = district->plot;
+    if (plot < 0) return;
+    for (std::int32_t i = 0; Valid(effects.buildings->definitions, i); ++i)
+        if (GetConstructionPlot(i) == plot) remove_building_order(*this, i);
 }
 
 // Linux XP2 RVA 0x285c5b0
@@ -1512,6 +1546,16 @@ void CityBuildQueue::UpdateDistrictProgress(const BuildQueueNode& node, const Pr
     update.progress_q8 = districts_q8[index];
 }
 
+namespace {
+void move_capital(CityBuildQueue& queue, const std::function<void()>& request) {
+    if (request) return request();
+    auto* sites = queue.effects.districts ? queue.effects.districts->sites : nullptr;
+    if (!sites) return;
+    auto* transfers = sites->world.terrain.builder.game.transfers;
+    if (transfers) transfers->MoveCapital(sites->city.GetOwner(), &sites->city);
+}
+} // namespace
+
 // Linux XP2 RVA 0x2859b00
 bool CityBuildQueue::PostCreateDistrict(std::int32_t index, std::int32_t plot, bool report) {
     auto& work = *effects.districts;
@@ -1528,7 +1572,7 @@ bool CityBuildQueue::PostCreateDistrict(std::int32_t index, std::int32_t plot, b
     const auto& def = work.player.definitions[index];
     if (def.canal && work.enable_canal) work.enable_canal(plot);
     if (work.culture_bomb) work.culture_bomb(index, plot);
-    if (work.move_capital_district == index && work.move_capital) work.move_capital();
+    if (work.move_capital_district == index) move_capital(*this, work.move_capital);
     if (work.report) work.report(DistrictEvent::plot_progress, index, plot, 100);
     if (work.update_appeal) work.update_appeal(plot);
     if (report && work.report) work.report(DistrictEvent::finished, index, -1, 0);
@@ -1579,7 +1623,13 @@ bool CityBuildQueue::CheckIfDistrictFinished(const ProductionRules& rules, Build
             else if (effects.units) (void)effects.units->CreateAtCity(unit, 0, work, true);
         }
         const auto& def = work->player.definitions[index];
-        if (def.one_per_river && work->remove_one_per_river) work->remove_one_per_river(index, plot);
+        if (def.one_per_river) {
+            if (work->remove_one_per_river) work->remove_one_per_river(index, plot);
+            else if (auto* sites = work->sites; sites && sites->world.rivers) {
+                const auto river = sites->world.rivers->GetRiverForFloodplain(plot);
+                sites->world.RemoveOnePerRiverDistrictFromCities(index, river, sites->city.key);
+            }
+        }
         if (!def.one_per_city) SetZoningPlot(index, -1);
     }
     status.finished = true;
@@ -1926,7 +1976,7 @@ bool CityBuildQueue::CheckIfProjectFinished(const ProductionRules& rules, BuildP
         status.finished = work->repair->ApplyOuterDefenseHealing(heal);
     }
     if (!status.finished) return false;
-    if (work && work->move_capital_project == index && work->move_capital) work->move_capital();
+    if (work && work->move_capital_project == index) move_capital(*this, work->move_capital);
     projects_q8[index] = 0;
     JustPopFront();
     previous_type_hash = work ? work->definitions[index].hash : rules.type_hash;
