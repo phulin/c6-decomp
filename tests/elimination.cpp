@@ -1,4 +1,5 @@
 #include "c6/elimination.hpp"
+#include "c6/stats.hpp"
 #include "c6/emergency.hpp"
 #include "c6/city_command_requests.hpp"
 
@@ -405,6 +406,138 @@ void test_spies() {
           "continues on failed creation, restores level without experience");
 }
 
+void test_turn_limit() {
+    Fixture f;
+    auto& begin = f.host.player_begin;
+    victory::GameTurnMaxReached missing(nullptr, begin);
+    check(missing.Test() == requirements::NotMet, "missing game interface");
+    auto limit = std::make_shared<victory::GameTurnMaxReached>(&f.game, begin);
+    check(limit->Initialize({std::make_shared<requirements::Definition>()}) &&
+          limit->IsTurnLimitReached() == requirements::NeverMet, "unlimited turns");
+    f.config.turn_limit = 0xdef9f0af;
+    f.game.max_turns = -2;
+    check(limit->Test() == requirements::NeverMet, "negative end turn");
+    f.game.max_turns = 4;
+    f.processor.turn = 4;
+    limit->OnGameTurnIncremented();
+    check(limit->GetState() == requirements::NotMet, "turn before deadline");
+    f.processor.turn = 5;
+    begin.Emit(3);
+    check(limit->GetState() == requirements::AlwaysMet, "any player begin at deadline");
+    f.processor.turn = 6;
+    check(limit->Test() == requirements::AlwaysMet, "turn after deadline");
+    limit.reset();
+    int queries = 0;
+    f.config.turn_from_date = [&](auto...) { ++queries; return 0; };
+    begin.Emit(1);
+    check(!queries, "released turn condition no longer receives events");
+}
+
+void test_time_defeat() {
+    Fixture f;
+    auto& h = f.host;
+    auto& manager = f.victory;
+    manager.Uninitialize();
+    h.defeats.push_back({init::MakeHash("DEFEAT_TIME"), true, true});
+    h.victories.push_back({init::MakeHash("VICTORY_SCORE"), true, false});
+    f.game.victory = &manager;
+    f.config.turn_limit = 0xdef9f0af;
+    f.game.max_turns = 9;
+    f.processor.turn = 9;
+    manager.Initialize();
+    manager.InitializeGlobalDefeats();
+    check(!manager.GetDefeatRequirements(1, -1), "score enabled culls global time defeat");
+    manager.Uninitialize();
+    h.victories[0].configured = false;
+    manager.Initialize();
+    manager.InitializeGlobalDefeats();
+    const auto set = manager.GetDefeatRequirements(1, -1);
+    check(set && !set->IsMet(), "score disabled allows time defeat");
+    std::vector<Id> losses;
+    h.report = [&](victory::Event event, Id player, Id defeat) {
+        check(event == victory::Event::PlayerDefeated && defeat == 1 && !h.IsAlive(player),
+              "time defeat reaches life change before report");
+        losses.push_back(player);
+    };
+    h.player_begin.Emit(2);
+    check(losses.empty(), "no premature defeat");
+    f.processor.turn = 10;
+    h.player_begin.Emit(0);
+    h.player_begin.Emit(1);
+    check(losses == std::vector<Id>{2, 0, 1} && set->IsMet() && h.IsAlive(3) &&
+          f.game.lists.majors.empty() && !f.gameplay.calls && !f.map_random.calls,
+          "time limit removes all majors once in snapshot order and spares minor");
+}
+
+void test_diplomatic_victory() {
+    Fixture f;
+    auto& host = f.host;
+    auto& points = host.diplomatic_points;
+    auto& begin = host.player_begin;
+    auto& manager = f.victory;
+    const requirements::Parameters params{std::make_shared<requirements::Definition>()};
+    using victory::TeamDiplomaticVictory;
+    Id current = 1, total = 2;
+    TeamDiplomaticVictory invalid(f.game, -1, begin, points);
+    check(!invalid.OnInitialize(params) && invalid.Test() == requirements::NeverMet &&
+          !invalid.GetProgress(current, total) && current == 1 && total == 2,
+          "unresolved team rejects setup and leaves progress alone");
+    TeamDiplomaticVictory absent(f.game, 9, begin, points);
+    check(absent.Initialize(params) && absent.Test() == requirements::NotMet &&
+          !absent.GetProgress(current, total) && current == 1 && total == 2,
+          "missing list does not mean permanent failure");
+    f.game.EditTeamPlayers(9);
+    check(absent.GetProgress(current, total) && !current && total == 20 &&
+          absent.Test() == requirements::NotMet, "empty list has zero progress");
+
+    congress::Player first, second;
+    stats::Stats a{f.grants.State(0).treasury, first}, b{f.grants.State(1).treasury, second};
+    points.stats[0] = &a;
+    points.stats[1] = &b;
+    f.config.slots[1].team = 0;
+    f.game.InitializeLists();
+    auto& members = f.game.EditTeamPlayers(0);
+    members.insert(members.begin(), -1);
+    members.push_back(2);
+    f.processor.players[2].alive = false;
+    a.ChangeDiplomaticVictoryPoints() = -1;
+    b.ChangeDiplomaticVictoryPoints() = -257;
+    points.required = 0;
+    {
+        TeamDiplomaticVictory rule(f.game, 0, begin, points);
+        check(rule.Initialize(params) && rule.GetProgress(current, total) && !current && !total &&
+              rule.Test() == requirements::NotMet, "negative fractional points floor, display starts at zero");
+        points.required = 20;
+        a.ChangeDiplomaticVictoryPoints() = 11 * 256;
+        b.ChangeDiplomaticVictoryPoints() = 20 * 256 - 1;
+        check(rule.GetProgress(current, total) && current == 19 && total == 20 &&
+              rule.Test() == requirements::NotMet, "living maximum, no sum or round up");
+        a.ChangeDiplomaticVictoryPoints() = 20 * 256;
+        rule.OnDiplomaticVPEarned(-1);
+        rule.OnDiplomaticVPEarned(2);
+        check(!rule.IsMet(), "missing and foreign earners ignored");
+        rule.OnDiplomaticVPEarned(1);
+        check(rule.IsMet(), "any teammate retests the whole team");
+    }
+    points.stats[0] = nullptr;
+    begin.Emit(0); // A stale listener would require the missing stats.
+    points.stats[0] = &a;
+    a.ChangeDiplomaticVictoryPoints() = 0;
+    manager.Uninitialize();
+    host.victories.push_back({init::MakeHash("VICTORY_DIPLOMATIC"), true, false});
+    manager.Initialize();
+    manager.InitializePlayer(*host.GetValidPlayer(0));
+    check(manager.GetVictoryProgress(0, 0, current, total) && current == 19 && total == 20,
+          "stock diplomatic set reads live Congress points");
+    b.ChangeDiplomaticVictoryPoints() += 1;
+    begin.Emit(3);
+    check(manager.GetWinningTeam() == -1, "unrelated activation ignored");
+    begin.Emit(0);
+    check(manager.GetWinningTeam() == 0 && manager.GetWinningVictoryType() == 0 &&
+          manager.GetVictoryProgress(0, 0, current, total) && current == 1 && total == 1 &&
+          !f.gameplay.calls && !f.map_random.calls, "meeting threshold freezes met set progress");
+}
+
 void test_victory() {
     Fixture f;
     auto& h = f.host;
@@ -420,9 +553,18 @@ void test_victory() {
     check(p.ActivePlayer() == 0 && p.players[0].turn_updates == 1, "initial activation");
     f.trace.clear();
     p.local_player = 1;
+    check(h.GetLocalPlayer() == 1, "player manager reads the live scheduler local player");
     diplomacy::PlayerDiplomacy observer;
     observer.met[0] = observer.at_war[0] = true;
     f.transfers.diplomacy[1].relations = &observer;
+    settler->operations.location = {4, 7};
+    h.notify_defeat = [&](const victory::DefeatNotice& notice) {
+        check(h.IsAlive(0) && f.victory.GetDefeatRequirements(0, 0) &&
+              notice == victory::DefeatNotice{1, victory::DefeatNotice::Kind::Known,
+                                              {4, 7}, 0, true, false},
+              "delayed settler location reaches observer before elimination");
+        f.trace.emplace_back("notice");
+    };
     h.report = [&](victory::Event e, Id owner, Id type) {
         check(e == victory::Event::PlayerDefeated && owner == 0 && !type &&
               !f.victory.GetDefeatRequirements(0, owner), "victory requirements released");
@@ -439,10 +581,11 @@ void test_victory() {
     h.UnitDestroyed(*settler);
     check(!h.IsAlive(0) && p.ActivePlayer() == 1 && p.active_count == 1 &&
           p.players[0].turn_updates == 1 && other->operations.IsDelayedDeath() &&
-          f.trace == std::vector<std::string>{"configuration", "dead", "deactivate",
+          f.trace == std::vector<std::string>{"notice", "configuration", "dead", "deactivate",
               "update", "defeat", "session"}, "stock defeat hands off before victory report");
 
     h.report = {};
+    h.notify_defeat = {};
     auto& city = f.city(0);
     h.OnCityLiberated(0, 1, &city);
     auto& extra = f.city(0);
@@ -466,6 +609,9 @@ int main() {
         test_liberation();
         test_liberation_command();
         test_spies();
+        test_turn_limit();
+        test_time_defeat();
+        test_diplomatic_victory();
         test_victory();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

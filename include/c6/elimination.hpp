@@ -60,6 +60,8 @@ struct World final : victory::VictoryEffects, victory::DefeatEffects {
     TurnEffects& turns;
     emergency::Manager* emergencies = nullptr;
     bool occupied_forever = false;
+    requirements::Signal<Id> player_begin;
+    victory::DiplomaticPoints diplomatic_points;
     std::array<Captivity, 64> captivity{};
     std::array<PlayerEspionage*, 64> espionage{};
 

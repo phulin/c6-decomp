@@ -60,6 +60,9 @@ struct Host final : VictoryEffects {
     std::function<void(const Player&)> add;
     std::function<void(Id)> on_defeat;
     std::function<void()> on_win;
+    Id local_player = 2;
+    Id session_recipient = 2;
+    DefeatRoster roster{100, 0, 0, {}, {}};
     bool met = true;
     bool war = true;
     std::string missing;
@@ -103,7 +106,8 @@ struct Host final : VictoryEffects {
     }
     std::span<const Player* const> GetAlive() const override { return alive; }
     std::span<const Player* const> GetAliveMajors() const override { return majors; }
-    Id GetLocalPlayer() const override { return 2; }
+    const DefeatRoster* GetRoster(Id) const override { return &roster; }
+    Id GetLocalPlayer() const override { return local_player; }
     bool HasMet(Id, Id) const override { return met; }
     bool IsAtWarWith(Id, Id) const override { return war; }
     void TeamWon(Id team, Id type) override {
@@ -123,7 +127,7 @@ struct Host final : VictoryEffects {
                       std::to_string(owner) + "/" + std::to_string(type));
     }
     void RequestSession(Id player, Id local_player, std::uint32_t statement) override {
-        Check(statement == 0x07ad627c && local_player == 2, "defeat session arguments");
+        Check(statement == 0x07ad627c && local_player == session_recipient, "defeat session arguments");
         log.push_back("session " + std::to_string(player));
     }
 };
@@ -169,6 +173,51 @@ void CheckSetup() {
     m.Uninitialize();
     Check(!m.IsInitialized() && !h.add && h.log == Log{"drop g-1/1", "drop t7/1",
           "unhook", "drop p0/0", "drop p1/0", "drop p3/0", "drop t7/0"}, "teardown ordering");
+}
+
+void CheckDestruction() {
+    Host h;
+    std::weak_ptr<RequirementSet> victory, defeat;
+    {
+        VictoryManager manager(h);
+        manager.Initialize();
+        manager.InitializeGlobalDefeats();
+        h.add(h.a);
+        h.add(h.b);
+        victory = manager.GetVictoryRequirements(1, 7);
+        defeat = manager.GetDefeatRequirements(0, 0);
+        h.log.clear();
+    }
+    Check(victory.expired() && defeat.expired() && !h.add &&
+          h.log == Log{"drop t7/1", "drop t7/0", "drop p1/0", "drop p0/0", "drop g-1/1", "unhook"},
+          "implicit destruction unwinds vectors in reverse before player handle");
+    h.log.clear();
+    {
+        VictoryManager manager(h);
+        manager.Initialize();
+        manager.Uninitialize();
+    }
+    Check(h.log == Log{"unhook"}, "no second disconnect after explicit teardown");
+}
+
+void CheckVictoryEnabled() {
+    namespace req = c6::requirements;
+    Host h;
+    VictoryManager manager(h);
+    manager.Initialize();
+    GameVictoryEnabled no_game(nullptr, 42), missing(&manager, 0), disabled(&manager, 2),
+                       enabled(&manager, 0xf0000000u), inverse(&manager, 42);
+    const req::Parameters parameters{std::make_shared<req::Definition>()};
+    Check(no_game.OnInitialize(parameters) && no_game.Test() == req::NeverMet &&
+          missing.Initialize(parameters) && missing.GetState() == req::NeverMet &&
+          disabled.Initialize(parameters) && disabled.GetState() == req::NeverMet,
+          "missing game, zero hash and disabled victory");
+    Check(enabled.Initialize(parameters) && enabled.GetState() == req::AlwaysMet &&
+          inverse.Initialize({std::make_shared<req::Definition>(1, true)}) &&
+          inverse.GetState() == req::NeverMet, "enabled high hash and inverse requirement");
+    manager.Uninitialize();
+    enabled.Invalidate();
+    Check(enabled.IsMet(), "enablement fixed at initialization");
 }
 
 void CheckVictory() {
@@ -230,6 +279,61 @@ void CheckVictory() {
           "direct handler bypasses setter's existing-winner guard");
 }
 
+void CheckNotices() {
+    using Kind = DefeatNotice::Kind;
+    Host h;
+    VictoryManager manager(h);
+    manager.Initialize();
+    h.add(h.a);
+    h.log.clear();
+    h.a.human = h.b.human = h.c.human = true;
+    DefeatCity cities[]{{0, false, {1, 1}}, {0, true, {2, 2}, true}};
+    DefeatUnit units[]{{0, 1, 0}, {0, 0, 100, true, {}, {3, 3}}};
+    h.roster.cities = cities;
+    std::vector<DefeatNotice> notices;
+    h.notify_defeat = [&](const DefeatNotice& notice) {
+        notices.push_back(notice);
+        h.log.emplace_back("notice");
+    };
+    h.on_defeat = [&](Id) { h.local_player = 1; };
+    h.session_recipient = 1;
+    manager.HandlePlayerDefeat(0, 0);
+    Check(notices == std::vector<DefeatNotice>{{1, Kind::Known, {2, 2}, 0, true, true},
+                                               {2, Kind::Known, {2, 2}, 0, true, false}} &&
+          h.log == Log{"notice", "notice", "drop p0/0", "lost 0/0", "D 0/0", "session 0"},
+          "capital with no units, remote war flag, local player reread after signal");
+
+    h.c.human = false;
+    h.war = false;
+    cities[1].location = c6::PlotCoord::Default();
+    notices.clear();
+    h.log.clear();
+    manager.HandlePlayerDefeat(0, 0);
+    Check(notices == std::vector<DefeatNotice>{{1, Kind::Known, c6::PlotCoord::Default(), 0, true}} &&
+          h.log == Log{"notice", "lost 0/0", "D 0/0"}, "no units skips other cities, peace skips session");
+    h.roster.units = units;
+    manager.HandlePlayerDefeat(0, 0);
+    Check(notices.back().location == cities[0].location, "first valid city before unit");
+    cities[0].location = {-9999, 1};
+    manager.HandlePlayerDefeat(0, 0);
+    Check(notices.back().location == units[1].location, "delayed unit after invalid city and unit");
+    units[1].location = {5, -9999};
+    manager.HandlePlayerDefeat(0, 0);
+    Check(notices.back().location == units[1].location, "retain last invalid coordinate");
+
+    notices.clear();
+    h.a.human = false;
+    h.war = true;
+    h.met = false;
+    cities[1].location = {5, 5};
+    manager.HandlePlayerDefeat(0, 0);
+    manager.HandlePlayerDefeat(3, 0);
+    h.minor.ever_alive = false;
+    manager.HandlePlayerDefeat(3, 0);
+    Check(notices == std::vector<DefeatNotice>{{1, Kind::Unknown}, {1, Kind::UnknownCityState}},
+          "unmet subjects hide identity and location, never-alive subject sends nothing");
+}
+
 void CheckDefeat() {
     Host h;
     VictoryManager m(h);
@@ -243,8 +347,9 @@ void CheckDefeat() {
     m.HandlePlayerDefeat(0, 123);
     Check(h.log.empty(), "invalid player and non-index defeat");
     auto loss = AsSet(m.GetDefeatRequirements(0, 0));
+    loss->callback(nullptr);
     loss->Fire();
-    Check(h.log.empty(), "unmet loss ignored");
+    Check(h.log.empty() && loss->callback, "null and unmet player loss ignored");
     loss->met = true;
     loss->Fire();
     Check(h.log == Log{"drop p0/0", "lost 0/0", "D 0/0", "session 0"} &&
@@ -417,7 +522,9 @@ void CheckDefaultDefeat() {
     set = rule.Bind(events);
     city.delayed_death = true;
     auto destroy = events.city;
+    destroy(nullptr);
     destroy(&city);
+    destroy(&city); // Last leaf reference was dropped by the first matching event.
     Check(set->IsMet() && h.log == Log{"+city", "test", "test", "-city"}, "city loss alone");
     h.log.clear();
     rule.OnInitialize(0, names, {.ignore_cities = true, .unit_type = "NO_UNIT"});
@@ -490,6 +597,10 @@ void CheckGlobalDefeat() {
     h.log.clear();
     h.on_defeat = [&](Id) { h.majors.clear(); };
     auto global = AsSet(m.GetDefeatRequirements(1, none));
+    global->callback(nullptr);
+    global->Fire();
+    Check(h.log.empty() && global->callback && m.GetVictoryRequirements(1, 7),
+          "null and unmet global losses do not detach any requirements");
     global->met = true;
     global->Fire();
     Check(h.log == Log{"drop t3/0", "drop t3/1", "drop t7/0", "drop t7/1",
@@ -504,8 +615,11 @@ void CheckGlobalDefeat() {
 int main() {
     try {
         CheckSetup();
+        CheckDestruction();
+        CheckVictoryEnabled();
         CheckVictory();
         CheckDefeat();
+        CheckNotices();
         CheckTeamRequirements();
         CheckGlobalDefeat();
         CheckRoster();

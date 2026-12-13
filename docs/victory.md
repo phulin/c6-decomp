@@ -17,6 +17,7 @@ These are instruction-derived observations of `GameCore::Game::VictoryManager`.
 | Entry | RVA | Observed behavior |
 | --- | --- | --- |
 | Constructor, IsInitialized | `0x2a31aa0`, `0x2a31db0` | Initially uninitialized with both winner fields set to −1. |
+| Destructor | `0x2a31af0` | Release each handle and set together in reverse registration order, victories first. The player subscription goes last. |
 | Initialize, Uninitialize | `0x2a31b30`, `0x2a31dc0` | First initialization hooks the player signal, resets winners and applies configuration over defaults, defeats first. Teardown clears flags and snapshots, then releases defeat and victory bindings. Winner fields survive until initialization. |
 | InitializeGlobalDefeats, InitializePlayer | `0x2a31f00`, `0x2a32420` | Global entries use owner −1. World builder, barbarians and free cities return success before the validity test. A major adds victory subscriptions only for an unrepresented team before a winner exists. Non-global defeats follow for every accepted player. Missing sets are skipped. |
 | Registration callbacks | `0x2a34340`, `0x2a34420`, `0x2a34540`, `0x2a34650` | Initialize a player or handle global defeat, team victory or player defeat. A changed set must be present and report that it is met. |
@@ -26,7 +27,7 @@ These are instruction-derived observations of `GameCore::Game::VictoryManager`.
 | GetVictoryProgress, Fill | `0x2a33c40`, `0x2a340b0` | A matching live set takes priority over saved progress. A failed read still counts as found with both outputs zero. Fill clears its destination and visits live matches only, in team-map then definition order. |
 | GetWinningTeam, GetWinningVictoryType, SetWinningTeam | `0x2a33790`, `0x2a33ac0`, `0x2a337a0` | The setter rejects −1 arguments and an existing winning team. Otherwise it returns true even when its handler does nothing. |
 | HandleTeamVictory | `0x2a337c0` | Check the index and any distinct-major-team constraint. Append each live progress record before unsubscribing that entry. Release all victory bindings, store winner, signal, then report. |
-| RetirePlayer, HandlePlayerDefeat | `0x2a32de0`, `0x2a32df0` | Retirement passes index zero. After validation, unsubscribe all the player's defeats. Remove the team's victories if no other alive teammate exists, then erase player defeats. Remove multi-team requirements if at most one distinct team remains among living other majors. Signal, report and optionally request the local diplomacy session. |
+| RetirePlayer, HandlePlayerDefeat | `0x2a32de0`, `0x2a32df0` | Retirement passes index zero. Notify eligible humans before unsubscribing the player's defeats. Remove the team's victories if no other alive teammate exists, then erase player defeats. Remove multi-team requirements if at most one distinct team remains among living other majors. Signal, report and optionally request the local diplomacy session. |
 | HandleGlobalDefeat | `0x2a33e00` | Release victories without saving progress. Copy the alive-major list before processing individual losses, since listeners may change it. |
 
 The definition collections' `Find` entries at `0x295c6e0` and `0x2907400`
@@ -34,6 +35,25 @@ prefer an in-range index and otherwise search by unsigned type hash. This
 implementation assumes dense definitions with unique hashes. The handlers
 use index-only `At` at `0x295c6c0` and `0x295c8e0`. The enablement flags
 gate registration. Direct handlers do not recheck those flags.
+
+## Defeat notifications
+
+For a player who was ever alive, `HandlePlayerDefeat` starts with the capital.
+If its coordinates fail `PlotCoord::IsValid`, search cities and then units,
+in collection order. Both fallback searches require at least one unit
+(`0x2a32eb0` and `0x2a32f72`). Delayed deaths still count. If all attempts
+fail the last coordinate survives.
+
+For each other living human, the host receives a `DefeatNotice` of type
+`0x85ace716` through `notify_defeat`. A known player supplies location
+(`0x8c468e3c`), player ID (`0xf06a2af2`), true (`0xa4e45887`) and
+whether the recipient is at war and nonlocal (`0x2c48e22f`). Unmet players
+use the default coordinate and separate city-state and general summaries
+without the identity fields. Localization and delivery belong to the host.
+A local opponent at war requests a session after the defeat signal and
+report. The second local-player read follows Globals (`0x290ba20`) through
+Game (`0x2661af0`) back to the manager (`0x2667920`), so the recipient can
+change during the handoff.
 
 ## Stock player defeat
 
@@ -70,6 +90,30 @@ yields no binding. The leaf owns the destruction subscriptions until its
 last reference is released. The shared set handles pruning and dispatch.
 No random draw was observed in these checks.
 
+## Time defeat and diplomatic victory
+
+The same Linux rules database binds `DEFEAT_TIME` to a TestAll set of
+inverse score-victory enablement and the maximum turn. The stock
+`VICTORY_DIPLOMATIC` set has one member and uses
+`DIPLOMATIC_VICTORY_POINTS_REQUIRED` (20). Both mutable conditions subscribe
+to the player begin signal at offset `0x990`. The [elimination host](elimination.md)
+binds these definitions. Forward `ActivationStep::begin_signal` to
+`player_begin.Emit(player)` on first activation.
+
+| Entry | RVA | Observed behavior |
+| --- | --- | --- |
+| GameVictoryEnabled::OnInitialize | `0x237aa10` | A zero definition hash, missing game or disabled victory gives state 3. Enabled gives 2. The adapter caches this result and uses the shared leaf's definition inversion. |
+| GameTurnMaxReached::Test and IsTurnLimitReached | `0x237a9d0`, `0x237a840` | Missing game interface gives 1. A nonpositive end turn gives 3. Otherwise return 2 from the deadline onward and 1 before it. |
+| GameTurnMaxReached subscription, callback, invalidation and destruction | `0x237a8a0`, `0x23ffc90`, `0x237a9e0`, `0x237a950` | Retest on every begin signal regardless of player. Release the subscription with the leaf. |
+| TeamDiplomaticVictory setup, callback, invalidation and destruction | `0x23f3f80`, `0x241aa60`, `0x23f41e0`, `0x23f4070` | Reject unresolved team −1. Retest for a valid player on the subject team. Unsubscribe on release. |
+| TeamDiplomaticVictory::GetProgress and Test | `0x23f3e80`, `0x23f40f0` | Skip null and dead members. Shift each living player's signed Q8 points right by eight. Progress starts at zero and takes the maximum. The test succeeds permanently at the first member reaching the threshold. A missing team list leaves progress outputs untouched and returns state 1 from Test. |
+
+`tests/elimination.cpp` checks score enablement, the deadline, allocation-order
+global elimination, living teammates with fractional totals, signal filtering
+and the final 1/1 saved by the met set. The tests inject the begin signal and
+use inactive players for the all-major defeat. Active shutdown when no major
+survives remains outside the scheduler.
+
 ## Test and integration limits
 
 `tests/victory.cpp` uses a synthetic host to check setup, removal, rejected
@@ -81,13 +125,9 @@ The supplied `c6-re/evidence/linux/victory-requirements-before-31769.json`
 describes a two-team input and explicitly lacks native test results.
 There is no live or archived outcome comparison for these functions.
 
-Configuration conversion, definition lookup, other leaf tests,
-world signals, diplomacy and player elimination remain external. Game
-scope uses owner −1 as a registration key. For each scope the host resolves
-the definition's requirement set with the same context and subject. The
-caller supplies team-map iteration order to `Fill`. The host exposes one
-local-player query for the manager and global lookups. Human notification
-text and location searches are excluded. The standalone destructor invokes
-teardown to avoid leaving callbacks into a destroyed manager. Saved-game
-serialization and integration with the turn driver are outside this change.
-No direct random draw was found in this manager. Effects may consume RNG.
+The host supplies converted configuration, definition hashes, additional
+requirement sets, world signals and diplomacy. Game scope uses owner −1.
+The host resolves the same context and subject for each set. Supply team-map
+iteration order to `Fill`. Saved-game serialization and full match shutdown
+remain external. No direct random draw was found in the manager or the
+conditions above. Effects may consume RNG.

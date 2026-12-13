@@ -11,8 +11,17 @@ its requirement sets have been released. Supply the enabled definitions
 before manager initialization and call `InitializePlayer` with the initialized
 players. The host recognizes the stock DEFEAT_DEFAULT hash. It resolves
 UNIT_SETTLER in the starting unit definitions, assuming unique hashes.
-Other sets come from `other_set`. The default test reads current city and
-unit records, peak counts, delayed deaths and resolved maximum damage.
+The default test reads current city and unit records, peak counts, delayed
+deaths and resolved maximum damage. Defeat notices read the same roster,
+including capital flags and unit locations.
+
+For the stock time defeat, set `game.victory` to this manager before
+registration so the inverse score condition reads its enabled flags.
+For diplomatic victory, bind `diplomatic_points.stats[id]` to each living
+teammate's [Stats](stats.md) object and set `diplomatic_points.required`
+if it differs from 20. Missing stats for a queried living member raise an
+error. Forward the player activation begin signal to `player_begin.Emit(id)`.
+Other sets come from `other_set`.
 
 In the founding world's dispatch hook, forward `Step::delayed_death` to
 `UnitDestroyed`. In the transfer world's signal hook, forward

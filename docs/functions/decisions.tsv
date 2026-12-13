@@ -3,15 +3,30 @@ rva	implementation	test	status	limits
 0x2006720	c6::NotificationTarget::operator==	tests/improvement_capture.cpp test_pairing	implemented	Compares owner, ID and type.
 0x208e9e0	c6::NotificationTarget::IsValid	tests/discovery.cpp units, tests/blocking.cpp test_component_ids	implemented	Owner and ID validation independent of type
 0x20a8dc0	c6::victory::DefeatUnit::IsDead	tests/victory.cpp CheckRoster	implemented	Resolved damage threshold
+0x237a840	c6::victory::GameTurnMaxReached::IsTurnLimitReached	tests/elimination.cpp test_turn_limit	implemented	Resolved game subject, current and configured end turn
+0x237a8a0	c6::victory::GameTurnMaxReached::OnInitialize	tests/elimination.cpp test_turn_limit	implemented	Player begin signal supplied
+0x237a950	c6::victory::GameTurnMaxReached::~GameTurnMaxReached	tests/elimination.cpp test_turn_limit	implemented	Unsubscribe on release
+0x237a9d0	c6::victory::GameTurnMaxReached::Test	tests/elimination.cpp test_turn_limit	implemented	-
+0x237a9e0	c6::victory::GameTurnMaxReached::OnGameTurnIncremented	tests/elimination.cpp test_turn_limit	implemented	-
+0x237aa10	c6::victory::GameVictoryEnabled::OnInitialize	tests/victory.cpp CheckVictoryEnabled	implemented	Resolved definition hash. Constant result adapted to SimpleRequirement inversion.
 0x237d3e0	c6::victory::PlayerDefaultDefeat::OnInitialize	tests/victory.cpp CheckRoster, CheckDefaultDefeat	implemented	Resolved arguments and subject ID. PlayerDefaultDefeat::Bind installs the subscriptions.
 0x237d770	c6::victory::PlayerDefaultDefeat::Leaf::~Leaf	tests/victory.cpp CheckDefaultDefeat	implemented	City then unit unsubscription when the leaf is released
 0x237d810	c6::victory::PlayerDefaultDefeat::Test	tests/victory.cpp CheckRoster	implemented	Caller supplies current roster and historical peaks
 0x237da90	c6::victory::PlayerDefaultDefeat::Leaf::OnCityDestroyed	tests/victory.cpp CheckDefaultDefeat	implemented	Evaluates the stock defeat on matching victims
 0x237dac0	c6::victory::PlayerDefaultDefeat::Leaf::OnUnitDestroyed	tests/victory.cpp CheckDefaultDefeat	implemented	Evaluates the stock defeat on matching victims
+0x23f3e80	c6::victory::TeamDiplomaticVictory::GetProgress	tests/elimination.cpp test_diplomatic_victory	implemented	Live team lookup and supplied Stats for living members
+0x23f3f80	c6::victory::TeamDiplomaticVictory::OnInitialize	tests/elimination.cpp test_diplomatic_victory	implemented	Resolved team ID and supplied player begin signal
+0x23f4070	c6::victory::TeamDiplomaticVictory::~TeamDiplomaticVictory	tests/elimination.cpp test_diplomatic_victory	implemented	Unsubscribe on release
+0x23f40f0	c6::victory::TeamDiplomaticVictory::Test	tests/elimination.cpp test_diplomatic_victory	implemented	Supplied threshold and per-player Stats
+0x23f41e0	c6::victory::TeamDiplomaticVictory::OnDiplomaticVPEarned	tests/elimination.cpp test_diplomatic_victory	implemented	Gameplay slots
+0x23ffc90	c6::victory::GameTurnMaxReached::OnInitialize	tests/elimination.cpp test_turn_limit, test_time_defeat	implemented	Begin callback ignores player ID
 0x2400440	c6::victory::PlayerDefaultDefeat::OnInitialize	tests/victory.cpp CheckRoster	implemented	First exact unit name in collection order
+0x2400580	c6::victory::PlayerDefaultDefeat::Bind	tests/victory.cpp CheckDefaultDefeat	implemented	City signal forwards the victim while bound
+0x2400660	c6::victory::PlayerDefaultDefeat::Bind	tests/victory.cpp CheckDefaultDefeat	implemented	Unit signal forwards the victim while bound
 0x2400670	c6::victory::PlayerDefaultDefeat::Test	tests/victory.cpp CheckRoster	implemented	City survival predicate
 0x2400680	c6::victory::PlayerDefaultDefeat::Test	tests/victory.cpp CheckRoster	implemented	Typed unit survival predicate
 0x24006c0	c6::victory::PlayerDefaultDefeat::Test	tests/victory.cpp CheckRoster	implemented	Wildcard unit survival predicate
+0x241aa60	c6::victory::TeamDiplomaticVictory::OnInitialize	tests/elimination.cpp test_diplomatic_victory	implemented	Begin callback takes the resolved player ID
 0x2722dd0	c6::Notification::IsDismissed	tests/blocking.cpp test_initialization	implemented	Dismissal flag.
 0x2722e10	c6::Notification::GetID	tests/blocking.cpp test_initialization	implemented	Component field widths retained.
 0x27a9f20	c6::UnitCounts::UnitCounts	tests/blocking.cpp test_unit_counts	implemented	Zero initialization of all four counters
@@ -22,7 +37,7 @@ rva	implementation	test	status	limits
 0x295c6e0	c6::victory::Find	tests/victory.cpp CheckSetup	implemented	Defeat index or unsigned type hash for dense unique definitions
 0x295c8e0	c6::victory::VictoryManager::HandleTeamVictory	tests/victory.cpp CheckVictory	implemented	Index-only victory lookup folded into the bounds check
 0x2a31aa0	c6::victory::VictoryManager::VictoryManager	tests/victory.cpp CheckSetup	implemented	-
-0x2a31af0	c6::victory::VictoryManager::~VictoryManager	tests/victory.cpp CheckSetup	partial	Adds explicit teardown at destruction. Only explicit teardown is asserted.
+0x2a31af0	c6::victory::VictoryManager::~VictoryManager	tests/victory.cpp CheckDestruction	implemented	Reverse release within victories then defeats, player registration last
 0x2a31b30	c6::victory::VictoryManager::Initialize	tests/victory.cpp CheckSetup, CheckVictory	implemented	Configuration overrides supplied as optional booleans
 0x2a31db0	c6::victory::VictoryManager::IsInitialized	tests/victory.cpp CheckSetup	implemented	-
 0x2a31dc0	c6::victory::VictoryManager::Uninitialize	tests/victory.cpp CheckSetup, CheckVictory	implemented	-
@@ -32,7 +47,7 @@ rva	implementation	test	status	limits
 0x2a32d40	c6::victory::VictoryManager::IsDefeatEnabled	tests/victory.cpp CheckSetup	implemented	-
 0x2a32d90	c6::victory::VictoryManager::IsVictoryEnabled	tests/victory.cpp CheckSetup	implemented	-
 0x2a32de0	c6::victory::VictoryManager::RetirePlayer	tests/victory.cpp CheckDefeat	implemented	-
-0x2a32df0	c6::victory::VictoryManager::HandlePlayerDefeat	tests/victory.cpp CheckDefeat, CheckDefaultDefeat	partial	Omits human defeat notifications and location searches. Uses one local-player query.
+0x2a32df0	c6::victory::VictoryManager::HandlePlayerDefeat	tests/victory.cpp CheckDefeat, CheckDefaultDefeat, CheckNotices, tests/elimination.cpp test_victory	implemented	Host delivers typed notifications and diplomacy requests. Localization external.
 0x2a33790	c6::victory::VictoryManager::GetWinningTeam	tests/victory.cpp CheckSetup, CheckVictory	implemented	-
 0x2a337a0	c6::victory::VictoryManager::SetWinningTeam	tests/victory.cpp CheckVictory	implemented	-
 0x2a337c0	c6::victory::VictoryManager::HandleTeamVictory	tests/victory.cpp CheckVictory	implemented	Alive majors, requirement sets and event delivery supplied
@@ -43,10 +58,10 @@ rva	implementation	test	status	limits
 0x2a33e00	c6::victory::VictoryManager::HandleGlobalDefeat	tests/victory.cpp CheckGlobalDefeat	implemented	Host supplies alive majors and handles individual elimination
 0x2a340b0	c6::victory::VictoryManager::Fill	tests/victory.cpp CheckVictory	implemented	Caller supplies team-map order
 0x2a34340	c6::victory::VictoryManager::Initialize	tests/victory.cpp CheckSetup	implemented	Player registration callback
-0x2a34420	c6::victory::VictoryManager::Bind	tests/victory.cpp CheckGlobalDefeat	partial	Global defeat callback tested only with a met set
+0x2a34420	c6::victory::VictoryManager::Bind	tests/victory.cpp CheckGlobalDefeat	implemented	Null, unmet and met global defeat callbacks
 0x2a34460	c6::victory::VictoryManager::InitializePlayer	tests/victory.cpp CheckSetup, CheckVictory	implemented	Existing team predicate
 0x2a34540	c6::victory::VictoryManager::Bind	tests/victory.cpp CheckVictory	implemented	Team victory callback
-0x2a34650	c6::victory::VictoryManager::Bind	tests/victory.cpp CheckDefeat, CheckDefaultDefeat	partial	Player defeat callback tested with met and unmet sets. Null tested only on team callback.
+0x2a34650	c6::victory::VictoryManager::Bind	tests/victory.cpp CheckDefeat, CheckDefaultDefeat	implemented	Null, unmet and met player defeat callbacks
 0x2a34690	c6::victory::VictoryManager::Lookup	tests/victory.cpp CheckSetup, CheckDefeat	implemented	Defeat owner and index predicate
 0x2a346b0	c6::victory::VictoryManager::Lookup	tests/victory.cpp CheckSetup, CheckVictory	implemented	Victory owner and index predicate
 0x2a346d0	c6::victory::VictoryManager::CullRequirements	tests/victory.cpp CheckSetup	implemented	Defeat removal predicate

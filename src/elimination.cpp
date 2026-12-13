@@ -164,7 +164,7 @@ const Player* World::GetValidPlayer(Id id) const {
     player = {id, slot.team, slot.IsMajor(),
               game.players[id].initialized && slot.civilization != initialization::none,
               slot.level == initialization::barbarian, slot.level == initialization::free_cities,
-              IsAlive(id), WasEverAlive(id), slot.IsHuman()};
+              IsAlive(id), WasEverAlive(id), slot.IsHuman(), slot.IsMinor()};
     return &player;
 }
 
@@ -180,6 +180,7 @@ std::span<const Player* const> World::GetAliveMajors() const {
     return majors_;
 }
 
+// Linux XP2 RVA 0x2667920
 Id World::GetLocalPlayer() const { return game.processor.local_player; }
 
 bool World::HasMet(Id observer, Id player) const {
@@ -225,7 +226,7 @@ Unsubscribe World::SubscribeUnitDestroyed(std::function<void(const victory::Defe
 
 static victory::DefeatUnit unit_view(const initialization::StartingUnit& unit) {
     return {unit.owner, unit.type, unit.health.damage, unit.operations.IsDelayedDeath(),
-            unit.health.max_damage};
+            unit.health.max_damage, unit.operations.location};
 }
 
 void World::UnitDestroyed(const initialization::StartingUnit& unit) {
@@ -250,7 +251,8 @@ const victory::DefeatRoster* World::GetRoster(Id id) const {
         peak_cities = static_cast<Id>(it->second.peak);
         for (Id key : game.players[id].city_order) {
             const auto& city = it->second.cities.at(key);
-            cities_.push_back({id, city.queue.effects.delayed_death});
+            cities_.push_back({id, city.queue.effects.delayed_death, city.identity.location,
+                               city.identity.capital});
         }
     }
     if (auto it = world.grants.players.find(id); it != world.grants.players.end()) {
@@ -264,6 +266,35 @@ const victory::DefeatRoster* World::GetRoster(Id id) const {
 
 std::shared_ptr<victory::RequirementSet> World::GetRequirementSet(
         victory::Scope scope, Id owner, Id type) {
+    if (scope == victory::Scope::Game &&
+        defeats.at(type).type_hash == initialization::MakeHash("DEFEAT_TIME")) {
+        auto definition = std::make_shared<requirements::SetDefinition>();
+        definition->members = {"TIME_DEFEAT_SCORE_DISABLED", "TIME_DEFEAT_MAX_TURN_REACHED"};
+        auto set = std::make_shared<requirements::TestAll>();
+        set->Initialize({definition, {}, {}, [&](const auto&, const auto&, auto name) -> requirements::Leaf {
+            if (name == "TIME_DEFEAT_SCORE_DISABLED") {
+                auto disabled = std::make_shared<victory::GameVictoryEnabled>(
+                    game.victory, initialization::MakeHash("VICTORY_SCORE"));
+                disabled->Initialize({std::make_shared<requirements::Definition>(1, true)});
+                return disabled;
+            }
+            auto limit = std::make_shared<victory::GameTurnMaxReached>(&game, player_begin);
+            limit->Initialize({std::make_shared<requirements::Definition>()});
+            return limit;
+        }});
+        return set;
+    }
+    if (scope == victory::Scope::Team &&
+        victories.at(type).type_hash == initialization::MakeHash("VICTORY_DIPLOMATIC")) {
+        auto leaf = std::make_shared<victory::TeamDiplomaticVictory>(
+            game, owner, player_begin, diplomatic_points);
+        if (!leaf->Initialize({std::make_shared<requirements::Definition>()})) return {};
+        auto definition = std::make_shared<requirements::SetDefinition>();
+        definition->members = {"DIPLOMATIC_VICTORY_REQUIREMENT"};
+        auto set = std::make_shared<requirements::TestAll>();
+        set->Initialize({definition, {}, {}, [&](const auto&, const auto&, auto) { return leaf; }});
+        return set;
+    }
     if (scope == victory::Scope::Player &&
         defeats.at(type).type_hash == initialization::MakeHash("DEFEAT_DEFAULT")) {
         // The stock requirement looks up just one unit name.

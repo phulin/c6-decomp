@@ -1,6 +1,9 @@
 #include "c6/victory.hpp"
+#include "c6/initialization.hpp"
+#include "c6/stats.hpp"
 
 #include <algorithm>
+#include <stdexcept>
 #include <utility>
 
 namespace c6::victory {
@@ -22,6 +25,28 @@ void ReadProgress(const RequirementSet& set, std::int32_t& current, std::int32_t
         current = 0;
         total = 0;
     }
+}
+
+PlotCoord DefeatLocation(const DefeatRoster* roster) {
+    if (!roster) return PlotCoord::Default();
+    auto location = PlotCoord::Default();
+    const auto capital = std::ranges::find(roster->cities, true, &DefeatCity::capital);
+    if (capital != roster->cities.end()) location = capital->location;
+    // Both fallback loops are guarded by Units::GetCount, including the
+    // search through cities. Delayed victims still have locations here.
+    if (!location.IsValid() && !roster->units.empty()) {
+        for (const auto& city : roster->cities) {
+            location = city.location;
+            if (location.IsValid()) break;
+        }
+    }
+    if (!location.IsValid() && !roster->units.empty()) {
+        for (const auto& unit : roster->units) {
+            location = unit.location;
+            if (location.IsValid()) break;
+        }
+    }
+    return location;
 }
 
 void DetachAll(auto& entries) {
@@ -152,6 +177,7 @@ std::shared_ptr<RequirementSet> PlayerDefaultDefeat::Bind(
     auto leaf = std::make_shared<Leaf>(*this, host);
     const std::weak_ptr weak = leaf;
     if (!ignore_cities_) {
+        // Linux XP2 RVA 0x2400580
         leaf->city = host.SubscribeCityDestroyed([weak](const DefeatCity* city) {
             if (auto live = weak.lock()) {
                 live->OnCityDestroyed(city);
@@ -159,6 +185,7 @@ std::shared_ptr<RequirementSet> PlayerDefaultDefeat::Bind(
         });
     }
     if (!ignore_units_) {
+        // Linux XP2 RVA 0x2400660
         leaf->unit = host.SubscribeUnitDestroyed([weak](const DefeatUnit* unit) {
             if (auto live = weak.lock()) {
                 live->OnUnitDestroyed(unit);
@@ -180,7 +207,18 @@ VictoryManager::VictoryManager(VictoryEffects& effects) : effects_(effects) {}
 
 // Linux XP2 RVA 0x2a31af0
 VictoryManager::~VictoryManager() {
-    Uninitialize();
+    // Unlike Uninitialize, vector destruction releases each handle and its
+    // shared set together, in reverse order, before the player signal.
+    for (auto* entries : {&victories_, &defeats_}) {
+        while (!entries->empty()) {
+            entries->back().unsubscribe();
+            entries->pop_back();
+        }
+    }
+    saved_.clear();
+    enabled_victories_.clear();
+    enabled_defeats_.clear();
+    if (unsubscribe_player_) unsubscribe_player_();
 }
 
 // Linux XP2 RVA 0x2a31b30
@@ -230,17 +268,27 @@ void VictoryManager::Bind(Scope scope, Id owner, Id type) {
     if (!set) {
         return;
     }
-    // Linux XP2 RVA 0x2a34420 (global), 0x2a34650 (player), 0x2a34540 (team)
-    auto unsubscribe = set->Subscribe([this, scope, owner, type](const RequirementSet* changed) {
-        if (!changed || !changed->IsMet()) {
-            return;
-        }
-        switch (scope) {
-        case Scope::Game: HandleGlobalDefeat(type); break;
-        case Scope::Player: HandlePlayerDefeat(owner, type); break;
-        case Scope::Team: HandleTeamVictory(owner, type); break;
-        }
-    });
+    Unsubscribe unsubscribe;
+    switch (scope) {
+    case Scope::Game:
+        // Linux XP2 RVA 0x2a34420
+        unsubscribe = set->Subscribe([this, type](const RequirementSet* changed) {
+            if (changed && changed->IsMet()) HandleGlobalDefeat(type);
+        });
+        break;
+    case Scope::Player:
+        // Linux XP2 RVA 0x2a34650
+        unsubscribe = set->Subscribe([this, owner, type](const RequirementSet* changed) {
+            if (changed && changed->IsMet()) HandlePlayerDefeat(owner, type);
+        });
+        break;
+    case Scope::Team:
+        // Linux XP2 RVA 0x2a34540
+        unsubscribe = set->Subscribe([this, owner, type](const RequirementSet* changed) {
+            if (changed && changed->IsMet()) HandleTeamVictory(owner, type);
+        });
+        break;
+    }
     const bool team = scope == Scope::Team;
     auto& entries = team ? victories_ : defeats_;
     entries.push_back({owner, type, std::move(set), std::move(unsubscribe),
@@ -423,13 +471,21 @@ void VictoryManager::HandlePlayerDefeat(Id player, Id defeat) {
 
     bool request_session = false;
     if (subject->ever_alive) {
+        const auto location = DefeatLocation(effects_.GetRoster(player));
         for (const auto* observer : effects_.GetAlive()) {
             const Id id = observer->id;
-            if (id != player && observer->human && effects_.HasMet(id, player)) {
+            if (id == player || !observer->human) continue;
+            using Kind = DefeatNotice::Kind;
+            DefeatNotice notice{id, Kind::Unknown};
+            if (effects_.HasMet(id, player)) {
                 const bool at_war = effects_.IsAtWarWith(id, player);
                 const bool local = id == effects_.GetLocalPlayer();
                 request_session |= at_war && local;
+                notice = {id, Kind::Known, location, player, true, at_war && !local};
+            } else if (subject->minor) {
+                notice.kind = Kind::UnknownCityState;
             }
+            if (effects_.notify_defeat) effects_.notify_defeat(notice);
         }
     }
 
@@ -455,6 +511,7 @@ void VictoryManager::HandlePlayerDefeat(Id player, Id defeat) {
     effects_.PlayerDefeated(player, defeat);
     effects_.Report(Event::PlayerDefeated, player, defeat);
     if (request_session) {
+        // Globals -> Game::Instance -> Player::Manager, read after dispatch.
         effects_.RequestSession(player, effects_.GetLocalPlayer(), 0x07ad627c);
     }
 }
@@ -472,6 +529,99 @@ void VictoryManager::HandleGlobalDefeat(Id defeat) {
     for (const auto* player : snapshot) {
         HandlePlayerDefeat(player->id, defeat);
     }
+}
+
+// Linux XP2 RVA 0x237a840
+requirements::State GameTurnMaxReached::IsTurnLimitReached() const {
+    if (!game_) return requirements::NotMet;
+    const Id current = game_->GetCurrentGameTurn();
+    const Id end = game_->GetGameEndTurn();
+    if (end <= 0) return requirements::NeverMet;
+    return current >= end ? requirements::AlwaysMet : requirements::NotMet;
+}
+
+// Linux XP2 RVA 0x237a8a0
+bool GameTurnMaxReached::OnInitialize(const requirements::Parameters&) {
+    if (unsubscribe_) unsubscribe_();
+    // Linux XP2 RVA 0x23ffc90
+    unsubscribe_ = begin_.Subscribe([this](Id) { OnGameTurnIncremented(); });
+    return true;
+}
+
+// Linux XP2 RVA 0x237a950
+GameTurnMaxReached::~GameTurnMaxReached() {
+    if (unsubscribe_) unsubscribe_();
+}
+
+// Linux XP2 RVA 0x237a9d0
+requirements::State GameTurnMaxReached::Test() {
+    return IsTurnLimitReached();
+}
+
+// Linux XP2 RVA 0x237a9e0
+void GameTurnMaxReached::OnGameTurnIncremented() {
+    Invalidate();
+}
+
+// Linux XP2 RVA 0x237aa10
+bool GameVictoryEnabled::OnInitialize(const requirements::Parameters&) {
+    result_ = hash_ && manager_ && manager_->IsVictoryEnabled(static_cast<Id>(hash_))
+        ? requirements::AlwaysMet : requirements::NeverMet;
+    return true;
+}
+
+std::optional<Id> TeamDiplomaticVictory::LivingPlayerPoints(Id player) const {
+    if (static_cast<std::uint32_t>(player) >= points_.stats.size() ||
+        !game_.GetPlayer(player) || !game_.turn_state(player).IsAlive()) return {};
+    const auto* stats = points_.stats[player];
+    if (!stats) throw std::logic_error("missing diplomatic victory stats for living teammate");
+    return stats->GetDiplomaticVictoryPoints() >> 8;
+}
+
+// Linux XP2 RVA 0x23f3e80
+bool TeamDiplomaticVictory::GetProgress(Id& current, Id& total) const {
+    if (team_ == none) return false;
+    const auto* members = game_.GetTeamPlayers(team_);
+    if (!members) return false;
+    current = 0;
+    total = points_.required;
+    for (Id player : *members) {
+        if (const auto value = LivingPlayerPoints(player)) current = std::max(current, *value);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x23f3f80
+bool TeamDiplomaticVictory::OnInitialize(const requirements::Parameters&) {
+    if (team_ == none) return false;
+    if (unsubscribe_) unsubscribe_();
+    // Linux XP2 RVA 0x241aa60
+    unsubscribe_ = begin_.Subscribe([this](Id player) { OnDiplomaticVPEarned(player); });
+    return true;
+}
+
+// Linux XP2 RVA 0x23f4070
+TeamDiplomaticVictory::~TeamDiplomaticVictory() {
+    if (unsubscribe_) unsubscribe_();
+}
+
+// Linux XP2 RVA 0x23f40f0
+requirements::State TeamDiplomaticVictory::Test() {
+    if (team_ == none) return requirements::NeverMet;
+    const auto* members = game_.GetTeamPlayers(team_);
+    if (!members) return requirements::NotMet;
+    const Id required = points_.required;
+    for (Id player : *members) {
+        const auto value = LivingPlayerPoints(player);
+        if (value && *value >= required) return requirements::AlwaysMet;
+    }
+    return requirements::NotMet;
+}
+
+// Linux XP2 RVA 0x23f41e0
+void TeamDiplomaticVictory::OnDiplomaticVPEarned(Id player) {
+    if (static_cast<std::uint32_t>(player) < points_.stats.size() &&
+        game_.GetPlayer(player) && game_.GetTeam(player) == team_) Invalidate();
 }
 
 } // namespace c6::victory

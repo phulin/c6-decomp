@@ -1,7 +1,9 @@
 #pragma once
 
+#include "c6/geometry.hpp"
 #include "c6/requirements.hpp"
 
+#include <array>
 #include <cstdint>
 #include <functional>
 #include <memory>
@@ -9,6 +11,9 @@
 #include <span>
 #include <string_view>
 #include <vector>
+
+namespace c6::initialization { struct Initializer; }
+namespace c6::stats { struct Stats; }
 
 namespace c6::victory {
 
@@ -41,6 +46,7 @@ struct Player {
     bool alive = true;
     bool ever_alive = true;
     bool human = false;
+    bool minor = !major && !barbarian && !free_cities;
 };
 
 struct Progress {
@@ -57,6 +63,8 @@ using requirements::RequirementSet;
 struct DefeatCity {
     Id owner;
     bool delayed_death = false;
+    PlotCoord location = PlotCoord::Default();
+    bool capital = false;
 };
 
 struct DefeatUnit {
@@ -65,6 +73,7 @@ struct DefeatUnit {
     std::int32_t damage;
     bool delayed_death = false;
     std::optional<std::int32_t> max_damage{};
+    PlotCoord location = PlotCoord::Default();
 
     [[nodiscard]] std::int32_t GetMaxDamage(std::int32_t combat_max_hit_points) const;
     [[nodiscard]] bool IsDead(std::int32_t combat_max_hit_points) const;
@@ -77,6 +86,19 @@ struct DefeatRoster {
     std::int32_t peak_units;
     std::span<const DefeatCity> cities;
     std::span<const DefeatUnit> units;
+};
+
+struct DefeatNotice {
+    enum class Kind { Known, Unknown, UnknownCityState };
+    static constexpr std::uint32_t type = 0x85ace716;
+    Id recipient;
+    Kind kind;
+    PlotCoord location = PlotCoord::Default();
+    // Only the known-player variant carries the three additional values.
+    Id player = none;
+    bool met = false;
+    bool remote_war = false;
+    bool operator==(const DefeatNotice&) const = default;
 };
 
 class DefeatEffects {
@@ -124,10 +146,12 @@ public:
     std::vector<Defeat> defeats;
     std::vector<Victory> victories;
     bool world_builder = false;
+    std::function<void(const DefeatNotice&)> notify_defeat{};
 
     virtual Unsubscribe SubscribePlayer(std::function<void(const Player&)> added) = 0;
     virtual std::shared_ptr<RequirementSet> GetRequirementSet(Scope scope, Id owner, Id type) = 0;
     virtual const Player* GetValidPlayer(Id player) const = 0;
+    virtual const DefeatRoster* GetRoster(Id subject) const = 0;
     virtual std::span<const Player* const> GetAlive() const = 0;
     virtual std::span<const Player* const> GetAliveMajors() const = 0;
     virtual Id GetLocalPlayer() const = 0;
@@ -199,6 +223,65 @@ private:
     bool MultipleTeams(std::optional<Id> defeated) const;
     static std::shared_ptr<RequirementSet> Lookup(
         const std::vector<Binding>& entries, Id owner, Id type);
+};
+
+// Resolved game subject and player begin signal (+0x990). The signal may
+// release the last owner of a condition during synchronous dispatch.
+class GameTurnMaxReached final : public requirements::SimpleRequirement {
+public:
+    GameTurnMaxReached(const initialization::Initializer* game, requirements::Signal<Id>& begin)
+        : game_(game), begin_(begin) {}
+    ~GameTurnMaxReached() override;
+    bool OnInitialize(const requirements::Parameters&) override;
+    [[nodiscard]] requirements::State IsTurnLimitReached() const;
+    requirements::State Test() override;
+    void OnGameTurnIncremented();
+
+private:
+    const initialization::Initializer* game_;
+    requirements::Signal<Id>& begin_;
+    Unsubscribe unsubscribe_;
+};
+
+// Adapt the native constant requirement to the shared leaf interface.
+// Cache its raw result once. SimpleRequirement applies definition inversion.
+class GameVictoryEnabled final : public requirements::SimpleRequirement {
+public:
+    GameVictoryEnabled(const VictoryManager* manager, std::uint64_t victory_hash)
+        : manager_(manager), hash_(victory_hash) {}
+    bool OnInitialize(const requirements::Parameters&) override;
+    requirements::State Test() override { return result_; }
+
+private:
+    const VictoryManager* manager_;
+    std::uint64_t hash_;
+    requirements::State result_ = requirements::NeverMet;
+};
+
+struct DiplomaticPoints {
+    Id required = 20;
+    std::array<const stats::Stats*, 64> stats{};
+};
+
+class TeamDiplomaticVictory final : public requirements::SimpleRequirement {
+public:
+    // Team is the resolved ITeamInterface result, or none for missing subjects.
+    TeamDiplomaticVictory(const initialization::Initializer& game, Id team,
+                          requirements::Signal<Id>& begin, const DiplomaticPoints& points)
+        : game_(game), team_(team), begin_(begin), points_(points) {}
+    ~TeamDiplomaticVictory() override;
+    bool OnInitialize(const requirements::Parameters&) override;
+    bool GetProgress(Id& current, Id& total) const override;
+    requirements::State Test() override;
+    void OnDiplomaticVPEarned(Id player);
+
+private:
+    const initialization::Initializer& game_;
+    Id team_;
+    requirements::Signal<Id>& begin_;
+    const DiplomaticPoints& points_;
+    Unsubscribe unsubscribe_;
+    std::optional<Id> LivingPlayerPoints(Id player) const;
 };
 
 } // namespace c6::victory

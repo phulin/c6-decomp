@@ -1,4 +1,5 @@
 rva	implementation	test	status	limits
+0x2667920	c6::elimination::World::GetLocalPlayer	tests/elimination.cpp test_victory	implemented	Local player held on the live processor
 0x2a59930	c6::elimination::World::GetCapitalCity	tests/elimination.cpp test_spies	implemented	Initializer city order
 0x2af1870	c6::elimination::Captivity::OnPlayerDestroyed	tests/elimination.cpp test_spies	implemented	-
 0x2af2ac0	c6::elimination::Captivity::AddCapturedSpy	tests/elimination.cpp test_spies	implemented	Resolved citizen name index
