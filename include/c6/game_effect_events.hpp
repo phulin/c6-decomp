@@ -4,6 +4,7 @@
 #include "c6/modifiers.hpp"
 
 namespace c6 { struct NotificationTarget; struct WorkerCityID; }
+namespace c6::found_city { struct Record; }
 namespace c6::initialization { struct StartingUnit; struct Player; }
 namespace c6::diplomacy { struct DiplomaticRelations; enum class RelationSignal; }
 namespace c6::requirements { struct CitySignals; }
@@ -53,7 +54,7 @@ public:
 
 struct AllianceEffects {
     ModifierSystem& system;
-    const diplomacy::DiplomaticRelations& relations;
+    diplomacy::DiplomaticRelations& relations;
     std::function<Object(const collections::AllianceReference&)> make_object;
     struct Row { Id type, minimum_level; std::string modifier; };
     std::vector<Row> rows{};
@@ -71,6 +72,12 @@ struct EventRules {
     std::vector<TraitRow> traits{};
     std::map<Hash, Hash> inherit_from{};
     std::optional<Hash> barbarian_leader{};
+    std::map<Id, std::string> agenda_types{};
+    std::map<std::string, Names> agenda_traits{};
+    std::map<Hash, std::string> moment_commemorations{};
+    std::map<std::string, Names> compliments{};
+    struct GreatWork { Hash hash; Names modifiers; };
+    std::map<Id, GreatWork> great_works{};
     enum class Target { player, district, wonder, unit, military, city };
     std::map<std::pair<Id, Target>, Names> actions{};
 };
@@ -90,6 +97,10 @@ public:
     void OnAllianceLeveled_ReapplyGameEffects(AllianceEffects&, Id first, Id second, Id new_level);
     void BindPlayerInitialization(EventRules&, collections::Roster&);
     void OnPlayerInitialized_AttachGameEffects(EventRules&, const initialization::Player*);
+    void OnPlayerAgendaAdded_AttachGameEffects(EventRules&, const initialization::Player*, Id agenda, Id visibility);
+    void OnPrideMomentComplimented_AttachGameEffects(EventRules&, Id moment, Id type, Id player, Id recipient);
+    void OnGreatWorkAdded_AttachGameEffects(EventRules&, const found_city::Record*, Id work);
+    void OnGreatWorkRemoved_DetachGameEffects(EventRules&, const found_city::Record*, Id work);
     void OnGameStarted_AttachGameEffects(EventRules&);
     void BindAnnexation(EventRules&, requirements::CitySignals&);
     void OnPlotAnnexed_ReapplyGameEffects(EventRules&, const Map::Plot&, WorkerCityID old_city);
@@ -103,32 +114,7 @@ private:
     std::vector<Unsubscribe> handles_;
     std::map<std::uint64_t, Movement> unit_events_;
     std::map<Id, Movement> player_events_;
-
-#if 0 // XP2 scaffold
-// GameEffects::GameEventHandler
-public:
-    // XP2 declaration 0x23de2b0  stock wiring
-    GameEventHandler(GameEffects::Instance & gameEffects);
-    // No separate body
-    GameEventHandler(const GameEffects::GameEventHandler &);
-    // No separate body
-    GameEventHandler(GameEffects::GameEventHandler &&);
-    // XP2 declaration 0x23e7cf0
-    ~GameEventHandler();
-    // No separate body
-    GameEffects::GameEventHandler & operator=(const GameEffects::GameEventHandler &);
-    // No separate body
-    GameEffects::GameEventHandler & operator=(GameEffects::GameEventHandler &&);
-protected:
-    // XP2 declaration 0x23e2db0  stock conditional
-    void OnPlayerAgendaAdded_AttachGameEffects(const GameEffects::PlayerReference & player, GameCore::AgendaTypes agenda, GameCore::DiplomaticVisibilityTypes visibility);
-    // XP2 declaration 0x23e6ff0
-    void OnPrideMomentComplimented_AttachGameEffects(int momentID, GameCore::MomentTypes momentType, GameCore::PlayerTypes player, GameCore::PlayerTypes recipient);
-    // XP2 declaration 0x23e77a0
-    void OnGreatWorkAdded_AttachGameEffects(GameCore::City::Instance * pkCity, GameCore::GreatWorkTypes eGreatWork);
-    // XP2 declaration 0x23e7a70
-    void OnGreatWorkRemoved_DetachGameEffects(GameCore::City::Instance * pkCity, GameCore::GreatWorkTypes eGreatWork);
-#endif // XP2 scaffold
+    Unsubscribe unit_moved_, player_moved_;
 };
 
 } // namespace c6::modifiers

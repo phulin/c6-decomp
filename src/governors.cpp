@@ -625,7 +625,9 @@ bool Governors::PromoteGovernor(Int type, Int promotion) {
         grant_favor(*this, g);
         if (auto* signals = game_signals(*this)) signals->governor_promoted.Emit(&g, promotion);
         if (events.signal) events.signal(Signal::promoted, g, nullptr, promotion);
-        OnGovernorPromoted(g, promotion);
+        if (auto* signals = game_signals(*this); signals && !signals->governor_promoted_effect.Empty())
+            signals->governor_promoted_effect.Emit(*this, &g, promotion);
+        else OnGovernorPromoted(g, promotion);
         report(*this, 0x8c6b2399, type, unassigned, promotion);
         return true;
     }
@@ -723,7 +725,9 @@ void Governors::UnassignGovernor(Instance& g, bool silent, bool removed) {
     g.SetEstablished(*this, false);
     if (auto* city = g.GetAssignedCity(*this)) {
         if (events.signal) events.signal(Signal::removed, g, city, -1);
-        OnGovernorRemovedFromCity(g, *city);
+        if (auto* signals = game_signals(*this); signals && !signals->governor_removed_effect.Empty())
+            signals->governor_removed_effect.Emit(*this, &g, city);
+        else OnGovernorRemovedFromCity(g, *city);
         g.ClearAssignedCityID();
         sync();
         city->identity.DoGovernorChanged(world);
@@ -831,7 +835,9 @@ void Instance::SetEstablished(Governors& m, bool value) {
     auto* city = GetAssignedCity(m);
     if (!city) return;
     if (m.events.signal) m.events.signal(Signal::established, *this, city, -1);
-    m.OnGovernorEstablished(*this, *city);
+    if (auto* signals = game_signals(m); signals && !signals->governor_established_effect.Empty())
+        signals->governor_established_effect.Emit(m, this, city);
+    else m.OnGovernorEstablished(*this, *city);
     report(m, 0xdb0807b6, type, city->key());
     notify(m, 0x348a9494, city->key());
 }

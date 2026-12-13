@@ -2,6 +2,7 @@
 
 #include "c6/effect_owners.hpp"
 
+namespace c6::quests { struct CommemorationEffects; }
 namespace c6::great_people { struct GreatPeople; }
 namespace c6::requirements { struct PlotConditions; }
 
@@ -21,6 +22,9 @@ bool UnitComponentLess(const Unit*, const Unit*);
 
 struct GameplayEvents : GameEventHandler {
     GameplayEvents(Objects& objects, ModifierSystem& system) : objects(objects), system(system) {}
+    // All event sources and rule tables must outlive this handler.
+    GameplayEvents(EventRules&, Movement&, collections::Roster&, requirements::CitySignals&,
+                   const great_people::GreatActivation&, AllianceEffects&, quests::CommemorationEffects&);
     Objects& objects;
     ModifierSystem& system;
     // Resolve additional host-defined modifier objects during deletion scans.

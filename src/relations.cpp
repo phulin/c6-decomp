@@ -23,6 +23,9 @@ Int negate(Int value) { return static_cast<Int>(0u - static_cast<Id>(value)); }
 
 void signal(const RelationEffects& e, RelationSignal type, Int a, Int b, Int value) {
     if (e.signal) e.signal(type, a, b, value);
+    if (type == RelationSignal::alliance_started) e.alliance_declared.Emit(a, b, value);
+    if (type == RelationSignal::alliance_ended) e.alliance_ended.Emit(a, b, value);
+    if (type == RelationSignal::alliance_level) e.alliance_leveled.Emit(a, b, value);
 }
 
 void share(const RelationEffects& e, Int a, Int b, bool add) {

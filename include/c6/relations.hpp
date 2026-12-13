@@ -614,6 +614,7 @@ struct RelationEffects {
     std::function<void(WorkerCityID city, Int other)> displace_spies{};
     std::function<Int(Int first, Int second)> same_society{}; // -1 if none.
     visibility::Manager* sight = nullptr;
+    requirements::Signal<Int, Int, Int> alliance_declared{}, alliance_ended{}, alliance_leveled{};
 };
 
 struct DiplomaticRelations : movement::Relations, components::Component {

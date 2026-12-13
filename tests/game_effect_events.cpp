@@ -1,7 +1,10 @@
 #include "c6/game_effect_events.hpp"
 #include "c6/city_requirements.hpp"
 #include "c6/diplomatic_collections.hpp"
+#include "c6/gameplay_events.hpp"
 #include "c6/great_activation.hpp"
+#include "c6/quests.hpp"
+#include "c6/village.hpp"
 #include "c6/player_events.hpp"
 #include "c6/relations.hpp"
 #include "effect_owner_fixture.hpp"
@@ -53,7 +56,8 @@ void movement_signals() {
     {
         GameEventHandler events;
         events.BindMovement(moved);
-        events.Listen([&] { trace += 'X'; });
+        events.Listen([&] { trace += moved.Empty() ? 'X' : '!'; });
+        events.Listen([&] { trace += 'Y'; });
         auto off = events.WhenUnitMoves(unit_lifetime::GetComponentID(a),
             [&](const auto& unit, PlotCoord from, PlotCoord to) {
                 check(&unit == &a && from == PlotCoord{2, 3} && to == PlotCoord{4, 5}, "movement data");
@@ -69,7 +73,7 @@ void movement_signals() {
         moved.Emit(a, {}, {});
         check(trace == "UABA", "unit then owner, independent cancellation");
     }
-    check(trace == "UABAX" && moved.Empty(), "disconnect subscriptions on destruction");
+    check(trace == "UABAXY" && moved.Empty(), "disconnect subscriptions on destruction");
 }
 
 struct HookFixture : OwnerFixture {
@@ -284,6 +288,171 @@ void activation() {
     e.OnGreatPersonActivated_AttachGameEffects(f.rules, state, &unit, 0);
     check(f.trace == "ACDEFGF", "unavailable district, wonder, military and map skip attachment");
 }
+void agenda() {
+    HookFixture f;
+    auto& e = f.events;
+    auto& player = f.game.players[0];
+    auto& rules = f.rules;
+    rules.agenda_types[4] = "known";
+    rules.agenda_traits["known"] = {"missing", "C", "B", "A"};
+    e.OnPlayerAgendaAdded_AttachGameEffects(rules, nullptr, 4, 2);
+    e.OnPlayerAgendaAdded_AttachGameEffects(rules, &player, 4, 2);
+    check(!player.GetModifierObject() && f.trace.empty(), "agenda requires a player who was ever alive");
+    player.ever_alive = true;
+    e.OnPlayerAgendaAdded_AttachGameEffects(rules, &player, 3, 0);
+    const auto owner = player.GetModifierObject();
+    check(owner && f.trace.empty(), "missing agenda still creates the player owner");
+    e.OnPlayerAgendaAdded_AttachGameEffects(rules, &player, 4, -3);
+    check(f.trace == "AC" && f.count(owner) == 2, "ordered agenda trait join continues after failed modifier");
+    for (const auto& modifier : f.system.GetModifiersOwnedBy(owner)) {
+        const auto& def = modifier->GetDefinition();
+        check(def->GetArguments() == ModifierArguments{{"ReasonVisibility", "-3"}} &&
+              f.system.GetModifierDefinition(def->id)->GetArguments().empty(), "visibility is an instance override");
+    }
+    rules.agenda_traits[""] = {"D"};
+    e.OnPlayerAgendaAdded_AttachGameEffects(rules, &player, -1, 6);
+    check(f.trace == "ACD" && !f.gameplay.calls, "absent agenda uses the empty type");
+}
+
+void compliment() {
+    HookFixture f;
+    auto& e = f.events;
+    auto& rules = f.rules;
+    rules.moment_commemorations[5] = "moon";
+    rules.compliments["moon"] = {"F", "A"};
+    for (Id missing = 0; missing < 4; ++missing) {
+        Id args[]{2, 5, 0, 1};
+        args[missing] = -1;
+        e.OnPrideMomentComplimented_AttachGameEffects(rules, args[0], args[1], args[2], args[3]);
+    }
+    e.OnPrideMomentComplimented_AttachGameEffects(rules, 2, 7, 0, 1);
+    rules.moment_commemorations[7] = "unknown";
+    e.OnPrideMomentComplimented_AttachGameEffects(rules, 2, 7, 0, 1);
+    check(f.trace.empty() && !f.game.players[0].GetModifierObject(), "invalid compliment or no matching rows");
+    e.OnPrideMomentComplimented_AttachGameEffects(rules, 2, 5, 0, 1);
+    check(f.trace == "AF" && f.count(f.game.players[0].GetModifierObject()) == 2 &&
+          !f.game.players[1].GetModifierObject() && !f.gameplay.calls, "compliment attaches to sender");
+}
+
+void works() {
+    HookFixture f;
+    auto& e = f.events;
+    auto& rules = f.rules;
+    rules.great_works[4] = {0xdeadbeef, {"C", "A"}};
+    rules.great_works[2] = {31, {}};
+    e.OnGreatWorkAdded_AttachGameEffects(rules, nullptr, 4);
+    e.OnGreatWorkRemoved_DetachGameEffects(rules, nullptr, 4);
+    for (Id type : {-1, 6}) {
+        e.OnGreatWorkAdded_AttachGameEffects(rules, &f.city, type);
+        e.OnGreatWorkRemoved_DetachGameEffects(rules, &f.city, type);
+    }
+    e.OnGreatWorkAdded_AttachGameEffects(rules, &f.city, 2);
+    check(f.objects.pool.GetNextInstanceId() == 1, "invalid or empty work creates no owner on addition");
+    e.OnGreatWorkAdded_AttachGameEffects(rules, &f.city, 4);
+    const auto owner = f.objects.MakeObject(&f.city, 2, 0xdeadbeef);
+    check(f.trace == "AC" && f.count(owner) == 2 && !f.count(f.city.GetModifierObject()), "work uses city subtype and hash");
+    owner->GetOnDestroyed().Subscribe([&](const Object&) { f.trace += '-'; });
+    e.OnGreatWorkRemoved_DetachGameEffects(rules, &f.city, 2);
+    check(f.trace == "AC" && f.count(owner) == 2, "unrelated work remains attached");
+    rules.great_works[4].modifiers.clear();
+    e.OnGreatWorkRemoved_DetachGameEffects(rules, &f.city, 4);
+    check(f.trace == "AC-" && !f.count(owner) && !f.gameplay.calls, "empty query still destroys work owner");
+}
+
+void registration() {
+    HookFixture f;
+    auto& s = f.game.GetSignals();
+    auto& player = f.game.players[0];
+    player.ever_alive = true;
+    GameEventHandler::Movement moved;
+    great_people::GreatPeople people{.individuals = {{0, 0}}};
+    relics::Rules rules;
+    relics::Culture culture{f.gameplay, rules, 31};
+    great_people::GreatActivation activation{people, f.cities, culture};
+    diplomacy::DiplomaticRelations relations{2};
+    diplomacy::PlayerDiplomacy players[2];
+    for (Id i = 0; i < 2; ++i) {
+        players[i].player = i;
+        relations.players[i] = &players[i];
+    }
+    auto primary = f.objects.pool.Share(std::make_shared<Token>(11));
+    auto alliance = f.objects.pool.Share(std::make_shared<Token>(12));
+    AllianceEffects effects{f.system, relations, [&](const auto&) { return alliance; }, {{4, 1, "A"}}};
+    const quests::CommemorationDefinition rows[]{{42, {"G"}}};
+    quests::CommemorationEffects commemorations{f.system, rows, [&](Id, Id, Id) { return primary; }};
+    auto subscriptions = [&](bool active) {
+        auto check_all = [active](const auto&... signals) {
+            check(((signals.Empty() != active) && ...), "effect subscription lifetime");
+        };
+        check_all(moved, s.belief_added_to_religion, s.belief_added_to_pantheon, s.building_constructed,
+            s.building_destroyed, s.building_pillage_changed, s.project_completed, s.civic_culturevated,
+            s.improvement_constructed, s.improvement_destroyed, s.improvement_pillaged, s.improvement_repaired,
+            s.city_destroyed, s.district_constructed, s.district_destroyed, s.district_pillaged, s.district_repaired,
+            f.roster.player_initialized, s.player_agenda_added, s.policy_enacted, s.policy_retracted, s.policy_obsoleted,
+            s.game_started, s.government_enacted, s.government_retracted, s.tech_researched, s.unit_destroyed,
+            s.unit_ability_earned, s.unit_ability_revoked, s.unit_promotion_earned, s.unit_promotion_revoked,
+            s.unit_hut_effect, s.plot_hut_effect, s.great_person_created, s.great_person_activated,
+            s.governor_established_effect, s.governor_removed_effect, s.governor_promoted_effect,
+            relations.effects.alliance_declared, relations.effects.alliance_ended, relations.effects.alliance_leveled,
+            s.commemoration_begun, s.commemoration_ended, s.pride_moment_complimented, f.signals.plot_annexed,
+            s.great_work_added, s.great_work_removed);
+    };
+    f.config.world_builder = true;
+    {
+        ev::GameplayEvents handler{f.rules, moved, f.roster, f.signals, activation, effects, commemorations};
+        subscriptions(false);
+    }
+    f.config.world_builder = false;
+    {
+        ev::GameplayEvents handler{f.rules, moved, f.roster, f.signals, activation, effects, commemorations};
+        subscriptions(true);
+        handler.WhenPlayerUnitMoves(0, [&](const auto&, PlotCoord, PlotCoord) { f.trace += 'M'; });
+        moved.Emit(f.unit, {}, {});
+        f.rules.game_object = [&](Id, Id) { return primary; };
+        f.rules.game = {"D"};
+        s.game_started.Emit();
+        f.rules.agenda_types[1] = "agenda";
+        f.rules.agenda_traits["agenda"] = {"C"};
+        s.player_agenda_added.Emit(&player, 1, 2);
+        f.rules.moment_commemorations[4] = "age";
+        f.rules.compliments["age"] = {"E"};
+        s.pride_moment_complimented.Emit(3, 4, 0, 1);
+        f.rules.great_works[0] = {22, {"F"}};
+        s.great_work_added.Emit(&f.city, 0);
+        auto work = f.objects.MakeObject(&f.city, 2, 22);
+        check(f.trace == "MDCEF" && f.count(work) == 1, "movement, startup, agenda, compliment and work dispatch");
+        s.great_work_removed.Emit(&f.city, 0);
+        f.objects.rules[{ev::Source::policy, 1}] = {88, {"A"}};
+        s.policy_enacted.Emit(&player, 1);
+        const auto policy = f.objects.MakePolicy(&player, 1);
+        check(!f.count(work) && f.count(policy) == 1, "work removal and policy enactment");
+        s.policy_obsoleted.Emit(&player, 1);
+        f.objects.rules[{ev::Source::technology, 4}] = {44, {"D"}};
+        s.tech_researched.Emit(0, 4);
+        f.objects.rules[{ev::Source::belief, 5}] = {33, {"E"}};
+        s.belief_added_to_religion.Emit(0, 2, 5);
+        check(f.trace == "MDCEFADE" && !f.count(policy) && f.count(f.objects.MakeTechnology(&player, 4)) == 1 &&
+              f.count(f.objects.MakeObject(5, 0, 2)) == 1, "policy obsolescence, player ID and belief argument order");
+        relations.SetIsAllied(0, 1, 4, 1);
+        check(f.count(alliance) == 1, "live relation start");
+        relations.SetIsAllied(0, 1, -1, 2);
+        s.commemoration_begun.Emit(42, 0);
+        check(!f.count(alliance) && f.count(primary) == 2, "live relation end and commemoration");
+        s.commemoration_ended.Emit(42, 0);
+        village::GoodyHut hut{f.grants};
+        village::SubType row{1, 2};
+        row.modifiers.push_back([&](auto&, const auto& target) {
+            check(target.unit == &f.unit, "goody hut receives live unit");
+            f.trace += 'H';
+            return true;
+        });
+        s.unit_hut_effect.Emit(hut, &f.unit, &row);
+        check(!f.count(primary) && f.trace == "MDCEFADEAGH", "commemoration teardown and goody hut callback");
+    }
+    subscriptions(false);
+    s.game_started.Emit();
+    check(f.trace == "MDCEFADEAGH" && !f.gameplay.calls, "teardown prevents later dispatch and RNG");
+}
 } // namespace
 
 int main() {
@@ -293,41 +462,11 @@ int main() {
     initialization_hooks();
     annexation();
     activation();
+    agenda();
+    compliment();
+    works();
+    registration();
 }
-
-#if 0 // XP2 scaffold
-// GameEffects::GameEventHandler
-// XP2 test 0x23de2b0
-void test_0x23de2b0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23de2b0";
-}
-// XP2 test 0x23e7cf0
-void test_0x23e7cf0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23e7cf0";
-}
-// XP2 test 0x23e2db0
-void test_0x23e2db0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23e2db0";
-}
-// XP2 test 0x23e6ff0
-void test_0x23e6ff0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23e6ff0";
-}
-// XP2 test 0x23e77a0
-void test_0x23e77a0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23e77a0";
-}
-// XP2 test 0x23e7a70
-void test_0x23e7a70() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23e7a70";
-}
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameEffects::ObjectPool

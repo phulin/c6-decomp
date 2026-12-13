@@ -358,7 +358,9 @@ void GoodyHut::ApplyGoodyHut(Unit* unit, const Plot* plot, Int improvement) {
     if (unit) {
         if (complete_movement) complete_movement(*unit);
         else unit->operations.SetNeedsMovementCompletion(false);
-        OnUnitGoodyHutTriggered_AttachGameEffects(unit, row);
+        auto& effect = grants.game.GetSignals().unit_hut_effect;
+        if (effect.Empty()) OnUnitGoodyHutTriggered_AttachGameEffects(unit, row);
+        else effect.Emit(*this, unit, row);
         if (auto* heroes = grants.hero_manager; heroes && heroes->IsActive())
             heroes->OnUnitTriggerGoodyHut(unit, row->index, required(plots));
         grants.game.GetSignals().unit_trigger_goody_hut.Emit(unit, row->index);
@@ -377,7 +379,9 @@ void GoodyHut::ApplyGoodyHut(Unit* unit, const Plot* plot, Int improvement) {
     } else if (plot && plot->owner != -1 && plot->city_id != initialization::none) {
         if (const auto* city = required(plots).FindCity(plot->owner, plot->city_id)) {
             const Subject target{city->key.owner, nullptr, city->key.id, plots->map.GetPlotXY(city->center)};
-            OnPlotGoodyHutTriggered_AttachGameEffects(plot, row);
+            auto& effect = grants.game.GetSignals().plot_hut_effect;
+            if (effect.Empty()) OnPlotGoodyHutTriggered_AttachGameEffects(plot, row);
+            else effect.Emit(*this, plot, row);
             grants.game.GetSignals().plot_trigger_goody_hut.Emit(plot, row->index);
             if (plot_triggered) plot_triggered(*plot, *row);
             if (report) report({target, row->type_hash, row->subtype_hash});

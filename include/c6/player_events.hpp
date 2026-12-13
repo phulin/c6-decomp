@@ -8,12 +8,12 @@
 
 namespace c6::found_city { struct Record; }
 namespace c6::congress { struct Manager; struct Resolution; }
-namespace c6::village { struct Plot; }
+namespace c6::village { struct Plot; struct GoodyHut; struct SubType; }
 namespace c6::builder { struct World; struct Parameters; struct Routes; }
 namespace c6::ranged_operations { struct Results; }
 namespace c6::harvest { struct World; }
 namespace c6::unit_pillage { struct World; }
-namespace c6::governors { struct Instance; }
+namespace c6::governors { struct Instance; struct Governors; struct Site; }
 namespace c6::influence { struct EnvoyOrders; }
 namespace c6::trade { struct Manager; struct CityTrade; }
 
@@ -95,6 +95,26 @@ struct GameSignals {
     Signal<Id, Id> society_discovered, society_joined, society_left;
     Signal<Id, Id> game_era_changed;
     Signal<Id, Id, Id> player_era_changed;
+
+    Signal<Id, Id, Id> belief_added_to_religion, belief_added_to_pantheon;
+    Signal<const City*, Id, bool> building_pillage_changed;
+    Signal<const City*> city_destroyed;
+    Signal<const Player*, Id, Id> player_agenda_added;
+    Signal<const Player*, Id> policy_enacted, policy_retracted, policy_obsoleted;
+    Signal<> game_started;
+    Signal<const StartingUnit*> unit_destroyed;
+    Signal<const StartingUnit*, Id> unit_ability_earned, unit_ability_revoked;
+    Signal<const StartingUnit*, Id> unit_promotion_earned, unit_promotion_revoked;
+    Signal<Id, Id> commemoration_begun, commemoration_ended;
+    Signal<Id, Id, Id, Id> pride_moment_complimented;
+    Signal<const City*, Id> great_work_added, great_work_removed;
+
+    // These effect callbacks require the original manager and resolved row or site.
+    Signal<village::GoodyHut&, StartingUnit*, const village::SubType*> unit_hut_effect;
+    Signal<village::GoodyHut&, const village::Plot*, const village::SubType*> plot_hut_effect;
+    Signal<governors::Governors&, governors::Instance*, governors::Site*> governor_established_effect,
+        governor_removed_effect;
+    Signal<governors::Governors&, governors::Instance*, Id> governor_promoted_effect;
 
     // Borrow these worlds for the lifetime of the subscriptions.
     influence::EnvoyOrders* envoys = nullptr;
