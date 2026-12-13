@@ -142,6 +142,7 @@ cpp_checks!(regions);
 cpp_checks!(game_components);
 cpp_checks!(starting_grants);
 cpp_checks!(unit_state);
+cpp_checks!(unit_stream);
 cpp_checks!(found_city);
 cpp_checks!(city_state);
 cpp_checks!(builder);
@@ -292,4 +293,12 @@ fn captured_capabilities() {
     run(Command::new("python3")
         .arg("tests/capabilities.py")
         .arg(build().join("check_capabilities")));
+}
+
+#[test]
+#[ignore = "Requires archived Linux XP2 unit streams"]
+fn captured_unit_stream() {
+    run(Command::new("python3")
+        .arg("tests/unit_stream.py")
+        .arg(build().join("check_unit_stream")));
 }

@@ -1238,6 +1238,8 @@ void StartingGrants::ResetUnit(StartingUnit& unit) {
     unit.points_per_strength.assign(person_class_count, 0);
     unit.bypass_classes.clear();
     unit.wall_attack_classes.clear();
+    unit.bypass_order.clear();
+    unit.wall_attack_order.clear();
     unit.archaeology.Reset();
     unit.operations.espionage_operation = -1;
     if (experience) GetExperience(unit).Reset();
@@ -1246,11 +1248,13 @@ void StartingGrants::ResetUnit(StartingUnit& unit) {
         unit.stored_promotions = 0;
         unit.citizen_name = -1;
     }
+    unit.veteran_name.clear();
     unit.ResetGreatPerson();
     const auto* type = unit.GetDefinition(*this);
     if (type) unit.religion.Reset(moving, *type);
     else unit.religion.Reset(moving, {});
     unit.trade.Reset();
+    unit.hero_origin = {};
     unit.hero_class = -1;
     unit.health.hero = false;
     if (component) component(UnitComponent::reset, unit);

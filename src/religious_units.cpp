@@ -60,6 +60,7 @@ void UnitReligion::Reset(movement::Unit& moving, const UnitType& type) {
     evict_percent = type.religion_evict_percent;
     foreign_modifier = 0;
     converts_barbarians = no_foreign = false;
+    relic_flag = land_victory_flag = false;
     land_victory = improvement_faith = district_faith = 0;
     relic_source = none;
     population.clear();

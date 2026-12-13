@@ -10,7 +10,7 @@
 
 namespace c6::plot_yield { struct YieldTypes; }
 namespace c6::found_city { struct World; struct Record; }
-namespace c6::initialization { struct StartingUnit; struct UnitType; }
+namespace c6::initialization { struct StartingUnit; struct UnitType; struct UnitStream; }
 
 namespace c6::religious_units {
 
@@ -73,6 +73,9 @@ struct UnitReligion {
     void SetRelicUponDeath(Id source);
 
 private:
+    friend struct initialization::UnitStream;
+    // These historical flags still have their own slots in the current record.
+    bool relic_flag = false, land_victory_flag = false;
     struct Parent { Id owner; movement::Id unit; };
     std::optional<Parent> parent{};
     Id spread = 0, heal = 0, deferred = 0, initiation_yield = -1, initiation_amount = 0;

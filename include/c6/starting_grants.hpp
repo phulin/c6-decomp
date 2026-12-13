@@ -202,6 +202,19 @@ struct StartingUnit {
     std::vector<Id> points_per_kill{}, points_per_strength{};
     std::map<Hash, std::uint8_t> bypass_classes{}, wall_attack_classes{};
     std::optional<unit_operations::Disabled> disabled_operations{};
+
+    // Saved by the unit stream separately from the planner pointer.
+    Hash controller = none;
+    PlotCoord goal{-9999, -9999};
+    Id air_slot_modifier = 0;
+    bool religious_heal_after_action = false;
+    bool ignore_resource_maintenance = false, hidden_visibility_forfeited = false;
+    bool hidden_before_forfeit = false;
+    NotificationTarget hero_origin{};
+    std::string veteran_name{};
+    // A serialized formation ID can outlive its resolved link during load.
+    std::optional<Hash> unresolved_formation{};
+    std::vector<Hash> bypass_order{}, wall_attack_order{};
 };
 
 struct BasePromotion {
