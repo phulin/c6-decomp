@@ -50,6 +50,9 @@ struct ImprovementEntry {
     ImprovementEntry();
     ImprovementEntry(ImprovementEntry&&) noexcept;
     ImprovementEntry& operator=(ImprovementEntry&&) noexcept;
+    static void MoveBackward(ImprovementEntry* first, ImprovementEntry* last, ImprovementEntry* end);
+    static ImprovementEntry* UninitializedMove(ImprovementEntry* first, ImprovementEntry* last,
+                                               ImprovementEntry* destination);
 };
 
 struct Rules {
@@ -112,16 +115,11 @@ struct Diplomacy {
 
 struct State {
     ActivationCity activation{-1, -1};
-    Int martial_law_target = -1;
     Int garrison_damage = 0, outer_damage = 0;
     bool destroying = false, transferring = false;
     std::optional<relics::Buildings> works{}; // Local slots when no production view is bound.
 
     [[nodiscard]] bool IsTransferring() const;
-    [[nodiscard]] Int GetMartialLawTarget() const;
-    [[nodiscard]] bool IsMartialLaw() const;
-    void BeginMartialLaw(const initialization::Initializer&, Int previous);
-    void EndMartialLaw();
 };
 
 enum class Step {
@@ -240,6 +238,8 @@ struct Destroy {
         Int type = -1;
         std::optional<Int> directive{};
     };
+    [[nodiscard]] static bool BaseCanStart(const ActivationCity*, const Request&);
+    void BaseStart(Record&, const Request&, const CityCommandContext* = nullptr) const;
     static void SetParameters(Int directive, Request&);
     bool MakeRequest(Int directive, Request&) const;
     [[nodiscard]] bool CanStart(const ActivationCity*, const Request&) const;

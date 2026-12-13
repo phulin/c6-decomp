@@ -11,7 +11,9 @@ rva	implementation	test	status	limits
 0x242a030	c6::city_transfer::State::IsTransferring	tests/city_transfer.cpp removal, liberation_commands	implemented	Transfer state for the live record.
 0x26ac370	c6::city_transfer::TransferCityProperties	tests/city_transfer.cpp transfer	implemented	Single typed variant overlay. Nested maps retain local shared storage.
 0x2713030	c6::city_transfer::GetLiberator	tests/city_transfer.cpp captured_rules	implemented	Live identity field
-0x2713290	c6::city_transfer::State::GetMartialLawTarget	tests/city_transfer.cpp loyalty	implemented	Per-city target
+0x2713290	c6::identity::CulturalIdentity::GetMartialLawTarget	tests/city_transfer.cpp loyalty	implemented	Per-city target
+0x2819cc0	c6::city_transfer::Destroy::BaseCanStart	tests/city_transfer.cpp base_destroy_commands	implemented	Base class accepts all directives, separate XP1 override in XP2
+0x2819cd0	c6::city_transfer::Destroy::BaseStart	tests/city_transfer.cpp base_destroy_commands, liberation_commands	implemented	Both encodings. Effect subscribers and valid placement supplied. Not the registered expansion handler
 0x281a1e0	c6::city_transfer::Destroy::SetParameters	tests/city_transfer.cpp keep_branches	implemented	Typed directive in request
 0x281a200	c6::city_transfer::Destroy::MakeRequest	tests/city_transfer.cpp commands	implemented	Typed directive with supplied registry index
 0x281a2d0	c6::city_transfer::SetOwnerBeforeOccupation	tests/city_transfer.cpp occupation	implemented	Live identity field
@@ -23,9 +25,9 @@ rva	implementation	test	status	limits
 0x2820620	c6::city_transfer::SetLiberator	tests/city_transfer.cpp captured_rules	implemented	Live identity field
 0x2863880	c6::city_transfer::World::RemoveAllBuildings	tests/city_transfer.cpp building_and_district_cleanup	implemented	Calls RemoveBuilding in definition order with the live production queue
 0x28730f0	c6::city_transfer::World::DoCityTransferred	tests/city_transfer.cpp loyalty	implemented	Placement and tile expulsion callbacks, logging omitted
-0x28734e0	c6::city_transfer::State::BeginMartialLaw	tests/city_transfer.cpp loyalty	implemented	Uses processor major flag
-0x2873540	c6::city_transfer::State::EndMartialLaw	tests/city_transfer.cpp loyalty	implemented	Clears target
-0x2878da0	c6::city_transfer::State::IsMartialLaw	tests/city_transfer.cpp loyalty	implemented	Tests non-sentinel target
+0x28734e0	c6::identity::CulturalIdentity::BeginMartialLaw	tests/city_transfer.cpp loyalty	implemented	Uses processor major flag
+0x2873540	c6::identity::CulturalIdentity::EndMartialLaw	tests/city_transfer.cpp loyalty	implemented	Clears target
+0x2878da0	c6::identity::CulturalIdentity::IsMartialLaw	tests/city_transfer.cpp loyalty	implemented	Tests non-sentinel target
 0x2884cf0	c6::city_transfer::World::DestroyAll	tests/city_transfer.cpp building_and_district_cleanup, captured_districts	implemented	Bound placement or external district stores, pops unresolved IDs
 0x2894a10	c6::city_transfer::World::IsOccupied	tests/city_transfer.cpp occupation	implemented	Raw and penalty-aware paths
 0x2894a50	c6::city_transfer::World::SetOccupied	tests/city_transfer.cpp occupation	implemented	Report callback for state changes
@@ -43,6 +45,8 @@ rva	implementation	test	status	limits
 0x28bc950	c6::city_transfer::ImprovementEntry::ImprovementEntry()	tests/city_transfer.cpp transfer_snapshots	implemented	Native initializes coordinate and ID. Local scalar defaults are overwritten by Transfer.
 0x28bca70	c6::city_transfer::ImprovementEntry::ImprovementEntry(move)	tests/city_transfer.cpp transfer_snapshots	implemented	Value copy leaves source intact.
 0x28bcac0	c6::city_transfer::ImprovementEntry::operator=(move)	tests/city_transfer.cpp transfer_snapshots	implemented	Value copy leaves source intact.
+0x28bcb40	c6::city_transfer::ImprovementEntry::UninitializedMove	tests/city_transfer.cpp transfer_snapshots	implemented	Standalone range adapter for raw destination storage. C++ standard library supplies iterator traversal
+0x28bcbf0	c6::city_transfer::ImprovementEntry::MoveBackward	tests/city_transfer.cpp transfer_snapshots	implemented	Standalone reverse assignment loop. No return consumed at the insertion site
 0x28bd810	c6::city_transfer::World::Remove	tests/city_transfer.cpp removal, coastal_cleanup, captured_districts	implemented	Bound queue, districts, builder, reports and post-clear city attribute check
 0x2a42110	c6::city_transfer::World::GetPurchasedPlots	tests/city_transfer.cpp transfer	implemented	Descending plot index, appends to existing output
 0x2a421b0	c6::city_transfer::World::SetPurchasedPlots	tests/city_transfer.cpp transfer	implemented	Live founding owner, working city, yield replacement and valid domains

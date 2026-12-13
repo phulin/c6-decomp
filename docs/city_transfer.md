@@ -12,8 +12,12 @@ occupant before signaling the loss and notifying the owner. The transfer
 signal reaches [Free Cities](npc.md) while the source still exists. The
 manager saves the old name, foundation turn,
 original ownership, capital history, population, center damage, buildings,
-religion, accumulated identity and purchased plots. Adjacent dominant units
+religion, accumulated identity and purchased plots. An adjacent dominant unit
 can add twice the required religious pressure to the saved copy.
+The transfer scan checks each direction, layer and unit until the first
+match. The bound unit store supplies IsDominantOnConquer by default.
+A supplied `effects.dominant` overrides that query. Synthetic records
+missing a unit are skipped.
 
 The old city leaves its player's store. A lost capital moves to the first
 largest eligible city in roster order. The occupancy scan against the target
@@ -126,6 +130,17 @@ component IDs. At `0x1fe21f0` the initial component has owner −1, tag 0
 and ID `UINT32_MAX`. Local scalar defaults are overwritten before transfer
 reads them. Standard vectors provide storage and reallocation.
 
+The [range tests](../tests/city_transfer.cpp) separately exercise the
+improvement snapshot operations. The adapter at `0x28bcb40` wraps
+three pointers as iterators and returns the output end after forward
+move construction. The simulator uses C++ uninitialized move for that
+iterator operation. The reverse loop at `0x28bcbf0` calls move assignment
+from the end toward the start. Its caller at `0x28bc9b7` ignores the
+return register. The intermediate entries `0x28bcab0`, `0x28bcbd0`
+and `0x28bcbe0` consist only of consecutive tail jumps into this loop.
+They have no separate implementation or coverage credit. These range
+tests are independent of the ordinary vector's allocation strategy.
+
 Bind the recipient's production, [district placement](district_placement.md)
 and [wonder](wonders.md) managers during `found_city::Step::initialized`.
 Supply the district capture-removal set and first resolved base district
@@ -138,6 +153,20 @@ locations and eras to replacements, signals construction with the transfer
 flag, publishes plot reports, restores pillage progress and sets wonders.
 Bind the live improvement builder for eligibility, owner-list and visibility
 updates and the pillage manager for repair, resource and appeal subscribers.
+
+## Base command and expansion dispatch
+
+The base Destroy methods at `0x2819cc0` and `0x2819cd0` are available
+for direct calls. The first always permits the request. Given parameters,
+the second clears only JustConqueredFrom before the command report.
+Its switch recognizes liberation, keep and raze. A living Free Cities
+previous owner takes the ordinary occupation branch. A rejected transfer
+skips occupation. Liberation leaves the new city's liberator field unset.
+The base handler has no rebellion decision or loyalty callback on Keep.
+The registered expansion dispatcher continues to use the XP1 override.
+The base switch and jump table were checked in the pinned disassembly
+against `c6-re/evidence/linux/city-capture-aftermath-source.json`.
+Tests use synthetic directives and injected event observers.
 
 ## Captured-city decisions
 

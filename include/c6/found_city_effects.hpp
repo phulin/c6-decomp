@@ -3,7 +3,45 @@
 #include "c6/found_city.hpp"
 #include "c6/modifiers.hpp"
 
+namespace c6::harvest { struct World; }
+
 namespace c6::found_city {
+
+struct AdjustBorderExpansion {
+    Id amount = 0;
+    bool Initialize(Id amount_q8 = 0);
+    bool Apply(Record&) const;
+    bool Remove(Record&) const;
+};
+
+struct NoCultureBorderExpansion {
+    bool Initialize();
+    bool Apply(Record&) const;
+    bool Remove(Record&) const;
+};
+
+struct AdjustDisableSettling {
+    bool disabled = false;
+    bool Initialize(bool value = false);
+    bool Apply(initialization::GrantPlayer&) const;
+    bool Remove(initialization::GrantPlayer&) const;
+    [[nodiscard]] bool SupportsRemove() const;
+};
+
+struct AdjustCityReligionOnCapture {
+    bool enable = false;
+    bool Initialize(bool value = false);
+    bool Apply(StartingUnit&) const;
+    bool Remove(StartingUnit&) const;
+    [[nodiscard]] bool SupportsRemove() const;
+};
+
+struct GrantPlot {
+    bool Apply(harvest::World&, const StartingUnit&) const;
+    bool Remove(const StartingUnit&) const;
+    [[nodiscard]] bool SupportsRemove() const;
+};
+
 
 // Run while the city's borrowed production and placement managers are still live.
 void ReleaseBuildQueue(CityBuildQueue&);

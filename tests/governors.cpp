@@ -165,6 +165,35 @@ void TestCapture() {
         "remove undoes both yield effects and pressure");
 }
 
+void TestManager() {
+    Fixture f;
+    auto& m = f.m;
+    m.points = 3;
+    m.target = 4;
+    m.favor = -8;
+    m.considered = true;
+    m.aware = {2};
+    m.society = 2;
+    auto& g = *m.Add();
+    g.assigned = home;
+    g.pressure = 5;
+    m.sync();
+    m.Uninitialize();
+    check(&m.GetGovernors() == &m.instances && m.GetNumGovernors() == 1 &&
+          m.begin() != m.end() && &m.begin()->second == &g && m.GetGovernorPoints() == 3 &&
+          m.GetTargetGovernor() == 4 && m.GetDiplomaticFavor() == -8 && m.HasTitleBeenConsidered(),
+          "uninitialize preserves manager, roster and title flags");
+    check(m.EditAssignedGovernor(f.sites[0]) == &g && !m.EditAssignedGovernor(f.sites[2]) &&
+          f.a.assigned_governor_pressure == 5, "mutable lookup includes owner and city ID");
+    f.r.promotions.resize(39);
+    m.Initialize();
+    check(m.begin() == m.end() && !m.GetNumGovernors() && !m.GetGovernorPoints() &&
+          m.GetTargetGovernor() == -1 && !m.GetDiplomaticFavor() && !m.HasTitleBeenConsidered() &&
+          m.maximum == 39 && !f.a.assigned_governor_pressure && f.players[0].governors.empty() &&
+          m.GetSecretSociety() == 2 && m.IsAwareOfSecretSociety(2) && !m.IsAwareOfSecretSociety(0),
+          "reset clears title state and pressure and retains the external society inputs");
+}
+
 void TestTitles() {
     Fixture f;
     auto& m = f.m;
@@ -800,6 +829,7 @@ void TestModifiers() {
 int main() {
     try {
         TestCapture();
+        TestManager();
         TestTitles();
         TestInstance();
         TestAlliance();

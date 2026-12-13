@@ -1,8 +1,7 @@
 # Settler founding on Linux XP2
 
-[Function records](functions/found_city.tsv) cover 89 distinct addresses.
-All 89 have their gameplay control flow implemented. The
-[tests](../tests/found_city.cpp) call each directly.
+[Function records](functions/found_city.tsv) link each address to its
+implementation, direct tests and input requirements.
 
 [City state](city_state.md) covers the live record, component access,
 city and building yield queries, reports and modifier updates.
@@ -42,6 +41,29 @@ roster and moves from the movement component.
   buildings for production and the starting-era fields in `Record::growth`
   alongside live building, food, housing and amenity sources. Production
   and worker queries still need the appropriate definition tables.
+
+## Territory and capture effects
+
+The [effects](../include/c6/found_city_effects.hpp) take resolved arguments.
+AdjustDisableSettling writes Disabled, default false, to the player's
+unit manager. Removal writes its inverse. FoundCity checks that same flag.
+AdjustBorderExpansion takes the whole part of signed Q8 Amount by arithmetic
+right shift. Growth of stored border culture uses the resulting percentage.
+NoCultureBorderExpansion writes a single boolean. Removal clears it even
+after multiple applications.
+
+Two permanent effects return false after acting and have no removal.
+GrantPlot uses the unit's map position and the [nearest city](harvest.md)
+lookup with owning-city preference. It calls AnnexPlot directly, including
+for an already claimed plot. Supply matching builder, plot and founding
+state and worker inputs. AdjustCityReligionOnCapture sets the unit's
+dominance flag from Enable, default false. The [transfer](city_transfer.md)
+scan reads that flag even for a neighboring third player's unit.
+
+The [founding](../tests/found_city.cpp), [plot grant](../tests/harvest.cpp)
+and [capture](../tests/city_transfer.cpp) cases use synthetic data and
+the pinned XP2 disassembly. They do not compare an engine run. Argument
+resolution, modifier dispatch and external subscribers remain supplied.
 
 ## Control flow
 

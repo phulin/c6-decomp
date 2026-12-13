@@ -3,7 +3,7 @@
 Linux XP2 `Player::TurnManager::DoTurnActivate` at `0x2ba0b60` calls the
 governor manager at `0x2ba0cd2`, after unit activation and before trade.
 [Governors::DoTurn](../src/governors.cpp) walks active slots in index order.
-The [manager and effect records](functions/governors.tsv) cover 139
+The [manager and effect records](functions/governors.tsv) cover 152
 addresses. [Tests](../tests/governors.cpp) exercise the manager directly.
 The [modifier object](functions/governor_effects.tsv) and
 [requirements](functions/governor_requirements.tsv) have separate records.
@@ -19,6 +19,17 @@ component type is constant. Supply the same mutable player as in
 the resolved rule collections. Keep these references and modifier definition
 order stable. Call `sync()` after importing or directly editing instance state.
 Ordinary manager operations maintain these views themselves.
+
+Initialize at `0x2b09920` uses the player bound at manager construction
+and invokes Reset. The relocation at `0x3adb6e0` confirms the virtual
+call target. The empty Uninitialize leaves the active roster intact.
+Roster iteration and count expose occupied slots, excluding available
+capacity. The mutable assignment query returns the first matching city
+component ID. Awareness and membership queries take their results from
+the owner's supplied society state. The title expiry and favor paths
+read the manager's current counters. Direct `TestManager` checks these
+paths and pressure synchronization with synthetic definitions and
+the pinned Linux disassembly. Logging and archive tracking are omitted.
 
 * Title grants to majors add positive deltas with signed 32-bit wrapping
   and clamp to the initialized promotion count. All major deltas report,

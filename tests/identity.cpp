@@ -31,6 +31,84 @@ struct Fixture {
               .loyalty_level = [](Int loyalty) { return loyalty / 256; }};
 };
 
+void TestCityLifetime() {
+    Fixture f;
+    auto& c = f.a;
+    c.accumulated = {{1, 50, true}};
+    c.transfer_player = c.martial_law_target = c.cached_level = 2;
+    c.loyalty_q8 = 123;
+    c.last_change_q8 = -5;
+    c.age_q8 = c.governor_domestic_q8 = c.governor_foreign_q8 = c.pressure_modifier_q8 = 3;
+    c.always_loyal = c.per_turn_q8 = c.extra_citizen_q8 = 1;
+    c.last_loss_notification = 12;
+    c.trend = Trend::falling;
+    c.turns = 7;
+    c.citizens_per_work = 9;
+    c.Uninitialize();
+    check(c.transfer_player == -1 && !c.IsMartialLaw() && c.cached_level == -1 &&
+          c.loyalty_q8 == 123 && c.accumulated.size() == 1 && &c.GetCity() == &f.local,
+          "uninitialize invalidates player and level fields only");
+    c.transfer_player = c.martial_law_target = c.cached_level = 1;
+    c.Initialize(65);
+    check(&c.GetCity() == &f.local && c.GetLoyalty() == 65 * 256 && !c.last_change_q8 &&
+          c.accumulated.empty() && !c.age_q8 && !c.governor_domestic_q8 && !c.governor_foreign_q8 &&
+          !c.pressure_modifier_q8 && c.last_loss_notification == INT32_MIN && c.transfer_player == -1 &&
+          !c.IsMartialLaw() && !c.always_loyal && !c.per_turn_q8 && c.cached_level == -1 &&
+          !c.extra_citizen_q8 && c.trend == Trend::falling && c.turns == 7 && c.citizens_per_work == 9,
+          "initialize archive fields, retaining trend and culture state");
+    const Presence p{1, 0, true};
+    check(CulturalIdentity::MatchesAccumulation(1, p) && !CulturalIdentity::MatchesAccumulation(2, p) &&
+          CulturalIdentity::MatchesRejectionQuery(1, p) && !CulturalIdentity::MatchesRejectionQuery(-1, p) &&
+          CulturalIdentity::MatchesRejectionUpdate(1, p) && !CulturalIdentity::MatchesRejectionUpdate(0, p),
+          "all three presence searches compare only player ID");
+}
+
+void TestForecast() {
+    Fixture f;
+    auto& w = f.w;
+    const auto at = f.a.location;
+    const auto forecast = [&](bool assume = false) {
+        return CulturalIdentity::CalculateLoyaltyPerTurnAtPlot(w, 0, at, assume);
+    };
+    const auto identity = [&](Int owner, Int source) {
+        return CulturalIdentity::CalculateIdentityPerTurnAtLocation(w, owner, source, at);
+    };
+    f.a.per_turn_q8 = -1000;
+    f.a.assigned_governor_pressure = 8;
+    f.a.liberator = 1;
+    check(forecast() == 1280 && identity(0, 0) == 0 && !identity(0, -1) && !identity(0, 4),
+          "forecast omits city modifiers, assigned pressure, liberator and inactive sources");
+    f.players[1].foreign_work_q8 = 31;
+    f.players[1].foreign_wonder_q8 = 9;
+    f.players[1].governors = {{&f.b, false, 0, 2}};
+    f.b.great_works = 2;
+    f.b.wonders = 1;
+    w.rules.domestic_city = 3;
+    w.rules.capital_max = 4;
+    f.players[1].capital = &f.b;
+    check(identity(0, 0) == 768 && identity(0, 1) == 1095 &&
+          identity(60, 60) == 23 * 256 && identity(62, 62) == 13 * 256,
+          "location pressure uses owner status and nearby governor, capital, works and wonders");
+    w.rules.max_loyalty = 0;
+    check(forecast() == 768 - 1095, "subtract foreign location contributions");
+    Fixture other;
+    other.a.owner = 1;
+    check(CulturalIdentity::CalculateLoyaltyPerTurnAtPlot(other.w, 0, at, false) == -5120 &&
+          CulturalIdentity::CalculateLoyaltyPerTurnAtPlot(other.w, 0, at, true) == 1280,
+          "hypothetical owner applies only to the pressure ratio");
+    other.cities[0] = nullptr;
+    other.w.starting_capital_population = 3;
+    check(CulturalIdentity::CalculateLoyaltyPerTurnAtPlot(other.w, 0, at, false) == 1280,
+          "vacant plot uses starting population");
+    other.players[0].loyal_coast = 1;
+    other.players[0].home_continent = 4;
+    other.w.rules.maximum = 91;
+    other.w.coastal_land = [at](c6::PlotCoord p) { return p == at; };
+    other.w.continent = [](c6::PlotCoord) { return 4; };
+    check(CulturalIdentity::CalculateLoyaltyPerTurnAtPlot(other.w, 0, at, false) == 91 * 256 &&
+          !other.w.at(at), "coastal home forecast returns maximum without creating a city");
+}
+
 void TestPlayer() {
     c6::initialization::Player owner;
     owner.id = 17;
@@ -428,6 +506,9 @@ void TestTransfer() {
     a.ChangeAccumulatedIdentity(w, 1, 15);
     a.ChangeAccumulatedIdentity(w, 1, -25);
     check(a.accumulated.size() == 1 && a.GetAccumulatedIdentity(w, 1) == 0, "clamp and retain");
+    a.ChangeAccumulatedIdentity(w, 1, INT32_MAX);
+    a.ChangeAccumulatedIdentity(w, 1, 1);
+    check(a.GetAccumulatedIdentity(w, 1) == 0, "Q8 addition wraps before the nonnegative floor");
     a.ChangeAccumulatedIdentity(w, 1, 30);
     a.ChangeAccumulatedIdentity(w, 2, 30);
     check(a.GetPotentialTransferPlayer(w) == -1, "accumulated tie resets recipient");
@@ -543,6 +624,8 @@ void TestActivation() {
 
 int main() {
     try {
+        TestCityLifetime();
+        TestForecast();
         TestPlayer();
         TestLiveRoutes();
         TestPopulation();

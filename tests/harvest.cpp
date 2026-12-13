@@ -1,3 +1,4 @@
+#include "c6/found_city_effects.hpp"
 #include "c6/harvest.hpp"
 #include "c6/builder_operations.hpp"
 #include "c6/culture_operations.hpp"
@@ -280,6 +281,37 @@ void capture() {
           !unit.operations.delayed_death && unit.operations.location == site, "recorded forest chop");
     check(f.gameplay.seed == 3017048674u && f.gameplay.calls == 601 && !f.gameplay.resets &&
           !f.gameplay.locks && f.gameplay.sync == 1, "recorded gameplay RNG");
+}
+
+void grant_plot() {
+    Fixture f;
+    found_city::GrantPlot effect;
+    auto& unit = f.unit();
+    f.cities.workers = [](Record& city) {
+        WorkerInputs inputs{city.key};
+        inputs.food_surplus_q8 = [] { return 0; };
+        return inputs;
+    };
+    auto& tile = f.cities.plots.at(f.p.index);
+    auto& distant = f.add_city(131073, {26, 11});
+    f.plot.city_id = distant.key.id;
+    f.game.map = nullptr;
+    check(!effect.Apply(f.w, unit) && !tile.purchased, "missing map");
+    f.game.map = &f.map;
+    unit.operations.location = init::invalid;
+    check(!effect.Apply(f.w, unit) && !tile.purchased, "unplaced unit");
+    unit.operations.location = site;
+    check(!effect.Apply(f.w, unit) && tile.purchased == distant.key && tile.working == distant.key &&
+          distant.turn.culture.plots_acquired == 1, "prefer current owning city even at a distance");
+    check(!effect.SupportsRemove() && !effect.Remove(unit) && tile.purchased == distant.key,
+          "grant is permanent");
+    f.plot.owner = -1;
+    check(!effect.Apply(f.w, unit) && tile.purchased == f.city().key &&
+          f.city().turn.culture.plots_acquired == 1 && !distant.turn.culture.plots_acquired,
+          "closest city receives the annexation when the owning city shortcut fails");
+    unit.owner = 2;
+    check(!effect.Apply(f.w, unit) && tile.purchased == f.city().key && f.gameplay.calls == 601,
+          "no city for unit owner leaves plot and RNG intact");
 }
 
 void closest_and_scaling() {
@@ -753,6 +785,7 @@ int main() {
     try {
         eligibility();
         capture();
+        grant_plot();
         closest_and_scaling();
         obtain_yield();
         map_changes();

@@ -1,6 +1,7 @@
 #include "c6/improvement_entry.hpp"
 #include "c6/player_events.hpp"
 #include "c6/appeal.hpp"
+#include "c6/harvest.hpp"
 #include "c6/city_transfer.hpp"
 #include "c6/district_placement.hpp"
 #include "c6/teleport_operations.hpp"
@@ -691,6 +692,98 @@ Id World::AnnexFailure(const StartingUnit* unit, PlotCoord location) const {
     return 1;
 }
 
+// Linux XP2 RVA 0x2344de0
+bool AdjustBorderExpansion::Initialize(Id amount_q8) {
+    amount = amount_q8 >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x2344e60
+bool AdjustBorderExpansion::Apply(Record& city) const {
+    city.turn.culture.ChangeBorderExpansionModifier(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2344e80
+bool AdjustBorderExpansion::Remove(Record& city) const {
+    city.turn.culture.ChangeBorderExpansionModifier(static_cast<Id>(0u - static_cast<Hash>(amount)));
+    return true;
+}
+
+// Linux XP2 RVA 0x23dd480
+bool NoCultureBorderExpansion::Initialize() { return true; }
+
+// Linux XP2 RVA 0x23dd4a0
+bool NoCultureBorderExpansion::Apply(Record& city) const {
+    city.turn.culture.SetNoCultureBorderExpansion(true);
+    return true;
+}
+
+// Linux XP2 RVA 0x23dd4c0
+bool NoCultureBorderExpansion::Remove(Record& city) const {
+    city.turn.culture.SetNoCultureBorderExpansion(false);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a4950
+bool AdjustDisableSettling::Initialize(bool value) {
+    disabled = value;
+    return true;
+}
+
+// Linux XP2 RVA 0x23a49b0
+bool AdjustDisableSettling::Apply(initialization::GrantPlayer& player) const {
+    player.SetSettlingDisabled(disabled);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a49d0
+bool AdjustDisableSettling::Remove(initialization::GrantPlayer& player) const {
+    player.SetSettlingDisabled(!disabled);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a4a00
+bool AdjustDisableSettling::SupportsRemove() const { return true; }
+
+// Linux XP2 RVA 0x2347a80
+bool AdjustCityReligionOnCapture::Initialize(bool value) {
+    enable = value;
+    return true;
+}
+
+// Linux XP2 RVA 0x2347af0
+bool AdjustCityReligionOnCapture::Apply(StartingUnit& unit) const {
+    unit.SetDominantOnConquer(enable);
+    return false;
+}
+
+// Linux XP2 RVA 0x2347b10
+bool AdjustCityReligionOnCapture::Remove(StartingUnit&) const { return false; }
+
+// Linux XP2 RVA 0x2347b20
+bool AdjustCityReligionOnCapture::SupportsRemove() const { return false; }
+
+// Linux XP2 RVA 0x236c560
+bool GrantPlot::Apply(harvest::World& world, const StartingUnit& unit) const {
+    auto& cities = world.build.game;
+    const Id owner = unit.GetOwner();
+    const auto* map = cities.grants.game.map;
+    if (!map) return false;
+    const auto* plot = unit.GetPlot(*map);
+    if (plot) {
+        if (auto* city = world.FindClosest(owner, *plot, true, owner))
+            cities.AnnexPlot(*city, plot->location);
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x236c600
+bool GrantPlot::Remove(const StartingUnit&) const { return false; }
+
+// Linux XP2 RVA 0x236c610
+bool GrantPlot::SupportsRemove() const { return false; }
+
 // Linux XP2 RVA 0x28805e0
 void World::AnnexPlot(Record& city, PlotCoord location) {
     const auto* p = Geometry().GetPlot(location);
@@ -917,6 +1010,7 @@ void Player::Remove(Hash id) {
     while (slot >= slot_capacity) AddBlock();
     const Hash key = city->key.id;
     ReleaseBuildQueue(cities.at(key).queue);
+    cities.at(key).identity.Uninitialize();
     cities.erase(key);
     free_slots.push_back(slot);
 }
@@ -948,6 +1042,7 @@ Record* World::Create(Id owner, const Parameters& params) {
          districts ? districts->definitions.size() : rules ? rules->defs.districts.size() : 0,
          counts.projects, rules ? rules->defs.features.size() : counts.features});
     city.buildings.Initialize(city, capital_buildings.size(), unit_building_prerequisites);
+    city.identity.Initialize(transfers ? transfers->rules.start : 100);
     Initialize(city, params);
     return &city;
 }

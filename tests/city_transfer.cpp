@@ -3,6 +3,7 @@
 #include "c6/city_command_requests.hpp"
 #include "c6/eras.hpp"
 #include "c6/governors.hpp"
+#include "c6/found_city_effects.hpp"
 #include "c6/district_placement.hpp"
 #include "c6/message_stream.hpp"
 #include "c6/espionage.hpp"
@@ -16,6 +17,7 @@
 
 #include <algorithm>
 #include <iostream>
+#include <memory>
 #include <sstream>
 #include <stdexcept>
 #include <tuple>
@@ -227,6 +229,23 @@ void transfer_snapshots() {
     check(&(assigned = std::move(moved)) == &assigned && assigned.location == center &&
           assigned.type == 3 && assigned.pillaged && assigned.id == improvement.id && moved.pillaged,
           "improvement snapshot assignment leaves source intact");
+
+    ImprovementEntry entries[3];
+    entries[0] = std::move(assigned);
+    entries[1].type = 8;
+    ImprovementEntry::MoveBackward(entries, entries, entries + 2);
+    ImprovementEntry::MoveBackward(entries, entries + 2, entries + 3);
+    check(entries[0].type == 3 && entries[1].type == 3 && entries[1].id == improvement.id &&
+          entries[2].type == 8 && !entries[2].pillaged, "overlap moves from the back");
+    std::allocator<ImprovementEntry> allocator;
+    auto* storage = allocator.allocate(2);
+    auto* empty = ImprovementEntry::UninitializedMove(entries, entries, storage);
+    auto* end = ImprovementEntry::UninitializedMove(entries + 1, entries + 3, storage);
+    const bool copied = empty == storage && end == storage + 2 && storage[0].location == center &&
+        storage[0].pillaged && storage[1].type == 8 && entries[1].id == storage[0].id;
+    std::destroy_n(storage, 2);
+    allocator.deallocate(storage, 2);
+    check(copied, "uninitialized range construction preserves order and returns the output end");
 }
 
 void move_capital() {
@@ -430,20 +449,22 @@ void destroy_by_district() {
 void loyalty() {
     Fixture f;
     auto& w = f.world;
+    w.rules.start = 73;
     auto& city = f.create();
+    check(city.identity.GetLoyalty() == 73 * 256, "new city uses loyalty start");
     auto& s = w.state(city);
-    for (Int id : {-1, 0, free_id}) s.BeginMartialLaw(f.game, id);
-    check(!s.IsMartialLaw(), "no martial law against self or non-major");
-    s.BeginMartialLaw(f.game, 1);
-    check(s.GetMartialLawTarget() == 1 && s.IsMartialLaw(), "martial law target");
-    s.EndMartialLaw();
-    check(s.GetMartialLawTarget() == -1, "martial law reset");
+    for (Int id : {-1, 0, free_id}) city.identity.BeginMartialLaw(f.game, id);
+    check(!city.identity.IsMartialLaw(), "no martial law against self or non-major");
+    city.identity.BeginMartialLaw(f.game, 1);
+    check(city.identity.GetMartialLawTarget() == 1 && city.identity.IsMartialLaw(), "martial law target");
+    city.identity.EndMartialLaw();
+    check(city.identity.GetMartialLawTarget() == -1, "martial law reset");
     w.rules = {82, 83, 84, 41, 42, 43};
     const std::vector<identity::Presence> old{{1, 1234, true}, {2, 42, false}};
     auto& local = city.identity;
     local.transfer_player = s.activation.transfer_player = 3;
     w.DoCityTransferred(city, old, 1, city_transfer::combat, 799);
-    check(local.loyalty_q8 == 42 * 256 && s.IsMartialLaw(), "original owner combat");
+    check(local.loyalty_q8 == 42 * 256 && city.identity.IsMartialLaw(), "original owner combat");
     local.original_owner = 1;
     SetOwnerBeforeOccupation(city, 0);
     w.DoCityTransferred(city, old, 1, city_transfer::combat, 799);
@@ -451,7 +472,7 @@ void loyalty() {
     SetOwnerBeforeOccupation(city, 2);
     f.turns.players[1].alive = false;
     w.DoCityTransferred(city, old, 1, city_transfer::combat, 799);
-    check(local.loyalty_q8 == 41 * 256 && !s.IsMartialLaw(), "defeated previous owner");
+    check(local.loyalty_q8 == 41 * 256 && !city.identity.IsMartialLaw(), "defeated previous owner");
     w.DoCityTransferred(city, old, 1, rejected, 799);
     check(local.loyalty_q8 == 799 && local.accumulated.empty(), "preserve fractional loyalty");
     w.DoCityTransferred(city, old, 1, liberation, 799);
@@ -474,6 +495,35 @@ void loyalty() {
     w.DoCityTransferred(free, old, 0, rejected, 799);
     check(free.identity.loyalty_q8 == 82 * 256 && free.identity.HasBeenRejectedByPlayer(1),
           "rejecting to free cities restores accumulated influence");
+}
+
+void forecast() {
+    Fixture f;
+    auto& w = f.world;
+    auto& roster = f.cities.players[0];
+    roster.SetHomeContinent(5);
+    auto& tile = f.cities.plots.at(f.map.GetPlotIndex(center));
+    tile.continent = 5;
+    auto& coast = f.cities.plots.at(f.map.GetAdjacentPlot(center, 1)->index);
+    coast.water = true;
+    coast.landmass = 7;
+    f.cities.landmass_sizes[7] = 10;
+    auto& owner = *std::ranges::find(w.loyalty, 0, &identity::Player::id);
+    owner.ChangeAlwaysLoyalCoastalHomeContinentCount(1);
+    w.RefreshViews();
+    const auto predict = [&] {
+        return identity::CulturalIdentity::CalculateLoyaltyPerTurnAtPlot(w.pressure, 0, center, false);
+    };
+    check(predict() == 25600, "vacant city site on coastal home continent");
+    coast.impassable = true;
+    check(predict() == 5120, "live coast gate and era starting population");
+    coast.impassable = false;
+    auto& city = f.create();
+    check(city.identity.IsAlwaysFullyLoyal(w.pressure) && w.pressure.plot_owner(center) == 0,
+          "new city inherits the coastal loyalty query");
+    auto* result = w.Transfer(city, 1, cultural);
+    check(result && w.pressure.plot_owner(center) == 1 && !result->identity.IsAlwaysFullyLoyal(w.pressure) &&
+          predict() == 25600 && !f.gameplay.calls, "new owner and hypothetical founder are distinct");
 }
 
 void transfer() {
@@ -850,6 +900,26 @@ void captured_districts() {
           "live builder ownership and pillage restoration");
 }
 
+void capture_religion() {
+    Fixture f;
+    auto& old = f.create();
+    f.create(1, {25, 10}).faith.majority = 2;
+    const auto adjacent = f.map.GetAdjacentPlotLocation(center, 3);
+    auto& unit = f.grants.State(2).units.try_emplace(78, init::StartingUnit{2, 0, 78}).first->second;
+    f.grants.occupants.AddUnit({2, 78}, adjacent, 4, f.map);
+    found_city::AdjustCityReligionOnCapture effect;
+    unit.SetDominantOnConquer(true);
+    check(effect.Initialize() && !effect.Apply(unit) && !unit.IsDominantOnConquer(), "missing Enable clears");
+    check(effect.Initialize(true) && !effect.Apply(unit) && unit.IsDominantOnConquer() &&
+          !effect.SupportsRemove() && !effect.Remove(unit) && unit.IsDominantOnConquer(),
+          "dominance persists despite false Apply and Remove");
+    const Int expected = 2 * old.faith.PressureNeededForMajority(2);
+    auto* result = f.world.Transfer(old, 1, city_transfer::combat);
+    check(result && !result->faith.entries.empty() && result->faith.entries.back().type == 2 &&
+          result->faith.entries.back().pressure == expected && !f.gameplay.calls,
+          "live adjacent third-party unit changes captured religion without an injected predicate");
+}
+
 void pressure_and_failure() {
     Fixture f;
     auto& old = f.create();
@@ -984,7 +1054,7 @@ void captured_rules() {
     rules.buildings = &buildings;
     auto* result = w.Transfer(c, 1, city_transfer::combat);
     check(result && w.state(*result).garrison_damage == 100 && w.state(*result).outer_damage == 32 &&
-          result->city.population == 2 && w.state(*result).GetMartialLawTarget() == 0,
+          result->city.population == 2 && result->identity.GetMartialLawTarget() == 0,
           "combat transfer applies damage and population rules before disposition");
 }
 
@@ -1059,8 +1129,44 @@ void keep_branches() {
     check(f.only(free_id).identity.HasBeenRejectedByPlayer(0), "hash Reject transfer");
 }
 
+void base_destroy_commands() {
+    Fixture f;
+    auto& w = f.world;
+    auto& c = f.create();
+    auto& activation = w.state(c).activation;
+    Destroy handler{w};
+    activation.SetJustConqueredFrom(1);
+    check(handler.BaseCanStart(nullptr, {}) && handler.BaseCanStart(&activation, {0, 4}) &&
+          !handler.CanStart(&activation, {0, 4}), "base handler has no rebellion gate");
+    activation.SetJustRebelledFrom(2);
+    handler.BaseStart(c, {});
+    check(activation.GetJustConqueredFrom() == 1 && f.steps.empty(), "missing parameters skip base start");
+    handler.BaseStart(c, {0, 4});
+    check(activation.GetJustConqueredFrom() == -1 && activation.GetJustRebelledFrom() == 2 &&
+          f.steps == std::vector{Step::command} && w.Find(c.key) == &c, "unknown base Reject runs prefix only");
+    SetOwnerBeforeOccupation(c, free_id);
+    SetLastTransferType(c, cultural);
+    c.identity.accumulated = {{1, 42, false}};
+    c.identity.turns = 77;
+    handler.BaseStart(c, {0, 2});
+    check(f.steps.back() == Step::occupied && w.diplomacy[0].IsOccupyingOriginalCity(free_id) &&
+          c.identity.accumulated.size() == 1 && c.identity.turns == 77,
+          "base Keep treats living Free Cities as ordinary and omits loyalty handling");
+    SetLastTransferType(c, rejected);
+    handler.BaseStart(c, {0, 0x029a5a40});
+    check(f.steps.back() == Step::command, "rejected transfer skips occupation");
+    SetOwnerBeforeOccupation(c, 1);
+    f.turns.players[1].alive = false;
+    SetLastTransferType(c, city_transfer::combat);
+    handler.BaseStart(c, {0, 2});
+    check(f.steps.back() == Step::last_occupied, "dead owner selects last occupied");
+    handler.BaseStart(c, {0, Int(0x880500fc)});
+    check(w.diplomacy[0].GetNumCitiesRazed(1) == 1 && !w.Find({0, first}) && !f.gameplay.calls,
+          "base raze updates previous owner and destroys city");
+}
+
 void liberation_commands() {
-    for (Hash directive : {0u, 0x648b5609u, 1u, 0x33ada40cu}) {
+    for (bool base : {false, true}) for (Hash directive : {0u, 0x648b5609u, 1u, 0x33ada40cu}) {
         Fixture f;
         auto& w = f.world;
         auto& c = f.create();
@@ -1092,7 +1198,7 @@ void liberation_commands() {
                 order += 'X';
             }
             if (step == Step::liberated) {
-                check(value == 0 && GetLiberator(city) == 0 && !w.IsOccupied(city, true) &&
+                check(value == 0 && GetLiberator(city) == (base ? -1 : 0) && !w.IsOccupied(city, true) &&
                       GetOwnerBeforeOccupation(city) == target && w.diplomacy[0].GetNumCitiesLiberated(target) == 1,
                       "liberation observer sees completed changes");
                 order += 'L';
@@ -1101,7 +1207,8 @@ void liberation_commands() {
         w.effects.report = [&](Hash event, const Record&, Int) {
             if (event == 0x29115d4a) order += 'R';
         };
-        Destroy{w}.Start(c, {4, Int(directive)});
+        if (base) Destroy{w}.BaseStart(c, {4, Int(directive)});
+        else Destroy{w}.Start(c, {4, Int(directive)});
         auto& result = f.only(target);
         check(order == (target == 1 ? "XTLR" : "XPLR") && GetOriginalOwner(result) == 1 &&
               result.city.population == 7 && !w.state(result).outer_damage &&
@@ -2162,15 +2269,18 @@ int main() {
         registered_parks();
         destroy_by_district();
         loyalty();
+        forecast();
         transfer();
         building_components();
         citizen_components();
         captured_buildings();
         captured_districts();
+        capture_religion();
         pressure_and_failure();
         commands();
         captured_rules();
         keep_branches();
+        base_destroy_commands();
         liberation_commands();
         removal();
         building_and_district_cleanup();

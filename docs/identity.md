@@ -39,6 +39,37 @@ and native addresses are in [identity.tsv](functions/identity.tsv).
   Both paths recalculate the trend again and can notify the owner when
   a decline starts or loyalty crosses the quarter threshold.
 
+## City lifetime and site forecasts
+
+A founding record binds the population and food component by reference.
+Creation initializes loyalty from the transfer world's LOYALTY_START,
+defaulting to 100 without a binding. The initializer at `0x2872bb0`
+resets the archive fields, including the last loss notification turn to
+`INT32_MIN`. Reinitialization leaves the trend and turns untouched.
+The field names come from the constructor at `0x2872620`.
+Uninitialize at `0x2872ea0` clears the transfer and martial law targets
+and the loyalty level before slot release. The two governor pressure
+archive fields are distinct from the current governor assignment.
+
+`CalculateLoyaltyPerTurnAtPlot` treats the prospective owner as founder
+for the coastal home-continent check. Otherwise each living player's
+location contribution includes capital distance, nearby governors,
+Great Works and wonders. Only the owner adds domestic ownership and
+the Free Cities or city-state term. The forecast subtracts foreign
+contributions before adding the citizen pressure ratio. Its boolean
+argument changes the side credited for a city already on the queried
+plot. The existing city keeps its actual owner, components and loyalty.
+The forecast passes no liberator and includes no assigned governor bonus,
+occupation, religion, route, happiness or city-specific modifier term.
+
+`city_transfer::World::RefreshViews` binds the founding map's coast,
+continent and plot owner queries unless supplied explicitly. It reads
+starting populations and each available city manager's home continent
+and extra population. Refresh after roster or rule changes.
+The supplied `c6-re/evidence/linux/trade-war-known-city-source.json`
+identifies the read-only location and ratio queries. Direct tests use
+the pinned disassembly and synthetic occupied and vacant plots.
+
 ## Player state and effects
 
 The [player identity view](../include/c6/identity.hpp) borrows its parent.
@@ -105,8 +136,9 @@ The caller supplies resolved district, governor, religion, project,
 building, diplomatic and policy inputs. The `loyalty_level` callback
 defaults to the stock `CityGrowth::GetLoyaltyLevel` query for the updated
 Q8 loyalty. The event, notification and signal hooks represent subscribers.
-Actual transfer and city initialization are outside this component. Tests cover normal game ranges, with valid coordinates
-for occupied cities and nonnegative radii.
+The transfer manager replaces the old city with a freshly initialized record.
+Tests cover normal game ranges, with valid coordinates for occupied cities
+and nonnegative radii.
 
 The source of control flow is the pinned Linux XP2 shared object identified
 in [HANDOFF.md](../HANDOFF.md), with names checked against the local

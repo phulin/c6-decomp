@@ -12,7 +12,7 @@
 
 namespace c6::civics { struct PlayerCulture; }
 
-namespace c6::initialization { struct Player; }
+namespace c6::initialization { struct Player; struct Initializer; }
 namespace c6::trade { struct Manager; struct CityTrade; struct Route; }
 
 namespace c6::identity {
@@ -123,6 +123,7 @@ struct Context {
     // Keep these identities out of living-player iteration and find().
     std::span<const Player> inactive{};
     const trade::Manager* routes = nullptr;
+    std::function<bool(PlotCoord)> coastal_land{};
     [[nodiscard]] const Player* find(Int id) const;
     [[nodiscard]] const Player& player(Int id) const;
     [[nodiscard]] const CulturalIdentity* at(PlotCoord location) const;
@@ -187,6 +188,22 @@ struct CulturalIdentity {
     Trend trend = Trend::steady;
     Int turns = -1;
     const trade::CityTrade* trade_city = nullptr;
+
+    Int governor_domestic_q8 = 0, governor_foreign_q8 = 0;
+    Int last_loss_notification = INT32_MIN, martial_law_target = -1;
+
+    [[nodiscard]] const City& GetCity() const;
+    void Initialize(Int starting_loyalty);
+    void Uninitialize();
+    [[nodiscard]] Int GetMartialLawTarget() const;
+    [[nodiscard]] bool IsMartialLaw() const;
+    void BeginMartialLaw(const initialization::Initializer&, Int previous);
+    void EndMartialLaw();
+    [[nodiscard]] static Int CalculateIdentityPerTurnAtLocation(const Context&, Int owner, Int source, PlotCoord);
+    [[nodiscard]] static Int CalculateLoyaltyPerTurnAtPlot(const Context&, Int owner, PlotCoord, bool assume_owner);
+    [[nodiscard]] static bool MatchesAccumulation(Int player, const Presence&);
+    [[nodiscard]] static bool MatchesRejectionQuery(Int player, const Presence&);
+    [[nodiscard]] static bool MatchesRejectionUpdate(Int player, const Presence&);
 
     void VisitOutgoingRoute(const trade::Route&, Int rate_q8, Int& total_q8) const;
     [[nodiscard]] Int GetLoyaltyFromGreatWorksCitizen() const;

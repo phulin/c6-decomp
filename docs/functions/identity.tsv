@@ -14,8 +14,11 @@ rva	implementation	test	status	limits
 0x242bf30	c6::identity::CulturalIdentity::ChangeLoyaltyFromGreatWorksCitizen	tests/identity.cpp TestPopulation	implemented	City culture field stored in the city identity view
 0x242c040	c6::identity::Player::ChangeAlwaysLoyalCoastalHomeContinentCount	tests/identity.cpp TestPlayer	implemented	-
 0x242c8b0	c6::identity::Player::ChangeGetSkipFreeCityStep	tests/identity.cpp TestPlayer	implemented	-
+0x2713020	c6::identity::CulturalIdentity::GetCity	tests/identity.cpp TestCityLifetime	implemented	The parent is the stable city population and food record
 0x27130a0	c6::identity::CityIdentityPressure::GetIdentityPressureTotal	tests/identity.cpp TestPressure	implemented	-
 0x2713270	c6::identity::CulturalIdentity::GetIdentityPerTurnFromModifiers	tests/identity.cpp TestLocal	implemented	-
+0x2872bb0	c6::identity::CulturalIdentity::Initialize	tests/identity.cpp TestCityLifetime, tests/city_transfer.cpp loyalty	implemented	City bound at construction. LOYALTY_START supplied. Logging and archive tracking omitted
+0x2872ea0	c6::identity::CulturalIdentity::Uninitialize	tests/identity.cpp TestCityLifetime	implemented	Clears only recipient, martial law target and loyalty level
 0x2872f00	c6::identity::CulturalIdentity::DoCityCreated	tests/identity.cpp TestTrends	implemented	-
 0x2872f10	c6::identity::CulturalIdentity::RecalculateConversionTrends	tests/identity.cpp TestTrends	implemented	Report subscribers supplied
 0x28734c0	c6::identity::CulturalIdentity::ResetAccumulatedIdentity	tests/identity.cpp TestTransfer	implemented	-
@@ -53,7 +56,9 @@ rva	implementation	test	status	limits
 0x2876440	c6::identity::CulturalIdentity::GovernorPressure	tests/identity.cpp TestNearby	implemented	Player visitor. Assigned governors and their pressure fields supplied
 0x28766b0	c6::identity::CulturalIdentity::GreatWorkPressure	tests/identity.cpp TestNearby	implemented	Player visitor. City order and Great Work counts supplied
 0x2876990	c6::identity::CulturalIdentity::WonderPressure	tests/identity.cpp TestNearby	implemented	Player visitor. City order and wonder counts supplied
+0x2876c90	c6::identity::CulturalIdentity::CalculateLoyaltyPerTurnAtPlot	tests/identity.cpp TestForecast, tests/city_transfer.cpp forecast	implemented	Uses live pressure, map inputs and configured starting populations. Assumed ownership only changes the ratio scan
 0x2876e40	c6::identity::CulturalIdentity::IsAlwaysFullyLoyalAtLocation	tests/identity.cpp TestTrends	implemented	Coastal land and continent queries supplied
+0x2876ed0	c6::identity::CulturalIdentity::CalculateIdentityPerTurnAtLocation	tests/identity.cpp TestForecast	implemented	Uses location and source without applying city-only modifiers
 0x28770a0	c6::identity::PressureQuery::CanIgnoreIdentityPressureFromPlayer	tests/identity.cpp TestPressure	implemented	Alliance 0x40c39831 and assigned governors supplied
 0x28771b0	c6::identity::CulturalIdentity::GetIdentityPressureFromOwnership	tests/identity.cpp TestPressure	implemented	Capital flag and ownership parameters supplied
 0x28772b0	c6::identity::CulturalIdentity::GetIdentityPressureFromPopulation	tests/identity.cpp TestPopulation	implemented	Great Work count and optional player culture supplied
@@ -66,6 +71,9 @@ rva	implementation	test	status	limits
 0x2877d90	c6::identity::CulturalIdentity::DoRejectedByPlayer	tests/identity.cpp TestTransfer	implemented	-
 0x2878190	c6::identity::PressureQuery::VisitPlot	tests/identity.cpp TestPressure	implemented	Plot visitor. Supplied contact, team, difficulty and starting population queries
 0x2878760	c6::identity::CulturalIdentity::VisitOutgoingRoute	tests/identity.cpp TestLiveRoutes	implemented	Outgoing trade route visitor
+0x28787b0	c6::identity::CulturalIdentity::MatchesAccumulation	tests/identity.cpp TestCityLifetime, TestTransfer	implemented	ChangeAccumulatedIdentity search predicate
+0x28787c0	c6::identity::CulturalIdentity::MatchesRejectionQuery	tests/identity.cpp TestCityLifetime, TestTransfer	implemented	HasBeenRejectedByPlayer search predicate
+0x28787d0	c6::identity::CulturalIdentity::MatchesRejectionUpdate	tests/identity.cpp TestCityLifetime, TestTransfer	implemented	DoRejectedByPlayer search predicate
 0x2878fd0	c6::identity::CulturalIdentity::GetExtraIdentityPerTurnPerCitizen	tests/identity.cpp TestPopulation	implemented	-
 0x2879010	c6::identity::Player::GetMartialLawModifier	tests/identity.cpp TestPlayer	implemented	-
 0x2879190	c6::identity::CulturalIdentity::GetLoyaltyFromGreatWorksCitizen	tests/identity.cpp TestPopulation	implemented	City culture field stored in the city identity view

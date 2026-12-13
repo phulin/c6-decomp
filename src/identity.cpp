@@ -57,6 +57,49 @@ const CulturalIdentity* Context::at(PlotCoord location) const {
     return nullptr;
 }
 
+// Linux XP2 RVA 0x2713020
+const City& CulturalIdentity::GetCity() const { return city; }
+
+// Linux XP2 RVA 0x2872bb0
+void CulturalIdentity::Initialize(Int starting_loyalty) {
+    // The owning record supplies the immutable city reference at construction.
+    loyalty_q8 = q8(starting_loyalty);
+    last_change_q8 = 0;
+    accumulated.clear();
+    age_q8 = governor_domestic_q8 = governor_foreign_q8 = pressure_modifier_q8 = 0;
+    last_loss_notification = INT32_MIN;
+    transfer_player = martial_law_target = -1;
+    always_loyal = per_turn_q8 = 0;
+    cached_level = -1;
+    extra_citizen_q8 = 0;
+}
+
+// Linux XP2 RVA 0x2872ea0
+void CulturalIdentity::Uninitialize() {
+    transfer_player = martial_law_target = cached_level = -1;
+}
+
+// Linux XP2 RVA 0x2713290
+Int CulturalIdentity::GetMartialLawTarget() const {
+    return martial_law_target;
+}
+
+// Linux XP2 RVA 0x2878da0
+bool CulturalIdentity::IsMartialLaw() const {
+    return GetMartialLawTarget() != -1;
+}
+
+// Linux XP2 RVA 0x28734e0
+void CulturalIdentity::BeginMartialLaw(const initialization::Initializer& game, Int previous) {
+    if (previous != -1 && previous != owner && game.processor.players.at(previous).major)
+        martial_law_target = previous;
+}
+
+// Linux XP2 RVA 0x2873540
+void CulturalIdentity::EndMartialLaw() {
+    martial_law_target = -1;
+}
+
 // Linux XP2 RVA 0x2002a90
 Int CulturalIdentity::GetLoyalty() const {
     return loyalty_q8;
@@ -339,9 +382,9 @@ Int CulturalIdentity::GetIdentityPressureFromOwnership(const Rules& r, Int targe
 
 // Linux XP2 RVA 0x28772b0
 Int CulturalIdentity::GetIdentityPressureFromPopulation(const Context& w, PlotCoord target) const {
-    if (!target.IsValid() || !w.map || city.GetPopulation() <= 0) return 0;
+    if (!target.IsValid() || !w.map || GetCity().GetPopulation() <= 0) return 0;
     const Int bonus = std::max(0, GetLoyaltyFromGreatWorksCitizen());
-    const Int count = add(city.GetPopulation(), static_cast<Int>(std::int64_t{great_works} * bonus));
+    const Int count = add(GetCity().GetPopulation(), static_cast<Int>(std::int64_t{great_works} * bonus));
     Int amount = multiply(GetIdentityPerTurnPerCitizen(w), q8(count));
     if (w.map->GetPlot(target)) {
         const auto* c = w.at(target);
@@ -472,7 +515,7 @@ Int CulturalIdentity::GetIdentityPerTurnFromOccupation(const Context& w) const {
 // Linux XP2 RVA 0x2875ae0
 Int CulturalIdentity::GetIdentityPerTurnFromStarvation(const Context& w) const {
     if (w.player(owner).free_cities || !w.food_yield_q8) return 0;
-    const Int turns_left = CityGrowth::GetTurnsUntilStarvation(city, w.food_yield_q8(*this), w.economic);
+    const Int turns_left = CityGrowth::GetTurnsUntilStarvation(GetCity(), w.food_yield_q8(*this), w.economic);
     return turns_left == -1 ? 0 : q8(w.rules.starvation);
 }
 
@@ -670,13 +713,53 @@ Int CulturalIdentity::WonderPressure(const Context& w, const Player& p, Nearby* 
 bool CulturalIdentity::IsAlwaysFullyLoyalAtLocation(const Context& w) const {
     if (owner == -1 || owner != original_owner) return false;
     const auto& p = w.player(owner);
-    if (!p.IsAlwaysLoyalCoastalHomeContinent() || !w.map || !w.map->GetPlot(location) || !coastal) return false;
+    if (!p.IsAlwaysLoyalCoastalHomeContinent() || !w.map || !w.map->GetPlot(location)) return false;
+    if (!(w.coastal_land ? w.coastal_land(location) : coastal)) return false;
     return (w.continent ? w.continent(location) : continent) == p.home_continent;
 }
 
 // Linux XP2 RVA 0x2874770
 bool CulturalIdentity::IsAlwaysFullyLoyal(const Context& w) const {
     return always_loyal > 0 || IsAlwaysFullyLoyalAtLocation(w);
+}
+
+// Linux XP2 RVA 0x2876ed0
+Int CulturalIdentity::CalculateIdentityPerTurnAtLocation(const Context& w, Int owner, Int source,
+                                                       PlotCoord location) {
+    if (source == -1 || !w.find(source)) return 0;
+    // Share the location queries without inserting a city into the pressure scan.
+    const City vacant{0, 0};
+    const CulturalIdentity site{vacant, owner, location};
+    Int result = 0;
+    if (source == owner) {
+        result = site.GetIdentityPerTurnFromOwnership(w);
+        result = add(result, site.GetIdentityPerTurnFromFreeCities(w));
+        result = add(result, site.GetIdentityPerTurnFromCityStates(w));
+    }
+    result = add(result, site.GetIdentityPerTurnFromCapitalRadius(w, source));
+    result = add(result, site.GetIdentityPerTurnFromNearbyGovernors(w, source));
+    result = add(result, site.GetIdentityPerTurnFromNearbyGreatWorks(w, source));
+    return add(result, site.GetIdentityPerTurnFromNearbyWonders(w, source));
+}
+
+// Linux XP2 RVA 0x2876c90
+Int CulturalIdentity::CalculateLoyaltyPerTurnAtPlot(const Context& w, Int owner, PlotCoord location,
+                                                   bool assume_owner) {
+    const City vacant{0, 0};
+    CulturalIdentity site{vacant, owner, location, owner};
+    if (const auto* current = w.at(location)) {
+        site.coastal = current->coastal;
+        site.continent = current->continent;
+    }
+    if (site.IsAlwaysFullyLoyalAtLocation(w)) return q8(w.rules.maximum);
+    Int result = 0;
+    for (const auto& player : w.alive) {
+        const Int amount = CalculateIdentityPerTurnAtLocation(w, owner, player.id, location);
+        if (amount) result = add(result, player.id == owner ? amount :
+            static_cast<Int>(0u - static_cast<std::uint32_t>(amount)));
+    }
+    const PressureQuery pressure{w, owner, location, -1, assume_owner};
+    return add(result, pressure.GetLoyaltyPerTurnFromIdentityPressureRatio());
 }
 
 // Linux XP2 RVA 0x28752f0
@@ -728,26 +811,47 @@ void CulturalIdentity::ResetAccumulatedIdentity() {
     accumulated.clear();
 }
 
+// Linux XP2 RVA 0x28787b0
+bool CulturalIdentity::MatchesAccumulation(Int player, const Presence& row) {
+    return row.player == player;
+}
+
 // Linux XP2 RVA 0x2874280
 void CulturalIdentity::ChangeAccumulatedIdentity(const Context& w, Int player, Int delta_q8) {
     if (!w.player(owner).free_cities || !w.player(player).major) return;
-    const auto it = std::ranges::find(accumulated, player, &Presence::player);
+    const auto it = std::ranges::find_if(accumulated, [player](const Presence& row) {
+        return MatchesAccumulation(player, row);
+    });
     if (it != accumulated.end()) {
-        if (!it->rejected) it->amount_q8 = std::max(0, it->amount_q8 + delta_q8);
+        if (!it->rejected) it->amount_q8 = std::max(0, add(it->amount_q8, delta_q8));
     } else if (delta_q8 > 0) {
         accumulated.push_back({player, delta_q8, false});
     }
 }
 
+// Linux XP2 RVA 0x28787c0
+bool CulturalIdentity::MatchesRejectionQuery(Int player, const Presence& row) {
+    return row.player == player;
+}
+
 // Linux XP2 RVA 0x2877ce0
 bool CulturalIdentity::HasBeenRejectedByPlayer(Int player) const {
-    const auto it = std::ranges::find(accumulated, player, &Presence::player);
+    const auto it = std::ranges::find_if(accumulated, [player](const Presence& row) {
+        return MatchesRejectionQuery(player, row);
+    });
     return it != accumulated.end() && it->rejected;
+}
+
+// Linux XP2 RVA 0x28787d0
+bool CulturalIdentity::MatchesRejectionUpdate(Int player, const Presence& row) {
+    return row.player == player;
 }
 
 // Linux XP2 RVA 0x2877d90
 void CulturalIdentity::DoRejectedByPlayer(const Context& w, Int player) {
-    const auto it = std::ranges::find(accumulated, player, &Presence::player);
+    const auto it = std::ranges::find_if(accumulated, [player](const Presence& row) {
+        return MatchesRejectionUpdate(player, row);
+    });
     if (it == accumulated.end()) accumulated.push_back({player, 0, true});
     else *it = {player, 0, true};
     RecalculateConversionTrends(w);

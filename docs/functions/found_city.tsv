@@ -11,10 +11,27 @@ rva	implementation	test	status	limits
 0x23423b0	c6::found_city::SinglePlotYields::GetItems	tests/found_city.cpp test_yield_collections	implemented	-
 0x2342450	c6::found_city::SinglePlotYields::ObjectRelevant	tests/found_city.cpp test_yield_collections	implemented	-
 0x2342480	c6::found_city::SinglePlotYields::OnInitialize	tests/found_city.cpp test_yield_collections	implemented	Owner interface supplied.
+0x2344de0	c6::found_city::AdjustBorderExpansion::Initialize	tests/found_city.cpp test_border_effects	implemented	Signed Q8 Amount. Ordinary city culture
+0x2344e60	c6::found_city::AdjustBorderExpansion::Apply	tests/found_city.cpp test_border_effects	implemented	Signed Q8 Amount. Ordinary city culture
+0x2344e80	c6::found_city::AdjustBorderExpansion::Remove	tests/found_city.cpp test_border_effects	implemented	Signed Q8 Amount. Ordinary city culture
+0x2347a80	c6::found_city::AdjustCityReligionOnCapture::Initialize	tests/city_transfer.cpp capture_religion	implemented	Resolved Enable defaults false. Live unit flag. No removal
+0x2347af0	c6::found_city::AdjustCityReligionOnCapture::Apply	tests/city_transfer.cpp capture_religion	implemented	Resolved Enable defaults false. Live unit flag. No removal
+0x2347b10	c6::found_city::AdjustCityReligionOnCapture::Remove	tests/city_transfer.cpp capture_religion	implemented	Resolved Enable defaults false. Live unit flag. No removal
+0x2347b20	c6::found_city::AdjustCityReligionOnCapture::SupportsRemove	tests/city_transfer.cpp capture_religion	implemented	Resolved Enable defaults false. Live unit flag. No removal
 0x2352f80	c6::found_city::AdjustPlotYield::Initialize	tests/found_city.cpp test_yield_objects	implemented	Supplied resolved argument ranges of up to 32 entries each.
 0x2353110	c6::found_city::AdjustPlotYield::Apply	tests/found_city.cpp test_yield_objects, test_yield_collections	implemented	-
 0x23531c0	c6::found_city::PlotYieldObject::ChangePlotYield	tests/found_city.cpp test_yield_objects	implemented	-
 0x2353270	c6::found_city::AdjustPlotYield::Remove	tests/found_city.cpp test_yield_objects, test_yield_collections	implemented	-
+0x236c560	c6::found_city::GrantPlot::Apply	tests/harvest.cpp grant_plot	implemented	Live nearest-city lookup and founding territory. No removal
+0x236c600	c6::found_city::GrantPlot::Remove	tests/harvest.cpp grant_plot	implemented	Live nearest-city lookup and founding territory. No removal
+0x236c610	c6::found_city::GrantPlot::SupportsRemove	tests/harvest.cpp grant_plot	implemented	Live nearest-city lookup and founding territory. No removal
+0x23a4950	c6::found_city::AdjustDisableSettling::Initialize	tests/found_city.cpp test_preview	implemented	Resolved Disabled defaults false. Removal writes inverse
+0x23a49b0	c6::found_city::AdjustDisableSettling::Apply	tests/found_city.cpp test_preview	implemented	Resolved Disabled defaults false. Removal writes inverse
+0x23a49d0	c6::found_city::AdjustDisableSettling::Remove	tests/found_city.cpp test_preview	implemented	Resolved Disabled defaults false. Removal writes inverse
+0x23a4a00	c6::found_city::AdjustDisableSettling::SupportsRemove	tests/found_city.cpp test_preview	implemented	Resolved Disabled defaults false. Removal writes inverse
+0x23dd480	c6::found_city::NoCultureBorderExpansion::Initialize	tests/found_city.cpp test_border_effects	implemented	Single city flag
+0x23dd4a0	c6::found_city::NoCultureBorderExpansion::Apply	tests/found_city.cpp test_border_effects	implemented	Single city flag
+0x23dd4c0	c6::found_city::NoCultureBorderExpansion::Remove	tests/found_city.cpp test_border_effects	implemented	Single city flag
 0x23edd30	c6::found_city::PlotYieldObject::PlotYieldObject	tests/found_city.cpp test_yield_objects	implemented	Logical type and interfaces. Stores the original city key and reads the live plot by index.
 0x23ee1e0	c6::found_city::PlotYieldObject::Equal	tests/found_city.cpp test_yield_objects	implemented	-
 0x23ee350	c6::found_city::PlotYieldObject::GetPlayerId	tests/found_city.cpp test_yield_objects	implemented	-

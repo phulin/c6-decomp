@@ -38,9 +38,9 @@ void change(Governors& m, const Instance& g, Int& field, Int delta) {
 }
 
 void grant_favor(Governors& m, const Instance& g) {
-    if (m.target != g.type || !m.favor) return;
+    if (m.GetTargetGovernor() != g.type || !m.GetDiplomaticFavor()) return;
     if (!m.events.change_favor) throw std::logic_error("governor needs Congress::ChangeDiplomaticFavor");
-    m.events.change_favor(m.favor, true);
+    m.events.change_favor(m.GetDiplomaticFavor(), true);
 }
 
 Int owned_cities(const Governors& m) {
@@ -83,6 +83,45 @@ void Governors::sync() {
                 g && g->established ? std::optional{g->GetNumTitles()} : std::nullopt;
     }
 }
+
+// Linux XP2 RVA 0x2b09920
+void Governors::Initialize() {
+    // The player is bound by reference when the manager is constructed.
+    Reset();
+}
+
+// Linux XP2 RVA 0x2b099e0
+void Governors::Uninitialize() {}
+
+// Linux XP2 RVA 0x2428070
+const std::map<Hash, Instance>& Governors::GetGovernors() const { return instances; }
+
+// Linux XP2 RVA 0x211e090
+std::map<Hash, Instance>::const_iterator Governors::begin() const { return instances.begin(); }
+
+// Linux XP2 RVA 0x211e0a0
+std::map<Hash, Instance>::const_iterator Governors::end() const { return instances.end(); }
+
+// Linux XP2 RVA 0x29077a0
+Int Governors::GetNumGovernors() const { return static_cast<Int>(instances.size()); }
+
+// Linux XP2 RVA 0x27d80d0
+Int Governors::GetGovernorPoints() const { return points; }
+
+// Linux XP2 RVA 0x27d8170
+bool Governors::HasTitleBeenConsidered() const { return considered; }
+
+// Linux XP2 RVA 0x2b0d860
+Int Governors::GetTargetGovernor() const { return target; }
+
+// Linux XP2 RVA 0x2b0d870
+Int Governors::GetDiplomaticFavor() const { return favor; }
+
+// Linux XP2 RVA 0x2b0a7c0
+bool Governors::IsAwareOfSecretSociety(Int type) const { return contains(aware, type); }
+
+// Linux XP2 RVA 0x2b0a800
+Int Governors::GetSecretSociety() const { return society; }
 
 // Linux XP2 RVA 0x2b099f0
 void Governors::Reset() {
@@ -167,6 +206,13 @@ const Instance* Governors::GetAssignedGovernor(CityID city) const {
 // Linux XP2 RVA 0x2b0c290
 const Instance* Governors::GetAssignedGovernor(const Site& site) const {
     return GetAssignedGovernor(site.key());
+}
+
+// Linux XP2 RVA 0x2b0c430
+Instance* Governors::EditAssignedGovernor(const Site& site) {
+    for (auto& [slot, g] : instances)
+        if (g.GetAssignedCityID() == site.key()) return &g;
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x20e9880
@@ -357,13 +403,13 @@ Int Instance::GetModifiedGrievancePointsCalculated(Int turn) const {
 
 // Linux XP2 RVA 0x2d2cee0
 bool Governors::AppointmentExpired(bool human) const {
-    return !human || points <= GetGovernorPointsSpent() || considered;
+    return !human || GetGovernorPoints() <= GetGovernorPointsSpent() || HasTitleBeenConsidered();
 }
 
 // Linux XP2 RVA 0x2b0a240
 Int Governors::GetGovernorPointsSpent() const {
     Int spent = 0;
-    for (const auto& [slot, g] : instances) spent = add(spent, g.GetNumTitles());
+    for (const auto& [slot, g] : GetGovernors()) spent = add(spent, g.GetNumTitles());
     return spent;
 }
 
@@ -392,14 +438,14 @@ void Governors::HandleGovernorTitleMessaging() {
         if (promote) notify(*this, 0xe713cfb6);
         return;
     }
-    if (!promote && static_cast<Int>(instances.size()) >= owned_cities(*this)) return;
+    if (!promote && GetNumGovernors() >= owned_cities(*this)) return;
     notify(*this, promote ? 0x66b458a0 : 0x77af5297);
     if (events.update_blocking) events.update_blocking();
 }
 
 // Linux XP2 RVA 0x2b0a180
 bool Governors::CanAppoint() const {
-    if (GetGovernorPointsSpent() >= points) return false;
+    if (GetGovernorPointsSpent() >= GetGovernorPoints()) return false;
     Int owned = 0;
     for (Int i = 0; i < static_cast<Int>(rules.governors.size()); ++i)
         if (HasGovernor(i)) ++owned;
@@ -408,7 +454,7 @@ bool Governors::CanAppoint() const {
 
 // Linux XP2 RVA 0x2b0a300
 bool Governors::CanPromote() const {
-    if (GetGovernorPointsSpent() >= points || GetGovernorPointsSpent() >= maximum) return false;
+    if (GetGovernorPointsSpent() >= GetGovernorPoints() || GetGovernorPointsSpent() >= maximum) return false;
     for (const auto& [slot, g] : instances)
         for (Int promotion : rules.governors.at(g.type).promotions)
             if (!g.HasPromotion(promotion)) return true;
@@ -421,7 +467,7 @@ bool Governors::CanEverAppointGovernor(Int type) const {
     if (static_cast<Hash>(type) >= rules.governors.size()) return true;
     const auto& def = rules.governors[type];
     for (Int s : def.societies)
-        if (!contains(aware, s) || (society != -1 && society != s)) return false;
+        if (!IsAwareOfSecretSociety(s) || (GetSecretSociety() != -1 && GetSecretSociety() != s)) return false;
     Int replacement = -1;
     for (auto [base, row] : rules.replacements)
         if (base == type) replacement = row;
@@ -474,7 +520,7 @@ bool Governors::CanEarnPromotion(Int type, Int promotion) const {
 
 // Linux XP2 RVA 0x2b0b180
 bool Governors::CanEarnPromotion(const Instance* g, Int promotion) const {
-    if (!g || promotion == -1 || GetGovernorPointsSpent() >= points ||
+    if (!g || promotion == -1 || GetGovernorPointsSpent() >= GetGovernorPoints() ||
         static_cast<Hash>(promotion) >= rules.promotions.size() || g->HasPromotion(promotion))
         return false;
     if (!contains(rules.governors.at(g->type).promotions, promotion)) return false;

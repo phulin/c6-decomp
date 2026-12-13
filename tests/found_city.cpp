@@ -428,15 +428,43 @@ void test_location() {
           std::ranges::find(visited, PlotCoord{16, 11}) != visited.end(), "minimum range order");
 }
 
+void test_border_effects() {
+    Fixture f;
+    auto& city = *f.w.Create(0, {});
+    auto& culture = city.turn.culture;
+    BorderExpansion border{f.map, f.gameplay, true, true, true, 50};
+    border.culture_yield_q8 = [] { return 256; };
+    border.buyable_plots = [] { return std::vector<Id>{}; };
+    AdjustBorderExpansion change;
+    check(change.Initialize(25 * 256 + 127) && change.Apply(city) &&
+          culture.GetBorderExpansionModifier() == 25, "whole percentage from Q8 Amount");
+    NoCultureBorderExpansion stop;
+    check(stop.Initialize() && stop.Apply(city) && stop.Apply(city), "disable cultural annexation");
+    const auto calls = f.gameplay.calls;
+    culture.DoBorderExpansion(border, f.grants.economic);
+    check(!culture.stored_q8 && stop.Remove(city) && !culture.GetNoCultureBorderExpansion(),
+          "gate skips culture and removal clears even after repeated applications");
+    culture.DoBorderExpansion(border, f.grants.economic);
+    check(culture.stored_q8 == 320 && change.Remove(city) && !culture.GetBorderExpansionModifier(),
+          "live border modifier applies to the culture gain");
+    check(change.Initialize(-1) && change.Apply(city) && culture.GetBorderExpansionModifier() == -1 &&
+          change.Remove(city) && change.Initialize() && !change.amount && f.gameplay.calls == calls,
+          "negative fractional amount, inverse and missing argument");
+}
+
 void test_preview() {
     Fixture f;
     auto manager = f.manager();
     auto& p = f.w.players[0];
     auto& h = f.handler;
     check(h.hash == 0x5733ac6c && FoundCity::GetOperationHash() == h.hash, "handler");
-    f.roster().SetSettlingDisabled(true);
-    check(f.roster().IsSettlingDisabled() && !h.CanStart(manager, {}, center, true), "disabled");
-    f.roster().SetSettlingDisabled(false);
+    AdjustDisableSettling effect;
+    check(effect.Initialize() && effect.SupportsRemove() && effect.Apply(f.roster()) &&
+          !f.roster().IsSettlingDisabled() && effect.Remove(f.roster()) && f.roster().IsSettlingDisabled(),
+          "missing Disabled means false, removal writes the opposite");
+    check(effect.Initialize(true) && effect.Apply(f.roster()) && f.roster().IsSettlingDisabled() &&
+          !h.CanStart(manager, {}, center, true), "disabled");
+    check(effect.Remove(f.roster()) && !f.roster().IsSettlingDisabled(), "settling restored");
     f.unit().type = -1;
     check(!h.CanStart(manager, {}, center, false), "missing type");
     f.unit().type = 21;
@@ -1519,6 +1547,7 @@ int main() {
         test_initialize();
         test_city_slots();
         test_location();
+        test_border_effects();
         test_preview();
         test_opening();
         test_second();
