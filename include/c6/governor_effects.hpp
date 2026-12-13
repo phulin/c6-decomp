@@ -9,6 +9,7 @@ namespace c6::governors {
 class GovernorObject final : public modifiers::ModifierObject {
 public:
     GovernorObject(Governors& manager, const Instance* governor, Int subtype, Int subvalue);
+    modifiers::ObjectTypeId GetTypeId() const override;
     bool Less(const modifiers::ModifierObject& other) const override;
     bool Equal(const modifiers::ModifierObject& other) const override;
     const Instance* GetGovernor() const;
@@ -43,15 +44,16 @@ public:
     ~GovernorEffects();
     GovernorEffects(const GovernorEffects&) = delete;
     GovernorEffects& operator=(const GovernorEffects&) = delete;
-    void Attach(Instance& governor, std::size_t row);
+    void Attach(Instance& governor, std::span<const std::size_t> rows);
     void Detach(const Instance& governor);
     void Clear();
     std::shared_ptr<GovernorObject> Find(const Instance& governor) const;
     modifiers::ModifierSystem system;
 private:
     Governors& manager_;
-    std::vector<modifiers::Definition> definitions_;
-    std::map<Hash, std::shared_ptr<GovernorObject>> objects_;
+    std::shared_ptr<GovernorObject> MakeOwner(const Instance& governor);
+    std::vector<std::string> names_;
+    std::map<CityID, std::shared_ptr<GovernorObject>, CityOrder> objects_;
     Int next_object_ = 1;
 };
 

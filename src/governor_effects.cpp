@@ -40,18 +40,24 @@ GovernorObject::GovernorObject(Governors& manager, const Instance* governor, Int
     : ModifierObject(-1), manager(manager), component_(governor ? governor->GetComponentID() : unassigned),
       subtype_(subtype), subvalue_(subvalue) {}
 
+// Linux XP2 RVA 0x23ebc20
+modifiers::ObjectTypeId GovernorObject::GetTypeId() const {
+    return {{0x07,0xc8,0x46,0x19,0xf8,0x04,0x9a,0x48,0x89,0xe6,0x8a,0x7e,0x1b,0x9b,0x33,0x23}};
+}
+
 // Linux XP2 RVA 0x23ec0b0
 bool GovernorObject::Less(const modifiers::ModifierObject& other) const {
-    const auto* rhs = dynamic_cast<const GovernorObject*>(&other);
-    if (!rhs) return ModifierObject::Less(other);
-    if (CityOrder{}(component_, rhs->component_)) return true;
-    if (CityOrder{}(rhs->component_, component_)) return false;
-    if (subtype_ != rhs->subtype_) return subtype_ < rhs->subtype_;
-    return subvalue_ < rhs->subvalue_;
+    if (other.GetTypeId() != GetTypeId()) return other.GetTypeId() < GetTypeId();
+    const auto& rhs = dynamic_cast<const GovernorObject&>(other);
+    if (CityOrder{}(component_, rhs.component_)) return true;
+    if (CityOrder{}(rhs.component_, component_)) return false;
+    if (subtype_ != rhs.subtype_) return subtype_ < rhs.subtype_;
+    return subvalue_ < rhs.subvalue_;
 }
 
 // Linux XP2 RVA 0x23ec180
 bool GovernorObject::Equal(const modifiers::ModifierObject& other) const {
+    if (other.GetTypeId() != GetTypeId()) return false;
     const auto* rhs = dynamic_cast<const GovernorObject*>(&other);
     return rhs && component_ == rhs->component_ && subtype_ == rhs->subtype_ && subvalue_ == rhs->subvalue_;
 }
@@ -131,15 +137,21 @@ bool Dispatch(const modifiers::Object& subject, std::size_t row, bool remove) {
 
 GovernorEffects::GovernorEffects(Governors& manager, std::vector<modifiers::Definition> definitions,
                                  modifiers::Resolve resolve)
-    : manager_(manager), definitions_(std::move(definitions)) {
-    if (manager_.game_effects || definitions_.size() != manager_.rules.modifiers.size())
-        throw std::invalid_argument("expected one definition for each governor modifier");
+    : manager_(manager) {
+    if (manager_.game_effects) throw std::invalid_argument("governor effects already bound");
+    for (const auto& row : manager_.rules.modifiers) {
+        const auto index = names_.size();
+        if (!row.id.empty()) names_.push_back(row.id);
+        else if (index < definitions.size() && definitions[index])
+            names_.push_back(definitions[index]->GetId());
+        else throw std::invalid_argument("missing governor modifier ID");
+    }
     auto factory = std::make_shared<modifiers::EffectFactory>();
     factory->type = 0;
     factory->create = [this](const auto& definition, const auto&) -> std::optional<modifiers::Effect> {
-        const auto it = std::ranges::find(definitions_, definition);
-        if (it == definitions_.end()) return {};
-        const auto row = static_cast<std::size_t>(it - definitions_.begin());
+        const auto it = std::ranges::find(names_, definition->GetId());
+        if (it == names_.end()) return {};
+        const auto row = static_cast<std::size_t>(it - names_.begin());
         modifiers::Effect effect;
         effect.apply = [row](const auto& obj, Int) { return Dispatch(obj, row, false); };
         effect.remove = [row](const auto& obj, Int) { return Dispatch(obj, row, true); };
@@ -154,7 +166,7 @@ GovernorEffects::GovernorEffects(Governors& manager, std::vector<modifiers::Defi
         return result;
     };
     auto dynamic = std::make_shared<modifiers::DynamicModifierFactory>(std::move(resolve),owner,factory);
-    for (const auto& definition : definitions_) {
+    for (const auto& definition : definitions) {
         if (!definition || definition->GetId().empty())
             throw std::invalid_argument("missing governor modifier ID");
         system.GetLibrary().factories.emplace(definition->GetTypeId(),dynamic);
@@ -169,22 +181,34 @@ GovernorEffects::~GovernorEffects() {
 }
 
 std::shared_ptr<GovernorObject> GovernorEffects::Find(const Instance& governor) const {
-    auto it = objects_.find(governor.GetID());
+    auto it = objects_.find(governor.GetComponentID());
     return it == objects_.end() ? nullptr : it->second;
 }
 
-void GovernorEffects::Attach(Instance& governor, std::size_t row) {
-    auto& owner = objects_[governor.GetID()];
+std::shared_ptr<GovernorObject> GovernorEffects::MakeOwner(const Instance& governor) {
+    auto& owner = objects_[governor.GetComponentID()];
     if (!owner) {
         owner = std::make_shared<GovernorObject>(manager_, &governor, 0, 0);
-        owner->SetInstanceId(next_object_++);
+        owner->SetInstanceId(next_object_);
+        next_object_ = static_cast<Int>(static_cast<Hash>(next_object_) + 1u);
     }
-    system.AttachModifier(owner, definitions_.at(row)->GetId(), true);
+    return owner;
+}
+
+void GovernorEffects::Attach(Instance& governor, std::span<const std::size_t> rows) {
+    std::vector<modifiers::Definition> selected;
+    selected.reserve(rows.size());
+    for (auto row : rows)
+        if (auto def = system.GetModifierDefinition(names_.at(row))) selected.push_back(def);
+    if (selected.empty()) return;
+    const auto owner = MakeOwner(governor);
+    for (const auto& def : selected) system.AttachModifier(owner, def, true);
 }
 
 void GovernorEffects::Detach(const Instance& governor) {
-    auto node = objects_.extract(governor.GetID());
-    if (node) system.ObjectDestroyed(node.mapped());
+    const auto owner = MakeOwner(governor);
+    objects_.erase(governor.GetComponentID());
+    system.ObjectDestroyed(owner);
 }
 
 void GovernorEffects::Clear() {

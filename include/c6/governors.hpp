@@ -12,7 +12,9 @@
 #include <variant>
 #include <vector>
 
-namespace c6 { struct CityYields; struct CityPurchase; }
+namespace c6 { struct CityYields; struct CityPurchase; struct AmenitySources; }
+namespace c6::influence { struct EnvoyOrders; }
+namespace c6::visibility { struct Instance; }
 
 namespace c6::governors {
 
@@ -20,6 +22,9 @@ using Int = std::int32_t;
 using Hash = std::uint32_t;
 using CityID = WorkerCityID;
 constexpr CityID unassigned{-1, 0xffffffffu};
+
+// Values are localization keys. The host may translate them for presentation.
+using AssignmentReasons = std::map<Hash, std::string>;
 
 struct Governors;
 class GovernorEffects;
@@ -33,13 +38,31 @@ struct Site {
     bool revealed = true, at_war = false, can_give_tokens = false, can_receive_influence = false;
 
     CityPurchase* purchase = nullptr;
+    AmenitySources* amenities = nullptr;
 
     [[nodiscard]] CityID key() const { return {identity.owner, id}; }
     void ChangeYieldModifier(Governors&, Int yield, Int delta);
+    void ChangeYieldModifierPerGovernorTitle(Governors&, Int yield, Int delta_q8);
+    Int GetYieldModifierPerGovernorTitle(Int yield) const;
 };
 
 struct AdjustCityYieldModifier {
     std::vector<Int> yields{}, amounts{};
+    bool Initialize(std::span<const Int> yield_types, std::span<const Int> amounts_q8);
+    bool Apply(Governors&, Site&) const;
+    bool Remove(Governors&, Site&) const;
+};
+
+struct AdjustCityYieldModifierPerGovernorTitle {
+    Int yield = -1, amount_q8 = 0;
+    bool Initialize(std::optional<Int> yield_type, std::optional<Int> amount);
+    bool Apply(Governors&, Site&) const;
+    bool Remove(Governors&, Site&) const;
+};
+
+struct AdjustCityAmenitiesFromGovernors {
+    Int amount = 0;
+    bool Initialize(std::optional<Int> amount_q8);
     bool Apply(Governors&, Site&) const;
     bool Remove(Governors&, Site&) const;
 };
@@ -47,24 +70,29 @@ struct AdjustCityYieldModifier {
 struct AdjustGovernorIdentityPressure {
     Int amount;
     bool domestic = false, foreign = false, once_per_city = false;
+    bool Initialize(std::optional<Int> amount_q8, std::optional<bool> domestic_cities,
+                    std::optional<bool> foreign_cities, std::optional<bool> once);
     bool Apply(Governors&, Instance&) const;
     bool Remove(Governors&, Instance&) const;
 };
 
 struct GovernorAdjustIdentityPerTitle {
     Int amount;
+    bool Initialize(std::optional<Int> amount_q8);
     bool Apply(Governors&, Instance&) const;
     bool Remove(Governors&, Instance&) const;
 };
 
 struct AdjustIgnoreIdentityPressure {
     bool enabled;
+    bool Initialize(std::optional<bool> ignore);
     bool Apply(Governors&, Instance&) const;
     bool Remove(Governors&, Instance&) const;
 };
 
 struct AdjustPlayerGovernorPoints {
     Int amount;
+    bool Initialize(std::optional<Int> delta_q8);
     bool Apply(Governors&) const;
     bool Remove(Governors&) const;
 };
@@ -97,12 +125,42 @@ struct AdjustFeatureNoImprovementAppealGovernor {
     bool Remove(Governors&, Instance&) const;
 };
 
+struct GovernorAdjustCityTokensGranted {
+    Int amount = 0;
+    bool Initialize(std::optional<Int> amount_q8);
+    bool Apply(Governors&, Instance&) const;
+    bool Remove(Governors&, Instance&) const;
+};
+
+struct GovernorAdjustCityTokensGrantedModifier {
+    Int percent = 0;
+    bool Initialize(std::optional<Int> percent_q8);
+    bool Apply(Governors&, Instance&) const;
+    bool Remove(Governors&, Instance&) const;
+};
+
+struct GovernorAdjustCityCopyLuxuriesForImport {
+    bool Initialize();
+    bool Apply(Governors&, Instance&) const;
+    bool Remove(Governors&, Instance&) const;
+};
+
+struct GovernorAdjustCityCopyStrategicsForImport {
+    bool Initialize();
+    bool Apply(Governors&, Instance&) const;
+    bool Remove(Governors&, Instance&) const;
+};
+
 struct Modifier {
     Int promotion;
     std::variant<AdjustCityYieldModifier, AdjustGovernorIdentityPressure,
         GovernorAdjustIdentityPerTitle, AdjustIgnoreIdentityPressure,
         AdjustChangeResourcePowerProvidedGovernor, AdjustCityCanPurchaseDistricts,
-        AdjustCanFaithPurchaseDistricts, AdjustFeatureNoImprovementAppealGovernor> effect;
+        AdjustCanFaithPurchaseDistricts, AdjustFeatureNoImprovementAppealGovernor,
+        AdjustCityYieldModifierPerGovernorTitle, AdjustCityAmenitiesFromGovernors,
+        GovernorAdjustCityTokensGranted, GovernorAdjustCityTokensGrantedModifier,
+        GovernorAdjustCityCopyLuxuriesForImport, GovernorAdjustCityCopyStrategicsForImport> effect;
+    std::string id{}; // Optional explicit join to the modifier library.
 };
 
 struct Promotion {
@@ -117,6 +175,14 @@ struct Definition {
     bool city_state = false, foreign_major = false, cannot_assign = false;
     std::vector<Int> promotions{}, societies{};
     std::optional<Hash> trait{};
+    Hash GetGovernorTypeHash() const;
+};
+
+struct GovernorCannotAssign {
+    Hash hash;
+    bool disabled;
+    Hash GetGovernorTypeHash() const;
+    bool IsCannotAssign() const;
 };
 
 struct Rules {
@@ -126,6 +192,8 @@ struct Rules {
     std::vector<Modifier> modifiers{};
     std::vector<std::pair<Int, Int>> replacements{}; // Base and replacement row index.
     Int base_turns = 5, max_appointments = 8;
+    std::vector<std::optional<GovernorCannotAssign>> assignment_rules{};
+    const Definition* FindGovernor(Hash index_or_hash) const;
 };
 
 struct CityOrder {
@@ -154,6 +222,15 @@ struct Instance {
     Int GetType() const;
     bool IsEstablished() const;
     CityID GetComponentID() const;
+    Int GetOwner() const;
+    const Definition* GetDefinition(const Rules&) const;
+    bool IsGovernCityState() const;
+    bool CanAssignToMajorCiv() const;
+    CityID GetAssignedCityID() const;
+    void SetAssignedCityID(CityID);
+    void ClearAssignedCityID();
+    Site* EditAssignedCity(Governors&);
+    void ResetTurnsOnSite(CityID);
     void ChangeFaithPurchaseDistricts(Int delta);
     [[nodiscard]] bool GetCanFaithPurchaseDistricts() const;
 
@@ -211,6 +288,8 @@ struct Governors {
     std::function<Int(Int, Int)> max_era{};
 
     GovernorEffects* game_effects = nullptr;
+    const visibility::Instance* visibility = nullptr;
+    influence::EnvoyOrders* envoys = nullptr;
     const Instance* GetGovernorByID(Hash id) const;
     Instance* EditGovernorByID(Hash id);
     const Site* GetAssignedCity(const Instance*) const;
@@ -241,22 +320,31 @@ struct Governors {
     [[nodiscard]] bool CanEarnPromotion(const Instance*, Int promotion) const;
     bool PromoteGovernor(Int type, Int promotion);
 
-    [[nodiscard]] bool CanAssignGovernor(Int type, CityID) const;
-    [[nodiscard]] bool CanAssignGovernor(const Instance*, const Site*) const;
+    [[nodiscard]] bool CanAssignGovernor(Int type, CityID, AssignmentReasons* = nullptr) const;
+    [[nodiscard]] bool CanAssignGovernor(const Instance*, const Site*, AssignmentReasons* = nullptr) const;
     void AssignGovernor(Int type, CityID);
     void AssignGovernor(Instance*, Site*);
     void UnassignGovernor(Instance&, bool silent, bool removed);
     void RemoveGovernorFromCity(const Site&);
     [[nodiscard]] bool HaveIdleGovernors() const;
+    [[nodiscard]] Int GetBaseTurnsUntilEstablished() const;
     [[nodiscard]] Int GetTurnsToEstablish(Hash) const;
     [[nodiscard]] bool GetNeutralizedIndefinitely() const;
     void ChangeNeutralizedIndefinitely(Int delta);
     void NeutralizeGovernor(Instance*, Int);
     void DoTurn();
 
-    void OnGovernorEstablished(Instance&, Site&);
-    void OnGovernorPromoted(Instance&, Int promotion);
-    void OnGovernorRemovedFromCity(Instance&, Site&);
+    void OnGovernorEstablished(Instance*, Site*);
+    void OnGovernorPromoted(Instance*, Int promotion);
+    void OnGovernorRemovedFromCity(Instance*, Site*);
+
+    // Convenience for callers holding references to both signal arguments.
+    // Linux XP2 RVA 0x23e5ae0
+    void OnGovernorEstablished(Instance& g, Site& city) { OnGovernorEstablished(&g, &city); }
+    // Linux XP2 RVA 0x23e60e0
+    void OnGovernorPromoted(Instance& g, Int p) { OnGovernorPromoted(&g, p); }
+    // Linux XP2 RVA 0x23e5ee0
+    void OnGovernorRemovedFromCity(Instance& g, Site& city) { OnGovernorRemovedFromCity(&g, &city); }
 };
 
 } // namespace c6::governors

@@ -2,6 +2,10 @@
 
 #include "c6/governor_effects.hpp"
 
+#include <string_view>
+
+namespace c6::modifiers { class RequirementSystem; }
+
 namespace c6::governors {
 
 struct GovernorSignals {
@@ -10,12 +14,22 @@ struct GovernorSignals {
     void Dispatch(Signal event, const Instance& governor, Site* city, Int promotion);
 };
 
+struct GovernorArguments {
+    std::optional<bool> established{};
+    std::optional<Int> amount_q8{};
+    Int promotion = -1;
+};
+
 // A disengaged optional means the object has no city interface. An engaged
 // null pointer is a city interface with no current city, e.g. an idle governor.
 struct GovernorQueries {
     GovernorSignals& signals;
     std::function<std::optional<const Site*>(const requirements::Object&)> city;
     std::function<const Governors*(Int)> player;
+    // Resolve distinct definitions sharing the same requirement type during initialization.
+    std::function<GovernorArguments(const requirements::Parameters&)> arguments{};
+
+    bool Register(modifiers::RequirementSystem&, Hash type, std::string_view name) const;
 };
 
 class GovernorRequirement : public requirements::SimpleRequirement {
@@ -35,6 +49,7 @@ protected:
 class CityHasGovernor final : public GovernorRequirement {
 public:
     using GovernorRequirement::GovernorRequirement;
+    static std::string_view GetTypeName();
     bool OnInitialize(const requirements::Parameters&) override;
     requirements::State Test() override;
     void OnGovernorEstablished(const Site&);
@@ -46,6 +61,7 @@ class CityHasGovernorWithXTitles final : public GovernorRequirement {
 public:
     CityHasGovernorWithXTitles(GovernorQueries queries, std::optional<Int> amount_q8 = {},
                                std::optional<bool> established = {});
+    static std::string_view GetTypeName();
     bool OnInitialize(const requirements::Parameters&) override;
     requirements::State Test() override;
     void OnGovernorEstablished(const Site&);
@@ -60,6 +76,7 @@ class CityHasSpecificGovernorPromotion final : public GovernorRequirement {
 public:
     CityHasSpecificGovernorPromotion(GovernorQueries queries, Int promotion,
                                      std::optional<bool> established = {});
+    static std::string_view GetTypeName();
     bool OnInitialize(const requirements::Parameters&) override;
     requirements::State Test() override;
     void OnGovernorEstablished(const Site&);

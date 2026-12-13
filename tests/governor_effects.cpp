@@ -48,6 +48,25 @@ void identity() {
           obj.GetGovernorType() == 0 && !obj.IsFixedLocation() && !obj.IsTemporary(), "owner properties");
     check(obj.Equal(same) && !obj.Less(same) && !obj.Equal(variant) &&
           before.Less(obj) && obj.Less(variant) && !variant.Less(obj), "signed object comparison");
+    struct Other : mods::ModifierObject {
+        using ModifierObject::ModifierObject;
+        mods::ObjectTypeId type;
+        mods::ObjectTypeId GetTypeId() const override { return type; }
+    };
+    Other low(123), high(-200);
+    low.type = high.type = obj.GetTypeId();
+    check(low.type == high.type && low.type.bytes.front() == 7 && low.type.bytes.back() == 0x23,
+          "governor GUID in memory order");
+    low.type.bytes[0]--;
+    low.type.bytes[7]++;
+    high.type.bytes[15]++;
+    check(low.type < obj.GetTypeId() && obj.GetTypeId() < high.type && !(low.type == high.type) &&
+          obj.Less(low) && !low.Less(obj) && !obj.Less(high) && high.Less(obj) &&
+          !obj.Equal(low) && !high.Equal(obj), "reverse GUID comparison ignores instance ids");
+    Instance later = g;
+    ++later.id;
+    GovernorObject after(m,&later,0,0);
+    check(obj.Less(after) && !after.Less(obj), "component comparison precedes subtype");
     check(obj.GetGovernor() == &g && obj.EditGovernor() == &g && !obj.GetCity() &&
           !obj.EditCity() && obj.GetCityComponentId() == unassigned && !obj.GetPlot() &&
           obj.GetPlotIndex() == -1, "unassigned owner");
@@ -59,6 +78,81 @@ void identity() {
     m.instances.clear();
     check(!obj.GetGovernor() && !obj.EditGovernor() && obj.GetGovernorType() == -1 && !obj.GetCity(),
           "expired component");
+}
+
+void selection() {
+    Fixture f;
+    auto& m = f.manager;
+    auto& g = *f.g;
+    g.assigned = f.site.key();
+    f.rules.governors[0].hash = 0x81234567;
+    f.rules.governors[0].societies = {3};
+    f.rules.modifiers = {{-1, GovernorAdjustIdentityPerTitle{100}, "invalid"},
+                         {0, GovernorAdjustIdentityPerTitle{100}, "missing"},
+                         {0, GovernorAdjustIdentityPerTitle{2}, "titles"},
+                         {1, AdjustIgnoreIdentityPressure{true}, "ignore"},
+                         {0, AdjustGovernorIdentityPressure{4,true}, "pressure"}};
+    auto definition = [](std::string id) {
+        auto def = std::make_shared<mods::SimpleModifierDefinition>();
+        def->id = std::move(id);
+        return def;
+    };
+    auto titles = definition("titles"), pressure = definition("pressure"), ignore = definition("ignore");
+    GovernorEffects effects(m, {pressure, ignore, titles, definition("invalid")});
+    m.OnGovernorEstablished(nullptr,&f.site);
+    m.OnGovernorEstablished(&g,nullptr);
+    m.OnGovernorPromoted(nullptr,0);
+    m.OnGovernorPromoted(&g,-1);
+    m.OnGovernorPromoted(&g,0);
+    check(!effects.Find(g), "absent signals and society alone do not create owner");
+    const auto type = g.type;
+    g.type = 15;
+    m.OnGovernorEstablished(&g,&f.site);
+    m.OnGovernorPromoted(&g,0);
+    check(!effects.Find(g), "missing governor definition");
+    g.type = type;
+    std::vector<Int> changes;
+    m.events.report = [&](Hash event, Int, Int, Int, CityID) {
+        if (event != 0xcb6c9e05) return;
+        changes.push_back(g.per_title + g.domestic);
+        if (changes.size() == 1) {
+            g.SetPromotion(1);
+            effects.system.ClearAllModifierDefinitions();
+        }
+    };
+    m.OnGovernorEstablished(&g,&f.site);
+    auto owner = effects.Find(g);
+    check(owner && changes == std::vector<Int>{2,6} && !g.ignore_pressure &&
+          owner->GetOwnedModifiers().size() == 2 && effects.system.GetModifier(1)->GetDefinition() == titles &&
+          effects.system.GetModifier(2)->GetDefinition() == pressure,
+          "resolve definitions before activation, preserve rule order and skip missing joins");
+    const auto first = owner->GetInstanceId();
+    bool destroyed = false;
+    owner->GetOnDestroyed().Subscribe([&](const auto& object) {
+        destroyed = object == owner && !g.per_title && !g.domestic && owner->GetCity() == &f.site;
+    });
+    m.OnGovernorRemovedFromCity(nullptr,&f.site);
+    m.OnGovernorRemovedFromCity(&g,nullptr);
+    check(!destroyed && effects.Find(g) == owner, "invalid removal is silent");
+    m.OnGovernorRemovedFromCity(&g,&f.site);
+    check(destroyed && !effects.Find(g) && effects.system.GetAllModifiers().empty(),
+          "owner destruction follows removal and precedes clearing assignment");
+    m.OnGovernorEstablished(&g,&f.site);
+    check(!effects.Find(g), "no owner when all definitions are absent");
+    m.OnGovernorRemovedFromCity(&g,&f.site);
+    f.rules.assignment_rules = {std::nullopt, GovernorCannotAssign{0,true},
+                                GovernorCannotAssign{0x81234567,false}};
+    effects.system.AddModifierDefinition(ignore);
+    effects.system.AddModifierDefinition(titles);
+    m.OnGovernorPromoted(&g,1);
+    check(!effects.Find(g), "false matching rule and true unrelated rule");
+    f.rules.assignment_rules.push_back(GovernorCannotAssign{0x81234567,true});
+    m.OnGovernorPromoted(&g,1);
+    check(effects.Find(g) && effects.Find(g)->GetInstanceId() == first + 2 &&
+          g.ignore_pressure == 1 && !g.per_title, "removal makes owner even without prior attachments");
+    m.OnGovernorRemovedFromCity(&g,&f.site);
+    check(!g.ignore_pressure, "promoted row removed");
+    m.events.report = {};
 }
 
 void attachment() {
@@ -125,6 +219,7 @@ void attachment() {
 int main() {
     try {
         identity();
+        selection();
         attachment();
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

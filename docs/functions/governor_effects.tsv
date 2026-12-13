@@ -1,8 +1,9 @@
 rva	implementation	test	status	limits
 0x211e0d0	c6::governors::Instance::GetType	tests/governor_effects.cpp identity	implemented	-
 0x23ebac0	c6::governors::GovernorObject::GovernorObject	tests/governor_effects.cpp identity	implemented	Logical component identity. Runtime interface registration external.
+0x23ebc20	c6::governors::GovernorObject::GetTypeId	tests/governor_effects.cpp identity	implemented	-
 0x23ebce0	c6::governors::GovernorObject::GetCity	tests/governor_effects.cpp identity	implemented	-
-0x23ec0b0	c6::governors::GovernorObject::Less	tests/governor_effects.cpp identity	partial	Governor comparison complete. Other object types require native GUID order.
+0x23ec0b0	c6::governors::GovernorObject::Less	tests/governor_effects.cpp identity	implemented	Other concrete objects supply their type GUID.
 0x23ec180	c6::governors::GovernorObject::Equal	tests/governor_effects.cpp identity	implemented	-
 0x23ec200	c6::governors::GovernorObject::GetGovernor	tests/governor_effects.cpp identity	implemented	-
 0x23ec250	c6::governors::GovernorObject::IsTemporary	tests/governor_effects.cpp identity	implemented	-
@@ -17,6 +18,8 @@ rva	implementation	test	status	limits
 0x23ec520	c6::governors::GovernorObject::GetPlot	tests/governor_effects.cpp identity	implemented	-
 0x23ec550	c6::governors::GovernorObject::GetPlotIndex	tests/governor_effects.cpp identity	implemented	-
 0x23ec5d0	c6::governors::GovernorObject::IsFixedLocation	tests/governor_effects.cpp identity	implemented	-
+0x24249a0	c6::modifiers::ObjectTypeId::operator==	tests/governor_effects.cpp identity	implemented	-
+0x24249f0	c6::modifiers::ObjectTypeId::operator<	tests/governor_effects.cpp identity	implemented	-
 0x242fd90	c6::governors::Instance::GetComponentID	tests/governor_effects.cpp identity	implemented	Governor component type implicit in binding
 0x276d070	c6::governors::Instance::GetID	tests/governor_effects.cpp identity	implemented	-
 0x2b09f70	c6::governors::Governors::GetGovernorByID	tests/governor_effects.cpp identity	implemented	-

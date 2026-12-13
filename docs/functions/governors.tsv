@@ -1,27 +1,63 @@
 rva	implementation	test	status	limits
+0x20e9880	c6::governors::Rules::FindGovernor	tests/governors.cpp TestAssignmentReasons	implemented	Linear hash lookup assumes unique definition hashes
+0x21d5c80	c6::governors::Definition::GetGovernorTypeHash	tests/governors.cpp TestAssignmentReasons	implemented	-
+0x21d5c90	c6::governors::GovernorCannotAssign::IsCannotAssign	tests/governors.cpp TestAssignmentReasons	implemented	-
+0x21d71f0	c6::governors::Instance::GetAssignedCityID	tests/governors.cpp TestAssignmentReasons	implemented	-
+0x23491f0	c6::governors::AdjustCityYieldModifier::Initialize	tests/governors.cpp TestCityEffects	implemented	Resolved arguments. Signed numeric inputs in Q8.
 0x2349350	c6::governors::AdjustCityYieldModifier::Apply	tests/governors.cpp TestModifiers	implemented	-
 0x23493e0	c6::governors::AdjustCityYieldModifier::Remove	tests/governors.cpp TestModifiers	implemented	-
+0x23a29c0	c6::governors::AdjustCityAmenitiesFromGovernors::Initialize	tests/governors.cpp TestCityEffects	implemented	Resolved arguments. Signed numeric inputs in Q8.
+0x23a2a40	c6::governors::AdjustCityAmenitiesFromGovernors::Apply	tests/governors.cpp TestCityEffects	implemented	-
+0x23a2a60	c6::governors::AdjustCityAmenitiesFromGovernors::Remove	tests/governors.cpp TestCityEffects	implemented	-
+0x23a3ee0	c6::governors::AdjustCityYieldModifierPerGovernorTitle::Initialize	tests/governors.cpp TestCityEffects	implemented	Resolved arguments. Signed numeric inputs in Q8.
+0x23a3fb0	c6::governors::AdjustCityYieldModifierPerGovernorTitle::Apply	tests/governors.cpp TestCityEffects	implemented	-
+0x23a3ff0	c6::governors::AdjustCityYieldModifierPerGovernorTitle::Remove	tests/governors.cpp TestCityEffects	implemented	-
+0x23a5250	c6::governors::AdjustGovernorIdentityPressure::Initialize	tests/governors.cpp TestCityEffects	implemented	Resolved arguments. Signed numeric inputs in Q8.
 0x23a5350	c6::governors::AdjustGovernorIdentityPressure::Apply	tests/governors.cpp TestPressure	implemented	-
 0x23a53b0	c6::governors::AdjustGovernorIdentityPressure::Remove	tests/governors.cpp TestPressure	implemented	-
+0x23a76e0	c6::governors::AdjustPlayerGovernorPoints::Initialize	tests/governors.cpp TestCityEffects	implemented	Resolved arguments. Signed numeric inputs in Q8.
 0x23a7760	c6::governors::AdjustPlayerGovernorPoints::Apply	tests/governors.cpp TestCapture	implemented	-
 0x23a7780	c6::governors::AdjustPlayerGovernorPoints::Remove	tests/governors.cpp TestTitles	implemented	-
+0x23ad9f0	c6::governors::GovernorAdjustCityCopyLuxuriesForImport::Initialize	tests/governors.cpp TestEnvoys	implemented	-
+0x23ada00	c6::governors::GovernorAdjustCityCopyLuxuriesForImport::Apply	tests/governors.cpp TestEnvoys	implemented	Uses the assigned city owner and bound EnvoyOrders
+0x23ada70	c6::governors::GovernorAdjustCityCopyLuxuriesForImport::Remove	tests/governors.cpp TestEnvoys	implemented	Uses the assigned city owner and bound EnvoyOrders
+0x23adb00	c6::governors::GovernorAdjustCityTokensGranted::Initialize	tests/governors.cpp TestEnvoys	implemented	Resolved arguments. Signed numeric inputs in Q8.
+0x23adb80	c6::governors::GovernorAdjustCityTokensGranted::Apply	tests/governors.cpp TestEnvoys	implemented	Uses the assigned city owner and bound EnvoyOrders
+0x23adc00	c6::governors::GovernorAdjustCityTokensGranted::Remove	tests/governors.cpp TestEnvoys	implemented	Uses the assigned city owner and bound EnvoyOrders
+0x23adca0	c6::governors::GovernorAdjustCityTokensGrantedModifier::Initialize	tests/governors.cpp TestEnvoys	implemented	Resolved arguments. Signed numeric inputs in Q8.
+0x23add20	c6::governors::GovernorAdjustCityTokensGrantedModifier::Apply	tests/governors.cpp TestEnvoys	implemented	Uses the assigned city owner and bound EnvoyOrders
+0x23adda0	c6::governors::GovernorAdjustCityTokensGrantedModifier::Remove	tests/governors.cpp TestEnvoys	implemented	Uses the assigned city owner and bound EnvoyOrders
+0x23ade40	c6::governors::GovernorAdjustIdentityPerTitle::Initialize	tests/governors.cpp TestCityEffects	implemented	Resolved arguments. Signed numeric inputs in Q8.
 0x23adec0	c6::governors::GovernorAdjustIdentityPerTitle::Apply	tests/governors.cpp TestPressure	implemented	-
 0x23adee0	c6::governors::GovernorAdjustIdentityPerTitle::Remove	tests/governors.cpp TestPressure	implemented	-
+0x23d1b10	c6::governors::AdjustIgnoreIdentityPressure::Initialize	tests/governors.cpp TestCityEffects	implemented	Resolved arguments. Signed numeric inputs in Q8.
 0x23d1b70	c6::governors::AdjustIgnoreIdentityPressure::Apply	tests/governors.cpp TestPressure	implemented	-
 0x23d1ba0	c6::governors::AdjustIgnoreIdentityPressure::Remove	tests/governors.cpp TestPressure	implemented	-
-0x23e5ae0	c6::governors::Governors::OnGovernorEstablished	tests/governors.cpp TestModifiers, tests/governor_effects.cpp attachment	partial	Live dynamic modifiers with resolved promotion rows. External rule joins, other object types and modes.
-0x23e5ee0	c6::governors::Governors::OnGovernorRemovedFromCity	tests/governors.cpp TestModifiers, tests/governor_effects.cpp attachment	partial	Dynamic owner destruction or direct cleanup of resolved rows. Global pool and external subscribers not modeled.
-0x23e60e0	c6::governors::Governors::OnGovernorPromoted	tests/governors.cpp TestModifiers, tests/governor_effects.cpp attachment	partial	Promotion-specific activation. Secret society conditions not fully modeled.
+0x23dca60	c6::governors::GovernorAdjustCityCopyStrategicsForImport::Initialize	tests/governors.cpp TestEnvoys	implemented	-
+0x23dca70	c6::governors::GovernorAdjustCityCopyStrategicsForImport::Apply	tests/governors.cpp TestEnvoys	implemented	Uses the assigned city owner and bound EnvoyOrders
+0x23dcae0	c6::governors::GovernorAdjustCityCopyStrategicsForImport::Remove	tests/governors.cpp TestEnvoys	implemented	Uses the assigned city owner and bound EnvoyOrders
+0x23e5ae0	c6::governors::Governors::OnGovernorEstablished	tests/governor_effects.cpp selection, attachment, tests/governors.cpp TestModifiers	implemented	Resolve held promotion definitions before activation. Per-player modifier service or supplied unconditional rows.
+0x23e5ee0	c6::governors::Governors::OnGovernorRemovedFromCity	tests/governor_effects.cpp selection, attachment, tests/governors.cpp TestEnvoys	implemented	Destroy the governor owner in the per-player modifier service or reverse direct effects.
+0x23e60e0	c6::governors::Governors::OnGovernorPromoted	tests/governor_effects.cpp selection, attachment, tests/governors.cpp TestModifiers	implemented	Established or matching GovernorCannotAssign row. Resolved promotion references.
+0x24294d0	c6::governors::Instance::GetOwner	tests/governors.cpp TestAssignmentReasons	implemented	-
 0x242bf00	c6::governors::Instance::ChangeIgnoreIdentityPressure	tests/governors.cpp TestPressure	implemented	-
+0x242fac0	c6::governors::GovernorCannotAssign::GetGovernorTypeHash	tests/governors.cpp TestAssignmentReasons	implemented	-
 0x242fef0	c6::governors::CityOrder::operator()	tests/governors.cpp TestTurns	implemented	Comparison for two city component IDs
+0x276d080	c6::governors::Instance::IsGovernCityState	tests/governors.cpp TestAssignmentReasons	implemented	-
+0x276d090	c6::governors::Instance::CanAssignToMajorCiv	tests/governors.cpp TestAssignmentReasons	implemented	-
 0x2879160	c6::governors::Instance::GetIgnoreIdentityPressure	tests/governors.cpp TestPressure	implemented	-
 0x28974c0	c6::governors::Site::ChangeYieldModifier	tests/governors.cpp TestModifiers	implemented	Resolved yield ordinal, unlocked CityYields. Cache subscribers external
+0x2897650	c6::governors::Site::ChangeYieldModifierPerGovernorTitle	tests/governors.cpp TestCityEffects	implemented	-
+0x289c200	c6::governors::Site::GetYieldModifierPerGovernorTitle	tests/governors.cpp TestCityEffects	implemented	-
 0x2a36cf0	c6::governors::Instance::GetAssignedCity	tests/governors.cpp TestSites	implemented	-
+0x2a36d50	c6::governors::Instance::EditAssignedCity	tests/governors.cpp TestAssignmentReasons	implemented	-
 0x2a36db0	c6::governors::Instance::GetIdentityPressure	tests/governors.cpp TestCapture	implemented	-
 0x2a36de0	c6::governors::Instance::GetNumTitles	tests/governors.cpp TestCapture	implemented	-
 0x2a36e30	c6::governors::Instance::SetEstablished	tests/governors.cpp TestTurns	implemented	Signal, report and notification callbacks. Partial modifier subscriber
 0x2a370f0	c6::governors::Instance::GetTurnsOnSite	tests/governors.cpp TestTurns	implemented	-
 0x2a37160	c6::governors::Instance::EditTurnsOnSite	tests/governors.cpp TestTurns	implemented	-
+0x2a37320	c6::governors::Instance::GetDefinition	tests/governors.cpp TestAssignmentReasons	implemented	-
+0x2a37340	c6::governors::Instance::ResetTurnsOnSite	tests/governors.cpp TestAssignmentReasons	implemented	Missing valid site inserts a zero count. No native iterator layout emulation.
 0x2a373d0	c6::governors::Instance::HasPromotion	tests/governors.cpp TestSlots	implemented	-
 0x2a373f0	c6::governors::Instance::ChangeNeutralizedTurns	tests/governors.cpp TestTurns	implemented	-
 0x2a37430	c6::governors::Instance::GetNeutralizedTurns	tests/governors.cpp TestTurns	implemented	-
@@ -48,8 +84,8 @@ rva	implementation	test	status	limits
 0x2b0af80	c6::governors::Governors::CanPromoteGovernor	tests/governors.cpp TestTitles	implemented	-
 0x2b0b020	c6::governors::Governors::CanEarnPromotion	tests/governors.cpp TestTitles	implemented	-
 0x2b0b180	c6::governors::Governors::CanEarnPromotion	tests/governors.cpp TestTitles	implemented	Resolved promotion references and optional era ordering query
-0x2b0b3b0	c6::governors::Governors::CanAssignGovernor	tests/governors.cpp TestCapture	partial	Eligibility predicate only. No optional rejection text map
-0x2b0b4a0	c6::governors::Governors::CanAssignGovernor	tests/governors.cpp TestSites	partial	Eligibility predicate with supplied visibility, diplomacy and influence. Optional rejection text omitted
+0x2b0b3b0	c6::governors::Governors::CanAssignGovernor	tests/governors.cpp TestCapture, TestAssignmentReasons	implemented	Optional rejection output forwarded for the first matching instance
+0x2b0b4a0	c6::governors::Governors::CanAssignGovernor	tests/governors.cpp TestAssignmentReasons, TestEnvoys	implemented	Returns localization keys for the three optional rejection strings. Live or supplied visibility and relations.
 0x2b0b810	c6::governors::Governors::AssignGovernor	tests/governors.cpp TestCapture	implemented	-
 0x2b0b900	c6::governors::Governors::AssignGovernor	tests/governors.cpp TestSites	implemented	Borrowed city roster and identity context. Signal subscribers supplied
 0x2b0bdc0	c6::governors::Governors::UnassignGovernor	tests/governors.cpp TestSites	implemented	Single city lookup shared by read and edit
@@ -61,8 +97,11 @@ rva	implementation	test	status	limits
 0x2b0c6e0	c6::governors::Governors::ChangeGovernorPoints	tests/governors.cpp TestTitles	implemented	-
 0x2b0c790	c6::governors::Governors::HandleGovernorTitleMessaging	tests/governors.cpp TestTitles	implemented	Notification dispatch and blocking subscribers supplied
 0x2b0c920	c6::governors::Governors::HaveIdleGovernors	tests/governors.cpp TestCapture	implemented	All owned and eligible minor cities must be supplied
+0x2b0cbd0	c6::governors::Governors::GetBaseTurnsUntilEstablished	tests/governors.cpp TestAssignmentReasons	implemented	-
 0x2b0cbe0	c6::governors::Governors::ChangeNeutralizedIndefinitely	tests/governors.cpp TestTurns	implemented	-
 0x2b0d610	c6::governors::Governors::Add	tests/governors.cpp TestSlots	implemented	Ordered slots, ID generation and initialized promotion flags. Host allocation assumed successful
 0x2b0d960	c6::governors::Instance::SetPromotion	tests/governors.cpp TestSlots	implemented	-
+0x2b0da10	c6::governors::Instance::SetAssignedCityID	tests/governors.cpp TestAssignmentReasons	implemented	-
+0x2b0da20	c6::governors::Instance::ClearAssignedCityID	tests/governors.cpp TestAssignmentReasons	implemented	-
 0x2b0e190	c6::governors::Governors::AddBlock	tests/governors.cpp TestSlots	implemented	Eight-slot blocks. Host allocation assumed successful
 0x2d2cee0	c6::governors::Governors::AppointmentExpired	tests/governors.cpp TestTitles	implemented	GovernorAppointment expiry query only. Notification routing external

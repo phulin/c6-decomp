@@ -3,9 +3,10 @@
 Linux XP2 `Player::TurnManager::DoTurnActivate` at `0x2ba0b60` calls the
 governor manager at `0x2ba0cd2`, after unit activation and before trade.
 [Governors::DoTurn](../src/governors.cpp) walks active slots in index order.
-The [function records](functions/governors.tsv) identify 62 implemented
-addresses and five partial ones. [Tests](../tests/governors.cpp) exercise
-each entry directly.
+The [manager and effect records](functions/governors.tsv) cover 106
+addresses. [Tests](../tests/governors.cpp) exercise the manager directly.
+The [modifier object](functions/governor_effects.tsv) and
+[requirements](functions/governor_requirements.tsv) have separate records.
 
 ## State and order
 
@@ -81,30 +82,66 @@ nonzero nearby pressure and reporting order, have synthetic tests. No
 original engine was run. The modeled leaves consume no RNG. External
 subscribers, campaign RNG and complete turn state were not compared.
 
-The two assignment predicates omit optional rejection text. The three
-partial game event handlers can use resolved unconditional rows directly
-or bind the dynamic modifier system described below.
-Use unlocked yield inputs and reset city effects separately at initialization.
-Supply diplomacy, influence, visibility, optional era ordering, Congress
-favor, notification and blocking callbacks when applicable. Signal hooks
+Use unlocked yield inputs and reset direct city effects separately at initialization.
+Supply optional era ordering, Congress favor, notification and blocking
+callbacks when applicable. Signal hooks
 observe dispatch before the modeled modifier handler. Appointment expiry is
 available as a query. The manager does not route notifications or implement
 AI choices, save loading, logging or presentation.
+
+## Assignment queries
+
+Both overloads of `CanAssignGovernor` accept an optional `AssignmentReasons`
+map. The type overload at `0x2b0b3b0` forwards it for the first matching
+active governor after resolving the city. The instance overload at
+`0x2b0b4a0` writes key `0x87150719` for an unrevealed city or war with
+an otherwise eligible city-state or foreign civilization. Other rejections
+and success preserve the map. The values are localization keys for the host
+to translate. Neutralization precedes reveal, which precedes the check for
+an unchanged assignment. A city-state needs both contact and token
+eligibility before the war check. The major-civilization branch skips both.
+
+Bind `Governors::visibility` for current reveal state and `Governors::envoys`
+for live diplomatic relations and influence eligibility. The latter requires
+initialized player and diplomacy slots for both participants. Without these
+bindings, the predicates read the supplied site flags and player contacts.
+`Rules::FindGovernor` at `0x20e9880` tries the collection index first, then
+the type hash. Initialized hashes must be unique. Event handlers use only
+the collection index.
+
+`Rules::assignment_rules` holds the ordered GovernorCannotAssign definitions.
+Null entries, false flags and other hashes have no effect. The existing
+`Definition::cannot_assign` flag can also represent a prejoined positive row.
+The promotion handler at `0x23e60e0` accepts an unestablished governor on
+a matching positive restriction. The call at `0x23e614b` reads this table
+directly. Society membership alone does not enable a promotion effect.
 
 ## Dynamic promotion bonuses
 
 [GovernorEffects](../include/c6/governor_effects.hpp) binds a player's
 promotion rows to the [modifier manager](modifiers.md). Supply the
-corresponding definitions in row order, plus a requirement resolver if
-needed. Install the binding before assignment and destroy it before the
+modifier IDs on the promotion rows or provide corresponding definitions
+in row order. Repeated IDs refer to the same effect. Provide a requirement
+resolver for gated bonuses. Install the binding before assignment and destroy it before the
 governors, effect targets and their callbacks. It uses a per-player object
 pool and local modifier IDs. The governor's gameplay identity includes
 the player, the full recycled ID with generation, subtype and subvalue.
 The governor resolves the assigned city again at each effect call. A
 reassignment clears the old owner's modifiers while the old city is
 still accessible. Dropping the binding or resetting the roster releases
-the remaining objects. Other object types and cross-player global pooling
-are outside this adapter.
+the remaining objects. Cross-player global pooling remains external. For mixed object types
+`GovernorObject::Less` at `0x23ec0b0` compares the other GUID against the
+governor GUID in memory byte order. Concrete modifier classes supply their
+type GUID. Generic untyped objects use a zero GUID.
+
+The establishment and promotion handlers at `0x23e5ae0` and `0x23e60e0`
+select held references in row order and resolve every matching modifier ID
+before creating an owner or activating a bonus. A missing definition is
+skipped. Promotion filters to the reported title. The removal handler at
+`0x23e5ee0` obtains an owner even if the governor has no active modifiers
+and calls `ObjectDestroyed`. Supply the dynamic system for stack limits,
+subscriptions and owner destruction. Without a binding, resolved unconditional
+rows apply directly and are reversed at removal.
 
 The [function records](functions/governor_effects.tsv) cover the Linux
 object and player accessors. The [unit tests](../tests/governor_effects.cpp)
@@ -116,6 +153,34 @@ It verifies both +15 percent bonuses and explicitly delivers the removal
 event to check reversal. That final event is synthetic. The ordered
 membership and effect checks use the pinned XP2 disassembly and local
 rules evidence. No original engine comparison ran for this integration.
+
+## City and city-state bonuses
+
+The per-title effect at `0x23a3ee0` converts Amount from signed Q8 to an
+integer and back to Q8 before modifying the city's percentage. Each change
+reports the city and yield at `0x2897650`. City yield calculations read the
+current established title count, so granting another title can immediately
+increase a previously attached bonus. The amenity effect at `0x23a2a40`
+uses the bound `Site::amenities` growth source. Ordinary yield adjustments
+at `0x23491f0` read separate buffers of up to 32 yield indices and Q8
+amounts. Effect initializers accept resolved arguments from the host.
+
+The effects starting at `0x23ad9f0`, `0x23adb00`, `0x23adca0` and
+`0x23dca60` resolve the assigned city's owner and recheck whether it can
+receive influence from the governor's owner on both application and
+removal. Missing assignments and blocked influence produce successful
+no-ops. A bound [envoy manager](influence.md) receives luxury and strategic
+copy counts, virtual tokens and percentage changes. Its normal token
+processing handles suzerainty. Supply the manager's resource and deal
+state for actual luxury imports.
+
+`TestEnvoys` uses live synthetic contact, war, influence and visibility
+records. Two virtual tokens plus a 50 percent promotion cross the
+three-token threshold. Unassignment restores the counters and removes
+suzerainty. `TestCityEffects` checks a science yield of 640, 704 and 768
+in Q8 before establishment, with one title and with two. These tests
+and the modifier selection and rejection cases use pinned disassembly
+and synthetic inputs. No additional original-engine comparison ran.
 
 ## City requirements
 
@@ -132,11 +197,19 @@ subject alone and compare city component IDs before reevaluation.
 | CityHasGovernorWithXTitles | Established by default and title count at least Amount | Established, removed, any governor promotion |
 | CityHasSpecificGovernorPromotion | Established by default and has GovernorPromotionType | Established, removed |
 
-All three accept a false Established argument. Amount defaults to zero
-and uses the integer part of the signed Q8 argument. Supply a valid
-promotion index for the third leaf. A promotion alone does not invalidate
+Register each leaf by its native type name with `GovernorQueries::Register`
+and supply `GovernorQueries::arguments` to resolve the individual definition
+during initialization. The three names come from `0x23b1130`, `0x23b1640`
+and `0x23b1fa0`. All three accept a false Established argument. Amount
+defaults to zero and uses the integer part of signed Q8. Supply a valid
+promotion index for the third leaf. The native vector lookup assumes a
+valid index. The standalone test returns NotMet for an invalid one. A promotion alone does not invalidate
 that leaf. Its cached state can differ from a direct test until a matching
-city event.
+city event. Removal signals run while the old city ID remains visible.
+A cached CityHasGovernor with Established=false can therefore remain met
+until another matching signal, even though testing again after the ID
+clears returns NotMet. The registry test covers assignment, five turns,
+promotion, removal and immediate reestablishment with retained site time.
 
 The [direct tests](../tests/governor_requirements.cpp) use synthetic
 signals and an establishment call on a live governor. They cover city

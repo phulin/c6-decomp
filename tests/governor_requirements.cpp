@@ -1,4 +1,5 @@
 #include "c6/governor_requirements.hpp"
+#include "c6/requirement_system.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -46,6 +47,47 @@ struct Fixture {
     }
     req::Parameters params() const { return {std::make_shared<req::Definition>(),missing,subject}; }
 };
+
+void registry() {
+    Fixture f;
+    f.world.rules.max_loyalty = 0;
+    f.world.alive = {&f.player,1};
+    mods::RequirementSystem system;
+    f.queries.arguments = [](const req::Parameters& p) -> GovernorArguments {
+        if (p.definition->id == "assigned") return {.established=false};
+        if (p.definition->id == "two") return {.amount_q8=2*256+1};
+        if (p.definition->id == "promoted") return {.promotion=1};
+        return {};
+    };
+    check(CityHasGovernor::GetTypeName() == "REQUIREMENT_CITY_HAS_GOVERNOR" &&
+          CityHasGovernorWithXTitles::GetTypeName() == "REQUIREMENT_CITY_HAS_GOVERNOR_WITH_X_TITLES" &&
+          CityHasSpecificGovernorPromotion::GetTypeName() ==
+              "REQUIREMENT_CITY_HAS_SPECIFIC_GOVERNOR_PROMOTION_TYPE", "definition type names");
+    check(f.queries.Register(system,1,CityHasGovernor::GetTypeName()) &&
+          f.queries.Register(system,2,CityHasGovernorWithXTitles::GetTypeName()) &&
+          f.queries.Register(system,3,CityHasSpecificGovernorPromotion::GetTypeName()) &&
+          !f.queries.Register(system,4,"unknown") && !system.leaf_types.contains(4), "register leaves");
+    auto leaf = [&](Hash type, std::string id) {
+        system.AddRequirementDefinition(std::make_shared<req::Definition>(req::Definition{.id=id,.type=type}));
+        return system.GetRequirement(f.subject,f.subject,id);
+    };
+    auto assigned = leaf(1,"assigned"), established = leaf(1,"established");
+    auto two = leaf(2,"two"), promoted = leaf(3,"promoted"), missing = leaf(3,"missing");
+    auto& m = f.manager;
+    m.AssignGovernor(0,f.site.key());
+    check(assigned->IsMet() && !established->IsMet() && !two->IsMet(), "definition-specific arguments");
+    for (Int turn = 0; turn < 5; ++turn) m.DoTurn();
+    check(established->IsMet() && !two->IsMet() && !promoted->IsMet() && !missing->IsMet(),
+          "established at threshold");
+    check(m.PromoteGovernor(0,1) && two->IsMet() && !promoted->IsMet() &&
+          promoted->Test() == req::Met, "promotion updates only subscribed leaves");
+    m.UnassignGovernor(*f.g,true,false);
+    check(!two->IsMet() && !established->IsMet() && assigned->IsMet() &&
+          assigned->Test() == req::NotMet, "removal observes old city before ID clears");
+    m.AssignGovernor(0,f.site.key());
+    check(established->IsMet() && two->IsMet() && promoted->IsMet() && !missing->IsMet(),
+          "retained site reestablishes promoted governor");
+}
 
 void assignment() {
     Fixture f;
@@ -136,6 +178,7 @@ void promotion() {
 
 int main() {
     try {
+        registry();
         assignment();
         titles();
         promotion();

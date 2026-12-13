@@ -1,4 +1,5 @@
 #include "c6/governor_requirements.hpp"
+#include "c6/requirement_system.hpp"
 
 namespace c6::governors {
 namespace req = requirements;
@@ -11,6 +12,19 @@ void GovernorSignals::Dispatch(Signal event, const Instance& governor, Site* cit
     case Signal::promoted: promoted.Emit(governor, promotion); break;
     case Signal::appointed: break;
     }
+}
+
+bool GovernorQueries::Register(modifiers::RequirementSystem& system, Hash type, std::string_view name) const {
+    if (name == CityHasGovernor::GetTypeName())
+        system.leaf_types[type].create = [q = *this] { return std::make_shared<CityHasGovernor>(q); };
+    else if (name == CityHasGovernorWithXTitles::GetTypeName())
+        system.leaf_types[type].create = [q = *this] { return std::make_shared<CityHasGovernorWithXTitles>(q); };
+    else if (name == CityHasSpecificGovernorPromotion::GetTypeName())
+        system.leaf_types[type].create = [q = *this] {
+            return std::make_shared<CityHasSpecificGovernorPromotion>(q, -1);
+        };
+    else return false;
+    return true;
 }
 
 GovernorRequirement::~GovernorRequirement() { Unsubscribe(); }
@@ -39,9 +53,18 @@ void GovernorRequirement::CheckCity(const Site& site) {
     if (view && *view && (*view)->key() == site.key()) Invalidate();
 }
 
+// Linux XP2 RVA 0x23b1130
+std::string_view CityHasGovernor::GetTypeName() {
+    return "REQUIREMENT_CITY_HAS_GOVERNOR";
+}
+
 // Linux XP2 RVA 0x23b1150
-bool CityHasGovernor::OnInitialize(const req::Parameters&) {
+bool CityHasGovernor::OnInitialize(const req::Parameters& parameters) {
     Unsubscribe();
+    if (queries_.arguments) {
+        const auto args = queries_.arguments(parameters);
+        require_established_ = args.established.value_or(true);
+    }
     first_ = queries_.signals.established.Subscribe(
         // Linux XP2 RVA 0x240f930
         [this](const Site& site) { OnGovernorEstablished(site); });
@@ -70,9 +93,19 @@ CityHasGovernorWithXTitles::CityHasGovernorWithXTitles(GovernorQueries queries,
     std::optional<Int> amount_q8, std::optional<bool> established)
     : GovernorRequirement(std::move(queries), established), amount_q8_(amount_q8) {}
 
+// Linux XP2 RVA 0x23b1640
+std::string_view CityHasGovernorWithXTitles::GetTypeName() {
+    return "REQUIREMENT_CITY_HAS_GOVERNOR_WITH_X_TITLES";
+}
+
 // Linux XP2 RVA 0x23b1660
-bool CityHasGovernorWithXTitles::OnInitialize(const req::Parameters&) {
+bool CityHasGovernorWithXTitles::OnInitialize(const req::Parameters& parameters) {
     Unsubscribe();
+    if (queries_.arguments) {
+        const auto args = queries_.arguments(parameters);
+        require_established_ = args.established.value_or(true);
+        amount_q8_ = args.amount_q8;
+    }
     titles_ = amount_q8_.value_or(0) >> 8;
     first_ = queries_.signals.established.Subscribe(
         // Linux XP2 RVA 0x240fbd0
@@ -105,9 +138,19 @@ CityHasSpecificGovernorPromotion::CityHasSpecificGovernorPromotion(
     GovernorQueries queries, Int promotion, std::optional<bool> established)
     : GovernorRequirement(std::move(queries), established), promotion_(promotion) {}
 
+// Linux XP2 RVA 0x23b1fa0
+std::string_view CityHasSpecificGovernorPromotion::GetTypeName() {
+    return "REQUIREMENT_CITY_HAS_SPECIFIC_GOVERNOR_PROMOTION_TYPE";
+}
+
 // Linux XP2 RVA 0x23b1fc0
-bool CityHasSpecificGovernorPromotion::OnInitialize(const req::Parameters&) {
+bool CityHasSpecificGovernorPromotion::OnInitialize(const req::Parameters& parameters) {
     Unsubscribe();
+    if (queries_.arguments) {
+        const auto args = queries_.arguments(parameters);
+        require_established_ = args.established.value_or(true);
+        promotion_ = args.promotion;
+    }
     first_ = queries_.signals.established.Subscribe(
         // Linux XP2 RVA 0x2410030
         [this](const Site& site) { OnGovernorEstablished(site); });
@@ -120,7 +163,8 @@ bool CityHasSpecificGovernorPromotion::OnInitialize(const req::Parameters&) {
 // Linux XP2 RVA 0x23b2230
 req::State CityHasSpecificGovernorPromotion::Test() {
     const auto* governor = Assigned();
-    return governor && governor->HasPromotion(promotion_) ? req::Met : req::NotMet;
+    return governor && static_cast<Hash>(promotion_) < governor->promotions.size() &&
+           governor->HasPromotion(promotion_) ? req::Met : req::NotMet;
 }
 
 // Linux XP2 RVA 0x23b22e0
