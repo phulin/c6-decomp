@@ -1,5 +1,7 @@
 #include "c6/city_transfer.hpp"
 #include "c6/building_overrides.hpp"
+#include "c6/conquest_requirements.hpp"
+#include "c6/requirement_system.hpp"
 #include "c6/effect_owners.hpp"
 #include "c6/heroes.hpp"
 #include "c6/player_events.hpp"
@@ -1260,6 +1262,96 @@ void removal() {
     check(!w.Find(key), "null-safe manager destruction");
 }
 
+void conquest_requirements() {
+    namespace req = c6::requirements;
+    Fixture f;
+    auto& p = f.source;
+    check(!p.EditCapitalCity() && p.GetNextCapturedCityID() == UINT32_MAX &&
+          p.GetNextRebelledCityID() == UINT32_MAX && p.GetNumOriginalCities() == 0 &&
+          p.GetNumCapturedCityStates() == 0, "empty city roster");
+    auto& a = f.create(0, center, true);
+    auto& b = f.create(0, {6, 5});
+    auto& c = f.create(1, {19, 11});
+    auto& d = f.create(2, {4, 12});
+    auto& act_a = f.world.state(a).activation;
+    auto& act_b = f.world.state(b).activation;
+    act_a.SetJustConqueredFrom(0);
+    act_b.SetJustConqueredFrom(1);
+    act_b.SetJustRebelledFrom(0);
+    check(p.EditCapitalCity() == &a && p.GetNextCapturedCityID() == a.GetID() &&
+          p.GetNextRebelledCityID() == b.GetID() && p.GetNumOriginalCities() == 2,
+          "native slot order and independent pending flags");
+    act_a.SetJustConqueredFrom(-1);
+    act_b.SetJustRebelledFrom(-1);
+    check(p.GetNextCapturedCityID() == b.GetID() && p.GetNextRebelledCityID() == UINT32_MAX,
+          "advance pending capture and clear rebellion");
+    for (Int id : {0, 1, 2, 3, 4, 5, 6}) f.turns.players[id].valid = true;
+    f.config.slots[4].level = religion::minor_level;
+    f.config.slots[0].team = f.config.slots[1].team = 7;
+    f.config.slots[2].team = 8;
+    f.config.slots[3].team = 9;
+    f.game.lists.teams[7] = {0, 1};
+    a.identity.original_owner = 3;
+    b.identity.original_owner = 6;
+    check(!p.GetNumOriginalCities() && !p.GetNumCapturedCityStates(), "major and barbarian excluded");
+    a.identity.original_owner = free_id;
+    check(p.GetNumCapturedCityStates() == 1, "free cities pass the native exclusion test");
+    a.identity.original_owner = 0;
+    c.identity.original_owner = d.identity.original_owner = 4;
+    auto& signals = f.game.GetSignals();
+    const auto context = std::make_shared<req::ModifierObject>(11);
+    const auto subject = std::make_shared<req::ModifierObject>(12);
+    const auto def = std::make_shared<req::Definition>();
+    modifiers::ModifierArguments args{{"CityStatesConquered", "1.9"}};
+    req::ConquestQueries queries{f.world,
+        [&](const auto& obj) { return obj == context; },
+        [&](const auto& obj) -> std::optional<Int> { if (obj == subject) return 0; return {}; },
+        [&](const auto& obj) -> std::optional<Int> { if (obj == subject) return 7; return {}; },
+        [&](const auto&) { return modifiers::ArgumentProcessor(args, {}); }};
+    modifiers::RequirementSystem system;
+    check(!queries.Register(system, 8, "other") &&
+          queries.Register(system, 1, "REQUIREMENT_PLAYER_CONQUERED_X_CITY_STATES") &&
+          queries.Register(system, 2, "REQUIREMENT_TEAM_CONQUERED_X_CITY_STATES"), "conquest registry");
+    {
+        req::PlayerConqueredXCityStates player{queries};
+        req::TeamConqueredXCityStates team{queries};
+        check(player.Initialize({def, {}, subject}) && team.Initialize({def, context, {}}) &&
+              player.Test() == req::NotMet && team.Test() == req::NotMet, "missing interfaces");
+        const req::Parameters params{def, context, subject};
+        check(player.Initialize(params) && player.Test() == req::NeverMet &&
+              team.Initialize(params) && team.Test() == req::NeverMet, "no city-states ever alive");
+        f.game.lists.ever_minors = {4};
+        check(player.Initialize(params) && player.Test() == req::NotMet, "Q8 threshold");
+        args[0].value = "2";
+        check(team.Initialize(params) && team.Test() == req::NotMet, "only one teammate meets count");
+        b.identity.original_owner = 4;
+        player.OnCityConquered(3, &d);
+        team.OnCityConquered(3, &d);
+        signals.city_conquered.Emit(0, &a);
+        check(!team.IsMet() && !player.IsMet(), "unrelated team and major origin ignored");
+        signals.city_conquered.Emit(3, &b);
+        check(player.IsMet() && team.IsMet(), "new owner and team see the capture");
+        b.identity.original_owner = 6;
+        team.OnCityCeded(3, &b);
+        player.OnCityConquered(3, &b);
+        check(player.IsMet() && team.IsMet(), "barbarian capture ignored");
+        signals.city_ceded.Emit(1, &d);
+        check(!team.IsMet() && player.IsMet(), "cession invalidates only team via prior owner");
+        player.OnCityConquered(0, &d);
+        check(!player.IsMet(), "old owner invalidated on conquest");
+        b.identity.original_owner = 4;
+        signals.city_returned.Emit(3, &c);
+        check(team.IsMet() && !player.IsMet(), "return invalidates only current team");
+        f.game.lists.teams.clear();
+        team.OnCityReturned(0, &d);
+        check(!team.IsMet() && team.Test() == req::NotMet, "team roster missing");
+        args.clear();
+        check(player.Initialize(params) && player.IsMet(), "default threshold zero");
+    }
+    check(signals.city_conquered.Empty() && signals.city_ceded.Empty() && signals.city_returned.Empty() &&
+          !f.gameplay.calls && !f.map_random.calls, "destruction drops all subscriptions without RNG");
+}
+
 void building_replacements() {
     Fixture f;
     auto& world = f.world;
@@ -2434,6 +2526,7 @@ int main() {
         base_destroy_commands();
         liberation_commands();
         removal();
+        conquest_requirements();
         building_replacements();
         building_and_district_cleanup();
         coastal_cleanup();

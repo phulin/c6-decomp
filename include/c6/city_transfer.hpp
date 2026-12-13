@@ -250,6 +250,11 @@ struct Destroy {
 struct Player {
     World& world;
     Int owner;
+    [[nodiscard]] Record* EditCapitalCity();
+    [[nodiscard]] Hash GetNextCapturedCityID() const;
+    [[nodiscard]] Hash GetNextRebelledCityID() const;
+    [[nodiscard]] Int GetNumCapturedCityStates() const;
+    [[nodiscard]] Int GetNumOriginalCities() const;
     void TransferCityByCulturalIdentity(Hash id, Int target);
 };
 

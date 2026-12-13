@@ -328,3 +328,17 @@ city and continues after successful placement.
 subject. The caller supplies the definition names, player rules, production
 bindings, report sink and hero naming callback. The test checks queue progress,
 extra slots, placement, event order and unchanged gameplay RNG.
+
+## Conquest requirements
+
+A successful city capture emits `city_conquered` after transfer and before
+the new owner chooses a disposition. The player requirement listens to this
+event. The team requirement also listens to cessions and returns. Both check
+the previous and current owner. Captured cities count when the original owner
+differs and was neither a major player nor a barbarian. This also counts a
+Free Cities origin. If no minor player has ever lived, the result is
+`NeverMet` regardless of the configured threshold.
+
+The host binds modifier interfaces and arguments in `ConquestQueries`.
+The synthetic tests exercise the live transfer signal, pending capture and
+rebellion order, and invalidation for old and new owners and teams.

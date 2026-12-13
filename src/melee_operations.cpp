@@ -1,4 +1,5 @@
 #include "c6/melee_operations.hpp"
+#include "c6/player_events.hpp"
 #include "city_combat.hpp"
 #include "c6/diplomacy.hpp"
 #include "c6/combat_strength.hpp"
@@ -272,6 +273,7 @@ District* Conquest::Capture(const World& world, District& d, Id owner, Actor* a)
     if (before_transfer) before_transfer(owner, *city, a);
     city = transfers.Transfer(*city, owner, city_transfer::combat);
     if (!city) return nullptr;
+    game.GetSignals().city_conquered.Emit(from, city);
     if (after_transfer) after_transfer(from, *city);
     const auto entry = formations.find(owner);
     if (a && entry != formations.end() && entry->second.IsUpgradeMilitaryFormationOnCityConquest()) {

@@ -343,10 +343,9 @@ void World::MoveCapital(Int player, Record* destination) {
             if (production->definitions[i].capital) palace = i;
     }
     if (palace == -1) return;
-    auto& roster = owner->second.cities;
-    const auto current = std::ranges::find_if(roster, [](const auto& row) { return row.second.IsCapital(); });
-    if (current == roster.end()) return;
-    auto& source = current->second;
+    auto* current = Player{*this, player}.EditCapitalCity();
+    if (!current) return;
+    auto& source = *current;
     const auto saved = GreatWorks(source).works;
     const auto* original = source.queue.effects.buildings;
     source.buildings.RemoveBuilding(palace, [&](Int building) {

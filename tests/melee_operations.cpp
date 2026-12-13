@@ -1,4 +1,5 @@
 #include "c6/melee_operations.hpp"
+#include "c6/player_events.hpp"
 #include "c6/combat_strength.hpp"
 #include "c6/combat_effects.hpp"
 #include "c6/eras.hpp"
@@ -854,6 +855,13 @@ void conquest_decisions() {
         auto& city = f.create();
         const auto key = city.key;
         auto& c = f.conquest;
+        Id announced = 0;
+        f.game.GetSignals().city_conquered.Subscribe([&](Id from, const auto* gained) {
+            check(from == 1 && gained->GetOwner() == 0 && f.transfers.Find(gained->key) == gained &&
+                  f.transfers.state(*gained).activation.GetJustConqueredFrom() == -1,
+                  "live conquest signal precedes disposition");
+            ++announced;
+        });
         if (kind == 0) f.processor.players[0].major = false;
         if (kind == 1) {
             f.transfers.SetOccupied(city, true);
@@ -875,7 +883,7 @@ void conquest_decisions() {
         }
         check(c.Capture(f.combat_world, f.district, 0, &f.a.actor) == (kind ? &f.district : nullptr),
               "capture returns the surviving district");
-        check(!f.transfers.Find(key), "captured source removed");
+        check(!f.transfers.Find(key) && announced == (kind != 0), "only a transferred city signals conquest");
         if (!kind) {
             check(f.game.players[0].city_order.empty(), "non-major destroys city");
             continue;

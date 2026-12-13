@@ -26,6 +26,7 @@ struct GameSignals {
     Signal<Id, Id> tech_researched, civic_culturevated;
     Signal<Id> player_destroyed;
     Signal<Id, const City*> city_liberated;
+    Signal<Id, const City*> city_conquered{};
     Signal<Id, const City*> city_occupied{}, last_occupied{}, city_ceded{}, city_razed{}, city_returned{};
     Signal<Id> player_connected{}, player_turn_start{};
     Signal<Id, Id> route_ended{};
