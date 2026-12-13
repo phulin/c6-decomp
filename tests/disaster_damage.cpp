@@ -1,4 +1,6 @@
 #include "c6/disaster_damage.hpp"
+#include "c6/player_effects.hpp"
+#include "c6/visibility.hpp"
 #include "c6/fallout.hpp"
 #include "c6/pillage.hpp"
 #include "c6/weather.hpp"
@@ -170,6 +172,81 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movem
         reports.push_back(current);
     }
 };
+
+void player_effects_in_game() {
+    Fixture f;
+    f.game.InitializePlayerManager();
+    f.game.player_lifecycle.definitions.random_events = 2;
+    f.config.slots[2].level = f.config.slots[4].level = init::major;
+    auto& owner = *f.game.ManagerInitializePlayer(2, 0);
+    auto& visitor = *f.game.ManagerInitializePlayer(4, 0);
+    auto& unit = f.unit(4, 2, 11, 2);
+    f.lifetime.at_war = [](Id a, Id b) { return a == 4 && b == 2; };
+    player_effects::AdjustRandomEventModifiedDamageOpposingPlayer increase;
+    player_effects::AdjustRandomEventNoUnitDamage immunity;
+    player_effects::AdjustPlayerRandomEventsAvoided avoid;
+    check(increase.Initialize({.random_event_type = 10001, .amount_q8 = 50 * 256}) &&
+          immunity.Initialize({.random_event_type = 10001, .no_damage = true}) &&
+          increase.Apply(owner, f.events.event_index) && immunity.Apply(visitor, f.events.event_index),
+          "live player modifiers");
+    Id affected = -1;
+    f.damage.DamageUnit(10, 2, 10, 10, 1, affected, f.rng);
+    check(affected == 4 && !unit.health.damage && f.rng.calls == 1, "immunity keeps damage draw");
+    immunity.Remove(visitor, f.events.event_index);
+    f.damage.targets[1].units = {11};
+    f.damage.DamageSpecifiedUnit(10, 10001, affected, 10, 10, f.rng);
+    check(unit.health.damage == 15 && f.rng.calls == 2, "raw event and tile owner bonus");
+    increase.Remove(owner, f.events.event_index);
+    f.damage.DamageUnit(10, 2, 10, 10, 1, affected, f.rng);
+    check(unit.health.damage == 25 && f.rng.calls == 3, "bonus removed immediately");
+    check(avoid.Initialize({.random_event_type = 1}) && avoid.Apply(owner) &&
+          f.events.effects.avoids(10, 1) && !f.events.effects.avoids(9, 1) &&
+          !f.events.effects.avoids(10, 2), "territory reads event list");
+    visibility::Manager sight(f.game);
+    f.game.visibility = &sight;
+    sight.Initialize(5, 5, false, false);
+    visibility::Builder reveal{sight};
+    reveal.SetRevealed(4, 10, true);
+    List recipients;
+    f.damage.report_avoidance = [&](Id recipient, Hash notice, PlotCoord coord, Id event, Id player) {
+        check(notice == 0x2dbbe750 && coord == f.map.GetPlotXY(10) && event == 1 && player == 2,
+              "avoided flood notification payload");
+        recipients.push_back(recipient);
+    };
+    owner.SetAvoidedRandomEvents(42);
+    check(!f.damage.AvoidsRandomEvent(10, 42) && !f.damage.AvoidsRandomEvent(-1, 1) &&
+          !f.damage.AvoidsRandomEvent(10, 10001) && f.damage.AvoidsRandomEvent(10, 1),
+          "definition and plot validity, unconverted event key for list membership");
+    f.damage.AvoidsRandomEventNotification(-1, 1);
+    f.damage.AvoidsRandomEventNotification(10, 42);
+    f.damage.AvoidsRandomEventNotification(9, 1);
+    f.damage.AvoidsRandomEventNotification(10, 1);
+    check(recipients == List{4}, "only revealed recipients");
+    reveal.SetRevealed(2, 10, true);
+    f.events.effects.notify_avoided(10, 1);
+    check(recipients == List{4, 2, 4}, "alive major allocation order");
+    f.config.slots[2].level = init::barbarian;
+    f.game.InitializeLists();
+    check(!f.damage.AvoidsRandomEvent(10, 1), "non-major owners excluded");
+    f.damage.AvoidsRandomEventNotification(10, 1);
+    check(recipients == List{4, 2, 4}, "excluded owner produces no notice");
+    f.config.slots[2].level = init::major;
+    f.game.InitializeLists();
+    f.resources.roster = &f.game;
+    f.resources.definitions[3] = {2, 10};
+    player_effects::AdjustCO2GenerationReduction reduction;
+    reduction.Initialize({.amount_q8 = 25 * 256, .resource_usage_type = "RESOURCE_USAGE_BUILDING"});
+    reduction.Apply(owner);
+    f.resources.ConsumeResource(2, 3, 4, 0, true);
+    check(f.resources.consumed.at(0).amount_q8 == 3 * 256 && f.resources.co2_by_usage[0] == 60,
+          "live emissions reduction");
+    f.game.UninitializePlayer(2);
+    check(!f.events.effects.avoids(10, 1) && !f.resources.GetCO2GenerationReduction(2, 0),
+          "callbacks tolerate player removal");
+    f.game.ManagerInitializePlayer(2, 0);
+    check(!f.events.effects.avoids(10, 1) && !f.resources.GetCO2GenerationReduction(2, 0),
+          "slot reuse does not inherit modifiers");
+}
 
 void counters() {
     Fixture f;
@@ -585,6 +662,7 @@ void event() {
 
 int main() try {
     counters();
+    player_effects_in_game();
     improvements();
     repair_progress();
     structures();

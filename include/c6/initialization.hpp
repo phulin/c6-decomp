@@ -193,6 +193,19 @@ struct Player : StartingValues {
     [[nodiscard]] bool IsInitialized() const noexcept;
     [[nodiscard]] bool IsObserver() const noexcept;
     void SharedClears(PlayerTurn&);
+    [[nodiscard]] Id GetCivilizationType(const Configuration&) const;
+    [[nodiscard]] bool IsValid(const Configuration&) const;
+    void ChangeTerrainWorkImpassable(Id amount, Id terrain);
+    void ChangeCO2GenerationReduction(Id usage, Id amount);
+    [[nodiscard]] bool GetAvoidedRandomEvents(Id type) const;
+    void SetAvoidedRandomEvents(Id type);
+    void RemoveAvoidedRandomEvents(Id type);
+    // Accept both raw event hashes and already resolved indices.
+    using EventIndex = std::function<Id(Id)>;
+    [[nodiscard]] bool GetRandomEventNoUnitDamage(Id event, const EventIndex& = {}) const;
+    void ChangeRandomEventNoUnitDamage(Id amount, Id event, const EventIndex& = {});
+    [[nodiscard]] Id GetRandomEventModifiedDamageOpposingPlayer(Id event, const EventIndex& = {}) const;
+    void ChangeRandomEventModifiedDamageOpposingPlayer(Id amount, Id event, const EventIndex& = {});
     [[nodiscard]] bool WasEverAlive() const noexcept;
     [[nodiscard]] bool IsScratch() const noexcept;
     [[nodiscard]] bool HasEncountered(Id unit) const;

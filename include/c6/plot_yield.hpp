@@ -331,6 +331,8 @@ struct Player {
     // Null means the configured definition did not resolve.
     std::optional<std::vector<Index>> civilization_traits{}, leader_traits{};
     std::vector<ResourceModifier> resource_modifiers{};
+    // Optional live player vector. The roster owns the storage.
+    const std::vector<Index>* terrain_work_source = nullptr;
 
     [[nodiscard]] Index GetRevealedResourceType(Index plot) const;
     [[nodiscard]] bool GetTerrainWorkImpassable(Index terrain) const;

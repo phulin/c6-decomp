@@ -56,7 +56,12 @@ struct Manager {
     std::function<Id(Id player, Id event)> opposing_percent{};
     std::function<skip_turn::Manager&(StartingUnit&)> operations{};
 
+    // Message localization and delivery are supplied by the reporting service.
+    std::function<void(Id recipient, Hash notice, PlotCoord, Id event, Id owner)> report_avoidance{};
+
     void Bind();
+    [[nodiscard]] bool AvoidsRandomEvent(Id plot, Id event) const;
+    void AvoidsRandomEventNotification(Id plot, Id event) const;
     void DealEventDamage(Hash index, Id plot, DamageByPlayer&, Random&);
     Id PillageImprovement(Id plot);
     Id DestroyImprovement(Id plot);

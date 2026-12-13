@@ -1,6 +1,7 @@
 #include "c6/unit_activation.hpp"
 
 #include "c6/fortify.hpp"
+#include "c6/initialization.hpp"
 #include "c6/religion.hpp"
 
 #include <algorithm>
@@ -44,6 +45,9 @@ bool blocked(const combat::HealingContext& context) {
 // Linux XP2 RVA 0x2b32e30
 Int ResourceClimate::GetCO2GenerationReduction(Int player, Int usage) const {
     if (usage < 0 || usage >= 4) return 0;
+    if (roster && static_cast<unsigned>(player) <= initialization::Initializer::scratch_id) {
+        if (const auto* live = roster->GetPlayer(player)) return live->co2_reductions[usage];
+    }
     const auto it = reductions.find(player);
     return it == reductions.end() ? 0 : it->second[usage];
 }

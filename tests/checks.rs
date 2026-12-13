@@ -122,6 +122,7 @@ cpp_checks!(climate);
 cpp_checks!(random_events);
 cpp_checks!(weather);
 cpp_checks!(disaster_damage);
+cpp_checks!(player_effects);
 cpp_checks!(research);
 cpp_checks!(research_init);
 cpp_checks!(production);

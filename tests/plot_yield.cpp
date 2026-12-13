@@ -1,4 +1,5 @@
 #include "c6/plot_yield.hpp"
+#include "c6/player_effects.hpp"
 
 #include <iostream>
 #include <limits>
@@ -126,6 +127,16 @@ void CheckBase() {
     p.impassable = true;
     f.defs.terrain_changes = {{111, {food, 2}}, {111, {food, 9}}, {111, {faith, limit}}};
     Check(r.GetYield(f.center, 0, -1) == 0, "owner cannot work impassable");
+    c6::initialization::Player live;
+    live.terrain_work_impassable.resize(2);
+    f.owner.terrain_work_source = &live.terrain_work_impassable;
+    c6::player_effects::AdjustPlayerTerrainWorkImpassableModifier grant;
+    grant.Initialize({.terrain_type = 0, .ignore = true});
+    grant.Apply(live);
+    Check(r.GetYield(f.center, 0, -1) == 2, "live modifier grants access");
+    grant.Remove(live);
+    Check(r.GetYield(f.center, 0, -1) == 0, "removing modifier restores impassability");
+    f.owner.terrain_work_source = nullptr;
     f.owner.terrain_work[0] = 1;
     Check(r.GetYield(f.center, 0, -1) == 2, "impassable allowed");
     p.owner = -1;

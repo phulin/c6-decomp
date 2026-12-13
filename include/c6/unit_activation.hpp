@@ -12,6 +12,8 @@
 #include <span>
 #include <vector>
 
+namespace c6::initialization { struct Initializer; }
+
 namespace c6 {
 
 struct ClimateFuel {
@@ -37,6 +39,7 @@ struct ResourceClimate {
     // Event 0x0d7c38a3, player, resource, original whole amount.
     std::function<void(std::int32_t, std::int32_t, std::int32_t)> report{};
 
+    const initialization::Initializer* roster = nullptr;
     [[nodiscard]] std::int32_t GetCO2GenerationReduction(std::int32_t player, std::int32_t usage) const;
     void ConsumeResource(std::int32_t player, std::int32_t resource, std::int32_t amount,
                          std::int32_t usage, bool major);

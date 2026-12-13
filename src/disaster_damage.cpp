@@ -1,6 +1,7 @@
 #include "c6/disaster_damage.hpp"
 #include "c6/fallout.hpp"
 #include "c6/weather.hpp"
+#include "c6/visibility.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -92,9 +93,57 @@ Id roll(Id low, Id high, Random& random) {
 void Manager::Bind() {
     if (events.climate.map != &builder.yields || &builder.game != &lifetime.world)
         throw std::logic_error("disaster damage managers must share the map and roster");
+    auto player = [this](Id id) -> const initialization::Player* {
+        if (static_cast<Hash>(id) > initialization::Initializer::scratch_id) return nullptr;
+        return builder.game.grants.game.GetPlayer(id);
+    };
+    if (!immune) immune = [this, player](Id owner, Id event) {
+        const auto* state = player(owner);
+        return state && state->GetRandomEventNoUnitDamage(event, events.event_index);
+    };
+    if (!opposing_percent) opposing_percent = [this, player](Id owner, Id event) {
+        const auto* state = player(owner);
+        return state ? state->GetRandomEventModifiedDamageOpposingPlayer(event, events.event_index) : 0;
+    };
+    if (!events.effects.avoids) events.effects.avoids = [this](Id plot, Id event) {
+        return AvoidsRandomEvent(plot, event);
+    };
+    if (!events.effects.notify_avoided) events.effects.notify_avoided = [this](Id plot, Id event) {
+        AvoidsRandomEventNotification(plot, event);
+    };
     events.effects.deal_damage = [this](Id rule, Id plot, DamageByPlayer& damage, Random& random) {
         DealEventDamage(rule, plot, damage, random);
     };
+}
+
+// Linux XP2 RVA 0x2de5ee0
+bool Manager::AvoidsRandomEvent(Id plot, Id event) const {
+    if (!random_events::detail::find_event(events, resolve(events.event_index, event))) return false;
+    if (!builder.yields.map.GetPlot(plot)) return false;
+    const auto& game = builder.game.grants.game;
+    for (Id id : game.GetAliveMajors()) {
+        if (id == builder.yields.plots.at(plot).owner)
+            return game.players.at(id).GetAvoidedRandomEvents(event);
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2de9340
+void Manager::AvoidsRandomEventNotification(Id plot, Id event) const {
+    if (!random_events::detail::find_event(events, resolve(events.event_index, event))) return;
+    const auto& game = builder.game.grants.game;
+    (void)game.GetCurrentGameTurn();
+    const auto* tile = builder.yields.map.GetPlot(plot);
+    if (!tile) return;
+    for (Id owner : game.GetAliveMajors()) {
+        if (owner != builder.yields.plots.at(plot).owner ||
+            !game.players.at(owner).GetAvoidedRandomEvents(event)) continue;
+        for (Id recipient : game.GetAliveMajors()) {
+            if (game.visibility && game.visibility->GetVisibility(recipient).IsRevealed(tile->location)
+                && report_avoidance)
+                report_avoidance(recipient, 0x2dbbe750, tile->location, event, owner);
+        }
+    }
 }
 
 Record* Manager::city_at(Id plot) const {

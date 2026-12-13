@@ -7,14 +7,14 @@ rva	implementation	test	status	limits
 0x2a10500	c6::disaster_damage::Manager::PillageSpecifiedImprovement	tests/disaster_damage.cpp improvements	implemented	Governor lookup, resistance and pillage subscribers supplied. Existing builder handles removal.
 0x2a10620	c6::disaster_damage::Manager::DestroySpecifiedBuilding	tests/disaster_damage.cpp structures	implemented	Resolved definitions and district views. Pillage subscribers supplied.
 0x2a107f0	c6::disaster_damage::Manager::PillageSpecifiedDistrict	tests/disaster_damage.cpp structures	implemented	Resolved definitions and district views. Pillage subscribers supplied.
-0x2a10af0	c6::disaster_damage::Manager::DamageSpecifiedUnit	tests/disaster_damage.cpp units	implemented	Resolved player modifiers, retreat rules, health and operation effects supplied.
+0x2a10af0	c6::disaster_damage::Manager::DamageSpecifiedUnit	tests/disaster_damage.cpp units, player_effects_in_game	implemented	Live or supplied player modifiers. Retreat rules, health and operation effects supplied.
 0x2a10e40	c6::disaster_damage::Manager::DestroySpecifiedImprovement	tests/disaster_damage.cpp improvements	implemented	Governor lookup, resistance and pillage subscribers supplied. Existing builder handles removal.
 0x2a10f70	c6::disaster_damage::Manager::PillageBuilding	tests/disaster_damage.cpp structures	implemented	Resolved definitions and district views. Pillage subscribers supplied.
 0x2a110f0	c6::disaster_damage::Manager::PillageDistrict(Id, Id&)	tests/disaster_damage.cpp structures, repair_progress	implemented	Resolved definitions and district views. Pillage subscribers supplied.
 0x2a11380	c6::disaster_damage::Manager::DestroyCity	tests/disaster_damage.cpp cities	implemented	Destruction signal and DestroyCityAndMoveCapital supplied.
 0x2a11440	c6::disaster_damage::Manager::LosePopulation	tests/disaster_damage.cpp cities	implemented	Population effects supplied.
-0x2a114d0	c6::disaster_damage::Manager::KillCivilian	tests/disaster_damage.cpp civilians	implemented	Retreat and player immunity supplied. Existing delayed unit lifetime.
-0x2a116e0	c6::disaster_damage::Manager::DamageUnit	tests/disaster_damage.cpp units	implemented	Resolved player modifiers, retreat rules, health and operation effects supplied.
+0x2a114d0	c6::disaster_damage::Manager::KillCivilian	tests/disaster_damage.cpp civilians	implemented	Retreat supplied. Live or supplied player immunity. Existing delayed unit lifetime.
+0x2a116e0	c6::disaster_damage::Manager::DamageUnit	tests/disaster_damage.cpp units, player_effects_in_game	implemented	Live or supplied player modifiers. Retreat rules, health and operation effects supplied.
 0x2a11a50	c6::disaster_damage::Manager::DamageGarrison	tests/disaster_damage.cpp defenses	implemented	Shared TurnDistrict maxima and reporting effects supplied.
 0x2a11bb0	c6::disaster_damage::Manager::DamageOuterDefenses	tests/disaster_damage.cpp defenses	implemented	Shared TurnDistrict maxima and reporting effects supplied.
 0x2a11d30	c6::disaster_damage::Manager::SpreadEvent	tests/disaster_damage.cpp spread	implemented	Type resolution, weather and initialized feature and river managers.
@@ -32,3 +32,5 @@ rva	implementation	test	status	limits
 0x2a13110	c6::random_events::DamageByPlayer::GetDistrictsPillaged	tests/disaster_damage.cpp counters	implemented	-
 0x2a131f0	c6::disaster_damage::Manager::CollectSpread	tests/disaster_damage.cpp spread	implemented	Type resolution, weather and initialized feature and river managers.
 0x2bc9930	c6::disaster_damage::Manager::IsAdjacent	tests/disaster_damage.cpp spread	implemented	-
+0x2de5ee0	c6::disaster_damage::Manager::AvoidsRandomEvent	tests/disaster_damage.cpp player_effects_in_game	implemented	Bound river map, event definitions and live major roster.
+0x2de9340	c6::disaster_damage::Manager::AvoidsRandomEventNotification	tests/disaster_damage.cpp player_effects_in_game	implemented	Reporting service supplies localization and delivery. Bind player visibility.

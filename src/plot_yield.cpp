@@ -160,7 +160,7 @@ Index Rules::ReadRevealedResource(Index player, Index plot) const {
 
 // Linux XP2 RVA 0x2870f70
 bool Player::GetTerrainWorkImpassable(Index terrain) const {
-    return terrain_work.at(terrain) > 0;
+    return (terrain_work_source ? *terrain_work_source : terrain_work).at(terrain) > 0;
 }
 
 // Linux XP2 RVA 0x2b6c6c0
