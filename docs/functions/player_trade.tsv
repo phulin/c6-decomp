@@ -1,0 +1,97 @@
+rva	implementation	test	status	limits
+0x2421130	c6::trade::Player::AddForbidLandRouteDomestic	tests/trade.cpp player_state	implemented	-
+0x2421150	c6::trade::Player::AddForbidLandRouteInternational	tests/trade.cpp player_state	implemented	-
+0x2421170	c6::trade::Player::RemoveForbidLandRouteDomestic	tests/trade.cpp player_state	implemented	-
+0x2421190	c6::trade::Player::RemoveForbidLandRouteInternational	tests/trade.cpp player_state	implemented	-
+0x24211c0	c6::trade::Player::ChangeFreeCivicBoostFirstTradingPostEachCiv	tests/trade.cpp post_boosts	implemented	-
+0x2421220	c6::trade::Player::ChangeFreeTechBoostFirstTradingPostEachCiv	tests/trade.cpp post_boosts	implemented	-
+0x2422440	c6::trade::Player::ChangeTradeRouteCapacityIncreaseOnMeeting	tests/trade.cpp player_events	implemented	-
+0x2428c30	c6::trade::Player::SetGainTilesEnRouteRadius	tests/trade.cpp player_state	implemented	-
+0x2428c80	c6::trade::Player::ChangeImmediateTradingPost	tests/trade.cpp player_state	implemented	-
+0x2b93e00	c6::trade::Player::Initialize	tests/trade.cpp player_state	implemented	Owner ID and participation supplied. Logical archive ID only.
+0x2b93ea0	c6::trade::Player::Player	tests/trade.cpp player_state	implemented	Logical fields and default definition counts. Synchronization machinery excluded.
+0x2b95270	c6::trade::Player::Reset	tests/trade.cpp player_state	implemented	Sparse zero rows with supplied definition counts.
+0x2b95c40	c6::trade::Player::Uninitialize	tests/trade.cpp player_state	implemented	Logical archive ID only.
+0x2b95dd0	c6::trade::Player::CountOutgoingRoutes	tests/trade.cpp player_state	implemented	-
+0x2b95f10	c6::trade::Player::ChangeImprovedRouteLevel	tests/trade.cpp player_state	implemented	-
+0x2b96040	c6::trade::Player::IsInternationalMajorsTradeDisabled	tests/trade.cpp restrictions	implemented	-
+0x2b96050	c6::trade::Player::ChangeInternationalMajorsTradeDisabledCount	tests/trade.cpp restrictions	implemented	-
+0x2b960c0	c6::trade::Player::IsInternationalMinorsTradeDisabled	tests/trade.cpp restrictions	implemented	-
+0x2b960d0	c6::trade::Player::ChangeInternationalMinorsTradeDisabledCount	tests/trade.cpp restrictions	implemented	-
+0x2b96140	c6::trade::Player::IsDomesticTradeDisabled	tests/trade.cpp restrictions	implemented	-
+0x2b96150	c6::trade::Player::ChangeDomesticTradeDisabledCount	tests/trade.cpp restrictions	implemented	-
+0x2b961c0	c6::trade::Player::CalcFavorPerTurnFromTradePartners	tests/trade.cpp partners	implemented	Supplied whole favor per partner.
+0x2b96210	c6::trade::Player::GetFlatYieldBonus	tests/trade.cpp player_rates	implemented	-
+0x2b96260	c6::trade::Player::ChangeFlatYieldBonus	tests/trade.cpp player_rates	implemented	-
+0x2b962d0	c6::trade::Player::GetFlatYieldBonusForDomestic	tests/trade.cpp player_rates	implemented	-
+0x2b96330	c6::trade::Player::ChangeFlatYieldBonusForDomestic	tests/trade.cpp player_rates	implemented	-
+0x2b963e0	c6::trade::Player::GetPerSpecialtyDistrictYieldBonusForDomestic	tests/trade.cpp player_rates	implemented	-
+0x2b96430	c6::trade::Player::ChangePerSpecialtyDistrictYieldBonusForDomestic	tests/trade.cpp player_rates	implemented	-
+0x2b964a0	c6::trade::Player::GetPerSpecialtyDistrictYieldBonusForInternational	tests/trade.cpp player_rates	implemented	-
+0x2b964f0	c6::trade::Player::ChangePerSpecialtyDistrictYieldBonusForInternational	tests/trade.cpp player_rates	implemented	-
+0x2b96560	c6::trade::Player::GetFlatYieldBonusForCulturalDominance	tests/trade.cpp player_rates	implemented	-
+0x2b965b0	c6::trade::Player::ChangeFlatYieldBonusForCulturalDominance	tests/trade.cpp player_rates	implemented	-
+0x2b96620	c6::trade::Player::GetFlatYieldBonusForInternational	tests/trade.cpp player_rates	implemented	-
+0x2b96680	c6::trade::Player::ChangeFlatYieldBonusForInternational	tests/trade.cpp player_rates	implemented	-
+0x2b96730	c6::trade::Player::GetCityStateDistrictTradeRouteBonus	tests/trade.cpp player_rates	implemented	-
+0x2b96780	c6::trade::Player::ChangeCityStateDistrictTradeRouteBonus	tests/trade.cpp player_rates	implemented	-
+0x2b967f0	c6::trade::Player::GetOriginYieldForAllyRoute	tests/trade.cpp player_rates	implemented	-
+0x2b96840	c6::trade::Player::ChangeOriginYieldForAllyRoute	tests/trade.cpp player_rates	implemented	-
+0x2b968b0	c6::trade::Player::GetDestinationYieldForAllyRoute	tests/trade.cpp player_rates	implemented	-
+0x2b96900	c6::trade::Player::ChangeDestinationYieldForAllyRoute	tests/trade.cpp player_rates	implemented	-
+0x2b96970	c6::trade::Player::GetOriginYieldForSuzerainRoute	tests/trade.cpp player_rates	implemented	-
+0x2b969c0	c6::trade::Player::ChangeOriginYieldForSuzerainRoute	tests/trade.cpp player_rates	implemented	-
+0x2b96a30	c6::trade::Player::GetDestinationYieldForSuzerainRoute	tests/trade.cpp player_rates	implemented	-
+0x2b96a80	c6::trade::Player::ChangeDestinationYieldForSuzerainRoute	tests/trade.cpp player_rates	implemented	-
+0x2b96af0	c6::trade::Player::GetFlatYieldBonusToOthers	tests/trade.cpp player_rates	implemented	-
+0x2b96b40	c6::trade::Player::ChangeFlatYieldBonusToOthers	tests/trade.cpp player_rates	implemented	-
+0x2b96cb0	c6::trade::Player::ChangeYieldBonusForProgressDifference	tests/trade.cpp player_rates	implemented	-
+0x2b96cd0	c6::trade::Player::GetYieldPerTradingPostInForeignCity	tests/trade.cpp player_rates	implemented	Manager supplies gold index and global rate.
+0x2b96d50	c6::trade::Player::ChangeYieldPerTradingPostInForeignCity	tests/trade.cpp player_rates	implemented	-
+0x2b96da0	c6::trade::Player::GetYieldPerTradingPostInOwnCity	tests/trade.cpp player_rates	implemented	Manager supplies gold index and global rate.
+0x2b96e20	c6::trade::Player::ChangeYieldPerTradingPostInOwnCity	tests/trade.cpp player_rates	implemented	-
+0x2b96e70	c6::trade::Player::GetInternationalYieldModifier	tests/trade.cpp player_rates	implemented	-
+0x2b96ec0	c6::trade::Player::ChangeInternationalYieldModifier	tests/trade.cpp player_rates	implemented	-
+0x2b96f30	c6::trade::Player::GetOriginYieldModifier	tests/trade.cpp player_rates	implemented	-
+0x2b96f80	c6::trade::Player::ChangeOriginYieldModifier	tests/trade.cpp player_rates	implemented	-
+0x2b96ff0	c6::trade::Player::GetDestinationYieldModifier	tests/trade.cpp player_rates	implemented	-
+0x2b97040	c6::trade::Player::ChangeDestinationYieldModifier	tests/trade.cpp player_rates	implemented	-
+0x2b971d0	c6::trade::Player::GetYieldForPlayer	tests/trade.cpp player_rates	implemented	-
+0x2b97250	c6::trade::Player::ChangeYieldForPlayer	tests/trade.cpp player_rates	implemented	-
+0x2b972c0	c6::trade::Player::GetOriginYieldPerImprovementAtDestination	tests/trade.cpp player_rates	implemented	-
+0x2b97340	c6::trade::Player::ChangeOriginYieldPerImprovementAtDestination	tests/trade.cpp player_rates	implemented	-
+0x2b973b0	c6::trade::Player::GetDestinationYieldPerImprovementAtDestination	tests/trade.cpp player_rates	implemented	-
+0x2b97430	c6::trade::Player::ChangeDestinationYieldPerImprovementAtDestination	tests/trade.cpp player_rates	implemented	-
+0x2b974a0	c6::trade::Player::GetInternationalYieldPerImprovementAtOrigin	tests/trade.cpp player_rates	implemented	-
+0x2b97520	c6::trade::Player::ChangeInternationalYieldPerImprovementAtOrigin	tests/trade.cpp player_rates	implemented	-
+0x2b97590	c6::trade::Player::GetYieldPerPathTile	tests/trade.cpp player_rates	implemented	-
+0x2b975e0	c6::trade::Player::ChangeYieldPerPathTile	tests/trade.cpp player_rates	implemented	-
+0x2b97630	c6::trade::Player::GetYieldPerFollower	tests/trade.cpp player_rates	implemented	-
+0x2b97680	c6::trade::Player::GetYieldPerFollowerReligion	tests/trade.cpp player_rates, follower_yield	implemented	Live religion stats or resolved founder and majority.
+0x2b976d0	c6::trade::Player::ChangeYieldPerFollower	tests/trade.cpp player_rates	implemented	-
+0x2b97720	c6::trade::Player::GetOriginYieldPerTerrainForDomestic	tests/trade.cpp player_rates	implemented	-
+0x2b977a0	c6::trade::Player::ChangeOriginYieldPerTerrainForDomestic	tests/trade.cpp player_rates	implemented	-
+0x2b97810	c6::trade::Player::GetDestinationYieldPerTerrainForDomestic	tests/trade.cpp player_rates	implemented	-
+0x2b97890	c6::trade::Player::ChangeDestinationYieldPerTerrainForDomestic	tests/trade.cpp player_rates	implemented	-
+0x2b97900	c6::trade::Player::GetOriginYieldPerTerrainForInternational	tests/trade.cpp player_rates	implemented	-
+0x2b97980	c6::trade::Player::ChangeOriginYieldPerTerrainForInternational	tests/trade.cpp player_rates	implemented	-
+0x2b979f0	c6::trade::Player::GetDestinationYieldPerTerrainForInternational	tests/trade.cpp player_rates	implemented	-
+0x2b97a70	c6::trade::Player::ChangeDestinationYieldPerTerrainForInternational	tests/trade.cpp player_rates	implemented	-
+0x2b97ae0	c6::trade::Player::OnPlayerEraChanged	tests/trade.cpp player_events	implemented	Resolved route prerequisites, upgrade and capability callbacks. Presentation omitted.
+0x2b97cc0	c6::trade::Player::OnTradePostToBeCreated	tests/trade.cpp post_boosts	implemented	Bound research world and gameplay RNG. City-state flag supplied.
+0x2b97e00	c6::trade::Player::OnPlayersMet	tests/trade.cpp player_events	implemented	Initialized players. Capacity report subscriber supplied.
+0x2b97ea0	c6::trade::Player::GetFlatYieldBonusForCityState	tests/trade.cpp player_rates	implemented	-
+0x2b97ef0	c6::trade::Player::ChangeFlatYieldBonusForCityState	tests/trade.cpp player_rates	implemented	-
+0x2b97f60	c6::trade::Player::GetPlayer	tests/trade.cpp player_state	implemented	Parent represented by player ID.
+0x2b98640	c6::trade::Player::GetFreeTechBoostFirstTradingPostEachCiv	tests/trade.cpp post_boosts	implemented	-
+0x2b98650	c6::trade::Player::GetFreeCivicBoostFirstTradingPostEachCiv	tests/trade.cpp post_boosts	implemented	-
+0x2b98660	c6::trade::Player::GetTradeRouteCapacityIncreaseOnMeeting	tests/trade.cpp player_events	implemented	-
+0x2bf9c20	c6::trade::Graph::RemoveRoutesByPlayerPair	tests/trade.cpp restrictions	implemented	City vertices in graph storage order.
+0x2c079e0	c6::trade::Manager::DisableInternationalMajorsRoutesForPlayer	tests/trade.cpp restrictions	implemented	Supplied ever-alive roster. City vertices only.
+0x2c07b10	c6::trade::Manager::CleanupRemovedRoutes	tests/trade.cpp restrictions	implemented	-
+0x2c07b80	c6::trade::Manager::DisableInternationalMinorsRoutesForPlayer	tests/trade.cpp restrictions	implemented	Supplied ever-alive roster. City vertices only.
+0x2c07cb0	c6::trade::Manager::DisableDomesticRoutesForPlayer	tests/trade.cpp restrictions	implemented	-
+0x2c0bb80	c6::trade::Manager::CountOutgoingMajorTradingPartners(Int)	tests/trade.cpp partners	implemented	Live major flags and current city rosters.
+0x2c0d3a0	c6::trade::Player::IsImmediateTradingPost	tests/trade.cpp player_state	implemented	-
+0x2c10d00	c6::trade::Player::IsGainTilesEnRoute	tests/trade.cpp player_state	implemented	-
+0x2c10d10	c6::trade::Player::GetGainTilesEnRouteRadius	tests/trade.cpp player_state	implemented	-

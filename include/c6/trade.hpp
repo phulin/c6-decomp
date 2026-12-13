@@ -15,6 +15,9 @@
 
 namespace c6 {
 struct CityYields;
+class Random;
+namespace research { struct BoostWorld; }
+namespace religion { struct ReligionStats; }
 }
 
 namespace c6::trade {
@@ -98,6 +101,7 @@ struct Graph {
     bool HasRoute(CityID from, CityID to) const;
     bool HasRoute(CityID from, CityID to, UnitID trader) const;
     bool RemoveRouteByCityPair(CityID from, CityID to, Route& removed);
+    void RemoveRoutesByPlayerPair(Int from, Int to, std::vector<Route>& removed);
     Int CountOutgoingRoutes(CityID city) const;
     Int CountIncomingRoutes(CityID city) const;
     Int CountOutgoingRoutesYield(Manager& game, CityID city, Int yield) const;
@@ -170,6 +174,10 @@ struct CityTrade {
     void ChangeNumForeignRoutesPassingThrough(Int delta);
 };
 
+struct DefinitionCounts {
+    Int yields = 6, improvements = 0, terrains = 0;
+};
+
 struct PlayerRates {
     Int flat = 0, domestic = 0, international = 0;
     Int domestic_specialty = 0, international_specialty = 0;
@@ -179,6 +187,7 @@ struct PlayerRates {
     Int ally_origin = 0, ally_destination = 0, suzerain_origin = 0, suzerain_destination = 0;
     Int foreign_post = 0, own_post = 0, path_tile = 0;
     Int origin_multiplier = 256, destination_multiplier = 256, international_multiplier = 256;
+    std::map<Int, Int> per_player{};
     std::map<Int, Int> origin_improvement{}, destination_improvement{}, local_improvement{};
     std::map<Int, Int> origin_domestic_terrain{}, destination_domestic_terrain{};
     std::map<Int, Int> origin_international_terrain{}, destination_international_terrain{};
@@ -187,9 +196,10 @@ struct PlayerRates {
 struct Player {
     Int civics = 0, technologies = 0, progress_divisor = 0; // Excluding repeats.
     Int capacity = 0, last_capacity = 0, suzerain = -1, follower_religion = -1;
-    bool alive = true, major = true, city_state = false, immediate_post = false;
-    bool domestic_disabled = false, majors_disabled = false, minors_disabled = false;
-    std::optional<Int> gain_radius{}, minor_bonus{};
+    bool alive = true, major = true, city_state = false;
+    Int immediate_post = 0, gain_radius = 0, improved_level = 0;
+    Int domestic_disabled = 0, majors_disabled = 0, minors_disabled = 0;
+    std::optional<Int> minor_bonus{};
     std::map<Int, Int> congress_percent{};
     std::set<Int> met{}, war{}, allied{}, dominant{}, revealed{};
     std::map<Int, PlayerRates> rates{};
@@ -202,6 +212,107 @@ struct Player {
     Int forbid_domestic_land = 0, forbid_international_land = 0;
     std::set<Int> embarkable_units{};
     std::function<void()> range_changed{};
+
+    Int owner = -1;
+    std::uint32_t archive_id = UINT32_MAX;
+    DefinitionCounts definitions{};
+    Int founded_religion = -1;
+    const religion::ReligionStats* religion = nullptr;
+    Int free_tech = 0, free_civic = 0, meeting_capacity = 0;
+    std::array<bool, 64> granted_tech{}, granted_civic{};
+
+    Player();
+    void Initialize(Int id, bool participant, DefinitionCounts counts);
+    void Reset(DefinitionCounts counts);
+    void Uninitialize();
+    Int GetPlayer() const;
+    Int CountOutgoingRoutes(const Manager* game) const;
+    void ChangeImprovedRouteLevel(Int delta);
+    bool IsInternationalMajorsTradeDisabled() const;
+    void ChangeInternationalMajorsTradeDisabledCount(Manager& game, Int delta);
+    bool IsInternationalMinorsTradeDisabled() const;
+    void ChangeInternationalMinorsTradeDisabledCount(Manager& game, Int delta);
+    bool IsDomesticTradeDisabled() const;
+    void ChangeDomesticTradeDisabledCount(Manager& game, Int delta);
+    Int CalcFavorPerTurnFromTradePartners(const Manager& game, Int rate) const;
+    void AddForbidLandRouteDomestic();
+    void RemoveForbidLandRouteDomestic();
+    void AddForbidLandRouteInternational();
+    void RemoveForbidLandRouteInternational();
+    void SetGainTilesEnRouteRadius(Int radius);
+    Int GetGainTilesEnRouteRadius() const;
+    bool IsGainTilesEnRoute() const;
+    void ChangeImmediateTradingPost(Int delta);
+    bool IsImmediateTradingPost() const;
+
+    Int GetFreeTechBoostFirstTradingPostEachCiv() const;
+    void ChangeFreeTechBoostFirstTradingPostEachCiv(Int delta);
+    Int GetFreeCivicBoostFirstTradingPostEachCiv() const;
+    void ChangeFreeCivicBoostFirstTradingPostEachCiv(Int delta);
+    Int GetTradeRouteCapacityIncreaseOnMeeting() const;
+    void ChangeTradeRouteCapacityIncreaseOnMeeting(Int delta);
+    void OnTradePostToBeCreated(const Manager&, const CityTrade* city, Int builder);
+    void OnPlayersMet(const Manager&, const Player* first, const Player* second);
+    void OnPlayerEraChanged(const Manager&, const Player* player, Int era) const;
+
+    Int GetYieldPerFollowerReligion() const;
+    void ChangeYieldBonusForProgressDifference(Int divisor);
+    Int GetFlatYieldBonus(Int yield) const;
+    void ChangeFlatYieldBonus(Int yield, Int delta);
+    Int GetFlatYieldBonusForDomestic(Int yield, bool overseas) const;
+    void ChangeFlatYieldBonusForDomestic(Int yield, bool overseas, Int delta);
+    Int GetPerSpecialtyDistrictYieldBonusForDomestic(Int yield) const;
+    void ChangePerSpecialtyDistrictYieldBonusForDomestic(Int yield, Int delta);
+    Int GetPerSpecialtyDistrictYieldBonusForInternational(Int yield) const;
+    void ChangePerSpecialtyDistrictYieldBonusForInternational(Int yield, Int delta);
+    Int GetFlatYieldBonusForCulturalDominance(Int yield) const;
+    void ChangeFlatYieldBonusForCulturalDominance(Int yield, Int delta);
+    Int GetFlatYieldBonusForInternational(Int yield, bool overseas) const;
+    void ChangeFlatYieldBonusForInternational(Int yield, bool overseas, Int delta);
+    Int GetCityStateDistrictTradeRouteBonus(Int yield) const;
+    void ChangeCityStateDistrictTradeRouteBonus(Int yield, Int delta);
+    Int GetOriginYieldForAllyRoute(Int yield) const;
+    void ChangeOriginYieldForAllyRoute(Int yield, Int delta);
+    Int GetDestinationYieldForAllyRoute(Int yield) const;
+    void ChangeDestinationYieldForAllyRoute(Int yield, Int delta);
+    Int GetOriginYieldForSuzerainRoute(Int yield) const;
+    void ChangeOriginYieldForSuzerainRoute(Int yield, Int delta);
+    Int GetDestinationYieldForSuzerainRoute(Int yield) const;
+    void ChangeDestinationYieldForSuzerainRoute(Int yield, Int delta);
+    Int GetFlatYieldBonusToOthers(Int yield) const;
+    void ChangeFlatYieldBonusToOthers(Int yield, Int delta);
+    Int GetYieldPerTradingPostInForeignCity(Int yield, const Manager& game) const;
+    void ChangeYieldPerTradingPostInForeignCity(Int yield, Int delta);
+    Int GetYieldPerTradingPostInOwnCity(Int yield, const Manager& game) const;
+    void ChangeYieldPerTradingPostInOwnCity(Int yield, Int delta);
+    Int GetInternationalYieldModifier(Int yield) const;
+    void ChangeInternationalYieldModifier(Int yield, Int delta);
+    Int GetOriginYieldModifier(Int yield) const;
+    void ChangeOriginYieldModifier(Int yield, Int delta);
+    Int GetDestinationYieldModifier(Int yield) const;
+    void ChangeDestinationYieldModifier(Int yield, Int delta);
+    Int GetYieldForPlayer(Int yield, Int player) const;
+    void ChangeYieldForPlayer(Int yield, Int player, Int delta);
+    Int GetOriginYieldPerImprovementAtDestination(Int yield, Int improvement) const;
+    void ChangeOriginYieldPerImprovementAtDestination(Int yield, Int improvement, Int delta);
+    Int GetDestinationYieldPerImprovementAtDestination(Int yield, Int improvement) const;
+    void ChangeDestinationYieldPerImprovementAtDestination(Int yield, Int improvement, Int delta);
+    Int GetInternationalYieldPerImprovementAtOrigin(Int yield, Int improvement) const;
+    void ChangeInternationalYieldPerImprovementAtOrigin(Int yield, Int improvement, Int delta);
+    Int GetYieldPerPathTile(Int yield) const;
+    void ChangeYieldPerPathTile(Int yield, Int delta);
+    Int GetYieldPerFollower(Int yield) const;
+    void ChangeYieldPerFollower(Int yield, Int delta);
+    Int GetOriginYieldPerTerrainForDomestic(Int yield, Int terrain) const;
+    void ChangeOriginYieldPerTerrainForDomestic(Int yield, Int terrain, Int delta);
+    Int GetDestinationYieldPerTerrainForDomestic(Int yield, Int terrain) const;
+    void ChangeDestinationYieldPerTerrainForDomestic(Int yield, Int terrain, Int delta);
+    Int GetOriginYieldPerTerrainForInternational(Int yield, Int terrain) const;
+    void ChangeOriginYieldPerTerrainForInternational(Int yield, Int terrain, Int delta);
+    Int GetDestinationYieldPerTerrainForInternational(Int yield, Int terrain) const;
+    void ChangeDestinationYieldPerTerrainForInternational(Int yield, Int terrain, Int delta);
+    Int GetFlatYieldBonusForCityState(Int yield) const;
+    void ChangeFlatYieldBonusForCityState(Int yield, Int delta);
 
     Int GetRouteRange(Int base) const;
     Int GetLandRangeRefuel(Int base) const;
@@ -224,7 +335,9 @@ struct Effects {
     std::function<std::optional<std::vector<PlotCoord>>(CityID, CityID)> test_path{};
     std::function<bool(CityID, CityID)> has_new_path{};
     std::function<Path(CityID, CityID)> find_path{};
-    std::function<void(Int)> available_capacity{};
+    std::function<void(Int)> available_capacity{}, report_capacity{}, upgrade_routes{};
+    std::function<bool(std::uint32_t)> has_capability{};
+    std::function<void(Int owner, Int route)> notify_upgrade{};
     std::function<void(UnitID)> active_route{}, reset_operations{};
     std::function<void(Unit&, Int, Int)> placement{};
     std::function<void(Int, Int, Int)> set_road{};
@@ -261,6 +374,11 @@ struct Manager {
     Int base_range = 0, land_refuel = 0, water_refuel = 0;
     std::optional<Int> trader_type{};
     mutable Movement movement{};
+    // GetWasEverAlive order for route cancellations, defaulting to the player map.
+    std::optional<std::vector<Int>> ever_alive{};
+    std::vector<Int> route_prereq_eras{}; // -1 for missing routes and missing prerequisites.
+    const research::BoostWorld* boosts = nullptr;
+    Random* gameplay = nullptr;
 
     Movement& PathFinders() const;
     const Plot* Tile(PlotCoord location) const;
@@ -280,6 +398,11 @@ struct Manager {
     Int CountOutgoingRoutes(Int owner) const;
     Int CountOutgoingRoutesTo(CityID from, Int other) const;
     Int CountOutgoingMajorTradingPartners(CityID city) const;
+    Int CountOutgoingMajorTradingPartners(Int owner) const;
+    void DisableInternationalMajorsRoutesForPlayer(Int owner);
+    void DisableInternationalMinorsRoutesForPlayer(Int owner);
+    void DisableDomesticRoutesForPlayer(Int owner);
+    void CleanupRemovedRoutes(const std::vector<Route>& routes, bool relocate, Int reason);
     bool HasOutgoingRoute(CityID from, CityID to) const;
     bool HasOutgoingRoute(CityID from, CityID to, UnitID unit) const;
     bool IsRouteAllowed(CityID from, CityID to, bool ignore_capacity) const;

@@ -6,8 +6,8 @@ rva	implementation	test	status	limits
 0x2b95c50	c6::trade::Manager::DoTurnActivate	tests/trade.cpp activation	implemented	Player roster order and resolved definition flags.
 0x2b95d30	c6::trade::Manager::CheckCapacityNotification	tests/trade.cpp activation	implemented	Resolved capacity and supplied notification subscriber.
 0x2b96bb0	c6::trade::Manager::GetYieldBonusForProgressDifference	tests/trade.cpp modifiers	implemented	Completed tech and civic counts exclude repeats.
-0x2be3b70	c6::trade::Manager::CalculateTradeRouteOriginYield	tests/trade.cpp preview	implemented	Supplied player yield modifiers in Q8 and resolved component inputs.
-0x2be4120	c6::trade::Manager::CalculateTradeRouteDestinationYield	tests/trade.cpp preview	implemented	Supplied player yield modifiers in Q8 and resolved component inputs.
+0x2be3b70	c6::trade::Manager::CalculateTradeRouteOriginYield	tests/trade.cpp preview	implemented	Player trade factors in Q8 and resolved component inputs.
+0x2be4120	c6::trade::Manager::CalculateTradeRouteDestinationYield	tests/trade.cpp preview	implemented	Player trade factors in Q8 and resolved component inputs.
 0x2bf9210	c6::trade::Edge::AdvancePathToNextPlot	tests/trade.cpp graph	implemented	Initialized city vertices. Nonempty routes require at least two nodes and an in-range cursor.
 0x2bf9350	c6::trade::Edge::AddNewRoute	tests/trade.cpp graph	implemented	-
 0x2bf9400	c6::trade::Edge::RemoveCurrentRoute	tests/trade.cpp graph	implemented	-
@@ -42,7 +42,7 @@ rva	implementation	test	status	limits
 0x2c07800	c6::trade::Manager::RelocateTrader	tests/trade.cpp movement	implemented	Single unit placement, operations reset subscriber and resolved movement flag.
 0x2c07d30	c6::trade::Manager::UpdatePathsForIdleTrader	tests/trade.cpp activation	implemented	Resolved unit flags and live game.
 0x2c07e00	c6::trade::Manager::CanStartRoute	tests/trade.cpp eligibility	implemented	-
-0x2c07e90	c6::trade::Manager::IsRouteAllowed	tests/trade.cpp eligibility	implemented	Resolved player visibility, diplomacy, trade restrictions and capacity.
+0x2c07e90	c6::trade::Manager::IsRouteAllowed	tests/trade.cpp eligibility	implemented	Resolved player visibility, diplomacy and capacity. Reads signed trade restriction counts.
 0x2c08110	c6::trade::Manager::HasAnyPath	tests/trade.cpp eligibility	implemented	Initialized trade search inputs or explicit override.
 0x2c08190	c6::trade::Manager::CountOutgoingRoutes	tests/trade.cpp eligibility	implemented	-
 0x2c085c0	c6::trade::Manager::CalculateOriginYieldFromPotentialRoute	tests/trade.cpp path_yields	implemented	Resolved district counts and definition rows.
@@ -61,7 +61,7 @@ rva	implementation	test	status	limits
 0x2c0b6c0	c6::trade::Manager::CalculateYieldFromIncomingRoutes	tests/trade.cpp city_yields	implemented	-
 0x2c0b900	c6::trade::Manager::HasOutgoingRoute(CityID, CityID, UnitID)	tests/trade.cpp eligibility	implemented	-
 0x2c0b9a0	c6::trade::Manager::CountOutgoingRoutesTo	tests/trade.cpp eligibility	implemented	-
-0x2c0bac0	c6::trade::Manager::CountOutgoingMajorTradingPartners	tests/trade.cpp eligibility	implemented	-
+0x2c0bac0	c6::trade::Manager::CountOutgoingMajorTradingPartners(CityID)	tests/trade.cpp eligibility	implemented	-
 0x2c0be40	c6::trade::Manager::GetEarliestEndTurnForRoute	tests/trade.cpp expiration	implemented	Resolved duration and current era definition. Supported Economic speeds.
 0x2c10290	c6::trade::Manager::MoveTo	tests/trade.cpp movement	implemented	Single trader formation. Placement, road availability, connectivity and annexation use resolved inputs or callbacks.
 0x2c10500	c6::trade::Manager::GetNearestPlayerCity	tests/trade.cpp movement	implemented	-

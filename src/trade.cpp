@@ -1,10 +1,15 @@
 #include "c6/trade.hpp"
 #include "c6/city_yield.hpp"
 #include "c6/production.hpp"
+#include "c6/relations.hpp"
+#include "c6/religion.hpp"
+#include "c6/research_init.hpp"
+#include "c6/score.hpp"
 
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <stdexcept>
 
 namespace c6::trade {
 namespace {
@@ -55,6 +60,7 @@ void place(Manager& game, Unit& unit, Int plot, Int mode) {
 }
 void offer_post(Manager& game, CityTrade& target, Int owner) {
     if (target.HasActiveTradingPost(owner, game) || target.HasInactiveTradingPost(owner, game)) return;
+    game.players.at(owner).OnTradePostToBeCreated(game, &target, owner);
     if (game.effects.creating_post) game.effects.creating_post(target.key, owner);
     target.SetHasConstructedTradingPost(owner, true, &game);
     if (game.effects.notify_post) game.effects.notify_post(target.key, owner);
@@ -79,6 +85,120 @@ void Unit::DecrementPlunderImmunity(Int domain) {
     count = std::max(0, add(count, -1));
 }
 
+// Linux XP2 RVA 0x2b93ea0
+Player::Player() { Reset({}); }
+
+// Linux XP2 RVA 0x2b93e00
+void Player::Initialize(Int id, bool participant, DefinitionCounts counts) {
+    owner = id;
+    Reset(counts);
+    archive_id = participant ? 0x230000u | static_cast<std::uint16_t>(GetPlayer()) : UINT32_MAX;
+}
+
+// Linux XP2 RVA 0x2b95270
+void Player::Reset(DefinitionCounts counts) {
+    capacity = last_capacity = extra_range = improved_level = immediate_post = 0;
+    gain_radius = anyone_plunder_favor = anyone_trade_to_favor = 0;
+    extra_land = extra_water = free_tech = free_civic = meeting_capacity = 0;
+    forbid_domestic_land = forbid_international_land = 0;
+    granted_civic.fill(false);
+    granted_tech.fill(false);
+    // Empty sparse rows represent zero Q8 bonuses and unit multipliers.
+    definitions = counts;
+    rates.clear();
+    progress_divisor = 0;
+    majors_disabled = minors_disabled = domestic_disabled = 0;
+}
+
+// Linux XP2 RVA 0x2b95c40
+void Player::Uninitialize() { archive_id = UINT32_MAX; }
+
+// Linux XP2 RVA 0x2b97f60
+Int Player::GetPlayer() const { return owner; }
+
+// Linux XP2 RVA 0x2b95dd0
+Int Player::CountOutgoingRoutes(const Manager* game) const {
+    return game ? game->CountOutgoingRoutes(GetPlayer()) : 0;
+}
+
+// Linux XP2 RVA 0x2b95f10
+void Player::ChangeImprovedRouteLevel(Int delta) {
+    if (delta) improved_level = add(improved_level, delta);
+}
+
+// Linux XP2 RVA 0x2b96040
+bool Player::IsInternationalMajorsTradeDisabled() const { return majors_disabled > 0; }
+
+// Linux XP2 RVA 0x2b96050
+void Player::ChangeInternationalMajorsTradeDisabledCount(Manager& game, Int delta) {
+    const bool before = IsInternationalMajorsTradeDisabled();
+    majors_disabled = add(majors_disabled, delta);
+    if (!before && IsInternationalMajorsTradeDisabled())
+        game.DisableInternationalMajorsRoutesForPlayer(GetPlayer());
+}
+
+// Linux XP2 RVA 0x2b960c0
+bool Player::IsInternationalMinorsTradeDisabled() const { return minors_disabled > 0; }
+
+// Linux XP2 RVA 0x2b960d0
+void Player::ChangeInternationalMinorsTradeDisabledCount(Manager& game, Int delta) {
+    const bool before = IsInternationalMinorsTradeDisabled();
+    minors_disabled = add(minors_disabled, delta);
+    if (!before && IsInternationalMinorsTradeDisabled())
+        game.DisableInternationalMinorsRoutesForPlayer(GetPlayer());
+}
+
+// Linux XP2 RVA 0x2b96140
+bool Player::IsDomesticTradeDisabled() const { return domestic_disabled > 0; }
+
+// Linux XP2 RVA 0x2b96150
+void Player::ChangeDomesticTradeDisabledCount(Manager& game, Int delta) {
+    const bool before = IsDomesticTradeDisabled();
+    domestic_disabled = add(domestic_disabled, delta);
+    if (!before && IsDomesticTradeDisabled()) game.DisableDomesticRoutesForPlayer(GetPlayer());
+}
+
+// Linux XP2 RVA 0x2b961c0
+Int Player::CalcFavorPerTurnFromTradePartners(const Manager& game, Int rate) const {
+    const auto count = game.CountOutgoingMajorTradingPartners(GetPlayer());
+    return static_cast<Int>(static_cast<std::uint32_t>(count) * rate);
+}
+
+// Linux XP2 RVA 0x2421130
+void Player::AddForbidLandRouteDomestic() {
+    forbid_domestic_land = add(forbid_domestic_land, 1);
+}
+
+// Linux XP2 RVA 0x2421170
+void Player::RemoveForbidLandRouteDomestic() {
+    forbid_domestic_land = add(forbid_domestic_land, -1);
+}
+
+// Linux XP2 RVA 0x2421150
+void Player::AddForbidLandRouteInternational() {
+    forbid_international_land = add(forbid_international_land, 1);
+}
+
+// Linux XP2 RVA 0x2421190
+void Player::RemoveForbidLandRouteInternational() {
+    forbid_international_land = add(forbid_international_land, -1);
+}
+
+// Linux XP2 RVA 0x2428c30
+void Player::SetGainTilesEnRouteRadius(Int radius) { gain_radius = radius; }
+
+// Linux XP2 RVA 0x2c10d10
+Int Player::GetGainTilesEnRouteRadius() const { return gain_radius; }
+
+// Linux XP2 RVA 0x2c10d00
+bool Player::IsGainTilesEnRoute() const { return gain_radius > 0; }
+
+// Linux XP2 RVA 0x2428c80
+void Player::ChangeImmediateTradingPost(Int delta) { immediate_post = add(immediate_post, delta); }
+
+// Linux XP2 RVA 0x2c0d3a0
+bool Player::IsImmediateTradingPost() const { return immediate_post > 0; }
+
 // Linux XP2 RVA 0x242b020
 void Player::ChangeAnyoneTradeToFavor(Int delta) {
     anyone_trade_to_favor = add(anyone_trade_to_favor, delta);
@@ -97,6 +217,430 @@ Int Player::GetAnyonePlunderFavor() const { return anyone_plunder_favor; }
 
 // Linux XP2 RVA 0x2d940e0
 bool Player::IsAnyonePlunder() const { return anyone_plunder_favor > 0; }
+
+namespace {
+bool within(Int index, Int size) { return index >= 0 && index < size; }
+
+const PlayerRates& read_rates(const Player& player, Int yield) {
+    static const PlayerRates defaults{};
+    return within(yield, player.definitions.yields) ? lookup(player.rates, yield) : defaults;
+}
+
+void change_rate(Player& player, Int yield, Int PlayerRates::*field, Int delta) {
+    if (!within(yield, player.definitions.yields)) return;
+    auto& value = player.rates[yield].*field;
+    value = add(value, delta);
+}
+} // namespace
+
+// Linux XP2 RVA 0x2b98640
+Int Player::GetFreeTechBoostFirstTradingPostEachCiv() const { return free_tech; }
+
+// Linux XP2 RVA 0x2421220
+void Player::ChangeFreeTechBoostFirstTradingPostEachCiv(Int delta) {
+    free_tech = add(free_tech, delta);
+}
+
+// Linux XP2 RVA 0x2b98650
+Int Player::GetFreeCivicBoostFirstTradingPostEachCiv() const { return free_civic; }
+
+// Linux XP2 RVA 0x24211c0
+void Player::ChangeFreeCivicBoostFirstTradingPostEachCiv(Int delta) {
+    free_civic = add(free_civic, delta);
+}
+
+// Linux XP2 RVA 0x2b98660
+Int Player::GetTradeRouteCapacityIncreaseOnMeeting() const { return meeting_capacity; }
+
+// Linux XP2 RVA 0x2422440
+void Player::ChangeTradeRouteCapacityIncreaseOnMeeting(Int delta) {
+    meeting_capacity = add(meeting_capacity, delta);
+}
+
+// Linux XP2 RVA 0x2b97ae0
+void Player::OnPlayerEraChanged(const Manager& game, const Player* player, Int era) const {
+    if (!player || player->GetPlayer() != GetPlayer()) return;
+    for (std::size_t i = 0; i < game.route_prereq_eras.size(); ++i) {
+        const auto prereq = game.route_prereq_eras[i];
+        if (prereq == -1 || prereq != era || !game.effects.upgrade_routes) continue;
+        game.effects.upgrade_routes(GetPlayer());
+        if (game.effects.has_capability && game.effects.has_capability(0x1ea085e4u) &&
+            game.effects.notify_upgrade)
+            game.effects.notify_upgrade(GetPlayer(), static_cast<Int>(i));
+        break;
+    }
+}
+
+// Linux XP2 RVA 0x2b97cc0
+void Player::OnTradePostToBeCreated(const Manager& game, const CityTrade* city, Int builder) {
+    if (!city || builder != GetPlayer()) return;
+    const Int other = city->key.owner;
+    if (!within(other, 64) || other == builder || game.players.at(other).city_state) return;
+    const auto recipient = [&] {
+        if (!game.boosts || !game.boosts->player || !game.gameplay)
+            throw std::logic_error("trading post boost needs research and gameplay RNG");
+        return game.boosts->player(builder).value();
+    };
+    if (GetFreeTechBoostFirstTradingPostEachCiv() > 0 && !granted_tech[other]) {
+        auto player = recipient();
+        player.techs.GrantRandomBoostGoodyHut(game.boosts->techs,
+            GetFreeTechBoostFirstTradingPostEachCiv(), *game.gameplay, 8, player.effects);
+        granted_tech[other] = true;
+    }
+    if (GetFreeCivicBoostFirstTradingPostEachCiv() > 0 && !granted_civic[other]) {
+        auto player = recipient();
+        player.culture.GrantRandomBoostGoodyHut(game.boosts->culture,
+            GetFreeCivicBoostFirstTradingPostEachCiv(), *game.gameplay, 8);
+        granted_civic[other] = true;
+    }
+}
+
+// Linux XP2 RVA 0x2b97e00
+void Player::OnPlayersMet(const Manager& game, const Player* first, const Player* second) {
+    if (!first || !second || !first->major || !second->major) return;
+    if (first->GetPlayer() != GetPlayer() && second->GetPlayer() != GetPlayer()) return;
+    if (GetTradeRouteCapacityIncreaseOnMeeting() <= 0) return;
+    // Share the existing capacity implementation. Publish the write before its report.
+    score::Player trade;
+    trade.id = GetPlayer();
+    trade.outgoing_route_capacity = capacity;
+    trade.report_capacity = [&](Int id) {
+        capacity = trade.GetOutgoingRouteCapacity();
+        if (game.effects.report_capacity) game.effects.report_capacity(id);
+    };
+    trade.ChangeOutgoingRouteCapacity(GetTradeRouteCapacityIncreaseOnMeeting());
+}
+
+// Linux XP2 RVA 0x2b97680
+Int Player::GetYieldPerFollowerReligion() const {
+    if (!religion) return founded_religion != -1 ? founded_religion : follower_religion;
+    const auto& player = religion->owner;
+    if (player.GetReligionTypeCreated(religion->game) != -1)
+        return player.GetReligionTypeCreated(religion->game);
+    if (player.GetReligionInMajorityOfCities(religion->game) != -1)
+        return player.GetReligionInMajorityOfCities(religion->game);
+    return -1;
+}
+
+// Linux XP2 RVA 0x2b96cb0
+void Player::ChangeYieldBonusForProgressDifference(Int divisor) { progress_divisor = divisor; }
+
+// Linux XP2 RVA 0x2b96210
+Int Player::GetFlatYieldBonus(Int yield) const {
+    return read_rates(*this, yield).flat;
+}
+
+// Linux XP2 RVA 0x2b96260
+void Player::ChangeFlatYieldBonus(Int yield, Int delta) {
+    change_rate(*this, yield, &PlayerRates::flat, delta);
+}
+
+// Linux XP2 RVA 0x2b962d0
+Int Player::GetFlatYieldBonusForDomestic(Int yield, bool overseas) const {
+    const auto& row = read_rates(*this, yield);
+    return overseas ? row.domestic_overseas : row.domestic;
+}
+
+// Linux XP2 RVA 0x2b96330
+void Player::ChangeFlatYieldBonusForDomestic(Int yield, bool overseas, Int delta) {
+    change_rate(*this, yield, overseas ? &PlayerRates::domestic_overseas : &PlayerRates::domestic, delta);
+}
+
+// Linux XP2 RVA 0x2b963e0
+Int Player::GetPerSpecialtyDistrictYieldBonusForDomestic(Int yield) const {
+    return read_rates(*this, yield).domestic_specialty;
+}
+
+// Linux XP2 RVA 0x2b96430
+void Player::ChangePerSpecialtyDistrictYieldBonusForDomestic(Int yield, Int delta) {
+    change_rate(*this, yield, &PlayerRates::domestic_specialty, delta);
+}
+
+// Linux XP2 RVA 0x2b964a0
+Int Player::GetPerSpecialtyDistrictYieldBonusForInternational(Int yield) const {
+    return read_rates(*this, yield).international_specialty;
+}
+
+// Linux XP2 RVA 0x2b964f0
+void Player::ChangePerSpecialtyDistrictYieldBonusForInternational(Int yield, Int delta) {
+    change_rate(*this, yield, &PlayerRates::international_specialty, delta);
+}
+
+// Linux XP2 RVA 0x2b96560
+Int Player::GetFlatYieldBonusForCulturalDominance(Int yield) const {
+    return read_rates(*this, yield).cultural;
+}
+
+// Linux XP2 RVA 0x2b965b0
+void Player::ChangeFlatYieldBonusForCulturalDominance(Int yield, Int delta) {
+    change_rate(*this, yield, &PlayerRates::cultural, delta);
+}
+
+// Linux XP2 RVA 0x2b96620
+Int Player::GetFlatYieldBonusForInternational(Int yield, bool overseas) const {
+    const auto& row = read_rates(*this, yield);
+    return overseas ? row.international_overseas : row.international;
+}
+
+// Linux XP2 RVA 0x2b96680
+void Player::ChangeFlatYieldBonusForInternational(Int yield, bool overseas, Int delta) {
+    const auto field = overseas ? &PlayerRates::international_overseas : &PlayerRates::international;
+    change_rate(*this, yield, field, delta);
+}
+
+// Linux XP2 RVA 0x2b96730
+Int Player::GetCityStateDistrictTradeRouteBonus(Int yield) const {
+    return read_rates(*this, yield).city_state_district;
+}
+
+// Linux XP2 RVA 0x2b96780
+void Player::ChangeCityStateDistrictTradeRouteBonus(Int yield, Int delta) {
+    change_rate(*this, yield, &PlayerRates::city_state_district, delta);
+}
+
+// Linux XP2 RVA 0x2b967f0
+Int Player::GetOriginYieldForAllyRoute(Int yield) const {
+    return read_rates(*this, yield).ally_origin;
+}
+
+// Linux XP2 RVA 0x2b96840
+void Player::ChangeOriginYieldForAllyRoute(Int yield, Int delta) {
+    change_rate(*this, yield, &PlayerRates::ally_origin, delta);
+}
+
+// Linux XP2 RVA 0x2b968b0
+Int Player::GetDestinationYieldForAllyRoute(Int yield) const {
+    return read_rates(*this, yield).ally_destination;
+}
+
+// Linux XP2 RVA 0x2b96900
+void Player::ChangeDestinationYieldForAllyRoute(Int yield, Int delta) {
+    change_rate(*this, yield, &PlayerRates::ally_destination, delta);
+}
+
+// Linux XP2 RVA 0x2b96970
+Int Player::GetOriginYieldForSuzerainRoute(Int yield) const {
+    return read_rates(*this, yield).suzerain_origin;
+}
+
+// Linux XP2 RVA 0x2b969c0
+void Player::ChangeOriginYieldForSuzerainRoute(Int yield, Int delta) {
+    change_rate(*this, yield, &PlayerRates::suzerain_origin, delta);
+}
+
+// Linux XP2 RVA 0x2b96a30
+Int Player::GetDestinationYieldForSuzerainRoute(Int yield) const {
+    return read_rates(*this, yield).suzerain_destination;
+}
+
+// Linux XP2 RVA 0x2b96a80
+void Player::ChangeDestinationYieldForSuzerainRoute(Int yield, Int delta) {
+    change_rate(*this, yield, &PlayerRates::suzerain_destination, delta);
+}
+
+// Linux XP2 RVA 0x2b96af0
+Int Player::GetFlatYieldBonusToOthers(Int yield) const {
+    return read_rates(*this, yield).give_foreign;
+}
+
+// Linux XP2 RVA 0x2b96b40
+void Player::ChangeFlatYieldBonusToOthers(Int yield, Int delta) {
+    change_rate(*this, yield, &PlayerRates::give_foreign, delta);
+}
+
+// Linux XP2 RVA 0x2b96cd0
+Int Player::GetYieldPerTradingPostInForeignCity(Int yield, const Manager& game) const {
+    if (!within(yield, definitions.yields)) return 0;
+    return add(lookup(rates, yield).foreign_post, yield == game.gold ? whole(game.foreign_post_gold) : 0);
+}
+
+// Linux XP2 RVA 0x2b96d50
+void Player::ChangeYieldPerTradingPostInForeignCity(Int yield, Int delta) {
+    change_rate(*this, yield, &PlayerRates::foreign_post, delta);
+}
+
+// Linux XP2 RVA 0x2b96da0
+Int Player::GetYieldPerTradingPostInOwnCity(Int yield, const Manager& game) const {
+    if (!within(yield, definitions.yields)) return 0;
+    return add(lookup(rates, yield).own_post, yield == game.gold ? whole(game.own_post_gold) : 0);
+}
+
+// Linux XP2 RVA 0x2b96e20
+void Player::ChangeYieldPerTradingPostInOwnCity(Int yield, Int delta) {
+    change_rate(*this, yield, &PlayerRates::own_post, delta);
+}
+
+// Linux XP2 RVA 0x2b96e70
+Int Player::GetInternationalYieldModifier(Int yield) const {
+    return read_rates(*this, yield).international_multiplier;
+}
+
+// Linux XP2 RVA 0x2b96ec0
+void Player::ChangeInternationalYieldModifier(Int yield, Int delta) {
+    change_rate(*this, yield, &PlayerRates::international_multiplier, delta);
+}
+
+// Linux XP2 RVA 0x2b96f30
+Int Player::GetOriginYieldModifier(Int yield) const {
+    return read_rates(*this, yield).origin_multiplier;
+}
+
+// Linux XP2 RVA 0x2b96f80
+void Player::ChangeOriginYieldModifier(Int yield, Int delta) {
+    change_rate(*this, yield, &PlayerRates::origin_multiplier, delta);
+}
+
+// Linux XP2 RVA 0x2b96ff0
+Int Player::GetDestinationYieldModifier(Int yield) const {
+    return read_rates(*this, yield).destination_multiplier;
+}
+
+// Linux XP2 RVA 0x2b97040
+void Player::ChangeDestinationYieldModifier(Int yield, Int delta) {
+    change_rate(*this, yield, &PlayerRates::destination_multiplier, delta);
+}
+
+// Linux XP2 RVA 0x2b971d0
+Int Player::GetYieldForPlayer(Int yield, Int player) const {
+    if (!within(player, 64)) return 0;
+    return lookup(read_rates(*this, yield).per_player, player);
+}
+
+// Linux XP2 RVA 0x2b97250
+void Player::ChangeYieldForPlayer(Int yield, Int player, Int delta) {
+    if (within(player, 64) && within(yield, definitions.yields)) {
+        auto& value = rates[yield].per_player[player];
+        value = add(value, delta);
+    }
+}
+
+// Linux XP2 RVA 0x2b972c0
+Int Player::GetOriginYieldPerImprovementAtDestination(Int yield, Int improvement) const {
+    if (!within(improvement, definitions.improvements)) return 0;
+    return lookup(read_rates(*this, yield).origin_improvement, improvement);
+}
+
+// Linux XP2 RVA 0x2b97340
+void Player::ChangeOriginYieldPerImprovementAtDestination(Int yield, Int improvement, Int delta) {
+    if (within(improvement, definitions.improvements) && within(yield, definitions.yields)) {
+        auto& value = rates[yield].origin_improvement[improvement];
+        value = add(value, delta);
+    }
+}
+
+// Linux XP2 RVA 0x2b973b0
+Int Player::GetDestinationYieldPerImprovementAtDestination(Int yield, Int improvement) const {
+    if (!within(improvement, definitions.improvements)) return 0;
+    return lookup(read_rates(*this, yield).destination_improvement, improvement);
+}
+
+// Linux XP2 RVA 0x2b97430
+void Player::ChangeDestinationYieldPerImprovementAtDestination(Int yield, Int improvement, Int delta) {
+    if (within(improvement, definitions.improvements) && within(yield, definitions.yields)) {
+        auto& value = rates[yield].destination_improvement[improvement];
+        value = add(value, delta);
+    }
+}
+
+// Linux XP2 RVA 0x2b974a0
+Int Player::GetInternationalYieldPerImprovementAtOrigin(Int yield, Int improvement) const {
+    if (!within(improvement, definitions.improvements)) return 0;
+    return lookup(read_rates(*this, yield).local_improvement, improvement);
+}
+
+// Linux XP2 RVA 0x2b97520
+void Player::ChangeInternationalYieldPerImprovementAtOrigin(Int yield, Int improvement, Int delta) {
+    if (within(improvement, definitions.improvements) && within(yield, definitions.yields)) {
+        auto& value = rates[yield].local_improvement[improvement];
+        value = add(value, delta);
+    }
+}
+
+// Linux XP2 RVA 0x2b97590
+Int Player::GetYieldPerPathTile(Int yield) const {
+    return read_rates(*this, yield).path_tile;
+}
+
+// Linux XP2 RVA 0x2b975e0
+void Player::ChangeYieldPerPathTile(Int yield, Int delta) {
+    change_rate(*this, yield, &PlayerRates::path_tile, delta);
+}
+
+// Linux XP2 RVA 0x2b97630
+Int Player::GetYieldPerFollower(Int yield) const {
+    return read_rates(*this, yield).per_follower;
+}
+
+// Linux XP2 RVA 0x2b976d0
+void Player::ChangeYieldPerFollower(Int yield, Int delta) {
+    change_rate(*this, yield, &PlayerRates::per_follower, delta);
+}
+
+// Linux XP2 RVA 0x2b97720
+Int Player::GetOriginYieldPerTerrainForDomestic(Int yield, Int terrain) const {
+    if (!within(terrain, definitions.terrains)) return 0;
+    return lookup(read_rates(*this, yield).origin_domestic_terrain, terrain);
+}
+
+// Linux XP2 RVA 0x2b977a0
+void Player::ChangeOriginYieldPerTerrainForDomestic(Int yield, Int terrain, Int delta) {
+    if (within(terrain, definitions.terrains) && within(yield, definitions.yields)) {
+        auto& value = rates[yield].origin_domestic_terrain[terrain];
+        value = add(value, delta);
+    }
+}
+
+// Linux XP2 RVA 0x2b97810
+Int Player::GetDestinationYieldPerTerrainForDomestic(Int yield, Int terrain) const {
+    if (!within(terrain, definitions.terrains)) return 0;
+    return lookup(read_rates(*this, yield).destination_domestic_terrain, terrain);
+}
+
+// Linux XP2 RVA 0x2b97890
+void Player::ChangeDestinationYieldPerTerrainForDomestic(Int yield, Int terrain, Int delta) {
+    if (within(terrain, definitions.terrains) && within(yield, definitions.yields)) {
+        auto& value = rates[yield].destination_domestic_terrain[terrain];
+        value = add(value, delta);
+    }
+}
+
+// Linux XP2 RVA 0x2b97900
+Int Player::GetOriginYieldPerTerrainForInternational(Int yield, Int terrain) const {
+    if (!within(terrain, definitions.terrains)) return 0;
+    return lookup(read_rates(*this, yield).origin_international_terrain, terrain);
+}
+
+// Linux XP2 RVA 0x2b97980
+void Player::ChangeOriginYieldPerTerrainForInternational(Int yield, Int terrain, Int delta) {
+    if (within(terrain, definitions.terrains) && within(yield, definitions.yields)) {
+        auto& value = rates[yield].origin_international_terrain[terrain];
+        value = add(value, delta);
+    }
+}
+
+// Linux XP2 RVA 0x2b979f0
+Int Player::GetDestinationYieldPerTerrainForInternational(Int yield, Int terrain) const {
+    if (!within(terrain, definitions.terrains)) return 0;
+    return lookup(read_rates(*this, yield).destination_international_terrain, terrain);
+}
+
+// Linux XP2 RVA 0x2b97a70
+void Player::ChangeDestinationYieldPerTerrainForInternational(Int yield, Int terrain, Int delta) {
+    if (within(terrain, definitions.terrains) && within(yield, definitions.yields)) {
+        auto& value = rates[yield].destination_international_terrain[terrain];
+        value = add(value, delta);
+    }
+}
+
+// Linux XP2 RVA 0x2b97ea0
+Int Player::GetFlatYieldBonusForCityState(Int yield) const {
+    return read_rates(*this, yield).city_state;
+}
+
+// Linux XP2 RVA 0x2b97ef0
+void Player::ChangeFlatYieldBonusForCityState(Int yield, Int delta) {
+    change_rate(*this, yield, &PlayerRates::city_state, delta);
+}
 
 // Linux XP2 RVA 0x2c48670
 bool Unit::IsOnActiveRoute(const Manager* game) const {
@@ -268,6 +812,17 @@ bool Graph::RemoveRouteByCityPair(CityID from, CityID to, Route& removed) {
     return true;
 }
 
+// Linux XP2 RVA 0x2bf9c20
+void Graph::RemoveRoutesByPlayerPair(Int from, Int to, std::vector<Route>& removed) {
+    for (auto& edge : edges) {
+        if (edge.origin.owner != from || edge.destination.owner != to || !edge.active) continue;
+        auto& route = removed.emplace_back(edge.route);
+        route.origin = edge.origin;
+        route.destination = edge.destination;
+        edge.RemoveCurrentRoute();
+    }
+}
+
 // Linux XP2 RVA 0x2bfac10
 Int Graph::CountOutgoingRoutes(CityID city) const {
     Int n = 0;
@@ -349,8 +904,11 @@ void Manager::CheckCapacityNotification(Int owner) {
     auto& player = players.at(owner);
     const Int capacity = player.capacity;
     if (capacity == player.last_capacity) return;
-    if (capacity > 0 && capacity > player.last_capacity && capacity > CountOutgoingRoutes(owner) &&
-        effects.available_capacity) effects.available_capacity(owner);
+    if (capacity > 0 && capacity > player.last_capacity) {
+        const auto used = player.GetPlayer() == owner ? player.CountOutgoingRoutes(this)
+                                                     : CountOutgoingRoutes(owner);
+        if (capacity > used && effects.available_capacity) effects.available_capacity(owner);
+    }
     player.last_capacity = player.capacity;
 }
 
@@ -379,6 +937,17 @@ Int Manager::CountOutgoingMajorTradingPartners(CityID key) const {
     return n;
 }
 
+// Linux XP2 RVA 0x2c0bb80
+Int Manager::CountOutgoingMajorTradingPartners(Int owner) const {
+    if (owner == -1) return 0;
+    Int n = 0;
+    for (const auto& [other, player] : players) {
+        if (other != owner && player.alive && player.major &&
+            diplomacy::CountOutgoingRoutesTo(*this, owner, other) > 0) ++n;
+    }
+    return n;
+}
+
 // Linux XP2 RVA 0x2c06c10
 bool Manager::HasOutgoingRoute(CityID from, CityID to) const {
     return graph.HasRoute(from, to);
@@ -398,12 +967,14 @@ bool Manager::IsRouteAllowed(CityID from, CityID to, bool ignore_capacity) const
     const auto& source = players.at(from.owner);
     const auto& target = players.at(to.owner);
     if (from.owner == to.owner) {
-        if (source.domestic_disabled) return false;
+        if (source.IsDomesticTradeDisabled()) return false;
     } else {
         if (!source.met.contains(to.owner) || source.war.contains(to.owner)) return false;
-        if ((source.major || target.major) && (source.majors_disabled || target.majors_disabled))
+        if ((source.major || target.major) &&
+            (source.IsInternationalMajorsTradeDisabled() || target.IsInternationalMajorsTradeDisabled()))
             return false;
-        if ((!source.major || !target.major) && (source.minors_disabled || target.minors_disabled))
+        if ((!source.major || !target.major) &&
+            (source.IsInternationalMinorsTradeDisabled() || target.IsInternationalMinorsTradeDisabled()))
             return false;
     }
     if (!source.revealed.contains(a->plot) || (source.major && !source.revealed.contains(b->plot)))
@@ -490,7 +1061,7 @@ bool Manager::StartRoute(Unit& unit, CityID from, CityID to, Int resource) {
         DestroyTempRoute(*temp);
     }
     if (auto* path = graph.GetPathToCity(from, to)) UpdateCitiesAlongPath(*path, from.owner, 1);
-    if (players.at(from.owner).immediate_post) offer_post(*this, *destination, from.owner);
+    if (players.at(from.owner).IsImmediateTradingPost()) offer_post(*this, *destination, from.owner);
     if (effects.started) effects.started(route);
     return true;
 }
@@ -548,6 +1119,48 @@ void Manager::PlunderTrader(UnitID actor, Unit& trader, Int recipient) {
     const Int modifier = whole(effects.plunder_modifier ? effects.plunder_modifier(actor) : 0);
     if (modifier > 0) amount = add(amount, multiply(amount, modifier) / 100);
     effects.grant_yield(recipient, gold, whole(amount >> 8));
+}
+
+namespace {
+void remove_international(Manager& game, Int owner, bool majors) {
+    if (static_cast<unsigned>(owner) >= 65 || !game.players.contains(owner)) return;
+    std::vector<Route> removed;
+    const auto remove = [&](Int other) {
+        const auto it = game.players.find(other);
+        if (other == owner || it == game.players.end() || it->second.major != majors) return;
+        game.graph.RemoveRoutesByPlayerPair(owner, other, removed);
+        game.graph.RemoveRoutesByPlayerPair(other, owner, removed);
+    };
+    if (game.ever_alive) {
+        for (Int other : *game.ever_alive) remove(other);
+    } else {
+        for (const auto& [other, player] : game.players) remove(other);
+    }
+    game.CleanupRemovedRoutes(removed, true, 7);
+}
+} // namespace
+
+// Linux XP2 RVA 0x2c079e0
+void Manager::DisableInternationalMajorsRoutesForPlayer(Int owner) {
+    remove_international(*this, owner, true);
+}
+
+// Linux XP2 RVA 0x2c07b80
+void Manager::DisableInternationalMinorsRoutesForPlayer(Int owner) {
+    remove_international(*this, owner, false);
+}
+
+// Linux XP2 RVA 0x2c07cb0
+void Manager::DisableDomesticRoutesForPlayer(Int owner) {
+    if (static_cast<unsigned>(owner) >= 65 || !players.contains(owner)) return;
+    std::vector<Route> removed;
+    graph.RemoveRoutesByPlayerPair(owner, owner, removed);
+    CleanupRemovedRoutes(removed, true, 7);
+}
+
+// Linux XP2 RVA 0x2c07b10
+void Manager::CleanupRemovedRoutes(const std::vector<Route>& routes, bool relocate, Int reason) {
+    for (const auto& route : routes) CleanupRemovedRoute(route, relocate, reason);
 }
 
 // Linux XP2 RVA 0x2c06c60
@@ -634,9 +1247,9 @@ void Manager::MoveTo(Unit& unit, Int destination, const std::function<void()>& f
         }
         if (tile.road != -1 && effects.connectivity) effects.connectivity(destination);
     }
-    const auto radius = players.at(unit.key.owner).gain_radius;
-    if (radius && tile.owner == -1) {
-        auto* target = GetNearestPlayerCity(unit.key.owner, destination, *radius);
+    const auto& player = players.at(unit.key.owner);
+    if (player.IsGainTilesEnRoute() && tile.owner == -1) {
+        auto* target = GetNearestPlayerCity(unit.key.owner, destination, player.GetGainTilesEnRouteRadius());
         if (target && effects.annex) effects.annex(target->key, destination);
     }
 }
@@ -704,12 +1317,12 @@ Int Manager::CalculateOriginYieldFromPath(CityID from, CityID to, Int yield) con
     Features f;
     if (path) CountTransportationFeaturesAlongPath(*path, from.owner, f, false);
     const auto length = path ? static_cast<Int>(path->size()) : 0;
-    const auto& rates = lookup(players.at(from.owner).rates, yield);
-    const bool post_gold = yield == gold && yield >= 0 && yield < yield_count;
+    const auto& player = players.at(from.owner);
     Int total = 0;
-    accumulate(total, add(rates.foreign_post, post_gold ? whole(foreign_post_gold) : 0), f.foreign_posts);
-    accumulate(total, add(rates.own_post, post_gold ? whole(own_post_gold) : 0), f.own_posts);
-    const Int tile_amount = add(multiply(rates.path_tile, whole(length)), rates.path_tile / 2);
+    accumulate(total, player.GetYieldPerTradingPostInForeignCity(yield, *this), f.foreign_posts);
+    accumulate(total, player.GetYieldPerTradingPostInOwnCity(yield, *this), f.own_posts);
+    const Int tile_rate = player.GetYieldPerPathTile(yield);
+    const Int tile_amount = add(multiply(tile_rate, whole(length)), tile_rate / 2);
     total = add(total, whole(tile_amount >> 8));
     if (length > 0 && yield == gold) {
         const auto score = f.CalculateTransportationEfficiencyScore(&efficiency);
@@ -764,16 +1377,20 @@ const Route* resolve_route(Manager& game, CityID from, CityID to, Int resource) 
     return &route;
 }
 
-void add_local(Int& total, const CityTrade& a, const CityTrade& b,
-               const std::map<Int, Int>& improvements, const std::map<Int, Int>& terrain) {
+using PlotRate = Int (Player::*)(Int, Int) const;
+
+void add_local(Int& total, const CityTrade& a, const CityTrade& b, const Player& player, Int yield,
+               PlotRate improvements, PlotRate terrain) {
     for (std::size_t i = 0; i < std::max(a.hexspace.size(), b.hexspace.size()); ++i) {
         if (i < b.hexspace.size()) {
             const auto& p = b.hexspace[i];
-            if (p.owner == b.key && p.improvement != -1) accumulate(total, lookup(improvements, p.improvement));
+            if (p.owner == b.key && p.improvement != -1)
+                accumulate(total, (player.*improvements)(yield, p.improvement));
         }
         if (i < a.hexspace.size()) {
             const auto& p = a.hexspace[i];
-            if (p.owner == a.key && p.terrain != -1) accumulate(total, lookup(terrain, p.terrain));
+            if (p.owner == a.key && p.terrain != -1)
+                accumulate(total, (player.*terrain)(yield, p.terrain));
         }
     }
 }
@@ -804,7 +1421,7 @@ Amounts Manager::CalculateOriginYieldsFromModifiers(CityID from, CityID to, Int 
     if (!a || !b || !map.IsPlot(a->plot) || !map.IsPlot(b->plot)) {
         if (players.contains(from.owner)) {
             for (Int i = 0; i < yield_count; ++i)
-                if (filter == -1 || filter == i) values[i] = lookup(players.at(from.owner).rates, i).flat;
+                if (filter == -1 || filter == i) values[i] = players.at(from.owner).GetFlatYieldBonus(i);
         }
         return values;
     }
@@ -816,23 +1433,22 @@ Amounts Manager::CalculateOriginYieldsFromModifiers(CityID from, CityID to, Int 
     const auto* route = use_route ? resolve_route(*this, from, to, resource) : nullptr;
     for (Int i = 0; i < yield_count; ++i) {
         if (filter != -1 && filter != i) continue;
-        const auto& r = lookup(source.rates, i);
         const auto& local = lookup(a->rates, i);
         const auto& remote = lookup(b->rates, i);
-        Int total = r.flat;
+        Int total = source.GetFlatYieldBonus(i);
         if (from.owner == to.owner) {
-            accumulate(total, r.domestic);
-            accumulate(total, r.domestic_specialty, b->specialties);
-            if (overseas) accumulate(total, r.domestic_overseas);
+            accumulate(total, source.GetFlatYieldBonusForDomestic(i, false));
+            accumulate(total, source.GetPerSpecialtyDistrictYieldBonusForDomestic(i), b->specialties);
+            if (overseas) accumulate(total, source.GetFlatYieldBonusForDomestic(i, true));
             accumulate(total, local.domestic);
             accumulate(total, remote.give_domestic);
             add_resource(total, local.domestic_bonus, a->bonus);
             add_resource(total, local.domestic_destination_strategic, b->strategic);
         } else {
-            accumulate(total, r.international);
-            accumulate(total, r.international_specialty, b->specialties);
+            accumulate(total, source.GetFlatYieldBonusForInternational(i, false));
+            accumulate(total, source.GetPerSpecialtyDistrictYieldBonusForInternational(i), b->specialties);
             accumulate(total, GetYieldBonusForProgressDifference(from.owner, i, to.owner));
-            accumulate(total, lookup(target.rates, i).give_foreign);
+            accumulate(total, target.GetFlatYieldBonusToOthers(i));
             if (target.city_state && target.minor_bonus) {
                 const auto pct = lookup(source.congress_percent, *target.minor_bonus);
                 if (pct > 0 && remote.give_foreign > 0)
@@ -840,10 +1456,10 @@ Amounts Manager::CalculateOriginYieldsFromModifiers(CityID from, CityID to, Int 
             } else {
                 accumulate(total, remote.give_foreign);
             }
-            if (overseas) accumulate(total, r.international_overseas);
+            if (overseas) accumulate(total, source.GetFlatYieldBonusForInternational(i, true));
             if (source.dominant.contains(to.owner)) {
                 if (i == gold) accumulate(total, whole(dominance_gold));
-                accumulate(total, r.cultural);
+                accumulate(total, source.GetFlatYieldBonusForCulturalDominance(i));
             }
             accumulate(total, local.international);
             add_resource(total, local.foreign_bonus, a->bonus);
@@ -852,20 +1468,26 @@ Amounts Manager::CalculateOriginYieldsFromModifiers(CityID from, CityID to, Int 
             add_resource(total, local.foreign_luxury, a->luxury);
             add_resource(total, local.foreign_strategic, a->strategic);
             if (target.city_state) {
-                accumulate(total, r.city_state_district, a->specialties);
-                accumulate(total, r.city_state);
+                accumulate(total, source.GetCityStateDistrictTradeRouteBonus(i), a->specialties);
+                accumulate(total, source.GetFlatYieldBonusForCityState(i));
             }
         }
-        if (r.per_follower > 0 && source.follower_religion != -1)
-            accumulate(total, r.per_follower, lookup(a->followers, source.follower_religion));
+        const Int per_follower = source.GetYieldPerFollower(i);
+        if (per_follower > 0) {
+            const Int religion = source.GetYieldPerFollowerReligion();
+            if (religion != -1) accumulate(total, per_follower, lookup(a->followers, religion));
+        }
         if (from.owner == to.owner) {
-            add_local(total, *a, *b, r.origin_improvement, r.origin_domestic_terrain);
+            add_local(total, *a, *b, source, i, &Player::GetOriginYieldPerImprovementAtDestination,
+                      &Player::GetOriginYieldPerTerrainForDomestic);
         } else {
-            if (allied) accumulate(total, r.ally_origin);
-            if (suzerain) accumulate(total, r.suzerain_origin);
-            add_local(total, *a, *b, r.origin_improvement, r.origin_international_terrain);
+            if (allied) accumulate(total, source.GetOriginYieldForAllyRoute(i));
+            if (suzerain) accumulate(total, source.GetOriginYieldForSuzerainRoute(i));
+            add_local(total, *a, *b, source, i, &Player::GetOriginYieldPerImprovementAtDestination,
+                      &Player::GetOriginYieldPerTerrainForInternational);
             for (const auto& p : a->hexspace) {
-                if (p.improvement != -1) accumulate(total, lookup(r.local_improvement, p.improvement));
+                if (p.improvement != -1)
+                    accumulate(total, source.GetInternationalYieldPerImprovementAtOrigin(i, p.improvement));
             }
         }
         if (route) accumulate(total, route->GetOriginYieldBonus(i));
@@ -888,15 +1510,16 @@ Amounts Manager::CalculateDestinationYieldsFromModifiers(CityID from, CityID to,
     const auto* route = use_route ? resolve_route(*this, from, to, resource) : nullptr;
     for (Int i = 0; i < yield_count; ++i) {
         if (filter != -1 && filter != i) continue;
-        const auto& r = lookup(target.rates, i);
         Int total = 0;
         if (from.owner == to.owner) {
-            add_local(total, *a, *b, r.destination_improvement, r.destination_domestic_terrain);
+            add_local(total, *a, *b, target, i, &Player::GetDestinationYieldPerImprovementAtDestination,
+                      &Player::GetDestinationYieldPerTerrainForDomestic);
         } else {
             accumulate(total, lookup(b->rates, i).receive_foreign);
-            if (allied) accumulate(total, lookup(source.rates, i).ally_destination);
-            if (suzerain) accumulate(total, lookup(source.rates, i).suzerain_destination);
-            add_local(total, *a, *b, r.destination_improvement, r.destination_international_terrain);
+            if (allied) accumulate(total, source.GetDestinationYieldForAllyRoute(i));
+            if (suzerain) accumulate(total, source.GetDestinationYieldForSuzerainRoute(i));
+            add_local(total, *a, *b, target, i, &Player::GetDestinationYieldPerImprovementAtDestination,
+                      &Player::GetDestinationYieldPerTerrainForInternational);
         }
         // The destination calculation also calls GetOriginYieldBonus at 0x2c0b40f.
         if (route) accumulate(total, route->GetOriginYieldBonus(i));
@@ -926,9 +1549,9 @@ Int Manager::CalculateTradeRouteOriginYield(CityID from, CityID to, Int yield, I
     total = add(total, CalculateOriginYieldFromAttachingResource(from, to, yield, resource));
     if (!skip_path) total = add(total, CalculateOriginYieldFromPath(from, to, yield));
     total = add(total, CalculateOriginYieldFromModifiers(from, to, yield, resource, !skip_path));
-    const auto& r = lookup(players.at(from.owner).rates, yield);
-    total = multiply(total, r.origin_multiplier);
-    if (from.owner != to.owner) total = multiply(total, r.international_multiplier);
+    const auto& player = players.at(from.owner);
+    total = multiply(total, player.GetOriginYieldModifier(yield));
+    if (from.owner != to.owner) total = multiply(total, player.GetInternationalYieldModifier(yield));
     return total;
 }
 
@@ -940,10 +1563,10 @@ Int Manager::CalculateTradeRouteDestinationYield(CityID from, CityID to, Int yie
     total = add(total, CalculateDestinationYieldFromAttachingResource(from, to, yield, resource));
     if (!skip_path) total = add(total, CalculateDestinationYieldFromPath(from, to, yield));
     total = add(total, CalculateDestinationYieldFromModifiers(from, to, yield, resource, !skip_path));
-    const auto& r = lookup(players.at(to.owner).rates, yield);
+    const auto& player = players.at(to.owner);
     // This branch compares complete city IDs, including on domestic routes.
-    if (from != to) total = multiply(total, r.international_multiplier);
-    return multiply(total, r.destination_multiplier);
+    if (from != to) total = multiply(total, player.GetInternationalYieldModifier(yield));
+    return multiply(total, player.GetDestinationYieldModifier(yield));
 }
 
 // Linux XP2 RVA 0x2c0b670

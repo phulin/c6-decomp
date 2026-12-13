@@ -1,5 +1,8 @@
 #include "c6/trade.hpp"
 #include "c6/city_yield.hpp"
+#include "c6/congress.hpp"
+#include "c6/research_init.hpp"
+#include "c6/religion.hpp"
 
 #include <iostream>
 #include <limits>
@@ -25,6 +28,8 @@ struct Fixture {
     Player& q = game.players[1];
 
     Fixture() {
+        p.Initialize(0, true, {game.yield_count, 10, 9});
+        q.Initialize(1, true, {game.yield_count, 10, 9});
         game.gold = gold;
         p.met.insert(1);
         q.met.insert(0);
@@ -38,6 +43,507 @@ struct Fixture {
         game.effects.find_path = [](CityID, CityID) { return Path{0, 1, 2, 3, 4}; };
     }
 };
+
+void player_state() {
+    Player unbound;
+    check(unbound.GetPlayer() == -1 && unbound.archive_id == UINT32_MAX &&
+          !unbound.capacity && !unbound.granted_civic[0] && unbound.GetOriginYieldModifier(gold) == 256,
+          "unbound trade component starts reset");
+    Fixture f;
+    auto& p = f.p;
+    check(p.GetPlayer() == 0 && f.q.GetPlayer() == 1 && f.q.archive_id == 0x230001,
+          "participant trade component");
+    check(!p.CountOutgoingRoutes(nullptr) && !p.CountOutgoingRoutes(&f.game), "no game or routes");
+    check(f.game.StartRoute(p.units.front(), home, foreign, -1) &&
+          p.CountOutgoingRoutes(&f.game) == 1 && !f.q.CountOutgoingRoutes(&f.game),
+          "player counts active outgoing routes");
+    p.ChangeImprovedRouteLevel(-2);
+    p.ChangeImprovedRouteLevel(0);
+    check(p.improved_level == -2, "improved route level is signed");
+    p.RemoveForbidLandRouteInternational();
+    p.AddForbidLandRouteDomestic();
+    p.AddForbidLandRouteDomestic();
+    p.RemoveForbidLandRouteDomestic();
+    check(p.IsForbidLandRouteDomestic() && p.forbid_international_land == -1,
+          "independent land restrictions");
+    p.AddForbidLandRouteInternational();
+    p.AddForbidLandRouteInternational();
+    check(p.IsForbidLandRouteInternational(), "international restriction");
+    p.SetGainTilesEnRouteRadius(-1);
+    p.ChangeImmediateTradingPost(-1);
+    check(!p.IsGainTilesEnRoute() && p.GetGainTilesEnRouteRadius() == -1 &&
+          !p.IsImmediateTradingPost(), "nonpositive counters inactive");
+    p.SetGainTilesEnRouteRadius(2);
+    p.ChangeImmediateTradingPost(2);
+    check(p.GetGainTilesEnRouteRadius() == 2 && p.IsGainTilesEnRoute() && p.IsImmediateTradingPost(),
+          "radius assigned and immediate post count incremented");
+    p.extra_range = p.extra_land = p.extra_water = p.last_capacity = p.progress_divisor = 1;
+    p.granted_civic[63] = p.granted_tech[0] = true;
+    p.free_civic = p.free_tech = p.meeting_capacity = 2;
+    p.majors_disabled = p.minors_disabled = p.domestic_disabled = 3;
+    p.anyone_trade_to_favor = p.anyone_plunder_favor = 3;
+    p.rates[gold].origin_multiplier = 1;
+    p.rates[gold].origin_improvement[5] = 3;
+    p.Reset({3, 2, 1});
+    check(p.archive_id == 0x230000 && p.GetPlayer() == 0 && p.units.size() == 1 && p.met.contains(1)
+          && p.CountOutgoingRoutes(&f.game) == 1, "reset preserves parent and world");
+    check(!p.capacity && !p.last_capacity && !p.extra_range && !p.extra_land && !p.extra_water &&
+          !p.improved_level && !p.immediate_post && !p.gain_radius && !p.progress_divisor &&
+          !p.free_civic && !p.free_tech && !p.meeting_capacity && !p.majors_disabled &&
+          !p.minors_disabled && !p.domestic_disabled && !p.forbid_domestic_land &&
+          !p.forbid_international_land && !p.anyone_trade_to_favor && !p.anyone_plunder_favor &&
+          !p.granted_civic[63] && !p.granted_tech[0] && p.rates.empty() &&
+          p.definitions.yields == 3 && p.definitions.improvements == 2 && p.definitions.terrains == 1,
+          "trade counters, boost flags and yield dimensions reset");
+    p.capacity = 3;
+    p.Uninitialize();
+    check(p.archive_id == UINT32_MAX && p.capacity == 3 && p.GetPlayer() == 0,
+          "uninitialize only clears archive ID");
+    p.Initialize(2, false, {});
+    check(p.GetPlayer() == 2 && p.archive_id == UINT32_MAX && !p.capacity, "nonparticipant reset");
+}
+
+void link(Manager& game, CityID from, CityID to, Int id) {
+    Route route;
+    route.Initialize(id, game.turn, {from.owner, 262147}, from, to, game.yield_count);
+    game.graph.AddPath(from, to, {1, 3});
+    game.graph.AddRoute(from, to, route);
+}
+
+void restrictions() {
+    Fixture f;
+    auto& g = f.game;
+    auto& p = f.p;
+    constexpr CityID minor{2, 7}, dead{3, 7};
+    g.players[2].major = false;
+    g.players[3].alive = false;
+    g.ever_alive = {3, 2, 0, 5, 1};
+    link(g, foreign, home, 1);
+    link(g, home, foreign, 2);
+    link(g, home, local, 3);
+    link(g, home, minor, 4);
+    link(g, minor, home, 5);
+    link(g, home, dead, 6);
+    link(g, foreign, abroad, 7);
+    g.DisableInternationalMajorsRoutesForPlayer(-1);
+    g.DisableInternationalMinorsRoutesForPlayer(-1);
+    g.DisableDomesticRoutesForPlayer(-1);
+    std::vector<Int> ends;
+    g.effects.ended = [&](const Route& r, bool complete) {
+        check(!complete && !g.HasOutgoingRoute(r.origin, r.destination), "inactive before cleanup");
+        if (ends.empty())
+            check(!g.HasOutgoingRoute(home, foreign) && !g.HasOutgoingRoute(foreign, home) &&
+                  p.IsInternationalMajorsTradeDisabled(), "whole batch removed before first signal");
+        ends.push_back(r.id);
+    };
+    p.ChangeInternationalMajorsTradeDisabledCount(g, -2);
+    p.ChangeInternationalMajorsTradeDisabledCount(g, 2);
+    check(!p.IsInternationalMajorsTradeDisabled() && ends.empty(), "negative to zero is permitted");
+    p.units.front().plot = 3;
+    p.ChangeInternationalMajorsTradeDisabledCount(g, 1);
+    check(ends == std::vector<Int>{6, 2, 1} && p.units.front().plot == 0 &&
+          g.HasOutgoingRoute(home, minor) && g.HasOutgoingRoute(home, local),
+          "ever-alive major roster, outgoing then incoming and relocation");
+    link(g, home, foreign, 8);
+    p.ChangeInternationalMajorsTradeDisabledCount(g, 1);
+    p.ChangeInternationalMajorsTradeDisabledCount(g, -2);
+    check(g.HasOutgoingRoute(home, foreign) && !p.IsInternationalMajorsTradeDisabled(),
+          "stacking and lifting restriction do not repeat cancellation");
+    g.DisableInternationalMajorsRoutesForPlayer(0);
+    p.ChangeInternationalMinorsTradeDisabledCount(g, 2);
+    check(p.IsInternationalMinorsTradeDisabled() && ends == std::vector<Int>{6, 2, 1, 8, 4, 5},
+          "nonmajor partner in both directions");
+    p.ChangeInternationalMinorsTradeDisabledCount(g, -3);
+    check(!p.IsInternationalMinorsTradeDisabled() && g.IsRouteAllowed(home, foreign, false),
+          "negative count permits routes");
+    link(g, minor, home, 9);
+    g.DisableInternationalMinorsRoutesForPlayer(0);
+    p.ChangeDomesticTradeDisabledCount(g, 1);
+    check(p.IsDomesticTradeDisabled() && !g.IsRouteAllowed(home, local, true) &&
+          ends == std::vector<Int>{6, 2, 1, 8, 4, 5, 9, 3} && g.HasOutgoingRoute(foreign, abroad),
+          "domestic routes by owner");
+    p.ChangeDomesticTradeDisabledCount(g, std::numeric_limits<Int>::max());
+    check(!p.IsDomesticTradeDisabled() && g.IsRouteAllowed(home, local, true), "signed wrap");
+    g.DisableDomesticRoutesForPlayer(1);
+    check(ends.back() == 7, "other player domestic cancellation");
+    link(g, local, foreign, 10);
+    link(g, home, abroad, 11);
+    std::vector<Route> removed(1);
+    g.graph.RemoveRoutesByPlayerPair(0, 1, removed);
+    g.graph.RemoveRoutesByPlayerPair(0, 1, removed);
+    check(removed.size() == 3 && removed[1].id == 10 && removed[2].id == 11 &&
+          g.graph.GetPath(local, foreign) && g.graph.GetEdge(local, foreign)->ends == 1,
+          "append active matches in edge order and retain paths");
+    g.CleanupRemovedRoutes(removed, false, 7);
+    check(ends.size() == 11 && ends[9] == 10 && ends[10] == 11, "cleanup in removal order");
+}
+
+void partners() {
+    Fixture f;
+    auto& g = f.game;
+    constexpr CityID third{2, 7};
+    g.players[2].major = true;
+    link(g, foreign, home, 1);
+    link(g, home, local, 2);
+    link(g, home, third, 3);
+    check(!g.CountOutgoingMajorTradingPartners(-1) && !g.CountOutgoingMajorTradingPartners(0),
+          "invalid owner, reverse, domestic and stale destination");
+    g.cities.push_back({third, 8});
+    link(g, home, foreign, 4);
+    link(g, local, abroad, 5);
+    check(g.CountOutgoingMajorTradingPartners(0) == 2 &&
+          f.p.CalcFavorPerTurnFromTradePartners(g, 0) == 0 &&
+          f.p.CalcFavorPerTurnFromTradePartners(g, std::numeric_limits<Int>::max()) == -2,
+          "distinct partners and wrapping favor");
+    c6::congress::Manager congress;
+    auto& player = congress.players[0];
+    player.id = 0;
+    player.trade = f.p.CalcFavorPerTurnFromTradePartners(g, 3);
+    check(player.GetDiplomaticFavorPerTurn(congress, false).value_q8 == 6 * 256,
+          "whole trade favor enters Congress in Q8");
+    f.q.major = false;
+    g.players[2].alive = false;
+    check(!f.p.CalcFavorPerTurnFromTradePartners(g, 3), "exclude minors and dead majors");
+    f.q.major = true;
+    g.CancelRoute(home, foreign);
+    g.CancelRoute(local, abroad);
+    check(!g.CountOutgoingMajorTradingPartners(0), "inactive edges ignored");
+}
+
+void player_rates() {
+    Fixture f;
+    auto& p = f.p;
+    auto& g = f.game;
+    p.Reset({3, 5, 7});
+    p.ChangeYieldBonusForProgressDifference(3);
+    p.ChangeYieldBonusForProgressDifference(2);
+    check(p.progress_divisor == 2, "progress divisor replaced");
+    check(p.GetYieldPerFollowerReligion() == -1, "no follower religion");
+    p.follower_religion = 7;
+    check(p.GetYieldPerFollowerReligion() == 7, "majority religion");
+    p.founded_religion = 3;
+    check(p.GetYieldPerFollowerReligion() == 3, "founder takes precedence");
+    g.foreign_post_gold = 2;
+    g.own_post_gold = -1;
+    p.ChangeFlatYieldBonus(gold, 1);
+    p.ChangeFlatYieldBonus(3, -2);
+    p.ChangeFlatYieldBonusForDomestic(gold, true, 2);
+    p.ChangeFlatYieldBonusForDomestic(gold, false, -2);
+    p.ChangeFlatYieldBonusForDomestic(3, true, -2);
+    p.ChangePerSpecialtyDistrictYieldBonusForDomestic(gold, 3);
+    p.ChangePerSpecialtyDistrictYieldBonusForDomestic(3, -2);
+    p.ChangePerSpecialtyDistrictYieldBonusForInternational(gold, 4);
+    p.ChangePerSpecialtyDistrictYieldBonusForInternational(3, -2);
+    p.ChangeFlatYieldBonusForCulturalDominance(gold, 5);
+    p.ChangeFlatYieldBonusForCulturalDominance(3, -2);
+    p.ChangeFlatYieldBonusForInternational(gold, true, 6);
+    p.ChangeFlatYieldBonusForInternational(gold, false, -6);
+    p.ChangeFlatYieldBonusForInternational(3, true, -2);
+    p.ChangeCityStateDistrictTradeRouteBonus(gold, 7);
+    p.ChangeCityStateDistrictTradeRouteBonus(3, -2);
+    p.ChangeOriginYieldForAllyRoute(gold, 8);
+    p.ChangeOriginYieldForAllyRoute(3, -2);
+    p.ChangeDestinationYieldForAllyRoute(gold, 9);
+    p.ChangeDestinationYieldForAllyRoute(3, -2);
+    p.ChangeOriginYieldForSuzerainRoute(gold, 10);
+    p.ChangeOriginYieldForSuzerainRoute(3, -2);
+    p.ChangeDestinationYieldForSuzerainRoute(gold, 11);
+    p.ChangeDestinationYieldForSuzerainRoute(3, -2);
+    p.ChangeFlatYieldBonusToOthers(gold, 12);
+    p.ChangeFlatYieldBonusToOthers(3, -2);
+    p.ChangeYieldPerTradingPostInForeignCity(gold, 13);
+    p.ChangeYieldPerTradingPostInForeignCity(3, -2);
+    p.ChangeYieldPerTradingPostInOwnCity(gold, 14);
+    p.ChangeYieldPerTradingPostInOwnCity(3, -2);
+    p.ChangeInternationalYieldModifier(gold, 15);
+    p.ChangeInternationalYieldModifier(3, -2);
+    p.ChangeOriginYieldModifier(gold, 16);
+    p.ChangeOriginYieldModifier(3, -2);
+    p.ChangeDestinationYieldModifier(gold, 17);
+    p.ChangeDestinationYieldModifier(3, -2);
+    p.ChangeYieldForPlayer(gold, 63, 18);
+    p.ChangeYieldForPlayer(gold, 64, 42);
+    p.ChangeYieldForPlayer(3, 63, -2);
+    p.ChangeOriginYieldPerImprovementAtDestination(gold, 4, 19);
+    p.ChangeOriginYieldPerImprovementAtDestination(gold, 5, 42);
+    p.ChangeOriginYieldPerImprovementAtDestination(3, 4, -2);
+    p.ChangeDestinationYieldPerImprovementAtDestination(gold, 4, 20);
+    p.ChangeDestinationYieldPerImprovementAtDestination(gold, 5, 42);
+    p.ChangeDestinationYieldPerImprovementAtDestination(3, 4, -2);
+    p.ChangeInternationalYieldPerImprovementAtOrigin(gold, 4, 21);
+    p.ChangeInternationalYieldPerImprovementAtOrigin(gold, 5, 42);
+    p.ChangeInternationalYieldPerImprovementAtOrigin(3, 4, -2);
+    p.ChangeYieldPerPathTile(gold, 22);
+    p.ChangeYieldPerPathTile(3, -2);
+    p.ChangeYieldPerFollower(gold, 23);
+    p.ChangeYieldPerFollower(3, -2);
+    p.ChangeOriginYieldPerTerrainForDomestic(gold, 6, 24);
+    p.ChangeOriginYieldPerTerrainForDomestic(gold, 7, 42);
+    p.ChangeOriginYieldPerTerrainForDomestic(3, 6, -2);
+    p.ChangeDestinationYieldPerTerrainForDomestic(gold, 6, 25);
+    p.ChangeDestinationYieldPerTerrainForDomestic(gold, 7, 42);
+    p.ChangeDestinationYieldPerTerrainForDomestic(3, 6, -2);
+    p.ChangeOriginYieldPerTerrainForInternational(gold, 6, 26);
+    p.ChangeOriginYieldPerTerrainForInternational(gold, 7, 42);
+    p.ChangeOriginYieldPerTerrainForInternational(3, 6, -2);
+    p.ChangeDestinationYieldPerTerrainForInternational(gold, 6, 27);
+    p.ChangeDestinationYieldPerTerrainForInternational(gold, 7, 42);
+    p.ChangeDestinationYieldPerTerrainForInternational(3, 6, -2);
+    p.ChangeFlatYieldBonusForCityState(gold, 28);
+    p.ChangeFlatYieldBonusForCityState(3, -2);
+    check(p.GetFlatYieldBonus(gold) == 1 &&
+          p.GetFlatYieldBonus(-1) == 0, "flat");
+    check(p.GetFlatYieldBonusForDomestic(gold, true) == 2 &&
+          p.GetFlatYieldBonusForDomestic(gold, false) == -2 &&
+          p.GetFlatYieldBonusForDomestic(-1, true) == 0, "domestic");
+    check(p.GetPerSpecialtyDistrictYieldBonusForDomestic(gold) == 3 &&
+          p.GetPerSpecialtyDistrictYieldBonusForDomestic(-1) == 0, "domestic_specialty");
+    check(p.GetPerSpecialtyDistrictYieldBonusForInternational(gold) == 4 &&
+          p.GetPerSpecialtyDistrictYieldBonusForInternational(-1) == 0, "international_specialty");
+    check(p.GetFlatYieldBonusForCulturalDominance(gold) == 5 &&
+          p.GetFlatYieldBonusForCulturalDominance(-1) == 0, "cultural");
+    check(p.GetFlatYieldBonusForInternational(gold, true) == 6 &&
+          p.GetFlatYieldBonusForInternational(gold, false) == -6 &&
+          p.GetFlatYieldBonusForInternational(-1, true) == 0, "international");
+    check(p.GetCityStateDistrictTradeRouteBonus(gold) == 7 &&
+          p.GetCityStateDistrictTradeRouteBonus(-1) == 0, "city_state_district");
+    check(p.GetOriginYieldForAllyRoute(gold) == 8 &&
+          p.GetOriginYieldForAllyRoute(-1) == 0, "ally_origin");
+    check(p.GetDestinationYieldForAllyRoute(gold) == 9 &&
+          p.GetDestinationYieldForAllyRoute(-1) == 0, "ally_destination");
+    check(p.GetOriginYieldForSuzerainRoute(gold) == 10 &&
+          p.GetOriginYieldForSuzerainRoute(-1) == 0, "suzerain_origin");
+    check(p.GetDestinationYieldForSuzerainRoute(gold) == 11 &&
+          p.GetDestinationYieldForSuzerainRoute(-1) == 0, "suzerain_destination");
+    check(p.GetFlatYieldBonusToOthers(gold) == 12 &&
+          p.GetFlatYieldBonusToOthers(-1) == 0, "give_foreign");
+    check(p.GetYieldPerTradingPostInForeignCity(gold, g) == 525 &&
+          p.GetYieldPerTradingPostInForeignCity(-1, g) == 0, "foreign_post");
+    check(p.GetYieldPerTradingPostInOwnCity(gold, g) == -242 &&
+          p.GetYieldPerTradingPostInOwnCity(-1, g) == 0, "own_post");
+    check(p.GetInternationalYieldModifier(gold) == 271 &&
+          p.GetInternationalYieldModifier(-1) == 256, "international_multiplier");
+    check(p.GetOriginYieldModifier(gold) == 272 &&
+          p.GetOriginYieldModifier(-1) == 256, "origin_multiplier");
+    check(p.GetDestinationYieldModifier(gold) == 273 &&
+          p.GetDestinationYieldModifier(-1) == 256, "destination_multiplier");
+    check(p.GetYieldForPlayer(gold, 63) == 18 &&
+          !p.GetYieldForPlayer(gold, 64) &&
+          !p.GetYieldForPlayer(gold, -1) &&
+          p.GetYieldForPlayer(-1, 63) == 0, "per_player");
+    check(p.GetOriginYieldPerImprovementAtDestination(gold, 4) == 19 &&
+          !p.GetOriginYieldPerImprovementAtDestination(gold, 5) &&
+          !p.GetOriginYieldPerImprovementAtDestination(gold, -1) &&
+          p.GetOriginYieldPerImprovementAtDestination(-1, 4) == 0, "origin_improvement");
+    check(p.GetDestinationYieldPerImprovementAtDestination(gold, 4) == 20 &&
+          !p.GetDestinationYieldPerImprovementAtDestination(gold, 5) &&
+          !p.GetDestinationYieldPerImprovementAtDestination(gold, -1) &&
+          p.GetDestinationYieldPerImprovementAtDestination(-1, 4) == 0, "destination_improvement");
+    check(p.GetInternationalYieldPerImprovementAtOrigin(gold, 4) == 21 &&
+          !p.GetInternationalYieldPerImprovementAtOrigin(gold, 5) &&
+          !p.GetInternationalYieldPerImprovementAtOrigin(gold, -1) &&
+          p.GetInternationalYieldPerImprovementAtOrigin(-1, 4) == 0, "local_improvement");
+    check(p.GetYieldPerPathTile(gold) == 22 &&
+          p.GetYieldPerPathTile(-1) == 0, "path_tile");
+    check(p.GetYieldPerFollower(gold) == 23 &&
+          p.GetYieldPerFollower(-1) == 0, "per_follower");
+    check(p.GetOriginYieldPerTerrainForDomestic(gold, 6) == 24 &&
+          !p.GetOriginYieldPerTerrainForDomestic(gold, 7) &&
+          !p.GetOriginYieldPerTerrainForDomestic(gold, -1) &&
+          p.GetOriginYieldPerTerrainForDomestic(-1, 6) == 0, "origin_domestic_terrain");
+    check(p.GetDestinationYieldPerTerrainForDomestic(gold, 6) == 25 &&
+          !p.GetDestinationYieldPerTerrainForDomestic(gold, 7) &&
+          !p.GetDestinationYieldPerTerrainForDomestic(gold, -1) &&
+          p.GetDestinationYieldPerTerrainForDomestic(-1, 6) == 0, "destination_domestic_terrain");
+    check(p.GetOriginYieldPerTerrainForInternational(gold, 6) == 26 &&
+          !p.GetOriginYieldPerTerrainForInternational(gold, 7) &&
+          !p.GetOriginYieldPerTerrainForInternational(gold, -1) &&
+          p.GetOriginYieldPerTerrainForInternational(-1, 6) == 0, "origin_international_terrain");
+    check(p.GetDestinationYieldPerTerrainForInternational(gold, 6) == 27 &&
+          !p.GetDestinationYieldPerTerrainForInternational(gold, 7) &&
+          !p.GetDestinationYieldPerTerrainForInternational(gold, -1) &&
+          p.GetDestinationYieldPerTerrainForInternational(-1, 6) == 0, "destination_international_terrain");
+    check(p.GetFlatYieldBonusForCityState(gold) == 28 &&
+          p.GetFlatYieldBonusForCityState(-1) == 0, "city_state");
+    check(!p.rates.contains(3) && !p.rates.at(gold).origin_improvement.contains(5) &&
+          !p.rates.at(gold).origin_domestic_terrain.contains(7) && !p.rates.at(gold).per_player.contains(64),
+          "invalid writes leave sparse tables unchanged");
+    p.ChangeFlatYieldBonus(gold, std::numeric_limits<Int>::max());
+    check(p.GetFlatYieldBonus(gold) == std::numeric_limits<Int>::min(), "Q8 addition wraps");
+    p.Reset({3, 5, 7});
+    check(p.GetOriginYieldModifier(gold) == 256 && p.GetDestinationYieldModifier(gold) == 256 &&
+          p.GetInternationalYieldModifier(gold) == 256 && !p.GetYieldPerFollower(gold) &&
+          !p.GetYieldForPlayer(gold, 63), "unit factors and cleared rates after reset");
+}
+
+void follower_yield() {
+    namespace rel = c6::religion;
+    struct NoEffects final : rel::Effects {
+        void GiveFreeTokenToPlayer(Int, Int) override {}
+        void CityChangedReligion(rel::CityReligion&, Int, Int) override {}
+        void ReportReligion(const rel::CityReligion&, Int) override {}
+        void PlayerSignal(Int, Int, Int) override {}
+        void SetHasCityConvertedBy(Int, Int, const rel::CityReligion&) override {}
+        void ReportFollowers(const rel::CityReligion&) override {}
+        bool ReligiousAlliance(Int, Int) const override { return false; }
+        Int TradePressure(const rel::CityReligion&, const rel::CityReligion&, Int, bool) const override {
+            return 0;
+        }
+    } effects;
+    Fixture f;
+    rel::GameReligion religion{f.map, effects};
+    rel::PlayerReligion owner{0};
+    rel::ReligionStats stats{owner, religion};
+    c6::City city{3, 0};
+    rel::CityView origin{city, owner, {0, 0}};
+    rel::CityReligion faith{&origin};
+    std::array cities{&faith};
+    religion.ever_alive_cities = cities;
+    f.p.religion = &stats;
+    f.p.ChangeYieldPerFollower(gold, 11);
+    f.game.cities[0].followers = {{1, 2}, {3, 1}};
+    const auto amount = [&] { return f.game.CalculateOriginYieldFromModifiers(home, local, gold, -1, false); };
+    check(f.p.GetYieldPerFollowerReligion() == -1 && !amount(), "no majority in live cities");
+    faith.SetMajorityReligion(1);
+    check(f.p.GetYieldPerFollowerReligion() == 1 && amount() == 22, "live majority selects followers");
+    religion.religions.Edit().push_back({3, 0, {0, 0}});
+    check(f.p.GetYieldPerFollowerReligion() == 3 && amount() == 11, "live founding overrides majority");
+}
+
+void player_events() {
+    Fixture f;
+    auto& g = f.game;
+    auto& p = f.p;
+    auto& q = f.q;
+    auto& third = g.players[2];
+    third.Initialize(2, true, {});
+    Int reports = 0;
+    g.effects.report_capacity = [&](Int id) {
+        check(id == 0 && p.capacity == 6 + 2 * reports, "capacity written before report");
+        ++reports;
+    };
+    p.OnPlayersMet(g, &p, &q);
+    p.ChangeTradeRouteCapacityIncreaseOnMeeting(3);
+    p.ChangeTradeRouteCapacityIncreaseOnMeeting(-1);
+    check(p.GetTradeRouteCapacityIncreaseOnMeeting() == 2, "meeting counter");
+    p.OnPlayersMet(g, &p, nullptr);
+    p.OnPlayersMet(g, nullptr, &p);
+    p.OnPlayersMet(g, &third, &q);
+    q.major = false;
+    p.OnPlayersMet(g, &p, &q);
+    p.OnPlayersMet(g, &q, &p);
+    check(!reports && p.capacity == 4, "only major meetings involving owner grant capacity");
+    q.major = true;
+    p.OnPlayersMet(g, &p, &q);
+    p.OnPlayersMet(g, &q, &p);
+    check(reports == 2 && p.capacity == 8, "both meeting orders");
+
+    std::string order;
+    g.route_prereq_eras = {-1, 3, 4, 4};
+    g.effects.has_capability = [&](std::uint32_t hash) {
+        check(hash == 0x1ea085e4u, "route upgrade capability");
+        order += 'C';
+        return reports == 2;
+    };
+    p.OnPlayerEraChanged(g, &p, 4);
+    g.effects.upgrade_routes = [&](Int id) {
+        check(id == 0, "upgrade owner");
+        order += 'U';
+    };
+    g.effects.notify_upgrade = [&](Int id, Int route) {
+        check(id == 0 && route == 2, "first matching route only");
+        order += 'N';
+    };
+    p.OnPlayerEraChanged(g, nullptr, 4);
+    p.OnPlayerEraChanged(g, &q, 4);
+    p.OnPlayerEraChanged(g, &p, 5);
+    p.OnPlayerEraChanged(g, &p, -1);
+    check(order.empty(), "missing map, wrong owner or no route prerequisite");
+    p.OnPlayerEraChanged(g, &p, 4);
+    reports = 0;
+    p.OnPlayerEraChanged(g, &p, 3);
+    check(order == "UCNUC", "upgrade before optional notification");
+}
+
+void post_boosts() {
+    Fixture f;
+    auto& g = f.game;
+    auto& p = f.p;
+    c6::research::GameTechs techs;
+    techs.definitions = {{50, 0}};
+    techs.nodes = {{0}};
+    techs.iteration = {0};
+    techs.eras = {{0, {0}}};
+    techs.boosts = {{0, 50}};
+    c6::civics::GameCulture culture;
+    culture.definitions = {{30, 0}};
+    culture.nodes = {{0}};
+    culture.iteration = {0};
+    culture.eras = {{0, {0}}};
+    culture.boosts = {{0, 50}};
+    c6::research::PlayerTechs technology{techs};
+    c6::civics::PlayerCulture civics{culture};
+    c6::research::ResearchEffects science;
+    c6::civics::CivicEffects civic;
+    civics.effects = &civic;
+    c6::research::BoostWorld world{techs, culture};
+    world.player = [&](Int id) {
+        check(id == 0, "trading post grant recipient");
+        return c6::research::BoostPlayer{technology, civics, science};
+    };
+    c6::Random random;
+    random.Initialize(1);
+    g.gameplay = &random;
+    g.boosts = &world;
+    std::string order;
+    science.boost = [&](c6::research::BoostReport event, Int, Int, Int source) {
+        if (event != c6::research::BoostReport::triggered) return;
+        check(source == 8 && !p.granted_tech[1] && !p.granted_civic[1], "tech grant before flags");
+        order += 'T';
+    };
+    civic.boost = [&](c6::civics::BoostReport event, Int, Int, Int source) {
+        if (event != c6::civics::BoostReport::triggered) return;
+        check(source == 8 && p.granted_tech[1] && !p.granted_civic[1], "civic after tech flag");
+        order += 'C';
+    };
+    p.ChangeFreeTechBoostFirstTradingPostEachCiv(1);
+    p.ChangeFreeCivicBoostFirstTradingPostEachCiv(2);
+    p.ChangeFreeCivicBoostFirstTradingPostEachCiv(-1);
+    check(p.GetFreeTechBoostFirstTradingPostEachCiv() == 1 &&
+          p.GetFreeCivicBoostFirstTradingPostEachCiv() == 1, "independent boost counts");
+    CityTrade invalid{{64, 4}};
+    p.OnTradePostToBeCreated(g, nullptr, 0);
+    p.OnTradePostToBeCreated(g, &invalid, 0);
+    p.OnTradePostToBeCreated(g, &g.cities[0], 0);
+    p.OnTradePostToBeCreated(g, &g.cities[2], 1);
+    f.q.city_state = true;
+    p.OnTradePostToBeCreated(g, &g.cities[2], 0);
+    check(!random.calls && !p.granted_tech[1] && !p.granted_civic[1],
+          "excluded posts consume neither flags nor RNG");
+    f.q.city_state = false;
+    p.ChangeImmediateTradingPost(1);
+    check(g.StartRoute(p.units.front(), home, foreign, -1), "start with immediate post");
+    check(order == "TC" && p.granted_tech[1] && p.granted_civic[1] && g.cities[2].posts[0] &&
+          random.calls == 2 && random.seed == 2524885223u &&
+          technology.progress_q8[0] == 25 * 256 && civics.progress_q8[0] == 15 * 256,
+          "post grants through research and civics with shared gameplay RNG");
+    technology.ReverseBoost(techs, 0);
+    civics.ReverseBoost(culture, 0);
+    p.OnTradePostToBeCreated(g, &g.cities[3], 0);
+    check(random.calls == 2 && !technology.boost_triggered[0] && !civics.boost_triggered[0],
+          "another city of the same player cannot grant again");
+    g.players[63].Initialize(63, true, {});
+    CityTrade another{{63, 3}};
+    p.ChangeFreeTechBoostFirstTradingPostEachCiv(-1);
+    culture.iteration.clear();
+    p.OnTradePostToBeCreated(g, &another, 0);
+    check(!p.granted_tech[63] && p.granted_civic[63] && random.calls == 2,
+          "an empty candidate pool still consumes its flag");
+    p.ChangeFreeTechBoostFirstTradingPostEachCiv(1);
+    techs.iteration.clear();
+    p.OnTradePostToBeCreated(g, &another, 0);
+    check(p.granted_tech[63] && random.calls == 2, "tech eligibility can be enabled separately");
+}
 
 void graph() {
     Fixture f;
@@ -627,6 +1133,13 @@ void city_yields() {
 
 int main() {
     try {
+        player_state();
+        restrictions();
+        partners();
+        player_rates();
+        follower_yield();
+        player_events();
+        post_boosts();
         graph();
         activation();
         eligibility();
