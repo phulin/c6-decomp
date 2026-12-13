@@ -82,13 +82,37 @@ original engine was run. The modeled leaves consume no RNG. External
 subscribers, campaign RNG and complete turn state were not compared.
 
 The two assignment predicates omit optional rejection text. The three
-partial game event handlers use resolved unconditional rows and track
-their indices per instance. General modifier IDs, requirement reevaluation,
-other subscriber ordering and the full destruction graph remain external.
-Removal undoes rows in attachment order, which has no native order comparison.
+partial game event handlers can use resolved unconditional rows directly
+or bind the dynamic modifier system described below.
 Use unlocked yield inputs and reset city effects separately at initialization.
 Supply diplomacy, influence, visibility, optional era ordering, Congress
 favor, notification and blocking callbacks when applicable. Signal hooks
 observe dispatch before the modeled modifier handler. Appointment expiry is
 available as a query. The manager does not route notifications or implement
 AI choices, save loading, logging or presentation.
+
+## Dynamic promotion bonuses
+
+[GovernorEffects](../include/c6/governor_effects.hpp) binds a player's
+promotion rows to the [modifier manager](modifiers.md). Supply the
+corresponding definitions in row order, plus a requirement resolver if
+needed. Install the binding before assignment and destroy it before the
+governors, effect targets and their callbacks. It uses a per-player object
+pool and local modifier IDs. The governor's gameplay identity includes
+the player, the full recycled ID with generation, subtype and subvalue.
+The governor resolves the assigned city again at each effect call. A
+reassignment clears the old owner's modifiers while the old city is
+still accessible. Dropping the binding or resetting the roster releases
+the remaining objects. Other object types and cross-player global pooling
+are outside this adapter.
+
+The [function records](functions/governor_effects.tsv) cover the Linux
+object and player accessors. The [unit tests](../tests/governor_effects.cpp)
+check a requirement-gated pressure contribution, a promotion adding
+pressure per title, removal and reset. The [scheduler test](../tests/city_turn.cpp)
+attaches the two separate Librarian rows identified by
+`c6-re/docs/linux-governor-base-effects.md` through COLLECTION_OWNER.
+It verifies both +15 percent bonuses and explicitly delivers the removal
+event to check reversal. That final event is synthetic. The ordered
+membership and effect checks use the pinned XP2 disassembly and local
+rules evidence. No original engine comparison ran for this integration.

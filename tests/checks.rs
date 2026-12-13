@@ -84,6 +84,7 @@ cpp_checks!(culture_operations);
 cpp_checks!(archaeology);
 cpp_checks!(identity);
 cpp_checks!(governors);
+cpp_checks!(governor_effects);
 cpp_checks!(congress);
 cpp_checks!(eras);
 cpp_checks!(city_transfer);

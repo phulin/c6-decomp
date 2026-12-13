@@ -22,6 +22,7 @@ using CityID = WorkerCityID;
 constexpr CityID unassigned{-1, 0xffffffffu};
 
 struct Governors;
+class GovernorEffects;
 struct Instance;
 
 // The same player's view of each city, including possible assignments abroad.
@@ -138,6 +139,9 @@ struct Instance {
 
     Int resource_power_change = 0, faith_purchase_districts = 0;
 
+    Hash GetID() const;
+    Int GetType() const;
+    CityID GetComponentID() const;
     void ChangeFaithPurchaseDistricts(Int delta);
     [[nodiscard]] bool GetCanFaithPurchaseDistricts() const;
 
@@ -194,6 +198,11 @@ struct Governors {
     Int society = -1, era = 0;
     std::function<Int(Int, Int)> max_era{};
 
+    GovernorEffects* game_effects = nullptr;
+    const Instance* GetGovernorByID(Hash id) const;
+    Instance* EditGovernorByID(Hash id);
+    const Site* GetAssignedCity(const Instance*) const;
+    Site* EditAssignedCity(Instance*);
     Site* find(CityID) const;
     void sync();
     void Reset();

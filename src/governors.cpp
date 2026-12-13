@@ -1,6 +1,7 @@
 #include "c6/governors.hpp"
 
 #include "c6/city_yield.hpp"
+#include "c6/governor_effects.hpp"
 
 #include <algorithm>
 #include <limits>
@@ -81,6 +82,7 @@ void Governors::sync() {
 
 // Linux XP2 RVA 0x2b099f0
 void Governors::Reset() {
+    if (game_effects) game_effects->Clear();
     points = 0;
     instances.clear();
     generation = 0;
@@ -571,28 +573,33 @@ void pressure_change(const AdjustGovernorIdentityPressure& effect, Governors& m,
     }
 }
 
-void apply_modifier(Governors& m, Instance& g, Site* city, std::size_t index, bool remove) {
+} // namespace
+
+bool ApplyGovernorRow(Governors& m, Instance& g, Site* city, std::size_t index, bool remove) {
     const auto& effect = m.rules.modifiers.at(index).effect;
-    std::visit([&](const auto& row) {
+    return std::visit([&](const auto& row) {
         using Effect = std::decay_t<decltype(row)>;
         if constexpr (std::is_same_v<Effect, AdjustCityYieldModifier> ||
                       std::is_same_v<Effect, AdjustCityCanPurchaseDistricts>) {
-            if (!city) return;
-            if (remove) row.Remove(m, *city);
-            else row.Apply(m, *city);
+            if (!city) return false;
+            return remove ? row.Remove(m, *city) : row.Apply(m, *city);
         } else {
-            if (remove) row.Remove(m, g);
-            else row.Apply(m, g);
+            return remove ? row.Remove(m, g) : row.Apply(m, g);
         }
     }, effect);
 }
 
+namespace {
 void attach(Governors& m, Instance& g, Site* city, Int promotion) {
     for (std::size_t i = 0; i < m.rules.modifiers.size(); ++i) {
         const Int p = m.rules.modifiers[i].promotion;
         if (p == -1 || (promotion != -1 && p != promotion) || !g.HasPromotion(p)) continue;
-        g.attached.push_back(i);
-        apply_modifier(m, g, city, i, false);
+        if (m.game_effects) {
+            m.game_effects->Attach(g, i);
+        } else {
+            g.attached.push_back(i);
+            ApplyGovernorRow(m, g, city, i, false);
+        }
     }
 }
 
@@ -668,7 +675,7 @@ bool AdjustCityYieldModifier::Remove(Governors& m, Site& city) const {
     return true;
 }
 
-// Partial handlers for resolved, unconditional governor and city modifier rows.
+// The caller supplies resolved promotion rows in definition order.
 // Linux XP2 RVA 0x23e5ae0
 void Governors::OnGovernorEstablished(Instance& g, Site& city) {
     if (static_cast<Hash>(g.type) < rules.governors.size()) attach(*this, g, &city, -1);
@@ -683,7 +690,8 @@ void Governors::OnGovernorPromoted(Instance& g, Int promotion) {
 
 // Linux XP2 RVA 0x23e5ee0
 void Governors::OnGovernorRemovedFromCity(Instance& g, Site& city) {
-    for (auto index : g.attached) apply_modifier(*this, g, &city, index, true);
+    if (game_effects) game_effects->Detach(g);
+    for (auto index : g.attached) ApplyGovernorRow(*this, g, &city, index, true);
     g.attached.clear();
 }
 

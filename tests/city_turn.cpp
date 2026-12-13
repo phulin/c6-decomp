@@ -3,7 +3,7 @@
 #include "c6/messages.hpp"
 #include "c6/city_yield.hpp"
 #include "c6/identity.hpp"
-#include "c6/governors.hpp"
+#include "c6/governor_effects.hpp"
 #include "c6/plot_yield.hpp"
 #include "c6/score.hpp"
 #include "c6/turn.hpp"
@@ -650,9 +650,14 @@ void test_granary() {
     appointments.base_turns = 2;
     appointments.governors = {{.hash = 3212767829u, .name = "Pingala", .promotions = {0}}};
     appointments.promotions = {{.base = true}};
-    appointments.modifiers = {{0, governors::AdjustCityYieldModifier{
-        {types.science, types.culture}, {15, 15}}}};
+    appointments.modifiers = {{0, governors::AdjustCityYieldModifier{{types.science}, {15}}},
+                              {0, governors::AdjustCityYieldModifier{{types.culture}, {15}}}};
     governors::Governors governors{players[0], context, appointments, {&site, 1}};
+    auto science_bonus = std::make_shared<modifiers::SimpleModifierDefinition>();
+    auto culture_bonus = std::make_shared<modifiers::SimpleModifierDefinition>();
+    science_bonus->id = "LIBRARIAN_SCIENCE_YIELD_BONUS";
+    culture_bonus->id = "LIBRARIAN_CULTURE_YIELD_BONUS";
+    governors::GovernorEffects bonuses(governors, {science_bonus, culture_bonus});
     upkeep.governors = &governors;
     governors.ChangeGovernorPoints(1);
     check(governors.AppointGovernor(0), "appoint educator");
@@ -753,6 +758,9 @@ void test_granary() {
     check(loyalty.GetLoyalty() == 0 && loyalty.GetTransferPlayer() == 2 &&
           owner.record.transfer_player == 2 && rates.loyalty_q8 == 0,
           "loyalty selects Free Cities and updates yield context before transfer");
+    const auto governor_owner = bonuses.Find(*educator);
+    check(governor_owner && governor_owner->GetOwnedModifiers() == std::vector<int>{1,2} &&
+          bonuses.system.GetModifiersAffecting(governor_owner).size() == 2, "two active Librarian modifiers");
     check(educator->established && rates.effects[types.science].modifier_percent == 15 &&
           rates.effects[types.culture].modifier_percent == 15,
           "establishment applies both bonuses after collecting this round's yields");
@@ -769,6 +777,9 @@ void test_granary() {
     check(queue.GetCurrentBuildProgress() == 2303 && !buildings.HasBuilding(monument) &&
           queue.GetConstructionPlot(monument) == center && rng.seed == 0x967eb0e7,
           "overflow consumed once by supplied Monument order");
+    governors.OnGovernorRemovedFromCity(*governors.EditGovernor(0), site);
+    check(!rates.effects[types.science].modifier_percent && !rates.effects[types.culture].modifier_percent &&
+          bonuses.system.GetAllModifiers().empty(), "removal reverses both Librarian bonuses");
 }
 
 void test_activation_guards() {

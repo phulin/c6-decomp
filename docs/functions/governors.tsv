@@ -9,9 +9,9 @@ rva	implementation	test	status	limits
 0x23adee0	c6::governors::GovernorAdjustIdentityPerTitle::Remove	tests/governors.cpp TestPressure	implemented	-
 0x23d1b70	c6::governors::AdjustIgnoreIdentityPressure::Apply	tests/governors.cpp TestPressure	implemented	-
 0x23d1ba0	c6::governors::AdjustIgnoreIdentityPressure::Remove	tests/governors.cpp TestPressure	implemented	-
-0x23e5ae0	c6::governors::Governors::OnGovernorEstablished	tests/governors.cpp TestModifiers	partial	Resolved unconditional promotion modifiers only. No general modifier object or requirements
-0x23e5ee0	c6::governors::Governors::OnGovernorRemovedFromCity	tests/governors.cpp TestModifiers	partial	Undo tracked rows in attachment order. Native ObjectDestroyed graph and order unresolved
-0x23e60e0	c6::governors::Governors::OnGovernorPromoted	tests/governors.cpp TestModifiers	partial	Resolved promotion modifiers only. City effects require an assigned city
+0x23e5ae0	c6::governors::Governors::OnGovernorEstablished	tests/governors.cpp TestModifiers, tests/governor_effects.cpp attachment	partial	Live dynamic modifiers with resolved promotion rows. External rule joins, other object types and modes.
+0x23e5ee0	c6::governors::Governors::OnGovernorRemovedFromCity	tests/governors.cpp TestModifiers, tests/governor_effects.cpp attachment	partial	Dynamic owner destruction or direct cleanup of resolved rows. Global pool and external subscribers not modeled.
+0x23e60e0	c6::governors::Governors::OnGovernorPromoted	tests/governors.cpp TestModifiers, tests/governor_effects.cpp attachment	partial	Promotion-specific activation. Secret society conditions not fully modeled.
 0x242bf00	c6::governors::Instance::ChangeIgnoreIdentityPressure	tests/governors.cpp TestPressure	implemented	-
 0x242fef0	c6::governors::CityOrder::operator()	tests/governors.cpp TestTurns	implemented	Comparison for two city component IDs
 0x2879160	c6::governors::Instance::GetIgnoreIdentityPressure	tests/governors.cpp TestPressure	implemented	-
