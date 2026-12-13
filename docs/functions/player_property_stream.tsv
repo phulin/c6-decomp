@@ -1,0 +1,30 @@
+rva	implementation	test	status	limits
+0x206fd70	c6::plot_yield::Property::SetValue(Index)	tests/player_property_stream.cpp scalars	implemented	Preserves upper word.
+0x243b3d0	c6::initialization::PlayerPropertyStream::Edit	tests/player_property_stream.cpp archive, player_body	implemented	Optional change set borrowed from the player.
+0x243c600	c6::plot_yield::Property::ClearValue	tests/player_property_stream.cpp scalars, arrays	implemented	Logical payload clear. C++ owns payload storage.
+0x26adbe0	c6::plot_yield::Property::AsString	tests/player_property_stream.cpp arrays	implemented	Requires array flag and char8 tag. Returns the local string buffer.
+0x2702d30	c6::plot_yield::Property::GetElementCount	tests/player_property_stream.cpp arrays	implemented	-
+0x2702f20	c6::plot_yield::Property::ValueCount	tests/player_property_stream.cpp arrays	implemented	Low 24 bits.
+0x28ec590	c6::plot_yield::Property::Set(Hash)	tests/player_property_stream.cpp scalars	implemented	-
+0x28ec5a0	c6::plot_yield::Property::Set(float)	tests/player_property_stream.cpp scalars	implemented	Retains float bits.
+0x28ec5b0	c6::plot_yield::Property::SetValue(Hash)	tests/player_property_stream.cpp scalars	implemented	Preserves upper word.
+0x28ec5c0	c6::plot_yield::Property::SetValue(float)	tests/player_property_stream.cpp scalars	implemented	Preserves upper word.
+0x2b491d0	c6::initialization::PlayerPropertyStream::Load	tests/player_property_stream.cpp archive	implemented	Host map adapter covers selected payloads.
+0x2b491e0	c6::initialization::PlayerPropertyStream::LoadDelta	tests/player_property_stream.cpp archive	implemented	Delegates to Load.
+0x2b491f0	c6::initialization::PlayerPropertyStream::DummyLoadDelta	tests/player_property_stream.cpp archive	implemented	Reads a temporary map with no key registry.
+0x2b49240	c6::initialization::PlayerPropertyStream::Save	tests/player_property_stream.cpp archive	implemented	Host map adapter with options zero.
+0x2b49250	c6::initialization::PlayerPropertyStream::SaveDelta	tests/player_property_stream.cpp archive	implemented	Delegates to Save.
+0x2b49260	c6::initialization::PlayerPropertyStream::ClearDelta	tests/player_property_stream.cpp archive	implemented	Empty method.
+0x2b49a00	c6::initialization::PlayerPropertyStream::Reset	tests/player_property_stream.cpp archive	implemented	Logical empty map. Host registry binding stays external.
+0x2b59620	c6::plot_yield::Property::GetElementSize	tests/player_property_stream.cpp arrays	implemented	-
+0x2b59b70	c6::plot_yield::Property::ValueSize	tests/player_property_stream.cpp arrays	implemented	-
+0x2d40370	c6::plot_yield::Property::Set(bool)	tests/player_property_stream.cpp scalars	implemented	-
+0x2d40380	c6::plot_yield::Property::SetValue(bool)	tests/player_property_stream.cpp scalars	implemented	Replaces the low byte only.
+0x2d4cee0	c6::plot_yield::Property::Set(int64_t)	tests/player_property_stream.cpp scalars	implemented	-
+0x2d4cef0	c6::plot_yield::Property::Set(uint64_t)	tests/player_property_stream.cpp scalars	implemented	-
+0x2d4cf00	c6::plot_yield::Property::Set(const char*)	tests/player_property_stream.cpp arrays	implemented	Type and modifiers update even when payload assignment is skipped.
+0x2d4cf20	c6::plot_yield::Property::SetValue(int64_t)	tests/player_property_stream.cpp scalars	implemented	-
+0x2d4cf40	c6::plot_yield::Property::SetValue(uint64_t)	tests/player_property_stream.cpp scalars	implemented	-
+0x2d4cf60	c6::plot_yield::Property::SetValue(const char*, Hash)	tests/player_property_stream.cpp arrays	implemented	Rejects oversized strings locally. Allocation failure branch has no forced failure test.
+0x2d4d000	c6::plot_yield::Property::SetValue(Hash, Hash, string, Hash)	tests/player_property_stream.cpp arrays	implemented	Owned byte storage. Local guard rejects excessive counts and mismatched buffers.
+0x2d4d020	c6::plot_yield::Property::SetFlags	tests/player_property_stream.cpp arrays	implemented	ORs the high byte only.

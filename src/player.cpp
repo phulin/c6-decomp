@@ -20,6 +20,7 @@
 #include "c6/training.hpp"
 #include "c6/message_stream.hpp"
 #include "c6/player_stream.hpp"
+#include "c6/player_property_stream.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -121,7 +122,7 @@ visibility::Instance& Player::EditVisibility(visibility::Manager& manager) {
 const plot_yield::PropertyMap& Player::GetDynamicProperties() const { return properties; }
 
 // Linux XP2 RVA 0x2421870
-plot_yield::PropertyMap& Player::EditDynamicProperties() { return properties; }
+plot_yield::PropertyMap& Player::EditDynamicProperties() { return PlayerPropertyStream{*this}.Edit(); }
 
 // Linux XP2 RVA 0x2b32de0
 std::shared_ptr<modifiers::ModifierObject> Player::GetModifierObject() const {

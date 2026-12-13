@@ -83,7 +83,8 @@ truncated input and the values that follow the arrays.
 The Linux host writes untyped attributes in two tables. The built-in
 adapter reads and writes the scalar table as 32-bit key and value pairs,
 and requires an empty array table. The typed property adapter supports
-inline scalar values and nested maps. City saves request names and emit
+inline scalar values, [selected arrays](player_property_stream.md) and
+nested maps. City saves request names and emit
 empty key names without a host name registry. Plots use bare hashes.
 The reader retains hashes and skips the optional names. The city and plot
 checks cover these encodings with synthetic data.

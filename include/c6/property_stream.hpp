@@ -6,12 +6,16 @@
 
 namespace c6::message_stream {
 
-// Host serialization adapters. The city and unit writers request names,
-// while plots use bare hashes. No host name registry is attached here.
-enum class PropertyKeys { hashes, empty_names };
+// The optional host manager resolves names for option 1 and registers incoming
+// names independently of the numeric key saved in the stream.
+struct PropertyNames {
+    std::function<std::string(std::uint32_t)> find{};
+    std::function<void(const char*)> register_key{};
+};
+enum class PropertyKeys { hashes, empty_names, names };
 
-void WriteProperties(std::ostream&, const plot_yield::PropertyMap&, PropertyKeys);
-void ReadProperties(std::istream&, plot_yield::PropertyMap&);
+void WriteProperties(std::ostream&, const plot_yield::PropertyMap&, PropertyKeys, const PropertyNames& = {});
+void ReadProperties(std::istream&, plot_yield::PropertyMap&, const PropertyNames& = {});
 void WriteAttributes(std::ostream&, const plot_yield::PropertyMap&);
 void ReadAttributes(std::istream&, plot_yield::PropertyMap&);
 

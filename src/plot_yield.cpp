@@ -236,14 +236,14 @@ const PropertyMap* Property::AsMap() const {
 // Linux XP2 RVA 0x206fd60
 void Property::Set(Index value) {
     type = 2;
-    bits = (bits & 0xffffffff00000000ULL) | static_cast<Hash>(value);
-    flags = 0;
-    entries.reset();
+    modifiers = 0;
+    SetValue(value);
 }
 
 // Linux XP2 RVA 0x24295b0
 void Property::Clear() {
-    *this = {};
+    type = modifiers = 0;
+    ClearValue();
 }
 
 // Linux XP2 RVA 0x2bc8d80

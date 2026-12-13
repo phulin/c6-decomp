@@ -35,7 +35,7 @@ struct UnitStream {
     std::function<const UnitExperience&(const StartingUnit&)> experience{};
 
     // Optional host adapters for Record::properties when the property manager
-    // has no registered names and the map contains only inline integers.
+    // has no registered names. Merge live movement and lifetime fields on save.
     static void WriteScalarProperties(std::ostream&, const StartingUnit&, const movement::Unit&);
     static void ReadScalarProperties(std::istream&, StartingUnit&);
 

@@ -30,7 +30,8 @@ and feature arrays, then creation and unlock rows. The version 15 instance
 includes damage, a typed property map, keyed yields, adjacency mirrors,
 Great Person points in Q8 and the remaining modifiers and flags.
 The instance operator omits appeal changes and the deletion flag. The
-property adapter handles scalar and nested maps, skips optional key names
+[property adapter](player_property_stream.md) handles scalars, selected arrays
+and nested maps, skips optional key names
 on input and emits empty names on output.
 
 The [roster reload rules](initialization.md#reloading-a-populated-roster)

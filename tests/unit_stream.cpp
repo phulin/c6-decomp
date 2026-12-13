@@ -447,16 +447,23 @@ void scalar_properties() {
     u.properties[0xa281ca07].Set(3);
     u.levy_start = 42;
     u.properties[4] = {3, 0x81234567};
+    u.properties[5].Set("Camp");
     std::stringstream data;
     Stream::WriteScalarProperties(data, u, m);
     u.properties.clear();
     Stream::ReadScalarProperties(data, u);
-    check(u.properties.at(4).bits == 0x81234567 && u.properties.at(0xa281ca07).AsInt() == 16 &&
+    check(u.properties.at(4).bits == 0x81234567 && u.properties.at(5).bytes == std::string("Camp", 5) &&
+          u.properties.at(0xa281ca07).AsInt() == 16 &&
           u.properties.at(0xa61b2d8c).AsInt() == 42 && data.peek() == EOF, "live unit properties");
     std::stringstream named;
     put(named, 0x80000001u, 1, 2, std::uint16_t{1});
     bool failed = false;
-    try { Stream::ReadScalarProperties(named, u); } catch (const std::invalid_argument&) { failed = true; }
+    try { Stream::ReadScalarProperties(named, u); } catch (const std::runtime_error&) { failed = true; }
+    check(failed, "truncated property key name");
+    std::stringstream registered;
+    put(registered, 0x80000001u, 1, 2, std::uint16_t{1}, 'k', 2, 0, 0, 1);
+    failed = false;
+    try { Stream::ReadScalarProperties(registered, u); } catch (const std::invalid_argument&) { failed = true; }
     check(failed, "nonempty key names require the host");
 }
 

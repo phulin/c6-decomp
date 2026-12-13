@@ -26,10 +26,11 @@ If an archaeologist has a home city, `subscribe_home` must restore its callback.
 
 Five nested calls use ordered stream bindings. Supply the combat modifiers,
 rock band, espionage, attributes and final properties in both directions.
-For properties, `WriteScalarProperties` and `ReadScalarProperties` support
-inline 32-bit integer values with empty key names. The writer assumes an
-attached property manager. Supply a host implementation for named keys,
-nested maps, arrays and other types. The archive registration hook can
+For properties, `WriteScalarProperties` and `ReadScalarProperties` use the
+[shared typed map](player_property_stream.md), including selected arrays
+and nested maps. The writer overlays live unit values and emits empty key
+names. Supply an alternative callback for nonempty key names.
+The archive registration hook can
 observe the ID change. Host dirty-wrapper history, map membership and native iteration order after
 changes to promotion class tables remain outside this implementation.
 

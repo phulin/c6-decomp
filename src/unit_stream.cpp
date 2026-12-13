@@ -5,6 +5,7 @@
 #include "c6/espionage.hpp"
 #include "c6/message_stream.hpp"
 #include "c6/promotions.hpp"
+#include "c6/property_stream.hpp"
 #include "c6/string_stream.hpp"
 #include "c6/training.hpp"
 #include "c6/unit_activation.hpp"
@@ -110,29 +111,13 @@ void UnitStream::WriteScalarProperties(std::ostream& out, const Unit& u, const M
     merge(0xb16c65f9, u.lifespan);
     merge(0xa61b2d8c, u.levy_start);
     merge(0x22d3a66a, u.levy_duration);
-    if (!values.empty()) put(out, 0x80000001u);
-    put(out, Hash(values.size()));
-    for (const auto& [key, value] : values) {
-        if ((value.type != 2 && value.type != 3) || value.flags || value.entries)
-            throw std::invalid_argument("unsupported unit property");
-        put(out, key, std::uint16_t{}, value.type, std::uint16_t{}, 0u, 0u, Hash(value.bits));
-    }
+    wire::WriteProperties(out, values, wire::PropertyKeys::empty_names);
 }
 
 void UnitStream::ReadScalarProperties(std::istream& in, Unit& u) {
-    const auto header = take<Hash>(in);
-    const bool named = header == 0x80000001u;
-    if (!named && (header >> 31)) throw std::invalid_argument("unsupported unit property header");
-    auto count = named ? take<Hash>(in) : header;
-    u.properties.clear();
-    for (; count; --count) {
-        const auto key = take<Hash>(in);
-        if (named && take<std::uint16_t>(in)) throw std::invalid_argument("named unit property");
-        const auto type = take<std::uint16_t>(in);
-        if ((type != 2 && type != 3) || take<std::uint16_t>(in) || take<Hash>(in) || take<Hash>(in))
-            throw std::invalid_argument("unsupported unit property");
-        u.properties[key] = {type, take<Hash>(in)};
-    }
+    wire::ReadProperties(in, u.properties, {.register_key = [](const char*) {
+        throw std::invalid_argument("named unit property");
+    }});
 }
 
 // Linux XP2 RVA 0x2c241d0

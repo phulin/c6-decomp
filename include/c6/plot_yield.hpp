@@ -367,12 +367,40 @@ inline constexpr Hash root_properties = 0x7be9ccd7, improvement_properties = 0xd
 struct Property;
 using PropertyMap = std::map<Hash, Property>;
 
-// Payload is either scalar bits or a reference to a keyed container.
+// Typed variant and its ArrayVariant payload. Raw bytes include any terminator.
+// The low 24 bits of flags hold the element count for array values.
 struct Property {
     std::uint16_t type = 0;
     std::uint64_t bits = 0;
     Hash flags = 0;
     std::shared_ptr<PropertyMap> entries{};
+    std::uint16_t modifiers = 0;
+    Hash element_size = 0;
+    std::string bytes{};
+
+    [[nodiscard]] const char* AsString() const;
+    [[nodiscard]] Hash GetElementCount() const;
+    [[nodiscard]] Hash GetElementSize() const;
+    void Set(bool);
+    void Set(Hash);
+    void Set(float);
+    void Set(std::int64_t);
+    void Set(std::uint64_t);
+    void Set(const char*);
+
+    // Payload operations leave the type and modifiers alone.
+    void ClearValue();
+    void SetValue(bool);
+    void SetValue(Index);
+    void SetValue(Hash);
+    void SetValue(float);
+    void SetValue(std::int64_t);
+    void SetValue(std::uint64_t);
+    void SetValue(const char*, Hash options);
+    void SetValue(Hash width, Hash count, std::string data, Hash options);
+    void SetFlags(Hash);
+    [[nodiscard]] Hash ValueCount() const;
+    [[nodiscard]] Hash ValueSize() const;
 
     [[nodiscard]] Index AsInt() const;
     [[nodiscard]] Hash AsUnsigned() const;

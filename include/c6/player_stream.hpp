@@ -37,6 +37,7 @@ struct PlayerQuestsStream;
 struct PlayerImprovementsStream;
 struct PlayerHeroesStream;
 struct PlayerSpyStream;
+struct PlayerPropertyStream;
 
 // These borrow live state, including GoodyHut::player_goodies. A roster can
 // also be supplied before the player has an activation manager.
@@ -64,6 +65,7 @@ struct PlayerRecords {
     const PlayerSpyStream* spy_stream = nullptr;
     const PlayerQuestsStream* quests_stream = nullptr;
     const PlayerImprovementsStream* improvements_stream = nullptr;
+    const PlayerPropertyStream* property_stream = nullptr;
 };
 
 struct PlayerStream {

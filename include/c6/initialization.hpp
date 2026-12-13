@@ -281,6 +281,8 @@ struct Player : StartingValues {
 
     mutable std::shared_ptr<modifiers::ModifierObject> modifier{};
     plot_yield::PropertyMap properties{};
+    // Optional archive view. The host owns the set and clears it between deltas.
+    std::set<const plot_yield::PropertyMap*>* dirty_properties = nullptr;
     // Borrow the same components used by activation. A missing binding returns
     // null, and read access never constructs a player or fills a manager slot.
     city_transfer::Roster* roster = nullptr;
