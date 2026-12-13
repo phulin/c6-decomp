@@ -30,7 +30,11 @@ struct Component {
     virtual void Uninitialize() {}
 };
 
+struct Game;
+struct RuleManager;
+
 struct UnitRules final : Component {
+    static UnitRules* Get(const RuleManager&);
     Hash last_read_version = 0;
     void Initialize() override;
 
@@ -62,6 +66,7 @@ public:
 };
 
 struct DistrictRules final : Component {
+    static DistrictRules* Get(const RuleManager&);
     Hash last_read_version = 0;
     void Initialize() override;
     void InitializePostLoad() override;
@@ -92,6 +97,7 @@ public:
 };
 
 struct ImprovementRules final : Component {
+    static ImprovementRules* Get(const RuleManager&);
     Hash last_read_version = 0;
     void Initialize() override;
     void InitializePostLoad() override;
@@ -122,6 +128,7 @@ public:
 };
 
 struct YieldRules final : Component {
+    static YieldRules* Get(const RuleManager&);
     Hash last_read_version = 0;
     void Initialize() override;
     void InitializePostLoad() override;
@@ -154,6 +161,7 @@ public:
 };
 
 struct EconomicRules final : Component {
+    static EconomicRules* Get(const RuleManager&);
     Hash last_read_version = 0;
     void Initialize() override;
     void InitializePostLoad() override;
@@ -206,6 +214,7 @@ struct Entry {
 };
 
 struct RuleManager {
+    static RuleManager& Get(Game&);
     std::vector<Entry> entries;
     void Register(const char*, Factory);
     [[nodiscard]] Component* GetRules(Hash) const;
@@ -226,8 +235,6 @@ public:
     virtual ~RuleManager();  // virtual slot 0
     // XP2 declaration 0x2bec650
     static void Create();
-    // XP2 declaration 0x2bec6a0  stock game-access
-    static GameCore::Rules::Manager & Get();
     // XP2 declaration 0x2bec6b0
     static void Set(GameCore::Rules::Manager * pkInstance);
 #endif // XP2 scaffold
@@ -486,23 +493,4 @@ public:
     Instance();
 };
 }
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// Free functions and template instantiations
-    // XP2 declaration 0x2be2c10  stock game-access
-    // DWARF Rules_Districts.cpp:30
-    GameCore::Rules::Districts::Instance & GameCore::Rules::Districts::Get();
-    // XP2 declaration 0x2be2dd0  stock game-access
-    // DWARF Rules_Economic.cpp:63
-    GameCore::Rules::Economic::Instance & GameCore::Rules::Economic::Get();
-    // XP2 declaration 0x2bea8b0  stock game-access
-    // DWARF Rules_Improvement.cpp:60
-    GameCore::Rules::Improvements::Instance & GameCore::Rules::Improvements::Get();
-    // XP2 declaration 0x2bf3fa0  stock game-access
-    // DWARF Rules_Units.cpp:58
-    GameCore::Rules::Units::Instance & GameCore::Rules::Units::Get();
-    // XP2 declaration 0x2bf59f0  stock game-access
-    // DWARF Rules_Yield.cpp:66
-    GameCore::Rules::Yields::Instance & GameCore::Rules::Yields::Get();
 #endif // XP2 scaffold

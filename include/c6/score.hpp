@@ -28,6 +28,24 @@ enum Source : std::uint32_t {
 struct LineItem {
     std::uint32_t flags;
     float multiplier = 1;
+    [[nodiscard]] bool IsBuildings() const;
+    [[nodiscard]] bool IsCities() const;
+    [[nodiscard]] bool IsCivics() const;
+    [[nodiscard]] bool IsConverted() const;
+    [[nodiscard]] bool IsDistricts() const;
+    [[nodiscard]] bool IsEraScore() const;
+    [[nodiscard]] bool IsGoldPerTurn() const;
+    [[nodiscard]] bool IsGreatPeople() const;
+    [[nodiscard]] float GetMultiplier() const;
+    [[nodiscard]] bool IsPillage() const;
+    [[nodiscard]] bool IsPopulation() const;
+    [[nodiscard]] bool IsReligion() const;
+    [[nodiscard]] bool IsScoringScenario1() const;
+    [[nodiscard]] bool IsScoringScenario2() const;
+    [[nodiscard]] bool IsScoringScenario3() const;
+    [[nodiscard]] bool IsTechs() const;
+    [[nodiscard]] bool IsTrade() const;
+    [[nodiscard]] bool IsWonders() const;
 };
 
 struct Category {
@@ -42,6 +60,10 @@ struct PlayerScores {
     std::array<Int, 22> modifiers;
 
     PlayerScores();
+    PlayerScores(const PlayerScores&);
+    PlayerScores(PlayerScores&&) noexcept;
+    PlayerScores& operator=(const PlayerScores&);
+    PlayerScores& operator=(PlayerScores&&) noexcept;
     void Reset();
     [[nodiscard]] Int GetTotalScore() const;
 
@@ -50,14 +72,6 @@ struct PlayerScores {
 public:
     // XP2 declaration 0x299e170
     ~PlayerScores();
-    // XP2 declaration 0x299faa0
-    GameCore::Game::Eras::PlayerScores & operator=(const GameCore::Game::Eras::PlayerScores &);
-    // XP2 declaration 0x299fbe0  stock constructor
-    PlayerScores(const GameCore::Game::Eras::PlayerScores &);
-    // XP2 declaration 0x299ff10  stock constructor
-    PlayerScores(GameCore::Game::Eras::PlayerScores &&);
-    // XP2 declaration 0x29a0090
-    GameCore::Game::Eras::PlayerScores & operator=(GameCore::Game::Eras::PlayerScores &&);
     // XP2 declaration 0x2994290
     String::Basic GetLogString() const;
     // XP2 declaration 0x29943c0

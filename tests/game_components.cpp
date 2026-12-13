@@ -62,6 +62,25 @@ void rules() {
     version(YieldRules{});
 
     Fixture f;
+    Game game(f.parent, f.resolve);
+    auto& builtin = RuleManager::Get(game);
+    check(&builtin == &game.rules && !UnitRules::Get(builtin), "rule services belong to their game");
+    for (auto* name : {"DISTRICTS", "ECONOMIC", "IMPROVEMENT", "UNITS", "YIELDS"})
+        builtin.Register(name, {});
+    builtin.CreateRules();
+    check(DistrictRules::Get(builtin) && DistrictRules::Get(builtin) == builtin.GetRules(MakeHash("DISTRICTS")),
+          "DISTRICTS rule instance");
+    check(EconomicRules::Get(builtin) && EconomicRules::Get(builtin) == builtin.GetRules(MakeHash("ECONOMIC")),
+          "ECONOMIC rule instance");
+    check(ImprovementRules::Get(builtin) && ImprovementRules::Get(builtin) == builtin.GetRules(MakeHash("IMPROVEMENT")),
+          "IMPROVEMENT rule instance");
+    check(UnitRules::Get(builtin) && UnitRules::Get(builtin) == builtin.GetRules(MakeHash("UNITS")),
+          "UNITS rule instance");
+    check(YieldRules::Get(builtin) && YieldRules::Get(builtin) == builtin.GetRules(MakeHash("YIELDS")),
+          "YIELDS rule instance");
+    builtin.UninitializeRules();
+    check(!UnitRules::Get(builtin), "cleared rule service");
+
     RuleManager rules;
     const auto make = [&](const char* name) { return f.resolve(Group::rule,name); };
     rules.Register(nullptr, {});
@@ -359,11 +378,6 @@ void test_0x2bec2a0() {
 void test_0x2bec650() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2bec650";
-}
-// XP2 test 0x2bec6a0
-void test_0x2bec6a0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bec6a0";
 }
 // XP2 test 0x2bec6b0
 void test_0x2bec6b0() {
@@ -738,29 +752,4 @@ void test_0x26ae910() {
 
 #if 0 // XP2 scaffold
 // Free functions and template instantiations
-// XP2 test 0x2be2c10
-void test_0x2be2c10() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2be2c10";
-}
-// XP2 test 0x2be2dd0
-void test_0x2be2dd0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2be2dd0";
-}
-// XP2 test 0x2bea8b0
-void test_0x2bea8b0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bea8b0";
-}
-// XP2 test 0x2bf3fa0
-void test_0x2bf3fa0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bf3fa0";
-}
-// XP2 test 0x2bf59f0
-void test_0x2bf59f0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bf59f0";
-}
 #endif // XP2 scaffold

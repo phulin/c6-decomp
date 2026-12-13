@@ -8,8 +8,7 @@ namespace c6::city_transfer { struct World; }
 
 namespace c6::victory {
 
-struct TieBreaker {
-    score::LineItem item;
+struct TieBreaker : score::LineItem {
     Id priority;
     [[nodiscard]] Id GetTieBreakerPriority() const;
 
@@ -41,40 +40,24 @@ public:
     uint32 GetTypeHash() const;
     // XP2 declaration 0x231e2e0
     const char * GetTypeName() const;
-    // XP2 declaration 0x2b7c6f0  stock definition
-    bool IsBuildings() const;
     // XP2 declaration 0x226def0
     void SetIsBuildings(bool buildings);
     // No separate body
     const char * GetCategory() const;
     // XP2 declaration 0x22172a0
     void SetCategory(const char * category);
-    // XP2 declaration 0x2b7c5d0  stock definition
-    bool IsCities() const;
     // XP2 declaration 0x226df00
     void SetIsCities(bool cities);
-    // XP2 declaration 0x2b7c5e0  stock definition
-    bool IsCivics() const;
     // XP2 declaration 0x226df10
     void SetIsCivics(bool civics);
-    // XP2 declaration 0x2b7c700  stock definition
-    bool IsConverted() const;
     // XP2 declaration 0x226df20
     void SetIsConverted(bool converted);
-    // XP2 declaration 0x2b7c5f0  stock definition
-    bool IsDistricts() const;
     // XP2 declaration 0x226df30
     void SetIsDistricts(bool districts);
-    // XP2 declaration 0x2b7c6e0  stock definition
-    bool IsEraScore() const;
     // XP2 declaration 0x226df40
     void SetIsEraScore(bool eraScore);
-    // XP2 declaration 0x2b7c670  stock definition
-    bool IsGoldPerTurn() const;
     // XP2 declaration 0x226df50
     void SetIsGoldPerTurn(bool goldPerTurn);
-    // XP2 declaration 0x2b7c600  stock definition
-    bool IsGreatPeople() const;
     // XP2 declaration 0x226df60
     void SetIsGreatPeople(bool greatPeople);
     // No separate body
@@ -83,54 +66,34 @@ public:
     uint32 GetLineItemTypeHash() const;
     // XP2 declaration 0x22172c0
     void SetLineItemType(const char * lineItemType);
-    // XP2 declaration 0x2b7c5c0  stock definition
-    float GetMultiplier() const;
     // XP2 declaration 0x226df80
     void SetMultiplier(float multiplier);
     // No separate body
     const char * GetName() const;
     // XP2 declaration 0x2217300
     void SetName(const char * name);
-    // XP2 declaration 0x2b7c660  stock definition
-    bool IsPillage() const;
     // XP2 declaration 0x226df90
     void SetIsPillage(bool pillage);
-    // XP2 declaration 0x2b7c610  stock definition
-    bool IsPopulation() const;
     // XP2 declaration 0x226dfb0
     void SetIsPopulation(bool population);
-    // XP2 declaration 0x2b7c620  stock definition
-    bool IsReligion() const;
     // XP2 declaration 0x226dfd0
     void SetIsReligion(bool religion);
     // No separate body
     bool IsScaleByCost() const;
     // XP2 declaration 0x226dff0
     void SetIsScaleByCost(bool scaleByCost);
-    // XP2 declaration 0x2b7c680  stock definition
-    bool IsScoringScenario1() const;
     // XP2 declaration 0x226e010
     void SetIsScoringScenario1(bool scoringScenario1);
-    // XP2 declaration 0x2b7c6a0  stock definition
-    bool IsScoringScenario2() const;
     // XP2 declaration 0x226e030
     void SetIsScoringScenario2(bool scoringScenario2);
-    // XP2 declaration 0x2b7c6c0  stock definition
-    bool IsScoringScenario3() const;
     // XP2 declaration 0x226e050
     void SetIsScoringScenario3(bool scoringScenario3);
-    // XP2 declaration 0x2b7c630  stock definition
-    bool IsTechs() const;
     // XP2 declaration 0x226e070
     void SetIsTechs(bool techs);
     // XP2 declaration 0x226e090
     void SetTieBreakerPriority(int32 tieBreakerPriority);
-    // XP2 declaration 0x2b7c650  stock definition
-    bool IsTrade() const;
     // XP2 declaration 0x226e0a0
     void SetIsTrade(bool trade);
-    // XP2 declaration 0x2b7c640  stock definition
-    bool IsWonders() const;
     // XP2 declaration 0x226e0c0
     void SetIsWonders(bool wonders);
     // No separate body

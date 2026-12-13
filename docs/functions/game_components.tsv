@@ -43,9 +43,12 @@ rva	implementation	test	status	limits
 0x2b53260	c6::components::PlayerSlot::GetInstance	tests/game_components.cpp base	implemented	Per-game slot. Player component factories stay deferred.
 0x2b532a0	c6::components::PlayerSlot::HasInstance	tests/game_components.cpp base	implemented	Per-game singleton slot.
 0x2b532b0	c6::components::PlayerSlot::SetInstance	tests/game_components.cpp base	implemented	Per-game slot. Player component factories stay deferred.
+0x2be2c10	c6::components::DistrictRules::Get	tests/game_components.cpp rules	implemented	Game-scoped rule instance.
+0x2be2dd0	c6::components::EconomicRules::Get	tests/game_components.cpp rules	implemented	Game-scoped rule instance.
 0x2be2e50	c6::components::EconomicRules::Initialize	tests/game_components.cpp rules	implemented	Reset the unsigned last read version.
 0x2be2e60	c6::components::EconomicRules::InitializePostLoad	tests/game_components.cpp rules	implemented	Empty native body.
 0x2be51e0	c6::components::EconomicRules::GetGoldPerPlayerForEmergency	tests/eras.cpp TestEmergencyGold	implemented	Live world era and supplied whole gold rate. Returns signed Q8.
+0x2bea8b0	c6::components::ImprovementRules::Get	tests/game_components.cpp rules	implemented	Game-scoped rule instance.
 0x2bec2c0	c6::components::RuleManager::Initialize	tests/game_components.cpp rules	implemented	-
 0x2bec2e0	c6::components::RuleManager::Uninitialize	tests/game_components.cpp rules	implemented	-
 0x2bec2f0	c6::components::RuleManager::CreateRules	tests/game_components.cpp rules	implemented	-
@@ -54,7 +57,10 @@ rva	implementation	test	status	limits
 0x2bec3b0	c6::components::RuleManager::UninitializeRules	tests/game_components.cpp rules	implemented	-
 0x2bec430	c6::components::RuleManager::GetRules	tests/game_components.cpp rules	implemented	-
 0x2bec560	c6::components::RuleManager::Register	tests/game_components.cpp rules	implemented	-
+0x2bec6a0	c6::components::RuleManager::Get	tests/game_components.cpp rules	implemented	Game-scoped rule instance.
+0x2bf3fa0	c6::components::UnitRules::Get	tests/game_components.cpp rules	implemented	Game-scoped rule instance.
 0x2bf4030	c6::components::UnitRules::Initialize	tests/game_components.cpp rules	implemented	Zeroes the rule version word.
+0x2bf59f0	c6::components::YieldRules::Get	tests/game_components.cpp rules	implemented	Game-scoped rule instance.
 0x2d52050	c6::initialization::MessageHandle::MessageHandle (empty)	tests/game_components.cpp message_handles	implemented	-
 0x2d52060	c6::initialization::MessageHandle::MessageHandle (ID and signal)	tests/game_components.cpp message_handles	implemented	Non-owning signal pointer.
 0x2d52070	c6::initialization::MessageHandle::~MessageHandle	tests/game_components.cpp message_handles	implemented	Signal must outlive subscribed handles.

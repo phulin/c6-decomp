@@ -45,6 +45,60 @@ std::span<const Category> StandardCategories() {
     return categories;
 }
 
+// Linux XP2 RVA 0x2b7c6f0
+bool LineItem::IsBuildings() const { return (flags & buildings) != 0; }
+
+// Linux XP2 RVA 0x2b7c5d0
+bool LineItem::IsCities() const { return (flags & cities) != 0; }
+
+// Linux XP2 RVA 0x2b7c5e0
+bool LineItem::IsCivics() const { return (flags & civics) != 0; }
+
+// Linux XP2 RVA 0x2b7c700
+bool LineItem::IsConverted() const { return (flags & converted) != 0; }
+
+// Linux XP2 RVA 0x2b7c5f0
+bool LineItem::IsDistricts() const { return (flags & districts) != 0; }
+
+// Linux XP2 RVA 0x2b7c6e0
+bool LineItem::IsEraScore() const { return (flags & era_score) != 0; }
+
+// Linux XP2 RVA 0x2b7c670
+bool LineItem::IsGoldPerTurn() const { return (flags & gold_per_turn) != 0; }
+
+// Linux XP2 RVA 0x2b7c600
+bool LineItem::IsGreatPeople() const { return (flags & great_people) != 0; }
+
+// Linux XP2 RVA 0x2b7c5c0
+float LineItem::GetMultiplier() const { return multiplier; }
+
+// Linux XP2 RVA 0x2b7c660
+bool LineItem::IsPillage() const { return (flags & pillage) != 0; }
+
+// Linux XP2 RVA 0x2b7c610
+bool LineItem::IsPopulation() const { return (flags & population) != 0; }
+
+// Linux XP2 RVA 0x2b7c620
+bool LineItem::IsReligion() const { return (flags & religion) != 0; }
+
+// Linux XP2 RVA 0x2b7c680
+bool LineItem::IsScoringScenario1() const { return (flags & scenario1) != 0; }
+
+// Linux XP2 RVA 0x2b7c6a0
+bool LineItem::IsScoringScenario2() const { return (flags & scenario2) != 0; }
+
+// Linux XP2 RVA 0x2b7c6c0
+bool LineItem::IsScoringScenario3() const { return (flags & scenario3) != 0; }
+
+// Linux XP2 RVA 0x2b7c630
+bool LineItem::IsTechs() const { return (flags & techs) != 0; }
+
+// Linux XP2 RVA 0x2b7c650
+bool LineItem::IsTrade() const { return (flags & trade) != 0; }
+
+// Linux XP2 RVA 0x2b7c640
+bool LineItem::IsWonders() const { return (flags & wonders) != 0; }
+
 // Linux XP2 RVA 0x2b7bdd0
 Scoring::Scoring(const Player& owner) : player(owner), cached_turn(-1), cached_score(0) {}
 
@@ -73,8 +127,8 @@ Int Scoring::GetCategoryScore(std::size_t index) const {
     Int total = 0;
     if (category.multiplier > 0) {
         for (const auto& item : category.items) {
-            if (item.multiplier > 0)
-                total = Add(total, Weighted(GetRawScore(item), item.multiplier));
+            if (item.GetMultiplier() > 0)
+                total = Add(total, Weighted(GetRawScore(item), item.GetMultiplier()));
         }
     }
     return Weighted(total, category.multiplier);
@@ -82,32 +136,31 @@ Int Scoring::GetCategoryScore(std::size_t index) const {
 
 // Linux XP2 RVA 0x2b7c260
 Int Scoring::GetRawScore(const LineItem& item) const {
-    const auto flags = item.flags;
-    if (flags & cities) return player.GetNumCities();
-    if (flags & civics)
+    if (item.IsCities()) return player.GetNumCities();
+    if (item.IsCivics())
         return Required(player.culture).GetNumCivicsCompleted(Required(player.game_culture), true);
-    if (flags & districts) return player.GetNumDistrictsCompleted(true, true);
-    if (flags & great_people) return player.GetNumGreatPeopleEarned();
-    if (flags & population) return player.GetPopulation();
-    if (flags & religion) return player.GetNumBeliefsInReligion();
-    if (flags & techs) return Required(player.techs).GetNumTechsResearched(true);
-    if (flags & wonders) return player.GetNumWonders();
-    if (flags & trade) return player.GetOutgoingRouteCapacity();
-    if (flags & pillage) return player.GetNumtTilesPillaged();
-    if (flags & gold_per_turn) {
+    if (item.IsDistricts()) return player.GetNumDistrictsCompleted(true, true);
+    if (item.IsGreatPeople()) return player.GetNumGreatPeopleEarned();
+    if (item.IsPopulation()) return player.GetPopulation();
+    if (item.IsReligion()) return player.GetNumBeliefsInReligion();
+    if (item.IsTechs()) return Required(player.techs).GetNumTechsResearched(true);
+    if (item.IsWonders()) return player.GetNumWonders();
+    if (item.IsTrade()) return player.GetOutgoingRouteCapacity();
+    if (item.IsPillage()) return player.GetNumtTilesPillaged();
+    if (item.IsGoldPerTurn()) {
         const auto& treasury = Required(player.treasury);
         const auto& inputs = Required(player.gold);
         const Int yield = treasury.GetGoldYield(inputs) >> 8;
         const Int maintenance = treasury.GetTotalMaintenance(inputs) >> 8;
         return yield - maintenance;
     }
-    if (flags & scenario1) return player.GetScoringScenario1();
-    if (flags & scenario2) return player.GetScoringScenario2();
-    if (flags & scenario3) return player.GetScoringScenario3();
-    if ((flags & era_score) && player.major)
+    if (item.IsScoringScenario1()) return player.GetScoringScenario1();
+    if (item.IsScoringScenario2()) return player.GetScoringScenario2();
+    if (item.IsScoringScenario3()) return player.GetScoringScenario3();
+    if (item.IsEraScore() && player.major)
         return player.eras ? player.eras->GetPlayerCurrentScore(player.id) : 0;
-    if (flags & buildings) return player.GetNumBuildingsCompleted();
-    if (flags & converted)
+    if (item.IsBuildings()) return player.GetNumBuildingsCompleted();
+    if (item.IsConverted())
         return player.faith ? player.faith->GetNumForeignCitiesFollowingReligion(true) : 0;
     return 0;
 }
@@ -297,6 +350,18 @@ void Player::ChangeScoringScenario3(Int delta) {
     scenario3 = Add(scenario3, delta);
 }
 
+// Linux XP2 RVA 0x299fbe0
+PlayerScores::PlayerScores(const PlayerScores&) = default;
+
+// Linux XP2 RVA 0x299ff10
+PlayerScores::PlayerScores(PlayerScores&&) noexcept = default;
+
+// Linux XP2 RVA 0x299faa0
+PlayerScores& PlayerScores::operator=(const PlayerScores&) = default;
+
+// Linux XP2 RVA 0x29a0090
+PlayerScores& PlayerScores::operator=(PlayerScores&&) noexcept = default;
+
 // Linux XP2 RVA 0x29941d0
 PlayerScores::PlayerScores() {
     Reset();
@@ -367,22 +432,6 @@ Int Eras::GetMinScoreForExtraEraScore(Int player) const {
 // XP2 pending 0x299e170
 c6::score::PlayerScores::~PlayerScores() {
     throw "TODO: reconstruct 0x299e170";
-}
-// XP2 pending 0x299faa0
-GameCore::Game::Eras::PlayerScores & c6::score::PlayerScores::operator=(const GameCore::Game::Eras::PlayerScores &) {
-    throw "TODO: reconstruct 0x299faa0";
-}
-// XP2 pending 0x299fbe0
-c6::score::PlayerScores::PlayerScores(const GameCore::Game::Eras::PlayerScores &) {
-    throw "TODO: reconstruct 0x299fbe0";
-}
-// XP2 pending 0x299ff10
-c6::score::PlayerScores::PlayerScores(GameCore::Game::Eras::PlayerScores &&) {
-    throw "TODO: reconstruct 0x299ff10";
-}
-// XP2 pending 0x29a0090
-GameCore::Game::Eras::PlayerScores & c6::score::PlayerScores::operator=(GameCore::Game::Eras::PlayerScores &&) {
-    throw "TODO: reconstruct 0x29a0090";
 }
 // XP2 pending 0x2994290
 String::Basic c6::score::PlayerScores::GetLogString() const {

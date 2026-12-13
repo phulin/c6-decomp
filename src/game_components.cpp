@@ -34,6 +34,11 @@ struct RuleService final : Component {
 };
 
 Factory builtin_rule(std::string_view name) {
+    if (name == "DISTRICTS") return [] { return std::make_unique<DistrictRules>(); };
+    if (name == "ECONOMIC") return [] { return std::make_unique<EconomicRules>(); };
+    if (name == "IMPROVEMENT") return [] { return std::make_unique<ImprovementRules>(); };
+    if (name == "UNITS") return [] { return std::make_unique<UnitRules>(); };
+    if (name == "YIELDS") return [] { return std::make_unique<YieldRules>(); };
     if (name == "BUILDINGS") return [] { return std::make_unique<RuleService<rules::buildings::Instance>>(); };
     if (name == "CIVICS") return [] { return std::make_unique<RuleService<rules::civics::Instance>>(); };
     if (name == "CIVILIZATIONS") return [] { return std::make_unique<RuleService<rules::civilizations::Instance>>(); };
@@ -58,6 +63,34 @@ Id Install(std::vector<Entry>& entries, const char* name, Factory create) {
     return static_cast<Id>(entries.size() - 1);
 }
 } // namespace
+
+// Linux XP2 RVA 0x2bec6a0
+RuleManager& RuleManager::Get(Game& game) { return game.rules; }
+
+// Linux XP2 RVA 0x2be2c10
+DistrictRules* DistrictRules::Get(const RuleManager& rules) {
+    return dynamic_cast<DistrictRules*>(rules.GetRules(initialization::MakeHash("DISTRICTS")));
+}
+
+// Linux XP2 RVA 0x2be2dd0
+EconomicRules* EconomicRules::Get(const RuleManager& rules) {
+    return dynamic_cast<EconomicRules*>(rules.GetRules(initialization::MakeHash("ECONOMIC")));
+}
+
+// Linux XP2 RVA 0x2bea8b0
+ImprovementRules* ImprovementRules::Get(const RuleManager& rules) {
+    return dynamic_cast<ImprovementRules*>(rules.GetRules(initialization::MakeHash("IMPROVEMENT")));
+}
+
+// Linux XP2 RVA 0x2bf3fa0
+UnitRules* UnitRules::Get(const RuleManager& rules) {
+    return dynamic_cast<UnitRules*>(rules.GetRules(initialization::MakeHash("UNITS")));
+}
+
+// Linux XP2 RVA 0x2bf59f0
+YieldRules* YieldRules::Get(const RuleManager& rules) {
+    return dynamic_cast<YieldRules*>(rules.GetRules(initialization::MakeHash("YIELDS")));
+}
 
 // Linux XP2 RVA 0x2be2ca0
 void DistrictRules::Initialize() { last_read_version = 0; }
@@ -550,10 +583,6 @@ c6::components::RuleManager::~RuleManager() {
 void c6::components::RuleManager::Create() {
     throw "TODO: reconstruct 0x2bec650";
 }
-// XP2 pending 0x2bec6a0
-GameCore::Rules::Manager & c6::components::RuleManager::Get() {
-    throw "TODO: reconstruct 0x2bec6a0";
-}
 // XP2 pending 0x2bec6b0
 void c6::components::RuleManager::Set(GameCore::Rules::Manager * pkInstance) {
     throw "TODO: reconstruct 0x2bec6b0";
@@ -862,24 +891,4 @@ GameCore::Rules::Units::Shared::Instance::Instance() {
 
 #if 0 // XP2 scaffold
 // Free functions and template instantiations
-// XP2 pending 0x2be2c10
-GameCore::Rules::Districts::Instance & GameCore::Rules::Districts::Get() {
-    throw "TODO: reconstruct 0x2be2c10";
-}
-// XP2 pending 0x2be2dd0
-GameCore::Rules::Economic::Instance & GameCore::Rules::Economic::Get() {
-    throw "TODO: reconstruct 0x2be2dd0";
-}
-// XP2 pending 0x2bea8b0
-GameCore::Rules::Improvements::Instance & GameCore::Rules::Improvements::Get() {
-    throw "TODO: reconstruct 0x2bea8b0";
-}
-// XP2 pending 0x2bf3fa0
-GameCore::Rules::Units::Instance & GameCore::Rules::Units::Get() {
-    throw "TODO: reconstruct 0x2bf3fa0";
-}
-// XP2 pending 0x2bf59f0
-GameCore::Rules::Yields::Instance & GameCore::Rules::Yields::Get() {
-    throw "TODO: reconstruct 0x2bf59f0";
-}
 #endif // XP2 scaffold

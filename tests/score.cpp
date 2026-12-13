@@ -12,6 +12,44 @@ void Check(bool condition, const char* message) {
     if (!condition) throw std::runtime_error(message);
 }
 
+void TestLineItems() {
+    for (unsigned i = 0; i < 32; ++i) {
+        const auto mask = 1u << i;
+        const LineItem item{mask, -0.375f};
+        Check(item.GetMultiplier() == -0.375f, "signed line multiplier");
+        Check(item.IsBuildings() == (mask == buildings), "IsBuildings");
+        Check(item.IsCities() == (mask == cities), "IsCities");
+        Check(item.IsCivics() == (mask == civics), "IsCivics");
+        Check(item.IsConverted() == (mask == converted), "IsConverted");
+        Check(item.IsDistricts() == (mask == districts), "IsDistricts");
+        Check(item.IsEraScore() == (mask == era_score), "IsEraScore");
+        Check(item.IsGoldPerTurn() == (mask == gold_per_turn), "IsGoldPerTurn");
+        Check(item.IsGreatPeople() == (mask == great_people), "IsGreatPeople");
+        Check(item.IsPillage() == (mask == pillage), "IsPillage");
+        Check(item.IsPopulation() == (mask == population), "IsPopulation");
+        Check(item.IsReligion() == (mask == religion), "IsReligion");
+        Check(item.IsScoringScenario1() == (mask == scenario1), "IsScoringScenario1");
+        Check(item.IsScoringScenario2() == (mask == scenario2), "IsScoringScenario2");
+        Check(item.IsScoringScenario3() == (mask == scenario3), "IsScoringScenario3");
+        Check(item.IsTechs() == (mask == techs), "IsTechs");
+        Check(item.IsTrade() == (mask == trade), "IsTrade");
+        Check(item.IsWonders() == (mask == wonders), "IsWonders");
+    }
+    PlayerScores original;
+    original.points = {-1, 0, 6};
+    original.modifiers.front() = 19;
+    original.modifiers.back() = -42;
+    PlayerScores copy(original), assigned;
+    assigned = original;
+    const auto* storage = copy.points.data();
+    PlayerScores moved(std::move(copy)), received;
+    received = std::move(assigned);
+    Check(moved.points.data() == storage && moved.points.data() != original.points.data() &&
+        moved.points == original.points && moved.modifiers == original.modifiers, "score copy and move");
+    Check(received.points == original.points && received.points.data() != original.points.data() &&
+        received.modifiers == original.modifiers, "score assignment");
+}
+
 struct Fixture {
     c6::civics::GameCulture rules;
     c6::civics::PlayerCulture culture{rules};
@@ -334,6 +372,7 @@ void TestEraState() {
 
 int main() {
     try {
+        TestLineItems();
         TestOpening();
         TestWeights();
         TestEmpire();
@@ -354,26 +393,6 @@ int main() {
 void test_0x299e170() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x299e170";
-}
-// XP2 test 0x299faa0
-void test_0x299faa0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x299faa0";
-}
-// XP2 test 0x299fbe0
-void test_0x299fbe0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x299fbe0";
-}
-// XP2 test 0x299ff10
-void test_0x299ff10() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x299ff10";
-}
-// XP2 test 0x29a0090
-void test_0x29a0090() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x29a0090";
 }
 // XP2 test 0x2994290
 void test_0x2994290() {
