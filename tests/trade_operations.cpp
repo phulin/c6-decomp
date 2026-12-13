@@ -315,6 +315,13 @@ void continuation() {
 
 void recorded_trip() {
     Fixture f;
+    f.routes.effects.has_new_path = {};
+    f.routes.effects.find_path = {};
+    f.routes.base_range = 8;
+    for (unsigned i = 0; i < f.geometry.GetPlotCount(); ++i) f.source.revealed.insert(i);
+    f.routes.DoTurnActivate(0);
+    check(f.routes.HasExistingPath(home, local) && *f.routes.GetExistingPath(home, local) == f.path,
+          "idle refresh computes the archived outbound path");
     auto request = f.request();
     check(f.actor.CanStart(request), "archived setup admission");
     constexpr Int positions[] = {1,1,2,3,4,3,2,1,0,1,2,3,4,3,2,1,0,1,2,3,4,3,2,1,0};

@@ -1346,7 +1346,8 @@ void PathNode::PushChild(const PathNode& child) {
 }
 
 // Local storage for the normal and partial node grids. Keep addresses stable.
-TwoLayer::TwoLayer(Grid grid, Execution host) : execution(host) {
+TwoLayer::TwoLayer(Grid grid, Execution host, PathCallbacks* delegates)
+    : execution(host), callbacks(delegates) {
     if (grid.width < 1 || grid.height < 1 || grid.width > 32768 || grid.height > 32768) {
         throw std::invalid_argument("Pathfinder dimensions must fit signed node coordinates");
     }
@@ -1358,7 +1359,8 @@ TwoLayer::TwoLayer(Grid grid, Execution host) : execution(host) {
             normal_nodes.push_back({static_cast<std::int16_t>(x), static_cast<std::int16_t>(y)});
         }
     }
-    partial_nodes = normal_nodes;
+    if (callbacks) heuristic = nullptr;
+    else partial_nodes = normal_nodes;
 }
 
 // Linux XP2 RVA 0x294aab0
@@ -1464,6 +1466,7 @@ PathNode& TwoLayer::GetPartialMoveNode(PlotCoord p) {
 
 // Linux XP2 RVA 0x29455e0
 bool TwoLayer::PathNodeAdd(const PathNode& node, int32_t event) {
+    if (callbacks) return true;
     const auto to = node.location();
     if (static_cast<uint32_t>(event) > 1 || node.remaining_q8 <= 0 || path.PathDest(to)) {
         return true;
@@ -1556,12 +1559,21 @@ PathNode* TwoLayer::Pop() {
     return result;
 }
 
+int32_t TwoLayer::cost(PathNode& parent, PathNode& child) {
+    return callbacks ? callbacks->PathCost(parent, child) : path.PathCost(parent, child);
+}
+
+void TwoLayer::added(PathNode* parent, PathNode& child, int32_t event) {
+    if (callbacks) callbacks->PathAdd(parent, child, event);
+    else path.PathAdd(parent, child, event);
+}
+
 // Linux XP2 RVA 0x2a515b0
 void TwoLayer::UpdateParents(PathNode& start) {
     for (auto* parent = &start; parent; parent = Pop()) {
         for (const auto packed : parent->children) {
             auto& child = normal({packed >> 8, packed & 255});
-            const auto known = AddClamped(parent->known_q8, path.PathCost(*parent, child));
+            const auto known = AddClamped(parent->known_q8, cost(*parent, child));
             if (known < child.known_q8 && parent->parent != &child) {
                 child.known_q8 = known;
                 child.total_q8 = AddClamped(known, q8(child.heuristic));
@@ -1569,7 +1581,7 @@ void TwoLayer::UpdateParents(PathNode& start) {
                 if (child.status == PathNode::Status::open) {
                     UpdateOpenNode(child);
                 }
-                path.PathAdd(parent, child, 3);
+                added(parent, child, 3);
                 Push(child);
             }
         }
@@ -1578,8 +1590,8 @@ void TwoLayer::UpdateParents(PathNode& start) {
 
 // Linux XP2 RVA 0x2a51150
 void TwoLayer::LinkChild(PathNode& parent, PathNode& child) {
-    const auto known = AddClamped(parent.known_q8, path.PathCost(parent, child));
-    path.PathAdd(&parent, child, 5);
+    const auto known = AddClamped(parent.known_q8, cost(parent, child));
+    added(&parent, child, 5);
     if (child.status != PathNode::Status::unseen) {
         parent.PushChild(child);
         if (known >= child.known_q8) {
@@ -1590,9 +1602,9 @@ void TwoLayer::LinkChild(PathNode& parent, PathNode& child) {
         child.total_q8 = AddClamped(known, q8(child.heuristic));
         if (child.status == PathNode::Status::open) {
             UpdateOpenNode(child);
-            path.PathAdd(&parent, child, 1);
+            added(&parent, child, 1);
         } else {
-            path.PathAdd(&parent, child, 2);
+            added(&parent, child, 2);
             UpdateParents(child);
         }
         return;
@@ -1603,7 +1615,7 @@ void TwoLayer::LinkChild(PathNode& parent, PathNode& child) {
         ? (path.*heuristic)(child.location(), path.destination, subtract(known, parent.known_q8))
         : 0;
     child.total_q8 = AddClamped(known, q8(child.heuristic));
-    path.PathAdd(&parent, child, 4);
+    added(&parent, child, 4);
     AddToOpen(child);
     parent.PushChild(child);
 }
@@ -1613,7 +1625,7 @@ void TwoLayer::CreateChildren(PathNode& parent) {
     const auto visit = [&](PlotCoord p) {
         if (isValid(p)) {
             auto& child = normal(p);
-            if (path.PathValid(&parent, child)) {
+            if (callbacks ? callbacks->PathValid(&parent, child) : path.PathValid(&parent, child)) {
                 LinkChild(parent, child);
             }
         }
@@ -1628,10 +1640,13 @@ void TwoLayer::CreateChildren(PathNode& parent) {
             return;
         }
     }
-    const auto count = path.PathNodeExtraChildrenCount(parent);
+    const auto count = callbacks ? callbacks->PathNodeExtraChildrenCount(parent)
+                                 : path.PathNodeExtraChildrenCount(parent);
     for (int32_t i = 0; i < count; ++i) {
         PlotCoord exit;
-        if (!path.PathNodeGetExtraChildren(parent, i, exit)) {
+        const bool found = callbacks ? callbacks->PathNodeGetExtraChildren(parent, i, exit)
+                                     : path.PathNodeGetExtraChildren(parent, i, exit);
+        if (!found) {
             throw std::logic_error("Portal exits changed during path generation");
         }
         visit(exit);
@@ -1650,23 +1665,30 @@ int32_t TwoLayer::Step() {
             last_node = nullptr;
         }
     }
-    return last_node ? static_cast<int32_t>(path.PathDest(last_node->location())) : -1;
+    if (!last_node) return -1;
+    return callbacks ? callbacks->PathDest(last_node->location()) : path.PathDest(last_node->location());
 }
 
 // Linux XP2 RVA 0x2947500
 void PathSearch::PathUninitialize() const {}
 
-// Partial. Formation callback configuration.
+// Partial. Formation and single-layer trade callback configurations.
 // Linux XP2 RVA 0x2a50940
-bool TwoLayer::GenerateInstancePath(const PathFormation& input, PlotCoord from, PlotCoord to,
+bool TwoLayer::GenerateInstancePath(const PathFormation* input, PlotCoord from, PlotCoord to,
                                     uint32_t flags, bool reuse) {
     reuse = reuse && !force_reset && from == path.origin && flags == path.flags;
     path.destination = to;
     path.origin = from;
     path.flags = flags;
-    path.PathInitialize(input);
+    if (callbacks) callbacks->PathInitialize();
+    else if (input) path.PathInitialize(*input);
+    else throw std::invalid_argument("Missing pathfinder callbacks");
+    const auto finish = [&] {
+        if (callbacks) callbacks->PathUninitialize();
+        else path.PathUninitialize();
+    };
     if (!isValid(from)) {
-        path.PathUninitialize();
+        finish();
         return false;
     }
     if (!reuse) {
@@ -1691,23 +1713,24 @@ bool TwoLayer::GenerateInstancePath(const PathFormation& input, PlotCoord from, 
         root.total_q8 = AddClamped(root.known_q8, q8(root.heuristic));
         open.push_back(&root);
         PathNodeAdd(root, 1);
-        (void)path.PathValid(nullptr, root);
-        path.PathAdd(nullptr, root, 0);
+        if (callbacks) callbacks->PathValid(nullptr, root);
+        else (void)path.PathValid(nullptr, root);
+        added(nullptr, root, 0);
     }
-    if (!path.PathDestValid(to, true)) {
-        path.PathUninitialize();
+    if (!(callbacks ? callbacks->PathDestValid(to) : path.PathDestValid(to, true))) {
+        finish();
         return false;
     }
     if (isValid(to) && normal(to).status == PathNode::Status::closed) {
         last_node = &normal(to);
-        path.PathUninitialize();
+        finish();
         return true;
     }
     int32_t result;
     do {
         result = Step();
     } while (result == 0);
-    path.PathUninitialize();
+    finish();
     return result != -1;
 }
 

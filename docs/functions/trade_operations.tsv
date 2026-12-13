@@ -7,7 +7,7 @@ rva	implementation	test	status	limits
 0x29518b0	c6::trade_operations::Resources::GetIndex	tests/trade_operations.cpp parameters	implemented	Loaded resource definitions in collection order.
 0x29548f0	c6::trade_operations::Resources::GetTypeIndex	tests/trade_operations.cpp parameters	implemented	Loaded resource definitions in collection order.
 0x2c071a0	c6::trade::Manager::PlunderTrader	tests/trade_operations.cpp plunder_gold	implemented	Dense yield definitions, supplied non-gold weight, combat modifier, notification and signal callbacks.
-0x2c08270	c6::trade::Manager::FindPotentialRouteDestinations	tests/trade_operations.cpp admission	implemented	City centers identify their working city. Supply cities in native iteration order and path queries.
+0x2c08270	c6::trade::Manager::FindPotentialRouteDestinations	tests/trade_operations.cpp admission	implemented	City centers identify their working city. Supply cities in native iteration order and initialized search inputs.
 0x2c487d0	c6::trade::Unit::IsImmuneToPlunder	tests/trade_operations.cpp plunder_admission	implemented	-
 0x2c487f0	c6::trade::Unit::IncrementPlunderImmunity	tests/trade_operations.cpp plunder_admission	implemented	-
 0x2c48810	c6::trade::Unit::DecrementPlunderImmunity	tests/trade_operations.cpp plunder_admission	implemented	-

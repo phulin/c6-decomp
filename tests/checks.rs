@@ -154,6 +154,8 @@ cpp_checks!(great_activation);
 cpp_checks!(relics);
 cpp_checks!(village);
 cpp_checks!(trade);
+cpp_checks!(trade_paths);
+cpp_checks!(trade_requirements);
 cpp_checks!(trade_operations);
 
 #[test]

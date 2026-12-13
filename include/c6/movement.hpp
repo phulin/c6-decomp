@@ -435,6 +435,21 @@ struct PathFormation {
     std::uint32_t unit_limit;
 };
 
+// Alternate delegates for the shared Instance search. With no delegates the
+// two-layer formation callbacks and partial movement nodes remain enabled.
+struct PathCallbacks {
+    virtual ~PathCallbacks() = default;
+    virtual void PathInitialize() = 0;
+    virtual void PathUninitialize() = 0;
+    virtual bool PathValid(PathNode*, PathNode&) = 0;
+    virtual std::int32_t PathCost(PathNode&, PathNode&) = 0;
+    virtual bool PathAdd(PathNode*, PathNode&, std::int32_t event) = 0;
+    virtual bool PathDest(PlotCoord) const = 0;
+    virtual bool PathDestValid(PlotCoord) const = 0;
+    virtual std::int32_t PathNodeExtraChildrenCount(const PathNode&) const = 0;
+    virtual bool PathNodeGetExtraChildren(const PathNode&, std::int32_t, PlotCoord&) const = 0;
+};
+
 // The node arrays own every link, including the chain borrowed by CopyPath.
 // Configure queries for the active formation, layer and final destination.
 struct TwoLayer {
@@ -443,7 +458,7 @@ struct TwoLayer {
         bool core_executing;
     };
 
-    explicit TwoLayer(Grid grid, Execution execution);
+    explicit TwoLayer(Grid grid, Execution execution, PathCallbacks* delegates = nullptr);
     TwoLayer(const TwoLayer&) = delete;
     TwoLayer& operator=(const TwoLayer&) = delete;
     Execution execution;
@@ -466,8 +481,12 @@ struct TwoLayer {
 
     bool GeneratePath(const PathFormation&, PlotCoord from, PlotCoord to,
                       std::uint32_t flags, bool reuse);
-    bool GenerateInstancePath(const PathFormation&, PlotCoord from, PlotCoord to,
+    bool GenerateInstancePath(const PathFormation* input, PlotCoord from, PlotCoord to,
                               std::uint32_t flags, bool reuse);
+    bool GenerateInstancePath(const PathFormation& input, PlotCoord from, PlotCoord to,
+                              std::uint32_t flags, bool reuse) {
+        return GenerateInstancePath(&input, from, to, flags, reuse);
+    }
     [[nodiscard]] bool isValid(PlotCoord) const;
     [[nodiscard]] std::int32_t xRange(std::int32_t x) const;
     [[nodiscard]] std::int32_t yRange(std::int32_t y) const;
@@ -485,6 +504,9 @@ struct TwoLayer {
     std::int32_t Step();
 
 private:
+    PathCallbacks* callbacks;
+    std::int32_t cost(PathNode& parent, PathNode& child);
+    void added(PathNode* parent, PathNode& child, std::int32_t event);
     const Formation* data = nullptr;
     std::vector<PathNode> normal_nodes, partial_nodes;
     std::list<PathNode*> open;

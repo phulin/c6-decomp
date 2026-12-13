@@ -362,12 +362,16 @@ void recorded_trip() {
         path.push_back(g.map.GetPlotIndex(p));
     u.plot = g.cities[0].plot = path.front();
     g.cities[1].plot = path.back();
-    f.p.revealed = {path.front(), path.back()};
+    // Synthetic open land and visibility. Only the endpoints enter the search.
+    for (unsigned i = 0; i < g.map.GetPlotCount(); ++i) f.p.revealed.insert(i);
+    g.base_range = 8;
     f.p.capacity = 1;
     g.base_duration = 20;
     g.era_change = 0;
-    g.effects.find_path = [&](CityID, CityID) { return path; };
-    check(g.StartRoute(u, home, local, -1), "domestic route starts");
+    g.effects.find_path = {};
+    g.effects.has_new_path = {};
+    check(g.StartRoute(u, home, local, -1) && *g.GetExistingPath(home, local) == path,
+          "computed domestic path agrees with archived outbound steps");
     MakeTradeRoute op{path.front(), path.back(), 1};
     constexpr Int positions[] = {1,1,2,3,4,3,2,1,0,1,2,3,4,3,2,1,0,1,2,3,4,3,2,1,0};
     bool complete = false;

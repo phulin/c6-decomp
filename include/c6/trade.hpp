@@ -2,6 +2,7 @@
 
 #include "c6/geometry.hpp"
 #include "c6/growth.hpp"
+#include "c6/trade_paths.hpp"
 
 #include <array>
 #include <cstdint>
@@ -18,7 +19,6 @@ struct CityYields;
 
 namespace c6::trade {
 
-using Int = std::int32_t;
 using CityID = WorkerCityID;
 using Path = std::vector<Int>;
 using Amounts = std::vector<Int>; // Raw signed Q8 by yield index.
@@ -102,6 +102,11 @@ struct Graph {
     Int CountIncomingRoutes(CityID city) const;
     Int CountOutgoingRoutesYield(Manager& game, CityID city, Int yield) const;
     Int CountIncomingRoutesYield(Manager& game, CityID city, Int yield) const;
+    void SubmitJob(JobSet&, PathfinderCachingJob&);
+    void RunJobs(JobSet&);
+    void WaitForJobs(JobSet&);
+    void AddPathToCity(CityID from, CityID to, const Path& path);
+    const Path* GetPathToCity(CityID from, CityID to) const;
     void UpdatePaths(Manager& game, CityID from, Int owner);
     void UpdatePathsFromCity(Manager& game, CityID city);
 };
@@ -126,6 +131,12 @@ struct Features {
 struct Plot {
     Int owner = -1, road = -1, buildable_road = -1;
     bool pillaged = false, water = false, multiple_domains = false;
+    bool mountain = false, impassable = false, trade_embark = false;
+    Int danger = 0, movement_cost = 0;
+    CityID district_city = no_city;
+    // Domain mask when plot city attributes supply domains, sea 1 and land 4.
+    std::optional<unsigned> domains{};
+    std::optional<Nodes> portal{};
 };
 
 struct LocalPlot {
@@ -186,6 +197,20 @@ struct Player {
     bool barbarian = false;
     Int anyone_trade_to_favor = 0, anyone_plunder_favor = 0;
 
+    bool human = false;
+    Int extra_range = 0, extra_land = 0, extra_water = 0;
+    Int forbid_domestic_land = 0, forbid_international_land = 0;
+    std::set<Int> embarkable_units{};
+    std::function<void()> range_changed{};
+
+    Int GetRouteRange(Int base) const;
+    Int GetLandRangeRefuel(Int base) const;
+    Int GetWaterRangeRefuel(Int base) const;
+    void ChangeExtraRouteRange(Int delta);
+    void ChangeExtraLandRangeRefuel(Int delta);
+    void ChangeExtraWaterRangeRefuel(Int delta);
+    bool IsForbidLandRouteDomestic() const;
+    bool IsForbidLandRouteInternational() const;
     void ChangeAnyoneTradeToFavor(Int delta);
     Int GetAnyoneTradeToFavor() const;
     void ChangeAnyonePlunderFavor(Int delta);
@@ -233,6 +258,21 @@ struct Manager {
     Graph graph{};
     std::deque<Route> temporary{};
     Effects effects{};
+    Int base_range = 0, land_refuel = 0, water_refuel = 0;
+    std::optional<Int> trader_type{};
+    mutable Movement movement{};
+
+    Movement& PathFinders() const;
+    const Plot* Tile(PlotCoord location) const;
+    Int GetTraderUnitType() const;
+    bool IsWaterRouteAllowed(Int owner) const;
+    bool IsLandRouteAllowed(Int owner, PlotCoord destination) const;
+    Int GetLandTileRange(Int owner) const;
+    Int GetWaterTileRange(Int owner) const;
+    const Path* GetExistingPath(CityID from, CityID to) const;
+    bool HasExistingPath(CityID from, CityID to) const;
+    bool HasNewPath(CityID from, CityID to) const;
+    bool FindNewPath(CityID from, CityID to, Path& path) const;
 
     void DoTurnActivate(Int owner);
     void UpdatePathsForIdleTrader(const Unit& unit);

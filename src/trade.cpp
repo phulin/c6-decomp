@@ -301,20 +301,6 @@ Int Graph::CountIncomingRoutesYield(Manager& game, CityID city, Int yield) const
     return total;
 }
 
-// Partial. Serial pathfinder branch. TestPath supplies the native search result.
-// Linux XP2 RVA 0x2bfb180
-void Graph::UpdatePaths(Manager& game, CityID from, Int owner) {
-    if (owner == -1 || !city(game, from)) return;
-    for (const auto& target : game.cities) {
-        if (!game.players.at(target.key.owner).alive || target.key == from) continue;
-        auto* edge = EditEdge(from, target.key);
-        if (!edge) edge = AddEdge(from, target.key);
-        if (!edge || edge->active || !game.effects.test_path) continue;
-        if (auto nodes = game.effects.test_path(from, target.key))
-            edge->AddNewPathFromCacheResult(game.map, *nodes);
-    }
-}
-
 // Linux XP2 RVA 0x2bfb130
 void Graph::UpdatePathsFromCity(Manager& game, CityID from) {
     UpdatePaths(game, from, from.owner);
@@ -428,7 +414,7 @@ bool Manager::IsRouteAllowed(CityID from, CityID to, bool ignore_capacity) const
 
 // Linux XP2 RVA 0x2c08110
 bool Manager::HasAnyPath(CityID from, CityID to) const {
-    return graph.GetPath(from, to) || (effects.has_new_path && effects.has_new_path(from, to));
+    return HasExistingPath(from, to) || HasNewPath(from, to);
 }
 
 // Linux XP2 RVA 0x2c07e00
@@ -486,7 +472,11 @@ void Manager::DestroyTempRoute(const Route& route) {
 bool Manager::StartRoute(Unit& unit, CityID from, CityID to, Int resource) {
     auto* destination = city(*this, to);
     if (!city(*this, from) || !destination || !CanStartRouteWithResource(from, to, resource)) return false;
-    if (!graph.GetPath(from, to)) graph.AddPath(from, to, effects.find_path(from, to));
+    if (!HasExistingPath(from, to)) {
+        Path path;
+        FindNewPath(from, to, path);
+        graph.AddPathToCity(from, to, path);
+    }
     Route route;
     const Int id = next_id;
     next_id = add(next_id, 1);
@@ -499,7 +489,7 @@ bool Manager::StartRoute(Unit& unit, CityID from, CityID to, Int resource) {
         if (effects.finalizing) effects.finalizing(*temp);
         DestroyTempRoute(*temp);
     }
-    if (auto* path = graph.GetPath(from, to)) UpdateCitiesAlongPath(*path, from.owner, 1);
+    if (auto* path = graph.GetPathToCity(from, to)) UpdateCitiesAlongPath(*path, from.owner, 1);
     if (players.at(from.owner).immediate_post) offer_post(*this, *destination, from.owner);
     if (effects.started) effects.started(route);
     return true;
@@ -565,7 +555,7 @@ void Manager::CleanupRemovedRoute(const Route& route, bool relocate, Int reason)
     const auto from = route.origin, to = route.destination;
     if (!valid(from) || !valid(to)) return;
     auto& player = players.at(from.owner);
-    const auto* path = graph.GetPath(from, to);
+    const auto* path = graph.GetPathToCity(from, to);
     if (path) UpdateCitiesAlongPath(*path, from.owner, -1);
     if (effects.resource) effects.resource(route.resource, to, from);
     auto it = std::ranges::find_if(player.units, [&](const Unit& u) { return u.key.id == route.trader.id; });
@@ -709,11 +699,8 @@ void Manager::CountTransportationFeaturesAlongPath(const Path& path, Int owner,
 Int Manager::CalculateOriginYieldFromPath(CityID from, CityID to, Int yield) const {
     if (from.owner == -1 || to.owner == -1) return 0;
     Path found;
-    auto* path = graph.GetPath(from, to);
-    if (!path && effects.find_path) {
-        found = effects.find_path(from, to);
-        path = &found;
-    }
+    auto* path = GetExistingPath(from, to);
+    if (!path && FindNewPath(from, to, found)) path = &found;
     Features f;
     if (path) CountTransportationFeaturesAlongPath(*path, from.owner, f, false);
     const auto length = path ? static_cast<Int>(path->size()) : 0;

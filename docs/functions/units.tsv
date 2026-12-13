@@ -141,11 +141,11 @@ rva	implementation	test	status	limits
 0x2a0d4a0	c6::Processor::NeedsUpdate	tests/turn.cpp test_phase_reports	implemented	-
 0x2a0d4b0	c6::Processor::SetNeedsUpdate	tests/turn.cpp test_phase_reports	implemented	-
 0x2a0d4c0	c6::Processor::NeedsTurnAdvance	tests/turn.cpp test_completion_delivery	implemented	-
-0x2a50940	c6::movement::TwoLayer::GenerateInstancePath	tests/movement.cpp CheckGeneratedPaths	partial	Formation callbacks only. Excludes alternate generic delegate configurations.
-0x2a50d70	c6::movement::TwoLayer::Step	tests/movement.cpp CheckPathExpansion	implemented	Formation callbacks and stable world queries.
+0x2a50940	c6::movement::TwoLayer::GenerateInstancePath	tests/movement.cpp CheckGeneratedPaths	partial	Formation and trade callback configurations. Other delegate configurations untested.
+0x2a50d70	c6::movement::TwoLayer::Step	tests/movement.cpp CheckPathExpansion	implemented	Formation or trade callbacks and stable world queries.
 0x2a50de0	c6::movement::TwoLayer::GetBest	tests/movement.cpp CheckPathOrder	implemented	-
-0x2a50eb0	c6::movement::TwoLayer::CreateChildren	tests/movement.cpp CheckPathExpansion	implemented	Formation callbacks with stable portal exits.
-0x2a51150	c6::movement::TwoLayer::LinkChild	tests/movement.cpp CheckPathPropagation, CheckGeneratedPaths	implemented	Formation cost and add events. Optional heuristic.
+0x2a50eb0	c6::movement::TwoLayer::CreateChildren	tests/movement.cpp CheckPathExpansion	implemented	Formation or trade callbacks with stable portal exits.
+0x2a51150	c6::movement::TwoLayer::LinkChild	tests/movement.cpp CheckPathPropagation, CheckGeneratedPaths	implemented	Formation or trade cost and add events. Optional heuristic.
 0x2a51490	c6::movement::PathNode::PushChild	tests/movement.cpp CheckPathOrder	implemented	Coordinates truncate to eight bits each.
 0x2a514d0	c6::movement::TwoLayer::UpdateOpenNode	tests/movement.cpp CheckPathOrder	implemented	Requires open node.
 0x2a515b0	c6::movement::TwoLayer::UpdateParents	tests/movement.cpp CheckPathPropagation	implemented	Resolved edge queries and retained packed child links.
