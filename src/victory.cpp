@@ -121,7 +121,7 @@ bool DefeatUnit::IsDead(std::int32_t combat_max_hit_points) const {
     return damage >= GetMaxDamage(combat_max_hit_points);
 }
 
-// Linux XP2 RVA 0x237d3e0
+// Linux XP2 RVA 0x237d3e0 (includes 0x2400440)
 bool PlayerDefaultDefeat::OnInitialize(Id owner, std::span<const std::string_view> unit_names,
                                       DefeatArguments arguments) {
     owner_ = owner;
@@ -141,7 +141,7 @@ bool PlayerDefaultDefeat::OnInitialize(Id owner, std::span<const std::string_vie
     return true;
 }
 
-// Linux XP2 RVA 0x237d810
+// Linux XP2 RVA 0x237d810 (includes 0x2400670, 0x2400680, 0x24006c0)
 std::int32_t PlayerDefaultDefeat::Test(const DefeatRoster* subject) const {
     if (owner_ == none) {
         return 3;
@@ -306,7 +306,7 @@ bool VictoryManager::InitializeGlobalDefeats() {
     return true;
 }
 
-// Linux XP2 RVA 0x2a32420
+// Linux XP2 RVA 0x2a32420 (includes 0x2a34460)
 bool VictoryManager::InitializePlayer(const Player& player) {
     if (effects_.world_builder || player.barbarian || player.free_cities) {
         return true;
@@ -446,7 +446,7 @@ bool VictoryManager::SetWinningTeam(Id team, Id victory) {
     return true;
 }
 
-// Linux XP2 RVA 0x2a337c0
+// Linux XP2 RVA 0x2a337c0 (includes 0x295c8e0)
 void VictoryManager::HandleTeamVictory(Id team, Id victory) {
     if (static_cast<std::uint32_t>(victory) >= effects_.victories.size() ||
         (effects_.victories[victory].requires_multiple_teams && !MultipleTeams(std::nullopt))) {
@@ -467,7 +467,7 @@ void VictoryManager::HandleTeamVictory(Id team, Id victory) {
     effects_.Report(Event::TeamWon, GetWinningTeam(), victory);
 }
 
-// Linux XP2 RVA 0x2a32df0
+// Linux XP2 RVA 0x2a32df0 (includes 0x295c6c0, 0x2a34710, 0x2a34720, 0x2a34730)
 void VictoryManager::HandlePlayerDefeat(Id player, Id defeat) {
     const auto* subject = effects_.GetValidPlayer(player);
     if (!subject || static_cast<std::uint32_t>(defeat) >= effects_.defeats.size()) {

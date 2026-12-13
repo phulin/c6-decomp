@@ -21,6 +21,7 @@ inline constexpr std::uint32_t fortify_hash = 0xd3a6f7e8;
 void SetFortifyTurns(skip_turn::Operations&, std::int32_t turns);
 
 // Per invocation of the operation manager's Continue, separate from the unit.
+// Linux XP2 RVA 0x2da3200 (default member initialization)
 struct ProcessingData {
     std::int32_t steps = 0;
     std::int32_t eta = 0;

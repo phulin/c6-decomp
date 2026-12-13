@@ -34,6 +34,7 @@ struct UnitDecision {
     bool formation_moved = false;
 };
 
+// Linux XP2 RVA 0x27a9f20 (default member initialization)
 struct UnitCounts {
     std::uint32_t total = 0;
     std::uint32_t movable = 0;

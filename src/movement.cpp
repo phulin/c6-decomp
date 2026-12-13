@@ -62,6 +62,7 @@ bool requires_embark(const Plot& plot) {
     return plot.water && !(plot.has_city_attributes && plot.city_domain_valid);
 }
 
+// Linux XP2 RVA 0x293e8d0, 0x293eb30
 template <class Query>
 int32_t formation_moves(const Formation& formation, const Units& units, int32_t initial,
                         Query query) {
@@ -109,6 +110,7 @@ void require_members(const Formation& formation, const Units& units) {
 
 }  // namespace
 
+// Linux XP2 RVA 0x26b1030
 bool Grid::IsAdjacentPlotCoord(PlotCoord first, PlotCoord second) const {
     for (int32_t direction = 0; direction < 6; ++direction) {
         if (Map::GetAdjacentPlotCoord(first, direction, width, height, wrap_x, wrap_y) == second) {
@@ -118,6 +120,7 @@ bool Grid::IsAdjacentPlotCoord(PlotCoord first, PlotCoord second) const {
     return false;
 }
 
+// Linux XP2 RVA 0x2bc9510
 int32_t Plot::GetMovementCost(int32_t city_cost) const {
     if (city) {
         return city_cost;
@@ -141,64 +144,77 @@ Values Step::CostValues(int32_t exit, ZoneOfControl selector) const & {
     return {formation, &from, &to, moves.base, moves.maximum_q8, moves.remaining_q8, exit, selector};
 }
 
+// Linux XP2 RVA 0x2945e70
 void Values::ChangeRegularCost(int32_t delta_q8) {
     regular_q8 = add(regular_q8, delta_q8);
 }
 
+// Linux XP2 RVA 0x2945ee0
 void Values::ChangeToPlotExitCost(int32_t delta_q8) {
     to_plot_exit_q8 = add(to_plot_exit_q8, delta_q8);
 }
 
+// Linux XP2 RVA 0x2945e80
 void Values::UpdateHardMinimumCost(int32_t cost_q8) {
     hard_minimum_q8 = std::max(hard_minimum_q8, cost_q8);
 }
 
+// Linux XP2 RVA 0x2945eb0
 void Values::UpdateSoftMaximumCost(int32_t cost_q8) {
     soft_maximum_q8 = std::min(soft_maximum_q8, cost_q8);
 }
 
+// Linux XP2 RVA 0x2945de0
 int32_t Values::GetFinalCost() const {
     const auto cost = std::max(std::min(regular_q8, soft_maximum_q8), hard_minimum_q8);
     return cost > 0 ? cost : q8(1);
 }
 
+// Linux XP2 RVA 0x2945ef0
 int32_t Values::GetToPlotExitCost() const {
     return to_plot_exit_q8;
 }
 
+// Linux XP2 RVA 0x2bed3b0
 bool Step::IsRiverCrossing() const {
     return !from.water && !to.water && !from.city && !to.city && river_in_direction;
 }
 
+// Linux XP2 RVA 0x2bed460
 bool Step::IsBridgeBetweenPlots() const {
     return IsRiverCrossing() && usable(from) && from.route->bridged
         && usable(to) && to.route->bridged;
 }
 
+// Linux XP2 RVA 0x2bed5a0
 void Step::ToPlotCity(Values& values) const {
     if (to.city) {
         values.UpdateSoftMaximumCost(q8(parameters.city_cost));
     }
 }
 
+// Linux XP2 RVA 0x2bed5f0
 void Step::ToPlotTerrain(Values& values) const {
     if (to.terrain_cost) {
         values.ChangeRegularCost(q8(ignore.terrain ? 1 : *to.terrain_cost));
     }
 }
 
+// Linux XP2 RVA 0x2bed680
 void Step::ToPlotFeature(Values& values) const {
     if (to.feature_change && !ignore.feature) {
         values.ChangeRegularCost(q8(*to.feature_change));
     }
 }
 
+// Linux XP2 RVA 0x2bed700
 void Step::ToPlotImprovement(Values& values) const {
     if (to.improvement_change) {
         values.ChangeRegularCost(q8(*to.improvement_change));
     }
 }
 
+// Linux XP2 RVA 0x2bed760
 void Step::AlongRoute(Values& values) const {
     if (!usable(to) || !usable(from) || (IsRiverCrossing() && !IsBridgeBetweenPlots())
         || !from.route->cost || !to.route->cost) {
@@ -209,12 +225,14 @@ void Step::AlongRoute(Values& values) const {
     values.UpdateSoftMaximumCost(route_q8(destination > source ? destination : source));
 }
 
+// Linux XP2 RVA 0x2bed890
 void Step::CrossingRiver(Values& values) const {
     if (IsRiverCrossing() && !ignore.rivers) {
         values.ChangeRegularCost(q8(parameters.river_cost));
     }
 }
 
+// Linux XP2 RVA 0x2bed8f0
 void Step::CrossingPortal(Values& values) const {
     if (!grid.IsAdjacentPlotCoord(to.location, from.location) && portal_has_exit) {
         values.ChangeRegularCost(q8(parameters.portal_cost));
@@ -233,18 +251,21 @@ void Step::CrossShore(Values& values) const {
     }
 }
 
+// Linux XP2 RVA 0x2bed9f0
 void Step::Embarking(Values& values) const {
     if (can_embark && requires_embark(to) && !from.water) {
         CrossShore(values);
     }
 }
 
+// Linux XP2 RVA 0x2bedbb0
 void Step::Disembarking(Values& values) const {
     if (can_embark && requires_embark(from) && !to.water) {
         CrossShore(values);
     }
 }
 
+// Linux XP2 RVA 0x2949850
 void Step::ApplyMovementRules(Values& values) const {
     ToPlotCity(values);
     ToPlotTerrain(values);
@@ -2456,14 +2477,17 @@ int32_t Unit::GetMaxMoves() const {
     return total;
 }
 
+// Linux XP2 RVA 0x213cc90
 int32_t Unit::GetMovesRemaining() const {
     return remaining_q8;
 }
 
+// Linux XP2 RVA 0x2c27930
 bool Unit::CanMove() const {
     return GetMovesRemaining() > 0;
 }
 
+// Linux XP2 RVA 0x2c27b50
 bool Unit::HasMoved() const {
     return GetMovesRemaining() < q8(GetMaxMoves());
 }
@@ -2488,10 +2512,12 @@ bool Unit::HasAttacked() const {
     return GetAttacksRemaining() < GetMaxNumAttacks();
 }
 
+// Linux XP2 RVA 0x2c27780
 bool Unit::MovementDisabledThisTurn() const {
     return HasAttacked() && move_after_attacking <= 0;
 }
 
+// Linux XP2 RVA 0x2c27740
 int32_t Unit::GetMovementMovesRemaining() const {
     return MovementDisabledThisTurn() ? 0 : remaining_q8;
 }
@@ -2549,18 +2575,22 @@ int32_t Formation::GetBaseMoves(const Units& units, int32_t /*requested_domain*/
     return GetFormationsMoves(units, &Unit::GetBaseMoves, -1);
 }
 
+// Linux XP2 RVA 0x293d160
 int32_t Formation::GetMaxMoves(const Units& units) const {
     return formation_moves(*this, units, 9001, [](const Unit& unit) { return unit.GetMaxMoves(); });
 }
 
+// Linux XP2 RVA 0x213d320
 int32_t Formation::GetMovesRemaining() const {
     return remaining_q8;
 }
 
+// Linux XP2 RVA 0x293d100
 bool Formation::CanMove() const {
     return remaining_q8 > 0;
 }
 
+// Linux XP2 RVA 0x293d4d0, 0x293d590, 0x293d6d0, 0x293d830
 Ignores Formation::GetIgnores(const Units& units, int32_t terrain, int32_t feature) const {
     return {
         ignores(*this, units, [terrain](const Unit& unit) { return unit.GetIgnoreTerrain(terrain); }),
@@ -2648,6 +2678,7 @@ void Player::UpdateAttributes(Id id, Reporter& reports) {
     }
 }
 
+// Linux XP2 RVA 0x2c277f0
 bool Player::ChangeUnitMovesRemaining(Id id, int32_t delta_q8, Reporter& reports) {
     auto& unit = units.at(id);
     const auto updated = std::max(0, add(unit.remaining_q8, delta_q8));
@@ -2668,6 +2699,7 @@ bool Player::ChangeUnitMovesRemaining(Id id, int32_t delta_q8, Reporter& reports
     return true;
 }
 
+// Linux XP2 RVA 0x293cf50
 void Player::ChangeFormationMovesRemaining(Id id, int32_t delta_q8, Reporter& reports) {
     auto& group = formations.at(id);
     require_members(group, units);
@@ -2684,11 +2716,13 @@ void Player::ChangeFormationMovesRemaining(Id id, int32_t delta_q8, Reporter& re
     UpdateAttributes(id, reports);
 }
 
+// Linux XP2 RVA 0x293cef0
 void Player::SetHasMovedIntoZOC(Id id, bool moved, Reporter& reports) {
     formations.at(id).moved_into_zoc = moved;
     reports.Send({EventType::formation_zoc, id, moved});
 }
 
+// Linux XP2 RVA 0x26af6c0
 void Player::RestoreUnitMovement(Id id, Reporter& reports) {
     auto& unit = units.at(id);
     const auto maximum = q8(unit.GetMaxMoves());
@@ -2701,6 +2735,7 @@ void Player::RestoreUnitMovement(Id id, Reporter& reports) {
         && (unit.activity != 0x5ff1bbdf || unit.can_heal_after_action);
 }
 
+// Linux XP2 RVA 0x26af7d0
 void Player::RestoreFormationMovement(Id id, Reporter& reports) {
     auto& group = formations.at(id);
     require_members(group, units);
@@ -2710,6 +2745,7 @@ void Player::RestoreFormationMovement(Id id, Reporter& reports) {
     RestoreMovement(id, reports);
 }
 
+// Linux XP2 RVA 0x293d190
 void Player::RestoreMovement(Id id, Reporter& reports) {
     auto& group = formations.at(id);
     require_members(group, units);
@@ -2730,6 +2766,7 @@ void Player::RestoreMovement(Id id, Reporter& reports) {
     }
 }
 
+// Linux XP2 RVA 0x2c27d40
 void Player::FinishUnitMoves(Id id, Reporter& reports) {
     auto& unit = units.at(id);
     const auto formation = unit.formation;
@@ -2744,6 +2781,7 @@ void Player::FinishUnitMoves(Id id, Reporter& reports) {
     UpdateAttributes(*formation, reports);
 }
 
+// Linux XP2 RVA 0x293d350
 void Player::FinishFormationMoves(Id id, Reporter& reports) {
     auto& group = formations.at(id);
     require_members(group, units);
