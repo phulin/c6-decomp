@@ -138,6 +138,10 @@ void requests() {
           "single location");
     check(xp2::CoastalRaid::Register(registry, f.world) && registry.SlotCount() == 2 &&
           dynamic_cast<xp2::CoastalRaid*>(registry.GetHandler(1)), "XP2 replaces base");
+    registry.Uninitialize();
+    registry.Initialize();
+    registry.RegisterAvailable({.coastal_raid = &f.world});
+    check(dynamic_cast<xp2::CoastalRaid*>(registry.GetHandler(1)), "shared registry replaces base raid");
     check(CoastalRaid::MakeRequest(registry, center, request) && request.runtime_id == 1 &&
           request.parameters->target == center && request.flags == 17, "typed request");
     const auto target = f.site.location;

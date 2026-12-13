@@ -4,6 +4,7 @@
 #include "c6/archaeology.hpp"
 #include "c6/builder.hpp"
 #include "c6/builder_operations.hpp"
+#include "c6/coastal_raid.hpp"
 #include "c6/culture_operations.hpp"
 #include "c6/found_religion.hpp"
 #include "c6/harvest.hpp"
@@ -204,13 +205,13 @@ Id Registry::GetTimeToComplete(Id index, const ops::Manager& actor) const {
 void Registry::RegisterAvailable(const Worlds& worlds) {
     using namespace religious_units;
     ops::MoveTo::Register(*this);
-    if (worlds.movement) {
-        movement_operations::MoveToUnit::Register(*this, *worlds.movement);
-        movement_operations::SwapUnits::Register(*this, *worlds.movement);
-    }
+    if (worlds.movement) movement_operations::MoveToUnit::Register(*this, *worlds.movement);
+    movement_operations::RouteTo::Register(*this);
+    if (worlds.movement) movement_operations::SwapUnits::Register(*this, *worlds.movement);
     movement_operations::Embark::Register(*this);
     movement_operations::Disembark::Register(*this);
     if (worlds.ranged) ranged_operations::RangeAttack::Register(*this, *worlds.ranged);
+    if (worlds.coastal_raid) coastal_raid::CoastalRaid::Register(*this, *worlds.coastal_raid);
     if (worlds.teleport) teleport_operations::ReBase::Register(*this, *worlds.teleport);
     if (worlds.cities) found_city::FoundCity::Register(*this, *worlds.cities);
     if (worlds.founding) FoundReligion::Register(*this, *worlds.founding);
@@ -224,6 +225,7 @@ void Registry::RegisterAvailable(const Worlds& worlds) {
         apostle_operations::ConvertBarbarians::Register(*this, *worlds.apostles);
     }
     if (worlds.archaeology) archaeology::Register(*this, *worlds.archaeology);
+    if (worlds.movement) movement_operations::WaitFor::Register(*this, *worlds.movement);
     if (worlds.build) {
         builder::BuildImprovement::Register(*this, *worlds.build);
         builder::BuildImprovementAdjacent::Register(*this, *worlds.build, worlds.routes);
@@ -255,14 +257,17 @@ void Registry::RegisterAvailable(const Worlds& worlds) {
         culture_operations::DesignatePark::Register(*this, worlds.culture->SharedParks());
     }
     if (worlds.spies) {
+        spy_operations::xp1::SpyCounterspy::Register(*this, *worlds.spies);
         spy_operations::xp1::SpyGainSources::Register(*this, *worlds.spies);
         spy_operations::xp1::SpyListeningPost::Register(*this, *worlds.spies);
         spy_operations::xp1::SpySabotageProduction::Register(*this, *worlds.spies);
         spy_operations::xp1::SpySiphonFunds::Register(*this, *worlds.spies);
         spy_operations::xp1::SpyStealTechBoost::Register(*this, *worlds.spies);
+        spy_operations::xp1::SpyTravelNewCity::Register(*this, *worlds.spies);
     }
     if (worlds.rest) rest_repair::Alert::Register(*this, *worlds.rest);
     if (worlds.religious) religious_actions::ReligiousHeal::Register(*this, *worlds.religious);
+    if (worlds.coastal_raid) coastal_raid::xp2::CoastalRaid::Register(*this, *worlds.coastal_raid);
     if (worlds.pillage) unit_pillage::Pillage::Register(*this, *worlds.pillage);
     if (worlds.spread) xp2::SpreadReligion::Register(*this, *worlds.spread);
     if (worlds.culture) culture_operations::TourismBomb::Register(*this, *worlds.culture);

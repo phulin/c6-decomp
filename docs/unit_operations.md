@@ -17,7 +17,8 @@ its queue and retains shared parameter objects across request copies.
    component registration or call `RegisterAvailable` directly with the
    borrowed gameplay worlds. Move To,
    [Embark and Disembark](movement_operations.md), Skip Turn and Sleep need
-   no additional worlds. Bind `movement` for Move To Unit and Swap Units.
+   no additional worlds. Route To also registers and rejects admission.
+   Bind `movement` for Move To Unit, Wait For and Swap Units.
    Other implemented choices include [Fortify, Rest Repair, Heal and Alert](rest_repair.md),
    [Found City](found_city.md), [Found Religion](found_religion.md),
    [Spread Religion and Remove Heresy](religious_units.md),
@@ -25,7 +26,7 @@ its queue and retains shared parameter objects across request copies.
    [Build Improvement](builder.md), [forests, routes and adjacent improvements](builder_operations.md),
    [Harvest Resource and Remove Feature](harvest.md),
    [Pillage and Repair including routes](unit_pillage.md),
-   [Range Attack](ranged_operations.md), [Re-Base and teleport](teleport_operations.md),
+   [Range Attack](ranged_operations.md), [Coastal Raid](coastal_raid.md), [Re-Base and teleport](teleport_operations.md),
    [Make Trade Route](trade_operations.md), [parks and concerts](culture_operations.md),
    [spy operations](spy_operations.md) and [Religious Heal](religious_actions.md).
    The helper installs the available final implementations in the relative

@@ -137,8 +137,6 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
         effects.aftermath = [](auto&, auto, auto) {};
         registry.Initialize();
         registry.RegisterAvailable({.spies = &missions});
-        xp1::SpyTravelNewCity::Register(registry, missions);
-        xp1::SpyCounterspy::Register(registry, missions);
         registry.Bind(ctx);
     }
 

@@ -144,8 +144,6 @@ struct Fixture : ops::Effects, mv::Reporter {
         }
         handlers.Initialize();
         handlers.RegisterAvailable({.movement = &world});
-        RouteTo::Register(handlers);
-        WaitFor::Register(handlers, world);
         handlers.Bind(a.context);
         handlers.Bind(b.context);
     }
