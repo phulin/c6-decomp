@@ -48,10 +48,14 @@ array and call `Configuration::UpdatePlayerLists` after external changes.
   of the cached participants. Fallback searches all slots for statuses
   0 or 5, then a slot outside statuses 0, 1, 3, 4 and 5. Only the final
   refresh adds newly filled slots to the participant list.
-* World Builder editing bypasses random resolution. Otherwise
-  `RandomResolution` supplies the leader pool, per-participant resolver and
-  city-state resolver. All calls run even after a failed choice. The host
-  owns any random draws in those callees.
+* World Builder editing bypasses random resolution. Otherwise pass
+  `LeaderSetup::Resolution()` for [leader and city-state selection](leader_setup.md)
+  on the gameplay stream. A caller can also provide its own `RandomResolution`
+  callbacks. All calls run even after a failed choice.
+* Run `LeaderSetup::ResolveDependentValues` when requested by the host.
+  It sets the starting year and turn, applies participant defaults, resolves
+  hidden players and fills missing teams. Each resolution call precedes
+  new-game initialization and is independent of the others.
 
 ## Map generation
 

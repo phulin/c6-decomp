@@ -45,6 +45,8 @@ inline constexpr Hash none = 0xffffffffu;
 inline constexpr Hash major = 0x253718b0, barbarian = 0xd959ec24, free_cities = 0x04e6b0a0;
 inline constexpr PlotCoord invalid{-9999, -9999};
 
+struct Configuration;
+
 struct Slot {
     Id status = 2;
     Hash civilization = none, leader = none, level = none;
@@ -53,6 +55,17 @@ struct Slot {
     bool alive = false;
     PlotCoord position = invalid;
 
+    // Unset names differ from empty strings in configuration lookups.
+    std::optional<std::string> leader_name{}, civilization_name{}, leader_values{};
+    Hash leader_pool = 0;
+    bool hidden = false, human_required = false;
+
+    void SetLeaderTypeName(const char*);
+    void SetCivilizationTypeName(const char*);
+    void SetSlotStatus(Id, Configuration* owner);
+    void SetHandicapTypeID(Hash, const Configuration&);
+    [[nodiscard]] bool IsHidden() const noexcept;
+    void SetTeam(Id) noexcept;
     [[nodiscard]] Id GetTeam() const noexcept;
     void SetAsAI() noexcept;
     void SetAsHuman() noexcept;
@@ -120,6 +133,17 @@ struct Configuration {
     // Configuration caches differ from the live player manager's lists.
     std::vector<Id> participants{};
     Id city_state_count = -1;
+    std::optional<Id> resolved_start_turn{};
+    std::optional<bool> no_duplicate_leaders{};
+    // The map values are excluded leader names. Absent pools are different from empty ones.
+    std::map<Hash, std::vector<std::string>> leader_pools{};
+    std::vector<std::string> exclude_city_states{};
+
+    [[nodiscard]] bool IsPlayByCloud() const noexcept;
+    [[nodiscard]] bool IsTeamInUse(Id) const noexcept;
+    void UpdateMissingTeams();
+    [[nodiscard]] Hash GetParticipatingPlayerCount(bool majors_only) const noexcept;
+    [[nodiscard]] Hash GetHiddenPlayerCount() const noexcept;
 
     Slot fallback{}; // Shared configuration for indices outside the 64 ordinary slots.
     [[nodiscard]] const Slot& GetPlayerConfiguration(Hash index) const noexcept;

@@ -35,7 +35,7 @@ rva	implementation	test	status	limits
 0x29f5830	c6::initialization::Initializer::InitializeAISystems	tests/initialization.cpp test_ai_and_teams	implemented	AI setup and declaration of war supplied.
 0x29f5a20	c6::initialization::Initializer::InitializeVictoryConditions	tests/initialization.cpp test_ai_and_teams, tests/elimination.cpp test_new_game_defeat	implemented	Live victory requirements or supplied callbacks.
 0x29f5aa0	c6::initialization::Initializer::InitializePlayersFromStartPositions	tests/initialization.cpp test_start_selection, tests/map_generation.cpp test_script_assignment	implemented	Resolved capital lookup. Live units and grants optional. Lua default assignment or host fallback. AI supplied.
-0x29f60c0	c6::initialization::Initializer::InitializeTeams	tests/initialization.cpp test_ai_and_teams	implemented	-
+0x29f60c0	c6::initialization::Initializer::InitializeTeams	tests/initialization.cpp test_ai_and_teams, tests/leader_setup.cpp test_team_pairs	implemented	-
 0x29f62d0	c6::initialization::Initializer::PlaceOnSameTeam	tests/initialization.cpp test_ai_and_teams, tests/discovery.cpp team_sight	implemented	Uses contact manager for alliances and visibility if bound.
 0x29f6380	c6::initialization::Initializer::InitializeNewGame	tests/initialization.cpp test_new_game, test_world_builder_map, tests/map_generation.cpp test_script_order, tests/elimination.cpp test_new_game_defeat, tests/map_instance.cpp generation	implemented	Optional live map initialization. Host supplies file and database services, Lua and gameplay scripts.
 0x29f6bb0	c6::initialization::Initializer::InitializePlayers	tests/initialization.cpp test_players	implemented	64 slots in ID order. AI wait and signal subscribers supplied.
@@ -46,8 +46,8 @@ rva	implementation	test	status	limits
 0x29f70f0	c6::initialization::Initializer::InitializePlayerRandomAgendasForEra	tests/initialization.cpp test_ai_and_teams	implemented	Tag collection and visibility resolved. Selection supplied.
 0x29f8300	c6::initialization::Initializer::ResolveScriptedValues	tests/initialization.cpp test_scripted_values	implemented	Host reads serialized players and copies variant values. Participant IDs populated before entry.
 0x29f8530	c6::initialization::Configuration::FindMatchingPlayer	tests/initialization.cpp test_config_participants	implemented	Reads current slot values through cached participant IDs.
-0x29f8600	c6::initialization::Initializer::ResolveRandomValues	tests/initialization.cpp test_random_resolution	implemented	City-state resolution supplied.
-0x29f8640	c6::initialization::Initializer::ResolveRandomLeaders	tests/initialization.cpp test_random_resolution	implemented	Leader pool and per-player resolution supplied.
+0x29f8600	c6::initialization::Initializer::ResolveRandomValues	tests/initialization.cpp test_random_resolution, tests/leader_setup.cpp test_startup	implemented	LeaderSetup binds random players and city-states or caller supplies both.
+0x29f8640	c6::initialization::Initializer::ResolveRandomLeaders	tests/initialization.cpp test_random_resolution, tests/leader_setup.cpp test_startup	implemented	LeaderSetup or supplied pool and resolver.
 0x29fb730	c6::initialization::Initializer::SetCurrentGameTurn	tests/initialization.cpp test_calendar	implemented	-
 0x29fb890	c6::initialization::MapParameters::MapParameters	tests/initialization.cpp test_new_game	implemented	-
 0x29fb8c0	c6::initialization::Initializer::DisableVisibilityUpdateMessages	tests/initialization.cpp test_new_game	implemented	-

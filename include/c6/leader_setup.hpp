@@ -1,0 +1,72 @@
+#pragma once
+
+#include "c6/initialization.hpp"
+
+namespace c6::initialization {
+
+inline constexpr Hash random_pool1 = 0xaa26c9a0, random_pool2 = 0x332f981a;
+
+struct LeaderRules {
+    struct Leader {
+        std::string name;
+        bool is_barbarian = false;
+    };
+    struct Civilization {
+        std::string name;
+        Hash level;
+        bool allowed = true;
+    };
+    struct MapStarts {
+        std::vector<Hash> cleared{};
+        std::vector<std::pair<Hash, std::string>> leaders{}, civilizations{};
+    };
+    // Leaders and links in database row order. Civilizations in collection order.
+    std::vector<Leader> leaders;
+    std::vector<Civilization> civilizations;
+    RandomResolution::Pool civilization_leaders; // (leader, civilization)
+    RandomResolution::Pool duplicate_leaders, duplicate_civilizations;
+    bool links_available = true;
+
+    // Deserialized players filtered by city-state level and start rows for the current map.
+    bool targeted_map = false;
+    std::vector<std::string> map_city_states;
+    MapStarts serialized_starts, configuration_starts, gameplay_starts;
+};
+
+struct LeaderSetup {
+    using Pool = RandomResolution::Pool;
+    using Indices = std::vector<std::uint32_t>;
+    Initializer& game;
+    const LeaderRules& rules;
+
+    [[nodiscard]] RandomResolution Resolution() const;
+    void GetAllPossibleLeaders(Pool&) const;
+    [[nodiscard]] static std::string LeaderValue(const std::string&);
+    bool GetPossibleValuesForPlayer(const Slot&, Pool&) const;
+    [[nodiscard]] bool LeaderInUse(const std::string&) const;
+    [[nodiscard]] bool CivilizationInUse(const std::string&) const;
+    void PickRandomLeader(const Pool&, std::uint32_t&) const;
+    bool PickRandomLeader_DistinctCivilization(const Pool&, std::uint32_t&) const;
+    bool PickRandomLeader_DistinctLeader(const Pool&, std::uint32_t&) const;
+    bool ResolveRandomLeaderForPlayerFromCustomPool(Id, const Pool&, Hash) const;
+    bool ResolveRandomLeaderForPlayer(Id, const Pool&) const;
+    bool ResolveRandomLeader(Id) const;
+
+    bool SetCivilizationDefaults(Slot&) const;
+    void GetPossibleCityStates(Indices&) const;
+    static void ShuffleArray(Indices&, Random&);
+    void GetShuffledAvailableCityStates(Indices&) const;
+    void AddCityStates(std::uint32_t count) const;
+    bool RandomCityStates() const;
+    bool CITY_STATE_COUNT() const;
+    bool NO_BARBARIANS() const;
+    bool FREE_CITIES() const;
+    bool ResolveDependentValues() const;
+
+private:
+    Pool candidates(const Slot&, const Pool&) const;
+    void select(Slot&, const Pool&, std::uint32_t) const;
+    void assign_city_state(Slot&, const LeaderRules::Civilization&, Id status, bool reset_team) const;
+};
+
+} // namespace c6::initialization
