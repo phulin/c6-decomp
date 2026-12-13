@@ -1,6 +1,7 @@
 #include "c6/park_candidates.hpp"
 #include "c6/culture_operations.hpp"
 #include "c6/rock_band_effects.hpp"
+#include "c6/player_events.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -971,13 +972,18 @@ void performance() {
     death.gameplay.Initialize(3);
     death.band().peace = 50;
     death.tourism.at_war_with_major = [](Id) { return true; };
-    bool before_death = false;
+    bool before_death = false, history_signal = false;
+    death.game.GetSignals().unit_tourism_bomb.Subscribe(
+        [&](StartingUnit* u, const PlotCoord& place, Id value, Id result) {
+            history_signal = u == &death.unit() && place == location && value == 55 && result == 2 &&
+                             !u->operations.delayed_death && death.gameplay.calls == 1;
+        });
     death.tourism.performed = [&](StartingUnit& u, PlotCoord, Id value, Id result) {
         before_death = value == 55 && result == 2 && !u.operations.delayed_death;
     };
     ops::StartData fatal;
     death.concert.Start(other, {}, fatal);
-    check(before_death && fatal.action && fatal.remove && death.unit().operations.delayed_death
+    check(history_signal && before_death && fatal.action && fatal.remove && death.unit().operations.delayed_death
           && !death.unit().operations.location.IsValid() && death.majors[0].culture.GetTourismOn(1) == 55 * 256
           && death.gameplay.seed == 3310558080u && death.gameplay.calls == 1, "fatal performance still awards");
 

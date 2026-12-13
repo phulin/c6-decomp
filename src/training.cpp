@@ -1,6 +1,9 @@
 #include "c6/training.hpp"
 
 #include "c6/found_city.hpp"
+#include "c6/player_events.hpp"
+#include "c6/heroes.hpp"
+#include "c6/teleport_operations.hpp"
 #include "c6/plot_yield.hpp"
 #include "c6/unit_lifetime.hpp"
 
@@ -145,6 +148,8 @@ void CityTraining::SetMilitaryFormation(Unit& unit, Id formation) const {
     grants.players.at(unit.owner).RefreshFormationStrength(unit);
     if (formation != 1 && formation != 2) return;
     if (formation_report) formation_report(formation == 1 ? 0x577efb25 : 0x1c3f4eb5, unit);
+    auto& signals = grants.game.GetSignals();
+    (formation == 1 ? signals.unit_corps_formed : signals.unit_army_formed).Emit(&unit);
     if (formation_signal) formation_signal(unit);
 }
 
@@ -298,7 +303,19 @@ CityTraining::Unit* CityTraining::CreateUnit(const UnitTraining* source, const D
     }
     // Placement failure does not undo allocation or suppress the following effects.
     grants.Set(*unit, location, 1, 0);
-    if (owner != -1 && owner <= 63 && created) created(*unit, city);
+    if (owner != -1 && owner <= 63) {
+        auto* heroes = grants.hero_manager;
+        const auto* cities = territory && territory->players.contains(owner)
+            ? &territory->players.at(owner) : grants.game.players.at(owner).GetCities();
+        const found_city::Record* origin = cities ? teleport_operations::FindCity(*cities, city) : nullptr;
+        if (heroes && heroes->IsActive()) {
+            auto* home = heroes->FindCity(owner, city);
+            heroes->OnUnitInitialized(unit, home);
+            origin = home;
+        }
+        grants.game.GetSignals().unit_initialized.Emit(unit, origin);
+        if (created) created(*unit, city);
+    }
     stats.UnitConstructed(View(player, *unit));
     RecomputeCost(*source, type);
     return unit;

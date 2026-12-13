@@ -445,8 +445,8 @@ void test_creation() {
     };
     m.claimed_notice = [&](auto& unit, int) {
         check(unit.hero_origin == f.city.GetComponentID() && unit.lifespan == 13 &&
-              !unit.operations.location.IsValid() && unit.GetActionCharges() == 6,
-              "origin, progression and half-up lifespan before placement");
+              unit.operations.location == location && unit.GetActionCharges() == 6,
+              "origin, progression and half-up lifespan after placement");
         order += 'N';
     };
     m.initialized_signal = [&](auto&, int) { order += 'S'; };

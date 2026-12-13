@@ -1,4 +1,6 @@
 #include "c6/heroes.hpp"
+#include "c6/player_events.hpp"
+#include "c6/teleport_operations.hpp"
 #include "unit_placement.hpp"
 #include "c6/placement_rules.hpp"
 #include "c6/diplomacy.hpp"
@@ -145,8 +147,12 @@ Id StartingGrants::ConfiguredEra() const {
 }
 
 void StartingGrants::Signal(GrantStep step, Id owner, StartingUnit* unit, Id value) {
-    if (step == GrantStep::game_unit && hero_manager && hero_manager->IsActive())
-        hero_manager->OnUnitInitialized(unit, hero_manager->FindCity(owner, static_cast<Hash>(value)));
+    if (step == GrantStep::game_unit && game.game_attached) {
+        const auto* cities = value != -1 && Hash(owner) < game.players.size()
+            ? game.players[owner].GetCities() : nullptr;
+        game.GetSignals().unit_created.Emit(unit,
+            cities ? teleport_operations::FindCity(*cities, Hash(value)) : nullptr);
+    }
     if (dispatch) dispatch(step, owner, unit, value);
 }
 

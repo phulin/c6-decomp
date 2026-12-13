@@ -1,4 +1,5 @@
 #include "c6/unit_commands.hpp"
+#include "c6/player_events.hpp"
 
 #include "c6/dismissal_commands.hpp"
 #include "c6/great_activation.hpp"
@@ -741,6 +742,7 @@ void Promotions::Promote(const Actor& actor, Int promotion) {
             if (auto* notice = find_notification(unit.owner))
                 unit_lifetime::RemovePromotableUnit(*notice, unit_lifetime::GetComponentID(unit));
         }
+        if (signals) signals->unit_promoted.Emit(&unit, xp.level);
         if (level_changed) level_changed(xp.level);
         if (xp.report) xp.report(0xa038d885, xp.level);
         if (unit.stored_promotions > 0) {

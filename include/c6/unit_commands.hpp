@@ -14,6 +14,7 @@
 
 namespace c6 {
 class Processor;
+namespace initialization { struct GameSignals; }
 struct ClanDispersal;
 struct ClanEntry;
 struct TurnUnit;
@@ -98,6 +99,7 @@ struct Promotions {
     std::function<PromoteUnit*(Int owner)> find_notification{};
     std::function<void(Int)> level_changed{}, promotion_signal{};
 
+    initialization::GameSignals* signals = nullptr;
     bool GetPromoteNoFinishMoves() const;
     void Promote(const Actor&, Int promotion);
 };

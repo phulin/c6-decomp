@@ -61,7 +61,12 @@ struct GameSignals {
     Signal<Id, PlotCoord> park_constructed;
     Signal<Id, Id> resource_monopoly_gained;
     Signal<const City*, Id> project_completed;
-    Signal<StartingUnit*, const City*> unit_created;
+    // Player allocation (+0x1428) precedes placement and initialization (+0x1440).
+    Signal<StartingUnit*, const City*> unit_created, unit_initialized;
+    Signal<const StartingUnit*, Id> unit_promoted;
+    Signal<const StartingUnit*> unit_army_formed, unit_corps_formed;
+    Signal<StartingUnit*, Id> hero_created, hero_expired;
+    Signal<StartingUnit*, const PlotCoord&, Id, Id> unit_tourism_bomb;
     Signal<StartingUnit*, Id, Id, Id> great_person_created;
     Signal<great_people::GreatPeoplePoints*, Id, Id, Id> great_person_points;
     Signal<const governors::Instance*> governor_appointed;
@@ -86,6 +91,8 @@ struct GameSignals {
     std::span<const ZoningDefinition> districts{};
     std::span<const DistrictTraits::Row> district_traits{};
     std::span<const BuildingDefinition> buildings{};
+    std::span<const TrainingDefinition> unit_definitions{};
+    std::span<const std::string> citizen_names{};
     Id camp = -1;
     struct CivicAgenda { Id civic, count; std::vector<Id> tags; Id visibility; };
     std::vector<CivicAgenda> agendas{};

@@ -15,6 +15,7 @@ struct NotificationTarget;
 struct ProductionDiagnostics;
 namespace archaeology { struct World; }
 namespace world { struct EventChoices; }
+namespace ranged_operations { struct Results; }
 namespace city_transfer { struct World; }
 namespace found_city { struct Record; }
 namespace initialization { struct StartingUnit; }
@@ -148,6 +149,10 @@ struct Manager {
     void ApplyHeroClassProgression(Unit*, const Progression&) const;
     void OnUnitInitialized(Unit*, CityRecord*);
     void OnUnitDestroyed(Unit*);
+    void OnUnitPropertyChanged(Unit*, std::uint32_t key) const;
+    void OnCombatOcurred(const ranged_operations::Results&) const;
+    std::function<bool(const Unit&, const Unit&)> can_resurrect{};
+    std::function<void(const Unit&, const Unit&, PlotCoord, Int)> resurrect{};
     bool TryPlaceHeroEpic(const Unit*, Int work);
     void CreateHeroEpicGreatWork(const Unit&);
     void ConsiderAntiquitySite(c6::world::EventChoices&, PlotCoord, const Map::Plot&) const;

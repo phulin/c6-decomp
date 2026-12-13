@@ -61,7 +61,7 @@ Int player_era(const GreatGrants& grants, const GreatGrants::Unit& unit) {
 }
 
 void dispatch_created(GreatGrants& grants, GreatGrants::Unit& unit) {
-    grants.units.game.GetSignals().unit_created.Emit(&unit, nullptr);
+    grants.units.game.GetSignals().unit_initialized.Emit(&unit, nullptr);
     if (grants.created) grants.created(unit);
 }
 

@@ -178,7 +178,7 @@ void creation() {
             trace += 'D';
         }
     };
-    auto created = signals.unit_created.Subscribe([&](Unit* unit, const auto* city) {
+    auto created = signals.unit_initialized.Subscribe([&](Unit* unit, const auto* city) {
         check(!city && unit->GetLocation() == east && unit->GetActionCharges() == 8 &&
               player.movement.units.at(unit->id).remaining_q8 == 512, "explicit location and retained moves");
         trace += 'U';

@@ -204,6 +204,7 @@ struct Manager final : components::Component {
 private:
     friend struct CongressDispatchers;
     friend struct ReligionDispatchers;
+    friend struct UnitDispatchers;
     friend struct EraDispatchers;
     friend struct BuildingConstructedMomentDispatcher;
     friend std::ostream& operator<<(std::ostream&, const Manager&);

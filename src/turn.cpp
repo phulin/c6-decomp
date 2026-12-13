@@ -668,6 +668,7 @@ void PlayerTurnManager::UnitsDoEndTurn(std::int32_t turn, UnitEndEffects& end,
                 if (live_hero) {
                     live_hero->lifespan = unit.lifespan;
                     live_hero->EditDynamicProperties()[0xb16c65f9].Set(*unit.lifespan);
+                    if (hero_manager->IsActive()) hero_manager->OnUnitPropertyChanged(live_hero, 0xb16c65f9);
                 }
                 end.SignalProperty(id, 0xb16c65f9);
             }

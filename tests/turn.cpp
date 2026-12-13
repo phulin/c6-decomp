@@ -4,6 +4,7 @@
 #include "c6/city_command_requests.hpp"
 #include "c6/turn.hpp"
 #include "c6/initialization.hpp"
+#include "c6/player_events.hpp"
 #include "c6/improvement_entry.hpp"
 #include "construction_fixture.hpp"
 #include "c6/npc.hpp"
@@ -1763,6 +1764,24 @@ void test_live_hero() {
           hero.properties.at(0xb16c65f9).AsInt() == 2 && hero.hero_ranged_modifier == 9 &&
           hero.health.combat_modifier == 4 && e.log == std::vector<std::string>{"life 3", "life 2"},
           "live hero lifespan and strength across turns");
+    manager.enabled = true;
+    auto& final_hero = *f.grants.State(4).CreateAt(6);
+    final_hero.health.hero = true;
+    final_hero.hero_class = 6;
+    final_hero.properties[0xb16c65f9].Set(1);
+    auto& final_move = f.grants.State(4).movement.units.at(6);
+    auto& final_view = e.units.emplace(6,
+        TurnUnit{final_move, final_hero.health, final_hero.operations}).first->second;
+    final_view.location = {7, 9};
+    e.roster.unit_order = {6};
+    int expired = 0;
+    f.game.GetSignals().hero_expired.Subscribe([&](auto* unit, int hero_class) {
+        check(unit == &final_hero && hero_class == 6 && unit->lifespan == 0 &&
+              !unit->health.delayed_death && e.losses.empty(), "expiry precedes delayed death");
+        ++expired;
+    });
+    e.roster.manager.UnitsDoEndTurn(5, e);
+    check(expired == 1 && final_hero.health.delayed_death, "live expiry signal");
 }
 
 void test_bound_hero() {

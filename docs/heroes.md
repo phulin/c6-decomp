@@ -68,7 +68,7 @@ whole progress and a signed Q8 percentage calculation. An active recipient
 needs production rules for its next order. The test checks an inactive
 recipient and fractional salvage.
 
-The pre-placement signal sets the origin, spends one faith permission,
+The post-placement initialization signal sets the origin, spends one faith permission,
 applies the first matching progression by era chronology, and scales a
 positive lifespan by a positive combined player and origin-city modifier.
 The current construction count still excludes this unit. A recall updates
@@ -78,6 +78,13 @@ archaeology managers are bound. A nonempty candidate list consumes one draw,
 even for one plot. An empty list uses the death location. Death re-enables
 faith purchase in the original city. Cleanup later removes the unit from
 the roster without repeating the rewards.
+
+The lifespan listener at `0x2656d80` emits the hero expiry event only for
+a present value of zero. The results listener at `0x2657100` requires two
+units and gives the attacking hero priority if both are heroes. It emits
+the same expiry event for a dead hero. For a surviving hero with property
+`0xf989c41b` and a dead opponent, supply `can_resurrect` and `resurrect`.
+The effect receives the encounter plot and the opponent's prior damage.
 
 The unit upkeep pass at `0x2ba79e0` can read the persistent unit properties,
 write the decremented lifespan back before signaling, and retain ranged

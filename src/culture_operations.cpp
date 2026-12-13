@@ -1076,7 +1076,7 @@ void TourismBomb::Start(ops::Manager& manager, const ops::Node&, ops::StartData&
         data.remove = true;
         return;
     }
-    const auto& game = world.game.grants.game;
+    auto& game = world.game.grants.game;
     const bool visible = ReportStart(manager, *unit, game, game.visibility, hash, 0x47cab1cd);
     if (visible) manager.Send({ops::EventType(0xe9615c9b), 0, {}, {}, unit->operations.location});
     const auto* p = world.yields.map.GetPlot(unit->operations.location);
@@ -1104,8 +1104,10 @@ void TourismBomb::Start(ops::Manager& manager, const ops::Node&, ops::StartData&
             if (unit->owner != game.processor.local_player)
                 manager.Send({ops::EventType(0x45b517d6), 0, amount, {}, unit->operations.location});
         }
-        if (game.game_attached && rules.performed)
-            rules.performed(*unit, unit->operations.location, amount, result);
+        if (game.game_attached) {
+            game.GetSignals().unit_tourism_bomb.Emit(unit, unit->operations.location, amount, result);
+            if (rules.performed) rules.performed(*unit, unit->operations.location, amount, result);
+        }
         if (row.dies) rules.lifetime.Kill(unit, true, -1);
         else finish(world, *unit);
     }

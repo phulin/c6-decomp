@@ -2,10 +2,13 @@
 #include "c6/archaeology.hpp"
 #include "c6/city_transfer.hpp"
 #include "c6/building_overrides.hpp"
+#include "c6/cleanup_orders.hpp"
 #include "c6/eras.hpp"
 #include "c6/fortify.hpp"
 #include "c6/player_grants.hpp"
 #include "c6/training.hpp"
+#include "c6/player_events.hpp"
+#include "c6/ranged_operations.hpp"
 #include "c6/turn.hpp"
 
 #include <algorithm>
@@ -645,6 +648,7 @@ void Manager::OnUnitInitialized(Unit* unit, CityRecord* city) {
     }
     if (player.stats.GetNumUnitsConstructed(unit->type) > 0) player.SetHeroLastAppearanceEra(hero, era);
     if (claimed_notice) claimed_notice(*unit, hero);
+    game(*this).GetSignals().hero_created.Emit(unit, hero);
     if (initialized_signal) initialized_signal(*unit, hero);
     if (initialized_report) initialized_report(*unit, hero);
 }
@@ -719,6 +723,49 @@ void Manager::CreateHeroAntiquitySite(Int player, Int hero, PlotCoord center) {
     if (archaeology->CreateCustomAntiquitySite(5, player, location))
         if (const auto* plot = map.GetPlot(location))
             archaeology->plot_override[plot->index] = *row->second.artifact_hash;
+}
+
+// Low-lifespan notices and logging are presentation only.
+// Linux XP2 RVA 0x2656d80
+void Manager::OnUnitPropertyChanged(Unit* unit, std::uint32_t key) const {
+    if (!unit || !RosterHero{unit}.IsHero() || key != lifespan) return;
+    const auto& properties = unit->GetDynamicProperties();
+    const auto it = properties.find(lifespan);
+    if (it != properties.end() && it->second.AsInt() == 0)
+        game(*this).GetSignals().hero_expired.Emit(unit, unit->hero_class);
+}
+
+// If both units are heroes, XP2 considers only the attacker.
+// Linux XP2 RVA 0x2657100
+void Manager::OnCombatOcurred(const ranged_operations::Results& result) const {
+    using ranged_operations::Slot;
+    const auto* source = result.GetUnit(Slot::attacker);
+    const auto* target = result.GetUnit(Slot::defender);
+    if (!source || !target) return;
+    auto* hero = &source->xp.state.unit;
+    auto* other = &target->xp.state.unit;
+    auto slot = Slot::defender;
+    if (!RosterHero{hero}.IsHero()) {
+        if (!RosterHero{other}.IsHero()) return;
+        std::swap(hero, other);
+        slot = Slot::attacker;
+    }
+    const Int final_damage = result.GetFinalDamageTo(slot);
+    const Int damage = result.GetDamageTo(slot);
+    if (!hero->health.IsDead() && other->health.IsDead()) {
+        const auto& properties = hero->GetDynamicProperties();
+        const auto ability = properties.find(0xf989c41b);
+        if (ability == properties.end()) return;
+        const auto& value = ability->second;
+        if (!cleanup_orders::Property{value.type, value.bits, value.flags}) return;
+        if (!can_resurrect) throw std::logic_error("missing hero resurrection query");
+        if (can_resurrect(*hero, *other)) {
+            if (!resurrect) throw std::logic_error("missing hero resurrection handler");
+            resurrect(*hero, *other, result.GetLocation(), final_damage - damage);
+        }
+    } else if (hero->health.IsDead()) {
+        game(*this).GetSignals().hero_expired.Emit(hero, hero->hero_class);
+    }
 }
 
 // Linux XP2 RVA 0x2656bb0
