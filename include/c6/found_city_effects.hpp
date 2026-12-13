@@ -15,6 +15,8 @@ struct PlotYieldObject final : modifiers::ModifierObject {
     PlotYieldObject(const World&, Id plot, WorkerCityID city, Id improvement);
     bool Equal(const modifiers::ModifierObject&) const override;
     [[nodiscard]] Id GetPlayerId() const;
+    // Linux XP2 RVA 0x238e3a0
+    [[nodiscard]] Id GetImprovementOverride() const { return improvement; }
     [[nodiscard]] std::optional<WorkerCityID> GetCityComponentId() const;
     void ChangePlotYield(Id type, Id amount);
     const World& world;

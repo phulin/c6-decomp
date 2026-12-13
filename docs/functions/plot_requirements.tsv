@@ -6,6 +6,14 @@ rva	implementation	test	status	limits
 0x238a290	c6::requirements::PlotAdjacentFeatureTypeMatches::AdjacentPlotRequirement_OnInitialize	tests/plot_requirements.cpp features	implemented	Caller supplies arguments and events.
 0x238a4e0	c6::requirements::PlotAdjacentFeatureTypeMatches::TestAdjacentPlot	tests/plot_requirements.cpp features	implemented	-
 0x238a510	c6::requirements::PlotAdjacentFeatureTypeMatches::OnFeaturePlacedOrRemoved	tests/plot_requirements.cpp features	implemented	-
+0x238b590	c6::requirements::PlotAdjacentImprovementTypeMatches::GetTypeName	tests/plot_requirements.cpp registration	implemented	-
+0x238b5b0	c6::requirements::PlotAdjacentImprovementTypeMatches::AdjacentPlotRequirement_OnInitialize	tests/plot_requirements.cpp improvements	implemented	Caller supplies arguments and events.
+0x238b920	c6::requirements::PlotAdjacentImprovementTypeMatches::TestAdjacentPlot	tests/plot_requirements.cpp improvements	implemented	-
+0x238b960	c6::requirements::PlotAdjacentImprovementTypeMatches::OnImprovementConstructedOrDestroyed	tests/plot_requirements.cpp improvements	implemented	-
+0x238b980	c6::requirements::PlotAdjacentResourceClassTypeMatches::GetTypeName	tests/plot_requirements.cpp registration	implemented	-
+0x238b9a0	c6::requirements::PlotAdjacentResourceClassTypeMatches::AdjacentPlotRequirement_OnInitialize	tests/plot_requirements.cpp resources	implemented	Caller supplies arguments and events.
+0x238bbd0	c6::requirements::PlotAdjacentResourceClassTypeMatches::TestAdjacentPlot	tests/plot_requirements.cpp resources	implemented	-
+0x238bc40	c6::requirements::PlotAdjacentResourceClassTypeMatches::OnResourceHarvested	tests/plot_requirements.cpp resources	implemented	-
 0x238bc50	c6::requirements::PlotAdjacentToCoast::GetTypeName	tests/plot_requirements.cpp registration	implemented	-
 0x238bc70	c6::requirements::PlotAdjacentToCoast::TestAdjacentPlot	tests/plot_requirements.cpp adjacency	implemented	-
 0x238bcb0	c6::requirements::PlotAdjacentToLake::GetTypeName	tests/plot_requirements.cpp registration	implemented	-
@@ -24,6 +32,15 @@ rva	implementation	test	status	limits
 0x238cfe0	c6::requirements::PlotFeatureTypeMatches::PlotRequirement_OnInitialize	tests/plot_requirements.cpp features	implemented	Caller supplies arguments and events.
 0x238d230	c6::requirements::PlotFeatureTypeMatches::TestPlot	tests/plot_requirements.cpp features	implemented	-
 0x238d260	c6::requirements::PlotFeatureTypeMatches::OnFeaturePlacedOrRemoved	tests/plot_requirements.cpp features	implemented	-
+0x238d270	c6::requirements::PlotHasAnyImprovement::GetTypeName	tests/plot_requirements.cpp registration	implemented	-
+0x238d290	c6::requirements::PlotHasAnyImprovement::PlotRequirement_OnInitialize	tests/plot_requirements.cpp improvements	implemented	Caller supplies arguments and events.
+0x238d5d0	c6::requirements::PlotHasAnyImprovement::TestPlot	tests/plot_requirements.cpp improvements	implemented	-
+0x238d600	c6::requirements::PlotHasAnyImprovement::OnImprovementConstructedOrDestroyed	tests/plot_requirements.cpp improvements	implemented	-
+0x238ddc0	c6::requirements::PlotImprovementTypeMatches::GetTypeName	tests/plot_requirements.cpp registration	implemented	-
+0x238dde0	c6::requirements::PlotImprovementTypeMatches::OnInitialize	tests/plot_requirements.cpp improvements	implemented	Caller supplies arguments and events.
+0x238e2d0	c6::requirements::PlotImprovementTypeMatches::Test	tests/plot_requirements.cpp improvements	implemented	Subject player and preview bindings supplied.
+0x238e3a0	c6::found_city::PlotYieldObject::GetImprovementOverride	tests/plot_requirements.cpp improvements	implemented	Plot yield object holds the preview override.
+0x238e3b0	c6::requirements::PlotImprovementTypeMatches::OnImprovementConstructedOrDestroyed	tests/plot_requirements.cpp improvements	implemented	-
 0x238e6b0	c6::requirements::PlotIsCoast::GetTypeName	tests/plot_requirements.cpp registration	implemented	-
 0x238e6d0	c6::requirements::PlotIsCoast::TestPlot	tests/plot_requirements.cpp physical	implemented	-
 0x238e6f0	c6::requirements::PlotIsCoastalLand::GetTypeName	tests/plot_requirements.cpp registration	implemented	-
@@ -36,6 +53,21 @@ rva	implementation	test	status	limits
 0x238e7d0	c6::requirements::PlotIsLake::TestPlot	tests/plot_requirements.cpp physical	implemented	-
 0x238e7f0	c6::requirements::PlotIsOwnerCapitalContinent::GetTypeName	tests/plot_requirements.cpp registration	implemented	-
 0x238e810	c6::requirements::PlotIsOwnerCapitalContinent::TestPlot	tests/plot_requirements.cpp physical	implemented	-
+0x238f240	c6::requirements::PlotResourceClassTypeMatches::GetTypeName	tests/plot_requirements.cpp registration	implemented	-
+0x238f260	c6::requirements::PlotResourceClassTypeMatches::PlotRequirement_OnInitialize	tests/plot_requirements.cpp resources	implemented	Caller supplies arguments and events.
+0x238f5b0	c6::requirements::PlotResourceClassTypeMatches::TestPlot	tests/plot_requirements.cpp resources	implemented	-
+0x238f630	c6::requirements::PlotResourceClassTypeMatches::OnResourceChangedConst	tests/plot_requirements.cpp resources	implemented	-
+0x238f680	c6::requirements::PlotResourceTagMatches::GetTypeName	tests/plot_requirements.cpp registration	implemented	-
+0x238f6a0	c6::requirements::PlotResourceTagMatches::PlotRequirement_OnInitialize	tests/plot_requirements.cpp resources	implemented	Caller supplies arguments and events.
+0x238f7a0	c6::requirements::PlotResourceTagMatches::TestPlot	tests/plot_requirements.cpp resources	implemented	-
+0x238f800	c6::requirements::PlotResourceTypeMatches::GetTypeName	tests/plot_requirements.cpp registration	implemented	-
+0x238f8b0	c6::requirements::PlotResourceTypeMatches::PlotRequirement_OnInitialize	tests/plot_requirements.cpp resources	implemented	Caller supplies arguments and events.
+0x238fb30	c6::requirements::PlotResourceTypeMatches::TestPlot	tests/plot_requirements.cpp resources	implemented	-
+0x238fba0	c6::requirements::PlotResourceTypeMatches::OnResourceChangedConst	tests/plot_requirements.cpp resources	implemented	-
+0x238fc70	c6::requirements::PlotResourceVisible::GetTypeName	tests/plot_requirements.cpp registration	implemented	-
+0x238fc90	c6::requirements::PlotResourceVisible::PlotRequirement_OnInitialize	tests/plot_requirements.cpp resources	implemented	Caller supplies arguments and events.
+0x238fd40	c6::requirements::PlotResourceVisible::TestPlot	tests/plot_requirements.cpp resources	implemented	-
+0x238fdb0	c6::requirements::PlotResourceVisible::OnTileResourceVisiblityChanged	tests/plot_requirements.cpp resources	implemented	-
 0x238fe10	c6::requirements::PlotTerrainClassMatches::GetTypeName	tests/plot_requirements.cpp registration	implemented	-
 0x238fe90	c6::requirements::PlotTerrainClassMatches::PlotRequirement_OnInitialize	tests/plot_requirements.cpp terrain_types	implemented	Caller supplies arguments and events.
 0x238ff00	c6::requirements::PlotTerrainClassMatches::TestPlot	tests/plot_requirements.cpp terrain_types	implemented	Resolved terrain class hash table.
@@ -46,6 +78,11 @@ rva	implementation	test	status	limits
 0x23c7110	c6::requirements::PlotHasAnyFeature::PlotRequirement_OnInitialize	tests/plot_requirements.cpp features	implemented	Caller supplies arguments and events.
 0x23c74b0	c6::requirements::PlotHasAnyFeature::TestPlot	tests/plot_requirements.cpp features	implemented	-
 0x23c74e0	c6::requirements::PlotHasAnyFeature::OnFeatureChanged	tests/plot_requirements.cpp features	implemented	-
+0x23c7530	c6::requirements::PlotHasAnyResource::GetTypeName	tests/plot_requirements.cpp registration	implemented	-
+0x23c7550	c6::requirements::PlotHasAnyResource::PlotRequirement_OnInitialize	tests/plot_requirements.cpp resources	implemented	Caller supplies arguments and events.
+0x23c7a40	c6::requirements::PlotHasAnyResource::TestPlot	tests/plot_requirements.cpp resources	implemented	-
+0x23c7ab0	c6::requirements::PlotHasAnyResource::OnResourceChanged	tests/plot_requirements.cpp resources	implemented	-
+0x23c7b00	c6::requirements::PlotHasAnyResource::OnResourceChangedConst	tests/plot_requirements.cpp resources	implemented	-
 0x23c7b50	c6::requirements::PlotIsImpassable::GetTypeName	tests/plot_requirements.cpp registration	implemented	-
 0x23c7b70	c6::requirements::PlotIsImpassable::TestPlot	tests/plot_requirements.cpp physical	implemented	-
 0x23c7ba0	c6::requirements::PlotIsMountain::GetTypeName	tests/plot_requirements.cpp registration	implemented	-
@@ -53,7 +90,36 @@ rva	implementation	test	status	limits
 0x23fd010	c6::requirements::AdjacentPlotRequirement::TestPlot lambda fixed plot	tests/plot_requirements.cpp adjacency	implemented	-
 0x23fd1b0	c6::requirements::AdjacentPlotRequirement::TestPlot lambda mobile	tests/plot_requirements.cpp adjacency	implemented	-
 0x2405780	c6::requirements::PlotAdjacentFeatureTypeMatches::AdjacentPlotRequirement_OnInitialize lambda placed/removed	tests/plot_requirements.cpp features	implemented	Caller supplies arguments and events.
+0x2405a20	c6::requirements::PlotAdjacentImprovementTypeMatches::AdjacentPlotRequirement_OnInitialize lambda constructed	tests/plot_requirements.cpp improvements	implemented	Reference projected to its type.
+0x2405b40	c6::requirements::PlotAdjacentImprovementTypeMatches::AdjacentPlotRequirement_OnInitialize lambda destroyed	tests/plot_requirements.cpp improvements	implemented	Filters on the player argument passed as improvement type. Reference projected to its type.
+0x2405c60	c6::requirements::PlotAdjacentImprovementTypeMatches::AdjacentPlotRequirement_OnInitialize lambda pillaged/repaired	tests/plot_requirements.cpp improvements	implemented	Reference projected to its type.
+0x2405d80	c6::requirements::PlotAdjacentResourceClassTypeMatches::AdjacentPlotRequirement_OnInitialize lambda harvested	tests/plot_requirements.cpp resources	implemented	Caller supplies arguments and events.
 0x24062c0	c6::requirements::PlotFeatureTagMatches::PlotRequirement_OnInitialize lambda placed/removed	tests/plot_requirements.cpp features	implemented	Caller supplies arguments and events.
 0x24063a0	c6::requirements::PlotFeatureTypeMatches::PlotRequirement_OnInitialize lambda placed/removed	tests/plot_requirements.cpp features	implemented	Caller supplies arguments and events.
+0x2406480	c6::requirements::PlotHasAnyImprovement::PlotRequirement_OnInitialize lambda constructed	tests/plot_requirements.cpp improvements	implemented	Caller supplies arguments and events.
+0x2406560	c6::requirements::PlotHasAnyImprovement::PlotRequirement_OnInitialize lambda destroyed	tests/plot_requirements.cpp improvements	implemented	Caller supplies arguments and events.
+0x2406640	c6::requirements::PlotHasAnyImprovement::PlotRequirement_OnInitialize lambda pillaged	tests/plot_requirements.cpp improvements	implemented	Caller supplies arguments and events.
+0x2406720	c6::requirements::PlotHasAnyImprovement::PlotRequirement_OnInitialize lambda repaired	tests/plot_requirements.cpp improvements	implemented	Caller supplies arguments and events.
+0x2406bd0	c6::requirements::PlotImprovementTypeMatches::OnInitialize lambda constructed	tests/plot_requirements.cpp improvements	implemented	Caller supplies arguments and events.
+0x2406cb0	c6::requirements::PlotImprovementTypeMatches::OnInitialize lambda destroyed	tests/plot_requirements.cpp improvements	implemented	Caller supplies arguments and events.
+0x2406d90	c6::requirements::PlotImprovementTypeMatches::OnInitialize lambda pillaged/repaired	tests/plot_requirements.cpp improvements	implemented	Caller supplies arguments and events.
+0x2406e70	c6::requirements::PlotImprovementTypeMatches::OnInitialize lambda unit moved	tests/plot_requirements.cpp improvements	implemented	Caller supplies arguments and events.
+0x2407480	c6::requirements::PlotResourceClassTypeMatches::PlotRequirement_OnInitialize lambda harvested	tests/plot_requirements.cpp resources	implemented	Caller supplies arguments and events.
+0x2407620	c6::requirements::PlotResourceTypeMatches::PlotRequirement_OnInitialize lambda harvested	tests/plot_requirements.cpp resources	implemented	Caller supplies arguments and events.
+0x2407740	c6::requirements::PlotResourceVisible::PlotRequirement_OnInitialize lambda tile visibility	tests/plot_requirements.cpp resources	implemented	Caller supplies arguments and events.
 0x2418310	c6::requirements::PlotHasAnyFeature::PlotRequirement_OnInitialize lambda placed	tests/plot_requirements.cpp features	implemented	Caller supplies arguments and events.
 0x24184b0	c6::requirements::PlotHasAnyFeature::PlotRequirement_OnInitialize lambda removed	tests/plot_requirements.cpp features	implemented	Caller supplies arguments and events.
+0x2418670	c6::requirements::PlotHasAnyResource::PlotRequirement_OnInitialize lambda annexed	tests/plot_requirements.cpp resources	implemented	Caller supplies arguments and events.
+0x2418810	c6::requirements::PlotHasAnyResource::PlotRequirement_OnInitialize lambda harvested	tests/plot_requirements.cpp resources	implemented	Caller supplies arguments and events.
+0x24189b0	c6::requirements::PlotHasAnyResource::PlotRequirement_OnInitialize lambda owner visibility	tests/plot_requirements.cpp resources	implemented	Caller supplies arguments and events.
+0x2641520	c6::requirements::PlotImprovedResourceClassTypeMatches::GetTypeName	tests/plot_requirements.cpp registration	implemented	-
+0x2641540	c6::requirements::PlotImprovedResourceClassTypeMatches::PlotRequirement_OnInitialize	tests/plot_requirements.cpp improved_resources	implemented	Caller supplies arguments and events.
+0x2641be0	c6::requirements::PlotImprovedResourceClassTypeMatches::TestPlot	tests/plot_requirements.cpp improved_resources	implemented	Resolved resource references in builder order.
+0x2641d50	c6::requirements::PlotImprovedResourceClassTypeMatches::OnResourceChangedConst	tests/plot_requirements.cpp improved_resources	implemented	-
+0x2641da0	c6::requirements::PlotImprovedResourceClassTypeMatches::OnImprovementConstructedOrDestroyed	tests/plot_requirements.cpp improved_resources	implemented	-
+0x2641df0	c6::requirements::PlotImprovedResourceClassTypeMatches::OnTileResourceVisiblityChanged	tests/plot_requirements.cpp improved_resources	implemented	-
+0x2641fa0	c6::requirements::PlotImprovedResourceClassTypeMatches::PlotRequirement_OnInitialize lambda harvested	tests/plot_requirements.cpp improved_resources	implemented	Caller supplies arguments and events.
+0x26420c0	c6::requirements::PlotImprovedResourceClassTypeMatches::PlotRequirement_OnInitialize lambda tile visibility	tests/plot_requirements.cpp improved_resources	implemented	Caller supplies arguments and events.
+0x26421a0	c6::requirements::PlotImprovedResourceClassTypeMatches::PlotRequirement_OnInitialize lambda constructed	tests/plot_requirements.cpp improved_resources	implemented	Caller supplies arguments and events.
+0x2642280	c6::requirements::PlotImprovedResourceClassTypeMatches::PlotRequirement_OnInitialize lambda destroyed	tests/plot_requirements.cpp improved_resources	implemented	Caller supplies arguments and events.
+0x2642360	c6::requirements::PlotImprovedResourceClassTypeMatches::PlotRequirement_OnInitialize lambda pillaged/repaired	tests/plot_requirements.cpp improved_resources	implemented	Caller supplies arguments and events.

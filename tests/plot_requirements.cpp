@@ -1,4 +1,5 @@
 #include "c6/plot_requirements.hpp"
+#include "c6/found_city_effects.hpp"
 #include "c6/requirement_system.hpp"
 #include "c6/terrain.hpp"
 #include "construction_fixture.hpp"
@@ -30,7 +31,13 @@ struct Fixture : c6::test::ConstructionFixture {
         [&](const Object&) { return mobile ? &moved : nullptr; },
         [&](const Object&) { return current ? current->index : -1; }},
         hashes, &tags, [&](const Parameters&) { return args; }};
+    c6::research::PlayerTechs research{techs};
     Fixture() {
+        techs.definitions.resize(3);
+        techs.nodes = {{0}, {1}, {2}};
+        research.Reset(techs);
+        yields.techs = &techs;
+        viewer.techs = &research;
         for (auto& row : yields.plots) row.terrain = 0;
         defs.terrains[0].classes = {0, 2};
         defs.terrains[2].water = false;
@@ -67,6 +74,16 @@ void registration() {
     f.factory<PlotHasAnyFeature>(s, "REQUIREMENT_PLOT_HAS_ANY_FEATURE");
     f.factory<PlotIsImpassable>(s, "REQUIREMENT_PLOT_IS_IMPASSABLE");
     f.factory<PlotIsMountain>(s, "REQUIREMENT_PLOT_IS_MOUNTAIN");
+    f.factory<PlotAdjacentImprovementTypeMatches>(s, "REQUIREMENT_PLOT_ADJACENT_IMPROVEMENT_TYPE_MATCHES");
+    f.factory<PlotAdjacentResourceClassTypeMatches>(s, "REQUIREMENT_PLOT_ADJACENT_RESOURCE_CLASS_TYPE_MATCHES");
+    f.factory<PlotHasAnyImprovement>(s, "REQUIREMENT_PLOT_HAS_ANY_IMPROVEMENT");
+    f.factory<PlotImprovementTypeMatches>(s, "REQUIREMENT_PLOT_IMPROVEMENT_TYPE_MATCHES");
+    f.factory<PlotResourceClassTypeMatches>(s, "REQUIREMENT_PLOT_RESOURCE_CLASS_TYPE_MATCHES");
+    f.factory<PlotResourceTagMatches>(s, "REQUIREMENT_PLOT_RESOURCE_TAG_MATCHES");
+    f.factory<PlotResourceTypeMatches>(s, "REQUIREMENT_PLOT_RESOURCE_TYPE_MATCHES");
+    f.factory<PlotResourceVisible>(s, "REQUIREMENT_PLOT_RESOURCE_VISIBLE");
+    f.factory<PlotHasAnyResource>(s, "REQUIREMENT_PLOT_HAS_ANY_RESOURCE");
+    f.factory<PlotImprovedResourceClassTypeMatches>(s, "REQUIREMENT_PLOT_IMPROVED_RESOURCE_CLASS_TYPE_MATCHES");
     check(!f.data.Register(s, 55, "MISSING"), "unregistered name");
 }
 
@@ -250,6 +267,175 @@ void features() {
     any.reset();
     f.data.removed.Emit(f.p, 1);
 }
+
+void resources() {
+    Fixture f;
+    f.game.allocation = {0};
+    f.game.lists.ever_alive = {0};
+    f.sight.Initialize(16, 12, true, false);
+    f.args.resources = {1, 0, 1};
+    f.args.resource_class = "bonus";
+    f.args.tag = "WOODS";
+    f.tags.hash_types.push_back({400, 0});
+    f.params.context = std::make_shared<ModifierObject>(2);
+    f.data.player = [&](const Object& obj) { return obj == f.params.context ? 0 : -1; };
+    auto type = std::make_shared<PlotResourceTypeMatches>(f.data);
+    auto cls = std::make_shared<PlotResourceClassTypeMatches>(f.data);
+    auto any = std::make_shared<PlotHasAnyResource>(f.data);
+    PlotAdjacentResourceClassTypeMatches adjacent(f.data);
+    PlotResourceVisible visible(f.data);
+    PlotResourceTagMatches tag(f.data);
+    check(type->Initialize(f.params) && cls->Initialize(f.params) && any->Initialize(f.params) &&
+          visible.Initialize(f.params) && tag.Initialize(f.params) && adjacent.Initialize(f.params),
+          "resource subscriptions");
+    check(type->TestPlot(nullptr) == NeverMet && type->GetState() == NeverMet &&
+          cls->TestPlot(f.p) == NotMet && any->TestPlot(nullptr) == NotMet &&
+          visible.TestPlot(f.p) == NotMet && tag.TestPlot(f.p) == NotMet &&
+          adjacent.TestAdjacentPlot(f.p, f.neighbor(0)) == NotMet, "empty resource states");
+    f.plot.resource = 0;
+    f.other(0).resource = 0;
+    f.defs.resources[0].tech = 2;
+    f.data.harvested.Emit(f.neighbor(0));
+    check(adjacent.IsMet() && !type->IsMet() && !cls->IsMet(), "only adjacency rescans distant harvest");
+    f.data.harvested.Emit(f.p);
+    check(type->IsMet() && cls->IsMet() && tag.TestPlot(f.p) == Met && !tag.IsMet() && !any->IsMet(),
+          "raw resource tests ignore visibility and the tag test has no harvest subscription");
+    f.plot.owner = -1;
+    f.data.annexed.Emit(f.p);
+    check(any->IsMet(), "unowned plot exposes its resource");
+    f.plot.owner = 0;
+    any->OnResourceChanged(f.p);
+    check(!any->IsMet(), "new owner lacks the resource technology");
+    f.viewer.unlocked[0] = true;
+    f.data.owner_visibility.Emit(f.neighbor(0));
+    check(!any->IsMet(), "owner visibility filtered by subject index");
+    f.data.owner_visibility.Emit(f.p);
+    check(any->IsMet() && !visible.IsMet(), "owner sees resource but context has no recorded reveal");
+    check(f.sight.SetRevealedResourceType(0, f.p->index, 1), "write live resource layer");
+    f.data.tile_visibility.Emit(1);
+    check(!visible.IsMet(), "other player's reveal ignored");
+    f.data.tile_visibility.Emit(0);
+    check(visible.IsMet(), "context sees a revealed resource even if it differs from the map");
+    check(f.sight.SetRevealedResourceType(0, f.p->index, -1), "clear recorded resource");
+    visible.OnTileResourceVisiblityChanged(0);
+    check(!visible.IsMet(), "removed reveal");
+    f.plot.resource = 1;
+    f.other(0).resource = -1;
+    adjacent.OnResourceHarvested();
+    cls->OnResourceChangedConst(f.p);
+    type->OnResourceChangedConst(f.p);
+    check(!adjacent.IsMet() && !cls->IsMet() && type->IsMet() && tag.TestPlot(f.p) == NotMet,
+          "all configured resource types and exact class names");
+    f.plot.resource = -1;
+    any->OnResourceChangedConst(f.p);
+    f.data.harvested.Emit(f.p);
+    check(!any->IsMet() && type->GetState() == NeverMet, "resource disappears");
+    f.mobile = true;
+    f.args.resources.clear();
+    check(type->Initialize(f.params) && type->TestPlot(f.p) == NeverMet && type->Test() == NotMet,
+          "mobile subject converts permanent miss");
+    any.reset();
+    check(f.data.owner_visibility.Empty() && f.data.annexed.Empty(), "release weak callbacks");
+}
+
+void improvements() {
+    Fixture f;
+    f.args.improvement = 1;
+    f.builder.definitions.resize(2);
+    f.data.player = [&](const Object& obj) { return obj == f.params.subject ? 0 : -1; };
+    PlotHasAnyImprovement any(f.data);
+    PlotImprovementTypeMatches type(f.data);
+    PlotAdjacentImprovementTypeMatches adjacent(f.data);
+    f.data.has_plot = [](const Object&) { return false; };
+    check(!type.Initialize(f.params) && type.Test() == NeverMet, "no plot interface");
+    f.data.has_plot = {};
+    bool queried = false;
+    f.data.fixed_location = [&](const Object&) { queried = true; return !f.mobile; };
+    check(type.Initialize(f.params) && queried && any.Initialize(f.params) && adjacent.Initialize(f.params) &&
+          any.TestPlot(nullptr) == NotMet && type.Test() == NotMet &&
+          adjacent.TestAdjacentPlot(f.p, f.neighbor(0)) == NotMet, "improvement initialization");
+    f.plot.improvement = 1;
+    f.data.constructed.Emit(f.neighbor(1), 1);
+    check(!type.IsMet() && !any.IsMet(), "unrelated construction");
+    f.data.constructed.Emit(f.p, 1);
+    check(type.IsMet() && any.IsMet() && !adjacent.IsMet(), "center excluded by default range");
+    f.other(0).improvement = 1;
+    f.data.constructed.Emit(f.neighbor(0), 1);
+    check(adjacent.IsMet(), "matching nearby construction");
+    f.other(0).pillaged = f.plot.pillaged = true;
+    f.data.pillaged.Emit(f.p, 1);
+    check(!type.IsMet() && any.IsMet() && !adjacent.IsMet(), "pillaged improvement still exists");
+    f.other(0).pillaged = f.plot.pillaged = false;
+    f.data.repaired.Emit(f.p, 1);
+    check(type.IsMet() && any.IsMet() && adjacent.IsMet(), "repair dispatch");
+    f.other(0).improvement = f.plot.improvement = -1;
+    f.data.destroyed.Emit(f.p, 0, 1);
+    check(!type.IsMet() && !any.IsMet() && adjacent.IsMet(), "adjacent destroy filters on player argument");
+    f.data.destroyed.Emit(f.neighbor(0), 1, 0);
+    check(!adjacent.IsMet(), "matching player argument invalidates adjacency");
+    f.builder.definitions[1].trait = 12;
+    check(type.Test() == NeverMet, "trait unavailable");
+    c6::found_city::PlotYieldObject preview(f.cities, f.p->index, f.city.key, 1);
+    f.data.plot_yields = [&](const Object&) { return &preview; };
+    check(preview.GetImprovementOverride() == 1 && type.Test() == Met, "yield preview overrides missing type");
+    preview.improvement = 0;
+    f.plot.improvement = 1;
+    type.OnImprovementConstructedOrDestroyed(f.p);
+    any.OnImprovementConstructedOrDestroyed(f.p);
+    f.other(0).improvement = 1;
+    adjacent.OnImprovementConstructedOrDestroyed(1);
+    check(type.IsMet() && any.IsMet() && adjacent.IsMet(), "other preview type falls back to live tile");
+    f.current = nullptr;
+    check(type.Test() == NotMet, "plot interface without a plot");
+    f.mobile = true;
+    check(type.Initialize(f.params), "bind unit moves");
+    f.current = f.p;
+    f.moved.Emit();
+    check(type.IsMet(), "unit moved onto improvement");
+}
+
+void improved_resources() {
+    Fixture f;
+    f.args.resource_class = "bonus";
+    f.params.context = std::make_shared<ModifierObject>(0);
+    f.data.player = [&](const Object& obj) { return obj == f.params.context ? 0 : -1; };
+    f.builder.definitions.resize(1);
+    f.builder.definitions[0].resources = {{-1}, {1}};
+    auto leaf = std::make_shared<PlotImprovedResourceClassTypeMatches>(f.data);
+    check(leaf->Initialize(f.params) && leaf->TestPlot(nullptr) == NotMet, "missing resource");
+    f.plot.resource = f.plot.improvement = 0;
+    check(leaf->TestPlot(f.p) == NotMet, "incompatible improvement");
+    f.builder.definitions[0].resources.push_back({0});
+    f.data.constructed.Emit(f.p, 0);
+    check(leaf->IsMet(), "matching resource and improvement");
+    f.plot.pillaged = true;
+    f.data.pillaged.Emit(f.p, 0);
+    check(!leaf->IsMet(), "pillaged");
+    f.plot.pillaged = false;
+    f.data.repaired.Emit(f.p, 0);
+    check(leaf->IsMet(), "repaired");
+    f.defs.resources[0].tech = 2;
+    f.data.tile_visibility.Emit(1);
+    check(leaf->IsMet(), "unrelated visibility change");
+    f.data.tile_visibility.Emit(0);
+    check(!leaf->IsMet(), "owner lacks resource visibility");
+    f.viewer.unlocked[0] = true;
+    leaf->OnTileResourceVisiblityChanged(0);
+    check(leaf->IsMet(), "visibility restored");
+    f.plot.owner = -1;
+    leaf->OnResourceChangedConst(f.p);
+    check(!leaf->IsMet(), "no owner");
+    f.plot.owner = 0;
+    leaf->OnImprovementConstructedOrDestroyed(f.p);
+    check(leaf->IsMet(), "owner restored");
+    f.plot.improvement = -1;
+    f.data.destroyed.Emit(f.p, 1, 0);
+    check(!leaf->IsMet(), "improvement removed");
+    f.plot.improvement = 0;
+    f.plot.resource = 1;
+    f.data.harvested.Emit(f.p);
+    check(!leaf->IsMet(), "visible resource has another class");
+}
 } // namespace
 
 int main() try {
@@ -258,6 +444,9 @@ int main() try {
     terrain_types();
     adjacency();
     features();
+    resources();
+    improvements();
+    improved_resources();
 } catch (const std::exception& e) {
     std::cerr << e.what() << '\n';
     return 1;

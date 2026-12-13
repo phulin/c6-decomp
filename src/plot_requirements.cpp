@@ -1,5 +1,6 @@
 #include "c6/plot_requirements.hpp"
 
+#include "c6/found_city_effects.hpp"
 #include "c6/player_effects.hpp"
 #include "c6/plot_views.hpp"
 #include "c6/requirement_system.hpp"
@@ -349,6 +350,373 @@ State PlotIsMountain::TestPlot(const Plot* plot) {
     return plot && stats::IsMountain(Tile(*plot)) ? AlwaysMet : NeverMet;
 }
 
+bool PlotConditions::SubjectAt(const Object& object, const Plot* p) const {
+    if (!p || (has_plot && !has_plot(object))) return false;
+    if (subject.plot_index) return subject.plot_index(object) == p->index;
+    const auto* current = subject.plot(object);
+    return current && current->index == p->index;
+}
+
+PlotSubscriptions::~PlotSubscriptions() { Clear(); }
+
+void PlotSubscriptions::Clear() {
+    for (auto& unsub : handles) unsub();
+    handles.clear();
+}
+
+void PlotSubscriptions::Improvements(PlotConditions& data,
+    Signal<const Map::Plot*, std::int32_t>::Callback constructed,
+    Signal<const Map::Plot*, std::int32_t, std::int32_t>::Callback destroyed,
+    Signal<const Map::Plot*, std::int32_t>::Callback pillaged,
+    Signal<const Map::Plot*, std::int32_t>::Callback repaired) {
+    handles.push_back(data.constructed.Subscribe(std::move(constructed)));
+    handles.push_back(data.destroyed.Subscribe(std::move(destroyed)));
+    handles.push_back(data.pillaged.Subscribe(pillaged));
+    handles.push_back(data.repaired.Subscribe(repaired ? std::move(repaired) : std::move(pillaged)));
+}
+
+const plot_yield::Resource* PlotLeaf::ResourceAt(const Plot* plot) const {
+    if (!plot) return nullptr;
+    const auto resource = Hash(GrowthPlots::GetResourceType(Tile(*plot)));
+    const auto& rows = Definitions().resources;
+    return resource < rows.size() ? &rows[resource] : nullptr;
+}
+
+void PlotLeaf::RefreshPlot(const Plot* plot) {
+    if (data_.SubjectAt(GetSubject(), plot)) SetState(true);
+}
+
+void PlotLeaf::RefreshPlayer(Int player) {
+    if (player != -1 && data_.player && data_.player(GetContext()) == player) SetState(true);
+}
+
+// Linux XP2 RVA 0x238b590
+std::string_view PlotAdjacentImprovementTypeMatches::GetTypeName() { return "REQUIREMENT_PLOT_ADJACENT_IMPROVEMENT_TYPE_MATCHES"; }
+
+// Linux XP2 RVA 0x238b5b0
+bool PlotAdjacentImprovementTypeMatches::AdjacentPlotRequirement_OnInitialize(const Parameters& p) {
+    improvement_ = Arguments(p).improvement;
+    events_.Clear();
+    // The destruction callback passes the player argument in edx to the type filter.
+    events_.Improvements(data_,
+        // Linux XP2 RVA 0x2405a20
+        [this](const Plot*, Int type) { OnImprovementConstructedOrDestroyed(type); },
+        // Linux XP2 RVA 0x2405b40
+        [this](const Plot*, Int player, Int) { OnImprovementConstructedOrDestroyed(player); },
+        // Linux XP2 RVA 0x2405c60
+        [this](const Plot*, Int type) { OnImprovementConstructedOrDestroyed(type); });
+    return true;
+}
+
+// Linux XP2 RVA 0x238b920
+State PlotAdjacentImprovementTypeMatches::TestAdjacentPlot(const Plot*, const Plot* plot) {
+    return plot && Tile(*plot).GetImprovementType() == improvement_ &&
+           !Tile(*plot).IsImprovementPillaged() ? Met : NotMet;
+}
+
+// Linux XP2 RVA 0x238b960
+void PlotAdjacentImprovementTypeMatches::OnImprovementConstructedOrDestroyed(Int type) {
+    if (type == improvement_) SetState(true);
+}
+
+// Linux XP2 RVA 0x238b980
+std::string_view PlotAdjacentResourceClassTypeMatches::GetTypeName() { return "REQUIREMENT_PLOT_ADJACENT_RESOURCE_CLASS_TYPE_MATCHES"; }
+
+// Linux XP2 RVA 0x238b9a0
+bool PlotAdjacentResourceClassTypeMatches::AdjacentPlotRequirement_OnInitialize(const Parameters& p) {
+    class_ = Arguments(p).resource_class;
+    events_.Clear();
+    events_.handles.push_back(data_.harvested.Subscribe(
+        // Linux XP2 RVA 0x2405d80
+        [this](const Plot*) { OnResourceHarvested(); }));
+    return true;
+}
+
+// Linux XP2 RVA 0x238bbd0
+State PlotAdjacentResourceClassTypeMatches::TestAdjacentPlot(const Plot*, const Plot* plot) {
+    const auto* row = ResourceAt(plot);
+    return row && row->class_name == class_ ? Met : NotMet;
+}
+
+// Linux XP2 RVA 0x238bc40
+void PlotAdjacentResourceClassTypeMatches::OnResourceHarvested() {
+    Invalidate();
+}
+
+// Linux XP2 RVA 0x238d270
+std::string_view PlotHasAnyImprovement::GetTypeName() { return "REQUIREMENT_PLOT_HAS_ANY_IMPROVEMENT"; }
+
+// Linux XP2 RVA 0x238d290
+bool PlotHasAnyImprovement::PlotRequirement_OnInitialize(const Parameters&) {
+    events_.Clear();
+    events_.Improvements(data_,
+        // Linux XP2 RVA 0x2406480
+        [this](const Plot* p, Int) { OnImprovementConstructedOrDestroyed(p); },
+        // Linux XP2 RVA 0x2406560
+        [this](const Plot* p, Int, Int) { OnImprovementConstructedOrDestroyed(p); },
+        // Linux XP2 RVA 0x2406640
+        [this](const Plot* p, Int) { OnImprovementConstructedOrDestroyed(p); },
+        // Linux XP2 RVA 0x2406720
+        [this](const Plot* p, Int) { OnImprovementConstructedOrDestroyed(p); });
+    return true;
+}
+
+// Linux XP2 RVA 0x238d5d0
+State PlotHasAnyImprovement::TestPlot(const Plot* plot) {
+    return plot && Tile(*plot).GetImprovementType() != -1 ? Met : NotMet;
+}
+
+// Linux XP2 RVA 0x238d600
+void PlotHasAnyImprovement::OnImprovementConstructedOrDestroyed(const Plot* plot) {
+    RefreshPlot(plot);
+}
+
+// Linux XP2 RVA 0x238ddc0
+std::string_view PlotImprovementTypeMatches::GetTypeName() { return "REQUIREMENT_PLOT_IMPROVEMENT_TYPE_MATCHES"; }
+
+// Linux XP2 RVA 0x238dde0
+bool PlotImprovementTypeMatches::OnInitialize(const Parameters& p) {
+    if (!data_.subject.plot || (data_.has_plot && !data_.has_plot(GetSubject()))) return false;
+    improvement_ = data_.arguments ? data_.arguments(p).improvement : -1;
+    fixed_ = !data_.fixed_location || data_.fixed_location(GetSubject());
+    player_ = data_.player ? data_.player(GetSubject()) : -1;
+    events_.Clear();
+    events_.Improvements(data_,
+        // Linux XP2 RVA 0x2406bd0
+        [this](const Plot* p, Int) { OnImprovementConstructedOrDestroyed(p); },
+        // Linux XP2 RVA 0x2406cb0
+        [this](const Plot* p, Int, Int) { OnImprovementConstructedOrDestroyed(p); },
+        // Linux XP2 RVA 0x2406d90
+        [this](const Plot* p, Int) { OnImprovementConstructedOrDestroyed(p); });
+    if (data_.subject.unit_moves) {
+        if (auto* moves = data_.subject.unit_moves(GetSubject()))
+            events_.handles.push_back(moves->Subscribe(
+                // Linux XP2 RVA 0x2406e70
+                [this] { Invalidate(); }));
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x238e2d0
+State PlotImprovementTypeMatches::Test() {
+    if (!data_.subject.plot || (data_.has_plot && !data_.has_plot(GetSubject()))) return NeverMet;
+    const auto* plot = data_.subject.plot(GetSubject());
+    if (!plot) return NotMet;
+    if (data_.plot_yields) {
+        const auto* yields = data_.plot_yields(GetSubject());
+        const auto type = yields ? yields->GetImprovementOverride() : -1;
+        if (type != -1 && type == improvement_) return Met;
+    }
+    const auto& builder = data_.terrain.world.build;
+    const auto& tile = builder.yields.plots.at(plot->index);
+    if (tile.GetImprovementType() == improvement_ && !tile.IsImprovementPillaged()) return Met;
+    return builder.CanEverHave(improvement_, player_) ? NotMet : NeverMet;
+}
+
+// Linux XP2 RVA 0x238e3b0
+void PlotImprovementTypeMatches::OnImprovementConstructedOrDestroyed(const Plot* plot) {
+    if (data_.SubjectAt(GetSubject(), plot)) SetState(true);
+}
+
+// Linux XP2 RVA 0x238f240
+std::string_view PlotResourceClassTypeMatches::GetTypeName() { return "REQUIREMENT_PLOT_RESOURCE_CLASS_TYPE_MATCHES"; }
+
+// Linux XP2 RVA 0x238f260
+bool PlotResourceClassTypeMatches::PlotRequirement_OnInitialize(const Parameters& p) {
+    class_ = Arguments(p).resource_class;
+    events_.Clear();
+    auto weak = weak_from_this();
+    events_.handles.push_back(data_.harvested.Subscribe(
+        // Linux XP2 RVA 0x2407480
+        [weak](const Plot* plot) {
+            if (auto ptr = weak.lock()) static_cast<PlotResourceClassTypeMatches&>(*ptr).OnResourceChangedConst(plot);
+        }));
+    return true;
+}
+
+// Linux XP2 RVA 0x238f5b0
+State PlotResourceClassTypeMatches::TestPlot(const Plot* plot) {
+    const auto* row = ResourceAt(plot);
+    return row && row->class_name == class_ ? Met : NotMet;
+}
+
+// Linux XP2 RVA 0x238f630
+void PlotResourceClassTypeMatches::OnResourceChangedConst(const Plot* plot) {
+    RefreshPlot(plot);
+}
+
+// Linux XP2 RVA 0x238f680
+std::string_view PlotResourceTagMatches::GetTypeName() { return "REQUIREMENT_PLOT_RESOURCE_TAG_MATCHES"; }
+
+// Linux XP2 RVA 0x238f6a0
+bool PlotResourceTagMatches::PlotRequirement_OnInitialize(const Parameters& p) {
+    tag_ = Arguments(p).tag;
+    return true;
+}
+
+// Linux XP2 RVA 0x238f7a0
+State PlotResourceTagMatches::TestPlot(const Plot* plot) {
+    const auto* row = ResourceAt(plot);
+    return row && data_.tags && data_.tags->HasTag(row->hash, tag_) ? Met : NotMet;
+}
+
+// Linux XP2 RVA 0x238f800
+std::string_view PlotResourceTypeMatches::GetTypeName() { return "REQUIREMENT_PLOT_RESOURCE_TYPE_MATCHES"; }
+
+// Linux XP2 RVA 0x238f8b0
+bool PlotResourceTypeMatches::PlotRequirement_OnInitialize(const Parameters& p) {
+    resources_ = Arguments(p).resources;
+    events_.Clear();
+    auto weak = weak_from_this();
+    events_.handles.push_back(data_.harvested.Subscribe(
+        // Linux XP2 RVA 0x2407620
+        [weak](const Plot* plot) {
+            if (auto ptr = weak.lock()) static_cast<PlotResourceTypeMatches&>(*ptr).OnResourceChangedConst(plot);
+        }));
+    return true;
+}
+
+// Linux XP2 RVA 0x238fb30
+State PlotResourceTypeMatches::TestPlot(const Plot* plot) {
+    for (const auto type : resources_)
+        if (plot && type == GrowthPlots::GetResourceType(Tile(*plot))) return Met;
+    return NeverMet;
+}
+
+// Linux XP2 RVA 0x238fba0
+void PlotResourceTypeMatches::OnResourceChangedConst(const Plot* plot) {
+    RefreshPlot(plot);
+}
+
+// Linux XP2 RVA 0x238fc70
+std::string_view PlotResourceVisible::GetTypeName() { return "REQUIREMENT_PLOT_RESOURCE_VISIBLE"; }
+
+// Linux XP2 RVA 0x238fc90
+bool PlotResourceVisible::PlotRequirement_OnInitialize(const Parameters&) {
+    events_.Clear();
+    events_.handles.push_back(data_.tile_visibility.Subscribe(
+        // Linux XP2 RVA 0x2407740
+        [this](Int player) { OnTileResourceVisiblityChanged(player); }));
+    return true;
+}
+
+// Linux XP2 RVA 0x238fd40
+State PlotResourceVisible::TestPlot(const Plot* plot) {
+    const auto player = data_.player ? data_.player(GetContext()) : -1;
+    if (!plot || player == -1) return NotMet;
+    return data_.terrain.world.build.yields.ReadRevealedResource(player, plot->index) != -1 ? Met : NotMet;
+}
+
+// Linux XP2 RVA 0x238fdb0
+void PlotResourceVisible::OnTileResourceVisiblityChanged(Int player) {
+    RefreshPlayer(player);
+}
+
+// Linux XP2 RVA 0x23c7530
+std::string_view PlotHasAnyResource::GetTypeName() { return "REQUIREMENT_PLOT_HAS_ANY_RESOURCE"; }
+
+// Linux XP2 RVA 0x23c7550
+bool PlotHasAnyResource::PlotRequirement_OnInitialize(const Parameters&) {
+    events_.Clear();
+    auto weak = weak_from_this();
+    events_.handles.push_back(data_.annexed.Subscribe(
+        // Linux XP2 RVA 0x2418670
+        [weak](const Plot* plot) {
+            if (auto ptr = weak.lock()) static_cast<PlotHasAnyResource&>(*ptr).OnResourceChanged(plot);
+        }));
+    events_.handles.push_back(data_.harvested.Subscribe(
+        // Linux XP2 RVA 0x2418810
+        [weak](const Plot* plot) {
+            if (auto ptr = weak.lock()) static_cast<PlotHasAnyResource&>(*ptr).OnResourceChangedConst(plot);
+        }));
+    events_.handles.push_back(data_.owner_visibility.Subscribe(
+        // Linux XP2 RVA 0x24189b0
+        [weak](const Plot* plot) {
+            if (auto ptr = weak.lock()) static_cast<PlotHasAnyResource&>(*ptr).OnResourceChangedConst(plot);
+        }));
+    return true;
+}
+
+// Linux XP2 RVA 0x23c7a40
+State PlotHasAnyResource::TestPlot(const Plot* plot) {
+    if (!plot) return NotMet;
+    const auto& tile = Tile(*plot);
+    const auto type = GrowthPlots::GetResourceType(tile);
+    if (type == -1) return NotMet;
+    if (tile.GetOwner() == -1) return Met;
+    const auto& rules = data_.terrain.world.build.yields;
+    const auto* owner = rules.players.GetValidPlayer(tile.GetOwner());
+    return owner && rules.IsResourceVisible(*owner, type) ? Met : NotMet;
+}
+
+// Linux XP2 RVA 0x23c7ab0
+void PlotHasAnyResource::OnResourceChanged(const Plot* plot) {
+    RefreshPlot(plot);
+}
+
+// Linux XP2 RVA 0x23c7b00
+void PlotHasAnyResource::OnResourceChangedConst(const Plot* plot) {
+    RefreshPlot(plot);
+}
+
+// Linux XP2 RVA 0x2641520
+std::string_view PlotImprovedResourceClassTypeMatches::GetTypeName() { return "REQUIREMENT_PLOT_IMPROVED_RESOURCE_CLASS_TYPE_MATCHES"; }
+
+// Linux XP2 RVA 0x2641540
+bool PlotImprovedResourceClassTypeMatches::PlotRequirement_OnInitialize(const Parameters& p) {
+    class_ = Arguments(p).resource_class;
+    events_.Clear();
+    auto weak = weak_from_this();
+    events_.handles.push_back(data_.harvested.Subscribe(
+        // Linux XP2 RVA 0x2641fa0
+        [weak](const Plot* plot) {
+            if (auto ptr = weak.lock()) static_cast<PlotImprovedResourceClassTypeMatches&>(*ptr).OnResourceChangedConst(plot);
+        }));
+    events_.handles.push_back(data_.tile_visibility.Subscribe(
+        // Linux XP2 RVA 0x26420c0
+        [this](Int player) { OnTileResourceVisiblityChanged(player); }));
+    events_.Improvements(data_,
+        // Linux XP2 RVA 0x26421a0
+        [this](const Plot* p, Int) { OnImprovementConstructedOrDestroyed(p); },
+        // Linux XP2 RVA 0x2642280
+        [this](const Plot* p, Int, Int) { OnImprovementConstructedOrDestroyed(p); },
+        // Linux XP2 RVA 0x2642360
+        [this](const Plot* p, Int) { OnImprovementConstructedOrDestroyed(p); });
+    return true;
+}
+
+// Linux XP2 RVA 0x2641be0
+State PlotImprovedResourceClassTypeMatches::TestPlot(const Plot* plot) {
+    if (!plot) return NotMet;
+    const auto& tile = Tile(*plot);
+    if (tile.GetOwner() == -1) return NotMet;
+    const auto& builder = data_.terrain.world.build;
+    const auto visible = Hash(builder.yields.GetVisibleResource(tile.GetOwner(), GrowthPlots::GetResourceType(tile)));
+    const auto& rows = Definitions().resources;
+    if (visible >= rows.size() || rows[visible].class_name != class_) return NotMet;
+    const auto improvement = Hash(tile.GetImprovementType());
+    if (improvement >= builder.definitions.size() || tile.IsImprovementPillaged()) return NotMet;
+    State result = NotMet;
+    for (const auto& ref : builder.definitions[improvement].resources)
+        if (Hash(ref.type) < rows.size() && rows[ref.type].hash == rows[visible].hash) result = Met;
+    return result;
+}
+
+// Linux XP2 RVA 0x2641d50
+void PlotImprovedResourceClassTypeMatches::OnResourceChangedConst(const Plot* plot) {
+    RefreshPlot(plot);
+}
+
+// Linux XP2 RVA 0x2641da0
+void PlotImprovedResourceClassTypeMatches::OnImprovementConstructedOrDestroyed(const Plot* plot) {
+    RefreshPlot(plot);
+}
+
+// Linux XP2 RVA 0x2641df0
+void PlotImprovedResourceClassTypeMatches::OnTileResourceVisiblityChanged(Int player) {
+    RefreshPlayer(player);
+}
+
 bool PlotConditions::Register(modifiers::RequirementSystem& system, std::uint32_t type, std::string_view name) {
     modifiers::RequirementSystem::Factory factory;
     if (name == PlotAdjacentFeatureTypeMatches::GetTypeName())
@@ -389,6 +757,26 @@ bool PlotConditions::Register(modifiers::RequirementSystem& system, std::uint32_
         factory.create = [this] { return std::make_shared<PlotIsImpassable>(*this); };
     else if (name == PlotIsMountain::GetTypeName())
         factory.create = [this] { return std::make_shared<PlotIsMountain>(*this); };
+    else if (name == PlotAdjacentImprovementTypeMatches::GetTypeName())
+        factory.create = [this] { return std::make_shared<PlotAdjacentImprovementTypeMatches>(*this); };
+    else if (name == PlotAdjacentResourceClassTypeMatches::GetTypeName())
+        factory.create = [this] { return std::make_shared<PlotAdjacentResourceClassTypeMatches>(*this); };
+    else if (name == PlotHasAnyImprovement::GetTypeName())
+        factory.create = [this] { return std::make_shared<PlotHasAnyImprovement>(*this); };
+    else if (name == PlotImprovementTypeMatches::GetTypeName())
+        factory.create = [this] { return std::make_shared<PlotImprovementTypeMatches>(*this); };
+    else if (name == PlotResourceClassTypeMatches::GetTypeName())
+        factory.create = [this] { return std::make_shared<PlotResourceClassTypeMatches>(*this); };
+    else if (name == PlotResourceTagMatches::GetTypeName())
+        factory.create = [this] { return std::make_shared<PlotResourceTagMatches>(*this); };
+    else if (name == PlotResourceTypeMatches::GetTypeName())
+        factory.create = [this] { return std::make_shared<PlotResourceTypeMatches>(*this); };
+    else if (name == PlotResourceVisible::GetTypeName())
+        factory.create = [this] { return std::make_shared<PlotResourceVisible>(*this); };
+    else if (name == PlotHasAnyResource::GetTypeName())
+        factory.create = [this] { return std::make_shared<PlotHasAnyResource>(*this); };
+    else if (name == PlotImprovedResourceClassTypeMatches::GetTypeName())
+        factory.create = [this] { return std::make_shared<PlotImprovedResourceClassTypeMatches>(*this); };
     else return false;
     system.leaf_types[type] = std::move(factory);
     return true;

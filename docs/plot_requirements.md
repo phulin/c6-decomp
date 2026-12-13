@@ -26,3 +26,35 @@ Synthetic tests exercise the live map, tag repository, range narrowing,
 all four adjacency outcomes, unit movement and feature changes. The jump
 table at Linux XP2 RVA `0x2e5cfe8` supplies the fixed-plot state transitions.
 No engine comparison was run.
+
+## Resources and improvements
+
+The resource class, tag and type tests see the raw tile. A type miss is
+permanent for a fixed subject. The tag test subscribes to no harvest
+events. A plot with any resource passes on unowned land. On owned land
+the owner's visibility rules apply. The separate resource-visible test
+reads the context player's recorded resource layer. It accepts any entry
+other than the signed sentinel, even if that entry differs from the
+current resource. Improved resource classes require an owner, an unlocked
+resource, a matching class name and an intact improvement with a matching
+resource hash.
+
+Bind the player and optional plot-yield interfaces on PlotConditions.
+The improvement type test checks the preview override before the live
+tile. It then checks whether the subject player could ever have the
+improvement. A pillaged improvement still satisfies the any-improvement
+test. It fails the live type and adjacency tests.
+
+Send events after updating the map. The constructed, destroyed, pillaged
+and repaired signals carry the plot and type. Destruction also carries the
+player. At Linux XP2 RVA `0x2405b40`, the adjacent improvement callback
+passes the player argument to the type filter. The test uses distinct
+player and improvement IDs to preserve this behavior. Only the type
+field of the temporary improvement reference reaches the filter. The
+resource callbacks use the subject plot index or the context player as
+appropriate. Annexation, harvest and owner visibility have separate
+subscriptions. The host supplies the event stream and resolved arguments.
+
+Direct tests use synthetic plots, live player technology and visibility
+layers, a plot-yield preview, and separate movement and map signals.
+No engine comparison was run for these requirements.

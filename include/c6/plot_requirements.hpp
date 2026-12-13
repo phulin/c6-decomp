@@ -5,6 +5,7 @@
 #include <span>
 
 namespace c6 { struct TagRepository; }
+namespace c6::found_city { struct PlotYieldObject; }
 namespace c6::modifiers { class RequirementSystem; }
 namespace c6::terrain { struct Builder; }
 
@@ -15,6 +16,9 @@ struct PlotArguments {
     std::int32_t terrain = -1, feature = -1;
     std::uint32_t terrain_class = 0;
     std::string tag{};
+    std::string resource_class{};
+    std::vector<std::int32_t> resources{};
+    std::int32_t improvement = -1;
 };
 
 struct PlotConditions {
@@ -25,7 +29,28 @@ struct PlotConditions {
     std::function<PlotArguments(const Parameters&)> arguments{};
     Signal<const Map::Plot*, std::int32_t> placed{}, removed{};
 
+    using Plot = Map::Plot;
+    using Int = std::int32_t;
+    std::function<Int(const Object&)> player{};
+    std::function<const found_city::PlotYieldObject*(const Object&)> plot_yields{};
+    std::function<bool(const Object&)> has_plot{}, fixed_location{};
+    Signal<const Plot*> harvested{}, annexed{}, owner_visibility{};
+    Signal<Int> tile_visibility{};
+    Signal<const Plot*, Int> constructed{}, pillaged{}, repaired{};
+    Signal<const Plot*, Int, Int> destroyed{}; // Plot, player, improvement.
+
+    bool SubjectAt(const Object&, const Plot*) const;
     bool Register(modifiers::RequirementSystem&, std::uint32_t type, std::string_view name);
+};
+
+struct PlotSubscriptions {
+    std::vector<Unsubscribe> handles{};
+    ~PlotSubscriptions();
+    void Clear();
+    void Improvements(PlotConditions&, Signal<const Map::Plot*, std::int32_t>::Callback constructed,
+        Signal<const Map::Plot*, std::int32_t, std::int32_t>::Callback destroyed,
+        Signal<const Map::Plot*, std::int32_t>::Callback pillaged,
+        Signal<const Map::Plot*, std::int32_t>::Callback repaired = {});
 };
 
 class PlotLeaf : public appeal::PlotRequirement {
@@ -45,6 +70,10 @@ protected:
     State AdjacentState(bool) const;
     void WatchFeature(Signal<const Plot*, Int>::Callback callback);
     Unsubscribe placed_{}, removed_{};
+    PlotSubscriptions events_{};
+    const plot_yield::Resource* ResourceAt(const Plot*) const;
+    void RefreshPlot(const Plot*);
+    void RefreshPlayer(Int);
 };
 
 class AdjacentPlotRequirement : public PlotLeaf {
@@ -192,6 +221,107 @@ struct PlotIsMountain final : PlotLeaf {
     using PlotLeaf::PlotLeaf;
     static std::string_view GetTypeName();
     State TestPlot(const Plot* plot) override;
+};
+
+struct PlotAdjacentImprovementTypeMatches final : AdjacentPlotRequirement {
+    using AdjacentPlotRequirement::AdjacentPlotRequirement;
+    static std::string_view GetTypeName();
+    bool AdjacentPlotRequirement_OnInitialize(const Parameters& p) override;
+    State TestAdjacentPlot(const Plot*, const Plot* plot) override;
+    void OnImprovementConstructedOrDestroyed(Int type);
+private:
+    Int improvement_ = -1;
+};
+
+struct PlotAdjacentResourceClassTypeMatches final : AdjacentPlotRequirement {
+    using AdjacentPlotRequirement::AdjacentPlotRequirement;
+    static std::string_view GetTypeName();
+    bool AdjacentPlotRequirement_OnInitialize(const Parameters& p) override;
+    State TestAdjacentPlot(const Plot*, const Plot* plot) override;
+    void OnResourceHarvested();
+private:
+    std::string class_{};
+};
+
+struct PlotHasAnyImprovement final : PlotLeaf {
+    using PlotLeaf::PlotLeaf;
+    static std::string_view GetTypeName();
+    bool PlotRequirement_OnInitialize(const Parameters&) override;
+    State TestPlot(const Plot* plot) override;
+    void OnImprovementConstructedOrDestroyed(const Plot* plot);
+};
+
+struct PlotImprovementTypeMatches final : SimpleRequirement {
+    using Plot = Map::Plot;
+    using Int = std::int32_t;
+    explicit PlotImprovementTypeMatches(PlotConditions& data) : data_(data) {}
+    static std::string_view GetTypeName();
+    bool OnInitialize(const Parameters& p) override;
+    State Test() override;
+    void OnImprovementConstructedOrDestroyed(const Plot* plot);
+private:
+    PlotConditions& data_;
+    PlotSubscriptions events_{};
+    Int improvement_ = -1, player_ = -1;
+    bool fixed_ = true;
+};
+
+struct PlotResourceClassTypeMatches final : PlotLeaf {
+    using PlotLeaf::PlotLeaf;
+    static std::string_view GetTypeName();
+    bool PlotRequirement_OnInitialize(const Parameters& p) override;
+    State TestPlot(const Plot* plot) override;
+    void OnResourceChangedConst(const Plot* plot);
+private:
+    std::string class_{};
+};
+
+struct PlotResourceTagMatches final : PlotLeaf {
+    using PlotLeaf::PlotLeaf;
+    static std::string_view GetTypeName();
+    bool PlotRequirement_OnInitialize(const Parameters& p) override;
+    State TestPlot(const Plot* plot) override;
+private:
+    std::string tag_{};
+};
+
+struct PlotResourceTypeMatches final : PlotLeaf {
+    using PlotLeaf::PlotLeaf;
+    static std::string_view GetTypeName();
+    bool PlotRequirement_OnInitialize(const Parameters& p) override;
+    State TestPlot(const Plot* plot) override;
+    void OnResourceChangedConst(const Plot* plot);
+private:
+    std::vector<Int> resources_{};
+};
+
+struct PlotResourceVisible final : PlotLeaf {
+    using PlotLeaf::PlotLeaf;
+    static std::string_view GetTypeName();
+    bool PlotRequirement_OnInitialize(const Parameters&) override;
+    State TestPlot(const Plot* plot) override;
+    void OnTileResourceVisiblityChanged(Int player);
+};
+
+struct PlotHasAnyResource final : PlotLeaf {
+    using PlotLeaf::PlotLeaf;
+    static std::string_view GetTypeName();
+    bool PlotRequirement_OnInitialize(const Parameters&) override;
+    State TestPlot(const Plot* plot) override;
+    void OnResourceChanged(const Plot* plot);
+    void OnResourceChangedConst(const Plot* plot);
+};
+
+struct PlotImprovedResourceClassTypeMatches final : PlotLeaf {
+    using PlotLeaf::PlotLeaf;
+    static std::string_view GetTypeName();
+    bool PlotRequirement_OnInitialize(const Parameters& p) override;
+    State TestPlot(const Plot* plot) override;
+    void OnResourceChangedConst(const Plot* plot);
+    void OnImprovementConstructedOrDestroyed(const Plot* plot);
+    void OnTileResourceVisiblityChanged(Int player);
+private:
+    std::string class_{};
 };
 
 } // namespace c6::requirements
