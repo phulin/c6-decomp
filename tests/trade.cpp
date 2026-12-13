@@ -110,6 +110,88 @@ void link(Manager& game, CityID from, CityID to, Int id) {
     game.graph.AddRoute(from, to, route);
 }
 
+void city_routes() {
+    Fixture f;
+    auto& g = f.game;
+    const auto& c = g.cities[0];
+    std::vector<Int> order;
+    auto visit = [&](const Route& route) { order.push_back(route.id); };
+    c.IterateIncomingRoutes(nullptr, visit);
+    g.graph.IterateIncomingRoutes(no_city, visit);
+    check(order.empty() && !c.CountOutgoingRoutes(nullptr) && !c.CountIncomingRoutes(nullptr),
+          "missing game and absent vertex");
+    link(g, abroad, home, 7);
+    link(g, home, abroad, 4);
+    g.graph.AddPath(local, home, {3, 1});
+    link(g, foreign, home, 3);
+    check(g.CountOutgoingRoutes(home) == 1 && g.CountIncomingRoutes(home) == 2 &&
+          c.CountOutgoingRoutes(&g) == 1 && c.CountIncomingRoutes(&g) == 2,
+          "city counts skip paths without active routes");
+    g.graph.IterateIncomingRoutes(home, visit);
+    g.IterateIncomingRoutes(home, visit);
+    c.IterateIncomingRoutes(&g, visit);
+    check(order == std::vector<Int>{7, 3, 7, 3, 7, 3}, "incoming city adjacency order");
+}
+
+void city_rates() {
+    CityTrade c;
+    check(c.GetCity() == no_city && c.posts == std::vector<bool>(64) &&
+          c.rates.empty() && !c.GetNumForeignRoutesPassingThrough(), "empty city trade component");
+    c.ChangeFlatYieldBonusForDomestic(0, 83);
+    c.posts[63] = true;
+    c.ChangeNumForeignRoutesPassingThrough(3);
+    c.Initialize(home, 3);
+    check(c.GetCity() == home && c.posts[63] && c.GetNumForeignRoutesPassingThrough() == 3 &&
+          c.rates.size() == 3 && !c.GetFlatYieldBonusForDomestic(0), "initialization keeps post state");
+
+    auto verify = [&](auto get, auto change, Int CityRates::*field) {
+        check(!(c.*get)(-1) && !(c.*get)(3) && !(c.*get)(2), "city rate bounds and zero fill");
+        (c.*change)(-1, 4);
+        (c.*change)(3, 5);
+        (c.*change)(2, std::numeric_limits<Int>::max());
+        (c.*change)(2, 2);
+        check((c.*get)(2) == std::numeric_limits<Int>::min() + 1 && c.rates[2].*field == (c.*get)(2) &&
+              !(c.*get)(1) && !(c.*get)(3) && c.rates.size() == 3, "independent wrapping city rate");
+    };
+    verify(&CityTrade::GetFlatYieldBonusToOthersForDomestic,
+           &CityTrade::ChangeFlatYieldBonusToOthersForDomestic, &CityRates::give_domestic);
+    verify(&CityTrade::GetFlatYieldBonusToOthers,
+           &CityTrade::ChangeFlatYieldBonusToOthers, &CityRates::give_foreign);
+    verify(&CityTrade::GetFlatYieldBonusFromOthers,
+           &CityTrade::ChangeFlatYieldBonusFromOthers, &CityRates::receive_foreign);
+    verify(&CityTrade::GetFlatYieldBonusForDomestic,
+           &CityTrade::ChangeFlatYieldBonusForDomestic, &CityRates::domestic);
+    verify(&CityTrade::GetFlatYieldBonusForInternational,
+           &CityTrade::ChangeFlatYieldBonusForInternational, &CityRates::international);
+    verify(&CityTrade::GetYieldPerLocalBonusResourceForDomestic,
+           &CityTrade::ChangeYieldPerLocalBonusResourceForDomestic, &CityRates::domestic_bonus);
+    verify(&CityTrade::GetYieldPerLocalBonusResourceForInternational,
+           &CityTrade::ChangeYieldPerLocalBonusResourceForInternational, &CityRates::foreign_bonus);
+    verify(&CityTrade::GetYieldPerDestinationLuxuryResourceForInternational,
+           &CityTrade::ChangeYieldPerDestinationLuxuryResourceForInternational, &CityRates::foreign_destination_luxury);
+    verify(&CityTrade::GetYieldPerLocalLuxuryResourceForInternational,
+           &CityTrade::ChangeYieldPerLocalLuxuryResourceForInternational, &CityRates::foreign_luxury);
+    verify(&CityTrade::GetYieldPerDestinationStrategicResourceForDomestic,
+           &CityTrade::ChangeYieldPerDestinationStrategicResourceForDomestic, &CityRates::domestic_destination_strategic);
+    verify(&CityTrade::GetYieldPerDestinationStrategicResourceForInternational,
+           &CityTrade::ChangeYieldPerDestinationStrategicResourceForInternational, &CityRates::foreign_destination_strategic);
+    verify(&CityTrade::GetYieldPerLocalStrategicResourceForInternational,
+           &CityTrade::ChangeYieldPerLocalStrategicResourceForInternational, &CityRates::foreign_strategic);
+    verify(&CityTrade::GetYieldPerMajorTradePartner,
+           &CityTrade::ChangeYieldPerMajorTradePartner, &CityRates::per_major_partner);
+    c.ChangeYieldFromForeignRoutesPassingThrough(-1, 3);
+    c.ChangeYieldFromForeignRoutesPassingThrough(3, 9);
+    c.ChangeYieldFromForeignRoutesPassingThrough(1, 17);
+    c.ChangeYieldFromForeignRoutesPassingThrough(1, -20);
+    c.InitializeLists(2);
+    c.Initialize(local, 4);
+    check(c.GetCity() == local && c.rates.size() == 4 && c.rates[1].per_foreign_route == -3 &&
+          !c.rates[3].per_foreign_route && !c.GetYieldPerMajorTradePartner(2) &&
+          !c.GetFlatYieldBonusToOthers(2) && c.posts[63], "resize keeps common prefix and zeroes tail");
+    c.InitializeLists(0);
+    check(c.rates.empty() && !c.GetFlatYieldBonusForDomestic(0), "zero yield definitions");
+}
+
 void restrictions() {
     Fixture f;
     auto& g = f.game;
@@ -1121,8 +1203,8 @@ void city_yields() {
     c6::CityBuildQueue queue;
     py::CityState state{home, 0, &buildings};
     c6::CityYields yields{city, citizens, queue, rules, state};
-    yields.effects[production].per_major_partner_q8 = 5;
-    yields.effects[production].per_foreign_route_q8 = 7;
+    g.cities[0].ChangeYieldPerMajorTradePartner(production, 5);
+    g.cities[0].ChangeYieldFromForeignRoutesPassingThrough(production, 7);
     g.Bind(yields);
     check(yields.GetYieldFromOutgoingTradeRoutes(production) == 130 &&
           yields.GetYieldFromIncomingTradeRoutes(production) == 31 &&
@@ -1132,12 +1214,23 @@ void city_yields() {
     g.CancelRoute(foreign, home);
     g.Bind(yields);
     check(yields.CalculateYield(production).Value() == 64, "refresh counts after cancellation");
+    g.cities[0].ChangeYieldPerMajorTradePartner(production, -5);
+    g.cities[0].ChangeYieldFromForeignRoutesPassingThrough(production, -7);
+    g.cities[0].ChangeFlatYieldBonusForInternational(production, 12);
+    check(yields.GetYieldFromOutgoingTradeRoutes(production) == 71 &&
+          yields.GetYieldFromMajorTradePartners(production) == 5, "live city bonus and copied partner rate");
+    g.Bind(yields);
+    check(yields.CalculateYield(production).Value() == 71 &&
+          !yields.effects[production].per_foreign_route_q8 && !yields.effects[production].per_major_partner_q8,
+          "refresh both copied city rates after removal");
 }
 } // namespace
 
 int main() {
     try {
         player_state();
+        city_routes();
+        city_rates();
         restrictions();
         partners();
         player_rates();

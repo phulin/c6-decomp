@@ -104,6 +104,7 @@ struct Graph {
     bool HasRoute(CityID from, CityID to, UnitID trader) const;
     bool RemoveRouteByCityPair(CityID from, CityID to, Route& removed);
     void RemoveRoutesByPlayerPair(Int from, Int to, std::vector<Route>& removed);
+    void IterateIncomingRoutes(CityID city, const std::function<void(const Route&)>& visit) const;
     void IterateOutgoingRoutes(CityID city, const std::function<void(const Route&)>& visit) const;
     Int CountOutgoingRoutes(CityID city) const;
     Int CountIncomingRoutes(CityID city) const;
@@ -157,6 +158,7 @@ struct CityRates {
     Int domestic_bonus = 0, domestic_destination_strategic = 0;
     Int foreign_bonus = 0, foreign_luxury = 0, foreign_strategic = 0;
     Int foreign_destination_luxury = 0, foreign_destination_strategic = 0;
+    Int per_foreign_route = 0, per_major_partner = 0;
 };
 
 struct CityTrade {
@@ -169,7 +171,44 @@ struct CityTrade {
     Int specialties = 0, bonus = 0, strategic = 0, luxury = 0;
     std::map<Int, Int> followers{};
     std::vector<LocalPlot> hexspace{};
-    std::map<Int, CityRates> rates{};
+    std::vector<CityRates> rates{}; // One row per yield, all amounts in signed Q8.
+
+    CityTrade();
+    CityTrade(CityID parent, Int plot = -1, Int yields = 6);
+    void InitializeLists(Int yields);
+    void Initialize(CityID parent, Int yields);
+    CityID GetCity() const;
+    Int CountOutgoingRoutes(const Manager* game) const;
+    Int CountIncomingRoutes(const Manager* game) const;
+    void IterateIncomingRoutes(const Manager* game, const std::function<void(const Route&)>& visit) const;
+    Int GetFlatYieldBonusToOthersForDomestic(Int yield) const;
+    void ChangeFlatYieldBonusToOthersForDomestic(Int yield, Int delta);
+    Int GetFlatYieldBonusToOthers(Int yield) const;
+    void ChangeFlatYieldBonusToOthers(Int yield, Int delta);
+    Int GetFlatYieldBonusFromOthers(Int yield) const;
+    void ChangeFlatYieldBonusFromOthers(Int yield, Int delta);
+    Int GetFlatYieldBonusForDomestic(Int yield) const;
+    void ChangeFlatYieldBonusForDomestic(Int yield, Int delta);
+    Int GetFlatYieldBonusForInternational(Int yield) const;
+    void ChangeFlatYieldBonusForInternational(Int yield, Int delta);
+    Int GetYieldPerLocalBonusResourceForDomestic(Int yield) const;
+    void ChangeYieldPerLocalBonusResourceForDomestic(Int yield, Int delta);
+    Int GetYieldPerLocalBonusResourceForInternational(Int yield) const;
+    void ChangeYieldPerLocalBonusResourceForInternational(Int yield, Int delta);
+    Int GetYieldPerDestinationLuxuryResourceForInternational(Int yield) const;
+    void ChangeYieldPerDestinationLuxuryResourceForInternational(Int yield, Int delta);
+    Int GetYieldPerLocalLuxuryResourceForInternational(Int yield) const;
+    void ChangeYieldPerLocalLuxuryResourceForInternational(Int yield, Int delta);
+    Int GetYieldPerDestinationStrategicResourceForDomestic(Int yield) const;
+    void ChangeYieldPerDestinationStrategicResourceForDomestic(Int yield, Int delta);
+    Int GetYieldPerDestinationStrategicResourceForInternational(Int yield) const;
+    void ChangeYieldPerDestinationStrategicResourceForInternational(Int yield, Int delta);
+    Int GetYieldPerLocalStrategicResourceForInternational(Int yield) const;
+    void ChangeYieldPerLocalStrategicResourceForInternational(Int yield, Int delta);
+    Int GetYieldPerMajorTradePartner(Int yield) const;
+    void ChangeYieldPerMajorTradePartner(Int yield, Int delta);
+    Int GetNumForeignRoutesPassingThrough() const;
+    void ChangeYieldFromForeignRoutesPassingThrough(Int yield, Int delta);
 
     void IterateOutgoingRoutes(const Manager* game, const std::function<void(const Route&)>& visit) const;
     bool HasActiveTradingPost(Int owner, const Manager& game) const;
@@ -399,10 +438,13 @@ struct Manager {
     void DoTurnActivate(Int owner);
     void UpdatePathsForIdleTrader(const Unit& unit);
     void CheckCapacityNotification(Int owner);
+    void IterateIncomingRoutes(CityID city, const std::function<void(const Route&)>& visit) const;
     void IterateOutgoingRoutes(CityID city, const std::function<void(const Route&)>& visit) const;
     void IterateTempRoutes(const std::function<void(const Route&)>& visit) const;
     [[nodiscard]] Int CountTempRoutes() const;
     Int CountOutgoingRoutes(Int owner) const;
+    Int CountOutgoingRoutes(CityID city) const;
+    Int CountIncomingRoutes(CityID city) const;
     Int CountOutgoingRoutesTo(CityID from, Int other) const;
     Int CountOutgoingMajorTradingPartners(CityID city) const;
     Int CountOutgoingMajorTradingPartners(Int owner) const;

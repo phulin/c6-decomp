@@ -1,0 +1,109 @@
+rva	implementation	test	status	limits
+0x2347c30	c6::trade_effects::AdjustCityStateTradeRouteDistrictYield::Initialize	tests/trade_effects.cpp player_bonuses	implemented	Resolved effect arguments.
+0x2347cf0	c6::trade_effects::AdjustCityStateTradeRouteDistrictYield::Apply	tests/trade_effects.cpp player_bonuses	implemented	-
+0x2347d40	c6::trade_effects::AdjustCityStateTradeRouteDistrictYield::Remove	tests/trade_effects.cpp player_bonuses	implemented	-
+0x2347db0	c6::trade_effects::AdjustCityStateTradeRouteFlatYield::Initialize	tests/trade_effects.cpp player_bonuses	implemented	Resolved effect arguments.
+0x2347e70	c6::trade_effects::AdjustCityStateTradeRouteFlatYield::Apply	tests/trade_effects.cpp player_bonuses	implemented	-
+0x2347ec0	c6::trade_effects::AdjustCityStateTradeRouteFlatYield::Remove	tests/trade_effects.cpp player_bonuses	implemented	-
+0x2348050	c6::trade_effects::AdjustCityTradeRouteYieldForDomestic::Initialize	tests/trade_effects.cpp city_bonuses	implemented	Resolved effect arguments.
+0x2348110	c6::trade_effects::AdjustCityTradeRouteYieldForDomestic::Apply	tests/trade_effects.cpp city_bonuses	implemented	-
+0x2348160	c6::trade_effects::AdjustCityTradeRouteYieldForDomestic::Remove	tests/trade_effects.cpp city_bonuses	implemented	-
+0x23481d0	c6::trade_effects::AdjustCityTradeRouteYieldForInternational::Initialize	tests/trade_effects.cpp city_bonuses	implemented	Resolved effect arguments.
+0x2348290	c6::trade_effects::AdjustCityTradeRouteYieldForInternational::Apply	tests/trade_effects.cpp city_bonuses	implemented	-
+0x23482e0	c6::trade_effects::AdjustCityTradeRouteYieldForInternational::Remove	tests/trade_effects.cpp city_bonuses	implemented	-
+0x2348350	c6::trade_effects::AdjustCityTradeRouteYieldPerDestinationLuxuryResourceForInternational::Initialize	tests/trade_effects.cpp city_bonuses	implemented	Resolved effect arguments.
+0x2348410	c6::trade_effects::AdjustCityTradeRouteYieldPerDestinationLuxuryResourceForInternational::Apply	tests/trade_effects.cpp city_bonuses	implemented	-
+0x2348460	c6::trade_effects::AdjustCityTradeRouteYieldPerDestinationLuxuryResourceForInternational::Remove	tests/trade_effects.cpp city_bonuses	implemented	-
+0x23484d0	c6::trade_effects::AdjustCityTradeRouteYieldPerDestinationStrategicResourceForDomestic::Initialize	tests/trade_effects.cpp city_bonuses	implemented	Resolved effect arguments.
+0x2348590	c6::trade_effects::AdjustCityTradeRouteYieldPerDestinationStrategicResourceForDomestic::Apply	tests/trade_effects.cpp city_bonuses	implemented	-
+0x23485e0	c6::trade_effects::AdjustCityTradeRouteYieldPerDestinationStrategicResourceForDomestic::Remove	tests/trade_effects.cpp city_bonuses	implemented	-
+0x2348650	c6::trade_effects::AdjustCityTradeRouteYieldPerDestinationStrategicResourceForInternational::Initialize	tests/trade_effects.cpp city_bonuses	implemented	Resolved effect arguments.
+0x2348710	c6::trade_effects::AdjustCityTradeRouteYieldPerDestinationStrategicResourceForInternational::Apply	tests/trade_effects.cpp city_bonuses	implemented	-
+0x2348760	c6::trade_effects::AdjustCityTradeRouteYieldPerDestinationStrategicResourceForInternational::Remove	tests/trade_effects.cpp city_bonuses	implemented	-
+0x23487d0	c6::trade_effects::AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic::Initialize	tests/trade_effects.cpp city_bonuses	implemented	Resolved effect arguments.
+0x2348890	c6::trade_effects::AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic::Apply	tests/trade_effects.cpp city_bonuses	implemented	-
+0x23488e0	c6::trade_effects::AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic::Remove	tests/trade_effects.cpp city_bonuses	implemented	-
+0x2348950	c6::trade_effects::AdjustCityTradeRouteYieldPerLocalBonusResourceForInternational::Initialize	tests/trade_effects.cpp city_bonuses	implemented	Resolved effect arguments.
+0x2348a10	c6::trade_effects::AdjustCityTradeRouteYieldPerLocalBonusResourceForInternational::Apply	tests/trade_effects.cpp city_bonuses	implemented	-
+0x2348a60	c6::trade_effects::AdjustCityTradeRouteYieldPerLocalBonusResourceForInternational::Remove	tests/trade_effects.cpp city_bonuses	implemented	-
+0x2348ad0	c6::trade_effects::AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational::Initialize	tests/trade_effects.cpp city_bonuses	implemented	Resolved effect arguments.
+0x2348b90	c6::trade_effects::AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational::Apply	tests/trade_effects.cpp city_bonuses	implemented	-
+0x2348be0	c6::trade_effects::AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational::Remove	tests/trade_effects.cpp city_bonuses	implemented	-
+0x2348c50	c6::trade_effects::AdjustCityTradeRouteYieldPerLocalStrategicResourceForInternational::Initialize	tests/trade_effects.cpp city_bonuses	implemented	Resolved effect arguments.
+0x2348d10	c6::trade_effects::AdjustCityTradeRouteYieldPerLocalStrategicResourceForInternational::Apply	tests/trade_effects.cpp city_bonuses	implemented	-
+0x2348d60	c6::trade_effects::AdjustCityTradeRouteYieldPerLocalStrategicResourceForInternational::Remove	tests/trade_effects.cpp city_bonuses	implemented	-
+0x2349070	c6::trade_effects::AdjustCityYieldFromForeignTradeRoutesPassingThrough::Initialize	tests/trade_effects.cpp city_bonuses	implemented	Resolved effect arguments.
+0x2349130	c6::trade_effects::AdjustCityYieldFromForeignTradeRoutesPassingThrough::Apply	tests/trade_effects.cpp city_bonuses	implemented	-
+0x2349180	c6::trade_effects::AdjustCityYieldFromForeignTradeRoutesPassingThrough::Remove	tests/trade_effects.cpp city_bonuses	implemented	-
+0x23496d0	c6::trade_effects::AdjustCityYieldPerMajorTradePartner::Initialize	tests/trade_effects.cpp city_bonuses	implemented	Resolved effect arguments.
+0x2349790	c6::trade_effects::AdjustCityYieldPerMajorTradePartner::Apply	tests/trade_effects.cpp city_bonuses	implemented	-
+0x23497e0	c6::trade_effects::AdjustCityYieldPerMajorTradePartner::Remove	tests/trade_effects.cpp city_bonuses	implemented	-
+0x234ecd0	c6::trade_effects::AdjustPlayerInternationalTradeRouteYieldModifier::Initialize	tests/trade_effects.cpp percentages	implemented	Resolved effect arguments.
+0x234ee10	c6::trade_effects::AdjustPlayerInternationalTradeRouteYieldModifier::Apply	tests/trade_effects.cpp percentages	implemented	-
+0x234eef0	c6::trade_effects::AdjustPlayerInternationalTradeRouteYieldModifier::Remove	tests/trade_effects.cpp percentages	implemented	-
+0x234eff0	c6::trade_effects::AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity::Initialize	tests/trade_effects.cpp plot_bonuses	implemented	Resolved effect arguments.
+0x234f0e0	c6::trade_effects::AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity::Apply	tests/trade_effects.cpp plot_bonuses	implemented	-
+0x234f130	c6::trade_effects::AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity::Remove	tests/trade_effects.cpp plot_bonuses	implemented	-
+0x234f9c0	c6::trade_effects::AdjustPlayerProgressDiffTradeBonus::Initialize	tests/trade_effects.cpp player_bonuses	implemented	Resolved effect arguments.
+0x234fa40	c6::trade_effects::AdjustPlayerProgressDiffTradeBonus::Apply	tests/trade_effects.cpp player_bonuses	implemented	-
+0x234fa60	c6::trade_effects::AdjustPlayerProgressDiffTradeBonus::Remove	tests/trade_effects.cpp player_bonuses	implemented	-
+0x2350e10	c6::trade_effects::AdjustPlayerTradeRouteDestinationYieldForAllyRoute::Initialize	tests/trade_effects.cpp player_bonuses	implemented	Resolved effect arguments.
+0x2350ed0	c6::trade_effects::AdjustPlayerTradeRouteDestinationYieldForAllyRoute::Apply	tests/trade_effects.cpp player_bonuses	implemented	-
+0x2350f20	c6::trade_effects::AdjustPlayerTradeRouteDestinationYieldForAllyRoute::Remove	tests/trade_effects.cpp player_bonuses	implemented	-
+0x2350f90	c6::trade_effects::AdjustPlayerTradeRouteDestinationYieldForSuzerainRoute::Initialize	tests/trade_effects.cpp player_bonuses	implemented	Resolved effect arguments.
+0x2351050	c6::trade_effects::AdjustPlayerTradeRouteDestinationYieldForSuzerainRoute::Apply	tests/trade_effects.cpp player_bonuses	implemented	-
+0x23510a0	c6::trade_effects::AdjustPlayerTradeRouteDestinationYieldForSuzerainRoute::Remove	tests/trade_effects.cpp player_bonuses	implemented	-
+0x2351110	c6::trade_effects::AdjustPlayerTradeRouteOriginYieldForAllyRoute::Initialize	tests/trade_effects.cpp player_bonuses	implemented	Resolved effect arguments.
+0x23511d0	c6::trade_effects::AdjustPlayerTradeRouteOriginYieldForAllyRoute::Apply	tests/trade_effects.cpp player_bonuses	implemented	-
+0x2351220	c6::trade_effects::AdjustPlayerTradeRouteOriginYieldForAllyRoute::Remove	tests/trade_effects.cpp player_bonuses	implemented	-
+0x2351290	c6::trade_effects::AdjustPlayerTradeRouteOriginYieldForSuzerainRoute::Initialize	tests/trade_effects.cpp player_bonuses	implemented	Resolved effect arguments.
+0x2351350	c6::trade_effects::AdjustPlayerTradeRouteOriginYieldForSuzerainRoute::Apply	tests/trade_effects.cpp player_bonuses	implemented	-
+0x23513a0	c6::trade_effects::AdjustPlayerTradeRouteOriginYieldForSuzerainRoute::Remove	tests/trade_effects.cpp player_bonuses	implemented	-
+0x23514f0	c6::trade_effects::AdjustPlayerTradeRouteYieldPerFollower::Initialize	tests/trade_effects.cpp player_bonuses	implemented	Resolved effect arguments.
+0x23515b0	c6::trade_effects::AdjustPlayerTradeRouteYieldPerFollower::Apply	tests/trade_effects.cpp player_bonuses	implemented	-
+0x2351600	c6::trade_effects::AdjustPlayerTradeRouteYieldPerFollower::Remove	tests/trade_effects.cpp player_bonuses	implemented	-
+0x2351680	c6::trade_effects::AdjustPlayerTradeRouteYieldPerImprovementInTargetCity::Initialize	tests/trade_effects.cpp plot_bonuses	implemented	Resolved effect arguments.
+0x23517d0	c6::trade_effects::AdjustPlayerTradeRouteYieldPerImprovementInTargetCity::Apply	tests/trade_effects.cpp plot_bonuses	implemented	-
+0x2351870	c6::trade_effects::AdjustPlayerTradeRouteYieldPerImprovementInTargetCity::Remove	tests/trade_effects.cpp plot_bonuses	implemented	-
+0x2351930	c6::trade_effects::AdjustPlayerTradeRouteYieldPerPathTile::Initialize	tests/trade_effects.cpp player_bonuses	implemented	Resolved effect arguments.
+0x23519f0	c6::trade_effects::AdjustPlayerTradeRouteYieldPerPathTile::Apply	tests/trade_effects.cpp player_bonuses	implemented	-
+0x2351a40	c6::trade_effects::AdjustPlayerTradeRouteYieldPerPathTile::Remove	tests/trade_effects.cpp player_bonuses	implemented	-
+0x2351ac0	c6::trade_effects::AdjustPlayerTradeRouteYieldPerPostInForeignCity::Initialize	tests/trade_effects.cpp player_bonuses	implemented	Resolved effect arguments.
+0x2351b80	c6::trade_effects::AdjustPlayerTradeRouteYieldPerPostInForeignCity::Apply	tests/trade_effects.cpp player_bonuses	implemented	-
+0x2351bd0	c6::trade_effects::AdjustPlayerTradeRouteYieldPerPostInForeignCity::Remove	tests/trade_effects.cpp player_bonuses	implemented	-
+0x2351c40	c6::trade_effects::AdjustPlayerTradeRouteYieldPerPostInOwnCity::Initialize	tests/trade_effects.cpp player_bonuses	implemented	Resolved effect arguments.
+0x2351d00	c6::trade_effects::AdjustPlayerTradeRouteYieldPerPostInOwnCity::Apply	tests/trade_effects.cpp player_bonuses	implemented	-
+0x2351d50	c6::trade_effects::AdjustPlayerTradeRouteYieldPerPostInOwnCity::Remove	tests/trade_effects.cpp player_bonuses	implemented	-
+0x2354aa0	c6::trade_effects::AdjustTradeRouteYield::Initialize	tests/trade_effects.cpp player_bonuses	implemented	Resolved effect arguments.
+0x2354b60	c6::trade_effects::AdjustTradeRouteYield::Apply	tests/trade_effects.cpp player_bonuses	implemented	-
+0x2354bb0	c6::trade_effects::AdjustTradeRouteYield::Remove	tests/trade_effects.cpp player_bonuses	implemented	-
+0x2354c20	c6::trade_effects::AdjustTradeRouteYieldForDomestic::Initialize	tests/trade_effects.cpp player_bonuses	implemented	Resolved effect arguments.
+0x2354d10	c6::trade_effects::AdjustTradeRouteYieldForDomestic::Apply	tests/trade_effects.cpp player_bonuses	implemented	-
+0x2354d60	c6::trade_effects::AdjustTradeRouteYieldForDomestic::Remove	tests/trade_effects.cpp player_bonuses	implemented	-
+0x2354dd0	c6::trade_effects::AdjustTradeRouteYieldForInternational::Initialize	tests/trade_effects.cpp player_bonuses	implemented	Resolved effect arguments.
+0x2354ec0	c6::trade_effects::AdjustTradeRouteYieldForInternational::Apply	tests/trade_effects.cpp player_bonuses	implemented	-
+0x2354f10	c6::trade_effects::AdjustTradeRouteYieldForInternational::Remove	tests/trade_effects.cpp player_bonuses	implemented	-
+0x2354f80	c6::trade_effects::AdjustTradeRouteYieldFromOthers::Initialize	tests/trade_effects.cpp city_bonuses	implemented	Resolved effect arguments.
+0x2355040	c6::trade_effects::AdjustTradeRouteYieldFromOthers::Apply	tests/trade_effects.cpp city_bonuses	implemented	-
+0x2355090	c6::trade_effects::AdjustTradeRouteYieldFromOthers::Remove	tests/trade_effects.cpp city_bonuses	implemented	-
+0x2355100	c6::trade_effects::AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic::Initialize	tests/trade_effects.cpp player_bonuses	implemented	Resolved effect arguments.
+0x23551c0	c6::trade_effects::AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic::Apply	tests/trade_effects.cpp player_bonuses	implemented	-
+0x2355210	c6::trade_effects::AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic::Remove	tests/trade_effects.cpp player_bonuses	implemented	-
+0x23a8020	c6::trade_effects::AdjustPlayerTradeRouteYieldModifier::Initialize	tests/trade_effects.cpp percentages	implemented	Resolved effect arguments.
+0x23a8130	c6::trade_effects::AdjustPlayerTradeRouteYieldModifier::Apply	tests/trade_effects.cpp percentages	implemented	-
+0x23a8200	c6::trade_effects::AdjustPlayerTradeRouteYieldModifier::Remove	tests/trade_effects.cpp percentages	implemented	-
+0x23a89b0	c6::trade_effects::AdjustTradeRouteYieldChange::Initialize	tests/trade_effects.cpp route_endpoints	implemented	Resolved effect arguments.
+0x23a8ae0	c6::trade_effects::AdjustTradeRouteYieldChange::Apply	tests/trade_effects.cpp route_endpoints	implemented	-
+0x23a8b50	c6::trade_effects::AdjustTradeRouteYieldChange::Remove	tests/trade_effects.cpp route_endpoints	implemented	-
+0x23a8be0	c6::trade_effects::AdjustTradeRouteYieldPerSpecialtyDistrictForInternational::Initialize	tests/trade_effects.cpp player_bonuses	implemented	Resolved effect arguments.
+0x23a8ca0	c6::trade_effects::AdjustTradeRouteYieldPerSpecialtyDistrictForInternational::Apply	tests/trade_effects.cpp player_bonuses	implemented	-
+0x23a8cf0	c6::trade_effects::AdjustTradeRouteYieldPerSpecialtyDistrictForInternational::Remove	tests/trade_effects.cpp player_bonuses	implemented	-
+0x23a8d60	c6::trade_effects::AdjustTradeRouteYieldToOthers::Initialize	tests/trade_effects.cpp city_bonuses	implemented	Resolved effect arguments.
+0x23a8e50	c6::trade_effects::AdjustTradeRouteYieldToOthers::Apply	tests/trade_effects.cpp city_bonuses	implemented	-
+0x23a8ec0	c6::trade_effects::AdjustTradeRouteYieldToOthers::Remove	tests/trade_effects.cpp city_bonuses	implemented	-
+0x23d5960	c6::trade_effects::AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic::Initialize	tests/trade_effects.cpp plot_bonuses	implemented	Resolved effect arguments.
+0x23d5ab0	c6::trade_effects::AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic::Apply	tests/trade_effects.cpp plot_bonuses	implemented	-
+0x23d5b50	c6::trade_effects::AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic::Remove	tests/trade_effects.cpp plot_bonuses	implemented	-
+0x23d5c10	c6::trade_effects::AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForInternational::Initialize	tests/trade_effects.cpp plot_bonuses	implemented	Resolved effect arguments.
+0x23d5d60	c6::trade_effects::AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForInternational::Apply	tests/trade_effects.cpp plot_bonuses	implemented	-
+0x23d5e00	c6::trade_effects::AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForInternational::Remove	tests/trade_effects.cpp plot_bonuses	implemented	-
