@@ -1,5 +1,6 @@
 #include "c6/player_requirements.hpp"
 
+#include "c6/congress.hpp"
 #include "c6/district_placement.hpp"
 #include "c6/eras.hpp"
 #include "c6/policies.hpp"
@@ -402,6 +403,70 @@ State PlayerHasDistrict::Test() {
 void PlayerHasDistrict::OnDistrictCompleted(Int owner, bool) {
     const auto* p = ResolvePlayer(GetSubject());
     if (p && p->player.id == owner) Invalidate();
+}
+
+// Linux XP2 RVA 0x2386480
+std::string_view PlayerIsMinor::GetTypeName() { return "REQUIREMENT_PLAYER_IS_MINOR"; }
+
+// Linux XP2 RVA 0x23864a0
+bool PlayerIsMinor::OnInitialize(const Parameters& p) {
+    auto id = queries_.interface_id(p.subject);
+    if (!id) id = queries_.interface_id(p.context);
+    const auto* view = id ? queries_.player(*id) : nullptr;
+    State result = NeverMet;
+    if (view && queries_.configuration) {
+        const auto& slot = queries_.configuration->GetPlayerConfiguration(view->player.id);
+        if (!slot.IsMajor() && slot.level != initialization::barbarian) result = AlwaysMet;
+    }
+    SetState(result);
+    return true;
+}
+
+// Linux XP2 RVA 0x2386fb0
+std::string_view PlayerIsTeamMember::GetTypeName() { return "REQUIREMENT_PLAYER_IS_TEAM_MEMBER"; }
+
+// Linux XP2 RVA 0x2386fd0
+bool PlayerIsTeamMember::OnInitialize(const Parameters& p) {
+    State result = NeverMet;
+    if (p.context && p.subject && queries_.configuration) {
+        const auto team = team_(p.context);
+        const auto id = team ? queries_.interface_id(p.subject) : std::nullopt;
+        const auto* view = id ? queries_.player(*id) : nullptr;
+        if (view && queries_.configuration->GetPlayerConfiguration(view->player.id).GetTeam() == *team)
+            result = AlwaysMet;
+    }
+    SetState(result);
+    return true;
+}
+
+// Linux XP2 RVA 0x23886b0
+std::string_view PlayerOwnsObject::GetTypeName() { return "REQUIREMENT_PLAYER_OWNS_OBJECT"; }
+
+// Linux XP2 RVA 0x23886d0
+bool PlayerOwnsObject::OnInitialize(const Parameters& p) {
+    State result = NeverMet;
+    if (p.context && p.subject) {
+        const auto a = queries_.interface_id(p.context);
+        const auto b = a ? queries_.interface_id(p.subject) : std::nullopt;
+        if (a && b) {
+            const auto* owner = queries_.player(*a);
+            const auto* object = queries_.player(*b);
+            if (owner && object && owner->player.id == object->player.id) result = AlwaysMet;
+        }
+    }
+    SetState(result);
+    return true;
+}
+
+// Linux XP2 RVA 0x23bf630
+std::string_view PlayerIsEmergencyTarget::GetTypeName() { return "REQUIREMENT_PLAYER_IS_EMERGENCY_TARGET"; }
+
+// Linux XP2 RVA 0x23bf650
+bool PlayerIsEmergencyTarget::OnInitialize(const Parameters& p) {
+    const auto* emergency = emergency_(p.context);
+    const auto subject = emergency ? queries_.interface_id(p.subject) : std::nullopt;
+    SetState(subject && *subject == emergency->target ? AlwaysMet : NeverMet);
+    return true;
 }
 
 } // namespace c6::requirements

@@ -44,15 +44,11 @@ private:
     requirements::Unsubscribe started_{}, ended_{};
 };
 
-// Local bridge from the engine's ConstRequirement to the shared leaf registry.
-// Test only reads the result captured at initialization.
-class RouteCondition : public requirements::SimpleRequirement {
+class RouteCondition : public requirements::ConstRequirement {
 public:
     explicit RouteCondition(RouteQueries queries) : queries_(std::move(queries)) {}
-    requirements::State Test() override { return state_; }
 protected:
     RouteQueries queries_;
-    requirements::State state_ = requirements::NeverMet;
 };
 
 class TradeRouteBetweenAllianceMembers final : public RouteCondition {

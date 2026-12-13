@@ -62,6 +62,8 @@ rva	implementation	test	status	limits
 0x236d660	c6::combat::ProposedCombat::PlayerIsAttacking	tests/healing.cpp requirements_for_damage	implemented	-
 0x237b8b0	c6::combat::OpponentIsWounded::GetTypeName	tests/healing.cpp requirements_for_damage	implemented	-
 0x237b8d0	c6::combat::OpponentIsWounded::OnInitialize	tests/healing.cpp requirements_for_damage	implemented	External proposal and argument lookups. Constant result captured at initialization.
+0x2385df0	c6::combat::PlayerIsAttacking::GetTypeName	tests/healing.cpp requirements_for_damage	implemented	-
+0x2385e10	c6::combat::PlayerIsAttacking::OnInitialize	tests/healing.cpp requirements_for_damage	implemented	Host supplies resolved interfaces.
 0x23961b0	c6::combat::UnitDamageMinimum::GetTypeName	tests/healing.cpp requirements_for_damage	implemented	-
 0x23961d0	c6::combat::UnitDamageMinimum::OnInitialize	tests/healing.cpp requirements_for_damage	implemented	External proposal and argument lookups. Constant result captured at initialization.
 0x23a38e0	c6::combat::AdjustCityReligiousHeal::Initialize	tests/healing.cpp city_healing	implemented	Resolved arguments

@@ -8,6 +8,14 @@ method and any specialized initialization or progress query. A set's resolver
 gets the context, subject and each requirement ID in definition order. It can
 return the same initialized leaf more than once or share it across sets.
 
+## Constant requirements
+
+`ConstRequirement` stores its definition, context and subject before calling the initialization hook. The hook sets a state once. The inverse table at `0x2e95780` maps the five states in order to 1, 0, 3, 2 and 1. ForceState bypasses inversion. Activation and deactivation do nothing. Neither operation subscribes to gameplay events. A state write leaves the change signal silent and ignores trigger conversion. Both progress outputs are 1 for a met state and 0 otherwise.
+
+The shared leaf registry now uses these methods for the [trade route](functions/trade_requirements.tsv) and proposed combat conditions. The attack check accepts either the attacking unit or the attacking district's owner. In the [player conditions](functions/player_requirements.tsv), the minor check falls back to the context only when the subject lacks a player interface. It excludes majors and barbarians, allowing Free Cities. Ownership compares the resolved player IDs. Team membership uses the configured team and a supplied team interface. An emergency target uses the subject's interface ID even if the live player has gone away. The caller supplies the emergency lookup.
+
+The direct tests exercise synthetic states and the local registry. The Linux symbols and disassembly establish the semantics. There is no live comparison for these routines.
+
 ## State and dispatch
 
 The matching Linux XP2 debug information names the five 32-bit states.

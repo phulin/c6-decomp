@@ -25,6 +25,12 @@ rva	implementation	test	status	limits
 0x2386320	c6::requirements::PlayerIsHuman::Test	tests/player_requirements.cpp configuration	implemented	Live player and configuration. Resolved handicap index.
 0x2386360	c6::requirements::PlayerIsHuman::OnPlayerConnect	tests/player_requirements.cpp configuration	implemented	Live player and configuration. Resolved handicap index.
 0x23863b0	c6::requirements::PlayerIsHuman::OnPlayerDisconnect	tests/player_requirements.cpp configuration	implemented	Live player and configuration. Resolved handicap index.
+0x2386480	c6::requirements::PlayerIsMinor::GetTypeName	tests/player_requirements.cpp constants	implemented	-
+0x23864a0	c6::requirements::PlayerIsMinor::OnInitialize	tests/player_requirements.cpp constants	implemented	Host supplies resolved interfaces.
+0x2386fb0	c6::requirements::PlayerIsTeamMember::GetTypeName	tests/player_requirements.cpp constants	implemented	-
+0x2386fd0	c6::requirements::PlayerIsTeamMember::OnInitialize	tests/player_requirements.cpp constants	implemented	Host supplies resolved interfaces.
+0x23886b0	c6::requirements::PlayerOwnsObject::GetTypeName	tests/player_requirements.cpp constants	implemented	-
+0x23886d0	c6::requirements::PlayerOwnsObject::OnInitialize	tests/player_requirements.cpp constants	implemented	Host supplies resolved interfaces.
 0x23bc020	c6::requirements::PlayerHasAtLeastNumCities::OnInitialize	tests/player_requirements.cpp city_count	implemented	Resolved player statistics. Omits unused diplomacy getter.
 0x23bc3d0	c6::requirements::PlayerHasAtLeastNumCities::Test	tests/player_requirements.cpp city_count	implemented	Resolved player statistics. Omits unused diplomacy getter.
 0x23bc420	c6::requirements::PlayerHasAtLeastNumCities::OnCityOccupied	tests/player_requirements.cpp city_count	implemented	Resolved player statistics. Omits unused diplomacy getter.
@@ -42,6 +48,8 @@ rva	implementation	test	status	limits
 0x23bd560	c6::requirements::PlayerHasGoldenAge::OnInitialize	tests/player_requirements.cpp ages	implemented	Player and game interfaces supplied. Reads world ages.
 0x23bd690	c6::requirements::PlayerHasGoldenAge::Test	tests/player_requirements.cpp ages	implemented	Player and game interfaces supplied. Reads world ages.
 0x23bd710	c6::requirements::PlayerHasGoldenAge::OnPlayerGoldenAgeChanged	tests/player_requirements.cpp ages	implemented	Player and game interfaces supplied. Reads world ages.
+0x23bf630	c6::requirements::PlayerIsEmergencyTarget::GetTypeName	tests/player_requirements.cpp constants	implemented	-
+0x23bf650	c6::requirements::PlayerIsEmergencyTarget::OnInitialize	tests/player_requirements.cpp constants	implemented	Host supplies resolved interfaces.
 0x2400b30	c6::requirements::PlayerFinishedResearch::OnInitialize lambda OnTechnologyResearched	tests/player_requirements.cpp differential	implemented	Numeric argument supplied in Q8. Requires context and subject research.
 0x2400c10	c6::requirements::PlayerFinishedResearch::OnInitialize lambda OnCivicCulturevated	tests/player_requirements.cpp differential	implemented	Numeric argument supplied in Q8. Requires context and subject research.
 0x2401310	c6::requirements::PlayerHasCivic::OnInitialize lambda OnCivicCompleted	tests/player_requirements.cpp progress	implemented	Resolved target index and live research trees. Uses definition prerequisites.

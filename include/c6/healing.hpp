@@ -101,13 +101,17 @@ struct CombatQueries {
 };
 
 // Both native leaves store a constant state at initialization.
-class CombatCondition : public requirements::SimpleRequirement {
+class CombatCondition : public requirements::ConstRequirement {
 public:
     explicit CombatCondition(CombatQueries queries) : queries_(std::move(queries)) {}
-    requirements::State Test() override { return state_; }
 protected:
     CombatQueries queries_;
-    requirements::State state_ = requirements::NeverMet;
+};
+
+struct PlayerIsAttacking final : CombatCondition {
+    using CombatCondition::CombatCondition;
+    static std::string_view GetTypeName();
+    bool OnInitialize(const requirements::Parameters&) override;
 };
 
 struct OpponentIsWounded final : CombatCondition {

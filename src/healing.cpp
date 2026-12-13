@@ -426,9 +426,23 @@ bool CombatQueries::Register(modifiers::RequirementSystem& system, std::uint32_t
                              std::string_view name) const {
     if (name == OpponentIsWounded::GetTypeName())
         system.leaf_types[type].create = [q = *this] { return std::make_shared<OpponentIsWounded>(q); };
+    else if (name == PlayerIsAttacking::GetTypeName())
+        system.leaf_types[type].create = [q = *this] { return std::make_shared<PlayerIsAttacking>(q); };
     else if (name == UnitDamageMinimum::GetTypeName())
         system.leaf_types[type].create = [q = *this] { return std::make_shared<UnitDamageMinimum>(q); };
     else return false;
+    return true;
+}
+
+// Linux XP2 RVA 0x2385df0
+std::string_view PlayerIsAttacking::GetTypeName() { return "REQUIREMENT_PLAYER_IS_ATTACKING"; }
+
+// Linux XP2 RVA 0x2385e10
+bool PlayerIsAttacking::OnInitialize(const requirements::Parameters& parameters) {
+    const auto player = queries_.player(parameters.context);
+    const auto* combat = queries_.proposal(parameters.subject);
+    SetState(player && combat && combat->PlayerIsAttacking(*player)
+        ? requirements::AlwaysMet : requirements::NeverMet);
     return true;
 }
 
@@ -439,8 +453,8 @@ std::string_view OpponentIsWounded::GetTypeName() { return "REQUIREMENT_OPPONENT
 bool OpponentIsWounded::OnInitialize(const requirements::Parameters& parameters) {
     const auto player = queries_.player(parameters.context);
     const auto* combat = queries_.proposal(parameters.subject);
-    state_ = player && combat && combat->PlayerIsAttacking(*player) && combat->defender &&
-        combat->defender->damage > 0 ? requirements::AlwaysMet : requirements::NeverMet;
+    SetState(player && combat && combat->PlayerIsAttacking(*player) && combat->defender &&
+        combat->defender->damage > 0 ? requirements::AlwaysMet : requirements::NeverMet);
     return true;
 }
 
@@ -452,8 +466,8 @@ bool UnitDamageMinimum::OnInitialize(const requirements::Parameters& parameters)
     const auto minimum = queries_.minimum_amount_q8 ? queries_.minimum_amount_q8(parameters).value_or(0) >> 8 : 0;
     const auto* combat = queries_.proposal(parameters.subject);
     if (!combat) return false;
-    state_ = combat->defender && combat->defender->damage >= minimum
-        ? requirements::AlwaysMet : requirements::NeverMet;
+    SetState(combat->defender && combat->defender->damage >= minimum
+        ? requirements::AlwaysMet : requirements::NeverMet);
     return true;
 }
 

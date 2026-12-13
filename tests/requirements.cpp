@@ -51,6 +51,56 @@ std::shared_ptr<Set> Group(std::vector<Leaf> leaves) {
     return set;
 }
 
+void CheckConstant() {
+    auto constant = std::make_shared<ConstRequirement>();
+    Leaf leaf = constant;
+    Check(leaf->GetInstanceId() == -1 && leaf->GetState() == NotMet && !leaf->IsMet() &&
+          !leaf->IsActive() && !leaf->IsEphemeral(), "constant defaults");
+    leaf->SetInstanceId(17);
+    auto definition = std::make_shared<Definition>();
+    definition->inverse = definition->triggered = true;
+    auto a = std::make_shared<ModifierObject>(5);
+    auto b = std::make_shared<ModifierObject>(8);
+    Parameters p{definition, a, b};
+    Check(leaf->Initialize(p) && leaf->GetDefinition() == definition && leaf->GetContext() == a &&
+          leaf->GetSubject() == b && leaf->GetInstanceId() == 17, "constant registry binding");
+    Check(leaf->GetInnerRequirements().empty() && leaf->GetInnerRequirementSets().empty() &&
+          leaf->References(std::make_shared<ModifierObject>(5)) &&
+          leaf->References(std::make_shared<ModifierObject>(8)) && !leaf->References({}) &&
+          !leaf->References(std::make_shared<ModifierObject>(7)), "references use member IDs");
+    int notifications = 0;
+    auto off = leaf->GetOnStateChanged().Subscribe([&](auto, State, State) { ++notifications; });
+    leaf->Activate();
+    Check(!leaf->IsActive(), "constant never activates");
+    const std::array<State, 5> inverse{NotMet, Met, NeverMet, AlwaysMet, NotMet};
+    for (int i = 0; i < 5; ++i) {
+        auto state = static_cast<State>(i);
+        constant->SetState(state);
+        Check(ConstRequirement::Inverse(state) == inverse[i] && leaf->GetState() == inverse[i],
+              "inverse without trigger conversion");
+        leaf->ForceState(state);
+        leaf->Invalidate();
+        std::int32_t current = -1, total = -1;
+        const bool met = state == Met || state == AlwaysMet;
+        Check(leaf->GetState() == state && leaf->IsMet() == met && leaf->GetProgress(current, total) &&
+              current == met && total == met, "both progress values follow membership");
+    }
+    leaf->Deactivate();
+    definition->inverse = false;
+    constant->SetState(AlwaysMet);
+    Check(leaf->Initialize({definition, b, a}) && leaf->GetState() == AlwaysMet &&
+          leaf->GetContext() == b && leaf->GetSubject() == a && !notifications, "silent rebind");
+    off();
+
+    struct Refuse final : ConstRequirement {
+        bool OnInitialize(const Parameters& p) override {
+            Check(p.context == GetContext() && p.subject == GetSubject(), "bind before hook");
+            return false;
+        }
+    } refused;
+    Check(!refused.Initialize(p), "failed constant hook");
+}
+
 void CheckLeaf() {
     auto context = std::make_shared<ModifierObject>(23);
     auto subject = std::make_shared<ModifierObject>(24);
@@ -352,6 +402,7 @@ void CheckProgress() {
 
 int main() {
     try {
+        CheckConstant();
         CheckLeaf();
         CheckSet();
         CheckAll();

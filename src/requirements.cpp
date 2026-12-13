@@ -43,6 +43,105 @@ bool Definition::IsPersistent() const { return persistent; }
 // Linux XP2 RVA 0x233b710
 bool Definition::IsTriggered() const { return triggered; }
 
+// Linux XP2 RVA 0x233a400
+ConstRequirement::ConstRequirement() = default;
+
+// Linux XP2 RVA 0x233a4c0
+bool ConstRequirement::Initialize(const Parameters& parameters) {
+    parameters_ = parameters;
+    return OnInitialize(parameters);
+}
+
+// Linux XP2 RVA 0x2338cd0
+void ConstRequirement::SetState(State result) {
+    state_ = parameters_.definition && parameters_.definition->IsInverse() ? Inverse(result) : result;
+}
+
+// Linux XP2 RVA 0x233a640
+bool ConstRequirement::GetProgress(std::int32_t& current, std::int32_t& total) const {
+    total = IsMet();
+    current = IsMet();
+    return true;
+}
+
+// Linux XP2 RVA 0x233a5c0
+std::int32_t ConstRequirement::GetInstanceId() const { return id_; }
+
+// Linux XP2 RVA 0x233a5d0
+void ConstRequirement::SetInstanceId(std::int32_t id) { id_ = id; }
+
+// Linux XP2 RVA 0x233a5e0
+const std::shared_ptr<const Definition>& ConstRequirement::GetDefinition() const {
+    return parameters_.definition;
+}
+
+// Linux XP2 RVA 0x233a5f0
+const Object& ConstRequirement::GetContext() const { return parameters_.context; }
+
+// Linux XP2 RVA 0x233a600
+const Object& ConstRequirement::GetSubject() const { return parameters_.subject; }
+
+// Linux XP2 RVA 0x233a610
+State ConstRequirement::GetState() { return state_; }
+
+// Linux XP2 RVA 0x233a620
+void ConstRequirement::ForceState(State state) { state_ = state; }
+
+// Linux XP2 RVA 0x233a630
+bool ConstRequirement::IsMet() const { return state_ == Met || state_ == AlwaysMet; }
+
+// Linux XP2 RVA 0x233a670
+void ConstRequirement::Activate() {}
+
+// Linux XP2 RVA 0x233a680
+void ConstRequirement::Deactivate() {}
+
+// Linux XP2 RVA 0x233a690
+bool ConstRequirement::IsActive() const { return false; }
+
+// Linux XP2 RVA 0x233a6a0
+bool ConstRequirement::IsEphemeral() const { return false; }
+
+// Linux XP2 RVA 0x233a6b0
+StateChanged<SimpleRequirement>& ConstRequirement::GetOnStateChanged() { return changed_; }
+
+// Linux XP2 RVA 0x233a6c0
+std::vector<Leaf> ConstRequirement::GetInnerRequirements() const { return {}; }
+
+// Linux XP2 RVA 0x233a6d0
+std::vector<std::shared_ptr<RequirementSet>> ConstRequirement::GetInnerRequirementSets() const {
+    return {};
+}
+
+// Linux XP2 RVA 0x233a6e0
+bool ConstRequirement::References(const Object& object) const {
+    if (!object) {
+        return false;
+    }
+    if (Matches(parameters_.context, object) || Matches(parameters_.subject, object)) {
+        return true;
+    }
+    for (const auto& child : GetInnerRequirements()) {
+        if (child->References(object)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x233a9f0
+State ConstRequirement::Inverse(State state) {
+    switch (state) {
+    case NotMet: return Met;
+    case AlwaysMet: return NeverMet;
+    case NeverMet: return AlwaysMet;
+    default: return NotMet;
+    }
+}
+
+// Linux XP2 RVA 0x233aa10
+bool ConstRequirement::OnInitialize(const Parameters&) { return true; }
+
 // Linux XP2 RVA 0x233aae0
 SimpleRequirement::SimpleRequirement() = default;
 

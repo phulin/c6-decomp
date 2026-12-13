@@ -9,6 +9,7 @@ namespace c6 {
 struct PlayerBuildingProduction;
 struct ProjectStats;
 namespace score { struct Player; }
+namespace congress { struct Emergency; }
 namespace district_placement { struct World; }
 struct WorkerCityID;
 namespace initialization { struct Player; struct Configuration; }
@@ -187,6 +188,50 @@ public:
     bool OnInitialize(const Parameters&) override;
     State Test() override;
     void OnDistrictCompleted(std::int32_t owner, bool);
+};
+
+class ConstantPlayerRequirement : public ConstRequirement {
+public:
+    explicit ConstantPlayerRequirement(PlayerQueries queries) : queries_(std::move(queries)) {}
+protected:
+    using Int = std::int32_t;
+    PlayerQueries queries_;
+};
+
+class PlayerIsMinor final : public ConstantPlayerRequirement {
+public:
+    using ConstantPlayerRequirement::ConstantPlayerRequirement;
+    static std::string_view GetTypeName();
+    bool OnInitialize(const Parameters&) override;
+};
+
+class PlayerIsTeamMember final : public ConstantPlayerRequirement {
+public:
+    using Lookup = std::function<std::optional<Int>(const Object&)>;
+    PlayerIsTeamMember(PlayerQueries queries, Lookup lookup)
+        : ConstantPlayerRequirement(std::move(queries)), team_(std::move(lookup)) {}
+    static std::string_view GetTypeName();
+    bool OnInitialize(const Parameters&) override;
+private:
+    Lookup team_;
+};
+
+class PlayerOwnsObject final : public ConstantPlayerRequirement {
+public:
+    using ConstantPlayerRequirement::ConstantPlayerRequirement;
+    static std::string_view GetTypeName();
+    bool OnInitialize(const Parameters&) override;
+};
+
+class PlayerIsEmergencyTarget final : public ConstantPlayerRequirement {
+public:
+    using Lookup = std::function<const congress::Emergency*(const Object&)>;
+    PlayerIsEmergencyTarget(PlayerQueries queries, Lookup lookup)
+        : ConstantPlayerRequirement(std::move(queries)), emergency_(std::move(lookup)) {}
+    static std::string_view GetTypeName();
+    bool OnInitialize(const Parameters&) override;
+private:
+    Lookup emergency_;
 };
 
 } // namespace c6::requirements

@@ -26,9 +26,31 @@ rva	implementation	test	status	limits
 0x2337850	c6::requirements::TestAll::Test	tests/requirements.cpp CheckAll	implemented	Nonpersistent AlwaysMet children removed after scanning
 0x2337a20	c6::requirements::TestAny::GetProgress	tests/requirements.cpp CheckProgress	implemented	Strict best ratio over retained positive-weight children
 0x2337b60	c6::requirements::TestAny::Test	tests/requirements.cpp CheckAny	implemented	NeverMet children removed irrespective of persistence
+0x2338cd0	c6::requirements::ConstRequirement::SetState	tests/requirements.cpp CheckConstant	implemented	-
 0x23396e0	c6::requirements::SimpleRequirement::References	tests/requirements.cpp CheckLeaf	implemented	Checks context, subject and supplied nested leaves by instance ID
 0x2339b70	c6::requirements::SimpleRequirement::GetSubject	tests/requirements.cpp CheckLeaf	implemented	-
 0x233a290	c6::requirements::SimpleRequirement::Invalidate	tests/requirements.cpp CheckLeaf	implemented	-
+0x233a400	c6::requirements::ConstRequirement::ConstRequirement	tests/requirements.cpp CheckConstant	implemented	-
+0x233a4c0	c6::requirements::ConstRequirement::Initialize	tests/requirements.cpp CheckConstant	implemented	-
+0x233a5c0	c6::requirements::ConstRequirement::GetInstanceId	tests/requirements.cpp CheckConstant	implemented	-
+0x233a5d0	c6::requirements::ConstRequirement::SetInstanceId	tests/requirements.cpp CheckConstant	implemented	-
+0x233a5e0	c6::requirements::ConstRequirement::GetDefinition	tests/requirements.cpp CheckConstant	implemented	-
+0x233a5f0	c6::requirements::ConstRequirement::GetContext	tests/requirements.cpp CheckConstant	implemented	-
+0x233a600	c6::requirements::ConstRequirement::GetSubject	tests/requirements.cpp CheckConstant	implemented	-
+0x233a610	c6::requirements::ConstRequirement::GetState	tests/requirements.cpp CheckConstant	implemented	-
+0x233a620	c6::requirements::ConstRequirement::ForceState	tests/requirements.cpp CheckConstant	implemented	-
+0x233a630	c6::requirements::ConstRequirement::IsMet	tests/requirements.cpp CheckConstant	implemented	-
+0x233a640	c6::requirements::ConstRequirement::GetProgress	tests/requirements.cpp CheckConstant	implemented	-
+0x233a670	c6::requirements::ConstRequirement::Activate	tests/requirements.cpp CheckConstant	implemented	-
+0x233a680	c6::requirements::ConstRequirement::Deactivate	tests/requirements.cpp CheckConstant	implemented	-
+0x233a690	c6::requirements::ConstRequirement::IsActive	tests/requirements.cpp CheckConstant	implemented	-
+0x233a6a0	c6::requirements::ConstRequirement::IsEphemeral	tests/requirements.cpp CheckConstant	implemented	-
+0x233a6b0	c6::requirements::ConstRequirement::GetOnStateChanged	tests/requirements.cpp CheckConstant	implemented	-
+0x233a6c0	c6::requirements::ConstRequirement::GetInnerRequirements	tests/requirements.cpp CheckConstant	implemented	-
+0x233a6d0	c6::requirements::ConstRequirement::GetInnerRequirementSets	tests/requirements.cpp CheckConstant	implemented	-
+0x233a6e0	c6::requirements::ConstRequirement::References	tests/requirements.cpp CheckConstant	implemented	-
+0x233a9f0	c6::requirements::ConstRequirement::Inverse	tests/requirements.cpp CheckConstant	implemented	-
+0x233aa10	c6::requirements::ConstRequirement::OnInitialize	tests/requirements.cpp CheckConstant	implemented	-
 0x233aae0	c6::requirements::SimpleRequirement::SimpleRequirement	tests/requirements.cpp CheckLeaf	implemented	-
 0x233aba0	c6::requirements::SimpleRequirement::Deactivate	tests/requirements.cpp CheckLeaf	implemented	-
 0x233abc0	c6::requirements::SimpleRequirement::GetInstanceId	tests/requirements.cpp CheckLeaf	implemented	-

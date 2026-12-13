@@ -87,9 +87,9 @@ std::string_view TradeRouteBetweenAllianceMembers::GetTypeName() {
 bool TradeRouteBetweenAllianceMembers::OnInitialize(const req::Parameters& parameters) {
     const auto pair = queries_.alliance(parameters.context);
     const auto* route = pair ? queries_.route(parameters.subject) : nullptr;
-    state_ = route && ((route->origin.owner == pair->first && route->destination.owner == pair->second) ||
+    SetState(route && ((route->origin.owner == pair->first && route->destination.owner == pair->second) ||
                        (route->origin.owner == pair->second && route->destination.owner == pair->first))
-        ? req::AlwaysMet : req::NeverMet;
+        ? req::AlwaysMet : req::NeverMet);
     return true;
 }
 
@@ -102,11 +102,11 @@ std::string_view TradeRouteBetweenEmergencyMemberAndTarget::GetTypeName() {
 bool TradeRouteBetweenEmergencyMemberAndTarget::OnInitialize(const req::Parameters& parameters) {
     const auto* emergency = queries_.emergency(parameters.context);
     const auto* route = queries_.route(parameters.subject);
-    state_ = req::NeverMet;
+    SetState(req::NeverMet);
     if (emergency && route) {
         const auto a = route->origin.owner, b = route->destination.owner;
         if (a != b && emergency->ContainsPlayerID(a) && emergency->ContainsPlayerID(b) &&
-            (emergency->target == a || emergency->target == b)) state_ = req::AlwaysMet;
+            (emergency->target == a || emergency->target == b)) SetState(req::AlwaysMet);
     }
     return true;
 }
@@ -120,11 +120,11 @@ std::string_view TradeRouteBetweenEmergencyMembers::GetTypeName() {
 bool TradeRouteBetweenEmergencyMembers::OnInitialize(const req::Parameters& parameters) {
     const auto* emergency = queries_.emergency(parameters.context);
     const auto* route = queries_.route(parameters.subject);
-    state_ = req::NeverMet;
+    SetState(req::NeverMet);
     if (emergency && route) {
         const auto a = route->origin.owner, b = route->destination.owner;
         if (a != b && emergency->target != a && emergency->target != b &&
-            emergency->ContainsPlayerID(a) && emergency->ContainsPlayerID(b)) state_ = req::AlwaysMet;
+            emergency->ContainsPlayerID(a) && emergency->ContainsPlayerID(b)) SetState(req::AlwaysMet);
     }
     return true;
 }
@@ -136,11 +136,11 @@ std::string_view TradeRouteDestinationIsCityState::GetTypeName() {
 
 // Linux XP2 RVA 0x23c9c00
 bool TradeRouteDestinationIsCityState::OnInitialize(const req::Parameters& parameters) {
-    state_ = req::NeverMet;
+    SetState(req::NeverMet);
     if (const auto* route = queries_.route(parameters.subject)) {
         const auto& players = queries_.game.players;
         const auto it = players.find(route->destination.owner);
-        if (it != players.end() && it->second.city_state) state_ = req::AlwaysMet;
+        if (it != players.end() && it->second.city_state) SetState(req::AlwaysMet);
     }
     return true;
 }

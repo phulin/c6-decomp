@@ -59,7 +59,15 @@ void constants() {
           target.OnInitialize(f.args) && target.Test() == req::AlwaysMet &&
           members.OnInitialize(f.args) && members.Test() == req::NeverMet &&
           minor.OnInitialize(f.args) && minor.Test() == req::AlwaysMet, "member and target");
+    auto inverse = std::make_shared<req::Definition>();
+    inverse->inverse = true;
+    req::Leaf captured = std::make_shared<TradeRouteDestinationIsCityState>(f.query);
+    check(captured->Initialize({inverse, f.context, f.subject}) && !captured->IsActive() &&
+          captured->GetState() == req::NeverMet, "constant route evaluated with inversion");
     std::swap(f.route.origin, f.route.destination);
+    captured->Invalidate();
+    check(captured->GetState() == req::NeverMet && captured->Initialize({inverse, f.context, f.subject}) &&
+          captured->GetState() == req::AlwaysMet, "registry holds result until reinitialized");
     check(minor.Test() == req::AlwaysMet && minor.OnInitialize(f.args) && minor.Test() == req::NeverMet,
           "destination snapshot only taken on initialization");
     check(alliance.OnInitialize(f.args) && alliance.Test() == req::AlwaysMet &&

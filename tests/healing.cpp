@@ -256,6 +256,15 @@ void requirements_for_damage() {
         [&](const auto& subject) { return subject ? &combat : nullptr; },
         [](const auto& context) -> std::optional<int> { if (context) return context->instance_id; return {}; },
         [&](const auto&) { return minimum; }};
+    PlayerIsAttacking attacking(queries);
+    check(attacking.GetTypeName() == "REQUIREMENT_PLAYER_IS_ATTACKING" &&
+          attacking.Initialize(p) && attacking.GetState() == req::AlwaysMet, "attacking unit");
+    auto absent = p;
+    absent.context.reset();
+    check(attacking.Initialize(absent) && !attacking.IsMet(), "absent player");
+    absent = p;
+    absent.subject.reset();
+    check(attacking.Initialize(absent) && !attacking.IsMet(), "absent proposal");
     OpponentIsWounded wounded(queries);
     UnitDamageMinimum threshold(queries);
     check(wounded.OnInitialize(p) && wounded.Test() == req::NeverMet && threshold.OnInitialize(p) &&
@@ -285,6 +294,12 @@ void requirements_for_damage() {
           queries.Register(system, 1, OpponentIsWounded::GetTypeName()) &&
           queries.Register(system, 2, UnitDamageMinimum::GetTypeName()) &&
           !queries.Register(system, 3, "unknown"), "registered constant combat requirements");
+    check(queries.Register(system, 4, PlayerIsAttacking::GetTypeName()), "registered attack condition");
+    auto attack = system.leaf_types.at(4).create();
+    check(attack->Initialize(p) && attack->IsMet() && !attack->IsActive(), "district attacker snapshot");
+    p.context = std::make_shared<req::ModifierObject>(7);
+    check(attack->Initialize(p) && !attack->IsMet(), "defender is not attacking");
+    p.context = std::make_shared<req::ModifierObject>(5);
     combat.defender = &defender;
     minimum.reset();
     defender.damage = 0;

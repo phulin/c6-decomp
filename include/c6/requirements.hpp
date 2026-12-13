@@ -95,38 +95,67 @@ public:
     SimpleRequirement(const SimpleRequirement&) = delete;
     SimpleRequirement& operator=(const SimpleRequirement&) = delete;
 
-    bool Initialize(const Parameters& parameters);
+    virtual bool Initialize(const Parameters& parameters);
     virtual bool OnInitialize(const Parameters& parameters);
     virtual State Test() = 0;
-    void Activate();
-    void Deactivate();
-    [[nodiscard]] bool IsActive() const;
+    virtual void Activate();
+    virtual void Deactivate();
+    [[nodiscard]] virtual bool IsActive() const;
     [[nodiscard]] virtual bool IsEphemeral() const;
     void Invalidate();
     void SetState(bool notify);
     void SetState(State result, bool notify);
-    void ForceState(State state);
+    virtual void ForceState(State state);
     [[nodiscard]] static State Inverse(State state);
-    [[nodiscard]] State GetState();
-    [[nodiscard]] bool IsMet() const;
+    [[nodiscard]] virtual State GetState();
+    [[nodiscard]] virtual bool IsMet() const;
     virtual bool GetProgress(std::int32_t& current, std::int32_t& total) const;
-    StateChanged<SimpleRequirement>& GetOnStateChanged();
+    virtual StateChanged<SimpleRequirement>& GetOnStateChanged();
 
-    void SetInstanceId(std::int32_t id);
-    [[nodiscard]] std::int32_t GetInstanceId() const;
-    [[nodiscard]] const std::shared_ptr<const Definition>& GetDefinition() const;
-    [[nodiscard]] const Object& GetContext() const;
-    [[nodiscard]] const Object& GetSubject() const;
+    virtual void SetInstanceId(std::int32_t id);
+    [[nodiscard]] virtual std::int32_t GetInstanceId() const;
+    [[nodiscard]] virtual const std::shared_ptr<const Definition>& GetDefinition() const;
+    [[nodiscard]] virtual const Object& GetContext() const;
+    [[nodiscard]] virtual const Object& GetSubject() const;
     [[nodiscard]] virtual std::vector<Leaf> GetInnerRequirements() const;
     [[nodiscard]] virtual std::vector<std::shared_ptr<RequirementSet>> GetInnerRequirementSets() const;
     [[nodiscard]] virtual bool References(const Object& object) const;
 
 private:
+    friend class ConstRequirement;
     std::int32_t id_ = -1;
     bool active_ = false;
     Parameters parameters_;
     StateChanged<SimpleRequirement> changed_;
     State state_ = NotMet;
+};
+
+// Constant leaves bind the same registry objects but never activate listeners.
+class ConstRequirement : public SimpleRequirement {
+public:
+    ConstRequirement();
+    bool Initialize(const Parameters&) override;
+    bool OnInitialize(const Parameters&) override;
+    void Activate() override;
+    void Deactivate() override;
+    [[nodiscard]] bool IsActive() const override;
+    [[nodiscard]] bool IsEphemeral() const override;
+    State Test() override { return GetState(); }
+    void SetState(State);
+    void ForceState(State) override;
+    [[nodiscard]] static State Inverse(State);
+    [[nodiscard]] State GetState() override;
+    [[nodiscard]] bool IsMet() const override;
+    bool GetProgress(std::int32_t&, std::int32_t&) const override;
+    StateChanged<SimpleRequirement>& GetOnStateChanged() override;
+    void SetInstanceId(std::int32_t) override;
+    [[nodiscard]] std::int32_t GetInstanceId() const override;
+    [[nodiscard]] const std::shared_ptr<const Definition>& GetDefinition() const override;
+    [[nodiscard]] const Object& GetContext() const override;
+    [[nodiscard]] const Object& GetSubject() const override;
+    [[nodiscard]] std::vector<Leaf> GetInnerRequirements() const override;
+    [[nodiscard]] std::vector<std::shared_ptr<RequirementSet>> GetInnerRequirementSets() const override;
+    [[nodiscard]] bool References(const Object&) const override;
 };
 
 struct SetDefinition {

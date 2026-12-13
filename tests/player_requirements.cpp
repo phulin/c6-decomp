@@ -1,6 +1,7 @@
 #include "c6/player_requirements.hpp"
 #include "c6/district_placement.hpp"
 #include "c6/eras.hpp"
+#include "c6/congress.hpp"
 #include "construction_fixture.hpp"
 #include "c6/policies.hpp"
 #include "c6/production.hpp"
@@ -75,6 +76,61 @@ struct Fixture : init::Effects {
     bool AssignStartingPositions() override { return false; }
     void ReportError(init::Error, std::uint32_t) override {}
 };
+
+void constants() {
+    Fixture f;
+    auto& a = f.config.slots[0];
+    auto& b = f.config.slots[1];
+    a.level = init::free_cities;
+    b.level = init::major;
+    PlayerIsMinor minor(f.queries);
+    check(minor.GetTypeName() == "REQUIREMENT_PLAYER_IS_MINOR" && minor.Initialize(f.params) &&
+          minor.GetState() == NeverMet, "major subject takes precedence");
+    b.level = init::barbarian;
+    check(minor.Initialize(f.params) && !minor.IsMet(), "barbarian excluded");
+    b.level = init::free_cities;
+    check(minor.Initialize(f.params) && minor.IsMet(), "non-major non-barbarian accepted");
+    b.level = init::major;
+    check(minor.IsMet(), "initialization is a snapshot");
+    auto p = f.params;
+    p.subject = std::make_shared<ModifierObject>(2);
+    check(minor.Initialize(p) && !minor.IsMet(), "unresolved subject interface prevents fallback");
+    p.subject.reset();
+    check(minor.Initialize(p) && minor.IsMet(), "missing subject interface falls back to context");
+    p.context.reset();
+    check(minor.Initialize(p) && !minor.IsMet(), "missing both");
+    PlayerIsTeamMember member(f.queries, [&](const Object& o) -> std::optional<Int> {
+        if (o == f.params.context) return 3;
+        return {};
+    });
+    b.team = 3;
+    check(member.GetTypeName() == "REQUIREMENT_PLAYER_IS_TEAM_MEMBER" &&
+          member.Initialize(f.params) && member.IsMet(), "configured team match");
+    b.team = 4;
+    check(member.Initialize(f.params) && !member.IsMet(), "different team");
+    p = f.params;
+    p.context = p.subject;
+    check(member.Initialize(p) && !member.IsMet(), "missing team interface");
+    PlayerOwnsObject owner(f.queries);
+    check(owner.GetTypeName() == "REQUIREMENT_PLAYER_OWNS_OBJECT" && owner.Initialize(f.params) &&
+          !owner.IsMet(), "different player IDs");
+    p.context = std::make_shared<ModifierObject>(1);
+    check(owner.Initialize(p) && owner.IsMet(), "different wrappers for same player");
+    p.subject.reset();
+    check(owner.Initialize(p) && !owner.IsMet(), "missing object");
+    congress::Emergency event;
+    event.target = 2;
+    PlayerIsEmergencyTarget target(f.queries, [&](const Object& o) {
+        return o == f.params.context ? &event : nullptr;
+    });
+    check(target.GetTypeName() == "REQUIREMENT_PLAYER_IS_EMERGENCY_TARGET" &&
+          target.Initialize(f.params) && !target.IsMet(), "target differs");
+    p = f.params;
+    p.subject = std::make_shared<ModifierObject>(2);
+    check(target.Initialize(p) && target.IsMet(), "target compares interface ID without live player");
+    p.context.reset();
+    check(target.Initialize(p) && !target.IsMet(), "missing emergency");
+}
 
 void progress() {
     Fixture f;
@@ -318,6 +374,7 @@ void construction() {
 } // namespace
 
 int main() try {
+    constants();
     progress();
     differential();
     projects();
