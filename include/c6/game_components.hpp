@@ -13,7 +13,7 @@
 #include <vector>
 
 namespace c6::eras { struct GameEras; }
-namespace c6 { class Random; }
+namespace c6 { class Random; struct Map; }
 namespace c6::initialization { struct Initializer; struct Player; struct Configuration; struct Effects; struct GameState; }
 
 namespace c6::components {
@@ -375,6 +375,7 @@ struct Map {
     };
 
     explicit Map(Game&);
+    [[nodiscard]] const c6::Map& Geometry() const;
     virtual ~Map();
     void RegisterBaseComponents();
     using Reader = std::function<void(Map&, std::istream&)>;

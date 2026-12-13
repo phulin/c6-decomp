@@ -20,7 +20,7 @@ rva	implementation	test	status	limits
 0x290d760	c6::components::Context::RegisterComponents	tests/game_components.cpp base	implemented	-
 0x29f5300	c6::components::GameComponents::GameComponents	tests/game_components.cpp game_container	implemented	Empty live array.
 0x29f5310	c6::components::GameComponents::~GameComponents	tests/game_components.cpp game_container	implemented	Releases owned components in reverse order.
-0x2a44360	c6::components::Map::Map	tests/game_components.cpp base	partial	Models parent and component ownership. Simulator geometry is constructed separately with positive dimensions and has no pre-grid zero dimensions.
+0x2a44360	c6::components::Map::Map	tests/game_components.cpp base, tests/game_stream.cpp instance_lifetime	implemented	The interface exposes immutable empty geometry until the owning game binds its grid.
 0x2a443c0	c6::components::Map::~Map	tests/game_components.cpp base	implemented	C++ owns component and factory lifetimes.
 0x2a44400	c6::components::Map::RegisterComponent	tests/game_components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
 0x2a44510	c6::components::Map::RegisterBaseComponents	tests/game_components.cpp base	implemented	Interface no-op. Concrete registration remains separate.

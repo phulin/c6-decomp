@@ -278,6 +278,11 @@ void base() {
     check(!game.players.HasInstance() && !game.players.GetInstance(), "player teardown");
     {
         Map registry(game);
+        const auto& grid = registry.Geometry();
+        check(!grid.GetGridWidth() && !grid.GetGridHeight() && !grid.GetPlotCount() &&
+              !grid.IsWrapX() && !grid.IsWrapY() && grid.GetTopLatitude() == 90 &&
+              grid.GetBottomLatitude() == -90 && grid.GetMapSize() == UINT32_MAX &&
+              !grid.IsPlot(0u), "interface defaults before a grid exists");
         registry.RegisterBaseComponents();
         check(&registry.parent == &game && registry.entries.empty(), "interface has no stock bindings");
         registry.RegisterComponent("test", [&](Map&) { return std::make_unique<Recorder>(f.log,"test"); });

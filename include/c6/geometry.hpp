@@ -10,6 +10,7 @@
 namespace c6 {
 
 namespace map { struct Instance; }
+namespace components { struct Map; }
 
 struct PlotCoord {
     std::int32_t x;
@@ -233,6 +234,9 @@ struct Map {
         std::int32_t height, bool wrap_x, bool wrap_y);
 private:
     friend struct map::Instance;
+    friend struct components::Map;
+    // Only the map interface exists before the first grid is allocated.
+    Map() : width_(0), height_(0), wrap_x_(false), wrap_y_(false) {}
     std::int32_t top_latitude_ = 90, bottom_latitude_ = -90;
     std::uint32_t map_size_ = UINT32_MAX;
     std::int32_t width_;
@@ -244,8 +248,6 @@ private:
 #if 0 // XP2 scaffold
 // GameCore::Map::IInstance
 public:
-    // No separate body
-    Map();
     // XP2 declaration 0x2a443f0
     virtual ~Map();  // virtual slot 0
     // No separate body

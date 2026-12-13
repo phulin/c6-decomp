@@ -487,6 +487,14 @@ void instance_lifetime() {
               !state.map_initialized.signal, "game archive fields and lifetime flags");
         check(state.gameplay_changed && rng(game.gameplay) == std::tuple{0u, 0u, 1u, 1u, 0u} &&
               rng(f.map_rng) == map_state, "constructor marks synchronous RNG without a draw");
+        auto registry = owner.CreateMap();
+        c6::Map grid(4, 3, true, false);
+        check(!registry->Geometry().GetPlotCount(), "map interface before binding");
+        game.map = &grid;
+        check(&registry->Geometry() == &grid && registry->Geometry().GetPlotCount() == 12,
+              "map interface shares the live grid");
+        game.map = nullptr;
+        check(!registry->Geometry().GetPlotCount(), "map interface after grid release");
         const auto untouched = rng(state.gameplay);
         state.OnMapInitialized(nullptr);
         check(owner.RegisterComponent(nullptr, {}) == -1 && !game.initialized &&

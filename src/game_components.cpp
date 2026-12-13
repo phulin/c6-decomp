@@ -1,4 +1,5 @@
 #include "c6/game_components.hpp"
+#include "c6/game_instance.hpp"
 #include <cstring>
 #include "c6/elimination.hpp"
 #include "c6/game_stats.hpp"
@@ -327,6 +328,13 @@ void XP2Context::RegisterComponents(Hash) {}
 
 // Linux XP2 RVA 0x2a44360
 Map::Map(Game& game) : parent(game) {}
+
+const c6::Map& Map::Geometry() const {
+    // A registry can outlive the grid. Consult the owning game on every access.
+    static const c6::Map empty;
+    const auto* grid = parent.state ? parent.state->game.map : nullptr;
+    return grid ? *grid : empty;
+}
 
 // Linux XP2 RVA 0x2a443c0
 Map::~Map() {

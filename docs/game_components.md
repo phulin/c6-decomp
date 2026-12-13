@@ -78,7 +78,9 @@ player uses the current era's chronology multiplied by the supplied
 A missing era yields zero. Payment and assignment remain external.
 
 The game and map class names here refer to component ownership. The
-generated plot geometry stays in the initializer's separate map binding.
+map interface exposes zero dimensions, latitudes of +90 and −90, no wrap
+and an unset size before allocation. Once bound, `Geometry()` returns the
+initializer's live grid.
 Factories can return adapters over existing managers. Use `resolve_map`
 for factories that need the live map receiver. All game components must
 exist during initialization and shutdown. Rule factories may return null.
