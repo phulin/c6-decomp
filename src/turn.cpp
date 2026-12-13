@@ -1377,6 +1377,67 @@ void Processor::EndPhaseTurn() noexcept {
     phase = -1;
 }
 
+// Linux XP2 RVA 0x295d3a0
+const char* TurnSegment::GetName() const { return name ? name->c_str() : nullptr; }
+
+// Linux XP2 RVA 0x2a55c70
+std::uint32_t TurnSegment::GetTurnSegmentTypeHash() const { return hash; }
+
+// Linux XP2 RVA 0x2a55c80
+std::int32_t TurnSegment::GetTimeLimit_Base() const { return base; }
+
+// Linux XP2 RVA 0x2a55c90
+std::int32_t TurnSegment::GetTimeLimit_PerCity() const { return per_city; }
+
+// Linux XP2 RVA 0x2a55ca0
+std::int32_t TurnSegment::GetTimeLimit_PerUnit() const { return per_unit; }
+
+// Linux XP2 RVA 0x2a55bb0
+bool TurnSegment::IsAllowStrategicCommands() const { return strategic; }
+
+// Linux XP2 RVA 0x2a55bc0
+bool TurnSegment::IsAllowTacticalCommands() const { return tactical; }
+
+// Linux XP2 RVA 0x2a55bd0
+bool TurnSegment::IsAllowTurnUnready() const { return unready; }
+
+// Linux XP2 RVA 0x2a55cf0
+std::uint32_t TurnPhase::GetTurnPhaseTypeHash() const { return type; }
+
+// Linux XP2 RVA 0x2a55be0
+std::uint32_t TurnPhase::GetTurnModeHash() const { return mode; }
+
+// Linux XP2 RVA 0x2a562c0
+std::int32_t TurnPhase::GetPhaseOrder() const { return order; }
+
+// Linux XP2 RVA 0x2a55b80
+std::uint32_t TurnPhase::GetActiveSegmentTypeHash() const { return segment_type; }
+
+// Linux XP2 RVA 0x2a55ba0
+const TurnSegment* TurnPhase::GetActiveSegment() const { return segment ? &*segment : nullptr; }
+
+// Linux XP2 RVA 0x2a54700
+void Processor::InitializeTurnPhaseData(std::span<const TurnPhase> definitions, std::uint32_t type) {
+    phases.clear();
+    for (const auto& row : definitions)
+        if (row.GetTurnPhaseTypeHash() == type) phases.push_back(row);
+    std::stable_sort(phases.begin(), phases.end(),
+        // Linux XP2 RVA 0x2a55800
+        [](const TurnPhase& a, const TurnPhase& b) { return a.GetPhaseOrder() < b.GetPhaseOrder(); });
+}
+
+// Linux XP2 RVA 0x2a54fe0
+const char* Processor::GetPhaseName() const {
+    const auto* def = GetCurrentPhaseDefinition();
+    const auto* segment = def ? def->GetActiveSegment() : nullptr;
+    return segment ? segment->GetName() : nullptr;
+}
+
+// Linux XP2 RVA 0x2a553c0
+bool Processor::IsCurrentTurnSegment(std::uint32_t type) const {
+    return type == GetCurrentTurnSegment();
+}
+
 // Linux XP2 RVA 0x2a54f20
 const std::vector<TurnPhase>& Processor::GetTurnPhases() const noexcept {
     return phases;
@@ -1390,13 +1451,14 @@ const TurnPhase* Processor::GetCurrentPhaseDefinition() const {
 // Linux XP2 RVA 0x2a54f60
 std::uint32_t Processor::GetCurrentTurnSegment() const {
     const auto* def = GetCurrentPhaseDefinition();
-    return def && def->segment ? def->segment->hash : 0xffffffffu;
+    const auto* segment = def ? def->GetActiveSegment() : nullptr;
+    return segment ? segment->GetTurnSegmentTypeHash() : 0xffffffffu;
 }
 
 // Linux XP2 RVA 0x2a55320
 std::uint32_t Processor::GetPhaseTurnMode() const {
     const auto* def = GetCurrentPhaseDefinition();
-    return def ? def->mode : TurnPhase::sequential;
+    return def ? def->GetTurnModeHash() : TurnPhase::sequential;
 }
 
 // Linux XP2 RVA 0x2a552c0
@@ -1407,19 +1469,22 @@ bool Processor::HasDynamicTurnPhases() const {
 // Linux XP2 RVA 0x2a54f30
 bool Processor::IsAllowTacticalCommands(std::int32_t) const {
     const auto* def = GetCurrentPhaseDefinition();
-    return !def || !def->segment || def->segment->tactical;
+    const auto* segment = def ? def->GetActiveSegment() : nullptr;
+    return !segment || segment->IsAllowTacticalCommands();
 }
 
 // Linux XP2 RVA 0x2a55260
 bool Processor::IsAllowStrategicCommands(std::int32_t) const {
     const auto* def = GetCurrentPhaseDefinition();
-    return !def || !def->segment || def->segment->strategic;
+    const auto* segment = def ? def->GetActiveSegment() : nullptr;
+    return !segment || segment->IsAllowStrategicCommands();
 }
 
 // Linux XP2 RVA 0x2a55290
 bool Processor::IsAllowTurnUnready(std::int32_t) const {
     const auto* def = GetCurrentPhaseDefinition();
-    return !def || !def->segment || def->segment->unready;
+    const auto* segment = def ? def->GetActiveSegment() : nullptr;
+    return !segment || segment->IsAllowTurnUnready();
 }
 
 // Linux XP2 RVA 0x2a55370
@@ -1503,8 +1568,8 @@ PlayerDecisions Processor::CurrentDecisions(std::int32_t id, const TurnNotificat
 // Linux XP2 RVA 0x2a55010
 std::int32_t Processor::CalcPhaseTimeLimit(TurnEffects& effects) const {
     const auto* def = GetCurrentPhaseDefinition();
-    if (!def || !def->segment) return 0;
-    const auto& seg = *def->segment;
+    const auto* seg = def ? def->GetActiveSegment() : nullptr;
+    if (!seg) return 0;
     std::uint32_t cities = 0, units = 0, extra = 0;
     for (auto id : LivingPlayers()) {
         const auto& p = players.at(id);
@@ -1521,7 +1586,8 @@ std::int32_t Processor::CalcPhaseTimeLimit(TurnEffects& effects) const {
         if (IsAllowStrategicCommands(id) &&
             (blocked(0xa0064eea) || blocked(0x57bcfe42) || blocked(0x86bfebd1))) extra = 30;
     }
-    return std::bit_cast<std::int32_t>(extra + seg.base + seg.per_city * cities + seg.per_unit * units);
+    return std::bit_cast<std::int32_t>(extra + seg->GetTimeLimit_Base() +
+        seg->GetTimeLimit_PerCity() * cities + seg->GetTimeLimit_PerUnit() * units);
 }
 
 // Linux XP2 RVA 0x2b316a0
@@ -1600,7 +1666,7 @@ bool Processor::ActivateNextTurnPhase(bool& changed, TurnEffects& effects) {
     }
     changed = true;
     for (auto next = phase + 1; next < std::ssize(phases); ++next) {
-        const auto type = phases[next].segment_type;
+        const auto type = phases[next].GetActiveSegmentTypeHash();
         const auto& flags = effects.world && effects.world->congress.segments.indices.contains(type)
                                 ? effects.world->congress.segments : segments;
         if (flags.IsTurnSegmentDisabled(type)) continue;

@@ -54,8 +54,15 @@ The following rules come from its instructions and symbol relocations.
 | `0x2a0c460`, `0x2b5a8c0`, `0x2a54860`, `0x2d77fa0`, `0x2a0c9e0`, `0x2b5ab10` | Report the upcoming turn (0x1e39e493) before player upkeep. Begin players in slot order and then increment the 32-bit turn number if advancing. The virtual world call resolves to Game Instance DoBeginTurn. Begin the enabled phase, reset phase counters and activate the first player before clearing round flags. |
 
 The base gameplay data in `turnphases.xml` describes the sequential phase.
-`expansion2_turnphases.xml` adds World Congress segments. Supply filtered definitions in native
-order. The default is TURNSEG_SINGLEPLAYER. Phase traversal reads live
+`expansion2_turnphases.xml` adds three sequential World Congress segments
+in orders 1–3 after normal play at order 0. When supplied with loaded rows,
+initialization selects the configured network phase type in network modes
+and `TURNPHASE_SINGLEPLAYER` in local modes including hotseat. The processor
+sorts matching rows by signed phase order. Equal orders retain input order,
+which is unverified for large tied groups. Without a catalog the processor
+keeps its supplied phases, defaulting to `TURNSEG_SINGLEPLAYER`.
+Synthetic tests cover mode selection, unresolved segments and activation
+with one of the three Congress segments enabled. Phase traversal reads live
 Congress flags when bound and falls back to the processor's segment map.
 The current index stays on the old phase when the definitions run out.
 Begin and end of the round reset only the current index. The last valid

@@ -201,6 +201,25 @@ void test_post_initialize() {
            "restore local player");
 }
 
+void test_phase_setup() {
+    Fixture f;
+    auto& config = f.config;
+    config.network_phase_type = 11;
+    config.phase_definitions = std::vector<TurnPhase>{{}, {TurnPhase::dynamic, 7, TurnSegment{7}, 11, 3}};
+    for (Hash mode : {0x0c67cee3u, 0xe9685ee7u, 0xffffffffu}) {
+        config.game_mode = mode;
+        f.game.InitializePhaseProcessor();
+        expect(!config.IsNetworkMultiplayer() && config.GetTurnPhaseType() == 0x2a45183d &&
+               f.turn.phases == std::vector<TurnPhase>{{}}, "local phases ignore network option");
+    }
+    for (Hash mode : {0xe75806e8u, 0x0138409au, 0x07cd5e0au, 0x453f23e2u}) {
+        config.game_mode = mode;
+        f.game.InitializePhaseProcessor();
+        expect(config.IsNetworkMultiplayer() && config.GetTurnPhaseType() == 11 &&
+               f.turn.phases.size() == 1 && f.turn.HasDynamicTurnPhases(), "network configuration");
+    }
+}
+
 void test_processor() {
     Fixture f;
     auto& g = f.game;
@@ -1607,6 +1626,7 @@ int main() {
         test_calendar();
         test_calendar_initialization();
         test_post_initialize();
+        test_phase_setup();
         test_processor();
         test_component_startup();
         test_player_components();

@@ -3204,6 +3204,62 @@ void test_bound_congress() {
           "resolve before reporting Congress closure at the next segment");
 }
 
+void test_phase_catalog() {
+    using namespace c6;
+    Processor s;
+    TurnSegment segment{7, false, true, false, -3, 8, 11};
+    check(!segment.GetName() && segment.GetTurnSegmentTypeHash() == 7 &&
+          !segment.IsAllowStrategicCommands() && segment.IsAllowTacticalCommands() &&
+          !segment.IsAllowTurnUnready() && segment.GetTimeLimit_Base() == -3 &&
+          segment.GetTimeLimit_PerCity() == 8 && segment.GetTimeLimit_PerUnit() == 11, "segment fields");
+    segment.name = "Later";
+    TurnPhase later{TurnPhase::dynamic, 13, segment, 4, 1};
+    TurnPhase earlier{TurnPhase::sequential, 5, TurnSegment{5}, 4, -1};
+    earlier.segment->name = "";
+    const TurnPhase rows[]{later, {}, earlier, {TurnPhase::simultaneous, 6, {}, 4, 0}};
+    check(later.GetActiveSegmentTypeHash() == 13 && later.GetTurnPhaseTypeHash() == 4 &&
+          later.GetTurnModeHash() == TurnPhase::dynamic && later.GetPhaseOrder() == 1 &&
+          later.GetActiveSegment() == &*later.segment, "phase fields");
+    s.InitializeTurnPhaseData(rows, 4);
+    check(s.phases.size() == 3 && s.phases[0] == earlier && s.phases[2] == later &&
+          !s.GetPhaseName() && s.IsCurrentTurnSegment(UINT32_MAX), "selection and signed sort");
+    s.phase = 0;
+    check(s.GetPhaseName() && !*s.GetPhaseName() && s.IsCurrentTurnSegment(5), "present empty name");
+    s.phase = 1;
+    check(!s.GetPhaseName() && s.IsCurrentTurnSegment(UINT32_MAX), "segment unresolved");
+    s.phase = 2;
+    check(std::string_view(s.GetPhaseName()) == "Later" && s.IsCurrentTurnSegment(7) &&
+          !s.IsCurrentTurnSegment(13), "resolved segment controls identity");
+    s.phase = -1;
+    s.InitializeTurnPhaseData(rows, 98);
+    check(s.phases.empty(), "no matching rows clears previous phases");
+
+    PhaseFixture f;
+    auto& local = f.state;
+    local.hotseat = true;
+    using C = world::Congress;
+    auto congress = [](std::uint32_t type, Id order) {
+        return TurnPhase{TurnPhase::sequential, type, TurnSegment{type, false, false, false},
+                         TurnPhase::local, order};
+    };
+    const TurnPhase phases[]{congress(C::resolution, 3), later, congress(C::special, 2),
+                             {}, congress(C::regular, 1)};
+    local.InitializeTurnPhaseData(phases, TurnPhase::local);
+    local.segments.indices = {{TurnSegment::single_player, 0}, {C::regular, 1},
+                              {C::special, 2}, {C::resolution, 3}};
+    local.segments.disabled = {false, true, false, true};
+    local.Update(f);
+    check(local.phases.size() == 4 && local.IsCurrentTurnSegment(TurnSegment::single_player) &&
+          local.phases[1].segment_type == C::regular && local.phases[3].segment_type == C::resolution,
+          "local setup puts normal play ahead of the three Congress segments");
+    local.Update(f);
+    f.complete(0);
+    f.complete(1);
+    check(local.phase == 2 && local.IsCurrentTurnSegment(C::special) && local.active_count == 1 &&
+          local.local_player == 0,
+          "configured local Congress skips disabled segment and retains sequential activation");
+}
+
 void test_phase_definitions() {
     using namespace c6;
     PhaseFixture f;
@@ -3680,6 +3736,7 @@ int main(int argc, char** argv) {
         test_phase_automation_and_upkeep();
         test_bound_emergency();
         test_bound_congress();
+        test_phase_catalog();
         test_phase_definitions();
         test_phase_activation();
         test_phase_progression();

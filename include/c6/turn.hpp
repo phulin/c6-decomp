@@ -15,6 +15,7 @@
 #include <memory>
 #include <optional>
 #include <span>
+#include <string>
 #include <string_view>
 #include <vector>
 
@@ -620,6 +621,15 @@ struct TurnSegment {
     std::uint32_t hash = single_player;
     bool strategic = true, tactical = true, unready = true;
     std::int32_t base = 30, per_city = 10, per_unit = 5;
+    std::optional<std::string> name{};
+    [[nodiscard]] const char* GetName() const;
+    [[nodiscard]] std::uint32_t GetTurnSegmentTypeHash() const;
+    [[nodiscard]] std::int32_t GetTimeLimit_Base() const;
+    [[nodiscard]] std::int32_t GetTimeLimit_PerCity() const;
+    [[nodiscard]] std::int32_t GetTimeLimit_PerUnit() const;
+    [[nodiscard]] bool IsAllowStrategicCommands() const;
+    [[nodiscard]] bool IsAllowTacticalCommands() const;
+    [[nodiscard]] bool IsAllowTurnUnready() const;
     bool operator==(const TurnSegment&) const = default;
 };
 
@@ -629,6 +639,14 @@ struct TurnPhase {
     std::uint32_t mode = sequential;
     std::uint32_t segment_type = TurnSegment::single_player;
     std::optional<TurnSegment> segment = TurnSegment{};
+    static constexpr std::uint32_t local = 0x2a45183d;
+    std::uint32_t type = local;
+    std::int32_t order = 0;
+    [[nodiscard]] std::uint32_t GetTurnPhaseTypeHash() const;
+    [[nodiscard]] std::uint32_t GetTurnModeHash() const;
+    [[nodiscard]] std::int32_t GetPhaseOrder() const;
+    [[nodiscard]] std::uint32_t GetActiveSegmentTypeHash() const;
+    [[nodiscard]] const TurnSegment* GetActiveSegment() const;
     bool operator==(const TurnPhase&) const = default;
 };
 
@@ -698,6 +716,9 @@ public:
     [[nodiscard]] std::int32_t GetCurrentPhase() const noexcept;
     void BeginPhaseTurn() noexcept;
     void EndPhaseTurn() noexcept;
+    void InitializeTurnPhaseData(std::span<const TurnPhase> definitions, std::uint32_t type);
+    [[nodiscard]] const char* GetPhaseName() const;
+    [[nodiscard]] bool IsCurrentTurnSegment(std::uint32_t type) const;
     [[nodiscard]] const std::vector<TurnPhase>& GetTurnPhases() const noexcept;
     [[nodiscard]] const TurnPhase* GetCurrentPhaseDefinition() const;
     [[nodiscard]] std::uint32_t GetCurrentTurnSegment() const;

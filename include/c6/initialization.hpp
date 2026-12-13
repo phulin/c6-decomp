@@ -129,6 +129,10 @@ struct Configuration {
     [[nodiscard]] Id GetFirstNotInUsePlayer() const noexcept;
     [[nodiscard]] Id FindMatchingPlayer(const Slot&) const;
 
+    Hash network_phase_type = none;
+    std::optional<std::vector<TurnPhase>> phase_definitions{};
+    [[nodiscard]] bool IsNetworkMultiplayer() const noexcept;
+    [[nodiscard]] Hash GetTurnPhaseType() const noexcept;
     [[nodiscard]] bool IsHotseat() const noexcept;
     [[nodiscard]] bool IsAnyMultiplayer() const noexcept;
     void SetStartEra(Hash type);

@@ -123,6 +123,17 @@ Id Configuration::FindMatchingPlayer(const Slot& source) const {
     return -1;
 }
 
+// Linux XP2 RVA 0x28e48b0
+bool Configuration::IsNetworkMultiplayer() const noexcept {
+    return game_mode == 0xe75806e8 || game_mode == 0x0138409a ||
+           game_mode == 0x07cd5e0a || game_mode == 0x453f23e2;
+}
+
+// Linux XP2 RVA 0x28e4870
+Hash Configuration::GetTurnPhaseType() const noexcept {
+    return IsNetworkMultiplayer() ? network_phase_type : TurnPhase::local;
+}
+
 // Linux XP2 RVA 0x28e4cf0
 bool Configuration::IsAnyMultiplayer() const noexcept {
     return game_mode != 0xe9685ee7;
@@ -242,6 +253,8 @@ void Initializer::InitializePhaseProcessor() {
     processor.phase_time_limit = 0;
     std::fill(processor.segments.disabled.begin(), processor.segments.disabled.end(), false);
     processor.last_valid_phase = -1;
+    if (config.phase_definitions)
+        processor.InitializeTurnPhaseData(*config.phase_definitions, config.GetTurnPhaseType());
     effects.Run(Step::turn_phase_data);
 }
 
