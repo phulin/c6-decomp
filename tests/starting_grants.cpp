@@ -785,6 +785,19 @@ void test_base_promotions() {
     expect(state.ChangeBasePromotionCount(1, 2, -2) && !state.HasBasePromotion(0, 2) &&
            state.HasBasePromotion(1, 2), "stack-copy erase decrements end on Linux");
 
+    constexpr auto below = GrantPlayer::PromotionCopyLocation::below_storage;
+    expect(state.ChangeBasePromotionCount(1, 2, 1, below) && state.base_promotions.front().count == 2,
+           "positive stack copy never enters erase");
+    try {
+        state.ChangeBasePromotionCount(1, 2, -2, below);
+        throw std::runtime_error("unsafe cross-allocation move accepted");
+    } catch (const std::domain_error&) {
+        expect(state.base_promotions.size() == 2 && state.base_promotions.back().promotion == 0,
+               "invalid move stops before end decrement");
+    }
+    state.base_promotions = {{1, 2, INT32_MIN}};
+    expect(state.ChangeBasePromotionCount(1, 2, -1) && state.base_promotions.empty(),
+           "negative signed overflow still takes the erase path");
     state.base_promotions = {{1, 2, INT32_MAX}, {1, 2, 1}, {2, 1, 4}};
     expect(state.ChangeBasePromotionCount(1, 2, 1) && state.base_promotions.size() == 3 &&
            state.ChangeBasePromotionCount(1, 2, -1) && state.base_promotions.size() == 2 &&

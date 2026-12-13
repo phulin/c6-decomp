@@ -394,7 +394,11 @@ struct GrantPlayer {
     void RefreshFormationStrength(StartingUnit&) const;
     [[nodiscard]] Id GetModifiedArmyCorpsStrength(bool non_naval, bool corps) const;
     [[nodiscard]] bool HasBasePromotion(Id type, Id promotion) const;
-    bool ChangeBasePromotionCount(Id type, Id promotion, Id delta);
+    // Address order of the XP2 stack temporary relative to vector storage.
+    // Keep the simulator independent of the allocator and ASLR of the current host.
+    enum class PromotionCopyLocation { above_storage, below_storage };
+    bool ChangeBasePromotionCount(Id type, Id promotion, Id delta,
+        PromotionCopyLocation location = PromotionCopyLocation::above_storage);
     [[nodiscard]] Id GetModifiedGoody(Id improvement) const;
     [[nodiscard]] Id GetHealingFromDispersal() const;
 

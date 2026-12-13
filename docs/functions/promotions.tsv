@@ -18,7 +18,7 @@ rva	implementation	test	status	limits
 0x2ba4dd0	c6::initialization::UnitManager::InitializeResourceCosts	tests/starting_grants.cpp test_unit_reset	implemented	Uses resolved XP2 costs, including absence, in unit collection order.
 0x2ba6230	c6::PlayerPromotions::AddUnlimitedPromotionChoiceUnitType	tests/espionage.cpp promotion_predicates	implemented	-
 0x2ba62e0	c6::PlayerPromotions::RemoveUnlimitedPromotionChoiceUnitType	tests/espionage.cpp promotion_predicates	implemented	-
-0x2ba6d00	c6::initialization::GrantPlayer::ChangeBasePromotionCount	tests/starting_grants.cpp test_base_promotions	partial	Signed overflow and duplicates tested. Erase assumes the stack copy lies above vector storage. An invalid native move for the other address order is outside the model.
+0x2ba6d00	c6::initialization::GrantPlayer::ChangeBasePromotionCount	tests/starting_grants.cpp test_base_promotions	implemented	XP2 stack-copy erase drops the last row. The reverse address order raises a domain error at the invalid cross-allocation move.
 0x2ba6e10	c6::PlayerPromotions::AddRandomBasePromotion	tests/starting_grants.cpp test_base_promotions	implemented	Initialized definition tables, shared gameplay stream and live owner roster.
 0x2ba6f70	c6::initialization::GrantPlayer::HasBasePromotion	tests/starting_grants.cpp test_base_promotions	implemented	-
 0x2ba6fd0	c6::initialization::StartingGrants::AssignBasePromotionsToUnits	tests/starting_grants.cpp test_base_promotions	implemented	Roster remains stable during callbacks.

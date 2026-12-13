@@ -1454,16 +1454,21 @@ bool GrantPlayer::HasBasePromotion(Id type, Id promotion) const {
     });
 }
 
-// Partial. XP2 edits a stack copy and passes its address to erase. With the
-// stack above the vector storage, erase skips the move and decrements end.
 // Linux XP2 RVA 0x2ba6d00
-bool GrantPlayer::ChangeBasePromotionCount(Id type, Id promotion, Id delta) {
+bool GrantPlayer::ChangeBasePromotionCount(Id type, Id promotion, Id delta,
+                                           PromotionCopyLocation location) {
     if (type == -1 || promotion == -1) return false;
     bool found = false;
     for (const auto row : base_promotions) {
         if (row.type != type || row.promotion != promotion) continue;
         found = true;
+        // ADD followed by JLE uses signed overflow and zero flags. The result
+        // lives only in the temporary, even when another duplicate follows.
         if (static_cast<std::int64_t>(row.count) + delta <= 0) {
+            // XP2 passes the temporary to erase. At 0x2bab202 the move starts
+            // one row past it, outside either allocation if the copy is lower.
+            if (location == PromotionCopyLocation::below_storage)
+                throw std::domain_error("XP2 base promotion erase would move unrelated storage");
             base_promotions.pop_back();
             return true;
         }
