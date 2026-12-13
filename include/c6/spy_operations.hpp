@@ -161,8 +161,6 @@ struct World {
     std::function<void(Hash operation, Id owner, WorkerCityID, bool detected)> signal{};
     std::function<void(Id owner, WorkerCityID, bool)> capture_signal{};
     std::function<void(Hash event, Hash subtype, Id owner, Id other, Id index)> casualty_report{};
-    // Diplomacy records by target, foreign player and promise type. Preserve repeated turns.
-    std::map<Id, std::map<Id, std::map<Hash, std::vector<Id>>>> incursions{};
     std::function<void(Id target, Id owner)> incursion_signal{};
 
     // Bind both players to the same culture manager and live city identities.
@@ -200,7 +198,6 @@ struct World {
     void LevelUpSpy(ops::Manager&);
     void ResetFailedSpy(Hash, ops::Manager&);
     void AwardCounterYield(const UnitEspionage*, Id target) const;
-    void AddIncursionData(Id target, Id player, Hash promise, Id turn);
     void AddEspionageIncursion(Id target, Id player, Id turn);
     void KillSpy(Hash, ops::Manager&, const UnitEspionage*);
     void CaptureSpy(Hash, ops::Manager&, const UnitEspionage*);

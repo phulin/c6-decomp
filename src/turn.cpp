@@ -167,6 +167,11 @@ void PlayerTurnManager::DoTurnActivate(bool first) {
     using enum ActivationStep;
     if (first) {
         effects.Run(begin_signal);
+        if (upkeep && upkeep->diplomacy) {
+            auto& owner = *upkeep->diplomacy;
+            if (owner.manager && owner.manager->wars)
+                owner.OnPlayerTurnStart(owner.player, upkeep->turn, *owner.manager->wars);
+        }
         if (upkeep && upkeep->scoring) {
             upkeep->scoring->CalculateScore(upkeep->turn, false);
         } else {

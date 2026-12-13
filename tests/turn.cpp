@@ -12,6 +12,7 @@
 #include "c6/game.hpp"
 #include "c6/deals.hpp"
 #include "c6/diplomacy.hpp"
+#include "c6/war_declaration.hpp"
 #include "c6/gossip.hpp"
 #include "c6/congress.hpp"
 #include "c6/capabilities.hpp"
@@ -2212,6 +2213,14 @@ void test_managed_upkeep() {
     diplomacy::Manager sessions;
     f.diplomacy = &sessions;
     diplomacy::PlayerDiplomacy relations{.player = 0, .manager = &sessions, .alive_majors = {0, 1}};
+    diplomacy::WarContext wars{context};
+    sessions.wars = &wars;
+    relations.promises[1][123].turn = 10;
+    relations.AddIncursionData(1, 123, -34);
+    wars.promise_kept = [&](int owner, int other, unsigned type) {
+        check(owner == 0 && other == 1 && type == 123 && techs.overflow_q8 == 44 &&
+              relations.GetIncursionsSince(1, 123, -35) == 1, "turn-start promise before research and expiry");
+    };
     relations.denounced_turn[1] = 6;
     relations.denounce_limit = 10;
     relations.at_war[1] = relations.met[1] = true;
@@ -2245,7 +2254,11 @@ void test_managed_upkeep() {
           "first scheduler yield ran player upkeep");
     f.state.Update(f);
     f.state.Update(f);
+    check(!relations.IsPromiseMade(1, 123) && wars.players[0].kept_promises[1] == 1 &&
+          relations.GetIncursionsSince(1, 123, -35) == 0, "first activation processes promises");
+    relations.promises[1][123].turn = 10;
     host.manager.DoTurnActivate(false);
+    check(relations.IsPromiseMade(1, 123), "repeat activation skips turn-start promise processing");
     check(era_effects.eras == std::vector{0} && era.GetEra() == 0 && era.GetGameEra() == 1 &&
           upkeep.culture_turn.era_start_turn == 17 && upkeep.culture_turn.golden,
           "culture receives live age and activation records personal and game era separately");

@@ -260,5 +260,5 @@ rva	implementation	test	status	limits
 0x291c9a0	c6::diplomacy::Warning::Create	tests/diplomacy_messages.cpp TestStockStatements	implemented	Typed factory with successful value allocation.
 0x291ca50	c6::diplomacy::Warning::Register	tests/diplomacy_messages.cpp TestStockStatements	implemented	Registers the stock type-only factory.
 0x2aaabf0	c6::diplomacy::PlayerDiplomacy::SetHasDenounced	tests/diplomacy_messages.cpp TestDenouncement	implemented	Bool ignored. Supply signal consumer and grievance amount.
-0x2aaec60	c6::diplomacy::PlayerDiplomacy::AddPromiseData	tests/diplomacy_messages.cpp TestPromises	implemented	Ordered definitions, Congress and grievance bindings. Other promise flag meanings unresolved.
+0x2aaec60	c6::diplomacy::PlayerDiplomacy::AddPromiseData	tests/diplomacy_messages.cpp TestPromises	implemented	Ordered definitions, Congress and grievance bindings. Refresh preserves breach and reporting flags.
 0x2aaef30	c6::diplomacy::PlayerDiplomacy::RecordLastPromiseData	tests/diplomacy_messages.cpp TestPromises	implemented	Store the turn by directed pair and promise type.

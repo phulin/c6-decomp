@@ -171,6 +171,7 @@ cpp_checks!(deals);
 cpp_checks!(deal_terms);
 cpp_checks!(deal_messages);
 cpp_checks!(diplomacy);
+cpp_checks!(diplomacy_actions);
 cpp_checks!(diplomacy_messages);
 cpp_checks!(war_declaration);
 cpp_checks!(quests);

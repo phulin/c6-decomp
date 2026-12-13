@@ -27,7 +27,19 @@ struct WarFailure {
 };
 
 struct WarRule {
-    Int index, denouncement_turns = -1, lead = 0, duration = 0, warmonger_percent = 0;
+    Int index = -1, denouncement_turns = -1, lead = 0, duration = 0, warmonger_percent = 0;
+    // Base action and optional expansion columns, references resolved to collection indices.
+    Int cost = 0;
+    Int initiator_civic = -1, target_civic = -1, obsolete_civic = -1;
+    Int initiator_tech = -1, target_tech = -1;
+    bool no_delegation = false, no_embassy = false, no_open_borders = false;
+    bool no_denunciation = false, no_friendship = false, no_research = false, no_pact = false;
+    bool requires_alliance = false, alliance_ending = false, same_team = false;
+    bool converted_city = false, occupied_city = false, occupied_friendly_city = false;
+    bool war_on_allied_city_state = false, adjacent_empires = false;
+    Int alliance_type = -1, golden_commemoration = -1;
+    std::optional<Int> favor_cost{};
+    std::optional<Id> required_promise{};
 };
 
 struct WarPlayer {
@@ -42,6 +54,14 @@ struct WarPlayer {
         turns.fill(-1);
         return turns;
     }();
+    std::array<Int, 64> broken_promise_count{}, broken_pledge_count{}, kept_promises{}, kept_pledges{};
+    void ChangeBrokenPromisesOn(Int other, Int delta, Int turn);
+    void ChangeBrokenPledgesOn(Int other, Int delta);
+    void ChangeKeptPromisesOn(Int other, Int delta);
+    void ChangeKeptPledgesOn(Int other, Int delta);
+    void ChangeBannedDiploActions(Int action, Int delta);
+    void AddBannedDiploActionsSpecificCivilizations(Int action, Int civilization);
+    void RemoveBannedDiploActionsSpecificCivilizations(Int action, Int civilization);
     std::array<bool, 64> converted_by{};
     governors::Governors* governors = nullptr; // Sites in city roster order per owner.
     std::optional<Int> capital_plot{};
@@ -78,8 +98,14 @@ struct WarContext {
     std::function<Int(const Action&, Int sender)> peace_response{};
     std::function<void(const Action&, Int other, Int result)> peace_result{};
 
+    std::function<void(Id notice, Int recipient, Int other, Id promise)> promise_notice{};
+    std::function<void(Int owner, Int other, Id promise)> promise_broken{}, promise_kept{};
+    std::function<void(Int owner, Int other, Id promise, bool first)> log_broken{};
+    std::function<void(Int owner, Int other, Id promise)> log_kept{};
+    std::function<void(Id notice, Int recipient, Int other, Id war)> casus_notice{};
+
     Int reduction_denounced = 0, reduction_at_war = 0;
-    // IsDiplomaticActionValid, with a resolved action index and native flags.
+    // IsDiplomaticActionValid, with a hash or collection index and native flags.
     std::function<bool(Int player, Int action, Int target, bool, bool, bool, Fields*, bool)> action_valid{};
     void BindCombat(city_range_attack::Manager&) const;
     deals::Treaties& treaties() const;
@@ -90,6 +116,7 @@ struct WarContext {
 };
 
 [[nodiscard]] bool WarTypeNeedsDenouncement(Id);
+[[nodiscard]] Id DeclarationForAction(Id action);
 
 struct DeclareWar {
     static void Register(StatementRegistry&);

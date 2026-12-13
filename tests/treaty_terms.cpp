@@ -414,19 +414,23 @@ void Peace() {
           !g.players[0].HasDenounced(1) && !g.players[1].HasDenounced(0) &&
           events == std::vector<Int>{301, 310, 10, 10, 1}, "war setup and asymmetric blockers");
     c.turn = 21;
-    Check(!rules.CanMakePeaceWith(c, 0, 1, false) && rules.CanMakePeaceWith(c, 0, 1, true),
-          "minimum duration bypass");
+    const char* failure = nullptr;
+    Check(!rules.CanMakePeaceWith(c, 0, 1, false, &failure) && failure &&
+          std::string_view(failure) == "LOC_DIPLOMACY_ACTION_FAILURE_REASON_WAR_TOO_RECENT" &&
+          rules.CanMakePeaceWith(c, 0, 1, true), "minimum duration bypass");
     rules.IndividualMakePeaceWith(c, 0, 1, false);
     Check(r.IsAtWar(0, 1), "premature peace ignored");
     r.speed.scaling = {{0xafc894aa, 100, {{10, 9}}}};
     Check(rules.CanMakePeaceWith(c, 0, 1, false), "diplomatic scaling override");
     r.speed.scaling.clear();
     rules.permanent_war = true;
-    Check(!rules.CanMakePeaceWith(c, 0, 1, true), "permanent war");
+    Check(!rules.CanMakePeaceWith(c, 0, 1, true, &failure) &&
+          std::string_view(failure) == "LOC_DIPLOMACY_ACTION_FAILURE_REASON_WAR_WITHOUT_END", "permanent war");
     rules.permanent_war = false;
     c.players.at(2).major = false;
     c.players.at(2).suzerain = 1;
-    Check(!rules.CanMakePeaceWith(c, 0, 2, true), "cannot settle while fighting suzerain");
+    failure = nullptr;
+    Check(!rules.CanMakePeaceWith(c, 0, 2, true, &failure) && !failure, "silent refusal while fighting suzerain");
     c.turn = 22;
     r.SetHasMet(0, 2, 5);
     r.SetHasMet(1, 2, 5);

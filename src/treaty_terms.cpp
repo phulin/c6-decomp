@@ -180,15 +180,21 @@ void Treaties::SetAtWar(Context& context, Int a, Int b, Int war_type) {
 }
 
 // Linux XP2 RVA 0x2aa6ba0
-bool Treaties::CanMakePeaceWith(const Context& context, Int a, Int b, bool ignore_duration) const {
-    if (permanent_war) return false;
+bool Treaties::CanMakePeaceWith(const Context& context, Int a, Int b, bool ignore_duration,
+                                 const char** failure) const {
+    if (permanent_war) {
+        if (failure) *failure = "LOC_DIPLOMACY_ACTION_FAILURE_REASON_WAR_WITHOUT_END";
+        return false;
+    }
     const Int scaled = relations.speed.AdjustForGameSpeed(min_war_turns, 0xafc894aa);
     const Int limit = ignore_duration ? 0 : scaled;
     const auto& target = context.players.at(b);
     if (!target.major && target.suzerain != -1 && context.AtWar(a, target.suzerain)) return false;
     const Int changed = relations.player(a).GetAtWarChangeTurn(b, relations);
     if (changed == -1 || relations.GetWarType(a, b) == 0x5064ce64) return true;
-    return Int(Id(changed) + Id(limit)) <= context.turn;
+    if (Int(Id(changed) + Id(limit)) <= context.turn) return true;
+    if (failure) *failure = "LOC_DIPLOMACY_ACTION_FAILURE_REASON_WAR_TOO_RECENT";
+    return false;
 }
 
 // Linux XP2 RVA 0x2aa67b0

@@ -73,6 +73,7 @@ struct AiStateInformation {
     bool operator==(const AiStateInformation&) const = default;
 };
 struct WarContext;
+struct DiplomaticActions;
 struct WarFailure;
 struct Manager;
 
@@ -367,11 +368,24 @@ struct VisibilityAddition {
 };
 
 struct PromiseData {
-    Int turn = -1;
-    bool refused = false;
-    // Retained on refresh, corresponding to the two flags cleared on insertion.
-    bool flag6 = false, flag7 = false;
+    Int turn;
+    bool refused, broken, reported, repeated;
+    Int broken_turn;
+    PromiseData();
 };
+
+struct IncursionData {
+    Int turn;
+    IncursionData();
+};
+
+struct DiploActionPrereqOverride {
+    Int action, civic, tech;
+};
+
+[[nodiscard]] Int GetPromiseComplianceAllowanceTurns(Id type);
+[[nodiscard]] Int GetPromiseCompletionTurns(Id type);
+[[nodiscard]] Int GetNumberOfTurnsIncurionIsRemembered(Id type);
 
 struct PlayerDiplomacy {
     Int player = -1;
@@ -393,8 +407,36 @@ struct PlayerDiplomacy {
     std::function<void(Int)> denouncement_expired{};
     std::function<void(Message)> sent{};
 
-    std::map<Int, std::map<Id, PromiseData>> promises{};
-    std::map<Int, std::map<Id, Int>> last_promise_turn{};
+    std::map<Int, std::map<Id, PromiseData>> promises{}, last_promises{};
+    std::map<Int, std::map<Id, std::vector<IncursionData>>> incursions{};
+    [[nodiscard]] bool IsPromiseMade(Int other, Id type, Int* turn = nullptr,
+                                     bool* broken = nullptr, bool* refused = nullptr) const;
+    [[nodiscard]] bool GetLastPromiseMade(Int other, Id type, Int* turn = nullptr, bool* broken = nullptr) const;
+    [[nodiscard]] Int GetIncursionsSince(Int other, Id type, Int turn,
+                                          std::vector<IncursionData>* out = nullptr) const;
+    void AddIncursionData(Int other, Id type, Int turn);
+    void ClearPromiseData(Int other);
+    void ClearPromiseData(Int other, Id type);
+    void ClearLastPromiseData(Int other);
+    void ClearIncursionData(Int other);
+    void ClearIncursionData(Int other, Id type);
+    void UpdateIncursionData(Int turn);
+    void BreakPromise(Int other, Id type, const ProposalEffects&);
+    void UpdatePromise(Int other, Id type, const ProposalEffects&);
+    void OnPromiseBroken(Int other, Id type, Int turn, WarContext&);
+    void OnPromiseBehaviorRepeated(Int other, Id type, const WarContext&);
+    void OnPromiseKept(Int other, Id type, WarContext&);
+    void ProcessPromises(Int turn, WarContext&);
+    void OnPlayerTurnStart(Int actor, Int turn, WarContext&);
+
+    std::vector<DiploActionPrereqOverride> action_overrides{};
+    void AddDiploActionPrereqOverride(Int action, Int civic, Int tech);
+    [[nodiscard]] bool GetDiploActionPrereqOverride(Int action, Int& civic, Int& tech) const;
+    [[nodiscard]] bool IsDiplomaticActionValid(Id action, Int target, bool, bool skip_denouncement,
+        bool skip_state, Fields* reasons, bool notifications, const DiplomaticActions&) const;
+    std::array<std::array<bool, 9>, 64> available_casus_belli{};
+    void UpdateAvailableCasusBelli(const WarContext&);
+
     std::array<Int, 64> no_promises{}, no_pledges{};
     void ChangeNoPromisesOn(Int other, Int amount);
     void ChangeNoPledgesOn(Int other, Int amount);

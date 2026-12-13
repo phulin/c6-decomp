@@ -13,7 +13,7 @@ rva	implementation	test	status	limits
 0x2984ed0	c6::diplomacy::DiplomaticRelations::GetJointWarTarget	tests/treaty_terms.cpp WarTerms	implemented	Valid pairs
 0x2aa6610	c6::deals::Treaties::MakePeaceWith	tests/treaty_terms.cpp Peace	implemented	Ordered living roster and teams supplied
 0x2aa67b0	c6::deals::Treaties::IndividualMakePeaceWith	tests/treaty_terms.cpp Peace	implemented	Live occupation with optional fallback. Influence, notifications and event consumers supplied
-0x2aa6ba0	c6::deals::Treaties::CanMakePeaceWith	tests/treaty_terms.cpp Peace	implemented	Gameplay result only, localized reasons omitted
+0x2aa6ba0	c6::deals::Treaties::CanMakePeaceWith	tests/treaty_terms.cpp Peace	implemented	Optional failure template, localized arguments omitted
 0x2aa6dd0	c6::diplomacy::PlayerDiplomacy::ResetOccupiedCities	tests/treaty_terms.cpp Occupation	implemented	Live transfer world with initialized city order
 0x2aa6f90	c6::diplomacy::PlayerDiplomacy::GetAtWarChangeTurn	tests/treaty_terms.cpp Peace	implemented	Shared relation table
 0x2aa8840	c6::deals::Treaties::GetPlayerWithAllianceType	tests/treaty_terms.cpp Alliances	implemented	Uses the player's current ordered living majors

@@ -120,8 +120,8 @@ The host owns evaluator and partner cache updates, event listeners,
 requirements and gossip. Pending statement validation delegates to the
 embedded action. Supply `valid_action` for friendship and alliance renewal,
 plus `alliance_actions` in loaded reference order for renewal. The first
-resolved action decides. Full availability checks before issuing an order
-remain external.
+resolved action decides. [Diplomatic action rules](diplomacy_actions.md)
+bind this callback and expose the full availability check before an order.
 
 ## Announcements, denouncement and warnings
 
@@ -163,9 +163,9 @@ Without these bindings the caller handles the corresponding deliveries.
   sender with reason 9 and can apply current-turn grievances. Acceptance
   pays the other player with reason 10. Both paths record the last turn
   after the favor and grievance calls. Bind `make_promise` and
-  `log_promise` for external promise bookkeeping. Two extra status
-  bytes stay unchanged on refresh. Their meanings and later expiry
-  are outside this reconstruction.
+  `log_promise` for external promise bookkeeping. Breach and reporting flags
+  survive refresh. See [promise lifetime](diplomacy_actions.md#promise-lifetime)
+  for the first-activation processing and expiry rules.
 
 The action probe taking a decoded object returns the virtual test result.
 The typed overload at `0x2913e80` always returns false, even when war

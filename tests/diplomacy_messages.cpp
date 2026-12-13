@@ -852,10 +852,10 @@ void TestPromises() {
     Check(sender.no_promises[0] == 0 && sender.no_pledges[0] == -1, "signed counter changes wrap");
     sender.RecordLastPromiseData(0, pledge, -3);
     sender.AddPromiseData(0, 123, 11, false, p);
-    sender.promises[0][123].flag6 = true;
+    sender.promises[0][123].reported = true;
     sender.AddPromiseData(0, 123, 12, true, p);
-    Check(sender.last_promise_turn[0][pledge] == -3 && sender.last_promise_turn[0][123] == 12 &&
-          sender.promises[0][123].refused && sender.promises[0][123].flag6 &&
+    Check(sender.last_promises[0][pledge].turn == -3 && sender.last_promises[0][123].turn == 12 &&
+          sender.promises[0][123].refused && sender.promises[0][123].reported &&
           f.congress[1].favor == 20, "unmapped promise still records and refreshes in place");
     std::string trace;
     p.make_promise = [&](Int from, Int to, Id kind) {
@@ -866,7 +866,7 @@ void TestPromises() {
     f.congress[0].favor_changed = [&](Int id, Int delta, Int reason) {
         Check(id == 0 && reason == 10 && delta == 8 &&
               sender.promises[0].at(promise_kind).turn == 17 &&
-              !sender.last_promise_turn[0].contains(promise_kind), "favor between the two promise records");
+              !sender.last_promises[0].contains(promise_kind), "favor between the two promise records");
         trace += 'f';
     };
     auto action = SetPromise::Create(1, 0, promise_kind, 17, false);
@@ -875,7 +875,7 @@ void TestPromises() {
           "signed promise and separate unsigned subtype survive message");
     SetPromise::Process(action, m, p);
     Check(trace == "maf" && f.congress[0].favor == 28 && f.players[0].favor == 28 &&
-          sender.last_promise_turn[0].at(promise_kind) == 17, "accepted promise pays target");
+          sender.last_promises[0].at(promise_kind).turn == 17, "accepted promise pays target");
     action.enabled = true;
     action.duration = 18;
     SetPromise::Process(action, m, p);

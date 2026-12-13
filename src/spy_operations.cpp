@@ -1100,15 +1100,10 @@ void World::AwardCounterYield(const UnitEspionage* spy, Id target) const {
     }
 }
 
-// Linux XP2 RVA 0x2aabf20
-void World::AddIncursionData(Id target, Id player, Hash promise, Id turn) {
-    incursions[target][player][promise].push_back(turn);
-}
-
 // Linux XP2 RVA 0x2aaf220
 void World::AddEspionageIncursion(Id target, Id player, Id turn) {
     if (contacts.relations.IsAtWar(target, player)) return;
-    AddIncursionData(target, player, 0xc298a89c, turn);
+    contacts.relations.player(target).AddIncursionData(player, 0xc298a89c, turn);
     if (incursion_signal) incursion_signal(target, player);
 }
 

@@ -34,7 +34,6 @@ rva	implementation	test	status	limits
 0x2952c30	c6::spy_operations::Types::GetIndex	tests/spy_operations.cpp registration	implemented	-
 0x29588b0	c6::spy_operations::Types::GetTypeIndex	tests/spy_operations.cpp registration	implemented	-
 0x2a5a830	c6::spy_operations::HasSlotForGreatWork	tests/spy_operations.cpp great_work_heist	implemented	Uses the player city list and shared Great Work definitions.
-0x2aabf20	c6::spy_operations::World::AddIncursionData	tests/spy_operations.cpp casualties	implemented	Promise histories stored on the shared mission world, keyed by defender.
 0x2aaf220	c6::spy_operations::World::AddEspionageIncursion	tests/spy_operations.cpp casualties	implemented	Live war relation and optional incursion signal.
 0x2af1f90	c6::spy_operations::World::GetSpyingOnLevel	tests/spy_operations.cpp spy_visibility	implemented	Live roster and pending queue. First qualifying spy.
 0x2af2160	c6::spy_operations::World::GetPromotionGlobalOffenseBonus	tests/spy_operations.cpp counterspies	implemented	-

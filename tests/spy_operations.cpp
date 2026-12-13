@@ -712,7 +712,7 @@ struct DistrictFixture : Fixture, combat::HealthEffects, CityEndEffects {
         missions.players.emplace(0, defender);
         missions.captivity.emplace(0, prisoners);
         missions.incursion_signal = [&](Id target, Id owner) {
-            check(target == 0 && owner == 1 && missions.incursions.at(target).at(owner).at(0xc298a89c).back()
+            check(target == 0 && owner == 1 && diplomacy[target].incursions.at(owner).at(0xc298a89c).back().turn
                   == ctx.turn, "incursion data before signal");
             ++incursions;
         };
@@ -1831,13 +1831,15 @@ void casualties() {
     w.AwardCounterYield(&direct.state, 0);
     check(direct.grants.State(0).treasury.GetGoldBalance() == 3 * 256 &&
           direct.grants.State(0).techs.overflow_q8 == 6 * 256, "speed before level and research overflow");
-    w.AddIncursionData(0, 1, 0xc298a89c, 8);
-    w.AddIncursionData(0, 1, 7, 9);
+    direct.diplomacy[0].AddIncursionData(1, 0xc298a89c, 8);
+    direct.diplomacy[0].AddIncursionData(1, 7, 9);
     w.AddEspionageIncursion(0, 1, 10);
     direct.relations.war_types.at(direct.relations.index(0,1)) = 0;
     w.AddEspionageIncursion(0, 1, 10);
-    check(direct.incursions == 1 && w.incursions.at(0).at(1).at(0xc298a89c) == std::vector<Id>{8, 10} &&
-          w.incursions.at(0).at(1).at(7) == std::vector<Id>{9}, "distinct promises and wartime suppression");
+    auto& defender = direct.diplomacy[0];
+    check(direct.incursions == 1 && defender.GetIncursionsSince(1, 0xc298a89c, 7) == 2 &&
+          defender.GetIncursionsSince(1, 0xc298a89c, 8) == 1 &&
+          defender.incursions.at(1).at(7).at(0).turn == 9, "distinct promises and wartime suppression");
     w.KillSpy(siphon, direct.actor, nullptr);
     check(direct.casualties.size() == 1 && direct.incursions == 1, "wartime loss");
     DistrictFixture captive;

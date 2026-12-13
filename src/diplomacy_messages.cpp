@@ -1586,7 +1586,7 @@ void PlayerDiplomacy::ChangeNoPledgesOn(Int other, Int amount) {
 
 // Linux XP2 RVA 0x2aaef30
 void PlayerDiplomacy::RecordLastPromiseData(Int other, Id kind, Int turn) {
-    last_promise_turn[other][kind] = turn;
+    last_promises[other][kind].turn = turn;
 }
 
 namespace {

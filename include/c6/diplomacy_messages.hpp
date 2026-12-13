@@ -168,7 +168,7 @@ struct StatementResult : Action {
 
 struct PromiseRule {
     Id type;
-    Int cost, grievances_for_refusal;
+    Int cost, grievances_for_refusal, grievances_per_incursion = 0;
 };
 
 struct DeclareFriend : ProposeAction {
@@ -250,6 +250,7 @@ struct ProposalEffects {
     std::optional<Int> grievances_for_denouncement{};
     std::function<void(Int from, Int to)> denounced{};
     std::vector<PromiseRule> promise_rules{};
+    Int broken_promise_multiplier = 100;
     std::map<Int, congress::Player*> congress{};
     std::function<void(Int from, Int to, Id promise)> make_promise{};
     std::function<void(Int from, Int to, Id promise, bool refused)> log_promise{};

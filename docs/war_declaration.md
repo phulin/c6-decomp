@@ -140,9 +140,8 @@ direct random draw. Subscribers and external decisions may consume RNG.
 ## Joint and third-party war checks
 
 `WarContext::Bind` installs the two war type checks when the treaty
-manager has no existing override. Supply `action_valid` for the
-`IsDiplomaticActionValid` call, with the loaded action index and native
-flags. This callback decides the remaining gameplay legality checks.
+manager has no existing override. Bind [diplomatic action rules](diplomacy_actions.md)
+or supply `action_valid` with the loaded action index and native flags.
 Both queries require the other party and target to be living majors.
 
 The joint query admits ten causes, from formal through ideological war

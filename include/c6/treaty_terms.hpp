@@ -33,7 +33,8 @@ struct Treaties {
     [[nodiscard]] Int ComputeResearchAgreementTurns(Int a, Int b, Int tech) const;
     [[nodiscard]] bool IsDealItemValid(Int actor, const Item&) const;
     void SetAtWar(Context&, Int a, Int b, Int war_type);
-    [[nodiscard]] bool CanMakePeaceWith(const Context&, Int a, Int b, bool ignore_duration) const;
+    [[nodiscard]] bool CanMakePeaceWith(const Context&, Int a, Int b, bool ignore_duration,
+                                        const char** failure = nullptr) const;
     void IndividualMakePeaceWith(Context&, Int a, Int b, bool ignore_duration);
     void MakePeaceWith(Context&, Int a, Int b, bool ignore_duration);
 };

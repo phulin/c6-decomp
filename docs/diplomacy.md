@@ -125,8 +125,9 @@ strict descending comparisons. The implementation reuses the existing
 sort with the same 28-element insertion threshold. Tests use synthetic
 rosters and verify the resulting growth inputs after player upkeep.
 
-Blackboard updates, Casus Belli updates and signal consumers are external. The caller supplies favor and
-promise costs. No direct RNG draw was identified in these functions.
+[Diplomatic action rules](diplomacy_actions.md) can bind the Casus Belli
+update, promise processing and ordinary action checks. The caller supplies
+blackboard updates, signal consumers, favor and promise costs. No direct RNG draw was identified in these functions.
 External processing, especially AI responses, can consume randomness.
 
 ## Scheduler integration

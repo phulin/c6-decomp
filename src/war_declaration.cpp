@@ -66,6 +66,37 @@ void expel_governors(governors::Governors* manager, Int owner, Int target) {
 
 } // namespace
 
+Id DeclarationForAction(Id action) {
+    if (action == 0x82c56017) return war::surprise;
+    for (const auto& entry : declarations)
+        if (entry.action == action && action != UINT32_MAX) return entry.war;
+    return war::peace;
+}
+
+// Linux XP2 RVA 0x2aa3bf0
+void PlayerDiplomacy::UpdateAvailableCasusBelli(const WarContext& world) {
+    // Notification order differs from the nine bytes in the per-player cache.
+    struct Cause { Id type; unsigned slot; };
+    constexpr Cause causes[] = {
+        {war::colonial, 4}, {war::holy, 0}, {war::liberation, 2}, {war::protectorate, 3},
+        {war::reconquest, 1}, {war::territorial, 5}, {war::golden, 6},
+        {war::retribution, 7}, {war::ideological, 8}
+    };
+    for (Int other : alive_majors) {
+        if (!HasMet(other, world.treaties().relations)) continue;
+        for (const auto& [type, slot] : causes) {
+            const auto* rule = definition(diplomatic_action(type), world);
+            const bool valid = world.action_valid(player, rule ? rule->index : -1, other,
+                                                  false, false, false, nullptr, true);
+            auto& previous = available_casus_belli.at(other)[slot];
+            if (valid && (type == war::reconquest || !world.game.AtWar(player, other)) &&
+                !previous && world.casus_notice)
+                world.casus_notice(0xa31e220b, player, other, type);
+            previous = valid;
+        }
+    }
+}
+
 deals::Treaties& WarContext::treaties() const {
     if (!game.treaties) throw std::logic_error("missing treaties for war declaration");
     return *game.treaties;
