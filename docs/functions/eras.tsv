@@ -76,11 +76,14 @@ rva	implementation	test	status	limits
 0x2994790	c6::eras::PlayerThresholds::GetGoldenAgeThreshold	tests/eras.cpp TestThresholds	implemented	Resolved speed and scaling rows
 0x29947e0	c6::eras::PlayerThresholds::GetDarkAgeThreshold	tests/eras.cpp TestThresholds	implemented	Resolved speed and scaling rows
 0x2994830	c6::eras::PlayerThresholds::GetBaseline	tests/eras.cpp TestThresholds	implemented	Resolved speed and scaling rows
+0x29948b0	c6::eras::GameEras::Get	tests/eras.cpp TestConstruction	implemented	Explicit game registry, absent or incompatible slot returns null
+0x29949e0	c6::eras::GameEras::Construct	tests/eras.cpp TestConstruction	implemented	Shared era and score storage supplied, no native sync bookkeeping
 0x2995540	c6::eras::GameEras::Initialize	tests/eras.cpp TestScoreSignals	implemented	Host supplies the parent and configuration. Diagnostic logging omitted.
 0x2995590	c6::eras::GameEras::SubscribeToSignals	tests/eras.cpp TestScoreSignals	implemented	Live Great Person and team victory signals plus isolated host inputs. Logging-only subscriber omitted.
 0x29961d0	c6::eras::GameEras::SetCurrentEra	tests/eras.cpp TestTiming	implemented	Game turn supplied, listeners external
 0x2996430	c6::eras::GameEras::GetCurrentEraMinimumEndTurn	tests/eras.cpp TestTiming	implemented	Resolved durations, ordinary supported speeds
 0x29964f0	c6::eras::GameEras::GetCurrentEraMaximumEndTurn	tests/eras.cpp TestTiming	implemented	Bound game supplies fallback end turn, ordinary supported speeds
+0x2996600	c6::eras::GameEras::GetParent	tests/eras.cpp TestConstruction	implemented	Game instance represented by bound initializer
 0x2996610	c6::eras::GameEras::GetCurrentEraNumPlayersMoreAdvanced	tests/eras.cpp TestTiming	implemented	Initialized era and game contexts
 0x29966c0	c6::eras::GameEras::GetCurrentEraNumPlayersAsOrLessAdvanced	tests/eras.cpp TestTiming	implemented	Initialized era and game contexts
 0x29966f0	c6::eras::GameEras::HasGoldenAge	tests/eras.cpp TestAges	implemented	Bound world, signals supplied
@@ -150,6 +153,7 @@ rva	implementation	test	status	limits
 0x299a2a0	c6::eras::GameEras::SetGoldenAge	tests/eras.cpp TestAges	implemented	Bound world, signals supplied
 0x299a320	c6::eras::GameEras::SetDarkAge	tests/eras.cpp TestAges	implemented	Bound world, signals supplied
 0x299a3a0	c6::eras::GameEras::HandleDarkAgeCityLoss	tests/eras.cpp TestCityLoss	implemented	Identity context and transfer effects supplied
+0x299aa40	c6::eras::GameEras::EditParent	tests/eras.cpp TestConstruction	implemented	Game instance represented by bound initializer
 0x299aee0	c6::eras::GameEras::SortByPressure	tests/eras.cpp TestCityLoss	implemented	Pure pressure queries, median partitions above 28 cities
 0x299b4e0	c6::eras::GameEras::LessPressure	tests/eras.cpp TestCityLoss	implemented	Identity context and transfer effects supplied
 0x299b970	c6::eras::GameEras::SubscribeToSignals lambda 2	tests/eras.cpp TestScoreSignals	implemented	Host dispatches the resolved signal.
@@ -168,6 +172,9 @@ rva	implementation	test	status	limits
 0x299cf90	c6::eras::GameEras::SubscribeToSignals lambda 15	tests/eras.cpp TestScoreSignals, tests/great_grants.cpp creation	implemented	Live Great Person unit or isolated owner ID.
 0x299d0c0	c6::eras::GameEras::OnTeamVictorious	tests/eras.cpp TestScoreSignals, tests/elimination.cpp test_score_turns	implemented	Requires the live major roster and era collection.
 0x299d270	c6::eras::GameEras::SubscribeToSignals lambda 0	tests/eras.cpp TestScoreSignals	implemented	Host dispatches the resolved signal.
+0x299efc0	c6::eras::PlayerChoices::PlayerChoices	tests/eras.cpp TestConstruction	implemented	Value copy of all three ordered lists and remaining count
+0x299f390	c6::eras::PlayerChoices::PlayerChoices	tests/eras.cpp TestConstruction	implemented	Standard vector move, source scalar unchanged
+0x2aee4c0	c6::eras::PlayerEras::Construct	tests/eras.cpp TestConstruction	implemented	Parent resolved by player ID including scratch, era fields live on initializer player
 0x2aee750	c6::eras::PlayerEras::Reset	tests/eras.cpp TestPlayer	implemented	Initializer owns the player era fields
 0x2aee980	c6::eras::PlayerEras::HasGoldenAge	tests/eras.cpp TestPlayer	implemented	Initializer owns the player era fields
 0x2aeea00	c6::eras::PlayerEras::HasDarkAge	tests/eras.cpp TestPlayer	implemented	Initializer owns the player era fields

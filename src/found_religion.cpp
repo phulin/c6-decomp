@@ -96,10 +96,9 @@ void GameReligion::FoundReligion(const PlayerReligion& player, Hash value, const
     const auto id = player.id;
     if (id == none || type == none || player.HasCreatedReligion(*this)) return;
 
-    ReligionData row{type, id, {-9999, -9999}};
+    auto row = ReligionData::Founded(type, id, false, turn);
     if (const auto* holy = player.GetHolyCity(*this)) row.holy_city = holy->parent->location;
     if (name) row.SetCustomName(name);
-    row.founded_turn = turn;
     religions.Edit().push_back(std::move(row));
     for (auto* city : ever_alive_cities) {
         if (city->parent->owner.id == id && city->HasHolySite()) city->DoReligionFounded(type, *this);

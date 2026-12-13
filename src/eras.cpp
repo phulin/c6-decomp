@@ -1,5 +1,6 @@
 #include "c6/eras.hpp"
 #include "c6/history.hpp"
+#include "c6/world_turn.hpp"
 #include "c6/player_events.hpp"
 #include "c6/city_transfer.hpp"
 
@@ -119,6 +120,12 @@ PlayerChoices::PlayerChoices() {
     Reset();
 }
 
+// Linux XP2 RVA 0x299efc0
+PlayerChoices::PlayerChoices(const PlayerChoices&) = default;
+
+// Linux XP2 RVA 0x299f390
+PlayerChoices::PlayerChoices(PlayerChoices&&) noexcept = default;
+
 // Linux XP2 RVA 0x2994590
 void PlayerChoices::Reset() {
     available.clear();
@@ -131,6 +138,29 @@ void EraListeners::Clear() {
     for (auto& remove : handles) remove();
     handles.clear();
 }
+
+// Linux XP2 RVA 0x29949e0
+GameEras GameEras::Construct(initialization::Initializer& parent, great_people::GreatPeople& people,
+                             research::GameTechs& techs, civics::GameCulture& culture, score::Eras& scores) {
+    people.current_era = techs.current_era = culture.current_era = -1;
+    scores.current.clear();
+    scores.previous.clear();
+    scores.extra_per_pride_moment.clear();
+    scores.minimum_for_extra.clear();
+    return {parent, people, techs, culture, scores};
+}
+
+// Linux XP2 RVA 0x29948b0
+const GameEras* GameEras::Get(const components::Game& registry) {
+    const auto* slot = dynamic_cast<const components::ErasComponent*>(registry.GetComponentByIndex(registry.eras_index));
+    return slot ? &slot->manager : nullptr;
+}
+
+// Linux XP2 RVA 0x299aa40
+initialization::Initializer* GameEras::EditParent() { return &game; }
+
+// Linux XP2 RVA 0x2996600
+const initialization::Initializer* GameEras::GetParent() const { return &game; }
 
 // Linux XP2 RVA 0x2995540
 void GameEras::Initialize(EraSignals& signals) {
@@ -1358,6 +1388,16 @@ void GameEras::DoTurn(Int turn) {
     SetCurrentEra(next, turn);
 }
 
+// Linux XP2 RVA 0x2aee4c0
+PlayerEras PlayerEras::Construct(GameEras& world, Int player) {
+    if (player != -1) {
+        auto& game = *world.EditParent();
+        auto& owner = player == game.scratch_id ? game.scratch_player : game.players.at(player);
+        owner.era = owner.game_era = -1;
+    }
+    return {world, player};
+}
+
 // Linux XP2 RVA 0x2aee6c0
 void PlayerEras::Initialize(const initialization::Player& player) {
     id = player.GetID();
@@ -1443,29 +1483,13 @@ c6::eras::GameEras::~GameEras() {
 c6::eras::GameEras::~GameEras() {
     throw "TODO: reconstruct 0x299e700";
 }
-// XP2 pending 0x29948b0
-const GameCore::Game::Eras & c6::eras::GameEras::Get() {
-    throw "TODO: reconstruct 0x29948b0";
-}
 // XP2 pending 0x2994970
 GameCore::Game::Eras * c6::eras::GameEras::CreateComponent() {
     throw "TODO: reconstruct 0x2994970";
 }
-// XP2 pending 0x29949e0
-c6::eras::GameEras::GameEras() {
-    throw "TODO: reconstruct 0x29949e0";
-}
 // XP2 pending 0x29962c0
 void c6::eras::GameEras::Uninitialize() {
     throw "TODO: reconstruct 0x29962c0";
-}
-// XP2 pending 0x2996600
-const GameCore::Game::Instance * c6::eras::GameEras::GetParent() const {
-    throw "TODO: reconstruct 0x2996600";
-}
-// XP2 pending 0x299aa40
-GameCore::Game::Instance * c6::eras::GameEras::EditParent() {
-    throw "TODO: reconstruct 0x299aa40";
 }
 // XP2 pending 0x29962e0
 void c6::eras::GameEras::UnsubscribeFromSignals() {
@@ -1502,14 +1526,6 @@ GameCore::Game::Eras::PlayerChoices & c6::eras::PlayerChoices::operator=(const G
 // XP2 pending 0x299df30
 c6::eras::PlayerChoices::~PlayerChoices() {
     throw "TODO: reconstruct 0x299df30";
-}
-// XP2 pending 0x299efc0
-c6::eras::PlayerChoices::PlayerChoices(const GameCore::Game::Eras::PlayerChoices &) {
-    throw "TODO: reconstruct 0x299efc0";
-}
-// XP2 pending 0x299f390
-c6::eras::PlayerChoices::PlayerChoices(GameCore::Game::Eras::PlayerChoices &&) {
-    throw "TODO: reconstruct 0x299f390";
 }
 // XP2 pending 0x299f730
 GameCore::Game::Eras::PlayerChoices & c6::eras::PlayerChoices::operator=(GameCore::Game::Eras::PlayerChoices &&) {
@@ -1551,10 +1567,6 @@ AutoVariableString c6::eras::PlayerThresholds::toString() const {
 
 #if 0 // XP2 scaffold
 // GameCore::Player::Eras
-// XP2 pending 0x2aee4c0
-c6::eras::PlayerEras::PlayerEras(GameCore::Player::Instance * pkPlayer) {
-    throw "TODO: reconstruct 0x2aee4c0";
-}
 // XP2 pending 0x2aee600
 c6::eras::PlayerEras::~PlayerEras() {
     throw "TODO: reconstruct 0x2aee600";

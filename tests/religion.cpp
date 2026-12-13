@@ -1,6 +1,7 @@
 #include "c6/religion.hpp"
 #include "c6/combat_strength.hpp"
 #include "c6/turn.hpp"
+#include "construction_fixture.hpp"
 
 #include <iostream>
 #include <limits>
@@ -597,6 +598,88 @@ void religion_activation() {
           "founder spread precedes refresh even in anarchy");
 }
 
+void construction() {
+    auto empty = ReligionData::Default();
+    check(empty.type == none && empty.founder == none && empty.founded_turn == none &&
+          empty.holy_city == c6::PlotCoord::Default() && empty.custom_name.empty() &&
+          empty.beliefs.empty() && empty.enabled_buildings.empty() && empty.enabled_units.empty() &&
+          !empty.awards_envoy && !empty.auto_spreads && !empty.condemn_prohibited &&
+          !empty.anyone_condemns_favor && !empty.envoy_pressure, "empty religion record");
+    auto row = ReligionData::Founded(2, 4, true, 17);
+    check(row.type == 2 && row.founder == 4 && row.founded_turn == 17 &&
+          row.holy_city == c6::PlotCoord::Default() && !row.awards_envoy, "founding uses current turn");
+    row.custom_name = "One";
+    row.holy_city = {2, 3};
+    row.beliefs = {8, 7};
+    row.enabled_buildings = {2};
+    row.enabled_units = {9, 9};
+    row.awards_envoy = row.condemn_prohibited = row.auto_spreads = true;
+    row.envoy_pressure = -2;
+    row.anyone_condemns_favor = 5;
+    auto copy = ReligionData::Copy(row);
+    row = {};
+    const auto intact = [](const ReligionData& r) {
+        return r.type == 2 && r.founder == 4 && r.founded_turn == 17 &&
+               r.holy_city == c6::PlotCoord{2, 3} && r.custom_name == "One" &&
+               r.beliefs == std::vector<Id>{8, 7} && r.enabled_buildings == std::vector<Id>{2} &&
+               r.enabled_units == std::vector<Id>{9, 9} && r.awards_envoy && r.condemn_prohibited &&
+               r.auto_spreads && r.envoy_pressure == -2 && r.anyone_condemns_favor == 5;
+    };
+    check(intact(copy), "independent religion copy");
+    auto moved = ReligionData::Move(std::move(copy));
+    check(intact(moved) && copy.type == 2 && copy.founded_turn == 17, "move retains source scalars");
+
+    c6::test::ConstructionFixture f;
+    f.faith.pantheon_player = 4;
+    auto game = GameReligion::Construct(f.map, f, f.faith);
+    check(game.GetMinimumFaithNextPantheon() == INT32_MAX && game.GetReligions().empty() &&
+          game.archive_id == 0x9ffff && f.faith.pantheon_player == none, "before religion initialization");
+    game.Initialize(f.faith);
+    check(game.GetMinimumFaithNextPantheon() == 25, "initialization applies pantheon rules");
+    c6::components::Context context;
+    c6::components::Game registry(context, {});
+    check(!GameReligion::Get(registry), "missing religion component");
+    registry.AddComponent(std::make_unique<c6::components::Component>(), "Other");
+    registry.AddComponent(std::make_unique<GameReligionComponent>(game, f.faith), "GameReligion");
+    registry.religion_index = 1;
+    check(GameReligion::Get(registry) == &game, "registered religion component");
+
+    f.game.players[1].id = 1;
+    f.game.players[1].game = &f.game;
+    f.game.grants = &f.grants;
+    f.faith.players[1] = {7, 982};
+    f.processor.players[0].valid = f.processor.players[1].valid = true;
+    auto owner = PlayerReligion::Construct(&f.game.players[1]);
+    check(&owner.GetPlayer() == &f.game.players[1] && owner.id == 1 && owner.archive_id == UINT32_MAX &&
+          !owner.unsubscribe && owner.strength_by_religion.empty() && owner.belief_yields.empty() &&
+          owner.worship_modifiers.empty() && !owner.spread_distance && !owner.spread_tech &&
+          !owner.great_person_founder && !owner.start_inquisition_charges &&
+          !f.faith.players[1].pantheon && !f.faith.players[1].faith_q8,
+          "construction zeroes archive fields before registration, subscription and reset");
+    check(PlayerReligion::Construct(nullptr).id == none, "unbound religion player");
+    CityView view{f.city.city, owner, {1, 2}};
+    auto city = CityReligion::Default();
+    check(!city.parent && city.entries.empty() && city.majority == none && city.next == none &&
+          city.GetLastRealReligion() == none && !city.turns && !city.pressure_modifier &&
+          !city.ignore_combat && !city.ignore_pressure && !city.extra_promotions &&
+          !city.religious_combat_bonus && !city.extra_religious_heal, "empty city religion");
+    city.Initialize(view);
+    check(&city.EditPlayer(f.game) == &f.game.players[1], "city resolves owner through manager");
+    owner.id = 0;
+    check(&city.EditPlayer(f.game) == &f.game.players[0], "city uses current owner");
+    city.entries.assign(9, {2, 3, 17, 6, true});
+    city.SetMajorityReligion(2);
+    city.SetMajorityReligion(none);
+    city.turns = 7;
+    city.ignore_combat = true;
+    city.extra_promotions = 2;
+    auto snapshot = CityReligion::Copy(city);
+    city.entries.clear();
+    check(snapshot.parent == &view && snapshot.entries.size() == 9 && snapshot.entries.back().initiated &&
+          snapshot.GetLastRealReligion() == 2 && snapshot.majority == none && snapshot.turns == 7 &&
+          snapshot.ignore_combat && snapshot.extra_promotions == 2, "city copy retains history and independent rows");
+}
+
 void game_lifecycle() {
     FaithFixture f;
     auto& game = f.game;
@@ -997,6 +1080,7 @@ void incoming_and_forecast() {
 
 int main() {
     try {
+        construction();
         game_lifecycle();
         lookup_and_state();
         faith_state();
@@ -1190,25 +1274,10 @@ void test_0x28af250() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x28af250";
 }
-// XP2 test 0x28bce40
-void test_0x28bce40() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28bce40";
-}
-// XP2 test 0x28c2bf0
-void test_0x28c2bf0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28c2bf0";
-}
 // XP2 test 0x28c2c50
 void test_0x28c2c50() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x28c2c50";
-}
-// XP2 test 0x28c2d00
-void test_0x28c2d00() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28c2d00";
 }
 // XP2 test 0x28c2d40
 void test_0x28c2d40() {
@@ -1224,11 +1293,6 @@ void test_0x271fac0() {
 void test_0x271fad0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x271fad0";
-}
-// XP2 test 0x2939160
-void test_0x2939160() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2939160";
 }
 // XP2 test 0x28c3ef0
 void test_0x28c3ef0() {
@@ -1249,20 +1313,10 @@ void test_0x28c4dc0() {
 
 #if 0 // XP2 scaffold
 // GameCore::Game::Religion
-// XP2 test 0x2a15c30
-void test_0x2a15c30() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a15c30";
-}
 // XP2 test 0x2a15cf0
 void test_0x2a15cf0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2a15cf0";
-}
-// XP2 test 0x2a15d60
-void test_0x2a15d60() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a15d60";
 }
 // XP2 test 0x2a15f30
 void test_0x2a15f30() {
@@ -1293,20 +1347,10 @@ void test_0x2a17120() {
 
 #if 0 // XP2 scaffold
 // GameCore::Game::ReligionData
-// XP2 test 0x28c55e0
-void test_0x28c55e0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28c55e0";
-}
 // XP2 test 0x28c56a0
 void test_0x28c56a0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x28c56a0";
-}
-// XP2 test 0x2a19a20
-void test_0x2a19a20() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a19a20";
 }
 // XP2 test 0x2a19de0
 void test_0x2a19de0() {
@@ -1317,16 +1361,6 @@ void test_0x2a19de0() {
 void test_0x2a1b070() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2a1b070";
-}
-// XP2 test 0x2a15870
-void test_0x2a15870() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a15870";
-}
-// XP2 test 0x2a15920
-void test_0x2a15920() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a15920";
 }
 // XP2 test 0x2a159f0
 void test_0x2a159f0() {
@@ -1342,11 +1376,6 @@ void test_0x2a15b00() {
 
 #if 0 // XP2 scaffold
 // GameCore::Player::Religion
-// XP2 test 0x2b5d9b0
-void test_0x2b5d9b0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2b5d9b0";
-}
 // XP2 test 0x2b5e670
 void test_0x2b5e670() {
     // Arrange a direct call and check return, state, effects and RNG.

@@ -18,7 +18,7 @@ struct WorshipModifier {
     bool founder_only;
 };
 }
-namespace c6::initialization { struct Player; struct StartingUnit; }
+namespace c6::initialization { struct Initializer; struct Player; struct StartingUnit; }
 namespace c6::ranged_operations { struct PlayerWalls; }
 namespace c6::religious_actions { struct Rules; }
 namespace c6::world { struct Religion; }
@@ -45,9 +45,9 @@ struct BeliefDefinitions;
 struct FoundingEffects;
 
 struct ReligionData {
-    Id type;
-    Id founder;
-    PlotCoord holy_city;
+    Id type = none;
+    Id founder = none;
+    PlotCoord holy_city = PlotCoord::Default();
     bool awards_envoy = false;
     Id founded_turn = none;
     std::string custom_name{};
@@ -59,6 +59,11 @@ struct ReligionData {
     bool auto_spreads = false;
     std::vector<Id> enabled_units{};
     Id envoy_pressure = 0;
+
+    [[nodiscard]] static ReligionData Default();
+    [[nodiscard]] static ReligionData Founded(Id type, Id founder, bool pantheon, Id turn);
+    [[nodiscard]] static ReligionData Copy(const ReligionData&);
+    [[nodiscard]] static ReligionData Move(ReligionData&&);
     void SetAwardsEnvoyReligiousPressure(Id delta);
     [[nodiscard]] Id GetAwardsEnvoyReligiousPressure() const;
     [[nodiscard]] bool IsAutoSpreadsToNewCities() const;
@@ -77,20 +82,12 @@ struct ReligionData {
 #if 0 // XP2 scaffold
 // GameCore::Game::ReligionData
 public:
-    // XP2 declaration 0x28c55e0  stock constructor
-    ReligionData(const GameCore::Game::ReligionData &);
     // XP2 declaration 0x28c56a0
     ~ReligionData();
-    // XP2 declaration 0x2a19a20  stock constructor
-    ReligionData(GameCore::Game::ReligionData &&);
     // XP2 declaration 0x2a19de0
     GameCore::Game::ReligionData & operator=(GameCore::Game::ReligionData &&);
     // XP2 declaration 0x2a1b070
     GameCore::Game::ReligionData & operator=(const GameCore::Game::ReligionData &);
-    // XP2 declaration 0x2a15870  stock constructor
-    ReligionData();
-    // XP2 declaration 0x2a15920
-    ReligionData(GameCore::ReligionTypes eReligion, GameCore::PlayerTypes eFounder, bool bPantheon);
     // XP2 declaration 0x2a159f0
     String::Basic GetName() const;
     // XP2 declaration 0x2a15b00
@@ -286,6 +283,7 @@ private:
 using GreatPersonActivated = requirements::Signal<const initialization::StartingUnit*, Id>;
 
 struct PlayerReligion {
+    [[nodiscard]] static PlayerReligion Construct(initialization::Player*);
     Id id;
     std::uint32_t level = 0;
     bool is_major = true;
@@ -421,8 +419,6 @@ struct PlayerReligion {
 #if 0 // XP2 scaffold
 // GameCore::Player::Religion
 public:
-    // XP2 declaration 0x2b5d9b0  stock constructor
-    PlayerReligion(GameCore::Player::Instance * pPlayer);
     // XP2 declaration 0x2b5e670
     ~PlayerReligion();
     // No separate body
@@ -516,6 +512,9 @@ struct GameReligion {
     requirements::Signal<Id, Id, Id> belief_added{};
     requirements::Signal<Id, Id> inquisition_launched{}, religion_founded{};
     requirements::Signal<const CityReligion*, Id, Id> city_changed_religion{};
+    std::uint64_t archive_id = UINT32_MAX;
+    [[nodiscard]] static GameReligion Construct(const Map&, Effects&, world::Religion&);
+    [[nodiscard]] static const GameReligion* Get(const components::Game&);
     void Initialize(world::Religion&);
     void Reset();
     void Uninitialize();
@@ -550,16 +549,12 @@ struct GameReligion {
 #if 0 // XP2 scaffold
 // GameCore::Game::Religion
 public:
-    // XP2 declaration 0x2a15c30  stock game-access
-    static const GameCore::Game::Religion & Get();
     // XP2 declaration 0x2a15cf0
     static GameCore::Game::Religion * CreateComponent();
     // No separate body
     const GameCore::Game::Instance & GetParent() const;
     // No separate body
     GameCore::Game::Instance & EditParent();
-    // XP2 declaration 0x2a15d60  stock constructor
-    GameReligion();
     // XP2 declaration 0x2a15f30
     // XP2 declaration 0x2a15f80
     virtual ~GameReligion();  // virtual slot 0
@@ -612,6 +607,10 @@ struct CityReligion {
     [[nodiscard]] bool IsReligionIgnoreCombat() const;
     void SetReligionIgnoreCombat(bool);
 
+    [[nodiscard]] static CityReligion Default();
+    [[nodiscard]] static CityReligion Copy(const CityReligion&);
+    [[nodiscard]] initialization::Player& EditPlayer(initialization::Initializer&);
+    [[nodiscard]] Id GetLastRealReligion() const;
     void Initialize(const CityView&);
     void Uninitialize();
     [[nodiscard]] const CityView& GetCity() const;
@@ -658,26 +657,18 @@ struct CityReligion {
 public:
     // XP2 declaration 0x28af250
     GameCore::City::Religion & operator=(const GameCore::City::Religion &);
-    // XP2 declaration 0x28bce40  stock constructor
-    CityReligion(const GameCore::City::Religion &);
-    // XP2 declaration 0x28c2bf0  stock constructor
-    CityReligion();
     // XP2 declaration 0x28c2c50
     ~CityReligion();
     // No separate body
     void Copy(GameCore::City::Religion *);
     // No separate body
     GameCore::City::Instance & EditCity();
-    // XP2 declaration 0x28c2d00  stock game-access
-    GameCore::Player::Instance & EditPlayer();
     // XP2 declaration 0x28c2d40
     void DoFoundCity();
     // XP2 declaration 0x271fac0
     GameCore::ReligionTypes GetNextReligion() const;
     // XP2 declaration 0x271fad0
     int GetTurnsToNextReligion() const;
-    // XP2 declaration 0x2939160  stock game-access
-    GameCore::ReligionTypes GetLastRealReligion() const;
     // XP2 declaration 0x28c3ef0
     GameCore::FixedPoint GetAdjacentCityReligiousPressure(GameCore::ReligionTypes eReligion, const GameCore::Player::ComponentID & kSourceCityID) const;
     // XP2 declaration 0x28c3fe0

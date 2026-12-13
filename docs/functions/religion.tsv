@@ -21,9 +21,12 @@ rva	implementation	test	status	limits
 0x2767400	c6::religion::GameReligion::GetMinimumFaithNextPantheon	tests/religion.cpp pantheon_eligibility	implemented	Current whole faith threshold
 0x2889760	c6::religion::PlayerReligion::GetReligionBuildingDiscount	tests/religion_effects.cpp faith_modifiers	implemented	-
 0x28bcd40	c6::religion::CityReligion::GetNumExtraPromotions	tests/training.cpp CheckReligion	implemented	Live city religion
+0x28bce40	c6::religion::CityReligion::Copy	tests/religion.cpp construction	implemented	Parent view shared, city rows copied by value
+0x28c2bf0	c6::religion::CityReligion::Default	tests/religion.cpp construction	implemented	Named constructor preserves aggregate callers
 0x28c2c70	c6::religion::CityReligion::Initialize	tests/religion.cpp lookup_and_state	implemented	Borrowed city view
 0x28c2cb0	c6::religion::CityReligion::Uninitialize	tests/religion.cpp lookup_and_state	implemented	Empty return
 0x28c2cc0	c6::religion::CityReligion::GetPlayer	tests/religion.cpp lookup_and_state	implemented	Live owner religion view represents the player lookup
+0x28c2d00	c6::religion::CityReligion::EditPlayer	tests/religion.cpp construction	implemented	Requires a live city view and occupied player manager slot
 0x28c2d50	c6::religion::CityReligion::DoConquest	tests/religion.cpp majority_and_conquest	implemented	Caller supplies new parent and previous majority
 0x28c2da0	c6::religion::CityReligion::RecomputeFollowers	tests/religion.cpp allocation, change_effects	implemented	Synchronous envoy, signal, reporting and diplomacy consumers supplied
 0x28c32f0	c6::religion::CityReligion::ComputeReligiousMajority	tests/religion.cpp majority_and_conquest	implemented	Supplied suzerain and adoption effect
@@ -58,9 +61,15 @@ rva	implementation	test	status	limits
 0x28c5330	c6::religion::PlayerReligion::TreatAllyCapitalAsHolyCity	tests/religion_effects.cpp trade_and_sites	implemented	-
 0x28c5340	c6::religion::PlayerReligion::TreatHolySitesAsHolyCities	tests/religion_effects.cpp trade_and_sites	implemented	-
 0x28c5460	c6::religion::ReligionData::IsAwardsEnvoy	tests/religion_effects.cpp beliefs	implemented	-
+0x28c55e0	c6::religion::ReligionData::Copy	tests/religion.cpp construction	implemented	Standard string and vectors own independent copies
+0x2939160	c6::religion::CityReligion::GetLastRealReligion	tests/religion.cpp construction	implemented	Last nonempty majority
 0x2952330	c6::religion::BeliefDefinitions::GetIndex	tests/religion.cpp found_pantheon	implemented	Uses the active belief definitions
 0x2956d30	c6::religion::BeliefDefinitions::GetTypeIndex	tests/religion.cpp found_pantheon	implemented	Supplied belief hashes in collection order, unsigned index and hash threshold
 0x29ecc30	c6::religion::PlayerReligion::GetGreatPersonFounder	tests/religion_effects.cpp lifecycle	implemented	-
+0x2a15870	c6::religion::ReligionData::Default	tests/religion.cpp construction	implemented	Named constructor preserves aggregate callers
+0x2a15920	c6::religion::ReligionData::Founded	tests/religion.cpp construction	implemented	Current turn supplied, pantheon argument unused by XP2
+0x2a15c30	c6::religion::GameReligion::Get	tests/religion.cpp construction	implemented	Explicit game registry, absent or incompatible slot returns null
+0x2a15d60	c6::religion::GameReligion::Construct	tests/religion.cpp construction	implemented	Supplied world stores selector, archive ID only without sync bookkeeping
 0x2a15fa0	c6::religion::GameReligion::Initialize	tests/religion.cpp game_lifecycle	implemented	Shared world pantheon selector, CSV logging omitted
 0x2a15ff0	c6::religion::GameReligion::Reset	tests/religion.cpp game_lifecycle	implemented	Requires bound world and supported economic speed
 0x2a16060	c6::religion::GameReligion::Uninitialize	tests/religion.cpp game_lifecycle	implemented	Retains world binding
@@ -75,9 +84,11 @@ rva	implementation	test	status	limits
 0x2a17290	c6::religion::GameReligion::IsUnitEnabledByThisReligion	tests/religion_effects.cpp worship	implemented	-
 0x2a17330	c6::religion::GameReligion::UpdateNextReligionForCities	tests/religion.cpp turn_spread	implemented	Supplied living players' city order
 0x2a173f0	c6::religion::GameReligion::MarkNearbyCitiesDirty	tests/religion.cpp incoming_and_forecast	implemented	Ordered cities of alive players supplied
+0x2a19a20	c6::religion::ReligionData::Move	tests/religion.cpp construction	implemented	Standard string and vector moves, scalar fields copied
 0x2b25b20	c6::religion::ReligionData::GetAwardsEnvoyReligiousPressure	tests/envoy_orders.cpp real_changes	implemented	Live founded religion
 0x2b35630	c6::religion::PlayerReligion::ChangeFaithRateChange	tests/religion.cpp faith_state	implemented	Wrapping signed Q8
 0x2b3d450	c6::religion::PlayerReligion::GetFaithRateChange	tests/religion.cpp faith_state	implemented	Signed Q8 rate
+0x2b5d9b0	c6::religion::PlayerReligion::Construct	tests/religion.cpp construction	implemented	Zeroed pre-reset fields, faith and pantheon stored in bound grants, wall modifiers external
 0x2b5e830	c6::religion::PlayerReligion::Initialize	tests/religion_effects.cpp lifecycle	implemented	Host supplies live action world, wall counters, signal and definition counts
 0x2b5e980	c6::religion::PlayerReligion::OnGreatPersonActivated	tests/religion_effects.cpp great_person_pressure	implemented	Bind activation event and combat victory radius
 0x2b5eaa0	c6::religion::PlayerReligion::Reset	tests/religion_effects.cpp lifecycle	implemented	Reset bound world faith and wall counters without resizing religion strength

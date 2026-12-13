@@ -84,6 +84,10 @@ struct PlayerChoices {
     Int remaining;
 
     PlayerChoices();
+    PlayerChoices(const PlayerChoices&);
+    PlayerChoices(PlayerChoices&&) noexcept;
+    PlayerChoices& operator=(const PlayerChoices&) = default;
+    PlayerChoices& operator=(PlayerChoices&&) = default;
     void Reset();
 
 #if 0 // XP2 scaffold
@@ -93,10 +97,6 @@ public:
     GameCore::Game::Eras::PlayerChoices & operator=(const GameCore::Game::Eras::PlayerChoices &);
     // XP2 declaration 0x299df30
     ~PlayerChoices();
-    // XP2 declaration 0x299efc0  stock constructor
-    PlayerChoices(const GameCore::Game::Eras::PlayerChoices &);
-    // XP2 declaration 0x299f390  stock constructor
-    PlayerChoices(GameCore::Game::Eras::PlayerChoices &&);
     // XP2 declaration 0x299f730
     GameCore::Game::Eras::PlayerChoices & operator=(GameCore::Game::Eras::PlayerChoices &&);
     // XP2 declaration 0x29945c0
@@ -220,6 +220,11 @@ struct GameEras {
     std::vector<PlayerThresholds> thresholds{}, previous_thresholds{};
 
     EraListeners listeners{};
+    [[nodiscard]] static GameEras Construct(initialization::Initializer&, great_people::GreatPeople&,
+                                            research::GameTechs&, civics::GameCulture&, score::Eras&);
+    [[nodiscard]] static const GameEras* Get(const components::Game&);
+    [[nodiscard]] initialization::Initializer* EditParent();
+    [[nodiscard]] const initialization::Initializer* GetParent() const;
     void Initialize(EraSignals&);
     void SubscribeToSignals(EraSignals&);
     void Award(Int player, Int amount, Int type);
@@ -316,22 +321,14 @@ public:
     // XP2 declaration 0x299e4d0
     // XP2 declaration 0x299e700
     virtual ~GameEras();  // virtual slot 0
-    // XP2 declaration 0x29948b0  stock game-access
-    static const GameCore::Game::Eras & Get();
     // XP2 declaration 0x2994970
     static GameCore::Game::Eras * CreateComponent();
-    // XP2 declaration 0x29949e0  stock constructor
-    GameEras();
     // No separate body
     GameEras(const GameCore::Game::Eras &);
     // No separate body
     GameCore::Game::Eras & operator=(const GameCore::Game::Eras &);
     // XP2 declaration 0x29962c0
     virtual void Uninitialize();  // virtual slot 3
-    // XP2 declaration 0x2996600
-    const GameCore::Game::Instance * GetParent() const;
-    // XP2 declaration 0x299aa40  stock game-access
-    GameCore::Game::Instance * EditParent();
     // No separate body
     int GetNextEraCountdown() const;
 private:
@@ -776,6 +773,7 @@ struct PlayerEras {
     GameEras& world;
     Int id; // -1 for a missing player parent
     std::uint64_t archive_id = UINT32_MAX;
+    [[nodiscard]] static PlayerEras Construct(GameEras&, Int player);
     void Initialize(const initialization::Player&);
     void Uninitialize();
 
@@ -790,8 +788,6 @@ struct PlayerEras {
 #if 0 // XP2 scaffold
 // GameCore::Player::Eras
 public:
-    // XP2 declaration 0x2aee4c0  stock constructor
-    PlayerEras(GameCore::Player::Instance * pkPlayer);
     // XP2 declaration 0x2aee600
     ~PlayerEras();
 #endif // XP2 scaffold

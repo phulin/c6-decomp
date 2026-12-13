@@ -1,6 +1,7 @@
 #include "c6/eras.hpp"
 #include "c6/player_events.hpp"
 #include "c6/game_components.hpp"
+#include "c6/world_turn.hpp"
 #include "construction_fixture.hpp"
 
 #include <iostream>
@@ -76,6 +77,50 @@ struct Fixture : init::Effects {
     bool AssignStartingPositions() override { return false; }
     void ReportError(init::Error, Hash) override {}
 };
+
+void TestConstruction() {
+    Fixture f;
+    f.people.current_era = f.tech.current_era = f.civics.current_era = 2;
+    auto ages = GameEras::Construct(f.game, f.people, f.tech, f.civics, f.scores);
+    check(ages.GetCurrentEra() == -1 && f.tech.current_era == -1 && f.civics.current_era == -1 &&
+          ages.start_turn == -1 && ages.countdown == -1 && !ages.player_eras_changed &&
+          !ages.thresholds_calculated && ages.golden.empty() && ages.dark.empty() &&
+          ages.credits.empty() && ages.always_allowed.empty() && ages.older_scores.empty() &&
+          ages.choices.empty() && ages.thresholds.empty() && ages.previous_thresholds.empty() &&
+          ages.listeners.handles.empty() && f.scores.current.empty() && f.scores.previous.empty() &&
+          f.scores.extra_per_pride_moment.empty() && f.scores.minimum_for_extra.empty(),
+          "construction precedes per-player allocation");
+    check(ages.EditParent() == &f.game && ages.GetParent() == &f.game, "bound game parent");
+    components::Context context;
+    components::Game registry(context, {});
+    check(!GameEras::Get(registry), "missing era component");
+    registry.AddComponent(std::make_unique<components::Component>(), "Other");
+    registry.AddComponent(std::make_unique<components::ErasComponent>(ages), "GameEras");
+    registry.eras_index = 1;
+    check(GameEras::Get(registry) == &ages, "registered game era manager");
+
+    f.game.players[1].game_era = 3;
+    auto player = PlayerEras::Construct(ages, 1);
+    check(player.id == 1 && player.archive_id == UINT32_MAX && player.GetGameEra() == -1 &&
+          player.GetEra() == -1 && f.game.players[0].era == 1, "only the selected player starts without eras");
+    check(PlayerEras::Construct(ages, -1).id == -1, "absent player parent");
+    f.game.scratch_player.era = 8;
+    check(PlayerEras::Construct(ages, f.game.scratch_id).GetEra() == -1, "scratch player parent");
+
+    PlayerChoices original;
+    original.available = {2, 1};
+    original.compliments = {3, 3};
+    original.active = {7};
+    original.remaining = -2;
+    PlayerChoices copy(original);
+    original.Reset();
+    check(copy.available == Ids{2, 1} && copy.compliments == Ids{3, 3} &&
+          copy.active == Ids{7} && copy.remaining == -2, "independent copied choices");
+    PlayerChoices moved(std::move(copy));
+    check(moved.available == Ids{2, 1} && moved.compliments == Ids{3, 3} &&
+          moved.active == Ids{7} && moved.remaining == -2 && copy.remaining == -2,
+          "move transfers each list and copies remaining count");
+}
 
 void TestEmergencyGold() {
     Fixture f;
@@ -804,6 +849,7 @@ void TestTransition() {
 
 int main() {
     try {
+        TestConstruction();
         TestEmergencyGold();
         TestScoreModifiers();
         TestScoreSignals();
@@ -835,35 +881,15 @@ void test_0x299e700() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x299e700";
 }
-// XP2 test 0x29948b0
-void test_0x29948b0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x29948b0";
-}
 // XP2 test 0x2994970
 void test_0x2994970() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2994970";
 }
-// XP2 test 0x29949e0
-void test_0x29949e0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x29949e0";
-}
 // XP2 test 0x29962c0
 void test_0x29962c0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x29962c0";
-}
-// XP2 test 0x2996600
-void test_0x2996600() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2996600";
-}
-// XP2 test 0x299aa40
-void test_0x299aa40() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x299aa40";
 }
 // XP2 test 0x29962e0
 void test_0x29962e0() {
@@ -908,16 +934,6 @@ void test_0x299def0() {
 void test_0x299df30() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x299df30";
-}
-// XP2 test 0x299efc0
-void test_0x299efc0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x299efc0";
-}
-// XP2 test 0x299f390
-void test_0x299f390() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x299f390";
 }
 // XP2 test 0x299f730
 void test_0x299f730() {
@@ -967,11 +983,6 @@ void test_0x2994840() {
 
 #if 0 // XP2 scaffold
 // GameCore::Player::Eras
-// XP2 test 0x2aee4c0
-void test_0x2aee4c0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2aee4c0";
-}
 // XP2 test 0x2aee600
 void test_0x2aee600() {
     // Arrange a direct call and check return, state, effects and RNG.
