@@ -66,7 +66,7 @@ protected:
     bool Involves(std::int32_t) const;
     void Disconnect();
     PlayerQueries queries_;
-    std::array<Unsubscribe, 4> handles_{};
+    std::array<Unsubscribe, 8> handles_{};
 };
 
 class PlayerFinishedResearch final : public PlayerRequirement {
