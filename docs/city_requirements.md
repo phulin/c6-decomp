@@ -30,3 +30,39 @@ the full-loyalty condition. [Isolated tests](../tests/city_requirements.cpp)
 exercise both garrison paths, mismatched events, missing interfaces and
 thresholds. All three use supplied Linux XP2 disassembly and synthetic
 state. No original-engine comparison was run.
+
+## Districts
+
+Bind the city's existing `DistrictProduction` as `CityView::zoning`. Supply
+`DistrictRules::replaces` with base district indices in each unique district's
+definition order. A generic match takes only the first base on each side,
+so two replacements of the same base can match. ExactMatch defaults to
+false. A missing exact match becomes `NeverMet` when the player's build
+mapping rules out that type. Bind each pending deletion to its live
+`CaptureDistrict`. Unbound entries count as unmarked.
+
+An active district must be completed and unmarked. MustBeFunctioning
+defaults to true and additionally excludes pillaged districts.
+`CityHasXSpecialtyDistricts` uses the existing city count with internal
+districts excluded and specialty status required. Its subject lookup
+permits a missing-interface fallback to the context.
+
+XP2's Game::Signals debug fields identify construction at +0x528,
+destruction at +0x570, pillage at +0x540 and repair at +0x558. Forward
+the owning city's component ID at each event. The specific type condition
+only subscribes to pillage and repair when functioning is required.
+The specialty count subscribes to all four in either mode.
+
+## Buildings
+
+The building condition uses the owner's current replacement mapping.
+A present, unpillaged replacement satisfies the requested base type.
+Both construction and destruction recheck the subject city's component
+ID even when the event concerns a different building type. Pillage changes
+also recheck this condition.
+
+The tier condition scans present buildings in definition order for a matching
+government tier. Pass a missing tier for an absent definition or null tier
+string. A pillaged building still qualifies. Only construction and destruction
+invalidate this condition. The signal fields at +0x1f8, +0x210 and +0x228
+were identified in the supplied Game::Signals debug information.

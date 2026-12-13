@@ -1,4 +1,10 @@
 rva	implementation	test	status	limits
+0x1fe24b0	c6::DistrictWork::IsComplete	tests/city_requirements.cpp districts	implemented	-
+0x23753f0	c6::requirements::CityHasBuilding::OnInitialize	tests/city_requirements.cpp buildings	implemented	Live city buildings and resolved player mapping and tier hashes.
+0x23756f0	c6::requirements::CityHasBuilding::Test	tests/city_requirements.cpp buildings	implemented	Live city buildings and resolved player mapping and tier hashes.
+0x2375790	c6::requirements::CityHasBuilding::OnBuildingChanged	tests/city_requirements.cpp buildings	implemented	Live city buildings and resolved player mapping and tier hashes.
+0x23b0430	c6::requirements::CityHasDistrict::OnInitialize	tests/city_requirements.cpp districts	implemented	Live district roster and resolved definition rows. Bind capture flags for pending deletions.
+0x23b0810	c6::requirements::CityHasDistrict::Test	tests/city_requirements.cpp districts	implemented	Live district roster and resolved definition rows. Bind capture flags for pending deletions.
 0x23b0970	c6::requirements::CityHasFullLoyalty::OnInitialize	tests/city_requirements.cpp loyalty	implemented	Live loyalty and supplied maximum.
 0x23b0bc0	c6::requirements::CityHasFullLoyalty::Test	tests/city_requirements.cpp loyalty	implemented	Live loyalty and supplied maximum.
 0x23b0c50	c6::requirements::CityHasFullLoyalty::OnCityLoyaltyScoreChanged	tests/city_requirements.cpp loyalty	implemented	Live loyalty and supplied maximum.
@@ -8,6 +14,29 @@ rva	implementation	test	status	limits
 0x23b2850	c6::requirements::CityHasXPopulation::OnInitialize	tests/city_requirements.cpp population	implemented	Resolved numeric argument in Q8.
 0x23b2a00	c6::requirements::CityHasXPopulation::Test	tests/city_requirements.cpp population	implemented	Resolved numeric argument in Q8.
 0x23b2a60	c6::requirements::CityHasXPopulation::OnCityPopulationChanged	tests/city_requirements.cpp population	implemented	Resolved numeric argument in Q8.
+0x23b2b60	c6::requirements::CityHasXSpecialtyDistricts::OnInitialize	tests/city_requirements.cpp districts	implemented	Live district roster and resolved definition rows. Bind capture flags for pending deletions.
+0x23b2f50	c6::requirements::CityHasXSpecialtyDistricts::Test	tests/city_requirements.cpp districts	implemented	Live district roster and resolved definition rows. Bind capture flags for pending deletions.
+0x23b2fe0	c6::requirements::CityHasXSpecialtyDistricts::OnDistrictUpdated	tests/city_requirements.cpp districts	implemented	Live district roster and resolved definition rows. Bind capture flags for pending deletions.
+0x23f1d20	c6::requirements::CityHasBuildingTier::OnInitialize	tests/city_requirements.cpp buildings	implemented	Live city buildings and resolved player mapping and tier hashes.
+0x23f1f90	c6::requirements::CityHasBuildingTier::Test	tests/city_requirements.cpp buildings	implemented	Live city buildings and resolved player mapping and tier hashes.
+0x23f2000	c6::requirements::CityHasBuildingTier::OnBuildingConstructed	tests/city_requirements.cpp buildings	implemented	Live city buildings and resolved player mapping and tier hashes.
+0x23f2080	c6::requirements::CityHasBuildingTier::OnBuildingDestroyed	tests/city_requirements.cpp buildings	implemented	Live city buildings and resolved player mapping and tier hashes.
+0x23fdbc0	c6::requirements::CityHasBuilding::OnInitialize construction callback	tests/city_requirements.cpp buildings	implemented	Live city buildings and resolved player mapping and tier hashes.
+0x23fdca0	c6::requirements::CityHasBuilding::OnInitialize destruction callback	tests/city_requirements.cpp buildings	implemented	Live city buildings and resolved player mapping and tier hashes.
+0x23fdd80	c6::requirements::CityHasBuilding::OnInitialize pillage callback	tests/city_requirements.cpp buildings	implemented	Live city buildings and resolved player mapping and tier hashes.
+0x240f410	c6::requirements::CityHasDistrict::OnInitialize construction callback	tests/city_requirements.cpp districts	implemented	Live district roster and resolved definition rows. Bind capture flags for pending deletions.
+0x240f560	c6::requirements::CityHasDistrict::OnInitialize change callback	tests/city_requirements.cpp districts	implemented	Live district roster and resolved definition rows. Bind capture flags for pending deletions.
 0x240f730	c6::requirements::CityHasFullLoyalty::OnInitialize callback	tests/city_requirements.cpp loyalty	implemented	Live loyalty and supplied maximum.
 0x240f850	c6::requirements::CityHasGarrisonUnit::OnInitialize callback	tests/city_requirements.cpp garrison	implemented	Resolved formation, unit and district queries. Borrowed moving unit.
 0x2410500	c6::requirements::CityHasXPopulation::OnInitialize callback	tests/city_requirements.cpp population	implemented	Resolved numeric argument in Q8.
+0x24105e0	c6::requirements::CityHasXSpecialtyDistricts::OnInitialize construction callback	tests/city_requirements.cpp districts	implemented	Live district roster and resolved definition rows. Bind capture flags for pending deletions.
+0x24106c0	c6::requirements::CityHasXSpecialtyDistricts::OnInitialize change callback	tests/city_requirements.cpp districts	implemented	Live district roster and resolved definition rows. Bind capture flags for pending deletions.
+0x241a1a0	c6::requirements::CityHasBuildingTier::OnInitialize construction callback	tests/city_requirements.cpp buildings	implemented	Live city buildings and resolved player mapping and tier hashes.
+0x241a280	c6::requirements::CityHasBuildingTier::OnInitialize destruction callback	tests/city_requirements.cpp buildings	implemented	Live city buildings and resolved player mapping and tier hashes.
+0x26ad6e0	c6::requirements::DistrictRules::DistrictsMatch(type, type, exact)	tests/city_requirements.cpp districts	implemented	Live district roster and resolved definition rows. Bind capture flags for pending deletions.
+0x26ad710	c6::requirements::DistrictRules::DistrictsMatch(district, type, exact)	tests/city_requirements.cpp districts	implemented	Live district roster and resolved definition rows. Bind capture flags for pending deletions.
+0x26ad750	c6::requirements::DistrictRules::GetGenericEquivalent(type)	tests/city_requirements.cpp districts	implemented	Live district roster and resolved definition rows. Bind capture flags for pending deletions.
+0x26ad7b0	c6::requirements::DistrictRules::GetGenericEquivalent(district)	tests/city_requirements.cpp districts	implemented	Live district roster and resolved definition rows. Bind capture flags for pending deletions.
+0x2868220	c6::requirements::BuildingView::HasGovernmentTierBuilding	tests/city_requirements.cpp buildings	implemented	Live city buildings and resolved player mapping and tier hashes.
+0x2be2cf0	c6::requirements::DistrictRules::IsActive	tests/city_requirements.cpp districts	implemented	Live district roster and resolved definition rows. Bind capture flags for pending deletions.
+0x2be2d20	c6::requirements::DistrictRules::IsFunctioning	tests/city_requirements.cpp districts	implemented	Live district roster and resolved definition rows. Bind capture flags for pending deletions.

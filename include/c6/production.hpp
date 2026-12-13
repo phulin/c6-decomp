@@ -686,6 +686,7 @@ struct DistrictWork {
     [[nodiscard]] PlotCoord GetLocation(const Map& map) const;
     [[nodiscard]] const Map::Plot* GetPlot(const Map& map) const;
     [[nodiscard]] std::int32_t GetLastTurnDamaged() const;
+    [[nodiscard]] bool IsComplete() const noexcept;
     [[nodiscard]] bool IsSpecialty(const PlayerDistrictProduction& player) const;
     [[nodiscard]] bool IsPillaged() const noexcept;
     void SetPillaged(bool value) noexcept;

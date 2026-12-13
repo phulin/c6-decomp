@@ -83,6 +83,11 @@ bool PlayerDistrictProduction::HasThisRequiredFeatureForSpecialtyDistrict(Id fea
     return valid(required_features, feature) && specialty(*this, district) && required_features[feature] > 0;
 }
 
+// Linux XP2 RVA 0x1fe24b0
+bool DistrictWork::IsComplete() const noexcept {
+    return state.complete;
+}
+
 // Linux XP2 RVA 0x291eb70
 bool DistrictWork::IsSpecialty(const PlayerDistrictProduction& player) const {
     return specialty(player, GetType());
@@ -111,7 +116,7 @@ Id DistrictProduction::GetNumDistricts(bool exclude_internal, bool complete, boo
     for (const auto* district : districts) {
         if (!district) continue;
         if (exclude_internal && player.definitions[district->GetType()].internal) continue;
-        if (complete && !district->state.complete) continue;
+        if (complete && !district->IsComplete()) continue;
         if (requires_population && !player.definitions[district->GetType()].requires_population) continue;
         if (specialty_only && !district->IsSpecialty(player)) continue;
         if (intact && district->IsPillaged()) continue;
