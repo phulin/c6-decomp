@@ -1,5 +1,7 @@
 #include "c6/weather.hpp"
 
+#include "c6/builder.hpp"
+
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -25,6 +27,26 @@ bool contains(const Plots& entries, Id i) {
 template<class T>
 bool in_range(const std::vector<T>& rows, Id i) {
     return i >= 0 && i < std::ssize(rows);
+}
+
+Id next_id(const Plots& ids, Id id) {
+    auto it = std::ranges::find(ids, id);
+    return it != ids.end() && ++it != ids.end() ? *it : -1;
+}
+
+template<class Site>
+Id count_sites(const std::vector<Site>& sites, Id type, Id severity) {
+    return static_cast<Id>(std::ranges::count_if(sites, [&](const Site& site) {
+        return site.type == type && site.severity == severity;
+    }));
+}
+
+template<class Lookup>
+Id count_active(const Plots& ids, Id type, Id severity, Lookup lookup) {
+    return static_cast<Id>(std::ranges::count_if(ids, [&](Id id) {
+        const auto* site = lookup(id);
+        return site && site->type == type && site->severity == severity;
+    }));
 }
 
 void erase_first(Plots& ids, Id id) {
@@ -68,6 +90,112 @@ Id Drought::GetTurnEndPlot() const {
     return plots.empty() ? -1 : plots.back();
 }
 
+// Linux XP2 RVA 0x2969400
+const Storm* Manager::GetStormByID(Id id) const {
+    return static_cast<Hash>(id) < storms.size() ? &storms[id] : nullptr;
+}
+
+// Linux XP2 RVA 0x29699b0
+const Storm* Manager::GetStormByIndex(Id index) const {
+    return in_range(storms, index) ? &storms[index] : nullptr;
+}
+
+// Linux XP2 RVA 0x2969f70
+const Drought* Manager::GetDroughtByID(Id id) const {
+    return static_cast<Hash>(id) < droughts.size() ? &droughts[id] : nullptr;
+}
+
+// Linux XP2 RVA 0x296a380
+const Drought* Manager::GetDroughtByIndex(Id index) const {
+    return in_range(droughts, index) ? &droughts[index] : nullptr;
+}
+
+// Linux XP2 RVA 0x296a7c0
+const OneOff* Manager::GetOneOffByID(Id id) const {
+    return static_cast<Hash>(id) < one_offs.size() ? &one_offs[id] : nullptr;
+}
+
+// Linux XP2 RVA 0x296a780
+const OneOff* Manager::GetOneOffByIndex(Id index) const {
+    return in_range(one_offs, index) ? &one_offs[index] : nullptr;
+}
+
+// Linux XP2 RVA 0x29699f0
+const Storm* Manager::GetActiveStormByIndex(Id index) const {
+    return in_range(active_storms, index) ? GetStormByID(active_storms[index]) : nullptr;
+}
+
+// Linux XP2 RVA 0x29698e0
+Id Manager::GetNumStorms() const {
+    return static_cast<Id>(storms.size());
+}
+
+// Linux XP2 RVA 0x2969880
+Id Manager::GetNumStorms(Id type, Id severity) const {
+    return count_sites(storms, type, severity);
+}
+
+// Linux XP2 RVA 0x29699a0
+Id Manager::GetNumActiveStorms() const {
+    return static_cast<Id>(active_storms.size());
+}
+
+// Linux XP2 RVA 0x29698f0
+Id Manager::GetNumActiveStorms(Id type, Id severity) const {
+    return count_active(active_storms, type, severity, [this](Id id) { return GetStormByID(id); });
+}
+
+// Linux XP2 RVA 0x2969210
+Id Manager::GetFirstActiveStorm() const {
+    return HaveActiveStorm() ? active_storms.front() : -1;
+}
+
+// Linux XP2 RVA 0x2969260
+Id Manager::GetNextActiveStorm(Id id) const {
+    return next_id(active_storms, id);
+}
+
+// Linux XP2 RVA 0x296a3c0
+const Drought* Manager::GetActiveDroughtByIndex(Id index) const {
+    return in_range(active_droughts, index) ? GetDroughtByID(active_droughts[index]) : nullptr;
+}
+
+// Linux XP2 RVA 0x296a2b0
+Id Manager::GetNumDroughts() const {
+    return static_cast<Id>(droughts.size());
+}
+
+// Linux XP2 RVA 0x296a250
+Id Manager::GetNumDroughts(Id type, Id severity) const {
+    return count_sites(droughts, type, severity);
+}
+
+// Linux XP2 RVA 0x296a370
+Id Manager::GetNumActiveDroughts() const {
+    return static_cast<Id>(active_droughts.size());
+}
+
+// Linux XP2 RVA 0x296a2c0
+Id Manager::GetNumActiveDroughts(Id type, Id severity) const {
+    return count_active(active_droughts, type, severity, [this](Id id) { return GetDroughtByID(id); });
+}
+
+// Linux XP2 RVA 0x2969d70
+Id Manager::GetFirstActiveDrought() const {
+    return HaveActiveDrought() ? active_droughts.front() : -1;
+}
+
+// Linux XP2 RVA 0x2969dc0
+Id Manager::GetNextActiveDrought(Id id) const {
+    return next_id(active_droughts, id);
+}
+
+// Linux XP2 RVA 0x296a4f0
+bool Manager::IsDroughtActive(Id id) const {
+    const auto* site = GetDroughtByID(id);
+    return site && site->IsActive();
+}
+
 // Linux XP2 RVA 0x29691f0
 bool Manager::HaveActiveStorm() const {
     return !active_storms.empty();
@@ -103,12 +231,101 @@ Plots Manager::GetStormPlots(const Storm& site) const {
     return plots;
 }
 
+// Linux XP2 RVA 0x2969ad0
+Id Manager::GetStormPlots(Id id, Plots& out) const {
+    const auto* site = GetStormByID(id);
+    if (site) out = GetStormPlots(*site);
+    else out.clear();
+    return static_cast<Id>(out.size());
+}
+
+// Linux XP2 RVA 0x2969fc0
+Id Manager::GetDroughtPlots(const Drought& site, Plots& out) const {
+    out.clear();
+    out = site.plots;
+    return static_cast<Id>(out.size());
+}
+
+// Linux XP2 RVA 0x296a4a0
+Id Manager::GetDroughtPlots(Id id, Plots& out) const {
+    if (const auto* site = GetDroughtByID(id)) return GetDroughtPlots(*site, out);
+    out.clear();
+    return 0;
+}
+
+// Linux XP2 RVA 0x296a860
+Id Manager::GetOneOffPlots(const OneOff& site, Plots& out) const {
+    out.clear();
+    out = site.GetPlots();
+    return static_cast<Id>(out.size());
+}
+
+// Linux XP2 RVA 0x296a810
+Id Manager::GetOneOffPlots(Id id, Plots& out) const {
+    if (const auto* site = GetOneOffByID(id)) return GetOneOffPlots(*site, out);
+    out.clear();
+    return 0;
+}
+
+namespace {
+
+template<class Site>
+struct Match {
+    const Site* site = nullptr;
+    Id id = -1;
+};
+
+Match<Storm> storm_at(const Manager& weather, Id plot) {
+    for (Id id : weather.active_storms) {
+        const auto* site = weather.GetStormByID(id);
+        if (site && contains(weather.GetStormPlots(*site), plot)) return {site, id};
+    }
+    return {};
+}
+
+Match<Drought> drought_at(const Manager& weather, Id plot) {
+    Plots plots;
+    for (Id id : weather.active_droughts) {
+        const auto* site = weather.GetDroughtByID(id);
+        if (!site || !site->IsActive()) continue;
+        weather.GetDroughtPlots(*site, plots);
+        if (contains(plots, plot)) return {site, id};
+    }
+    return {};
+}
+
+} // namespace
+
 // Linux XP2 RVA 0x2969640
 const Storm* Manager::GetActiveStormAtPlot(Id plot) const {
-    for (Id id : active_storms) {
-        if (in_range(storms, id) && contains(GetStormPlots(storms[id]), plot)) return &storms[id];
-    }
-    return nullptr;
+    return storm_at(*this, plot).site;
+}
+
+// Linux XP2 RVA 0x2969760
+Id Manager::GetActiveStormIDAtPlot(Id plot) const {
+    return storm_at(*this, plot).id;
+}
+
+// Linux XP2 RVA 0x29692e0
+Id Manager::GetActiveStormTypeAtPlot(Id plot) const {
+    const auto* site = storm_at(*this, plot).site;
+    return site ? site->type : -1;
+}
+
+// Linux XP2 RVA 0x2969ff0
+const Drought* Manager::GetActiveDroughtAtPlot(Id plot) const {
+    return drought_at(*this, plot).site;
+}
+
+// Linux XP2 RVA 0x296a120
+Id Manager::GetActiveDroughtIDAtPlot(Id plot) const {
+    return drought_at(*this, plot).id;
+}
+
+// Linux XP2 RVA 0x2969e40
+Id Manager::GetActiveDroughtTypeAtPlot(Id plot) const {
+    const auto* site = drought_at(*this, plot).site;
+    return site ? site->type : -1;
 }
 
 // Linux XP2 RVA 0x2969a50
@@ -184,7 +401,7 @@ bool Manager::IsFeatureValid(Id type, Id feature) const {
 bool Manager::IsValidDroughtTile(Id type, Id plot) const {
     const auto& tile = map_rules(events).plots.at(plot);
     return tile.feature == -1 && !tile.river && !coastal_land.contains(plot) &&
-           IsTerrainValid(type, tile.terrain) && !HasHexSufferedStorm(plot);
+           IsTerrainValid(type, tile.terrain) && !climate::StormModel{*this}.HasHexSufferedStorm(plot);
 }
 
 // Linux XP2 RVA 0x296f7c0
@@ -197,6 +414,44 @@ bool Manager::IsValidOneOffTile(Id type, Id plot) const {
            (!row->target_cities || tile.IsCity(map.defs)) &&
            IsTerrainValid(type, tile.terrain) && IsFeatureValid(type, tile.feature) &&
            !tile.impassable;
+}
+
+// Linux XP2 RVA 0x2972da0
+bool StormCandidate::operator()(Id plot) const {
+    return weather.IsTerrainValid(type, map_rules(weather.events).plots.at(plot).terrain);
+}
+
+// Linux XP2 RVA 0x2972e90
+bool DroughtCandidate::operator()(Id plot) const {
+    return weather.IsValidDroughtTile(type, plot);
+}
+
+// Linux XP2 RVA 0x2972f80
+bool DroughtFootprint::operator()(Id plot) const {
+    return weather.IsValidDroughtTile(site.type, plot);
+}
+
+// Linux XP2 RVA 0x2973070
+bool OneOffCandidate::operator()(Id plot) const {
+    return weather.IsValidOneOffTile(type, plot);
+}
+
+// Linux XP2 RVA 0x2973160
+bool OneOffFootprint::operator()(Id plot) const {
+    return weather.IsValidOneOffTile(site.type, plot);
+}
+
+// Linux XP2 RVA 0x2973250
+void InnerDisk::operator()(const Map::Plot* tile) const {
+    const bool accepted = valid(tile->index);
+    eligible.push_back(accepted);
+    if (accepted) plots.push_back(tile->index);
+}
+
+// Linux XP2 RVA 0x2973370
+void OuterRing::operator()(const Map::Plot* tile) const {
+    eligible.push_back(valid(tile->index));
+    plots.push_back(tile->index);
 }
 
 // Linux XP2 RVA 0x29713c0
@@ -212,12 +467,9 @@ bool Manager::FindRequiredTilesAroundPlot(Id plot, Hash count, const std::functi
     const auto [x, y] = grid.GetPlotXY(plot);
     const auto radius = static_cast<Hash>(std::floor(std::sqrt(12.0f * count - 3.0f) / 6.0f + 0.5f));
     const auto inner = 3u * radius * (radius - 1) + 1;
-    Hash visited = 0;
-    grid.IterateNeighbors(x, y, radius - 1, [&](const Map::Plot* tile) {
-        ++visited;
-        if (valid(tile->index)) out.push_back(tile->index);
-    });
-    if (visited != inner || out.size() != inner) {
+    std::vector<bool> eligible;
+    grid.IterateNeighbors(x, y, radius - 1, InnerDisk{eligible, out, valid});
+    if (eligible.size() != inner || out.size() != inner) {
         out.clear();
         return false;
     }
@@ -225,13 +477,12 @@ bool Manager::FindRequiredTilesAroundPlot(Id plot, Hash count, const std::functi
 
     const auto need = count - inner;
     Plots ring, run, prefix;
-    grid.IterateRingClockwise(x, y, radius, [&](const Map::Plot* tile) {
-        ring.push_back(valid(tile->index) ? tile->index : -1);
-    });
+    eligible.clear();
+    grid.IterateRingClockwise(x, y, radius, OuterRing{eligible, ring, valid});
     if (ring.size() == 6u * radius) {
         for (std::size_t i = 0; i < ring.size(); ++i) {
             const Id index = ring[i];
-            if (index == -1) {
+            if (!eligible[i]) {
                 run.clear();
             } else {
                 if (run.size() == i) prefix.push_back(index);
@@ -258,40 +509,36 @@ bool Manager::FindRequiredTilesAroundPlot(Id plot, Hash count, const std::functi
 // Linux XP2 RVA 0x29712e0
 Id Manager::ScoreStormPlot(Id type, Id plot, Id count, Id spacing) const {
     Plots found;
-    const auto& map = map_rules(events);
-    if (!FindRequiredTilesAroundPlot(plot, count, [&](Id p) {
-        return IsTerrainValid(type, map.plots.at(p).terrain);
-    }, found)) return 0;
+    if (!FindRequiredTilesAroundPlot(plot, count, StormCandidate{*this, type}, found)) return 0;
     const auto base = add(spacing, 1);
-    return base > 0 ? add(std::min(spacing, GetPreviousStormDistanceFromPlot(plot)), 1) : base;
+    if (base <= 0) return base;
+    const auto distance = climate::StormModel{*this}.GetPreviousStormDistanceFromPlot(plot);
+    return add(std::min(spacing, distance), 1);
 }
 
 // Linux XP2 RVA 0x2972030
 Id Manager::ScoreDroughtPlot(Id type, Id plot, Id count, Id spacing) const {
     Plots found;
-    if (!FindRequiredTilesAroundPlot(plot, count, [&](Id p) {
-        return IsValidDroughtTile(type, p);
-    }, found)) return 0;
+    if (!FindRequiredTilesAroundPlot(plot, count, DroughtCandidate{*this, type}, found)) return 0;
     const auto base = add(spacing, 1);
-    return base > 0 ? add(std::min(spacing, GetPreviousDroughtDistanceFromPlot(plot)), 1) : base;
+    if (base <= 0) return base;
+    const auto distance = climate::DroughtModel{*this}.GetPreviousDroughtDistanceFromPlot(plot);
+    return add(std::min(spacing, distance), 1);
 }
 
 // Linux XP2 RVA 0x2972170
 Id Manager::ScoreOneOffPlot(Id type, Id plot, Id count) const {
     Plots found;
-    return FindRequiredTilesAroundPlot(plot, count, [&](Id p) {
-        return IsValidOneOffTile(type, p);
-    }, found);
+    return FindRequiredTilesAroundPlot(plot, count, OneOffCandidate{*this, type}, found);
 }
 
 // Linux XP2 RVA 0x296f010
 Plots Manager::ComputeDroughtPlots(const Drought& site) const {
     Plots found;
     const auto* row = find_event(events, site.type);
-    if (row && map_rules(events).map.GetPlot(site.current_plot)) {
-        FindRequiredTilesAroundPlot(site.current_plot, row->hexes, [&](Id p) {
-            return IsValidDroughtTile(site.type, p);
-        }, found);
+    if (row && map_rules(events).map.GetPlot(site.GetCurrentPlot())) {
+        FindRequiredTilesAroundPlot(site.GetCurrentPlot(), row->hexes,
+                                    DroughtFootprint{*this, site}, found);
     }
     return found;
 }
@@ -306,9 +553,7 @@ Plots Manager::ComputeOneOffPlots(const OneOff& site, Id plot) const {
         found.resize(grid.GetPlotCount());
         std::iota(found.begin(), found.end(), 0);
     } else if (grid.GetPlot(plot)) {
-        FindRequiredTilesAroundPlot(plot, row->hexes, [&](Id p) {
-            return IsValidOneOffTile(site.type, p);
-        }, found);
+        FindRequiredTilesAroundPlot(plot, row->hexes, OneOffFootprint{*this, site}, found);
     }
     return found;
 }
@@ -472,12 +717,12 @@ void Manager::ApplyStormEffects(Storm& site, Id scale, Id turn, Damage& total,
     if (!row) return;
     const auto& map = map_rules(events);
     DamageByPlayer damage;
-    for (Id plot : GetStormPlots(site)) {
+    for (Id plot : climate::StormModel{*this}.GetStormPlots(site)) {
         if (contains(site.affected, plot)) continue;
         damage_tile(events, *row, plot, subtract(turn, site.start_turn), scale, damage, gameplay);
         const auto& tile = map.plots.at(plot);
         if (!tile.IsWater(map.defs) && !tile.impassable) {
-            if (!events.climate.halt_storm_fertility) {
+            if (!events.climate.HaltStormFertility()) {
                 for (const auto& rule : row->yields) {
                     if (rule.yield == -1 || gameplay.Get(100) >= multiply(rule.percentage, scale) / 100)
                         continue;
@@ -485,9 +730,9 @@ void Manager::ApplyStormEffects(Storm& site, Id scale, Id turn, Damage& total,
                     fertility = add(fertility, 1);
                     damage.AdjustFertility(tile.owner, 1);
                 }
-            } else if (events.climate.fertility_removal_chance > 0) {
+            } else if (events.climate.GetFertilityRemovalChance() > 0) {
                 fertility = subtract(fertility, events.DropAllYields(plot,
-                    events.climate.fertility_removal_chance, gameplay));
+                    events.climate.GetFertilityRemovalChance(), gameplay));
             }
         }
         site.affected.push_back(plot);
@@ -503,9 +748,9 @@ void Manager::ApplyDroughtEffects(const Drought& site, Id turn, Damage& total,
     DamageByPlayer damage;
     for (Id plot : site.plots) {
         damage_tile(events, *row, plot, subtract(turn, site.start_turn), 100, damage, gameplay);
-        if (events.climate.fertility_removal_chance > 0)
+        if (events.climate.GetFertilityRemovalChance() > 0)
             fertility = subtract(fertility, events.DropAllYields(plot,
-                events.climate.fertility_removal_chance, gameplay));
+                events.climate.GetFertilityRemovalChance(), gameplay));
     }
     finish_damage(events, site.type, damage, total);
 }
@@ -514,11 +759,11 @@ void Manager::ApplyDroughtEffects(const Drought& site, Id turn, Damage& total,
 void Manager::ApplyOneOffEffects(const OneOff& site, Id turn, Damage& total,
                                  Id& fertility, Random& gameplay) {
     const auto* row = find_event(events, site.type);
-    if (!row || site.plots.empty()) return;
+    if (!row || site.GetPlots().empty()) return;
     auto& map = map_rules(events);
     DamageByPlayer damage;
     const Id elapsed = subtract(turn, site.start_turn);
-    for (Id plot : site.plots) {
+    for (Id plot : site.GetPlots()) {
         auto& tile = map.plots.at(plot);
         if (!tile.IsWater(map.defs) && !tile.impassable) {
             for (const auto& rule : row->yields) {
@@ -559,7 +804,8 @@ void Manager::SendNotification(const Storm& site, Id turn, Damage damage, Id fer
     const Notice notice{hash, site.type, plot, damage, fertility, site.name, site.direction,
                         subtract(row->duration, add(elapsed, 1))};
     for (Id player : alive_majors) {
-        if (IsStormRevealed(site, player) && effects.notify) effects.notify(player, notice);
+        if (climate::StormModel{*this}.IsStormRevealed(site, player) && effects.notify)
+            effects.notify(player, notice);
     }
 }
 
@@ -568,9 +814,10 @@ void Manager::SendNotification(const Drought& site, Id turn, Damage damage, Id f
     const Id plot = site.GetTurnEndPlot();
     if (plot < 0 || !find_event(events, site.type)) return;
     const Notice notice{0xaaebfd2a, site.type, plot, damage, fertility, site.name, -1,
-                        subtract(site.end_turn, turn)};
+                        subtract(site.GetEndTurn(), turn)};
     for (Id player : alive_majors) {
-        if (IsDroughtRevealed(site, player) && effects.notify) effects.notify(player, notice);
+        if (climate::DroughtModel{*this}.IsDroughtRevealed(site, player) && effects.notify)
+            effects.notify(player, notice);
     }
 }
 
@@ -646,7 +893,7 @@ void Manager::TriggerEvent(const PossibleEvent& event, HistoricalEvent& record, 
     std::string name;
     switch (row->effect_operator) {
     case random_events::storm: {
-        if (!supplied || !IsTerrainValid(event.type, map.plots[plot].terrain))
+        if (!supplied || !IsTerrainValid(event, map.plots[plot].terrain))
             plot = ChooseStormStartPlot(event.type, gameplay);
         if (plot < 0) return;
         direction = GetStormDirection(plot, gameplay);
@@ -717,12 +964,13 @@ void Manager::CheckForEndingDroughts(Id turn) {
     for (Id id : ids) {
         if (!in_range(droughts, id)) continue;
         const auto& site = droughts[id];
-        if (site.end_turn > turn) continue;
+        if (site.GetEndTurn() > turn) continue;
         const auto plot = site.GetTurnEndPlot();
         if (plot < 0 || !find_event(events, site.type)) continue;
         const Notice notice{0x14d54449, site.type, plot, {}, 0, site.name};
         for (Id player : alive_majors) {
-            if (IsDroughtRevealed(site, player) && effects.notify) effects.notify(player, notice);
+            if (climate::DroughtModel{*this}.IsDroughtRevealed(site, player) && effects.notify)
+                effects.notify(player, notice);
         }
         SetDroughtInactive(id);
         if (!generating) report(*this, 0xa5168c8e, id, site.type, plot);
@@ -771,7 +1019,7 @@ void Manager::DoActiveOneOffs(Id turn, Random& gameplay) {
     for (Id id : ids) {
         if (!in_range(one_offs, id)) continue;
         const auto site = one_offs[id];
-        const auto* row = find_event(events, site.type);
+        const auto* row = find_event(events, site.GetType());
         if (!row) continue;
         if (turn >= add(site.start_turn, row->duration)) {
             SetOneOffInactive(id);
@@ -786,9 +1034,31 @@ void Manager::DoActiveOneOffs(Id turn, Random& gameplay) {
 
 // Linux XP2 RVA 0x29722a0
 void Manager::ContinueEvents(Id turn, Random& gameplay) {
-    if (HaveActiveDrought()) CheckForEndingDroughts(turn);
-    if (HaveActiveStorm()) MoveActiveStorms(turn, gameplay);
+    if (climate::DroughtModel{*this}.HaveActiveDrought()) CheckForEndingDroughts(turn);
+    if (climate::StormModel{*this}.HaveActiveStorm()) MoveActiveStorms(turn, gameplay);
     DoActiveOneOffs(turn, gameplay);
 }
 
 } // namespace c6::weather
+
+namespace c6::climate {
+
+// Linux XP2 RVA 0x213d1c0
+StormModel Manager::GetStormModel() const {
+    if (!weather) throw std::logic_error("storm queries require weather state");
+    return {*weather};
+}
+
+// Linux XP2 RVA 0x21d5d20
+DroughtModel Manager::GetDroughtModel() const {
+    if (!weather) throw std::logic_error("drought queries require weather state");
+    return {*weather};
+}
+
+// Linux XP2 RVA 0x21d5d50
+bool DroughtModel::IsDroughtRelatedImprovement(Int type, Int improvement,
+                                               const builder::World& rules) const {
+    return rules.IsDroughtRelatedImprovement(type, improvement);
+}
+
+} // namespace c6::climate

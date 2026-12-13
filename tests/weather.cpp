@@ -48,6 +48,162 @@ struct Fixture {
     }
 };
 
+void rebuild() {
+    Fixture f;
+    auto& w = f.w;
+    auto& c = f.atmosphere;
+    w.active_storms = {1};
+    w.storms.push_back({0, 0, 1, 1, 1, 1});
+    c.Initialize(&w);
+    check(c.weather == &w && w.storms.empty() && w.active_storms.empty(),
+          "initialization binds and clears weather");
+    const auto storms = c.GetStormModel();
+    const auto droughts = c.GetDroughtModel();
+    check(!storms.HaveActiveStorm() && !droughts.HaveActiveDrought() &&
+          w.GetFirstActiveStorm() == -1 && w.GetFirstActiveDrought() == -1,
+          "empty model and component ID sentinels");
+    w.storms = {{0, 1, 12, 12, 0, 1}, {0, 1, 1, 1, 0, 1}, {0, 2, 4, 4, 0, 2}};
+    w.storms[1].active = false;
+    w.droughts = {{1, 1, 1, 2, 1, 1, {1}}, {1, 2, 4, 7, 4, 2, {4}}};
+    w.droughts[0].active = false;
+    w.one_offs = {{2, 4, 1, 1}, {2, 5, 1, 1}, {99, 6, 1, 1}, {2, 6, 1, 1}};
+    w.active_storms = w.active_droughts = w.active_one_offs = {9};
+    f.resources.definitions[1] = {4, 500};
+    f.resources.ConsumeResource(2, 1, 3, 0, true);
+    f.resources.co2_by_usage.fill(99);
+    c.last_co2[0] = 2;
+    c.InitializeLists(5);
+    check(w.active_storms == Plots{0, 2} && w.active_droughts == Plots{1} &&
+          w.active_one_offs == Plots{1, 3}, "ordered active IDs, strict one-off cutoff and missing row");
+    check(f.resources.co2_by_usage == std::array<int, 4>{} && !f.resources.consumed.empty() &&
+          c.last_co2[0] == 2, "rebuild clears usage alone");
+    check(storms.HaveActiveStorm() && droughts.HaveActiveDrought() &&
+          droughts.GetActiveDroughtTypeAtPlot(4) == 1 &&
+          f.map.climate.GetActiveDroughtTypeAtPlot(4) == 1 &&
+          f.map.climate.GetActiveDroughtTypeAtPlot(1) == -1, "rebuild refreshes yield projection");
+    w.CheckForEndingDroughts(7);
+    check(!droughts.HaveActiveDrought() && f.map.climate.GetActiveDroughtTypeAtPlot(4) == -1,
+          "rebuilt yield index supports expiry");
+    auto& data = climate::ClimateDataHandler{c}.EditValues();
+    data.InitializeLists(&w, 6);
+    check(w.active_one_offs == Plots{3} && w.active_droughts.empty(),
+          "list-only initialization uses the supplied current turn");
+    w.pending.push_back({1, 2});
+    c.Reset();
+    check(c.weather == &w && !storms.HaveActiveStorm() && !droughts.HaveActiveDrought() &&
+          w.storms.empty() && w.droughts.empty() && w.one_offs.empty() && w.active_one_offs.empty() &&
+          w.pending.size() == 1 && f.map.climate.droughts.empty() && f.resources.consumed.empty() &&
+          !c.last_co2[0] && !f.rng.calls, "reset retains bindings and pending notices");
+}
+
+void weather_queries() {
+    Fixture f;
+    auto& w = f.w;
+    f.atmosphere.Initialize(&w);
+    const auto storms = f.atmosphere.GetStormModel();
+    const auto droughts = f.atmosphere.GetDroughtModel();
+    w.effects.revealed = [](Id player, Id plot) { return player == 4 && plot == 12; };
+    check(w.IsTerrainValid(PossibleEvent{0}, 0) && !w.IsTerrainValid(PossibleEvent{0}, 1),
+          "possible event forwards type");
+    w.storms = {{0, 1, 12, 12, 0, 3, {12}, {6}}, {0, 1, 12, 12, 0, 3}, {5, 3, 12, 12, 0, 1}};
+    w.storms[1].active = false;
+    w.active_storms = {99, 1, 2, 0};
+    check(w.GetStormByID(0) == &w.storms[0] && !w.GetStormByID(-1) &&
+          storms.GetStormByID(1) == &w.storms[1] && !storms.GetStormByID(3) &&
+          w.GetStormByIndex(1) == &w.storms[1] && !w.GetStormByIndex(-1) &&
+          w.GetActiveStormByIndex(2) == &w.storms[2] && !w.GetActiveStormByIndex(0) &&
+          !w.GetActiveStormByIndex(4), "storm ID and active index are distinct");
+    check(w.GetNumStorms() == 3 && w.GetNumStorms(0, 3) == 2 && !w.GetNumStorms(-1, -1) &&
+          w.GetNumActiveStorms() == 4 && w.GetNumActiveStorms(0, 3) == 2 &&
+          !w.GetNumActiveStorms(5, 3), "storm counts use exact type and severity and listed IDs");
+    check(w.GetFirstActiveStorm() == 99 && w.GetNextActiveStorm(1) == 2 &&
+          w.GetNextActiveStorm(0) == -1 && w.GetNextActiveStorm(8) == -1, "ordered storm iterator");
+    check(w.GetActiveStormAtPlot(12) == &w.storms[2] && w.GetActiveStormIDAtPlot(12) == 2 &&
+          w.GetActiveStormTypeAtPlot(12) == 5 && storms.GetActiveStormAtPlot(17) == &w.storms[0] &&
+          !storms.GetActiveStormAtPlot(3) && w.GetActiveStormIDAtPlot(3) == -1 &&
+          w.GetActiveStormTypeAtPlot(3) == -1, "storm footprint order and missing matches");
+    Plots out{99};
+    check(w.GetStormPlots(0, out) == 3 && out == Plots{12, 17, 16} &&
+          storms.GetStormPlots(w.storms[0]) == out && !w.GetStormPlots(9, out) && out.empty(),
+          "storm footprint by ID clears on failure");
+    check(storms.IsStormRevealed(w.storms[0], 4) && !storms.IsStormRevealed(w.storms[0], 3) &&
+          storms.GetPreviousStormDistanceFromPlot(12) == 0 && storms.HasHexSufferedStorm(6) &&
+          !storms.HasHexSufferedStorm(17), "storm model reads live visibility, endpoints and hits");
+
+    w.droughts = {{1, 1, 12, 7, 11, 2, {12}}, {1, 1, 12, 7, 11, 2, {5, 12}},
+                  {6, 3, 12, 9, 12, 1, {12, 4}}};
+    w.droughts[1].active = false;
+    w.active_droughts = {9, 1, 2, 0};
+    check(w.GetDroughtByID(2) == &w.droughts[2] && !w.GetDroughtByID(-1) &&
+          droughts.GetDroughtByID(1) == &w.droughts[1] && !droughts.GetDroughtByID(3) &&
+          w.GetDroughtByIndex(1) == &w.droughts[1] && !w.GetDroughtByIndex(3) &&
+          w.GetActiveDroughtByIndex(2) == &w.droughts[2] && !w.GetActiveDroughtByIndex(0) &&
+          !w.GetActiveDroughtByIndex(-1), "drought ID and active index");
+    check(w.GetNumDroughts() == 3 && w.GetNumDroughts(1, 2) == 2 && !w.GetNumDroughts(-1, -1) &&
+          w.GetNumActiveDroughts() == 4 && w.GetNumActiveDroughts(1, 2) == 2 &&
+          !w.GetNumActiveDroughts(6, 2), "drought counts include stale IDs only in unfiltered size");
+    check(w.GetFirstActiveDrought() == 9 && w.GetNextActiveDrought(1) == 2 &&
+          w.GetNextActiveDrought(0) == -1 && w.GetNextActiveDrought(8) == -1, "ordered drought iterator");
+    check(w.droughts[0].IsActive() && w.droughts[0].GetCurrentPlot() == 11 &&
+          w.droughts[0].GetEndTurn() == 7 && w.IsDroughtActive(0) && !w.IsDroughtActive(1) &&
+          !w.IsDroughtActive(9), "drought component state");
+    check(w.GetActiveDroughtAtPlot(12) == &w.droughts[2] && w.GetActiveDroughtIDAtPlot(12) == 2 &&
+          w.GetActiveDroughtTypeAtPlot(12) == 6 && droughts.GetActiveDroughtTypeAtPlot(12) == 6 &&
+          !w.GetActiveDroughtAtPlot(5) && w.GetActiveDroughtIDAtPlot(5) == -1 &&
+          w.GetActiveDroughtTypeAtPlot(5) == -1, "drought type and ID skip inactive and missing sites");
+    check(w.GetDroughtPlots(w.droughts[1], out) == 2 && out == Plots{5, 12} &&
+          w.GetDroughtPlots(2, out) == 2 && out == Plots{12, 4} &&
+          !w.GetDroughtPlots(-1, out) && out.empty(), "stored drought plots survive inactivity");
+    check(droughts.IsDroughtRevealed(w.droughts[0], 4) &&
+          !droughts.IsDroughtRevealed(w.droughts[1], 4) &&
+          droughts.GetPreviousDroughtDistanceFromPlot(12) == 0, "drought model visibility and distance");
+
+    w.one_offs = {{2, 1, 12, 3, {12, 11, 12}}};
+    const auto& site = w.one_offs[0];
+    check(site.GetType() == 2 && &site.GetPlots() == &site.plots && w.GetOneOffByID(0) == &site &&
+          w.GetOneOffByIndex(0) == &site && !w.GetOneOffByID(-1) && !w.GetOneOffByIndex(1),
+          "one-off references");
+    check(w.GetOneOffPlots(site, out) == 3 && out == site.plots &&
+          w.GetOneOffPlots(0, out) == 3 && out == site.plots && !w.GetOneOffPlots(1, out) &&
+          out.empty() && !f.rng.calls, "one-off plots keep duplicates, failed ID clears output");
+}
+
+void tile_visitors() {
+    Fixture f;
+    auto& w = f.w;
+    const StormCandidate storm{w, 0};
+    const DroughtCandidate drought{w, 1};
+    const OneOffCandidate one_off{w, 2};
+    const Drought dry{1, 0, 1, 3, 1, 0};
+    const OneOff fire{2, 0, 1, 1};
+    const DroughtFootprint dry_tiles{w, dry};
+    const OneOffFootprint fire_tiles{w, fire};
+    check(storm(1) && drought(1) && one_off(1) && dry_tiles(1) && fire_tiles(1),
+          "candidate predicates accept ordinary terrain");
+    f.map.plots[1].river = true;
+    f.map.plots[1].impassable = true;
+    check(storm(1) && !drought(1) && !one_off(1) && !dry_tiles(1) && !fire_tiles(1),
+          "river and passability checks by operator");
+    f.map.plots[1].terrain = 4;
+    check(!storm(1), "storm terrain filter");
+    Plots calls, plots;
+    std::vector<bool> eligible;
+    const std::function<bool(Id)> valid = [&](Id plot) {
+        calls.push_back(plot);
+        return plot == 1;
+    };
+    const InnerDisk disk{eligible, plots, valid};
+    disk(f.grid.GetPlot(0));
+    disk(f.grid.GetPlot(1));
+    check(calls == Plots{0, 1} && eligible == std::vector<bool>{false, true} && plots == Plots{1},
+          "inner disk stores only accepted indices");
+    const OuterRing ring{eligible, plots, valid};
+    ring(f.grid.GetPlot(2));
+    ring(f.grid.GetPlot(1));
+    check(calls == Plots{0, 1, 2, 1} && eligible == std::vector<bool>{false, true, false, true} &&
+          plots == Plots{1, 2, 1}, "ring keeps all indices and one result per call");
+}
+
 void footprints() {
     Fixture f;
     auto& w = f.w;
@@ -416,6 +572,9 @@ void continuation() {
 
 int main() {
     try {
+        rebuild();
+        weather_queries();
+        tile_visitors();
         footprints();
         selection();
         winds_and_names();

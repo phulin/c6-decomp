@@ -1,12 +1,49 @@
 rva	implementation	test	status	limits
+0x213d1c0	c6::climate::Manager::GetStormModel	tests/weather.cpp weather_queries	implemented	Requires bound weather state.
+0x213d1e0	c6::climate::StormModel::GetActiveStormAtPlot	tests/weather.cpp weather_queries	implemented	-
+0x21d5d20	c6::climate::Manager::GetDroughtModel	tests/weather.cpp weather_queries	implemented	Requires bound weather state.
+0x21d5d40	c6::climate::DroughtModel::GetActiveDroughtTypeAtPlot	tests/weather.cpp weather_queries	implemented	-
+0x21d5d50	c6::climate::DroughtModel::IsDroughtRelatedImprovement	tests/builder.cpp requests	implemented	Supplied builder definitions.
 0x29691f0	c6::weather::Manager::HaveActiveStorm	tests/weather.cpp storms	implemented	Supplied name selection, damage, visibility and subscribers.
+0x2969210	c6::weather::Manager::GetFirstActiveStorm	tests/weather.cpp weather_queries	implemented	-
+0x2969260	c6::weather::Manager::GetNextActiveStorm	tests/weather.cpp weather_queries	implemented	-
+0x29692e0	c6::weather::Manager::GetActiveStormTypeAtPlot	tests/weather.cpp weather_queries	implemented	Shared map and event definitions.
+0x2969400	c6::weather::Manager::GetStormByID	tests/weather.cpp weather_queries	implemented	-
 0x2969450	c6::weather::Manager::GetStormPlots	tests/weather.cpp footprints	implemented	-
+0x2969640	c6::weather::Manager::GetActiveStormAtPlot	tests/weather.cpp weather_queries	implemented	Shared map and event definitions.
+0x2969760	c6::weather::Manager::GetActiveStormIDAtPlot	tests/weather.cpp weather_queries	implemented	Shared map and event definitions.
+0x2969880	c6::weather::Manager::GetNumStorms(type, severity)	tests/weather.cpp weather_queries	implemented	-
+0x29698e0	c6::weather::Manager::GetNumStorms()	tests/weather.cpp weather_queries	implemented	-
+0x29698f0	c6::weather::Manager::GetNumActiveStorms(type, severity)	tests/weather.cpp weather_queries	implemented	-
+0x29699a0	c6::weather::Manager::GetNumActiveStorms()	tests/weather.cpp weather_queries	implemented	-
+0x29699b0	c6::weather::Manager::GetStormByIndex	tests/weather.cpp weather_queries	implemented	-
+0x29699f0	c6::weather::Manager::GetActiveStormByIndex	tests/weather.cpp weather_queries	implemented	-
 0x2969a50	c6::weather::Manager::GetPreviousStormDistanceFromPlot	tests/weather.cpp selection	implemented	Resolved definition joins and coastal predicates.
+0x2969ad0	c6::weather::Manager::GetStormPlots(id)	tests/weather.cpp weather_queries	implemented	Shared map and event definitions.
 0x2969b20	c6::weather::Manager::IsStormRevealed	tests/weather.cpp storms	implemented	Supplied name selection, damage, visibility and subscribers.
 0x2969cb0	c6::weather::Manager::HasHexSufferedStorm	tests/weather.cpp selection	implemented	Resolved definition joins and coastal predicates.
 0x2969d50	c6::weather::Manager::HaveActiveDrought	tests/weather.cpp droughts	implemented	Coastal predicates, damage, visibility and subscribers supplied.
+0x2969d70	c6::weather::Manager::GetFirstActiveDrought	tests/weather.cpp weather_queries	implemented	-
+0x2969dc0	c6::weather::Manager::GetNextActiveDrought	tests/weather.cpp weather_queries	implemented	-
+0x2969e40	c6::weather::Manager::GetActiveDroughtTypeAtPlot	tests/weather.cpp weather_queries	implemented	Live weather records. Plot yields query a projection of the same sites.
+0x2969f70	c6::weather::Manager::GetDroughtByID	tests/weather.cpp weather_queries	implemented	-
+0x2969fc0	c6::weather::Manager::GetDroughtPlots(site)	tests/weather.cpp weather_queries	implemented	-
+0x2969ff0	c6::weather::Manager::GetActiveDroughtAtPlot	tests/weather.cpp weather_queries	implemented	-
+0x296a120	c6::weather::Manager::GetActiveDroughtIDAtPlot	tests/weather.cpp weather_queries	implemented	-
+0x296a250	c6::weather::Manager::GetNumDroughts(type, severity)	tests/weather.cpp weather_queries	implemented	-
+0x296a2b0	c6::weather::Manager::GetNumDroughts()	tests/weather.cpp weather_queries	implemented	-
+0x296a2c0	c6::weather::Manager::GetNumActiveDroughts(type, severity)	tests/weather.cpp weather_queries	implemented	-
+0x296a370	c6::weather::Manager::GetNumActiveDroughts()	tests/weather.cpp weather_queries	implemented	-
+0x296a380	c6::weather::Manager::GetDroughtByIndex	tests/weather.cpp weather_queries	implemented	-
+0x296a3c0	c6::weather::Manager::GetActiveDroughtByIndex	tests/weather.cpp weather_queries	implemented	-
 0x296a420	c6::weather::Manager::GetPreviousDroughtDistanceFromPlot	tests/weather.cpp selection	implemented	Resolved definition joins and coastal predicates.
+0x296a4a0	c6::weather::Manager::GetDroughtPlots(id)	tests/weather.cpp weather_queries	implemented	-
+0x296a4f0	c6::weather::Manager::IsDroughtActive	tests/weather.cpp weather_queries	implemented	-
 0x296a530	c6::weather::Manager::IsDroughtRevealed	tests/weather.cpp droughts	implemented	Coastal predicates, damage, visibility and subscribers supplied.
+0x296a780	c6::weather::Manager::GetOneOffByIndex	tests/weather.cpp weather_queries	implemented	-
+0x296a7c0	c6::weather::Manager::GetOneOffByID	tests/weather.cpp weather_queries	implemented	-
+0x296a810	c6::weather::Manager::GetOneOffPlots(id)	tests/weather.cpp weather_queries	implemented	-
+0x296a860	c6::weather::Manager::GetOneOffPlots(site)	tests/weather.cpp weather_queries	implemented	-
 0x296aad0	c6::weather::Manager::SetStormInactive	tests/weather.cpp storms	implemented	Supplied name selection, damage, visibility and subscribers.
 0x296acb0	c6::weather::Manager::SetDroughtInactive	tests/weather.cpp droughts	implemented	Coastal predicates, damage, visibility and subscribers supplied.
 0x296add0	c6::weather::Manager::SetOneOffInactive	tests/weather.cpp one_offs	implemented	Individual damage and full builder side effects supplied.
@@ -31,6 +68,7 @@ rva	implementation	test	status	limits
 0x2970410	c6::weather::Manager::SendNotification(OneOff)	tests/weather.cpp notifications	implemented	Supplied notification definitions, visibility and delivery. Excludes localization.
 0x2970a50	c6::weather::Manager::MoveActiveStorms	tests/weather.cpp storms	implemented	Supplied name selection, damage, visibility and subscribers.
 0x29710f0	c6::weather::Manager::GetNextStormPlot	tests/weather.cpp winds_and_names	implemented	Supplied wind, roster, map and name inputs.
+0x29712d0	c6::weather::Manager::IsTerrainValid(PossibleEvent)	tests/weather.cpp weather_queries	implemented	-
 0x29712e0	c6::weather::Manager::ScoreStormPlot	tests/weather.cpp selection	implemented	Resolved definition joins and coastal predicates.
 0x29713c0	c6::weather::Manager::FindRequiredTilesAroundPlot	tests/weather.cpp footprints	implemented	-
 0x29718f0	c6::weather::Manager::IsFeatureValid	tests/weather.cpp selection	implemented	Resolved definition joins and coastal predicates.
@@ -41,8 +79,30 @@ rva	implementation	test	status	limits
 0x29722a0	c6::weather::Manager::ContinueEvents	tests/weather.cpp continuation	implemented	Initialized managers, roster, definitions and supplied effects.
 0x2972300	c6::weather::Manager::DoActiveOneOffs	tests/weather.cpp one_offs	implemented	Individual damage and full builder side effects supplied.
 0x29724d0	c6::weather::Manager::SendNotifications	tests/weather.cpp notifications	implemented	Supplied notification definitions, visibility and delivery. Excludes localization.
+0x2972da0	c6::weather::StormCandidate::operator()	tests/weather.cpp tile_visitors	implemented	-
+0x2972e90	c6::weather::DroughtCandidate::operator()	tests/weather.cpp tile_visitors	implemented	-
+0x2972f80	c6::weather::DroughtFootprint::operator()	tests/weather.cpp tile_visitors	implemented	-
+0x2973070	c6::weather::OneOffCandidate::operator()	tests/weather.cpp tile_visitors	implemented	-
+0x2973160	c6::weather::OneOffFootprint::operator()	tests/weather.cpp tile_visitors	implemented	-
+0x2973250	c6::weather::InnerDisk::operator()	tests/weather.cpp tile_visitors	implemented	-
+0x2973370	c6::weather::OuterRing::operator()	tests/weather.cpp tile_visitors	implemented	-
 0x2973f90	c6::weather::Storm::GetTurnEndPlot	tests/weather.cpp footprints	implemented	-
+0x2974030	c6::weather::Drought::IsActive	tests/weather.cpp weather_queries	implemented	-
 0x2974040	c6::weather::Drought::GetTurnEndPlot	tests/weather.cpp droughts	implemented	Coastal predicates, damage, visibility and subscribers supplied.
+0x29740e0	c6::weather::OneOff::GetPlots	tests/weather.cpp weather_queries	implemented	-
+0x2974330	c6::climate::StormModel::GetStormByID	tests/weather.cpp weather_queries	implemented	-
+0x2974360	c6::climate::DroughtModel::GetDroughtByID	tests/weather.cpp weather_queries	implemented	-
+0x2974950	c6::climate::StormModel::GetPreviousStormDistanceFromPlot	tests/weather.cpp weather_queries	implemented	-
+0x29749f0	c6::climate::StormModel::GetStormPlots(site)	tests/weather.cpp weather_queries	implemented	Shared map and event definitions.
+0x2974b60	c6::climate::StormModel::IsStormRevealed	tests/weather.cpp weather_queries	implemented	Supplied visibility callback.
+0x2974c10	c6::climate::DroughtModel::IsDroughtRevealed	tests/weather.cpp weather_queries	implemented	Supplied visibility callback.
+0x2974c20	c6::climate::DroughtModel::GetPreviousDroughtDistanceFromPlot	tests/weather.cpp weather_queries	implemented	-
+0x2974c30	c6::weather::Drought::GetCurrentPlot	tests/weather.cpp weather_queries	implemented	-
+0x2974c40	c6::climate::StormModel::HasHexSufferedStorm	tests/weather.cpp weather_queries	implemented	-
+0x2974c50	c6::weather::Drought::GetEndTurn	tests/weather.cpp weather_queries	implemented	-
+0x2974dc0	c6::weather::OneOff::GetType	tests/weather.cpp weather_queries	implemented	-
+0x2974f00	c6::climate::DroughtModel::HaveActiveDrought	tests/weather.cpp rebuild	implemented	-
+0x2974f10	c6::climate::StormModel::HaveActiveStorm	tests/weather.cpp rebuild	implemented	-
 0x2a44760	c6::weather::Manager::GetPlotLatitude	tests/weather.cpp winds_and_names	implemented	Supplied wind, roster, map and name inputs.
 0x2dd39d0	c6::random_events::Manager::RemovePlotYield	tests/weather.cpp yield_drops	implemented	Supplied visibility and report delivery.
 0x2dd3c90	c6::random_events::Manager::ComputePlotYieldDrop	tests/weather.cpp yield_drops	implemented	Supplied visibility and report delivery.

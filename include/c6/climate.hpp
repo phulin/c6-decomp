@@ -20,6 +20,8 @@ namespace c6::skip_turn { struct Manager; }
 namespace c6::stats { struct Stats; }
 namespace c6::plot_yield { struct Rules; }
 
+namespace c6::weather { struct Manager; }
+
 namespace c6::climate {
 
 using Int = std::int32_t;
@@ -84,27 +86,13 @@ struct MapEffects {
     std::function<void(Int operation, skip_turn::Manager&)> abort_mission{};
 };
 
-struct Manager {
+struct ClimateData {
     ResourceClimate& resources;
-    plot_yield::Rules* map = nullptr;
-    // Optional parallel view in dense plot order for roads and terrain.
-    std::span<movement::Plot> movement_plots{};
-    MapEffects effects{};
-
-    // Collections in native definition order. ResourceClimate holds the fuel joins.
-    std::vector<Level> levels{};
-    std::vector<Effect> deforestation_effects{};
-    std::vector<Event> events{};
-    std::vector<CoastalLowland> coastal_types{};
-    std::set<Int> removable_features{}, sea_resources{};
     std::optional<Int> co2_per_degree{};
     std::map<Int, Int> realism_points{};
     Int realism = -1;
-    std::vector<Int> ever_alive{}, ever_alive_majors{};
-    std::vector<const stats::Stats*> alive_barbarians{};
-
+    std::vector<Int> ever_alive_majors{};
     std::vector<Carbon> sequestered{};
-    std::function<void(Int player, Int amount)> report_sequestered{};
     std::array<Int, 64> this_co2{}, last_co2{};
     Int worst_last_co2 = 0, average_last_co2 = 0;
     Int forested_tiles = -1, first_resource_turn = -1, cumulative_points = 0;
@@ -113,12 +101,10 @@ struct Manager {
     Int last_sea_level_points = -1, last_severity = 0;
     bool halt_flood_fertility = false, halt_storm_fertility = false;
     Int fertility_removal_chance = 0;
-    std::vector<Lowland> lowlands{};
-    std::vector<Ice> ice{};
-    std::set<Int> volatile_features{};
     Int tiles_flooded = 0, tiles_submerged = 0;
 
-    void SequesterCarbon(Int player, Int amount, bool major);
+    void Initialize(weather::Manager*);
+    void InitializeLists(weather::Manager*, Int turn);
     [[nodiscard]] Int GetPlayerCarbonSequestered(Int player) const;
     [[nodiscard]] Int GetPlayerResourceConsumption(Int player, Int resource, bool turn) const;
     [[nodiscard]] Int GetPlayerRawResourceConsumption(Int player, Int resource, bool turn) const;
@@ -133,14 +119,232 @@ struct Manager {
     [[nodiscard]] Int GetClimateChangeFromTemperature() const;
     [[nodiscard]] Int GetClimateChangeFromRealism() const;
     [[nodiscard]] Int GetClimateChangeLevel() const;
-    [[nodiscard]] Int GetClimateChangeForLastSeaLevelEvent() const;
-    // Linux XP2 RVA 0x2974520
-    [[nodiscard]] Int GetSeverityForLastSeaLevelEvent() const { return last_severity; }
-    [[nodiscard]] Int GetFloodBarrierCostMultiplier(const plot_yield::Rules&, WorkerCityID,
-        Int per_tile, Int per_sea_level) const;
     [[nodiscard]] Int GetCO2FootprintModifier() const;
     [[nodiscard]] Int GetTotalForestedTiles() const;
-    [[nodiscard]] Int GetTurnFirstResourceConsumed() const;
+    // Linux XP2 RVA 0x2c87e30
+    [[nodiscard]] Int GetTilesFlooded() const { return tiles_flooded; }
+    // Linux XP2 RVA 0x2c87e40
+    [[nodiscard]] Int GetTilesSubmerged() const { return tiles_submerged; }
+    // Linux XP2 RVA 0x29752c0
+    [[nodiscard]] Int GetTurnFirstResourceConsumed() const { return first_resource_turn; }
+    // Linux XP2 RVA 0x29752f0
+    [[nodiscard]] Int GetClimateChangeForLastSeaLevelEvent() const { return last_sea_level_points; }
+    // Linux XP2 RVA 0x2975320
+    [[nodiscard]] Int GetSeverityForLastSeaLevelEvent() const { return last_severity; }
+    // Linux XP2 RVA 0x29753a0
+    [[nodiscard]] bool HaltStormFertility() const { return halt_storm_fertility; }
+    // Linux XP2 RVA 0x2dea550
+    [[nodiscard]] bool HaltFloodFertility() const { return halt_flood_fertility; }
+    // Linux XP2 RVA 0x29753c0
+    [[nodiscard]] Int GetFertilityRemovalChance() const { return fertility_removal_chance; }
+    // Linux XP2 RVA 0x2a13b70
+    [[nodiscard]] const std::array<Int, 4>& GetCO2ByUsageTypeList() const {
+        return resources.co2_by_usage;
+    }
+};
+
+// Non-owning model views share the manager's single set of climate values.
+struct ClimateDataModel {
+    const ClimateData& values;
+    // Linux XP2 RVA 0x2730910
+    [[nodiscard]] const ClimateData& GetValues() const { return values; }
+    // Linux XP2 RVA 0x243d5d0
+    [[nodiscard]] Int GetClimateChangeLevel() const { return values.GetClimateChangeLevel(); }
+    // Linux XP2 RVA 0x2975300
+    [[nodiscard]] Int GetClimateChangeFromRealism() const {
+        return values.GetClimateChangeFromRealism();
+    }
+};
+
+struct AtmosphereModel {
+    const ClimateData& values;
+    // Linux XP2 RVA 0x243d090
+    [[nodiscard]] Int GetPlayerCO2Footprint(Int player, bool turn) const {
+        return values.GetPlayerCO2Footprint(player, turn);
+    }
+    // Linux XP2 RVA 0x2939640
+    [[nodiscard]] Int GetPlayerThisTurnCO2(Int player) const {
+        return values.GetPlayerThisTurnCO2(player);
+    }
+    // Linux XP2 RVA 0x2939670
+    [[nodiscard]] Int GetPlayerLastTurnCO2(Int player) const {
+        return values.GetPlayerLastTurnCO2(player);
+    }
+    // Linux XP2 RVA 0x29396a0
+    [[nodiscard]] Int GetLastTurnWorstCO2() const { return values.GetLastTurnWorstCO2(); }
+    // Linux XP2 RVA 0x29396c0
+    [[nodiscard]] Int GetLastTurnAverageCO2() const { return values.GetLastTurnAverageCO2(); }
+    // Linux XP2 RVA 0x2a13b60
+    [[nodiscard]] Int GetTotalCO2Footprint() const { return values.GetTotalCO2Footprint(); }
+    // Linux XP2 RVA 0x29744a0
+    [[nodiscard]] float GetTemperatureChange() const { return values.GetTemperatureChange(); }
+    // Linux XP2 RVA 0x29743a0
+    [[nodiscard]] Int GetTurnFirstResourceConsumed() const {
+        return values.GetTurnFirstResourceConsumed();
+    }
+    // Linux XP2 RVA 0x29752d0
+    [[nodiscard]] Int GetCO2FootprintModifier() const { return values.GetCO2FootprintModifier(); }
+    // Linux XP2 RVA 0x2975390
+    [[nodiscard]] bool HaltStormFertility() const { return values.HaltStormFertility(); }
+    // Linux XP2 RVA 0x2dea090
+    [[nodiscard]] bool HaltFloodFertility() const { return values.HaltFloodFertility(); }
+    // Linux XP2 RVA 0x29753b0
+    [[nodiscard]] Int GetFertilityRemovalChance() const {
+        return values.GetFertilityRemovalChance();
+    }
+};
+
+struct ResourceModel {
+    const ClimateData& values;
+    // Linux XP2 RVA 0x2a13540
+    [[nodiscard]] const std::array<Int, 4>& GetCO2ByUsageTypeList() const {
+        return values.GetCO2ByUsageTypeList();
+    }
+};
+
+struct SeaLevelModel {
+    const ClimateData& values;
+    // Linux XP2 RVA 0x2c87b70
+    [[nodiscard]] Int GetTilesFlooded() const { return values.GetTilesFlooded(); }
+    // Linux XP2 RVA 0x2c87b80
+    [[nodiscard]] Int GetTilesSubmerged() const { return values.GetTilesSubmerged(); }
+    // Linux XP2 RVA 0x29752e0
+    [[nodiscard]] Int GetClimateChangeForLastSeaLevelEvent() const {
+        return values.GetClimateChangeForLastSeaLevelEvent();
+    }
+    // Linux XP2 RVA 0x2975310
+    [[nodiscard]] Int GetSeverityForLastSeaLevelEvent() const {
+        return values.GetSeverityForLastSeaLevelEvent();
+    }
+};
+
+struct ClimateDataHandler {
+    ClimateData& values;
+    // Linux XP2 RVA 0x2974320
+    [[nodiscard]] ClimateData& EditValues() { return values; }
+    // Linux XP2 RVA 0x2975330
+    void SetClimateChangeForLastSeaLevelEvent(Int value) { values.last_sea_level_points = value; }
+    // Linux XP2 RVA 0x2975360
+    void SetSeverityForLastSeaLevelEvent(Int value) { values.last_severity = value; }
+    void ChangeTilesFlooded(Int delta);
+    void ChangeTilesSubmerged(Int delta);
+};
+
+struct StormModel;
+struct DroughtModel;
+
+struct Manager : ClimateData {
+    explicit Manager(ResourceClimate& fuel, plot_yield::Rules* rules = nullptr,
+                     std::span<movement::Plot> plots = {})
+        : ClimateData{fuel}, map(rules), movement_plots(plots) {}
+
+    plot_yield::Rules* map = nullptr;
+    // Optional parallel view in dense plot order for roads and terrain.
+    std::span<movement::Plot> movement_plots{};
+    MapEffects effects{};
+
+    // Collections in native definition order. ResourceClimate holds the fuel joins.
+    std::vector<Level> levels{};
+    std::vector<Effect> deforestation_effects{};
+    std::vector<Event> events{};
+    std::vector<CoastalLowland> coastal_types{};
+    std::set<Int> removable_features{}, sea_resources{};
+    std::vector<Int> ever_alive{};
+    std::vector<const stats::Stats*> alive_barbarians{};
+    std::function<void(Int player, Int amount)> report_sequestered{};
+    std::vector<Lowland> lowlands{};
+    std::vector<Ice> ice{};
+    std::set<Int> volatile_features{};
+    weather::Manager* weather = nullptr;
+
+    void Initialize(weather::Manager* component);
+    void InitializeLists(Int turn);
+    void Reset();
+    [[nodiscard]] StormModel GetStormModel() const;
+    [[nodiscard]] DroughtModel GetDroughtModel() const;
+    // Linux XP2 RVA 0x2730900
+    [[nodiscard]] ClimateDataModel GetClimateModel() const { return {*this}; }
+    // Linux XP2 RVA 0x2c87b90
+    [[nodiscard]] AtmosphereModel GetAtmosphereModel() const { return {*this}; }
+    // Linux XP2 RVA 0x2a13520
+    [[nodiscard]] ResourceModel GetResourceModel() const { return {*this}; }
+    // Linux XP2 RVA 0x2c87b40
+    [[nodiscard]] SeaLevelModel GetSeaLevelModel() const { return {*this}; }
+    // Linux XP2 RVA 0x2730cc0
+    [[nodiscard]] const ClimateData& GetValues() const { return GetClimateModel().GetValues(); }
+
+    // Linux XP2 RVA 0x2430380
+    [[nodiscard]] Int GetClimateChangeLevel() const {
+        return GetClimateModel().GetClimateChangeLevel();
+    }
+    // Linux XP2 RVA 0x2974490
+    [[nodiscard]] Int GetClimateChangeFromRealism() const {
+        return GetClimateModel().GetClimateChangeFromRealism();
+    }
+    // Linux XP2 RVA 0x242d2e0
+    [[nodiscard]] Int GetPlayerCO2Footprint(Int player, bool turn) const {
+        return GetAtmosphereModel().GetPlayerCO2Footprint(player, turn);
+    }
+    // Linux XP2 RVA 0x2939330
+    [[nodiscard]] Int GetPlayerThisTurnCO2(Int player) const {
+        return GetAtmosphereModel().GetPlayerThisTurnCO2(player);
+    }
+    // Linux XP2 RVA 0x2939350
+    [[nodiscard]] Int GetPlayerLastTurnCO2(Int player) const {
+        return GetAtmosphereModel().GetPlayerLastTurnCO2(player);
+    }
+    // Linux XP2 RVA 0x2939370
+    [[nodiscard]] Int GetLastTurnWorstCO2() const {
+        return GetAtmosphereModel().GetLastTurnWorstCO2();
+    }
+    // Linux XP2 RVA 0x2939390
+    [[nodiscard]] Int GetLastTurnAverageCO2() const {
+        return GetAtmosphereModel().GetLastTurnAverageCO2();
+    }
+    // Linux XP2 RVA 0x2a13500
+    [[nodiscard]] Int GetTotalCO2Footprint() const {
+        return GetAtmosphereModel().GetTotalCO2Footprint();
+    }
+    // Linux XP2 RVA 0x29746f0
+    [[nodiscard]] float GetTemperatureChange() const {
+        return GetAtmosphereModel().GetTemperatureChange();
+    }
+    // Linux XP2 RVA 0x29743f0
+    [[nodiscard]] Int GetCO2FootprintModifier() const {
+        return GetAtmosphereModel().GetCO2FootprintModifier();
+    }
+    // Linux XP2 RVA 0x2974ab0
+    [[nodiscard]] bool HaltStormFertility() const {
+        return GetAtmosphereModel().HaltStormFertility();
+    }
+    // Linux XP2 RVA 0x2974b30
+    [[nodiscard]] Int GetFertilityRemovalChance() const {
+        return GetAtmosphereModel().GetFertilityRemovalChance();
+    }
+    // Linux XP2 RVA 0x2974420
+    [[nodiscard]] Int GetClimateChangeForLastSeaLevelEvent() const {
+        return GetSeaLevelModel().GetClimateChangeForLastSeaLevelEvent();
+    }
+    // Linux XP2 RVA 0x2974520
+    [[nodiscard]] Int GetSeverityForLastSeaLevelEvent() const {
+        return GetSeaLevelModel().GetSeverityForLastSeaLevelEvent();
+    }
+    // Linux XP2 RVA 0x2974580
+    void SetClimateChangeForLastSeaLevelEvent(Int value) {
+        ClimateDataHandler{*this}.SetClimateChangeForLastSeaLevelEvent(value);
+    }
+    // Linux XP2 RVA 0x2974590
+    void SetSeverityForLastSeaLevelEvent(Int value) {
+        ClimateDataHandler{*this}.SetSeverityForLastSeaLevelEvent(value);
+    }
+    // Linux XP2 RVA 0x2df1f60
+    void ChangeTilesFlooded(Int delta) { ClimateDataHandler{*this}.ChangeTilesFlooded(delta); }
+    // Linux XP2 RVA 0x2df1f80
+    void ChangeTilesSubmerged(Int delta) { ClimateDataHandler{*this}.ChangeTilesSubmerged(delta); }
+
+    void SequesterCarbon(Int player, Int amount, bool major);
+    [[nodiscard]] Int GetFloodBarrierCostMultiplier(const plot_yield::Rules&, WorkerCityID,
+        Int per_tile, Int per_sea_level) const;
     [[nodiscard]] Int GetCurrentTurnDeforestationPoints();
     void DoTurn(Int turn, std::span<const Int> alive_majors, Int setting);
 
@@ -152,8 +356,6 @@ struct Manager {
     [[nodiscard]] Int GetCoastalLowlandType(Int plot) const;
     [[nodiscard]] bool IsFlooded(Int plot) const;
     [[nodiscard]] bool IsSubmerged(Int plot) const;
-    void ChangeTilesFlooded(Int delta);
-    void ChangeTilesSubmerged(Int delta);
     void SetFlooded(Int plot, bool value);
     void SetProtected(Int plot, bool value);
     void SetSubmerged(Int plot, bool value);

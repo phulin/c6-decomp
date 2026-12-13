@@ -9,6 +9,8 @@
 #include <string>
 #include <vector>
 
+namespace c6::builder { struct World; }
+
 namespace c6::weather {
 
 using random_events::Damage;
@@ -32,6 +34,12 @@ struct Drought {
     bool active = true;
     // Projection into the shared plot-yield manager, assigned at registration.
     std::optional<std::size_t> yield_index{};
+    // Linux XP2 RVA 0x2974030
+    [[nodiscard]] bool IsActive() const { return active; }
+    // Linux XP2 RVA 0x2974c30
+    [[nodiscard]] Id GetCurrentPlot() const { return current_plot; }
+    // Linux XP2 RVA 0x2974c50
+    [[nodiscard]] Id GetEndTurn() const { return end_turn; }
     [[nodiscard]] Id GetTurnEndPlot() const;
 };
 
@@ -39,6 +47,10 @@ struct OneOff {
     Id type, start_turn, start_plot, severity;
     std::vector<Id> plots{};
     std::string name{};
+    // Linux XP2 RVA 0x2974dc0
+    [[nodiscard]] Id GetType() const { return type; }
+    // Linux XP2 RVA 0x29740e0
+    [[nodiscard]] const std::vector<Id>& GetPlots() const { return plots; }
 };
 
 struct Wind {
@@ -93,10 +105,41 @@ struct Manager {
     std::map<Id, std::string> city_names{}, continent_names{}; // By plot.
     Effects effects{};
 
+    [[nodiscard]] const Storm* GetStormByID(Id id) const;
+    [[nodiscard]] const Drought* GetDroughtByID(Id id) const;
+    [[nodiscard]] const OneOff* GetOneOffByID(Id id) const;
+    [[nodiscard]] const Storm* GetStormByIndex(Id index) const;
+    [[nodiscard]] const Drought* GetDroughtByIndex(Id index) const;
+    [[nodiscard]] const OneOff* GetOneOffByIndex(Id index) const;
+    [[nodiscard]] const Storm* GetActiveStormByIndex(Id index) const;
+    [[nodiscard]] const Drought* GetActiveDroughtByIndex(Id index) const;
+    [[nodiscard]] Id GetNumStorms() const;
+    [[nodiscard]] Id GetNumStorms(Id type, Id severity) const;
+    [[nodiscard]] Id GetNumDroughts() const;
+    [[nodiscard]] Id GetNumDroughts(Id type, Id severity) const;
+    [[nodiscard]] Id GetNumActiveStorms() const;
+    [[nodiscard]] Id GetNumActiveStorms(Id type, Id severity) const;
+    [[nodiscard]] Id GetNumActiveDroughts() const;
+    [[nodiscard]] Id GetNumActiveDroughts(Id type, Id severity) const;
+    [[nodiscard]] Id GetFirstActiveStorm() const;
+    [[nodiscard]] Id GetNextActiveStorm(Id id) const;
+    [[nodiscard]] Id GetFirstActiveDrought() const;
+    [[nodiscard]] Id GetNextActiveDrought(Id id) const;
+    [[nodiscard]] bool IsDroughtActive(Id id) const;
     [[nodiscard]] bool HaveActiveStorm() const;
     [[nodiscard]] bool HaveActiveDrought() const;
     [[nodiscard]] std::vector<Id> GetStormPlots(const Storm&) const;
+    Id GetStormPlots(Id id, std::vector<Id>& out) const;
+    Id GetDroughtPlots(const Drought&, std::vector<Id>& out) const;
+    Id GetDroughtPlots(Id id, std::vector<Id>& out) const;
+    Id GetOneOffPlots(const OneOff&, std::vector<Id>& out) const;
+    Id GetOneOffPlots(Id id, std::vector<Id>& out) const;
     [[nodiscard]] const Storm* GetActiveStormAtPlot(Id plot) const;
+    [[nodiscard]] const Drought* GetActiveDroughtAtPlot(Id plot) const;
+    [[nodiscard]] Id GetActiveStormIDAtPlot(Id plot) const;
+    [[nodiscard]] Id GetActiveDroughtIDAtPlot(Id plot) const;
+    [[nodiscard]] Id GetActiveStormTypeAtPlot(Id plot) const;
+    [[nodiscard]] Id GetActiveDroughtTypeAtPlot(Id plot) const;
     [[nodiscard]] Id GetPreviousStormDistanceFromPlot(Id plot) const;
     [[nodiscard]] Id GetPreviousDroughtDistanceFromPlot(Id plot) const;
     [[nodiscard]] bool IsStormRevealed(const Storm&, Id player) const;
@@ -107,6 +150,10 @@ struct Manager {
     void SetOneOffInactive(Id id);
 
     [[nodiscard]] bool IsTerrainValid(Id type, Id terrain) const;
+    // Linux XP2 RVA 0x29712d0
+    [[nodiscard]] bool IsTerrainValid(const PossibleEvent& event, Id terrain) const {
+        return IsTerrainValid(event.type, terrain);
+    }
     [[nodiscard]] bool IsFeatureValid(Id type, Id feature) const;
     [[nodiscard]] bool IsValidDroughtTile(Id type, Id plot) const;
     [[nodiscard]] bool IsValidOneOffTile(Id type, Id plot) const;
@@ -143,4 +190,107 @@ struct Manager {
     void ContinueEvents(Id turn, Random&);
 };
 
+// Tile predicates and visitors retained by the footprint search.
+struct StormCandidate {
+    const Manager& weather;
+    Id type;
+    [[nodiscard]] bool operator()(Id plot) const;
+};
+
+struct DroughtCandidate {
+    const Manager& weather;
+    Id type;
+    [[nodiscard]] bool operator()(Id plot) const;
+};
+
+struct DroughtFootprint {
+    const Manager& weather;
+    const Drought& site;
+    [[nodiscard]] bool operator()(Id plot) const;
+};
+
+struct OneOffCandidate {
+    const Manager& weather;
+    Id type;
+    [[nodiscard]] bool operator()(Id plot) const;
+};
+
+struct OneOffFootprint {
+    const Manager& weather;
+    const OneOff& site;
+    [[nodiscard]] bool operator()(Id plot) const;
+};
+
+struct InnerDisk {
+    std::vector<bool>& eligible;
+    std::vector<Id>& plots;
+    const std::function<bool(Id)>& valid;
+    void operator()(const Map::Plot* tile) const;
+};
+
+struct OuterRing {
+    std::vector<bool>& eligible;
+    std::vector<Id>& plots;
+    const std::function<bool(Id)>& valid;
+    void operator()(const Map::Plot* tile) const;
+};
+
 } // namespace c6::weather
+
+namespace c6::climate {
+
+struct StormModel {
+    const weather::Manager& values;
+    // Linux XP2 RVA 0x2974330
+    [[nodiscard]] const weather::Storm* GetStormByID(Int id) const {
+        return values.GetStormByID(id);
+    }
+    // Linux XP2 RVA 0x2974f10
+    [[nodiscard]] bool HaveActiveStorm() const { return values.HaveActiveStorm(); }
+    // Linux XP2 RVA 0x213d1e0
+    [[nodiscard]] const weather::Storm* GetActiveStormAtPlot(Int plot) const {
+        return values.GetActiveStormAtPlot(plot);
+    }
+    // Linux XP2 RVA 0x29749f0
+    [[nodiscard]] std::vector<Int> GetStormPlots(const weather::Storm& site) const {
+        return values.GetStormPlots(site);
+    }
+    // Linux XP2 RVA 0x2974950
+    [[nodiscard]] Int GetPreviousStormDistanceFromPlot(Int plot) const {
+        return values.GetPreviousStormDistanceFromPlot(plot);
+    }
+    // Linux XP2 RVA 0x2974b60
+    [[nodiscard]] bool IsStormRevealed(const weather::Storm& site, Int player) const {
+        return values.IsStormRevealed(site, player);
+    }
+    // Linux XP2 RVA 0x2974c40
+    [[nodiscard]] bool HasHexSufferedStorm(Int plot) const {
+        return values.HasHexSufferedStorm(plot);
+    }
+};
+
+struct DroughtModel {
+    const weather::Manager& values;
+    // Linux XP2 RVA 0x2974360
+    [[nodiscard]] const weather::Drought* GetDroughtByID(Int id) const {
+        return values.GetDroughtByID(id);
+    }
+    // Linux XP2 RVA 0x2974f00
+    [[nodiscard]] bool HaveActiveDrought() const { return values.HaveActiveDrought(); }
+    // Linux XP2 RVA 0x21d5d40
+    [[nodiscard]] Int GetActiveDroughtTypeAtPlot(Int plot) const {
+        return values.GetActiveDroughtTypeAtPlot(plot);
+    }
+    // Linux XP2 RVA 0x2974c20
+    [[nodiscard]] Int GetPreviousDroughtDistanceFromPlot(Int plot) const {
+        return values.GetPreviousDroughtDistanceFromPlot(plot);
+    }
+    // Linux XP2 RVA 0x2974c10
+    [[nodiscard]] bool IsDroughtRevealed(const weather::Drought& site, Int player) const {
+        return values.IsDroughtRevealed(site, player);
+    }
+    [[nodiscard]] bool IsDroughtRelatedImprovement(Int type, Int improvement,
+                                                   const builder::World& rules) const;
+};
+
+} // namespace c6::climate

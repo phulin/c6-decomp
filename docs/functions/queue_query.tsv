@@ -18,5 +18,4 @@ rva	implementation	test	status	limits
 0x2955370	c6::BuildingCosts::EraIndex	tests/production.cpp CheckBuildingCosts	implemented	Era type index specialization. Uses loaded Era rows.
 0x296c4c0	c6::climate::Manager::GetFloodBarrierCostMultiplier	tests/wonders.cpp coastal_sites	implemented	Bind the city's map, ownership records and climate manager.
 0x2972c50	c6::CoastalBuildingCost::operator()	tests/wonders.cpp coastal_sites	implemented	Live plot and lowland manager.
-0x2974520	c6::climate::Manager::GetSeverityForLastSeaLevelEvent	tests/wonders.cpp coastal_sites	implemented	Delegation through the native model layers collapsed into the shared severity field.
 0x2b2bed0	c6::BuildingCosts::GetProductionRate	tests/production.cpp CheckBuildingCosts	implemented	Configuration start era and production rates in StartEra order.

@@ -10,6 +10,15 @@ Supply event definitions with terrain, feature, yield, damage and improvement jo
 
 Optional subscribers receive immediate notifications, reports, feature and improvement changes, yield changes and per-player damage. Bind the damage callee when a successful damage roll is possible. The callee receives the same gameplay RNG. Keep definition arrays and roster views stable during callbacks and do not modify the weather collections from subscribers. Site IDs index append-only collections. A triggered drought projects its plots and active flag into the yield map and stores that index for expiry. Keep the projected rows in place.
 
+## Weather history and active lists
+
+Bind the weather component to the [climate manager](climate.md) before requesting its storm and drought models. Both use this weather history. Supply the builder world when testing an event's pillaged improvement types. Calling either model getter without the component is a simulation setup error.
+
+* Active lists contain indices into the full history. A list rebuild walks each history in insertion order. Storms and droughts keep their active flags. A one-off requires a definition and a signed 32-bit `start_turn + duration` strictly greater than `turn + 1`. This rebuild uses raw definition duration.
+* First and next return the listed ID, with -1 for an absent entry or successor. An active index resolves the listed ID before returning a site. Unfiltered active counts use list size. Filtered counts skip missing records and match exact type and severity, even when an inactive site remains in a supplied list.
+* Plot queries take the first matching active footprint. A storm computes its footprint from the current plot. Droughts require an active flag and use their stored plots. Plot-list lookups by ID clear the output on a missing record. The drought and one-off copies preserve duplicates and order.
+* The inner-disk visitor records each eligibility result and appends only accepted plot indices. The outer-ring visitor records both arrays in full. The ring search can then distinguish invalid positions from a clipped map edge.
+
 ## Selection and lifetime
 
 * A supplied plot bypasses scoring if the center passes the operator's predicate. Otherwise positive scores admit plots in ascending index order. Choice uses the 16-bit candidate count, ignoring the relative scores. A storm with fewer than three hexes asks for zero required tiles and cannot start automatically. Three through eighteen ask for one, and larger storms ask for two.
@@ -23,4 +32,4 @@ Optional subscribers receive immediate notifications, reports, feature and impro
 
 [Function records](functions/weather.tsv) link the [direct checks](../tests/weather.cpp) to Linux XP2 build 15296837, SHA-256 `a0b6611f45ed28fa7bf6e18d608cafddbdd5b1c20cfd880cb50937af731c1faa`. The local research under `c6-re/evidence/linux` includes the round random-event trigger and storm exports, positive-storm lifetime, model and dependencies, and drought-dependency-source1 through source4. Disassembly clarifies the different selectors at `0x264cda0` and `0x263ce80`, the copied storm at `0x296d2fe`, the one-off effects at `0x296faf0`, notification grouping and flushing at `0x2970410` and `0x29724d0`, and yield removal at `0x2dd39d0–0x2dd3dcc`.
 
-Tests use synthetic maps, definitions, callback effects and fixed RNG states. No live engine or recorded end-state comparison was run. Full damage and builder bookkeeping, city filtering inside FindClosest, visibility state, name tables, localization and report delivery remain supplied or outside this component. Notification tests check gameplay payloads and recipients. Presentation and logging are excluded.
+The active-list queries and counts follow the matching ELF at `0x29691f0–0x296a894`. The operator-specific predicates and visitors are at `0x2972da0–0x29733b8`. The direction label lookup at `0x29719e0` is presentation-only and excluded. Tests use synthetic maps, definitions, callback effects and fixed RNG states. No live engine or recorded end-state comparison was run. Full damage and builder bookkeeping, city filtering inside FindClosest, visibility state, name tables, localization and report delivery remain supplied or outside this component. Notification tests check gameplay payloads and recipients. Presentation and logging are excluded.

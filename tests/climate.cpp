@@ -34,6 +34,114 @@ struct Fixture {
     }
 };
 
+void models() {
+    Fixture f;
+    auto& c = f.climate;
+    const auto climate = c.GetClimateModel();
+    const auto air = c.GetAtmosphereModel();
+    const auto sea = c.GetSeaLevelModel();
+    const auto fuel = c.GetResourceModel();
+    climate::ClimateDataHandler handler{c};
+    auto& data = handler.EditValues();
+    check(&data == &c.GetValues() && &data == &climate.GetValues() &&
+          &fuel.GetCO2ByUsageTypeList() == &f.resources.co2_by_usage &&
+          &data.GetCO2ByUsageTypeList() == &fuel.GetCO2ByUsageTypeList(), "model storage identity");
+
+    f.resources.ConsumeResource(2, 1, 3, 0, true);
+    f.resources.ResetPlayerTurnResourceConsumption(2);
+    f.resources.ConsumeResource(2, 1, 1, 0, true);
+    check(air.GetPlayerCO2Footprint(2, false) == 8 && air.GetPlayerCO2Footprint(2, true) == 2 &&
+          data.GetPlayerCO2Footprint(2, true) == 2 && c.GetPlayerCO2Footprint(2, false) == 8 &&
+          c.GetPlayerCO2Footprint(7, true) == 0, "player and turn argument forwarding");
+    data.co2_modifier = 25;
+    data.co2_per_degree = 20000;
+    data.realism = 2;
+    data.realism_points[2] = 3;
+    check(data.GetCO2FootprintModifier() == 25 && air.GetCO2FootprintModifier() == 25 &&
+          c.GetCO2FootprintModifier() == 25 && data.GetTotalCO2Footprint() == 10 &&
+          air.GetTotalCO2Footprint() == 10 && c.GetTotalCO2Footprint() == 10, "modified emissions");
+    check(data.GetTemperatureChange() == 0.5f && air.GetTemperatureChange() == 0.5f &&
+          c.GetTemperatureChange() == 0.5f && climate.GetClimateChangeFromRealism() == 3 &&
+          data.GetClimateChangeFromRealism() == 3 && c.GetClimateChangeFromRealism() == 3 &&
+          climate.GetClimateChangeLevel() == 4 && data.GetClimateChangeLevel() == 4 &&
+          c.GetClimateChangeLevel() == 4, "realism and temperature read through live models");
+
+    data.first_resource_turn = 3;
+    data.this_co2[63] = -7;
+    data.last_co2[63] = 12;
+    data.worst_last_co2 = 16;
+    data.average_last_co2 = -2;
+    check(air.GetTurnFirstResourceConsumed() == 3 && data.GetTurnFirstResourceConsumed() == 3 &&
+          c.GetPlayerThisTurnCO2(63) == -7 && air.GetPlayerThisTurnCO2(63) == -7 &&
+          data.GetPlayerThisTurnCO2(63) == -7 && c.GetPlayerLastTurnCO2(63) == 12 &&
+          air.GetPlayerLastTurnCO2(63) == 12 && data.GetPlayerLastTurnCO2(63) == 12,
+          "last player slot and independent snapshots");
+    check(c.GetLastTurnWorstCO2() == 16 && air.GetLastTurnWorstCO2() == 16 &&
+          data.GetLastTurnWorstCO2() == 16 && c.GetLastTurnAverageCO2() == -2 &&
+          air.GetLastTurnAverageCO2() == -2 && data.GetLastTurnAverageCO2() == -2,
+          "signed summary values");
+
+    handler.SetClimateChangeForLastSeaLevelEvent(5);
+    handler.SetSeverityForLastSeaLevelEvent(1);
+    check(data.GetClimateChangeForLastSeaLevelEvent() == 5 &&
+          data.GetSeverityForLastSeaLevelEvent() == 1, "handler writes");
+    c.SetClimateChangeForLastSeaLevelEvent(7);
+    c.SetSeverityForLastSeaLevelEvent(2);
+    check(sea.GetClimateChangeForLastSeaLevelEvent() == 7 &&
+          c.GetClimateChangeForLastSeaLevelEvent() == 7 &&
+          sea.GetSeverityForLastSeaLevelEvent() == 2 && c.GetSeverityForLastSeaLevelEvent() == 2,
+          "sea level reads after manager writes");
+    handler.ChangeTilesFlooded(std::numeric_limits<int>::max());
+    handler.ChangeTilesSubmerged(6);
+    c.ChangeTilesFlooded(1);
+    c.ChangeTilesSubmerged(-2);
+    check(data.GetTilesFlooded() == std::numeric_limits<int>::min() &&
+          sea.GetTilesFlooded() == data.GetTilesFlooded() && data.GetTilesSubmerged() == 4 &&
+          sea.GetTilesSubmerged() == 4, "tile counters wrap independently");
+    data.halt_storm_fertility = true;
+    data.fertility_removal_chance = 135;
+    check(!air.HaltFloodFertility() && !data.HaltFloodFertility() && air.HaltStormFertility() &&
+          data.HaltStormFertility() && c.HaltStormFertility() && c.GetFertilityRemovalChance() == 135 &&
+          air.GetFertilityRemovalChance() == 135 && data.GetFertilityRemovalChance() == 135,
+          "independent fertility flags and unclamped chance");
+}
+
+void initialize() {
+    Fixture f;
+    auto& c = f.climate;
+    auto& data = climate::ClimateDataHandler{c}.EditValues();
+    c.lowlands.push_back({3, 1, true, true});
+    c.AddIce(0, 2);
+    c.this_co2.fill(7);
+    c.last_co2.fill(1);
+    c.worst_last_co2 = c.average_last_co2 = 4;
+    c.first_resource_turn = c.forested_tiles = c.cumulative_points = c.co2_modifier = 2;
+    c.deforestation_type = c.next_ice_loss_turns = c.next_sea_level_turns = 6;
+    c.last_sea_level_points = c.last_severity = c.fertility_removal_chance = 3;
+    c.halt_flood_fertility = c.halt_storm_fertility = true;
+    c.tiles_flooded = c.tiles_submerged = 1;
+    f.resources.ConsumeResource(2, 1, 3, 0, true);
+    c.SequesterCarbon(2, 1, true);
+    data.Initialize(nullptr);
+    check(c.this_co2 == std::array<int, 64>{} && c.last_co2 == c.this_co2 &&
+          !c.worst_last_co2 && !c.average_last_co2 && f.resources.consumed.empty() &&
+          f.resources.co2_by_usage == std::array<int, 4>{} && c.sequestered.empty(),
+          "clear both snapshots, usage and accounting");
+    check(c.first_resource_turn == -1 && c.forested_tiles == -1 && !c.cumulative_points &&
+          !c.co2_modifier && c.deforestation_type == -1 && c.next_ice_loss_turns == -1 &&
+          c.next_sea_level_turns == -1 && c.last_sea_level_points == -1 && !c.last_severity &&
+          !c.halt_flood_fertility && !c.halt_storm_fertility && !c.fertility_removal_chance &&
+          !c.tiles_flooded && !c.tiles_submerged, "fresh climate fields");
+    check(c.IsFlooded(1) && c.IsSubmerged(1) && c.GetIceLossEvent(0) == 2 &&
+          f.resources.definitions.size() == 1 && c.ever_alive_majors.size() == 3,
+          "map, rules and roster survive climate initialization");
+    f.resources.co2_by_usage.fill(1);
+    c.this_co2[2] = 1;
+    data.InitializeLists(nullptr, 6);
+    check(f.resources.co2_by_usage == std::array<int, 4>{} && c.this_co2[2] == 1,
+          "list rebuild leaves emissions snapshots intact");
+}
+
 void consumption() {
     ResourceClimate r{};
     Manager c{r};
@@ -390,6 +498,8 @@ void sea_level() {
 
 int main() {
     try {
+        models();
+        initialize();
         consumption();
         temperature();
         deforestation();

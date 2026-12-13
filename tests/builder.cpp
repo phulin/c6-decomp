@@ -1,3 +1,4 @@
+#include "c6/weather.hpp"
 #include "c6/player_grants.hpp"
 #include "c6/builder.hpp"
 #include "c6/luxury.hpp"
@@ -244,6 +245,15 @@ void requests() {
     check(!m.CanStart(request, {}, true), "fallout before preview");
     f.tile.fallout = false;
     f.w.drought_improvements[3] = {plantation};
+    ResourceClimate fuel{};
+    climate::Manager climate{fuel, &f.yields};
+    random_events::Manager events{climate};
+    weather::Manager weather{events};
+    climate.Initialize(&weather);
+    const auto drought = climate.GetDroughtModel();
+    check(drought.IsDroughtRelatedImprovement(3, plantation, f.w) &&
+          !drought.IsDroughtRelatedImprovement(3, farm, f.w) &&
+          !drought.IsDroughtRelatedImprovement(9, plantation, f.w), "drought model uses builder rules");
     f.yields.climate.droughts.push_back(py::Drought{3, true, {f.p.index}});
     check(f.w.IsDroughtRelatedImprovement(3, plantation) && !f.w.IsDroughtRelatedImprovement(9, plantation)
           && !m.CanStart(request) && m.CanStart(request, {}, true) && m.CanStart(f.request(hash)),

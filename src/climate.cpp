@@ -6,6 +6,7 @@
 #include "c6/teleport_operations.hpp"
 #include "c6/terrain.hpp"
 #include "c6/trade.hpp"
+#include "c6/weather.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -48,6 +49,77 @@ plot_yield::Plot& map_tile(Manager& climate, Int index) {
 }
 } // namespace
 
+// Linux XP2 RVA 0x2968950
+void ClimateData::InitializeLists(weather::Manager* weather, Int turn) {
+    if (weather) {
+        weather->active_storms.clear();
+        for (Int i = 0; i < std::ssize(weather->storms); ++i) {
+            if (weather->storms[i].active) weather->active_storms.push_back(i);
+        }
+        weather->active_droughts.clear();
+        for (Int i = 0; i < std::ssize(weather->droughts); ++i) {
+            if (weather->droughts[i].active) weather->active_droughts.push_back(i);
+        }
+        weather->active_one_offs.clear();
+        const auto next = narrow(Wide{turn} + 1);
+        for (Int i = 0; i < std::ssize(weather->one_offs); ++i) {
+            const auto& site = weather->one_offs[i];
+            const auto* row = random_events::detail::find_event(weather->events, site.type);
+            if (row && narrow(Wide{site.start_turn} + row->duration) > next)
+                weather->active_one_offs.push_back(i);
+        }
+        // The yield manager holds a projection of these same drought records.
+        if (auto* map = weather->events.climate.map) {
+            auto& rows = map->climate.droughts;
+            rows.clear();
+            for (auto& site : weather->droughts) {
+                site.yield_index = rows.size();
+                rows.push_back(plot_yield::Drought{site.type, site.active, site.plots});
+            }
+        }
+    }
+    resources.co2_by_usage.fill(0);
+}
+
+// Linux XP2 RVA 0x29686e0
+void ClimateData::Initialize(weather::Manager* weather) {
+    resources.consumed.clear();
+    sequestered.clear();
+    last_sea_level_points = -1;
+    last_severity = tiles_flooded = tiles_submerged = 0;
+    forested_tiles = first_resource_turn = -1;
+    cumulative_points = co2_modifier = 0;
+    deforestation_type = next_ice_loss_turns = next_sea_level_turns = -1;
+    halt_flood_fertility = halt_storm_fertility = false;
+    fertility_removal_chance = 0;
+    this_co2.fill(0);
+    last_co2.fill(0);
+    worst_last_co2 = average_last_co2 = 0;
+    if (weather) {
+        weather->storms.clear();
+        weather->droughts.clear();
+        weather->one_offs.clear();
+    }
+    // With no one-offs left the current game turn cannot affect the result.
+    InitializeLists(weather, 0);
+}
+
+// Linux XP2 RVA 0x296b0e0
+void Manager::Initialize(weather::Manager* component) {
+    weather = component;
+    ClimateDataHandler{*this}.EditValues().Initialize(weather);
+}
+
+// Linux XP2 RVA 0x296b110
+void Manager::Reset() {
+    Initialize(weather);
+}
+
+// Linux XP2 RVA 0x2972150
+void Manager::InitializeLists(Int turn) {
+    ClimateDataHandler{*this}.EditValues().InitializeLists(weather, turn);
+}
+
 // Linux XP2 RVA 0x296c380
 void Manager::SequesterCarbon(Int player, Int amount, bool major) {
     if (!major) return;
@@ -58,13 +130,13 @@ void Manager::SequesterCarbon(Int player, Int amount, bool major) {
 }
 
 // Linux XP2 RVA 0x2969010
-Int Manager::GetPlayerCarbonSequestered(Int player) const {
+Int ClimateData::GetPlayerCarbonSequestered(Int player) const {
     const auto row = std::ranges::find(sequestered, player, &Carbon::owner);
     return row == sequestered.end() ? 0 : row->amount;
 }
 
 // Linux XP2 RVA 0x2968f90
-Int Manager::GetPlayerResourceConsumption(Int player, Int resource, bool turn) const {
+Int ClimateData::GetPlayerResourceConsumption(Int player, Int resource, bool turn) const {
     for (const auto& row : resources.consumed) {
         if (row.owner == player && row.resource == resource)
             return (turn ? row.turn_weighted_q8 : row.weighted_q8) >> 8;
@@ -73,7 +145,7 @@ Int Manager::GetPlayerResourceConsumption(Int player, Int resource, bool turn) c
 }
 
 // Linux XP2 RVA 0x2969060
-Int Manager::GetPlayerRawResourceConsumption(Int player, Int resource, bool turn) const {
+Int ClimateData::GetPlayerRawResourceConsumption(Int player, Int resource, bool turn) const {
     for (const auto& row : resources.consumed) {
         if (row.owner == player && row.resource == resource)
             return (turn ? row.turn_amount_q8 : row.amount_q8) >> 8;
@@ -82,7 +154,7 @@ Int Manager::GetPlayerRawResourceConsumption(Int player, Int resource, bool turn
 }
 
 // Linux XP2 RVA 0x29690e0
-Int Manager::GetPlayerResourceCO2Footprint(Int player, Int resource, bool turn) const {
+Int ClimateData::GetPlayerResourceCO2Footprint(Int player, Int resource, bool turn) const {
     const auto row = resources.definitions.find(resource);
     if (row == resources.definitions.end()) return 0;
     const auto amount = GetPlayerResourceConsumption(player, resource, turn);
@@ -90,7 +162,7 @@ Int Manager::GetPlayerResourceCO2Footprint(Int player, Int resource, bool turn) 
 }
 
 // Linux XP2 RVA 0x2968e30
-Int Manager::GetPlayerCO2Footprint(Int player, bool turn) const {
+Int ClimateData::GetPlayerCO2Footprint(Int player, bool turn) const {
     std::uint64_t total = 0;
     for (const auto& [resource, fuel] : resources.definitions) {
         total += emissions(GetPlayerResourceConsumption(player, resource, turn), fuel);
@@ -101,32 +173,32 @@ Int Manager::GetPlayerCO2Footprint(Int player, bool turn) const {
 }
 
 // Linux XP2 RVA 0x2939650
-Int Manager::GetPlayerThisTurnCO2(Int player) const {
+Int ClimateData::GetPlayerThisTurnCO2(Int player) const {
     return this_co2.at(player);
 }
 
 // Linux XP2 RVA 0x2939680
-Int Manager::GetPlayerLastTurnCO2(Int player) const {
+Int ClimateData::GetPlayerLastTurnCO2(Int player) const {
     return last_co2.at(player);
 }
 
 // Linux XP2 RVA 0x29396b0
-Int Manager::GetLastTurnWorstCO2() const {
+Int ClimateData::GetLastTurnWorstCO2() const {
     return worst_last_co2;
 }
 
 // Linux XP2 RVA 0x29396d0
-Int Manager::GetLastTurnAverageCO2() const {
+Int ClimateData::GetLastTurnAverageCO2() const {
     return average_last_co2;
 }
 
-// Linux XP2 RVA 0x29743f0
-Int Manager::GetCO2FootprintModifier() const {
+// Linux XP2 RVA 0x2973ee0
+Int ClimateData::GetCO2FootprintModifier() const {
     return co2_modifier;
 }
 
 // Linux XP2 RVA 0x2968c50
-Int Manager::GetTotalCO2Footprint() const {
+Int ClimateData::GetTotalCO2Footprint() const {
     Wide total = 0;
     for (const auto id : ever_alive_majors) total += GetPlayerCO2Footprint(id, false);
     const Int percent = narrow(100LL + GetCO2FootprintModifier());
@@ -134,42 +206,32 @@ Int Manager::GetTotalCO2Footprint() const {
 }
 
 // Linux XP2 RVA 0x2968b90
-float Manager::GetTemperatureChange() const {
+float ClimateData::GetTemperatureChange() const {
     if (!co2_per_degree || *co2_per_degree < 1000) return 0;
     return static_cast<float>(GetTotalCO2Footprint()) / static_cast<float>(*co2_per_degree / 1000);
 }
 
 // Linux XP2 RVA 0x2968b60
-Int Manager::GetClimateChangeFromTemperature() const {
+Int ClimateData::GetClimateChangeFromTemperature() const {
     const float change = GetTemperatureChange();
     // FixedPointT<8>(float).AsInt() retains the low 24 bits of the floor.
     return narrow(Wide{truncate(std::floor(change + change))} * 256) >> 8;
 }
 
 // Linux XP2 RVA 0x2968b20
-Int Manager::GetClimateChangeFromRealism() const {
+Int ClimateData::GetClimateChangeFromRealism() const {
     const auto row = realism_points.find(realism);
     return row == realism_points.end() ? 0 : row->second;
 }
 
 // Linux XP2 RVA 0x2968b00
-Int Manager::GetClimateChangeLevel() const {
+Int ClimateData::GetClimateChangeLevel() const {
     return narrow(Wide{GetClimateChangeFromRealism()} + GetClimateChangeFromTemperature());
 }
 
-// Linux XP2 RVA 0x2974420
-Int Manager::GetClimateChangeForLastSeaLevelEvent() const {
-    return last_sea_level_points;
-}
-
 // Linux XP2 RVA 0x2974390
-Int Manager::GetTotalForestedTiles() const {
+Int ClimateData::GetTotalForestedTiles() const {
     return forested_tiles;
-}
-
-// Linux XP2 RVA 0x29743a0
-Int Manager::GetTurnFirstResourceConsumed() const {
-    return first_resource_turn;
 }
 
 // Linux XP2 RVA 0x296bc30
@@ -222,9 +284,9 @@ void Manager::DoTurn(Int turn, std::span<const Int> alive_majors, Int setting) {
         }
         forested_tiles = count;
     }
-    if (GetTurnFirstResourceConsumed() == -1 && !resources.consumed.empty())
+    if (GetAtmosphereModel().GetTurnFirstResourceConsumed() == -1 && !resources.consumed.empty())
         first_resource_turn = narrow(Wide{turn} - 1);
-    if (GetTurnFirstResourceConsumed() < 0) return;
+    if (GetAtmosphereModel().GetTurnFirstResourceConsumed() < 0) return;
 
     cumulative_points = narrow(Wide{cumulative_points} + GetCurrentTurnDeforestationPoints());
     if (turn > first_resource_turn) {
@@ -258,7 +320,7 @@ void Manager::DoTurn(Int turn, std::span<const Int> alive_majors, Int setting) {
     if (!co2_per_degree) return;
     const auto forecast = [&](Int points) {
         const Int difference = narrow(Wide{points} - GetClimateChangeFromRealism());
-        const float degrees = static_cast<float>(difference) * 0.5f - GetTemperatureChange();
+        const float degrees = static_cast<float>(difference) * 0.5f - GetAtmosphereModel().GetTemperatureChange();
         const Int remaining = truncate(static_cast<float>(*co2_per_degree / 1000) * degrees);
         return narrow(Wide{remaining / (adjusted / 100)} + 1);
     };
@@ -320,13 +382,13 @@ bool Manager::IsSubmerged(Int plot) const {
 }
 
 // Linux XP2 RVA 0x2df3320
-void Manager::ChangeTilesFlooded(Int delta) {
-    tiles_flooded = narrow(Wide{tiles_flooded} + delta);
+void ClimateDataHandler::ChangeTilesFlooded(Int delta) {
+    values.tiles_flooded = narrow(Wide{values.tiles_flooded} + delta);
 }
 
 // Linux XP2 RVA 0x2df3350
-void Manager::ChangeTilesSubmerged(Int delta) {
-    tiles_submerged = narrow(Wide{tiles_submerged} + delta);
+void ClimateDataHandler::ChangeTilesSubmerged(Int delta) {
+    values.tiles_submerged = narrow(Wide{values.tiles_submerged} + delta);
 }
 
 // Linux XP2 RVA 0x2dee660
@@ -521,8 +583,8 @@ bool Manager::TriggerEvent(const world::PossibleEvent& event) {
         if (row->hash == coastal.flood_event) FloodCoast(coastal.type);
         if (row->hash == coastal.submerge_event) SubmergeCoast(coastal.type);
     }
-    last_sea_level_points = row->points;
-    last_severity = row->severity;
+    SetClimateChangeForLastSeaLevelEvent(row->points);
+    SetSeverityForLastSeaLevelEvent(row->severity);
     halt_flood_fertility = row->halt_flood_fertility;
     halt_storm_fertility = row->halt_storm_fertility;
     fertility_removal_chance = row->fertility_removal_chance;
