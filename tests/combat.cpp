@@ -502,6 +502,27 @@ void check_defenses()
     throw std::runtime_error("Garrison must reject a wrapped zero divisor");
 }
 
+void check_damage_parameters()
+{
+    constexpr c6::DamageParameters defaults;
+    check(!defaults.attacker_strength_q8 && !defaults.defender_strength_q8 &&
+          !defaults.defender_max_hp && !defaults.outer_damage && !defaults.outer_max_hp &&
+          defaults.defense_hash == 0xffffffffu && defaults.power_scaling_q8 == 256 &&
+          !defaults.min_damage && !defaults.base_damage && !defaults.power_dampener &&
+          !defaults.max_extra_damage && !defaults.average_damage && !defaults.bypass_outer_defenses,
+          "damage constructor defaults");
+    auto p = ordinary;
+    c6::Random gameplay;
+    gameplay.Initialize(115);
+    p.average_damage = true;
+    check(c6::CalculateDamage(p, &gameplay) == 30 && gameplay.seed == 115 && !gameplay.calls,
+          "average flag leaves bound stream alone");
+    p.average_damage = false;
+    p.bypass_outer_defenses = true;
+    (void)c6::CalculateDamage(p, &gameplay);
+    check(gameplay.calls == 1, "bypass flag independent of average mode");
+}
+
 void check_random()
 {
     c6::Random actual;
@@ -603,6 +624,7 @@ int main()
         check_healing_rates();
         check_formula();
         check_defenses();
+        check_damage_parameters();
         check_random();
         check_read_combat_inputs();
         check_command();

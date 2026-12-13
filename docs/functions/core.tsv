@@ -69,6 +69,7 @@ rva	implementation	test	status	limits
 0x2bde0b0	c6::combat::GetMiscellaneousAttackBonus	tests/combat.cpp check_melee_bonuses	implemented	Resolved owned luxury count
 0x2bde220	c6::combat::GetAmphibiousAttackPenalty	tests/combat.cpp check_melee_bonuses	partial	Assumes non-air melee and a known target plot
 0x2bde530	c6::combat::GetAttackStrengthModifier	tests/combat.cpp check_wounds, check_melee_bonuses	partial	Non-air melee only. Additional effects and proposals supplied in aggregate.
+0x2be20e0	c6::DamageParameters::DamageParameters	tests/combat.cpp check_damage_parameters	implemented	-
 0x2bf4c10	c6::combat::HealUnit	tests/combat.cpp check_healing_gates, check_healing_rates	partial	Caller checks purchasing city and governor establishment before supplying bonuses.
 0x2c27520	c6::combat::MeleeUnit::SetDamage	tests/combat.cpp check_apply_damage	implemented	HealthEffects supplies reporting and operation queue callbacks
 0x2c27600	c6::combat::GetMaxDamage	tests/combat.cpp check_apply_damage	implemented	Supplied converted dynamic property or stock cap

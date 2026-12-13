@@ -21,7 +21,25 @@ struct DamageParameters {
     std::int32_t base_damage;
     std::int32_t power_dampener;
     std::int32_t max_extra_damage;
+    bool average_damage;
     bool bypass_outer_defenses;
+
+    // Linux XP2 RVA 0x2be20e0
+    constexpr DamageParameters() noexcept
+        : attacker_strength_q8(0), defender_strength_q8(0), defender_max_hp(0), outer_damage(0),
+          outer_max_hp(0), defense_hash(0xffffffffu), power_scaling_q8(256), min_damage(0),
+          base_damage(0), power_dampener(0), max_extra_damage(0), average_damage(false),
+          bypass_outer_defenses(false) {}
+
+    // Keep the command driver's existing field order for explicit parameter lists.
+    constexpr DamageParameters(std::int32_t attack, std::int32_t defense, std::int32_t hp,
+                               std::int32_t outer, std::int32_t outer_hp, std::uint32_t kind,
+                               std::int32_t scaling, std::int32_t minimum, std::int32_t base,
+                               std::int32_t dampener, std::int32_t extra, bool bypass) noexcept
+        : attacker_strength_q8(attack), defender_strength_q8(defense), defender_max_hp(hp),
+          outer_damage(outer), outer_max_hp(outer_hp), defense_hash(kind), power_scaling_q8(scaling),
+          min_damage(minimum), base_damage(base), power_dampener(dampener), max_extra_damage(extra),
+          average_damage(false), bypass_outer_defenses(bypass) {}
 };
 
 // Passing no random stream uses average damage.

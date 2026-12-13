@@ -79,9 +79,11 @@ Integer read_decimal(std::istream& input, const char* field)
 
 } // namespace
 
+// Linux XP2 RVA 0x2bd8980
 std::int32_t CalculateDamage(const DamageParameters& inputs, Random* random)
 {
-    const std::int32_t extra = random ? random->Get(extra_damage_bound) : extra_damage_bound / 2;
+    const std::int32_t extra = inputs.average_damage || !random
+        ? extra_damage_bound / 2 : random->Get(extra_damage_bound);
     if (inputs.defender_strength_q8 == 0) {
         return inputs.defender_max_hp;
     }
@@ -240,6 +242,7 @@ std::int32_t Strength::RoundedModifier() const
     return (modifier_q8 >> 8) + ((modifier_q8 >> 7) & 1);
 }
 
+// Linux XP2 RVA 0x2bd8b80
 std::int32_t CalculateUnitVsUnitDamage(Strength defender, Strength attacker, Random* random)
 {
     if (defender.base_q8 <= 0) {
@@ -250,7 +253,7 @@ std::int32_t CalculateUnitVsUnitDamage(Strength defender, Strength attacker, Ran
     inputs.attacker_strength_q8 = add(attacker.base_q8, attacker.modifier_q8);
     inputs.defender_strength_q8 = add(defender.base_q8, defender.modifier_q8);
     inputs.defender_max_hp = max_hit_points;
-    inputs.defense_hash = 0xffffffffu;
+    inputs.average_damage = random == nullptr;
     inputs.power_scaling_q8 = float_q8(0.04f);
     inputs.min_damage = 1;
     inputs.base_damage = 24;
@@ -258,6 +261,7 @@ std::int32_t CalculateUnitVsUnitDamage(Strength defender, Strength attacker, Ran
     return CalculateDamage(inputs, random);
 }
 
+// Linux XP2 RVA 0x2bda490
 std::int32_t GetStrengthReductionForDamage(std::int32_t damage_percent, std::int32_t reduction_percent,
                                            std::int32_t multiplier)
 {
