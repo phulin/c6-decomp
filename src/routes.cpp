@@ -359,8 +359,7 @@ const Manager* Manager::Get(const components::Map* owner) {
 
 // Linux XP2 RVA 0x2bcfe20
 const Manager* Manager::Get(const components::Map& owner) {
-    if (owner.route_index >= owner.GetComponentCount()) return nullptr;
-    return dynamic_cast<const Manager*>(owner.entries[owner.route_index].instance.get());
+    return dynamic_cast<const Manager*>(owner.GetComponentByIndex(owner.route_index));
 }
 
 // Linux XP2 RVA 0x2bcfe40
