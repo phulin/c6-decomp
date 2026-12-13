@@ -1,0 +1,45 @@
+rva	implementation	test	status	limits
+0x237e770	c6::requirements::PlayerExplorationLead::OnInitialize	tests/standing_requirements.cpp standings	implemented	Resolved arguments and live signal bindings.
+0x237e980	c6::requirements::PlayerExplorationLead::Test	tests/standing_requirements.cpp standings	implemented	-
+0x237ea50	c6::requirements::PlayerExplorationLead::OnPlayerTurnStart	tests/standing_requirements.cpp standings	implemented	-
+0x2385990	c6::requirements::PlayerIncomeLead::OnInitialize	tests/standing_requirements.cpp economy	implemented	Resolved arguments and live signal bindings.
+0x2385ba0	c6::requirements::PlayerIncomeLead::Test	tests/standing_requirements.cpp economy	implemented	-
+0x2385da0	c6::requirements::PlayerIncomeLead::OnTurnStarted	tests/standing_requirements.cpp economy	implemented	-
+0x2387ef0	c6::requirements::PlayerMilitaryStrengthLead::OnInitialize	tests/standing_requirements.cpp economy	implemented	Resolved arguments and live signal bindings.
+0x2388160	c6::requirements::PlayerMilitaryStrengthLead::Test	tests/standing_requirements.cpp economy	implemented	-
+0x2388240	c6::requirements::PlayerMilitaryStrengthLead::OnTurnStarted	tests/standing_requirements.cpp economy	implemented	-
+0x2389a50	c6::requirements::PlayerYieldLead::OnInitialize	tests/standing_requirements.cpp economy	implemented	Resolved arguments and live signal bindings.
+0x2389c90	c6::requirements::PlayerYieldLead::Test	tests/standing_requirements.cpp economy	implemented	-
+0x2389e10	c6::requirements::PlayerYieldLead::OnTurnStart	tests/standing_requirements.cpp economy	implemented	-
+0x23bb440	c6::requirements::PlayerHappinessLead::OnInitialize	tests/standing_requirements.cpp cities	implemented	Resolved arguments and live signal bindings.
+0x23bb900	c6::requirements::PlayerHappinessLead::Test	tests/standing_requirements.cpp cities	implemented	-
+0x23bbb20	c6::requirements::PlayerHappinessLead::OnCityChanged	tests/standing_requirements.cpp cities	implemented	-
+0x23c27f0	c6::requirements::PlayerPillageLead::OnInitialize	tests/standing_requirements.cpp standings	implemented	Resolved arguments and live signal bindings.
+0x23c2a00	c6::requirements::PlayerPillageLead::Test	tests/standing_requirements.cpp standings	implemented	-
+0x23c2ad0	c6::requirements::PlayerPillageLead::OnPlayerTurnStart	tests/standing_requirements.cpp standings	implemented	-
+0x23c2b40	c6::requirements::PlayerPopulationLead::OnInitialize	tests/standing_requirements.cpp cities	implemented	Resolved arguments and live signal bindings.
+0x23c2e00	c6::requirements::PlayerPopulationLead::Test	tests/standing_requirements.cpp cities	implemented	-
+0x23c2ec0	c6::requirements::PlayerPopulationLead::OnPopulationChanged	tests/standing_requirements.cpp cities	implemented	-
+0x23c34c0	c6::requirements::PlayerTourismLead::OnInitialize	tests/standing_requirements.cpp standings	implemented	Resolved arguments and live signal bindings.
+0x23c36d0	c6::requirements::PlayerTourismLead::Test	tests/standing_requirements.cpp standings	implemented	Host supplies Q8 tourism query.
+0x23c37d0	c6::requirements::PlayerTourismLead::OnPlayerTurnStart	tests/standing_requirements.cpp standings	implemented	-
+0x23f2780	c6::requirements::PlayerDiploVPLead::OnInitialize	tests/standing_requirements.cpp standings	implemented	Resolved arguments and live signal bindings.
+0x23f2990	c6::requirements::PlayerDiploVPLead::Test	tests/standing_requirements.cpp standings	implemented	-
+0x23f2aa0	c6::requirements::PlayerDiploVPLead::OnPlayerTurnStart	tests/standing_requirements.cpp standings	implemented	-
+0x23f2b10	c6::requirements::PlayerFavorLead::OnInitialize	tests/standing_requirements.cpp standings	implemented	Resolved arguments and live signal bindings.
+0x23f2d20	c6::requirements::PlayerFavorLead::Test	tests/standing_requirements.cpp standings	implemented	-
+0x23f2e00	c6::requirements::PlayerFavorLead::OnPlayerTurnStart	tests/standing_requirements.cpp standings	implemented	-
+0x2400a50	c6::requirements::PlayerExplorationLead::OnInitialize lambda OnPlayerTurnStart	tests/standing_requirements.cpp standings	implemented	-
+0x24040a0	c6::requirements::PlayerIncomeLead::OnInitialize lambda OnTurnStarted	tests/standing_requirements.cpp economy	implemented	-
+0x2404c20	c6::requirements::PlayerMilitaryStrengthLead::OnInitialize lambda OnTurnStarted	tests/standing_requirements.cpp economy	implemented	-
+0x24054e0	c6::requirements::PlayerYieldLead::OnInitialize lambda OnTurnStart	tests/standing_requirements.cpp economy	implemented	-
+0x24133b0	c6::requirements::PlayerHappinessLead::OnInitialize lambda OnCityChanged	tests/standing_requirements.cpp cities	implemented	-
+0x2413490	c6::requirements::PlayerHappinessLead::OnInitialize lambda OnCityChanged	tests/standing_requirements.cpp cities	implemented	-
+0x2413570	c6::requirements::PlayerHappinessLead::OnInitialize lambda OnCityChanged	tests/standing_requirements.cpp cities	implemented	Host supplies district city.
+0x2413660	c6::requirements::PlayerHappinessLead::OnInitialize lambda OnCityChanged	tests/standing_requirements.cpp cities	implemented	Host supplies district city.
+0x2416130	c6::requirements::PlayerPillageLead::OnInitialize lambda OnPlayerTurnStart	tests/standing_requirements.cpp standings	implemented	-
+0x2416210	c6::requirements::PlayerPopulationLead::OnInitialize lambda OnPopulationChanged	tests/standing_requirements.cpp cities	implemented	-
+0x24162f0	c6::requirements::PlayerPopulationLead::OnInitialize lambda OnPopulationChanged	tests/standing_requirements.cpp cities	implemented	-
+0x2416670	c6::requirements::PlayerTourismLead::OnInitialize lambda OnPlayerTurnStart	tests/standing_requirements.cpp standings	implemented	-
+0x241a520	c6::requirements::PlayerDiploVPLead::OnInitialize lambda OnPlayerTurnStart	tests/standing_requirements.cpp standings	implemented	-
+0x241a600	c6::requirements::PlayerFavorLead::OnInitialize lambda OnPlayerTurnStart	tests/standing_requirements.cpp standings	implemented	-
