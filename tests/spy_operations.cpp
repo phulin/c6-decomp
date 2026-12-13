@@ -1,6 +1,7 @@
 #include "c6/spy_operations.hpp"
 
 #include "c6/contact.hpp"
+#include "c6/city_transfer.hpp"
 #include "c6/diplomatic_collections.hpp"
 #include "c6/gossip.hpp"
 #include "c6/disaster_damage.hpp"
@@ -169,6 +170,22 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
         return request;
     }
 };
+
+void rule_component() {
+    components::RuleManager rules;
+    rules.Register("ESPIONAGE", [] { return std::make_unique<EspionageRules>(); });
+    rules.CreateRules();
+    auto* state = dynamic_cast<EspionageRules*>(rules.GetRules(0x34668093));
+    check(state && state->GetID() == init::MakeHash("ESPIONAGE"), "registered spy rule ID");
+    state->last_read_version = UINT32_MAX;
+    state->InitializePostLoad();
+    check(state->last_read_version == UINT32_MAX, "post-load preserves archive version");
+    state->Initialize();
+    check(!state->last_read_version, "new spy rules clear archive version");
+    state->last_read_version = 9;
+    rules.InitializeRules();
+    check(!state->last_read_version, "rule manager dispatches fresh initialization");
+}
 
 void registration() {
     Fixture f;
@@ -1597,6 +1614,174 @@ void escape_resolution() {
           minor.gameplay.GetCallCount() == 2, "capture in a minor city center becomes death");
 }
 
+void displace_spies() {
+    DistrictFixture f;
+    auto& w = f.missions;
+    const auto reason = DisplacementReason::city_captured;
+    f.deploy(siphon, 42);
+    f.state.SetIsEscaping(true);
+    f.state.SetEscapeRoute(2);
+    f.state.ChangeSiphonedGold(35);
+    f.state.SetStolenBoost(8);
+    f.state.SetStolenGreatWork(11);
+    auto displace = [&] { w.DisplacePlayerSpiesFromCity(&f.city, 1, reason); };
+    w.DisplacePlayerSpiesFromCity(nullptr, 1, reason);
+    w.DisplacePlayerSpiesFromCity(&f.city, -1, reason);
+    f.operations.delayed_death = true;
+    displace();
+    f.operations.delayed_death = false;
+    f.record.type = -1;
+    displace();
+    f.record.type = 1;
+    displace();
+    f.record.type = 0;
+    f.operations.location = invalid;
+    displace();
+    f.operations.location = away;
+    auto& plot = f.yields.plots.at(f.plot_id);
+    plot.owner = 1;
+    displace();
+    plot.owner = 0;
+    plot.city_id += 0x10000;
+    displace();
+    plot.city_id = f.city.key.id;
+    check(f.operations.queue.size() == 1 && f.state.escaping && f.state.gold == 35 && f.notices.empty(),
+          "invalid city, player, delayed, absent definition, civilian, off map, owner and serial rejected");
+
+    w.manager = [&](Id owner, Hash id) -> ops::Manager& {
+        check(owner == 1 && id == unit_id, "resolve matching visitor");
+        return f.actor;
+    };
+    f.spies.capital = [&]() -> std::optional<PlotCoord> {
+        check(f.operations.queue.empty() && f.operations.espionage_operation == -1 &&
+              f.mover.activity == ops::awake && !f.state.escaping && !f.state.gold &&
+              f.state.escape_route == -1 && f.state.stolen_boost == -1 && f.state.great_work == -1,
+              "queue, activity and mission reset precede capital lookup");
+        return f.home.location;
+    };
+    f.at_notification = [&](const Notification& note) {
+        check(note.type == 0xb89fc9cc && note.location == f.home.location &&
+              f.operations.location == note.location && f.group.location == note.location,
+              "displacement reported at the unit position after placement");
+    };
+    displace();
+    displace();
+    check(f.notices.size() == 1 && f.spies.history.empty() && f.spies.off_map.empty() &&
+          f.grants.occupants.IsUnitAt({1, unit_id}, 4, 6, 0) && f.kills.empty() &&
+          f.gameplay.GetSeed() == 42 && !f.gameplay.GetCallCount(),
+          "deployed district spy relocated once with no mission resolution or random draws");
+}
+
+void alliance_displacement() {
+    Fixture f;
+    auto& w = f.missions;
+    w.DisplaceSpiesOnAlliance(nullptr, 1);
+    w.DisplaceSpiesOnAlliance(&f.city, -1);
+    w.DisplaceSpiesOnAlliance(&f.city, 0);
+    check(f.operations.location == here && f.log.empty(), "only the requested player's spies move");
+    w.manager = [&](Id owner, Hash id) -> ops::Manager& {
+        check(owner == 1 && id == unit_id, "alliance visitor");
+        return f.actor;
+    };
+    f.spies.capital = [] { return away; };
+    f.relations.sources[0].cities = &f.cities.players.at(0);
+    w.BindAllianceDisplacement();
+    f.relations.effects.recheck_visibility = [&](Id, Id) {
+        check(f.operations.location == away && f.notices.size() == 1, "displace before visibility update");
+    };
+    f.diplomacy[0].SetHasAllied(1, 2, f.relations, 9);
+    check(f.notices.front().type == 0xb89fc9cc && f.notices.front().location == away,
+          "alliance displaces idle spies outside the living-major loop");
+    f.city.identity.location = away;
+    auto& plot = f.yields.plots.at(f.map.GetPlotIndex(away));
+    plot.owner = 0;
+    plot.city_id = 42;
+    f.spies.capital = [] { return here; };
+    w.DisplaceSpiesOnAlliance(&f.city, 1);
+    check(f.operations.location == here && f.notices.size() == 2 && !f.gameplay.GetCallCount(),
+          "direct alliance displacement uses current capital");
+}
+
+void city_displacement() {
+    Fixture f;
+    auto& w = f.missions;
+    f.game.lists.majors = {0};
+    w.DisplaceSpiesOnCityCapture(&f.city);
+    check(f.operations.location == here && f.log.empty(), "absent major is skipped");
+    f.game.lists.majors = {1, 0};
+    w.DisplaceSpiesOnCityCapture(nullptr);
+    w.DisplaceSpiesOnCityDestroy(nullptr);
+    w.manager = [&](Id owner, Hash id) -> ops::Manager& {
+        check(owner == 1 && id == unit_id, "city spy lookup");
+        return f.actor;
+    };
+    f.spies.capital = [] { return away; };
+    w.DisplaceSpiesOnCityCapture(&f.city);
+    check(f.notices.size() == 1 && f.operations.location == away, "capture displaces visiting major");
+    auto& plot = f.yields.plots.at(f.map.GetPlotIndex(away));
+    plot.owner = f.city.key.owner;
+    plot.city_id = f.city.key.id;
+    f.spies.capital = [] { return here; };
+    w.DisplaceSpiesOnCityDestroy(&f.city);
+    check(f.notices.size() == 2 && f.operations.location == here, "destroy uses the same displacement pass");
+
+    f.spies.capital = [] { return std::optional<PlotCoord>{}; };
+    f.mover.activity = ops::sleep;
+    f.state.SetIsEscaping(true);
+    f.spies.destroy = [&](SpyUnit& victim, bool delayed, Id killer) {
+        check(&victim == &f.spy && delayed && killer == -1 && !f.state.escaping &&
+              f.mover.activity == ops::awake, "capital missing after reset requests delayed destruction");
+        f.cities.DelayedDestroy(&victim.experience.unit);
+    };
+    unit_operations::Worlds worlds{.spies = &w};
+    f.game.operation_worlds = &worlds;
+    city_transfer::World transfers{f.cities};
+    bool observed = false;
+    transfers.effects.signal = [&](city_transfer::Step step, auto& city, Id) {
+        if (step != city_transfer::Step::displace_spies) return;
+        observed = true;
+        check(f.operations.IsDelayedDeath() && city.identity.location == here,
+              "city manager displaces before removing city placement");
+    };
+    transfers.Destroy(&f.city, false);
+    check(observed && f.cities.players.at(0).cities.empty() && f.notices.size() == 2 &&
+          f.spies.off_map.empty() && f.kills.empty() && !f.gameplay.GetCallCount(),
+          "no capital skips notification, mission casualties, off-map returns and RNG");
+}
+
+void transfer_displacement() {
+    Fixture f;
+    auto& w = f.missions;
+    f.game.lists.majors = f.game.lists.alive = f.game.lists.ever_alive = {1, 0};
+    for (Id id : f.game.lists.majors)
+        f.processor.players[id].major = f.processor.players[id].alive = true;
+    f.cities.center_district = 0;
+    f.cities.workers = [](found_city::Record& city) {
+        WorkerInputs inputs{city.key};
+        inputs.food_surplus_q8 = [] { return 0; };
+        return inputs;
+    };
+    f.cities.yield_rules = &f.yields;
+    city_transfer::World transfers{f.cities};
+    transfers.RefreshViews();
+    auto* source = f.cities.Create(0, {0, false, false, init::none, 1, "Port"}, {7, 6}, false);
+    auto* home = f.cities.Create(1, {1, true, true, init::none, 1, "Home"}, {11, 6}, false);
+    check(source && home && f.plot.city_id == source->key.id, "spy on a purchased plot");
+    transfers.RefreshViews();
+    unit_operations::Worlds worlds{.spies = &w};
+    f.game.operation_worlds = &worlds;
+    w.manager = [&](Id owner, Hash id) -> ops::Manager& {
+        check(owner == 1 && id == unit_id && f.plot.owner == 1 && f.plot.city_id != home->key.id,
+              "capture scans new owner's spies only after plot reassignment");
+        return f.actor;
+    };
+    f.spies.capital = [&] { return f.game.players.at(1).capital; };
+    auto* result = transfers.Transfer(*source, 1, city_transfer::combat);
+    check(result && result->key.id == f.plot.city_id && f.notices.size() == 1 &&
+          f.operations.location == home->identity.location && !f.gameplay.GetCallCount(),
+          "transfer skips old city displacement and moves spy to new owner's capital");
+}
+
 void emergency_spy() {
     DistrictFixture f;
     namespace col = modifiers::collections;
@@ -1609,6 +1794,7 @@ void emergency_spy() {
         return {};
     };
     KillEmergencyTargetSpyInCity effect;
+    check(!effect.SupportsRemove(), "emergency capture is irreversible");
     check(effect.Initialize({}) && !effect.Apply(f.missions, groups, f.city) &&
           effect.Initialize(source) && effect.Apply(f.missions, groups, f.city),
           "missing interface fails, unknown emergency succeeds");
@@ -1624,9 +1810,40 @@ void emergency_spy() {
         return f.actor;
     };
     check(effect.Apply(f.missions, groups, f.city) && f.prisoners.GetCapturedSpy(1, 38) &&
-          f.casualties == std::vector<Hash>{0x71fac12e} && !effect.Remove() &&
+          f.casualties == std::vector<Hash>{0x71fac12e} && !effect.SupportsRemove() && !effect.Remove() &&
           f.prisoners.GetNumSpiesCaptured() == 1 && !f.gameplay.GetCallCount(),
           "emergency captures active target spy, skips stale and foreign units, no undo");
+}
+
+void result_probability() {
+    DistrictFixture f;
+    auto& w = f.missions;
+    for (Id i = 0; i != 6; ++i) {
+        for (Hash op : {gain, listen})
+            check(w.GetResultProbability(i, f.types.GetIndex(op), f.actor, nullptr, invalid) ==
+                  (i == 5 ? 256 : 0), "guaranteed mission succeeds only in the last bucket");
+        for (Hash op : {travel, counter, ops::skip_hash, UINT32_MAX})
+            check(w.GetResultProbability(i, op, f.actor, nullptr, invalid) == 256,
+                  "other handlers return one for any requested result");
+    }
+    const Id expected[] = {4, 18, 42, 29, 64, 96};
+    for (Hash op : {sabotage, siphon, steal, rocket, heist, recruit, scandal, unrest, neutralize, breach}) {
+        f.types.missions[op] = {1, 13, 1, 2, 1};
+        for (Id i = 0; i != 6; ++i) {
+            check(w.GetResultProbability(i, op, f.actor, nullptr, away) == expected[i] &&
+                  w.GetResultProbability(i, f.types.GetIndex(op), f.actor, nullptr, away) == expected[i],
+                  "offensive mission weights truncate independently to Q8");
+        }
+    }
+    check(w.GetResultProbability(5, siphon, f.actor, &f.state, away) == 23,
+          "counterspy changes the threshold from twelve to fifteen");
+    f.spies.sources.push_back({f.city.key, 20});
+    check(w.GetResultProbability(5, siphon, f.actor, nullptr, away) == 160 &&
+          w.GetResultProbability(5, siphon, f.actor, nullptr, invalid) == 96,
+          "source bonus follows queried location");
+    check(w.GetResultProbability(5, 0x8c676517, f.actor, nullptr, away) == 214 &&
+          !f.gameplay.GetCallCount() && f.gameplay.GetSeed() == 917,
+          "missing Zombify definition uses floor weights without consuming RNG");
 }
 
 void result_weights() {
@@ -2793,6 +3010,7 @@ void queued_counterspy() {
 
 int main() {
     try {
+        rule_component();
         registration();
         archived_registry();
         unit_state();
@@ -2827,7 +3045,12 @@ int main() {
         captured_city();
         police_and_loot();
         escape_resolution();
+        displace_spies();
+        alliance_displacement();
+        city_displacement();
+        transfer_displacement();
         emergency_spy();
+        result_probability();
         result_weights();
         siphoning();
         stealing();

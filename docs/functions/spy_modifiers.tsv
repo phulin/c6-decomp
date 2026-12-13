@@ -35,6 +35,7 @@ rva	implementation	test	status	limits
 0x23aea60	c6::spy_operations::KillEmergencyTargetSpyInCity::Initialize	tests/spy_operations.cpp emergency_spy	implemented	-
 0x23aeac0	c6::spy_operations::KillEmergencyTargetSpyInCity::Apply	tests/spy_operations.cpp emergency_spy	implemented	Supplied emergency interface and layer 2 occupants. CaptureSpy requires delayed removal.
 0x23aec60	c6::spy_operations::KillEmergencyTargetSpyInCity::Remove	tests/spy_operations.cpp emergency_spy	implemented	-
+0x23aec70	c6::spy_operations::KillEmergencyTargetSpyInCity::SupportsRemove	tests/spy_operations.cpp emergency_spy	implemented	-
 0x23ce1b0	c6::spy_operations::AdjustBoostAllSpies::Initialize	tests/spy_operations.cpp unit_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
 0x23ce270	c6::spy_operations::AdjustBoostAllSpies::Apply	tests/spy_operations.cpp unit_modifiers	implemented	-
 0x23ce2b0	c6::spy_operations::AdjustBoostAllSpies::Remove	tests/spy_operations.cpp unit_modifiers	implemented	-

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "c6/espionage.hpp"
+#include "c6/game_components.hpp"
 #include "c6/modifiers.hpp"
 #include "c6/unit_operations.hpp"
 
@@ -28,6 +29,14 @@ namespace ops = skip_turn;
 using unit_operations::Hash;
 using unit_operations::Id;
 using unit_operations::Registry;
+
+struct EspionageRules final : components::Component {
+    Hash last_read_version = 0;
+
+    void Initialize() override;
+    void InitializePostLoad() override;
+    [[nodiscard]] Hash GetID() const;
+};
 
 struct DistrictMission {
     Id district, base_probability, level_change, enemy_change, enemy_level_change;
@@ -237,6 +246,8 @@ struct CityMissionRules {
     [[nodiscard]] Id NeutralizeGovernorBaseTurns() const;
 };
 
+enum class DisplacementReason : Id { none = -1, city_captured = 0, alliance = 1 };
+
 struct EscapeRules {
     Id base_chance = 0, level_boost = 0, counterspy_modifier = 0, police_modifier = 0;
     [[nodiscard]] Id BaseChance() const;
@@ -290,6 +301,7 @@ struct World {
     [[nodiscard]] bool IsMinor(Id player) const;
 
     void BindVisibility() const;
+    void BindAllianceDisplacement();
     [[nodiscard]] UnitEspionage& unit(const ops::Manager&);
     [[nodiscard]] Id GetSpyingOnLevel(Id player, Id target) const;
     [[nodiscard]] Id GetSpyNameIndex(Id player, Id target) const;
@@ -306,6 +318,9 @@ struct World {
     [[nodiscard]] Id ComputeNeededDieRoll(Hash, const ops::Manager&, const UnitEspionage*, PlotCoord) const;
     [[nodiscard]] static Id GetNumRollsForResult(Id low, Id high);
     [[nodiscard]] std::array<Id, 6> GetResultsArray(Hash, const ops::Manager&, const UnitEspionage*, PlotCoord) const;
+    // Q8 fraction. The operation can be a collection index or a hash.
+    [[nodiscard]] Id GetResultProbability(Id result, Hash, const ops::Manager&,
+                                          const UnitEspionage*, PlotCoord) const;
     [[nodiscard]] Id GetEspionageResult(Hash, const ops::Manager&, const UnitEspionage*) const;
     [[nodiscard]] Id ComputeEscapeNeededDieRoll(const UnitEspionage&, const UnitEspionage*, bool police) const;
     [[nodiscard]] std::array<Id, 6> GetEscapeResultsArray(const UnitEspionage&, const UnitEspionage*, bool police) const;
@@ -322,6 +337,10 @@ struct World {
     void RewardCounterSpy(Hash, Id result, ops::Manager&);
     void JumpToCityCenter(ops::Manager&, Hash operation);
     void ResetSpyData(ops::Manager&);
+    void DisplaceSpiesOnAlliance(const found_city::Record*, Id player);
+    void DisplacePlayerSpiesFromCity(const found_city::Record*, Id player, DisplacementReason);
+    void DisplaceSpiesOnCityCapture(const found_city::Record*);
+    void DisplaceSpiesOnCityDestroy(const found_city::Record*);
     void AbortMission(Hash operation, ops::Manager&);
 };
 
@@ -330,6 +349,7 @@ struct KillEmergencyTargetSpyInCity {
     bool Initialize(modifiers::Object);
     bool Apply(World&, modifiers::collections::DiplomaticRoster&, const found_city::Record&) const;
     bool Remove() const;
+    [[nodiscard]] bool SupportsRemove() const;
 };
 
 // Connect the active spy handlers to UnitStart, preserving the previous fallback.

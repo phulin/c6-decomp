@@ -81,6 +81,15 @@ std::int32_t PlayerEspionage::GetExtraStealTechBoosts() const { return extra_boo
 
 namespace spy_operations {
 
+// Linux XP2 RVA 0x2be6300
+void EspionageRules::Initialize() { last_read_version = 0; }
+
+// Linux XP2 RVA 0x2be6310
+void EspionageRules::InitializePostLoad() {}
+
+// Linux XP2 RVA 0x2bea510
+Hash EspionageRules::GetID() const { return 0x34668093; }
+
 // Linux XP2 RVA 0x29588b0
 Id Types::GetTypeIndex(Hash value) const {
     if (value < definitions.size()) return Id(value);
@@ -383,6 +392,55 @@ void World::ResetSpyData(ops::Manager& actor) {
     state.SetOperationEndDestination({-9999, -9999});
     state.SetIsEscaping(false);
     state.SetEscapeRoute(-1);
+}
+
+void World::BindAllianceDisplacement() {
+    contacts.relations.effects.displace_spies = [this](WorkerCityID city, Id visitor) {
+        const auto& source = contacts.relations.sources.at(city.owner);
+        DisplaceSpiesOnAlliance(&source.cities->cities.at(city.id), visitor);
+    };
+}
+
+// Linux XP2 RVA 0x2be9b90
+void World::DisplaceSpiesOnAlliance(const found_city::Record* city, Id player) {
+    if (city && player != -1)
+        DisplacePlayerSpiesFromCity(city, player, DisplacementReason::alliance);
+}
+
+// Linux XP2 RVA 0x2be9bb0
+void World::DisplacePlayerSpiesFromCity(const found_city::Record* city, Id player,
+                                        DisplacementReason /*only selects localized text*/) {
+    if (!city || player == -1) return;
+    auto& roster = grants(*this);
+    for (auto& [id, spy] : roster.players.at(player).units) {
+        if (spy.operations.IsDelayedDeath() || Hash(spy.type) >= roster.types.size() ||
+            !IsSpy(roster.types[spy.type])) continue;
+        const auto* plot = tile(*this, spy.operations.location);
+        if (!plot || teleport_operations::GetOwningCity(*plot) != city->GetComponentID()) continue;
+
+        auto& actor = manager(player, id);
+        actor.Clear();
+        actor.SetActivityType(ops::awake);
+        ResetSpyData(actor);
+        auto& owner = players.at(player);
+        if (const auto home = owner.capital()) {
+            placement.SetUnit(actor, *home, 0, 0);
+            notify(*this, actor, 0xb89fc9cc, true);
+        } else {
+            owner.destroy(unit(actor).spy, true, -1);
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2be9f80
+void World::DisplaceSpiesOnCityCapture(const found_city::Record* city) {
+    for (const Id player : grants(*this).game.GetAliveMajorIDs())
+        DisplacePlayerSpiesFromCity(city, player, DisplacementReason::city_captured);
+}
+
+// Linux XP2 RVA 0x2be9fe0
+void World::DisplaceSpiesOnCityDestroy(const found_city::Record* city) {
+    DisplaceSpiesOnCityCapture(city);
 }
 
 // Linux XP2 RVA 0x2be7c90
@@ -1123,6 +1181,33 @@ std::array<Id, 6> World::GetResultsArray(Hash operation, const ops::Manager& act
     std::array<Id, 6> weights{};
     for (Id i = 5; i >= 0; --i) weights[i] = GetNumRollsForResult(first[i], first[i + 1] - 1);
     return weights;
+}
+
+// Linux XP2 RVA 0x2be6620
+Id World::GetResultProbability(Id result, Hash operation, const ops::Manager& actor,
+        const UnitEspionage* counter, PlotCoord where) const {
+    const auto hash = registry.GetHandlerHash(Id(operation));
+    switch (hash) {
+    case 0xed72b77d: // Gain Sources
+    case 0xc70c4768: // Listening Post
+        return result == 5 ? 256 : 0;
+    case 0x8c676517: // Zombify
+    case 0x96b7df5a: // Fabricate Scandal
+    case 0xa5d4e1a9: // Foment Unrest
+    case 0xc08a9ad9: // Neutralize Governor
+    case 0xc31647e8: // Disrupt Rocketry
+    case 0xd575985b: // Recruit Partisans
+    case 0xd8687469: // Steal Tech Boost
+    case 0xf4921fdc: // Breach Dam
+    case 0x09c1ecc1: // Sabotage Production
+    case 0x1cf0d742: // Great Work Heist
+    case 0x223eea54: { // Siphon Funds
+        const auto count = GetResultsArray(hash, actor, counter, where).at(result);
+        return Id((float(count) / 216.0f) * 256.0f);
+    }
+    default:
+        return 256;
+    }
 }
 
 // Linux XP2 RVA 0x2be6350
@@ -2693,6 +2778,9 @@ bool KillEmergencyTargetSpyInCity::Apply(World& world, modifiers::collections::D
 
 // Linux XP2 RVA 0x23aec60
 bool KillEmergencyTargetSpyInCity::Remove() const { return false; }
+
+// Linux XP2 RVA 0x23aec70
+bool KillEmergencyTargetSpyInCity::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x2704970
 Id Types::GetTravelTime(Id district) const { return district_travel.at(district); }

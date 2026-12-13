@@ -636,7 +636,11 @@ void World::Destroy(Record* city, bool transferring) {
     flags.destroying = true;
     flags.transferring = transferring;
     Signal(Step::destroying, *city);
-    if (!transferring) Signal(Step::displace_spies, *city);
+    if (!transferring) {
+        if (game.operation_worlds && game.operation_worlds->spies)
+            game.operation_worlds->spies->DisplaceSpiesOnCityDestroy(city);
+        Signal(Step::displace_spies, *city);
+    }
     if (world_builder && effects.release_name) effects.release_name(city->name);
     remove_governors(*this, *city);
     for (auto* roster : {&loyalty, &inactive}) {
@@ -1117,6 +1121,8 @@ Record* World::Transfer(Record& old, Int target, Hash type) {
     const Int majority = city->faith.GetMajorityReligion();
     city->faith.DoConquest(majority, target, city->view, cities.religions);
     city->identity.majority_religion = city->faith.GetMajorityReligion();
+    if (game.operation_worlds && game.operation_worlds->spies)
+        game.operation_worlds->spies->DisplaceSpiesOnCityCapture(city);
     Signal(Step::spies, *city);
     if (city->has_city_build_ai) Signal(Step::city_ai, *city);
     Signal(Step::monopolies, *city);

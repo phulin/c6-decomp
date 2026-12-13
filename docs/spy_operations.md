@@ -27,11 +27,21 @@ In the pinned Linux XP2 module, slots 39–48 pair XP1 admission with shared sta
 
 ## Connect the managers
 
+For the `ESPIONAGE` rule factory, return a `spy_operations::EspionageRules`. Its ID is `0x34668093`. The native initializer at `0x2be6300` clears the unsigned last read version, identified by the XP2 debug information. Post-load initialization leaves it alone. The gameplay bindings and live state belong to `World` and the player and unit managers.
+
 Create `spy_operations::Types` from the registry's definition collection and the turns column in that same order. Supply the two global parameters for cultural dominance and source duration. The world borrows [placement](teleport_operations.md) and [contact](contact.md) managers. Use the owner's [PlayerEspionage](espionage.md) for sources, notifications and mission history. Each entry in `World::units` binds a spy to its experience and starting unit. Its operation index is the same field read by Skip Turn and teleport checks.
 
 Register `xp1::SpyGainSources` and `xp1::SpyListeningPost` with the [operation registry](unit_operations.md) before binding its contexts. Call `World::BindVisibility` to supply the contact manager's spy level, then `BindTurnStart` on each participating [UnitStart](unit_activation.md). The latter preserves an earlier fallback for other handlers. Keep the borrowed objects live, the unit and formation views synchronized, and the operation context's turn current. The `queued` and `interrupted` tests exercise this path from externally supplied orders.
 
 To process the espionage dedication, bind `World::eras` to the live [era manager](eras.md). The ten offensive mission signals call its success listener, the [player espionage](espionage.md#initialization-and-signals) subscribers, then any supplied `World::signal` callback. This relative order with external subscribers is a host convention. The listener only runs where the mission dispatches a signal. Detected thefts that defer their loot until escape also defer their signal.
+
+## Spy displacement
+
+Bind `World::BindAllianceDisplacement` to install the [alliance](relations.md) displacement effect. Supply both players’ city sources. Each call targets the visitor’s spies in one city. Set `Initializer::operation_worlds->spies` to the same world for [city transfers](city_transfer.md). After religious conquest, the new city displaces spies belonging to every living major, including its new owner. Destruction outside transfer uses the same pass before city removal. Bind the city world to the spy world's plot yields so ownership changes reach the district plots. The separate [player capture listener](espionage.md#initialization-and-signals) still needs the capture signal.
+
+XP2 checks deployed units in slot order. It excludes delayed deaths, missing definitions, non-spies, missing plots and mismatches in the owning city’s complete component ID. An idle or escaping spy qualifies. The unit operation manager vtable entries at `0x3aff8f0` and `0x3aff948` resolve the two calls before mission reset to `Clear` and `SetActivityType` with Awake. Bind `World::manager` and the player's `capital` and `destroy` callbacks. A missing capital requests delayed destruction without a mission casualty or notification. Otherwise the existing placement path moves the spy immediately and requests notification `0xb89fc9cc` at its resulting location. The reason changes only the excluded localized text. There is no direct RNG draw.
+
+The Linux research in `c6-re/tools/linux/small_fixture_city_raze.py` names the destruction hook. The displacement checks use synthetic state and the pinned XP2 disassembly, without a recorded trace of these outcomes.
 
 ## Travel to a new city
 
@@ -136,6 +146,8 @@ Supply `World::rebellion_tags` in definition order, the target owner’s externa
 ### Outcomes and evidence
 
 `ComputeNeededDieRoll` at `0x2be9530` adjusts the operation's base roll for levels, mission bonuses, sources, global modifiers, spies on home territory, a counterspy, nearby intact completed districts and city defense. Bind the [live defense modifiers](#modifiers-and-player-events). The first deployed defender with Counterspy at the front of its queue qualifies within one hex, or farther away with whole-city coverage in the same city. Supply that operation's registry entry and queue, with `World::manager` resolving the defender when rewarded. The [Counterspy](#counterspy) handler can populate that queue from a coordinate order.
+
+For a probability query, `GetResultProbability` maps an operation index through the handler registry. Gain Sources and Listening Post return Q8 one only for result 5. The ten offensive operations and Zombify divide the requested result weight by 216 in single precision and truncate to Q8. Other handlers return Q8 one for any result. No draw occurs. The table dispatch at `0x2be6620` accepts Zombify even though its handler remains external.
 
 XP2 builds six weights from the 216 possible totals of three six-sided dice. For a required roll of 12, the weights are 4, 16, 36, 25, 54 and 81. One gameplay RNG call selects a weighted result in ascending order. Additional draws can occur during promotion selection or inside subscribers. The tests exercise all six outcomes and check exact seeds and call counts. The branch assignments follow the pinned XP2 jump tables at `0x2f97b30`, `0x2f97e30`, `0x2f981e0`, `0x2f983a0`, `0x2f98550` and `0x2f99940`.
 

@@ -45,8 +45,11 @@ rva	implementation	test	status	limits
 0x2af5120	c6::MissionHistoryRecord::MissionHistoryRecord	tests/spy_operations.cpp history	implemented	-
 0x2b315d0	c6::spy_operations::World::IsMinor	tests/spy_operations.cpp city_mission_rules	implemented	Uses the configured player level.
 0x2b59760	c6::spy_operations::UnitEspionage::SetEscapeRoute	tests/spy_operations.cpp unit_state	implemented	-
+0x2be6300	c6::spy_operations::EspionageRules::Initialize	tests/spy_operations.cpp rule_component	implemented	Clear the unsigned archive version. Supply the ESPIONAGE component factory.
+0x2be6310	c6::spy_operations::EspionageRules::InitializePostLoad	tests/spy_operations.cpp rule_component	implemented	Empty native body.
 0x2be6350	c6::spy_operations::World::GetEspionageResult	tests/spy_operations.cpp result_weights	implemented	Gameplay RNG through WeightedVector. No native mission replay.
 0x2be6470	c6::spy_operations::World::GetResultsArray	tests/spy_operations.cpp result_weights	implemented	-
+0x2be6620	c6::spy_operations::World::GetResultProbability	tests/spy_operations.cpp result_probability	implemented	Six valid result indices. Q8 output using the live operation registry and supplied mission data.
 0x2be6760	c6::spy_operations::World::GetTimeToComplete	tests/spy_operations.cpp timing	implemented	Loaded turn column and dominance parameter. Economic speeds.
 0x2be6850	c6::spy_operations::World::GetCounterSpy	tests/spy_operations.cpp counterspies	implemented	Counterspy queue supplied. Live unit roster and map.
 0x2be75c0	c6::spy_operations::World::JumpToCityCenter	tests/spy_operations.cpp abort_mission	implemented	Ordinary deployed placement. Missing city uses KillSpy or a supplied override.
@@ -64,6 +67,10 @@ rva	implementation	test	status	limits
 0x2be98f0	c6::spy_operations::World::GetNumRollsForResult	tests/spy_operations.cpp result_weights	implemented	-
 0x2be99f0	c6::spy_operations::World::GetTravelTime	tests/spy_operations.cpp travel_time	implemented	TravelTime in district definition order and live district list.
 0x2be9ab0	c6::spy_operations::World::GetEstablishInCityTime	tests/spy_operations.cpp travel_time	implemented	-
+0x2be9b90	c6::spy_operations::World::DisplaceSpiesOnAlliance	tests/spy_operations.cpp alliance_displacement	implemented	Bind the live alliance city sources and displacement effect.
+0x2be9bb0	c6::spy_operations::World::DisplacePlayerSpiesFromCity	tests/spy_operations.cpp displace_spies, city_displacement	implemented	Live unit and plot rosters. Bind operations, placement, capital lookup, delayed destruction and notification delivery. Localization excluded.
+0x2be9f80	c6::spy_operations::World::DisplaceSpiesOnCityCapture	tests/spy_operations.cpp city_displacement, transfer_displacement	implemented	Initializer living major IDs in order.
+0x2be9fe0	c6::spy_operations::World::DisplaceSpiesOnCityDestroy	tests/spy_operations.cpp city_displacement	implemented	Same living major pass as capture.
 0x2be9ff0	c6::spy_operations::World::DoesPlayerHaveMissionUnderwayAt	tests/spy_operations.cpp eligibility	implemented	Deployed unit records in slot order.
 0x2bea160	c6::spy_operations::UnitEspionage::IsCounterspyEntireCity	tests/spy_operations.cpp assignment_modifiers	implemented	-
 0x2bea220	c6::spy_operations::PopFront	tests/spy_operations.cpp registration	implemented	-
@@ -79,6 +86,7 @@ rva	implementation	test	status	limits
 0x2bea330	c6::spy_operations::UnitEspionage::SetOperationEndDestination	tests/spy_operations.cpp unit_state	implemented	-
 0x2bea390	c6::spy_operations::UnitEspionage::GetCounterSpyAdjacentLevelBoost	tests/spy_operations.cpp assignment_modifiers	implemented	-
 0x2bea440	c6::spy_operations::UnitEspionage::GetEstablishInCityTimeReduction	tests/spy_operations.cpp assignment_modifiers	implemented	-
+0x2bea510	c6::spy_operations::EspionageRules::GetID	tests/spy_operations.cpp rule_component	implemented	-
 0x2c160b0	c6::spy_operations::UnitEspionage::SetOperation	tests/spy_operations.cpp unit_state	implemented	-
 0x2c16240	c6::spy_operations::UnitEspionage::GetEspionageBonus	tests/spy_operations.cpp result_weights	implemented	Initialized bonus rows with operation indices.
 0x2c162c0	c6::spy_operations::UnitEspionage::AddEspionageTimeReduction	tests/spy_operations.cpp timing	implemented	-
