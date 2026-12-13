@@ -229,7 +229,7 @@ sites below, checked against `c6-re/docs/linux-turn-progression.md` and
 | `0x2ba0e92–0x2ba0ec1` | Recheck barbarian status before resource maintenance, resource notifications and the trade capacity notification. |
 | `0x2ba0f4b–0x2ba0f8b`, `0x2ba100b` | For each unit the stock virtual calls restore movement (`0x26af6c0`), restore attacks (`0x26af860`) and check operations (`0x2da1960`). Check promotion notification and clear processed. Then restore each formation once via `0x293d190`. |
 | `0x2c27eb0`, `0x2c27f70` | Attack restoration uses the live maximum. A changed count reports `0x35597c21` after assignment. A processed flag change reports `0xd70ba51f` only when setting true. |
-| `0x2ba103e–0x2ba1077` | End the first activation with a signal. Every activation dispatches the continuation signal, updates the influence map and calls AI Control with true. |
+| `0x2ba103e–0x2ba1077` | End the first activation with a signal. Every activation dispatches the continuation signal, invokes the external influence map through `UpdateInfluenceMap` at `0x2b31a80` and calls AI Control with true. |
 
 The enclosing processor sends `0x8953f126` at `0x2b5ac93` after the manager
 returns. `TurnEffects::ReportTurn` supplies the synchronous recipient.
@@ -410,7 +410,7 @@ The callback `deactivate_ai_control` denotes `DoTurnDeactivate(true)`.
 | RVA | Synchronous work |
 | --- | --- |
 | `0x2ba1750`, `0x2ba16c0` | All owners start AI Control at player begin. Active updates call AI Control only for a nonhuman. |
-| `0x2ba16f0` | Record diplomatic visibility only at major level `0x253718b0`. Then deactivate AI Control, cities and resources, including for barbarians. Successful automation reactivation bypasses this path. |
+| `0x2ba16f0` | Record [diplomatic visibility](contact.md#visibility-history) only at major level `0x253718b0`. Then deactivate AI Control, cities and resources, including for barbarians. Successful automation reactivation bypasses this path. |
 | `0x2ba1770` | End units, then cities, then culture. This runs at the global round boundary, after all deactivations. |
 
 Bind `PlayerTurnManager::upkeep` for the stockpile cap at `0x2b70290` and the

@@ -9,7 +9,7 @@ rva	implementation	test	status	limits
 0x2b30140	c6::elimination::World::OnCityLiberated	tests/elimination.cpp test_liberation	implemented	-
 0x2b30170	c6::elimination::World::OnPlayerDefeated	tests/elimination.cpp test_defeat	implemented	-
 0x2b304e0	c6::elimination::World::SetAlive	tests/elimination.cpp test_alive	implemented	Allocated players, supplied reports and listeners
-0x2b52740	c6::elimination::World::IsAlive	tests/elimination.cpp test_alive	partial	Scratch player 64 absent
-0x2b52780	c6::elimination::World::WasEverAlive	tests/elimination.cpp test_alive	partial	Scratch player 64 absent
+0x2b52740	c6::elimination::World::IsAlive	tests/elimination.cpp test_alive	implemented	Includes the scratch entry.
+0x2b52780	c6::elimination::World::WasEverAlive	tests/elimination.cpp test_alive	implemented	Includes the scratch entry.
 0x2bf1460	c6::elimination::World::CityLiberated	tests/elimination.cpp test_liberation	implemented	Existing palace placement, caller supplies liberation signal
 0x2bf15b0	c6::elimination::World::PlayerDefeated	tests/elimination.cpp test_defeat, test_victory	implemented	Ordered callbacks for cession and additional destruction subscribers

@@ -12,6 +12,7 @@
 #include "c6/game.hpp"
 #include "c6/deals.hpp"
 #include "c6/diplomacy.hpp"
+#include "c6/gossip.hpp"
 #include "c6/congress.hpp"
 #include "c6/capabilities.hpp"
 #include "c6/emergency.hpp"
@@ -985,6 +986,79 @@ struct Activation : c6::ActivationEffects {
     }
     std::span<const Id> FormationOrder() const override { return formation_order; }
 };
+
+void test_influence_map() {
+    Activation a;
+    a.manager.UpdateInfluenceMap();
+    check(a.steps == std::vector{c6::ActivationStep::update_influence_map} &&
+          a.ai_activations == 0 && !a.random.calls, "only the external influence map is called");
+}
+
+void test_visibility_deactivation() {
+    using namespace c6;
+    using Step = ActivationStep;
+    test::ConstructionFixture f;
+    f.game.grants = &f.grants;
+    f.game.InitializePlayerManager();
+    diplomacy::Manager sessions;
+    diplomacy::DiplomaticRelations relations{5};
+    contact::Manager contacts{f.game, relations, sessions, 0};
+    gossip::Manager records{contacts};
+    diplomacy::PlayerDiplomacy players[5];
+    for (int i : {0, 2, 4, 1, 3}) {
+        f.config.slots[i].level = i == 3 ? contact::minor : initialization::major;
+        f.game.ManagerInitializePlayer(i, 0);
+        players[i].player = i;
+        relations.players[i] = &players[i];
+    }
+    f.game.SetCurrentGameTurn(65540);
+    f.gameplay.Initialize(591941);
+    auto& owner = f.grants.State(0);
+    owner.names = {{false, false}, {true, false}};
+    owner.name_counts = {0, 0};
+    owner.movement.civilization_level = initialization::major;
+    auto& a = players[0];
+    a.alive_majors = {1, 0, 2, 3, 4}; // The manager's ordered list is authoritative.
+    for (int i : {1, 2, 3}) a.SetHasMet(i, contacts);
+    a.SetVisibilityOn(2, 1, relations);
+    Activation host;
+    PlayerTurnManager manager{owner.movement, host};
+    influence::PlayerInfluence influence;
+    PlayerResources stock{Economic{100}, {}};
+    PlayerUpkeep upkeep{f.techs, owner.techs, owner.treasury, f.culture, owner.culture, influence, stock};
+    manager.upkeep = &upkeep;
+    manager.gossip = &records;
+    upkeep.diplomacy = &a;
+    records.changed = [&](const auto* viewer, const auto* viewed) {
+        const auto& row = records.history.back();
+        check(viewer == &f.game.players[0] && viewed == &f.game.players[row.GetViewedPlayer()] &&
+              row.GetViewingPlayer() == 0 && host.steps.empty() &&
+              records.history.size() == f.gameplay.calls, "write and draw precede signal and AI shutdown");
+        if (records.history.size() == 1) {
+            f.game.SetCurrentGameTurn(7);
+            a.SetVisibilityOn(1, 3, relations);
+        }
+    };
+    manager.DoTurnDeactivate(f.processor.players[0]);
+    check(host.steps == std::vector{Step::deactivate_ai_control, Step::deactivate_cities} &&
+          records.history.size() == 2 && records.history[0].GetViewedPlayer() == 2 &&
+          records.history[0].GetTurn() == 4 && records.history[0].GetSourceNameIndex() == 1 &&
+          records.history[1].GetViewedPlayer() == 1 && records.history[1].GetTurn() == 7 &&
+          records.history[1].GetSourceNameIndex() == 0 && records.history[1].GetVisibility() == 3 &&
+          f.gameplay.seed == 3425959115u && f.gameplay.calls == 2 && !f.map_rng.calls,
+          "met living majors in allocation order with fresh turn and level");
+    f.game.SetCurrentGameTurn(9);
+    a.RecordVisibilityLevels(records);
+    check(records.history.size() == 2 && f.gameplay.calls == 2, "unchanged pairs skip selection");
+    a.SetVisibilityOn(2, 0, relations);
+    owner.movement.civilization_level = contact::minor;
+    manager.DoTurnDeactivate(f.processor.players[0]);
+    check(records.history.size() == 2 && f.gameplay.calls == 2, "minor bypasses recording");
+    f.game.InitializeAliveState(2, false);
+    f.game.InitializeLists();
+    a.RecordVisibilityLevels(records);
+    check(records.history.size() == 2 && f.gameplay.calls == 2, "eliminated major excluded");
+}
 
 void test_player_activation() {
     using enum c6::ActivationStep;
@@ -3447,6 +3521,8 @@ int main(int argc, char** argv) {
         test_weather_turn();
         test_world_capabilities();
         test_congress();
+        test_influence_map();
+        test_visibility_deactivation();
         test_player_activation();
         test_activation_events();
         test_defeated_active_player();

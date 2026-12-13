@@ -1,6 +1,7 @@
 #include "c6/spy_operations.hpp"
 
 #include "c6/contact.hpp"
+#include "c6/gossip.hpp"
 #include "c6/disaster_damage.hpp"
 #include "c6/dismissal_commands.hpp"
 #include "c6/elimination.hpp"
@@ -420,6 +421,16 @@ void spy_visibility() {
     PopFront(f.operations.queue);
     check(w.GetSpyingOnLevel(1, 0) == 2 && w.GetSpyNameIndex(1, 0) == 38 &&
           !w.GetSpyingOnLevel(1, 1), "queue alone grants visibility");
+    gossip::Manager records{f.contacts};
+    records.spies = &w;
+    gossip::TurnVisibility row;
+    row.SetViewingPlayer(1);
+    row.SetViewedPlayer(0);
+    row.SetSource(5);
+    row.SetVisibility(0);
+    records.AddTurnVisibility(row);
+    check(records.history.at(0).GetSourceNameIndex() == 38 && !f.gameplay.calls,
+          "spy source writes the listening agent even at zero visibility without a draw");
     auto& second = f.player.units.try_emplace(2u, 1, 0, 2u).first->second;
     second.operations = f.operations;
     second.citizen_name = 12;
@@ -432,6 +443,10 @@ void spy_visibility() {
           "first roster slot wins over higher level");
     f.operations.delayed_death = true;
     check(w.GetSpyingOnLevel(1, 0) == 4 && w.GetSpyNameIndex(1, 0) == 12, "skip delayed death");
+    row.SetVisibility(2);
+    records.AddTurnVisibility(row);
+    check(records.history.at(1).GetSourceNameIndex() == 12 && !f.gameplay.calls,
+          "spy name resolved again when the diplomatic level changes");
     second.operations.location = invalid;
     check(!w.GetSpyingOnLevel(1, 0) && w.GetSpyNameIndex(1, 0) == -1, "off map");
 }

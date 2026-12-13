@@ -351,6 +351,129 @@ void test_roster_queries() {
     expect(g.GetTeamPlayers(9) && g.lists.alive == Ids{2, 3, 4, 1}, "rebuild after team change");
 }
 
+void test_player_lookup() {
+    Fixture f;
+    auto& g = f.game;
+    const auto& read = g;
+    auto& c = f.config;
+    g.InitializePlayerManager();
+    f.slot(7);
+    f.slot(3);
+    expect(!g.GetPlayer(7) && !read.GetPlayer(7) && !g.GetPlayer(64), "null before allocation");
+    auto* first = g.AllocateInstance(7);
+    expect(g.GetPlayer(7) == first && read.GetPlayer(7) == &g.players[7] &&
+           !g.GetPlayer(0) && !first->WasEverAlive() && !first->IsScratch(),
+           "direct ID lookup before initialization");
+    expect(&c.GetPlayerConfiguration(63) == &c.slots[63] &&
+           &c.GetPlayerConfiguration(64) == &c.fallback &&
+           &c.GetPlayerConfiguration(UINT32_MAX) == &c.fallback &&
+           &g.GetConfiguration(7) == &c.slots[7] && &g.GetConfiguration(-1) == &c.fallback &&
+           g.GetTeam(7) == -1 && c.slots[7].GetTeam() == -1, "configuration and absent team");
+    c.slots[7].team = 777;
+    g.ManagerInitializePlayer(7, 0);
+    g.ManagerInitializePlayer(3, 1);
+    expect(g.GetTeam(7) == 777 && c.slots[7].GetTeam() == 777 &&
+           &g.GetAlive() == &g.lists.alive && &g.GetAliveMajors() == &g.lists.majors &&
+           g.GetAliveMajors() == Ids{7, 3} && g.GetAliveMajorsCount() == 2 &&
+           f.turn.players[7].IsAlive(), "ordered major reference and current flag");
+    g.InitializeAliveState(7, false);
+    c.slots[7].alive = true;
+    c.slots[7].team = 5;
+    expect(!f.turn.players[7].IsAlive() && g.GetPlayer(7) == first && first->WasEverAlive() &&
+           g.GetTeam(7) == 5 && g.GetAliveMajorsCount() == 2, "life, allocation and cached list differ");
+    g.InitializeLists();
+    expect(g.GetAliveMajors() == Ids{3} && g.GetAliveMajorsCount() == 1 &&
+           *g.GetTeamPlayers(5) == Ids{7}, "rebuild with live team for eliminated player");
+}
+
+void test_scratch_player() {
+    Fixture f;
+    auto& g = f.game;
+    const auto& read = g;
+    f.config.game_mode = 0xe9685ee7;
+    f.local = 64;
+    expect(!g.GetScratchPlayer(false), "inactive manager");
+    g.InitializePlayerManager();
+    g.InitializeLocalPlayer();
+    expect(f.turn.local_player == -1, "unallocated scratch excluded");
+    auto& fallback = f.config.fallback;
+    fallback.SetAsHuman();
+    fallback.level = major;
+    fallback.team = 19;
+    auto* scratch = g.GetScratchPlayer(false);
+    expect(scratch && scratch == read.GetPlayer(64) && scratch->IsScratch() &&
+           !scratch->WasEverAlive() && !g.scratch_turn.IsAlive() && scratch->difficulty == -1 &&
+           g.GetAlive().empty() && g.IsMajor(64) && g.IsHuman(64) && g.GetTeam(64) == 19 &&
+           f.calls == Calls{{create_player_components, 64}, {player_instance_managers, 64},
+                            {visibility_player, 64}, {player_report, 64}}, "scratch skips alive state");
+    fallback.level = free_cities;
+    expect(g.IsFreeCities(64) && !g.IsMajor(64), "live scratch level");
+    fallback.level = barbarian;
+    expect(g.IsBarbarian(64) && !g.IsFreeCities(64), "scratch barbarian");
+    fallback.level = 0xc2577075;
+    expect(g.IsMinor(64) && !g.IsBarbarian(64), "scratch minor");
+    g.InitializeLocalPlayer();
+    expect(f.turn.local_player == 64 && g.local_observer == 64, "engine can select allocated scratch");
+    f.calls.clear();
+    expect(g.GetScratchPlayer(false) == scratch && f.calls.empty() &&
+           g.GetScratchPlayer(true) == scratch &&
+           f.calls == Calls{{visibility_player, 64}, {player_report, 64}}, "forced refresh");
+    f.calls.clear();
+    g.ReleaseScratchPlayer();
+    g.ReleaseScratchPlayer();
+    expect(!read.GetPlayer(64) && !g.IsHuman(64) && g.allocation == Ids{-1} &&
+           f.calls == Calls{{uninitialize_player, 64}, {player_removed, 64}}, "release once");
+}
+
+void test_player_removal() {
+    Fixture f;
+    auto& g = f.game;
+    g.InitializePlayerManager();
+    for (Id id : {5, 3, 2}) {
+        f.slot(id);
+        g.ManagerInitializePlayer(id, id);
+    }
+    f.calls.clear();
+    g.DeallocateInstance(-1, g.GetPlayer(5));
+    g.DeallocateInstance(5, nullptr);
+    g.UninitializePlayer(-1);
+    g.UninitializePlayer(6);
+    expect(g.GetPlayer(5) && f.calls.empty(), "rejected removal does not notify");
+    f.observe = [&](Step step) {
+        if (step == uninitialize_player)
+            expect(g.GetPlayer(3) && g.GetAlive() == Ids{5, 3, 2}, "teardown before deallocation");
+        if (step == player_removed)
+            expect(!g.GetPlayer(3) && g.GetAlive() == Ids{5, 2}, "removal report after rebuild");
+    };
+    g.UninitializePlayer(3);
+    expect(g.allocation == Ids{5, -1, 2} &&
+           f.calls == Calls{{uninitialize_player, 3}, {player_removed, 3}}, "preserve physical hole");
+    f.observe = {};
+    g.DeallocateInstance(5, g.GetPlayer(5));
+    expect(!g.GetPlayer(5) && g.GetAlive() == Ids{5, 2}, "raw deallocation leaves lists alone");
+    g.ManagerInitializePlayer(3, 11);
+    expect(g.allocation == Ids{3, -1, 2} && g.GetAliveMajors() == Ids{3, 2} &&
+           g.GetPlayer(3)->difficulty == 11, "reuse earliest free slot with new state");
+    f.calls.clear();
+    g.SetLocalPlayer(2);
+    f.observe = [&](Step step) {
+        expect(!g.IsPlayerManagerInitialized() && step == uninitialize_player &&
+               g.GetAlive() == Ids{3, 2}, "teardown guard precedes cleanup");
+    };
+    g.UninitializePlayerManager();
+    g.UninitializePlayerManager();
+    expect(g.GetAlive().empty() && g.allocation.empty() && !g.GetPlayer(3) &&
+           f.turn.local_player == -1 && g.local_observer == -1 &&
+           f.calls == Calls{{uninitialize_player, 3}, {uninitialize_player, 2}},
+           "ordered teardown skips holes and clears once");
+    expect(g.InitializePlayerManager() && !g.GetPlayer(2) && !g.GetPlayer(64), "fresh manager");
+    f.observe = {};
+    g.GetScratchPlayer(false);
+    for (Id id = 0; id < 64; ++id) g.ManagerInitializePlayer(id, 0);
+    expect(g.GetPlayer(63) && g.allocation.size() == 65 && g.GetAlive().size() == 63 &&
+           g.GetAlive().back() == 62, "list scan stops after 64 physical slots");
+}
+
 void test_slots() {
     Fixture f;
     auto& g = f.game;
@@ -926,6 +1049,9 @@ int main() {
         test_game_setup();
         test_bound_game_components();
         test_roster_queries();
+        test_player_lookup();
+        test_scratch_player();
+        test_player_removal();
         test_slots();
         test_players();
         test_ai_and_teams();

@@ -38,6 +38,7 @@ struct Slot {
     bool alive = false;
     PlotCoord position = invalid;
 
+    [[nodiscard]] Id GetTeam() const noexcept;
     void SetAsAI() noexcept;
     void SetAsHuman() noexcept;
     [[nodiscard]] bool IsParticipant() const noexcept;
@@ -91,6 +92,8 @@ struct Configuration {
     std::vector<Id> participants{};
     Id city_state_count = -1;
 
+    Slot fallback{}; // Shared configuration for indices outside the 64 ordinary slots.
+    [[nodiscard]] const Slot& GetPlayerConfiguration(Hash index) const noexcept;
     void UpdatePlayerLists();
     [[nodiscard]] Id GetFirstAvailablePlayer() const noexcept;
     [[nodiscard]] Id GetFirstNotInUsePlayer() const noexcept;
@@ -124,6 +127,9 @@ struct Player {
     std::vector<bool> encountered_units{}, revealed_features{}, found_continents{};
     bool circumnavigated = false;
 
+    bool scratch = false;
+    [[nodiscard]] bool WasEverAlive() const noexcept;
+    [[nodiscard]] bool IsScratch() const noexcept;
     [[nodiscard]] bool HasEncountered(Id unit) const;
     void SetHasEncountered(Id unit, bool value);
     [[nodiscard]] bool HasFoundContinent(Id continent) const;
@@ -172,7 +178,8 @@ enum class Step {
     plot_start_state, position_configuration, previous_techs, previous_civics,
     starting_state, ai_start_positions, permanent_alliance, recheck_visibility,
     load_gameplay_scripts, global_defeats, player_victory, new_game_lua, new_game_signal,
-    close_world_builder_map, resolve_player_remapping, read_required_configuration, read_game_state
+    close_world_builder_map, resolve_player_remapping, read_required_configuration, read_game_state,
+    uninitialize_player, player_removed
 };
 
 enum class Script { missing, lua, world_builder_map, other };
@@ -244,7 +251,7 @@ struct Initializer {
     bool manager_initialized = false;
     Id& local_observer = processor.local_observer;
     std::array<Player, 64> players{};
-    // Native lists traverse allocation slots, which can differ from player IDs.
+    // Lists traverse the first 64 allocation slots. Deallocation leaves a -1 hole.
     std::vector<Id> allocation{};
     Lists lists{};
     visibility::Manager* visibility = nullptr;
@@ -291,6 +298,24 @@ struct Initializer {
     bool InitializeGame();
     void InitializeGameInstance();
 
+    // ID 64 participates in manager lookup but has no turn in the processor.
+    static constexpr Id scratch_id = 64;
+    Player scratch_player{};
+    PlayerTurn scratch_turn{};
+    [[nodiscard]] PlayerTurn& turn_state(Id id);
+    [[nodiscard]] const PlayerTurn& turn_state(Id id) const;
+    [[nodiscard]] const Slot& GetConfiguration(Id id) const noexcept;
+    [[nodiscard]] Id GetTeam(Id id) const noexcept;
+    [[nodiscard]] Player* GetPlayer(Id id);
+    [[nodiscard]] const Player* GetPlayer(Id id) const;
+    [[nodiscard]] const std::vector<Id>& GetAlive() const noexcept;
+    [[nodiscard]] const std::vector<Id>& GetAliveMajors() const noexcept;
+    [[nodiscard]] Hash GetAliveMajorsCount() const noexcept;
+    Player* GetScratchPlayer(bool refresh);
+    void ReleaseScratchPlayer();
+    void DeallocateInstance(Id id, Player* instance);
+    void UninitializePlayer(Id id);
+    void UninitializePlayerManager();
     bool InitializePlayerManager();
     void InitializeAliveState(Id id, bool alive);
     bool InitializePlayerInstance(Id id, Id difficulty);

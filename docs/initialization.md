@@ -160,6 +160,42 @@ turn limit. An empty speed table falls back to 500 for speed-based limits.
   on normal returns. Already-applied setup changes and draws persist.
   Exceptions from supplied dependencies have no rollback guarantee.
 
+## Player lookup and lifetime
+
+The [player functions](functions/player.tsv) use the existing initializer
+and processor. The manager looks up IDs 0 through 64 directly. For the
+64 gameplay players the processor's valid bit represents an occupied
+pointer slot. An eliminated player still has a slot. Its current life
+flag belongs to the processor, while the initializer owns its historical
+flag. Team and control queries read the current configuration. An absent
+team is -1. Configuration indices of 64 and above use one fallback slot.
+
+ID 64 has its own player and turn fields outside the scheduler. The
+initialization parameters at `0x263d8b0` default the handicap to -1.
+`GetScratchPlayer` selects ID 64 and sets the scratch flag. The branch
+at `0x2b2f51e` bypasses both the alive write and the historical flag.
+A forced refresh of an initialized scratch player still rebuilds lists,
+initializes visibility and reports the player. The non-hotseat engine
+selection accepts an allocated ID 64. The scratch entry has no playable
+turn, unit creation path or city roster in this model.
+
+The ID table and allocation order serve different lookups. Removal leaves
+a hole marked -1. The next allocation fills the earliest hole. Native list
+construction scans exactly the first 64 physical slots, including holes
+in this bound. A scratch allocation can therefore put another player
+outside the list scan. Removing one player calls `uninitialize_player`
+while the instance is accessible, clears the slot and rebuilds lists
+before `player_removed` (report `0x45cc4a59`). Whole-manager teardown
+clears the guard first, visits occupied slots in order and clears all
+lists once at the end. Supply external component cleanup in the teardown
+hook. These steps are separate from an in-game defeat.
+
+The player lookup, life and team addresses also appear in the local
+`c6-re/tools/linux/skip_turn_handler_query_audit.py` and
+`unit_placement_audit.py`. The scratch, allocation and teardown branches
+come from the pinned XP2 disassembly. The new checks in
+`tests/initialization.cpp` and `tests/elimination.cpp` are synthetic.
+
 ## Boundaries
 
 Effects are mandatory synchronous calls. In particular, the host handles
@@ -178,9 +214,9 @@ manager the host receives `victory_manager`, `global_defeats` and
 can read the state at their call site. Preserve active container traversals
 during callbacks.
 
-The supported roster has 64 gameplay slots. Scratch player 64, reusing freed
-allocation slots, some player instance internals and individual XP2 command
-registrations are missing. World Builder file contents,
+The host supplies the ordinary and AI component factory passes together.
+Some player instance internals, non-default initialization parameters and
+individual XP2 command registrations are missing. World Builder file contents,
 Lua execution, engine path lookup, non-gameplay logging, telemetry and engine
 test harness work are outside this component.
 

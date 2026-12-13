@@ -182,6 +182,12 @@ void test_alive() {
     check(!host.IsAlive(-1) && !host.IsAlive(64) && !host.IsAlive(5) && host.IsAlive(0) &&
           !host.WasEverAlive(65) && !host.WasEverAlive(-1) && !host.WasEverAlive(5) &&
           host.WasEverAlive(0), "manager checks allocation and range");
+    auto* scratch = f.game.GetScratchPlayer(false);
+    check(scratch && !host.IsAlive(64) && !host.WasEverAlive(64), "allocated scratch starts inactive");
+    f.game.scratch_turn.alive = scratch->ever_alive = true;
+    check(host.IsAlive(64) && host.WasEverAlive(64), "manager life queries accept the extra ID");
+    f.game.ReleaseScratchPlayer();
+    check(!host.IsAlive(64) && !host.WasEverAlive(64), "scratch life discarded on release");
     const auto* zero = host.GetValidPlayer(0);
     host.SetAlive(0, false);
     check(!zero->alive && zero->ever_alive && !host.IsAlive(0) && host.WasEverAlive(0) &&

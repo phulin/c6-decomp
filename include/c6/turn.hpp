@@ -41,6 +41,7 @@ struct PlayerTurn {
     std::uint32_t ai_updates = 0;
     std::int32_t blocking_state = 0;
 
+    [[nodiscard]] bool IsAlive() const noexcept;
     [[nodiscard]] bool NeedsTurnActivate() const noexcept;
     [[nodiscard]] bool IsTurnActive() const noexcept;
     [[nodiscard]] bool CanUnreadyTurn(std::uint32_t mode, bool processing) const noexcept;
@@ -248,6 +249,7 @@ namespace world { struct Fallout; }
 namespace heroes { struct Manager; }
 namespace improvement_entry { struct Rules; }
 namespace diplomacy { struct DiplomaticRelations; }
+namespace gossip { struct Manager; }
 
 struct PlayerTurnManager {
     movement::Player& player;
@@ -265,6 +267,7 @@ struct PlayerTurnManager {
     city_transfer::Player* city_transfers = nullptr;
     const heroes::Manager* hero_manager = nullptr;
     improvement_entry::Rules* entry = nullptr;
+    gossip::Manager* gossip = nullptr; // Uses upkeep->diplomacy on major deactivation.
     Random& Gameplay() const;
     static PlayerTurnManager Initialize(movement::Player& owner, ActivationEffects& effects);
     void Uninitialize() noexcept;
@@ -274,6 +277,7 @@ struct PlayerTurnManager {
     void SetAttacksRemaining(movement::Id unit, std::int32_t value);
     void RestoreAttacksRemaining(movement::Id unit);
     void SetProcessedTurn(movement::Id unit, bool processed);
+    void UpdateInfluenceMap();
     void DoTurnActivate(bool first);
     [[nodiscard]] bool IsMajor() const noexcept;
     void DoBeginTurn();

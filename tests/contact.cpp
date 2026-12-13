@@ -1,4 +1,6 @@
 #include "c6/contact.hpp"
+#include "c6/gossip.hpp"
+#include "construction_fixture.hpp"
 
 #include "c6/found_city.hpp"
 #include "c6/trade.hpp"
@@ -111,6 +113,127 @@ struct Fixture : init::Effects, skip_turn::Effects {
     void ProcessPending() override {}
     void UpdateEndTurnBlockingState(Int) override {}
 };
+
+void visibility_row() {
+    gossip::TurnVisibility row;
+    check(row.GetTurn() == 0 && row.GetViewedPlayer() == -1 && row.GetViewingPlayer() == -1 &&
+          row.GetVisibility() == -1 && row.GetSource() == -1 && row.GetSourceNameIndex() == -1,
+          "default gossip visibility fields");
+    row.SetTurn(-1);
+    row.SetViewingPlayer(385);
+    row.SetViewedPlayer(256);
+    row.SetVisibility(130);
+    row.SetSource(254);
+    row.SetSourceNameIndex(INT32_MIN);
+    const gossip::TurnVisibility copy(row);
+    row.SetTurn(9);
+    check(copy.GetTurn() == 65535 && copy.GetViewingPlayer() == -127 && copy.GetViewedPlayer() == 0 &&
+          copy.GetVisibility() == -126 && copy.GetSource() == -2 && copy.GetSourceNameIndex() == INT32_MIN,
+          "copy retains unsigned turn, signed bytes and full name index");
+}
+
+void visibility_history() {
+    Fixture f;
+    gossip::Manager manager{f.contacts};
+    manager.fallback.SetVisibility(4);
+    check(&manager.GetMostRecent(0, 2) == &manager.fallback, "empty history uses current fallback");
+    gossip::TurnVisibility row;
+    row.SetViewingPlayer(0);
+    row.SetViewedPlayer(2);
+    row.SetTurn(40);
+    manager.history.push_back(row);
+    row.SetTurn(3);
+    manager.history.push_back(row);
+    row.SetViewedPlayer(0);
+    manager.history.push_back(row);
+    row.SetViewingPlayer(2);
+    manager.history.push_back(row);
+    check(&manager.GetMostRecent(0, 2) == &manager.history[1] &&
+          &manager.GetMostRecent(2, 0) == &manager.history[3] &&
+          &manager.GetMostRecent(0, 0) == &manager.fallback &&
+          &manager.GetMostRecent(0, 1) == &manager.fallback, "reverse insertion order, direction and self");
+}
+
+void visibility_names() {
+    test::ConstructionFixture f;
+    f.game.grants = &f.grants;
+    f.gameplay.Initialize(591941);
+    diplomacy::Manager sessions;
+    diplomacy::DiplomaticRelations relations{2};
+    diplomacy::PlayerDiplomacy owner;
+    owner.player = 0;
+    relations.players[0] = &owner;
+    contact::Manager contacts{f.game, relations, sessions, 0};
+    contacts.sources = {{.index = 7, .tech = true}, {.index = 8, .trait = true},
+                        {.index = 9, .great_person = true}};
+    gossip::Manager manager{contacts};
+    auto& names = f.grants.State(0);
+    check(manager.ChooseNewSource(0, 0) == -1 && !f.gameplay.calls, "empty name manager");
+    names.names = {{false, false}, {true, false}, {false, true}, {true, true}};
+    names.name_counts = {0, 0, 0, 0};
+    check(manager.ChooseNewSource(0, 4) == 0 && f.gameplay.seed == 2931538842u &&
+          f.gameplay.calls == 1, "select by diplomatic source on gameplay stream");
+    owner.AddDynamicVisibility(1, 7, 5);
+    owner.AddDynamicVisibility(1, 8, 6);
+    owner.AddDynamicVisibility(2, 7, 3);
+    owner.AddDynamicVisibility(1, 9, 3);
+    gossip::TurnVisibility row;
+    row.SetViewingPlayer(0);
+    row.SetViewedPlayer(1);
+    row.SetVisibility(1);
+    row.SetSource(7);
+    manager.AddTurnVisibility(row);
+    check(manager.history.at(0).GetSourceNameIndex() == 1 && row.GetSourceNameIndex() == -1,
+          "last matching technology origin and by-value argument");
+    row.SetTurn(10);
+    row.SetSourceNameIndex(20);
+    manager.AddTurnVisibility(row);
+    check(manager.history.size() == 1 && f.gameplay.calls == 2, "turn and name ignored for duplicate");
+    row.SetSource(8);
+    manager.AddTurnVisibility(row);
+    check(manager.history.back().GetSourceNameIndex() == 2, "source-only change uses trait origin");
+    row.SetSource(9);
+    manager.AddTurnVisibility(row);
+    check(manager.history.back().GetSourceNameIndex() == 3, "other definitions use unrestricted pool");
+    row.SetVisibility(0);
+    manager.AddTurnVisibility(row);
+    check(manager.history.size() == 4 && manager.history.back().GetSourceNameIndex() == 20 &&
+          names.name_counts == std::vector<std::int16_t>{2, 1, 1, 1} && f.gameplay.calls == 5 &&
+          f.gameplay.seed == 613021542u && !f.map_rng.calls, "zero visibility still consumes a name");
+    row.SetSource(-1);
+    row.SetSourceNameIndex(-1);
+    manager.AddTurnVisibility(row);
+    check(manager.history.back().GetSourceNameIndex() == -1 && f.gameplay.calls == 6 &&
+          f.gameplay.seed == 3607337639u, "absent source still selects a citizen");
+    row.SetSource(42);
+    try {
+        manager.AddTurnVisibility(row);
+        throw std::runtime_error("unresolved source accepted");
+    } catch (const std::logic_error&) {}
+    check(manager.history.size() == 5 && f.gameplay.calls == 6, "no write or draw on missing definition");
+}
+
+void record_visibility() {
+    Fixture f;
+    gossip::Manager manager{f.contacts};
+    auto& owner = f.p[0];
+    owner.RecordVisibilityLevels(manager);
+    check(manager.history.empty(), "self and unmet majors skipped");
+    owner.SetHasMet(2, f.contacts);
+    owner.SetVisibilityOn(2, 1, f.relations);
+    owner.SetHasMet(1, f.contacts);
+    manager.fallback.SetVisibility(0);
+    f.game.SetCurrentGameTurn(84);
+    try {
+        owner.RecordVisibilityLevels(manager);
+        throw std::runtime_error("missing citizen manager accepted");
+    } catch (const std::logic_error&) {}
+    check(manager.history.empty() && !f.gameplay.calls, "missing binding fails before append");
+    manager.fallback.SetVisibility(1);
+    owner.SetVisibilityOn(1, 1, f.relations);
+    owner.RecordVisibilityLevels(manager);
+    check(manager.history.empty(), "fallback comparison precedes name lookup");
+}
 
 void queries() {
     Fixture f;
@@ -405,6 +528,10 @@ void unit_moved() {
 
 int main() {
     try {
+        visibility_row();
+        visibility_history();
+        visibility_names();
+        record_visibility();
         queries();
         visibility_levels();
         source_activity();

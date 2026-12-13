@@ -66,7 +66,9 @@ or archived elimination outcome was compared. No direct draw appears in
 the new functions. The tests check unchanged gameplay and map counters,
 while scheduler and creation callbacks may draw in a full game.
 
-Only 64 gameplay slots are supported. Keep roster traversals and city
+Life queries include the [scratch player](initialization.md#player-lookup-and-lifetime).
+Defeat and revival use the 64 gameplay slots. Listener scans skip empty
+slots and the scratch entry. Keep roster traversals and city
 objects stable through callbacks. Supply the liberation signal, placement,
 other game listeners, diplomacy requests and reports. Unbound relations
 represent no contact or war. The existing scheduler requires a living

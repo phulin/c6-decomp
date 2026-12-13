@@ -215,7 +215,7 @@ const found_city::Record* Manager::FindClosest(Int player, const Map::Plot& plot
 void Manager::Meet(Int first, Int second, const Map::Plot* plot, NotificationTarget source) {
     const auto& players = game.processor.players;
     if (first == -1 || second == -1 || first == second ||
-        !players.at(first).alive || !players.at(second).alive) return;
+        !players.at(first).IsAlive() || !players.at(second).IsAlive()) return;
     auto& a = relations.player(first);
     if (a.HasMet(second, relations)) return;
     auto& b = relations.player(second);

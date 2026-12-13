@@ -72,6 +72,55 @@ player's city. The general statement uses an invalid location if neither
 city qualifies. A denied session leaves contact in place. The final
 players-met signal records each player's own era against the counterpart.
 
+## Visibility history
+
+Bind one [gossip manager](../include/c6/gossip.hpp) to the live contact
+manager and share it through `PlayerTurnManager::gossip`. Its owner comes
+from `upkeep->diplomacy`. Absent a gossip binding, the existing external
+`record_visibility` step remains responsible for recording. A bound
+manager needs the same allocated players, diplomacy components and
+configuration as the contact manager. Supply the current fallback and
+ordered history when resuming an existing game.
+
+At major deactivation the owner reads the live major list in allocation
+order before AI Control shuts down. It skips self and unmet players.
+The pass retains its initial end and reads each subsequent player, turn,
+level and source after any earlier signals. Keep the initial extent
+accessible through callbacks. Each record stores the turn as unsigned
+16-bit, players, level and source as signed bytes, and name index as
+signed 32-bit.
+
+The [history functions](functions/gossip.tsv) search in reverse insertion
+order for the ordered pair. Self and missing pairs select the fallback.
+When both source and level match, the writer returns without a draw or
+signal. Otherwise it selects a name before appending the record.
+
+* A spy source uses `gossip::Manager::spies` to resolve the first listening
+  post from the [spy roster](spy_operations.md). It writes that index even
+  at level zero.
+* Other sources use the viewer's live citizen pool through
+  `Initializer::grants`. Technology and trait definitions use the last
+  matching dynamic origin. This differs from the first matching amount
+  used for the visibility level. Other cases use origin zero, including
+  source -1. Selection can advance gameplay RNG and name usage even for
+  a nonpositive level. Only a positive level replaces the row's name index
+  on this path.
+
+The writer appends before the synchronous `changed` signal. Supply
+subscribers and definitions for every reached source. Missing dependencies
+raise an error. This path covers recording, with occurrence generation,
+delivery and presentation outside its scope.
+
+The local `c6-re/docs/native-arena-activation-costs.md` traces the
+deactivation call. `linux-powered-gossip-delivery.md` describes the
+fallback, widths and reverse lookup. The pinned XP2 bodies establish
+the selection, write and dispatch order. The empty history and six
+fallback fields agree with the pre-update observation under
+`c6-re/artifacts/linux-international-trade/inputs-1/turn-game-update.json`.
+This observation covers initial fields only. The transition, name usage,
+gameplay RNG, listening post and callback tests in `tests/contact.cpp`,
+`tests/spy_operations.cpp` and `tests/turn.cpp` use synthetic state.
+
 ## Verification boundary
 
 `tests/contact.cpp` uses selected recorded fields from

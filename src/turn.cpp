@@ -375,7 +375,7 @@ void PlayerTurnManager::DoTurnActivate(bool first) {
         effects.Run(end_signal);
     }
     effects.Run(activation_signal);
-    effects.Run(update_influence_map);
+    UpdateInfluenceMap();
     if (ai_control) ai_control->DoTurnActivate(true, Gameplay());
     else effects.ActivateAIControl(true);
 }
@@ -700,7 +700,11 @@ void PlayerTurnManager::DoTurn(const PlayerTurn& owner) {
 // Linux XP2 RVA 0x2ba16f0
 void PlayerTurnManager::DoTurnDeactivate(const PlayerTurn& owner) {
     if (IsMajor()) {
-        effects.Run(ActivationStep::record_visibility);
+        if (gossip) {
+            if (!upkeep || !upkeep->diplomacy)
+                throw std::logic_error("Recording gossip requires the player diplomacy manager");
+            upkeep->diplomacy->RecordVisibilityLevels(*gossip);
+        } else effects.Run(ActivationStep::record_visibility);
     }
     if (ai_control) ai_control->DoTurnDeactivate(true);
     else effects.Run(ActivationStep::deactivate_ai_control);

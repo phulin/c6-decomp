@@ -15,6 +15,7 @@
 #include <vector>
 
 namespace c6::city_transfer { struct World; }
+namespace c6::gossip { struct Manager; }
 namespace c6::contact { struct Manager; struct VisibilitySource; }
 
 namespace c6::diplomacy {
@@ -334,6 +335,7 @@ struct PlayerDiplomacy {
                                                 const contact::Manager&) const;
     void RecheckVisibilityOn(Int other, const contact::Manager&);
     void RecheckVisibilityOnAll(const contact::Manager&);
+    void RecordVisibilityLevels(gossip::Manager&) const;
 
     [[nodiscard]] Int GetAlliancePointsWithPlayer(Int other) const;
     void ChangeAlliancePointsWithPlayer(Int other, Int delta);

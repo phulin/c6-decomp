@@ -341,12 +341,13 @@ void Initializer::InitializeGameInstance() {
     if (effects.AIActive()) effects.Run(Step::ai_analyzers);
 }
 
-// Partial. Only the 64 gameplay slots are represented.
 // Linux XP2 RVA 0x2b51770
 bool Initializer::InitializePlayerManager() {
     if (manager_initialized) return true;
     allocation.clear();
     players = {};
+    scratch_player = {};
+    scratch_turn = {};
     for (auto& turn : processor.players) {
         turn.valid = turn.alive = turn.human = turn.major = turn.active = false;
     }
@@ -365,18 +366,21 @@ void Initializer::InitializeAliveState(Id id, bool alive) {
     effects.Run(Step::alive_configuration, id);
 }
 
-// Partial. The normal new-game parameters select alive, non-scratch players.
+// Partial. Supports ordinary new games and scratch initialization.
 // The host supplies remaining player managers and signals.
 // Linux XP2 RVA 0x2b2f4c0
 bool Initializer::InitializePlayerInstance(Id id, Id difficulty) {
-    auto& player = players.at(id);
+    auto& player = id == scratch_id ? scratch_player : players.at(id);
     if (player.initialized) return true;
     player.difficulty = difficulty;
-    auto& turn = processor.players[id];
-    turn.human = config.slots[id].IsHuman();
-    turn.major = config.slots[id].IsMajor();
-    InitializeAliveState(id, true);
-    player.ever_alive = true;
+    player.scratch = id == scratch_id;
+    auto& turn = turn_state(id);
+    turn.human = GetConfiguration(id).IsHuman();
+    turn.major = GetConfiguration(id).IsMajor();
+    if (!player.IsScratch()) {
+        InitializeAliveState(id, true);
+        player.ever_alive = true;
+    }
     if (visibility && visibility->discovery) {
         const auto& discovery = *visibility->discovery;
         player.encountered_units.assign(discovery.units.types.size(), false);
@@ -389,16 +393,17 @@ bool Initializer::InitializePlayerInstance(Id id, Id difficulty) {
     return true;
 }
 
-// Partial. Fresh allocations append, with component creation provided by the host.
+// Partial. The host runs the component factory passes.
 // Linux XP2 RVA 0x2b519d0
 Player* Initializer::AllocateInstance(Id id) {
-    auto& turn = processor.players.at(id);
-    if (!turn.valid) {
-        allocation.push_back(id);
-        turn.valid = true;
-        effects.Run(Step::create_player_components, id);
-    }
-    return &players[id];
+    if (auto* instance = GetPlayer(id)) return instance;
+    const auto hole = std::ranges::find(allocation, -1);
+    if (hole == allocation.end()) allocation.push_back(id);
+    else *hole = id;
+    turn_state(id).valid = true;
+    auto* instance = GetPlayer(id);
+    effects.Run(Step::create_player_components, id);
+    return instance;
 }
 
 // Linux XP2 RVA 0x2b51180
@@ -421,33 +426,33 @@ bool Initializer::IsPlayerManagerInitialized() const noexcept {
 }
 
 // The manager uses the allocation map, including players who have died.
-static bool allocated(const Processor& processor, Id id) {
-    return static_cast<Hash>(id) < processor.players.size() && processor.players[id].valid;
+static bool allocated(const Initializer& game, Id id) {
+    return static_cast<Hash>(id) <= Initializer::scratch_id && game.GetPlayer(id);
 }
 
 // Linux XP2 RVA 0x2b527c0
 bool Initializer::IsBarbarian(Id id) const {
-    return allocated(processor, id) && config.slots[id].level == barbarian;
+    return allocated(*this, id) && GetConfiguration(id).level == barbarian;
 }
 
 // Linux XP2 RVA 0x2b52800
 bool Initializer::IsFreeCities(Id id) const {
-    return allocated(processor, id) && config.slots[id].level == free_cities;
+    return allocated(*this, id) && GetConfiguration(id).level == free_cities;
 }
 
 // Linux XP2 RVA 0x2b52840
 bool Initializer::IsMajor(Id id) const {
-    return allocated(processor, id) && config.slots[id].IsMajor();
+    return allocated(*this, id) && GetConfiguration(id).IsMajor();
 }
 
 // Linux XP2 RVA 0x2b52880
 bool Initializer::IsMinor(Id id) const {
-    return allocated(processor, id) && config.slots[id].IsMinor();
+    return allocated(*this, id) && GetConfiguration(id).IsMinor();
 }
 
 // Linux XP2 RVA 0x2b528c0
 bool Initializer::IsHuman(Id id) const {
-    return allocated(processor, id) && config.slots[id].IsHuman();
+    return allocated(*this, id) && GetConfiguration(id).IsHuman();
 }
 
 // Linux XP2 RVA 0x2b51f30
@@ -463,7 +468,7 @@ const std::vector<Id>* Initializer::GetTeamPlayers(Id team) const {
 
 // Linux XP2 RVA 0x2b529b0
 Id Initializer::GetListTeamID(const std::vector<Id>* members) const {
-    return !members || members->empty() ? -1 : config.slots.at(members->front()).team;
+    return !members || members->empty() ? -1 : GetTeam(members->front());
 }
 
 // Linux XP2 RVA 0x2b51570
@@ -475,20 +480,22 @@ void Initializer::ClearLists() {
 // Linux XP2 RVA 0x2b51c10
 void Initializer::InitializeLists() {
     ClearLists();
-    for (Id id : allocation) {
-        const auto& slot = config.slots.at(id);
-        if (processor.players[id].alive) {
+    for (std::size_t i = 0; i < allocation.size() && i < 64; ++i) {
+        const Id id = allocation[i];
+        if (id == -1) continue;
+        const auto& slot = GetConfiguration(id);
+        if (turn_state(id).IsAlive()) {
             lists.alive.push_back(id);
             if (slot.IsMajor()) lists.majors.push_back(id);
             else if (slot.level == barbarian) lists.barbarians.push_back(id);
             else if (slot.level == free_cities) lists.free.push_back(id);
             else lists.minors.push_back(id);
         }
-        if (!players[id].ever_alive) continue;
+        if (!(id == scratch_id ? scratch_player : players[id]).WasEverAlive()) continue;
         lists.ever_alive.push_back(id);
         if (slot.IsMajor()) {
             lists.ever_majors.push_back(id);
-            if (slot.team != -1) EditTeamPlayers(slot.team).push_back(id);
+            if (const Id team = GetTeam(id); team != -1) EditTeamPlayers(team).push_back(id);
         } else if (slot.level != barbarian && slot.level != free_cities) {
             lists.ever_minors.push_back(id);
         }
@@ -509,17 +516,17 @@ void Initializer::InitializeLocalPlayer() {
         local_observer = 1000;
     } else if (!config.IsHotseat()) {
         const Id id = effects.EngineLocalPlayer();
-        SetLocalPlayer(id >= 0 && id < 64 && processor.players[id].valid ? id : -1);
+        SetLocalPlayer(allocated(*this, id) ? id : -1);
     } else {
         Id local = 1000;
-        for (Id id : lists.alive) {
-            if (IsHuman(id) && processor.players[id].active) {
+        for (Id id : GetAlive()) {
+            if (IsHuman(id) && turn_state(id).IsTurnActive()) {
                 local = id;
                 break;
             }
         }
         if (local == 1000) {
-            for (Id id : lists.alive) {
+            for (Id id : GetAlive()) {
                 if (IsHuman(id)) {
                     local = id;
                     break;
@@ -738,10 +745,10 @@ void Initializer::PlaceOnSameTeam(Id first, Id second) {
 void Initializer::InitializeTeams() {
     std::vector<std::pair<Id, Id>> pairs;
     for (Id first : lists.alive) {
-        const Id team = config.slots[first].team;
+        const Id team = GetTeam(first);
         if (team == -1) continue;
         for (Id second : lists.alive) {
-            if (first < second && config.slots[second].team == team) {
+            if (first < second && GetTeam(second) == team) {
                 pairs.emplace_back(first, second);
             }
         }

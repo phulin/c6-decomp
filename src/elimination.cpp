@@ -45,18 +45,16 @@ World::World(city_transfer::World& world, TurnEffects& effects)
     world_builder = game.config.world_builder;
 }
 
-// Partial. The local roster excludes scratch player 64.
 // Linux XP2 RVA 0x2b52740
 bool World::IsAlive(Id id) const {
-    return static_cast<Hash>(id) < game.processor.players.size() &&
-           game.processor.players[id].valid && game.processor.players[id].alive;
+    return static_cast<Hash>(id) <= game.scratch_id && game.GetPlayer(id) && game.turn_state(id).IsAlive();
 }
 
-// Partial. The local roster excludes scratch player 64.
 // Linux XP2 RVA 0x2b52780
 bool World::WasEverAlive(Id id) const {
-    return static_cast<Hash>(id) < game.processor.players.size() &&
-           game.processor.players[id].valid && game.players[id].ever_alive;
+    if (static_cast<Hash>(id) > game.scratch_id) return false;
+    const auto* player = game.GetPlayer(id);
+    return player && player->WasEverAlive();
 }
 
 // Linux XP2 RVA 0x2a59930
@@ -132,7 +130,9 @@ void World::PlayerDefeated(Id listener, Id player, Id) {
     ReturnAllCapturedSpies(player);
     // Bound subscribers to the player destruction signal (+0x900).
     if (emergencies) emergencies->OnPlayerDestroyed(player);
-    for (Id id : game.allocation) captivity[id].OnPlayerDestroyed(player);
+    for (Id id : game.allocation) {
+        if (static_cast<Hash>(id) < captivity.size()) captivity[id].OnPlayerDestroyed(player);
+    }
     if (destroyed) destroyed(player);
     game.processor.SetTurnComplete(player, true, 0xb6fa1284, turns);
     if (game.processor.players[player].IsTurnActive()) game.processor.GameUpdate(turns);
@@ -194,7 +194,9 @@ bool World::IsAtWarWith(Id observer, Id player) const {
 
 void World::PlayerDefeated(Id player, Id defeat) {
     const auto listeners = game.allocation;
-    for (Id id : listeners) OnPlayerDefeated(id, player, defeat);
+    for (Id id : listeners) {
+        if (static_cast<Hash>(id) < game.players.size()) OnPlayerDefeated(id, player, defeat);
+    }
 }
 
 void World::TeamWon(Id team, Id type) {
