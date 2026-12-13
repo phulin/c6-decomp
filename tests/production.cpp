@@ -1,3 +1,4 @@
+#include "c6/project_definitions.hpp"
 #include "c6/production.hpp"
 #include "c6/city_operation_requests.hpp"
 #include "c6/civics.hpp"
@@ -1260,6 +1261,83 @@ struct DistrictFixture {
         q.zoning_plots.assign(3, -1);
     }
 };
+
+void CheckComponentConstruction() {
+    const auto buildings = c6::CityBuildings::Construct();
+    Check(!buildings.parent && buildings.entries.empty() && buildings.names.empty(),
+          "empty buildings before definition initialization");
+    c6::initialization::Player owner{};
+    auto roster = c6::PlayerDistrictProduction::Construct(&owner);
+    Check(&roster.EditPlayer() == &owner && !roster.GetCount() && !roster.slot_capacity &&
+          roster.free_slots.empty() && !roster.free_buildings && !roster.non_specialty_envoys &&
+          roster.costs.empty() && roster.creation_units.empty() && roster.creation_yields.empty() &&
+          roster.ability_grants.empty() && roster.unlock_techs.empty() && roster.unlock_civics.empty(),
+          "district owner and empty modifier lists");
+    const c6::ProjectDefinition rows[]{{.present = false}, {}};
+    const c6::ProjectDefinitions projects(rows), empty({});
+    Check(projects.GetCount() == 2 && projects.size() == 2 && !empty.GetCount() && !empty.size(),
+          "project counts include missing rows");
+}
+
+void CheckDistrictIteration() {
+    DistrictFixture f;
+    py::DistrictState other{1}, last{0}, skipped{0};
+    c6::DistrictWork a{other, 504}, b{last, 505}, c{skipped, 506};
+    f.work.districts = {nullptr, &a, &c, &f.instance, &b};
+    std::vector<const c6::DistrictWork*> seen;
+    const auto accept = [&](const c6::DistrictWork* d) {
+        seen.push_back(d);
+        return d != &c;
+    };
+    Check(f.work.EditNext(accept, 1) == &f.instance && seen == decltype(seen){&a, &c, &f.instance},
+          "untyped iteration skips holes and rejected entries and stops on the requested match");
+    seen.clear();
+    Check(f.work.EditNext(0, accept, 1) == &b && seen == decltype(seen){&c, &f.instance, &b},
+          "type filter precedes predicate and ordinal");
+    Check(!f.work.EditNext(accept, UINT32_MAX) && !f.work.EditNext(1, accept, 1),
+          "exhausted editable district searches");
+}
+
+void CheckTagConstruction() {
+    using Tags = c6::TagRepository;
+    const Tags::TypeRow types[]{{"A", 100, "X"}, {"B", 2, "Y"}, {"C", 100, "Z"}};
+    const std::string vocabularies[]{"ONE", "TWO"};
+    const Tags::TagRow tags[]{{nullptr, "ONE"}, {"ALPHA", "TWO"}, {"BAD", "NONE"},
+                              {"BETA", "ONE"}, {"Z", nullptr}};
+    const Tags::Link links[]{{"C", "ALPHA"}, {"B", "BAD"}, {nullptr, "BETA"}, {"A", "BETA"},
+                             {"D", "ALPHA"}, {"A", nullptr}, {"A", "ALPHA"}, {"A", "BETA"}};
+    const auto repo = Tags::Construct(types, vocabularies, tags, links);
+    using Pairs = std::vector<Tags::Pair>;
+    Check(repo.type_names == std::vector<std::string>{"A", "B", "C"} && repo.type_kinds[2] == "Z" &&
+          repo.hash_types == Pairs{{2, 1}, {100, 0}, {100, 2}} && repo.vocabularies[1] == "TWO" &&
+          repo.tag_names == std::vector<std::string>{"ALPHA", "BETA"} &&
+          repo.tag_vocabularies == std::vector<Tags::Id>{1, 0}, "type hashes and resolved vocabularies");
+    Check(repo.type_tags == Pairs{{0, 0}, {0, 1}, {0, 1}, {2, 0}} &&
+          repo.tag_types == Pairs{{0, 0}, {0, 2}, {1, 0}, {1, 0}} && repo.HasTag("A", "BETA") &&
+          !repo.HasTag("B", "BAD"), "sorted forward and reverse links retain duplicates and skip misses");
+    Check(Tags::Construct({}, {}, {}, {}).type_tags.empty(), "empty query results");
+}
+
+void CheckQueueText() {
+    c6::BuildParameters parameters;
+    parameters.item = {ProductionKind::district, 2};
+    parameters.other_types = {-1, 3, 9, 4};
+    parameters.flags = -8;
+    parameters.modifiers = UINT32_MAX;
+    std::vector<ProductionKind> calls;
+    const auto name = [&](ProductionKind kind, int id) {
+        calls.push_back(kind);
+        return "T" + std::to_string(id);
+    };
+    const std::string details = "unit type: -1 (T-1), district type: 2 (T2), building type: 3 (T3), "
+                                "project type: 4 (T4), mil-formation type: -1, uiModifiers: 4294967295";
+    Check(parameters.toString(name) == details && calls == std::vector<ProductionKind>{
+              ProductionKind::unit, ProductionKind::district, ProductionKind::building, ProductionKind::project},
+          "build parameter names in native order");
+    const c6::BuildQueueNode& node = parameters;
+    Check(node.toString(name) == "production type: 2, flags: -8" + details,
+          "queue prefix is adjacent to the parameter text");
+}
 
 void CheckBuildingDefense() {
     using enum c6::BuildingEvent;
@@ -3215,6 +3293,10 @@ void CheckProjectAdmission() {
 
 int main() {
     try {
+        CheckComponentConstruction();
+        CheckDistrictIteration();
+        CheckTagConstruction();
+        CheckQueueText();
         CheckBuildRequests();
         CheckBuildDispatch();
         CheckOperationRegistry();
@@ -3410,20 +3492,10 @@ void test_0x28608a0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x28608a0";
 }
-// XP2 test 0x284d210
-void test_0x284d210() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x284d210";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::City::Buildings
-// XP2 test 0x2863580
-void test_0x2863580() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2863580";
-}
 // XP2 test 0x2863730
 void test_0x2863730() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -3507,16 +3579,6 @@ void test_0x28864a0() {
 void test_0x28868f0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x28868f0";
-}
-// XP2 test 0x2886730
-void test_0x2886730() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2886730";
-}
-// XP2 test 0x2886800
-void test_0x2886800() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2886800";
 }
 // XP2 test 0x2885490
 void test_0x2885490() {
@@ -3610,11 +3672,6 @@ void test_0x28218c0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x28218c0";
 }
-// XP2 test 0x28218d0
-void test_0x28218d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28218d0";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -3666,11 +3723,6 @@ void test_0x28243a0() {
 
 #if 0 // XP2 scaffold
 // GameCore::Player::Districts
-// XP2 test 0x2ae03e0
-void test_0x2ae03e0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2ae03e0";
-}
 // XP2 test 0x2ae08f0
 void test_0x2ae08f0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -3725,11 +3777,6 @@ void test_0x2ae21f0() {
 
 #if 0 // XP2 scaffold
 // GameCore::Tag::Repository
-// XP2 test 0x2d52630
-void test_0x2d52630() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d52630";
-}
 // XP2 test 0x290dfa0
 void test_0x290dfa0() {
     // Arrange a direct call and check return, state, effects and RNG.

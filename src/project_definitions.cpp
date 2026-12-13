@@ -41,12 +41,4 @@ c6::ProjectDefinitions::const_iterator c6::ProjectDefinitions::end() const {
 const GameCore::Definition::Project * c6::ProjectDefinitions::AtRow(int32_t rowid) const {
     throw "TODO: reconstruct 0x210e360";
 }
-// XP2 pending 0x1ff8f30
-uint32_t c6::ProjectDefinitions::size() const {
-    throw "TODO: reconstruct 0x1ff8f30";
-}
-// XP2 pending 0x1fe3e30
-uint32_t c6::ProjectDefinitions::GetCount() const {
-    throw "TODO: reconstruct 0x1fe3e30";
-}
 #endif // XP2 scaffold

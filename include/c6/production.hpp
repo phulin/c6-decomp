@@ -40,6 +40,9 @@ using BuildFields = std::map<std::uint32_t, std::uint32_t>;
 struct ProductionStream;
 
 struct BuildQueueNode {
+    using TypeName = std::function<std::string(ProductionKind, std::int32_t)>;
+    [[nodiscard]] std::string toString(const TypeName&) const;
+
     ProductionItem item{static_cast<ProductionKind>(-1), -1};
     std::int32_t formation = -1;
     std::int32_t plot = -1; // Resolved order location, separate from the zoning plot.
@@ -85,8 +88,6 @@ public:
     virtual ~BuildQueueNode();  // virtual slot 0
     // No separate body
     void SetOrderType(GameCore::OrderTypes);
-    // XP2 declaration 0x284d210
-    virtual AutoVariableString toString() const;  // virtual slot 6
 #endif // XP2 scaffold
 };
 
@@ -120,6 +121,7 @@ struct ProductionDiagnostics {
 };
 
 struct BuildParameters : BuildQueueNode {
+    [[nodiscard]] std::string toString(const TypeName&) const;
     void SetType(ProductionKind kind, std::int32_t id) {
         if (item.kind == kind) item.index = id;
         else other_types.at(static_cast<std::size_t>(kind)) = id;
@@ -170,8 +172,6 @@ public:
     uint GetModifiers() const;
     // XP2 declaration 0x28218c0
     virtual bool Write(Data::TypedVariantMap & kParameters) const;  // virtual slot 5
-    // XP2 declaration 0x28218d0
-    virtual AutoVariableString toString() const;  // virtual slot 6
 #endif // XP2 scaffold
 };
 
@@ -435,6 +435,7 @@ struct BuildingName {
 };
 
 struct CityBuildings {
+    [[nodiscard]] static CityBuildings Construct() noexcept;
     std::vector<CityBuilding> entries;  // One per building definition.
     std::vector<BuildingName> names{};
     found_city::Record* parent = nullptr;
@@ -486,8 +487,6 @@ struct CityBuildings {
 // Native 0xf8: GameCore::City::YieldChangeFromFeaturesArray m_aYieldChangeFromFeatures;
 // Native 0x110: GameCore::City::BuildingNameArray m_aBuildingNameOverrides;
 public:
-    // XP2 declaration 0x2863580  stock constructor
-    CityBuildings();
     // XP2 declaration 0x2863730
     ~CityBuildings();
     // XP2 declaration 0x2863c30
@@ -578,6 +577,17 @@ struct TagRepository {
     using Pair = std::pair<Id, Id>;
     std::vector<std::string> type_names{}, tag_names{};
     std::vector<Pair> hash_types{}, type_tags{};
+    std::vector<std::string> type_kinds{}, vocabularies{};
+    std::vector<Id> tag_vocabularies{};
+    std::vector<Pair> tag_types{};
+
+    // Ordered results of the Types join, Vocabularies, Tags and TypeTags queries.
+    struct TypeRow { std::string name; Id hash; std::string kind; };
+    struct TagRow { const char* name; const char* vocabulary; };
+    struct Link { const char* type; const char* tag; };
+    [[nodiscard]] static TagRepository Construct(std::span<const TypeRow>,
+        std::span<const std::string>, std::span<const TagRow>, std::span<const Link>);
+
     bool GetTypeIndex(const char* name, Id& index) const;
     bool GetTypeIndex(Id hash, Id& index) const;
     bool GetTagIndex(const char* name, Id& index) const;
@@ -593,8 +603,6 @@ struct TagRepository {
 #if 0 // XP2 scaffold
 // GameCore::Tag::Repository
 public:
-    // XP2 declaration 0x2d52630
-    TagRepository(Database::IDatabaseConnection1 * pDatabase);
     // No separate body
     TagRepository(const GameCore::Tag::Repository &);
     // No separate body
@@ -1035,6 +1043,7 @@ namespace initialization { struct Player; }
 struct DistrictWork;
 
 struct PlayerDistrictProduction {
+    [[nodiscard]] static PlayerDistrictProduction Construct(initialization::Player*);
     std::span<const ZoningDefinition> definitions;
     std::vector<std::int32_t> costs;
     ProductionCosts scaling{};
@@ -1135,8 +1144,6 @@ struct PlayerDistrictProduction {
 #if 0 // XP2 scaffold
 // GameCore::Player::Districts
 public:
-    // XP2 declaration 0x2ae03e0  stock constructor
-    PlayerDistrictProduction(GameCore::Player::Instance * pPlayer);
     // XP2 declaration 0x2ae08f0
     ~PlayerDistrictProduction();
     // XP2 declaration 0x2ae1960
@@ -1275,6 +1282,8 @@ struct DistrictProduction {
     std::function<bool(std::int32_t index)> has_build_location{}; // Optional external search result.
     std::function<std::int32_t()> production_yield_q8{}; // District production for cost warnings.
     using Match = std::function<bool(const DistrictWork*)>;
+    [[nodiscard]] DistrictWork* EditNext(Match, std::uint32_t ordinal);
+    [[nodiscard]] DistrictWork* EditNext(std::int32_t type, Match, std::uint32_t ordinal);
     [[nodiscard]] bool IsComplete(const DistrictWork*) const;
     [[nodiscard]] Match GetMatchPillaged() const;
     [[nodiscard]] const DistrictWork* GetNext(std::int32_t type, Match, std::uint32_t ordinal) const;
@@ -1330,10 +1339,6 @@ public:
     const GameCore::District::Instance * GetNext(c6::DistrictProduction::MatchNextFunction kFunc, uint uiWantIndex) const;
     // XP2 declaration 0x28868f0
     GameCore::District::Instance * EditNext(GameCore::DistrictTypes eDistrictType, uint uiWantIndex);
-    // XP2 declaration 0x2886730  stock game-access
-    GameCore::District::Instance * EditNext(c6::DistrictProduction::MatchNextFunction kFunc, uint uiWantIndex);
-    // XP2 declaration 0x2886800  stock game-access
-    GameCore::District::Instance * EditNext(GameCore::DistrictTypes eDistrictType, c6::DistrictProduction::MatchNextFunction kFunc, uint uiWantIndex);
     // XP2 declaration 0x2885490
     AutoVariableString toString() const;
 #endif // XP2 scaffold

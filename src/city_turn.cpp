@@ -12,6 +12,20 @@
 #include <stdexcept>
 
 namespace c6 {
+
+// Linux XP2 RVA 0x28c0a60
+FreePowerSource::FreePowerSource() : FreePowerSource(0, -1, 0, PlotCoord::Default()) {}
+
+// Linux XP2 RVA 0x28c10d0
+TemporaryPowerSource::TemporaryPowerSource() : TemporaryPowerSource(0, -1, {-1, UINT32_MAX}) {}
+
+// Linux XP2 RVA 0x28c1b20
+GeneratedPowerSource::GeneratedPowerSource()
+    : GeneratedPowerSource(0, -1, 0, {-1, UINT32_MAX}, PlotCoord::Default()) {}
+
+// Linux XP2 RVA 0x28be590
+CityPower CityPower::Construct() noexcept { return {}; }
+
 namespace {
 
 std::int32_t Add(std::int32_t a, std::int32_t b) noexcept {
@@ -808,10 +822,6 @@ c6::FreePowerSource::FreePowerSource(GameCore::City::FreePowerSource &&) {
 GameCore::City::FreePowerSource & c6::FreePowerSource::operator=(GameCore::City::FreePowerSource &&) {
     throw "TODO: reconstruct 0x28c0c20";
 }
-// XP2 pending 0x28c0a60
-c6::FreePowerSource::FreePowerSource() {
-    throw "TODO: reconstruct 0x28c0a60";
-}
 // XP2 pending 0x28c0500
 AutoVariableString c6::FreePowerSource::toString() const {
     throw "TODO: reconstruct 0x28c0500";
@@ -820,26 +830,6 @@ AutoVariableString c6::FreePowerSource::toString() const {
 
 #if 0 // XP2 scaffold
 // GameCore::City::GeneratedPowerSource
-// XP2 pending 0x28b7850
-GameCore::City::GeneratedPowerSource & c6::GeneratedPowerSource::operator=(const GameCore::City::GeneratedPowerSource &) {
-    throw "TODO: reconstruct 0x28b7850";
-}
-// XP2 pending 0x28b7990
-c6::GeneratedPowerSource::GeneratedPowerSource(const GameCore::City::GeneratedPowerSource &) {
-    throw "TODO: reconstruct 0x28b7990";
-}
-// XP2 pending 0x28c1ad0
-c6::GeneratedPowerSource::GeneratedPowerSource(GameCore::City::GeneratedPowerSource &&) {
-    throw "TODO: reconstruct 0x28c1ad0";
-}
-// XP2 pending 0x28c1cb0
-GameCore::City::GeneratedPowerSource & c6::GeneratedPowerSource::operator=(GameCore::City::GeneratedPowerSource &&) {
-    throw "TODO: reconstruct 0x28c1cb0";
-}
-// XP2 pending 0x28c1b20
-c6::GeneratedPowerSource::GeneratedPowerSource() {
-    throw "TODO: reconstruct 0x28c1b20";
-}
 // XP2 pending 0x28c0660
 AutoVariableString c6::GeneratedPowerSource::toString() const {
     throw "TODO: reconstruct 0x28c0660";
@@ -851,10 +841,6 @@ AutoVariableString c6::GeneratedPowerSource::toString() const {
 // XP2 pending 0x28b68f0
 GameCore::City::Power & c6::CityPower::operator=(const GameCore::City::Power &) {
     throw "TODO: reconstruct 0x28b68f0";
-}
-// XP2 pending 0x28be590
-c6::CityPower::CityPower() {
-    throw "TODO: reconstruct 0x28be590";
 }
 // XP2 pending 0x28be660
 c6::CityPower::~CityPower() {
@@ -931,10 +917,6 @@ c6::TemporaryPowerSource::TemporaryPowerSource(GameCore::City::TemporaryPowerSou
 // XP2 pending 0x28c1240
 GameCore::City::TemporaryPowerSource & c6::TemporaryPowerSource::operator=(GameCore::City::TemporaryPowerSource &&) {
     throw "TODO: reconstruct 0x28c1240";
-}
-// XP2 pending 0x28c10d0
-c6::TemporaryPowerSource::TemporaryPowerSource() {
-    throw "TODO: reconstruct 0x28c10d0";
 }
 // XP2 pending 0x28c0570
 AutoVariableString c6::TemporaryPowerSource::toString() const {

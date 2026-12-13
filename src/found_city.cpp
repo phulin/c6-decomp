@@ -56,6 +56,46 @@ void EventManager::Uninitialize() {
 // Linux XP2 RVA 0x2887180
 void EventManager::OnResourceTraded(Id, const WorkerCityID&, const WorkerCityID&) {}
 
+// Linux XP2 RVA 0x288cb70
+IInstance::IInstance() : key{0, UINT32_MAX}, identity{city, 0, PlotCoord::Default(), 0, 0, 0} {}
+
+// Linux XP2 RVA 0x286d0b0
+CInstance::CInstance() { queue.effects.delayed_death = false; }
+
+// Linux XP2 RVA 0x28c66b0
+CityResources::CityResources(const WorkerCityID& key, const std::optional<CityYields>& yields)
+    : city(key), rates(yields) {}
+
+// Linux XP2 RVA 0x1fe4890
+CityBuildQueue& Record::EditBuildQueue() { return queue; }
+
+// Linux XP2 RVA 0x24200c0
+CityDistricts& Record::EditDistricts() { return districts; }
+
+// Linux XP2 RVA 0x2898730
+DistrictWork* Record::EditDistrict() {
+    auto* roster = EditDistricts().production;
+    return roster ? roster->EditDistrictAt(GetLocation()) : nullptr;
+}
+
+// Linux XP2 RVA 0x2420430
+religion::CityReligion& Record::EditReligion() { return faith; }
+
+// Linux XP2 RVA 0x2420510
+trade::CityTrade& Record::EditTrade() { return trade; }
+
+// Linux XP2 RVA 0x2428490
+identity::CulturalIdentity& Record::EditCulturalIdentity() { return identity; }
+
+// Linux XP2 RVA 0x242b310
+CityPower& Record::EditPower() { return turn.power; }
+
+// Linux XP2 RVA 0x2bf1080
+void ExpelOptions::SetExpeller(NotificationTarget target) { expeller = target; }
+
+// Linux XP2 RVA 0x2bf1090
+void ExpelOptions::SetFailureAction(Id action) { mode = action; }
+
 // Local convenience for standalone callers that supply a pre-initialized city.
 Record::Record(WorkerCityID key, const religion::PlayerReligion& player, initialization::GameSignals* signals)
     : Record(key, player, CityConstruction{}) {
@@ -74,9 +114,10 @@ Record::Record(WorkerCityID key, const religion::PlayerReligion& player, initial
 // the archive ID separately. Native archive registration and debug flags omitted.
 // Linux XP2 RVA 0x2892010
 Record::Record(WorkerCityID key, const religion::PlayerReligion& player, const CityConstruction& context)
-    : key(key), identity{city, key.owner, initialization::invalid, 0, 0, 0},
-      view{city, player, initialization::invalid}, has_city_build_ai(false),
+    : view{city, player, initialization::invalid}, has_city_build_ai(false),
       founded(0), transfer(0), max_unit_level(0), settler_consume_pop(false) {
+    this->key = plot_state.key = key;
+    identity.owner = key.owner;
     citizens.Construct(context.yield_count);
     turn.combat.attacks_per_turn = 0;
     auto* world = context.world;
@@ -89,7 +130,7 @@ Record::Record(WorkerCityID key, const religion::PlayerReligion& player, const C
         yields->gold = &gold;
         gold.rates = &*yields;
     }
-    if (world) districts.Initialize(*this, *world);
+    if (world) EditDistricts().Initialize(*this, *world);
     EditGold().Initialize(*this, {sizes.units, sizes.buildings,
                                  rules ? rules->defs.districts.size() : sizes.districts,
                                  rules ? rules->defs.terrains.size() : 0});
@@ -97,17 +138,17 @@ Record::Record(WorkerCityID key, const religion::PlayerReligion& player, const C
     turn_manager.Initialize(*this);
     if (signals) events.Initialize(*this, *signals);
     turn.combat.Initialize(*this);
-    trade.Initialize(key, Id(context.yield_count));
+    EditTrade().Initialize(key, Id(context.yield_count));
     EditCitizens().Initialize(this, context.yield_count);
     turn.culture.Initialize(*this);
     identity.culture_citizens_per_work = &turn.culture.citizens_per_work;
     resources.Initialize(*this, world ? std::span<const Plot>(world->plots) : std::span<const Plot>{});
-    queue.Initialize(*this, rules ? static_cast<PurchaseYield>(rules->defs.types.production)
-                                  : PurchaseYield::production, sizes);
+    EditBuildQueue().Initialize(*this, rules ? static_cast<PurchaseYield>(rules->defs.types.production)
+                                             : PurchaseYield::production, sizes);
     buildings.Initialize(*this, sizes.buildings, context.prerequisites);
-    faith.Initialize(view);
-    identity.Initialize(context.loyalty);
-    turn.power.Initialize(*this);
+    EditReligion().Initialize(view);
+    EditCulturalIdentity().Initialize(context.loyalty);
+    EditPower().Initialize(*this);
     SubscribeToSignals(signals);
 }
 
@@ -1480,7 +1521,7 @@ bool World::Set(Record& city, Id x, Id y, bool transfer) {
     const auto* p = city.GetPlot(Geometry());
     const auto center = p->index;
     city.trade.plot = city.plot_state.center = center;
-    auto* districts = city.GetDistricts().production;
+    auto* districts = city.EditDistricts().production;
     if (districts && !YieldRules()) BindPlotYields(districts->world);
     auto& tile = plots.at(center);
     SetPurchasedByCity(city.identity.location, city.key.owner, city.key.id);
@@ -1512,10 +1553,7 @@ bool World::Set(Record& city, Id x, Id y, bool transfer) {
             tile.district = center_district;
             tile.city = city.center_complete = true;
             if (districts) {
-                const auto it = std::ranges::find_if(districts->districts, [center](const DistrictWork* item) {
-                    return item && item->plot == center;
-                });
-                auto& district = **it;
+                auto& district = *city.EditDistrict();
                 districts->world.plots.at(center).district = &district.state;
                 if (districts->sites) districts->sites->world.SetComplete(&district, true, true);
                 else district.SetComplete(true, true, nullptr);
@@ -1560,7 +1598,7 @@ bool World::Set(Record& city, Id x, Id y, bool transfer) {
     }
     if (expel) {
         ExpelOptions options;
-        options.mode = 1;
+        options.SetFailureAction(1);
         expel(p->location, options);
     }
     Signal(Step::expel, &city, nullptr, center);
@@ -1798,10 +1836,6 @@ void FoundCity::Start(skip_turn::Manager& manager, const skip_turn::Node&,
 
 #if 0 // XP2 scaffold
 // GameCore::City::CInstance
-// XP2 pending 0x286d0b0
-GameCore::City::CInstance::CInstance() {
-    throw "TODO: reconstruct 0x286d0b0";
-}
 // XP2 pending 0x286d140
 GameCore::City::CInstance::~CInstance() {
     throw "TODO: reconstruct 0x286d140";
@@ -1822,10 +1856,6 @@ c6::found_city::EventManager::EventManager() {
 
 #if 0 // XP2 scaffold
 // GameCore::City::IInstance
-// XP2 pending 0x288cb70
-GameCore::City::IInstance::IInstance() {
-    throw "TODO: reconstruct 0x288cb70";
-}
 // XP2 pending 0x288cdc0
 GameCore::City::IInstance::~IInstance() {
     throw "TODO: reconstruct 0x288cdc0";
@@ -1898,34 +1928,6 @@ void c6::found_city::Record::SetYieldChange(GameCore::YieldTypes eYield, int iVa
 void c6::found_city::Record::ChangeMaxUnitLevel(int iDelta) {
     throw "TODO: reconstruct 0x2422c30";
 }
-// XP2 pending 0x24200c0
-GameCore::City::Districts & c6::found_city::Record::EditDistricts() {
-    throw "TODO: reconstruct 0x24200c0";
-}
-// XP2 pending 0x2898730
-GameCore::District::Instance & c6::found_city::Record::EditDistrict() {
-    throw "TODO: reconstruct 0x2898730";
-}
-// XP2 pending 0x1fe4890
-GameCore::City::BuildQueue & c6::found_city::Record::EditBuildQueue() {
-    throw "TODO: reconstruct 0x1fe4890";
-}
-// XP2 pending 0x2420430
-GameCore::City::Religion & c6::found_city::Record::EditReligion() {
-    throw "TODO: reconstruct 0x2420430";
-}
-// XP2 pending 0x2420510
-GameCore::City::Trade & c6::found_city::Record::EditTrade() {
-    throw "TODO: reconstruct 0x2420510";
-}
-// XP2 pending 0x2428490
-GameCore::City::CulturalIdentity & c6::found_city::Record::EditCulturalIdentity() {
-    throw "TODO: reconstruct 0x2428490";
-}
-// XP2 pending 0x242b310
-GameCore::City::Power & c6::found_city::Record::EditPower() {
-    throw "TODO: reconstruct 0x242b310";
-}
 // XP2 pending 0x21274c0
 GameCore::AI::CityBuild & c6::found_city::Record::EditCityBuildAI() {
     throw "TODO: reconstruct 0x21274c0";
@@ -1974,10 +1976,6 @@ GameCore::City::Placement::Parameters::Parameters(const GameCore::PlotCoord & kW
 GameCore::City::Resources & c6::found_city::CityResources::operator=(const GameCore::City::Resources &) {
     throw "TODO: reconstruct 0x28b2d10";
 }
-// XP2 pending 0x28c66b0
-c6::found_city::CityResources::CityResources() {
-    throw "TODO: reconstruct 0x28c66b0";
-}
 // XP2 pending 0x28c6740
 c6::found_city::CityResources::~CityResources() {
     throw "TODO: reconstruct 0x28c6740";
@@ -1997,14 +1995,6 @@ AutoVariableString c6::found_city::CityResources::toString() const {
 // XP2 pending 0x2882f80
 c6::found_city::ExpelOptions::~ExpelOptions() {
     throw "TODO: reconstruct 0x2882f80";
-}
-// XP2 pending 0x2bf1080
-void c6::found_city::ExpelOptions::SetExpeller(GameCore::Player::ComponentID kSetTo) {
-    throw "TODO: reconstruct 0x2bf1080";
-}
-// XP2 pending 0x2bf1090
-void c6::found_city::ExpelOptions::SetFailureAction(c6::found_city::ExpelOptions::FailureAction eSetTo) {
-    throw "TODO: reconstruct 0x2bf1090";
 }
 #endif // XP2 scaffold
 

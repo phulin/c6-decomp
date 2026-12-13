@@ -286,6 +286,7 @@ struct PowerContext {
 };
 
 struct FreePowerSource {
+    FreePowerSource();
     std::int32_t amount_q8, type, count;
     PlotCoord plot;
 
@@ -304,14 +305,13 @@ public:
     FreePowerSource(GameCore::City::FreePowerSource &&);
     // XP2 declaration 0x28c0c20
     GameCore::City::FreePowerSource & operator=(GameCore::City::FreePowerSource &&);
-    // XP2 declaration 0x28c0a60
-    FreePowerSource();
     // XP2 declaration 0x28c0500
     AutoVariableString toString() const;
 #endif // XP2 scaffold
 };
 
 struct TemporaryPowerSource {
+    TemporaryPowerSource();
     std::int32_t amount_q8, resource;
     WorkerCityID generator;
 
@@ -330,14 +330,22 @@ public:
     TemporaryPowerSource(GameCore::City::TemporaryPowerSource &&);
     // XP2 declaration 0x28c1240
     GameCore::City::TemporaryPowerSource & operator=(GameCore::City::TemporaryPowerSource &&);
-    // XP2 declaration 0x28c10d0
-    TemporaryPowerSource();
     // XP2 declaration 0x28c0570
     AutoVariableString toString() const;
 #endif // XP2 scaffold
 };
 
 struct GeneratedPowerSource {
+    GeneratedPowerSource();
+    // Linux XP2 RVA 0x28b7990
+    GeneratedPowerSource(const GeneratedPowerSource&) = default;
+    // Linux XP2 RVA 0x28c1ad0
+    GeneratedPowerSource(GeneratedPowerSource&&) noexcept = default;
+    // Linux XP2 RVA 0x28b7850
+    GeneratedPowerSource& operator=(const GeneratedPowerSource&) = default;
+    // Linux XP2 RVA 0x28c1cb0
+    GeneratedPowerSource& operator=(GeneratedPowerSource&&) noexcept = default;
+
     std::int32_t amount_q8, resource, fuel_q8;
     WorkerCityID recipient;
     PlotCoord plot;
@@ -350,16 +358,6 @@ struct GeneratedPowerSource {
 #if 0 // XP2 scaffold
 // GameCore::City::GeneratedPowerSource
 public:
-    // XP2 declaration 0x28b7850
-    GameCore::City::GeneratedPowerSource & operator=(const GameCore::City::GeneratedPowerSource &);
-    // XP2 declaration 0x28b7990  stock constructor
-    GeneratedPowerSource(const GameCore::City::GeneratedPowerSource &);
-    // XP2 declaration 0x28c1ad0  stock constructor
-    GeneratedPowerSource(GameCore::City::GeneratedPowerSource &&);
-    // XP2 declaration 0x28c1cb0
-    GameCore::City::GeneratedPowerSource & operator=(GameCore::City::GeneratedPowerSource &&);
-    // XP2 declaration 0x28c1b20
-    GeneratedPowerSource();
     // XP2 declaration 0x28c0660
     AutoVariableString toString() const;
 #endif // XP2 scaffold
@@ -399,6 +397,7 @@ public:
 };
 
 struct CityPower {
+    [[nodiscard]] static CityPower Construct() noexcept;
     std::int32_t free_q8 = 0;
     std::int32_t temporary_q8 = 0;
     std::int32_t required_q8 = 0;
@@ -444,8 +443,6 @@ struct CityPower {
 public:
     // XP2 declaration 0x28b68f0
     GameCore::City::Power & operator=(const GameCore::City::Power &);
-    // XP2 declaration 0x28be590  stock constructor
-    CityPower();
     // XP2 declaration 0x28be660
     ~CityPower();
     // No separate body
@@ -507,7 +504,7 @@ struct CityTurnState {
     CityCitizens& citizens;
     CityCulture culture = CityCulture::Construct();
     CityCombat combat{};
-    CityPower power{};
+    CityPower power = CityPower::Construct();
     bool project_production = false;
 
     [[nodiscard]] bool GetProjectProduction() const noexcept;

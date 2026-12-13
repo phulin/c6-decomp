@@ -34,6 +34,43 @@
 
 namespace c6 {
 
+// Linux XP2 RVA 0x2863580
+CityBuildings CityBuildings::Construct() noexcept { return {}; }
+
+// Linux XP2 RVA 0x2ae03e0
+PlayerDistrictProduction PlayerDistrictProduction::Construct(initialization::Player* player) {
+    PlayerDistrictProduction result{};
+    result.owner = player;
+    return result;
+}
+
+// Linux XP2 RVA 0x28218d0
+std::string BuildParameters::toString(const TypeName& name) const {
+    std::string result;
+    result.reserve(256);
+    const auto append = [&](ProductionKind kind, const char* label) {
+        const auto id = Type(kind);
+        result += label;
+        result += std::to_string(id) + " (" + name(kind, id) + ")";
+    };
+    append(ProductionKind::unit, "unit type: ");
+    append(ProductionKind::district, ", district type: ");
+    append(ProductionKind::building, ", building type: ");
+    append(ProductionKind::project, ", project type: ");
+    result += ", mil-formation type: " + std::to_string(formation);
+    result += ", uiModifiers: " + std::to_string(modifiers);
+    return result;
+}
+
+// Linux XP2 RVA 0x284d210
+std::string BuildQueueNode::toString(const TypeName& name) const {
+    BuildParameters parameters;
+    static_cast<BuildQueueNode&>(parameters) = *this;
+    const auto details = parameters.toString(name);
+    return "production type: " + std::to_string(static_cast<std::int32_t>(item.kind)) +
+        ", flags: " + std::to_string(flags) + details;
+}
+
 // Linux XP2 RVA 0x2d4c7f0
 void ProductionDiagnostics::AddString(std::uint32_t key, ProductionDiagnostic message) {
     auto* messages = std::get_if<Messages>(&values[key]);
@@ -810,6 +847,23 @@ bool PlayerDistrictProduction::IsCityProductionBanned(std::int32_t district) con
 DistrictProduction::Match DistrictProduction::GetMatchPillaged() const {
     // Linux XP2 RVA 0x2886b70
     return [this](const DistrictWork* district) { return IsPillaged(district); };
+}
+
+// Linux XP2 RVA 0x2886730
+DistrictWork* DistrictProduction::EditNext(Match match, std::uint32_t ordinal) {
+    for (auto* district : districts) {
+        if (!district || !match(district)) continue;
+        if (ordinal == 0) return district;
+        --ordinal;
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2886800
+DistrictWork* DistrictProduction::EditNext(std::int32_t type, Match match, std::uint32_t ordinal) {
+    return EditNext([&](const DistrictWork* district) {
+        return district->GetType() == type && match(district);
+    }, ordinal);
 }
 
 // Linux XP2 RVA 0x2886570
@@ -1772,6 +1826,14 @@ ProjectDefinitions::ProjectDefinitions(Rows input) : rows(input) {
     }
     std::ranges::sort(by_hash);
 }
+
+// Linux XP2 RVA 0x1ff8f30
+std::uint32_t ProjectDefinitions::size() const {
+    return static_cast<std::uint32_t>(rows.size());
+}
+
+// Linux XP2 RVA 0x1fe3e30
+std::uint32_t ProjectDefinitions::GetCount() const { return size(); }
 
 // Linux XP2 RVA 0x1fe4b10
 const ProjectDefinition* ProjectDefinitions::At(Rows rows, std::uint32_t index) {
@@ -2910,6 +2972,41 @@ void PlayerUnitProduction::ChangeProductionModifier(std::int32_t index, std::int
 // Linux XP2 RVA 0x21c1290
 std::int32_t PlayerUnitProduction::GetUnitProductionMultiplier(std::int32_t index) const {
     return entries.at(index).multiplier_q8;
+}
+
+// Linux XP2 RVA 0x2d52630
+TagRepository TagRepository::Construct(std::span<const TypeRow> types,
+    std::span<const std::string> vocabularies, std::span<const TagRow> tags, std::span<const Link> links) {
+    TagRepository result;
+    result.type_names.reserve(types.size());
+    result.type_kinds.reserve(types.size());
+    result.hash_types.reserve(types.size());
+    for (const auto& row : types) {
+        result.hash_types.emplace_back(row.hash, static_cast<Id>(result.type_names.size()));
+        result.type_names.push_back(row.name);
+        result.type_kinds.push_back(row.kind);
+    }
+    std::ranges::sort(result.hash_types);
+    result.vocabularies.assign(vocabularies.begin(), vocabularies.end());
+    for (const auto& row : tags) {
+        if (!row.name || !row.vocabulary) continue;
+        const auto range = std::ranges::equal_range(vocabularies, row.vocabulary);
+        if (range.empty()) continue;
+        result.tag_names.emplace_back(row.name);
+        result.tag_vocabularies.push_back(static_cast<Id>(range.begin() - vocabularies.begin()));
+    }
+    result.type_tags.reserve(links.size());
+    result.tag_types.reserve(links.size());
+    for (const auto& row : links) {
+        if (!row.type || !row.tag) continue;
+        Id type, tag;
+        if (!result.GetTypeIndex(row.type, type) || !result.GetTagIndex(row.tag, tag)) continue;
+        result.type_tags.emplace_back(type, tag);
+        result.tag_types.emplace_back(tag, type);
+    }
+    std::ranges::sort(result.type_tags);
+    std::ranges::sort(result.tag_types);
+    return result;
 }
 
 // Linux XP2 RVA 0x2d52d40
@@ -5318,18 +5415,10 @@ c6::ProgressUpdateParameters::~ProgressUpdateParameters() {
 c6::BuildQueueNode::~BuildQueueNode() {
     throw "TODO: reconstruct 0x28608a0";
 }
-// XP2 pending 0x284d210
-AutoVariableString c6::BuildQueueNode::toString() const {
-    throw "TODO: reconstruct 0x284d210";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::City::Buildings
-// XP2 pending 0x2863580
-c6::CityBuildings::CityBuildings() {
-    throw "TODO: reconstruct 0x2863580";
-}
 // XP2 pending 0x2863730
 c6::CityBuildings::~CityBuildings() {
     throw "TODO: reconstruct 0x2863730";
@@ -5397,14 +5486,6 @@ const GameCore::District::Instance * c6::DistrictProduction::GetNext(c6::Distric
 // XP2 pending 0x28868f0
 GameCore::District::Instance * c6::DistrictProduction::EditNext(GameCore::DistrictTypes eDistrictType, uint uiWantIndex) {
     throw "TODO: reconstruct 0x28868f0";
-}
-// XP2 pending 0x2886730
-GameCore::District::Instance * c6::DistrictProduction::EditNext(c6::DistrictProduction::MatchNextFunction kFunc, uint uiWantIndex) {
-    throw "TODO: reconstruct 0x2886730";
-}
-// XP2 pending 0x2886800
-GameCore::District::Instance * c6::DistrictProduction::EditNext(GameCore::DistrictTypes eDistrictType, c6::DistrictProduction::MatchNextFunction kFunc, uint uiWantIndex) {
-    throw "TODO: reconstruct 0x2886800";
 }
 // XP2 pending 0x2885490
 AutoVariableString c6::DistrictProduction::toString() const {
@@ -5482,10 +5563,6 @@ GameCore::City::Operations::Build::ClassParameters & c6::BuildParameters::operat
 bool c6::BuildParameters::Write(Data::TypedVariantMap & kParameters) const {
     throw "TODO: reconstruct 0x28218c0";
 }
-// XP2 pending 0x28218d0
-AutoVariableString c6::BuildParameters::toString() const {
-    throw "TODO: reconstruct 0x28218d0";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -5530,10 +5607,6 @@ c6::CityBuildOperation::CityBuildOperation() {
 
 #if 0 // XP2 scaffold
 // GameCore::Player::Districts
-// XP2 pending 0x2ae03e0
-c6::PlayerDistrictProduction::PlayerDistrictProduction(GameCore::Player::Instance * pPlayer) {
-    throw "TODO: reconstruct 0x2ae03e0";
-}
 // XP2 pending 0x2ae08f0
 c6::PlayerDistrictProduction::~PlayerDistrictProduction() {
     throw "TODO: reconstruct 0x2ae08f0";
@@ -5578,10 +5651,6 @@ AutoVariableString c6::PlayerDistrictProduction::toString() const {
 
 #if 0 // XP2 scaffold
 // GameCore::Tag::Repository
-// XP2 pending 0x2d52630
-c6::TagRepository::TagRepository(Database::IDatabaseConnection1 * pDatabase) {
-    throw "TODO: reconstruct 0x2d52630";
-}
 // XP2 pending 0x290dfa0
 c6::TagRepository::~TagRepository() {
     throw "TODO: reconstruct 0x290dfa0";

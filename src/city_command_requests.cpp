@@ -75,6 +75,21 @@ Hash Definitions::GetDistrictCount() const {
     return DistrictSize();
 }
 
+// Linux XP2 RVA 0x2907730
+Id Definitions::FindBuildingIndex(const char* name) const {
+    return FindBuildingIndex(initialization::MakeHash(name));
+}
+
+// Linux XP2 RVA 0x29ebbb0
+Id Definitions::FindDistrictIndex(const char* name) const {
+    return FindDistrictIndex(initialization::MakeHash(name));
+}
+
+// Linux XP2 RVA 0x29ef780
+Id Definitions::FindDistrictIndex(Hash value) const {
+    return FindDistrict(value);
+}
+
 // Linux XP2 RVA 0x28e1390
 Id Definitions::FindBuildingIndex(Hash value) const {
     return FindBuilding(value);
@@ -650,10 +665,6 @@ c6::city_command_requests::Definitions::const_iterator c6::city_command_requests
 const GameCore::Definition::Building * c6::city_command_requests::Definitions::AtRow(int32_t rowid) const {
     throw "TODO: reconstruct 0x2112720";
 }
-// XP2 pending 0x2907730
-int32_t c6::city_command_requests::Definitions::FindIndex(const char * t) const {
-    throw "TODO: reconstruct 0x2907730";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -697,14 +708,6 @@ c6::city_command_requests::Definitions::const_iterator c6::city_command_requests
 // XP2 pending 0x2112780
 const GameCore::Definition::District * c6::city_command_requests::Definitions::AtRow(int32_t rowid) const {
     throw "TODO: reconstruct 0x2112780";
-}
-// XP2 pending 0x29ef780
-int32_t c6::city_command_requests::Definitions::FindIndex(uint32_t uiHashOrIndex) const {
-    throw "TODO: reconstruct 0x29ef780";
-}
-// XP2 pending 0x29ebbb0
-int32_t c6::city_command_requests::Definitions::FindIndex(const char * t) const {
-    throw "TODO: reconstruct 0x29ebbb0";
 }
 #endif // XP2 scaffold
 

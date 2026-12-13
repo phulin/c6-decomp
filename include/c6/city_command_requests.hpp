@@ -35,6 +35,9 @@ struct Definitions {
     [[nodiscard]] Hash DistrictSize() const;
     [[nodiscard]] Hash GetDistrictCount() const;
     [[nodiscard]] Id FindBuildingIndex(Hash) const;
+    [[nodiscard]] Id FindBuildingIndex(const char*) const;
+    [[nodiscard]] Id FindDistrictIndex(Hash) const;
+    [[nodiscard]] Id FindDistrictIndex(const char*) const;
     [[nodiscard]] Id FindBuilding(Hash) const;
     [[nodiscard]] Id FindDistrict(Hash) const;
 
@@ -73,8 +76,6 @@ public:
     c6::city_command_requests::Definitions::const_iterator cend() const;
     // XP2 declaration 0x2112720
     const GameCore::Definition::Building * AtRow(int32_t rowid) const;
-    // XP2 declaration 0x2907730
-    int32_t FindIndex(const char * t) const;
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -112,10 +113,6 @@ public:
     c6::city_command_requests::Definitions::const_iterator cend() const;
     // XP2 declaration 0x2112780
     const GameCore::Definition::District * AtRow(int32_t rowid) const;
-    // XP2 declaration 0x29ef780
-    int32_t FindIndex(uint32_t uiHashOrIndex) const;
-    // XP2 declaration 0x29ebbb0
-    int32_t FindIndex(const char * t) const;
 #endif // XP2 scaffold
 };
 

@@ -150,6 +150,10 @@ void purchases() {
     check(catalog.FindBuildingByName("BUILDING_B") == 1 && catalog.FindDistrictByName("DISTRICT_A") == 0 &&
         catalog.FindBuildingByName("missing") == -1 && catalog.FindDistrictByName("missing") == -1 &&
         d.FindBuildingIndex(100) == 2 && d.FindBuildingIndex(103) == -1, "named and indexed definitions");
+    check(catalog.FindBuildingIndex("BUILDING_B") == 1 && catalog.FindBuildingIndex("missing") == -1 &&
+        catalog.FindDistrictIndex("DISTRICT_A") == 0 && catalog.FindDistrictIndex("missing") == -1 &&
+        d.FindDistrictIndex(1u) == 1 && d.FindDistrictIndex(300u) == 0 && d.FindDistrictIndex(999u) == -1,
+        "index lookup by name, row, hash and absent key");
     check(d.FindBuilding(0) == 0 && d.FindBuilding(100) == 2 && d.FindBuilding(103) == -1 &&
         d.FindDistrict(1) == 1 && d.FindDistrict(300) == 0 && d.FindDistrict(999) == -1,
         "index then hash, last equal hash wins");
@@ -670,11 +674,6 @@ void test_0x2112720() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2112720";
 }
-// XP2 test 0x2907730
-void test_0x2907730() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2907730";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -728,16 +727,6 @@ void test_0x1fe24e0() {
 void test_0x2112780() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2112780";
-}
-// XP2 test 0x29ef780
-void test_0x29ef780() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x29ef780";
-}
-// XP2 test 0x29ebbb0
-void test_0x29ebbb0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x29ebbb0";
 }
 #endif // XP2 scaffold
 

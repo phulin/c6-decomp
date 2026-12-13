@@ -282,6 +282,28 @@ void test_defenses() {
           "district order and holes");
 }
 
+void test_power_construction() {
+    const WorkerCityID invalid{-1, UINT32_MAX};
+    check(FreePowerSource{} == FreePowerSource{0, -1, 0, PlotCoord::Default()}, "empty free source");
+    check(TemporaryPowerSource{} == TemporaryPowerSource{0, -1, invalid}, "empty temporary source");
+    check(GeneratedPowerSource{} == GeneratedPowerSource{0, -1, 0, invalid, PlotCoord::Default()},
+          "empty generated source");
+    const GeneratedPowerSource original{-129, 3, 511, {2, 0x80000003u}, {7, 9}};
+    GeneratedPowerSource copy(original);
+    check(copy == original, "generated source copy retains fractional fuel and recipient");
+    GeneratedPowerSource moved(std::move(copy));
+    check(moved == original && copy == original, "move preserves value fields on both sides");
+    GeneratedPowerSource assigned, transferred;
+    check(&(assigned = original) == &assigned && assigned == original, "generated source copy assignment");
+    check(&(transferred = std::move(assigned)) == &transferred && transferred == original &&
+          assigned == original, "generated source move assignment retains source values");
+    const auto power = CityPower::Construct();
+    check(!power.parent && !power.free_q8 && !power.temporary_q8 && !power.required_q8 &&
+          !power.required_from_modifiers_q8 && !power.ever_powered && !power.free_percent &&
+          !power.last_notification_turn && power.free_sources.empty() && power.temporary_sources.empty() &&
+          power.generated_sources.empty() && power.sources.empty(), "power defaults before initialization");
+}
+
 void test_power_sources() {
     RequiredPowerSource row{-1, 2, -1};
     check(row.amount_q8 == -1 && row.Matches(2, -1) && !row.Matches(2, 5) && !row.Matches(-1, 2),
@@ -963,6 +985,7 @@ int main() {
         test_border_queries();
         test_borders();
         test_defenses();
+        test_power_construction();
         test_power_sources();
         test_power_activation();
         test_granary();
@@ -1029,11 +1052,6 @@ void test_0x28c0c20() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x28c0c20";
 }
-// XP2 test 0x28c0a60
-void test_0x28c0a60() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28c0a60";
-}
 // XP2 test 0x28c0500
 void test_0x28c0500() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -1043,31 +1061,6 @@ void test_0x28c0500() {
 
 #if 0 // XP2 scaffold
 // GameCore::City::GeneratedPowerSource
-// XP2 test 0x28b7850
-void test_0x28b7850() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28b7850";
-}
-// XP2 test 0x28b7990
-void test_0x28b7990() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28b7990";
-}
-// XP2 test 0x28c1ad0
-void test_0x28c1ad0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28c1ad0";
-}
-// XP2 test 0x28c1cb0
-void test_0x28c1cb0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28c1cb0";
-}
-// XP2 test 0x28c1b20
-void test_0x28c1b20() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28c1b20";
-}
 // XP2 test 0x28c0660
 void test_0x28c0660() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -1081,11 +1074,6 @@ void test_0x28c0660() {
 void test_0x28b68f0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x28b68f0";
-}
-// XP2 test 0x28be590
-void test_0x28be590() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28be590";
 }
 // XP2 test 0x28be660
 void test_0x28be660() {
@@ -1179,11 +1167,6 @@ void test_0x28c10a0() {
 void test_0x28c1240() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x28c1240";
-}
-// XP2 test 0x28c10d0
-void test_0x28c10d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28c10d0";
 }
 // XP2 test 0x28c0570
 void test_0x28c0570() {

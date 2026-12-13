@@ -263,6 +263,28 @@ void test_instance_events() {
           "ordinary capital uses the same signal and report on changes only");
 }
 
+void test_component_construction() {
+    IInstance base;
+    check(base.key == WorkerCityID{0, UINT32_MAX} && base.identity.location == PlotCoord::Default() &&
+          !base.identity.owner && !base.identity.original_owner && base.properties.empty() &&
+          base.attributes.empty() && base.attribute_arrays.empty(), "unassigned city interface");
+    CInstance concrete;
+    check(!concrete.queue.effects.delayed_death && concrete.key == base.key, "city starts alive");
+    std::optional<CityYields> rates;
+    CityResources resources{base.key, rates};
+    check(!resources.parent && &resources.city == &base.key && &resources.rates == &rates &&
+          resources.terrain_modifiers.empty() && resources.specific_modifiers.empty() &&
+          resources.by_type.values.empty() && resources.by_count.values.empty() &&
+          !resources.extra && !resources.diversity_bonus && !resources.harvest_bonus,
+          "uninitialized resource lists and modifiers");
+    ExpelOptions options;
+    const NotificationTarget target{2, 4, 0x80000005u};
+    options.SetExpeller(target);
+    options.SetFailureAction(1);
+    check(options.expeller == target && options.mode == 1 && options.filter == -1 &&
+          !options.reason && options.expelled.id == UINT32_MAX, "independent expulsion options");
+}
+
 void test_city_construction() {
     Fixture f;
     plot_yield::Definitions defs{{0, 4, 2, 3, 1, 5}};
@@ -290,6 +312,10 @@ void test_city_construction() {
               !city.settler_consume_pop && !city.has_city_build_ai && city.city_build_ai_id == init::none &&
               city.controller_id == init::none && !city.GetModifierObject(),
               "constructor defaults before component assignment and concrete initialization");
+        check(&city.EditBuildQueue() == &city.GetBuildQueue() && &city.EditDistricts() == &city.GetDistricts() &&
+              &city.EditReligion() == &city.GetReligion() && &city.EditTrade() == &city.GetTrade() &&
+              &city.EditPower() == &city.GetPower() && &city.EditCulturalIdentity() == &city.GetCulturalIdentity() &&
+              !city.EditDistrict(), "editors share city state before center creation");
         check(city.districts.parent == &city && city.districts.world == &f.w &&
               city.gold.record == &city && city.city.growth.parent == &city &&
               city.turn_manager.state == &city.turn && city.events.parent == &city &&
@@ -1350,6 +1376,7 @@ void test_placement_effects() {
         return true;
     };
     districts.completed = [&](auto& item) {
+        check(city.EditDistrict() == &item, "editable district at the city location");
         check(w.HasDistrict(city) && item.IsComplete() && !city.city.population,
               "complete district before changing population");
         trace += 'C';
@@ -2055,6 +2082,7 @@ int main() {
     try {
         test_rules();
         test_instance_events();
+        test_component_construction();
         test_city_construction();
         test_city_subscriptions();
         test_initialize();
@@ -2098,11 +2126,6 @@ int main() {
 
 #if 0 // XP2 scaffold
 // GameCore::City::CInstance
-// XP2 test 0x286d0b0
-void test_0x286d0b0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x286d0b0";
-}
 // XP2 test 0x286d140
 void test_0x286d140() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -2126,11 +2149,6 @@ void test_0x28870a0() {
 
 #if 0 // XP2 scaffold
 // GameCore::City::IInstance
-// XP2 test 0x288cb70
-void test_0x288cb70() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x288cb70";
-}
 // XP2 test 0x288cdc0
 void test_0x288cdc0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -2220,41 +2238,6 @@ void test_0x2422c30() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2422c30";
 }
-// XP2 test 0x24200c0
-void test_0x24200c0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x24200c0";
-}
-// XP2 test 0x2898730
-void test_0x2898730() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2898730";
-}
-// XP2 test 0x1fe4890
-void test_0x1fe4890() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x1fe4890";
-}
-// XP2 test 0x2420430
-void test_0x2420430() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2420430";
-}
-// XP2 test 0x2420510
-void test_0x2420510() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2420510";
-}
-// XP2 test 0x2428490
-void test_0x2428490() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2428490";
-}
-// XP2 test 0x242b310
-void test_0x242b310() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x242b310";
-}
 // XP2 test 0x21274c0
 void test_0x21274c0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -2313,11 +2296,6 @@ void test_0x28b2d10() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x28b2d10";
 }
-// XP2 test 0x28c66b0
-void test_0x28c66b0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28c66b0";
-}
 // XP2 test 0x28c6740
 void test_0x28c6740() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -2341,16 +2319,6 @@ void test_0x28c6d10() {
 void test_0x2882f80() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2882f80";
-}
-// XP2 test 0x2bf1080
-void test_0x2bf1080() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bf1080";
-}
-// XP2 test 0x2bf1090
-void test_0x2bf1090() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bf1090";
 }
 #endif // XP2 scaffold
 

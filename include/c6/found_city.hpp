@@ -155,6 +155,7 @@ struct CityDistricts {
 };
 
 struct CityResources {
+    CityResources(const WorkerCityID&, const std::optional<CityYields>&);
     const WorkerCityID& city;
     const std::optional<CityYields>& rates;
     const Record* parent = nullptr;
@@ -182,8 +183,6 @@ struct CityResources {
 public:
     // XP2 declaration 0x28b2d10
     GameCore::City::Resources & operator=(const GameCore::City::Resources &);
-    // XP2 declaration 0x28c66b0  stock constructor
-    CityResources();
     // XP2 declaration 0x28c6740
     ~CityResources();
     // No separate body
@@ -216,18 +215,31 @@ struct CityConstruction {
     Id loyalty = 100;
 };
 
-struct Record {
+// The simulator stores location and original owner in the live identity view
+// and the delayed death flag in the queue effects shared by admission checks.
+struct IInstance {
     WorkerCityID key;
     City city{0, 0};
+    identity::CulturalIdentity identity;
+    plot_yield::PropertyMap properties{}, attributes{}, attribute_arrays{};
+    IInstance();
+    IInstance(const IInstance&) = delete;
+    IInstance& operator=(const IInstance&) = delete;
+};
+
+struct CInstance : IInstance {
     CityBuildQueue queue{};
+    CInstance();
+};
+
+struct Record : CInstance {
     std::shared_ptr<LoadedCity> loaded{}; // Owns production and tourism bindings for a loaded city.
-    CityBuildings buildings{};
+    CityBuildings buildings = CityBuildings::Construct();
     CityCitizens citizens{};
     CityTurnState turn{city, queue, citizens};
     CityTurnManager turn_manager{};
     EventManager events{};
     GrowthSources& growth = city.growth.sources;
-    identity::CulturalIdentity identity;
     religion::CityView view;
     religion::CityReligion faith{};
     bool original_capital = false, center_complete = false, has_city_build_ai = true;
@@ -251,7 +263,6 @@ struct Record {
     CityResources resources{key, yields};
     CityGold gold = CityGold::Construct();
     trade::CityTrade trade{key};
-    plot_yield::PropertyMap properties{}, attributes{}, attribute_arrays{};
     std::uint64_t archive_id = 0;
     Hash controller_id = initialization::none;
     mutable std::shared_ptr<modifiers::ModifierObject> modifier{};
@@ -284,6 +295,13 @@ struct Record {
     [[nodiscard]] bool IsAI(const initialization::Initializer&) const;
     [[nodiscard]] bool IsStateLocked(const initialization::Initializer&) const;
     [[nodiscard]] const CityBuildQueue& GetBuildQueue() const;
+    [[nodiscard]] CityBuildQueue& EditBuildQueue();
+    [[nodiscard]] CityDistricts& EditDistricts();
+    [[nodiscard]] DistrictWork* EditDistrict();
+    [[nodiscard]] religion::CityReligion& EditReligion();
+    [[nodiscard]] trade::CityTrade& EditTrade();
+    [[nodiscard]] identity::CulturalIdentity& EditCulturalIdentity();
+    [[nodiscard]] CityPower& EditPower();
     [[nodiscard]] const CityDistricts& GetDistricts() const;
     [[nodiscard]] const DistrictWork* GetDistrict() const;
     [[nodiscard]] const CityBuildings& GetBuildings() const;
@@ -404,20 +422,6 @@ public:
     void ChangeUnitExperienceModifier(GameCore::FixedPoint);
     // No separate body
     int GetYieldPerTerrainClassCities(GameCore::YieldTypes) const;
-    // XP2 declaration 0x24200c0  stock game-access
-    GameCore::City::Districts & EditDistricts();
-    // XP2 declaration 0x2898730  stock game-access
-    GameCore::District::Instance & EditDistrict();
-    // XP2 declaration 0x1fe4890  stock game-access
-    GameCore::City::BuildQueue & EditBuildQueue();
-    // XP2 declaration 0x2420430  stock game-access
-    GameCore::City::Religion & EditReligion();
-    // XP2 declaration 0x2420510  stock game-access
-    GameCore::City::Trade & EditTrade();
-    // XP2 declaration 0x2428490  stock game-access
-    GameCore::City::CulturalIdentity & EditCulturalIdentity();
-    // XP2 declaration 0x242b310  stock game-access
-    GameCore::City::Power & EditPower();
     // No separate body
     const GameCore::City::TurnManager & GetTurnManager();
     // XP2 declaration 0x21274c0
@@ -517,6 +521,8 @@ struct ExpelOptions {
     Check check{};
     NotificationTarget expeller{-1, 0, UINT32_MAX}, expelled{-1, 0, UINT32_MAX};
     ExpelOptions();
+    void SetExpeller(NotificationTarget);
+    void SetFailureAction(Id);
     void Clear();
 
 #if 0 // XP2 scaffold
@@ -526,14 +532,10 @@ public:
     ~ExpelOptions();
     // No separate body
     ExpelOptions(c6::found_city::ExpelOptions::FailureAction);
-    // XP2 declaration 0x2bf1080
-    void SetExpeller(GameCore::Player::ComponentID kSetTo);
     // No separate body
     void SetExpellee(GameCore::Player::ComponentID);
     // No separate body
     void SetReason(c6::found_city::ExpelOptions::ExpelReason);
-    // XP2 declaration 0x2bf1090
-    void SetFailureAction(c6::found_city::ExpelOptions::FailureAction eSetTo);
 #endif // XP2 scaffold
 };
 
@@ -744,8 +746,6 @@ public:
 namespace GameCore::City {
 class CInstance : public GameCore::City::IInstance {
 public:
-    // XP2 declaration 0x286d0b0  stock constructor
-    CInstance();
     // XP2 declaration 0x286d140
     // XP2 declaration 0x286d170
     virtual ~CInstance();  // virtual slot 0
@@ -762,8 +762,6 @@ protected:
 namespace GameCore::City {
 class IInstance : public GameCore::Interfaces::ICore {
 public:
-    // XP2 declaration 0x288cb70  stock constructor
-    IInstance();
     // XP2 declaration 0x288cdc0
     // XP2 declaration 0x288ce30
     virtual ~IInstance();  // virtual slot 0

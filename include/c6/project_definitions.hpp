@@ -10,6 +10,8 @@ class ProjectDefinitions {
 public:
     using Rows = std::span<const ProjectDefinition>;
     explicit ProjectDefinitions(Rows);
+    [[nodiscard]] std::uint32_t size() const;
+    [[nodiscard]] std::uint32_t GetCount() const;
     [[nodiscard]] static const ProjectDefinition* At(Rows, std::uint32_t index);
     [[nodiscard]] const ProjectDefinition* Find(std::uint32_t key) const;
     [[nodiscard]] std::int32_t FindIndex(std::uint32_t key) const;
@@ -55,10 +57,6 @@ public:
     const GameCore::Definition::Project * AtRow(int32_t rowid) const;
     // No separate body
     const GameCore::Definition::Project * Find(const char *) const;
-    // XP2 declaration 0x1ff8f30  stock catalog-lookup
-    uint32_t size() const;
-    // XP2 declaration 0x1fe3e30  stock catalog-lookup
-    uint32_t GetCount() const;
 #endif // XP2 scaffold
 };
 
