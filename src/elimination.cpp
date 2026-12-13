@@ -74,6 +74,15 @@ void Captivity::OnPlayerDestroyed(Id owner) {
 World::World(city_transfer::World& world, TurnEffects& effects)
     : transfers(world), game(world.cities.grants.game), turns(effects) {
     world_builder = game.config.world_builder;
+    // Stock ScoringLineItems in definition order. The host can supply a
+    // replacement span when it supplies different scoring rules.
+    static constexpr victory::TieBreaker lines[] = {
+        {{score::civics, 3}, 100}, {{score::cities, 5}, 90}, {{score::districts, 2}, 80},
+        {{score::population}, 70}, {{score::great_people, 5}, 60}, {{score::religion, 5}, 50},
+        {{score::techs, 2}, 40}, {{score::wonders, 15}, 30}, {{score::buildings}, 1030},
+        {{score::converted, 2}, 1020}, {{score::era_score}, 1010},
+    };
+    teams.tie_breakers = lines;
 }
 
 // Linux XP2 RVA 0x2b52740
@@ -234,6 +243,7 @@ void World::PlayerDefeated(Id player, Id defeat) {
 }
 
 void World::TeamWon(Id team, Id type) {
+    game.GetSignals().team_victorious.Emit(team, type);
     if (team_won) team_won(team, type);
 }
 
@@ -299,6 +309,7 @@ const victory::DefeatRoster* World::GetRoster(Id id) const {
 
 std::shared_ptr<victory::RequirementSet> World::GetRequirementSet(
         victory::Scope scope, Id owner, Id type) {
+    auto& player_begin = game.GetSignals().player_turn_start;
     if (scope == victory::Scope::Game &&
         defeats.at(type).type_hash == initialization::MakeHash("DEFEAT_TIME")) {
         auto definition = std::make_shared<requirements::SetDefinition>();
@@ -314,6 +325,24 @@ std::shared_ptr<victory::RequirementSet> World::GetRequirementSet(
             auto limit = std::make_shared<victory::GameTurnMaxReached>(&game, player_begin);
             limit->Initialize({std::make_shared<requirements::Definition>()});
             return limit;
+        }});
+        return set;
+    }
+    if (scope == victory::Scope::Team &&
+        victories.at(type).type_hash == initialization::MakeHash("VICTORY_SCORE")) {
+        auto definition = std::make_shared<requirements::SetDefinition>();
+        definition->members = {"VICTORY_SCORE_REQUIRES_MAX_TURN_REACHED",
+                               "VICTORY_SCORE_TEAM_HAS_HIGHEST_SCORE"};
+        auto set = std::make_shared<requirements::TestAll>();
+        set->Initialize({definition, {}, {}, [&](const auto&, const auto&, auto name) -> requirements::Leaf {
+            if (name == "VICTORY_SCORE_REQUIRES_MAX_TURN_REACHED") {
+                auto limit = std::make_shared<victory::GameTurnMaxReached>(&game, player_begin);
+                limit->Initialize({std::make_shared<requirements::Definition>(0)});
+                return limit;
+            }
+            auto highest = std::make_shared<victory::TeamHasHighestScore>(teams, owner);
+            highest->Initialize({std::make_shared<requirements::Definition>()});
+            return highest;
         }});
         return set;
     }

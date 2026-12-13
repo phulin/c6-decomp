@@ -1,5 +1,7 @@
 #include "c6/team_victory.hpp"
 #include "c6/city_transfer.hpp"
+#include "c6/player_events.hpp"
+#include "c6/upkeep.hpp"
 
 #include <map>
 #include <stdexcept>
@@ -18,9 +20,13 @@ Id AddScore(Id sum_q8, Id points) {
 }
 }
 
+// Linux XP2 RVA 0x2525550
+Id TieBreaker::GetTieBreakerPriority() const { return priority; }
+
 // Linux XP2 RVA 0x2427bd0
 const score::Scoring& TeamWorld::GetScoring(Id player) const {
-    const auto* component = scoring.at(player);
+    const auto* upkeep = game.players.at(player).active_upkeep();
+    const auto* component = upkeep ? upkeep->scoring : nullptr;
     if (!component) throw std::logic_error("missing scoring component for living major");
     return *component;
 }
@@ -57,13 +63,14 @@ TeamHasHighestScore::~TeamHasHighestScore() {
 // Linux XP2 RVA 0x23932d0
 bool TeamHasHighestScore::OnInitialize(const requirements::Parameters&) {
     Disconnect(handles_);
-    handles_[0] = world_.player_started.Subscribe(
+    auto& signals = world_.game.GetSignals();
+    handles_[0] = signals.player_turn_start.Subscribe(
         // Linux XP2 RVA 0x2408320
         [this](Id) { OnGameTurnIncremented(); });
     // Linux XP2 RVA 0x2408400
     auto changed = [this](std::uint32_t) { OnGameTurnIncremented(); };
-    handles_[1] = world_.turn_started.Subscribe(changed);
-    handles_[2] = world_.turn_ended.Subscribe(changed);
+    handles_[1] = signals.turn_started.Subscribe(changed);
+    handles_[2] = signals.turn_ended.Subscribe(changed);
     return true;
 }
 
@@ -118,7 +125,9 @@ State TeamHasHighestScore::Test() {
     std::vector<TieBreaker> items(world_.tie_breakers.begin(), world_.tie_breakers.end());
     std::ranges::sort(items,
         // Linux XP2 RVA 0x2408970
-        [](const TieBreaker& a, const TieBreaker& b) { return a.priority > b.priority; });
+        [](const TieBreaker& a, const TieBreaker& b) {
+            return a.GetTieBreakerPriority() > b.GetTieBreakerPriority();
+        });
     for (const auto& item : items) {
         // XP2 captures the subject team at 0x239387a. Each tuple keeps its
         // original ID but receives the subject's raw subtotal for this item.

@@ -39,7 +39,9 @@ struct GameSignals {
     Signal<Id, const City*> city_liberated;
     Signal<Id, const City*> city_conquered{};
     Signal<Id, const City*> city_occupied{}, last_occupied{}, city_ceded{}, city_razed{}, city_returned{};
+    Signal<Hash> turn_started{}, turn_ended{};
     Signal<Id> player_connected{}, player_turn_start{};
+    Signal<Id, Id> team_victorious{};
     Signal<Id, Id> route_ended{};
     Signal<WorkerCityID, Id> coastal_flood_mitigated;
     Signal<const City*, Id> city_power_generated_from_resource;

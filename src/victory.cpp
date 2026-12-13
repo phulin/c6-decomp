@@ -575,10 +575,14 @@ bool GameVictoryEnabled::OnInitialize(const requirements::Parameters&) {
     return true;
 }
 
+// Linux XP2 RVA 0x206f320
+Id DiplomaticPoints::DiplomaticVictoryPointsRequired() const { return required; }
+
 std::optional<Id> TeamDiplomaticVictory::LivingPlayerPoints(Id player) const {
-    if (static_cast<std::uint32_t>(player) >= points_.stats.size() ||
-        !game_.GetPlayer(player) || !game_.turn_state(player).IsAlive()) return {};
-    const auto* stats = points_.stats[player];
+    if (static_cast<std::uint32_t>(player) >= game_.players.size()) return {};
+    const auto* member = game_.GetPlayer(player);
+    if (!member || !game_.turn_state(player).IsAlive()) return {};
+    const auto* stats = member->GetStats();
     if (!stats) throw std::logic_error("missing diplomatic victory stats for living teammate");
     return stats->GetDiplomaticVictoryPoints() >> 8;
 }
@@ -589,7 +593,7 @@ bool TeamDiplomaticVictory::GetProgress(Id& current, Id& total) const {
     const auto* members = game_.GetTeamPlayers(team_);
     if (!members) return false;
     current = 0;
-    total = points_.required;
+    total = points_.DiplomaticVictoryPointsRequired();
     for (Id player : *members) {
         if (const auto value = LivingPlayerPoints(player)) current = std::max(current, *value);
     }
@@ -615,7 +619,7 @@ requirements::State TeamDiplomaticVictory::Test() {
     if (team_ == none) return requirements::NeverMet;
     const auto* members = game_.GetTeamPlayers(team_);
     if (!members) return requirements::NotMet;
-    const Id required = points_.required;
+    const Id required = points_.DiplomaticVictoryPointsRequired();
     for (Id player : *members) {
         const auto value = LivingPlayerPoints(player);
         if (value && *value >= required) return requirements::AlwaysMet;
@@ -625,7 +629,7 @@ requirements::State TeamDiplomaticVictory::Test() {
 
 // Linux XP2 RVA 0x23f41e0
 void TeamDiplomaticVictory::OnDiplomaticVPEarned(Id player) {
-    if (static_cast<std::uint32_t>(player) < points_.stats.size() &&
+    if (static_cast<std::uint32_t>(player) < game_.players.size() &&
         game_.GetPlayer(player) && game_.GetTeam(player) == team_) Invalidate();
 }
 

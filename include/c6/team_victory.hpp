@@ -11,15 +11,14 @@ namespace c6::victory {
 struct TieBreaker {
     score::LineItem item;
     Id priority;
+    [[nodiscard]] Id GetTieBreakerPriority() const;
 };
 
 struct TeamWorld {
-    const initialization::Initializer& game;
+    initialization::Initializer& game;
     const city_transfer::World& transfers;
-    std::array<const score::Scoring*, 64> scoring{};
     std::span<const TieBreaker> tie_breakers{};
-    requirements::Signal<Id> player_started{}, player_destroyed{};
-    requirements::Signal<std::uint32_t> turn_started{}, turn_ended{};
+    requirements::Signal<Id> player_destroyed{};
     requirements::Signal<const found_city::Record*, bool> built{};
     requirements::Signal<const found_city::Record*> destroyed{};
     requirements::Signal<Id, const found_city::Record*> razed{};

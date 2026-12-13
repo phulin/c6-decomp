@@ -262,7 +262,7 @@ private:
 
 struct DiplomaticPoints {
     Id required = 20;
-    std::array<const stats::Stats*, 64> stats{};
+    [[nodiscard]] Id DiplomaticVictoryPointsRequired() const;
 };
 
 class TeamDiplomaticVictory final : public requirements::SimpleRequirement {

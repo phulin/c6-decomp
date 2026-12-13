@@ -148,7 +148,6 @@ struct EraSignals {
     requirements::Signal<Int, const ScoreBuilding&> building;
     std::array<requirements::Signal<Int, const City*, bool>, 10> spy;
     requirements::Signal<Int> artifact, great_person;
-    requirements::Signal<> victory;
     requirements::Signal<Int, Int, bool> promotion;
 };
 

@@ -98,8 +98,10 @@ inverse score-victory enablement and the maximum turn. The stock
 `VICTORY_DIPLOMATIC` set has one member and uses
 `DIPLOMATIC_VICTORY_POINTS_REQUIRED` (20). Both mutable conditions subscribe
 to the player begin signal at offset `0x990`. The [elimination host](elimination.md)
-binds these definitions. Forward `ActivationStep::begin_signal` to
-`player_begin.Emit(player)` on first activation.
+binds these definitions to the game's shared `player_turn_start` signal.
+A living teammate's `GetStats()` resolves the current upkeep or roster
+component at each query. The threshold getter at `0x206f320` reads the
+signed word at parameter offset `0x2a8` without scaling.
 
 | Entry | RVA | Observed behavior |
 | --- | --- | --- |
@@ -114,9 +116,8 @@ global elimination, living teammates with fractional totals, signal filtering
 and the final 1/1 saved by the met set. Two explicit votes for the same
 target in a [Congress](congress.md) session bring a teammate over the
 threshold. Progress changes immediately and the next begin signal for
-the team records the win. The tests inject the begin signal and
-use inactive players for the all-major defeat. Active shutdown when no major
-survives remains outside the scheduler.
+the team records the win. Separate processor tests below exercise the
+same conditions across rounds.
 
 ## Test and integration limits
 
@@ -130,7 +131,7 @@ describes a two-team input and explicitly lacks native test results.
 There is no live or archived outcome comparison for these functions.
 
 The host supplies converted configuration, definition hashes, additional
-requirement sets, world signals and diplomacy. Game scope uses owner −1.
+requirement sets, unbound signals and diplomacy. Game scope uses owner −1.
 The host resolves the same context and subject for each set. Supply team-map
 iteration order to `Fill`. Saved-game serialization and full match shutdown
 remain external. No direct random draw was found in the manager or the
@@ -140,8 +141,11 @@ conditions above. Effects may consume RNG.
 
 [TeamWorld](../include/c6/team_victory.hpp) binds the initializer's player
 lists, city records and transfer flags to [two victory requirements](functions/team_victory.tsv).
-The caller supplies the resolved team, game interface availability, scoring
-components, line-item priorities and synchronous signals.
+The elimination host uses each living major's active `PlayerUpkeep::scoring`
+and the 11 XP2 `ScoringLineItems` priorities. The priority getter at
+`0x2525550` reads a signed word. The comparator at `0x2408970` calls
+it twice before the signed comparison. For different definitions replace
+`teams.tie_breakers` and the players' score categories together.
 
 `TeamHasHighestScore` sums integer scores in wrapping Q8 for living majors
 on each team. Player starts and both game turn boundaries refresh the
@@ -162,6 +166,39 @@ rosters yield no progress and leave output arguments unchanged.
 Direct tests use synthetic scores and live simulator rosters. The pinned
 instructions establish the comparisons and callback order. No archived
 victory trace was used for these checks.
+
+## From round start to the winner
+
+The stock definitions in the Linux rules database and the research archive
+`native-arena-minimal-cache-producers/game-projections/victory-progress-source.json`
+give `REQUIREMENTS_SCORE_VICTORY` a TestAll set. Maximum turn comes first
+with weight zero. Highest team score follows with weight one. The leader
+can therefore have 100/100 progress while the set is unmet. The host builds
+these two leaves locally. Registration, invalidation, pruning and progress
+use the shared requirement code.
+
+At `0x23932d0` the ranking subscribes to player start, round start and
+round end in that order. The turn processor dispatches offset `0x708` at
+`0x2a0c71c` after world upkeep and offset `0x750` at `0x2a0c9b1` before
+autoplay. The first activation dispatches `0x990` at `0x2ba0b90`, before
+the score cache write at `0x2ba0ba2`. Thus the new round's ranking can
+change before any player reaches the deadline check.
+
+After saving progress and releasing victory subscriptions, the manager
+writes the winner and dispatches `0xc00` at `0x2a33a5f`, before reporting.
+The [era manager](eras.md) subscribes at `0x2995d02`. In the last era
+it clears active dedications and both ages for every living major.
+
+The synthetic [processor tests](../tests/elimination.cpp) use three human
+players on two teams, live era scores and a shared Congress session.
+They check the cache across two full rounds and the first activation on
+turn three, an agreement that puts a teammate over the diplomatic threshold,
+and the removal of all active and waiting majors when score is disabled.
+They also check reactivation, external upkeep, paused and duplicate
+completions, frozen progress, signal ordering and unchanged gameplay and
+map RNG seeds and call counts.
+The host supplies the awards and votes and initiates Congress resolution.
+There is no recorded XP2 comparison of the outcomes or RNG.
 
 ## Player victory requirements
 

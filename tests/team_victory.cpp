@@ -1,5 +1,7 @@
 #include "c6/team_victory.hpp"
 #include "c6/city_transfer.hpp"
+#include "c6/player_events.hpp"
+#include "c6/upkeep.hpp"
 #include "construction_fixture.hpp"
 
 #include <iostream>
@@ -56,23 +58,43 @@ void team_scores() {
     second.cached_score = 40;
     third.cached_score = 21;
     auto& w = f.world;
-    w.scoring = {&first, &second, &third};
+    influence::PlayerInfluence influence;
+    PlayerResources resources{Economic{100}, {}};
+    std::array<std::optional<PlayerUpkeep>, 3> upkeep;
+    const std::array components{&first, &second, &third};
+    for (Id id : {0, 1, 2}) {
+        auto& state = f.grants.State(id);
+        auto& live = upkeep[id].emplace(f.techs, state.techs, state.treasury, f.culture, state.culture,
+                                       influence, resources);
+        live.scoring = components[id];
+        f.game.players[id].upkeep = &live;
+    }
+    auto& signals = f.game.GetSignals();
     const TieBreaker items[] = {{{score::scenario2}, 1}, {{score::scenario1}, 5}};
     w.tie_breakers = items;
+    TieBreaker item{{score::cities}, -42};
+    check(item.GetTieBreakerPriority() == -42 && items[1].GetTieBreakerPriority() == 5,
+          "line priority is a signed definition field");
+    bool rejected = false;
+    try { (void)w.GetScoring(3); }
+    catch (const std::logic_error&) { rejected = true; }
+    check(rejected, "a missing scoring component cannot silently supply zero");
     check(&w.GetScoring(1) == &second && w.GetScore(0) == 20, "current-turn scoring component");
     TeamHasHighestScore zero(w, 0), one(w, 1), minor(w, 3), invalid(w, none), absent(w, 0, false);
     check(zero.Initialize(f.params) && one.Initialize(f.params) && zero.IsMet() && !one.IsMet(),
           "sum living majors by team");
+    check(zero.OnInitialize(f.params) && !signals.player_turn_start.Empty() &&
+          !signals.turn_started.Empty() && !signals.turn_ended.Empty(), "rebind all three turn signals");
     check(minor.Test() == NotMet && invalid.Test() == NotMet && absent.Test() == NotMet,
           "no major, no team or no game interface");
     second.cached_score = 41;
-    w.turn_started.Emit(6);
+    signals.turn_started.Emit(6);
     check(zero.IsMet() && !one.IsMet(), "subject subtotal repeated, lowest ID wins tie");
     second.cached_score = 42;
-    w.turn_ended.Emit(7);
+    signals.turn_ended.Emit(7);
     check(one.IsMet() && !zero.IsMet(), "turn end refresh");
     second.cached_score = 40;
-    w.player_started.Emit(3);
+    signals.player_turn_start.Emit(3);
     check(zero.IsMet() && !one.IsMet(), "any player start refresh");
     f.game.lists.majors = {0, 1};
     zero.OnGameTurnIncremented();
@@ -84,7 +106,8 @@ void team_scores() {
         TeamHasHighestScore transient(w, 0);
         check(transient.Initialize(f.params), "temporary score requirement");
     }
-    w.turn_started.Emit(8);
+    signals.turn_started.Emit(8);
+    check(!f.gameplay.GetCallCount() && !f.map_rng.GetCallCount(), "score queries preserve both streams");
 }
 
 void domination() {

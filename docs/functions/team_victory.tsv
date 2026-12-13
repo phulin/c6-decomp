@@ -1,7 +1,7 @@
 rva	implementation	test	status	limits
-0x23932d0	c6::victory::TeamHasHighestScore::OnInitialize	tests/team_victory.cpp team_scores	implemented	-
+0x23932d0	c6::victory::TeamHasHighestScore::OnInitialize	tests/team_victory.cpp team_scores, tests/elimination.cpp test_score_turns	implemented	Shared player and world turn signals.
 0x2393470	c6::victory::TeamHasHighestScore::~TeamHasHighestScore	tests/team_victory.cpp team_scores	implemented	-
-0x2393540	c6::victory::TeamHasHighestScore::Test	tests/team_victory.cpp team_scores	implemented	Resolved subject interfaces, scoring components and tie-break priorities.
+0x2393540	c6::victory::TeamHasHighestScore::Test	tests/team_victory.cpp team_scores	implemented	Resolved subject interfaces, live player scoring and supplied or stock tie-break priorities.
 0x23939e0	c6::victory::TeamHasHighestScore::FilterByHighestScore	tests/team_victory.cpp score_filter	implemented	-
 0x2393a70	c6::victory::TeamHasHighestScore::ContainsTeam	tests/team_victory.cpp score_filter	implemented	-
 0x2393ad0	c6::victory::TeamHasHighestScore::OnGameTurnIncremented	tests/team_victory.cpp team_scores	implemented	-
@@ -31,4 +31,5 @@ rva	implementation	test	status	limits
 0x24193f0	c6::victory::TeamDominationVictory::Test lambda 561	tests/team_victory.cpp domination	implemented	-
 0x2427bd0	c6::victory::TeamWorld::GetScoring	tests/team_victory.cpp team_scores	implemented	-
 0x242a020	c6::victory::TeamWorld::HasEverBuiltACity	tests/team_victory.cpp domination	implemented	-
+0x2525550	c6::victory::TieBreaker::GetTieBreakerPriority	tests/team_victory.cpp team_scores	implemented	Signed definition field.
 0x2b31760	c6::victory::TeamWorld::GetScore	tests/team_victory.cpp team_scores	implemented	-

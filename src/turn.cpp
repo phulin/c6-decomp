@@ -175,15 +175,32 @@ void PlayerTurnManager::Uninitialize() noexcept {}
 // Linux XP2 RVA 0x2ba0b50
 void PlayerTurnManager::Reset() noexcept {}
 
+// Local owner lookup for the shared first-activation signal. A roster and
+// diplomacy state can both expose the same player and signal collection.
+namespace {
+struct ActivationOwner {
+    initialization::GameSignals& signals;
+    std::int32_t id;
+};
+
+std::optional<ActivationOwner> activation_owner(const PlayerTurnManager& manager) {
+    if (auto* owner = manager.city_transfers)
+        return ActivationOwner{owner->world.cities.grants.game.GetSignals(), owner->owner};
+    auto* diplomacy = manager.upkeep ? manager.upkeep->diplomacy : nullptr;
+    if (!diplomacy || !diplomacy->state) return {};
+    return ActivationOwner{diplomacy->state->contacts.game.GetSignals(), diplomacy->player};
+}
+} // namespace
+
 // Linux XP2 RVA 0x2ba0b60
 void PlayerTurnManager::DoTurnActivate(bool first, const std::function<void()>& on_activation) {
     using enum ActivationStep;
     if (first) {
         effects.Run(begin_signal);
+        if (auto owner = activation_owner(*this)) owner->signals.player_turn_start.Emit(owner->id);
         if (upkeep && upkeep->diplomacy) {
             auto& owner = *upkeep->diplomacy;
-            if (owner.state) owner.state->contacts.game.GetSignals().player_turn_start.Emit(owner.player);
-            else if (owner.manager && owner.manager->wars)
+            if (!owner.state && owner.manager && owner.manager->wars)
                 owner.OnPlayerTurnStart(owner.player, upkeep->turn, *owner.manager->wars);
         }
         if (upkeep && upkeep->scoring) {
@@ -1951,6 +1968,8 @@ void Processor::BeginTurn(TurnEffects& effects) {
         effects.world->DoBeginTurn(turn);
     }
     effects.ReportRound({RoundReport::Type::begin_turn, turn});
+    if (effects.world && effects.world->game)
+        effects.world->game->GetSignals().turn_started.Emit(turn);
     effects.BeginWorldTurn(turn);
     ActivatePlayersAtTurnStart(effects);
     turn_complete = false;
@@ -2023,6 +2042,8 @@ void Processor::EndTurn(TurnEffects& effects) {
     EndPhaseTurn();
     effects.ReportRound({RoundReport::Type::end_turn, turn});
     if (effects.diplomacy) diplomacy::SessionSetup::TurnEnded{*effects.diplomacy}(turn);
+    if (effects.world && effects.world->game)
+        effects.world->game->GetSignals().turn_ended.Emit(turn);
     effects.EndWorldTurn(turn);
     autoplay.EndTurn(effects);
 }
@@ -2082,8 +2103,12 @@ void Processor::DoTurnActivate(std::int32_t id, TurnEffects& effects) {
             const auto& congress = effects.world->congress;
             if (congress.manager) congress.manager->OnPlayerTurnStarted(id, congress);
         };
-        if (auto* manager = effects.managers[id]) {
-            if (manager->upkeep) manager->upkeep->turn = turn;
+        auto* manager = effects.managers[id];
+        if (manager && manager->upkeep) manager->upkeep->turn = turn;
+        // With no player owner, use the world's +0x990 signal at the same boundary.
+        if (first && effects.world && effects.world->game && !(manager && activation_owner(*manager)))
+            effects.world->game->GetSignals().player_turn_start.Emit(id);
+        if (manager) {
             bind_control(effects, player, id);
             manager->DoTurnActivate(first, on_activation);
         } else {

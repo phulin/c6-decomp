@@ -202,7 +202,8 @@ void GameEras::SubscribeToSignals(EraSignals& signals) {
         [person_score](const initialization::StartingUnit* unit, Int, Int, Int) {
             if (unit) person_score(unit->GetOwner());
         }));
-    handles.push_back(signals.victory.Subscribe([this] { OnTeamVictorious(); }));
+    handles.push_back(game.GetSignals().team_victorious.Subscribe(
+        [this](Int, Int) { OnTeamVictorious(); }));
     handles.push_back(signals.promotion.Subscribe(
         // Linux XP2 RVA 0x299d270
         [this](Int owner, Int level, bool combat) {
@@ -243,7 +244,7 @@ void GameEras::OnBuildingConstructed(Int player, const ScoreBuilding& building) 
 // Linux XP2 RVA 0x299d0c0
 void GameEras::OnTeamVictorious() {
     if (GetCurrentEra() != people.GetLastEra()) return;
-    for (auto id : game.GetAliveMajors()) {
+    for (auto id : game.GetAliveMajorIDs()) {
         if (!valid(choices, id)) continue;
         UncommemorateAll(id);
         SetGoldenAge(id, false);

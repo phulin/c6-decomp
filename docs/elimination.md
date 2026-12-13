@@ -17,10 +17,12 @@ including capital flags and unit locations.
 
 For the stock time defeat, set `game.victory` to this manager before
 registration so the inverse score condition reads its enabled flags.
-For diplomatic victory, bind `diplomatic_points.stats[id]` to each living
-teammate's [Stats](stats.md) object and set `diplomatic_points.required`
-if it differs from 20. Missing stats for a queried living member raise an
-error. Forward the player activation begin signal to `player_begin.Emit(id)`.
+For [score and diplomatic victories](victory.md), attach the live player
+rosters and upkeep before registration. Each living major needs a scoring
+component for score victory. Diplomatic victory reads [Stats](stats.md)
+from the player and defaults to 20 required points. Missing components
+raise an error when queried. Use the same game for the world turn manager
+and the player rosters so the processor dispatches their shared signals.
 Other sets come from `other_set`.
 
 In the founding world's dispatch hook, forward `Step::delayed_death` to

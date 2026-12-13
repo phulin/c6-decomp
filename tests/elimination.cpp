@@ -1,5 +1,9 @@
 #include "c6/elimination.hpp"
 #include "c6/stats.hpp"
+#include "c6/eras.hpp"
+#include "c6/game_instance.hpp"
+#include "c6/player_events.hpp"
+#include "c6/upkeep.hpp"
 #include "c6/emergency.hpp"
 #include "c6/city_command_requests.hpp"
 
@@ -434,7 +438,7 @@ void test_spies() {
 
 void test_turn_limit() {
     Fixture f;
-    auto& begin = f.host.player_begin;
+    auto& begin = f.game.GetSignals().player_turn_start;
     victory::GameTurnMaxReached missing(nullptr, begin);
     check(missing.Test() == requirements::NotMet, "missing game interface");
     auto limit = std::make_shared<victory::GameTurnMaxReached>(&f.game, begin);
@@ -485,11 +489,11 @@ void test_time_defeat() {
               "time defeat reaches life change before report");
         losses.push_back(player);
     };
-    h.player_begin.Emit(2);
+    f.game.GetSignals().player_turn_start.Emit(2);
     check(losses.empty(), "no premature defeat");
     f.processor.turn = 10;
-    h.player_begin.Emit(0);
-    h.player_begin.Emit(1);
+    f.game.GetSignals().player_turn_start.Emit(0);
+    f.game.GetSignals().player_turn_start.Emit(1);
     check(losses == std::vector<Id>{2, 0, 1} && set->IsMet() && h.IsAlive(3) &&
           f.game.lists.majors.empty() && !f.gameplay.calls && !f.map_random.calls,
           "time limit removes all majors once in snapshot order and spares minor");
@@ -499,7 +503,7 @@ void test_diplomatic_victory() {
     Fixture f;
     auto& host = f.host;
     auto& points = host.diplomatic_points;
-    auto& begin = host.player_begin;
+    auto& begin = f.game.GetSignals().player_turn_start;
     auto& manager = f.victory;
     const requirements::Parameters params{std::make_shared<requirements::Definition>()};
     using victory::TeamDiplomaticVictory;
@@ -525,8 +529,11 @@ void test_diplomatic_victory() {
     stats::Stats a{f.grants.State(0).treasury, first}, b{f.grants.State(1).treasury, second};
     first.statistics = &a;
     second.statistics = &b;
-    points.stats[0] = &a;
-    points.stats[1] = &b;
+    city_transfer::Player teammate0{f.transfers, 0}, teammate1{f.transfers, 1};
+    city_transfer::Roster roster0{teammate0}, roster1{teammate1};
+    roster0.grants.statistics = &a;
+    roster1.grants.statistics = &b;
+    check(points.DiplomaticVictoryPointsRequired() == 20, "stock diplomatic threshold");
     f.config.slots[1].team = 0;
     f.game.InitializeLists();
     auto& members = f.game.EditTeamPlayers(0);
@@ -535,6 +542,8 @@ void test_diplomatic_victory() {
     f.processor.players[2].alive = false;
     a.ChangeDiplomaticVictoryPoints() = -1;
     b.ChangeDiplomaticVictoryPoints() = -257;
+    points.required = -1;
+    check(points.DiplomaticVictoryPointsRequired() == -1, "signed threshold read without clamping");
     points.required = 0;
     {
         TeamDiplomaticVictory rule(f.game, 0, begin, points);
@@ -552,9 +561,13 @@ void test_diplomatic_victory() {
         rule.OnDiplomaticVPEarned(1);
         check(rule.IsMet(), "any teammate retests the whole team");
     }
-    points.stats[0] = nullptr;
+    roster0.grants.statistics = nullptr;
     begin.Emit(0); // A stale listener would require the missing stats.
-    points.stats[0] = &a;
+    bool missing_rejected = false;
+    try { (void)TeamDiplomaticVictory(f.game, 0, begin, points).Test(); }
+    catch (const std::logic_error&) { missing_rejected = true; }
+    check(missing_rejected, "living teammate without statistics cannot silently contribute zero");
+    roster0.grants.statistics = &a;
     a.ChangeDiplomaticVictoryPoints() = 0;
     manager.Uninitialize();
     host.victories.push_back({init::MakeHash("VICTORY_DIPLOMATIC"), true, false});
@@ -583,6 +596,265 @@ void test_diplomatic_victory() {
           manager.GetVictoryRequirements().empty() &&
           manager.GetVictoryProgress(0, 0, current, total) && current == 1 && total == 1 &&
           !f.gameplay.calls && !f.map_random.calls, "meeting threshold freezes met set progress");
+}
+
+// Real player managers, stock score categories and a shared Congress record.
+// The test supplies the starting roster, votes, era awards and completion requests.
+struct VictoryTurns : Fixture {
+    components::Context context;
+    components::Game registry{context, {}};
+    init::WorldEffects world_effects{game};
+    WorldTurnManager rounds{.gameplay = gameplay, .effects = world_effects, .game = &game};
+    score::Eras scores;
+    great_people::GreatPeople people;
+    eras::EraSignals era_events;
+    eras::GameEras ages{game, people, techs, culture, scores};
+    congress::Manager session;
+    struct Participant {
+        city_transfer::Player owner;
+        city_transfer::Roster roster{owner};
+        influence::PlayerInfluence influence;
+        PlayerResources resources{Economic{100}, {}};
+        score::Player inputs;
+        score::Scoring score{inputs};
+        stats::Stats stats;
+        PlayerUpkeep upkeep;
+
+        Participant(VictoryTurns& f, Id id)
+            : owner{f.transfers, id}, stats{roster.grants.treasury, f.session.players[id]},
+              upkeep{f.techs, roster.grants.techs, roster.grants.treasury, f.culture,
+                     roster.grants.culture, influence, resources} {
+            inputs.id = id;
+            inputs.techs = &roster.grants.techs;
+            inputs.game_culture = &f.culture;
+            inputs.culture = &roster.grants.culture;
+            inputs.eras = &f.scores;
+            auto& congress = f.session.players[id];
+            congress.id = id;
+            congress.statistics = &stats;
+            stats.score = &inputs;
+            stats.Initialize(roster.grants, false);
+            upkeep.stats = &stats;
+            upkeep.scoring = &score;
+            upkeep.congress = &congress;
+            roster.manager.upkeep = &upkeep;
+            f.managers[id] = &roster.manager;
+        }
+    };
+    std::map<Id, Participant> participants;
+    std::vector<Id> starts, ends, activations;
+    std::vector<std::pair<Id, Id>> winners;
+
+    explicit VictoryTurns(Id limit) : Fixture(true) {
+        game.components = &registry;
+        world = &rounds;
+        game.victory = &victory;
+        game.InitializePlayerManager();
+        for (Id id : {0, 1, 2}) {
+            config.slots[id] = init::Slot{3, 123, Hash(300 + id), init::major, id == 1 ? 1 : 4};
+            check(game.ManagerInitializePlayer(id, 0), "turn fixture allocates humans");
+            participants.try_emplace(id, *this, id);
+        }
+        people.eras = {{0, 0}};
+        ages.Reset();
+        people.current_era = 0;
+        ages.SubscribeToSignals(era_events);
+        ages.golden[0] = ages.dark[1] = true;
+        ages.choices[2].active = {0};
+        config.turn_limit = 0xdef9f0af;
+        game.max_turns = limit;
+        host.victories = {{init::MakeHash("VICTORY_SCORE"), true, false},
+                          {init::MakeHash("VICTORY_DIPLOMATIC"), true, false}};
+        auto& signals = game.GetSignals();
+        signals.turn_started.Subscribe([&](Hash turn) {
+            check(processor.phase == -1 && processor.ActivePlayer() == -1 && rounds.timeline_initialized,
+                  "start follows world upkeep before activation");
+            starts.push_back(turn);
+        });
+        signals.turn_ended.Subscribe([&](Hash turn) {
+            check(processor.phase == -1 && processor.advance_turn, "end follows phase cleanup");
+            ends.push_back(turn);
+        });
+        signals.player_turn_start.Subscribe([&](Id player) {
+            check(participants.at(player).score.cached_turn != processor.turn, "begin precedes score");
+            activations.push_back(player);
+        });
+        signals.team_victorious.Subscribe([&](Id team, Id type) {
+            check(victory.GetWinningTeam() == team && victory.GetWinningVictoryType() == type &&
+                  victory.GetVictoryRequirements().empty() && !ages.golden[0] && !ages.dark[1] &&
+                  ages.choices[2].active.empty(), "winner and final-era cleanup visible on the same signal");
+            winners.emplace_back(team, type);
+        });
+        host.report = [&](victory::Event event, Id team, Id type) {
+            check(event == victory::Event::TeamWon && winners == std::vector{std::pair{team, type}},
+                  "winner signal precedes report");
+        };
+    }
+
+    void register_teams() {
+        victory.Initialize();
+        victory.InitializeGlobalDefeats();
+        for (auto id : game.GetAliveMajorIDs())
+            check(victory.InitializeRosterPlayer(id), "bind player victory sets");
+        check(victory.GetVictoryRequirements().size() == 4, "one set per type and distinct team");
+    }
+
+    bool progress(Id team, Id type, Id expected, Id maximum) const {
+        Id current, total;
+        return victory.GetVictoryProgress(team, type, current, total) && current == expected && total == maximum;
+    }
+
+    void begin_round() {
+        processor.GameUpdate(*this);
+        check(processor.ActivePlayer() == 0 && !processor.players[0].turn_updates, "world yields before upkeep");
+    }
+
+    void activate(Id id) {
+        processor.GameUpdate(*this);
+        check(processor.ActivePlayer() == id && processor.players[id].turn_updates == 1 &&
+              participants.at(id).score.cached_turn == processor.turn, "sequential activation caches score");
+    }
+
+    void finish(Id id) { processor.ExecutePlayerTurnComplete(id, 0xb6fa1284, false, *this); }
+
+    void check_rng() const {
+        check(gameplay.GetSeed() == 37 && map_random.GetSeed() == 42 &&
+              !gameplay.GetCallCount() && !map_random.GetCallCount(), "rounds preserve both RNG streams");
+    }
+};
+
+void test_activation_signals() {
+    VictoryTurns f{10};
+    f.register_teams();
+    f.begin_round();
+    auto& p = f.processor;
+    auto& owner = f.participants.at(0);
+    p.DoTurnActivate(0, f);
+    owner.stats.ChangeDiplomaticVictoryPoints() = 20 * 256;
+    p.players[0].needs_activation_event = true;
+    p.DoTurnActivate(0, f);
+    check(f.activations == std::vector<Id>{0} && f.winners.empty() &&
+          f.progress(4, 1, 20, 20), "reactivation skips first-activation checks");
+    // An externally supplied activation still has the game's signal origin.
+    f.managers[2] = nullptr;
+    p.DoTurnActivate(2, f);
+    check(f.activations == std::vector<Id>{0, 2} && f.winners == std::vector{std::pair{4, 1}},
+          "a teammate with external upkeep triggers one first-activation signal");
+    f.check_rng();
+}
+
+void test_score_turns() {
+    VictoryTurns f{2};
+    f.scores.ChangeEraScore(0, 4, 1);
+    f.scores.ChangeEraScore(1, 7, 1);
+    f.scores.ChangeEraScore(2, 4, 1);
+    f.register_teams();
+    check(f.progress(4, 0, 100, 100) && f.progress(1, 0, 0, 100) &&
+          !f.victory.GetVictoryRequirements(0, 4)->IsMet(), "deadline has zero weight and still gates a win");
+    f.begin_round();
+    f.activate(0);
+    bool rejected = false;
+    try { f.processor.ExecutePlayerTurnComplete(0, 0xb6fa1284, true, f); }
+    catch (const std::invalid_argument&) { rejected = true; }
+    check(rejected && f.processor.ActivePlayer() == 0 && f.activations.size() == 1 && f.winners.empty(),
+          "paused completion cannot fire a second begin");
+    f.finish(0);
+    rejected = false;
+    try { f.finish(0); }
+    catch (const std::invalid_argument&) { rejected = true; }
+    check(rejected && f.processor.ActivePlayer() == 1 && f.activations.size() == 1,
+          "duplicate request cannot advance the new owner");
+    f.activate(1);
+    f.scores.ChangeEraScore(1, 2, 1);
+    f.finish(1);
+    f.activate(2);
+    check(f.progress(4, 0, 100, 100) && f.participants.at(1).score.cached_score == 7,
+          "same-turn activation sees cached rival score");
+    check(f.participants.at(1).score.CalculateScore(1, true) == 9 && f.progress(1, 0, 0, 100),
+          "score write alone does not invalidate the ranking");
+    f.finish(2);
+    check(f.progress(1, 0, 100, 100) && f.ends == std::vector<Id>{1}, "end refreshes ranking");
+
+    f.begin_round();
+    for (Id id : {0, 1, 2}) {
+        f.activate(id);
+        f.finish(id);
+    }
+    check(f.winners.empty() && f.ages.golden[0] && f.ages.dark[1], "second round still below deadline");
+    f.scores.ChangeEraScore(2, 2, 1);
+    f.begin_round();
+    check(f.progress(4, 0, 100, 100) && f.progress(1, 0, 0, 100) && f.winners.empty(),
+          "new turn reads teammates' live scores before the player deadline");
+    f.activate(0);
+    check(f.starts == std::vector<Id>{1, 2, 3} && f.ends == std::vector<Id>{1, 2} &&
+          f.activations == std::vector<Id>{0, 1, 2, 0, 1, 2, 0} &&
+          f.winners == std::vector{std::pair{4, 0}} && f.progress(4, 0, 1, 1) &&
+          f.progress(1, 0, 0, 100), "first activation freezes the winning team and pending rival progress");
+    f.scores.ChangeEraScore(1, 100, 1);
+    f.finish(0);
+    f.activate(1);
+    check(f.winners.size() == 1 && f.progress(1, 0, 0, 100) && !f.victory.SetWinningTeam(1, 0),
+          "subsequent activations and direct requests cannot replace a winner");
+    f.check_rng();
+}
+
+void test_diplomatic_turns() {
+    VictoryTurns f{100};
+    auto& member = f.participants.at(2).stats;
+    member.ChangeDiplomaticVictoryPoints() = 20 * 256 - 1;
+    f.register_teams();
+    f.begin_round();
+    for (Id id : {0, 1, 2}) {
+        f.activate(id);
+        f.finish(id);
+    }
+    check(f.winners.empty() && f.progress(4, 1, 19, 20), "fractional points stay below threshold");
+    auto& session = f.session;
+    session.alive_majors = f.game.GetAliveMajorIDs();
+    session.segment = world::Congress::regular;
+    session.definitions = {{0, 0x81234567}};
+    session.resolutions.emplace_back(0).target->FindResolutionOptions(session);
+    for (auto id : session.alive_majors)
+        check(session.SubmitResolutionVotes(id, 0, 1) &&
+              session.SubmitResolutionDecisionFromUi(id, 0, congress::TargetKind::player, 1, 1),
+              "explicit votes for a shared target");
+    session.OnPhaseEnded();
+    f.begin_round();
+    check(f.progress(4, 1, 20, 20) && f.winners.empty(), "Congress updates progress before activation");
+    f.activate(0);
+    check(f.winners == std::vector{std::pair{4, 1}} && f.progress(4, 1, 1, 1) &&
+          f.activations == std::vector<Id>{0, 1, 2, 0}, "teammate activation resolves diplomatic win");
+    f.check_rng();
+}
+
+void test_time_defeat_turns() {
+    VictoryTurns f{1};
+    f.host.victories.front().configured = false;
+    f.host.defeats.push_back({init::MakeHash("DEFEAT_TIME"), true, true});
+    std::vector<Id> defeated;
+    f.host.report = [&](victory::Event event, Id player, Id defeat) {
+        check(event == victory::Event::PlayerDefeated && defeat == 1 && !f.host.IsAlive(player),
+              "deadline signals a loss after roster removal");
+        defeated.push_back(player);
+    };
+    f.victory.Initialize();
+    f.victory.InitializeGlobalDefeats();
+    for (auto id : f.game.GetAliveMajorIDs()) f.victory.InitializeRosterPlayer(id);
+    check(f.victory.GetVictoryRequirements().size() == 2 && f.victory.GetDefeatRequirements(1, -1),
+          "disabled score leaves diplomatic sets and enables the time defeat");
+    f.begin_round();
+    for (Id id : {0, 1, 2}) {
+        f.activate(id);
+        f.finish(id);
+    }
+    f.begin_round();
+    check(defeated.empty(), "no defeat on the world signal alone");
+    f.processor.GameUpdate(f);
+    check(defeated == std::vector<Id>{0, 1, 2} && f.game.GetAliveMajorIDs().empty() &&
+          f.processor.ActivePlayer() == -1 && !f.processor.active_count && f.winners.empty() &&
+          f.victory.GetVictoryRequirements().empty() && f.ends == std::vector<Id>{1},
+          "active time defeat removes all majors without another end-turn signal");
+    f.check_rng();
 }
 
 void test_victory() {
@@ -660,6 +932,10 @@ int main() {
         test_turn_limit();
         test_time_defeat();
         test_diplomatic_victory();
+        test_activation_signals();
+        test_score_turns();
+        test_diplomatic_turns();
+        test_time_defeat_turns();
         test_victory();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

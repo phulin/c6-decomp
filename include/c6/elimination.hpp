@@ -3,7 +3,7 @@
 #include "c6/city_transfer.hpp"
 #include "c6/espionage.hpp"
 #include "c6/game_components.hpp"
-#include "c6/victory.hpp"
+#include "c6/team_victory.hpp"
 
 namespace c6::emergency { struct Manager; }
 
@@ -76,7 +76,7 @@ struct World final : victory::VictoryEffects, victory::DefeatEffects {
     emergency::Manager* emergencies = nullptr;
     PlayerRules rules{};
     bool occupied_forever = false;
-    requirements::Signal<Id> player_begin;
+    victory::TeamWorld teams{game, transfers};
     victory::DiplomaticPoints diplomatic_points;
     std::array<Captivity, 64> captivity{};
     std::array<PlayerEspionage*, 64> espionage{};

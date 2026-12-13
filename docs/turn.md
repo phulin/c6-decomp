@@ -83,6 +83,13 @@ exit from world upkeep or the Congress phase callback. Intermediate
 archive visibility for those draws remains unverified. These are
 synthetic tests with no original engine comparison.
 
+The [victory checks](victory.md) use `GameSignals::turn_started` after
+the begin report and `turn_ended` after the end report. The player manager
+dispatches `player_turn_start` once on first activation before calculating
+score. It resolves the owner through the roster or diplomacy state.
+With neither binding the processor uses the world game and the active
+slot. Leave these signals to the processor when supplying external hooks.
+
 ## Work and decision readiness
 
 The [readiness records](functions/turn_readiness.tsv) use the pinned XP2

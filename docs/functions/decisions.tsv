@@ -6,6 +6,7 @@ rva	implementation	test	status	limits
 0x2003830	c6::victory::VictoryManager::GetVictoryRequirements() const	tests/victory.cpp CheckSetup, tests/elimination.cpp test_diplomatic_victory	implemented	Live registration order
 0x2003840	c6::NotificationTarget::Reset	tests/blocking.cpp test_component_fields	implemented	Retains the type.
 0x2006720	c6::NotificationTarget::operator==	tests/improvement_capture.cpp test_pairing	implemented	Compares owner, ID and type.
+0x206f320	c6::victory::DiplomaticPoints::DiplomaticVictoryPointsRequired	tests/elimination.cpp test_diplomatic_victory	implemented	Signed global parameter.
 0x208e9e0	c6::NotificationTarget::IsValid	tests/discovery.cpp units, tests/blocking.cpp test_component_ids	implemented	Owner and ID validation independent of type
 0x20a8dc0	c6::victory::DefeatUnit::IsDead	tests/victory.cpp CheckRoster	implemented	Resolved damage threshold
 0x21a37d0	c6::NotificationTarget::IsInvalid	tests/blocking.cpp test_component_fields	implemented	Both owner and ID sentinels are required.
@@ -20,10 +21,10 @@ rva	implementation	test	status	limits
 0x237d810	c6::victory::PlayerDefaultDefeat::Test	tests/victory.cpp CheckRoster	implemented	Caller supplies current roster and historical peaks
 0x237da90	c6::victory::PlayerDefaultDefeat::Leaf::OnCityDestroyed	tests/victory.cpp CheckDefaultDefeat	implemented	Evaluates the stock defeat on matching victims
 0x237dac0	c6::victory::PlayerDefaultDefeat::Leaf::OnUnitDestroyed	tests/victory.cpp CheckDefaultDefeat	implemented	Evaluates the stock defeat on matching victims
-0x23f3e80	c6::victory::TeamDiplomaticVictory::GetProgress	tests/elimination.cpp test_diplomatic_victory	implemented	Live team lookup and supplied Stats for living members
+0x23f3e80	c6::victory::TeamDiplomaticVictory::GetProgress	tests/elimination.cpp test_diplomatic_victory	implemented	Live team lookup and player Stats for living members
 0x23f3f80	c6::victory::TeamDiplomaticVictory::OnInitialize	tests/elimination.cpp test_diplomatic_victory	implemented	Resolved team ID and supplied player begin signal
 0x23f4070	c6::victory::TeamDiplomaticVictory::~TeamDiplomaticVictory	tests/elimination.cpp test_diplomatic_victory	implemented	Unsubscribe on release
-0x23f40f0	c6::victory::TeamDiplomaticVictory::Test	tests/elimination.cpp test_diplomatic_victory	implemented	Supplied threshold and per-player Stats
+0x23f40f0	c6::victory::TeamDiplomaticVictory::Test	tests/elimination.cpp test_diplomatic_victory	implemented	Configured threshold and live player Stats
 0x23f41e0	c6::victory::TeamDiplomaticVictory::OnDiplomaticVPEarned	tests/elimination.cpp test_diplomatic_victory	implemented	Gameplay slots
 0x23ffc90	c6::victory::GameTurnMaxReached::OnInitialize	tests/elimination.cpp test_turn_limit, test_time_defeat	implemented	Begin callback ignores player ID
 0x2400440	c6::victory::PlayerDefaultDefeat::OnInitialize	tests/victory.cpp CheckRoster	implemented	First exact unit name in collection order

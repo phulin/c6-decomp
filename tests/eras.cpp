@@ -1,4 +1,5 @@
 #include "c6/eras.hpp"
+#include "c6/player_events.hpp"
 #include "c6/game_components.hpp"
 #include "construction_fixture.hpp"
 
@@ -283,11 +284,11 @@ void TestScoreSignals() {
 
     w.golden[0] = w.dark[1] = true;
     w.choices[0].active = {1};
-    signals.victory.Emit();
+    w.OnTeamVictorious();
     check(w.golden[0] && w.dark[1], "early victory leaves age state alone");
     w.SetCurrentEra(2, 17);
     f.reports.clear();
-    signals.victory.Emit();
+    f.game.GetSignals().team_victorious.Emit(1, 2);
     check(!w.golden[0] && !w.dark[1] && w.choices[0].active.empty() &&
           f.reports == Reports{{0x2c333ac8, 1, {}}, {0x2c333ac8, 0, {}}},
           "last era clears age and dedication state in living-major order");
