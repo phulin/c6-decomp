@@ -11,6 +11,7 @@
 #include "c6/player_council_stream.hpp"
 #include "c6/player_grants.hpp"
 #include "c6/player_heroes_stream.hpp"
+#include "c6/player_trade_stream.hpp"
 #include "c6/promotions.hpp"
 #include "c6/unit_stream.hpp"
 
@@ -488,6 +489,10 @@ void check_bindings(const Player& player, const PlayerRecords& records) {
             (player.GetInfluence() && player.GetInfluence() != &state))
             throw std::invalid_argument("influence binding differs from player");
     }
+    if (records.trade_stream && (&records.trade_stream->player != &player ||
+        records.trade_stream->state.owner != player.id ||
+        (player.GetTrade() && player.GetTrade() != &records.trade_stream->state)))
+        throw std::invalid_argument("trade manager belongs to another player");
     if (records.name_manager && (records.name_manager->owner != player.id ||
         &records.name_manager->grants.game.players.at(player.id) != &player))
         throw std::invalid_argument("name manager belongs to another player");
@@ -579,6 +584,7 @@ std::ostream& PlayerStream::WritePlayer(std::ostream& out, const Player& player,
             records.stats_stream->WriteStats(out);
         else if (part == PlayerPart::heroes && records.heroes_stream)
             records.heroes_stream->WriteHeroes(out);
+        else if (part == PlayerPart::trade && records.trade_stream) records.trade_stream->WriteTrade(out);
         else if (!write || !write(part, out, player)) throw std::logic_error("missing player component writer");
         if (!out) throw std::runtime_error("failed player component write");
     };
@@ -652,6 +658,7 @@ std::istream& PlayerStream::ReadPlayer(std::istream& in, Player& player, PlayerR
             records.stats_stream->ReadStats(in);
         else if (part == PlayerPart::heroes && records.heroes_stream)
             records.heroes_stream->ReadHeroes(in);
+        else if (part == PlayerPart::trade && records.trade_stream) records.trade_stream->ReadTrade(in);
         else if (!consume || !consume(part, in, player)) throw std::logic_error("missing player component reader");
         if (!in) throw std::runtime_error("short player component");
     };

@@ -241,6 +241,7 @@ cpp_checks!(great_activation);
 cpp_checks!(relics);
 cpp_checks!(village);
 cpp_checks!(trade);
+cpp_checks!(player_trade_stream);
 cpp_checks!(trade_effects);
 cpp_checks!(trade_paths);
 cpp_checks!(trade_requirements);

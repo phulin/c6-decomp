@@ -23,6 +23,7 @@ struct TreasuryStream;
 struct ResourcesStream;
 struct DistrictStream;
 struct PlayerUnitStream;
+struct PlayerTradeStream;
 struct NameManager;
 struct PlayerReligionStream;
 struct GreatPeoplePointsStream;
@@ -49,6 +50,7 @@ struct PlayerRecords {
     const CongressStream* congress_stream = nullptr;
     const InfluenceStream* influence_stream = nullptr;
     const PlayerHeroesStream* heroes_stream = nullptr;
+    const PlayerTradeStream* trade_stream = nullptr;
 };
 
 struct PlayerStream {

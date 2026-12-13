@@ -47,7 +47,7 @@ Each city vertex includes the owner and local city ID. The graph indexes edges b
 
 ## Player trade state
 
-Call `Player::Initialize` with the manager key, participation flag and counts of yield, improvement and terrain definitions. Use the same yield count in the manager. The default constructor uses six yields and no improvements or terrains. Reset clears the trade counters, both 64-player boost histories and all rate tables. It leaves the parent ID, archive ID, units, world graph and other components alone. Uninitialization invalidates only the archive ID. The archive ID models component type 35 and the owner. Synchronization and serialization machinery are excluded.
+Call `Player::Initialize` with the manager key, participation flag and counts of yield, improvement and terrain definitions. Use the same yield count in the manager. The default constructor uses six yields and no improvements or terrains. Reset clears the trade counters, both 64-player boost histories and all rate tables. It leaves the parent ID, archive ID, units, world graph and other components alone. Uninitialization invalidates only the archive ID. The archive ID models component type 35 and the owner. Archive synchronization remains external.
 
 Each restriction uses a signed count. Only a transition from nonpositive to positive triggers removal. The domestic restriction removes the owner's internal routes. Each international restriction iterates the supplied `ever_alive` roster, defaulting to map key order. It checks **the other player** for major or nonmajor status even if they are dead. It removes outgoing edges to that player before incoming edges from them. All matching routes are copied and deactivated before any cleanup, which runs in removal order with relocation enabled and reason 7. The cache paths remain. Within a player pair, graph storage order stands in for the original hash order.
 
@@ -56,6 +56,20 @@ The favor query counts each other living major once when at least one current so
 Relay meetings and era changes to the corresponding player listeners. A meeting between majors can increase capacity for either participant. The era handler asks for a route upgrade once, on the first matching prerequisite with a bound map upgrade handler. Supply the prerequisite indices, route builder, capability query and notification subscriber. A missing upgrade handler models an unavailable map. The improved route level remains a separate input to the builder.
 
 The immediate-post and expiration paths run the trade component's first-post handler before the external creation subscriber and the post write. Supply `Manager::boosts` and `Manager::gameplay` for positive boost effects. A foreign post outside city-states can grant a technology boost and then a civic boost, both with source 8. Each grant marks its own flag for the foreign player after the call, even if the candidate pool was empty. The test starts with seed 1 and one candidate in each pool. It checks two draws, final seed 2524885223, progress and event order, then verifies no further draw for a second city of that civilization. This is a synthetic RNG test.
+
+### Player trade save records
+
+Bind `PlayerRecords::trade_stream` to the player's live `trade::Player` and supply yield, improvement and terrain hashes in collection order. If upkeep is installed, its trade player must match the binding. Otherwise the stream can use an initialized standalone component. Leaving the stream unset delegates the record to the host. The [trade record functions](functions/player_trade_stream.tsv) follow the pinned XP2 player trade operators and their nested definition lists. The world route graph is a separate component.
+
+The version 35 writer expands sparse bonuses into raw Q8 lists. The reader checks the supplied parent, calls `Initialize`, then restores the saved counters and rows without triggering route effects. The 64 per-player rows are positional. Each improvement and terrain table uses definition keys. Unknown keys consume a complete row. Duplicate keys replace a row including its missing yields. Version 11 includes an obsolete signed short vector. Version 16 reads two positional improvement tables before the version 17 readers overwrite both with defaults. Histories of first-post grants begin at version 35, civic before technology. The local player model requires 64 entries in each history. Truncated records can leave earlier fields changed.
+
+The [synthetic tests](../tests/player_trade_stream.cpp) exercise versions 1 through 35, the player binding, mismatched owners, missing definitions, truncation and unchanged RNG counters. To compare against the archived saves, run
+
+```sh
+python3 tests/player_trade_stream.py /home/phulin/c6-re/artifacts
+```
+
+The offline check uses the first save in each checkpoint 203 owner trace and both canonical saved streams. The first trade record supplies the three definition catalogs. The older benchmark input contains version 22 records located by their header, first yield key and the following Great Person points header with matching owner. The 86 version 35 records matched all 1,340,224 bytes. All 43 version 22 inputs converted to the corresponding version 35 benchmark records. These comparisons cover only the trade component. They do not establish whole-player restoration or gameplay RNG parity with the engine.
 
 ## Path search and cache
 
