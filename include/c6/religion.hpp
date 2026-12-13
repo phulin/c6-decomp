@@ -198,6 +198,9 @@ struct PlayerReligion {
     Id launched_inquisition = 0;
     Id start_inquisition_charges = -1;
     Id combat_loss = 0;
+    std::vector<Id> strength_by_religion{}; // Indexed by the religion definition collection.
+    void ChangeUnitsReligionStrengthByReligion(Id index, Id delta);
+    [[nodiscard]] Id GetUnitsReligionStrengthByReligion(Id type, Id index) const;
     [[nodiscard]] Id GetCombatLoss() const;
     void ChangeCombatLoss(Id);
     [[nodiscard]] bool HasLaunchedInquisition() const;
@@ -361,6 +364,9 @@ struct CityReligion {
     std::int32_t pressure_modifier = 0;
     bool ignore_pressure = false;
     bool ignore_combat = false;
+    Id religious_combat_bonus = 0;
+    void ChangeReligiousCombatBonus(Id delta);
+    [[nodiscard]] Id GetReligiousCombatBonus() const;
     [[nodiscard]] bool IsReligionIgnoreCombat() const;
     void SetReligionIgnoreCombat(bool);
 

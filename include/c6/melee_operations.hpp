@@ -4,6 +4,8 @@
 #include "c6/city_transfer.hpp"
 #include "c6/ranged_operations.hpp"
 
+namespace c6::religious_actions { struct Rules; }
+
 namespace c6::melee_operations {
 
 using ranged_operations::Actor;
@@ -18,6 +20,30 @@ using ranged_operations::World;
 [[nodiscard]] bool IsEnemyDefensibleDistrict(const movement::Placement&, PlotCoord, Id player);
 [[nodiscard]] Hash GetDefenderCount(const movement::Placement&, PlotCoord, Id player,
                                     bool religious, std::span<const Id> layers);
+
+// Live city, pressure and relic managers shared with religious unit actions.
+struct ReligiousCombat {
+    religious_actions::Rules& actions;
+    struct Site {
+        Id type;
+        const religion::CityReligion& city;
+        Id faith_including_buildings;
+    };
+    // District types with AllowsHolyCity in definition order.
+    std::vector<Id> holy_city_districts{};
+    std::function<std::optional<Site>(PlotCoord)> district{};
+    std::function<Id(const Unit&)> friendly_bonus{};
+    std::function<Id(Id)> religion_index{};
+
+    [[nodiscard]] Id GetReligiousTerrainBonus(const movement::Placement&, const Map::Plot*,
+                                              std::span<const Id> layers) const;
+    [[nodiscard]] Id GetTerritoryBonus(const Unit&, const Map::Plot*, ranged_operations::Type) const;
+    [[nodiscard]] Id GetPlayerReligionSpecificReligionCombatBonus(const Unit&, ranged_operations::Type) const;
+    void spread(const Actor& victor, const Actor& loser, PlotCoord) const;
+};
+
+[[nodiscard]] Id GetReligiousSupportBonus(const movement::Placement&, const Actor&);
+[[nodiscard]] Id GetReligiousFlankingBonus(const movement::Placement&, const Actor&, const Map::Plot*);
 
 struct Building {
     Id outer_hp = 0, cost = 0;

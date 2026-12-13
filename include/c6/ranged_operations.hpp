@@ -5,7 +5,7 @@
 #include "c6/unit_operations.hpp"
 #include "c6/village.hpp"
 
-namespace c6::melee_operations { struct War; struct Conquest; }
+namespace c6::melee_operations { struct War; struct Conquest; struct ReligiousCombat; }
 
 namespace c6::ranged_operations {
 
@@ -118,8 +118,10 @@ struct World {
     std::vector<Id> layers{};
     const melee_operations::War* war = nullptr;
     const melee_operations::Conquest* conquest = nullptr;
-    // Religious attacks need their own generation and resolution.
+    // Optional host override for a complete religious attack.
     std::function<bool(Actor&, PlotCoord, Type, bool*)> other_attack{};
+
+    const melee_operations::ReligiousCombat* religious = nullptr;
 
     void BindMoveTo(ops::MoveServices&) const;
     [[nodiscard]] const Unit* GetBestReligiousDefender(const movement::Placement&, movement::Occupants,
@@ -138,6 +140,10 @@ struct World {
     void ResolveMeleeCombat(const Results&) const;
     void ResolveMeleeUnitVsUnitCombat(const Results&) const;
     void ResolveMeleeUnitVsDistrictCombat(const Results&) const;
+    bool GenerateReligiousCombatResults(Results*, Random*, bool execution = true) const;
+    bool GenerateReligiousUnitVsUnitCombatResults(Results&, Random*, bool execution = true) const;
+    void ResolveReligiousCombat(const Results&) const;
+    void ResolveReligiousUnitVsUnitCombat(const Results&) const;
     void AwardPostCombatEffects(const Results&) const;
 
     [[nodiscard]] bool CanAttackPlayer(const Actor&, Id player, Id target) const;

@@ -9,7 +9,7 @@ Set the finder on the attacker's `skip_turn::MoveServices`, call `BindPlacement`
 * Supply the same actor bindings as for ranged attacks. Movement holds resolved strengths for targeting and XP. Health contains the [base strength inputs](combat.md), formation class, owner, component ID, major status and wound state. Keep both views current. The placement queries must see immediate changes to occupancy after each kill. Bind health effects to the [unit lifetime manager](unit_lifetime.md) to remove delayed deaths from the map.
 * Supply the layer IDs in map order in `World::layers`. An empty list models one layer. The defender count ignores the player argument and includes all live combat units across layers. It can optionally count units with religious strength. Defender selection for a physical attack uses the attacker's layer.
 * The attack test requires attacks remaining, permission to attack and a formation placement result of exactly one with option 1. Religious targeting precedes a defensible district, then a physical defender. Selection flags 9 or 25 include noncombat units and can exclude air. Actual execution selects again. Direct `AttackInto` calls assume the caller has already tested legality.
-* Religious attack execution requires `other_attack`. A physical attack against a civilian first attempts capture. Failure requests 100 damage and defeat effects. A clear target can then receive an ordinary formation move. This branch skips attack decrement and the combat exchange.
+* Bind religious combat as described below or use the optional `other_attack` override. A physical attack against a civilian first attempts capture. Failure requests 100 damage and defeat effects. A clear target can then receive an ordinary formation move. This branch skips attack decrement and the combat exchange.
 
 ## Unit exchange and aftermath
 
@@ -21,7 +21,7 @@ Damage, XP and joint-war awards each visit the defender first. The death path ca
 
 Local visibility before damage selects between individual placement and formation placement. The individual path uses placement options 1 and validation 0 for the attacker. Other members use 3 and 1. The ordinary placement implementation covers adjacent land with stable visibility. Supply exceptional placement, including same-plot placement after a successful combat capture, through the full Set binding. The shared resolver decrements attacks and can exhaust formation movement after the last attack.
 
-The winner can heal through instance ChangeDamage after the supplied kill-point effects. The remaining post-combat effects, including loyalty, religious spread and reward grants, use callbacks. Bind `melee_operations::War` to update the two players' diplomacy counters for unit combat. It requires declaration points, era warmonger value and player multipliers. Without the binding the weariness step remains external. Retreat search and relocation, forced retreat, capture, joint-war awards, proposals, notification delivery and signal subscribers require host services. No strategy, animation or final disposal is modeled here.
+The winner can heal through instance ChangeDamage after the supplied kill-point effects. Loyalty and reward grants use callbacks. The religious binding handles victory pressure. Bind `melee_operations::War` to update the two players' diplomacy counters for unit combat. It requires declaration points, era warmonger value and player multipliers. Without the binding the weariness step remains external. Retreat search and relocation, forced retreat, capture, joint-war awards, proposals, notification delivery and signal subscribers require host services. No strategy, animation or final disposal is modeled here.
 
 ## Unit evidence
 
@@ -37,6 +37,68 @@ The two cases use `legal-combat-native-8521.json` and `winning-combat-native-727
 Both attacks leave zero movement and attacks, with the formation marked moved. The wounded defender has delayed death set and an invalid plot after removal. Compared unit offsets include coordinates 28 and 32, damage 65, movement 77, attacks 81, delayed death 123 and attacker XP 2192. Formation offsets include coordinates 8 and 12, movement 20 and moved flag 33.
 
 These are selected field comparisons with supplied setup. The unwounded defender's net strength advantage of eight is inferred from the damage and known draws, represented as a plot bonus. The checks do not independently verify that bonus or its composition. Other branches and callback ordering have synthetic checks. No live engine run or whole-state comparison was performed.
+
+## Religious combat
+
+Bind `World::religious` to a `melee_operations::ReligiousCombat` with the
+[religious action rules](religious_actions.md) for the same live roster,
+map, city plots, players and gameplay RNG. The Move To path uses
+`GetBestReligiousDefender` and skips civilian capture even when the target
+has no physical combat strength. Units of different religions can fight
+outside war. Keep live movers unique by component ID in the placement
+callbacks. Populate the layer list in map order, including layer 3.
+
+* Both units use their religious strength. The proposal ends at
+  `0x28d522c`, before the defender and attacker rolls at `0x28d5294` and
+  `0x28d52fa`. Supply additional proposal and other bonuses in
+  `World::modifiers` through `other_attack_q8` and `other_defense_q8`.
+  Execution passes no results to the strength modifiers. A preview with
+  results can suppress defense bonuses for an embarked defender. Both
+  rolls use the full Q8 strength. Stored modifiers use AsInt. Simultaneous
+  lethal damage saves the side with less excess, favoring the attacker
+  on ties. Religious combat has no XP awards.
+* Flanking and support count other units with a matching religion on
+  adjacent layer 3 tiles, including foreign owners. Both stock bonuses
+  start at two per unit. Convert the unit percentage to Q8 and divide
+  by 100 before multiplying. Neither rule checks the physical adjacency
+  unlock. Territory uses the defender's plot for both units. Supply
+  `friendly_bonus` for the unit modifier on owned tiles. A matching
+  religious majority adds the owning city's signed combat bonus.
+* Terrain checks the battle plot. In each layer the first unit with
+  positive religious strength supplies the religion. An unset religion
+  continues the search in the next layer. A following city grants five
+  points, increased to fifteen when its center is the religion's holy
+  city. Supply `holy_city_districts` in definition order and a `district`
+  lookup for resolved district instances. Only the last eligible type
+  counts. Add the largest qualifying faith yield including buildings
+  on the plot or its immediate neighbors. Each district must belong to
+  a city following the selected religion.
+* Resolution saves both positions, damages the defender first and
+  checks attacker death first. The martyr source `0x6e490dd0` calls
+  `Rules::relics` with the victim's owner and uses the saved position.
+  Without a relic manager the host receives the creation request.
+  After clearing both queues the surviving attacker pays a formation
+  movement cost even on a blocked advance. Any visible enemy or rival,
+  a second counted defender or a hostile defensible district can block
+  placement. The survivor updates heal eligibility.
+* After movement the winner can spread religion on defeating a major
+  or minor. The pressure origin is the winner's current plot. If the
+  unit lacks a religion, try the owner's founded religion and then the
+  majority of its cities. The shared post-combat path also handles
+  physical combat when the defender has religious strength or the
+  winner has land victory spread. Keep the ever-alive city list current.
+
+These checks use disassembly of the pinned Linux XP2 binary and stock
+Base global parameters. The inventory leads from the shared dispatch at
+`0x28cdfcb` and `0x28cbfec` to the unit functions at `0x28d5000` and
+`0x28ddac0`. The victory pressure call is at `0x28cb647`. The synthetic
+`religious_order` test drives a Move To attack through delayed death,
+a relic draw, advance and pressure. Its two damage rolls and one relic
+draw advance the gameplay RNG from call 601 to 604. This is a local
+fixture with no recorded or live comparison for religious combat.
+Air combat, additional strength effects, kill rewards, loyalty,
+notification delivery, signal subscribers and exceptional movement
+remain external.
 
 ## District combat and conquest
 

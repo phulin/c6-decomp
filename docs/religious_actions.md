@@ -1,6 +1,6 @@
 # Religious Heal, Condemn Heretic and Spread Dissent
 
-The [function records](functions/religious_actions.tsv) cover 61 distinct Linux
+The [function records](functions/religious_actions.tsv) cover 71 distinct Linux
 XP2 addresses. The [direct tests](../tests/religious_actions.cpp) use the
 same live roster, movement state, placement layers and city world for all
 three handlers.
@@ -22,6 +22,20 @@ player's relic manager when applicable. Bind the city's identity context
 and formation manager for Spread Dissent. Populate the religion manager's
 ever-alive city list in player and city order. Keep the views and component
 storage stable during callbacks.
+
+## Combat modifiers
+
+[Religious combat](melee_operations.md#religious-combat) shares the city
+and player state with these handlers. The city combat modifier accumulates
+signed whole points from Q8 amounts. Combat immunity remains independent.
+Size `PlayerReligion::strength_by_religion` by the religion definition
+collection before applying an indexed effect. An empty vector represents
+no active bonuses during combat. Pass the resolved definition index to
+the effect. The player strength lookup uses the unit's stored index by
+default. Supply `ReligiousCombat::religion_index` for other representations.
+Only positive bonuses contribute. At `0x23d883a` and `0x23d885c` the
+player effect clears the return register after applying or reversing the
+delta. Both operations therefore return false despite changing state.
 
 ## Order and side effects
 

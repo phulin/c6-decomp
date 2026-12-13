@@ -558,11 +558,13 @@ bool World::GenerateBombardCombatResults(Results* r, Random* random) const {
     return true;
 }
 
-// Partial, the two primary members in unit melee, ranged or bombard combat.
+// Partial, the two primary members in unit melee, religious, ranged or bombard combat.
 // Linux XP2 RVA 0x28cdef0
 bool World::GenerateCombatResults(Results& r, Random* random) const {
     if (r.type == Type::melee) {
         if (!GenerateMeleeCombatResults(&r, random)) return false;
+    } else if (r.type == Type::religious) {
+        if (!GenerateReligiousCombatResults(&r, random)) return false;
     } else if (r.type == Type::ranged) {
         if (!GenerateRangedCombatResults(&r, random)) return false;
     } else if (r.type == Type::bombard) {
@@ -666,16 +668,17 @@ void World::ResolveRangedCombat(const Results& r) const {
     else if (r.district) ResolveRangedUnitVsDistrictCombat(r);
 }
 
-// Partial, unit-initiated melee, ranged and bombard outcomes.
+// Partial, unit-initiated melee, religious, ranged and bombard outcomes.
 // Linux XP2 RVA 0x28cbbe0
 void World::ResolveCombat(Results& r) const {
     auto& a = *r.attacker;
-    if (r.type == Type::melee) {
+    if (r.type == Type::melee || r.type == Type::religious) {
         // Visibility selects a gameplay placement path before deaths change sight.
         const auto& local = sight.visibility.GetVisibility(sight.units.game.local_observer);
         r.individual_placement = local.IsVisible(r.location) || local.IsVisible(a.orders.operations.location) ||
             (r.defender && local.IsVisible(r.defender->orders.operations.location));
-        ResolveMeleeCombat(r);
+        if (r.type == Type::religious) ResolveReligiousCombat(r);
+        else ResolveMeleeCombat(r);
     } else ResolveRangedCombat(r);
     a.ChangeAttacksRemaining(-1);
     if (!a.GetCanMoveAfterAttacking()) {

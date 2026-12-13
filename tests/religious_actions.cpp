@@ -163,6 +163,20 @@ void modifiers() {
           founder.GetCombatLoss() == -15 && !loss.SupportsRemove() && loss.Remove(founder) &&
           founder.GetCombatLoss() == -5, "loss applies negative amount despite supports-remove flag");
     rel::CityReligion city;
+    city.ChangeReligiousCombatBonus(-1);
+    AdjustCityReligiousCombatBonus territory;
+    check(territory.Initialize() && !territory.amount && territory.Initialize(3 * 256 + 255) &&
+          territory.Apply(city) && city.GetReligiousCombatBonus() == 2 && territory.Remove(city) &&
+          city.GetReligiousCombatBonus() == -1, "city bonus stacks and reverses");
+    founder.strength_by_religion.resize(3);
+    founder.ChangeUnitsReligionStrengthByReligion(1, 7);
+    AdjustUnitsReligiousStrengthByReligionType specific;
+    check(specific.Initialize() && specific.index == -1 && !specific.amount &&
+          specific.Initialize(-257, 1) && specific.amount == -2 && !specific.Apply(founder) &&
+          founder.GetUnitsReligionStrengthByReligion(45, 1) == 5 &&
+          !founder.GetUnitsReligionStrengthByReligion(-1, -1) &&
+          !founder.GetUnitsReligionStrengthByReligion(2, 2) && !specific.Remove(founder) &&
+          founder.GetUnitsReligionStrengthByReligion(45, 1) == 7, "player effect mutates before returning false");
     city.SetReligionIgnoreCombat(true);
     AdjustCityReligionIgnoreCombat immunity;
     check(city.IsReligionIgnoreCombat() && immunity.Initialize() && immunity.Apply(city) &&

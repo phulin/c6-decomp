@@ -1,9 +1,9 @@
 rva	implementation	test	status	limits
 0x213ceb0	c6::ranged_operations::Actor::IsCannotAttack	tests/melee_operations.cpp legality	implemented	-
 0x2182390	c6::ranged_operations::Actor::CanAttack	tests/melee_operations.cpp legality	implemented	Resolved combat strengths and modifier flag.
-0x28c9790	c6::ranged_operations::World::AttackInto(Actor&, PlotCoord, bool*)	tests/melee_operations.cpp legality, resolution, capture, archive, siege_archive	partial	Physical unit and district attacks. Supply religious resolution and capture services.
+0x28c9790	c6::ranged_operations::World::AttackInto(Actor&, PlotCoord, bool*)	tests/melee_operations.cpp legality, resolution, capture, archive, siege_archive, religious_order	implemented	Bind movement, combat, religious actions and capture services.
 0x28c9d30	c6::ranged_operations::World::GetBestReligiousDefender(Placement, PlotCoord, ...)	tests/melee_operations.cpp selection	implemented	Ordered layer occupants supplied.
-0x28ca910	c6::ranged_operations::World::AwardPostCombatEffects	tests/melee_operations.cpp aftermath	partial	Unit winner healing. Great person points, loyalty, religion and rewards supplied.
+0x28ca910	c6::ranged_operations::World::AwardPostCombatEffects	tests/melee_operations.cpp aftermath, religious_pressure, religious_order	partial	Unit winner healing and victory pressure. Great person points, loyalty and rewards supplied.
 0x28cc2b0	c6::ranged_operations::World::AttackInto(Actor&, Id, Id, bool*)	tests/melee_operations.cpp legality, resolution	implemented	-
 0x28cc2f0	c6::ranged_operations::World::AttackInto(Actor&, Plot*, bool*)	tests/melee_operations.cpp legality, capture	implemented	-
 0x28cc330	c6::ranged_operations::World::TestAttackInto(Actor&, PlotCoord)	tests/melee_operations.cpp legality, selection	implemented	Live placement, formation, diplomacy and visibility inputs.
@@ -13,13 +13,17 @@ rva	implementation	test	status	limits
 0x28ceef0	c6::ranged_operations::World::GetBestReligiousDefender(Placement, Occupants, ...)	tests/melee_operations.cpp selection	implemented	Supply visibility and live unit lookups.
 0x28cf0a0	c6::melee_operations::IsEnemyDefensibleDistrict	tests/melee_operations.cpp legality	implemented	Placement provides district attributes.
 0x28cf1c0	c6::ranged_operations::World::GenerateMeleeCombatResults	tests/melee_operations.cpp generation, district_generation	implemented	Both melee dispatch cases.
+0x28cf3f0	c6::ranged_operations::World::GenerateReligiousCombatResults	tests/melee_operations.cpp religious_generation	implemented	Only unit pairs qualify.
 0x28cf960	c6::ranged_operations::World::GenerateMeleeUnitVsUnitCombatResults	tests/melee_operations.cpp generation, archive	partial	Non-air gameplay. Supply aggregate modifiers and proposal effects. Preview text omitted.
 0x28d0110	c6::ranged_operations::World::GenerateMeleeUnitVsDistrictCombatResults	tests/melee_operations.cpp district_generation, siege_archive	implemented	Supply base defense, modifier inputs, support abilities and proposals. Gameplay results only.
+0x28d5000	c6::ranged_operations::World::GenerateReligiousUnitVsUnitCombatResults	tests/melee_operations.cpp religious_generation, religious_bonuses, religious_order	implemented	Gameplay fields. Supply additional strength and proposal effects. Preview text omitted.
 0x28d5540	c6::ranged_operations::World::ResolveMeleeCombat	tests/melee_operations.cpp resolution, district_resolution	implemented	Both melee dispatch cases.
+0x28d56a0	c6::ranged_operations::World::ResolveReligiousCombat	tests/melee_operations.cpp religious_generation, religious_resolution	implemented	Only unit pairs qualify.
 0x28d5eb0	c6::melee_operations::War::ApplyWarWeariness	tests/melee_operations.cpp aftermath, conquest_decisions	partial	Unit combat and district melee. Supply declaration and era points and multipliers.
 0x28d63e0	c6::ranged_operations::World::ResolveMeleeUnitVsUnitCombat	tests/melee_operations.cpp resolution, capture, stacked_captures, archive	implemented	Supply capture, joint-war awards, proposals, notifications and exceptional placement. Keep delayed deaths alive.
 0x28d75d0	c6::ranged_operations::World::ResolveMeleeUnitVsDistrictCombat	tests/melee_operations.cpp district_resolution, siege_archive	implemented	Supply joint war, notifications and placement services. Bind conquest on defeat.
 0x28d8380	c6::melee_operations::Conquest::Capture	tests/melee_operations.cpp conquest_decisions, siege_archive, district_resolution	partial	Supply district binding, pillage, formation upgrade, transfer effects and external decisions. Full capture archive has two unresolved RNG draws.
+0x28ddac0	c6::ranged_operations::World::ResolveReligiousUnitVsUnitCombat	tests/melee_operations.cpp religious_resolution, religious_order	implemented	Supply lifetime, movement and notification services. Bind relic manager or handle its request.
 0x28df930	c6::melee_operations::Conquest::KillCaptureGarrisonUnits(World, District, Actor, CityID)	tests/melee_operations.cpp garrisons	implemented	Layers 0, 3, 1.
 0x28df980	c6::melee_operations::Conquest::RemoveDefensiveBuildings	tests/melee_operations.cpp conquest_buildings	implemented	Supply district flag, building definitions and removal effects.
 0x28dfaa0	c6::melee_operations::Conquest::DestroyBuildingsOnCapture	tests/melee_operations.cpp conquest_buildings	implemented	Supply building definitions, costs and removal effects.
@@ -29,5 +33,10 @@ rva	implementation	test	status	limits
 0x28e11c0	c6::ranged_operations::Actor::GetPostCombatHeal	tests/melee_operations.cpp aftermath	implemented	-
 0x28e32b0	c6::ranged_operations::Results::GetVersusType	tests/ranged_operations.cpp versus_type	implemented	-
 0x291f920	c6::ranged_operations::District::HasMaxDamage	tests/melee_operations.cpp district_generation	implemented	Read live garrison damage.
+0x2bdadd0	c6::melee_operations::ReligiousCombat::GetTerritoryBonus	tests/melee_operations.cpp religious_bonuses	implemented	Supply friendly modifier and live city ownership.
+0x2bdb630	c6::melee_operations::GetReligiousSupportBonus	tests/melee_operations.cpp religious_bonuses	implemented	Layer 3 occupants from live placement.
+0x2bdc740	c6::melee_operations::ReligiousCombat::GetPlayerReligionSpecificReligionCombatBonus	tests/melee_operations.cpp religious_bonuses	implemented	Supply player bonus vector and resolved definition index.
+0x2bdd6b0	c6::melee_operations::ReligiousCombat::GetReligiousTerrainBonus	tests/melee_operations.cpp religious_bonuses	implemented	Supply layer order, eligible district types and live faith including buildings. Stock parameters.
+0x2bdde00	c6::melee_operations::GetReligiousFlankingBonus	tests/melee_operations.cpp religious_bonuses	implemented	Layer 3 occupants from live placement.
 0x2be0120	c6::melee_operations::IsBetterReligiousDefenderThan	tests/melee_operations.cpp selection	implemented	-
 0x2be06d0	c6::ranged_operations::CanCapture	tests/melee_operations.cpp district_generation	implemented	Supply resolved ranged and bombard values.

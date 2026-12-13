@@ -2,6 +2,8 @@
 #include "c6/diplomacy.hpp"
 #include "c6/espionage.hpp"
 #include "c6/unit_lifetime.hpp"
+#include "c6/religious_actions.hpp"
+#include "c6/relics.hpp"
 #include "c6/visibility.hpp"
 #include "construction_fixture.hpp"
 
@@ -696,6 +698,277 @@ void selection() {
           !GetDefenderCount(p, initialization::invalid, 0, true, layers), "absent, delayed and invalid");
 }
 
+struct Theology : Fixture {
+    unit_commands::Manager commands;
+    religious_actions::Rules actions{lifetime, *this, commands};
+    ReligiousCombat theology{actions};
+    religion::CityReligion* affected[1]{&city.faith};
+
+    Theology() {
+        // The inherited religion manager borrows map. Use the combat geometry.
+        map = grid;
+        p = map.GetPlot(6, 6);
+        combat_world.religious = &theology;
+        combat_world.layers = {0, 3};
+        placement.layer = 3;
+        std::ranges::fill(placement.relations.war_types, -1);
+        for (auto* fighter : {&a, &d}) {
+            auto& mover = fighter->move;
+            auto& unit = fighter->unit;
+            config.slots[unit.owner].level = initialization::major;
+            unit.health.major = true;
+            unit.health.barbarian = false;
+            unit.health.formation_class = combat::FormationClass::civilian;
+            mover.combat = unit.health.combat = 0;
+            mover.religious_strength = 100;
+            mover.religion = unit.owner == 0 ? 1 : 2;
+            mover.layer = unit.layer = 3;
+            const auto location = unit.operations.location;
+            grants.occupants.RemoveUnit({unit.owner, unit.id}, location, 0);
+            --grants.layer_zero_counts[grid.GetPlotIndex(location)];
+            grants.occupants.AddUnit({unit.owner, unit.id}, location, 3, grid);
+        }
+        moves.ordinary.remove = [&](auto& m, auto location) {
+            grants.occupants.RemoveUnit({m.unit.owner, m.context.unit_id}, location, 3);
+        };
+        moves.ordinary.add = [&](auto& m, auto location) {
+            grants.occupants.AddUnit({m.unit.owner, m.context.unit_id}, location, 3, grid);
+        };
+        religions.religions.Edit() = {{1, 0, from}, {2, enemy, to}};
+        city.city.population = 3;
+        city.view.location = city.identity.location = to;
+        city.faith.Initialize(city.view);
+        city.faith.majority = 2;
+        city.faith.entries = {{2, 3, 300 * 256}};
+        religions.ever_alive_cities = affected;
+    }
+};
+
+void religious_bonuses() {
+    Theology f;
+    auto& rules = f.theology;
+    auto& placement = f.placement;
+    auto* plot = f.grid.GetPlot(to);
+    const auto& layers = f.combat_world.layers;
+    auto& owned = f.cities.plots.at(plot->index);
+    owned.purchased = f.city.key;
+    owned.owner = 0;
+    f.city.faith.ChangeReligiousCombatBonus(-3);
+    rules.friendly_bonus = [](const auto&) { return 4; };
+    check(rules.GetTerritoryBonus(f.d.move, plot, Type::religious) == -3 * 256 &&
+          rules.GetTerritoryBonus(f.a.move, plot, Type::religious) == 4 * 256 &&
+          !rules.GetTerritoryBonus(f.a.move, plot, Type::air) &&
+          !rules.GetTerritoryBonus(f.d.move, nullptr, Type::religious), "ownership and majority independent");
+    check(!rules.GetReligiousTerrainBonus(placement, plot, {}) &&
+          !rules.GetReligiousTerrainBonus(placement, nullptr, layers) &&
+          rules.GetReligiousTerrainBonus(placement, plot, layers) == 15, "holy city replaces five with fifteen");
+    f.city.view.location = from;
+    check(rules.GetReligiousTerrainBonus(placement, plot, layers) == 5, "ordinary following city");
+    rules.holy_city_districts = {3, 8};
+    religion::CityReligion foreign;
+    foreign.majority = 1;
+    rules.district = [&](PlotCoord pos) -> std::optional<ReligiousCombat::Site> {
+        if (pos == to) return ReligiousCombat::Site{8, f.city.faith, 3};
+        if (pos == f.grid.GetAdjacentPlotLocation(to, 0)) return ReligiousCombat::Site{8, f.city.faith, 7};
+        if (pos == f.grid.GetAdjacentPlotLocation(to, 1)) return ReligiousCombat::Site{3, f.city.faith, 20};
+        if (pos == f.grid.GetAdjacentPlotLocation(to, 2)) return ReligiousCombat::Site{8, foreign, 40};
+        return {};
+    };
+    check(rules.GetReligiousTerrainBonus(placement, plot, layers) == 12, "best eligible faith, last district type");
+    auto& player = f.grants.State(0).religion;
+    player.strength_by_religion = {0, -2, 9};
+    check(!rules.GetPlayerReligionSpecificReligionCombatBonus(f.a.move, Type::religious), "negative ignored");
+    rules.religion_index = [](Id type) { return type + 1; };
+    check(rules.GetPlayerReligionSpecificReligionCombatBonus(f.a.move, Type::religious) == 9 * 256 &&
+          !rules.GetPlayerReligionSpecificReligionCombatBonus(f.a.move, Type::melee), "resolved player religion index");
+    auto& flank = f.d.player.units[99];
+    auto& support = f.a.player.units[98];
+    flank.owner = enemy;
+    flank.religion = 1;
+    support.owner = 0;
+    support.religion = 2;
+    f.grants.occupants.AddUnit({enemy, 99}, from, 3, f.grid);
+    f.grants.occupants.AddUnit({0, 98}, from, 3, f.grid);
+    f.a.unit.health.flanking_percent = 33;
+    f.d.unit.health.support_percent = -33;
+    check(GetReligiousFlankingBonus(placement, f.a.actor, plot) == 680 &&
+          !GetReligiousFlankingBonus(placement, f.a.actor, nullptr) &&
+          GetReligiousSupportBonus(placement, f.d.actor) == 344, "cross-owner adjacency and Q8 percentage");
+    auto r = f.result();
+    check(f.combat_world.GenerateReligiousUnitVsUnitCombatResults(r, nullptr) &&
+          r.attack.strength.modifier_q8 == 15 * 256 && r.defense.strength.modifier_q8 == 10 * 256,
+          "territory, city terrain, support, flank, player and AsInt storage");
+    f.grants.occupants.AddUnit({0, attacker}, to, 0, f.grid);
+    check(rules.GetReligiousTerrainBonus(placement, plot, layers) == 40, "first positive strength in layer order");
+    f.a.move.religion = -1;
+    check(rules.GetReligiousTerrainBonus(placement, plot, layers) == 12, "empty religion skips to next layer");
+}
+
+void religious_generation() {
+    Theology f;
+    auto r = f.result();
+    auto& world = f.combat_world;
+    Results empty;
+    check(!world.GenerateReligiousCombatResults(nullptr, &f.gameplay) &&
+          !world.GenerateReligiousCombatResults(&empty, &f.gameplay) && f.stages.empty(), "missing pair");
+    world.ResolveReligiousCombat(empty);
+    check(f.hits.empty(), "ignore other versus types");
+    check(world.GenerateReligiousCombatResults(&r, nullptr) && r.type == Type::religious &&
+          r.attack.strength.base_q8 == 100 * 256 && r.defense.strength.base_q8 == 100 * 256 &&
+          r.retaliates && r.advances && !r.defender_xp && !r.attacker_xp &&
+          r.attack.damage_to == 30 && r.defense.damage_to == 30 && f.gameplay.calls == 601, "average exchange");
+    f.d.move.embarked = true;
+    world.modifiers = [](const Results&) {
+        combat::MeleeContext extra;
+        extra.coastal_land = extra.river_crossing = true;
+        extra.plot_defense = 15;
+        extra.other_defense_q8 = 6 * 256;
+        return extra;
+    };
+    check(world.GenerateReligiousUnitVsUnitCombatResults(r, nullptr, false) &&
+          !r.defense.strength.modifier_q8 && r.attack.damage_to == 30, "embarked preview still retaliates");
+    check(world.GenerateReligiousUnitVsUnitCombatResults(r, nullptr, true) &&
+          r.defense.strength.modifier_q8 == 6 * 256 && r.attack.damage_to > 30, "execution uses proposal only");
+    world.modifiers = {};
+    Results actual;
+    check(world.GenerateCombatResults(Type::religious, &f.a.actor, &f.d.actor, actual) &&
+          actual.defense.damage_to == 24 && actual.attack.damage_to == 26 &&
+          f.gameplay.calls == 603 && f.gameplay.seed == 0x327884b0, "defender first, both draws even embarked");
+    f.a.unit.health.no_reduction_for_damage = f.d.unit.health.no_reduction_for_damage = true;
+    f.a.unit.health.damage = 90;
+    f.d.unit.health.damage = 70;
+    f.d.unit.health.max_damage = 80;
+    f.grants.occupants.AddUnit({0, attacker}, to, 0, f.grid);
+    check(world.GenerateCombatResults(r, nullptr) && r.attack.final_damage_to == 99 &&
+          r.attack.damage_to == 9 && r.defense.final_damage_to == 100 && !r.advances,
+          "excess tie preserves attacker, second religious unit blocks advance");
+    f.a.unit.health.damage = 91;
+    check(world.GenerateCombatResults(r, nullptr) && r.defense.final_damage_to == 79 &&
+          r.defense.damage_to == 9 && r.attack.final_damage_to == 121, "less excess saves defender");
+    f.a.actor.retreat_when_killed = true;
+    world.find_retreat = [](Actor&, bool probe) { return probe ? from : initialization::invalid; };
+    check(world.GenerateCombatResults(r, nullptr) && r.attacker_retreat && r.attack.damage_to == 8 &&
+          r.attack.final_damage_to == 99 && f.gameplay.calls == 603, "shared retreat after religious exchange");
+}
+
+void religious_resolution() {
+    Theology f;
+    auto& world = f.combat_world;
+    auto r = f.result();
+    r.type = Type::religious;
+    r.advances = true;
+    r.attack.damage_to = 16;
+    r.defense.damage_to = 7;
+    r.location = initialization::invalid;
+    f.a.move.can_heal_after_action = true;
+    f.a.player.units[8] = f.a.move;
+    f.a.group.formation.members.push_back(8);
+    f.a.group.find = [&](Hash id) -> ops::Manager* { return id == attacker ? &f.a.orders : nullptr; };
+    world.ResolveReligiousUnitVsUnitCombat(r);
+    check(f.hits == std::vector<Id>{enemy, 0} && f.a.unit.health.damage == 16 && f.d.unit.health.damage == 7 &&
+          f.stages == std::vector{Stage::multiplayer_notice} && f.joint.empty(), "fallback and damage order");
+    check(f.a.move.remaining_q8 == 256 && f.a.player.units[8].remaining_q8 == 256 &&
+          f.a.unit.operations.location == from && f.a.unit.health.eligible_to_heal, "rival blocks whole formation");
+    f.d.move.religious_strength = 0;
+    r.advances = false;
+    world.ResolveReligiousCombat(r);
+    check(f.hits.size() == 2 && !f.a.move.remaining_q8, "nonreligious defender skips damage only");
+
+    Theology advance;
+    auto victory = advance.result();
+    victory.type = Type::religious;
+    victory.advances = true;
+    victory.defense.damage_to = 100;
+    advance.d.unit.religion.SetRelicUponDeath(Id(relics::governor));
+    advance.combat_world.ResolveReligiousCombat(victory);
+    check(advance.a.group.location == to && advance.a.move.remaining_q8 == 256 &&
+          !advance.a.unit.operations.needs_movement_completion &&
+          advance.stages == std::vector{Stage::defeated, Stage::death_notice},
+          "ordinary placement completes movement and ignores a physical relic source");
+
+    Theology lost;
+    auto defeat = lost.result();
+    defeat.type = Type::religious;
+    defeat.attack.damage_to = 100;
+    defeat.defense.damage_to = 1;
+    lost.a.unit.religion.SetRelicUponDeath(relics::martyred_apostle);
+    lost.combat_world.ResolveReligiousCombat(defeat);
+    check(lost.kills == std::vector<Id>{enemy} && lost.a.move.remaining_q8 == 512 &&
+          lost.stages == std::vector{Stage::create_relic, Stage::attacker_defeated, Stage::attacker_death_notice},
+          "dead attacker skips movement and reports martyr first");
+    lost.city.faith.entries = {{1, 3, 300 * 256}};
+    lost.city.faith.majority = 1;
+    lost.combat_world.AwardPostCombatEffects(defeat);
+    check(lost.city.faith.entries[0].pressure == 50 * 256 && lost.city.faith.entries[1].pressure == 250 * 256 &&
+          lost.city.faith.majority == 2, "defender victory spreads own religion");
+}
+
+void religious_pressure() {
+    Theology f;
+    auto r = f.result();
+    f.a.move.religion = -1;
+    f.d.move.religious_strength = 0;
+    f.d.unit.health.damage = 100;
+    f.combat_world.AwardPostCombatEffects(r);
+    check(f.city.faith.entries.size() == 1, "physical victory needs an enabling effect");
+    f.a.unit.religion.AddLandVictorySpread();
+    f.config.slots[enemy].level = initialization::barbarian;
+    f.combat_world.AwardPostCombatEffects(r);
+    check(f.city.faith.entries.size() == 1, "barbarian death excluded");
+    f.config.slots[enemy].level = religion::minor_level;
+    f.combat_world.AwardPostCombatEffects(r);
+    check(f.city.faith.majority == 1 && f.city.faith.entries[1].pressure == 250 * 256,
+          "minor defeat and fallback to founded religion");
+    auto& rows = f.religions.religions.Edit();
+    rows.erase(rows.begin());
+    f.combat_world.AwardPostCombatEffects(r);
+    check(f.city.faith.entries.back().type == 1 && f.city.faith.entries.back().pressure == 500 * 256,
+          "fallback to majority when no founded religion");
+}
+
+void religious_order() {
+    Theology f;
+    auto& w = f.combat_world;
+    f.d.move.religion = f.a.move.religion;
+    check(!w.AttackInto(f.a.actor, to) && f.gameplay.calls == 601 && f.stages.empty() &&
+          f.a.move.attacks_remaining == 1, "no opposing religion, no draws or action");
+    f.d.move.religion = 2;
+    f.d.unit.health.damage = 90;
+    f.d.unit.health.no_reduction_for_damage = true;
+    f.d.unit.religion.SetRelicUponDeath(relics::martyred_apostle);
+    f.actions.victory_range = 0;
+    relics::Rules definitions{4, {0}, {{4}}, {{8, 4}}};
+    definitions.buildings.resize(1);
+    relics::Culture culture{f.gameplay, definitions};
+    CityBuildings buildings{{{13}}};
+    relics::Buildings sites[]{{f.city.identity, buildings, {{0, {{8}}}}}};
+    relics::Player relics{f.grants.State(enemy).religion, f.grid, culture, sites};
+    f.actions.relics = [&](Id owner) -> const c6::relics::Player& {
+        check(owner == enemy && !f.d.unit.operations.location.IsValid() && f.gameplay.calls == 603,
+              "martyr dispatch after delayed death and both rolls");
+        return relics;
+    };
+    w.effect = [&](Stage step, const Results& r) {
+        if (step == Stage::forget) check(f.gameplay.calls == 601, "proposal ends before damage draws");
+        if (step == Stage::post_combat)
+            check(r.type == Type::religious && f.city.faith.majority == 1, "pressure before later rewards");
+        f.stages.push_back(step);
+    };
+    ops::Request request;
+    check(ops::MoveTo::MakeRequest(f.registry, to, request), "religious order request");
+    request.parameters->modifiers = 16;
+    check(f.a.orders.Execute(request) == ops::Result::continued, "Move To executes religious combat");
+    check(f.d.unit.operations.IsDelayedDeath() && f.a.unit.health.damage == 26 &&
+          f.a.unit.operations.location == to && !f.a.move.attacks_remaining && !f.a.move.remaining_q8 &&
+          f.a.unit.operations.queue.empty() && f.d.unit.operations.queue.empty(), "advance and attack exhaustion");
+    check(f.stages == std::vector{Stage::propose, Stage::forget, Stage::defeated, Stage::death_notice,
+          Stage::kill_points, Stage::post_combat, Stage::weariness, Stage::stats, Stage::game_signal,
+          Stage::player_signal} && !f.a.xp.points && !f.d.xp.points && f.joint.empty(), "effects without XP");
+    check(f.city.faith.entries[0].pressure == 50 * 256 && f.city.faith.entries[1].pressure == 250 * 256 &&
+          culture.works.size() == 1 && sites[0].GetGreatWorkInSlot(0, 0) == 0 &&
+          f.gameplay.calls == 604 && f.gameplay.seed == 0x85de4f29, "pressure after advance, two rolls and relic");
+}
+
 void generation() {
     Fixture f;
     auto r = f.result();
@@ -881,6 +1154,11 @@ int main() {
     try {
         legality();
         selection();
+        religious_bonuses();
+        religious_generation();
+        religious_resolution();
+        religious_pressure();
+        religious_order();
         generation();
         resolution();
         capture();

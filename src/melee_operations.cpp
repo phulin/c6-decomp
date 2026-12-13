@@ -2,10 +2,131 @@
 #include "c6/diplomacy.hpp"
 #include "c6/espionage.hpp"
 #include "c6/visibility.hpp"
+#include "c6/religious_actions.hpp"
+#include "c6/relics.hpp"
 
+#include <algorithm>
 #include <stdexcept>
 
 namespace c6::melee_operations {
+
+namespace {
+
+const found_city::Record* owning_city(const found_city::World& world, const Map::Plot& plot) {
+    const auto& key = world.plots.at(plot.index).purchased;
+    if (!key || key->owner == -1 || key->id == UINT32_MAX) return nullptr;
+    const auto player = world.players.find(key->owner);
+    if (player == world.players.end()) return nullptr;
+    const auto city = player->second.cities.find(key->id);
+    return city == player->second.cities.end() ? nullptr : &city->second;
+}
+
+// Occupants are pointers into the live roster. Each component ID has one mover.
+Id religious_neighbors(const movement::Placement& rules, const Unit& unit, PlotCoord target, Id percent) {
+    Hash count = 0;
+    for (Id direction = 0; direction < 6; ++direction) {
+        const auto* adjacent = rules.map.GetAdjacentPlot(target, direction);
+        if (!adjacent) continue;
+        for (auto* other : rules.occupants(adjacent->location, 3))
+            if (other && other != &unit && other->religion == unit.religion) ++count;
+    }
+    const auto scale = Id(Hash(percent) << 8) / 100;
+    return Id(2u * count * (256u + Hash(scale)));
+}
+
+} // namespace
+
+// Linux XP2 RVA 0x2bdb630
+Id GetReligiousSupportBonus(const movement::Placement& rules, const Actor& unit) {
+    return religious_neighbors(rules, unit.orders.unit, unit.orders.operations.location,
+                               unit.maintenance.unit.health.support_percent);
+}
+
+// Linux XP2 RVA 0x2bdde00
+Id GetReligiousFlankingBonus(const movement::Placement& rules, const Actor& unit, const Map::Plot* target) {
+    if (!target) return 0;
+    return religious_neighbors(rules, unit.orders.unit, target->location,
+                               unit.maintenance.unit.health.flanking_percent);
+}
+
+// Linux XP2 RVA 0x2bdd6b0
+Id ReligiousCombat::GetReligiousTerrainBonus(const movement::Placement& rules, const Map::Plot* plot,
+                                             std::span<const Id> layers) const {
+    if (!plot) return 0;
+    Id type = -1;
+    for (const auto layer : layers) {
+        for (const auto* unit : rules.occupants(plot->location, layer)) {
+            if (unit && unit->religious_strength > 0) {
+                type = unit->religion;
+                break;
+            }
+        }
+        if (type != -1) break;
+    }
+    if (type == -1) return 0;
+    Id bonus = 0;
+    const auto& world = actions.lifetime.world;
+    if (const auto* city = owning_city(world, *plot); city && city->faith.GetMajorityReligion() == type) {
+        const auto* data = world.religions.GetReligion(type);
+        bonus = data && city->view.location == data->holy_city ? 15 : 5;
+    }
+    // The last definition allowing a holy city wins. The site's own city
+    // determines eligibility, independently of the target's owning city.
+    if (holy_city_districts.empty() || holy_city_districts.back() == -1) return bonus;
+    const auto faith = [&](const Map::Plot* p) -> std::optional<Id> {
+        if (!p) return {};
+        const auto site = district(p->location);
+        if (!site || site->type != holy_city_districts.back() || site->city.GetMajorityReligion() != type)
+            return {};
+        return site->faith_including_buildings;
+    };
+    auto best = faith(plot).value_or(0);
+    for (Id direction = 0; direction < 6; ++direction) {
+        if (const auto value = faith(rules.map.GetAdjacentPlot(plot->location, direction)))
+            best = std::max(best, *value);
+    }
+    return Id(Hash(bonus) + Hash(best));
+}
+
+// Linux XP2 RVA 0x2bdadd0
+Id ReligiousCombat::GetTerritoryBonus(const Unit& unit, const Map::Plot* plot, ranged_operations::Type type) const {
+    if (!plot) return 0;
+    const auto& world = actions.lifetime.world;
+    Hash bonus = 0;
+    if (type != ranged_operations::Type::air && friendly_bonus && world.plots.at(plot->index).owner == unit.owner)
+        bonus = Hash(friendly_bonus(unit));
+    if (type == ranged_operations::Type::religious) {
+        const auto* city = owning_city(world, *plot);
+        if (city && unit.religion == city->faith.GetMajorityReligion())
+            bonus += Hash(city->faith.GetReligiousCombatBonus());
+    }
+    return Id(bonus << 8);
+}
+
+// Linux XP2 RVA 0x2bdc740
+Id ReligiousCombat::GetPlayerReligionSpecificReligionCombatBonus(const Unit& unit, ranged_operations::Type type) const {
+    if ((type != ranged_operations::Type::religious && unit.religious_strength > 0) || unit.owner == -1)
+        return 0;
+    const auto& player = actions.lifetime.world.grants.players.at(unit.owner).religion;
+    if (player.strength_by_religion.empty() || unit.religion == -1) return 0;
+    const auto index = religion_index ? religion_index(unit.religion) : unit.religion;
+    return Id(Hash(std::max(0, player.GetUnitsReligionStrengthByReligion(unit.religion, index))) << 8);
+}
+
+// Religious pressure portion of AwardPostCombatEffects.
+void ReligiousCombat::spread(const Actor& victor, const Actor& loser, PlotCoord origin) const {
+    const auto& world = actions.lifetime.world;
+    const auto defeated = loser.orders.unit.owner;
+    if (!world.grants.game.IsMajor(defeated) && !world.grants.game.IsMinor(defeated)) return;
+    const auto owner = victor.orders.unit.owner;
+    auto winner_type = victor.orders.unit.religion;
+    if (winner_type == -1) {
+        const auto& player = world.grants.players.at(owner).religion;
+        winner_type = player.GetReligionTypeCreated(world.religions);
+        if (winner_type == -1) winner_type = player.GetReligionInMajorityOfCities(world.religions);
+    }
+    actions.ApplyReligiousCombatImpact(winner_type, loser.orders.unit.religion, origin, owner, false);
+}
 
 // Linux XP2 RVA 0x2be0120
 bool IsBetterReligiousDefenderThan(const Unit* candidate, const Unit* current, const Unit* attacker) {
@@ -323,6 +444,139 @@ void prepare(Actor& a) {
 
 } // namespace
 
+// Linux XP2 RVA 0x28cf3f0
+bool World::GenerateReligiousCombatResults(Results* r, Random* random, bool execution) const {
+    if (!r || r->GetVersusType() != 0x58e7998b) return false;
+    return GenerateReligiousUnitVsUnitCombatResults(*r, random, execution);
+}
+
+// Linux XP2 RVA 0x28d5000
+bool World::GenerateReligiousUnitVsUnitCombatResults(Results& r, Random* random, bool execution) const {
+    if (!religious) throw std::invalid_argument("missing religious combat rules");
+    const auto& rules = placement(*r.attacker);
+    const auto ids = layers.empty() ? std::span(&rules.layer, 1) : std::span(layers);
+    const auto& attacker = r.attacker->orders.unit;
+    const auto& defender = r.defender->orders.unit;
+    const auto* target = rules.map.GetPlot(r.location);
+    const auto* occupied = rules.map.GetPlot(r.defender->orders.operations.location);
+    combat::MemberDamage a{{Id(Hash(attacker.religious_strength) << 8)}};
+    combat::MemberDamage d{{Id(Hash(defender.religious_strength) << 8)}};
+    r.type = Type::religious;
+    emit(Step::propose, r);
+    auto attacking = member(*r.attacker);
+    auto defending = member(*r.defender);
+    // Reuse common wounds, fuel and unit bonuses. Physical terrain, river,
+    // amphibious and adjacency calculations do not enter this exchange.
+    attacking.combat_adjacency = defending.combat_adjacency = false;
+    combat::MeleeContext context;
+    context.pass_results_to_modifiers = !execution;
+    if (modifiers) {
+        const auto extra = modifiers(r);
+        context.other_attack_q8 = extra.other_attack_q8;
+        context.other_defense_q8 = extra.other_defense_q8;
+    }
+    if (!attacking.delayed_death && !defending.delayed_death) {
+        Hash bonus = religious->GetTerritoryBonus(attacker, occupied, r.type);
+        bonus += melee_operations::GetReligiousFlankingBonus(rules, *r.attacker, occupied);
+        bonus += religious->GetPlayerReligionSpecificReligionCombatBonus(attacker, r.type);
+        context.other_attack_q8 = Id(Hash(context.other_attack_q8) + bonus);
+    }
+    a.strength.modifier_q8 = combat::GetAttackStrengthModifier(attacking, defending, context);
+    if (!(defending.formation_class == combat::FormationClass::support && !defending.GetCombat() &&
+          !defending.anti_air_combat) && !(defending.embarked && !defending.can_fight_embarked && !execution)) {
+        Hash bonus = religious->GetTerritoryBonus(defender, occupied, r.type);
+        context.plot_defense = religious->GetReligiousTerrainBonus(rules, target, ids);
+        bonus += melee_operations::GetReligiousSupportBonus(rules, *r.defender);
+        bonus += religious->GetPlayerReligionSpecificReligionCombatBonus(defender, r.type);
+        context.other_defense_q8 = Id(Hash(context.other_defense_q8) + bonus);
+    }
+    d.strength.modifier_q8 = combat::GetDefenseStrengthModifier(defending, attacking, context);
+    emit(Step::forget, r);
+    d.damage_to = combat::CalculateUnitVsUnitDamage(d.strength, a.strength, random);
+    a.damage_to = combat::CalculateUnitVsUnitDamage(a.strength, d.strength, random);
+    const auto& ah = r.attacker->maintenance.unit.health;
+    const auto& dh = r.defender->maintenance.unit.health;
+    d.final_damage_to = Id(Hash(dh.damage) + Hash(d.damage_to));
+    a.final_damage_to = Id(Hash(ah.damage) + Hash(a.damage_to));
+    if (d.final_damage_to >= dh.max_damage && a.final_damage_to >= ah.max_damage) {
+        const bool save_defender = Id(Hash(a.final_damage_to) - Hash(ah.max_damage)) >
+                                   Id(Hash(d.final_damage_to) - Hash(dh.max_damage));
+        auto& saved = save_defender ? d : a;
+        const auto& health = save_defender ? dh : ah;
+        saved.final_damage_to = Id(Hash(health.max_damage) - 1);
+        saved.damage_to = Id(Hash(saved.final_damage_to) - Hash(health.damage));
+    }
+    // Both rolls use the full Q8 modifier. The stored member gets AsInt.
+    a.strength.modifier_q8 &= ~255;
+    d.strength.modifier_q8 &= ~255;
+    r.attack = a;
+    r.defense = d;
+    r.attacker_max = ah.max_damage;
+    r.defender_max = dh.max_damage;
+    r.advances = melee_operations::GetDefenderCount(rules, r.location, defender.owner, true, ids) < 2;
+    r.retaliates = true;
+    return true;
+}
+
+// Linux XP2 RVA 0x28d56a0
+void World::ResolveReligiousCombat(const Results& r) const {
+    if (r.GetVersusType() == 0x58e7998b) ResolveReligiousUnitVsUnitCombat(r);
+}
+
+// Linux XP2 RVA 0x28ddac0
+void World::ResolveReligiousUnitVsUnitCombat(const Results& r) const {
+    auto* a = r.attacker;
+    auto* d = r.defender;
+    const auto& map = *sight.units.game.map;
+    const auto* plot = map.GetPlot(r.location);
+    if (!plot && d) plot = map.GetPlot(d->orders.operations.location);
+    if (a && d && plot && d->orders.unit.religious_strength > 0) {
+        const auto source = a->orders.operations.location;
+        const auto target = d->orders.operations.location;
+        auto& attacker = a->maintenance.unit.health;
+        auto& defender = d->maintenance.unit.health;
+        combat::ChangeDamage(defender, r.defense.damage_to, a->orders.unit.owner, health);
+        combat::ChangeDamage(attacker, r.attack.damage_to, d->orders.unit.owner, health);
+        const bool lost = attacker.IsDead();
+        if (lost || defender.IsDead()) {
+            const auto& victim = (lost ? a : d)->xp.state.unit;
+            if (Hash(victim.religion.IsRelicUponDeath()) == relics::martyred_apostle) {
+                if (religious && religious->actions.relics)
+                    religious->actions.relics(victim.owner).CreateRelic(lost ? source : target, relics::martyred_apostle);
+                else emit(Step::create_relic, r);
+            }
+            emit(lost ? Step::attacker_defeated : Step::defeated, r);
+            emit(lost ? Step::attacker_death_notice : Step::death_notice, r);
+        } else if (sight.units.game.config.IsAnyMultiplayer()) {
+            emit(Step::multiplayer_notice, r);
+        }
+    }
+    if (a) a->orders.Clear();
+    if (d) d->orders.Clear();
+    if (!a || a->maintenance.unit.health.IsDead()) return;
+    auto& m = a->orders;
+    if (plot) {
+        auto& moves = *m.moves;
+        auto& group = *m.formation;
+        const auto target = plot->location;
+        const auto delta = Id(0u - Hash(melee_move_cost(*a, target)));
+        moves.player.ChangeFormationMovesRemaining(m.unit.formation.value(), delta, moves.reports);
+        const auto& rules = placement(*a);
+        bool obstructs = false;
+        const auto units = rules.occupants(target, m.unit.layer);
+        if (!rules.HasVisibleEnemyUnit(&group.formation, units, &obstructs) && r.GetAttackerAdvances() &&
+            !melee_operations::IsEnemyDefensibleDistrict(rules, target, m.unit.owner)) {
+            ops::MoveExecution execution(m);
+            if (r.individual_placement) execution.SetFormation(target, 1, 0);
+            else {
+                execution.SetFormation(target, 3, 1);
+                group.CompleteMovement();
+            }
+        }
+    }
+    a->maintenance.unit.SetEligibleToHeal(m.unit.can_heal_after_action);
+}
+
 // Partial, non-air gameplay. Capture preview text is omitted.
 // Linux XP2 RVA 0x28cf960
 void World::GenerateMeleeUnitVsUnitCombatResults(Results& r, Random* random) const {
@@ -359,16 +613,20 @@ bool World::GenerateMeleeCombatResults(Results* r, Random* random) const {
     return true;
 }
 
-// Partial, great person points and the effects after healing are supplied.
+// Partial, great person points, loyalty and rewards are supplied.
 // Linux XP2 RVA 0x28ca910
 void World::AwardPostCombatEffects(const Results& r) const {
     if (r.GetVersusType() == 0x58e7998b) {
         const auto* victor = r.attacker->maintenance.unit.health.IsDead() ? r.defender :
             (r.defender->maintenance.unit.health.IsDead() ? r.attacker : nullptr);
         if (victor) {
+            const auto origin = victor->orders.operations.location;
             emit(Step::kill_points, r);
             if (const auto heal = victor->GetPostCombatHeal(); heal > 0)
                 victor->maintenance.unit.health.ChangeDamage(-heal, health);
+            if (religious && (r.type == Type::religious || r.defender->orders.unit.religious_strength > 0 ||
+                              victor->xp.state.unit.religion.IsLandVictorySpread()))
+                religious->spread(*victor, *(victor == r.attacker ? r.defender : r.attacker), origin);
         }
     }
     emit(Step::post_combat, r);
@@ -551,21 +809,18 @@ void World::ResolveMeleeCombat(const Results& r) const {
     else if (versus == 0x58e7998b) ResolveMeleeUnitVsUnitCombat(r);
 }
 
-// Partial, delegate religious combat.
 // Linux XP2 RVA 0x28c9790
 bool World::AttackInto(Actor& a, PlotCoord target, bool* teleported) const {
     auto& m = a.orders;
     const auto& rules = placement(a);
-    if (m.unit.religious_strength > 0 &&
-        !GetBestReligiousDefender(rules, target, -1, m.unit.owner, &m.unit, 8)) return false;
-    if (m.unit.religious_strength > 0) {
-        if (!other_attack) throw std::invalid_argument("missing religious melee resolver");
-        return other_attack(a, target, Type::religious, teleported);
-    }
-    const auto* site = rules.GetEnemyDistrict(target, m.unit.owner);
+    const bool theology = m.unit.religious_strength > 0;
+    const auto* site = theology ? nullptr : rules.GetEnemyDistrict(target, m.unit.owner);
     const bool defensible = site && site->defensible;
-    const auto* defender = defensible ? nullptr : melee_defender(a, target);
+    const auto* defender = theology ? GetBestReligiousDefender(rules, target, -1, m.unit.owner, &m.unit, 8)
+                                   : (defensible ? nullptr : melee_defender(a, target));
     if (!defensible && !defender) return false;
+    if (theology && other_attack) return other_attack(a, target, Type::religious, teleported);
+    if (theology && !religious) throw std::invalid_argument("missing religious combat rules");
     if (!m.moves || !m.formation)
         throw std::invalid_argument("melee attack needs the attacker's movement services and formation");
     Results r;
@@ -575,10 +830,10 @@ bool World::AttackInto(Actor& a, PlotCoord target, bool* teleported) const {
     } else {
         auto& d = actor(*defender);
         d.orders.SetAutomateType(-1);
-        if (!GenerateCombatResults(Type::melee, &a, &d, r)) return false;
+        if (!GenerateCombatResults(theology ? Type::religious : Type::melee, &a, &d, r)) return false;
     }
     prepare(a);
-    if (defender && !fortify::IsCombat(*defender)) {
+    if (!theology && defender && !fortify::IsCombat(*defender)) {
         auto& d = *r.defender;
         if (!m.moves->captures.try_capture(d.orders, m, target)) {
             if (Hash(d.xp.state.unit.religion.IsRelicUponDeath()) == 0xb8cd57a7)

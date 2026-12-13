@@ -41,6 +41,20 @@ struct AdjustReligiousCombatLoss {
     [[nodiscard]] bool SupportsRemove() const;
 };
 
+struct AdjustCityReligiousCombatBonus {
+    Id amount = 0;
+    bool Initialize(std::optional<Id> amount_q8 = {});
+    bool Apply(religion::CityReligion&) const;
+    bool Remove(religion::CityReligion&) const;
+};
+
+struct AdjustUnitsReligiousStrengthByReligionType {
+    Id index = -1, amount = 0;
+    bool Initialize(std::optional<Id> amount_q8 = {}, Id religion_index = -1);
+    bool Apply(religion::PlayerReligion&) const;
+    bool Remove(religion::PlayerReligion&) const;
+};
+
 struct AdjustCityReligionIgnoreCombat {
     bool enable = false;
     bool Initialize(std::optional<bool> enabled = {});

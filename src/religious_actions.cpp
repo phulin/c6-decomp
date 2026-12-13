@@ -38,6 +38,26 @@ Id PlayerReligion::GetCombatLoss() const { return combat_loss; }
 // Linux XP2 RVA 0x2422270
 void PlayerReligion::ChangeCombatLoss(Id delta) { combat_loss = Id(std::uint32_t(combat_loss) + delta); }
 
+// Linux XP2 RVA 0x2428680
+void CityReligion::ChangeReligiousCombatBonus(Id delta) {
+    religious_combat_bonus = Id(std::uint32_t(religious_combat_bonus) + delta);
+}
+
+// Linux XP2 RVA 0x2be22e0
+Id CityReligion::GetReligiousCombatBonus() const { return religious_combat_bonus; }
+
+// Linux XP2 RVA 0x242cfe0
+void PlayerReligion::ChangeUnitsReligionStrengthByReligion(Id index, Id delta) {
+    auto& value = strength_by_religion.at(index);
+    value = Id(std::uint32_t(value) + delta);
+}
+
+// The caller resolves the definition collection index for a nonempty religion.
+// Linux XP2 RVA 0x2b61740
+Id PlayerReligion::GetUnitsReligionStrengthByReligion(Id type, Id index) const {
+    return type == none ? 0 : strength_by_religion.at(index);
+}
+
 // Linux XP2 RVA 0x2b62620
 bool CityReligion::IsReligionIgnoreCombat() const { return ignore_combat; }
 
@@ -164,6 +184,44 @@ bool AdjustReligiousCombatLoss::Remove(religion::PlayerReligion& founder) const 
 
 // Linux XP2 RVA 0x2353aa0
 bool AdjustReligiousCombatLoss::SupportsRemove() const { return false; }
+
+// Linux XP2 RVA 0x23a3800
+bool AdjustCityReligiousCombatBonus::Initialize(std::optional<Id> amount_q8) {
+    amount = amount_q8.value_or(0) >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x23a3880
+bool AdjustCityReligiousCombatBonus::Apply(religion::CityReligion& city) const {
+    city.ChangeReligiousCombatBonus(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a38a0
+bool AdjustCityReligiousCombatBonus::Remove(religion::CityReligion& city) const {
+    city.ChangeReligiousCombatBonus(negate(amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x23d8760
+bool AdjustUnitsReligiousStrengthByReligionType::Initialize(std::optional<Id> amount_q8, Id religion_index) {
+    amount = amount_q8.value_or(0) >> 8;
+    index = religion_index;
+    return true;
+}
+
+// Both native effects return zero after changing the indexed strength.
+// Linux XP2 RVA 0x23d8820
+bool AdjustUnitsReligiousStrengthByReligionType::Apply(religion::PlayerReligion& player) const {
+    player.ChangeUnitsReligionStrengthByReligion(index, amount);
+    return false;
+}
+
+// Linux XP2 RVA 0x23d8840
+bool AdjustUnitsReligiousStrengthByReligionType::Remove(religion::PlayerReligion& player) const {
+    player.ChangeUnitsReligionStrengthByReligion(index, negate(amount));
+    return false;
+}
 
 // Linux XP2 RVA 0x23a3580
 bool AdjustCityReligionIgnoreCombat::Initialize(std::optional<bool> enabled) {
