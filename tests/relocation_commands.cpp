@@ -674,7 +674,7 @@ void rejected() {
 
 int main() {
     factories();
-    modifiers();
+    ::modifiers();
     requests();
     drop_locations();
     airfields();

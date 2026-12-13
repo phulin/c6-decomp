@@ -352,7 +352,7 @@ void changes() {
 
 int main() {
     try {
-        modifiers();
+        ::modifiers();
         plots();
         queries();
         apply();
