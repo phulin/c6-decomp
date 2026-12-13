@@ -296,13 +296,15 @@ void healing() {
 void experience_grant() {
     Veteran f;
     Subject target{0, &f.unit};
-    AdjustUnitGrantExperience grant{2};
+    AdjustUnitGrantExperience grant;
+    expect(grant.Initialize() && !grant.amount && grant.Initialize(767) && grant.amount == 2 &&
+           !grant.SupportsRemove() && !grant.Remove(), "grant XP arguments and removal");
     f.experience.can_earn = false;
     expect(!grant(f.hut, target) && !f.xp.points, "ineligible unit");
     f.experience.can_earn = true;
     grant(f.hut, target);
     expect(f.xp.points == 2 && !f.promote, "flat experience");
-    grant.amount = -1;
+    expect(grant.Initialize(-1) && grant.amount == -1, "fractional negative fills level");
     grant(f.hut, target);
     expect(f.xp.points == 15 && f.promote && f.notify, "negative fills next threshold");
 }
@@ -655,7 +657,11 @@ void replacement() {
     expect(xp.at(next->id).points == 19 && xp.at(next->id).level == 2 &&
            xp.at(next->id).can_promote && xp.at(next->id).at_threshold &&
            levels == std::vector<Int>{2} && ops.changes == 1, "replacement experience and charges");
-    AdjustUnitUpgradeGoodyHut reward{upgrade, 2};
+    AdjustUnitUpgradeGoodyHut reward{upgrade};
+    expect(reward.Initialize() && !reward.count && reward.Initialize(-1) && reward.count == -1 &&
+           !reward(h, {0, next}) && !next->operations.delayed_death, "nonpositive upgrade count skips");
+    expect(reward.Initialize(767) && reward.count == 2 && !reward.SupportsRemove() && !reward.Remove(),
+           "upgrade arguments and removal");
     expect(!reward(h, {0, next}) && player.units.size() == 3 && next->operations.delayed_death &&
            player.units.rbegin()->second.type == 2, "follow replacement through exhausted chain");
 }

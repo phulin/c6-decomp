@@ -199,6 +199,12 @@ bool AdjustUnitHeal::operator()(GoodyHut& hut, const Subject& target) const {
     return combat::AdjustUnitHeal{amount}.Apply(health, required(hut.health_effects));
 }
 
+// Linux XP2 RVA 0x2357bd0
+bool AdjustUnitGrantExperience::Initialize(Int amount_q8) {
+    amount = amount_q8 >> 8;
+    return true;
+}
+
 // Linux XP2 RVA 0x2357c50
 bool AdjustUnitGrantExperience::operator()(GoodyHut& hut, const Subject& target) const {
     auto& xp = hut.experience(required(target.unit));
@@ -209,6 +215,12 @@ bool AdjustUnitGrantExperience::operator()(GoodyHut& hut, const Subject& target)
     }
     return false;
 }
+
+// Linux XP2 RVA 0x2357cd0
+bool AdjustUnitGrantExperience::Remove() const { return false; }
+
+// Linux XP2 RVA 0x2357ce0
+bool AdjustUnitGrantExperience::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x236d0b0
 bool GrantRelic::operator()(GoodyHut& hut, const Subject& target) const {
@@ -394,12 +406,24 @@ Unit* Upgrade::GoodyHutUpgradeUnit(GoodyHut& hut, Unit* old) const {
     return replacement;
 }
 
+// Linux XP2 RVA 0x235be40
+bool AdjustUnitUpgradeGoodyHut::Initialize(Int amount_q8) {
+    count = amount_q8 >> 8;
+    return true;
+}
+
 // Linux XP2 RVA 0x235bec0
 bool AdjustUnitUpgradeGoodyHut::operator()(GoodyHut& hut, const Subject& target) const {
     auto* unit = target.unit;
     for (Int n = 0; n < count; ++n) unit = manager.GoodyHutUpgradeUnit(hut, unit);
     return false;
 }
+
+// Linux XP2 RVA 0x235bf10
+bool AdjustUnitUpgradeGoodyHut::Remove() const { return false; }
+
+// Linux XP2 RVA 0x235bf20
+bool AdjustUnitUpgradeGoodyHut::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x23a06f0
 bool UnitNearestOwnerCity::GetItems(const Subject& target, std::vector<CityRecord*>& items) const {

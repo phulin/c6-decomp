@@ -74,8 +74,11 @@ struct AdjustUnitHeal {
 };
 
 struct AdjustUnitGrantExperience {
-    Int amount;
+    Int amount = 0;
+    bool Initialize(Int amount_q8 = 0);
     bool operator()(GoodyHut&, const Subject&) const;
+    bool Remove() const;
+    [[nodiscard]] bool SupportsRemove() const;
 };
 
 struct GrantRelic {
@@ -138,8 +141,11 @@ struct Upgrade {
 
 struct AdjustUnitUpgradeGoodyHut {
     const Upgrade& manager;
-    Int count;
+    Int count = 0;
+    bool Initialize(Int amount_q8 = 0);
     bool operator()(GoodyHut&, const Subject&) const;
+    bool Remove() const;
+    [[nodiscard]] bool SupportsRemove() const;
 };
 
 using CityRecord = found_city::Record;

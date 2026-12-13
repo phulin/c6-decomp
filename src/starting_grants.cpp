@@ -1,6 +1,7 @@
 #include "unit_placement.hpp"
 #include "c6/rebase.hpp"
 #include "c6/unit_state.hpp"
+#include "c6/unit_progression.hpp"
 #include "c6/promotions.hpp"
 #include "c6/formation_commands.hpp"
 #include "c6/npc.hpp"
@@ -1226,7 +1227,7 @@ bool StartingGrants::InitializeUnit(StartingUnit& unit, bool starts_levied, bool
     SetInvalidTerrain(moving, 16);
     Signal(GrantStep::initial_abilities, unit.owner, &unit);
     AssignBasePromotions(&unit);
-    if (type.initial_level >= 2 && !scratch) {
+    if (unit_progression::GetInitialLevel(type) >= 2 && !scratch) {
         if (xp) xp->ChangeExperience(xp->GetExperienceForNextLevel());
         Signal(GrantStep::initial_experience, unit.owner, &unit);
     }
