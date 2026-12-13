@@ -6,6 +6,7 @@
 #include "c6/stockpile.hpp"
 
 namespace c6::found_city { struct Record; }
+namespace c6::congress { struct Manager; struct Resolution; }
 namespace c6::village { struct Plot; }
 namespace c6::builder { struct World; struct Parameters; }
 namespace c6::harvest { struct World; }
@@ -25,6 +26,9 @@ struct GameSignals {
     using City = found_city::Record;
     template<class... Args> using Signal = requirements::Signal<Args...>;
     Signal<bool> state_locked;
+    Signal<Id, Id, bool> diplomatic_vp_changed;
+    Signal<congress::Manager&, const congress::Resolution&, Id> resolution_bid_successful;
+    Signal<congress::Manager&, const congress::Resolution&> resolution_vote_successful;
     Signal<Id, Id> government_enacted, government_retracted;
     Signal<Id, Id> tech_researched, civic_culturevated;
     Signal<Id> player_destroyed;

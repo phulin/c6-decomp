@@ -6,6 +6,7 @@
 #include "c6/player_events.hpp"
 #include "c6/city_transfer.hpp"
 #include "c6/stats.hpp"
+#include "c6/emergency.hpp"
 #include "c6/dismissal_commands.hpp"
 #include "c6/envoy_orders.hpp"
 #include "c6/great_grants.hpp"
@@ -400,6 +401,79 @@ void villages() {
     f.verify_rng();
 }
 
+void diplomacy_moments() {
+    congress::Manager session;
+    diplomacy::Manager diplomacy;
+    emergency::Events events;
+    emergency::Manager emergencies{session, diplomacy};
+    emergencies.Initialize(&events);
+    Fixture f;
+    f.history.emergencies = &emergencies;
+    f.define({0x9e189648, 0xf9ee0474, 0xcf65d1f0, 0xb39b130d, 0xbfe65695});
+    CongressDispatchers d{{f.history}};
+    check(d.InitializeVictoryPoints() && d.InitializeEmergencies() && d.InitializeBids() &&
+          d.InitializeVotes(), "Congress and emergency registrations");
+    auto& player = session.players[1];
+    player.id = 1;
+    stats::Stats stats{f.grants.State(1).treasury, player};
+    stats.game_signals = &f.signals;
+    d.OnVictoryPoints(-1, 1, true);
+    d.OnVictoryPoints(1, 0, true);
+    d.OnVictoryPoints(1, -2, true);
+    stats.SendDiploVPSignal(1, false);
+    check(f.list.empty(), "only positive resolution victory points qualify");
+    stats.SendDiploVPSignal(1, true);
+    check(f.list.size() == 1 && f.list[0].type == 0x9e189648 && f.list[0].actor == 1,
+          "points from the live statistics signal");
+    auto& entry = session.emergencies.entries.emplace_back();
+    entry.target = 0;
+    entry.type = 7;
+    entry.start = 10;
+    entry.members = {2, 1};
+    entry.goals = {true, true};
+    d.OnEmergencyEnded(0, 7, 10);
+    auto& def = emergencies.definitions[7];
+    d.OnEmergencyEnded(0, 7, 10);
+    def.hostile = false;
+    d.OnEmergencyEnded(0, 7, 10);
+    def.hostile = true;
+    d.OnEmergencyEnded(0, 7, 9);
+    check(f.list.size() == 1, "require the exact emergency and a hostile expansion row");
+    emergencies.RemoveEmergency(&entry, true, 15);
+    check(f.list.size() == 3 && f.list[1].type == 0xf9ee0474 && f.list[1].actor == 2 &&
+          f.list[2].actor == 1 && f.list[2].GetExtraData(other_player) == 0 &&
+          f.list[2].GetExtraData(0x895f2b5e) == 7, "successful emergency in member order");
+    entry.goals[1] = false;
+    d.OnEmergencyEnded(0, 7, 10);
+    check(f.list.size() == 4 && f.list[3].type == 0xcf65d1f0 && f.list[3].actor == 0 &&
+          f.list[3].GetExtraData(0x895f2b5e) == 7 && f.list[3].GetExtraData(other_player) == -1,
+          "incomplete goals reward the target");
+    congress::Resolution proposal(13), another(14);
+    d.OnSuccessfulBid(session, proposal, -1);
+    f.signals.resolution_bid_successful.Emit(session, proposal, 1);
+    d.OnSuccessfulBid(session, another, 1);
+    d.OnSuccessfulBid(session, another, 0);
+    check(f.list.size() == 6 && f.list[4].type == 0xb39b130d && f.list[4].actor == 1 &&
+          f.list[4].GetExtraData(0xfbc552df) == 13 && f.list[5].actor == 0,
+          "first bid per player, independent of resolution type");
+    f.game.lists.ever_alive = {2, 0, 1};
+    d.OnSuccessfulVote(session, proposal);
+    proposal.votes[0] = 3;
+    proposal.votes[2] = 1;
+    d.OnSuccessfulVote(session, proposal);
+    check(f.list.size() == 6, "zero or multiple voters");
+    proposal.votes[2] = -1;
+    proposal.votes[3] = 1;
+    f.signals.resolution_vote_successful.Emit(session, proposal);
+    d.OnSuccessfulVote(session, proposal);
+    check(f.list.size() == 7 && f.list[6].type == 0xbfe65695 && f.list[6].actor == 0 &&
+          f.list[6].GetExtraData(0xfbc552df) == 13, "only one positive voter among players ever alive");
+    f.history.UnsubscribeFromSignals();
+    check(f.signals.diplomatic_vp_changed.Empty() && f.signals.resolution_bid_successful.Empty() &&
+          f.signals.resolution_vote_successful.Empty() && events.ended.Empty(), "release Congress listeners");
+    f.verify_rng();
+}
+
 void advances() {
     Fixture f;
     f.define({0xfb62d79e, 0x3abaa94e, 0x7447ad7c, 0xd715f5a7});
@@ -750,6 +824,7 @@ int main() {
         exploration();
         villages();
         founding_and_diplomacy();
+        diplomacy_moments();
         advances();
         ages_and_governments();
         contacts();

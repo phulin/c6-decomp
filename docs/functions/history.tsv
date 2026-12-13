@@ -1,7 +1,7 @@
 rva	implementation	test	status	limits
 0x299e4c0	c6::history::Moment::GetTurn	tests/history.cpp moments	implemented	-
 0x29da1d0	c6::history::Manager::Initialize	tests/history.cpp recording	implemented	Parent bound at construction. Uses supplied variant keys and partial subscriber registration.
-0x29da220	c6::history::Manager::SubscribeToSignals	tests/history.cpp rejection, person_moment, advances, ages_and_governments	partial	All twelve direct subscriptions with bound managers. Building, technology, civic, era and government dispatchers connected. Further registry entries outstanding.
+0x29da220	c6::history::Manager::SubscribeToSignals	tests/history.cpp rejection, person_moment, advances, ages_and_governments, diplomacy_moments	partial	All twelve direct subscriptions with bound managers. Partial dispatcher registry. See history.md for required bindings and remaining inputs.
 0x29da450	c6::history::Manager::Uninitialize	tests/history.cpp recording	implemented	-
 0x29da470	c6::history::Manager::UnsubscribeFromSignals	tests/history.cpp rejection	implemented	Dispatchers represented by their registered unsubscribe handles.
 0x29da520	c6::history::Manager::GetMomentList	tests/history.cpp recording	implemented	-
@@ -58,3 +58,11 @@ rva	implementation	test	status	limits
 0x29e5e40	c6::history::EraDispatchers::OnGameEraChanged	tests/history.cpp ages_and_governments	implemented	Live age flags and living major roster.
 0x29e5f90	c6::history::EraDispatchers::InitializeGovernment	tests/history.cpp ages_and_governments	implemented	Supplied tier hashes in collection order.
 0x29ea130	c6::history::EraDispatchers::OnGovernmentEnacted	tests/history.cpp ages_and_governments	implemented	Supplied tier hashes in collection order.
+0x29e5740	c6::history::CongressDispatchers::InitializeVictoryPoints	tests/history.cpp diplomacy_moments	implemented	Live player statistics when bound to game signals.
+0x29e57b0	c6::history::CongressDispatchers::OnVictoryPoints	tests/history.cpp diplomacy_moments	implemented	Live player statistics when bound to game signals.
+0x29e5ba0	c6::history::CongressDispatchers::InitializeEmergencies	tests/history.cpp diplomacy_moments	implemented	Live emergency event source and hostile definition.
+0x29e5c10	c6::history::CongressDispatchers::OnEmergencyEnded	tests/history.cpp diplomacy_moments	implemented	Live emergency event source and hostile definition.
+0x29e81a0	c6::history::CongressDispatchers::InitializeBids	tests/history.cpp diplomacy_moments	implemented	Explicit success signal. Phase-end application is a different XP2 event.
+0x29e8210	c6::history::CongressDispatchers::OnSuccessfulBid	tests/history.cpp diplomacy_moments	implemented	Explicit success signal. Phase-end application is a different XP2 event.
+0x29e82b0	c6::history::CongressDispatchers::InitializeVotes	tests/history.cpp diplomacy_moments	implemented	Explicit success signal. Phase-end application is a different XP2 event.
+0x29e8320	c6::history::CongressDispatchers::OnSuccessfulVote	tests/history.cpp diplomacy_moments	implemented	Explicit success signal. Phase-end application is a different XP2 event.

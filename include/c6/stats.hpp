@@ -12,7 +12,7 @@
 #include <span>
 #include <vector>
 
-namespace c6::initialization { struct GrantPlayer; }
+namespace c6::initialization { struct GrantPlayer; struct GameSignals; }
 namespace c6::score { struct Player; }
 
 namespace c6::stats {
@@ -117,6 +117,8 @@ struct Stats {
     ProjectStats projects{std::vector<Int>(project_count)};
     std::vector<Int> lost_plots{};
     std::vector<Int> yields_q8 = std::vector<Int>(yield_count);
+
+    initialization::GameSignals* game_signals = nullptr;
 
     void Initialize(initialization::GrantPlayer& owner, bool is_scratch);
     void Uninitialize();

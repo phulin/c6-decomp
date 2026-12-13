@@ -21,6 +21,20 @@ Bind `eras.people.grants` before initialization to subscribe to Great Person cre
 * A levy uses the target capital and the last qualifying enemy major city in that radius. The levy signal follows spending statistics.
 * Construction can record a wonder at the city center, a unique building at its placement plot, and one qualifying district award in that order. The district checks stop at the first matching pair even if its moment already exists.
 
+## City and construction events
+
+The [city dispatchers](functions/history_cities.tsv) handle founding, population changes, transfers and keeping a disloyal city. Founding scans need visibility, diplomatic relations and the live river and volcano models. The volcano model can supply its shared rivers.
+
+The [construction dispatchers](functions/history_construction.tsv) handle districts, improvements, national parks, resource monopolies and four space project milestones. Project registration and handling remain partial. Bind `GameSignals::build` to the builder and `district_traits` to the trait rows in district definition order. Supply the placed districts, aligned zoning and plot definitions, `eras.people.projects` and per-player production statistics. Renewable power improvements share a single first award.
+
+## Congress and emergencies
+
+Set `Stats::game_signals` on each player to receive diplomatic victory point changes. Only positive changes flagged as victory resolutions award a moment. Bind the [emergency manager](emergency.md) with its live events before history initialization. The target, type and starting turn identify the original emergency. A hostile emergency with completed goals rewards its members in order. Otherwise the target earns the hostile emergency award. Missing definitions and non-hostile rows give no award.
+
+XP2 registers distinct [Congress](congress.md) signals for successful bids, successful votes and resolution application at game signal offsets `0xb88`, `0xba0` and `0xbb8`. Phase end at `0x2c4c4d0` emits application. The bid and vote success signals remain explicit inputs. Both handlers award only once per player. A successful vote qualifies only when exactly one player who was ever alive has a positive vote count.
+
+See [history persistence and ranking](history_stream.md) for the saved manager, moment format and archive checks.
+
 ## Recording
 
 Minimum and maximum era references use chronology and collection indices. The obsolete reference uses the starting era and the original type keys. The repeat scan runs backwards through the inclusive speed-adjusted window, matching both actor and type. The manager fills a missing city name from the action plot, sets score, turn, world era and ID, appends a copy, emits the recorded signal and calls the optional reporting hook. Only positive scores change the actor's live score in slot zero. Neither the handlers nor the manager draw randomness.

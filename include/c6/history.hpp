@@ -11,6 +11,8 @@
 
 namespace c6 { struct NotificationTarget; }
 namespace c6::village { struct Plot; }
+namespace c6::emergency { struct Manager; }
+namespace c6::congress { struct Manager; struct Resolution; }
 namespace c6::eras { struct GameEras; }
 namespace c6::initialization { struct Initializer; struct StartingUnit; }
 namespace c6::map_turn { struct RiverDataModel; struct VolcanoManager; }
@@ -105,6 +107,17 @@ struct BuildingConstructedMomentDispatcher : Dispatcher {
     void OnBuildingConstructed(const found_city::Record*, Id building, Id plot, bool constructed) const;
 };
 
+struct CongressDispatchers : Dispatcher {
+    bool InitializeVictoryPoints();
+    bool InitializeEmergencies();
+    bool InitializeBids();
+    bool InitializeVotes();
+    void OnVictoryPoints(Id owner, Id delta, bool resolution) const;
+    void OnEmergencyEnded(Id target, Id type, Id start) const;
+    void OnSuccessfulBid(congress::Manager&, const congress::Resolution&, Id owner) const;
+    void OnSuccessfulVote(congress::Manager&, const congress::Resolution&) const;
+};
+
 struct EraDispatchers : Dispatcher {
     std::array<Hash, 4> tiers{};
     bool InitializeCivics();
@@ -131,6 +144,7 @@ struct Manager final : components::Component {
     const requirements::RelationQueries& diplomacy;
     std::map<Hash, Definition> definitions{};
     bool world_builder_generating = false;
+    emergency::Manager* emergencies = nullptr;
     std::span<const Hash> government_tier_hashes{}; // In tier collection order.
     const map_turn::RiverDataModel* rivers = nullptr;
     const map_turn::VolcanoManager* volcanoes = nullptr;
@@ -188,6 +202,7 @@ struct Manager final : components::Component {
     void OnPlayerLevyMilitary(Id owner, Id target);
 
 private:
+    friend struct CongressDispatchers;
     friend struct EraDispatchers;
     friend struct BuildingConstructedMomentDispatcher;
     friend std::ostream& operator<<(std::ostream&, const Manager&);

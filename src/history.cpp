@@ -6,6 +6,7 @@
 #include "c6/building_overrides.hpp"
 #include "c6/player_events.hpp"
 #include "c6/stats.hpp"
+#include "c6/emergency.hpp"
 #include "c6/policies.hpp"
 #include "c6/dismissal_commands.hpp"
 #include "c6/envoy_orders.hpp"
@@ -130,21 +131,26 @@ void Manager::SubscribeToSignals() {
     listeners.push_back(SubscribeUnitTriggerGoodyHut());
     listeners.push_back(SubscribeWarDeclared());
     listeners.push_back(SubscribeWorldCircumnavigated());
+    ResourceMonopolyGained{{*this}}.Initialize();
     BuildingConstructedMomentDispatcher{{*this}}.Initialize();
-    EraDispatchers events{{*this}};
-    events.InitializeCivics();
-    events.InitializeEraChanges();
-    events.InitializeGovernment();
-    events.InitializeTechnologies();
     CityBuiltMomentDispatcher{{*this}}.Initialize();
     CityPopulationChangedMomentDispatcher{{*this}}.Initialize();
     CityTransferredMomentDispatcher{{*this}}.Initialize();
+    EraDispatchers events{{*this}};
+    events.InitializeCivics();
+    CongressDispatchers session{{*this}};
+    session.InitializeVictoryPoints();
     DisloyalCityKeptMomentDispatcher{{*this}}.Initialize();
-    ResourceMonopolyGained{{*this}}.Initialize();
     DistrictConstructedMomentDispatcher{{*this}}.Initialize();
+    session.InitializeEmergencies();
+    events.InitializeEraChanges();
+    events.InitializeGovernment();
     ImprovementConstructedMomentDispatcher{{*this}}.Initialize();
     NationalParkCreatedDispatcher{{*this}}.Initialize();
     ProjectCompletedMomentDispatcher{{*this}}.Initialize();
+    events.InitializeTechnologies();
+    session.InitializeBids();
+    session.InitializeVotes();
 }
 
 // Linux XP2 RVA 0x29da450
@@ -436,6 +442,99 @@ void Manager::OnWorldCircumnavigated(Id player, PlotCoord location) {
         }
     }
     Moment moment(type, player, location);
+    HandleMoment(moment);
+}
+
+// Linux XP2 RVA 0x29e5740
+bool CongressDispatchers::InitializeVictoryPoints() {
+    auto& game = manager.eras.game;
+    if (game.game_attached)
+        manager.dispatcher_listeners.push_back(game.GetSignals().diplomatic_vp_changed.Subscribe(
+            [self = *this](Id owner, Id delta, bool resolution) {
+                self.OnVictoryPoints(owner, delta, resolution);
+            }));
+    return true;
+}
+
+// Linux XP2 RVA 0x29e57b0
+void CongressDispatchers::OnVictoryPoints(Id owner, Id delta, bool resolution) const {
+    if (owner == -1 || delta <= 0 || !resolution) return;
+    Moment moment(0x9e189648, owner, PlotCoord::Default());
+    HandleMoment(moment);
+}
+
+// Linux XP2 RVA 0x29e5ba0
+bool CongressDispatchers::InitializeEmergencies() {
+    auto* emergencies = manager.emergencies;
+    if (manager.eras.game.game_attached && emergencies && emergencies->events)
+        manager.dispatcher_listeners.push_back(emergencies->events->ended.Subscribe(
+            [self = *this](Id target, Id type, Id start) { self.OnEmergencyEnded(target, type, start); }));
+    return true;
+}
+
+// Linux XP2 RVA 0x29e5c10
+void CongressDispatchers::OnEmergencyEnded(Id target, Id type, Id start) const {
+    const auto* emergencies = manager.emergencies;
+    if (!manager.eras.game.game_attached || !emergencies) return;
+    const auto* entry = emergencies->congress.emergencies.GetEmergency(target, type, start);
+    if (!entry) return;
+    const auto row = emergencies->definitions.find(emergencies->FindEmergencyIndex(Hash(type)));
+    if (row == emergencies->definitions.end() || !row->second.hostile.value_or(false)) return;
+    if (entry->IsGoalCompleted()) {
+        for (auto it = entry->GetMemberPlayers(); it != entry->GetMemberPlayersEnd(); ++it) {
+            Moment moment(0xf9ee0474, *it, PlotCoord::Default());
+            moment.SetExtraData(0x895f2b5e, type);
+            moment.SetExtraData(other_player, entry->GetTarget());
+            HandleMoment(moment);
+        }
+    } else {
+        Moment moment(0xcf65d1f0, entry->GetTarget(), PlotCoord::Default());
+        moment.SetExtraData(0x895f2b5e, type);
+        HandleMoment(moment);
+    }
+}
+
+// Linux XP2 RVA 0x29e81a0
+bool CongressDispatchers::InitializeBids() {
+    auto& game = manager.eras.game;
+    if (game.game_attached)
+        manager.dispatcher_listeners.push_back(game.GetSignals().resolution_bid_successful.Subscribe(
+            [self = *this](congress::Manager& session, const congress::Resolution& r, Id owner) {
+                self.OnSuccessfulBid(session, r, owner);
+            }));
+    return true;
+}
+
+// Linux XP2 RVA 0x29e8210
+void CongressDispatchers::OnSuccessfulBid(congress::Manager&, const congress::Resolution& r, Id owner) const {
+    if (owner == -1 || HasMoment(0xb39b130d, owner)) return;
+    Moment moment(0xb39b130d, owner, PlotCoord::Default());
+    moment.SetExtraData(0xfbc552df, r.GetResolutionType());
+    HandleMoment(moment);
+}
+
+// Linux XP2 RVA 0x29e82b0
+bool CongressDispatchers::InitializeVotes() {
+    auto& game = manager.eras.game;
+    if (game.game_attached)
+        manager.dispatcher_listeners.push_back(game.GetSignals().resolution_vote_successful.Subscribe(
+            [self = *this](congress::Manager& session, const congress::Resolution& r) {
+                self.OnSuccessfulVote(session, r);
+            }));
+    return true;
+}
+
+// Linux XP2 RVA 0x29e8320
+void CongressDispatchers::OnSuccessfulVote(congress::Manager&, const congress::Resolution& r) const {
+    Id voter = -1;
+    for (Id id : manager.eras.game.GetWasEverAliveIDs()) {
+        if (r.GetPlayerVotes(id) <= 0) continue;
+        if (voter != -1) return;
+        voter = id;
+    }
+    if (voter == -1 || HasMoment(0xbfe65695, voter)) return;
+    Moment moment(0xbfe65695, voter, PlotCoord::Default());
+    moment.SetExtraData(0xfbc552df, r.GetResolutionType());
     HandleMoment(moment);
 }
 

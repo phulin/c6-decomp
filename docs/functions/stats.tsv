@@ -85,7 +85,7 @@ rva	implementation	test	status	limits
 0x2b83680	c6::stats::Stats::GetDiplomaticVictoryPoints	tests/stats.cpp TestProgress, TestLifecycle	implemented	Shared Congress Q8 total, no localized breakdown
 0x2b83690	c6::stats::Stats::ChangeDiplomaticVictoryPoints	tests/stats.cpp TestProgress, TestLifecycle	implemented	Mutable Congress Q8 total, no localized breakdown
 0x2b836a0	c6::stats::Stats::ChangeDiplomaticVictoryPointsBasedOnTooltip	tests/stats.cpp TestProgress	implemented	Ordered top-level tracked steps, excludes localized text
-0x2b837a0	c6::stats::Stats::SendDiploVPSignal	tests/stats.cpp TestProgress	implemented	Shared Congress Q8 total and external signal subscribers
+0x2b837a0	c6::stats::Stats::SendDiploVPSignal	tests/stats.cpp TestProgress	implemented	Shared Congress Q8 total, optional game signals and external subscribers
 0x2b837f0	c6::stats::Stats::GetScienceVictoryPoints	tests/stats.cpp TestActivation, TestProgress, TestLifecycle	implemented	Raw signed Q8
 0x2b83810	c6::stats::Stats::ChangeScienceVictoryPointsPerTurn	tests/stats.cpp TestActivation, TestProgress	implemented	Raw signed Q8
 0x2b83850	c6::stats::Stats::GetScienceVictoryPointsTotalNeeded	tests/stats.cpp TestProgress	implemented	Caller supplies global requirement and Economic rules

@@ -390,6 +390,7 @@ void Stats::ChangeDiplomaticVictoryPointsBasedOnTooltip(const char* tooltip, Int
 
 // Linux XP2 RVA 0x2b837a0
 void Stats::SendDiploVPSignal(Int delta, bool flag) const {
+    if (game_signals) game_signals->diplomatic_vp_changed.Emit(congress.id, delta, flag);
     if (diplomatic_changed) diplomatic_changed(congress.id, delta, flag);
 }
 
