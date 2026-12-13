@@ -19,7 +19,7 @@ The tests cover generated land and naval resources, a generated site through que
 
 When the game has a registered unit manager, training subscribes each archaeologist to the shared building destruction signal. An external `home_subscription` overrides that binding. For loaded units, bind the stream's `subscribe_home` hook to `unit.archaeology.SubscribeHome(manager, unit)`. The manager must outlive the subscription. Reset and roster release disconnect it.
 
-The focused tests emit `building_destroyed` directly. The listener at `0x2c120f0` compares the current owner, full home city ID and building type. On a match, the [unit manager](unit_lifetime.md) unlinks the unit and requests delayed destruction. The final two event arguments have no effect.
+Removing a building through `CityBuildings::RemoveBuilding` emits `building_destroyed` before clearing its location. The listener at `0x2c120f0` compares the current owner, full home city ID and building type. On a match, the [unit manager](unit_lifetime.md) unlinks the unit and requests delayed destruction. The final two event arguments have no effect.
 
 `GetActivationPlots` at `0x2c121d0` searches revealed plots in map order for range −1 or from the center out in rings for a local range. The search needs the owner's visibility and placement queries. `GetExtractArtifact` checks placement before the extraction flag and site resource. It allows a pending choice, which the operation handler checks separately.
 

@@ -282,14 +282,19 @@ void home_subscription() {
     training.SetHomeBuilding(f.unit(), 1);
     training.SetHomeBuilding(f.unit(), 2);
     check(!signal.Empty(), "trained archaeologist subscribes to live building events");
-    signal.Emit(&city, 1, -1, true);
+    city.districts.world = &f.cities;
+    city.buildings.Initialize(city, 2);
+    city.buildings.SetBuildingLocation(1, 27);
+    city.buildings.RemoveBuilding(1);
     check(!f.unit().operations.delayed_death, "former building ignored");
     f.state().Reset();
     check(signal.Empty(), "reset releases replacement without stale subscriptions");
     CityTraining::SetHomeCityID(f.unit(), capital);
     training.SetHomeBuilding(f.unit(), 0);
-    signal.Emit(&city, 0, 28, false);
-    check(f.unit().operations.delayed_death && !f.gameplay.calls, "building signal reaches manager");
+    city.buildings.SetBuildingLocation(0, 28);
+    city.buildings.RemoveBuilding(0);
+    check(!city.buildings.HasBuilding(0) && f.unit().operations.delayed_death && !f.gameplay.calls,
+          "home building removal reaches the unit manager");
     f.state().Reset();
     f.game.components = nullptr;
 }
