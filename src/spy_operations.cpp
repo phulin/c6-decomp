@@ -268,7 +268,7 @@ bool World::DoesPlayerHaveMissionUnderwayAt(Id player, Id operation, PlotCoord w
         const auto& queue = spy.operations;
         if (queue.IsDelayedDeath() || !IsSpy(state.types.at(spy.type))) continue;
         const auto* plot = plots(*this).map.GetPlot(queue.location);
-        if (plot && plot->location == where && GetOperation(queue) == operation) return true;
+        if (plot && plot->location == where && GetOperation(spy.GetEspionage()) == operation) return true;
     }
     return false;
 }

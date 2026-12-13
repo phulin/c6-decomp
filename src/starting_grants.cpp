@@ -197,14 +197,52 @@ void GrantPlayer::UpdateMaxRangedStrengthTrained(Id value) {
     if (value > max_ranged) max_ranged = value;
 }
 
+// Combat uses a resolved player modifier on the live health record.
+void GrantPlayer::RefreshFormationStrength(StartingUnit& unit) const {
+    const auto rank = unit.military_formation;
+    unit.health.formation_adjustment = (rank == 1 || rank == 2)
+        ? GetModifiedArmyCorpsStrength(movement.units.at(unit.id).GetDomain() != 0, rank == 1) : 0;
+}
+
+// Linux XP2 RVA 0x2ba6a50
+void GrantPlayer::SetModifiedArmyCorpsStrength(bool non_naval, bool corps, Id delta) {
+    auto& value = formation_strength[non_naval][corps];
+    value = static_cast<Id>(static_cast<Hash>(value) + static_cast<Hash>(delta));
+    // Keep the local combat view current for existing formations.
+    for (auto& [id, unit] : units) {
+        if (unit.military_formation == (corps ? 1 : 2) &&
+            (movement.units.at(id).GetDomain() != 0) == non_naval) RefreshFormationStrength(unit);
+    }
+}
+
+// Linux XP2 RVA 0x2ba6ab0
+Id GrantPlayer::GetModifiedArmyCorpsStrength(bool non_naval, bool corps) const {
+    return formation_strength[non_naval][corps];
+}
+
 // Linux XP2 RVA 0x2ba6bf0
 void GrantPlayer::ChangeAddOnDistrictFounding(Hash district, Hash unit, Id delta) {
     on_district[district][unit] += delta;
 }
 
+// Linux XP2 RVA 0x1fe4ef0
+Id StartingUnit::GetType() const {
+    return type;
+}
+
+// Linux XP2 RVA 0x206dfd0
+const skip_turn::Operations& StartingUnit::GetEspionage() const {
+    return operations;
+}
+
+// Linux XP2 RVA 0x2c1c740
+bool StartingUnit::IsHuman(const Initializer& game) const {
+    return game.config.slots.at(owner).IsHuman();
+}
+
 // Linux XP2 RVA 0x2ba88e0
 bool GrantPlayer::MatchesType(const StartingUnit& unit, Id type) {
-    return unit.type == type;
+    return unit.GetType() == type;
 }
 
 // Linux XP2 RVA 0x2ba5590
@@ -622,7 +660,7 @@ Id StartingGrants::IsValidLocation(const StartingUnit& unit, PlotCoord location,
         if (type.spy && !tile.district) invalid_plot = true;
         const bool foreign = tile.owner != -1 && tile.owner != unit.owner;
         if (foreign && tile.blocked_entry) invalid_plot = true;
-        if (tile.defender && (!(flags & 1) || (moving.embarked && tile.defender_embarked))) {
+        if (tile.defender && (!(flags & 1) || (moving.IsEmbarked() && tile.defender_embarked))) {
             invalid_plot = true;
         }
         if (!invalid_plot && foreign && !type.spy && !type.trader) {
@@ -647,44 +685,95 @@ Id StartingGrants::IsValidLocation(const StartingUnit& unit, PlotCoord location,
     return 2;
 }
 
-// Partial. The initial placement and relocation paths use (1,0) and (0,0).
-// Sight, improvement and other plot entry effects remain synchronous calls.
+// Linux XP2 RVA 0x2baa9e0
+Id StartingGrants::Set(StartingUnit& unit, Id x, Id y, Hash options, Hash validation) {
+    return Set(unit, PlotCoord{x, y}, options, validation);
+}
+
+// Partial. Resolved visibility and entry effects. City identity, movement
+// reports and the placement rule listeners still require host support.
 // Linux XP2 RVA 0x2c41520
-Id StartingGrants::Set(StartingUnit& unit, PlotCoord destination, bool validate) {
-    if (!game.map || !plot) throw std::logic_error("unit placement requires map queries");
-    if (validate && !IsValidLocation(unit, destination, 0, nullptr, INT32_MAX)) return 0;
-    auto& state = State(unit.owner);
-    auto& moving = state.movement.units.at(unit.id);
+Id StartingGrants::Set(StartingUnit& unit, PlotCoord destination, Hash options, Hash validation) {
+    Id status = 1;
+    if (options & 1) {
+        PlotCoord alternate = invalid;
+        status = IsValidLocation(unit, destination, validation, &alternate, INT32_MAX);
+        if (!status) return 0;
+        if (status == 2) destination = alternate;
+    }
     const auto from = unit.operations.location;
+    if (!game.map) {
+        unit.operations.SetLocation(destination);
+        Signal(GrantStep::entry_effects, unit.owner, &unit);
+        return status;
+    }
     const auto& map = *game.map;
     const auto* dest = map.GetPlot(destination);
-    if (!dest) throw std::invalid_argument("missing starting destination");
+    if (destination.IsValid() && (!dest || !plot)) throw std::invalid_argument("missing starting destination");
+    auto& state = State(unit.owner);
+    auto& moving = state.movement.units.at(unit.id);
     const Occupant key{unit.owner, unit.id};
+    const Id prior = from.IsValid() ? map.GetPlotIndex(from) : -1;
+    const bool was_embarked = moving.IsEmbarked();
+    const bool was_visible = from.IsValid() && locally_visible && locally_visible(unit, from, false);
     Id layer = -1;
     if (from.IsValid()) {
         layer = occupants.RemoveUnit(key, from, -1);
-        if (layer == 0) --layer_zero_counts[map.GetPlotIndex(from)];
+        if (layer == 0) --layer_zero_counts[prior];
+        if (layer != -1 && !destination.IsValid()) {
+            if (unit_sight) unit_sight->UpdateMap(unit, from, false);
+            else Signal(GrantStep::remove_sight, unit.owner, &unit, prior);
+        }
     }
     unit.operations.SetLocation(destination);
     if (moving.formation) state.formation_locations[*moving.formation] = destination;
-    unit.layer = layer == -1 ? types.at(unit.type).layer : layer;
+    if (!destination.IsValid()) return status;
+
+    const auto tile = plot(unit, *dest);
+    const bool open_water = tile.water && !tile.city_domain_valid;
+    const bool transition = open_water ? !was_embarked && moving.can_embark : was_embarked;
+    unit.layer = layer == -1 ? types.at(unit.GetType()).layer : layer;
     moving.layer = unit.layer;
     occupants.AddUnit(key, destination, unit.layer, map);
     if (unit.layer == 0) ++layer_zero_counts[map.GetPlotIndex(destination)];
-    const auto tile = plot(unit, *dest);
-    moving.embarked = tile.water && !tile.city_domain_valid && moving.can_embark;
-    const Id prior = from.IsValid() ? map.GetPlotIndex(from) : -1;
+    const auto complete = [&] {
+        if (!unit.operations.GetNeedsMovementCompletion()) return;
+        unit.operations.SetNeedsMovementCompletion(false);
+        Signal(GrantStep::movement_completed, unit.owner, &unit, prior);
+    };
+    const bool visible = locally_visible && locally_visible(unit, destination, true);
+    if (!was_visible && visible) complete();
+    if (transition) {
+        complete();
+        if (moving.IsEmbarked() != open_water) {
+            unit.health.embarked = moving.embarked = open_water;
+            if (embark_changed) embark_changed(unit, open_water, from.IsValid());
+        }
+    }
+    const bool defer = from.IsValid() && ((options & 4) || ((options & 2) &&
+        (moving.GetDomain() == 1 || map.GetPlotDistance(prior, dest->index) == 1)));
+    if (defer) unit.operations.SetNeedsMovementCompletion(true);
+    else complete();
+    if ((was_visible && !visible) || transition) complete();
+
     if (unit_sight) unit_sight->UpdateMap(unit, destination, true);
     else Signal(GrantStep::sight, unit.owner, &unit, prior);
     if (entry) entry->UnitMoved(unit, from);
     else Signal(GrantStep::improvement_moved, unit.owner, &unit, prior);
     fortify::SetFortifyTurns(unit.operations, 0);
-    const auto turns = plot(unit, *dest).fortification;
-    if (turns > 0) fortify::SetFortifyTurns(unit.operations, turns);
+    const auto grants = plot(unit, *dest);
+    if (grants.improvement || grants.fortification != 0) {
+        if (!grants.improvement_pillaged && grants.fortification > 0)
+            fortify::SetFortifyTurns(unit.operations, grants.fortification);
+    } else {
+        for (const auto turns : grants.building_fortification)
+            if (turns > 0) fortify::SetFortifyTurns(unit.operations, turns);
+    }
     Signal(GrantStep::entry_effects, unit.owner, &unit, prior);
+    if (check_siege) check_siege(unit.operations.location, unit.owner);
     if (game.visibility && game.visibility->discovery)
         game.visibility->discovery->after_placement(key.owner, key.id, from);
-    return 1;
+    return status;
 }
 
 // Linux XP2 RVA 0x2b55f40

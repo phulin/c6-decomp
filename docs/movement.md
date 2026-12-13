@@ -45,7 +45,8 @@ exceptions, round-to-nearest and subnormal support.
 is synchronous. It receives local IDs and event values, and can change state
 during delivery. A subscriber failure interrupts the operation after the writes
 already completed. The supported scope keeps ownership, IDs, referenced objects
-and traversed member lists stable. A unit's current formation link can change.
+and traversed member lists stable except for the direct refresh case below.
+A unit's current formation link can change.
 
 | Original entry or family | RVA | Observed behavior |
 |---|---|---|
@@ -70,6 +71,22 @@ refresh assumes all members resolve. Operations requiring it reject incomplete
 lists before refresh. Pure member reductions and SetHasMoved skip missing
 members. ID recycling, archive dirty tracking, gameplay subscribers and storage
 in the game driver's snapshots are still open.
+
+The direct checks also cover stored attacks (0x26b0d90), healing eligibility
+(0x2bf5590) and the cached formation embark flag (0x2beefd0). Unit domain
+at 0x1fe4f10 is independent of embarkation. Unit IsEmbarked at 0x2c12ca0
+returns false during intercept even with the stored flag set. This applies
+to placement, base and maximum movement, path initialization and formation
+refresh. The domain reduction at 0x293e7f0 forwards the requested domain
+to every resolved member. Its GetBaseMoves caller passes -1.
+
+I checked the pinned XP2 refresh against the local
+`c6-re/docs/linux-formation-upkeep.md` and `linux-unit-restore-movement.md`
+notes. SyncMovesRemaining jumps to UpdateAttributes. Each report in the
+final loop rereads the current balance and member end. The direct test
+appends a valid member without reallocating during that loop. Keep member
+lists stable in the surrounding movement operations. The native aggregation
+dereferences every member lookup and requires complete member data.
 
 ## Path validation and movement preview
 

@@ -115,6 +115,7 @@ void CityTraining::SetMilitaryFormation(Unit& unit, Id formation) const {
     unit.military_formation = formation;
     unit.health.formation = formation == 1 ? combat::MilitaryFormation::corps
         : formation == 2 ? combat::MilitaryFormation::army : combat::MilitaryFormation::standard;
+    grants.players.at(unit.owner).RefreshFormationStrength(unit);
     if (formation != 1 && formation != 2) return;
     if (formation_report) formation_report(formation == 1 ? 0x577efb25 : 0x1c3f4eb5, unit);
     if (formation_signal) formation_signal(unit);

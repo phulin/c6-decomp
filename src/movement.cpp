@@ -658,7 +658,7 @@ int32_t Placement::IsValidLocation(const Unit& unit, PlotCoord dest, uint32_t op
         const auto* defender = GetBestDefender(dest, -1, subject, &unit, 0x108 | ((options >> 3) & 1));
         if (defender) {
             rejected |= !(options & 1);
-            rejected |= unit.embarked && defender->embarked;
+            rejected |= unit.IsEmbarked() && defender->IsEmbarked();
         }
         if (filter) {
             rejected |= filter(target, &unit, def);
@@ -759,14 +759,14 @@ bool Placement::ShoreAllowed(const Plot& from, const Plot& to, uint32_t options)
 
 // Linux XP2 RVA 0x2bedd70
 bool Placement::CanEmbarkTo(PlotCoord from, PlotCoord to, bool allow_embarked) const {
-    return (!formation.embarked || allow_embarked) && plot(to).water && formation.can_embark
+    return (!formation.IsEmbarked() || allow_embarked) && plot(to).water && formation.can_embark
         && IsAdjacentToShallowWater(from) && ShoreAllowed(plot(from), plot(to), 1);
 }
 
 // Linux XP2 RVA 0x2bedeb0
 bool Placement::CanDisembarkTo(PlotCoord from, PlotCoord to, bool allow_unembarked,
                                 bool allow_naval) const {
-    return formation.can_embark && (formation.embarked || allow_unembarked) && plot(from).water
+    return formation.can_embark && (formation.IsEmbarked() || allow_unembarked) && plot(from).water
         && IsAdjacentToLand(from) && ShoreAllowed(plot(from), plot(to), allow_naval ? 129 : 1);
 }
 
@@ -777,7 +777,7 @@ int32_t TurnAround(int32_t direction) {
 
 // Linux XP2 RVA 0x2c28e10
 bool Placement::ExertsZOC(const Unit& unit) const {
-    return !unit.embarked && zoc(unit);
+    return !unit.IsEmbarked() && zoc(unit);
 }
 
 // Linux XP2 RVA 0x2beebe0
@@ -1240,7 +1240,7 @@ void PathSearch::PathInitialize(const PathFormation& input) {
             continue;
         }
         const auto& unit = found->second;
-        embarked |= unit.embarked;
+        embarked |= unit.IsEmbarked();
         automated |= queries.is_automated(id);
         can_attack |= unit.can_attack;
         maximum = std::min(maximum, unit.GetMaxMoves());
@@ -1734,6 +1734,16 @@ bool Unit::GetIgnoreTerrainCost() const {
     return ignore_terrain_cost;
 }
 
+// Linux XP2 RVA 0x1fe4f10
+int32_t Unit::GetDomain() const {
+    return domain;
+}
+
+// Linux XP2 RVA 0x2c12ca0
+bool Unit::IsEmbarked() const {
+    return activity != skip_turn::intercept && embarked;
+}
+
 // Linux XP2 RVA 0x293e9f0
 bool Unit::HasEscortMobility() const {
     return escort_mobility;
@@ -1757,12 +1767,13 @@ bool Unit::GetIgnoreFeature(int32_t index) const {
         && ignore_feature[index];
 }
 
+// Linux XP2 RVA 0x2c27990
 int32_t Unit::GetBaseMoves(int32_t requested_domain) const {
     if (!base_moves) {
         return 0;
     }
     if ((requested_domain == 0 && can_embark)
-        || (requested_domain == -1 && domain != 1 && embarked)) {
+        || (requested_domain == -1 && GetDomain() != 1 && IsEmbarked())) {
         return fight_while_embarked ? *base_moves
             : add(modifiers.embarked_base, modifiers.embarked_bonus);
     }
@@ -1770,10 +1781,11 @@ int32_t Unit::GetBaseMoves(int32_t requested_domain) const {
         ? *base_moves : 0;
 }
 
+// Linux XP2 RVA 0x2c27180
 int32_t Unit::GetMaxMoves() const {
     auto total = add(add(GetBaseMoves(), modifiers.extra_moves), modifiers.diplomatic_bonus);
     if (modifiers.plot_cost) {
-        if (!embarked && *modifiers.plot_cost == 1) {
+        if (!IsEmbarked() && *modifiers.plot_cost == 1) {
             total = add(total, modifiers.clear_terrain_bonus);
         }
         if (modifiers.territory == Territory::friendly) {
@@ -1801,8 +1813,19 @@ int32_t Unit::GetMaxNumAttacks() const {
     return add(base_attacks == 0 ? 1 : base_attacks, bonus_attacks);
 }
 
+// Linux XP2 RVA 0x2bf5590
+bool Unit::IsEligibleToHeal() const {
+    return eligible_to_heal;
+}
+
+// Linux XP2 RVA 0x26b0d90
+int32_t Unit::GetAttacksRemaining() const {
+    return attacks_remaining;
+}
+
+// Linux XP2 RVA 0x2c27970
 bool Unit::HasAttacked() const {
-    return attacks_remaining < GetMaxNumAttacks();
+    return GetAttacksRemaining() < GetMaxNumAttacks();
 }
 
 bool Unit::MovementDisabledThisTurn() const {
@@ -1838,6 +1861,11 @@ bool Formation::HasMovedIntoZOC() const {
     return moved_into_zoc;
 }
 
+// Linux XP2 RVA 0x2beefd0
+bool Formation::IsEmbarked() const {
+    return embarked;
+}
+
 // Linux XP2 RVA 0x294aba0
 bool Formation::CanAttack() const {
     return can_attack;
@@ -1848,10 +1876,17 @@ bool Formation::CanCapture() const {
     return can_capture;
 }
 
+// Linux XP2 RVA 0x293e7f0
+int32_t Formation::GetFormationsMoves(const Units& units, int32_t (Unit::*query)(int32_t) const,
+                                      int32_t domain) const {
+    return formation_moves(*this, units, 9001,
+        [=](const Unit& unit) { return (unit.*query)(domain); });
+}
+
 // Linux XP2 RVA 0x293d130
 int32_t Formation::GetBaseMoves(const Units& units, int32_t /*requested_domain*/) const {
     // XP2 always passes -1 to the member reduction, even for a water step.
-    return formation_moves(*this, units, 9001, [](const Unit& unit) { return unit.GetBaseMoves(); });
+    return GetFormationsMoves(units, &Unit::GetBaseMoves, -1);
 }
 
 int32_t Formation::GetMaxMoves(const Units& units) const {
@@ -1897,6 +1932,13 @@ int32_t Player::GetFormationMaxMoves(Id id) const {
         ? formations.at(*formation).GetMaxMoves(units) : -1;
 }
 
+// Linux XP2 RVA 0x293d400
+void Player::SyncMovesRemaining(Id id, Reporter& reports) {
+    UpdateAttributes(id, reports);
+}
+
+// Native lookup dereferences every ID. The host must resolve all members.
+// Linux XP2 RVA 0x293c830
 void Player::UpdateAttributes(Id id, Reporter& reports) {
     auto& group = formations.at(id);
     require_members(group, units);
@@ -1910,7 +1952,7 @@ void Player::UpdateAttributes(Id id, Reporter& reports) {
     // HasMoved is sticky until explicitly cleared.
     for (const auto member : group.members) {
         const auto& unit = units.at(member);
-        group.embarked |= unit.embarked;
+        group.embarked |= unit.IsEmbarked();
         group.can_embark |= unit.can_embark;
         group.can_attack |= unit.can_attack;
         group.ignores_zoc |= unit.ignores_zoc;
@@ -1921,18 +1963,19 @@ void Player::UpdateAttributes(Id id, Reporter& reports) {
         } else {
             group.can_capture = false;
         }
-        if (unit.embarked) {
+        if (unit.IsEmbarked()) {
             group.domain = 0;
-        } else if (group.domain == -1 || unit.domain < group.domain) {
-            group.domain = unit.domain;
+        } else if (group.domain == -1 || unit.GetDomain() < group.domain) {
+            group.domain = unit.GetDomain();
         }
     }
     const auto available = formation_moves(group, units, q8(9001),
         [](const Unit& unit) { return unit.GetMovementMovesRemaining(); });
     if (group.remaining_q8 != available) {
         group.remaining_q8 = available;
-        for (const auto member : group.members) {
-            reports.Send({EventType::unit_moves, member, group.remaining_q8});
+        // XP2 reloads both the member end and the balance after each report.
+        for (std::size_t i = 0; i < group.members.size(); ++i) {
+            reports.Send({EventType::unit_moves, group.members[i], group.remaining_q8});
         }
     }
 }
@@ -1952,7 +1995,7 @@ bool Player::ChangeUnitMovesRemaining(Id id, int32_t delta_q8, Reporter& reports
         reports.Send({EventType::unit_exhausted, id, std::nullopt});
     }
     if (unit.formation && formations.contains(*unit.formation)) {
-        UpdateAttributes(*unit.formation, reports);
+        SyncMovesRemaining(*unit.formation, reports);
     }
     return true;
 }

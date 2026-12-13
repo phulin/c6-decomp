@@ -1,10 +1,8 @@
 # Linux XP2 starting grants
 
-[Function records](functions/starting_grants.tsv) cover 46 distinct Linux XP2
-addresses, 39 implemented and seven partial. The partial placement function
-at 0x2c41520 also has a separate [Move To path](functions/units.tsv).
-The starting path adds 45 distinct addresses to the earlier inventory of
-implementations.
+The [function records](functions/starting_grants.tsv) cover the starting
+roster and map layers. The partial placement function at 0x2c41520
+also has a separate [Move To path](functions/units.tsv).
 
 ## Binding a new game
 
@@ -83,6 +81,52 @@ No draw resolves ties. Spies and archaeologists use gameplay RNG to choose
 among the least-used eligible citizen names, even for a singleton. Name
 selection occurs before the creation signals. A nonempty name table with no
 eligible tracked entry raises instead of looping indefinitely.
+
+## Placement and roster queries
+
+The scalar Set at 0x2baa9e0 builds the coordinate and forwards both flag
+words to 0x2c41520. Option 1 runs validation with the second word, an
+output coordinate and range INT_MAX. Zero exits before removal. Status 2
+substitutes the alternate and survives the remaining placement work.
+[Creation with coordinates](unit_lifetime.md) uses this wrapper.
+
+When moving off-map without validation, a successful removal updates the
+surface count and withdraws sight while the old location is still visible
+to subscribers. Both unit and formation then take the invalid coordinate.
+Without a map, unchecked placement only sets the unit location and sends
+the location signal through the entry callback.
+
+On arrival, bind `locally_visible` to the old and new visibility queries.
+For the new position include ownership and unblocked sight sharing.
+The default represents unchanged hidden visibility. A change to visible
+completes prior movement before the new step. Option 2 defers completion
+for adjacent moves or aircraft. Option 4 allows a distant step to defer
+as well. Losing visibility or changing embarkation completes the new step.
+The host can bind `embark_changed` for the rule callback after the flag
+changes. Open water preserves an already embarked unit even if its
+capability expires.
+
+After the improvement listener runs, supply the current improvement grant,
+pillaged state and ordered building grants. Set `improvement` even for
+a zero grant to exclude buildings. Without an improvement the last positive
+building grant wins. The entry signal precedes `check_siege`, which can
+call the lifetime manager's CheckForSiegeNear. City identity, movement
+reports and additional placement rule listeners remain external.
+
+Unit IsHuman at 0x2c1c740 follows the current owner's configuration
+through 0x2b31530. GetEspionage at 0x206dfd0 takes the address of the
+embedded component even for non-spies. Here the mission index lives in
+the borrowed operations record used by GetOperation. Additional spy
+state still comes from the [spy operations manager](spy_operations.md).
+
+The four signed formation modifiers use domain unequal to zero and
+rank equal to corps as separate selectors, as in the call at 0x2c28779
+and the local `c6-re/docs/linux-shore-defender.md` notes. Setter
+0x2ba6a50 adds with 32-bit wrap. Getter 0x2ba6ab0 selects the same word.
+Use the setter to keep the roster's resolved health values current.
+Training refreshes that value on rank changes. Call
+`GrantPlayer::RefreshFormationStrength` when importing a ranked unit
+or directly changing its domain.
 
 ## Verification and limits
 

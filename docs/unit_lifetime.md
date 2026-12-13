@@ -1,8 +1,8 @@
 # Unit destruction on Linux XP2
 
-The [function records](functions/unit_lifetime.tsv) cover 17 directly tested
-addresses. Sixteen are new. The existing combat function at 0x26af300 now
-also runs against the [starting roster](starting_grants.md). The player
+The [function records](functions/unit_lifetime.tsv) cover 18 directly tested
+addresses. The combat function at 0x26af300 also runs against the
+[starting roster](starting_grants.md). The player
 destruction functions remain in [founding](functions/found_city.tsv).
 
 ## Binding the manager
@@ -36,6 +36,19 @@ when importing state.
   owner as opponent, null unit and flags 1. Bind `enemy_or_zoc`,
   `auto_siege` (the unit ability ABILITY_AUTO_SIEGE) and `at_war`
   to current state. Pairing and siege report subscribers are optional.
+
+## Creation with coordinates
+
+`Manager::Create` follows Player::Units::Create at 0x2ba5450. It calls the
+roster allocator first. Only a returned unit reaches scalar placement at
+0x2ba547c, always with options 1 and validation flags 0. XP2 ignores the
+optional placement parameters. Rejection calls World::Destroy directly
+at 0x2ba548b and returns null. The allocator serial, peak count and prior
+creation signals survive. A synthetic spy rejected outside a district
+also keeps its name use count and one gameplay draw. The InitUnit path
+at 0x26aefa0 retains a rejected unit in the roster. Both paths use
+the starting grants code's limited initialization parameters and
+placement effects.
 
 ## Ordering
 

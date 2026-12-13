@@ -79,6 +79,10 @@ struct StartingUnit {
     // Optional unit properties 0xa61b2d8c and 0x22d3a66a for individual levies.
     std::optional<Id> levy_start{}, levy_duration{};
 
+    [[nodiscard]] Id GetType() const;
+    // The mission index is stored on the unit's live operations component.
+    [[nodiscard]] const skip_turn::Operations& GetEspionage() const;
+    [[nodiscard]] bool IsHuman(const Initializer&) const;
     [[nodiscard]] bool IsBarbarian(const Initializer&) const;
     [[nodiscard]] Id GetBarbarianTribeIndex() const;
     [[nodiscard]] Id GetSightRange() const;
@@ -138,6 +142,11 @@ struct GrantPlayer {
     std::uint32_t peak_units = 0;
     std::map<Id, Id> modified_goody{};
     Id dispersal_healing = 0;
+    // Indexed by non-naval domain and corps rank respectively.
+    Id formation_strength[2][2]{};
+    void SetModifiedArmyCorpsStrength(bool non_naval, bool corps, Id delta);
+    void RefreshFormationStrength(StartingUnit&) const;
+    [[nodiscard]] Id GetModifiedArmyCorpsStrength(bool non_naval, bool corps) const;
     [[nodiscard]] bool HasBasePromotion(Id type, Id promotion) const;
     bool ChangeBasePromotionCount(Id type, Id promotion, Id delta);
     [[nodiscard]] Id GetModifiedGoody(Id improvement) const;
@@ -161,6 +170,8 @@ struct PlacementPlot {
     bool blocked_entry = false, borders_closed = false, war = false;
     bool defender = false, defender_embarked = false;
     Id fortification = 0;
+    bool improvement = false, improvement_pillaged = false;
+    std::vector<Id> building_fortification{};
 };
 
 struct Occupant {
@@ -228,7 +239,8 @@ struct UnitContainer {
 
 enum class GrantStep {
     game_civic, player_civic, initial_abilities, promotion, initial_experience,
-    game_unit, player_unit, sight, improvement_moved, entry_effects, starting_unit, diplo_vp
+    game_unit, player_unit, sight, improvement_moved, entry_effects, starting_unit, diplo_vp,
+    remove_sight, movement_completed
 };
 
 // Entries in the two rule tables use collection indices. Supply the player
@@ -252,6 +264,10 @@ struct StartingGrants {
     unit_sight::Manager* unit_sight = nullptr;
     std::function<PlacementPlot(const StartingUnit&, const Map::Plot&)> plot{};
     std::function<PlotCoord(PlotCoord, Id, Id)> closest_water{};
+    // Resolved local visibility before removal and after insertion, respectively.
+    std::function<bool(const StartingUnit&, PlotCoord, bool arriving)> locally_visible{};
+    std::function<void(StartingUnit&, bool embarked, bool was_placed)> embark_changed{};
+    std::function<void(PlotCoord, Id)> check_siege{};
     // Arguments are step, player, unit (when applicable), and step-specific
     // civic, promotion, previous plot, originating city ID or points delta. No invalidation of active traversals.
     std::function<void(GrantStep, Id, StartingUnit*, Id)> dispatch{};
@@ -283,7 +299,8 @@ struct StartingGrants {
                                                          bool skip_center) const;
     [[nodiscard]] Id IsValidLocation(const StartingUnit&, PlotCoord, Hash flags,
                                      PlotCoord* result, Id range) const;
-    Id Set(StartingUnit&, PlotCoord, bool validate);
+    Id Set(StartingUnit&, PlotCoord, Hash options, Hash validation = 0);
+    Id Set(StartingUnit&, Id x, Id y, Hash options, Hash validation);
     static Id GetTotalWeight(std::span<const WeightedChoice> choices);
     Id ChooseByWeight(std::span<const WeightedChoice> choices);
     Id GetNextCitizenNameIndex(Id owner, Id source);

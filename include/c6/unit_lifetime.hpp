@@ -55,6 +55,8 @@ struct Manager : combat::DeathEffects {
 
     explicit Manager(found_city::World& world) : world(world) {}
 
+    [[nodiscard]] StartingUnit* Create(Id owner, initialization::Hash type, Id x, Id y,
+                                       initialization::Hash city = initialization::none);
     [[nodiscard]] StartingUnit* EditUnit(Occupant) const;
     [[nodiscard]] bool IsBesieged(const District&, PlotCoord) const;
     void SetSiegeStatus(District&, bool);

@@ -95,6 +95,41 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
     }
 };
 
+void test_create_at_plot() {
+    Fixture f;
+    auto& player = f.grants.State(0);
+    check(!f.manager.Create(0, 700, center.x, center.y) && !player.unit_slots.serial &&
+          f.deaths.empty(), "unknown type never reaches placement or destruction");
+    std::vector<Id> origins;
+    f.grants.dispatch = [&](init::GrantStep step, Id, StartingUnit* unit, Id value) {
+        if (step != init::GrantStep::game_unit) return;
+        check(unit && !unit->operations.location.IsValid(), "creation precedes placement");
+        origins.push_back(value);
+    };
+    f.grants.plot = [](const auto&, const auto& plot) {
+        return init::PlacementPlot{.impassable = plot.location == center, .revealed = true};
+    };
+    check(!f.manager.Create(0, 0, center.x, center.y, 42) && player.units.empty() &&
+          player.movement.units.empty() && player.movement.formations.empty() &&
+          player.formation_locations.empty() && player.peak_units == 1 && f.grants.occupants.layers.empty() &&
+          f.deaths == std::vector<Hash>{first}, "failed placement destroys the freshly allocated unit");
+    const auto* unit = f.manager.Create(0, 0, 8, 6);
+    check(unit && unit->id == 0x20000 && unit->operations.location == PlotCoord{8, 6} &&
+          player.formation_locations.at(0x20000) == PlotCoord{8, 6} &&
+          f.grants.occupants.GetUnitCount(8, 6, 0) == 1 && f.deaths.size() == 1 &&
+          origins == std::vector<Id>{42, -1} && !f.gameplay.calls,
+          "success recycles both slots with new serials and preserves the city argument");
+
+    f.gameplay.Initialize(591941);
+    player.names = {{true, false}};
+    player.name_counts = {0};
+    f.grants.types[1].spy = true;
+    check(!f.manager.Create(0, 1, 8, 7) && player.units.size() == 1 && player.peak_units == 2 &&
+          player.name_counts[0] == 1 && f.gameplay.calls == 1 && f.gameplay.seed == 2931538842u &&
+          !f.map_random.calls && f.deaths == std::vector<Hash>{first, 0x30001},
+          "rejection on a non-district leaves the spy's citizen name draw consumed");
+}
+
 void test_pairings() {
     Pairings pairs;
     const Component a{0, 1, first}, b{1, 1, first}, c{0, 2, first};
@@ -340,6 +375,7 @@ void test_siege() {
 
 int main() {
     try {
+        test_create_at_plot();
         test_pairings();
         test_promotions();
         test_lifetime();

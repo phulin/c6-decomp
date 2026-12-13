@@ -348,6 +348,8 @@ struct Unit {
     std::optional<std::int32_t> movement_plot{}; // Dynamic property 0xa281ca07
     bool ignore_terrain_cost = false;
 
+    [[nodiscard]] std::int32_t GetDomain() const;
+    [[nodiscard]] bool IsEmbarked() const;
     [[nodiscard]] bool HasEscortMobility() const;
     [[nodiscard]] bool GetIgnoreTerrainCost() const;
     [[nodiscard]] std::int32_t GetOriginalOwner() const;
@@ -366,6 +368,8 @@ struct Unit {
     [[nodiscard]] bool CanMove() const;
     [[nodiscard]] bool HasMoved() const;
     [[nodiscard]] std::int32_t GetMaxNumAttacks() const;
+    [[nodiscard]] bool IsEligibleToHeal() const;
+    [[nodiscard]] std::int32_t GetAttacksRemaining() const;
     [[nodiscard]] bool HasAttacked() const;
     [[nodiscard]] bool MovementDisabledThisTurn() const;
 };
@@ -406,8 +410,11 @@ struct Formation {
     [[nodiscard]] bool IncludesUnitOfDomain(const Units&, std::int32_t domain) const;
     [[nodiscard]] bool HasMoved() const;
     [[nodiscard]] bool HasMovedIntoZOC() const;
+    [[nodiscard]] bool IsEmbarked() const;
     [[nodiscard]] bool CanAttack() const;
     [[nodiscard]] bool CanCapture() const;
+    [[nodiscard]] std::int32_t GetFormationsMoves(const Units&,
+        std::int32_t (Unit::*query)(std::int32_t) const, std::int32_t domain) const;
     [[nodiscard]] std::int32_t GetBaseMoves(const Units&, std::int32_t requested_domain = -1) const;
     [[nodiscard]] std::int32_t GetMaxMoves(const Units&) const;
     [[nodiscard]] std::int32_t GetMovesRemaining() const;
@@ -533,6 +540,7 @@ struct Player {
     [[nodiscard]] std::int32_t GetFormationMovesRemaining(Id unit) const;
     [[nodiscard]] std::int32_t GetFormationMaxMoves(Id unit) const;
     void UpdateAttributes(Id formation, Reporter&);
+    void SyncMovesRemaining(Id formation, Reporter&);
     bool ChangeUnitMovesRemaining(Id unit, std::int32_t delta_q8, Reporter&);
     void ChangeFormationMovesRemaining(Id formation, std::int32_t delta_q8, Reporter&);
     void SetHasMovedIntoZOC(Id formation, bool moved, Reporter&);

@@ -84,6 +84,16 @@ std::uint32_t Pairings::GetNumChildren(Component parent) const {
     return it == children.end() ? 0 : static_cast<std::uint32_t>(it->second.size());
 }
 
+// XP2 ignores the optional placement parameters and always passes (1, 0).
+// Linux XP2 RVA 0x2ba5450
+StartingUnit* Manager::Create(Id owner, initialization::Hash type, Id x, Id y, initialization::Hash city) {
+    auto* unit = world.grants.Create(owner, type, city);
+    if (!unit) return nullptr;
+    if (world.grants.Set(*unit, x, y, 1, 0)) return unit;
+    world.Destroy(unit);
+    return nullptr;
+}
+
 // Linux XP2 RVA 0x2c15870
 StartingUnit* Manager::EditUnit(Occupant key) const {
     if (key.owner == -1 || key.id == UINT32_MAX) return nullptr;

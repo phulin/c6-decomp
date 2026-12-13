@@ -721,7 +721,7 @@ void World::Destroy(StartingUnit* unit) {
             DestroyFormation(unit->owner, group);
         }
     }
-    if (grants.game.config.slots.at(unit->owner).IsHuman() && find_promotion) {
+    if (unit->IsHuman(grants.game) && find_promotion) {
         if (auto* notice = find_promotion(unit->owner)) {
             unit_lifetime::RemovePromotableUnit(*notice, unit_lifetime::GetComponentID(*unit));
         }

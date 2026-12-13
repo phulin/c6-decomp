@@ -359,8 +359,13 @@ void CheckFormationAndCost() {
     f.live.SetMilitaryFormation(*unit, 1);
     f.live.SetMilitaryFormation(*unit, 2);
     Check(unit->health.GetCombat(false) == 27, "army combat");
+    f.player.SetModifiedArmyCorpsStrength(false, false, 11);
+    f.player.SetModifiedArmyCorpsStrength(true, false, -3);
+    Check(unit->health.GetCombat(false) == 24, "live army reads only its land adjustment");
     f.live.SetMilitaryFormation(*unit, 0);
     Check(trace == std::vector<Hash>{0x577efb25, 1, 0x1c3f4eb5, 2}, "rank transitions and signals");
+    Check(!unit->health.formation_adjustment, "unranked unit clears combat adjustment");
+    f.player.SetModifiedArmyCorpsStrength(true, true, 4);
     def.model = 6;
     Check(f.live.RecomputeCost(f.training, scout) == 37, "live standard count");
     unit->levied = true;
@@ -368,7 +373,7 @@ void CheckFormationAndCost() {
     unit->levied = false;
     unit->health.delayed_death = true;
     Check(f.live.RecomputeCost(f.training, scout) == 30, "exclude pending deaths");
-    f.Create(scout, 1);
+    Check(f.Create(scout, 1)->health.GetCombat(false) == 24, "new corps uses current owner modifier");
     Check(f.costs.GetCost(scout) == 30, "exclude corps");
     f.Create();
     Check(f.costs.GetCost(scout) == 37 && f.stats.GetNumUnitsConstructed(scout) == 3,

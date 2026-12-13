@@ -1,5 +1,6 @@
 #include "c6/starting_grants.hpp"
 #include "c6/espionage.hpp"
+#include "c6/teleport_operations.hpp"
 
 #include <algorithm>
 #include <iostream>
@@ -349,8 +350,37 @@ void test_lookup() {
     expect(!g.InitUnitByName(0, "missing", center), "unknown name");
     auto* unit = g.InitUnitByName(0, "UNIT_SETTLER", center);
     auto& s = g.State(0);
-    expect(unit && unit->type == 3 && s.MatchesType(*unit, 3) && !s.MatchesType(*unit, 0) &&
+    expect(unit && unit->GetType() == 3 && s.MatchesType(*unit, 3) && !s.MatchesType(*unit, 0) &&
         s.Find(3) == unit && !s.Find(static_cast<Id>(settler_hash)), "raw unit type comparison");
+    expect(unit->IsHuman(f.game), "current owner is human");
+    f.config.slots[0].status = 1;
+    expect(!unit->IsHuman(f.game), "owner control changes apply to existing units");
+    f.config.slots[1].status = 3;
+    expect(g.Create(1, 1)->IsHuman(f.game), "each owner has independent control");
+    const auto& espionage = unit->GetEspionage();
+    expect(&espionage == &unit->operations && teleport_operations::GetOperation(espionage) == -1,
+           "unit has espionage state even when not a spy");
+    unit->operations.espionage_operation = 7;
+    expect(teleport_operations::GetOperation(espionage) == 7, "borrowed espionage reflects mission changes");
+    unit->type = -1;
+    expect(unit->GetType() == -1 && s.Find(-1) == unit, "missing type sentinel passes through");
+}
+
+void test_formation_strength() {
+    Fixture f;
+    auto& player = f.grants.State(0);
+    expect(!player.GetModifiedArmyCorpsStrength(false, false), "no formation bonus by default");
+    player.SetModifiedArmyCorpsStrength(false, false, -8);
+    player.SetModifiedArmyCorpsStrength(false, true, 10);
+    player.SetModifiedArmyCorpsStrength(false, true, 5);
+    player.SetModifiedArmyCorpsStrength(true, false, INT32_MAX);
+    expect(player.GetModifiedArmyCorpsStrength(false, false) == -8 &&
+           player.GetModifiedArmyCorpsStrength(false, true) == 15 &&
+           player.GetModifiedArmyCorpsStrength(true, false) == INT32_MAX &&
+           player.GetModifiedArmyCorpsStrength(true, true) == 0, "rank and domain select four signed words");
+    player.SetModifiedArmyCorpsStrength(true, false, 1);
+    expect(player.GetModifiedArmyCorpsStrength(true, false) == INT32_MIN &&
+           !f.grants.State(1).GetModifiedArmyCorpsStrength(true, false), "addition wraps per owner");
 }
 
 void test_base_promotions() {
@@ -639,6 +669,106 @@ void test_placement() {
     expect(f.gameplay.calls == 0 && f.map_random.calls == 0, "search and ties use no RNG");
 }
 
+void test_scalar_placement() {
+    Fixture f;
+    auto& grants = f.grants;
+    auto& unit = *grants.InitUnit(0, 1, center);
+    auto& state = grants.State(0);
+    const auto east = PlotCoord{19, 11};
+    for (Id i = 0; i < static_cast<Id>(f.map.GetPlotCount()); ++i) f.tiles[i] = {};
+    f.tiles[f.map.GetPlotIndex(west)].revealed = true;
+    f.tiles[f.map.GetPlotIndex(east)].impassable = true;
+    f.events.clear();
+    expect(!grants.Set(unit, east.x, east.y, 1, 0) && unit.operations.location == center &&
+           state.formation_locations.at(first) == center && f.events.empty(), "rejection leaves placement intact");
+    expect(grants.Set(unit, east.x, east.y, 1, 0x10) == 2 && unit.operations.location == west &&
+           state.formation_locations.at(first) == west && grants.occupants.GetUnitCount(center) == 0 &&
+           grants.occupants.GetUnitCount(west) == 1, "validation selects and returns an alternate");
+    expect(grants.Set(unit, east.x, east.y, 0x80000000u, 0x20) == 1 &&
+           unit.operations.location == east, "without option one, validation flags are ignored");
+    expect(grants.Set(unit, center.x, center.y, 1, 0x20) == 2 && unit.operations.location == west &&
+           f.gameplay.calls == 0 && f.map_random.calls == 0, "forced alternate and no random draws");
+}
+
+void test_placement_effects() {
+    Fixture f;
+    auto& g = f.grants;
+    auto& unit = *g.InitUnit(0, 1, center);
+    auto& player = g.State(0);
+    auto& moving = player.movement.units.at(unit.id);
+    auto& orders = unit.operations;
+    auto& tile = f.tiles[f.map.GetPlotIndex(west)];
+    tile.building_fortification = {6, 0, 2, -1};
+    f.events.clear();
+    g.check_siege = [&](PlotCoord location, Id owner) {
+        expect(location == unit.operations.location && owner == unit.owner &&
+               std::get<0>(f.events.back()) == entry_effects, "siege follows placement signal");
+    };
+    expect(g.Set(unit, west, 3) == 1 && orders.GetNeedsMovementCompletion() &&
+           orders.fortify_turns == 2, "adjacent step defers completion, last positive building wins");
+    auto& port = f.tiles[f.map.GetPlotIndex(center)];
+    port.water = true;
+    port.improvement = port.improvement_pillaged = true;
+    port.fortification = 4;
+    port.building_fortification = {7};
+    moving.can_embark = true;
+    std::vector<bool> transitions;
+    g.embark_changed = [&](StartingUnit& current, bool value, bool placed) {
+        expect(&current == &unit && current.health.embarked == value && moving.embarked == value &&
+               placed && !orders.GetNeedsMovementCompletion() &&
+               g.occupants.GetUnitCount(current.operations.location) == 1,
+               "placement and completion precede embark rule");
+        transitions.push_back(value);
+    };
+    f.events.clear();
+    expect(g.Set(unit, center, 3) == 1 && moving.embarked && !orders.GetNeedsMovementCompletion() &&
+           !orders.fortify_turns && transitions == std::vector<bool>{true},
+           "embark completes immediately and pillaged improvement excludes buildings");
+    expect(f.events == decltype(f.events){{movement_completed, 0, first}, {movement_completed, 0, first},
+           {sight, 0, first}, {improvement_moved, 0, first}, {entry_effects, 0, first}},
+           "old then current movement completed before sight");
+    moving.can_embark = false;
+    expect(g.Set(unit, center, 0) == 1 && moving.embarked && transitions.size() == 1,
+           "already embarked stays embarked on water when capability expires");
+    port.city_domain_valid = true;
+    expect(g.Set(unit, center, 1) == 1 && !moving.embarked &&
+           transitions == std::vector<bool>{true, false}, "valid water city disembarks");
+    const PlotCoord far{22, 11};
+    expect(g.Set(unit, far, 2) == 1 && !orders.GetNeedsMovementCompletion() &&
+           g.Set(unit, west, 4) == 1 && orders.GetNeedsMovementCompletion(),
+           "nonadjacent land step requires bit two for deferred completion");
+    moving.domain = 1;
+    expect(g.Set(unit, far, 10) == 1 && orders.GetNeedsMovementCompletion(),
+           "air movement can defer across nonadjacent plots");
+    g.locally_visible = [&](const StartingUnit& current, PlotCoord position, bool arriving) {
+        expect(current.operations.location == position && g.occupants.GetUnitCount(position) == 1,
+               "visibility reads occupied plots");
+        return !arriving;
+    };
+    expect(g.Set(unit, center, 2) == 1 && !orders.GetNeedsMovementCompletion(),
+           "loss of visibility completes a deferred move");
+    g.locally_visible = {};
+    f.events.clear();
+    g.dispatch = [&](GrantStep step, Id, StartingUnit* active, Id previous) {
+        expect(step == remove_sight && active == &unit && previous == f.map.GetPlotIndex(center) &&
+               orders.location == center && !g.occupants.GetUnitCount(center),
+               "sight removal occurs after unlinking but before coordinate write");
+        f.events.emplace_back(step, 0, first);
+    };
+    expect(g.Set(unit, invalid, 0) == 1 && orders.location == invalid &&
+           player.formation_locations.at(first) == invalid && f.events.size() == 1 &&
+           g.layer_zero_counts.at(f.map.GetPlotIndex(center)) == 0, "off-map set skips all arrival effects");
+    f.game.map = nullptr;
+    g.dispatch = [&](GrantStep step, Id, StartingUnit*, Id previous) {
+        expect(step == entry_effects && previous == -1 && orders.location == center,
+               "mapless placement dispatches only the location signal");
+        f.events.emplace_back(step, 0, first);
+    };
+    expect(g.Set(unit, center, 0) == 1 && f.events.size() == 2 && !g.occupants.GetUnitCount(center) &&
+           player.formation_locations.at(first) == invalid && !f.gameplay.calls && !f.map_random.calls,
+           "mapless placement updates only the unit");
+}
+
 void test_water_search() {
     Fixture f;
     auto& g = f.grants;
@@ -699,11 +829,14 @@ int main() {
         test_upgrade();
         test_minor();
         test_lookup();
+        test_formation_strength();
         test_base_promotions();
         test_unit_creation();
         test_layers();
         test_layer_queries();
         test_placement();
+        test_scalar_placement();
+        test_placement_effects();
         test_water_search();
         test_names();
     } catch (const std::exception& error) {

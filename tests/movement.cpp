@@ -1515,16 +1515,21 @@ struct Reports : Reporter {
 
 void CheckUnit() {
     Unit u;
-    Check(u.GetBaseMoves() == 0 && !u.CanMove(), "missing definition");
+    Check(u.GetDomain() == -1 && u.GetBaseMoves() == 0 && !u.CanMove(), "missing definition");
     u.base_moves = 3;
     u.domain = 2;
     u.can_embark = true;
     u.modifiers = {2, 2, 1, 1, 2, 3, -1, std::nullopt, Territory::friendly};
-    Check(u.GetBaseMoves(0) == 4 && u.GetBaseMoves(3) == 0 && u.GetMaxMoves() == 5,
+    Check(u.GetDomain() == 2 && u.GetBaseMoves(0) == 4 && u.GetBaseMoves(3) == 0 && u.GetMaxMoves() == 5,
           "domain and absent plot");
     u.modifiers.plot_cost = 1;
     Check(u.GetMaxMoves() == 10, "clear and friendly");
     u.embarked = true;
+    Check(u.IsEmbarked(), "embarkation flag active");
+    u.activity = 0x5ff1bbdf;
+    Check(!u.IsEmbarked() && u.embarked && u.GetMaxMoves() == 10,
+          "intercept masks embarkation for base and clear-terrain moves");
+    u.activity = 0;
     u.modifiers.territory = Territory::enemy;
     Check(u.GetMaxMoves() == 5, "embarked uses bonus but skips clear");
     u.fight_while_embarked = true;
@@ -1537,6 +1542,8 @@ void CheckUnit() {
     u.remaining_q8++;
     Check(!u.HasMoved(), "above maximum");
     u.remaining_q8 = 1;
+    u.attacks_remaining = -2;
+    Check(u.GetAttacksRemaining() == -2, "raw signed attack balance");
     u.base_attacks = 0;
     u.bonus_attacks = 1;
     Check(u.GetMaxNumAttacks() == 2, "zero base attacks replaced before bonus");
@@ -1592,20 +1599,31 @@ void CheckFormation() {
     u.ignores_zoc = true;
     u.can_embark = true;
     u.modifiers.embarked_base = 12;
+    Check(g.GetFormationsMoves(p.units, &Unit::GetBaseMoves, 0) == 12 &&
+          g.GetFormationsMoves(p.units, &Unit::GetBaseMoves, 3) == 0,
+          "domain passed through to member query, including escort");
     Check(g.IncludesUnitOfDomain(p.units, 2) && !g.IncludesUnitOfDomain(p.units, 1)
           && g.GetBaseMoves(p.units, 0) == 2, "formation ignores the requested base domain");
     p.units[3].embarked = true;
-    p.UpdateAttributes(7, r);
-    Check(g.domain == 0 && g.embarked && g.includes_ranged && !g.CanCapture() && g.HasMoved()
+    Check(!g.IsEmbarked(), "formation embark flag is cached until refresh");
+    p.SyncMovesRemaining(7, r);
+    Check(g.domain == 0 && g.IsEmbarked() && g.includes_ranged && !g.CanCapture() && g.HasMoved()
           && g.CanAttack() && g.ignores_zoc && g.can_embark,
           "attribute refresh and missing capture definition");
     Check(g.GetMovesRemaining() == 512 && r.events == std::vector<Event>{
         {EventType::unit_moves, 4, 512}, {EventType::unit_moves, 3, 512}},
         "escort availability reports group value in member order");
+    u.can_attack = false;
+    p.SyncMovesRemaining(7, r);
+    Check(!g.CanAttack() && r.events.size() == 2, "unchanged balance still refreshes other flags");
+    u.can_attack = true;
+    p.UpdateAttributes(7, r);
+    Check(g.CanAttack() && r.events.size() == 2, "direct refresh retains movement");
     u.formation.reset();
     Check(p.GetFormationMaxMoves(4) == -1 && p.GetFormationMovesRemaining(4) == -256,
           "absent formation sentinels");
     g.members = {88};
+    Check(g.GetFormationsMoves(p.units, &Unit::GetBaseMoves, 0) == 9001, "missing member skipped");
     Check(g.GetBaseMoves(p.units) == 9001 && g.GetIgnores(p.units, 0, 1)
           == Ignores{true, true, true, true}, "unresolved membership");
     try {
@@ -1614,6 +1632,41 @@ void CheckFormation() {
     } catch (const std::invalid_argument&) {
         Check(g.remaining_q8 == 512 && r.events.size() == 2, "reject before expenditure");
     }
+}
+
+void CheckAttributeReports() {
+    Player p = Group();
+    auto& g = p.formations.at(7);
+    auto& unit = p.units.at(4);
+    unit.activity = 0x5ff1bbdf;
+    unit.embarked = true;
+    unit.domain = 2;
+    unit.bombard_combat = 2;
+    unit.can_capture = std::nullopt;
+    p.units.at(3).domain = 1;
+    p.units.at(3).can_capture = true;
+    g.members.reserve(3);
+    g.remaining_q8 = -1;
+    g.has_moved = true;
+    Reports reports;
+    reports.receiver = [&](Event) {
+        if (reports.events.size() == 1) {
+            g.members.push_back(4);
+            g.remaining_q8 = 23;
+        }
+    };
+    p.UpdateAttributes(7, reports);
+    Check(g.HasMoved() && !g.IsEmbarked() && g.GetDomain() == 1 && g.CanCapture() && g.includes_ranged,
+          "sticky moved, intercept, minimum domain, capture after missing definition and bombard");
+    Check(reports.events == std::vector<Event>{{EventType::unit_moves, 4, 256},
+          {EventType::unit_moves, 3, 23}, {EventType::unit_moves, 4, 23}},
+          "synchronous reports reread balance and current member end");
+    g.members.clear();
+    reports.events.clear();
+    p.UpdateAttributes(7, reports);
+    Check(g.HasMoved() && !g.IsEmbarked() && g.GetDomain() == -1 && !g.CanCapture() &&
+          !g.includes_ranged && g.GetMovesRemaining() == 9001 * 256 && reports.events.empty(),
+          "empty formation resets attributes and retains movement history");
 }
 
 void CheckExpenditure() {
@@ -1723,12 +1776,12 @@ void CheckManagerRestore() {
     Reports reports;
     u.remaining_q8 = 789;
     p.RestoreUnitMovement(4, reports);
-    Check(u.eligible_to_heal && u.remaining_q8 == 512 && reports.events == std::vector<Event>{
+    Check(u.IsEligibleToHeal() && u.remaining_q8 == 512 && reports.events == std::vector<Event>{
         {EventType::unit_moves, 4, 512}, {EventType::unit_restored, 4, 512}},
         "restore removes surplus before reporting maximum");
     u.activity = 0x5ff1bbdf;
     p.RestoreUnitMovement(4, reports);
-    Check(!u.eligible_to_heal && reports.events.size() == 2, "equal movement still sets healing");
+    Check(!u.IsEligibleToHeal() && reports.events.size() == 2, "equal movement still sets healing");
     u.can_heal_after_action = true;
     p.RestoreUnitMovement(4, reports);
     Check(u.eligible_to_heal, "heal after action override");
@@ -1892,6 +1945,7 @@ int main(int argc, char** argv) {
         CheckZoneOfControl();
         CheckUnit();
         CheckFormation();
+        CheckAttributeReports();
         CheckExpenditure();
         CheckFinishAndRestore();
         CheckManagerRestore();
