@@ -6,6 +6,7 @@
 #include "c6/elimination.hpp"
 #include "c6/fortify.hpp"
 #include "c6/pillage.hpp"
+#include "c6/relics.hpp"
 #include "c6/teleport_operations.hpp"
 #include "c6/unit_activation.hpp"
 
@@ -661,6 +662,69 @@ SpySabotageProduction::SpySabotageProduction(World& state) : SpyBaseHandler(stat
 // Linux XP2 RVA 0x20b3de0
 Hash SpySabotageProduction::GetOperationHash() { return 0x09c1ecc1; }
 
+// Linux XP2 RVA 0x2dae5e0
+bool SpyDisruptRocketry::Register(Registry& registry, World& world) {
+    return registry.Register(Create(world));
+}
+
+// Linux XP2 RVA 0x2dae610
+std::unique_ptr<SpyDisruptRocketry> SpyDisruptRocketry::Create(World& world) {
+    return std::make_unique<SpyDisruptRocketry>(world);
+}
+
+// Linux XP2 RVA 0x2dae680
+Id SpyDisruptRocketry::GetOperationType(const Registry& registry) {
+    return registry.GetHandlerIDFromHash(GetOperationHash());
+}
+
+// Linux XP2 RVA 0x2dae6b0
+SpyDisruptRocketry::SpyDisruptRocketry(World& state) : SpyBaseHandler(state, GetOperationHash()) {}
+
+// Linux XP2 RVA 0x20b3e20
+Hash SpyDisruptRocketry::GetOperationHash() { return 0xc31647e8; }
+
+// Linux XP2 RVA 0x2db00c0
+bool SpyGreatWorkHeist::Register(Registry& registry, World& world) {
+    return registry.Register(Create(world));
+}
+
+// Linux XP2 RVA 0x2db00f0
+std::unique_ptr<SpyGreatWorkHeist> SpyGreatWorkHeist::Create(World& world) {
+    return std::make_unique<SpyGreatWorkHeist>(world);
+}
+
+// Linux XP2 RVA 0x2db0160
+Id SpyGreatWorkHeist::GetOperationType(const Registry& registry) {
+    return registry.GetHandlerIDFromHash(GetOperationHash());
+}
+
+// Linux XP2 RVA 0x2db0190
+SpyGreatWorkHeist::SpyGreatWorkHeist(World& state) : SpyBaseHandler(state, GetOperationHash()) {}
+
+// Linux XP2 RVA 0x2db1350
+Hash SpyGreatWorkHeist::GetOperationHash() { return 0x1cf0d742; }
+
+// Linux XP2 RVA 0x2db1c40
+bool SpyRecruitPartisans::Register(Registry& registry, World& world) {
+    return registry.Register(Create(world));
+}
+
+// Linux XP2 RVA 0x2db1c70
+std::unique_ptr<SpyRecruitPartisans> SpyRecruitPartisans::Create(World& world) {
+    return std::make_unique<SpyRecruitPartisans>(world);
+}
+
+// Linux XP2 RVA 0x2db1ce0
+Id SpyRecruitPartisans::GetOperationType(const Registry& registry) {
+    return registry.GetHandlerIDFromHash(GetOperationHash());
+}
+
+// Linux XP2 RVA 0x2db1d10
+SpyRecruitPartisans::SpyRecruitPartisans(World& state) : SpyBaseHandler(state, GetOperationHash()) {}
+
+// Linux XP2 RVA 0x20b3e10
+Hash SpyRecruitPartisans::GetOperationHash() { return 0xd575985b; }
+
 // Linux XP2 RVA 0x2db35c0
 bool SpySiphonFunds::Register(Registry& registry, World& world) {
     return registry.Register(Create(world));
@@ -723,6 +787,69 @@ xp1::SpySabotageProduction::SpySabotageProduction(World& state) : spy_operations
 
 // Linux XP2 RVA 0x2dc0cb0
 Hash xp1::SpySabotageProduction::GetOperationHash() { return 0x09c1ecc1; }
+
+// Linux XP2 RVA 0x2dbaa50
+bool xp1::SpyDisruptRocketry::Register(Registry& registry, World& world) {
+    return registry.Register(Create(world));
+}
+
+// Linux XP2 RVA 0x2dbaa80
+std::unique_ptr<xp1::SpyDisruptRocketry> xp1::SpyDisruptRocketry::Create(World& world) {
+    return std::make_unique<SpyDisruptRocketry>(world);
+}
+
+// Linux XP2 RVA 0x2dbaaf0
+Id xp1::SpyDisruptRocketry::GetOperationType(const Registry& registry) {
+    return registry.GetHandlerIDFromHash(GetOperationHash());
+}
+
+// Linux XP2 RVA 0x2dbab20
+xp1::SpyDisruptRocketry::SpyDisruptRocketry(World& state) : spy_operations::SpyDisruptRocketry(state) {}
+
+// Linux XP2 RVA 0x2dbae40
+Hash xp1::SpyDisruptRocketry::GetOperationHash() { return 0xc31647e8; }
+
+// Linux XP2 RVA 0x2dbe190
+bool xp1::SpyGreatWorkHeist::Register(Registry& registry, World& world) {
+    return registry.Register(Create(world));
+}
+
+// Linux XP2 RVA 0x2dbe1c0
+std::unique_ptr<xp1::SpyGreatWorkHeist> xp1::SpyGreatWorkHeist::Create(World& world) {
+    return std::make_unique<SpyGreatWorkHeist>(world);
+}
+
+// Linux XP2 RVA 0x2dbe230
+Id xp1::SpyGreatWorkHeist::GetOperationType(const Registry& registry) {
+    return registry.GetHandlerIDFromHash(GetOperationHash());
+}
+
+// Linux XP2 RVA 0x2dbe260
+xp1::SpyGreatWorkHeist::SpyGreatWorkHeist(World& state) : spy_operations::SpyGreatWorkHeist(state) {}
+
+// Linux XP2 RVA 0x2dbe5d0
+Hash xp1::SpyGreatWorkHeist::GetOperationHash() { return 0x1cf0d742; }
+
+// Linux XP2 RVA 0x2dbf9e0
+bool xp1::SpyRecruitPartisans::Register(Registry& registry, World& world) {
+    return registry.Register(Create(world));
+}
+
+// Linux XP2 RVA 0x2dbfa10
+std::unique_ptr<xp1::SpyRecruitPartisans> xp1::SpyRecruitPartisans::Create(World& world) {
+    return std::make_unique<SpyRecruitPartisans>(world);
+}
+
+// Linux XP2 RVA 0x2dbfa80
+Id xp1::SpyRecruitPartisans::GetOperationType(const Registry& registry) {
+    return registry.GetHandlerIDFromHash(GetOperationHash());
+}
+
+// Linux XP2 RVA 0x2dbfab0
+xp1::SpyRecruitPartisans::SpyRecruitPartisans(World& state) : spy_operations::SpyRecruitPartisans(state) {}
+
+// Linux XP2 RVA 0x2dc08a0
+Hash xp1::SpyRecruitPartisans::GetOperationHash() { return 0xd575985b; }
 
 // Linux XP2 RVA 0x2dc0ce0
 bool xp1::SpySiphonFunds::Register(Registry& registry, World& world) {
@@ -1055,6 +1182,17 @@ Id target_type(const SpyBaseHandler& handler) {
         ? mission->second.district : -1;
 }
 
+bool list_target(const SpyBaseHandler& handler, const ops::Manager& actor,
+        const DistrictWork* district, bool check_duplicate) {
+    const auto& world = handler.world;
+    if (!district) return false;
+    if (check_duplicate && world.DoesPlayerHaveMissionUnderwayAt(actor.context.owner,
+            world.registry.GetHandlerIDFromHash(handler.GetHash()), district->GetLocation(plots(world).map)))
+        return false;
+    if (world.target_plots) *world.target_plots = {Hash(district->plot)};
+    return true;
+}
+
 bool district_target(const SpyBaseHandler& handler, const ops::Manager& actor,
         const found_city::Record* city, bool complete, bool check_duplicate) {
     const auto& world = handler.world;
@@ -1062,11 +1200,7 @@ bool district_target(const SpyBaseHandler& handler, const ops::Manager& actor,
     if (!city || type == -1 || (complete && !has_district(*city, type))) return false;
     const auto* district = district_manager(*city).GetDistrict(type, true);
     if (!district || world.IsRequiredDistrictContaminated(city, type)) return false;
-    if (check_duplicate && world.DoesPlayerHaveMissionUnderwayAt(actor.context.owner,
-            world.registry.GetHandlerIDFromHash(handler.GetHash()), district->GetLocation(plots(world).map)))
-        return false;
-    if (world.target_plots) *world.target_plots = {Hash(district->plot)};
-    return true;
+    return list_target(handler, actor, district, check_duplicate);
 }
 
 bool tech_target(const SpyStealTechBoost& handler, const ops::Manager& actor,
@@ -1116,7 +1250,8 @@ void escape(World& world, ops::Manager& actor) {
 }
 
 template<class Success>
-void resolve(const SpyBaseHandler& handler, ops::Manager& actor, Id extra, Success success) {
+void resolve(const SpyBaseHandler& handler, ops::Manager& actor, Id extra, Success success,
+             const std::function<void(const found_city::Record&)>& before_roll = {}) {
     auto& world = handler.world;
     const auto operation = handler.GetHash();
     const auto where = actor.operations.location;
@@ -1129,6 +1264,7 @@ void resolve(const SpyBaseHandler& handler, ops::Manager& actor, Id extra, Succe
         return;
     }
     const auto index = plots(world).map.GetPlotIndex(where);
+    if (before_roll) before_roll(*city);
     const auto result = world.GetEspionageResult(operation, actor, counter);
     switch (result) {
     case 0:
@@ -1195,8 +1331,8 @@ bool SpySabotageProduction::HasBuildingToPillage(const found_city::Record* city)
     return district && damage_rules(world).GetFirstPillagableBuilding(*city, *district) != -1;
 }
 
-// Linux XP2 RVA 0x2db34b0
-void SpySabotageProduction::PillageAllBuildingsInTile(ops::Manager& actor) const {
+namespace {
+void pillage_buildings(World& world, ops::Manager& actor) {
     const auto* target = current_city(world, actor);
     if (!target) return;
     auto& city = world.placement.terrain.builder.game.players.at(target->key.owner).cities.at(target->key.id);
@@ -1211,6 +1347,12 @@ void SpySabotageProduction::PillageAllBuildingsInTile(ops::Manager& actor) const
         if (next == type) throw std::logic_error("building pillage made no progress");
         type = next;
     }
+}
+} // namespace
+
+// Linux XP2 RVA 0x2db34b0
+void SpySabotageProduction::PillageAllBuildingsInTile(ops::Manager& actor) const {
+    pillage_buildings(world, actor);
 }
 
 // Linux XP2 RVA 0x2db2990
@@ -1243,6 +1385,316 @@ void SpySabotageProduction::ResolveOperation(ops::Manager& actor) const {
         if (detected) escape(world, actor);
         return -1;
     });
+}
+
+namespace {
+bool rocketry_target(const SpyDisruptRocketry& handler, const ops::Manager& actor,
+                     std::optional<PlotCoord> target, bool expansion) {
+    auto& world = handler.world;
+    const auto* city = owning_city(world, foreign_city(world, actor, target, expansion));
+    const auto type = target_type(handler);
+    if (!city || type == -1 || !has_district(*city, type) ||
+        world.IsRequiredDistrictContaminated(city, type) || district_manager(*city).AreAllPillaged(type))
+        return false;
+    return !world.target_plots ||
+           list_target(handler, actor, district_manager(*city).GetDistrict(type, true), expansion);
+}
+
+void pillage_district(World& world, const found_city::Record& target, Id type, PlotCoord where) {
+    auto& game = world.placement.terrain.builder.game;
+    auto& city = game.players.at(target.key.owner).cities.at(target.key.id);
+    if (district_manager(city).EditDistrictAt(where))
+        city.queue.effects.districts->SetPillaged(type, where, true, -1, -1, city.queue);
+}
+} // namespace
+
+// Linux XP2 RVA 0x2dae6e0
+bool SpyDisruptRocketry::CanStart(const ops::Manager& actor, const ops::Operation&,
+        std::optional<PlotCoord> target, bool) const {
+    return rocketry_target(*this, actor, target, false);
+}
+
+// Linux XP2 RVA 0x2dbab50
+bool xp1::SpyDisruptRocketry::CanStart(const ops::Manager& actor, const ops::Operation&,
+        std::optional<PlotCoord> target, bool) const {
+    return rocketry_target(*this, actor, target, true);
+}
+
+// Linux XP2 RVA 0x2daeab0
+bool SpyDisruptRocketry::TurnStartCheck(ops::Manager* actor) const {
+    if (!actor) return false;
+    const auto* city = current_city(world, *actor);
+    const auto type = target_type(*this);
+    if (!city || type == -1 || district_manager(*city).AreAllPillaged(type) ||
+        allied(world, actor->context.owner, city->key.owner)) {
+        world.AbortMission(GetHash(), *actor);
+        return true;
+    }
+    if (world.unit(*actor).GetOperationEndTurn() > actor->context.turn) return false;
+    ResolveOperation(*actor);
+    return true;
+}
+
+// Linux XP2 RVA 0x2daecf0
+void SpyDisruptRocketry::ResolveOperation(ops::Manager& actor) const {
+    resolve(*this, actor, -1, [&](const found_city::Record& city, bool detected) {
+        pillage_district(world, city, target_type(*this), actor.operations.location);
+        if (world.signal) world.signal(GetHash(), actor.context.owner, city.key, detected);
+        if (!detected) world.JumpToCityCenter(actor, UINT32_MAX);
+        world.LevelUpSpy(actor);
+        if (!detected) {
+            world.ResetSpyData(actor);
+            actor.SetActivityType(ops::awake);
+        }
+        notify(world, actor, 0xf133db78, false);
+        notify_at(world, city.key.owner, 0xe61a977f, actor.operations.location);
+        if (detected) escape(world, actor);
+        return -1;
+    });
+}
+
+// Linux XP2 RVA 0x2a5a830
+bool HasSlotForGreatWork(const relics::Player& player, Id work) {
+    for (const auto& city : player.cities)
+        if (city.CanAddGreatWork(work, player.culture)) return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x2866a50
+Id RemoveGreatWork(relics::Buildings& city, Id work, const relics::Culture& game) {
+    for (auto& row : city.works) {
+        for (Id index = 0; index < std::ssize(row.slots); ++index) {
+            if (row.slots[index].work != work) continue;
+            row.slots[index].work = -1;
+            city.city.great_works = city.GetNumGreatWorks(game);
+            return index;
+        }
+    }
+    return -1;
+}
+
+namespace {
+relics::Buildings& great_works(World& world, const found_city::Record& city) {
+    for (auto& view : world.culture.at(city.key.owner).cities)
+        if (&view.city == &city.identity) return view;
+    throw std::invalid_argument("missing spy target Great Work slots");
+}
+} // namespace
+
+// Linux XP2 RVA 0x2db1070
+Id SpyGreatWorkHeist::FindBestGreatWorkToSteal(Id owner, const DistrictWork* district) const {
+    if (!district) return -1;
+    const auto& rules = plots(world);
+    const auto* plot = rules.map.GetPlot(district->plot);
+    if (!plot) return -1;
+    const auto* city = owning_city(world, &rules.plots.at(plot->index));
+    if (!city || !city->identity.location.IsValid()) return -1;
+    const auto& source = great_works(world, *city);
+    std::vector<Id> buildings;
+    (void)rules.GetBuildingsAtLocation(city->buildings, plot->index, buildings);
+    Id first = -1;
+    for (Id building : buildings) {
+        const auto slots = source.GetNumGreatWorkSlots(building);
+        for (Id slot = 0; slot < slots; ++slot) {
+            const auto work = source.GetGreatWorkInSlot(building, slot);
+            if (work != -1 && HasSlotForGreatWork(world.culture.at(owner), work) && first == -1)
+                first = work;
+        }
+    }
+    return first;
+}
+
+// Linux XP2 RVA 0x2db1210
+Id SpyGreatWorkHeist::HasGreatWorkToSteal(const ops::Manager& actor, const found_city::Record* city) const {
+    const auto type = target_type(*this);
+    if (!city || type == -1 || !has_district(*city, type)) return -1;
+    return FindBestGreatWorkToSteal(actor.context.owner, district_manager(*city).GetDistrict(type, true));
+}
+
+// Linux XP2 RVA 0x2db01c0
+bool SpyGreatWorkHeist::CanStart(const ops::Manager& actor, const ops::Operation&,
+        std::optional<PlotCoord> target, bool visible) const {
+    const auto* plot = foreign_city(world, actor, target, false);
+    if (!plot || visible) return plot != nullptr;
+    const auto* city = owning_city(world, plot);
+    return district_target(*this, actor, city, false, false) && HasGreatWorkToSteal(actor, city) != -1;
+}
+
+// Linux XP2 RVA 0x2dbe290
+bool xp1::SpyGreatWorkHeist::CanStart(const ops::Manager& actor, const ops::Operation&,
+        std::optional<PlotCoord> target, bool visible) const {
+    const auto* plot = foreign_city(world, actor, target, false);
+    if (!plot || GetOperation(actor.operations) != -1) return false;
+    const auto* city = owning_city(world, plot);
+    const auto type = target_type(*this);
+    if (!city || type == -1) return false;
+    const auto* district = district_manager(*city).GetDistrict(type, true);
+    if (!district || world.IsRequiredDistrictContaminated(city, type) ||
+        world.DoesPlayerHaveMissionUnderwayAt(actor.context.owner, GetOperationType(world.registry),
+                                             district->GetLocation(plots(world).map)) ||
+        world.contacts.game.config.slots.at(plot->owner).level == contact::minor) return false;
+    if (visible) return true;
+    if (world.target_plots) *world.target_plots = {Hash(district->plot)};
+    return HasGreatWorkToSteal(actor, city) != -1;
+}
+
+// Linux XP2 RVA 0x2db0600
+bool SpyGreatWorkHeist::TurnStartCheck(ops::Manager* actor) const {
+    if (!actor) return false;
+    const auto* city = current_city(world, *actor);
+    if (!city) return false;
+    if (allied(world, actor->context.owner, city->key.owner) || HasGreatWorkToSteal(*actor, city) == -1) {
+        world.AbortMission(GetHash(), *actor);
+        return true;
+    }
+    if (world.unit(*actor).GetOperationEndTurn() > actor->context.turn) return false;
+    ResolveOperation(*actor);
+    return true;
+}
+
+// Linux XP2 RVA 0x2db08b0
+void SpyGreatWorkHeist::ResolveOperation(ops::Manager& actor) const {
+    resolve(*this, actor, -1, [&](const found_city::Record& city, bool detected) {
+        const auto owner = actor.context.owner;
+        const auto* district = district_manager(city).EditDistrictAt(actor.operations.location);
+        const auto work = FindBestGreatWorkToSteal(owner, district);
+        if (detected) {
+            if (work != -1) world.unit(actor).SetStolenGreatWork(work);
+            escape(world, actor);
+            return work;
+        }
+        if (work != -1) {
+            const auto& recipient = world.culture.at(owner);
+            RemoveGreatWork(great_works(world, city), work, recipient.culture);
+            recipient.AddGreatWork(work);
+            if (world.signal) world.signal(GetHash(), owner, city.key, false);
+        }
+        return_with_loot(world, actor);
+        if (work != -1) {
+            notify(world, actor, 0x1bbd151d, false);
+            notify_at(world, city.key.owner, 0x8d6c281a, actor.operations.location);
+        }
+        return work;
+    });
+}
+
+// Linux XP2 RVA 0x2885a70
+bool AreAnyPillaged(const found_city::Record& city, Id type) {
+    const auto& manager = district_manager(city);
+    for (const auto* district : manager.districts) {
+        if (!district || manager.world.plots.at(district->plot).city_id != city.key.id) continue;
+        if (district->GetType() == type && district->IsPillaged()) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2877900
+Id World::SpawnRebelPartisans(const found_city::Record& city, Id level, const Map::Plot* plot) {
+    auto& state = grants(*this);
+    const auto& barbarians = state.game.lists.barbarians;
+    if (barbarians.empty()) return 0;
+    const auto center = plot ? plot->location : city.identity.location;
+    Hash count = 0;
+    for (const auto& row : rebellion_tags) {
+        if (row.level != level) continue;
+        for (Id i = 0; i < row.num_created; ++i) {
+            std::vector<Hash> excluded;
+            if (row.forbidden) excluded.push_back(*row.forbidden);
+            excluded.push_back(initialization::MakeHash("UNITTYPE_MAJOR_CIV_ONLY"));
+            if (!partisan_type) throw std::invalid_argument("missing external partisan unit choice");
+            const auto type = partisan_type(city.key.owner, row.tag, excluded);
+            if (type == -1) continue;
+            auto* unit = state.InitUnit(barbarians.front(), type, center);
+            if (!unit) throw std::invalid_argument("invalid partisan unit type");
+            PlotCoord destination = initialization::invalid;
+            if (state.IsValidLocation(*unit, center, 0x20, &destination, 4) == 2) {
+                state.Set(*unit, destination, false);
+                state.players.at(unit->owner).movement.FinishUnitMoves(unit->id, state.reports);
+                if (partisan_created) partisan_created(*unit, false);
+                ++count;
+            } else {
+                damage_rules(*this).lifetime.Kill(unit, false, -1);
+            }
+        }
+    }
+    return Id(count);
+}
+
+// Linux XP2 RVA 0x2db2370
+bool SpyRecruitPartisans::HasDistrictsToRecruit(const found_city::Record* city) const {
+    const auto type = target_type(*this);
+    return city && type != -1 && !world.IsRequiredDistrictContaminated(city, type) &&
+           !AreAnyPillaged(*city, type) && has_district(*city, type);
+}
+
+// Linux XP2 RVA 0x2db1d40
+bool SpyRecruitPartisans::CanStart(const ops::Manager& actor, const ops::Operation&,
+        std::optional<PlotCoord> target, bool) const {
+    const auto* city = owning_city(world, foreign_city(world, actor, target, false));
+    const auto type = target_type(*this);
+    if (type == -1 || !HasDistrictsToRecruit(city)) return false;
+    return !world.target_plots ||
+           list_target(*this, actor, district_manager(*city).GetDistrict(type, true), false);
+}
+
+// Linux XP2 RVA 0x2dbfae0
+bool xp1::SpyRecruitPartisans::CanStart(const ops::Manager& actor, const ops::Operation&,
+        std::optional<PlotCoord> target, bool) const {
+    const auto* city = owning_city(world, foreign_city(world, actor, target, true));
+    const auto type = target_type(*this);
+    if (type == -1 || !HasDistrictsToRecruit(city)) return false;
+    return !world.target_plots ||
+           list_target(*this, actor, district_manager(*city).GetDistrict(type, true), true);
+}
+
+// Linux XP2 RVA 0x2db20d0
+bool SpyRecruitPartisans::TurnStartCheck(ops::Manager* actor) const {
+    if (!actor) return false;
+    const auto* city = current_city(world, *actor);
+    if (!city) return false;
+    // Both calls fall through to the deadline check, even after a reset to turn zero.
+    if (allied(world, actor->context.owner, city->key.owner)) world.AbortMission(GetHash(), *actor);
+    if (!HasDistrictsToRecruit(city)) world.AbortMission(GetHash(), *actor);
+    if (world.unit(*actor).GetOperationEndTurn() > actor->context.turn) return false;
+    ResolveOperation(*actor);
+    return true;
+}
+
+// Linux XP2 RVA 0x2db22f0
+void SpyRecruitPartisans::ResolveOperation(ops::Manager&) const {}
+
+// Linux XP2 RVA 0x2db2300
+void SpyRecruitPartisans::PillageAllBuildingsInTile(ops::Manager& actor) const {
+    pillage_buildings(world, actor);
+}
+
+// Linux XP2 RVA 0x2dc0830
+void xp1::SpyRecruitPartisans::PillageAllBuildingsInTile(ops::Manager& actor) const {
+    pillage_buildings(world, actor);
+}
+
+// Linux XP2 RVA 0x2dbfda0
+void xp1::SpyRecruitPartisans::ResolveOperation(ops::Manager& actor) const {
+    Id level = 0;
+    const auto check_loyalty = [&](const found_city::Record& city) {
+        const auto* identities = world.placement.terrain.builder.game.identities;
+        const auto maximum = identities ? identities->rules.maximum : identity::Rules{}.maximum;
+        const auto threshold = Id(Hash(maximum / 2) * 256);
+        level = 2 - (city.key.owner == city.identity.original_owner) + (city.identity.GetLoyalty() < threshold);
+    };
+    resolve(*this, actor, -1, [&](const found_city::Record& city, bool detected) {
+        world.SpawnRebelPartisans(city, level, plots(world).map.GetPlot(actor.operations.location));
+        const auto type = target_type(*this);
+        PillageAllBuildingsInTile(actor);
+        pillage_district(world, city, type, actor.operations.location);
+        if (world.signal) world.signal(GetHash(), actor.context.owner, city.key, detected);
+        if (detected) world.LevelUpSpy(actor);
+        else return_with_loot(world, actor);
+        notify(world, actor, 0xfb13594a, false);
+        notify_at(world, city.key.owner, 0x65e11dd4, actor.operations.location);
+        if (detected) escape(world, actor);
+        return -1;
+    }, check_loyalty);
 }
 
 // Linux XP2 RVA 0x2db36c0
@@ -1422,6 +1874,93 @@ Id SpySabotageProduction::GetTimeToComplete(const ops::Manager& actor) const {
 
 // Linux XP2 RVA 0x2db3520
 bool SpySabotageProduction::Deactivate(ops::Manager& actor, const ops::Node& node) const {
+    deactivate_district(world, actor);
+    return BaseHandler::Deactivate(actor, node);
+}
+
+// Linux XP2 RVA 0x2dae930
+void SpyDisruptRocketry::Start(ops::Manager& actor, const ops::Node&, ops::StartData& data) const {
+    begin_district_mission(*this, actor, data);
+}
+
+// Linux XP2 RVA 0x2daea80
+bool SpyDisruptRocketry::Update(ops::Manager& actor, const ops::Node&, ops::ProcessingData& data) const {
+    finish_moves(actor);
+    data.done = false;
+    return false;
+}
+
+// Linux XP2 RVA 0x2daeaa0
+bool SpyDisruptRocketry::CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData& data) const {
+    data.done = false;
+    return true;
+}
+
+// Linux XP2 RVA 0x2daebe0
+Id SpyDisruptRocketry::GetTimeToComplete(const ops::Manager& actor) const {
+    return world.GetTimeToComplete(GetHash(), actor);
+}
+
+// Linux XP2 RVA 0x2daf670
+bool SpyDisruptRocketry::Deactivate(ops::Manager& actor, const ops::Node& node) const {
+    deactivate_district(world, actor);
+    return BaseHandler::Deactivate(actor, node);
+}
+
+// Linux XP2 RVA 0x2db0490
+void SpyGreatWorkHeist::Start(ops::Manager& actor, const ops::Node&, ops::StartData& data) const {
+    begin_district_mission(*this, actor, data);
+}
+
+// Linux XP2 RVA 0x2db05d0
+bool SpyGreatWorkHeist::Update(ops::Manager& actor, const ops::Node&, ops::ProcessingData& data) const {
+    finish_moves(actor);
+    data.done = false;
+    return false;
+}
+
+// Linux XP2 RVA 0x2db05f0
+bool SpyGreatWorkHeist::CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData& data) const {
+    data.done = false;
+    return true;
+}
+
+// Linux XP2 RVA 0x2db0700
+Id SpyGreatWorkHeist::GetTimeToComplete(const ops::Manager& actor) const {
+    return world.GetTimeToComplete(GetHash(), actor);
+}
+
+// Linux XP2 RVA 0x2db12d0
+bool SpyGreatWorkHeist::Deactivate(ops::Manager& actor, const ops::Node& node) const {
+    deactivate_district(world, actor);
+    return BaseHandler::Deactivate(actor, node);
+}
+
+// Linux XP2 RVA 0x2db1f60
+void SpyRecruitPartisans::Start(ops::Manager& actor, const ops::Node&, ops::StartData& data) const {
+    begin_district_mission(*this, actor, data);
+}
+
+// Linux XP2 RVA 0x2db20a0
+bool SpyRecruitPartisans::Update(ops::Manager& actor, const ops::Node&, ops::ProcessingData& data) const {
+    finish_moves(actor);
+    data.done = false;
+    return false;
+}
+
+// Linux XP2 RVA 0x2db20c0
+bool SpyRecruitPartisans::CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData& data) const {
+    data.done = false;
+    return true;
+}
+
+// Linux XP2 RVA 0x2db21e0
+Id SpyRecruitPartisans::GetTimeToComplete(const ops::Manager& actor) const {
+    return world.GetTimeToComplete(GetHash(), actor);
+}
+
+// Linux XP2 RVA 0x2db2410
+bool SpyRecruitPartisans::Deactivate(ops::Manager& actor, const ops::Node& node) const {
     deactivate_district(world, actor);
     return BaseHandler::Deactivate(actor, node);
 }

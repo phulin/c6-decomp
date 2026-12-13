@@ -9,6 +9,7 @@ namespace c6 {
 struct UnitStart;
 struct DistrictWork;
 struct CityGold;
+namespace relics { struct Player; struct Buildings; struct Culture; }
 namespace elimination { struct Captivity; }
 namespace disaster_damage { struct Manager; }
 namespace contact { struct Manager; }
@@ -108,6 +109,16 @@ struct AdjustSpyCounterspyEntireCity {
     bool Remove(UnitEspionage&) const;
 };
 
+struct RebellionTag {
+    Id level, num_created;
+    Hash tag;
+    std::optional<Hash> forbidden{};
+};
+
+[[nodiscard]] bool AreAnyPillaged(const found_city::Record&, Id type);
+[[nodiscard]] bool HasSlotForGreatWork(const relics::Player&, Id work);
+Id RemoveGreatWork(relics::Buildings&, Id work, const relics::Culture&);
+
 struct World {
     const teleport_operations::World& placement;
     contact::Manager& contacts;
@@ -126,7 +137,7 @@ struct World {
     std::map<Id, std::vector<std::pair<const DistrictWork*, Id>>> district_defense{};
     Id source_bonus = 0, max_level = 0;
     const disaster_damage::Manager* damage = nullptr;
-    // A non-null result map on the native query enables extra checks for Siphon Funds.
+    // Siphon Funds, Disrupt Rocketry and Recruit Partisans check duplicates only with output.
     std::vector<Hash>* target_plots = nullptr;
     std::function<ops::Manager&(Id, Hash)> manager{};
     std::function<void(Hash operation, Id owner, WorkerCityID, bool detected)> signal{};
@@ -135,6 +146,15 @@ struct World {
     // Diplomacy records by target, foreign player and promise type. Preserve repeated turns.
     std::map<Id, std::map<Id, std::map<Hash, std::vector<Id>>>> incursions{};
     std::function<void(Id target, Id owner)> incursion_signal{};
+
+    // Bind both players to the same culture manager and live city identities.
+    std::map<Id, relics::Player&> culture{};
+
+    std::vector<RebellionTag> rebellion_tags{}; // Unit_RebellionTags in definition order.
+    // Supply the type index for each creation attempt, or -1 for no selection.
+    std::function<Id(Id city_owner, Hash required, std::span<const Hash> excluded)> partisan_type{};
+    std::function<void(initialization::StartingUnit&, bool)> partisan_created{};
+    Id SpawnRebelPartisans(const found_city::Record&, Id level, const Map::Plot*);
 
     void BindVisibility() const;
     [[nodiscard]] UnitEspionage& unit(const ops::Manager&);
@@ -231,6 +251,61 @@ struct SpySabotageProduction : SpyBaseHandler {
     bool Deactivate(ops::Manager&, const ops::Node&) const override;
     [[nodiscard]] bool HasBuildingToPillage(const found_city::Record*) const;
     void PillageAllBuildingsInTile(ops::Manager&) const;
+};
+
+struct SpyDisruptRocketry : SpyBaseHandler {
+    explicit SpyDisruptRocketry(World&);
+    static Hash GetOperationHash();
+    static Id GetOperationType(const Registry&);
+    static std::unique_ptr<SpyDisruptRocketry> Create(World&);
+    static bool Register(Registry&, World&);
+    using SpyBaseHandler::CanStart;
+    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
+    void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
+    bool Update(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
+    bool CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
+    bool TurnStartCheck(ops::Manager*) const override;
+    Id GetTimeToComplete(const ops::Manager&) const override;
+    virtual void ResolveOperation(ops::Manager&) const;
+    bool Deactivate(ops::Manager&, const ops::Node&) const override;
+};
+
+struct SpyGreatWorkHeist : SpyBaseHandler {
+    explicit SpyGreatWorkHeist(World&);
+    static Hash GetOperationHash();
+    static Id GetOperationType(const Registry&);
+    static std::unique_ptr<SpyGreatWorkHeist> Create(World&);
+    static bool Register(Registry&, World&);
+    using SpyBaseHandler::CanStart;
+    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
+    void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
+    bool Update(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
+    bool CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
+    bool TurnStartCheck(ops::Manager*) const override;
+    Id GetTimeToComplete(const ops::Manager&) const override;
+    virtual void ResolveOperation(ops::Manager&) const;
+    bool Deactivate(ops::Manager&, const ops::Node&) const override;
+    [[nodiscard]] Id FindBestGreatWorkToSteal(Id owner, const DistrictWork*) const;
+    [[nodiscard]] virtual Id HasGreatWorkToSteal(const ops::Manager&, const found_city::Record*) const;
+};
+
+struct SpyRecruitPartisans : SpyBaseHandler {
+    explicit SpyRecruitPartisans(World&);
+    static Hash GetOperationHash();
+    static Id GetOperationType(const Registry&);
+    static std::unique_ptr<SpyRecruitPartisans> Create(World&);
+    static bool Register(Registry&, World&);
+    using SpyBaseHandler::CanStart;
+    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
+    void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
+    bool Update(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
+    bool CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
+    bool TurnStartCheck(ops::Manager*) const override;
+    Id GetTimeToComplete(const ops::Manager&) const override;
+    virtual void ResolveOperation(ops::Manager&) const;
+    bool Deactivate(ops::Manager&, const ops::Node&) const override;
+    virtual void PillageAllBuildingsInTile(ops::Manager&) const;
+    [[nodiscard]] virtual bool HasDistrictsToRecruit(const found_city::Record*) const;
 };
 
 struct SpySiphonFunds : SpyBaseHandler {
@@ -344,6 +419,38 @@ struct SpySabotageProduction final : spy_operations::SpySabotageProduction {
     static bool Register(Registry&, World&);
     using SpyBaseHandler::CanStart;
     bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
+};
+
+struct SpyDisruptRocketry final : spy_operations::SpyDisruptRocketry {
+    explicit SpyDisruptRocketry(World&);
+    static Hash GetOperationHash();
+    static Id GetOperationType(const Registry&);
+    static std::unique_ptr<SpyDisruptRocketry> Create(World&);
+    static bool Register(Registry&, World&);
+    using SpyBaseHandler::CanStart;
+    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
+};
+
+struct SpyGreatWorkHeist final : spy_operations::SpyGreatWorkHeist {
+    explicit SpyGreatWorkHeist(World&);
+    static Hash GetOperationHash();
+    static Id GetOperationType(const Registry&);
+    static std::unique_ptr<SpyGreatWorkHeist> Create(World&);
+    static bool Register(Registry&, World&);
+    using SpyBaseHandler::CanStart;
+    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
+};
+
+struct SpyRecruitPartisans final : spy_operations::SpyRecruitPartisans {
+    explicit SpyRecruitPartisans(World&);
+    static Hash GetOperationHash();
+    static Id GetOperationType(const Registry&);
+    static std::unique_ptr<SpyRecruitPartisans> Create(World&);
+    static bool Register(Registry&, World&);
+    using SpyBaseHandler::CanStart;
+    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
+    void ResolveOperation(ops::Manager&) const override;
+    void PillageAllBuildingsInTile(ops::Manager&) const override;
 };
 
 struct SpySiphonFunds final : spy_operations::SpySiphonFunds {

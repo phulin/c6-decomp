@@ -4,6 +4,7 @@
 #include "c6/disaster_damage.hpp"
 #include "c6/elimination.hpp"
 #include "c6/pillage.hpp"
+#include "c6/relics.hpp"
 #include "c6/fortify.hpp"
 #include "c6/teleport_operations.hpp"
 #include "c6/unit_activation.hpp"
@@ -19,6 +20,9 @@ using namespace c6::spy_operations;
 namespace init = initialization;
 constexpr Hash gain = 0xed72b77d, listen = 0xc70c4768, unit_id = 0x10001;
 constexpr Hash sabotage = 0x09c1ecc1, siphon = 0x223eea54, steal = 0xd8687469, counter = 0x886ffcd1;
+constexpr Hash rocket = 0xc31647e8;
+constexpr Hash heist = 0x1cf0d742;
+constexpr Hash recruit = 0xd575985b;
 constexpr Hash travel = 0xb2cca377;
 constexpr PlotCoord away{5, 6};
 constexpr PlotCoord here{6, 6}, invalid{-9999, -9999};
@@ -47,8 +51,9 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
     SpyUnit spy{xp};
     PlayerEspionage spies{1};
     unit_operations::Definitions definitions{{{ops::skip_hash}, {gain}, {listen},
-                                             {sabotage}, {siphon}, {steal}, {counter}, {travel}}};
-    Types types{definitions, {0, 9, 3, 3, 3, 3, 5, 7}};
+                                             {sabotage}, {siphon}, {steal}, {counter}, {travel},
+                                             {rocket}, {heist}, {recruit}}};
+    Types types{definitions, {0, 9, 3, 3, 3, 3, 5, 7, 3, 3, 3}};
     Registry registry{definitions};
     TrainingDistricts training{map, {}};
     teleport_operations::World placement{world, training};
@@ -137,6 +142,9 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
         effects.aftermath = [](auto&, auto, auto) {};
         registry.Initialize();
         registry.RegisterAvailable({.spies = &missions});
+        xp1::SpyDisruptRocketry::Register(registry, missions);
+        xp1::SpyGreatWorkHeist::Register(registry, missions);
+        xp1::SpyRecruitPartisans::Register(registry, missions);
         registry.Bind(ctx);
     }
 
@@ -198,13 +206,10 @@ void archived_registry() {
     Fixture f;
     std::vector<unit_operations::Definition> slots;
     for (Hash i = 0; i < 63; ++i) slots.push_back({0x10000000 + i});
-    slots[39].hash = counter;
-    slots[48].hash = travel;
-    slots[41].hash = gain;
-    slots[43].hash = listen;
-    slots[45].hash = sabotage;
-    slots[46].hash = siphon;
-    slots[47].hash = steal;
+    const std::map<Id, Hash> expected{{39, counter}, {40, rocket}, {41, gain}, {42, heist},
+                                     {43, listen}, {44, recruit}, {45, sabotage}, {46, siphon},
+                                     {47, steal}, {48, travel}};
+    for (auto [index, hash] : expected) slots[index].hash = hash;
     const unit_operations::Definitions rows{std::move(slots)};
     Types types{rows, std::vector<Id>(63)};
     Registry registry{rows};
@@ -214,6 +219,9 @@ void archived_registry() {
     xp1::SpyTravelNewCity::Register(registry, world);
     xp1::SpyGainSources::Register(registry, world);
     xp1::SpyListeningPost::Register(registry, world);
+    xp1::SpyDisruptRocketry::Register(registry, world);
+    xp1::SpyGreatWorkHeist::Register(registry, world);
+    xp1::SpyRecruitPartisans::Register(registry, world);
     xp1::SpySabotageProduction::Register(registry, world);
     xp1::SpySiphonFunds::Register(registry, world);
     xp1::SpyStealTechBoost::Register(registry, world);
@@ -221,8 +229,10 @@ void archived_registry() {
           dynamic_cast<xp1::SpyListeningPost*>(registry.GetHandler(43)), "archive slot and vtable identities");
     check(dynamic_cast<xp1::SpyCounterspy*>(registry.GetHandler(39)) &&
           dynamic_cast<xp1::SpyTravelNewCity*>(registry.GetHandler(48)), "archive assignment identities");
-    for (auto [index, hash] : std::map<Id, Hash>{{39, counter}, {48, travel}, {41, gain}, {43, listen}, {45, sabotage},
-                                               {46, siphon}, {47, steal}}) {
+    check(dynamic_cast<xp1::SpyDisruptRocketry*>(registry.GetHandler(40)) &&
+          dynamic_cast<xp1::SpyGreatWorkHeist*>(registry.GetHandler(42)) &&
+          dynamic_cast<xp1::SpyRecruitPartisans*>(registry.GetHandler(44)), "archive XP1 district handlers");
+    for (auto [index, hash] : expected) {
         const auto* handler = registry.GetHandler(index);
         const auto params = handler->MakeParameters();
         check(handler->GetType() == index && handler->GetHash() == hash &&
@@ -610,7 +620,22 @@ struct DistrictFixture : Fixture, combat::HealthEffects, CityEndEffects {
     Id incursions = 0;
     bool detected = false;
 
+    relics::Rules art_rules{-1, {}, {{4}, {5}}, {{7, 5}}};
+    relics::Culture art{gameplay, art_rules};
+    City home_city{1, 0};
+    CityBuildings home_buildings;
+    identity::CulturalIdentity home{home_city, 1, {4, 6}};
+    relics::Buildings gallery{city.identity, city.buildings, {{1, {{7, 1}}}, {3, {{7, 3}}},
+                                                             {0, {{8, 0}, {7}, {7, 2}}}}};
+    relics::Buildings vault{home, home_buildings, {{0, {{7}}}}};
+    relics::Player source{grants.State(0).religion, map, art, {&gallery, 1}};
+    relics::Player recipient{player.religion, map, art, {&vault, 1}};
+
     DistrictFixture() {
+        art.works = {{0, 0, "", 1}, {1, 0, "", 2}, {1, 0, "", 3}, {1, 0, "", 4}};
+        city.identity.great_works = gallery.GetNumGreatWorks(art);
+        missions.culture.emplace(0, source);
+        missions.culture.emplace(1, recipient);
         player.treasury.SetGoldBalance(3 * 256);
         auto& other = grants.State(0);
         techs.definitions = {{100}, {100}, {100}, {100, -1, true}};
@@ -636,6 +661,9 @@ struct DistrictFixture : Fixture, combat::HealthEffects, CityEndEffects {
         districts.districts.push_back(&work);
         districts.fallout_turns = [&](Id index) { return index == plot_id ? fallout : 0; };
         queue.effects.pillage = &pillage;
+        work.cost = 80;
+        queue.districts_q8.resize(3);
+        queue.zoning_plots.resize(3, -1);
         queue.buildings_q8.resize(4);
         defs.buildings.resize(4);
         defs.yields.resize(6);
@@ -679,7 +707,7 @@ struct DistrictFixture : Fixture, combat::HealthEffects, CityEndEffects {
             check(owner == 0, "target notification recipient");
             enemy_notices.push_back(note);
         };
-        for (auto op : {sabotage, siphon, steal}) types.missions[op] = {1, 13, 1, 2, 1};
+        for (auto op : {rocket, heist, recruit, sabotage, siphon, steal}) types.missions[op] = {1, 13, 1, 2, 1};
         check(dynamic_cast<xp1::SpySabotageProduction*>(registry.GetHandlerFromHash(sabotage)) &&
               dynamic_cast<xp1::SpySiphonFunds*>(registry.GetHandlerFromHash(siphon)) &&
               dynamic_cast<xp1::SpyStealTechBoost*>(registry.GetHandlerFromHash(steal)),
@@ -757,7 +785,8 @@ void district_handler(Hash operation, Id index) {
     auto& other = f.player.units.try_emplace(2u, 1, 0, 2u).first->second;
     other.operations.location = away;
     other.operations.espionage_operation = index;
-    check(active.CanStart(f.actor, request, here, false) == (operation == siphon), "null result duplicate rule");
+    const bool list_only = operation == siphon || operation == rocket || operation == recruit;
+    check(active.CanStart(f.actor, request, here, false) == list_only, "null result duplicate rule");
     std::vector<Hash> results{99};
     f.missions.target_plots = &results;
     check(!active.CanStart(f.actor, request, here, false) && results.front() == 99, "duplicate with results");
@@ -791,8 +820,12 @@ void district_handler(Hash operation, Id index) {
     f.plot.city_id = 999;
     f.state.SetOperation(operation);
     f.state.SetOperationEndTurn(8);
-    check(!active.TurnStartCheck(&f.actor), "no city waits");
+    check(active.TurnStartCheck(&f.actor) == (operation == rocket), "only rocketry aborts on missing city");
     base.ResolveOperation(f.actor);
+    if (operation == recruit) {
+        check(f.operations.espionage_operation == index && f.state.end_turn == 8, "base recruitment is empty");
+        active.ResolveOperation(f.actor);
+    }
     check(f.operations.espionage_operation == -1 && !f.state.end_turn && f.spies.history.empty() &&
           !f.gameplay.GetCallCount(), "no city resolution");
 }
@@ -925,6 +958,241 @@ void stealing() {
     aborted.start.TurnStartCheck(unit_id);
     check(aborted.operations.queue.empty() && !aborted.gameplay.GetCallCount() &&
           aborted.notices.front().type == PlayerEspionage::mission_aborted, "new knowledge aborts early");
+}
+
+void disrupt_rocketry() {
+    DistrictFixture f;
+    xp1::SpyDisruptRocketry handler(f.missions);
+    f.zone.pillaged = true;
+    check(!handler.CanStart(f.actor, {}, here, false), "all spaceports pillaged");
+    plot_yield::DistrictState second{1, true};
+    DistrictWork other{second, f.map.GetPlotIndex({7, 6})};
+    f.districts.districts.push_back(&other);
+    check(handler.CanStart(f.actor, {}, here, false), "one intact spaceport suffices");
+    f.zone.pillaged = false;
+    f.deploy(rocket, 3);
+    f.fallout = 1;
+    f.due();
+    check(f.zone.pillaged && !second.pillaged && f.pillaged.empty() && f.queue.districts_q8[1] == 60*256 &&
+          f.queue.GetZoningPlot(1) == f.plot_id && f.signals == std::vector<Hash>{rocket} && !f.detected &&
+          f.live.can_promote && f.operations.location == here && f.spies.history[0].extra == -1 &&
+          f.notices.at(0).type == 0xf133db78 && f.enemy_notices.at(0).type == 0xe61a977f &&
+          f.enemy_notices[0].location == here, "disruption damages the district and ignores later fallout");
+
+    DistrictFixture seen;
+    seen.deploy(rocket, 2);
+    SpyDisruptRocketry(seen.missions).ResolveOperation(seen.actor);
+    check(seen.state.escaping && seen.zone.pillaged && seen.detected && seen.live.can_promote &&
+          seen.enemy_notices.at(0).location == away && seen.spies.history.at(0).result == 4 &&
+          seen.gameplay.GetCallCount() == 1, "detected disruption still damages and promotes");
+
+    DistrictFixture stopped;
+    stopped.deploy(rocket, 3);
+    stopped.zone.pillaged = true;
+    stopped.start.TurnStartCheck(unit_id);
+    check(stopped.operations.queue.empty() && stopped.notices.at(0).type == PlayerEspionage::mission_aborted &&
+          stopped.spies.history.empty() && !stopped.gameplay.GetCallCount(), "damage aborts before deadline");
+}
+
+void great_work_heist() {
+    DistrictFixture f;
+    SpyGreatWorkHeist base(f.missions);
+    xp1::SpyGreatWorkHeist active(f.missions);
+    check(!HasSlotForGreatWork(f.recipient, 0) && HasSlotForGreatWork(f.recipient, 2) &&
+          base.FindBestGreatWorkToSteal(1, nullptr) == -1 &&
+          base.FindBestGreatWorkToSteal(1, &f.work) == 2 &&
+          base.HasGreatWorkToSteal(f.actor, nullptr) == -1 && active.HasGreatWorkToSteal(f.actor, &f.city) == 2,
+          "heist scans buildings by type then slot, skipping incompatible objects");
+    f.fallout = 1;
+    check(base.CanStart(f.actor, {}, here, true) && !active.CanStart(f.actor, {}, here, true),
+          "XP1 checks district during preview");
+    f.fallout = 0;
+    f.zone.complete = false;
+    std::vector<Hash> output{99};
+    f.missions.target_plots = &output;
+    check(active.CanStart(f.actor, {}, here, true) && output[0] == 99 &&
+          !active.CanStart(f.actor, {}, here, false) && output[0] == Hash(f.plot_id),
+          "heist output precedes the completed district check");
+    f.zone.complete = true;
+    f.deploy(heist, 3);
+    check(RemoveGreatWork(f.gallery, 2, f.art) == 2 && RemoveGreatWork(f.gallery, 2, f.art) == -1,
+          "remove first match and return its slot");
+    f.due();
+    check(f.spies.history[0].extra == 1 && f.gallery.GetGreatWorkInSlot(1, 0) == -1 &&
+          f.gallery.GetGreatWorkInSlot(3, 0) == 3 && f.vault.GetGreatWorkInSlot(0, 0) == 1 &&
+          f.city.identity.great_works == 2 && f.home.great_works == 1 && f.art.works[1].player == 0 &&
+          f.signals == std::vector<Hash>{heist} && !f.detected && f.live.can_promote &&
+          f.notices.at(0).type == 0x1bbd151d && f.enemy_notices.at(0).type == 0x8d6c281a &&
+          f.enemy_notices[0].location == here, "reselect and move the work before returning to the center");
+
+    DistrictFixture seen;
+    seen.deploy(heist, 2);
+    SpyGreatWorkHeist(seen.missions).ResolveOperation(seen.actor);
+    check(seen.state.escaping && seen.state.GetStolenGreatWork() == 2 && seen.signals.empty() &&
+          seen.gallery.GetGreatWorkInSlot(0, 2) == 2 && seen.vault.GetGreatWorkInSlot(0, 0) == -1 &&
+          seen.spies.history.at(0).extra == 2 && !seen.live.can_promote && seen.enemy_notices.empty() &&
+          seen.gameplay.GetCallCount() == 1, "detected heist defers transfer and experience");
+
+    DistrictFixture stopped;
+    stopped.deploy(heist, 3);
+    stopped.vault.works.clear();
+    stopped.start.TurnStartCheck(unit_id);
+    check(stopped.operations.queue.empty() && stopped.notices.at(0).type == PlayerEspionage::mission_aborted &&
+          stopped.spies.history.empty() && !stopped.gameplay.GetCallCount(), "lost capacity cancels heist");
+
+    DistrictFixture empty;
+    empty.deploy(heist, 3);
+    empty.gallery.works.clear();
+    SpyGreatWorkHeist(empty.missions).ResolveOperation(empty.actor);
+    check(empty.live.can_promote && empty.operations.location == here && empty.spies.history.at(0).extra == -1 &&
+          empty.signals.empty() && empty.notices.empty(), "no remaining work at resolution skips success notices");
+}
+
+void rebellion() {
+    DistrictFixture f;
+    auto& w = f.missions;
+    w.rebellion_tags = {{2, 1, 70}, {3, 2, 71, 72}, {3, -1, 73}, {3, 1, 74}};
+    check(!w.SpawnRebelPartisans(f.city, 3, nullptr), "no living barbarian");
+    f.game.lists.barbarians = {2, 3};
+    f.grants.types[1] = {.hash = 0x1000, .base_moves = 3, .combat = 18};
+    bool reveal = true;
+    f.grants.plot = [&](const auto&, const Map::Plot& p) {
+        return init::PlacementPlot{.terrain = 0, .revealed = reveal && p.location == PlotCoord{10, 6}};
+    };
+    std::vector<Hash> tags;
+    w.partisan_type = [&](Id owner, Hash tag, std::span<const Hash> forbidden) {
+        check(owner == 0 && forbidden.back() == init::MakeHash("UNITTYPE_MAJOR_CIV_ONLY") &&
+              (tag == 71 ? forbidden.size() == 2 && forbidden.front() == 72 : forbidden.size() == 1),
+              "owner and excluded tags");
+        tags.push_back(tag);
+        return tags.size() == 2 ? 1 : -1;
+    };
+    Id created = 0;
+    w.partisan_created = [&](const auto& unit, bool flag) {
+        const auto& roster = f.grants.players.at(2).movement;
+        const auto& moving = roster.units.at(unit.id);
+        check(unit.owner == 2 && unit.type == 1 && unit.operations.location == PlotCoord{10, 6} &&
+              !moving.CanMove() && !roster.formations.at(*moving.formation).remaining_q8 && !flag,
+              "first living barbarian and finished moves before signal");
+        ++created;
+    };
+    check(w.SpawnRebelPartisans(f.city, 3, nullptr) == 1 && created == 1 &&
+          tags == std::vector<Hash>{71, 71, 74} && !f.gameplay.GetCallCount(),
+          "matching rows, repeated choices, null origin uses city and radius four");
+    reveal = false;
+    w.partisan_type = [](Id, Hash, auto) { return 1; };
+    const auto& rebels = f.grants.players.at(2);
+    check(!w.SpawnRebelPartisans(f.city, 2, f.p) && created == 1 && rebels.units.size() == 1 &&
+          rebels.peak_units == 2 && rebels.movement.formations.size() == 1 &&
+          f.grants.occupants.GetUnits(here, 0).size() == 1, "failed relocation immediately removes new unit");
+}
+
+void recruit_partisans() {
+    DistrictFixture f;
+    SpyRecruitPartisans base(f.missions);
+    xp1::SpyRecruitPartisans active(f.missions);
+    check(!AreAnyPillaged(f.city, 1) && !base.HasDistrictsToRecruit(nullptr) &&
+          base.HasDistrictsToRecruit(&f.city), "recruitment needs an intact district");
+    plot_yield::DistrictState second{1, true, true};
+    DistrictWork other{second, f.map.GetPlotIndex({7, 6})};
+    f.districts.districts.push_back(&other);
+    check(!AreAnyPillaged(f.city, 1), "stale district without city ownership");
+    f.yields.plots[other.plot].city_id = f.city.key.id;
+    check(AreAnyPillaged(f.city, 1) && !base.HasDistrictsToRecruit(&f.city),
+          "one pillaged district blocks recruitment");
+    second.pillaged = false;
+    f.deploy(recruit, 3);
+    base.ResolveOperation(f.actor);
+    check(f.state.end_turn == 13 && !f.gameplay.GetCallCount() && f.pillaged.empty(),
+          "shared recruitment resolver has no effects");
+    f.city.identity.original_owner = 1;
+    f.city.identity.loyalty_q8 = 50*256-1;
+    f.game.lists.barbarians = {2};
+    f.grants.types[1] = {.hash = 0x1000, .base_moves = 2, .combat = 20};
+    f.grants.plot = [](const auto&, const Map::Plot& p) {
+        return init::PlacementPlot{.terrain = 0, .revealed = p.location == PlotCoord{1, 6}};
+    };
+    f.missions.rebellion_tags = {{1, 1, 90}, {2, 1, 91}, {3, 1, 92}};
+    f.missions.partisan_type = [](Id, Hash tag, auto) {
+        check(tag == 92, "captured city below half loyalty");
+        return 1;
+    };
+    bool spawned = false;
+    f.missions.partisan_created = [&](const auto& unit, bool) {
+        check(unit.operations.location == PlotCoord{1, 6} && f.pillaged.empty() && !f.zone.pillaged,
+              "district origin and spawn before damage");
+        spawned = true;
+    };
+    f.pillage.district_pillaged = [&](const DistrictWork& work) {
+        check(spawned && f.pillaged == std::vector<Id>{1, 2, 0} && &work == &f.work && f.signals.empty(),
+              "district damaged after buildings and before signal");
+    };
+    f.due();
+    check(f.zone.pillaged && !second.pillaged && f.signals == std::vector<Hash>{recruit} &&
+          f.live.can_promote && f.notices.at(0).type == 0xfb13594a && f.enemy_notices.at(0).type == 0x65e11dd4 &&
+          f.enemy_notices[0].location == here && f.gameplay.GetSeed() == 3310558080u,
+          "recruitment success with live barbarian placement");
+
+    DistrictFixture seen;
+    seen.deploy(recruit, 2);
+    seen.game.lists.barbarians = {2};
+    seen.city.identity.original_owner = 0;
+    identity::Context identities;
+    identities.rules.maximum = 101;
+    seen.cities.identities = &identities;
+    seen.city.identity.loyalty_q8 = 50 * 256;
+    seen.missions.rebellion_tags = f.missions.rebellion_tags;
+    Hash selected = 0;
+    seen.missions.partisan_type = [&](Id, Hash tag, auto) { selected = tag; return -1; };
+    xp1::SpyRecruitPartisans(seen.missions).ResolveOperation(seen.actor);
+    check(selected == 90 && seen.zone.pillaged && seen.live.can_promote && seen.state.escaping && seen.detected &&
+          seen.enemy_notices.at(0).location == away && seen.gameplay.GetSeed() == 2207042835u,
+          "original owner at truncated half maximum, detected success with no selection");
+
+    DistrictFixture interrupted;
+    interrupted.deploy(recruit, 5);
+    interrupted.fallout = 1;
+    interrupted.relations.SetIsAllied(1, 0, 0, 10);
+    interrupted.start.TurnStartCheck(unit_id);
+    check(interrupted.notices.size() == 3 && interrupted.notices[0].type == PlayerEspionage::mission_aborted &&
+          interrupted.notices[1].type == PlayerEspionage::mission_aborted &&
+          interrupted.spies.history.at(0).plot == interrupted.p->index &&
+          interrupted.spies.history[0].result == 3 && interrupted.gameplay.GetCallCount() == 1,
+          "both aborts fall through and resolve from the center");
+
+    DistrictFixture center;
+    center.deploy(recruit, 3);
+    center.fallout = 1;
+    center.missions.signal = {};
+    center.start.TurnStartCheck(unit_id);
+    check(center.district.IsPillaged() && !center.zone.pillaged && center.pillaged == std::vector<Id>{3} &&
+          center.spies.history.at(0).plot == center.p->index && center.spies.history[0].result == 5 &&
+          center.notices.at(0).type == PlayerEspionage::mission_aborted && center.gameplay.GetCallCount() == 1,
+          "successful roll after an abort damages the center tile");
+
+    DistrictFixture damage;
+    damage.deploy(recruit, 3);
+    SpyRecruitPartisans(damage.missions).PillageAllBuildingsInTile(damage.actor);
+    check(damage.pillaged == std::vector<Id>{1, 2, 0} && !damage.zone.pillaged, "shared building damage");
+    active.PillageAllBuildingsInTile(f.actor);
+    check(f.city.buildings.IsPillaged(3), "XP1 damage uses the current tile");
+}
+
+void mission_failures() {
+    const Hash seeds[] = {0, 4, 1, 5};
+    const Hash next[] = {12345, 119106029, 1103527590, 1222621274};
+    for (const auto hash : {rocket, heist, recruit}) {
+        for (Id i = 0; i < 4; ++i) {
+            DistrictFixture f;
+            f.deploy(hash, seeds[i]);
+            f.due();
+            check(f.spies.history[0].result == i && f.spies.history[0].extra == -1 &&
+                  f.gameplay.GetSeed() == next[i] && f.signals.empty() && f.pillaged.empty() &&
+                  !f.zone.pillaged && f.vault.GetGreatWorkInSlot(0, 0) == -1 &&
+                  f.state.escaping == (i == 2) && f.operations.IsDelayedDeath() == (i < 2),
+                  "unsuccessful missions preserve targets with one weighted draw");
+        }
+    }
 }
 
 void sabotage_effects() {
@@ -1543,12 +1811,20 @@ int main() {
         abort_mission();
         queued();
         interrupted();
+        district_handler<SpyDisruptRocketry, xp1::SpyDisruptRocketry>(rocket, 8);
+        district_handler<SpyGreatWorkHeist, xp1::SpyGreatWorkHeist>(heist, 9);
+        district_handler<SpyRecruitPartisans, xp1::SpyRecruitPartisans>(recruit, 10);
         district_handler<SpySabotageProduction, xp1::SpySabotageProduction>(sabotage, 3);
         district_handler<SpySiphonFunds, xp1::SpySiphonFunds>(siphon, 4);
         district_handler<SpyStealTechBoost, xp1::SpyStealTechBoost>(steal, 5);
         result_weights();
         siphoning();
         stealing();
+        disrupt_rocketry();
+        great_work_heist();
+        rebellion();
+        recruit_partisans();
+        mission_failures();
         sabotage_effects();
         failures();
         casualties();
