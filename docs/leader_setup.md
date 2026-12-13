@@ -101,10 +101,11 @@ disassembly, including the two weighted selectors at 0x29fca20 and
 0x29feea0. Tests are synthetic. No native setup run was made.
 
 The name transform at 0x29faa40 changes gameplay input. The string
-formatters at 0x29fa9a0 and 0x29fab90 serve logging only. The projections
-at 0x29fb0c0 and 0x29fb2a0 and forwarding predicate at 0x29fb280 are
-folded into their selection loops. The exclusion predicate at 0x28e8960
-is a set lookup. These are not separate gameplay choices.
+formatters at 0x29fa9a0 and 0x29fab90 serve logging only. The selectors
+copy the civilization from the indexed pair at 0x29fb0c0 and the leader
+from a pair at 0x29fb2a0. The filter at 0x29fb280 checks the leader
+against existing participants and aliases. City-state exclusion at
+0x28e8960 tests membership by index. These steps consume no RNG.
 
 The existing `InitializeTeams` and `PlaceOnSameTeam` already collect
 and apply pairs. The remaining PlayerPair addresses 0x29fb410,

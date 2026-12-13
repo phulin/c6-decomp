@@ -11,6 +11,7 @@ rva	implementation	test	status	limits
 0x28e7690	c6::initialization::LeaderSetup::GetShuffledAvailableCityStates	tests/leader_setup.cpp test_shuffle	implemented	-
 0x28e7840	c6::initialization::LeaderSetup::FREE_CITIES	tests/leader_setup.cpp test_global_slots	partial	Allocates the hidden player. Omits agenda selection and presentation strings.
 0x28e7a60	c6::initialization::LeaderSetup::GetPossibleCityStates	tests/leader_setup.cpp test_possible_city_states	implemented	Host supplies map-specific rows and resolved targeting and allowance predicates.
+0x28e8960	c6::initialization::LeaderSetup::ExcludedCityState	tests/leader_setup.cpp test_possible_city_states	implemented	Resolved exclusion indices.
 0x28e8a90	c6::utilities::ShuffleArray	tests/leader_setup.cpp test_shuffle	implemented	Signed count, unsigned elements. Caller supplies a buffer covering the positive count.
 0x28eafc0	c6::initialization::Slot::SetSlotStatus	tests/leader_setup.cpp test_slots	implemented	Caller passes the owning configuration or null for detached slots.
 0x28eb0d0	c6::initialization::Slot::SetCivilizationTypeName	tests/leader_setup.cpp test_names	implemented	ASCII keywords and null-terminated type names.
@@ -31,3 +32,6 @@ rva	implementation	test	status	limits
 0x29faa40	c6::initialization::LeaderSetup::LeaderValue	tests/leader_setup.cpp test_pool	implemented	Last-colon transform from GetPossibleValuesForPlayer.
 0x29fac30	c6::initialization::LeaderSetup::LeaderInUse	tests/leader_setup.cpp test_in_use	implemented	Symmetric one-hop aliases. Logging omitted.
 0x29fad60	c6::initialization::LeaderSetup::CivilizationInUse	tests/leader_setup.cpp test_in_use	implemented	Symmetric one-hop aliases. Logging omitted.
+0x29fb0c0	c6::initialization::LeaderSetup::CandidateCivilization	tests/leader_setup.cpp test_picks	implemented	Copy by pool index.
+0x29fb280	c6::initialization::LeaderSetup::CandidateLeaderInUse	tests/leader_setup.cpp test_picks	implemented	Forwards participant and alias lookup.
+0x29fb2a0	c6::initialization::LeaderSetup::CandidateLeader	tests/leader_setup.cpp test_picks	implemented	Copy from leader pair.

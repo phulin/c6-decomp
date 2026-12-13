@@ -227,6 +227,21 @@ void LeaderSetup::PickRandomLeader(const Pool& pool, std::uint32_t& index) const
     index = draw(game, pool.size());
 }
 
+// Linux XP2 RVA 0x29fb0c0
+std::string LeaderSetup::CandidateCivilization(const Pool& pool, std::uint32_t index) {
+    return pool.at(index).second;
+}
+
+// Linux XP2 RVA 0x29fb280
+bool LeaderSetup::CandidateLeaderInUse(const Pool::value_type& row) const {
+    return LeaderInUse(row.first);
+}
+
+// Linux XP2 RVA 0x29fb2a0
+std::string LeaderSetup::CandidateLeader(const Pool::value_type& row) {
+    return row.first;
+}
+
 // Linux XP2 RVA 0x29f9970
 bool LeaderSetup::PickRandomLeader_DistinctCivilization(const Pool& pool, std::uint32_t& index) const {
     Indices available;
@@ -235,7 +250,7 @@ bool LeaderSetup::PickRandomLeader_DistinctCivilization(const Pool& pool, std::u
         const auto& [leader, civ] = pool[i];
         if (LeaderInUse(leader) || CivilizationInUse(civ)) continue;
         available.push_back(i);
-        civilizations.push_back(civ);
+        civilizations.push_back(CandidateCivilization(pool, i));
     }
     if (available.empty()) return false;
     sort_unique(civilizations);
@@ -249,7 +264,7 @@ bool LeaderSetup::PickRandomLeader_DistinctCivilization(const Pool& pool, std::u
 bool LeaderSetup::PickRandomLeader_DistinctLeader(const Pool& pool, std::uint32_t& index) const {
     std::vector<std::string> leaders;
     for (const auto& row : pool) {
-        if (!LeaderInUse(row.first)) leaders.push_back(row.first);
+        if (!CandidateLeaderInUse(row)) leaders.push_back(CandidateLeader(row));
     }
     if (leaders.empty()) return false;
     sort_unique(leaders);
@@ -356,6 +371,11 @@ bool LeaderSetup::ResolveRandomLeader(Id id) const {
     return ResolveRandomLeaderForPlayer(id, pool);
 }
 
+// Linux XP2 RVA 0x28e8960
+bool LeaderSetup::ExcludedCityState(const std::set<std::uint32_t>& excluded, std::uint32_t index) {
+    return excluded.contains(index);
+}
+
 // Linux XP2 RVA 0x28e7a60
 void LeaderSetup::GetPossibleCityStates(Indices& out) const {
     out.clear();
@@ -411,7 +431,7 @@ void LeaderSetup::GetPossibleCityStates(Indices& out) const {
     for (const auto& name : game.config.exclude_city_states) {
         if (auto index = resolve(name)) excluded.insert(*index);
     }
-    std::erase_if(out, [&](auto i) { return excluded.contains(i); });
+    std::erase_if(out, [&](auto i) { return ExcludedCityState(excluded, i); });
 }
 
 void LeaderSetup::ShuffleArray(Indices& indices, Random& stream) {

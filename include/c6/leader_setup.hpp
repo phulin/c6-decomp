@@ -1,6 +1,7 @@
 #pragma once
 
 #include "c6/initialization.hpp"
+#include <set>
 
 namespace c6::utilities {
 void ShuffleArray(std::uint32_t* values, std::int32_t count, Random&);
@@ -49,6 +50,10 @@ struct LeaderSetup {
     bool GetPossibleValuesForPlayer(const Slot&, Pool&) const;
     [[nodiscard]] bool LeaderInUse(const std::string&) const;
     [[nodiscard]] bool CivilizationInUse(const std::string&) const;
+    [[nodiscard]] static std::string CandidateCivilization(const Pool&, std::uint32_t);
+    [[nodiscard]] bool CandidateLeaderInUse(const Pool::value_type&) const;
+    [[nodiscard]] static std::string CandidateLeader(const Pool::value_type&);
+    [[nodiscard]] static bool ExcludedCityState(const std::set<std::uint32_t>&, std::uint32_t);
     void PickRandomLeader(const Pool&, std::uint32_t&) const;
     bool PickRandomLeader_DistinctCivilization(const Pool&, std::uint32_t&) const;
     bool PickRandomLeader_DistinctLeader(const Pool&, std::uint32_t&) const;

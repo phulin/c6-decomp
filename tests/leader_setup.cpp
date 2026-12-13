@@ -182,6 +182,13 @@ void test_picks() {
     f.rules.duplicate_leaders = {{"used", "alias"}};
     f.rules.duplicate_civilizations = {{"U", "Y"}};
     Pool pool{{"D", "Z"}, {"alias", "A"}, {"X", "U"}, {"B", "A"}, {"A", "A"}, {"C", "Y"}};
+    expect(setup.CandidateLeaderInUse(pool[1]) && !setup.CandidateLeaderInUse(pool[2]),
+           "leader filter follows aliases independently of civilization");
+    auto copy = pool;
+    const auto leader = setup.CandidateLeader(copy[2]);
+    const auto civilization = setup.CandidateCivilization(copy, 2);
+    copy[2] = {"new", "other"};
+    expect(leader == "X" && civilization == "U" && !f.gameplay.calls, "independent candidate strings");
     std::uint32_t index = 99;
     expect(setup.PickRandomLeader_DistinctCivilization(pool, index) && index == 4 &&
            f.gameplay.seed == 0xd3dc167e && f.gameplay.calls == 2,
@@ -315,6 +322,8 @@ void minors(LeaderRules& r) {
 
 void test_possible_city_states() {
     Fixture f;
+    expect(f.setup.ExcludedCityState({0, 3}, 3) && !f.setup.ExcludedCityState({0, 3}, 1) &&
+           !f.setup.ExcludedCityState({}, 0), "city-state index membership");
     auto& r = f.rules;
     minors(r);
     Indices out{5, 5};
