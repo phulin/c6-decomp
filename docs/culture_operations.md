@@ -1,13 +1,13 @@
 # National parks and rock bands
 
-The [function records](functions/culture_operations.tsv) cover 73 Linux XP2 addresses. The [direct checks](../tests/culture_operations.cpp) use synthetic initial states. The supplied Linux research had no matching operation fixture. Evidence comes from the pinned build 15296837 disassembly and the local function inventory. No engine comparison was run.
+The [operation records](functions/culture_operations.tsv) cover 102 Linux XP2 addresses and the [Rock Band effects](functions/rock_band_effects.tsv) cover another 42. The [operation checks](../tests/culture_operations.cpp) and [effect checks](../tests/rock_band_effects.cpp) use synthetic initial states. The supplied Linux research had no matching operation fixture. Evidence comes from the pinned build 15296837 disassembly, the local function inventory and the Rock Band field list in `c6-re/evidence/linux/unit-wire-contracts.json`. No engine comparison was run.
 
 ## Binding
 
 Call `culture_operations::RegisterAvailable(registry, tourism)` after loading operation definitions and before `registry.Bind(context)`. Each registration uses the definition's collection index. The lower-level `DesignatePark::Register` can bind parks alone.
 
 * Use the same [builder](builder.md), [city store](found_city.md), [unit lifetime manager](unit_lifetime.md) and movement records as the queue. Plot owner, owning city ID, district, improvement, appeal and feature come from the plot yield layer. Supply the builder's mountain flags. Populate both the park list and the matching builder flags when loading existing parks.
-* Supply XP2 unit and building extensions by type hash, concert results in collection order, wonder value, level and promotion limits, park parameters and player modifiers. The caller owns the band records in `Tourism::bands` by player and full unit ID. Initialize and retire them with the corresponding units. Call [RockBand::Initialize](promotions.md) with the unit's live experience for extra promotions. Use `has_name` for a resolved veteran name, otherwise the handler treats an assigned citizen name as nonempty.
+* Supply XP2 unit and building extensions by type hash, concert results in collection order, wonder value, level and promotion limits and park parameters. The caller owns the band records in `Tourism::bands` by player and full unit ID. Initialize and retire them with the corresponding units. Call [RockBand::Initialize](promotions.md) with the unit's live experience for extra promotions. Use `has_name` for a resolved veteran name, otherwise the handler treats an assigned citizen name as nonempty.
 * Supply the placement query used by `StartingGrants::IsValidLocation`, the performing player's [tourism roster](civics.md) with live culture components, major-war status for peace bonuses, and the city's identity context for loyalty. Bind construction and performance subscribers through `constructed` and `performed`. Keep these views stable through each call.
 * For park and concert visibility, bind the initialized [visibility manager](visibility.md) to `Initializer::visibility` and supply its team visibility query. An unbound manager suppresses visibility-dependent reports. Local player visibility at `0x290b9f0` falls back to the local observer when the player is −1.
 
@@ -22,6 +22,18 @@ At `0x2a04ea0` the last natural wonder in base, northwest, northeast and north o
 Call `RemovePark` for a tile or `RemoveParks` while the base still belongs to the city being removed. The first report uses the selected tile or city base. After rebuilding the park list and clearing the builder flags, the manager reports each removed park's base and current owner and dispatches `removed`. The host still schedules removal during transfers. Report subscribers must keep the park list stable during traversal.
 
 Run `ComputeParkAmenitiesForPlayer` at the amenities update, and bind `RecordTourismFromParks` to the player's `TourismWorld::record_parks` callback. City tourism can query `GetParkTourismForCity`. The base tile's current owner receives the credit. Positive appeal totals use the founder's Q8 modifier truncated to an integer multiplier.
+
+## Concert modifiers and venue search
+
+The caller binds each effect to a live subject. Pass the performing player's `GrantPlayer` for album sales and `tourism.EditRockBand(unit)` for unit effects. `RockBand::GetAlbumSales` at `0x2c45230` adds the current player modifier unless the owner is −1. Removing that effect preserves the band's own sales. Read and write access share the same band record. The simulator does not track native save archive dirtiness.
+
+Supply resolved `rock_band_effects::Arguments` before applying a modifier. The caller resolves `DistrictType`, `ImprovementType` and `YieldType` to collection indices. Missing references default to −1 and initialization succeeds. Apply indexed effects only with valid indices, as the native array access assumes them. The simulator stores these arrays as sparse maps with a default value of zero. Numeric arguments use signed Q8. `AsInt` at `0x1fccdb0` shifts right by eight bits, so a raw −1 becomes −1.
+
+Level and tourism additions use independent counters for each venue. The range effect reads `Modifier` then `Range`, and changes the range before the percentage on both apply and removal. An absent or false `Convert` subtracts one from the conversion count. A positive total enables conversion. All these updates use signed 32-bit wrapping arithmetic. The host supplies effect dispatch and the timing of promotion modifiers.
+
+`Tourism::GetActivationPlots` at `0x2c45310` clears the output and uses the performing player's revealed plots. Radius −1 visits the whole map in increasing index order. A nonnegative radius requires a placed unit and visits its location followed by the regular neighbor rings. The visitor at `0x2c45410` skips null or unrevealed plots before testing full venue eligibility. The search consumes no gameplay draws.
+
+The `modified_performance` check applies and removes improvement bonuses before performing. With the level effect active, the top bucket grows from 35 to 56 outcomes. Seed one then selects that result. The live sales and peace modifiers turn 111 base tourism into 180, with 90 tourism for a nearby major and 135 gold for the performer.
 
 ## Tourism Bomb
 

@@ -95,6 +95,7 @@ cpp_checks!(blocking);
 cpp_checks!(civics);
 cpp_checks!(tourism);
 cpp_checks!(culture_operations);
+cpp_checks!(rock_band_effects);
 cpp_checks!(archaeology);
 cpp_checks!(identity);
 cpp_checks!(identity_effects);

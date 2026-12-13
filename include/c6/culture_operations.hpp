@@ -112,12 +112,13 @@ struct RockBand {
     std::vector<Id> concerts{};
     UnitExperience* experience = nullptr;
 
+    RockBand();
     void Reset();
     void Initialize(UnitExperience&);
     [[nodiscard]] Id GetLevel() const;
     [[nodiscard]] bool IsMaxLevel() const;
     [[nodiscard]] bool IsMaxPromotions() const;
-    [[nodiscard]] Id GetAlbumSales(Id owner, Id player_modifier) const;
+    [[nodiscard]] Id GetAlbumSales(Id owner, const initialization::StartingGrants&) const;
     void ChangeAlbumSales(Id delta);
     void ChangeLevel(Id delta);
     void ChangeMaxLevel(bool);
@@ -128,6 +129,29 @@ struct RockBand {
     [[nodiscard]] Id GetModifiedTourismBombValueTargetPeace() const;
     [[nodiscard]] Id GetModifiedYieldPerTourismBomb(Id yield) const;
     [[nodiscard]] bool IsTourismBombConvertCity() const;
+    [[nodiscard]] Id GetModifiedRockbandLevelDistrict(Id district) const;
+    [[nodiscard]] Id GetModifiedRockbandLevelImprovement(Id improvement) const;
+    [[nodiscard]] Id GetModifiedRockbandLevelNationaPark() const;
+    [[nodiscard]] Id GetModifiedRockbandLevelNaturalWonder() const;
+    [[nodiscard]] Id GetModifiedTourismBombValueDistrict(Id district) const;
+    [[nodiscard]] Id GetModifiedTourismBombValueImprovement(Id improvement) const;
+    [[nodiscard]] Id GetModifiedTourismBombValueNationalPark() const;
+    [[nodiscard]] Id GetModifiedTourismBombValueNaturalWonder() const;
+    void ChangeModifiedRockbandLevelDistrict(Id district, Id delta);
+    void ChangeModifiedRockbandLevelImprovement(Id improvement, Id delta);
+    void ChangeModifiedRockbandLevelNationalPark(Id delta);
+    void ChangeModifiedRockbandLevelNaturalWonder(Id delta);
+    void ChangeModifiedTourismBombValueDistrict(Id district, Id delta);
+    void ChangeModifiedTourismBombValueImprovement(Id improvement, Id delta);
+    void ChangeModifiedTourismBombValueNationalPark(Id delta);
+    void ChangeModifiedTourismBombValueNaturalWonder(Id delta);
+    void ChangeModifiedTourismBombValueTargetPeace(Id delta);
+    void ChangeModifiedTourismBombPlayerRange(Id delta);
+    void ChangeModifiedTourismBombValueAtRange(Id delta);
+    void ChangePostTourismBombForeignLoyalty(Id delta);
+    void ChangeModifiedYieldPerTourismBomb(Id yield, Id delta);
+    void AddTourismBombCityConvertCity();
+    void RemoveTourismBombCityConvertCity();
     void AddConcertPlot(Id plot);
     [[nodiscard]] bool GetRockBandPlayedAtPlot(Id plot) const;
 };
@@ -144,6 +168,12 @@ struct ConcertResult {
 
 enum class Requirement { eligible, hidden, unnamed, territory, played, venue };
 
+struct ActivationPlot {
+    Id index;
+    explicit ActivationPlot(Id plot);
+    bool operator==(const ActivationPlot&) const = default;
+};
+
 struct Tourism {
     NationalParks& parks;
     unit_lifetime::Manager& lifetime;
@@ -152,7 +182,6 @@ struct Tourism {
     std::map<std::pair<Id, Hash>, RockBand> bands{};
     std::map<Hash, UnitDefinition> units{};
     std::map<Hash, Id> buildings{};
-    std::map<Id, Id> sales_modifier{};
     std::vector<ConcertResult> results{}; // Collection order, highest threshold first.
     Id wonder_value = 0, max_level = 0, max_promotions = 0;
     std::function<bool(Id)> at_war_with_major{};
@@ -160,6 +189,11 @@ struct Tourism {
     std::function<void(StartingUnit&, PlotCoord, Id tourism, Id result)> performed{};
 
     NationalParks& SharedParks() const;
+    [[nodiscard]] const RockBand& GetRockBand(const StartingUnit&) const;
+    RockBand& EditRockBand(const StartingUnit&);
+    void VisitActivationPlot(const StartingUnit&, const visibility::Instance&, const Plot*,
+                             std::vector<ActivationPlot>&) const;
+    void GetActivationPlots(const StartingUnit&, std::vector<ActivationPlot>&, Id radius = -1) const;
     [[nodiscard]] bool CanEverTourismBomb(const StartingUnit*) const;
     [[nodiscard]] bool CanTourismBomb(const Plot*, const StartingUnit*, Requirement&) const;
     [[nodiscard]] Id GetTourismBombValueBuilding(Id building) const;

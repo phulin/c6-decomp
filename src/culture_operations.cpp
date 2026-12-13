@@ -455,11 +455,18 @@ void DesignatePark::Start(ops::Manager& manager, const ops::Node& node, ops::Sta
     }
 }
 
+// Linux XP2 RVA 0x2c44fe0
+RockBand::RockBand() { Reset(); }
+
 // Linux XP2 RVA 0x2c450d0
 void RockBand::Reset() {
-    const auto parent = experience;
-    *this = RockBand{};
-    experience = parent;
+    max_level = max_promotions = false;
+    level = 1;
+    sales = loyalty = range = range_percent = convert = peace = 0;
+    yields.clear();
+    concerts.clear();
+    levels = {};
+    tourism = {};
 }
 
 // Linux XP2 RVA 0x2c451f0
@@ -478,8 +485,9 @@ bool RockBand::IsMaxLevel() const { return max_level; }
 bool RockBand::IsMaxPromotions() const { return max_promotions; }
 
 // Linux XP2 RVA 0x2c45230
-Id RockBand::GetAlbumSales(Id owner, Id player_modifier) const {
-    return owner == -1 ? sales : add(sales, player_modifier);
+Id RockBand::GetAlbumSales(Id owner, const initialization::StartingGrants& grants) const {
+    if (owner == -1) return sales;
+    return add(sales, grants.players.at(owner).GetRockBandAlbumSalesModifier());
 }
 
 // Linux XP2 RVA 0x2bf3c80
@@ -512,12 +520,153 @@ Id RockBand::GetModifiedYieldPerTourismBomb(Id yield) const { return lookup(yiel
 // Linux XP2 RVA 0x2bf3d10
 bool RockBand::IsTourismBombConvertCity() const { return convert > 0; }
 
+// Linux XP2 RVA 0x2bf3d80
+Id RockBand::GetModifiedRockbandLevelDistrict(Id district) const {
+    return lookup(levels.districts, district);
+}
+
+// Linux XP2 RVA 0x203f000
+Id RockBand::GetModifiedRockbandLevelImprovement(Id improvement) const {
+    return lookup(levels.improvements, improvement);
+}
+
+// Linux XP2 RVA 0x203f030
+Id RockBand::GetModifiedRockbandLevelNationaPark() const { return levels.national_park; }
+
+// Linux XP2 RVA 0x203f040
+Id RockBand::GetModifiedRockbandLevelNaturalWonder() const { return levels.natural_wonder; }
+
+// Linux XP2 RVA 0x203efd0
+Id RockBand::GetModifiedTourismBombValueDistrict(Id district) const {
+    return lookup(tourism.districts, district);
+}
+
+// Linux XP2 RVA 0x2bf3ba0
+Id RockBand::GetModifiedTourismBombValueImprovement(Id improvement) const {
+    return lookup(tourism.improvements, improvement);
+}
+
+// Linux XP2 RVA 0x2bf3bc0
+Id RockBand::GetModifiedTourismBombValueNationalPark() const { return tourism.national_park; }
+
+// Linux XP2 RVA 0x2bf3bd0
+Id RockBand::GetModifiedTourismBombValueNaturalWonder() const { return tourism.natural_wonder; }
+
+// Linux XP2 RVA 0x242cb90
+void RockBand::ChangeModifiedRockbandLevelDistrict(Id district, Id delta) {
+    auto& value = levels.districts[district];
+    value = add(value, delta);
+}
+
+// Linux XP2 RVA 0x242cbc0
+void RockBand::ChangeModifiedRockbandLevelImprovement(Id improvement, Id delta) {
+    auto& value = levels.improvements[improvement];
+    value = add(value, delta);
+}
+
+// Linux XP2 RVA 0x242cbf0
+void RockBand::ChangeModifiedRockbandLevelNationalPark(Id delta) {
+    levels.national_park = add(levels.national_park, delta);
+}
+
+// Linux XP2 RVA 0x242cc10
+void RockBand::ChangeModifiedRockbandLevelNaturalWonder(Id delta) {
+    levels.natural_wonder = add(levels.natural_wonder, delta);
+}
+
+// Linux XP2 RVA 0x242cd00
+void RockBand::ChangeModifiedTourismBombValueDistrict(Id district, Id delta) {
+    auto& value = tourism.districts[district];
+    value = add(value, delta);
+}
+
+// Linux XP2 RVA 0x242cda0
+void RockBand::ChangeModifiedTourismBombValueImprovement(Id improvement, Id delta) {
+    auto& value = tourism.improvements[improvement];
+    value = add(value, delta);
+}
+
+// Linux XP2 RVA 0x242cd30
+void RockBand::ChangeModifiedTourismBombValueNationalPark(Id delta) {
+    tourism.national_park = add(tourism.national_park, delta);
+}
+
+// Linux XP2 RVA 0x242cd50
+void RockBand::ChangeModifiedTourismBombValueNaturalWonder(Id delta) {
+    tourism.natural_wonder = add(tourism.natural_wonder, delta);
+}
+
+// Linux XP2 RVA 0x242cc30
+void RockBand::ChangeModifiedTourismBombValueTargetPeace(Id delta) { peace = add(peace, delta); }
+
+// Linux XP2 RVA 0x242cd70
+void RockBand::ChangeModifiedTourismBombPlayerRange(Id delta) { range = add(range, delta); }
+
+// Linux XP2 RVA 0x242cd80
+void RockBand::ChangeModifiedTourismBombValueAtRange(Id delta) {
+    range_percent = add(range_percent, delta);
+}
+
+// Linux XP2 RVA 0x242cfc0
+void RockBand::ChangePostTourismBombForeignLoyalty(Id delta) { loyalty = add(loyalty, delta); }
+
+// Linux XP2 RVA 0x242d080
+void RockBand::ChangeModifiedYieldPerTourismBomb(Id yield, Id delta) {
+    auto& value = yields[yield];
+    value = add(value, delta);
+}
+
+// Linux XP2 RVA 0x242ccd0
+void RockBand::AddTourismBombCityConvertCity() { convert = add(convert, 1); }
+
+// Linux XP2 RVA 0x242cce0
+void RockBand::RemoveTourismBombCityConvertCity() { convert = add(convert, -1); }
+
 // Linux XP2 RVA 0x2c45280
 void RockBand::AddConcertPlot(Id plot) { concerts.push_back(plot); }
 
 // Linux XP2 RVA 0x2c452a0
 bool RockBand::GetRockBandPlayedAtPlot(Id plot) const {
     return std::ranges::find(concerts, plot) != concerts.end();
+}
+
+// Linux XP2 RVA 0x203efc0
+const RockBand& Tourism::GetRockBand(const StartingUnit& unit) const {
+    return bands.at({unit.owner, unit.id});
+}
+
+// Linux XP2 RVA 0x242cb80
+RockBand& Tourism::EditRockBand(const StartingUnit& unit) {
+    return bands.at({unit.owner, unit.id});
+}
+
+// Linux XP2 RVA 0x26b1000
+ActivationPlot::ActivationPlot(Id plot) : index(plot) {}
+
+// Linux XP2 RVA 0x2c45410
+void Tourism::VisitActivationPlot(const StartingUnit& unit, const visibility::Instance& sight,
+                                  const Plot* plot, std::vector<ActivationPlot>& out) const {
+    if (!plot || !sight.IsRevealed(plot->location)) return;
+    Requirement result;
+    if (CanTourismBomb(plot, &unit, result)) out.emplace_back(plot->index);
+}
+
+// Linux XP2 RVA 0x2c45310
+void Tourism::GetActivationPlots(const StartingUnit& unit, std::vector<ActivationPlot>& out,
+                                 Id radius) const {
+    out.clear();
+    const auto& map = parks.world.yields.map;
+    const auto* visibility = parks.world.game.grants.game.visibility;
+    if (!visibility) throw std::logic_error("concert search requires player visibility");
+    const auto& sight = visibility->GetVisibility(unit.owner);
+    const auto visit = [&](const Plot* plot) { VisitActivationPlot(unit, sight, plot, out); };
+    if (radius == -1) {
+        for (Id i = 0; i < Id(map.GetPlotCount()); ++i) visit(map.GetPlot(i));
+    } else {
+        const auto* center = map.GetPlot(unit.operations.location);
+        if (!center) throw std::logic_error("local concert search requires a placed unit");
+        map.IterateNeighbors(center, Hash(radius), visit);
+    }
 }
 
 // Linux XP2 RVA 0x2bf2450
@@ -547,7 +696,7 @@ bool Tourism::CanTourismBomb(const Plot* p, const StartingUnit* unit, Requiremen
         result = Requirement::territory;
         return false;
     }
-    const auto& band = bands.at({unit->owner, unit->id});
+    const auto& band = GetRockBand(*unit);
     if (band.GetRockBandPlayedAtPlot(p->index)) {
         result = Requirement::played;
         return false;
@@ -559,15 +708,15 @@ bool Tourism::CanTourismBomb(const Plot* p, const StartingUnit* unit, Requiremen
     // XP2 queries the same location twice. Each call clears the destination.
     (void)world.yields.GetBuildingsAtLocation(city->buildings, p->index, here);
     (void)world.yields.GetBuildingsAtLocation(city->buildings, p->index, here);
-    const auto& bonus = band.tourism;
     const Id improvement = plot.GetImprovementType();
     if (std::ranges::any_of(here, [&](Id building) {
             return !city->buildings.IsPillaged(building) && GetTourismBombValueBuilding(building) > 0;
         }) || (plot.IsDistrictComplete() && !plot.IsDistrictPillaged()
-               && lookup(bonus.districts, plot.GetDistrictType()) > 0)
-        || (improvement != -1 && !plot.IsImprovementPillaged() && lookup(bonus.improvements, improvement) > 0)
-        || (parks.IsNationalPark(p->location) && bonus.national_park > 0)
-        || (plot.IsNaturalWonder(world.yields.defs) && bonus.natural_wonder > 0)
+               && band.GetModifiedTourismBombValueDistrict(plot.GetDistrictType()) > 0)
+        || (improvement != -1 && !plot.IsImprovementPillaged()
+            && band.GetModifiedTourismBombValueImprovement(improvement) > 0)
+        || (parks.IsNationalPark(p->location) && band.GetModifiedTourismBombValueNationalPark() > 0)
+        || (plot.IsNaturalWonder(world.yields.defs) && band.GetModifiedTourismBombValueNaturalWonder() > 0)
         || (!plot.IsDistrictPillaged() && world.yields.IsWonderComplete(plot)
             && GetTourismBombValueWonders() > 0)) {
         result = Requirement::eligible;
@@ -596,16 +745,18 @@ Id Tourism::GetTourismBombValue(const Plot* p, const StartingUnit* unit) const {
     const auto& plot = world.yields.plots.at(p->index);
     const auto* city = city_at(world, plot);
     if (!city) return value;
-    const auto& bonus = bands.at({unit->owner, unit->id}).tourism;
+    const auto& band = GetRockBand(*unit);
     std::vector<Id> here;
     (void)world.yields.GetBuildingsAtLocation(city->buildings, p->index, here);
     // Only admission excludes pillaged buildings and completed pillaged districts.
     for (Id building : here) value = add(value, GetTourismBombValueBuilding(building));
-    if (plot.IsDistrictComplete()) value = add(value, lookup(bonus.districts, plot.GetDistrictType()));
+    if (plot.IsDistrictComplete())
+        value = add(value, band.GetModifiedTourismBombValueDistrict(plot.GetDistrictType()));
     if (plot.GetImprovementType() != -1 && !plot.IsImprovementPillaged())
-        value = add(value, lookup(bonus.improvements, plot.GetImprovementType()));
-    if (parks.IsNationalPark(p->location)) value = add(value, bonus.national_park);
-    if (plot.IsNaturalWonder(world.yields.defs)) value = add(value, bonus.natural_wonder);
+        value = add(value, band.GetModifiedTourismBombValueImprovement(plot.GetImprovementType()));
+    if (parks.IsNationalPark(p->location)) value = add(value, band.GetModifiedTourismBombValueNationalPark());
+    if (plot.IsNaturalWonder(world.yields.defs))
+        value = add(value, band.GetModifiedTourismBombValueNaturalWonder());
     if (!plot.IsDistrictPillaged() && world.yields.IsWonderComplete(plot))
         value = add(value, GetTourismBombValueWonders());
     return value;
@@ -617,14 +768,14 @@ Id Tourism::CalculateLevel(const StartingUnit& unit, PlotCoord location) const {
     const auto* p = yields.map.GetPlot(location);
     if (!p) throw std::invalid_argument("missing concert plot");
     const auto& plot = yields.plots.at(p->index);
-    const auto& band = bands.at({unit.owner, unit.id});
-    const auto& bonus = band.levels;
+    const auto& band = GetRockBand(unit);
     Id level = band.GetLevel();
-    if (plot.GetDistrictType() != -1) level = add(level, lookup(bonus.districts, plot.GetDistrictType()));
+    if (plot.GetDistrictType() != -1)
+        level = add(level, band.GetModifiedRockbandLevelDistrict(plot.GetDistrictType()));
     if (plot.GetImprovementType() != -1)
-        level = add(level, lookup(bonus.improvements, plot.GetImprovementType()));
-    if (parks.IsNationalPark(location)) level = add(level, bonus.national_park);
-    if (plot.IsNaturalWonder(yields.defs)) level = add(level, bonus.natural_wonder);
+        level = add(level, band.GetModifiedRockbandLevelImprovement(plot.GetImprovementType()));
+    if (parks.IsNationalPark(location)) level = add(level, band.GetModifiedRockbandLevelNationaPark());
+    if (plot.IsNaturalWonder(yields.defs)) level = add(level, band.GetModifiedRockbandLevelNaturalWonder());
     return level;
 }
 
@@ -689,7 +840,7 @@ Id Tourism::CalculateTourismBonusYield(Id tourism, Id percent) {
 
 // Linux XP2 RVA 0x2bf3600
 void Tourism::LevelUpRockBand(StartingUnit& unit) {
-    auto& band = bands.at({unit.owner, unit.id});
+    auto& band = EditRockBand(unit);
     auto* xp = band.experience;
     if (!xp || &xp->unit != &unit) throw std::logic_error("missing rock band experience");
     if (xp->GetLevel() < max_promotions) xp->ChangeExperience(xp->GetExperienceForNextLevel());
@@ -719,7 +870,7 @@ void Tourism::ResolveAdditionalTourismBombEffects(Id result, StartingUnit& unit,
     const auto* p = map.GetPlot(unit.operations.location);
     if (Hash(result) >= results.size() || !p) return;
     const auto& row = results[result];
-    auto& band = bands.at({unit.owner, unit.id});
+    auto& band = EditRockBand(unit);
     if (row.sales > 0) band.ChangeAlbumSales(row.sales);
     if (row.extra_promotion) LevelUpRockBand(unit);
     if (row.gains_level) {
@@ -861,14 +1012,14 @@ void TourismBomb::Start(ops::Manager& manager, const ops::Node&, ops::StartData&
     const Id result = rules.GetConcertResult(*unit);
     if (Hash(result) < rules.results.size()) {
         const auto& row = rules.results[result];
-        auto& band = rules.bands.at({unit->owner, unit->id});
-        const Id sales = band.GetAlbumSales(unit->owner, lookup(rules.sales_modifier, unit->owner));
+        const auto& band = rules.GetRockBand(*unit);
+        const Id sales = band.GetAlbumSales(unit->owner, world.game.grants);
         Id amount = Tourism::CalculateTourismBonusYield(value, add(sales, row.tourism_percent));
         const Id peace = band.GetModifiedTourismBombValueTargetPeace();
         if (peace && !rules.at_war_with_major(target))
             amount = Tourism::CalculateTourismBonusYield(amount, peace);
         award_tourism(rules, unit->owner, target, amount);
-        band.AddConcertPlot(p->index);
+        rules.EditRockBand(*unit).AddConcertPlot(p->index);
         rules.ResolveAdditionalTourismBombEffects(result, *unit, unit->operations.location, amount,
                                                    &manager.effects);
         if (visible) {

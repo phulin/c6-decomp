@@ -1,4 +1,5 @@
 #include "c6/culture_operations.hpp"
+#include "c6/rock_band_effects.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -554,6 +555,91 @@ void venues() {
     check(!rules.ComputeDieRollModifier(f.unit(), location), "unplaced unit");
 }
 
+void band_modifiers() {
+    RockBand band;
+    check(!band.experience && band.GetLevel() == 1 && !band.IsMaxLevel() && !band.IsMaxPromotions()
+          && !band.sales && band.concerts.empty() && !band.GetModifiedRockbandLevelDistrict(1)
+          && !band.GetModifiedTourismBombValueImprovement(1), "new band with no parent or venue bonuses");
+    band.ChangeModifiedRockbandLevelDistrict(1, 4);
+    band.ChangeModifiedRockbandLevelDistrict(1, -1);
+    band.ChangeModifiedRockbandLevelImprovement(1, 5);
+    band.ChangeModifiedRockbandLevelNationalPark(-6);
+    band.ChangeModifiedRockbandLevelNaturalWonder(7);
+    check(band.GetModifiedRockbandLevelDistrict(1) == 3 && !band.GetModifiedRockbandLevelDistrict(0)
+          && band.GetModifiedRockbandLevelImprovement(1) == 5 && !band.GetModifiedRockbandLevelImprovement(0)
+          && band.GetModifiedRockbandLevelNationaPark() == -6
+          && band.GetModifiedRockbandLevelNaturalWonder() == 7, "independent signed venue levels");
+    band.ChangeModifiedTourismBombValueDistrict(1, INT32_MAX);
+    band.ChangeModifiedTourismBombValueDistrict(1, 1);
+    band.ChangeModifiedTourismBombValueImprovement(1, 20);
+    band.ChangeModifiedTourismBombValueNationalPark(30);
+    band.ChangeModifiedTourismBombValueNaturalWonder(40);
+    check(band.GetModifiedTourismBombValueDistrict(1) == INT32_MIN
+          && !band.GetModifiedTourismBombValueDistrict(0)
+          && band.GetModifiedTourismBombValueImprovement(1) == 20
+          && !band.GetModifiedTourismBombValueImprovement(0)
+          && band.GetModifiedTourismBombValueNationalPark() == 30
+          && band.GetModifiedTourismBombValueNaturalWonder() == 40
+          && band.GetModifiedRockbandLevelDistrict(1) == 3, "wrapped additions keep tourism separate");
+    band.ChangeModifiedTourismBombValueTargetPeace(-7);
+    band.ChangeModifiedTourismBombPlayerRange(8);
+    band.ChangeModifiedTourismBombValueAtRange(-9);
+    band.ChangePostTourismBombForeignLoyalty(-10);
+    band.ChangeModifiedYieldPerTourismBomb(4, -11);
+    band.ChangeModifiedYieldPerTourismBomb(4, 1);
+    check(band.GetModifiedTourismBombValueTargetPeace() == -7 && band.GetModifiedTourismBombPlayerRange() == 8
+          && band.GetModifiedTourismBombValueAtRange() == -9 && band.GetPostTourismBombForeignLoyalty() == -10
+          && band.GetModifiedYieldPerTourismBomb(4) == -10 && !band.GetModifiedYieldPerTourismBomb(3),
+          "signed concert rewards");
+    band.RemoveTourismBombCityConvertCity();
+    check(!band.IsTourismBombConvertCity() && band.convert == -1, "negative conversion count");
+    band.AddTourismBombCityConvertCity();
+    check(!band.IsTourismBombConvertCity() && !band.convert, "offsetting conversion");
+    band.AddTourismBombCityConvertCity();
+    check(band.IsTourismBombConvertCity(), "positive conversion");
+}
+
+void activation_plots() {
+    Fixture f;
+    auto& unit = f.unit();
+    auto& rules = f.tourism;
+    auto& sight = f.sight.EditVisibility(0);
+    check(&rules.GetRockBand(unit) == &f.band() && &rules.EditRockBand(unit) == &f.band(),
+          "read and write the same band");
+    const StartingUnit recycled{0, 0, actor_id + 0x10000};
+    const StartingUnit other{1, 0, actor_id};
+    rules.bands[{0, recycled.id}].ChangeLevel(2);
+    rules.bands[{1, other.id}].ChangeLevel(3);
+    check(rules.GetRockBand(recycled).GetLevel() == 3 && rules.EditRockBand(other).GetLevel() == 4
+          && rules.GetRockBand(unit).GetLevel() == 1, "full unit ID and owner select the band");
+    for (Id i : {22, 33, 34, 43, 44, 45, 54}) {
+        f.tile(i, 1).improvement = 3;
+        if (i != 34) sight.SetGroupRevealed(visibility::combined, i, true);
+    }
+    f.sight.EditVisibility(1).SetGroupRevealed(visibility::combined, 34, true);
+    f.processor.local_player = 1;
+    rules.EditRockBand(unit).AddConcertPlot(33);
+    f.yields.plots[45].pillaged = true;
+    std::vector<ActivationPlot> found;
+    rules.VisitActivationPlot(unit, sight, nullptr, found);
+    rules.VisitActivationPlot(unit, sight, f.map.GetPlot(34), found);
+    rules.VisitActivationPlot(unit, sight, f.map.GetPlot(33), found);
+    rules.VisitActivationPlot(unit, sight, f.map.GetPlot(43), found);
+    check(ActivationPlot{-7}.index == -7 && found == std::vector{ActivationPlot{43}},
+          "only revealed and eligible plots are appended");
+    rules.GetActivationPlots(unit, found, 0);
+    check(found == std::vector{ActivationPlot{44}}, "radius zero replaces output with center");
+    rules.GetActivationPlots(unit, found, 1);
+    check(found == std::vector{ActivationPlot{44}, ActivationPlot{54}, ActivationPlot{43}},
+          "owner revelation, center then ring, skipping played and pillaged venues");
+    rules.GetActivationPlots(unit, found);
+    check(found == std::vector{ActivationPlot{22}, ActivationPlot{43}, ActivationPlot{44}, ActivationPlot{54}}
+          && !f.gameplay.calls && f.events.empty(), "full map order without draws or reports");
+    unit.citizen_name = -1;
+    rules.GetActivationPlots(unit, found);
+    check(found.empty(), "full admission required even for revealed venues");
+}
+
 void rolls() {
     Fixture f;
     auto& rules = f.tourism;
@@ -621,7 +707,9 @@ void additional_effects() {
     auto& unit = f.unit();
     f.venue();
     band.ChangeAlbumSales(12);
-    check(band.GetAlbumSales(-1, 4) == 12 && band.GetAlbumSales(0, 4) == 16, "player sales modifier");
+    f.grants.State(0).ChangeRockBandAlbumSalesModifier(4);
+    check(band.GetAlbumSales(-1, f.grants) == 12 && band.GetAlbumSales(0, f.grants) == 16
+          && band.GetAlbumSales(1, f.grants) == 12, "sales use only the live owner's modifier");
     band.AddConcertPlot(15);
     band.AddConcertPlot(15);
     check(band.GetRockBandPlayedAtPlot(15) && !band.GetRockBandPlayedAtPlot(44)
@@ -755,6 +843,52 @@ void concert_reports() {
           "local performer suppresses extra tourism amount");
 }
 
+void modified_performance() {
+    using namespace rock_band_effects;
+    Fixture f;
+    auto manager = f.manager();
+    auto& unit = f.unit();
+    auto& rules = f.tourism;
+    auto& band = rules.EditRockBand(unit);
+    auto& owner = f.grants.State(0);
+    f.venue();
+    band.Reset();
+    Preview preview{};
+    f.concert.preview = &preview;
+    auto legal = [&] { return f.concert.CanStart(manager, {}, location, false); };
+    check(!legal() && preview.result == Requirement::venue && preview.tourism == 101
+          && preview.death_percent == 37, "no improvement permission before effect");
+    AdjustTourismBombValueImprovement venue;
+    AdjustRockBandLevelImprovement level;
+    check(venue.Initialize({.amount_q8 = 10 * 256, .improvement = 3}) && venue.Apply(band)
+          && level.Initialize({.amount_q8 = 256, .improvement = 3}) && level.Apply(band)
+          && legal() && preview.tourism == 111 && preview.death_percent == 26,
+          "live venue effects change admission and preview");
+    check(venue.Remove(band) && level.Remove(band) && !legal() && preview.tourism == 101
+          && preview.death_percent == 37 && !f.gameplay.calls, "removal restores preview before draw");
+    AdjustPlayerRockBandUnitAlbumSales sales;
+    AdjustRockBandTourismBombValueTargetPeace peace;
+    AdjustTourismBombRange range;
+    AdjustYieldPerTourismBomb gold;
+    check(venue.Apply(band) && level.Apply(band)
+          && sales.Initialize({.amount_q8 = 5 * 256}) && sales.Apply(owner)
+          && peace.Initialize({.amount_q8 = 25 * 256}) && peace.Apply(band)
+          && range.Initialize({.modifier_q8 = -50 * 256, .range_q8 = 2 * 256}) && range.Apply(band)
+          && gold.Initialize({.amount_q8 = -25 * 256, .yield = 2}) && gold.Apply(band),
+          "attach player and unit bonuses");
+    rules.at_war_with_major = [](Id) { return false; };
+    ops::StartData data;
+    // Seed one draws 55, inside the improved top bucket of 56 outcomes.
+    f.concert.Start(manager, {}, data);
+    check(data.action && data.remove && f.gameplay.calls == 1 && f.gameplay.seed == 1103527590u
+          && band.sales == 10 && band.GetAlbumSales(0, f.grants) == 15
+          && owner.culture.GetTourismOn(1) == 180 * 256 && owner.culture.GetTourismOn(2) == 90 * 256
+          && owner.treasury.GetGoldBalance() == 135 * 256, "live concert applies bonuses before earned sales");
+    check(sales.Remove(owner) && band.GetAlbumSales(0, f.grants) == 10
+          && owner.culture.GetTourismOn(1) == 180 * 256 && !manager.unit.CanMove(),
+          "removing player modifier leaves earned sales and awarded tourism intact");
+}
+
 void performance() {
     Fixture f;
     auto m = f.manager();
@@ -779,7 +913,7 @@ void performance() {
     plot.owner = 1;
     f.gameplay.Initialize(0);
     f.band().sales = 10;
-    rules.sales_modifier[0] = 5;
+    f.grants.State(0).ChangeRockBandAlbumSalesModifier(5);
     f.band().peace = 25;
     check(f.band().GetModifiedTourismBombValueTargetPeace() == 25, "target peace bonus");
     data.remove = false;
@@ -834,10 +968,13 @@ int main() {
         park_operation();
         admission();
         venues();
+        band_modifiers();
+        activation_plots();
         rolls();
         band_initialization();
         additional_effects();
         concert_reports();
+        modified_performance();
         performance();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
