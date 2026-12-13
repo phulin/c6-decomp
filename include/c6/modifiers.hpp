@@ -39,6 +39,10 @@ struct ModifierObject : requirements::ModifierObject,
     virtual Object GetPrimaryObject();
     Id GetInstanceId() const;
     void SetInstanceId(Id id);
+    void CacheRequirement(const requirements::Leaf& leaf);
+    void CacheRequirementSet(const Set& set);
+    requirements::Leaf GetRequirement(const std::string& name, Id context) const;
+    Set GetRequirementSet(const std::string& name, Id context) const;
     void MarkAsOwner(Id id);
     void ClearOwner(Id id);
     const std::vector<Id>& GetOwnedModifiers() const;
@@ -51,6 +55,9 @@ struct ModifierObject : requirements::ModifierObject,
     requirements::Signal<const Object&>& GetOnDestroyed();
 private:
     requirements::Signal<const Object&> destroyed_;
+    using CacheKey = std::pair<Id, std::string>;
+    std::map<CacheKey, std::weak_ptr<requirements::SimpleRequirement>> leaves_;
+    std::map<CacheKey, std::weak_ptr<requirements::SimpleRequirementSet>> sets_;
     std::vector<Id> owned_;
     std::vector<std::pair<std::string, Id>> affected_;
 };

@@ -83,8 +83,40 @@ is no live or recorded outcome comparison for this component. No direct RNG
 draw was found in these methods. A supplied leaf or listener can have effects.
 
 The host provides initialized rule data, modifier object IDs, requirement
-lookup and caching, and game-specific tests. Object-pool allocation, the
+lookup or the system below, and game-specific tests. Object-pool allocation, the
 broader message system, save loading, type registration and text are outside
 this component. The local signal adapter delivers synchronously in subscription
 order and permits removal during delivery. Behavior under arbitrary nested
 signal traffic has no native comparison.
+
+## Definition lookup and object lifetime
+
+[RequirementSystem](functions/requirement_system.tsv) can supply the
+resolver for [dynamic modifiers](modifiers.md). Keep it alive while a
+bound modifier can resolve a new subject. The caller registers leaf and
+set factories by type, then inserts named definitions. The first definition
+with each ID wins. A leaf factory's registration hook runs only on insertion.
+The factories supply new instances for the existing initialization paths.
+
+XP2 checks the subject's cache before consulting definitions. The key
+combines the context instance ID and the exact definition name. The
+original also stores a hash of the name. The C++ map uses the full name
+directly. A live cache hit survives a definition clear. The cache on
+another subject is separate, even if both objects carry the same instance
+ID. Each successfully initialized leaf or set takes the next ID from a
+single sequence starting at 1. This assigns smaller IDs to a new set's
+newly created children. A reused member consumes no ID.
+
+Both the subject cache and the system's creation lists hold weak references.
+Temporary leaves stay alive until explicitly released in reverse order.
+Ownership queries compare context object pointers. Reference queries use
+the existing recursive ID comparisons. The [direct tests](../tests/requirement_system.cpp)
+also drive a modifier from rejected owner through subject eligibility to
+deactivation, checking that the subject and its listeners are released.
+
+Evidence comes from Linux XP2 lookup at `0x2336a40` and `0x23326e0`,
+object caching at `0x2335d50` through `0x233610f`, system methods at
+`0x2337d00` through `0x2338c5f` and weak-list pruning at `0x241dd20`
+and `0x241dd50`. These tests use synthetic registrations and objects.
+No live game comparison ran. Factory-specific failure diagnostics, loaded
+rule data and the wider game event bus remain external.

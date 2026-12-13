@@ -58,6 +58,11 @@ struct Definition {
     bool inverse = false;
     bool persistent = false;
     bool triggered = false;
+    std::string id{};
+    std::uint32_t type = 0;
+
+    [[nodiscard]] const std::string& GetId() const;
+    [[nodiscard]] std::uint32_t GetTypeId() const;
 
     [[nodiscard]] std::int32_t GetProgressWeight() const;
     [[nodiscard]] bool IsInverse() const;
@@ -126,6 +131,12 @@ private:
 
 struct SetDefinition {
     std::vector<std::string> members;
+    std::string id{};
+    std::uint32_t type = 0;
+
+    [[nodiscard]] const std::string& GetId() const;
+    [[nodiscard]] std::uint32_t GetTypeId() const;
+    [[nodiscard]] const std::vector<std::string>& GetRequirements() const;
 };
 
 // The host resolves a definition ID to an initialized, possibly shared leaf.

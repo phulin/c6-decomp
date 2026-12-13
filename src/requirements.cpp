@@ -188,7 +188,7 @@ bool SimpleRequirementSet::Initialize(const SetParameters& parameters) {
     subject_ = parameters.subject;
     members_.reserve(definition_->members.size());
     handles_.reserve(definition_->members.size());
-    for (const auto& name : definition_->members) {
+    for (const auto& name : definition_->GetRequirements()) {
         auto member = parameters.resolve(context_, subject_, name);
         if (!member) {
             member = parameters.resolve(context_, subject_, "NEVER_MET");
