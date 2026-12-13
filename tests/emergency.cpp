@@ -2,6 +2,9 @@
 
 #include "c6/found_city.hpp"
 #include "c6/stats.hpp"
+#include "c6/relations.hpp"
+#include "c6/deals.hpp"
+#include "c6/healing.hpp"
 #include "c6/turn.hpp"
 
 #include <iostream>
@@ -65,6 +68,18 @@ struct Fixture {
 void test_instance() {
     Fixture f;
     auto& e = f.active();
+    check(e.GetTarget() == 2 && e.GetType() == 7 && e.GetStartingTurn() == 10 &&
+          e.GetEndingTurn() == 17 && !e.IsExpired() && !e.IsComplete(), "instance keys and flags");
+    check(e.GetMemberPlayers() == e.members.cbegin() && e.GetMemberPlayersEnd() == e.members.cend()
+          && e.GetDataEnd() == e.GetData(0).end() && e.GetDataEnd() == e.GetData(1).begin(), "underlying vector boundaries");
+    e.strings = {"A", "B"};
+    auto copy = e.GetStringData(1);
+    e.strings[1].clear();
+    check(copy == "B" && e.GetStringData(2).empty() && e.GetStringData(~0u).empty(), "string bounds and copy");
+    for (auto compare : {Instance::HigherTopScore, Instance::HigherBottomScore}) {
+        check(compare({0, 1}, {2, -1}) && !compare({0, -1}, {2, 1}) &&
+              !compare({2, 1}, {0, 1}), "signed comparison ignores player");
+    }
     check(e.GetData(0).front() == 5 && e.GetData(1).empty(), "typed data");
     check(e.GetNumMembers() == 2 && e.ContainsPlayerID(2) && e.ContainsPlayerID(0) &&
           !e.ContainsPlayerID(3), "membership includes target");
@@ -73,10 +88,10 @@ void test_instance() {
     check(!e.IsActive(), "pending");
     e.end = 20;
     e.expired = true;
-    check(!e.IsActive(), "expired");
+    check(!e.IsActive() && e.IsExpired(), "expired");
     e.expired = false;
     e.complete = true;
-    check(!e.IsActive() && !e.IsGoalCompleted(), "completion independent of goals");
+    check(e.IsComplete() && !e.IsActive() && !e.IsGoalCompleted(), "completion independent of goals");
     e.goals.clear();
     check(e.IsGoalCompleted(), "empty goals");
     e.goals = {true, true};
@@ -94,6 +109,334 @@ void test_instance() {
     check(e.examined == std::vector<bool>({false, false, true}), "only members reset");
     f.m.TargetNeedsToLookAtEmergency(&e);
     check(!e.HasPlayerExamined(2), "target reset");
+}
+
+void test_triggers() {
+    Fixture f;
+    auto& m = f.m;
+    auto& city = f.city;
+    auto& entries = f.session.emergencies.entries;
+    f.session.current_turn = 12;
+    f.d.target_requirements = "target";
+    m.effects.requirements = [](const Instance&, Int, const std::string&) { return true; };
+    m.player_name = [](Int id) { return std::to_string(id); };
+    m.religion_name = m.player_name;
+    m.holy_city = [&](Int) { return &city; };
+    m.religion_created = [](Int id) { return id + 10; };
+    city.name = "Port";
+    Instance data;
+    m.CheckMilitaryAllianceStart(0, 2, nullptr, 7);
+    m.CheckMilitaryAllianceStart(0, 2, &city, 7);
+    check(entries.empty(), "missing city or plot");
+    city.plot_state.center = 5;
+    f.diplomacy.players[0].major = false;
+    m.CheckMilitaryAllianceStart(0, 2, &city, 7);
+    check(entries.empty(), "previous owner must be major");
+    f.diplomacy.players[0].major = true;
+    auto& prior = f.active(0, 4);
+    prior.members = {2};
+    prior.complete = true;
+    m.CheckMilitaryAllianceStart(0, 2, &city, 7);
+    check(entries.size() == 1, "completed emergency still blocks reverse start");
+    prior.expired = true;
+    m.SetMilitaryData(data, city);
+    m.CheckMilitaryAllianceStart(0, 2, &city, 7);
+    auto& e = entries.back();
+    check(e.target == 2 && e.start == 12 && data.strings == e.strings && e.GetStringData(0) == "Port" &&
+          e.GetData(0).front() == 5, "military plot and name");
+    e.data = {5, 3, 5};
+    e.goals = {false, false, false};
+    m.CheckMilitaryAllianceGoal(2, &city, 7);
+    check(!e.goals.front(), "pending goal ignored");
+    e.end = 19;
+    m.MarkMilitaryGoal(e, 1, city);
+    m.CheckMilitaryAllianceGoal(2, nullptr, 7);
+    check(!e.goals.front(), "wrong previous owner or missing city");
+    m.CheckMilitaryAllianceGoal(2, &city, 7);
+    check(e.goals == std::vector<bool>({true, false, true}), "all matching goals");
+    e.goals.assign(3, false);
+    m.MarkCityStateGoal(e, city);
+    check(e.goals.back(), "city-state goal ignores owner");
+    e.goals.assign(3, false);
+    m.CheckCityStateGoal(&city, 7);
+    check(e.goals.front(), "city-state goal");
+    e.goals.assign(3, false);
+    m.MarkReligiousGoal(e, city, 12, 12);
+    m.CheckReligiousGoal(&city, 11, 10, 7);
+    check(!e.goals.front(), "religion retained or unrelated");
+    m.CheckReligiousGoal(&city, 12, -1, 7);
+    check(e.goals.back(), "lost target religion");
+
+    entries.clear();
+    m.SetSettlementData(data, city);
+    m.CheckSettlementAllianceStart(&city, true, 7);
+    check(entries.back().target == -1 && entries.back().data == data.data && data.data_type == 0,
+          "global settlement");
+    entries.clear();
+    m.minors.insert(3);
+    m.CheckCityStateStart(3, &city, 7);
+    city.original_capital = true;
+    m.CheckCityStateStart(0, &city, 7);
+    check(entries.empty(), "original capital and owner required");
+    m.SetCityStateData(data, city);
+    m.CheckCityStateStart(3, &city, 7);
+    check(entries.back().strings == data.strings && entries.back().target == 2, "minor capital");
+    entries.clear();
+    city.key.owner = 0;
+    city.faith.previous_majority = 10;
+    m.CheckReligiousStart(&city, 10, -1, 7);
+    m.CheckReligiousStart(&city, 10, 10, 7);
+    m.CheckReligiousStart(&city, 10, 20, 7);
+    check(entries.empty(), "conversion requires a different living founder");
+    m.SetReligiousData(data, city);
+    m.CheckReligiousStart(&city, -1, 12, 7);
+    check(entries.back().target == 2 && data.strings == entries.back().strings &&
+          entries.back().GetStringData(1) == "0", "holy city conversion uses last real religion");
+    entries.clear();
+    m.SetSpyingData(data);
+    m.CheckSpyingStart(2, -1, 7);
+    check(entries.empty() && data.data.empty() && data.data_type == -1, "missing spy victim");
+    m.CheckSpyingStart(2, 0, 7);
+    check(entries.back().target == 2 && entries.back().data.empty(), "spy");
+    entries.clear();
+    for (Hash war : {0xfb189687u, 0x1f4de45u, 0x114b1c94u}) m.CheckBackstabStart(2, 1, 7, war);
+    m.CheckBackstabStart(-1, 1, 7, 0);
+    check(entries.empty(), "backstab exclusions");
+    m.SetBackstabData(data, 1);
+    m.CheckBackstabStart(2, 1, 7, 0);
+    check(entries.back().target == 2 && entries.back().GetData(1).front() == 1 &&
+          data.strings == entries.back().strings && data.strings == std::vector<std::string>{"", "", "1"},
+          "backstab victim parameters");
+    entries.clear();
+    m.CheckAidRequestStart(2, 3, 1, 1, 7);
+    f.diplomacy.players[2].alive = false;
+    m.CheckAidRequestStart(2, 4, 1, 1, 7);
+    check(entries.empty(), "half-weighted damage and living player");
+    f.diplomacy.players[2].alive = true;
+    m.SetAidData(data, 2);
+    m.CheckAidRequestStart(2, 4, 1, 1, 7);
+    check(entries.back().data == data.data && data.GetData(1).front() == 2, "aid threshold equality");
+    entries.clear();
+    c6::diplomacy::DiplomaticRelations relations(4);
+    f.players[2].player = 2;
+    m.diplomatic_relations = &relations;
+    m.military_aid_min = 8;
+    auto& pair = relations.pairs[relations.index(2, 1)];
+    pair.holder = 2;
+    pair.grievance = 7;
+    m.CheckMilitaryAidStart(1, 2, 7, 0);
+    check(entries.empty(), "low grievances");
+    pair.grievance = 8;
+    m.SetMilitaryAidData(data, 2);
+    m.CheckMilitaryAidStart(1, 2, 7, 0);
+    check(entries.back().target == 2 && entries.back().data == data.data && data.data_type == 1, "military aid");
+    entries.clear();
+    m.SetInjectionData(data);
+    m.CheckInjectionStart(7);
+    check(entries.back().target == -1 && entries.back().data.empty() && data.data_type == -1, "injected start");
+}
+
+void test_score_events() {
+    Fixture f;
+    auto& m = f.m;
+    auto& e = f.active();
+    f.session.current_turn = 14;
+    f.session.alive_majors = {0, 2};
+    ScoreRule rule{{7, 2}};
+    rule.project = 5;
+    rule.great_person = 6;
+    const auto& s = rule.score;
+    int reports = 0;
+    m.project_report = [&](Hash kind, Int owner, Int type) {
+        check(kind == 0x6a1f04b8 && type == 7 && owner == f.city.key.owner, "project report fields");
+        ++reports;
+    };
+    m.ScoreOnProjectComplete(f.city, {}, rule);
+    m.ScoreOnProjectComplete(f.city, 4, rule);
+    m.ScoreOnProjectComplete(f.city, 5, rule);
+    check(reports == 1 && !e.scores[2], "report even when target cannot score");
+    f.city.key.owner = 0;
+    m.ScoreOnProjectComplete(f.city, 5, rule);
+    m.ScoreOnGreatPersonPoints(0, 6, 3, rule);
+    m.ScoreOnGreatPersonPoints(0, 6, -1, rule);
+    m.ScoreOnGreatPersonPoints(0, 7, 2, rule);
+    check(reports == 2 && e.scores[0] == 8, "matching project and positive class points");
+
+    c6::combat::MeleeUnit a, b;
+    a.owner = 0;
+    a.combat = 10;
+    b.owner = 2;
+    c6::combat::ProposedCombat p{&a, {}, nullptr, 2};
+    m.ScoreOnAttackedEnemyCity({p, 0xc2f3d823, false}, s);
+    m.ScoreOnAttackedEnemyCity({p, 0xc2f3d823, true}, s);
+    m.ScoreOnReligionAttack({p, 0x58e7998b}, s);
+    check(e.scores[0] == 10, "city center and versus checks");
+    p.defender = &b;
+    m.ScoreOnReligionAttack({p, 0x58e7998b}, s);
+    m.ScoreOnKilledEnemy({p, 0}, s);
+    check(e.scores[0] == 12, "religious combat needs both units, defender survived");
+    b.delayed_death = true;
+    p.attacker = nullptr;
+    p.attacking_district_owner = 0;
+    m.ScoreOnKilledEnemy({p, 0}, s);
+    m.ScoreOnSacrificedUnit(a, s);
+    check(e.scores[0] == 34, "district credit and unit strength");
+    f.players[0].at_war[2] = true;
+    m.ScoreOnAtWarPerTurn(s);
+    check(e.scores[0] == 36, "war against target only");
+
+    c6::deals::Context ctx;
+    c6::deals::Instance deal(ctx, 0, 2);
+    deal.items.emplace_back(std::make_unique<c6::deals::Gold>(ctx, 0, 2, 0, 3));
+    deal.items.emplace_back(std::make_unique<c6::deals::Gold>(ctx, 0, 2, 5, 4));
+    m.ScoreOnGoldPerTurn(0, 2, deal, s);
+    m.ScoreOnGoldFromDeal(0, 2, deal, s);
+    check(e.scores[0] == 36, "nongift ignored");
+    deal.SetIsGift(true);
+    m.ScoreOnGoldFromDeal(1, 3, deal, s);
+    check(e.scores[0] == 42, "lump gift uses item endpoints");
+    m.ScoreOnGoldPerTurn(0, 2, deal, s);
+    check(e.scores[0] == 66, "gift capped to remaining turns");
+    m.ScoreOnGoldPerTurnReneged(1, 2, *deal.items.back(), s);
+    m.ScoreOnGoldPerTurnReneged(0, 2, *deal.items.front(), s);
+    check(e.scores[0] == 66, "wrong sender and instant gift ignored");
+    f.session.current_turn = 15;
+    m.ScoreOnGoldPerTurnReneged(0, 2, *deal.items.back(), s);
+    check(e.scores[0] == 50, "subtract remaining turns at cancellation");
+
+    c6::movement::Unit unit{};
+    unit.religion = 1;
+    c6::skip_turn::Operations live, dead;
+    dead.delayed_death = true;
+    m.units[0] = std::vector<UnitView>{{unit, live}, {unit, dead}, {unit, live}};
+    m.units.try_emplace(2);
+    m.owning_city = [&](c6::PlotCoord) { return &f.city; };
+    m.ScoreOnReligionInEnemyTerritory(s);
+    check(e.scores[0] == 54, "each live religious unit at goal city");
+    Events events;
+    m.events = &events;
+    rule.religious = rule.religious_units = rule.gold = rule.war = true;
+    rule.sacrifice = rule.religion_attack = rule.killed = rule.city_attack = true;
+    m.score_rules.push_back(rule);
+    m.AttachScoreListeners();
+    events.turn.Emit(15);
+    check(e.scores[0] == 64, "two independent religion subscriptions, one war");
+    events.gift.Emit(0, 2, deal);
+    events.reneged.Emit(0, 2, *deal.items.back());
+    events.points.Emit(0, 6, 3 * 256 + 255, 0);
+    events.project.Emit(f.city, 5);
+    events.sacrificed.Emit(a);
+    events.combat.Emit({p, 0});
+    check(e.scores[0] == 100 && reports == 3, "gift and refund, Q8 points, project, strength and kill listeners");
+}
+
+void test_listeners() {
+    Fixture f;
+    auto& m = f.m;
+    auto& entries = f.session.emergencies.entries;
+    Events events;
+    f.active();
+    m.Initialize(nullptr);
+    m.Uninitialize();
+    m.enabled = false;
+    m.Initialize(&events);
+    check(entries.size() == 1 && events.turn.Empty(), "null parent and disabled capability");
+    m.enabled = true;
+    f.d.trigger = f.d.goal_trigger = 0x61a4d669;
+    f.d.target_requirements = "target";
+    f.city.plot_state.center = 5;
+    m.effects.requirements = [](const Instance&, Int, const std::string&) { return true; };
+    m.definitions[8] = f.d;
+    m.definitions[8].trigger = 0x63e0b202;
+    m.definitions[8].goal_trigger = 0;
+    ScoreRule rule{{7, 3}};
+    rule.military = true;
+    ScoreRule buildings_rule{{7, 1}}, districts_rule{{7, 2}};
+    buildings_rule.building = ScoreSource{7, 1, 1};
+    districts_rule.district = ScoreSource{7, 2, 1};
+    m.score_rules = {rule, buildings_rule, districts_rule};
+    m.Initialize(&events);
+    check(entries.empty() && !events.occupied.Empty() && !events.damage.Empty() &&
+          !events.turn.Empty() && !events.destroyed.Empty() && !events.player_turn.Empty(),
+          "initialize clears history and binds signals");
+    m.OnOccupation(0, f.city, 7);
+    m.OnDamage(2, 0, 4, 0, 8);
+    check(entries.size() == 2 && entries.front().target == 2 && entries.back().type == 8, "start callbacks");
+    m.Reset();
+    events.occupied.Emit(0, &f.city);
+    events.damage.Emit(99, 2, 0, 4, 0);
+    check(entries.size() == 2, "events start emergencies");
+    auto& e = f.active();
+    m.OnOccupationGoal(2, &f.city, 7);
+    check(e.goals[0], "goal callback");
+    e.goals[0] = false;
+    events.occupied.Emit(2, &f.city);
+    check(e.goals[0], "goal follows start");
+    m.signals.emplace_front(0, e, start_event);
+    int reports = 0;
+    m.effects.report = [&](Hash, Int, Int, Int) { ++reports; };
+    m.OnTurnStarted(0);
+    events.player_turn.Emit(0);
+    check(reports == 4, "one player listener after reset");
+
+    f.session.alive_majors = {0, 2};
+    c6::score::Player empire, empty;
+    c6::CityBuildings buildings{{{}, {1}}};
+    c6::score::CityView views[]{{f.city.city, buildings}};
+    c6::score::District districts[]{{1, true, true}};
+    empire.cities = views;
+    empire.districts = districts;
+    m.scores = {{0, &empire}, {2, &empty}};
+    c6::movement::Unit unit{};
+    unit.combat = 1;
+    c6::skip_turn::Operations live;
+    m.units[0] = std::vector<UnitView>{{unit, live}};
+    m.units.try_emplace(2);
+    m.plot_owner = [](c6::PlotCoord) { return 2; };
+    m.OnMilitaryTurn(rule.score, 0);
+    m.OnBuildingTurn(*buildings_rule.building, 0);
+    m.OnDistrictTurn(*districts_rule.district, 0);
+    check(e.scores[0] == 6, "three direct callbacks");
+    events.turn.Emit(14);
+    check(e.scores[0] == 12, "three turn subscriptions after reset");
+    m.DetachScoreListeners();
+    check(events.turn.Empty() && !events.occupied.Empty(), "only score handles removed");
+    m.AttachScoreListeners();
+    events.turn.Emit(15);
+    check(e.scores[0] == 18, "reattached once");
+    m.Uninitialize();
+    check(events.turn.Empty() && events.occupied.Empty() && events.damage.Empty() &&
+          events.destroyed.Empty() && events.player_turn.Empty() && !entries.empty(),
+          "disconnect retains emergency state");
+    f.session.emergencies.evaluating.emplace_back();
+    m.Reset();
+    check(entries.empty() && m.signals.empty() && f.session.emergencies.evaluating.empty(),
+          "reset clears both stores and signal queue");
+
+    m.Uninitialize();
+    m.score_rules.clear();
+    m.definitions.clear();
+    const Hash starts[] = {0xa4fb4f0f, 0x193aa34e, 0x7088855a, 0x48ed2676, 0xf4a7407b,
+                           0x6134199e, 0xb8f3b387, 0x4822d7a8, 0x9a428a94};
+    const Hash goals[] = {0xbbceab76, 0x7088855a, 0xda9861cd};
+    for (int i = 0; i < 9; ++i) {
+        m.definitions[i].trigger = starts[i];
+        m.definitions[i].goal_trigger = i < 3 ? goals[i] : 0;
+        m.definitions[i].target_requirements = "target";
+    }
+    m.Initialize(&events);
+    check(!events.built.Empty() && !events.captured.Empty() && !events.converted.Empty() &&
+          !events.spying.Empty() && !events.external_start.Empty() && !events.declaration.Empty() &&
+          !events.congress.Empty() && !events.turn.Empty() && !events.liberated.Empty(),
+          "remaining trigger and goal channels");
+    events.built.Emit(&f.city, true);
+    events.congress.Emit();
+    events.turn.Emit(19);
+    check(entries.size() == 3 && entries.front().type == 0 && entries.back().type == 8,
+          "independent settlement, Congress and world turn starts");
+    m.Uninitialize();
+    check(events.turn.Empty() && events.converted.Empty() && events.declaration.Empty(),
+          "all handles detached");
 }
 
 void test_start() {
@@ -610,6 +953,9 @@ void test_sources() {
 int main() {
     try {
         test_instance();
+        test_triggers();
+        test_score_events();
+        test_listeners();
         test_start();
         test_history();
         test_confirm_fill();

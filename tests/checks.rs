@@ -115,6 +115,7 @@ cpp_checks!(discovery);
 cpp_checks!(heroes);
 cpp_checks!(fallout);
 cpp_checks!(emergency);
+cpp_checks!(emergency_requirements);
 cpp_checks!(turn);
 cpp_checks!(messages);
 cpp_checks!(initialization);

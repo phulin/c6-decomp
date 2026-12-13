@@ -2,6 +2,9 @@
 
 #include "c6/city_transfer.hpp"
 #include "c6/stats.hpp"
+#include "c6/relations.hpp"
+#include "c6/deals.hpp"
+#include "c6/healing.hpp"
 #include "c6/fortify.hpp"
 
 #include <algorithm>
@@ -10,10 +13,11 @@
 
 namespace c6::congress {
 namespace {
-std::vector<Int> ranked(const Emergency& e) {
+template<class Compare>
+std::vector<Int> ranked(const Emergency& e, Compare compare) {
     std::vector<Int> order;
     for (auto id : e.members) if (e.scores.at(id) > 0) order.push_back(id);
-    const auto higher = [&](Int a, Int b) { return e.scores[a] > e.scores[b]; };
+    const auto higher = [&](Int a, Int b) { return compare({a, e.scores[a]}, {b, e.scores[b]}); };
     // The order of ties is observable at either bracket boundary. At most
     // 64 members participate. XP2 partitions spans above 32 before the
     // stable insertion pass, sampling nine scores for spans above 41.
@@ -171,9 +175,70 @@ Emergency& EmergencyStore::operator[](std::pair<Int, Int> key) {
     return e;
 }
 
+// Linux XP2 RVA 0x206dd30
+std::span<const Hash>::iterator Emergency::GetDataEnd() const {
+    return std::span<const Hash>{data}.end();
+}
+
+// Linux XP2 RVA 0x206dd50
+Int Emergency::GetTarget() const {
+    return target;
+}
+
+// Linux XP2 RVA 0x208e950
+bool Emergency::IsComplete() const {
+    return complete;
+}
+
+// Linux XP2 RVA 0x208e960
+Int Emergency::GetType() const {
+    return type;
+}
+
+// Linux XP2 RVA 0x2427f30
+std::vector<Int>::const_iterator Emergency::GetMemberPlayersEnd() const {
+    return members.end();
+}
+
+// Linux XP2 RVA 0x272eb70
+std::string Emergency::GetStringData(Hash index) const {
+    return index < strings.size() ? strings[index] : std::string{};
+}
+
+// Linux XP2 RVA 0x2930a00
+std::vector<Int>::const_iterator Emergency::GetMemberPlayers() const {
+    return members.begin();
+}
+
+// Linux XP2 RVA 0x2939630
+Int Emergency::GetStartingTurn() const {
+    return start;
+}
+
+// Linux XP2 RVA 0x2c4f5c0
+bool Emergency::IsExpired() const {
+    return expired;
+}
+
+// Linux XP2 RVA 0x2c4f800
+Int Emergency::GetEndingTurn() const {
+    return end;
+}
+
+// Linux XP2 RVA 0x29379b0
+bool Emergency::HigherTopScore(ScoreEntry a, ScoreEntry b) {
+    return a.second > b.second;
+}
+
+// Linux XP2 RVA 0x2938290
+bool Emergency::HigherBottomScore(ScoreEntry a, ScoreEntry b) {
+    return a.second > b.second;
+}
+
 // Linux XP2 RVA 0x206dd10
 std::span<const Hash> Emergency::GetData(Int kind) const {
-    return data_type == kind ? std::span<const Hash>{data} : std::span<const Hash>{};
+    const std::span<const Hash> range{data};
+    return data_type == kind ? range : range.last(0);
 }
 
 // Linux XP2 RVA 0x292e7d0
@@ -233,14 +298,14 @@ bool Emergency::IsPlayerInFirstPlace(Int player) const {
 
 // Linux XP2 RVA 0x2930ad0
 bool Emergency::IsPlayerInTopScoreBracket(Int player) const {
-    const auto order = ranked(*this);
+    const auto order = ranked(*this, HigherTopScore);
     auto it = std::ranges::find(order, player);
     return it != order.end() && static_cast<std::size_t>(it - order.begin()) <= order.size() / 4;
 }
 
 // Linux XP2 RVA 0x2930c30
 bool Emergency::IsPlayerInBottomScoreBracket(Int player) const {
-    const auto order = ranked(*this);
+    const auto order = ranked(*this, HigherBottomScore);
     auto it = std::ranges::find(order, player);
     const auto rank = static_cast<std::size_t>(it - order.begin());
     return it != order.end() && rank > order.size() / 4 && rank <= order.size() / 2;
@@ -344,7 +409,18 @@ Manager::Manager(congress::Manager& session, diplomacy::Manager& game)
     session.emergency_manager = this;
 }
 
+namespace {
+void disconnect(std::vector<requirements::Unsubscribe>& handles) {
+    for (auto& handle : handles) if (handle) handle();
+    handles.clear();
+}
+} // namespace
+
 Manager::~Manager() {
+    disconnect(triggers);
+    disconnect(score_handles);
+    if (destroyed) destroyed();
+    if (player_turn) player_turn();
     congress.emergency_manager = nullptr;
 }
 
@@ -612,6 +688,7 @@ void Manager::ApplyEmergency(Instance* e) {
         }
     }
     if (effects.dispatch) effects.dispatch(Signal::started, *e);
+    if (events) events->started.Emit(e->target, e->type, e->start);
     for (auto id : e->members) {
         if (human(*this, id)) signals.emplace_front(id, *e, start_event);
         if (auto it = stats.find(id); it != stats.end()) it->second->ChangeEmergenciesJoined(1);
@@ -644,6 +721,7 @@ void Manager::RemoveEmergency(Instance* e, bool success, Int turn) {
     e->complete = true;
     e->end = difference(turn, 1);
     if (effects.dispatch) effects.dispatch(Signal::ended, *e);
+    if (events) events->ended.Emit(e->target, e->type, e->start);
     for (auto id : e->members) {
         if (human(*this, id)) signals.emplace_front(id, *e, member_end);
     }
@@ -743,6 +821,504 @@ void Manager::DoTurn(Int turn) {
 void Manager::ApplyFunctionToMatchingEmergencies(Int type, const std::function<void(Instance&)>& fn) {
     for (auto& e : congress.emergencies.entries)
         if (!e.goals.empty() && e.type == type && !e.complete && e.end != -1) fn(e);
+}
+
+namespace {
+void set_plot(Instance& e, const City& city) {
+    e.data = {static_cast<Hash>(city.plot_state.center)};
+    e.data_type = 0;
+}
+
+void mark_plots(Instance& e, const City& city) {
+    const auto plots = e.GetData(0);
+    for (std::size_t i = 0; i < plots.size(); ++i)
+        if (plots[i] == static_cast<Hash>(city.plot_state.center)) e.goals.at(i) = true;
+}
+} // namespace
+
+// Linux XP2 RVA 0x2930f20
+void Manager::CheckMilitaryAllianceStart(Int previous, Int owner, const City* city, Int type) {
+    if (!city || city->plot_state.center == -1) return;
+    const auto player = diplomacy.players.find(previous);
+    if (player == diplomacy.players.end() || !player->second.major) return;
+    std::vector<const Instance*> current;
+    congress.emergencies.GetPlayersEmergencies(current, owner);
+    for (const auto* e : current)
+        if (e->target == previous && previous != owner) return;
+    StartEmergency(owner, type, congress.current_turn, [&](Instance& e) { SetMilitaryData(e, *city); });
+}
+
+// Linux XP2 RVA 0x2935a70
+void Manager::SetMilitaryData(Instance& e, const City& city) {
+    set_plot(e, city);
+    e.strings = {city.name};
+}
+
+// Linux XP2 RVA 0x2931060
+void Manager::CheckSettlementAllianceStart(const City* city, bool, Int type) {
+    if (city && city->plot_state.center != -1)
+        StartEmergency(-1, type, congress.current_turn, [&](Instance& e) { SetSettlementData(e, *city); });
+}
+
+// Linux XP2 RVA 0x2935bd0
+void Manager::SetSettlementData(Instance& e, const City& city) {
+    set_plot(e, city);
+}
+
+// Linux XP2 RVA 0x29310f0
+void Manager::CheckCityStateStart(Int previous, const City* city, Int type) {
+    if (!city || city->plot_state.center == -1 || !city->original_capital ||
+        city->identity.original_owner != previous || !minors.contains(previous)) return;
+    StartEmergency(city->key.owner, type, congress.current_turn, [&](Instance& e) { SetCityStateData(e, *city); });
+}
+
+// Linux XP2 RVA 0x2935d00
+void Manager::SetCityStateData(Instance& e, const City& city) {
+    set_plot(e, city);
+    e.strings = {city.name};
+}
+
+// Linux XP2 RVA 0x29311c0
+void Manager::CheckReligiousStart(const City* city, Int, Int next, Int type) {
+    if (!city || city->plot_state.center == -1 || next == -1 || city->faith.previous_majority == -1) return;
+    const auto owner = city->key.owner;
+    if (holy_city(owner) != city || religion_created(owner) != city->faith.previous_majority ||
+        city->faith.previous_majority == next || religion_created(owner) == next) return;
+    for (auto id : congress.alive_majors) {
+        if (religion_created(id) != next) continue;
+        if (id != owner && id != -1)
+            StartEmergency(id, type, congress.current_turn, [&](Instance& e) { SetReligiousData(e, *city); });
+        break;
+    }
+}
+
+// Linux XP2 RVA 0x2935e60
+void Manager::SetReligiousData(Instance& e, const City& city) {
+    set_plot(e, city);
+    e.strings = {city.name, religion_name(city.key.owner)};
+}
+
+// Linux XP2 RVA 0x2931380
+void Manager::CheckSpyingStart(Int spy, Int victim, Int type) {
+    if (!diplomacy.players.contains(spy) || !diplomacy.players.contains(victim)) return;
+    StartEmergency(spy, type, congress.current_turn, [&](Instance& e) { SetSpyingData(e); });
+}
+
+// Linux XP2 RVA 0x2936000
+void Manager::SetSpyingData(Instance& e) {
+    e.data.clear();
+    e.data_type = -1;
+}
+
+// Linux XP2 RVA 0x2931470
+void Manager::CheckBackstabStart(Int attacker, Int victim, Int type, Hash war) {
+    if (!diplomacy.players.contains(attacker) || !diplomacy.players.contains(victim) ||
+        war == 0xfb189687 || war == 0x1f4de45 || war == 0x114b1c94) return;
+    StartEmergency(attacker, type, congress.current_turn, [&](Instance& e) { SetBackstabData(e, victim); });
+}
+
+// Linux XP2 RVA 0x29361c0
+void Manager::SetBackstabData(Instance& e, Int victim) {
+    e.data = {static_cast<Hash>(victim)};
+    e.data_type = 1;
+    e.strings = {"", "", player_name(victim)};
+}
+
+// Linux XP2 RVA 0x2931520
+void Manager::CheckAidRequestStart(Int player, Hash first, Hash second, Hash third, Int type) {
+    auto it = diplomacy.players.find(player);
+    if (it == diplomacy.players.end() || !it->second.major || !it->second.alive) return;
+    if (aid_damage_min > first * 0.5 + second + third) return;
+    StartEmergency(player, type, congress.current_turn, [&](Instance& e) { SetAidData(e, player); });
+}
+
+// Linux XP2 RVA 0x2936330
+void Manager::SetAidData(Instance& e, Int player) {
+    e.data = {static_cast<Hash>(player)};
+    e.data_type = 1;
+}
+
+// Linux XP2 RVA 0x2931630
+void Manager::CheckMilitaryAidStart(Int attacker, Int victim, Int type, Hash) {
+    if (!diplomacy.players.at(attacker).major || !diplomacy.players.at(victim).major) return;
+    if (!diplomatic_relations || !military_aid_min)
+        throw std::logic_error("military aid requires diplomatic relations and grievance threshold");
+    if (relations.at(victim)->GetGrievancesFromPlayer(attacker, *diplomatic_relations) < *military_aid_min) return;
+    StartEmergency(victim, type, congress.current_turn, [&](Instance& e) { SetMilitaryAidData(e, victim); });
+}
+
+// Linux XP2 RVA 0x2936450
+void Manager::SetMilitaryAidData(Instance& e, Int victim) {
+    e.data = {static_cast<Hash>(victim)};
+    e.data_type = 1;
+}
+
+// Linux XP2 RVA 0x2931710
+void Manager::CheckInjectionStart(Int type) {
+    StartEmergency(-1, type, congress.current_turn, [&](Instance& e) { SetInjectionData(e); });
+}
+
+// Linux XP2 RVA 0x2936550
+void Manager::SetInjectionData(Instance& e) {
+    e.data.clear();
+    e.data_type = -1;
+}
+
+// Linux XP2 RVA 0x2931780
+void Manager::CheckMilitaryAllianceGoal(Int previous, const City* city, Int type) {
+    if (city) ApplyFunctionToMatchingEmergencies(type, [&](Instance& e) { MarkMilitaryGoal(e, previous, *city); });
+}
+
+// Linux XP2 RVA 0x2936640
+void Manager::MarkMilitaryGoal(Instance& e, Int previous, const City& city) {
+    if (e.target == previous) mark_plots(e, city);
+}
+
+// Linux XP2 RVA 0x2931800
+void Manager::CheckCityStateGoal(const City* city, Int type) {
+    if (city) ApplyFunctionToMatchingEmergencies(type, [&](Instance& e) { MarkCityStateGoal(e, *city); });
+}
+
+// Linux XP2 RVA 0x2936790
+void Manager::MarkCityStateGoal(Instance& e, const City& city) {
+    mark_plots(e, city);
+}
+
+// Linux XP2 RVA 0x2931880
+void Manager::CheckReligiousGoal(const City* city, Int previous, Int next, Int type) {
+    if (city) ApplyFunctionToMatchingEmergencies(type, [&](Instance& e) {
+        MarkReligiousGoal(e, *city, previous, next);
+    });
+}
+
+// Linux XP2 RVA 0x29368d0
+void Manager::MarkReligiousGoal(Instance& e, const City& city, Int previous, Int next) {
+    const auto religion = religion_created(e.target);
+    if (previous == religion && next != religion) mark_plots(e, city);
+}
+
+// Linux XP2 RVA 0x292a6a0
+void Manager::Initialize(Events* parent) {
+    events = parent;
+    if (!events || !enabled) return;
+    // The normal entry path calls Uninitialize before rebinding. Clear old
+    // local handles too if the host has supplied a new parent directly.
+    disconnect(triggers);
+    if (destroyed) destroyed();
+    if (player_turn) player_turn();
+    disconnect(score_handles);
+    triggers.resize(definitions.size() * 2);
+    std::size_t index = 0;
+    for (const auto& [id, def] : definitions) {
+        const Int type = id;
+        auto& start = triggers[index++];
+        auto& goal = triggers[index++];
+        switch (def.trigger) {
+        case occupation:
+            start = events->occupied.Subscribe([this, type](Int previous, const City* city) {
+                OnOccupation(previous, *city, type);
+            });
+            break;
+        case 0xa4fb4f0f:
+            start = events->built.Subscribe([this, type](const City* city, bool) {
+                CheckSettlementAllianceStart(city, false, type);
+            });
+            break;
+        case capture:
+            start = events->captured.Subscribe([this, type](Int previous, const City* city) {
+                CheckCityStateStart(previous, city, type);
+            });
+            break;
+        case religious:
+            start = events->converted.Subscribe([this, type](const City* city, Int previous, Int next) {
+                CheckReligiousStart(city, previous, next, type);
+            });
+            break;
+        case 0x48ed2676:
+            start = events->spying.Subscribe([this, type](Int spy, Int victim) {
+                CheckSpyingStart(spy, victim, type);
+            });
+            break;
+        case 0xf4a7407b:
+            start = events->external_start.Subscribe([this, type](Int player) { external_start(player, type); });
+            break;
+        case 0x6134199e:
+            start = events->declaration.Subscribe([this, type](Int a, Int b, Hash war, bool) {
+                CheckBackstabStart(a, b, type, war);
+            });
+            break;
+        case 0x63e0b202:
+            start = events->damage.Subscribe([this, type](Hash, Int id, Hash a, Hash b, Hash c) {
+                OnDamage(id, a, b, c, type);
+            });
+            break;
+        case 0xb8f3b387:
+            start = events->congress.Subscribe([this, type] { CheckInjectionStart(type); });
+            break;
+        case 0x4822d7a8:
+            start = events->declaration.Subscribe([this, type](Int a, Int b, Hash war, bool) {
+                CheckMilitaryAidStart(a, b, type, war);
+            });
+            break;
+        case 0x9a428a94:
+            start = events->turn.Subscribe([this, type](Hash) { CheckInjectionStart(type); });
+            break;
+        }
+        switch (def.goal_trigger) {
+        case occupation:
+            goal = events->occupied.Subscribe([this, type](Int previous, const City* city) {
+                OnOccupationGoal(previous, city, type);
+            });
+            break;
+        case 0xbbceab76:
+            goal = events->liberated.Subscribe([this, type](Int, const City* city) { CheckCityStateGoal(city, type); });
+            break;
+        case religious:
+            goal = events->converted.Subscribe([this, type](const City* city, Int previous, Int next) {
+                CheckReligiousGoal(city, previous, next, type);
+            });
+            break;
+        case religious_goal:
+            goal = events->turn.Subscribe([this, type](Hash turn) {
+                CheckNewReligiousGoal(type, turn, congress.current_turn);
+            });
+            break;
+        }
+    }
+    AttachScoreListeners();
+    destroyed = events->destroyed.Subscribe([this](Int player) { OnPlayerDestroyed(player); });
+    player_turn = events->player_turn.Subscribe([this](Int player) { OnTurnStarted(player); });
+    congress.emergencies.entries.clear();
+    congress.emergencies.evaluating.clear();
+    signals.clear();
+}
+
+// Linux XP2 RVA 0x29339e0
+void Manager::OnOccupation(Int previous, const City& city, Int type) {
+    CheckMilitaryAllianceStart(previous, city.key.owner, &city, type);
+}
+
+// Linux XP2 RVA 0x2934050
+void Manager::OnDamage(Int player, Hash a, Hash b, Hash c, Int type) {
+    CheckAidRequestStart(player, a, b, c, type);
+}
+
+// Linux XP2 RVA 0x29343d0
+void Manager::OnOccupationGoal(Int previous, const City* city, Int type) {
+    CheckMilitaryAllianceGoal(previous, city, type);
+}
+
+// Linux XP2 RVA 0x2934840
+void Manager::OnTurnStarted(Int player) {
+    OnPlayerTurnStarted(player);
+}
+
+// Linux XP2 RVA 0x292c000
+void Manager::Uninitialize() {
+    if (!events) {
+        disconnect(triggers);
+        return;
+    }
+    if (!enabled) return;
+    disconnect(triggers);
+    DetachScoreListeners();
+    if (destroyed) destroyed();
+    if (player_turn) player_turn();
+    destroyed = player_turn = {};
+}
+
+// Linux XP2 RVA 0x292c440
+void Manager::Reset() {
+    auto* parent = events;
+    Uninitialize();
+    Initialize(parent);
+}
+
+// Linux XP2 RVA 0x292c1b0
+void Manager::DetachScoreListeners() {
+    disconnect(score_handles);
+}
+
+namespace {
+Int gift_turns(const Manager& m, Int from, Int to, Int type, Int duration) {
+    Int remaining = 0;
+    for (const auto& e : m.congress.emergencies.entries) {
+        if (!e.complete && e.end != -1 && e.type == type && e.ContainsPlayerID(from) &&
+            e.target != from && e.target == to) remaining = e.GetTurnsRemaining(m.congress.current_turn);
+    }
+    return std::min(remaining, duration);
+}
+} // namespace
+
+// Linux XP2 RVA 0x2931fe0
+void Manager::ScoreOnProjectComplete(const City& city, std::optional<Hash> project, const ScoreRule& rule) {
+    if (!project || project != rule.project) return;
+    ChangePlayerScore(city.key.owner, rule.score.type, rule.score.amount);
+    if (project_report) project_report(0x6a1f04b8, city.key.owner, rule.score.type);
+}
+
+// Linux XP2 RVA 0x2932290
+void Manager::ScoreOnAttackedEnemyCity(const CombatResult& result, const ScoreSource& source) {
+    if (result.versus != 0xc2f3d823 || !result.city_center) return;
+    const auto& p = result.participants;
+    ChangePlayerScore(p.attacker->owner, p.defending_district_owner.value(), source.type, source.amount);
+}
+
+// Linux XP2 RVA 0x2932330
+void Manager::ScoreOnKilledEnemy(const CombatResult& result, const ScoreSource& source) {
+    const auto& p = result.participants;
+    const auto owner = p.attacker ? p.attacker->owner : p.attacking_district_owner.value();
+    if (p.defender && p.defender->delayed_death)
+        ChangePlayerScore(owner, p.defender->owner, source.type, source.amount);
+}
+
+// Linux XP2 RVA 0x29323f0
+void Manager::ScoreOnReligionAttack(const CombatResult& result, const ScoreSource& source) {
+    const auto& p = result.participants;
+    if (result.versus == 0x58e7998b && p.attacker && p.defender)
+        ChangePlayerScore(p.attacker->owner, p.defender->owner, source.type, source.amount);
+}
+
+// Linux XP2 RVA 0x2932490
+void Manager::ScoreOnReligionInEnemyTerritory(const ScoreSource& source) {
+    for (auto player : congress.alive_majors) {
+        for (auto target : congress.alive_majors) {
+            if (player == target) continue;
+            for (const auto& view : units.at(player)) {
+                if (view.unit.religion == -1 || view.operations.IsDelayedDeath()) continue;
+                const auto* owner = owning_city(view.operations.location);
+                for (auto& e : congress.emergencies.entries) {
+                    if (e.complete || e.end == -1 || e.type != source.type ||
+                        !e.ContainsPlayerID(player) || e.target != target) continue;
+                    auto plots = e.GetData(0);
+                    if (plots.empty()) continue;
+                    const auto* city = city_at(plots.front());
+                    if (city && owner && city->key == owner->key)
+                        e.scores.at(player) = sum(e.scores.at(player), source.amount);
+                }
+            }
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2932790
+void Manager::ScoreOnGoldPerTurn(Int from, Int to, const deals::Instance& deal, const ScoreSource& source) {
+    if (!deal.IsGift()) return;
+    for (const auto& item : deal.GetItems()) {
+        if (item->GetType() != deals::Gold::type || item->GetDuration() <= 0) continue;
+        const auto n = gift_turns(*this, from, to, source.type, item->GetDuration());
+        ChangePlayerScore(item->GetFromPlayer(), item->GetToPlayer(), source.type,
+                          product(product(source.amount, n), item->GetAmount()));
+    }
+}
+
+// Linux XP2 RVA 0x29329a0
+void Manager::ScoreOnGoldPerTurnReneged(Int from, Int to, const deals::Item& item, const ScoreSource& source) {
+    if (item.GetFromPlayer() != from || item.GetToPlayer() != to ||
+        item.GetType() != deals::Gold::type || item.GetDuration() <= 0) return;
+    const auto n = gift_turns(*this, from, to, source.type, item.GetDuration());
+    ChangePlayerScore(from, to, source.type, product(product(difference(0, n), source.amount), item.GetAmount()));
+}
+
+// Linux XP2 RVA 0x2932b20
+void Manager::ScoreOnGoldFromDeal(Int, Int, const deals::Instance& deal, const ScoreSource& source) {
+    if (!deal.IsGift()) return;
+    for (const auto& item : deal.GetItems())
+        if (item->GetType() == deals::Gold::type && item->GetDuration() == 0)
+            ChangePlayerScore(item->GetFromPlayer(), item->GetToPlayer(), source.type,
+                              product(item->GetAmount(), source.amount));
+}
+
+// Linux XP2 RVA 0x2932ee0
+void Manager::ScoreOnAtWarPerTurn(const ScoreSource& source) {
+    for (auto player : congress.alive_majors)
+        for (auto target : congress.alive_majors)
+            if (player != target && relations.at(player)->at_war.at(target))
+                change_score(*this, player, target, source.type, source.amount);
+}
+
+// Linux XP2 RVA 0x29330f0
+void Manager::ScoreOnSacrificedUnit(const combat::MeleeUnit& unit, const ScoreSource& source) {
+    ChangePlayerScore(unit.owner, source.type, product(unit.GetCombat(true), source.amount));
+}
+
+// Linux XP2 RVA 0x2933150
+void Manager::ScoreOnGreatPersonPoints(Int player, std::optional<Hash> kind, Int amount, const ScoreRule& rule) {
+    if (amount > 0 && kind && kind == rule.great_person)
+        ChangePlayerScore(player, rule.score.type, product(amount, rule.score.amount));
+}
+
+// Linux XP2 RVA 0x292b4b0
+void Manager::AttachScoreListeners() {
+    for (const auto& rule : score_rules) {
+        const auto& score = rule.score;
+        auto& handles = score_handles;
+        if (rule.project) handles.push_back(events->project.Subscribe([this, &rule](const City& city, auto project) {
+            ScoreOnProjectComplete(city, project, rule);
+        }));
+        if (rule.military) handles.push_back(events->turn.Subscribe([this, &score](Hash turn) {
+            OnMilitaryTurn(score, turn);
+        }));
+        if (rule.religious_units) handles.push_back(events->turn.Subscribe([this, &score](Hash) {
+            ScoreOnReligionInEnemyTerritory(score);
+        }));
+        if (rule.gold) {
+            handles.push_back(events->gift.Subscribe([this, &score](Int a, Int b, const deals::Instance& deal) {
+                ScoreOnGoldPerTurn(a, b, deal, score);
+            }));
+            handles.push_back(events->gift.Subscribe([this, &score](Int a, Int b, const deals::Instance& deal) {
+                ScoreOnGoldFromDeal(a, b, deal, score);
+            }));
+            handles.push_back(events->reneged.Subscribe([this, &score](Int a, Int b, const deals::Item& item) {
+                ScoreOnGoldPerTurnReneged(a, b, item, score);
+            }));
+        }
+        if (rule.killed) handles.push_back(events->combat.Subscribe([this, &score](const CombatResult& result) {
+            ScoreOnKilledEnemy(result, score);
+        }));
+        if (rule.city_attack) handles.push_back(events->combat.Subscribe([this, &score](const CombatResult& result) {
+            ScoreOnAttackedEnemyCity(result, score);
+        }));
+        if (rule.religion_attack) handles.push_back(events->combat.Subscribe([this, &score](const CombatResult& result) {
+            ScoreOnReligionAttack(result, score);
+        }));
+        if (rule.favor) handles.push_back(events->turn.Subscribe([this, &score](Hash) { ScoreOnFavorPerTurn(score); }));
+        if (rule.co2) handles.push_back(events->turn.Subscribe([this, &score](Hash) {
+            ScoreOnCO2PerTurn(score, worst_last_turn());
+        }));
+        if (rule.great_person) handles.push_back(events->points.Subscribe([this, &rule](Int id, auto kind, Int gain, Int) {
+            ScoreOnGreatPersonPoints(id, kind, gain >> 8, rule);
+        }));
+        if (rule.building) handles.push_back(events->turn.Subscribe([this, &rule](Hash turn) {
+            OnBuildingTurn(*rule.building, turn);
+        }));
+        if (rule.district) handles.push_back(events->turn.Subscribe([this, &rule](Hash turn) {
+            OnDistrictTurn(*rule.district, turn);
+        }));
+        if (rule.religious) handles.push_back(events->turn.Subscribe([this, &score](Hash) {
+            ScoreOnReligionInEnemyTerritory(score);
+        }));
+        if (rule.war) handles.push_back(events->turn.Subscribe([this, &score](Hash) { ScoreOnAtWarPerTurn(score); }));
+        if (rule.bad_co2) handles.push_back(events->turn.Subscribe([this, &score](Hash) { ScoreOnBadCO2PerTurn(score); }));
+        if (rule.sacrifice) handles.push_back(events->sacrificed.Subscribe([this, &score](const combat::MeleeUnit& unit) {
+            ScoreOnSacrificedUnit(unit, score);
+        }));
+    }
+}
+
+// Linux XP2 RVA 0x2934a10
+void Manager::OnMilitaryTurn(const ScoreSource& source, Hash) {
+    ScoreOnMilitaryInEnemyTerritory(source, units, plot_owner);
+}
+
+// Linux XP2 RVA 0x29354d0
+void Manager::OnBuildingTurn(const ScoreSource& source, Hash) {
+    ScoreFromBuilding(source);
+}
+
+// Linux XP2 RVA 0x29355c0
+void Manager::OnDistrictTurn(const ScoreSource& source, Hash) {
+    ScoreFromDistrict(source);
 }
 
 // Linux XP2 RVA 0x2931930

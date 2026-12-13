@@ -283,7 +283,21 @@ struct Emergency {
     Int data_type = -1;
     std::vector<Hash> data{};
     Slots scores{};
+    std::vector<std::string> strings{};
 
+    [[nodiscard]] std::span<const Hash>::iterator GetDataEnd() const;
+    [[nodiscard]] Int GetTarget() const;
+    [[nodiscard]] bool IsComplete() const;
+    [[nodiscard]] Int GetType() const;
+    [[nodiscard]] std::vector<Int>::const_iterator GetMemberPlayersEnd() const;
+    [[nodiscard]] std::string GetStringData(Hash index) const;
+    [[nodiscard]] std::vector<Int>::const_iterator GetMemberPlayers() const;
+    [[nodiscard]] Int GetStartingTurn() const;
+    [[nodiscard]] bool IsExpired() const;
+    [[nodiscard]] Int GetEndingTurn() const;
+    using ScoreEntry = std::pair<Int, Int>;
+    [[nodiscard]] static bool HigherTopScore(ScoreEntry a, ScoreEntry b);
+    [[nodiscard]] static bool HigherBottomScore(ScoreEntry a, ScoreEntry b);
     [[nodiscard]] std::span<const Hash> GetData(Int kind) const;
     [[nodiscard]] Hash GetNumMembers() const;
     [[nodiscard]] bool ContainsPlayerID(Int player) const;

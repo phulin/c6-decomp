@@ -4,6 +4,10 @@
 #include "c6/diplomacy.hpp"
 #include "c6/eras.hpp"
 #include "c6/skip_turn.hpp"
+#include "c6/requirements.hpp"
+
+namespace c6::deals { struct Instance; struct Item; }
+namespace c6::combat { struct ProposedCombat; struct MeleeUnit; }
 
 namespace c6::found_city { struct Record; }
 namespace c6::stats { struct Stats; }
@@ -13,6 +17,7 @@ namespace c6::emergency {
 using congress::Int;
 using congress::Hash;
 using Instance = congress::Emergency;
+using City = found_city::Record;
 
 struct Reward {
     bool success;
@@ -71,6 +76,41 @@ struct ScoreSource {
     std::vector<Int> replacements{};
 };
 
+struct ScoreRule {
+    ScoreSource score;
+    bool military = false, religious_units = false, gold = false;
+    bool killed = false, city_attack = false, religion_attack = false;
+    bool favor = false, co2 = false;
+    std::optional<Hash> project{}, great_person{};
+    std::optional<ScoreSource> building{}, district{};
+    bool religious = false, war = false, bad_co2 = false, sacrifice = false;
+};
+
+struct CombatResult {
+    const combat::ProposedCombat& participants;
+    Hash versus;
+    bool city_center = false;
+};
+
+struct Events {
+    requirements::Signal<Int, const City*> occupied, liberated, captured;
+    requirements::Signal<const City*, bool> built;
+    requirements::Signal<const City*, Int, Int> converted;
+    requirements::Signal<Int, Int> spying;
+    requirements::Signal<Int> external_start, destroyed, player_turn;
+    requirements::Signal<Int, Int, Hash, bool> declaration;
+    requirements::Signal<Hash, Int, Hash, Hash, Hash> damage;
+    requirements::Signal<> congress;
+    requirements::Signal<Hash> turn;
+    requirements::Signal<const City&, std::optional<Hash>> project;
+    requirements::Signal<Int, Int, const deals::Instance&> gift;
+    requirements::Signal<Int, Int, const deals::Item&> reneged;
+    requirements::Signal<const CombatResult&> combat;
+    requirements::Signal<Int, std::optional<Hash>, Int, Int> points;
+    requirements::Signal<const combat::MeleeUnit&> sacrificed;
+    requirements::Signal<Int, Int, Int> started, ended;
+};
+
 struct Manager {
     congress::Manager& congress;
     diplomacy::Manager& diplomacy;
@@ -85,8 +125,25 @@ struct Manager {
     std::function<const found_city::Record*(Hash plot)> city_at{};
     std::function<std::optional<Hash>(Int player)> capital_plot{};
     std::function<Int(Int player)> religion_created{};
+    std::set<Int> minors{};
+    std::function<const City*(Int player)> holy_city{};
+    std::function<std::string(Int player)> player_name{}, religion_name{};
+    const diplomacy::DiplomaticRelations* diplomatic_relations = nullptr;
+    Int aid_damage_min = 4;
+    std::optional<Int> military_aid_min{};
     std::list<EmergencySignal> signals{};
     Effects effects{};
+    Events* events = nullptr;
+    // Subscriptions borrow the loaded rules and the event source until disconnected.
+    std::list<ScoreRule> score_rules{};
+    std::map<Int, std::vector<UnitView>> units{};
+    std::function<std::optional<Int>(PlotCoord)> plot_owner{};
+    std::function<const City*(PlotCoord)> owning_city{};
+    std::function<Int()> worst_last_turn{};
+    std::function<void(Hash, Int, Int)> project_report{};
+    std::function<void(Int player, Int type)> external_start{};
+    std::vector<requirements::Unsubscribe> triggers{}, score_handles{};
+    requirements::Unsubscribe destroyed{}, player_turn{};
 
     // Keep both referenced managers at stable addresses throughout the binding.
     Manager(congress::Manager&, diplomacy::Manager&);
@@ -122,6 +179,53 @@ struct Manager {
     void OnPlayerTurnStarted(Int player);
     void OnPlayerDestroyed(Int player);
     void ApplyFunctionToMatchingEmergencies(Int type, const std::function<void(Instance&)>&);
+    void CheckMilitaryAllianceStart(Int previous, Int owner, const City* city, Int type);
+    void SetMilitaryData(Instance& e, const City& city);
+    void CheckSettlementAllianceStart(const City* city, bool, Int type);
+    void SetSettlementData(Instance& e, const City& city);
+    void CheckCityStateStart(Int previous, const City* city, Int type);
+    void SetCityStateData(Instance& e, const City& city);
+    void CheckReligiousStart(const City* city, Int, Int next, Int type);
+    void SetReligiousData(Instance& e, const City& city);
+    void CheckSpyingStart(Int spy, Int victim, Int type);
+    void SetSpyingData(Instance& e);
+    void CheckBackstabStart(Int attacker, Int victim, Int type, Hash war);
+    void SetBackstabData(Instance& e, Int victim);
+    void CheckAidRequestStart(Int player, Hash first, Hash second, Hash third, Int type);
+    void SetAidData(Instance& e, Int player);
+    void CheckMilitaryAidStart(Int attacker, Int victim, Int type, Hash);
+    void SetMilitaryAidData(Instance& e, Int victim);
+    void CheckInjectionStart(Int type);
+    void SetInjectionData(Instance& e);
+    void CheckMilitaryAllianceGoal(Int previous, const City* city, Int type);
+    void MarkMilitaryGoal(Instance& e, Int previous, const City& city);
+    void CheckCityStateGoal(const City* city, Int type);
+    void MarkCityStateGoal(Instance& e, const City& city);
+    void CheckReligiousGoal(const City* city, Int previous, Int next, Int type);
+    void MarkReligiousGoal(Instance& e, const City& city, Int previous, Int next);
+    void Initialize(Events* parent);
+    void OnOccupation(Int previous, const City& city, Int type);
+    void OnDamage(Int player, Hash a, Hash b, Hash c, Int type);
+    void OnOccupationGoal(Int previous, const City* city, Int type);
+    void OnTurnStarted(Int player);
+    void Uninitialize();
+    void Reset();
+    void DetachScoreListeners();
+    void ScoreOnProjectComplete(const City& city, std::optional<Hash> project, const ScoreRule& rule);
+    void ScoreOnAttackedEnemyCity(const CombatResult& result, const ScoreSource& source);
+    void ScoreOnKilledEnemy(const CombatResult& result, const ScoreSource& source);
+    void ScoreOnReligionAttack(const CombatResult& result, const ScoreSource& source);
+    void ScoreOnReligionInEnemyTerritory(const ScoreSource& source);
+    void ScoreOnGoldPerTurn(Int from, Int to, const deals::Instance& deal, const ScoreSource& source);
+    void ScoreOnGoldPerTurnReneged(Int from, Int to, const deals::Item& item, const ScoreSource& source);
+    void ScoreOnGoldFromDeal(Int, Int, const deals::Instance& deal, const ScoreSource& source);
+    void ScoreOnAtWarPerTurn(const ScoreSource& source);
+    void ScoreOnSacrificedUnit(const combat::MeleeUnit& unit, const ScoreSource& source);
+    void ScoreOnGreatPersonPoints(Int player, std::optional<Hash> kind, Int amount, const ScoreRule& rule);
+    void AttachScoreListeners();
+    void OnMilitaryTurn(const ScoreSource& source, Hash);
+    void OnBuildingTurn(const ScoreSource& source, Hash);
+    void OnDistrictTurn(const ScoreSource& source, Hash);
     void CheckNewReligiousGoal(Int type, Hash event_turn, Int current_turn);
     void CheckReligiousProgress(Instance&, Hash event_turn, Int current_turn);
     void ChangePlayerScore(Int player, Int target, Int type, Int amount);
