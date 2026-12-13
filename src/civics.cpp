@@ -67,6 +67,13 @@ const CivicNode* GameCulture::GetCivicNode(CivicId id) const {
     return match == nodes.end() ? nullptr : &*match;
 }
 
+// Linux XP2 RVA 0x29785a0
+std::span<const CivicId> GameCulture::GetCivicPrerequisites(CivicId id) const {
+    const auto* node = GetCivicNode(id);
+    if (!node) return {};
+    return node->prerequisites;
+}
+
 // Linux XP2 RVA 0x2978310
 bool GameCulture::HasCivic(CivicId id) const {
     const auto* node = GetCivicNode(id);
@@ -172,6 +179,17 @@ Int PlayerCulture::GetTurnsLeft(const GameCulture& game, CivicId id, Int yield_q
     return research::ComputeTurnsLeft(GetCultureCost(game, id), progress, yield_q8);
 }
 
+// Linux XP2 RVA 0x2036610
+Int PlayerCulture::GetTurnsLeft(const GameCulture& game, CivicId id, const CultureInputs& input) const {
+    return GetTurnsLeft(game, id, GetCultureYield(input));
+}
+
+// Linux XP2 RVA 0x2a73c40
+Int PlayerCulture::GetTurnsLeftOnCurrentCivic(const GameCulture& game, const CultureInputs& input) const {
+    const auto id = GetProgressingCivic();
+    return id == no_civic ? -1 : GetTurnsLeft(game, id, input);
+}
+
 // Linux XP2 RVA 0x2a73d90
 Int PlayerCulture::EstimateTurnsTo(const GameCulture& game, CivicId id, Int yield_q8) const {
     // XP2 sums every path in the prerequisite DAG, including common ancestors.
@@ -185,7 +203,7 @@ Int PlayerCulture::EstimateTurnsTo(const GameCulture& game, CivicId id, Int yiel
         }
         visiting[target] = true;
         Int total = 0;
-        for (const auto prereq : game.GetCivicNode(target)->prerequisites) {
+        for (const auto prereq : game.GetCivicPrerequisites(target)) {
             total = Wrap(Wide{total} + self(self, prereq));
         }
         visiting[target] = false;
@@ -214,12 +232,15 @@ Int PlayerCulture::GetPercentCompleteAllCivics(const GameCulture& game) const {
     return n == 0 || owned > n ? 100 : Wrap(owned * 100) / n;
 }
 
+// Linux XP2 RVA 0x2a7d540
+bool PlayerCulture::IsRemainingCivic(const GameCulture& game, CivicId id) const {
+    return Valid(game.definitions, id) && game.definitions[id].present
+        && (game.definitions[id].repeatable || !HasCivic(game, id));
+}
+
 // Linux XP2 RVA 0x2a77ee0
 bool PlayerCulture::MoreCivics(const GameCulture& game) const {
-    return std::ranges::any_of(game.iteration, [&](CivicId id) {
-        return Valid(game.definitions, id)
-            && (game.definitions[id].repeatable || !HasCivic(game, id));
-    });
+    return std::ranges::any_of(game.iteration, [&](CivicId id) { return IsRemainingCivic(game, id); });
 }
 
 // Linux XP2 RVA 0x2a773d0
@@ -241,7 +262,7 @@ bool PlayerCulture::CanProgress(const GameCulture& game, CivicId id) const {
     const auto* node = game.GetCivicNode(id);
     return node && node->active && IsCivicRevealed(game, id)
         && (!HasCivic(game, id) || game.definitions[id].repeatable)
-        && std::ranges::all_of(node->prerequisites, [&](CivicId p) { return HasCivic(game, p); });
+        && std::ranges::all_of(game.GetCivicPrerequisites(id), [&](CivicId p) { return HasCivic(game, p); });
 }
 
 // Linux XP2 RVA 0x2a72420
@@ -499,7 +520,7 @@ void PlayerCulture::DoCulture(const GameCulture& game, const CultureTurn& input)
         && input.era_start_turn == turn) completed_this_turn = true;
     if (!completed_this_turn && (context ? context->golden : input.golden)
         && input.era_start_turn == turn) completed_this_turn = true;
-    if (state) state->ObsoletePolicies(*context, input.policy_signal);
+    if (state) state->ObsoletePolicies(*context, input.policy_signal, report);
     CheckGovernmentNotifications(report);
     if (report) {
         report(Report::choose_civic, -1);
@@ -902,9 +923,8 @@ bool PlayerCulture::CanTriggerBoost(const GameCulture& game, CivicId id,
         }
     }
     if (boost->boosting_tech != research::no_tech) {
-        const auto* node = techs.GetTechNode(boost->boosting_tech);
         return !known(boost->boosting_tech)
-            && (!node || std::ranges::all_of(node->prerequisites, known));
+            && std::ranges::all_of(techs.GetTechPrerequisites(boost->boosting_tech), known);
     }
     return boost->boost_kind != 33 || unique_districts_available >= boost->num_items;
 }

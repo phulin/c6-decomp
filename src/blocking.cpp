@@ -1,4 +1,5 @@
 #include "c6/blocking.hpp"
+#include "c6/policies.hpp"
 
 #include <algorithm>
 #include <bit>
@@ -36,9 +37,44 @@ std::int32_t PlayerDecisions::CommandUnitCount() const {
     return std::bit_cast<std::int32_t>(counts.movable - counts.excluded);
 }
 
+// Linux XP2 RVA 0x1fcd080
+std::uint32_t PlayerDecisions::CityCount() const {
+    return static_cast<std::uint32_t>(cities.size());
+}
+
+// Linux XP2 RVA 0x2d2c910
+void FillCivicSlot::Initialize(Notification& record) {
+    record.type = static_cast<std::uint32_t>(DecisionType::FillCivicSlot);
+    record.can_user_dismiss = false;
+    record.check_expiry_on_add = true;
+    record.expire_delta = 0;
+    record.blocking = std::bit_cast<std::int32_t>(0xa0064eeau);
+}
+
+// Linux XP2 RVA 0x2d2c940
+bool FillCivicSlot::IsExpired(const PlayerDecisions& player) {
+    if (!player.policies) throw std::invalid_argument("FillCivicSlot needs the owner's policy state");
+    const auto& [state, context] = *player.policies;
+    const bool no_cities = context.rules.PolicyRequireCities() && player.CityCount() == 0;
+    if (civics::PlayerCulture::IsInAnarchy(state) || no_cities) return true;
+
+    bool needs_cards = state.GetNumPolicySlotsOpen() > 0;
+    if (context.rules.GovernmentAllowEmptyPolicySlots()) {
+        needs_cards = state.GetNumPolicySlotsOpen() == state.GetNumPolicySlots();
+    }
+    return !state.CanFillAllPolicySlots(context) || !needs_cards;
+}
+
+// Linux XP2 RVA 0x2d2c9e0
+bool FillCivicSlot::IsValidForPhase(const PlayerDecisions& player) {
+    return player.strategic_commands;
+}
+
 // Linux XP2 RVA 0x2d2b730
 void Notification::InitializeDecision(DecisionType kind, const PlayerDecisions& player) {
     switch (kind) {
+    case DecisionType::FillCivicSlot:
+        return FillCivicSlot::Initialize(*this);
     case DecisionType::ConsiderRazeCity:
         blocking = std::bit_cast<std::int32_t>(0xf510ddc3u);
         break;
@@ -71,6 +107,8 @@ bool Notification::IsAutoActivate(bool network) const {
 // Linux XP2 RVA 0x2d2b760
 bool Notification::IsExpired(const PlayerDecisions& player) const {
     switch (static_cast<DecisionType>(type)) {
+    case DecisionType::FillCivicSlot:
+        return FillCivicSlot::IsExpired(player);
     case DecisionType::ConsiderRazeCity:
         return std::ranges::none_of(player.cities, [](const CityDecision& city) {
             return city.just_conquered_from != -1;
@@ -100,6 +138,8 @@ bool Notification::IsExpired(const PlayerDecisions& player) const {
 // Linux XP2 RVA 0x2d2b820
 bool Notification::IsValidForPhase(const PlayerDecisions& player) const {
     switch (static_cast<DecisionType>(type)) {
+    case DecisionType::FillCivicSlot:
+        return FillCivicSlot::IsValidForPhase(player);
     case DecisionType::ChooseCityProduction:
     case DecisionType::ChooseCivic:
     case DecisionType::ChooseTech:
@@ -112,6 +152,8 @@ bool Notification::IsValidForPhase(const PlayerDecisions& player) const {
     }
 }
 
+// Linux XP2 RVA 0x2d2e290
+// Linux XP2 RVA 0x2d2c9f0 (FillCivicSlot jumps directly to the base predicate)
 bool Notification::IsNeeded(const PlayerDecisions& player) const {
     return !check_expiry_on_add || !IsExpired(player);
 }

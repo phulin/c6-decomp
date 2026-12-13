@@ -10,6 +10,11 @@
 
 namespace c6 {
 
+namespace policies {
+struct PlayerPolicies;
+struct Context;
+}
+
 // Results of the unit and formation queries, in player unit iteration order.
 struct UnitDecision {
     bool processed_turn = false;
@@ -40,6 +45,11 @@ struct CityDecision {
     std::int32_t just_conquered_from = -1;
 };
 
+struct PolicyDecision {
+    const policies::PlayerPolicies& state;
+    const policies::Context& context;
+};
+
 // One player's current query inputs. Spans are borrowed for the call.
 struct PlayerDecisions {
     std::int32_t player = -1;
@@ -55,6 +65,9 @@ struct PlayerDecisions {
     std::int32_t progressing_civic = -1;
     bool more_civics = false;
     bool can_progress_current = false;
+    const PolicyDecision* policies = nullptr;
+
+    [[nodiscard]] std::uint32_t CityCount() const;
 
     [[nodiscard]] std::int32_t CommandUnitCount() const;
 };
@@ -90,6 +103,7 @@ enum class DecisionType : std::uint32_t {
     ChooseTech = 0x592df4c8,
     CommandUnits = 0xfe4d413d,
     ConsiderRazeCity = 0xdac0133b,
+    FillCivicSlot = 0x6331a2b6,
 };
 
 struct Notification {
@@ -122,6 +136,12 @@ struct Notification {
     [[nodiscard]] bool IsDuplicate(const Notification& existing) const;
     [[nodiscard]] std::int32_t GetEndTurnBlocking(const PlayerDecisions& player) const;
     bool operator==(const Notification&) const = default;
+};
+
+struct FillCivicSlot {
+    static void Initialize(Notification& record);
+    [[nodiscard]] static bool IsExpired(const PlayerDecisions& player);
+    [[nodiscard]] static bool IsValidForPhase(const PlayerDecisions& player);
 };
 
 class NotificationEffects {

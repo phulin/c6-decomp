@@ -40,6 +40,11 @@ void CheckGraph() {
     GameCulture game{67};
     game.definitions = {{20, 0}, {40, 1}, {50, 2}, {1, 0}, {70, 3}, {25}};
     game.nodes = {{1}, {1, false, 51 * 256 + 255}, {0, true, -1}, {3}, {4}, {2}, {2}};
+    game.nodes[1].prerequisites = {3, 4};
+    Check(game.GetCivicPrerequisites(1).data() == game.nodes[1].prerequisites.data()
+        && game.GetCivicPrerequisites(1).size() == 2, "inactive node retains prerequisites");
+    Check(game.GetCivicPrerequisites(5).empty() && game.GetCivicPrerequisites(no_civic).empty(),
+        "missing node returns empty prerequisites");
     game.eras = {{1}, {2}, {0}, {1}};
     game.current_era = 0;
     Check(game.GetCivicNode(1) == &game.nodes[1] && !game.HasCivic(1), "prefer matching index");
@@ -58,6 +63,13 @@ void CheckGraph() {
 void CheckOwnership() {
     auto game = Example();
     PlayerCulture player{game};
+    Check(!player.IsRemainingCivic(game, no_civic) && player.IsRemainingCivic(game, 0),
+        "missing definition and unowned choice");
+    game.definitions[3].present = false;
+    game.iteration = {3};
+    Check(!player.IsRemainingCivic(game, 3) && !player.MoreCivics(game), "absent repeatable");
+    game.definitions[3].present = true;
+    game.iteration = {0, 1, 2, 3};
     Check(!player.CanProgress(game, -1) && !player.CanProgress(game, 4), "invalid or inactive");
     Check(!player.IsCivicRevealed(game, 2) && player.CanProgress(game, 0), "initial state");
     player.TriggerBoost(game, 2);
@@ -76,6 +88,8 @@ void CheckOwnership() {
     Check(player.GetNumCivicsCompleted(game, false) == 4 && player.GetNumCivicsCompleted(game, true) == 5,
         "ownership count filters inactive nodes");
     Check(player.GetPercentCompleteAllCivics(game) == 80, "iteration divided by definitions");
+    Check(!player.IsRemainingCivic(game, 1) && player.IsRemainingCivic(game, 3),
+        "only repeatables remain after acquisition");
     Check(player.CanProgress(game, 3) && player.MoreCivics(game), "repeatable remains");
     game.iteration = {0, 1};
     Check(!player.MoreCivics(game) && player.GetPercentCompleteAllCivics(game) == 40, "iteration");
@@ -107,6 +121,20 @@ void CheckQueueAndForecast() {
 
     Check(player.GetTurnsLeft(game, no_civic, 1) == -1 && player.GetCultureCost(game, 0) == 20,
         "no target and current cost");
+    const std::array cities{3 * 256, 5 * 256};
+    CultureInputs input{.cities_q8 = cities, .beliefs_q8 = 2 * 256};
+    Check(player.GetTurnsLeftOnCurrentCivic(game, input) == -1, "no current target");
+    player.queue = {0, 1};
+    player.overflow_q8 = -1;
+    const auto prior = player;
+    Check(player.GetTurnsLeft(game, 1, input) == 5 && player.GetTurnsLeft(game, no_civic, input) == -1,
+        "specific target uses full yield independent of the queue");
+    Check(player.GetTurnsLeftOnCurrentCivic(game, input) == 3,
+        "current target uses front and overflow");
+    input.in_anarchy = true;
+    Check(player.GetTurnsLeftOnCurrentCivic(game, input) == -1 && player == prior,
+        "zero yield and forecasts preserve player state");
+    player.queue.clear();
     player.overflow_q8 = -1;
     Check(player.GetTurnsLeft(game, 0, 2560) == 3, "negative overflow extends forecast");
     player.overflow_q8 = 2560;
@@ -459,8 +487,9 @@ void CheckActivation() {
         && reports == std::vector{Report::completed, Report::completed_notification,
             Report::consider_government, Report::fill_civic_slot, Report::my_dominant_culture,
             Report::other_dominant_culture, Report::my_victory_soon, Report::other_victory_soon,
-            Report::consider_government, Report::fill_civic_slot, Report::choose_civic,
-            Report::culture_turn}, "completion, major tourism, policy removal and final prompts");
+            Report::policy_obsoleted, Report::consider_government, Report::fill_civic_slot,
+            Report::choose_civic, Report::culture_turn},
+        "completion, major tourism, policy removal and final prompts");
     a.DoEndTurn();
     CultureTurn age;
     age.turn = 15;

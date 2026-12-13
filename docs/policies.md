@@ -18,7 +18,27 @@ Module-relative addresses below refer to Steam build 15296837 of `libGameCore_XP
 | Slot and policy counts | `0x2a75120`, `0x2a75150`, `0x2a74de0`, `0x2a75dd0`, `0x2a756f0`, `0x2a754b0`, `0x2a75e30`, `0x2a75e80` | Fill specific types before wildcards using unlocked counts. Total enacted counts historical bits. Enacted by type counts currently slotted cards by their definition type. |
 | Queries and flags | `0x2a75f10`, `0x2a75f20`, `0x2a75f60`, `0x2a73530`, `0x2a73680`, `0x2a76320`, `0x2a761f0`, `0x2a76080`, `0x2a76360`, `0x2a74880`, `0x2a784d0` | Enact cost is zero. Banning an active slotted policy clears its first matching slot before resetting the policy change turn. |
 | Assignment and removal | `0x2a760c0`, `0x2a76230`, `0x2a746a0` | During replacement the removal signal sees both active bits and the old slot. Single clear signals after emptying. Bulk clear signals before erasure. Typed clear includes empty slots. |
-| Obsolescence | `0x2a73570`, `0x2a73140` | An unlocked successor or unavailable required great person class can obsolete an active policy. Age failure and maximum era chronology are independent checks on the original ID. Multiple signals can result. |
+| Obsolescence | `0x2a73570`, `0x2a73140` | An unlocked successor or unavailable required great person class can obsolete an active policy. Age failure and maximum era chronology are independent checks on the original ID. Each removal sends a signal after clearing the active bit and slot, followed by event 0xd127ff37 with the original policy ID. |
+
+## Slot availability
+
+`CanFillAllPolicySlots` builds one temporary record per slot definition.
+It spends unlocked cards of each specific type before serving wildcards in
+definition order. It includes occupied slots in the demand. Bans and actual
+placement restrictions are separate checks. The [Fill Civic Slot decision](blocking.md)
+uses this result even when empty slots are allowed.
+
+The temporary buffer at `0x2a756a0` has six inline records. Append at
+`0x2a75790` reaches insertion at `0x2a7d210` when full. Growth doubles
+capacity and copies the prefix and suffix forward through `0x2a7d340`,
+`0x2a7d430` and `0x2a7d460`. Insertion within spare capacity instead
+moves records right through `0x2a7d2f0`, `0x2a7d3d0`, `0x2a7d3e0`
+and `0x2a7d3f0`. The latter path is tested directly. Normal append never
+uses it. The simulator uses C++ pointers and owned storage in place of
+native iterator wrappers and the game allocator. The reverse move models
+only the writes observed by its caller. Capacity overflow on insertion is
+a local error. Tests with 13 types exercise two expansions. The archived
+catalog has five types and leaves the buffer inline.
 
 ## Archived observations
 

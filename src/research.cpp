@@ -55,6 +55,14 @@ const TechNode* GameTechs::GetTechNode(TechId id) const {
     return node == nodes.end() ? nullptr : &*node;
 }
 
+// Linux XP2 RVA 0x2a2d3e0
+std::span<const TechId> GameTechs::GetTechPrerequisites(TechId id) const {
+    const auto* node = GetTechNode(id);
+    if (!node) return {};
+    return node->prerequisites;
+}
+
+// Linux XP2 RVA 0x2a2d160
 bool GameTechs::HasTech(TechId id) const {
     const auto* node = GetTechNode(id);
     return node && node->active;
@@ -98,28 +106,44 @@ void PlayerTechs::CheckStorage(const GameTechs& game) const {
     }
 }
 
+// Linux XP2 RVA 0x2b8ac60
 bool PlayerTechs::HasTech(const GameTechs& game, TechId id) const {
     return InRange(acquired, id) && game.HasTech(id) && acquired[id];
 }
 
+// Linux XP2 RVA 0x2b8c170
 bool PlayerTechs::HasBoostBeenTriggered(const GameTechs& game, TechId id) const {
     return InRange(boost_triggered, id) && game.HasTech(id) && boost_triggered[id];
 }
 
+// Linux XP2 RVA 0x2b8b080
 Int PlayerTechs::GetResearchProgress(const GameTechs& game, TechId id) const {
     return InRange(progress_q8, id) && game.HasTech(id) ? progress_q8[id] : 0;
 }
 
+// Linux XP2 RVA 0x2b8acb0
 Int PlayerTechs::GetResearchCost(const GameTechs& game, TechId id) const {
     return game.GetTechCost(id);
 }
 
+// Linux XP2 RVA 0x2b8b8f0
 Int PlayerTechs::GetTurnsLeft(const GameTechs& game, TechId id, Int yield_q8) const {
     if (id == no_tech) {
         return -1;
     }
     const auto progress = Wide{GetResearchProgress(game, id)} + std::max(0, overflow_q8);
     return ComputeTurnsLeft(GetResearchCost(game, id), Wrap(progress), yield_q8);
+}
+
+// Linux XP2 RVA 0x21895d0
+Int PlayerTechs::GetTurnsLeft(const GameTechs& game, TechId id, const ScienceInputs& input) const {
+    return GetTurnsLeft(game, id, GetScienceYield(input));
+}
+
+// Linux XP2 RVA 0x2b8b8d0
+Int PlayerTechs::GetTurnsLeft(const GameTechs& game, const ScienceInputs& input) const {
+    const auto id = GetResearchingTech();
+    return id == no_tech ? -1 : GetTurnsLeft(game, id, input);
 }
 
 Int PlayerTechs::GetNumTechsResearched(bool include_repeats) const {
@@ -137,13 +161,18 @@ Int PlayerTechs::GetPercentCompleteAllTechs(const GameTechs& game) const {
     return count > total ? 100 : Wrap(count * 100) / total;
 }
 
-bool PlayerTechs::MoreToResearch(const GameTechs& game) const {
-    return std::ranges::any_of(game.iteration, [&](TechId id) {
-        return InRange(game.definitions, id)
-            && (game.definitions[id].repeatable || !HasTech(game, id));
-    });
+// Linux XP2 RVA 0x2b8dc20
+bool PlayerTechs::IsRemainingTech(const GameTechs& game, TechId id) const {
+    return InRange(game.definitions, id) && game.definitions[id].present
+        && (game.definitions[id].repeatable || !HasTech(game, id));
 }
 
+// Linux XP2 RVA 0x2b8b010
+bool PlayerTechs::MoreToResearch(const GameTechs& game) const {
+    return std::ranges::any_of(game.iteration, [&](TechId id) { return IsRemainingTech(game, id); });
+}
+
+// Linux XP2 RVA 0x2b8c080
 bool PlayerTechs::IsTechRevealed(const GameTechs& game, TechId id) const {
     if (!InRange(game.definitions, id)) {
         return false;
@@ -157,13 +186,14 @@ bool PlayerTechs::IsTechRevealed(const GameTechs& game, TechId id) const {
         || std::ranges::any_of(node->prerequisites, [&](TechId prereq) { return HasTech(game, prereq); }));
 }
 
+// Linux XP2 RVA 0x2b8bfb0
 bool PlayerTechs::CanResearch(const GameTechs& game, TechId id) const {
     const auto* node = game.GetTechNode(id);
     if (!node || !node->active || !IsTechRevealed(game, id)
         || (HasTech(game, id) && !game.definitions[id].repeatable)) {
         return false;
     }
-    return std::ranges::all_of(node->prerequisites,
+    return std::ranges::all_of(game.GetTechPrerequisites(id),
         [&](TechId prereq) { return HasTech(game, prereq); });
 }
 

@@ -69,6 +69,7 @@ struct GameTechs {
     [[nodiscard]] std::int32_t GetNumTechs() const;
     [[nodiscard]] TechNode* EditTechNode(TechId id);
     [[nodiscard]] const TechNode* GetTechNode(TechId id) const;
+    [[nodiscard]] std::span<const TechId> GetTechPrerequisites(TechId id) const;
     [[nodiscard]] bool HasTech(TechId id) const;
     [[nodiscard]] std::int32_t GetTechCost(TechId id, bool base_cost = false) const;
     [[nodiscard]] std::int32_t GetBoostValue(const Boost& boost) const;
@@ -168,8 +169,13 @@ struct PlayerTechs {
     [[nodiscard]] std::int32_t GetResearchCost(const GameTechs& game, TechId id) const;
     [[nodiscard]] std::int32_t GetTurnsLeft(
         const GameTechs& game, TechId id, std::int32_t yield_q8) const;
+    [[nodiscard]] std::int32_t GetTurnsLeft(
+        const GameTechs& game, TechId id, const ScienceInputs& input) const;
+    [[nodiscard]] std::int32_t GetTurnsLeft(
+        const GameTechs& game, const ScienceInputs& input) const;
     [[nodiscard]] std::int32_t GetNumTechsResearched(bool include_repeats) const;
     [[nodiscard]] std::int32_t GetPercentCompleteAllTechs(const GameTechs& game) const;
+    [[nodiscard]] bool IsRemainingTech(const GameTechs& game, TechId id) const;
     [[nodiscard]] bool MoreToResearch(const GameTechs& game) const;
     [[nodiscard]] bool IsTechRevealed(const GameTechs& game, TechId id) const;
     [[nodiscard]] bool CanResearch(const GameTechs& game, TechId id) const;

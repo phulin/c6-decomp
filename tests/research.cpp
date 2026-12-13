@@ -38,6 +38,11 @@ void CheckGraphAndCosts() {
     GameTechs game{67};
     game.definitions = {{25, 1}, {50, 0}, {40, 2}, {1, 1}, {80, 3}, {90}};
     game.nodes = {{1}, {1, false, 51 * 256 + 255}, {0, true, -1}, {3}, {4}, {2}, {2}};
+    game.nodes[1].prerequisites = {3, 4};
+    Check(game.GetTechPrerequisites(1).data() == game.nodes[1].prerequisites.data()
+        && game.GetTechPrerequisites(1).size() == 2, "inactive node retains prerequisites");
+    Check(game.GetTechPrerequisites(5).empty() && game.GetTechPrerequisites(no_tech).empty(),
+        "missing node returns empty prerequisites");
     game.eras = {{2}, {1}, {0}, {1}};
     game.current_era = 1;
     Check(game.GetTechNode(1) == &game.nodes[1], "matching position beats an earlier duplicate");
@@ -61,6 +66,13 @@ void CheckGraphAndCosts() {
 void CheckEligibilityAndCounts() {
     auto game = Example();
     PlayerTechs player{game};
+    Check(!player.IsRemainingTech(game, no_tech) && player.IsRemainingTech(game, 0),
+        "missing definition and unowned choice");
+    game.definitions[3].present = false;
+    game.iteration = {3};
+    Check(!player.IsRemainingTech(game, 3) && !player.MoreToResearch(game), "absent repeatable");
+    game.definitions[3].present = true;
+    game.iteration = {0, 1, 2, 3};
     Check(player.MoreToResearch(game), "new tree has research");
     Check(!player.CanResearch(game, -1) && !player.CanResearch(game, 9), "invalid target");
     Check(!player.IsTechRevealed(game, 2) && player.CanResearch(game, 0), "initial visibility");
@@ -79,6 +91,8 @@ void CheckEligibilityAndCounts() {
     player.SetTech(game, 4, true);
     player.SetTech(game, 100, true);
     Check(!player.HasTech(game, 4) && !player.acquired[4], "inactive acquisition ignored");
+    Check(!player.IsRemainingTech(game, 1) && player.IsRemainingTech(game, 3),
+        "only repeatables remain after acquisition");
     Check(player.CanResearch(game, 3) && player.MoreToResearch(game), "repeatable still available");
     Check(player.GetNumTechsResearched(false) == 4 && player.GetNumTechsResearched(true) == 5,
         "only repeated acquisitions of repeatable technologies count twice");
@@ -335,6 +349,20 @@ void CheckTurnsLeft() {
     PlayerTechs player{game};
     Check(player.GetResearchCost(game, 0) == 25, "player cost");
     player.SetResearchProgress(game, 0, 5 * 256);
+    const std::array cities{3 * 256, 5 * 256};
+    ScienceInputs input{.cities_q8 = cities, .beliefs_q8 = 2 * 256};
+    Check(player.GetTurnsLeft(game, input) == -1, "no current target");
+    player.queue = {0, 1};
+    player.overflow_q8 = -1;
+    const auto prior = player;
+    Check(player.GetTurnsLeft(game, 1, input) == 5 && player.GetTurnsLeft(game, no_tech, input) == -1,
+        "specific target uses full yield independent of the queue");
+    Check(player.GetTurnsLeft(game, input) == 2,
+        "current target uses front and overflow");
+    input.in_anarchy = true;
+    Check(player.GetTurnsLeft(game, input) == -1 && player == prior,
+        "zero yield and forecasts preserve player state");
+    player.queue.clear();
     player.overflow_q8 = -1;
     Check(player.GetTurnsLeft(game, 0, 10 * 256) == 2, "negative overflow ignored");
     player.overflow_q8 = 10 * 256;

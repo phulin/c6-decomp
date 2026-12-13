@@ -1,4 +1,5 @@
 rva	implementation	test	status	limits
+0x1fcd080	c6::PlayerDecisions::CityCount	tests/blocking.cpp test_fill_civic_slot	implemented	Complete owner roster supplied.
 0x2006720	c6::NotificationTarget::operator==	tests/improvement_capture.cpp test_pairing	implemented	Compares owner, ID and type.
 0x208e9e0	c6::NotificationTarget::IsValid	tests/discovery.cpp units, tests/blocking.cpp test_component_ids	implemented	Owner and ID validation independent of type
 0x20a8dc0	c6::victory::DefeatUnit::IsDead	tests/victory.cpp CheckRoster	implemented	Resolved damage threshold
@@ -77,6 +78,10 @@ rva	implementation	test	status	limits
 0x2d2b730	c6::Notification::InitializeDecision	tests/city_transfer.cpp archived_dispositions	implemented	Consider Raze on a definition-initialized record
 0x2d2b760	c6::Notification::IsExpired	tests/city_transfer.cpp archived_dispositions	implemented	Live owner roster and pending conquest markers supplied
 0x2d2b820	c6::Notification::IsValidForPhase	tests/city_transfer.cpp archived_dispositions	implemented	Tactical phase query for Consider Raze
+0x2d2c910	c6::FillCivicSlot::Initialize	tests/blocking.cpp test_fill_civic_slot	implemented	Overrides on a definition-initialized record.
+0x2d2c940	c6::FillCivicSlot::IsExpired	tests/blocking.cpp test_fill_civic_slot	implemented	Live policy state and context supplied.
+0x2d2c9e0	c6::FillCivicSlot::IsValidForPhase	tests/blocking.cpp test_fill_civic_slot	implemented	Strategic permission supplied.
+0x2d2c9f0	c6::Notification::IsNeeded	tests/blocking.cpp test_fill_civic_slot	implemented	Fill Civic Slot jumps to base predicate.
 0x2d2d6a0	c6::Notification::Notification	tests/blocking.cpp test_decisions, test_records	partial	Default fields for gameplay records only. Type assigned separately.
 0x2d2d7e0	c6::NotificationManager::Update	tests/blocking.cpp test_refresh	partial	Copies resolved definition fields for automatic records only. No parameter decoding.
 0x2d2dd80	c6::PlayerNotifications::Activate	tests/blocking.cpp test_records, test_component_ids	implemented	Stores activation before the event callback
@@ -102,7 +107,7 @@ rva	implementation	test	status	limits
 0x2d2f450	c6::NotificationManager::HasEndTurnBlocking	tests/blocking.cpp test_queries	implemented	-
 0x2d2f480	c6::NotificationManager::FindType	tests/blocking.cpp test_queries	implemented	-
 0x2d2f4a0	c6::NotificationManager::Update	tests/blocking.cpp test_refresh	implemented	Per-player expiry dispatch
-0x2d2f4b0	c6::NotificationManager::Update	tests/blocking.cpp test_refresh	partial	Prefiltered automatic definitions for four types. Creation failures omitted.
+0x2d2f4b0	c6::NotificationManager::Update	tests/blocking.cpp test_refresh	partial	Prefiltered automatic definitions for supported types. Creation failures omitted.
 0x2d2f5a0	c6::NotificationManager::Update	tests/blocking.cpp test_auto_activate, test_refresh	implemented	Activation loop with resolved acceptance, activity and network mode
 0x2d2f640	c6::NotificationManager::Update	tests/blocking.cpp test_refresh	implemented	Per-player cleanup dispatch
 0x2d2fa90	c6::NotificationManager::Update	tests/blocking.cpp test_refresh	implemented	Mutable owner lookup by player index

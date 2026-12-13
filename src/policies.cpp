@@ -28,6 +28,16 @@ std::int32_t FindIndex(const std::vector<Definition>& definitions, std::uint32_t
 
 }  // namespace
 
+// Linux XP2 RVA 0x2d2cae0
+bool Rules::PolicyRequireCities() const {
+    return policy_require_cities;
+}
+
+// Linux XP2 RVA 0x2d2caf0
+bool Rules::GovernmentAllowEmptyPolicySlots() const {
+    return government_allow_empty_policy_slots;
+}
+
 // Linux XP2 RVA 0x2954c70
 PolicyId Rules::GetPolicyIndex(std::uint32_t value) const {
     return FindIndex(policies, value);
@@ -99,7 +109,8 @@ bool PlayerPolicies::IsPolicyObsolete(const Context& c, PolicyId id) const {
 }
 
 // Linux XP2 RVA 0x2a73140
-void PlayerPolicies::ObsoletePolicies(const Context& c, const Observer& observe) {
+void PlayerPolicies::ObsoletePolicies(const Context& c, const Observer& observe,
+                                      const civics::Observer& report) {
     for (auto& slot : slots) {
         const auto id = slot.policy;
         if (id == none) continue;
@@ -107,6 +118,7 @@ void PlayerPolicies::ObsoletePolicies(const Context& c, const Observer& observe)
             SetPolicyActive(id, false);
             slot.policy = none;
             if (observe) observe(*this, Signal::PolicyObsoleted, id);
+            if (report) report(civics::Report::policy_obsoleted, id);
         };
         // Three independent checks on the original ID, even after removal.
         if (IsPolicyActive(id) && IsPolicyObsolete(c, id)) remove();
@@ -227,16 +239,110 @@ std::int32_t PlayerPolicies::GetNumPoliciesUnlockedOfType(const Context& c, Slot
     return count;
 }
 
+namespace detail {
+
+// The three jumps specialize the reverse move for this record. The sole
+// caller uses the writes only. No destination pointer survives in rax.
+// Linux XP2 RVA 0x2a7d3f0
+void MoveBackwardImpl(Fill* first, Fill* last, Fill* end) {
+    while (last != first) *--end = *--last;
+}
+
+// Linux XP2 RVA 0x2a7d3e0
+void MoveBackwardChooser(Fill* first, Fill* last, Fill* end) {
+    MoveBackwardImpl(first, last, end);
+}
+
+// Linux XP2 RVA 0x2a7d3d0
+void MoveBackwardGeneric(Fill* first, Fill* last, Fill* end) {
+    MoveBackwardChooser(first, last, end);
+}
+
+// Linux XP2 RVA 0x2a7d2f0
+void MoveBackward(Fill* first, Fill* last, Fill* end) {
+    MoveBackwardGeneric(first, last, end);
+}
+
+// Linux XP2 RVA 0x2a7d460
+Fill* UninitializedMoveImpl(Fill* first, Fill* last, Fill* out) {
+    while (first != last) {
+        std::construct_at(out, *first);
+        ++first;
+        ++out;
+    }
+    return out;
+}
+
+// Linux XP2 RVA 0x2a7d430
+Fill* UninitializedMoveStart(Fill* first, Fill* last, Fill* out) {
+    return UninitializedMoveImpl(first, last, out);
+}
+
+// Linux XP2 RVA 0x2a7d340
+Fill* UninitializedMovePtr(Fill* first, Fill* last, Fill* out) {
+    return UninitializedMoveStart(first, last, out);
+}
+
+// Linux XP2 RVA 0x2a756a0
+SlotFillBuffer::SlotFillBuffer() = default;
+
+// Linux XP2 RVA 0x2a757c0
+Fill* SlotFillBuffer::begin() {
+    return heap_ ? heap_.get() : local_.data();
+}
+
+// Linux XP2 RVA 0x2a757d0
+Fill* SlotFillBuffer::end() {
+    return begin() + size_;
+}
+
+// Linux XP2 RVA 0x2a7d300
+std::uint32_t SlotFillBuffer::GetNewCapacity(std::uint32_t current) {
+    return current ? 2u * current : 1u;
+}
+
+// Linux XP2 RVA 0x2a7d210
+void SlotFillBuffer::DoInsertValue(Fill* position, const Fill& value) {
+    auto* last = end();
+    if (size_ < capacity_) {
+        if (position == last) return PushBack(value);
+        // Mid-range insertion may refer to a record about to shift right.
+        auto* source = &value;
+        if (std::less_equal<const Fill*>{}(position, source) && std::less<const Fill*>{}(source, last))
+            ++source;
+        *last = last[-1];
+        MoveBackward(position, last - 1, last);
+        *position = *source;
+    } else {
+        const auto capacity = GetNewCapacity(size_);
+        if (capacity <= size_) throw std::length_error("too many policy slot types");
+        auto storage = std::make_unique_for_overwrite<Fill[]>(capacity);
+        auto* next = UninitializedMovePtr(begin(), position, storage.get());
+        *next = value;
+        UninitializedMovePtr(position, last, next + 1);
+        heap_ = std::move(storage);
+        capacity_ = capacity;
+    }
+    ++size_;
+}
+
+// Linux XP2 RVA 0x2a75790
+void SlotFillBuffer::PushBack(const Fill& value) {
+    if (size_ < capacity_) {
+        begin()[size_++] = value;
+    } else {
+        DoInsertValue(end(), value);
+    }
+}
+
+}  // namespace detail
+
 // Linux XP2 RVA 0x2a754b0
 bool PlayerPolicies::CanFillAllPolicySlots(const Context& c) const {
-    struct Pool {
-        bool wildcard;
-        std::int32_t needed;
-        std::int32_t available;
-    };
-    std::vector<Pool> pools;
+    using Pool = detail::SlotFillInfo;
+    detail::SlotFillBuffer pools;
     for (SlotType type = 0; Valid(c.rules.allows_any, type); ++type) {
-        pools.push_back({c.rules.allows_any[type], GetNumPolicySlotsSpecificType(type),
+        pools.PushBack({type, c.rules.allows_any[type], GetNumPolicySlotsSpecificType(type),
             GetNumPoliciesUnlockedOfType(c, type)});
     }
     auto fill = [](Pool& target, Pool& source) {
@@ -245,10 +351,10 @@ bool PlayerPolicies::CanFillAllPolicySlots(const Context& c) const {
         source.available -= count;
     };
     for (auto& pool : pools) {
-        if (!pool.wildcard) fill(pool, pool);
+        if (!pool.wildcard && pool.needed > 0) fill(pool, pool);
     }
     for (auto& pool : pools) {
-        if (!pool.wildcard) continue;
+        if (!pool.wildcard || pool.needed <= 0) continue;
         for (auto& source : pools) {
             if (!pool.needed) break;
             fill(pool, source);
@@ -343,34 +449,36 @@ Slot PlayerPolicies::GetAppropriatePreviousGovernmentPolicy(SlotType type) {
     return {type};
 }
 
+// Linux XP2 RVA 0x2a74d40
+void PlayerPolicies::AddPolicySlot(SlotType type) {
+    if (type != none) slots.push_back({type});
+}
+
+// Linux XP2 RVA 0x2a74d70
+void PlayerPolicies::RemovePolicySlot(SlotType type) {
+    if (type == none) return;
+    auto first = std::ranges::find(slots, type, &Slot::type);
+    if (first != slots.end()) slots.erase(first);
+}
+
 // Linux XP2 RVA 0x2a74960
 void PlayerPolicies::BuildSlots(const Context& c, GovernmentId id, const Observer& observe) {
     if (id == none) return;
-    // Linux XP2 RVA 0x2a74d40
-    auto add = [&](SlotType type) {
-        if (type != none) slots.push_back({type});
-    };
-    // Linux XP2 RVA 0x2a74d70
-    auto remove = [&](SlotType type) {
-        if (type == none) return;
-        auto first = std::ranges::find(slots, type, &Slot::type);
-        if (first != slots.end()) slots.erase(first);
-    };
     for (auto [type, count] : c.rules.governments.at(id).slots) {
-        for (int i = 0; i < count; ++i) add(type);
+        for (int i = 0; i < count; ++i) AddPolicySlot(type);
     }
-    for (auto type : additions) add(type);
-    for (auto type : removals) remove(type);
+    for (auto type : additions) AddPolicySlot(type);
+    for (auto type : removals) RemovePolicySlot(type);
     for (auto [government, type, delta] : modifiers) {
         if (government != current || delta == std::numeric_limits<std::int32_t>::min()) continue;
-        for (; delta > 0; --delta) add(type);
-        for (; delta < 0; ++delta) remove(type);
+        for (; delta > 0; --delta) AddPolicySlot(type);
+        for (; delta < 0; ++delta) RemovePolicySlot(type);
     }
     for (auto [from, to, all] : replacements) {
         for (auto i = slots.size(); i > 0; --i) {
             if (slots[i - 1].type != from) continue;
             slots.erase(slots.begin() + (i - 1));
-            add(to);
+            AddPolicySlot(to);
             if (!all) break;
         }
     }

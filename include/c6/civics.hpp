@@ -86,6 +86,7 @@ struct GameCulture {
     [[nodiscard]] std::int32_t GetNumCivics() const;
     [[nodiscard]] CivicNode* EditCivicNode(CivicId id);
     [[nodiscard]] const CivicNode* GetCivicNode(CivicId id) const;
+    [[nodiscard]] std::span<const CivicId> GetCivicPrerequisites(CivicId id) const;
     [[nodiscard]] bool HasCivic(CivicId id) const;
     [[nodiscard]] std::int32_t GetCivicCost(CivicId id, bool base_cost = false) const;
     [[nodiscard]] std::int32_t GetBoostValue(const Boost& boost) const;
@@ -118,6 +119,7 @@ enum class Report : std::uint32_t {
     completed = 0x87667464,
     completed_notification = 0xb73826b0,
     anarchy_started = 0x862d3681,
+    policy_obsoleted = 0xd127ff37,
     policy_changed = 0x44855c91,
     policies_changed = 0xd559f80d,
     anarchy_ended = 0x77838837,
@@ -288,10 +290,15 @@ struct PlayerCulture {
     [[nodiscard]] std::int32_t GetCultureCost(const GameCulture& game, CivicId id) const;
     [[nodiscard]] std::int32_t GetTurnsLeft(
         const GameCulture& game, CivicId id, std::int32_t yield_q8) const;
+    [[nodiscard]] std::int32_t GetTurnsLeft(
+        const GameCulture& game, CivicId id, const CultureInputs& input) const;
+    [[nodiscard]] std::int32_t GetTurnsLeftOnCurrentCivic(
+        const GameCulture& game, const CultureInputs& input) const;
     [[nodiscard]] std::int32_t EstimateTurnsTo(
         const GameCulture& game, CivicId id, std::int32_t yield_q8) const;
     [[nodiscard]] std::int32_t GetNumCivicsCompleted(const GameCulture& game, bool repeats) const;
     [[nodiscard]] std::int32_t GetPercentCompleteAllCivics(const GameCulture& game) const;
+    [[nodiscard]] bool IsRemainingCivic(const GameCulture& game, CivicId id) const;
     [[nodiscard]] bool MoreCivics(const GameCulture& game) const;
     [[nodiscard]] bool CanProgress(const GameCulture& game, CivicId id) const;
     [[nodiscard]] bool IsCivicRevealed(const GameCulture& game, CivicId id) const;

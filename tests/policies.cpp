@@ -1,5 +1,6 @@
 #include "c6/policies.hpp"
 
+#include <algorithm>
 #include <iostream>
 #include <limits>
 #include <stdexcept>
@@ -133,13 +134,80 @@ void Eligibility() {
     c.golden = false;
     p.slots = {{0, 3}};
     p.SetPolicyActive(3, true);
-    int count = 0;
+    int count = 0, reports = 0;
     p.ObsoletePolicies(c, [&](const PlayerPolicies& state, Signal signal, int id) {
         Check(signal == Signal::PolicyObsoleted && id == 3 && !state.IsPolicyActive(3)
             && state.GetSlotPolicy(0) == none, "obsolete signal state");
+        Check(count == reports, "previous report sent before next removal");
         ++count;
+    }, [&](c6::civics::Report event, int id) {
+        Check(count == reports + 1 && static_cast<std::uint32_t>(event) == 0xd127ff37 && id == 3,
+            "original policy reported after signal");
+        ++reports;
     });
-    Check(count == 3, "class, age and chronology independently dispatch");
+    Check(reports == 3, "class, age and chronology independently dispatch");
+}
+
+void FillStorage() {
+    using namespace c6::policies::detail;
+    constexpr Fill a{0, false, 1, 2}, b{5, true, 3, 7}, c{2, false, 2, 0}, d{3, true, 0, 0};
+    for (auto move : {MoveBackwardImpl, MoveBackwardChooser, MoveBackwardGeneric, MoveBackward}) {
+        std::array entries{a, b, c, d};
+        auto* start = entries.data();
+        move(start, start, start + 4);
+        Check(entries == std::array{a, b, c, d}, "empty backward range");
+        move(start, start + 3, start + 4);
+        Check(entries == std::array{a, a, b, c}, "right shift preserves overlapping input");
+    }
+    for (auto move : {UninitializedMoveImpl, UninitializedMoveStart, UninitializedMovePtr}) {
+        std::array entries{a, b, c};
+        std::array destination{d, d, d, d};
+        auto* start = entries.data();
+        auto* out = destination.data() + 1;
+        Check(move(start, start, out) == out && destination[1] == d, "empty forward range");
+        Check(move(start, start + 3, out) == out + 3 && destination == std::array{d, a, b, c}
+            && entries == std::array{a, b, c}, "forward move returns destination end");
+    }
+    SlotFillBuffer pools;
+    Check(pools.GetNewCapacity(0) == 1 && pools.GetNewCapacity(6) == 12
+        && pools.GetNewCapacity(0x80000000u) == 0, "unsigned capacity growth");
+    auto* local = pools.begin();
+    Check(local == pools.end(), "empty inline storage");
+    for (auto entry : {a, b, c}) pools.PushBack(entry);
+    pools.DoInsertValue(local + 1, local[2]);
+    pools.DoInsertValue(local + 3, local[0]);
+    pools.PushBack(d);
+    Check(local == pools.begin() && std::ranges::equal(pools, std::array{a, c, b, a, c, d}),
+        "inline insertion rebases only shifted sources");
+    pools.DoInsertValue(local + 2, local[5]);
+    Check(local != pools.begin() && std::ranges::equal(pools, std::array{a, c, d, b, a, c, d}),
+        "growing insertion retains prefix, aliased value and suffix");
+    for (int i = 0; i < 6; ++i) pools.PushBack(pools.begin()[2]);
+    Check(pools.end() - pools.begin() == 13 && pools.begin()[12] == d && pools.begin()[3] == b,
+        "second growth appends from existing storage");
+}
+
+void SlotTypes() {
+    Fixture f;
+    f.rules.allows_any = std::vector<bool>(13);
+    f.rules.allows_any[4] = true;
+    f.rules.policies.push_back({12});
+    c6::civics::PlayerCulture player(f.culture);
+    c6::research::PlayerTechs techs(f.technologies);
+    Context c{f.rules, f.culture, player, f.technologies, techs};
+    PlayerPolicies p(f.rules);
+    p.current = 0;
+    p.slots = {{12, 4}, {4}};
+    p.AddPolicySlot(none);
+    p.AddPolicySlot(12);
+    Check(p.slots == std::vector<Slot>{{12, 4}, {4}, {12}}, "append valid empty slot");
+    p.RemovePolicySlot(none);
+    p.RemovePolicySlot(5);
+    p.RemovePolicySlot(12);
+    Check(p.slots == std::vector<Slot>{{4}, {12}}, "only first match removed");
+    Check(!p.CanFillAllPolicySlots(c), "last specific type consumes its only card first");
+    p.UnlockPolicy(0);
+    Check(p.CanFillAllPolicySlots(c), "earlier type supplies wildcard after growth");
 }
 
 void Assignments() {
@@ -248,6 +316,8 @@ int main() {
     try {
         ArchivedChoices();
         Eligibility();
+        FillStorage();
+        SlotTypes();
         Assignments();
         Rebuilding();
     } catch (const std::exception& error) {

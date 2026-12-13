@@ -2,7 +2,9 @@
 
 #include "c6/civics.hpp"
 
+#include <array>
 #include <functional>
+#include <memory>
 
 namespace c6::policies {
 
@@ -61,6 +63,11 @@ struct Rules {
     std::vector<ObsoletePolicy> obsolete;
     std::int32_t base_anarchy_turns = 2;
     UnlockRules unlock{};
+    bool policy_require_cities = true;
+    bool government_allow_empty_policy_slots = false;
+
+    [[nodiscard]] bool PolicyRequireCities() const;
+    [[nodiscard]] bool GovernmentAllowEmptyPolicySlots() const;
 
     [[nodiscard]] PolicyId GetPolicyIndex(std::uint32_t value) const;
     [[nodiscard]] GovernmentId GetGovernmentIndex(std::uint32_t value) const;
@@ -87,6 +94,45 @@ struct Slot {
     PolicyId policy = none;
     bool operator==(const Slot&) const = default;
 };
+
+namespace detail {
+
+// Temporary counts in slot definition order. The game keeps six entries inline.
+struct SlotFillInfo {
+    SlotType type;
+    bool wildcard;
+    std::int32_t needed;
+    std::int32_t available;
+    bool operator==(const SlotFillInfo&) const = default;
+};
+
+using Fill = SlotFillInfo;
+void MoveBackwardImpl(Fill* first, Fill* last, Fill* end);
+void MoveBackwardChooser(Fill* first, Fill* last, Fill* end);
+void MoveBackwardGeneric(Fill* first, Fill* last, Fill* end);
+void MoveBackward(Fill* first, Fill* last, Fill* end);
+Fill* UninitializedMoveImpl(Fill* first, Fill* last, Fill* out);
+Fill* UninitializedMoveStart(Fill* first, Fill* last, Fill* out);
+Fill* UninitializedMovePtr(Fill* first, Fill* last, Fill* out);
+
+class SlotFillBuffer {
+    std::array<Fill, 6> local_{};
+    std::unique_ptr<Fill[]> heap_;
+    std::uint32_t size_ = 0;
+    std::uint32_t capacity_ = 6;
+
+public:
+    SlotFillBuffer();
+    SlotFillBuffer(const SlotFillBuffer&) = delete;
+    SlotFillBuffer& operator=(const SlotFillBuffer&) = delete;
+    Fill* begin();
+    Fill* end();
+    static std::uint32_t GetNewCapacity(std::uint32_t current);
+    void DoInsertValue(Fill* position, const Fill& value);
+    void PushBack(const Fill& value);
+};
+
+}  // namespace detail
 
 struct SlotReplacement {
     SlotType from;
@@ -132,7 +178,7 @@ struct PlayerPolicies {
     [[nodiscard]] bool IsPolicyUnlocked(const Context&, PolicyId id) const;
     [[nodiscard]] bool CanPolicyBeSlotted(const Context&, PolicyId id, GovernmentId government = none) const;
     [[nodiscard]] bool IsPolicyObsolete(const Context&, PolicyId id) const;
-    void ObsoletePolicies(const Context&, const Observer& = {});
+    void ObsoletePolicies(const Context&, const Observer& = {}, const civics::Observer& report = {});
 
     [[nodiscard]] bool IsPolicyActive(PolicyId id) const;
     void SetPolicyActive(PolicyId id, bool value);
@@ -163,6 +209,8 @@ struct PlayerPolicies {
     void ClearPolicies(SlotType type, const Observer& = {}, const civics::Observer& report = {});
     void StorePreviousGovernmentPolicies(const Context&);
     Slot GetAppropriatePreviousGovernmentPolicy(SlotType type);
+    void AddPolicySlot(SlotType type);
+    void RemovePolicySlot(SlotType type);
     void BuildSlots(const Context&, GovernmentId id, const Observer& = {});
 
     [[nodiscard]] bool CivicUnlocksGovernment(const Rules&, civics::CivicId) const;

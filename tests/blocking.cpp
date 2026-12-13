@@ -1,4 +1,5 @@
 #include "c6/blocking.hpp"
+#include "c6/policies.hpp"
 
 #include <array>
 #include <iostream>
@@ -135,6 +136,80 @@ void test_decisions() {
     base.added_turn = INT32_MAX;
     base.expire_delta = 1;
     expect(base.IsExpired(player), "signed comparison after deadline wrap");
+}
+
+void test_fill_civic_slot() {
+    policies::Rules rules;
+    rules.governments = {{{{1, 1}, {0, 1}}}};
+    rules.allows_any = {false, false, false, false, true};
+    rules.policies = {{1}, {0}};
+    policies::PlayerPolicies state(rules);
+    civics::GameCulture game;
+    civics::PlayerCulture culture(game);
+    research::GameTechs technologies;
+    research::PlayerTechs techs(technologies);
+    policies::Context context{rules, game, culture, technologies, techs};
+    const PolicyDecision decision{state, context};
+    PlayerDecisions player{.player = 0};
+    Notification record{.severity = 2, .expire_delta = 7};
+    FillCivicSlot::Initialize(record);
+    expect(record.type == static_cast<std::uint32_t>(civics::Report::fill_civic_slot)
+        && static_cast<std::uint32_t>(record.blocking) == 0xa0064eea && record.severity == 2
+        && !record.can_user_dismiss && record.check_expiry_on_add && record.expire_delta == 0,
+        "fill civic slot overrides");
+    bool rejected = false;
+    try {
+        (void)record.IsExpired(player);
+    } catch (const std::invalid_argument&) {
+        rejected = true;
+    }
+    expect(rejected, "missing policy binding is explicit");
+    player.policies = &decision;
+    expect(state.SetCurrentGovernment(context, 0), "assign government");
+    expect(rules.PolicyRequireCities() && !rules.GovernmentAllowEmptyPolicySlots()
+        && player.CityCount() == 0 && FillCivicSlot::IsExpired(player) && !record.IsNeeded(player),
+        "stock rules require a city");
+    rules.policy_require_cities = false;
+    expect(!rules.PolicyRequireCities() && !FillCivicSlot::IsExpired(player), "optional city gate");
+    rules.policy_require_cities = true;
+    const std::array cities{CityDecision{5, true, false}};
+    player.cities = cities;
+    expect(player.CityCount() == 1 && record.IsNeeded(player) && !FillCivicSlot::IsValidForPhase(player),
+        "roster size includes delayed death and phase is separate");
+    state.anarchy_end = 0;
+    expect(FillCivicSlot::IsExpired(player), "anarchy through turn zero");
+    culture.EndAnarchy(state);
+    rules.policies[0].explicit_unlock = true;
+    expect(FillCivicSlot::IsExpired(player), "cannot fill required type");
+    state.UnlockPolicy(0);
+    expect(!record.IsExpired(player), "explicit unlock restores availability");
+
+    NotificationManager manager;
+    Events events;
+    const std::array automatic{AutoDecision{DecisionType::FillCivicSlot, 2, false}};
+    const NotificationUpdate update{.automatic = automatic, .configured_human = true};
+    manager.Update(player, update, events);
+    expect(manager.GetEndTurnBlocking(player) == 0 && events.trace == std::vector<std::string>{"add 0/0"},
+        "inactive strategic phase still adds notification");
+    player.strategic_commands = true;
+    expect(FillCivicSlot::IsValidForPhase(player) && manager.GetEndTurnBlocking(player) == record.blocking,
+        "strategic phase blocks regardless of player instance human flag");
+    expect(state.SlotPolicy(context, 0, 0) && !record.IsExpired(player), "one open slot still blocks");
+    expect(state.SlotPolicy(context, 1, 1) && record.IsExpired(player)
+        && manager.GetEndTurnBlocking(player) == 0, "full government stops blocking before cleanup");
+    expect(state.ClearPolicySlot(1) && manager.GetEndTurnBlocking(player) == record.blocking,
+        "reopening a slot restores the existing blocker");
+    rules.government_allow_empty_policy_slots = true;
+    expect(rules.GovernmentAllowEmptyPolicySlots() && record.IsExpired(player),
+        "optional slots expire after the first card");
+    manager.Update(player, update, events);
+    expect(manager.players[0].records.empty() &&
+        events.trace == std::vector<std::string>{"add 0/0", "dismiss 0/0"}, "live expiry and cleanup");
+    expect(state.ClearPolicySlot(0) && !record.IsExpired(player), "all slots empty despite optional rule");
+    state.slots.clear();
+    expect(!record.IsExpired(player), "optional rule compares zero open with zero total");
+    rules.government_allow_empty_policy_slots = false;
+    expect(record.IsExpired(player), "ordinary rule requires positive openings");
 }
 
 void test_queries() {
@@ -332,6 +407,7 @@ int main() {
     try {
         test_unit_counts();
         test_decisions();
+        test_fill_civic_slot();
         test_queries();
         test_records();
         test_set_blocker();
