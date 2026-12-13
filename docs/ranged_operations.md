@@ -80,6 +80,8 @@ must point to the same starting unit as the city bindings. A null random
 stream requests averages. A supplied stream receives the damage rolls.
 The execution argument controls whether modifiers see a preview result.
 
+The [result members](combat_results.md) store component IDs, locations,
+damage, experience, strengths, eras and flags for all four slots.
 After any attempted generation, even one returning false, inspect attacker,
 defender, interceptor and anti-air in that order. A lethal hit against a
 unit with a retreat rule sets its retreat flag before the supplied search.

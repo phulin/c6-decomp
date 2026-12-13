@@ -45,7 +45,7 @@ rva	implementation	test	status	limits
 0x23b48f0	c6::requirements::AllianceNotCombatTargetReligion::GetTypeName	tests/combat_requirements.cpp registration	implemented	-
 0x23b4910	c6::requirements::AllianceNotCombatTargetReligion::OnInitialize	tests/combat_requirements.cpp alliances	implemented	Supplied alliance pair and live player managers.
 0x23b4a70	c6::requirements::CombatResultsUnitDied::GetTypeName	tests/combat_requirements.cpp registration	implemented	-
-0x23b4a90	c6::requirements::CombatResultsUnitDied::OnInitialize	tests/combat_requirements.cpp results	implemented	Uses the live result actors and retained defending district owner.
+0x23b4a90	c6::requirements::CombatResultsUnitDied::OnInitialize	tests/combat_requirements.cpp results	implemented	Uses the recorded component type, owner, maximum HP and final damage.
 0x23b4c70	c6::requirements::CombatVersusTypeMatches::GetTypeName	tests/combat_requirements.cpp registration	implemented	-
 0x23b4c90	c6::requirements::CombatVersusTypeMatches::OnInitialize	tests/combat_requirements.cpp types_and_players	implemented	Caller binds live interfaces and resolved arguments.
 0x23b6220	c6::requirements::OpponentEraAgeMatches::GetTypeName	tests/combat_requirements.cpp registration	implemented	-
@@ -53,13 +53,13 @@ rva	implementation	test	status	limits
 0x23b65c0	c6::requirements::OpponentEraAtLeast::GetTypeName	tests/combat_requirements.cpp registration	implemented	-
 0x23b6640	c6::requirements::OpponentEraAtLeast::OnInitialize	tests/combat_requirements.cpp era_checks	implemented	Caller binds live interfaces and resolved arguments.
 0x23b6790	c6::requirements::OpponentIsBarbarian::GetTypeName	tests/combat_requirements.cpp registration	implemented	-
-0x23b67b0	c6::requirements::OpponentIsBarbarian::OnInitialize	tests/combat_requirements.cpp opponents and results	implemented	Uses the live result actors and retained defending district owner.
+0x23b67b0	c6::requirements::OpponentIsBarbarian::OnInitialize	tests/combat_requirements.cpp opponents and results	implemented	Uses the recorded component owners for result subjects.
 0x23b6a10	c6::requirements::OpponentIsFreeCity::GetTypeName	tests/combat_requirements.cpp registration	implemented	-
 0x23b6a30	c6::requirements::OpponentIsFreeCity::OnInitialize	tests/combat_requirements.cpp opponents	implemented	Caller binds live interfaces and resolved arguments.
 0x23b6ba0	c6::requirements::OpponentIsMinorCiv::GetTypeName	tests/combat_requirements.cpp registration	implemented	-
 0x23b6bc0	c6::requirements::OpponentIsMinorCiv::OnInitialize	tests/combat_requirements.cpp opponents	implemented	Caller binds live interfaces and resolved arguments.
 0x23b6ce0	c6::requirements::OpponentWasKilled::GetTypeName	tests/combat_requirements.cpp registration	implemented	-
-0x23b6d20	c6::requirements::OpponentWasKilled::OnInitialize	tests/combat_requirements.cpp results	implemented	Uses the live result actors and retained defending district owner.
+0x23b6d20	c6::requirements::OpponentWasKilled::OnInitialize	tests/combat_requirements.cpp results	implemented	Checks the live units bound to the result.
 0x23f2320	c6::requirements::CombatAttackerIsEmergencyMemberWithScore::GetTypeName	tests/combat_requirements.cpp registration	implemented	-
 0x23f2420	c6::requirements::CombatDefenderIsEmergencyMemberWithScore::GetTypeName	tests/combat_requirements.cpp registration	implemented	-
 0x23fd3e0	c6::requirements::AttackerPlotImprovementDefenseStrength::AttackerPlotRequirement_OnInitialize lambda constructed	tests/combat_requirements.cpp attacker_plot	implemented	-

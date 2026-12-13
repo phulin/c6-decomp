@@ -417,7 +417,7 @@ void results() {
     Fixture f;
     ResultActor attack(f, f.a), defense(f, f.d);
     ranged_operations::Results result{&attack.actor, &defense.actor};
-    result.attacker_max = result.defender_max = 100;
+    result.attack.maximum = result.defense.maximum = 100;
     f.data.results = [&](const Object&) { return &result; };
     f.params.subject = std::make_shared<ModifierObject>(8);
     f.config.slots[1].level = initialization::barbarian;
@@ -428,6 +428,13 @@ void results() {
     f.args.only_barbs = true;
     check(f.state_of<CombatResultsUnitDied>() == AlwaysMet && f.state_of<OpponentWasKilled>() == NeverMet,
           "recorded damage can precede live damage");
+    f.d.owner = 2;
+    check(f.state_of<CombatResultsUnitDied>() == AlwaysMet && f.state_of<OpponentIsBarbarian>() == AlwaysMet,
+          "stored owner survives change to the live defender");
+    f.d.owner = 1;
+    result.defense.SetID({1, 3, 7});
+    check(f.state_of<CombatResultsUnitDied>() == NeverMet, "district entry cannot trigger unit death");
+    result.SetUnit(ranged_operations::Slot::defender, &defense.actor);
     f.d.health.damage = 100;
     check(f.state_of<OpponentWasKilled>() == AlwaysMet, "defender dead");
     f.config.slots[1].level = initialization::free_cities;
@@ -447,7 +454,7 @@ void results() {
     f.context(2);
     check(f.state_of<OpponentIsBarbarian>() == NeverMet && f.state_of<OpponentWasKilled>() == NeverMet,
           "unrelated player");
-    result.attacker = nullptr;
+    result.SetUnit(ranged_operations::Slot::attacker, nullptr);
     f.context(1);
     check(f.state_of<OpponentWasKilled>() == NeverMet && f.state_of<CombatResultsUnitDied>() == NeverMet,
           "missing attacker");

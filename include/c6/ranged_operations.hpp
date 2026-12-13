@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/combat_results.hpp"
 #include "c6/fortify.hpp"
 #include "c6/unit_activation.hpp"
 #include "c6/unit_operations.hpp"
@@ -21,16 +22,9 @@ namespace c6::melee_operations { struct War; struct Conquest; struct ReligiousCo
 namespace c6::ranged_operations {
 
 namespace ops = skip_turn;
-using Hash = std::uint32_t;
-using Id = std::int32_t;
 using Registry = unit_operations::Registry;
 using Unit = movement::Unit;
 using Site = movement::PlacementDistrict;
-
-enum class Type : Hash {
-    none = UINT32_MAX, melee = 0x2ca3edd1, ranged = 0x2ec4ce4d,
-    air = 0x46a0d8c5, bombard = 0x4fc9163d, religious = 0x5e2f7468, icbm = 0x61c414a2
-};
 
 // Loaded in collection order. The row's position is its collection index.
 struct PromotionClasses {
@@ -132,40 +126,6 @@ struct District {
     city_range_attack::District* strike = nullptr;
 
     [[nodiscard]] bool HasMaxDamage() const;
-};
-
-struct AirSupport {
-    Actor* actor = nullptr;
-    combat::MemberDamage hit{};
-    Id damage_from = 0, maximum = 0, xp = 0;
-    bool retreat = false;
-};
-
-struct Results {
-    Actor* attacker = nullptr;
-    Actor* defender = nullptr;
-    District* district = nullptr;
-    PlotCoord location{-9999, -9999};
-    Type type = Type::none;
-    combat::MemberDamage attack{}, defense{};
-    Id outer = 0, final_outer = 0, attacker_xp = 0, defender_xp = 0;
-    Id attacker_max = 0, defender_max = 0, outer_max = 0;
-    Id attacker_era = -1, defender_era = -1;
-    Hash defense_type = UINT32_MAX;
-    bool advances = false, retaliates = false, retreat = false, attacker_retreat = false;
-    bool individual_placement = false;
-    District* attacking_district = nullptr;
-    Id district_owner = -1; // The combat member keeps the original defender after transfer.
-    bool district_major = false;
-    AirSupport interceptor{}, anti_air{};
-    Id defender_damage_from = 0;
-    bool location_pillaged = false;
-    Id attacker_damage_from = 0;
-    Hash wmd = UINT32_MAX;
-    bool execution = true;
-
-    [[nodiscard]] Hash GetVersusType() const;
-    [[nodiscard]] bool GetAttackerAdvances() const;
 };
 
 struct Targets {

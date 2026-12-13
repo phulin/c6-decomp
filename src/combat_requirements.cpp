@@ -13,6 +13,7 @@ namespace c6::requirements {
 namespace {
 using Int = std::int32_t;
 using Proposal = combat::StrengthProposal;
+using ranged_operations::Slot;
 using Alliance = CombatConditions::Alliance;
 
 State constant(bool value) { return value ? AlwaysMet : NeverMet; }
@@ -457,17 +458,19 @@ std::string_view CombatResultsUnitDied::GetTypeName() {
 bool CombatResultsUnitDied::OnInitialize(const Parameters& p) {
     const auto args = data_.Arguments(p);
     const auto* results = data_.results ? data_.results(p.subject) : nullptr;
-    const PlotUnit* dead = nullptr;
+    const ranged_operations::Member* dead = nullptr;
     if (results) {
-        if (results->defender && results->defender_max <= results->defense.final_damage_to)
-            dead = result_unit(results->defender);
-        else if (results->attacker && results->attacker_max <= results->attack.final_damage_to)
-            dead = result_unit(results->attacker);
+        const auto* defense = results->GetCombatMember(Slot::defender);
+        const auto* attack = results->GetCombatMember(Slot::attacker);
+        if (defense->IsUnit() && defense->GetMaxHitPoints() <= defense->GetFinalDamageTo())
+            dead = defense;
+        else if (attack->IsUnit() && attack->GetMaxHitPoints() <= attack->GetFinalDamageTo())
+            dead = attack;
     }
     bool match = false;
     if (dead) {
         const auto& game = data_.units.Grants().game;
-        const bool barbarian = game.IsBarbarian(dead->owner) || game.IsFreeCities(dead->owner);
+        const bool barbarian = game.IsBarbarian(dead->GetPlayer()) || game.IsFreeCities(dead->GetPlayer());
         match = barbarian ? !args.exclude_barbs : !args.only_barbs;
     }
     SetState(constant(match));
@@ -542,10 +545,8 @@ bool OpponentIsBarbarian::OnInitialize(const Parameters& p) {
     if (proposal) {
         SetState(constant(opponent(*proposal, player).Matches([&](Int id) { return game.IsBarbarian(id); })));
     } else if (results) {
-        const auto attacker = results->attacker ? result_unit(results->attacker)->GetOwner()
-            : results->attacking_district ? results->attacking_district->site.owner : -1;
-        const auto defender = results->defender ? result_unit(results->defender)->GetOwner()
-            : results->district ? results->district_owner : -1;
+        const auto attacker = results->GetCombatMember(Slot::attacker)->GetPlayer();
+        const auto defender = results->GetCombatMember(Slot::defender)->GetPlayer();
         SetState(constant((player == attacker && game.IsBarbarian(defender)) ||
                           (player == defender && game.IsBarbarian(attacker))));
     } else return false;
@@ -591,8 +592,8 @@ std::string_view OpponentWasKilled::GetTypeName() {
 bool OpponentWasKilled::OnInitialize(const Parameters& p) {
     const auto player = data_.Player(p.context);
     const auto* results = data_.results ? data_.results(p.subject) : nullptr;
-    const auto* a = results ? result_unit(results->attacker) : nullptr;
-    const auto* d = results ? result_unit(results->defender) : nullptr;
+    const auto* a = results ? result_unit(results->GetUnit(Slot::attacker)) : nullptr;
+    const auto* d = results ? result_unit(results->GetUnit(Slot::defender)) : nullptr;
     SetState(constant(player != -1 && a && d &&
         ((a->GetOwner() == player && d->health.IsDead()) || (d->GetOwner() == player && a->health.IsDead()))));
     return true;

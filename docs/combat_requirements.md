@@ -21,10 +21,9 @@ Bind a proposal subject to its `StrengthProposal`, a result subject to
 `ranged_operations::Results`, and a district subject to its `DistrictWork`.
 The proposal retains a district owner. Supply the corresponding attacking
 district separately for its location. Unit owner and ID resolve live roster,
-movement, definition and fortification data. Keep the result actors alive
-during evaluation. The adapter reads their owners and uses the retained
-defending district owner. Detached historical result members are outside
-that representation.
+movement, definition and fortification data. Keep the actors alive when
+evaluating live death state. Use the member setters to supply recorded
+identity and damage for the result filters.
 
 The caller resolves arguments and definition indices. Use `UnitArguments`
 for unit identity, tag, domain and promotion class, `PlotArguments` for
@@ -58,3 +57,5 @@ the same hash function used by the simulator's unit definitions.
 * At `0x23b6d20` the opposing live unit must be dead. At `0x23b4a90`
   the first unit with lethal recorded damage wins, checking the defender
   first. Only that result filter groups Free Cities with barbarians.
+  The death filter and barbarian comparison read [member snapshots](combat_results.md).
+  Their owner checks survive a transfer of the corresponding unit or district.

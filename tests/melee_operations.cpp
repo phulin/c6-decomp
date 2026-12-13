@@ -22,6 +22,7 @@ namespace {
 using namespace c6;
 using namespace c6::melee_operations;
 using ranged_operations::Type;
+using ranged_operations::Slot;
 using Stage = ranged_operations::Step;
 namespace ops = skip_turn;
 constexpr PlotCoord from{17, 11}, to{18, 12};
@@ -608,9 +609,10 @@ void district_generation() {
     f.site.base_defense_q8 = 20 * 256;
     f.damage.outer_max = 100;
     w.GenerateMeleeUnitVsDistrictCombatResults(r, nullptr);
-    check(r.attack.damage_to == 30 && r.defense.damage_to == 1 && r.outer == 4 &&
-          r.defense_type == TurnDistrict::outer && r.attacker_era == 2 && r.defender_era == 3 &&
-          r.retaliates && !r.advances && r.attacker_xp == 3 && !r.defender_xp &&
+    check(r.attack.damage_to == 30 && r.GetDamageFrom(Slot::defender) == 30 &&
+          r.defense.damage_to == 1 && r.defense.outer == 4 &&
+          r.defense_type == TurnDistrict::outer && r.attack.era == 2 && r.defense.era == 3 &&
+          r.retaliates && !r.advances && r.attack.xp == 3 && !r.defense.xp &&
           f.gameplay.calls == 604 && f.stages == std::vector<Stage>{Stage::propose, Stage::forget},
           "average melee against intact walls");
     auto& d = f.district;
@@ -645,12 +647,12 @@ void district_generation() {
     d.garrison_reduction_percent = 100;
     check(w.GenerateMeleeCombatResults(&r, nullptr) && r.attack.damage_to == 19 &&
           r.attack.final_damage_to == 99 && r.defense.final_damage_to == 210 && r.advances &&
-          r.attacker_xp == 10 && r.defense_type == TurnDistrict::garrison && r.final_outer == 130,
+          r.attack.xp == 10 && r.defense_type == TurnDistrict::garrison && r.defense.final_outer == 130,
           "equal excess damage leaves the attacker alive");
     f.a.unit.health.damage = 81;
     w.GenerateMeleeUnitVsDistrictCombatResults(r, nullptr);
     check(r.attack.final_damage_to == 111 && r.defense.damage_to == 19 && r.defense.final_damage_to == 199 &&
-          !r.advances && r.attacker_xp == 3, "greater attacker excess saves garrison");
+          !r.advances && r.attack.xp == 3, "greater attacker excess saves garrison");
     f.a.unit.health.damage = 0;
     f.a.move.ranged_combat = f.a.move.bombard_combat = 20;
     check(CanCapture(f.a.actor, d), "equal strength permits capture");
@@ -663,10 +665,10 @@ void district_generation() {
     f.a.move.domain = 0;
     f.a.unit.health.major = false;
     w.GenerateMeleeUnitVsDistrictCombatResults(r, nullptr);
-    check(!r.advances && r.attacker_xp == 10, "non-major naval city restriction");
+    check(!r.advances && r.attack.xp == 10, "non-major naval city restriction");
     f.damage.city_center = false;
     w.GenerateMeleeUnitVsDistrictCombatResults(r, nullptr);
-    check(r.advances && r.attacker_xp == 3 && !d.HasMaxDamage(), "non-center defeat earns ordinary XP");
+    check(r.advances && r.attack.xp == 3 && !d.HasMaxDamage(), "non-center defeat earns ordinary XP");
     f.garrison = 200;
     check(d.HasMaxDamage(), "live garrison exhausted");
     f.a.move.attacks_remaining = 0;
@@ -1157,7 +1159,7 @@ void religious_generation() {
     check(f.hits.empty(), "ignore other versus types");
     check(world.GenerateReligiousCombatResults(&r, nullptr) && r.type == Type::religious &&
           r.attack.strength.base_q8 == 100 * 256 && r.defense.strength.base_q8 == 100 * 256 &&
-          r.retaliates && r.advances && !r.defender_xp && !r.attacker_xp &&
+          r.retaliates && r.advances && !r.defense.xp && !r.attack.xp &&
           r.attack.damage_to == 30 && r.defense.damage_to == 30 && f.gameplay.calls == 601, "average exchange");
     f.d.move.embarked = true;
     world.modifiers = [](const Results&) {
@@ -1189,7 +1191,7 @@ void religious_generation() {
           r.defense.damage_to == 9 && r.attack.final_damage_to == 121, "less excess saves defender");
     f.a.actor.retreat_when_killed = true;
     world.find_retreat = [](Actor&, bool probe) { return probe ? from : initialization::invalid; };
-    check(world.GenerateCombatResults(r, nullptr) && r.attacker_retreat && r.attack.damage_to == 8 &&
+    check(world.GenerateCombatResults(r, nullptr) && r.attack.GetFlag(0) && r.attack.damage_to == 8 &&
           r.attack.final_damage_to == 99 && f.gameplay.calls == 603, "shared retreat after religious exchange");
 }
 
@@ -1320,19 +1322,19 @@ void generation() {
           "incomplete pair");
     w.GenerateMeleeUnitVsUnitCombatResults(r, nullptr);
     check(r.attack.damage_to == 30 && r.defense.damage_to == 30 && r.retaliates && r.GetAttackerAdvances() &&
-          r.attacker_xp == 4 && r.defender_xp == 3 && f.gameplay.calls == 601, "average melee");
+          r.attack.xp == 4 && r.defense.xp == 3 && f.gameplay.calls == 601, "average melee");
     check(ranged_operations::CalculateExperienceEarned(r, true, false) == 4 &&
           ranged_operations::CalculateExperienceEarned(r, false, true) == 4, "melee XP base and kill");
     f.d.unit.health.damage = 90;
     w.layers = {0, 3};
     f.grants.occupants.AddUnit({0, attacker}, to, 3, f.grid);
     check(w.GenerateMeleeCombatResults(&r, &f.gameplay) && r.defense.final_damage_to >= 100 &&
-          !r.GetAttackerAdvances() && r.attacker_xp == 5 && r.defender_xp == 4 && f.gameplay.calls == 603,
+          !r.GetAttackerAdvances() && r.attack.xp == 5 && r.defense.xp == 4 && f.gameplay.calls == 603,
           "second layer blocks advance and both XP roles use the defender kill flag");
     f.d.actor.retreat_when_killed = true;
     w.find_retreat = [](Actor&, bool probe) { return probe ? from : initialization::invalid; };
-    check(w.GenerateCombatResults(r, nullptr) && r.retreat && r.defense.damage_to == 9 &&
-          r.defense.final_damage_to == 99 && r.attacker_xp == 5, "kill XP before retreat");
+    check(w.GenerateCombatResults(r, nullptr) && r.defense.GetFlag(0) && r.defense.damage_to == 9 &&
+          r.defense.final_damage_to == 99 && r.attack.xp == 5, "kill XP before retreat");
     f.d.unit.health.formation_class = combat::FormationClass::civilian;
     f.stages.clear();
     w.GenerateMeleeUnitVsUnitCombatResults(r, &f.gameplay);
@@ -1378,12 +1380,13 @@ void live_generation() {
         context.other_attack_q8 = 128;
         return context;
     };
-    r.attacker_damage_from = 9;
+    r.SetDefenderRetaliates(false);
+    r.attack.damage_from = 9;
     const auto occupants = f.placement.occupants;
     bool counted = false;
     f.placement.occupants = [&](PlotCoord p, Id layer) {
-        check(r.attack.damage_to > 0 && r.defender_damage_from == r.attack.damage_to && events == "pd" &&
-              r.attacker_xp == 4 && r.defender_xp == 3 && !r.retaliates && !r.advances,
+        check(r.attack.damage_to > 0 && r.defense.damage_from == r.attack.damage_to && events == "pd" &&
+              r.attack.xp == 4 && r.defense.xp == 3 && !r.retaliates && !r.advances,
               "proposal, damage and XP before defender count");
         counted = true;
         return occupants(p, layer);
@@ -1392,11 +1395,11 @@ void live_generation() {
     f.placement.occupants = occupants;
     check(counted && r.retaliates && r.advances, "advance and retaliation after defender count");
     check(r.attack.strength.modifier_q8 == 8 * 256 && r.defense.strength.modifier_q8 == 8 * 256 &&
-          r.defender_damage_from == r.attack.damage_to && r.attacker_damage_from == 9 &&
+          r.defense.damage_from == r.attack.damage_to && r.attack.damage_from == 9 &&
           events == "pd" && !proposals.GetCombatInfo(1), "live flank, levy, plot, river and proposal bonuses");
     f.d.move.embarked = true;
     check(w.GenerateCombatResults(r, nullptr, false) && !r.defense.strength.modifier_q8 &&
-          !r.defender_damage_from && r.retaliates, "embarked preview suppresses bonuses and retaliation roll");
+          !r.defense.damage_from && r.retaliates, "embarked preview suppresses bonuses and retaliation roll");
     f.a.move.ignore_rivers = true;
     check(w.GenerateCombatResults(r, nullptr, true) && r.defense.strength.modifier_q8 == 3 * 256 &&
           !r.attack.damage_to && events == "pdpdpd", "execution keeps defense effects and ignores river");
@@ -1405,7 +1408,7 @@ void live_generation() {
     f.d.unit.health.combat = 32768;
     f.d.move.embarked = false;
     w.GenerateMeleeUnitVsUnitCombatResults(r, &f.gameplay);
-    check(r.defender_max == 1 && r.defense.strength.base_q8 == -32768 * 256 && events == "pdpdpd" &&
+    check(r.defense.maximum == 1 && r.defense.strength.base_q8 == -32768 * 256 && events == "pdpdpd" &&
           !r.defense.damage_to && f.gameplay.calls == 601, "signed short member storage and civilian bypass");
 
     city_transfer::World territory{f.cities};
@@ -1707,9 +1710,9 @@ void retreat_placement() {
     Fighter support{f.grants.State(0), 0, 11, from, f.promotions, f};
     auto r = f.result();
     r.type = Type::icbm;
-    r.interceptor.actor = &interceptor.actor;
-    r.anti_air.actor = &support.actor;
-    r.attacker_retreat = r.retreat = r.interceptor.retreat = r.anti_air.retreat = true;
+    r.SetUnit(Slot::interceptor, &interceptor.actor);
+    r.SetUnit(Slot::anti_air, &support.actor);
+    for (auto* m : {&r.attack, &r.defense, &r.interceptor.hit, &r.anti_air.hit}) m->SetFlag(0, true);
     const PlotCoord destination{20, 10};
     std::vector<Hash> order;
     w.find_retreat = [&](Actor& a, bool test) {

@@ -606,7 +606,7 @@ combat::MeleeUnit snapshot(const Actor& actor) {
 
 void World::strengths(Results& r, combat::MeleeContext context) {
     const auto& a = r.attacker->orders.unit;
-    const bool ranged = r.type == Type::ranged;
+    const bool ranged = r.GetAttackIsRanged();
     auto& attack = r.attack.strength;
     auto& defense = r.defense.strength;
     const bool melee = r.type == Type::melee;
@@ -620,7 +620,7 @@ void World::strengths(Results& r, combat::MeleeContext context) {
     if (r.defender) {
         const auto defender = snapshot(*r.defender);
         const auto& d = r.defender->orders.unit;
-        if ((r.type == Type::bombard && d.domain == 2) || (ranged && a.domain == 2 && d.domain == 0))
+        if ((r.GetAttackIsBombard() && d.domain == 2) || (ranged && a.domain == 2 && d.domain == 0))
             context.other_attack_q8 = add(context.other_attack_q8, q8(-17));
         defense.base_q8 = q8(d.combat);
         attack.modifier_q8 = combat::GetAttackStrengthModifier(attacker, defender, context);
@@ -649,15 +649,17 @@ void World::generate_unit(Results& r, Type type, Random* random) const {
     emit(Step::propose, r);
     strengths(r, modifiers ? modifiers(r) : combat::MeleeContext{});
     if (type == Type::bombard) emit(Step::forget, r);
-    r.defense.damage_to = combat::CalculateUnitVsUnitDamage(r.defense.strength, r.attack.strength, random);
+    const auto damage = combat::CalculateUnitVsUnitDamage(r.defense.strength, r.attack.strength, random);
     const auto& defender = r.defender->maintenance.unit.health;
-    r.defense.final_damage_to = add(defender.damage, r.defense.damage_to);
+    const auto final_damage = add(defender.damage, damage);
     if (type == Type::ranged) emit(Step::forget, r);
-    r.attack.damage_to = r.attack.final_damage_to = 0;
-    r.attacker_max = r.attacker->maintenance.unit.health.max_damage;
-    r.defender_max = defender.max_damage;
-    r.defender_xp = CalculateExperienceEarned(r, false, false);
-    r.attacker_xp = CalculateExperienceEarned(r, true, r.defense.final_damage_to >= 100);
+    const bool kill = final_damage >= 100;
+    r.defense.StoreHit({r.defense.strength, damage, final_damage});
+    r.attack.StoreHit({r.attack.strength});
+    r.SetMaxHitPoints(Slot::attacker, r.attacker->maintenance.unit.health.max_damage);
+    r.SetMaxHitPoints(Slot::defender, defender.max_damage);
+    r.SetExperience(Slot::defender, CalculateExperienceEarned(r, false, false));
+    r.SetExperience(Slot::attacker, CalculateExperienceEarned(r, true, kill));
     r.advances = r.retaliates = false;
 }
 
@@ -752,39 +754,41 @@ void World::GenerateMeleeUnitVsDistrictCombatResults(Results& r, Random* random)
     const auto& unit = a.maintenance.unit.health;
     const auto& site = d.damage;
     r.type = Type::melee;
-    r.district_owner = d.site.owner;
-    r.district_major = sight.units.game.processor.players.at(r.district_owner).major;
+    r.district_major = sight.units.game.processor.players.at(d.site.owner).major;
     r.defense_type = GetDefenseType(d, a);
     emit(Step::propose, r);
     strengths(r, modifiers ? modifiers(r) : combat::MeleeContext{});
     emit(Step::forget, r);
-    auto& attack = r.attack;
-    auto& defense = r.defense;
+    combat::MemberDamage attack{r.attack.strength}, defense{r.defense.strength};
     attack.damage_to = city_range_attack::Manager::CalculateDamage(
         add(defense.strength.base_q8, defense.strength.modifier_q8),
         add(attack.strength.base_q8, attack.strength.modifier_q8), random);
     defense.damage_to = CalculateDamage(r, garrison, random);
-    r.outer = CalculateDamage(r, outer, random);
+    const auto outer_hit = CalculateDamage(r, outer, random);
     attack.final_damage_to = add(unit.damage, attack.damage_to);
     defense.final_damage_to = add(site.garrison_damage, defense.damage_to);
-    r.final_outer = add(site.outer_damage, r.outer);
-    r.attacker_max = unit.max_damage;
-    r.defender_max = site.garrison_max;
-    r.outer_max = site.outer_max;
-    if (attack.final_damage_to >= r.attacker_max && defense.final_damage_to >= r.defender_max) {
-        const bool save_district = Id(Hash(attack.final_damage_to) - Hash(r.attacker_max)) >
-                                   Id(Hash(defense.final_damage_to) - Hash(r.defender_max));
+    if (attack.final_damage_to >= unit.max_damage && defense.final_damage_to >= site.garrison_max) {
+        const bool save_district = Id(Hash(attack.final_damage_to) - Hash(unit.max_damage)) >
+                                   Id(Hash(defense.final_damage_to) - Hash(site.garrison_max));
         auto& saved = save_district ? defense : attack;
-        saved.final_damage_to = add(save_district ? r.defender_max : r.attacker_max, -1);
+        saved.final_damage_to = add(save_district ? site.garrison_max : unit.max_damage, -1);
         saved.damage_to = Id(Hash(saved.final_damage_to) - Hash(save_district ? site.garrison_damage : unit.damage));
     }
-    const bool lethal = defense.final_damage_to >= r.defender_max;
-    r.defender_xp = 0;
-    r.attacker_xp = CalculateExperienceEarned(r, true, lethal && site.city_center);
+    const bool lethal = defense.final_damage_to >= site.garrison_max;
+    r.SetDamageFrom(Slot::defender, attack.damage_to);
+    r.SetDefenseDamageTo(Slot::defender, outer_hit);
+    r.SetFinalDefenseDamageTo(Slot::defender, add(site.outer_damage, outer_hit));
+    r.defense.StoreHit(defense);
+    r.attack.StoreHit(attack);
+    r.SetMaxHitPoints(Slot::attacker, unit.max_damage);
+    r.SetMaxHitPoints(Slot::defender, site.garrison_max);
+    r.SetMaxDefenseHitPoints(Slot::defender, site.outer_max);
+    r.SetExperience(Slot::attacker, CalculateExperienceEarned(r, true, lethal && site.city_center));
+    r.SetExperience(Slot::defender, 0);
     r.advances = lethal && CanCapture(a, d) && (a.orders.unit.domain != 0 || !site.city_center || unit.major);
     r.retaliates = true;
-    r.attacker_era = sight.units.game.players.at(a.orders.unit.owner).era;
-    r.defender_era = sight.units.game.players.at(r.district_owner).era;
+    r.attack.era = sight.units.game.players.at(a.orders.unit.owner).era;
+    r.defense.era = sight.units.game.players.at(d.site.owner).era;
 }
 
 void World::generate_district(Results& r, Type type, Random* random) const {
@@ -794,19 +798,21 @@ void World::generate_district(Results& r, Type type, Random* random) const {
     strengths(r, modifiers ? modifiers(r) : combat::MeleeContext{});
     emit(Step::forget, r);
     const auto& district = r.district->damage;
-    r.defense.damage_to = CalculateDamage(r, garrison, random);
-    r.defense.final_damage_to = add(district.garrison_damage, r.defense.damage_to);
-    r.outer = CalculateDamage(r, outer, random);
-    r.final_outer = add(district.outer_damage, r.outer);
-    r.attack.damage_to = r.attack.final_damage_to = 0;
-    r.attacker_max = r.attacker->maintenance.unit.health.max_damage;
-    r.defender_max = district.garrison_max;
-    r.outer_max = district.outer_max;
-    r.attacker_xp = district.garrison_damage < district.garrison_max
-        ? CalculateExperienceEarned(r, true, false) : 0;
-    r.defender_xp = 0;
-    r.attacker_era = sight.units.game.players.at(r.attacker->orders.unit.owner).era;
-    r.defender_era = sight.units.game.players.at(r.district->site.owner).era;
+    const auto damage = CalculateDamage(r, garrison, random);
+    const auto final_damage = add(district.garrison_damage, damage);
+    const auto outer_hit = CalculateDamage(r, outer, random);
+    r.defense.StoreHit({r.defense.strength, damage, final_damage});
+    r.SetDefenseDamageTo(Slot::defender, outer_hit);
+    r.SetFinalDefenseDamageTo(Slot::defender, add(district.outer_damage, outer_hit));
+    r.attack.StoreHit({r.attack.strength});
+    r.SetMaxHitPoints(Slot::attacker, r.attacker->maintenance.unit.health.max_damage);
+    r.SetMaxHitPoints(Slot::defender, district.garrison_max);
+    r.SetMaxDefenseHitPoints(Slot::defender, district.outer_max);
+    r.SetExperience(Slot::attacker, district.garrison_damage < district.garrison_max
+        ? CalculateExperienceEarned(r, true, false) : 0);
+    r.SetExperience(Slot::defender, 0);
+    r.SetEra(Slot::attacker, sight.units.game.players.at(r.attacker->orders.unit.owner).era);
+    r.SetEra(Slot::defender, sight.units.game.players.at(r.district->site.owner).era);
     r.advances = r.retaliates = false;
 }
 
@@ -831,15 +837,15 @@ city_range_attack::Results strike_view(const Results& r) {
     strike.versus = r.GetVersusType();
     strike.attacker = r.attack;
     strike.defender = r.defense;
-    strike.garrison_hp = r.attacker_max;
-    strike.outer_hp = r.outer_max;
-    strike.unit_hp = r.defender_max;
-    strike.attacker_era = r.attacker_era;
-    strike.defender_era = r.defender_era;
-    strike.experience = r.defender_xp;
-    strike.attacker_damage_from = r.attacker_damage_from;
-    strike.defender_damage_from = r.defender_damage_from;
-    strike.retreat_when_killed = r.retreat;
+    strike.garrison_hp = r.attack.maximum;
+    strike.outer_hp = r.attack.outer_max;
+    strike.unit_hp = r.defense.maximum;
+    strike.attacker_era = r.attack.era;
+    strike.defender_era = r.defense.era;
+    strike.experience = r.defense.xp;
+    strike.attacker_damage_from = r.attack.damage_from;
+    strike.defender_damage_from = r.defense.damage_from;
+    strike.retreat_when_killed = r.defense.GetFlag(0);
     strike.individual_placement = r.individual_placement;
     strike.wmd = r.wmd;
     return strike;
@@ -860,15 +866,15 @@ bool World::GenerateRangedCombatResults(Results* r, Random* random, bool executi
         strike.execution = execution;
         if (!strikes->GenerateRangedDistrictVsUnitCombatResults(strike, random)) return false;
         r->type = Type::ranged;
-        r->attack = strike.attacker;
-        r->defense = strike.defender;
-        r->attacker_max = strike.garrison_hp;
-        r->outer_max = strike.outer_hp;
-        r->defender_max = strike.unit_hp;
-        r->attacker_xp = 0;
-        r->defender_xp = strike.experience;
-        r->attacker_era = strike.attacker_era;
-        r->defender_era = strike.defender_era;
+        r->attack.StoreHit(strike.attacker);
+        r->defense.StoreHit(strike.defender);
+        r->attack.maximum = strike.garrison_hp;
+        r->attack.outer_max = strike.outer_hp;
+        r->defense.maximum = strike.unit_hp;
+        r->attack.xp = 0;
+        r->defense.xp = strike.experience;
+        r->attack.era = strike.attacker_era;
+        r->defense.era = strike.defender_era;
         r->advances = r->retaliates = false;
         break;
     }
@@ -928,11 +934,11 @@ bool World::GenerateCombatResults(Results& r, Random* random, bool execution) co
 // Linux XP2 RVA 0x28ca120
 bool World::GenerateCombatResults(Type type, Actor* attacker, Actor* defender, Results& r) const {
     if (!attacker || !defender) return false;
-    r.attacker = attacker;
-    r.defender = defender;
-    r.district = nullptr;
-    if (!r.location.IsValid()) r.location = defender->orders.operations.location;
-    r.type = type;
+    r.SetUnit(Slot::attacker, attacker);
+    r.SetDistrict(Slot::defender, nullptr);
+    r.SetUnit(Slot::defender, defender);
+    if (!r.GetLocation().IsValid()) r.SetLocation(r.GetLocation(Slot::defender));
+    r.SetType(type);
     AddSupportMembers(&r, 0);
     return GenerateCombatResults(r, &gameplay);
 }
@@ -940,11 +946,11 @@ bool World::GenerateCombatResults(Type type, Actor* attacker, Actor* defender, R
 // Linux XP2 RVA 0x28c9dd0
 bool World::GenerateCombatResults(Type type, Actor* attacker, District* district, Results& r) const {
     if (!attacker || !district) return false;
-    r.attacker = attacker;
-    r.defender = nullptr;
-    r.district = district;
-    r.location = district->location;
-    r.type = type;
+    r.SetUnit(Slot::attacker, attacker);
+    r.SetUnit(Slot::defender, nullptr);
+    r.SetDistrict(Slot::defender, district);
+    r.SetLocation(r.GetLocation(Slot::defender));
+    r.SetType(type);
     AddSupportMembers(&r, 0);
     return GenerateCombatResults(r, &gameplay);
 }
@@ -963,11 +969,11 @@ void World::ResolveRangedUnitVsUnitCombat(const Results& r) const {
     if (!map.GetPlot(r.location) && !map.GetPlot(d.orders.operations.location)) return;
     auto& target = d.maintenance.unit.health;
     combat::ChangeDamage(target, r.defense.damage_to, a.orders.unit.owner, health);
-    a.xp.state.ChangeExperience(r.attacker_xp);
-    d.xp.state.ChangeExperience(r.defender_xp);
+    a.xp.state.ChangeExperience(r.attack.xp);
+    d.xp.state.ChangeExperience(r.defense.xp);
     if (joint_war_xp) {
-        joint_war_xp(d.orders.unit.owner, a.orders.unit.owner, r.location, r.defender_xp);
-        joint_war_xp(a.orders.unit.owner, d.orders.unit.owner, r.location, r.attacker_xp);
+        joint_war_xp(d.orders.unit.owner, a.orders.unit.owner, r.location, r.defense.xp);
+        joint_war_xp(a.orders.unit.owner, d.orders.unit.owner, r.location, r.attack.xp);
     }
     if (target.IsDead()) {
         emit(Step::propose_melee, r);
@@ -995,11 +1001,11 @@ void World::ResolveRangedUnitVsDistrictCombat(const Results& r) const {
     if (!map.GetPlot(r.location) && !map.GetPlot(r.district->location)) return;
     const Id owner = a.orders.unit.owner;
     const Id turn = a.orders.context.turn;
-    if (r.outer > 0 && r.district->damage.outer_max > 0)
-        ChangeDamage(r.district, r.outer, outer, owner, turn);
+    if (r.defense.outer > 0 && r.district->damage.outer_max > 0)
+        ChangeDamage(r.district, r.defense.outer, outer, owner, turn);
     ChangeDamage(r.district, r.defense.damage_to, garrison, owner, turn);
-    a.xp.state.ChangeExperience(r.attacker_xp);
-    if (joint_war_xp) joint_war_xp(owner, r.district->site.owner, r.location, r.attacker_xp);
+    a.xp.state.ChangeExperience(r.attack.xp);
+    if (joint_war_xp) joint_war_xp(owner, r.district->site.owner, r.location, r.attack.xp);
     a.orders.Clear();
     a.maintenance.unit.SetEligibleToHeal(a.orders.unit.can_heal_after_action);
 }

@@ -280,7 +280,7 @@ const Unit* World::GetBestAntiAir(const movement::Placement& rules, PlotCoord de
 // Linux XP2 RVA 0x28cd150
 void World::AddSupportMembers(Results* r, Hash flags) const {
     if (!r) return;
-    r->interceptor = r->anti_air = {};
+    r->ClearSupportMembers();
     if (!r->attacker) return;
     const auto& a = r->attacker->orders.unit;
     if (r->type != Type::air && !(r->type == Type::none && a.domain == 1)) return;
@@ -296,10 +296,10 @@ void World::AddSupportMembers(Results* r, Hash flags) const {
     if (auto* i = patrol.GetBestInterceptor(location, defender, -1, a.owner, &a, flags)) {
         auto& member = actor(*i);
         if (!defender) member.orders.SetAutomateType(-1);
-        r->interceptor.actor = &member;
+        r->SetUnit(Slot::interceptor, &member);
     }
     if (auto* u = GetBestAntiAir(rules, location, defender, -1, a.owner, &a, flags))
-        r->anti_air.actor = &actor(*u);
+        r->SetUnit(Slot::anti_air, &actor(*u));
 }
 
 // Linux XP2 RVA 0x28cdcb0
@@ -309,11 +309,11 @@ bool World::AirAttackInto(Actor& a, PlotCoord dest) const {
     const auto& rules = placement(a);
     bool pillage = false;
     const auto* site = rules.GetEnemyDistrict(dest, unit.owner);
-    if (site && site->defensible) r.district = &district(*site);
+    if (site && site->defensible) r.SetDistrict(Slot::defender, &district(*site));
     else {
         const Hash flags = CanAttackDomain(unit, 1) ? 9 : 0x19;
         if (auto* d = rules.GetBestDefender(dest, -1, unit.owner, &unit, flags)) {
-            r.defender = &actor(*d);
+            r.SetUnit(Slot::defender, &actor(*d));
             r.defender->orders.SetAutomateType(-1);
         } else if (unit.bombard_combat > unit.ranged_combat) {
             if (site) pillage = true;
@@ -346,7 +346,7 @@ void World::generate_support(Results& r, Random* random) const {
     const auto& health = r.attacker->maintenance.unit.health;
     r.attack.strength = {q8(health.GetCombat(true)), 0};
     r.attack.damage_to = 0;
-    r.attacker_max = health.max_damage;
+    r.attack.maximum = health.max_damage;
     const bool location = !r.defender && !r.district;
     for (auto* support : {&r.interceptor, &r.anti_air}) {
         if (!support->actor) continue;
@@ -359,18 +359,18 @@ void World::generate_support(Results& r, Random* random) const {
         auto& hit = support->hit;
         hit.strength = pair.defense.strength;
         if (!intercept) hit.strength.base_q8 = q8(d.GetAntiAirCombat());
-        support->damage_from = combat::CalculateUnitVsUnitDamage(r.attack.strength, hit.strength, random);
-        r.attack.damage_to = add(r.attack.damage_to, support->damage_from);
+        hit.damage_from = combat::CalculateUnitVsUnitDamage(r.attack.strength, hit.strength, random);
+        r.attack.damage_to = add(r.attack.damage_to, hit.damage_from);
         if (intercept) {
             hit.damage_to = combat::CalculateUnitVsUnitDamage(hit.strength, r.attack.strength, random);
             hit.final_damage_to = add(d.maintenance.unit.health.damage, hit.damage_to);
-            support->maximum = d.maintenance.unit.health.max_damage;
-            if (location) r.attacker_xp = CalculateExperienceEarned(pair, true, r.attack.final_damage_to >= 100);
-            support->xp = CalculateExperienceEarned(pair, false, !r.defender && hit.final_damage_to >= 100);
+            hit.maximum = d.maintenance.unit.health.max_damage;
+            if (location) r.attack.xp = CalculateExperienceEarned(pair, true, r.attack.final_damage_to >= 100);
+            hit.xp = CalculateExperienceEarned(pair, false, !r.defender && hit.final_damage_to >= 100);
         } else if (d.orders.unit.combat > 0) {
             const Id xp = CalculateExperienceEarned(pair, false, false);
-            if (location) r.defender_xp = xp;
-            else support->xp = xp;
+            if (location) r.defense.xp = xp;
+            else hit.xp = xp;
         }
         emit(Step::forget, pair);
     }
@@ -414,15 +414,15 @@ void World::GenerateAirUnitVsUnitCombatResults(Results& r, Random* random) const
     r.defense.strength.base_q8 = q8(base);
     r.defense.damage_to = combat::CalculateUnitVsUnitDamage(r.defense.strength, r.attack.strength, random);
     r.defense.final_damage_to = add(health.damage, r.defense.damage_to);
-    r.defender_damage_from = 0;
+    r.defense.damage_from = 0;
     if (fighter || anti > 0) {
-        r.defender_damage_from = combat::CalculateUnitVsUnitDamage(r.attack.strength, r.defense.strength, random);
-        r.attack.damage_to = add(r.attack.damage_to, r.defender_damage_from);
-        r.attack.final_damage_to = add(r.attack.final_damage_to, r.defender_damage_from);
+        r.defense.damage_from = combat::CalculateUnitVsUnitDamage(r.attack.strength, r.defense.strength, random);
+        r.attack.damage_to = add(r.attack.damage_to, r.defense.damage_from);
+        r.attack.final_damage_to = add(r.attack.final_damage_to, r.defense.damage_from);
     }
-    r.defender_max = health.max_damage;
-    r.defender_xp = CalculateExperienceEarned(r, false, false);
-    r.attacker_xp = CalculateExperienceEarned(r, true, r.defense.final_damage_to >= 100);
+    r.defense.maximum = health.max_damage;
+    r.defense.xp = CalculateExperienceEarned(r, false, false);
+    r.attack.xp = CalculateExperienceEarned(r, true, r.defense.final_damage_to >= 100);
     r.advances = false;
     r.retaliates = type == Type::melee;
     r.type = Type::air;
@@ -438,16 +438,16 @@ void World::GenerateAirUnitVsDistrictCombatResults(Results& r, Random* random) c
     r.defense_type = GetDefenseType(d, *r.attacker);
     generate_air_strike(r, type);
     r.defense.damage_to = CalculateDamage(r, TurnDistrict::garrison, random);
-    r.outer = CalculateDamage(r, TurnDistrict::outer, random);
+    r.defense.outer = CalculateDamage(r, TurnDistrict::outer, random);
     r.defense.final_damage_to = add(d.damage.garrison_damage, r.defense.damage_to);
-    r.final_outer = add(d.damage.outer_damage, r.outer);
-    r.defender_max = d.damage.garrison_max;
-    r.outer_max = d.damage.outer_max;
-    r.attacker_xp = d.HasMaxDamage() ? 0 : CalculateExperienceEarned(r, true, r.attack.final_damage_to >= 100);
-    r.defender_xp = 0;
+    r.defense.final_outer = add(d.damage.outer_damage, r.defense.outer);
+    r.defense.maximum = d.damage.garrison_max;
+    r.defense.outer_max = d.damage.outer_max;
+    r.attack.xp = d.HasMaxDamage() ? 0 : CalculateExperienceEarned(r, true, r.attack.final_damage_to >= 100);
+    r.defense.xp = 0;
     r.advances = r.retaliates = false;
-    r.attacker_era = sight.units.game.players.at(a.owner).era;
-    r.defender_era = sight.units.game.players.at(d.site.owner).era;
+    r.attack.era = sight.units.game.players.at(a.owner).era;
+    r.defense.era = sight.units.game.players.at(d.site.owner).era;
     r.type = Type::air;
 }
 
@@ -455,7 +455,7 @@ void World::GenerateAirUnitVsDistrictCombatResults(Results& r, Random* random) c
 // Linux XP2 RVA 0x28d20e0
 void World::GenerateAirUnitVsLocationCombatResults(Results& r, Random* random) const {
     generate_support(r, random);
-    if (CanAirPillage(*r.attacker, r.attack.damage_to, r.location)) r.location_pillaged = true;
+    if (CanAirPillage(*r.attacker, r.attack.damage_to, r.location)) r.SetLocationIsPillaged(true);
 }
 
 // Partial, conventional unit attacks.
@@ -474,8 +474,8 @@ bool World::GenerateAirCombatResults(Results* r, Random* random) const {
 void World::resolve_support(const Results& r, Id initial) const {
     auto& a = *r.attacker;
     const Id maximum = a.maintenance.unit.health.max_damage;
-    const Id intercepted = add(initial, r.interceptor.damage_from);
-    const Id total = add(intercepted, r.anti_air.damage_from);
+    const Id intercepted = add(initial, r.interceptor.hit.damage_from);
+    const Id total = add(intercepted, r.anti_air.hit.damage_from);
     const auto relic = [&](const Actor& member) {
         if (Hash(member.xp.state.unit.religion.IsRelicUponDeath()) == 0xb8cd57a7) emit(Step::create_relic, r);
     };
@@ -488,8 +488,8 @@ void World::resolve_support(const Results& r, Id initial) const {
         const Id owner = i->orders.unit.owner;
         // The manager receives the interceptor's own owner for this damage.
         combat::ChangeDamage(i->maintenance.unit.health, r.interceptor.hit.damage_to, owner, health);
-        i->xp.state.ChangeExperience(r.interceptor.xp);
-        if (joint_war_xp) joint_war_xp(owner, a.orders.unit.owner, r.location, r.interceptor.xp);
+        i->xp.state.ChangeExperience(r.interceptor.hit.xp);
+        if (joint_war_xp) joint_war_xp(owner, a.orders.unit.owner, r.location, r.interceptor.hit.xp);
         if (i->maintenance.unit.health.IsDead()) {
             emit(Step::interceptor_defeated, r);
             relic(*i);
@@ -503,7 +503,7 @@ void World::resolve_support(const Results& r, Id initial) const {
         else emit(Step::anti_air, r);
     }
     if (!r.defender || total >= maximum) return;
-    if (add(total, r.defender_damage_from) >= maximum) lost();
+    if (add(total, r.defense.damage_from) >= maximum) lost();
     else if (r.defender->maintenance.unit.health.IsDead()) {
         relic(*r.defender);
         emit(Step::defeated, r);
@@ -522,11 +522,11 @@ void World::ResolveAirUnitVsUnitCombat(const Results& r) const {
     combat::ChangeDamage(d.maintenance.unit.health, r.defense.damage_to, a.orders.unit.owner, health);
     combat::ChangeDamage(a.maintenance.unit.health, r.attack.damage_to, d.orders.unit.owner, health);
     resolve_support(r, initial);
-    a.xp.state.ChangeExperience(r.attacker_xp);
-    d.xp.state.ChangeExperience(r.defender_xp);
+    a.xp.state.ChangeExperience(r.attack.xp);
+    d.xp.state.ChangeExperience(r.defense.xp);
     if (joint_war_xp) {
-        joint_war_xp(d.orders.unit.owner, a.orders.unit.owner, r.location, r.defender_xp);
-        joint_war_xp(a.orders.unit.owner, d.orders.unit.owner, r.location, r.attacker_xp);
+        joint_war_xp(d.orders.unit.owner, a.orders.unit.owner, r.location, r.defense.xp);
+        joint_war_xp(a.orders.unit.owner, d.orders.unit.owner, r.location, r.attack.xp);
     }
     a.orders.Clear();
     d.orders.Clear();
@@ -546,11 +546,11 @@ void World::ResolveAirUnitVsDistrictCombat(const Results& r) const {
     combat::ChangeDamage(a.maintenance.unit.health, r.attack.damage_to, r.district->site.owner, health);
     resolve_support(r, initial);
     const Id owner = a.orders.unit.owner, turn = a.orders.context.turn;
-    if (r.outer > 0 && r.district->damage.outer_max > 0)
-        ChangeDamage(r.district, r.outer, TurnDistrict::outer, owner, turn);
+    if (r.defense.outer > 0 && r.district->damage.outer_max > 0)
+        ChangeDamage(r.district, r.defense.outer, TurnDistrict::outer, owner, turn);
     ChangeDamage(r.district, r.defense.damage_to, TurnDistrict::garrison, owner, turn);
-    a.xp.state.ChangeExperience(r.attacker_xp);
-    if (joint_war_xp) joint_war_xp(owner, r.district->site.owner, r.location, r.attacker_xp);
+    a.xp.state.ChangeExperience(r.attack.xp);
+    if (joint_war_xp) joint_war_xp(owner, r.district->site.owner, r.location, r.attack.xp);
     a.orders.Clear();
     a.maintenance.unit.SetEligibleToHeal(a.orders.unit.can_heal_after_action);
 }
@@ -604,8 +604,8 @@ void World::ResolveAirUnitVsLocationCombat(const Results& r) const {
         owner = sight.tiles.plots.at(plot->index).owner;
         pillage_location(r, *plot);
     }
-    a.xp.state.ChangeExperience(r.attacker_xp);
-    if (owner != -1 && joint_war_xp) joint_war_xp(a.orders.unit.owner, owner, r.location, r.attacker_xp);
+    a.xp.state.ChangeExperience(r.attack.xp);
+    if (owner != -1 && joint_war_xp) joint_war_xp(a.orders.unit.owner, owner, r.location, r.attack.xp);
     a.orders.Clear();
     a.maintenance.unit.SetEligibleToHeal(a.orders.unit.can_heal_after_action);
 }

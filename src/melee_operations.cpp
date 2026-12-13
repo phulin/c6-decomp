@@ -341,7 +341,7 @@ void War::ApplyWarWeariness(const Results& r, const movement::Placement& rules,
     if (!r.attacker && r.attacking_district)
         a = {r.attacking_district->site.owner, game && game->IsMajor(r.attacking_district->site.owner)};
     if (r.district)
-        d = r.type == Type::melee ? city_combat::Side{r.district_owner, r.district_major}
+        d = r.type == Type::melee ? city_combat::Side{r.defense.GetPlayer(), r.district_major}
             : city_combat::Side{r.district->site.owner, game ? game->IsMajor(r.district->site.owner) : r.district_major};
     city_combat::ApplyWarWeariness(weariness, era_warmonger_points, rules, r.location, r.type,
         r.GetVersusType(), r.wmd != UINT32_MAX, a, d, [&](Id id) { return game && game->IsMajor(id); });
@@ -544,10 +544,10 @@ bool World::GenerateReligiousUnitVsUnitCombatResults(Results& r, Random* random,
     // Both rolls use the full Q8 modifier. The stored member gets AsInt.
     a.strength.modifier_q8 &= ~255;
     d.strength.modifier_q8 &= ~255;
-    r.attack = a;
-    r.defense = d;
-    r.attacker_max = ah.max_damage;
-    r.defender_max = dh.max_damage;
+    r.attack.StoreHit(a);
+    r.defense.StoreHit(d);
+    r.attack.maximum = ah.max_damage;
+    r.defense.maximum = dh.max_damage;
     r.advances = melee_operations::GetDefenderCount(rules, r.location, defender.owner, true, ids) < 2;
     r.retaliates = true;
     return true;
@@ -661,26 +661,24 @@ void World::GenerateMeleeUnitVsUnitCombatResults(Results& r, Random* random) con
     context.defender_count = {};
     const auto damage = combat::GenerateMeleeDamage(a, d, context, random);
     if (!civilian) emit(Step::forget, r);
-    // Results::Set* stores the low word. Keep the public strength view in Q8.
-    const auto store = [](combat::MemberDamage hit) {
-        hit.damage_to = std::int16_t(hit.damage_to);
-        hit.final_damage_to = std::int16_t(hit.final_damage_to);
-        hit.strength.base_q8 = std::int16_t(hit.strength.base_q8 >> 8) * 256;
-        hit.strength.modifier_q8 = std::int16_t(hit.strength.modifier_q8 >> 8) * 256;
-        return hit;
-    };
-    r.defense = store(damage.defender);
-    r.defender_damage_from = std::int16_t(damage.attacker.damage_to);
-    r.attack = store(damage.attacker);
-    r.attacker_max = std::int16_t(damage.attacker_max);
-    r.defender_max = std::int16_t(damage.defender_max);
+    r.SetDamageTo(Slot::defender, damage.defender.damage_to);
+    r.SetDamageFrom(Slot::defender, damage.attacker.damage_to);
+    r.SetFinalDamageTo(Slot::defender, damage.defender.final_damage_to);
+    r.SetDamageTo(Slot::attacker, damage.attacker.damage_to);
+    r.SetFinalDamageTo(Slot::attacker, damage.attacker.final_damage_to);
+    r.SetCombatStrength(Slot::attacker, damage.attacker.strength.base_q8 >> 8);
+    r.SetCombatStrength(Slot::defender, damage.defender.strength.base_q8 >> 8);
+    r.SetStrengthModifier(Slot::attacker, damage.attacker.strength.modifier_q8 >> 8);
+    r.SetStrengthModifier(Slot::defender, damage.defender.strength.modifier_q8 >> 8);
+    r.SetMaxHitPoints(Slot::attacker, damage.attacker_max);
+    r.SetMaxHitPoints(Slot::defender, damage.defender_max);
     // Both checks at 0x28cffee and 0x28d003d use the defender's full cumulative damage.
     const bool kill = damage.defender.final_damage_to >= 100;
-    r.defender_xp = std::int16_t(CalculateExperienceEarned(r, false, kill));
-    r.attacker_xp = std::int16_t(CalculateExperienceEarned(r, true, kill));
+    r.SetExperience(Slot::defender, CalculateExperienceEarned(r, false, kill));
+    r.SetExperience(Slot::attacker, CalculateExperienceEarned(r, true, kill));
     const auto ids = layers.empty() ? std::span(&rules.layer, 1) : std::span(layers);
-    r.advances = melee_operations::GetDefenderCount(rules, r.location, d.owner, false, ids) < 2;
-    r.retaliates = damage.retaliates;
+    r.SetAttackerAdvances(melee_operations::GetDefenderCount(rules, r.location, d.owner, false, ids) < 2);
+    r.SetDefenderRetaliates(damage.retaliates);
 }
 
 // Linux XP2 RVA 0x28cf1c0
@@ -835,10 +833,8 @@ void World::AwardPostCombatEffects(const Results& r) const {
         const auto destination = find_retreat(*actor, false);
         if (destination.IsValid()) units.Set(*unit, destination, 0, 0);
     };
-    retreat(r.attacker, r.attacker_retreat);
-    retreat(r.defender, r.retreat);
-    retreat(r.interceptor.actor, r.interceptor.retreat);
-    retreat(r.anti_air.actor, r.anti_air.retreat);
+    for (Slot slot : {Slot::attacker, Slot::defender, Slot::interceptor, Slot::anti_air})
+        retreat(r.GetUnit(slot), r.GetCombatMember(slot)->GetFlag(0));
     emit(Step::post_combat, r);
 }
 
@@ -926,11 +922,11 @@ void World::ResolveMeleeUnitVsUnitCombat(const Results& r) const {
         const auto enemy = d->orders.unit.owner;
         combat::ChangeDamage(defender, r.defense.damage_to, owner, health);
         combat::ChangeDamage(attacker, r.attack.damage_to, enemy, health);
-        d->xp.state.ChangeExperience(r.defender_xp);
-        a->xp.state.ChangeExperience(r.attacker_xp);
+        d->xp.state.ChangeExperience(r.defense.xp);
+        a->xp.state.ChangeExperience(r.attack.xp);
         if (joint_war_xp) {
-            joint_war_xp(enemy, owner, r.location, r.defender_xp);
-            joint_war_xp(owner, enemy, r.location, r.attacker_xp);
+            joint_war_xp(enemy, owner, r.location, r.defense.xp);
+            joint_war_xp(owner, enemy, r.location, r.attack.xp);
         }
         if (attacker.IsDead()) {
             if (Hash(a->xp.state.unit.religion.IsRelicUponDeath()) == 0xb8cd57a7)
@@ -972,12 +968,12 @@ void World::ResolveMeleeUnitVsDistrictCombat(const Results& r) const {
         const auto owner = m.unit.owner;
         const auto enemy = d->site.owner;
         combat::ChangeDamage(unit, r.attack.damage_to, enemy, health);
-        if (r.outer > 0 && d->damage.outer_max > 0)
-            ChangeDamage(d, r.outer, TurnDistrict::outer, owner, m.context.turn);
+        if (r.defense.outer > 0 && d->damage.outer_max > 0)
+            ChangeDamage(d, r.defense.outer, TurnDistrict::outer, owner, m.context.turn);
         ChangeDamage(d, r.defense.damage_to, TurnDistrict::garrison, owner, m.context.turn);
-        a.xp.state.ChangeExperience(r.attacker_xp);
+        a.xp.state.ChangeExperience(r.attack.xp);
         // The award at 0x28d79f5 passes member one even though the attacker earned XP.
-        if (joint_war_xp) joint_war_xp(enemy, owner, r.location, r.defender_xp);
+        if (joint_war_xp) joint_war_xp(enemy, owner, r.location, r.defense.xp);
         if (unit.IsDead()) {
             if (Hash(a.xp.state.unit.religion.IsRelicUponDeath()) == 0xb8cd57a7)
                 emit(Step::create_relic, r);
@@ -1061,7 +1057,7 @@ bool World::AttackInto(Actor& a, PlotCoord target, bool* teleported) const {
     }
     m.CompleteMovement();
     ResolveCombat(r);
-    if (teleported && r.attacker_retreat) *teleported = true;
+    if (teleported && r.attack.GetFlag(0)) *teleported = true;
     return true;
 }
 

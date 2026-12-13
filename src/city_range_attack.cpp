@@ -548,34 +548,32 @@ void ApplyWarWeariness(const WearinessLookup& lookup, Id era_points, const movem
 
 namespace {
 
-struct Member {
+struct RetreatMember {
     bool valid;
     const combat::MeleeUnit* unit;
     combat::MemberDamage& hit;
     Id maximum;
-    Id& damage_from;
-    bool* retreat;
 };
 
 // Post-generation loop at 0x28cdfd2. Both successful and rejected dispatches
 // visit slots 0..3, including support members carried over by the caller.
-template<class Find>
-void adjust(std::array<Member, 4> members, Find find) {
+template<class Find, class Credit>
+void adjust(std::array<RetreatMember, 4> members, Find find, Credit credit) {
     for (std::size_t index = 0; index < members.size(); ++index) {
         auto& m = members[index];
         if (!m.unit) continue;
         m.hit.damage_to = std::int16_t(m.hit.damage_to);
         m.hit.final_damage_to = std::int16_t(m.hit.final_damage_to);
         const Id maximum = std::int16_t(m.maximum);
-        if (m.hit.final_damage_to < maximum || !find(index, *m.retreat)) continue;
+        if (m.hit.final_damage_to < maximum || !find(index)) continue;
         const auto adjustment = Id(Hash(maximum) - Hash(m.unit->damage) - Hash(m.hit.damage_to) - 1);
         m.hit.damage_to = std::int16_t(Hash(m.hit.damage_to) + Hash(adjustment));
         m.hit.final_damage_to = std::int16_t(maximum - 1);
-        for (auto& other : members) {
-            if (!other.valid || &other == &m) continue;
+        for (std::size_t other = 0; other < members.size(); ++other) {
+            if (!members[other].valid || other == index) continue;
             // The native loop reads the newly written damage and applies
             // the same correction a second time when crediting the hit.
-            other.damage_from = std::int16_t(Hash(m.hit.damage_to) + Hash(adjustment));
+            credit(other, std::int16_t(Hash(m.hit.damage_to) + Hash(adjustment)));
             break;
         }
     }
@@ -584,38 +582,39 @@ void adjust(std::array<Member, 4> members, Find find) {
 } // namespace
 
 void AdjustRetreats(const city_range_attack::Manager& world, city_range_attack::Results& r) {
-    const auto support = [](city_range_attack::Support& s) -> Member {
-        return {s.unit != nullptr, s.unit ? &s.unit->health : nullptr, s.hit, s.maximum, s.damage_from, &s.retreat};
+    const auto support = [](city_range_attack::Support& s) -> RetreatMember {
+        return {s.unit != nullptr, s.unit ? &s.unit->health : nullptr, s.hit, s.maximum};
     };
-    adjust({{{r.district != nullptr, nullptr, r.attacker, r.garrison_hp, r.attacker_damage_from, nullptr},
-             {r.unit != nullptr, r.unit ? &r.unit->health : nullptr, r.defender, r.unit_hp,
-              r.defender_damage_from, &r.retreat_when_killed}, support(r.interceptor), support(r.anti_air)}},
-        [&](auto index, bool& flag) {
+    adjust({{{r.district != nullptr, nullptr, r.attacker, r.garrison_hp},
+             {r.unit != nullptr, r.unit ? &r.unit->health : nullptr, r.defender, r.unit_hp},
+             support(r.interceptor), support(r.anti_air)}},
+        [&](auto index) {
             if (!world.retreat) return false;
             const auto* unit = index == 1 ? r.unit : index == 2 ? r.interceptor.unit : r.anti_air.unit;
             const auto plot = world.retreat(*unit);
             if (!plot) return false;
-            flag = true;
+            (index == 1 ? r.retreat_when_killed : index == 2 ? r.interceptor.retreat : r.anti_air.retreat) = true;
             return plot->IsValid();
+        }, [&](auto index, Id damage) {
+            *std::array{&r.attacker_damage_from, &r.defender_damage_from,
+                        &r.interceptor.damage_from, &r.anti_air.damage_from}[index] = damage;
         });
 }
 
 void AdjustRetreats(const World& world, Results& r) {
-    const auto health = [](Actor* a) { return a ? &a->maintenance.unit.health : nullptr; };
-    const auto support = [&](ranged_operations::AirSupport& s) -> Member {
-        return {s.actor != nullptr, health(s.actor), s.hit, s.maximum, s.damage_from, &s.retreat};
+    using ranged_operations::Slot;
+    const auto side = [&](Slot slot) -> RetreatMember {
+        auto& member = *r.EditCombatMember(slot);
+        const auto* unit = member.IsUnit() ? r.GetUnit(slot) : nullptr;
+        return {member.IsValid(), unit ? &unit->maintenance.unit.health : nullptr, member, member.GetMaxHitPoints()};
     };
-    adjust({{{r.attacker || r.attacking_district, health(r.attacker), r.attack, r.attacker_max,
-              r.attacker_damage_from, &r.attacker_retreat},
-             {r.defender || r.district, health(r.defender), r.defense, r.defender_max,
-              r.defender_damage_from, &r.retreat}, support(r.interceptor), support(r.anti_air)}},
-        [&](auto index, bool& flag) {
-            auto* actor = index == 0 ? r.attacker : index == 1 ? r.defender :
-                          index == 2 ? r.interceptor.actor : r.anti_air.actor;
+    adjust({side(Slot::attacker), side(Slot::defender), side(Slot::interceptor), side(Slot::anti_air)},
+        [&](auto index) {
+            auto* actor = r.GetUnit(Slot(index));
             if (!actor->retreat_when_killed) return false;
-            flag = true;
+            r.EditCombatMember(Slot(index))->SetFlag(0, true);
             return world.find_retreat(*actor, true).IsValid();
-        });
+        }, [&](auto index, Id damage) { r.SetDamageFrom(Slot(index), damage); });
 }
 
 } // namespace c6::city_combat
