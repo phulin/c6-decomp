@@ -15,7 +15,55 @@ const c6::player_operations::Archaeology& c6::initialization::StartingUnit::GetA
     return archaeology;
 }
 
+namespace c6::archaeology {
+namespace {
+
+Id site_resource(const World& world, bool sea) {
+    const auto& defs = world.harvest.build.yields.defs.resources;
+    const auto hash = initialization::MakeHash(sea ? "RESOURCE_SHIPWRECK" : "RESOURCE_ANTIQUITY_SITE");
+    const auto it = std::ranges::find(defs, hash, &plot_yield::Resource::hash);
+    return it == defs.end() ? -1 : Id(it - defs.begin());
+}
+
+} // namespace
+} // namespace c6::archaeology
+
 namespace c6::player_operations {
+
+// Linux XP2 RVA 0x2c12010
+Archaeology::Archaeology() : Archaeology(UINT32_MAX, UINT32_MAX, -1, -1, -1, false) {}
+
+// Linux XP2 RVA 0x2c39e90
+Archaeology& Archaeology::operator=(Archaeology&& rhs) noexcept {
+    unit = rhs.unit;
+    home_city = rhs.home_city;
+    home_building = rhs.home_building;
+    artifact = rhs.artifact;
+    work = rhs.work;
+    choosing = rhs.choosing;
+    can_extract_sea = rhs.can_extract_sea;
+    unsubscribe_home = std::move(rhs.unsubscribe_home);
+    rhs.unsubscribe_home = {};
+    return *this;
+}
+
+void Archaeology::SubscribeHome(unit_lifetime::Manager& manager, const initialization::StartingUnit& parent) {
+    if (unsubscribe_home) std::exchange(unsubscribe_home, {})();
+    auto& signal = manager.world.grants.game.GetSignals().building_destroyed;
+    unsubscribe_home = signal.Subscribe(
+        [&manager, owner = parent.owner, id = parent.id](found_city::Record* city, Id building, Id plot, bool flag) {
+            if (auto* live = manager.EditUnit({owner, id}); live && live->id == id)
+                live->archaeology.OnHomeCityDestroyed(manager, live, city, building, plot, flag);
+        });
+}
+
+// Linux XP2 RVA 0x2c120f0
+void Archaeology::OnHomeCityDestroyed(unit_lifetime::Manager& manager, initialization::StartingUnit* parent,
+                                      const found_city::Record* city, Id building, Id, bool) {
+    if (!city || !parent || parent->id != unit || city->key.owner != parent->owner ||
+        city->key.id != home_city || building != home_building) return;
+    manager.DestroyUnit(parent, true);
+}
 
 // Linux XP2 RVA 0x2c12090
 void Archaeology::Initialize(Hash unit_id) {
@@ -61,6 +109,39 @@ void Archaeology::SetChoosingArtifact(bool value) { choosing = value; }
 // Linux XP2 RVA 0x24228c0
 void Archaeology::SetCanExtractSeaArtifacts(bool value) { can_extract_sea = value; }
 
+// Linux XP2 RVA 0x2c12390
+bool Archaeology::GetExtractArtifact(const archaeology::World& world, const initialization::StartingUnit* parent,
+                                     const Map::Plot* plot) const {
+    if (!plot || !parent || parent->id != unit) return false;
+    const auto& build = world.harvest.build;
+    const auto& grants = build.game.grants;
+    if (!grants.IsValidLocation(*parent, plot->location, 0, nullptr, INT32_MAX)) return false;
+    const auto* type = parent->GetDefinition(grants);
+    if (!type || !type->archaeologist) return false;
+    const Id resource = build.yields.plots.at(plot->index).resource;
+    return resource >= 0 && (resource == archaeology::site_resource(world, false) ||
+           (resource == archaeology::site_resource(world, true) && parent->GetArchaeology().IsCanExtractSeaArtifacts()));
+}
+
+// Linux XP2 RVA 0x2c121d0
+void Archaeology::GetActivationPlots(const archaeology::World& world, const initialization::StartingUnit& parent,
+                                     std::vector<culture_operations::ActivationPlot>& out, Id range) const {
+    out.clear();
+    const auto& map = world.harvest.build.yields.map;
+    const auto& sight = world.harvest.visibility.GetVisibility(parent.owner);
+    const auto visit = [&](const Map::Plot* plot) {
+        if (plot && sight.IsRevealed(plot->location) && GetExtractArtifact(world, &parent, plot))
+            out.emplace_back(plot->index);
+    };
+    if (range == -1) {
+        for (Id i = 0; i < Id(map.GetPlotCount()); ++i) visit(map.GetPlot(i));
+    } else {
+        const auto* center = map.GetPlot(parent.operations.location);
+        if (!center) throw std::logic_error("local artifact search requires a placed unit");
+        map.IterateNeighbors(center, Hash(range), visit);
+    }
+}
+
 } // namespace c6::player_operations
 
 namespace c6::archaeology {
@@ -78,13 +159,6 @@ const Plot& location(World& world, const StartingUnit& unit) {
     const auto* plot = world.harvest.build.yields.map.GetPlot(unit.operations.location);
     if (!plot) throw std::invalid_argument("extraction requires a placed unit");
     return *plot;
-}
-
-Id site_resource(const World& world, bool sea) {
-    const auto& defs = world.harvest.build.yields.defs.resources;
-    const auto hash = initialization::MakeHash(sea ? "RESOURCE_SHIPWRECK" : "RESOURCE_ANTIQUITY_SITE");
-    const auto it = std::ranges::find(defs, hash, &plot_yield::Resource::hash);
-    return it == defs.end() ? -1 : Id(it - defs.begin());
 }
 
 Id artifact_type(Hash moment) {

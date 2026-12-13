@@ -1,0 +1,6 @@
+rva	implementation	test	status	limits
+0x2c12010	c6::player_operations::Archaeology::Archaeology	tests/archaeology.cpp home_lifecycle	implemented	Empty parent and handle. Simulation supplies safe sentinels for fields XP2 sets at initialization.
+0x2c120f0	c6::player_operations::Archaeology::OnHomeCityDestroyed	tests/archaeology.cpp home_destroyed, home_subscription	implemented	Tests emit the building destruction signal directly. Uses live unit manager for delayed disposal.
+0x2c121d0	c6::player_operations::Archaeology::GetActivationPlots	tests/archaeology.cpp activation	implemented	Owner visibility and placement queries required. Local range requires a placed unit.
+0x2c12390	c6::player_operations::Archaeology::GetExtractArtifact	tests/archaeology.cpp activation	implemented	Requires shared map, unit roster, placement queries and resource definitions.
+0x2c39e90	c6::player_operations::Archaeology::operator=	tests/archaeology.cpp home_lifecycle	implemented	Transfers the disconnect handle without invoking the old one.

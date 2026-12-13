@@ -9,6 +9,7 @@
 
 #include <algorithm>
 #include <stdexcept>
+#include <utility>
 
 namespace c6 {
 namespace {
@@ -160,8 +161,14 @@ void CityTraining::SetHomeCityID(Unit& unit, Hash id) noexcept {
 
 // Linux XP2 RVA 0x2c11f70
 void CityTraining::SetHomeCityCallback(Unit& unit) const {
-    if (!home_subscription) return;
-    home_subscription(unit, false);
+    if (!home_subscription) {
+        if (auto* game = grants.game.components)
+            if (auto* manager = unit_lifetime::Manager::Edit(*game))
+                unit.archaeology.SubscribeHome(*manager, unit);
+        return;
+    }
+    if (auto disconnect = std::exchange(unit.archaeology.unsubscribe_home, {})) disconnect();
+    else home_subscription(unit, false);
     home_subscription(unit, true);
     unit.archaeology.unsubscribe_home = [callback = home_subscription, &unit] { callback(unit, false); };
 }

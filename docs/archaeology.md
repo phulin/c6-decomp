@@ -1,6 +1,6 @@
 # Archaeological sites and artifact extraction
 
-The [function records](functions/archaeology.tsv) cover 60 implemented addresses. Evidence comes from the pinned Linux XP2 build 15296837 disassembly and local inventory. The Linux research in `c6-re/docs/linux-unit-wire-contracts.md` identifies unit archaeology version 4. I found no matching action capture. The [checks](../tests/archaeology.cpp) use synthetic inputs and include no live engine comparison.
+The [site and extraction records](functions/archaeology.tsv) and [unit records](functions/archaeology_home.tsv) cover 65 implemented addresses. Evidence comes from the pinned Linux XP2 build 15296837 disassembly and local inventory. The Linux research in `c6-re/docs/linux-unit-wire-contracts.md` identifies unit archaeology version 4. I found no matching action capture. The [checks](../tests/archaeology.cpp) use synthetic inputs and include no live engine comparison.
 
 ## Site placement
 
@@ -14,6 +14,14 @@ Supply the ordered history, priority arrays by terrain and feature index, a live
 * `RecordSite` caps both era indices, appends the record and sets one unit of the resource. Historical sites consume no placement RNG. `CreateCustomAntiquitySite` at `0x295f680` uses the supplied player's current era and chooses the resource by water status. It bypasses ordinary candidate screening and leaves the second participant unset.
 
 The tests cover generated land and naval resources, a generated site through queued extraction, custom placement, exact draws for fallback records and no draws for rejected custom sites. The large-map priority tie order relies on the shared sort and has no separate native fixture.
+
+## Home buildings and activation plots
+
+When the game has a registered unit manager, training subscribes each archaeologist to the shared building destruction signal. An external `home_subscription` overrides that binding. For loaded units, bind the stream's `subscribe_home` hook to `unit.archaeology.SubscribeHome(manager, unit)`. The manager must outlive the subscription. Reset and roster release disconnect it.
+
+The focused tests emit `building_destroyed` directly. The listener at `0x2c120f0` compares the current owner, full home city ID and building type. On a match, the [unit manager](unit_lifetime.md) unlinks the unit and requests delayed destruction. The final two event arguments have no effect.
+
+`GetActivationPlots` at `0x2c121d0` searches revealed plots in map order for range −1 or from the center out in rings for a local range. The search needs the owner's visibility and placement queries. `GetExtractArtifact` checks placement before the extraction flag and site resource. It allows a pending choice, which the operation handler checks separately.
 
 ## Operation
 

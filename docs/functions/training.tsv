@@ -13,6 +13,6 @@ rva	implementation	test	status	limits
 0x2a41710	c6::TrainingDistricts::GetDistrict(uint32_t)	tests/training.cpp CheckSpecialUnits	implemented	Initialized plot keys and owner records.
 0x2a41770	c6::TrainingDistricts::GetDistrict(PlotCoord)	tests/training.cpp CheckSpecialUnits	implemented	One district key per map plot.
 0x2ba5980	c6::CityTraining::RecomputeCost	tests/training.cpp CheckFormationAndCost	implemented	Initialized stats, knowledge, levies, speed and cost rules.
-0x2c11f70	c6::CityTraining::SetHomeCityCallback	tests/training.cpp CheckSpecialUnits	implemented	Unsubscribe and subscribe supplied. Later building events external.
+0x2c11f70	c6::CityTraining::SetHomeCityCallback	tests/training.cpp CheckSpecialUnits, tests/archaeology.cpp home_subscription	implemented	Uses registered unit manager or external subscription override.
 0x2c27440	c6::CityTraining::SetMilitaryFormation	tests/training.cpp CheckFormationAndCost	implemented	Reports and signal subscribers external.
 0x2c8a8b0	c6::TrainingDistricts::GetDistrictXY	tests/training.cpp CheckSpecialUnits	implemented	Initialized plot keys and owner records.

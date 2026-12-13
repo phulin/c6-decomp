@@ -739,31 +739,6 @@ void test_0x2b5a590() {
 
 #if 0 // XP2 scaffold
 // GameCore::Unit::Archaeology
-// XP2 test 0x2c12010
-void test_0x2c12010() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2c12010";
-}
-// XP2 test 0x2c39e90
-void test_0x2c39e90() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2c39e90";
-}
-// XP2 test 0x2c120f0
-void test_0x2c120f0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2c120f0";
-}
-// XP2 test 0x2c121d0
-void test_0x2c121d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2c121d0";
-}
-// XP2 test 0x2c12390
-void test_0x2c12390() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2c12390";
-}
 // XP2 test 0x2c12520
 void test_0x2c12520() {
     // Arrange a direct call and check return, state, effects and RNG.

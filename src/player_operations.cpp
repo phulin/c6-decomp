@@ -694,26 +694,6 @@ GameCore::Player::Operations::BaseHandler * c6::player_operations::StartObserver
 
 #if 0 // XP2 scaffold
 // GameCore::Unit::Archaeology
-// XP2 pending 0x2c12010
-c6::player_operations::Archaeology::Archaeology() {
-    throw "TODO: reconstruct 0x2c12010";
-}
-// XP2 pending 0x2c39e90
-GameCore::Unit::Archaeology & c6::player_operations::Archaeology::operator=(GameCore::Unit::Archaeology && rhs) {
-    throw "TODO: reconstruct 0x2c39e90";
-}
-// XP2 pending 0x2c120f0
-void c6::player_operations::Archaeology::OnHomeCityDestroyed(GameCore::City::Instance * city, GameCore::BuildingTypes building, int, bool) {
-    throw "TODO: reconstruct 0x2c120f0";
-}
-// XP2 pending 0x2c121d0
-void c6::player_operations::Archaeology::GetActivationPlots(GameCore::Unit::Movement::PlotList & plotList, int range) const {
-    throw "TODO: reconstruct 0x2c121d0";
-}
-// XP2 pending 0x2c12390
-bool c6::player_operations::Archaeology::GetExtractArtifact(const GameCore::Map::Plot::Instance * pkPlot) const {
-    throw "TODO: reconstruct 0x2c12390";
-}
 // XP2 pending 0x2c12520
 AutoVariableString c6::player_operations::Archaeology::toString() const {
     throw "TODO: reconstruct 0x2c12520";

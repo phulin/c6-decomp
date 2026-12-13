@@ -1,5 +1,7 @@
 #include "c6/archaeology.hpp"
 #include "c6/culture_components.hpp"
+#include "c6/culture_operations.hpp"
+#include "c6/training.hpp"
 #include "c6/player_events.hpp"
 #include "c6/unit_pillage.hpp"
 #include "c6/wonders.hpp"
@@ -217,6 +219,128 @@ void unit_state() {
           effect.Remove(state) && !state.IsCanExtractSeaArtifacts(), "remove writes inverse");
     check(effect.Initialize({}) && effect.Apply(state) && !state.IsCanExtractSeaArtifacts() &&
           effect.Remove(state) && state.IsCanExtractSeaArtifacts(), "missing Extract defaults false");
+}
+
+void home_lifecycle() {
+    Unit state;
+    check(state.unit == init::none && !state.unsubscribe_home, "unbound component");
+    Unit source{actor, capital, 4, 6, 12, true, true};
+    int released = 0;
+    source.unsubscribe_home = [&] { ++released; };
+    state.unsubscribe_home = [&] { released += 10; };
+    auto& result = (state = std::move(source));
+    check(&result == &state && source.unit == actor && source.home_city == capital &&
+          !source.unsubscribe_home && state.unit == actor && state.home_city == capital &&
+          state.home_building == 4 && state.artifact == 6 && state.work == 12 && state.choosing &&
+          state.can_extract_sea && !released, "move copies fields and transfers handle without disconnect");
+    state.Reset();
+    source.Reset();
+    check(released == 1, "only destination owns transferred handle");
+    state.unsubscribe_home = [&] { ++released; };
+    state = std::move(result);
+    check(!state.unsubscribe_home && state.unit == actor && released == 1, "self move clears handle");
+}
+
+void home_destroyed() {
+    Fixture f;
+    unit_lifetime::Manager manager{f.cities};
+    found_city::Record city{{0, capital}, f.roster().religion};
+    auto& state = f.state();
+    const unit_lifetime::Component host{0, 2, 0x10003};
+    manager.pairings.AddChild(host, unit_lifetime::GetComponentID(f.unit()));
+    state.OnHomeCityDestroyed(manager, &f.unit(), nullptr, 0, 5, false);
+    state.OnHomeCityDestroyed(manager, nullptr, &city, 0, 5, false);
+    city.key.owner = 1;
+    state.OnHomeCityDestroyed(manager, &f.unit(), &city, 0, 5, false);
+    city.key = {0, capital + 0x10000};
+    state.OnHomeCityDestroyed(manager, &f.unit(), &city, 0, 5, false);
+    city.key.id = capital;
+    state.OnHomeCityDestroyed(manager, &f.unit(), &city, 1, 5, false);
+    check(!f.unit().operations.delayed_death && f.unit().operations.location == site &&
+          manager.pairings.GetNumChildren(host) == 1 && !f.gameplay.calls,
+          "requires parent, city, matching owner, full ID and building");
+    state.OnHomeCityDestroyed(manager, &f.unit(), &city, 0, -1, true);
+    check(f.unit().operations.delayed_death && f.unit().health.delayed_death &&
+          !f.unit().operations.location.IsValid() && state.home_city == capital &&
+          state.home_building == 0 && manager.pairings.GetNumChildren(host) == 0 &&
+          f.grants.occupants.GetUnits(site, 0).empty() && !f.gameplay.calls,
+          "manager unlinks the archaeologist before delayed disposal");
+}
+
+void home_subscription() {
+    Fixture f;
+    components::Context context;
+    components::Game game{context, {}};
+    game.AddComponent(unit_lifetime::Manager::CreateComponent(f.cities), "Units");
+    game.unit_manager_index = 0;
+    f.game.components = &game;
+    congress::Player congress;
+    stats::Stats stats{f.roster().treasury, congress, {}, {}, {}};
+    CityTraining training{f.grants, stats, 0, capital, site};
+    found_city::Record city{{0, capital}, f.roster().religion};
+    auto& signal = f.game.GetSignals().building_destroyed;
+    training.SetHomeBuilding(f.unit(), 1);
+    training.SetHomeBuilding(f.unit(), 2);
+    check(!signal.Empty(), "trained archaeologist subscribes to live building events");
+    signal.Emit(&city, 1, -1, true);
+    check(!f.unit().operations.delayed_death, "former building ignored");
+    f.state().Reset();
+    check(signal.Empty(), "reset releases replacement without stale subscriptions");
+    CityTraining::SetHomeCityID(f.unit(), capital);
+    training.SetHomeBuilding(f.unit(), 0);
+    signal.Emit(&city, 0, 28, false);
+    check(f.unit().operations.delayed_death && !f.gameplay.calls, "building signal reaches manager");
+    f.state().Reset();
+    f.game.components = nullptr;
+}
+
+void activation() {
+    using culture_operations::ActivationPlot;
+    Fixture f;
+    auto& state = f.state();
+    auto& unit = f.unit();
+    bool blocked = false;
+    std::vector<Id> visits;
+    f.grants.plot = [&](const StartingUnit&, const Plot& plot) {
+        visits.push_back(plot.index);
+        return init::PlacementPlot{.impassable = blocked};
+    };
+    check(!state.GetExtractArtifact(f.w, nullptr, &f.p) && !state.GetExtractArtifact(f.w, &unit, nullptr)
+          && visits.empty(), "missing parent or plot skips placement");
+    const auto allowed = [&] { return state.GetExtractArtifact(f.w, &unit, &f.p); };
+    blocked = true;
+    check(!allowed(), "placement veto");
+    blocked = false;
+    unit.type = 9;
+    check(!allowed(), "missing definition");
+    unit.type = 0;
+    f.grants.types[0].archaeologist = false;
+    check(!allowed(), "definition cannot extract");
+    f.grants.types[0].archaeologist = true;
+    state.artifact = 0;
+    check(allowed(), "activation ignores pending choice");
+    f.tile.resource = 2;
+    check(!allowed(), "unrelated resource");
+    f.tile.resource = 0;
+    check(!allowed(), "shipwreck needs sea extraction");
+    state.SetCanExtractSeaArtifacts(true);
+    check(allowed(), "sea extraction enabled");
+    for (Id index : {22, 43, 54}) {
+        f.yields.plots.at(index).resource = 1;
+        f.sight.SetGroupRevealed(visibility::own, 0, index, true);
+    }
+    f.yields.plots.at(45).resource = 1;
+    std::vector<ActivationPlot> plots{ActivationPlot{999}};
+    state.GetActivationPlots(f.w, unit, plots, 0);
+    check(plots == std::vector{ActivationPlot{44}}, "zero radius replaces output with center");
+    state.GetActivationPlots(f.w, unit, plots, 1);
+    check(plots == std::vector{ActivationPlot{44}, ActivationPlot{54}, ActivationPlot{43}},
+          "local activation uses center then ring order");
+    visits.clear();
+    state.GetActivationPlots(f.w, unit, plots);
+    check(plots == std::vector{ActivationPlot{22}, ActivationPlot{43}, ActivationPlot{44}, ActivationPlot{54}} &&
+          visits == std::vector<Id>{22, 43, 44, 54} && !f.gameplay.calls,
+          "full map checks revealed plots in index order without draws");
 }
 
 void eligibility() {
@@ -723,6 +847,10 @@ int main() {
     try {
         registration();
         unit_state();
+        home_lifecycle();
+        home_destroyed();
+        home_subscription();
+        activation();
         eligibility();
         components_setup();
         lifecycle();

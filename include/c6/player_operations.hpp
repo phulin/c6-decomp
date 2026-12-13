@@ -1,5 +1,7 @@
 #pragma once
 
+#include "c6/geometry.hpp"
+
 #include <cstdint>
 #include <functional>
 #include <initializer_list>
@@ -20,6 +22,12 @@ namespace c6::world { struct Religion; struct Congress; }
 namespace c6::research { struct GameTechs; struct PlayerTechs; enum class Report : std::uint32_t; }
 namespace c6::civics { struct GameCulture; struct PlayerCulture; enum class Report : std::uint32_t; }
 namespace c6::governors { struct Governors; }
+
+namespace c6::archaeology { struct World; }
+namespace c6::culture_operations { struct ActivationPlot; }
+namespace c6::found_city { struct Record; }
+namespace c6::initialization { struct StartingUnit; }
+namespace c6::unit_lifetime { struct Manager; }
 
 namespace c6::player_operations {
 
@@ -238,6 +246,23 @@ struct Archaeology {
     bool can_extract_sea = false;
     std::function<void()> unsubscribe_home{};
 
+    Archaeology();
+    Archaeology(Hash parent, Hash city, Id building, Id record, Id great_work, bool pending, bool sea = false)
+        : unit(parent), home_city(city), home_building(building), artifact(record), work(great_work),
+          choosing(pending), can_extract_sea(sea) {}
+    Archaeology(const Archaeology&) = default;
+    Archaeology& operator=(const Archaeology&) = default;
+    Archaeology(Archaeology&&) = default;
+    Archaeology& operator=(Archaeology&&) noexcept;
+
+    void SubscribeHome(unit_lifetime::Manager&, const initialization::StartingUnit&);
+    void OnHomeCityDestroyed(unit_lifetime::Manager&, initialization::StartingUnit* parent,
+                             const found_city::Record* city, Id building, Id plot, bool pillaged);
+    [[nodiscard]] bool GetExtractArtifact(const archaeology::World&, const initialization::StartingUnit*,
+                                          const Map::Plot*) const;
+    void GetActivationPlots(const archaeology::World&, const initialization::StartingUnit&,
+                            std::vector<culture_operations::ActivationPlot>&, Id range = -1) const;
+
     void Initialize(Hash unit_id);
     void Reset();
 
@@ -255,18 +280,6 @@ struct Archaeology {
 #if 0 // XP2 scaffold
 // GameCore::Unit::Archaeology
 public:
-    // XP2 declaration 0x2c12010
-    Archaeology();
-    // No separate body
-    Archaeology(GameCore::Unit::Archaeology &&);
-    // XP2 declaration 0x2c39e90
-    GameCore::Unit::Archaeology & operator=(GameCore::Unit::Archaeology && rhs);
-    // XP2 declaration 0x2c120f0  stock behavior
-    void OnHomeCityDestroyed(GameCore::City::Instance * city, GameCore::BuildingTypes building, int, bool);
-    // XP2 declaration 0x2c121d0
-    void GetActivationPlots(GameCore::Unit::Movement::PlotList & plotList, int range) const;
-    // XP2 declaration 0x2c12390
-    bool GetExtractArtifact(const GameCore::Map::Plot::Instance * pkPlot) const;
     // XP2 declaration 0x2c12520
     AutoVariableString toString() const;
 #endif // XP2 scaffold
