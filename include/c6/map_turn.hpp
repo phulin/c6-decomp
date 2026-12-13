@@ -1,9 +1,12 @@
 #pragma once
 
+#include "c6/game_components.hpp"
 #include "c6/rivers.hpp"
 
 #include <cstdint>
 #include <functional>
+#include <string>
+#include <utility>
 #include <vector>
 
 namespace c6 {
@@ -12,6 +15,10 @@ namespace world { struct Volcanoes; }
 namespace map_turn {
 
 struct FeatureManager {
+    static void RegisterComponent(components::Map&, const char*, components::MapFactory);
+    static const FeatureManager* Get(const components::Game&);
+    static FeatureManager* Edit(components::Game&);
+
     const plot_yield::Rules& rules;
     std::vector<Id> susceptible{};
     Reports reports{};
@@ -42,20 +49,14 @@ public:
     // XP2 declaration 0x2dd9aa0
     // XP2 declaration 0x2dd9b30
     virtual ~FeatureManager();  // virtual slot 0
-    // XP2 declaration 0x2dd2a50  stock game-access
-    static const GameCore::Map::Feature::Manager & Get();
     // XP2 declaration 0x2dd2a70
     static const GameCore::Map::Feature::Manager & Get(const GameCore::Map::IInstance * pkParent);
     // XP2 declaration 0x2dd2a90
     static const GameCore::Map::Feature::Manager & Get(const GameCore::Map::IInstance & kParent);
-    // XP2 declaration 0x2dd2ab0  stock game-access
-    static GameCore::Map::Feature::Manager & Edit();
     // XP2 declaration 0x2dd2ad0
     static GameCore::Map::Feature::Manager & Edit(GameCore::Map::IInstance * pkParent);
     // XP2 declaration 0x2dd2af0
     static GameCore::Map::Feature::Manager & Edit(GameCore::Map::IInstance & kParent);
-    // XP2 declaration 0x2dd2b10
-    static void RegisterComponent(const char * pszComponentID, GameCore::Map::CreateComponentFunc kFunc);
     // XP2 declaration 0x2dd2b80
     static GameCore::Map::Feature::Manager * CreateComponent(GameCore::Map::IInstance * pkParent);
     // XP2 declaration 0x2dd2c00
@@ -93,13 +94,30 @@ struct Eruption {
 };
 
 struct Volcano {
-    Id type;
-    Id plot;
+    // Linux XP2 RVA 0x2dd9250
+    Volcano() = default;
+    // Linux XP2 RVA 0x2de2bf0
+    Volcano(const Volcano&) = default;
+    // Linux XP2 RVA 0x2ddcd40
+    Volcano(Volcano&&) noexcept = default;
+    Volcano& operator=(const Volcano&) = default;
+    Volcano& operator=(Volcano&&) noexcept = default;
+
+    Id type = -1;
+    Id plot = -1;
     std::int32_t active_since = -1;
     std::vector<Id> affected_plots{};
     std::vector<Eruption> eruptions{};
     std::uint32_t discovering_civ = 0;
     std::vector<Id> periods_q8{}, chances_q8{};
+    std::string custom_name{};
+
+    Volcano(Id kind, Id center, Id active = -1, std::vector<Id> plots = {},
+            std::vector<Eruption> history = {}, std::uint32_t civ = 0,
+            std::vector<Id> periods = {}, std::vector<Id> chances = {})
+        : type(kind), plot(center), active_since(active), affected_plots(std::move(plots)),
+          eruptions(std::move(history)), discovering_civ(civ), periods_q8(std::move(periods)),
+          chances_q8(std::move(chances)) {}
 
     [[nodiscard]] bool IsNaturalWonder() const;
     void StoreVolcanoData(const Map&, const RandomEvents&, const random_events::Manager&);
@@ -115,17 +133,11 @@ struct Volcano {
 #if 0 // XP2 scaffold
 // GameCore::Map::Feature::Volcano
 public:
-    // XP2 declaration 0x2dd9250  stock constructor
-    Volcano();
     // XP2 declaration 0x2dd9430
     // XP2 declaration 0x2dd9a20
     virtual ~Volcano();  // virtual slot 0
-    // XP2 declaration 0x2ddcd40  stock constructor
-    Volcano(GameCore::Map::Feature::Volcano &&);
     // XP2 declaration 0x2ddd1c0
     GameCore::Map::Feature::Volcano & operator=(GameCore::Map::Feature::Volcano &&);
-    // XP2 declaration 0x2de2bf0  stock constructor
-    Volcano(const GameCore::Map::Feature::Volcano &);
     // XP2 declaration 0x2de2e00
     GameCore::Map::Feature::Volcano & operator=(const GameCore::Map::Feature::Volcano &);
     // XP2 declaration 0x2dd9940
@@ -134,9 +146,21 @@ public:
 };
 
 struct NaturalWonderVolcano {
-    Id feature;
+    // Linux XP2 RVA 0x2dd9760
+    NaturalWonderVolcano() = default;
+    // Linux XP2 RVA 0x2de2640
+    NaturalWonderVolcano(const NaturalWonderVolcano&) = default;
+    // Linux XP2 RVA 0x2dde5f0
+    NaturalWonderVolcano(NaturalWonderVolcano&&) noexcept = default;
+    NaturalWonderVolcano& operator=(const NaturalWonderVolcano&) = default;
+    NaturalWonderVolcano& operator=(NaturalWonderVolcano&&) noexcept = default;
+
+    Id feature = -1;
     std::vector<Id> plots{};
     std::vector<Eruption> eruptions{};
+
+    NaturalWonderVolcano(Id kind, std::vector<Id> tiles = {}, std::vector<Eruption> history = {})
+        : feature(kind), plots(std::move(tiles)), eruptions(std::move(history)) {}
 
     [[nodiscard]] bool IsNaturalWonder() const;
 
@@ -149,19 +173,13 @@ struct NaturalWonderVolcano {
 #if 0 // XP2 scaffold
 // GameCore::Map::Feature::NaturalWonderVolcano
 public:
-    // XP2 declaration 0x2dd9760  stock constructor
-    NaturalWonderVolcano();
     // XP2 declaration 0x2dd9810
     // XP2 declaration 0x2dd9a60
     virtual ~NaturalWonderVolcano();  // virtual slot 0
-    // XP2 declaration 0x2dde5f0  stock constructor
-    NaturalWonderVolcano(GameCore::Map::Feature::NaturalWonderVolcano &&);
     // XP2 declaration 0x2dde7a0
     GameCore::Map::Feature::NaturalWonderVolcano & operator=(GameCore::Map::Feature::NaturalWonderVolcano &&);
     // XP2 declaration 0x2de22d0
     GameCore::Map::Feature::NaturalWonderVolcano & operator=(const GameCore::Map::Feature::NaturalWonderVolcano &);
-    // XP2 declaration 0x2de2640  stock constructor
-    NaturalWonderVolcano(const GameCore::Map::Feature::NaturalWonderVolcano &);
     // XP2 declaration 0x2dd99d0
     AutoVariableString toString() const;
 #endif // XP2 scaffold

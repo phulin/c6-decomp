@@ -25,7 +25,13 @@ namespace c6::skip_turn { struct Manager; }
 namespace c6::stats { struct Stats; }
 namespace c6::plot_yield { struct Rules; }
 
-namespace c6::weather { struct Manager; }
+namespace c6::weather {
+struct Manager;
+struct Storm;
+struct Drought;
+struct OneOff;
+struct Pending;
+}
 
 namespace c6::climate {
 
@@ -121,6 +127,11 @@ struct MapEffects {
 };
 
 struct ClimateData {
+    explicit ClimateData(ResourceClimate&);
+    ~ClimateData();
+    ClimateData(const ClimateData&) = delete;
+    ClimateData& operator=(const ClimateData&) = delete;
+
     ResourceClimate& resources;
     std::optional<Int> co2_per_degree{};
     std::map<Int, Int> realism_points{};
@@ -136,6 +147,13 @@ struct ClimateData {
     bool halt_flood_fertility = false, halt_storm_fertility = false;
     Int fertility_removal_chance = 0;
     Int tiles_flooded = 0, tiles_submerged = 0;
+    std::vector<weather::Storm> storms;
+    std::vector<Int> active_storms;
+    std::vector<weather::Drought> droughts;
+    std::vector<Int> active_droughts;
+    std::vector<weather::OneOff> one_offs;
+    std::vector<Int> active_one_offs;
+    std::vector<weather::Pending> pending;
 
     void Initialize(weather::Manager*);
     void InitializeLists(weather::Manager*, Int turn);
@@ -179,6 +197,8 @@ struct ClimateData {
 
 // Non-owning model views share the manager's single set of climate values.
 struct ClimateDataModel {
+    // Linux XP2 RVA 0x2975250
+    explicit ClimateDataModel(const ClimateData& data) : values(data) {}
     const ClimateData& values;
     // Linux XP2 RVA 0x2730910
     [[nodiscard]] const ClimateData& GetValues() const { return values; }
@@ -199,8 +219,6 @@ public:
     // XP2 declaration 0x2c87e20
     int GetClimateChangeFromTemperature() const;
 protected:
-    // XP2 declaration 0x2975250  stock constructor
-    ClimateDataModel(FAutoArchive & kParentArchive);
 #endif // XP2 scaffold
 };
 
@@ -326,14 +344,17 @@ protected:
 #endif // XP2 scaffold
 };
 
-struct ClimateDataHandler {
-    ClimateData& values;
+struct ClimateDataHandler : ClimateData {
+    explicit ClimateDataHandler(ResourceClimate&);
+    [[nodiscard]] weather::Storm* EditStormByID(Int);
+    [[nodiscard]] weather::Drought* EditDroughtByID(Int);
+    [[nodiscard]] weather::OneOff* EditOneOffByID(Int);
     // Linux XP2 RVA 0x2974320
-    [[nodiscard]] ClimateData& EditValues() { return values; }
+    [[nodiscard]] ClimateData& EditValues() { return *this; }
     // Linux XP2 RVA 0x2975330
-    void SetClimateChangeForLastSeaLevelEvent(Int value) { values.last_sea_level_points = value; }
+    void SetClimateChangeForLastSeaLevelEvent(Int value) { last_sea_level_points = value; }
     // Linux XP2 RVA 0x2975360
-    void SetSeverityForLastSeaLevelEvent(Int value) { values.last_severity = value; }
+    void SetSeverityForLastSeaLevelEvent(Int value) { last_severity = value; }
     void ChangeTilesFlooded(Int delta);
     void ChangeTilesSubmerged(Int delta);
 
@@ -343,29 +364,21 @@ public:
     // XP2 declaration 0x2974280
     // XP2 declaration 0x29752b0
     ~ClimateDataHandler();
-    // XP2 declaration 0x2974190  stock constructor
-    ClimateDataHandler(FAutoArchive & kParentArchive);
     // XP2 declaration 0x296a9a0
     GameCore::Game::Climate::Storm * EditStormByIndex(int iStormIndex);
     // XP2 declaration 0x296aa00
     GameCore::Game::Climate::Storm * EditActiveStormByIndex(int iStormIndex);
-    // XP2 declaration 0x296aa60  stock game-access
-    GameCore::Game::Climate::Storm * EditStormByID(const GameCore::StormID kID);
     // XP2 declaration 0x296ab80
     GameCore::Game::Climate::Drought * EditDroughtByIndex(int iDroughtIndex);
     // XP2 declaration 0x296abe0
     GameCore::Game::Climate::Drought * EditActiveDroughtByIndex(int iDroughtIndex);
-    // XP2 declaration 0x296ac40  stock game-access
-    GameCore::Game::Climate::Drought * EditDroughtByID(const GameCore::DroughtID kID);
-    // XP2 declaration 0x296ad60  stock game-access
-    GameCore::Game::Climate::OneOff * EditOneOffByID(const GameCore::OneOffID kID);
 #endif // XP2 scaffold
 };
 
 struct StormModel;
 struct DroughtModel;
 
-struct Manager final : components::Component, ClimateData {
+struct Manager final : components::Component, ClimateDataHandler {
     static const Manager* Get(const components::Game&);
     static Manager* Edit(components::Game&);
     static void RegisterComponent(components::Game&, const char*, components::Factory);
@@ -408,7 +421,7 @@ struct Manager final : components::Component, ClimateData {
     [[nodiscard]] StormModel GetStormModel() const;
     [[nodiscard]] DroughtModel GetDroughtModel() const;
     // Linux XP2 RVA 0x2730900
-    [[nodiscard]] ClimateDataModel GetClimateModel() const { return {*this}; }
+    [[nodiscard]] ClimateDataModel GetClimateModel() const { return ClimateDataModel{*this}; }
     // Linux XP2 RVA 0x2c87b90
     [[nodiscard]] AtmosphereModel GetAtmosphereModel() const { return {*this}; }
     // Linux XP2 RVA 0x2a13520
@@ -476,16 +489,16 @@ struct Manager final : components::Component, ClimateData {
     }
     // Linux XP2 RVA 0x2974580
     void SetClimateChangeForLastSeaLevelEvent(Int value) {
-        ClimateDataHandler{*this}.SetClimateChangeForLastSeaLevelEvent(value);
+        ClimateDataHandler::SetClimateChangeForLastSeaLevelEvent(value);
     }
     // Linux XP2 RVA 0x2974590
     void SetSeverityForLastSeaLevelEvent(Int value) {
-        ClimateDataHandler{*this}.SetSeverityForLastSeaLevelEvent(value);
+        ClimateDataHandler::SetSeverityForLastSeaLevelEvent(value);
     }
     // Linux XP2 RVA 0x2df1f60
-    void ChangeTilesFlooded(Int delta) { ClimateDataHandler{*this}.ChangeTilesFlooded(delta); }
+    void ChangeTilesFlooded(Int delta) { ClimateDataHandler::ChangeTilesFlooded(delta); }
     // Linux XP2 RVA 0x2df1f80
-    void ChangeTilesSubmerged(Int delta) { ClimateDataHandler{*this}.ChangeTilesSubmerged(delta); }
+    void ChangeTilesSubmerged(Int delta) { ClimateDataHandler::ChangeTilesSubmerged(delta); }
 
     void SequesterCarbon(Int player, Int amount, bool major);
     [[nodiscard]] Int GetFloodBarrierCostMultiplier(const plot_yield::Rules&, WorkerCityID,

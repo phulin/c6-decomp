@@ -4,6 +4,7 @@
 #include "c6/stats.hpp"
 #include "c6/starting_grants.hpp"
 #include "c6/terrain.hpp"
+#include "c6/weather.hpp"
 
 #include <iostream>
 #include <limits>
@@ -36,6 +37,31 @@ struct Fixture {
         resources.definitions[1] = {4, 500};
     }
 };
+
+void climate_storage() {
+    const ResourceConsumed row{2, 3, -1, 512, 401, -259};
+    ResourceClimate fuel;
+    fuel.consumed.push_back(row);
+    {
+        climate::ClimateData data{fuel};
+        check(&data.resources == &fuel && data.sequestered.empty() && data.storms.empty() &&
+              data.droughts.empty() && data.one_offs.empty() && data.pending.empty() &&
+              data.active_storms.empty() && data.active_droughts.empty() && data.active_one_offs.empty(),
+              "new climate data owns empty histories");
+        data.storms.emplace_back();
+        data.droughts.emplace_back();
+        data.one_offs.emplace_back();
+        data.pending.push_back({5, 6});
+    }
+    check(fuel.consumed.size() == 1 && fuel.consumed.front() == row,
+          "climate destruction leaves borrowed fuel intact");
+    climate::ClimateDataHandler handler{fuel};
+    climate::ClimateDataModel model{handler};
+    check(&handler.EditValues() == &model.GetValues() && handler.storms.empty() &&
+          &handler.resources == &fuel, "handler owns one fresh data set");
+    handler.SetSeverityForLastSeaLevelEvent(9);
+    check(model.GetValues().last_severity == 9, "model observes subsequent handler writes");
+}
 
 void lifecycle() {
     ResourceClimate resources;
@@ -103,7 +129,7 @@ void models() {
     const auto air = c.GetAtmosphereModel();
     const auto sea = c.GetSeaLevelModel();
     const auto fuel = c.GetResourceModel();
-    climate::ClimateDataHandler handler{c};
+    climate::ClimateDataHandler& handler = c;
     auto& data = handler.EditValues();
     check(&data == &c.GetValues() && &data == &climate.GetValues() &&
           &fuel.GetCO2ByUsageTypeList() == &f.resources.co2_by_usage &&
@@ -171,7 +197,7 @@ void models() {
 void initialize() {
     Fixture f;
     auto& c = f.climate;
-    auto& data = climate::ClimateDataHandler{c}.EditValues();
+    auto& data = c.EditValues();
     c.lowlands.push_back({3, 1, true, true});
     c.AddIce(0, 2);
     c.this_co2.fill(7);
@@ -640,6 +666,7 @@ void sea_level() {
 
 int main() {
     try {
+        climate_storage();
         lifecycle();
         models();
         initialize();
@@ -716,11 +743,6 @@ void test_0x29752b0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x29752b0";
 }
-// XP2 test 0x2974190
-void test_0x2974190() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2974190";
-}
 // XP2 test 0x296a9a0
 void test_0x296a9a0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -731,11 +753,6 @@ void test_0x296aa00() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x296aa00";
 }
-// XP2 test 0x296aa60
-void test_0x296aa60() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x296aa60";
-}
 // XP2 test 0x296ab80
 void test_0x296ab80() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -745,16 +762,6 @@ void test_0x296ab80() {
 void test_0x296abe0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x296abe0";
-}
-// XP2 test 0x296ac40
-void test_0x296ac40() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x296ac40";
-}
-// XP2 test 0x296ad60
-void test_0x296ad60() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x296ad60";
 }
 #endif // XP2 scaffold
 
@@ -774,11 +781,6 @@ void test_0x2730d30() {
 void test_0x2c87e20() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2c87e20";
-}
-// XP2 test 0x2975250
-void test_0x2975250() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2975250";
 }
 #endif // XP2 scaffold
 

@@ -281,6 +281,8 @@ void world_registry() {
         return [](cc::Map&) { return std::make_unique<cc::MapComponent>(); };
     };
     owner.CreateComponents();
+    check(owner.map->feature_index == 1 && map_turn::FeatureManager::Get(owner) == &features &&
+          map_turn::FeatureManager::Edit(owner) == &features, "XP2 feature slot follows route");
     check(owner.map->GetComponentCount() == 6 && owner.map->EditComponentByIndex(1) ==
           owner.map->entries[1].instance.get() && !owner.map->EditComponentByIndex(6) &&
           !owner.map->EditComponentByIndex(UINT32_MAX), "exact map count and unsigned bounds");
@@ -421,6 +423,13 @@ void world_registry() {
     next_heroes.track = {};
     economy.capability = {};
     event_state.choices.events = {{9}};
+    weather::Manager weather{*events};
+    events->weather = &weather;
+    climate.weather = &weather;
+    climate.map = &f.yields;
+    events->definitions = {{.type = 0, .effect_operator = random_events::drought, .frequencies = {{3, 1.f}}}};
+    climate.droughts.emplace_back(0, 7, 3, 9, 3, 1, std::vector<Id>{3});
+    climate.InitializeLists(8);
     capabilities.Initialize(capabilities::Rules{});
     world.DoBeginTurn(9);
     check(routes.temporary.empty() && quests.turn == 9 && session.alive_majors == std::vector<Id>{0} &&
@@ -428,9 +437,13 @@ void world_registry() {
           events->alive_majors == game.GetAliveMajors() && climate.ever_alive_majors == std::vector<Id>{1, 0} &&
           rng(state.gameplay) == after && !state.gameplay_changed && rng(f.map_rng) == map_before,
           "changed roster, disabled capabilities and initialized timeline consume no RNG");
+    check(climate.GetDroughtModel().HaveActiveDrought() && f.yields.climate.droughts[0]->active,
+          "disabled random events defer drought expiry");
     capabilities.Initialize(capabilities::Rules{{0x72ce2afbu}});
-    events->definitions = {{.type = 0, .effect_operator = random_events::drought, .frequencies = {{3, 1.f}}}};
     world.DoBeginTurn(10);
+    check(!weather.HaveActiveDrought() && !climate.EditDroughtByID(0)->active &&
+          !f.yields.climate.droughts[0]->active && events->features == &features,
+          "world turn expires the same drought in climate, weather and plot yields");
     check(event_state.choices.GetTotalWeight() == 5000 && event_state.choices.events.size() == 2 &&
           events->history.empty() && state.gameplay_changed && state.gameplay.calls == 2 &&
           state.gameplay.seed == 0x1bc3e5b9 && rng(f.map_rng) == map_before,

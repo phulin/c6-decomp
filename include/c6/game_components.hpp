@@ -325,7 +325,9 @@ struct Map {
     Game& parent;
     std::vector<Entry> entries;
     Id RegisterComponent(const char*, MapFactory);
+    Hash feature_index = UINT32_MAX;
     Hash live_count = 0;
+    [[nodiscard]] const Component* GetComponentByIndex(Hash) const;
     [[nodiscard]] Hash GetComponentCount() const;
     [[nodiscard]] Component* EditComponentByIndex(Hash);
     virtual void RegisterComponents();

@@ -48,6 +48,79 @@ struct Fixture {
     }
 };
 
+void weather_records() {
+    Storm storm;
+    check(storm.type == -1 && storm.start_turn == 0 && storm.severity == -1 && storm.active &&
+          storm.endpoints.empty() && storm.affected.empty() && storm.name.empty(), "storm defaults");
+    storm = {2, 4, 6, 8, 5, 1, {6, 8}, {5, 6}, "Gale", false};
+    Storm second{storm};
+    second.endpoints[1] = 9;
+    second.affected[0] = 4;
+    second.name[0] = 'D';
+    check(storm.endpoints[1] == 8 && storm.affected[0] == 5 && storm.name == "Gale",
+          "storm copy retains separate path, hits and name");
+    Storm moved{std::move(second)};
+    check(moved.type == 2 && moved.start_turn == 4 && moved.start_plot == 6 &&
+          moved.current_plot == 8 && moved.direction == 5 && !moved.active && moved.severity == 1 &&
+          moved.endpoints == Plots{6, 9} && moved.affected == Plots{4, 6} && moved.name == "Dale",
+          "storm move retains direction and history");
+
+    Drought drought;
+    check(drought.type == -1 && drought.start_turn == 0 && drought.severity == -1 &&
+          drought.active && drought.plots.empty() && drought.name.empty(), "drought defaults");
+    drought = {3, 2, 7, 12, 8, 4, {7, 8}, "Delta", false, 5};
+    Drought dry{drought};
+    dry.plots[1] = 9;
+    dry.name.clear();
+    check(drought.plots[1] == 8 && drought.name == "Delta", "independent drought copy");
+    Drought last{std::move(dry)};
+    check(last.type == 3 && last.start_turn == 2 && last.start_plot == 7 && last.end_turn == 12 &&
+          last.current_plot == 8 && last.severity == 4 && !last.active && last.plots == Plots{7, 9} &&
+          last.name.empty() && last.yield_index == 5, "drought move retains duration and projection");
+
+    OneOff event;
+    check(event.type == -1 && event.start_turn == 0 && event.severity == -1 &&
+          event.plots.empty() && event.name.empty(), "one-off defaults");
+    event = {9, 5, 6, 3, {6, 6, 4}, "Fire"};
+    OneOff copy{event};
+    copy.plots.pop_back();
+    copy.name[0] = 'W';
+    check(event.plots.size() == 3 && event.name == "Fire", "independent one-off copy");
+    OneOff final_event{std::move(copy)};
+    check(final_event.type == 9 && final_event.start_turn == 5 && final_event.start_plot == 6 &&
+          final_event.severity == 3 && final_event.plots == Plots{6, 6} && final_event.name == "Wire",
+          "one-off move preserves duplicates");
+}
+
+void edit_history() {
+    Fixture f;
+    auto& c = f.atmosphere;
+    auto& w = f.w;
+    const auto calls = f.rng.GetCallCount();
+    check(!c.EditStormByID(0) && !c.EditDroughtByID(0) && !c.EditOneOffByID(0),
+          "empty histories have no editable sites");
+    w.storms = {{0, 1, 3, 3, 0, 1}, {0, 2, 7, 7, 1, 2}};
+    w.droughts = {{1, 2, 8, 10, 8, 2}};
+    w.one_offs = {{2, 4, 5, 0}};
+    w.active_storms = {0};
+    check(c.EditStormByID(1) == w.GetStormByID(1) && c.EditDroughtByID(0) == w.GetDroughtByID(0) &&
+          c.EditOneOffByID(0) == w.GetOneOffByID(0), "edit addresses full histories without active filter");
+    c.EditStormByID(1)->current_plot = 5;
+    c.EditDroughtByID(0)->end_turn = 6;
+    c.EditOneOffByID(0)->plots = {7};
+    check(w.storms[1].current_plot == 5 && w.droughts[0].end_turn == 6 && w.one_offs[0].plots == Plots{7},
+          "weather observes climate edits");
+    for (Id id : {-1, std::numeric_limits<Id>::min(), 2})
+        check(!c.EditStormByID(id) && !c.EditDroughtByID(id) && !c.EditOneOffByID(id),
+              "out-of-range history edits rejected");
+    check(!c.EditDroughtByID(1) && !c.EditOneOffByID(1) && w.active_storms == Plots{0} &&
+          w.active_droughts.empty() && w.active_one_offs.empty() && calls == f.rng.GetCallCount(),
+          "no active list or RNG changes");
+    c.Reset();
+    check(w.storms.empty() && w.droughts.empty() && w.one_offs.empty() && w.active_storms.empty(),
+          "climate owns histories before binding weather services");
+}
+
 void rebuild() {
     Fixture f;
     auto& w = f.w;
@@ -84,7 +157,7 @@ void rebuild() {
     w.CheckForEndingDroughts(7);
     check(!droughts.HaveActiveDrought() && f.map.climate.GetActiveDroughtTypeAtPlot(4) == -1,
           "rebuilt yield index supports expiry");
-    auto& data = climate::ClimateDataHandler{c}.EditValues();
+    auto& data = c.EditValues();
     data.InitializeLists(&w, 6);
     check(w.active_one_offs == Plots{3} && w.active_droughts.empty(),
           "list-only initialization uses the supplied current turn");
@@ -572,6 +645,8 @@ void continuation() {
 
 int main() {
     try {
+        weather_records();
+        edit_history();
         rebuild();
         weather_queries();
         tile_visitors();
@@ -593,16 +668,6 @@ int main() {
 
 #if 0 // XP2 scaffold
 // GameCore::Game::Climate::ClimateData
-// XP2 test 0x2730df0
-void test_0x2730df0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2730df0";
-}
-// XP2 test 0x2967940
-void test_0x2967940() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2967940";
-}
 // XP2 test 0x2968d10
 void test_0x2968d10() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -666,21 +731,6 @@ void test_0x27334a0() {
 void test_0x2975140() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2975140";
-}
-// XP2 test 0x27338f0
-void test_0x27338f0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x27338f0";
-}
-// XP2 test 0x273b950
-void test_0x273b950() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x273b950";
-}
-// XP2 test 0x2733880
-void test_0x2733880() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2733880";
 }
 // XP2 test 0x2730720
 void test_0x2730720() {
@@ -765,21 +815,6 @@ void test_0x29751d0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x29751d0";
 }
-// XP2 test 0x27322c0
-void test_0x27322c0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x27322c0";
-}
-// XP2 test 0x273bf50
-void test_0x273bf50() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x273bf50";
-}
-// XP2 test 0x2732250
-void test_0x2732250() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2732250";
-}
 // XP2 test 0x2730a40
 void test_0x2730a40() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -808,21 +843,6 @@ void test_0x2734ab0() {
 void test_0x29750b0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x29750b0";
-}
-// XP2 test 0x2734f20
-void test_0x2734f20() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2734f20";
-}
-// XP2 test 0x273b300
-void test_0x273b300() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x273b300";
-}
-// XP2 test 0x2734e80
-void test_0x2734e80() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2734e80";
 }
 // XP2 test 0x2730510
 void test_0x2730510() {

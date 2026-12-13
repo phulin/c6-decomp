@@ -1139,8 +1139,8 @@ void WorldTurnManager::MapDoTurn(std::int32_t turn) {
                 component->DoTurn();
                 continue;
             }
-            if (auto* feature = dynamic_cast<components::FeatureComponent*>(slot))
-                features = {i, &feature->manager};
+            if (i == game->components->map->feature_index)
+                features = {i, map_turn::FeatureManager::Edit(*game->components)};
             if (auto* river = dynamic_cast<components::RiverComponent*>(slot))
                 rivers = {i, &river->manager};
         }

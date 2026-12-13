@@ -55,33 +55,55 @@ plot_yield::Plot& map_tile(Manager& climate, Int index) {
 }
 } // namespace
 
+// Linux XP2 RVA 0x2967940
+ClimateData::ClimateData(ResourceClimate& fuel) : resources(fuel) {}
+
+// Linux XP2 RVA 0x2730df0
+ClimateData::~ClimateData() = default;
+
+// Linux XP2 RVA 0x2974190
+ClimateDataHandler::ClimateDataHandler(ResourceClimate& fuel) : ClimateData(fuel) {}
+
+// Linux XP2 RVA 0x296aa60
+weather::Storm* ClimateDataHandler::EditStormByID(Int id) {
+    return static_cast<Hash>(id) < storms.size() ? &storms[id] : nullptr;
+}
+
+// Linux XP2 RVA 0x296ac40
+weather::Drought* ClimateDataHandler::EditDroughtByID(Int id) {
+    return static_cast<Hash>(id) < droughts.size() ? &droughts[id] : nullptr;
+}
+
+// Linux XP2 RVA 0x296ad60
+weather::OneOff* ClimateDataHandler::EditOneOffByID(Int id) {
+    return static_cast<Hash>(id) < one_offs.size() ? &one_offs[id] : nullptr;
+}
+
 // Linux XP2 RVA 0x2968950
 void ClimateData::InitializeLists(weather::Manager* weather, Int turn) {
-    if (weather) {
-        weather->active_storms.clear();
-        for (Int i = 0; i < std::ssize(weather->storms); ++i) {
-            if (weather->storms[i].active) weather->active_storms.push_back(i);
-        }
-        weather->active_droughts.clear();
-        for (Int i = 0; i < std::ssize(weather->droughts); ++i) {
-            if (weather->droughts[i].active) weather->active_droughts.push_back(i);
-        }
-        weather->active_one_offs.clear();
-        const auto next = narrow(Wide{turn} + 1);
-        for (Int i = 0; i < std::ssize(weather->one_offs); ++i) {
-            const auto& site = weather->one_offs[i];
-            const auto* row = random_events::detail::find_event(weather->events, site.type);
-            if (row && narrow(Wide{site.start_turn} + row->duration) > next)
-                weather->active_one_offs.push_back(i);
-        }
-        // The yield manager holds a projection of these same drought records.
-        if (auto* map = weather->events.climate.map) {
-            auto& rows = map->climate.droughts;
-            rows.clear();
-            for (auto& site : weather->droughts) {
-                site.yield_index = rows.size();
-                rows.push_back(plot_yield::Drought{site.type, site.active, site.plots});
-            }
+    active_storms.clear();
+    for (Int i = 0; i < std::ssize(storms); ++i) {
+        if (storms[i].active) active_storms.push_back(i);
+    }
+    active_droughts.clear();
+    for (Int i = 0; i < std::ssize(droughts); ++i) {
+        if (droughts[i].active) active_droughts.push_back(i);
+    }
+    active_one_offs.clear();
+    const auto next = narrow(Wide{turn} + 1);
+    for (Int i = 0; i < std::ssize(one_offs); ++i) {
+        const auto& site = one_offs[i];
+        const auto* row = weather ? random_events::detail::find_event(weather->events, site.type) : nullptr;
+        if (row && narrow(Wide{site.start_turn} + row->duration) > next)
+            active_one_offs.push_back(i);
+    }
+    // The yield manager holds a projection of these same drought records.
+    if (auto* map = weather ? weather->events.climate.map : nullptr) {
+        auto& rows = map->climate.droughts;
+        rows.clear();
+        for (auto& site : droughts) {
+            site.yield_index = rows.size();
+            rows.push_back(plot_yield::Drought{site.type, site.active, site.plots});
         }
     }
     resources.co2_by_usage.fill(0);
@@ -101,11 +123,9 @@ void ClimateData::Initialize(weather::Manager* weather) {
     this_co2.fill(0);
     last_co2.fill(0);
     worst_last_co2 = average_last_co2 = 0;
-    if (weather) {
-        weather->storms.clear();
-        weather->droughts.clear();
-        weather->one_offs.clear();
-    }
+    storms.clear();
+    droughts.clear();
+    one_offs.clear();
     // With no one-offs left the current game turn cannot affect the result.
     InitializeLists(weather, 0);
 }
@@ -135,7 +155,7 @@ std::unique_ptr<Manager> Manager::CreateComponent(components::Game& game, Resour
 
 // Linux XP2 RVA 0x296afb0
 Manager::Manager(ResourceClimate& fuel, plot_yield::Rules* rules, std::span<movement::Plot> plots)
-    : ClimateData{fuel}, archive_id(NotificationTarget{-1, 0x4f, 0}.GetBits()),
+    : ClimateDataHandler{fuel}, archive_id(NotificationTarget{-1, 0x4f, 0}.GetBits()),
       map(rules), movement_plots(plots) {}
 
 // Linux XP2 RVA 0x296b090
@@ -151,7 +171,7 @@ void Manager::operator delete(Manager* manager, std::destroying_delete_t) noexce
 void Manager::Initialize(components::Game* parent, weather::Manager* component) {
     game = parent;
     weather = component;
-    ClimateDataHandler{*this}.EditValues().Initialize(weather);
+    ClimateDataHandler::EditValues().Initialize(weather);
 }
 
 // Linux XP2 RVA 0x296b100
@@ -164,12 +184,12 @@ void Manager::Reset() {
 
 // Linux XP2 RVA 0x29735b0
 ClimateData& Manager::EditValues() {
-    return ClimateDataHandler{*this}.EditValues();
+    return ClimateDataHandler::EditValues();
 }
 
 // Linux XP2 RVA 0x2972150
 void Manager::InitializeLists(Int turn) {
-    ClimateDataHandler{*this}.EditValues().InitializeLists(weather, turn);
+    ClimateDataHandler::EditValues().InitializeLists(weather, turn);
 }
 
 // Linux XP2 RVA 0x296c380
@@ -436,12 +456,12 @@ bool Manager::IsSubmerged(Int plot) const {
 
 // Linux XP2 RVA 0x2df3320
 void ClimateDataHandler::ChangeTilesFlooded(Int delta) {
-    values.tiles_flooded = narrow(Wide{values.tiles_flooded} + delta);
+    tiles_flooded = narrow(Wide{tiles_flooded} + delta);
 }
 
 // Linux XP2 RVA 0x2df3350
 void ClimateDataHandler::ChangeTilesSubmerged(Int delta) {
-    values.tiles_submerged = narrow(Wide{values.tiles_submerged} + delta);
+    tiles_submerged = narrow(Wide{tiles_submerged} + delta);
 }
 
 // Linux XP2 RVA 0x2dedc20
@@ -933,10 +953,6 @@ c6::climate::ClimateDataHandler::~ClimateDataHandler() {
 c6::climate::ClimateDataHandler::~ClimateDataHandler() {
     throw "TODO: reconstruct 0x29752b0";
 }
-// XP2 pending 0x2974190
-c6::climate::ClimateDataHandler::ClimateDataHandler(FAutoArchive & kParentArchive) {
-    throw "TODO: reconstruct 0x2974190";
-}
 // XP2 pending 0x296a9a0
 GameCore::Game::Climate::Storm * c6::climate::ClimateDataHandler::EditStormByIndex(int iStormIndex) {
     throw "TODO: reconstruct 0x296a9a0";
@@ -945,10 +961,6 @@ GameCore::Game::Climate::Storm * c6::climate::ClimateDataHandler::EditStormByInd
 GameCore::Game::Climate::Storm * c6::climate::ClimateDataHandler::EditActiveStormByIndex(int iStormIndex) {
     throw "TODO: reconstruct 0x296aa00";
 }
-// XP2 pending 0x296aa60
-GameCore::Game::Climate::Storm * c6::climate::ClimateDataHandler::EditStormByID(const GameCore::StormID kID) {
-    throw "TODO: reconstruct 0x296aa60";
-}
 // XP2 pending 0x296ab80
 GameCore::Game::Climate::Drought * c6::climate::ClimateDataHandler::EditDroughtByIndex(int iDroughtIndex) {
     throw "TODO: reconstruct 0x296ab80";
@@ -956,14 +968,6 @@ GameCore::Game::Climate::Drought * c6::climate::ClimateDataHandler::EditDroughtB
 // XP2 pending 0x296abe0
 GameCore::Game::Climate::Drought * c6::climate::ClimateDataHandler::EditActiveDroughtByIndex(int iDroughtIndex) {
     throw "TODO: reconstruct 0x296abe0";
-}
-// XP2 pending 0x296ac40
-GameCore::Game::Climate::Drought * c6::climate::ClimateDataHandler::EditDroughtByID(const GameCore::DroughtID kID) {
-    throw "TODO: reconstruct 0x296ac40";
-}
-// XP2 pending 0x296ad60
-GameCore::Game::Climate::OneOff * c6::climate::ClimateDataHandler::EditOneOffByID(const GameCore::OneOffID kID) {
-    throw "TODO: reconstruct 0x296ad60";
 }
 #endif // XP2 scaffold
 
@@ -980,10 +984,6 @@ c6::climate::ClimateDataModel::ClimateDataModel() {
 // XP2 pending 0x2c87e20
 int c6::climate::ClimateDataModel::GetClimateChangeFromTemperature() const {
     throw "TODO: reconstruct 0x2c87e20";
-}
-// XP2 pending 0x2975250
-c6::climate::ClimateDataModel::ClimateDataModel(FAutoArchive & kParentArchive) {
-    throw "TODO: reconstruct 0x2975250";
 }
 #endif // XP2 scaffold
 

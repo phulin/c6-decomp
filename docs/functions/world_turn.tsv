@@ -5,6 +5,7 @@ rva	implementation	test	status	limits
 0x26a6e90	c6::components::QuestsComponent::RegisterComponent	tests/game_stream.cpp world_registry	implemented	Game-local index and name hash. Factory supplied.
 0x27c4170	c6::components::Map::GetComponentCount	tests/game_stream.cpp world_registry	implemented	Map retains factories and live instances in a shared table.
 0x27c4190	c6::components::Map::EditComponentByIndex	tests/game_stream.cpp world_registry	implemented	Map retains factories and live instances in a shared table.
+0x2815000	c6::components::Map::GetComponentByIndex	tests/map_turn.cpp feature_slot	implemented	Live entries share storage with map factories.
 0x292a3b0	c6::components::EmergencyComponent::Edit	tests/game_stream.cpp world_registry	implemented	Wrong local component type returns null.
 0x292a3d0	c6::components::EmergencyComponent::RegisterComponent	tests/game_stream.cpp world_registry	implemented	Game-local index and name hash. Factory supplied.
 0x29948d0	c6::components::ErasComponent::Edit	tests/game_stream.cpp world_registry	implemented	Wrong local component type returns null.

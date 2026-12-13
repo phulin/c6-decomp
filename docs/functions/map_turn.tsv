@@ -14,6 +14,9 @@ rva	implementation	test	status	limits
 0x2dd2730	c6::world::NaturalWonderVolcano::SetErupting	tests/map_turn.cpp wonder	implemented	Optional reporting subscriber and visibility lookup
 0x2dd2880	c6::world::NaturalWonderVolcano::DoTurn	tests/map_turn.cpp wonder	implemented	Supplied current turn, optional reporting subscriber and visibility lookup
 0x2dd29e0	c6::world::NaturalWonderVolcano::IsErupting	tests/map_turn.cpp wonder	implemented	Supplied current turn
+0x2dd2a50	c6::map_turn::FeatureManager::Get	tests/map_turn.cpp feature_slot	implemented	Game passed explicitly. Missing or incompatible local bindings return null.
+0x2dd2ab0	c6::map_turn::FeatureManager::Edit	tests/map_turn.cpp feature_slot	implemented	Game passed explicitly. Missing or incompatible local bindings return null.
+0x2dd2b10	c6::map_turn::FeatureManager::RegisterComponent	tests/map_turn.cpp feature_slot	implemented	Map-local component index and supplied factory.
 0x2dd2ea0	c6::map_turn::VolcanoManager::Initialize	tests/plot_views.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers.
 0x2dd2eb0	c6::map_turn::VolcanoManager::Uninitialize	tests/plot_views.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers.
 0x2dd2ec0	c6::map_turn::VolcanoManager::Reset	tests/plot_views.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers.
@@ -43,11 +46,17 @@ rva	implementation	test	status	limits
 0x2dd8110	c6::world::Volcanoes::GetNumNaturalWondersEruptions	tests/map_turn.cpp volcano_history	implemented	-
 0x2dd86a0	c6::map_turn::StoreVolcanoPlot::operator()	tests/map_turn.cpp volcano_data	implemented	-
 0x2dd86d0	c6::map_turn::NamedVolcano::operator()	tests/map_turn.cpp volcano_data	implemented	-
+0x2dd9250	c6::world::Volcano::Volcano()	tests/map_turn.cpp volcano_records	implemented	XP2 initializes owned containers. Local scalar defaults cover fields set by placement.
 0x2dd9610	c6::world::Volcano::GetEruptionPeriods	tests/map_turn.cpp volcano_data	implemented	-
+0x2dd9760	c6::world::NaturalWonderVolcano::NaturalWonderVolcano()	tests/map_turn.cpp volcano_records	implemented	XP2 initializes owned containers. Local scalar defaults cover fields set by placement.
 0x2dd9a40	c6::world::Volcano::IsNaturalWonder	tests/map_turn.cpp volcano_data	implemented	-
 0x2dd9a80	c6::world::NaturalWonderVolcano::IsNaturalWonder	tests/map_turn.cpp volcano_data	implemented	-
 0x2dd9b50	c6::world::Volcanoes::GetNumVolcanoes	tests/map_turn.cpp volcano_data	implemented	-
 0x2dd9b60	c6::world::Volcanoes::GetNumNaturalWonderVolcanoes	tests/map_turn.cpp volcano_data	implemented	-
+0x2ddcd40	c6::world::Volcano::Volcano(Volcano&&)	tests/map_turn.cpp volcano_records	implemented	Standard storage transfer. Moved-from storage unspecified.
+0x2dde5f0	c6::world::NaturalWonderVolcano::NaturalWonderVolcano(NaturalWonderVolcano&&)	tests/map_turn.cpp volcano_records	implemented	Standard storage transfer. Moved-from storage unspecified.
+0x2de2640	c6::world::NaturalWonderVolcano::NaturalWonderVolcano(const NaturalWonderVolcano&)	tests/map_turn.cpp volcano_records	implemented	Standard storage for site data.
+0x2de2bf0	c6::world::Volcano::Volcano(const Volcano&)	tests/map_turn.cpp volcano_records	implemented	Standard storage for site data.
 0x2de4290	c6::plot_yield::River::SetFlooded	tests/map_turn.cpp river	implemented	Optional reporting subscriber and visibility lookup
 0x2de4450	c6::plot_yield::River::IsFlooded	tests/map_turn.cpp river	implemented	Supplied current turn
 0x2de44b0	c6::plot_yield::River::DoTurn	tests/map_turn.cpp river	implemented	Supplied current turn, optional reporting subscriber and visibility lookup

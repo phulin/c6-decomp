@@ -1357,7 +1357,8 @@ void volcano_sites() {
     world::Volcanoes sites;
     b.volcanoes = &sites;
     b.store_volcano_data = [&](auto& site) {
-        check(site.type == -1 && site.active_since == -1 && b.volcano_by_plot.contains(site.plot),
+        check(site.type == -1 && site.active_since == -1 && site.discovering_civ == 0 &&
+              site.custom_name.empty() && b.volcano_by_plot.contains(site.plot),
               "index before storage");
         site.affected_plots = {site.plot, 42};
     };

@@ -365,24 +365,25 @@ bool Manager::HasHexSufferedStorm(Id plot) const {
 
 // Linux XP2 RVA 0x296aad0
 void Manager::SetStormInactive(Id id) {
-    if (!in_range(storms, id)) return;
-    storms[id].active = false;
+    auto* site = events.climate.EditStormByID(id);
+    if (!site) return;
+    site->active = false;
     erase_first(active_storms, id);
 }
 
 // Linux XP2 RVA 0x296acb0
 void Manager::SetDroughtInactive(Id id) {
-    if (!in_range(droughts, id)) return;
-    auto& site = droughts[id];
-    site.active = false;
-    if (site.yield_index)
-        map_rules(events).climate.droughts.at(*site.yield_index).value().active = false;
+    auto* site = events.climate.EditDroughtByID(id);
+    if (!site) return;
+    site->active = false;
+    if (site->yield_index)
+        map_rules(events).climate.droughts.at(*site->yield_index).value().active = false;
     erase_first(active_droughts, id);
 }
 
 // Linux XP2 RVA 0x296add0
 void Manager::SetOneOffInactive(Id id) {
-    if (in_range(one_offs, id)) erase_first(active_one_offs, id);
+    if (events.climate.EditOneOffByID(id)) erase_first(active_one_offs, id);
 }
 
 // Linux XP2 RVA 0x296d790
@@ -896,9 +897,14 @@ void Manager::TriggerEvent(const PossibleEvent& event, HistoricalEvent& record, 
         if (!supplied || !IsTerrainValid(event, map.plots[plot].terrain))
             plot = ChooseStormStartPlot(event.type, gameplay);
         if (plot < 0) return;
-        direction = GetStormDirection(plot, gameplay);
-        name = GetStormName(plot, gameplay);
-        Storm site{event.type, turn, plot, plot, direction, event.severity, {plot}, {}, name};
+        Storm site;
+        site.type = event.type;
+        site.severity = event.severity;
+        site.start_turn = turn;
+        site.start_plot = site.current_plot = plot;
+        site.direction = direction = GetStormDirection(plot, gameplay);
+        site.endpoints.push_back(plot);
+        site.name = name = GetStormName(plot, gameplay);
         id = static_cast<Id>(storms.size());
         // The initial effects mutate the temporary after XP2 copies it into storage.
         storms.push_back(site);
@@ -911,9 +917,13 @@ void Manager::TriggerEvent(const PossibleEvent& event, HistoricalEvent& record, 
         if (!supplied || !IsValidDroughtTile(event.type, plot))
             plot = ChooseDroughtStartPlot(event.type, gameplay);
         if (plot < 0) return;
-        const auto end = add(turn, AdjustWholeForGameSpeed(events.economic, row->duration));
-        name = GetDroughtName(plot);
-        Drought site{event.type, turn, plot, end, plot, event.severity, {}, name};
+        Drought site;
+        site.type = event.type;
+        site.severity = event.severity;
+        site.start_turn = turn;
+        site.end_turn = add(turn, AdjustWholeForGameSpeed(events.economic, row->duration));
+        site.start_plot = site.current_plot = plot;
+        site.name = name = GetDroughtName(plot);
         site.plots = ComputeDroughtPlots(site);
         auto& view = map_rules(events).climate.droughts;
         site.yield_index = view.size();
@@ -930,7 +940,11 @@ void Manager::TriggerEvent(const PossibleEvent& event, HistoricalEvent& record, 
         if (!supplied || !IsValidOneOffTile(event.type, plot))
             plot = ChooseOneOffStartPlot(event.type, gameplay);
         if (plot < 0 && !row->global) return;
-        OneOff site{event.type, turn, plot, event.severity};
+        OneOff site;
+        site.type = event.type;
+        site.severity = event.severity;
+        site.start_turn = turn;
+        site.start_plot = plot;
         site.plots = ComputeOneOffPlots(site, plot);
         site.name = name = GetOneOffName(plot);
         id = static_cast<Id>(one_offs.size());
@@ -962,8 +976,9 @@ void Manager::TriggerEvent(const PossibleEvent& event, HistoricalEvent& record, 
 void Manager::CheckForEndingDroughts(Id turn) {
     const auto ids = active_droughts;
     for (Id id : ids) {
-        if (!in_range(droughts, id)) continue;
-        const auto& site = droughts[id];
+        const auto* current = events.climate.EditDroughtByID(id);
+        if (!current) continue;
+        const auto& site = *current;
         if (site.GetEndTurn() > turn) continue;
         const auto plot = site.GetTurnEndPlot();
         if (plot < 0 || !find_event(events, site.type)) continue;
@@ -981,8 +996,9 @@ void Manager::CheckForEndingDroughts(Id turn) {
 void Manager::MoveActiveStorms(Id turn, Random& gameplay) {
     const auto ids = active_storms;
     for (Id id : ids) {
-        if (!in_range(storms, id)) continue;
-        auto& site = storms[id];
+        auto* current = events.climate.EditStormByID(id);
+        if (!current) continue;
+        auto& site = *current;
         const auto* row = find_event(events, site.type);
         if (!row) continue;
         Id movement = row->movement, fertility = 0;
@@ -1017,8 +1033,9 @@ void Manager::MoveActiveStorms(Id turn, Random& gameplay) {
 void Manager::DoActiveOneOffs(Id turn, Random& gameplay) {
     const auto ids = active_one_offs;
     for (Id id : ids) {
-        if (!in_range(one_offs, id)) continue;
-        const auto site = one_offs[id];
+        const auto* current = events.climate.EditOneOffByID(id);
+        if (!current) continue;
+        const auto site = *current;
         const auto* row = find_event(events, site.GetType());
         if (!row) continue;
         if (turn >= add(site.start_turn, row->duration)) {
@@ -1065,14 +1082,6 @@ bool DroughtModel::IsDroughtRelatedImprovement(Int type, Int improvement,
 
 #if 0 // XP2 scaffold
 // GameCore::Game::Climate::ClimateData
-// XP2 pending 0x2730df0
-c6::weather::Manager::~Manager() {
-    throw "TODO: reconstruct 0x2730df0";
-}
-// XP2 pending 0x2967940
-c6::weather::Manager::Manager() {
-    throw "TODO: reconstruct 0x2967940";
-}
 // XP2 pending 0x2968d10
 GameCore::FixedPoint c6::weather::Manager::GetCurrentAverageTemperature() const {
     throw "TODO: reconstruct 0x2968d10";
@@ -1124,18 +1133,6 @@ c6::weather::Drought::~Drought() {
 // XP2 pending 0x2975140
 AutoVariableString c6::weather::Drought::toString() const {
     throw "TODO: reconstruct 0x2975140";
-}
-// XP2 pending 0x27338f0
-c6::weather::Drought::Drought() {
-    throw "TODO: reconstruct 0x27338f0";
-}
-// XP2 pending 0x273b950
-c6::weather::Drought::Drought(const GameCore::Game::Climate::Drought &) {
-    throw "TODO: reconstruct 0x273b950";
-}
-// XP2 pending 0x2733880
-c6::weather::Drought::Drought(GameCore::Game::Climate::Drought &&) {
-    throw "TODO: reconstruct 0x2733880";
 }
 // XP2 pending 0x2730720
 GameCore::Game::Climate::Drought & c6::weather::Drought::operator=(const GameCore::Game::Climate::Drought & rhs) {
@@ -1205,18 +1202,6 @@ c6::weather::OneOff::~OneOff() {
 AutoVariableString c6::weather::OneOff::toString() const {
     throw "TODO: reconstruct 0x29751d0";
 }
-// XP2 pending 0x27322c0
-c6::weather::OneOff::OneOff() {
-    throw "TODO: reconstruct 0x27322c0";
-}
-// XP2 pending 0x273bf50
-c6::weather::OneOff::OneOff(const GameCore::Game::Climate::OneOff &) {
-    throw "TODO: reconstruct 0x273bf50";
-}
-// XP2 pending 0x2732250
-c6::weather::OneOff::OneOff(GameCore::Game::Climate::OneOff &&) {
-    throw "TODO: reconstruct 0x2732250";
-}
 // XP2 pending 0x2730a40
 GameCore::Game::Climate::OneOff & c6::weather::OneOff::operator=(const GameCore::Game::Climate::OneOff & rhs) {
     throw "TODO: reconstruct 0x2730a40";
@@ -1240,18 +1225,6 @@ c6::weather::Storm::~Storm() {
 // XP2 pending 0x29750b0
 AutoVariableString c6::weather::Storm::toString() const {
     throw "TODO: reconstruct 0x29750b0";
-}
-// XP2 pending 0x2734f20
-c6::weather::Storm::Storm() {
-    throw "TODO: reconstruct 0x2734f20";
-}
-// XP2 pending 0x273b300
-c6::weather::Storm::Storm(const GameCore::Game::Climate::Storm &) {
-    throw "TODO: reconstruct 0x273b300";
-}
-// XP2 pending 0x2734e80
-c6::weather::Storm::Storm(GameCore::Game::Climate::Storm &&) {
-    throw "TODO: reconstruct 0x2734e80";
 }
 // XP2 pending 0x2730510
 GameCore::Game::Climate::Storm & c6::weather::Storm::operator=(const GameCore::Game::Climate::Storm & rhs) {

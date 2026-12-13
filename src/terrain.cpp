@@ -1550,8 +1550,10 @@ void Discovery::OnPlotVisibilityChanged(const Plot& p, Id player, NotificationTa
 void Builder::AddVolcano(Id plot) {
     if (!volcanoes) throw std::logic_error("volcano placement requires the map volcano manager");
     if (!store_volcano_data) throw std::logic_error("missing normal volcano data binding");
+    world::Volcano site;
+    site.plot = plot;
     auto& list = volcanoes->normal;
-    list.push_back({-1, plot});
+    list.push_back(site);
     volcano_by_plot[plot] = {false, Hash(list.size() - 1)};
     store_volcano_data(list.back());
 }
@@ -1559,8 +1561,11 @@ void Builder::AddVolcano(Id plot) {
 // Linux XP2 RVA 0x2dd6dc0
 void Builder::AddNaturalWonderVolcano(const std::vector<Id>& plots, Id feature) {
     if (!volcanoes) throw std::logic_error("volcano placement requires the map volcano manager");
+    world::NaturalWonderVolcano site;
+    site.plots = plots;
+    site.feature = feature;
     auto& list = volcanoes->wonders;
-    list.push_back({feature, plots});
+    list.push_back(site);
     for (Id plot : plots) volcano_by_plot[plot] = {true, Hash(list.size() - 1)};
 }
 

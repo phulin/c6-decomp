@@ -351,7 +351,8 @@ XP2Map::XP2Map(Game& game) : Map(game) {}
 // Linux XP2 RVA 0x2d7b590
 void XP2Map::RegisterComponents() {
     Map::RegisterComponents();
-    for (const char* name : {"Feature", "River", "Terrain", "Territories", "TerritoryBuilder"})
+    map_turn::FeatureManager::RegisterComponent(*this, "Feature", ResolveMap(parent, "Feature"));
+    for (const char* name : {"River", "Terrain", "Territories", "TerritoryBuilder"})
         RegisterComponent(name, ResolveMap(parent, name));
 }
 

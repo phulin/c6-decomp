@@ -7,6 +7,7 @@
 #include <optional>
 #include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace c6::builder { struct World; }
@@ -20,7 +21,21 @@ using world::Id;
 using world::PossibleEvent;
 
 struct Storm {
-    Id type, start_turn, start_plot, current_plot, direction, severity;
+    // Linux XP2 RVA 0x2734f20
+    Storm() = default;
+    // Linux XP2 RVA 0x273b300
+    Storm(const Storm&) = default;
+    // Linux XP2 RVA 0x2734e80
+    Storm(Storm&&) noexcept = default;
+    Storm& operator=(const Storm&) = default;
+    Storm& operator=(Storm&&) noexcept = default;
+    Storm(Id kind, Id turn, Id start, Id current, Id wind, Id strength,
+          std::vector<Id> path = {}, std::vector<Id> hits = {}, std::string label = {}, bool live = true)
+        : type(kind), start_turn(turn), start_plot(start), current_plot(current), direction(wind),
+          severity(strength), endpoints(std::move(path)), affected(std::move(hits)),
+          name(std::move(label)), active(live) {}
+
+    Id type = -1, start_turn = 0, start_plot = -1, current_plot = -1, direction = -1, severity = -1;
     std::vector<Id> endpoints{}, affected{};
     std::string name{};
     bool active = true;
@@ -33,12 +48,6 @@ public:
     ~Storm();
     // XP2 declaration 0x29750b0
     AutoVariableString toString() const;
-    // XP2 declaration 0x2734f20  stock constructor
-    Storm();
-    // XP2 declaration 0x273b300  stock constructor
-    Storm(const GameCore::Game::Climate::Storm &);
-    // XP2 declaration 0x2734e80  stock constructor
-    Storm(GameCore::Game::Climate::Storm &&);
     // XP2 declaration 0x2730510
     GameCore::Game::Climate::Storm & operator=(const GameCore::Game::Climate::Storm & rhs);
     // XP2 declaration 0x2730580
@@ -47,7 +56,22 @@ public:
 };
 
 struct Drought {
-    Id type, start_turn, start_plot, end_turn, current_plot, severity;
+    // Linux XP2 RVA 0x27338f0
+    Drought() = default;
+    // Linux XP2 RVA 0x273b950
+    Drought(const Drought&) = default;
+    // Linux XP2 RVA 0x2733880
+    Drought(Drought&&) noexcept = default;
+    Drought& operator=(const Drought&) = default;
+    Drought& operator=(Drought&&) noexcept = default;
+    Drought(Id kind, Id turn, Id start, Id end, Id current, Id strength,
+            std::vector<Id> tiles = {}, std::string label = {}, bool live = true,
+            std::optional<std::size_t> index = {})
+        : type(kind), start_turn(turn), start_plot(start), end_turn(end), current_plot(current),
+          severity(strength), plots(std::move(tiles)), name(std::move(label)), active(live),
+          yield_index(index) {}
+
+    Id type = -1, start_turn = 0, start_plot = -1, end_turn = 0, current_plot = -1, severity = -1;
     std::vector<Id> plots{};
     std::string name{};
     bool active = true;
@@ -68,12 +92,6 @@ public:
     ~Drought();
     // XP2 declaration 0x2975140
     AutoVariableString toString() const;
-    // XP2 declaration 0x27338f0  stock constructor
-    Drought();
-    // XP2 declaration 0x273b950  stock constructor
-    Drought(const GameCore::Game::Climate::Drought &);
-    // XP2 declaration 0x2733880  stock constructor
-    Drought(GameCore::Game::Climate::Drought &&);
     // XP2 declaration 0x2730720
     GameCore::Game::Climate::Drought & operator=(const GameCore::Game::Climate::Drought & rhs);
     // XP2 declaration 0x2730790
@@ -90,7 +108,19 @@ public:
 };
 
 struct OneOff {
-    Id type, start_turn, start_plot, severity;
+    // Linux XP2 RVA 0x27322c0
+    OneOff() = default;
+    // Linux XP2 RVA 0x273bf50
+    OneOff(const OneOff&) = default;
+    // Linux XP2 RVA 0x2732250
+    OneOff(OneOff&&) noexcept = default;
+    OneOff& operator=(const OneOff&) = default;
+    OneOff& operator=(OneOff&&) noexcept = default;
+    OneOff(Id kind, Id turn, Id start, Id strength, std::vector<Id> tiles = {}, std::string label = {})
+        : type(kind), start_turn(turn), start_plot(start), severity(strength),
+          plots(std::move(tiles)), name(std::move(label)) {}
+
+    Id type = -1, start_turn = 0, start_plot = -1, severity = -1;
     std::vector<Id> plots{};
     std::string name{};
     // Linux XP2 RVA 0x2974dc0
@@ -105,12 +135,6 @@ public:
     ~OneOff();
     // XP2 declaration 0x29751d0
     AutoVariableString toString() const;
-    // XP2 declaration 0x27322c0  stock constructor
-    OneOff();
-    // XP2 declaration 0x273bf50  stock constructor
-    OneOff(const GameCore::Game::Climate::OneOff &);
-    // XP2 declaration 0x2732250  stock constructor
-    OneOff(GameCore::Game::Climate::OneOff &&);
     // XP2 declaration 0x2730a40
     GameCore::Game::Climate::OneOff & operator=(const GameCore::Game::Climate::OneOff & rhs);
     // XP2 declaration 0x2732430
@@ -159,12 +183,14 @@ struct Effects {
 
 struct Manager {
     random_events::Manager& events;
-    std::vector<Storm> storms{};
-    std::vector<Drought> droughts{};
-    std::vector<OneOff> one_offs{};
-    std::vector<Id> active_storms{}, active_droughts{}, active_one_offs{};
+    std::vector<Storm>& storms = events.climate.storms;
+    std::vector<Drought>& droughts = events.climate.droughts;
+    std::vector<OneOff>& one_offs = events.climate.one_offs;
+    std::vector<Id>& active_storms = events.climate.active_storms;
+    std::vector<Id>& active_droughts = events.climate.active_droughts;
+    std::vector<Id>& active_one_offs = events.climate.active_one_offs;
     std::vector<NoticeRule> notices{};
-    std::vector<Pending> pending{};
+    std::vector<Pending>& pending = events.climate.pending;
     std::vector<Wind> winds{};
     Id top_latitude = 90, bottom_latitude = -90;
     bool vertical_wrap_only = false, generating = false;
@@ -261,10 +287,6 @@ struct Manager {
 #if 0 // XP2 scaffold
 // GameCore::Game::Climate::ClimateData
 public:
-    // XP2 declaration 0x2730df0
-    ~Manager();
-    // XP2 declaration 0x2967940  stock constructor
-    Manager();
     // XP2 declaration 0x2968d10
     GameCore::FixedPoint GetCurrentAverageTemperature() const;
     // XP2 declaration 0x2c87e50

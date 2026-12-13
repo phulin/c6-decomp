@@ -3,6 +3,7 @@
 #include "c6/plot_yield.hpp"
 #include "c6/random_events.hpp"
 #include "c6/volcano.hpp"
+#include "c6/world_turn.hpp"
 
 #include <iostream>
 #include <limits>
@@ -38,6 +39,70 @@ struct Fixture {
         rivers.reports = features.reports;
     }
 };
+
+void feature_slot() {
+    using map_turn::FeatureManager;
+    Fixture f;
+    components::Context context;
+    components::XP2Game game{context, [](auto, auto) -> components::Factory {
+        return [] { return std::make_unique<components::Component>(); };
+    }};
+    check(!FeatureManager::Get(game) && !FeatureManager::Edit(game), "missing game map");
+    game.map = game.CreateMap();
+    auto& map = *game.map;
+    map.RegisterComponent("first", [](auto&) { return std::make_unique<components::Component>(); });
+    map.RegisterComponent("null", [](auto&) { return std::unique_ptr<components::Component>{}; });
+    FeatureManager::RegisterComponent(map, "test feature", [&](auto& owner) {
+        check(&owner == &map, "feature factory receives the live map");
+        return std::make_unique<components::FeatureComponent>(f.features);
+    });
+    check(map.feature_index == 2 && !map.GetComponentByIndex(2) &&
+          !FeatureManager::Get(game) && !FeatureManager::Edit(game), "uncreated feature slot");
+    map.CreateComponents();
+    check(map.GetComponentByIndex(0) == map.entries[0].instance.get() &&
+          !map.GetComponentByIndex(1) && !map.GetComponentByIndex(3) &&
+          !map.GetComponentByIndex(UINT32_MAX), "map component const lookup bounds");
+    check(FeatureManager::Get(game) == &f.features && FeatureManager::Edit(game) == &f.features,
+          "registered slot resolves the shared feature manager");
+    FeatureManager::Edit(game)->susceptible = {3, 7, 3};
+    check(FeatureManager::Get(game)->susceptible == std::vector<int>{3, 7, 3},
+          "read sees latest map edits");
+    map.feature_index = 0;
+    check(!FeatureManager::Get(game) && !FeatureManager::Edit(game), "wrong component type");
+}
+
+void volcano_records() {
+    world::Volcano empty;
+    check(empty.custom_name.empty() && empty.affected_plots.empty() && empty.eruptions.empty() &&
+          empty.periods_q8.empty() && empty.chances_q8.empty(), "normal volcano containers");
+    world::Volcano source{4, 3, 7, {2, 2, 8}, {{3, 4, 5}}, 0xf0000001u, {-256, 2}, {0, 3}};
+    source.custom_name = "An unusually long custom volcano name";
+    world::Volcano copy{source};
+    copy.affected_plots[0] = 9;
+    copy.eruptions[0].start = 8;
+    copy.periods_q8[0] = -12;
+    copy.chances_q8[1] = 4;
+    copy.custom_name[0] = 'B';
+    check(source.affected_plots[0] == 2 && source.eruptions[0].start == 3 &&
+          source.periods_q8[0] == -256 && source.chances_q8[1] == 3 && source.custom_name[0] == 'A',
+          "volcano copy owns independent vectors and name");
+    world::Volcano moved{std::move(copy)};
+    check(moved.type == 4 && moved.plot == 3 && moved.active_since == 7 &&
+          moved.discovering_civ == 0xf0000001u && moved.affected_plots == std::vector<int>{9, 2, 8} &&
+          moved.eruptions == std::vector<Eruption>{{8, 4, 5}} && moved.periods_q8[0] == -12 &&
+          moved.chances_q8[1] == 4 && moved.custom_name == "Bn unusually long custom volcano name",
+          "volcano move retains site, discovery and risk");
+    world::NaturalWonderVolcano wonder;
+    check(wonder.plots.empty() && wonder.eruptions.empty(), "empty natural wonder volcano");
+    wonder = {6, {3, 4}, {{5, 2, 1}}};
+    world::NaturalWonderVolcano second{wonder};
+    second.plots[0] = 5;
+    second.eruptions[0].duration = 3;
+    check(wonder.plots[0] == 3 && wonder.eruptions[0].duration == 2, "independent wonder copy");
+    world::NaturalWonderVolcano last{std::move(second)};
+    check(last.feature == 6 && last.plots == std::vector<int>{5, 4} &&
+          last.eruptions == std::vector<Eruption>{{5, 3, 1}}, "wonder move retains footprint and history");
+}
 
 void volcano() {
     Fixture f;
@@ -336,6 +401,8 @@ void river_manager() {
 
 int main() {
     try {
+        feature_slot();
+        volcano_records();
         volcano();
         wonder();
         volcano_data();
@@ -362,11 +429,6 @@ void test_0x2dd9b30() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2dd9b30";
 }
-// XP2 test 0x2dd2a50
-void test_0x2dd2a50() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2dd2a50";
-}
 // XP2 test 0x2dd2a70
 void test_0x2dd2a70() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -377,11 +439,6 @@ void test_0x2dd2a90() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2dd2a90";
 }
-// XP2 test 0x2dd2ab0
-void test_0x2dd2ab0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2dd2ab0";
-}
 // XP2 test 0x2dd2ad0
 void test_0x2dd2ad0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -391,11 +448,6 @@ void test_0x2dd2ad0() {
 void test_0x2dd2af0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2dd2af0";
-}
-// XP2 test 0x2dd2b10
-void test_0x2dd2b10() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2dd2b10";
 }
 // XP2 test 0x2dd2b80
 void test_0x2dd2b80() {
@@ -441,11 +493,6 @@ void test_0x2dd61b0() {
 
 #if 0 // XP2 scaffold
 // GameCore::Map::Feature::NaturalWonderVolcano
-// XP2 test 0x2dd9760
-void test_0x2dd9760() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2dd9760";
-}
 // XP2 test 0x2dd9810
 void test_0x2dd9810() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -455,11 +502,6 @@ void test_0x2dd9810() {
 void test_0x2dd9a60() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2dd9a60";
-}
-// XP2 test 0x2dde5f0
-void test_0x2dde5f0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2dde5f0";
 }
 // XP2 test 0x2dde7a0
 void test_0x2dde7a0() {
@@ -471,11 +513,6 @@ void test_0x2de22d0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2de22d0";
 }
-// XP2 test 0x2de2640
-void test_0x2de2640() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2de2640";
-}
 // XP2 test 0x2dd99d0
 void test_0x2dd99d0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -485,11 +522,6 @@ void test_0x2dd99d0() {
 
 #if 0 // XP2 scaffold
 // GameCore::Map::Feature::Volcano
-// XP2 test 0x2dd9250
-void test_0x2dd9250() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2dd9250";
-}
 // XP2 test 0x2dd9430
 void test_0x2dd9430() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -500,20 +532,10 @@ void test_0x2dd9a20() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2dd9a20";
 }
-// XP2 test 0x2ddcd40
-void test_0x2ddcd40() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2ddcd40";
-}
 // XP2 test 0x2ddd1c0
 void test_0x2ddd1c0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2ddd1c0";
-}
-// XP2 test 0x2de2bf0
-void test_0x2de2bf0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2de2bf0";
 }
 // XP2 test 0x2de2e00
 void test_0x2de2e00() {

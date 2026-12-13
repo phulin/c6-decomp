@@ -14,6 +14,11 @@ void MapComponent::DoTurn() {}
 // Linux XP2 RVA 0x27c4170
 Hash Map::GetComponentCount() const { return live_count; }
 
+// Linux XP2 RVA 0x2815000
+const Component* Map::GetComponentByIndex(Hash index) const {
+    return index < GetComponentCount() ? entries[index].instance.get() : nullptr;
+}
+
 // Linux XP2 RVA 0x27c4190
 Component* Map::EditComponentByIndex(Hash index) {
     return index < GetComponentCount() ? entries[index].instance.get() : nullptr;

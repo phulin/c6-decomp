@@ -1,6 +1,7 @@
 #pragma once
 
 #include "c6/blocking.hpp"
+#include "c6/game_climate.hpp"
 #include "c6/stockpile.hpp"
 #include "c6/turn.hpp"
 
@@ -19,14 +20,6 @@ namespace c6 {
 
 struct ClimateFuel {
     std::int32_t power, co2_per_kwh;
-};
-
-struct ResourceConsumed {
-    std::int32_t owner, resource;
-    // The weighted pair includes CLIMATE_CO2_PERCENT_FROM_UNITS.
-    std::int32_t weighted_q8 = 0, turn_weighted_q8 = 0;
-    std::int32_t amount_q8 = 0, turn_amount_q8 = 0;
-    bool operator==(const ResourceConsumed&) const = default;
 };
 
 // One per game. The player reductions use native usage indices, including 3 for units.

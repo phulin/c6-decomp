@@ -2,6 +2,12 @@
 
 The [function records](functions/map_turn.tsv) cover the Linux XP2 feature and river turn paths. The [tests](../tests/map_turn.cpp) use a synthetic 5×4 map with horizontal wrapping. The evidence is static analysis and unit tests. There is no live comparison for these methods.
 
+## Map registration
+
+The XP2 map registers Feature after Route. Supply a `components::FeatureComponent` factory borrowing the feature manager. `FeatureManager::Get(game)` and `Edit(game)` resolve the saved slot on the current game map. Missing and mistyped local bindings return null. The [registered world turn](../tests/game_stream.cpp) uses this slot for feature work and passes the same manager to random events.
+
+The native constructors at `0x2dd9250` and `0x2dd9760` construct the owned containers and the normal volcano's custom name. Placement fills the scalar fields. The simulator uses −1 for unassigned plot, type and activation turn, and zero for the discovering civilization hash. Copying a site duplicates its vectors and name. Moves use standard C++ storage transfer.
+
 ## State and order
 
 `FeatureManager::DoTurn` reads the same `world::Volcanoes` that the [world turn](turn.md) uses for activation. It checks normal volcanoes in storage order, then natural wonders, then rebuilds the eruption susceptibility list. A normal volcano reports its own plot before its affected plots. A natural wonder reports only the first tile of a nonempty footprint. Expiry reporting is independent of whether a volcano remains active.

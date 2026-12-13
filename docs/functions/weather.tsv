@@ -4,6 +4,15 @@ rva	implementation	test	status	limits
 0x21d5d20	c6::climate::Manager::GetDroughtModel	tests/weather.cpp weather_queries	implemented	Requires bound weather state.
 0x21d5d40	c6::climate::DroughtModel::GetActiveDroughtTypeAtPlot	tests/weather.cpp weather_queries	implemented	-
 0x21d5d50	c6::climate::DroughtModel::IsDroughtRelatedImprovement	tests/builder.cpp requests	implemented	Supplied builder definitions.
+0x2732250	c6::weather::OneOff::OneOff(OneOff&&)	tests/weather.cpp weather_records	implemented	Standard container and string transfer. Moved-from storage unspecified.
+0x27322c0	c6::weather::OneOff::OneOff()	tests/weather.cpp weather_records	implemented	XP2 leaves some scalar fields unwritten. Local sentinels until event setup.
+0x2733880	c6::weather::Drought::Drought(Drought&&)	tests/weather.cpp weather_records	implemented	Standard container and string transfer. Moved-from storage unspecified.
+0x27338f0	c6::weather::Drought::Drought()	tests/weather.cpp weather_records	implemented	XP2 leaves some scalar fields unwritten. Local sentinels until event setup.
+0x2734e80	c6::weather::Storm::Storm(Storm&&)	tests/weather.cpp weather_records	implemented	Standard container and string transfer. Moved-from storage unspecified.
+0x2734f20	c6::weather::Storm::Storm()	tests/weather.cpp weather_records	implemented	XP2 leaves some scalar fields unwritten. Local sentinels until event setup.
+0x273b300	c6::weather::Storm::Storm(const Storm&)	tests/weather.cpp weather_records	implemented	Standard containers and strings.
+0x273b950	c6::weather::Drought::Drought(const Drought&)	tests/weather.cpp weather_records	implemented	Standard containers and strings. Also retains the local yield projection index.
+0x273bf50	c6::weather::OneOff::OneOff(const OneOff&)	tests/weather.cpp weather_records	implemented	Standard containers and strings.
 0x29691f0	c6::weather::Manager::HaveActiveStorm	tests/weather.cpp storms	implemented	Supplied name selection, damage, visibility and subscribers.
 0x2969210	c6::weather::Manager::GetFirstActiveStorm	tests/weather.cpp weather_queries	implemented	-
 0x2969260	c6::weather::Manager::GetNextActiveStorm	tests/weather.cpp weather_queries	implemented	-

@@ -1,3 +1,4 @@
+#include "c6/game_climate.hpp"
 
 #if 0 // XP2 scaffold
 // GameCore::Game::Climate::CarbonSequestered
@@ -41,10 +42,6 @@ GameCore::Game::Climate::OneOffModel::OneOffModel() {
 GameCore::Game::Climate::ResourceConsumed & GameCore::Game::Climate::ResourceConsumed::operator=(const GameCore::Game::Climate::ResourceConsumed &) {
     throw "TODO: reconstruct 0x2730940";
 }
-// XP2 pending 0x273a130
-GameCore::Game::Climate::ResourceConsumed::ResourceConsumed(GameCore::Game::Climate::ResourceConsumed &&) {
-    throw "TODO: reconstruct 0x273a130";
-}
 // XP2 pending 0x273a1a0
 GameCore::Game::Climate::ResourceConsumed::ResourceConsumed() {
     throw "TODO: reconstruct 0x273a1a0";
@@ -52,10 +49,6 @@ GameCore::Game::Climate::ResourceConsumed::ResourceConsumed() {
 // XP2 pending 0x273a300
 GameCore::Game::Climate::ResourceConsumed & GameCore::Game::Climate::ResourceConsumed::operator=(GameCore::Game::Climate::ResourceConsumed &&) {
     throw "TODO: reconstruct 0x273a300";
-}
-// XP2 pending 0x273ac00
-GameCore::Game::Climate::ResourceConsumed::ResourceConsumed(const GameCore::Game::Climate::ResourceConsumed &) {
-    throw "TODO: reconstruct 0x273ac00";
 }
 // XP2 pending 0x2974fe0
 AutoVariableString GameCore::Game::Climate::ResourceConsumed::toString() const {
